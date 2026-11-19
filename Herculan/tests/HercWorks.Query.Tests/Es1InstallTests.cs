@@ -39,7 +39,8 @@ public sealed class Es1InstallTests : IDisposable {
 		byte[] folders = Encoding.ASCII.GetBytes(folder + "\\\0");
 		var bytes = new List<byte>();
 		bytes.AddRange("VOLN"u8.ToArray());
-		bytes.AddRange(BitConverter.GetBytes(0u));
+		// Retail ZONES.VOL's program mask, both programs', which the simulator's volume group mounts.
+		bytes.AddRange(BitConverter.GetBytes(0x101u));
 		bytes.Add(5);
 		bytes.Add(1);
 		bytes.AddRange(BitConverter.GetBytes((ushort)folders.Length));

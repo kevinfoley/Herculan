@@ -112,7 +112,7 @@ internal static class TextReport {
 	}
 
 	public static void Missions(TextWriter o, RetailData data, IReadOnlyList<MissionSummary> rows) {
-		o.WriteLine($"{rows.Count} missions in {data.MissionArchivePath}");
+		o.WriteLine($"{rows.Count} missions in {string.Join(", ", data.MissionArchives)}");
 		o.WriteLine();
 		o.WriteLine("Mission   Row#1  Row#12  Row#13  Row#14  Row#16  ENG");
 		foreach (var r in rows) {
@@ -130,7 +130,7 @@ internal static class TextReport {
 		string Line(string name, IEnumerable<int> counts, string tail) =>
 			$"{name,-10}" + string.Concat(counts.Select((c, i) => $" {c.ToString().PadLeft(headings[i].Length)}")) + tail;
 
-		o.WriteLine($"{rows.Count} missions in {data.MissionArchivePath}");
+		o.WriteLine($"{rows.Count} missions in {string.Join(", ", data.MissionArchives)}");
 		o.WriteLine();
 		o.WriteLine($"{"Mission",-10} " + string.Join(" ", headings));
 		foreach (var r in rows) {

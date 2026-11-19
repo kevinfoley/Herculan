@@ -17,6 +17,8 @@ The chassis are numbered as a HERC record's chassis field ([the HERC record](car
 
 The art banks are `RES32\<name><kind>.DBA`, and their names differ from the `cfg\` files': `WEP1`, `OUTL` and `WEPD` (the path tables `000800f4`, `00080264` and `000801ac`) take `ROAD`, `GUNS`, `RAPT`, `TOMA`, `PATR`, `PNTH`, `HERC` and `COLL` for chassis 0 to 7; `DMG1` (`0008031c`) `ROAD`, `GUNN`, `RAPT`, `TOMA`, `PATR`, `PNTH`, `HERC` and `COLO`; and `BILD` (`000803b0`, chassis 2 to 7 only) `RAPT`, `TOMA`, `PATR`, `PNTH`, `HERC` and `COLO`.
 
+The expansion's `PSHELL2.VOL` adds the APOCALYPSE's files under the name `APOC`: `cfg\APOC.DAT` (836 bytes) in [the mount pictures](#the-mount-pictures)' layout, `cfg\APOCDMG1.DAT` in [the damage marks](#the-damage-marks)', and the banks `RES32\APOCWEP1`, `APOCOUTL`, `APOCWEPD`, `APOCDMG1` and `APOCBILD.DBA` ([Open](#open)).
+
 `Shell_LoadData` (`00020630`) calls `HercLayout_Load`, `HercDamageMarks_Load`, `LoadDamageDat_Shell` ([the value tables](herc-catalogs.md#the-load)), `HercHotspots_Load` and `HercArt_LoadAllBanks` in that order, from `000208ce` to `000208eb`. `Shell_FreeData` (`00020ae3`) frees the three tables with `HercLayout_Free` (`00021fbc`), `HercDamageMarks_Free` (`000223a1`) and `HercHotspots_Free` (`000227e4`), and the banks with `HercArt_FreeAllBanks` (`00022981`), which `Hangar_Clear` also calls: `HercArt_FreeChassisBanks` (`000228aa`)(chassis) for each of the eight chassis, which destroys the chassis' `WEP1`, `OUTL`, `DMG1`, `WEPD` and `BILD` banks that are loaded (`GLBitmapArray_Dtor` with 3) and nulls their pointers. After that each bank loads again the first time it is needed: `Herc_BuildDiagram` loads `WEP1` and `OUTL`, `Herc_SetBodyPicture` `BILD`, `MountPicture_Set` `WEPD` and `Herc_DrawDamageMarks` `DMG1`; `MountPicture_Set`'s test of `WEP1` follows a build, which has loaded it.
 
 ## Where the code lies
@@ -204,3 +206,4 @@ ES2's `gam\arm_hots.dat` holds the same kind of per-mount areas as `int32` corne
 - **Open:** whether `Herc_SetCurrentMountWeapon`'s test of weapon 0 on the Colossus' other shoulder mount, rather than 17, the empty mount, leaves the `+0x98` piece drawn over an emptied pair of mounts: a retail check, on the ARMING screen, emptying mounts 2 and 3 of a Colossus.
 - **Open:** which screens show the status lines: `Herc_BuildStatusLines` is called from `Hangar_SelectedComponentLines` (`000377cd`) and `Herc_FormatStatusLine` from `Hangar_FormatSelectedStatusLine` (`00030478`).
 - **Open:** what `CONFIG.DAT` and `TEST.DAT` are.
+- **Open:** how the expansion's `GO.EXE` names and indexes the APOCALYPSE's diagram files: its path tables are unread.

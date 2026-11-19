@@ -21,7 +21,7 @@ public static class RetailInstalls {
 
 	/// <summary>Whether <paramref name="path"/> is an install root of either game: a directory holding the archive directory.</summary>
 	public static bool IsInstallRoot(string path) =>
-		Directory.Exists(path) && Directory.Exists(GameContent.ArchiveDirectory(path));
+		Directory.Exists(path) && Directory.Exists(VolumeGroup.ArchiveDirectory(path));
 
 	/// <summary>Whether <paramref name="path"/> is an install root (<see cref="IsInstallRoot"/>) that holds <paramref name="game"/>.</summary>
 	public static bool IsInstallOf(string path, GameIdentity game) =>

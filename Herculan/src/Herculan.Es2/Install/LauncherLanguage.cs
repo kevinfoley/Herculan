@@ -45,7 +45,7 @@ public static class LauncherLanguage {
 	/// the MFD status screen's range in metres (<see cref="Cockpit.MfdStatusSubject.Range"/>).
 	/// </summary>
 	public static bool IsV110(string installRoot) {
-		string archives = GameContent.ArchiveDirectory(installRoot);
+		string archives = VolumeGroup.ArchiveDirectory(installRoot);
 		return Directory.Exists(archives) && Directory.EnumerateFiles(archives, V110ArchiveName,
 			new EnumerationOptions { MatchCasing = MatchCasing.CaseInsensitive }).Any();
 	}

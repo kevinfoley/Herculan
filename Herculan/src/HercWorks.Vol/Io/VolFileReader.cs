@@ -146,6 +146,8 @@ public static class VolFileReader {
 
 			entry.FileName = VolEntry.NameFromListBytes(listName);
 
+			entry.ArchiveName = vol.FileName;
+
 			entry.Ext = FileTypeExtensions.FromExtension(GetExtension(entry.FileName));
 
 			entry.Dir = FileTypeExtensions.FromExtension(vol.Folders[entry.DirIdx].Label.ToLowerInvariant());

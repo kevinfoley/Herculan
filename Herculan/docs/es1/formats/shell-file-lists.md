@@ -44,8 +44,11 @@ if line count > 0:
 
 Every line's list holds two names, a `.SNC` and then a `.RAW` (`C0_01000.SNC`, `C0_01000.RAW`): the line's [lip-sync script](snc-lip-sync.md#the-shells-scripts) and its sound. `D0_FILES.DAT`'s lines name `C0_10000.SNC` to `C0_13000.SNC`, its last two the same pair, and `D3_FILES.DAT`'s open with `C3_1…`; `T0_FILES.DAT` and `T1_FILES.DAT` differ only in their script's name. The line counts are those of the matching `ENG\<k>_TEXT.BIN` but for `T1`, whose text file holds 41 lines ([the dialog text files](bin-string-tables.md#the-dialog-text-files)); there is no `T0_TEXT.BIN`.
 
+The expansion's `PSHELL2.VOL` adds `C4_FILES.DAT`, `D4_FILES.DAT` and `G1_FILES.DAT` ([the expansion](bst-battle-sets.md#the-expansion)). It and `PSHELL1.VOL` hold the same `SNC\G0_GFILE.DAT`, `G0_FILES.DAT`'s 55 lines in this layout and 1,498 bytes but for 34: lines 15 to 44 each name the `.RAW` of the line before, from `G0_03005.SNC` with `G0_03004.RAW` to `G0_07002.SNC` with `G0_07001.RAW` ([Open](#open)).
+
 `SNC\CO_FILES.DAT`, with the letter O, is 221 bytes: `01 0A`, then `C0_SYNC.TTM` and nine two-name lists naming `C01000.SNC`, `C01000.RAW` to `C09000.SNC`, `C09000.RAW`. Read by `maybe_SncList_Load`'s rule it is one line under a script name that begins with the byte `0A`, with bytes left after it. A byte search of `GO.EXE` and `DBSIM.EXE` for `co_files` finds nothing, where the same search of `GO.EXE` finds `c0_files`, and the eleven names at `0008271c` do not include it.
 
 ## Open
 
 - **Open:** what `CO_FILES.DAT` is, which nothing found names.
+- **Open:** what reads the expansion's `G0_GFILE.DAT`, and whether its lines 15 to 44 play the line before's sound: the expansion's `GO.EXE` is unread.

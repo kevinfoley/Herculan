@@ -15,6 +15,8 @@ Each of ES1's sixteen HERCs has a file of its movement, turret, animation, hit, 
 
 `SIMVOL0.VOL`'s `dat\` holds a 192-byte file of each name, and no other `dat\` entry of 192 bytes.
 
+The expansion's `SIMPATCH.VOL`, which answers before `SIMVOL0.VOL` ([the volume group](streams.md#the-volume-group)), has a `MECHS.NAM` that adds `APOCA`, `DIABLO` and `HEADHUNT` as types 16 to 18, and its `dat\` holds a 192-byte file of each of the 19 names, read by this layout. It also holds three 192-byte files no list names, `EVILONE.DAT`, `BLAHBLAH.DAT` and `EVILBLAH.DAT` ([Open](#open)).
+
 Only the chassis given a slot are loaded. `Mech_LoadResources` (`000198f0`) sets the 16-byte slot map `g_MechTypeSlotIndex` (`000bc430`) to `0xff` and the slot count `g_MechTypeCount` (`000bc42e`) to 0, and `MechTypeSlot_Allocate` (`00019a40`) gives a type the next slot the first time it is asked for it. Its one call site found by `es2_xref.py` is a loop in `DBSim_LoadScriptDat` (`0001d850`) over types the script names ([Open](#open)). `Mechs_InitAllTypes` (`00019ee0`) then allocates the slot count's records and calls `MechType_InitOne` (`00019cf0`) for each type from 0 to 15 that has a slot, where ES2's walks 0x55 type numbers.
 
 ## The layout
@@ -130,6 +132,7 @@ It does no speed rescale, writes neither ES2's HUD speed scale at `+0xc2` nor it
 
 ## Open
 
+- **Open:** what the expansion's `EVILONE.DAT`, `BLAHBLAH.DAT` and `EVILBLAH.DAT` are, which no `MECHS.NAM` names ([which files](#which-files)), and how the expansion's `DBSIM.EXE` loads the 19 types: its loaders are unread.
 - **Open:** which of `data\script.dat`'s records the loop in `DBSim_LoadScriptDat` that allocates chassis slots takes its types from.
 - **Open:** which ES1 functions read offsets 66, 78, 80, 86–97, 106, 124–147, 158–169 and 176–189, and whether each means what ES2's field does. The data alone puts them at ES2's offsets. The HERC's own functions read 10, 20–42, 72–76, 82, 84, 98–104, 108–121, 150–156, 170–174 and 190 in the roles ES2's gives them ([the HERC](../simulation/mech.md)).
 - **Open:** what `g_LowMemory`'s other 12 readers change; which roots a skip of two leaves for close range; and what a root's `+0x26`, or a flyer shape's, draws with when the banks were not loaded.

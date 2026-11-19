@@ -150,7 +150,8 @@ public static class TransformerRegistry {
 		// docs/es1/formats/msn-mission-file.md
 		["Mission File"] = new(() => new Common.Es1MissionFileTransformer()),
 		// docs/es1/formats/eng-mission-text.md: tagged briefing, objective and debriefing blocks, not ES2's id-keyed lines.
-		["Mission Text"] = new(() => new Common.Es1MissionTextTransformer()),
+		["Mission Text"] = new(() => new Common.Es1MissionTextTransformer(),
+			e => ExtIs(e, FileType.Eng) || ExtIs(e, FileType.Fre) || ExtIs(e, FileType.Ger)),
 		// docs/es1/formats/zone-terrain.md: ES1's zone file is the zone's shapes, not a heightmap header.
 		["Zone Header"] = new(() => new Common.Es1ZoneDatTransformer()),
 		// docs/es1/formats/wld-world.md: ES2's layout less two leading int16.
@@ -186,6 +187,14 @@ public static class TransformerRegistry {
 	/// ES2's broader matches do.
 	/// </summary>
 	private static readonly List<Registration> Es1Additions = new() {
+		// The expansion's SIMPATCH.VOL holds these in ES2's layouts, where SIMVOL0's namesakes hold ES1's, so they are matched
+		// by archive ahead of ES1's readers: docs/es1/formats/weapons-dat-sim.md#the-expansions-copy,
+		// bullets-skimmer-dat.md#the-expansions-copies and wld-world.md#the-expansions-copies.
+		new("Weapon Mount Templates", e => IsEs1Patch(e) && NameIs(e, "WEAPONS.DAT") && DirIs(e, FileType.Dat), () => new Dbsim.WeaponsSimTransformer()),
+		new("Bullet Data", e => IsEs1Patch(e) && NameIs(e, "BULLETS.DAT"), () => new Dbsim.BulletDataTransformer()),
+		new("Flyer Sim Data", e => IsEs1Patch(e) && DirIs(e, FileType.Dat) && (NameIs(e, "SKIMMER.DAT") || NameIs(e, "HOVTANK.DAT") || NameIs(e, "DROPSHIP.DAT")),
+			() => new Dbsim.FlyerSimDataTransformer()),
+		new("World/Environment Data", e => IsEs1Patch(e) && ExtIs(e, FileType.Wld), () => new Dbsim.WorldDataTransformer()),
 		// docs/es1/formats/bin-string-tables.md#the-dialog-text-files: a version word ahead of the .BIN table, in the ten
 		// talking-head text files only; the shell's other .BIN stay on ES2's reader.
 		new("Dialog Text", e => ExtIs(e, FileType.Bin) && NameEndsWith(e, "_TEXT.BIN"), () => new Common.Es1DialogTextTransformer()),
@@ -216,8 +225,9 @@ public static class TransformerRegistry {
 		// docs/es1/formats/bst-battle-sets.md: ZONES' bst\ and msn\ lists, matched by name (the VOL has no folder type for bst\).
 		new("Battle Set", e => NameStartsWith(e, "BTLSET_") || NameIs(e, "TEST_BTL.DAT"), () => new Shell.Es1BattleSetTransformer()),
 		new("Mission Name List", e => NameStartsWith(e, "ANY_") && NameEndsWith(e, ".DAT"), () => new Shell.Es1NameListTransformer()),
-		new("Single Mission Lists", e => NameIs(e, "SING_MSN.DAT"), () => new Shell.Es1SingleMissionsTransformer()),
-		new("Equipment Availability", e => NameIs(e, "TECH_0.DAT") || NameIs(e, "TECH_SNG.DAT"), () => new Shell.Es1TechFileTransformer()),
+		new("Single Mission Lists", e => NameIs(e, "SING_MSN.DAT") || NameIs(e, "BING_MSN.DAT"), () => new Shell.Es1SingleMissionsTransformer()),
+		new("Equipment Availability", e => NameIs(e, "TECH_0.DAT") || NameIs(e, "TECH_1.DAT") || NameIs(e, "TECH_SNG.DAT"),
+			() => new Shell.Es1TechFileTransformer()),
 		// docs/es1/formats/car-hercs-and-stock.md: SHELL0's car\ starting HERCs and weapon stock, matched by name (the VOL has no
 		// folder type for car\, cfg\ or snc\, and no other ES1 archive uses these names).
 		new("Starting HERCs", e => NameIs(e, "CAR_INIT.DAT") || NameIs(e, "SM_INIT.DAT"), () => new Shell.Es1HercListTransformer()),
@@ -244,7 +254,8 @@ public static class TransformerRegistry {
 			() => new Common.Es1OpaqueFileTransformer()),
 		// docs/es1/formats/shell-file-lists.md: the .TTM lists and the talking heads' lip-sync lists.
 		new("Animation Lists", e => NameIs(e, "TM_FILES.DAT"), () => new Shell.Es1TtmFileListsTransformer()),
-		new("Lip-Sync List", e => ExtIs(e, FileType.Dat) && NameEndsWith(e, "_FILES.DAT"), () => new Shell.Es1LipSyncListTransformer()),
+		new("Lip-Sync List", e => ExtIs(e, FileType.Dat) && (NameEndsWith(e, "_FILES.DAT") || NameIs(e, "G0_GFILE.DAT")),
+			() => new Shell.Es1LipSyncListTransformer()),
 		// docs/es1/formats/snc-lip-sync.md#the-shells-scripts: SHELL0's scripts, an int16 length that is the size less 2, ahead
 		// of ES2's reader, which takes the simulator's.
 		new("Shell Lip-Sync Script", e => ExtIs(e, FileType.Snc) && Shell.Es1ShellLipSyncScriptTransformer.IsShellLayout(e.RawBytes),
@@ -266,7 +277,7 @@ public static class TransformerRegistry {
 		// docs/es1/formats/dlg-menu-dialogs.md: the shell's menus, a count and 13-byte records.
 		new("Menu Dialog", e => NameEndsWith(e, ".DLG"), () => new Shell.Es1MenuDialogTransformer()),
 		// docs/es1/formats/bnd-notes.md#the-shells-files: the shell's eight, read whole at start-up. SIMVOL0's bnd\ holds six of
-		// the names with other bytes, and an entry does not name its archive, so these match the eight's shared source
+		// the names with other bytes, so these match the eight's shared source
 		// timestamp, 1994-10-17 16:17:34, which none of SIMVOL0's carries.
 		new("Shell Start-up Settings", e => NameIs(e, "MAIN.BND") && MagicIs(e, Es1ShellBndStamp), () => new Bnd.Es1ShellMainBndTransformer()),
 		new("Shell Tuning File", e => ExtIs(e, FileType.Bnd) && MagicIs(e, Es1ShellBndStamp) && IsEs1ShellTuningFile(e),
@@ -282,19 +293,31 @@ public static class TransformerRegistry {
 	private static bool IsEs1ShellTuningFile(VolEntry e) => e.FileName?.Trim().ToUpperInvariant() is
 		"ALERT.BND" or "CTL_ALRT.BND" or "CAL_ALRT.BND" or "MAP.BND" or "SHELLMAP.BND" or "CTL_MGR.BND" or "IMDEVICE.BND";
 
-	/// <summary>Whether the entry is one of the four theater shape tables (docs/es1/formats/zone-terrain.md#which-zone-and-which-theater).</summary>
+	/// <summary>
+	/// Whether the entry is one of the four theater shape tables (docs/es1/formats/zone-terrain.md#which-zone-and-which-theater),
+	/// or one of the two the expansion's <c>SIMPATCH.VOL</c> adds.
+	/// </summary>
 	private static bool IsEs1TheaterTable(VolEntry e) => e.FileName?.Trim().ToUpperInvariant() is
-		"DESERT.DAT" or "TEMPER.DAT" or "ICE.DAT" or "URBAN.DAT";
+		"DESERT.DAT" or "TEMPER.DAT" or "ICE.DAT" or "URBAN.DAT" or "RUINS.DAT" or "WASTE.DAT";
 
-	/// <summary>Whether the entry is one of the eight HERC diagram layouts (docs/es1/formats/herc-diagrams.md#the-mount-pictures).</summary>
+	/// <summary>
+	/// Whether the entry is one of the eight HERC diagram layouts (docs/es1/formats/herc-diagrams.md#the-mount-pictures), or the
+	/// expansion's APOCALYPSE's.
+	/// </summary>
 	private static bool IsEs1HercLayoutFile(VolEntry e) => e.FileName?.Trim().ToUpperInvariant() is
-		"ROAD.DAT" or "GUNS.DAT" or "RAPT.DAT" or "TOMA.DAT" or "PATR.DAT" or "PANT.DAT" or "HERC.DAT" or "COLO.DAT";
+		"ROAD.DAT" or "GUNS.DAT" or "RAPT.DAT" or "TOMA.DAT" or "PATR.DAT" or "PANT.DAT" or "HERC.DAT" or "COLO.DAT" or "APOC.DAT";
 
-	/// <summary>Whether the entry is one of the sixteen chassis files ES1's <c>nam\MECHS.NAM</c> names (docs/es1/formats/chassis-dat.md#which-files).</summary>
+	/// <summary>
+	/// Whether the entry is one of the sixteen chassis files ES1's <c>nam\MECHS.NAM</c> names (docs/es1/formats/chassis-dat.md#which-files),
+	/// or one of the three the expansion's <c>SIMPATCH.VOL</c> copy adds.
+	/// </summary>
 	private static bool IsEs1ChassisFile(VolEntry e) => e.FileName?.Trim().ToUpperInvariant() is
 		"ROADRUNN.DAT" or "GUNSLING.DAT" or "RAPTOR.DAT" or "TOMAHAWK.DAT" or "PATRIOT.DAT" or "PANTHER.DAT" or "HERCULES.DAT"
 		or "COLOSSUS.DAT" or "MONGOOSE.DAT" or "SCORPION.DAT" or "MIRIMAC.DAT" or "RAMSES.DAT" or "ACHILLES.DAT" or "APOLLO.DAT"
-		or "BULLDOG.DAT" or "SPIDER.DAT";
+		or "BULLDOG.DAT" or "SPIDER.DAT" or "APOCA.DAT" or "DIABLO.DAT" or "HEADHUNT.DAT";
+
+	/// <summary>Whether the entry was read from the expansion's <c>SIMPATCH.VOL</c> (docs/es1/formats/streams.md#the-volume-group).</summary>
+	private static bool IsEs1Patch(VolEntry e) => string.Equals(e.ArchiveName?.Trim(), "SIMPATCH.VOL", StringComparison.OrdinalIgnoreCase);
 
 	private static readonly Dictionary<RetailGame, List<Registration>> Tables = new() {
 		[RetailGame.Earthsiege2] = Es2Registrations,

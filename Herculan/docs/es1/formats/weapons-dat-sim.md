@@ -80,8 +80,13 @@ A single shape number stands for the same shape at all four mounting codes. The 
 
 The 19 projectile records hold, in their first six fields, the values ES2's `PROJ.DAT` holds in its records 0 to 18 ([ES2's retail records](../../retail/formats/proj-dat.md#the-retail-records)): the three autocannon rounds, the three lasers, the EMP round, three grenades, four rockets, two beams, the big EMP round, the big beam and the big rocket. Their impact effects name ES1's own [`EXPLOS.DAT`](explos-dat.md) types: 11 to 14 for a shot the shields absorb, and 0 to 8 on ground and armour.
 
+## The expansion's copy
+
+The expansion's `SIMPATCH.VOL`, which answers before `SIMVOL0.VOL` ([the volume group](streams.md#the-volume-group)), holds ES2's two files in ES2's layouts: a 2,630-byte `dat\WEAPONS.DAT` of an `int16` count, 22, and 22 templates, and a 830-byte `dat\PROJ.DAT` of an `int16` count, 23, and 23 projectile records of 36 bytes. Each walks to its last byte by ES2's layout ([Open](#open)).
+
 ## Open
 
+- **Open:** how the expansion's `DBSIM.EXE` reads [its copy](#the-expansions-copy) of the templates and projectile records: its loaders are unread.
 - **Open:** what the tail fields `+0x2a` (internal max), `+0x34` (AI penalty), `+0x4e` (rating) and `+0x50` (damage icon) mean to ES1's code. The values sit at ES2's offsets with ES2's kind of value; the readers the mount pages name ([the mount classes](../simulation/weapon-mount-classes.md), [`gunlist.cpp`](../simulation/weapon-mounts.md)) cover the range pair, the energy pair, the magazine, the barrels, the projectile index, the muzzle triple, the side offsets and the refire delay.
 - **Open:** what lies at the pointer `Proj_LookupRecordByIndex(22)` returns for `GREN`, past the table's end; ES1's grenade records are 7 to 9. The constructor keeps it at the mount's `+0x20` unread, and `WeaponMount_GetDisplayName`, `WeaponMount_GetAmmoType` and `GrenadeMount_FireDispatch` read its `+0` and `+2` ([the mount classes](../simulation/weapon-mount-classes.md#firing)); the throw function the dispatch passes the `+2` to reads none of its arguments ([the grenade](../simulation/projectiles.md#the-grenade)).
 - **Open:** which `EXPLOS.DAT` impact array each of the three projectile arrays is in ES1, read in ES2's file order here.

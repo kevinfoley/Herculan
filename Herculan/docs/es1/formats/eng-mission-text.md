@@ -10,6 +10,8 @@ Each ES1 mission's briefing, objective list and debriefings are in a `.ENG` file
 
 Of the 79 files, 77 belong to the 77 `.MSN`. `B4_C1_20.ENG` and `B4_C1_30.ENG` have no `.MSN` and are byte for byte `B0_C1_20.ENG` and `B0_C1_30.ENG`, the texts of the two missions [in another layout](msn-mission-file.md#a-file-in-another-layout). `SM_RCN03.ENG` is byte for byte `SM_RCN02.ENG`.
 
+The expansion adds French and German text in this layout ([the expansion](bst-battle-sets.md#the-expansion)): `PZONES.VOL` a `.FRE` and a `.GER` beside 60 of the retail `.ENG`, and `PZONES1.VOL` an `.ENG`, `.FRE` and `.GER` for each of its 37 missions ([Open](#open)).
+
 ## The layout
 
 All values are little-endian. The file is an `int16` version, 1 in every file, and then blocks to the end of the file:
@@ -93,4 +95,5 @@ That is a string table of one group ([ES2's `.STR` layout](../../retail/formats/
 ## Open
 
 - **Open:** whether the shell writes its flags `000ab244`, flag 0 the ordinal among them, back to `data\mission.var` before [the debriefing's block](../shell/debriefing.md#which-text) is read; the writer this page's sources name is the mission load's step 7 ([loading a mission](msn-mission-file.md#loading-a-mission)).
+- **Open:** how the expansion's `GO.EXE` picks a mission's `.ENG`, `.FRE` or `.GER` text: its `Mission_SetTextPath` is unread.
 - **Open:** why `Mission_ReadRestore` reads the word written from `Mission_Kind` (`000aad5a`) into `000aad5e`, and what the two words hold.

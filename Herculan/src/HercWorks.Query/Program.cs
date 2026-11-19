@@ -690,7 +690,7 @@ internal static class Program {
 
 	private static int Chassis(TextWriter output, RetailData data, string? type, string? spec, bool json) {
 		if (data.Chassis.FirstOrDefault(c => c.Bytes != null)?.Bytes is not { } sample) {
-			return Fail($"No chassis record in {RetailData.SimulatorArchive}.");
+			return Fail($"No chassis record in the simulator's archives.");
 		}
 
 		var fields = ChassisQuery.Fields(data.ChassisModel, sample.Length);
@@ -724,7 +724,7 @@ internal static class Program {
 
 	private static int Gau(TextWriter output, RetailData data, string? type, string? spec, string? ints, bool loaded, bool json) {
 		if (data.CockpitLayouts.All(l => l.File == null)) {
-			return Fail($"No cockpit layout in {RetailData.SimulatorArchive}.");
+			return Fail($"No cockpit layout in the simulator's archives.");
 		}
 
 		var blocks = GauQuery.Blocks();
@@ -762,7 +762,7 @@ internal static class Program {
 
 	private static int Strings(TextWriter output, RetailData data, string? spec, bool json) {
 		if (data.SimStrings is not { } strings) {
-			return Fail($"No STRINGS0.STR in {RetailData.SimulatorArchive}.");
+			return Fail($"No STRINGS0.STR in the simulator's archives.");
 		}
 
 		if (spec == null) {

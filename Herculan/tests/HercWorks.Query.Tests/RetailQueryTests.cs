@@ -136,7 +136,7 @@ public class RetailQueryTests {
 			return;
 		}
 
-		var vol = VolFileReader.ParseVolFile(Path.Combine(install, RetailData.ArchiveFolder, RetailData.SimulatorArchive));
+		var vol = VolFileReader.ParseVolFile(Path.Combine(install, RetailData.ArchiveFolder, "SIMVOL0.VOL"));
 		var entry = vol.FilesSet.Single(e => string.Equals(e.FileName?.Trim(), "BASES.DAT", StringComparison.OrdinalIgnoreCase));
 		byte[] bytes = entry.RawBytes!;
 

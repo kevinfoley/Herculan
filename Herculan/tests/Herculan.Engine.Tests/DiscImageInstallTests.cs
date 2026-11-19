@@ -1,3 +1,4 @@
+using HercWorks.Core.Io;
 using HercWorks.Core.Data.File.Cfg;
 using HercWorks.Core.Io.Transform.Common;
 using HercWorks.Disc;
@@ -125,7 +126,7 @@ public class DiscImageInstallTests : IDisposable {
 		var names = folder.ArchiveNames().Order(StringComparer.OrdinalIgnoreCase).ToList();
 		Assert.Equal(names, image.ArchiveNames().Order(StringComparer.OrdinalIgnoreCase), StringComparer.OrdinalIgnoreCase);
 		foreach (string name in names) {
-			string relative = Path.Combine(GameContent.ArchiveFolderName, name);
+			string relative = Path.Combine(VolumeGroup.ArchiveFolderName, name);
 			Assert.True(folder.ReadAllBytes(relative, long.MaxValue).AsSpan()
 				.SequenceEqual(image.ReadAllBytes(relative, long.MaxValue)), name);
 		}

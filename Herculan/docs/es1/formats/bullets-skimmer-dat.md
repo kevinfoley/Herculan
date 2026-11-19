@@ -71,6 +71,26 @@ Neither function checks the type against the table: `FlyerType_RecordIndex` read
 
 ES2's reads 46 bytes into a `0x70`-byte record, keeps the damage file, collision model and shape at `+0x2e`, `+0x32` and `+0x36`, writes the address of a fixed bank slot, and reads `fm\<name>`; ES1's has no flight model file.
 
+## The expansion's copies
+
+The expansion's `SIMPATCH.VOL`, which answers before `SIMVOL0.VOL` ([the volume group](streams.md#the-volume-group)), holds both files in ES2's layouts. Its `BULLETS.DAT` is 142 bytes: 10 records of ES2's 14 bytes. Its `nam\FLYERS.NAM` names three flyer types, `SKIMMER`, `HOVTANK` and `DROPSHIP`, and its `dat\` holds a file for each, 46 bytes, ES2's nine `int16` and name:
+
+| Offset | `SKIMMER` | `HOVTANK` | `DROPSHIP` |
+|---|---|---|---|
+| 0 | 800 | 300 | 500 |
+| 2 | 1500 | 600 | 1200 |
+| 4 | 1000 | 500 | 1000 |
+| 6 | 300 | 7 | 300 |
+| 8 | 250 | 150 | 150 |
+| 10 | 4 | 4 | 4 |
+| 12 | −1 | −1 | −1 |
+| 14 | 14000 | 14000 | 14000 |
+| 16 | 1500 | 400 | 1500 |
+| 18 | `Landskimmer` | `Hovertank` | `Dropship` |
+
+`DROPSHIP`'s nine numbers are the retail `SKIMMER`'s.
+
 ## Open
 
+- **Open:** how the expansion's `DBSIM.EXE` reads [its copies](#the-expansions-copies) of the two files: its loaders are unread.
 - **Open:** what reads offsets 6 and 12 and the zeroes at 18–33: none of [the flyers'](../simulation/flyers.md) functions does.

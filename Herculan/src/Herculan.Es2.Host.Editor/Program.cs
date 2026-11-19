@@ -1,3 +1,4 @@
+using HercWorks.Core.Io;
 using Herculan.Engine.Content;
 using Herculan.Es2.Editor;
 using Herculan.Engine.Install;
@@ -14,7 +15,7 @@ if (installRoot == null) {
 	Console.Error.WriteLine(
 		"Could not find an Earthsiege 2 installation.\n" +
 		$"Pass its path as the first argument, or set {Es2GameModule.Identity.PathVariable}.\n" +
-		$"The path should be the folder containing the '{GameContent.ArchiveFolderName}' directory.");
+		$"The path should be the folder containing the '{VolumeGroup.ArchiveFolderName}' directory.");
 	return 1;
 }
 if (RetailInstalls.IsOnDisc(installRoot)) {

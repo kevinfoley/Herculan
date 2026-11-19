@@ -77,6 +77,8 @@ A record whose first Z is negative gives its shape no line: the shape's object k
 | `ice` | 9 | (−2000, 4500) | (8700, −4800) |
 | `urban` | 2 | (−5000, −17000) | (441, 16540) |
 
+The expansion's `SIMPATCH.VOL` adds `dat\RUINS.DAT` and `dat\WASTE.DAT` in this layout, 312 bytes each, beside the libraries `dgs\RUINS.DGS` and `WASTE.DGS`, which it and `PSHELL2.VOL` hold. Neither name is in the two retail programs' tables ([Open](#open)).
+
 Each frame the draw puts a zone shape's line through the shape's transform into its draw entry, and the sort tests which side of it the camera and the other object stand on ([the frame's draw](../rendering/polygon-shading.md#the-frames-draw)).
 
 ## The simulator's load
@@ -135,5 +137,6 @@ The shell's `TSObj_Ctor`, (object, shape), allocates `0x32` bytes when given no 
 
 ## Open
 
+- **Open:** which theater indexes the expansion's programs give `ruins` and `waste` ([the shape tables](#dattheater-the-shapes-dividing-lines)): their theater tables are unread.
 - **Open:** what the word at `0x00` is. It holds 0 to 3, as a theater index does, and neither loader reads it after storing it; whether it names the zone's theater, and in which program's order.
 - **Open:** whether the shell and the simulator load different theaters for a retail mission. With header word 0 at 0, the simulator loads `dgs\desert` and the shell `dgs\temper`; which of the two the zones' shapes are authored for is not read.

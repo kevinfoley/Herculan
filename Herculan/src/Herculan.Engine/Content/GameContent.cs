@@ -23,37 +23,18 @@ namespace Herculan.Engine.Content;
 /// <para>It also carries the program's <see cref="Language"/>, which the readers of translated resources take
 /// their folder or extension from.</para>
 ///
-/// <para>Parsing is <see cref="VolFileReader"/>'s, in HercWorks.Vol; this type adds only the index and
-/// the load-order rule.</para>
+/// <para>Parsing is <see cref="VolFileReader"/>'s, in HercWorks.Vol, and the search order and lookup are
+/// <see cref="VolumeGroup"/>'s, in HercWorks.Core; this type adds the disc, the loose files and the language.</para>
 /// </summary>
 public sealed class GameContent {
-	/// <summary>The most archives a program's volume group holds (<c>VolumeGroup_SetGroup</c>, <c>00467bd4</c>).</summary>
-	public const int MaxArchives = 0x1e;
-
-	/// <summary>The archive file pattern both programs scan for.</summary>
-	public const string ArchivePattern = "*.vol";
-
-	private readonly Dictionary<string, VolEntry> _entries = new(StringComparer.OrdinalIgnoreCase);
-	private readonly List<Voln> _mounted;
+	private readonly VolumeGroup _group;
 	private readonly string _installRoot;
 
-	private GameContent(string installRoot, List<Voln> searchOrder, GameLanguage language) {
+	private GameContent(string installRoot, VolumeGroup group, GameLanguage language) {
 		_installRoot = installRoot;
-		_mounted = searchOrder;
+		_group = group;
 		Language = language;
-		foreach (var vol in searchOrder) {
-			foreach (var entry in vol.FilesSet) {
-				// Folder labels come out of the VOL header already stripped of their '\' separator
-				// (see VolFileReader.GenerateFolderList), so the key is just "dir\name".
-				if (entry.FileName != null && vol.Folders.TryGetValue(entry.DirIdx, out var folder)) {
-					_entries.TryAdd(Key(folder.Label, entry.FileName), entry);
-				}
-			}
-		}
 	}
-
-	/// <summary>The archive subfolder inside an install root, and on a disc.</summary>
-	public const string ArchiveFolderName = "VOL";
 
 	/// <summary>The language the program runs in, which its caller worked out when mounting.</summary>
 	public GameLanguage Language { get; }
@@ -63,11 +44,7 @@ public sealed class GameContent {
 
 	/// <summary>Names of the archives mounted, in the order they are searched.</summary>
 	public IReadOnlyList<string> MountedArchives =>
-		_mounted.Select(v => v.FileName ?? "<unnamed>").ToList();
-
-	/// <summary>The <see cref="ArchiveFolderName"/> directory inside an install root.</summary>
-	public static string ArchiveDirectory(string installRoot) =>
-		CaseInsensitivePath.Combine(installRoot, ArchiveFolderName);
+		_group.Archives.Select(v => v.FileName ?? "<unnamed>").ToList();
 
 	/// <summary>
 	/// Mounts what <paramref name="program"/> — <see cref="Voln.DbsimProgram"/> or
@@ -78,71 +55,37 @@ public sealed class GameContent {
 	///
 	/// <para><c>VolumeGroup_SetGroup</c> (<c>00467bd4</c>) scans <c>vol\*.vol</c> under the current
 	/// directory, which is the install, and then under the <c>drive.cfg</c> directory, here the disc:
-	/// both programs pass 0 for its directory-first argument. It skips a file whose name an archive already loaded carries, and
-	/// <c>VolumeGroup_AddVolume</c> (<c>00467e90</c>) inserts each loaded archive after every one of
-	/// equal or higher precedence, so of two equal archives the first loaded is searched first.
-	/// <c>findfirst</c> lists a directory in the file system's order; this lists it by name, which
-	/// changes nothing for ES2's retail data: every <c>folder\name</c> two equal-precedence archives of one
-	/// program share has the same content in both, in v1.0 and in v1.10. ES1's simulator's <c>SIMVOL0</c> and
-	/// <c>ZONES</c> differ in <c>ZONE6</c> and <c>ZONE8</c>, and name order is the order each of ES1's install
-	/// layouts loads them in (docs/es1/formats/streams.md#the-volume-group). Names are compared ignoring
-	/// case, where retail's comparison is exact.</para>
-	///
-	/// <para>Retail stops before scanning when the group already holds <see cref="MaxArchives"/>, but
-	/// adding past that during a scan writes beyond its array; this stops adding at the limit and says
-	/// so.</para>
+	/// both programs pass 0 for its directory-first argument. The order and admission rules are
+	/// <see cref="VolumeGroup"/>'s.</para>
 	/// </summary>
 	public static GameContent MountInstall(string installRoot, GameDisc? disc, uint program, GameLanguage language) {
-		var loaded = new List<Voln>();
-		var options = new EnumerationOptions { MatchCasing = MatchCasing.CaseInsensitive };
-
-		bool Admit(string name, string where) {
-			if (loaded.Any(vol => string.Equals(vol.FileName, name, StringComparison.OrdinalIgnoreCase))) {
-				return false;
-			}
-
-			if (loaded.Count == MaxArchives) {
-				Console.Error.WriteLine($"Not mounting {where}: a program holds at most {MaxArchives} archives.");
-				return false;
-			}
-
-			return true;
-		}
-
-		string installArchives = ArchiveDirectory(installRoot);
-		if (Directory.Exists(installArchives)) {
-			foreach (string path in Directory.GetFiles(installArchives, ArchivePattern, options)
-					.OrderBy(Path.GetFileName, StringComparer.OrdinalIgnoreCase)) {
-				if ((VolFileReader.ReadProgramMask(path) & program) is not (null or 0) && Admit(Path.GetFileName(path), path)) {
-					loaded.Add(VolFileReader.ParseVolFile(path));
-				}
-			}
-		}
+		var builder = new VolumeGroup.Builder();
+		string installArchives = VolumeGroup.ArchiveDirectory(installRoot);
+		builder.AddDirectory(installArchives, program);
 
 		if (disc != null) {
 			foreach (string name in disc.ArchiveNames().Order(StringComparer.OrdinalIgnoreCase)) {
-				string relative = Path.Combine(ArchiveFolderName, name);
+				string relative = Path.Combine(VolumeGroup.ArchiveFolderName, name);
 				using var stream = disc.OpenRead(relative);
 				if (stream == null || (VolFileReader.ReadProgramMask(stream) & program) is null or 0
-						|| !Admit(name, disc.Describe(relative))) {
+						|| !builder.Admits(name, disc.Describe(relative))) {
 					continue;
 				}
 
 				var bytes = new byte[stream.Length];
 				stream.Position = 0;
 				stream.ReadExactly(bytes);
-				loaded.Add(VolFileReader.ParseVolBytes(name, bytes, disc.Describe(relative)));
+				builder.Add(VolFileReader.ParseVolBytes(name, bytes, disc.Describe(relative)));
 			}
 		}
 
-		if (loaded.Count == 0) {
+		if (builder.Count == 0) {
 			throw new FileNotFoundException(
 				$"No game archives for program mask 0x{program:x} in {installArchives}"
-				+ (disc != null ? $" or {disc.Describe(ArchiveFolderName)}." : "."));
+				+ (disc != null ? $" or {disc.Describe(VolumeGroup.ArchiveFolderName)}." : "."));
 		}
 
-		// OrderByDescending is stable, which keeps load order among equal precedences.
-		return new GameContent(installRoot, loaded.OrderByDescending(vol => vol.VolOrderNum).ToList(), language);
+		return new GameContent(installRoot, builder.Build(), language);
 	}
 
 	/// <summary>
@@ -152,14 +95,14 @@ public sealed class GameContent {
 	/// </summary>
 	public byte[]? Read(string folder, string name) =>
 		LooseFile(folder, name) is { } path ? File.ReadAllBytes(path)
-		: _entries.TryGetValue(Key(folder, name), out var entry) ? entry.RawBytes : null;
+		: _group.Find(folder, name)?.RawBytes;
 
 	/// <summary>
 	/// Reads one resource's bytes from the first mounted archive that holds it, passing over a loose file in the install,
 	/// or null: the file as it shipped, for a reader that must not see what has been saved over it.
 	/// </summary>
 	public byte[]? ReadArchived(string folder, string name) =>
-		_entries.TryGetValue(Key(folder, name), out var entry) ? entry.RawBytes : null;
+		_group.Find(folder, name)?.RawBytes;
 
 	/// <summary>
 	/// Same as <see cref="Read"/> but throws with the resolved resource path when the entry is
@@ -173,19 +116,13 @@ public sealed class GameContent {
 
 	/// <summary>Whether the install has this resource as a loose file or any mounted archive contains it.</summary>
 	public bool Contains(string folder, string name) =>
-		_entries.ContainsKey(Key(folder, name)) || LooseFile(folder, name) != null;
+		_group.Find(folder, name) != null || LooseFile(folder, name) != null;
 
 	/// <summary>
 	/// Every resource name the mounted archives hold in one folder, by name. Loose files are not listed: neither
 	/// program enumerates a resource folder, so this serves tooling and probes.
 	/// </summary>
-	public IEnumerable<string> ListFolder(string folder) {
-		string prefix = folder + "\\";
-		return _entries.Keys
-			.Where(k => k.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
-			.Select(k => k.Substring(prefix.Length))
-			.OrderBy(n => n, StringComparer.OrdinalIgnoreCase);
-	}
+	public IEnumerable<string> ListFolder(string folder) => _group.ListFolder(folder);
 
 	// The install's file at folder\name, or null when there is none.
 	private string? LooseFile(string folder, string name) {

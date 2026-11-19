@@ -23,6 +23,8 @@ ES1's shell keeps its menu text, file names and spoken-message text in `.BIN` st
 | `G0_TEXT.BIN` | 55 |
 | `T1_TEXT.BIN` | 41 |
 
+The expansion's `PSHELL2.VOL` adds `C4_TEXT.BIN`, `D4_TEXT.BIN` and `G1_TEXT.BIN` under `eng\`, `fre\` and `ger\` ([the expansion](bst-battle-sets.md#the-expansion)). Each is this layout but `fre\D4_TEXT.BIN`, which has no version word: it is the plain table, 8 lines in 450 bytes. Read as this layout, its version would be its count's low word, 8, which leaves no box ([the load](#the-load); [Open](#open)).
+
 ### The load
 
 `Dialog_LoadFromFile` (`00018c36`) is the loader of the dialog record at `0009afc8` for these files, as `Dialog_LoadConditional` is for the `.ENG` blocks ([Reading a block](eng-mission-text.md#reading-a-block)). It deletes the record's box (`Dialog_DeleteBox`, `00018d93`) and stream, opens the path through `VolRStream_CtorFromPath`, and reads the version word into `+4`. Version 0 makes a `DefaultDialogBox` (`DefaultDialogBox_Ctor`, `00019149`), which shows `This is a Default Dialog Box.` and reads nothing more; version 2 a `DigitalDialogBox`; any other version leaves no box. It closes the stream.
@@ -34,3 +36,4 @@ Where the box stands by the backdrop, and how it is laid out, drawn and paged, i
 ## Open
 
 - **Open:** whether every line of a file is reachable: the line numbers of [the kinds](../shell/message-box.md#the-kinds) against each file's count.
+- **Open:** how the expansion's `GO.EXE` reads its dialog text files, `fre\D4_TEXT.BIN`'s missing version word among them ([the dialog text files](#the-dialog-text-files)): its loader is unread.

@@ -42,7 +42,7 @@ public class Es1ShellTablesTests {
 
 		var files = entries.Where(e => e.FileName!.Trim().EndsWith("_TEXT.BIN", StringComparison.OrdinalIgnoreCase))
 			.ToDictionary(e => e.FileName!.Trim().ToUpperInvariant(), e => new Es1DialogTextTransformer().Parse(e.RawBytes)!);
-		Assert.All(files.Values, f => Assert.Equal(2, f.Version));
+		Assert.All(files.Values, f => Assert.Equal((short)2, f.Version));
 		Assert.Equal(
 			new[] { 9, 9, 9, 9, 8, 8, 8, 8, 55, 41 },
 			new[] { "C0", "C1", "C2", "C3", "D0", "D1", "D2", "D3", "G0", "T1" }.Select(n => files[n + "_TEXT.BIN"].Lines.Length));

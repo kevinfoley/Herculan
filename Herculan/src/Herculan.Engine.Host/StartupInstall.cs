@@ -1,3 +1,4 @@
+using HercWorks.Core.Io;
 using Herculan.Engine.Content;
 using Herculan.Engine.Games;
 using Herculan.Engine.Install;
@@ -84,7 +85,7 @@ sealed class StartupInstall(IReadOnlyList<IGameModule> games, HostOptions option
 				? $"{onDisc}: {localization.GetStringOrKey("install_prompt.on_disc")}"
 				: $"Could not find a {localization.GetStringOrKey(game.Identity.NameKey)} installation.\n" +
 					$"Pass its path as the first argument, or set {game.Identity.PathVariable}.\n" +
-					$"The path should be the folder containing the '{GameContent.ArchiveFolderName}' directory.");
+					$"The path should be the folder containing the '{VolumeGroup.ArchiveFolderName}' directory.");
 			return null;
 		}
 
@@ -97,7 +98,7 @@ sealed class StartupInstall(IReadOnlyList<IGameModule> games, HostOptions option
 		if (!RetailInstalls.IsInstallRoot(path)) {
 			string names = string.Join(" or ", games.Select(game => localization.GetStringOrKey(game.Identity.NameKey)));
 			HostLog.Fail($"{path} is not an {names} installation.\n" +
-				$"The path should be the folder containing the '{GameContent.ArchiveFolderName}' directory.");
+				$"The path should be the folder containing the '{VolumeGroup.ArchiveFolderName}' directory.");
 			return null;
 		}
 

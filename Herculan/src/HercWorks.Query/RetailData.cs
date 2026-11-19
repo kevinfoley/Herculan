@@ -49,10 +49,9 @@ internal sealed record CockpitLayout(int Index, string Name, Es1GauFile? File);
 
 /// <summary>
 /// Everything a query reads out of an install, parsed by HercWorks.Core: every <c>MSN\*.MSN</c> and its
-/// <c>.ENG</c> out of <c>ZONES.VOL</c>, and the type tables that name what the rosters place —
-/// <c>dat\BASES.DAT</c>, <c>nam\MECHS.NAM</c>, <c>nam\FLYERS.NAM</c> and <c>str\STRINGS0.STR</c> — and
-/// the <c>dat\&lt;name&gt;.DAT</c> chassis record of every <c>MECHS.NAM</c> name, out of <c>SIMVOL0.VOL</c>;
-/// for ES1 also every name's <c>gau\&lt;name&gt;.GAU</c> cockpit layout.
+/// <c>.ENG</c>, and the type tables that name what the rosters place — <c>dat\BASES.DAT</c>, <c>nam\MECHS.NAM</c>,
+/// <c>nam\FLYERS.NAM</c> and <c>str\STRINGS0.STR</c> — and the <c>dat\&lt;name&gt;.DAT</c> chassis record of every
+/// <c>MECHS.NAM</c> name; for ES1 also every name's <c>gau\&lt;name&gt;.GAU</c> cockpit layout.
 ///
 /// <para>The install's game is <see cref="RetailGameDetector.Detect"/>'s. An ES1 install's missions are
 /// read by <see cref="Es1MissionFileTransformer"/> into <see cref="Es1Missions"/>, without their
@@ -60,16 +59,15 @@ internal sealed record CockpitLayout(int Index, string Name, Es1GauFile? File);
 /// (docs/es1/formats/msn-mission-file.md); its <c>BASES.DAT</c> by <see cref="Es1BasesDatTransformer"/>.
 /// <see cref="Missions"/> then is empty.</para>
 ///
-/// <para>Each archive is opened by name, from the install's <c>VOL</c> folder and then from the
-/// <c>VOL</c> folder of the directory its <c>DATA\drive.cfg</c> names, which is where a v1.10 Minimum
-/// install leaves them. This is not the programs' own mount (docs/retail/formats/vol-archive.md, "Which
-/// archives are mounted"): no other archive is consulted, so a v1.10 install's <c>SIMLANG.VOL</c>
-/// copy of <c>STRINGS0.STR</c> is not the one read.</para>
+/// <para>Each file is the one the simulator reads: the simulator's <see cref="VolumeGroup"/>, mounted out of the install's
+/// <c>VOL</c> folder and then out of the <c>VOL</c> folder of the directory its <c>DATA\drive.cfg</c> names, which is
+/// where a v1.10 Minimum install leaves them, and searched in its order. So an expansion's <c>PZONES1.VOL</c> missions and
+/// its <c>SIMPATCH.VOL</c> chassis are read, and of two archives holding one name, the one of higher precedence answers.</para>
 /// </summary>
 internal sealed class RetailData {
+	/// <summary>The archive <see cref="FindDefaultInstall"/> looks for.</summary>
 	public const string MissionArchive = "ZONES.VOL";
-	public const string SimulatorArchive = "SIMVOL0.VOL";
-	public const string ArchiveFolder = "VOL";
+	public const string ArchiveFolder = VolumeGroup.ArchiveFolderName;
 
 	/// <summary>The <c>STRINGS0.STR</c> groups holding the structure and vehicle type names.</summary>
 	public const int StructureNameGroup = 23;
@@ -78,12 +76,12 @@ internal sealed class RetailData {
 	/// <summary>ES1's <c>STRINGS0.STR</c> group of structure type names (docs/es1/formats/bases-dat.md#the-type-record).</summary>
 	public const int Es1StructureNameGroup = 20;
 
-	private RetailData(RetailGame game, string installRoot, string missionArchive, IReadOnlyList<Mission> missions,
+	private RetailData(RetailGame game, string installRoot, IReadOnlyList<string> missionArchives, IReadOnlyList<Mission> missions,
 			IReadOnlyList<Es1Mission> es1Missions, BasesDat? bases, Es1BasesDat? es1Bases, NameList? mechs, NameList? flyers,
 			StringFile? strings, IReadOnlyList<Chassis> chassis, IReadOnlyList<CockpitLayout> cockpitLayouts) {
 		Game = game;
 		InstallRoot = installRoot;
-		MissionArchivePath = missionArchive;
+		MissionArchives = missionArchives;
 		Missions = missions;
 		Es1Missions = es1Missions;
 		Bases = bases;
@@ -99,7 +97,8 @@ internal sealed class RetailData {
 	public RetailGame Game { get; }
 
 	public string InstallRoot { get; }
-	public string MissionArchivePath { get; }
+	/// <summary>The archives the missions were read from, in search order.</summary>
+	public IReadOnlyList<string> MissionArchives { get; }
 
 	/// <summary>An ES2 install's missions, ordered by name; empty for an ES1 install.</summary>
 	public IReadOnlyList<Mission> Missions { get; }
@@ -116,7 +115,7 @@ internal sealed class RetailData {
 	public NameList? FlyerNames { get; }
 	public StringFile? SimStrings { get; }
 
-	/// <summary>One per <c>MECHS.NAM</c> entry, in its order; empty when <c>SIMVOL0.VOL</c> or <c>MECHS.NAM</c> is missing.</summary>
+	/// <summary>One per <c>MECHS.NAM</c> entry, in its order; empty when the simulator's archives have no <c>MECHS.NAM</c>.</summary>
 	public IReadOnlyList<Chassis> Chassis { get; }
 
 	/// <summary>The reader of the install's <see cref="Chassis"/> records.</summary>
@@ -146,25 +145,24 @@ internal sealed class RetailData {
 	/// Loose <c>.MSN</c> files read as missions beside the archive's, each named by its file name and
 	/// with the <c>.ENG</c> next to it, if any — a custom mission in the install's <c>MSN</c> folder.
 	/// </param>
-	/// <exception cref="FileNotFoundException">The install has no <c>ZONES.VOL</c>, or a mission file does not exist.</exception>
+	/// <exception cref="FileNotFoundException">The install has no simulator archive, or a mission file does not exist.</exception>
 	/// <exception cref="InvalidDataException">A mission file shares its name with a mission already read.</exception>
 	public static RetailData Load(string installRoot, IReadOnlyList<string>? missionFiles = null) {
-		string zones = FindArchive(installRoot, MissionArchive)
-			?? throw new FileNotFoundException($"No {ArchiveFolder}\\{MissionArchive} in {installRoot} or the directory its drive.cfg names.");
-
+		var group = VolumeGroup.Mount(Voln.DbsimProgram, installRoot, DiscDirectory(installRoot));
 		var game = RetailGameDetector.Detect(installRoot);
-		var zonesVol = VolFileReader.ParseVolFile(zones);
 		var msnTransformer = new MissionFileTransformer();
 		var es1MsnTransformer = new Es1MissionFileTransformer();
 		var engTransformer = new MissionStringFileTransformer();
 		var missions = new List<Mission>();
 		var es1Missions = new List<Es1Mission>();
-		foreach (var entry in EntriesIn(zonesVol, "MSN")) {
-			string fileName = entry.FileName!.Trim();
+		var missionArchives = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+		foreach (string fileName in group.ListFolder("MSN")) {
 			if (!fileName.EndsWith(".MSN", StringComparison.OrdinalIgnoreCase)) {
 				continue;
 			}
 
+			var entry = group.Find("MSN", fileName)!;
+			missionArchives.Add(entry.ArchiveName ?? "");
 			string name = Path.GetFileNameWithoutExtension(fileName);
 			byte[] msn = entry.RawBytes ?? throw new InvalidDataException($"{fileName} is empty.");
 			if (game == RetailGame.Earthsiege1) {
@@ -175,7 +173,7 @@ internal sealed class RetailData {
 
 			var file = msnTransformer.Parse(msn)
 				?? throw new InvalidDataException($"{fileName} is empty.");
-			byte[]? eng = Find(zonesVol, "MSN", name + ".ENG")?.RawBytes;
+			byte[]? eng = group.Find("MSN", name + ".ENG")?.RawBytes;
 			var text = eng != null ? engTransformer.Parse(eng) : null;
 			missions.Add(new Mission(name.ToUpperInvariant(), file, text, msn, eng));
 		}
@@ -204,36 +202,37 @@ internal sealed class RetailData {
 
 		BasesDat? bases = null;
 		Es1BasesDat? es1Bases = null;
-		NameList? mechs = null, flyers = null;
-		StringFile? strings = null;
-		var chassis = new List<Chassis>();
-		var cockpitLayouts = new List<CockpitLayout>();
-		if (FindArchive(installRoot, SimulatorArchive) is { } sim) {
-			var simVol = VolFileReader.ParseVolFile(sim);
-			if (Find(simVol, "DAT", "BASES.DAT") is { RawBytes: { } b }) {
+		if (group.Find("DAT", "BASES.DAT") is { RawBytes: { } b } basesEntry) {
+			try {
 				if (game == RetailGame.Earthsiege1) {
 					es1Bases = new Es1BasesDatTransformer().Parse(b);
 				} else {
 					bases = new BasesDatTransformer().Parse(b);
 				}
-			}
-
-			mechs = Find(simVol, "NAM", "MECHS.NAM") is { RawBytes: { } m } ? new NameListTransformer().Parse(m) : null;
-			flyers = Find(simVol, "NAM", "FLYERS.NAM") is { RawBytes: { } f } ? new NameListTransformer().Parse(f) : null;
-			strings = Find(simVol, "STR", "STRINGS0.STR") is { RawBytes: { } s } ? new StringFileTransformer().Parse(s) : null;
-			var model = game == RetailGame.Earthsiege1 ? ChassisModel.Es1 : ChassisModel.Es2;
-			string[] names = mechs?.Names ?? [];
-			for (int i = 0; i < names.Length; i++) {
-				byte[]? record = Find(simVol, "DAT", names[i] + ".DAT")?.RawBytes;
-				chassis.Add(new Chassis(i, names[i], record != null ? model.Parse(record) : null, record));
-				if (game == RetailGame.Earthsiege1) {
-					byte[]? layout = Find(simVol, "GAU", names[i] + ".GAU")?.RawBytes;
-					cockpitLayouts.Add(new CockpitLayout(i, names[i], layout != null ? new Es1GauFileTransformer().Parse(layout) : null));
-				}
+			} catch (Exception ex) when (ex is InvalidDataException or ArgumentException or IndexOutOfRangeException) {
+				// The ES1 expansion's SIMPATCH.VOL copy is in a layout neither game's reader takes.
+				Console.Error.WriteLine($"Structure names unavailable: {basesEntry.ArchiveName}'s BASES.DAT does not read ({ex.Message}).");
 			}
 		}
 
-		return new RetailData(game, Path.GetFullPath(installRoot), Path.GetFullPath(zones), missions, es1Missions,
+		var mechs = group.Find("NAM", "MECHS.NAM") is { RawBytes: { } m } ? new NameListTransformer().Parse(m) : null;
+		var flyers = group.Find("NAM", "FLYERS.NAM") is { RawBytes: { } f } ? new NameListTransformer().Parse(f) : null;
+		var strings = group.Find("STR", "STRINGS0.STR") is { RawBytes: { } s } ? new StringFileTransformer().Parse(s) : null;
+		var model = game == RetailGame.Earthsiege1 ? ChassisModel.Es1 : ChassisModel.Es2;
+		var chassis = new List<Chassis>();
+		var cockpitLayouts = new List<CockpitLayout>();
+		string[] names = mechs?.Names ?? [];
+		for (int i = 0; i < names.Length; i++) {
+			byte[]? record = group.Find("DAT", names[i] + ".DAT")?.RawBytes;
+			chassis.Add(new Chassis(i, names[i], record != null ? model.Parse(record) : null, record));
+			if (game == RetailGame.Earthsiege1) {
+				byte[]? layout = group.Find("GAU", names[i] + ".GAU")?.RawBytes;
+				cockpitLayouts.Add(new CockpitLayout(i, names[i], layout != null ? new Es1GauFileTransformer().Parse(layout) : null));
+			}
+		}
+
+		var archiveOrder = group.Archives.Select(v => v.FileName ?? "").Where(missionArchives.Contains).ToList();
+		return new RetailData(game, Path.GetFullPath(installRoot), archiveOrder, missions, es1Missions,
 			bases, es1Bases, mechs, flyers, strings, chassis, cockpitLayouts);
 	}
 
@@ -303,7 +302,4 @@ internal sealed class RetailData {
 		vol.FilesSet.Where(e => e.FileName != null
 			&& vol.Folders.TryGetValue(e.DirIdx, out var dir)
 			&& string.Equals(dir.Label, folder, StringComparison.OrdinalIgnoreCase));
-
-	private static VolEntry? Find(Voln vol, string folder, string name) =>
-		EntriesIn(vol, folder).FirstOrDefault(e => string.Equals(e.FileName!.Trim(), name, StringComparison.OrdinalIgnoreCase));
 }

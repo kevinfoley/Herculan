@@ -1,3 +1,4 @@
+using HercWorks.Core.Io;
 using System.Text;
 using HercWorks.Vol;
 using Herculan.Engine.Content;
@@ -140,7 +141,7 @@ public class GameContentMountTests : IDisposable {
 		var simulator = GameInstall.MountSimulator(install);
 		Assert.Contains("SIMVOL0.VOL", simulator.MountedArchives);
 		Assert.Contains("ZONES.VOL", simulator.MountedArchives);
-		Assert.False(File.Exists(Path.Combine(GameContent.ArchiveDirectory(install), "SIMVOL0.VOL")));
+		Assert.False(File.Exists(Path.Combine(VolumeGroup.ArchiveDirectory(install), "SIMVOL0.VOL")));
 
 		var shell = GameInstall.MountShell(install);
 		Assert.Equal(new[] { "LANG0.VOL", "SHELL0.VOL", "SHELL1.VOL", "SHLSOUND.VOL", "ZONES.VOL" },
@@ -207,7 +208,7 @@ public class GameContentMountTests : IDisposable {
 		}
 
 		bytes.AddRange(data);
-		string path = Path.Combine(root, GameContent.ArchiveFolderName, fileName);
+		string path = Path.Combine(root, VolumeGroup.ArchiveFolderName, fileName);
 		Directory.CreateDirectory(Path.GetDirectoryName(path)!);
 		File.WriteAllBytes(path, bytes.ToArray());
 	}

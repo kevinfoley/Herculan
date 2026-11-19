@@ -163,6 +163,10 @@ Bytes `0x10`–`0x4f` are the same in all four: the `int32` 15 and fifteen ascen
 
 No archive holds an entry named by `w1dusk`, `w1dcrk`, `w2ice`, `w2slp`, `w3desert` or `w3dune`; a byte search of the seven finds those strings only in these four files.
 
+## The expansion's copies
+
+The expansion's `SIMPATCH.VOL`, which answers before `SIMVOL0.VOL` ([the volume group](streams.md#the-volume-group)), holds 36 world files, `WORLD0` to `WORLD35`, 285 to 291 bytes, in ES2's layout of fourteen leading `int16`. Each of `WORLD0` to `WORLD23` is the retail file of its name with ES2's shorts 12 and 13, 10000 and 8, at `0x18`; `WORLD24` to `WORLD35` have 6000 and 7 there ([Open](#open)).
+
 ## Rejected readings
 
 | Reading | Why it is wrong |
@@ -173,6 +177,7 @@ No archive holds an entry named by `w1dusk`, `w1dcrk`, `w2ice`, `w2slp`, `w3dese
 
 ## Open
 
+- **Open:** how the expansion's `DBSIM.EXE` reads [its world files](#the-expansions-copies), shorts 12 and 13 among them: its loader is unread.
 - **Open:** what `000928e0` (short 4 + short 6 − 1) is read for; `es2_xref.py` finds no reference to it besides the load's store.
 - **Open:** what ES2 reads its shorts 10 and 11 (`004cfd76`, `004cfd78`) and `004cfd74` and `004cfd7a` for.
 - **Open:** what reads `WORLD1.DPL` and `WORLD3.DPL`, which no M names.

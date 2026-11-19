@@ -1,3 +1,4 @@
+using HercWorks.Core.Io;
 using Herculan.Engine.Content;
 using Herculan.Engine.Games;
 using Herculan.Engine.Localization;
@@ -36,7 +37,7 @@ public static class InstallPromptWindow {
 	public static string? Refusal(LocalizationTable localization, GameIdentity game, string path) {
 		string prefix = game.PromptKeyPrefix;
 		if (!RetailInstalls.IsInstallRoot(path)) {
-			return string.Format(localization.GetStringOrKey(prefix + ".not_an_install"), path, GameContent.ArchiveFolderName);
+			return string.Format(localization.GetStringOrKey(prefix + ".not_an_install"), path, VolumeGroup.ArchiveFolderName);
 		}
 
 		if (RetailGameDetector.Detect(path) != game.Game) {
@@ -47,7 +48,7 @@ public static class InstallPromptWindow {
 	}
 
 	/// <summary>What the prompt's message is given: the archive folder's name and <see cref="RetailGameDetector.Es1Marker"/>, in that order.</summary>
-	public static object[] MessageArguments => [GameContent.ArchiveFolderName, RetailGameDetector.Es1Marker];
+	public static object[] MessageArguments => [VolumeGroup.ArchiveFolderName, RetailGameDetector.Es1Marker];
 
 	/// <summary>Draws <paramref name="prompt"/> into the current window, its message given <see cref="MessageArguments"/>.</summary>
 	public static PathPrompt.Outcome DrawPrompt(PathPrompt prompt, nint owner) => prompt.Draw(owner, MessageArguments);

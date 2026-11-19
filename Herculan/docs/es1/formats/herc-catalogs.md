@@ -16,6 +16,8 @@ int16        weapon scale -- 1000
 
 The first nine internal percentages are ES2's.
 
+The expansion's `PSHELL2.VOL` copy, which answers before `SHELL0.VOL`'s ([the expansion](bst-battle-sets.md#the-expansion)), is 80 bytes: these 72, then four more weapon values, 3000 each, for 22 ([Open](#open)).
+
 ### The load
 
 `LoadDamageDat_Shell` (`000387a8`) opens `cfg\damage.dat`, reads the five runs in file order (2, 12, 20, 2 and 36 bytes) and closes the stream. It expands them as ES2's loader does, through `Math_Q10Multiply` (`0005a298`), which rounds to nearest:
@@ -34,4 +36,5 @@ The after-mission repair prices a HERC from the row of its chassis word and `000
 
 ## Open
 
+- **Open:** how the expansion's `GO.EXE` reads its copy's 22 weapon values ([`cfg\damage.dat`](#cfgdamagedat)): its loader is unread.
 - **Open:** which weapon each of the 18 values prices, and what reads the rows' tenth internal, whose percentage is 0, which neither `Repair_HercCost` nor `Herc_FrameValue` (`00038d6c`) reads.

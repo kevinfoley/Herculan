@@ -48,6 +48,12 @@ public class VolEntry : DataFile {
 
 	public byte FileCompressionType { get; set; }
 
+	/// <summary>
+	/// The file name of the archive the entry was read from, <c>SIMPATCH.VOL</c>, or null for an entry not read from one.
+	/// TransformerRegistry matches some ES1 files on it, where an archive holds a layout its namesakes elsewhere do not.
+	/// </summary>
+	public string? ArchiveName { get; set; }
+
 	/// <summary>Numeric interpretation of <see cref="VolOffset"/> (little-endian).</summary>
 	public int VolOffsetValue => VolOffset == null ? 0 : ByteOps.ReadInt32LE(VolOffset, 0);
 

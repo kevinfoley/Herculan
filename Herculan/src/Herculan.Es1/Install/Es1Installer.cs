@@ -1,5 +1,6 @@
 using System.Text;
 using HercWorks.Core.Data.File.Cfg;
+using HercWorks.Core.Io;
 using HercWorks.Core.Io.Transform;
 using Herculan.Engine.Content;
 using Herculan.Engine.Install;
@@ -77,7 +78,7 @@ public sealed class Es1Installer {
 			AddFolder(folder, folder);
 		}
 
-		AddFolder(GameContent.ArchiveFolderName, GameContent.ArchiveFolderName,
+		AddFolder(VolumeGroup.ArchiveFolderName, VolumeGroup.ArchiveFolderName,
 			name => name.EndsWith(".VOL", StringComparison.OrdinalIgnoreCase));
 		AddFolder("INSTALL", "INSTALL");
 		AddFolder(@"INSTALL\HDSTUFF", "INSTALL");

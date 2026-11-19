@@ -30,7 +30,7 @@ public abstract class GameDisc : IDisposable {
 	public abstract Stream? OpenRead(string relativePath);
 
 	/// <summary>
-	/// The names of the files in the disc's <c>VOL</c> folder matching <see cref="GameContent.ArchivePattern"/>,
+	/// The names of the files in the disc's <c>VOL</c> folder matching <see cref="VolumeGroup.ArchivePattern"/>,
 	/// in no particular order.
 	/// </summary>
 	public abstract IReadOnlyList<string> ArchiveNames();
@@ -94,9 +94,9 @@ public abstract class GameDisc : IDisposable {
 		}
 
 		public override IReadOnlyList<string> ArchiveNames() {
-			string archives = CaseInsensitivePath.Combine(directory, GameContent.ArchiveFolderName);
+			string archives = CaseInsensitivePath.Combine(directory, VolumeGroup.ArchiveFolderName);
 			return Directory.Exists(archives)
-				? Directory.GetFiles(archives, GameContent.ArchivePattern, new EnumerationOptions { MatchCasing = MatchCasing.CaseInsensitive })
+				? Directory.GetFiles(archives, VolumeGroup.ArchivePattern, new EnumerationOptions { MatchCasing = MatchCasing.CaseInsensitive })
 					.Select(Path.GetFileName).OfType<string>().ToList()
 				: [];
 		}
@@ -124,7 +124,7 @@ public abstract class GameDisc : IDisposable {
 			fileSystem.Find(relativePath) is { IsDirectory: false } file ? fileSystem.OpenRead(file) : null;
 
 		public override IReadOnlyList<string> ArchiveNames() =>
-			fileSystem.Find(GameContent.ArchiveFolderName) is { IsDirectory: true } archives
+			fileSystem.Find(VolumeGroup.ArchiveFolderName) is { IsDirectory: true } archives
 				? archives.Children
 					.Where(entry => !entry.IsDirectory && entry.Name.EndsWith(".vol", StringComparison.OrdinalIgnoreCase))
 					.Select(entry => entry.Name)

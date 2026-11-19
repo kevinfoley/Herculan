@@ -238,7 +238,7 @@ The expansion's file is two lists, each an `int16` count and that many of the re
 | weapon 20 | 7, 8 |
 | weapon 21 | 12, 16 |
 
-`SIMPATCH.VOL`'s `nam\mechs.nam` adds `APOCA`, `DIABLO` and `HEADHUNT` to the sixteen types as types 16 to 18. `PSHELL2.VOL`'s `eng\watext.bin` has APOCALYPSE at line `0x23`, after the eight chassis names at `0x1b` to `0x22`. Its weapon names run from SCORPION AUTOCANNON at `0xe3` to JAMMER POD at `0xf0`, then four empty lines, then ELECTRON FLUX 2, EM PULSE CANNON 2, PARTICLE BEAM 2 and PLASMA CANNON at `0xf5` to `0xf8` ([Open](#open)).
+The expansion's simulator has three more chassis types, 16 to 18 ([which files](chassis-dat.md#which-files)). `PSHELL2.VOL`'s `eng\watext.bin` has APOCALYPSE at line `0x23`, after the eight chassis names at `0x1b` to `0x22`. Its weapon names run from SCORPION AUTOCANNON at `0xe3` to JAMMER POD at `0xf0`, then four empty lines, then ELECTRON FLUX 2, EM PULSE CANNON 2, PARTICLE BEAM 2 and PLASMA CANNON at `0xf5` to `0xf8` ([Open](#open)).
 
 ## Open
 
