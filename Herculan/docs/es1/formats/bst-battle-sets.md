@@ -75,7 +75,7 @@ Every position of the four retail files names two files, the same file twice whe
 | 5, 7 | `C5_00`, `C5_20`, `C5_30`/`C5_31`, `C5_50`, `C5_70` |
 | 6 | `C6_0A` to `C6_7A`, eight |
 
-An expansion adds a second battle set, and this install holds none of it, but is laid out for one: `eng\watext.bin`'s lines `0x14` and `0x15`, after `0x13`'s METALTECH: EARTH SIEGE, are BATTLESET 1: LUNAR LANDINGS and BATTLESET 2: MARTIAN MASSACRE; `BTLSET_1.DAT` and `BTLSET_2.DAT` are these identical stand-ins, whose names are all `B0_` missions; `HercWorks.Query vol --name` finds no `B1_` or `B2_` entry in the seven archives, where it finds the three `BTLSET_*`; and the picker lists line `0x13` alone ([LOAD BATTLESET](../shell/main-menu.md#load-battleset), [Open](#open)).
+The install is laid out for more battle sets than it holds: `eng\watext.bin`'s lines `0x14` and `0x15`, after `0x13`'s METALTECH: EARTH SIEGE, are BATTLESET 1: LUNAR LANDINGS and BATTLESET 2: MARTIAN MASSACRE; `BTLSET_1.DAT` and `BTLSET_2.DAT` are these identical stand-ins, whose names are all `B0_` missions; `HercWorks.Query vol --name` finds no `B1_` or `B2_` entry in the seven archives, where it finds the three `BTLSET_*`; and the picker lists line `0x13` alone ([LOAD BATTLESET](../shell/main-menu.md#load-battleset)). The expansion pack's `BTLSET_1.DAT` replaces the stand-in ([the expansion](#the-expansion)).
 
 `TEST_BTL.DAT` is `BTLSET_1.DAT` but for three campaigns: 0 is `C0_0A`; 1 opens with `C1_60` where `BTLSET_1`'s opens with `C1_00`; 2 is `C2_00` alone; and 7 is `C7_0A` to `C7_7A`.
 
@@ -201,11 +201,51 @@ Both files hold 25 records, the 8 chassis and the 17 weapons. Each cell gives *f
 | 13, `JAMMER POD` | 2, 4 | 0, 0 |
 | 14–16, `SPECIAL EMP`, `SPECIAL PBW`, `SPECIAL ELF` | −1, −1 | −1, −1 |
 
+## The expansion
+
+The expansion pack, Earthsiege Battleset 1 (disc volume `ESMD`, *EARTHSIEGE MISSION DISK*, 1995-03-21), installs over an ES1 install, brings its own `GO.EXE`, `DBSIM.EXE` and `ESCD.EXE`, and adds archives to the seven. Each added archive has a precedence above the seven's 5, so where it holds a path one of them also holds, its entry answers ([the volume group](streams.md#the-volume-group)). Addresses in this section are image addresses of the expansion's `GO.EXE`, whose image starts at file offset `0x491d` behind a kernel of `0x434` paragraphs ([the X-32 executable](x32-executable.md#the-image)).
+
+| Archive | Program mask | Precedence | Holds, of this doc's files |
+|---|---|---|---|
+| `PZONES1.VOL` | `0x101` | 20 | `bst\btlset_1.dat`, `tech_0.dat`, `tech_1.dat`, `tech_sng.dat`; `msn\bing_msn.dat`; the 24 `B1_` and 13 `S2_` missions, each with `.ENG`, `.FRE` and `.GER` text |
+| `PZONES.VOL` | `0x101` | 10 | `bst\tech_0.dat`, the bytes of `ZONES.VOL`'s; French and German text of the `B0_` and `SM_` missions |
+| `PSHELL2.VOL` | `0x100` | 20 | `eng\watext.bin`; `eng\c4_text.bin` and `d4_text.bin`; `car\names.dat` |
+
+`PSHELL0.VOL` (precedence 10) and `PSHELL1.VOL` (15) also hold an `eng\watext.bin` and a `car\names.dat`, which `PSHELL2.VOL`'s hide. `BST\BATLSETS.BIN` is in `ZONES.VOL` alone, so the expansion names the same three battle set files, and `BTLSET_2.DAT` stays `ZONES.VOL`'s stand-in. `HercWorks.Query vol` finds no `B2_` entry in the disc's archives.
+
+**The picker lists two battle sets.** Its word list (`00078cc8`) is `0x13`, `0x14`, −1. `PSHELL2.VOL`'s `eng\watext.bin` has METALTECH: EARTHSIEGE at line `0x13`, BATTLESET 2 at `0x14` and BATTLESET 3 at `0x15`. The dialog's handler stores list box 1331's selected line in the word `0009e5b8` (`0002a8c5`) and loads that battle set (`00020084`), so line 1 loads `BTLSET_1.DAT`, and no line selects battle set 2.
+
+**`BTLSET_1.DAT` holds three campaigns of eight positions.** Every position names one mission for both outcomes: campaign *c*'s positions are `B1_C`*c*`_0A` to `B1_C`*c*`_7A`. All 24 are in `PZONES1.VOL`. The reader gives campaign *i* the word *i* of a table the function at `00014280` chooses: `000768f0`, which holds the retail table's 0, 1, 2, 3, 1, 2, 3, 1, 2, 3, when the word `0009e5b8` is 0, and otherwise `00076904`, whose first three words are 0, 4, 4. Battle set 1's campaigns 1 and 2 therefore take the talking heads `C4_TEXT.BIN` and `D4_TEXT.BIN` ([the kinds](../shell/message-box.md#the-kinds)), which `PSHELL2.VOL` adds, and campaign 0 takes `C0_`'s.
+
+**Single missions come from `msn\bing_msn.dat` outside battle set 0.** The load reads `msn\sing_msn.dat` when the word `0009e5b8` is 0 and `msn\bing_msn.dat` otherwise (`0003346d`). `BING_MSN.DAT` is `SING_MSN.DAT`'s eight lists with each `sm_` replaced by `s2_`. Every name it lists is in `PZONES1.VOL`; `S2_RCN03`, the thirteenth `S2_` mission, is named by no list, as `SM_RCN03` is in the retail lists.
+
+### The expansion's equipment
+
+In a career, the mode word `0009e5a4` being 1, the record's init loads `bst\tech_0.dat` when the word `0009e5b8` is 0, `bst\tech_1.dat` when it is 1, and no file for any other value; outside a career it loads `bst\tech_sng.dat` (`00015cac`). `PZONES1.VOL`'s copies answer for all three.
+
+The expansion's file is two lists, each an `int16` count and that many of the retail file's 8-byte records: the weapons, then the chassis. Its reader (`000045c0`) reads each record's kind word and drops it, stores the weapon count at the state's `+0xa1` and the chassis count at `+0x9f`, and copies a weapon's *first* and *second* to `+0x31` + 5 × index and a chassis' to `+4` + 5 × index, with no bounds test, reading a chassis index of 16 as 8. The state therefore has room for nine chassis entries from `+4` and 22 weapon entries from `+0x31` before the two counts.
+
+`TECH_0.DAT` and `TECH_SNG.DAT` hold the retail files' 17 weapon and 8 chassis records, with the same values. `TECH_1.DAT` holds 22 weapons and 9 chassis:
+
+| Records | *first*, *second* |
+|---|---|
+| chassis 0–7 | 0, 0 |
+| chassis 16, stored as entry 8 | 4, 9 |
+| weapons 0–4, 6–13, 17 | 0, 0 |
+| weapons 5, 14, 15, 16 | −1, −1 |
+| weapon 18 | 14, 14 |
+| weapon 19 | 3, 6 |
+| weapon 20 | 7, 8 |
+| weapon 21 | 12, 16 |
+
+`SIMPATCH.VOL`'s `nam\mechs.nam` adds `APOCA`, `DIABLO` and `HEADHUNT` to the sixteen types as types 16 to 18. `PSHELL2.VOL`'s `eng\watext.bin` has APOCALYPSE at line `0x23`, after the eight chassis names at `0x1b` to `0x22`. Its weapon names run from SCORPION AUTOCANNON at `0xe3` to JAMMER POD at `0xf0`, then four empty lines, then ELECTRON FLUX 2, EM PULSE CANNON 2, PARTICLE BEAM 2 and PLASMA CANNON at `0xf5` to `0xf8` ([Open](#open)).
+
 ## Open
 
 - **Open:** whether the career and single-mission paths can reach the five missions no list names ([the retail battle sets](#the-retail-battle-sets)). A byte search of the seven `VOL` archives and of `GO.EXE` and `DBSIM.EXE` finds `B0_C1_20` and `B0_C1_30` only in `ZONES.VOL`'s directory ([a file in another layout](msn-mission-file.md#a-file-in-another-layout)).
 - **Open:** what calls `Mission_BuildPathFromFiles` and with which pattern: `es2_xref.py` finds no branch to it, and its one stored-pointer hit, `000097e5`, is inside the instruction at `000097e4`.
-- **Open:** the expansion's `GO.EXE` and `ZONES.VOL`, which this install lacks: what its picker's word list holds, what its `BTLSET_1.DAT` or `BTLSET_2.DAT` names, and its `B1_` or `B2_` missions.
+- **Open:** which names the expansion's shell shows for its equipment entries: whether chassis entry 8 takes `eng\watext.bin` line `0x23`, APOCALYPSE, and weapons 18 to 21 lines `0xf5` to `0xf8` ([the expansion's equipment](#the-expansions-equipment)). The lines fit a weapon base of `0xe3`, where the retail shell's is `0xd5`; the expansion's code that reads them is unread.
+- **Unported:** the expansion: its archives, battle set 1, its single-mission lists and its equipment files ([the expansion](#the-expansion)).
 - **Open:** what reads `TEST_BTL.DAT` and the eleven `ANY_*.DAT` other than `ANY_MSN.DAT`. `BATLSETS.BIN` names only the three `BTLSET_*`, the retail battle sets name only `any_msn.dat`, and a byte search of `GO.EXE` finds neither `test_btl` nor `any_`, where it finds `tech_sng.dat`.
 - **Open:** what reads and restores the equipment state besides the init: what reads back the bytes `CareerRecord_WriteWeaponFlags` writes to the [player file](career-log-and-player-mec.md#the-player-file) (`es2_xref.py` finds its one call there), what saves the chassis' bytes, and what reads the state to offer the items; and what calls `Tech_FormatLockedName`, to which `es2_xref.py` finds no branch and no stored pointer.
 - **Open:** how the equipment indexes map to the shell's chassis and weapon lists, `MECHS.NAM` and `WEAPONS.DAT`'s 17 templates among them.
