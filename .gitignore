@@ -64,6 +64,7 @@ tools/scripts/indeo4_reference/obj/
 *.csproj.user
 *.pubxml.user
 /ES1/
+/ES1Expansion/
 Herculan/src/HercWorks.Disc/bin/
 Herculan/src/HercWorks.Disc/obj/
 Herculan/tests/HercWorks.Disc.Tests/bin/
