@@ -1,0 +1,110 @@
+﻿{
+  "schema_version": 1,
+  "_readme": [
+    "Known symbols for the ES1 expansion pack Battleset 1's DBSIM.EXE (ES1XDBSIM), from the ESMD disc: confirmed address -> meaning mappings, applied to the ES1Recon Ghidra project by ES2ApplySymbolNames.java.",
+    "Addresses are offsets into the flat X-32 image (Herculan/docs/es1/formats/x32-executable.md#the-image).",
+    "Schema, confidence rules and run order: tools/ghidra_scripts/README.md, 'Known symbols'.",
+    "Entries are in address order. tools/scripts/es2_naming.py insert and edit keep it, and check that it holds."
+  ],
+  "entries": [
+    {
+      "address": "00003f2c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Base_ApplyDamage",
+      "description": "(structure, attacker, damage, component): the expansion's form of ES1DBSIM's Base_ApplyDamage (00003978). A component of -1 is taken as 0. Adds the damage to the component's int16 at the structure's +0x18c + 2 x component and caps it at the type record's (+0x188) int16 at +0x08 + 2 x component. Component 0 reaching its maximum destroys the structure: the player's computer message 3 when the attacker is the player and this is its target, the attacker's vtable +0x64 kill credit, +0x93 = 1, +0x90 = 0, the debris throw, and +0x1be = 8; any other component reaching it clears that component's alive word at +0x19c + 2 x component.",
+      "source": "Herculan/docs/es1/formats/bases-dat.md#the-expansions-copy",
+      "verified": {
+        "bytes": "00003f2c+288",
+        "sha1": "c7cceb2c433c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00004320",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Base_Construct",
+      "description": "ES1DBSIM's Base_Construct (00003cbc) for the expansion's 0x4e-byte type records: adds case 9, built as a static structure, and case 10, an object of its own class with three 0x1f-byte station records from +0x1c0; sets the eight alive words at +0x19c to 1, and reads the moved fields at their expansion offsets (docs/es1/formats/bases-dat.md#the-expansions-copy).",
+      "source": "Herculan/docs/es1/formats/bases-dat.md#the-expansions-copy; es2_naming.py diff ES1DBSIM 00003cbc ES1XDBSIM 00004320",
+      "verified": {
+        "bytes": "00004320+1998",
+        "sha1": "fd4b47a5e4d2",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00005000",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Base_LoadResources",
+      "description": "ES1DBSIM's Base_LoadResources (000046ac) with two differences: it reads dat\\lc_wpns (an int16 count and that many 0x16-byte records, ES2's LC_WPNS.DAT) between dat\\bforms and dat\\bases, and reads 0x46 bytes per type into a 0x4e-byte record, installing the type's BASECOL.DAT slot at +0x4a when +0x44 is non-zero.",
+      "source": "Herculan/docs/es1/formats/bases-dat.md#the-expansions-copy; es2_naming.py diff ES1DBSIM 000046ac ES1XDBSIM 00005000",
+      "verified": {
+        "bytes": "00005000+1169",
+        "sha1": "3ec6cae3c029",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00009810",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Beam_BuildIndexTable",
+      "description": "The phase-2 loader of the expansion's beam module: fills the 80-entry quad index table at 000c3ce0 as ES1DBSIM's Beam_BuildIndexTable (00008230) does, then opens dat\\beam (severity-5 assert, beam.cpp line 0x2a, when the stream status is set), reads the int16 count, allocates count x 4 bytes at 000c3d80 and reads the BEAM.DAT records into it.",
+      "source": "Herculan/docs/es1/formats/beam-dat.md#the-load",
+      "verified": {
+        "bytes": "00009810+192",
+        "sha1": "57f339d4ca6b",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000098d0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "BeamTracer_Ctor",
+      "description": "ES1DBSIM's BeamTracer_Ctor (00008268) for the expansion: the half-width from the BEAM.DAT record (000c3d80 + subtype x 4) where the base game's reads Beam_HalfWidths, the jagged chain for subtypes 1 and 7, and 0x100 stored in the life countdown's int16 at +0x57; its other changes are unread, an Open item of the projectiles doc.",
+      "source": "Herculan/docs/es1/simulation/projectiles.md#the-expansions-tracer; es2_naming.py diff ES1DBSIM 00008268 ES1XDBSIM 000098d0"
+    },
+    {
+      "address": "00009e48",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "BeamTracer_Draw",
+      "description": "ES1DBSIM's BeamTracer_Draw (000087e0) taking the brush colour from the BEAM.DAT record's +2 (000c3d80 + subtype x 4) where the base game's reads Beam_Colors; otherwise the same statements.",
+      "source": "Herculan/docs/es1/simulation/projectiles.md#the-expansions-tracer; es2_naming.py diff ES1DBSIM 000087e0 ES1XDBSIM 00009e48",
+      "verified": {
+        "bytes": "00009e48+241",
+        "sha1": "2319f6a4271b",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000a034",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Beam_RegisterSubsystem",
+      "description": "Frameless static initialiser, not a Ghidra function: push 0x9810, push 2, call RegisterSubsystemLoader (00000ac4), ret: registers Beam_BuildIndexTable (00009810) at phase 2.",
+      "source": "Herculan/docs/es1/formats/beam-dat.md#the-load; capstone disassembly at 0000a034",
+      "verified": {
+        "bytes": "0000a034+13",
+        "sha1": "b987d2710273",
+        "scope": "body",
+        "via": "disasm"
+      }
+    }
+  ]
+}

@@ -205,12 +205,11 @@ internal sealed class RetailData {
 		if (group.Find("DAT", "BASES.DAT") is { RawBytes: { } b } basesEntry) {
 			try {
 				if (game == RetailGame.Earthsiege1) {
-					es1Bases = new Es1BasesDatTransformer().Parse(b);
+					es1Bases = new Es1BasesDatTransformer(TransformerRegistry.IsEs1Patch(basesEntry)).Parse(b);
 				} else {
 					bases = new BasesDatTransformer().Parse(b);
 				}
 			} catch (Exception ex) when (ex is InvalidDataException or ArgumentException or IndexOutOfRangeException) {
-				// The ES1 expansion's SIMPATCH.VOL copy is in a layout neither game's reader takes.
 				Console.Error.WriteLine($"Structure names unavailable: {basesEntry.ArchiveName}'s BASES.DAT does not read ({ex.Message}).");
 			}
 		}

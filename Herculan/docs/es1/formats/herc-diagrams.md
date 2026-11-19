@@ -17,7 +17,7 @@ The chassis are numbered as a HERC record's chassis field ([the HERC record](car
 
 The art banks are `RES32\<name><kind>.DBA`, and their names differ from the `cfg\` files': `WEP1`, `OUTL` and `WEPD` (the path tables `000800f4`, `00080264` and `000801ac`) take `ROAD`, `GUNS`, `RAPT`, `TOMA`, `PATR`, `PNTH`, `HERC` and `COLL` for chassis 0 to 7; `DMG1` (`0008031c`) `ROAD`, `GUNN`, `RAPT`, `TOMA`, `PATR`, `PNTH`, `HERC` and `COLO`; and `BILD` (`000803b0`, chassis 2 to 7 only) `RAPT`, `TOMA`, `PATR`, `PNTH`, `HERC` and `COLO`.
 
-The expansion's `PSHELL2.VOL` adds the APOCALYPSE's files under the name `APOC`: `cfg\APOC.DAT` (836 bytes) in [the mount pictures](#the-mount-pictures)' layout, `cfg\APOCDMG1.DAT` in [the damage marks](#the-damage-marks)', and the banks `RES32\APOCWEP1`, `APOCOUTL`, `APOCWEPD`, `APOCDMG1` and `APOCBILD.DBA` ([Open](#open)).
+The expansion's `PSHELL2.VOL` adds the APOCALYPSE's files under the name `APOC`: `cfg\APOC.DAT` (836 bytes) in [the mount pictures](#the-mount-pictures)' layout, `cfg\APOCDMG1.DAT` in [the damage marks](#the-damage-marks)', and the banks `RES32\APOCWEP1`, `APOCOUTL`, `APOCWEPD`, `APOCDMG1` and `APOCBILD.DBA`, which its shell finds through `cfg\HERC_RES.DAT` ([the expansion's resource file](#the-expansions-resource-file)).
 
 `Shell_LoadData` (`00020630`) calls `HercLayout_Load`, `HercDamageMarks_Load`, `LoadDamageDat_Shell` ([the value tables](herc-catalogs.md#the-load)), `HercHotspots_Load` and `HercArt_LoadAllBanks` in that order, from `000208ce` to `000208eb`. `Shell_FreeData` (`00020ae3`) frees the three tables with `HercLayout_Free` (`00021fbc`), `HercDamageMarks_Free` (`000223a1`) and `HercHotspots_Free` (`000227e4`), and the banks with `HercArt_FreeAllBanks` (`00022981`), which `Hangar_Clear` also calls: `HercArt_FreeChassisBanks` (`000228aa`)(chassis) for each of the eight chassis, which destroys the chassis' `WEP1`, `OUTL`, `DMG1`, `WEPD` and `BILD` banks that are loaded (`GLBitmapArray_Dtor` with 3) and nulls their pointers. After that each bank loads again the first time it is needed: `Herc_BuildDiagram` loads `WEP1` and `OUTL`, `Herc_SetBodyPicture` `BILD`, `MountPicture_Set` `WEPD` and `Herc_DrawDamageMarks` `DMG1`; `MountPicture_Set`'s test of `WEP1` follows a build, which has loaded it.
 
@@ -195,6 +195,36 @@ The retail file holds the eight chassis, each with its mount count of areas from
 
 ES2's `gam\arm_hots.dat` holds the same kind of per-mount areas as `int32` corners in a fixed order with a chassis id per group ([ES2's clickable regions](../../retail/formats/herc-catalogs.md#gamarm_hotsdat-and-gamrpr_hotsdat--the-clickable-regions)); ES1's corners are `uint16`, put in order at load, and its groups carry no id.
 
+## The expansion's resource file
+
+**The expansion's `GO.EXE` reads each chassis' art banks, table files, mount drawing order and body and building points from `cfg\HERC_RES.DAT`, where the base game's holds them in the tables above.** `PSHELL2.VOL`'s holds nine chassis in 1,431 bytes; `PSHELL0.VOL` holds one too, which `PSHELL2.VOL`'s hides. Addresses in this section are `ES1XGO` image addresses, the expansion's `GO.EXE`.
+
+```
+int16    chassis count
+chassis count x {
+  int16  chassis              -- a HERC record's chassis field: 0 to 7, 16 for the APOCALYPSE
+  int16  mount count
+  int16  mount drawing order[mount count]
+  char   WEP1[], WEPD[], OUTL[], DMG1[], BILD[]   -- bank paths, NUL-terminated
+  int32  body x, y
+  int32  building point count
+  building point count x { int32 x, y }
+  char   layout file[], damage marks file[]
+}
+```
+
+`HercResources_Load` (`00020dc0`), which `es2_xref.py` finds called from `0001fd00`, the expansion's `Shell_LoadData`, opens the file with `VolRStream_CtorFromPath`, reads the chassis count into `00077ee8`, and has `HercResources_Alloc` (`0002115c`) allocate a word, dword or 8-byte array of that many entries for each field. Per chassis it reads the chassis into the words at `00077f24` and the mount count into `00077f28`, makes at `00077f04` an array of mount-count 20-byte objects (constructor `000210ac`), and reads the drawing order into a new array at `00077f2c`. It reads each path with `Stream_ReadCString` (`0001f834`), which stops after a NUL or at `0x14` bytes, into a new 20-byte buffer: the banks at `00077f08`, `00077f0c`, `00077f10`, `00077f14` and `00077f18`, the files at `00077f30` and `00077f34`. The body point goes whole into the chassis' 8-byte element at `00077f1c`, and a non-zero building point count gets a new array of 8-byte points at `00077f20`.
+
+Chassis 0 to 7 hold the base game's values: its path tables' names, its mount counts (`000803c8`), `Herc_MountDrawOrder`'s rows, `Herc_BodyPositions` and `Herc_BuildPositions`, with an empty `BILD` path and no building points for chassis 0 and 1. The APOCALYPSE's entry:
+
+| Field | Value |
+|---|---|
+| mounts, in drawing order | 9: 3, 5, 1, 7, 8, 0, 6, 2, 4 |
+| banks | `RES32\APOCWEP1.DBA`, `APOCWEPD`, `APOCOUTL`, `APOCDMG1`, `APOCBILD` |
+| body point | (68, 38) |
+| building points | (68, 68), (68, 98) |
+| files | `CFG\APOC.DAT`, `CFG\APOCDMG1.DAT` |
+
 ## Files no loader names
 
 `cfg\CONFIG.DAT`, 21,600 bytes, and `cfg\TEST.DAT`, 58 bytes, are in `SHELL0.VOL`. A byte search of `GO.EXE` and of `DBSIM.EXE` finds neither `config.dat` nor `test.dat`, where the same search of `GO.EXE` finds `hotspot.dat`, and neither file is among `cfg\filename.bin`'s fourteen names. `CONFIG.DAT` is 1,080 blocks of 20 bytes laid out as a mount picture record is in memory, an `int16` pair and four `int32`; its first nonzero blocks hold `ROAD.DAT`'s points. `TEST.DAT` opens `02 00 05 00` and does not walk as a layout file.
@@ -206,4 +236,5 @@ ES2's `gam\arm_hots.dat` holds the same kind of per-mount areas as `int32` corne
 - **Open:** whether `Herc_SetCurrentMountWeapon`'s test of weapon 0 on the Colossus' other shoulder mount, rather than 17, the empty mount, leaves the `+0x98` piece drawn over an emptied pair of mounts: a retail check, on the ARMING screen, emptying mounts 2 and 3 of a Colossus.
 - **Open:** which screens show the status lines: `Herc_BuildStatusLines` is called from `Hangar_SelectedComponentLines` (`000377cd`) and `Herc_FormatStatusLine` from `Hangar_FormatSelectedStatusLine` (`00030478`).
 - **Open:** what `CONFIG.DAT` and `TEST.DAT` are.
-- **Open:** how the expansion's `GO.EXE` names and indexes the APOCALYPSE's diagram files: its path tables are unread.
+- **Open:** how the expansion's shell finds a chassis' entry in [`HERC_RES.DAT`](#the-expansions-resource-file), by its chassis word or by position, and what the 20-byte objects at `ES1XGO 00077f04` hold: the readers of its arrays are unread.
+- **Unported:** the expansion's `HERC_RES.DAT` and the APOCALYPSE's diagram ([the expansion's resource file](#the-expansions-resource-file)).

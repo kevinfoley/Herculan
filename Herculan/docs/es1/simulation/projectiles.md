@@ -167,6 +167,10 @@ Slot `+4` of `BeamTracerVtable`, by its padding `000087dd`. Every tracer draws a
 
 **`BeamTracer_Dtor` (`00008768`)**, slot `+0xc` by its padding `00008767`, frees the point array with `__vec_delete`(0, `0xc`, 7, points) and goes on as [the class destructor](#the-projectile-classes) does. **`Beam_RegisterSubsystem` (`000089c4`)** registers `Beam_BuildIndexTable` at phase 2.
 
+### The expansion's tracer
+
+The expansion's `DBSIM.EXE` reads the half-widths and colours from [`dat\BEAM.DAT`](../formats/beam-dat.md), eight subtypes where the base game's tables have six. Its `BeamTracer_Ctor` (`ES1XDBSIM 000098d0`) builds the jagged chain for subtypes 1 and 7, where the base game's builds it for subtype 1 alone, and stores `0x100` in the life countdown's `int16` at `+0x57`, where the base game's stores 0 ([Open](#open)). Its `BeamTracer_Draw` (`ES1XDBSIM 00009e48`) takes the brush's colour from the record's `+2`.
+
 ## Functions
 
 | ES1 | Address | ES2 |
@@ -199,3 +203,4 @@ Slot `+4` of `BeamTracerVtable`, by its padding `000087dd`. Every tracer draws a
 - **Open:** what the word `000af11c`, which the pool's static initializer zeroes, is: `es2_xref.py` finds that one reference.
 - **Open:** what reads a tracer's `+0x3b`, which holds a stale word.
 - **Open:** the retail look of a beam against these readings. A retail check from the outside view: a laser fired across the view should show a cross at the muzzle, an upright and a level span, narrowing to one upright span where the beam stops; one fired along the world's X axis shows the level span edge-on, so its second strip is a wedge from a line at the muzzle to the upright span; and a far beam is thinner on screen than a near one, with no four-pixel floor.
+- **Open:** the rest of the expansion's `BeamTracer_Ctor` changes ([the expansion's tracer](#the-expansions-tracer)): its decompile drops the base game's chain length from the distance and its three random draws per node, and what replaces them is unread; and how long `0x100` keeps a tracer alive.

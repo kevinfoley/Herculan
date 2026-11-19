@@ -23,6 +23,23 @@ The retail file holds seven lists:
 
 Each empty list is its count 0 and a skipped byte 0.
 
+## The expansion's ARMAMENT list
+
+**The expansion's `cfg\ANIMFILE.DAT`, in `PSHELL2.VOL`, names the ARMAMENT animations that the base game's shell builds from name patterns.** It is one name list. `Menu_OpenControlTtms` (`ES1XGO 00034aa4`), for control 1803, reads it with `StrList_Read` (`ES1XGO 0001f890`), which first calls a function on the list it is given and otherwise reads as the base game's `StrList_Read` does. It opens the script each name gives into handle byte *i* of the 27 at `ES1XGO 00093468`, runs each that opened once, and hides every handle byte that is not `0xff` with mode 2, as the base game's opens its 18 ([the animation](../shell/arming.md#the-animation)). For any other control it sets the 27 bytes to `0xff`.
+
+The retail list holds 26 names:
+
+| Entries | Names |
+|---|---|
+| 0–4 | `W1800W00.TTM` to `W1800W04.TTM` |
+| 5 | empty |
+| 6–13 | `W1800W06.TTM` to `W1800W13.TTM` |
+| 14–17 | empty |
+| 18–21 | `W1800W18.TTM` to `W1800W21.TTM` |
+| 22–25 | `W1800R00.TTM` to `W1800R03.TTM` |
+
+So the weapons' scripts sit at their weapon numbers, the grenade launcher's `W1800W05` is dropped, the four new weapons are 18 to 21, and the missile types move from 14–17 to 22–25. The load writes no 27th byte; it lies past the image's file bytes, in memory the image starts zero-filled ([Open](#open)).
+
 ## The lip-sync lists
 
 ```
@@ -52,3 +69,5 @@ The expansion's `PSHELL2.VOL` adds `C4_FILES.DAT`, `D4_FILES.DAT` and `G1_FILES.
 
 - **Open:** what `CO_FILES.DAT` is, which nothing found names.
 - **Open:** what reads the expansion's `G0_GFILE.DAT`, and whether its lines 15 to 44 play the line before's sound: the expansion's `GO.EXE` is unread.
+- **Open:** what the expansion's shell does with handle byte 26, which [its ARMAMENT list](#the-expansions-armament-list)'s load never writes, and how its ARMAMENT control picks a handle for a weapon or missile type: the control's code in `ES1XGO` is unread.
+- **Unported:** the expansion's `ANIMFILE.DAT` ([its ARMAMENT list](#the-expansions-armament-list)).

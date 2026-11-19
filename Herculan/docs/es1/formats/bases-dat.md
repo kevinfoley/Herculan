@@ -1,6 +1,6 @@
 # DBSIM.EXE — `dat\BASES.DAT`, the structure type table
 
-ES1's nine structure types are fixed 54-byte records: each names its shape, its wreck and which of two shape sets it belongs to, and the rest of its numbers sit after them. ES2's ([ES2's `BASES.DAT`](../../retail/formats/bases-dat.md)) are variable-length, each carrying its destructible parts inline. A search of `GO.EXE`'s image for `bases` finds nothing. Addresses are `ES1DBSIM` image addresses ([the X-32 executable](x32-executable.md#the-image)); ES2's are DBSIM's.
+ES1's nine structure types are fixed 54-byte records: each names its shape, its wreck and which of two shape sets it belongs to, and the rest of its numbers sit after them. The expansion's eleven are 70 bytes ([the expansion's copy](#the-expansions-copy)). ES2's ([ES2's `BASES.DAT`](../../retail/formats/bases-dat.md)) are variable-length, each carrying its destructible parts inline. A search of `GO.EXE`'s image for `bases` finds nothing. Addresses are `ES1DBSIM` image addresses ([the X-32 executable](x32-executable.md#the-image)); ES2's are DBSIM's.
 
 ## The layout
 
@@ -72,6 +72,34 @@ ES2's `Base_LoadResources` (`00405fac`) also reads `dat\lc_wpns` between the for
 
 A type whose `+0x06` is 0 has its model read all the same and not installed. An installed model is what a standing structure's hit test tests a shot against, sphere by sphere, in the clusters whose component the hit test's flags let it strike, component 0 of the first three, the one every retail cluster names ([hits](../simulation/structures.md#hits--base_directfirehittest-00003a58)); a type without one is tested against its shape's collision volume ([the structures' tests](../simulation/terrain.md#the-structures-tests)). `SIMVOL0.VOL`'s `BASECOL.DAT` is 618 bytes, nine models with nothing left over: types 5, 6 and 8, the three with `+0x06` set, have 2, 4 and 2 nodes, and the other six none.
 
+## The expansion's copy
+
+The expansion's `SIMPATCH.VOL`, which answers before `SIMVOL0.VOL` ([the volume group](streams.md#the-volume-group)), holds an 11-type `BASES.DAT` of 70-byte records (772 bytes) and a 774-byte `BASECOL.DAT`. Addresses in this section are `ES1XDBSIM` image addresses, the expansion's `DBSIM.EXE`.
+
+Its `Base_LoadResources` (`00005000`) reads `dat\lc_wpns` between `dat\bforms` and `dat\bases`: an `int16` count and that many `0x16`-byte records, ES2's [`LC_WPNS.DAT`](../../retail/formats/lc-wpns-dat.md). `SIMPATCH.VOL`'s holds ES2's three records with ES2's values. It then reads `0x46` bytes per type into a `0x4e`-byte record, and gives the type its collision model when `+0x44` is non-zero, where the base game's tests `+0x06`.
+
+The record is the 54-byte one with seven `int16` inserted after `+0x08` and one appended:
+
+| Offset | Holds |
+|---|---|
+| `+0x00`–`+0x08` | the 54-byte record's |
+| `+0x0a`–`+0x16` | the maxima of components 1 to 7; component 0's is `+0x08` |
+| `+0x18`–`+0x43` | the 54-byte record's `+0x0a`–`+0x35` |
+| `+0x44` | non-zero installs the type's `BASECOL.DAT` model |
+
+`Base_ApplyDamage` (`00003f2c`) adds a hit's damage to component *i*'s word at the structure's `+0x18c` + 2*i* and caps it at the type's `+0x08` + 2*i*. Component 0 reaching its maximum destroys the structure; any other clears its own alive word at `+0x19c` + 2*i*, which `Base_Construct` (`00004320`) sets to 1 for all eight.
+
+Types 0 to 8 keep the base game's values, with `+0x44` 1 on types 5, 6 and 8, the three whose `+0x06` is set. Types 9 and 10 are new, named BUNKER and LANDING CRAFT by `STRINGS0.STR` group 20; by the 54-byte record's offsets they hold:
+
+| Type | `+0x02` | `+0x04` | `+0x06` | `+0x08` | `+0x0a`–`+0x16` | `+0x0a`, as moved | `+0x2a`, `+0x2c` | `+0x30` | `+0x32` | `+0x34` | `+0x44` |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 9 | 7 | 10 | 0 | 5000 | 0 ×7 | 2000 | −1, 256 | 2000 | 1500 | 1 | 0 |
+| 10 | 6 | 9 | 0 | 30000 | 5000, 2000, 5000, 2000, 5000, 2000, 0 | 2000 | 0, 256 | 3500 | 1000 | 1 | 1 |
+
+Their other fields are type 8's. `Base_Construct` builds type 9 as the base game builds a static structure and type 10 as an object of its own class, with three `0x1f`-byte station records from `+0x1c0`, the shape of ES2's transport, `BASES.DAT` type `0x22` ([the transport](../../retail/simulation/structure-behaviour.md#the-transport--004045c8)), whose core and three launcher and beam pairs type 10's maxima match in pattern ([Open](#open)).
+
 ## Open
 
 - **Open:** what reads `+0x0a` and `+0x2e`: none of the structure code's functions does ([its Open](../simulation/structures.md#open)).
+- **Open:** what the expansion's type 10 does with its stations and `LC_WPNS.DAT`'s records, and how its class differs from ES2's transport ([the expansion's copy](#the-expansions-copy)); its tick is unread.
+- **Unported:** the expansion's structure types: types 9 and 10, the component maxima and `dat\lc_wpns` ([the expansion's copy](#the-expansions-copy)).

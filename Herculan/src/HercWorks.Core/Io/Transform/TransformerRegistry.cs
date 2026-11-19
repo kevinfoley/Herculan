@@ -167,6 +167,8 @@ public static class TransformerRegistry {
 		["Flyer Sim Data"] = new(() => new Dbsim.Es1FlyerSimDataTransformer()),
 		// docs/es1/formats/bases-dat.md: fixed 54-byte records, no components.
 		["Structure Types"] = new(() => new Dbsim.Es1BasesDatTransformer()),
+		// docs/es1/formats/beam-dat.md: the expansion's, 4-byte records without ES2's BEAMTEX.DBA frame.
+		["Beam Data"] = new(() => new Dbsim.Es1BeamDatTransformer()),
 		// docs/es1/formats/explos-dat.md: one table of 44-byte rows, ES2's shape table folded into them.
 		["Explosion Types"] = new(() => new Dbsim.Es1ExplosionDataTransformer()),
 		// docs/es1/formats/herc-catalogs.md#cfgdamagedat: ten internal percentages and 18 weapon values with no count.
@@ -195,6 +197,9 @@ public static class TransformerRegistry {
 		new("Flyer Sim Data", e => IsEs1Patch(e) && DirIs(e, FileType.Dat) && (NameIs(e, "SKIMMER.DAT") || NameIs(e, "HOVTANK.DAT") || NameIs(e, "DROPSHIP.DAT")),
 			() => new Dbsim.FlyerSimDataTransformer()),
 		new("World/Environment Data", e => IsEs1Patch(e) && ExtIs(e, FileType.Wld), () => new Dbsim.WorldDataTransformer()),
+		// docs/es1/formats/bases-dat.md#the-expansions-copy: ES1's records lengthened, which only the archive tells apart.
+		new("Structure Types", e => IsEs1Patch(e) && NameIs(e, "BASES.DAT") && DirIs(e, FileType.Dat),
+			() => new Dbsim.Es1BasesDatTransformer(expansion: true)),
 		// docs/es1/formats/bin-string-tables.md#the-dialog-text-files: a version word ahead of the .BIN table, in the ten
 		// talking-head text files only; the shell's other .BIN stay on ES2's reader.
 		new("Dialog Text", e => ExtIs(e, FileType.Bin) && NameEndsWith(e, "_TEXT.BIN"), () => new Common.Es1DialogTextTransformer()),
@@ -248,6 +253,10 @@ public static class TransformerRegistry {
 		new("HERC Diagram Layout", IsEs1HercLayoutFile, () => new Shell.Es1HercLayoutTransformer()),
 		new("HERC Damage Marks", e => ExtIs(e, FileType.Dat) && NameEndsWith(e, "DMG1.DAT"), () => new Shell.Es1HercDamageMarksTransformer()),
 		new("HERC Diagram Areas", e => NameIs(e, "HOTSPOT.DAT"), () => new Shell.Es1HercHotspotsTransformer()),
+		// docs/es1/formats/herc-diagrams.md#the-expansions-resource-file: the expansion's per-chassis art, files and points.
+		new("HERC Resources", e => NameIs(e, "HERC_RES.DAT"), () => new Shell.Es1HercResourcesTransformer()),
+		// docs/es1/formats/shell-file-lists.md#the-expansions-armament-list: one name list.
+		new("ARMAMENT Animation List", e => NameIs(e, "ANIMFILE.DAT"), () => new Shell.Es1NameListTransformer()),
 		// docs/es1/formats/herc-diagrams.md#files-no-loader-names and shell-file-lists.md#the-lip-sync-lists: no loader found,
 		// bytes kept whole (OPAQUE). Ahead of the lip-sync lists, whose match takes CO_FILES.DAT too.
 		new("Unread Shell Table (opaque)", e => NameIs(e, "CONFIG.DAT") || NameIs(e, "TEST.DAT") || NameIs(e, "CO_FILES.DAT"),
@@ -309,15 +318,17 @@ public static class TransformerRegistry {
 
 	/// <summary>
 	/// Whether the entry is one of the sixteen chassis files ES1's <c>nam\MECHS.NAM</c> names (docs/es1/formats/chassis-dat.md#which-files),
-	/// or one of the three the expansion's <c>SIMPATCH.VOL</c> copy adds.
+	/// or one of the three the expansion's <c>SIMPATCH.VOL</c> copy adds, or one of the three renamed <c>COLOSSUS.DAT</c>
+	/// copies it holds that no list names (docs/es1/formats/chassis-dat.md#which-files).
 	/// </summary>
 	private static bool IsEs1ChassisFile(VolEntry e) => e.FileName?.Trim().ToUpperInvariant() is
 		"ROADRUNN.DAT" or "GUNSLING.DAT" or "RAPTOR.DAT" or "TOMAHAWK.DAT" or "PATRIOT.DAT" or "PANTHER.DAT" or "HERCULES.DAT"
 		or "COLOSSUS.DAT" or "MONGOOSE.DAT" or "SCORPION.DAT" or "MIRIMAC.DAT" or "RAMSES.DAT" or "ACHILLES.DAT" or "APOLLO.DAT"
-		or "BULLDOG.DAT" or "SPIDER.DAT" or "APOCA.DAT" or "DIABLO.DAT" or "HEADHUNT.DAT";
+		or "BULLDOG.DAT" or "SPIDER.DAT" or "APOCA.DAT" or "DIABLO.DAT" or "HEADHUNT.DAT"
+		or "EVILONE.DAT" or "BLAHBLAH.DAT" or "EVILBLAH.DAT";
 
 	/// <summary>Whether the entry was read from the expansion's <c>SIMPATCH.VOL</c> (docs/es1/formats/streams.md#the-volume-group).</summary>
-	private static bool IsEs1Patch(VolEntry e) => string.Equals(e.ArchiveName?.Trim(), "SIMPATCH.VOL", StringComparison.OrdinalIgnoreCase);
+	public static bool IsEs1Patch(VolEntry e) => string.Equals(e.ArchiveName?.Trim(), "SIMPATCH.VOL", StringComparison.OrdinalIgnoreCase);
 
 	private static readonly Dictionary<RetailGame, List<Registration>> Tables = new() {
 		[RetailGame.Earthsiege2] = Es2Registrations,

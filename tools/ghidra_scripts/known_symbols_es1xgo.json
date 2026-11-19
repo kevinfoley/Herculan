@@ -1,0 +1,86 @@
+﻿{
+  "schema_version": 1,
+  "_readme": [
+    "Known symbols for the ES1 expansion pack Battleset 1's GO.EXE (ES1XGO), from the ESMD disc: confirmed address -> meaning mappings, applied to the ES1Recon Ghidra project by ES2ApplySymbolNames.java.",
+    "Addresses are offsets into the flat X-32 image (Herculan/docs/es1/formats/x32-executable.md#the-image).",
+    "Schema, confidence rules and run order: tools/ghidra_scripts/README.md, 'Known symbols'.",
+    "Entries are in address order. tools/scripts/es2_naming.py insert and edit keep it, and check that it holds."
+  ],
+  "entries": [
+    {
+      "address": "0001f834",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Stream_ReadCString",
+      "description": "(stream, max, buffer): ES1GO's Stream_ReadCString (00020154): reads one byte at a time through the stream's slot +0x1c into buffer until it reads a NUL or has read max bytes; returns the count before the NUL, or max.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "0001f834+89",
+        "sha1": "9cd9994db618",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001f890",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "StrList_Read",
+      "description": "(list, stream): ES1GO's StrList_Read (000201b7) with a call on list, whose callee is unread, before the read: a count byte, then that many 13-byte buffers read with Stream_ReadCString (0001f834).",
+      "source": "Herculan/docs/es1/formats/shell-file-lists.md#the-expansions-armament-list; es2_naming.py diff ES1GO 000201b7 ES1XGO 0001f890",
+      "verified": {
+        "bytes": "0001f890+153",
+        "sha1": "57ac0dce4fd7",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00020dc0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HercResources_Load",
+      "description": "(): reads cfg\\herc_res.dat: the chassis count into 00077ee8, HercResources_Alloc (0002115c), then per chassis the chassis word (00077f24), the mount count (00077f28), an array of mount-count 0x14-byte objects (constructor 000210ac) at 00077f04, the mount drawing order into a new array at 00077f2c, five bank paths (00077f08 to 00077f18) and two file paths (00077f30, 00077f34) with Stream_ReadCString (0001f834) into new 0x14-byte buffers, the body point into the 8-byte element of 00077f1c, and an int32 count of 8-byte building points into a new array at 00077f20.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "00020dc0+748",
+        "sha1": "408c161345e0",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0002115c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HercResources_Alloc",
+      "description": "(): allocates the per-chassis arrays HercResources_Load (00020dc0) fills, each of the chassis count at 00077ee8: dword arrays at 00077ef0 to 00077f00 (zeroed), 00077f08 to 00077f18, 00077f30, 00077f34, 00077f20, 00077f04 and 00077f2c; word arrays at 00077f24 and 00077f28; 8-byte elements at 00077f1c (constructor 00021140); and count x 6 bytes at 0009e662.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "0002115c+510",
+        "sha1": "5f395164fd6a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00034aa4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Menu_OpenControlTtms",
+      "description": "(id): ES1GO's Menu_OpenControlTtms (00037996) driven by cfg\\animfile.dat: for id 0x70b reads the list into 00093484 with StrList_Read (0001f890), opens each name's script with Ttm_Open (0, 0, the dword 00077c18, name) into handle byte i of the 27 at 00093468, runs each that opened once, then sets mode 2 on each of the 27 bytes that is not 0xff; for any other id sets the 27 bytes to 0xff. Returns 00093468.",
+      "source": "Herculan/docs/es1/formats/shell-file-lists.md#the-expansions-armament-list",
+      "verified": {
+        "bytes": "00034aa4+219",
+        "sha1": "853179fa58a7",
+        "scope": "body",
+        "via": "decompile"
+      }
+    }
+  ]
+}
