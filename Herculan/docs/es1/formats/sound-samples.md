@@ -25,6 +25,8 @@ The first two are frameless, with no Ghidra function. ES2's `Sound_StaticInit` (
 
 `ROSEY1.SFX` and eleven `res32\` `.RAW` files are not in the shell's table; what plays them is [Open](#open).
 
+**The expansion's disc has the squadmates' lines in French and German** ([the expansion](bst-battle-sets.md#the-expansion)). Its `VOL\` folder holds `SIMVOICF.VOL`, 139 `.SFX` under `simvoicf\`, and `SIMVOICG.VOL`, 138 under `simvoicg\`, each named as one of `SIMVOICE`'s 147 and none the size of the English clip of its name. Both lack `P1_21000`–`P1_21003` and `P4_21000`–`P4_21003`, and `SIMVOICG` lacks `P4_03001` too. ES2 v1.10's French and German squadmates speak the English clips ([ES2's voice clips](../../retail/formats/sound-samples.md#voice-clips)). Which program reads the two archives, and what a line missing from one plays, is [Open](#open).
+
 ## Layout
 
 There is none: the file's content is the sample, and its size is the sample's length. The manager records the size the volume stream reports for the file, `SoundObject_LoadSample` reads that many bytes, and `DigiSound_Play` passes that length to the driver. No byte of the file is read as a field.
@@ -356,6 +358,8 @@ The functions the sections above give an `ES1GO` address beside their own are co
 `Speech_ArchivePresent` (`ES1GO 000087ce`) returns 1 when `vol\speech.vol`, the `.RAW` lines' archive, opens; `es2_xref` finds its one call, from the shell's `Prefs_Init` (`ES1GO 00008920`), which keeps the answer in `Speech_ArchiveFound` (`ES1GO 0007e09c`) and sets option 2 to 0 when it is 0.
 
 ## Open
+
+- **Open:** which of the expansion's programs reads `SIMVOICF.VOL` and `SIMVOICG.VOL`, how it chooses the language, and what a squadmate line missing from the chosen archive plays ([which files](#which-files)).
 
 - **Open:** what the `0x13` `HmiDigi_InitDriver` passes to `00080a0a` is. Whether the samples play at the rate it passes as the image's call 2 is [the mixer's](../sound/digital-mixer.md#open) item.
 - **Open:** what plays `ROSEY1.SFX` and the eleven `res32\` `.RAW` files the shell's table does not name. A lead for the `.RAW` files: a script's `TOKEN_HDS_LOAD` names index `0xe` with its string put through `TtmScript_BuildPath` (`ES1GO 00047138`), which leaves a `.RAW` name as it is ([the commands](ttm-scripts.md#the-commands)), so the `0xc21f` strings of the shell's `.TTM` scripts name the files the scripts play; no census of them has been run.
