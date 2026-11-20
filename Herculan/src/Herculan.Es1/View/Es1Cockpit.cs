@@ -29,7 +29,7 @@ namespace Herculan.Es1.View;
 /// throttle gauge <c>+0x1ed</c> and the roving gunsight
 /// <c>+0x1f1</c> with the canvas context they draw through and <c>Widget_DrawToCockpit</c>
 /// (docs/es1/simulation/cockpit-panel.md#drawing-it); the clock <c>+0x1f9</c> and the <c>.TTM</c> manager
-/// <c>CockpitTtmManager</c> (docs/es1/formats/ttm-scripts.md#the-simulator); the pilot channel <c>+0x203</c>
+/// <c>CockpitTtmManager</c> (docs/es1/simulation/cockpit-ttm-scripts.md); the pilot channel <c>+0x203</c>
 /// (<see cref="Es1PilotChannel"/>) and the computer's ticker <c>+0x207</c> (<see cref="Es1MessageTicker"/>) with the
 /// squadmates the channel reads (docs/es1/simulation/cockpit-panel.md#squadmate-and-pilot-helpers); and the target
 /// selection <c>+0x20c</c> (<see cref="Es1TargetSelection"/>); and the Heads-Down Display <c>+0x1f5</c>
@@ -106,26 +106,31 @@ public sealed class Es1Cockpit {
 	private static readonly short[] SquadSlotColors = [56, 59, 49, 0];
 
 	/// <summary>
-	/// <c>Squad_IndexOf</c> (<c>0002d5dc</c>)(<paramref name="subject"/>): the slot 0 to 2 of the subject in
+	/// <c>Squad_IndexOf</c> (<c>0002d5dc</c>): the slot 0 to 2 of the subject in
 	/// <see cref="SquadmateMachines"/>, or −1 for none or a null subject.
 	/// </summary>
+	/// <param name="subject">The object looked for, or null.</param>
 	public int SquadIndexOf(IEs1SimObject? subject) =>
 		subject == null ? -1 : Array.FindIndex(SquadmateMachines, machine => ReferenceEquals(machine, subject));
 
 	/// <summary>
-	/// <c>Squad_PilotName</c> (<c>0002e2f4</c>)(<paramref name="slot"/>): <c>HddGauge_Name</c> (<c>0003e830</c>), the name
+	/// <c>Squad_PilotName</c> (<c>0002e2f4</c>): <c>HddGauge_Name</c> (<c>0003e830</c>), the name
 	/// <see cref="Es1HddCommBox.Name"/> of comm box <paramref name="slot"/> of <see cref="Es1SimGlobals.HddDisplayInstance"/>;
 	/// none before a display is built or for a box with no pilot.
 	/// </summary>
+	/// <param name="slot">The squadmate slot, 0 to 2.</param>
 	public string? SquadPilotName(int slot) => Globals.HddDisplayInstance?.CommBoxes[slot].Name;
 
-	/// <summary><c>HudColorTable_Get</c> (<c>0002e2e4</c>)(<paramref name="slot"/>): entry <paramref name="slot"/> of <c>SquadSlotColors</c>, a squadmate slot's color.</summary>
+	/// <summary><c>HudColorTable_Get</c> (<c>0002e2e4</c>): entry <paramref name="slot"/> of <c>SquadSlotColors</c>, a squadmate slot's color.</summary>
+	/// <param name="slot">The squadmate slot, 0 to 2.</param>
 	public static int SquadSlotColor(int slot) => SquadSlotColors[slot];
 
-	/// <summary><c>Pilot_PortraitOf</c> (<c>0002e2b4</c>)(<paramref name="pilot"/>): the pilot's portrait number, <paramref name="pilot"/> / 3, truncating.</summary>
+	/// <summary><c>Pilot_PortraitOf</c> (<c>0002e2b4</c>): the pilot's portrait number, <paramref name="pilot"/> / 3, truncating.</summary>
+	/// <param name="pilot">The pilot's number.</param>
 	public static int PilotPortraitOf(int pilot) => pilot / 3;
 
-	/// <summary><c>Pilot_VoiceBankOf</c> (<c>0002e2c4</c>)(<paramref name="portrait"/>): the voice bank, <paramref name="portrait"/> / 4 + 1, truncating, with 3 made 4.</summary>
+	/// <summary><c>Pilot_VoiceBankOf</c> (<c>0002e2c4</c>): the voice bank, <paramref name="portrait"/> / 4 + 1, truncating, with 3 made 4.</summary>
+	/// <param name="portrait">The portrait number.</param>
 	public static int PilotVoiceBankOf(int portrait) {
 		int bank = portrait / 4 + 1;
 		return bank == 3 ? 4 : bank;
@@ -169,6 +174,9 @@ public sealed class Es1Cockpit {
 
 	/// <summary><c>SimDisplay</c>, the display the cockpit draws on.</summary>
 	internal Es1VideoMemory Display => _views.Display;
+
+	/// <summary>The view manager's <see cref="Es1ViewManager.ShakeTotal"/>, how far the view shake has moved the pages and the widgets.</summary>
+	internal short ShakeTotal => _views.ShakeTotal;
 
 	/// <summary>The view manager's <c>+0x18</c>, set while a view change is staged.</summary>
 	internal bool ViewChangeStaged => _views.Staged;
@@ -298,12 +306,12 @@ public sealed class Es1Cockpit {
 	internal bool MouseDoubleClick => _mouse.DoubleClick;
 
 	/// <summary>
-	/// <c>Player_DependentCondition</c> (<c>0002e334</c>)(<paramref name="entry"/>)
-	/// (docs/es1/simulation/cockpit-panel.md#squadmate-and-pilot-helpers): <see cref="Es1PaperDoll.ToConditionState"/> of
+	/// <c>Player_DependentCondition</c> (<c>0002e334</c>) (docs/es1/simulation/cockpit-panel.md#squadmate-and-pilot-helpers): <see cref="Es1PaperDoll.ToConditionState"/> of
 	/// the damage <c>Mech_ReadEntryDamage</c> (<c>00015868</c>)(the machine, entry, 0) reads (<see cref="Es1Mech.ReadEntryDamage"/>),
 	/// the condition an instrument's feed is in. With no machine, where retail reads through a null pointer, intact, an
 	/// engine guard.
 	/// </summary>
+	/// <param name="entry">The damage entry the instrument reads.</param>
 	internal short DependentCondition(int entry) => Es1PaperDoll.ToConditionState(Machine?.ReadEntryDamage(entry, 0) ?? 0);
 
 	/// <summary>
@@ -457,10 +465,11 @@ public sealed class Es1Cockpit {
 	internal Es1PanelCanvas PushCanvasContext() => new(_views.Display, CanvasRect, CanvasOrigin);
 
 	/// <summary>
-	/// <c>CockpitView_RectCornerVisible</c> (<c>0002b214</c>)(<paramref name="rect"/>): false while the widgets are off;
+	/// <c>CockpitView_RectCornerVisible</c> (<c>0002b214</c>): false while the widgets are off;
 	/// otherwise whether the corner (<i>x0</i>, <i>y0</i>) or (<i>x1</i>, <i>y1</i>) lies in the box whose corner is the
 	/// canvas context's rect corner plus its origin, columns 0 to 319 and rows 0 to 200 from it, both bounds included.
 	/// </summary>
+	/// <param name="rect">The rectangle tested.</param>
 	public bool RectCornerVisible(Es1Rect rect) {
 		if (WidgetsOff) {
 			return false;
@@ -587,7 +596,7 @@ public sealed class Es1Cockpit {
 
 	/// <summary>
 	/// <c>Cockpit_RunTtmScripts</c> (<c>0002e0ec</c>): <c>Ttm_RunAll</c> on the manager
-	/// (docs/es1/formats/ttm-scripts.md#each-frame). Retail first makes the installed render context, its translation set
+	/// (docs/es1/simulation/cockpit-ttm-scripts.md#each-frame). Retail first makes the installed render context, its translation set
 	/// and its origin the view's canvas origin, the scripts' default context, and puts the three fields back after; the
 	/// clock's script draws through its own (see <see cref="Es1TtmManager"/>).
 	/// </summary>

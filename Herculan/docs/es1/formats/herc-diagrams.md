@@ -47,6 +47,8 @@ mount count x {
 
 Each retail file's mount count is its chassis's count from the table at `000803c8`, and every mount's first record is the empty mount, weapon 17 with frame 0.
 
+`PANT.DAT`'s mount 3, the RHINO's top centre mount, places its jammer pod (weapon 13, frame 19) at (84, 63) with its outline at (83, 63), on the chest, where the mount's other pictures lie at rows 23 to 30. Its EMP record (weapon 4, frame 18) places the 56×20 cannon at (88, 27); the damaged picture the same point takes, `PNTHWEPD.DBA` frame 17, is a 48×29 drawing of the cannon angled up, whose muzzle lands 5 columns left of and 1 row below the undamaged one's.
+
 Six of the retail files hold records for weapon 5, the grenade launcher no HERC can be fitted with ([cut content](../cut-content.md#weapons)), always with the highest frames its mounts' records name:
 
 | Chassis | Mounts | Frames | `WEP1` | `OUTL` |
@@ -94,6 +96,8 @@ Last, when the `+0x98` sprite exists and `Herc_ColossusTopShown` is clear, it se
 `MountPicture_Set`, given an element, a value, a weapon, a mount and a chassis, stores the record `HercLayout_Find` returns at the element's `+0` and sets the element's sprite at the record's first point: for weapon 17 to no bitmap at (0, 0); for any other weapon, when the value is below `0x33`, to frame (the record's frame − 1) of the chassis's `RES32\<chassis>WEPD.DBA`, which it loads into the table at `0007fffc` the first time; at `0x33` or more to the record's frame of the `WEP1` bank, only when that bank is loaded. So a weapon in a mount whose condition is 50 or below shows its damaged picture. The picture is the bank's array `+8` at that frame, with no bounds test; the point is the record's first point (`+4`, `+8`), and *keep* is 0. For a weapon the mount's records lack, `HercLayout_Find` gives null and the weapon-other-than-17 paths read the frame through it. `MountPicture_SetBitmap` (`00022cb5`)(element, value, chassis) chooses the bitmap the same way from the record already stored and sets it without moving the sprite, and `MountPicture_Clear` (`00022c51`)(element) nulls the record and sets the sprite to no bitmap at (0, 0); `es2_xref.py` finds no branch to either and no stored pointer. `HercArt_LoadAllBanks` (`0002280f`) loads all eight chassis' `WEP1`, `OUTL`, `DMG1` and `WEPD` banks into their tables, and the `BILD` banks of chassis 2 to 7 into the table at `0008001c`.
 
 `es2_xref.py` finds `HercLayout_FindFrame`, `HercLayout_FindSecondPoint` and `MountPicture_Set` called from `Herc_BuildDiagram` and `Herc_SetCurrentMountWeapon` (`00024788`), `HercLayout_Find` from `MountPicture_Set`, and no branch to and no stored pointer of `HercLayout_FindFirstPoint`.
+
+**A repair leaves a mount's picture as the last build set it.** `Repair_Auto` (`00029bf3`), which the after-mission repairs and REPAIR ALL run, changes the status words with `Herc_SetAllStatus` (`00024c3c`) and builds nothing ([repairs](../shell/between-missions.md#repairs)), and REPAIR's and SYSTEM REPAIR's handlers then show the bay again with `Hangar_ShowSlot`, whose `Herc_DrawInBay` builds only while `Shell_LowMemory` is set ([showing a bay](../shell/hangar.md#showing-a-bay)). So a weapon repaired to 51 or more is drawn damaged, on the bay and the arming screens, until a build: the HERC list read when a career is loaded, or the arming screen giving that mount a weapon.
 
 ### The body
 

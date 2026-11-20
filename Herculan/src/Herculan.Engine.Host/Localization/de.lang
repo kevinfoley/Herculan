@@ -89,12 +89,24 @@ tweak.es1_fix_cockpit_edge_flicker.display_name  Flackern am Cockpitrand beheben
 tweak.es1_fix_cockpit_edge_flicker.description  Der linke Rand des Cockpits bleibt ruhig, wenn Sie aus der Außenansicht zurückkehren. Das Originalspiel kopiert beim Wiederherstellen des Cockpits eine Spalte zu viel, wodurch die äußerste linke Spalte des Cockpits in jedem zweiten Bild um eine Zeile verschoben ist und flackert.
 tweak.es1_fix_crew_cancel_bay.display_name  Überlappende HERCs in der HERC-Bucht beheben
 tweak.es1_fix_crew_cancel_bay.description  Behebt einen Fehler des Originalspiels, durch den sich HERCs in der HERC-Bucht überlappen konnten, nachdem Sie im Bildschirm CREW die HERC-Zuweisungen Ihrer Staffel umgestellt und dann auf Cancel geklickt hatten.
+tweak.es1_fix_energy_meter_shake.display_name  Reaktoranzeige bei Treffern korrigieren
+tweak.es1_fix_energy_meter_shake.description  Die Reaktoranzeige bleibt innerhalb ihres Umrisses, während das Cockpit nach einem Treffer wackelt. Im Originalspiel verschiebt das Wackeln die Balken der Anzeige, nicht aber den Umriss, der sie zuschneidet, sodass Energie, die während des Wackelns verbraucht oder zurückgewonnen wird, einige Zeilen versetzt gezeichnet wird: Um die Anzeige erscheinen verirrte Streifen, und sie kann den wahren Stand nicht mehr zeigen, bis sie neu gezeichnet wird.
+tweak.es1_fix_rhino_top_mount.display_name  Grafik der oberen RHINO-Halterung korrigieren
+tweak.es1_fix_rhino_top_mount.description  In den Bildschirmen zur Bewaffnung und in der HERC-Bucht wird der ECM des RHINO auf seiner oberen mittleren Halterung gezeichnet, wo seine anderen Waffen sitzen, und ein beschädigter EMP dort an der Stelle eines unbeschädigten. Das Originalspiel zeichnet den ECM auf die Brust des HERC und einen beschädigten EMP nach links versetzt.
+tweak.es1_refresh_weapon_art.display_name  Waffengrafik nach Reparatur korrigieren
+tweak.es1_refresh_weapon_art.description  In der HERC-Bucht und im Bildschirm zur Bewaffnung wird jede Waffe nach ihrem aktuellen Zustand beschädigt oder unbeschädigt gezeichnet. Im Originalspiel behält eine Waffe nach der Reparatur ihr beschädigtes Bild, bis die Karriere erneut geladen wird.
+tweak.es1_fix_scramble_lights.display_name  Falschen Alarmstart-Alarm beheben
+tweak.es1_fix_scramble_lights.description  Die Alarmleuchten der HERC-Bucht leuchten nur, wenn der nächste Einsatz deiner Karriere ein Alarmstart ist. Im Originalspiel können sie an bleiben, nachdem du eine Karriere fortsetzt oder wiederherstellst, deren nächster Einsatz kein Alarmstart ist, weil sich das Spiel den zuletzt geladenen Einsatz merkt statt den der Karriere.
 tweak.es1_no_free_repair_level.display_name  Keine kostenlose Reparaturstufe
 tweak.es1_no_free_repair_level.description  Im Bildschirm SYSTEM REPAIR behält PROCEED nur die Reparaturen, die Sie mit + und − bezahlt haben. Das Originalspiel repariert das Teil bis zu der Stufe, die die Liste STATUS zeigt, und die ist nach einem + eine Stufe höher als bezahlt.
 tweak.es1_real_time_round_life.display_name  Volle Kanonenreichweite
 tweak.es1_real_time_round_life.description  Geschosse von ATC20, ATC35, ATC50 und EMP fliegen bei jeder Bildrate gleich weit: etwa 510 m bei einer Maschinenkanone und 360 m bei einer EMP. Das Originalspiel zählt den Flug eines Geschosses in Bildern, daher enden seine Geschosse auf einem schnellen Rechner zu früh. Ein Maschinenkanonengeschoss endet dort nach etwa 130 m, ein EMP-Geschoss nach 90 m.
 tweak.es1_es2_flyer_speed.display_name  Fliegertempo wie in Earthsiege 2
 tweak.es1_es2_flyer_speed.description  Flieger fliegen und wenden bei jeder Bildrate etwa so schnell wie in Earthsiege 2, mit rund 150 m pro Sekunde. Das Originalspiel bewegt und dreht einen Flieger in jedem Bild gleich weit, daher fliegen und wenden seine Flieger umso schneller, je schneller das Spiel läuft. Bei der Bildrate von HERCULAN flögen sie etwa 240 m pro Sekunde.
+tweak.es1_drop_disabled_order_target.display_name  Staffel beschießt keine kampfunfähigen HERCs mehr
+tweak.es1_drop_disabled_order_target.description  Ihre Staffelkameraden und andere verbündete HERCs wenden sich ab, sobald ein HERC der feindlichen Gruppe, gegen die sie befehligt wurden, kampfunfähig ist, wie in Earthsiege 2. Im Originalspiel feuern sie auf einen kampfunfähigen HERC dieser Gruppe weiter, bis er zerstört ist.
+tweak.es1_wingman_takes_lead.display_name  Flügelmann übernimmt die Führung
+tweak.es1_wingman_takes_lead.description  Wird das Führungsflugzeug einer Rotte abgeschossen, übernimmt das nächste die Führung und setzt die Angriffsanflüge fort. Im Originalspiel versucht der Flügelmann weiter, seine Position am Wrack zu halten, und kreist eng auf der Stelle, bis sein Ziel zerstört ist.
 tweaks.title                   Optimierungen
 tweaks.description             Optimierungen verändern das Spielverhalten, meist um Fehler zu beheben oder den Komfort zu verbessern. Für ein möglichst originalgetreues Spielerlebnis (Fehler inklusive) klicken Sie auf „Keine“, um alle Optimierungen abzuschalten.
 tweaks.note                    Einige kleinere optische Fehler und mögliche Abstürze werden in HERCULAN nicht nachgebildet. Moderne Eingabegeräte und alternative Steuerungsschemata werden über das Menü Controller immer unterstützt.
@@ -117,6 +129,8 @@ a11y.disable_damage_flash.display_name Vollbild-Blitz deaktivieren
 a11y.disable_damage_flash.description Wenn Ihr Cockpit getroffen wird, blinkt der Bildschirm nicht mehr rot. Der Bildschirm wackelt weiterhin.
 a11y.disable_damage_shake.display_name Kamerawackeln deaktivieren
 a11y.disable_damage_shake.description Wenn Ihr Cockpit getroffen wird, wackelt der Bildschirm nicht mehr. Das rote Schadensaufblitzen erscheint weiterhin.
+a11y.disable_lift_jolt.display_name Ruck des Aufzugs deaktivieren
+a11y.disable_lift_jolt.description Wenn der Aufzug Ihren HERC zu Beginn einer Mission an die Oberfläche bringt, wackelt der Bildschirm beim Anhalten nicht mehr.
 install_prompt.window_title    HERCULAN Engine — Earthsiege 2 suchen
 install_prompt.message         HERCULAN konnte Earthsiege 2 nicht finden. Wählen Sie den Earthsiege-2-Ordner: den Ordner, der den Ordner {0} enthält.
 install_prompt.path_hint       Earthsiege-2-Ordner
@@ -600,6 +614,25 @@ keys.row.stop_tape             Die Wiedergabe einer Eingabeaufzeichnung beenden.
 keys.row.menu_bar              Die Menüleiste von HERCULAN öffnen; erneut drücken, um sie zu verlassen.
 keys.row.menu_back             Die Menüleiste oder eines ihrer Fenster verlassen, solange es offen ist.
 keys.row.copy_frame            Im Vollbild das Bild in die Zwischenablage kopieren.
+keys.row.es1_turret_full_speed  Den Turm mit voller Geschwindigkeit drehen oder neigen. Die Turmtasten allein bewegen ihn mit einem Viertel davon.
+keys.row.es1_center_turret     Den Turm auf den Rumpf ausrichten, außer die automatische Zielverfolgung hält ihn auf ein Ziel.
+keys.row.es1_stick_mode        Mit einem Joystick zwischen MOVEMENT CONTROL, die den HERC steuert, und TURRET CONTROL, die den Turm richtet, wechseln.
+keys.row.es1_keypad_turret     Mit dem Joystick auf MOVEMENT CONTROL stattdessen den Turm richten, mit einem Viertel der Geschwindigkeit, oder mit gehaltener Alt-Taste mit voller.
+keys.row.es1_throttle_direction  Den Schub nur vorwärts stellen, danach zwischen nur vorwärts und nur rückwärts wechseln. Bei nur rückwärts fährt die Vor-Taste den HERC rückwärts und die Zurück-Taste hält ihn an.
+keys.row.es1_wcs_throttle      Mit WCS im CONTROLS-Feld eingeschaltet den Schub stufenweise vor und zurück stellen.
+keys.row.es1_select_row        Waffenreihe 1 bis 9 wählen. In der Reihe des ECM stattdessen das ECM ein- oder ausschalten.
+keys.row.es1_link_weapon       Die gewählte Waffe mit der gleichen, mit der sie ein Paar bildet, verbinden, oder die Verbindung lösen.
+keys.row.es1_next_chain        Nächste und vorige Feuerkette.
+keys.row.es1_next_chain_keep_weapon  Nächste Feuerkette; die gewählte Waffe bleibt gewählt, auch wenn sie nicht in dieser Kette ist.
+keys.row.es1_power_level       Die Energiestufe der gewählten Energiewaffe um eine Stufe pro Druck erhöhen oder senken.
+keys.row.es1_turret_tracking   Automatische Zielverfolgung ein oder aus.
+keys.row.es1_scanner_radar_mode  Im SCANNER-Bild das Radar zwischen aktiv und passiv umschalten.
+keys.row.es1_radar_range       Die Radarreichweite ändern.
+keys.row.es1_command_squadmate  Truppmitglied 1, 2 oder 3 wählen, um ihm einen Befehl zu geben, auch aus der Schadensanzeige.
+keys.row.es1_camera_next       Den nächsten HERC Ihres Trupps ansehen.
+keys.row.es1_panel_step        In einem Feld die nächste oder die vorige Schaltfläche wählen.
+keys.row.es1_panel_next_wcs    In einem Feld, mit WCS im CONTROLS-Feld eingeschaltet, die nächste Schaltfläche wählen.
+keys.row.es1_freeze_tape       Während eine Eingabeaufzeichnung abgespielt oder aufgenommen wird, das Spiel anhalten, und erneut drücken, um fortzufahren.
 keycap.ctrl                    Strg
 keycap.alt                     Alt
 keycap.shift                   Umschalt

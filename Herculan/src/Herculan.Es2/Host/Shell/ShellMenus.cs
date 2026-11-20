@@ -36,19 +36,20 @@ sealed class ShellMenus : IFrontEndMenus {
 			CustomMissionsWindow? customMissions = null) {
 		_localization = session.Localization;
 		_controller = new ControllerWindow(session.Localization, () => dataDirectory, Es2ControllerRows.Create());
-		_controller.Saved += file => PadPointerSettingsChanged?.Invoke(file.Mouse);
+		_controller.Saved += file => ControllerSaved?.Invoke(file);
 		_tweaks = new TweaksMenu(TweakSettings.Current, session.Localization);
 		_settings = new SettingsWindow(session, () => RequestClose(restartRequested));
 		var game = new GameMenu(session.Localization, session.Games, Es2GameModule.Identity.Game,
 			other => RequestClose(() => GameSwitch.Request(other)));
-		_menuBar = new HostMenuBar(session.Localization, session.Keys, _tweaks, _settings, _controller,
+		_menuBar = new HostMenuBar(session.Localization, KeyList.Of(session.Keys), _tweaks, _settings, _controller,
 			openEditor: () => RequestClose(editorRequested), customMissions: customMissions, manualOpening: () => OnlineManual.Opening,
 			game: game);
 	}
 
 	public event Action? CloseRequested;
 
-	public event Action<GamepadMouseSettings>? PadPointerSettingsChanged;
+	/// <inheritdoc/>
+	public event Action<JoystickMapFile>? ControllerSaved;
 
 	/// <inheritdoc/>
 	public LocalizationTable Localization => _localization;

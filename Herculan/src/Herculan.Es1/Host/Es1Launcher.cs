@@ -3,6 +3,7 @@ using Herculan.Engine.Install;
 using Herculan.Engine.Platform;
 using Herculan.Engine.Content;
 using Herculan.Es1.Flic;
+using Herculan.Es1.Input;
 using Herculan.Es1.Install;
 using Herculan.Es1.Shell;
 using Herculan.Es1.Sim;
@@ -21,8 +22,8 @@ namespace Herculan.Es1.Host;
 ///
 /// <para><b>Engine guard:</b> a window closed by the player, a termination signal (<see cref="TerminationSignal"/>), or
 /// the "Game" menu's "Switch to" (<see cref="GameSwitch"/>) has no DOS counterpart: it ends the loop after the program it
-/// closed, whatever <c>data\exit.cfg</c> then holds, as ES2's launcher does. The shell's close writes the code it started
-/// with (the class summary of <see cref="Es1ShellHost"/>), which would otherwise run the shell or a mission again. A
+/// closed, whatever <c>data\exit.cfg</c> then holds, as ES2's launcher does; a mission's close leaves the 0 its start wrote,
+/// and the shell's close writes 0 (the class summary of <see cref="Es1ShellHost"/>). A
 /// <c>--screenshot</c> run, which has nobody to close the window, ends the loop after the first shell turn, another
 /// engine guard.</para>
 /// </summary>
@@ -113,10 +114,15 @@ public static class Es1Launcher {
 			switch (state) {
 				case 1:
 					// data\prefs.cfg opened rb to see that it is there. PLACEHOLDER: DETECT.EXE, which retail runs when it is
-					// not, is not ported; the shell then loads every option as 0 (Es1Preferences.FromFile of no file).
+					// not, is not ported; Es1Preferences.FirstRunOptions is written in its place.
 					if (!Opens(prefixes.Path(PrefsPath))) {
 						string detect = flicPlayerFound ? flics!.OtherPath(DetectProgram) : prefixes.Path(DetectProgram);
-						Console.Error.WriteLine($"PLACEHOLDER: data\\prefs.cfg is missing and {detect}{(flicPlayerFound ? " " + AltDriveSwitch : "")}, which ESCD.EXE runs then, is not ported.");
+						try {
+							File.WriteAllBytes(prefixes.Path(PrefsPath), Es1Preferences.FirstRunOptions());
+							Console.WriteLine($"PLACEHOLDER: data\\prefs.cfg is missing; this engine's first-run options are written in place of {detect}{(flicPlayerFound ? " " + AltDriveSwitch : "")}, which ESCD.EXE runs then.");
+						} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+							Console.Error.WriteLine($"data\\prefs.cfg is missing and does not open for writing ({ex.Message}); the shell loads every option as 0.");
+						}
 					}
 
 					if (flicPlayerFound) {

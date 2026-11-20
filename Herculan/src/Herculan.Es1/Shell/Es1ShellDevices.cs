@@ -63,9 +63,10 @@ public sealed class Es1ShellDevices {
 	public short WaitCount { get; set; }
 
 	/// <summary>
-	/// <c>Shell_WaitTicks</c> (<c>0004bbe9</c>)(<paramref name="count"/>): <see cref="WaitCount"/> zeroed, then a wait
+	/// <c>Shell_WaitTicks</c> (<c>0004bbe9</c>): <see cref="WaitCount"/> zeroed, then a wait
 	/// until <see cref="WaitTick"/> has raised it to the count, two interrupts each.
 	/// </summary>
+	/// <param name="count">The number of ticks to wait.</param>
 	public IEnumerable<Es1ShellWait> WaitTicks(short count) {
 		WaitCount = 0;
 		while (WaitCount < count) {
@@ -281,8 +282,15 @@ public sealed class Es1ShellDevices {
 	/// <summary><c>Shell_FrameTick</c> (<c>00012974</c>): <see cref="FrameDue"/> set.</summary>
 	private void FrameTick() => FrameDue = true;
 
-	/// <summary><c>Shell_WaitTick</c> (<c>0004bbdd</c>): <see cref="WaitCount"/> up by 1.</summary>
-	private void WaitTick() => WaitCount++;
+	/// <summary>
+	/// <c>Shell_WaitTick</c> (<c>0004bbdd</c>): <see cref="WaitCount"/> up by 1. Then the song's background fade stepped
+	/// (<see cref="Es1ShellSound.StepBackgroundFade"/>), on the tick retail's fade waits for and in no timer slot of its
+	/// own, so the slots retail's callbacks take are unchanged.
+	/// </summary>
+	private void WaitTick() {
+		WaitCount++;
+		Sound.StepBackgroundFade();
+	}
 
 	/// <summary>
 	/// <c>Shell_BlinkTick</c> (<c>00012933</c>): the counter up to 20 with the flag as it was, then <see cref="BlinkOn"/>

@@ -89,12 +89,26 @@ tweak.es1_fix_cockpit_edge_flicker.display_name  Fix cockpit edge flicker
 tweak.es1_fix_cockpit_edge_flicker.description  The cockpit's left edge stays still after you come back from the outside view. Retail copies one column too many when it puts the cockpit back, which leaves the left-most column of the cockpit one row out of place on every other frame, so it flickers.
 tweak.es1_fix_crew_cancel_bay.display_name  Fix HERC Bay art overlap
 tweak.es1_fix_crew_cancel_bay.description  Fixes a retail bug where HERCs could overlap in the HERC Bay after rearranging your squad's HERC assignments on the CREW screen and then clicking Cancel.
+tweak.es1_skip_screen_pause.display_name  Skip pause between screens
+tweak.es1_skip_screen_pause.description  The original game pauses for around 1 second before moving to a new screen, to give the music time to fade out. With this tweak enabled, the pause is skipped; the fade will overlap the appearance of the next screen.
+tweak.es1_fix_energy_meter_shake.display_name  Fix reactor gauge glitch when hit
+tweak.es1_fix_energy_meter_shake.description  The reactor gauge stays inside its outline while the cockpit shakes from a hit. In the original game, the shake moves the gauge's bars but not the outline that cuts them, so energy used or regained during a shake is drawn a few rows off: stray stripes appear around the gauge and it can stop showing the true level until it is drawn over again.
+tweak.es1_fix_rhino_top_mount.display_name  Fix RHINO top mount art
+tweak.es1_fix_rhino_top_mount.description  On the arming and HERC Bay screens, the RHINO's ECM is drawn on its top centre mount where its other weapons sit, and a damaged EMP there is drawn where an undamaged one would be. The original game draws the ECM on the HERC's chest and a damaged EMP off to the left.
+tweak.es1_refresh_weapon_art.display_name  Fix weapon art after repair
+tweak.es1_refresh_weapon_art.description  On the HERC Bay and arming screens, each weapon is drawn damaged or whole by its condition as it stands now. In the original game a weapon keeps its damaged picture after it is repaired, until the career is loaded again.
+tweak.es1_fix_scramble_lights.display_name  Fix false scramble alarm
+tweak.es1_fix_scramble_lights.description  The HERC Bay's scramble alarm lights only show when your career's next mission is a scramble. In the original game they can stay on after you resume or restore a career whose next mission isn't a scramble, because the game remembers the last mission it loaded rather than the career's.
 tweak.es1_no_free_repair_level.display_name  No free repair level
 tweak.es1_no_free_repair_level.description  On the SYSTEM REPAIR screen, PROCEED keeps only the repairs you paid for with + and −. Retail repairs the item to the level the STATUS list shows, which after a + is one level more than you paid for.
 tweak.es1_real_time_round_life.display_name  Full cannon range
 tweak.es1_real_time_round_life.description  Rounds from the ATC20, ATC35, ATC50 and EMP fly the same distance at any frame rate: about 510 m for an autocannon and 360 m for an EMP. Retail counts a round's flight in frames, so on a fast computer its rounds stop short. An autocannon round there stops after about 130 m, and an EMP round after 90 m.
 tweak.es1_es2_flyer_speed.display_name  Flyer speed matches Earthsiege 2
 tweak.es1_es2_flyer_speed.description  Flyers speed is limited to approximately 150 m a second, matching Earthsiege 2, and turning speed is limited as well. In retail, flyer speed/turning depends on framerate. Without this tweak they fly at around 240 m a second in HERCULAN.
+tweak.es1_drop_disabled_order_target.display_name  Squadmates stop shooting disabled HERCs
+tweak.es1_drop_disabled_order_target.description  Your squadmates and other allied HERCs move on once a HERC from the enemy group they were ordered against is disabled, as in Earthsiege 2. In the original game they keep firing at a disabled HERC from that group until it is destroyed.
+tweak.es1_wingman_takes_lead.display_name  Wingman takes over a flight
+tweak.es1_wingman_takes_lead.description  When the lead aircraft of a flight is shot down, the next aircraft takes the lead and carries on its attack runs. In the original game the wingman keeps trying to hold station on the wreck and circles tightly in place until its target is destroyed.
 tweaks.title                   Tweaks
 tweaks.description             Tweaks alter game behavior, generally either to fix bugs or provide quality-of-life enhancements. For the closest-to-vanilla experience (bugs included), click "None" to disable all tweaks.
 tweaks.note                    Some minor cosmetic bugs and potential crashes are not reproduced in HERCULAN. Support for modern input devices and alternate control schemes is always available via the Controller menu.
@@ -117,6 +131,8 @@ a11y.disable_damage_flash.display_name  Disable fullscreen flash
 a11y.disable_damage_flash.description   When your cockpit takes a hit, the screen no longer flashes red.
 a11y.disable_damage_shake.display_name  Disable camera shake
 a11y.disable_damage_shake.description   When your cockpit takes a hit, the screen no longer shakes.
+a11y.disable_lift_jolt.display_name     Disable lift jolt
+a11y.disable_lift_jolt.description      When the lift brings your HERC to the surface at the start of a mission, the screen no longer shakes as it stops.
 install_prompt.window_title    HERCULAN Engine — Find Earthsiege 2
 install_prompt.message         HERCULAN could not find Earthsiege 2. Choose the Earthsiege 2 folder: the one that holds the {0} folder.
 install_prompt.path_hint       Earthsiege 2 folder
@@ -600,6 +616,25 @@ keys.row.stop_tape             Stop an input tape that is playing back.
 keys.row.menu_bar              Raise HERCULAN's menu bar; press again to back out of it.
 keys.row.menu_back             While the menu bar or one of its windows is up, back out of it.
 keys.row.copy_frame            While full screen, copy the frame to the clipboard.
+keys.row.es1_turret_full_speed  Twist or pitch the turret at full speed. The turret keys alone move it at a quarter of that.
+keys.row.es1_center_turret     Center the turret on the body, unless Automatic Turret Tracking is holding it on a target.
+keys.row.es1_stick_mode        With a joystick, switch it between MOVEMENT CONTROL, which drives the HERC, and TURRET CONTROL, which aims the turret.
+keys.row.es1_keypad_turret     With the joystick on MOVEMENT CONTROL, aim the turret instead, at a quarter speed, or at full speed with Alt held.
+keys.row.es1_throttle_direction  Make the throttle forward only, then switch it between forward only and reverse only. In reverse only, the throttle-forward key backs the HERC up and the throttle-back key brings it to a stop.
+keys.row.es1_wcs_throttle      With WCS on in the CONTROLS panel, step the throttle forward and back.
+keys.row.es1_select_row        Select weapon row 1 to 9. On the ECM's row, switch the ECM on or off instead.
+keys.row.es1_link_weapon       Link the selected weapon with the identical one it pairs with, or unlink them.
+keys.row.es1_next_chain        Next and previous firing chain.
+keys.row.es1_next_chain_keep_weapon  Next firing chain, leaving the selected weapon selected even when it is not in that chain.
+keys.row.es1_power_level       Raise or lower the selected energy weapon's power level, one step a press.
+keys.row.es1_turret_tracking   Automatic Turret Tracking on or off.
+keys.row.es1_scanner_radar_mode  On the SCANNER screen, switch the radar between active and passive.
+keys.row.es1_radar_range       Change the radar range.
+keys.row.es1_command_squadmate  Pick squadmate 1, 2 or 3 to give an order to, also from the damage detail.
+keys.row.es1_camera_next       Look at the next HERC in your squad.
+keys.row.es1_panel_step        On a panel, select the next or the previous button.
+keys.row.es1_panel_next_wcs    On a panel, with WCS on in the CONTROLS panel, select the next button.
+keys.row.es1_freeze_tape       While an input tape plays back or records, freeze the game, and press again to go on.
 keycap.ctrl                    Ctrl
 keycap.alt                     Alt
 keycap.shift                   Shift

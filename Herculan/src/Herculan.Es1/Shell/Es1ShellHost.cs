@@ -28,7 +28,8 @@ namespace Herculan.Es1.Shell;
 ///
 /// <para><b>Engine guard:</b> closing the window ends the shell as EXIT TO DOS and the quit question's PROCEED do
 /// through <c>Shell_QuitFlag</c>: the pass in progress is left where it stands, as though the flag had been set, and the
-/// shutdown runs with <c>Shell_ExitCode</c> as it stands, the code the start read unless a screen set it.</para>
+/// shutdown runs with <c>Shell_ExitCode</c> 0, as theirs do. Keeping the code as it stands would write back the 3 or 4 a
+/// start from a mission read, and every later start would open that mission's results again.</para>
 /// </summary>
 public static class Es1ShellHost {
 	/// <summary>The window's title.</summary>
@@ -123,6 +124,9 @@ public static class Es1ShellHost {
 		private MappedController? _controller;
 		private int _controllerFrames;
 
+		// The game port over _controller, once the joystick devices are built on it.
+		private Es1ControllerPort? _port;
+
 		public Session(string installRoot, GameContent content, Es1ShellSwitches switches, short exitCode, IAudioBackend audio) {
 			_installRoot = installRoot;
 			_content = content;
@@ -147,6 +151,14 @@ public static class Es1ShellHost {
 				using var window = new FrontEndWindow(host, Title, screenshotPath, imguiFontPath, imguiItalicFontPath, dataDirectory,
 					menus);
 				window.Load += (gl, input) => Guard(() => OnLoad(window, gl, input, keepWindow: screenshotPath != null));
+				// The Controller window's save is read from then on, as over a mission.
+				menus.ControllerSaved += file => {
+					if (_port != null) {
+						_port.Configure(file);
+					} else {
+						_controller?.Reset(file);
+					}
+				};
 				window.Update += delta => {
 					if (!_asserted) {
 						_devices.Sound.UpdateDriver();
@@ -181,6 +193,10 @@ public static class Es1ShellHost {
 			}
 
 			// The window's close, the engine guard of the class summary, or the loop's end.
+			if (!_screens.QuitFlag) {
+				_screens.ExitCode = 0;
+			}
+
 			_screens.QuitFlag = true;
 			return Shutdown();
 		}
@@ -256,6 +272,7 @@ public static class Es1ShellHost {
 			var port = Es1ControllerPort.Over(controller);
 			port.Muted = () => window.MenuBarUp;
 			_devices.CreateJoysticks(port);
+			_port = port;
 		}
 
 		/// <summary>
