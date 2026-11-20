@@ -1,0 +1,56 @@
+# Plan — the ES1 expansion
+
+**Earthsiege Battleset 1, the ES1 expansion pack, playable in HERCULAN: the decisions made with the user, how the engine's ES1 code takes a second retail build, and the port modules.** What retail does is in the ES1 docs, in the sections on the expansion: [the expansion](../es1/formats/bst-battle-sets.md#the-expansion) (its programs, archives, picker, battle set and equipment), [the volume group](../es1/formats/streams.md#the-volume-group) and the format docs' "The expansion's copy" sections. This plan does not restate them. Base ES1's port is [`plan-es1-first-mission.md`](plan-es1-first-mission.md), whose modules this plan's build on.
+
+## Working method
+
+Base ES1's method holds ([steps](plan-es1-first-mission.md#steps)): one module at a time, split into parts with the user before it starts, each part port first, with only the reverse-engineering that part needs, then one doc batch over the module and a check against retail. The expansion's code is not surveyed function by function: each part reads the expansion functions it ports, starting from [the code survey](#the-code-survey) and `es2_naming.py diff` against the stamped base function. A twin of a base ES1 function names it and states only the expansion's differences, in a section of the base doc headed for the expansion.
+
+## Sources
+
+- **The base disc** is `ISOs\Metaltech Earthsiege & Expansion Pack\ESCD_SO.iso`, the Sierra Originals disc, file for file the install in `ES1\`.
+- **The expansion's disc** is `ESMD.iso` in the same folder. Its installer is `INSTALL\ENGLISH\INSTALL.SCR`, a COPYFILZ script, whose Maximum branch copies `simlang`, `simpatch`, `pshell0`–`2`, `pzones`, `pzones1` and `pspeech.vol`, `bar\`, `data\`, `tapes\demo?.tap`, `stuff\*.*` and the four executables, and which refuses an install without `vol\simsound.vol`.
+- **The expansion's programs are the disc's.** The loose `DBSIM.EXE` beside the ISOs, 760,481 bytes, is the `esxpanpt` patch by its download's note, and differs from the disc's 760,401-byte `DBSIM.EXE` in code only. The user chose the disc's; it is `ES1XDBSIM`, and the disc's `GO.EXE` is `ES1XGO`.
+- **The test install** is `ES1Expansion\` (gitignored), which `tools/scripts/es1_build_expansion_install.py` builds from the two discs: the base install from `ESCD_SO.iso`'s `INSTALL.SCR` with `ES.BAT` and `DATA\ADDR.BAT`, then `ESMD.iso`'s `:maxInst` section, with `RESOURCE.CFG` given `Es1Installer`'s sound settings and `pathFlic`.
+
+## Decisions
+
+Made with the user:
+
+1. **The expansion is the same game, run by `Es1GameModule` and `Herculan.Es1`.** The two simulators share 3,111 of the base's 3,591 functions as the same code ([the code survey](#the-code-survey)), so a separate assembly would hold a second copy of most of ES1. The rule against version branches inside one simulation ([how the two games share code](planning.md#how-the-two-games-share-code)) answers ES1 against ES2, whose compiler, object layout and rounding differ; the expansion is a rebuild of ES1's own source. Earthsiege 2's v1.0 and v1.10 are the same case, told apart by an archive only v1.10's install holds (`LauncherLanguage.IsV110`).
+2. **The build is told once, from the install.** When the install is found, its archives say whether the expansion is installed, and the answer is one value the ES1 code is handed and never re-derives. Where retail's difference is a table size or a bound (the volume group's 10 and 30, the weapon bound 17 and 22, the cockpit's 8 and 13 chassis names, the shell's 17 and 18 options, the simulator's 17 and 22), the build supplies the number and the code is one. Where the code changes, the port branches on the build, and each branch cites both functions.
+3. **An expansion install runs the expansion's programs for every battle set, the base one included**, as retail's does: the expansion's installer replaces `GO.EXE` and `DBSIM.EXE`. Where the expansion's code tests the battle set, preferences option 17 ([the expansion's picker](../es1/formats/bst-battle-sets.md#the-expansion)), the port makes the same test: the autocannons' damage falloff ([the expansion's gun rounds](../es1/simulation/projectiles.md#the-expansions-gun-rounds)) is on in battle set 1 and in a demo, and off in battle set 0.
+4. **Two builds: base v1.0 and the expansion.** The v1.1 patch's archives, `SIMPATCH.VOL` and `PSHELL1.VOL`, are in hand only on the expansion's disc, and no separate download of the patch has been found, so an install with the patch and without the expansion is not a third build.
+5. **A tweak the expansion's programs make unnecessary is disabled on an expansion install**, its checkbox greyed and its tooltip "This tweak is not necessary when the expansion is installed." Its value stays in the tweak file, which base and expansion installs share, and its code takes the expansion's retail path whatever the value. The core has no greyed tweak today: a tweak definition gains a test the game supplies and a reason string, so the Tweaks window greys it without testing which game runs. Known so far: "Full cannon range" ([decision 33](plan-es1-first-mission.md#decisions)), since the expansion's gun rounds age in time.
+6. **The expansion's files from a base install are read as the expansion's programs read them.** What those programs do with the base game's `data\prefs.cfg` (17 options, where the expansion's shell keeps 18 and its simulator reads 22), career files and player files is reverse-engineered in the module that first reads each.
+7. **French and German are in scope.** Base ES1 reads no file that varies by language, so its mount is English (`Es1MissionHost`, `Es1SingleMission`); the expansion adds French and German mission text (`.FRE`, `.GER`), shell text, talking heads and squadmate voices ([the expansion's voice archives](../es1/formats/sound-samples.md#which-files)). An expansion install takes a game language as the expansion's programs choose one, with each module porting its own language files.
+8. **The expansion's Earthsiege 2 code is ported in `Herculan.Es1`.** Much of the new simulator code is ES2's (the transport, `lc_wpns`, the beam, the ES2-layout `WEAPONS`, `BULLETS` and `.WLD`), and a game assembly never references the other ([how the two games share code](planning.md#how-the-two-games-share-code), rule 1), so it is ported again from ES2's docs, as the shared-skeleton modules are (rule 3). The record types it reads are HercWorks.Core's, which both games share.
+
+## The code survey
+
+The pairing files and the scripts that made them are in `tools/analysis_out/expansion_pairing/` (gitignored): `pd_*` aligns the masked instruction streams in address order, `bc_*` re-checks the leftovers with capstone at the predicted address (positive control: 2,635 of 2,640 stream-equal pairs pass), `cl_dbsim.txt` splits the changed pairs into operand-only and code changes, and `pdd_*` aligns normalised decompiles. `twins_xdbsim.json` is `es1_naming.py twin ES1DBSIM ES1XDBSIM` over every named function: 1,373 twins and 1,733 held (621 for descriptions naming unmapped addresses), not inserted.
+
+- **The simulator:** 3,111 of the 3,591 base functions are the same code; 285 changed (77 operand-only, 208 code), and 192 base and 282 expansion functions are unpaired. The systematic changes: the volume group 10 → 30, struct growth (alert panels `+6`, the preferences panel `+0x26`, the base element `0x3e` → `0x4e`, the flyer type `0x2e` → `0x3a`), weapon bounds 17 → 22, cockpit chassis names 8 → 13, options 17 → 22, explosions 9 → 10, and the heap request 6,000,000 → 10,000,000. New: `BEAM.DAT`'s reader (`ES1XDBSIM 00009810`, `beam.cpp`), the names `ruins`, `waste`, `meteor`, `impact` and `lc_wpns`, and a serial-port driver (`ES1XDBSIM 000536b4`).
+- **The shell:** the libraries (graphics, sound, streams, input) are byte for byte `ES1GO`'s, 1,214 functions. The game code is an optimised build, with `push ebp; mov ebp, esp` prologues where `ES1GO` has `enter`, so it pairs only on decompiles: 1,406 same statements, 780 changed, 408 base-only and 472 new. New: the readers of `cfg\herc_res.dat` (`ES1XGO 00020dc0`) and `cfg\animfile.dat` (`ES1XGO 00034aa4`), French and German paths, a linked-in flic player (`ES1XGO 0000145c`), career transfer menus and crew IDs.
+
+## Modules
+
+1. **Install and mount.** `Es1Installer` installs `ESMD` over an ES1 install, as its `:maxInst` section does, and writes the base install's `DATA\ADDR.BAT`, which the expansion's installer otherwise takes its "upgrading from floppy" lines over. The install says which build it holds (decision 2), and the ES1 code is handed it. The volume group takes the expansion's archives in their precedence, with the build's limit of 30. The tweak test of decision 5. The game language of decision 7, as far as the launcher and the installer choose it.
+2. **The shell.** The two-line battle-set picker and option 17, the campaign word table (`ES1XGO 00014280`), `bing_msn.dat`, the equipment state from `TECH_1.DAT`, the shell text's new chassis and weapon lines, the `C4_` and `D4_` talking heads, `HERC_RES.DAT` and `ANIMFILE.DAT`, the career transfer menus and crew IDs, and the shell's French and German files.
+3. **The simulator.** The ES2-layout `WEAPONS.DAT` with `PROJ.DAT`, `BULLETS.DAT`, the flyer files and `.WLD`; `BASES.DAT`'s 70-byte records and structure types 9 and 10; the beam tracer; chassis types 16 to 18; terrain 4 and the new zones; the gun rounds and option 17's falloff; the struct growth and new bounds the port meets; and the squadmates' French and German voices.
+
+## Working notes
+
+- `python -I` breaks the project's own scripts (`doc_lint.py` imports `retail_binaries` from its directory); use it only for scripts that read untrusted files.
+- `HercWorks.Query bin` prints the table from every archive that holds it; the one of highest precedence is the one the game reads.
+- `HercWorks.Query census --install E:\ES2Stuff\ES1Expansion --against E:\ES2Stuff\ES1` checks every entry of the expansion install against base ES1.
+
+## Open
+
+- **Unported:** the expansion: its installer, its archives, battle set 1, its shell and its simulator ([modules](#modules)).
+- **Open:** which archive of an expansion install tells it from a base one (decision 2): the expansion's disc adds `PZONES1.VOL`, `PSHELL2.VOL` and `SIMPATCH.VOL` among others, and the choice is made with module 1.
+- **Open:** how the expansion's programs choose French or German, and what a squadmate line missing from the chosen voice archive plays ([the voice archives](../es1/formats/sound-samples.md#open)).
+- **Open:** what the expansion's shell and simulator do with a base install's `data\prefs.cfg`, career files and player files (decision 6).
+- **Open:** which other ES1 tweaks the expansion's programs make unnecessary (decision 5). Each module checks the tweaks of [`plan-es1-first-mission.md`](plan-es1-first-mission.md#decisions) its code touches against the expansion's functions, the flyers' step (decision 34 there) among them.
+- **Open:** a retail check for the expansion: `ES1Expansion\` under DOSBox-X, as `Play-ES1.cmd` runs the base install.
+- **Open:** what the serial-port driver (`ES1XDBSIM 000536b4`) serves.
