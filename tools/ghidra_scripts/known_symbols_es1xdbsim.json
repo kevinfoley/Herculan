@@ -53,6 +53,96 @@
       }
     },
     {
+      "address": "00008e64",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Bullet_GetTypeRecord",
+      "description": "(round): the expansion's form of ES1DBSIM's Bullet_GetTypeRecord (00007b94): the bullet type table 000c3cd4 + the round's type byte +0x3b x 14, ES2's record size, where the base game's is x 10.",
+      "source": "Herculan/docs/es1/formats/bullets-skimmer-dat.md#the-expansions-copies",
+      "verified": {
+        "bytes": "00008e64+25",
+        "sha1": "2e37c752c295",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00008e80",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Bullet_LoadResources",
+      "description": "Phase-2 loader, the expansion's form of ES1DBSIM's Bullet_LoadResources (00007bb0) with 14-byte records: opens dat\\bullets, asserting at severity 5 (bullet.cpp line 0x2f) on a set stream status, reads the int16 count into 000c3cd8 and count x 14 bytes into a Mem_New block kept at 000c3cd4, keeps the greatest +0x00 plus one at 000c3cde, loads dts\\bullets with Shape_LoadAllRoots (tag 0x140008) into 000c3cda, and stores the bank ClassItem_LoadFromFile reads from dba\\bullets in every root's +0x26.",
+      "source": "Herculan/docs/es1/formats/bullets-skimmer-dat.md#the-expansions-copies",
+      "verified": {
+        "bytes": "00008e80+337",
+        "sha1": "0379ecf32ee1",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000924c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Bullet_HomingSteer",
+      "description": "(round): turns a round toward its target +0x55: the target point is Transform_ApplyToPoint of the point at +0x14 of what the target's vtable +0x28 answers, by the target's transform, or the target's +0x20 when that answers 0; Math_EulerToward from the round's +0x20 to it gives the wanted angles; Math_RateLimitedMoveToward with 0x280 of the pitch and heading differences gives two rates, and the pitch +6 and heading +0xa each gain Math_IntegrateRateOverTick of its rate. Clears the frame-valid word +0x2c and answers the heading difference before the turn. ES2's Bullet_HomingSteer (0040aff0).",
+      "source": "Herculan/docs/es1/simulation/projectiles.md#the-expansions-gun-rounds",
+      "verified": {
+        "bytes": "0000924c+274",
+        "sha1": "3971c69b8c49",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00009360",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Bullet_TickUpdate",
+      "description": "Slot +0x18 of the gun round's table, (round), answering 1 when the round ends: ES2's Bullet_TickUpdate (0040b124) with ES1's fields. Steps the cell frame as ES1DBSIM's Bullet_TickUpdate (00007f84) does; ages +0x4e by Math_IntegrateRateOverTick(0x200) and ends past the type record's lifetime +2 x 0x200, so the lifetime counts 100 ms units; with a target +0x55, Bullet_HomingSteer. Builds the shot record from the projectile record's armour +6 and shield +4, each Math_Q10Multiply'd by the power +0x50 when it is not 0, splash +8, effects +0xc, owner +0x44 and kind 5. With the type record's flag +0xc set and option 17 (000c5117) or DemoMode (000bd634) set: ends when the falloff +0x59 is below 1, else multiplies armour and shield by it and lowers it by Math_IntegrateRateOverTick(+0x5b). Subtype 9: with a target, a heading error past 0x4000 within 2000 units of it detonates; passes armour, shield and splash to 00004094 and zeroes them in the shot, Damage_ScaleByDifficulty on the armour when the owner's +0x3f record has 0 at +0x14, and on a detonation or a Sim_RaycastObjectList strike calls 00021dd0(owner, armour, 4000, position). Any other subtype: Sim_RaycastObjectList. With no strike the round moves to the step's end, the step being Math_IntegrateRateOverTick(speed +0x4c) along the frame's Y axis.",
+      "source": "Herculan/docs/es1/simulation/projectiles.md#the-expansions-gun-rounds",
+      "verified": {
+        "bytes": "00009360+794",
+        "sha1": "47f1053a2f41",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000967c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Bullet_Fire",
+      "description": "(machine, angles, muzzle point, subtype): the expansion's form of ES1DBSIM's Bullet_Fire (00008134) with ES2's scatter: Bullet_Construct(0, subtype), the pitch and heading each displaced by (Math_RandomNext & scatter x 2) - scatter, the scatter the type record's +0xa; the position, the frame word 0, the owner, the 8 bytes at +0x3c, the power and the age zeroed, the speed +0x4c the projectile record's +0xa, the target +0x55 = 0, the falloff +0x59 = 0x400, and with the type record's +0xc set the falloff's rate +0x5b = 0x400 / the lifetime +2; then Sound_PlayAt(muzzle, the type record's +8 + 10). Answers the round. No null test of the constructed round.",
+      "source": "Herculan/docs/es1/simulation/projectiles.md#the-expansions-gun-rounds",
+      "verified": {
+        "bytes": "0000967c+288",
+        "sha1": "e1d310eb6599",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000979c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Bullet_FirePowered",
+      "description": "(power, machine, angles, muzzle point, subtype): Bullet_Fire, then the power +0x50, and for subtype 9 the target +0x55 = the machine's +0x15e, as ES2's Bullet_FirePowered (0040b5a0). ES1DBSIM's Bullet_FirePowered (000081d4) has no subtype 9.",
+      "source": "Herculan/docs/es1/simulation/projectiles.md#the-expansions-gun-rounds",
+      "verified": {
+        "bytes": "0000979c+57",
+        "sha1": "4a9bceeb9b06",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00009810",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -105,6 +195,99 @@
         "scope": "body",
         "via": "disasm"
       }
+    },
+    {
+      "address": "0004f504",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Prefs_Load",
+      "description": "(keep loaded copy): ES1DBSIM's Prefs_Load (0004a744) over 22 options: zeroes Prefs_Options (000c5106), reads 22 bytes of data\\prefs.cfg into it when the stream opens, then for each option runs its handler from 000c5148 when one is set, copies the value into 000c511c when the argument is not 0, and copies 000c511c into 000c5132.",
+      "source": "Herculan/docs/es1/simulation/projectiles.md#the-expansions-gun-rounds",
+      "verified": {
+        "bytes": "0004f504+183",
+        "sha1": "1be4431ad4fa",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004fdd4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Prefs_Init",
+      "description": "ES1DBSIM's Prefs_Init (0004afe8) in the expansion: 000b8ef8 = 1 while it runs; the handlers 0004fac8 for option 0, 0004fab8 for 1, 0004faec for 2, 0004fb10 for 0xb, 0004fb44 for 8, 0004fb50 for 10, 0004fb54 for 6; Prefs_Load(1), or with DemoMode (000bd634) set Prefs_Load(1) with DemoMode cleared for it, then Prefs_Load(0) and the revert of the seven options the list 0009c9cc names; 0009c983 from 0004fc7c and option 2 set to 0 when that is 0; 0004fcec; 0009c982 = 0xf0.",
+      "source": "Herculan/docs/es1/simulation/projectiles.md#the-expansions-gun-rounds",
+      "verified": {
+        "bytes": "0004fdd4+204",
+        "sha1": "a3b89ef4386d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0006b9bc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Time_InitSimClock",
+      "description": "ES1DBSIM's Time_InitSimClock (00063e64), the same code: SimTickDelta (000c5798) and SimTickDelta2 (000c579a) = 0x100; on the first call registers the clock callback at count 1 and sets the ticks per second 000c3528 to 1000000 / Math_Q14Multiply(divisor, 0x35a1) and the ticks per 100 ms 000c352a and the two divisors to a tenth of it, so 0x100 is 100 ms.",
+      "source": "Herculan/docs/es1/simulation/projectiles.md#the-expansions-gun-rounds",
+      "verified": {
+        "bytes": "0006b9bc+157",
+        "sha1": "10b296412253",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0006ba5c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Time_ElapsedToQ8Clamped",
+      "description": "(elapsed, divisor): ES1DBSIM's Time_ElapsedToQ8Clamped (00063f04), the same code: (elapsed << 8) / divisor held to 0x40-0x1c2.",
+      "source": "Herculan/docs/es1/simulation/projectiles.md#the-expansions-gun-rounds",
+      "verified": {
+        "bytes": "0006ba5c+57",
+        "sha1": "21242cce578c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0006bafc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Math_IntegrateRateOverTick",
+      "description": "(rate, int16): ES1DBSIM's Math_IntegrateRateOverTick (00063fa4), the same code: Math_Q8Multiply(rate, SimTickDelta 000c5798), sign-extended from 16 bits, held to +-0x7fff.",
+      "source": "Herculan/docs/es1/simulation/projectiles.md#the-expansions-gun-rounds",
+      "verified": {
+        "bytes": "0006bafc+59",
+        "sha1": "6c6db12595ee",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000bd634",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "DemoMode",
+      "description": "int16: ES1DBSIM's DemoMode (000b5bd0) in the expansion. Prefs_Init clears it around its first Prefs_Load as the base game's does, the shutdown at 00061c74 picks its exit code from other state when it is 0, and the gun round's tick turns the damage falloff on with it.",
+      "source": "Herculan/docs/es1/simulation/projectiles.md#the-expansions-gun-rounds"
+    },
+    {
+      "address": "000c5106",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Prefs_Options",
+      "description": "22 bytes: the expansion's preferences options, byte n option n, which Prefs_Load reads from data\\prefs.cfg; ES1DBSIM's Prefs_Options (000bd562) has 17. Option 17, 000c5117, is the battle set the shell's LOAD BATTLESET picker saved, and turns the gun rounds' damage falloff on when not 0.",
+      "source": "Herculan/docs/es1/simulation/projectiles.md#the-expansions-gun-rounds"
     }
   ]
 }

@@ -82,4 +82,4 @@ The one textured shape is the plasma round's (`BULLETS.DTS` root 8). Its fullbri
 
 ## Open
 
-- **Open:** identify what reads the per-lifetime rate `+0x0c` arms at `obj+0x61` in `BULLETS.DAT`.
+- **Open:** identify what reads the per-lifetime rate `+0x0c` arms at `obj+0x61` in `BULLETS.DAT`. ES1's expansion, whose `Bullet_TickUpdate` is this one's with ES1's fields, reads the same flag as a damage falloff from full to none over the round's life, gated by the chosen battle set and `DemoMode` ([the expansion's gun rounds](../../es1/simulation/projectiles.md#the-expansions-gun-rounds)).

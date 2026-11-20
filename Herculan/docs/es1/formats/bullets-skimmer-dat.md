@@ -73,7 +73,24 @@ ES2's reads 46 bytes into a `0x70`-byte record, keeps the damage file, collision
 
 ## The expansion's copies
 
-The expansion's `SIMPATCH.VOL`, which answers before `SIMVOL0.VOL` ([the volume group](streams.md#the-volume-group)), holds both files in ES2's layouts. Its `BULLETS.DAT` is 142 bytes: 10 records of ES2's 14 bytes. Its `nam\FLYERS.NAM` names three flyer types, `SKIMMER`, `HOVTANK` and `DROPSHIP`, and its `dat\` holds a file for each, 46 bytes, ES2's nine `int16` and name:
+The expansion's `SIMPATCH.VOL`, which answers before `SIMVOL0.VOL` ([the volume group](streams.md#the-volume-group)), holds both files in ES2's layouts. Its `BULLETS.DAT` is 142 bytes: 10 records of ES2's 14 bytes, the base game's five fields followed by the scatter `+0x0a` and the falloff flag `+0x0c`. The expansion's `Bullet_LoadResources` (`ES1XDBSIM 00008e80`) is the base game's with records of 14 bytes, asserting at line `0x2f`, and its `Bullet_GetTypeRecord` (`ES1XDBSIM 00008e64`) is the table + id × 14. The round's lifetime counts 100 ms units and the falloff flag arms a damage falloff ([the expansion's gun rounds](../simulation/projectiles.md#the-expansions-gun-rounds)):
+
+| Id | Projectile records | Shape | Life | Radius | Interval | Sound | Scatter | Falloff |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 0, `ATC20` | 0 | 17 | 100 | 0 | 8 | 63 | 1 |
+| 1 | 1, `ATC35` | 4 | 17 | 100 | 0 | 8 | 63 | 1 |
+| 2 | 2, `ATC50` | 5 | 17 | 100 | 0 | 8 | 63 | 1 |
+| 3 | — | 1 | 50 | 100 | 0 | 2 | 0 | 0 |
+| 4 | — | 6 | 50 | 100 | 0 | 2 | 0 | 0 |
+| 5 | — | 7 | 50 | 100 | 0 | 2 | 0 | 0 |
+| 6 | 6, `EMP` | 2 | 30 | 100 | 256 | 2 | 0 | 0 |
+| 7 | 16, the big `EMP` | 3 | 30 | 200 | 256 | 2 | 0 | 0 |
+| 8 | 19 | 2 | 30 | 100 | 256 | 2 | 0 | 0 |
+| 9 | 22 | 8 | 40 | 100 | 0 | 22 | 0 | 0 |
+
+Ids 0 to 7 are the base game's records with the two new fields. The projectile records are [the expansion's](weapons-dat-sim.md#the-expansions-copy).
+
+Its `nam\FLYERS.NAM` names three flyer types, `SKIMMER`, `HOVTANK` and `DROPSHIP`, and its `dat\` holds a file for each, 46 bytes, ES2's nine `int16` and name:
 
 | Offset | `SKIMMER` | `HOVTANK` | `DROPSHIP` |
 |---|---|---|---|
@@ -92,5 +109,5 @@ The expansion's `SIMPATCH.VOL`, which answers before `SIMVOL0.VOL` ([the volume 
 
 ## Open
 
-- **Open:** how the expansion's `DBSIM.EXE` reads [its copies](#the-expansions-copies) of the two files: its loaders are unread.
+- **Open:** how the expansion's `DBSIM.EXE` reads [its copy](#the-expansions-copies) of the flyer files: its loader is unread.
 - **Open:** what reads offsets 6 and 12 and the zeroes at 18–33: none of [the flyers'](../simulation/flyers.md) functions does.

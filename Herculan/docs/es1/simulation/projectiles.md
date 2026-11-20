@@ -3,7 +3,7 @@
 **ES1's guns fire rounds that cross the ground over several ticks and its beams strike at once and leave a flash for one frame, as ES2's do ([ES2's travelling rounds](../../retail/simulation/projectiles.md), [ES2's beams](../../retail/simulation/beam-visuals.md)); its missiles are [`rocket.cpp`](rockets.md).** What a player would see differently, as far as these files' code decides it ([Open](#open)):
 
 - a gun round flies straight from the muzzle at its weapon's speed, with no scatter and nothing added for the firing HERC's own speed;
-- how far a gun round flies depends on the frame rate, since its life counts ticks while each step scales with the tick: at 40 frames a second or more an autocannon round reaches 21,250 units (128 m), and at 10 frames a second 85,000 units (510 m) ([the reach](#the-reach)), where ES2's reaches 480 m to 600 m at any frame rate;
+- how far a gun round flies depends on the frame rate, since its life counts ticks while each step scales with the tick: at 40 frames a second or more an autocannon round reaches 21,250 units (128 m), and at 10 frames a second 85,000 units (510 m) ([the reach](#the-reach)), where ES2's reaches 480 m to 600 m at any frame rate, and the expansion's 510 m ([the expansion's gun rounds](#the-expansions-gun-rounds));
 - a laser or particle beam is two flat-colored strips fixed in the world, not turned to the camera: one upright from the muzzle to where the beam stops, and one that twists from a level span across the world's X axis at the muzzle to the first strip's upright span at the far end, so the beam is a cross at the muzzle and a single upright span at its end; their width is the weapon's in world units, so a beam thins with distance, where ES2's is a textured ribbon turned to face the camera and never drawn thinner than four pixels; the color is the weapon's, 88 for the lasers and 10 for the particle beams, where every straight ES2 beam draws the same orange and white;
 - a beam is drawn as one piece from the muzzle to where it stops, where ES2's is cut into 5000-unit pieces;
 - the grenade launcher, `GREN`, spends a round on each throw and launches nothing ([the grenade](#the-grenade)); no retail HERC carries it and the armory never offers it ([cut content](../cut-content.md#weapons)).
@@ -108,6 +108,39 @@ The autocannons' range of 70,000 units (420 m) and the small `EMP`'s 40,000 (240
 
 **`Bullet_Dtor` (`00007e80`)**, slot `+0xc` of `BulletVtable` by its padding `00007e7f`, is [the class destructor](#the-projectile-classes) on `bullet.cpp`'s tables. **`Bullet_RegisterSubsystem` (`000081f8`)** registers `Bullet_LoadResources` at phase 2, as ES2's does.
 
+### The expansion's gun rounds
+
+**The expansion's `DBSIM.EXE` ages a gun round in time, as ES2's does, and keeps the base game's lifetimes and speeds, so a round reaches the same distance at any frame rate.** Its records are [the expansion's `BULLETS.DAT`](../formats/bullets-skimmer-dat.md#the-expansions-copies) and [`PROJ.DAT`](../formats/weapons-dat-sim.md#the-expansions-copy). The round's fields beyond the base game's:
+
+| ES1X | Holds |
+|---|---|
+| `+0x55` | the target, a machine, 0 for none |
+| `+0x59` | the falloff, Q10, `0x400` at the fire |
+| `+0x5b` | the falloff's rate, `0x400` / the lifetime |
+
+**`Bullet_Fire` (`ES1XDBSIM 0000967c`)** is the base game's ([firing](#firing--bullet_fire-00008134)) with ES2's scatter: the pitch `+6` and the heading `+0xa` each gain (`Math_RandomNext` & (scatter × 2)) − scatter, the scatter being the type record's `+0xa`. It stores the target 0 and the falloff `0x400`, and the falloff's rate when the type record's flag `+0xc` is not 0. It adds nothing for the machine's speed, as the base game's does not. **`Bullet_FirePowered` (`ES1XDBSIM 0000979c`)** also gives subtype 9 the machine's `+0x15e` as its target, as ES2's gives subtype 9 the machine's selected target.
+
+**`Bullet_TickUpdate` (`ES1XDBSIM 00009360`)** is ES2's ([flight](../../retail/simulation/projectiles.md#flight--bullet_tickupdate-0040b124)):
+
+1. The cell frame, as [the base game's](#flight--bullet_tickupdate-00007f84).
+2. **Age.** `+0x4e` gains `Math_IntegrateRateOverTick`(`0x200`) (`ES1XDBSIM 0006bafc`), which is `0x200` × `SimTickDelta` / 256, and the round ends once the age passes the lifetime × `0x200`. The expansion's clock is the base game's code, `Time_InitSimClock` (`ES1XDBSIM 0006b9bc`) and `Time_ElapsedToQ8Clamped` (`ES1XDBSIM 0006ba5c`) included, so `SimTickDelta` 256 is still 100 ms ([the tick length](fixed-point-math.md)). The age gains `0x200` per 100 ms, and the lifetime counts 100 ms units where ES2's counts 125 ms.
+3. **Homing**, with a target: **`Bullet_HomingSteer` (`ES1XDBSIM 0000924c`)** turns the pitch and heading toward the target's position (`Math_EulerToward`), each by at most `Math_IntegrateRateOverTick`(`0x280`) a tick (`Math_RateLimitedMoveToward`), clears the frame-valid word `+0x2c`, and answers the heading error.
+4. The shot record, as [the base game's sweep](#flight--bullet_tickupdate-00007f84), its damage scaled by the power `+0x50` when that is not 0.
+5. **The falloff**, when the type record's flag `+0xc` is not 0 and preferences option 17 (`Prefs_Options` (`ES1XDBSIM 000c5106`) + 17) or `DemoMode` (`ES1XDBSIM 000bd634`) is set: the round ends when the falloff is below 1; otherwise the shot's armour and shield are each `Math_Q10Multiply`'d by it, and it falls by `Math_IntegrateRateOverTick`(its rate). Option 17 is the battle set the shell's LOAD BATTLESET picker chose ([the expansion's picker](../formats/bst-battle-sets.md#the-expansion)), so the autocannons' damage falls off in every mission while battle set 1, the expansion's, is chosen, career or single, and in a demo, and not while battle set 0, METALTECH: EARTHSIEGE, is. It falls off for every gun round of those three records, whoever fires it. The expansion's `Prefs_Load` (`ES1XDBSIM 0004f504`) reads the 22 options from `data\prefs.cfg`, all 0 when the file does not open. `Prefs_Init` (`ES1XDBSIM 0004fdd4`) holds `DemoMode` as the base game's does ([the preferences start-up](input.md#the-preferences-start-up)).
+6. **Subtype 9**, which only [the expansion's template 21](../formats/weapons-dat-sim.md#the-expansions-copy) fires: with a target, a heading error past `0x4000` within 2000 units of the target (`Math_DistanceBetweenPoints`) detonates the round. The shot's armour, shield and splash factor go to `00004094` and are then zeroed in the shot record. The armour goes through `Damage_ScaleByDifficulty` when the owner's `+0x3f` record has 0 at `+0x14`, and a detonation or a strike calls `00021dd0`(owner, armour, 4000, the round's position). This is the shape of [ES2's plasma branch](../../retail/simulation/projectiles.md#the-plasma-branch) ([Open](#open)).
+7. With no strike, the round moves to the step's end.
+
+So a round flies its lifetime × its speed, whatever the frame rate:
+
+| Ids | Lifetime × speed | Reach | Its weapons' range |
+|---|---|---|---|
+| 0 to 2, the autocannons | 17 × 5000 | 85,000 units (510 m) | 70,000 (420 m) |
+| 6 and 7, the `EMP`s | 30 × 2000 | 60,000 units (360 m) | 40,000 (240 m) and 50,000 (300 m) |
+| 8, template 19's | 30 × 2000 | 60,000 units (360 m) | 50,000 (300 m) |
+| 9, template 21's | 40 × 1000 | 40,000 units (240 m) | 35,000 (210 m) |
+
+That is the base game's reach at 10 frames a second ([the reach](#the-reach)). The falloff's rate, `0x400` / 17 = 60 for the autocannons, takes 60 from the falloff per 100 ms, so in battle set 1 an autocannon round does half its damage at about 42,500 units (255 m), 18% at its range of 70,000 (420 m), and under 1% at its reach.
+
 ## The grenade
 
 **The grenade launcher spends a round and launches nothing.** `GrenadeMount_FireDispatch` takes a round off the magazine, unless the shot is free, and calls **`Grenade_FireNoOp` (`00007b44`)** with (throw distance, machine, angles, muzzle point, subtype) ([firing](weapon-mount-classes.md#firing)); it is a lone `RET 0x14`, which removes the five arguments and reads none, so the subtype it is passed, read from the record `GREN`'s projectile index 22 points past the table's end at ([the projectile index](../formats/weapons-dat-sim.md#the-projectile-index)), goes nowhere. ES2's `Grenade_FireNoOp` (`0040acac`) is a bare `RET` and its grenade class serves `LAEW`.
@@ -203,4 +236,5 @@ The expansion's `DBSIM.EXE` reads the half-widths and colours from [`dat\BEAM.DA
 - **Open:** what the word `000af11c`, which the pool's static initializer zeroes, is: `es2_xref.py` finds that one reference.
 - **Open:** what reads a tracer's `+0x3b`, which holds a stale word.
 - **Open:** the retail look of a beam against these readings. A retail check from the outside view: a laser fired across the view should show a cross at the muzzle, an upright and a level span, narrowing to one upright span where the beam stops; one fired along the world's X axis shows the level span edge-on, so its second strip is a wedge from a line at the muzzle to the upright span; and a far beam is thinner on screen than a near one, with no four-pixel floor.
+- **Open:** what `ES1XDBSIM 00004094` and `00021dd0` do with [subtype 9's](#the-expansions-gun-rounds) damage; the shape is ES2's stash and blast sweep at 4000 units, and their bodies are unread.
 - **Open:** the rest of the expansion's `BeamTracer_Ctor` changes ([the expansion's tracer](#the-expansions-tracer)): its decompile drops the base game's chain length from the distance and its three random draws per node, and what replaces them is unread; and how long `0x100` keeps a tracer alive.

@@ -8,6 +8,66 @@
   ],
   "entries": [
     {
+      "address": "00009a54",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Prefs_Load",
+      "description": "(): ES1GO's Prefs_Load (000081ca) over 18 options: zeroes Prefs_Options (0009da94), reads 18 bytes of data\\prefs.cfg into it when the stream opens, then for each option runs its handler from 0009dab8 when one is set and copies the value into 0009daa6.",
+      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion",
+      "verified": {
+        "bytes": "00009a54+158",
+        "sha1": "a2f18f4e4336",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00009af4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Prefs_Save",
+      "description": "(): ES1GO's Prefs_Save (00008267) over 18 options: opens data\\prefs.cfg for writing and, when it opens, writes the 18 bytes of Prefs_Options (0009da94).",
+      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion",
+      "verified": {
+        "bytes": "00009af4+63",
+        "sha1": "64513458be4f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00009b34",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Prefs_CommitAll",
+      "description": "(apply): ES1GO's Prefs_CommitAll (000082b0) over 18 options: for each option whose value differs from its copy at 0009daa6, runs its handler from 0009dab8 with the value when apply is not 0 and one is set, and stores the value in the copy.",
+      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion",
+      "verified": {
+        "bytes": "00009b34+89",
+        "sha1": "5a00e76f3ae0",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00009be8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Prefs_SetOption",
+      "description": "(apply, value, option): ES1GO's Prefs_SetOption (00008378): stores the value in Prefs_Options (0009da94)[option] and, when apply is not 0 and the option has a handler at 0009dab8, runs it with the value.",
+      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion",
+      "verified": {
+        "bytes": "00009be8+44",
+        "sha1": "6dac9c1bc6ed",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0001f834",
       "binary": "ES1XGO",
       "type": "function",
@@ -81,6 +141,15 @@
         "scope": "body",
         "via": "decompile"
       }
+    },
+    {
+      "address": "0009da94",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Prefs_Options",
+      "description": "18 bytes: the expansion shell's preferences options, byte n option n, which Prefs_Load reads from and Prefs_Save writes to data\\prefs.cfg; ES1GO's Prefs_Options (000aa24e) has 17. Option 17 is the battle set: the LOAD BATTLESET handler sets it from the word 0009e5b8 (0002a8c5 onward) and the start-up code at 0001fd00 copies it back into that word.",
+      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion"
     }
   ]
 }
