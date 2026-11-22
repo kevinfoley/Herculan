@@ -12,13 +12,13 @@ like a real negative.
 |---|---|---|---|
 | `DBSIM`, `VSHELL` | ES2 | PE | Borland C++ |
 | `ES1DBSIM`, `ES1GO`, `ES1ESCD`, `ES1PLAYFLIC` | ES1 | X-32 flat image | Symantec C++ |
-| `ES1XDBSIM`, `ES1XGO` | ES1, Battleset 1 | X-32 flat image | Symantec C++ |
+| `ES1XDBSIM`, `ES1XGO`, `ES1XESCD` | ES1, Battleset 1 | X-32 flat image | Symantec C++ |
 | `ES1FMMIDI`, `ES1SB168M`, `ES1SB168S` | ES1 | HMI driver image | assembly |
 
 The PE files are read as shipped from `ES2/`. The X-32 executables are read as the flat image
 `es1_x32_extract.py` writes to `tools/analysis_out/<ID>` with `<ID>_layout.json` beside it
-(Herculan/docs/es1/formats/x32-executable.md): `ES1XDBSIM` and `ES1XGO` from the Battleset 1 disc's
-`DBSIM.EXE` and `GO.EXE` (`ESMD.iso`, as `es1_build_expansion_install.py` installs them), the others
+(Herculan/docs/es1/formats/x32-executable.md): `ES1XDBSIM`, `ES1XGO` and `ES1XESCD` from the Battleset 1
+disc's `DBSIM.EXE`, `GO.EXE` and `ESCD.EXE` (`ESMD.iso`, as `es1_build_expansion_install.py` installs them), the others
 from the base game's. Loaded at address 0, no relocations and no section
 table, so the image is one block of code and data together. An HMI driver image is one `.com` image of a driver container
 (`SOS/HMIMDRV.386`'s `fmmidi.com` for `ES1FMMIDI`, `SOS/HMIDRV.386`'s `sb168m.com` and `sb168s.com`
@@ -117,6 +117,7 @@ REGISTRY = {b.id: b for b in (
     Binary("ES1PLAYFLIC", "ES1", X32, SYMANTEC, os.path.join("tools", "analysis_out", "ES1PLAYFLIC"), "ES1Recon", "ES1PLAYFLIC"),
     Binary("ES1XDBSIM", "ES1", X32, SYMANTEC, os.path.join("tools", "analysis_out", "ES1XDBSIM"), "ES1Recon", "ES1XDBSIM"),
     Binary("ES1XGO", "ES1", X32, SYMANTEC, os.path.join("tools", "analysis_out", "ES1XGO"), "ES1Recon", "ES1XGO"),
+    Binary("ES1XESCD", "ES1", X32, SYMANTEC, os.path.join("tools", "analysis_out", "ES1XESCD"), "ES1Recon", "ES1XESCD"),
     Binary("ES1FMMIDI","ES1", HMI, ASSEMBLY, os.path.join("tools", "analysis_out", "ES1FMMIDI"), "ES1Recon", "ES1FMMIDI"),
     Binary("ES1SB168M", "ES1", HMI, ASSEMBLY, os.path.join("tools", "analysis_out", "ES1SB168M"), "ES1Recon", "ES1SB168M"),
     Binary("ES1SB168S", "ES1", HMI, ASSEMBLY, os.path.join("tools", "analysis_out", "ES1SB168S"), "ES1Recon", "ES1SB168S"),
