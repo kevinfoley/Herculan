@@ -61,6 +61,25 @@ The retail `STRINGS0.STR` walks to its declared content length of 2,133 bytes in
 
 The arrays lie in registration order from `000bd228` to `000bd4f3`, except group 33's, which fills the dword between group 29's and group 30's. ES1's file has no group for ES2's `HQ` (8), the flyers' component lists (14, 16), the vehicle type names (24) or the gunsight's `TIME:` and `SPEED:` (38, 39); ES2's group 4 holds an unused entry, `LINK` and `TRACK` and takes the chain button's numerals from a table in its data, where ES1's group 4 holds the numerals.
 
+## The expansion's language
+
+**The expansion pack's simulator reads its string tables from `stf\` in French and `stg\` in German, and its English ones from `str\` as the base does.** The folder's third letter is `Sim_Language` (`ES1XDBSIM 000bd63a`): `r`, or `f` or `g` from the `-F` and `-G` switches ([the expansion's switches](../simulation/main-loop.md#the-expansions-switches)). Addresses in this section are `ES1XDBSIM` image addresses.
+
+`Language_StringFilePath` (`0005f4d4`), (extension, name), stores `Sim_Language` as the third byte of the string `str` (`0009e2e4`), so the string itself becomes `stf` or `stg`, copies it into `000bd878`, appends `\` (`0009e2e8`) and `Path_WithExtension` (`000681bc`)(extension, name) with `strcat` (`0006c854`), and returns the buffer. It replaces the base's `ResourcePath_BuildFolderName`(`str`, name) at each of its 8 calls, every one with `str`:
+
+| Caller | Table |
+|---|---|
+| `ColorSchemePanels_LoadAll` (`0002e3fc`) | `strings0` |
+| `SystemMessages_Index` (`000328c8`) | `system`, or `pilot` and the pilot's digit |
+| `StatusAlertPanel_Ctor` (`0004b578`) | `gnl_alrt` |
+| `PreferencesPanel_Ctor` (`0004bd9c`) | `prf_alrt` |
+| `0004ce20`, which pairs with no base function | `ctl_alrt` |
+| `0004dc34`, the twin of `ES1DBSIM 00049154` | `cal_alrt` |
+| `ObjectivesPanel_Ctor` (`0004ee7c`) | `obj_alrt` |
+| `SoundCatalog_Load` (`00053c34`) | `sounds` |
+
+So the simulator reads 11 of the 12 tables `SIMLANG.VOL` holds under each of `stf\` and `stg\`: `CAL_ALRT`, `CTL_ALRT`, `GNL_ALRT`, `OBJ_ALRT`, `PRF_ALRT`, `PILOT1`, `PILOT2`, `PILOT4`, `SOUNDS`, `STRINGS0` and `SYSTEM`. The twelfth, `MAPLABEL`, is the shell's ([the expansion's languages](bst-battle-sets.md#the-expansions-languages)). The simulator opens one table through `ResourcePath_BuildFolderName` (`00068210`) still, `str\pilots.str` (`00061095`), which is English in every language. The squadmates' voices take the language from the same byte ([which files](sound-samples.md#which-files)).
+
 ## Functions
 
 | ES1 | Address | ES2 |

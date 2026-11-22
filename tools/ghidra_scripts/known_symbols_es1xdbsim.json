@@ -218,7 +218,13 @@
       "confidence": "high",
       "name": "Prefs_SaveSelectedOptions",
       "description": "(indices, count) in stack order: ES1DBSIM's Prefs_SaveSelectedOptions (0004ab6c) over 22 options: copies the 22 bytes of Prefs_Options (000c5106) into its buffer, reads up to 22 bytes of data\\prefs.cfg over them when the file opens, copies the named options in, and writes the 22 bytes back through Path_ApplyAltDrive (0005f428) when the write stream opens.",
-      "source": "es2_naming.py diff against ES1DBSIM 0004ab6c"
+      "source": "es2_naming.py diff against ES1DBSIM 0004ab6c",
+      "verified": {
+        "bytes": "0004f92c+188",
+        "sha1": "edaeb667b9ae",
+        "scope": "body",
+        "via": "decompile"
+      }
     },
     {
       "address": "0004fc7c",

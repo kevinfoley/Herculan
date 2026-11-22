@@ -13,7 +13,26 @@
 
 `ROSEY1.SFX` and eleven `res32\` `.RAW` files are not in the shell's table; what plays them is [Open](#open). ES2's `SIMVOICE.VOL` holds the same 147 squadmate clip names ([ES2's voice clips](../../retail/formats/sound-samples.md#voice-clips)).
 
-**The expansion's disc has the squadmates' lines in French and German** ([the expansion](bst-battle-sets.md#the-expansion)). Its `VOL\` folder holds `SIMVOICF.VOL`, 139 `.SFX` under `simvoicf\`, and `SIMVOICG.VOL`, 138 under `simvoicg\`, each named as one of `SIMVOICE`'s 147 and none the size of the English clip of its name. Both lack `P1_21000`–`P1_21003` and `P4_21000`–`P4_21003`, and `SIMVOICG` lacks `P4_03001` too. ES2 v1.10's French and German squadmates speak the English clips ([ES2's voice clips](../../retail/formats/sound-samples.md#voice-clips)). Which program reads the two archives, and what a line missing from one plays, is [Open](#open).
+### The expansion's voices
+
+**The expansion's disc has the squadmates' lines and the talking heads in French and German** ([the expansion](bst-battle-sets.md#the-expansion)), and its programs read the language's archive alone. Its `VOL\` folder holds:
+
+| Archive | Program mask | Precedence | Folder | Files |
+|---|---|---|---|---|
+| `SIMVOICF` | 1 | 5 | `simvoicf\` | 139 `.SFX` |
+| `SIMVOICG` | 1 | 5 | `simvoicg\` | 138 `.SFX` |
+| `PSPEECH` | `0x100` | 10 | `snc\` | 62 `.RAW` |
+| `FSPEECH`, `PFSPEECH` | `0x100` | 5, 10 | `fraw\` | 158, 62 `.RAW` |
+| `GSPEECH`, `PGSPEECH` | `0x100` | 5, 10 | `graw\` | 163, 62 `.RAW` |
+
+Each `SIMVOICF` and `SIMVOICG` clip is named as one of `SIMVOICE`'s 147 and none is the size of the English clip of its name. Both lack `P1_21000`–`P1_21003` and `P4_21000`–`P4_21003`, and `SIMVOICG` lacks `P4_03001` too. Every archive's mask lets it mount in every language, the simulator's from `vol\*.vol` with mask 1 and the shell's with `0x100` ([the volume group](streams.md#the-volume-group)), so the folder alone chooses the language. ES2 v1.10's French and German squadmates speak the English clips ([ES2's voice clips](../../retail/formats/sound-samples.md#voice-clips)).
+
+**The simulator** (`ES1XDBSIM` addresses) names the archive with `Voice_ArchiveName` (`0005f530`), which stores `Sim_Language` ([the expansion's language](str-strings.md#the-expansions-language)) as the eighth byte of the string `simvoice` (`0009e2ec`) unless it is `r`, and returns it: `simvoice`, `simvoicf` or `simvoicg`. Its two callers:
+
+- `Voice_ArchiveExists` (`0004fc7c`) opens `vol\` + that name + `.vol` `rb` through `Path_ApplyAltDrive` (`0005f428`), and answers 1, closing it, when it opens; the base's opens `vol\simvoice.vol` with no prefix. `Prefs_Init` (`0004fdd4`), the base's statements, keeps the answer in `VoiceArchivePresent` (`0009c983`) and, at 0, sets option 2 to 0, `TEXT ONLY` ([the preferences start-up](../simulation/input.md#the-preferences-start-up)), and the RADIO row refuses to step ([the loop](../simulation/preferences.md#the-loop--preferencespanel_run-00047a88)). So a French or German mission without its `SIMVOIC?.VOL` in the `VOL\` folder the preferred prefix names starts with the voices off. The expansion's installer copies neither archive ([the expansion's installer](../shell/launcher.md#the-expansions-installer)), so in each of its layouts the test looks where the archive is not.
+- `Voice_FilePath` (`0005f54c`), (extension, name), builds the archive's name, `\` (`0009e2f6`) and `Path_WithExtension`(extension, name) in `000bd898`. Its one caller is `SpeechLine_Load` (`000540b4`), the base's statements with `simvoice\<name>.sfx` replaced by `Voice_FilePath`(`sfx`, name) ([voice lines](../simulation/sound-catalog.md#voice-lines)). `Volume_FindEntry` matches the folder ([the volume class](streams.md#the-volume-class)), so a clip missing from `SIMVOICF` or `SIMVOICG` is not found, `SoundObject_LoadSample` answers 0, and `SpeechLine_Load` answers 0 as for any sample that fails to load: no English clip stands in.
+
+**The shell** (`ES1XGO` addresses) tests `vol\speech.vol`, `vol\fspeech.vol` or `vol\gspeech.vol` by `Shell_Language` in `Speech_ArchivePresent` (`00009fbc`), opened `rb` with no drive prefix, for `Prefs_Init` (`0000a120`): in the current folder, which is the CD's in the minimum and medium layouts and the install's in the full one ([the installer's `ES.BAT`](../shell/launcher.md#the-installers-esbat)). It opens a talking head's line as `snc\`, `fraw\` or `graw\` and the name in `ShellSnc_OpenSound` (`00040acc`) ([the expansion's languages](bst-battle-sets.md#the-expansions-languages)). What a line missing from `FRAW\` or `GRAW\` plays is [Open](#open).
 
 ## Layout
 
@@ -29,6 +48,6 @@ The sound manager reads three of them whole ([loading the banks](../sound/sound-
 
 ## Open
 
-- **Open:** which of the expansion's programs reads `SIMVOICF.VOL` and `SIMVOICG.VOL`, how it chooses the language, and what a squadmate line missing from the chosen archive plays ([which files](#which-files)).
+- **Open:** whether the expansion's shell falls back when a talking head's line is missing from `FRAW\` or `GRAW\`: what `ShellSnc_OpenSound`'s caller does with an open that fails ([the expansion's voices](#the-expansions-voices)).
 - **Open:** what plays `ROSEY1.SFX` and the eleven `res32\` `.RAW` files the shell's table does not name. A lead for the `.RAW` files: a script's `TOKEN_HDS_LOAD` names index `0xe` with its string put through `TtmScript_BuildPath` (`ES1GO 00047138`), which leaves a `.RAW` name as it is ([the commands](ttm-scripts.md#the-commands)), so the `0xc21f` strings of the shell's `.TTM` scripts name the files the scripts play; no census of them has been run.
 - **Open:** what reads `sos\DONS.BNK` and `sos\DRUM.DIG`. A case-insensitive search of both images for `dons` and the bank names finds `sos\melodic.bnk`, `sos\drum.bnk` and `sos\drum32.dig` in each, and no `dons` or `drum.dig`.

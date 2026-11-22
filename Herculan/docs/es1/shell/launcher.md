@@ -1,6 +1,6 @@
 # ESCD.EXE — the launcher
 
-**Typing `ES` runs the batch file `ES.BAT`, which runs ES1's launcher, `ESCD.EXE`. It refuses to start without enough memory or 40,000 bytes of free disk, runs `detect.exe` while there is no `data\prefs.cfg`, plays the intro flic when it finds the flic player, and then runs the shell, `GO.EXE`, and the simulator, `DBSIM.EXE`, one after the other, each time by the number the program before left in `data\exit.cfg`. After a mission that leaves 4 it plays the end flic before the shell. When the number is 0 it puts the screen mode back and returns to DOS.** ES2's supervisor, `ES.EXE`, runs the same two programs in turn by their exit statuses ([ES2's supervisor](../../retail/command-line.md#esexe--the-supervisor)); [the differences](#differences-from-es2s-esexe) are listed below.
+**Typing `ES` runs the batch file `ES.BAT`, which runs ES1's launcher, `ESCD.EXE`. It refuses to start without enough memory or 40,000 bytes of free disk, runs `detect.exe` while there is no `data\prefs.cfg`, plays the intro flic when it finds the flic player, and then runs the shell, `GO.EXE`, and the simulator, `DBSIM.EXE`, one after the other, each time by the number the program before left in `data\exit.cfg`. After a mission that leaves 4 it plays the end flic before the shell. When the number is 0 it puts the screen mode back and returns to DOS.** ES2's supervisor, `ES.EXE`, runs the same two programs in turn by their exit statuses ([ES2's supervisor](../../retail/command-line.md#esexe--the-supervisor)); [the differences](#differences-from-es2s-esexe) are listed below. The expansion pack's launcher also passes both programs a language ([the expansion's launcher](#the-expansions-launcher)).
 
 Addresses are `ES1ESCD` image addresses ([the X-32 executable](../formats/x32-executable.md#the-image)). `es.cpp`'s functions other than `Launcher_Main` remove their own arguments, so their argument lists are in stack order ([calling conventions](../formats/compiler.md#calling-conventions)); the runtime's functions (`spawnl`, `fopen`, `getenv`, …) leave theirs to the caller.
 
@@ -112,6 +112,68 @@ The installer, `INSTALL\INSTALL.SCR`, writes `ES.BAT` in the install folder (its
 
 So in a minimum or medium install the data files are on the hard drive and the programs, the flic player and the flics on the CD, and in a full install the programs and data are on the hard drive and the flics on the CD. `INSTALL\ES.BAT` and `INSTALL\HDSTUFF\ES.BAT` change to the parent folder and run `es`.
 
+## The expansion's launcher
+
+**The expansion pack's `ESCD.EXE` runs the same loop and adds a language: it reads one byte from `data\language.cfg`, passes it to both programs as a switch, plays French or German flics by it, and plays the flics silent when `resource.cfg` names no digital sound driver.** It is the `ESMD` disc's `\ESCD.EXE`, 50,889 bytes, which the expansion's full install copies over the base one ([the expansion's installer](#the-expansions-installer)). Addresses in this section are `ES1XESCD` image addresses. `es.cpp` was rebuilt, its functions with `ENTER` frames, so none of them is byte for byte the base's; the library's are ([the expansion's functions](#the-expansions-functions)).
+
+Against [the base's steps](#starting--launcher_main-000005cc), `Launcher_Main` (`0000060e`):
+
+- **step 3** copies the two prefixes, with no bound, into the 4-byte arrays `Launcher_PreferredPrefix` (`00007dfc`) and `Launcher_OtherPrefix` (`00007e00`), and stores `Launcher_OtherPrefix`'s first character as the third byte of the string `-c ` (`000070e0`), so the programs are given `-c` and the drive letter, or `-c` alone when that prefix is empty;
+- writes no `data\es.got`: step 5 is gone;
+- after `Mem_InitHeap` (`00001861`)(20,000) and `Launcher_SaveVideoMode` (`00000cd0`), **reads the language**: `data\language.cfg`, opened `rb` through `Launcher_PrefixPath`(`Launcher_PreferredPrefix`, …); when it opens, `fread`(`Launcher_Language` (`000070f9`), 1, 1) and `fclose`. `Launcher_Language` is 0 in the image, so a file that does not open leaves 0;
+- builds **the flics' command lines** of step 8 from one of three tables by `Launcher_Language`, with the base's program, `playflic.exe`, and switches, `-B1000000` and `-S83`:
+
+  | `Launcher_Language` | The intro | The end |
+  |---|---|---|
+  | `F` | `flic\fr_intro.dfl` | `flic\fr_end.dfl` |
+  | `G` | `flic\de_intro.dfl` | `flic\de_end.dfl` |
+  | any other | `flic\intro3.dfl` | `flic\end.dfl` |
+
+  The tables are at `0000717c`, `000071b8`, `000071f8`, `00007234`, `00007274` and `000072b0`;
+- at step 9 also sets `Launcher_SoundDriverFound` (`00007101`) = `Launcher_HasSoundDriver` (`000005c2`)(`Launcher_PreferredPrefix`).
+
+`Launcher_HasSoundDriver` (`000005c2`), (prefix), reads `[SoundFX]`'s `Driver#` from `Launcher_PrefixPath`(prefix, `resource.cfg`) into a 25-byte buffer with `Profile_GetString` (`000020de`), its default the empty string ([profile files](../formats/profile-files.md)), and answers 1 unless the value is empty or starts with `0`, which the setup writes for no digital device ([the driver](../sound/sound-drivers.md#the-driver)).
+
+**A flic plays with one more argument**: `spawnl`(0, program, program, file, `-B1000000`, `-S83`, *fifth*, null), *fifth* a 25-byte local (`EBP-0xd4` for the intro, `EBP-0x54` for the end). With `Launcher_SoundDriverFound` 0 the launcher copies `-Q` into it (`00000a84`, `00000aa3`), which turns `PLAYFLIC.EXE`'s sound off ([the player](../formats/dfl-flic.md#the-player)). With a sound driver nothing writes it: the frame is made by `ENTER 0x1c4,0` and the function has no `STOS`, so `PLAYFLIC.EXE` is given whatever the stack held there, up to the first zero byte. That is undefined behaviour, and the player reads the argument as one of its switches when it starts with `-` or `/`.
+
+**The language reaches both programs.** `Launcher_BuildArgs` (`000004ec`) puts, after the launcher's own arguments, `-` and `Launcher_Language` (the 2-byte string at `000070f8`) when `Launcher_Language` is not 0, then the state's switches as [the base's](#a-programs-command-line--launcher_buildargs-00000518) with `-c` and the drive letter, then `-eggplant`. So a file holding `F` gives both programs `-F`, which selects French, and `G` `-G`, German ([the shell's](startup.md#the-expansions-switches) and [the simulator's](../simulation/main-loop.md#the-expansions-switches) switches). The shell upper-cases the switch's letter and the simulator does not, so `f` or `g` gives the shell its language and the simulator and the flics English.
+
+The loop and its states are the base's ([the loop](#the-loop)), `detect.exe` included.
+
+### The expansion's functions
+
+| `ES1XESCD` | Address | `ES1ESCD`'s |
+|---|---|---|
+| `Launcher_Main` | `0000060e` | `000005cc` |
+| `Launcher_PrefixPath`, `Launcher_DrivePath` (buffers `00007e04`, `00007e24`) | `00000310`, `00000365` | `00000304`, `00000360` |
+| `Launcher_HasDiskSpace`, without the base's assert on a character that is not a letter and its counter | `000003c3` | `000003bc` |
+| `Launcher_ReadExitCfg`, with no test of the open and no assert | `0000043a` | `00000448` |
+| `Launcher_FileReadable` (the critical-error words `00007406`–`0000740a`), `Launcher_BuildArgs` (the vector `00007e44`) | `0000047b`, `000004ec` | `000004ac`, `00000518` |
+| `Launcher_HasSoundDriver` | `000005c2` | |
+| `Launcher_SaveVideoMode`, `Launcher_RestoreVideoMode`, `CritErr_InstallHandler`, `CritErr_RemoveHandler` | `00000cd0`, `00000cf3`, `00000d1c`, `00000d5c` | `00000b60`, `00000b83`, `00000bac`, `00000bec` |
+| `Mem_InitHeap`, `Assert_SetLogDir`, `X32_LargestFreeBlock` | `00001861`, `00001abe`, `00003f2c` | `000015dc`, `00001814`, `00002e63` |
+| `Profile_Load`, `Profile_GetInt`, `Profile_GetString`, `Profile_Save`, `ES1DBSIM`'s statements (`00050e20`, `00050ffc`, `000511a4`, `00051478`) in different code | `00001d60`, `00001f14`, `000020de`, `000023c8` | |
+| `spawnl`, `spawnv`, `dos_getdrive`, `dos_setdrive` | `00002c48`, `00002c5f`, `00003004`, `00003013` | `00001be0`, `00001bf7`, `00001f9c`, `00001fab` |
+| `fopen`, `fread`, `fclose`, `getenv`, `puts`, `printf`, `strupr`, `strcat` | `00003140`, `00003184`, `0000309c`, `00003328`, `000032b4`, `0000339a`, `00003300`, `00004068` | the runtime's |
+
+`Launcher_State` (`000070fc`, 1 in the image) and `Launcher_FlicPlayerFound` (`00007100`) are the base's globals.
+
+## The expansion's installer
+
+**The expansion installs over an ES1 install from `INSTALL.BAT` on its disc, which runs `INSTALL\ENGLISH\INSTALL.SCR`, a COPYFILZ script, and then finishes a floppy install's upgrade.** The `ESMD` disc holds no French or German installer. `INSTALL.BAT`: `mode co80`, `cd install`, a notice to give the existing EarthSiege folder, `pause`, `cd english`, `..\copyfilz %1`; it fails unless `m1` then exists (`STUFF\M1`, which every branch copies). Then, when `es.exe` exists, an upgrade from a floppy version: `del es.exe`, `call data\addr`, and `install\setpref 2 2` when `install\setpref.exe` exists. Then `soundset` when there is no `data\prefs.cfg`, and the notice to type `ES`.
+
+`INSTALL.SCR` refuses (`NoGame`) a folder without `vol\simsound.vol`, and takes one of three layouts by the base install it finds:
+
+| Layout | Taken when | Copies | Also |
+|---|---|---|---|
+| minimum | no `vol\simvol0.vol` | `bar\`, `data\`, `sos\drum32.dig`, `tapes\demo?.tap`, `install\english\*.*` into `install`, `stuff\*.*` | when `vol\simpatch.vol` exists, deletes it, `pshell1.vol`, `dbsim.exe`, `escd.exe` and `go.exe`, and rewrites `ES.BAT` with `ALT_DRIVE` the hard drive and `PREFER_ALT=1` |
+| medium | no `vol\zones.vol` | the minimum's, and `vol\simlang.vol` and `vol\simpatch.vol` | the minimum's, and deletes `t.vol` |
+| maximum, 13.5 MB | both present | the medium's, `pshell0`–`2`, `pzones`, `pzones1` and `pspeech.vol`, `simvoice.vol` and `speech.vol` when missing, and `go.exe`, `dbsim.exe`, `detect.exe` and `escd.exe` | without `data\addr.bat`: writes a stub `es.exe` (`echo x`), copies `addres.exe` and, with `data\prefs.cfg`, `setpref.exe` into `install\`, and writes `data\addr.bat`, `install\addres FlicPlayer pathFlic flic\ %2 resource.cfg`; then always `ES.BAT` with `ALT_DRIVE=%2:` and `PREFER_ALT=` |
+
+So the minimum and medium layouts copy no program, and run the base's from the CD with the expansion's archives on the hard drive. The maximum's stub `es.exe` is what sets off `INSTALL.BAT`'s upgrade branch, so an install without `data\addr.bat`, which the base installer writes, is upgraded as a floppy one. No layout copies `FSPEECH`, `GSPEECH`, `PFSPEECH`, `PGSPEECH`, `SIMVOICF` or `SIMVOICG` ([which files](../formats/sound-samples.md#which-files)).
+
+No file of the disc writes `data\language.cfg`: neither script names it, and of `GO.EXE`, `DBSIM.EXE`, `DETECT.EXE`, `ESCD.EXE` and `SOUNDSET.EXE` only `ESCD.EXE` holds the name. So an install from this disc runs in English unless the file is made by hand ([Open](#open)).
+
 ## Differences from ES2's `ES.EXE`
 
 ES2's supervisor ([`ES.EXE`](../../retail/command-line.md#esexe--the-supervisor)) differs:
@@ -159,4 +221,5 @@ ES2's supervisor ([`ES.EXE`](../../retail/command-line.md#esexe--the-supervisor)
 - **Open:** whether `00000b60`–`00000c43` are `es.cpp`'s code or an object file of their own; no assert and no zero fill stands between `Launcher_Main`'s `RET` and `00000b60`, a 4-byte boundary.
 - **Open:** what `DETECT.EXE` does with `-c` and writes; it is not in the Ghidra project.
 - **Open:** what reads `data\es.got`: a search of `GO.EXE`, `DBSIM.EXE`, `DETECT.EXE` and `PLAYFLIC.EXE` for the string `es.got` finds none.
+- **Open:** what writes the expansion's `data\language.cfg` ([the expansion's installer](#the-expansions-installer)): no file of the `ESMD` disc or of the install it makes names it but `ESCD.EXE`; a French or German edition's installer is the lead.
 - **Open:** a retail check of the flics under DOSBox-X: from a full install with the CD mounted, `ES` plays `INTRO3.DFL` and then opens the main menu without the shell's intro scripts; with the CD drive empty, the shell's intro scripts play instead. Letting the HERC be destroyed in a career mission, the simulator leaving 4, plays `END.DFL` before the shell.

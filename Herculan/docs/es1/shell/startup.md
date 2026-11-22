@@ -30,6 +30,20 @@ It holds the command line, `data\exit.cfg`'s reader and writer, the blink timer,
 
 `-eggplant` is case-sensitive and takes only `-`; the other five take `/` or `-` and either case, and any argument that matches none is passed over. The simulator's parser takes `-c` for the drive and has none of these five ([the simulator's command line](../simulation/main-loop.md#the-command-line)).
 
+### The expansion's switches
+
+The expansion pack's shell, `ES1XGO`, parses its line in `00012e1c`, `Shell_ParseCommandLine`'s twin, with seven letters at `000765b8` and their targets the seven dwords after. Ghidra has not disassembled the cases from `00012ec6` to `00012ef7`. Against the table above, at `ES1XGO` addresses:
+
+| Switch | Store |
+|---|---|
+| `-A` | `00077c42` = 0 |
+| `-C` | `00077c43` = 1, and the argument's third character on, `sprintf` `%s`, into the 2-byte buffer `0007658a`: the drive letter the expansion's launcher appends ([the expansion's launcher](launcher.md#the-expansions-launcher)) |
+| `-M`, `-S`, `-X` | `00077c3c`; `00077bf4` and `00077bf5`; `00077c40` |
+| `-F` | `Shell_Language` (`00077c44`) = 1, French |
+| `-G` | `Shell_Language` = 2, German |
+
+`Shell_Language` is 0, English, in the image; the names it chooses are [the expansion's languages](../formats/bst-battle-sets.md#the-expansions-languages).
+
 ## The start-up
 
 `Shell_Main` (`00012ec7`), (argc, argv), called by the startup ([startup](../formats/compiler.md#startup)). In order:

@@ -73,6 +73,19 @@ Where ES2's `Sim_Run` differs: it reads `data\drive.cfg` instead of the environm
 
 Where ES2's parsers differ ([ES2's switches](../../retail/command-line.md#dbsim)): ES2's `-c` stores a word, `+0x72` of its block, where ES1's honors `ALT_DRIVE`; ES2 has `-v`, `-Z`, `-X`, `-b`, `-a`, `-R`, `-E`/`-F`/`-G` and `-SPRUNKNOWN`, which ES1's lacks; ES2's `-l` sets `CockpitArt_LoadOnDemand` where ES1's sets the low-memory mode.
 
+### The expansion's switches
+
+The expansion pack's simulator, `ES1XDBSIM`, parses its line in `0005ef90`, `Sim_ParseCommandLine`'s twin, with 20 letters at `0009e230`: `v` and `b` before the base's 16, and `F` and `G` after them. `0005ef4c` is `Sim_PreParseCommandLine` unchanged. The new cases, at `ES1XDBSIM` addresses:
+
+| Switch | Store |
+|---|---|
+| `-v` | `000bd63b` = 1 and the dword `0009e8a4` = 1 (`0005efe4`); with `1` after it also `000bd63c` = 1, and with `2` `000bd63c` = 2 and the word `000bd65f` = 1 |
+| `-b` | the word `000bd63d` = 1 (`0005f02c`) |
+| `-F` | `Sim_Language` (`000bd63a`) = `f` (`0005f393`) |
+| `-G` | `Sim_Language` = `g` (`0005f39c`) |
+
+`Sim_Language` lies past the image's file bytes, and the static initializer sets it to `r` at `0005d50d`, inside the code Ghidra extends `FUN_0005d478` over; what reads it is [the expansion's language](../formats/str-strings.md#the-expansions-language). What `-v` and `-b` feed is [Open](#open).
+
 ## The mission start — `Sim_StartMission` (`0005a9dc`)
 
 `Sim_Main` calls it once. ES2's counterpart puts up a loading picture first ([ES2's](../../retail/simulation/mission-loading.md#showing-it)); ES1's shows nothing until the first frame. In order:
@@ -310,6 +323,7 @@ The flags lie in the block `Main_StaticInit` zeroes, `000b5b5c`–`000b5bd3`.
 - **Open:** the callees read for none of this file's functions: `00056ecc` (the drive prefix), `00075858`, `00066e00` and `0006a5fc`.
 - **Open:** what `000b5b69` (`-P`) and `-V`, `-W` and `-T`'s words feed, and what sets `Sim_StepOnce`; `es2_xref.py` finds only the stores above and the tick's test, and a store through the block's base `000b5b5c` is not covered by that search.
 - **Open:** what the bit `Sim_Main` clears in the display's first byte does.
+- **Open:** what the expansion's `-v` and `-b` feed ([the expansion's switches](#the-expansions-switches)), and which function of the base the static initializer that sets `Sim_Language` (`ES1XDBSIM 0005d50d`) is the twin of, `Main_StaticInit` (`00057414`) the candidate.
 - **Open:** a retail check of [the music](#the-music--music_tick-000585dc): in a mission with enemies, the music changes within about 5 seconds of the first enemy coming within 25000 or into view ahead. The calm songs, rows 0–2, are `BATTLE1A`–`BATTLE3A`, and the battle songs, rows 3–5, `BATTLE1B`–`BATTLE3B`; row `0x13` is `start3` and row `0x2d` the engine hum `herceng1` ([the catalog](sound-catalog.md#the-simulators-catalog)). <!-- doc-lint: ok -->
 - **Open:** what [the sound step](#the-mission-start--sim_startmission-0005a9dc) passes for a `Driver#` or `PortAddress` from which `%X` scans no digit, the dword the stack held in its slot. The setup writes one: its writer (`SOUNDSET.EXE` image `0xb28`) writes `[Music]` `Driver#` as the MIDI device in hex and, with that device 0, `[Music]` `PortAddress` as one space, and with the digital device 0 writes `[SoundFX]` `Driver#` as `0` and `DMA`, `IRQ` and `PortAddress` as one space each, which `Sound_Init` does not store with the digital device 0 ([the driver](../sound/sound-drivers.md#the-driver)). A retail check: with the music set to none in the setup, break at `<CS>:0005ab55` at a mission's start and read the dword at `EBP-0x118`.
 - **Open:** a registration `es2_xref.py` cannot see, such as a call of `RegisterSubsystemLoader` through a pointer, at phase 0, 1, 3 or 4.

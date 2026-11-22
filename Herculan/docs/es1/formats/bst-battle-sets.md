@@ -215,7 +215,7 @@ The expansion pack, Earthsiege Battleset 1 (disc volume `ESMD`, *EARTHSIEGE MISS
 
 **The picker lists two battle sets.** Its word list (`00078cc8`) is `0x13`, `0x14`, −1. `PSHELL2.VOL`'s `eng\watext.bin` has METALTECH: EARTHSIEGE at line `0x13`, BATTLESET 2 at `0x14` and BATTLESET 3 at `0x15`. The dialog's handler stores list box 1331's selected line in the word `0009e5b8` (`0002a8c5`) and loads that battle set (`00020084`), so line 1 loads `BTLSET_1.DAT`, and no line selects battle set 2.
 
-**The battle set is preferences option 17.** The expansion's shell keeps 18 options at `0009da94`, one more than the retail shell's 17, and its `Prefs_Load` (`00009a54`) and `Prefs_Save` (`00009af4`) move 18 bytes of `data\prefs.cfg`. After storing the word, the picker's handler calls `Prefs_SetOption` (`00009be8`)(1, the word, 17), commits the options (`Prefs_CommitAll`, `00009b34`) and saves them. At start-up `Shell_LoadData` (`0001fd00`) copies option 17 into the word, as it copies options 12 to 16 into the five words from `0009e50a`, so the choice outlasts the program. A `data\prefs.cfg` that does not open reads as 18 zeroes, so a new install starts in battle set 0. The expansion's simulator reads option 17 as well: it turns on [the autocannons' damage falloff](../simulation/projectiles.md#the-expansions-gun-rounds), and at the mission start `ES1XDBSIM 00061202` passes it × 3 to `0005435c` ([Open](#open)).
+**The battle set is preferences option 17**, the option the expansion's shell adds to the retail shell's 17 ([the expansion's options](../shell/single-mission.md#the-expansions-options)). After storing the word, the picker's handler calls `Prefs_SetOption` (`00009be8`)(1, the word, 17), commits the options (`Prefs_CommitAll`, `00009b34`) and saves them. At start-up `Shell_LoadData` (`0001fd00`) copies option 17 into the word, as it copies options 12 to 16 into the five words from `0009e50a`, so the choice outlasts the program. A `data\prefs.cfg` that does not open, or a base install's, gives option 17 as 0, so a new install and an upgraded one start in battle set 0. The expansion's simulator reads option 17 as well: it turns on [the autocannons' damage falloff](../simulation/projectiles.md#the-expansions-gun-rounds), and at the mission start `ES1XDBSIM 00061202` passes it × 3 to `0005435c` ([Open](#open)).
 
 **`BTLSET_1.DAT` holds three campaigns of eight positions.** Every position names one mission for both outcomes: campaign *c*'s positions are `B1_C`*c*`_0A` to `B1_C`*c*`_7A`. All 24 are in `PZONES1.VOL`. The reader gives campaign *i* the word *i* of a table the function at `00014280` chooses: `000768f0`, which holds the retail table's 0, 1, 2, 3, 1, 2, 3, 1, 2, 3, when the word `0009e5b8` is 0, and otherwise `00076904`, whose first three words are 0, 4, 4. Battle set 1's campaigns 1 and 2 therefore take the talking heads `C4_TEXT.BIN` and `D4_TEXT.BIN` ([the kinds](../shell/message-box.md#the-kinds)), which `PSHELL2.VOL` adds, and campaign 0 takes `C0_`'s.
 
@@ -241,6 +241,29 @@ The expansion's file is two lists, each an `int16` count and that many of the re
 | weapon 21 | 12, 16 |
 
 The expansion's simulator has three more chassis types, 16 to 18 ([which files](chassis-dat.md#which-files)). `PSHELL2.VOL`'s `eng\watext.bin` has APOCALYPSE at line `0x23`, after the eight chassis names at `0x1b` to `0x22`. Its weapon names run from SCORPION AUTOCANNON at `0xe3` to JAMMER POD at `0xf0`, then four empty lines, then ELECTRON FLUX 2, EM PULSE CANNON 2, PARTICLE BEAM 2 and PLASMA CANNON at `0xf5` to `0xf8` ([Open](#open)).
+
+### The expansion's languages
+
+**The expansion's shell reads French or German files in place of 23 English ones: the shell text, the menus, the mission text, the talking heads' text and lines, the intro, campaign, ending and credits scripts, and three string tables.** `Shell_Language` (`00077c44`), 0 English, 1 French and 2 German, is set by `-F` and `-G` ([the expansion's switches](../shell/startup.md#the-expansions-switches)), and 14 functions read it, each time to choose one of three names. The base functions are the twins by the decompiles' pairing, or the base string's one reader:
+
+| Function | Base | English / French / German |
+|---|---|---|
+| `Speech_ArchivePresent` (`00009fbc`) | `000087ce` | opens `vol\speech.vol` / `vol\fspeech.vol` / `vol\gspeech.vol` ([the expansion's voices](sound-samples.md#the-expansions-voices)) |
+| `000132ac` | `Shell_HandleInput` (`00012be8`) | the character scan code `0x10` types, with `0x2d`'s `x` and `0x2e`'s `c` ([the input](../shell/startup.md#the-input)): `q` / `a`, the AZERTY key there / `q` |
+| `00017b1c` | the reader of the base's string, at `000184b0` | `CAMPAIGN %1d: MISSION %1d` / `CAMPAGNE %1d: MISSION %1d` / `FELDZUG %1d: MISSION %1d` |
+| `0001fd00` | `Shell_LoadData` (`00020630`) | `eng\watext.bin` / `fre\watext.bin` / `ger\watext.bin` |
+| `000290bc` | none paired | the scripts `intro1`–`3.ttm` / `fr_itxt1`–`3.ttm` / `gr_itxt1`–`3.ttm`, played with `Shell_PlayTtm` (`00038308`) |
+| `Mission_SetTextPath` (`00033754`) | `000364be` | the mission's path cut at `.` and `.eng` / `.fre` / `.ger` ([the mission text](eng-mission-text.md#which-file)) |
+| `00035080` | the reader of `eng\C%d_text.bin`, at `0003801c` | the talking heads' text folder before `%sC%d_text.bin`, `%sG%d_text.bin`, `%sD%d_text.bin` and `%sT1_text.bin`: `eng\` / `fre\` / `ger\` |
+| `000355a8`, 7 reads | the reader of `a_camni.ttm`, at `000385f7` | the campaign's scene by its kind, in battle set 0: `a_camni`, `d_camni`, `b_camni`, `g_camni` / `fra_cama`, `fra_camd`, `fra_camb`, `fra_camg` / `ger_cama`, `ger_camd`, `ger_camb`, `ger_camg`; in battle set 1: `e_camni`, `t_camni`, `g_camni` / `e_fcamni`, `t_fcamni`, `fra_camg` / `e_gcamni`, `t_gcamni`, `ger_camg` |
+| `00037104` | `Menu_BuildFromDlg` (`0003a1f7`) | `eng\menu%d.bin` / `fre\menu%d.bin` / `ger\menu%d.bin` |
+| `00038458`, 5 reads | `Shell_OpenFirstScreen` (`0003ba47`) | `lead_in`, `iintro`, `endfa`, `fe_vict`, `failed` / `fra_lead`, `fra_int`, `frabrain`, `ff_vict`, `fra_cls` / `ger_lead`, `ger_int`, `gerbrain`, `fg_vict`, `ger_cls`, each `.ttm` ([the first screen](../shell/menus.md#the-first-screen--shell_openfirstscreen-0003ba47)) |
+| `000390b8` | `Shell_HandleMessage` (`0003c7d8`) | the credits, `credit_a`, `credit_b`, `credit_c` / `fra_crd1`, `fra_crd2`, `fcred3` / `ger_crd1`, `ger_crd2`, `gcred3`, each `.ttm` |
+| `000406c4` | none paired | the lip-sync list of kind 3 in battle set 0 (the word `0009e5b8` 0): `SNC\G0_FILES.DAT`, entry 12 of `0007a578` / the same / `SNC\G0_GFILE.DAT`, entry 13; in battle set 1, `SNC\G1_FILES.DAT`, entry 14, in every language |
+| `ShellSnc_OpenSound` (`00040acc`) | `00045801` | a talking head's line, `snc\%s` / `fraw\%s` / `graw\%s` ([the expansion's voices](sound-samples.md#the-expansions-voices)) |
+| `Language_StringFilePath` (`00040db8`) | `ResourcePath_BuildFolderName` at its callers | the folder `str\` / `stf\` / `stg\`, the third letter of `str` (`0007a7c2`) stored for 1 and 2, then `\` and `Path_WithExtension` (`0004c9ea`), as [the simulator's](str-strings.md#the-expansions-language); its callers are `00007d24` (`ctl_alrt`), `000089e8` (`cal_alrt`) and `ShellMap_Constructor` (`0000ac08`, `maplabel`) |
+
+`SIMLANG.VOL`, program mask `0x101`, holds the `stf\` and `stg\` tables both programs read.
 
 ## Open
 
