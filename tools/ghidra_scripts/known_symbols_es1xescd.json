@@ -6,5 +6,531 @@
     "Schema, confidence rules and run order: tools/ghidra_scripts/README.md, 'Known symbols'.",
     "Entries are in address order. tools/scripts/es2_naming.py insert and edit keep it, and check that it holds."
   ],
-  "entries": []
+  "entries": [
+    {
+      "address": "00000310",
+      "binary": "ES1XESCD",
+      "type": "function",
+      "confidence": "high",
+      "name": "Launcher_PrefixPath",
+      "description": "(prefix, path), its arguments removed by this function: copies prefix into the buffer 00007e04 and appends path with strcat (00004068), less path's first two characters when its second is ':', and returns the buffer, which the next call overwrites. The same statements as ES1ESCD's Launcher_PrefixPath (00000304).",
+      "source": "Herculan/docs/es1/shell/launcher.md#the-files; ES1XESCD decompile and disassembly at 00000310",
+      "verified": {
+        "bytes": "00000310+85",
+        "sha1": "13f3eaa00293",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00000365",
+      "binary": "ES1XESCD",
+      "type": "function",
+      "confidence": "high",
+      "name": "Launcher_DrivePath",
+      "description": "(drive, path), its arguments removed by this function: writes the drive's letter (drive + 0x40, 1 for A) and ':' into the buffer 00007e24, copies path after them less path's first two characters when its second is ':', and returns the buffer, which the next call overwrites. The same statements as ES1ESCD's Launcher_DrivePath (00000360).",
+      "source": "Herculan/docs/es1/shell/launcher.md#the-flics; ES1XESCD decompile and disassembly at 00000365",
+      "verified": {
+        "bytes": "00000365+94",
+        "sha1": "132702ea8881",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000003c3",
+      "binary": "ES1XESCD",
+      "type": "function",
+      "confidence": "high",
+      "name": "Launcher_HasDiskSpace",
+      "description": "(bytes, prefix), its arguments removed by this function: the drive is the current one (dos_getdrive (00003004)) when prefix is empty, and otherwise prefix's first character, with 0x20 taken off when it is above 'Z', less 0x40. Returns 1 when dos_getdiskfreespace (00003ff4) gives at least bytes for the drive, compared unsigned, and 0 otherwise. ES1ESCD's Launcher_HasDiskSpace (000003bc) without its assert on a character that is not a letter and the count it adds to before that test.",
+      "source": "Herculan/docs/es1/shell/launcher.md#the-disk-check--launcher_hasdiskspace-000003bc; ES1XESCD decompile and disassembly at 000003c3",
+      "verified": {
+        "bytes": "000003c3+119",
+        "sha1": "5e40e8205a9b",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000043a",
+      "binary": "ES1XESCD",
+      "type": "function",
+      "confidence": "high",
+      "name": "Launcher_ReadExitCfg",
+      "description": "(): opens data\\exit.cfg 'r+b' with fopen (00003140) through Launcher_PrefixPath (00000310) with Launcher_PreferredPrefix (00007dfc), reads one 4-byte item into Launcher_State (000070fc) with fread (00003184) and closes it with fclose (0000309c). ES1ESCD's Launcher_ReadExitCfg (00000448) without its test of the open: the stream is passed to fread and fclose whatever fopen answered.",
+      "source": "Herculan/docs/es1/shell/launcher.md#the-loop; ES1XESCD decompile and disassembly at 0000043a",
+      "verified": {
+        "bytes": "0000043a+65",
+        "sha1": "489253a93851",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000047b",
+      "binary": "ES1XESCD",
+      "type": "function",
+      "confidence": "high",
+      "name": "Launcher_FileReadable",
+      "description": "(path), its argument removed by this function: 0 for a null path. Otherwise it zeroes the critical-error count CritErr_Count (00007406) and the words 00007408 and 0000740a, installs the handler with CritErr_InstallHandler (00000d1c), opens path 'rb' with fopen (00003140), puts the old handler back with CritErr_RemoveHandler (00000d5c), closes the file when it opened, and returns 1 when it opened and the count is still 0, and 0 otherwise. The same statements as ES1ESCD's Launcher_FileReadable (000004ac).",
+      "source": "Herculan/docs/es1/shell/launcher.md#the-flic-player--launcher_filereadable-000004ac; ES1XESCD decompile and disassembly at 0000047b",
+      "verified": {
+        "bytes": "0000047b+113",
+        "sha1": "1f76bd9076bd",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000004ec",
+      "binary": "ES1XESCD",
+      "type": "function",
+      "confidence": "high",
+      "name": "Launcher_BuildArgs",
+      "description": "(argv, argc), its arguments removed by this function: fills Launcher_ChildArgs (00007e44) with argc entries of argv, argv[0] included, then Launcher_LanguageSwitch (000070f8), '-' and the language letter, when Launcher_Language (000070f9) is not 0, then by Launcher_State (000070fc): for 1, 3, 4 and 6, the -c string (Launcher_CdSwitch (000070e0)) and '-a' when Launcher_FlicPlayerFound (00007100) is set; for 5, '-D' and then the -c string when it is set; for 2, the -c string when it is set; for any other state nothing. Then '-eggplant' and a null. Returns the vector. ES1ESCD's Launcher_BuildArgs (00000518) with the language switch added.",
+      "source": "Herculan/docs/es1/shell/launcher.md#a-programs-command-line--launcher_buildargs-00000518; ES1XESCD decompile and disassembly at 000004ec",
+      "verified": {
+        "bytes": "000004ec+214",
+        "sha1": "3af303e7c7ad",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000005c2",
+      "binary": "ES1XESCD",
+      "type": "function",
+      "confidence": "high",
+      "name": "Launcher_HasSoundDriver",
+      "description": "(prefix), its argument removed by this function: reads [SoundFX] Driver# of Launcher_PrefixPath (00000310)(prefix, resource.cfg) with Profile_GetString (000020de) into a 28-byte local, 25 characters at most, the empty string when it is missing, and returns 0 when the value is empty or starts '0' and 1 otherwise. Launcher_Main (0000060e) stores its answer in Launcher_SoundDriverFound (00007101). New in the expansion.",
+      "source": "Herculan/docs/es1/shell/launcher.md#the-flics; ES1XESCD decompile and disassembly at 000005c2",
+      "verified": {
+        "bytes": "000005c2+76",
+        "sha1": "1ceb77f6da28",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000060e",
+      "binary": "ES1XESCD",
+      "type": "function",
+      "confidence": "high",
+      "name": "Launcher_Main",
+      "description": "(argc, argv), C convention: es.cpp's main. ES1ESCD's Launcher_Main (000005cc) with these differences: the prefixes are copied without a bound into Launcher_PreferredPrefix (00007dfc) and Launcher_OtherPrefix (00007e00); the third byte of the -c string (Launcher_CdSwitch (000070e0)) is set to Launcher_OtherPrefix's first character; no data\\es.got is written; after Mem_InitHeap (00001861)(20000) and Launcher_SaveVideoMode (00000cd0) it reads one byte of data\\language.cfg, through Launcher_PrefixPath (00000310) with Launcher_PreferredPrefix, into Launcher_Language (000070f9) when fopen (00003140) 'rb' opens it; with ALT_DRIVE set it takes the intro and end flics' command lines from the tables at 000071f8 and 00007234 for 'F', 00007274 and 000072b0 for 'G' and 0000717c and 000071b8 otherwise; it sets Launcher_SoundDriverFound (00007101) from Launcher_HasSoundDriver (000005c2)(Launcher_PreferredPrefix) and, when that is 0, copies the string 000070f4 points to into the 25-byte locals EBP-0xd4 and EBP-0x54 that each flic's spawnl (00002c48) passes after -S83, which stay unwritten when it is 1. The loop then runs as base.",
+      "source": "Herculan/docs/es1/shell/launcher.md#starting--launcher_main-000005cc; ES1XESCD decompile and disassembly at 0000060e",
+      "verified": {
+        "bytes": "0000060e+1729",
+        "sha1": "6bd3ab75dc51",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00000cd0",
+      "binary": "ES1XESCD",
+      "type": "function",
+      "confidence": "high",
+      "name": "Launcher_SaveVideoMode",
+      "description": "(): reads the BIOS equipment byte at linear 0x410 (0040:0010), through the selector at 0000703a, into Launcher_SavedEquipmentByte (000073f9), and the video mode INT 10h AH=0Fh answers in AL into Launcher_SavedVideoMode (000073f8). The code of ES1ESCD's Launcher_SaveVideoMode (00000b60), relocated operands aside.",
+      "source": "Herculan/docs/es1/shell/launcher.md#starting--launcher_main-000005cc; ES1ESCD decompile and disassembly at 00000b60"
+    },
+    {
+      "address": "00000cf3",
+      "binary": "ES1XESCD",
+      "type": "function",
+      "confidence": "high",
+      "name": "Launcher_RestoreVideoMode",
+      "description": "(): sets video mode 3 (INT 10h AX=3), writes the byte Launcher_SavedEquipmentByte (000073f9) back to linear 0x410 through the selector at 0000703a, and calls INT 10h with EAX the byte Launcher_SavedVideoMode (000073f8) sign-extended, which sets that mode when it is below 0x80. The code of ES1ESCD's Launcher_RestoreVideoMode (00000b83), relocated operands aside.",
+      "source": "Herculan/docs/es1/shell/launcher.md#the-end; ES1ESCD decompile and disassembly at 00000b83"
+    },
+    {
+      "address": "00000d1c",
+      "binary": "ES1XESCD",
+      "type": "function",
+      "confidence": "high",
+      "name": "CritErr_InstallHandler",
+      "description": "(): stores DS in 00007410 for the handler, saves INT 24h's protected-mode vector (INT 21h AX=2502h, CL=24h; EBX in 000073fc, ES in 00007400) and its real-mode vector (AX=2503h; EBX in 00007402), and points INT 24h at 00000d77 in the code segment with AX=2506h; the same statements as ES1ESCD's CritErr_InstallHandler (00000bac) in different code.",
+      "source": "Herculan/docs/es1/shell/launcher.md#the-flic-player--launcher_filereadable-000004ac; ES1XESCD decompile and disassembly at 00000d1c",
+      "verified": {
+        "bytes": "00000d1c+64",
+        "sha1": "62914a15a59b",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "00000d5c",
+      "binary": "ES1XESCD",
+      "type": "function",
+      "confidence": "high",
+      "name": "CritErr_RemoveHandler",
+      "description": "(): INT 21h AX=2507h with CL=24h, DS:EDX the protected-mode vector saved at 000073fc and EBX the real-mode one saved at 00007402: puts back the two vectors of INT 24h that CritErr_InstallHandler (00000d1c) saved. The code of ES1ESCD's CritErr_RemoveHandler (00000bec), relocated operands aside.",
+      "source": "Herculan/docs/es1/shell/launcher.md#the-flic-player--launcher_filereadable-000004ac; ES1ESCD decompile and disassembly at 00000bec"
+    },
+    {
+      "address": "00001861",
+      "binary": "ES1XESCD",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mem_InitHeap",
+      "description": "(bytes): X32_LargestFreeBlock (00003f2c)() - 25000, or bytes when that is more, is allocated with 000001d7, asserting at severity 5 (mem.c line 0x1f8, 'Memory alloc failed') through Assert_Report (00004174) when it answers -1, given to 00000e05 as the heap 00007e94, and Mem_UseHeap (0000741c) set; returns the size.",
+      "source": "Herculan/docs/es1/shell/launcher.md#starting--launcher_main-000005cc; ES1XESCD decompile and disassembly at 00001861",
+      "verified": {
+        "bytes": "00001861+130",
+        "sha1": "4a703feb95f4",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000018e3",
+      "binary": "ES1XESCD",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mem_HeapOff",
+      "description": "(): ES1GO's Mem_HeapOff (000019e1): clears Mem_UseHeap (0000741c). The code of ES1ESCD's Mem_HeapOff (00001658), relocated operands aside.",
+      "source": "Herculan/docs/es1/shell/launcher.md#the-end; ES1ESCD decompile and disassembly at 00001658",
+      "verified": {
+        "bytes": "000018e3+11",
+        "sha1": "3a25f44c31bf",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000018ee",
+      "binary": "ES1XESCD",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mem_New",
+      "description": "(bytes): with Mem_UseHeap (0000741c) clear, 000001d7(bytes), 0 for its -1; with it set, 00000f9c(the heap 00007e94, 1, bytes).",
+      "source": "Herculan/docs/es1/shell/launcher.md#starting--launcher_main-000005cc; ES1XESCD decompile and disassembly at 000018ee",
+      "verified": {
+        "bytes": "000018ee+62",
+        "sha1": "1169c895876a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00001abe",
+      "binary": "ES1XESCD",
+      "type": "function",
+      "confidence": "high",
+      "name": "Assert_SetLogDir",
+      "description": "(dir), its argument removed by this function: copies dir into 00007ea8; the same statements as ES1ESCD's Assert_SetLogDir (00001814) in different code.",
+      "source": "Herculan/docs/es1/shell/launcher.md#starting--launcher_main-000005cc; ES1XESCD decompile and disassembly at 00001abe",
+      "verified": {
+        "bytes": "00001abe+40",
+        "sha1": "8a89aa501467",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00001d60",
+      "binary": "ES1XESCD",
+      "type": "function",
+      "confidence": "high",
+      "name": "Profile_Load",
+      "description": "(path): the same statements as ES1DBSIM's Profile_Load (00050e20) in different code, by es2_naming.py diff.",
+      "source": "Herculan/docs/es1/formats/profile-files.md; es2_naming.py diff against ES1DBSIM 00050e20"
+    },
+    {
+      "address": "00001f14",
+      "binary": "ES1XESCD",
+      "type": "function",
+      "confidence": "high",
+      "name": "Profile_GetInt",
+      "description": "(path, default, key, section): the same statements as ES1DBSIM's Profile_GetInt (00050ffc) in different code, by es2_naming.py diff.",
+      "source": "Herculan/docs/es1/formats/profile-files.md; es2_naming.py diff against ES1DBSIM 00050ffc"
+    },
+    {
+      "address": "000020de",
+      "binary": "ES1XESCD",
+      "type": "function",
+      "confidence": "high",
+      "name": "Profile_GetString",
+      "description": "(path, size, buffer, default, key, section): the same statements as ES1DBSIM's Profile_GetString (000511a4) in different code, by es2_naming.py diff.",
+      "source": "Herculan/docs/es1/formats/profile-files.md; es2_naming.py diff against ES1DBSIM 000511a4"
+    },
+    {
+      "address": "000023c8",
+      "binary": "ES1XESCD",
+      "type": "function",
+      "confidence": "high",
+      "name": "Profile_Save",
+      "description": "(path): the same statements as ES1DBSIM's Profile_Save (00051478) in different code, by es2_naming.py diff.",
+      "source": "Herculan/docs/es1/formats/profile-files.md; es2_naming.py diff against ES1DBSIM 00051478"
+    },
+    {
+      "address": "00002bb8",
+      "binary": "ES1XESCD",
+      "type": "function",
+      "confidence": "high",
+      "name": "exit",
+      "description": "Symantec C++ runtime exit: an exact match of ES1GO's exit (0004df64) by es2_naming.py match. The code of ES1ESCD's exit (00001b50), relocated operands aside.",
+      "source": "Herculan/docs/es1/shell/launcher.md#functions"
+    },
+    {
+      "address": "00002c48",
+      "binary": "ES1XESCD",
+      "type": "function",
+      "confidence": "high",
+      "name": "spawnl",
+      "description": "(mode, path, arg0, ...), C convention: spawnv (00002c5f)(mode, path, the address of arg0). Launcher_Main (0000060e) runs detect.exe and the flics with it. The code of ES1ESCD's spawnl (00001be0), relocated operands aside.",
+      "source": "Herculan/docs/es1/shell/launcher.md#the-flics; ES1XESCD decompile and disassembly at 00002c48"
+    },
+    {
+      "address": "00002c5f",
+      "binary": "ES1XESCD",
+      "type": "function",
+      "confidence": "high",
+      "name": "spawnv",
+      "description": "(mode, path, argv), C convention: 00002ca0(0, argv, path, mode). es2_xref finds three calls from Launcher_Main (0000060e), which runs go.exe and dbsim.exe with it, and one from spawnl (00002c48). The code of ES1ESCD's spawnv (00001bf7), relocated operands aside.",
+      "source": "Herculan/docs/es1/shell/launcher.md#the-loop; ES1XESCD decompile and disassembly at 00002c5f",
+      "verified": {
+        "bytes": "00002c5f+21",
+        "sha1": "5ba32c627c4f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00003004",
+      "binary": "ES1XESCD",
+      "type": "function",
+      "confidence": "high",
+      "name": "dos_getdrive",
+      "description": "Symantec C++ runtime `dos_getdrive`, from `dosfil.ASM`: Symantec C++ 6.1's library code for it matches here whole, relocated operands masked, and the search over the image finds it at this address only. (pdrive), C convention: INT 21h AH=19h, and the drive it answers plus 1 (1 for A) stored through pdrive. The code of ES1ESCD's dos_getdrive (00001f9c), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/compiler.md#identification; ES1ESCD disassembly at 00001f9c"
+    },
+    {
+      "address": "00003013",
+      "binary": "ES1XESCD",
+      "type": "function",
+      "confidence": "high",
+      "name": "dos_setdrive",
+      "description": "Symantec C++ runtime `dos_setdrive`, from `dosfil.ASM`: Symantec C++ 6.1's library code for it matches here whole, relocated operands masked, and the search over the image finds it at this address only. (drive, pcount), C convention: INT 21h AH=0Eh with DL = drive - 1, and the drive count DOS answers in AL stored through pcount. The code of ES1ESCD's dos_setdrive (00001fab), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/compiler.md#identification; ES1ESCD disassembly at 00001fab"
+    },
+    {
+      "address": "0000309c",
+      "binary": "ES1XESCD",
+      "type": "function",
+      "confidence": "high",
+      "name": "fclose",
+      "description": "Symantec C++ runtime fclose: the code of ES1ESCD's fclose (00002034), relocated operands aside, by es2_naming.py match.",
+      "source": "es2_naming.py match against ES1ESCD"
+    },
+    {
+      "address": "00003140",
+      "binary": "ES1XESCD",
+      "type": "function",
+      "confidence": "high",
+      "name": "fopen",
+      "description": "Symantec C++ runtime fopen: the code of ES1ESCD's fopen (000020d8), relocated operands aside, by es2_naming.py match.",
+      "source": "es2_naming.py match against ES1ESCD"
+    },
+    {
+      "address": "00003184",
+      "binary": "ES1XESCD",
+      "type": "function",
+      "confidence": "high",
+      "name": "fread",
+      "description": "Symantec C++ runtime fread: an exact match of ES1GO's fread (0005330c) by es2_naming.py match. The code of ES1ESCD's fread (00002edc), relocated operands aside.",
+      "source": "Herculan/docs/es1/shell/launcher.md#functions"
+    },
+    {
+      "address": "000032b4",
+      "binary": "ES1XESCD",
+      "type": "function",
+      "confidence": "high",
+      "name": "puts",
+      "description": "(s), C convention: writes each character of s with 000046e4 to the stream at 0000782c, then a newline (10); returns 1 when a write answers -1, and 0 otherwise. The code of ES1ESCD's puts (00002248), relocated operands aside.",
+      "source": "Herculan/docs/es1/shell/launcher.md#starting--launcher_main-000005cc; ES1ESCD decompile and disassembly at 00002248"
+    },
+    {
+      "address": "00003300",
+      "binary": "ES1XESCD",
+      "type": "function",
+      "confidence": "high",
+      "name": "strupr",
+      "description": "(s), C convention: replaces each character of s by 0000591c's answer for it, upper case, and returns s. ES1GO's 0006028c has the same code calling tolower. The code of ES1ESCD's strupr (00002294), relocated operands aside.",
+      "source": "Herculan/docs/es1/shell/launcher.md#starting--launcher_main-000005cc; ES1ESCD decompile and disassembly at 00002294"
+    },
+    {
+      "address": "00003328",
+      "binary": "ES1XESCD",
+      "type": "function",
+      "confidence": "high",
+      "name": "getenv",
+      "description": "Symantec C++ runtime getenv: the code of ES1ESCD's getenv (000022bc), relocated operands aside, by es2_naming.py match.",
+      "source": "es2_naming.py match against ES1ESCD"
+    },
+    {
+      "address": "0000339a",
+      "binary": "ES1XESCD",
+      "type": "function",
+      "confidence": "high",
+      "name": "printf",
+      "description": "Symantec C++ runtime printf: an exact match of ES1GO's printf (0004e172) by es2_naming.py match. The code of ES1ESCD's printf (0000232e), relocated operands aside.",
+      "source": "Herculan/docs/es1/shell/launcher.md#functions"
+    },
+    {
+      "address": "00003f2c",
+      "binary": "ES1XESCD",
+      "type": "function",
+      "confidence": "high",
+      "name": "X32_LargestFreeBlock",
+      "description": "(): the code of ES1GO's X32_LargestFreeBlock (0004f738), relocated operands aside.",
+      "source": "es2_naming.py match against ES1GO"
+    },
+    {
+      "address": "00003ff4",
+      "binary": "ES1XESCD",
+      "type": "function",
+      "confidence": "high",
+      "name": "dos_getdiskfreespace",
+      "description": "Symantec C++ runtime `dos_getdiskfreespace`, from `getdos.ASM`: Symantec C++ 6.1's library code for it matches here whole, relocated operands masked, and the search over the image finds it at this address only. (drive), C convention: INT 21h AH=36h with DL = drive (0 the current, 1 for A); answers AX * BX * CX, the bytes free, or -1 when DOS answers AX = FFFFh. The code of ES1ESCD's dos_getdiskfreespace (00003258), relocated operands aside.",
+      "source": "Herculan/docs/es1/shell/launcher.md#the-disk-check--launcher_hasdiskspace-000003bc; ES1ESCD disassembly at 00003258"
+    },
+    {
+      "address": "00004068",
+      "binary": "ES1XESCD",
+      "type": "function",
+      "confidence": "high",
+      "name": "strcat",
+      "description": "Symantec C++ runtime `strcat`, from `strings.ASM`: Symantec C++ 6.1's library code for it matches here whole, relocated operands masked, and the search over the image finds it at this address only. (dest, src), C convention: copies src with its terminator to the end of dest and returns dest. The code of ES1ESCD's strcat (000032cc), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/compiler.md#identification; ES1ESCD disassembly at 000032cc"
+    },
+    {
+      "address": "00004174",
+      "binary": "ES1XESCD",
+      "type": "function",
+      "confidence": "high",
+      "name": "Assert_Report",
+      "description": "(logger, message, line, file, condition, severity) in stack order: an exact match of ES1GO's Assert_Report (0004f498) by es2_naming.py match. The code of ES1ESCD's Assert_Report (000030a0), relocated operands aside.",
+      "source": "Herculan/docs/es1/shell/launcher.md#functions"
+    },
+    {
+      "address": "000070e0",
+      "binary": "ES1XESCD",
+      "type": "data",
+      "confidence": "high",
+      "name": "Launcher_CdSwitch",
+      "description": "string '-c ' with its third byte set by Launcher_Main (0000060e) to Launcher_OtherPrefix (00007e00)'s first character, so '-c<drive letter>', or '-c' when that prefix is empty; Launcher_BuildArgs (000004ec) passes it (through 000070e4) and detect.exe gets it when the flic player is found.",
+      "source": "Herculan/docs/es1/shell/launcher.md#starting--launcher_main-000005cc"
+    },
+    {
+      "address": "000070f8",
+      "binary": "ES1XESCD",
+      "type": "data",
+      "confidence": "high",
+      "name": "Launcher_LanguageSwitch",
+      "description": "string: '-' followed by Launcher_Language (000070f9), so '-F' or '-G', which Launcher_BuildArgs (000004ec) adds when the language byte is not 0.",
+      "source": "Herculan/docs/es1/shell/launcher.md#a-programs-command-line--launcher_buildargs-00000518"
+    },
+    {
+      "address": "000070f9",
+      "binary": "ES1XESCD",
+      "type": "data",
+      "confidence": "high",
+      "name": "Launcher_Language",
+      "description": "byte, 0 in the image: the first byte of data\\language.cfg, which Launcher_Main (0000060e) reads when the file opens; 'F' and 'G' choose the French and German flics, and any value but 0 makes Launcher_BuildArgs (000004ec) pass '-' and it.",
+      "source": "Herculan/docs/es1/shell/launcher.md#starting--launcher_main-000005cc"
+    },
+    {
+      "address": "000070fc",
+      "binary": "ES1XESCD",
+      "type": "data",
+      "confidence": "high",
+      "name": "Launcher_State",
+      "description": "dword, 1 in the image: the state Launcher_Main (0000060e)'s loop runs by, read back from data\\exit.cfg by Launcher_ReadExitCfg (0000043a) after each program; Launcher_BuildArgs (000004ec) reads it too.",
+      "source": "Herculan/docs/es1/shell/launcher.md#the-loop"
+    },
+    {
+      "address": "00007100",
+      "binary": "ES1XESCD",
+      "type": "data",
+      "confidence": "high",
+      "name": "Launcher_FlicPlayerFound",
+      "description": "byte: 1 when Launcher_FileReadable (0000047b) opened playflic.exe through Launcher_OtherPrefix (00007e00), set by Launcher_Main (0000060e) before the loop and again before each program.",
+      "source": "Herculan/docs/es1/shell/launcher.md#the-flic-player--launcher_filereadable-000004ac"
+    },
+    {
+      "address": "00007101",
+      "binary": "ES1XESCD",
+      "type": "data",
+      "confidence": "high",
+      "name": "Launcher_SoundDriverFound",
+      "description": "byte: Launcher_HasSoundDriver (000005c2)'s answer, which Launcher_Main (0000060e) stores before the loop; at 0 the flics get the extra argument the string 000070f4 points to.",
+      "source": "Herculan/docs/es1/shell/launcher.md#the-flics"
+    },
+    {
+      "address": "000073f8",
+      "binary": "ES1XESCD",
+      "type": "data",
+      "confidence": "high",
+      "name": "Launcher_SavedVideoMode",
+      "description": "byte: the video mode Launcher_SaveVideoMode (00000cd0) reads and Launcher_RestoreVideoMode (00000cf3) sets back. ES1ESCD's Launcher_SavedVideoMode is at 00005a38.",
+      "source": "Herculan/docs/es1/shell/launcher.md#the-end"
+    },
+    {
+      "address": "000073f9",
+      "binary": "ES1XESCD",
+      "type": "data",
+      "confidence": "high",
+      "name": "Launcher_SavedEquipmentByte",
+      "description": "byte: the BIOS equipment byte at 0040:0010 that Launcher_SaveVideoMode (00000cd0) reads and Launcher_RestoreVideoMode (00000cf3) writes back. ES1ESCD's Launcher_SavedEquipmentByte is at 00005a39.",
+      "source": "Herculan/docs/es1/shell/launcher.md#the-end"
+    },
+    {
+      "address": "00007406",
+      "binary": "ES1XESCD",
+      "type": "data",
+      "confidence": "high",
+      "name": "CritErr_Count",
+      "description": "word: the critical errors the INT 24h handler counted, which Launcher_FileReadable (0000047b) zeroes before its open and tests after it.",
+      "source": "Herculan/docs/es1/shell/launcher.md#the-flic-player--launcher_filereadable-000004ac"
+    },
+    {
+      "address": "0000741c",
+      "binary": "ES1XESCD",
+      "type": "data",
+      "confidence": "high",
+      "name": "Mem_UseHeap",
+      "description": "dword: set by Mem_InitHeap (00001861) and cleared by Mem_HeapOff (000018e3); Mem_New (000018ee) takes memory from the heap 00007e94 while it is set.",
+      "source": "Herculan/docs/es1/shell/launcher.md#starting--launcher_main-000005cc"
+    },
+    {
+      "address": "00007dfc",
+      "binary": "ES1XESCD",
+      "type": "data",
+      "confidence": "high",
+      "name": "Launcher_PreferredPrefix",
+      "description": "4 bytes: ALT_DRIVE when PREFER_ALT is set and the empty string otherwise, upper-cased, copied there without a bound by Launcher_Main (0000060e): the prefix of data\\language.cfg, data\\prefs.cfg, data\\exit.cfg and resource.cfg and the drive of the disk check.",
+      "source": "Herculan/docs/es1/shell/launcher.md#starting--launcher_main-000005cc"
+    },
+    {
+      "address": "00007e00",
+      "binary": "ES1XESCD",
+      "type": "data",
+      "confidence": "high",
+      "name": "Launcher_OtherPrefix",
+      "description": "4 bytes: the empty string when ALT_DRIVE and PREFER_ALT are both set, ALT_DRIVE when only it is, and the empty string when it is not, upper-cased, copied there without a bound by Launcher_Main (0000060e): the prefix playflic.exe is looked for through, and its first character the drive letter of Launcher_CdSwitch (000070e0).",
+      "source": "Herculan/docs/es1/shell/launcher.md#starting--launcher_main-000005cc"
+    },
+    {
+      "address": "00007e44",
+      "binary": "ES1XESCD",
+      "type": "data",
+      "confidence": "high",
+      "name": "Launcher_ChildArgs",
+      "description": "The argument vector Launcher_BuildArgs (000004ec) fills and spawnv (00002c5f) passes to go.exe and dbsim.exe.",
+      "source": "Herculan/docs/es1/shell/launcher.md#a-programs-command-line--launcher_buildargs-00000518"
+    }
+  ]
 }

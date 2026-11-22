@@ -212,16 +212,175 @@
       }
     },
     {
+      "address": "0004f92c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Prefs_SaveSelectedOptions",
+      "description": "(indices, count) in stack order: ES1DBSIM's Prefs_SaveSelectedOptions (0004ab6c) over 22 options: copies the 22 bytes of Prefs_Options (000c5106) into its buffer, reads up to 22 bytes of data\\prefs.cfg over them when the file opens, copies the named options in, and writes the 22 bytes back through Path_ApplyAltDrive (0005f428) when the write stream opens.",
+      "source": "es2_naming.py diff against ES1DBSIM 0004ab6c"
+    },
+    {
+      "address": "0004fc7c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Voice_ArchiveExists",
+      "description": "(): builds vol\\ + Voice_ArchiveName (0005f530)() + .vol with strcat (0006c854) in a local, fopens it through Path_ApplyAltDrive (0005f428) with mode rb, fcloses it when it opened and returns 1, otherwise 0. ES1DBSIM's Voice_ArchiveExists (0004aed8) opened vol\\simvoice.vol with no prefix. es2_xref finds one call, from Prefs_Init (0004fdd4). ES2's Voice_ArchiveExists (DBSIM 00459d6c).",
+      "source": "Herculan/docs/es1/formats/str-strings.md; ES1XDBSIM decompile and disassembly at 0004fc7c",
+      "verified": {
+        "bytes": "0004fc7c+112",
+        "sha1": "d5a41bdc37f7",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0004fdd4",
       "binary": "ES1XDBSIM",
       "type": "function",
       "confidence": "high",
       "name": "Prefs_Init",
-      "description": "ES1DBSIM's Prefs_Init (0004afe8) in the expansion: 000b8ef8 = 1 while it runs; the handlers 0004fac8 for option 0, 0004fab8 for 1, 0004faec for 2, 0004fb10 for 0xb, 0004fb44 for 8, 0004fb50 for 10, 0004fb54 for 6; Prefs_Load(1), or with DemoMode (000bd634) set Prefs_Load(1) with DemoMode cleared for it, then Prefs_Load(0) and the revert of the seven options the list 0009c9cc names; 0009c983 from 0004fc7c and option 2 set to 0 when that is 0; 0004fcec; 0009c982 = 0xf0.",
+      "description": "ES1DBSIM's Prefs_Init (0004afe8) in the expansion: 000b8ef8 = 1 while it runs; the handlers 0004fac8 for option 0, 0004fab8 for 1, 0004faec for 2, 0004fb10 for 0xb, 0004fb44 for 8, 0004fb50 for 10, 0004fb54 for 6; Prefs_Load(1), or with DemoMode (000bd634) set Prefs_Load(1) with DemoMode cleared for it, then Prefs_Load(0) and the revert of the seven options the list 0009c9cc names; VoiceArchivePresent (0009c983) from Voice_ArchiveExists (0004fc7c) and option 2 set to 0 when that is 0; 0004fcec; 0009c982 = 0xf0.",
       "source": "Herculan/docs/es1/simulation/projectiles.md#the-expansions-gun-rounds",
       "verified": {
         "bytes": "0004fdd4+204",
         "sha1": "a3b89ef4386d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000540b4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "SpeechLine_Load",
+      "description": "(sncName, voiceName) in stack order: the same statements as ES1DBSIM's SpeechLine_Load (0004e0f0) with the sample path simvoice\\<voiceName>.sfx replaced by Voice_FilePath (0005f54c)(sfx, voiceName), so simvoicf\\ or simvoicg\\ in French or German; a sample that does not load returns 0 there as in base, with no second path tried.",
+      "source": "Herculan/docs/es1/simulation/sound-catalog.md#voice-lines; es2_naming.py diff against ES1DBSIM 0004e0f0",
+      "verified": {
+        "bytes": "000540b4+274",
+        "sha1": "fe439e34b8ec",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0005ef4c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Sim_PreParseCommandLine",
+      "description": "(argv, argc) in stack order, callee-cleaned: ES1DBSIM's Sim_PreParseCommandLine (00058e30) unchanged.",
+      "source": "tools/analysis_out/expansion_pairing/pd_dbsim.json"
+    },
+    {
+      "address": "0005ef90",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Sim_ParseCommandLine",
+      "description": "(argv, argc) in stack order, callee-cleaned: ES1DBSIM's Sim_ParseCommandLine (00058e74) over 20 letters at 0009e230, base's 16 plus v (000bd63b = 1, 0009e8a4 = 1; -v1 sets 000bd63c to 1, -v2 sets it to 2 and 000bd65f to 1), b (000bd63d = 1), F (Sim_Language (000bd63a) = 'f') and G (Sim_Language = 'g').",
+      "source": "Herculan/docs/es1/simulation/main-loop.md; capstone disassembly of the case targets"
+    },
+    {
+      "address": "0005f428",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Path_ApplyAltDrive",
+      "description": "(path), callee-cleaned: copies the prefix at 000bd834 into the buffer 000bd838, appends path less a leading drive (a ':' at path[1]), and returns the buffer. The code of ES1DBSIM's Path_ApplyAltDrive (000592a4), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 0005f428"
+    },
+    {
+      "address": "0005f484",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Config_BuildPath",
+      "description": "(name), callee-cleaned: 'data\\' + name, or 'tapes\\' + name while TapePlayback (000bd5da) is set, built with strcat in the buffer 000bd858, which it returns. The code of ES1DBSIM's Config_BuildPath (00059300), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/main-loop.md#small-functions; ES1DBSIM decompile at 00059300"
+    },
+    {
+      "address": "0005f4d4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Language_StringFilePath",
+      "description": "(extension, name) in stack order, callee-cleaned: stores Sim_Language (000bd63a) into the third byte of the literal 'str' (0009e2e4), so str, stf or stg, copies it into the buffer 000bd878, appends '\\' and Path_WithExtension (000681bc)(extension, name) with strcat (0006c854), and returns the buffer. es2_xref finds 8 calls, each passing str, where ES1DBSIM calls ResourcePath_BuildFolderName (00060698)(str, name). ES2's Language_StringFilePath (DBSIM 0045ef00).",
+      "source": "Herculan/docs/es1/formats/str-strings.md; ES1XDBSIM decompile and disassembly at 0005f4d4",
+      "verified": {
+        "bytes": "0005f4d4+91",
+        "sha1": "d1c1ae5212a8",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0005f530",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Voice_ArchiveName",
+      "description": "(): stores Sim_Language (000bd63a) into the eighth byte of the literal 'simvoice' (0009e2ec) unless it is 'r', and returns it: simvoice, simvoicf or simvoicg. es2_xref finds calls from Voice_ArchiveExists (0004fc7c) and Voice_FilePath (0005f54c). ES2's Voice_ArchiveName (DBSIM 0045ef68).",
+      "source": "Herculan/docs/es1/formats/str-strings.md; ES1XDBSIM decompile and disassembly at 0005f530",
+      "verified": {
+        "bytes": "0005f530+25",
+        "sha1": "4cb0cb160eca",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0005f54c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Voice_FilePath",
+      "description": "(extension, name) in stack order, callee-cleaned: copies Voice_ArchiveName (0005f530)() into the buffer 000bd898, appends '\\' and Path_WithExtension (000681bc)(extension, name) with strcat (0006c854), and returns the buffer. es2_xref finds one call, from SpeechLine_Load (000540b4) with sfx. ES2's Voice_FilePath (DBSIM 0045ef80).",
+      "source": "Herculan/docs/es1/formats/str-strings.md; ES1XDBSIM decompile and disassembly at 0005f54c",
+      "verified": {
+        "bytes": "0005f54c+83",
+        "sha1": "23742cf28f88",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00068194",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Str_ReplaceFirst",
+      "description": "(replace, find, s) in stack order, callee-cleaned: replaces the first occurrence of the character find in s with replace (strchr) and returns s. The code of ES1DBSIM's Str_ReplaceFirst (0006061c), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 00068194"
+    },
+    {
+      "address": "000681bc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Path_WithExtension",
+      "description": "(extension, path) in stack order, callee-cleaned: copies path into the static buffer 000bd918, cuts it at the first '.' (Str_ReplaceFirst), appends '.' and extension, and returns the buffer. The code of ES1DBSIM's Path_WithExtension (00060644), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 000681bc",
+      "verified": {
+        "bytes": "000681bc+81",
+        "sha1": "bdf5f1c673de",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00068210",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ResourcePath_BuildFolderName",
+      "description": "(folder, name) in stack order, callee-cleaned: the resource path folder\\name.folder. Path_WithExtension(name, folder), then copies folder into the static buffer 000bd938, appends '\\' and the Path_WithExtension result, and returns the buffer. The code of ES1DBSIM's ResourcePath_BuildFolderName (00060698), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 00068210",
+      "verified": {
+        "bytes": "00068210+79",
+        "sha1": "0efc7ddf3455",
         "scope": "body",
         "via": "decompile"
       }
@@ -272,6 +431,39 @@
       }
     },
     {
+      "address": "0006c854",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "strcat",
+      "description": "Symantec C++ runtime `strcat`, from `strings.ASM`: Symantec C++ 6.1's library code for it matches here whole, relocated operands masked, and the search over the image finds it at this address only. The match covers 65 bytes from here. The code of ES1DBSIM's strcat (00064ca0), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/compiler.md#identification",
+      "verified": {
+        "bytes": "0006c854+65",
+        "sha1": "d81b332a4a5c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0006d398",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "FileRStream_Read",
+      "description": "FileRStream vtable slot +0x1c (stream, buffer, count): the code of ES1DBSIM's FileRStream_Read (0006584c), relocated operands aside, by pd_dbsim.json.",
+      "source": "tools/analysis_out/expansion_pairing/pd_dbsim.json"
+    },
+    {
+      "address": "0009c983",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "VoiceArchivePresent",
+      "description": "byte: Voice_ArchiveExists (0004fc7c)'s answer, which Prefs_Init (0004fdd4) stores, clearing option 2 when it is 0. ES2's VoiceArchivePresent.",
+      "source": "Herculan/docs/es1/formats/str-strings.md; ES1XDBSIM decompile and disassembly at 0004fdd4"
+    },
+    {
       "address": "000bd634",
       "binary": "ES1XDBSIM",
       "type": "data",
@@ -279,6 +471,15 @@
       "name": "DemoMode",
       "description": "int16: ES1DBSIM's DemoMode (000b5bd0) in the expansion. Prefs_Init clears it around its first Prefs_Load as the base game's does, the shutdown at 00061c74 picks its exit code from other state when it is 0, and the gun round's tick turns the damage falloff on with it.",
       "source": "Herculan/docs/es1/simulation/projectiles.md#the-expansions-gun-rounds"
+    },
+    {
+      "address": "000bd63a",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Sim_Language",
+      "description": "byte: the language letter, 'r' from the static initialiser (0005d50d), 'f' or 'g' from the -F and -G switches of Sim_ParseCommandLine (0005ef90); Language_StringFilePath (0005f4d4) and Voice_ArchiveName (0005f530) patch it into their literals. ES2's language letter (DBSIM 004d25ba).",
+      "source": "Herculan/docs/es1/simulation/main-loop.md"
     },
     {
       "address": "000c5106",
