@@ -1,4 +1,5 @@
 using System.Numerics;
+using HercWorks.Core.Data.File.Cfg;
 using Herculan.Engine.Install;
 using Herculan.Engine.Localization;
 using Herculan.Engine.Menus;
@@ -12,9 +13,16 @@ namespace Herculan.Es1.Host;
 /// <summary>
 /// Metaltech: Earthsiege's Settings window (<see cref="SettingsWindowBase"/>): where the install is, "Install the
 /// expansion" over it (docs/herculan/plan-es1-expansion.md, decision 10), the disc the game's movies are played from
-/// (<see cref="Es1Disc"/>), and the interface language. Retail's installer wrote <c>ES.BAT</c>, and nothing changed it
-/// after. Unlike Earthsiege 2's, it has no Install from a Disc, no game language, since nothing ES1 reads changes with
-/// it, and no Audio.
+/// (<see cref="Es1Disc"/>), the game language and the interface language. Retail's installer wrote <c>ES.BAT</c>, and
+/// nothing changed it after. Unlike Earthsiege 2's, it has no Install from a Disc and no Audio.
+///
+/// <para>The game language is the expansion's <c>data\language.cfg</c> (<see cref="Language"/>), which the launcher
+/// reads (<see cref="Es1Launcher"/>) and no file of the expansion's disc writes, so this row is this engine's way to set
+/// it (decision 12): English deletes the file, French writes <c>F</c> and German <c>G</c>, and any other first byte the
+/// file holds, which the launcher passes as a switch, shows as its letter (decision 21). Choosing one switches the
+/// interface language to the same one as Earthsiege 2's row does (decision 22) and starts the launcher again, which reads
+/// the file as <c>ESCD.EXE</c> starts. The row is greyed on an install that runs the base game, whose programs read no
+/// language file (decision 19), and in a mission.</para>
 ///
 /// <para>The launcher reads the install and the disc once, as <c>ESCD.EXE</c> starts, so changing either ends the shell's
 /// turn and starts the launcher again on them (<see cref="GameSwitch"/>), as typing <c>ES</c> again would. The install is
@@ -34,6 +42,11 @@ sealed class Es1SettingsWindow : SettingsWindowBase, IDisposable {
 	// The disc kept, read as the window opens (Es1Disc.Remembered), or null for none.
 	private string? _disc;
 	private bool _discRead;
+
+	// The build the install runs and data\language.cfg's first byte, read as the window opens; null for no file or an
+	// empty one.
+	private Es1Build? _build;
+	private byte? _languageLetter;
 
 	/// <param name="installRoot">The install the turn runs on.</param>
 	/// <param name="restart">Ends the shell's turn and starts the launcher again on the install it is given; null in a
@@ -97,11 +110,95 @@ sealed class Es1SettingsWindow : SettingsWindowBase, IDisposable {
 
 		DiscRows();
 
-		ImGui.SeparatorText(Localization.GetStringOrKey("es1_settings.language"));
+		ImGui.SeparatorText(Localization.GetStringOrKey("settings.languages"));
+		GameLanguageRow();
 		InterfaceLanguage.Draw();
 	}
 
-	protected override void Forget() => _discRead = false;
+	protected override void Forget() {
+		_discRead = false;
+		_build = null;
+	}
+
+	// The game languages the row offers, each with the letter it writes (none for English, which deletes the file), its
+	// name's key and the interface locale it switches to.
+	private static readonly (byte? Letter, string Key, string Locale)[] GameLanguages = [
+		(null, "install.language_english", "en"),
+		((byte)'F', "install.language_french", "fr"),
+		((byte)'G', "install.language_german", "de"),
+	];
+
+	// data\language.cfg as a combo of English, French and German, with another first byte shown as its letter.
+	private void GameLanguageRow() {
+		if (_build == null) {
+			_build = Es1Build.Of(_installRoot);
+			_languageLetter = Language.ReadLetter(_installRoot);
+		}
+
+		// The launcher reads no file, an empty one and a 0 byte as English, and f and g as F and G (decision 20).
+		int current = _languageLetter switch {
+			null or 0 => 0,
+			(byte)'F' or (byte)'f' => 1,
+			(byte)'G' or (byte)'g' => 2,
+			_ => -1,
+		};
+		string preview = current >= 0
+			? Localization.GetStringOrKey(GameLanguages[current].Key)
+			: string.Format(Localization.GetStringOrKey("es1_settings.language_letter"), LetterText(_languageLetter!.Value));
+
+		int chosen = -1;
+		bool baseGame = !_build.IsExpansion;
+		ImGui.BeginDisabled(InMission || baseGame);
+		ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X * 0.5f);
+		if (ImGui.BeginCombo(Localization.GetStringOrKey("settings.game_language") + "###es1_game_language", preview)) {
+			for (int i = 0; i < GameLanguages.Length; i++) {
+				if (ImGui.Selectable(Localization.GetStringOrKey(GameLanguages[i].Key), i == current) && i != current) {
+					chosen = i;
+				}
+			}
+
+			if (current < 0) {
+				ImGui.Selectable(preview, true);
+			}
+
+			ImGui.EndCombo();
+		}
+
+		ImGui.EndDisabled();
+		if (InMission) {
+			InMissionTooltip();
+		} else if (baseGame && ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled)) {
+			ScaledImGui.Tooltip(Localization.GetStringOrKey("es1_settings.language_base_game"));
+		}
+
+		if (chosen >= 0) {
+			ApplyGameLanguage(GameLanguages[chosen]);
+		}
+	}
+
+	// A first byte as the row shows it: the character when it is printable, its value in hex otherwise.
+	private static string LetterText(byte letter) => letter is > 0x20 and < 0x7f ? ((char)letter).ToString() : $"0x{letter:x2}";
+
+	// Writes the game language into language.cfg, or deletes the file for English, switches the interface to the same
+	// language when it has a .lang file, and starts the launcher again on it.
+	private void ApplyGameLanguage((byte? Letter, string Key, string Locale) language) {
+		try {
+			if (language.Letter is { } letter) {
+				Language.Write(_installRoot, letter);
+			} else {
+				Language.Delete(_installRoot);
+			}
+		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+			Error = string.Format(Localization.GetStringOrKey("settings.write_failed"), Language.Name, ex.Message);
+			return;
+		}
+
+		if (Localization.GetLocales().Contains(language.Locale)) {
+			Localization.SelectedLocale = language.Locale;
+		}
+
+		Restart(_installRoot);
+	}
 
 	// The disc's label, what it plays, its folder or image, and the buttons that choose one or take it out.
 	private void DiscRows() {

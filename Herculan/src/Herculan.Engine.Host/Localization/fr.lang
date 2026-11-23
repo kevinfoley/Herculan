@@ -266,7 +266,8 @@ es1_settings.choose_disc_folder Choisir un dossier...
 es1_settings.choose_disc_image Choisir une image...
 es1_settings.save_failed       Impossible d'enregistrer le disque dans {0}.
 es1_settings.install_expansion Installer l'extension...
-es1_settings.language          Langue
+es1_settings.language_letter   Lettre {0}
+es1_settings.language_base_game Les programmes du jeu de base ne lisent aucun fichier de langue. Le français et l'allemand viennent avec l'extension.
 es1_disc_prompt.message        Choisissez le dossier du disque de Metaltech: Earthsiege, comme le lecteur de CD ou une copie du disque. HERCULAN l'enregistre, pas l'installation, et le jeu redémarre.
 es1_disc_prompt.path_hint      Dossier du disque
 es1_disc_prompt.picker_title   Choisissez le dossier du disque de Metaltech: Earthsiege

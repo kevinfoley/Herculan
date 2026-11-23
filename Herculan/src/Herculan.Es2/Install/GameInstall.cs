@@ -273,35 +273,19 @@ public static class GameInstall {
 		CaseInsensitivePath.Combine(installRoot, MissionLoader.DataFolderName, SoundCfg.FileName);
 
 	/// <summary><c>language.cfg</c>'s name (<see cref="HercWorks.Core.Data.File.Cfg.Language"/>).</summary>
-	public const string LanguageCfgName = "LANGUAGE.CFG";
+	public const string LanguageCfgName = HercWorks.Core.Data.File.Cfg.Language.Name;
 
-	/// <summary>The install's <c>data\language.cfg</c>.</summary>
-	public static string LanguageCfgPath(string installRoot) =>
-		CaseInsensitivePath.Combine(installRoot, MissionLoader.DataFolderName, LanguageCfgName);
-
-	/// <summary>
-	/// The first byte of the install's <c>data\language.cfg</c>, the one byte every retail reader takes; null when the
-	/// file is missing, empty or unreadable.
-	/// </summary>
-	public static byte? ReadLanguageLetter(string installRoot) {
-		try {
-			using var file = File.OpenRead(LanguageCfgPath(installRoot));
-			int letter = file.ReadByte();
-			return letter < 0 ? null : (byte)letter;
-		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
-			return null;
-		}
-	}
+	/// <inheritdoc cref="HercWorks.Core.Data.File.Cfg.Language.ReadLetter"/>
+	public static byte? ReadLanguageLetter(string installRoot) => HercWorks.Core.Data.File.Cfg.Language.ReadLetter(installRoot);
 
 	/// <summary>
 	/// Writes <paramref name="language"/>'s letter as the install's whole <c>data\language.cfg</c>, as the installer's
 	/// <c>BATCH.EXE</c> does (<see cref="RetailInstaller.Install"/>).
 	/// </summary>
-	public static void WriteLanguage(string installRoot, RetailInstaller.Language language) {
-		string path = LanguageCfgPath(installRoot);
-		Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-		File.WriteAllBytes(path, [(byte)language]);
-	}
+	/// <param name="installRoot">The install's root folder.</param>
+	/// <param name="language">The language whose letter is written.</param>
+	public static void WriteLanguage(string installRoot, RetailInstaller.Language language) =>
+		HercWorks.Core.Data.File.Cfg.Language.Write(installRoot, (byte)language);
 
 	/// <summary>Why a file cannot be the install's disc image (<see cref="CheckDiscImage"/>).</summary>
 	public enum DiscImageProblem {

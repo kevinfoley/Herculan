@@ -38,17 +38,20 @@ public static class Es1SingleMission {
 
 	/// <summary>
 	/// The shell's resources, from the archives its program mask mounts, as many as <paramref name="build"/>'s group holds:
-	/// the install's, then those of <paramref name="disc"/> the install's have not named. Nothing ES1 reads takes the
-	/// content's language, so it is English.
+	/// the install's, then those of <paramref name="disc"/> the install's have not named.
 	/// </summary>
 	/// <param name="installRoot">The install's root folder.</param>
 	/// <param name="build">The build the install runs.</param>
+	/// <param name="language">
+	/// The shell's language, the expansion's <c>Shell_Language</c> (<see cref="Es1ShellSwitches.Language"/>); English in the
+	/// base game's shell.
+	/// </param>
 	/// <param name="disc">
 	/// The CD drive the shell honors <c>ALT_DRIVE</c> for (docs/es1/formats/streams.md#the-volume-group), or null for the
 	/// install alone.
 	/// </param>
-	public static GameContent MountShell(string installRoot, Install.Es1Build build, GameDisc? disc = null) =>
-		GameContent.MountInstall(installRoot, disc, Voln.VshellProgram, GameLanguage.English, build.MaxArchives);
+	public static GameContent MountShell(string installRoot, Install.Es1Build build, GameLanguage language, GameDisc? disc = null) =>
+		GameContent.MountInstall(installRoot, disc, Voln.VshellProgram, language, build.MaxArchives);
 
 	/// <summary>
 	/// Loads <paramref name="missionName"/> (with or without <c>.MSN</c>) from <c>msn\</c> and writes the five files.

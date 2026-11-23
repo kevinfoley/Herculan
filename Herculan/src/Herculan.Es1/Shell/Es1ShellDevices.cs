@@ -116,8 +116,10 @@ public sealed class Es1ShellDevices {
 	/// <param name="audio">The host's audio device the sound manager plays through.</param>
 	/// <exception cref="Sim.Es1FatalAssertException"><c>ShellSound_Init</c>'s assert: <c>resource.cfg</c> does not open.</exception>
 	/// <param name="currentFolder">The disc, when it is the shell's current folder (<see cref="Install.Es1Disc.AsCurrentFolder"/>); null for the install.</param>
+	/// <param name="build">The build the install runs, whose shell chooses the speech archive it tests.</param>
+	/// <param name="language">The shell's language (<see cref="Es1ShellSwitches.Language"/>).</param>
 	public void Init(GameContent content, string installRoot, bool debugMode, byte biosShiftFlags, Es1MenuGlobals globals,
-			IAudioBackend audio, GameDisc? currentFolder) {
+			IAudioBackend audio, GameDisc? currentFolder, Install.Es1Build build, GameLanguage language) {
 		_globals = globals;
 		globals.DebugMode = debugMode;
 		globals.BlinkOn = () => BlinkOn;
@@ -182,7 +184,9 @@ public sealed class Es1ShellDevices {
 
 		preferences.SetHandler(Es1Preferences.MouseOption, ApplyMouseOption);
 		ApplyMouseOption(preferences[Es1Preferences.MouseOption]);
-		preferences.ShellSpeechArchiveFound = Es1Preferences.SpeechArchiveExists(installRoot, currentFolder);
+		// The expansion's Prefs_Init (ES1XGO 0000a120) is the base's statements, its Speech_ArchivePresent testing the
+		// language's archive.
+		preferences.ShellSpeechArchiveFound = Es1Preferences.SpeechArchiveExists(installRoot, currentFolder, build, language);
 		if (!preferences.ShellSpeechArchiveFound) {
 			preferences.ShellSetOption(true, 0, Es1Preferences.RadioOption);
 		}

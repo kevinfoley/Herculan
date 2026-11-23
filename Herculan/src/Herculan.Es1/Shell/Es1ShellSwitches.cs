@@ -1,8 +1,13 @@
+using Herculan.Engine.Content;
+using Herculan.Es1.Install;
+
 namespace Herculan.Es1.Shell;
 
 /// <summary>
 /// The switches <c>Shell_ParseCommandLine</c> (<c>ES1GO 0001272d</c>) reads (docs/es1/shell/startup.md#the-command-line):
-/// <c>-A</c>, <c>-C</c>, <c>-M</c>, <c>-S</c> and <c>-X</c>, each also written with <c>/</c> and in either case.
+/// <c>-A</c>, <c>-C</c>, <c>-M</c>, <c>-S</c> and <c>-X</c>, each also written with <c>/</c> and in either case. The
+/// expansion's twin (<c>ES1XGO 00012e1c</c>) adds <c>-F</c> and <c>-G</c>, taken the same way
+/// (docs/es1/shell/startup.md#the-expansions-switches).
 ///
 /// <para><b>This engine's own:</b> <c>-eggplant</c> is read but not required. Without it retail's shell prints its
 /// message and ends, since it expects <c>ES.BAT</c> to have started it; this engine starts the shell itself, as ES2's host
@@ -35,12 +40,20 @@ public sealed class Es1ShellSwitches {
 	public bool DebugMode { get; private set; }
 
 	/// <summary>
+	/// The expansion's <c>Shell_Language</c> (<c>ES1XGO 00077c44</c>), 0, English, in the image; <c>-F</c> sets 1,
+	/// French, and <c>-G</c> 2, German. Always English in the base game's shell, which has no such switch.
+	/// </summary>
+	public GameLanguage Language { get; private set; } = GameLanguage.English;
+
+	/// <summary>
 	/// <c>Shell_ParseCommandLine</c> on <paramref name="arguments"/>, the arguments after the program's path, which retail
 	/// does not look at: from the last to the first, an argument opening with <c>/</c> or <c>-</c> is <c>-eggplant</c> when
 	/// it is that exactly, and is otherwise looked up by its second character, upper-cased, among the five dwords at
 	/// <c>0007e76c</c>; an argument matching none is passed over.
 	/// </summary>
-	public static Es1ShellSwitches Parse(IReadOnlyList<string> arguments) {
+	/// <param name="arguments">The arguments after the program's path.</param>
+	/// <param name="build">The build the install runs, whose shell alone takes <c>-F</c> and <c>-G</c>.</param>
+	public static Es1ShellSwitches Parse(IReadOnlyList<string> arguments, Es1Build build) {
 		var switches = new Es1ShellSwitches();
 		for (int i = arguments.Count - 1; i >= 0; i--) {
 			string argument = arguments[i];
@@ -69,6 +82,12 @@ public sealed class Es1ShellSwitches {
 					break;
 				case 'X':
 					switches.DebugMode = true;
+					break;
+				case 'F' when build.IsExpansion:
+					switches.Language = GameLanguage.French;
+					break;
+				case 'G' when build.IsExpansion:
+					switches.Language = GameLanguage.German;
 					break;
 			}
 		}

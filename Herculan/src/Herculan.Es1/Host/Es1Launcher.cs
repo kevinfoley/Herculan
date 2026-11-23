@@ -55,6 +55,13 @@ public static class Es1Launcher {
 	private const string PreferAltVariable = "PREFER_ALT";
 	private const string ExitPath = @"data\exit.cfg", PrefsPath = @"data\prefs.cfg", DetectProgram = "detect.exe";
 	private const string FlicPlayer = "playflic.exe", IntroFlic = @"flic\intro3.dfl", EndFlic = @"flic\end.dfl";
+
+	/// <summary>The expansion's French and German flics, from the tables at <c>0000717c</c> to <c>000072b0</c>.</summary>
+	private const string FrenchIntroFlic = @"flic\fr_intro.dfl", FrenchEndFlic = @"flic\fr_end.dfl";
+	private const string GermanIntroFlic = @"flic\de_intro.dfl", GermanEndFlic = @"flic\de_end.dfl";
+
+	/// <summary>The file the expansion's launcher reads <c>Launcher_Language</c> (<c>000070f9</c>) from.</summary>
+	private const string LanguagePath = @"data\language.cfg";
 	private static readonly string[] FlicSwitches = ["-B1000000", "-S83"];
 
 	/// <summary>
@@ -140,6 +147,10 @@ public static class Es1Launcher {
 				return 0;
 		}
 
+		// The expansion's language, read after Mem_InitHeap and Launcher_SaveVideoMode (steps 6 and 7, which have no
+		// counterpart): one byte of data\language.cfg, 0 when it does not open or is empty.
+		byte language = build.IsExpansion ? ReadLanguage(prefixes) : (byte)0;
+
 		// 5. NO EFFECT: data\es.got, which holds step 2's free-memory figure, is not written: step 2's figure has no
 		// counterpart, and a search of GO.EXE, DBSIM.EXE, DETECT.EXE and PLAYFLIC.EXE for the string es.got finds no reader
 		// (launcher.md's Open). The expansion's launcher has no step 5.
@@ -149,7 +160,8 @@ public static class Es1Launcher {
 
 		// 8. The flics' command lines, only with ALT_DRIVE set or the disc standing in for it; 9. the flic player looked for
 		// (docs/es1/shell/launcher.md#the-flics).
-		Flics? flics = altDrive != null ? new Flics(prefixes, altDrive) : disc != null ? new Flics(prefixes, disc) : null;
+		Flics? flics = altDrive != null ? new Flics(prefixes, altDrive, language)
+			: disc != null ? new Flics(prefixes, disc, language) : null;
 		bool flicPlayerFound = flics?.PlayerFound() == true;
 
 		// The expansion's step 9 also tests resource.cfg for a digital sound driver; without one each flic is given -Q. With
@@ -184,7 +196,7 @@ public static class Es1Launcher {
 				case 3:
 				case 6:
 					flicPlayerFound = flics?.PlayerFound() == true;
-					RunShell(installRoot, build, disc, BuildArgs(arguments, state, flicPlayerFound, build, cdSwitch), imguiFontPath,
+					RunShell(installRoot, build, disc, BuildArgs(arguments, state, flicPlayerFound, build, cdSwitch, language), imguiFontPath,
 						imguiItalicFontPath, menus, firstShell ? screenshotPath : null, window, silent);
 					firstShell = false;
 					break;
@@ -194,14 +206,14 @@ public static class Es1Launcher {
 						flics!.Play(flics.End, flicSwitches, window, silent);
 					}
 
-					RunShell(installRoot, build, disc, BuildArgs(arguments, state, flicPlayerFound, build, cdSwitch), imguiFontPath,
+					RunShell(installRoot, build, disc, BuildArgs(arguments, state, flicPlayerFound, build, cdSwitch, language), imguiFontPath,
 						imguiItalicFontPath, menus, firstShell ? screenshotPath : null, window, silent);
 					firstShell = false;
 					break;
 				case 2:
 				case 5:
 					flicPlayerFound = flics?.PlayerFound() == true;
-					RunSimulator(installRoot, build, disc, BuildArgs(arguments, state, flicPlayerFound, build, cdSwitch), imguiFontPath,
+					RunSimulator(installRoot, build, disc, BuildArgs(arguments, state, flicPlayerFound, build, cdSwitch, language), imguiFontPath,
 						imguiItalicFontPath, menus, window, silent);
 					break;
 				default:
@@ -254,12 +266,14 @@ public static class Es1Launcher {
 	/// (<c>Sim_PreParseCommandLine</c>, <c>00058e30</c>) lets it honor <c>ALT_DRIVE</c>, which the install's paths stand in
 	/// for here, and has it mount <paramref name="disc"/>'s <c>vol\</c> after the install's; <c>-eggplant</c> is what step
 	/// 6's refusal tests, which <see cref="Es1MissionHost"/> does not make; and each <c>-s</c> toggles <c>000b5b68</c>
-	/// from 1, which clear makes no sound manager. The mission's menu bar is one <paramref name="menus"/> builds, as a
-	/// shell turn's is.
+	/// from 1, which clear makes no sound manager. The expansion's parser (<c>ES1XDBSIM 0005ef90</c>) also takes
+	/// <c>-F</c> and <c>-G</c>, upper case only, for <c>Sim_Language</c> (docs/es1/simulation/main-loop.md#the-expansions-switches).
+	/// The mission's menu bar is one <paramref name="menus"/> builds, as a shell turn's is.
 	/// </summary>
 	private static void RunSimulator(string installRoot, Es1Build build, GameDisc? disc, IReadOnlyList<string> arguments, string imguiFontPath,
 			string imguiItalicFontPath, Func<bool, IFrontEndMenus> menus, HostWindow window, bool silent) {
 		bool demo = false, nameGiven = false, soundOn = true;
+		var language = GameLanguage.English;
 		bool altDriveAllowed = arguments.Any(argument => argument.StartsWith(AltDriveSwitch, StringComparison.Ordinal));
 		string? playTape = null, recordTape = null;
 		var notHanded = new List<string>();
@@ -291,6 +305,12 @@ public static class Es1Launcher {
 				case 's':
 					soundOn = !soundOn;
 					break;
+				case 'F' when build.IsExpansion:
+					language = GameLanguage.French;
+					break;
+				case 'G' when build.IsExpansion:
+					language = GameLanguage.German;
+					break;
 				case 'B' or 'S' or 'm' or 'C' or 'P' or 't' or 'V' or 'W' or 'T' or 'd' or 'l':
 					notHanded.Add(argument);
 					break;
@@ -303,21 +323,31 @@ public static class Es1Launcher {
 		}
 
 		Es1MissionHost.Run(installRoot, build, null, new Es1HeaderOverrides(null, null, null), imguiFontPath, imguiItalicFontPath,
-			menus(true), playTape, demo, recordTape, window, soundOn, silent, altDriveAllowed ? disc : null);
+			menus(true), playTape, demo, recordTape, window, soundOn, silent, altDriveAllowed ? disc : null, language);
 		window.Hold(null);
 	}
 
 	/// <summary>
 	/// <c>Launcher_BuildArgs</c> (<c>00000518</c>): the launcher's own <paramref name="arguments"/>, then by
 	/// <paramref name="state"/> <c>-a</c> and <c>-c</c> for the shell's states and <c>-c</c> for the simulator's with the
-	/// flic player found, <c>-D</c> first for state 5, and last <c>-eggplant</c>. The expansion's
-	/// (<c>000004ec</c>) gives the shell's states <paramref name="cdSwitch"/> before <c>-a</c>. Retail's vector opens with
-	/// the launcher's <c>argv[0]</c>, which neither program reads; both hosts take the arguments after it.
+	/// flic player found, <c>-D</c> first for state 5, and last <c>-eggplant</c>. The expansion's (<c>000004ec</c>) puts
+	/// <c>-</c> and <paramref name="language"/> after the launcher's own arguments when it is not 0, and gives the shell's
+	/// states <paramref name="cdSwitch"/> before <c>-a</c>. Retail's vector opens with the launcher's <c>argv[0]</c>, which
+	/// neither program reads; both hosts take the arguments after it.
 	/// </summary>
+	/// <param name="arguments">The launcher's own command line after the program's path.</param>
+	/// <param name="state"><c>Launcher_State</c>, which says the program and its switches.</param>
+	/// <param name="flicPlayerFound"><c>Launcher_FlicPlayerFound</c>, without which neither <c>-a</c> nor <c>-c</c> is given.</param>
+	/// <param name="build">The build the install runs.</param>
 	/// <param name="cdSwitch"><c>-c</c>, and in the expansion's launcher the CD's drive letter after it.</param>
+	/// <param name="language"><c>Launcher_Language</c>, 0 in the base's launcher.</param>
 	private static List<string> BuildArgs(IReadOnlyList<string> arguments, int state, bool flicPlayerFound, Es1Build build,
-			string cdSwitch) {
+			string cdSwitch, byte language) {
 		var vector = new List<string>(arguments);
+		if (language != 0) {
+			vector.Add("-" + (char)language);
+		}
+
 		switch (state) {
 			case 1 or 3 or 4 or 6:
 				if (flicPlayerFound) {
@@ -392,6 +422,31 @@ public static class Es1Launcher {
 	private static int? ReadExitCfg(Prefixes prefixes, int state) => Es1ExitCfg.ReadOver(prefixes.Path(ExitPath), state);
 
 	/// <summary>
+	/// The expansion's read of <c>Launcher_Language</c> (<c>000070f9</c>): <c>data\language.cfg</c> opened <c>rb</c>
+	/// through <c>Launcher_PreferredPrefix</c> and one byte read from it, the byte staying 0 when the file does not open or
+	/// is empty (docs/es1/shell/launcher.md#the-expansions-launcher).
+	///
+	/// <para><b>This engine's own:</b> <c>f</c> and <c>g</c> are read as <c>F</c> and <c>G</c>, so that both programs and
+	/// the flics take French or German, where retail's shell takes the language and its simulator and flics stay English
+	/// (docs/herculan/plan-es1-expansion.md, decision 20; KNOWN_ISSUES_ES1.md).</para>
+	/// </summary>
+	private static byte ReadLanguage(Prefixes prefixes) {
+		int read;
+		try {
+			using var file = new FileStream(prefixes.Path(LanguagePath), FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+			read = file.ReadByte();
+		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) {
+			return 0;
+		}
+
+		return read switch {
+			< 0 => 0,
+			'f' or 'g' => (byte)(read - 0x20),
+			_ => (byte)read,
+		};
+	}
+
+	/// <summary>
 	/// The expansion's <c>Launcher_HasSoundDriver</c> (<c>000005c2</c>), (<c>Launcher_PreferredPrefix</c>): <c>[SoundFX]</c>'s
 	/// <c>Driver#</c> in <c>resource.cfg</c> through the prefix, the empty string when the file, the section or the key is
 	/// missing; false when the value is empty or starts with <c>0</c>, which the set-up writes for no digital device
@@ -457,7 +512,9 @@ public static class Es1Launcher {
 	/// <summary>
 	/// The two flics' command lines <c>Launcher_Main</c> builds with <c>ALT_DRIVE</c> set, and the flic player's probe path
 	/// (docs/es1/shell/launcher.md#the-flics); or, with the disc the Settings window names standing in for
-	/// <c>ALT_DRIVE</c> (<see cref="Es1Disc"/>), the same files on that disc.
+	/// <c>ALT_DRIVE</c> (<see cref="Es1Disc"/>), the same files on that disc. The expansion's launcher takes the flics by
+	/// <c>Launcher_Language</c>: <c>F</c> the French ones, <c>G</c> the German, and any other byte the base's
+	/// (docs/es1/shell/launcher.md#the-expansions-launcher).
 	/// </summary>
 	private sealed class Flics {
 		private readonly Prefixes _prefixes;
@@ -478,15 +535,17 @@ public static class Es1Launcher {
 		/// preferred drive is not taken (<see cref="Play"/>). <paramref name="altDrive"/> is <c>ALT_DRIVE</c>'s value, which
 		/// the flics' sounds may be read under (<see cref="Es1FlicHost.Run"/>).
 		/// </summary>
-		public Flics(Prefixes prefixes, string altDrive) {
+		/// <param name="language"><c>Launcher_Language</c>, which picks the flics; 0 in the base's launcher.</param>
+		public Flics(Prefixes prefixes, string altDrive, byte language) {
 			_prefixes = prefixes;
 			_installRoot = prefixes.InstallRoot;
 			_altDrive = altDrive;
 			string? root = Path.GetPathRoot(Path.GetFullPath(prefixes.InstallRoot));
 			char? starting = root is { Length: >= 2 } && root[1] == ':' ? char.ToUpperInvariant(root[0]) : null;
 			char? flicDrive = prefixes.Preferred.Length == 0 ? (prefixes.Other.Length > 0 ? prefixes.Other[0] : null) : starting;
-			Intro = (DrivePath(flicDrive, FlicPlayer), DrivePath(flicDrive, IntroFlic));
-			End = (DrivePath(flicDrive, FlicPlayer), DrivePath(flicDrive, EndFlic));
+			(string intro, string end) = Files(language);
+			Intro = (DrivePath(flicDrive, FlicPlayer), DrivePath(flicDrive, intro));
+			End = (DrivePath(flicDrive, FlicPlayer), DrivePath(flicDrive, end));
 			Probe = prefixes.OtherPath(FlicPlayer);
 		}
 
@@ -494,14 +553,23 @@ public static class Es1Launcher {
 		/// The flics on <paramref name="disc"/>, which stands for the CD drive, a full install's <c>ALT_DRIVE</c> or a
 		/// minimum or medium install's current folder: the paths are the same names on the disc's root, with no drive.
 		/// </summary>
-		public Flics(Prefixes prefixes, GameDisc disc) {
+		/// <param name="language"><c>Launcher_Language</c>, which picks the flics; 0 in the base's launcher.</param>
+		public Flics(Prefixes prefixes, GameDisc disc, byte language) {
 			_prefixes = prefixes;
 			_installRoot = prefixes.InstallRoot;
 			_disc = disc;
-			Intro = (FlicPlayer, IntroFlic);
-			End = (FlicPlayer, EndFlic);
+			(string intro, string end) = Files(language);
+			Intro = (FlicPlayer, intro);
+			End = (FlicPlayer, end);
 			Probe = FlicPlayer;
 		}
+
+		/// <summary>The intro's and the end's flic for <paramref name="language"/>, the base's for any byte but <c>F</c> and <c>G</c>.</summary>
+		private static (string Intro, string End) Files(byte language) => language switch {
+			(byte)'F' => (FrenchIntroFlic, FrenchEndFlic),
+			(byte)'G' => (GermanIntroFlic, GermanEndFlic),
+			_ => (IntroFlic, EndFlic),
+		};
 
 		/// <summary><c>Launcher_FileReadable</c>(the probe path), the probe taken on the disc when there is one.</summary>
 		public bool PlayerFound() => _disc != null ? _disc.FileExists(Probe) : FileReadable(Probe);

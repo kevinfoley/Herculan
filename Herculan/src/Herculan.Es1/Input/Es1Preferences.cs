@@ -163,12 +163,47 @@ public sealed class Es1Preferences {
 
 	/// <summary>
 	/// <c>Voice_ArchiveExists</c> (<c>0004aed8</c>): whether <c>vol\simvoice.vol</c> opens, from the directory the
-	/// simulator runs in (<see cref="Es1Disc.CurrentFolderHas"/>).
+	/// simulator runs in (<see cref="Es1Disc.CurrentFolderHas"/>); in the expansion's, its language's archive.
 	/// </summary>
 	/// <param name="installRoot">The install's root folder, the current folder of a full install.</param>
 	/// <param name="currentFolder">The disc, when it is the current folder (<see cref="Es1Disc.AsCurrentFolder"/>); null for the install.</param>
-	public static bool VoiceArchiveExists(string installRoot, GameDisc? currentFolder) =>
-		Es1Disc.CurrentFolderHas(installRoot, currentFolder, VoiceArchivePath);
+	/// <param name="build">The build the install runs; the expansion's simulator tests as <see cref="ExpansionVoiceArchiveExists"/> does.</param>
+	/// <param name="language">The expansion's <c>Sim_Language</c>, which names the archive.</param>
+	public static bool VoiceArchiveExists(string installRoot, GameDisc? currentFolder, Es1Build build, GameLanguage language) =>
+		build.IsExpansion
+			? ExpansionVoiceArchiveExists(installRoot, currentFolder, language)
+			: Es1Disc.CurrentFolderHas(installRoot, currentFolder, VoiceArchivePath);
+
+	/// <summary>
+	/// The expansion's <c>Voice_ArchiveExists</c> (<c>ES1XDBSIM 0004fc7c</c>): whether <c>vol\</c>, the archive
+	/// <c>Voice_ArchiveName</c> (<c>0005f530</c>) names by <c>Sim_Language</c> and <c>.vol</c> opens through
+	/// <c>Path_ApplyAltDrive</c>, the preferred prefix, which is the install's folder in every layout here
+	/// (docs/es1/formats/sound-samples.md#the-expansions-voices).
+	///
+	/// <para><b>This engine's own:</b> in the minimum and medium layouts, where the disc is the current folder, the archive
+	/// is also looked for in the disc's <c>VOL\</c>, the folder the mount takes it from, since the expansion's installer
+	/// leaves it there (docs/herculan/plan-es1-expansion.md, decision 18; KNOWN_ISSUES_ES1.md). Retail's looks on the hard
+	/// drive alone, so its French and German missions start with RADIO at TEXT ONLY.</para>
+	/// </summary>
+	/// <param name="installRoot">The install's root folder.</param>
+	/// <param name="currentFolder">The disc, when it is the current folder (<see cref="Es1Disc.AsCurrentFolder"/>); null for the install.</param>
+	/// <param name="language">The simulator's language.</param>
+	public static bool ExpansionVoiceArchiveExists(string installRoot, GameDisc? currentFolder, GameLanguage language) {
+		string path = ExpansionVoiceArchivePath(language);
+		return File.Exists(CaseInsensitivePath.Combine(installRoot, path)) || currentFolder?.FileExists(path) == true;
+	}
+
+	/// <summary>
+	/// <c>vol\</c>, <c>Voice_ArchiveName</c>'s answer and <c>.vol</c>: <c>simvoice</c> with its eighth byte replaced by
+	/// <c>Sim_Language</c> unless that is <c>r</c>, so <c>vol\simvoice.vol</c>, <c>vol\simvoicf.vol</c> or
+	/// <c>vol\simvoicg.vol</c>.
+	/// </summary>
+	/// <param name="language">The simulator's language.</param>
+	public static string ExpansionVoiceArchivePath(GameLanguage language) => language switch {
+		GameLanguage.French => @"vol\simvoicf.vol",
+		GameLanguage.German => @"vol\simvoicg.vol",
+		_ => VoiceArchivePath,
+	};
 
 	/// <summary><c>data\prefs.cfg</c> in the install, which <see cref="SaveSelectedOptions"/> reads and writes and <see cref="ShellSave"/> writes; none saves nothing.</summary>
 	public string? FilePath { get; }
@@ -185,12 +220,26 @@ public sealed class Es1Preferences {
 	/// <summary>
 	/// The shell's <c>Speech_ArchivePresent</c> (<c>ES1GO 000087ce</c>): whether <c>vol\speech.vol</c> opens with
 	/// <c>fopen</c>(<c>rb</c>), from the directory the shell runs in (<see cref="Es1Disc.CurrentFolderHas"/>,
-	/// docs/es1/shell/options.md#the-buttons--prefsmenu_onmessage-0002b82b).
+	/// docs/es1/shell/options.md#the-buttons--prefsmenu_onmessage-0002b82b); in the expansion's, its language's archive.
 	/// </summary>
 	/// <param name="installRoot">The install's root folder, the current folder of a full install.</param>
 	/// <param name="currentFolder">The disc, when it is the current folder (<see cref="Es1Disc.AsCurrentFolder"/>); null for the install.</param>
-	public static bool SpeechArchiveExists(string installRoot, GameDisc? currentFolder) =>
-		Es1Disc.CurrentFolderHas(installRoot, currentFolder, SpeechArchivePath);
+	/// <param name="build">The build the install runs; the expansion's shell opens <see cref="ExpansionSpeechArchivePath"/>.</param>
+	/// <param name="language">The expansion's <c>Shell_Language</c> (<see cref="Shell.Es1ShellSwitches.Language"/>).</param>
+	public static bool SpeechArchiveExists(string installRoot, GameDisc? currentFolder, Es1Build build, GameLanguage language) =>
+		Es1Disc.CurrentFolderHas(installRoot, currentFolder, build.IsExpansion ? ExpansionSpeechArchivePath(language) : SpeechArchivePath);
+
+	/// <summary>
+	/// The expansion's <c>Speech_ArchivePresent</c> (<c>ES1XGO 00009fbc</c>)'s archive by <c>Shell_Language</c>:
+	/// <c>vol\speech.vol</c>, <c>vol\fspeech.vol</c> or <c>vol\gspeech.vol</c>, opened from the current folder as the
+	/// base's is (docs/es1/formats/sound-samples.md#the-expansions-voices).
+	/// </summary>
+	/// <param name="language">The shell's language.</param>
+	public static string ExpansionSpeechArchivePath(GameLanguage language) => language switch {
+		GameLanguage.French => @"vol\fspeech.vol",
+		GameLanguage.German => @"vol\gspeech.vol",
+		_ => SpeechArchivePath,
+	};
 
 	/// <summary>
 	/// The shell's <c>Speech_ArchiveFound</c> (<c>ES1GO 0007e09c</c>), which its <c>Prefs_Init</c> sets from

@@ -286,8 +286,14 @@
       "type": "function",
       "confidence": "high",
       "name": "Sim_ParseCommandLine",
-      "description": "(argv, argc) in stack order, callee-cleaned: ES1DBSIM's Sim_ParseCommandLine (00058e74) over 20 letters at 0009e230, base's 16 plus v (000bd63b = 1, 0009e8a4 = 1; -v1 sets 000bd63c to 1, -v2 sets it to 2 and 000bd65f to 1), b (000bd63d = 1), F (Sim_Language (000bd63a) = 'f') and G (Sim_Language = 'g').",
-      "source": "Herculan/docs/es1/simulation/main-loop.md; capstone disassembly of the case targets"
+      "description": "(argv, argc) in stack order, callee-cleaned: ES1DBSIM's Sim_ParseCommandLine (00058e74) over 20 letters at 0009e230, base's 16 plus v (000bd63b = 1, 0009e8a4 = 1; -v1 sets 000bd63c to 1, -v2 sets it to 2 and 000bd65f to 1), b (000bd63d = 1), F (Sim_Language (000bd63a) = 'f') and G (Sim_Language = 'g'). Only - introduces a switch, and the character after it is looked up as it stands, so case-sensitive: -f and -g match nothing. The base's 16 case bodies match ES1DBSIM's instruction for instruction with absolute operands masked, -eggplant's storing to 000bd628; the case bodies (0005f03a-0005f3a2) are outside Ghidra's disassembly and were read in the image's bytes.",
+      "source": "Herculan/docs/es1/simulation/main-loop.md; capstone disassembly of the case targets",
+      "verified": {
+        "bytes": "0005ef90+1071",
+        "sha1": "a4043546d051",
+        "scope": "body",
+        "via": "both"
+      }
     },
     {
       "address": "0005f428",

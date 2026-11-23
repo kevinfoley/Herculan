@@ -32,7 +32,7 @@ It holds the command line, `data\exit.cfg`'s reader and writer, the blink timer,
 
 ### The expansion's switches
 
-The expansion pack's shell, `ES1XGO`, parses its line in `00012e1c`, `Shell_ParseCommandLine`'s twin, with seven letters at `000765b8` and their targets the seven dwords after. Ghidra has not disassembled the cases from `00012ec6` to `00012ef7`. Against the table above, at `ES1XGO` addresses:
+The expansion pack's shell, `ES1XGO`, parses its line in `00012e1c`, `Shell_ParseCommandLine`'s twin, with seven letters at `000765b8` and their targets the seven dwords after. It upper-cases the second character with `toupper` (`00056540`) as the base does, so `-f` and `-g` are `-F` and `-G`, and `/` introduces a switch as `-` does. Ghidra has not disassembled the cases from `00012ec6` to `00012ef7`. Against the table above, at `ES1XGO` addresses:
 
 | Switch | Store |
 |---|---|

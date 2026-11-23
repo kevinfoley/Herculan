@@ -266,7 +266,8 @@ es1_settings.choose_disc_folder Ordner wählen...
 es1_settings.choose_disc_image Abbild wählen...
 es1_settings.save_failed       Der Datenträger konnte nicht in {0} gespeichert werden.
 es1_settings.install_expansion Erweiterung installieren...
-es1_settings.language          Sprache
+es1_settings.language_letter   Buchstabe {0}
+es1_settings.language_base_game Die Programme des Grundspiels lesen keine Sprachdatei. Französisch und Deutsch kommen mit der Erweiterung.
 es1_disc_prompt.message        Wählen Sie den Ordner des Metaltech: Earthsiege-Datenträgers, etwa das CD-Laufwerk oder eine Kopie der CD. HERCULAN speichert ihn, nicht die Installation, und das Spiel startet neu.
 es1_disc_prompt.path_hint      Datenträgerordner
 es1_disc_prompt.picker_title   Ordner des Metaltech: Earthsiege-Datenträgers auswählen

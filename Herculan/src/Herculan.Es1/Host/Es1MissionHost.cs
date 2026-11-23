@@ -143,9 +143,15 @@ public static class Es1MissionHost {
 	/// The disc standing in for the CD drive whose <c>vol\</c> the simulator mounts after the install's, as it does under
 	/// <c>-c</c>, and a named mission's load with it; null for the install alone.
 	/// </param>
+	/// <param name="language">
+	/// The expansion's <c>Sim_Language</c>, which its <c>-F</c> and <c>-G</c> set (docs/es1/simulation/main-loop.md#the-expansions-switches):
+	/// the language the archives are mounted in and whose voice archive <c>Voice_ArchiveExists</c> tests. English for the
+	/// base game, and for the simulator run alone, as <c>DBSIM.EXE</c> run alone is given no switch.
+	/// </param>
 	public static int Run(string installRoot, Es1Build build, string? missionName, Es1HeaderOverrides overrides, string imguiFontPath,
 			string imguiItalicFontPath, IFrontEndMenus menus, string? playTape = null, bool demo = false,
-			string? recordTape = null, HostWindow? window = null, bool soundOn = true, bool silent = false, GameDisc? disc = null) {
+			string? recordTape = null, HostWindow? window = null, bool soundOn = true, bool silent = false, GameDisc? disc = null,
+			GameLanguage language = GameLanguage.English) {
 		// Sim_Main's step 4, which runs before the command line is parsed (docs/es1/simulation/main-loop.md#starting--sim_main-00059350):
 		// the heap's size to data\mem.got, then an int16 0 to data\exit.cfg. A run that ends before Sim_Shutdown therefore leaves
 		// 0, which ends the launcher's loop. Neither failure runs Sim_AssertCleanupHook, which Sim_StartMission adds later.
@@ -179,7 +185,7 @@ public static class Es1MissionHost {
 
 		if (missionName != null) {
 			var random = Es1ShellRandom.AtStartup(DateTimeOffset.UtcNow.ToUnixTimeSeconds());
-			if (Es1SingleMission.Start(installRoot, Es1SingleMission.MountShell(installRoot, build, disc), missionName, random,
+			if (Es1SingleMission.Start(installRoot, Es1SingleMission.MountShell(installRoot, build, language, disc), missionName, random,
 					out string? loadError) == null) {
 				Console.Error.WriteLine(loadError);
 				return 1;
@@ -204,7 +210,7 @@ public static class Es1MissionHost {
 		var sound = new Es1Sound();
 		// A minimum or medium install's simulator runs on the CD, the disc here; it is handed over only with -c, which the
 		// launcher gives whenever the disc is kept, as the disc holds the flic player it finds.
-		if (Es1MissionFiles.Read(installRoot, out string? error, tape?.DemoMode == true, sound,
+		if (Es1MissionFiles.Read(installRoot, build, language, out string? error, tape?.DemoMode == true, sound,
 				Es1Disc.AsCurrentFolder(installRoot, disc)) is not { } files) {
 			Console.Error.WriteLine(error);
 			return 1;
@@ -223,9 +229,9 @@ public static class Es1MissionHost {
 		// The simulator mounts SIMVOL0 (program mask 1) and ZONES (0x101) by ES2's precedence rule, which ES1's volume group shares;
 		// MountInstall's name order loads SIMVOL0 first, as every install layout does, so its ZONE6 and ZONE8 answer
 		// (docs/es1/formats/streams.md#the-volume-group): the install's vol\ and then the disc's, whose SIMVOL0 and ZONES a
-		// minimum install leaves on the CD and whose ZONES a medium one does, as many as the build's group holds. ES1 reads no
-		// file that varies by language, so the language is English.
-		var content = GameContent.MountInstall(installRoot, disc, Voln.DbsimProgram, GameLanguage.English, build.MaxArchives);
+		// minimum install leaves on the CD and whose ZONES a medium one does, as many as the build's group holds, in the
+		// simulator's language.
+		var content = GameContent.MountInstall(installRoot, disc, Voln.DbsimProgram, language, build.MaxArchives);
 		// Unlike retail, the HERCs and the cockpit are loaded before the zone. The scene is therefore built in the live palette, with
 		// the scheme of the player's chassis already installed (Es1ZoneScene.Palette). With no player's machine, nothing is installed.
 		Es1World world;

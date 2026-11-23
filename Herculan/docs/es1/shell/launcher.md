@@ -129,7 +129,7 @@ Against [the base's steps](#starting--launcher_main-000005cc), `Launcher_Main` (
   | `G` | `flic\de_intro.dfl` | `flic\de_end.dfl` |
   | any other | `flic\intro3.dfl` | `flic\end.dfl` |
 
-  The tables are at `0000717c`, `000071b8`, `000071f8`, `00007234`, `00007274` and `000072b0`;
+  The tables are at `0000717c`, `000071b8`, `000071f8`, `00007234`, `00007274` and `000072b0`. The `ESMD` disc's `FLIC\` holds the four French and German flics, which the base disc lacks, and their sound chunks name `introb3.raw` and `end.raw`, as the English flics' do;
 - at step 9 also sets `Launcher_SoundDriverFound` (`00007101`) = `Launcher_HasSoundDriver` (`000005c2`)(`Launcher_PreferredPrefix`).
 
 `Launcher_HasSoundDriver` (`000005c2`), (prefix), reads `[SoundFX]`'s `Driver#` from `Launcher_PrefixPath`(prefix, `resource.cfg`) into a 25-byte buffer with `Profile_GetString` (`000020de`), its default the empty string ([profile files](../formats/profile-files.md)), and answers 1 unless the value is empty or starts with `0`, which the setup writes for no digital device ([the driver](../sound/sound-drivers.md#the-driver)).

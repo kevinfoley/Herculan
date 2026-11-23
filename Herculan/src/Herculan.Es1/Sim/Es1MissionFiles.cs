@@ -49,12 +49,16 @@ public sealed record Es1MissionFiles(short[] Flags, Es1PlayerMec Player, Es1Scri
 	/// </summary>
 	/// <param name="demoMode"><c>DemoMode</c>, under which <c>Prefs_Init</c> loads the preferences twice (<see cref="Es1Preferences.Load"/>).</param>
 	/// <param name="sound">The simulator's sound file, which the preferences' handlers of options 0 and 1 switch from their load on.</param>
+	/// <param name="installRoot">The install's root folder.</param>
+	/// <param name="build">The build the install runs, whose <c>Voice_ArchiveExists</c> the preferences take (<see cref="Es1Preferences.VoiceArchiveExists"/>).</param>
+	/// <param name="language">The simulator's language, which names the expansion's voice archive.</param>
+	/// <param name="error">Why the read failed; null when it did not.</param>
 	/// <param name="currentFolder">
 	/// The disc, when it is the simulator's current folder (<see cref="Install.Es1Disc.AsCurrentFolder"/>), where
 	/// <c>Voice_ArchiveExists</c> looks; null for the install.
 	/// </param>
-	public static Es1MissionFiles? Read(string installRoot, out string? error, bool demoMode = false, Sound.Es1Sound? sound = null,
-			Engine.Content.GameDisc? currentFolder = null) {
+	public static Es1MissionFiles? Read(string installRoot, Install.Es1Build build, Engine.Content.GameLanguage language,
+			out string? error, bool demoMode = false, Sound.Es1Sound? sound = null, Engine.Content.GameDisc? currentFolder = null) {
 		string varPath = DataPath(installRoot, MissionVarName);
 		if (!File.Exists(varPath)) {
 			error = $"data\\{MissionVarName} is missing from {installRoot} (world.cpp line 0x8d asserts here).";
@@ -104,8 +108,8 @@ public sealed record Es1MissionFiles(short[] Flags, Es1PlayerMec Player, Es1Scri
 
 		error = null;
 		return new Es1MissionFiles(flags, player, script) {
-			Preferences = Es1Preferences.Load(prefs, prefsPath, Es1Preferences.VoiceArchiveExists(installRoot, currentFolder), demoMode,
-				sound),
+			Preferences = Es1Preferences.Load(prefs, prefsPath,
+				Es1Preferences.VoiceArchiveExists(installRoot, currentFolder, build, language), demoMode, sound),
 		};
 	}
 }

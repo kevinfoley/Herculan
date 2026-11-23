@@ -68,6 +68,36 @@
       }
     },
     {
+      "address": "00009e68",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Prefs_SetHandler",
+      "description": "(handler, option) in stack order, its arguments removed by this function: stores the handler in the dword table 0009dab8 at the option's index, the table Prefs_Load (00009a54) and Prefs_SetOption (00009be8) run. ES1GO's Prefs_SetHandler (00008659).",
+      "source": "ES1XGO disassembly at 00009e68",
+      "verified": {
+        "bytes": "00009e68+21",
+        "sha1": "445486d47e29",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00009ebc",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Prefs_ApplyMouseOption",
+      "description": "(value): when the value differs from the byte 00075dfd, stores it there and, when 0002699d answers non-zero, calls 0004d08c for 0 and 0004d0a6 otherwise. The handler Prefs_Init (0000a120) registers for option 11. ES1GO's Prefs_ApplyMouseOption (0000868c) by its statements.",
+      "source": "ES1XGO decompile at 00009ebc",
+      "verified": {
+        "bytes": "00009ebc+51",
+        "sha1": "f4b1c633d548",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00009fbc",
       "binary": "ES1XGO",
       "type": "function",
@@ -83,13 +113,43 @@
       }
     },
     {
+      "address": "0000a030",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Input_CreateJoystickDevices",
+      "description": "No arguments: by option 7 (0009da9b) builds a device with 0002527d(0, 1) for 1, that and 000252ee(0, 1) for 2, 0002535f for 3, 000254ee for 4 and 000255cf for 5; with option 9 (0009da9d) set, Prefs_SetOption (00009be8)(1, 0, 9) when option 7 is 2 and otherwise a second device from 00025469(0, 1); each device built is passed with 0001916b(0008d938, 1 or 2) through 000200a4 to 00009ef0, and 000245d4 is called on its +0x78. ES1GO's Input_CreateJoystickDevices (000087ff) by its shape.",
+      "source": "ES1XGO decompile at 0000a030"
+    },
+    {
+      "address": "0000a120",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Prefs_Init",
+      "description": "No arguments: Prefs_SetHandler (00009e68)(Prefs_ApplyMouseOption (00009ebc), 0xb); Prefs_Load (00009a54); the byte Speech_ArchiveFound (00075dfc) = Speech_ArchivePresent (00009fbc), and when that is 0 Prefs_SetOption (00009be8)(1, 0, 2), option 2 set to 0; then Input_CreateJoystickDevices (0000a030). ES1GO's Prefs_Init (00008920) statement for statement.",
+      "source": "ES1XGO disassembly at 0000a120",
+      "verified": {
+        "bytes": "0000a120+52",
+        "sha1": "cca37937d24d",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
       "address": "00012e1c",
       "binary": "ES1XGO",
       "type": "function",
       "confidence": "high",
       "name": "Shell_ParseCommandLine",
-      "description": "(argv, argc) in stack order: ES1GO's Shell_ParseCommandLine (0001272d) over 7 letters at 000765b8: A (00077c42 = 0), C (00077c43 = 1 and sprintf of the rest of the argument after -C into 0007658a), M (00077c3c), S (00077bf4, 00077bf5), X (00077c40), F (Shell_Language (00077c44) = 1) and G (Shell_Language = 2). Cases M to G (00012ec6-00012ef7) are outside Ghidra's disassembly.",
-      "source": "Herculan/docs/es1/shell/startup.md; capstone disassembly of the case targets"
+      "description": "(argv, argc) in stack order: ES1GO's Shell_ParseCommandLine (0001272d) over 7 letters at 000765b8, from the last argument down to argv[1]. An argument opening with / or - sets a local when it equals -eggplant whole, and is otherwise looked up by toupper (00056540) of its second character, so either case: A (00077c42 = 0), C (00077c43 = 1 and sprintf (00049c88) %s of the argument from its third character into 0007658a), M (00077c3c = 1), S (00077bf4 and 00077bf5 = 1), X (00077c40 = 1), F (Shell_Language (00077c44) = 1) and G (Shell_Language = 2). Without -eggplant it prints To play EarthSiege, type ES. with 00049c1e and answers 1, otherwise 0. Cases M to G (00012ec6-00012ef7) are outside Ghidra's disassembly and were read in the image's bytes.",
+      "source": "Herculan/docs/es1/shell/startup.md; capstone disassembly of the case targets",
+      "verified": {
+        "bytes": "00012e1c+256",
+        "sha1": "1fa14c095283",
+        "scope": "body",
+        "via": "both"
+      }
     },
     {
       "address": "0001f834",
@@ -219,6 +279,21 @@
       "name": "FileRStream_Read",
       "description": "FileRStream vtable slot +0x1c (stream, buffer, count): the same statements as ES1GO's FileRStream_Read (00052d2c), by es2_naming.py diff.",
       "source": "es2_naming.py diff against ES1GO 00052d2c"
+    },
+    {
+      "address": "00056540",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "toupper",
+      "description": "(c), cdecl: c less 0x20 when it is from 'a' to 'z', otherwise c. Symantec C++ runtime toupper, the code of ES1GO's toupper (0005ae00).",
+      "source": "ES1XGO disassembly at 00056540",
+      "verified": {
+        "bytes": "00056540+24",
+        "sha1": "f2f05b9d74b0",
+        "scope": "body",
+        "via": "disasm"
+      }
     },
     {
       "address": "00077c44",

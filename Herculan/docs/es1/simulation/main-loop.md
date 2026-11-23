@@ -75,7 +75,7 @@ Where ES2's parsers differ ([ES2's switches](../../retail/command-line.md#dbsim)
 
 ### The expansion's switches
 
-The expansion pack's simulator, `ES1XDBSIM`, parses its line in `0005ef90`, `Sim_ParseCommandLine`'s twin, with 20 letters at `0009e230`: `v` and `b` before the base's 16, and `F` and `G` after them. `0005ef4c` is `Sim_PreParseCommandLine` unchanged. The new cases, at `ES1XDBSIM` addresses:
+The expansion pack's simulator, `ES1XDBSIM`, parses its line in `0005ef90`, `Sim_ParseCommandLine`'s twin, with 20 letters at `0009e230`: `v` and `b` before the base's 16, and `F` and `G` after them. It looks the letter up as it stands, as the base does, so `-f` and `-g` match nothing. The base's 16 cases are its code with the addresses moved, `Sim_EggplantGiven` to `000bd628`. `0005ef4c` is `Sim_PreParseCommandLine` unchanged. The new cases, at `ES1XDBSIM` addresses:
 
 | Switch | Store |
 |---|---|

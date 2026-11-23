@@ -63,7 +63,7 @@ public static class Es1ShellHost {
 			IFrontEndMenus menus, string? screenshotPath, HostWindow? window = null, bool silent = false, GameDisc? disc = null) {
 		// 1. Mem_InitHeap(3,700,000) and its assert: this engine has no fixed heap.
 		// 2. Shell_ParseCommandLine; without -eggplant this engine goes on (Es1ShellSwitches).
-		var switches = Es1ShellSwitches.Parse(arguments);
+		var switches = Es1ShellSwitches.Parse(arguments, build);
 
 		// 3. The drive prefix, ALT_DRIVE under -C and PREFER_ALT, before every path: this engine's install paths stand in
 		// for it, so -C changes no path; it decides only whether step 5 mounts the disc. Assert_SetLogDir: this engine keeps
@@ -86,7 +86,7 @@ public static class Es1ShellHost {
 		// vol\ and, under -C, the disc's, which stands for ALT_DRIVE's in a full install and for the CD's current folder in a
 		// minimum or medium one; both layouts scan the install's first (docs/es1/formats/streams.md#the-volume-group). Then
 		// subsystem phase 1, the eight bnd\ files, whose fatal assert comes before any hook, so exit.cfg keeps step 4's 0.
-		var content = Es1SingleMission.MountShell(installRoot, build, switches.AltDriveAllowed ? disc : null);
+		var content = Es1SingleMission.MountShell(installRoot, build, switches.Language, switches.AltDriveAllowed ? disc : null);
 		if (Es1ShellTuning.Load(content, installRoot) is not { } tuning) {
 			return AssertExitStatus;
 		}
@@ -103,7 +103,7 @@ public static class Es1ShellHost {
 				: $"Audio unavailable ({audioFailure}) — the front end runs silent.");
 		}
 
-		return new Session(installRoot, content, tuning, switches, exitCode, audio, Es1Disc.AsCurrentFolder(installRoot, disc))
+		return new Session(installRoot, build, content, tuning, switches, exitCode, audio, Es1Disc.AsCurrentFolder(installRoot, disc))
 			.Run(imguiFontPath, imguiItalicFontPath, menus, screenshotPath, window);
 	}
 
@@ -139,9 +139,13 @@ public static class Es1ShellHost {
 		// The disc when it is the shell's current folder (Es1Disc.AsCurrentFolder), or null for the install.
 		private readonly GameDisc? _currentFolder;
 
-		public Session(string installRoot, GameContent content, Es1ShellTuning tuning, Es1ShellSwitches switches, short exitCode,
-				IAudioBackend audio, GameDisc? currentFolder) {
+		// The build the install runs.
+		private readonly Es1Build _build;
+
+		public Session(string installRoot, Es1Build build, GameContent content, Es1ShellTuning tuning, Es1ShellSwitches switches,
+				short exitCode, IAudioBackend audio, GameDisc? currentFolder) {
 			_installRoot = installRoot;
+			_build = build;
 			_currentFolder = currentFolder;
 			_content = content;
 			_tuning = tuning;
@@ -316,7 +320,8 @@ public static class Es1ShellHost {
 			_data = data;
 
 			// 8. The devices; 9. the frame-time scale; 10. a frame shown.
-			_devices.Init(_content, _installRoot, _switches.DebugMode, biosShiftFlags, _globals, _audio, _currentFolder);
+			_devices.Init(_content, _installRoot, _switches.DebugMode, biosShiftFlags, _globals, _audio, _currentFolder, _build,
+				_switches.Language);
 			_time.Init(_devices.Timer);
 			foreach (var wait in _frame.PresentFrame()) {
 				yield return wait;

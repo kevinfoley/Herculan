@@ -268,7 +268,8 @@ es1_settings.choose_disc_folder Choose Folder...
 es1_settings.choose_disc_image Choose Image...
 es1_settings.save_failed       Could not save the disc in {0}.
 es1_settings.install_expansion Install the Expansion...
-es1_settings.language          Language
+es1_settings.language_letter   Letter {0}
+es1_settings.language_base_game The base game's programs read no language file. French and German come with the expansion.
 es1_disc_prompt.message        Choose the Metaltech: Earthsiege disc folder, such as the CD drive or a copy of the disc. HERCULAN keeps it, not the install, and the game restarts.
 es1_disc_prompt.path_hint      Disc folder
 es1_disc_prompt.picker_title   Choose the Metaltech: Earthsiege disc folder
