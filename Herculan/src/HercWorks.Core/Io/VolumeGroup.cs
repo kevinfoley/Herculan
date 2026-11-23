@@ -17,7 +17,10 @@ namespace HercWorks.Core.Io;
 /// retail's comparison is exact.</para>
 /// </summary>
 public sealed class VolumeGroup {
-	/// <summary>The most archives a program's volume group holds (<c>VolumeGroup_SetGroup</c>, <c>00467bd4</c>).</summary>
+	/// <summary>
+	/// The most archives an ES2 program's volume group holds (<c>VolumeGroup_SetGroup</c>, <c>00467bd4</c>). An ES1 program
+	/// gives its own to the <see cref="Builder"/> (docs/es1/formats/streams.md#the-volume-group).
+	/// </summary>
 	public const int MaxArchives = 0x1e;
 
 	/// <summary>The archive file pattern both games' programs scan for.</summary>
@@ -86,7 +89,8 @@ public sealed class VolumeGroup {
 	private static string Key(string folder, string name) => $"{folder}\\{name}";
 
 	/// <summary>Loads archives in load order, then <see cref="Build"/>s the group.</summary>
-	public sealed class Builder {
+	/// <param name="maxArchives">The most archives the group holds: <see cref="MaxArchives"/>, or the program's own.</param>
+	public sealed class Builder(int maxArchives = MaxArchives) {
 		private readonly List<Voln> _loaded = [];
 
 		/// <summary>How many archives have been added.</summary>
@@ -94,17 +98,17 @@ public sealed class VolumeGroup {
 
 		/// <summary>
 		/// Whether an archive named <paramref name="name"/> would be added. <c>VolumeGroup_SetGroup</c> skips a file whose
-		/// name an archive already loaded carries. Retail stops before scanning when the group already holds
-		/// <see cref="MaxArchives"/>, but adding past that during a scan writes beyond its array; this refuses at the limit
-		/// and says so, naming the archive by <paramref name="where"/>.
+		/// name an archive already loaded carries. Retail stops before scanning when the group already holds its limit,
+		/// but adding past that during a scan writes beyond its array; this refuses at the limit and says so, naming the
+		/// archive by <paramref name="where"/>.
 		/// </summary>
 		public bool Admits(string name, string where) {
 			if (_loaded.Any(vol => string.Equals(vol.FileName, name, StringComparison.OrdinalIgnoreCase))) {
 				return false;
 			}
 
-			if (_loaded.Count == MaxArchives) {
-				Console.Error.WriteLine($"Not mounting {where}: a program holds at most {MaxArchives} archives.");
+			if (_loaded.Count == maxArchives) {
+				Console.Error.WriteLine($"Not mounting {where}: a program holds at most {maxArchives} archives.");
 				return false;
 			}
 

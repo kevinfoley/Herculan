@@ -58,8 +58,10 @@ public sealed class GameContent {
 	/// both programs pass 0 for its directory-first argument. The order and admission rules are
 	/// <see cref="VolumeGroup"/>'s.</para>
 	/// </summary>
-	public static GameContent MountInstall(string installRoot, GameDisc? disc, uint program, GameLanguage language) {
-		var builder = new VolumeGroup.Builder();
+	/// <param name="maxArchives">The most archives the program's group holds, ES2's <see cref="VolumeGroup.MaxArchives"/> unless given.</param>
+	public static GameContent MountInstall(string installRoot, GameDisc? disc, uint program, GameLanguage language,
+			int maxArchives = VolumeGroup.MaxArchives) {
+		var builder = new VolumeGroup.Builder(maxArchives);
 		string installArchives = VolumeGroup.ArchiveDirectory(installRoot);
 		builder.AddDirectory(installArchives, program);
 

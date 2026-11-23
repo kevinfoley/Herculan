@@ -19,12 +19,11 @@ namespace Herculan.Es1.Host;
 /// </summary>
 public sealed class Es1GameModule : IGameModule {
 	/// <summary>
-	/// Metaltech: Earthsiege's identity: <c>ES1_GAME_PATH</c>, an <c>ES1</c> folder, <c>es1-install-path.txt</c>, and an
-	/// install with the expansion refused (<see cref="Es1Build.InstallRefusal"/>).
+	/// Metaltech: Earthsiege's identity: <c>ES1_GAME_PATH</c>, an <c>ES1</c> folder and <c>es1-install-path.txt</c>. An
+	/// install with the expansion is taken as one without it is, and runs the expansion's build (<see cref="Es1Build"/>).
 	/// </summary>
 	public static GameIdentity Identity { get; } = new(RetailGame.Earthsiege1, NameKey: "game.earthsiege1", FolderName: "ES1",
-		PathVariable: "ES1_GAME_PATH", RememberedPathFileName: "es1-install-path.txt", PromptKeyPrefix: "es1_install_prompt",
-		InstallRefusal: Es1Build.InstallRefusal);
+		PathVariable: "ES1_GAME_PATH", RememberedPathFileName: "es1-install-path.txt", PromptKeyPrefix: "es1_install_prompt");
 
 	private readonly Es1Options _options = new();
 	private string? _running;
@@ -60,14 +59,15 @@ public sealed class Es1GameModule : IGameModule {
 		var common = context.Options;
 		string root = context.InstallRoot;
 		_running = root;
+		var build = Es1Build.Of(root);
 		try {
 			if (context.Switched || !_options.RunsSimulator(common)) {
-				return Es1Launcher.Run(root, _options.ShellArguments, context.FontPath, context.ItalicFontPath,
+				return Es1Launcher.Run(root, build, _options.ShellArguments, context.FontPath, context.ItalicFontPath,
 					inMission => new Es1ShellMenus(context.Localization, root, context.Games, inMission), common.ScreenshotPath,
 					context.Window(), common.SilentAudio);
 			}
 
-			return Es1MissionHost.Run(root, common.MissionPath, _options.ToOverrides(), context.FontPath, context.ItalicFontPath,
+			return Es1MissionHost.Run(root, build, common.MissionPath, _options.ToOverrides(), context.FontPath, context.ItalicFontPath,
 				new Es1ShellMenus(context.Localization, root, context.Games, inMission: true), common.PlayTape, common.DemoTape,
 				common.RecordTape, silent: common.SilentAudio);
 		} finally {

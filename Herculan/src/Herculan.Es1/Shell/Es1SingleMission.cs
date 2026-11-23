@@ -37,11 +37,13 @@ public static class Es1SingleMission {
 	public static string CarPath(string installRoot, string name) => CaseInsensitivePath.Combine(installRoot, CarFolder, name);
 
 	/// <summary>
-	/// The shell's resources, from the archives its program mask mounts. Nothing ES1 reads takes the content's language,
-	/// so it is English.
+	/// The shell's resources, from the archives its program mask mounts, as many as <paramref name="build"/>'s group holds.
+	/// Nothing ES1 reads takes the content's language, so it is English.
 	/// </summary>
-	public static GameContent MountShell(string installRoot) =>
-		GameContent.MountInstall(installRoot, disc: null, Voln.VshellProgram, GameLanguage.English);
+	/// <param name="installRoot">The install's root folder.</param>
+	/// <param name="build">The build the install runs.</param>
+	public static GameContent MountShell(string installRoot, Install.Es1Build build) =>
+		GameContent.MountInstall(installRoot, disc: null, Voln.VshellProgram, GameLanguage.English, build.MaxArchives);
 
 	/// <summary>
 	/// Loads <paramref name="missionName"/> (with or without <c>.MSN</c>) from <c>msn\</c> and writes the five files.

@@ -13,6 +13,7 @@ using Herculan.Engine.Platform;
 using Herculan.Engine.Render;
 using Herculan.Engine.View;
 using Herculan.Es1.Input;
+using Herculan.Es1.Install;
 using Herculan.Es1.Mfd;
 using Herculan.Es1.Panels;
 using Herculan.Es1.Render;
@@ -126,6 +127,7 @@ public static class Es1MissionHost {
 	/// <c>data\</c> files. Here a named mission's load writes those files, so the bundle is packed after that load, from the
 	/// mission's own files. Returns 1 when the tape cannot be opened for writing.</para>
 	/// </summary>
+	/// <param name="build">The build the install runs, whose limit the archives are mounted to.</param>
 	/// <param name="imguiFontPath">The font file for the menu bar's ImGui text (<see cref="FrontEndWindow"/>).</param>
 	/// <param name="menus">HERCULAN's menu bar and its windows over the mission. The window disposes of them once the mission has run.</param>
 	/// <param name="window">
@@ -137,7 +139,7 @@ public static class Es1MissionHost {
 	/// no sound manager (<see cref="Es1Sound.MissionStartDevices"/>).
 	/// </param>
 	/// <param name="silent">The host's <c>--no-sound</c>. It opens no audio device, so the sound manager plays into nothing.</param>
-	public static int Run(string installRoot, string? missionName, Es1HeaderOverrides overrides, string imguiFontPath,
+	public static int Run(string installRoot, Es1Build build, string? missionName, Es1HeaderOverrides overrides, string imguiFontPath,
 			string imguiItalicFontPath, IFrontEndMenus menus, string? playTape = null, bool demo = false,
 			string? recordTape = null, HostWindow? window = null, bool soundOn = true, bool silent = false) {
 		// Sim_Main's step 4, which runs before the command line is parsed (docs/es1/simulation/main-loop.md#starting--sim_main-00059350):
@@ -173,7 +175,7 @@ public static class Es1MissionHost {
 
 		if (missionName != null) {
 			var random = Es1ShellRandom.AtStartup(DateTimeOffset.UtcNow.ToUnixTimeSeconds());
-			if (Es1SingleMission.Start(installRoot, Es1SingleMission.MountShell(installRoot), missionName, random,
+			if (Es1SingleMission.Start(installRoot, Es1SingleMission.MountShell(installRoot, build), missionName, random,
 					out string? loadError) == null) {
 				Console.Error.WriteLine(loadError);
 				return 1;
@@ -213,9 +215,9 @@ public static class Es1MissionHost {
 
 		// The simulator mounts SIMVOL0 (program mask 1) and ZONES (0x101) by ES2's precedence rule, which ES1's volume group shares;
 		// MountInstall's name order loads SIMVOL0 first, as every install layout does, so its ZONE6 and ZONE8 answer
-		// (docs/es1/formats/streams.md#the-volume-group). ES1 takes its CD drive from ALT_DRIVE, not drive.cfg, so no disc is
-		// mounted. ES1 reads no file that varies by language, so the language is English.
-		var content = GameContent.MountInstall(installRoot, disc: null, Voln.DbsimProgram, GameLanguage.English);
+		// (docs/es1/formats/streams.md#the-volume-group), as many as the build's group holds. ES1 takes its CD drive from
+		// ALT_DRIVE, not drive.cfg, so no disc is mounted. ES1 reads no file that varies by language, so the language is English.
+		var content = GameContent.MountInstall(installRoot, disc: null, Voln.DbsimProgram, GameLanguage.English, build.MaxArchives);
 		// Unlike retail, the HERCs and the cockpit are loaded before the zone. The scene is therefore built in the live palette, with
 		// the scheme of the player's chassis already installed (Es1ZoneScene.Palette). With no player's machine, nothing is installed.
 		Es1World world;

@@ -4,6 +4,7 @@ using Herculan.Engine.Content;
 using Herculan.Engine.Input;
 using Herculan.Engine.Platform;
 using Herculan.Es1.Input;
+using Herculan.Es1.Install;
 using Herculan.Es1.Shell.Menus;
 using Herculan.Es1.Shell.MessageBox;
 using Herculan.Es1.Sim;
@@ -43,6 +44,7 @@ public static class Es1ShellHost {
 	/// (<see cref="Es1ShellSwitches"/>). Returns <c>Shell_ExitCode</c>, or <see cref="AssertExitStatus"/> when a start-up
 	/// step asserts.
 	/// </summary>
+	/// <param name="build">The build the install runs, whose limit the archives are mounted to.</param>
 	/// <param name="imguiFontPath">The faces the frame's ImGui draws in (<see cref="FrontEndWindow"/>).</param>
 	/// <param name="menus">
 	/// HERCULAN's menu bar and its windows over the shell, which the window disposes once the turn has run. [Shift+Esc]
@@ -56,7 +58,7 @@ public static class Es1ShellHost {
 	/// window of the shell's own, closed with it.
 	/// </param>
 	/// <param name="silent">The host's <c>--no-sound</c>: no audio device, so the sound manager plays into nothing.</param>
-	public static int Run(string installRoot, IReadOnlyList<string> arguments, string imguiFontPath, string imguiItalicFontPath,
+	public static int Run(string installRoot, Es1Build build, IReadOnlyList<string> arguments, string imguiFontPath, string imguiItalicFontPath,
 			IFrontEndMenus menus, string? screenshotPath, HostWindow? window = null, bool silent = false) {
 		// 1. Mem_InitHeap(3,700,000) and its assert: this engine has no fixed heap.
 		// 2. Shell_ParseCommandLine; without -eggplant this engine goes on (Es1ShellSwitches).
@@ -80,7 +82,7 @@ public static class Es1ShellHost {
 
 		// 5. The archives, mask 0x100 and the .vol extension (VolumeGroup_SetBufferSize, VolRStream_SetGroup); then
 		// subsystem phase 1, the eight bnd\ files, whose fatal assert comes before any hook, so exit.cfg keeps step 4's 0.
-		var content = Es1SingleMission.MountShell(installRoot);
+		var content = Es1SingleMission.MountShell(installRoot, build);
 		if (Es1ShellTuning.Load(content, installRoot) is not { } tuning) {
 			return AssertExitStatus;
 		}

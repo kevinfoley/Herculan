@@ -1,4 +1,6 @@
+using HercWorks.Core.Data.File.Cfg;
 using HercWorks.Core.Io;
+using HercWorks.Core.Io.Read;
 using Herculan.Engine.Install;
 using Herculan.Engine.Platform;
 using Herculan.Engine.Content;
@@ -15,6 +17,10 @@ namespace Herculan.Es1.Host;
 /// the start-up's checks and drive prefixes, then the shell (<see cref="Es1ShellHost"/>) and the simulator
 /// (<see cref="Es1MissionHost"/>) one after the other, each by the number the program before left in <c>data\exit.cfg</c>,
 /// until that number is 0. The programs' exit statuses are not read, as retail keeps none of <c>spawnv</c>'s answers.
+///
+/// <para>An install with the expansion runs the expansion's <c>ESCD.EXE</c>, <c>ES1XESCD</c>'s <c>Launcher_Main</c>
+/// (<c>0000060e</c>), which differs where it branches on <see cref="Es1Build.IsExpansion"/>
+/// (docs/es1/shell/launcher.md#the-expansions-launcher).</para>
 ///
 /// <para>Retail spawns each program as a DOS executable; here each is a turn in the one <see cref="HostWindow"/> the host
 /// hands the launcher, which shows black between turns (<see cref="HostWindow.Hold"/>) and stays open after the loop. The
@@ -45,7 +51,13 @@ public static class Es1Launcher {
 	private const string FlicPlayer = "playflic.exe", IntroFlic = @"flic\intro3.dfl", EndFlic = @"flic\end.dfl";
 	private static readonly string[] FlicSwitches = ["-B1000000", "-S83"];
 
-	/// <summary>The switches <c>Launcher_BuildArgs</c> (<c>00000518</c>) adds.</summary>
+	/// <summary>
+	/// The expansion's fifth flic argument without a digital sound driver, the string <c>000070f4</c> points to, which turns
+	/// <c>PLAYFLIC.EXE</c>'s sound off.
+	/// </summary>
+	private const string QuietFlicSwitch = "-Q";
+
+	/// <summary>The switches <c>Launcher_BuildArgs</c> (<c>00000518</c>, the expansion's <c>000004ec</c>) adds.</summary>
 	private const string IntroSwitch = "-a", AltDriveSwitch = "-c", DemoSwitch = "-D", Eggplant = "-eggplant";
 
 	/// <summary>
@@ -54,6 +66,7 @@ public static class Es1Launcher {
 	/// ends, as it does when a start-up check refuses (<c>exit</c>(0)), and <see cref="AssertExitStatus"/> after a fatal
 	/// assert or the fault of a <c>PREFER_ALT</c> without <c>ALT_DRIVE</c>. Retail's <c>Launcher_Main</c> returns no value.
 	/// </summary>
+	/// <param name="build">The build the install runs, the launcher's and both programs'.</param>
 	/// <param name="imguiFontPath">The faces the shell's ImGui draws in (<see cref="Es1ShellHost.Run"/>).</param>
 	/// <param name="menus">
 	/// Builds each shell turn's and each mission's menu bar and its windows (<see cref="Es1ShellHost.Run"/>,
@@ -62,8 +75,9 @@ public static class Es1Launcher {
 	/// <param name="screenshotPath"><c>--screenshot</c>'s file, which the first shell turn captures; none for a play.</param>
 	/// <param name="window">The window every turn runs in, which the host owns.</param>
 	/// <param name="silent">The host's <c>--no-sound</c>: the flics', the shell's and the simulator's turns open no audio device.</param>
-	public static int Run(string installRoot, IReadOnlyList<string> arguments, string imguiFontPath, string imguiItalicFontPath,
-			Func<bool, IFrontEndMenus> menus, string? screenshotPath, HostWindow window, bool silent = false) {
+	public static int Run(string installRoot, Es1Build build, IReadOnlyList<string> arguments, string imguiFontPath,
+			string imguiItalicFontPath, Func<bool, IFrontEndMenus> menus, string? screenshotPath, HostWindow window,
+			bool silent = false) {
 		// 1. Mem_New(argc * 4 + 8), its answer not kept: no counterpart.
 		// 2. The memory check, X32_LargestFreeBlock() - 25,000 against 3,435,000: the extender's largest free block has no
 		// counterpart, so the check always passes, an engine choice, and its figure is not computed.
@@ -78,8 +92,12 @@ public static class Es1Launcher {
 			return AssertExitStatus;
 		}
 
+		// The expansion's copies have no bound, into 4-byte arrays; the whole values are kept here (KNOWN_ISSUES_ES1.md). It
+		// then stores the other prefix's first character as the third byte of its -c string, so the programs are given -c
+		// and the CD's drive letter, or -c alone when that prefix is empty.
 		var prefixes = new Prefixes(installRoot, preferAlt ? altDrive! : "",
 			preferAlt && altDrive != null ? "" : altDrive ?? "");
+		string cdSwitch = build.IsExpansion && prefixes.Other.Length > 0 ? AltDriveSwitch + prefixes.Other[0] : AltDriveSwitch;
 
 		// With no ALT_DRIVE, the disc the Settings window names stands in for the CD drive a full install's ES.BAT names,
 		// PREFER_ALT cleared (Es1Disc): both prefixes stay empty, so the data files are the install's, and the flic player
@@ -87,7 +105,7 @@ public static class Es1Launcher {
 		using var disc = altDrive == null ? Es1Disc.OpenRemembered() : null;
 
 		// 4. The disk check.
-		switch (HasDiskSpace(DiskSpaceNeeded, prefixes)) {
+		switch (HasDiskSpace(DiskSpaceNeeded, prefixes, build)) {
 			case null:
 				Console.Error.WriteLine($"{AltDriveVariable}'s drive {prefixes.Preferred} is not a letter (src\\es.cpp line 0x4f asserts here).");
 				return AssertExitStatus;
@@ -99,7 +117,7 @@ public static class Es1Launcher {
 
 		// 5. NO EFFECT: data\es.got, which holds step 2's free-memory figure, is not written: step 2's figure has no
 		// counterpart, and a search of GO.EXE, DBSIM.EXE, DETECT.EXE and PLAYFLIC.EXE for the string es.got finds no reader
-		// (launcher.md's Open).
+		// (launcher.md's Open). The expansion's launcher has no step 5.
 		// 6. Mem_InitHeap(20,000): this engine has no fixed heap.
 		// 7. Launcher_SaveVideoMode, the BIOS's equipment byte and video mode, and at the end Launcher_RestoreVideoMode: this
 		// engine sets no DOS video mode, so there is nothing to save or restore.
@@ -108,6 +126,13 @@ public static class Es1Launcher {
 		// (docs/es1/shell/launcher.md#the-flics).
 		Flics? flics = altDrive != null ? new Flics(prefixes, altDrive) : disc != null ? new Flics(prefixes, disc) : null;
 		bool flicPlayerFound = flics?.PlayerFound() == true;
+
+		// The expansion's step 9 also tests resource.cfg for a digital sound driver; without one each flic is given -Q. With
+		// one, its fifth argument is a stack local nothing writes, which retail passes as it stands; none is given here
+		// (KNOWN_ISSUES_ES1.md).
+		IReadOnlyList<string> flicSwitches = build.IsExpansion && !HasSoundDriver(prefixes)
+			? [.. FlicSwitches, QuietFlicSwitch]
+			: FlicSwitches;
 
 		int state = InitialState;
 		bool firstShell = true;
@@ -120,39 +145,39 @@ public static class Es1Launcher {
 						string detect = flicPlayerFound ? flics!.OtherPath(DetectProgram) : prefixes.Path(DetectProgram);
 						try {
 							File.WriteAllBytes(prefixes.Path(PrefsPath), Es1Preferences.FirstRunOptions());
-							Console.WriteLine($"PLACEHOLDER: data\\prefs.cfg is missing; this engine's first-run options are written in place of {detect}{(flicPlayerFound ? " " + AltDriveSwitch : "")}, which ESCD.EXE runs then.");
+							Console.WriteLine($"PLACEHOLDER: data\\prefs.cfg is missing; this engine's first-run options are written in place of {detect}{(flicPlayerFound ? " " + cdSwitch : "")}, which ESCD.EXE runs then.");
 						} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
 							Console.Error.WriteLine($"data\\prefs.cfg is missing and does not open for writing ({ex.Message}); the shell loads every option as 0.");
 						}
 					}
 
 					if (flicPlayerFound) {
-						flics!.Play(flics.Intro, window, silent);
+						flics!.Play(flics.Intro, flicSwitches, window, silent);
 					}
 
 					goto case 3;
 				case 3:
 				case 6:
 					flicPlayerFound = flics?.PlayerFound() == true;
-					RunShell(installRoot, BuildArgs(arguments, state, flicPlayerFound), imguiFontPath, imguiItalicFontPath,
-						menus, firstShell ? screenshotPath : null, window, silent);
+					RunShell(installRoot, build, BuildArgs(arguments, state, flicPlayerFound, build, cdSwitch), imguiFontPath,
+						imguiItalicFontPath, menus, firstShell ? screenshotPath : null, window, silent);
 					firstShell = false;
 					break;
 				case 4:
 					flicPlayerFound = flics?.PlayerFound() == true;
 					if (flicPlayerFound) {
-						flics!.Play(flics.End, window, silent);
+						flics!.Play(flics.End, flicSwitches, window, silent);
 					}
 
-					RunShell(installRoot, BuildArgs(arguments, state, flicPlayerFound), imguiFontPath, imguiItalicFontPath,
-						menus, firstShell ? screenshotPath : null, window, silent);
+					RunShell(installRoot, build, BuildArgs(arguments, state, flicPlayerFound, build, cdSwitch), imguiFontPath,
+						imguiItalicFontPath, menus, firstShell ? screenshotPath : null, window, silent);
 					firstShell = false;
 					break;
 				case 2:
 				case 5:
 					flicPlayerFound = flics?.PlayerFound() == true;
-					RunSimulator(installRoot, BuildArgs(arguments, state, flicPlayerFound), imguiFontPath, imguiItalicFontPath,
-						menus, window, silent);
+					RunSimulator(installRoot, build, BuildArgs(arguments, state, flicPlayerFound, build, cdSwitch), imguiFontPath,
+						imguiItalicFontPath, menus, window, silent);
 					break;
 				default:
 					// Any other state runs nothing, and the file is read again unchanged, so retail goes on reading it. The
@@ -166,8 +191,12 @@ public static class Es1Launcher {
 				return 0;
 			}
 
+			// The expansion's Launcher_ReadExitCfg (0000043a) does not test the open and passes the null stream to fread and
+			// fclose, which is undefined; this one ends as the base's assert does (KNOWN_ISSUES_ES1.md).
 			if (ReadExitCfg(prefixes, state) is not { } next) {
-				Console.Error.WriteLine($"{prefixes.Path(ExitPath)} does not open (src\\es.cpp line 0x67 asserts here).");
+				Console.Error.WriteLine(build.IsExpansion
+					? $"{prefixes.Path(ExitPath)} does not open (ESCD.EXE reads it through a null stream here)."
+					: $"{prefixes.Path(ExitPath)} does not open (src\\es.cpp line 0x67 asserts here).");
 				return AssertExitStatus;
 			}
 
@@ -179,9 +208,10 @@ public static class Es1Launcher {
 	}
 
 	/// <summary>A turn of the shell, <c>spawnv</c>(0, <c>go.exe</c>, ...), its status not kept, under menus <paramref name="menus"/> builds for it.</summary>
-	private static void RunShell(string installRoot, IReadOnlyList<string> arguments, string imguiFontPath,
+	private static void RunShell(string installRoot, Es1Build build, IReadOnlyList<string> arguments, string imguiFontPath,
 			string imguiItalicFontPath, Func<bool, IFrontEndMenus> menus, string? screenshotPath, HostWindow window, bool silent) {
-		Es1ShellHost.Run(installRoot, arguments, imguiFontPath, imguiItalicFontPath, menus(false), screenshotPath, window, silent);
+		Es1ShellHost.Run(installRoot, build, arguments, imguiFontPath, imguiItalicFontPath, menus(false), screenshotPath, window,
+			silent);
 		window.Hold(null);
 	}
 
@@ -196,7 +226,7 @@ public static class Es1Launcher {
 	/// tests, which <see cref="Es1MissionHost"/> does not make; and each <c>-s</c> toggles <c>000b5b68</c> from 1, which
 	/// clear makes no sound manager. The mission's menu bar is one <paramref name="menus"/> builds, as a shell turn's is.
 	/// </summary>
-	private static void RunSimulator(string installRoot, IReadOnlyList<string> arguments, string imguiFontPath,
+	private static void RunSimulator(string installRoot, Es1Build build, IReadOnlyList<string> arguments, string imguiFontPath,
 			string imguiItalicFontPath, Func<bool, IFrontEndMenus> menus, HostWindow window, bool silent) {
 		bool demo = false, nameGiven = false, soundOn = true;
 		string? playTape = null, recordTape = null;
@@ -240,7 +270,7 @@ public static class Es1Launcher {
 			Console.Error.WriteLine($"PLACEHOLDER: DBSIM.EXE's {string.Join(" ", notHanded)} not handed to the simulator.");
 		}
 
-		Es1MissionHost.Run(installRoot, null, new Es1HeaderOverrides(null, null, null), imguiFontPath, imguiItalicFontPath,
+		Es1MissionHost.Run(installRoot, build, null, new Es1HeaderOverrides(null, null, null), imguiFontPath, imguiItalicFontPath,
 			menus(true), playTape, demo, recordTape, window, soundOn, silent);
 		window.Hold(null);
 	}
@@ -248,16 +278,18 @@ public static class Es1Launcher {
 	/// <summary>
 	/// <c>Launcher_BuildArgs</c> (<c>00000518</c>): the launcher's own <paramref name="arguments"/>, then by
 	/// <paramref name="state"/> <c>-a</c> and <c>-c</c> for the shell's states and <c>-c</c> for the simulator's with the
-	/// flic player found, <c>-D</c> first for state 5, and last <c>-eggplant</c>. Retail's vector opens with the
-	/// launcher's <c>argv[0]</c>, which neither program reads; both hosts take the arguments after it.
+	/// flic player found, <c>-D</c> first for state 5, and last <c>-eggplant</c>. The expansion's
+	/// (<c>000004ec</c>) gives the shell's states <paramref name="cdSwitch"/> before <c>-a</c>. Retail's vector opens with
+	/// the launcher's <c>argv[0]</c>, which neither program reads; both hosts take the arguments after it.
 	/// </summary>
-	private static List<string> BuildArgs(IReadOnlyList<string> arguments, int state, bool flicPlayerFound) {
+	/// <param name="cdSwitch"><c>-c</c>, and in the expansion's launcher the CD's drive letter after it.</param>
+	private static List<string> BuildArgs(IReadOnlyList<string> arguments, int state, bool flicPlayerFound, Es1Build build,
+			string cdSwitch) {
 		var vector = new List<string>(arguments);
 		switch (state) {
 			case 1 or 3 or 4 or 6:
 				if (flicPlayerFound) {
-					vector.Add(IntroSwitch);
-					vector.Add(AltDriveSwitch);
+					vector.AddRange(build.IsExpansion ? [cdSwitch, IntroSwitch] : [IntroSwitch, cdSwitch]);
 				}
 
 				break;
@@ -267,7 +299,7 @@ public static class Es1Launcher {
 				}
 
 				if (flicPlayerFound) {
-					vector.Add(AltDriveSwitch);
+					vector.Add(cdSwitch);
 				}
 
 				break;
@@ -283,18 +315,32 @@ public static class Es1Launcher {
 	/// character's. True when the drive has at least <paramref name="bytes"/> free, and for a drive with no free-space
 	/// answer, which DOS gives as -1 and the unsigned comparison passes; false when it has fewer; null for a first
 	/// character that is not a letter, which asserts at severity 4.
+	///
+	/// <para>The expansion's (<c>000003c3</c>) has no assert: the drive number is the character, less <c>0x20</c> when it is
+	/// above <c>Z</c>, less <c>0x40</c>, as a byte, and DOS takes 0 for the current drive and answers -1 for a number past
+	/// 26, so a character that is not a letter names the drive of its number or passes.</para>
 	/// </summary>
-	private static bool? HasDiskSpace(long bytes, Prefixes prefixes) {
-		string? root;
-		if (prefixes.Preferred.Length == 0) {
-			root = Path.GetPathRoot(Path.GetFullPath(prefixes.InstallRoot));
-		} else {
+	private static bool? HasDiskSpace(long bytes, Prefixes prefixes, Es1Build build) {
+		string? root = Path.GetPathRoot(Path.GetFullPath(prefixes.InstallRoot));
+		if (prefixes.Preferred.Length > 0) {
 			char letter = prefixes.Preferred[0];
 			if (!char.IsAsciiLetter(letter)) {
-				return null;
-			}
+				if (!build.IsExpansion) {
+					return null;
+				}
 
-			root = $"{char.ToUpperInvariant(letter)}:\\";
+				int c = letter & 0xff;
+				int drive = ((c > 'Z' ? c - 0x20 : c) - 0x40) & 0xff;
+				if (drive > 26) {
+					return true;
+				}
+
+				if (drive > 0) {
+					root = $"{(char)('A' + drive - 1)}:\\";
+				}
+			} else {
+				root = $"{char.ToUpperInvariant(letter)}:\\";
+			}
 		}
 
 		try {
@@ -312,6 +358,25 @@ public static class Es1Launcher {
 	/// Open. Null when the file does not open, where retail asserts at severity 4.
 	/// </summary>
 	private static int? ReadExitCfg(Prefixes prefixes, int state) => Es1ExitCfg.ReadOver(prefixes.Path(ExitPath), state);
+
+	/// <summary>
+	/// The expansion's <c>Launcher_HasSoundDriver</c> (<c>000005c2</c>), (<c>Launcher_PreferredPrefix</c>): <c>[SoundFX]</c>'s
+	/// <c>Driver#</c> in <c>resource.cfg</c> through the prefix, the empty string when the file, the section or the key is
+	/// missing; false when the value is empty or starts with <c>0</c>, which the set-up writes for no digital device
+	/// (docs/es1/shell/launcher.md#the-expansions-launcher).
+	/// </summary>
+	private static bool HasSoundDriver(Prefixes prefixes) {
+		byte[]? bytes = null;
+		try {
+			string path = prefixes.Path(Es1ResourceCfg.FileName);
+			bytes = File.Exists(path) ? File.ReadAllBytes(path) : null;
+		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) {
+			// The file does not open: Profile_Load leaves the list empty, and the default stands.
+		}
+
+		string value = Es1Profile.Parse(bytes).GetString(Es1ResourceCfg.SoundFx, Es1ResourceCfg.Driver) ?? "";
+		return value.Length > 0 && value[0] != '0';
+	}
 
 	/// <summary>
 	/// <c>Launcher_FileReadable</c> (<c>000004ac</c>): false for a null path, otherwise whether <paramref name="path"/>
@@ -413,24 +478,25 @@ public static class Es1Launcher {
 		public string OtherPath(string path) => _disc != null ? _disc.Describe(path) : _prefixes.OtherPath(path);
 
 		/// <summary>
-		/// A flic played: <c>dos_setdrive</c>(the preferred drive), <c>spawnl</c>(0, program, program, file, <c>-B1000000</c>,
-		/// <c>-S83</c>) and <c>dos_setdrive</c>(the starting drive), its status not kept. The program is
+		/// A flic played: <c>dos_setdrive</c>(the preferred drive), <c>spawnl</c>(0, program, program, file,
+		/// <paramref name="switches"/>) and <c>dos_setdrive</c>(the starting drive), its status not kept. The program is
 		/// <see cref="Es1FlicHost"/> in <paramref name="window"/>, opening no audio device when <paramref name="silent"/>.
 		/// The file's path is taken as the host's file system resolves it, a drive-relative one against the process's current
 		/// folder on that drive, as DOS's does, and one with no drive against the current folder; with a disc it is taken
 		/// on the disc. The preferred drive, DOS's current one while the player runs, is where it reads <c>RESOURCE.CFG</c>,
 		/// which the install folder stands in for.
 		/// </summary>
-		public void Play((string Program, string File) flic, HostWindow window, bool silent) {
+		/// <param name="switches"><c>-B1000000</c> and <c>-S83</c>, and the expansion's <c>-Q</c> without a digital sound driver.</param>
+		public void Play((string Program, string File) flic, IReadOnlyList<string> switches, HostWindow window, bool silent) {
 			if (_disc != null) {
-				Es1FlicHost.Run(_disc, flic.File, FlicSwitches, window, _installRoot, silent);
+				Es1FlicHost.Run(_disc, flic.File, switches, window, _installRoot, silent);
 				return;
 			}
 
 			string path = flic.File.Length > 1 && flic.File[1] == ':'
 				? Path.GetFullPath(flic.File)
 				: CaseInsensitivePath.Combine(Directory.GetCurrentDirectory(), flic.File);
-			Es1FlicHost.Run(path, FlicSwitches, window, _installRoot, _altDrive, silent);
+			Es1FlicHost.Run(path, switches, window, _installRoot, _altDrive, silent);
 		}
 
 		/// <summary>
