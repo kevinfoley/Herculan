@@ -1,3 +1,4 @@
+using HercWorks.Core.Io;
 using HercWorks.Disc;
 using Herculan.Engine.Content;
 using Herculan.Engine.Platform;
@@ -62,6 +63,29 @@ public static class Es1Disc {
 			return false;
 		}
 	}
+
+	/// <summary>
+	/// <paramref name="disc"/> when it stands for the DOS current folder a program's prefix-less path is relative to: a
+	/// minimum or medium install's (<see cref="Es1Layout.MinimumOrMedium"/>), whose <c>ES.BAT</c> changes to the CD drive
+	/// and runs <c>escd</c> there, so the shell and the simulator run with the CD's root as their current folder
+	/// (docs/es1/shell/launcher.md#the-installers-esbat). Null for a full install, whose current folder is the install, and
+	/// for no disc.
+	/// </summary>
+	/// <param name="installRoot">The install's root folder.</param>
+	/// <param name="disc">The disc standing in for the CD drive, or null for none.</param>
+	public static GameDisc? AsCurrentFolder(string installRoot, GameDisc? disc) =>
+		disc != null && Es1EsBat.LayoutOf(installRoot) == Es1Layout.MinimumOrMedium ? disc : null;
+
+	/// <summary>
+	/// Whether a prefix-less <paramref name="relativePath"/> opens in the current folder: on <paramref name="currentFolder"/>
+	/// when there is one (<see cref="AsCurrentFolder"/>), otherwise under the install, which stands for the current folder
+	/// of a full install.
+	/// </summary>
+	/// <param name="installRoot">The install's root folder.</param>
+	/// <param name="currentFolder">The disc standing for the current folder, or null for the install.</param>
+	/// <param name="relativePath">The path the program opens, <c>\</c> separated.</param>
+	public static bool CurrentFolderHas(string installRoot, GameDisc? currentFolder, string relativePath) =>
+		currentFolder?.FileExists(relativePath) ?? File.Exists(CaseInsensitivePath.Combine(installRoot, relativePath));
 
 	/// <summary>Whether <paramref name="path"/> names a disc image rather than a folder.</summary>
 	public static bool IsImage(string path) => !Directory.Exists(path) && File.Exists(path);

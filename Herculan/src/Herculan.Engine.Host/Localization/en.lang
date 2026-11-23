@@ -267,6 +267,7 @@ es1_settings.alt_drive_overrides Not used while the {0} environment variable is 
 es1_settings.choose_disc_folder Choose Folder...
 es1_settings.choose_disc_image Choose Image...
 es1_settings.save_failed       Could not save the disc in {0}.
+es1_settings.install_expansion Install the Expansion...
 es1_settings.language          Language
 es1_disc_prompt.message        Choose the Metaltech: Earthsiege disc folder, such as the CD drive or a copy of the disc. HERCULAN keeps it, not the install, and the game restarts.
 es1_disc_prompt.path_hint      Disc folder
@@ -724,7 +725,7 @@ install.failed                 The install failed, and what it had copied was re
 install.done                   Earthsiege 2 is installed in {0}.
 install.use                    Use This Install
 es1_install.window_title       HERCULAN Engine — Install Metaltech: Earthsiege
-es1_install.message            Install Metaltech: Earthsiege from its CD into a new folder, in one of the three sizes the original installer offers. The disc can be a CD drive, a copy of the disc, or a disc image (.iso, .bin or .cue). Nothing on the disc is run.
+es1_install.message            Install Metaltech: Earthsiege from its CD into a new folder, in one of the three sizes the original installer offers, or the expansion pack from its CD over a Metaltech: Earthsiege install. The disc can be a CD drive, a copy of the disc, or a disc image (.iso, .bin or .cue). Nothing on the disc is run.
 es1_install.picker_folder_title Choose the Metaltech: Earthsiege disc folder
 es1_install.picker_image_title Choose a Metaltech: Earthsiege disc image
 es1_install.not_es1            {0} is not a Metaltech: Earthsiege disc: it has no {1} or no {2}.
@@ -733,3 +734,16 @@ es1_install.size_full          Full ({0:N0} MB)
 es1_install.size_note          The minimum and medium sizes leave the game's programs and some of its archives on the disc, so the game reads them from the disc or image whenever it runs: keep it where it is.
 es1_install.note               HERCULAN sets the sound up as a Sound Blaster 16 with FM music, the choice the original SOUNDSET program offers. It plays the movies from this disc, so keep the disc or image where it is, or choose another in Settings. The full size copies the original game's programs too. To run an install in DOS, mount it as drive C: and the CD as drive D:.
 es1_install.done               Metaltech: Earthsiege is installed in {0}.
+es1_expansion_install.title    Install the Expansion
+es1_expansion_install.found    The Metaltech: Earthsiege expansion pack
+es1_expansion_install.not_expansion {0} is not the Metaltech: Earthsiege expansion disc: it has no {1} or no {2}.
+es1_expansion_install.layout_note The expansion's installer takes its size from the install it goes over: minimum over a minimum install, medium over a medium one, and maximum over a full one.
+es1_expansion_install.layout_minimum Minimum ({0:N0} MB): the game runs the expansion's programs and reads its archives from this disc.
+es1_expansion_install.layout_medium Medium ({0:N0} MB): two of the expansion's archives are copied; the game runs the expansion's programs and reads the rest of its archives from this disc.
+es1_expansion_install.layout_maximum Maximum ({0:N0} MB): the expansion's archives, its French and German voices and its programs are copied.
+es1_expansion_install.destination Metaltech: Earthsiege folder
+es1_expansion_install.destination_hint The Metaltech: Earthsiege folder to install the expansion into
+es1_expansion_install.picker_destination_title Choose the Metaltech: Earthsiege folder
+es1_expansion_install.no_game  {0} is not a Metaltech: Earthsiege install the expansion can go over: it has no {1}.
+es1_expansion_install.note     HERCULAN keeps the install's sound set-up. It plays the movies from this disc, and a minimum or medium install runs the expansion from it, so keep the disc or image where it is. If the install fails or is cancelled, the folder is left as it was.
+es1_expansion_install.done     The expansion is installed in {0}.

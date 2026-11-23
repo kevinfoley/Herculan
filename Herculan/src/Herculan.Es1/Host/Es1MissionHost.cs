@@ -202,7 +202,10 @@ public static class Es1MissionHost {
 		// The sound file's globals. The preferences' handlers start switching them when Prefs_Init loads (step 2), so they exist
 		// before the world they belong to is built.
 		var sound = new Es1Sound();
-		if (Es1MissionFiles.Read(installRoot, out string? error, tape?.DemoMode == true, sound) is not { } files) {
+		// A minimum or medium install's simulator runs on the CD, the disc here; it is handed over only with -c, which the
+		// launcher gives whenever the disc is kept, as the disc holds the flic player it finds.
+		if (Es1MissionFiles.Read(installRoot, out string? error, tape?.DemoMode == true, sound,
+				Es1Disc.AsCurrentFolder(installRoot, disc)) is not { } files) {
 			Console.Error.WriteLine(error);
 			return 1;
 		}

@@ -1,3 +1,4 @@
+using System.Numerics;
 using Herculan.Engine.Install;
 using Herculan.Engine.Localization;
 using Herculan.Engine.Menus;
@@ -9,19 +10,26 @@ using ImGuiNET;
 namespace Herculan.Es1.Host;
 
 /// <summary>
-/// Metaltech: Earthsiege's Settings window (<see cref="SettingsWindowBase"/>): where the install is, the disc the game's
-/// movies are played from (<see cref="Es1Disc"/>), and the interface language. Retail's installer wrote <c>ES.BAT</c>, and
-/// nothing changed it after. Unlike Earthsiege 2's, it has no Install from a Disc, no game language, since nothing ES1
-/// reads changes with it, and no Audio.
+/// Metaltech: Earthsiege's Settings window (<see cref="SettingsWindowBase"/>): where the install is, "Install the
+/// expansion" over it (docs/herculan/plan-es1-expansion.md, decision 10), the disc the game's movies are played from
+/// (<see cref="Es1Disc"/>), and the interface language. Retail's installer wrote <c>ES.BAT</c>, and nothing changed it
+/// after. Unlike Earthsiege 2's, it has no Install from a Disc, no game language, since nothing ES1 reads changes with
+/// it, and no Audio.
 ///
 /// <para>The launcher reads the install and the disc once, as <c>ESCD.EXE</c> starts, so changing either ends the shell's
 /// turn and starts the launcher again on them (<see cref="GameSwitch"/>), as typing <c>ES</c> again would. The install is
 /// asked for with the start-up's own prompt (<see cref="InstallPromptWindow"/>), and the disc as a folder or an image.
-/// A disc is not used while the environment sets <c>ALT_DRIVE</c>, which the window says.</para>
+/// A disc is not used while the environment sets <c>ALT_DRIVE</c>, which the window says. The expansion is installed in
+/// the install window (<see cref="InstallPanel"/> with <see cref="Es1DiscInstaller"/> taking the expansion's disc alone),
+/// floating beside Settings with the install as its destination, and a finished install starts the launcher again, since
+/// it changes the build (<see cref="Es1Build"/>).</para>
 /// </summary>
-sealed class Es1SettingsWindow : SettingsWindowBase {
+sealed class Es1SettingsWindow : SettingsWindowBase, IDisposable {
+	private static readonly Vector2 InstallSize = new(720f, 600f);
+
 	private readonly string _installRoot;
 	private readonly Action<string>? _restart;
+	private InstallPanel? _install;
 
 	// The disc kept, read as the window opens (Es1Disc.Remembered), or null for none.
 	private string? _disc;
@@ -37,6 +45,35 @@ sealed class Es1SettingsWindow : SettingsWindowBase {
 		_restart = restart;
 	}
 
+	/// <summary>Whether the window, or the install window it opened, is up. Set by the menu bar.</summary>
+	public override bool IsOpen {
+		get => base.IsOpen || _install != null;
+		set => base.IsOpen = value;
+	}
+
+	/// <summary>Takes the window down, and the prompt over it with nothing changed, and the install window unless a copy is running in it.</summary>
+	public override void Close() {
+		base.Close();
+		if (_install is { Busy: false }) {
+			_install.Dispose();
+			_install = null;
+		}
+	}
+
+	/// <summary>Draws the window and the install window, when each is up.</summary>
+	public override void Draw(nint owner, ImGuiCond centre) {
+		base.Draw(owner, centre);
+		if (_install != null) {
+			DrawInstall(owner, centre);
+		}
+	}
+
+	/// <summary>Cancels a copy still running in the install window, which leaves the install as it was.</summary>
+	public void Dispose() {
+		_install?.Dispose();
+		_install = null;
+	}
+
 	protected override void DrawRows() {
 		ImGui.SeparatorText(Localization.GetStringOrKey("es1_settings.folders"));
 		ImGui.TextUnformatted(Localization.GetStringOrKey("settings.install_folder"));
@@ -47,6 +84,14 @@ sealed class Es1SettingsWindow : SettingsWindowBase {
 				"es1_settings.install_message"), Restart, InstallPromptWindow.MessageArguments);
 		}
 
+		InMissionTooltip();
+		ImGui.SameLine();
+		ImGui.BeginDisabled(_install != null);
+		if (ImGui.Button(Localization.GetStringOrKey("es1_settings.install_expansion"))) {
+			_install = new InstallPanel(Localization, new Es1DiscInstaller(Localization, expansionOnly: true), _installRoot);
+		}
+
+		ImGui.EndDisabled();
 		ImGui.EndDisabled();
 		InMissionTooltip();
 
@@ -113,6 +158,26 @@ sealed class Es1SettingsWindow : SettingsWindowBase {
 		}
 
 		Restart(_installRoot);
+	}
+
+	// The install window, floating beside Settings; a finished install starts the launcher again on the install.
+	private void DrawInstall(nint owner, ImGuiCond centre) {
+		ImGui.SetNextWindowSize(ScaledImGui.Scaled(InstallSize), ImGuiCond.Appearing);
+		ImGui.SetNextWindowPos(ImGui.GetMainViewport().GetCenter(), centre, new Vector2(0.5f, 0.5f));
+		var outcome = InstallPanel.Outcome.Open;
+		if (ImGui.Begin(Localization.GetStringOrKey("es1_expansion_install.title") + "###es1_install", ImGuiWindowFlags.NoCollapse)) {
+			outcome = _install!.Draw(owner);
+		}
+
+		ImGui.End();
+		if (outcome != InstallPanel.Outcome.Open) {
+			bool installed = outcome == InstallPanel.Outcome.Installed;
+			_install!.Dispose();
+			_install = null;
+			if (installed) {
+				Restart(_installRoot);
+			}
+		}
 	}
 
 	private void Restart(string installRoot) {

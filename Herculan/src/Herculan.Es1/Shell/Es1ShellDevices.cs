@@ -115,8 +115,9 @@ public sealed class Es1ShellDevices {
 	/// <param name="biosShiftFlags">The host's lock and shift state, <see cref="Es1HostKeyboard.ReadBiosShiftFlags"/>.</param>
 	/// <param name="audio">The host's audio device the sound manager plays through.</param>
 	/// <exception cref="Sim.Es1FatalAssertException"><c>ShellSound_Init</c>'s assert: <c>resource.cfg</c> does not open.</exception>
+	/// <param name="currentFolder">The disc, when it is the shell's current folder (<see cref="Install.Es1Disc.AsCurrentFolder"/>); null for the install.</param>
 	public void Init(GameContent content, string installRoot, bool debugMode, byte biosShiftFlags, Es1MenuGlobals globals,
-			IAudioBackend audio) {
+			IAudioBackend audio, GameDisc? currentFolder) {
 		_globals = globals;
 		globals.DebugMode = debugMode;
 		globals.BlinkOn = () => BlinkOn;
@@ -181,7 +182,7 @@ public sealed class Es1ShellDevices {
 
 		preferences.SetHandler(Es1Preferences.MouseOption, ApplyMouseOption);
 		ApplyMouseOption(preferences[Es1Preferences.MouseOption]);
-		preferences.ShellSpeechArchiveFound = Es1Preferences.SpeechArchiveExists(installRoot);
+		preferences.ShellSpeechArchiveFound = Es1Preferences.SpeechArchiveExists(installRoot, currentFolder);
 		if (!preferences.ShellSpeechArchiveFound) {
 			preferences.ShellSetOption(true, 0, Es1Preferences.RadioOption);
 		}

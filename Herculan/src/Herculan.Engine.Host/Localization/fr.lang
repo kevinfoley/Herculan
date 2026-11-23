@@ -265,6 +265,7 @@ es1_settings.alt_drive_overrides Non utilisé tant que la variable d'environneme
 es1_settings.choose_disc_folder Choisir un dossier...
 es1_settings.choose_disc_image Choisir une image...
 es1_settings.save_failed       Impossible d'enregistrer le disque dans {0}.
+es1_settings.install_expansion Installer l'extension...
 es1_settings.language          Langue
 es1_disc_prompt.message        Choisissez le dossier du disque de Metaltech: Earthsiege, comme le lecteur de CD ou une copie du disque. HERCULAN l'enregistre, pas l'installation, et le jeu redémarre.
 es1_disc_prompt.path_hint      Dossier du disque
@@ -722,7 +723,7 @@ install.failed                 L'installation a échoué, et ce qu'elle avait co
 install.done                   Earthsiege 2 est installé dans {0}.
 install.use                    Utiliser cette installation
 es1_install.window_title       HERCULAN Engine — Installer Metaltech: Earthsiege
-es1_install.message            Installez Metaltech: Earthsiege depuis son CD dans un nouveau dossier, dans l'une des trois tailles que propose l'installateur d'origine. Le disque peut être un lecteur de CD, une copie du disque ou une image disque (.iso, .bin ou .cue). Rien sur le disque n'est exécuté.
+es1_install.message            Installez Metaltech: Earthsiege depuis son CD dans un nouveau dossier, dans l'une des trois tailles que propose l'installateur d'origine, ou l'extension depuis son CD sur une installation de Metaltech: Earthsiege. Le disque peut être un lecteur de CD, une copie du disque ou une image disque (.iso, .bin ou .cue). Rien sur le disque n'est exécuté.
 es1_install.picker_folder_title Choisissez le dossier du disque de Metaltech: Earthsiege
 es1_install.picker_image_title Choisissez une image disque de Metaltech: Earthsiege
 es1_install.not_es1            {0} n'est pas un disque de Metaltech: Earthsiege : il ne contient pas {1} ou pas {2}.
@@ -731,3 +732,16 @@ es1_install.size_full          Complète ({0:N0} Mo)
 es1_install.size_note          Les tailles minimale et moyenne laissent les programmes du jeu et une partie de ses archives sur le disque : le jeu les lit sur le disque ou l'image chaque fois qu'il tourne, qui doit donc rester à sa place.
 es1_install.note               HERCULAN configure le son pour une Sound Blaster 16 avec musique FM, un choix que propose le programme SOUNDSET d'origine. Il joue les films depuis ce disque : laissez le disque ou l'image où il est, ou choisissez-en un autre dans les Paramètres. La taille complète copie aussi les programmes du jeu original. Pour lancer une installation sous DOS, montez-la en lecteur C: et le CD en lecteur D:.
 es1_install.done               Metaltech: Earthsiege est installé dans {0}.
+es1_expansion_install.title    Installer l'extension
+es1_expansion_install.found    L'extension de Metaltech: Earthsiege
+es1_expansion_install.not_expansion {0} n'est pas le disque de l'extension de Metaltech: Earthsiege : il ne contient pas {1} ou pas {2}.
+es1_expansion_install.layout_note L'installateur de l'extension prend sa taille de l'installation qu'il complète : minimale sur une installation minimale, moyenne sur une moyenne, et maximale sur une complète.
+es1_expansion_install.layout_minimum Minimale ({0:N0} Mo) : le jeu lance les programmes de l'extension et lit ses archives depuis ce disque.
+es1_expansion_install.layout_medium Moyenne ({0:N0} Mo) : deux des archives de l'extension sont copiées ; le jeu lance les programmes de l'extension et lit le reste de ses archives depuis ce disque.
+es1_expansion_install.layout_maximum Maximale ({0:N0} Mo) : les archives de l'extension, ses voix françaises et allemandes et ses programmes sont copiés.
+es1_expansion_install.destination Dossier de Metaltech: Earthsiege
+es1_expansion_install.destination_hint Le dossier de Metaltech: Earthsiege où installer l'extension
+es1_expansion_install.picker_destination_title Choisissez le dossier de Metaltech: Earthsiege
+es1_expansion_install.no_game  {0} n'est pas une installation de Metaltech: Earthsiege que l'extension peut compléter : il ne contient pas {1}.
+es1_expansion_install.note     HERCULAN garde la configuration du son de l'installation. Il joue les films depuis ce disque, et une installation minimale ou moyenne y lance l'extension : laissez le disque ou l'image où il est. Si l'installation échoue ou est annulée, le dossier reste tel qu'il était.
+es1_expansion_install.done     L'extension est installée dans {0}.

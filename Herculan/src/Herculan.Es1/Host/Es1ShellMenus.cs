@@ -33,6 +33,7 @@ public sealed class Es1ShellMenus : IFrontEndMenus {
 	private readonly TweaksMenu _tweaks;
 	private readonly ControllerWindow _controller;
 	private readonly LocalizationTable _localization;
+	private readonly Es1SettingsWindow _settings;
 
 	/// <summary>
 	/// The Tweaks window edits <see cref="TweakSettings.Current"/>, which the host has loaded with ES1's catalog; the
@@ -49,7 +50,7 @@ public sealed class Es1ShellMenus : IFrontEndMenus {
 			CloseRequested?.Invoke();
 		});
 		// A change of install or disc starts the launcher again, through the "Switch to" request to this same game.
-		var settings = new Es1SettingsWindow(localization, installRoot, inMission ? null : root => {
+		var settings = _settings = new Es1SettingsWindow(localization, installRoot, inMission ? null : root => {
 			GameSwitch.Request(Es1GameModule.Identity.Game, root);
 			CloseRequested?.Invoke();
 		});
@@ -107,6 +108,6 @@ public sealed class Es1ShellMenus : IFrontEndMenus {
 	public void ShowErrorOutsideWindow(string message, string detail) =>
 		NativeAlert.ShowError(_localization.GetStringOrKey("error.window_title"), $"{message}\n\n{detail}");
 
-	public void Dispose() {
-	}
+	/// <summary>Cancels an expansion install still running in Settings' install window.</summary>
+	public void Dispose() => _settings.Dispose();
 }

@@ -265,6 +265,7 @@ es1_settings.alt_drive_overrides Wird nicht verwendet, solange die Umgebungsvari
 es1_settings.choose_disc_folder Ordner wählen...
 es1_settings.choose_disc_image Abbild wählen...
 es1_settings.save_failed       Der Datenträger konnte nicht in {0} gespeichert werden.
+es1_settings.install_expansion Erweiterung installieren...
 es1_settings.language          Sprache
 es1_disc_prompt.message        Wählen Sie den Ordner des Metaltech: Earthsiege-Datenträgers, etwa das CD-Laufwerk oder eine Kopie der CD. HERCULAN speichert ihn, nicht die Installation, und das Spiel startet neu.
 es1_disc_prompt.path_hint      Datenträgerordner
@@ -722,7 +723,7 @@ install.failed                 Die Installation ist fehlgeschlagen, und das bere
 install.done                   Earthsiege 2 ist in {0} installiert.
 install.use                    Diese Installation verwenden
 es1_install.window_title       HERCULAN Engine — Metaltech: Earthsiege installieren
-es1_install.message            Installieren Sie Metaltech: Earthsiege von seiner CD in einen neuen Ordner, in einer der drei Größen, die das Original-Installationsprogramm anbietet. Der Datenträger kann ein CD-Laufwerk, eine Kopie der CD oder ein Datenträgerabbild (.iso, .bin oder .cue) sein. Vom Datenträger wird nichts ausgeführt.
+es1_install.message            Installieren Sie Metaltech: Earthsiege von seiner CD in einen neuen Ordner, in einer der drei Größen, die das Original-Installationsprogramm anbietet, oder die Erweiterung von ihrer CD über eine Metaltech: Earthsiege-Installation. Der Datenträger kann ein CD-Laufwerk, eine Kopie der CD oder ein Datenträgerabbild (.iso, .bin oder .cue) sein. Vom Datenträger wird nichts ausgeführt.
 es1_install.picker_folder_title Ordner des Metaltech: Earthsiege-Datenträgers auswählen
 es1_install.picker_image_title Metaltech: Earthsiege-Datenträgerabbild auswählen
 es1_install.not_es1            {0} ist kein Metaltech: Earthsiege-Datenträger: Er enthält kein {1} oder kein {2}.
@@ -731,3 +732,16 @@ es1_install.size_full          Vollständig ({0:N0} MB)
 es1_install.size_note          Die minimale und die mittlere Größe lassen die Programme des Spiels und einen Teil seiner Archive auf dem Datenträger: Das Spiel liest sie bei jedem Start vom Datenträger oder Abbild, daher muss er bleiben, wo er ist.
 es1_install.note               HERCULAN richtet den Ton als Sound Blaster 16 mit FM-Musik ein, eine Wahl, die das Original-Programm SOUNDSET anbietet. Die Filme spielt es von diesem Datenträger ab: Lassen Sie den Datenträger oder das Abbild, wo es ist, oder wählen Sie in den Einstellungen einen anderen. Die vollständige Größe kopiert auch die Programme des Originalspiels. Um eine Installation unter DOS zu starten, binden Sie sie als Laufwerk C: und die CD als Laufwerk D: ein.
 es1_install.done               Metaltech: Earthsiege ist in {0} installiert.
+es1_expansion_install.title    Erweiterung installieren
+es1_expansion_install.found    Die Erweiterung von Metaltech: Earthsiege
+es1_expansion_install.not_expansion {0} ist nicht der Datenträger der Erweiterung von Metaltech: Earthsiege: Er enthält kein {1} oder kein {2}.
+es1_expansion_install.layout_note Das Installationsprogramm der Erweiterung richtet seine Größe nach der Installation, die es ergänzt: minimal über einer minimalen Installation, mittel über einer mittleren und maximal über einer vollständigen.
+es1_expansion_install.layout_minimum Minimal ({0:N0} MB): Das Spiel startet die Programme der Erweiterung und liest ihre Archive von diesem Datenträger.
+es1_expansion_install.layout_medium Mittel ({0:N0} MB): Zwei Archive der Erweiterung werden kopiert; das Spiel startet die Programme der Erweiterung und liest den Rest ihrer Archive von diesem Datenträger.
+es1_expansion_install.layout_maximum Maximal ({0:N0} MB): Die Archive der Erweiterung, ihre französischen und deutschen Stimmen und ihre Programme werden kopiert.
+es1_expansion_install.destination Metaltech: Earthsiege-Ordner
+es1_expansion_install.destination_hint Der Metaltech: Earthsiege-Ordner, in den die Erweiterung installiert wird
+es1_expansion_install.picker_destination_title Metaltech: Earthsiege-Ordner auswählen
+es1_expansion_install.no_game  {0} ist keine Metaltech: Earthsiege-Installation, die die Erweiterung ergänzen kann: Sie enthält kein {1}.
+es1_expansion_install.note     HERCULAN behält die Toneinstellung der Installation. Die Filme spielt es von diesem Datenträger ab, und eine minimale oder mittlere Installation startet die Erweiterung von ihm: Lassen Sie den Datenträger oder das Abbild, wo es ist. Schlägt die Installation fehl oder wird sie abgebrochen, bleibt der Ordner, wie er war.
+es1_expansion_install.done     Die Erweiterung ist in {0} installiert.

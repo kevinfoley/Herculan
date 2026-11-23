@@ -79,6 +79,7 @@ public sealed class Es1GameModule : IGameModule {
 		string root = context.InstallRoot;
 		_running = root;
 		var build = Es1Build.Of(root);
+		Console.WriteLine($"{root} runs {build}.");
 		try {
 			if (context.Switched || !_options.RunsSimulator(common)) {
 				return Es1Launcher.Run(root, build, _options.ShellArguments, context.FontPath, context.ItalicFontPath,

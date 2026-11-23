@@ -1,3 +1,4 @@
+using HercWorks.Core.Io;
 using Herculan.Engine.Content;
 
 namespace Herculan.Engine.Install;
@@ -16,7 +17,8 @@ public sealed class ActionProgress<T>(Action<T> report) : IProgress<T> {
 
 /// <summary>
 /// What every game's install from a disc (<see cref="GameDisc"/>) shares: the destination's checks, the copy of a plan
-/// of (disc path, install path) pairs with progress and cancellation, and the removal of what a failed copy wrote.
+/// of (disc path, install path) pairs with progress and cancellation, and the removal of what a failed copy wrote; and
+/// the staged copy of a plan over an existing install (<see cref="CopyOver"/>).
 /// Each game's installer decides the plan and the files written after it. This engine's own; nothing on the disc is run.
 /// </summary>
 public static class DiscCopy {
@@ -118,6 +120,166 @@ public static class DiscCopy {
 		} catch {
 			Undo(root, created, written);
 			throw;
+		}
+	}
+
+	/// <summary>
+	/// Puts <paramref name="plan"/> into the existing install <paramref name="root"/>, staged so that a failure or a
+	/// cancellation leaves the install as it was: each copy and write goes under a temporary name beside its target, and
+	/// only once all of them have succeeded is each file the plan replaces or deletes renamed aside, each new one renamed
+	/// into place, and the files set aside deleted. A failure while renaming puts the files set aside back. Each target is
+	/// the file already there whose path matches it ignoring case, or a new one named as the plan names it. Cancellation
+	/// is honored while copying, before anything in the install has changed. This engine's own.
+	/// </summary>
+	/// <exception cref="InvalidOperationException">The install is not a folder, a file the plan names is not on the
+	/// disc, or there is not room for the copies.</exception>
+	public static void CopyOver(GameDisc source, string root, OverPlan plan, IProgress<InstallProgress>? progress,
+			CancellationToken cancellation) {
+		root = Path.GetFullPath(root);
+		if (!Directory.Exists(root)) {
+			throw new InvalidOperationException($"{root} is not a folder.");
+		}
+
+		if (plan.Copies.FirstOrDefault(file => !source.FileExists(file.Source)) is { Source: not null } missing) {
+			throw new InvalidOperationException($"The disc has no {missing.Source}.");
+		}
+
+		long total = PlanBytes(source, plan.Copies);
+		if (FreeSpace(root) is { } free && free < total) {
+			throw new InvalidOperationException($"{root} has {free:N0} bytes free; the install needs {total:N0}.");
+		}
+
+		// Each staged file and the target it replaces; the folders this made, to remove should it fail.
+		var staged = new List<(string Temporary, string Target)>();
+		var madeFolders = new List<string>();
+		void MakeFolderFor(string target) {
+			string folder = Path.GetDirectoryName(target)!;
+			var missingFolders = new List<string>();
+			for (string? f = folder; f != null && !Directory.Exists(f); f = Path.GetDirectoryName(f)) {
+				missingFolders.Add(f);
+			}
+
+			Directory.CreateDirectory(folder);
+			madeFolders.AddRange(missingFolders);
+		}
+
+		string Stage(string relative) {
+			string target = TargetUnder(root, relative);
+			MakeFolderFor(target);
+			string temporary = target + StagedSuffix;
+			staged.Add((temporary, target));
+			return temporary;
+		}
+
+		try {
+			var buffer = new byte[1 << 20];
+			long done = 0;
+			for (int i = 0; i < plan.Copies.Count; i++) {
+				var (from, relative) = plan.Copies[i];
+				using var input = source.OpenRead(from) ?? throw new InvalidOperationException($"The disc has no {from}.");
+				using var output = new FileStream(Stage(relative), FileMode.Create, FileAccess.Write);
+				for (int read; (read = input.Read(buffer)) > 0;) {
+					cancellation.ThrowIfCancellationRequested();
+					output.Write(buffer, 0, read);
+					done += read;
+					progress?.Report(new InstallProgress(i, plan.Copies.Count, relative, done, total));
+				}
+			}
+
+			foreach (var (relative, bytes) in plan.Writes) {
+				File.WriteAllBytes(Stage(relative), bytes);
+			}
+
+			cancellation.ThrowIfCancellationRequested();
+		} catch {
+			RemoveStaged(staged, madeFolders);
+			throw;
+		}
+
+		Commit(root, staged, plan.Deletes, madeFolders);
+		progress?.Report(new InstallProgress(plan.Copies.Count, plan.Copies.Count, "", total, total));
+	}
+
+	/// <summary>
+	/// What <see cref="CopyOver"/> puts into an existing install: the copies from the disc as (disc path, install path)
+	/// pairs, the files written, and the install's files deleted, each path relative to the install.
+	/// </summary>
+	public sealed record OverPlan(IReadOnlyList<(string Source, string Destination)> Copies,
+		IReadOnlyList<(string Destination, byte[] Bytes)> Writes, IReadOnlyList<string> Deletes);
+
+	private const string StagedSuffix = ".herculan-new", SetAsideSuffix = ".herculan-old";
+
+	// The file under root that relative names, matched ignoring case (Under's check applied).
+	private static string TargetUnder(string root, string relative) {
+		string target = CaseInsensitivePath.Combine(root, relative);
+		Under(root, Path.GetRelativePath(root, target));
+		return target;
+	}
+
+	// Renames every staged file into place and deletes the plan's deletes, each replaced or deleted file first set aside;
+	// on a failure the new files are removed and those set aside put back, and the failure rethrown.
+	private static void Commit(string root, List<(string Temporary, string Target)> staged, IReadOnlyList<string> deletes,
+			List<string> madeFolders) {
+		var setAside = new List<(string Aside, string Target)>();
+		var placed = new List<string>();
+		try {
+			foreach (string relative in deletes) {
+				string target = TargetUnder(root, relative);
+				if (File.Exists(target)) {
+					File.Move(target, target + SetAsideSuffix, overwrite: true);
+					setAside.Add((target + SetAsideSuffix, target));
+				}
+			}
+
+			foreach (var (temporary, target) in staged) {
+				if (File.Exists(target)) {
+					File.Move(target, target + SetAsideSuffix, overwrite: true);
+					setAside.Add((target + SetAsideSuffix, target));
+				}
+
+				File.Move(temporary, target);
+				placed.Add(target);
+			}
+		} catch {
+			try {
+				foreach (string target in placed) {
+					File.Delete(target);
+				}
+
+				foreach (var (aside, target) in setAside) {
+					File.Move(aside, target, overwrite: true);
+				}
+			} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+				Console.Error.WriteLine($"Could not put {root} back as it was: {ex.Message}. The files set aside end in {SetAsideSuffix}.");
+			}
+
+			RemoveStaged(staged, madeFolders);
+			throw;
+		}
+
+		foreach (var (aside, _) in setAside) {
+			try {
+				File.Delete(aside);
+			} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+				Console.Error.WriteLine($"Could not delete {aside}: {ex.Message}");
+			}
+		}
+	}
+
+	// Removes the staged files still under their temporary names, then the folders the copy made, deepest first.
+	private static void RemoveStaged(List<(string Temporary, string Target)> staged, List<string> madeFolders) {
+		try {
+			foreach (var (temporary, _) in staged.Where(file => File.Exists(file.Temporary))) {
+				File.Delete(temporary);
+			}
+
+			foreach (string folder in madeFolders.Distinct().OrderByDescending(path => path.Length)) {
+				if (Directory.Exists(folder) && !Directory.EnumerateFileSystemEntries(folder).Any()) {
+					Directory.Delete(folder);
+				}
+			}
+		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+			Console.Error.WriteLine($"Could not remove the staged files: {ex.Message}");
 		}
 	}
 

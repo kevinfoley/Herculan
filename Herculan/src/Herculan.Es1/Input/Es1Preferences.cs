@@ -1,4 +1,6 @@
 using HercWorks.Core.Io;
+using Herculan.Engine.Content;
+using Herculan.Es1.Install;
 using Herculan.Es1.Sound;
 
 namespace Herculan.Es1.Input;
@@ -47,7 +49,7 @@ public sealed class Es1Preferences {
 	public const byte LowMemoryDetailLimit = 160;
 
 	/// <summary>The voice archive <c>Voice_ArchiveExists</c> (<c>0004aed8</c>) opens, a fixed path from the current directory.</summary>
-	public static readonly string[] VoiceArchivePath = ["vol", "simvoice.vol"];
+	public const string VoiceArchivePath = @"vol\simvoice.vol";
 
 	private readonly byte[] _options;
 	private readonly byte[] _loaded;
@@ -161,10 +163,12 @@ public sealed class Es1Preferences {
 
 	/// <summary>
 	/// <c>Voice_ArchiveExists</c> (<c>0004aed8</c>): whether <c>vol\simvoice.vol</c> opens, from the directory the
-	/// simulator runs in, <paramref name="installRoot"/>.
+	/// simulator runs in (<see cref="Es1Disc.CurrentFolderHas"/>).
 	/// </summary>
-	public static bool VoiceArchiveExists(string installRoot) =>
-		File.Exists(CaseInsensitivePath.Combine(installRoot, VoiceArchivePath));
+	/// <param name="installRoot">The install's root folder, the current folder of a full install.</param>
+	/// <param name="currentFolder">The disc, when it is the current folder (<see cref="Es1Disc.AsCurrentFolder"/>); null for the install.</param>
+	public static bool VoiceArchiveExists(string installRoot, GameDisc? currentFolder) =>
+		Es1Disc.CurrentFolderHas(installRoot, currentFolder, VoiceArchivePath);
 
 	/// <summary><c>data\prefs.cfg</c> in the install, which <see cref="SaveSelectedOptions"/> reads and writes and <see cref="ShellSave"/> writes; none saves nothing.</summary>
 	public string? FilePath { get; }
@@ -176,15 +180,17 @@ public sealed class Es1Preferences {
 	public bool VoiceArchivePresent { get; internal set; }
 
 	/// <summary>The speech archive the shell's <c>Speech_ArchivePresent</c> (<c>ES1GO 000087ce</c>) opens, a fixed path from the current directory.</summary>
-	public static readonly string[] SpeechArchivePath = ["vol", "speech.vol"];
+	public const string SpeechArchivePath = @"vol\speech.vol";
 
 	/// <summary>
 	/// The shell's <c>Speech_ArchivePresent</c> (<c>ES1GO 000087ce</c>): whether <c>vol\speech.vol</c> opens with
-	/// <c>fopen</c>(<c>rb</c>), from the directory the shell runs in, <paramref name="installRoot"/>
-	/// (docs/es1/shell/options.md#the-buttons--prefsmenu_onmessage-0002b82b).
+	/// <c>fopen</c>(<c>rb</c>), from the directory the shell runs in (<see cref="Es1Disc.CurrentFolderHas"/>,
+	/// docs/es1/shell/options.md#the-buttons--prefsmenu_onmessage-0002b82b).
 	/// </summary>
-	public static bool SpeechArchiveExists(string installRoot) =>
-		File.Exists(CaseInsensitivePath.Combine(installRoot, SpeechArchivePath));
+	/// <param name="installRoot">The install's root folder, the current folder of a full install.</param>
+	/// <param name="currentFolder">The disc, when it is the current folder (<see cref="Es1Disc.AsCurrentFolder"/>); null for the install.</param>
+	public static bool SpeechArchiveExists(string installRoot, GameDisc? currentFolder) =>
+		Es1Disc.CurrentFolderHas(installRoot, currentFolder, SpeechArchivePath);
 
 	/// <summary>
 	/// The shell's <c>Speech_ArchiveFound</c> (<c>ES1GO 0007e09c</c>), which its <c>Prefs_Init</c> sets from

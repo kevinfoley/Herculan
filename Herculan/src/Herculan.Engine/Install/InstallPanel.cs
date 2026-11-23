@@ -13,8 +13,8 @@ namespace Herculan.Engine.Install;
 /// </summary>
 public interface IDiscInstaller {
 	/// <summary>
-	/// The prefix of the panel's strings that differ by game: <c>.message</c>, <c>.picker_folder_title</c>,
-	/// <c>.picker_image_title</c>, <c>.note</c> and <c>.done</c>.
+	/// The prefix of the panel's strings that differ by game: <c>.message</c>, <c>.picker_folder_title</c> and
+	/// <c>.picker_image_title</c>, and those of <see cref="DiscKeyPrefix"/> by default.
 	/// </summary>
 	string KeyPrefix { get; }
 
@@ -39,6 +39,26 @@ public interface IDiscInstaller {
 
 	/// <summary>The copy into <paramref name="destination"/> with the choices made now, to run off the frame loop.</summary>
 	Action<IProgress<InstallProgress>, CancellationToken> Copy(string destination);
+
+	/// <summary>
+	/// The prefix of the strings for what the disc taken now installs: <c>.note</c>, <c>.done</c> and, when
+	/// <see cref="InstallsOver"/>, the destination's <c>.destination</c>, <c>.destination_hint</c> and
+	/// <c>.picker_destination_title</c>. <see cref="KeyPrefix"/> by default.
+	/// </summary>
+	string DiscKeyPrefix => KeyPrefix;
+
+	/// <summary>
+	/// Whether the copy goes over the existing install the destination names, rather than into a new or empty folder,
+	/// which <see cref="OverRefusal"/> then checks in place of <see cref="DiscCopy.CheckDestination"/>. False by default.
+	/// </summary>
+	bool InstallsOver => false;
+
+	/// <summary>When <see cref="InstallsOver"/>: why <paramref name="destination"/> cannot be gone over, as a message, or null when it can.</summary>
+	string? OverRefusal(string destination) => null;
+
+	/// <summary>Draws what the game makes of <paramref name="destination"/>, the field's text, under the field; nothing by default.</summary>
+	void DrawDestination(string destination) {
+	}
 }
 
 /// <summary>
@@ -76,10 +96,16 @@ public sealed class InstallPanel : IDisposable {
 	private readonly object _progressGate = new();
 	private InstallProgress _progress;
 
-	public InstallPanel(LocalizationTable localization, IDiscInstaller installer) {
+	// The destination the panel was opened on, which the player cannot change; null for one the player gives.
+	private readonly string? _fixedDestination;
+
+	/// <param name="fixedDestination">The destination, which the field shows and the player cannot change; null for one the player gives.</param>
+	public InstallPanel(LocalizationTable localization, IDiscInstaller installer, string? fixedDestination = null) {
 		_localization = localization;
 		_installer = installer;
 		_imageFilter = new NativePathPicker.FileFilter(_localization.GetStringOrKey("install.image_filter"), ["iso", "bin", "cue"]);
+		_fixedDestination = fixedDestination;
+		_destination = fixedDestination ?? "";
 	}
 
 	/// <summary>The install made, in full; set once <see cref="Draw"/> has returned <see cref="Outcome.Installed"/>.</summary>
@@ -138,23 +164,29 @@ public sealed class InstallPanel : IDisposable {
 
 		_installer.DrawChoices();
 
-		ImGui.SeparatorText(_localization.GetStringOrKey("install.destination"));
+		string destinationPrefix = _installer.InstallsOver ? _installer.DiscKeyPrefix : "install";
+		ImGui.SeparatorText(_localization.GetStringOrKey(destinationPrefix + ".destination"));
+		bool fixedDestination = _fixedDestination != null;
+		ImGui.BeginDisabled(fixedDestination);
 		string browseLabel = _localization.GetStringOrKey("install_prompt.browse");
 		ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X
-			- (NativePathPicker.IsAvailable ? ButtonRow.LabelWidth(browseLabel) + spacing : 0f));
-		ImGui.InputTextWithHint("##destination", _localization.GetStringOrKey("install.destination_hint"), ref _destination, 1024);
-		if (NativePathPicker.IsAvailable) {
+			- (NativePathPicker.IsAvailable && !fixedDestination ? ButtonRow.LabelWidth(browseLabel) + spacing : 0f));
+		ImGui.InputTextWithHint("##destination", _localization.GetStringOrKey(destinationPrefix + ".destination_hint"), ref _destination, 1024);
+		if (NativePathPicker.IsAvailable && !fixedDestination) {
 			ImGui.SameLine();
 			if (ImGui.Button(browseLabel + "##destination_browse")) {
-				Pick(source: false, _localization.GetStringOrKey("install.picker_destination_title"), _destination, owner, null);
+				Pick(source: false, _localization.GetStringOrKey(destinationPrefix + ".picker_destination_title"), _destination, owner, null);
 			}
 		}
+
+		ImGui.EndDisabled();
+		_installer.DrawDestination(_destination.Trim().Trim('"'));
 
 		ImGui.EndDisabled();
 
 		ImGui.Spacing();
 		ImGui.PushStyleColor(ImGuiCol.Text, new Vector4(1f, 0.8f, 0.4f, 1f));
-		ImGui.TextWrapped(_localization.GetStringOrKey(prefix + ".note"));
+		ImGui.TextWrapped(_localization.GetStringOrKey(_installer.DiscKeyPrefix + ".note"));
 		ImGui.PopStyleColor();
 
 		if (_error != null) {
@@ -311,7 +343,12 @@ public sealed class InstallPanel : IDisposable {
 			return;
 		}
 
-		if (DiscCopy.CheckDestination(source, destination) is { } problem) {
+		if (_installer.InstallsOver) {
+			if (_installer.OverRefusal(destination) is { } refusal) {
+				_error = refusal;
+				return;
+			}
+		} else if (DiscCopy.CheckDestination(source, destination) is { } problem) {
 			_error = string.Format(_localization.GetStringOrKey(problem switch {
 				DiscCopy.DestinationProblem.IsAFile => "install.destination_file",
 				DiscCopy.DestinationProblem.NotEmpty => "install.destination_not_empty",
@@ -353,7 +390,7 @@ public sealed class InstallPanel : IDisposable {
 		_cancellation = null;
 		if (finished.IsCompletedSuccessfully) {
 			Installed = _destination;
-			_done = string.Format(_localization.GetStringOrKey(_installer.KeyPrefix + ".done"), _destination);
+			_done = string.Format(_localization.GetStringOrKey(_installer.DiscKeyPrefix + ".done"), _destination);
 			Console.WriteLine($"Installed {_installer.GameName} into {_destination}.");
 		} else if (finished.Exception?.InnerException is OperationCanceledException || finished.IsCanceled) {
 			_error = _localization.GetStringOrKey("install.cancelled");

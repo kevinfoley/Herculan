@@ -103,8 +103,8 @@ public static class Es1ShellHost {
 				: $"Audio unavailable ({audioFailure}) — the front end runs silent.");
 		}
 
-		return new Session(installRoot, content, tuning, switches, exitCode, audio).Run(imguiFontPath, imguiItalicFontPath, menus,
-			screenshotPath, window);
+		return new Session(installRoot, content, tuning, switches, exitCode, audio, Es1Disc.AsCurrentFolder(installRoot, disc))
+			.Run(imguiFontPath, imguiItalicFontPath, menus, screenshotPath, window);
 	}
 
 	/// <summary>One run's objects and its window.</summary>
@@ -136,9 +136,13 @@ public static class Es1ShellHost {
 		// The game port over _controller, once the joystick devices are built on it.
 		private Es1ControllerPort? _port;
 
+		// The disc when it is the shell's current folder (Es1Disc.AsCurrentFolder), or null for the install.
+		private readonly GameDisc? _currentFolder;
+
 		public Session(string installRoot, GameContent content, Es1ShellTuning tuning, Es1ShellSwitches switches, short exitCode,
-				IAudioBackend audio) {
+				IAudioBackend audio, GameDisc? currentFolder) {
 			_installRoot = installRoot;
+			_currentFolder = currentFolder;
 			_content = content;
 			_tuning = tuning;
 			_switches = switches;
@@ -312,7 +316,7 @@ public static class Es1ShellHost {
 			_data = data;
 
 			// 8. The devices; 9. the frame-time scale; 10. a frame shown.
-			_devices.Init(_content, _installRoot, _switches.DebugMode, biosShiftFlags, _globals, _audio);
+			_devices.Init(_content, _installRoot, _switches.DebugMode, biosShiftFlags, _globals, _audio, _currentFolder);
 			_time.Init(_devices.Timer);
 			foreach (var wait in _frame.PresentFrame()) {
 				yield return wait;
