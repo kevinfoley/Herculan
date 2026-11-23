@@ -30,8 +30,8 @@ public sealed class Es1Bullet : Es1Projectile {
 	public short Speed { get; private set; }
 
 	/// <summary>
-	/// <c>+0x4e</c>, the age: in ticks, as retail counts it, or with <see cref="RealTimeLife"/> in 1/<see cref="AgeRate"/>
-	/// of 100 ms.
+	/// <c>+0x4e</c>, the age: in ticks, as the base game's retail counts it, or in 1/<see cref="AgeRate"/> of 100 ms in the
+	/// expansion's build and with <see cref="RealTimeLife"/>.
 	/// </summary>
 	public short Age { get; private set; }
 
@@ -47,8 +47,9 @@ public sealed class Es1Bullet : Es1Projectile {
 	/// The age gains <c>Math_IntegrateRateOverTick</c>(<see cref="AgeRate"/>) a tick and the round ends past the lifetime
 	/// × <see cref="AgeRate"/>, as ES2's ages, so the lifetime counts ES1's 100 ms tick unit and a round reaches the
 	/// lifetime × its speed at any frame rate: 85,000 units for an autocannon and 60,000 for an <c>EMP</c>, retail's reach
-	/// at 10 frames a second (docs/es1/simulation/projectiles.md#the-reach). This engine's invention; off, the age counts
-	/// ticks, as retail's does.
+	/// at 10 frames a second (docs/es1/simulation/projectiles.md#the-reach). This engine's invention for the base game;
+	/// off, the age counts ticks, as its retail does. The expansion's build ages a round in time whatever the value, as
+	/// its retail does, so the tweak is disabled there (<see cref="Tick"/>).
 	/// </summary>
 	public static bool RealTimeLife => TweakSettings.Current.GetSettingValue(Es1TweakSettingDefinitions.RealTimeRoundLife);
 
@@ -128,7 +129,8 @@ public sealed class Es1Bullet : Es1Projectile {
 	/// <summary>
 	/// <c>Bullet_TickUpdate</c> (<c>00007f84</c>) (docs/es1/simulation/projectiles.md#flight--bullet_tickupdate-00007f84):
 	/// the first cell frame's step every interval <c>+6</c>; the age, ending past the lifetime <c>+2</c>, or in time with
-	/// <see cref="RealTimeLife"/>; then the sweep
+	/// <see cref="RealTimeLife"/> and in the expansion's build, as its <c>Bullet_TickUpdate</c> (<c>ES1XDBSIM 00009360</c>)
+	/// ages it (docs/es1/simulation/projectiles.md#the-expansions-gun-rounds), the rest of which is not ported; then the sweep
 	/// over the step <c>Math_IntegrateRateOverTick</c>(speed), slack <c>+4</c>, of the record's armor and shield, each
 	/// <c>Math_Q10Multiply</c>'d by the power when it is not 0, its splash factor and effects, with
 	/// <see cref="ShotKind"/>.
@@ -142,7 +144,7 @@ public sealed class Es1Bullet : Es1Projectile {
 		}
 
 		int lifetime = type?.Lifetime ?? 0;
-		if (RealTimeLife) {
+		if (tick.Globals.Build.IsExpansion || RealTimeLife) {
 			Age = (short)(Age + clock.IntegrateRateOverTick(AgeRate));
 			lifetime *= AgeRate;
 		} else {

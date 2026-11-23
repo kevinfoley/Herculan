@@ -103,6 +103,7 @@ tweak.es1_no_free_repair_level.display_name  No free repair level
 tweak.es1_no_free_repair_level.description  On the SYSTEM REPAIR screen, PROCEED keeps only the repairs you paid for with + and −. Retail repairs the item to the level the STATUS list shows, which after a + is one level more than you paid for.
 tweak.es1_real_time_round_life.display_name  Full cannon range
 tweak.es1_real_time_round_life.description  Rounds from the ATC20, ATC35, ATC50 and EMP fly the same distance at any frame rate: about 510 m for an autocannon and 360 m for an EMP. Retail counts a round's flight in frames, so on a fast computer its rounds stop short. An autocannon round there stops after about 130 m, and an EMP round after 90 m.
+tweak.es1_unnecessary_with_expansion  This tweak is not necessary when the expansion is installed.
 tweak.es1_es2_flyer_speed.display_name  Flyer speed matches Earthsiege 2
 tweak.es1_es2_flyer_speed.description  Flyers speed is limited to approximately 150 m a second, matching Earthsiege 2, and turning speed is limited as well. In retail, flyer speed/turning depends on framerate. Without this tweak they fly at around 240 m a second in HERCULAN.
 tweak.es1_drop_disabled_order_target.display_name  Squadmates stop shooting disabled HERCs

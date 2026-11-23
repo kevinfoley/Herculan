@@ -39,6 +39,13 @@ public sealed class Es1GameModule : IGameModule {
 	/// <summary>The install the run started on: a change of install in Settings starts the run again (<see cref="Es1ShellMenus"/>).</summary>
 	public string? ActiveInstall => _running;
 
+	/// <summary>
+	/// The build the running install runs, told once as it starts (<see cref="Es1Build.Of(string)"/>), or null with none
+	/// running: what a tweak the expansion makes unnecessary tests to grey itself (docs/herculan/plan-es1-expansion.md,
+	/// decision 5). The shell and the simulator are handed it and read their own copy.
+	/// </summary>
+	public static Es1Build? RunningBuild { get; private set; }
+
 	public string Usage => Es1Options.Usage;
 
 	public bool TryParseOption(string[] args, ref int i, List<string> errors) => _options.TryParse(args, ref i, errors);
@@ -79,6 +86,7 @@ public sealed class Es1GameModule : IGameModule {
 		string root = context.InstallRoot;
 		_running = root;
 		var build = Es1Build.Of(root);
+		RunningBuild = build;
 		Console.WriteLine($"{root} runs {build}.");
 		try {
 			if (context.Switched || !_options.RunsSimulator(common)) {
@@ -95,6 +103,7 @@ public sealed class Es1GameModule : IGameModule {
 				common.RecordTape, silent: common.SilentAudio, disc: disc);
 		} finally {
 			_running = null;
+			RunningBuild = null;
 		}
 	}
 }

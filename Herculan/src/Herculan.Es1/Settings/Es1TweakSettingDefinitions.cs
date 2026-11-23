@@ -17,6 +17,16 @@ public static class Es1TweakSettingDefinitions {
 	/// </summary>
 	public const string FileName = "es1-tweak-settings.json";
 
+	/// <summary>The reason a tweak the expansion makes unnecessary gives for being disabled (<see cref="ExpansionMakesUnnecessary"/>).</summary>
+	private const string ExpansionReasonKey = "tweak.es1_unnecessary_with_expansion";
+
+	/// <summary>
+	/// The test of a tweak the expansion's programs make unnecessary: whether the running install runs the expansion
+	/// (<see cref="Host.Es1GameModule.RunningBuild"/>). Such a tweak is disabled there and its code takes the expansion's
+	/// retail path whatever its value (docs/herculan/plan-es1-expansion.md, decision 5).
+	/// </summary>
+	private static bool ExpansionMakesUnnecessary() => Host.Es1GameModule.RunningBuild?.IsExpansion == true;
+
 	#region COSMETIC
 	/// <summary>
 	/// Map the textures of the HERCs, flyers and structures with perspective, in place of retail's row walk in screen
@@ -110,8 +120,10 @@ public static class Es1TweakSettingDefinitions {
 	/// invention.
 	/// <para>Defaults on, an exception to the retail-by-default rule, the user's choice (plan decision 33,
 	/// docs/herculan/plan-es1-first-mission.md#decisions). See <see cref="Projectiles.Es1Bullet.RealTimeLife"/>.</para>
+	/// <para>Disabled on an install that runs the expansion, whose gun rounds age in time (<see cref="ExpansionMakesUnnecessary"/>).</para>
 	/// </summary>
-	public static readonly TweakSettingDefinition<bool> RealTimeRoundLife = new("tweak.es1_real_time_round_life", TweakCategory.Functional, defaultValue: true, recommendedValue: true);
+	public static readonly TweakSettingDefinition<bool> RealTimeRoundLife = new("tweak.es1_real_time_round_life", TweakCategory.Functional, defaultValue: true, recommendedValue: true,
+		disabledWhen: ExpansionMakesUnnecessary, disabledReasonKey: ExpansionReasonKey);
 
 	/// <summary>
 	/// A flyer steps its type's speed along its nose per 40 ms rather than per tick, about Earthsiege 2's flyer speed at any

@@ -19,6 +19,9 @@ namespace Herculan.Engine.Menus;
 ///
 /// <para>It lists the settings the host offers, those the running game reads, less the hidden ones, and its preset
 /// buttons set those alone.</para>
+///
+/// <para>A setting the running game has disabled (<see cref="TweakSettingDefinition{T}.IsDisabled"/>) is drawn greyed,
+/// its tooltip its reason, and the presets leave its value as it is.</para>
 /// </summary>
 public sealed class TweaksMenu {
 	// In pixels on a 100% display (ScaledImGui.Scaled). The panel is never narrower than this, whatever its columns need.
@@ -151,6 +154,17 @@ public sealed class TweaksMenu {
 			ImGui.SeparatorText(_localization.GetStringOrKey(CategoryKey(category)));
 			foreach (var definition in settings) {
 				bool value = _settings.GetSettingValue(definition);
+				if (definition.IsDisabled) {
+					ImGui.BeginDisabled();
+					ImGui.Checkbox(DisplayName(definition), ref value);
+					ImGui.EndDisabled();
+					if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled)) {
+						ScaledImGui.Tooltip(_localization.GetStringOrKey(definition.DisabledReasonKey!));
+					}
+
+					continue;
+				}
+
 				if (ImGui.Checkbox(DisplayName(definition), ref value)) {
 					_settings.SetSettingValue(definition, value);
 				}
@@ -201,19 +215,19 @@ public sealed class TweaksMenu {
 	}
 
 	private void ApplyToAll(bool value) {
-		foreach (var definition in _offered.Where(d => !d.Hidden)) {
+		foreach (var definition in _offered.Where(d => !d.Hidden && !d.IsDisabled)) {
 			_settings.SetSettingValue(definition, value);
 		}
 	}
 
 	private void ApplyDefaults() {
-		foreach (var setting in _offered) {
+		foreach (var setting in _offered.Where(d => !d.IsDisabled)) {
 			_settings.SetSettingValue(setting, setting.DefaultValue);
 		}
 	}
 
 	private void ApplyRecommended() {
-		foreach (var setting in _offered) {
+		foreach (var setting in _offered.Where(d => !d.IsDisabled)) {
 			_settings.SetSettingValue(setting, setting.RecommendedValue);
 		}
 	}

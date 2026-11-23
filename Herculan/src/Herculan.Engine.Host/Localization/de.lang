@@ -101,6 +101,7 @@ tweak.es1_no_free_repair_level.display_name  Keine kostenlose Reparaturstufe
 tweak.es1_no_free_repair_level.description  Im Bildschirm SYSTEM REPAIR behält PROCEED nur die Reparaturen, die Sie mit + und − bezahlt haben. Das Originalspiel repariert das Teil bis zu der Stufe, die die Liste STATUS zeigt, und die ist nach einem + eine Stufe höher als bezahlt.
 tweak.es1_real_time_round_life.display_name  Volle Kanonenreichweite
 tweak.es1_real_time_round_life.description  Geschosse von ATC20, ATC35, ATC50 und EMP fliegen bei jeder Bildrate gleich weit: etwa 510 m bei einer Maschinenkanone und 360 m bei einer EMP. Das Originalspiel zählt den Flug eines Geschosses in Bildern, daher enden seine Geschosse auf einem schnellen Rechner zu früh. Ein Maschinenkanonengeschoss endet dort nach etwa 130 m, ein EMP-Geschoss nach 90 m.
+tweak.es1_unnecessary_with_expansion  Diese Optimierung ist nicht nötig, wenn die Erweiterung installiert ist.
 tweak.es1_es2_flyer_speed.display_name  Fliegertempo wie in Earthsiege 2
 tweak.es1_es2_flyer_speed.description  Flieger fliegen und wenden bei jeder Bildrate etwa so schnell wie in Earthsiege 2, mit rund 150 m pro Sekunde. Das Originalspiel bewegt und dreht einen Flieger in jedem Bild gleich weit, daher fliegen und wenden seine Flieger umso schneller, je schneller das Spiel läuft. Bei der Bildrate von HERCULAN flögen sie etwa 240 m pro Sekunde.
 tweak.es1_drop_disabled_order_target.display_name  Staffel beschießt keine kampfunfähigen HERCs mehr

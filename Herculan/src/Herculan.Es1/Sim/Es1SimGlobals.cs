@@ -12,6 +12,12 @@ public sealed class Es1SimGlobals {
 	public Es1SimClock Clock { get; } = new();
 
 	/// <summary>
+	/// The build the install runs (<see cref="Install.Es1Build"/>), which the host puts here before the first tick; the base
+	/// game's until then.
+	/// </summary>
+	public Install.Es1Build Build { get; set; } = Install.Es1Build.Base;
+
+	/// <summary>
 	/// The simulation's generator at <c>000b5bd4</c>, which <c>Main_StaticInit</c> (<c>00057414</c>) seeds with
 	/// <c>Math_RandomSeed</c> (<c>00063aa4</c>) from ES2's table and cursors, so it starts in the state ES2's port starts in
 	/// (docs/es1/simulation/fixed-point-math.md#helpers-that-match, docs/es1/simulation/main-loop.md#functions).

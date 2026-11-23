@@ -127,7 +127,7 @@ public static class Es1MissionHost {
 	/// <c>data\</c> files. Here a named mission's load writes those files, so the bundle is packed after that load, from the
 	/// mission's own files. Returns 1 when the tape cannot be opened for writing.</para>
 	/// </summary>
-	/// <param name="build">The build the install runs, whose limit the archives are mounted to.</param>
+	/// <param name="build">The build the install runs, whose limit the archives are mounted to and which the world's globals hold (<see cref="Es1SimGlobals.Build"/>).</param>
 	/// <param name="imguiFontPath">The font file for the menu bar's ImGui text (<see cref="FrontEndWindow"/>).</param>
 	/// <param name="menus">HERCULAN's menu bar and its windows over the mission. The window disposes of them once the mission has run.</param>
 	/// <param name="window">
@@ -252,6 +252,7 @@ public static class Es1MissionHost {
 			// off.
 			world = Es1World.Spawn(script, content, formations, flyerFormations);
 			world.Globals.Sound = sound;
+			world.Globals.Build = build;
 			views = world.LocalPlayer is { } machine ? Es1CockpitViews.Load(content, machine.Type.CockpitName) : null;
 			var scheme = views?.CockpitPalette is { } cockpit
 				? new Es1CockpitScheme(cockpit, world.LocalPlayer!.Type.Type)
