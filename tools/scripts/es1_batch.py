@@ -87,6 +87,8 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 SCRIPTS = REPO / "tools" / "scripts"
+# The binaries a batch or a part reads: base ES1's and the expansion's.
+ES1_BINARIES = ("ES1DBSIM", "ES1GO", "ES1ESCD", "ES1PLAYFLIC", "ES1XDBSIM", "ES1XGO", "ES1XESCD")
 ALLOWED = {
     "es2_naming.py": {"insert", "relink", "edit", "fixrefs", "apply"},
     "es2_stamp.py": {"stamp"},
@@ -824,7 +826,7 @@ def main():
     b.add_argument("--out", help="where to write the brief (default <scratch>/brief.md)")
     b.add_argument("--auto", action="store_true",
                    help="append the tools' leads: bounds, function counts, match candidates, docs naming the range")
-    b.add_argument("--binary", default="ES1DBSIM", choices=("ES1DBSIM", "ES1GO", "ES1ESCD", "ES1PLAYFLIC"),
+    b.add_argument("--binary", default="ES1DBSIM", choices=ES1_BINARIES,
                    help="the binary the batch reads: the range's, whose dumps the brief names and --auto reads (default ES1DBSIM)")
     pt = sub.add_parser("port", help="write a port subagent's brief from es1_port_brief.md")
     pt.add_argument("part", help="the part's name, M1")
@@ -833,7 +835,7 @@ def main():
     pt.add_argument("--notes", help="a file with the part's own section: context, the user's choices, ## Scope, and "
                                     "## Read first / ## Code / ## Limits / ## Report items to add to the template's")
     pt.add_argument("--budget", type=int, default=150, help="the tool-call budget (default 150)")
-    pt.add_argument("--binary", default="ES1DBSIM", choices=("ES1DBSIM", "ES1GO", "ES1ESCD", "ES1PLAYFLIC"),
+    pt.add_argument("--binary", default="ES1DBSIM", choices=ES1_BINARIES,
                     help="the binary the part ports from, whose dumps the brief names (default ES1DBSIM)")
     pt.add_argument("--out", help="where to write the brief (default <scratch>/brief.md)")
     for sp in (b, pt):
