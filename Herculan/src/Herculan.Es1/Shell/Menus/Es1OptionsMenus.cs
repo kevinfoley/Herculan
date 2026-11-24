@@ -209,7 +209,9 @@ public sealed class Es1PrefsMenu : Es1Menu {
 /// <summary>
 /// The battle-set picker's screen object, class <c>BattlesetAlert</c> (vtable <c>00081fa2</c>)
 /// (docs/es1/formats/bst-battle-sets.md#which-battle-set): screen 1330, BATTLESET, the list 1331 of the battle sets,
-/// CANCEL (1300) and ACCEPT. The list's arrows, 101 and 102, reach a handler that does nothing for them.
+/// CANCEL (1300) and ACCEPT. The list's arrows, 101 and 102, reach a handler that does nothing for them. The expansion's
+/// menu (docs/es1/formats/bst-battle-sets.md#the-expansion) is LOAD (100), TRANSFER (1340), DONE (1300), the list and its
+/// arrows, which its handler scrolls.
 /// </summary>
 public sealed class Es1BattlesetAlert : Es1Menu {
 	/// <summary>The screen and the menu, <c>dlg\menu1330.dlg</c>.</summary>
@@ -218,8 +220,17 @@ public sealed class Es1BattlesetAlert : Es1Menu {
 	/// <summary>The list of the battle sets.</summary>
 	public const short BattleSetList = 1331;
 
-	/// <summary>ACCEPT's id.</summary>
+	/// <summary>The expansion's lines of the list, <c>ES1XGO 00078cc8</c>: METALTECH: EARTHSIEGE and BATTLESET 2.</summary>
+	public static readonly short[] ExpansionLines = [0x13, 0x14, -1];
+
+	/// <summary>ACCEPT's id, the expansion's LOAD.</summary>
 	private const short Accept = 100;
+
+	/// <summary>The list's arrows, the icon buttons Up and Down.</summary>
+	private const short UpArrow = 101, DownArrow = 102;
+
+	/// <summary>The expansion's TRANSFER button, whose target is TRANSFER CAREER, menu 1340.</summary>
+	public const short TransferButton = 1340;
 
 	public Es1BattlesetAlert(Es1MenuContext context) : base(context) {
 	}
@@ -227,13 +238,18 @@ public sealed class Es1BattlesetAlert : Es1Menu {
 	/// <summary>
 	/// Slot <c>+8</c>, <c>BattleSetDialog_OnMessage</c> (<c>0002bb29</c>): for ACCEPT, the list's selected line (its slot
 	/// <c>+0x2c</c>, <see cref="Es1MTStrListBox.GetValue"/>) stored in the roster's battle set (<see cref="Es1CareerRoster.BattleSet"/>,
-	/// its word <c>+5</c>) and in <see cref="Es1ShellData.NewCareerBattleSet"/>, the word <c>0007fcec</c> a new career
+	/// its word <c>+5</c>) and in <see cref="Es1ShellData.SelectedBattleSet"/>, the word <c>0007fcec</c> a new career
 	/// takes; that battle set loaded (<see cref="Es1ShellData.LoadBattleSet"/>); and the target 1300, the options menu.
 	/// CANCEL's 1300 changes only the screen. The list is found with <c>DUIWindow_FindEnabledControlById</c>
 	/// (<see cref="Es1Menu.FindList"/>); with none, where retail reads the control the index −1 gives, the selection is
-	/// passed over, an engine guard.
+	/// passed over, an engine guard. The expansion's handler is <see cref="OnMessageExpansion"/>.
 	/// </summary>
 	public override void OnMessage(ref Es1MenuMessage message) {
+		if (Context.Data.Build.IsExpansion) {
+			OnMessageExpansion(ref message);
+			return;
+		}
+
 		if (message.Target != Accept) {
 			return;
 		}
@@ -241,11 +257,77 @@ public sealed class Es1BattlesetAlert : Es1Menu {
 		if (FindList(BattleSetList) is { } list) {
 			short battleSet = list.GetValue();
 			Context.Mission.Roster.BattleSet = battleSet;
-			Context.Data.NewCareerBattleSet = battleSet;
+			Context.Data.SelectedBattleSet = battleSet;
 			Context.Data.LoadBattleSet(Context.Content, battleSet);
 		}
 
 		message = message with { Target = Es1OptionsMenu.Screen };
+	}
+
+	/// <summary>
+	/// The expansion's slot <c>+8</c> (<c>ES1XGO 0002a874</c>), by the message's target, the four ids at <c>0007858c</c>.
+	/// LOAD: the list's selected line stored in <see cref="Es1ShellData.SelectedBattleSet"/>, the word <c>0009e5b8</c>;
+	/// that battle set loaded (<see cref="Es1ShellData.LoadBattleSet"/>), which takes the careers log and the single
+	/// missions' lists by the word; the shell's songs renamed for it (<see cref="Es1ShellData.LoadBattleSetSongs"/>);
+	/// <c>Career_Loaded</c> (<c>0007838e</c>, <see cref="Es1CareerRoster.Loaded"/>) cleared, so the career menu loads the
+	/// new log's career; TRANSFER's state set (<see cref="SetTransferState"/>); option 17 set to the word, every option
+	/// committed and the options saved (<see cref="Es1Preferences.ShellSave"/>); then, with the word not 0, in
+	/// <c>Shell_Mode</c> 1, battle set 1's log empty and battle set 0's not, the target <see cref="TransferButton"/>.
+	/// Otherwise the target stays 100, which names no screen, so the picker stays up. The arrows call the list's slots
+	/// <c>+0x1c</c> (<see cref="Es1MTStrListBox.SelectPrev"/>) and <c>+0x20</c> (<see cref="Es1MTStrListBox.SelectNext"/>);
+	/// DONE's 1300 changes only the screen. The list is found as the base game's handler finds it, with the same guard.
+	/// <para>PLACEHOLDER: TRANSFER CAREER, screen 1340, is not ported, and the shell's screen table here lacks it, so the
+	/// redirect leaves the picker up (docs/herculan/plan-es1-expansion.md, module 2 part D).</para>
+	/// </summary>
+	private void OnMessageExpansion(ref Es1MenuMessage message) {
+		switch (message.Target) {
+			case Accept:
+				if (FindList(BattleSetList) is not { } list) {
+					return;
+				}
+
+				var data = Context.Data;
+				data.SelectedBattleSet = list.GetValue();
+				data.LoadBattleSet(Context.Content, data.SelectedBattleSet);
+				data.LoadBattleSetSongs();
+				Context.Mission.Roster.Loaded = false;
+				if (Window is { } window) {
+					SetTransferState(window, data);
+				}
+
+				var preferences = Context.Preferences;
+				preferences.ShellSetOption(true, (byte)data.SelectedBattleSet, Es1Preferences.BattleSetOption);
+				preferences.ShellCommitAll(true);
+				preferences.ShellSave();
+				if (data.SelectedBattleSet != 0 && Context.Mission.Mode == 1 && data.CareerLogCount(1) == 0 && data.CareerLogCount(0) > 0) {
+					message = message with { Target = TransferButton };
+				}
+
+				break;
+			case UpArrow:
+				FindList(BattleSetList)?.SelectPrev();
+				break;
+			case DownArrow:
+				FindList(BattleSetList)?.SelectNext();
+				break;
+		}
+	}
+
+	/// <summary>
+	/// TRANSFER's state as the expansion's handler and <c>Menu_Open</c>'s case for 1330 (<c>ES1XGO 000368a5</c>) set it,
+	/// the control found in any state (<c>DUIWindow_FindControlById</c>): up (state 0) with
+	/// <see cref="Es1ShellData.SelectedBattleSet"/> not 0 and battle set 0's careers log holding an entry, inactive
+	/// (state 2) otherwise, and <i>changed</i> either way. With no such control, where retail indexes with −1, nothing
+	/// changes, an engine guard.
+	/// </summary>
+	public static void SetTransferState(Es1DUIWindow window, Es1ShellData data) {
+		short index = window.FindControlById(TransferButton);
+		if (index < 0) {
+			return;
+		}
+
+		window.Controls[index].State = data.SelectedBattleSet != 0 && data.CareerLogCount(0) != 0 ? Es1DUIControl.Up : Es1DUIControl.Inactive;
+		window.Controls[index].Changed = true;
 	}
 
 	/// <summary>Slot <c>+4</c>, the class's destructor: its vtable, then <c>Menu</c>'s, stored and the menu freed.</summary>

@@ -314,7 +314,7 @@ public static class Es1ShellHost {
 		/// <summary><c>Shell_Main</c> from its step 7 on (docs/es1/shell/startup.md#the-start-up), then the frame loop.</summary>
 		private IEnumerable<Es1ShellWait> Main(byte biosShiftFlags) {
 			// 7. FileNames_Load.
-			var data = Es1ShellData.LoadFileNames(_content, _tuning);
+			var data = Es1ShellData.LoadFileNames(_content, _tuning, _build);
 			data.Sound = _devices.Sound;
 			_devices.Sound.MusicOption = () => data.MusicOption;
 			_data = data;

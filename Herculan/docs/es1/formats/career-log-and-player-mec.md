@@ -51,6 +51,21 @@ So the shell adds at most one career between a load and the next, and a later ne
 
 `NAMES.LOG` is 2 bytes, a count of 0, so the load leaves no careers and the current entry −1.
 
+### The expansion's careers logs
+
+The expansion's shell keeps a careers log per battle set ([the expansion](bst-battle-sets.md#the-expansion)): battle set 0's at `ES1XGO 0008dbb0`, from `PSHELL2.VOL`'s `cfg\filename.bin` entry 13, `car\names.log`, and battle set 1's at `0008dbcc`, from entry 14, `bar\names.log`. The file is the base log's. The object is `0x1c` bytes: `+0` the path, `+0x11` the entries, `+0x15` the count, `+0x17` the current entry and `+0x19` the added byte. The load (`0001891c`), given the log and its path, keeps the path and reads as `CareerLog_Load`; the write (`000189e8`) is `CareerLog_Write`, its assert at `career.cpp` line `0x633`.
+
+`Shell_LoadData` (`0001fd00`) loads both logs, then sets the career menu's selected line of each, the words `0009e5b4` and `0009e5b6`, to its log's current entry, 0 when that is negative. Every change of the battle set word `0009e5b8` is followed by `00020084`, which makes the current log `0009e5b0` the log `0002005c` gives: battle set 0's for 0 and battle set 1's for 1. For any other word `0002005c` returns the word itself, and the shell reads a log at that address. The career menu, its DELETE (`00018e8c`, `CareerLog_Delete`'s twin) and `CareerLog_FindOrAdd`'s twin work on the current log with the selected line `0009e5b4`[word]. `Shell_Main`'s shutdown writes both logs (`0001389c`, `000138ab`).
+
+The expansion's `CareerLog_FindOrAdd` (`00018afc`) takes the log and the name, with no word, and differs from [the base one](#adding-a-career) in four ways:
+
+1. The name alone is matched, ignoring case, and an entry it fills gets the word 0.
+2. A new entry's paths are `CAR_`*n*`.CAR` and `CAR_`*n*`.MEC` behind the battle set's folder, the table `00076a44` of `car\` and `bar\`, joined by `00020100`. Entry 0 takes *n* 0. A later entry takes the least *n* from the count whose `.CAR` path is no entry's `+0x42`, compared byte for byte, so a base install's entries, whose paths begin `CAR\`, never equal one the expansion makes in `car\`.
+3. After it fills an entry it writes the log and loads it again, which clears the added byte: every new name gets an entry and files of its own, and the log on disk holds it at once.
+4. The match and the new entry also set `0009e5b4`[word].
+
+`Career_New`'s twin (`00016f0c`) and the career file are [module 2 part D's](../../herculan/plan-es1-expansion.md#modules) ([Open](#open)).
+
 ## The player file
 
 `PlayerMec_Write` (`0002299e`) deletes entry 4 of the file-name table, `data\player.mec`, opens it as a `FileRWStream` with no test that it opened, writes it with `PlayerMec_WriteEntries` (`00022a05`), closes it, saves the career record with `CareerRecord_SaveCurrent` (`00014f28`) and destroys the stream. `CareerRecord_SaveCurrent` writes a single mission's record to `car\sm_play.gam` (`SingleMission_SaveRecord`, `00014f54`, [the squad](msn-mission-file.md#the-squad)) and in mode 1 calls `Career_Save` (`000168b0`) with the roster and its current record ([saving](../shell/career.md#saving--career_save-000168b0)). `es2_xref.py` finds three calls to `PlayerMec_Write`: from `WarMapMenu_OnMessage` (`0002c057`), `ServiceBayMenu_OnMessage` (`0002d327`) and `MsnGen_LoadMission`.
@@ -147,6 +162,7 @@ The 66-byte blocks hold words such as 50, 64, 70, 75, 80 and 95. Read as the pla
 
 ## Open
 
+- **Open:** the expansion's `Career_New` (`ES1XGO 00016f0c`) and its career file, whose header and records are longer than the base game's.
 - **Open:** what reads `car\CAREER1.MEC`: the byte searches above find its name in no executable, and its entries match neither the player file's layout nor the hangar list's.
 - **Open:** what the careers-log entry's word `+0x40` is for: `Career_New` passes its second argument, which `es2_xref.py`'s one call of it, NEW's ACCEPT, gives as 0 ([starting a career](../shell/career.md#starting-a-career)), and the player file's first pilot word is that word in mode 1.
 - **Open:** whether an entry is ever written without a HERC record, which the simulator's read takes the next entry's words for: in a single mission it can when the player's machine has a type other than 0 to 7, a slot `sm_init.dat` does not fill, and in a career when a pilot's slot holds none. The record of the first group's first member holds type 1, 6 or 7 in 12 of the 14 single missions and takes a template's in `SM_ESC50.MSN` and `SM_SCT50.MSN`, whose candidates are not walked.

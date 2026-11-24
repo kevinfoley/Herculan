@@ -284,7 +284,7 @@ public sealed class Es1CareerRoster {
 	/// <summary>
 	/// <c>Career_New</c> (<c>000163ac</c>)(roster, <paramref name="word"/>, <paramref name="name"/>)
 	/// (docs/es1/shell/career.md#career_new): the careers-log entry <see cref="Es1ShellData.FindOrAdd"/> gives; the battle
-	/// set the word <c>0007fcec</c> (<see cref="Es1ShellData.NewCareerBattleSet"/>), <see cref="Current"/> and
+	/// set the word <c>0007fcec</c> (<see cref="Es1ShellData.SelectedBattleSet"/>), <see cref="Current"/> and
 	/// <see cref="Word9"/> 0, <see cref="Byte0"/> 1 and <see cref="Salvage"/> 60000; the name groups shuffled; stock 0 loaded
 	/// from <c>car\c_armory.dat</c> and the hangar from <c>car\car_init.dat</c>; then for each of the 41 records,
 	/// <c>CareerRecord_Init</c> in the mode (each zeroing <see cref="Es1ShellMission.Outcome"/>), the record
@@ -299,7 +299,7 @@ public sealed class Es1CareerRoster {
 	public void New(short word, string name) {
 		var entry = _data.FindOrAdd(word, name);
 		LogEntry = entry;
-		BattleSet = _data.NewCareerBattleSet;
+		BattleSet = _data.SelectedBattleSet;
 		Current = 0;
 		Word9 = 0;
 		Byte0 = 1;

@@ -150,8 +150,11 @@ public static class Es1TweakSettingDefinitions {
 	/// A new career is numbered by the least pair of career files no other career uses, gets its own careers-log entry
 	/// however many are made in one run of the shell, and is written to the log at once (plan decision 44,
 	/// docs/herculan/plan-es1-first-mission.md#decisions). See <see cref="Shell.Es1ShellData.FixCareerSaves"/>.
+	/// <para>Disabled on an install that runs the expansion, whose careers logs number, add and write a new career so
+	/// (<see cref="ExpansionMakesUnnecessary"/>).</para>
 	/// </summary>
-	public static readonly TweakSettingDefinition<bool> FixCareerSaves = new("tweak.es1_fix_career_saves", TweakCategory.Functional, defaultValue: false, recommendedValue: true);
+	public static readonly TweakSettingDefinition<bool> FixCareerSaves = new("tweak.es1_fix_career_saves", TweakCategory.Functional, defaultValue: false, recommendedValue: true,
+		disabledWhen: ExpansionMakesUnnecessary, disabledReasonKey: ExpansionReasonKey);
 
 	/// <summary>
 	/// NEXT MISSION > on a career at its end shows CAREER OVER rather than moving the career past its last campaign (plan

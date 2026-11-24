@@ -60,7 +60,8 @@ public static class Es1MenuBuild {
 	/// menu's values (<c>0003765c</c>, <c>0003766d</c>, <c>000376a0</c>, <c>0003767e</c>, <c>0003768f</c>, the lists at
 	/// <c>000811c4</c>, <c>000811cc</c>, <c>00081244</c>, <c>000811d4</c> and <c>000811dc</c>)
 	/// (docs/es1/shell/single-mission.md); 1331, the battle-set picker's list (<c>000376e4</c>, the list at
-	/// <c>000811e4</c>), the one line <c>0x13</c>, which names the retail battle set; and PREFERENCES' boxes
+	/// <c>000811e4</c>), the one line <c>0x13</c>, which names the retail battle set, and the expansion's
+	/// <see cref="Es1BattlesetAlert.ExpansionLines"/>, its selection <see cref="Es1ShellData.SelectedBattleSet"/>; and PREFERENCES' boxes
 	/// (docs/es1/shell/options.md#opening-it), 1314 and 1315 (<c>000376b1</c>) <see cref="Es1PrefsMenu.OffOnLines"/>,
 	/// 1316 (<c>000376c2</c>) <see cref="Es1PrefsMenu.DetailLines"/> and 1318 (<c>000376d3</c>)
 	/// <see cref="Es1PrefsMenu.SpeechLines"/>.
@@ -295,6 +296,9 @@ public static class Es1MenuBuild {
 			selected = context.Data.RadioOption;
 		} else if (record.Id is >= FirstParamsList and <= LastParamsList) {
 			selected = context.Data.MissionParams[record.Id - FirstParamsList];
+		} else if (record.Id == Es1BattlesetAlert.BattleSetList && context.Data.Build.IsExpansion) {
+			// ES1XGO 000376fa, of the expansion's 25 ids at 0007969c.
+			selected = context.Data.SelectedBattleSet;
 		} else if (record.Id == Es1CareerMenu.CareerList) {
 			selected = context.Data.SelectedEntry;
 		} else if (record.Id == Es1CareerRecordsMenu.BackupList) {
@@ -395,6 +399,10 @@ public static class Es1MenuBuild {
 
 		if (id == Es1CareerRecordsMenu.BackupList) {
 			return context.Mission.Roster.BackupListLines();
+		}
+
+		if (id == Es1BattlesetAlert.BattleSetList && context.Data.Build.IsExpansion) {
+			return LinesFromList(context.Data.Text, Es1BattlesetAlert.ExpansionLines);
 		}
 
 		if (WaTextLists.TryGetValue(id, out var numbers)) {
