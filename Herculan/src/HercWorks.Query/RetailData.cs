@@ -288,7 +288,7 @@ internal sealed class RetailData {
 	}
 
 	/// <summary>The first token of <c>DATA\drive.cfg</c>, resolved against the install; null when there is none.</summary>
-	private static string? DiscDirectory(string installRoot) {
+	internal static string? DiscDirectory(string installRoot) {
 		string path = CaseInsensitivePath.Combine(installRoot, "DATA", Drive.FileName);
 		if (!File.Exists(path) || new DriveTransformer().Parse(File.ReadAllBytes(path))?.Directory is not { } directory) {
 			return null;

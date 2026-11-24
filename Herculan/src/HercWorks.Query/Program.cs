@@ -372,12 +372,15 @@ internal static class Program {
 				numbers.Add(number);
 			}
 
-			if (MenuQuery.Run(data.InstallRoot, numbers) is not { } menus) {
-				return Fail($"No {RetailData.ArchiveFolder}\\{MenuQuery.ShellArchive} in {data.InstallRoot} or the directory its drive.cfg names.");
+			List<MenuQueryMenu> menus;
+			try {
+				menus = MenuQuery.Run(data.InstallRoot, numbers);
+			} catch (FileNotFoundException ex) {
+				return Fail(ex.Message);
 			}
 
 			if (numbers.Where(n => menus.All(m => m.Number != n)).Select(n => (int?)n).FirstOrDefault() is { } missingMenu) {
-				return Fail($"No menu {missingMenu}: {MenuQuery.ShellArchive} has no dlg\\MENU{missingMenu}.DLG or eng\\MENU{missingMenu}.BIN.");
+				return Fail($"No menu {missingMenu}: the shell's archives have no dlg\\MENU{missingMenu}.DLG or eng\\MENU{missingMenu}.BIN.");
 			}
 
 			if (json) {

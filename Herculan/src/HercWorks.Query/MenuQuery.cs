@@ -1,7 +1,7 @@
 using HercWorks.Core.Io.Transform.Common;
 using HercWorks.Core.Io.Transform.Shell;
 using HercWorks.Vol;
-using HercWorks.Vol.Io;
+using HercWorks.Core.Io;
 
 namespace HercWorks.Query;
 
@@ -19,19 +19,16 @@ internal sealed record MenuQueryMenu(int Number, IReadOnlyList<MenuRecordRow>? R
 /// <c>menu</c> over an ES1 install: each shell menu's <c>dlg\MENU&lt;n&gt;.DLG</c> records
 /// (docs/es1/formats/dlg-menu-dialogs.md#layout), each beside the line of <c>eng\MENU&lt;n&gt;.BIN</c> its position reads
 /// (docs/es1/formats/dlg-menu-dialogs.md#the-text). A menu with a <c>.BIN</c> and no <c>.DLG</c> is listed with its lines.
+/// Both files are the shell's: the copy in the archive of highest precedence among those the shell mounts
+/// (<see cref="VolumeGroup.Mount"/>), so the expansion's <c>PSHELL2.VOL</c> answers before <c>SHELL0.VOL</c>.
 /// </summary>
 internal static class MenuQuery {
-	public const string ShellArchive = "SHELL0.VOL";
-
-	/// <summary>The menus <paramref name="numbers"/> names (all when empty), in number order; null when the install has no <see cref="ShellArchive"/>.</summary>
-	public static List<MenuQueryMenu>? Run(string installRoot, IReadOnlyCollection<int> numbers) {
-		if (RetailData.FindArchive(installRoot, ShellArchive) is not { } path) {
-			return null;
-		}
-
-		var vol = VolFileReader.ParseVolFile(path);
-		var dialogs = MenuFiles(vol, "DLG", ".DLG");
-		var tables = MenuFiles(vol, "ENG", ".BIN");
+	/// <summary>The menus <paramref name="numbers"/> names (all when empty), in number order.</summary>
+	/// <exception cref="FileNotFoundException">The install has no archive the shell mounts.</exception>
+	public static List<MenuQueryMenu> Run(string installRoot, IReadOnlyCollection<int> numbers) {
+		var group = VolumeGroup.Mount(Voln.VshellProgram, installRoot, RetailData.DiscDirectory(installRoot));
+		var dialogs = MenuFiles(group, "DLG", ".DLG");
+		var tables = MenuFiles(group, "ENG", ".BIN");
 		var dlgReader = new Es1MenuDialogTransformer();
 		var binReader = new BinStringFileTransformer();
 		return dialogs.Keys.Union(tables.Keys)
@@ -87,14 +84,13 @@ internal static class MenuQuery {
 
 	private static string Line(string text) => $"\"{text.Replace("\n", "\\n")}\"";
 
-	/// <summary>The archive's <c>MENU&lt;n&gt;</c> files in <paramref name="folder"/> with <paramref name="extension"/>, by n.</summary>
-	private static Dictionary<int, byte[]> MenuFiles(Voln vol, string folder, string extension) {
+	/// <summary>The group's <c>MENU&lt;n&gt;</c> files in <paramref name="folder"/> with <paramref name="extension"/>, by n.</summary>
+	private static Dictionary<int, byte[]> MenuFiles(VolumeGroup group, string folder, string extension) {
 		var files = new Dictionary<int, byte[]>();
-		foreach (var e in RetailData.EntriesIn(vol, folder)) {
-			string name = e.FileName!.Trim();
+		foreach (string name in group.ListFolder(folder)) {
 			if (name.StartsWith("MENU", StringComparison.OrdinalIgnoreCase)
 					&& name.EndsWith(extension, StringComparison.OrdinalIgnoreCase)
-					&& int.TryParse(name[4..^extension.Length], out int n) && e.RawBytes is { } bytes) {
+					&& int.TryParse(name[4..^extension.Length], out int n) && group.Find(folder, name)?.RawBytes is { } bytes) {
 				files[n] = bytes;
 			}
 		}
