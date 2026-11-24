@@ -177,8 +177,9 @@ public sealed class Es1ShellDevices {
 		// 11's alone; Speech_ArchiveFound (0007e09c) from Speech_ArchivePresent and, when that is 0, option 2 set to 0 with
 		// Prefs_SetOption(1, 0, 2); and Input_CreateJoystickDevices (000087ff).
 		string prefsPath = Es1MissionFiles.DataPath(installRoot, "prefs.cfg");
-		var preferences = Es1Preferences.FromFile(File.Exists(prefsPath) ? File.ReadAllBytes(prefsPath) : null, prefsPath);
-		for (int option = 0; option < Es1Preferences.OptionCount; option++) {
+		var preferences = Es1Preferences.FromFile(File.Exists(prefsPath) ? File.ReadAllBytes(prefsPath) : null, prefsPath,
+			count: build.ShellOptionCount);
+		for (int option = 0; option < preferences.Count; option++) {
 			preferences.SetHandler(option, null);
 		}
 

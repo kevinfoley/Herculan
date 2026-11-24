@@ -109,7 +109,7 @@ public sealed record Es1MissionFiles(short[] Flags, Es1PlayerMec Player, Es1Scri
 		error = null;
 		return new Es1MissionFiles(flags, player, script) {
 			Preferences = Es1Preferences.Load(prefs, prefsPath,
-				Es1Preferences.VoiceArchiveExists(installRoot, currentFolder, build, language), demoMode, sound),
+				Es1Preferences.VoiceArchiveExists(installRoot, currentFolder, build, language), demoMode, sound, build),
 		};
 	}
 }

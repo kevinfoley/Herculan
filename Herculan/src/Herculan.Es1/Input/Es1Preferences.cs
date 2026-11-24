@@ -6,20 +6,27 @@ using Herculan.Es1.Sound;
 namespace Herculan.Es1.Input;
 
 /// <summary>
-/// The simulator's 17 preference options (docs/es1/simulation/preferences.md#the-option-array): <c>Prefs_Options</c>
+/// The simulator's preference options (docs/es1/simulation/preferences.md#the-option-array): <c>Prefs_Options</c>
 /// (<c>ES1DBSIM 000bd562</c>) as <c>Prefs_Load</c> (<c>0004a744</c>) reads them from <c>data\prefs.cfg</c>, all 0 when
 /// the file does not open, with its two copies, <c>Prefs_LoadedOptions</c> (<c>000bd574</c>) and
 /// <c>Prefs_PreviousOptions</c> (<c>000bd586</c>); the handler table <c>Prefs_HandlerTable</c> (<c>000bd598</c>); the
-/// writes the panels make through <c>Prefs_SetOption</c>; and the save back to the file. The shell keeps the same 17
-/// options with <c>ES1GO</c>'s own <c>Prefs_*</c> functions, the <c>Shell</c>-prefixed methods where they differ from the
-/// simulator's, its <c>Prefs_Committed</c> held as the load-time copy. The options the input read
-/// reads are named here; <see cref="Es1ControlsState"/> registers the handlers of options 8 and 10,
-/// <see cref="Es1PlayerInputReader"/> that of option 11, and this type those of options 0, 1, 2 and 6
-/// (docs/es1/simulation/input.md#the-preferences-start-up).
+/// writes the panels make through <c>Prefs_SetOption</c>; and the save back to the file. The shell keeps its options
+/// with <c>ES1GO</c>'s own <c>Prefs_*</c> functions, the <c>Shell</c>-prefixed methods where they differ from the
+/// simulator's, its <c>Prefs_Committed</c> held as the load-time copy. How many options each program keeps is the
+/// build's (<see cref="Es1Build.ShellOptionCount"/>, <see cref="Es1Build.SimulatorOptionCount"/>), and is
+/// <see cref="Count"/> here. The options the input read reads are named here; <see cref="Es1ControlsState"/> registers
+/// the handlers of options 8 and 10, <see cref="Es1PlayerInputReader"/> that of option 11, and this type those of
+/// options 0, 1, 2 and 6 (docs/es1/simulation/input.md#the-preferences-start-up).
 /// </summary>
 public sealed class Es1Preferences {
-	/// <summary>The number of option bytes <c>Prefs_Load</c> reads.</summary>
+	/// <summary>The number of option bytes the base game's <c>Prefs_Load</c> reads, in both programs; the expansion's keep more.</summary>
 	public const int OptionCount = 17;
+
+	/// <summary>
+	/// Option 17 of the expansion's programs (<c>ES1XGO 0009daa5</c>, <c>ES1XDBSIM 000c5117</c>): the battle set
+	/// (docs/es1/formats/bst-battle-sets.md#the-expansion).
+	/// </summary>
+	public const int BattleSetOption = 17;
 
 	/// <summary>Options 0 to 2 (<c>000bd562</c>–<c>000bd564</c>): MUSIC and SOUNDS, 0 off and 1 on, and RADIO, 0 to 2.</summary>
 	public const int MusicOption = 0, SoundsOption = 1, RadioOption = 2;
@@ -54,7 +61,7 @@ public sealed class Es1Preferences {
 	private readonly byte[] _options;
 	private readonly byte[] _loaded;
 	private readonly byte[] _previous;
-	private readonly Action<byte>?[] _handlers = new Action<byte>?[OptionCount];
+	private readonly Action<byte>?[] _handlers;
 
 	/// <summary>
 	/// <c>Prefs_Load</c>(1)'s copies: the options as read, and both copies made from them. The handlers this type owns are
@@ -64,6 +71,7 @@ public sealed class Es1Preferences {
 		_options = options;
 		_loaded = (byte[])options.Clone();
 		_previous = (byte[])options.Clone();
+		_handlers = new Action<byte>?[options.Length];
 		FilePath = path;
 		Sound = sound;
 		SetHandler(MusicOption, ApplyMusicOption);
@@ -96,20 +104,34 @@ public sealed class Es1Preferences {
 
 	/// <summary>
 	/// The options from the bytes of <c>data\prefs.cfg</c>, or all 0 for null, a file that does not open: the read of
-	/// <c>Prefs_Load</c> and its two copies. A file shorter than 17 bytes gives 0 for the bytes it lacks. No handler runs.
+	/// <c>Prefs_Load</c> and its two copies. A file shorter than <paramref name="count"/> bytes gives 0 for the bytes it
+	/// lacks, and a longer one's bytes past it are not read. No handler runs.
 	/// </summary>
+	/// <param name="file">The file's bytes, or null for a file that does not open.</param>
 	/// <param name="path">Where <see cref="SaveSelectedOptions"/> and <see cref="ShellSave"/> write, <c>data\prefs.cfg</c> in the install; none saves nothing.</param>
 	/// <param name="sound">The simulator's sound file, which options 0–2's handlers write (<see cref="Sound"/>).</param>
-	public static Es1Preferences FromFile(byte[]? file, string? path = null, Es1Sound? sound = null) {
-		var options = new byte[OptionCount];
+	/// <param name="count">How many options the program keeps, <see cref="Count"/>.</param>
+	public static Es1Preferences FromFile(byte[]? file, string? path = null, Es1Sound? sound = null, int count = OptionCount) {
+		var options = new byte[count];
 
-		// What FileRStream_Read leaves in the bytes past a short file's end is unread, so they read 0 here.
+		// What the base game's FileRStream_Read leaves in the bytes past a short file's end is unread, so they read 0
+		// here. The expansion's Prefs_Load zeroes the options before its read, so there a short read leaves them 0
+		// (docs/es1/shell/single-mission.md#the-expansions-options).
 		if (file != null) {
-			Array.Copy(file, options, Math.Min(file.Length, OptionCount));
+			Array.Copy(file, options, Math.Min(file.Length, count));
 		}
 
 		return new Es1Preferences(options, path, sound);
 	}
+
+	/// <summary>How many options this program keeps: 17, or the expansion's 18 in its shell and 22 in its simulator (<see cref="Es1Build"/>).</summary>
+	public int Count => _options.Length;
+
+	/// <summary>
+	/// Whether <see cref="SaveSelectedOptions"/> is the expansion's <c>Prefs_SaveSelectedOptions</c>
+	/// (<c>ES1XDBSIM 0004f92c</c>), which <see cref="Load"/> sets for the expansion's simulator.
+	/// </summary>
+	private bool _expansionSave;
 
 	/// <summary>
 	/// <c>Prefs_Init</c>'s steps on the options from <paramref name="file"/>, as far as this type keeps them
@@ -127,16 +149,22 @@ public sealed class Es1Preferences {
 	/// <param name="voiceArchivePresent">What <see cref="VoiceArchiveExists"/> answers for the install.</param>
 	/// <param name="demoMode"><c>DemoMode</c> (<c>000b5bd0</c>), which <c>-D</c> sets.</param>
 	/// <param name="sound">The simulator's sound file, which options 0–2's handlers write (<see cref="Sound"/>).</param>
+	/// <param name="build">
+	/// The build the install runs, which says how many options the simulator keeps (<see cref="Es1Build.SimulatorOptionCount"/>)
+	/// and which <c>Prefs_SaveSelectedOptions</c> it saves with; null for the base game's.
+	/// </param>
 	public static Es1Preferences Load(byte[]? file, string path, bool voiceArchivePresent, bool demoMode = false,
-			Es1Sound? sound = null) {
-		var preferences = FromFile(file, path, sound);
+			Es1Sound? sound = null, Es1Build? build = null) {
+		int count = (build ?? Es1Build.Base).SimulatorOptionCount;
+		var preferences = FromFile(file, path, sound, count);
+		preferences._expansionSave = build?.IsExpansion == true;
 		preferences.InitInProgress = true;
 		preferences.RunHandlers();
 		if (demoMode) {
-			var reloaded = FromFile(file);
-			Array.Copy(reloaded._options, preferences._options, OptionCount);
+			var reloaded = FromFile(file, count: count);
+			Array.Copy(reloaded._options, preferences._options, count);
 			preferences.RunHandlers();
-			Array.Copy(preferences._loaded, preferences._previous, OptionCount);
+			Array.Copy(preferences._loaded, preferences._previous, count);
 			foreach (int index in RevertedInDemo) {
 				preferences._options[index] = preferences._loaded[index];
 			}
@@ -156,7 +184,7 @@ public sealed class Es1Preferences {
 
 	/// <summary><c>Prefs_Load</c>'s pass after the read: each option's registered handler called with it.</summary>
 	private void RunHandlers() {
-		for (int index = 0; index < OptionCount; index++) {
+		for (int index = 0; index < Count; index++) {
 			_handlers[index]?.Invoke(_options[index]);
 		}
 	}
@@ -257,7 +285,7 @@ public sealed class Es1Preferences {
 	/// </summary>
 	public bool LowMemory => false;
 
-	/// <summary>Option <paramref name="index"/>, 0–16.</summary>
+	/// <summary>Option <paramref name="index"/>, 0 to <see cref="Count"/> − 1.</summary>
 	public byte this[int index] => _options[index];
 
 	/// <summary><c>Prefs_LoadedOptions</c>[<paramref name="index"/>]: the option as loaded or last committed.</summary>
@@ -358,7 +386,7 @@ public sealed class Es1Preferences {
 	/// </summary>
 	/// <param name="apply">Whether the option's handler is called.</param>
 	public void CommitOptions(bool apply) {
-		for (int index = 0; index < OptionCount; index++) {
+		for (int index = 0; index < Count; index++) {
 			if (_loaded[index] != _options[index]) {
 				if (apply) {
 					_handlers[index]?.Invoke(_options[index]);
@@ -410,6 +438,9 @@ public sealed class Es1Preferences {
 	/// <see cref="FilePath"/> read, the options <paramref name="indices"/> names copied over them, or all 17 options
 	/// taken when the file does not open; then the 17 written back when the file opens for writing. Bytes past a short
 	/// file's end read 0, as in <see cref="FromFile"/>. With no <see cref="FilePath"/> nothing is saved.
+	/// <para>The expansion's (<c>ES1XDBSIM 0004f92c</c>, docs/es1/simulation/preferences.md#the-expansions-options)
+	/// starts from the options and reads the file over them, so the bytes past a short file's end are the options', and
+	/// writes all <see cref="Count"/>.</para>
 	/// </summary>
 	/// <param name="indices">The indices of the options saved.</param>
 	public void SaveSelectedOptions(IReadOnlyList<int> indices) {
@@ -426,8 +457,8 @@ public sealed class Es1Preferences {
 		}
 
 		if (file != null) {
-			buffer = new byte[OptionCount];
-			Array.Copy(file, buffer, Math.Min(file.Length, OptionCount));
+			buffer = _expansionSave ? (byte[])_options.Clone() : new byte[Count];
+			Array.Copy(file, buffer, Math.Min(file.Length, Count));
 			foreach (int index in indices) {
 				buffer[index] = _options[index];
 			}
@@ -499,7 +530,7 @@ public sealed class Es1Preferences {
 	/// </summary>
 	/// <param name="apply">Whether the option's handler is called.</param>
 	public void ShellCommitAll(bool apply) {
-		for (int index = 0; index < OptionCount; index++) {
+		for (int index = 0; index < Count; index++) {
 			if (_loaded[index] != _options[index]) {
 				if (apply) {
 					_handlers[index]?.Invoke(_options[index]);
@@ -517,7 +548,7 @@ public sealed class Es1Preferences {
 	/// </summary>
 	/// <param name="apply">Whether the option's handler is called.</param>
 	public void ShellRevertAll(bool apply) {
-		for (int index = 0; index < OptionCount; index++) {
+		for (int index = 0; index < Count; index++) {
 			if (_options[index] != _loaded[index]) {
 				_options[index] = _loaded[index];
 				if (apply) {
@@ -529,8 +560,10 @@ public sealed class Es1Preferences {
 
 	/// <summary>
 	/// The shell's <c>Prefs_Save</c> (<c>ES1GO 00008267</c>) (docs/es1/shell/single-mission.md#the-mission-params-menu):
-	/// the 17 options written to <see cref="FilePath"/> when it opens for writing. Unlike
-	/// <see cref="SaveSelectedOptions"/> it does not read the file first. With no <see cref="FilePath"/> nothing is saved.
+	/// the 17 options written to <see cref="FilePath"/> when it opens for writing, and the expansion's 18 in its
+	/// <c>Prefs_Save</c> (<c>ES1XGO 00009af4</c>), which cuts a simulator's 22-byte file to 18
+	/// (docs/es1/shell/single-mission.md#the-expansions-options). Unlike <see cref="SaveSelectedOptions"/> it does not read
+	/// the file first. With no <see cref="FilePath"/> nothing is saved.
 	/// </summary>
 	public void ShellSave() {
 		if (FilePath == null) {

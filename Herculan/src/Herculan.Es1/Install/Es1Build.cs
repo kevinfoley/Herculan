@@ -23,15 +23,32 @@ public sealed class Es1Build {
 	public const string ExpansionArchiveName = "PZONES1.VOL";
 
 	/// <summary>The base game's programs, <c>ES1GO</c> and <c>ES1DBSIM</c>.</summary>
-	public static Es1Build Base { get; } = new(isExpansion: false, maxArchives: 10);
+	public static Es1Build Base { get; } = new(isExpansion: false, maxArchives: 10, shellOptionCount: 17, simulatorOptionCount: 17);
 
 	/// <summary>The expansion's programs, <c>ES1XGO</c> and <c>ES1XDBSIM</c>.</summary>
-	public static Es1Build Expansion { get; } = new(isExpansion: true, maxArchives: 30);
+	public static Es1Build Expansion { get; } = new(isExpansion: true, maxArchives: 30, shellOptionCount: 18, simulatorOptionCount: 22);
 
-	private Es1Build(bool isExpansion, int maxArchives) {
+	private Es1Build(bool isExpansion, int maxArchives, int shellOptionCount, int simulatorOptionCount) {
 		IsExpansion = isExpansion;
 		MaxArchives = maxArchives;
+		ShellOptionCount = shellOptionCount;
+		SimulatorOptionCount = simulatorOptionCount;
 	}
+
+	/// <summary>
+	/// The options the shell keeps, which its <c>Prefs_Load</c> reads from <c>data\prefs.cfg</c> and its <c>Prefs_Save</c>
+	/// writes: 17 in the base game's (<c>ES1GO 000081ca</c>, <c>00008267</c>) and 18 in the expansion's
+	/// (<c>ES1XGO 00009a54</c>, <c>00009af4</c>), whose option 17 is the battle set
+	/// (docs/es1/shell/single-mission.md#the-expansions-options).
+	/// </summary>
+	public int ShellOptionCount { get; }
+
+	/// <summary>
+	/// The options the simulator keeps, which its <c>Prefs_Load</c> reads and its <c>Prefs_SaveSelectedOptions</c> writes:
+	/// 17 in the base game's (<c>ES1DBSIM 0004a744</c>, <c>0004ab6c</c>) and 22 in the expansion's
+	/// (<c>ES1XDBSIM 0004f504</c>, <c>0004f92c</c>; docs/es1/simulation/preferences.md#the-expansions-options).
+	/// </summary>
+	public int SimulatorOptionCount { get; }
 
 	/// <summary>Whether this is <see cref="Expansion"/>.</summary>
 	public bool IsExpansion { get; }
