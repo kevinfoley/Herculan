@@ -149,16 +149,18 @@ public sealed class Es1ShellMission {
 	/// stock loaded from <c>car\s_armory.dat</c> (<see cref="Es1CareerRoster.LoadStock"/>); the path built
 	/// from <see cref="MissionKind"/>; the mission loaded in the mode-0 load, which writes <c>data\script.dat</c>,
 	/// <c>data\mission.var</c> and <c>data\player.mec</c> (<see cref="Es1SingleMission"/>); and the paths saved with
-	/// <see cref="WriteRestore"/>. A load that fails is reported and the restore still written, as retail writes it after
+	/// <see cref="WriteRestore"/>. The expansion's (<c>ES1XGO 00033aa0</c>) loads <c>s_armory.dat</c> from the battle
+	/// set's folder (<see cref="Es1ShellData.CareerFolder"/>), and its load reads <c>sm_init.dat</c> from that folder and
+	/// writes <c>sm_play.mec</c> and <c>sm_play.gam</c> to it. A load that fails is reported and the restore still written, as retail writes it after
 	/// a mission that does not parse; a path that is not built (no lists, or a list of no names, where retail reads past
 	/// its arrays) loads nothing, an engine guard.
 	/// </summary>
 	public void StartSingleMission() {
-		Roster.LoadStock("S_ARMORY.DAT");
+		Roster.LoadStock(_data.CareerFolder, "S_ARMORY.DAT");
 		if (BuildSingleMissionPath(MissionKind) is { } name && _data.Random is { } random) {
 			var p = _data.MissionParams;
 			var missionParams = new Es1MissionParams(p[0], p[1], p[2], p[3], p[4]);
-			if (Es1SingleMission.Start(_installRoot, _content, name, missionParams, random, Record, out string? error) is { } result) {
+			if (Es1SingleMission.Start(_installRoot, _content, name, missionParams, random, Record, _data.CareerFolder, out string? error) is { } result) {
 				// MsnGen_LoadMission stores header words 3 and 4 in 000aad5a and 000aad5c, and keeps the header, 000ab222 its word 4.
 				KeepLoad(result);
 				// CareerRecord_Init zeroes the outcome word 000aad58 with the record.
@@ -301,9 +303,9 @@ public sealed class Es1ShellMission {
 		}
 
 		try {
-			Es1SingleMission.SaveRecord(_installRoot, record);
+			Es1SingleMission.SaveRecord(_installRoot, _data.CareerFolder, record);
 		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
-			Console.Error.WriteLine($"car\\{Es1SingleMission.SavedRecordName} does not open for writing ({ex.Message}; career.cpp line 0x58 asserts here).");
+			Console.Error.WriteLine($"{_data.CareerFolder}\\{Es1SingleMission.SavedRecordName} does not open for writing ({ex.Message}; career.cpp asserts here).");
 		}
 	}
 
@@ -470,9 +472,9 @@ public sealed class Es1ShellMission {
 		var random = _data.Random;
 		var player = Es1MissionLoad.WritePlayerMec(record, hangar, bound => random?.Below(bound) ?? 0);
 		try {
-			Es1SingleMission.WritePlayerMec(_installRoot, player, record);
+			Es1SingleMission.WritePlayerMec(_installRoot, _data.CareerFolder, player, record);
 		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
-			Console.Error.WriteLine($"data\\{Es1MissionFiles.PlayerName} or car\\{Es1SingleMission.SavedRecordName} does not open for writing ({ex.Message}).");
+			Console.Error.WriteLine($"data\\{Es1MissionFiles.PlayerName} or {_data.CareerFolder}\\{Es1SingleMission.SavedRecordName} does not open for writing ({ex.Message}).");
 		}
 	}
 

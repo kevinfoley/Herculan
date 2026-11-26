@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+
 namespace Herculan.Es1.Shell.Menus;
 
 /// <summary>
@@ -238,12 +240,34 @@ public sealed class Es1NewCareerAlert : Es1Menu {
 	/// (<see cref="Es1ShellMission.Prepare"/>); the target 1490; <c>anm\esiege3.anm</c> to play after the next screen; and the
 	/// message box's kind 2. CANCEL (99) passes to <see cref="Es1ShellScreens.HandleMessage"/>'s <i>back</i>. Retail reads
 	/// the slot of whatever the index −1 gives when no box is found; here the name is then empty, an engine guard.
+	/// <para>The expansion's (<c>ES1XGO 00029d60</c>) sets no kind there, leaving it to screen 1490's case
+	/// (<c>00039544</c>), which sets kind 2 in both builds, and then plays battle set 1's opening
+	/// (<see cref="OnMessageWaiting"/>).</para>
 	/// </summary>
 	public override void OnMessage(ref Es1MenuMessage message) {
-		if (message.Target != Accept) {
-			return;
+		if (message.Target == Accept) {
+			AcceptCareer(ref message);
+		}
+	}
+
+	/// <summary>
+	/// <see cref="OnMessage"/>, then for ACCEPT in the expansion battle set 1's opening
+	/// (<see cref="Es1ShellScreens.PlayBattleSetOpening"/>), which waits.
+	/// </summary>
+	public override IEnumerable<Es1ShellWait> OnMessageWaiting(StrongBox<Es1MenuMessage> message) {
+		if (message.Value.Target != Accept) {
+			return [];
 		}
 
+		var value = message.Value;
+		AcceptCareer(ref value);
+		message.Value = value;
+		var data = Context.Data;
+		return data.Build.IsExpansion ? Context.Screens.PlayBattleSetOpening(data.SelectedBattleSet) : [];
+	}
+
+	/// <summary>ACCEPT's case, which <see cref="OnMessage"/> describes, up to the expansion's opening.</summary>
+	private void AcceptCareer(ref Es1MenuMessage message) {
 		string name = Window is { } window && window.FindEnabledControlById(NameBox) is var index and >= 0
 			&& window.Controls[index] is Es1MTEditBox box
 				? box.GetText()
@@ -254,7 +278,9 @@ public sealed class Es1NewCareerAlert : Es1Menu {
 		message = message with { Target = OpeningScreen };
 		Context.Screens.AnmName = MissionAnm;
 		Context.Screens.AnmMode = 1;
-		Context.Globals.MessageBox.SetKind(OpeningKind);
+		if (!Context.Data.Build.IsExpansion) {
+			Context.Globals.MessageBox.SetKind(OpeningKind);
+		}
 	}
 
 	/// <summary>Slot <c>+4</c>, the class's destructor: its vtable, then <c>Menu</c>'s, stored and the menu freed.</summary>

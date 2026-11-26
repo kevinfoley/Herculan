@@ -281,7 +281,8 @@ public sealed class Es1ArmingMenu : Es1Menu {
 	/// <c>car\sm_init.dat</c> (<c>00080da8</c>, through <c>Path_ApplyAltDrive</c>) with <c>Hangar_SaveFile</c>
 	/// (<see cref="Es1SingleMission.SaveHangar"/>) and the target 1501, otherwise the target 1700. Retail asserts at
 	/// <c>mechman.cpp</c> line <c>0x132</c> when the file does not open; here that is reported, and with no hangar nothing
-	/// is written, engine guards.
+	/// is written, engine guards. The expansion's (<c>ES1XGO 0002d0fd</c>) writes <c>sm_init.dat</c> in the battle set's
+	/// folder (<see cref="Es1ShellData.CareerFolder"/>).
 	/// </summary>
 	private short Finish() {
 		var mission = Context.Mission;
@@ -292,10 +293,11 @@ public sealed class Es1ArmingMenu : Es1Menu {
 		}
 
 		if (mission.Hangar is { } hangar) {
+			string folder = Context.Data.CareerFolder;
 			try {
-				Es1SingleMission.SaveHangar(mission.InstallRoot, Es1SingleMission.InitHangarName, hangar);
+				Es1SingleMission.SaveHangar(mission.InstallRoot, folder, Es1SingleMission.InitHangarName, hangar);
 			} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
-				Console.Error.WriteLine($"car\\{Es1SingleMission.InitHangarName} does not open for writing ({ex.Message}; mechman.cpp line 0x132 asserts here).");
+				Console.Error.WriteLine($"{folder}\\{Es1SingleMission.InitHangarName} does not open for writing ({ex.Message}; mechman.cpp line 0x132 asserts here).");
 			}
 		}
 

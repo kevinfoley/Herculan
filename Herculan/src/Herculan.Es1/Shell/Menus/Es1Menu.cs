@@ -212,11 +212,13 @@ public class Es1Menu {
 	/// then on page 2, and the window's box (its right − left by its bottom − top) added as dirty with delay 1; the
 	/// background freed; the active window cleared; the window destroyed, with <c>DUIWindow_Dtor</c> for the six menus at
 	/// <c>00081b90</c> and <c>MTWindow_Dtor</c> for the rest; and the full-screen render context made again for the scripts.
+	/// The expansion's (<c>ES1XGO 00037db8</c>) also puts the background back and adds the box only while
+	/// <see cref="Es1MenuGlobals.RestoresBackground"/> is set, and sets it after.
 	/// </summary>
 	public void Close() {
 		var globals = Context.Globals;
 		globals.InputReady = false;
-		if (Context.Screens.PageShown && Window is { } shown && SavedBackground is { } saved) {
+		if (Context.Screens.PageShown && globals.RestoresBackground && Window is { } shown && SavedBackground is { } saved) {
 			var display = Context.Display;
 			var canvas = new Es1PanelCanvas(display, Es1ShellScreens.FullScreen);
 			int keptDraw = display.DrawPage;
@@ -227,6 +229,7 @@ public class Es1Menu {
 			Context.Dirty.Add(shown.Rect.X0, shown.Rect.Y0, shown.Rect.X1 - shown.Rect.X0, shown.Rect.Y1 - shown.Rect.Y0, 1);
 		}
 
+		globals.RestoresBackground = true;
 		SavedBackground = null;
 		Es1DUIWindow.ClearActive(globals);
 		if (Window is { } window) {

@@ -24,7 +24,10 @@ namespace Herculan.Es1.Shell;
 /// <c>data\player.mec</c> deleted first (docs/es1/formats/career-log-and-player-mec.md#the-player-file).</para>
 /// </summary>
 public static class Es1SingleMission {
-	/// <summary>The folder of the shell's career files.</summary>
+	/// <summary>
+	/// The folder of the base game's career files, and of battle set 0's in the expansion; the shell's own loads take the
+	/// battle set's (<see cref="Es1ShellData.CareerFolder"/>).
+	/// </summary>
 	public const string CarFolder = "car";
 
 	/// <summary><c>car\sm_play.mec</c>, entry 10 of <c>cfg\filename.bin</c>: the hangar's slots 0 to 7.</summary>
@@ -33,8 +36,11 @@ public static class Es1SingleMission {
 	/// <summary><c>car\sm_play.gam</c>, entry 9: <c>SingleMission_Record</c>.</summary>
 	public const string SavedRecordName = "sm_play.gam";
 
-	/// <summary><paramref name="name"/> in the install's <c>car\</c>.</summary>
-	public static string CarPath(string installRoot, string name) => CaseInsensitivePath.Combine(installRoot, CarFolder, name);
+	/// <summary><paramref name="name"/> in the install's <paramref name="folder"/>.</summary>
+	/// <param name="installRoot">The install's root folder.</param>
+	/// <param name="folder">The career files' folder, <c>car</c> or <c>bar</c>.</param>
+	/// <param name="name">The file's name.</param>
+	public static string CarPath(string installRoot, string folder, string name) => CaseInsensitivePath.Combine(installRoot, folder, name);
 
 	/// <summary>
 	/// The shell's resources, from the archives its program mask mounts, as many as <paramref name="build"/>'s group holds:
@@ -62,25 +68,26 @@ public static class Es1SingleMission {
 			Es1ShellRandom random, out string? error) {
 		string prefsPath = Es1MissionFiles.DataPath(installRoot, "prefs.cfg");
 		var missionParams = Es1MissionParams.FromPrefs(File.Exists(prefsPath) ? File.ReadAllBytes(prefsPath) : null);
-		return Start(installRoot, shell, missionName, missionParams, random, null, out error);
+		return Start(installRoot, shell, missionName, missionParams, random, null, CarFolder, out error);
 	}
 
 	/// <summary>
 	/// <see cref="Start(string, GameContent, string, Es1ShellRandom, out string?)"/> with the MISSION PARAMS words
 	/// <paramref name="missionParams"/>, as the shell holds them from its start-up (<see cref="Es1ShellData.MissionParams"/>),
-	/// and <paramref name="record"/>, <c>SingleMission_Record</c> as the shell holds it, which the load sets up in place
-	/// (a new one when null).
+	/// <paramref name="record"/>, <c>SingleMission_Record</c> as the shell holds it, which the load sets up in place
+	/// (a new one when null), and <paramref name="folder"/>, the battle set's folder, which <c>sm_init.dat</c> is read from
+	/// and <c>sm_play.mec</c> and <c>sm_play.gam</c> are written to.
 	/// </summary>
 	public static Es1MissionLoadResult? Start(string installRoot, GameContent shell, string missionName,
-			Es1MissionParams missionParams, Es1ShellRandom random, Es1CareerRecord? record, out string? error) {
+			Es1MissionParams missionParams, Es1ShellRandom random, Es1CareerRecord? record, string folder, out string? error) {
 		string fileName = MissionFileName(missionName);
 		if (ReadMission(installRoot, shell, missionName, out error) is not { } mission) {
 			return null;
 		}
 
-		if (shell.Read(CarFolder, "SM_INIT.DAT") is not { } hangarBytes
+		if (shell.Read(folder, InitHangarName) is not { } hangarBytes
 				|| new Es1HercListTransformer().Parse(hangarBytes) is not Es1HercList hangar) {
-			error = "car\\sm_init.dat is missing or unreadable.";
+			error = $"{folder}\\{InitHangarName} is missing or unreadable.";
 			return null;
 		}
 
@@ -98,7 +105,7 @@ public static class Es1SingleMission {
 			return null;
 		}
 
-		Write(installRoot, result);
+		Write(installRoot, folder, result);
 		error = null;
 		return result;
 	}
@@ -123,19 +130,19 @@ public static class Es1SingleMission {
 		return mission;
 	}
 
-	/// <summary>Writes the load's files into the install's <c>data\</c> and <c>car\</c>, in the load's order.</summary>
-	public static void Write(string installRoot, Es1MissionLoadResult result) {
+	/// <summary>Writes the load's files into the install's <c>data\</c> and <paramref name="folder"/>, in the load's order.</summary>
+	public static void Write(string installRoot, string folder, Es1MissionLoadResult result) {
 		WriteDataFiles(installRoot, result);
 
 		// Step 9's step 5: Hangar_SaveFile (0002909c) through a FileRWStream. Retail asserts at severity 5 (mechman.cpp line
 		// 0x132) when the file does not open; here the exception reaches the caller as the other files' do.
-		Directory.CreateDirectory(CaseInsensitivePath.Combine(installRoot, CarFolder));
+		Directory.CreateDirectory(CaseInsensitivePath.Combine(installRoot, folder));
 		if (result.SavedHangar is { } saved) {
-			WriteOver(CarPath(installRoot, SavedHangarName), new Es1HercListTransformer().Write(saved)!);
+			WriteOver(CarPath(installRoot, folder, SavedHangarName), new Es1HercListTransformer().Write(saved)!);
 		}
 
 		// Step 10.
-		WritePlayerMec(installRoot, result.Player, result.Record);
+		WritePlayerMec(installRoot, folder, result.Player, result.Record);
 	}
 
 	/// <summary>
@@ -151,21 +158,22 @@ public static class Es1SingleMission {
 	/// <summary>
 	/// <c>PlayerMec_Write</c> (<c>0002299e</c>)'s files in <c>Shell_Mode</c> 0: <c>data\player.mec</c>
 	/// (<see cref="WritePlayerFile"/>), then <c>CareerRecord_SaveCurrent</c> (<c>00014f28</c>)'s
-	/// <see cref="SaveRecord"/>.
+	/// <see cref="SaveRecord"/> into <paramref name="folder"/>.
 	/// </summary>
-	public static void WritePlayerMec(string installRoot, Es1PlayerMec player, Es1CareerRecord record) {
+	public static void WritePlayerMec(string installRoot, string folder, Es1PlayerMec player, Es1CareerRecord record) {
 		WritePlayerFile(installRoot, player);
-		SaveRecord(installRoot, record);
+		SaveRecord(installRoot, folder, record);
 	}
 
 	/// <summary>
-	/// <c>SingleMission_SaveRecord</c> (<c>00014f54</c>): <paramref name="record"/> written to <c>car\sm_play.gam</c> through
-	/// a <c>FileWStream</c>. Retail asserts at <c>career.cpp</c> line <c>0x58</c> when the record's file does not open; here
-	/// the exception reaches the caller.
+	/// <c>SingleMission_SaveRecord</c> (<c>00014f54</c>, the expansion's <c>ES1XGO 00015380</c>): <paramref name="record"/>
+	/// written to <c>sm_play.gam</c> in <paramref name="folder"/> through a <c>FileWStream</c>. Retail asserts at
+	/// <c>career.cpp</c> line <c>0x58</c> (the expansion's <c>0x78</c>) when the record's file does not open; here the
+	/// exception reaches the caller.
 	/// </summary>
-	public static void SaveRecord(string installRoot, Es1CareerRecord record) {
-		Directory.CreateDirectory(CaseInsensitivePath.Combine(installRoot, CarFolder));
-		File.WriteAllBytes(CarPath(installRoot, SavedRecordName), new Es1CareerRecordTransformer().Write(record)!);
+	public static void SaveRecord(string installRoot, string folder, Es1CareerRecord record) {
+		Directory.CreateDirectory(CaseInsensitivePath.Combine(installRoot, folder));
+		File.WriteAllBytes(CarPath(installRoot, folder, SavedRecordName), new Es1CareerRecordTransformer().Write(record)!);
 	}
 
 	/// <summary>
@@ -178,18 +186,21 @@ public static class Es1SingleMission {
 		File.WriteAllBytes(playerPath, new Es1PlayerMecTransformer().Write(player)!);
 	}
 
-	/// <summary>The hangar file ARMING's DONE writes in a single mission, <c>car\sm_init.dat</c> (<c>00080da8</c>).</summary>
+	/// <summary>
+	/// The hangar file a single mission's load reads and ARMING's DONE writes, <c>sm_init.dat</c>: the base game's
+	/// <c>car\sm_init.dat</c> (<c>00080da8</c>), the expansion's in the battle set's folder.
+	/// </summary>
 	public const string InitHangarName = "sm_init.dat";
 
 	/// <summary>
-	/// <c>Hangar_SaveFile</c> (<c>0002909c</c>)(<c>car\</c><paramref name="name"/>) in <c>Shell_Mode</c> 0: <paramref name="hangar"/>
+	/// <c>Hangar_SaveFile</c> (<c>0002909c</c>)(<paramref name="folder"/>, <paramref name="name"/>) in <c>Shell_Mode</c> 0: <paramref name="hangar"/>
 	/// as <c>Hangar_Write</c> writes it (<see cref="Es1Hangar.SingleMissionSave"/>) through a <c>FileRWStream</c>. Retail
 	/// asserts at severity 5 (<c>mechman.cpp</c> line <c>0x132</c>) when the file does not open; here the exception reaches
 	/// the caller.
 	/// </summary>
-	public static void SaveHangar(string installRoot, string name, Es1Hangar hangar) {
-		Directory.CreateDirectory(CaseInsensitivePath.Combine(installRoot, CarFolder));
-		WriteOver(CarPath(installRoot, name), new Es1HercListTransformer().Write(hangar.SingleMissionSave())!);
+	public static void SaveHangar(string installRoot, string folder, string name, Es1Hangar hangar) {
+		Directory.CreateDirectory(CaseInsensitivePath.Combine(installRoot, folder));
+		WriteOver(CarPath(installRoot, folder, name), new Es1HercListTransformer().Write(hangar.SingleMissionSave())!);
 	}
 
 	/// <summary><paramref name="bytes"/> written over <paramref name="path"/> from its start, its tail past them kept, as a <c>FileRWStream</c> writes.</summary>

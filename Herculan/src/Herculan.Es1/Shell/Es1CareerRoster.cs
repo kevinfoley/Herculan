@@ -332,7 +332,9 @@ public sealed class Es1CareerRoster {
 		Func<short, int> below = bound => _data.Random?.Below(bound) ?? 0;
 		ShuffleNameGroups(below);
 
-		LoadStock("C_ARMORY.DAT");
+		// PLACEHOLDER: the expansion's Career_New (ES1XGO 00016f0c) reads both files from the battle set's folder; part D's
+		// (docs/herculan/plan-es1-expansion.md#modules).
+		LoadStock(Es1SingleMission.CarFolder, "C_ARMORY.DAT");
 		var hangar = Es1Hangar.Read(ReadShellFile(Es1SingleMission.CarFolder, "CAR_INIT.DAT", new Es1HercListTransformer()) ?? new Es1HercList());
 		_mission.Hangar = hangar;
 		var tech = ReadShellFile("bst", _mission.Mode == 1 ? "TECH_0.DAT" : "TECH_SNG.DAT", new Es1TechFileTransformer()) ?? new Es1TechFile();
@@ -727,12 +729,15 @@ public sealed class Es1CareerRoster {
 	}
 
 	/// <summary>
-	/// <c>Inventory_LoadFile</c> (<c>00027e02</c>)(the stock the dword <c>000aad62</c> points to, <c>car\</c><paramref name="name"/>)
-	/// (docs/es1/formats/car-hercs-and-stock.md#the-weapon-stock): the file read into stock 0 (<see cref="Es1WeaponStock.Read"/>).
-	/// A file that is missing or does not read is reported and read as no records, so the stock is left empty, an engine guard.
+	/// <c>Inventory_LoadFile</c> (<c>00027e02</c>)(the stock the dword <c>000aad62</c> points to,
+	/// <paramref name="folder"/>\<paramref name="name"/>) (docs/es1/formats/car-hercs-and-stock.md#the-weapon-stock): the
+	/// file read into stock 0 (<see cref="Es1WeaponStock.Read"/>). A file that is missing or does not read is reported and
+	/// read as no records, so the stock is left empty, an engine guard.
 	/// </summary>
-	public void LoadStock(string name) =>
-		Stocks[0].Read(ReadShellFile(Es1SingleMission.CarFolder, name, new Es1InventoryTransformer()) ?? new Es1Inventory());
+	/// <param name="folder">The folder: the base game's <c>car</c>, or the battle set's (<see cref="Es1ShellData.CareerFolder"/>).</param>
+	/// <param name="name">The file's name.</param>
+	public void LoadStock(string folder, string name) =>
+		Stocks[0].Read(ReadShellFile(folder, name, new Es1InventoryTransformer()) ?? new Es1Inventory());
 
 	/// <summary>A starting file from the shell's archives through <paramref name="transformer"/>; none, reported, when it is missing or does not read.</summary>
 	private T? ReadShellFile<T>(string folder, string name, HercWorks.Core.Io.Transform.ByteTransformer<T> transformer) where T : class {

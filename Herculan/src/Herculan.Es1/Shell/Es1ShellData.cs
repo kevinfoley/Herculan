@@ -33,7 +33,28 @@ public sealed class Es1ShellData {
 	/// The expansion's folders of each battle set's career files, <c>ES1XGO 00076a44</c>: <c>car\</c> and <c>bar\</c>, which
 	/// <c>00020100</c> puts before a file's name (docs/es1/formats/career-log-and-player-mec.md#the-expansions-careers-logs).
 	/// </summary>
-	private static readonly string[] CareerFolders = ["car\\", "bar\\"];
+	private static readonly string[] CareerFolders = ["car", "bar"];
+
+	/// <summary>
+	/// The folder of the battle set's career and single-mission files: <c>car</c> in the base game, whose paths name it;
+	/// in the expansion <see cref="CareerFolders"/>[<see cref="SelectedBattleSet"/>], which the expansion's
+	/// <c>SingleMission_SaveRecord</c> (<c>ES1XGO 00015380</c>), <c>SingleMission_RestoreRecord</c> (<c>00015404</c>),
+	/// <c>Hangar_ReloadSelectedLoadout</c> (<c>00027b98</c>), ARMING's DONE (<c>0002d107</c>), <c>MsnGen_LoadMission</c>
+	/// (<c>00032fc1</c>, <c>000331e1</c>) and <c>SingleMission_Start</c> (<c>00033aa0</c>) put their files in with
+	/// <c>00020100</c> (docs/es1/formats/bst-battle-sets.md#the-expansion). Retail reads past the two-entry table for a word
+	/// outside 0 and 1; here such a word gets <c>car</c>, an engine guard.
+	/// </summary>
+	public string CareerFolder => CareerFolders[LogIndex ?? 0];
+
+	/// <summary>
+	/// The file-name table's entry <paramref name="entry"/> as the shell opens a battle set's file by it: the base game's
+	/// entry as it stands, which names <c>car\</c>; the expansion's, a bare name, put in <see cref="CareerFolder"/> with
+	/// <c>00020100</c>. None without the table or the entry.
+	/// </summary>
+	/// <param name="entry">The entry, 9 <c>sm_play.gam</c> or 10 <c>sm_play.mec</c>.</param>
+	/// <returns>The path relative to the shell's folder, or null.</returns>
+	public string? BattleSetFileName(int entry) =>
+		FileNames is { } names && entry >= 0 && entry < names.Length ? Build.IsExpansion ? $"{CareerFolder}\\{names[entry]}" : names[entry] : null;
 
 	/// <summary>
 	/// The 14 font slots <c>000aacc6</c>–<c>000aacfa</c>: each <c>dfn\</c> font in <c>Shell_LoadData</c>'s order, the
@@ -629,7 +650,7 @@ public sealed class Es1ShellData {
 		}
 
 		var log = _careerLogs[logIndex] ??= new Es1CareerLog();
-		string folder = CareerFolders[logIndex];
+		string folder = CareerFolders[logIndex] + "\\";
 		var entries = log.Entries;
 		short index;
 		if (entries.Length == 0) {

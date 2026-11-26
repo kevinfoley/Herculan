@@ -18,7 +18,7 @@ namespace Herculan.Es1.Shell;
 /// </summary>
 public sealed class Es1ShellDevices {
 	/// <summary>The codes <c>KeyQueue_Subscriber</c> is given, the NUL-terminated bytes at <c>00082914</c>: <c>Del</c>, <c>Esc</c>, <c>Q</c>, <c>X</c>, <c>C</c>, <c>Insert</c>, <c>F1</c>–<c>F3</c>.</summary>
-	private static readonly byte[] QueueCodes = [0x53, 0x01, 0x10, 0x2d, 0x2e, 0x52, 0x3b, 0x3c, 0x3d];
+	internal static readonly byte[] QueueCodes = [0x53, 0x01, 0x10, 0x2d, 0x2e, 0x52, 0x3b, 0x3c, 0x3d];
 
 	/// <summary>The codes <c>Shell_NavKeySubscriber</c> is given, the NUL-terminated bytes at <c>0007e7f0</c>: <c>Tab</c>, <c>Enter</c> and <c>Enter</c>'s release.</summary>
 	internal static readonly byte[] NavKeyCodes = [0x0f, 0x1c, 0x9c];

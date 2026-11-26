@@ -65,7 +65,7 @@ public sealed class Es1ShellResults {
 		if (mission.Mode == 1) {
 			mission.Roster.LoadCurrent();
 		} else {
-			RestoreRecord(mission, installRoot);
+			RestoreRecord(mission, installRoot, data.CareerFolder);
 		}
 
 		var record = mission.CurrentRecord!;
@@ -127,23 +127,25 @@ public sealed class Es1ShellResults {
 	/// (<see cref="Es1CareerRecordTransformer"/>), then <c>car\sm_play.mec</c> loaded into the hangar with
 	/// <c>Hangar_LoadFile</c> (<see cref="Es1Hangar.Read"/>). Retail asserts at <c>career.cpp</c> line <c>0x61</c> when the
 	/// record's file does not open, and reads the hangar from whatever its stream gives; here a file that is missing or
-	/// does not read is reported and leaves the record as it was, or a new one, and the hangar empty, engine guards.
+	/// does not read is reported and leaves the record as it was, or a new one, and the hangar empty, engine guards. The
+	/// expansion's (<c>ES1XGO 00015404</c>, its assert at line <c>0x81</c>) reads both files from <paramref name="folder"/>,
+	/// the battle set's (<see cref="Es1ShellData.CareerFolder"/>).
 	/// </summary>
-	private static void RestoreRecord(Es1ShellMission mission, string installRoot) {
-		string recordPath = Es1SingleMission.CarPath(installRoot, Es1SingleMission.SavedRecordName);
+	private static void RestoreRecord(Es1ShellMission mission, string installRoot, string folder) {
+		string recordPath = Es1SingleMission.CarPath(installRoot, folder, Es1SingleMission.SavedRecordName);
 		try {
 			mission.Record = new Es1CareerRecordTransformer().Parse(File.ReadAllBytes(recordPath)) ?? mission.Record;
 		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException) {
-			Console.Error.WriteLine($"car\\{Es1SingleMission.SavedRecordName} does not read ({ex.Message}; career.cpp line 0x61 asserts here).");
+			Console.Error.WriteLine($"{folder}\\{Es1SingleMission.SavedRecordName} does not read ({ex.Message}; career.cpp asserts here).");
 		}
 
 		mission.Record ??= new Es1CareerRecord();
-		string hangarPath = Es1SingleMission.CarPath(installRoot, Es1SingleMission.SavedHangarName);
+		string hangarPath = Es1SingleMission.CarPath(installRoot, folder, Es1SingleMission.SavedHangarName);
 		Es1HercList? list = null;
 		try {
 			list = new Es1HercListTransformer().Parse(File.ReadAllBytes(hangarPath));
 		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException) {
-			Console.Error.WriteLine($"car\\{Es1SingleMission.SavedHangarName} does not read ({ex.Message}); the hangar is left empty.");
+			Console.Error.WriteLine($"{folder}\\{Es1SingleMission.SavedHangarName} does not read ({ex.Message}); the hangar is left empty.");
 		}
 
 		mission.Hangar = Es1Hangar.Read(list ?? new Es1HercList());

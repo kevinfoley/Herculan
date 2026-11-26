@@ -736,14 +736,16 @@ public sealed class Es1HangarBay {
 	/// nothing in <c>Shell_Mode</c> 1; otherwise the file-name table's entry 10, <c>car\sm_play.mec</c>, through
 	/// <c>Path_ApplyAltDrive</c>, opened as a <c>FileRStream</c> and read with <see cref="RefitSelectedFrom"/>.
 	/// <c>es2_xref.py</c> finds no caller (repair-and-build.md's Open). Retail reads a file that does not open from the
-	/// failed stream; with no table, no entry or a file that does not read nothing is done here, an engine guard.
+	/// failed stream; with no table, no entry or a file that does not read nothing is done here, an engine guard. The
+	/// expansion's (<c>ES1XGO 00027b98</c>) puts the entry in the battle set's folder
+	/// (<see cref="Es1ShellData.BattleSetFileName"/>).
 	/// </summary>
 	public void ReloadSelectedLoadout() {
-		if (_mission.Mode == 1 || _data.FileNames is not { } names || SavedHangarEntry >= names.Length) {
+		if (_mission.Mode == 1 || _data.BattleSetFileName(SavedHangarEntry) is not { } name) {
 			return;
 		}
 
-		string path = Es1ShellData.InstallPath(_mission.InstallRoot, names[SavedHangarEntry]);
+		string path = Es1ShellData.InstallPath(_mission.InstallRoot, name);
 		if (File.Exists(path) && new Es1HercListTransformer().Parse(File.ReadAllBytes(path)) is { } list) {
 			RefitSelectedFrom(list);
 		}

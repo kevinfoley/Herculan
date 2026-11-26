@@ -887,6 +887,109 @@ public sealed class Es1ShellScreens {
 		scripts.SetPathPrefix(ScriptFolder);
 	}
 
+	/// <summary>
+	/// The frame and the poll <see cref="HandleMessage"/> was given, which a waiting handler's scripts run with
+	/// (<see cref="PlayBattleSetOpening"/>); none outside a handler's run.
+	/// </summary>
+	private (Func<IEnumerable<Es1ShellWait>> PresentFrame, Func<Es1LiveBlock> PollDeviceBlock)? _handlerFrame;
+
+	/// <summary>The expansion's <c>Shell_Language</c> (<see cref="Es1ShellSwitches.Language"/>), which the host sets; English until then.</summary>
+	public GameLanguage Language { get; set; } = GameLanguage.English;
+
+	/// <summary>The music name battle set 1's opening renames, and the track it plays: <c>res32\text.hmp</c>.</summary>
+	private const short OpeningTrack = 14;
+
+	/// <summary>The colour battle set 1's opening fills the screen with before its <c>.ANM</c>.</summary>
+	private const byte OpeningFill = 0x1f;
+
+	/// <summary>
+	/// The expansion's <c>000290bc</c> (docs/es1/formats/bst-battle-sets.md#the-expansion), battle set 1's opening, which the
+	/// expansion's new-career ACCEPT runs after setting <see cref="AnmName"/> and <see cref="AnmMode"/> 1
+	/// (<see cref="Es1NewCareerAlert"/>). Nothing for battle set 0. Otherwise:
+	/// <list type="number">
+	/// <item>the cursor taken off (the raster slot <c>0007e708</c>, the base game's <c>0008662c</c>);</item>
+	/// <item>with a keyboard, <c>Shell_NavKeySubscriber</c> and <c>Shell_ScanKeySubscriber</c> removed and the queue's
+	/// codes (<c>0007a7b4</c>, <see cref="Es1ShellDevices.QueueCodes"/>) taken from <c>KeyQueue_Subscriber</c>;</item>
+	/// <item>the full-screen rect <c>0008d980</c>, which the expansion's <c>Shell_LoadData</c> sets to the display's, filled
+	/// and outlined in colour <c>0x1f</c>, on the draw page with <c>00045a7c</c> and on page 2 (the word <c>00077c08</c>)
+	/// with <c>00045aec</c>, which sets the display's draw page for the call and puts it back;</item>
+	/// <item><c>Anm_Play</c>(1, <c>0xb</c>, <see cref="AnmName"/>), and <see cref="AnmMode"/> 0, so screen 1490 does not
+	/// play it again;</item>
+	/// <item>with a sound manager, its name 14 renamed <c>res32\text.hmp</c> (<c>SoundManager_SetSampleName</c>), and
+	/// <c>ShellMusic_Play</c>(14);</item>
+	/// <item>by <see cref="Language"/>, <c>intro1</c>–<c>3.ttm</c>, <c>fr_itxt1</c>–<c>3.ttm</c> or <c>gr_itxt1</c>–<c>3.ttm</c>
+	/// (<see cref="PlayTtm"/>), in the prefix the main menu left, <c>res32\</c>; <c>ShellMusic_Stop</c>;</item>
+	/// <item><c>fmi_int.ttm</c>;</item>
+	/// <item><c>Shell_ScanKeySubscriber</c> and <c>Shell_NavKeySubscriber</c> added for their codes and the queue's codes
+	/// given back; and <see cref="Es1MenuGlobals.RestoresBackground"/> cleared, so the alert's <c>Menu_Close</c> does not
+	/// put its background back over the last frame.</item>
+	/// </list>
+	/// Retail plays <c>fmi_int.ttm</c> at step 7 when <c>Shell_PlayIntro</c> (<c>00077c42</c>) or the low-memory byte
+	/// <c>00077c41</c> (set when the heap is below 3,700,000 bytes, which this engine's never is) is set.
+	/// <para>PLACEHOLDER: with <c>Shell_PlayIntro</c> clear (<c>-A</c>) retail plays <c>flic\mi_int1.dfl</c> through its
+	/// linked-in flic player (<c>0000033c</c>(<c>0x43</c>, <c>0x29f630</c>, the name)) and <c>fmi_int.ttm</c> only when
+	/// that answers 0; that player is unported (docs/herculan/plan-es1-expansion.md#modules), so <c>fmi_int.ttm</c> plays
+	/// here.</para>
+	/// <para>Retail runs it inside the handler, whose frame and poll are <see cref="HandleMessage"/>'s; outside a handler's
+	/// run there are none, and nothing plays, an engine guard.</para>
+	/// </summary>
+	/// <param name="battleSet">The battle-set word <c>0009e5b8</c> (<see cref="Es1ShellData.SelectedBattleSet"/>).</param>
+	public IEnumerable<Es1ShellWait> PlayBattleSetOpening(short battleSet) {
+		if (battleSet == 0 || _handlerFrame is not var (presentFrame, pollDeviceBlock)) {
+			yield break;
+		}
+
+		var display = _devices.Display;
+		display.Cursor.Hide();
+		var keyboard = Globals.Keyboard;
+		if (keyboard != null) {
+			keyboard.RemoveSubscriber(_devices.NavKeySubscriber);
+			keyboard.RemoveSubscriber(Globals.ScanKeySubscriber);
+			keyboard.RemoveSubscriberCodes(keyboard.QueueSubscriber, Es1ShellDevices.QueueCodes);
+		}
+
+		// 00045a7c fills with its second colour and outlines with its first (brush modes 0 and 4); over the full-screen rect in
+		// one colour that is the whole page in that colour.
+		display.ClearPage(display.DrawPage, OpeningFill);
+		display.ClearPage(Es1ShellBackdrop.BackgroundPage, OpeningFill);
+		foreach (var wait in PlayAnm(OpenSound)) {
+			yield return wait;
+		}
+
+		AnmMode = 0;
+		_devices.Sound.Manager?.SetSampleName(OpeningTrack, @"res32\text.hmp");
+		foreach (var wait in _devices.Sound.PlayMusic(OpeningTrack)) {
+			yield return wait;
+		}
+
+		string[] scripts = Language switch {
+			GameLanguage.French => ["fr_itxt1.ttm", "fr_itxt2.ttm", "fr_itxt3.ttm"],
+			GameLanguage.German => ["gr_itxt1.ttm", "gr_itxt2.ttm", "gr_itxt3.ttm"],
+			_ => ["intro1.ttm", "intro2.ttm", "intro3.ttm"],
+		};
+		foreach (string name in scripts) {
+			foreach (var wait in PlayTtm(name, presentFrame, pollDeviceBlock)) {
+				yield return wait;
+			}
+		}
+
+		foreach (var wait in _devices.Sound.StopMusic()) {
+			yield return wait;
+		}
+
+		foreach (var wait in PlayTtm("fmi_int.ttm", presentFrame, pollDeviceBlock)) {
+			yield return wait;
+		}
+
+		if (keyboard != null) {
+			keyboard.AddSubscriber(Globals.ScanKeySubscriber, Es1MTEditBox.ScanKeyCodes);
+			keyboard.AddSubscriber(_devices.NavKeySubscriber, Es1ShellDevices.NavKeyCodes);
+			keyboard.AddSubscriberCodes(keyboard.QueueSubscriber, Es1ShellDevices.QueueCodes);
+		}
+
+		Globals.RestoresBackground = false;
+	}
+
 	/// <summary>The screen that puts up a mission's opening message, 1499, which INSTANT ACTION > and SINGLE MISSION's BRIEFING > post.</summary>
 	private const short MessageScreen = 1499;
 
@@ -925,10 +1028,12 @@ public sealed class Es1ShellScreens {
 
 		if (CurrentMenu is { } handler) {
 			var box = new StrongBox<Es1MenuMessage>(message);
+			_handlerFrame = (presentFrame, pollDeviceBlock);
 			foreach (var wait in handler.OnMessageWaiting(box)) {
 				yield return wait;
 			}
 
+			_handlerFrame = null;
 			message = box.Value;
 		}
 
