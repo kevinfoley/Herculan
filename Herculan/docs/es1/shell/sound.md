@@ -30,6 +30,15 @@ It sets no hearing range. `Shell_ShutdownDevices` destroys the click and then th
 
 A 0 dword at `ES1GO 00082910` ends the table. `SHELL0.VOL` holds all 20 files, the placeholders `RES32\XXXXXXXX.SFX` and `RES32\XXXXXXXX.RAW` 804 bytes each, so `SoundManager_SetSampleNames` takes every name, `+0x502` is 19, and the click's index 9 passes `SoundManager_CreateObject`'s test.
 
+## The expansion's manager
+
+The expansion's `ShellSound_Init` (`ES1XGO 00041490`) reads `resource.cfg` and makes the manager as the base's does, with four differences:
+
+- it calls `SoundManager_LoadDrivers` (`ES1XGO 0003dd6c`) with a second argument, the string `sos\` at `ES1XGO 0007a87b` ([Open](#open));
+- it sets the memory limit to −1 (`SoundManager_SetMemoryLimit`, `ES1XGO 0003eedc`);
+- it gives the manager the 22 names at `ES1XGO 0007a758`, ended by a 0 dword at `0007a7b0`: the base's 20, then 20 `res32\echo.hmp` and 21 `res32\tau.hmp`, the songs of battle set 1's first two campaigns' opening lines ([the kinds](message-box.md#the-kinds)), both in `PSHELL2.VOL`;
+- it makes the click with `SoundManager_CreateObject`(manager, 2, 1, 9), into `ES1XGO 00077c38`, and does not load it ([Open](#open)).
+
 ## The click
 
 **Every button of the front end clicks the same sound, `res32\button.sfx`, while the click is switched on.** A menu's text or bitmap button stops `ShellSound_ButtonSound` when it plays and plays it again, while `Shell_SoundOption` is set ([drawing a control](menu-controls.md#drawing-a-control)). The buttons of the shell's copy of the simulator's panels ([the panel base](options.md#the-panel-base--alertpanel_ctorbase-0000222d)) click through `Widget_ClickSoundAlertCopy` (`ES1GO 00008954`), slot `+0xc` of their mixin tables `ES1GO 0007da66` and `0007dac2`: while option 1 of `Prefs_Options` (`ES1GO 000aa24e`) is set it calls `ShellSound_PlayClick` (`ES1GO 0004dde4`)(`0x11`), which plays `ShellSound_ButtonSound` through its slot `+0x10` for row `0x11`, with no stop first, and does nothing for any other row. The simulator's original plays the catalog's row `0x11` instead ([the gadget bases](../simulation/cockpit-widgets.md#the-gadget-bases)).
@@ -37,3 +46,8 @@ A 0 dword at `ES1GO 00082910` ends the table. `SHELL0.VOL` holds all 20 files, t
 ## The speech archive
 
 `Speech_ArchivePresent` (`ES1GO 000087ce`) returns 1 when `vol\speech.vol`, the `.RAW` lines' archive, opens; `es2_xref` finds its one call, from the shell's `Prefs_Init` (`ES1GO 00008920`), which keeps the answer in `Speech_ArchiveFound` (`ES1GO 0007e09c`) and sets option 2 to 0 when it is 0.
+
+## Open
+
+- **Unported:** [the expansion's manager](#the-expansions-manager) other than its 22 names: the memory limit, the click's priority and its missing load.
+- **Open:** what the expansion's `SoundManager_LoadDrivers` does with its second argument, `sos\`, and whether the expansion's click, made and not loaded, plays when a button clicks.

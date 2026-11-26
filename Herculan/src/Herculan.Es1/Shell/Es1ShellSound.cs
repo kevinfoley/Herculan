@@ -64,6 +64,13 @@ public sealed class Es1ShellSound {
 		@"res32\rubble.hmp", @"res32\ice.hmp", @"res32\desert.hmp", @"res32\volcano.hmp", @"res32\losing.hmp",
 	];
 
+	/// <summary>
+	/// The 22 names the expansion's <c>ShellSound_Init</c> (<c>ES1XGO 00041490</c>) gives the manager, the table at
+	/// <c>0007a758</c>: <see cref="Names"/>, then <c>res32\echo.hmp</c> and <c>res32\tau.hmp</c>, battle set 1's opening
+	/// tracks, which <c>PSHELL2.VOL</c> adds.
+	/// </summary>
+	public static readonly string[] ExpansionNames = [.. Names, @"res32\echo.hmp", @"res32\tau.hmp"];
+
 	/// <summary><c>ShellSound_Manager</c> (<c>00082768</c>): none until <see cref="Init"/> makes one, under <c>-X</c>, and with a digital device 0.</summary>
 	public Es1SoundManager? Manager { get; private set; }
 
@@ -78,12 +85,18 @@ public sealed class Es1ShellSound {
 	/// not read, <see cref="MasterVolume"/>, <see cref="MemoryLimit"/>, <see cref="Names"/>, and the click made with
 	/// <see cref="Es1SoundManager.CreateObject"/>(2, 0, <see cref="ButtonIndex"/>) and loaded. It sets no hearing range.
 	/// A click not made is not loaded, an engine guard where retail loads through a null object.
+	/// <para>The expansion's names are <see cref="ExpansionNames"/>; its other differences are unported
+	/// (docs/es1/shell/sound.md#the-expansions-manager).</para>
 	/// </summary>
+	/// <param name="installRoot">The install, whose <c>resource.cfg</c> is read.</param>
+	/// <param name="debugMode"><c>Shell_DebugMode</c>, <c>-X</c>.</param>
 	/// <param name="read">The shell's volumes' reader, (folder, file name) to a file's bytes, which the manager reads through.</param>
+	/// <param name="backend">The host's audio device the manager plays through.</param>
 	/// <param name="timer">The shell's PC timer, which the manager's drivers put the songs' tick on.</param>
+	/// <param name="expansion">Whether the expansion's shell runs.</param>
 	/// <exception cref="Es1FatalAssertException"><c>resource.cfg</c> does not open.</exception>
 	public void Init(string installRoot, bool debugMode, Func<string, string, byte[]?> read, IAudioBackend backend,
-			Es1SimClock timer) {
+			Es1SimClock timer, bool expansion) {
 		if (debugMode) {
 			return;
 		}
@@ -103,7 +116,7 @@ public sealed class Es1ShellSound {
 		manager.LoadDrivers();
 		manager.SetMasterVolume(MasterVolume);
 		manager.SetMemoryLimit(MemoryLimit);
-		manager.SetSampleNames(Names);
+		manager.SetSampleNames(expansion ? ExpansionNames : Names);
 		ButtonSound = manager.CreateObject(2, 0, ButtonIndex);
 		ButtonSound?.LoadSample();
 	}

@@ -37,6 +37,26 @@ public sealed class Es1LipSyncPlayer {
 		"D3_FILES.DAT", "T0_FILES.DAT", "T1_FILES.DAT", "G0_FILES.DAT",
 	];
 
+	/// <summary>
+	/// The expansion's fifteen lip-sync lists at <c>ES1XGO 0007a578</c>: the base's eight <c>C</c> and <c>D</c> lists, then
+	/// <c>C4_FILES.DAT</c> and <c>D4_FILES.DAT</c>, which <c>PSHELL2.VOL</c> adds, the base's <c>T0</c>, <c>T1</c> and
+	/// <c>G0</c> lists, <c>G0_GFILE.DAT</c> and <c>G1_FILES.DAT</c>.
+	/// </summary>
+	private static readonly string[] ExpansionListNames = [
+		"C0_FILES.DAT", "D0_FILES.DAT", "C1_FILES.DAT", "D1_FILES.DAT", "C2_FILES.DAT", "D2_FILES.DAT", "C3_FILES.DAT",
+		"D3_FILES.DAT", "C4_FILES.DAT", "D4_FILES.DAT", "T0_FILES.DAT", "T1_FILES.DAT", "G0_FILES.DAT", "G0_GFILE.DAT",
+		"G1_FILES.DAT",
+	];
+
+	/// <summary>The expansion's lists for selector 3, kind 2's: battle set 0's <c>G0_FILES.DAT</c> and every other's <c>G1_FILES.DAT</c>.</summary>
+	private const int ExpansionOpeningList = 12, ExpansionBattleSetOpeningList = 14;
+
+	/// <summary>
+	/// The shell's shared data, whose build and battle set the expansion's <see cref="PlayEntry"/> chooses the list by;
+	/// none before <see cref="Es1ShellScreens.OpenFirstScreen"/> hands it here, read then as the base game's.
+	/// </summary>
+	public Es1ShellData? Data { get; set; }
+
 	/// <summary><c>maybe_SncList_Init</c>'s timer count: every second interrupt, 60 a second.</summary>
 	private const int TimerCount = 2;
 
@@ -134,7 +154,10 @@ public sealed class Es1LipSyncPlayer {
 	/// <paramref name="a"/> for <paramref name="b"/> 1, <paramref name="a"/> + 8 for 2, 10 for 3 and 0 otherwise loaded
 	/// (<see cref="LoadList"/>); and line <paramref name="line"/>'s first name, its lip-sync script, loaded
 	/// (<see cref="LoadScript"/>). Retail reads the lines without a bounds test; a line the list does not hold, or a list
-	/// index past the eleven, loads no script here, an engine guard.
+	/// index past the table, loads no script here, an engine guard.
+	/// <para>The expansion's <c>000406c4</c> reads <see cref="ExpansionListNames"/>: the list <paramref name="a"/> for
+	/// <paramref name="b"/> 1, <paramref name="a"/> + 10 for 2, for 3 <see cref="ExpansionOpeningList"/> in battle set 0
+	/// (the word <c>0009e5b8</c>) and <see cref="ExpansionBattleSetOpeningList"/> in any other, and 0 otherwise.</para>
 	/// </summary>
 	/// <param name="a">The base list number.</param>
 	/// <param name="b">The list selector, 1 to 3.</param>
@@ -146,14 +169,19 @@ public sealed class Es1LipSyncPlayer {
 			}
 		}
 
-		int list = b switch {
-			1 => a,
-			2 => a + 8,
-			3 => 10,
+		bool expansion = Data is { Build.IsExpansion: true };
+		string[] lists = expansion ? ExpansionListNames : ListNames;
+		int list = (b, expansion) switch {
+			(1, _) => a,
+			(2, false) => a + 8,
+			(2, true) => a + 10,
+			(3, false) => 10,
+			// PLACEHOLDER (part E): in battle set 0 under -G the expansion reads list 13, G0_GFILE.DAT.
+			(3, true) => Data is { SelectedBattleSet: 0 } ? ExpansionOpeningList : ExpansionBattleSetOpeningList,
 			_ => 0,
 		};
-		if (list >= 0 && list < ListNames.Length) {
-			foreach (var wait in LoadList(ListNames[list])) {
+		if (list >= 0 && list < lists.Length) {
+			foreach (var wait in LoadList(lists[list])) {
 				yield return wait;
 			}
 		}

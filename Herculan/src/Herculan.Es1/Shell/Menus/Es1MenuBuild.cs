@@ -28,6 +28,13 @@ public static class Es1MenuBuild {
 	/// <summary>The other four ids at <c>0008196c</c>, whose text comes from the current career record.</summary>
 	private static readonly short[] CareerTextIds = [ReleaseLabel, ReleaseArticleLabel, ReleaseNameLabel, 1223];
 
+	/// <summary>
+	/// The line the expansion's <c>Menu_BuildFromDlg</c> (<c>ES1XGO 00037104</c>) gives the career menu's window, id 1200,
+	/// when the word <c>0009e5b8</c> is above 0, in place of the record's own: <c>eng\menu1200.bin</c> line 10, BATTLESET
+	/// CAREER, which <c>PSHELL2.VOL</c>'s copy adds. Its ids at <c>00079600</c> are the base's five and 1200.
+	/// </summary>
+	private const short BattleSetCareerLine = 10;
+
 	/// <summary>The options menu and its RETURN button, whose text <c>Shell_ReturnScreen</c> picks (docs/es1/shell/main-menu.md#the-return-screen).</summary>
 	private const short OptionsMenu = 1300, ReturnButton = 100;
 
@@ -120,6 +127,9 @@ public static class Es1MenuBuild {
 					text = context.Mission.Roster.SaveSlotText();
 				} else if (Array.IndexOf(CareerTextIds, record.Id) >= 0) {
 					text = TechReleaseText(context, table, record.Id);
+				} else if (record.Id == Es1CareerMenu.Screen && context.Data.Build.IsExpansion && context.Data.SelectedBattleSet > 0) {
+					// ES1XGO 000374bf, the sixth of the expansion's ids at 00079600.
+					text = Line(table, BattleSetCareerLine);
 				} else {
 					text = Line(table, i);
 				}

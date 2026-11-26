@@ -46,6 +46,20 @@ public sealed class Es1MessageBox {
 		48, 49, 50, 51, 52, 53, 54, -1, 0, 0, 0,
 	];
 
+	/// <summary>
+	/// The expansion's table at <c>ES1XGO 00079098</c>, which it reads in place of <see cref="OpeningLines"/> outside battle
+	/// set 0: by campaign, a row of 23 words, the lines of <c>eng\G1_text.bin</c> kind 2 shows in turn, ended by −1. Its
+	/// battle set 0 table, <c>00078fe8</c>, holds <see cref="OpeningLines"/>' words.
+	/// </summary>
+	private static readonly short[] ExpansionOpeningLines = [
+		0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, -1,
+		22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+		33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, -1, 0, 0, 0, 0, 0, 0, 0, 0,
+	];
+
+	/// <summary>The words each campaign's row of <see cref="ExpansionOpeningLines"/> holds, <c>0x2e</c> bytes.</summary>
+	private const int ExpansionOpeningRow = 23;
+
 	/// <summary>The table at <c>000814d8</c>: by campaign, the music track kind 2 starts, less <c>0xf</c>.</summary>
 	private static readonly short[] OpeningTracks = [0, 1, 1, 2, 2, 3, 3, 3];
 
@@ -53,11 +67,26 @@ public sealed class Es1MessageBox {
 	private const short OpeningTrackBase = 0xf;
 
 	/// <summary>
+	/// The expansion's table at <c>ES1XGO 00078fe0</c>, which it reads in place of <see cref="OpeningTracks"/> outside
+	/// battle set 0: by campaign, the music track kind 2 starts, <c>res32\echo.hmp</c>, <c>res32\tau.hmp</c> and
+	/// <c>res32\volcano.hmp</c> (<see cref="Es1ShellSound.ExpansionNames"/>). Its battle set 0 table, <c>00078fd0</c>, holds
+	/// <see cref="OpeningTracks"/>' words with <see cref="OpeningTrackBase"/> added, and is read with nothing added.
+	/// </summary>
+	private static readonly short[] ExpansionOpeningTracks = [20, 21, 18];
+
+	/// <summary>
 	/// The script <see cref="Answer"/> plays after a campaign's last opening line, by the campaign: <c>a_camni.ttm</c> for 0,
 	/// <c>d_camni.ttm</c> for 1 and 2, <c>b_camni.ttm</c> for 3 and 4 and <c>g_camni.ttm</c> for 5 to 7.
 	/// </summary>
 	private static readonly string[] OpeningScripts = ["a_camni.ttm", "d_camni.ttm", "d_camni.ttm", "b_camni.ttm", "b_camni.ttm",
 		"g_camni.ttm", "g_camni.ttm", "g_camni.ttm"];
+
+	/// <summary>
+	/// The scripts the expansion's <c>MessageBox_Answer</c> (<c>ES1XGO 000355a8</c>) plays in place of
+	/// <see cref="OpeningScripts"/> outside battle set 0, by the campaign: <c>e_camni.ttm</c> for 0, <c>t_camni.ttm</c> for
+	/// 1 and <c>g_camni.ttm</c> for 2. Its battle set 0 names are <see cref="OpeningScripts"/>.
+	/// </summary>
+	private static readonly string[] ExpansionOpeningScripts = ["e_camni.ttm", "t_camni.ttm", "g_camni.ttm"];
 
 	/// <summary>
 	/// The words <c>0008159c</c>, <c>0008159e</c> and <c>000815a0</c>, −1 in the image: the lines of <c>eng\T1_text.bin</c>
@@ -94,8 +123,17 @@ public sealed class Es1MessageBox {
 	/// <summary>The text <c>NONE</c> at <c>000815a2</c>, which kind 7 compares the new technology's text with.</summary>
 	private const string NoTechnology = "NONE";
 
+	/// <summary>
+	/// The expansion's kind 7 second line for a mission that lost one HERC (<c>ES1XGO 00034e5d</c>), "Looks like it was
+	/// pretty rough out there.", which is also the last of the scratched band's run.
+	/// </summary>
+	private const short OneLossLine = 0x12;
+
 	/// <summary>The salvage above which kind 7's best band takes <see cref="SalvageLine"/>, compared unsigned.</summary>
 	private const uint SalvageThreshold = 20000;
+
+	/// <summary>The expansion's threshold in place of <see cref="SalvageThreshold"/> in battle set 1 (<c>ES1XGO 00034eff</c>), compared unsigned.</summary>
+	private const uint ExpansionSalvageThreshold = 100000;
 
 	private readonly Es1MenuGlobals _globals;
 	private readonly Es1ShellDialog _dialog;
@@ -131,12 +169,51 @@ public sealed class Es1MessageBox {
 	private short Campaign => _mission.Roster.CurrentRecord.Campaign;
 
 	/// <summary>
-	/// The word of <see cref="OpeningLines"/> at <see cref="Campaign"/> × 11 + <see cref="LineStep"/>. Retail reads past the
-	/// table for a campaign outside 0 to 7; here that reads −1, an engine guard.
+	/// The battle set the expansion's message box reads its tables by, the word <c>0009e5b8</c>
+	/// (<see cref="Es1ShellData.SelectedBattleSet"/>); 0 for the base game, which has one.
+	/// </summary>
+	private short BattleSet => _data.Build.IsExpansion ? _data.SelectedBattleSet : (short)0;
+
+	/// <summary>
+	/// The word of <see cref="OpeningLines"/> at <see cref="Campaign"/> × 11 + <see cref="LineStep"/>; outside battle set 0,
+	/// the expansion's <c>00034d24</c> reads <see cref="ExpansionOpeningLines"/> at <see cref="Campaign"/> × 23 +
+	/// <see cref="LineStep"/>. Retail reads past either table for a campaign it has no row for; here that reads −1, an engine
+	/// guard.
 	/// </summary>
 	private short OpeningLine() {
-		int index = Campaign * OpeningRow + LineStep;
-		return Campaign is >= 0 and < 8 && index >= 0 && index < OpeningLines.Length ? OpeningLines[index] : (short)-1;
+		short campaign = Campaign;
+		if (BattleSet != 0) {
+			int expansionIndex = campaign * ExpansionOpeningRow + LineStep;
+			return campaign is >= 0 and < 3 && expansionIndex >= 0 && expansionIndex < ExpansionOpeningLines.Length
+				? ExpansionOpeningLines[expansionIndex]
+				: (short)-1;
+		}
+
+		int index = campaign * OpeningRow + LineStep;
+		return campaign is >= 0 and < 8 && index >= 0 && index < OpeningLines.Length ? OpeningLines[index] : (short)-1;
+	}
+
+	/// <summary>
+	/// The music track kind 2 starts for <paramref name="campaign"/>: <see cref="OpeningTracks"/>' word +
+	/// <see cref="OpeningTrackBase"/>, or <see cref="ExpansionOpeningTracks"/>' outside battle set 0. Retail reads past
+	/// either table for a campaign it has no word for; here there is no track then, an engine guard.
+	/// </summary>
+	private short? OpeningTrack(short campaign) {
+		if (BattleSet != 0) {
+			return campaign >= 0 && campaign < ExpansionOpeningTracks.Length ? ExpansionOpeningTracks[campaign] : null;
+		}
+
+		return campaign >= 0 && campaign < OpeningTracks.Length ? (short)(OpeningTracks[campaign] + OpeningTrackBase) : null;
+	}
+
+	/// <summary>
+	/// The script played after <paramref name="campaign"/>'s last opening line: <see cref="OpeningScripts"/>' name, or
+	/// <see cref="ExpansionOpeningScripts"/>' outside battle set 0. Retail plays a name it never wrote for a campaign with
+	/// no name; here there is none, an engine guard.
+	/// </summary>
+	private string? OpeningScript(short campaign) {
+		string[] scripts = BattleSet != 0 ? ExpansionOpeningScripts : OpeningScripts;
+		return campaign >= 0 && campaign < scripts.Length ? scripts[campaign] : null;
 	}
 
 	/// <summary><c>Shell_MessageBox</c> (<c>0009b010</c>).</summary>
@@ -184,17 +261,16 @@ public sealed class Es1MessageBox {
 				break;
 			}
 			case OpeningKind: {
-				// The campaign's opening line; and when the campaign's track, 000814d8's word + 0xf, is not Shell_MusicTrack,
-				// that track made it and 0007fcd5 set, so the next frame starts it. Retail reads past 000814d8 for a campaign
-				// outside 0 to 7; here the track is then left, an engine guard.
+				// The campaign's opening line, of eng\G<n>_text.bin, n the battle set formatted signed (ES1XGO 00035080; the
+				// base's is G0's); and when the campaign's track is not Shell_MusicTrack, that track made it and 0007fcd5 set,
+				// so the next frame starts it.
 				b = 3;
 				a = 0;
 				_mission.MessageBoxLine = OpeningLine();
-				path = "eng\\G0_text.bin";
-				short campaign = Campaign;
-				if (campaign >= 0 && campaign < OpeningTracks.Length && OpeningTracks[campaign] + OpeningTrackBase != _backdrop.MusicTrack) {
+				path = string.Create(CultureInfo.InvariantCulture, $"eng\\G{BattleSet}_text.bin");
+				if (OpeningTrack(Campaign) is { } track && track != _backdrop.MusicTrack) {
 					_backdrop.MusicDue = true;
-					_backdrop.MusicTrack = (short)(OpeningTracks[campaign] + OpeningTrackBase);
+					_backdrop.MusicTrack = track;
 				}
 
 				break;
@@ -277,6 +353,12 @@ public sealed class Es1MessageBox {
 	/// <see cref="LossesLine"/> while it is −1 and the squad's losses <c>0007ebca</c> are above 1; 0 or less leaves the line
 	/// as it was. Any other kind returns the line as it was. A draw without the generator is 0, and no record reads as none
 	/// played, engine guards.
+	/// <para>The expansion's <c>MessageBox_PickT1Line</c> (<c>ES1XGO 00034da4</c>) differs in kind 7 alone: after the new
+	/// technology's test, the second line <see cref="OneLossLine"/> while it is −1 and the squad's losses are exactly 1; and
+	/// the best band's salvage threshold by the battle set, <see cref="SalvageThreshold"/> in battle set 0,
+	/// <see cref="ExpansionSalvageThreshold"/> in battle set 1 and no salvage line in any other. It compares the new
+	/// technology's text with <c>watext.bin</c> line <c>0x2e</c>, where the base compares it with <c>NONE</c>; the
+	/// expansion's <c>Shell_LoadData</c> copies that line into the text, and in English it reads <c>NONE</c>.</para>
 	/// </summary>
 	/// <param name="kind">The message box kind.</param>
 	public short PickT1Line(short kind) {
@@ -303,11 +385,15 @@ public sealed class Es1MessageBox {
 			_t1Lines[1] = (short)(NewTechnologyLine + Draw(1));
 		}
 
-		short condition = SquadHercCondition();
 		var results = _mission.Results;
+		if (_data.Build.IsExpansion && _t1Lines[1] == -1 && results.LostPilots == 1) {
+			_t1Lines[1] = OneLossLine;
+		}
+
+		short condition = SquadHercCondition();
 		if (condition >= 96) {
 			_t1Lines[0] = (short)(UnscratchedLine + Draw(4));
-			if (_t1Lines[1] == -1 && (uint)results.Salvage > SalvageThreshold) {
+			if (_t1Lines[1] == -1 && SalvageThresholdFor(BattleSet) is { } threshold && (uint)results.Salvage > threshold) {
 				_t1Lines[1] = SalvageLine;
 			}
 		} else if (condition >= 71) {
@@ -321,6 +407,16 @@ public sealed class Es1MessageBox {
 			}
 		}
 	}
+
+	/// <summary>
+	/// Kind 7's salvage threshold for <paramref name="battleSet"/>: <see cref="SalvageThreshold"/> for 0, the base game's
+	/// one battle set; <see cref="ExpansionSalvageThreshold"/> for 1; none for any other.
+	/// </summary>
+	private static uint? SalvageThresholdFor(short battleSet) => battleSet switch {
+		0 => SalvageThreshold,
+		1 => ExpansionSalvageThreshold,
+		_ => null,
+	};
 
 	/// <summary><c>Math_RandomBelow</c>(<c>Shell_RandomState</c>, <paramref name="bound"/>); 0 without the generator, an engine guard.</summary>
 	private short Draw(short bound) => (short)(_data.Random?.Below(bound) ?? 0);
@@ -460,9 +556,9 @@ public sealed class Es1MessageBox {
 	/// box marked dirty and the box closed. With no key or first button in <paramref name="input"/> and the campaign's next
 	/// line not −1, a frame shown and that line put up as kind 2 again (<see cref="ShowMessage"/>). Otherwise
 	/// <see cref="LineStep"/> 0, a frame shown, the draw page, the visible page and page 2 cleared to 0 through the raster's
-	/// slot <c>0008663c</c>, the campaign's script played (<see cref="PlayTtmInPlace"/>), and the pending message's code
-	/// set to 0 and its target to entry 2 of <c>MessageBox_NextScreen</c>, 1700, read as a constant. The cursor is not
-	/// drawn. Retail plays a name it never wrote for a campaign outside 0 to 7; here no script plays, an engine guard.
+	/// slot <c>0008663c</c>, the campaign's script played (<see cref="OpeningScript"/>, <see cref="PlayTtmInPlace"/>), and
+	/// the pending message's code set to 0 and its target to entry 2 of <c>MessageBox_NextScreen</c>, 1700, read as a
+	/// constant. The cursor is not drawn.
 	/// </summary>
 	private IEnumerable<Es1ShellWait> AnswerOpening(Es1LiveBlock? input, Func<IEnumerable<Es1ShellWait>> presentFrame,
 			Func<Es1LiveBlock> pollDeviceBlock) {
@@ -494,9 +590,8 @@ public sealed class Es1MessageBox {
 		display.ClearPage(display.DrawPage, 0);
 		display.ClearPage(display.VisiblePage, 0);
 		display.ClearPage(Es1ShellBackdrop.BackgroundPage, 0);
-		short campaign = Campaign;
-		if (campaign >= 0 && campaign < OpeningScripts.Length) {
-			foreach (var wait in PlayTtmInPlace(OpeningScripts[campaign], presentFrame, pollDeviceBlock)) {
+		if (OpeningScript(Campaign) is { } script) {
+			foreach (var wait in PlayTtmInPlace(script, presentFrame, pollDeviceBlock)) {
 				yield return wait;
 			}
 		}

@@ -134,7 +134,7 @@ public sealed class Es1ShellDevices {
 			Timer.AddCallback(2, BlinkTick);
 		}
 
-		Sound.Init(installRoot, debugMode, content.Read, audio, Timer);
+		Sound.Init(installRoot, debugMode, content.Read, audio, Timer, build.IsExpansion);
 
 		CreateDisplay();
 

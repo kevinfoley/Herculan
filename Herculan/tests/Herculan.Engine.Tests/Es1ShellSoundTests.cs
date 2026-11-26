@@ -43,7 +43,7 @@ public class Es1ShellSoundTests {
 			ticks += waits;
 			return [];
 		});
-		none.Init("", true, (_, _) => null, new Es1SoundManagerTests.EndlessBackend(), new Es1SimClock());
+		none.Init("", true, (_, _) => null, new Es1SoundManagerTests.EndlessBackend(), new Es1SimClock(), expansion: false);
 		Drain(none.PlayMusic(Es1ShellSound.Intro1Track));
 		Drain(none.PlayMusic(Es1ShellSound.LosingTrack));
 		Assert.Equal(0, ticks);
@@ -132,7 +132,7 @@ public class Es1ShellSoundTests {
 				$"[{Es1ResourceCfg.SoundFx}]\r\n{Es1ResourceCfg.Driver}=E016\r\n");
 			var backend = new Es1SoundManagerTests.EndlessBackend();
 			var sound = new Es1ShellSound(waitTicks);
-			sound.Init(root.FullName, false, (_, _) => new byte[10], backend, new Es1SimClock());
+			sound.Init(root.FullName, false, (_, _) => new byte[10], backend, new Es1SimClock(), expansion: false);
 			Assert.NotNull(sound.Manager);
 			test(sound, backend);
 		} finally {
