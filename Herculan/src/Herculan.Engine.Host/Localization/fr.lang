@@ -89,14 +89,16 @@ tweak.es1_fix_cockpit_edge_flicker.display_name  Corriger le scintillement du bo
 tweak.es1_fix_cockpit_edge_flicker.description  Le bord gauche du cockpit reste stable quand vous revenez de la vue extérieure. Le jeu original copie une colonne de trop en remettant le cockpit en place, ce qui décale d'une ligne la colonne la plus à gauche du cockpit une image sur deux, et la fait scintiller.
 tweak.es1_fix_crew_cancel_bay.display_name  Corriger la superposition des HERC dans la baie
 tweak.es1_fix_crew_cancel_bay.description  Corrige un bug du jeu original où des HERC pouvaient se superposer dans la baie des HERC après avoir réorganisé les affectations de HERC de votre escouade sur l'écran CREW puis cliqué sur Cancel.
-tweak.es1_fix_energy_meter_shake.display_name  Corriger la jauge du réacteur sous les tirs
-tweak.es1_fix_energy_meter_shake.description  La jauge du réacteur reste dans son contour quand le cockpit tremble sous un tir. Dans le jeu original, la secousse déplace les barres de la jauge mais pas le contour qui les découpe, si bien que l'énergie dépensée ou regagnée pendant une secousse est dessinée quelques lignes plus loin : des rayures parasites apparaissent autour de la jauge, qui peut cesser d'afficher le vrai niveau jusqu'à ce qu'elle soit redessinée.
+tweak.es1_fix_energy_meter_shake.display_name  Corriger les défauts graphiques sous les tirs
+tweak.es1_fix_energy_meter_shake.description  Corrige certains éléments graphiques du HUD temporairement corrompus après la secousse de tout l'écran lors de dégâts internes.
 tweak.es1_fix_rhino_top_mount.display_name  Corriger le support supérieur du RHINO
 tweak.es1_fix_rhino_top_mount.description  Sur les écrans d'armement et de la baie des HERC, l'ECM du RHINO est dessiné sur son support central supérieur, là où se placent ses autres armes, et un EMP endommagé y est dessiné à la place d'un EMP intact. Le jeu original dessine l'ECM sur la poitrine du HERC et un EMP endommagé décalé vers la gauche.
 tweak.es1_refresh_weapon_art.display_name  Corriger l'image des armes après réparation
 tweak.es1_refresh_weapon_art.description  Dans la baie des HERC et sur l'écran d'armement, chaque arme est dessinée endommagée ou intacte selon son état actuel. Dans le jeu original, une arme garde son image endommagée après sa réparation, jusqu'à ce que la carrière soit rechargée.
 tweak.es1_fix_scramble_lights.display_name  Corriger la fausse alerte de décollage d'urgence
 tweak.es1_fix_scramble_lights.description  Les voyants d'alerte de la baie des HERC ne s'allument que si la prochaine mission de votre carrière est un décollage d'urgence. Dans le jeu original, ils peuvent rester allumés après la reprise ou la restauration d'une carrière dont la prochaine mission n'en est pas un, car le jeu retient la dernière mission chargée plutôt que celle de la carrière.
+tweak.es1_fix_glance_cursor.display_name  Corriger le curseur après une vue latérale
+tweak.es1_fix_glance_cursor.description  Dans le simulateur, corrige le curseur qui reste bloqué en réticule après un coup d'œil à gauche ou à droite.
 tweak.es1_no_free_repair_level.display_name  Pas de réparation gratuite
 tweak.es1_no_free_repair_level.description  Sur l'écran SYSTEM REPAIR, PROCEED ne garde que les réparations payées avec + et −. Le jeu original répare l'élément jusqu'au niveau qu'affiche la liste STATUS, qui après un + est un niveau de plus que ce que vous avez payé.
 tweak.es1_real_time_round_life.display_name  Portée complète des canons
@@ -112,6 +114,8 @@ tweak.es1_fix_career_saves.display_name  Corriger les bugs de sauvegarde des car
 tweak.es1_fix_career_saves.description  Chaque nouvelle carrière reçoit ses propres fichiers de sauvegarde et figure dans la liste des carrières dès sa création. Dans le jeu original, une carrière créée après en avoir supprimé une écrase les fichiers de la dernière carrière, une deuxième carrière créée avant de lancer une mission remplace la première, et la liste des carrières n'est enregistrée que lorsque le jeu quitte les menus.
 tweak.es1_career_over_stops.display_name  Ne pas rejouer une carrière terminée
 tweak.es1_career_over_stops.description  NEXT MISSION > sur une carrière terminée affiche le message CAREER OVER. Dans le jeu original, la baie des HERC d'une carrière achevée reste accessible après STATS ou SAVE/RESTORE, et NEXT MISSION > y fait passer la carrière à une campagne qui n'existe pas.
+tweak.es1_fix_build_exploit.display_name  Corriger l'exploit de construction
+tweak.es1_fix_build_exploit.description  Corrige un bug qui permettait de construire un HERC auquel vous ne devriez pas avoir accès en passant d'une carrière à l'autre.
 tweaks.title                   Ajustements
 tweaks.description             Les ajustements modifient le comportement du jeu, en général pour corriger des bugs ou apporter des améliorations de confort. Pour l'expérience la plus proche de l'original (bugs compris), cliquez sur « Aucun » pour désactiver tous les ajustements.
 tweaks.note                    Certains bugs graphiques mineurs et plantages potentiels ne sont pas reproduits dans HERCULAN. La prise en charge des périphériques d'entrée modernes et des autres schémas de commande reste toujours disponible dans le menu Manette.

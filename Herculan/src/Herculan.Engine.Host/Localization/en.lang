@@ -91,14 +91,16 @@ tweak.es1_fix_crew_cancel_bay.display_name  Fix HERC Bay art overlap
 tweak.es1_fix_crew_cancel_bay.description  Fixes a retail bug where HERCs could overlap in the HERC Bay after rearranging your squad's HERC assignments on the CREW screen and then clicking Cancel.
 tweak.es1_skip_screen_pause.display_name  Skip pause between screens
 tweak.es1_skip_screen_pause.description  The original game pauses for around 1 second before moving to a new screen, to give the music time to fade out. With this tweak enabled, the pause is skipped; the fade will overlap the appearance of the next screen.
-tweak.es1_fix_energy_meter_shake.display_name  Fix reactor gauge glitch when hit
-tweak.es1_fix_energy_meter_shake.description  The reactor gauge stays inside its outline while the cockpit shakes from a hit. In the original game, the shake moves the gauge's bars but not the outline that cuts them, so energy used or regained during a shake is drawn a few rows off: stray stripes appear around the gauge and it can stop showing the true level until it is drawn over again.
+tweak.es1_fix_energy_meter_shake.display_name  Fix graphical glitches when hit
+tweak.es1_fix_energy_meter_shake.description  Fixes some HUD graphics getting temporarily corrupted after the full-screen shake when taking internal damage.
 tweak.es1_fix_rhino_top_mount.display_name  Fix RHINO top mount art
 tweak.es1_fix_rhino_top_mount.description  On the arming and HERC Bay screens, the RHINO's ECM is drawn on its top centre mount where its other weapons sit, and a damaged EMP there is drawn where an undamaged one would be. The original game draws the ECM on the HERC's chest and a damaged EMP off to the left.
 tweak.es1_refresh_weapon_art.display_name  Fix weapon art after repair
 tweak.es1_refresh_weapon_art.description  On the HERC Bay and arming screens, each weapon is drawn damaged or whole by its condition as it stands now. In the original game a weapon keeps its damaged picture after it is repaired, until the career is loaded again.
 tweak.es1_fix_scramble_lights.display_name  Fix false scramble alarm
 tweak.es1_fix_scramble_lights.description  The HERC Bay's scramble alarm lights only show when your career's next mission is a scramble. In the original game they can stay on after you resume or restore a career whose next mission isn't a scramble, because the game remembers the last mission it loaded rather than the career's.
+tweak.es1_fix_glance_cursor.display_name  Fix cursor after side view
+tweak.es1_fix_glance_cursor.description  In the simulator, fixes the cursor getting stuck as a crosshair after glancing left or right.
 tweak.es1_no_free_repair_level.display_name  No free repair level
 tweak.es1_no_free_repair_level.description  On the SYSTEM REPAIR screen, PROCEED keeps only the repairs you paid for with + and −. Retail repairs the item to the level the STATUS list shows, which after a + is one level more than you paid for.
 tweak.es1_real_time_round_life.display_name  Full cannon range
@@ -114,6 +116,8 @@ tweak.es1_fix_career_saves.display_name  Fix career save bugs
 tweak.es1_fix_career_saves.description  Each new career gets save files of its own and is added to the career list as soon as you create it. In the original game a career created after deleting one saves over the last career's files, a second career created before you start a mission replaces the first, and the career list is only saved when the game leaves the menus.
 tweak.es1_career_over_stops.display_name  Fix replaying a finished career
 tweak.es1_career_over_stops.description  NEXT MISSION > on a career that has ended shows the CAREER OVER message. In the original game the HERC Bay of a finished career can still be reached after STATS or SAVE/RESTORE, and NEXT MISSION > there moves the career on to a campaign that does not exist.
+tweak.es1_fix_build_exploit.display_name  Fix build exploit
+tweak.es1_fix_build_exploit.description  Fix a bug which could be exploited to build a HERC you shouldn't have access to by switching back and forth between careers.
 tweaks.title                   Tweaks
 tweaks.description             Tweaks alter game behavior, generally either to fix bugs or provide quality-of-life enhancements. For the closest-to-vanilla experience (bugs included), click "None" to disable all tweaks.
 tweaks.note                    Some minor cosmetic bugs and potential crashes are not reproduced in HERCULAN. Support for modern input devices and alternate control schemes is always available via the Controller menu.

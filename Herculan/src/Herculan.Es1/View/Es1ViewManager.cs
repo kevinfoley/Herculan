@@ -260,12 +260,17 @@ public sealed class Es1ViewManager {
 	/// 0's. The cockpit's canvas origin is view 0's: the glance's move and the shake's total are taken back out. Everything
 	/// is put back after.</para>
 	/// </summary>
-	internal void DrawCanvasPanels(Action? beginWorldPass) {
+	/// <param name="beginWorldPass">Readies the host's camera from <see cref="Window"/> for a pass.</param>
+	/// <param name="worldLag">
+	/// The rows the frame's own world lies below where the shaken row puts the cockpit
+	/// (<see cref="Es1Canvas.DrawSidePanels"/>): the shake's step taken since the frame read <see cref="ShakeOffset"/>.
+	/// </param>
+	internal void DrawCanvasPanels(Action? beginWorldPass, int worldLag = 0) {
 		if (Canvas is not { } canvas || !WideCanvas || CanvasHeld || CanvasShown?.Invoke() == false) {
 			return;
 		}
 
-		canvas.DrawSidePanels(this, beginWorldPass);
+		canvas.DrawSidePanels(this, beginWorldPass, worldLag);
 		if (InstalledView is not (2 or 3) || Files.Count == 0) {
 			return;
 		}
@@ -294,12 +299,21 @@ public sealed class Es1ViewManager {
 	private static bool WideCanvas => TweakSettings.Current.GetSettingValue(TweakSettingDefinitions.HighResolutionWidescreen);
 
 	/// <summary>
-	/// <b>This engine's own</b>, the "Fix cockpit edge flicker" tweak (<see cref="Settings.Es1TweakSettingDefinitions.FixCockpitEdgeFlicker"/>,
-	/// plan decision 35): command 3's copy in <see cref="StepViewTransition"/> stops at column 319. Retail's reaches column
+	/// <b>This engine's own</b>, the "Fix cockpit edge flicker" tweak (<see cref="Settings.Es1TweakSettingDefinitions.FixCockpitEdgeFlicker"/>):
+	/// command 3's copy in <see cref="StepViewTransition"/> stops at column 319. Retail's reaches column
 	/// 320, which in the 640-pixel row lies on the drawn page's column 0, and the copy's last pass moves that column a row (docs/es1/simulation/cockpit-views.md#cockpitview_stepviewtransition-00022904), so the two
 	/// pages show it a row apart until the canopy is blitted again. Off, retail's copy.
 	/// </summary>
 	public static bool KeepCockpitEdge => TweakSettings.Current.GetSettingValue(Settings.Es1TweakSettingDefinitions.FixCockpitEdgeFlicker);
+
+	/// <summary>
+	/// <b>This engine's own</b>, the "Fix cursor after side view" tweak (<see cref="Settings.Es1TweakSettingDefinitions.FixGlanceCursor"/>):
+	/// command 6, the return from a glance, ends in <see cref="Es1CockpitCursors.UseForwardCursor"/>
+	/// as the pan up does. Retail's ends in <c>Cockpit_UseOffForwardCursor</c>, as the slides away from the forward view
+	/// do, so the forward view keeps the glances' cursor until the next pan up
+	/// (docs/es1/simulation/cockpit-views.md#the-cursor-after-a-glance). Off, retail's call.
+	/// </summary>
+	public static bool ForwardCursorAfterGlance => TweakSettings.Current.GetSettingValue(Settings.Es1TweakSettingDefinitions.FixGlanceCursor);
 
 	/// <summary>The render context's clip block as the last view state copied it in, clip mode 2.</summary>
 	public Es1ClipBlock Clip { get; private set; } = Es1ClipBlock.Empty;
@@ -843,7 +857,12 @@ public sealed class Es1ViewManager {
 		EndLift(lifted, drawn);
 		var cursor = Display.Cursor;
 		cursor.EndPageChange();
-		Cockpit.Cursors.UseOffForwardCursor();
+		if (command == 6 && ForwardCursorAfterGlance) {
+			Cockpit.Cursors.UseForwardCursor();
+		} else {
+			Cockpit.Cursors.UseOffForwardCursor();
+		}
+
 		cursor.BeginPageChange();
 		if (display.ShowPage(drawn)) {
 			yield return default;

@@ -525,7 +525,7 @@ public sealed class Es1SoundManager {
 	/// <para>The FM chip's output (<see cref="Es1MidiSystem.OpenOutput"/>) opens on <see cref="Driver"/>'s mixer once the
 	/// MIDI device opens and closes wherever the device closes. Retail's chip makes its own sound.</para>
 	///
-	/// <para>PLACEHOLDER: the HMI calls of item 7's module E (docs/herculan/plan-es1-first-mission.md):
+	/// <para>PLACEHOLDER: the HMI calls of the sound plan's module E (docs/herculan/plan-es1-sound.md#module-e-the-digital-driver):
 	/// <c>HmiTimer_Init</c>(0, 1), whose dispatcher <see cref="Es1MidiSystem.Tick"/> stands in for; <c>HmiDigi_InitSystem</c>,
 	/// called before the MIDI half and again before device <c>0xa005</c>'s open; the hardware and init blocks filled from
 	/// <see cref="Devices"/>; and <c>HmiMidi_SetChannelStealing</c>(0). The stand-in <see cref="Driver"/> plays without them.
@@ -625,7 +625,7 @@ public sealed class Es1SoundManager {
 	/// retail's test of the word against −1 always passes; then <see cref="DriversLoaded"/> cleared. The drums' reset stops
 	/// their voices, with each channel's controller <c>0x7b</c>. PLACEHOLDER: the HMI calls after the timer's,
 	/// <c>HmiMidi_UninitSystem</c> (<c>00071064</c>), <c>HmiDigi_UninitDriver</c> (<c>000705c5</c>)(<see cref="DigitalHandle"/>,
-	/// 1, 1) and <c>HmiDigi_UninitSystem</c> (<c>0006fe28</c>), are item 7's module E; the stand-in <see cref="Driver"/>
+	/// 1, 1) and <c>HmiDigi_UninitSystem</c> (<c>0006fe28</c>), are the sound plan's module E; the stand-in <see cref="Driver"/>
 	/// stays open.
 	/// </summary>
 	public void UnloadDrivers() {

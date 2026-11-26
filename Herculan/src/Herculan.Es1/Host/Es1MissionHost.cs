@@ -34,7 +34,7 @@ namespace Herculan.Es1.Host;
 public sealed record Es1HeaderOverrides(int? Theater, int? WorldVariant, int? WorldDetail);
 
 /// <summary>
-/// Runs an ES1 mission as far as this engine has ported one (docs/herculan/plan-es1-first-mission.md, steps 4, 6a and 6a2).
+/// Runs an ES1 mission as far as this engine has ported one (docs/herculan/plan-es1-first-mission.md).
 /// It covers:
 /// <list type="bullet">
 /// <item><description>the shell's single-mission load, when a mission is named;</description></item>
@@ -437,6 +437,8 @@ public static class Es1MissionHost {
 				: PaletteRampTable.Build(scene.Shading.Surfaces);
 			renderer.SetShadeRamps(shadeRamps);
 			renderer.SetPaletteRamp(paletteRamp);
+			// Both tables' indices are shown through the live palette, which Es1WorldPalette keeps to the screen's.
+			renderer.SetLivePalette(scene.Palette);
 
 			models = Es1MechModels.Upload(gl, content, world.Types.Values.OfType<Es1MechType>(), scene);
 			disposables.Add(models);
@@ -469,9 +471,16 @@ public static class Es1MissionHost {
 				manager.GlanceReach = () => shownPresenter.GlanceReach(window.FramebufferSize);
 				manager.CanvasShown = () => shownPresenter.ShowsCanvas(window.FramebufferSize);
 				presenter.SetPalette(scene.Palette);
-				// The cockpit script's palette commands upload to the same live palette, and the shield display's rings are
-				// installed into it.
-				manager.Cockpit.Scripts.UploadPalette = presenter.SetPalette;
+				// From here a change to the live palette reaches the screen at the frame's end, Palette_FlushDirtyRange's
+				// (Es1FrameLoop.FlushPalette), as the simulator's installs and switches do.
+				presenter.DefersSends = true;
+				// The cockpit script's palette commands upload to the same live palette at once, through the driver's palette
+				// routine as the TTM player's uploads go; the shield display's rings are installed into it.
+				var scriptPresenter = presenter;
+				manager.Cockpit.Scripts.UploadPalette = palette => {
+					scriptPresenter.SetPalette(palette);
+					scriptPresenter.FlushPalette();
+				};
 				manager.Cockpit.Shields.InstallPaletteRange = presenter.InstallRange;
 				// The hit shake's palette switches make whole palettes live on it.
 				var impactPresenter = presenter;
@@ -493,10 +502,9 @@ public static class Es1MissionHost {
 					disposables.Add(missileHorizon);
 				}
 
-				// The world's colors follow the live palette, as the cockpit's do. They are rebuilt before a pass when the palette has
-				// changed.
+				// The world's colors follow the live palette, as the cockpit's do, from the first pass after it changes.
 				var livePresenter = presenter;
-				var worldPalette = new Es1WorldPalette(sceneRenderer, shadeRamps, paletteRamp,
+				var worldPalette = new Es1WorldPalette(sceneRenderer,
 					new[] { backdrop, missileHorizon }.OfType<Es1Backdrop>().ToArray(), billboardPalette, livePresenter);
 				presenter.WorldPass = (x, y, width, height) => {
 					worldPalette.Follow(livePresenter);
@@ -524,6 +532,7 @@ public static class Es1MissionHost {
 				}, detail, () => chain.Camera);
 				// The death flash's palettes and fades are installed into the same live palette.
 				frameLoop.InstallPaletteRange = presenter.InstallRange;
+				frameLoop.FlushPalette = presenter.FlushPalette;
 				frameLoop.LivePalette = () => livePresenter.Palette;
 				frameLoop.World = scene.World;
 				frameLoop.StartMission(Es1CursorImage.Load(content, "CURSOR"),

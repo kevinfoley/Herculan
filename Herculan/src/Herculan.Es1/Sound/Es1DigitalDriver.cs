@@ -26,8 +26,8 @@ public readonly record struct Es1SampleStart(
 	int LoopEnd, int LoopStart, ushort Pan, float StereoPan);
 
 /// <summary>
-/// <b>This engine's stand-in for HMI's digital driver</b> (docs/es1/sound/digital-mixer.md), whose port, item 7's module
-/// E, is deferred (docs/herculan/plan-es1-sound.md#module-e-the-digital-driver): its 32 voices, the calls the sound
+/// <b>This engine's stand-in for HMI's digital driver</b> (docs/es1/sound/digital-mixer.md), whose port, the sound plan's
+/// module E, is deferred (docs/herculan/plan-es1-sound.md#module-e-the-digital-driver): its 32 voices, the calls the sound
 /// objects make on them, and their end, over the host's <see cref="IAudioBackend"/>. A voice is busy from its start to its stop or its end, as retail's bit <c>0x8000</c> of the
 /// voice record's word <c>+0x30</c> is; the five calls below read and write the voice as their retail counterparts read
 /// and write the record.
