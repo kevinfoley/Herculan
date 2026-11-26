@@ -280,7 +280,7 @@ public sealed class Es1BattlesetAlert : Es1Menu {
 	/// <c>+0x1c</c> (<see cref="Es1MTStrListBox.SelectPrev"/>) and <c>+0x20</c> (<see cref="Es1MTStrListBox.SelectNext"/>);
 	/// DONE's 1300 changes only the screen. The list is found as the base game's handler finds it, with the same guard.
 	/// <para>PLACEHOLDER: TRANSFER CAREER, screen 1340, is not ported, and the shell's screen table here lacks it, so the
-	/// redirect leaves the picker up (docs/herculan/plan-es1-expansion.md, module 2 part D).</para>
+	/// redirect leaves the picker up (docs/herculan/plan-es1-expansion.md, module 2 part E).</para>
 	/// </summary>
 	private void OnMessageExpansion(ref Es1MenuMessage message) {
 		switch (message.Target) {

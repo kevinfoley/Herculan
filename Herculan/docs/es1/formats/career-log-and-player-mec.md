@@ -64,7 +64,7 @@ The expansion's `CareerLog_FindOrAdd` (`00018afc`) takes the log and the name, w
 3. After it fills an entry it writes the log and loads it again, which clears the added byte: every new name gets an entry and files of its own, and the log on disk holds it at once.
 4. The match and the new entry also set `0009e5b4`[word].
 
-`Career_New`'s twin (`00016f0c`) and the career file are [module 2 part D's](../../herculan/plan-es1-expansion.md#modules) ([Open](#open)).
+`Career_New`'s twin (`00016f0c`) and the career file are [module 2 part E's](../../herculan/plan-es1-expansion.md#modules) ([Open](#open)).
 
 ## The player file
 

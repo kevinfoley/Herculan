@@ -332,7 +332,7 @@ public sealed class Es1CareerRoster {
 		Func<short, int> below = bound => _data.Random?.Below(bound) ?? 0;
 		ShuffleNameGroups(below);
 
-		// PLACEHOLDER: the expansion's Career_New (ES1XGO 00016f0c) reads both files from the battle set's folder; part D's
+		// PLACEHOLDER: the expansion's Career_New (ES1XGO 00016f0c) reads both files from the battle set's folder; part E's
 		// (docs/herculan/plan-es1-expansion.md#modules).
 		LoadStock(Es1SingleMission.CarFolder, "C_ARMORY.DAT");
 		var hangar = Es1Hangar.Read(ReadShellFile(Es1SingleMission.CarFolder, "CAR_INIT.DAT", new Es1HercListTransformer()) ?? new Es1HercList());

@@ -251,7 +251,7 @@ public sealed class Es1ShellData {
 	/// <see cref="CampaignWords"/> to <see cref="BaseCampaignWords"/> for the word 0 and to
 	/// <see cref="ExpansionCampaignWords"/> for any other. The base game has none, and its table never changes.
 	/// <para>PLACEHOLDER: its last call, <c>00026a78</c>, which sets each of the 41 weapon stocks' count to 17 for battle
-	/// set 0 and 22 for any other, is part B's (docs/herculan/plan-es1-expansion.md#modules).</para>
+	/// set 0 and 22 for any other, is part C's (docs/herculan/plan-es1-expansion.md#modules).</para>
 	/// </summary>
 	public void SelectBattleSetTables() {
 		if (Build.IsExpansion) {

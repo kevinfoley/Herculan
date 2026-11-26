@@ -176,7 +176,7 @@ public sealed class Es1LipSyncPlayer {
 			(2, false) => a + 8,
 			(2, true) => a + 10,
 			(3, false) => 10,
-			// PLACEHOLDER (part E): in battle set 0 under -G the expansion reads list 13, G0_GFILE.DAT.
+			// PLACEHOLDER (part F): in battle set 0 under -G the expansion reads list 13, G0_GFILE.DAT.
 			(3, true) => Data is { SelectedBattleSet: 0 } ? ExpansionOpeningList : ExpansionBattleSetOpeningList,
 			_ => 0,
 		};
