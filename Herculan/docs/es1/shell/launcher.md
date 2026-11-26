@@ -156,6 +156,8 @@ The loop and its states are the base's ([the loop](#the-loop)), `detect.exe` inc
 | `spawnl`, `spawnv`, `dos_getdrive`, `dos_setdrive` | `00002c48`, `00002c5f`, `00003004`, `00003013` | `00001be0`, `00001bf7`, `00001f9c`, `00001fab` |
 | `fopen`, `fread`, `fclose`, `getenv`, `puts`, `printf`, `strupr`, `strcat` | `00003140`, `00003184`, `0000309c`, `00003328`, `000032b4`, `0000339a`, `00003300`, `00004068` | the runtime's |
 
+`Launcher_HasDiskSpace` (`000003c3`) takes a prefix's first character, `0x20` off when it is above `Z`, less `0x40`, without testing that it is a letter. `INT 21h` `AH=36h` takes the drive in `DL`, a byte, 0 for the current drive, so a character that is not a letter names the drive of that byte's number, and one past 26 a drive DOS does not know, whose −1 the unsigned comparison passes ([the disk check](#the-disk-check--launcher_hasdiskspace-000003bc)).
+
 `Launcher_State` (`000070fc`, 1 in the image) and `Launcher_FlicPlayerFound` (`00007100`) are the base's globals.
 
 ## The expansion's installer

@@ -110,9 +110,9 @@ public static class Es1Launcher {
 			return AssertExitStatus;
 		}
 
-		// The expansion's copies have no bound, into 4-byte arrays; the whole values are kept here (KNOWN_ISSUES_ES1.md). It
-		// then stores the other prefix's first character as the third byte of its -c string, so the programs are given -c
-		// and the CD's drive letter, or -c alone when that prefix is empty.
+		// The expansion's copies overrun on a long ALT_DRIVE; the whole values are kept here (KNOWN_ISSUES_ES1.md). Its -c
+		// carries the other prefix's drive letter, or none when that prefix is empty
+		// (docs/es1/shell/launcher.md#the-expansions-launcher).
 		var prefixes = new Prefixes(installRoot, preferAlt ? altDrive! : "",
 			preferAlt && altDrive != null ? "" : altDrive ?? "");
 		string cdSwitch = build.IsExpansion && prefixes.Other.Length > 0 ? AltDriveSwitch + prefixes.Other[0] : AltDriveSwitch;
@@ -169,8 +169,8 @@ public static class Es1Launcher {
 		bool flicPlayerFound = flics?.PlayerFound() == true;
 
 		// The expansion's step 9 also tests resource.cfg for a digital sound driver; without one each flic is given -Q. With
-		// one, its fifth argument is a stack local nothing writes, which retail passes as it stands; none is given here
-		// (KNOWN_ISSUES_ES1.md).
+		// one, retail passes an unfilled fifth argument (docs/es1/shell/launcher.md#the-expansions-launcher); none is given
+		// here (KNOWN_ISSUES_ES1.md).
 		IReadOnlyList<string> flicSwitches = build.IsExpansion && !HasSoundDriver(prefixes)
 			? [.. FlicSwitches, QuietFlicSwitch]
 			: FlicSwitches;
@@ -272,12 +272,12 @@ public static class Es1Launcher {
 	/// <summary>
 	/// A turn of the simulator on the install's <c>data\</c> files, <c>spawnv</c>(0, <c>dbsim.exe</c>, ...), its status not
 	/// kept: the arguments read as <c>ES1DBSIM</c>'s <c>Sim_ParseCommandLine</c> (<c>00058e74</c>) and
-	/// <c>Sim_PreParseCommandLine</c> (<c>00058e30</c>) read them (docs/es1/simulation/main-loop.md#the-command-line).
-	/// <c>-D</c>, <c>-p</c>, <c>-r</c>, <c>-s</c> and whether an argument opens with <c>-c</c> are handed to
-	/// <see cref="Es1MissionHost.Run"/>; <c>-c</c>'s <c>ALT_DRIVE</c> is the install's paths and the disc here. <c>-eggplant</c> is what the simulator's step 6 refusal
+	/// <c>Sim_PreParseCommandLine</c> (<c>00058e30</c>) read them, and the expansion's parser (<c>ES1XDBSIM</c>
+	/// <c>0005ef90</c>) <c>-F</c> and <c>-G</c> too (docs/es1/simulation/main-loop.md#the-command-line,
+	/// docs/es1/simulation/main-loop.md#the-expansions-switches). <c>-D</c>, <c>-p</c>, <c>-r</c>, <c>-s</c>, the language
+	/// and whether an argument opens with <c>-c</c> are handed to <see cref="Es1MissionHost.Run"/>; <c>-c</c>'s
+	/// <c>ALT_DRIVE</c> is the install's paths and the disc here. <c>-eggplant</c> is what the simulator's step 6 refusal
 	/// tests, which <see cref="Es1MissionHost"/> does not make. The switches the simulator does not take are reported.
-	/// The expansion's parser (<c>ES1XDBSIM 0005ef90</c>) also takes <c>-F</c> and <c>-G</c>, upper case only, for
-	/// <c>Sim_Language</c> (docs/es1/simulation/main-loop.md#the-expansions-switches).
 	/// </summary>
 	/// <param name="installRoot">The install folder.</param>
 	/// <param name="build">The build the install runs.</param>
@@ -391,13 +391,11 @@ public static class Es1Launcher {
 	}
 
 	/// <summary>
-	/// <c>Launcher_HasDiskSpace</c> (<c>000003bc</c>), (<paramref name="bytes"/>, <c>Launcher_PreferredPrefix</c>)
-	/// (docs/es1/shell/launcher.md#the-disk-check--launcher_hasdiskspace-000003bc): the drive is the install's with an
-	/// empty prefix, standing in for DOS's current drive, and otherwise the prefix's first character's.
-	///
-	/// <para>The expansion's (<c>000003c3</c>) has no assert: the drive number is the character, less <c>0x20</c> when it is
-	/// above <c>Z</c>, less <c>0x40</c>, as a byte, and DOS takes 0 for the current drive and answers -1 for a number past
-	/// 26, so a character that is not a letter names the drive of its number or passes.</para>
+	/// <c>Launcher_HasDiskSpace</c> (<c>000003bc</c>), and the expansion's (<c>000003c3</c>), which has no assert
+	/// (docs/es1/shell/launcher.md#the-disk-check--launcher_hasdiskspace-000003bc,
+	/// docs/es1/shell/launcher.md#the-expansions-functions). The drive is the install's with an empty prefix, standing in
+	/// for DOS's current drive, and otherwise the prefix's first character's, or in the expansion's the drive its number
+	/// names.
 	/// </summary>
 	/// <param name="bytes">The free bytes needed.</param>
 	/// <param name="prefixes">The prefixes, whose preferred one names the drive.</param>
@@ -405,7 +403,7 @@ public static class Es1Launcher {
 	/// <returns>
 	/// True when the drive has at least <paramref name="bytes"/> free, and for a drive with no free-space answer, which
 	/// DOS gives as -1 and the unsigned comparison passes; false when it has fewer; null for a first character that is not
-	/// a letter, which asserts at severity 4.
+	/// a letter in the base's, which asserts at severity 4.
 	/// </returns>
 	private static bool? HasDiskSpace(long bytes, Prefixes prefixes, Es1Build build) {
 		string? root = Path.GetPathRoot(Path.GetFullPath(prefixes.InstallRoot));
@@ -457,6 +455,8 @@ public static class Es1Launcher {
 	/// the flics take French or German, where retail's shell takes the language and its simulator and flics stay English
 	/// (docs/herculan/plan-es1-expansion.md, decision 20; KNOWN_ISSUES_ES1.md).</para>
 	/// </summary>
+	/// <param name="prefixes">The prefixes, whose preferred one the file is read through.</param>
+	/// <returns><c>Launcher_Language</c>.</returns>
 	private static byte ReadLanguage(Prefixes prefixes) {
 		int read;
 		try {
@@ -476,9 +476,10 @@ public static class Es1Launcher {
 	/// <summary>
 	/// The expansion's <c>Launcher_HasSoundDriver</c> (<c>000005c2</c>), (<c>Launcher_PreferredPrefix</c>): <c>[SoundFX]</c>'s
 	/// <c>Driver#</c> in <c>resource.cfg</c> through the prefix, the empty string when the file, the section or the key is
-	/// missing; false when the value is empty or starts with <c>0</c>, which the set-up writes for no digital device
-	/// (docs/es1/shell/launcher.md#the-expansions-launcher).
+	/// missing (docs/es1/shell/launcher.md#the-expansions-launcher).
 	/// </summary>
+	/// <param name="prefixes">The prefixes, whose preferred one the file is read through.</param>
+	/// <returns>False when the value is empty or starts with <c>0</c>, which the set-up writes for no digital device; true otherwise.</returns>
 	private static bool HasSoundDriver(Prefixes prefixes) {
 		byte[]? bytes = null;
 		try {
@@ -607,7 +608,9 @@ public static class Es1Launcher {
 			Probe = FlicPlayer;
 		}
 
-		/// <summary>The intro's and the end's flic for <paramref name="language"/>, the base's for any byte but <c>F</c> and <c>G</c>.</summary>
+		/// <summary>The intro's and the end's flic by <c>Launcher_Language</c>.</summary>
+		/// <param name="language"><c>Launcher_Language</c>.</param>
+		/// <returns>The French flics for <c>F</c>, the German for <c>G</c>, and the base's for any other byte.</returns>
 		private static (string Intro, string End) Files(byte language) => language switch {
 			(byte)'F' => (FrenchIntroFlic, FrenchEndFlic),
 			(byte)'G' => (GermanIntroFlic, GermanEndFlic),
