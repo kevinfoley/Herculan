@@ -380,8 +380,12 @@ public sealed class Es1CrewAssignMenu : Es1Menu {
 	/// <summary>The lines' fill and frame color, <c>Raster_FillFrameRectColours</c>(<c>0x1f</c>, <c>0x1f</c>, rect).</summary>
 	private const byte LinesColor = 0x1f;
 
-	/// <summary>The first lines of <c>eng\watext.bin</c> the lines read: the ranks ROOKIE to ELITE, UNASSIGNED, and the chassis' names (chassis −1 reading the line before).</summary>
-	private const int RankLines = 0xa1, UnassignedLine = 0xa6, ChassisLines = 0x1b;
+	/// <summary>
+	/// The first chassis' name, the line the chassis count from (chassis −1 reading the line before); the ranks ROOKIE to
+	/// ELITE and UNASSIGNED are the build's (<see cref="Es1ShellLines.RankLines"/>, the base game's <c>0xa1</c> and
+	/// <c>0xa6</c>), which the expansion's twin (<c>ES1XGO 00018688</c>) reads at <c>0xae</c> and <c>0xb3</c>.
+	/// </summary>
+	private const int ChassisLines = 0x1b;
 
 	/// <summary>The text at <c>0007ed6e</c>, a HERC status with no HERC.</summary>
 	private const string NoStatus = "---";
@@ -462,11 +466,11 @@ public sealed class Es1CrewAssignMenu : Es1Menu {
 		render.DrawString(font, n == record.PlayerEntry ? CareerName(mission.Roster) : PilotName(data, mission.Roster.CurrentRecord, n), x, y);
 		y += 8;
 		var pilot = record.Pilots[n];
-		render.DrawString(font, Line(data, RankLines + pilot.Rank), x, y);
+		render.DrawString(font, Line(data, data.Lines.RankLines + pilot.Rank), x, y);
 		y += 8;
 		string status;
 		if (pilot.Slot == -1) {
-			render.DrawString(font, Line(data, UnassignedLine), x, y);
+			render.DrawString(font, Line(data, data.Lines.UnassignedLine), x, y);
 			status = NoStatus;
 		} else {
 			var herc = mission.Hangar?.HercIn(pilot.Slot);

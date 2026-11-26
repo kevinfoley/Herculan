@@ -198,8 +198,18 @@ public sealed class Es1CareerStatsAlert : Es1Menu {
 	/// <summary>The panel's fill and frame color, <c>Raster_FillFrameRectColours</c>(<c>0x1f</c>, <c>0x1f</c>, rect).</summary>
 	private const byte PanelColor = 0x1f;
 
-	/// <summary>The lines of <c>eng\watext.bin</c> STATUS: reads, ACTIVE and DECEASED.</summary>
-	private const int ActiveLine = 0xb6, DeceasedLine = 0xb7;
+	/// <summary>The lines STATUS: reads, ACTIVE and DECEASED, counted from <see cref="Es1ShellLines.StatsLines"/>.</summary>
+	private const int ActiveLine = 0xf, DeceasedLine = 0x10;
+
+	/// <summary>
+	/// The expansion's word list <c>ES1XGO 00076a58</c> its stats index by the roster's <see cref="Es1CareerRoster.Byte0"/>
+	/// for the difficulty's line, counted from line <c>0x17</c>, the MISSION PARAMS difficulties; the four words the byte's
+	/// values reach.
+	/// </summary>
+	private static readonly short[] DifficultyWords = [3, 0, 1, 2];
+
+	/// <summary>The line the expansion's difficulty words count from.</summary>
+	private const short DifficultyLines = 0x17;
 
 	/// <summary>
 	/// The handler <c>Menu_BuildFromDlg</c> gives the hotspot 1231, <c>CareerStatsHotspot_Draw</c> (<c>0001705e</c>), over
@@ -216,6 +226,12 @@ public sealed class Es1CareerStatsAlert : Es1Menu {
 	/// status from <c>CareerRecord_Current</c>'s, the same record in <c>Shell_Mode</c> 1. Retail reads through a null
 	/// careers-log entry and a pilot entry past the four; here such a name, or such a pilot's kills, is not drawn, engine
 	/// guards.
+	/// <para>The expansion's twin, <c>CareerStatsHotspot_Draw</c> (<c>ES1XGO 00017d34</c>), reads each label <c>0xd</c>
+	/// further on (<see cref="Es1ShellLines.StatsLines"/>), moves HERCS: and FLYERS: to <i>x</i> + 56 and their values to
+	/// + 96, STRUCTURES: and MISC: to + 126 and their values to + 171, and the status to + 146, and adds DIFFICULTY:
+	/// (<see cref="Es1ShellLines.DifficultyLabel"/>) at (113, 18) and line <c>0x17</c> + <see cref="DifficultyWords"/>[the
+	/// roster's <see cref="Es1CareerRoster.Byte0"/>, unsigned] at (136, 27) (disassembly <c>00018134</c>–<c>0001818a</c>).
+	/// Retail reads past the four words for a byte above 3; here such a byte draws no difficulty, an engine guard.</para>
 	/// </summary>
 	/// <param name="context">The menu context.</param>
 	/// <param name="render">The render context drawn through.</param>
@@ -228,6 +244,10 @@ public sealed class Es1CareerStatsAlert : Es1Menu {
 		var labels = data.Fonts[LabelFontSlot];
 		var values = data.Fonts[ValueFontSlot];
 		int x0 = rect.X0, y0 = rect.Y0;
+		int stats = data.Lines.StatsLines;
+		bool expansion = data.Build.IsExpansion;
+		int gainLabelX = expansion ? 56 : 46, gainX = expansion ? 96 : 81, structureLabelX = expansion ? 126 : 106,
+			structureX = expansion ? 171 : 161, statusX = expansion ? 146 : 147;
 
 		render.Alignment = 0;
 		// Raster_FillFrameRectColours (0004b8d8) on the copy Rect_CopyCtorCareerCopy makes: the rect filled under the brush
@@ -237,52 +257,58 @@ public sealed class Es1CareerStatsAlert : Es1Menu {
 		canvas.OutlineRect(rect.X0, rect.Y0, rect.X1, rect.Y1, PanelColor);
 
 		// NAME: and the careers-log entry's name at the roster's +1.
-		render.DrawString(labels, Line(data, 0xa7), x0 + 8, y0 + 9);
+		render.DrawString(labels, Line(data, stats), x0 + 8, y0 + 9);
 		if (roster.LogEntry is { } entry) {
 			render.DrawString(values, Es1CareerLogEntry.Text(entry.Name), x0 + 36, y0 + 9);
 		}
 
 		// CURRENT MISSION: and the record's position + 1.
-		render.DrawString(labels, Line(data, 0xa9), x0 + 8, y0 + 18);
+		render.DrawString(labels, Line(data, stats + 2), x0 + 8, y0 + 18);
 		render.DrawString(values, Decimal(record.Position + 1), x0 + 81, y0 + 18);
 
 		// TOTAL MISSIONS: and CareerRecord_Current's missions played; with no record, as in Shell_Mode 0 before a mission's
 		// results, none is drawn, an engine guard.
-		render.DrawString(labels, Line(data, 0xaa), x0 + 8, y0 + 27);
+		render.DrawString(labels, Line(data, stats + 3), x0 + 8, y0 + 27);
 		if (current != null) {
 			render.DrawString(values, Decimal(current.MissionsPlayed), x0 + 81, y0 + 27);
 		}
 
 		// SALVAGE: and the record's dword +0x129.
-		render.DrawString(labels, Line(data, 0xab), x0 + 8, y0 + 36);
+		render.DrawString(labels, Line(data, stats + 4), x0 + 8, y0 + 36);
 		render.DrawString(values, Decimal(record.Dword129) + " KG", x0 + 81, y0 + 36);
 
 		// KILLS, then HERCS:, FLYERS: and STRUCTURES: with the player's pilot entry's words +0x17, +0x1b and +0x19.
-		render.DrawString(labels, Line(data, 0xac), x0 + 8, y0 + 45);
-		render.DrawString(labels, Line(data, 0xad), x0 + 46, y0 + 45);
+		render.DrawString(labels, Line(data, stats + 5), x0 + 8, y0 + 45);
+		render.DrawString(labels, Line(data, stats + 6), x0 + gainLabelX, y0 + 45);
 		var pilot = record.PlayerEntry is >= 0 and < Es1CareerRecord.PilotCount ? record.Pilots[record.PlayerEntry] : null;
 		if (pilot != null) {
-			render.DrawString(values, Decimal(pilot.GainSums[0]), x0 + 81, y0 + 45);
+			render.DrawString(values, Decimal(pilot.GainSums[0]), x0 + gainX, y0 + 45);
 		}
 
-		render.DrawString(labels, Line(data, 0xaf), x0 + 46, y0 + 54);
+		render.DrawString(labels, Line(data, stats + 8), x0 + gainLabelX, y0 + 54);
 		if (pilot != null) {
-			render.DrawString(values, Decimal(pilot.GainSums[2]), x0 + 81, y0 + 54);
+			render.DrawString(values, Decimal(pilot.GainSums[2]), x0 + gainX, y0 + 54);
 		}
 
-		render.DrawString(labels, Line(data, 0xae), x0 + 106, y0 + 45);
+		render.DrawString(labels, Line(data, stats + 7), x0 + structureLabelX, y0 + 45);
 		if (pilot != null) {
-			render.DrawString(values, Decimal(pilot.GainSums[1]), x0 + 161, y0 + 45);
+			render.DrawString(values, Decimal(pilot.GainSums[1]), x0 + structureX, y0 + 45);
 		}
 
 		// MISC: and the text 0 (0007ed4b), no value read.
-		render.DrawString(labels, Line(data, 0xb0), x0 + 106, y0 + 54);
-		render.DrawString(values, "0", x0 + 161, y0 + 54);
+		render.DrawString(labels, Line(data, stats + 9), x0 + structureLabelX, y0 + 54);
+		render.DrawString(values, "0", x0 + structureX, y0 + 54);
 
 		// STATUS: and ACTIVE, or DECEASED with CareerRecord_Current's player's condition 0, in cstats_1.
-		render.DrawString(labels, Line(data, 0xa8), x0 + 113, y0 + 9);
+		render.DrawString(labels, Line(data, stats + 1), x0 + 113, y0 + 9);
 		bool lost = current == null || Es1CareerRoster.PlayerCondition(current) == 0;
-		render.DrawString(values, Line(data, lost ? DeceasedLine : ActiveLine), x0 + 147, y0 + 9);
+		render.DrawString(values, Line(data, stats + (lost ? DeceasedLine : ActiveLine)), x0 + statusX, y0 + 9);
+		if (expansion) {
+			render.DrawString(labels, Line(data, data.Lines.DifficultyLabel), x0 + 113, y0 + 18);
+			if (roster.Byte0 < DifficultyWords.Length) {
+				render.DrawString(values, Line(data, DifficultyLines + DifficultyWords[roster.Byte0]), x0 + 136, y0 + 27);
+			}
+		}
 	}
 
 	/// <summary>

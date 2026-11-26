@@ -156,6 +156,9 @@ public sealed class Es1ShellData {
 	/// <summary>The build the install runs, which says whether the shell keeps one careers log or one per battle set.</summary>
 	public Install.Es1Build Build { get; private init; } = Install.Es1Build.Base;
 
+	/// <summary>The numbers of the <see cref="Text"/> lines the shell reads, the build's.</summary>
+	public Es1ShellLines Lines => Build.IsExpansion ? Es1ShellLines.Expansion : Es1ShellLines.Base;
+
 	/// <summary>
 	/// The careers logs: the base game's one at <c>0009b20c</c>; the expansion's two, battle set 0's at <c>ES1XGO 0008dbb0</c>
 	/// and battle set 1's at <c>0008dbcc</c>. A log is none when its path is unknown or its file does not read.

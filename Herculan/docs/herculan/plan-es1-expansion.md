@@ -74,7 +74,7 @@ The pairing files and the scripts that made them are in `tools/analysis_out/expa
 
 ## Open
 
-- **Unported:** the expansion's shell past module 2 part A, and its simulator ([modules](#modules)).
+- **Unported:** the expansion's shell past module 2 part B, and its simulator ([modules](#modules)).
 - **Open:** what the expansion's shell and simulator do with a base install's career files and player files (decision 6). Its `data\prefs.cfg` is [the shell's options](../es1/shell/single-mission.md#the-expansions-options) and [the simulator's](../es1/simulation/preferences.md#the-expansions-options).
 - **Open:** which other ES1 tweaks the expansion's programs make unnecessary (decision 5). Each module checks the ES1 tweaks (`Es1TweakSettingDefinitions`) its code touches against the expansion's functions, "Flyer speed matches Earthsiege 2" among them.
 - **Open:** a retail check for the expansion: `ES1Expansion\` under DOSBox-X, as `Play-ES1.cmd` runs the base install.

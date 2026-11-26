@@ -37,9 +37,6 @@ public sealed class Es1ServiceBayMenu : Es1Menu {
 	/// <summary>The <c>.ANM</c> MAIN MENU and CAREER put into <c>000aacfe</c>, the string at <c>00080994</c>.</summary>
 	private const string MenuAnm = "anm\\esiege2.anm";
 
-	/// <summary>The lines of <c>eng\watext.bin</c> <see cref="SetButtons"/> gives BEGIN MISSION > and BRIEFING.</summary>
-	private const short BeginLine = 0xc0, BriefingMoreLine = 0xc3, BeginMoreLine = 0xc1, BriefingLine = 0xc2;
-
 	public Es1ServiceBayMenu(Es1MenuContext context) : base(context) {
 	}
 
@@ -49,18 +46,23 @@ public sealed class Es1ServiceBayMenu : Es1Menu {
 	/// (1500) line <c>0xc3</c> through their slot <c>+0x3c</c> (<see cref="Es1DUIControl.SetTextFromTable"/>), BEGIN
 	/// MISSION > is made inactive and the byte is set to 0 again; otherwise BEGIN MISSION > takes line <c>0xc1</c> and
 	/// BRIEFING line <c>0xc2</c>. <paramref name="record"/> is the roster's record its word <c>+7</c> names. Each control
-	/// is found with <c>DUIWindow_FindControlById</c>; a missing one is passed over, an engine guard.
+	/// is found with <c>DUIWindow_FindControlById</c>; a missing one is passed over, an engine guard. The line numbers are
+	/// the base game's; the build's are <see cref="Es1ShellLines.BeginLine"/> and the three after it.
 	/// </summary>
+	/// <param name="window">The menu's window.</param>
+	/// <param name="record">The roster's current record.</param>
+	/// <param name="lines">The build's line numbers.</param>
+	/// <param name="makeInactive">The menu's <c>Menu_MakeInactive</c>.</param>
 	public static void SetButtons(Es1DUIWindow window, HercWorks.Core.Data.File.Dat.Shell.Es1CareerRecord record,
-			Action<Es1DUIWindow, short> makeInactive) {
+			Es1ShellLines lines, Action<Es1DUIWindow, short> makeInactive) {
 		if (record.Byte1 == 0) {
-			Es1CareerMenu.SetText(window, BeginMission, BeginLine);
-			Es1CareerMenu.SetText(window, Briefing, BriefingMoreLine);
+			Es1CareerMenu.SetText(window, BeginMission, lines.BeginLine);
+			Es1CareerMenu.SetText(window, Briefing, lines.BriefingMoreLine);
 			makeInactive(window, window.FindControlById(BeginMission));
 			record.Byte1 = 0;
 		} else {
-			Es1CareerMenu.SetText(window, BeginMission, BeginMoreLine);
-			Es1CareerMenu.SetText(window, Briefing, BriefingLine);
+			Es1CareerMenu.SetText(window, BeginMission, lines.BeginMoreLine);
+			Es1CareerMenu.SetText(window, Briefing, lines.BriefingLine);
 		}
 	}
 

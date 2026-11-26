@@ -471,15 +471,8 @@ public sealed class Es1ArmingMenu : Es1Menu {
 	/// <summary>The fixed corners of the weapon panel's two bands, (122, 59) and (12, 98).</summary>
 	private const int BandRight = 122, BandTop = 59, LowerBandLeft = 12, LowerBandTop = 98;
 
-	/// <summary>Lines of <c>eng\watext.bin</c>: TYPE:, RANGE:, MISSILES:, POWER: and SIZE:.</summary>
-	private const short TypeLabel = 0xcf, RangeLabel = 0xd1, MissilesLabel = 0xd2, PowerLabel = 0xd3, SizeLabel = 0xd4;
-
-	/// <summary>
-	/// The first lines of <c>eng\watext.bin</c> the values read: a weapon's size or power, its range and its name; a missile
-	/// type's name and range; and NONE for a rack with no type.
-	/// </summary>
-	private const short SizeLines = 0xf8, WeaponRangeLines = 0xea, WeaponNameLines = 0xd5, MissileTypeLines = 0x106,
-		MissileRangeLines = 0x10b, NoMissileTypeLine = 0x10a;
+	/// <summary>TYPE:, RANGE:, MISSILES:, POWER: and SIZE:, counted from <see cref="Es1ShellLines.ArmingLabels"/>.</summary>
+	private const short TypeLabel = 0, RangeLabel = 2, MissilesLabel = 3, PowerLabel = 4, SizeLabel = 5;
 
 	/// <summary>
 	/// <c>Arming_PicturePoints</c> (<c>000a04dc</c>), which <c>MenuHandlers_StaticInit</c> (<c>00030ee9</c>) fills: where
@@ -507,7 +500,12 @@ public sealed class Es1ArmingMenu : Es1Menu {
 	/// <c>nm_white</c> and the value in <c>nm_ylw</c>; in <c>nm_ylw</c> the name <c>0xd5</c> + <i>w</i> at (<i>l</i> + 30,
 	/// <i>t</i> + 6) and the range, <c>0x10b</c> + the type for 9 to 11 and <c>0xea</c> + <i>w</i> otherwise, at
 	/// (<i>l</i> + 30, <i>t</i> + 15); while memory is low, frame <i>w</i> of <see cref="Es1ArmingGlobals.LowMemPictures"/>
-	/// at <see cref="PicturePoints"/>[<i>w</i>]. Each line number is a 16-bit sum.
+	/// at <see cref="PicturePoints"/>[<i>w</i>]. Each line number is a 16-bit sum. The line numbers are the base game's;
+	/// the build's are <see cref="Es1ShellLines.ArmingLabels"/>' and those after it.
+	/// <para>The expansion's twin (<c>ES1XGO 0002bef8</c>) reads every line at the expansion's number, draws 0 to 2's
+	/// size 30 right as the power is, and the range at (<i>l</i> + 35, <i>t</i> + 15).</para>
+	/// <para>PLACEHOLDER: the expansion's 22 weapons are part C's (docs/herculan/plan-es1-expansion.md#modules); its
+	/// empty mount is 17, as here.</para>
 	/// </summary>
 	/// <param name="context">The menu context.</param>
 	/// <param name="render">The render context drawn through.</param>
@@ -528,38 +526,40 @@ public sealed class Es1ArmingMenu : Es1Menu {
 		}
 
 		var data = context.Data;
+		var lines = data.Lines;
+		bool expansion = data.Build.IsExpansion;
 		var white = data.Fonts[WhiteFont];
 		var yellow = data.Fonts[YellowFont];
 		render.Alignment = 0;
 		int x = rect.X0 + 5, y = rect.Y0 + 6;
-		render.DrawString(white, Line(data, TypeLabel), x, y);
+		render.DrawString(white, Line(data, (short)(lines.ArmingLabels + TypeLabel)), x, y);
 		y += 9;
-		render.DrawString(white, Line(data, RangeLabel), x, y);
+		render.DrawString(white, Line(data, (short)(lines.ArmingLabels + RangeLabel)), x, y);
 		y += 0x2c;
 		short type = arming.ShownMissileType;
 		switch (weapon) {
 			case 0 or 1 or 2:
-				render.DrawString(white, Line(data, SizeLabel), x, y);
-				render.DrawString(yellow, Line(data, (short)(SizeLines + weapon)), x + 25, y);
+				render.DrawString(white, Line(data, (short)(lines.ArmingLabels + SizeLabel)), x, y);
+				render.DrawString(yellow, Line(data, (short)(lines.SizeLines + weapon)), x + (expansion ? 30 : 25), y);
 				break;
 			case 5 or 13:
 				break;
 			case >= FirstRack and <= LastRack:
-				render.DrawString(white, Line(data, MissilesLabel), x, y);
-				render.DrawString(yellow, Line(data, type == NoMissileType ? NoMissileTypeLine : (short)(MissileTypeLines + type)), x + 35, y);
+				render.DrawString(white, Line(data, (short)(lines.ArmingLabels + MissilesLabel)), x, y);
+				render.DrawString(yellow, Line(data, type == NoMissileType ? lines.NoMissileTypeLine : (short)(lines.MissileTypeNames + type)), x + 35, y);
 				break;
 			default:
-				render.DrawString(white, Line(data, PowerLabel), x, y);
-				render.DrawString(yellow, Line(data, (short)(SizeLines + weapon)), x + 30, y);
+				render.DrawString(white, Line(data, (short)(lines.ArmingLabels + PowerLabel)), x, y);
+				render.DrawString(yellow, Line(data, (short)(lines.SizeLines + weapon)), x + 30, y);
 				break;
 		}
 
 		x = rect.X0 + 30;
 		y = rect.Y0 + 6;
-		render.DrawString(yellow, Line(data, (short)(WeaponNameLines + weapon)), x, y);
+		render.DrawString(yellow, Line(data, (short)(lines.WeaponNames + weapon)), x, y);
 		y += 9;
-		short range = weapon is >= FirstRack and <= LastRack ? (short)(MissileRangeLines + type) : (short)(WeaponRangeLines + weapon);
-		render.DrawString(yellow, Line(data, range), x, y);
+		short range = weapon is >= FirstRack and <= LastRack ? (short)(lines.MissileRangeLines + type) : (short)(lines.WeaponRangeLines + weapon);
+		render.DrawString(yellow, Line(data, range), x + (expansion ? 5 : 0), y);
 		if (Es1ArmingGlobals.LowMemory) {
 			DrawPicture(render, arming.LowMemPictures, weapon);
 		}
@@ -572,6 +572,9 @@ public sealed class Es1ArmingMenu : Es1Menu {
 	/// TYPE: and RANGE: as <see cref="DrawWeaponInfo"/> draws them; in <c>nm_ylw</c> <c>0x106</c> + <i>m</i> at (<i>l</i>
 	/// + 30, <i>t</i> + 6) and <c>0x10b</c> + <i>m</i> at (<i>l</i> + 30, <i>t</i> + 15); while memory is low, frame
 	/// <i>m</i> + 14 of <see cref="Es1ArmingGlobals.LowMemPictures"/> at <see cref="PicturePoints"/>[<i>m</i> + 14].
+	/// The expansion's twin (<c>ES1XGO 0002c2a0</c>) reads its lines at the expansion's numbers
+	/// (<see cref="Es1ShellLines.MissileTypeNames"/>, <see cref="Es1ShellLines.MissileRangeLines"/>) and draws the range at
+	/// (<i>l</i> + 35, <i>t</i> + 15).
 	/// </summary>
 	/// <param name="context">The menu context.</param>
 	/// <param name="render">The render context drawn through.</param>
@@ -588,18 +591,19 @@ public sealed class Es1ArmingMenu : Es1Menu {
 		}
 
 		var data = context.Data;
+		var lines = data.Lines;
 		var white = data.Fonts[WhiteFont];
 		var yellow = data.Fonts[YellowFont];
 		render.Alignment = 0;
 		int x = rect.X0 + 5, y = rect.Y0 + 6;
-		render.DrawString(white, Line(data, TypeLabel), x, y);
+		render.DrawString(white, Line(data, (short)(lines.ArmingLabels + TypeLabel)), x, y);
 		y += 9;
-		render.DrawString(white, Line(data, RangeLabel), x, y);
+		render.DrawString(white, Line(data, (short)(lines.ArmingLabels + RangeLabel)), x, y);
 		x = rect.X0 + 30;
 		y = rect.Y0 + 6;
-		render.DrawString(yellow, Line(data, (short)(MissileTypeLines + type)), x, y);
+		render.DrawString(yellow, Line(data, (short)(lines.MissileTypeNames + type)), x, y);
 		y += 9;
-		render.DrawString(yellow, Line(data, (short)(MissileRangeLines + type)), x, y);
+		render.DrawString(yellow, Line(data, (short)(lines.MissileRangeLines + type)), x + (data.Build.IsExpansion ? 5 : 0), y);
 		if (Es1ArmingGlobals.LowMemory) {
 			DrawPicture(render, arming.LowMemPictures, (short)(type + FirstMissileScript));
 		}

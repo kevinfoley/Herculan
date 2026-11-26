@@ -31,9 +31,6 @@ public sealed class Es1CareerMenu : Es1Menu {
 	/// <summary>The <c>.ANM</c> PROCEED puts into <c>000aacfe</c>, the string at <c>00080984</c>.</summary>
 	private const string MissionAnm = "anm\\esiege3.anm";
 
-	/// <summary>The lines of <c>eng\watext.bin</c> <see cref="SetButtons"/> gives PROCEED and NEW.</summary>
-	private const short ProceedLine = 0xbe, NewMoreLine = 0xbd, ProceedMoreLine = 0xbf, NewLine = 0xbc;
-
 	public Es1CareerMenu(Es1MenuContext context) : base(context) {
 	}
 
@@ -42,12 +39,14 @@ public sealed class Es1CareerMenu : Es1Menu {
 	/// count 0, PROCEED takes line <c>0xbe</c> and NEW line <c>0xbd</c> through their slot <c>+0x3c</c>
 	/// (<see cref="Es1DUIControl.SetTextFromTable"/>), and PROCEED, SAVE/RESTORE, STATS and DELETE are made inactive;
 	/// otherwise PROCEED takes line <c>0xbf</c> and NEW line <c>0xbc</c>. Each control is found with
-	/// <c>DUIWindow_FindControlById</c>; with no log, as after a file that did not read, the count is 0.
+	/// <c>DUIWindow_FindControlById</c>; with no log, as after a file that did not read, the count is 0. The line numbers
+	/// are the base game's; the build's are <see cref="Es1ShellLines.ProceedLine"/> and the three after it.
 	/// </summary>
 	public static void SetButtons(Es1DUIWindow window, Es1ShellData data, Action<Es1DUIWindow, short> makeInactive) {
 		bool none = (data.CareerLog?.Entries.Length ?? 0) == 0;
-		SetText(window, Proceed, none ? ProceedLine : ProceedMoreLine);
-		SetText(window, New, none ? NewMoreLine : NewLine);
+		var lines = data.Lines;
+		SetText(window, Proceed, none ? lines.ProceedLine : lines.ProceedMoreLine);
+		SetText(window, New, none ? lines.NewMoreLine : lines.NewLine);
 		if (none) {
 			foreach (short id in new[] { Proceed, Records, Stats, Delete }) {
 				makeInactive(window, window.FindControlById(id));

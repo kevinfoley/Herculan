@@ -75,13 +75,6 @@ public sealed class Es1HercDiagrams {
 		[(78, 51), (78, 91)], [(74, 41), (74, 82)],
 	];
 
-	/// <summary>The lines of <c>eng\watext.bin</c> the internal words' and the external areas' lists name, the word lists <c>0007ff6c</c> and <c>0007ff80</c>.</summary>
-	private static readonly short[] InternalLineNumbers = [0x80, 0x81, 0x82, 0x83, 0x84, 0x85, 0x86, 0x87, 0x88],
-		ExternalLineNumbers = [0x89, 0x8a, 0x8b, 0x8c, 0x8d, 0x8e];
-
-	/// <summary>The line an empty mount's status line copies, <c>0xa0</c>, and the first weapon's, <c>0x8f</c>.</summary>
-	private const short EmptyMountLine = 0xa0, FirstWeaponLine = 0x8f;
-
 	private readonly ConditionalWeakTable<Es1HercRecord, Es1HercDiagram> _diagrams = new();
 
 	public Es1HercDiagrams(Es1HercArt art) {
@@ -622,18 +615,20 @@ public sealed class Es1HercDiagrams {
 	/// <see cref="MountKind"/> a new line per mount, a copy of line <c>0xa0</c>, <c>---- NONE</c>, for weapon 17 and of
 	/// line <c>0x8f</c> + the weapon otherwise, in the buffer <c>000a0308</c>; then the conditions written. The lines end
 	/// with null. Retail hands the format whatever its local held for any other kind; such a kind gives no lines here,
-	/// and a line past the table an empty one, engine guards.
+	/// and a line past the table an empty one, engine guards. The line numbers are the base game's; the build's are
+	/// <paramref name="shellLines"/>' (<see cref="Es1ShellLines.InternalLines"/> and the three after it).
 	/// </summary>
 	/// <param name="herc">The HERC.</param>
 	/// <param name="kind">The kind of status lines.</param>
 	/// <param name="text">The <c>eng\watext.bin</c> text table, or null.</param>
-	public static string?[] BuildStatusLines(Es1HercRecord herc, short kind, string[]? text) {
+	/// <param name="shellLines">The build's line numbers.</param>
+	public static string?[] BuildStatusLines(Es1HercRecord herc, short kind, string[]? text, Es1ShellLines shellLines) {
 		string?[] lines;
 		switch (kind) {
 			case InternalLines:
 			case Internal:
 			case External:
-				short[] numbers = kind == External ? ExternalLineNumbers : InternalLineNumbers;
+				short[] numbers = kind == External ? shellLines.ExternalLines : shellLines.InternalLines;
 				for (int i = 0; i < numbers.Length; i++) {
 					if (text != null && numbers[i] < text.Length && !text[numbers[i]].StartsWith('-')) {
 						text[numbers[i]] = FormatStatusLine(herc, i, text[numbers[i]], kind);
@@ -644,7 +639,7 @@ public sealed class Es1HercDiagrams {
 			case MountKind:
 				lines = new string?[herc.Weapons.Length + 1];
 				for (int i = 0; i < herc.Weapons.Length; i++) {
-					int number = herc.Weapons[i] == Es1HercArt.EmptyMount ? EmptyMountLine : FirstWeaponLine + herc.Weapons[i];
+					int number = herc.Weapons[i] == Es1HercArt.EmptyMount ? shellLines.EmptyMountLine : shellLines.FirstWeaponLine + herc.Weapons[i];
 					string line = text != null && number >= 0 && number < text.Length ? text[number] : "";
 					lines[i] = FormatStatusLine(herc, i, line, kind);
 				}

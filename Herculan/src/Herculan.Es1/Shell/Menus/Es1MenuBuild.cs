@@ -54,16 +54,13 @@ public static class Es1MenuBuild {
 	/// <summary>The main menu's list, which shows the current career's name.</summary>
 	public const short CareerNameList = 1002;
 
-	/// <summary>SYSTEM REPAIR's lists: the items, the status, whose lines are <see cref="Es1RepairMenu.LevelLines"/> as CONDITION's are, and the number lists of the cost of one level up and the salvage allocated in the window.</summary>
+	/// <summary>SYSTEM REPAIR's lists: the items, the status, whose lines are <see cref="Es1ShellLines.LevelLines"/> as CONDITION's are, and the number lists of the cost of one level up and the salvage allocated in the window.</summary>
 	private const short ItemList = Es1SystemRepairMenu.ItemList, StatusList = Es1SystemRepairMenu.StatusList,
 		StepCostList = Es1SystemRepairMenu.StepCostList, AllocatedList = Es1SystemRepairMenu.AllocatedList;
 
-	/// <summary>The lines of <c>eng\watext.bin</c> <see cref="NumberLines"/> prints into, each "0123456789" in the retail file.</summary>
-	private const short SalvageNumberLine = 0xb9, CostNumberLine = 0xba, AllocatedNumberLine = 0xbb;
-
 	/// <summary>
-	/// The ids of the 28 at <c>000812f4</c> whose cases give <see cref="LinesFromList"/> of a word list: 1101, the SINGLE
-	/// MISSION menu's mission types (<c>000376f5</c>, the list at <c>00081264</c>), and 1116 to 1120, the MISSION PARAMS
+	/// The ids of the 28 at <c>000812f4</c> whose cases give <see cref="LinesFromList"/> of a word list the builds share:
+	/// 1116 to 1120, the MISSION PARAMS
 	/// menu's values (<c>0003765c</c>, <c>0003766d</c>, <c>000376a0</c>, <c>0003767e</c>, <c>0003768f</c>, the lists at
 	/// <c>000811c4</c>, <c>000811cc</c>, <c>00081244</c>, <c>000811d4</c> and <c>000811dc</c>)
 	/// (docs/es1/shell/single-mission.md); 1331, the battle-set picker's list (<c>000376e4</c>, the list at
@@ -71,14 +68,14 @@ public static class Es1MenuBuild {
 	/// <see cref="Es1BattlesetAlert.ExpansionLines"/>, its selection <see cref="Es1ShellData.SelectedBattleSet"/>; and PREFERENCES' boxes
 	/// (docs/es1/shell/options.md#opening-it), 1314 and 1315 (<c>000376b1</c>) <see cref="Es1PrefsMenu.OffOnLines"/>,
 	/// 1316 (<c>000376c2</c>) <see cref="Es1PrefsMenu.DetailLines"/> and 1318 (<c>000376d3</c>)
-	/// <see cref="Es1PrefsMenu.SpeechLines"/>.
+	/// <see cref="Es1PrefsMenu.SpeechLines"/>. 1101, the SINGLE MISSION menu's mission types (<c>000376f5</c>), takes the
+	/// build's <see cref="Es1ShellLines.KindLines"/>.
 	/// </summary>
 	private static readonly Dictionary<short, short[]> WaTextLists = new() {
 		[Es1PrefsMenu.MusicList] = Es1PrefsMenu.OffOnLines,
 		[Es1PrefsMenu.SoundList] = Es1PrefsMenu.OffOnLines,
 		[Es1PrefsMenu.DetailList] = Es1PrefsMenu.DetailLines,
 		[Es1PrefsMenu.SpeechList] = Es1PrefsMenu.SpeechLines,
-		[Es1MissionMenu.KindList] = [0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x29, -1],
 		[1116] = [8, 9, -1],
 		[1117] = [10, 11, -1],
 		[1118] = [23, 24, 25, 26, -1],
@@ -201,22 +198,25 @@ public static class Es1MenuBuild {
 	/// <summary>The TECH RELEASE labels' ids among <see cref="CareerTextIds"/>: the opening line, the line with its article, and the item's name.</summary>
 	private const short ReleaseLabel = 5556, ReleaseArticleLabel = 5557, ReleaseNameLabel = 5558;
 
-	/// <summary>The first lines of <c>eng\watext.bin</c> the item's name is read from: the chassis' names for kind 0, the weapons' for any other.</summary>
-	private const short ChassisNames = 0x1b, WeaponNames = 0xd5;
+	/// <summary>The first line of <c>eng\watext.bin</c> the item's name is read from for kind 0, the chassis' names.</summary>
+	private const short ChassisNames = 0x1b;
 
 	/// <summary>
 	/// The text of TECH RELEASE's labels (docs/es1/shell/menus.md#opening-a-menu--menu_open-0003969e), from the equipment
 	/// state's item last made available on the roster's record its word <c>+7</c> names: 5556 (<c>0003a5c8</c>) the menu's
 	/// line (the kind <c>+0xa8</c>) + 2, 5557 (<c>0003a60e</c>) the menu's line (the kind) + 4, and 5558
 	/// (<c>0003a654</c>) the line (the index <c>+0xaa</c>) + <see cref="ChassisNames"/> of <c>eng\watext.bin</c> for kind
-	/// 0 and + <see cref="WeaponNames"/> otherwise. Each sum is a 16-bit add.
+	/// 0 and + <see cref="Es1ShellLines.WeaponNames"/> otherwise. Each sum is a 16-bit add.
+	/// <para>PLACEHOLDER: the expansion's 5558 (<c>ES1XGO 00037438</c>) reads chassis 16 as 8, the APOCALYPSE, part C's
+	/// (docs/herculan/plan-es1-expansion.md#modules).</para>
 	/// </summary>
 	private static string? TechReleaseText(Es1MenuContext context, string[] table, short id) {
 		var equipment = context.Mission.Roster.CurrentRecord.Equipment;
 		return id switch {
 			ReleaseLabel => Line(table, (short)(equipment.LastKind + 2)),
 			ReleaseArticleLabel => Line(table, (short)(equipment.LastKind + 4)),
-			ReleaseNameLabel => Line(context.Data.Text ?? [], (short)(equipment.LastIndex + (equipment.LastKind == 0 ? ChassisNames : WeaponNames))),
+			ReleaseNameLabel => Line(context.Data.Text ?? [],
+				(short)(equipment.LastIndex + (equipment.LastKind == 0 ? ChassisNames : context.Data.Lines.WeaponNames))),
 			_ => null,
 		};
 	}
@@ -382,19 +382,21 @@ public static class Es1MenuBuild {
 	/// 1202, the career menu's list, <c>CareerLog_NameLines</c> (<see cref="Es1ShellData.CareerNameLines"/>); for 1223,
 	/// the backup list, <c>Roster_BackupListLines</c> (<see cref="Es1CareerRoster.BackupListLines"/>); for the
 	/// single-mission lists and the battle-set list, <see cref="LinesFromList"/> of their word list (<see cref="WaTextLists"/>);
-	/// for ARMING's, 1903 (<c>00037760</c>) the chassis' names (<see cref="Es1ArmingGlobals.ChassisLines"/>), 1904
-	/// (<c>00037728</c>) PLAYER, the squadmates' names and UNASSIGNED (<see cref="Es1ArmingGlobals.PilotLines"/>), the
+	/// for ARMING's, 1903 (<c>00037760</c>) the chassis' names (<see cref="Es1ShellLines.ChassisLines"/>), 1904
+	/// (<c>00037728</c>) PLAYER, the squadmates' names and UNASSIGNED (<see cref="Es1ShellLines.PilotLines"/>), the
 	/// first line replaced in <c>Shell_Mode</c> 1 by the career's name, that of the careers-log entry the roster's dword
 	/// <c>+1</c> points at, 1808 (<c>00037782</c>) <see cref="Es1ArmingGlobals.BuildWeaponList"/>(−1, −1) and 1809
-	/// (<c>0003779a</c>) the missile types (<see cref="Es1ArmingGlobals.MissileTypeLines"/>); for REPAIR's, 1905 and
-	/// SYSTEM REPAIR's 1922 (<c>00037771</c>) the five levels (<see cref="Es1RepairMenu.LevelLines"/>), 1907
+	/// (<c>0003779a</c>) the missile types (<see cref="Es1ShellLines.MissileTypeLines"/>); for REPAIR's, 1905 and
+	/// SYSTEM REPAIR's 1922 (<c>00037771</c>) the five levels (<see cref="Es1ShellLines.LevelLines"/>), 1907
 	/// (<c>0003753d</c>) <see cref="NumberLine"/>(<c>Career_Salvage</c>, <c>0xb9</c>) and 1906 (<c>00037554</c>)
 	/// <see cref="NumberLine"/>(<see cref="Es1RepairCosts.HercCost"/>(100, the selected HERC), 0 for none, <c>0xba</c>);
 	/// for SYSTEM REPAIR's, 1921 and 1924 to 1926 (<c>0003752e</c>) <see cref="Es1SystemRepairMenu.SelectedComponentLines"/>(the
 	/// id), 1927 (<c>0003759a</c>) <see cref="NumberLine"/>(<see cref="Es1RepairCosts.UnitValueCost"/>(up, internal 0's
 	/// condition, 0 for no HERC, 0, <c>0x784</c>, the chassis, −1 for none), <c>0xba</c>) and 1923 (<c>00037649</c>)
 	/// <see cref="NumberLine"/>(0, <c>0xbb</c>); for any id outside the 28 at <c>000812f4</c>, <see cref="LinesFromList"/> of the list at <c>000811a4</c>, which
-	/// numbers none.
+	/// numbers none. The line numbers are the base game's; the build's are <see cref="Es1ShellData.Lines"/>'.
+	/// <para>The expansion's twin (<c>ES1XGO 00034674</c>, 29 ids at <c>00078dec</c>) reads the same lists at the expansion's
+	/// numbers; its 29th id, 1341, is part E's (docs/herculan/plan-es1-expansion.md#modules).</para>
 	/// </summary>
 	/// <param name="context">The menu context.</param>
 	/// <param name="id">The list control's id.</param>
@@ -419,11 +421,14 @@ public static class Es1MenuBuild {
 			return LinesFromList(context.Data.Text, numbers);
 		}
 
+		var lines = context.Data.Lines;
 		switch (id) {
+			case Es1MissionMenu.KindList:
+				return LinesFromList(context.Data.Text, lines.KindLines);
 			case Es1ArmingMenu.ChassisList:
-				return LinesFromList(context.Data.Text, Es1ArmingGlobals.ChassisLines);
+				return LinesFromList(context.Data.Text, lines.ChassisLines);
 			case Es1ArmingMenu.PilotList:
-				var pilots = LinesFromList(context.Data.Text, Es1ArmingGlobals.PilotLines);
+				var pilots = LinesFromList(context.Data.Text, lines.PilotLines);
 				if (context.Mission.Mode == 1) {
 					// A roster with no log entry leaves a null pointer there, which ends the lines at once.
 					pilots[0] = context.Mission.Roster.LogEntry is { } entry ? Es1CareerLogEntry.Text(entry.Name) : null;
@@ -433,16 +438,16 @@ public static class Es1MenuBuild {
 			case Es1ArmingMenu.WeaponList:
 				return LinesFromList(context.Data.Text, context.Arming.BuildWeaponList(context, -1, -1));
 			case Es1ArmingMenu.MissileTypeList:
-				return LinesFromList(context.Data.Text, Es1ArmingGlobals.MissileTypeLines);
+				return LinesFromList(context.Data.Text, lines.MissileTypeLines);
 			case Es1RepairMenu.LevelList:
 			case StatusList:
-				return LinesFromList(context.Data.Text, Es1RepairMenu.LevelLines);
+				return LinesFromList(context.Data.Text, lines.LevelLines);
 			case Es1RepairMenu.SalvageList:
-				return NumberLine(context.Data, context.Mission.Roster.Salvage, SalvageNumberLine);
+				return NumberLine(context.Data, context.Mission.Roster.Salvage, lines.SalvageNumberLine);
 			case Es1RepairMenu.CostList:
 				var hangar = context.Mission.Hangar;
 				var herc = hangar?.HercIn(hangar.SelectedSlot);
-				return NumberLine(context.Data, herc != null ? context.Data.RepairCosts.HercCost(100, herc) : 0, CostNumberLine);
+				return NumberLine(context.Data, herc != null ? context.Data.RepairCosts.HercCost(100, herc) : 0, lines.CostNumberLine);
 			case ItemList:
 			case Es1SystemRepairMenu.InternalButton:
 			case Es1SystemRepairMenu.ExternalButton:
@@ -453,9 +458,9 @@ public static class Es1MenuBuild {
 				var selected = selectedHangar?.HercIn(selectedHangar.SelectedSlot);
 				short condition = selected != null ? Es1HercDiagrams.GetStatus(selected, 0, Es1HercDiagrams.Internal) : (short)0;
 				int cost = context.Data.RepairCosts.UnitValueCost(true, condition, 0, Es1HercDiagrams.Internal, selected?.Chassis ?? -1);
-				return NumberLine(context.Data, cost, CostNumberLine);
+				return NumberLine(context.Data, cost, lines.CostNumberLine);
 			case AllocatedList:
-				return NumberLine(context.Data, 0, AllocatedNumberLine);
+				return NumberLine(context.Data, 0, lines.AllocatedNumberLine);
 		}
 
 		return LinesFromList(context.Data.Text, DefaultLineNumbers);
@@ -471,9 +476,9 @@ public static class Es1MenuBuild {
 	/// <param name="value">The value shown.</param>
 	/// <param name="id">The list control's id.</param>
 	public static string?[] NumberLines(Es1ShellData data, int value, short id) => id switch {
-		Es1RepairMenu.SalvageList => NumberLine(data, value, SalvageNumberLine),
-		Es1RepairMenu.CostList or StepCostList => NumberLine(data, value, CostNumberLine),
-		AllocatedList => NumberLine(data, value, AllocatedNumberLine),
+		Es1RepairMenu.SalvageList => NumberLine(data, value, data.Lines.SalvageNumberLine),
+		Es1RepairMenu.CostList or StepCostList => NumberLine(data, value, data.Lines.CostNumberLine),
+		AllocatedList => NumberLine(data, value, data.Lines.AllocatedNumberLine),
 		_ => [null],
 	};
 

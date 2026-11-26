@@ -135,7 +135,7 @@ public class Es1Menu {
 		}
 
 		if (number == Es1ServiceBayMenu.Screen && Context.Mission.Mode == 1) {
-			Es1ServiceBayMenu.SetButtons(window, Context.Mission.Roster.CurrentRecord, MakeInactive);
+			Es1ServiceBayMenu.SetButtons(window, Context.Mission.Roster.CurrentRecord, Context.Data.Lines, MakeInactive);
 		}
 
 		if (number == Es1SystemRepairMenu.Screen) {
@@ -144,7 +144,7 @@ public class Es1Menu {
 
 		if (number == Es1FabricationMenu.Screen) {
 			Es1FabricationMenu.SetOpeningControls(window, Context.Mission.Hangar, Context.Mission.Roster.Salvage,
-				globals.FabricationChassis, MakeInactive);
+				globals.FabricationChassis, Context.Data.Lines, MakeInactive);
 		}
 
 		// Retail points at control 0 of a window with none, reading an empty slot; here such a window keeps the pointer, an

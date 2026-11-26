@@ -6,8 +6,11 @@ namespace Herculan.Es1.Shell.Menus;
 /// <summary>
 /// ARMING's statics, which keep their values from one visit to the next (docs/es1/shell/arming.md#entering-it), and the
 /// weapon list's functions (docs/es1/shell/arming.md#the-weapon-list): <c>Arming_BuildWeaponList</c> and its two helpers,
-/// with the word lists <c>Menu_ListLines</c> gives the window's lists. The class is this engine's bundle of those
-/// globals, one per menu context (<see cref="Es1MenuContext.Arming"/>); every member is retail's.
+/// whose lines <c>Menu_ListLines</c> gives the weapon list. The class is this engine's bundle of those globals, one per
+/// menu context (<see cref="Es1MenuContext.Arming"/>); every member is retail's. The window's other lists' words are
+/// <see cref="Es1ShellLines"/>'.
+/// <para>PLACEHOLDER: the weapon tables are the base game's on an expansion install too; the expansion's
+/// (<c>ES1XGO 00078d5c</c>, <c>00078d8c</c>), 22 weapons long, are part C's (docs/herculan/plan-es1-expansion.md#modules).</para>
 /// </summary>
 public sealed class Es1ArmingGlobals {
 	/// <summary>The weapon an empty mount carries, 17, the tables' last row before the end.</summary>
@@ -39,15 +42,6 @@ public sealed class Es1ArmingGlobals {
 	/// single mission's.
 	/// </summary>
 	private const short CareerLineBefore = -1, SingleLineBefore = 0;
-
-	/// <summary>The list 1809's words, <c>000812c4</c>: SARH, ARH, ARM and EO, the missile types 0 to 3.</summary>
-	public static readonly short[] MissileTypeLines = [0x40, 0x41, 0x42, 0x44, -1];
-
-	/// <summary>The list 1903's words, <c>00081250</c>: the eight chassis' names.</summary>
-	public static readonly short[] ChassisLines = [0x1b, 0x1c, 0x1d, 0x1e, 0x1f, 0x20, 0x21, 0x22, -1];
-
-	/// <summary>The list 1904's words, <c>000811e8</c>: <c>0x55</c> PLAYER, the 36 squadmates' names and <c>0x7a</c> UNASSIGNED.</summary>
-	public static readonly short[] PilotLines = [.. Enumerable.Range(0x55, 0x7a - 0x55 + 1).Select(line => (short)line), -1];
 
 	/// <summary>The words <see cref="ListLines"/> has room for here; retail's static runs on unchecked.</summary>
 	private const int ListRoom = 0x20;

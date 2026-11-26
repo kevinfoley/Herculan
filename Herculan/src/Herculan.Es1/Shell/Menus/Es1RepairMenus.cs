@@ -24,12 +24,6 @@ public sealed class Es1RepairMenu : Es1Menu {
 	/// <summary>The target and the condition a full repair reaches.</summary>
 	private const short FullRepair = 100;
 
-	/// <summary>
-	/// The word list <c>00081238</c> CONDITION's lines are numbered by: <c>eng\watext.bin</c> lines <c>0x7b</c> to
-	/// <c>0x7f</c>, NOMINAL to DESTROYED, the five repair levels.
-	/// </summary>
-	public static readonly short[] LevelLines = [0x7b, 0x7c, 0x7d, 0x7e, 0x7f, -1];
-
 	public Es1RepairMenu(Es1MenuContext context) : base(context) {
 	}
 

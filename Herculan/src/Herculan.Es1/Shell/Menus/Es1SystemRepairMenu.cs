@@ -122,7 +122,7 @@ public sealed class Es1SystemRepairMenu : Es1Menu {
 	public static string?[] SelectedComponentLines(Es1MenuContext context, short kind) {
 		var hangar = context.Mission.Hangar;
 		return hangar?.HercIn(hangar.SelectedSlot) is { } herc
-			? Es1HercDiagrams.BuildStatusLines(herc, kind, context.Data.Text)
+			? Es1HercDiagrams.BuildStatusLines(herc, kind, context.Data.Text, context.Data.Lines)
 			: [null];
 	}
 

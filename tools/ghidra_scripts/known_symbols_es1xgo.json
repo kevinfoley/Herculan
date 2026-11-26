@@ -332,6 +332,33 @@
       }
     },
     {
+      "address": "00017d34",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "CareerStatsHotspot_Draw",
+      "description": "ES1GO's CareerStatsHotspot_Draw (0001705e), labels in 0009e538 and values in 0009e534: each label 0xd lines further on (NAME 0xb4 to MISC 0xbd, ACTIVE 0xc3, DECEASED 0xc4); HERCS: and FLYERS: at x + 56, their values at + 96; STRUCT. and MISC: at + 126, their values at + 171; the status at + 146; and DIFFICULTY: 0xc5 at (113, 18) with line 0x17 + word 00076a58[the roster byte 0008dbe8, unsigned] at (136, 27) (00018134-0001818a).",
+      "source": "Herculan/docs/herculan/plan-es1-expansion.md#modules (module 2 part B); ES1XGO disassembly at 00017d34"
+    },
+    {
+      "address": "000181c8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "DebriefingResultsHotspot_Draw",
+      "description": "ES1GO's DebriefingResultsHotspot_Draw (000175d7) with each label 0xd lines further on (0xb8, 0xb9, 0xba, 0xbc, 0xbb, 0xc0, 0xc1, 0xc2, 0xbe, 0xbf); positions and values unchanged.",
+      "source": "Herculan/docs/herculan/plan-es1-expansion.md#modules (module 2 part B); ES1XGO disassembly at 000181c8"
+    },
+    {
+      "address": "00018688",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "PilotLinesHotspot_Draw",
+      "description": "ES1GO's PilotLinesHotspot_Draw (00017b4a) with the ranks from line 0xae and UNASSIGNED 0xb3; the chassis still from 0x1b.",
+      "source": "Herculan/docs/herculan/plan-es1-expansion.md#modules (module 2 part B); ES1XGO disassembly at 00018688"
+    },
+    {
       "address": "000188f4",
       "binary": "ES1XGO",
       "type": "function",
@@ -632,6 +659,24 @@
       }
     },
     {
+      "address": "000241a8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Herc_BuildStatusLines",
+      "description": "ES1GO's Herc_BuildStatusLines (00024d99) with the internal list 00077ec4 (lines 0x89-0x91), the external 00077ed8 (0x92-0x97), weapon 17 line 0xa9 and any other 0x98 + the weapon.",
+      "source": "Herculan/docs/herculan/plan-es1-expansion.md#modules (module 2 part B); ES1XGO disassembly at 000241a8"
+    },
+    {
+      "address": "000272a0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "FabricationMenu_DrawPanel",
+      "description": "ES1GO's FabricationMenu_DrawPanel (0002845c), labels green 0009e528 and values white 0009e53c: the labels 0xe lines further on (TYPE 0xd2 to UNDER CONSTRUCTION 0xda); mass 00078278[c], speed 000782a0[c] and capacity [00077f28][c] printed with %d %s (000782c6) and the line 0x133 TONS, 0x134 KPH or 0x135 WEAPONS; progress c = 000782b4[c] against 00078268; REQUIRED/ALLOCATED at (16, 135) and AVAILABLE at (16, 144), the price 0007828c[c] or the marked value 0007826c with %3d %s + 0x133 at (88, 135), the salvage 00077c28 / 1000 at (85, 144).",
+      "source": "Herculan/docs/herculan/plan-es1-expansion.md#modules (module 2 part B); ES1XGO disassembly at 000272a0"
+    },
+    {
       "address": "00027b98",
       "binary": "ES1XGO",
       "type": "function",
@@ -692,6 +737,24 @@
       }
     },
     {
+      "address": "0002bef8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Arming_DrawWeaponInfo",
+      "description": "ES1GO's Arming_DrawWeaponInfo (0002d5bf) at the expansion's lines: TYPE 0xdd, RANGE 0xdf, MISSILES 0xe0, POWER 0xe1, SIZE 0xe2; size or power 0x113 + w at x + 30 for 0-2 too; a rack's NONE 0x12d or 0x129 + type at x + 35; the name 0xe3 + w at (l + 30, t + 6); the range, a rack's 0x12e + type or 0xfd + w, at (l + 35, t + 15). The empty test is weapon 17 still.",
+      "source": "Herculan/docs/herculan/plan-es1-expansion.md#modules (module 2 part B); ES1XGO disassembly at 0002bef8"
+    },
+    {
+      "address": "0002c2a0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Arming_DrawMissileInfo",
+      "description": "ES1GO's Arming_DrawMissileInfo (0002dacf) at the expansion's lines: 0x129 + type at (l + 30, t + 6) and 0x12e + type at (l + 35, t + 15).",
+      "source": "Herculan/docs/herculan/plan-es1-expansion.md#modules (module 2 part B); ES1XGO disassembly at 0002c2a0"
+    },
+    {
       "address": "00033754",
       "binary": "ES1XGO",
       "type": "function",
@@ -720,6 +783,24 @@
         "scope": "body",
         "via": "both"
       }
+    },
+    {
+      "address": "0003461c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Menu_NumberLines",
+      "description": "ES1GO's Menu_NumberLines (000374af) with ids 00078dcc 1907, 1906, 1927 and 1923 on lines 0xc7, 0xc8, 0xc8 and 0xc9.",
+      "source": "Herculan/docs/herculan/plan-es1-expansion.md#modules (module 2 part B); ES1XGO disassembly at 0003461c"
+    },
+    {
+      "address": "00034674",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Menu_ListLines",
+      "description": "ES1GO's Menu_ListLines (0003750d) with 29 ids at 00078dec (cases at +0x74), the base's 28 and 1341 (battle set 0's careers log 0008dbb0's names), and the lists at the expansion's lines: 1101 00078d4c 0x24-0x2a; 1903 00078d38 0x1b-0x23, nine; 1904 00078cd0 0x5e-0x83; 1905 and 1922 00078d20 0x84-0x88; 1809 00078dbc 0x45, 0x46, 0x47, 0x49; the number lines 0xc7, 0xc8, 0xc8 and 0xc9; the others' lists, below 0x23, unchanged.",
+      "source": "Herculan/docs/herculan/plan-es1-expansion.md#modules (module 2 part B); ES1XGO disassembly at 00034674"
     },
     {
       "address": "00034aa4",
@@ -870,6 +951,24 @@
         "scope": "body",
         "via": "decompile"
       }
+    },
+    {
+      "address": "00036878",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Menu_Open",
+      "description": "ES1GO's Menu_Open (0003969e) with the button lines 0xe further on: 1200 with no careers PROCEED 0xcc and NEW 0xcb, otherwise 0xcd and 0xca; 2000's marked HERC SCRAP 0xdb; 1700 BEGIN 0xce and BRIEFING 0xd1, or 0xcf and 0xd0.",
+      "source": "Herculan/docs/herculan/plan-es1-expansion.md#modules (module 2 part B); ES1XGO disassembly at 00036878"
+    },
+    {
+      "address": "00037104",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Menu_BuildFromDlg",
+      "description": "ES1GO's Menu_BuildFromDlg (0003a1f7) with six ids at 00079600, the base's five and 1200, whose window takes eng\\menu1200.bin line 10 with the battle set word 0009e5b8 above 0 (000374bf); TECH RELEASE 5556 (000373d4) the kind + 2, 5557 (00037406) the kind + 4, 5558 (00037438) for kind 0 the index, 16 read as 8, + 0x1b and otherwise the index + 0xe3; the record 0008dcb7 = 0008dc0f + 0x219 x 0008dbf3.",
+      "source": "Herculan/docs/herculan/plan-es1-expansion.md#modules (module 2 part B); ES1XGO disassembly at 00037104"
     },
     {
       "address": "000406c4",

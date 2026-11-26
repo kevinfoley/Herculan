@@ -24,9 +24,6 @@ public sealed class Es1FabricationMenu : Es1Menu {
 	/// <summary>The four ids of <c>FabricationMenu_CaseTable</c> (<c>00080ef4</c>): HERCS' two arrows, BUILD and DONE.</summary>
 	private const short PrevChassis = 2003, NextChassis = 2004, BuildButton = 2001, Done = 1710;
 
-	/// <summary>The lines of <c>eng\watext.bin</c> BUILD reads: SCRAP with a HERC being built, BUILD without.</summary>
-	private const short ScrapLine = 0xcd, BuildLine = 0xce;
-
 	/// <summary><c>Chassis_MassTable</c> (<c>000808a8</c>): each chassis' mass in tons.</summary>
 	private static readonly short[] MassTable = [18, 27, 36, 45, 50, 54, 63, 77];
 
@@ -69,7 +66,7 @@ public sealed class Es1FabricationMenu : Es1Menu {
 	/// state (<c>DUIWindow_FindControlById</c>). The chassis is not tested against what the career has made available.
 	/// With no hangar there is no marked HERC here, an engine guard.
 	/// </summary>
-	public static void SetOpeningControls(Es1DUIWindow window, Es1Hangar? hangar, int salvage, short chassis,
+	public static void SetOpeningControls(Es1DUIWindow window, Es1Hangar? hangar, int salvage, short chassis, Es1ShellLines lines,
 			Action<Es1DUIWindow, short> makeInactive) {
 		if (hangar?.HasMarkedHerc() != true) {
 			if ((uint)salvage < (uint)(Price(chassis) * 1000)) {
@@ -80,7 +77,7 @@ public sealed class Es1FabricationMenu : Es1Menu {
 		}
 
 		if (window.FindControlById(BuildButton) is var build and >= 0) {
-			window.Controls[build].SetTextFromTable(ScrapLine);
+			window.Controls[build].SetTextFromTable(lines.ScrapLine);
 		}
 
 		makeInactive(window, window.FindControlById(PrevChassis));
@@ -173,7 +170,7 @@ public sealed class Es1FabricationMenu : Es1Menu {
 		var bay = Bay;
 		if (Context.Mission.Hangar?.HasMarkedHerc() != true) {
 			bay?.BuildIntoSelected(Context.Globals.FabricationChassis);
-			SetText(BuildButton, ScrapLine);
+			SetText(BuildButton, Context.Data.Lines.ScrapLine);
 			SetState(PrevChassis, Es1DUIControl.Inactive);
 			SetState(NextChassis, Es1DUIControl.Inactive);
 			yield break;
@@ -190,7 +187,7 @@ public sealed class Es1FabricationMenu : Es1Menu {
 			}
 		}
 
-		SetText(BuildButton, BuildLine);
+		SetText(BuildButton, Context.Data.Lines.BuildLine);
 		SetState(PrevChassis, Es1DUIControl.Up);
 		SetState(NextChassis, Es1DUIControl.Up);
 	}
@@ -236,15 +233,18 @@ public sealed class Es1FabricationMenu : Es1Menu {
 	private const byte ProgressColor = 4;
 
 	/// <summary>
-	/// The panel's lines of <c>eng\watext.bin</c>: TYPE:, MASS:, SPEED:, CAPACITY:, % COMPLETE:, SALVAGE REQUIRED:,
+	/// The panel's lines, counted from <see cref="Es1ShellLines.FabricationLines"/>, and the first chassis name, line <c>0x1b</c>, of <c>eng\watext.bin</c>: TYPE:, MASS:, SPEED:, CAPACITY:, % COMPLETE:, SALVAGE REQUIRED:,
 	/// SALVAGE AVAILABLE:, SALVAGE ALLOCATED:, UNDER CONSTRUCTION, and the first chassis name.
 	/// </summary>
-	private const short TypeLabel = 0xc4, MassLabel = 0xc5, SpeedLabel = 0xc6, CapacityLabel = 0xc7, CompleteLabel = 0xc8,
-		RequiredLabel = 0xc9, AvailableLabel = 0xca, AllocatedLabel = 0xcb, UnderConstructionLine = 0xcc, ChassisLines = 0x1b;
+	private const short TypeLabel = 0, MassLabel = 1, SpeedLabel = 2, CapacityLabel = 3, CompleteLabel = 4, RequiredLabel = 5,
+		AvailableLabel = 6, AllocatedLabel = 7, UnderConstructionLine = 8, ChassisLines = 0x1b;
 
 	/// <summary>The formats the values are built with: <c>%d TONS</c> (<c>000808e8</c>), <c>%d KPH</c> (<c>000808f0</c>), <c>%d WEAPONS</c> (<c>000808f7</c>), <c>%d</c> (<c>00080902</c>) and <c>%3d TONS</c> (<c>00080905</c>, <c>0008090e</c>, <c>00080917</c>).</summary>
 	private const string MassFormat = "{0} TONS", SpeedFormat = "{0} KPH", CapacityFormat = "{0} WEAPONS", ProgressFormat = "{0}",
 		SalvageFormat = "{0,3} TONS";
+
+	/// <summary>The expansion's formats, <c>%d %s</c> (<c>ES1XGO 000782c6</c>, <c>000782a0</c>) and <c>%3d %s</c>, given the value and a unit line.</summary>
+	private const string UnitFormat = "{0} {1}", SalvageUnitFormat = "{0,3} {1}";
 
 	/// <summary>The progress box's corners and the field UNDER CONSTRUCTION is centered in.</summary>
 	private const int ProgressLeft = 16, ProgressTop = 111, ProgressRight = 118, ProgressBottom = 117, ProgressFieldWidth = 0x66;
@@ -268,6 +268,12 @@ public sealed class Es1FabricationMenu : Es1Menu {
 	/// <see cref="Es1Hangar.Dword"/> (<c>Hangar_MarkedValue</c>) or the chassis' price in tons, and at (87, 144)
 	/// <c>Career_Salvage</c> / 1000, unsigned. The field width stays 102. Retail reads the art and the tables at a chassis
 	/// outside the eight unchecked; such a chassis draws no picture and reads 0 from each table here, engine guards.
+	/// <para>The expansion's twin (<c>ES1XGO 000272a0</c>) reads each label <c>0xe</c> further on
+	/// (<see cref="Es1ShellLines.FabricationLines"/>), prints the mass, the speed, the capacity and the two salvage values
+	/// with <c>%d %s</c> or <c>%3d %s</c> and the line TONS, KPH or WEAPONS (<see cref="Es1ShellLines.UnitLines"/>), and
+	/// draws the salvage labels at <i>x</i> 16 and the values at 88 and 85.</para>
+	/// <para>PLACEHOLDER: the expansion's tables of chassis 8, the APOCALYPSE, are part C's
+	/// (docs/herculan/plan-es1-expansion.md#modules).</para>
 	/// </summary>
 	/// <param name="context">The menu context.</param>
 	/// <param name="render">The render context drawn through.</param>
@@ -290,36 +296,41 @@ public sealed class Es1FabricationMenu : Es1Menu {
 
 		var green = data.Fonts[GreenFont];
 		var white = data.Fonts[WhiteFont];
-		render.DrawString(green, Line(data, TypeLabel), 75, 34);
+		int labels = data.Lines.FabricationLines, units = data.Lines.UnitLines;
+		bool expansion = units >= 0;
+		string Value(string format, int unit, object value) =>
+			expansion ? Format(format == SalvageFormat ? SalvageUnitFormat : UnitFormat, value, Line(data, (short)(units + unit)) ?? "") : Format(format, value);
+		render.DrawString(green, Line(data, (short)(labels + TypeLabel)), 75, 34);
 		render.DrawString(white, Line(data, (short)(ChassisLines + chassis)), 79, 43);
-		render.DrawString(green, Line(data, MassLabel), 75, 52);
-		render.DrawString(white, Format(MassFormat, Word(MassTable, chassis)), 79, 61);
-		render.DrawString(green, Line(data, SpeedLabel), 75, 70);
-		render.DrawString(white, Format(SpeedFormat, Word(SpeedTable, chassis)), 79, 79);
-		render.DrawString(green, Line(data, CapacityLabel), 75, 88);
-		render.DrawString(white, Format(CapacityFormat, Word(Es1HercRecord.MountCounts, chassis)), 79, 97);
+		render.DrawString(green, Line(data, (short)(labels + MassLabel)), 75, 52);
+		render.DrawString(white, Value(MassFormat, 0, Word(MassTable, chassis)), 79, 61);
+		render.DrawString(green, Line(data, (short)(labels + SpeedLabel)), 75, 70);
+		render.DrawString(white, Value(SpeedFormat, 1, Word(SpeedTable, chassis)), 79, 79);
+		render.DrawString(green, Line(data, (short)(labels + CapacityLabel)), 75, 88);
+		render.DrawString(white, Value(CapacityFormat, 2, Word(Es1HercRecord.MountCounts, chassis)), 79, 97);
 
 		if (marked) {
 			canvas.FillRect(ProgressLeft, ProgressTop, ProgressRight, ProgressBottom, ProgressColor);
 			canvas.OutlineRect(ProgressLeft, ProgressTop, ProgressRight, ProgressBottom, ProgressColor);
 			render.Alignment = 2;
 			render.FieldWidth = ProgressFieldWidth;
-			render.DrawString(data.Fonts[RedFont], Line(data, UnderConstructionLine), 17, 117);
+			render.DrawString(data.Fonts[RedFont], Line(data, (short)(labels + UnderConstructionLine)), 17, 117);
 			render.Alignment = 0;
-			render.DrawString(green, Line(data, CompleteLabel), 17, 126);
+			render.DrawString(green, Line(data, (short)(labels + CompleteLabel)), 17, 126);
 			int missions = Word(Es1CareerAfterMission.MarkedHercMissions, chassis);
 			short progress = missions == 0 ? (short)0 : (short)((missions - hangar!.MarkedSlotWord) * 100 / missions);
 			render.DrawString(white, Format(ProgressFormat, progress), 67, 126);
 		}
 
-		render.DrawString(green, Line(data, marked ? AllocatedLabel : RequiredLabel), 17, 135);
-		render.DrawString(green, Line(data, AvailableLabel), 17, 144);
-		render.DrawString(white, Format(SalvageFormat, marked ? hangar!.Dword : Price(chassis)), 87, 135);
-		render.DrawString(white, Format(SalvageFormat, (uint)context.Mission.Roster.Salvage / 1000), 87, 144);
+		int labelX = expansion ? 16 : 17;
+		render.DrawString(green, Line(data, (short)(labels + (marked ? AllocatedLabel : RequiredLabel))), labelX, 135);
+		render.DrawString(green, Line(data, (short)(labels + AvailableLabel)), labelX, 144);
+		render.DrawString(white, Value(SalvageFormat, 0, marked ? hangar!.Dword : Price(chassis)), expansion ? 88 : 87, 135);
+		render.DrawString(white, Value(SalvageFormat, 0, (uint)context.Mission.Roster.Salvage / 1000), expansion ? 85 : 87, 144);
 	}
 
 	/// <summary>A value formatted as <c>sprintf</c> formats it, with the invariant culture.</summary>
-	private static string Format(string format, object value) => string.Format(CultureInfo.InvariantCulture, format, value);
+	private static string Format(string format, params object[] values) => string.Format(CultureInfo.InvariantCulture, format, values);
 
 	/// <summary>Frame <paramref name="index"/> of <paramref name="bank"/>; none outside it or without it.</summary>
 	private static DynamixBitmap? Frame(IReadOnlyList<DynamixBitmap>? bank, int index) =>

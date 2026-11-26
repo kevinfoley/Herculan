@@ -125,7 +125,8 @@ public sealed class Es1DebriefingMenu : Es1Menu {
 	/// and framed in <see cref="PanelColor"/>; the ten <c>eng\watext.bin</c> labels in <c>cstats_2</c>; the values, each
 	/// <c>sprintf</c>'s decimal (<c>%ld</c> for the salvage, <c>%d</c> for the rest), in <c>cstats_1</c>; then the
 	/// alignment 2 with the rect's width as the field width and <see cref="NewTechnology"/> at (<i>x0</i>, <i>y0</i> + 81),
-	/// the alignment left at 2.
+	/// the alignment left at 2. The labels count from <see cref="Es1ShellLines.StatsLines"/>, the base game's <c>0xa7</c>;
+	/// the expansion's twin (<c>ES1XGO 000181c8</c>) reads each <c>0xd</c> further on, and draws the same.
 	/// </summary>
 	/// <param name="context">The menu context.</param>
 	/// <param name="render">The render context drawn through.</param>
@@ -146,16 +147,17 @@ public sealed class Es1DebriefingMenu : Es1Menu {
 
 		// The labels, in the code's order: SALVAGE:, KILLS, HERCS:, FLYERS:, STRUCTURES:, SQUAD LOSSES:, WEAPONS RECOVERED:,
 		// NEW TECHNOLOGY RECOVERED:, YOURS and TOTAL.
-		render.DrawString(labels, Line(data, 0xab), x0 + 5, y0 + 8);
-		render.DrawString(labels, Line(data, 0xac), x0 + 5, y0 + 17);
-		render.DrawString(labels, Line(data, 0xad), x0 + 14, y0 + 26);
-		render.DrawString(labels, Line(data, 0xaf), x0 + 14, y0 + 35);
-		render.DrawString(labels, Line(data, 0xae), x0 + 14, y0 + 44);
-		render.DrawString(labels, Line(data, 0xb3), x0 + 5, y0 + 53);
-		render.DrawString(labels, Line(data, 0xb4), x0 + 5, y0 + 62);
-		render.DrawString(labels, Line(data, 0xb5), x0 + 5, y0 + 71);
-		render.DrawString(labels, Line(data, 0xb1), x0 + 83, y0 + 17);
-		render.DrawString(labels, Line(data, 0xb2), x0 + 118, y0 + 17);
+		int stats = data.Lines.StatsLines;
+		render.DrawString(labels, Line(data, stats + 4), x0 + 5, y0 + 8);
+		render.DrawString(labels, Line(data, stats + 5), x0 + 5, y0 + 17);
+		render.DrawString(labels, Line(data, stats + 6), x0 + 14, y0 + 26);
+		render.DrawString(labels, Line(data, stats + 8), x0 + 14, y0 + 35);
+		render.DrawString(labels, Line(data, stats + 7), x0 + 14, y0 + 44);
+		render.DrawString(labels, Line(data, stats + 12), x0 + 5, y0 + 53);
+		render.DrawString(labels, Line(data, stats + 13), x0 + 5, y0 + 62);
+		render.DrawString(labels, Line(data, stats + 14), x0 + 5, y0 + 71);
+		render.DrawString(labels, Line(data, stats + 10), x0 + 83, y0 + 17);
+		render.DrawString(labels, Line(data, stats + 11), x0 + 118, y0 + 17);
 
 		// The salvage, the dword 0007fcf4.
 		render.DrawString(values, Decimal(results.Salvage), x0 + 89, y0 + 8);
