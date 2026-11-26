@@ -210,7 +210,7 @@ public sealed class Es1PrefsMenu : Es1Menu {
 /// The battle-set picker's screen object, class <c>BattlesetAlert</c> (vtable <c>00081fa2</c>)
 /// (docs/es1/formats/bst-battle-sets.md#which-battle-set): screen 1330, BATTLESET, the list 1331 of the battle sets,
 /// CANCEL (1300) and ACCEPT. The list's arrows, 101 and 102, reach a handler that does nothing for them. The expansion's
-/// menu (docs/es1/formats/bst-battle-sets.md#the-expansion) is LOAD (100), TRANSFER (1340), DONE (1300), the list and its
+/// menu (docs/es1/formats/bst-battle-sets.md#the-expansions-picker) is LOAD (100), TRANSFER (1340), DONE (1300), the list and its
 /// arrows, which its handler scrolls.
 /// </summary>
 public sealed class Es1BattlesetAlert : Es1Menu {

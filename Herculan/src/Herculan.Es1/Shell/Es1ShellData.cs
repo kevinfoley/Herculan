@@ -172,7 +172,7 @@ public sealed class Es1ShellData {
 	/// The careers log the shell works on: the base game's one; in the expansion the current log <c>0009e5b0</c>, which
 	/// <c>00020084</c> sets after every change of <see cref="SelectedBattleSet"/> through <c>0002005c</c>, battle set 0's
 	/// log for 0 and battle set 1's for 1. For any other word <c>0002005c</c> returns the word itself as the log's address,
-	/// so retail reads the log at that address; here there is no log, an engine guard.
+	/// so retail reads the log at that address; here there is no log, an engine guard (KNOWN_ISSUES_ES1.md).
 	/// </summary>
 	public Es1CareerLog? CareerLog => LogIndex is { } index ? _careerLogs[index] : null;
 

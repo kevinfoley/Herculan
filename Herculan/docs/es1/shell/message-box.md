@@ -263,8 +263,30 @@ It sets no page and adds no dirty box: it draws on the display's current draw pa
 
 `DialogBox_NextPage` (`0001911f`) moves the page shown `+0x27` forward while it is below the page count less 1, and `DialogBox_PrevPage` (`000190fd`) back while it is above 0; each clears `+0` when it moves. So once a box in the top strip has turned a page it no longer draws its frame and fills its rect, `DialogBox_TopRect`, with colour `0x1f` instead, inside the frame drawn before. The war map's handler steps its briefing ([the war map's briefing](war-map.md#the-briefing)).
 
+## The expansion's message box
+
+**In the expansion, battle set 1's new career opens with a briefing of its own for each of its three campaigns, its talking heads for campaigns 1 and 2 are new faces, and a mission that lost one HERC gets a line of its own.** Addresses in this section are `ES1XGO` image addresses. The battle set is the word `BattleSet_Selected` (`0009e5b8`) ([the expansion](../formats/bst-battle-sets.md#the-expansion)).
+
+**The lip-sync lists.** `maybe_SncList_PlayEntry` (`000406c4`) picks from the 15 names of `SncList_Names` (`0007a578`), the base's eight `C` and `D` lists, `C4_FILES.DAT` and `D4_FILES.DAT`, the base's `T0`, `T1` and `G0` lists, `G0_GFILE.DAT` and `G1_FILES.DAT` ([the lip-sync lists](../formats/shell-file-lists.md#the-lip-sync-lists)): name *a* when *b* is 1, *a* + 10 when *b* is 2, and when *b* is 3 name 12, `G0_FILES.DAT`, in battle set 0, name 13, `G0_GFILE.DAT`, in battle set 0 under `-G`, and name 14, `G1_FILES.DAT`, in any other battle set; name 0 for any other *b*. So kinds 1 and 4 of the campaign word 4, battle set 1's campaigns 1 and 2 ([the expansion](../formats/bst-battle-sets.md#the-expansion)), take *a* 8 and 9, `C4` and `D4`.
+
+**Kind 2** ([the kinds](#the-kinds)) reads `eng\G<n>_text.bin`, *n* the battle set formatted signed (`DigitalDialog_ShowMessage`, `00035080`, the format at `0007918d`), and outside battle set 0 its own tables:
+
+| | Battle set 0 | Any other |
+|---|---|---|
+| lines, `MessageBox_OpeningLine` (`00034d24`) | the base's rows of 11 words (`00078fe8`) | `MessageBox_OpeningLines1` (`00079098`), rows of 23 words: campaign 0 lines 0 to 21, 1 lines 22 to 32, 2 lines 33 to 46, each ended by −1 with no closing line 54 |
+| music track | `00078fd0`, the base's words with 15 added, read with nothing added | `MessageBox_OpeningTracks1` (`00078fe0`): 20, 21 and 18, `res32\echo.hmp`, `res32\tau.hmp` and `res32\volcano.hmp` ([the expansion's manager](sound.md#the-expansions-manager)) |
+| the scene after the last line, `MessageBox_Answer` (`000355a8`) | the base's | `e_camni.ttm`, `t_camni.ttm` and `g_camni.ttm` for campaigns 0, 1 and 2 |
+
+`G1_TEXT.BIN` holds 47 lines. The scenes' and the text folder's French and German names are [the expansion's languages](../formats/bst-battle-sets.md#the-expansions-languages)'.
+
+**Kind 7's second line.** `MessageBox_PickT1Line` (`00034da4`) differs in kind 7 alone. After the new technology's test it sets the second line to `0x12`, "Looks like it was pretty rough out there.", while that is −1 and the squad's losses (`00076a4e`) are exactly 1 (`00034e5d`), in every battle set. The best band's salvage line takes a threshold by the battle set, 20000 in battle set 0 and 100000 in battle set 1 (`00034ee5`, `00034eff`), compared unsigned, and no salvage line in any other. The new technology's test compares the text `000754dc` with the shell text's line `0x2e`, where the base's compares it with `NONE`; the expansion's `Shell_LoadData` copies that line into the text (`0001ff29`), and in English it reads `NONE`.
+
+**The loop and the answer.** The expansion's `MessageBox_Run` (`00035510`) calls `0001329c` before its loop and before the answer, and after the answer waits until the key word and the first button are released; its `MessageBox_Answer`'s path for the kinds that post the next screen shows no cursor, where the base's calls the raster slot `00086628` ([Open](#open)).
+
 ## Open
 
+- **Unported:** [the expansion's loop and answer](#the-expansions-message-box): the call of `0001329c`, the wait for the release and the cursor the answer no longer shows.
+- **Open:** what `ES1XGO 0001329c` does, which the expansion's `MessageBox_Run` calls twice.
 - **Open:** a caller of `DialogBox_SetFont` (`00018e40`): `es2_xref.py` finds no branch to it and no stored pointer.
 - **Open:** whether a message is ever shown over group 6000, 1000, 2000 or 8000, where `DigitalDialogBox_SetRect` leaves the rect as the allocation held it and `+0` 1. The calls `es2_xref.py` finds put kinds 0 and 1 up on screen 1499, group 3000; 3 and 4 over group 5000 and the debriefings' 5000 to 5003; 2 on screen 1490, group 7000; and 5 to 7 on screens 1700 and 1710 and after a career mission, group 4000 ([the kinds](#the-kinds)). That leaves kinds 8 to 11, below.
 - **Open:** what puts up kinds 8 to 11: `es2_xref.py` finds 16 calls of `MessageBox_SetKind`, each passing a constant from −1 to 7, and `es2_xref.py --decode` finds the address of `Shell_MessageBox` (`0009b010`) only in those calls, in `Shell_Main`'s call of `MessageBox_Run`, `Shell_DrawScreen`'s of `DigitalDialog_ShowMessage` and in the static initializer `00020b68`, which sets kind −1.
