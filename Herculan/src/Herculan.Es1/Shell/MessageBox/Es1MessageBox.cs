@@ -258,18 +258,10 @@ public sealed class Es1MessageBox {
 	}
 
 	/// <summary>
-	/// Kinds 1 and 4's <i>k</i> (docs/es1/shell/message-box.md#the-kinds): the <c>+0</c> word of the career record's campaign in the
-	/// loaded battle set, <c>g_BattleSet</c> (<c>000a02cc</c>), which <c>BattleSet_ReadFile</c> sets to the campaign's word of
-	/// <c>0007ea94</c> (<see cref="Es1ShellBackdrop.CampaignWords"/>); −1 with no campaigns or a campaign outside them.
-	/// Retail reads past the table for a battle set of more than its ten campaigns; such a campaign is −1 here, an engine
-	/// guard.
+	/// Kinds 1 and 4's <i>k</i> (docs/es1/shell/message-box.md#the-kinds): <c>CareerRecord_CampaignWord</c> of the roster's
+	/// current record (<see cref="Es1ShellData.CampaignWord"/>), the <c>+0</c> word of its campaign in the loaded battle set.
 	/// </summary>
-	private short CampaignFileWord() {
-		short campaign = Campaign;
-		return _data.BattleSet is { } set && campaign >= 0 && campaign < set.Campaigns.Length && campaign < Es1ShellBackdrop.CampaignWords.Length
-			? Es1ShellBackdrop.CampaignWords[campaign]
-			: (short)-1;
-	}
+	private short CampaignFileWord() => _data.CampaignWord(_mission.Roster.CurrentRecord);
 
 	/// <summary>
 	/// <c>MessageBox_PickT1Line</c> (<c>00037bf0</c>) (docs/es1/shell/message-box.md#the-kinds): sets

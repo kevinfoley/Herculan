@@ -18,13 +18,6 @@ public sealed class Es1ShellBackdrop {
 	private static readonly short[] GroupTracks = [1, 1, 3, 4, 3, 3, 1, 0];
 
 	/// <summary>
-	/// The ten words at <c>0007ea94</c>, one per campaign, that groups 3000 and 5000 add to their number, and that
-	/// <c>BattleSet_ReadFile</c> gives each campaign of a battle set as its <c>+0</c> word, the <i>k</i> of its talking-head
-	/// files (docs/es1/formats/bst-battle-sets.md#battle-sets).
-	/// </summary>
-	internal static readonly short[] CampaignWords = [0, 1, 2, 3, 1, 2, 3, 1, 2, 3];
-
-	/// <summary>
 	/// <c>CareerRecord_Current</c> (<see cref="Es1ShellMission.CurrentRecord"/>), which the shell's start-up hands the
 	/// backdrop once the mission globals exist; none before, and none in mode 0 before a single mission's record is made,
 	/// which read as retail's zeroed records' campaign 0.
@@ -32,11 +25,20 @@ public sealed class Es1ShellBackdrop {
 	public Func<HercWorks.Core.Data.File.Dat.Shell.Es1CareerRecord?>? CurrentRecord { get; set; }
 
 	/// <summary>
-	/// The word at <c>0007ea94</c> + 2 × <c>CareerRecord_Current</c>'s campaign <c>+6</c> (docs/es1/shell/menus.md#the-backdrop).
-	/// Retail indexes the ten words with no bounds test; a campaign outside them reads 0 here, an engine guard.
+	/// The campaign word table (<see cref="Es1ShellData.CampaignWords"/>), which the shell's start-up hands the backdrop
+	/// with <see cref="CurrentRecord"/>; none before, which reads as 0.
 	/// </summary>
-	internal short CampaignWord => CurrentRecord?.Invoke()?.Campaign is { } campaign && campaign >= 0 && campaign < CampaignWords.Length
-		? CampaignWords[campaign]
+	public Func<IReadOnlyList<short>>? CampaignWords { get; set; }
+
+	/// <summary>
+	/// The word of the campaign word table (<see cref="CampaignWords"/>) at <c>CareerRecord_Current</c>'s campaign
+	/// <c>+6</c>, the base game's <c>0007ea94</c> + 2 × campaign and the expansion's through the pointer
+	/// <c>ES1XGO 0009e01e</c> (docs/es1/shell/menus.md#the-backdrop). Retail indexes the table with no bounds test; a
+	/// campaign outside it reads 0 here, an engine guard.
+	/// </summary>
+	internal short CampaignWord => CurrentRecord?.Invoke()?.Campaign is { } campaign && CampaignWords?.Invoke() is { } words
+		&& campaign >= 0 && campaign < words.Count
+		? words[campaign]
 		: (short)0;
 
 	private readonly Es1VideoMemory _display;
@@ -173,7 +175,8 @@ public sealed class Es1ShellBackdrop {
 	}
 
 	/// <summary>
-	/// <c>ShellBackdrop_LoadPalette</c> (<c>0003950a</c>)(backdrop, <paramref name="group"/>): the palette released, then
+	/// <c>ShellBackdrop_LoadPalette</c> (<c>0003950a</c>, the expansion's <c>ES1XGO 00036718</c>)(backdrop,
+	/// <paramref name="group"/>): the palette released, then
 	/// <c>res32\regn&lt;group&gt;.dpl</c> loaded into it, group 3000 taking 3000 plus <see cref="CampaignWord"/>, and
 	/// <see cref="PaletteDue"/> set.
 	/// </summary>
@@ -222,8 +225,9 @@ public sealed class Es1ShellBackdrop {
 	}
 
 	/// <summary>
-	/// <c>Shell_BackdropForScreen</c> (<c>00040afa</c>): the group
-	/// of the screen among the 20 numbers at <c>000821a8</c>, and <paramref name="current"/> for any other.
+	/// <c>Shell_BackdropForScreen</c> (<c>00040afa</c>): the group of the screen among the 20 numbers at <c>000821a8</c>,
+	/// 1510 and 1520 taking 5000 plus <see cref="CampaignWord"/>, which the expansion's twin (<c>ES1XGO 0003c58c</c>)
+	/// reads through <c>0009e01e</c>, and <paramref name="current"/> for any other.
 	/// </summary>
 	/// <param name="current">The current backdrop group.</param>
 	/// <param name="screen">The screen number.</param>

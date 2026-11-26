@@ -342,9 +342,10 @@ public static class Es1ShellHost {
 			data.LoadStylesAndFonts(_content);
 
 			// 15. The first screen; 16. its palette uploaded and the screen drawn. The backdrop reads CareerRecord_Current
-			// through the mission globals.
+			// through the mission globals, and the campaign word table through the shared data.
 			var mission = new Es1ShellMission(_installRoot, _content, data);
 			_backdrop.CurrentRecord = () => mission.CurrentRecord;
+			_backdrop.CampaignWords = () => data.CampaignWords;
 			foreach (var wait in _screens.OpenFirstScreen(_screens.ExitCode, _switches.PlayIntro, data, mission, _frame.PresentFrame,
 					_frame.PollDeviceBlock)) {
 				yield return wait;

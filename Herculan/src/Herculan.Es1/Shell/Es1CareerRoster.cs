@@ -127,11 +127,30 @@ public sealed class Es1CareerRoster {
 	/// <summary><c>Roster_CountUsedRecords</c> (<c>00017026</c>): the records 1 to 40 in use, the backups.</summary>
 	public short CountUsedRecords() => (short)Records.Skip(1).Count(record => record.InUse != 0);
 
-	/// <summary><c>Career_CampaignStarts</c> (<c>0007ebf0</c>): the missions played before each campaign.</summary>
+	/// <summary>
+	/// <c>Career_CampaignStarts</c> (<c>0007ebf0</c>, the expansion's battle set 0's <c>ES1XGO 00076a84</c>): the missions
+	/// played before each campaign.
+	/// </summary>
 	private static readonly short[] CampaignStarts = [0, 7, 7, 15, 15, 24, 24, 32];
 
-	/// <summary><c>Career_CampaignNumbers</c> (<c>0007ebe0</c>): each campaign's number as the player counts them.</summary>
+	/// <summary>
+	/// <c>Career_CampaignNumbers</c> (<c>0007ebe0</c>, the expansion's battle set 0's <c>ES1XGO 00076a6c</c>): each
+	/// campaign's number as the player counts them.
+	/// </summary>
 	private static readonly short[] CampaignNumbers = [1, 2, 2, 3, 3, 4, 4, 5];
+
+	/// <summary>
+	/// The eight words the expansion's backup lines read as the starts for any battle set but 0, from <c>ES1XGO 00076a94</c>:
+	/// battle set 1's 0, 8 and 16, then five words of the string <c>src\career.cpp</c> that follows them, which no
+	/// mission count reaches.
+	/// </summary>
+	private static readonly short[] ExpansionCampaignStarts = [0, 8, 16, 0x7273, 0x5c63, 0x6163, 0x6572, 0x7265];
+
+	/// <summary>
+	/// The eight words the expansion's backup lines read as the numbers for any battle set but 0, from
+	/// <c>ES1XGO 00076a7c</c>: battle set 1's 1, 2 and 3, a word 0, then the first four of battle set 0's starts.
+	/// </summary>
+	private static readonly short[] ExpansionCampaignNumbers = [1, 2, 3, 0, 0, 7, 7, 15];
 
 	/// <summary>
 	/// <c>Roster_BackupLines</c> (<c>000aa7d4</c>), 41 lines of 25 bytes, line <i>n</i> record <i>n</i>'s, empty in the image:
@@ -146,8 +165,14 @@ public sealed class Es1CareerRoster {
 	/// whose <see cref="CampaignStarts"/> word is its missions played; the number <see cref="CampaignNumbers"/>[<i>k</i>]
 	/// and the mission the missions played − <see cref="CampaignStarts"/>[<i>k</i>] + 1. The lines end with a null. Retail
 	/// reads past the tables for a <i>k</i> outside 0 to 7; here such a <i>k</i> reads 0 from both, an engine guard.
+	/// <para>The expansion's twin (<c>ES1XGO 00017b1c</c>) points <c>0008d7dc</c> and <c>0008d7d8</c> at the two tables by
+	/// <see cref="Es1ShellData.SelectedBattleSet"/> as it starts, battle set 0's for the word 0 and
+	/// <see cref="ExpansionCampaignNumbers"/> and <see cref="ExpansionCampaignStarts"/> for any other.</para>
 	/// </summary>
 	public string?[] BackupListLines() {
+		bool expansionSet = _data.Build.IsExpansion && _data.SelectedBattleSet != 0;
+		short[] starts = expansionSet ? ExpansionCampaignStarts : CampaignStarts;
+		short[] numbers = expansionSet ? ExpansionCampaignNumbers : CampaignNumbers;
 		var lines = new List<string?>();
 		for (int n = 1; n <= LastBackup; n++) {
 			var record = Records[n];
@@ -156,14 +181,14 @@ public sealed class Es1CareerRoster {
 			}
 
 			int k = record.Campaign;
-			for (int c = 0; c < CampaignStarts.Length; c++) {
-				if (record.MissionsPlayed == CampaignStarts[c]) {
+			for (int c = 0; c < starts.Length; c++) {
+				if (record.MissionsPlayed == starts[c]) {
 					k = c;
 				}
 			}
 
-			bool known = k >= 0 && k < CampaignStarts.Length;
-			int number = known ? CampaignNumbers[k] : 0, start = known ? CampaignStarts[k] : 0;
+			bool known = k >= 0 && k < starts.Length;
+			int number = known ? numbers[k] : 0, start = known ? starts[k] : 0;
 			_backupLines[n] = string.Create(CultureInfo.InvariantCulture, $"CAMPAIGN {number}: MISSION {record.MissionsPlayed - start + 1}");
 			lines.Add(_backupLines[n]);
 		}
@@ -513,15 +538,17 @@ public sealed class Es1CareerRoster {
 	/// <summary>
 	/// <c>Career_PeekNextCampaign</c> (<c>00015aa5</c>) (docs/es1/shell/between-missions.md#moving-on):
 	/// <see cref="Es1BattleSet.PeekNextCampaign"/> of the loaded battle set for <see cref="OutcomeChoice"/>, the record's
-	/// position and campaign. With no battle set, as when its file did not read, the answer is 0, an engine guard.
+	/// position and campaign, on the battle set's table (<see cref="Es1ShellData.NextCampaignTable"/>). With no battle set,
+	/// as when its file did not read, the answer is 0, an engine guard.
 	/// </summary>
 	/// <param name="record">The career record.</param>
 	public short PeekNextCampaign(Es1CareerRecord record) =>
-		_data.BattleSet?.PeekNextCampaign(OutcomeChoice(), record.Position, record.Campaign) ?? 0;
+		_data.BattleSet?.PeekNextCampaign(OutcomeChoice(), record.Position, record.Campaign, _data.NextCampaignTable) ?? 0;
 
 	/// <summary>
 	/// <c>Career_AdvanceCampaign</c> (<c>00015a5a</c>): <see cref="Es1BattleSet.Advance"/> on the
-	/// record's position and campaign; true when the campaign changed. With no battle set the record stays, an engine guard.
+	/// record's position and campaign, on the battle set's table (<see cref="Es1ShellData.NextCampaignTable"/>); true when
+	/// the campaign changed. With no battle set the record stays, an engine guard.
 	/// </summary>
 	/// <param name="record">The career record.</param>
 	public bool AdvanceCampaign(Es1CareerRecord record) {
@@ -531,7 +558,7 @@ public sealed class Es1CareerRoster {
 
 		short position = record.Position, campaign = record.Campaign;
 		short before = campaign;
-		set.Advance(OutcomeChoice(), ref position, ref campaign);
+		set.Advance(OutcomeChoice(), ref position, ref campaign, _data.NextCampaignTable);
 		record.Position = position;
 		record.Campaign = campaign;
 		return campaign != before;

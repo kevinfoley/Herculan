@@ -263,10 +263,12 @@ public sealed class Es1HangarBay {
 	}
 
 	/// <summary>
-	/// <c>ShellBackdrop_RunScripts</c> (<c>00012467</c>) (docs/es1/shell/hangar.md#running-the-scripts): by the group
-	/// <c>Shell_BackdropId</c> / 1000 × 1000, each group script set playing or stopped (<c>Ttm_SetMode</c>(0 or 2)) and run
-	/// once: 3000, for <i>k</i> 0 to 3 the pair 2<i>k</i>, 2<i>k</i> + 1 both set, then both run, playing when <i>k</i> is
-	/// the current record's campaign word in <c>Shell_Mode</c> 1 and 0 in any other mode; 5000, script
+	/// <c>ShellBackdrop_RunScripts</c> (<c>00012467</c>, the expansion's <c>ES1XGO 00012bac</c>)
+	/// (docs/es1/shell/hangar.md#running-the-scripts): by the group <c>Shell_BackdropId</c> / 1000 × 1000, each group script
+	/// set playing or stopped (<c>Ttm_SetMode</c>(0 or 2)) and run once: 3000, for <i>k</i> 0 to 3 the pair 2<i>k</i>,
+	/// 2<i>k</i> + 1 both set, then both run, playing when <i>k</i> is the roster's current record's
+	/// <c>CareerRecord_CampaignWord</c> (<see cref="Es1ShellData.CampaignWord"/>) in <c>Shell_Mode</c> 1 and 0 in any other
+	/// mode; 5000, script
 	/// <c>Shell_BackdropId</c> mod 1000 playing; 4000, each script whose slot word is the selected slot or 99 playing; any
 	/// other <see cref="PlayAllScripts"/>. Retail reads past the entries for a group 3000 list shorter than eight; such an
 	/// entry has no script here, an engine guard.
@@ -278,7 +280,7 @@ public sealed class Es1HangarBay {
 		var entries = Entries ?? [];
 		switch (group) {
 			case 3000:
-				short campaign = _mission.Mode == 1 ? _backdrop.CampaignWord : (short)0;
+				short campaign = _mission.Mode == 1 ? _data.CampaignWord(_mission.Roster.CurrentRecord) : (short)0;
 				for (short k = 0; k < 4; k++) {
 					int mode = k == campaign ? Es1TtmPlayer.Playing : Es1TtmPlayer.Hidden;
 					scripts?.SetMode(mode, Handle(2 * k));

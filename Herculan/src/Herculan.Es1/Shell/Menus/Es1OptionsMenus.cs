@@ -267,8 +267,11 @@ public sealed class Es1BattlesetAlert : Es1Menu {
 	/// <summary>
 	/// The expansion's slot <c>+8</c> (<c>ES1XGO 0002a874</c>), by the message's target, the four ids at <c>0007858c</c>.
 	/// LOAD: the list's selected line stored in <see cref="Es1ShellData.SelectedBattleSet"/>, the word <c>0009e5b8</c>;
-	/// that battle set loaded (<see cref="Es1ShellData.LoadBattleSet"/>), which takes the careers log and the single
-	/// missions' lists by the word; the shell's songs renamed for it (<see cref="Es1ShellData.LoadBattleSetSongs"/>);
+	/// that battle set loaded (<see cref="Es1ShellData.LoadBattleSet"/>), which takes the single missions' lists by the
+	/// word and gives its campaigns the words of the campaign word table as it stood; <c>00020084</c>
+	/// (<see cref="Es1ShellData.SelectBattleSetTables"/>), which then points the table at the word's, so until the next load
+	/// a new battle set's campaigns keep the previous one's words; the shell's songs renamed for it
+	/// (<see cref="Es1ShellData.LoadBattleSetSongs"/>);
 	/// <c>Career_Loaded</c> (<c>0007838e</c>, <see cref="Es1CareerRoster.Loaded"/>) cleared, so the career menu loads the
 	/// new log's career; TRANSFER's state set (<see cref="SetTransferState"/>); option 17 set to the word, every option
 	/// committed and the options saved (<see cref="Es1Preferences.ShellSave"/>); then, with the word not 0, in
@@ -289,6 +292,7 @@ public sealed class Es1BattlesetAlert : Es1Menu {
 				var data = Context.Data;
 				data.SelectedBattleSet = list.GetValue();
 				data.LoadBattleSet(Context.Content, data.SelectedBattleSet);
+				data.SelectBattleSetTables();
 				data.LoadBattleSetSongs();
 				Context.Mission.Roster.Loaded = false;
 				if (Window is { } window) {

@@ -197,6 +197,67 @@ public sealed class Es1ShellData {
 	public short SelectedBattleSet { get; set; }
 
 	/// <summary>
+	/// The base game's campaign words, the ten at <c>0007ea94</c> and the expansion's battle set 0's at
+	/// <c>ES1XGO 000768f0</c>: one per campaign, the <i>k</i> of its talking-head files and of the backdrop groups 3000 and
+	/// 5000 (docs/es1/formats/bst-battle-sets.md#battle-sets).
+	/// </summary>
+	private static readonly short[] BaseCampaignWords = [0, 1, 2, 3, 1, 2, 3, 1, 2, 3];
+
+	/// <summary>
+	/// The expansion's campaign words for any battle set but 0, <c>ES1XGO 00076904</c>: the four words before the
+	/// next-campaign table <c>0007690c</c> (docs/es1/formats/bst-battle-sets.md#the-expansion).
+	/// </summary>
+	private static readonly short[] ExpansionCampaignWords = [0, 4, 4, 0];
+
+	/// <summary>
+	/// The campaign word table: the base game's <c>0007ea94</c>, which its code names directly; in the expansion the pointer
+	/// <c>ES1XGO 0009e01e</c>, which <see cref="SelectBattleSetTables"/> sets. The backdrop reads it live
+	/// (<see cref="Es1ShellBackdrop.CampaignWord"/>), and <see cref="LoadBattleSet"/> copies it into the battle set's
+	/// campaigns (<see cref="CampaignWord"/>).
+	/// </summary>
+	public IReadOnlyList<short> CampaignWords { get; private set; } = BaseCampaignWords;
+
+	/// <summary>
+	/// Each campaign's <c>+0</c> word in the loaded battle set, which <c>BattleSet_ReadFile</c> (<c>00013fad</c>, the
+	/// expansion's <c>ES1XGO 00014390</c>) copies from <see cref="CampaignWords"/> as it reads the file; empty with no
+	/// battle set.
+	/// </summary>
+	private short[] _loadedCampaignWords = [];
+
+	/// <summary>
+	/// The expansion's <c>00020084</c>, run after every change of <see cref="SelectedBattleSet"/>: the current careers log
+	/// from <c>0002005c</c>, which <see cref="CareerLog"/> reads from the word itself, then <c>00014280</c>, which sets
+	/// <see cref="CampaignWords"/> to <see cref="BaseCampaignWords"/> for the word 0 and to
+	/// <see cref="ExpansionCampaignWords"/> for any other. The base game has none, and its table never changes.
+	/// <para>PLACEHOLDER: its last call, <c>00026a78</c>, which sets each of the 41 weapon stocks' count to 17 for battle
+	/// set 0 and 22 for any other, is part B's (docs/herculan/plan-es1-expansion.md#modules).</para>
+	/// </summary>
+	public void SelectBattleSetTables() {
+		if (Build.IsExpansion) {
+			CampaignWords = SelectedBattleSet == 0 ? BaseCampaignWords : ExpansionCampaignWords;
+		}
+	}
+
+	/// <summary>
+	/// The next-campaign table <see cref="Es1BattleSet.PeekNextCampaign"/> and <see cref="Es1BattleSet.Advance"/> read: the
+	/// base game's <see cref="Es1BattleSet.NextCampaignTable"/> for every battle set; the expansion's twins
+	/// (<c>ES1XGO 00014538</c>, <c>000145b0</c>) test <see cref="SelectedBattleSet"/> as they read, that table for the word
+	/// 0 and <see cref="Es1BattleSet.ExpansionNextCampaignTable"/> for any other.
+	/// </summary>
+	public short[,] NextCampaignTable => Build.IsExpansion && SelectedBattleSet != 0 ? Es1BattleSet.ExpansionNextCampaignTable : Es1BattleSet.NextCampaignTable;
+
+	/// <summary>
+	/// <c>CareerRecord_CampaignWord</c> (<c>00016138</c>, the expansion's <c>ES1XGO 000164c0</c>)(<paramref name="record"/>):
+	/// the <c>+0</c> word of the campaign the record's <c>+6</c> names in the loaded battle set
+	/// (<see cref="_loadedCampaignWords"/>), or −1 when the set has no campaigns or the campaign is negative or not below
+	/// their count.
+	/// </summary>
+	/// <param name="record">The career record.</param>
+	/// <returns>The campaign's word, or −1.</returns>
+	public short CampaignWord(Es1CareerRecord record) =>
+		record.Campaign >= 0 && record.Campaign < _loadedCampaignWords.Length ? _loadedCampaignWords[record.Campaign] : (short)-1;
+
+	/// <summary>
 	/// <c>FileNames_Load</c> (<c>0002094d</c>), the start-up's step 7: <c>cfg\filename.bin</c> from <paramref name="content"/>.
 	/// </summary>
 	/// <param name="content">The shell's volumes.</param>
@@ -224,9 +285,9 @@ public sealed class Es1ShellData {
 	/// are the roster's here (<see cref="Es1CareerRoster.Stocks"/>).
 	/// <para>The expansion's <c>Shell_LoadData</c> (<c>ES1XGO 0001fd00</c>) also copies option 17 into
 	/// <see cref="SelectedBattleSet"/>; loads both careers logs, <see cref="CareersLogEntry"/> and
-	/// <see cref="BattleSetCareersLogEntry"/>, each log's selected line its current entry, 0 when that is negative; and
-	/// loads the battle set <see cref="SelectedBattleSet"/> names, then the shell's songs for it
-	/// (<see cref="LoadBattleSetSongs"/>).</para>
+	/// <see cref="BattleSetCareersLogEntry"/>, each log's selected line its current entry, 0 when that is negative; runs
+	/// <see cref="SelectBattleSetTables"/>; and loads the battle set <see cref="SelectedBattleSet"/> names, then the shell's
+	/// songs for it (<see cref="LoadBattleSetSongs"/>).</para>
 	/// </summary>
 	public void Load(GameContent content, Es1Preferences preferences, string installRoot, long secondsSince1970) {
 		for (int i = 0; i < MissionParams.Length; i++) {
@@ -270,6 +331,7 @@ public sealed class Es1ShellData {
 		}
 
 		if (Build.IsExpansion) {
+			SelectBattleSetTables();
 			LoadBattleSet(content, SelectedBattleSet);
 			LoadBattleSetSongs();
 		} else {
@@ -318,8 +380,10 @@ public sealed class Es1ShellData {
 	/// (docs/es1/formats/bst-battle-sets.md#battle-sets): <c>bst\batlsets.bin</c>'s entry <paramref name="index"/> names the
 	/// file <c>BattleSet_ReadFile</c> (<c>00013fad</c>) reads from <c>bst\</c> into <see cref="BattleSet"/>; then
 	/// <c>SingleMissions_Load</c> (<see cref="SingleMissions"/>) and <c>PilotNames_Load</c> (<see cref="PilotNames"/>).
-	/// Retail reads whatever a missing name or file gives; here either is reported and leaves no battle set, and a names
-	/// file that does not read leaves the names as they were, engine guards.
+	/// Each campaign read gets <see cref="CampaignWords"/>' word of its index (<see cref="CampaignWord"/>). Retail reads past
+	/// the table for a battle set of more campaigns than it holds; such a campaign's word is −1 here. Retail reads
+	/// whatever a missing name or file gives; here either is reported and leaves no battle set, and a names file that does
+	/// not read leaves the names as they were. All three are engine guards.
 	/// </summary>
 	public void LoadBattleSet(GameContent content, short index) {
 		string[]? sets = content.Read("bst", "BATLSETS.BIN") is { } table ? new BinStringFileTransformer().Parse(table)?.Values : null;
@@ -339,6 +403,8 @@ public sealed class Es1ShellData {
 			}
 		}
 
+		var words = CampaignWords;
+		_loadedCampaignWords = [.. Enumerable.Range(0, BattleSet?.Campaigns.Length ?? 0).Select(i => i < words.Count ? words[i] : (short)-1)];
 		LoadSingleMissions(content);
 		try {
 			if (content.Read(Es1SingleMission.CarFolder, "NAMES.DAT") is { } names) {
