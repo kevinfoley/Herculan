@@ -317,7 +317,7 @@ public static class Es1ShellHost {
 			_data = data;
 
 			// 8. The devices; 9. the frame-time scale; 10. a frame shown.
-			_devices.Init(_content, _installRoot, _switches.DebugMode, biosShiftFlags, _globals, _audio);
+			_devices.Init(_content, _installRoot, _switches.DebugMode, biosShiftFlags, _globals, _audio, AudioVolumes.Current);
 			_time.Init(_devices.Timer);
 			foreach (var wait in _frame.PresentFrame()) {
 				yield return wait;

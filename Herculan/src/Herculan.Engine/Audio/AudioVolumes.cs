@@ -4,14 +4,19 @@ using Herculan.Engine.Platform;
 namespace Herculan.Engine.Audio;
 
 /// <summary>
-/// The player's music and sound-effects volumes, each a gain from 0 to 1 laid over the gain a sound already has. They are
-/// this engine's: retail has no volume control, and the master volume of each of its sound managers stays on the 100 its
-/// image holds (docs/retail/simulation/audio.md#backend-volume-and-panning, docs/retail/shell/movies-and-sound.md#sound), which both volumes at 1
-/// reproduce. The MUSIC and SOUNDS preferences still switch each off as they do in retail.
+/// The player's music and sound-effects volumes, each a gain from 0 to 1 laid over the gain a sound already has, shared by
+/// both games. They are this engine's: neither game's retail has a volume control. Earthsiege 2's sound managers keep the
+/// master volume of 100 their images hold (docs/retail/simulation/audio.md#backend-volume-and-panning,
+/// docs/retail/shell/movies-and-sound.md#sound), which both volumes at 1 reproduce. The MUSIC and SOUNDS preferences
+/// still switch each off as they do in retail.
 ///
-/// <para>Music is the shell's music and a mission's CD tracks; effects are every other sound, speech included. A movie's
-/// soundtrack is neither, as it is not the sound manager's in retail either. CD music that MCI plays straight off a
-/// drive is the drive's own and is not scaled.</para>
+/// <para>In Earthsiege 2, music is the shell's music and a mission's CD tracks; effects are every other sound, speech
+/// and the movies' soundtracks included. CD music that MCI plays straight off a drive is the drive's own and is not
+/// scaled.</para>
+///
+/// <para>In Metaltech: Earthsiege, music is the songs, the FM chip's output and the drum notes the digital driver plays
+/// for them; effects are every other voice of the digital driver, the voice lines and the shell's clicks included, and
+/// the flics' sounds.</para>
 /// </summary>
 public sealed class AudioVolumes {
 	private static AudioVolumes? current;

@@ -147,7 +147,7 @@ public static class MovieHost {
 				Console.WriteLine($"Audio unavailable ({failure}) — playing silent.");
 			}
 
-			player.StartAudio(audio);
+			player.StartAudio(audio, volumes: AudioVolumes.Current);
 		};
 
 		window.Render += (delta, frameGl) => {

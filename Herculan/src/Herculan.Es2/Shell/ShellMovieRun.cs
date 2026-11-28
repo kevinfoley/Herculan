@@ -105,6 +105,7 @@ public sealed class ShellMovieRun : IDisposable {
 	private readonly ShellMovieHooks _hooks;
 	private readonly ShellSound? _sound;
 	private readonly IAudioBackend? _audio;
+	private readonly AudioVolumes? _volumes;
 	private Stage _stage;
 	private ShellMovieEntry? _entry;
 	private MoviePlayer? _player;
@@ -118,11 +119,14 @@ public sealed class ShellMovieRun : IDisposable {
 	private bool _introSkipped;
 	private long _locationShownAt;
 
-	public ShellMovieRun(ShellMovieQueue queue, ShellMovieHooks hooks, ShellSound? sound, IAudioBackend? audio) {
+	/// <param name="volumes">The player's volumes the soundtracks are heard at (<see cref="MoviePlayer.StartAudio"/>); none for full volume.</param>
+	public ShellMovieRun(ShellMovieQueue queue, ShellMovieHooks hooks, ShellSound? sound, IAudioBackend? audio,
+			AudioVolumes? volumes = null) {
 		_queue = queue;
 		_hooks = hooks;
 		_sound = sound;
 		_audio = audio;
+		_volumes = volumes;
 	}
 
 	/// <summary>Whether the queue is being played out, from the fade before the first movie to the last entry's end.</summary>
@@ -333,7 +337,7 @@ public sealed class ShellMovieRun : IDisposable {
 	private void Play(GL gl, MoviePlayer player) {
 		_player = player;
 		if (_audio != null) {
-			player.StartAudio(_audio);
+			player.StartAudio(_audio, volumes: _volumes);
 		}
 
 		player.Update(gl, TimeSpan.Zero);

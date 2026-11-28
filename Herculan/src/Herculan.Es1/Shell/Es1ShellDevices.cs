@@ -118,9 +118,10 @@ public sealed class Es1ShellDevices {
 	/// <param name="biosShiftFlags">The host's lock and shift state, <see cref="Es1HostKeyboard.ReadBiosShiftFlags"/>.</param>
 	/// <param name="globals">The menus' globals.</param>
 	/// <param name="audio">The host's audio device the sound manager plays through.</param>
+	/// <param name="volumes">The player's volumes the sound manager plays at; none for full volume.</param>
 	/// <exception cref="Sim.Es1FatalAssertException"><c>ShellSound_Init</c>'s assert: <c>resource.cfg</c> does not open.</exception>
 	public void Init(GameContent content, string installRoot, bool debugMode, byte biosShiftFlags, Es1MenuGlobals globals,
-			IAudioBackend audio) {
+			IAudioBackend audio, AudioVolumes? volumes = null) {
 		_globals = globals;
 		globals.DebugMode = debugMode;
 		globals.BlinkOn = () => BlinkOn;
@@ -135,7 +136,7 @@ public sealed class Es1ShellDevices {
 			Timer.AddCallback(2, BlinkTick);
 		}
 
-		Sound.Init(installRoot, debugMode, content.Read, audio, Timer);
+		Sound.Init(installRoot, debugMode, content.Read, audio, Timer, volumes);
 
 		CreateDisplay();
 

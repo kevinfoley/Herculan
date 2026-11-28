@@ -1,6 +1,5 @@
 using System.Numerics;
 using HercWorks.Core.Data.File.Cfg;
-using Herculan.Engine.Audio;
 using Herculan.Engine.Content;
 using Herculan.Engine.Install;
 using Herculan.Es2.Host.Install;
@@ -32,8 +31,7 @@ namespace Herculan.Es2.Host.Settings;
 /// it also switches the interface to the matching <c>.lang</c> file, when there is one. The interface language is
 /// any <c>.lang</c> file, by the name it gives itself, and changes at once, in a mission too.</para>
 ///
-/// <para>Audio holds the music and sound-effects volumes (<see cref="AudioVolumes"/>), which retail has no control for.
-/// They change what is sounding at once, in a mission too, and are saved as a slider is let go.</para>
+/// <para>Audio is the base window's (<see cref="SettingsWindowBase.AudioRows"/>).</para>
 /// </summary>
 sealed class SettingsWindow : SettingsWindowBase, IDisposable {
 	// Taller than the startup's own install window by its title bar.
@@ -117,7 +115,6 @@ sealed class SettingsWindow : SettingsWindowBase, IDisposable {
 		GameLanguageRow(installRoot);
 		InterfaceLanguage.Draw();
 
-		ImGui.SeparatorText(Localization.GetStringOrKey("settings.audio"));
 		AudioRows();
 	}
 
@@ -219,24 +216,6 @@ sealed class SettingsWindow : SettingsWindowBase, IDisposable {
 		}
 
 		Restart();
-	}
-
-	// The two volumes as percentage sliders. Dragging sets the volume at once; letting go saves it.
-	private void AudioRows() {
-		var volumes = AudioVolumes.Current;
-		volumes.Music = VolumeSlider("settings.music_volume", volumes.Music, out bool musicDone);
-		volumes.Effects = VolumeSlider("settings.effects_volume", volumes.Effects, out bool effectsDone);
-		if (musicDone || effectsDone) {
-			volumes.Save();
-		}
-	}
-
-	private float VolumeSlider(string key, float volume, out bool done) {
-		int percent = (int)MathF.Round(volume * 100f);
-		ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X * 0.5f);
-		ImGui.SliderInt(Localization.GetStringOrKey(key) + "###" + key, ref percent, 0, 100, "%d%%", ImGuiSliderFlags.AlwaysClamp);
-		done = ImGui.IsItemDeactivatedAfterEdit();
-		return percent / 100f;
 	}
 
 	/// <summary>

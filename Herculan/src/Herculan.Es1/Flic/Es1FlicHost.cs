@@ -109,7 +109,8 @@ public static class Es1FlicHost {
 			return -3;
 		}
 
-		using var sound = new Es1FlicSound(audio, ReadPathFlic(installRoot), dosPath => ReadSound(dosPath, installRoot, readOnCd));
+		using var sound = new Es1FlicSound(audio, ReadPathFlic(installRoot), dosPath => ReadSound(dosPath, installRoot, readOnCd),
+			AudioVolumes.Current);
 		var player = new Es1FlicPlayer(flic, parsed, sound);
 		Play(player, window);
 		window.Hold(null);

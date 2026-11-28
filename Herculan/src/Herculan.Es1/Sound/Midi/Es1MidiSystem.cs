@@ -13,6 +13,10 @@ public sealed class Es1MidiSystem {
 	/// <summary>The chip's rate times the interrupts so far, less the frames rendered for them times the interrupt rate.</summary>
 	private int _frameCarry;
 
+	/// <summary>The player's volumes <see cref="Output"/> was opened with, and the music volume its stream is at.</summary>
+	private AudioVolumes? _volumes;
+	private float _outputGain = 1f;
+
 	/// <summary>Makes the system with no driver open.</summary>
 	/// <param name="open">The install's reader, a path to a file's bytes, through which the drivers' images load.</param>
 	/// <param name="fmChip">The chip the FM driver writes to; none makes one (<see cref="Es1MidiDrivers.FmChip"/>).</param>
@@ -53,10 +57,16 @@ public sealed class Es1MidiSystem {
 	/// counts in; any output open before is closed first. Device <c>0xa005</c>'s drums wait for it to be heard
 	/// (<see cref="Es1DigiMidiDriver.Timeline"/>).
 	/// </summary>
-	public void OpenOutput(IAudioBackend backend) {
+	/// <param name="backend">The host's mixer.</param>
+	/// <param name="volumes">The player's volumes, whose music volume the output is heard at, a change to it reaching the
+	/// output at the next <see cref="Tick"/>; none for full volume. This engine's own.</param>
+	public void OpenOutput(IAudioBackend backend, AudioVolumes? volumes = null) {
 		CloseOutput();
 		Output = new OplStream(backend, Drivers.FmChip, Drivers.FmChip.SampleRate / Es1SimClock.InterruptsPerSecond);
 		Drivers.DigiMidi.Timeline = Output;
+		_volumes = volumes;
+		_outputGain = 1f;
+		ApplyMusicVolume(Output);
 	}
 
 	/// <summary><see cref="Output"/> stopped and dropped, the frame count's carry with it.</summary>
@@ -90,9 +100,18 @@ public sealed class Es1MidiSystem {
 			return;
 		}
 
+		ApplyMusicVolume(output);
 		_frameCarry += output.Chip.SampleRate;
 		int frames = _frameCarry / Es1SimClock.InterruptsPerSecond;
 		_frameCarry -= frames * Es1SimClock.InterruptsPerSecond;
 		output.Render(frames);
+	}
+
+	// The output's gain set to the music volume when that has changed.
+	private void ApplyMusicVolume(OplStream output) {
+		if (_volumes != null && _volumes.Music != _outputGain) {
+			_outputGain = _volumes.Music;
+			output.SetGain(_outputGain);
+		}
 	}
 }

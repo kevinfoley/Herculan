@@ -191,6 +191,14 @@ public sealed class OplStream : IDisposable {
 		}
 	}
 
+	/// <summary>The stream's gain, 1 from the start; nothing without a stream.</summary>
+	/// <param name="gain">The gain, 0 to 1.</param>
+	public void SetGain(float gain) {
+		if (IsAudible) {
+			_stream!.SetGain(gain);
+		}
+	}
+
 	private long Frames(TimeSpan time) => (long)(time.TotalSeconds * Chip.SampleRate);
 
 	/// <summary>Stops the stream and discards what it holds.</summary>

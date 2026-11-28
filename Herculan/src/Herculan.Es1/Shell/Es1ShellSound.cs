@@ -84,9 +84,10 @@ public sealed class Es1ShellSound {
 	/// <param name="read">The shell's volumes' reader, (folder, file name) to a file's bytes, which the manager reads through.</param>
 	/// <param name="backend">The audio backend.</param>
 	/// <param name="timer">The shell's PC timer, which the manager's drivers put the songs' tick on.</param>
+	/// <param name="volumes">The player's volumes the driver lays over its voices (<see cref="Es1DigitalDriver.Volumes"/>); none for full volume.</param>
 	/// <exception cref="Es1FatalAssertException"><c>resource.cfg</c> does not open.</exception>
 	public void Init(string installRoot, bool debugMode, Func<string, string, byte[]?> read, IAudioBackend backend,
-			Es1SimClock timer) {
+			Es1SimClock timer, AudioVolumes? volumes = null) {
 		if (debugMode) {
 			return;
 		}
@@ -101,7 +102,7 @@ public sealed class Es1ShellSound {
 			return;
 		}
 
-		var manager = new Es1SoundManager(read, new Es1DigitalDriver(backend), timer: timer) { Devices = devices };
+		var manager = new Es1SoundManager(read, new Es1DigitalDriver(backend, volumes), timer: timer) { Devices = devices };
 		Manager = manager;
 		manager.LoadDrivers();
 		manager.SetMasterVolume(MasterVolume);

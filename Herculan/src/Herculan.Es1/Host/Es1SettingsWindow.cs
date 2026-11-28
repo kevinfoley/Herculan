@@ -10,9 +10,9 @@ namespace Herculan.Es1.Host;
 
 /// <summary>
 /// Metaltech: Earthsiege's Settings window (<see cref="SettingsWindowBase"/>): where the install is, the disc the game's
-/// movies are played from (<see cref="Es1Disc"/>), and the interface language. Retail's installer wrote <c>ES.BAT</c>, and
-/// nothing changed it after. Unlike Earthsiege 2's, it has no Install from a Disc, no game language, since nothing ES1
-/// reads changes with it, and no Audio.
+/// movies are played from (<see cref="Es1Disc"/>), the interface language, and Audio (<see cref="SettingsWindowBase.AudioRows"/>).
+/// Retail's installer wrote <c>ES.BAT</c>, and nothing changed it after. Unlike Earthsiege 2's, it has no Install from a
+/// Disc, and no game language, since nothing ES1 reads changes with it.
 ///
 /// <para>The launcher reads the install and the disc once, as <c>ESCD.EXE</c> starts, so changing either ends the shell's
 /// turn and starts the launcher again on them (<see cref="GameSwitch"/>), as typing <c>ES</c> again would. The install is
@@ -54,6 +54,8 @@ sealed class Es1SettingsWindow : SettingsWindowBase {
 
 		ImGui.SeparatorText(Localization.GetStringOrKey("es1_settings.language"));
 		InterfaceLanguage.Draw();
+
+		AudioRows();
 	}
 
 	protected override void Forget() => _discRead = false;

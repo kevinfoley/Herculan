@@ -1,4 +1,5 @@
 using System.Numerics;
+using Herculan.Engine.Audio;
 using Herculan.Engine.Install;
 using Herculan.Engine.Localization;
 using Herculan.Engine.Platform;
@@ -127,6 +128,29 @@ public abstract class SettingsWindowBase : IDrawnMenuBarPanel {
 		_promptArguments = messageArguments;
 		_promptRaised = false;
 		Error = null;
+	}
+
+	/// <summary>
+	/// The Audio rows: the music and sound-effects volumes (<see cref="AudioVolumes"/>), which neither game's retail has a
+	/// control for, as percentage sliders under their own heading. Dragging sets the volume at once, in a mission too, and
+	/// letting go saves it.
+	/// </summary>
+	protected void AudioRows() {
+		ImGui.SeparatorText(Localization.GetStringOrKey("settings.audio"));
+		var volumes = AudioVolumes.Current;
+		volumes.Music = VolumeSlider("settings.music_volume", volumes.Music, out bool musicDone);
+		volumes.Effects = VolumeSlider("settings.effects_volume", volumes.Effects, out bool effectsDone);
+		if (musicDone || effectsDone) {
+			volumes.Save();
+		}
+	}
+
+	private float VolumeSlider(string key, float volume, out bool done) {
+		int percent = (int)MathF.Round(volume * 100f);
+		ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X * 0.5f);
+		ImGui.SliderInt(Localization.GetStringOrKey(key) + "###" + key, ref percent, 0, 100, "%d%%", ImGuiSliderFlags.AlwaysClamp);
+		done = ImGui.IsItemDeactivatedAfterEdit();
+		return percent / 100f;
 	}
 
 	/// <summary>In a mission, where the item just drawn is greyed, the tooltip that says where it can be changed.</summary>
