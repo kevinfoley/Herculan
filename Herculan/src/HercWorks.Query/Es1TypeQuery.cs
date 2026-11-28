@@ -11,9 +11,20 @@ internal sealed record Es1GroupPlacement(int Index, short Guid, int Slot, short 
 
 /// <summary>A roster GUID of the queried type, read from its first record, as <see cref="TypeHit"/> is for ES2.</summary>
 /// <param name="TemplateKey">For a GUID <c>-1</c> record conditioned on a type-2 range, the key of the records that pick it.</param>
+/// <param name="PickedUnder">
+/// The records that pick the template, grouped by their own condition: a GUID can carry one record per condition, each with
+/// its own key, so which template a GUID takes depends on which of its records survives the filter.
+/// </param>
 internal sealed record Es1TypeHit(
 	int Index, short Guid, short TypeIndex, string? TypeName, short ConditionRef, string? Condition, short RandomTableKey,
-	short? TemplateKey, IReadOnlyList<short> PickedBy, IReadOnlyList<Es1GroupPlacement> PlacedBy, IReadOnlyList<SameGuidRecord> SameGuid);
+	short? TemplateKey, IReadOnlyList<short> PickedBy, IReadOnlyList<Es1Pickers> PickedUnder, IReadOnlyList<Es1GroupPlacement> PlacedBy,
+	IReadOnlyList<SameGuidRecord> SameGuid);
+
+/// <summary>The records of one condition that pick a template.</summary>
+/// <param name="ConditionRef">Their condition, -1 for none.</param>
+/// <param name="Condition">The condition decoded.</param>
+/// <param name="Guids">Their GUIDs.</param>
+internal sealed record Es1Pickers(short ConditionRef, string? Condition, IReadOnlyList<short> Guids);
 
 internal sealed record Es1TypeQueryMission(string Mission, bool OtherLayout, IReadOnlyList<Es1TypeHit> Hits) {
 	public int Placed => Hits.Count(h => h.PlacedBy.Count > 0);
@@ -80,6 +91,12 @@ internal static class Es1TypeQuery {
 			var pickedBy = templateKey is { } key
 				? records.Where(r => r.RandomTableKey == key && r.Guid != -1).Select(r => r.Guid).Distinct().ToList()
 				: [];
+			var pickedUnder = templateKey is { } k
+				? records.Where(r => r.RandomTableKey == k && r.Guid != -1)
+					.GroupBy(r => r.ConditionRef)
+					.Select(g => new Es1Pickers(g.Key, Conditions.Describe(file, g.Key), g.Select(r => r.Guid).Distinct().ToList()))
+					.ToList()
+				: [];
 
 			var placedBy = (templateKey == null ? [record.Guid] : pickedBy)
 				.Where(g => g != -1)
@@ -87,7 +104,7 @@ internal static class Es1TypeQuery {
 				.ToList();
 
 			hits.Add(new Es1TypeHit(record.Index, record.Guid, record.TypeIndex, data.TypeName(kind, record.TypeIndex), record.ConditionRef,
-				Conditions.Describe(file, record.ConditionRef), record.RandomTableKey, templateKey, pickedBy, placedBy, sameGuid));
+				Conditions.Describe(file, record.ConditionRef), record.RandomTableKey, templateKey, pickedBy, pickedUnder, placedBy, sameGuid));
 		}
 
 		return hits;
@@ -150,6 +167,12 @@ internal static class Es1TypeQuery {
 				}
 
 				o.WriteLine("  " + string.Join(", ", line));
+				if (hit.PickedUnder.Count > 1 || hit.PickedUnder.Any(p => p.ConditionRef != -1)) {
+					foreach (var p in hit.PickedUnder) {
+						o.WriteLine($"    picked {(p.ConditionRef == -1 ? "unconditioned" : "under " + TextReport.Cond(p.ConditionRef, p.Condition, variants))} " +
+							$"by GUID {string.Join(", ", p.Guids)}");
+					}
+				}
 				if (hit.PlacedBy.Count == 0) {
 					o.WriteLine("    not placed by any group");
 				}
