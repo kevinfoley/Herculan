@@ -279,7 +279,7 @@ Three independent real readers (`DBSim_LoadScriptDat`, `DBSim_SpawnMissionObject
 | 10 | **unlimited ammunition and energy** (`UnlimitedAmmoFlag`, `004a9edc`) when 1 |
 | 12 | **player invulnerable** (`PlayerInvulnerableFlag`, `004a9ede`) when 1 |
 | 14 | **mission difficulty**, 0-3 (`MissionDifficulty`, `004a9ee0`) — see [`../simulation/difficulty.md`](../simulation/difficulty.md). A mission's own header patch is overwritten before the file is written |
-| 16 | zero across the corpus and unread by `DBSim_LoadScriptDat` |
+| 16 | **short contact scan** when 1 (`004a9ee2`): `Detection_ContactScanRange` (`00426aec`) answers 30000 instead of 60000 ([can this be targeted](../simulation/target-selection.md#can-this-be-targeted--targetselect_cantarget-00433174)). `DBSim_LoadScriptDat` only stores it. No retail mission's header patch sets it and a training load writes 0, so it is 0 in every retail load |
 | 18 | theater variant, 0 or 1 — low bit of world number, and the practice missions screen's `Day` / `Night` row |
 
 `WriteScriptDatFile` writes the ten shorts from `00485446` upward, and `DBSim_LoadScriptDat` reads all 20 bytes into `004a9ed2` in one call, so a field's address in DBSIM is `0x4a9ed2 + offset`.
