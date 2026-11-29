@@ -8,12 +8,38 @@ namespace HercWorks.Core.Data.File.Dat.Shell;
 /// <see cref="Io.Transform.Shell.Es1CareerRecordTransformer"/>. Every byte is kept, the fields the doc does not explain as
 /// raw words, so a read and a write give back the file.
 ///
+/// <para>The expansion's record is <c>0x219</c> bytes, its equipment state the expansion's (<see cref="Es1EquipmentState"/>)
+/// and the fields after it moved by <c>0x22</c>; its file form is written field by field, the state's entries as many as
+/// the state's counts (docs/es1/formats/bst-battle-sets.md#the-expansions-equipment).</para>
+///
 /// <para>The methods are the shell's functions on a record, each citing its retail symbol; the hangar they select slots in
 /// is <see cref="Es1Hangar"/>.</para>
 /// </summary>
 public class Es1CareerRecord {
 	/// <summary>A record's length.</summary>
 	public const int Length = 0x1f7;
+
+	/// <summary>The expansion's record's length in memory.</summary>
+	public const int ExpansionLength = 0x219;
+
+	/// <summary>
+	/// The length of a record's file form: the base game's <see cref="Length"/>; the expansion's with the state's entries as
+	/// many as the counts, <see cref="Length"/> for 8 and 17 and <c>0x215</c> for 9 and 22.
+	/// </summary>
+	/// <param name="expansionCounts">The expansion's counts, or null for the base game's record.</param>
+	public static int FileLength(Es1EquipmentCounts? expansionCounts) => expansionCounts is { } counts
+		? Length - Es1EquipmentState.Length + 4 + 5 * (counts.Chassis + counts.Weapons)
+		: Length;
+
+	/// <summary>The base game's record, with the base game's equipment state.</summary>
+	public Es1CareerRecord() : this(expansion: false) {
+	}
+
+	/// <summary>The base game's record or the expansion's, all zero as the image's static records are but for the state's counts.</summary>
+	/// <param name="expansion">Whether the record is the expansion's.</param>
+	public Es1CareerRecord(bool expansion) {
+		Equipment = new Es1EquipmentState(expansion);
+	}
 
 	/// <summary>The pilot entries a record holds.</summary>
 	public const int PilotCount = 4;
@@ -58,34 +84,50 @@ public class Es1CareerRecord {
 	public Es1PilotEntry[] Pilots { get; set; } = NewPilots();
 
 	/// <summary><c>+0xa8</c>, the equipment state.</summary>
-	public Es1EquipmentState Equipment { get; set; } = new();
+	public Es1EquipmentState Equipment { get; set; }
 
-	/// <summary><c>+0x129</c>, a dword set to <c>0007fcf0</c> when a career starts; the init leaves it.</summary>
+	/// <summary>
+	/// <c>+0x129</c>, the expansion's <c>+0x14b</c>, a dword set to <c>0007fcf0</c> when a career starts; the init leaves it.
+	/// </summary>
 	public int Dword129 { get; set; }
 
-	/// <summary><c>+0x12d</c>, 100 <c>int16</c> a career starts its flags from; the init zeroes them.</summary>
+	/// <summary>
+	/// <c>+0x12d</c>, the expansion's <c>+0x14f</c>, 100 <c>int16</c> a career starts its flags from; the init zeroes them.
+	/// </summary>
 	public short[] Flags { get; set; } = new short[FlagCount];
 
 	/// <summary>
-	/// <c>+0x1f5</c>, the saved <c>Career_AutoRepairMode</c> (<c>0007fcf8</c>): which HERCs the shell repairs on its own after
-	/// a mission, 0 none, 1 the squadmates', 2 all (docs/es1/shell/between-missions.md#repairs); the init leaves it.
+	/// <c>+0x1f5</c>, the expansion's <c>+0x217</c>, the saved <c>Career_AutoRepairMode</c> (<c>0007fcf8</c>): which HERCs the
+	/// shell repairs on its own after a mission, 0 none, 1 the squadmates', 2 all
+	/// (docs/es1/shell/between-missions.md#repairs); the init leaves it.
 	/// </summary>
 	public short AutoRepairMode { get; set; }
 
 	private static Es1PilotEntry[] NewPilots() => Enumerable.Range(0, PilotCount).Select(_ => new Es1PilotEntry()).ToArray();
 
+	/// <summary>The record's <c>memmove</c>: a copy of every field, its pilot entries' and its state's.</summary>
+	public Es1CareerRecord Clone() {
+		var copy = (Es1CareerRecord)MemberwiseClone();
+		copy.Pilots = Pilots.Select(pilot => pilot.Clone()).ToArray();
+		copy.Equipment = Equipment.Clone();
+		copy.Flags = (short[])Flags.Clone();
+		return copy;
+	}
+
 	/// <summary>
 	/// <c>CareerRecord_Init</c> (<c>000158ff</c>) in <c>Shell_Mode</c> 0, on the record as it stands: bytes <c>+0</c> and
 	/// <c>+1</c> and the words <c>+2</c>, <c>+6</c>, <c>+8</c>, <c>+0xa</c>, <c>+0xe</c> and <c>+0x12</c> zeroed, <c>+4</c>
 	/// <c>0x6a4</c>, the flags zeroed (<c>CareerRecord_ClearWords</c>, <c>000161ae</c>), the equipment state loaded from
-	/// the tech file, <c>bst\tech_sng.dat</c> (<see cref="Es1EquipmentState.LoadSingleMission"/>) and its words
+	/// the tech file, <c>bst\tech_sng.dat</c> (<see cref="Es1EquipmentState.LoadTech"/>) and its words
 	/// <c>+0</c> and <c>+2</c> set to −1, the pilot count 4 and every pilot entry set up with
 	/// <see cref="Es1PilotEntry.Init"/>. The init also zeroes the shell's word <c>000aad58</c>, the outcome, which the shell
-	/// holds, not the record. Mode 1's is <see cref="InitCareer"/>.
+	/// holds, not the record. Mode 1's is <see cref="InitCareer"/>. The expansion's (<c>ES1XGO 00015c68</c>) is the same on
+	/// its record.
 	/// </summary>
 	/// <param name="tech">The tech file.</param>
-	public void InitSingleMission(Es1TechFile tech) {
-		InitFields(tech);
+	/// <param name="battleSet">The expansion's <c>BattleSet_Selected</c> (<c>ES1XGO 0009e5b8</c>), which its <c>Tech_Unlock</c> tests.</param>
+	public void InitSingleMission(Es1TechFile tech, short battleSet = 0) {
+		InitFields(tech, battleSet);
 		foreach (var pilot in Pilots) {
 			pilot.Init();
 		}
@@ -96,12 +138,15 @@ public class Es1CareerRecord {
 	/// (docs/es1/shell/career.md#career_new): as <see cref="InitSingleMission"/>, the equipment state loaded from
 	/// the tech file, <c>bst\tech_0.dat</c>, and every pilot entry but the one <see cref="PlayerEntry"/> names (0,
 	/// as the init leaves it) set up with <see cref="Es1PilotEntry.InitRandom"/>'s draws on the random function,
-	/// <c>Math_RandomBelow</c> on <c>Shell_RandomState</c>, in entry order.
+	/// <c>Math_RandomBelow</c> on <c>Shell_RandomState</c>, in entry order. The expansion's (<c>ES1XGO 00015c68</c>) loads
+	/// <c>bst\tech_0.dat</c> in battle set 0, <c>bst\tech_1.dat</c> in battle set 1 and no file in any other, which leaves
+	/// the state's entries and counts as they stand (docs/es1/formats/bst-battle-sets.md#the-expansions-equipment).
 	/// </summary>
-	/// <param name="tech">The tech file.</param>
+	/// <param name="tech">The tech file, or null for none.</param>
 	/// <param name="randomBelow">Draws a number below its argument.</param>
-	public void InitCareer(Es1TechFile tech, Func<short, int> randomBelow) {
-		InitFields(tech);
+	/// <param name="battleSet">The expansion's <c>BattleSet_Selected</c> (<c>ES1XGO 0009e5b8</c>), which its <c>Tech_Unlock</c> tests.</param>
+	public void InitCareer(Es1TechFile? tech, Func<short, int> randomBelow, short battleSet = 0) {
+		InitFields(tech, battleSet);
 		for (int i = 0; i < PilotCountWord; i++) {
 			if (i == PlayerEntry) {
 				Pilots[i].Init();
@@ -111,8 +156,22 @@ public class Es1CareerRecord {
 		}
 	}
 
+	/// <summary>
+	/// The tech file <c>CareerRecord_Init</c> loads in a career: <c>bst\tech_0.dat</c>; the expansion's
+	/// (<c>ES1XGO 00015cac</c>) <c>bst\tech_0.dat</c> in battle set 0, <c>bst\tech_1.dat</c> in battle set 1 and none in any
+	/// other.
+	/// </summary>
+	/// <param name="expansion">Whether the shell is the expansion's.</param>
+	/// <param name="battleSet">The expansion's <c>BattleSet_Selected</c> (<c>ES1XGO 0009e5b8</c>).</param>
+	/// <returns>The file's name in <c>bst\</c>, or null.</returns>
+	public static string? CareerTechFile(bool expansion, short battleSet) => !expansion ? "TECH_0.DAT" : battleSet switch {
+		0 => "TECH_0.DAT",
+		1 => "TECH_1.DAT",
+		_ => null,
+	};
+
 	/// <summary><c>CareerRecord_Init</c>'s fields before its pilot entries, which its two modes share.</summary>
-	private void InitFields(Es1TechFile tech) {
+	private void InitFields(Es1TechFile? tech, short battleSet) {
 		InUse = 0;
 		Byte1 = 0;
 		Word2 = 0;
@@ -123,7 +182,10 @@ public class Es1CareerRecord {
 		PlayerEntry = 0;
 		CurrentPilot = 0;
 		ClearWords();
-		Equipment.LoadTech(tech);
+		if (tech != null) {
+			Equipment.LoadTech(tech, battleSet);
+		}
+
 		Equipment.LastKind = -1;
 		Equipment.LastIndex = -1;
 		PilotCountWord = PilotCount;
@@ -362,6 +424,14 @@ public class Es1PilotEntry {
 	/// <summary><c>+0x21</c>, the pilot's pay share.</summary>
 	public int PayShare { get; set; }
 
+	/// <summary>A copy of the entry.</summary>
+	public Es1PilotEntry Clone() {
+		var copy = (Es1PilotEntry)MemberwiseClone();
+		copy.Gains = (short[])Gains.Clone();
+		copy.GainSums = (short[])GainSums.Clone();
+		return copy;
+	}
+
 	/// <summary>
 	/// <c>PilotEntry_Init</c> (<c>000151c8</c>): the name words −1, <c>+4</c> and <c>+6</c> 0, no slot, on strength,
 	/// <c>+0xb</c>, the gains, their sums, <c>+0x1d</c>, <c>+0x1f</c> and the pay share 0, the condition 100; then
@@ -443,32 +513,94 @@ public class Es1PilotEntry {
 }
 
 /// <summary>
-/// The equipment state, the <c>0x81</c> bytes at a career record's <c>+0xa8</c>: the item last made available and an entry
-/// per chassis and per weapon (docs/es1/formats/bst-battle-sets.md#equipment-availability).
+/// The equipment state at a career record's <c>+0xa8</c>: the item last made available and an entry per chassis and per
+/// weapon (docs/es1/formats/bst-battle-sets.md#equipment-availability). The base game's is <c>0x81</c> bytes, 8 chassis
+/// and 17 weapon entries; the expansion's is <c>0xa3</c>, room for 9 chassis entries from <c>+4</c> and 22 weapon entries
+/// from <c>+0x31</c>, and the two counts of those in use at <c>+0x9f</c> and <c>+0xa1</c>
+/// (docs/es1/formats/bst-battle-sets.md#the-expansions-equipment).
 /// </summary>
 public class Es1EquipmentState {
-	/// <summary>The state's length.</summary>
+	/// <summary>The base game's state's length.</summary>
 	public const int Length = 0x81;
 
-	/// <summary>The chassis entries.</summary>
+	/// <summary>The expansion's state's length.</summary>
+	public const int ExpansionLength = 0xa3;
+
+	/// <summary>The base game's chassis entries.</summary>
 	public const int ChassisCount = 8;
 
-	/// <summary>The weapon entries.</summary>
+	/// <summary>The base game's weapon entries.</summary>
 	public const int WeaponCount = 17;
+
+	/// <summary>The chassis entries the expansion's state has room for.</summary>
+	public const int ExpansionChassisCount = 9;
+
+	/// <summary>The weapon entries the expansion's state has room for.</summary>
+	public const int ExpansionWeaponCount = 22;
+
+	/// <summary>
+	/// The APOCALYPSE's chassis, 16, which the expansion's <c>Tech_Read</c> (<c>ES1XGO 000045c0</c>) reads into chassis entry
+	/// <see cref="ApocalypseEntry"/> and its <c>Tech_Unlock</c> (<c>000049c4</c>) stores at <c>+2</c> for that entry.
+	/// </summary>
+	public const short ApocalypseChassis = 0x10;
+
+	/// <summary>The expansion's chassis entry of <see cref="ApocalypseChassis"/>.</summary>
+	public const short ApocalypseEntry = 8;
+
+	/// <summary>The base game's state, 8 chassis and 17 weapon entries.</summary>
+	public Es1EquipmentState() : this(expansion: false) {
+	}
+
+	/// <summary>The base game's state, or the expansion's with its counts at the base game's 8 and 17.</summary>
+	/// <param name="expansion">Whether the state is the expansion's.</param>
+	public Es1EquipmentState(bool expansion) {
+		IsExpansion = expansion;
+		Chassis = NewEntries(expansion ? ExpansionChassisCount : ChassisCount);
+		Weapons = NewEntries(expansion ? ExpansionWeaponCount : WeaponCount);
+	}
+
+	/// <summary>Whether the state is the expansion's, with room for 9 and 22 entries and the two counts.</summary>
+	public bool IsExpansion { get; }
 
 	/// <summary><c>+0</c>, the kind of the item last made available, −1 once the init has loaded the file.</summary>
 	public short LastKind { get; set; }
 
-	/// <summary><c>+2</c>, its index.</summary>
+	/// <summary>
+	/// <c>+2</c>, its index; in the expansion <see cref="ApocalypseChassis"/> for chassis entry <see cref="ApocalypseEntry"/>.
+	/// </summary>
 	public short LastIndex { get; set; }
 
-	/// <summary><c>+4</c>, the eight chassis entries.</summary>
-	public Es1EquipmentEntry[] Chassis { get; set; } = NewEntries(ChassisCount);
+	/// <summary><c>+4</c>, the chassis entries: the base game's 8, the expansion's room for 9.</summary>
+	public Es1EquipmentEntry[] Chassis { get; set; }
 
-	/// <summary><c>+0x2c</c>, the 17 weapon entries.</summary>
-	public Es1EquipmentEntry[] Weapons { get; set; } = NewEntries(WeaponCount);
+	/// <summary><c>+0x2c</c>, the base game's 17 weapon entries; <c>+0x31</c>, the expansion's room for 22.</summary>
+	public Es1EquipmentEntry[] Weapons { get; set; }
+
+	/// <summary>
+	/// The expansion's <c>+0x9f</c>, the chassis entries in use: the tech file's chassis count at the load, and
+	/// <see cref="Es1EquipmentCounts.Chassis"/> after a read from a record's file form. The base game's state has no such word;
+	/// its entries in use are its 8.
+	/// </summary>
+	public short ChassisInUse { get; set; } = ChassisCount;
+
+	/// <summary>
+	/// The expansion's <c>+0xa1</c>, the weapon entries in use, as <see cref="ChassisInUse"/>; the base game's are its 17.
+	/// </summary>
+	public short WeaponsInUse { get; set; } = WeaponCount;
+
+	/// <summary>The chassis entries in use, the count held to the room the state has.</summary>
+	public IEnumerable<Es1EquipmentEntry> ChassisEntriesInUse => Chassis.Take(IsExpansion ? Math.Max((int)ChassisInUse, 0) : Chassis.Length);
+
+	/// <summary>The weapon entries in use, the count held to the room the state has.</summary>
+	public IEnumerable<Es1EquipmentEntry> WeaponEntriesInUse => Weapons.Take(IsExpansion ? Math.Max((int)WeaponsInUse, 0) : Weapons.Length);
 
 	private static Es1EquipmentEntry[] NewEntries(int count) => Enumerable.Range(0, count).Select(_ => new Es1EquipmentEntry()).ToArray();
+
+	/// <summary>A copy of the state, every entry and both counts.</summary>
+	public Es1EquipmentState Clone() => new(IsExpansion) {
+		LastKind = LastKind, LastIndex = LastIndex, ChassisInUse = ChassisInUse, WeaponsInUse = WeaponsInUse,
+		Chassis = Chassis.Select(entry => entry.Clone()).ToArray(), Weapons = Weapons.Select(entry => entry.Clone()).ToArray(),
+	};
 
 	/// <summary>
 	/// <c>Tech_Clear</c> (<c>00001ee3</c>), <c>Tech_Read</c> (<c>00001e16</c>) and <c>Tech_Unlock</c> (<c>00001f78</c>)(state,
@@ -476,22 +608,45 @@ public class Es1EquipmentState {
 	/// available bytes cleared, the counts left; each of the tech file's records' counts copied into the entry its
 	/// kind and index name; then <see cref="Unlock"/>(0) with the grade test passing, as it passes for a mission count of 0
 	/// in either mode. Retail writes an index past the entries unchecked; such a record is dropped here, an engine guard.
+	/// <para>The expansion's (<c>ES1XGO 0000457c</c>): <c>Tech_Clear</c> (<c>00004708</c>) clears all 9 and 22 bytes, and
+	/// <c>Tech_Read</c> (<c>000045c0</c>) takes the file's first list as the weapons, its count into
+	/// <see cref="WeaponsInUse"/>, and the second as the chassis, its count into <see cref="ChassisInUse"/>, each record's kind
+	/// read and dropped and a chassis index of <see cref="ApocalypseChassis"/> read as <see cref="ApocalypseEntry"/>. The
+	/// expansion reads every file as two lists; a file of one, which no expansion archive holds, is read by its kinds here
+	/// with the counts left, an engine guard.</para>
 	/// </summary>
 	/// <param name="tech">The tech file.</param>
-	public void LoadTech(Es1TechFile tech) {
+	/// <param name="battleSet">The expansion's <c>BattleSet_Selected</c> (<c>ES1XGO 0009e5b8</c>), which its <see cref="Unlock"/> tests.</param>
+	public void LoadTech(Es1TechFile tech, short battleSet = 0) {
 		foreach (var entry in Chassis.Concat(Weapons)) {
 			entry.Available = 0;
 		}
 
-		foreach (var record in tech.Records) {
-			var entries = record.Kind switch { 0 => Chassis, 1 => Weapons, _ => null };
-			if (entries != null && record.Index >= 0 && record.Index < entries.Length) {
-				entries[record.Index].GoodGradeMissions = record.GoodGradeMissions;
-				entries[record.Index].AnyGradeMissions = record.AnyGradeMissions;
+		if (IsExpansion && tech.WeaponListLength is { } weaponRecords) {
+			WeaponsInUse = (short)weaponRecords;
+			ChassisInUse = (short)(tech.Records.Length - weaponRecords);
+			for (int i = 0; i < tech.Records.Length; i++) {
+				var record = tech.Records[i];
+				bool weapon = i < weaponRecords;
+				int index = !weapon && record.Index == ApocalypseChassis ? ApocalypseEntry : record.Index;
+				Copy(weapon ? Weapons : Chassis, index, record);
+			}
+		} else {
+			foreach (var record in tech.Records) {
+				if (record.Kind switch { 0 => Chassis, 1 => Weapons, _ => null } is { } entries) {
+					Copy(entries, record.Index, record);
+				}
 			}
 		}
 
-		Unlock(0, gradePasses: true);
+		Unlock(0, gradePasses: true, battleSet);
+
+		static void Copy(Es1EquipmentEntry[] entries, int index, Es1TechRecord record) {
+			if (index >= 0 && index < entries.Length) {
+				entries[index].GoodGradeMissions = record.GoodGradeMissions;
+				entries[index].AnyGradeMissions = record.AnyGradeMissions;
+			}
+		}
 	}
 
 	/// <summary>
@@ -503,22 +658,30 @@ public class Es1EquipmentState {
 	/// shell's: it passes but in <c>Shell_Mode</c> 1 with missions not 0, where it is <c>Mission_OutcomeGrade</c> below 2.
 	/// <c>Tech_Unlock</c>'s copies of <c>NONE</c> and of each item's name into <c>0007d7e0</c> are the shell's text, not the
 	/// state's.
+	/// <para>The expansion's (<c>ES1XGO 000049c4</c>, docs/es1/formats/bst-battle-sets.md#the-expansions-equipment) walks the
+	/// entries in use, <see cref="ChassisInUse"/> and <see cref="WeaponsInUse"/>, and tests the battle set: in battle set 0 a
+	/// chassis as the base game's, in any other when either count equals the missions and the grade test passes; a weapon as
+	/// the base game's, but outside battle set 0 its any-grade count also needs the grade test. A chassis made available
+	/// stores <see cref="ApocalypseChassis"/> at <c>+2</c> for entry <see cref="ApocalypseEntry"/>.</para>
 	/// </summary>
 	/// <param name="missions">The number of missions.</param>
 	/// <param name="gradePasses">Whether the grade test passes.</param>
-	public void Unlock(short missions, bool gradePasses) {
+	/// <param name="battleSet">The expansion's <c>BattleSet_Selected</c> (<c>ES1XGO 0009e5b8</c>); the base game's ignores it.</param>
+	public void Unlock(short missions, bool gradePasses, short battleSet = 0) {
+		bool baseRules = !IsExpansion || battleSet == 0;
 		for (short kind = 0; kind <= 1; kind++) {
-			var entries = kind == 0 ? Chassis : Weapons;
+			var entries = (kind == 0 ? ChassisEntriesInUse : WeaponEntriesInUse).ToArray();
 			for (short i = 0; i < entries.Length; i++) {
 				var entry = entries[i];
-				bool holdsNoMinusOne = entry.GoodGradeMissions != -1 && entry.AnyGradeMissions != -1;
+				short good = entry.GoodGradeMissions, any = entry.AnyGradeMissions;
+				bool holdsNoMinusOne = good != -1 && any != -1;
 				bool reached = kind == 0
-					? (entry.GoodGradeMissions <= missions && gradePasses) || entry.AnyGradeMissions <= missions
-					: (entry.GoodGradeMissions == missions && gradePasses) || entry.AnyGradeMissions == missions;
+					? baseRules ? (good <= missions && gradePasses) || any <= missions : (good == missions || any == missions) && gradePasses
+					: (good == missions && gradePasses) || (any == missions && (baseRules || gradePasses));
 				if (entry.Available == 0 && holdsNoMinusOne && reached) {
 					entry.Available = 1;
 					LastKind = kind;
-					LastIndex = i;
+					LastIndex = IsExpansion && kind == 0 && i == ApocalypseEntry ? ApocalypseChassis : i;
 				}
 			}
 		}
@@ -541,12 +704,41 @@ public class Es1EquipmentState {
 		return index >= 0 && index < entries.Length ? entries[index].Available : (short)0;
 	}
 
-	/// <summary><c>Tech_WriteWeaponFlags</c> (<c>00001f2b</c>)'s bytes: each weapon's available byte.</summary>
-	public byte[] WeaponsAvailable() => Weapons.Select(entry => entry.Available).ToArray();
+	/// <summary>
+	/// <c>Tech_WriteWeaponFlags</c> (<c>00001f2b</c>)'s bytes: each weapon's available byte. The expansion's
+	/// (<c>ES1XGO 00004744</c>) writes <see cref="WeaponsInUse"/> as an <c>int16</c> before as many bytes
+	/// (<see cref="Es1PlayerMec.WeaponCountWord"/>); these are those bytes.
+	/// </summary>
+	public byte[] WeaponsAvailable() => WeaponEntriesInUse.Select(entry => entry.Available).ToArray();
+}
+
+/// <summary>
+/// The counts the expansion's <c>Tech_ReadState</c> (<c>ES1XGO 000047c8</c>) sets in an equipment state before it reads
+/// the state's part of a career record's file form, which then holds that many chassis and weapon entries
+/// (docs/es1/formats/bst-battle-sets.md#the-expansions-equipment).
+/// </summary>
+/// <param name="Chassis">The chassis entries, <see cref="Es1EquipmentState.ChassisInUse"/>.</param>
+/// <param name="Weapons">The weapon entries, <see cref="Es1EquipmentState.WeaponsInUse"/>.</param>
+public readonly record struct Es1EquipmentCounts(short Chassis, short Weapons) {
+	/// <summary>
+	/// <c>Tech_ReadState</c>'s counts: in battle set 0, 17 weapons and the word <c>00077ee8</c> less 1 chassis; in any other,
+	/// 22 weapons and the word itself.
+	/// </summary>
+	/// <param name="battleSet"><c>BattleSet_Selected</c> (<c>ES1XGO 0009e5b8</c>).</param>
+	/// <param name="hercResourceChassis">
+	/// The word <c>00077ee8</c>, the chassis count <c>HercResources_Load</c> (<c>ES1XGO 00020dc0</c>) reads from
+	/// <c>cfg\herc_res.dat</c>.
+	/// </param>
+	public static Es1EquipmentCounts ForBattleSet(short battleSet, short hercResourceChassis) => battleSet == 0
+		? new((short)(hercResourceChassis - 1), Es1EquipmentState.WeaponCount)
+		: new(hercResourceChassis, Es1EquipmentState.ExpansionWeaponCount);
 }
 
 /// <summary>One chassis or weapon entry of an <see cref="Es1EquipmentState"/>, 5 bytes.</summary>
 public class Es1EquipmentEntry {
+	/// <summary>A copy of the entry.</summary>
+	public Es1EquipmentEntry Clone() => (Es1EquipmentEntry)MemberwiseClone();
+
 	/// <inheritdoc cref="Es1TechRecord.GoodGradeMissions"/>
 	public short GoodGradeMissions { get; set; }
 

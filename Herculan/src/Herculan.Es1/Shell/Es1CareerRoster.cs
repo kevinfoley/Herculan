@@ -46,6 +46,7 @@ public sealed class Es1CareerRoster {
 		_content = content;
 		_data = data;
 		_mission = mission;
+		Records = Enumerable.Range(0, RecordCount).Select(_ => data.NewRecord()).ToArray();
 	}
 
 	/// <summary><c>+0</c>: <c>Career_New</c> sets it to 1 and <see cref="AdvanceCareer"/> clears it (career.md's Open).</summary>
@@ -66,8 +67,8 @@ public sealed class Es1CareerRoster {
 	/// <summary><c>+0xb</c>, 12 name groups of <c>car\names.dat</c>, row <i>r</i> for squadmate <i>r</i> + 1.</summary>
 	public short[] NameGroups { get; } = new short[Es1CareerFile.NameGroupCount];
 
-	/// <summary><c>+0x23</c>, the 41 records, zero in the image.</summary>
-	public Es1CareerRecord[] Records { get; } = Enumerable.Range(0, RecordCount).Select(_ => new Es1CareerRecord()).ToArray();
+	/// <summary><c>+0x23</c>, the 41 records, zero in the image: the base game's, or the expansion's (<see cref="Es1ShellData.NewRecord"/>).</summary>
+	public Es1CareerRecord[] Records { get; }
 
 	/// <summary>The 41 weapon stocks the dwords from <c>000aad62</c> point to, one per record, which <c>00027c4c</c> makes empty at the start-up.</summary>
 	public Es1WeaponStock[] Stocks { get; } = Enumerable.Range(0, RecordCount).Select(_ => new Es1WeaponStock()).ToArray();
@@ -341,18 +342,19 @@ public sealed class Es1CareerRoster {
 		LoadStock(Es1SingleMission.CarFolder, "C_ARMORY.DAT");
 		var hangar = Es1Hangar.Read(ReadShellFile(Es1SingleMission.CarFolder, "CAR_INIT.DAT", new Es1HercListTransformer()) ?? new Es1HercList());
 		_mission.Hangar = hangar;
-		var tech = ReadShellFile("bst", _mission.Mode == 1 ? "TECH_0.DAT" : "TECH_SNG.DAT", new Es1TechFileTransformer()) ?? new Es1TechFile();
+		short battleSet = _data.SelectedBattleSet;
+		string? techName = _mission.Mode == 1 ? Es1CareerRecord.CareerTechFile(_data.Build.IsExpansion, battleSet) : "TECH_SNG.DAT";
+		var tech = techName == null ? null : ReadShellFile("bst", techName, new Es1TechFileTransformer()) ?? new Es1TechFile();
 
 		var careerFile = new Es1CareerFile { Byte0 = Byte0, BattleSet = BattleSet, NameGroups = (short[])NameGroups.Clone() };
 		var records = new Es1CareerFileRecord[RecordCount];
 		var lists = new Es1HercList[RecordCount];
-		var recordTransformer = new Es1CareerRecordTransformer();
 		for (int i = 0; i < RecordCount; i++) {
 			var record = Records[i];
 			if (_mission.Mode == 0) {
-				record.InitSingleMission(tech);
+				record.InitSingleMission(tech ?? new Es1TechFile(), battleSet);
 			} else {
-				record.InitCareer(tech, below);
+				record.InitCareer(tech, below, battleSet);
 			}
 
 			_mission.Outcome = 0;
@@ -365,7 +367,7 @@ public sealed class Es1CareerRoster {
 			}
 
 			// The record's bytes as they stand now, before the next record's InitSquadPilots or the selection below.
-			records[i] = new Es1CareerFileRecord { Record = recordTransformer.Parse(recordTransformer.Write(record))!, Stock = Stocks[0].ToFile() };
+			records[i] = new Es1CareerFileRecord { Record = record.Clone(), Stock = Stocks[0].ToFile() };
 			lists[i] = HangarWrite(hangar);
 		}
 
@@ -397,7 +399,7 @@ public sealed class Es1CareerRoster {
 		string path = CareerFilePath(entry);
 		Es1CareerFile? file;
 		try {
-			file = new Es1CareerFileTransformer().Parse(File.ReadAllBytes(path));
+			file = CareerFileTransformer().Parse(File.ReadAllBytes(path));
 		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException) {
 			Console.Error.WriteLine($"{path} does not read ({ex.Message}; career.cpp line 0x38a asserts here): no career is loaded.");
 			return;
@@ -672,11 +674,14 @@ public sealed class Es1CareerRoster {
 	/// <param name="to">The index of the stock overwritten.</param>
 	private void CopyStock(int from, int to) => Stocks[to].Read(Stocks[from].ToFile());
 
-	/// <summary>A record's <c>memmove</c>: a copy of its <c>0x1f7</c> bytes.</summary>
-	private static Es1CareerRecord CopyRecord(Es1CareerRecord record) {
-		var transformer = new Es1CareerRecordTransformer();
-		return transformer.Parse(transformer.Write(record))!;
-	}
+	/// <summary>A record's <c>memmove</c>: a copy of its <c>0x1f7</c> bytes, the expansion's <c>0x219</c>.</summary>
+	private static Es1CareerRecord CopyRecord(Es1CareerRecord record) => record.Clone();
+
+	/// <summary>
+	/// The career file's reader: the base game's, or the expansion's, whose <c>CareerRecord_Read</c> (<c>ES1XGO 0001667c</c>)
+	/// reads each record's state with the counts <see cref="Es1ShellData.EquipmentCounts"/> gives.
+	/// </summary>
+	private Es1CareerFileTransformer CareerFileTransformer() => _data.EquipmentCounts is { } counts ? new(counts) : new();
 
 	/// <summary><c>Hangar_Write</c> (<c>00029107</c>) of the hangar in the mode: a single mission's form in mode 0, a career's otherwise.</summary>
 	/// <param name="hangar">The hangar.</param>

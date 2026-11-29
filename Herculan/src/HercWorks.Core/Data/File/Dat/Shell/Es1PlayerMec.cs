@@ -17,6 +17,13 @@ public class Es1PlayerMec {
 	/// <summary>The entries, from the player's on in the order the writer writes them; the count word is their number.</summary>
 	public Es1PlayerMecEntry[] Entries { get; set; } = [];
 
+	/// <summary>
+	/// The expansion's word before <see cref="WeaponsAvailable"/>, their count: its <c>Tech_WriteWeaponFlags</c>
+	/// (<c>ES1XGO 00004744</c>) writes the state's weapon count, 17 in battle set 0 and 22 in battle set 1, then as many
+	/// bytes. Null for the base game's file, which has no such word and ends in <see cref="WeaponCount"/> bytes.
+	/// </summary>
+	public short? WeaponCountWord { get; set; }
+
 	/// <summary>Per weapon, 1 when it is available (docs/es1/formats/bst-battle-sets.md#equipment-availability).</summary>
 	public byte[] WeaponsAvailable { get; set; } = new byte[WeaponCount];
 }

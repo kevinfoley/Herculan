@@ -68,7 +68,7 @@ public sealed class Es1ShellResults {
 		if (mission.Mode == 1) {
 			mission.Roster.LoadCurrent();
 		} else {
-			RestoreRecord(mission, installRoot, data.CareerFolder);
+			RestoreRecord(mission, installRoot, data);
 		}
 
 		var record = mission.CurrentRecord!;
@@ -107,7 +107,8 @@ public sealed class Es1ShellResults {
 	/// <c>Career_Salvage</c>, <c>Inventory_ResupplyWeapons</c> of stock 0 and <c>CareerRecord_FinishMission</c>
 	/// (<see cref="Es1CareerAfterMission"/>); <c>Tech_Unlock</c>(the record's equipment state, its missions played)
 	/// (<see cref="Es1EquipmentState.Unlock"/>), whose grade test passes for missions played 0 and otherwise when
-	/// <c>Mission_OutcomeGrade</c> (<c>00036837</c>)(the outcome, the word <c>000aad5e</c>) is below 2;
+	/// <c>Mission_OutcomeGrade</c> (<c>00036837</c>)(the outcome, the word <c>000aad5e</c>) is below 2, and which the
+	/// expansion's tests with the battle set;
 	/// <c>Hangar_AdvanceMarkedHerc</c>; and the record's word <c>+4</c> 1710.
 	/// </summary>
 	private void FinishCareerMission(Es1ShellMission mission, Es1ShellData data, Es1Hangar hangar) {
@@ -120,7 +121,7 @@ public sealed class Es1ShellResults {
 		after.FinishMission(record, hangar);
 		short missions = record.MissionsPlayed;
 		bool gradePasses = missions == 0 || MessageBox.Es1MessageBox.OutcomeGrade(mission.Outcome, mission.RestoredMissionKind) < 2;
-		record.Equipment.Unlock(missions, gradePasses);
+		record.Equipment.Unlock(missions, gradePasses, data.SelectedBattleSet);
 		Es1CareerAfterMission.AdvanceMarkedHerc(hangar, data.HercDiagrams);
 		record.Word4 = AfterMissionScreen;
 	}
@@ -131,18 +132,30 @@ public sealed class Es1ShellResults {
 	/// <c>Hangar_LoadFile</c> (<see cref="Es1Hangar.Read"/>). Retail asserts at <c>career.cpp</c> line <c>0x61</c> when the
 	/// record's file does not open, and reads the hangar from whatever its stream gives; here a file that is missing or
 	/// does not read is reported and leaves the record as it was, or a new one, and the hangar empty, engine guards. The
-	/// expansion's (<c>ES1XGO 00015404</c>, its assert at line <c>0x81</c>) reads both files from <paramref name="folder"/>,
-	/// the battle set's (<see cref="Es1ShellData.CareerFolder"/>).
+	/// expansion's (<c>ES1XGO 00015404</c>, its assert at line <c>0x81</c>) reads both files from the battle set's folder
+	/// (<see cref="Es1ShellData.CareerFolder"/>), the record field by field with the counts
+	/// <see cref="Es1ShellData.EquipmentCounts"/> gives. In battle set 1 those are 9 and 22, where the record the mission
+	/// load set up from <c>bst\tech_sng.dat</c> holds 8 and 17 and was saved with them, so retail reads 30 bytes past the
+	/// file's end, which is undefined; here a short file is read with the bytes past its end taken as 0, what the
+	/// image's zeroed record holds there, an engine guard (KNOWN_ISSUES_ES1.md).
 	/// </summary>
-	private static void RestoreRecord(Es1ShellMission mission, string installRoot, string folder) {
+	private static void RestoreRecord(Es1ShellMission mission, string installRoot, Es1ShellData data) {
+		string folder = data.CareerFolder;
 		string recordPath = Es1SingleMission.CarPath(installRoot, folder, Es1SingleMission.SavedRecordName);
+		var expansionCounts = data.EquipmentCounts;
+		var transformer = expansionCounts is { } counts ? new Es1CareerRecordTransformer(counts) : new Es1CareerRecordTransformer();
 		try {
-			mission.Record = new Es1CareerRecordTransformer().Parse(File.ReadAllBytes(recordPath)) ?? mission.Record;
+			byte[] bytes = File.ReadAllBytes(recordPath);
+			if (expansionCounts != null && bytes.Length < Es1CareerRecord.FileLength(expansionCounts)) {
+				Array.Resize(ref bytes, Es1CareerRecord.FileLength(expansionCounts));
+			}
+
+			mission.Record = transformer.Parse(bytes) ?? mission.Record;
 		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException) {
 			Console.Error.WriteLine($"{folder}\\{Es1SingleMission.SavedRecordName} does not read ({ex.Message}; career.cpp asserts here).");
 		}
 
-		mission.Record ??= new Es1CareerRecord();
+		mission.Record ??= data.NewRecord();
 		string hangarPath = Es1SingleMission.CarPath(installRoot, folder, Es1SingleMission.SavedHangarName);
 		Es1HercList? list = null;
 		try {

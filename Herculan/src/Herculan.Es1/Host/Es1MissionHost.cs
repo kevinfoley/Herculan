@@ -177,7 +177,7 @@ public static class Es1MissionHost {
 		if (missionName != null) {
 			var random = Es1ShellRandom.AtStartup(DateTimeOffset.UtcNow.ToUnixTimeSeconds());
 			if (Es1SingleMission.Start(installRoot, Es1SingleMission.MountShell(installRoot, build, language, disc), missionName, random,
-					out string? loadError) == null) {
+					build, out string? loadError) == null) {
 				Console.Error.WriteLine(loadError);
 				return 1;
 			}

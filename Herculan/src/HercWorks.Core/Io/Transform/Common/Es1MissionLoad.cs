@@ -138,11 +138,13 @@ public sealed class Es1MissionLoad {
 	/// <param name="record"><c>SingleMission_Record</c> as the shell
 	/// holds it, which the squad build sets up in place and the result carries; a new record, all zero as the image's
 	/// static record is, when null.</param>
+	/// <param name="battleSet">The expansion's <c>BattleSet_Selected</c> (<c>ES1XGO 0009e5b8</c>), which its
+	/// <c>Tech_Unlock</c> tests (<see cref="Es1EquipmentState.Unlock"/>); 0 for the base game's shell.</param>
 	/// <exception cref="NotSupportedException">The mission is in the other layout, whose reader is Open; it sets a point's
 	/// sum flag, which no retail point does and the doc does not cover; or its squad has more than four members.</exception>
 	/// <exception cref="InvalidDataException">A squad member's ref names no mech record, or its type no chassis.</exception>
 	public static Es1MissionLoadResult Load(Es1MissionFile mission, Es1MissionParams missionParams, Es1HercList hangar,
-			Es1TechFile tech, Func<short, int> roll, Es1CareerRecord? record = null) {
+			Es1TechFile tech, Func<short, int> roll, Es1CareerRecord? record = null, short battleSet = 0) {
 		var load = Begin(mission, roll);
 
 		// Step 4: the flags, mode 0's column. The draws are the load's first.
@@ -167,7 +169,7 @@ public sealed class Es1MissionLoad {
 
 		// Step 9, the squad build with its step 5, car\sm_play.mec; then step 10, PlayerMec_Write, whose
 		// CareerRecord_SaveCurrent writes the record to car\sm_play.gam as it stands after the player file.
-		var squad = new SquadBuild(load, members, hangar, tech, roll, record ?? new Es1CareerRecord());
+		var squad = new SquadBuild(load, members, hangar, tech, roll, record ?? new Es1CareerRecord(), battleSet);
 		var player = WritePlayerMec(squad.Record, squad.Hangar, roll);
 		return new Es1MissionLoadResult(script, flags, player, squad.Record, squad.Hangar, squad.SavedHangar, members);
 	}
@@ -354,7 +356,11 @@ public sealed class Es1MissionLoad {
 			record.NextPilot(hangar);
 		}
 
-		var player = new Es1PlayerMec { PlayerEntry = playerEntry, Entries = entries, WeaponsAvailable = record.Equipment.WeaponsAvailable() };
+		var equipment = record.Equipment;
+		var player = new Es1PlayerMec {
+			PlayerEntry = playerEntry, Entries = entries, WeaponCountWord = equipment.IsExpansion ? equipment.WeaponsInUse : null,
+			WeaponsAvailable = equipment.WeaponsAvailable(),
+		};
 		record.SelectPilot(keptPilot, hangar);
 		hangar.SelectedSlot = keptSlot;
 		return player;
@@ -858,7 +864,7 @@ public sealed class Es1MissionLoad {
 		private readonly Func<short, int> _roll;
 
 		public SquadBuild(Es1MissionLoad load, int members, Es1HercList hangar, Es1TechFile tech, Func<short, int> roll,
-				Es1CareerRecord record) {
+				Es1CareerRecord record, short battleSet) {
 			_load = load;
 			_roll = roll;
 
@@ -867,7 +873,7 @@ public sealed class Es1MissionLoad {
 
 			// 2. CareerRecord_Init in mode 0: every entry through PilotEntry_Init, and the equipment from tech_sng.dat.
 			Record = record;
-			Record.InitSingleMission(tech);
+			Record.InitSingleMission(tech, battleSet);
 
 			// 3. Each member's entry.
 			BuildMembers(members);

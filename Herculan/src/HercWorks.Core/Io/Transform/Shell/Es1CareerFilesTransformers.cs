@@ -9,6 +9,12 @@ namespace HercWorks.Core.Io.Transform.Shell;
 /// </summary>
 public abstract class Es1CareerDataTransformer<T> : Es1WalkedFileTransformer<T> where T : class {
 	/// <summary>
+	/// The expansion's equipment counts its career records are read with (<see cref="ReadCareerRecord"/>), or null for the
+	/// base game's records.
+	/// </summary>
+	protected Es1EquipmentCounts? ExpansionCounts { get; init; }
+
+	/// <summary>
 	/// A HERC list at the cursor, as <c>Hangar_Read</c> (<c>ES1GO 00028c50</c>) and <c>Herc_ReadFromStream</c>
 	/// (<c>0002352f</c>) read it (docs/es1/formats/car-hercs-and-stock.md#the-herc-lists).
 	/// </summary>
@@ -50,9 +56,17 @@ public abstract class Es1CareerDataTransformer<T> : Es1WalkedFileTransformer<T> 
 		}
 	}
 
-	/// <summary>A <c>0x1f7</c>-byte career record at the cursor (docs/es1/formats/bst-battle-sets.md#the-career-record).</summary>
+	/// <summary>
+	/// A <c>0x1f7</c>-byte career record at the cursor (docs/es1/formats/bst-battle-sets.md#the-career-record). With
+	/// <see cref="ExpansionCounts"/>, the expansion's record as <c>CareerRecord_Read</c> (<c>ES1XGO 0001667c</c>) reads its
+	/// fields in the same order: the state's counts set first, as <c>Tech_ReadState</c> (<c>000047c8</c>) sets them, and as
+	/// many chassis and weapon entries read as they say
+	/// (docs/es1/formats/bst-battle-sets.md#the-expansions-equipment). Its report of a pilot entry, a message only, is not
+	/// made.
+	/// </summary>
+	/// <exception cref="InvalidDataException">The counts exceed the expansion's 9 chassis and 22 weapon entries, which retail reads past.</exception>
 	protected Es1CareerRecord ReadCareerRecord() {
-		var record = new Es1CareerRecord {
+		var record = new Es1CareerRecord(ExpansionCounts != null) {
 			InUse = ReadByte(),
 			Byte1 = ReadByte(),
 			Word2 = ReadInt16(),
@@ -85,9 +99,19 @@ public abstract class Es1CareerDataTransformer<T> : Es1WalkedFileTransformer<T> 
 			};
 		}
 
-		record.Equipment.LastKind = ReadInt16();
-		record.Equipment.LastIndex = ReadInt16();
-		foreach (var entry in record.Equipment.Chassis.Concat(record.Equipment.Weapons)) {
+		var equipment = record.Equipment;
+		if (ExpansionCounts is { } counts) {
+			if (counts.Chassis is < 0 or > Es1EquipmentState.ExpansionChassisCount || counts.Weapons is < 0 or > Es1EquipmentState.ExpansionWeaponCount) {
+				throw new InvalidDataException($"A state of {counts.Chassis} chassis and {counts.Weapons} weapon entries does not fit the expansion's record.");
+			}
+
+			equipment.ChassisInUse = counts.Chassis;
+			equipment.WeaponsInUse = counts.Weapons;
+		}
+
+		equipment.LastKind = ReadInt16();
+		equipment.LastIndex = ReadInt16();
+		foreach (var entry in equipment.ChassisEntriesInUse.Concat(equipment.WeaponEntriesInUse)) {
 			entry.GoodGradeMissions = ReadInt16();
 			entry.AnyGradeMissions = ReadInt16();
 			entry.Available = ReadByte();
@@ -99,15 +123,24 @@ public abstract class Es1CareerDataTransformer<T> : Es1WalkedFileTransformer<T> 
 		return record;
 	}
 
-	/// <summary>Writes a career record in <see cref="ReadCareerRecord"/>'s layout.</summary>
+	/// <summary>
+	/// Writes a career record in <see cref="ReadCareerRecord"/>'s layout. An expansion record is written as
+	/// <c>CareerRecord_Write</c> (<c>ES1XGO 00016874</c>) writes it, the state's entries as many as its counts say
+	/// (<c>Tech_WriteState</c>, <c>000048e4</c>).
+	/// </summary>
 	/// <param name="w">The writer.</param>
 	/// <param name="source">The career record.</param>
 	protected static void WriteCareerRecord(BinaryWriter w, Es1CareerRecord source) {
-		if (source.Pilots.Length != Es1CareerRecord.PilotCount || source.Flags.Length != Es1CareerRecord.FlagCount
-				|| source.Equipment.Chassis.Length != Es1EquipmentState.ChassisCount
-				|| source.Equipment.Weapons.Length != Es1EquipmentState.WeaponCount
+		var equipment = source.Equipment;
+		bool stateFits = equipment.IsExpansion
+			? equipment.Chassis.Length == Es1EquipmentState.ExpansionChassisCount && equipment.Weapons.Length == Es1EquipmentState.ExpansionWeaponCount
+				&& equipment.ChassisInUse is >= 0 and <= Es1EquipmentState.ExpansionChassisCount
+				&& equipment.WeaponsInUse is >= 0 and <= Es1EquipmentState.ExpansionWeaponCount
+			: equipment.Chassis.Length == Es1EquipmentState.ChassisCount && equipment.Weapons.Length == Es1EquipmentState.WeaponCount;
+		if (source.Pilots.Length != Es1CareerRecord.PilotCount || source.Flags.Length != Es1CareerRecord.FlagCount || !stateFits
 				|| source.Pilots.Any(p => p.Gains.Length != Es1PilotEntry.GainCount || p.GainSums.Length != Es1PilotEntry.GainCount)) {
-			throw new InvalidDataException("A career record needs four pilot entries of three gains, 8 chassis and 17 weapon entries and 100 flags.");
+			throw new InvalidDataException("A career record needs four pilot entries of three gains, the base game's 8 chassis and 17 weapon "
+				+ "entries or the expansion's 9 and 22 with counts within them, and 100 flags.");
 		}
 
 		w.Write(source.InUse);
@@ -138,9 +171,9 @@ public abstract class Es1CareerDataTransformer<T> : Es1WalkedFileTransformer<T> 
 			w.Write(pilot.PayShare);
 		}
 
-		w.Write(source.Equipment.LastKind);
-		w.Write(source.Equipment.LastIndex);
-		foreach (var entry in source.Equipment.Chassis.Concat(source.Equipment.Weapons)) {
+		w.Write(equipment.LastKind);
+		w.Write(equipment.LastIndex);
+		foreach (var entry in equipment.ChassisEntriesInUse.Concat(equipment.WeaponEntriesInUse)) {
 			w.Write(entry.GoodGradeMissions);
 			w.Write(entry.AnyGradeMissions);
 			w.Write(entry.Available);
@@ -207,8 +240,21 @@ public class Es1HercListTransformer : Es1CareerDataTransformer<Es1HercList> {
 /// Reads and writes an ES1 career record (<see cref="Es1CareerRecord"/>), the <c>0x1f7</c> bytes
 /// <c>SingleMission_SaveRecord</c> (<c>ES1GO 00014f54</c>) writes to <c>car\sm_play.gam</c> from memory whole and
 /// <c>SingleMission_RestoreRecord</c> (<c>00014fd6</c>) reads back (docs/es1/formats/bst-battle-sets.md#the-career-record).
+/// The expansion's twins (<c>ES1XGO 00015380</c>, <c>00015404</c>) write and read it field by field
+/// (<c>CareerRecord_Write</c>, <c>CareerRecord_Read</c>), <c>0x1f7</c> bytes in battle set 0 and <c>0x215</c> in battle
+/// set 1 (docs/es1/formats/bst-battle-sets.md#the-expansions-equipment).
 /// </summary>
 public class Es1CareerRecordTransformer : Es1CareerDataTransformer<Es1CareerRecord> {
+	/// <summary>Reads the base game's record.</summary>
+	public Es1CareerRecordTransformer() {
+	}
+
+	/// <summary>Reads the expansion's record, its state's entries as many as the counts.</summary>
+	/// <param name="expansionCounts">The counts <c>Tech_ReadState</c> sets (<see cref="Es1EquipmentCounts.ForBattleSet"/>).</param>
+	public Es1CareerRecordTransformer(Es1EquipmentCounts expansionCounts) {
+		ExpansionCounts = expansionCounts;
+	}
+
 	protected override Es1CareerRecord ReadFile() => ReadCareerRecord();
 
 	protected override void WriteFile(BinaryWriter w, Es1CareerRecord source) => WriteCareerRecord(w, source);
@@ -231,6 +277,18 @@ public class Es1InventoryTransformer : Es1CareerDataTransformer<Es1Inventory> {
 /// <see cref="Es1CareerFile.Tail"/>.
 /// </summary>
 public class Es1CareerFileTransformer : Es1CareerDataTransformer<Es1CareerFile> {
+	/// <summary>Reads the base game's career file.</summary>
+	public Es1CareerFileTransformer() {
+	}
+
+	/// <summary>
+	/// Reads a career file of expansion records, as <see cref="Es1CareerRecordTransformer(Es1EquipmentCounts)"/> reads one.
+	/// </summary>
+	/// <param name="expansionCounts">The counts <c>Tech_ReadState</c> sets (<see cref="Es1EquipmentCounts.ForBattleSet"/>).</param>
+	public Es1CareerFileTransformer(Es1EquipmentCounts expansionCounts) {
+		ExpansionCounts = expansionCounts;
+	}
+
 	protected override Es1CareerFile ReadFile() {
 		var file = new Es1CareerFile { Byte0 = ReadByte(), BattleSet = ReadInt16(), NameGroups = ReadInt16s(Es1CareerFile.NameGroupCount) };
 		file.Records = new Es1CareerFileRecord[Es1CareerFile.RecordCount];

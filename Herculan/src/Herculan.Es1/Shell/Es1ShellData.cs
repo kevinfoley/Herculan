@@ -140,6 +140,28 @@ public sealed class Es1ShellData {
 	/// </summary>
 	public Es1HercDiagrams HercDiagrams { get; private set; } = new(Es1HercArt.Empty());
 
+	/// <summary>
+	/// The expansion's word <c>ES1XGO 00077ee8</c>, the chassis count <c>HercResources_Load</c> (<c>00020dc0</c>) reads first
+	/// from <c>cfg\herc_res.dat</c> (docs/es1/formats/herc-diagrams.md#the-expansions-resource-file), 9 in the retail file;
+	/// 0 in the image and in the base game's shell, and when the file does not read.
+	/// <para>PLACEHOLDER: the file's other fields, which the expansion's diagrams draw from, are module 2 part D's
+	/// (docs/herculan/plan-es1-expansion.md#modules); <see cref="Load"/> keeps only the count.</para>
+	/// </summary>
+	public short HercResourceChassis { get; private set; }
+
+	/// <summary>
+	/// The counts the expansion's <c>Tech_ReadState</c> (<c>ES1XGO 000047c8</c>) gives a career record's equipment state as
+	/// it reads one (<see cref="Es1EquipmentCounts.ForBattleSet"/>) for <see cref="SelectedBattleSet"/> and
+	/// <see cref="HercResourceChassis"/>; null in the base game's shell, whose records are read whole.
+	/// </summary>
+	public Es1EquipmentCounts? EquipmentCounts => Build.IsExpansion ? Es1EquipmentCounts.ForBattleSet(SelectedBattleSet, HercResourceChassis) : null;
+
+	/// <summary>
+	/// The career record the shell's code holds in its image, all zero: the base game's, or the expansion's
+	/// (<see cref="Es1CareerRecord.ExpansionLength"/>).
+	/// </summary>
+	public Es1CareerRecord NewRecord() => new(Build.IsExpansion);
+
 	/// <summary>The value tables <c>LoadDamageDat_Shell</c> expands from <c>cfg\damage.dat</c>, zero in the image until <see cref="Load"/>.</summary>
 	public Es1RepairCosts RepairCosts { get; private set; } = new();
 
@@ -253,8 +275,10 @@ public sealed class Es1ShellData {
 	/// from <c>0002005c</c>, which <see cref="CareerLog"/> reads from the word itself, then <c>00014280</c>, which sets
 	/// <see cref="CampaignWords"/> to <see cref="BaseCampaignWords"/> for the word 0 and to
 	/// <see cref="ExpansionCampaignWords"/> for any other. The base game has none, and its table never changes.
-	/// <para>PLACEHOLDER: its last call, <c>00026a78</c>, which sets each of the 41 weapon stocks' count to 17 for battle
-	/// set 0 and 22 for any other, is part C's (docs/herculan/plan-es1-expansion.md#modules).</para>
+	/// <para>PLACEHOLDER: its last call, <c>Inventory_ResizeAll</c> (<c>ES1XGO 00026a78</c>), which sets each of the 41 weapon
+	/// stocks' slot count to 17 for battle set 0 and 22 for any other and leaves the slots <c>Inventory_Ctor</c>
+	/// (<c>00026b34</c>) allocated at the start-up for the battle set then, is module 2 part C's
+	/// (docs/herculan/plan-es1-expansion.md#modules).</para>
 	/// </summary>
 	public void SelectBattleSetTables() {
 		if (Build.IsExpansion) {
@@ -338,6 +362,9 @@ public sealed class Es1ShellData {
 
 		Random = Es1ShellRandom.AtStartup(secondsSince1970);
 		Text = content.Read("eng", "WATEXT.BIN") is { } text ? new BinStringFileTransformer().Parse(text)?.Values : null;
+		if (Build.IsExpansion) {
+			LoadHercResourceChassis(content);
+		}
 
 		// The display's attributes 2 and 3 are its width and height; Es1ScreenBlinds takes the rect's bottom as a constant.
 		FullScreenRegion = new Es1Rect(0, 0, Es1VideoMemory.PageWidth - 1, Es1VideoMemory.PageHeight - 1);
@@ -365,6 +392,25 @@ public sealed class Es1ShellData {
 		} else {
 			LoadBattleSet(content, 0);
 		}
+	}
+
+	/// <summary>
+	/// <c>HercResources_Load</c> (<c>ES1XGO 00020dc0</c>)'s first read, the chassis count into <see cref="HercResourceChassis"/>.
+	/// Retail reads whatever a missing file's stream gives; here a file that is missing or does not read is reported and
+	/// leaves the count 0, an engine guard.
+	/// </summary>
+	private void LoadHercResourceChassis(GameContent content) {
+		try {
+			if (content.Read("cfg", "HERC_RES.DAT") is { } bytes && new Es1HercResourcesTransformer().Parse(bytes) is { } resources) {
+				HercResourceChassis = (short)resources.Chassis.Length;
+				return;
+			}
+		} catch (InvalidDataException ex) {
+			Console.Error.WriteLine($"cfg\\herc_res.dat does not read ({ex.Message}).");
+			return;
+		}
+
+		Console.Error.WriteLine("cfg\\herc_res.dat is missing: the equipment's chassis count is 0.");
 	}
 
 	/// <summary>

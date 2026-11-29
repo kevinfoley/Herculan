@@ -68,16 +68,17 @@ public static class Es1SingleMission {
 	/// <param name="shell">The shell's content.</param>
 	/// <param name="missionName">The mission's name.</param>
 	/// <param name="random">The shell's generator.</param>
+	/// <param name="build">The build the install runs, whose record the load sets up in battle set 0.</param>
 	/// <param name="error">The reason it failed, or null.</param>
 	public static Es1MissionLoadResult? Start(string installRoot, GameContent shell, string missionName,
-			Es1ShellRandom random, out string? error) {
+			Es1ShellRandom random, Install.Es1Build build, out string? error) {
 		string prefsPath = Es1MissionFiles.DataPath(installRoot, "prefs.cfg");
 		var missionParams = Es1MissionParams.FromPrefs(File.Exists(prefsPath) ? File.ReadAllBytes(prefsPath) : null);
-		return Start(installRoot, shell, missionName, missionParams, random, null, CarFolder, out error);
+		return Start(installRoot, shell, missionName, missionParams, random, new Es1CareerRecord(build.IsExpansion), CarFolder, 0, out error);
 	}
 
 	/// <summary>
-	/// <see cref="Start(string, GameContent, string, Es1ShellRandom, out string?)"/> with the MISSION PARAMS words
+	/// <see cref="Start(string, GameContent, string, Es1ShellRandom, Install.Es1Build, out string?)"/> with the MISSION PARAMS words
 	/// as the shell holds them from its start-up (<see cref="Es1ShellData.MissionParams"/>), the record,
 	/// <c>SingleMission_Record</c> as the shell holds it, which the load sets up in place (a new one when null), and the
 	/// battle set's folder, which <c>sm_init.dat</c> is read from and <c>sm_play.mec</c> and <c>sm_play.gam</c> are
@@ -90,9 +91,12 @@ public static class Es1SingleMission {
 	/// <param name="random">The shell's generator.</param>
 	/// <param name="record">The record the load sets up, or null for a new one.</param>
 	/// <param name="folder">The battle set's career folder (<see cref="Es1ShellData.CareerFolder"/>).</param>
+	/// <param name="battleSet">The expansion's battle set (<see cref="Es1ShellData.SelectedBattleSet"/>), which its
+	/// <c>Tech_Unlock</c> tests; 0 for the base game's shell.</param>
 	/// <param name="error">The reason it failed, or null.</param>
 	public static Es1MissionLoadResult? Start(string installRoot, GameContent shell, string missionName,
-			Es1MissionParams missionParams, Es1ShellRandom random, Es1CareerRecord? record, string folder, out string? error) {
+			Es1MissionParams missionParams, Es1ShellRandom random, Es1CareerRecord? record, string folder, short battleSet,
+			out string? error) {
 		string fileName = MissionFileName(missionName);
 		if (ReadMission(installRoot, shell, missionName, out error) is not { } mission) {
 			return null;
@@ -112,7 +116,7 @@ public static class Es1SingleMission {
 
 		Es1MissionLoadResult result;
 		try {
-			result = Es1MissionLoad.Load(mission, missionParams, hangar, tech, random.Below, record);
+			result = Es1MissionLoad.Load(mission, missionParams, hangar, tech, random.Below, record, battleSet);
 		} catch (Exception ex) when (ex is NotSupportedException or InvalidDataException) {
 			error = $"Cannot load {fileName}: {ex.Message}";
 			return null;
