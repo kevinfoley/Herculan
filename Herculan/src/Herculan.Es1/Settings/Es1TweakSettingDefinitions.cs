@@ -110,6 +110,20 @@ public static class Es1TweakSettingDefinitions {
 	/// <see cref="View.Es1ViewManager.ForwardCursorAfterGlance"/>.
 	/// </summary>
 	public static readonly TweakSettingDefinition<bool> FixGlanceCursor = new("tweak.es1_fix_glance_cursor", TweakCategory.Cosmetic, defaultValue: false, recommendedValue: true);
+
+	/// <summary>
+	/// The HERC on the service bay, arming and repair screens is drawn at 5/6 of its height about its feet, the shape its
+	/// art has at 320 × 200 shown square, matching its 3D model. This engine's invention. See
+	/// <see cref="Shell.Hangar.Es1HercSquash"/>.
+	/// </summary>
+	public static readonly TweakSettingDefinition<bool> SquashBayHercs = new("tweak.es1_herc_bay_aspect", TweakCategory.Cosmetic, defaultValue: false, recommendedValue: true);
+
+	/// <summary>
+	/// The digital sounds but a song's are silent while the mission is paused, behind <c>P</c>'s PAUSE panel or the host's
+	/// pause menu, and heard again where they stand when it resumes. This engine's invention. See
+	/// <see cref="Es1Sound.MuteWhilePaused"/>.
+	/// </summary>
+	public static readonly TweakSettingDefinition<bool> MuteWhilePaused = new("tweak.es1_mute_sfx_while_paused", TweakCategory.Cosmetic, defaultValue: false, recommendedValue: false);
 	#endregion
 
 	#region FUNCTIONAL
@@ -152,6 +166,14 @@ public static class Es1TweakSettingDefinitions {
 	public static readonly TweakSettingDefinition<bool> WingmanTakesLead = new("tweak.es1_wingman_takes_lead", TweakCategory.Functional, defaultValue: false, recommendedValue: true);
 
 	/// <summary>
+	/// A squadmate's line that is cancelled or dropped before it is shown, as one whose voice fails to play is, no longer
+	/// silences every squadmate's line after it.
+	/// <para>Defaults on, an exception to the retail-by-default rule, the user's choice. See
+	/// <see cref="Messages.Es1MessagePort.ClearDueOnRemoval"/>.</para>
+	/// </summary>
+	public static readonly TweakSettingDefinition<bool> FixUnresponsiveSquadmates = new("tweak.es1_fix_unresponsive_squadmates", TweakCategory.Functional, defaultValue: true, recommendedValue: true);
+
+	/// <summary>
 	/// A new career is numbered by the least pair of career files no other career uses, gets its own careers-log entry
 	/// however many are made in one run of the shell, and is written to the log at once. See
 	/// <see cref="Shell.Es1ShellData.FixCareerSaves"/>.
@@ -178,7 +200,7 @@ public static class Es1TweakSettingDefinitions {
 	/// <summary>Every Metaltech: Earthsiege tweak setting, listed after the core's in its file.</summary>
 	public static readonly IReadOnlyList<TweakSettingDefinition<bool>> All = new[] {
 		PerspectiveTextureMapping, NearestOfferWins, Stereo, ExtendedDetailRange, FixCockpitEdgeFlicker, FixCrewCancelBay, SkipScreenPause,
-		FixHitShakeGlitches, FixRhinoTopMount, RefreshWeaponArt, FixScrambleLights, FixGlanceCursor, ProceedKeepsLevels, RealTimeRoundLife, Es2FlyerSpeed, DropDisabledOrderTarget, WingmanTakesLead, FixCareerSaves, CareerOverStops, ShownChassisFollowsCareer,
+		FixHitShakeGlitches, FixRhinoTopMount, RefreshWeaponArt, FixScrambleLights, FixGlanceCursor, SquashBayHercs, MuteWhilePaused, ProceedKeepsLevels, RealTimeRoundLife, Es2FlyerSpeed, DropDisabledOrderTarget, WingmanTakesLead, FixUnresponsiveSquadmates, FixCareerSaves, CareerOverStops, ShownChassisFollowsCareer,
 	};
 
 	/// <summary>
@@ -193,6 +215,6 @@ public static class Es1TweakSettingDefinitions {
 		TweakSettingDefinitions.HighResolutionWidescreen, TweakSettingDefinitions.SmootherTurretMovement,
 		TweakSettingDefinitions.FasterKeyboardAiming, TweakSettingDefinitions.MouseOutsideView,
 		PerspectiveTextureMapping, NearestOfferWins, Stereo, ExtendedDetailRange, FixCockpitEdgeFlicker, FixCrewCancelBay, SkipScreenPause,
-		FixHitShakeGlitches, FixRhinoTopMount, RefreshWeaponArt, FixScrambleLights, FixGlanceCursor, ProceedKeepsLevels, RealTimeRoundLife, Es2FlyerSpeed, DropDisabledOrderTarget, WingmanTakesLead, FixCareerSaves, CareerOverStops, ShownChassisFollowsCareer,
+		FixHitShakeGlitches, FixRhinoTopMount, RefreshWeaponArt, FixScrambleLights, FixGlanceCursor, SquashBayHercs, MuteWhilePaused, ProceedKeepsLevels, RealTimeRoundLife, Es2FlyerSpeed, DropDisabledOrderTarget, WingmanTakesLead, FixUnresponsiveSquadmates, FixCareerSaves, CareerOverStops, ShownChassisFollowsCareer,
 	};
 }

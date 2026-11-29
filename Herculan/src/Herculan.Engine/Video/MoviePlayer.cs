@@ -35,6 +35,10 @@ public sealed class MoviePlayer : IDisposable {
 	private GpuTexture? _texture;
 	private int _uploadedRevision = -1;
 	private IAudioStream? _audio;
+	private float _gain = 1f;
+	private AudioVolumes? _volumes;
+	// The effects volume the soundtrack's stream is at.
+	private float _effectsVolume = 1f;
 	private short[] _block = [];
 	private long _queuedFrames;
 	private bool _disposed;
@@ -74,10 +78,11 @@ public sealed class MoviePlayer : IDisposable {
 		MoviePlayback.Open(bytes) is { } playback ? new MoviePlayer(playback) : null;
 
 	/// <summary>
-	/// Opens a movie to be read from <paramref name="stream"/> as it plays; see
+	/// Opens a movie to be read from a stream as it plays; see
 	/// <see cref="MoviePlayback.Open(Stream, HercWorks.Video.VideoLimits?)"/>, which blocks while the header is read.
 	/// Call <see cref="WaitUntilReady"/> off the main thread before playing it.
 	/// </summary>
+	/// <param name="stream">The movie's stream.</param>
 	/// <exception cref="IOException">The stream failed while the header was read.</exception>
 	public static MoviePlayer? Open(Stream stream) =>
 		MoviePlayback.Open(stream) is { } playback ? new MoviePlayer(playback) : null;
@@ -93,7 +98,12 @@ public sealed class MoviePlayer : IDisposable {
 	/// audio, or a backend that is the null one, simply plays silent — neither is treated as a failure,
 	/// because several of the shipped cutscenes genuinely have no audio stream.</para>
 	/// </summary>
-	public void StartAudio(IAudioBackend backend, float gain = 1.0f) {
+	/// <param name="backend">The host's mixer.</param>
+	/// <param name="gain">The soundtrack's own gain, 0 to 1.</param>
+	/// <param name="volumes">The player's volumes, whose effects volume the soundtrack is heard at, a change to it
+	/// reaching the soundtrack at the next <see cref="Update"/>; none for full volume. This engine's own: retail's movies
+	/// play through MCI at their own volume.</param>
+	public void StartAudio(IAudioBackend backend, float gain = 1.0f, AudioVolumes? volumes = null) {
 		ArgumentNullException.ThrowIfNull(backend);
 
 		if (_audio != null || _playback.AudioFormat is not { } format || !backend.IsAvailable
@@ -102,23 +112,33 @@ public sealed class MoviePlayer : IDisposable {
 		}
 
 		_audio = stream;
-		_audio.SetGain(gain);
+		_gain = gain;
+		_volumes = volumes;
+		_effectsVolume = volumes?.Effects ?? 1f;
+		_audio.SetGain(gain * _effectsVolume);
 		int blockFrames = Math.Max(1, (int)(format.SampleRate * AudioBlock.TotalSeconds));
 		_block = new short[blockFrames * format.Channels];
 		FeedAudio();
 	}
 
 	/// <summary>
-	/// Moves playback on — to the sample being heard, or by <paramref name="delta"/> without one — keeps
+	/// Moves playback on — to the sample being heard, or by a time step without one — keeps
 	/// the soundtrack fed, and re-uploads the texture if the frame changed.
 	///
-	/// <para><paramref name="gl"/> is passed per call rather than held, matching how the rest of the
+	/// <para>The GL context is passed per call rather than held, matching how the rest of the
 	/// engine's renderers take it, and the texture is created on the first update so that opening a
 	/// movie does not require a GL context.</para>
 	/// </summary>
+	/// <param name="gl">The GL context.</param>
+	/// <param name="delta">The time step, used when no sample is being heard.</param>
 	public void Update(GL gl, TimeSpan delta) {
 		ArgumentNullException.ThrowIfNull(gl);
 		ObjectDisposedException.ThrowIf(_disposed, this);
+
+		if (_audio != null && _volumes != null && _volumes.Effects != _effectsVolume) {
+			_effectsVolume = _volumes.Effects;
+			_audio.SetGain(_gain * _effectsVolume);
+		}
 
 		FeedAudio();
 		long heard = _audio?.Position ?? -1;

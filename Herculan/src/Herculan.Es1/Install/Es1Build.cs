@@ -60,7 +60,7 @@ public sealed class Es1Build {
 	public int MaxArchives { get; }
 
 	/// <summary>
-	/// The build <paramref name="installRoot"/> runs: for a full install, <see cref="Expansion"/> when its <c>VOL</c> folder
+	/// The build an install runs: for a full install, <see cref="Expansion"/> when its <c>VOL</c> folder
 	/// holds <see cref="ExpansionArchiveName"/>; for a minimum or medium one (<see cref="Es1EsBat"/>), when the kept disc's
 	/// does (<see cref="Es1Disc.OpenRemembered"/>), and <see cref="Base"/> with no disc kept, which such an install cannot
 	/// run without.
@@ -77,7 +77,7 @@ public sealed class Es1Build {
 			new EnumerationOptions { MatchCasing = MatchCasing.CaseInsensitive }).Any() ? Expansion : Base;
 	}
 
-	/// <summary>The build whose programs <paramref name="disc"/> holds: <see cref="Expansion"/> when its <c>VOL</c> folder holds <see cref="ExpansionArchiveName"/>.</summary>
+	/// <summary>The build whose programs a disc holds: <see cref="Expansion"/> when its <c>VOL</c> folder holds <see cref="ExpansionArchiveName"/>.</summary>
 	/// <param name="disc">The disc, or null for none, which is <see cref="Base"/>.</param>
 	public static Es1Build Of(GameDisc? disc) =>
 		disc?.FileExists($@"{VolumeGroup.ArchiveFolderName}\{ExpansionArchiveName}") == true ? Expansion : Base;

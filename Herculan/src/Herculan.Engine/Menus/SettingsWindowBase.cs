@@ -1,4 +1,5 @@
 using System.Numerics;
+using Herculan.Engine.Audio;
 using Herculan.Engine.Install;
 using Herculan.Engine.Localization;
 using Herculan.Engine.Platform;
@@ -68,9 +69,10 @@ public abstract class SettingsWindowBase : IDrawnMenuBarPanel {
 	public virtual void Close() => Hide();
 
 	/// <summary>
-	/// Draws the window, when it is up. <paramref name="owner"/> is the native window a picker belongs to, and
-	/// <paramref name="centre"/> when the window is centred (<see cref="PanelCentring.Condition"/>).
+	/// Draws the window, when it is up.
 	/// </summary>
+	/// <param name="owner">The native window a picker belongs to.</param>
+	/// <param name="centre">When the window is centred (<see cref="PanelCentring.Condition"/>).</param>
 	public virtual void Draw(nint owner, ImGuiCond centre) {
 		if (!_open) {
 			return;
@@ -115,15 +117,40 @@ public abstract class SettingsWindowBase : IDrawnMenuBarPanel {
 	}
 
 	/// <summary>
-	/// Raises <paramref name="prompt"/> over the window as a modal, its message given <paramref name="messageArguments"/>;
-	/// accepting it passes the path chosen to <paramref name="apply"/>.
+	/// Raises a prompt over the window as a modal; accepting it passes the path chosen to the apply callback.
 	/// </summary>
+	/// <param name="prompt">The prompt.</param>
+	/// <param name="apply">Receives the path chosen.</param>
+	/// <param name="messageArguments">Fill the prompt's message.</param>
 	protected void RaisePrompt(PathPrompt prompt, Action<string> apply, params object[] messageArguments) {
 		_prompt = prompt;
 		_apply = apply;
 		_promptArguments = messageArguments;
 		_promptRaised = false;
 		Error = null;
+	}
+
+	/// <summary>
+	/// The Audio rows: the music and sound-effects volumes (<see cref="AudioVolumes"/>), which neither game's retail has a
+	/// control for, as percentage sliders under their own heading. Dragging sets the volume at once, in a mission too, and
+	/// letting go saves it.
+	/// </summary>
+	protected void AudioRows() {
+		ImGui.SeparatorText(Localization.GetStringOrKey("settings.audio"));
+		var volumes = AudioVolumes.Current;
+		volumes.Music = VolumeSlider("settings.music_volume", volumes.Music, out bool musicDone);
+		volumes.Effects = VolumeSlider("settings.effects_volume", volumes.Effects, out bool effectsDone);
+		if (musicDone || effectsDone) {
+			volumes.Save();
+		}
+	}
+
+	private float VolumeSlider(string key, float volume, out bool done) {
+		int percent = (int)MathF.Round(volume * 100f);
+		ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X * 0.5f);
+		ImGui.SliderInt(Localization.GetStringOrKey(key) + "###" + key, ref percent, 0, 100, "%d%%", ImGuiSliderFlags.AlwaysClamp);
+		done = ImGui.IsItemDeactivatedAfterEdit();
+		return percent / 100f;
 	}
 
 	/// <summary>In a mission, where the item just drawn is greyed, the tooltip that says where it can be changed.</summary>

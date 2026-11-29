@@ -46,7 +46,7 @@ public sealed class Es1ShellSwitches {
 	public GameLanguage Language { get; private set; } = GameLanguage.English;
 
 	/// <summary>
-	/// <c>Shell_ParseCommandLine</c> on <paramref name="arguments"/>, the arguments after the program's path, which retail
+	/// <c>Shell_ParseCommandLine</c> on the arguments after the program's path, which retail
 	/// does not look at: from the last to the first, an argument opening with <c>/</c> or <c>-</c> is <c>-eggplant</c> when
 	/// it is that exactly, and is otherwise looked up by its second character, upper-cased, among the five dwords at
 	/// <c>0007e76c</c>; an argument matching none is passed over.

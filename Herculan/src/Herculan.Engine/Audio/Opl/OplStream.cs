@@ -97,9 +97,10 @@ public sealed class OplStream : IDisposable {
 	public TimeSpan TargetLag => TimeSpan.FromSeconds((double)_targetFrames / Chip.SampleRate);
 
 	/// <summary>
-	/// Advances the chip by <paramref name="frames"/> frames and hands each block completed to the stream, or keeps it
+	/// Advances the chip by a number of frames and hands each block completed to the stream, or keeps it
 	/// until the source starts.
 	/// </summary>
+	/// <param name="frames">The number of frames to advance.</param>
 	public void Render(int frames) {
 		if (!IsAudible) {
 			return;
@@ -187,6 +188,14 @@ public sealed class OplStream : IDisposable {
 		if (Math.Abs(pitch - _pitch) >= 0.0001f || pitch == 1f && _pitch != 1f) {
 			_pitch = pitch;
 			_stream!.SetPitch(pitch);
+		}
+	}
+
+	/// <summary>The stream's gain, 1 from the start; nothing without a stream.</summary>
+	/// <param name="gain">The gain, 0 to 1.</param>
+	public void SetGain(float gain) {
+		if (IsAudible) {
+			_stream!.SetGain(gain);
 		}
 	}
 

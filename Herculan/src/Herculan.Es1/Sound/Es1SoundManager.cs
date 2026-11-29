@@ -548,7 +548,7 @@ public sealed class Es1SoundManager {
 			return false;
 		}
 
-		Midi.OpenOutput(Driver.Backend);
+		Midi.OpenOutput(Driver.Backend, Driver.Volumes);
 		if (Midi.Drivers.LoadBank(MidiHandle, MelodicBank!) != 0) {
 			CloseMidi();
 			CloseDrums();

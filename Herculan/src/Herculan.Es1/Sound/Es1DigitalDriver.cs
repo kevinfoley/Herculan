@@ -63,10 +63,22 @@ public sealed class Es1DigitalDriver {
 	private readonly IAudioBackend _backend;
 	private readonly Dictionary<string, int> _samples = new(StringComparer.Ordinal);
 	private readonly Voice[] _voices = new Voice[Voices];
+	private bool _muted;
+
+	// The volumes the voices were last heard at, which Update compares with Volumes.
+	private float _musicVolume = 1f;
+	private float _effectsVolume = 1f;
 
 	/// <param name="backend">The host's mixer; <see cref="NullAudioBackend"/> plays nothing.</param>
-	public Es1DigitalDriver(IAudioBackend backend) {
+	/// <param name="volumes">The player's volumes (<see cref="Volumes"/>); none plays every voice at its own volume.</param>
+	public Es1DigitalDriver(IAudioBackend backend, AudioVolumes? volumes = null) {
 		_backend = backend;
+		Volumes = volumes;
+		if (volumes != null) {
+			_musicVolume = volumes.Music;
+			_effectsVolume = volumes.Effects;
+		}
+
 		for (int i = 0; i < Voices; i++) {
 			_voices[i] = new Voice();
 		}
@@ -74,6 +86,14 @@ public sealed class Es1DigitalDriver {
 
 	/// <summary>The host's mixer the voices play through, which the FM chip's output also plays through (<see cref="Midi.Es1MidiSystem.OpenOutput"/>).</summary>
 	public IAudioBackend Backend => _backend;
+
+	/// <summary>
+	/// <b>This engine's own:</b> the player's volumes, laid over each voice's: a song's note (<see cref="StartSample"/>'s
+	/// music) is heard at <see cref="AudioVolumes.Music"/> times its volume, and every other voice, the voice lines and the
+	/// shell's clicks among them, at <see cref="AudioVolumes.Effects"/> times its. A change reaches the voices sounding at
+	/// the next <see cref="Update"/>. None for full volume. The FM chip's output takes the music volume from here too.
+	/// </summary>
+	public AudioVolumes? Volumes { get; }
 
 	/// <summary>
 	/// <c>HmiDigi_StartSample</c> (<c>0006dad9</c>)(driver, <paramref name="block"/>): the block copied into the first voice
@@ -85,7 +105,11 @@ public sealed class Es1DigitalDriver {
 	/// <see cref="Update"/> for which <paramref name="due"/> answers true; a volume or pan set before then is the one it
 	/// starts with, and a stop before then frees the voice unheard.</para>
 	/// </summary>
-	public int StartSample(in Es1SampleStart block, Func<bool>? due = null) {
+	/// <param name="block">The start block.</param>
+	/// <param name="due">When the voice's playback may start; none starts it at once.</param>
+	/// <param name="music">Whether the voice plays a song's note, which <see cref="Muted"/> leaves heard and
+	/// <see cref="Volumes"/> scales by the music volume.</param>
+	public int StartSample(in Es1SampleStart block, Func<bool>? due = null, bool music = false) {
 		int voice = Array.FindIndex(_voices, v => !v.Busy);
 		if (voice < 0) {
 			return -1;
@@ -99,6 +123,7 @@ public sealed class Es1DigitalDriver {
 		v.Pan = block.StereoPan;
 		v.Repeats = (short)block.Repeats;
 		v.Sample = Sample(block);
+		v.Music = music;
 		v.Due = due;
 		if (due == null || due()) {
 			v.Due = null;
@@ -149,8 +174,29 @@ public sealed class Es1DigitalDriver {
 
 		int old = (short)v.Volume;
 		v.Volume = volume;
-		_backend.SetGain(v.Play, Gain(volume));
+		_backend.SetGain(v.Play, Heard(v));
 		return old;
+	}
+
+	/// <summary>
+	/// <b>This engine's own:</b> whether every voice but a song's is heard at gain 0, its volume, repeats and end running on
+	/// unchanged, so that it is heard again at its volume once this is cleared. The host sets it while the mission is
+	/// paused under <see cref="Es1Sound.MuteWhilePaused"/>.
+	/// </summary>
+	public bool Muted {
+		get => _muted;
+		set {
+			if (value == _muted) {
+				return;
+			}
+
+			_muted = value;
+			foreach (var v in _voices) {
+				if (v.Busy && !v.Music) {
+					_backend.SetGain(v.Play, Heard(v));
+				}
+			}
+		}
 	}
 
 	/// <summary>
@@ -199,9 +245,20 @@ public sealed class Es1DigitalDriver {
 	/// This engine's stand-in for the driver's own service of its voices, which retail's runs from the timer: each busy
 	/// voice whose playback has ended plays again while it has repeats left, one off them, and is otherwise made free and
 	/// its block's callback given (<see cref="DoneEvent"/>, the voice). A voice whose start waits
-	/// (<see cref="StartSample"/>'s due) starts once it is due instead. Call once a frame.
+	/// (<see cref="StartSample"/>'s due) starts once it is due instead. A change to <see cref="Volumes"/> is first pushed to
+	/// every voice sounding. Call once a frame.
 	/// </summary>
 	public void Update() {
+		if (Volumes is { } volumes && (volumes.Music != _musicVolume || volumes.Effects != _effectsVolume)) {
+			_musicVolume = volumes.Music;
+			_effectsVolume = volumes.Effects;
+			foreach (var v in _voices) {
+				if (v.Busy && v.Play >= 0) {
+					_backend.SetGain(v.Play, Heard(v));
+				}
+			}
+		}
+
 		for (int i = 0; i < Voices; i++) {
 			var v = _voices[i];
 			if (v.Busy && v.Due is { } due) {
@@ -231,7 +288,10 @@ public sealed class Es1DigitalDriver {
 
 	/// <summary>A voice's playback started from its block, at its volume and pan.</summary>
 	private void Begin(Voice v) =>
-		v.Play = v.Sample < 0 ? -1 : _backend.Start(v.Sample, Gain(v.Volume), v.Pan, 1, false);
+		v.Play = v.Sample < 0 ? -1 : _backend.Start(v.Sample, Heard(v), v.Pan, 1, false);
+
+	/// <summary>The gain a voice is heard at: its volume's times the player's (<see cref="Volumes"/>), or 0 while <see cref="Muted"/> holds it.</summary>
+	private float Heard(Voice v) => _muted && !v.Music ? 0 : Gain(v.Volume) * (v.Music ? _musicVolume : _effectsVolume);
 
 	/// <summary>The backend's sample for the block's name, decoded and registered the first time a name plays.</summary>
 	private int Sample(in Es1SampleStart block) {
@@ -262,6 +322,7 @@ public sealed class Es1DigitalDriver {
 		public short Repeats;
 		public int Sample = -1;
 		public int Play = -1;
+		public bool Music;
 		public Func<bool>? Due;
 	}
 }

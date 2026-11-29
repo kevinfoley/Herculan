@@ -50,7 +50,8 @@ public static class Es1Disc {
 		}
 	}
 
-	/// <summary>Keeps <paramref name="path"/> as the disc. False when the write failed, which has been logged.</summary>
+	/// <summary>Keeps the path as the disc. False when the write failed, which has been logged.</summary>
+	/// <param name="path">The disc's folder or image.</param>
 	public static bool Remember(string path) => UserConfig.Write(PathFile, Path.GetFullPath(path));
 
 	/// <summary>Forgets the disc. False when the file could not be deleted, which has been logged.</summary>
@@ -65,7 +66,7 @@ public static class Es1Disc {
 	}
 
 	/// <summary>
-	/// <paramref name="disc"/> when it stands for the DOS current folder a program's prefix-less path is relative to: a
+	/// The disc when it stands for the DOS current folder a program's prefix-less path is relative to: a
 	/// minimum or medium install's (<see cref="Es1Layout.MinimumOrMedium"/>), whose <c>ES.BAT</c> changes to the CD drive
 	/// and runs <c>escd</c> there, so the shell and the simulator run with the CD's root as their current folder
 	/// (docs/es1/shell/launcher.md#the-installers-esbat). Null for a full install, whose current folder is the install, and
@@ -77,8 +78,7 @@ public static class Es1Disc {
 		disc != null && Es1EsBat.LayoutOf(installRoot) == Es1Layout.MinimumOrMedium ? disc : null;
 
 	/// <summary>
-	/// Whether a prefix-less <paramref name="relativePath"/> opens in the current folder: on <paramref name="currentFolder"/>
-	/// when there is one (<see cref="AsCurrentFolder"/>), otherwise under the install, which stands for the current folder
+	/// Whether a prefix-less path opens in the current folder: on the disc standing for it when there is one (<see cref="AsCurrentFolder"/>), otherwise under the install, which stands for the current folder
 	/// of a full install.
 	/// </summary>
 	/// <param name="installRoot">The install's root folder.</param>
@@ -87,13 +87,16 @@ public static class Es1Disc {
 	public static bool CurrentFolderHas(string installRoot, GameDisc? currentFolder, string relativePath) =>
 		currentFolder?.FileExists(relativePath) ?? File.Exists(CaseInsensitivePath.Combine(installRoot, relativePath));
 
-	/// <summary>Whether <paramref name="path"/> names a disc image rather than a folder.</summary>
+	/// <summary>Whether the path names a disc image rather than a folder.</summary>
+	/// <param name="path">The folder or image.</param>
 	public static bool IsImage(string path) => !Directory.Exists(path) && File.Exists(path);
 
 	/// <summary>
-	/// Why <paramref name="path"/> cannot be the disc, or null when it can; <paramref name="detail"/> is the reader's
+	/// Why the path cannot be the disc, or null when it can; the detail output is the reader's
 	/// message for <see cref="Problem.Unreadable"/>.
 	/// </summary>
+	/// <param name="path">The folder or image chosen.</param>
+	/// <param name="detail">The reader's message when the problem is <see cref="Problem.Unreadable"/>.</param>
 	public static Problem? Check(string path, out string? detail) {
 		detail = null;
 		if (!Directory.Exists(path) && !File.Exists(path)) {

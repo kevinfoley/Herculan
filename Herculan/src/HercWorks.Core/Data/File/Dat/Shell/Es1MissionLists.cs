@@ -46,9 +46,9 @@ public class Es1BattleSet {
 	};
 
 	/// <summary>
-	/// <c>BattleSet_PeekNextCampaign</c> (<c>0001418e</c>)(set, <paramref name="outcome"/>, <paramref name="position"/>,
-	/// <paramref name="campaign"/>): 0 when the position after <paramref name="position"/> is in the campaign
-	/// (<see cref="NextPosition"/>), otherwise <paramref name="table"/>'s campaign; nothing written. Retail indexes the
+	/// <c>BattleSet_PeekNextCampaign</c> (<c>0001418e</c>)(set, <i>outcome</i>, <i>position</i>,
+	/// <i>campaign</i>): 0 when the position after <i>position</i> is in the campaign
+	/// (<see cref="NextPosition"/>), otherwise the table's campaign; nothing written. Retail indexes the
 	/// campaigns and the table with no bounds test; a campaign outside either reads as having no positions here and an
 	/// outcome or campaign outside the table gives −1, engine guards. The expansion's twin (<c>ES1XGO 00014538</c>) answers
 	/// the table word's low byte, which every caller masks to.
@@ -61,14 +61,13 @@ public class Es1BattleSet {
 		NextPosition(campaign, ref position) ? (short)0 : NextCampaign(campaign, outcome, table);
 
 	/// <summary>
-	/// <c>BattleSet_Advance</c> (<c>000141d0</c>, the expansion's <c>ES1XGO 000145b0</c>)(set, <paramref name="outcome"/>,
-	/// position*, campaign*): the position moved on (<see cref="NextPosition"/>); past the campaign's last, the campaign set
-	/// to <paramref name="table"/>'s and the position to 0, answering true; otherwise false. Bounds as
-	/// <see cref="PeekNextCampaign"/>'s.
+	/// <c>BattleSet_Advance</c> (<c>000141d0</c>, the expansion's <c>ES1XGO 000145b0</c>)(set, <i>outcome</i>, position*,
+	/// campaign*): the position moved on (<see cref="NextPosition"/>); past the campaign's last, the campaign set to the
+	/// table's and the position to 0, answering true; otherwise false. Bounds as <see cref="PeekNextCampaign"/>'s.
 	/// </summary>
 	/// <param name="outcome">The mission's outcome, 0 or 1, which picks the table's column.</param>
 	/// <param name="position">The career's position in its campaign, moved on.</param>
-	/// <param name="campaign">The career's campaign, moved on past its last position.</param>
+	/// <param name="campaign">The career's campaign, set when the position passes its last.</param>
 	/// <param name="table"><see cref="NextCampaignTable"/> or <see cref="ExpansionNextCampaignTable"/>, as the shell's battle set picks.</param>
 	public bool Advance(int outcome, ref short position, ref short campaign, short[,] table) {
 		if (NextPosition(campaign, ref position)) {

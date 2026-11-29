@@ -32,15 +32,23 @@ public sealed class Es1FlicSound : IDisposable {
 	private readonly string _pathFlic;
 	private readonly List<Sound> _list = [];
 	private readonly short[] _block = new short[BlockFrames];
+	private readonly AudioVolumes? _volumes;
 	private double _seconds;
+
+	// The effects volume the sounds' streams are at.
+	private float _effectsVolume = 1f;
 
 	/// <param name="backend">The host's mixer; with <see cref="NullAudioBackend"/> no sound is heard.</param>
 	/// <param name="pathFlic"><c>RESOURCE.CFG</c>'s <c>[FlicPlayer]</c> <c>pathFlic</c>, which a sound's name follows.</param>
 	/// <param name="read">The bytes of the file a DOS path names, or null when it does not open.</param>
-	public Es1FlicSound(IAudioBackend backend, string pathFlic, Func<string, byte[]?> read) {
+	/// <param name="volumes">This engine's own: the player's volumes, whose effects volume every sound is heard at, a change
+	/// to it reaching the sounds playing at the next <see cref="Update"/>; none for full volume.</param>
+	public Es1FlicSound(IAudioBackend backend, string pathFlic, Func<string, byte[]?> read, AudioVolumes? volumes = null) {
 		_backend = backend;
 		_pathFlic = pathFlic;
 		_read = read;
+		_volumes = volumes;
+		_effectsVolume = volumes?.Effects ?? 1f;
 	}
 
 	/// <summary>
@@ -83,7 +91,7 @@ public sealed class Es1FlicSound : IDisposable {
 	}
 
 	/// <summary>
-	/// <c>DigiSample_Position</c> (<c>00008814</c>) of the first sound of <paramref name="number"/> in the list: the bytes of
+	/// <c>DigiSample_Position</c> (<c>00008814</c>) of the first sound of a number in the list: the bytes of
 	/// it heard since its last start; null with no sound of that number, where the sync's waits do not wait.
 	///
 	/// <para>Retail adds the DMA transfer's place in the driver's buffer to the driver's count, which is 0 once the voice is
@@ -92,13 +100,24 @@ public sealed class Es1FlicSound : IDisposable {
 	/// the position without pause and so meets each byte of the sound; here it is read once a host frame, and a sound heard
 	/// to its end answers its length, so that the last frames' waits cannot pass it by between two reads.</para>
 	/// </summary>
+	/// <param name="number">The sound's number.</param>
 	public uint? Position(int number) => Find(number) is { } sound ? sound.Voice?.Position(_seconds, sound.Data.Length) ?? 0 : null;
 
-	/// <summary>The clock moved on to <paramref name="seconds"/>, and every playing stream kept fed.</summary>
+	/// <summary>The clock moved on to the new time, and every playing stream kept fed and at the effects volume.</summary>
+	/// <param name="seconds">The new time, in seconds.</param>
 	public void Update(double seconds) {
 		_seconds = seconds;
+		bool volumeChanged = _volumes != null && _volumes.Effects != _effectsVolume;
+		if (volumeChanged) {
+			_effectsVolume = _volumes!.Effects;
+		}
+
 		foreach (var sound in _list) {
 			foreach (var voice in sound.Voices) {
+				if (volumeChanged) {
+					voice.SetGain(_effectsVolume);
+				}
+
 				voice.Feed(sound.Data, _block);
 			}
 		}
@@ -123,7 +142,7 @@ public sealed class Es1FlicSound : IDisposable {
 	/// </summary>
 	private void Start(Sound sound) {
 		var stream = _backend.IsAvailable ? _backend.OpenStream(Rate, 1) : null;
-		stream?.SetGain(1f);
+		stream?.SetGain(_effectsVolume);
 		var voice = new Voice(stream, _seconds);
 		sound.Voices.Add(voice);
 		voice.Feed(sound.Data, _block);
@@ -181,6 +200,8 @@ public sealed class Es1FlicSound : IDisposable {
 			// Otherwise the stream has run dry before its end, and the position holds until it plays again.
 			return _heard;
 		}
+
+		public void SetGain(float gain) => _stream?.SetGain(gain);
 
 		public void Stop() {
 			_stopped = true;

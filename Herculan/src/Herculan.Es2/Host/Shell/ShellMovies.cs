@@ -63,7 +63,7 @@ sealed class ShellMovies : IDisposable {
 	/// <summary>Builds the run once the window has a GL context and the shell its sound.</summary>
 	public void Attach(GL gl, ShellSound? sound, IAudioBackend? audio) {
 		_gl = gl;
-		_run = new ShellMovieRun(Queue, Hooks(), sound, audio);
+		_run = new ShellMovieRun(Queue, Hooks(), sound, audio, AudioVolumes.Current);
 	}
 
 	/// <summary>Movie_PlayQueue: starts what has been queued, if nothing is playing.</summary>

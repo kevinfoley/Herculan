@@ -23,7 +23,9 @@ internal sealed record MenuQueryMenu(int Number, IReadOnlyList<MenuRecordRow>? R
 /// (<see cref="VolumeGroup.Mount"/>), so the expansion's <c>PSHELL2.VOL</c> answers before <c>SHELL0.VOL</c>.
 /// </summary>
 internal static class MenuQuery {
-	/// <summary>The menus <paramref name="numbers"/> names (all when empty), in number order.</summary>
+	/// <summary>The menus the numbers name (all when empty), in number order.</summary>
+	/// <param name="installRoot">The install's root folder.</param>
+	/// <param name="numbers">The menu numbers.</param>
 	/// <exception cref="FileNotFoundException">The install has no archive the shell mounts.</exception>
 	public static List<MenuQueryMenu> Run(string installRoot, IReadOnlyCollection<int> numbers) {
 		var group = VolumeGroup.Mount(Voln.VshellProgram, installRoot, RetailData.DiscDirectory(installRoot));
@@ -84,7 +86,10 @@ internal static class MenuQuery {
 
 	private static string Line(string text) => $"\"{text.Replace("\n", "\\n")}\"";
 
-	/// <summary>The group's <c>MENU&lt;n&gt;</c> files in <paramref name="folder"/> with <paramref name="extension"/>, by n.</summary>
+	/// <summary>The group's <c>MENU&lt;n&gt;</c> files in a folder with an extension, by n.</summary>
+	/// <param name="group">The shell's mounted archives.</param>
+	/// <param name="folder">The folder.</param>
+	/// <param name="extension">The extension.</param>
 	private static Dictionary<int, byte[]> MenuFiles(VolumeGroup group, string folder, string extension) {
 		var files = new Dictionary<int, byte[]>();
 		foreach (string name in group.ListFolder(folder)) {

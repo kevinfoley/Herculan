@@ -3,6 +3,11 @@ namespace HercWorks.Query;
 /// <summary>One ES1 row-11 group and the order it holds itself (docs/es1/formats/msn-mission-file.md#groups).</summary>
 /// <param name="Index">The group's position in row 11; 0 stands for the player's squad.</param>
 /// <param name="Members">How many of the eight member refs are set.</param>
+/// <param name="MemberSlots">
+/// Which of the eight are set. A later record of the group's GUID overlays only these, so the squad's count before its
+/// first -1, <c>Squad_MemberCount</c>, depends on the slots and not only on how many are set
+/// (docs/es1/formats/msn-mission-file.md#filtering-random-tables-and-repeats).
+/// </param>
 /// <param name="Order">The order, <c>0x32</c>.</param>
 /// <param name="Formation">The formation, <c>0x30</c>.</param>
 /// <param name="MemberKind">The member kind, <c>0x2e</c>: 0 mechs, 1 flyers, 2 bases.</param>
@@ -11,7 +16,7 @@ namespace HercWorks.Query;
 /// <param name="TargetRef">The target, <c>0x4e</c>.</param>
 /// <param name="ActionRef">The action ref, <c>0x50</c>.</param>
 internal sealed record Es1GroupOrder(
-	int Index, short Guid, short ConditionRef, string? Condition, short MemberKind, int Members, short Order, short Formation,
+	int Index, short Guid, short ConditionRef, string? Condition, short MemberKind, int Members, IReadOnlyList<int> MemberSlots, short Order, short Formation,
 	short SideWord, short TargetRow, short TargetRef, short ActionRef, short WaypointGroupRef) {
 	public bool PlayerSquad => Index == 0;
 }
@@ -39,7 +44,7 @@ internal static class Es1OrderQuery {
 			.Where(m => missions.Count == 0 || missions.Contains(m.Name, StringComparer.OrdinalIgnoreCase))
 			.Select(m => new Es1OrderQueryMission(m.Name, m.OtherLayout, m.File.Groups.Select((g, i) => new Es1GroupOrder(
 				i, g.GUID, g.ConditionRef, Conditions.Describe(m.File, g.ConditionRef), g.MemberKind, g.MemberRefs.Count(r => r != -1),
-				g.Word32, g.Word30, g.Word4A, g.Ref4ERow, g.Ref4E, g.ActionRef, g.WaypointGroupRef)).ToList()))
+				Enumerable.Range(0, g.MemberRefs.Length).Where(slot => g.MemberRefs[slot] != -1).ToList(), g.Word32, g.Word30, g.Word4A, g.Ref4ERow, g.Ref4E, g.ActionRef, g.WaypointGroupRef)).ToList()))
 			.ToList();
 
 		var census = searched
@@ -68,7 +73,9 @@ internal static class Es1OrderQuery {
 			foreach (var g in m.Groups) {
 				var line = new List<string> {
 					g.Guid == -1 ? $"group #{g.Index} (no GUID)" : $"group {g.Guid} (#{g.Index})",
-					$"{g.Members} {OrderQuery.MemberKind(g.MemberKind)}{(g.Members == 1 ? "" : "s")}" + (g.PlayerSquad ? ", the player's squad" : ""),
+					$"{g.Members} {OrderQuery.MemberKind(g.MemberKind)}{(g.Members == 1 ? "" : "s")}"
+							+ (g.Members == 0 ? "" : $" in slot{(g.Members == 1 ? "" : "s")} {string.Join(" ", g.MemberSlots)}")
+							+ (g.PlayerSquad ? ", the player's squad" : ""),
 					$"order {g.Order}",
 					$"formation {g.Formation}",
 					$"side word {g.SideWord}",

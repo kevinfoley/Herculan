@@ -103,6 +103,25 @@ public sealed class Es1Sound {
 	/// </summary>
 	public static bool Stereo => TweakSettings.Current.GetSettingValue(Es1TweakSettingDefinitions.Stereo);
 
+	/// <summary>
+	/// Whether the digital sounds, every one but a song's, are silent while the mission is paused
+	/// (<see cref="SetPaused"/>); off, they play on through the pause as retail's do. This engine's invention; from
+	/// <see cref="Es1TweakSettingDefinitions.MuteWhilePaused"/>.
+	/// </summary>
+	public static bool MuteWhilePaused => TweakSettings.Current.GetSettingValue(Es1TweakSettingDefinitions.MuteWhilePaused);
+
+	/// <summary>
+	/// <b>This engine's own:</b> the host's word, once a host frame, of whether the mission is paused: with
+	/// <see cref="MuteWhilePaused"/> the driver is muted while it is (<see cref="Es1DigitalDriver.Muted"/>), and otherwise
+	/// not. Nothing with no manager.
+	/// </summary>
+	/// <param name="paused">Whether the mission is paused.</param>
+	public void SetPaused(bool paused) {
+		if (Manager != null) {
+			Manager.Driver.Muted = paused && MuteWhilePaused;
+		}
+	}
+
 	/// <summary><c>Sound_Listener</c> (<c>000bd730</c>): the camera <see cref="UpdateListener"/> last kept, none until then.</summary>
 	public Es1Camera? Listener { get; private set; }
 
@@ -172,11 +191,12 @@ public sealed class Es1Sound {
 	/// <param name="backend">The audio backend the manager plays through.</param>
 	/// <param name="timer">The simulator's PC timer, which the manager's drivers put the songs' tick on.</param>
 	/// <param name="fmChip">The chip the FM driver writes to; none makes one (<see cref="Midi.Es1MidiDrivers.FmChip"/>).</param>
+	/// <param name="volumes">The player's volumes the driver lays over its voices (<see cref="Es1DigitalDriver.Volumes"/>); none for full volume.</param>
 	public void Init(Es1SoundDevices devices, bool lowMemory, Es1VoiceLines voiceLines, Func<string, string, byte[]?> read,
-			IAudioBackend backend, Es1SimClock timer, Engine.Audio.Opl.IOplChip? fmChip = null) {
+			IAudioBackend backend, Es1SimClock timer, Engine.Audio.Opl.IOplChip? fmChip = null, AudioVolumes? volumes = null) {
 		voiceLines.InitSlots(lowMemory, this);
 		if (devices.DigitalDevice != 0) {
-			var manager = new Es1SoundManager(read, new Es1DigitalDriver(backend), fmChip, timer) { Devices = devices };
+			var manager = new Es1SoundManager(read, new Es1DigitalDriver(backend, volumes), fmChip, timer) { Devices = devices };
 			Manager = manager;
 			manager.LoadDrivers();
 			manager.SetMemoryLimit(lowMemory ? LowMemoryLimit : MemoryLimit);
