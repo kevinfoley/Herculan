@@ -23,6 +23,126 @@
       }
     },
     {
+      "address": "0000457c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Tech_LoadFile",
+      "description": "(state, path): ES1GO's Tech_LoadFile (00001dd4): the path opened as a VolRStream (VolRStream_CtorFromPath), read into the state by Tech_Read (000045c0), the stream closed (VolRStream_Close), then Tech_Unlock (000049c4)(state, 0), then VolRStream_Dtor(stream, 2).",
+      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansions-equipment; ES1XGO decompile at 0000457c",
+      "verified": {
+        "bytes": "0000457c+66",
+        "sha1": "d12dbcb49e48",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000045c0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Tech_Read",
+      "description": "(state, stream): the expansion's two-list tech file reader, ES1GO's Tech_Read (00001e16) changed: Tech_Clear (00004708)(state); an int16 weapon count read into the state's +0xa1, then per weapon record its kind word read and dropped, its index word, and 4 bytes (first, second) read to +0x31 + 5 x index; then an int16 chassis count into +0x9f and per chassis record the kind dropped, the index read, an index of 0x10 replaced by 8, and 4 bytes read to +4 + 5 x index. No bounds test on either index. Each read is the stream's vtable slot +0x1c (read bytes).",
+      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansions-equipment; ES1XGO decompile at 000045c0",
+      "verified": {
+        "bytes": "000045c0+328",
+        "sha1": "68d31825cdb7",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00004708",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Tech_Clear",
+      "description": "(state): ES1GO's Tech_Clear (00001ee3) for the expansion's state: the available byte of each of 9 chassis entries (+8 + 5 x i) and of 22 weapon entries (+0x35 + 5 x i) cleared, the counts left.",
+      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansions-equipment; ES1XGO decompile at 00004708",
+      "verified": {
+        "bytes": "00004708+58",
+        "sha1": "4f3eb0cbb95a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00004744",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Tech_WriteWeaponFlags",
+      "description": "(state, stream): ES1GO's Tech_WriteWeaponFlags (00001f2b) for the expansion's state: the weapon count at +0xa1 written as an int16, then each weapon's available byte (+0x35 + 5 x i), one byte each, for that count. Each write is the stream's vtable slot +0x18.",
+      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansions-equipment; ES1XGO decompile at 00004744",
+      "verified": {
+        "bytes": "00004744+130",
+        "sha1": "2e7442636b44",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000047c8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Tech_ReadState",
+      "description": "(state, stream): the equipment state read from a career record's stream form, which the base game reads as part of the record's bytes: the weapon count +0xa1 set to 0x11 when BattleSet_Selected (0009e5b8) is 0 and 0x16 otherwise, the chassis count +0x9f to the word 00077ee8 (the chassis count HercResources_Load reads from cfg\\herc_res.dat) less 1 in battle set 0 and the word itself otherwise; then +0 and +2 read as two int16, then 5 bytes per chassis entry from +4 for the chassis count, then 5 bytes per weapon entry from +0x31 for the weapon count (the stream's vtable slot +0x1c).",
+      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansions-equipment; ES1XGO decompile at 000047c8",
+      "verified": {
+        "bytes": "000047c8+274",
+        "sha1": "1cef30787478",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000048e4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Tech_WriteState",
+      "description": "(state, stream): Tech_ReadState (000047c8)'s inverse with the counts as the state holds them: +0 and +2 written as two int16, then 5 bytes per chassis entry from +4 for the chassis count +0x9f, then 5 bytes per weapon entry from +0x31 for the weapon count +0xa1 (the stream's vtable slot +0x18).",
+      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansions-equipment; ES1XGO decompile at 000048e4",
+      "verified": {
+        "bytes": "000048e4+223",
+        "sha1": "20fd3cae1574",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000049c4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Tech_Unlock",
+      "description": "(state, missions): ES1GO's Tech_Unlock (00001f78) for the expansion's state. Text_GetString (0001916b)(0008d928, 0x2e) is copied into 000754b4 with 00049c88(buffer, \"%s\" (00075504), text). The grade test passes unless Shell_Mode (0009e5a4) is 1 and missions is not 0, when it is 00033ae4(the word 0009e5a6, the word 0009e5ac) below 2. Each chassis entry below the count +0x9f whose available byte is clear and whose two counts are not -1 is made available: when BattleSet_Selected (0009e5b8) is 0, when its first count is at or below missions and the grade test passes, or its second is; in any other battle set when either count equals missions and the grade test passes. A chassis made available sets its byte, +0 to 0 and +2 to its index, 0x10 for entry 8, and copies line 0x1b + that word (+2) into 000754b4. Each weapon entry below the count +0xa1, byte clear and counts not -1, is made available when its first count equals missions and the grade test passes, or its second equals missions and, outside battle set 0, the grade test passes; it sets its byte, copies line 0xe3 + its index into 000754b4, and sets +0 to 1 and +2 to its index. Last, 000048dc(state), an empty function.",
+      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansions-equipment; ES1XGO decompile at 000049c4",
+      "verified": {
+        "bytes": "000049c4+735",
+        "sha1": "c90c60909c84",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00004ca4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Tech_FormatLockedName",
+      "description": "(state, index, kind): ES1GO's Tech_FormatLockedName for the expansion's state. For kind 0 an index of 0x10 is taken as 8, and when that chassis entry's available byte (+8 + 5 x index) is clear, Text_GetString (0001916b)(0008d928, 0x1b + index) is copied into 000754dc with 00049c88(buffer, \"%s\" (00075510), text). For kind 1, when the weapon entry's byte (+0x35 + 5 x index) is clear, line 0xe3 + index is copied the same way (\"%s\", 00075513). Any other kind does nothing. No rel32 branch to it and no stored pointer found by es2_xref.",
+      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansions-equipment; ES1XGO decompile at 00004ca4",
+      "verified": {
+        "bytes": "00004ca4+145",
+        "sha1": "a4b515132f1c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00009a54",
       "binary": "ES1XGO",
       "type": "function",
@@ -302,6 +422,21 @@
       }
     },
     {
+      "address": "00015c68",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "CareerRecord_Init",
+      "description": "(record, a, skipPilots): ES1GO's CareerRecord_Init (000158ff) for the expansion's 0x219-byte record: bytes +0, +1 and the words +2, +6, +8, +0xa, +0xe, +0x12 zeroed, +4 0x6a4, the outcome word 0009e5a6 zeroed, thunk 00016520(record); in Shell_Mode (0009e5a4) 1, Tech_LoadFile (0000457c)(record + 0xa8, bst\\tech_0.dat) when BattleSet_Selected (0009e5b8) is 0, bst\\tech_1.dat when it is 1 and no file for any other value; in any other mode bst\\tech_sng.dat; then +0xa8 and +0xaa set to -1 and the pilot count +0x10 to 4. When the third argument, a byte, is 0, each pilot entry below the count (+0x14 + 0x25 x i) is set up with 00015620(entry, a) in mode 0 and for the entry +0xe names, and with 00015684(entry) otherwise; when it is not 0 the entries are left.",
+      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansions-equipment; ES1XGO decompile at 00015c68",
+      "verified": {
+        "bytes": "00015c68+289",
+        "sha1": "73581d9e4834",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "000164c0",
       "binary": "ES1XGO",
       "type": "function",
@@ -314,6 +449,36 @@
         "sha1": "2ad96d5ee440",
         "scope": "body",
         "via": "disasm"
+      }
+    },
+    {
+      "address": "0001667c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "CareerRecord_Read",
+      "description": "(record, stream): the expansion's career record read field by field, where the base game reads its bytes whole: +0 and +1 one byte each, the words +2 to +0x12 two bytes each, the four 0x25-byte pilot entries from +0x14, each one after the first in a record whose +0 is set tested with 000457f0(0xc, 0, its first dword) and, when that returns 0, reported through 00049c88 with \"reading career %s, game %d, crew ...\", the byte 0008dbe9 and the word 0008d7e0; then the equipment state by Tech_ReadState (000047c8)(record + 0xa8, stream), the dword +0x14b, 200 bytes of flags at +0x14f and the word +0x217 (the stream's vtable slot +0x1c).",
+      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansions-equipment; ES1XGO decompile at 0001667c",
+      "verified": {
+        "bytes": "0001667c+501",
+        "sha1": "987f7e0a7df8",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00016874",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "CareerRecord_Write",
+      "description": "(record, stream): CareerRecord_Read (0001667c)'s inverse: the same fields in the same order written with the stream's vtable slot +0x18, the pilot entries' test and report the same with \"writing career %s, game %d, crew ...\", and the equipment state by Tech_WriteState (000048e4)(record + 0xa8, stream).",
+      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansions-equipment; ES1XGO decompile at 00016874",
+      "verified": {
+        "bytes": "00016874+547",
+        "sha1": "a1f133d13ab5",
+        "scope": "body",
+        "via": "decompile"
       }
     },
     {
