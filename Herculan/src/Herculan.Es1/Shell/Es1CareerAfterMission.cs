@@ -13,11 +13,20 @@ public sealed class Es1CareerAfterMission {
 	/// <summary>The first of the mission flags <see cref="StockItemsFromFlags"/> reads, flag 8.</summary>
 	private const int FirstItemFlag = 8;
 
-	/// <summary>The words at <c>00081834</c>: the weapon each of the flags 8 to 14 counts.</summary>
-	private static readonly short[] FlagItems = [13, 2, 8, 11, 12, 4, 3];
+	/// <summary>
+	/// The words at <c>00081834</c>, and the expansion's at <c>ES1XGO 000794a4</c>: the weapon each of the flags from 8
+	/// counts. The base game's seven are the expansion's first seven.
+	/// </summary>
+	private static readonly short[] FlagItems = [13, 2, 8, 11, 12, 4, 3, 20, 19, 18, 21];
+
+	/// <summary>The flags the base game's <see cref="StockItemsFromFlags"/> reads, and the expansion's in battle set 0.</summary>
+	private const int BaseItemFlags = 7;
 
 	/// <summary><c>Inventory_ResupplyList</c> (<c>00080874</c>), the weapons <see cref="ResupplyWeapons"/> tries in order; −1 ends it in the image.</summary>
 	private static readonly short[] ResupplyList = [2, 8, 4, 12, 3, 1, 7, 11, 10, 13, 9, 6, 0];
+
+	/// <summary>The expansion's list (<c>ES1XGO 0007823c</c>): the base game's after 21, 19, 20 and 18.</summary>
+	private static readonly short[] ExpansionResupplyList = [21, 19, 20, 18, .. ResupplyList];
 
 	/// <summary>The pushes <see cref="ResupplyWeapons"/> makes at most, and the count below which a slot takes one.</summary>
 	private const int ResupplyPushes = 5, ResupplyBelow = 2;
@@ -57,11 +66,13 @@ public sealed class Es1CareerAfterMission {
 	/// <summary>
 	/// <c>Shell_StockItemsFromFlags</c> (<c>00038e48</c>): for each of the flags 8 to 14, a 100 pushed onto the stock's
 	/// slot of the weapon <see cref="FlagItems"/> names for it, once per count the flag holds (none for a flag of 0 or
-	/// below), and the flag set to 0.
+	/// below), and the flag set to 0. The expansion's (<c>ES1XGO 000361dc</c>) reads 7 flags in battle set 0 and 11, 8 to
+	/// 18, in any other.
 	/// </summary>
 	public void StockItemsFromFlags() {
 		short[] flags = _mission.Flags;
-		for (int k = 0; k < FlagItems.Length; k++) {
+		int kinds = _data.Build.IsExpansion && _data.SelectedBattleSet != 0 ? FlagItems.Length : BaseItemFlags;
+		for (int k = 0; k < kinds; k++) {
 			for (short n = 0; n < flags[FirstItemFlag + k]; n++) {
 				Stock.Add(FlagItems[k], Full);
 			}
@@ -74,13 +85,15 @@ public sealed class Es1CareerAfterMission {
 	/// <c>Inventory_ResupplyWeapons</c> (<c>00028375</c>) (docs/es1/shell/between-missions.md#resupply):
 	/// the weapons of <see cref="ResupplyList"/> in order, until five pushes are made: a 100 pushed onto the slot of each the
 	/// current career record makes available (<see cref="Es1EquipmentState.IsAvailable"/>(weapon, 1)) and whose slot holds
-	/// fewer than 2 (<see cref="Es1WeaponStock.CountIn"/>).
+	/// fewer than 2 (<see cref="Es1WeaponStock.CountIn"/>). The expansion's (<c>ES1XGO 0002719c</c>) tries
+	/// <see cref="ExpansionResupplyList"/>, its <c>Tech_IsAvailable</c> (<c>00027228</c>) reading the weapon entry by index.
 	/// </summary>
 	/// <param name="stock">The weapon stock pushed onto.</param>
 	public void ResupplyWeapons(Es1WeaponStock stock) {
 		int pushes = 0;
-		for (int i = 0; i < ResupplyList.Length && pushes < ResupplyPushes; i++) {
-			short weapon = ResupplyList[i];
+		short[] list = _data.Build.IsExpansion ? ExpansionResupplyList : ResupplyList;
+		for (int i = 0; i < list.Length && pushes < ResupplyPushes; i++) {
+			short weapon = list[i];
 			if (_mission.CurrentRecord is { } record && record.Equipment.IsAvailable(weapon, 1) != 0 && stock.CountIn(weapon) < ResupplyBelow) {
 				stock.Add(weapon, Full);
 				pushes++;

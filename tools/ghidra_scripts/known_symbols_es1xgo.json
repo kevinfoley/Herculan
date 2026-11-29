@@ -878,18 +878,48 @@
       }
     },
     {
+      "address": "00026a98",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Inventory_FreeAll",
+      "description": "(): ES1GO's Inventory_FreeAll (00027c8e) on the expansion's stocks: Inventory_Dtor (00026be8)(stock, 3), through its padding entry 00026be5, on each of the 41 stocks the dwords from 0009e5ba point to.",
+      "source": "ES1XGO decompile at 00026a98",
+      "verified": {
+        "bytes": "00026a98+34",
+        "sha1": "f01e6475a72b",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "00026abc",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Inventory_CopyThroughScratch",
+      "description": "(from, to) in stack order, callee-cleaned: ES1GO's Inventory_CopyThroughScratch (00027cb3) on the dwords from 0009e5ba: saves the stock 0009e5ba + 4 * from points to as car\\scratch.arm with Inventory_SaveFile (00026d20), loads that file into the stock 0009e5ba + 4 * to with Inventory_LoadFile (00026c38), and deletes it with remove (00048370), each path through Path_ApplyAltDrive (000200a4).",
+      "source": "ES1XGO decompile at 00026abc",
+      "verified": {
+        "bytes": "00026abc+80",
+        "sha1": "acf8eb9e1b6a",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
       "address": "00026b0c",
       "binary": "ES1XGO",
       "type": "function",
       "confidence": "high",
       "name": "Inventory_SetBattleSetCount",
-      "description": "(stock): stores 0x11 at the stock's int16 +2 when BattleSet_Selected (0009e5b8) is 0 and 0x16 otherwise; the array pointer at +4 is left as it is.",
+      "description": "(stock): stores 0x11 at the stock's int16 +0, its slots in use, when BattleSet_Selected (0009e5b8) is 0 and 0x16 otherwise; the stack count +2 and the array pointer +4 are left as they are.",
       "source": "ES1XGO decompile at 00026b0c",
       "verified": {
         "bytes": "00026b0c+37",
         "sha1": "86c578870894",
         "scope": "body",
-        "via": "decompile"
+        "via": "both"
       }
     },
     {
@@ -898,11 +928,206 @@
       "type": "function",
       "confidence": "high",
       "name": "Inventory_Ctor",
-      "description": "(stock, n): ES1GO's Inventory_Ctor (00027d0d) for the expansion's stock: n stored at the int16 +2, then replaced by Inventory_SetBattleSetCount (00026b0c)(stock) with the battle set's 17 or 22, and when that is not 0 the dword +4 set to 0004c040(00026b6a, that count, 6, 0), the call shape of the base's __vec_new of that many 6-byte stacks.",
+      "description": "(stock, n): ES1GO's Inventory_Ctor (00027d0d) for the expansion's 8-byte stock: n stored at the int16 stack count +2, and the battle set's 17 or 22 at the slots in use +0 by Inventory_SetBattleSetCount (00026b0c)(stock); when n is not 0 the dword +4 set to 0004c040(00026b6a, n, 6, 0), the call shape of the base's __vec_new of n 6-byte stacks. es2_xref finds one call, from Inventory_AllocAll (00026a4c), which passes 0x16, so every stock has 22 stacks whatever the battle set.",
       "source": "ES1XGO decompile at 00026b34",
       "verified": {
         "bytes": "00026b34+54",
         "sha1": "23d637f42458",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "00026b98",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Inventory_ClearAll",
+      "description": "(stock), callee-cleaned: ES1GO's Inventory_ClearAll (00027d76) for the expansion's stock: WordStack_Clear (0003c784) on each of the int16 stack count +2 of 6-byte stacks at the pointer +4, so on all 22 whatever the slots in use +0.",
+      "source": "ES1XGO decompile at 00026b98",
+      "verified": {
+        "bytes": "00026b98+77",
+        "sha1": "40f801f0d1fc",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "00026be8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Inventory_Dtor",
+      "description": "(stock, flags), its arguments removed by this function: ES1GO's Inventory_Dtor (00027dab) for the expansion's stock: returns at once for a null stock; empties the stacks with Inventory_ClearAll (00026b98), a call the base's lacks; when the stack array +4 is set, frees it with 0004c090(0003c6fc, 6, 7, the array), the call shape of the base's __vec_delete with its element destructor, and zeroes +4; zeroes the words +2 and +0, and frees the stock with Mem_Delete (00003c54) when bit 0 of flags is set.",
+      "source": "ES1XGO decompile at 00026be8",
+      "verified": {
+        "bytes": "00026be8+77",
+        "sha1": "aa346454f368",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "00026c38",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Inventory_LoadFile",
+      "description": "(stock, path) in stack order, callee-cleaned: ES1GO's Inventory_LoadFile (00027e02): opens path with VolRStream_CtorFromPath (00046b24), reads it with Inventory_Read (00026c70), closes it with VolRStream_Close (00046c4e) and destroys it with VolRStream_Dtor (00046b8b).",
+      "source": "ES1XGO decompile at 00026c38",
+      "verified": {
+        "bytes": "00026c38+56",
+        "sha1": "8b7db7db2013",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "00026c70",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Inventory_Read",
+      "description": "(stock, stream) in stack order, callee-cleaned: ES1GO's Inventory_Read (00027e3c) for the expansion's stock: Inventory_ClearAll (00026b98), then reads through the stream's slot +0x1c an int16 record count and per record an int16 slot, an int16 count and that many int16 words, each passed to Inventory_Add (00027138)(stock, &word, slot) through its padding entry 00027135, so a record of a slot from 14 to 16 adds nothing. The slot is used as it stands, and the trace runs only inside Inventory_Add.",
+      "source": "ES1XGO decompile at 00026c70",
+      "verified": {
+        "bytes": "00026c70+174",
+        "sha1": "baadb07086cc",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "00026d20",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Inventory_SaveFile",
+      "description": "(stock, path) in stack order, callee-cleaned: ES1GO's Inventory_SaveFile (00027f1b): opens a FileRWStream with FileRWStream_Ctor (00056224) on path, asserting at severity 5 (Assert_Report (0004ad7c), inventor.cpp line 0x6f) when it fails to open, writes the stock with Inventory_Write (00026d80) through its padding entry 00026d7d, and closes the stream with FileRWStream_Close (00056304) and destroys it with FileRWStream_Dtor (00056264).",
+      "source": "ES1XGO decompile at 00026d20",
+      "verified": {
+        "bytes": "00026d20+93",
+        "sha1": "78b5162f0d8a",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "00026d80",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Inventory_Write",
+      "description": "(stock, stream) in stack order, callee-cleaned: ES1GO's Inventory_Write (00027f88) for the expansion's stock: writes through the stream's slot +0x18 the int16 slots in use +0, the battle set's 17 or 22, then for every slot below it its index and its stack with WordStack_Write (0003c724).",
+      "source": "ES1XGO decompile at 00026d80",
+      "verified": {
+        "bytes": "00026d80+134",
+        "sha1": "e3bc9d45c6a8",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "00026fb0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Inventory_TraceSlots",
+      "description": "(stock), callee-cleaned: with the byte 00077c3c set, calls 0003c7b0(the slot's stack, 6 x the slots passed before it, 0x11) for each slot 0 to 13 but 5, then 0003c7b0(stack, 6 x those passed from 14, 0x14) for each slot 14 to 21 but 17; nothing with the byte clear. ES1GO's Inventory_TraceSlots (000281d7) tests no byte and walks the slot count +0.",
+      "source": "ES1XGO decompile at 00026fb0",
+      "verified": {
+        "bytes": "00026fb0+161",
+        "sha1": "71f7f662f384",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "00027054",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Inventory_FormatCounts",
+      "description": "(stock, lines) in stack order, its arguments removed by this function: ES1GO's Inventory_FormatCounts (00028242) for the expansion's stock: returns at once when the shell mode word 0009e5a4 is 0; otherwise, for each line of the zero-ended array whose first character is '[', takes the weapon 00034278(the line's index) and writes the first two characters 00049c88 formats with 00078235 from that weapon's stack count (the word at the pointer +4 + 6 x weapon, whatever the slots in use +0) over the line's characters 1 and 2; then Inventory_TraceSlots (00026fb0)(stock).",
+      "source": "ES1XGO decompile at 00027054",
+      "verified": {
+        "bytes": "00027054+170",
+        "sha1": "d4cb1e82f5e7",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "00027100",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Inventory_SlotCount",
+      "description": "(stock, slot), its arguments removed by this function: 0 for a slot at or past the slots in use +0, and otherwise in AX the count word of the slot's 6-byte stack (the dword +4 + 6 x slot), a negative slot reading before the array. ES1GO's Inventory_SlotCount (000282eb) has no test.",
+      "source": "ES1XGO decompile at 00027100",
+      "verified": {
+        "bytes": "00027100+53",
+        "sha1": "28148914701f",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "00027138",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Inventory_Add",
+      "description": "(stock, &word, slot) in stack order, callee-cleaned: for a slot below 14 or above 16, WordStack_Push (0003c650) of the word onto the slot's stack (the dword +4 + 6 x slot), with no bounds test, then Inventory_TraceSlots (00026fb0); a slot from 14 to 16, the weapons SPECIAL EMP, SPECIAL PBW and SPECIAL ELF, takes nothing. ES1GO's Inventory_Add (00028311) takes every slot.",
+      "source": "ES1XGO decompile at 00027138",
+      "verified": {
+        "bytes": "00027138+56",
+        "sha1": "4c605ca978ab",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "00027170",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Inventory_Take",
+      "description": "(stock, slot) in stack order, callee-cleaned: ES1GO's Inventory_Take (0002833f) for the expansion's stock: WordStack_Pop (0003c690) of the slot's stack (the dword +4 + 6 x slot), with no bounds test, then Inventory_TraceSlots (00026fb0); returns the popped word.",
+      "source": "ES1XGO decompile at 00027170",
+      "verified": {
+        "bytes": "00027170+42",
+        "sha1": "895d1989ede1",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "0002719c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Inventory_ResupplyWeapons",
+      "description": "(stock): ES1GO's Inventory_ResupplyWeapons (00028375) over Inventory_ResupplyList (0007823c): for each word w of the list up to its -1, while fewer than five pushes are made, when Tech_IsAvailable (00027228)(00015330() + 0xa8, w, 1), through its padding entry 00027226, answers non-zero and Inventory_SlotCount (00027100)(stock, w) is below 2, pushes a local word 100 onto slot w with Inventory_Add (00027138).",
+      "source": "ES1XGO decompile at 0002719c",
+      "verified": {
+        "bytes": "0002719c+138",
+        "sha1": "24380bb19303",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00027228",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Tech_IsAvailable",
+      "description": "(state, index, kind): ES1GO's Tech_IsAvailable (00028409) for the expansion's state of 9 chassis entries: for kind 0 the available byte state + 8 + 5 x index, an index of 16 read as 8; for kind 1 the byte state + 0x35 + 5 x index, the weapon entries after the 9 chassis; for any other kind returns the kind.",
+      "source": "ES1XGO decompile at 00027228",
+      "verified": {
+        "bytes": "00027228+73",
+        "sha1": "f721069a6693",
         "scope": "body",
         "via": "decompile"
       }
@@ -1015,13 +1240,13 @@
       "type": "function",
       "confidence": "high",
       "name": "SingleMission_Start",
-      "description": "(): ES1GO's SingleMission_Start (00036807) with the stock file in the battle set's folder: Inventory_LoadFile's twin 00026c38(the dword 0009e5ba, Path_InFolder (00020100)(s_armory.dat (00078bc8), BattleSet_CareerFolders (00076a44)[the battle set word BattleSet_Selected (0009e5b8)])); SingleMission_BuildPath's twin 000338e4(the dword 0009e5a8); MsnGen_LoadMission's twin 00032c30(0009e562); Mission_WriteRestore's twin 00033610.",
+      "description": "(): ES1GO's SingleMission_Start (00036807) with the stock file in the battle set's folder: Inventory_LoadFile (00026c38)(the dword 0009e5ba, Path_InFolder (00020100)(s_armory.dat (00078bc8), BattleSet_CareerFolders (00076a44)[the battle set word BattleSet_Selected (0009e5b8)])); SingleMission_BuildPath's twin 000338e4(the dword 0009e5a8); MsnGen_LoadMission's twin 00032c30(0009e562); Mission_WriteRestore's twin 00033610.",
       "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion; ES1XGO disassembly at 00033aa0",
       "verified": {
         "bytes": "00033aa0+67",
         "sha1": "b97b111576e3",
         "scope": "body",
-        "via": "both"
+        "via": "decompile"
       }
     },
     {
@@ -1178,6 +1403,36 @@
       }
     },
     {
+      "address": "000361dc",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Shell_StockItemsFromFlags",
+      "description": "(), C convention: ES1GO's Shell_StockItemsFromFlags (00038e48) over 7 item kinds while BattleSet_Selected (0009e5b8) is 0 and 11 otherwise: for each kind k, a local word 100 pushed onto the stock the dword 0009e5ba points to with Inventory_Add (00027138)(stock, &w, the word Shell_FlagStockItems (000794a4) + 2k) once per count in the mission flag 8 + k (0009e724 + 2k), and the flag set to 0. es2_xref finds one call, from Shell_ProcessMissionResults (00036278).",
+      "source": "ES1XGO decompile at 000361dc",
+      "verified": {
+        "bytes": "000361dc+156",
+        "sha1": "95771687956c",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "00036278",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Shell_ProcessMissionResults",
+      "description": "(): ES1GO's Shell_ProcessMissionResults (00038eb5) over the expansion's globals, with these differences. In the mode word 0009e5a4 1 it calls 00017738(the roster 0008dbe8), otherwise SingleMission_RestoreRecord (00015404); the file names come from 0001916b on 0008d938 through Path_ApplyAltDrive (000200a4). data\\results.dat (entry 7, opened with 00047b14, a severity-5 assert at shell.cpp line 0xd4) gives a word to 0009e5a6, a dword to 00077c2c, a word count to 00079434 and that many pairs of words (a, b); in mode 1 each pair pushes a local word 100, not b, with Inventory_Add (00027138)(the stock the dword 0009e5ba points to, &100, a). 00015b00(stream) follows. data\\mission.var (entry 5, FileRWStream_Ctor (00056224), assert at line 0xe7) is read whole, 200 bytes, into the flags 0009e714, and flag 0 set to 0009e5a6. In mode 1 it then calls Shell_StockItemsFromFlags (000361dc), adds 00077c2c to the dword 00077c28, calls Inventory_ResupplyWeapons (0002719c)(the stock), 00016454(record) and Tech_Unlock (000049c4)(record + 0xa8, the record's +0xa pushed as a dword) on the record 0008dc0f + 0x219 x the word 0008dbf3, calls 000289c0() and sets the record's word +4 to 0x6ae; otherwise it calls 00016194(00015330()). es2_xref finds one call, from 00038458.",
+      "source": "ES1XGO decompile at 00036278",
+      "verified": {
+        "bytes": "00036278+608",
+        "sha1": "fa1e704eb37d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00036718",
       "binary": "ES1XGO",
       "type": "function",
@@ -1209,6 +1464,75 @@
       "name": "Menu_BuildFromDlg",
       "description": "ES1GO's Menu_BuildFromDlg (0003a1f7) with six ids at 00079600, the base's five and 1200, whose window takes eng\\menu1200.bin line 10 with the battle set word 0009e5b8 above 0 (000374bf); TECH RELEASE 5556 (000373d4) the kind + 2, 5557 (00037406) the kind + 4, 5558 (00037438) for kind 0 the index, 16 read as 8, + 0x1b and otherwise the index + 0xe3; the record 0008dcb7 = 0008dc0f + 0x219 x 0008dbf3.",
       "source": "Herculan/docs/herculan/plan-es1-expansion.md#modules (module 2 part B); ES1XGO disassembly at 00037104"
+    },
+    {
+      "address": "0003c650",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "WordStack_Push",
+      "description": "(stack, &word) in stack order: ES1GO's WordStack_Push (00040ba6): makes a 6-byte node (Mem_New (00003c04)) holding the word at +0 and the old head at +2, makes it the head (+2) and adds 1 to the int16 count +0; when the allocation fails the null node becomes the head and the count still goes up.",
+      "source": "ES1XGO decompile at 0003c650",
+      "verified": {
+        "bytes": "0003c650+63",
+        "sha1": "db22dc0c11a8",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003c690",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "WordStack_Pop",
+      "description": "(stack), callee-cleaned: returns -1 when WordStack_IsEmpty (0003c6e0); otherwise unlinks the head (+2), frees it with Mem_Delete (00003c54), subtracts 1 from the count +0 and returns the head's word; the same statements as ES1GO's WordStack_Pop (00040bfd) in different code.",
+      "source": "Herculan/docs/es1/formats/car-hercs-and-stock.md#the-weapon-stock",
+      "verified": {
+        "bytes": "0003c690+79",
+        "sha1": "43e92a0222d1",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003c6e0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "WordStack_IsEmpty",
+      "description": "(stack), callee-cleaned: whether the int16 count +0 is 0; the same statements as ES1GO's WordStack_IsEmpty (00040c57) in different code.",
+      "source": "Herculan/docs/es1/formats/car-hercs-and-stock.md#the-weapon-stock"
+    },
+    {
+      "address": "0003c724",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "WordStack_Write",
+      "description": "(stack, stream) in stack order: ES1GO's WordStack_Write (00040ca2): writes through the stream's slot +0x18 the int16 count +0, then each node's word from the head (+2) along the next pointers (+2).",
+      "source": "ES1XGO decompile at 0003c724",
+      "verified": {
+        "bytes": "0003c724+95",
+        "sha1": "64730f02afa7",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003c784",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "WordStack_Clear",
+      "description": "(stack), callee-cleaned: calls WordStack_Pop (0003c690) until it returns -1, so a stored -1 also ends it; the same statements as ES1GO's WordStack_Clear (00040d19) in different code.",
+      "source": "Herculan/docs/es1/formats/car-hercs-and-stock.md#the-weapon-stock",
+      "verified": {
+        "bytes": "0003c784+42",
+        "sha1": "51a5dd3e63a8",
+        "scope": "body",
+        "via": "decompile"
+      }
     },
     {
       "address": "000406c4",
@@ -1679,6 +2003,15 @@
       "source": "Herculan/docs/es1/shell/startup.md"
     },
     {
+      "address": "0007823c",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Inventory_ResupplyList",
+      "description": "int16 weapon numbers 21, 19, 20, 18, 2, 8, 4, 12, 3, 1, 7, 11, 10, 13, 9, 6 and 0, ended by -1: the order in which Inventory_ResupplyWeapons (0002719c) tops up the stock. ES1GO's Inventory_ResupplyList (00080874) is the list from 2 on.",
+      "source": "ES1XGO image at 0007823c"
+    },
+    {
       "address": "0007838e",
       "binary": "ES1XGO",
       "type": "data",
@@ -1722,6 +2055,15 @@
       "name": "MessageBox_OpeningLines1",
       "description": "int16 rows of 23 words, one per campaign: battle set 1's opening lines of eng\\G1_text.bin, campaign 0 lines 0 to 21, 1 lines 22 to 32, 2 lines 33 to 46, read by MessageBox_OpeningLine (00034d24) and DigitalDialog_ShowMessage (00035080) for any battle set word but 0.",
       "source": "Herculan/docs/es1/shell/message-box.md#the-kinds"
+    },
+    {
+      "address": "000794a4",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Shell_FlagStockItems",
+      "description": "int16 weapon numbers 13, 2, 8, 11, 12, 4, 3, 20, 19, 18 and 21: by item kind k, the weapon Shell_StockItemsFromFlags (000361dc) stocks for mission flag 8 + k. ES1GO's Shell_FlagStockItems (00081834) holds the first seven.",
+      "source": "ES1XGO image at 000794a4"
     },
     {
       "address": "0007a578",

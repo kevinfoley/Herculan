@@ -266,23 +266,75 @@ public class Es1InventoryRecord {
 
 /// <summary>
 /// A weapon stock as the shell holds it, one of the 41 the dwords from <c>ES1GO 000aad62</c> point to, which
-/// <c>00027c4c</c> makes at the start-up with 17 slots each (<c>00027d0d</c>(stock, <c>0x11</c>)): per slot a stack of words
-/// (docs/es1/formats/car-hercs-and-stock.md#the-weapon-stock). Its file form is <see cref="Es1Inventory"/>, read with
-/// <see cref="Read"/> and written with <see cref="ToFile"/>. The class is this engine's form of the linked stacks; every
-/// member is retail's.
+/// <c>Inventory_AllocAll</c> (<c>00027c4c</c>) makes at the start-up with 17 slots each (<c>Inventory_Ctor</c>,
+/// <c>00027d0d</c>(stock, <c>0x11</c>)): per slot a stack of words (docs/es1/formats/car-hercs-and-stock.md#the-weapon-stock).
+/// The expansion's stock (<c>ES1XGO 00026a4c</c>) is 8 bytes: the slots in use <c>+0</c>
+/// (<see cref="SlotsInUse"/>), the stacks <c>+2</c>, 22 for every battle set (<c>Inventory_Ctor</c>, <c>00026b34</c>(stock,
+/// <c>0x16</c>)), and the stack array <c>+4</c>. Its file form is <see cref="Es1Inventory"/>, read with <see cref="Read"/>
+/// and written with <see cref="ToFile"/>. The class is this engine's form of the linked stacks; every member is retail's.
 /// </summary>
 public class Es1WeaponStock {
-	/// <summary>The slots <c>00027c4c</c> gives each stock.</summary>
+	/// <summary>The slots the base game's <c>Inventory_AllocAll</c> gives each stock, and the expansion's in battle set 0.</summary>
 	public const int SlotCount = 17;
 
-	/// <summary>Per slot, its stack's words from the head.</summary>
-	public List<short>[] Slots { get; } = Enumerable.Range(0, SlotCount).Select(_ => new List<short>()).ToArray();
+	/// <summary>The stacks the expansion's <c>Inventory_AllocAll</c> gives each stock, and its slots in use outside battle set 0.</summary>
+	public const int ExpansionSlotCount = 22;
+
+	/// <summary>
+	/// The slots the expansion's <c>Inventory_Add</c> (<c>ES1XGO 00027138</c>) pushes nothing onto: 14 to 16, the weapons
+	/// SPECIAL EMP, SPECIAL PBW and SPECIAL ELF.
+	/// </summary>
+	private const short FirstRefusedSlot = 14, LastRefusedSlot = 16;
+
+	/// <summary>A base game's stock, 17 empty slots.</summary>
+	public Es1WeaponStock() : this(false, 0) {
+	}
+
+	/// <summary>
+	/// A stock as <c>Inventory_AllocAll</c> makes it: the base game's 17 empty slots; the expansion's 22 empty stacks with
+	/// <see cref="SlotsInUse"/> the battle set's (<see cref="SetBattleSet"/>).
+	/// </summary>
+	/// <param name="expansion">Whether the stock is the expansion's.</param>
+	/// <param name="battleSet"><c>BattleSet_Selected</c> (<c>ES1XGO 0009e5b8</c>); the base game's stock ignores it.</param>
+	public Es1WeaponStock(bool expansion, short battleSet) {
+		IsExpansion = expansion;
+		Slots = Enumerable.Range(0, expansion ? ExpansionSlotCount : SlotCount).Select(_ => new List<short>()).ToArray();
+		SlotsInUse = SlotCount;
+		SetBattleSet(battleSet);
+	}
+
+	/// <summary>Whether the stock is the expansion's.</summary>
+	public bool IsExpansion { get; }
+
+	/// <summary>Per stack, its words from the head: the base game's 17, the expansion's 22.</summary>
+	public List<short>[] Slots { get; }
+
+	/// <summary>
+	/// The slots in use, which <see cref="ToFile"/> writes and below which <see cref="CountIn"/> counts: the base game's
+	/// <c>+0</c>, 17; the expansion's <c>+0</c>, which <see cref="SetBattleSet"/> sets.
+	/// </summary>
+	public short SlotsInUse { get; private set; }
+
+	/// <summary>
+	/// The expansion's <c>Inventory_SetBattleSetCount</c> (<c>ES1XGO 00026b0c</c>), which <c>Inventory_Ctor</c> calls and
+	/// <c>Inventory_ResizeAll</c> (<c>00026a78</c>) calls on each stock after every change of the battle set:
+	/// <see cref="SlotsInUse"/> 17 for battle set 0 and 22 for any other, the stacks left as they are. Nothing for a base
+	/// game's stock, which has no such function.
+	/// </summary>
+	/// <param name="battleSet"><c>BattleSet_Selected</c> (<c>ES1XGO 0009e5b8</c>).</param>
+	public void SetBattleSet(short battleSet) {
+		if (IsExpansion) {
+			SlotsInUse = battleSet == 0 ? (short)SlotCount : (short)ExpansionSlotCount;
+		}
+	}
 
 	/// <summary>
 	/// <c>Inventory_Read</c> (<c>00027e3c</c>) of a file: every stack emptied with <c>WordStack_Clear</c>
 	/// (<see cref="ClearStack"/>), then each record's words pushed onto its slot's stack in file order, so the last is the
-	/// head. Retail pushes with no bounds test on the slot; a record outside the 17 is dropped here, an engine guard.
-	/// <c>Inventory_TraceSlots</c>, before and after, calls a function that does nothing.
+	/// head. The expansion's (<c>ES1XGO 00026c70</c>) empties all 22 stacks and pushes through <see cref="Add"/>, so a
+	/// record of a slot from 14 to 16 pushes nothing. Retail pushes with no bounds test on the slot; a record outside the
+	/// stacks is dropped here, an engine guard. <c>Inventory_TraceSlots</c>, before and after, calls a function that does
+	/// nothing.
 	/// </summary>
 	/// <param name="file">The inventory file.</param>
 	public void Read(Es1Inventory file) {
@@ -291,51 +343,60 @@ public class Es1WeaponStock {
 		}
 
 		foreach (var record in file.Records) {
-			if (record.Slot is >= 0 and < SlotCount) {
-				foreach (short value in record.Values) {
-					Slots[record.Slot].Insert(0, value);
-				}
+			foreach (short value in record.Values) {
+				Add(record.Slot, value);
 			}
 		}
 	}
 
 	/// <summary>
-	/// <c>Inventory_Write</c> (<c>00027f88</c>)'s file: the slot count of records, every slot in order with its words from
-	/// the head (<c>WordStack_Write</c>, <c>00040ca2</c>), so a write read back reverses each slot's words.
+	/// <c>Inventory_Write</c> (<c>00027f88</c>, the expansion's <c>ES1XGO 00026d80</c>)'s file: <see cref="SlotsInUse"/>
+	/// records, each slot below it in order with its words from the head (<c>WordStack_Write</c>, <c>00040ca2</c>), so a
+	/// write read back reverses each slot's words.
 	/// </summary>
 	public Es1Inventory ToFile() => new() {
-		Records = Slots.Select((stack, slot) => new Es1InventoryRecord { Slot = (short)slot, Values = stack.ToArray() }).ToArray(),
+		Records = Slots.Take(SlotsInUse).Select((stack, slot) => new Es1InventoryRecord { Slot = (short)slot, Values = stack.ToArray() }).ToArray(),
 	};
 
 	/// <summary>
 	/// <c>Inventory_Add</c> (<c>00028311</c>)(stock, &amp;<i>value</i>, <i>slot</i>): the word pushed
-	/// onto the slot's stack, its new head (<c>WordStack_Push</c>, <c>00040ba6</c>). Retail pushes with no bounds test on the
-	/// slot; a slot outside the 17 is dropped here, an engine guard.
+	/// onto the slot's stack, its new head (<c>WordStack_Push</c>, <c>00040ba6</c>). The expansion's
+	/// (<c>ES1XGO 00027138</c>) pushes nothing onto the slots 14 to 16. Retail pushes with no bounds test on the slot; a
+	/// slot outside the stacks is dropped here, an engine guard.
 	/// </summary>
 	/// <param name="slot">The slot.</param>
 	/// <param name="value">The word pushed.</param>
 	public void Add(short slot, short value) {
-		if (slot is >= 0 and < SlotCount) {
+		if (IsExpansion && slot is >= FirstRefusedSlot and <= LastRefusedSlot) {
+			return;
+		}
+
+		if (slot >= 0 && slot < Slots.Length) {
 			Slots[slot].Insert(0, value);
 		}
 	}
 
 	/// <summary>
-	/// <c>Inventory_SlotCount</c> (<c>000282eb</c>)(stock, <i>slot</i>): the count word of the slot's stack.
-	/// Retail reads with no bounds test; a slot outside the 17 counts 0 here, an engine guard.
+	/// <c>Inventory_SlotCount</c> (<c>000282eb</c>)(stock, <i>slot</i>): the count word of the slot's stack. The
+	/// expansion's (<c>ES1XGO 00027100</c>) answers 0 for a slot not below <see cref="SlotsInUse"/>. Retail reads with no
+	/// bounds test below; a slot below 0, or past the base game's 17, counts 0 here, an engine guard.
 	/// </summary>
 	/// <param name="slot">The slot.</param>
-	public short CountIn(short slot) => slot is >= 0 and < SlotCount ? (short)Slots[slot].Count : (short)0;
+	public short CountIn(short slot) => slot >= 0 && slot < SlotsInUse ? StackCount(slot) : (short)0;
+
+	/// <summary>The count of a stack, read with no test of <see cref="SlotsInUse"/>; 0 for one outside the stacks, an engine guard.</summary>
+	private short StackCount(short slot) => slot >= 0 && slot < Slots.Length ? (short)Slots[slot].Count : (short)0;
 
 	/// <summary>
-	/// <c>Inventory_Take</c> (<c>0002833f</c>)(stock, <i>slot</i>): <c>WordStack_Pop</c> (<c>00040bfd</c>) of
-	/// the slot's stack, −1 for an empty stack and otherwise its head, unlinked (docs/es1/shell/arming.md#fitting-a-weapon).
-	/// Retail pops with no bounds test on the slot; a slot outside the 17 answers −1 here, an engine guard.
+	/// <c>Inventory_Take</c> (<c>0002833f</c>, the expansion's <c>ES1XGO 00027170</c>)(stock, <i>slot</i>):
+	/// <c>WordStack_Pop</c> (<c>00040bfd</c>) of the slot's stack, −1 for an empty stack and otherwise its head, unlinked
+	/// (docs/es1/shell/arming.md#fitting-a-weapon). Retail pops with no bounds test on the slot, the expansion's with no test
+	/// of <see cref="SlotsInUse"/>; a slot outside the stacks answers −1 here, an engine guard.
 	/// <c>Inventory_TraceSlots</c>, after the pop, calls a function that does nothing.
 	/// </summary>
 	/// <param name="slot">The slot.</param>
 	public short Take(short slot) {
-		if (slot is < 0 or >= SlotCount || Slots[slot].Count == 0) {
+		if (slot < 0 || slot >= Slots.Length || Slots[slot].Count == 0) {
 			return -1;
 		}
 
@@ -345,12 +406,12 @@ public class Es1WeaponStock {
 	}
 
 	/// <summary>
-	/// <c>Inventory_FormatCounts</c> (<c>00028242</c>)(stock, <i>lines</i>) (docs/es1/shell/arming.md#the-weapon-list):
-	/// nothing in <c>Shell_Mode</c> 0; otherwise, for each line before the first null one
-	/// that starts with <c>[</c>, the first two characters of <c>%2d</c> (<c>0008086d</c>) of the count of the slot
-	/// the weapon-at-list-position lookup gives for the line's index (<c>Arming_WeaponAtListPosition</c>,
-	/// <c>0003714e</c>), written over the line's characters 1 and 2 in place. Retail writes past the end of a line shorter
-	/// than three characters; such a line is lengthened here, an engine guard.
+	/// <c>Inventory_FormatCounts</c> (<c>00028242</c>, the expansion's <c>ES1XGO 00027054</c>)(stock, <i>lines</i>)
+	/// (docs/es1/shell/arming.md#the-weapon-list): nothing in <c>Shell_Mode</c> 0; otherwise, for each line before the
+	/// first null one that starts with <c>[</c>, the first two characters of <c>%2d</c> (<c>0008086d</c>) of the count word
+	/// of the stack the weapon-at-list-position lookup gives for the line's index (<c>Arming_WeaponAtListPosition</c>,
+	/// <c>0003714e</c>), read with no test of <see cref="SlotsInUse"/>, written over the line's characters 1 and 2 in place.
+	/// Retail writes past the end of a line shorter than three characters; such a line is lengthened here, an engine guard.
 	/// </summary>
 	/// <param name="shellMode">The shell's mode.</param>
 	/// <param name="lines">The list's lines, edited in place.</param>
@@ -365,7 +426,7 @@ public class Es1WeaponStock {
 				continue;
 			}
 
-			string count = CountIn(weaponAtListPosition(i)).ToString(System.Globalization.CultureInfo.InvariantCulture).PadLeft(2);
+			string count = StackCount(weaponAtListPosition(i)).ToString(System.Globalization.CultureInfo.InvariantCulture).PadLeft(2);
 			lines[i] = string.Concat("[", count.AsSpan(0, 2), line.Length > 3 ? line.AsSpan(3) : ReadOnlySpan<char>.Empty);
 		}
 	}

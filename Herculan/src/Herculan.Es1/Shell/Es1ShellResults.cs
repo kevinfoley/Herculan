@@ -39,6 +39,9 @@ public sealed class Es1ShellResults {
 	/// </summary>
 	public short LostPilots { get; internal set; }
 
+	/// <summary>The word the expansion's <see cref="Process"/> pushes for every pair of <c>data\results.dat</c>.</summary>
+	private const short ExpansionPairValue = 100;
+
 	/// <summary>The career record's word <c>+4</c> after each career mission, the service bay after one (docs/es1/shell/between-missions.md#the-careers-screen).</summary>
 	private const short AfterMissionScreen = 1710;
 
@@ -49,8 +52,9 @@ public sealed class Es1ShellResults {
 	/// <c>SingleMission_RestoreRecord</c> (<c>00014fd6</c>): <c>car\sm_play.gam</c> into the record and
 	/// <c>car\sm_play.mec</c> into the hangar (<see cref="RestoreRecord"/>);</item>
 	/// <item><c>data\results.dat</c>: the outcome, the salvage, the pair count and the pairs, each pair (<i>a</i>, <i>b</i>)
-	/// in mode 1 pushing <i>b</i> onto slot <i>a</i> of the roster's stock 0 (<see cref="Es1WeaponStock.Add"/>), then
-	/// <see cref="ReadPilotResults"/> on <c>CareerRecord_Current</c>'s record;</item>
+	/// in mode 1 pushing <i>b</i> onto slot <i>a</i> of the roster's stock 0 (<see cref="Es1WeaponStock.Add"/>), where the
+	/// expansion's (<c>ES1XGO 00036278</c>) pushes a 100 and drops <i>b</i>, then <see cref="ReadPilotResults"/> on
+	/// <c>CareerRecord_Current</c>'s record;</item>
 	/// <item><c>data\mission.var</c> whole into the flags, and flag 0 set to the outcome;</item>
 	/// <item>in mode 1 <see cref="FinishCareerMission"/>; otherwise <c>CareerRecord_CountLostPilots</c>
 	/// (<see cref="Es1CareerRecord.CountLostPilots"/>) of <c>CareerRecord_Current</c>'s record added to
@@ -82,7 +86,7 @@ public sealed class Es1ShellResults {
 		for (int i = 0; i < Pairs.Length; i++) {
 			Pairs[i] = (results.Int16(), results.Int16());
 			if (mission.Mode == 1) {
-				mission.Roster.Stocks[0].Add(Pairs[i].Slot, Pairs[i].Value);
+				mission.Roster.Stocks[0].Add(Pairs[i].Slot, data.Build.IsExpansion ? ExpansionPairValue : Pairs[i].Value);
 			}
 		}
 

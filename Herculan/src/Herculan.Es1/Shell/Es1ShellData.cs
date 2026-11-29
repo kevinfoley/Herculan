@@ -274,17 +274,34 @@ public sealed class Es1ShellData {
 	/// The expansion's <c>00020084</c>, run after every change of <see cref="SelectedBattleSet"/>: the current careers log
 	/// from <c>0002005c</c>, which <see cref="CareerLog"/> reads from the word itself, then <c>00014280</c>, which sets
 	/// <see cref="CampaignWords"/> to <see cref="BaseCampaignWords"/> for the word 0 and to
-	/// <see cref="ExpansionCampaignWords"/> for any other. The base game has none, and its table never changes.
-	/// <para>PLACEHOLDER: its last call, <c>Inventory_ResizeAll</c> (<c>ES1XGO 00026a78</c>), which sets each of the 41 weapon
-	/// stocks' slot count to 17 for battle set 0 and 22 for any other and leaves the slots <c>Inventory_Ctor</c>
-	/// (<c>00026b34</c>) allocated at the start-up for the battle set then, is module 2 part C's
-	/// (docs/herculan/plan-es1-expansion.md#modules).</para>
+	/// <see cref="ExpansionCampaignWords"/> for any other; and <c>Inventory_ResizeAll</c> (<c>00026a78</c>), which sets each
+	/// of the 41 <see cref="Stocks"/>' slots in use for the word (<see cref="Es1WeaponStock.SetBattleSet"/>). The base game
+	/// has none, and its table never changes.
 	/// </summary>
 	public void SelectBattleSetTables() {
 		if (Build.IsExpansion) {
 			CampaignWords = SelectedBattleSet == 0 ? BaseCampaignWords : ExpansionCampaignWords;
+			foreach (var stock in Stocks) {
+				stock.SetBattleSet(SelectedBattleSet);
+			}
 		}
 	}
+
+	/// <summary>The weapon stocks, one per career record (<see cref="Es1CareerFile.RecordCount"/>).</summary>
+	private const int StockCount = Es1CareerFile.RecordCount;
+
+	/// <summary>
+	/// The 41 weapon stocks the dwords from <c>000aad62</c> point to (the expansion's from <c>ES1XGO 0009e5ba</c>), one per
+	/// roster record (<see cref="Es1CareerRoster.Stocks"/>), the base game's or the expansion's as the build's. Retail's
+	/// dwords are 0 until <see cref="Load"/>'s <c>Inventory_AllocAll</c>; here the stocks are empty ones from the start.
+	/// </summary>
+	public Es1WeaponStock[] Stocks { get; private set; } = [];
+
+	/// <summary>
+	/// <c>Inventory_AllocAll</c> (<c>00027c4c</c>, the expansion's <c>ES1XGO 00026a4c</c>): 41 empty stocks, the expansion's
+	/// with the slots in use of <see cref="SelectedBattleSet"/>.
+	/// </summary>
+	private void AllocStocks() => Stocks = [.. Enumerable.Range(0, StockCount).Select(_ => new Es1WeaponStock(Build.IsExpansion, SelectedBattleSet))];
 
 	/// <summary>
 	/// The next-campaign table <see cref="Es1BattleSet.PeekNextCampaign"/> and <see cref="Es1BattleSet.Advance"/> read: the
@@ -317,7 +334,9 @@ public sealed class Es1ShellData {
 			Console.Error.WriteLine("cfg\\filename.bin is missing or unreadable: the careers log is not loaded.");
 		}
 
-		return new Es1ShellData { FileNames = names, Tuning = tuning, Build = build };
+		var data = new Es1ShellData { FileNames = names, Tuning = tuning, Build = build };
+		data.AllocStocks();
+		return data;
 	}
 
 	/// <summary><c>ShellMap_LoadResources</c> (<c>000093b3</c>) into <see cref="MapResources"/> (<see cref="Es1ShellMapResources.Load"/>).</summary>
@@ -329,13 +348,13 @@ public sealed class Es1ShellData {
 	/// <see cref="SoundOption"/>, 2 into <see cref="RadioOption"/>, <see cref="DetailOption"/>; the 14 font slots; the generator seeded with <c>time()</c>
 	/// % 128 draws; <c>eng\watext.bin</c>; the value tables (<see cref="Es1RepairCosts.Load"/>); the careers log, with <see cref="SelectedEntry"/> from it; and
 	/// <c>BattleSet_Load</c> of the roster's battle set (<see cref="LoadBattleSet"/>), the roster's word <c>+5</c>, which is
-	/// 0 in the image and set by nothing before this load. <c>00027c4c</c>, which makes the 41 weapon stocks, follows; they
-	/// are the roster's here (<see cref="Es1CareerRoster.Stocks"/>).
+	/// 0 in the image and set by nothing before this load; then <c>Inventory_AllocAll</c>, the 41 weapon
+	/// <see cref="Stocks"/>.
 	/// <para>The expansion's <c>Shell_LoadData</c> (<c>ES1XGO 0001fd00</c>) also copies option 17 into
 	/// <see cref="SelectedBattleSet"/>; loads both careers logs, <see cref="CareersLogEntry"/> and
-	/// <see cref="BattleSetCareersLogEntry"/>, each log's selected line its current entry, 0 when that is negative; runs
-	/// <see cref="SelectBattleSetTables"/>; and loads the battle set <see cref="SelectedBattleSet"/> names, then the shell's
-	/// songs for it (<see cref="LoadBattleSetSongs"/>).</para>
+	/// <see cref="BattleSetCareersLogEntry"/>, each log's selected line its current entry, 0 when that is negative; makes
+	/// the stocks; runs <see cref="SelectBattleSetTables"/>; and loads the battle set <see cref="SelectedBattleSet"/> names,
+	/// then the shell's songs for it (<see cref="LoadBattleSetSongs"/>).</para>
 	/// </summary>
 	/// <param name="content">The game's content.</param>
 	/// <param name="preferences">The options.</param>
@@ -386,11 +405,13 @@ public sealed class Es1ShellData {
 		}
 
 		if (Build.IsExpansion) {
+			AllocStocks();
 			SelectBattleSetTables();
 			LoadBattleSet(content, SelectedBattleSet);
 			LoadBattleSetSongs();
 		} else {
 			LoadBattleSet(content, 0);
+			AllocStocks();
 		}
 	}
 

@@ -7,8 +7,8 @@ namespace Herculan.Es1.Shell;
 
 /// <summary>
 /// The roster <c>Career_Roster</c> (<c>0009b218</c>), the loaded career: its header and 41 career records, record 0 the
-/// career and records 1 to 40 its backups (docs/es1/shell/career.md#the-roster), with the 41 weapon stocks the dwords
-/// from <c>000aad62</c> point to and the globals of <c>career.cpp</c> the roster's functions keep, <c>Career_Salvage</c>,
+/// career and records 1 to 40 its backups (docs/es1/shell/career.md#the-roster), with the shell's 41 weapon stocks, one
+/// per record (<see cref="Stocks"/>), and the globals of <c>career.cpp</c> the roster's functions keep, <c>Career_Salvage</c>,
 /// the word <c>0007fcf8</c>, <c>Career_Loaded</c> and <c>Career_BackupLine</c>; and those functions, each citing its retail
 /// symbol, over the career's two files in the install's <c>car\</c> (docs/es1/shell/career.md#the-files). The class is
 /// this engine's bundle of those globals; every member is retail's.
@@ -70,8 +70,8 @@ public sealed class Es1CareerRoster {
 	/// <summary><c>+0x23</c>, the 41 records, zero in the image: the base game's, or the expansion's (<see cref="Es1ShellData.NewRecord"/>).</summary>
 	public Es1CareerRecord[] Records { get; }
 
-	/// <summary>The 41 weapon stocks the dwords from <c>000aad62</c> point to, one per record, which <c>00027c4c</c> makes empty at the start-up.</summary>
-	public Es1WeaponStock[] Stocks { get; } = Enumerable.Range(0, RecordCount).Select(_ => new Es1WeaponStock()).ToArray();
+	/// <inheritdoc cref="Es1ShellData.Stocks"/>
+	public Es1WeaponStock[] Stocks => _data.Stocks;
 
 	/// <summary><c>Career_Salvage</c> (<c>0007fcf0</c>), the career's salvage in kilograms.</summary>
 	public int Salvage { get; set; } = StartingSalvage;
