@@ -43,7 +43,9 @@ public sealed class Es1SystemRepairMenu : Es1Menu {
 	/// system internal and the item 0; the selected HERC's block copied over the window's
 	/// (<see cref="CopySelectedStatus"/>); <see cref="Es1RepairCosts.StepCost"/>
 	/// <see cref="Es1RepairCosts.UnitValueCost"/>(up, the item's condition, 0 for no HERC, the item, the system, the
-	/// chassis, −1 for no HERC); and <see cref="Allocated"/> 0.
+	/// chassis, −1 for no HERC); and <see cref="Allocated"/> 0. The expansion's (<c>ES1XGO 0002d590</c>), its
+	/// <c>SystemRepairMenu_Refresh</c> (<c>0002d99c</c>) and its − case (<c>0002df2a</c>) price at the chassis'
+	/// <c>cfg\herc_res.dat</c> index (<see cref="Es1ShellData.ChassisTableIndex"/>) in its place.
 	/// </summary>
 	public Es1SystemRepairMenu(Es1MenuContext context) : base(context) {
 		for (int word = 0; word < OpenedStatus.Length; word++) {
@@ -56,7 +58,7 @@ public sealed class Es1SystemRepairMenu : Es1Menu {
 		Item = 0;
 		CopySelectedStatus();
 		context.Data.RepairCosts.StepCost = (short)context.Data.RepairCosts.UnitValueCost(true, ItemCondition(), Item, SystemShown,
-			SelectedHerc?.Chassis ?? -1);
+			CostRow());
 		Allocated = 0;
 	}
 
@@ -203,7 +205,7 @@ public sealed class Es1SystemRepairMenu : Es1Menu {
 		var salvageList = FindList(Es1RepairMenu.SalvageList);
 		salvageList?.SetLines(Es1MenuBuild.NumberLines(data, salvage, Es1RepairMenu.SalvageList));
 		salvageList?.SelectLine(0);
-		costs.StepCost = (short)costs.UnitValueCost(true, ItemCondition(), Item, SystemShown, SelectedHerc?.Chassis ?? -1);
+		costs.StepCost = (short)costs.UnitValueCost(true, ItemCondition(), Item, SystemShown, CostRow());
 		var stepList = FindList(StepCostList);
 		stepList?.SetLines(Es1MenuBuild.NumberLines(data, costs.StepCost, StepCostList));
 		stepList?.SelectLine(0);
@@ -269,7 +271,7 @@ public sealed class Es1SystemRepairMenu : Es1Menu {
 		var status = FindList(StatusList);
 		short level = status?.GetValue() ?? 0;
 		short openedLevel = Es1RepairCosts.LevelForCondition(opened);
-		short chassis = SelectedHerc?.Chassis ?? -1;
+		short chassis = CostRow();
 		costs.StepCost = level == openedLevel || (level + 1 == openedLevel && current < FullCondition)
 			? (short)costs.UnitValueCost(true, opened, Item, SystemShown, chassis)
 			: (short)costs.UnitValueCost(false, current, Item, SystemShown, chassis);
@@ -374,6 +376,9 @@ public sealed class Es1SystemRepairMenu : Es1Menu {
 
 	/// <summary><c>Hangar_SelectedSlot</c>'s HERC, none for slot −1, an empty slot or no hangar.</summary>
 	private Es1HercRecord? SelectedHerc => Context.Mission.Hangar is { } hangar ? hangar.HercIn(hangar.SelectedSlot) : null;
+
+	/// <summary>The row <see cref="Es1RepairCosts.UnitValueCost"/> prices <see cref="SelectedHerc"/> at: its chassis' (<see cref="Es1ShellData.ChassisTableIndex"/>), −1 for none.</summary>
+	private short CostRow() => Context.Data.ChassisTableIndex(SelectedHerc?.Chassis ?? -1);
 
 	/// <summary><c>Herc_GetStatus</c>(the selected HERC, the item, the system), 0 for no HERC.</summary>
 	private short ItemCondition() => SelectedHerc is { } herc ? Es1HercDiagrams.GetStatus(herc, Item, SystemShown) : (short)0;

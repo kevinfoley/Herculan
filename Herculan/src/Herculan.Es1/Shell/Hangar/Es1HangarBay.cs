@@ -21,6 +21,19 @@ public sealed class Es1HangarBay {
 	/// <summary>The words <c>0007e700</c> + 2 × chassis: the script entry a HERC being built under 51% shows, chassis −1 reading the word before them, 0.</summary>
 	private static readonly short[] BuildingEntries = [22, 17, 20, 23, 20, 21, 18, 24];
 
+	/// <summary>
+	/// The expansion's words <c>ES1XGO 00076550</c> + 2 × the chassis' <c>cfg\herc_res.dat</c> index: each of
+	/// <see cref="BuildingEntries"/> one higher, as the expansion's <c>cfg\tm_files.dat</c> list 4000 holds a second
+	/// <c>FLIP2.TTM</c> at 17 before the welding scripts. Index −1 reads the word before them, 0; index 8, the APOCALYPSE's,
+	/// reads the low word of the dword after them, <c>00076560</c>, the pointer <c>000124d8</c> stores to the lists it reads
+	/// from <c>cfg\tm_files.dat</c>, an entry that depends on where the allocator put them. Here the APOCALYPSE gets no
+	/// building script, an engine choice (KNOWN_ISSUES_ES1.md).
+	/// </summary>
+	private static readonly short[] ExpansionBuildingEntries = [23, 18, 21, 24, 21, 22, 19, 25];
+
+	/// <summary>The expansion's index below which <see cref="AssignSlotScripts"/> treats a chassis as the base game's, 8.</summary>
+	private const short ExpansionBaseChassis = 8;
+
 	/// <summary>The build progress below which the bay adds the chassis' building script, <c>0x33</c>.</summary>
 	private const short BuildingBelow = 0x33;
 
@@ -127,21 +140,26 @@ public sealed class Es1HangarBay {
 	/// selected HERC is below 51% built the entry <see cref="BuildingEntries"/> names for its chassis, and the first page a
 	/// draw below 3; then the second page a draw below 5. Any other mode does nothing. Retail writes the page words of a
 	/// slot past the eight unchecked; such a slot's words are not kept here, an engine guard, its draws still made.
+	/// <para>The expansion's (<c>ES1XGO 000127b4</c>) tests the chassis' <c>cfg\herc_res.dat</c> index
+	/// (<see cref="Es1ShellData.ChassisTableIndex"/>): mode 0 sets the second page to 2 below index 8 and to 0 from it, after
+	/// the first page's draw; mode 2 draws the second page below 2 from index 8, and below 5 or 3 by the index below it;
+	/// mode 1 takes the entry from <see cref="ExpansionBuildingEntries"/> at the index.</para>
 	/// </summary>
 	/// <param name="slot">The hangar slot.</param>
 	/// <param name="mode">The mode, 0 to 2.</param>
 	public void AssignSlotScripts(short slot, short mode) {
+		bool expansion = _data.Build.IsExpansion;
 		switch (mode) {
 			case 0:
 				AssignSlot(slot, 6);
 				SetPage(FirstPages, slot, RandomBelow(5));
-				SetPage(SecondPages, slot, 2);
+				SetPage(SecondPages, slot, !expansion || SlotIndex(slot) < ExpansionBaseChassis ? (short)2 : (short)0);
 				break;
 			case 2:
 				AssignSlot(slot, (short)(slot + 9));
 				SetPage(FirstPages, slot, slot == 0 ? (short)(RandomBelow(2) + 3) : RandomBelow(5));
-				short chassis = Hangar?.HercIn(slot)?.Chassis ?? -1;
-				SetPage(SecondPages, slot, RandomBelow(chassis < 5 ? (short)5 : (short)3));
+				short chassis = SlotIndex(slot);
+				SetPage(SecondPages, slot, RandomBelow(expansion && chassis >= ExpansionBaseChassis ? (short)2 : chassis < 5 ? (short)5 : (short)3));
 				break;
 			case 1:
 				FreeSlot(slot);
@@ -151,8 +169,11 @@ public sealed class Es1HangarBay {
 				} else {
 					AssignSlot(slot, 7);
 					if (SelectedBuildProgress() < BuildingBelow) {
-						short type = SelectedHercType;
-						AssignSlot(slot, type >= 0 && type < BuildingEntries.Length ? BuildingEntries[type] : (short)0);
+						short type = _data.ChassisTableIndex(SelectedHercType);
+						short[] entries = expansion ? ExpansionBuildingEntries : BuildingEntries;
+						if (type < entries.Length) {
+							AssignSlot(slot, type >= 0 ? entries[type] : (short)0);
+						}
 					}
 
 					SetPage(FirstPages, slot, RandomBelow(3));
@@ -161,6 +182,8 @@ public sealed class Es1HangarBay {
 				SetPage(SecondPages, slot, RandomBelow(5));
 				break;
 		}
+
+		short SlotIndex(short bay) => _data.ChassisTableIndex(Hangar?.HercIn(bay)?.Chassis ?? -1);
 
 		static void SetPage(short[] pages, short slot, short page) {
 			if (slot >= 0 && slot < pages.Length) {

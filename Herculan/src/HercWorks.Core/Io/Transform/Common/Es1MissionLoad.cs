@@ -140,11 +140,15 @@ public sealed class Es1MissionLoad {
 	/// static record is, when null.</param>
 	/// <param name="battleSet">The expansion's <c>BattleSet_Selected</c> (<c>ES1XGO 0009e5b8</c>), which its
 	/// <c>Tech_Unlock</c> tests (<see cref="Es1EquipmentState.Unlock"/>); 0 for the base game's shell.</param>
+	/// <param name="resources">The expansion's <c>cfg\herc_res.dat</c> entries, which its squad build reads a chassis'
+	/// index and mount count from; null for the base game's shell, whose index is the chassis and whose mount counts are
+	/// <see cref="Es1HercRecord.MountCounts"/>.</param>
 	/// <exception cref="NotSupportedException">The mission is in the other layout, whose reader is Open; it sets a point's
 	/// sum flag, which no retail point does and the doc does not cover; or its squad has more than four members.</exception>
 	/// <exception cref="InvalidDataException">A squad member's ref names no mech record, or its type no chassis.</exception>
 	public static Es1MissionLoadResult Load(Es1MissionFile mission, Es1MissionParams missionParams, Es1HercList hangar,
-			Es1TechFile tech, Func<short, int> roll, Es1CareerRecord? record = null, short battleSet = 0) {
+			Es1TechFile tech, Func<short, int> roll, Es1CareerRecord? record = null, short battleSet = 0,
+			IReadOnlyList<Es1HercResourceRecord>? resources = null) {
 		var load = Begin(mission, roll);
 
 		// Step 4: the flags, mode 0's column. The draws are the load's first.
@@ -169,7 +173,7 @@ public sealed class Es1MissionLoad {
 
 		// Step 9, the squad build with its step 5, car\sm_play.mec; then step 10, PlayerMec_Write, whose
 		// CareerRecord_SaveCurrent writes the record to car\sm_play.gam as it stands after the player file.
-		var squad = new SquadBuild(load, members, hangar, tech, roll, record ?? new Es1CareerRecord(), battleSet);
+		var squad = new SquadBuild(load, members, hangar, tech, roll, record ?? new Es1CareerRecord(), battleSet, resources);
 		var player = WritePlayerMec(squad.Record, squad.Hangar, roll);
 		return new Es1MissionLoadResult(script, flags, player, squad.Record, squad.Hangar, squad.SavedHangar, members);
 	}
@@ -862,11 +866,13 @@ public sealed class Es1MissionLoad {
 	private sealed class SquadBuild {
 		private readonly Es1MissionLoad _load;
 		private readonly Func<short, int> _roll;
+		private readonly IReadOnlyList<Es1HercResourceRecord>? _resources;
 
 		public SquadBuild(Es1MissionLoad load, int members, Es1HercList hangar, Es1TechFile tech, Func<short, int> roll,
-				Es1CareerRecord record, short battleSet) {
+				Es1CareerRecord record, short battleSet, IReadOnlyList<Es1HercResourceRecord>? resources) {
 			_load = load;
 			_roll = roll;
+			_resources = resources;
 
 			// 1. Hangar_LoadFile with car\sm_init.dat.
 			Hangar = Es1Hangar.Read(hangar);
@@ -896,7 +902,9 @@ public sealed class Es1MissionLoad {
 
 		/// <summary>
 		/// Step 3 for each of the first group's members: an entry set up by <see cref="Es1PilotEntry.Init"/>,
-		/// filled, and copied over pilot entry <i>i</i> of the record.
+		/// filled, and copied over pilot entry <i>i</i> of the record. The player's slot is its mech record's chassis, which
+		/// picks that chassis' HERC of <c>sm_init.dat</c>; the expansion's (<c>ES1XGO 00032c30</c>) is the chassis'
+		/// <c>cfg\herc_res.dat</c> index (<see cref="ChassisIndex"/>), −1 for one the file lacks.
 		/// </summary>
 		/// <param name="members">The number of members.</param>
 		private void BuildMembers(int members) {
@@ -913,7 +921,7 @@ public sealed class Es1MissionLoad {
 				if (i == 0) {
 					entry.NameGroup = 0;
 					entry.Name = 0;
-					entry.Slot = mech[24];
+					entry.Slot = ChassisIndex(mech[24]);
 				} else {
 					entry.NameGroup = (short)(_roll(4) + 4 * (i - 1));
 					entry.Name = (short)_roll(3);
@@ -952,17 +960,50 @@ public sealed class Es1MissionLoad {
 		}
 
 		/// <summary>
-		/// A squadmate's new HERC: <c>Herc_Ctor</c> for chassis -1 (<see cref="Es1HercRecord.Create"/>), then the mech
-		/// record's chassis, that chassis' mount count, its weapons and mount words, its <c>0x62</c>, and
-		/// <c>Herc_SetAllStatus</c>(<i>h</i>, 100).
+		/// <c>HercResources_ChassisIndex</c> (<c>ES1XGO 000225cc</c>) over the expansion's entries: the first index whose
+		/// chassis is <paramref name="chassis"/>, or −1; the chassis itself for the base game's shell.
 		/// </summary>
-		private static Es1HercRecord NewHerc(short[] mech) {
-			short chassis = mech[24];
-			if (chassis < 0 || chassis >= Es1HercRecord.MountCounts.Length) {
-				throw new InvalidDataException($"A squadmate's mech type, {chassis}, is no chassis the table at 000803c8 covers.");
+		/// <param name="chassis">The chassis.</param>
+		private short ChassisIndex(short chassis) {
+			if (_resources == null) {
+				return chassis;
 			}
 
-			int mounts = Es1HercRecord.MountCounts[chassis];
+			for (short index = 0; index < _resources.Count; index++) {
+				if (_resources[index].Chassis == chassis) {
+					return index;
+				}
+			}
+
+			return -1;
+		}
+
+		/// <summary>
+		/// A squadmate's new HERC: <c>Herc_Ctor</c> for chassis -1 (<see cref="Es1HercRecord.Create"/>), then the mech
+		/// record's chassis, that chassis' mount count, its weapons and mount words, its <c>0x62</c>, and
+		/// <c>Herc_SetAllStatus</c>(<i>h</i>, 100). The expansion's (<c>ES1XGO 00032c30</c>) takes the mount count from the
+		/// chassis' <c>cfg\herc_res.dat</c> entry, <c>[00077f28]</c> at its index (<see cref="ChassisIndex"/>), with no test
+		/// of the index: for a chassis the file lacks it reads the word before the array, which is undefined. Here such a
+		/// chassis fails the load, as one past the base game's table does, an engine guard.
+		/// </summary>
+		private Es1HercRecord NewHerc(short[] mech) {
+			short chassis = mech[24];
+			int mounts;
+			if (_resources == null) {
+				if (chassis < 0 || chassis >= Es1HercRecord.MountCounts.Length) {
+					throw new InvalidDataException($"A squadmate's mech type, {chassis}, is no chassis the table at 000803c8 covers.");
+				}
+
+				mounts = Es1HercRecord.MountCounts[chassis];
+			} else {
+				short index = ChassisIndex(chassis);
+				if (index < 0) {
+					throw new InvalidDataException($"A squadmate's mech type, {chassis}, is no chassis cfg\\herc_res.dat holds.");
+				}
+
+				mounts = _resources[index].MountDrawOrder.Length;
+			}
+
 			var herc = Es1HercRecord.Create(-1);
 			herc.Chassis = chassis;
 			herc.Weapons = mech[25..(25 + mounts)];

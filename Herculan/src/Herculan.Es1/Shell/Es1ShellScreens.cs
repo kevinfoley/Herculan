@@ -1392,11 +1392,12 @@ public sealed class Es1ShellScreens {
 				// 0003f196 and REPAIR's 0003f3e8: an ArmingMenu or a RepairMenu made the current menu; the dword 0007fce4 set to
 				// the HERC diagrams' areas 0008003c, so a press outside the window posts 1702 (Es1ShellMouse); and with no HERC
 				// selected (its chassis −1), Hangar_SelectNext(0) and the pilot of the slot's HERC made CareerRecord_Current's
-				// current pilot.
+				// current pilot. The expansion's (ES1XGO 0003b69b, 0003b854) set 00077c20 to the areas 00077f04 and test the
+				// chassis' cfg\herc_res.dat index for −1 (Es1ShellData.ChassisTableIndex).
 				if (_menuContext != null) {
 					CurrentMenu = target == Es1RepairMenu.Screen ? new Es1RepairMenu(_menuContext) : new Es1ArmingMenu(_menuContext);
 					Globals.HangarAreas = _menuContext.Data.HercDiagrams.Art;
-					if (Bay is { } bay && bay.SelectedHercType == -1) {
+					if (Bay is { } bay && _menuContext.Data.ChassisTableIndex(bay.SelectedHercType) == -1) {
 						foreach (var wait in bay.SelectNext(0)) {
 							yield return wait;
 						}

@@ -116,7 +116,8 @@ public sealed class Es1RepairMenu : Es1Menu {
 	/// <c>RepairMenu_RefreshHerc</c> (<c>0002ee70</c>)(menu): the pilot of the selected slot's HERC made
 	/// <c>CareerRecord_Current</c>'s current pilot (<see cref="Es1CareerRecord.SelectPilot"/> of
 	/// <see cref="Es1CareerRecord.FindPilotBySlot"/>); PILOT selects <see cref="Es1ArmingMenu.PilotLine"/>(the roster's
-	/// current record, that entry), HERC TYPE the HERC's chassis, −1 for none, and CONDITION
+	/// current record, that entry), HERC TYPE the HERC's chassis, −1 for none, in the expansion's (<c>ES1XGO 0002d2c0</c>)
+	/// its <c>cfg\herc_res.dat</c> index (<see cref="Es1ShellData.ChassisTableIndex"/>), and CONDITION
 	/// <see cref="Es1RepairCosts.LevelForCondition"/> of its overall condition, 0 for none, each with slot <c>+0x24</c>;
 	/// then <see cref="RefreshSalvage"/>. With no record or no hangar the pilot is not selected, engine guards.
 	/// </summary>
@@ -131,7 +132,7 @@ public sealed class Es1RepairMenu : Es1Menu {
 		}
 
 		FindList(Es1ArmingMenu.PilotList)?.SelectLine(Es1ArmingMenu.PilotLine(mission.Roster.CurrentRecord, entry));
-		FindList(Es1ArmingMenu.ChassisList)?.SelectLine(hangar?.HercIn(slot)?.Chassis ?? -1);
+		FindList(Es1ArmingMenu.ChassisList)?.SelectLine(Context.Data.ChassisTableIndex(hangar?.HercIn(slot)?.Chassis ?? -1));
 		FindList(LevelList)?.SelectLine(SelectedLevel());
 		RefreshSalvage();
 	}

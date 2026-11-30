@@ -272,6 +272,21 @@
       }
     },
     {
+      "address": "000127b4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HangarBay_AssignSlotScripts",
+      "description": "(slot, mode): ES1GO's HangarBay_AssignSlotScripts (000120f9) with its page words at 0009dff6 and 0009e008 and its chassis tests on HercResources_ChassisIndex (000225cc) of the slot's HERC's chassis: mode 0 sets the second page to 2 below index 8 and 0 from it; mode 2 draws the second page below 2 from index 8, and below 5 (index under 5) or 3 below it; mode 1 takes the building script entry from the words 00076550 at the index (23, 18, 21, 24, 21, 22, 19, 25), index 8 reading the low word of the pointer 00076560.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "000127b4+666",
+        "sha1": "3d8897fc5c8e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00012e1c",
       "binary": "ES1XGO",
       "type": "function",
@@ -535,8 +550,14 @@
       "type": "function",
       "confidence": "high",
       "name": "PilotLinesHotspot_Draw",
-      "description": "ES1GO's PilotLinesHotspot_Draw (00017b4a) with the ranks from line 0xae and UNASSIGNED 0xb3; the chassis still from 0x1b.",
-      "source": "Herculan/docs/herculan/plan-es1-expansion.md#modules (module 2 part B); ES1XGO disassembly at 00018688"
+      "description": "ES1GO's PilotLinesHotspot_Draw (00017b4a) with the ranks from line 0xae and UNASSIGNED 0xb3; the chassis line 0x1b + HercResources_ChassisIndex (000225cc) of the slot's HERC's chassis, so 0x23 APOCALYPSE for the APOCALYPSE.",
+      "source": "Herculan/docs/herculan/plan-es1-expansion.md#modules (module 2 part B); ES1XGO disassembly at 00018688",
+      "verified": {
+        "bytes": "00018688+473",
+        "sha1": "689eea1506e8",
+        "scope": "body",
+        "via": "decompile"
+      }
     },
     {
       "address": "000188f4",
@@ -1673,6 +1694,36 @@
       }
     },
     {
+      "address": "0002b500",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "CrewAssignMenu_UndoSwap",
+      "description": "(menu): ES1GO's CrewAssignMenu_UndoSwap (0002ca5a), the swapped entry's tile set to HercResources_ChassisIndex (000225cc) of its HERC's chassis.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "0002b500+429",
+        "sha1": "f38543b7b259",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0002b6b0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "CrewAssignMenu_AssignSelectedSlot",
+      "description": "(menu): ES1GO's CrewAssignMenu_AssignSelectedSlot (0002cc21), each tile set to HercResources_ChassisIndex (000225cc) of its HERC's chassis.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "0002b6b0+691",
+        "sha1": "5432051ca48f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0002bef8",
       "binary": "ES1XGO",
       "type": "function",
@@ -1695,6 +1746,84 @@
       "name": "Arming_DrawMissileInfo",
       "description": "ES1GO's Arming_DrawMissileInfo (0002dacf) at the expansion's lines: 0x129 + type at (l + 30, t + 6) and 0x12e + type at (l + 35, t + 15).",
       "source": "Herculan/docs/herculan/plan-es1-expansion.md#modules (module 2 part B); ES1XGO disassembly at 0002c2a0"
+    },
+    {
+      "address": "0002c810",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Arming_SelectWeapon",
+      "description": "(menu, position): ES1GO's Arming_SelectWeapon (0002e157), passing Arming_BuildWeaponList (000342d0) HercResources_ChassisIndex (000225cc) of the selected HERC's chassis.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "0002c810+707",
+        "sha1": "e94c181c84cf",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0002cb7c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "ArmingMenu_OnMessage",
+      "description": "(menu, message): ES1GO's ArmingMenu_OnMessage (0002e54c), eleven ids at 00078884, cases at 000788b0; its HERCS cases 2004 (0002cc9c) and 2003 (0002cdc1) select HercResources_ChassisIndex (000225cc) of the selected HERC's chassis in list 1903. The other cases were not read.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file"
+    },
+    {
+      "address": "0002d2c0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "RepairMenu_RefreshHerc",
+      "description": "(menu): ES1GO's RepairMenu_RefreshHerc (0002ee70), list 1903 selecting HercResources_ChassisIndex (000225cc) of the selected HERC's chassis.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "0002d2c0+357",
+        "sha1": "b543fadbb8d0",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0002d590",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "SystemRepairMenu_Ctor",
+      "description": "(menu): ES1GO's SystemRepairMenu_Ctor (0002f1aa), pricing the step with Repair_UnitValueCost (00035f0c) at HercResources_ChassisIndex (000225cc) of the selected HERC's chassis.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "0002d590+528",
+        "sha1": "3a3d6cce35f0",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0002d99c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "SystemRepairMenu_Refresh",
+      "description": "(menu): ES1GO's SystemRepairMenu_Refresh (0002f680), pricing the step with Repair_UnitValueCost (00035f0c) at HercResources_ChassisIndex (000225cc) of the selected HERC's chassis.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "0002d99c+499",
+        "sha1": "a3c3d806ff98",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0002db90",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "SystemRepairMenu_OnMessage",
+      "description": "(menu, message): ES1GO's SystemRepairMenu_OnMessage (0002f8d4), ten ids at 00078938, cases at 00078960; its - case 107 (0002df2a) prices with Repair_UnitValueCost (00035f0c) at HercResources_ChassisIndex (000225cc) of the selected HERC's chassis. The other cases were not read.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file"
     },
     {
       "address": "0002ec94",
@@ -1967,6 +2096,51 @@
         "sha1": "e431632d6942",
         "scope": "body",
         "via": "both"
+      }
+    },
+    {
+      "address": "00035f0c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Repair_UnitValueCost",
+      "description": "(up, condition, index, kind, chassis): ES1GO's Repair_UnitValueCost (00038bb9) over the rows 0009348c and the weapon values 0009e80c, first taking a chassis of 16 as 8.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "00035f0c+145",
+        "sha1": "a02184c0c2e5",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00035fa0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Repair_HercCost",
+      "description": "(target, herc): ES1GO's Repair_HercCost (00038c50) over the rows 0009348c and the weapon values 0009e80c, reading the row of the HERC's chassis word with 16 taken as 8.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "00035fa0+296",
+        "sha1": "3697374d8171",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000360c8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Herc_FrameValue",
+      "description": "(herc): ES1GO's Herc_FrameValue (00038d6c) over the rows 0009348c, reading the row of the HERC's chassis word with 16 taken as 8.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "000360c8+206",
+        "sha1": "e1f233f1b491",
+        "scope": "body",
+        "via": "decompile"
       }
     },
     {

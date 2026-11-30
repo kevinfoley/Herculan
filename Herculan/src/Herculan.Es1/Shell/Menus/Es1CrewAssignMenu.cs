@@ -340,8 +340,12 @@ public sealed class Es1CrewAssignMenu : Es1Menu {
 		MarkHotspot(window, tile);
 	}
 
-	/// <summary>The chassis of the HERC in <paramref name="slot"/>, its word <c>+0</c>; −1 for −1 or an empty slot.</summary>
-	private static short Chassis(Es1Hangar hangar, short slot) => hangar.HercIn(slot)?.Chassis ?? -1;
+	/// <summary>
+	/// The chassis of the HERC in <paramref name="slot"/>, its word <c>+0</c>, −1 for −1 or an empty slot: the frame a tile
+	/// is set to. The expansion's <see cref="AssignSelectedSlot"/> (<c>ES1XGO 0002b6b0</c>) and <see cref="UndoSwap"/>
+	/// (<c>0002b500</c>) set it to the chassis' <c>cfg\herc_res.dat</c> index (<see cref="Es1ShellData.ChassisTableIndex"/>).
+	/// </summary>
+	private short Chassis(Es1Hangar hangar, short slot) => Context.Data.ChassisTableIndex(hangar.HercIn(slot)?.Chassis ?? -1);
 
 	/// <summary>
 	/// The tile <c>DUIWindow_FindEnabledControlById</c> finds for <paramref name="id"/>, whose slots the functions call.
@@ -441,7 +445,9 @@ public sealed class Es1CrewAssignMenu : Es1Menu {
 	/// <c>+0xd</c>; for a slot <c>+8</c> of −1 line <c>0xa6</c> and <see cref="NoStatus"/>, otherwise line <c>0x1b</c> + the
 	/// chassis of the slot's HERC (−1 for an empty slot) and <c>%d%%</c> (<c>0007ed69</c>) of its
 	/// <c>Herc_OverallCondition</c>, 0 for an empty slot. Retail reads an entry past the four unchecked, and draws through
-	/// a null name; either draws nothing here, engine guards.
+	/// a null name; either draws nothing here, engine guards. The expansion's (<c>ES1XGO 00018688</c>) takes the chassis
+	/// line by the chassis' <c>cfg\herc_res.dat</c> index (<see cref="Es1ShellData.ChassisTableIndex"/>), so line
+	/// <c>0x23</c>, APOCALYPSE, for the APOCALYPSE.
 	/// </summary>
 	/// <param name="context">The menu context.</param>
 	/// <param name="render">The render context drawn through.</param>
@@ -474,7 +480,7 @@ public sealed class Es1CrewAssignMenu : Es1Menu {
 			status = NoStatus;
 		} else {
 			var herc = mission.Hangar?.HercIn(pilot.Slot);
-			render.DrawString(font, Line(data, ChassisLines + (herc?.Chassis ?? -1)), x, y);
+			render.DrawString(font, Line(data, ChassisLines + data.ChassisTableIndex(herc?.Chassis ?? -1)), x, y);
 			status = string.Create(CultureInfo.InvariantCulture, $"{herc?.OverallCondition() ?? 0}%");
 		}
 

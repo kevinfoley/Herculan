@@ -68,13 +68,25 @@ public static class Es1SingleMission {
 	/// <param name="shell">The shell's content.</param>
 	/// <param name="missionName">The mission's name.</param>
 	/// <param name="random">The shell's generator.</param>
-	/// <param name="build">The build the install runs, whose record the load sets up in battle set 0.</param>
+	/// <param name="build">The build the install runs, whose record the load sets up in battle set 0, with the expansion's
+	/// <c>cfg\herc_res.dat</c> entries.</param>
 	/// <param name="error">The reason it failed, or null.</param>
 	public static Es1MissionLoadResult? Start(string installRoot, GameContent shell, string missionName,
 			Es1ShellRandom random, Install.Es1Build build, out string? error) {
 		string prefsPath = Es1MissionFiles.DataPath(installRoot, "prefs.cfg");
 		var missionParams = Es1MissionParams.FromPrefs(File.Exists(prefsPath) ? File.ReadAllBytes(prefsPath) : null);
-		return Start(installRoot, shell, missionName, missionParams, random, new Es1CareerRecord(build.IsExpansion), CarFolder, 0, out error);
+		IReadOnlyList<Es1HercResourceRecord>? resources = null;
+		if (build.IsExpansion) {
+			if (shell.Read("cfg", "HERC_RES.DAT") is not { } bytes || new Es1HercResourcesTransformer().Parse(bytes) is not { } file) {
+				error = "cfg\\herc_res.dat is missing or unreadable.";
+				return null;
+			}
+
+			resources = file.Chassis;
+		}
+
+		return Start(installRoot, shell, missionName, missionParams, random, new Es1CareerRecord(build.IsExpansion), CarFolder, 0,
+			resources, out error);
 	}
 
 	/// <summary>
@@ -93,10 +105,12 @@ public static class Es1SingleMission {
 	/// <param name="folder">The battle set's career folder (<see cref="Es1ShellData.CareerFolder"/>).</param>
 	/// <param name="battleSet">The expansion's battle set (<see cref="Es1ShellData.SelectedBattleSet"/>), which its
 	/// <c>Tech_Unlock</c> tests; 0 for the base game's shell.</param>
+	/// <param name="resources">The expansion's <c>cfg\herc_res.dat</c> entries (<see cref="Hangar.Es1HercArt.Entries"/>);
+	/// null for the base game's shell.</param>
 	/// <param name="error">The reason it failed, or null.</param>
 	public static Es1MissionLoadResult? Start(string installRoot, GameContent shell, string missionName,
 			Es1MissionParams missionParams, Es1ShellRandom random, Es1CareerRecord? record, string folder, short battleSet,
-			out string? error) {
+			IReadOnlyList<Es1HercResourceRecord>? resources, out string? error) {
 		string fileName = MissionFileName(missionName);
 		if (ReadMission(installRoot, shell, missionName, out error) is not { } mission) {
 			return null;
@@ -116,7 +130,7 @@ public static class Es1SingleMission {
 
 		Es1MissionLoadResult result;
 		try {
-			result = Es1MissionLoad.Load(mission, missionParams, hangar, tech, random.Below, record, battleSet);
+			result = Es1MissionLoad.Load(mission, missionParams, hangar, tech, random.Below, record, battleSet, resources);
 		} catch (Exception ex) when (ex is NotSupportedException or InvalidDataException) {
 			error = $"Cannot load {fileName}: {ex.Message}";
 			return null;

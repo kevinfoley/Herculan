@@ -284,7 +284,8 @@ public static class Es1MenuBuild {
 	/// <see cref="Es1ShellData.MissionParams"/>; the career list 1202 <see cref="Es1ShellData.SelectedEntry"/>
 	/// (<c>0003ab5f</c>); the backup list 1223 <c>Career_BackupLine</c> (<see cref="Es1CareerRoster.BackupLine"/>,
 	/// <c>0003abf0</c>); HERC's readout 1903 (<c>0003aa57</c>) the chassis of <c>Hangar_SelectedSlot</c>'s HERC, −1 for
-	/// none, and PILOT's 1904 (<c>0003aac4</c>) <see cref="Es1ArmingMenu.PilotLine"/>(<c>CareerRecord_Current</c>, its
+	/// none, in the expansion (<c>ES1XGO 000377be</c>) its <c>cfg\herc_res.dat</c> index
+	/// (<see cref="Es1ShellData.ChassisTableIndex"/>), and PILOT's 1904 (<c>0003aac4</c>) <see cref="Es1ArmingMenu.PilotLine"/>(<c>CareerRecord_Current</c>, its
 	/// current pilot <c>+0x12</c>), each with the alignment 2 unless <paramref name="number"/> is 1800 or 1820; REPAIR's
 	/// CONDITION 1905 (<c>0003ab09</c>) <see cref="Es1RepairCosts.LevelForCondition"/> of the selected HERC's overall
 	/// condition, of 0 for none, and the number lists 1907, 1923, 1906 and 1927 (<c>0003ab50</c>, where 1905's case goes
@@ -322,7 +323,7 @@ public static class Es1MenuBuild {
 			selected = context.Mission.Roster.BackupLine;
 		} else if (record.Id == Es1ArmingMenu.ChassisList) {
 			var hangar = context.Mission.Hangar;
-			selected = hangar?.HercIn(hangar.SelectedSlot)?.Chassis ?? -1;
+			selected = context.Data.ChassisTableIndex(hangar?.HercIn(hangar.SelectedSlot)?.Chassis ?? -1);
 			alignment = arming ? 0 : CenteredReadout;
 		} else if (record.Id == Es1ArmingMenu.PilotList) {
 			var current = context.Mission.CurrentRecord;
@@ -356,7 +357,8 @@ public static class Es1MenuBuild {
 	/// word is −1, or for the ten ids at <c>00081ab8</c> (targets at <c>00081ae0</c>, in bytes Ghidra left undefined) set by
 	/// their own code: 1611 (<c>0003ac98</c>) 0; 1615 to 1618 (<c>0003aca6</c>) the chassis, word <c>+0</c>, of the
 	/// HERC in the slot <c>+8</c> of pilot entry id − 1615 of the roster's record its word <c>+7</c> names, read from the
-	/// roster in either mode, −1 for a slot of −1 or one holding no HERC; and PREFERENCES' 1914 to 1916 (<c>0003ad45</c>,
+	/// roster in either mode, −1 for a slot of −1 or one holding no HERC, in the expansion (<c>ES1XGO 0003799f</c>) its
+	/// <c>cfg\herc_res.dat</c> index (<see cref="Es1ShellData.ChassisTableIndex"/>); and PREFERENCES' 1914 to 1916 (<c>0003ad45</c>,
 	/// <c>0003ad65</c>, <c>0003ad87</c>) <see cref="Es1RepairPrefsAlert.TileWord"/> of <c>Career_AutoRepairMode</c>.
 	/// </summary>
 	private static void BuildPictureTile(Es1Menu menu, Es1MenuControl record, Es1Rect rect) {
@@ -374,7 +376,7 @@ public static class Es1MenuBuild {
 			word = 0;
 		} else if (record.Id is >= FirstHercTile and <= LastHercTile) {
 			short slot = context.Mission.Roster.CurrentRecord.Pilots[record.Id - FirstHercTile].Slot;
-			word = context.Mission.Hangar?.HercIn(slot)?.Chassis ?? -1;
+			word = context.Data.ChassisTableIndex(context.Mission.Hangar?.HercIn(slot)?.Chassis ?? -1);
 		} else if (record.Id is >= Es1RepairPrefsAlert.FirstTile and <= Es1RepairPrefsAlert.LastTile) {
 			word = Es1RepairPrefsAlert.TileWord(record.Id, context.Mission.Roster.AutoRepairMode);
 		}
@@ -398,7 +400,8 @@ public static class Es1MenuBuild {
 	/// <see cref="NumberLine"/>(<see cref="Es1RepairCosts.HercCost"/>(100, the selected HERC), 0 for none, <c>0xba</c>);
 	/// for SYSTEM REPAIR's, 1921 and 1924 to 1926 (<c>0003752e</c>) <see cref="Es1SystemRepairMenu.SelectedComponentLines"/>(the
 	/// id), 1927 (<c>0003759a</c>) <see cref="NumberLine"/>(<see cref="Es1RepairCosts.UnitValueCost"/>(up, internal 0's
-	/// condition, 0 for no HERC, 0, <c>0x784</c>, the chassis, −1 for none), <c>0xba</c>) and 1923 (<c>00037649</c>)
+	/// condition, 0 for no HERC, 0, <c>0x784</c>, the chassis, −1 for none, in the expansion (<c>ES1XGO 000346fe</c>) its
+	/// <c>cfg\herc_res.dat</c> index, <see cref="Es1ShellData.ChassisTableIndex"/>), <c>0xba</c>) and 1923 (<c>00037649</c>)
 	/// <see cref="NumberLine"/>(0, <c>0xbb</c>); for any id outside the 28 at <c>000812f4</c>, <see cref="LinesFromList"/> of the list at <c>000811a4</c>, which
 	/// numbers none. The line numbers are the base game's; the build's are <see cref="Es1ShellData.Lines"/>'.
 	/// <para>The expansion's twin (<c>ES1XGO 00034674</c>, 29 ids at <c>00078dec</c>) reads the same lists at the expansion's
@@ -463,7 +466,8 @@ public static class Es1MenuBuild {
 				var selectedHangar = context.Mission.Hangar;
 				var selected = selectedHangar?.HercIn(selectedHangar.SelectedSlot);
 				short condition = selected != null ? Es1HercDiagrams.GetStatus(selected, 0, Es1HercDiagrams.Internal) : (short)0;
-				int cost = context.Data.RepairCosts.UnitValueCost(true, condition, 0, Es1HercDiagrams.Internal, selected?.Chassis ?? -1);
+				int cost = context.Data.RepairCosts.UnitValueCost(true, condition, 0, Es1HercDiagrams.Internal,
+					context.Data.ChassisTableIndex(selected?.Chassis ?? -1));
 				return NumberLine(context.Data, cost, lines.CostNumberLine);
 			case AllocatedList:
 				return NumberLine(context.Data, 0, lines.AllocatedNumberLine);

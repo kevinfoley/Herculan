@@ -66,7 +66,23 @@ public sealed class Es1RepairCosts {
 		_rows = new short[expansion ? ExpansionChassisCount : ChassisCount, RowWords];
 		_weapons = new short[expansion ? ExpansionWeaponCount : Es1DamageRepairCost.WeaponCount];
 		_prices = expansion ? ExpansionChassisPrices : ChassisPrices;
+		_expansion = expansion;
 	}
+
+	/// <summary>Whether the tables are the expansion's, whose readers take chassis 16 as row 8 (<see cref="RowOf"/>).</summary>
+	private readonly bool _expansion;
+
+	/// <summary>The APOCALYPSE's chassis, 16, and the expansion's row of it, 8.</summary>
+	private const short ApocalypseChassis = 16, ApocalypseRow = 8;
+
+	/// <summary>
+	/// The row the expansion's <c>Repair_UnitValueCost</c> (<c>ES1XGO 00035f0c</c>), <c>Repair_HercCost</c>
+	/// (<c>00035fa0</c>) and <c>Herc_FrameValue</c> (<c>000360c8</c>) read for <paramref name="chassis"/>: each first takes
+	/// 16 as 8, so an APOCALYPSE is priced at row 8 whether it is given the chassis or its <c>cfg\herc_res.dat</c> index. The
+	/// base game's take the chassis as the row.
+	/// </summary>
+	/// <param name="chassis">The chassis, or the index the caller passes.</param>
+	private short RowOf(short chassis) => _expansion && chassis == ApocalypseChassis ? ApocalypseRow : chassis;
 
 	/// <summary>The rows at <c>000a0580</c>, by chassis, the expansion's at <c>ES1XGO 0009348c</c>; zero until the load.</summary>
 	private readonly short[,] _rows;
@@ -222,8 +238,8 @@ public sealed class Es1RepairCosts {
 	/// <param name="kind">The kind of unit, <c>0x784</c>, <c>0x785</c> or <c>0x786</c>.</param>
 	/// <param name="chassis">The chassis row.</param>
 	public int UnitValueCost(bool up, short condition, short index, short kind, short chassis) => kind switch {
-		InternalKind => LevelStepCost(up, condition, Row(chassis, Es1HercRecord.FirstInternalWord + index)),
-		ExternalKind => LevelStepCost(up, condition, Row(chassis, index)),
+		InternalKind => LevelStepCost(up, condition, Row(RowOf(chassis), Es1HercRecord.FirstInternalWord + index)),
+		ExternalKind => LevelStepCost(up, condition, Row(RowOf(chassis), index)),
 		MountKind => LevelStepCost(up, condition, WeaponValue(index)),
 		_ => kind,
 	};
@@ -249,13 +265,14 @@ public sealed class Es1RepairCosts {
 	/// <param name="herc">The HERC.</param>
 	public int HercCost(short target, Es1HercRecord herc) {
 		int sum = 0;
+		short row = RowOf(herc.Chassis);
 		for (int area = 0; area < ExternalAreas; area++) {
-			sum += ItemCost(target, herc.ExternalAverage(area), Row(herc.Chassis, area));
+			sum += ItemCost(target, herc.ExternalAverage(area), Row(row, area));
 		}
 
 		for (int i = 0; i < Es1HercRecord.InternalCount; i++) {
 			int word = Es1HercRecord.FirstInternalWord + i;
-			sum += ItemCost(target, herc.Status[word], Row(herc.Chassis, word));
+			sum += ItemCost(target, herc.Status[word], Row(row, word));
 		}
 
 		for (int mount = 0; mount < herc.Weapons.Length; mount++) {
@@ -277,13 +294,14 @@ public sealed class Es1RepairCosts {
 	/// <param name="herc">The HERC.</param>
 	public int ScrapValue(Es1HercRecord herc) {
 		int sum = 0;
+		short row = RowOf(herc.Chassis);
 		for (int area = 0; area < ExternalAreas; area++) {
-			sum += Row(herc.Chassis, area) * herc.ExternalAverage(area) / 100;
+			sum += Row(row, area) * herc.ExternalAverage(area) / 100;
 		}
 
 		for (int i = 0; i < Es1HercRecord.InternalCount; i++) {
 			int word = Es1HercRecord.FirstInternalWord + i;
-			sum += Row(herc.Chassis, word) * herc.Status[word] / 100;
+			sum += Row(row, word) * herc.Status[word] / 100;
 		}
 
 		return sum;

@@ -227,7 +227,9 @@ public sealed class Es1ArmingMenu : Es1Menu {
 	/// <c>SingleMission_Record</c>'s pilot entry <c>+0x12</c>; the pilot of the slot's HERC made
 	/// <c>CareerRecord_Current</c>'s current pilot (<see cref="Es1CareerRecord.SelectPilot"/> of
 	/// <see cref="Es1CareerRecord.FindPilotBySlot"/>); PILOT selects <see cref="PilotLine"/>(the roster's current record,
-	/// that pilot) and HERC the HERC's chassis, −1 for none (slot <c>+0x24</c>); <c>Herc_MountHighlightShown</c> cleared;
+	/// that pilot) and HERC the HERC's chassis, −1 for none (slot <c>+0x24</c>), in the expansion (<c>ES1XGO 0002cc9c</c>,
+	/// <c>0002cdc1</c>) the chassis' <c>cfg\herc_res.dat</c> index (<see cref="Es1ShellData.ChassisTableIndex"/>);
+	/// <c>Herc_MountHighlightShown</c> cleared;
 	/// <see cref="Refresh"/>. The waits are the wipes'. Retail writes the current pilot's entry with no bounds test; one
 	/// outside the four is not written here, and with no hangar the selection is not stepped, engine guards.
 	/// </summary>
@@ -255,7 +257,7 @@ public sealed class Es1ArmingMenu : Es1Menu {
 		}
 
 		FindList(PilotList)?.SelectLine(PilotLine(mission.Roster.CurrentRecord, pilot));
-		FindList(ChassisList)?.SelectLine(hangar.HercIn(hangar.SelectedSlot)?.Chassis ?? -1);
+		FindList(ChassisList)?.SelectLine(Context.Data.ChassisTableIndex(hangar.HercIn(hangar.SelectedSlot)?.Chassis ?? -1));
 		Context.Data.HercDiagrams.MountHighlightShown = false;
 		Refresh();
 	}
