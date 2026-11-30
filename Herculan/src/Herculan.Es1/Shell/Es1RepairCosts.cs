@@ -12,8 +12,14 @@ namespace Herculan.Es1.Shell;
 /// scrap value. The class is this engine's bundle of those globals; every member is retail's.
 /// </summary>
 public sealed class Es1RepairCosts {
-	/// <summary>The chassis rows the load fills, 0 to 7.</summary>
+	/// <summary>The chassis rows the base game's load fills, 0 to 7.</summary>
 	public const int ChassisCount = 8;
+
+	/// <summary>The chassis rows the expansion's load fills, 0 to 8, the APOCALYPSE's last.</summary>
+	public const int ExpansionChassisCount = 9;
+
+	/// <summary>The weapon values the expansion's load reads.</summary>
+	public const int ExpansionWeaponCount = 22;
 
 	/// <summary>The words of a row, <c>0x42</c> bytes, a status block's: six external values from word 0, internal values from word 13 (<c>+0x1a</c>).</summary>
 	private const int RowWords = 33;
@@ -26,6 +32,9 @@ public sealed class Es1RepairCosts {
 
 	/// <summary>The chassis prices in tons, the eight words at <c>000808b8</c> in the image.</summary>
 	public static readonly short[] ChassisPrices = [50, 60, 80, 100, 120, 140, 170, 200];
+
+	/// <summary>The expansion's <c>Chassis_PriceTable</c> (<c>ES1XGO 0007828c</c>): <see cref="ChassisPrices"/> and the APOCALYPSE's 190.</summary>
+	public static readonly short[] ExpansionChassisPrices = [.. ChassisPrices, 190];
 
 	/// <summary><c>RepairTargetTable</c> (<c>00081790</c>), six words: the condition each repair level brings a HERC to.</summary>
 	public static readonly short[] RepairTargets = [100, 90, 74, 51, 0, 0];
@@ -49,11 +58,24 @@ public sealed class Es1RepairCosts {
 	/// </summary>
 	public short StepCost { get; set; }
 
-	/// <summary>The rows at <c>000a0580</c>, by chassis; zero until the load.</summary>
-	private readonly short[,] _rows = new short[ChassisCount, RowWords];
+	/// <summary>The base game's tables, zero as in the image.</summary>
+	public Es1RepairCosts() : this(expansion: false) {
+	}
 
-	/// <summary>The 18 weapon values at <c>000ab332</c>; zero until the load.</summary>
-	private readonly short[] _weapons = new short[Es1DamageRepairCost.WeaponCount];
+	private Es1RepairCosts(bool expansion) {
+		_rows = new short[expansion ? ExpansionChassisCount : ChassisCount, RowWords];
+		_weapons = new short[expansion ? ExpansionWeaponCount : Es1DamageRepairCost.WeaponCount];
+		_prices = expansion ? ExpansionChassisPrices : ChassisPrices;
+	}
+
+	/// <summary>The rows at <c>000a0580</c>, by chassis, the expansion's at <c>ES1XGO 0009348c</c>; zero until the load.</summary>
+	private readonly short[,] _rows;
+
+	/// <summary>The 18 weapon values at <c>000ab332</c>, the expansion's 22 at <c>ES1XGO 0009e80c</c>; zero until the load.</summary>
+	private readonly short[] _weapons;
+
+	/// <summary>The price table the load reads, the build's.</summary>
+	private readonly short[] _prices;
 
 	/// <summary>
 	/// <c>LoadDamageDat_Shell</c> (<c>000387a8</c>), from <c>Shell_LoadData</c>: <c>cfg\damage.dat</c> from
@@ -62,10 +84,14 @@ public sealed class Es1RepairCosts {
 	/// <c>Math_Q10Multiply</c>(<c>Math_Q10Multiply</c>(price, percentage), chassis scale), and each weapon value
 	/// <c>Math_Q10Multiply</c>(value, weapon scale). Retail reads what a missing file's stream gives; here a file that is
 	/// missing or does not read is reported and leaves the tables zero, an engine guard.
+	/// <para>The expansion's (<c>ES1XGO 00035b98</c>) reads 22 weapon values, <c>0x2c</c> bytes, and fills 9 rows from
+	/// <see cref="ExpansionChassisPrices"/>. A weapon value past a shorter file, the base game's 18 read by the
+	/// expansion, is 0 here, an engine guard.</para>
 	/// </summary>
 	/// <param name="content">The game's content.</param>
-	public static Es1RepairCosts Load(GameContent content) {
-		var costs = new Es1RepairCosts();
+	/// <param name="expansion">Whether the expansion's load runs.</param>
+	public static Es1RepairCosts Load(GameContent content, bool expansion = false) {
+		var costs = new Es1RepairCosts(expansion);
 		Es1DamageRepairCost? file = null;
 		try {
 			file = content.Read("cfg", "DAMAGE.DAT") is { } bytes ? new Es1DamageRepairCostTransformer().Parse(bytes) : null;
@@ -78,8 +104,8 @@ public sealed class Es1RepairCosts {
 			return costs;
 		}
 
-		for (int s = 0; s < ChassisCount; s++) {
-			int price = ChassisPrices[s] * 1000;
+		for (int s = 0; s < costs._rows.GetLength(0); s++) {
+			int price = costs._prices[s] * 1000;
 			for (int g = 0; g < file.ExternalGroupPercent.Length; g++) {
 				costs._rows[s, g] = Expand(price, file.ExternalGroupPercent[g], file.ChassisScale);
 			}
@@ -89,7 +115,7 @@ public sealed class Es1RepairCosts {
 			}
 		}
 
-		for (int w = 0; w < costs._weapons.Length; w++) {
+		for (int w = 0; w < costs._weapons.Length && w < file.WeaponValue.Length; w++) {
 			costs._weapons[w] = (short)SimMath.Q10MultiplyRounded(file.WeaponValue[w], file.WeaponScale);
 		}
 
@@ -101,13 +127,13 @@ public sealed class Es1RepairCosts {
 
 	/// <summary>
 	/// A word of a chassis' row. Retail indexes with no bounds test, reading rows 8 to
-	/// 15 of the 16 <c>00038e2f</c> builds and past them, and past a row's words; a chassis outside 0 to 7 or a word
-	/// outside the row reads 0 here, an engine guard.
+	/// 15 of the 16 <c>00038e2f</c> builds and past them, and past a row's words; a chassis outside the rows (0 to 7, the
+	/// expansion's 0 to 8) or a word outside the row reads 0 here, an engine guard.
 	/// </summary>
 	/// <param name="chassis">The chassis.</param>
 	/// <param name="word">The word's index.</param>
 	private short Row(short chassis, int word) =>
-		chassis is >= 0 and < ChassisCount && word is >= 0 and < RowWords ? _rows[chassis, word] : (short)0;
+		chassis >= 0 && chassis < _rows.GetLength(0) && word is >= 0 and < RowWords ? _rows[chassis, word] : (short)0;
 
 	/// <summary>
 	/// The word of <c>000ab332</c> for the weapon. Retail reads past the 18 for a weapon past them; such a

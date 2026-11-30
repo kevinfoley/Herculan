@@ -175,6 +175,19 @@ public sealed class Es1ShellData {
 	/// <summary><c>eng\watext.bin</c>, the shell's text at <c>0009afa8</c>; none when it does not read.</summary>
 	public string[]? Text { get; private set; }
 
+	/// <summary>The line of <see cref="Text"/> the expansion's <see cref="Load"/> copies into <see cref="NewTechnology"/>, NONE in English.</summary>
+	public const short NoTechnologyLine = 0x2e;
+
+	/// <summary>
+	/// The new technology's text, which the debriefing's results panel draws and the message box's kind 7 tests: the base
+	/// game's <c>0007d808</c> and the expansion's <c>ES1XGO 000754dc</c>, <c>NONE</c> in the image. The one write found
+	/// in the base game, <c>Tech_FormatLockedName</c> (<c>000021b5</c>)'s, is unported, and the shell after a mission
+	/// starts from the image (docs/es1/shell/debriefing.md#open). The expansion's <see cref="Load"/> copies
+	/// <see cref="NoTechnologyLine"/> into it with <c>%s</c>; its <c>Tech_FormatLockedName</c> (<c>00004ca4</c>) is
+	/// unported too.
+	/// </summary>
+	public string NewTechnology { get; private set; } = "NONE";
+
 	/// <summary>The build the install runs, which says whether the shell keeps one careers log or one per battle set.</summary>
 	public Install.Es1Build Build { get; private init; } = Install.Es1Build.Base;
 
@@ -352,7 +365,9 @@ public sealed class Es1ShellData {
 	/// <see cref="Stocks"/>.
 	/// <para>The expansion's <c>Shell_LoadData</c> (<c>ES1XGO 0001fd00</c>) also copies option 17 into
 	/// <see cref="SelectedBattleSet"/>; loads both careers logs, <see cref="CareersLogEntry"/> and
-	/// <see cref="BattleSetCareersLogEntry"/>, each log's selected line its current entry, 0 when that is negative; makes
+	/// <see cref="BattleSetCareersLogEntry"/>, each log's selected line its current entry, 0 when that is negative; copies
+	/// line <see cref="NoTechnologyLine"/> into <see cref="NewTechnology"/> after the text (a text without the line leaves
+	/// the image's, an engine guard); makes
 	/// the stocks; runs <see cref="SelectBattleSetTables"/>; and loads the battle set <see cref="SelectedBattleSet"/> names,
 	/// then the shell's songs for it (<see cref="LoadBattleSetSongs"/>).</para>
 	/// </summary>
@@ -383,6 +398,9 @@ public sealed class Es1ShellData {
 		Text = content.Read("eng", "WATEXT.BIN") is { } text ? new BinStringFileTransformer().Parse(text)?.Values : null;
 		if (Build.IsExpansion) {
 			LoadHercResourceChassis(content);
+			if (Text is { } lines && NoTechnologyLine < lines.Length) {
+				NewTechnology = lines[NoTechnologyLine];
+			}
 		}
 
 		// The display's attributes 2 and 3 are its width and height; Es1ScreenBlinds takes the rect's bottom as a constant.
@@ -390,7 +408,7 @@ public sealed class Es1ShellData {
 		// Retail runs LoadDamageDat_Shell between the HERC diagrams' second and third loads; here it follows all four, and
 		// neither reads what the other loads.
 		var art = Es1HercArt.Load(content);
-		RepairCosts = Es1RepairCosts.Load(content);
+		RepairCosts = Es1RepairCosts.Load(content, Build.IsExpansion);
 		HercDiagrams = new Es1HercDiagrams(art);
 
 		int logs = Build.IsExpansion ? 2 : 1;

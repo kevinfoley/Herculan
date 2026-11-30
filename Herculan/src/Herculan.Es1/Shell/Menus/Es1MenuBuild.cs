@@ -207,19 +207,25 @@ public static class Es1MenuBuild {
 	/// line (the kind <c>+0xa8</c>) + 2, 5557 (<c>0003a60e</c>) the menu's line (the kind) + 4, and 5558
 	/// (<c>0003a654</c>) the line (the index <c>+0xaa</c>) + <see cref="ChassisNames"/> of <c>eng\watext.bin</c> for kind
 	/// 0 and + <see cref="Es1ShellLines.WeaponNames"/> otherwise. Each sum is a 16-bit add.
-	/// <para>PLACEHOLDER: the expansion's 5558 (<c>ES1XGO 00037438</c>) reads chassis 16 as 8, the APOCALYPSE, part C's
-	/// (docs/herculan/plan-es1-expansion.md#modules).</para>
+	/// <para>The expansion's 5558 (<c>ES1XGO 00037438</c>) reads a chassis index of
+	/// <see cref="Es1EquipmentState.ApocalypseChassis"/> as <see cref="Es1EquipmentState.ApocalypseEntry"/>, so the
+	/// APOCALYPSE's name is line <c>0x23</c>.</para>
 	/// </summary>
 	private static string? TechReleaseText(Es1MenuContext context, string[] table, short id) {
 		var equipment = context.Mission.Roster.CurrentRecord.Equipment;
 		return id switch {
 			ReleaseLabel => Line(table, (short)(equipment.LastKind + 2)),
 			ReleaseArticleLabel => Line(table, (short)(equipment.LastKind + 4)),
-			ReleaseNameLabel => Line(context.Data.Text ?? [],
-				(short)(equipment.LastIndex + (equipment.LastKind == 0 ? ChassisNames : context.Data.Lines.WeaponNames))),
+			ReleaseNameLabel => Line(context.Data.Text ?? [], (short)(ReleaseIndex(context, equipment) + (equipment.LastKind == 0 ? ChassisNames : context.Data.Lines.WeaponNames))),
 			_ => null,
 		};
 	}
+
+	/// <summary>The item's index as 5558 adds it: the expansion's reads chassis 16 as entry 8.</summary>
+	private static short ReleaseIndex(Es1MenuContext context, Es1EquipmentState equipment) =>
+		context.Data.Build.IsExpansion && equipment.LastKind == 0 && equipment.LastIndex == Es1EquipmentState.ApocalypseChassis
+			? Es1EquipmentState.ApocalypseEntry
+			: equipment.LastIndex;
 
 	/// <summary>
 	/// Kind 0: style 0 a menu window (<c>MTWindow_Ctor</c>) with the text as its title, style 1 a plain one

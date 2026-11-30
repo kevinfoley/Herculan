@@ -18,7 +18,7 @@ public sealed record Es1MenuContext(Es1VideoMemory Display, GameContent Content,
 	public Es1MenuBanks Banks { get; } = new(Content);
 
 	/// <summary>ARMING's statics and its weapon list (<see cref="Es1ArmingMenu"/>).</summary>
-	public Es1ArmingGlobals Arming { get; } = new();
+	public Es1ArmingGlobals Arming { get; } = new(Data.Lines);
 
 	/// <summary>
 	/// The 18 handle bytes at <c>000a056c</c>, zeroes in the image, which <see cref="Es1AnimationControl.OpenScripts"/>

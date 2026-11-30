@@ -345,7 +345,7 @@ public sealed class Es1MessageBox {
 	/// Kind 6: line 3 plus <c>Math_RandomBelow</c>(<c>Shell_RandomState</c>, 4), or below 6 when the current career
 	/// record's missions played <c>+0xa</c> is not 0. Kind 7, after a career's mission: the second line <c>0008159e</c>
 	/// <see cref="NewTechnologyLine"/> + a draw below 1 when the new technology's text <c>0007d808</c>
-	/// (<see cref="Es1DebriefingMenu.NewTechnology"/>) differs from <see cref="NoTechnology"/>; then by the condition of the
+	/// (<see cref="Es1ShellData.NewTechnology"/>) differs from <see cref="NoTechnology"/>; then by the condition of the
 	/// squad's HERC (<see cref="SquadHercCondition"/>), the line the band's first plus a draw: 96 and above
 	/// <see cref="UnscratchedLine"/> + a draw below 4, and the second line <see cref="SalvageLine"/> while it is −1 and the
 	/// salvage <c>0007fcf4</c> is above 20000; 71 to 95 <see cref="ScratchedLine"/> + below 4; 51 to 70
@@ -381,7 +381,9 @@ public sealed class Es1MessageBox {
 
 	/// <summary><see cref="PickT1Line"/>'s kind 7: the second line, then the first by the band (<c>00037c64</c>–<c>00037dc1</c>).</summary>
 	private void PickAfterMissionLines() {
-		if (!string.Equals(Es1DebriefingMenu.NewTechnology, NoTechnology, StringComparison.Ordinal)) {
+		string? none = !_data.Build.IsExpansion ? NoTechnology
+			: _data.Text is { } text && Es1ShellData.NoTechnologyLine < text.Length ? text[Es1ShellData.NoTechnologyLine] : null;
+		if (!string.Equals(_data.NewTechnology, none, StringComparison.Ordinal)) {
 			_t1Lines[1] = (short)(NewTechnologyLine + Draw(1));
 		}
 

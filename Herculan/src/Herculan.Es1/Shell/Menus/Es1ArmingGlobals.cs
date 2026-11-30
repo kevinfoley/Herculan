@@ -9,37 +9,21 @@ namespace Herculan.Es1.Shell.Menus;
 /// whose lines <c>Menu_ListLines</c> gives the weapon list. The class is this engine's bundle of those globals, one per
 /// menu context (<see cref="Es1MenuContext.Arming"/>); every member is retail's. The window's other lists' words are
 /// <see cref="Es1ShellLines"/>'.
-/// <para>PLACEHOLDER: the weapon tables are the base game's on an expansion install too; the expansion's
-/// (<c>ES1XGO 00078d5c</c>, <c>00078d8c</c>), 22 weapons long, are part C's (docs/herculan/plan-es1-expansion.md#modules).</para>
+/// <para>The expansion's (<c>ES1XGO</c>): <c>Arming_WeaponListPosition</c> (<c>0003421c</c>),
+/// <c>Arming_WeaponAtListPosition</c> (<c>00034278</c>) and <c>Arming_BuildWeaponList</c> (<c>000342d0</c>) read its
+/// tables of 22 weapons (<see cref="Es1ShellLines.CareerWeaponLines"/>), and its availability test is
+/// <c>000344f8</c>, a copy of its <c>Tech_IsAvailable</c>.</para>
 /// </summary>
-public sealed class Es1ArmingGlobals {
-	/// <summary>The weapon an empty mount carries, 17, the tables' last row before the end.</summary>
+/// <param name="lines">The build's lines, whose weapon tables the list reads.</param>
+public sealed class Es1ArmingGlobals(Es1ShellLines lines) {
+	/// <summary>The weapon an empty mount carries, 17, whose line in either table is NONE.</summary>
 	public const short EmptyMount = Es1HercRecord.EmptyMount;
-
-	/// <summary>The weapons the tables hold a line for, 0 to 17.</summary>
-	private const int TableRows = 18;
-
-	/// <summary>
-	/// <c>Arming_CareerWeaponLines</c> (<c>00081274</c>): per weapon 0 to 16 its <c>eng\watext.bin</c> line in a career,
-	/// <c>0x2e</c> + the weapon, the bracketed lines whose count <see cref="FormatCounts"/> writes, and 17's, <c>0x2d</c>
-	/// NONE.
-	/// </summary>
-	private static readonly short[] CareerWeaponLines = [
-		0x2e, 0x2f, 0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39, 0x3a, 0x3b, 0x3c, 0x3d, 0x3e, 0x2d,
-	];
-
-	/// <summary>
-	/// <c>Arming_SingleWeaponLines</c> (<c>0008129c</c>): per weapon its line in a single mission, <c>0x47</c> to
-	/// <c>0x54</c> for 0 to 13, the career's lines <c>0x3c</c> to <c>0x3e</c> for 14 to 16, and <c>0x2d</c> for 17.
-	/// </summary>
-	private static readonly short[] SingleWeaponLines = [
-		0x47, 0x48, 0x49, 0x4a, 0x4b, 0x4c, 0x4d, 0x4e, 0x4f, 0x50, 0x51, 0x52, 0x53, 0x54, 0x3c, 0x3d, 0x3e, 0x2d,
-	];
 
 	/// <summary>
 	/// The word before each table, which <see cref="WeaponListPosition"/> reads for weapon −1: <c>00081272</c>, the −1
 	/// ending the SINGLE MISSION menu's list <c>00081264</c>, before the career table, and <c>0008129a</c>, 0, before the
-	/// single mission's.
+	/// single mission's. The expansion's are the same words, <c>00078d5a</c> ending its list <c>00078d4c</c>, and
+	/// <c>00078d8a</c>.
 	/// </summary>
 	private const short CareerLineBefore = -1, SingleLineBefore = 0;
 
@@ -75,27 +59,28 @@ public sealed class Es1ArmingGlobals {
 	public static bool LowMemory => false;
 
 	/// <summary>The table <see cref="WeaponListPosition"/> and the others read: the single mission's in <c>Shell_Mode</c> 0, the career's in any other.</summary>
-	private static short[] Table(short mode) => mode == 0 ? SingleWeaponLines : CareerWeaponLines;
+	private short[] Table(short mode) => mode == 0 ? lines.SingleWeaponLines : lines.CareerWeaponLines;
 
 	/// <summary>The table's word for <paramref name="weapon"/>, the word before it for −1; retail reads further outside unchecked, which reads 0 here, an engine guard.</summary>
-	private static short LineOf(short mode, short weapon) {
+	private short LineOf(short mode, short weapon) {
 		if (weapon == -1) {
 			return mode == 0 ? SingleLineBefore : CareerLineBefore;
 		}
 
-		return weapon >= 0 && weapon < TableRows ? Table(mode)[weapon] : (short)0;
+		short[] table = Table(mode);
+		return weapon >= 0 && weapon < table.Length ? table[weapon] : (short)0;
 	}
 
 	/// <summary>
-	/// <c>Arming_WeaponListPosition</c> (<c>000370ec</c>): the first <i>i</i> below 17 whose
-	/// word of <see cref="ListLines"/> is not 0 and equals the weapon's line, or 17. The words past the list's end take
-	/// part as they stand.
+	/// <c>Arming_WeaponListPosition</c> (<c>000370ec</c>): the first <i>i</i> below the build's
+	/// <see cref="Es1ShellLines.WeaponCount"/>, 17 or 22, whose word of <see cref="ListLines"/> is not 0 and equals the
+	/// weapon's line, or 17. The words past the list's end take part as they stand.
 	/// </summary>
 	/// <param name="mode">The arming mode whose list is searched.</param>
 	/// <param name="weapon">The weapon number.</param>
 	public short WeaponListPosition(short mode, short weapon) {
 		short line = LineOf(mode, weapon);
-		for (short i = 0; i < EmptyMount; i++) {
+		for (short i = 0; i < lines.WeaponCount; i++) {
 			if (ListLines[i] != 0 && ListLines[i] == line) {
 				return i;
 			}
@@ -105,9 +90,10 @@ public sealed class Es1ArmingGlobals {
 	}
 
 	/// <summary>
-	/// <c>Arming_WeaponAtListPosition</c> (<c>0003714e</c>): the first weapon 0 to 17 whose
-	/// line equals word <paramref name="position"/> of <see cref="ListLines"/>, or 17. Retail reads a position past the
-	/// list's room unchecked; such a position answers 17 here, an engine guard.
+	/// <c>Arming_WeaponAtListPosition</c> (<c>0003714e</c>): the first weapon of the table, 0 to 17, whose
+	/// line equals word <paramref name="position"/> of <see cref="ListLines"/>, or 17. The expansion's scans its 23
+	/// words, the −1 that ends the table among them, so a position holding the list's −1 answers 22 there. Retail reads
+	/// a position past the list's room unchecked; such a position answers 17 here, an engine guard.
 	/// </summary>
 	/// <param name="mode">The arming mode whose list is read.</param>
 	/// <param name="position">The position in the weapon list.</param>
@@ -117,7 +103,7 @@ public sealed class Es1ArmingGlobals {
 		}
 
 		short[] table = Table(mode);
-		for (short weapon = 0; weapon < TableRows; weapon++) {
+		for (short weapon = 0; weapon < table.Length; weapon++) {
 			if (ListLines[position] == table[weapon]) {
 				return weapon;
 			}
@@ -131,7 +117,8 @@ public sealed class Es1ArmingGlobals {
 	/// and returned. A weapon is offered when <c>CareerRecord_Current</c>'s equipment state makes it available
 	/// (<c>00037383</c>, a byte-for-byte copy of <c>Tech_IsAvailable</c>, <see cref="Es1EquipmentState.IsAvailable"/>) or
 	/// its stack in the stock <c>[000aad62]</c> is not empty (<see cref="Es1WeaponStock.CountIn"/>). For mount −1 each
-	/// weapon 0 to 16 offered; otherwise 17's line, NONE, then for the chassis' layout records of the mount from the second
+	/// weapon offered below the build's <see cref="Es1ShellLines.WeaponCount"/>, 0 to 16, or in the expansion 0 to 21
+	/// but 17; otherwise 17's line, NONE, then for the chassis' layout records of the mount from the second
 	/// on, the record's weapon when it is offered or is the selected HERC's current mount's weapon (−1 with none). With no
 	/// record nothing is available, a layout the tables lack has no records, and the list stops at its room, engine
 	/// guards.
@@ -148,13 +135,13 @@ public sealed class Es1ArmingGlobals {
 		bool Offered(short weapon) => (equipment?.IsAvailable(weapon, 1) ?? 0) != 0 || stock.CountIn(weapon) != 0;
 		void Add(short weapon) {
 			if (count < ListLines.Length - 1) {
-				ListLines[count++] = weapon >= 0 && weapon < TableRows ? table[weapon] : (short)0;
+				ListLines[count++] = weapon >= 0 && weapon < table.Length ? table[weapon] : (short)0;
 			}
 		}
 
 		if (mount == -1) {
-			for (short weapon = 0; weapon < EmptyMount; weapon++) {
-				if (Offered(weapon)) {
+			for (short weapon = 0; weapon < lines.WeaponCount; weapon++) {
+				if (weapon != EmptyMount && Offered(weapon)) {
 					Add(weapon);
 				}
 			}

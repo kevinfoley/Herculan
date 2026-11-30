@@ -107,14 +107,6 @@ public sealed class Es1DebriefingMenu : Es1Menu {
 	private const byte PanelColor = 0x1f;
 
 	/// <summary>
-	/// The text at <c>0007d808</c>, <c>NONE</c> in the image, the panel's new technology recovered, which
-	/// <c>MessageBox_PickT1Line</c> (<see cref="Es1MessageBox.PickT1Line"/>) compares for kind 7. Its one write
-	/// found, <c>Tech_FormatLockedName</c> (<c>000021b5</c>)'s, is unported, and the shell after a mission starts from the
-	/// image; what writes it is debriefing.md's Open.
-	/// </summary>
-	internal static readonly string NewTechnology = "NONE";
-
-	/// <summary>
 	/// The handler <c>Menu_BuildFromDlg</c> gives the hotspot 1522, <c>DebriefingResultsHotspot_Draw</c>
 	/// (<c>000175d7</c>), over <paramref name="context"/>'s shared data and mission.
 	/// </summary>
@@ -124,7 +116,7 @@ public sealed class Es1DebriefingMenu : Es1Menu {
 	/// <c>DebriefingResultsHotspot_Draw</c> (<c>000175d7</c>) (docs/es1/shell/debriefing.md#the-results-panel), in the window's render context: the alignment 0, the rect filled
 	/// and framed in <see cref="PanelColor"/>; the ten <c>eng\watext.bin</c> labels in <c>cstats_2</c>; the values, each
 	/// <c>sprintf</c>'s decimal (<c>%ld</c> for the salvage, <c>%d</c> for the rest), in <c>cstats_1</c>; then the
-	/// alignment 2 with the rect's width as the field width and <see cref="NewTechnology"/> at (<i>x0</i>, <i>y0</i> + 81),
+	/// alignment 2 with the rect's width as the field width and <see cref="Es1ShellData.NewTechnology"/> at (<i>x0</i>, <i>y0</i> + 81),
 	/// the alignment left at 2. The labels count from <see cref="Es1ShellLines.StatsLines"/>, the base game's <c>0xa7</c>;
 	/// the expansion's twin (<c>ES1XGO 000181c8</c>) reads each <c>0xd</c> further on, and draws the same.
 	/// </summary>
@@ -186,7 +178,7 @@ public sealed class Es1DebriefingMenu : Es1Menu {
 
 		render.Alignment = 2;
 		render.FieldWidth = rect.X1 - rect.X0;
-		render.DrawString(values, NewTechnology, x0, y0 + 81);
+		render.DrawString(values, data.NewTechnology, x0, y0 + 81);
 	}
 
 	/// <summary>

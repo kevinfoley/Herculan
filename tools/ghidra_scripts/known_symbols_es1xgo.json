@@ -739,7 +739,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Shell_LoadData",
-      "description": "(): ES1GO's Shell_LoadData (00020630) over the expansion's globals, with these differences. Option 17 of Prefs_Options (0009daa5) goes into the battle set word BattleSet_Selected (0009e5b8). eng\\watext.bin, fre\\ or ger\\ by Shell_Language (00077c44) (VolRStream_Ctor (00046a44), VolRStream_Open (00046cd8); with any other language no file is opened before the load) goes into the text table 0008d928, and its line 0x2e is formatted by 00049c88 with the format 00077d52 into 000754dc. HercResources_Load (00020dc0) comes before the four loads 0002135c, 00021a70, 00035b98 and 00021d60, and the art banks (00021f7c) are loaded unless the low-memory byte 00077c41 is set. Two careers logs are loaded, CareerLog_Load (0001891c)(Career_Log0 (0008dbb0), file-name entry 0xd) and (Career_Log1 (0008dbcc), entry 0xe), and their current entries (+0x17) go into the words Career_SelectedEntries (0009e5b4) and 0009e5b6, 0 when negative. Then Inventory_AllocAll (00026a4c), Shell_SelectBattleSetTables (00020084), BattleSet_Load (000142ec)(00093210, the battle set word pushed as a dword) and ShellMusic_LoadBattleSetSongs (000416b8). The 14 font handles from 0004592c are 0009e514 to 0009e548, 0009e530 a copy of 0009e528.",
+      "description": "(): ES1GO's Shell_LoadData (00020630) over the expansion's globals, with these differences. Option 17 of Prefs_Options (0009daa5) goes into the battle set word BattleSet_Selected (0009e5b8). eng\\watext.bin, fre\\ or ger\\ by Shell_Language (00077c44) (VolRStream_Ctor (00046a44), VolRStream_Open (00046cd8); with any other language no file is opened before the load) goes into the text table 0008d928, and its line 0x2e is formatted by 00049c88 with the format 00077d52 into 000754dc. HercResources_Load (00020dc0) comes before the four loads 0002135c, 00021a70, LoadDamageDat_Shell (00035b98) and 00021d60, and the art banks (00021f7c) are loaded unless the low-memory byte 00077c41 is set. Two careers logs are loaded, CareerLog_Load (0001891c)(Career_Log0 (0008dbb0), file-name entry 0xd) and (Career_Log1 (0008dbcc), entry 0xe), and their current entries (+0x17) go into the words Career_SelectedEntries (0009e5b4) and 0009e5b6, 0 when negative. Then Inventory_AllocAll (00026a4c), Shell_SelectBattleSetTables (00020084), BattleSet_Load (000142ec)(00093210, the battle set word pushed as a dword) and ShellMusic_LoadBattleSetSongs (000416b8). The 14 font handles from 0004592c are 0009e514 to 0009e548, 0009e530 a copy of 0009e528.",
       "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion; ES1XGO disassembly at 0001fd00",
       "verified": {
         "bytes": "0001fd00+800",
@@ -834,6 +834,21 @@
       "verified": {
         "bytes": "0002115c+510",
         "sha1": "5f395164fd6a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000225cc",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HercResources_ChassisIndex",
+      "description": "(chassis): the first index below the count word 00077ee8 whose word of the chassis list [00077f24] (cfg\\herc_res.dat's) equals the chassis, or -1. BUILD, the build progress and the scrap value read their per-chassis tables at this index.",
+      "source": "ES1XGO decompile at 000225cc",
+      "verified": {
+        "bytes": "000225cc+74",
+        "sha1": "ad9ce881245f",
         "scope": "body",
         "via": "decompile"
       }
@@ -1048,7 +1063,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Inventory_FormatCounts",
-      "description": "(stock, lines) in stack order, its arguments removed by this function: ES1GO's Inventory_FormatCounts (00028242) for the expansion's stock: returns at once when the shell mode word 0009e5a4 is 0; otherwise, for each line of the zero-ended array whose first character is '[', takes the weapon 00034278(the line's index) and writes the first two characters 00049c88 formats with 00078235 from that weapon's stack count (the word at the pointer +4 + 6 x weapon, whatever the slots in use +0) over the line's characters 1 and 2; then Inventory_TraceSlots (00026fb0)(stock).",
+      "description": "(stock, lines) in stack order, its arguments removed by this function: ES1GO's Inventory_FormatCounts (00028242) for the expansion's stock: returns at once when the shell mode word 0009e5a4 is 0; otherwise, for each line of the zero-ended array whose first character is '[', takes the weapon Arming_WeaponAtListPosition (00034278)(the line's index) and writes the first two characters 00049c88 formats with 00078235 from that weapon's stack count (the word at the pointer +4 + 6 x weapon, whatever the slots in use +0) over the line's characters 1 and 2; then Inventory_TraceSlots (00026fb0)(stock).",
       "source": "ES1XGO decompile at 00027054",
       "verified": {
         "bytes": "00027054+170",
@@ -1138,8 +1153,14 @@
       "type": "function",
       "confidence": "high",
       "name": "FabricationMenu_DrawPanel",
-      "description": "ES1GO's FabricationMenu_DrawPanel (0002845c), labels green 0009e528 and values white 0009e53c: the labels 0xe lines further on (TYPE 0xd2 to UNDER CONSTRUCTION 0xda); mass 00078278[c], speed 000782a0[c] and capacity [00077f28][c] printed with %d %s (000782c6) and the line 0x133 TONS, 0x134 KPH or 0x135 WEAPONS; progress c = 000782b4[c] against 00078268; REQUIRED/ALLOCATED at (16, 135) and AVAILABLE at (16, 144), the price 0007828c[c] or the marked value 0007826c with %3d %s + 0x133 at (88, 135), the salvage 00077c28 / 1000 at (85, 144).",
-      "source": "Herculan/docs/herculan/plan-es1-expansion.md#modules (module 2 part B); ES1XGO disassembly at 000272a0"
+      "description": "ES1GO's FabricationMenu_DrawPanel (0002845c), labels green 0009e528 and values white 0009e53c: the labels 0xe lines further on (TYPE 0xd2 to UNDER CONSTRUCTION 0xda); mass Chassis_MassTable (00078278)[c], speed Chassis_SpeedTable (000782a0)[c] and capacity [00077f28][c] printed with %d %s (000782c6) and the line 0x133 TONS, 0x134 KPH or 0x135 WEAPONS; progress c = Chassis_BuildMissions (000782b4)[c] against 00078268; REQUIRED/ALLOCATED at (16, 135) and AVAILABLE at (16, 144), the price Chassis_PriceTable (0007828c)[c] or the marked value 0007826c with %3d %s + 0x133 at (88, 135), the salvage 00077c28 / 1000 at (85, 144).",
+      "source": "Herculan/docs/herculan/plan-es1-expansion.md#modules (module 2 part B); ES1XGO disassembly at 000272a0",
+      "verified": {
+        "bytes": "000272a0+1319",
+        "sha1": "8124b803ef09",
+        "scope": "body",
+        "via": "decompile"
+      }
     },
     {
       "address": "00027b98",
@@ -1208,7 +1229,13 @@
       "confidence": "high",
       "name": "Arming_DrawWeaponInfo",
       "description": "ES1GO's Arming_DrawWeaponInfo (0002d5bf) at the expansion's lines: TYPE 0xdd, RANGE 0xdf, MISSILES 0xe0, POWER 0xe1, SIZE 0xe2; size or power 0x113 + w at x + 30 for 0-2 too; a rack's NONE 0x12d or 0x129 + type at x + 35; the name 0xe3 + w at (l + 30, t + 6); the range, a rack's 0x12e + type or 0xfd + w, at (l + 35, t + 15). The empty test is weapon 17 still.",
-      "source": "Herculan/docs/herculan/plan-es1-expansion.md#modules (module 2 part B); ES1XGO disassembly at 0002bef8"
+      "source": "Herculan/docs/herculan/plan-es1-expansion.md#modules (module 2 part B); ES1XGO disassembly at 0002bef8",
+      "verified": {
+        "bytes": "0002bef8+935",
+        "sha1": "4bfaeab59ba0",
+        "scope": "body",
+        "via": "decompile"
+      }
     },
     {
       "address": "0002c2a0",
@@ -1218,6 +1245,21 @@
       "name": "Arming_DrawMissileInfo",
       "description": "ES1GO's Arming_DrawMissileInfo (0002dacf) at the expansion's lines: 0x129 + type at (l + 30, t + 6) and 0x12e + type at (l + 35, t + 15).",
       "source": "Herculan/docs/herculan/plan-es1-expansion.md#modules (module 2 part B); ES1XGO disassembly at 0002c2a0"
+    },
+    {
+      "address": "0002ec94",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Tech_IsAvailableMenuHandlersCopy",
+      "description": "ES1GO's Tech_IsAvailableMenuHandlersCopy (00030e83): a copy of the expansion's Tech_IsAvailable (00027228), es2_naming.py diff finding it identical after normalisation, so a chassis index of 16 reads entry 8. es2_xref finds two calls, both in FUN_0002e934.",
+      "source": "es2_naming.py diff ES1XGO 00027228 ES1XGO 0002ec94",
+      "verified": {
+        "bytes": "0002ec94+73",
+        "sha1": "f721069a6693",
+        "scope": "body",
+        "via": "decompile"
+      }
     },
     {
       "address": "00033754",
@@ -1245,6 +1287,66 @@
       "verified": {
         "bytes": "00033aa0+67",
         "sha1": "b97b111576e3",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003421c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Arming_WeaponListPosition",
+      "description": "(weapon): ES1GO's Arming_WeaponListPosition (000370ec) over 22 positions: the table Arming_SingleWeaponLines (00078d8c) in Shell_Mode 0, Arming_CareerWeaponLines (00078d5c) otherwise; the first i below 22 whose word of the list at 0009e7dc is not 0 and equals the table's word for the weapon, or 17.",
+      "source": "ES1XGO decompile at 0003421c",
+      "verified": {
+        "bytes": "0003421c+91",
+        "sha1": "1f22e868b272",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00034278",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Arming_WeaponAtListPosition",
+      "description": "(position): ES1GO's Arming_WeaponAtListPosition (0003714e) over 23 table words: the first w below 23 (CMP EDX,0x17) whose word of the mode's table equals the list's word at the position, or 17 (MOV AX,0x11). The 23rd word is the table's ending -1, so a position holding the list's -1 answers 22.",
+      "source": "ES1XGO disassembly at 00034278",
+      "verified": {
+        "bytes": "00034278+87",
+        "sha1": "5149d3d9fce2",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "000342d0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Arming_BuildWeaponList",
+      "description": "(mount, chassis): ES1GO's Arming_BuildWeaponList (000371ad) for 22 weapons: for mount -1 each weapon 0-21 but 17 that Tech_IsAvailableListCopy (000344f8)(CareerRecord_Current + 0xa8, w, 1) or Inventory_SlotCount(stock 0009e5ba, w) offers; otherwise the table's word 17 then the chassis' layout records of the mount from the second, as the base game's. The list at 0009e7dc is ended with -1 and returned.",
+      "source": "ES1XGO decompile at 000342d0",
+      "verified": {
+        "bytes": "000342d0+550",
+        "sha1": "3929fc074498",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000344f8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Tech_IsAvailableListCopy",
+      "description": "ES1GO's Tech_IsAvailableListCopy (00037383): a copy of the expansion's Tech_IsAvailable (00027228), es2_naming.py diff finding it identical after normalisation, so a chassis index of 16 reads entry 8. es2_xref finds its two calls in Arming_BuildWeaponList (000342d0).",
+      "source": "es2_naming.py diff ES1XGO 00027228 ES1XGO 000344f8",
+      "verified": {
+        "bytes": "000344f8+73",
+        "sha1": "f721069a6693",
         "scope": "body",
         "via": "decompile"
       }
@@ -1398,6 +1500,21 @@
       "verified": {
         "bytes": "000355a8+1251",
         "sha1": "eeea876590f5",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "00035b98",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "LoadDamageDat_Shell",
+      "description": "No arguments: ES1GO's LoadDamageDat_Shell (000387a8) for 9 chassis and 22 weapons: cfg\\damage.dat (0007940a) read as 2, 12, 20, 2 and 0x2c bytes; for each chassis s in 0..8, price = Chassis_PriceTable (0007828c)[s] * 1000, the 6 externals Math_Q10Multiply(Math_Q10Multiply(price, percent), chassis scale) at Repair_ChassisRows (0009348c) + s * 0x42 and the 10 internals at 000934a6 + s * 0x42; the 22 weapon values Math_Q10Multiply(value, weapon scale) at Repair_WeaponValues (0009e80c). Each scale is pushed as a dword whose high half is the next word, which Math_Q10Multiply's int16 argument drops.",
+      "source": "es2_naming.py diff ES1GO 000387a8 ES1XGO 00035b98",
+      "verified": {
+        "bytes": "00035b98+463",
+        "sha1": "e431632d6942",
         "scope": "body",
         "via": "both"
       }
@@ -1814,6 +1931,21 @@
       }
     },
     {
+      "address": "00055bc8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Math_Q10Multiply",
+      "description": "(int a, int16 b), C convention: ES1GO's Math_Q10Multiply (0005a298), a * b rounded to nearest (0x200, or 0xfffffdff when the product overflows 32 bits, then SHRD 10).",
+      "source": "ES1XGO disassembly at 00055bc8",
+      "verified": {
+        "bytes": "00055bc8+32",
+        "sha1": "ef9e679e1e21",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
       "address": "00056014",
       "binary": "ES1XGO",
       "type": "function",
@@ -2012,6 +2144,51 @@
       "source": "ES1XGO image at 0007823c"
     },
     {
+      "address": "00078278",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Chassis_MassTable",
+      "description": "9 int16: ES1GO's Chassis_MassTable (000808a8) and the APOCALYPSE's 70 tons: 18, 27, 36, 45, 50, 54, 63, 77, 70.",
+      "source": "ES1XGO image at 00078278"
+    },
+    {
+      "address": "0007828c",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Chassis_PriceTable",
+      "description": "9 int16: ES1GO's Chassis_PriceTable (000808b8) and the APOCALYPSE's 190 tons: 50, 60, 80, 100, 120, 140, 170, 200, 190.",
+      "source": "ES1XGO image at 0007828c"
+    },
+    {
+      "address": "000782a0",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Chassis_SpeedTable",
+      "description": "9 int16: ES1GO's Chassis_SpeedTable (000808c8) and the APOCALYPSE's 60 KPH: 84, 80, 76, 71, 64, 56, 52, 46, 60.",
+      "source": "ES1XGO image at 000782a0"
+    },
+    {
+      "address": "000782b4",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Chassis_BuildMissions",
+      "description": "9 int16: ES1GO's Chassis_BuildMissions (000808d8) and the APOCALYPSE's 3: 1, 1, 2, 2, 2, 3, 3, 3, 3.",
+      "source": "ES1XGO image at 000782b4"
+    },
+    {
+      "address": "00078310",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Chassis_BuildNumbers",
+      "description": "9 int16: the chassis number a HERC built as each BUILD choice is made with, 0-7 and 16 for the APOCALYPSE; FUN_00028928 passes the word to FUN_000226b8.",
+      "source": "ES1XGO image at 00078310"
+    },
+    {
       "address": "0007838e",
       "binary": "ES1XGO",
       "type": "data",
@@ -2019,6 +2196,24 @@
       "name": "Career_Loaded",
       "description": "byte: the expansion's Career_Loaded; BattleSetDialog_OnMessage (0002a874)'s LOAD clears it, so the career menu reloads the career.",
       "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion"
+    },
+    {
+      "address": "00078d5c",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Arming_CareerWeaponLines",
+      "description": "23 int16: a career's eng\\watext.bin line per weapon, 0x2f + w for 0-16, 0x2e NONE for 17, 0x40-0x43 for 18-21, then -1. The word before, 00078d5a, is the -1 ending the SINGLE MISSION menu's list 00078d4c.",
+      "source": "ES1XGO image at 00078d5a"
+    },
+    {
+      "address": "00078d8c",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Arming_SingleWeaponLines",
+      "description": "23 int16: a single mission's line per weapon, 0x4c-0x59 for 0-13, 0x3d-0x3f for 14-16, 0x2e NONE for 17, 0x5a-0x5d for 18-21, then -1; the word before, 00078d8a, is 0.",
+      "source": "ES1XGO image at 00078d8a"
     },
     {
       "address": "00078fd0",
@@ -2102,6 +2297,15 @@
       "source": "Herculan/docs/es1/formats/career-log-and-player-mec.md#the-expansions-careers-logs"
     },
     {
+      "address": "0009348c",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Repair_ChassisRows",
+      "description": "9 rows of 0x42 bytes, one per chassis, which LoadDamageDat_Shell (00035b98) fills: 6 external values from +0 and 10 internal values from +0x1a; ES1GO's at 000a0580.",
+      "source": "ES1XGO decompile at 00035b98"
+    },
+    {
       "address": "0009da94",
       "binary": "ES1XGO",
       "type": "data",
@@ -2145,6 +2349,15 @@
       "name": "BattleSet_Selected",
       "description": "int16: the battle set word, 0 the base game's campaigns and 1 battle set 1's, copied from option 17 of Prefs_Options (0009da94) by Shell_LoadData (0001fd00) and set by BattleSetDialog_OnMessage (0002a874)'s LOAD.",
       "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion"
+    },
+    {
+      "address": "0009e80c",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Repair_WeaponValues",
+      "description": "22 int16, each weapon's value, which LoadDamageDat_Shell (00035b98) fills from cfg\\damage.dat; ES1GO's 18 at 000ab332.",
+      "source": "ES1XGO decompile at 00035b98"
     }
   ]
 }

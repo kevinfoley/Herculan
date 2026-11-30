@@ -503,9 +503,8 @@ public sealed class Es1ArmingMenu : Es1Menu {
 	/// at <see cref="PicturePoints"/>[<i>w</i>]. Each line number is a 16-bit sum. The line numbers are the base game's;
 	/// the build's are <see cref="Es1ShellLines.ArmingLabels"/>' and those after it.
 	/// <para>The expansion's twin (<c>ES1XGO 0002bef8</c>) reads every line at the expansion's number, draws 0 to 2's
-	/// size 30 right as the power is, and the range at (<i>l</i> + 35, <i>t</i> + 15).</para>
-	/// <para>PLACEHOLDER: the expansion's 22 weapons are part C's (docs/herculan/plan-es1-expansion.md#modules); its
-	/// empty mount is 17, as here.</para>
+	/// size 30 right as the power is, and the range at (<i>l</i> + 35, <i>t</i> + 15); its weapons 18 to 21 take
+	/// POWER:, and its empty mount is 17.</para>
 	/// </summary>
 	/// <param name="context">The menu context.</param>
 	/// <param name="render">The render context drawn through.</param>

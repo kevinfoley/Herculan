@@ -4,11 +4,9 @@ namespace Herculan.Es1.Shell;
 /// The numbers of the <c>eng\watext.bin</c> lines the shell reads, per build (<see cref="Es1ShellData.Lines"/>). The
 /// expansion's <c>PSHELL2.VOL</c> copy of the file has 310 lines where the base game's has 272, every line from
 /// <c>0x23</c> on moved by +1 to +<c>0x23</c>, and the expansion's shell reads every line at its new number whatever
-/// the battle set (docs/herculan/plan-es1-expansion.md#modules, module 2 part B). Each member names the base function
-/// or table it was read at and the expansion's (<c>ES1XGO</c>). The lists end with −1; the lines the two builds share
-/// stay with their readers (<c>Es1PrefsMenu</c>'s, MISSION PARAMS' and the battle-set picker's).
-/// <para>PLACEHOLDER: ARMING's weapon tables (<see cref="Menus.Es1ArmingGlobals"/>), which the expansion makes 22
-/// weapons long, are part C's; until then the expansion reads the base game's line numbers there.</para>
+/// the battle set. Each member names the base function or table it was read at and the expansion's (<c>ES1XGO</c>).
+/// The lists end with −1; the lines the two builds share stay with their readers (<c>Es1PrefsMenu</c>'s, MISSION
+/// PARAMS' and the battle-set picker's).
 /// </summary>
 public sealed class Es1ShellLines {
 	private Es1ShellLines() {
@@ -32,6 +30,9 @@ public sealed class Es1ShellLines {
 		InternalLines = Range(0x80, 0x88)[..^1], ExternalLines = Range(0x89, 0x8e)[..^1], EmptyMountLine = 0xa0, FirstWeaponLine = 0x8f,
 		ArmingLabels = 0xcf, SizeLines = 0xf8, WeaponRangeLines = 0xea, MissileTypeNames = 0x106, MissileRangeLines = 0x10b,
 		NoMissileTypeLine = 0x10a,
+		CareerWeaponLines = [0x2e, 0x2f, 0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39, 0x3a, 0x3b, 0x3c, 0x3d, 0x3e, 0x2d],
+		SingleWeaponLines = [0x47, 0x48, 0x49, 0x4a, 0x4b, 0x4c, 0x4d, 0x4e, 0x4f, 0x50, 0x51, 0x52, 0x53, 0x54, 0x3c, 0x3d, 0x3e, 0x2d],
+		WeaponCount = 17,
 	};
 
 	/// <summary>The expansion's lines.</summary>
@@ -52,6 +53,15 @@ public sealed class Es1ShellLines {
 		InternalLines = Range(0x89, 0x91)[..^1], ExternalLines = Range(0x92, 0x97)[..^1], EmptyMountLine = 0xa9, FirstWeaponLine = 0x98,
 		ArmingLabels = 0xdd, SizeLines = 0x113, WeaponRangeLines = 0xfd, MissileTypeNames = 0x129, MissileRangeLines = 0x12e,
 		NoMissileTypeLine = 0x12d,
+		CareerWeaponLines = [
+			0x2f, 0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39, 0x3a, 0x3b, 0x3c, 0x3d, 0x3e, 0x3f, 0x2e,
+			0x40, 0x41, 0x42, 0x43, -1,
+		],
+		SingleWeaponLines = [
+			0x4c, 0x4d, 0x4e, 0x4f, 0x50, 0x51, 0x52, 0x53, 0x54, 0x55, 0x56, 0x57, 0x58, 0x59, 0x3d, 0x3e, 0x3f, 0x2e,
+			0x5a, 0x5b, 0x5c, 0x5d, -1,
+		],
+		WeaponCount = 22,
 	};
 
 	/// <summary>The lines <paramref name="first"/> to <paramref name="last"/> and −1.</summary>
@@ -189,4 +199,28 @@ public sealed class Es1ShellLines {
 
 	/// <inheritdoc cref="SizeLines"/>
 	public required short NoMissileTypeLine { get; init; }
+
+	/// <summary>
+	/// ARMING's career weapon table, per weapon its line, the bracketed lines whose count
+	/// <see cref="Menus.Es1ArmingGlobals.FormatCounts"/> writes, and 17's NONE: the base game's
+	/// <c>Arming_CareerWeaponLines</c> (<c>00081274</c>), <c>0x2e</c> + the weapon for 0 to 16 and <c>0x2d</c> for 17,
+	/// 18 words; the expansion's <c>00078d5c</c>, <c>0x2f</c> + the weapon for 0 to 16, <c>0x2e</c> for 17,
+	/// <c>0x40</c> to <c>0x43</c> for 18 to 21, and −1, 23 words.
+	/// </summary>
+	public required short[] CareerWeaponLines { get; init; }
+
+	/// <summary>
+	/// ARMING's single-mission weapon table: the base game's <c>Arming_SingleWeaponLines</c> (<c>0008129c</c>),
+	/// <c>0x47</c> to <c>0x54</c> for 0 to 13, the career's lines <c>0x3c</c> to <c>0x3e</c> for 14 to 16 and
+	/// <c>0x2d</c> for 17; the expansion's <c>00078d8c</c>, <c>0x4c</c> to <c>0x59</c>, <c>0x3d</c> to <c>0x3f</c>,
+	/// <c>0x2e</c>, then <c>0x5a</c> to <c>0x5d</c> for 18 to 21, and −1.
+	/// </summary>
+	public required short[] SingleWeaponLines { get; init; }
+
+	/// <summary>
+	/// The weapons ARMING's list offers and the list positions its position lookup scans: the base game's 17
+	/// (<c>Arming_WeaponListPosition</c> <c>000370ec</c>, <c>Arming_BuildWeaponList</c> <c>000371ad</c>), the
+	/// expansion's 22 (<c>0003421c</c>, <c>000342d0</c>).
+	/// </summary>
+	public required short WeaponCount { get; init; }
 }

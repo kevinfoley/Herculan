@@ -692,6 +692,9 @@ public class Es1EquipmentState {
 	/// (docs/es1/shell/between-missions.md#resupply): the available byte of chassis entry <i>index</i> for kind
 	/// 0, of the weapon entry for kind 1, and the kind itself for any other. Retail reads with no bounds test; an index
 	/// outside the entries answers 0 here, an engine guard.
+	/// <para>The expansion's (<c>ES1XGO 00027228</c>), and its copies for ARMING (<c>000344f8</c>) and BUILD
+	/// (<c>0002ec94</c>), read the weapon entries from <c>+0x31</c> and a chassis index of <see cref="ApocalypseChassis"/>
+	/// as <see cref="ApocalypseEntry"/>.</para>
 	/// </summary>
 	/// <param name="index">The entry's index.</param>
 	/// <param name="kind">The kind: 0 a chassis, 1 a weapon.</param>
@@ -699,6 +702,10 @@ public class Es1EquipmentState {
 		var entries = kind switch { 0 => Chassis, 1 => Weapons, _ => null };
 		if (entries == null) {
 			return kind;
+		}
+
+		if (IsExpansion && kind == 0 && index == ApocalypseChassis) {
+			index = ApocalypseEntry;
 		}
 
 		return index >= 0 && index < entries.Length ? entries[index].Available : (short)0;

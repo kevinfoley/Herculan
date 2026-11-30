@@ -243,7 +243,7 @@ public sealed class Es1FabricationMenu : Es1Menu {
 	private const string MassFormat = "{0} TONS", SpeedFormat = "{0} KPH", CapacityFormat = "{0} WEAPONS", ProgressFormat = "{0}",
 		SalvageFormat = "{0,3} TONS";
 
-	/// <summary>The expansion's formats, <c>%d %s</c> (<c>ES1XGO 000782c6</c>, <c>000782a0</c>) and <c>%3d %s</c>, given the value and a unit line.</summary>
+	/// <summary>The expansion's formats, <c>%d %s</c> (<c>ES1XGO 000782c6</c>, <c>000782cc</c>, <c>000782d2</c>) and <c>%3d %s</c> (<c>000782db</c>, <c>000782e2</c>, <c>000782e9</c>), given the value and a unit line.</summary>
 	private const string UnitFormat = "{0} {1}", SalvageUnitFormat = "{0,3} {1}";
 
 	/// <summary>The progress box's corners and the field UNDER CONSTRUCTION is centered in.</summary>
@@ -272,8 +272,10 @@ public sealed class Es1FabricationMenu : Es1Menu {
 	/// (<see cref="Es1ShellLines.FabricationLines"/>), prints the mass, the speed, the capacity and the two salvage values
 	/// with <c>%d %s</c> or <c>%3d %s</c> and the line TONS, KPH or WEAPONS (<see cref="Es1ShellLines.UnitLines"/>), and
 	/// draws the salvage labels at <i>x</i> 16 and the values at 88 and 85.</para>
-	/// <para>PLACEHOLDER: the expansion's tables of chassis 8, the APOCALYPSE, are part C's
-	/// (docs/herculan/plan-es1-expansion.md#modules).</para>
+	/// <para>PLACEHOLDER: the expansion's chassis is <c>000225cc</c>'s index of the HERC's chassis among
+	/// <c>cfg\herc_res.dat</c>'s (<c>[00077f24]</c>), its capacity that file's mount count (<c>[00077f28]</c>), and its
+	/// tables have a ninth entry, the APOCALYPSE's: mass <c>00078278</c>, price <c>0007828c</c>, speed <c>000782a0</c> and
+	/// build missions <c>000782b4</c>; this engine reads the base game's eight.</para>
 	/// </summary>
 	/// <param name="context">The menu context.</param>
 	/// <param name="render">The render context drawn through.</param>
