@@ -42,7 +42,10 @@ public sealed class Es1Rocket : Es1Projectile {
 	/// <summary><c>+0x4c</c>, the speed, a rate <c>Math_IntegrateRateOverTick</c> turns into the tick's step.</summary>
 	public short Speed { get; private set; }
 
-	/// <summary><c>+0x4e</c>, the age, in ticks.</summary>
+	/// <summary>
+	/// <c>+0x4e</c>, the age: in ticks, as retail counts it, or under a pin of the weapon range setting in
+	/// 1/<see cref="Es1WeaponRange.AgeRate"/> of 100 ms (<see cref="Es1WeaponRange"/>).
+	/// </summary>
 	public short Age { get; private set; }
 
 	/// <summary><c>+0x50</c>, the target it homes on, or null.</summary>
@@ -134,7 +137,7 @@ public sealed class Es1Rocket : Es1Projectile {
 	/// <summary>
 	/// <c>Rocket_TickUpdate</c> (<c>00007198</c>) (docs/es1/simulation/rockets.md#flight--rocket_tickupdate-00007198): the
 	/// flame's cell step every interval <c>+8</c> of the type record's sequence <c>+0xa</c>; the age, ending past the
-	/// lifetime <c>+2</c>; the burn, <c>Math_IntegrateRateOverTick</c>(<c>+4</c>) added, averaged with the opening speed and
+	/// lifetime <c>+2</c>, or in time under a pin of the weapon range setting (<see cref="Es1WeaponRange.Step"/>); the burn, <c>Math_IntegrateRateOverTick</c>(<c>+4</c>) added, averaged with the opening speed and
 	/// held to the projectile record's speed; the player's steer and <c>maybe_WeaponChain_EoHold</c> for the player's
 	/// subtype-3 missile, the homing otherwise; then the sweep over the step, slack <c>+6</c>, of the record's armor,
 	/// shield, splash factor and effects, unscaled, with the subtype as kind. A subtype-3 missile that ends latches the
@@ -152,8 +155,8 @@ public sealed class Es1Rocket : Es1Projectile {
 			StepCellFrame(_flameSequence);
 		}
 
-		Age++;
-		if (Age > (type?.Lifetime ?? 0)) {
+		(Age, bool aged) = Es1WeaponRange.Step(Age, type?.Lifetime ?? 0, clock, missile: true);
+		if (aged) {
 			ended = 1;
 		} else {
 			short opening = Speed;

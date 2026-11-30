@@ -225,7 +225,7 @@ public sealed class HostMenuBar : IEscapeMenu {
 			_debug?.BackOut();
 			_scripting?.BackOut();
 			if (Tweaks?.IsOpen == true) {
-				Tweaks.Cancel();
+				Tweaks.BackOut();
 			}
 			Controller?.BackOut();
 			if (Accessibility.IsOpen) {

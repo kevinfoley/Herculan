@@ -17,6 +17,57 @@ public static class Es1TweakSettingDefinitions {
 	/// </summary>
 	public const string FileName = "es1-tweak-settings.json";
 
+	#region PREFERENCES/BALANCE
+	/// <summary>The frame rates <see cref="FrameRate"/> offers, each a whole number of the PC timer's 120 interrupts a frame.</summary>
+	private static readonly TweakChoice[] FrameRates = [.. new[] { 15, 20, 24, 30, 40 }.Select(f => new TweakChoice(f, "tweak.choice.fps", f))];
+
+	/// <summary>
+	/// The frame rate the simulator runs at, as the interrupts a tick waits for: 120 / the rate. See
+	/// <see cref="Sim.Es1SimClock.InterruptsPerTick"/>.
+	/// <para>Defaults to 24, the user's choice.</para>
+	/// </summary>
+	public static readonly TweakChoiceDefinition FrameRate = new("tweak.es1_frame_rate", defaultValue: 24, recommendedValue: 24, () => FrameRates);
+
+	/// <summary><see cref="WeaponRange"/>'s value for retail's ranges, which follow the frame rate.</summary>
+	public const int WeaponRangeFrameRate = 0;
+
+	/// <summary><see cref="WeaponRange"/>'s value for the expansion's: gun rounds fly as at 10 frames a second, missiles follow the frame rate.</summary>
+	public const int WeaponRangeExpansion = 1;
+
+	/// <summary>The entries <see cref="WeaponRange"/> offers: retail's, the expansion's, and a pin at each of <see cref="FrameRates"/>.</summary>
+	private static readonly TweakChoice[] WeaponRanges = [
+		new(WeaponRangeFrameRate, "tweak.es1_weapon_range.frame_rate"),
+		new(WeaponRangeExpansion, "tweak.es1_weapon_range.expansion"),
+		.. FrameRates.Select(f => new TweakChoice(f.Value, "tweak.es1_weapon_range.pinned", f.Value)),
+	];
+
+	/// <summary>
+	/// How far gun rounds and missiles fly: as retail's, by the frame rate; as the expansion's, gun rounds as at 10 frames a
+	/// second; or both as at a frame rate chosen apart from <see cref="FrameRate"/>. This engine's invention but for the
+	/// first. It replaces the "Full cannon range" tweak, whose on reads as the expansion's. See
+	/// <see cref="Projectiles.Es1WeaponRange"/>.
+	/// <para>The explanation's table: each pin's reach for an autocannon, an <c>EMP</c> and a HERC's missile flown straight,
+	/// worked from docs/es1/simulation/projectiles.md#the-reach and docs/es1/simulation/rockets.md#the-reach.</para>
+	/// </summary>
+	public static readonly TweakChoiceDefinition WeaponRange = new("tweak.es1_weapon_range", defaultValue: WeaponRangeFrameRate,
+		recommendedValue: WeaponRangeExpansion, () => WeaponRanges,
+		new TweakExplanationTable(
+			["tweak.es1_weapon_range.table.pinned", "tweak.es1_weapon_range.table.autocannon", "tweak.es1_weapon_range.table.emp",
+				"tweak.es1_weapon_range.table.missile"],
+			[
+				["15 FPS", "339 m", "239 m", "1,197 m"],
+				["20 FPS", "255 m", "180 m", "723 m"],
+				["24 FPS", "211 m", "149 m", "518 m"],
+				["30 FPS", "169 m", "120 m", "344 m"],
+				["40 FPS", "128 m", "90 m", "211 m"],
+				["tweak.es1_weapon_range.expansion", "510 m", "360 m", "tweak.es1_weapon_range.table.follows"],
+			]),
+		legacyId: "tweak.es1_real_time_round_life", fromLegacy: on => on ? WeaponRangeExpansion : WeaponRangeFrameRate);
+
+	/// <summary>Every Metaltech: Earthsiege choice setting, in the order the Tweaks menu's Preferences/Balance section lists them.</summary>
+	public static readonly IReadOnlyList<TweakChoiceDefinition> Choices = [FrameRate, WeaponRange];
+	#endregion
+
 	#region COSMETIC
 	/// <summary>
 	/// Map the textures of the HERCs, flyers and structures with perspective, in place of retail's row walk in screen
@@ -125,20 +176,10 @@ public static class Es1TweakSettingDefinitions {
 	public static readonly TweakSettingDefinition<bool> ProceedKeepsLevels = new("tweak.es1_no_free_repair_level", TweakCategory.Functional, defaultValue: false, recommendedValue: true);
 
 	/// <summary>
-	/// A gun round's lifetime counts time rather than ticks, so its reach no longer falls with the frame rate. This engine's
-	/// invention.
-	/// <para>Defaults on, an exception to the retail-by-default rule, the user's choice. See
-	/// <see cref="Projectiles.Es1Bullet.RealTimeLife"/>.</para>
-	/// </summary>
-	public static readonly TweakSettingDefinition<bool> RealTimeRoundLife = new("tweak.es1_real_time_round_life", TweakCategory.Functional, defaultValue: true, recommendedValue: true);
-
-	/// <summary>
 	/// A flyer steps its type's speed along its nose per 40 ms rather than per tick, about Earthsiege 2's flyer speed at any
-	/// frame rate. This engine's invention.
-	/// <para>Defaults on, an exception to the retail-by-default rule, the user's choice. See
-	/// <see cref="Sim.Es1FlyerFlight.Es2Speed"/>.</para>
+	/// frame rate. This engine's invention. See <see cref="Sim.Es1FlyerFlight.Es2Speed"/>.
 	/// </summary>
-	public static readonly TweakSettingDefinition<bool> Es2FlyerSpeed = new("tweak.es1_es2_flyer_speed", TweakCategory.Functional, defaultValue: true, recommendedValue: true);
+	public static readonly TweakSettingDefinition<bool> Es2FlyerSpeed = new("tweak.es1_es2_flyer_speed", TweakCategory.Functional, defaultValue: false, recommendedValue: true);
 
 	/// <summary>
 	/// A HERC of the player's side lets go of its group's order target once that target is disabled, as Earthsiege 2's
@@ -185,7 +226,7 @@ public static class Es1TweakSettingDefinitions {
 	/// <summary>Every Metaltech: Earthsiege tweak setting, listed after the core's in its file.</summary>
 	public static readonly IReadOnlyList<TweakSettingDefinition<bool>> All = new[] {
 		PerspectiveTextureMapping, NearestOfferWins, Stereo, ExtendedDetailRange, FixCockpitEdgeFlicker, FixCrewCancelBay, SkipScreenPause,
-		FixHitShakeGlitches, FixRhinoTopMount, RefreshWeaponArt, FixScrambleLights, FixGlanceCursor, SquashBayHercs, MuteWhilePaused, ProceedKeepsLevels, RealTimeRoundLife, Es2FlyerSpeed, DropDisabledOrderTarget, WingmanTakesLead, FixUnresponsiveSquadmates, FixCareerSaves, CareerOverStops, ShownChassisFollowsCareer,
+		FixHitShakeGlitches, FixRhinoTopMount, RefreshWeaponArt, FixScrambleLights, FixGlanceCursor, SquashBayHercs, MuteWhilePaused, ProceedKeepsLevels, Es2FlyerSpeed, DropDisabledOrderTarget, WingmanTakesLead, FixUnresponsiveSquadmates, FixCareerSaves, CareerOverStops, ShownChassisFollowsCareer,
 	};
 
 	/// <summary>
@@ -200,6 +241,6 @@ public static class Es1TweakSettingDefinitions {
 		TweakSettingDefinitions.HighResolutionWidescreen, TweakSettingDefinitions.SmootherTurretMovement,
 		TweakSettingDefinitions.FasterKeyboardAiming, TweakSettingDefinitions.MouseOutsideView,
 		PerspectiveTextureMapping, NearestOfferWins, Stereo, ExtendedDetailRange, FixCockpitEdgeFlicker, FixCrewCancelBay, SkipScreenPause,
-		FixHitShakeGlitches, FixRhinoTopMount, RefreshWeaponArt, FixScrambleLights, FixGlanceCursor, SquashBayHercs, MuteWhilePaused, ProceedKeepsLevels, RealTimeRoundLife, Es2FlyerSpeed, DropDisabledOrderTarget, WingmanTakesLead, FixUnresponsiveSquadmates, FixCareerSaves, CareerOverStops, ShownChassisFollowsCareer,
+		FixHitShakeGlitches, FixRhinoTopMount, RefreshWeaponArt, FixScrambleLights, FixGlanceCursor, SquashBayHercs, MuteWhilePaused, ProceedKeepsLevels, Es2FlyerSpeed, DropDisabledOrderTarget, WingmanTakesLead, FixUnresponsiveSquadmates, FixCareerSaves, CareerOverStops, ShownChassisFollowsCareer,
 	};
 }

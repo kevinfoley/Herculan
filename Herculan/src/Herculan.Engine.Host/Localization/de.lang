@@ -105,10 +105,22 @@ tweak.es1_mute_sfx_while_paused.display_name  Soundeffekte in der Pause stummsch
 tweak.es1_mute_sfx_while_paused.description  Earthsiege hat mehrere kurze, sich wiederholende Soundeffekte, die in der Pause sehr nerven können; aktivieren Sie dies, wenn sie Sie in den Wahnsinn treiben. Die Musik ist nicht betroffen.
 tweak.es1_no_free_repair_level.display_name  Keine kostenlose Reparaturstufe
 tweak.es1_no_free_repair_level.description  Im Bildschirm SYSTEM REPAIR behält PROCEED nur die Reparaturen, die Sie mit + und − bezahlt haben. Das Originalspiel repariert das Teil bis zu der Stufe, die die Liste STATUS zeigt, und die ist nach einem + eine Stufe höher als bezahlt.
-tweak.es1_real_time_round_life.display_name  Volle Kanonenreichweite
-tweak.es1_real_time_round_life.description  Geschosse von ATC20, ATC35, ATC50 und EMP fliegen bei jeder Bildrate gleich weit: etwa 510 m bei einer Maschinenkanone und 360 m bei einer EMP. Das Originalspiel zählt den Flug eines Geschosses in Bildern, daher enden seine Geschosse auf einem schnellen Rechner zu früh. Ein Maschinenkanonengeschoss endet dort nach etwa 130 m, ein EMP-Geschoss nach 90 m.
+tweak.choice.fps  {0} FPS
+tweak.es1_frame_rate.display_name  Bildrate
+tweak.es1_frame_rate.description  Die Bildrate, mit der das Spiel läuft. Das Originalspiel lief so schnell, wie der Computer es zuließ, und einiges darin hängt von der Bildrate ab: wie weit Waffen reichen, wie schnell HERCs wenden und beschleunigen, wie schnell sich Schilde und Energiewaffen aufladen und wie schnell die Geschütztürme von Basen ihr Ziel verfolgen.
+tweak.es1_weapon_range.display_name  Waffenreichweiten
+tweak.es1_weapon_range.description  Wie weit Geschosse von Maschinenkanonen und EMP sowie Raketen fliegen. Im Originalspiel hängt die Entfernung von der Bildrate ab; die Erweiterung ließ Maschinenkanonen- und EMP-Geschosse bei jeder Bildrate so weit fliegen wie bei 10 FPS.
+tweak.es1_weapon_range.frame_rate  Bildrate folgen (Original)
+tweak.es1_weapon_range.expansion  Erweiterung
+tweak.es1_weapon_range.pinned  Wie bei {0} FPS
+tweak.es1_weapon_range.explanation  Viele Spielmechaniken in Metaltech: Earthsiege hängen von der Bildrate ab. Dazu gehören die Strecken, die Geschosse zurücklegen, das Wenden und Beschleunigen der HERCs, die Aufladegeschwindigkeit von Schilden und Waffen sowie die Fluggeschwindigkeit der Flieger. Bei höheren Bildraten fliegen Geschosse weniger weit, Bewegung und Aufladung sind dagegen schneller. Da sich all diese Mechaniken mit der Bildrate änderten und die Bildrate zu DOS-Zeiten von Computer zu Computer verschieden sein konnte, lässt sich nicht mit Sicherheit sagen, welcher Wert der von den Entwicklern ursprünglich beabsichtigte ist. Die ES1-Erweiterung macht die Flugstrecke der ATC- und EMP-Geschosse unabhängig von der Bildrate, verlängert die Reichweite dieser Waffen aber so stark, dass sich das Spielgeschehen verändert und manche Kampagnenmissionen praktisch unmöglich werden. Meine beste Vermutung ist, dass 25 FPS den von den Designern beabsichtigten Geschwindigkeiten am nächsten kommen, da dies in ES2 als höchste Bildrate gewählt wurde und für die Geschossreichweiten ein guter Kompromiss zu sein scheint. Angeboten werden stattdessen 24 FPS, weil diese Zahl in der Zeitberechnung von ES1 glatt aufgeht. Wenn Sie mit der Standardeinstellung nicht einverstanden sind, können Sie die Einstellungen hier anpassen, um die Geschossreichweiten so auszubalancieren, wie es Ihnen am passendsten erscheint.
+tweak.es1_weapon_range.table.pinned  Reichweiten wie bei
+tweak.es1_weapon_range.table.autocannon  Maschinenkanone
+tweak.es1_weapon_range.table.emp  EMP
+tweak.es1_weapon_range.table.missile  Rakete
+tweak.es1_weapon_range.table.follows  Folgt der Bildrate
 tweak.es1_es2_flyer_speed.display_name  Fliegertempo wie in Earthsiege 2
-tweak.es1_es2_flyer_speed.description  Flieger fliegen und wenden bei jeder Bildrate etwa so schnell wie in Earthsiege 2, mit rund 150 m pro Sekunde. Das Originalspiel bewegt und dreht einen Flieger in jedem Bild gleich weit, daher fliegen und wenden seine Flieger umso schneller, je schneller das Spiel läuft. Bei der Bildrate von HERCULAN flögen sie etwa 240 m pro Sekunde.
+tweak.es1_es2_flyer_speed.description  Flieger fliegen und wenden bei jeder Bildrate etwa so schnell wie in Earthsiege 2, mit rund 150 m pro Sekunde. Das Originalspiel bewegt und dreht einen Flieger in jedem Bild gleich weit, daher fliegen und wenden seine Flieger umso schneller, je schneller das Spiel läuft. Ohne diese Optimierung folgt ihr Tempo der Einstellung Bildrate: etwa 144 m pro Sekunde bei 24 FPS und 240 m bei 40.
 tweak.es1_drop_disabled_order_target.display_name  Staffel beschießt keine kampfunfähigen HERCs mehr
 tweak.es1_drop_disabled_order_target.description  Ihre Staffelkameraden und andere verbündete HERCs wenden sich ab, sobald ein HERC der feindlichen Gruppe, gegen die sie befehligt wurden, kampfunfähig ist, wie in Earthsiege 2. Im Originalspiel feuern sie auf einen kampfunfähigen HERC dieser Gruppe weiter, bis er zerstört ist.
 tweak.es1_wingman_takes_lead.display_name  Flügelmann übernimmt die Führung
@@ -128,10 +140,12 @@ tweaks.category.cosmetic       Kosmetisch
 tweaks.category.ai             KI
 tweaks.category.functional     Funktional
 tweaks.category.input          Eingabe
+tweaks.category.balance        Einstellungen/Balance
 tweaks.none                    Keine
 tweaks.defaults                Standard
 tweaks.recommended             Empfohlen
 tweaks.all                     Alle
+tweaks.explain                 Worum geht es?
 a11y.title                     Barrierefreiheit
 a11y.category.motor            Motorik
 a11y.category.cognitive        Kognition

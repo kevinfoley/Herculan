@@ -107,10 +107,22 @@ tweak.es1_mute_sfx_while_paused.display_name  Mute SFX while paused
 tweak.es1_mute_sfx_while_paused.description  Earthsiege has several short looping sound effects that can be very annoying while paused; use this if they drive you crazy. Music is not affected.
 tweak.es1_no_free_repair_level.display_name  No free repair level
 tweak.es1_no_free_repair_level.description  On the SYSTEM REPAIR screen, PROCEED keeps only the repairs you paid for with + and −. Retail repairs the item to the level the STATUS list shows, which after a + is one level more than you paid for.
-tweak.es1_real_time_round_life.display_name  Full cannon range
-tweak.es1_real_time_round_life.description  Rounds from the ATC20, ATC35, ATC50 and EMP fly the same distance at any frame rate: about 510 m for an autocannon and 360 m for an EMP. Retail counts a round's flight in frames, so on a fast computer its rounds stop short. An autocannon round there stops after about 130 m, and an EMP round after 90 m.
+tweak.choice.fps  {0} FPS
+tweak.es1_frame_rate.display_name  Frame rate
+tweak.es1_frame_rate.description  The frame rate the game runs at. The original game ran as fast as the computer allowed, and several things in it depend on the frame rate: how far weapons fire, how fast HERCs turn and accelerate, how fast shields and energy weapons recharge, and how fast base turrets track.
+tweak.es1_weapon_range.display_name  Weapon ranges
+tweak.es1_weapon_range.description  How far autocannon rounds, EMP rounds and missiles fly. In the original game the distance depends on the frame rate; the expansion made autocannon and EMP rounds fly as far as they would at 10 FPS, at any frame rate.
+tweak.es1_weapon_range.frame_rate  Follow frame rate (retail)
+tweak.es1_weapon_range.expansion  Expansion
+tweak.es1_weapon_range.pinned  As at {0} FPS
+tweak.es1_weapon_range.explanation  Many mechanics in Metaltech: Earthsiege are dependent on framerate. This includes the distances that projectiles travel, HERC turning and acceleration, shield/weapon recharge rate, and flyer movement speed. At higher framerates, projectiles travel less distance, but movement and charging rates are higher. Because all of these mechanics changed with framerate, and framerate could have varied from one computer to another in the DOS era, there is no way to say with certainty that any specific value is the value that the developers originally intended. The ES1 expansion makes the ATC and EMP projectile travel distance independent of framerate, but extends the range of these weapons so much that it changes gameplay and makes certain campaign missions practically impossible. My best guess is that 25 FPS is closest to the speeds that the designers intended, as this was chosen as the maximum framerate in ES2, and seems to be a good compromise for projectile ranges. 24 is offered instead because it divides evenly into ES1's timing math. If you disagree with the default, you can adjust the settings here to balance the projectile ranges in the way that feels most appropriate to you.
+tweak.es1_weapon_range.table.pinned  Ranges as at
+tweak.es1_weapon_range.table.autocannon  Autocannon
+tweak.es1_weapon_range.table.emp  EMP
+tweak.es1_weapon_range.table.missile  Missile
+tweak.es1_weapon_range.table.follows  Follows frame rate
 tweak.es1_es2_flyer_speed.display_name  Flyer speed matches Earthsiege 2
-tweak.es1_es2_flyer_speed.description  Flyers speed is limited to approximately 150 m a second, matching Earthsiege 2, and turning speed is limited as well. In retail, flyer speed/turning depends on framerate. Without this tweak they fly at around 240 m a second in HERCULAN.
+tweak.es1_es2_flyer_speed.description  Flyers speed is limited to approximately 150 m a second, matching Earthsiege 2, and turning speed is limited as well. In retail, flyer speed/turning depends on framerate. Without this tweak their speed follows the Frame rate setting: about 144 m a second at 24 FPS and 240 m at 40.
 tweak.es1_drop_disabled_order_target.display_name  Squadmates stop shooting disabled HERCs
 tweak.es1_drop_disabled_order_target.description  Your squadmates and other allied HERCs move on once a HERC from the enemy group they were ordered against is disabled, as in Earthsiege 2. In the original game they keep firing at a disabled HERC from that group until it is destroyed.
 tweak.es1_wingman_takes_lead.display_name  Wingman takes over a flight
@@ -130,10 +142,12 @@ tweaks.category.cosmetic       Cosmetic
 tweaks.category.ai             AI
 tweaks.category.functional     Functional
 tweaks.category.input          Input
+tweaks.category.balance        Preferences/Balance
 tweaks.none                    None
 tweaks.defaults                Defaults
 tweaks.recommended             Recommended
 tweaks.all                     All
+tweaks.explain                 What's this about?
 a11y.title                     Accessibility
 a11y.category.motor            Motor
 a11y.category.cognitive        Cognitive

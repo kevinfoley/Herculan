@@ -41,12 +41,12 @@ internal static class Es1LiftStart {
 	public const int FadeLength = 0x78;
 
 	/// <summary>
-	/// <b>This engine's own:</b> the host time a pass's drawing stands for, three PC timer interrupts (about 25 ms), after
+	/// <b>This engine's own:</b> the host time a pass's drawing stands for, a tick's PC timer interrupts at the "Frame rate" setting's rate, after
 	/// which the frame's end waits for the next retrace. Without it each pass's wait would end inside the retrace the last
 	/// one ended on, and every pass would run in one host frame. Plan decision 24
 	/// (docs/herculan/plan-es1-first-mission.md#decisions); listed in <c>KNOWN_ISSUES_ES1.md</c>.
 	/// </summary>
-	public static TimeSpan PassDrawTime => TimeSpan.FromSeconds(Es1SimClock.InterruptsPerTick / (double)Es1SimClock.InterruptsPerSecond);
+	public static TimeSpan PassDrawTime => TimeSpan.FromSeconds(Es1SimClock.SettingInterruptsPerTick / (double)Es1SimClock.InterruptsPerSecond);
 
 	/// <summary>The palette's two spans the darkening rewrites, each 16 entries.</summary>
 	public const int FirstSpan = 0x20, SecondSpan = 0x40, SpanLength = 0x10;

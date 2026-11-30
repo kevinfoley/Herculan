@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Numerics;
 using Herculan.Engine.Localization;
 using Herculan.Engine.Platform;
@@ -18,7 +19,8 @@ namespace Herculan.Engine.Menus;
 /// <see cref="HostMenuBar.BackOut"/> for the latter.</para>
 ///
 /// <para>It lists the settings the host offers, those the running game reads, less the hidden ones, and its preset
-/// buttons set those alone.</para>
+/// buttons set those alone. Choice settings (<see cref="TweakChoiceDefinition"/>) go in a "Preferences/Balance" section
+/// above the checkboxes, each a dropdown; Defaults and Recommended set them, and None and All leave them as they are.</para>
 /// </summary>
 public sealed class TweaksMenu {
 	// In pixels on a 100% display (ScaledImGui.Scaled). The panel is never narrower than this, whatever its columns need.
@@ -37,6 +39,15 @@ public sealed class TweaksMenu {
 	// The offered settings, hidden ones included, which the preset buttons set.
 	private readonly TweakSettingDefinition<bool>[] _offered;
 
+	// The offered choice settings, hidden ones included, which Defaults and Recommended set.
+	private readonly TweakChoiceDefinition[] _offeredChoices;
+
+	// The visible choice settings, in the order the Preferences/Balance section draws them.
+	private readonly TweakChoiceDefinition[] _visibleChoices;
+
+	// The choice setting whose explanation window is open; null while none is.
+	private TweakChoiceDefinition? _explaining;
+
 	private readonly TweakSettings _settings;
 	private readonly LocalizationTable _localization;
 
@@ -50,14 +61,22 @@ public sealed class TweaksMenu {
 	/// <summary>The ImGui the panel draws in, for its italic note; the note is drawn upright without one.</summary>
 	public ScaledImGui? Fonts { get; set; }
 
+	/// <param name="settings">The settings the panel edits.</param>
+	/// <param name="localization">The table the panel's text comes from.</param>
 	/// <param name="offered">The settings to list and set, or null for every one <paramref name="settings"/> holds.</param>
+	/// <param name="offeredChoices">
+	/// The choice settings to list and set, or null for every one <paramref name="settings"/> holds.
+	/// </param>
 	public TweaksMenu(TweakSettings settings, LocalizationTable localization,
-			IReadOnlyCollection<TweakSettingDefinition<bool>>? offered = null) {
+			IReadOnlyCollection<TweakSettingDefinition<bool>>? offered = null,
+			IReadOnlyCollection<TweakChoiceDefinition>? offeredChoices = null) {
 		_settings = settings ?? throw new ArgumentNullException(nameof(settings));
 		_localization = localization ?? throw new ArgumentNullException(nameof(localization));
 		_presetButtons = [("tweaks.none", DisableAll), ("tweaks.defaults", ApplyDefaults), ("tweaks.recommended", ApplyRecommended), ("tweaks.all", EnableAll)];
 		_closeButtons = [("general.save", Save), ("general.cancel", Cancel)];
 		_offered = settings.All.Where(d => offered == null || offered.Contains(d)).ToArray();
+		_offeredChoices = settings.Choices.Where(d => offeredChoices == null || offeredChoices.Contains(d)).ToArray();
+		_visibleChoices = _offeredChoices.Where(d => !d.Hidden).ToArray();
 		_visibleByCategory = _offered.Where(d => !d.Hidden).GroupBy(d => d.Category).Select(g => (g.Key, g.ToArray())).ToArray();
 		_leftCategories = BalancedSplit(_visibleByCategory.Select(c => c.Settings.Length + 1).ToArray());
 	}
@@ -100,7 +119,8 @@ public sealed class TweaksMenu {
 		float rightWidth = ColumnWidth(_leftCategories, _visibleByCategory.Length);
 		var style = ImGui.GetStyle();
 		float columnsWidth = leftWidth + (rightWidth > 0 ? ScaledImGui.Scaled(ColumnGap) + rightWidth : 0f);
-		float panelWidth = Math.Max(ScaledImGui.Scaled(MinimumPanelWidth), columnsWidth + style.WindowPadding.X * 2);
+		var (labelWidth, comboWidth, choicesWidth) = ChoicesWidth();
+		float panelWidth = Math.Max(ScaledImGui.Scaled(MinimumPanelWidth), Math.Max(columnsWidth, choicesWidth) + style.WindowPadding.X * 2);
 		ImGui.SetNextWindowSize(new Vector2(panelWidth, 0f));
 		ImGui.SetNextWindowPos(ImGui.GetMainViewport().GetCenter(), centre, new Vector2(0.5f, 0.5f));
 
@@ -117,6 +137,8 @@ public sealed class TweaksMenu {
 			} else {
 				ImGui.TextWrapped(_localization.GetStringOrKey("tweaks.note"));
 			}
+
+			DrawChoices(labelWidth, comboWidth);
 
 			if (rightWidth > 0) {
 				ImGui.Columns(2, "tweak_columns", false);
@@ -142,6 +164,136 @@ public sealed class TweaksMenu {
 		if (!stayOpen && IsOpen) {
 			Cancel();
 		}
+
+		DrawExplanation(centre);
+	}
+
+	// The Preferences/Balance section: each visible choice setting's label and dropdown, and its "What's this about?"
+	// button when it has an explanation. Nothing when there is none.
+	private void DrawChoices(float labelWidth, float comboWidth) {
+		if (_visibleChoices.Length == 0) {
+			return;
+		}
+
+		ImGui.SeparatorText(_localization.GetStringOrKey("tweaks.category.balance"));
+		var style = ImGui.GetStyle();
+		foreach (var definition in _visibleChoices) {
+			ImGui.AlignTextToFramePadding();
+			ImGui.TextUnformatted(DisplayName(definition));
+			if (ImGui.IsItemHovered() && _localization.GetString(definition.DescriptionKey) is { } description) {
+				ScaledImGui.Tooltip(description);
+			}
+
+			ImGui.SameLine(labelWidth + style.ItemSpacing.X + style.WindowPadding.X);
+			ImGui.SetNextItemWidth(comboWidth);
+			int current = _settings.GetChoiceValue(definition);
+			var choices = definition.Choices;
+			string preview = "";
+			foreach (var choice in choices) {
+				if (choice.Value == current) {
+					preview = Label(choice);
+				}
+			}
+
+			if (ImGui.BeginCombo($"##{definition.ID}", preview)) {
+				foreach (var choice in choices) {
+					bool selected = choice.Value == current;
+					if (ImGui.Selectable(Label(choice), selected)) {
+						_settings.SetChoiceValue(definition, choice.Value);
+					}
+
+					if (selected) {
+						ImGui.SetItemDefaultFocus();
+					}
+				}
+
+				ImGui.EndCombo();
+			}
+
+			if (definition.Explanation != null) {
+				ImGui.SameLine();
+				if (ImGui.Button($"{_localization.GetStringOrKey("tweaks.explain")}##{definition.ID}")) {
+					_explaining = definition;
+				}
+			}
+		}
+	}
+
+	// The widths the Preferences/Balance section needs: its widest label, its widest dropdown, and the whole of its widest
+	// row, the button included. Zero for none.
+	private (float Label, float Combo, float Row) ChoicesWidth() {
+		if (_visibleChoices.Length == 0) {
+			return (0f, 0f, 0f);
+		}
+
+		var style = ImGui.GetStyle();
+		float label = 0f, combo = 0f;
+		bool button = false;
+		foreach (var definition in _visibleChoices) {
+			label = Math.Max(label, ImGui.CalcTextSize(DisplayName(definition)).X);
+			foreach (var choice in definition.Choices) {
+				combo = Math.Max(combo, ImGui.CalcTextSize(Label(choice)).X);
+			}
+
+			button |= definition.Explanation != null;
+		}
+
+		combo += style.FramePadding.X * 2 + ImGui.GetFrameHeight();
+		float row = label + style.ItemSpacing.X + combo;
+		if (button) {
+			row += style.ItemSpacing.X + ImGui.CalcTextSize(_localization.GetStringOrKey("tweaks.explain")).X + style.FramePadding.X * 2;
+		}
+
+		return (label, combo, row);
+	}
+
+	// The explanation window of the choice setting its button opened: its text, then its table. Nothing while none is open.
+	private void DrawExplanation(ImGuiCond centre) {
+		if (_explaining is not { Explanation: { } table } definition) {
+			return;
+		}
+
+		ImGui.SetNextWindowSize(new Vector2(ScaledImGui.Scaled(MinimumPanelWidth * 1.25f), 0f));
+		ImGui.SetNextWindowPos(ImGui.GetMainViewport().GetCenter(), centre, new Vector2(0.5f, 0.5f));
+		bool stayOpen = true;
+		if (ImGui.Begin($"{DisplayName(definition)}###tweak_explanation", ref stayOpen,
+				ImGuiWindowFlags.NoCollapse | ImGuiWindowFlags.NoResize)) {
+			ImGui.TextWrapped(_localization.GetStringOrKey(definition.ExplanationKey));
+			ImGui.Spacing();
+			if (ImGui.BeginTable("tweak_explanation_table", table.HeadingKeys.Count,
+					ImGuiTableFlags.Borders | ImGuiTableFlags.RowBg | ImGuiTableFlags.SizingStretchSame)) {
+				foreach (string heading in table.HeadingKeys) {
+					ImGui.TableSetupColumn(_localization.GetStringOrKey(heading));
+				}
+
+				ImGui.TableHeadersRow();
+				foreach (var row in table.Rows) {
+					ImGui.TableNextRow();
+					foreach (string cell in row) {
+						ImGui.TableNextColumn();
+						ImGui.TextUnformatted(_localization.GetString(cell) ?? cell);
+					}
+				}
+
+				ImGui.EndTable();
+			}
+
+			ImGui.Spacing();
+			if (ImGui.Button(_localization.GetStringOrKey("general.close"))) {
+				stayOpen = false;
+			}
+		}
+
+		ImGui.End();
+		if (!stayOpen) {
+			_explaining = null;
+		}
+	}
+
+	// A choice's label, formatted with its argument when it has one.
+	private string Label(TweakChoice choice) {
+		string text = _localization.GetStringOrKey(choice.LabelKey);
+		return choice.LabelArgument is { } argument ? string.Format(CultureInfo.CurrentCulture, text, argument) : text;
 	}
 
 	// Draws the categories from first up to (not including) end, each a heading and its checkboxes.
@@ -181,7 +333,7 @@ public sealed class TweaksMenu {
 		return width;
 	}
 
-	private string DisplayName(TweakSettingDefinition<bool> definition) =>
+	private string DisplayName<T>(SettingDefinition<T> definition) =>
 		_localization.GetString(definition.DisplayNameKey) ?? definition.ID;
 
 	private static string CategoryKey(TweakCategory category) => category switch {
@@ -210,17 +362,37 @@ public sealed class TweaksMenu {
 		foreach (var setting in _offered) {
 			_settings.SetSettingValue(setting, setting.DefaultValue);
 		}
+
+		foreach (var setting in _offeredChoices) {
+			_settings.SetChoiceValue(setting, setting.DefaultValue);
+		}
 	}
 
 	private void ApplyRecommended() {
 		foreach (var setting in _offered) {
 			_settings.SetSettingValue(setting, setting.RecommendedValue);
 		}
+
+		foreach (var setting in _offeredChoices) {
+			_settings.SetChoiceValue(setting, setting.RecommendedValue);
+		}
 	}
 
 	private void Save() {
 		_settings.SaveToDisk();
 		IsOpen = false;
+		_explaining = null;
+	}
+
+	/// <summary>
+	/// [Esc]: closes the explanation window when it is open, and otherwise backs out of the panel as <see cref="Cancel"/> does.
+	/// </summary>
+	public void BackOut() {
+		if (_explaining != null) {
+			_explaining = null;
+		} else {
+			Cancel();
+		}
 	}
 
 	/// <summary>Discards any edit not yet saved by reloading <see cref="TweakSettings"/> from disk,
@@ -229,5 +401,6 @@ public sealed class TweaksMenu {
 	public void Cancel() {
 		_settings.LoadFromDisk();
 		IsOpen = false;
+		_explaining = null;
 	}
 }

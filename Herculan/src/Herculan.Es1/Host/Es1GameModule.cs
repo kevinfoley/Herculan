@@ -73,7 +73,8 @@ public sealed class Es1GameModule : IGameModule {
 	public int Run(GameRunContext context) {
 		// Loaded for both turns: the shell's SYSTEM REPAIR and the menu bar's Tweaks window read them, and so does the
 		// simulator, for its textures and sounds.
-		TweakSettings.Current = new TweakSettings(Es1TweakSettingDefinitions.All, Es1TweakSettingDefinitions.FileName);
+		TweakSettings.Current = new TweakSettings(Es1TweakSettingDefinitions.All, Es1TweakSettingDefinitions.FileName,
+			Es1TweakSettingDefinitions.Choices);
 		TweakSettings.Current.LoadFromDisk();
 
 		var common = context.Options;
