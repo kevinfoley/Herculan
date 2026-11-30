@@ -839,6 +839,201 @@
       }
     },
     {
+      "address": "0002135c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HercLayout_Load",
+      "description": "(): ES1GO's HercLayout_Load (00021d0c) for each of the count word 00077ee8's cfg\\herc_res.dat entries in turn, by index rather than chassis: it opens the layout file path [00077f30][index] and reads the mount count and mount array into the 6-byte element of the allocated array [0009e662] at the index, the records made with HercLayout_RecordCtor (00021610) and read as the base's.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "0002135c+692",
+        "sha1": "50af5bce638d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000216e8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HercLayout_Find",
+      "description": "(weapon, mount, index): ES1GO's HercLayout_Find (00022024) over the layouts [0009e662] by cfg\\herc_res.dat index (by HercResources_ChassisIndex (000225cc)) rather than chassis, with no bounds test: the first of the mount's 20-byte records whose weapon +0 matches, or null.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "000216e8+180",
+        "sha1": "8e7a1ebf1939",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0002179c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HercLayout_FindFrame",
+      "description": "(weapon, mount, index): ES1GO's HercLayout_FindFrame (00022086) by cfg\\herc_res.dat index: the frame +2 of HercLayout_Find (000216e8)'s record, or -1.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "0002179c+186",
+        "sha1": "ca34a50d04fc",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00021858",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HercLayout_FindFirstPoint",
+      "description": "(point, weapon, mount, index): ES1GO's HercLayout_FindFirstPoint (000220ec) by cfg\\herc_res.dat index: fills the point (allocating 8 bytes for a null one) with the first point +4, +8 of the record HercLayout_Find (000216e8) would find, or (0, 0).",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "00021858+267",
+        "sha1": "f04b785a748c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00021964",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HercLayout_FindSecondPoint",
+      "description": "(point, weapon, mount, index): ES1GO's HercLayout_FindSecondPoint (0002219f) by cfg\\herc_res.dat index: the second point +0xc, +0x10 of the record, or (0, 0).",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "00021964+267",
+        "sha1": "3163e3cfd7dd",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00021a70",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HercDamageMarks_Load",
+      "description": "(): ES1GO's HercDamageMarks_Load (00022252) by cfg\\herc_res.dat index: allocates [0009e666], a dword per entry of the count 00077ee8, each a 6-pointer group table whose pointers each lead to three 6-byte lists; opens the damage-marks path [00077f34][index] through one VolRStream and reads the 6 x 3 lists as the base does, 10-byte marks (ctor 00021c6b).",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "00021a70+507",
+        "sha1": "7dd37dd7f0b5",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00021ca0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HercDamageMarks_Free",
+      "description": "(): ES1GO's HercDamageMarks_Free (000223a1) over HercDamageMarks_Load (00021a70)'s tables: deletes each entry's 18 mark arrays, its 6 group blocks, its table, then [0009e666].",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "00021ca0+190",
+        "sha1": "cc611bac5d14",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00021d60",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HercHotspots_Load",
+      "description": "(): ES1GO's HercHotspots_Load (00022404) reading cfg\\hotspot.dat (00077f49) into the area arrays at [00077f04] by position in the file, each array of 20-byte areas made with 000210ac, replacing the pointer HercResources_Load (00020dc0) stored there; the corners ordered as the base orders them.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "00021d60+414",
+        "sha1": "411b78b8dfaf",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00021f7c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HercArt_LoadAllBanks",
+      "description": "(): ES1GO's HercArt_LoadAllBanks (0002280f) for each cfg\\herc_res.dat index below 00077ee8: the WEP1 bank into [00077ef0] from the path [00077f08], OUTL into [00077ef4] from [00077f10], DMG1 into [00077ef8] from [00077f14], WEPD into [00077efc] from [00077f0c], and, for an index above 1 (the base tests the chassis), BILD into [00077f00] from [00077f18], each with 000459ac.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "00021f7c+197",
+        "sha1": "3ccf2a45f0f8",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00022044",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HercArt_FreeChassisBanks",
+      "description": "(index): ES1GO's HercArt_FreeChassisBanks (000228aa) over the cfg\\herc_res.dat index's entries of the five bank arrays [00077ef0] to [00077f00]: each loaded one destroyed (0004ecec with 3) and nulled.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "00022044+240",
+        "sha1": "6b88cd03e236",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000223b8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "MountPicture_SetBitmap",
+      "description": "(element, value, index): ES1GO's MountPicture_SetBitmap (00022cb5) by cfg\\herc_res.dat index, the WEPD bank [00077efc] loaded from its path [00077f0c] the first time. Herc_DrawMounts (00023b30) calls it before drawing each mount's picture.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "000223b8+212",
+        "sha1": "15a72dbccf7f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0002248c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "MountPicture_Set",
+      "description": "(element, value, weapon, mount, index): ES1GO's MountPicture_Set (00022d78) by cfg\\herc_res.dat index, the WEPD bank [00077efc] loaded from its path [00077f0c] and the WEP1 bank [00077ef0], with one difference: a record whose frame +2 is -1 gets no bitmap at (0, 0), as weapon 17 does.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "0002248c+298",
+        "sha1": "ee01cf1469bd",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000225b8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "MountPicture_Erase",
+      "description": "(element), its argument removed by this function: Sprite_Erase (00020be0)(element + 4); the same statements as ES1GO's MountPicture_Erase (00022ea8) in different code.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#sprites; ES1GO decompile at 00022ea8",
+      "verified": {
+        "bytes": "000225b8+19",
+        "sha1": "252d1a09cb40",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "000225cc",
       "binary": "ES1XGO",
       "type": "function",
@@ -851,6 +1046,201 @@
         "sha1": "ad9ce881245f",
         "scope": "body",
         "via": "decompile"
+      }
+    },
+    {
+      "address": "00022618",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Herc_IsUnarmed",
+      "description": "(HERC): ES1GO's Herc_IsUnarmed (00022ebf), the same test, returning a byte.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "00022618+73",
+        "sha1": "2ab30008ee23",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00022664",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Herc_IsDisabled",
+      "description": "(HERC): ES1GO's Herc_IsDisabled (00022f05), the same test of internal words 0, 1 and 5 below 50.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "00022664+81",
+        "sha1": "6f45cbbdfd38",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000226b8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Herc_Ctor",
+      "description": "(HERC, chassis): ES1GO's Herc_Ctor (00022f5e), allocating 0xa8 bytes for a null HERC, with the mount count from [00077f28] at the chassis' cfg\\herc_res.dat index (by HercResources_ChassisIndex (000225cc)), and 0 mounts for a chassis the file lacks (index -1); each mount weapon 17 with word 0; +0x2c 2, +0x70 -1, the diagram pointers +0x94 to +0xa4 null.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "000226b8+506",
+        "sha1": "3a5406e3b03f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00022990",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Herc_FreeDiagram",
+      "description": "(HERC): ES1GO's Herc_FreeDiagram (0002330e), freeing the banks with HercArt_FreeChassisBanks (00022044) at the HERC's cfg\\herc_res.dat index while Shell_LowMemory is set.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "00022990+170",
+        "sha1": "e6d9fb2f9a81",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00022c1c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Herc_SetBodyPicture",
+      "description": "(HERC, remaining): ES1GO's Herc_SetBodyPicture (00023605) with the body point from [00077f1c], the building points from [00077f20] and the BILD bank [00077f00] (loaded from [00077f18]), each at the HERC's cfg\\herc_res.dat index (by HercResources_ChassisIndex (000225cc)); the switch is still on the chassis word, chassis 16 taking 5 to 7's case: remaining 1 BILD frame 0 at building point 0, 2 frame 1 at point 1, 3 no bitmap at the body point.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "00022c1c+659",
+        "sha1": "f36ea8b7da7a",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "00022eb0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Herc_BuildDiagram",
+      "description": "(HERC, remaining): ES1GO's Herc_BuildDiagram (00023883) with the WEP1 and OUTL banks [00077ef0] and [00077ef4] and the layout lookups at the HERC's cfg\\herc_res.dat index (by HercResources_ChassisIndex (000225cc)); the Colossus' +0x98 piece is still made for chassis 7 only.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "00022eb0+1152",
+        "sha1": "2ae189233e9b",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000236b8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Herc_EraseFromBay",
+      "description": "(HERC), its argument removed by this function: Herc_EraseMounts (00023a08), Sprite_Erase (00020be0) of the body +0x72, and with Shell_LowMemory (00077c41) set Herc_FreeDiagram (00022990). The code of ES1GO's Herc_EraseFromBay (000241cd), relocated operands aside.",
+      "source": "Herculan/docs/es1/shell/hangar.md#drawing-the-herc-into-its-bay; ES1GO decompile at 000241cd",
+      "verified": {
+        "bytes": "000236b8+44",
+        "sha1": "5de93ca1d494",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000236e4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Herc_DrawInBay",
+      "description": "(HERC, remaining): ES1GO's Herc_DrawInBay (000241f9) over the expansion's twins: Herc_BuildDiagram (00022eb0) while the low-memory byte is set, the body sprite, Herc_DrawDamageMarks (00023814), backdrop TTM 3, Herc_DrawMounts (00023b30), TTMs 0 and 6.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "000236e4+99",
+        "sha1": "80253322c25b",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00023814",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Herc_DrawDamageMarks",
+      "description": "(HERC): ES1GO's Herc_DrawDamageMarks (00024366) with the DMG1 bank [00077ef8] (loaded from [00077f14]) and the mark lists [0009e666] at the HERC's cfg\\herc_res.dat index.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "00023814+497",
+        "sha1": "98aad560aad4",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00023a08",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Herc_EraseMounts",
+      "description": "(HERC): ES1GO's Herc_EraseMounts (00024561) with the drawing order [00077f2c] at the HERC's cfg\\herc_res.dat index; the +0x98 piece still for chassis 7 only.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "00023a08+296",
+        "sha1": "f3b0a99627e5",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00023b30",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Herc_DrawMounts",
+      "description": "(HERC): ES1GO's Herc_DrawMounts (00024670) with the drawing order [00077f2c] at the HERC's cfg\\herc_res.dat index, and before drawing each place i's mount picture (that of mount order[i]) it sets its bitmap with MountPicture_SetBitmap (000223b8)(that picture, Herc_GetMountStatus (00023f7c)(HERC, i), index): the status of mount i, the place, not of mount order[i]. The +0x98 piece still for chassis 7 only.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "00023b30+369",
+        "sha1": "253f729c6d41",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "00023ca4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Herc_SetCurrentMountWeapon",
+      "description": "(HERC, weapon): ES1GO's Herc_SetCurrentMountWeapon (00024788) with the layout lookups and MountPicture_Set (0002248c) at the HERC's cfg\\herc_res.dat index; the same tests, the Colossus' piece still for chassis 7 only.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "00023ca4+524",
+        "sha1": "07b06d8831ee",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00023f7c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Herc_GetMountStatus",
+      "description": "(HERC, mount), its arguments removed by this function (RET 8): ES1GO's Herc_GetMountStatus (00024b23), returning the word alone.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "00023f7c+36",
+        "sha1": "3375d1bd7dfe",
+        "scope": "body",
+        "via": "both"
       }
     },
     {
@@ -2185,7 +2575,7 @@
       "type": "data",
       "confidence": "high",
       "name": "Chassis_BuildNumbers",
-      "description": "9 int16: the chassis number a HERC built as each BUILD choice is made with, 0-7 and 16 for the APOCALYPSE; FUN_00028928 passes the word to FUN_000226b8.",
+      "description": "9 int16: the chassis number a HERC built as each BUILD choice is made with, 0-7 and 16 for the APOCALYPSE; FUN_00028928 passes the word to Herc_Ctor.",
       "source": "ES1XGO image at 00078310"
     },
     {

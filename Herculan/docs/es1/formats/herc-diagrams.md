@@ -229,6 +229,17 @@ Chassis 0 to 7 hold the base game's values: its path tables' names, its mount co
 | building points | (68, 68), (68, 98) |
 | files | `CFG\APOC.DAT`, `CFG\APOCDMG1.DAT` |
 
+**Every reader finds a chassis' entry by its chassis word.** `HercResources_ChassisIndex` (`000225cc`) answers the first index whose chassis word matches, or −1, and the expansion's twins of this page's functions read the file's arrays, and the tables loaded from its paths, at that index where the base game's read their image tables at the chassis:
+
+- `HercLayout_Load` (`0002135c`) and `HercDamageMarks_Load` (`00021a70`) read each entry's layout file and damage-marks file into arrays allocated per index, `0009e662` and `0009e666`, as the base game's read theirs; `HercLayout_Find`, `HercLayout_FindFrame`, `HercLayout_FindFirstPoint` and `HercLayout_FindSecondPoint` (`000216e8` to `00021964`) take the index in place of the chassis.
+- `HercArt_LoadAllBanks` (`00021f7c`) loads each entry's `WEP1`, `OUTL`, `DMG1` and `WEPD` banks from its paths into the arrays `00077ef0`, `00077ef4`, `00077ef8` and `00077efc`, and its `BILD` bank into `00077f00` for an index above 1, where the base game tests the chassis; `HercArt_FreeChassisBanks` (`00022044`) takes the index. A bank loaded the first time a twin needs it is loaded from the entry's path.
+- `Herc_Ctor` (`000226b8`) gives a HERC the entry's mount count, and no mounts for a chassis the file lacks.
+- `Herc_SetBodyPicture` (`00022c1c`) takes the body and building points from the entry and switches on the chassis word as the base game's does, chassis 16 taking chassis 5 to 7's case: the APOCALYPSE is built over three missions, `BILD` frame 0 at its first building point, frame 1 at its second.
+- `Herc_DrawMounts` (`00023b30`) and `Herc_EraseMounts` (`00023a08`) take the entry's drawing order; they, `Herc_BuildDiagram` (`00022eb0`) and `Herc_SetCurrentMountWeapon` (`00023ca4`) still make and draw the shoulder piece for chassis 7 alone.
+- `HercHotspots_Load` (`00021d60`) reads `cfg\hotspot.dat` into the area arrays at `00077f04` by position in the file, replacing the arrays `HercResources_Load` made there, and the mouse's test of a hangar screen's areas (`ES1XGO 0001c6a0`) takes the area count from the selected HERC's entry's mount count and its areas from the table the dword `00077c20` points at, at the entry's index ([Open](#open)).
+
+**Two draws differ from the base game's.** `MountPicture_Set` (`0002248c`) gives a record whose frame is −1 no bitmap at (0, 0), as it gives the empty mount. And `Herc_DrawMounts`, before drawing each place's mount picture, chooses its bitmap again with `MountPicture_SetBitmap` (`000223b8`), from the condition of the mount whose number is the place's, not of the mount drawn there: place *i* draws mount `order[i]` damaged or whole by mount *i*'s condition. So a repaired mount is drawn whole at the next draw, where the base game's keeps its picture until a build ([the HERC's diagram](#the-hercs-diagram)), but only on a chassis whose drawing order puts the mount at its own number.
+
 ## Files no loader names
 
 `cfg\CONFIG.DAT`, 21,600 bytes, and `cfg\TEST.DAT`, 58 bytes, are in `SHELL0.VOL`. A byte search of `GO.EXE` and of `DBSIM.EXE` finds neither `config.dat` nor `test.dat`, where the same search of `GO.EXE` finds `hotspot.dat`, and neither file is among `cfg\filename.bin`'s fourteen names. `CONFIG.DAT` is 1,080 blocks of 20 bytes laid out as a mount picture record is in memory, an `int16` pair and four `int32`; its first nonzero blocks hold `ROAD.DAT`'s points. `TEST.DAT` opens `02 00 05 00` and does not walk as a layout file.
@@ -240,5 +251,5 @@ Chassis 0 to 7 hold the base game's values: its path tables' names, its mount co
 - **Open:** whether `Herc_SetCurrentMountWeapon`'s test of weapon 0 on the Colossus' other shoulder mount, rather than 17, the empty mount, leaves the `+0x98` piece drawn over an emptied pair of mounts: a retail check, on the ARMING screen, emptying mounts 2 and 3 of a Colossus.
 - **Open:** which screens show the status lines: `Herc_BuildStatusLines` is called from `Hangar_SelectedComponentLines` (`000377cd`) and `Herc_FormatStatusLine` from `Hangar_FormatSelectedStatusLine` (`00030478`).
 - **Open:** what `CONFIG.DAT` and `TEST.DAT` are.
-- **Open:** how the expansion's shell finds a chassis' entry in [`HERC_RES.DAT`](#the-expansions-resource-file), by its chassis word or by position, and what the 20-byte objects at `ES1XGO 00077f04` hold: the readers of its arrays are unread.
+- **Open:** which screens set the expansion's area table pointer `ES1XGO 00077c20` to the areas at `00077f04`, as the base game's set `0007fce4` to `0008003c`: the mouse's twin `0001c6a0` was read only at its `HercResources_ChassisIndex` calls.
 - **Unported:** the expansion's `HERC_RES.DAT` and the APOCALYPSE's diagram ([the expansion's resource file](#the-expansions-resource-file)).
