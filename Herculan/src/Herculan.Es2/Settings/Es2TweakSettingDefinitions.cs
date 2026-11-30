@@ -52,13 +52,6 @@ public static class Es2TweakSettingDefinitions {
 	public static readonly TweakSettingDefinition<bool> ShowAccurateSpeed = new("tweak.show_accurate_speed", TweakCategory.Cosmetic, defaultValue: false, recommendedValue: false);
 
 	/// <summary>
-	/// Round the shield balance readout to the nearest multiple of 20, so each press of <c>[</c> or
-	/// <c>]</c> moves it by exactly 20. Retail truncates, and a press is slightly less than 20 points, so a
-	/// forward press from centre reads 119/81. See <see cref="Sim.ShieldCharge.Readout"/>.
-	/// </summary>
-	public static readonly TweakSettingDefinition<bool> RoundShieldBalance = new("tweak.show_even_shield_balance", TweakCategory.Cosmetic, defaultValue: false, recommendedValue: true);
-
-	/// <summary>
 	/// On the MFD status screen (F1, F5), show a hostile's range as the F4 scanner measures it: metres along the
 	/// ground. Off, each release reads as its own executable does — v1.0 in raw world units, v1.10 in metres of
 	/// the range including height. See <see cref="Cockpit.MfdStatusSubject.Range"/>.
@@ -295,7 +288,7 @@ public static class Es2TweakSettingDefinitions {
 
 	/// <summary>Every Earthsiege 2 tweak setting, listed after the core's in the Tweaks menu.</summary>
 	public static readonly IReadOnlyList<TweakSettingDefinition<bool>> All = new[] {
-		ShowCorrectStats, ShowAccurateSpeed, RoundShieldBalance, ShowTargetDistanceInMeters, FixNacelleImpactEffectPosition,
+		ShowCorrectStats, ShowAccurateSpeed, ShowTargetDistanceInMeters, FixNacelleImpactEffectPosition,
 		PreserveSoundPosition, CriticalDamageMessage, ShowSquadmateNumber, HddWeaponIconsOnTop, EverySquadmateReply, FixComputerMessagePreference,
 		FixDefendPositionOrder, FixWeaponDamageRecords,
 		ChargeBarPowerLevel, FlashThroughSecondHit, ShowAltitudeTape, DropPodSoundFromPod, FixRepairDiagramSides,

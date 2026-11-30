@@ -224,16 +224,18 @@ public sealed class Es1ShieldDisplay {
 	/// <summary>
 	/// <c>ShieldsGauge_UpdateReadouts</c> (<c>00039628</c>)(gauge): when <c>CockpitView_RectCornerVisible</c> passes the
 	/// front readout's rect, <i>n</i> = (the balance · 200) &gt;&gt; 10 written in base 10 on the front readout and 200 −
-	/// <i>n</i> on the rear, each through <see cref="Es1Label.SetText"/>, which fills its rect first.
+	/// <i>n</i> on the rear, each through <see cref="Es1Label.SetText"/>, which fills its rect first. The
+	/// <see cref="Engine.Settings.TweakSettingDefinitions.RoundShieldBalance"/> tweak snaps <i>n</i> to a multiple of 20
+	/// (<see cref="ShieldBalanceReadout.Of(int)"/>).
 	/// </summary>
 	public void UpdateReadouts() {
 		if (!Cockpit.RectCornerVisible(FrontReadout.Rect)) {
 			return;
 		}
 
-		int n = State.Balance * 200 >> 10;
+		var (front, rear) = ShieldBalanceReadout.Of(State.Balance);
 		var canvas = Cockpit.PushCanvasContext();
-		FrontReadout.SetText(canvas, n.ToString(System.Globalization.CultureInfo.InvariantCulture));
-		RearReadout.SetText(canvas, (200 - n).ToString(System.Globalization.CultureInfo.InvariantCulture));
+		FrontReadout.SetText(canvas, front.ToString(System.Globalization.CultureInfo.InvariantCulture));
+		RearReadout.SetText(canvas, rear.ToString(System.Globalization.CultureInfo.InvariantCulture));
 	}
 }

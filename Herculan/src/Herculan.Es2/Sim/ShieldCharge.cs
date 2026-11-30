@@ -1,4 +1,5 @@
-﻿using Herculan.Engine.Numerics;
+﻿using Herculan.Engine.Content;
+using Herculan.Engine.Numerics;
 
 namespace Herculan.Es2.Sim;
 
@@ -99,37 +100,15 @@ public sealed class ShieldCharge {
 	public short Total => (short)(_front + Rear);
 
 	/// <summary>
-	/// The two numbers the cockpit prints — <b>the balance, not the charge</b>.
-	///
-	/// <para><c>ShieldsGauge_UpdateReadouts</c> (<c>00444a68</c>) reads the gauge's balance field and
-	/// prints <c>balance * 200 &gt;&gt; 10</c> for the front and the literal <i>complement</i>
-	/// <c>200 - that</c> for the rear. The pair therefore always sums to 200 by construction, whatever
-	/// charge the array is actually holding, and an empty array still reads 100/100 at rest. The
-	/// charge is shown by the meter's rings instead (see
+	/// The two numbers the cockpit prints, <c>ShieldsGauge_UpdateReadouts</c> (<c>00444a68</c>) on
+	/// <see cref="Balance"/> (<see cref="ShieldBalanceReadout.Of(int, bool)"/>). An empty array still reads
+	/// 100/100 at rest: the charge is shown by the meter's rings instead (see
 	/// <c>CockpitPalette.ShieldFacingCharge</c>), which is why the two halves of the widget can
-	/// disagree so completely — dark rings over a confident "100".</para>
-	///
-	/// <para>The rounding is <b>not retail</b> — it is the
-	/// <see cref="Settings.Es2TweakSettingDefinitions.RoundShieldBalance"/> tweak, which snaps the
-	/// front number to the nearest multiple of <see cref="ReadoutStep"/>, so it reads 120/80, 140/60 …
-	/// where retail reads 119/81, 139/61 … <see cref="AdjustBalance"/> is the only thing that moves
-	/// <see cref="Balance"/>, and its steps fall 0.08 of a point short of 20 each. Rounding to the
-	/// nearest point would not be enough: a run of ten steps back from either clamped end drifts 0.78
-	/// of a point, so 310 would read 61. Snapping has ten points of margin.</para>
+	/// disagree so completely — dark rings over a confident "100".
 	/// </summary>
-	/// <param name="rounded">Whether the tweak's rounding is on.</param>
-	public (int Front, int Rear) Readout(bool rounded) {
-		int front = rounded
-			? ((Balance * (ReadoutTotal / ReadoutStep) + (BalanceMax >> 1)) >> 10) * ReadoutStep
-			: SimMath.Q10Multiply(Balance, ReadoutTotal);
-		return (front, ReadoutTotal - front);
-	}
-
-	/// <summary>What the two printed numbers always add up to.</summary>
-	private const int ReadoutTotal = 200;
-
-	/// <summary>What one press is meant to move the readout by; <see cref="BalanceStep"/> falls just short of it.</summary>
-	private const int ReadoutStep = 20;
+	/// <param name="rounded">Whether the <see cref="Engine.Settings.TweakSettingDefinitions.RoundShieldBalance"/> tweak's rounding is on.</param>
+	/// <returns>The front number and the rear.</returns>
+	public (int Front, int Rear) Readout(bool rounded) => ShieldBalanceReadout.Of(Balance, rounded);
 
 	/// <summary>
 	/// Sets the array's total capacity — <c>Shield_SetMax</c> (<c>00413ab8</c>), the setter

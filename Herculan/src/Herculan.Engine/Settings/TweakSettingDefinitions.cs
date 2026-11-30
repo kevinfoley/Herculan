@@ -113,6 +113,15 @@ public static class TweakSettingDefinitions {
 	}
 	#endregion
 
+	#region COSMETIC
+	/// <summary>
+	/// Round the shield balance readout to the nearest multiple of 20, so each press of <c>[</c> or <c>]</c> moves it by
+	/// exactly 20. Retail truncates, and a press is slightly less than 20 points, so a forward press from centre reads
+	/// 119/81. Each game's shield display reads it through <see cref="Content.ShieldBalanceReadout.Of(int)"/>.
+	/// </summary>
+	public static readonly TweakSettingDefinition<bool> RoundShieldBalance = new("tweak.show_even_shield_balance", TweakCategory.Cosmetic, defaultValue: false, recommendedValue: true);
+	#endregion
+
 	#region FUNCTIONAL
 	/// <summary>
 	/// A seek of a turret's animation thread keeps the sub-tick remainder retail's scale-down drops, so a turret aimed
@@ -140,6 +149,6 @@ public static class TweakSettingDefinitions {
 
 	/// <summary>Every core tweak setting, listed before a game's own in the Tweaks menu.</summary>
 	public static readonly IReadOnlyList<TweakSettingDefinition<bool>> All = new[] {
-		SmootherTurretMovement, FasterKeyboardAiming, MouseOutsideView,
+		RoundShieldBalance, SmootherTurretMovement, FasterKeyboardAiming, MouseOutsideView,
 	};
 }

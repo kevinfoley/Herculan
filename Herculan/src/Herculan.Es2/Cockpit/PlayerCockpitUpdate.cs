@@ -81,8 +81,7 @@ public sealed class PlayerCockpitUpdate(CockpitDisplays displays, CockpitView vi
 				rowTicking: row => mounts.BySlot(row) != null && cockpitPowerUp.RowPowered(row));
 		}
 
-		var (shieldFront, shieldRear) = pilotMech.Shields.Readout(
-			rounded: TweakSettings.Current.GetSettingValue(Es2TweakSettingDefinitions.RoundShieldBalance));
+		var (shieldFront, shieldRear) = ShieldBalanceReadout.Of(pilotMech.Shields.Balance);
 
 		var squadComm = displays.SquadComm;
 		var hddCommand = displays.HddCommand;
