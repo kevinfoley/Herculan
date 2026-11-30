@@ -680,6 +680,186 @@
       }
     },
     {
+      "address": "0001bd38",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "DUIWindow_FindEnabledControlById",
+      "description": "(window, id), its arguments removed by this function: the index of the first control that is not inactive and whose id +0x17 equals id; -1 for none; the same statements as ES1GO's DUIWindow_FindEnabledControlById (0001bda4) in different code.",
+      "source": "Herculan/docs/es1/shell/menus.md#opening-a-menu--menu_open-0003969e; ES1GO decompile at 0001bda4",
+      "verified": {
+        "bytes": "0001bd38+110",
+        "sha1": "57c1070921be",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001bda8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "DUIWindow_FindControlById",
+      "description": "(window, id), its arguments removed by this function: the index of the first control whose id +0x17 equals id, whatever its state; -1 for none; the same statements as ES1GO's DUIWindow_FindControlById (0001be16) in different code.",
+      "source": "Herculan/docs/es1/shell/menus.md#opening-a-menu--menu_open-0003969e; ES1GO decompile at 0001be16",
+      "verified": {
+        "bytes": "0001bda8+99",
+        "sha1": "e9653a51dbee",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001be0c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "DUIWindow_FindHotspotById",
+      "description": "(window, id), its arguments removed by this function: the index of the first of the +0x4e7 hotspots whose id +0x16 equals id; -1 for none; the same statements as ES1GO's DUIWindow_FindHotspotById (0001be6f) in different code.",
+      "source": "Herculan/docs/es1/shell/menus.md#the-window; ES1GO decompile at 0001be6f",
+      "verified": {
+        "bytes": "0001be0c+106",
+        "sha1": "9cb650e509db",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001e84c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "MTAnimListBox_Ctor",
+      "description": "(control, max, min, word, id, handles, rect) in stack order, its arguments removed by this function: kind 17's animation, class MTAnimListBox (vtable 0007746c), allocated for a null control. Builds 0001aa48(control, 0, id, rect), ES1GO DUIControl_Ctor (0001a716)'s place, then the DUISliderControl part (vtable 00077230): +0x24 min, +0x26 max, +0x28 and +0x2a the word, +0x2c 1, +0x1b 1; stores DUIVSlider's vtable 0007734a, then its own, the handle bytes at +0x3e, max again at +0x26, 0 at +0x42, STYLES.DAT record 3 (the dword 0007a46c + 0xc0) at +0x44, and clears +0x1f. It writes neither the byte +0x48 nor the rect at +0x2e; the same statements as ES1GO's MTAnimListBox_Ctor (0001eff6) in different code.",
+      "source": "Herculan/docs/es1/shell/arming.md#the-animation; ES1GO decompile at 0001eff6",
+      "verified": {
+        "bytes": "0001e84c+274",
+        "sha1": "2bbdd804e61b",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001e960",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "MTAnimListBox_Dtor",
+      "description": "(control, flags) in stack order, its arguments removed by this function: MTAnimListBox's slot +4. Stores its vtable 0007746c, closes the scripts with Menu_CloseControlTtms (00034b80)(+0x3e) and clears +0x3e, stores the vtables 0007734a, 00077230 and 00077122 in turn, and frees the control with Mem_Delete (00003c54) when bit 0 of flags is set; the same statements as ES1GO's MTAnimListBox_Dtor (0001f164) in different code.",
+      "source": "Herculan/docs/es1/shell/arming.md#the-animation; ES1GO decompile at 0001f164",
+      "verified": {
+        "bytes": "0001e960+71",
+        "sha1": "ae8e2e5e1acd",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001e9a8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "MTAnimListBox_Draw",
+      "description": "(control), its argument removed by this function: MTAnimListBox's slot +8. CornerFrame_Draw (0003fe76) with the record +0x44 over the rect; while the byte +0x48 is set, 00045a2c(10, the rect), ES1GO Raster_FrameRectColour (0004b867)'s place; while the script index +0x42 is 0 or more, Ttm_SetMode (00041bd4)(0, the handle byte +0x3e[+0x42]). Clears +0x1f; the same statements as ES1GO's MTAnimListBox_Draw (0001f20f) in different code.",
+      "source": "Herculan/docs/es1/shell/arming.md#the-animation; ES1GO decompile at 0001f20f",
+      "verified": {
+        "bytes": "0001e9a8+98",
+        "sha1": "9c1392e06eee",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001ea0c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "MTAnimListBox_SelectPrev",
+      "description": "(control), its argument removed by this function: MTAnimListBox's slot +0x1c. While the script index +0x42 is 0 or more: Ttm_SetMode (00041bd4)(2, its handle byte +0x3e[+0x42]), takes 1 from +0x42 (from 0 to -1, the byte before the handles), and Ttm_SetPage (00041b8c)(1, that handle) and Ttm_SetMode(0, that handle). Sets +0x1f either way; the same statements as ES1GO's MTAnimListBox_SelectPrev (0001f275) in different code.",
+      "source": "Herculan/docs/es1/shell/arming.md#the-animation; ES1GO decompile at 0001f275",
+      "verified": {
+        "bytes": "0001ea0c+87",
+        "sha1": "3560b1052720",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001ea64",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "MTAnimListBox_SelectNext",
+      "description": "(control), its argument removed by this function: MTAnimListBox's slot +0x20. Ttm_SetMode (00041bd4)(2, the handle byte +0x3e[+0x42]) while the script index +0x42 is 0 or more; sets +0x42 to (+0x42 + 1) mod +0x26; Ttm_SetPage (00041b8c)(1, its handle) and Ttm_SetMode(0, its handle); sets +0x1f; the same statements as ES1GO's MTAnimListBox_SelectNext (0001f2dc) in different code.",
+      "source": "Herculan/docs/es1/shell/arming.md#the-animation; ES1GO decompile at 0001f2dc",
+      "verified": {
+        "bytes": "0001ea64+115",
+        "sha1": "94099320aaa2",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001ead8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "MTAnimListBox_Select",
+      "description": "(control, index) in stack order, its arguments removed by this function: MTAnimListBox's slot +0x24. Ttm_SetMode (00041bd4)(2, the handle byte +0x3e[+0x42]) while the script index +0x42 is 0 or more; stores index at +0x42; for an index of 0 or more, Ttm_SetPage (00041b8c)(1, its handle) and Ttm_SetMode(0, its handle); sets +0x1f; the same statements as ES1GO's MTAnimListBox_Select (0001f359) in different code.",
+      "source": "Herculan/docs/es1/shell/arming.md#the-animation; ES1GO decompile at 0001f359",
+      "verified": {
+        "bytes": "0001ead8+92",
+        "sha1": "7a298a98f472",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001eb34",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "MTAnimListBox_TrackSelect",
+      "description": "(control), its argument removed by this function: MTAnimListBox's slot +0xc. Calls the control's slot +0x1c when the tracked point +0x28 is above the rect's top +4, its slot +0x20 when it is below the rect's bottom +0xc, and otherwise nothing; the same statements as ES1GO's MTAnimListBox_TrackSelect (0001f3ca) in different code.",
+      "source": "Herculan/docs/es1/shell/arming.md#the-animation; ES1GO decompile at 0001f3ca",
+      "verified": {
+        "bytes": "0001eb34+64",
+        "sha1": "0c077c5e50ba",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001eb74",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "MTAnimListBox_Highlight",
+      "description": "(control), its argument removed by this function: MTAnimListBox's slot +0x10. Sets the byte +0x48 and +0x1f; the same statements as ES1GO's MTAnimListBox_Highlight (0001f416) in different code.",
+      "source": "Herculan/docs/es1/shell/arming.md#the-animation; ES1GO decompile at 0001f416",
+      "verified": {
+        "bytes": "0001eb74+20",
+        "sha1": "8f0ed38f55fd",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001eb88",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "MTAnimListBox_Unhighlight",
+      "description": "(control), its argument removed by this function: MTAnimListBox's slot +0x18. Clears the byte +0x48 and sets +0x1f; the same statements as ES1GO's MTAnimListBox_Unhighlight (0001f42c) in different code.",
+      "source": "Herculan/docs/es1/shell/arming.md#the-animation; ES1GO decompile at 0001f42c",
+      "verified": {
+        "bytes": "0001eb88+20",
+        "sha1": "8103b0ba7e63",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0001f597",
       "binary": "ES1XGO",
       "type": "function",
@@ -730,7 +910,7 @@
       "type": "function",
       "confidence": "high",
       "name": "StrList_Read",
-      "description": "(list, stream): ES1GO's StrList_Read (000201b7) with a call on list, whose callee is unread, before the read: a count byte, then that many 13-byte buffers read with Stream_ReadCString (0001f834).",
+      "description": "(list, stream): ES1GO's StrList_Read (000201b7) after StrList_Free (0001f980)(list): a count byte, then that many 13-byte buffers read with Stream_ReadCString (0001f834).",
       "source": "Herculan/docs/es1/formats/shell-file-lists.md#the-expansions-armament-list; es2_naming.py diff ES1GO 000201b7 ES1XGO 0001f890",
       "verified": {
         "bytes": "0001f890+153",
@@ -750,6 +930,21 @@
       "verified": {
         "bytes": "0001f92c+43",
         "sha1": "16172075eacc",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001f980",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "StrList_Free",
+      "description": "(list): with a pointer array at +2, Mem_Delete (00003c54) of each of the count +0 names, each cleared, then of the array, and the pointer cleared; the count is left. ES1GO's StrList_Dtor (000202b4) without its null test and without freeing the list. es2_xref finds seven calls, StrList_Read (0001f890)'s first among them.",
+      "source": "Herculan/docs/es1/formats/shell-file-lists.md#the-expansions-armament-list",
+      "verified": {
+        "bytes": "0001f980+109",
+        "sha1": "907e1de4df0b",
         "scope": "body",
         "via": "decompile"
       }
@@ -1250,6 +1445,36 @@
       }
     },
     {
+      "address": "00023eb0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Herc_SetCurrentMountAmmo",
+      "description": "(HERC, word), its arguments removed by this function: for +0x70 other than -1 stores the word in the current mount's word +0x18 + 2 x +0x70; the same statements as ES1GO's Herc_SetCurrentMountAmmo (00024a1e) in different code.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-mount-highlight; ES1GO decompile at 00024a1e",
+      "verified": {
+        "bytes": "00023eb0+41",
+        "sha1": "c538c8828750",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00023ef0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Herc_CurrentMountWeapon",
+      "description": "(herc), its argument removed by this function: the weapon word +4 + 2 x the current mount word +0x70, or 0x11, the empty mount, when +0x70 is -1 or the mount count +2 is 0; the same statements as ES1GO's Herc_CurrentMountWeapon (00024a6f) in different code.",
+      "source": "Herculan/docs/es1/shell/between-missions.md#lost-squadmates; ES1GO decompile at 00024a6f",
+      "verified": {
+        "bytes": "00023ef0+54",
+        "sha1": "356f06bf5380",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00023f7c",
       "binary": "ES1XGO",
       "type": "function",
@@ -1669,7 +1894,7 @@
       "type": "function",
       "confidence": "high",
       "name": "NewCareerAlert_OnMessage",
-      "description": "(menu, message), its arguments removed by this function (RET 8): ES1GO's NewCareerAlert_OnMessage (0002aeec) with a second case and the opening in place of the message-box kind. For a target +6 of 0x459: the byte 0008dbe8 becomes (the byte + 1) mod 4, and control 0x45e (DUIWindow_FindEnabledControlById's twin 0001bd38) gets the word of 00076a58 at it through its slot +0x24. For 100: control 103's text (slot +0x30), Career_New's twin 00016f0c(the roster 0008dbe8, text), Career_StartMission's twin 00017964(the roster, 0), Shell_PrepareMission's twin 000292f4, the target 0x5d2 (1490), anm\\esiege3.anm formatted by 00049c88 into 0009e54c, the byte 00077c13 = 1, then BattleSet_PlayOpening (000290bc) and no MessageBox_SetKind.",
+      "description": "(menu, message), its arguments removed by this function (RET 8): ES1GO's NewCareerAlert_OnMessage (0002aeec) with a second case and the opening in place of the message-box kind. For a target +6 of 0x459: the byte 0008dbe8 becomes (the byte + 1) mod 4, and control 0x45e (DUIWindow_FindEnabledControlById's twin DUIWindow_FindEnabledControlById (0001bd38)) gets the word of 00076a58 at it through its slot +0x24. For 100: control 103's text (slot +0x30), Career_New's twin 00016f0c(the roster 0008dbe8, text), Career_StartMission's twin 00017964(the roster, 0), Shell_PrepareMission's twin 000292f4, the target 0x5d2 (1490), anm\\esiege3.anm formatted by 00049c88 into 0009e54c, the byte 00077c13 = 1, then BattleSet_PlayOpening (000290bc) and no MessageBox_SetKind.",
       "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion; ES1XGO disassembly at 00029d60",
       "verified": {
         "bytes": "00029d60+242",
@@ -1684,7 +1909,7 @@
       "type": "function",
       "confidence": "high",
       "name": "BattleSetDialog_OnMessage",
-      "description": "(dialog, message), its arguments removed by this function (RET 8): the expansion's handler of the picker 1330, by the message's target +6 among the four ids at 0007858c (100, 101, 102, 1300), its targets 0002a89c, 0002a99e, 0002a9c7 and 0002a9ee in the four dwords after (REPNE SCASD); the cases 0002a89c to 0002a9ed are outside Ghidra's function and were read in the image's bytes. 100, LOAD: list 1331 (0x533, through DUIWindow_FindEnabledControlById's twin 0001bd38) gives its selected line through its slot +0x2c into the battle set word BattleSet_Selected (0009e5b8); BattleSet_Load (000142ec)(00093210, the line), Shell_SelectBattleSetTables (00020084), ShellMusic_LoadBattleSetSongs (000416b8); the byte Career_Loaded (0007838e) = 0; TRANSFER, 0x53c (DUIWindow_FindControlById's twin 0001bda8), gets the word +0x19 = 0 and the byte +0x1f = 1 when the battle set word is not 0 and battle set 0's log count 0008dbc5 is not 0, otherwise +0x19 = 2 and +0x1f = 1; Prefs_SetOption (00009be8)(1, the word, 17), Prefs_CommitAll (00009b34)(1), Prefs_Save (00009af4); then, when the word is not 0, the mode word 0009e5a4 is 1, battle set 1's log count 0008dbe1 is 0 and 0008dbc5 is above 0, the target becomes 0x53c (1340). 101: list 1331's slot +0x1c. 102: its slot +0x20. 1300: nothing.",
+      "description": "(dialog, message), its arguments removed by this function (RET 8): the expansion's handler of the picker 1330, by the message's target +6 among the four ids at 0007858c (100, 101, 102, 1300), its targets 0002a89c, 0002a99e, 0002a9c7 and 0002a9ee in the four dwords after (REPNE SCASD); the cases 0002a89c to 0002a9ed are outside Ghidra's function and were read in the image's bytes. 100, LOAD: list 1331 (0x533, through DUIWindow_FindEnabledControlById's twin DUIWindow_FindEnabledControlById (0001bd38)) gives its selected line through its slot +0x2c into the battle set word BattleSet_Selected (0009e5b8); BattleSet_Load (000142ec)(00093210, the line), Shell_SelectBattleSetTables (00020084), ShellMusic_LoadBattleSetSongs (000416b8); the byte Career_Loaded (0007838e) = 0; TRANSFER, 0x53c (DUIWindow_FindControlById's twin DUIWindow_FindControlById (0001bda8)), gets the word +0x19 = 0 and the byte +0x1f = 1 when the battle set word is not 0 and battle set 0's log count 0008dbc5 is not 0, otherwise +0x19 = 2 and +0x1f = 1; Prefs_SetOption (00009be8)(1, the word, 17), Prefs_CommitAll (00009b34)(1), Prefs_Save (00009af4); then, when the word is not 0, the mode word 0009e5a4 is 1, battle set 1's log count 0008dbe1 is 0 and 0008dbc5 is above 0, the target becomes 0x53c (1340). 101: list 1331's slot +0x1c. 102: its slot +0x20. 1300: nothing.",
       "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion; capstone disassembly of 0002a874-0002a9f7",
       "verified": {
         "bytes": "0002a874+387",
@@ -1744,8 +1969,44 @@
       "type": "function",
       "confidence": "high",
       "name": "Arming_DrawMissileInfo",
-      "description": "ES1GO's Arming_DrawMissileInfo (0002dacf) at the expansion's lines: 0x129 + type at (l + 30, t + 6) and 0x12e + type at (l + 35, t + 15).",
-      "source": "Herculan/docs/herculan/plan-es1-expansion.md#modules (module 2 part B); ES1XGO disassembly at 0002c2a0"
+      "description": "(rect), its argument removed by this function: ES1GO's Arming_DrawMissileInfo (0002dacf) at the expansion's lines: TYPE 0xdd and RANGE 0xdf, 0x129 + type at (l + 30, t + 6) and 0x12e + type at (l + 35, t + 15); while Shell_LowMemory (00077c41) is set, frame type + 22 of the bank the dword 0007883c holds at the point 00093448 + 8 x type, where the base game's takes frame type + 14.",
+      "source": "Herculan/docs/herculan/plan-es1-expansion.md#modules (module 2 part B); ES1XGO disassembly at 0002c2a0",
+      "verified": {
+        "bytes": "0002c2a0+353",
+        "sha1": "831b9c808e7a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0002c404",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Arming_Refresh",
+      "description": "(menu), its argument removed by this function: ES1GO's Arming_Refresh (0002dc54) with two differences: the weapon list is Arming_BuildWeaponList (000342d0)(the HERC's +0x70, HercResources_ChassisIndex (000225cc) of its chassis), and its counts are written with Inventory_FormatCounts (00027054)(the stock 0009e5ba, the lines) before the list takes them, which the base game's leaves to Arming_SelectWeapon. The animation 0x70b's slot +0x24 takes the weapon itself, -1 for 17, as the base game's.",
+      "source": "Herculan/docs/es1/shell/arming.md#the-expansions-arming",
+      "verified": {
+        "bytes": "0002c404+990",
+        "sha1": "f70d2b50824a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0002c7e4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Arming_SelectListLine",
+      "description": "(menu, line), its arguments removed by this function: Arming_SelectMissileType (0002cad4)(menu, line) when the menu's byte +0x27 is 1, Arming_SelectWeapon (0002c810)(menu, line) otherwise; the same statements as ES1GO's Arming_SelectListLine (0002e126) in different code.",
+      "source": "Herculan/docs/es1/shell/arming.md#picking-a-line; ES1GO decompile at 0002e126",
+      "verified": {
+        "bytes": "0002c7e4+43",
+        "sha1": "9243d110c7a5",
+        "scope": "body",
+        "via": "decompile"
+      }
     },
     {
       "address": "0002c810",
@@ -1763,12 +2024,27 @@
       }
     },
     {
+      "address": "0002cad4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Arming_SelectMissileType",
+      "description": "(menu, type), its arguments removed by this function: ES1GO's Arming_SelectMissileType (0002e47f) with 22 + type where it passes 14 + type: stores type in Arming_ShownMissileType (00078836); with a HERC in Hangar_SelectedSlot (00078264), Herc_SetCurrentMountAmmo (00023eb0)(HERC, type); while Shell_LowMemory (00077c41) is clear, the animation 0x70b's slot +0x24 with 22 + type; marks hotspot 0x713 for redraw.",
+      "source": "Herculan/docs/es1/formats/shell-file-lists.md#the-expansions-armament-list",
+      "verified": {
+        "bytes": "0002cad4+168",
+        "sha1": "655d34b389ac",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0002cb7c",
       "binary": "ES1XGO",
       "type": "function",
       "confidence": "high",
       "name": "ArmingMenu_OnMessage",
-      "description": "(menu, message): ES1GO's ArmingMenu_OnMessage (0002e54c), eleven ids at 00078884, cases at 000788b0; its HERCS cases 2004 (0002cc9c) and 2003 (0002cdc1) select HercResources_ChassisIndex (000225cc) of the selected HERC's chassis in list 1903. The other cases were not read.",
+      "description": "(menu, message): ES1GO's ArmingMenu_OnMessage (0002e54c), eleven ids at 00078884, cases at 000788b0; its HERCS cases 2004 (0002cc9c) and 2003 (0002cdc1) select HercResources_ChassisIndex (000225cc) of the selected HERC's chassis in list 1903; its MISSILE TYPE case (0002cf2e) is the base game's with the animation 0x70b given 22 + the type where the base gives 14 + the type, and, going back, Arming_Refresh (0002c404). The other cases were not read.",
       "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file"
     },
     {
@@ -1931,6 +2207,21 @@
       }
     },
     {
+      "address": "0003456c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "WaText_LinesFromList",
+      "description": "(list): a new zero-ended array, Mem_New (00003c04) of (n + 1) x 4 bytes with n the count the twin of ES1GO WordList_CountNonNegative (000373d3) of the list gives, of the twin of ES1GO Text_GetString (00018717) on the expansion's eng\\watext.bin table for the list's word i for each i below n; the same statements as ES1GO's WaText_LinesFromList (000373fa) in different code.",
+      "source": "Herculan/docs/es1/shell/main-menu.md#the-list; ES1GO decompile at 000373fa",
+      "verified": {
+        "bytes": "0003456c+115",
+        "sha1": "107ea08d8585",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0003461c",
       "binary": "ES1XGO",
       "type": "function",
@@ -1954,11 +2245,26 @@
       "type": "function",
       "confidence": "high",
       "name": "Menu_OpenControlTtms",
-      "description": "(id): ES1GO's Menu_OpenControlTtms (00037996) driven by cfg\\animfile.dat: for id 0x70b reads the list into 00093484 with StrList_Read (0001f890), opens each name's script with Ttm_Open (0, 0, the dword 00077c18, name) into handle byte i of the 27 at 00093468, runs each that opened once, then sets mode 2 on each of the 27 bytes that is not 0xff; for any other id sets the 27 bytes to 0xff. Returns 00093468.",
+      "description": "(id): ES1GO's Menu_OpenControlTtms (00037996) driven by cfg\\animfile.dat: for id 0x70b reads the list into Menu_ArmamentTtmList (00093484) with StrList_Read (0001f890), opens each name's script with Ttm_Open (0, 0, the dword 00077c18, name) into handle byte i of the 27 at Menu_ControlTtmHandles (00093468), runs each that opened once, then sets mode 2 on each of the 27 bytes that is not 0xff; for any other id sets the 27 bytes to 0xff. Returns Menu_ControlTtmHandles (00093468).",
       "source": "Herculan/docs/es1/formats/shell-file-lists.md#the-expansions-armament-list",
       "verified": {
         "bytes": "00034aa4+219",
         "sha1": "853179fa58a7",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00034b80",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Menu_CloseControlTtms",
+      "description": "(handles), its argument removed by this function: ES1GO's Menu_CloseControlTtms (00037aac) over 27 bytes: Ttm_Close (00041c34) of each byte that is not 0xff. es2_xref finds one call, from MTAnimListBox_Dtor (0001e960), with the control's +0x3e.",
+      "source": "Herculan/docs/es1/formats/shell-file-lists.md#the-expansions-armament-list",
+      "verified": {
+        "bytes": "00034b80+46",
+        "sha1": "4739c92e2ec9",
         "scope": "body",
         "via": "decompile"
       }
@@ -1999,7 +2305,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Shell_PlayTtmInPlace",
-      "description": "(name): ES1GO's Shell_PlayTtmInPlace (00037dce), the same statements in different code, through Ttm_Open's twin 00041ab8, Shell_PresentFrame's twin 00013070, Ttm_RunScript's twin 000418bc, Input_PollDeviceBlock (000265ac), Ttm_GetMode's twin 00041998 and Ttm_Close's twin 00041c34.",
+      "description": "(name): ES1GO's Shell_PlayTtmInPlace (00037dce), the same statements in different code, through Ttm_Open's twin Ttm_Open (00041ab8), Shell_PresentFrame's twin 00013070, Ttm_RunScript's twin Ttm_RunScript (000418bc), Input_PollDeviceBlock (000265ac), Ttm_GetMode's twin 00041998 and Ttm_Close's twin Ttm_Close (00041c34).",
       "source": "es2_naming.py diff ES1GO 00037dce ES1XGO 00034f9c",
       "verified": {
         "bytes": "00034f9c+184",
@@ -2029,7 +2335,7 @@
       "type": "function",
       "confidence": "high",
       "name": "DigitalDialog_ShowMessage",
-      "description": "(message), its argument removed by this function (RET 4): ES1GO's DigitalDialog_ShowMessage (00037edd) on the expansion's globals (records of 0x219 bytes, the current record 0008dbf3, the battle set 00093210, the line word 0009e5aa, the dialog 0008d948), with these differences. Each file name is formatted as %s<name> with the folder eng\\, fre\\ or ger\\ (0007917e, 00079183, 00079188) by Shell_Language (00077c44), none for any other language. Kind 2's file is %sG%d_text.bin (0007918d) of the battle set word BattleSet_Selected (0009e5b8); its line is read from MessageBox_OpeningLines0 (00078fe8) (0x16 bytes a campaign) for battle set 0 and from MessageBox_OpeningLines1 (00079098) (0x2e) otherwise, at the line counter 00078fe6; its track is the campaign's word of MessageBox_OpeningTracks0 (00078fd0) for battle set 0 and of MessageBox_OpeningTracks1 (00078fe0) otherwise, with no 0xf added, compared with and stored into the track word 000795b0, setting the byte 00077c11. Callees: RenderContext_GetFullScreen's twin 000462a4, Ttm_SetDefaultContext's twin 00041a90, 00049c88, MessageBox_PickT1Line (00034da4), Ttm_SetMode's twin 00041bd4, Mission_OutcomeGrade's twin 00033ae4, Math_RandomBelow's twin 00035b38, Dialog_LoadFromFile's twin 00019580.",
+      "description": "(message), its argument removed by this function (RET 4): ES1GO's DigitalDialog_ShowMessage (00037edd) on the expansion's globals (records of 0x219 bytes, the current record 0008dbf3, the battle set 00093210, the line word 0009e5aa, the dialog 0008d948), with these differences. Each file name is formatted as %s<name> with the folder eng\\, fre\\ or ger\\ (0007917e, 00079183, 00079188) by Shell_Language (00077c44), none for any other language. Kind 2's file is %sG%d_text.bin (0007918d) of the battle set word BattleSet_Selected (0009e5b8); its line is read from MessageBox_OpeningLines0 (00078fe8) (0x16 bytes a campaign) for battle set 0 and from MessageBox_OpeningLines1 (00079098) (0x2e) otherwise, at the line counter 00078fe6; its track is the campaign's word of MessageBox_OpeningTracks0 (00078fd0) for battle set 0 and of MessageBox_OpeningTracks1 (00078fe0) otherwise, with no 0xf added, compared with and stored into the track word 000795b0, setting the byte 00077c11. Callees: RenderContext_GetFullScreen's twin 000462a4, Ttm_SetDefaultContext's twin 00041a90, 00049c88, MessageBox_PickT1Line (00034da4), Ttm_SetMode's twin Ttm_SetMode (00041bd4), Mission_OutcomeGrade's twin 00033ae4, Math_RandomBelow's twin 00035b38, Dialog_LoadFromFile's twin 00019580.",
       "source": "Herculan/docs/es1/shell/message-box.md#the-kinds; es2_naming.py diff ES1GO 00037edd ES1XGO 00035080",
       "verified": {
         "bytes": "00035080+1135",
@@ -2276,6 +2582,21 @@
       }
     },
     {
+      "address": "0003fe76",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "CornerFrame_Draw",
+      "description": "(style, rect by value): ES1DBSIM's CornerFrame_Draw (ES1DBSIM 00044954) on the render context the shell display 0009eaf0's +0x40 less 4 points at, where the simulator's is +0x44 less 4; it copies the rect with Rect_CopyCtorFrameCopy (0004008a), draws the rings with CornerFrame_DrawEdgeRing (000400b8) and the corners with CornerFrame_DrawCorners (000404b1), and builds its points through constructors that allocate 8 bytes when given none. The code of ES1GO's CornerFrame_Draw (00044b86), relocated operands aside.",
+      "source": "Herculan/docs/es1/shell/menus.md#drawing-a-control; ES1GO decompile at 00044b86",
+      "verified": {
+        "bytes": "0003fe76+532",
+        "sha1": "3a7b932ba23e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "000406c4",
       "binary": "ES1XGO",
       "type": "function",
@@ -2346,6 +2667,81 @@
       "verified": {
         "bytes": "000416b8+243",
         "sha1": "82eef1781e62",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000418bc",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Ttm_RunScript",
+      "description": "(handle): returns 0 for -1; otherwise runs the handle's script, when it holds one, once, with the shell's render context installed around the run, and returns 1; the same statements as ES1GO's Ttm_RunScript (000465da) in different code.",
+      "source": "Herculan/docs/es1/formats/ttm-scripts.md#choosing-a-page",
+      "verified": {
+        "bytes": "000418bc+147",
+        "sha1": "00e205ff1628",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00041ab8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Ttm_Open",
+      "description": "(a, b, c, name) in stack order: ES1GO's Ttm_Open (0004680a), which also returns 0xff for a name whose first byte is NUL, before any handle is taken: the first empty handle of the count takes a new script loaded with (a, b, c, name); on a nonzero load the script is destroyed with flags 3, the handle emptied and 0xff returned; 0xff when the count is 0 or every handle holds a script; otherwise the handle's index.",
+      "source": "Herculan/docs/es1/formats/shell-file-lists.md#the-expansions-armament-list",
+      "verified": {
+        "bytes": "00041ab8+212",
+        "sha1": "c730d5ac32a6",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00041b8c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Ttm_SetPage",
+      "description": "(page, handle): the twin of ES1GO's Ttm_SetPage (000468fc): the handle's script's page set through the twin of TtmScript_SetPage and its answer returned, or 0 for an empty handle; the same statements in different code.",
+      "source": "Herculan/docs/es1/formats/ttm-scripts.md",
+      "verified": {
+        "bytes": "00041b8c+44",
+        "sha1": "818a7dd4605a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00041bd4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Ttm_SetMode",
+      "description": "(mode, handle): stores mode at +0x3c of the handle's .TTM script, the mode ES1GO TtmScript_Run (00046f2c)'s twin reads (0 playing, 1 paused, 2 hidden, 3 finished), and returns 1, or returns 0 when the handle is empty. TtmScript_Load stores Ttm_Open's first argument there and TtmScript_SetPage sets it to 0; the same statements as ES1GO's Ttm_SetMode (00046948) in different code.",
+      "source": "Herculan/docs/es1/formats/ttm-scripts.md#running-a-script",
+      "verified": {
+        "bytes": "00041bd4+47",
+        "sha1": "52f9e3aff95b",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00041c34",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Ttm_Close",
+      "description": "(handle): when the handle holds a script destroys it with TtmScript_Dtor(script, 3), empties the handle and returns 1; otherwise formats 'Invalid handle (%d) passed to unload.' into a stack buffer it does not use and returns 0; the same statements as ES1GO's Ttm_Close (000469da) in different code.",
+      "source": "Herculan/docs/es1/formats/ttm-scripts.md#opening-and-closing",
+      "verified": {
+        "bytes": "00041c34+92",
+        "sha1": "c1ba1ad024fd",
         "scope": "body",
         "via": "decompile"
       }
@@ -2919,6 +3315,24 @@
       "name": "Career_Log1",
       "description": "0x1c bytes: battle set 1's careers log (bar\\names.log, file-name entry 0xe), which Shell_LoadData (0001fd00) loads; the count at 0008dbe1, the current entry at 0008dbe3.",
       "source": "Herculan/docs/es1/formats/career-log-and-player-mec.md#the-expansions-careers-logs"
+    },
+    {
+      "address": "00093468",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Menu_ControlTtmHandles",
+      "description": "byte[27]: the script handles Menu_OpenControlTtms (00034aa4) fills, byte i the script of cfg\\animfile.dat's name i; nothing writes byte 26 but the opener's 0xff for another id, so it keeps the image's 0 (the address lies past the image's file bytes). The base game's 18 at 000a056c.",
+      "source": "Herculan/docs/es1/formats/shell-file-lists.md#the-expansions-armament-list"
+    },
+    {
+      "address": "00093484",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Menu_ArmamentTtmList",
+      "description": "the name list (count word +0, pointer array +2) Menu_OpenControlTtms (00034aa4) reads cfg\\animfile.dat into; 00034cd0 clears it at start-up and 00034ce8 frees it with StrList_Free (0001f980).",
+      "source": "Herculan/docs/es1/formats/shell-file-lists.md#the-expansions-armament-list"
     },
     {
       "address": "0009348c",

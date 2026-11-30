@@ -1,5 +1,6 @@
 using System.Globalization;
 using HercWorks.Core.Data.File.Dat.Sim;
+using HercWorks.Core.Io.Transform.Shell;
 using Herculan.Es1.Panels;
 using Herculan.Es1.Ttm;
 using Herculan.Es1.View;
@@ -12,11 +13,24 @@ namespace Herculan.Es1.Shell.Menus;
 /// (docs/es1/formats/dlg-menu-dialogs.md#the-kinds): a corner frame over the rect and one of the <c>.TTM</c> scripts
 /// <see cref="OpenScripts"/> opened for its id playing, the others hidden; ARMING's 1803 shows a weapon's or a missile
 /// type's script (docs/es1/shell/arming.md#the-panel). The base classes' fields are kept here, as
-/// <see cref="Es1MTGfxListBox"/> keeps them; their slots are the control's. The retail class's name is not known.
+/// <see cref="Es1MTGfxListBox"/> keeps them; their slots are the control's. The retail class's name is not known. The
+/// expansion's class (<c>ES1XGO 0001e84c</c>, vtable <c>0007746c</c>) is the same code; its build opens 27 scripts from a
+/// list (docs/es1/formats/shell-file-lists.md#the-expansions-armament-list).
 /// </summary>
 public sealed class Es1AnimationControl : Es1DUIControl {
-	/// <summary>The handle bytes <see cref="OpenScripts"/> fills, <c>000a056c</c>.</summary>
-	public const int ScriptCount = 18;
+	/// <summary>The handle bytes <see cref="OpenScripts"/> fills: 18 at <c>000a056c</c>, the expansion's 27 at <c>ES1XGO 00093468</c>.</summary>
+	/// <param name="expansion">Whether the expansion runs.</param>
+	public static int ScriptCount(bool expansion) => expansion ? ExpansionScripts : WeaponScripts + MissileScripts;
+
+	/// <summary>The maximum <c>Menu_BuildFromDlg</c> gives a kind-17 control: <c>0x13</c>, one more than the handles, and the expansion's <c>0x1b</c>, as many.</summary>
+	/// <param name="expansion">Whether the expansion runs.</param>
+	public static short Maximum(bool expansion) => expansion ? (short)0x1b : (short)0x13;
+
+	/// <summary>The expansion's handle bytes, <c>0x1b</c>.</summary>
+	private const int ExpansionScripts = 27;
+
+	/// <summary>The expansion's list of the ARMAMENT scripts, <c>cfg\animfile.dat</c> (<c>00078fa4</c>).</summary>
+	private const string ExpansionListFolder = "cfg", ExpansionListName = "ANIMFILE.DAT";
 
 	/// <summary>The id whose scripts <see cref="OpenScripts"/> opens, ARMING's animation.</summary>
 	private const short ArmingAnimation = 1803;
@@ -65,7 +79,7 @@ public sealed class Es1AnimationControl : Es1DUIControl {
 	/// <summary><c>+0x24</c>, the slider's minimum.</summary>
 	public short Min { get; }
 
-	/// <summary><c>+0x26</c>, the slider's maximum, <c>0x13</c> from the build: one more than the handles.</summary>
+	/// <summary><c>+0x26</c>, the slider's maximum (<see cref="Maximum"/>).</summary>
 	public short Count { get; }
 
 	/// <summary><c>+0x28</c>, the tracked point's y, relative to the window.</summary>
@@ -90,9 +104,9 @@ public sealed class Es1AnimationControl : Es1DUIControl {
 	public bool Framed { get; private set; }
 
 	/// <summary>
-	/// Handle <paramref name="index"/> of <see cref="Handles"/>. Retail reads the byte before them for −1 and the byte after
-	/// them for 18, which <see cref="SelectPrev"/> and <see cref="SelectNext"/> can reach; either is no handle here, an
-	/// engine guard.
+	/// Handle <paramref name="index"/> of <see cref="Handles"/>. Retail reads the byte before them for −1 and, in the base
+	/// game, the byte after them for 18, which <see cref="SelectPrev"/> and <see cref="SelectNext"/> can reach; either is
+	/// no handle here, an engine guard.
 	/// </summary>
 	private byte Handle(int index) => Handles is { } handles && index >= 0 && index < handles.Length ? handles[index] : Es1TtmManager.NoHandle;
 
@@ -239,6 +253,11 @@ public sealed class Es1AnimationControl : Es1DUIControl {
 	/// and run once (<c>Ttm_RunScript</c>), then every opened one hidden; for any other id every byte <c>0xff</c>.
 	/// Returns the bytes, <paramref name="context"/>'s one array (<see cref="Es1MenuContext.ControlScripts"/>). The runs'
 	/// fade waits are passed over, as a handler's are, and with no scripts every byte is no handle, engine guards.
+	/// <para>The expansion's (<c>ES1XGO 00034aa4</c>, docs/es1/formats/shell-file-lists.md#the-expansions-armament-list)
+	/// reads <c>cfg\animfile.dat</c>'s name list each time and opens name <i>i</i> into byte <i>i</i> the same way, running
+	/// only those that opened, then hides every one of the 27 bytes that is not <c>0xff</c>. The list's 26 names never
+	/// write byte 26, so it keeps the image's 0, or the <c>0xff</c> another id's build wrote, and the hide takes handle 0.
+	/// A list that does not open or read is no names here, where retail reads its count from the failed stream.</para>
 	/// </summary>
 	/// <param name="context">The menu context.</param>
 	/// <param name="id">The control's id.</param>
@@ -251,6 +270,21 @@ public sealed class Es1AnimationControl : Es1DUIControl {
 		}
 
 		var windowContext = context.Screens.WindowContext;
+		if (context.Data.Build.IsExpansion) {
+			string[] names = context.Content.Read(ExpansionListFolder, ExpansionListName) is { } bytes
+				&& new Es1NameListTransformer().Parse(bytes) is { } list ? list.Names : [];
+			for (int i = 0; i < names.Length && i < handles.Length; i++) {
+				handles[i] = scripts.Open(Es1TtmPlayer.Playing, 0, windowContext, names[i]);
+				if (handles[i] != Es1TtmManager.NoHandle) {
+					foreach (var _ in scripts.RunScript(handles[i])) {
+					}
+				}
+			}
+
+			HideOpened(scripts, handles);
+			return handles;
+		}
+
 		for (int i = 0; i < WeaponScripts; i++) {
 			handles[i] = OpenAndRun(scripts, windowContext, string.Create(CultureInfo.InvariantCulture, $"w1800w{i:00}.ttm"));
 		}
@@ -259,13 +293,16 @@ public sealed class Es1AnimationControl : Es1DUIControl {
 			handles[WeaponScripts + i] = OpenAndRun(scripts, windowContext, string.Create(CultureInfo.InvariantCulture, $"w1800r0{i}.ttm"));
 		}
 
-		foreach (byte handle in handles) {
-			if (handle != Es1TtmManager.NoHandle) {
-				scripts.SetMode(Es1TtmPlayer.Hidden, handle);
+		HideOpened(scripts, handles);
+		return handles;
+
+		static void HideOpened(Es1TtmManager scripts, byte[] handles) {
+			foreach (byte handle in handles) {
+				if (handle != Es1TtmManager.NoHandle) {
+					scripts.SetMode(Es1TtmPlayer.Hidden, handle);
+				}
 			}
 		}
-
-		return handles;
 
 		static byte OpenAndRun(Es1TtmManager scripts, Func<Es1PanelCanvas>? windowContext, string name) {
 			byte handle = scripts.Open(Es1TtmPlayer.Playing, 0, windowContext, name);
@@ -276,9 +313,12 @@ public sealed class Es1AnimationControl : Es1DUIControl {
 		}
 	}
 
-	/// <summary><c>Menu_CloseControlTtms</c> (<c>00037aac</c>): each of the 18 bytes that is not <c>0xff</c> closed with <c>Ttm_Close</c>.</summary>
+	/// <summary>
+	/// <c>Menu_CloseControlTtms</c> (<c>00037aac</c>): each of the 18 bytes that is not <c>0xff</c> closed with
+	/// <c>Ttm_Close</c>; the expansion's (<c>ES1XGO 00034b80</c>) each of its 27, byte 26 with them.
+	/// </summary>
 	/// <param name="scripts">The script manager, or null.</param>
-	/// <param name="handles">The 18 script handle bytes.</param>
+	/// <param name="handles">The script handle bytes.</param>
 	public static void CloseScripts(Es1TtmManager? scripts, byte[] handles) {
 		foreach (byte handle in handles) {
 			if (handle != Es1TtmManager.NoHandle) {

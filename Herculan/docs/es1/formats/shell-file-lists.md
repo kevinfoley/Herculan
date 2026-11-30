@@ -25,7 +25,9 @@ Each empty list is its count 0 and a skipped byte 0.
 
 ## The expansion's ARMAMENT list
 
-**The expansion's `cfg\ANIMFILE.DAT`, in `PSHELL2.VOL`, names the ARMAMENT animations that the base game's shell builds from name patterns.** It is one name list. `Menu_OpenControlTtms` (`ES1XGO 00034aa4`), for control 1803, reads it with `StrList_Read` (`ES1XGO 0001f890`), which first calls a function on the list it is given and otherwise reads as the base game's `StrList_Read` does. It opens the script each name gives into handle byte *i* of the 27 at `ES1XGO 00093468`, runs each that opened once, and hides every handle byte that is not `0xff` with mode 2, as the base game's opens its 18 ([the animation](../shell/arming.md#the-animation)). For any other control it sets the 27 bytes to `0xff`.
+**The expansion's `cfg\ANIMFILE.DAT`, in `PSHELL2.VOL`, names the ARMAMENT animations that the base game's shell builds from name patterns.** It is one name list. `Menu_OpenControlTtms` (`ES1XGO 00034aa4`), for control 1803, reads it on each build into the list `Menu_ArmamentTtmList` (`ES1XGO 00093484`) with `StrList_Read` (`ES1XGO 0001f890`), which first frees the names the list holds with `StrList_Free` (`ES1XGO 0001f980`) and otherwise reads as the base game's `StrList_Read` does. It opens the script each name gives into handle byte *i* of the 27 at `Menu_ControlTtmHandles` (`ES1XGO 00093468`) with `Ttm_Open`(0, 0, the dword `ES1XGO 00077c18`, name), runs each that opened once, and hides every one of the 27 bytes that is not `0xff` with mode 2, as the base game's opens its 18 ([the animation](../shell/arming.md#the-animation)). The expansion's `Ttm_Open` (`ES1XGO 00041ab8`) answers `0xff` for an empty name before it takes a handle. For any other control the opener sets the 27 bytes to `0xff`.
+
+`Menu_BuildFromDlg` gives the control (`ES1XGO 0001e84c`, the base game's class with its vtable at `ES1XGO 0007746c`) the maximum `0x1b`, so its slot `+0x20` steps through all 27 bytes, and its destructor closes the 27 with `Menu_CloseControlTtms` (`ES1XGO 00034b80`). ARMING passes the control's slot `+0x24` a weapon as its own number, so the weapons 0 to 21 show their own scripts, and a missile type as 22 + the type ([the expansion's ARMING](../shell/arming.md#the-expansions-arming)).
 
 The retail list holds 26 names:
 
@@ -38,7 +40,9 @@ The retail list holds 26 names:
 | 18–21 | `W1800W18.TTM` to `W1800W21.TTM` |
 | 22–25 | `W1800R00.TTM` to `W1800R03.TTM` |
 
-So the weapons' scripts sit at their weapon numbers, the grenade launcher's `W1800W05` is dropped, the four new weapons are 18 to 21, and the missile types move from 14–17 to 22–25. The load writes no 27th byte; it lies past the image's file bytes, in memory the image starts zero-filled ([Open](#open)).
+So the weapons' scripts sit at their weapon numbers, the four new weapons are 18 to 21, and the missile types move from 14–17 to 22–25. The empty names leave 5, the grenade launcher, and 14 to 16, the special weapons, with no script, where the base game's shows `W1800W05` and the missile types' first three.
+
+**Byte 26 is handle 0.** The list's 26 names never write it, and nothing but the opener's `0xff` for another control does, and the expansion's menus hold no other kind-17 record than 1803's in `dlg\menu1800.dlg` ([the kinds](dlg-menu-dialogs.md#the-kinds)). It lies past the image's file bytes, in memory the image starts zero-filled, so each ARMAMENT build hides whichever script holds handle 0, and leaving ARMAMENT closes it ([Open](#open)).
 
 ## The lip-sync lists
 
@@ -77,5 +81,4 @@ Their line counts are those of `C4_TEXT.BIN`, `D4_TEXT.BIN` and `G1_TEXT.BIN`, a
 
 - **Open:** what `CO_FILES.DAT` is, which nothing found names.
 - **Open:** whether `G0_GFILE.DAT`'s lines 15 to 44 match the German voices in `graw\`: each names the `.RAW` of the line before, so under `-G` each would play the sound filed under the line before's number.
-- **Open:** what the expansion's shell does with handle byte 26, which [its ARMAMENT list](#the-expansions-armament-list)'s load never writes, and how its ARMAMENT control picks a handle for a weapon or missile type: the control's code in `ES1XGO` is unread.
-- **Unported:** the expansion's `ANIMFILE.DAT` ([its ARMAMENT list](#the-expansions-armament-list)).
+- **Open:** which script holds handle 0 when the expansion builds ARMAMENT, which [its ARMAMENT list](#the-expansions-armament-list)'s byte 26 hides and then closes, and what the player sees of it: a retail check of the hangar's animations after a visit to ARMAMENT, and of ARMAMENT's on a second visit.

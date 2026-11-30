@@ -185,6 +185,14 @@ DONE (`Space`) calls `Hangar_ClearSelectedMount` (`0002961c`), which clears the 
 
 **Leaving.** `ArmingMenu_Dtor` (`000405ae`) frees `Arming_LowMemPictures` with `Shell_FreeBitmapArraySlot` (`00037924`), which clears `000813d4`, when it is set, and leaves `Arming_LowMemPictures` itself as it is, for the next entry to set again; then it does what every menu's destructor does ([the screens](menus.md#the-screens)).
 
+## The expansion's ARMING
+
+The expansion's ARMING (`ES1XGO`) differs from the base game's in these functions:
+
+- **The animation's scripts.** `Arming_SelectMissileType` (`ES1XGO 0002cad4`) and the MISSILE TYPE case (`ES1XGO 0002cf2e`) give the animation's slot `+0x24` 22 + the type, where the base game's give 14 + the type; `Arming_SelectWeapon` (`ES1XGO 0002c810`) and `Arming_Refresh` (`ES1XGO 0002c404`) give the weapon, or −1 for 17, as the base game's do. The control's 27 scripts come from a list ([the expansion's ARMAMENT list](../formats/shell-file-lists.md#the-expansions-armament-list)).
+- **The counts.** `Arming_Refresh` writes the list's counts with `Inventory_FormatCounts` (`ES1XGO 00027054`) before the list takes its lines, so a change of HERC or mount updates the bracketed counts, where the base game's refresh writes none ([refreshing](#refreshing)). It passes `Arming_BuildWeaponList` the chassis' `HercResources_ChassisIndex` (`ES1XGO 000225cc`).
+- **The low-memory still** of a missile type, in `Arming_DrawMissileInfo` (`ES1XGO 0002c2a0`), is frame 22 + the type, at the point `ES1XGO 00093448` + 8 × the type.
+
 ## Functions
 
 | ES1 | Address |

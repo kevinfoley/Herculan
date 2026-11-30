@@ -19,9 +19,6 @@ public static class Es1MenuBuild {
 	private const byte WindowKind = 0, LeftLabelKind = 1, Kind2 = 2, ButtonKind = 3, RightLabelKind = 4, CenteredLabelKind = 5,
 		HotspotKind = 14, ListKind = 15, Kind16 = 16, Kind17 = 17, Kind18 = 18;
 
-	/// <summary>The maximum the build gives a kind-17 control, <c>0x13</c>.</summary>
-	private const short AnimationMax = 0x13;
-
 	/// <summary>The id of kinds 0, 1, 4 and 5 that builds nothing, the first of the five at <c>0008196c</c>.</summary>
 	private const short SkippedId = 1211;
 
@@ -177,9 +174,10 @@ public static class Es1MenuBuild {
 					BuildPictureTile(menu, record, rect);
 					break;
 				case Kind17:
-					// 0001eff6(0, 0x13, 0, 0xffff, id, Menu_OpenControlTtms(id), rect), added to the window.
-					menu.Window?.AddControl(new Es1AnimationControl(context.Data, () => context.Screens.Scripts, AnimationMax, 0, -1,
-						record.Id, Es1AnimationControl.OpenScripts(context, record.Id), rect));
+					// 0001eff6(0, 0x13, 0, 0xffff, id, Menu_OpenControlTtms(id), rect), added to the window; the
+					// expansion's (ES1XGO 00037104) passes 0x1b to 0001e84c.
+					menu.Window?.AddControl(new Es1AnimationControl(context.Data, () => context.Screens.Scripts,
+						Es1AnimationControl.Maximum(context.Data.Build.IsExpansion), 0, -1, record.Id, Es1AnimationControl.OpenScripts(context, record.Id), rect));
 					break;
 				case Kind18:
 					if (record.Style == 1) {

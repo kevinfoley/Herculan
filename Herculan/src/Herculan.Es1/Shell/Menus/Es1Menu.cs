@@ -21,10 +21,10 @@ public sealed record Es1MenuContext(Es1VideoMemory Display, GameContent Content,
 	public Es1ArmingGlobals Arming { get; } = new(Data.Lines);
 
 	/// <summary>
-	/// The 18 handle bytes at <c>000a056c</c>, zeroes in the image, which <see cref="Es1AnimationControl.OpenScripts"/>
-	/// fills and every animation holds.
+	/// The 18 handle bytes at <c>000a056c</c>, the expansion's 27 at <c>ES1XGO 00093468</c>, zeroes in the image, which
+	/// <see cref="Es1AnimationControl.OpenScripts"/> fills and every animation holds.
 	/// </summary>
-	public byte[] ControlScripts { get; } = new byte[Es1AnimationControl.ScriptCount];
+	public byte[] ControlScripts { get; } = new byte[Es1AnimationControl.ScriptCount(Data.Build.IsExpansion)];
 }
 
 /// <summary>

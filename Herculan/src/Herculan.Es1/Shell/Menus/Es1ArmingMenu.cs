@@ -37,8 +37,15 @@ public sealed class Es1ArmingMenu : Es1Menu {
 	/// <summary>MISSILE TYPE's texts, <c>eng\watext.bin</c> lines 0 MISSILE TYPE and 1 WEAPON TYPE.</summary>
 	private const short MissileTypeText = 0, WeaponTypeText = 1;
 
-	/// <summary>The missile type of a mount that carries no missile rack, 5, and the first script of the four missile types, 14.</summary>
-	private const short NoMissileType = 5, FirstMissileScript = 14;
+	/// <summary>The missile type of a mount that carries no missile rack, 5.</summary>
+	private const short NoMissileType = 5;
+
+	/// <summary>
+	/// The animation's first missile-type script, which the slot <c>+0x24</c> calls take as 14 + the type, and the
+	/// expansion's (<c>ES1XGO 0002cad4</c>, the MISSILE TYPE case <c>0002cf2e</c>) as 22 + the type
+	/// (docs/es1/formats/shell-file-lists.md#the-expansions-armament-list).
+	/// </summary>
+	private static short FirstMissileScript(Es1ShellData data) => data.Build.IsExpansion ? (short)22 : (short)14;
 
 	/// <summary>The missile racks, weapons 9 to 11.</summary>
 	private const short FirstRack = 9, LastRack = 11;
@@ -310,7 +317,7 @@ public sealed class Es1ArmingMenu : Es1Menu {
 	/// MISSILE TYPE's case (docs/es1/shell/arming.md#missile-type). With <see cref="ListMode"/> 0:
 	/// <see cref="Es1ArmingGlobals.ShownMissileType"/> the current mount's type (<see cref="SelectedMountAmmo"/>); the list
 	/// given <c>Menu_ListLines</c>(1809) (slot <c>+0x44</c>) and the type's line selected (slot <c>+0x24</c>); the animation
-	/// given 14 + the type; hotspot 1811 redrawn; the button's text line 1, WEAPON TYPE; the mode 1. With the mode 1: the
+	/// given <see cref="FirstMissileScript"/> + the type; hotspot 1811 redrawn; the button's text line 1, WEAPON TYPE; the mode 1. With the mode 1: the
 	/// animation given <see cref="Es1ArmingGlobals.ShownWeapon"/> itself; hotspot 1803 redrawn; <see cref="Refresh"/>.
 	/// </summary>
 	private void ToggleListMode() {
@@ -322,7 +329,7 @@ public sealed class Es1ArmingMenu : Es1Menu {
 				list.SelectLine(arming.ShownMissileType);
 			}
 
-			Animate((short)(arming.ShownMissileType + FirstMissileScript));
+			Animate((short)(arming.ShownMissileType + FirstMissileScript(Context.Data)));
 			MarkHotspot(MissilePanel);
 			SetMissileTypeText(WeaponTypeText);
 			ListMode = MissileTypesMode;
@@ -392,7 +399,7 @@ public sealed class Es1ArmingMenu : Es1Menu {
 	/// <c>Arming_SelectMissileType</c> (<c>0002e47f</c>)(menu, <paramref name="type"/>)
 	/// (docs/es1/shell/arming.md#missile-type): <see cref="Es1ArmingGlobals.ShownMissileType"/> the type; with a HERC in the
 	/// selected slot, <c>Herc_SetCurrentMountAmmo</c> (<see cref="Es1HercDiagrams.SetCurrentMountAmmo"/>) of it; the
-	/// animation given 14 + the type; hotspot 1811 redrawn.
+	/// animation given <see cref="FirstMissileScript"/> + the type; hotspot 1811 redrawn.
 	/// </summary>
 	private void SelectMissileType(short type) {
 		Arming.ShownMissileType = type;
@@ -400,14 +407,15 @@ public sealed class Es1ArmingMenu : Es1Menu {
 			bay.Diagrams.SetCurrentMountAmmo(herc, type);
 		}
 
-		Animate((short)(type + FirstMissileScript));
+		Animate((short)(type + FirstMissileScript(Context.Data)));
 		MarkHotspot(MissilePanel);
 	}
 
 	/// <summary>
 	/// <c>Arming_Refresh</c> (<c>0002dc54</c>)(menu) (docs/es1/shell/arming.md#refreshing):
 	/// <see cref="Es1ArmingGlobals.ShownMissileType"/> the current mount's type; the list's lines (<see cref="BuildLines"/>,
-	/// no counts written) kept in <see cref="Es1ArmingGlobals.WeaponLines"/> and given to the list. With no mount selected:
+	/// no counts written) kept in <see cref="Es1ArmingGlobals.WeaponLines"/> and given to the list; the expansion's
+	/// (<c>ES1XGO 0002c404</c>) writes their counts (<see cref="Es1ArmingGlobals.FormatCounts"/>) before. With no mount selected:
 	/// <see cref="Es1ArmingGlobals.ShownWeapon"/> 0 and, when <see cref="Es1ArmingGlobals.AnimatedWeapon"/> is not 0, line
 	/// 0 selected, the animation given 0, hotspot 1803 redrawn and <see cref="Es1ArmingGlobals.AnimatedWeapon"/> 0;
 	/// MISSILE TYPE inactive. With one: <see cref="Es1ArmingGlobals.ShownWeapon"/> the mount's weapon
@@ -422,6 +430,10 @@ public sealed class Es1ArmingMenu : Es1Menu {
 		arming.ShownMissileType = SelectedMountAmmo();
 		var lines = BuildLines();
 		arming.WeaponLines = lines;
+		if (Context.Data.Build.IsExpansion) {
+			arming.FormatCounts(Context, lines);
+		}
+
 		var list = FindList(WeaponList);
 		list?.SetLines(lines);
 		if (!MountSelected) {
@@ -574,8 +586,10 @@ public sealed class Es1ArmingMenu : Es1Menu {
 	/// + 30, <i>t</i> + 6) and <c>0x10b</c> + <i>m</i> at (<i>l</i> + 30, <i>t</i> + 15); while memory is low, frame
 	/// <i>m</i> + 14 of <see cref="Es1ArmingGlobals.LowMemPictures"/> at <see cref="PicturePoints"/>[<i>m</i> + 14].
 	/// The expansion's twin (<c>ES1XGO 0002c2a0</c>) reads its lines at the expansion's numbers
-	/// (<see cref="Es1ShellLines.MissileTypeNames"/>, <see cref="Es1ShellLines.MissileRangeLines"/>) and draws the range at
-	/// (<i>l</i> + 35, <i>t</i> + 15).
+	/// (<see cref="Es1ShellLines.MissileTypeNames"/>, <see cref="Es1ShellLines.MissileRangeLines"/>), draws the range at
+	/// (<i>l</i> + 35, <i>t</i> + 15), and while memory is low takes frame <i>m</i> + 22 at the point
+	/// <c>ES1XGO 00093448</c> + 8 × <i>m</i>; that table is unported, so that frame draws nothing here, and memory is never
+	/// low here (<see cref="Es1ArmingGlobals.LowMemory"/>).
 	/// </summary>
 	/// <param name="context">The menu context.</param>
 	/// <param name="render">The render context drawn through.</param>
@@ -606,7 +620,7 @@ public sealed class Es1ArmingMenu : Es1Menu {
 		y += 9;
 		render.DrawString(yellow, Line(data, (short)(lines.MissileRangeLines + type)), x + (data.Build.IsExpansion ? 5 : 0), y);
 		if (Es1ArmingGlobals.LowMemory) {
-			DrawPicture(render, arming.LowMemPictures, (short)(type + FirstMissileScript));
+			DrawPicture(render, arming.LowMemPictures, (short)(type + FirstMissileScript(data)));
 		}
 	}
 
