@@ -41,8 +41,16 @@ tweak.change_pbw_beam_hue.display_name  Change PBW beam hue
 tweak.change_pbw_beam_hue.description   In retail, the PBW and PBW2 beams use the same texture as the Lasers, making them indistinguishable. This tweak adjusts the PBW/PBW2 hue for visual clarity, based on the colors used in Metaltech: Earthsiege.
 tweak.per_pixel_depth_sorting.display_name  Per-pixel depth sorting
 tweak.per_pixel_depth_sorting.description   Draw the 3D view with a depth test at every pixel, so wherever two things overlap, the nearer one shows. Retail paints the ground one patch at a time from far to near, and each object whole over everything painted before it, so an impact on a building shows whole in front of the building or not at all, never half inside it.
-tweak.high_resolution_widescreen.display_name  Enable high-resolution, widescreen rendering
-tweak.high_resolution_widescreen.description   When enabled, gameplay is rendered at the window resolution and aspect ratio. When disabled, gameplay is rendered at 640x480. The shell is always 640x480.
+tweak.aspect_ratio.display_name  Aspect ratio
+tweak.aspect_ratio.description  The shape a mission is drawn at. Vanilla draws it at 4:3, with bars at the sides of a wider window; widescreen draws it at the window's own shape and shows more at the sides. Screens outside a mission are always 4:3.
+tweak.aspect_ratio.vanilla  Vanilla (4:3)
+tweak.aspect_ratio.widescreen  Widescreen
+tweak.maximum_height.display_name  Maximum resolution
+tweak.maximum_height.description  The most rows of pixels a mission is drawn at. A lower setting draws a large window at a lower resolution and scales the picture up to fill it. Vanilla is the game's own resolution; the monitor's own height sets no limit.
+tweak.maximum_height.rows  {0}p
+tweak.maximum_height.vanilla  {0}p (vanilla)
+tweak.maximum_height.monitor  {0}p (monitor)
+tweak.maximum_height.monitor_unknown  Monitor
 tweak.smoother_turret_movement.display_name   Smoother turret movement
 tweak.smoother_turret_movement.description     Smooth turret rotation when aiming with a joystick or other analog input. Retail rounds the rotation value, causing stutter at slow aiming speeds.
 tweak.mouse_external_view.display_name         Mouse-controlled outside view
@@ -121,6 +129,10 @@ tweak.es1_weapon_range.table.autocannon  Autocannon
 tweak.es1_weapon_range.table.emp  EMP
 tweak.es1_weapon_range.table.missile  Missile
 tweak.es1_weapon_range.table.follows  Follows frame rate
+tweak.es1_gameplay_rate.display_name  Framerate-independent gameplay
+tweak.es1_gameplay_rate.description  How fast HERCs throttle up, accelerate and turn, how fast shields and energy weapons recharge, and how fast base turrets and radar dishes turn. In the original game these speed up with the frame rate; set to a frame rate, they run as they would at that frame rate, whatever the frame rate is. Weapon ranges have their own setting, and flyers the "Flyer speed matches Earthsiege 2" tweak.
+tweak.es1_gameplay_rate.frame_rate  Follow frame rate (retail)
+tweak.es1_gameplay_rate.pinned  As at {0} FPS
 tweak.es1_es2_flyer_speed.display_name  Flyer speed matches Earthsiege 2
 tweak.es1_es2_flyer_speed.description  Flyers speed is limited to approximately 150 m a second, matching Earthsiege 2, and turning speed is limited as well. In retail, flyer speed/turning depends on framerate. Without this tweak their speed follows the Frame rate setting: about 144 m a second at 24 FPS and 240 m at 40.
 tweak.es1_drop_disabled_order_target.display_name  Squadmates stop shooting disabled HERCs

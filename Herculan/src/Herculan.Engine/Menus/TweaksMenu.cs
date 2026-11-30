@@ -113,6 +113,9 @@ public sealed class TweaksMenu {
 			return;
 		}
 
+		// A maximum height's list marks the monitor's height, which changes when the window moves to another monitor.
+		TweakSettingDefinitions.MonitorHeight = HostWindow.CurrentMonitorHeight();
+
 		// Each column is as wide as its widest row, so no label is cut off in any language. A zero height means "fit
 		// the content", so the panel grows to whatever height its taller column needs.
 		float leftWidth = ColumnWidth(0, _leftCategories);

@@ -95,14 +95,14 @@ sealed class CockpitRenderer : IDisposable {
 		// stops short of it — so the mirrored panel takes view 3 rather than a mirrored copy of view 2.
 		//
 		// Every panel's world goes down before any panel's art, so the target box can go between them: under the
-		// widescreen tweak it is drawn across the window's width rather than cut at the center panel's edges, and the
+		// widescreen aspect ratio it is drawn across the window's width rather than cut at the center panel's edges, and the
 		// side panels' art then covers it as the center panel's does. Each pass is scissored to its own panel and
 		// the art writes no depth, so the order changes nothing else.
 		DrawWorld(layout.Left, CockpitViewGeometry.MirroredGlanceViewIndex, mirrorHorizontally: true);
 		DrawWorld(layout.Center, CockpitViewGeometry.ForwardViewIndex, mirrorHorizontally: false);
 		DrawWorld(layout.Right, CockpitViewGeometry.GlanceViewIndex, mirrorHorizontally: false);
 
-		bool boxToWindowEdges = TweakSettings.Current.GetSettingValue(TweakSettingDefinitions.HighResolutionWidescreen);
+		bool boxToWindowEdges = TweakSettingDefinitions.Widescreen;
 		if (boxToWindowEdges && _textures.HudSprites != null) {
 			var center = layout.Center.Viewport;
 			_canopy.DrawTargetBox(0, center.Y, totalWidth, center.Height, center.X, center.Width,

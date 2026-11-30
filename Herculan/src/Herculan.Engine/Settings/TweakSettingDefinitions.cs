@@ -7,14 +7,110 @@ namespace Herculan.Engine.Settings;
 /// definition. A game's own tweaks are a catalog of its own, which its host hands <see cref="TweakSettings"/>.
 /// </summary>
 public static class TweakSettingDefinitions {
-	#region COSMETIC
+	#region PREFERENCES/BALANCE
+	/// <summary>The ID of the <c>bool</c> tweak <see cref="AspectRatio"/> and each game's <see cref="MaximumHeight"/> replace.</summary>
+	private const string HighResolutionWidescreenId = "tweak.high_resolution_widescreen";
+
+	/// <summary><see cref="AspectRatio"/>'s value for the game's own 4:3.</summary>
+	public const int AspectVanilla = 0;
+
+	/// <summary><see cref="AspectRatio"/>'s value for the window's own shape.</summary>
+	public const int AspectWidescreen = 1;
+
+	private static readonly TweakChoice[] AspectRatios = [
+		new(AspectVanilla, "tweak.aspect_ratio.vanilla"),
+		new(AspectWidescreen, "tweak.aspect_ratio.widescreen"),
+	];
+
 	/// <summary>
-	/// Draw a mission at the window's own resolution and shape. Off, it is drawn at the game's own resolution and the
-	/// frame is scaled to fit the window, centred, so a window wider than the game's shape gets bars at its sides;
-	/// HERCULAN's own ImGui windows stay at the window's resolution either way.
-	/// <para>Defaults on, an exception to the retail-by-default rule. See <see cref="Render.FixedResolutionTarget"/>.</para>
+	/// The shape a mission is drawn at: the game's own 4:3, with bars at the sides of a wider window, or the window's own
+	/// shape. Each game reads it through <see cref="Widescreen"/>, where it lays out its frame and wherever a wider view
+	/// draws more than retail's. It replaces half of the "High resolution widescreen" tweak, whose on reads as widescreen.
+	/// <para>Defaults to widescreen, an exception to the retail-by-default rule.</para>
 	/// </summary>
-	public static readonly TweakSettingDefinition<bool> HighResolutionWidescreen = new("tweak.high_resolution_widescreen", TweakCategory.Cosmetic, defaultValue: true, recommendedValue: true);
+	public static readonly TweakChoiceDefinition AspectRatio = new("tweak.aspect_ratio", defaultValue: AspectWidescreen,
+		recommendedValue: AspectWidescreen, () => AspectRatios, legacyId: HighResolutionWidescreenId,
+		fromLegacy: on => on ? AspectWidescreen : AspectVanilla);
+
+	/// <summary>Whether <see cref="AspectRatio"/> is set to the window's own shape.</summary>
+	public static bool Widescreen => TweakSettings.Current.GetChoiceValue(AspectRatio) == AspectWidescreen;
+
+	/// <summary>
+	/// A <see cref="MaximumHeight"/>'s value for the monitor's own height, which sets no limit: the window can be no
+	/// taller. Kept apart from the height itself so a choice follows the monitor the game is on.
+	/// </summary>
+	public const int MaximumHeightMonitor = 0;
+
+	/// <summary>The heights every <see cref="MaximumHeight"/> offers, besides the monitor's and the game's own.</summary>
+	private static readonly int[] StandardHeights = [240, 360, 480, 720, 1080, 1440, 2160];
+
+	/// <summary>
+	/// The height of the monitor the game's window is on, in pixels, which a <see cref="MaximumHeight"/>'s list shows
+	/// its <see cref="MaximumHeightMonitor"/> entry at; null until the Tweaks menu has read it.
+	/// </summary>
+	public static int? MonitorHeight { get; set; }
+
+	/// <summary>
+	/// A game's setting for the most pixel rows a mission is drawn at, each frame drawn no taller and scaled up to fill
+	/// its place in the window, so a large window can be drawn at a low resolution. It offers 240, 360, 480, 720, 1080,
+	/// 1440 and 2160 rows, the game's own height, and the monitor's (<see cref="MaximumHeightMonitor"/>), in order; the
+	/// monitor's entry stands in for a listed height it equals, and so does the game's. Each game holds its own, which
+	/// it reads through <see cref="HeightLimit"/>. It replaces half of the "High resolution widescreen" tweak, whose on
+	/// reads as the monitor's height and off as the game's.
+	/// <para>Defaults to the monitor's height, an exception to the retail-by-default rule.</para>
+	/// </summary>
+	/// <param name="vanillaHeight">The game's own height in rows: 480 for Earthsiege 2, 200 for Metaltech: Earthsiege.</param>
+	public static TweakChoiceDefinition MaximumHeight(int vanillaHeight) {
+		// Built again only when the monitor's height changes: the renderers read the setting several times a frame.
+		int? builtFor = null;
+		List<TweakChoice>? heights = null;
+		return new TweakChoiceDefinition("tweak.maximum_height", defaultValue: MaximumHeightMonitor,
+			recommendedValue: MaximumHeightMonitor, Choices, legacyId: HighResolutionWidescreenId,
+			fromLegacy: on => on ? MaximumHeightMonitor : vanillaHeight);
+
+		IReadOnlyList<TweakChoice> Choices() {
+			if (heights == null || builtFor != MonitorHeight) {
+				builtFor = MonitorHeight;
+				heights = Heights(vanillaHeight);
+			}
+
+			return heights;
+		}
+	}
+
+	/// <summary>
+	/// The most rows <paramref name="maximumHeight"/> lets a mission be drawn at; null for the monitor's height, which
+	/// sets no limit.
+	/// </summary>
+	/// <param name="maximumHeight">The running game's <see cref="MaximumHeight"/>.</param>
+	public static int? HeightLimit(TweakChoiceDefinition maximumHeight) =>
+		TweakSettings.Current.GetChoiceValue(maximumHeight) is var rows and not MaximumHeightMonitor ? rows : null;
+
+	/// <summary>
+	/// The entries a <see cref="MaximumHeight"/> of a game whose own height is <paramref name="vanillaHeight"/> offers, in
+	/// order of height: the monitor's height, when known, labelled as the monitor's, the game's labelled as its own, and the
+	/// standard heights; the monitor's entry goes last when its height is not known.
+	/// </summary>
+	private static List<TweakChoice> Heights(int vanillaHeight) {
+		int? monitor = MonitorHeight;
+		var heights = new SortedSet<int>(StandardHeights) { vanillaHeight };
+		if (monitor is { } known) {
+			heights.Add(known);
+		}
+
+		var choices = new List<TweakChoice>(heights.Count + 1);
+		foreach (int height in heights) {
+			choices.Add(height == monitor ? new TweakChoice(MaximumHeightMonitor, "tweak.maximum_height.monitor", height)
+				: height == vanillaHeight ? new TweakChoice(height, "tweak.maximum_height.vanilla", height)
+				: new TweakChoice(height, "tweak.maximum_height.rows", height));
+		}
+
+		if (monitor == null) {
+			choices.Add(new TweakChoice(MaximumHeightMonitor, "tweak.maximum_height.monitor_unknown"));
+		}
+
+		return choices;
+	}
 	#endregion
 
 	#region FUNCTIONAL
@@ -44,6 +140,6 @@ public static class TweakSettingDefinitions {
 
 	/// <summary>Every core tweak setting, listed before a game's own in the Tweaks menu.</summary>
 	public static readonly IReadOnlyList<TweakSettingDefinition<bool>> All = new[] {
-		HighResolutionWidescreen, SmootherTurretMovement, FasterKeyboardAiming, MouseOutsideView,
+		SmootherTurretMovement, FasterKeyboardAiming, MouseOutsideView,
 	};
 }

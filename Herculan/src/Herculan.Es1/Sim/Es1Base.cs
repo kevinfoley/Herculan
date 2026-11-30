@@ -386,7 +386,8 @@ public sealed class Es1Base : IEs1SimObject {
 	/// standing, the cell sequence <c>+0x2a</c> when it
 	/// is not negative, on each expiry of the countdown reloaded from <c>+0x2c</c> and its cell stepped to (cell + 1)
 	/// modulo the sequence's frame count; and the threads when <c>+0x06</c> is not 0
-	/// (<see cref="ApplyRootMotionIfEnabled"/> with <see cref="RootMotionTime"/>). A sequence the shape gives no frames,
+	/// (<see cref="ApplyRootMotionIfEnabled"/> with <see cref="RootMotionTime"/>, which the "Framerate-independent
+	/// gameplay" setting scales by the tick, <see cref="Es1GameplayRate.Step"/>). A sequence the shape gives no frames,
 	/// which retail divides by, leaves the cell, an engine guard.
 	/// </summary>
 	private void ThinkTick(Es1SimGlobals globals) {
@@ -408,7 +409,7 @@ public sealed class Es1Base : IEs1SimObject {
 		}
 
 		if (Type.ThreadCount != 0) {
-			ApplyRootMotionIfEnabled(RootMotionTime);
+			ApplyRootMotionIfEnabled(Es1GameplayRate.Step(RootMotionTime, globals.Clock));
 		}
 	}
 

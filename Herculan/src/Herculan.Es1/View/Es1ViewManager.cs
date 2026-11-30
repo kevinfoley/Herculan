@@ -174,7 +174,7 @@ public sealed class Es1ViewManager {
 
 	/// <summary>
 	/// <b>This engine's own:</b> the canvas beside the screen (plan decision 30, <see cref="Es1Canvas"/>), which the frame
-	/// fills under the "High resolution widescreen" tweak; none with no host to show it.
+	/// fills under the widescreen aspect ratio; none with no host to show it.
 	/// </summary>
 	public Es1Canvas? Canvas { get; set; }
 
@@ -211,7 +211,7 @@ public sealed class Es1ViewManager {
 
 	/// <summary>
 	/// <b>This engine's own</b>, at the end of each <c>Sim_RenderFrame</c>: the draw page recorded as holding
-	/// <see cref="InstalledView"/>, and under the "High resolution widescreen" tweak, with a canvas, the page copied into
+	/// <see cref="InstalledView"/>, and under the widescreen aspect ratio, with a canvas, the page copied into
 	/// that view's page of it (<see cref="Es1Canvas.TakeDrawnPage"/>).
 	/// </summary>
 	public void EndRenderFrame() {
@@ -220,7 +220,7 @@ public sealed class Es1ViewManager {
 	}
 
 	/// <summary>
-	/// <b>This engine's own:</b> under the "High resolution widescreen" tweak, with a canvas that is not
+	/// <b>This engine's own:</b> under the widescreen aspect ratio, with a canvas that is not
 	/// <see cref="CanvasHeld"/>, the draw page copied into <see cref="InstalledView"/>'s page of it
 	/// (<see cref="Es1Canvas.TakeDrawnPage"/>).
 	/// </summary>
@@ -251,7 +251,7 @@ public sealed class Es1ViewManager {
 
 	/// <summary>
 	/// <b>This engine's own</b>, after <see cref="EndRenderFrame"/> in a frame whose 3D pass ran: draws the side panels
-	/// into the canvas (<see cref="Es1Canvas.DrawSidePanels"/>). This needs the "High resolution widescreen" tweak, a
+	/// into the canvas (<see cref="Es1Canvas.DrawSidePanels"/>). This needs the widescreen aspect ratio, a
 	/// canvas, and a window that shows the canvas (<see cref="CanvasShown"/>).
 	///
 	/// <para>In a glance it then repaints view 0's instruments over view 0's page (<see cref="Es1Cockpit.RepaintForward"/>),
@@ -296,7 +296,7 @@ public sealed class Es1ViewManager {
 		}
 	}
 
-	private static bool WideCanvas => TweakSettings.Current.GetSettingValue(TweakSettingDefinitions.HighResolutionWidescreen);
+	private static bool WideCanvas => TweakSettingDefinitions.Widescreen;
 
 	/// <summary>
 	/// <b>This engine's own</b>, the "Fix cockpit edge flicker" tweak (<see cref="Settings.Es1TweakSettingDefinitions.FixCockpitEdgeFlicker"/>):

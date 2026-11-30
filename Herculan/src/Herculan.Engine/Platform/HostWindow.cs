@@ -404,6 +404,22 @@ public sealed class HostWindow : IDisposable {
 		_window.GLContext?.SwapBuffers();
 	}
 
+	/// <summary>
+	/// The height in pixels of the monitor under the window whose GL context is current (<see cref="MonitorUnderWindow"/>),
+	/// or of the primary monitor with no context current; null when GLFW knows no monitor.
+	/// </summary>
+	public static unsafe int? CurrentMonitorHeight() {
+		var glfw = Glfw.GetApi();
+		var context = glfw.GetCurrentContext();
+		var monitor = context != null ? MonitorUnderWindow(glfw, context) : glfw.GetPrimaryMonitor();
+		if (monitor == null) {
+			return null;
+		}
+
+		var mode = glfw.GetVideoMode(monitor);
+		return mode != null ? mode->Height : null;
+	}
+
 	/// <summary>The monitor whose area holds the window's centre, or the primary one when none does.</summary>
 	private static unsafe Silk.NET.GLFW.Monitor* MonitorUnderWindow(Glfw glfw, WindowHandle* handle) {
 		glfw.GetWindowPos(handle, out int x, out int y);

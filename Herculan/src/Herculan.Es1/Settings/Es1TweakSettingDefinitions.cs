@@ -18,6 +18,13 @@ public static class Es1TweakSettingDefinitions {
 	public const string FileName = "es1-tweak-settings.json";
 
 	#region PREFERENCES/BALANCE
+	/// <summary>
+	/// Metaltech: Earthsiege's maximum height, whose own height is the screen's 200 rows
+	/// (<see cref="TweakSettingDefinitions.MaximumHeight"/>). It limits the world layers' scale
+	/// (<see cref="View.Es1ScreenPresenter.Fit"/>).
+	/// </summary>
+	public static readonly TweakChoiceDefinition MaximumHeight = TweakSettingDefinitions.MaximumHeight(View.Es1VideoMemory.PageHeight);
+
 	/// <summary>The frame rates <see cref="FrameRate"/> offers, each a whole number of the PC timer's 120 interrupts a frame.</summary>
 	private static readonly TweakChoice[] FrameRates = [.. new[] { 15, 20, 24, 30, 40 }.Select(f => new TweakChoice(f, "tweak.choice.fps", f))];
 
@@ -49,8 +56,8 @@ public static class Es1TweakSettingDefinitions {
 	/// <para>The explanation's table: each pin's reach for an autocannon, an <c>EMP</c> and a HERC's missile flown straight,
 	/// worked from docs/es1/simulation/projectiles.md#the-reach and docs/es1/simulation/rockets.md#the-reach.</para>
 	/// </summary>
-	public static readonly TweakChoiceDefinition WeaponRange = new("tweak.es1_weapon_range", defaultValue: WeaponRangeFrameRate,
-		recommendedValue: WeaponRangeExpansion, () => WeaponRanges,
+	public static readonly TweakChoiceDefinition WeaponRange = new("tweak.es1_weapon_range", defaultValue: 24,
+		recommendedValue: 24, () => WeaponRanges,
 		new TweakExplanationTable(
 			["tweak.es1_weapon_range.table.pinned", "tweak.es1_weapon_range.table.autocannon", "tweak.es1_weapon_range.table.emp",
 				"tweak.es1_weapon_range.table.missile"],
@@ -64,8 +71,30 @@ public static class Es1TweakSettingDefinitions {
 			]),
 		legacyId: "tweak.es1_real_time_round_life", fromLegacy: on => on ? WeaponRangeExpansion : WeaponRangeFrameRate);
 
-	/// <summary>Every Metaltech: Earthsiege choice setting, in the order the Tweaks menu's Preferences/Balance section lists them.</summary>
-	public static readonly IReadOnlyList<TweakChoiceDefinition> Choices = [FrameRate, WeaponRange];
+	/// <summary><see cref="GameplayRate"/>'s value for retail's per-tick steps, which follow the frame rate.</summary>
+	public const int GameplayRateFrameRate = 0;
+
+	/// <summary>The entries <see cref="GameplayRate"/> offers: retail's, and a pin at each of <see cref="FrameRates"/>.</summary>
+	private static readonly TweakChoice[] GameplayRates = [
+		new(GameplayRateFrameRate, "tweak.es1_gameplay_rate.frame_rate"),
+		.. FrameRates.Select(f => new TweakChoice(f.Value, "tweak.es1_gameplay_rate.pinned", f.Value)),
+	];
+
+	/// <summary>
+	/// How fast what retail steps once a tick moves: as retail's, by the frame rate, or as at a frame rate chosen apart from
+	/// <see cref="FrameRate"/>, so that of the frame rate's effects only the weapon ranges (<see cref="WeaponRange"/>) and,
+	/// with <see cref="Es2FlyerSpeed"/> off, the flyers' flight remain. This engine's invention but for the first. See
+	/// <see cref="Sim.Es1GameplayRate"/>.
+	/// </summary>
+	public static readonly TweakChoiceDefinition GameplayRate = new("tweak.es1_gameplay_rate", defaultValue: 24,
+		recommendedValue: 24, () => GameplayRates);
+
+	/// <summary>
+	/// Every Metaltech: Earthsiege choice setting, the core's <see cref="TweakSettingDefinitions.AspectRatio"/> included,
+	/// in the order the Tweaks menu's Preferences/Balance section lists them. The aspect ratio decides whether a window
+	/// wider than 4:3 shows the canvas beside the screen (<see cref="View.Es1ScreenPresenter.ShowsCanvas"/>).
+	/// </summary>
+	public static readonly IReadOnlyList<TweakChoiceDefinition> Choices = [TweakSettingDefinitions.AspectRatio, MaximumHeight, FrameRate, WeaponRange, GameplayRate];
 	#endregion
 
 	#region COSMETIC
@@ -231,14 +260,13 @@ public static class Es1TweakSettingDefinitions {
 
 	/// <summary>
 	/// The tweaks Metaltech: Earthsiege's Tweaks menu offers, those its code reads: of the core's,
-	/// <see cref="TweakSettingDefinitions.HighResolutionWidescreen"/> (<see cref="View.Es1ScreenPresenter.Fit"/>),
 	/// <see cref="TweakSettingDefinitions.SmootherTurretMovement"/> (<see cref="Sim.Es1Turret.Rounding"/>),
 	/// <see cref="TweakSettingDefinitions.FasterKeyboardAiming"/> (<see cref="Input.Es1KeyboardAxes.Build"/>) and
 	/// <see cref="TweakSettingDefinitions.MouseOutsideView"/> (<see cref="View.Es1MouseOrbit"/>), then all of its own
 	/// (docs/herculan/planning.md#how-the-two-games-share-code).
 	/// </summary>
 	public static readonly IReadOnlyList<TweakSettingDefinition<bool>> Offered = new[] {
-		TweakSettingDefinitions.HighResolutionWidescreen, TweakSettingDefinitions.SmootherTurretMovement,
+		TweakSettingDefinitions.SmootherTurretMovement,
 		TweakSettingDefinitions.FasterKeyboardAiming, TweakSettingDefinitions.MouseOutsideView,
 		PerspectiveTextureMapping, NearestOfferWins, Stereo, ExtendedDetailRange, FixCockpitEdgeFlicker, FixCrewCancelBay, SkipScreenPause,
 		FixHitShakeGlitches, FixRhinoTopMount, RefreshWeaponArt, FixScrambleLights, FixGlanceCursor, SquashBayHercs, MuteWhilePaused, ProceedKeepsLevels, Es2FlyerSpeed, DropDisabledOrderTarget, WingmanTakesLead, FixUnresponsiveSquadmates, FixCareerSaves, CareerOverStops, ShownChassisFollowsCareer,

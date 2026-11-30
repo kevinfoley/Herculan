@@ -9,8 +9,10 @@ namespace Herculan.Es1.Sim;
 /// (<c>00014148</c>), on the fields of its <see cref="Es1Mech"/>. The type record's fields are the chassis file's
 /// (docs/es1/simulation/mech-locomotion.md#the-control-law--mech_locomotiontick-00012038).
 ///
-/// <para>Every per-tick step (the record's <c>+0x08</c> and <c>+0x0a</c>) is applied once a tick unscaled, as retail
-/// applies it: <see cref="Es1SimClock"/> runs retail's ticks. The multiplies are ES1's rounding ones.</para>
+/// <para>Every per-tick step, the throttle's, the record's <c>+0x08</c> and <c>+0x0a</c> and the turn, is applied once a
+/// tick unscaled, as retail applies it, unless the "Framerate-independent gameplay" setting scales it
+/// (<see cref="Es1GameplayRate.Step"/>): <see cref="Es1SimClock"/> runs retail's ticks. The multiplies are ES1's rounding
+/// ones.</para>
 /// </summary>
 public sealed class Es1Locomotion {
 	/// <summary>Full throttle either way.</summary>
@@ -79,7 +81,7 @@ public sealed class Es1Locomotion {
 			steer = (short)-steer;
 		}
 
-		short step = (short)SimMath.Q8MultiplyRounded(-axis, ThrottleRate);
+		short step = Es1GameplayRate.Step((short)SimMath.Q8MultiplyRounded(-axis, ThrottleRate), globals.Clock);
 		if (step != 0) {
 			mech.ThrottleChanged = true;
 			mech.Throttle = MoveThrottle(mech.Throttle, step, throttleLeverMode);
@@ -110,27 +112,34 @@ public sealed class Es1Locomotion {
 	/// <b>This engine's own:</b> the throttle axis that moves <paramref name="throttle"/> onto a lever's
 	/// <paramref name="target"/> in one call of <see cref="ApplyThrottleInput"/>, for a Custom profile's lever
 	/// (<see cref="Input.Es1PlayerInputReader.Custom"/>); retail reads every throttle axis as a rate. The target is cut to the
-	/// lever mode's range, and the axis is the one whose step is the whole way there, negated for a negative mode as
-	/// <see cref="ApplyThrottleInput"/> negates it back. A step across zero stops there for a tick, as every throttle
-	/// change of sign does, and the speed the throttle asks for is reached at the chassis' own step.
+	/// lever mode's range, and the axis is the one whose step, as <see cref="Es1GameplayRate.Step"/> scales it this tick, is
+	/// the whole way there, negated for a negative mode as <see cref="ApplyThrottleInput"/> negates it back; where a scaled
+	/// step skips that value, the nearest short of it. A step across zero stops there for a tick, as every throttle change
+	/// of sign does, and the speed the throttle asks for is reached at the chassis' own step.
 	/// </summary>
+	/// <param name="throttle">The throttle now.</param>
 	/// <param name="target">Where the lever puts the throttle, −<see cref="ThrottleFull"/> to <see cref="ThrottleFull"/>.</param>
-	public static short LeverAxis(short throttle, int target, short throttleLeverMode) {
+	/// <param name="throttleLeverMode"><c>ThrottleLeverMode</c> (<c>000919ce</c>).</param>
+	/// <param name="clock">The simulation clock, whose tick the step is taken in.</param>
+	public static short LeverAxis(short throttle, int target, short throttleLeverMode, Es1SimClock clock) {
 		int upper = throttleLeverMode < 0 ? 0 : ThrottleFull;
 		int lower = throttleLeverMode < 1 ? -ThrottleFull : 0;
 		int step = Math.Clamp(target, lower, upper) - throttle;
 
-		// The rate is under 1, so every step has an axis; the nearest by division, then walked onto it.
-		int opening = step * 0x100 / ThrottleRate;
-		while (SimMath.Q8MultiplyRounded(opening, ThrottleRate) < step) {
+		// Unscaled, the rate is under 1, so every step has an axis; the nearest by division, then walked onto it.
+		short pinned = Es1GameplayRate.PinnedTick ?? clock.TickDelta;
+		int opening = (int)((long)step * 0x100 * pinned / (Math.Max(clock.TickDelta, (short)1) * (long)ThrottleRate));
+		while (opening < short.MaxValue && Scaled(opening) < step) {
 			opening++;
 		}
 
-		while (SimMath.Q8MultiplyRounded(opening, ThrottleRate) > step) {
+		while (opening > -short.MaxValue && Scaled(opening) > step) {
 			opening--;
 		}
 
 		return (short)(throttleLeverMode < 0 ? opening : -opening);
+
+		int Scaled(int axis) => Es1GameplayRate.Step((short)SimMath.Q8MultiplyRounded(axis, ThrottleRate), clock);
 	}
 
 	/// <summary>
@@ -183,9 +192,10 @@ public sealed class Es1Locomotion {
 
 		steer = steer >= SteerFull ? SteerFull : steer <= -SteerFull ? (short)-SteerFull : steer;
 
+		var clock = globals.Clock;
 		short previous = mech.Speed;
 		short speed = mech.Speed;
-		SimMath.RateLimitedMoveToward(ref speed, desired, chassis.SpeedAccelDecel);
+		SimMath.RateLimitedMoveToward(ref speed, desired, Es1GameplayRate.Step(chassis.SpeedAccelDecel, clock));
 		mech.Speed = speed;
 
 		bool heldTurn = mech.LocomotionThread is { } thread && RunGaitMachine(thread, previous, ref steer, globals);
@@ -193,11 +203,12 @@ public sealed class Es1Locomotion {
 		// Turning (docs/es1/simulation/mech-locomotion.md#turning).
 		short tent = TurnTent(mech.Speed, chassis.SpeedForward, chassis.SpeedTurn, heldTurn);
 		short turnRate = mech.TurnRate;
-		SimMath.RateLimitedMoveToward(ref turnRate, (short)SimMath.Q8MultiplyRounded(steer, tent), chassis.TurnAccelDecel);
+		SimMath.RateLimitedMoveToward(ref turnRate, (short)SimMath.Q8MultiplyRounded(steer, tent),
+			Es1GameplayRate.Step(chassis.TurnAccelDecel, clock));
 		mech.TurnRate = turnRate;
 
 		var rotation = mech.Rotation;
-		mech.Rotation = (rotation.X, rotation.Y, (short)(rotation.Z + mech.TurnRate));
+		mech.Rotation = (rotation.X, rotation.Y, (short)(rotation.Z + Es1GameplayRate.Step(mech.TurnRate, clock)));
 		mech.RotationWord = 0;
 	}
 

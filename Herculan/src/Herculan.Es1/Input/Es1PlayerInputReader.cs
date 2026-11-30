@@ -117,6 +117,12 @@ public sealed class Es1PlayerInputReader {
 	/// </summary>
 	public Func<short>? PlayerThrottle { get; set; }
 
+	/// <summary>
+	/// <b>This engine's own:</b> the simulation clock, whose tick a lever's step is scaled in
+	/// (<see cref="Sim.Es1Locomotion.LeverAxis"/>); with none a lever moves nothing.
+	/// </summary>
+	public Sim.Es1SimClock? Clock { get; set; }
+
 	/// <summary>The preferences the read takes, <c>data\prefs.cfg</c>'s options.</summary>
 	public Es1Preferences Preferences => _preferences;
 
@@ -243,13 +249,13 @@ public sealed class Es1PlayerInputReader {
 		if (keys is { } live7) {
 			byte[] keyButtons = [live7.Button(0), live7.Button(1), live7.Button(2), live7.Button(3)];
 			// A lever waits while the camera has the controls or a missile is flown, as step 6 zeroes a stick's throttle.
-			int? lever = camera || missileFlown || PlayerThrottle == null ? null : custom?.LeverTarget;
+			int? lever = camera || missileFlown || PlayerThrottle == null || Clock == null ? null : custom?.LeverTarget;
 			// An end-to-end lever runs the way ThrottleLeverMode says, reverse under Ctrl+1's −1; a bipolar lever's own sign
 			// is its direction, which the mode's range then cuts.
 			short leverMode = Controls.ThrottleLeverMode;
 			int? leverThrottle = lever is { } target ? leverMode < 0 && !custom!.BipolarLever ? -target : target : null;
 			short? leverAxis = leverThrottle is { } wanted
-				? Sim.Es1Locomotion.LeverAxis(PlayerThrottle!(), wanted, leverMode)
+				? Sim.Es1Locomotion.LeverAxis(PlayerThrottle!(), wanted, leverMode, Clock!)
 				: null;
 			var (axes, buttons) = custom != null
 				? ChooseCustom(kb, stick, keyButtons, sourceButtons[0], throttleKeys, leverAxis)

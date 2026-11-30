@@ -133,7 +133,7 @@ public static class Es1MechSystems {
 		machine.Energy += gain;
 		short budget = (short)(machine.Energy - Reserve);
 		budget = mounts?.EnergyTurn(budget, globals) ?? budget;
-		short left = (short)(machine.Shields.RechargeTick(budget) + Reserve);
+		short left = (short)(machine.Shields.RechargeTick(budget, clock) + Reserve);
 		machine.Energy = Math.Clamp(left, (short)0, FullPool);
 
 		// The shields message re-arms on the player's machine.

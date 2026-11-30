@@ -15,6 +15,14 @@ public static class Es2TweakSettingDefinitions {
 	/// </summary>
 	public const string FileName = "tweak-settings.json";
 
+	#region PREFERENCES/BALANCE
+	/// <summary>Earthsiege 2's maximum height, whose own height is retail's 480 rows (<see cref="TweakSettingDefinitions.MaximumHeight"/>).</summary>
+	public static readonly TweakChoiceDefinition MaximumHeight = TweakSettingDefinitions.MaximumHeight(480);
+
+	/// <summary>Every Earthsiege 2 choice setting, the core's included, in the order the Tweaks menu's Preferences/Balance section lists them.</summary>
+	public static readonly IReadOnlyList<TweakChoiceDefinition> Choices = [TweakSettingDefinitions.AspectRatio, MaximumHeight];
+	#endregion
+
 	#region COSMETIC
 	/// <summary>
 	/// Fix issues where HERC or weapon stats were displayed in the UI with incorrect

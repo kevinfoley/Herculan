@@ -14,6 +14,7 @@ using Herculan.Es2.Cockpit;
 using Herculan.Es2.Content;
 using Herculan.Es2.Input;
 using Herculan.Es2.Scene;
+using Herculan.Es2.Settings;
 using Herculan.Es2.Shell;
 using Herculan.Es2.Sim.Ai;
 using Herculan.Es2.Sim;
@@ -80,8 +81,8 @@ sealed class SimulatorHost : IDisposable {
 		KeyAction.MfdMissileCam, KeyAction.CommandDisplay, KeyAction.DamageDetail,
 	};
 
-	// The mission's frame with the high-resolution tweak off: retail's resolution (docs/retail/launch-options.md,
-	// "Display").
+	// Retail's resolution (docs/retail/launch-options.md, "Display"): the shape the mission's frame takes under the
+	// vanilla aspect ratio.
 	private static readonly Vector2D<int> RetailFrameSize = new(640, 480);
 
 	// Built once the window has a GL context.
@@ -97,7 +98,7 @@ sealed class SimulatorHost : IDisposable {
 	private CockpitTextures? _textures;
 	private DamageFlash? _flash;
 	private CockpitRenderer? _cockpit;
-	private FixedResolutionTarget? _retailFrame;
+	private FixedResolutionTarget? _scaledFrame;
 
 	/// <summary>
 	/// Runs one mission in a window with -R&lt;n&gt;'s track select, and returns its exit code
@@ -215,14 +216,14 @@ sealed class SimulatorHost : IDisposable {
 
 	public void Dispose() => _window.Dispose();
 
-	// Where the mission's frame sits in the window: the whole window, or with the high-resolution tweak off retail's
-	// resolution scaled to fit it (TweakSettingDefinitions.HighResolutionWidescreen). Read each time it is asked, so the
-	// tweak takes effect on the frame it is set.
+	// Where the mission's frame sits in the window: the largest frame of the aspect ratio tweak's shape, the window's or
+	// retail's 4:3, no taller than the maximum height tweak lets it be, and scaled up to fill that place
+	// (TweakSettingDefinitions.AspectRatio, Es2TweakSettingDefinitions.MaximumHeight). Read each time it is asked, so
+	// the tweaks take effect on the frame they are set.
 	private FrameFit Fit() {
 		var window = _window.FramebufferSize;
-		return TweakSettings.Current.GetSettingValue(TweakSettingDefinitions.HighResolutionWidescreen)
-			? FrameFit.Whole(window)
-			: new FrameFit(RetailFrameSize, window);
+		return FrameFit.Limited(TweakSettingDefinitions.Widescreen ? window : RetailFrameSize, window,
+			TweakSettingDefinitions.HeightLimit(Es2TweakSettingDefinitions.MaximumHeight));
 	}
 
 	// MainWndProc's WM_KILLFOCUS calls Sim_Suspend (0045f0b8) and its WM_SETFOCUS Sim_Resume (0045f0ec); see
@@ -344,7 +345,7 @@ sealed class SimulatorHost : IDisposable {
 		_textures = new CockpitTextures(gl, _art, _displays.HddCommand, _displays.HddMapFlashRaster);
 		_flash = new DamageFlash(_scene, _art, _passes.Scene, _passes.Sky, _textures);
 		_cockpit = new CockpitRenderer(gl, _art, _view, _displays, _textures, _passes);
-		_retailFrame = new FixedResolutionTarget(gl, RetailFrameSize);
+		_scaledFrame = new FixedResolutionTarget(gl);
 
 		_input.Attach(input);
 		_inputContext = input;
@@ -584,17 +585,17 @@ sealed class SimulatorHost : IDisposable {
 			: null;
 
 	private void OnRender(GL gl) {
-		if (_passes == null || _cockpit == null || _textures == null || _flash == null || _retailFrame == null) {
+		if (_passes == null || _cockpit == null || _textures == null || _flash == null || _scaledFrame == null) {
 			return;
 		}
 
-		// The mission draws into the frame, the window's own or retail's 640x480; the host's ImGui goes over
-		// the window at its own resolution once the frame is in it.
+		// The mission draws into the frame, the window itself or an offscreen frame of Fit's size; the host's ImGui goes
+		// over the window at its own resolution once the frame is in it.
 		var fit = Fit();
 		var size = fit.Frame;
 		var window = fit.Window;
 		if (fit.Scaled) {
-			_retailFrame.Bind();
+			_scaledFrame.Bind(size);
 		}
 
 		_passes.Scene.Clear();
@@ -630,7 +631,7 @@ sealed class SimulatorHost : IDisposable {
 		}
 
 		if (fit.Scaled) {
-			_retailFrame.Present(fit);
+			_scaledFrame.Present(fit);
 		}
 
 		// The menu bar and its panels: hidden until [Shift+Esc] raises the bar (see SimulatorFrame), and never in a
@@ -662,7 +663,7 @@ sealed class SimulatorHost : IDisposable {
 		_imgui?.Dispose();
 		_passes?.Dispose();
 		_cockpit?.Dispose();
-		_retailFrame?.Dispose();
+		_scaledFrame?.Dispose();
 		_textures?.Dispose();
 		_uploads?.Dispose();
 	}

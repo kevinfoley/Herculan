@@ -2,7 +2,7 @@ namespace Herculan.Es1.View;
 
 /// <summary>
 /// <b>This engine's own:</b> the cockpit's canvas beside the 320 × 200 screen that a window wider than 4:3 shows under the
-/// "High resolution widescreen" tweak (docs/herculan/plan-es1-first-mission.md#decisions, decision 30). Retail's views 0,
+/// widescreen aspect ratio (docs/herculan/plan-es1-first-mission.md#decisions, decision 30). Retail's views 0,
 /// 2 and 3 are three windows on one image plane (docs/es1/simulation/cockpit-views.md#the-views-geometry), and the
 /// skyline and the textured ground are placed in canvas columns (docs/es1/rendering/ground-and-sky.md#the-horizon-skyline),
 /// so one projection continued across the three panels gives what retail draws in each view; this store holds the three

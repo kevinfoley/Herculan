@@ -687,7 +687,8 @@ public sealed class Es1WeaponMount {
 	/// charge target, or 0 once a mount served before it was mid-charge, less the capacitor; a deficit of 0 or less clears
 	/// <see cref="MidCharge"/> and gives back up to <see cref="GiveBack"/>; otherwise it draws min(<see cref="ChargeRate"/>,
 	/// or <see cref="MidChargeRate"/> while mid-charge, the budget, the deficit). The draw goes into the capacitor and
-	/// comes off the budget.
+	/// comes off the budget. Under the "Framerate-independent gameplay" setting the two rates and the give-back are scaled
+	/// by the tick (<see cref="Es1GameplayRate.Step"/>).
 	/// </summary>
 	private short ChargeCapacitor(bool midChargeSeen, short budget, Es1SimClock clock) {
 		if (Destroyed) {
@@ -699,9 +700,9 @@ public sealed class Es1WeaponMount {
 		short draw;
 		if (deficit < 1) {
 			MidCharge = false;
-			draw = Math.Max(deficit, (short)-GiveBack);
+			draw = Math.Max(deficit, (short)-Es1GameplayRate.Step(GiveBack, clock));
 		} else {
-			draw = Math.Min(Math.Min(MidCharge ? MidChargeRate : ChargeRate, budget), deficit);
+			draw = Math.Min(Math.Min(Es1GameplayRate.Step(MidCharge ? MidChargeRate : ChargeRate, clock), budget), deficit);
 		}
 
 		Capacitor = (short)((short)Capacitor + draw);

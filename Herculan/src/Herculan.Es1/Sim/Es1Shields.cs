@@ -57,18 +57,22 @@ public sealed class Es1Shields {
 	/// charge, so a request below 0 would take charge back out of the shields, though the systems tick never passes one,
 	/// its pool never falling under the reserve (docs/es1/simulation/mech-systems.md#the-systems-tick--mech_perticksystemsupdate-00014ee0); the front moves by
 	/// <see cref="FrontSlew"/> toward its share, the charge plus the grant Q10 times the balance, and the rear holds the
-	/// rest. Answers the request less the grant.
+	/// rest. Answers the request less the grant. Under the "Framerate-independent gameplay" setting the most granted and the
+	/// slew are scaled by the tick (<see cref="Es1GameplayRate.Step"/>).
 	/// </summary>
-	public short RechargeTick(short request) {
+	/// <param name="request">What the pool offers the shields.</param>
+	/// <param name="clock">The simulation clock.</param>
+	public short RechargeTick(short request, Es1SimClock clock) {
 		short deficit = (short)(Capacity - (Front + Rear));
-		short granted = request > MaximumGrant - 1 ? MaximumGrant : request;
+		short most = Es1GameplayRate.Step(MaximumGrant, clock);
+		short granted = request > most - 1 ? most : request;
 		if (deficit < granted) {
 			granted = deficit;
 		}
 
 		short total = (short)(Front + Rear + granted);
 		short front = Front;
-		SimMath.RateLimitedMoveToward(ref front, (short)SimMath.Q10MultiplyRounded(total, Balance), FrontSlew);
+		SimMath.RateLimitedMoveToward(ref front, (short)SimMath.Q10MultiplyRounded(total, Balance), Es1GameplayRate.Step(FrontSlew, clock));
 		Front = front;
 		Rear = (short)(total - front);
 		return (short)(request - granted);

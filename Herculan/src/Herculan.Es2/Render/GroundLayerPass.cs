@@ -121,7 +121,7 @@ public sealed class GroundLayerPass : IDisposable {
 	/// <summary>
 	/// This pass's side of the original's submit: rebuilds the zone's visible region for the pass's
 	/// view, as <c>Terrain_SetupVisibleRegion</c> does before the submit, and files the layer's objects
-	/// by it. Returns the walk's order, which the ground shapes are ranked by. Under the widescreen tweak the filing
+	/// by it. Returns the walk's order, which the ground shapes are ranked by. Under the widescreen aspect ratio the filing
 	/// also draws a structure the walk misses while it is on screen (<see cref="ObjectDrawTable.File"/>).
 	/// </summary>
 	private static TerrainPaintOrder FileObjects(Camera camera, float aspect, GroundShapeLayer ground) {
@@ -131,7 +131,7 @@ public sealed class GroundLayerPass : IDisposable {
 		var edges = camera.EdgeSlopes(aspect);
 		ground.Region.Update(grid, viewer, rotation, edges);
 		var order = TerrainPaintOrder.For(grid, viewer, camera.SimHeading);
-		ViewSphereTest? reachesView = TweakSettings.Current.GetSettingValue(TweakSettingDefinitions.HighResolutionWidescreen)
+		ViewSphereTest? reachesView = TweakSettingDefinitions.Widescreen
 			? new ViewSphereTest(viewer, rotation, edges)
 			: null;
 		ground.Objects.File(grid, ground.Region, viewer, order, reachesView);

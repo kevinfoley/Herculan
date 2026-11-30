@@ -5,7 +5,7 @@ namespace Herculan.Es1.View;
 
 /// <summary>
 /// <b>This engine's own:</b> where the 320 × 200 screen and the cockpit's canvas around it (<see cref="Es1Canvas"/>) land in a
-/// window wider than 4:3 for one frame, under the "High resolution widescreen" tweak
+/// window wider than 4:3 for one frame, under the widescreen aspect ratio
 /// (docs/herculan/plan-es1-first-mission.md#decisions, decision 30). ES2's port lays out its three panels the same way
 /// (its <c>CockpitScreenLayout</c>).
 ///
