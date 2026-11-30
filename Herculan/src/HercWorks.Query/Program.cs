@@ -10,6 +10,12 @@ namespace HercWorks.Query;
 /// for what is read from where.
 /// </summary>
 internal static class Program {
+	/// <summary>ES2's campaign flags (docs/retail/shell/campaign-loop.md#the-campaign-flag-array-is-the-msn-condition-store).</summary>
+	private const int Es2FlagCount = 1000;
+
+	/// <summary>ES1's shell flags (docs/es1/formats/msn-mission-file.md#the-flags).</summary>
+	private const int Es1FlagCount = 100;
+
 	private const string Usage = """
 		HercWorks.Query — search the retail .MSN missions, chassis records, STRINGS0.STR and ES1 cockpit layouts of an
 		Earthsiege 2 or a Metaltech: Earthsiege (ES1) install. The install is ES1's when its root holds GO.EXE, else ES2's.
@@ -67,9 +73,13 @@ internal static class Program {
 		  strings [--group <n>]            the install's STRINGS0.STR: its groups and their entry counts;
 		                                   with --group, that group's entries, each with its text's
 		                                   length and its attribute bytes
+		  flag <n> [<n>...]                every record testing or writing each campaign flag named.
+		                                   ES2 (0-999): row #1 tests, and writes by rows #2, #10, #12-#14,
+		                                   #16 and #17. ES1 (0-99): row 1 tests and the .ENG's choice
+		                                   pieces, and writes by the out-of-action pairs of rows 8-11
+		                                   and the actions' pairs of row 7
 
 		ES2 only (over an ES1 install each prints one line saying why, and exits 0):
-		  flag <n>                         every record testing or writing campaign flag n
 		  actions [<mission>...]           every row #10 action of every mission, or of those named:
 		                                   its trigger subject, areas, verb, the records firing it and
 		                                   the groups waiting on it
@@ -369,15 +379,35 @@ internal static class Program {
 		}
 
 		if (command == "flag") {
-			if (positional.Count < 2 || !short.TryParse(positional[1], out short flag) || flag < 0) {
-				return Fail("flag takes a flag index, 0-999.");
+			int flagCount = es1 ? Es1FlagCount : Es2FlagCount;
+			var flags = new List<short>();
+			foreach (string s in positional.Skip(1)) {
+				if (!short.TryParse(s, out short flag) || flag < 0 || flag >= flagCount) {
+					return Fail($"flag takes flag indices, 0-{flagCount - 1}; {s} is not one.");
+				}
+
+				flags.Add(flag);
 			}
 
-			var result = FlagQuery.Run(data, flag);
+			if (flags.Count == 0) {
+				return Fail($"flag takes flag indices, 0-{flagCount - 1}.");
+			}
+
+			var results = flags.Select(f => es1 ? FlagQuery.RunEs1(data, f) : FlagQuery.Run(data, f)).ToList();
 			if (json) {
-				WriteJson(output, result);
+				if (results.Count == 1) {
+					WriteJson(output, results[0]);
+				} else {
+					WriteJson(output, results);
+				}
 			} else {
-				TextReport.Flag(output, data, result);
+				for (int i = 0; i < results.Count; i++) {
+					if (i > 0) {
+						output.WriteLine();
+					}
+
+					TextReport.Flag(output, data, results[i]);
+				}
 			}
 
 			return 0;
@@ -705,7 +735,6 @@ internal static class Program {
 	private static string? Es2Only(string command) => command switch {
 		"text" => "ES1 missions have no text rows: their .ENG holds the shell's briefing, objectives and debriefing, which the mission load does not read.",
 		"objectives" => "ES1 missions have no objectives row (ES2's row #17).",
-		"flag" => "flag reads ES2's campaign flags and the rows that write them; it has no ES1 counterpart.",
 		"actions" => "actions reads ES2's row #10 actions, their counters, messages and timers; it has no ES1 counterpart.",
 		"routes" => "routes reads ES2's row #8 routes and the row #15 orders and row #17 objectives naming them; it has no ES1 counterpart.",
 		"lint" => "lint checks ES2's mission records and the script.dat its load writes; it has no ES1 counterpart.",

@@ -1,4 +1,5 @@
 using HercWorks.Core.Data.File.Msn;
+using HercWorks.Core.Data.File.Msn.Es1;
 
 namespace HercWorks.Query;
 
@@ -14,7 +15,16 @@ internal sealed record FlagTest(string Mission, int Index, short ConditionGuid, 
 /// <param name="Subject">What the record is, e.g. <c>base GUID 73, type 0x22 TRANSPORT</c>.</param>
 internal sealed record FlagWrite(string Mission, int Row, int Index, string Subject, short Op, string Effect, string? Condition);
 
-internal sealed record FlagQueryResult(short Flag, int MissionsSearched, IReadOnlyList<FlagTest> Tests, IReadOnlyList<FlagWrite> Writes);
+/// <summary>An ES1 <c>.ENG</c> choice piece picking its text by the flag (docs/es1/formats/eng-mission-text.md#the-layout).</summary>
+/// <param name="Block">The block's tag and its ordinal among that tag's blocks, <c>DEB: 3</c>.</param>
+/// <param name="Piece">The piece's position in the block.</param>
+/// <param name="Options">Each text's range of the flag's values and the text's opening words.</param>
+internal sealed record FlagTextChoice(string Mission, string Block, int Piece, IReadOnlyList<string> Options);
+
+/// <param name="Es1">Whether the install is ES1's, whose rows are numbered 1 to 11.</param>
+/// <param name="TextChoices">ES1's <c>.ENG</c> choices on the flag; empty for ES2, whose text tests go through row #1.</param>
+internal sealed record FlagQueryResult(short Flag, bool Es1, int MissionsSearched, IReadOnlyList<FlagTest> Tests,
+	IReadOnlyList<FlagTextChoice> TextChoices, IReadOnlyList<FlagWrite> Writes);
 
 /// <summary>
 /// <c>flag</c>: every record of every mission that tests campaign flag <c>n</c> — a type-0 row-1
@@ -22,6 +32,10 @@ internal sealed record FlagQueryResult(short Flag, int MissionsSearched, IReadOn
 /// row #10's action counters, row #17's objective counters, and row #2's clear list. The mission
 /// counters are the campaign flag array for the length of a mission
 /// (docs/retail/simulation/mission-deployment.md#the-mission-counters--dat_004a9ef4).
+///
+/// <para>Over an ES1 install (<see cref="RunEs1"/>) the flags are the shell's 100
+/// (docs/es1/formats/msn-mission-file.md#the-flags): tests in row 1 and in the <c>.ENG</c>'s choice
+/// pieces, writes by the out-of-action pairs of rows 8 to 11 and the actions' pairs of row 7.</para>
 /// </summary>
 internal static class FlagQuery {
 	/// <summary>Row #2's words: the condition, ten header words, then thirty flag indices to clear.</summary>
@@ -51,7 +65,138 @@ internal static class FlagQuery {
 			Writes(data, mission, flag, writes);
 		}
 
-		return new FlagQueryResult(flag, data.Missions.Count, tests, writes);
+		return new FlagQueryResult(flag, false, data.Missions.Count, tests, [], writes);
+	}
+
+	/// <summary>The words of a choice's text <see cref="Es1Choices"/> quotes.</summary>
+	private const int QuotedWords = 12;
+
+	/// <summary><see cref="Run"/> over an ES1 install.</summary>
+	/// <param name="data">The install.</param>
+	/// <param name="flag">The flag's index.</param>
+	public static FlagQueryResult RunEs1(RetailData data, short flag) {
+		var tests = new List<FlagTest>();
+		var choices = new List<FlagTextChoice>();
+		var writes = new List<FlagWrite>();
+		foreach (var mission in data.Es1Missions) {
+			var file = mission.File;
+			for (int i = 0; i < file.Conditions.Length; i++) {
+				var c = file.Conditions[i];
+				if (c.Type != 0 || c.FlagIndexOrRangeLower != flag) {
+					continue;
+				}
+
+				string test = Conditions.Es1Operator(c.OperatorOrRangeUpperOrResult) is { } op
+					? $"flag {flag} {op} {c.ComparisonOperand}"
+					: $"flag {flag} op 0x{(ushort)c.OperatorOrRangeUpperOrResult:x} (fails)";
+				tests.Add(new FlagTest(mission.Name, i, c.GUID, test, Conditions.Describe(file, c.GUID)!, ConditionQuery.Es1Gates(data, file, c.GUID)));
+			}
+
+			Es1Choices(mission, flag, choices);
+			Es1Writes(data, mission, flag, writes);
+		}
+
+		return new FlagQueryResult(flag, true, data.Es1Missions.Count, tests, choices, writes);
+	}
+
+	private static void Es1Choices(Es1Mission mission, short flag, List<FlagTextChoice> choices) {
+		var ordinals = new Dictionary<string, int>();
+		foreach (var block in mission.Text?.Blocks ?? []) {
+			int ordinal = ordinals.GetValueOrDefault(block.Tag);
+			ordinals[block.Tag] = ordinal + 1;
+			for (int p = 0; p < block.Pieces.Count; p++) {
+				if (block.Pieces[p] is Es1TextChoice choice && choice.FlagIndex == flag) {
+					choices.Add(new FlagTextChoice(mission.Name, $"{block.Tag} {ordinal}", p, choice.Options
+						.Select(o => $"{o.Low}-{o.High}: \"{string.Join(" ", o.Text.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(QuotedWords))}\"")
+						.ToList()));
+				}
+			}
+		}
+	}
+
+	private static void Es1Writes(RetailData data, Es1Mission mission, short flag, List<FlagWrite> writes) {
+		var file = mission.File;
+		void Pair(int row, int index, string subject, short flagNumber, short op, CounterLayer layer, short conditionRef) {
+			if (flagNumber == flag) {
+				writes.Add(new FlagWrite(mission.Name, row, index, subject, op, CounterOps.Describe(layer, op), Conditions.Describe(file, conditionRef)));
+			}
+		}
+
+		string Type(RosterKind kind, short type) => type == -1 ? "no type" : $"type {type} {data.TypeName(kind, type)}".TrimEnd();
+
+		for (int i = 0; i < file.Mechs.Length; i++) {
+			var r = file.Mechs[i];
+			Pair(8, i, $"mech GUID {r.GUID}, {Type(RosterKind.Mech, r.Type)}", r.Word4A, r.Word4C, CounterLayer.OutOfAction, r.ConditionRef);
+		}
+
+		for (int i = 0; i < file.Flyers.Length; i++) {
+			var r = file.Flyers[i];
+			Pair(9, i, $"flyer GUID {r.GUID}, {Type(RosterKind.Flyer, r.Type)}", r.Word36, r.Word38, CounterLayer.OutOfAction, r.ConditionRef);
+		}
+
+		for (int i = 0; i < file.Bases.Length; i++) {
+			var r = file.Bases[i];
+			Pair(10, i, $"base GUID {r.GUID}, {Type(RosterKind.Base, r.Type)}", r.Word0E, r.Word10, CounterLayer.OutOfAction, r.ConditionRef);
+		}
+
+		for (int i = 0; i < file.Groups.Length; i++) {
+			var g = file.Groups[i];
+			Pair(11, i, $"group GUID {g.GUID}, {g.MemberRefs.Count(m => m != -1)} {OrderQuery.MemberKind(g.MemberKind)} refs, side {Side((sbyte)g.Word4A)}",
+				g.Word54, g.Word56, CounterLayer.OutOfAction, g.ConditionRef);
+		}
+
+		for (int i = 0; i < file.Actions.Length; i++) {
+			var a = file.Actions[i];
+			if (a.Word1A != flag) {
+				continue;
+			}
+
+			var by = Es1ActionHolders(file, a.GUID);
+			int areas = a.AreaRefs.Count(r => r != -1);
+			if (areas > 0) {
+				by.Add($"{areas} trigger area{(areas == 1 ? "" : "s")}");
+			}
+
+			Pair(7, i, $"action GUID {a.GUID} ({(by.Count == 0 ? "named by no record" : string.Join(", ", by))})", a.Word1A, a.Word1C, CounterLayer.Action, a.ConditionRef);
+		}
+	}
+
+	/// <summary>
+	/// Every record of an ES1 mission naming an action, by the field that names it: a mech's <c>0x64</c> and
+	/// <c>0x66</c>, a flyer's <c>0x3a</c> and <c>0x3c</c>, a base's <c>0x12</c> and <c>0x14</c>, a group's <c>0x50</c>
+	/// (docs/es1/formats/msn-mission-file.md#flyers, docs/es1/formats/msn-mission-file.md#groups).
+	/// </summary>
+	/// <param name="file">The mission file.</param>
+	/// <param name="guid">The action's GUID.</param>
+	private static List<string> Es1ActionHolders(Es1MissionFile file, short guid) {
+		var holders = new List<string>();
+		void Add(string noun, short recordGuid, short first, short second, string firstField, string secondField) {
+			if (first == guid) {
+				holders.Add($"{noun} {recordGuid} {firstField}");
+			}
+
+			if (second == guid) {
+				holders.Add($"{noun} {recordGuid} {secondField}");
+			}
+		}
+
+		foreach (var m in file.Mechs) {
+			Add("mech", m.GUID, m.ActionRef64, m.ActionRef66, "0x64", "0x66");
+		}
+
+		foreach (var f in file.Flyers) {
+			Add("flyer", f.GUID, f.ActionRef3A, f.ActionRef3C, "0x3a", "0x3c");
+		}
+
+		foreach (var b in file.Bases) {
+			Add("base", b.GUID, b.ActionRef12, b.ActionRef14, "0x12", "0x14");
+		}
+
+		foreach (var g in file.Groups.Where(g => g.ActionRef == guid)) {
+			holders.Add($"group {g.GUID} 0x50");
+		}
+
+		return holders;
 	}
 
 	private static void Writes(RetailData data, Mission mission, short flag, List<FlagWrite> writes) {

@@ -19,9 +19,13 @@ namespace HercWorks.Query;
 /// <param name="EngBytes">The <c>.ENG</c> as stored, or null when the mission has none.</param>
 internal sealed record Mission(string Name, MissionFile File, MissionStringFile? Text, byte[] MsnBytes, byte[]? EngBytes);
 
-/// <summary>One retail ES1 mission, its <c>.MSN</c> read by <see cref="Es1MissionFileTransformer"/>.</summary>
+/// <summary>
+/// One retail ES1 mission, its <c>.MSN</c> read by <see cref="Es1MissionFileTransformer"/> and the
+/// <c>.ENG</c> beside it by <see cref="Es1MissionTextTransformer"/>.
+/// </summary>
 /// <param name="Name">The file name without its extension, <c>SM_SCR01</c>.</param>
-internal sealed record Es1Mission(string Name, Es1MissionFile File) {
+/// <param name="Text">The shell's briefing, objectives and debriefings, or null when the mission has no <c>.ENG</c>.</param>
+internal sealed record Es1Mission(string Name, Es1MissionFile File, Es1MissionText? Text) {
 	/// <summary>Whether the file is in the other layout (<see cref="Es1MissionFile.HeaderWords"/> set).</summary>
 	public bool OtherLayout => File.HeaderWords != null;
 }
@@ -55,9 +59,9 @@ internal sealed record CockpitLayout(int Index, string Name, Es1GauFile? File);
 /// for ES1 also every name's <c>gau\&lt;name&gt;.GAU</c> cockpit layout.
 ///
 /// <para>The install's game is <see cref="RetailGameDetector.Detect"/>'s. An ES1 install's missions are
-/// read by <see cref="Es1MissionFileTransformer"/> into <see cref="Es1Missions"/>, without their
+/// read by <see cref="Es1MissionFileTransformer"/> into <see cref="Es1Missions"/>, each with its
 /// <c>.ENG</c>, which holds the shell's briefing rather than rows the load reads
-/// (docs/es1/formats/msn-mission-file.md); its <c>BASES.DAT</c> by <see cref="Es1BasesDatTransformer"/>.
+/// (docs/es1/formats/eng-mission-text.md); its <c>BASES.DAT</c> by <see cref="Es1BasesDatTransformer"/>.
 /// <see cref="Missions"/> then is empty.</para>
 ///
 /// <para>Each archive is opened by name, from the install's <c>VOL</c> folder and then from the
@@ -157,6 +161,7 @@ internal sealed class RetailData {
 		var msnTransformer = new MissionFileTransformer();
 		var es1MsnTransformer = new Es1MissionFileTransformer();
 		var engTransformer = new MissionStringFileTransformer();
+		var es1EngTransformer = new Es1MissionTextTransformer();
 		var missions = new List<Mission>();
 		var es1Missions = new List<Es1Mission>();
 		foreach (var entry in EntriesIn(zonesVol, "MSN")) {
@@ -168,8 +173,9 @@ internal sealed class RetailData {
 			string name = Path.GetFileNameWithoutExtension(fileName);
 			byte[] msn = entry.RawBytes ?? throw new InvalidDataException($"{fileName} is empty.");
 			if (game == RetailGame.Earthsiege1) {
+				byte[]? es1Eng = Find(zonesVol, "MSN", name + ".ENG")?.RawBytes;
 				es1Missions.Add(new Es1Mission(name.ToUpperInvariant(), es1MsnTransformer.Parse(msn)
-					?? throw new InvalidDataException($"{fileName} is empty.")));
+					?? throw new InvalidDataException($"{fileName} is empty."), es1Eng != null ? es1EngTransformer.Parse(es1Eng) : null));
 				continue;
 			}
 

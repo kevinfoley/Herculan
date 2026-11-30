@@ -21,9 +21,9 @@ public class Es1Action : MapObject {
 	/// <summary>0x0A–0x19 — eight trigger-area refs (row 6).</summary>
 	public short[] AreaRefs { get; set; } = new short[8];
 
-	/// <summary>0x1A — a word, exported; unset <c>-1</c>.</summary>
+	/// <summary>0x1A — the flag the action writes when it activates (docs/es1/formats/msn-mission-file.md#actions); exported, unset <c>-1</c>.</summary>
 	public short Word1A { get; set; }
 
-	/// <summary>0x1C — a word, exported; unset <c>-1</c>.</summary>
+	/// <summary>0x1C — the operation, with <see cref="Word1A"/>; exported, unset <c>-1</c>.</summary>
 	public short Word1C { get; set; }
 }
