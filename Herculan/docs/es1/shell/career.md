@@ -273,7 +273,7 @@ So a save with slot 0 writes the career as it stands; a backup's writes record *
 
 ### Moving a career on — `Roster_AdvanceCareer` (`00016f22`)
 
-`Roster_AdvanceCareer`(roster, a second argument it does not read) clears the roster's byte `+0` and the byte `+1` of the record `+7` names, and moves that record on with `Career_AdvanceCampaign` (`00015a5a`) ([moving on](between-missions.md#moving-on)); when its campaign changed, it sets the record's word `+2` and the roster's `+9` to 0 and clears the record's 100 words with `CareerRecord_ClearWords` (`000161ae`). `es2_xref.py` finds two calls, from `AnyDisabledAlert_OnMessage` and the service bay's handler `ServiceBayMenu_OnMessage` (`0002d327`).
+`Roster_AdvanceCareer`(roster, a second argument it does not read) clears the roster's byte `+0` and the byte `+1` of the record `+7` names, and moves that record on with `Career_AdvanceCampaign` (`00015a5a`) ([moving on](between-missions.md#moving-on)); when its campaign changed, it sets the record's word `+2` and the roster's `+9` to 0 and clears the record's 100 words with `CareerRecord_ClearWords` (`000161ae`). It leaves the shell's flags `000ab244`, which the next mission's save stores over the cleared words, so the flags carry into the new campaign ([campaign continuity](../campaign-continuity.md#the-flags)). `es2_xref.py` finds two calls, from `AnyDisabledAlert_OnMessage` and the service bay's handler `ServiceBayMenu_OnMessage` (`0002d327`).
 
 ## A career's next mission
 

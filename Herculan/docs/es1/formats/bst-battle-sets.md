@@ -49,7 +49,7 @@ A campaign's `+0` word is the *k* of its talking-head files `C<k>_TEXT.BIN` and 
 
 ### The retail battle sets
 
-Every position of the four retail files names two files, the same file twice where the table below shows one. Names are written without their `B0_` and `.MSN`; *a*/*b* gives outcome 0's and outcome 1's where they differ, and *any* is `any_msn.dat`.
+Every position of the four retail files names two files, the same file twice where the table below shows one. What a result carries along `BTLSET_0.DAT`'s routes is [campaign continuity](../campaign-continuity.md)'s. Names are written without their `B0_` and `.MSN`; *a*/*b* gives outcome 0's and outcome 1's where they differ, and *any* is `any_msn.dat`.
 
 `BTLSET_0.DAT`, eight campaigns:
 

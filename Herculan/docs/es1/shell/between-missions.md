@@ -138,6 +138,8 @@ On every path it then calls `CareerRecord_AutoRepairSquad` (`0001601b`)(the reco
 | 6 | 7 | −1 |
 | 7 | 99 | −1 |
 
+What a mission's result changes in the missions after it, by way of the route and the flags, is [campaign continuity](../campaign-continuity.md)'s.
+
 `es2_xref.py` finds one call to `Career_AdvanceCampaign`, from `Roster_AdvanceCareer`, which NEXT MISSION > and the disabled warning's PROCEED call; neither tests the campaign. It finds three calls to `Career_PeekNextCampaign`, each of which treats −1 and 99 as the career's end:
 
 - `Shell_OpenFirstScreen` after a mission, which plays the won ending for 99 and the lost one for −1 and opens the home menu, the career menu ([the first screen](menus.md#the-first-screen--shell_openfirstscreen-0003ba47));

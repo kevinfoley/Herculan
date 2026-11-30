@@ -77,7 +77,9 @@ internal static class Program {
 		                                   ES2 (0-999): row #1 tests, and writes by rows #2, #10, #12-#14,
 		                                   #16 and #17. ES1 (0-99): row 1 tests and the .ENG's choice
 		                                   pieces, and writes by the out-of-action pairs of rows 8-11
-		                                   and the actions' pairs of row 7
+		                                   and the actions' pairs of row 7, each action with the records
+		                                   naming it and its trigger areas' shape, place and distance
+		                                   from the squad's start
 
 		ES2 only (over an ES1 install each prints one line saying why, and exits 0):
 		  actions [<mission>...]           every row #10 action of every mission, or of those named:

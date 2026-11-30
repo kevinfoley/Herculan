@@ -72,6 +72,8 @@ The war map shows block 0 of `BRF:` in its text box, a page at a time ([the war 
 
 The debriefing screen shows one `DEB:` block in its text box, `DebriefingMenu_Ctor` (`0002c422`) loading the block whose ordinal is the mission's outcome, the word `000aad58` ([which text](../shell/debriefing.md#which-text)).
 
+In a career its choices read the `data\mission.var` that `Shell_OpenFirstScreen`'s `Career_Save` writes from the shell's flags before any screen opens ([the first screen](../shell/menus.md#the-first-screen--shell_openfirstscreen-0003ba47), [saving](../shell/career.md#saving--career_save-000168b0)): the simulator's flags as `Shell_ProcessMissionResults` left them, flag 0 the ordinal and flags 8 to 14 already 0 ([reading the results](../shell/between-missions.md#reading-the-results--shell_processmissionresults-00038eb5)).
+
 ## The objectives
 
 `Mission_WriteObjectives` (`00018824`), which `Shell_PrepareMission` (`0002a523`) calls with the `.eng` path, finds the file's first `OBJ:` block (`VolRStream_CtorFromPath`, `Stream_FindNthTag`(0, `OBJ:` at `0007ee30`)) and writes its pieces to `data\object.str` (file-name entry 6, through `Path_ApplyAltDrive`) for the simulator. It reads the `int32` count, the `int16` sum and the `int16` piece count, and then for each piece a byte it does not test, so a choice piece would be read as a literal, the `int16` length and the text. With a piece count of 0 it allocates neither of its two arrays, and the frees at its end test the two locals they would be in, which it never set. With no `OBJ:` block it writes nothing and leaves any `data\object.str` as it was. Otherwise it removes the old file and writes, through a `FileRWStream` (assert at `dialog.cpp` line `0x56`):
@@ -92,5 +94,5 @@ That is a string table of one group ([ES2's `.STR` layout](../../retail/formats/
 
 ## Open
 
-- **Open:** whether the shell writes its flags `000ab244`, flag 0 the ordinal among them, back to `data\mission.var` before [the debriefing's block](../shell/debriefing.md#which-text) is read; the writer this page's sources name is the mission load's step 7 ([loading a mission](msn-mission-file.md#loading-a-mission)).
+- **Open:** whether, outside a career, anything writes the shell's flags `000ab244` back to `data\mission.var` before [the debriefing's block](../shell/debriefing.md#which-text) is read. `Shell_OpenFirstScreen` calls `Career_Save` in mode 1 only, so the obvious answer is that a single mission's debriefing reads the simulator's file as it wrote it.
 - **Open:** why `Mission_ReadRestore` reads the word written from `Mission_Kind` (`000aad5a`) into `000aad5e`, and what the two words hold.

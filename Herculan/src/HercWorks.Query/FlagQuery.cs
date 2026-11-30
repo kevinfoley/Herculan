@@ -152,13 +152,46 @@ internal static class FlagQuery {
 			}
 
 			var by = Es1ActionHolders(file, a.GUID);
-			int areas = a.AreaRefs.Count(r => r != -1);
-			if (areas > 0) {
-				by.Add($"{areas} trigger area{(areas == 1 ? "" : "s")}");
+			var areas = a.AreaRefs.Where(r => r != -1).ToList();
+			if (areas.Count > 0) {
+				by.Add($"{areas.Count} trigger area{(areas.Count == 1 ? "" : "s")}, type {a.Type}: {string.Join("; ", areas.Select(r => Es1AreaText(file, r)))}");
 			}
 
 			Pair(7, i, $"action GUID {a.GUID} ({(by.Count == 0 ? "named by no record" : string.Join(", ", by))})", a.Word1A, a.Word1C, CounterLayer.Action, a.ConditionRef);
 		}
+	}
+
+	/// <summary>
+	/// An ES1 trigger area's shape and place, and how far its first point lies from the squad's start, the
+	/// first group's point or else its route's first waypoint (docs/es1/simulation/mission-groups.md#trigger-areas).
+	/// Each ref is looked up as the first record carrying its GUID, conditions not evaluated.
+	/// </summary>
+	/// <param name="file">The mission file.</param>
+	/// <param name="areaGuid">The trigger area's GUID.</param>
+	private static string Es1AreaText(Es1MissionFile file, short areaGuid) {
+		Es1Point? Point(short guid) => file.Points.FirstOrDefault(p => p.GUID == guid);
+		if (file.TriggerAreas.FirstOrDefault(t => t.GUID == areaGuid) is not { } area) {
+			return $"area {areaGuid} missing";
+		}
+
+		var first = Point(area.PointRef);
+		string where = area.Shape == 0
+			? $"box ({Xy(first)})-({Xy(Point(area.Word0A))})"
+			: $"circle radius {area.Word0A * 10} at ({Xy(first)})";
+
+		Es1Point? start = null;
+		if (file.Groups.FirstOrDefault() is { } squad) {
+			start = Point(squad.PointRef)
+				?? (file.WaypointGroups.FirstOrDefault(w => w.GUID == squad.WaypointGroupRef) is { Waypoints.Length: > 0 } route
+					? Point(route.Waypoints[0]) : null);
+		}
+
+		string distance = first is not null && start is not null
+			? $", {(long)Math.Sqrt(Math.Pow(first.X - start.X, 2) + Math.Pow(first.Y - start.Y, 2))} from the squad's start"
+			: "";
+		return $"area {areaGuid} {where}{distance}";
+
+		static string Xy(Es1Point? p) => p is null ? "?" : $"{p.X}, {p.Y}";
 	}
 
 	/// <summary>
