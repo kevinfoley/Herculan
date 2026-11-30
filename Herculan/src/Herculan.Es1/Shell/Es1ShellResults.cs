@@ -126,7 +126,7 @@ public sealed class Es1ShellResults {
 		short missions = record.MissionsPlayed;
 		bool gradePasses = missions == 0 || MessageBox.Es1MessageBox.OutcomeGrade(mission.Outcome, mission.RestoredMissionKind) < 2;
 		record.Equipment.Unlock(missions, gradePasses, data.SelectedBattleSet);
-		Es1CareerAfterMission.AdvanceMarkedHerc(hangar, data.HercDiagrams);
+		Es1CareerAfterMission.AdvanceMarkedHerc(hangar, data);
 		record.Word4 = AfterMissionScreen;
 	}
 

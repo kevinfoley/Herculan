@@ -24,12 +24,6 @@ public sealed class Es1FabricationMenu : Es1Menu {
 	/// <summary>The four ids of <c>FabricationMenu_CaseTable</c> (<c>00080ef4</c>): HERCS' two arrows, BUILD and DONE.</summary>
 	private const short PrevChassis = 2003, NextChassis = 2004, BuildButton = 2001, Done = 1710;
 
-	/// <summary><c>Chassis_MassTable</c> (<c>000808a8</c>): each chassis' mass in tons.</summary>
-	private static readonly short[] MassTable = [18, 27, 36, 45, 50, 54, 63, 77];
-
-	/// <summary><c>Chassis_SpeedTable</c> (<c>000808c8</c>): each chassis' speed in KPH.</summary>
-	private static readonly short[] SpeedTable = [84, 80, 76, 71, 64, 56, 52, 46];
-
 	/// <summary>
 	/// <c>FabricationMenu_Ctor</c> (<c>000307c9</c>)(0): the screen object, and <c>res32\blueherx.dba</c> loaded with
 	/// <c>Resource_LoadBitmapArray</c> into <c>Fabrication_ChassisArt</c> (<see cref="Es1MenuBanks.ChassisArt"/>).
@@ -60,16 +54,16 @@ public sealed class Es1FabricationMenu : Es1Menu {
 	/// <summary>
 	/// <c>Menu_Open</c>'s change for 2000, before the focus (docs/es1/shell/repair-and-build.md#build--screen-2000): with no
 	/// marked HERC (<see cref="Es1Hangar.HasMarkedHerc"/>), BUILD made inactive when <paramref name="salvage"/>
-	/// (<c>Career_Salvage</c>) is below the price × 1000 of <paramref name="chassis"/> (<c>Fabrication_Chassis</c>),
-	/// compared unsigned; with one, BUILD given line <c>0xcd</c>, SCRAP (slot <c>+0x3c</c>,
+	/// (<c>Career_Salvage</c>) is below the price × 1000 (<see cref="Es1ChassisTables.Prices"/>) of
+	/// <paramref name="chassis"/> (<c>Fabrication_Chassis</c>, the expansion's <c>ES1XGO 00078274</c>), compared unsigned; with one, BUILD given line <c>0xcd</c>, SCRAP (slot <c>+0x3c</c>,
 	/// <see cref="Es1DUIControl.SetTextFromTable"/>), and both arrows made inactive. BUILD and the arrows are found in any
 	/// state (<c>DUIWindow_FindControlById</c>). The chassis is not tested against what the career has made available.
 	/// With no hangar there is no marked HERC here, an engine guard.
 	/// </summary>
-	public static void SetOpeningControls(Es1DUIWindow window, Es1Hangar? hangar, int salvage, short chassis, Es1ShellLines lines,
-			Action<Es1DUIWindow, short> makeInactive) {
+	public static void SetOpeningControls(Es1DUIWindow window, Es1Hangar? hangar, int salvage, short chassis, Es1ChassisTables tables,
+			Es1ShellLines lines, Action<Es1DUIWindow, short> makeInactive) {
 		if (hangar?.HasMarkedHerc() != true) {
-			if ((uint)salvage < (uint)(Price(chassis) * 1000)) {
+			if ((uint)salvage < (uint)(Es1ChassisTables.Word(tables.Prices, chassis) * 1000)) {
 				makeInactive(window, window.FindControlById(BuildButton));
 			}
 
@@ -129,19 +123,23 @@ public sealed class Es1FabricationMenu : Es1Menu {
 	/// 2003's and 2004's walk: <c>Fabrication_Chassis</c> (<see cref="Es1MenuGlobals.FabricationChassis"/>) less 1, from 0
 	/// to 7, or plus 1 modulo 8 for <paramref name="forward"/>, until <c>Tech_IsAvailableMenuHandlersCopy</c>
 	/// (<c>00030e83</c>, a copy of <c>Tech_IsAvailable</c>, <see cref="Es1EquipmentState.IsAvailable"/>)(the
-	/// <c>CareerRecord_Current</c> record's equipment <c>+0xa8</c>, chassis, 0) answers non-zero. Retail walks for ever when
-	/// no chassis is available; here the walk stops after eight steps, and with no record none is available, engine guards.
+	/// <c>CareerRecord_Current</c> record's equipment <c>+0xa8</c>, chassis, 0) answers non-zero. The expansion's
+	/// (<c>ES1XGO 0002e96b</c>, <c>0002ea41</c>) steps through the <see cref="Es1ShellData.FabricationChoices"/>
+	/// <c>cfg\herc_res.dat</c> indexes, from 0 to the last, and its copy (<c>0002ec94</c>) reads index 8 as the
+	/// APOCALYPSE's entry. Retail walks for ever when no chassis is available, and divides by a count of 0; here the walk
+	/// stops after a round, with no choices the shown one stays, and with no record none is available, engine guards.
 	/// </summary>
 	private void StepChassis(bool forward) {
 		var globals = Context.Globals;
 		var equipment = Context.Mission.CurrentRecord?.Equipment;
-		for (int step = 0; step < Es1HercArt.ChassisCount; step++) {
+		short choices = Context.Data.FabricationChoices;
+		for (int step = 0; step < choices; step++) {
 			if (forward) {
-				globals.FabricationChassis = (short)((globals.FabricationChassis + 1) % Es1HercArt.ChassisCount);
+				globals.FabricationChassis = (short)((globals.FabricationChassis + 1) % choices);
 			} else {
 				globals.FabricationChassis--;
 				if (globals.FabricationChassis < 0) {
-					globals.FabricationChassis = Es1HercArt.ChassisCount - 1;
+					globals.FabricationChassis = (short)(choices - 1);
 				}
 			}
 
@@ -156,7 +154,7 @@ public sealed class Es1FabricationMenu : Es1Menu {
 	/// unsigned, and inactive otherwise.
 	/// </summary>
 	private short AffordableState() =>
-		(uint)(Price(Context.Globals.FabricationChassis) * 1000) <= (uint)Context.Mission.Roster.Salvage ? Es1DUIControl.Up : Es1DUIControl.Inactive;
+		(uint)(Price(Context.Data, Context.Globals.FabricationChassis) * 1000) <= (uint)Context.Mission.Roster.Salvage ? Es1DUIControl.Up : Es1DUIControl.Inactive;
 
 	/// <summary>
 	/// 2001's case (<c>00030c86</c>): with no marked HERC (<see cref="Es1Hangar.HasMarkedHerc"/>), the shown chassis built
@@ -217,11 +215,8 @@ public sealed class Es1FabricationMenu : Es1Menu {
 		}
 	}
 
-	/// <summary>The chassis' word of <c>Chassis_PriceTable</c> (<c>000808b8</c>) in tons; retail reads outside the eight for any other chassis, 0 here, an engine guard.</summary>
-	private static int Price(short chassis) => Word(Es1RepairCosts.ChassisPrices, chassis);
-
-	/// <summary>The chassis' word of <paramref name="table"/>; 0 for a chassis outside the eight, which retail reads outside the table, an engine guard.</summary>
-	private static short Word(short[] table, short chassis) => chassis >= 0 && chassis < table.Length ? table[chassis] : (short)0;
+	/// <summary>The shown choice's word of <c>Chassis_PriceTable</c> (<see cref="Es1ChassisTables.Prices"/>) in tons.</summary>
+	private static int Price(Es1ShellData data, short chassis) => Es1ChassisTables.Word(data.ChassisTables.Prices, chassis);
 
 	/// <summary>The font slots of the panel: <c>nm_green</c> (<c>000aacda</c>), <c>nm_red1</c> (<c>000aacde</c>) and <c>nm_white</c> (<c>000aacee</c>).</summary>
 	private const int GreenFont = 5, RedFont = 6, WhiteFont = 10;
@@ -256,14 +251,15 @@ public sealed class Es1FabricationMenu : Es1Menu {
 	/// <c>FabricationMenu_DrawPanel</c> (<c>0002845c</c>) (docs/es1/shell/repair-and-build.md#build--screen-2000), in the window's render context, the alignment 0: the rect
 	/// filled and framed in <see cref="PanelColor"/>; with a marked HERC (<see cref="Es1Hangar.HasMarkedHerc"/>),
 	/// <c>Fabrication_Chassis</c> (<see cref="Es1MenuGlobals.FabricationChassis"/>) set to the chassis of the HERC in
-	/// <c>Hangar_SelectedSlot</c>, −1 for none; frame <i>chassis</i> of <see cref="Es1MenuBanks.ChassisArt"/> at the
+	/// <c>Hangar_SelectedSlot</c> (<see cref="Es1ShellData.ChassisTableIndex"/>), −1 for none; frame <i>chassis</i> of <see cref="Es1MenuBanks.ChassisArt"/> at the
 	/// rect's corner + (1, 1); the labels in <c>nm_green</c> and the values in <c>nm_white</c>: TYPE: at (75, 34) and line
-	/// <c>0x1b</c> + chassis at (79, 43), MASS: at (75, 52) and <see cref="MassTable"/> at (79, 61), SPEED: at (75, 70) and
-	/// <see cref="SpeedTable"/> at (79, 79), CAPACITY: at (75, 88) and <see cref="Es1HercRecord.MountCounts"/> at (79, 97);
+	/// <c>0x1b</c> + chassis at (79, 43), MASS: at (75, 52) and <see cref="Es1ChassisTables.Mass"/> at (79, 61), SPEED: at
+	/// (75, 70) and <see cref="Es1ChassisTables.Speed"/> at (79, 79), CAPACITY: at (75, 88) and the entry's mount count
+	/// (<see cref="Es1HercArt.MountCountAt"/>) at (79, 97);
 	/// with a marked HERC, the box (16, 111)–(118, 117) filled and framed in <see cref="ProgressColor"/>, UNDER
 	/// CONSTRUCTION in <c>nm_red1</c> at (17, 117) centered (alignment 2) in a field 102 wide, the alignment 0 again, %
 	/// COMPLETE: at (17, 126) and (<i>c</i> − <see cref="Es1Hangar.MarkedSlotWord"/>) × 100 / <i>c</i> as a word at
-	/// (67, 126), <i>c</i> the chassis' word of <c>Chassis_BuildMissions</c> (<c>000808d8</c>); SALVAGE ALLOCATED: with a
+	/// (67, 126), <i>c</i> the chassis' word of <c>Chassis_BuildMissions</c> (<see cref="Es1ChassisTables.BuildMissions"/>); SALVAGE ALLOCATED: with a
 	/// marked HERC and SALVAGE REQUIRED: without at (17, 135), SALVAGE AVAILABLE: at (17, 144), then at (87, 135)
 	/// <see cref="Es1Hangar.Dword"/> (<c>Hangar_MarkedValue</c>) or the chassis' price in tons, and at (87, 144)
 	/// <c>Career_Salvage</c> / 1000, unsigned. The field width stays 102. Retail reads the art and the tables at a chassis
@@ -271,11 +267,9 @@ public sealed class Es1FabricationMenu : Es1Menu {
 	/// <para>The expansion's twin (<c>ES1XGO 000272a0</c>) reads each label <c>0xe</c> further on
 	/// (<see cref="Es1ShellLines.FabricationLines"/>), prints the mass, the speed, the capacity and the two salvage values
 	/// with <c>%d %s</c> or <c>%3d %s</c> and the line TONS, KPH or WEAPONS (<see cref="Es1ShellLines.UnitLines"/>), and
-	/// draws the salvage labels at <i>x</i> 16 and the values at 88 and 85.</para>
-	/// <para>PLACEHOLDER: the expansion's chassis is <c>000225cc</c>'s index of the HERC's chassis among
-	/// <c>cfg\herc_res.dat</c>'s (<c>[00077f24]</c>), its capacity that file's mount count (<c>[00077f28]</c>), and its
-	/// tables have a ninth entry, the APOCALYPSE's: mass <c>00078278</c>, price <c>0007828c</c>, speed <c>000782a0</c> and
-	/// build missions <c>000782b4</c>; this engine reads the base game's eight.</para>
+	/// draws the salvage labels at <i>x</i> 16 and the values at 88 and 85. Its <c>Fabrication_Chassis</c> is a
+	/// <c>cfg\herc_res.dat</c> index, the marked HERC's set with <c>HercResources_ChassisIndex</c> (<c>000225cc</c>), its
+	/// capacity that file's mount count (<c>[00077f28]</c>), and the ninth index draws the APOCALYPSE, line <c>0x23</c>.</para>
 	/// </summary>
 	/// <param name="context">The menu context.</param>
 	/// <param name="render">The render context drawn through.</param>
@@ -290,7 +284,7 @@ public sealed class Es1FabricationMenu : Es1Menu {
 		canvas.OutlineRect(rect.X0, rect.Y0, rect.X1, rect.Y1, PanelColor);
 		bool marked = hangar?.HasMarkedHerc() == true;
 		if (marked) {
-			globals.FabricationChassis = hangar!.HercIn(hangar.SelectedSlot)?.Chassis ?? -1;
+			globals.FabricationChassis = hangar!.HercIn(hangar.SelectedSlot) is { } herc ? data.ChassisTableIndex(herc.Chassis) : (short)-1;
 		}
 
 		short chassis = globals.FabricationChassis;
@@ -305,11 +299,12 @@ public sealed class Es1FabricationMenu : Es1Menu {
 		render.DrawString(green, Line(data, (short)(labels + TypeLabel)), 75, 34);
 		render.DrawString(white, Line(data, (short)(ChassisLines + chassis)), 79, 43);
 		render.DrawString(green, Line(data, (short)(labels + MassLabel)), 75, 52);
-		render.DrawString(white, Value(MassFormat, 0, Word(MassTable, chassis)), 79, 61);
+		var tables = data.ChassisTables;
+		render.DrawString(white, Value(MassFormat, 0, Es1ChassisTables.Word(tables.Mass, chassis)), 79, 61);
 		render.DrawString(green, Line(data, (short)(labels + SpeedLabel)), 75, 70);
-		render.DrawString(white, Value(SpeedFormat, 1, Word(SpeedTable, chassis)), 79, 79);
+		render.DrawString(white, Value(SpeedFormat, 1, Es1ChassisTables.Word(tables.Speed, chassis)), 79, 79);
 		render.DrawString(green, Line(data, (short)(labels + CapacityLabel)), 75, 88);
-		render.DrawString(white, Value(CapacityFormat, 2, Word(Es1HercRecord.MountCounts, chassis)), 79, 97);
+		render.DrawString(white, Value(CapacityFormat, 2, data.HercDiagrams.Art.MountCountAt(chassis)), 79, 97);
 
 		if (marked) {
 			canvas.FillRect(ProgressLeft, ProgressTop, ProgressRight, ProgressBottom, ProgressColor);
@@ -319,7 +314,7 @@ public sealed class Es1FabricationMenu : Es1Menu {
 			render.DrawString(data.Fonts[RedFont], Line(data, (short)(labels + UnderConstructionLine)), 17, 117);
 			render.Alignment = 0;
 			render.DrawString(green, Line(data, (short)(labels + CompleteLabel)), 17, 126);
-			int missions = Word(Es1CareerAfterMission.MarkedHercMissions, chassis);
+			int missions = Es1ChassisTables.Word(tables.BuildMissions, chassis);
 			short progress = missions == 0 ? (short)0 : (short)((missions - hangar!.MarkedSlotWord) * 100 / missions);
 			render.DrawString(white, Format(ProgressFormat, progress), 67, 126);
 		}
@@ -327,7 +322,7 @@ public sealed class Es1FabricationMenu : Es1Menu {
 		int labelX = expansion ? 16 : 17;
 		render.DrawString(green, Line(data, (short)(labels + (marked ? AllocatedLabel : RequiredLabel))), labelX, 135);
 		render.DrawString(green, Line(data, (short)(labels + AvailableLabel)), labelX, 144);
-		render.DrawString(white, Value(SalvageFormat, 0, marked ? hangar!.Dword : Price(chassis)), expansion ? 88 : 87, 135);
+		render.DrawString(white, Value(SalvageFormat, 0, marked ? hangar!.Dword : Price(data, chassis)), expansion ? 88 : 87, 135);
 		render.DrawString(white, Value(SalvageFormat, 0, (uint)context.Mission.Roster.Salvage / 1000), expansion ? 85 : 87, 144);
 	}
 

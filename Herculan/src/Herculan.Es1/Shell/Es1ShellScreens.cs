@@ -1395,7 +1395,7 @@ public sealed class Es1ShellScreens {
 				// current pilot.
 				if (_menuContext != null) {
 					CurrentMenu = target == Es1RepairMenu.Screen ? new Es1RepairMenu(_menuContext) : new Es1ArmingMenu(_menuContext);
-					Globals.HangarAreas = _menuContext.Data.HercDiagrams.Art.Hotspots;
+					Globals.HangarAreas = _menuContext.Data.HercDiagrams.Art;
 					if (Bay is { } bay && bay.SelectedHercType == -1) {
 						foreach (var wait in bay.SelectNext(0)) {
 							yield return wait;
@@ -1421,7 +1421,7 @@ public sealed class Es1ShellScreens {
 				// diagrams' areas 0008003c as 1900's case sets it; no step to a HERC.
 				if (_menuContext != null) {
 					CurrentMenu = new Es1SystemRepairMenu(_menuContext);
-					Globals.HangarAreas = _menuContext.Data.HercDiagrams.Art.Hotspots;
+					Globals.HangarAreas = _menuContext.Data.HercDiagrams.Art;
 				}
 
 				break;
@@ -1445,7 +1445,7 @@ public sealed class Es1ShellScreens {
 					}
 
 					CurrentMenu = new Es1FabricationMenu(_menuContext);
-					Globals.HangarAreas = _menuContext.Data.HercDiagrams.Art.Hotspots;
+					Globals.HangarAreas = _menuContext.Data.HercDiagrams.Art;
 				}
 
 				break;

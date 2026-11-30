@@ -105,6 +105,8 @@ tweak.es1_fix_rhino_top_mount.display_name  Fix RHINO top mount art
 tweak.es1_fix_rhino_top_mount.description  On the arming and HERC Bay screens, the RHINO's ECM is drawn on its top centre mount where its other weapons sit, and a damaged EMP there is drawn where an undamaged one would be. The original game draws the ECM on the HERC's chest and a damaged EMP off to the left.
 tweak.es1_refresh_weapon_art.display_name  Fix weapon art after repair
 tweak.es1_refresh_weapon_art.description  On the HERC Bay and arming screens, each weapon is drawn damaged or whole by its condition as it stands now. In the original game a weapon keeps its damaged picture after it is repaired, until the career is loaded again.
+tweak.es1_fix_expansion_mount_condition.display_name  Fix expansion weapon art
+tweak.es1_fix_expansion_mount_condition.description  In the expansion, on the HERC Bay and arming screens, each weapon is drawn damaged or whole by the condition of its own mount. In the original expansion a weapon is drawn by the condition of another of the HERC's mounts, so a damaged weapon can look whole and a whole one damaged.
 tweak.es1_fix_scramble_lights.display_name  Fix false scramble alarm
 tweak.es1_fix_scramble_lights.description  The HERC Bay's scramble alarm lights only show when your career's next mission is a scramble. In the original game they can stay on after you resume or restore a career whose next mission isn't a scramble, because the game remembers the last mission it loaded rather than the career's.
 tweak.es1_fix_glance_cursor.display_name  Fix cursor after side view

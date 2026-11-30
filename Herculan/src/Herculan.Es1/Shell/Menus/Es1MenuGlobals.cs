@@ -125,12 +125,13 @@ public sealed class Es1MenuGlobals {
 	public Es1WidgetGlobals Widgets { get; } = new();
 
 	/// <summary>
-	/// The dword <c>0007fce4</c>, 0 in the image: while set, the per-chassis area lists a left press outside the active
-	/// window is tested against (<see cref="Es1ShellMouse"/>, docs/es1/shell/menu-input.md#the-mouse), the clickable areas
-	/// of the HERC diagrams (<see cref="Hangar.Es1HercArt.Hotspots"/>) once a hangar screen sets it. The service bay's
-	/// screens clear it.
+	/// The dword <c>0007fce4</c> (the expansion's <c>ES1XGO 00077c20</c>), 0 in the image: while set, the per-chassis area
+	/// lists a left press outside the active window is tested against (<see cref="Es1ShellMouse"/>,
+	/// docs/es1/shell/menu-input.md#the-mouse), the clickable areas of the HERC diagrams
+	/// (<see cref="Hangar.Es1HercArt.Hotspots"/>, held here through the tables they are read with) once a hangar screen sets
+	/// it. The service bay's screens clear it.
 	/// </summary>
-	public View.Es1Rect[][]? HangarAreas { get; set; }
+	public Hangar.Es1HercArt? HangarAreas { get; set; }
 
 	/// <summary>
 	/// The type the hangar's press test reads: the chassis of the HERC in <c>Hangar_SelectedSlot</c>, −1 for none

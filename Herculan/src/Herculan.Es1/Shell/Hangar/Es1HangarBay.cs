@@ -152,7 +152,7 @@ public sealed class Es1HangarBay {
 					AssignSlot(slot, 7);
 					if (SelectedBuildProgress() < BuildingBelow) {
 						short type = SelectedHercType;
-						AssignSlot(slot, type is >= 0 and < Es1HercArt.ChassisCount ? BuildingEntries[type] : (short)0);
+						AssignSlot(slot, type >= 0 && type < BuildingEntries.Length ? BuildingEntries[type] : (short)0);
 					}
 
 					SetPage(FirstPages, slot, RandomBelow(3));
@@ -170,19 +170,19 @@ public sealed class Es1HangarBay {
 	}
 
 	/// <summary>
-	/// <c>Hangar_SelectedBuildProgress</c> (<c>0002a2a1</c>): (<i>c</i> − <see cref="Es1Hangar.MarkedSlotWord"/>) × 100 /
-	/// <i>c</i>, <i>c</i> the word of <c>Chassis_BuildMissions</c> (<c>000808d8</c>) for the selected HERC's chassis.
-	/// Retail reads the word before the table for no HERC, and past it for a chassis past 7; either answers 0 here, an
-	/// engine guard.
+	/// <c>Hangar_SelectedBuildProgress</c> (<c>0002a2a1</c>, the expansion's <c>ES1XGO 00028e48</c>): (<i>c</i> −
+	/// <see cref="Es1Hangar.MarkedSlotWord"/>) × 100 / <i>c</i>, <i>c</i> the word of <c>Chassis_BuildMissions</c>
+	/// (<see cref="Es1ChassisTables.BuildMissions"/>) at the selected HERC's chassis' index
+	/// (<see cref="Es1ShellData.ChassisTableIndex"/>). Retail reads the word before the table for no HERC, and past it for
+	/// an index past the table; either answers 0 here, an engine guard.
 	/// </summary>
 	public short SelectedBuildProgress() {
-		short chassis = SelectedHercType;
-		if (Hangar is not { } hangar || chassis is < 0 or >= Es1HercArt.ChassisCount) {
+		if (Hangar is not { } hangar) {
 			return 0;
 		}
 
-		int missions = Es1CareerAfterMission.MarkedHercMissions[chassis];
-		return (short)((missions - hangar.MarkedSlotWord) * 100 / missions);
+		int missions = Es1ChassisTables.Word(_data.ChassisTables.BuildMissions, _data.ChassisTableIndex(SelectedHercType));
+		return missions == 0 ? (short)0 : (short)((missions - hangar.MarkedSlotWord) * 100 / missions);
 	}
 
 	/// <summary>
@@ -490,30 +490,34 @@ public sealed class Es1HangarBay {
 	}
 
 	/// <summary>
-	/// <c>Hangar_BuildIntoSelected</c> (<c>00029d68</c>) (docs/es1/shell/repair-and-build.md#build--screen-2000), nothing for a selected slot of −1:
-	/// <see cref="Es1Hangar.MarkedSlotWord"/> set to the chassis' word of <c>Chassis_BuildMissions</c> (<c>000808d8</c>,
-	/// <see cref="Es1CareerAfterMission.MarkedHercMissions"/>) and <see cref="Es1Hangar.Dword"/> to its price in tons
-	/// (<see cref="Es1RepairCosts.ChassisPrices"/>); a HERC of the chassis with every mount empty
-	/// (<c>Herc_Ctor</c> (<c>00022f5e</c>)(0, chassis), <see cref="Es1HercRecord.Create"/>) stored in the selected slot over
-	/// whatever it held; the price × 1000 taken from <c>Career_Salvage</c>; its diagram built
+	/// <c>Hangar_BuildIntoSelected</c> (<c>00029d68</c>, the expansion's <c>ES1XGO 00028928</c>)
+	/// (docs/es1/shell/repair-and-build.md#build--screen-2000), nothing for a selected slot of −1:
+	/// <see cref="Es1Hangar.MarkedSlotWord"/> set to the choice's word of <c>Chassis_BuildMissions</c>
+	/// (<see cref="Es1ChassisTables.BuildMissions"/>) and <see cref="Es1Hangar.Dword"/> to its price in tons
+	/// (<see cref="Es1ChassisTables.Prices"/>); a HERC of the choice's chassis (<see cref="Es1ChassisTables.BuildNumbers"/>,
+	/// the choice itself in the base game) with every mount empty (<c>Herc_Ctor</c> (<c>00022f5e</c>)(0, chassis),
+	/// <see cref="Es1HercRecord.Create(short, short)"/> with the chassis' entry's mount count) stored in the selected slot
+	/// over whatever it held; the price × 1000 taken from <c>Career_Salvage</c>; its diagram built
 	/// (<see cref="Es1HercDiagrams.Build"/>(HERC, the word)) unless <c>Shell_LowMemory</c> is set, which this engine does
-	/// not set; and the HERC count up 1. Retail reads the tables and stores the slot with no bounds test; a chassis outside
-	/// the eight or a slot outside the array builds nothing here, engine guards.
+	/// not set; and the HERC count up 1. Retail reads the tables and stores the slot with no bounds test; a choice outside
+	/// the tables or a slot outside the array builds nothing here, engine guards.
 	/// </summary>
-	/// <param name="chassis">The chassis built.</param>
-	public void BuildIntoSelected(short chassis) {
+	/// <param name="choice">BUILD's choice, <c>Fabrication_Chassis</c>.</param>
+	public void BuildIntoSelected(short choice) {
 		if (Hangar is not { } hangar || hangar.SelectedSlot == -1) {
 			return;
 		}
 
 		short slot = hangar.SelectedSlot;
-		if (chassis is < 0 or >= Es1HercArt.ChassisCount || slot >= hangar.Slots.Length || slot < 0) {
+		var tables = _data.ChassisTables;
+		if (choice < 0 || choice >= tables.BuildNumbers.Count || slot >= hangar.Slots.Length || slot < 0) {
 			return;
 		}
 
-		hangar.MarkedSlotWord = Es1CareerAfterMission.MarkedHercMissions[chassis];
-		hangar.Dword = Es1RepairCosts.ChassisPrices[chassis];
-		var herc = Es1HercRecord.Create(chassis);
+		short chassis = tables.BuildNumbers[choice];
+		hangar.MarkedSlotWord = tables.BuildMissions[choice];
+		hangar.Dword = tables.Prices[choice];
+		var herc = Es1HercRecord.Create(chassis, _data.HercDiagrams.Art.MountCount(chassis));
 		hangar.Slots[slot] = herc;
 		_mission.Roster.Salvage -= hangar.Dword * 1000;
 		_data.HercDiagrams.Build(herc, hangar.MarkedSlotWord);

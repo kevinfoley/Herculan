@@ -1568,6 +1568,66 @@
       }
     },
     {
+      "address": "00028928",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Hangar_BuildIntoSelected",
+      "description": "(choice): ES1GO's Hangar_BuildIntoSelected (00029d68) for BUILD's choice, a cfg\\herc_res.dat index (Fabrication_Chassis 00078274): with the selected slot 00078264 not -1, the marked slot's word 00078268 Chassis_BuildMissions (000782b4)[choice], the marked value 0007826c Chassis_PriceTable (0007828c)[choice], the slot's HERC Herc_Ctor (000226b8)(0, Chassis_BuildNumbers (00078310)[choice]), Career_Salvage 00077c28 less the price x 1000, Herc_BuildDiagram (00022eb0)(the HERC, the word) unless Shell_LowMemory 00077c41 is set, and the HERC count 00078262 up 1. es2_xref finds one call, from FUN_0002e934, BUILD's handler.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "00028928+152",
+        "sha1": "0df9cc958adc",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000289c0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Hangar_AdvanceMarkedHerc",
+      "description": "(): ES1GO's Hangar_AdvanceMarkedHerc (00029e01) with the price read at the marked HERC's cfg\\herc_res.dat index: returns unless 00028e1c answers non-zero; while the word 00078268 is above 0 takes 1 from it, Herc_BuildDiagram (00022eb0)(the marked slot 00078266's HERC, the word) unless Shell_LowMemory 00077c41 is set, and the marked value 0007826c (v x 0x50 x p / 10000 + (100 - p) x v) / 100, v Chassis_PriceTable (0007828c) at HercResources_ChassisIndex (000225cc) of the HERC's chassis (index -1 for slot -1 or an empty slot) and p Hangar_MarkedHercProgress (00028b40)(); when the word is then below 1, 00024060(HERC, 100), Herc_BuildDiagram again unless Shell_LowMemory is set, the marked slot -1 and the value 0.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "000289c0+381",
+        "sha1": "2196e4bf289d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00028b40",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Hangar_MarkedHercProgress",
+      "description": "(): ES1GO's Hangar_MarkedHercProgress (00029f93): (c - the word 00078268) x 100 / c, c Chassis_BuildMissions (000782b4) at HercResources_ChassisIndex (000225cc) of the marked slot 00078266's HERC's chassis, the index -1 (the word before the table) for slot -1 or an empty slot.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "00028b40+171",
+        "sha1": "43e8d7b38e2d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00028e48",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Hangar_SelectedBuildProgress",
+      "description": "(): ES1GO's Hangar_SelectedBuildProgress (0002a2a1): (c - the word 00078268) x 100 / c, c Chassis_BuildMissions (000782b4) at HercResources_ChassisIndex (000225cc) of the selected slot 00078264's HERC's chassis, the index -1 (the word before the table) for slot -1 or an empty slot.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "00028e48+171",
+        "sha1": "60a286b32fc5",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "000290bc",
       "binary": "ES1XGO",
       "type": "function",

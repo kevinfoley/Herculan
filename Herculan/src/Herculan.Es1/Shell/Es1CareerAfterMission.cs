@@ -37,9 +37,6 @@ public sealed class Es1CareerAfterMission {
 	/// <summary>The mount condition at or above which a scrapped HERC's weapon goes back to the stock, <c>0x50</c>.</summary>
 	private const short ReturnToStockCondition = 80;
 
-	/// <summary>The words at <c>000808d8</c>: by chassis, the career missions a marked HERC takes to finish.</summary>
-	internal static readonly short[] MarkedHercMissions = [1, 1, 2, 2, 2, 3, 3, 3];
-
 	/// <summary>
 	/// The first pilot entry <see cref="AutoRepairSquad"/> repairs from, by the record's word <c>+0x1f5</c>: 0 entry 4, so
 	/// none; 1 entry 1, the squadmates; 2 entry 0, all four.
@@ -214,16 +211,20 @@ public sealed class Es1CareerAfterMission {
 	}
 
 	/// <summary>
-	/// <c>Hangar_AdvanceMarkedHerc</c> (<c>00029e01</c>) (docs/es1/shell/between-missions.md#the-marked-herc): nothing
-	/// unless <see cref="Es1Hangar.HasMarkedHerc"/>. While <see cref="Es1Hangar.MarkedSlotWord"/> is above 0, it down 1,
-	/// the HERC's diagram built again, and <see cref="Es1Hangar.Dword"/> set to (<i>v</i> × 80 × <i>p</i> / 10000 + (100 −
-	/// <i>p</i>) × <i>v</i>) / 100, <i>v</i> the chassis' price (<see cref="Es1RepairCosts.ChassisPrices"/>) and <i>p</i>
-	/// <see cref="MarkedHercProgress"/>. When the word is then below 1, every status word of the HERC 100
+	/// <c>Hangar_AdvanceMarkedHerc</c> (<c>00029e01</c>, the expansion's <c>ES1XGO 000289c0</c>)
+	/// (docs/es1/shell/between-missions.md#the-marked-herc): nothing unless <see cref="Es1Hangar.HasMarkedHerc"/>. While
+	/// <see cref="Es1Hangar.MarkedSlotWord"/> is above 0, it down 1, the HERC's diagram built again, and
+	/// <see cref="Es1Hangar.Dword"/> set to (<i>v</i> × 80 × <i>p</i> / 10000 + (100 − <i>p</i>) × <i>v</i>) / 100, <i>v</i>
+	/// the price (<see cref="Es1ChassisTables.Prices"/>) at the chassis' index (<see cref="Es1ShellData.ChassisTableIndex"/>)
+	/// and <i>p</i> <see cref="MarkedHercProgress"/>. When the word is then below 1, every status word of the HERC 100
 	/// (<see cref="Es1HercRecord.SetAllStatus"/>), its diagram built again, the marked slot −1 and the dword 0. Each build,
 	/// <c>Herc_BuildDiagram</c> (<c>00023883</c>)(HERC, the lowered word) (<see cref="Hangar.Es1HercDiagrams.Build"/>), runs
 	/// unless <c>Shell_LowMemory</c> (<c>0007fd09</c>) is set, which this engine does not set.
 	/// </summary>
-	public static void AdvanceMarkedHerc(Es1Hangar hangar, Hangar.Es1HercDiagrams diagrams) {
+	/// <param name="hangar">The career's hangar.</param>
+	/// <param name="data">The shell's data: the tables and the diagrams.</param>
+	public static void AdvanceMarkedHerc(Es1Hangar hangar, Es1ShellData data) {
+		var diagrams = data.HercDiagrams;
 		if (!hangar.HasMarkedHerc() || hangar.HercIn(hangar.MarkedSlot) is not { } herc) {
 			return;
 		}
@@ -231,8 +232,8 @@ public sealed class Es1CareerAfterMission {
 		if (hangar.MarkedSlotWord > 0) {
 			hangar.MarkedSlotWord--;
 			diagrams.Build(herc, hangar.MarkedSlotWord);
-			int price = Price(herc.Chassis);
-			int progress = MarkedHercProgress(hangar);
+			int price = Es1ChassisTables.Word(data.ChassisTables.Prices, data.ChassisTableIndex(herc.Chassis));
+			int progress = MarkedHercProgress(hangar, data);
 			hangar.Dword = (price * 80 * progress / 10000 + (100 - progress) * price) / 100;
 		}
 
@@ -245,23 +246,22 @@ public sealed class Es1CareerAfterMission {
 	}
 
 	/// <summary>
-	/// <c>Hangar_MarkedHercProgress</c> (<c>00029f93</c>): (<i>c</i> − <see cref="Es1Hangar.MarkedSlotWord"/>) × 100 /
-	/// <i>c</i>, <i>c</i> the marked HERC's chassis' word of <see cref="MarkedHercMissions"/>. Retail reads the word before
-	/// the table for a marked slot that holds no HERC, and past it for a chassis past 7; either gives 0 here, an engine guard.
+	/// <c>Hangar_MarkedHercProgress</c> (<c>00029f93</c>, the expansion's <c>ES1XGO 00028b40</c>): (<i>c</i> −
+	/// <see cref="Es1Hangar.MarkedSlotWord"/>) × 100 / <i>c</i>, <i>c</i> the word of <c>Chassis_BuildMissions</c>
+	/// (<see cref="Es1ChassisTables.BuildMissions"/>) at the marked HERC's chassis' index
+	/// (<see cref="Es1ShellData.ChassisTableIndex"/>). Retail reads the word before the table for a marked slot that holds
+	/// no HERC, and past it for an index past the table; either gives 0 here, an engine guard.
 	/// </summary>
-	public static short MarkedHercProgress(Es1Hangar hangar) {
-		short chassis = hangar.HercIn(hangar.MarkedSlot)?.Chassis ?? -1;
-		if (chassis < 0 || chassis >= MarkedHercMissions.Length) {
+	/// <param name="hangar">The career's hangar.</param>
+	/// <param name="data">The shell's data, whose tables are read.</param>
+	public static short MarkedHercProgress(Es1Hangar hangar, Es1ShellData data) {
+		if (hangar.HercIn(hangar.MarkedSlot) is not { } herc) {
 			return 0;
 		}
 
-		int missions = MarkedHercMissions[chassis];
-		return (short)((missions - hangar.MarkedSlotWord) * 100 / missions);
+		int missions = Es1ChassisTables.Word(data.ChassisTables.BuildMissions, data.ChassisTableIndex(herc.Chassis));
+		return missions == 0 ? (short)0 : (short)((missions - hangar.MarkedSlotWord) * 100 / missions);
 	}
-
-	/// <summary>The chassis' word of <c>000808b8</c>; retail reads past the eight for a chassis past them, 0 here, an engine guard.</summary>
-	private static short Price(short chassis) =>
-		chassis >= 0 && chassis < Es1RepairCosts.ChassisPrices.Length ? Es1RepairCosts.ChassisPrices[chassis] : (short)0;
 
 	/// <summary>
 	/// <c>CareerRecord_AutoRepairSquad</c> (<c>0001601b</c>) (docs/es1/shell/between-missions.md#repairs):

@@ -142,12 +142,28 @@ public sealed class Es1ShellData {
 
 	/// <summary>
 	/// The expansion's word <c>ES1XGO 00077ee8</c>, the chassis count <c>HercResources_Load</c> (<c>00020dc0</c>) reads first
-	/// from <c>cfg\herc_res.dat</c> (docs/es1/formats/herc-diagrams.md#the-expansions-resource-file), 9 in the retail file;
-	/// 0 in the image and in the base game's shell, and when the file does not read.
-	/// <para>PLACEHOLDER: the file's other fields, which the expansion's diagrams draw from, are module 2 part D's
-	/// (docs/herculan/plan-es1-expansion.md#modules); <see cref="Load"/> keeps only the count.</para>
+	/// from <c>cfg\herc_res.dat</c> (docs/es1/formats/herc-diagrams.md#the-expansions-resource-file), 9 in the retail file:
+	/// the count of <see cref="Es1HercArt.Entries"/>. 0 in the image and in the base game's shell, and when the file does
+	/// not read.
 	/// </summary>
-	public short HercResourceChassis { get; private set; }
+	public short HercResourceChassis => Build.IsExpansion ? (short)HercDiagrams.Art.Entries.Count : (short)0;
+
+	/// <summary>The per-chassis tables BUILD and the marked HERC read, the build's.</summary>
+	public Es1ChassisTables ChassisTables => Build.IsExpansion ? Es1ChassisTables.Expansion : Es1ChassisTables.Base;
+
+	/// <summary>
+	/// The index <see cref="ChassisTables"/> are read at for <paramref name="chassis"/>: the chassis itself in the base game;
+	/// in the expansion its <c>cfg\herc_res.dat</c> index, <c>HercResources_ChassisIndex</c> (<c>ES1XGO 000225cc</c>,
+	/// <see cref="Es1HercArt.Index"/>), −1 for a chassis the file lacks.
+	/// </summary>
+	/// <param name="chassis">The chassis.</param>
+	public short ChassisTableIndex(short chassis) => Build.IsExpansion ? HercDiagrams.Art.Index(chassis) : chassis;
+
+	/// <summary>
+	/// The choices BUILD's arrows step through: the base game's eight chassis; in the expansion
+	/// <see cref="HercResourceChassis"/>, which its arrows wrap at.
+	/// </summary>
+	public short FabricationChoices => Build.IsExpansion ? HercResourceChassis : (short)Es1ChassisTables.Base.BuildNumbers.Count;
 
 	/// <summary>
 	/// The counts the expansion's <c>Tech_ReadState</c> (<c>ES1XGO 000047c8</c>) gives a career record's equipment state as
@@ -397,7 +413,6 @@ public sealed class Es1ShellData {
 		Random = Es1ShellRandom.AtStartup(secondsSince1970);
 		Text = content.Read("eng", "WATEXT.BIN") is { } text ? new BinStringFileTransformer().Parse(text)?.Values : null;
 		if (Build.IsExpansion) {
-			LoadHercResourceChassis(content);
 			if (Text is { } lines && NoTechnologyLine < lines.Length) {
 				NewTechnology = lines[NoTechnologyLine];
 			}
@@ -407,7 +422,7 @@ public sealed class Es1ShellData {
 		FullScreenRegion = new Es1Rect(0, 0, Es1VideoMemory.PageWidth - 1, Es1VideoMemory.PageHeight - 1);
 		// Retail runs LoadDamageDat_Shell between the HERC diagrams' second and third loads; here it follows all four, and
 		// neither reads what the other loads.
-		var art = Es1HercArt.Load(content);
+		var art = Es1HercArt.Load(content, Build.IsExpansion);
 		RepairCosts = Es1RepairCosts.Load(content, Build.IsExpansion);
 		HercDiagrams = new Es1HercDiagrams(art);
 
@@ -431,25 +446,6 @@ public sealed class Es1ShellData {
 			LoadBattleSet(content, 0);
 			AllocStocks();
 		}
-	}
-
-	/// <summary>
-	/// <c>HercResources_Load</c> (<c>ES1XGO 00020dc0</c>)'s first read, the chassis count into <see cref="HercResourceChassis"/>.
-	/// Retail reads whatever a missing file's stream gives; here a file that is missing or does not read is reported and
-	/// leaves the count 0, an engine guard.
-	/// </summary>
-	private void LoadHercResourceChassis(GameContent content) {
-		try {
-			if (content.Read("cfg", "HERC_RES.DAT") is { } bytes && new Es1HercResourcesTransformer().Parse(bytes) is { } resources) {
-				HercResourceChassis = (short)resources.Chassis.Length;
-				return;
-			}
-		} catch (InvalidDataException ex) {
-			Console.Error.WriteLine($"cfg\\herc_res.dat does not read ({ex.Message}).");
-			return;
-		}
-
-		Console.Error.WriteLine("cfg\\herc_res.dat is missing: the equipment's chassis count is 0.");
 	}
 
 	/// <summary>

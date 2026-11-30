@@ -144,7 +144,7 @@ public class Es1Menu {
 
 		if (number == Es1FabricationMenu.Screen) {
 			Es1FabricationMenu.SetOpeningControls(window, Context.Mission.Hangar, Context.Mission.Roster.Salvage,
-				globals.FabricationChassis, Context.Data.Lines, MakeInactive);
+				globals.FabricationChassis, Context.Data.ChassisTables, Context.Data.Lines, MakeInactive);
 		}
 
 		// Retail points at control 0 of a window with none, reading an empty slot; here such a window keeps the pointer, an

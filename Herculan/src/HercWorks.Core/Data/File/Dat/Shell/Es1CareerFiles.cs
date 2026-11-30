@@ -76,8 +76,19 @@ public class Es1HercRecord {
 	/// guard.
 	/// </summary>
 	/// <param name="chassis">The chassis.</param>
-	public static Es1HercRecord Create(short chassis) {
-		int mounts = chassis >= 0 && chassis < MountCounts.Length ? MountCounts[chassis] : 0;
+	public static Es1HercRecord Create(short chassis) =>
+		Create(chassis, chassis >= 0 && chassis < MountCounts.Length ? MountCounts[chassis] : (short)0);
+
+	/// <summary>
+	/// <c>Herc_Ctor</c>(0, <i>chassis</i>)'s record fields as <see cref="Create(short)"/> gives them, with
+	/// <paramref name="mounts"/> mounts. The expansion's <c>Herc_Ctor</c> (<c>ES1XGO 000226b8</c>) takes the mount count
+	/// of the chassis' <c>cfg\HERC_RES.DAT</c> entry, and none for a chassis the file lacks
+	/// (docs/es1/formats/herc-diagrams.md#the-expansions-resource-file); its caller looks the count up.
+	/// </summary>
+	/// <param name="chassis">The chassis.</param>
+	/// <param name="mounts">The mount count.</param>
+	public static Es1HercRecord Create(short chassis, short mounts) {
+		mounts = Math.Max((short)0, mounts);
 		var herc = new Es1HercRecord {
 			Chassis = chassis,
 			Weapons = Enumerable.Repeat(EmptyMount, mounts).ToArray(),

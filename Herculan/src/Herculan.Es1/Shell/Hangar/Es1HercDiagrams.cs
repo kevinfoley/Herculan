@@ -66,19 +66,11 @@ public sealed class Es1HercDiagrams {
 	/// <summary>The chassis that carries the shoulder piece, the Colossus.</summary>
 	private const short Colossus = 7;
 
-	/// <summary><c>Herc_BodyPositions</c> (<c>000a0398</c>), which <c>Herc_StaticInit</c> (<c>00025090</c>) fills: each chassis' body point.</summary>
-	private static readonly (int X, int Y)[] BodyPositions = [(77, 99), (77, 89), (83, 64), (86, 53), (75, 57), (73, 37), (72, 37), (58, 26)];
-
-	/// <summary><c>Herc_BuildPositions</c> (<c>000a03d8</c>), two points per chassis, which <c>Herc_StaticInit</c> fills: the <c>BILD</c> frames' points, chassis 2 to 7.</summary>
-	private static readonly (int X, int Y)[][] BuildPositions = [
-		[(0, 0), (0, 0)], [(0, 0), (0, 0)], [(84, 97), (0, 0)], [(86, 94), (0, 0)], [(84, 92), (0, 0)], [(78, 50), (78, 85)],
-		[(78, 51), (78, 91)], [(74, 41), (74, 82)],
-	];
-
 	private readonly ConditionalWeakTable<Es1HercRecord, Es1HercDiagram> _diagrams = new();
 
 	public Es1HercDiagrams(Es1HercArt art) {
 		Art = art;
+		_footLines = new int?[art.Entries.Count];
 	}
 
 	/// <summary>The tables and banks the diagrams are built from.</summary>
@@ -172,20 +164,22 @@ public sealed class Es1HercDiagrams {
 		}
 	}
 
-	private readonly int?[] _footLines = new int?[Es1HercArt.ChassisCount];
+	/// <summary>Per entry of <see cref="Es1HercArt.Entries"/>, its <see cref="FootLine"/> once found.</summary>
+	private readonly int?[] _footLines;
 
 	/// <summary>
 	/// The row below the feet of <paramref name="chassis"/>: its body point's y plus the rows of its <c>WEP1</c> frame 0 down
 	/// to the last that holds a pixel, kept once found. A body being built stands on the same line. Null for a chassis
-	/// outside the eight or with no frame 0. <b>This engine's own</b>, for <see cref="Es1HercSquash"/>.
+	/// with no entry or no frame 0. <b>This engine's own</b>, for <see cref="Es1HercSquash"/>.
 	/// </summary>
 	/// <param name="chassis">The chassis.</param>
 	public int? FootLine(short chassis) {
-		if (chassis is < 0 or >= Es1HercArt.ChassisCount) {
+		short index = Art.Index(chassis);
+		if (index < 0) {
 			return null;
 		}
 
-		if (_footLines[chassis] is { } kept) {
+		if (_footLines[index] is { } kept) {
 			return kept;
 		}
 
@@ -198,7 +192,7 @@ public sealed class Es1HercDiagrams {
 			rows--;
 		}
 
-		return _footLines[chassis] = BodyPositions[chassis].Y + rows;
+		return _footLines[index] = BodyPoint(Art.Entries[index]).Y + rows;
 
 		bool RowEmpty(int start) => start >= pixels.Length || !pixels.AsSpan(start, Math.Min(body.Cols, pixels.Length - start)).ContainsAnyExcept((byte)0);
 	}
@@ -253,39 +247,57 @@ public sealed class Es1HercDiagrams {
 	/// <c>WEP1</c> frame 0 at the chassis' body point; on chassis 2 to 4 for 1, and on 5 to 7 for 1 or 2, the <c>BILD</c>
 	/// frame <paramref name="remaining"/> − 1 at the chassis' building point of that frame, the bank loaded the first time;
 	/// on chassis 0 and 1 for any other, on 2 to 4 for 2 and on 5 to 7 for 3, no bitmap at the body point; any other value,
-	/// or a chassis past 7, leaves the body as it was.
+	/// or a chassis with no entry, leaves the body as it was. The points are the chassis' entry's. The expansion's
+	/// (<c>ES1XGO 00022c1c</c>) gives chassis 16, the APOCALYPSE, chassis 5 to 7's case
+	/// (docs/es1/formats/herc-diagrams.md#the-expansions-resource-file); a chassis outside its switch leaves the body as it
+	/// was. Retail reads past an entry's building points for a frame it lacks; such a point is (0, 0) here, an engine guard.
 	/// </summary>
 	/// <param name="herc">The HERC.</param>
 	/// <param name="diagram">The HERC's diagram.</param>
 	/// <param name="remaining">The remaining build stage.</param>
 	private void SetBodyPicture(Es1HercRecord herc, Es1HercDiagram diagram, short remaining) {
 		short chassis = herc.Chassis;
-		if (chassis is < 0 or >= Es1HercArt.ChassisCount) {
+		if (Art.Entry(chassis) is not { } entry) {
 			return;
 		}
 
-		var body = BodyPositions[chassis];
-		short none = chassis switch { <= 1 => -1, <= 4 => 2, _ => 3 };
-		short building = chassis switch { <= 1 => 0, <= 4 => 1, _ => 2 };
+		short building = chassis switch {
+			0 or 1 => 0,
+			2 or 3 or 4 => 1,
+			5 or 6 or 7 => 2,
+			Es1EquipmentState.ApocalypseChassis when Art.IsExpansion => 2,
+			_ => -1,
+		};
+
+		if (building < 0) {
+			return;
+		}
+
+		short none = building == 0 ? (short)-1 : (short)(building + 1);
+		var body = BodyPoint(entry);
 		if (remaining == 0) {
 			diagram.Body.Set(0, body.X, body.Y, Es1HercArt.Frame(diagram.WeaponBank, 0));
 		} else if (remaining >= 1 && remaining <= building) {
 			var bank = Art.Need(Es1HercArt.Bank.Building, chassis);
-			var point = BuildPositions[chassis][remaining - 1];
-			diagram.Body.Set(0, point.X, point.Y, Es1HercArt.Frame(bank, remaining - 1));
+			var point = remaining - 1 < entry.BuildPoints.Length && entry.BuildPoints[remaining - 1] is [var x, var y, ..] ? (x, y) : (0, 0);
+			diagram.Body.Set(0, point.Item1, point.Item2, Es1HercArt.Frame(bank, remaining - 1));
 		} else if (none == -1 || remaining == none) {
 			diagram.Body.Set(0, body.X, body.Y, null);
 		}
 	}
+
+	/// <summary>The body point of <paramref name="entry"/>; (0, 0) for one shorter than two words, an engine guard.</summary>
+	private static (int X, int Y) BodyPoint(Es1HercResourceRecord entry) => entry.BodyPoint is [var x, var y, ..] ? (x, y) : (0, 0);
 
 	/// <summary>
 	/// <c>MountPicture_Set</c> (<c>00022d78</c>): the record <see cref="Es1HercArt.Find"/>
 	/// gives stored, and the sprite set at the record's first point: for weapon 17 to no bitmap at (0, 0); for a value
 	/// below <c>0x33</c> to frame (the record's frame − 1) of the chassis' <c>WEPD</c> bank, loaded the first time, at
 	/// <see cref="Es1HercArt.DamagedPicturePoint"/>, which is the first point but for a tweak's correction; at
-	/// <c>0x33</c> or more to the record's frame of the <c>WEP1</c> bank, only when that bank is loaded. Retail reads
-	/// through a null record for a weapon the mount's records do not hold; the sprite is left as it was here then, an
-	/// engine guard.
+	/// <c>0x33</c> or more to the record's frame of the <c>WEP1</c> bank, only when that bank is loaded. The expansion's
+	/// (<c>ES1XGO 0002248c</c>) also gives a record whose frame is −1 no bitmap at (0, 0)
+	/// (docs/es1/formats/herc-diagrams.md#the-expansions-resource-file). Retail reads through a null record for a weapon
+	/// the mount's records do not hold; the sprite is left as it was here then, an engine guard.
 	/// </summary>
 	/// <param name="picture">The mount's picture, whose sprite is set.</param>
 	/// <param name="value">The mount's status word.</param>
@@ -303,7 +315,9 @@ public sealed class Es1HercDiagrams {
 			return;
 		}
 
-		if (value < DamagedBelow) {
+		if (Art.IsExpansion && record.Frame == -1) {
+			picture.Sprite.Set(0, 0, 0, null);
+		} else if (value < DamagedBelow) {
 			var damaged = Art.Need(Es1HercArt.Bank.DamagedWeapons, chassis);
 			var (x, y) = Es1HercArt.DamagedPicturePoint(record, mount, chassis);
 			picture.Sprite.Set(0, x, y, Es1HercArt.Frame(damaged, record.Frame - 1));
@@ -339,20 +353,56 @@ public sealed class Es1HercDiagrams {
 	public static bool RefreshWeaponArt =>
 		Engine.Settings.TweakSettings.Current.GetSettingValue(Settings.Es1TweakSettingDefinitions.RefreshWeaponArt);
 
+	/// <summary>
+	/// Whether the expansion's <see cref="DrawMounts"/> chooses each mount's damaged or whole picture by that mount's own
+	/// status word. Off, retail's: by the word of the mount whose number is the drawing place
+	/// (docs/herculan/plan-es1-expansion.md#decisions, decision 23). <b>This engine's own</b>, from
+	/// <see cref="Settings.Es1TweakSettingDefinitions.FixExpansionMountCondition"/>.
+	/// </summary>
+	public static bool FixExpansionMountCondition =>
+		Engine.Settings.TweakSettings.Current.GetSettingValue(Settings.Es1TweakSettingDefinitions.FixExpansionMountCondition);
+
 	/// <summary>Element <paramref name="index"/> of <paramref name="array"/>, which retail reads with no bounds test; null for no array or an index outside it, an engine guard.</summary>
 	private static T? Element<T>(T[]? array, int index) where T : class =>
 		array != null && index >= 0 && index < array.Length ? array[index] : null;
 
 	/// <summary>
-	/// The mount <c>Herc_MountDrawOrder</c> names at place <paramref name="place"/> of the chassis' nine words; a place past
-	/// the chassis' mounts reads the row's 0, and a chassis outside the eight −1 here, an engine guard.
+	/// <c>MountPicture_SetBitmap</c> (<c>00022cb5</c>, the expansion's <c>ES1XGO 000223b8</c>): the picture's bitmap chosen
+	/// from the record already stored, the sprite not moved: for the empty mount's record no bitmap; for
+	/// <paramref name="value"/> below <c>0x33</c> frame (the record's frame − 1) of the chassis' <c>WEPD</c> bank, loaded the
+	/// first time; at <c>0x33</c> or more the record's frame of the <c>WEP1</c> bank, only when that bank is loaded. Retail
+	/// reads a null record's weapon as 0 and its frame through null, and a frame outside the bank with no bounds test; a
+	/// null record leaves the sprite as it was here, and a frame outside the bank gives no bitmap, engine guards.
 	/// </summary>
-	private static short OrderedMount(short chassis, int place) {
-		if (chassis is < 0 or >= Es1HercArt.ChassisCount) {
+	/// <param name="picture">The mount's picture, whose sprite's bitmap is set.</param>
+	/// <param name="value">The status word the bitmap is chosen by.</param>
+	/// <param name="chassis">The chassis number.</param>
+	private void SetMountBitmap(Es1MountPicture picture, short value, short chassis) {
+		if (picture.Record is not { } record) {
+			return;
+		}
+
+		if (record.Weapon == Es1HercArt.EmptyMount) {
+			picture.Sprite.SetBitmap(null);
+		} else if (value < DamagedBelow) {
+			picture.Sprite.SetBitmap(Es1HercArt.Frame(Art.Need(Es1HercArt.Bank.DamagedWeapons, chassis), record.Frame - 1));
+		} else if (Art.Loaded(Es1HercArt.Bank.Weapons, chassis) is { } weapons) {
+			picture.Sprite.SetBitmap(Es1HercArt.Frame(weapons, record.Frame));
+		}
+	}
+
+	/// <summary>
+	/// The mount the chassis' entry's drawing order (<c>Herc_MountDrawOrder</c>, the expansion's <c>[ES1XGO 00077f2c]</c>)
+	/// names at place <paramref name="place"/>. The base game's rows are nine words, so a place past the chassis' mounts
+	/// reads the row's 0; the expansion's arrays hold the mount count's words and retail reads past them; that place reads
+	/// 0 here, and a chassis with no entry −1, engine guards.
+	/// </summary>
+	private short OrderedMount(short chassis, int place) {
+		if (Art.Entry(chassis) is not { } entry) {
 			return -1;
 		}
 
-		short[] order = Es1HercArt.MountDrawOrder[chassis];
+		short[] order = entry.MountDrawOrder;
 		return place < order.Length ? order[place] : (short)0;
 	}
 
@@ -362,6 +412,10 @@ public sealed class Es1HercDiagrams {
 	/// sprite drawn; then, while <see cref="MountHighlightShown"/> is set and <i>m</i> is the current mount, its outline;
 	/// then, on chassis 7 with <see cref="ColossusTopShown"/> set and <i>m</i> 3, the shoulder piece; each only when its
 	/// array is set.
+	/// <para>The expansion's (<c>ES1XGO 00023b30</c>) first chooses each place's picture's bitmap again
+	/// (<see cref="SetMountBitmap"/>) by the status word of the mount whose number is the place, not of <i>m</i>
+	/// (docs/es1/formats/herc-diagrams.md#the-expansions-resource-file); with <see cref="FixExpansionMountCondition"/> by
+	/// <i>m</i>'s own.</para>
 	/// </summary>
 	/// <param name="herc">The HERC.</param>
 	/// <param name="surface">The sprite surface drawn to.</param>
@@ -369,6 +423,10 @@ public sealed class Es1HercDiagrams {
 		var diagram = State(herc);
 		for (int place = 0; place < herc.Weapons.Length; place++) {
 			short mount = OrderedMount(herc.Chassis, place);
+			if (Art.IsExpansion && Element(diagram.Mounts, mount) is { } picture) {
+				SetMountBitmap(picture, herc.MountStatus(FixExpansionMountCondition ? mount : (short)place), herc.Chassis);
+			}
+
 			Element(diagram.Mounts, mount)?.Sprite.Draw(surface);
 			if (MountHighlightShown && diagram.CurrentMount != -1 && mount == diagram.CurrentMount) {
 				Element(diagram.Outlines, diagram.CurrentMount)?.Draw(surface);
@@ -418,7 +476,7 @@ public sealed class Es1HercDiagrams {
 	public void DrawDamageMarks(Es1HercRecord herc, Es1SpriteSurface surface) {
 		short chassis = herc.Chassis;
 		var bank = Art.Need(Es1HercArt.Bank.DamageMarks, chassis);
-		var marks = chassis is >= 0 and < Es1HercArt.ChassisCount ? Art.DamageMarks[chassis] : null;
+		var marks = Art.DamageMarksOf(chassis);
 		int? foot = Es1HercSquash.On ? FootLine(chassis) : null;
 		var display = surface.Display;
 		var canvas = new Es1PanelCanvas(display, Es1ShellScreens.FullScreen);

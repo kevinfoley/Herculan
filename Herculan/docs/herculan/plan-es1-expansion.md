@@ -39,6 +39,7 @@ Made with the user:
 20. **A lower-case `f` or `g` in `data\language.cfg` is read as `F` or `G`**: both programs and the flics take French or German, where retail's shell takes the language and its simulator and flics stay English ([the expansion's launcher](../es1/shell/launcher.md#the-expansions-launcher)). This engine's own, listed in `KNOWN_ISSUES_ES1.md`, the user's choice.
 21. **Any other first byte of `data\language.cfg` is passed to both programs as retail's launcher passes it**, `-` and the byte, and each program acts on it as the switch it is, as far as the port has that switch (`D` makes every mission a demo, `A` has the shell skip its intro scripts). The Settings row shows it as another letter. The user's choice.
 22. **Choosing a game language in the ES1 Settings window also switches the interface language**, as Earthsiege 2's Settings window does. The user's choice.
+23. **The expansion's mount pictures keep retail's wrong-mount condition, with a fix as a tweak.** The expansion's `Herc_DrawMounts` chooses each mount's damaged or whole picture by the condition of the mount whose number is the drawing place, not of the mount drawn there ([the expansion's resource file](../es1/formats/herc-diagrams.md#the-expansions-resource-file)). The port does the same; a tweak, off by default and recommended, reads the drawn mount's own condition. The user's choice.
 
 ## The code survey
 

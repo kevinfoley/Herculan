@@ -121,7 +121,8 @@ public sealed class Es1ArmingGlobals(Es1ShellLines lines) {
 	/// but 17; otherwise 17's line, NONE, then for the chassis' layout records of the mount from the second
 	/// on, the record's weapon when it is offered or is the selected HERC's current mount's weapon (−1 with none). With no
 	/// record nothing is available, a layout the tables lack has no records, and the list stops at its room, engine
-	/// guards.
+	/// guards. The expansion's (<c>ES1XGO 000342d0</c>) reads the layout at the index its callers give, the chassis'
+	/// <c>HercResources_ChassisIndex</c> (<c>0002c48a</c>), which <see cref="Hangar.Es1HercArt.Layout"/> looks up.
 	/// </summary>
 	/// <param name="context">The menu context.</param>
 	/// <param name="mount">The mount, or −1 for every weapon.</param>
@@ -147,7 +148,7 @@ public sealed class Es1ArmingGlobals(Es1ShellLines lines) {
 			}
 		} else {
 			Add(EmptyMount);
-			var layout = chassis is >= 0 and < Hangar.Es1HercArt.ChassisCount ? context.Data.HercDiagrams.Art.Layouts[chassis] : null;
+			var layout = context.Data.HercDiagrams.Art.Layout(chassis);
 			var records = layout != null && mount >= 0 && mount < layout.Mounts.Length ? layout.Mounts[mount].Items : [];
 			for (int record = 1; record < records.Length; record++) {
 				short weapon = records[record].Weapon;
