@@ -403,8 +403,8 @@
       "type": "function",
       "confidence": "high",
       "name": "Time_InitSimClock",
-      "description": "ES1DBSIM's Time_InitSimClock (00063e64), the same code: SimTickDelta (000c5798) and SimTickDelta2 (000c579a) = 0x100; on the first call registers the clock callback at count 1 and sets the ticks per second 000c3528 to 1000000 / Math_Q14Multiply(divisor, 0x35a1) and the ticks per 100 ms 000c352a and the two divisors to a tenth of it, so 0x100 is 100 ms.",
-      "source": "Herculan/docs/es1/simulation/projectiles.md#the-expansions-gun-rounds",
+      "description": "ES1DBSIM's Time_InitSimClock (00063e64), the same code: SimTickDelta (000c5798) and SimTickDelta2 (000c579a) = 0x100; on the first call registers the clock callback at count 1 and sets the ticks per second, SimClock_TicksPerSecond (000c352c) and 000c3528, to 1000000 / Math_Q14Multiply(divisor, 0x35a1), the ticks per 100 ms 000c352a, the two divisors and the last elapsed count to a tenth of it, so 0x100 is 100 ms, and the countdown SimClock_Countdown (000c352e) to the ticks per second.",
+      "source": "Herculan/docs/es1/simulation/fixed-point-math.md#the-expansions-clock",
       "verified": {
         "bytes": "0006b9bc+157",
         "sha1": "10b296412253",
@@ -419,12 +419,27 @@
       "confidence": "high",
       "name": "Time_ElapsedToQ8Clamped",
       "description": "(elapsed, divisor): ES1DBSIM's Time_ElapsedToQ8Clamped (00063f04), the same code: (elapsed << 8) / divisor held to 0x40-0x1c2.",
-      "source": "Herculan/docs/es1/simulation/projectiles.md#the-expansions-gun-rounds",
+      "source": "Herculan/docs/es1/simulation/fixed-point-math.md#the-expansions-clock",
       "verified": {
         "bytes": "0006ba5c+57",
         "sha1": "21242cce578c",
         "scope": "body",
         "via": "decompile"
+      }
+    },
+    {
+      "address": "0006ba98",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Time_BeginSimTick",
+      "description": "ES1DBSIM's Time_BeginSimTick (00063f40), the same code: waits until the countdown SimClock_Countdown (000c352e, read through 0006b98c) is at least 2 below SimClock_TicksPerSecond (000c352c), keeps the elapsed count in 000c57a0, sets SimTickDelta (000c5798) and SimTickDelta2 (000c579a) with Time_ElapsedToQ8Clamped (0006ba5c) over the divisors 000c579c and 000c579e, and reloads the countdown.",
+      "source": "Herculan/docs/es1/simulation/fixed-point-math.md#the-expansions-clock",
+      "verified": {
+        "bytes": "0006ba98+99",
+        "sha1": "31b1cc5eaffc",
+        "scope": "body",
+        "via": "disasm"
       }
     },
     {

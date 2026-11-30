@@ -47,6 +47,10 @@ So a frame waits for two interrupts, 8.3 to 16.7 ms after the last frame's reloa
 
 A frame drawn within two interrupts therefore advances the simulation 25 ms in 16.7 ms: at 60 frames a second the game runs half again as fast as real time ([Open](#open)). The clamp's range is 25 to 176 ms (ES2's: 31 to 220 ms), and the countdown stops at 0 after a second without a frame. The two divisors start equal, so the two deltas are equal while they stay so ([Open](#open)). A replay takes each frame's delta from the tape instead ([the tick](main-loop.md#the-tick--sim_maintick-00059700)).
 
+### The expansion's clock
+
+**The expansion's simulator keeps this clock, so it too draws at most 60 frames a second and holds the tick to 25 to 176 ms.** `ES1XDBSIM 00061020`, whose opening is `Sim_StartMission`'s, builds the timer with `0x26d3`, and `Time_InitSimClock` (`ES1XDBSIM 0006b9bc`), `Time_BeginSimTick` (`ES1XDBSIM 0006ba98`) and `Time_ElapsedToQ8Clamped` (`ES1XDBSIM 0006ba5c`) are the base game's code with the addresses moved: `SimTickDelta` is `000c5798`, `SimTickDelta2` `000c579a`, `SimClock_TicksPerSecond` `000c352c` and `SimClock_Countdown` `000c352e`.
+
 ## Rate over tick
 
 The rate-over-tick helpers differ as well. ES1's `Math_IntegrateRateOverTick` (`00063fa4`), which the bullet tick calls where ES2's `Bullet_TickUpdate` calls ES2's, reads its rate argument as an `int16` (`MOVSX` at `00063fae`), as ES2's does (`0046782c`): a caller that pushes a dword, as the missile's tick does with its type record's `+4`, has only the low word read. It multiplies the rate by `SimTickDelta` through the rounding Q8 multiply, then sign-extends the product from 16 bits before its ±0x7fff clamp, so an out-of-range product wraps where ES2's saturates. `Math_IntegrateRateOverTick2` (`00063fe0`) does the same with `SimTickDelta2`, where ES2's reads `004d3bea`.
