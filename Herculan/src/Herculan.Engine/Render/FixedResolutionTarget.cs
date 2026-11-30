@@ -4,10 +4,10 @@ using Silk.NET.OpenGL;
 namespace Herculan.Engine.Render;
 
 /// <summary>
-/// An offscreen frame of a fixed size that a host draws into instead of the window, then scales into the window as
+/// An offscreen frame of a size of its own that a host draws into instead of the window, then scales into the window as
 /// <see cref="FrameFit"/> places it, pixel for pixel with no filtering, over black. Its colour, depth and stencil buffers
 /// are the window's own formats, so whatever draws into the window can draw into it unchanged. The GL objects are made
-/// on the first <see cref="Bind"/>.
+/// on the first <see cref="Bind"/>, and made again by a <see cref="Bind"/> at another size.
 /// </summary>
 public sealed class FixedResolutionTarget : IDisposable {
 	private readonly GL _gl;
@@ -15,19 +15,24 @@ public sealed class FixedResolutionTarget : IDisposable {
 	private uint _colorBuffer;
 	private uint _depthStencilBuffer;
 
-	public FixedResolutionTarget(GL gl, Vector2D<int> size) {
+	public FixedResolutionTarget(GL gl) {
 		_gl = gl;
-		Size = size;
 	}
 
-	/// <summary>The size the frame is drawn at, in pixels.</summary>
-	public Vector2D<int> Size { get; }
+	/// <summary>The size the frame was last bound at, in pixels.</summary>
+	public Vector2D<int> Size { get; private set; }
 
 	/// <summary>
-	/// Binds the frame for drawing, clears it to black with depth and stencil cleared too, and sets the viewport to the
-	/// whole of it, with the scissor test off.
+	/// Binds the frame for drawing at <paramref name="size"/>, clears it to black with depth and stencil cleared too, and
+	/// sets the viewport to the whole of it, with the scissor test off.
 	/// </summary>
-	public void Bind() {
+	/// <param name="size">The size the frame is drawn at, in pixels, each side at least 1.</param>
+	public void Bind(Vector2D<int> size) {
+		if (size != Size) {
+			Dispose();
+			Size = size;
+		}
+
 		Create();
 		_gl.BindFramebuffer(FramebufferTarget.Framebuffer, _framebuffer);
 		_gl.Disable(EnableCap.ScissorTest);

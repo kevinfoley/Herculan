@@ -11,7 +11,7 @@ namespace Herculan.Engine.Tests;
 /// The frame loop's pacing (docs/es1/simulation/fixed-point-math.md#the-tick-length--time_beginsimtick-00063f40,
 /// docs/es1/simulation/cockpit-views.md#cockpitview_processviewcommand-000226f0): a tick every three PC timer
 /// interrupts (the engine's departure, plan decision 2), and the frame's end held to the retraces of a 70 Hz monitor,
-/// on the clock and on constructed views whose canvas origins are the retail <c>.VUE</c> files'.
+/// at the "Frame rate" setting's 40, on the clock and on constructed views whose canvas origins are the retail <c>.VUE</c> files'.
 /// </summary>
 public class Es1FramePacingTests {
 	private const long Second = TimeSpan.TicksPerSecond;
@@ -176,7 +176,7 @@ public class Es1FramePacingTests {
 
 	/// <summary>A simulation clock as the frame loop's pacer, keeping each tick's <c>SimTickDelta</c>.</summary>
 	private sealed class ClockPacer : IEs1FramePacer {
-		private readonly Es1SimClock _clock = new();
+		private readonly Es1SimClock _clock = new(Es1SimClockTests.FortyFps);
 
 		public List<short> Deltas { get; } = [];
 
@@ -194,7 +194,7 @@ public class Es1FramePacingTests {
 
 	/// <summary>A simulation clock as the pacer, whose first tick never ends: a loop that waits for a retrace each pass, counting its passes.</summary>
 	private sealed class RetraceLoopPacer : IEs1FramePacer {
-		private readonly Es1SimClock _clock = new();
+		private readonly Es1SimClock _clock = new(Es1SimClockTests.FortyFps);
 
 		public int Passes { get; private set; }
 

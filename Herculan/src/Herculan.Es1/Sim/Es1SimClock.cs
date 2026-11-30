@@ -13,19 +13,35 @@ namespace Herculan.Es1.Sim;
 /// hardware's is 120.05), carrying the fraction of an interrupt to the next host frame, and steps the countdown by
 /// each as <c>Time_SimClockTimerTick</c> (<c>00063e3c</c>) does.</para>
 ///
-/// <para><b>Not retail:</b> a tick is due once <see cref="InterruptsPerTick"/>, three, interrupts have passed since the
-/// last reload, where <c>Time_BeginSimTick</c> spins while the countdown is above <see cref="TicksPerSecond"/> − 2, a
-/// wait of two. Retail's floor counts a two-interrupt frame as 25 ms, so on a machine that keeps up it plays at 1.5
-/// times real time (the frame's retrace wait, ported, ends before the second interrupt there); three interrupts are
-/// 25 ms, so the game plays in real time as on the hardware of its day. The user's choice,
-/// docs/herculan/plan-es1-first-mission.md#decisions, decision 2; listed in <c>KNOWN_ISSUES_ES1.md</c>.</para>
+/// <para><b>Not retail:</b> a tick is due once <see cref="InterruptsPerTick"/> interrupts have passed since the last
+/// reload, where <c>Time_BeginSimTick</c> spins while the countdown is above <see cref="TicksPerSecond"/> − 2, a wait of
+/// two. Retail's floor counts a two-interrupt frame as 25 ms, so on a machine that keeps up it plays at 1.5 times real
+/// time (the frame's retrace wait, ported, ends before the second interrupt there); a wait of at least three, 25 ms,
+/// plays the game in real time as on the hardware of its day. The user's choice,
+/// docs/herculan/plan-es1-first-mission.md#decisions, decision 2; listed in <c>KNOWN_ISSUES_ES1.md</c>. The wait is
+/// 120 / the frame rate the "Frame rate" setting chooses (<see cref="Settings.Es1TweakSettingDefinitions.FrameRate"/>),
+/// so the game runs at that rate, a slower PC's frame of the day, from the next tick after the setting changes.</para>
 /// </summary>
 public sealed class Es1SimClock {
 	/// <summary>The divisor <c>Sim_StartMission</c> builds the timer with, <c>DVTimer_Ctor(0, 0x26d3)</c> (docs/es1/simulation/timer.md#the-rate).</summary>
 	public const ushort TimerDivisor = 0x26d3;
 
-	/// <summary>The interrupts a tick waits for since the last reload: this engine's three, where retail waits for two (see the class summary).</summary>
-	public const int InterruptsPerTick = 3;
+	/// <summary>
+	/// The interrupts a tick waits for since the last reload as the "Frame rate" setting chooses them,
+	/// <see cref="InterruptsPerSecond"/> / the rate, where retail waits for two (see the class summary).
+	/// </summary>
+	public static int SettingInterruptsPerTick =>
+		InterruptsPerSecond / Engine.Settings.TweakSettings.Current.GetChoiceValue(Settings.Es1TweakSettingDefinitions.FrameRate);
+
+	/// <summary>
+	/// The interrupts a tick of this clock waits for since the last reload: the count it was built with, or with none
+	/// <see cref="SettingInterruptsPerTick"/>, read on each call so a change of the setting mid-mission holds from the next
+	/// tick.
+	/// </summary>
+	public int InterruptsPerTick => _interruptsPerTick ?? SettingInterruptsPerTick;
+
+	/// <summary>The count the clock was built with; null to follow the setting.</summary>
+	private readonly int? _interruptsPerTick;
 
 	/// <summary><c>Time_ElapsedToQ8Clamped</c>'s floor and ceiling.</summary>
 	private const short MinimumDelta = 0x40, MaximumDelta = 0x1c2;
@@ -47,7 +63,9 @@ public sealed class Es1SimClock {
 	/// (<c>1000000 / Math_Q14Multiply(divisor, 0x35a1)</c>, 120), the two units and <see cref="ElapsedInterrupts"/> a
 	/// tenth of it, 12, and the countdown at <see cref="TicksPerSecond"/>.
 	/// </summary>
-	public Es1SimClock() {
+	/// <param name="interruptsPerTick">The interrupts every tick waits for; null to follow <see cref="SettingInterruptsPerTick"/>.</param>
+	public Es1SimClock(int? interruptsPerTick = null) {
+		_interruptsPerTick = interruptsPerTick;
 		TickDelta = 0x100;
 		TickDelta2 = 0x100;
 		TicksPerSecond = InterruptsPerSecond;
@@ -77,6 +95,12 @@ public sealed class Es1SimClock {
 	/// <summary><c>SimTickDelta</c> (<c>000bdbd0</c>): the last tick's length, Q8 with 1.0 = 100 ms, held to <c>0x40</c>–<c>0x1c2</c>.</summary>
 	public short TickDelta { get; private set; }
 
+	/// <summary>
+	/// <b>This engine's own:</b> every tick's <see cref="TickDelta"/> summed since the clock was built, this tick's included
+	/// once it is due or its recorded delta is set, which <see cref="Es1GameplayRate"/> scales a step by.
+	/// </summary>
+	public long TickTime { get; private set; }
+
 	/// <summary><c>SimTickDelta2</c> (<c>000bdbd2</c>): <see cref="TickDelta"/> over the second unit, equal to it while the two units are.</summary>
 	public short TickDelta2 { get; private set; }
 
@@ -99,6 +123,7 @@ public sealed class Es1SimClock {
 		TickDelta = ElapsedToQ8Clamped(ElapsedInterrupts, _unit);
 		TickDelta2 = ElapsedToQ8Clamped(ElapsedInterrupts, _unit2);
 		_countdown = TicksPerSecond;
+		TickTime += TickDelta;
 		return true;
 	}
 
@@ -106,8 +131,13 @@ public sealed class Es1SimClock {
 	/// <c>Sim_MainTick</c>'s store during playback, <c>SimTickDelta</c> = the input block's <c>+0x29</c>, the frame's
 	/// recorded delta (docs/es1/simulation/main-loop.md#the-tick--sim_maintick-00059700). <see cref="TickDelta2"/> is
 	/// not written: <c>Time_BeginSimTick</c>, its one writer after <c>Time_InitSimClock</c>, does not run while a tape plays.
+	/// The delta is added to <see cref="TickTime"/>.
 	/// </summary>
-	public void SetRecordedTickDelta(short delta) => TickDelta = delta;
+	/// <param name="delta">The recorded delta.</param>
+	public void SetRecordedTickDelta(short delta) {
+		TickDelta = delta;
+		TickTime += delta;
+	}
 
 	/// <summary>
 	/// Counts the interrupts in <paramref name="elapsed"/> as <see cref="AdvanceHostFrame"/> does, running the countdown

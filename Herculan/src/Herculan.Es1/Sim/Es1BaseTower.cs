@@ -122,7 +122,7 @@ public static class Es1BaseTower {
 			}
 		}
 
-		var error = AimTurret(tower, point);
+		var error = AimTurret(tower, point, globals.Clock);
 		var clock = globals.Clock;
 		if (clock.CountdownTimerTick(ref tower.FiringWindowCountdown) == 0) {
 			tower.FiringWindowOpen = !tower.FiringWindowOpen;
@@ -162,13 +162,16 @@ public static class Es1BaseTower {
 	/// to <see cref="MinAngle"/>–<see cref="MaxAngle"/>, the upper stop tested first, and the thread of the axis seeked in
 	/// sequence <i>axis</i> to the angle. Then <see cref="Es1Base.ApplyRootMotionIfEnabled"/> with
 	/// <see cref="Es1Base.RootMotionTime"/>, which re-poses the nodes. Answers the error, <c>BaseTurret_AimError</c>
-	/// (<c>000aee00</c>). The rates and their limit are raw per-tick steps, as retail takes them. Retail inverts a missing
+	/// (<c>000aee00</c>). The rates and their limit are raw per-tick steps, as retail takes them, unless the
+	/// "Framerate-independent gameplay" setting scales the limit, the rate added to the angle and the root-motion time by
+	/// the tick (<see cref="Es1GameplayRate.Step"/>). Retail inverts a missing
 	/// part's node read from address 0; the tower's frame alone is taken here, as in <see cref="FirePair"/>, an engine
 	/// guard. The first-use byte <c>000aedfc</c> it sets, and does not read, is not kept.
 	/// </summary>
 	/// <param name="tower">The armed tower.</param>
 	/// <param name="point">The point aimed at.</param>
-	public static (short X, short Y, short Z) AimTurret(Es1Base tower, Vec3i point) {
+	/// <param name="clock">The simulation clock.</param>
+	public static (short X, short Y, short Z) AimTurret(Es1Base tower, Vec3i point, Es1SimClock clock) {
 		var inTower = tower.Frame.Inverted().TransformPoint(point.X, point.Y, point.Z);
 		var node = tower.PartNodeTransform(TurretPart) ?? Transform3.Identity;
 		var local = node.Inverted().TransformPoint(inTower.X, inTower.Y, inTower.Z);
@@ -180,14 +183,14 @@ public static class Es1BaseTower {
 			short magnitude = input == short.MinValue ? short.MaxValue : Math.Abs(input);
 			short step = (short)SimMath.Q8MultiplyRounded(input, magnitude);
 			short demand = (short)SimMath.Q8MultiplyRounded(Gain[axis], step);
-			SimMath.RateLimitedMoveToward(ref tower.TurretRate[axis], demand, RateLimit[axis]);
-			short next = (short)(tower.TurretAngle[axis] + tower.TurretRate[axis]);
+			SimMath.RateLimitedMoveToward(ref tower.TurretRate[axis], demand, Es1GameplayRate.Step(RateLimit[axis], clock));
+			short next = (short)(tower.TurretAngle[axis] + Es1GameplayRate.Step(tower.TurretRate[axis], clock));
 			short angle = next >= MaxAngle[axis] ? MaxAngle[axis] : next <= MinAngle[axis] ? MinAngle[axis] : next;
 			tower.TurretAngle[axis] = angle;
 			Es1Turret.Seek(tower.Threads[axis], (short)axis, angle);
 		}
 
-		tower.ApplyRootMotionIfEnabled(Es1Base.RootMotionTime);
+		tower.ApplyRootMotionIfEnabled(Es1GameplayRate.Step(Es1Base.RootMotionTime, clock));
 		return error;
 
 		// The error shifted right and held to the axis' full deflection either way.

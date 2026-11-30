@@ -82,7 +82,7 @@ sealed class SimulatorInput : ISimulatorInput {
 			Mouse = input.Mice[0];
 
 			// The pointer reports window-client pixels while the cockpit is placed in pixels of the mission's
-			// frame, which differ on a high-DPI display and at 640x480 (the high-resolution tweak off). Rescaling
+			// frame, which differ on a high-DPI display and wherever the frame is scaled into the window (FrameFit.Limited). Rescaling
 			// here is the same correction the original makes for the same reason — Mouse_RecomputeScale (0048078c)
 			// converts client coordinates into the game's own space before any listener sees them (§2).
 			void Queue(IMouse m, CockpitMouseButtons buttons) {

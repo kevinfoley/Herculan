@@ -86,6 +86,8 @@ whole set. `--code` adds the doc paths named in C# doc comments.
 Handoff docs (`docs/herculan/handoff-*.md`) are exempt: ephemeral scratchpads, never authoritative for
 status. Drain them into topic docs and delete what you moved.
 
+**NEVER INCLUDE HANDOFF FILES IN COMMITS.** They stay untracked; stage by name and check `git diff --cached --name-only` for `handoff-` before every commit.
+
 ## Doc comments
 
 XMLDoc comments should be formatted according to standard conventions. This means, for example, having

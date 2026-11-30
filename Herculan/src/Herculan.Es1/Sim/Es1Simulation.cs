@@ -64,6 +64,7 @@ public sealed class Es1Simulation {
 		ViewChain = viewChain ?? new Es1ViewChain(localPlayer, null);
 		Input = input;
 		input.PlayerThrottle = () => localPlayer.Throttle;
+		input.Clock = globals.Clock;
 		// The electro-optical hold's two globals, which the player's weapon manager reads and writes.
 		if (localPlayer.Mounts != null) {
 			localPlayer.Mounts.ChainHold = input.Controls;

@@ -16,8 +16,8 @@ namespace Herculan.Es1.View;
 /// scale <i>k</i> <see cref="Fit"/> picks, so the projection computed in the screen's own pixels keeps its shape.
 ///
 /// <para>Built on a view manager with a canvas (<see cref="Es1ViewManager.Canvas"/>), it holds the canvas's world layer
-/// too, at the same scale, and under the "High resolution widescreen" tweak shows a window wider than 4:3 the canvas
-/// around the screen (plan decision 30, <see cref="Es1CanvasLayout"/>).</para>
+/// too, at the same scale, and under the widescreen aspect ratio shows a window wider than 4:3 the canvas around the
+/// screen (plan decision 30, <see cref="Es1CanvasLayout"/>).</para>
 /// </summary>
 public sealed class Es1ScreenPresenter : IDisposable {
 	/// <summary>The shape the screen is shown at.</summary>
@@ -73,9 +73,9 @@ public sealed class Es1ScreenPresenter : IDisposable {
 	/// <summary>
 	/// The world layer's pixels to one of the screen's, each way, for the <see cref="WorldPass"/>, <see cref="ViewPass"/>
 	/// or <see cref="WorldPick"/> under way (<see cref="IndexedWorldSurface.Scale"/>): what the pass widens line polys
-	/// and points to (<see cref="SceneRenderer.LinePolyPixels"/>), so a gun round covers one screen pixel's worth of the
-	/// layer under the "High resolution widescreen" tweak as it covers one screen pixel in retail. That widening is this
-	/// engine's, part of the tweak; retail draws at one pixel per screen pixel and has nothing to widen.
+	/// and points to (<see cref="SceneRenderer.LinePolyPixels"/>), so a gun round covers one screen pixel's worth of a
+	/// layer drawn above the screen's resolution as it covers one screen pixel in retail. That widening is this engine's;
+	/// retail draws at one pixel per screen pixel and has nothing to widen.
 	/// </summary>
 	public int PassScale { get; private set; } = 1;
 
@@ -196,32 +196,31 @@ public sealed class Es1ScreenPresenter : IDisposable {
 	}
 
 	/// <summary>
-	/// Sets the world layers' scale for a window of <paramref name="windowSize"/>: under the "High resolution widescreen"
-	/// tweak (<see cref="TweakSettingDefinitions.HighResolutionWidescreen"/>) the least whole scale that fills the 4:3
-	/// rect's height, and with it off 1, the world in the 320 × 200 screen's own pixels as retail rasterizes it. Every
-	/// world pass takes the layer's scale, the NAV MAP's, the missile camera's and the Heads-Down Display map's
-	/// (plan decisions 17 and 19) as well as view 0's. Read on every <see cref="Present"/>, so the tweak takes effect on
-	/// the frame it is set.
+	/// Sets the world layers' scale for a window of <paramref name="windowSize"/>: the least whole scale that fills the
+	/// 4:3 rect's height, unless the maximum height tweak (<see cref="Settings.Es1TweakSettingDefinitions.MaximumHeight"/>)
+	/// is below that rect's height, when it is that height over 200 rounded down, at least 1. At the game's own 200 rows
+	/// that is 1, the world in the 320 × 200 screen's own pixels as retail rasterizes it. Every world pass takes the
+	/// layer's scale, the NAV MAP's, the missile camera's and the Heads-Down Display map's (plan decisions 17 and 19) as
+	/// well as view 0's. Read on every <see cref="Present"/>, so the tweak takes effect on the frame it is set.
 	/// </summary>
+	/// <param name="windowSize">The window's framebuffer size.</param>
 	public void Fit(Vector2D<int> windowSize) {
-		int scale = 1;
-		if (Wide) {
-			var (_, _, _, height) = new FrameFit(DisplayFrame, windowSize).Placement;
-			scale = (height + Es1VideoMemory.PageHeight - 1) / Es1VideoMemory.PageHeight;
-		}
-
+		var (_, _, _, height) = new FrameFit(DisplayFrame, windowSize).Placement;
+		int scale = TweakSettingDefinitions.HeightLimit(Settings.Es1TweakSettingDefinitions.MaximumHeight) is { } limit && limit < height
+			? limit / Es1VideoMemory.PageHeight
+			: (height + Es1VideoMemory.PageHeight - 1) / Es1VideoMemory.PageHeight;
+		scale = Math.Max(scale, 1);
 		_surface.SetScale(scale);
 		_canvasSurface?.SetScale(scale);
 	}
 
-	private static bool Wide => TweakSettings.Current.GetSettingValue(TweakSettingDefinitions.HighResolutionWidescreen);
-
 	/// <summary>
 	/// The canvas's layout in a window of <paramref name="windowSize"/> (<see cref="Es1CanvasLayout"/>) when it shows one:
-	/// under the tweak, with a canvas, in a window wider than 4:3; null otherwise.
+	/// under the widescreen aspect ratio (<see cref="TweakSettingDefinitions.AspectRatio"/>), with a canvas, in a window
+	/// wider than 4:3; null otherwise.
 	/// </summary>
 	private Es1CanvasLayout? CanvasLayout(Vector2D<int> windowSize) {
-		if (_views == null || !Wide) {
+		if (_views == null || !TweakSettingDefinitions.Widescreen) {
 			return null;
 		}
 

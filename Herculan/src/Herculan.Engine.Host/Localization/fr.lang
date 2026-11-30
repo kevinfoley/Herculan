@@ -41,8 +41,16 @@ tweak.change_pbw_beam_hue.display_name  Changer la teinte PBW
 tweak.change_pbw_beam_hue.description   Dans le jeu original, les rayons du PBW et du PBW2 utilisent la même texture que les lasers, ce qui les rend impossibles à distinguer. Cet ajustement modifie la teinte du PBW et du PBW2 pour plus de clarté, d'après les couleurs de Metaltech: Earthsiege.
 tweak.per_pixel_depth_sorting.display_name  Profondeur par pixel
 tweak.per_pixel_depth_sorting.description   Dessine la vue 3D avec un test de profondeur à chaque pixel, de sorte que là où deux éléments se chevauchent, le plus proche est visible. Le jeu original peint le sol morceau par morceau, du plus lointain au plus proche, et chaque objet en entier par-dessus tout ce qui a été peint avant, si bien qu'un impact sur un bâtiment apparaît entier devant le bâtiment ou pas du tout, jamais à moitié dedans.
-tweak.high_resolution_widescreen.display_name  Rendu haute résolution panoramique
-tweak.high_resolution_widescreen.description   Activé, le jeu est rendu à la résolution et aux proportions de la fenêtre. Désactivé, le jeu est rendu en 640x480. L'interface hors mission est toujours en 640x480.
+tweak.aspect_ratio.display_name  Format d'image
+tweak.aspect_ratio.description  La forme dans laquelle une mission est rendue. Original la rend en 4:3, avec des bandes sur les côtés d'une fenêtre plus large ; panoramique la rend aux proportions de la fenêtre et en montre davantage sur les côtés. Les écrans hors mission sont toujours en 4:3.
+tweak.aspect_ratio.vanilla  Original (4:3)
+tweak.aspect_ratio.widescreen  Panoramique
+tweak.maximum_height.display_name  Résolution maximale
+tweak.maximum_height.description  Le nombre maximal de lignes de pixels auxquelles une mission est rendue. Un réglage plus bas rend une grande fenêtre à une résolution plus basse, puis agrandit l'image pour remplir la fenêtre. Original est la résolution propre du jeu ; la hauteur de l'écran ne fixe aucune limite.
+tweak.maximum_height.rows  {0}p
+tweak.maximum_height.vanilla  {0}p (original)
+tweak.maximum_height.monitor  {0}p (écran)
+tweak.maximum_height.monitor_unknown  Écran
 tweak.smoother_turret_movement.display_name   Mouvement de tourelle plus fluide
 tweak.smoother_turret_movement.description     Fluidifie la rotation de la tourelle lors de la visée au joystick ou avec une autre commande analogique. Le jeu original arrondit la valeur de rotation, ce qui provoque des saccades aux faibles vitesses de visée.
 tweak.mouse_external_view.display_name         Vue extérieure à la souris
@@ -105,11 +113,27 @@ tweak.es1_mute_sfx_while_paused.display_name  Couper les effets sonores en pause
 tweak.es1_mute_sfx_while_paused.description  Earthsiege a plusieurs courts effets sonores en boucle qui peuvent être très agaçants pendant la pause ; activez ceci s'ils vous rendent fou. La musique n'est pas affectée.
 tweak.es1_no_free_repair_level.display_name  Pas de réparation gratuite
 tweak.es1_no_free_repair_level.description  Sur l'écran SYSTEM REPAIR, PROCEED ne garde que les réparations payées avec + et −. Le jeu original répare l'élément jusqu'au niveau qu'affiche la liste STATUS, qui après un + est un niveau de plus que ce que vous avez payé.
-tweak.es1_real_time_round_life.display_name  Portée complète des canons
-tweak.es1_real_time_round_life.description  Les obus des ATC20, ATC35, ATC50 et EMP vont aussi loin quelle que soit la fréquence d'images : environ 510 m pour un autocanon et 360 m pour un EMP. Le jeu original compte le vol d'un obus en images, donc sur un ordinateur rapide ses obus s'arrêtent trop tôt. Un obus d'autocanon s'y arrête après environ 130 m, et un obus d'EMP après 90 m.
 tweak.es1_unnecessary_with_expansion  Cet ajustement n'est pas nécessaire quand l'extension est installée.
+tweak.choice.fps  {0} FPS
+tweak.es1_frame_rate.display_name  Fréquence d'images
+tweak.es1_frame_rate.description  La fréquence d'images à laquelle le jeu tourne. Le jeu original tournait aussi vite que l'ordinateur le permettait, et plusieurs choses y dépendent de la fréquence d'images : la portée des armes, la vitesse à laquelle les HERC tournent et accélèrent, la vitesse de recharge des boucliers et des armes à énergie, et la vitesse à laquelle les tourelles des bases suivent leur cible.
+tweak.es1_weapon_range.display_name  Portée des armes
+tweak.es1_weapon_range.description  La distance que parcourent les obus des canons automatiques et des EMP, ainsi que les missiles. Dans le jeu original, cette distance dépend de la fréquence d'images ; l'extension fait voler les obus des canons automatiques et des EMP aussi loin qu'à 10 FPS, quelle que soit la fréquence d'images.
+tweak.es1_weapon_range.frame_rate  Suivre la fréquence d'images (original)
+tweak.es1_weapon_range.expansion  Extension
+tweak.es1_weapon_range.pinned  Comme à {0} FPS
+tweak.es1_weapon_range.explanation  De nombreuses mécaniques de Metaltech: Earthsiege dépendent de la fréquence d'images. Cela inclut la distance parcourue par les projectiles, la rotation et l'accélération des HERC, la vitesse de recharge des boucliers et des armes, et la vitesse de déplacement des volants. À des fréquences d'images plus élevées, les projectiles vont moins loin, mais les déplacements et la recharge sont plus rapides. Comme toutes ces mécaniques variaient avec la fréquence d'images, et que celle-ci pouvait changer d'un ordinateur à l'autre à l'époque du DOS, il est impossible de dire avec certitude quelle valeur les développeurs avaient voulue à l'origine. L'extension d'ES1 rend la distance parcourue par les projectiles des ATC et des EMP indépendante de la fréquence d'images, mais allonge tellement la portée de ces armes que cela change le jeu et rend certaines missions de campagne pratiquement impossibles. Selon moi, 25 FPS est la valeur la plus proche des vitesses voulues par les concepteurs, car c'est la fréquence d'images maximale choisie dans ES2, et elle semble offrir un bon compromis pour la portée des projectiles. 24 FPS est proposé à la place, car cette valeur tombe juste dans les calculs de temps d'ES1. Si vous n'êtes pas d'accord avec la valeur par défaut, vous pouvez ajuster ces réglages pour équilibrer la portée des projectiles de la manière qui vous semble la plus appropriée.
+tweak.es1_weapon_range.table.pinned  Portées comme à
+tweak.es1_weapon_range.table.autocannon  Canon automatique
+tweak.es1_weapon_range.table.emp  EMP
+tweak.es1_weapon_range.table.missile  Missile
+tweak.es1_weapon_range.table.follows  Suit la fréquence d'images
+tweak.es1_gameplay_rate.display_name  Jeu indépendant de la fréquence d'images
+tweak.es1_gameplay_rate.description  La vitesse à laquelle les HERC mettent les gaz, accélèrent et tournent, à laquelle les boucliers et les armes à énergie se rechargent, et à laquelle tournent les tourelles et les radars des bases. Dans le jeu original, tout cela s'accélère avec la fréquence d'images ; réglé sur une fréquence d'images, cela se déroule comme à cette fréquence, quelle que soit la fréquence d'images. La portée des armes a son propre réglage, et les volants le réglage « Vitesse des volants d'Earthsiege 2 ».
+tweak.es1_gameplay_rate.frame_rate  Suivre la fréquence d'images (original)
+tweak.es1_gameplay_rate.pinned  Comme à {0} FPS
 tweak.es1_es2_flyer_speed.display_name  Vitesse des volants d'Earthsiege 2
-tweak.es1_es2_flyer_speed.description  Les volants volent et virent à peu près au rythme qu'ils ont dans Earthsiege 2, environ 150 m par seconde, quelle que soit la fréquence d'images. Le jeu original déplace et tourne un volant d'autant à chaque image, donc plus le jeu tourne vite, plus ses volants volent et virent vite. À la fréquence d'images de HERCULAN, ils voleraient à environ 240 m par seconde.
+tweak.es1_es2_flyer_speed.description  Les volants volent et virent à peu près au rythme qu'ils ont dans Earthsiege 2, environ 150 m par seconde, quelle que soit la fréquence d'images. Le jeu original déplace et tourne un volant d'autant à chaque image, donc plus le jeu tourne vite, plus ses volants volent et virent vite. Sans cet ajustement, leur vitesse suit le réglage Fréquence d'images : environ 144 m par seconde à 24 FPS et 240 m à 40.
 tweak.es1_drop_disabled_order_target.display_name  L'escouade cesse de tirer sur les HERC neutralisés
 tweak.es1_drop_disabled_order_target.description  Vos coéquipiers et les autres HERC alliés passent à autre chose dès qu'un HERC du groupe ennemi visé par leurs ordres est neutralisé, comme dans Earthsiege 2. Dans le jeu original, ils continuent de tirer sur un HERC neutralisé de ce groupe jusqu'à sa destruction.
 tweak.es1_wingman_takes_lead.display_name  Le second prend la tête
@@ -129,10 +153,12 @@ tweaks.category.cosmetic       Cosmétique
 tweaks.category.ai             IA
 tweaks.category.functional     Fonctionnel
 tweaks.category.input          Commandes
+tweaks.category.balance        Préférences/Équilibrage
 tweaks.none                    Aucun
 tweaks.defaults                Par défaut
 tweaks.recommended             Recommandés
 tweaks.all                     Tous
+tweaks.explain                 De quoi s'agit-il ?
 a11y.title                     Accessibilité
 a11y.category.motor            Motricité
 a11y.category.cognitive        Cognition

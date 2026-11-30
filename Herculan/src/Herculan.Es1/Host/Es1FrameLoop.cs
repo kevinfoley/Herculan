@@ -49,7 +49,7 @@ internal interface IEs1FramePacer {
 /// without this a host frame that draws slower than the monitor would resume the work once for every retrace its own
 /// draws took, each resume another draw, and the next host frame longer still: the preferences panel, which draws a frame
 /// every retrace (<see cref="Panels.Es1PreferencesRaise"/>), would sink to a few frames a second wherever one draw takes
-/// longer than a retrace, as under the "High resolution widescreen" tweak. A host that keeps up is untouched: a 60 Hz host
+/// longer than a retrace, as a world drawn well above the screen's resolution can. A host that keeps up is untouched: a 60 Hz host
 /// still meets all 70 retraces a second.</para>
 /// <para>The tick stands waiting the same way inside a panel's loop, which retail runs within <c>Sim_MainTick</c> (plan
 /// decision 11, <see cref="Es1Wait"/>): a pass of the loop that waits for no retrace ends with the next host frame, and

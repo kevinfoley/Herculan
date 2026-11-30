@@ -169,7 +169,7 @@ public class Es1ViewChangeTests {
 	/// </summary>
 	[Fact]
 	public void TheTickAfterAHeldFrameMeasuresTheHold() {
-		var clock = new Es1SimClock();
+		var clock = new Es1SimClock(Es1SimClockTests.FortyFps);
 		Assert.True(clock.AdvanceHostFrame(TimeSpan.FromMilliseconds(25)));
 
 		clock.Hold(TimeSpan.FromSeconds(42.0 / Es1FrameLoop.RetracesPerSecond));

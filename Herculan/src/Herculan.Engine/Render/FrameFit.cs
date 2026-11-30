@@ -13,6 +13,28 @@ public readonly record struct FrameFit(Vector2D<int> Frame, Vector2D<int> Window
 	/// <summary>A frame drawn at the window's own size, filling it.</summary>
 	public static FrameFit Whole(Vector2D<int> window) => new(window, window);
 
+	/// <summary>
+	/// The largest frame of <paramref name="shape"/>'s shape the window holds, drawn no taller than
+	/// <paramref name="maximumHeight"/> rows and scaled up to that place. A frame of the window's own shape and no limit
+	/// fills it unscaled, as does any frame in a window with no area.
+	/// </summary>
+	/// <param name="shape">A size of the shape the frame is drawn at; the window's own size for the window's shape.</param>
+	/// <param name="window">The window's framebuffer size.</param>
+	/// <param name="maximumHeight">The most rows the frame is drawn at; null for no limit.</param>
+	public static FrameFit Limited(Vector2D<int> shape, Vector2D<int> window, int? maximumHeight) {
+		var (_, _, width, height) = new FrameFit(shape, window).Placement;
+		if (width <= 0 || height <= 0) {
+			return Whole(window);
+		}
+
+		if (maximumHeight is { } limit && height > limit) {
+			width = Math.Max(1, (int)MathF.Round(width * limit / (float)height));
+			height = limit;
+		}
+
+		return new FrameFit(new Vector2D<int>(width, height), window);
+	}
+
 	/// <summary>Whether the frame is drawn at a size other than the window's, and so has to be scaled into it.</summary>
 	public bool Scaled => Frame != Window;
 

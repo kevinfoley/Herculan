@@ -83,8 +83,9 @@ internal static class TextReport {
 	}
 
 	public static void Flag(TextWriter o, RetailData data, FlagQueryResult result) {
+		string row = result.Es1 ? "row " : "row #";
 		o.WriteLine($"Campaign flag {result.Flag} across {result.MissionsSearched} missions: " +
-			$"{result.Tests.Count} tests, {result.Writes.Count} writes.");
+			$"{result.Tests.Count} tests, " + (result.Es1 ? $"{result.TextChoices.Count} text choices, " : "") + $"{result.Writes.Count} writes.");
 
 		o.WriteLine();
 		o.WriteLine("Tested by");
@@ -93,10 +94,25 @@ internal static class TextReport {
 		}
 
 		foreach (var t in result.Tests) {
-			o.WriteLine($"  {t.Mission,-9} cond {t.ConditionGuid} (row #1 #{t.Index}): {t.Chain}");
+			o.WriteLine($"  {t.Mission,-9} cond {t.ConditionGuid} ({row}1 #{t.Index}): {t.Chain}");
 			o.WriteLine(t.Gates.Count == 0
 				? "            gates nothing"
 				: "            gates " + string.Join(", ", t.Gates.Select(g => g.Label)));
+		}
+
+		if (result.Es1) {
+			o.WriteLine();
+			o.WriteLine("Picks text in");
+			if (result.TextChoices.Count == 0) {
+				o.WriteLine("  nothing");
+			}
+
+			foreach (var c in result.TextChoices) {
+				o.WriteLine($"  {c.Mission,-9} .ENG {c.Block}, piece {c.Piece}");
+				foreach (string option in c.Options) {
+					o.WriteLine($"            {option}");
+				}
+			}
 		}
 
 		o.WriteLine();
@@ -107,7 +123,7 @@ internal static class TextReport {
 
 		foreach (var w in result.Writes) {
 			string condition = w.Condition == null ? "" : $" [{w.Condition}]";
-			o.WriteLine($"  {w.Mission,-9} row #{w.Row} {w.Subject}: {w.Effect}{condition}");
+			o.WriteLine($"  {w.Mission,-9} {row}{w.Row} {w.Subject}: {w.Effect}{condition}");
 		}
 	}
 

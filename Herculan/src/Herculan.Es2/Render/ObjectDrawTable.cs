@@ -195,7 +195,7 @@ public sealed class ObjectDrawTable {
 	///
 	/// <para>With a view-sphere test, a structure filed under a cell the draw does not reach is drawn anyway
 	/// when its shape radius about its position reaches into the view, and is then held to the same ridden-camera and
-	/// draw-distance tests as one the walk reached. This is the widescreen tweak's, not the original's: retail draws
+	/// draw-distance tests as one the walk reached. This is the widescreen aspect ratio's, not the original's: retail draws
 	/// nothing filed under a cell its walk misses, so a large building whose centre lies past the walk's margin vanishes
 	/// whole while part of it is on screen (docs/retail/rendering/terrain-drawing.md, "The visible region" and "What is
 	/// filed where"). Null is retail.</para>

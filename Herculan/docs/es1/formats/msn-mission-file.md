@@ -158,9 +158,9 @@ After the rows the mode overrides some of the words:
 | `0x06` | type, exported |
 | `0x08` | verb, exported |
 | `0x0a`–`0x19` | eight trigger-area refs (row 6), resolved |
-| `0x1a`, `0x1c` | two words, exported, unset `-1` |
+| `0x1a`, `0x1c` | the action's (flag, operation) pair, exported, unset `-1`: the simulator adds 1 to the flag for operation 6 and sets it to 0 for 5 when the action fires ([actions](../simulation/mission-groups.md#actions)) |
 
-ES2's pair count, its other nine (counter, operation) pairs, text refs, message and target have no place. In `B0_C2_60.MSN` four actions hold 37–40 at `0x1a` and 6 at `0x1c` ([Open](#open)).
+ES2's pair count, its other nine (counter, operation) pairs, text refs, message and target have no place. In `B0_C2_60.MSN` four actions hold 37–40 at `0x1a` and 6 at `0x1c`. What the missions do with the flags is [campaign continuity](../campaign-continuity.md)'s.
 
 ### Mechs
 

@@ -29,7 +29,9 @@ public sealed class TweakSettings : SettingsFile<TweakSettingDefinition<bool>> {
 	/// </summary>
 	/// <param name="gameSettings">The game's settings.</param>
 	/// <param name="fileName">The settings file's name.</param>
-	public TweakSettings(IReadOnlyList<TweakSettingDefinition<bool>> gameSettings, string fileName)
-		: base([.. TweakSettingDefinitions.All, .. gameSettings], fileName) {
+	/// <param name="gameChoices">The game's choice settings, which the Tweaks menu shows above its checkboxes; none when null.</param>
+	public TweakSettings(IReadOnlyList<TweakSettingDefinition<bool>> gameSettings, string fileName,
+			IReadOnlyList<TweakChoiceDefinition>? gameChoices = null)
+		: base([.. TweakSettingDefinitions.All, .. gameSettings], fileName, gameChoices) {
 	}
 }

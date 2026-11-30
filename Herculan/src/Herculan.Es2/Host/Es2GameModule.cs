@@ -79,7 +79,8 @@ public sealed class Es2GameModule(EditorTurn editor) : IGameModule {
 		_options.DemoTape = common.DemoTape;
 		_options.RecordTape = common.RecordTape is { } tape ? Path.ChangeExtension(tape, InputTapePlayer.Extension) : null;
 
-		TweakSettings.Current = new TweakSettings(Es2TweakSettingDefinitions.All, Es2TweakSettingDefinitions.FileName);
+		TweakSettings.Current = new TweakSettings(Es2TweakSettingDefinitions.All, Es2TweakSettingDefinitions.FileName,
+			Es2TweakSettingDefinitions.Choices);
 		TweakSettings.Current.LoadFromDisk();
 
 		string root = context.InstallRoot;

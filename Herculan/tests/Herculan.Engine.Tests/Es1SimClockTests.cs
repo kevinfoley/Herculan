@@ -4,13 +4,16 @@ using Xunit;
 namespace Herculan.Engine.Tests;
 
 public class Es1SimClockTests {
+	/// <summary>The interrupts a tick of the "Frame rate" setting's 40 waits for, which these tests are worked at.</summary>
+	internal const int FortyFps = 3;
+
 	/// <summary>
 	/// No tick at two interrupts, one at the third. Catches the wait put back to retail's two interrupts, or its
 	/// comparison off by one.
 	/// </summary>
 	[Fact]
 	public void FirstTickIsDueAtThreeInterruptsNotTwo() {
-		var clock = new Es1SimClock();
+		var clock = new Es1SimClock(FortyFps);
 
 		Assert.False(clock.AdvanceHostFrame(Interrupts(clock, 2)));
 		Assert.True(clock.AdvanceHostFrame(Interrupts(clock, 1)));
@@ -28,7 +31,7 @@ public class Es1SimClockTests {
 	[InlineData(22, 0x1c2, 22)]
 	[InlineData(200, 0x1c2, 120)]
 	public void DeltaIsTheElapsedInterruptsInTenthsOfASecondClamped(int interrupts, int delta, int measured) {
-		var clock = new Es1SimClock();
+		var clock = new Es1SimClock(FortyFps);
 
 		Assert.True(clock.AdvanceHostFrame(Interrupts(clock, interrupts)));
 		Assert.Equal(delta, clock.TickDelta);
@@ -42,7 +45,7 @@ public class Es1SimClockTests {
 	/// </summary>
 	[Fact]
 	public void FractionOfAnInterruptCarriesAcrossHostFrames() {
-		var clock = new Es1SimClock();
+		var clock = new Es1SimClock(FortyFps);
 		var frame = TimeSpan.FromTicks(TimeSpan.TicksPerSecond / 400);
 
 		for (int i = 0; i < 9; i++) {

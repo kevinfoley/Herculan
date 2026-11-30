@@ -15,6 +15,14 @@ public static class Es2TweakSettingDefinitions {
 	/// </summary>
 	public const string FileName = "tweak-settings.json";
 
+	#region PREFERENCES/BALANCE
+	/// <summary>Earthsiege 2's maximum height, whose own height is retail's 480 rows (<see cref="TweakSettingDefinitions.MaximumHeight"/>).</summary>
+	public static readonly TweakChoiceDefinition MaximumHeight = TweakSettingDefinitions.MaximumHeight(480);
+
+	/// <summary>Every Earthsiege 2 choice setting, the core's included, in the order the Tweaks menu's Preferences/Balance section lists them.</summary>
+	public static readonly IReadOnlyList<TweakChoiceDefinition> Choices = [TweakSettingDefinitions.AspectRatio, MaximumHeight];
+	#endregion
+
 	#region COSMETIC
 	/// <summary>
 	/// Fix issues where HERC or weapon stats were displayed in the UI with incorrect
@@ -42,13 +50,6 @@ public static class Es2TweakSettingDefinitions {
 	/// player's HERC is in walking stride. See <see cref="Sim.MechObject.GroundSpeedKph"/>.
 	/// </summary>
 	public static readonly TweakSettingDefinition<bool> ShowAccurateSpeed = new("tweak.show_accurate_speed", TweakCategory.Cosmetic, defaultValue: false, recommendedValue: false);
-
-	/// <summary>
-	/// Round the shield balance readout to the nearest multiple of 20, so each press of <c>[</c> or
-	/// <c>]</c> moves it by exactly 20. Retail truncates, and a press is slightly less than 20 points, so a
-	/// forward press from centre reads 119/81. See <see cref="Sim.ShieldCharge.Readout"/>.
-	/// </summary>
-	public static readonly TweakSettingDefinition<bool> RoundShieldBalance = new("tweak.show_even_shield_balance", TweakCategory.Cosmetic, defaultValue: false, recommendedValue: true);
 
 	/// <summary>
 	/// On the MFD status screen (F1, F5), show a hostile's range as the F4 scanner measures it: metres along the
@@ -287,7 +288,7 @@ public static class Es2TweakSettingDefinitions {
 
 	/// <summary>Every Earthsiege 2 tweak setting, listed after the core's in the Tweaks menu.</summary>
 	public static readonly IReadOnlyList<TweakSettingDefinition<bool>> All = new[] {
-		ShowCorrectStats, ShowAccurateSpeed, RoundShieldBalance, ShowTargetDistanceInMeters, FixNacelleImpactEffectPosition,
+		ShowCorrectStats, ShowAccurateSpeed, ShowTargetDistanceInMeters, FixNacelleImpactEffectPosition,
 		PreserveSoundPosition, CriticalDamageMessage, ShowSquadmateNumber, HddWeaponIconsOnTop, EverySquadmateReply, FixComputerMessagePreference,
 		FixDefendPositionOrder, FixWeaponDamageRecords,
 		ChargeBarPowerLevel, FlashThroughSecondHit, ShowAltitudeTape, DropPodSoundFromPod, FixRepairDiagramSides,
