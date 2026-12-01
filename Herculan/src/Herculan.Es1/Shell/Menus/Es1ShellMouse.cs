@@ -114,12 +114,14 @@ public sealed class Es1ShellMouse {
 	/// (docs/es1/formats/herc-diagrams.md#the-expansions-resource-file). Retail reads the count and the list outside their
 	/// tables for a type with no entry, and past a list shorter than the count; such a type counts no areas and such a
 	/// list holds no rect here, engine guards, so the press posts −1. With <see cref="Hangar.Es1HercSquash.On"/> the press
-	/// is tested at the row the squashed HERC shows there (<see cref="Hangar.Es1HercSquash.SourceRow"/>).
+	/// is tested at the row the squashed HERC shows there (<see cref="Hangar.Es1HercSquash.SourceRow"/>) and
+	/// <see cref="Hangar.Es1HercSquash.ShiftX"/> columns to its left.
 	/// </summary>
 	private static void TestHangarAreas(Es1MenuGlobals globals, Hangar.Es1HercArt art, int x, int y) {
 		short type = globals.HangarSelectedType();
 		if (Hangar.Es1HercSquash.On && globals.HangarFootLine(type) is { } foot) {
 			y = Hangar.Es1HercSquash.SourceRow(y, foot);
+			x -= Hangar.Es1HercSquash.ShiftX;
 		}
 
 		short count = art.MountCount(type);
