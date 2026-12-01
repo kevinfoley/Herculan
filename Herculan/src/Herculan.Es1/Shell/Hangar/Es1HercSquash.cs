@@ -12,12 +12,16 @@ namespace Herculan.Es1.Shell.Hangar;
 /// the diagram, the body, the damage marks, the mounts, their outlines and the Colossus' shoulder piece, is drawn at 5/6
 /// of its height about the chassis' foot line (<see cref="Es1HercDiagrams.FootLine"/>), so the feet stay where they
 /// stand. Every picture samples the same screen rows (<see cref="SourceRow"/>), so they stay aligned with one another,
-/// and a press on the HERC is tested at the row it shows. The bay's scripts are left as they are.
+/// and a press on the HERC is tested at the row it shows. Every picture is also drawn <see cref="ShiftX"/> columns to the
+/// right, and a press tested that far to the left. The bay's scripts are left as they are.
 /// </summary>
 public static class Es1HercSquash {
 	/// <summary>Whether the tweak is on.</summary>
 	public static bool On =>
 		Engine.Settings.TweakSettings.Current.GetSettingValue(Settings.Es1TweakSettingDefinitions.SquashBayHercs);
+
+	/// <summary>The columns of the 320-wide screen every squashed picture is moved to the right by.</summary>
+	public const int ShiftX = 3;
 
 	/// <summary>
 	/// The row the unsquashed diagram puts at screen row <paramref name="y"/>'s centre: <i>foot</i> − (<i>foot</i> −
@@ -52,19 +56,20 @@ public static class Es1HercSquash {
 
 	/// <summary>
 	/// <paramref name="rect"/> squashed: its top and bottom moved to the rows <see cref="Rows"/> gives for them, so a
-	/// sprite's rect, whose bottom is its corner's row plus the bitmap's height, keeps that form.
+	/// sprite's rect, whose bottom is its corner's row plus the bitmap's height, keeps that form, and its sides moved
+	/// <see cref="ShiftX"/> to the right.
 	/// </summary>
 	/// <param name="rect">The unsquashed rect.</param>
 	/// <param name="foot">The foot line.</param>
 	public static Es1Rect Rect(Es1Rect rect, int foot) {
 		var (top, bottom) = Rows(rect.Y0, rect.Y1, foot);
-		return new Es1Rect(rect.X0, top, rect.X1, bottom);
+		return new Es1Rect(rect.X0 + ShiftX, top, rect.X1 + ShiftX, bottom);
 	}
 
 	/// <summary>
 	/// <paramref name="bitmap"/> with its top-left at (<paramref name="x"/>, <paramref name="y"/>) blitted squashed: each
 	/// screen row of <see cref="Rows"/> takes the bitmap's row that <see cref="SourceRow"/> names, as
-	/// <see cref="Es1PanelCanvas.BlitRow"/> draws it.
+	/// <see cref="Es1PanelCanvas.BlitRow"/> draws it, <see cref="ShiftX"/> to the right of <paramref name="x"/>.
 	/// </summary>
 	/// <param name="canvas">The canvas drawn on.</param>
 	/// <param name="bitmap">The picture, or null.</param>
@@ -78,7 +83,7 @@ public static class Es1HercSquash {
 
 		var (top, bottom) = Rows(y, y + bitmap.Rows, foot);
 		for (int row = top; row < bottom; row++) {
-			canvas.BlitRow(bitmap, SourceRow(row, foot) - y, x, row);
+			canvas.BlitRow(bitmap, SourceRow(row, foot) - y, x + ShiftX, row);
 		}
 	}
 }
