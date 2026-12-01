@@ -353,7 +353,6 @@ public static class Es1ShellHost {
 			var mission = new Es1ShellMission(_installRoot, _content, data);
 			_backdrop.CurrentRecord = () => mission.CurrentRecord;
 			_backdrop.CampaignWords = () => data.CampaignWords;
-			_screens.Language = _switches.Language;
 			foreach (var wait in _screens.OpenFirstScreen(_screens.ExitCode, _switches.PlayIntro, data, mission, _frame.PresentFrame,
 					_frame.PollDeviceBlock)) {
 				yield return wait;

@@ -95,12 +95,13 @@ public static class Es1MenuBuild {
 	/// <c>eng\menu&lt;n&gt;.bin</c> (empty when it does not open), then each record of <c>dlg\menu&lt;n&gt;.dlg</c> by its
 	/// kind (docs/es1/formats/dlg-menu-dialogs.md#the-kinds), its text the table's line of the record's position
 	/// (docs/es1/formats/dlg-menu-dialogs.md#the-text). Retail reads a <c>.DLG</c> that does not open as whatever the stream
-	/// gives; here it builds nothing, an engine guard.
+	/// gives; here it builds nothing, an engine guard. The expansion's (<c>ES1XGO 00037104</c>) reads the table from
+	/// <c>fre\</c> or <c>ger\</c> in French or German (<see cref="Es1ShellLanguage.TextFolder"/>).
 	/// </summary>
 	public static void BuildFromDlg(Es1Menu menu, short number) {
 		var context = menu.Context;
 		var content = context.Content;
-		string[] table = content.Read("eng", $"MENU{number}.BIN") is { } bin ? new BinStringFileTransformer().Parse(bin)?.Values ?? [] : [];
+		string[] table = content.Read(Es1ShellLanguage.TextFolder(content.Language), $"MENU{number}.BIN") is { } bin ? new BinStringFileTransformer().Parse(bin)?.Values ?? [] : [];
 		if (content.Read("dlg", $"MENU{number}.DLG") is not { } dlg || new Es1MenuDialogTransformer().Parse(dlg) is not { } dialog) {
 			Console.Error.WriteLine($"dlg\\menu{number}.dlg is missing or unreadable: menu {number} has no window.");
 			return;

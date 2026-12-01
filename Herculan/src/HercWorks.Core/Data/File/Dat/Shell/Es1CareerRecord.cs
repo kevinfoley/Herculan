@@ -777,8 +777,21 @@ public class Es1EquipmentEntry {
 /// engine's bundle of those globals; every member is retail's.
 /// </summary>
 public class Es1Hangar {
-	/// <summary>The slots a single mission's save writes, 0 to 7.</summary>
+	/// <summary>The slots the base game's single-mission save writes, 0 to 7.</summary>
 	public const int SingleMissionSlots = 8;
+
+	/// <summary>The slots the expansion's single-mission save writes outside battle set 0, 0 to 8.</summary>
+	public const int ExpansionSingleMissionSlots = 9;
+
+	/// <summary>
+	/// The slots <c>Hangar_Write</c> writes in <c>Shell_Mode</c> 0: the base game's (<c>00029107</c>)
+	/// <see cref="SingleMissionSlots"/>; the expansion's (<c>ES1XGO 00027dd4</c>) the same in battle set 0 and
+	/// <see cref="ExpansionSingleMissionSlots"/> in any other.
+	/// </summary>
+	/// <param name="expansion">Whether the expansion's shell runs.</param>
+	/// <param name="battleSet">The expansion's <c>BattleSet_Selected</c> (<c>ES1XGO 0009e5b8</c>).</param>
+	public static int SingleMissionSlotCount(bool expansion, short battleSet) =>
+		expansion && battleSet != 0 ? ExpansionSingleMissionSlots : SingleMissionSlots;
 
 	/// <summary>The slot count, the word <c>00080890</c>.</summary>
 	public short SlotCount { get; set; }
@@ -962,15 +975,17 @@ public class Es1Hangar {
 
 	/// <summary>
 	/// <c>Hangar_Write</c> (<c>00029107</c>) in <c>Shell_Mode</c> 0, as <c>Hangar_SaveFile</c> (<c>0002909c</c>) writes
-	/// <c>car\sm_play.mec</c>: the header with <see cref="SelectedSlot"/> as its second word, then each of slots 0 to 7 that
-	/// holds a HERC, in slot order, written by <c>Herc_Write</c> (<c>000233ce</c>), which changes the HERC's mount words
-	/// first (<see cref="Es1HercRecord.PrepareWrite"/>); the list holds copies. Retail writes a count of 8 whatever the
-	/// slots hold; the list's count is the HERCs it holds, the same for a hangar <c>car\sm_init.dat</c> fills, and one that
-	/// reads back for a hangar with an empty slot among the eight, an engine guard.
+	/// <c>car\sm_play.mec</c>: the header with <see cref="SelectedSlot"/> as its second word, then each slot below
+	/// <paramref name="slots"/> that holds a HERC, in slot order, written by <c>Herc_Write</c> (<c>000233ce</c>), which
+	/// changes the HERC's mount words first (<see cref="Es1HercRecord.PrepareWrite"/>); the list holds copies. Retail
+	/// writes <paramref name="slots"/> as the count whatever the slots hold; the list's count is the HERCs it holds, the
+	/// same for a hangar <c>sm_init.dat</c> fills, and one that reads back for a hangar with an empty slot among them, an
+	/// engine guard.
 	/// </summary>
-	public Es1HercList SingleMissionSave() {
+	/// <param name="slots">The slots written, <see cref="SingleMissionSlotCount"/>'s answer.</param>
+	public Es1HercList SingleMissionSave(int slots) {
 		var hercs = new List<Es1HercListEntry>();
-		for (short slot = 0; slot < SingleMissionSlots; slot++) {
+		for (short slot = 0; slot < slots; slot++) {
 			if (HercIn(slot) is { } herc) {
 				herc.PrepareWrite();
 				hercs.Add(new Es1HercListEntry { Slot = slot, Herc = herc.Clone() });

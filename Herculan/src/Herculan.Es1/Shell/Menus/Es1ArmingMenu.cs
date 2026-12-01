@@ -304,7 +304,9 @@ public sealed class Es1ArmingMenu : Es1Menu {
 		if (mission.Hangar is { } hangar) {
 			string folder = Context.Data.CareerFolder;
 			try {
-				Es1SingleMission.SaveHangar(mission.InstallRoot, folder, Es1SingleMission.InitHangarName, hangar);
+				var data = Context.Data;
+				Es1SingleMission.SaveHangar(mission.InstallRoot, folder, Es1SingleMission.InitHangarName, hangar,
+					Es1Hangar.SingleMissionSlotCount(data.Build.IsExpansion, data.SelectedBattleSet));
 			} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
 				Console.Error.WriteLine($"{folder}\\{Es1SingleMission.InitHangarName} does not open for writing ({ex.Message}; mechman.cpp line 0x132 asserts here).");
 			}

@@ -83,10 +83,29 @@ public sealed class Es1MessageBox {
 
 	/// <summary>
 	/// The scripts the expansion's <c>MessageBox_Answer</c> (<c>ES1XGO 000355a8</c>) plays in place of
-	/// <see cref="OpeningScripts"/> outside battle set 0, by the campaign: <c>e_camni.ttm</c> for 0, <c>t_camni.ttm</c> for
-	/// 1 and <c>g_camni.ttm</c> for 2. Its battle set 0 names are <see cref="OpeningScripts"/>.
+	/// <see cref="OpeningScripts"/> in French, by the campaign as <see cref="OpeningScripts"/>.
+	/// </summary>
+	private static readonly string[] FrenchOpeningScripts = ["fra_cama.ttm", "fra_camd.ttm", "fra_camd.ttm", "fra_camb.ttm",
+		"fra_camb.ttm", "fra_camg.ttm", "fra_camg.ttm", "fra_camg.ttm"];
+
+	/// <summary>
+	/// The scripts the expansion's <c>MessageBox_Answer</c> plays in place of <see cref="OpeningScripts"/> in German, by the
+	/// campaign as <see cref="OpeningScripts"/>.
+	/// </summary>
+	private static readonly string[] GermanOpeningScripts = ["ger_cama.ttm", "ger_camd.ttm", "ger_camd.ttm", "ger_camb.ttm",
+		"ger_camb.ttm", "ger_camg.ttm", "ger_camg.ttm", "ger_camg.ttm"];
+
+	/// <summary>
+	/// The scripts the expansion's <c>MessageBox_Answer</c> plays outside battle set 0, by the campaign: <c>e_camni.ttm</c>
+	/// for 0, <c>t_camni.ttm</c> for 1 and <c>g_camni.ttm</c> for 2.
 	/// </summary>
 	private static readonly string[] ExpansionOpeningScripts = ["e_camni.ttm", "t_camni.ttm", "g_camni.ttm"];
+
+	/// <summary><see cref="ExpansionOpeningScripts"/> in French.</summary>
+	private static readonly string[] FrenchExpansionOpeningScripts = ["e_fcamni.ttm", "t_fcamni.ttm", "fra_camg.ttm"];
+
+	/// <summary><see cref="ExpansionOpeningScripts"/> in German.</summary>
+	private static readonly string[] GermanExpansionOpeningScripts = ["e_gcamni.ttm", "t_gcamni.ttm", "ger_camg.ttm"];
 
 	/// <summary>
 	/// The words <c>0008159c</c>, <c>0008159e</c> and <c>000815a0</c>, −1 in the image: the lines of <c>eng\T1_text.bin</c>
@@ -174,6 +193,9 @@ public sealed class Es1MessageBox {
 	/// </summary>
 	private short BattleSet => _data.Build.IsExpansion ? _data.SelectedBattleSet : (short)0;
 
+	/// <summary>The talking heads' text folder in the shell's language (<see cref="Es1ShellLanguage.TextFolder"/>).</summary>
+	private string TextFolder => Es1ShellLanguage.TextFolder(_data.Language);
+
 	/// <summary>
 	/// The word of <see cref="OpeningLines"/> at <see cref="Campaign"/> × 11 + <see cref="LineStep"/>; outside battle set 0,
 	/// the expansion's <c>00034d24</c> reads <see cref="ExpansionOpeningLines"/> at <see cref="Campaign"/> × 23 +
@@ -208,11 +230,13 @@ public sealed class Es1MessageBox {
 
 	/// <summary>
 	/// The script played after <paramref name="campaign"/>'s last opening line: <see cref="OpeningScripts"/>' name, or
-	/// <see cref="ExpansionOpeningScripts"/>' outside battle set 0. Retail plays a name it never wrote for a campaign with
-	/// no name; here there is none, an engine guard.
+	/// <see cref="ExpansionOpeningScripts"/>' outside battle set 0, each in the shell's language (<see cref="Es1ShellData.Language"/>).
+	/// Retail plays a name it never wrote for a campaign with no name; here there is none, an engine guard.
 	/// </summary>
 	private string? OpeningScript(short campaign) {
-		string[] scripts = BattleSet != 0 ? ExpansionOpeningScripts : OpeningScripts;
+		string[] scripts = BattleSet != 0
+			? Es1ShellLanguage.Pick(_data.Language, ExpansionOpeningScripts, FrenchExpansionOpeningScripts, GermanExpansionOpeningScripts)
+			: Es1ShellLanguage.Pick(_data.Language, OpeningScripts, FrenchOpeningScripts, GermanOpeningScripts);
 		return campaign >= 0 && campaign < scripts.Length ? scripts[campaign] : null;
 	}
 
@@ -224,7 +248,8 @@ public sealed class Es1MessageBox {
 	/// <i>to show</i> is clear; otherwise the full-screen render context <c>0007fcd8</c> made the scripts' default, and by
 	/// the kind the text file, <c>MessageBox_Line</c> and the lip-sync list's words <i>a</i> and <i>b</i>, then
 	/// <see cref="Es1ShellDialog.LoadFromFile"/>. A kind outside 0 to 11 returns before the load. It never clears <i>to
-	/// show</i>.
+	/// show</i>. The expansion's (<c>ES1XGO 00035080</c>) reads each file from <c>fre\</c> or <c>ger\</c> in French or
+	/// German (<see cref="TextFolder"/>).
 	/// </summary>
 	public IEnumerable<Es1ShellWait> ShowMessage() {
 		var record = Record;
@@ -242,13 +267,13 @@ public sealed class Es1MessageBox {
 				b = 1;
 				a = 0;
 				_mission.MessageBoxLine = _mission.HeaderWord4;
-				path = "eng\\C0_text.bin";
+				path = $"{TextFolder}\\C0_text.bin";
 				break;
 			case 3:
 				b = 1;
 				a = 1;
 				_mission.MessageBoxLine = DebriefingLine();
-				path = "eng\\D0_text.bin";
+				path = $"{TextFolder}\\D0_text.bin";
 				break;
 			case 4: {
 				// A career's debriefing line: the line as kind 3's, of eng\D<k>_text.bin, k as kind 1's, formatted signed, and a
@@ -257,7 +282,7 @@ public sealed class Es1MessageBox {
 				short k = CampaignFileWord();
 				a = (short)(k * 2 + 1);
 				_mission.MessageBoxLine = DebriefingLine();
-				path = string.Create(CultureInfo.InvariantCulture, $"eng\\D{k}_text.bin");
+				path = string.Create(CultureInfo.InvariantCulture, $"{TextFolder}\\D{k}_text.bin");
 				break;
 			}
 			case OpeningKind: {
@@ -267,7 +292,7 @@ public sealed class Es1MessageBox {
 				b = 3;
 				a = 0;
 				_mission.MessageBoxLine = OpeningLine();
-				path = string.Create(CultureInfo.InvariantCulture, $"eng\\G{BattleSet}_text.bin");
+				path = string.Create(CultureInfo.InvariantCulture, $"{TextFolder}\\G{BattleSet}_text.bin");
 				if (OpeningTrack(Campaign) is { } track && track != _backdrop.MusicTrack) {
 					_backdrop.MusicDue = true;
 					_backdrop.MusicTrack = track;
@@ -282,7 +307,7 @@ public sealed class Es1MessageBox {
 				short k = CampaignFileWord();
 				a = (short)(k * 2);
 				_mission.MessageBoxLine = _mission.HeaderWord4;
-				path = string.Create(CultureInfo.InvariantCulture, $"eng\\C{k}_text.bin");
+				path = string.Create(CultureInfo.InvariantCulture, $"{TextFolder}\\C{k}_text.bin");
 				break;
 			}
 			case >= 5 and <= 11:
@@ -297,7 +322,7 @@ public sealed class Es1MessageBox {
 
 				b = 2;
 				a = T1List(_mission.MessageBoxLine);
-				path = "eng\\T1_text.bin";
+				path = $"{TextFolder}\\T1_text.bin";
 				SetBackdropScriptsMode(Es1TtmPlayer.Hidden);
 				break;
 			default:

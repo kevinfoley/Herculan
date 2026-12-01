@@ -317,11 +317,12 @@ public sealed class Es1ShellMission {
 	/// <summary>
 	/// <c>Mission_SetTextPath</c> (<c>000364be</c>) (docs/es1/formats/eng-mission-text.md#which-file): <see cref="Path"/>
 	/// cut at its first <c>.</c> with <c>.eng</c> after it. Retail writes through a null pointer for a path with no
-	/// <c>.</c>; here <c>.eng</c> goes after the whole path, an engine guard.
+	/// <c>.</c>; here <c>.eng</c> goes after the whole path, an engine guard. The expansion's (<c>ES1XGO 00033754</c>)
+	/// appends <c>.fre</c> or <c>.ger</c> in French or German (<see cref="Es1ShellLanguage.TextFolder"/>).
 	/// </summary>
 	private void SetTextPath() {
 		int dot = Path.IndexOf('.');
-		TextPath = (dot < 0 ? Path : Path[..dot]) + ".eng";
+		TextPath = (dot < 0 ? Path : Path[..dot]) + "." + Es1ShellLanguage.TextFolder(_content.Language);
 	}
 
 	/// <summary>

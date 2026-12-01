@@ -71,8 +71,9 @@ public sealed class Es1ControlsPanel : Es1AlertPanel {
 		var content = globals.Content;
 		var widgets = globals.Widgets;
 		Plate = content != null ? Es1WidgetResources.LoadFrames(content, "CTL_ALRT")?.FirstOrDefault() : null;
-		// str\ctl_alrt, through ResourcePath_BuildFolderName, into the base's string table.
-		Strings = content != null ? SimStrings.LoadUntranslated(content, "CTL_ALRT.STR") : null;
+		// str\ctl_alrt, through ResourcePath_BuildFolderName, into the base's string table; both expansion programs' readers
+		// (ES1XGO 00007db1, ES1XDBSIM 0004ce20) take it through Language_StringFilePath, from stf\ or stg\ in French or German.
+		Strings = content != null ? SimStrings.Load(content, "CTL_ALRT.STR") : null;
 		Title = Strings?.Text(TitleGroup, 0);
 
 		for (int index = 0; index < look.ButtonRects.Count; index++) {

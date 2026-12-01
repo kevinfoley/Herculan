@@ -1,6 +1,7 @@
 using HercWorks.Core.Data.File;
 using HercWorks.Core.Data.File.Dat.Shell;
 using HercWorks.Core.Io.Transform.Shell;
+using Herculan.Engine.Content;
 using Herculan.Es1.Panels;
 using Herculan.Es1.Sim;
 using Herculan.Es1.Sound;
@@ -23,8 +24,12 @@ public sealed class Es1LipSyncPlayer {
 	/// <summary>The name index <c>ShellSnc_OpenSound</c> renames to the line's <c>.RAW</c>, <c>res32\xxxxxxxx.sfx</c> in the shell's names.</summary>
 	private const short LineIndex = 0;
 
-	/// <summary>The folder <c>ShellSnc_OpenSound</c>'s format <c>snc\%s</c> (<c>00082748</c>) puts before the line's sound.</summary>
-	private const string SoundFolder = "snc";
+	/// <summary>
+	/// The folder <c>ShellSnc_OpenSound</c>'s format <c>snc\%s</c> (<c>00082748</c>) puts before the line's sound; the
+	/// expansion's (<c>ES1XGO 00040acc</c>) <c>fraw\%s</c> in French and <c>graw\%s</c> in German
+	/// (<see cref="Es1ShellData.Language"/>, English before <see cref="Data"/> is handed here).
+	/// </summary>
+	private string SoundFolder => Es1ShellLanguage.Pick(Data?.Language ?? GameLanguage.English, "snc", "fraw", "graw");
 
 	/// <summary>The folder the lip-sync lists and scripts are read from, <c>SNC\</c> (<c>0008265c</c>).</summary>
 	public const string Folder = "SNC";
@@ -48,8 +53,11 @@ public sealed class Es1LipSyncPlayer {
 		"G1_FILES.DAT",
 	];
 
-	/// <summary>The expansion's lists for selector 3, kind 2's: battle set 0's <c>G0_FILES.DAT</c> and every other's <c>G1_FILES.DAT</c>.</summary>
-	private const int ExpansionOpeningList = 12, ExpansionBattleSetOpeningList = 14;
+	/// <summary>
+	/// The expansion's lists for selector 3, kind 2's: battle set 0's <c>G0_FILES.DAT</c>, or <c>G0_GFILE.DAT</c> in German,
+	/// and every other's <c>G1_FILES.DAT</c> in every language.
+	/// </summary>
+	private const int ExpansionOpeningList = 12, GermanOpeningList = 13, ExpansionBattleSetOpeningList = 14;
 
 	/// <summary>
 	/// The shell's shared data, whose build and battle set the expansion's <see cref="PlayEntry"/> chooses the list by;
@@ -157,7 +165,8 @@ public sealed class Es1LipSyncPlayer {
 	/// index past the table, loads no script here, an engine guard.
 	/// <para>The expansion's <c>000406c4</c> reads <see cref="ExpansionListNames"/>: the list <paramref name="a"/> for
 	/// <paramref name="b"/> 1, <paramref name="a"/> + 10 for 2, for 3 <see cref="ExpansionOpeningList"/> in battle set 0
-	/// (the word <c>0009e5b8</c>) and <see cref="ExpansionBattleSetOpeningList"/> in any other, and 0 otherwise.</para>
+	/// (the word <c>0009e5b8</c>), <see cref="GermanOpeningList"/> there in German (<see cref="Es1ShellData.Language"/>), and
+	/// <see cref="ExpansionBattleSetOpeningList"/> in any other, and 0 otherwise.</para>
 	/// </summary>
 	/// <param name="a">The base list number.</param>
 	/// <param name="b">The list selector, 1 to 3.</param>
@@ -176,8 +185,8 @@ public sealed class Es1LipSyncPlayer {
 			(2, false) => a + 8,
 			(2, true) => a + 10,
 			(3, false) => 10,
-			// PLACEHOLDER (part F): in battle set 0 under -G the expansion reads list 13, G0_GFILE.DAT.
-			(3, true) => Data is { SelectedBattleSet: 0 } ? ExpansionOpeningList : ExpansionBattleSetOpeningList,
+			(3, true) => Data is not { SelectedBattleSet: 0 } ? ExpansionBattleSetOpeningList
+				: Data.Language == GameLanguage.German ? GermanOpeningList : ExpansionOpeningList,
 			_ => 0,
 		};
 		if (list >= 0 && list < lists.Length) {
@@ -293,7 +302,7 @@ public sealed class Es1LipSyncPlayer {
 	/// <c>ShellSnc_OpenSound</c> (<c>00045801</c>)(player + 3, <paramref name="name"/>)
 	/// (docs/es1/shell/message-box.md#loading-a-line): nothing while <paramref name="radioOption"/> is 0, <c>TEXT ONLY</c>,
 	/// or with no manager, <see cref="LineSound"/> left as it is; otherwise
-	/// a wait while the manager's object slot 0 plays, then <c>snc\</c><paramref name="name"/> put on name index 0
+	/// a wait while the manager's object slot 0 plays, then <see cref="SoundFolder"/>\<paramref name="name"/> put on name index 0
 	/// (<see cref="Es1SoundManager.SetSampleName"/>) and, when that succeeds, <see cref="LineSound"/> made on it
 	/// (<see cref="Es1SoundManager.CreateObject"/>(2, 0, 0)) and loaded, or else cleared. Retail's wait spins while the
 	/// timer serves the driver; here each pass serves it (<see cref="Es1DigitalDriver.Update"/>), and an empty slot 0, which

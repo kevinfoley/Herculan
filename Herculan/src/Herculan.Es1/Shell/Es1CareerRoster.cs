@@ -184,12 +184,14 @@ public sealed class Es1CareerRoster {
 	/// reads past the tables for a <i>k</i> outside 0 to 7; here such a <i>k</i> reads 0 from both, an engine guard.
 	/// <para>The expansion's twin (<c>ES1XGO 00017b1c</c>) points <c>0008d7dc</c> and <c>0008d7d8</c> at the two tables by
 	/// <see cref="Es1ShellData.SelectedBattleSet"/> as it starts, battle set 0's for the word 0 and
-	/// <see cref="ExpansionCampaignNumbers"/> and <see cref="ExpansionCampaignStarts"/> for any other.</para>
+	/// <see cref="ExpansionCampaignNumbers"/> and <see cref="ExpansionCampaignStarts"/> for any other, and formats the line
+	/// with <c>CAMPAGNE</c> in French and <c>FELDZUG</c> in German (<see cref="Es1ShellData.Language"/>).</para>
 	/// </summary>
 	public string?[] BackupListLines() {
 		bool expansionSet = _data.Build.IsExpansion && _data.SelectedBattleSet != 0;
 		short[] starts = expansionSet ? ExpansionCampaignStarts : CampaignStarts;
 		short[] numbers = expansionSet ? ExpansionCampaignNumbers : CampaignNumbers;
+		string campaignWord = Es1ShellLanguage.Pick(_data.Language, "CAMPAIGN", "CAMPAGNE", "FELDZUG");
 		var lines = new List<string?>();
 		for (int n = 1; n <= LastBackup; n++) {
 			var record = Records[n];
@@ -206,7 +208,7 @@ public sealed class Es1CareerRoster {
 
 			bool known = k >= 0 && k < starts.Length;
 			int number = known ? numbers[k] : 0, start = known ? starts[k] : 0;
-			_backupLines[n] = string.Create(CultureInfo.InvariantCulture, $"CAMPAIGN {number}: MISSION {record.MissionsPlayed - start + 1}");
+			_backupLines[n] = string.Create(CultureInfo.InvariantCulture, $"{campaignWord} {number}: MISSION {record.MissionsPlayed - start + 1}");
 			lines.Add(_backupLines[n]);
 		}
 
@@ -783,7 +785,9 @@ public sealed class Es1CareerRoster {
 
 	/// <summary><c>Hangar_Write</c> (<c>00029107</c>) of the hangar in the mode: a single mission's form in mode 0, a career's otherwise.</summary>
 	/// <param name="hangar">The hangar.</param>
-	private Es1HercList HangarWrite(Es1Hangar hangar) => _mission.Mode == 0 ? hangar.SingleMissionSave() : hangar.CareerSave();
+	private Es1HercList HangarWrite(Es1Hangar hangar) => _mission.Mode == 0
+		? hangar.SingleMissionSave(Es1Hangar.SingleMissionSlotCount(_data.Build.IsExpansion, _data.SelectedBattleSet))
+		: hangar.CareerSave();
 
 	/// <summary>
 	/// <c>HercList_Copy</c> (<c>000292da</c>)(dest, src): the header, the count and each HERC's slot as read, each HERC read

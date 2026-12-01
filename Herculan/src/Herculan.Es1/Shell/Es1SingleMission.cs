@@ -243,9 +243,10 @@ public static class Es1SingleMission {
 	/// <param name="folder">The battle set's career folder.</param>
 	/// <param name="name">The file's name.</param>
 	/// <param name="hangar">The hangar.</param>
-	public static void SaveHangar(string installRoot, string folder, string name, Es1Hangar hangar) {
+	/// <param name="slots">The slots written, <see cref="Es1Hangar.SingleMissionSlotCount"/>'s answer.</param>
+	public static void SaveHangar(string installRoot, string folder, string name, Es1Hangar hangar, int slots) {
 		Directory.CreateDirectory(CaseInsensitivePath.Combine(installRoot, folder));
-		WriteOver(CarPath(installRoot, folder, name), new Es1HercListTransformer().Write(hangar.SingleMissionSave())!);
+		WriteOver(CarPath(installRoot, folder, name), new Es1HercListTransformer().Write(hangar.SingleMissionSave(slots))!);
 	}
 
 	/// <summary>The bytes written over the path from its start, its tail past them kept, as a <c>FileRWStream</c> writes.</summary>

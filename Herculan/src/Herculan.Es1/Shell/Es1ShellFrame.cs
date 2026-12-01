@@ -1,4 +1,5 @@
 using HercWorks.Core.Data.File.Dyn;
+using Herculan.Engine.Content;
 using Herculan.Es1.Host;
 using Herculan.Es1.Input;
 using Herculan.Es1.Shell.Menus;
@@ -476,7 +477,8 @@ public sealed class Es1ShellFrame {
 	/// <summary>
 	/// The word's scan code <c>Q</c>, <c>X</c> or <c>C</c>: with <c>Ctrl</c> or <c>Alt</c> (<c>0x600</c>) and not
 	/// <c>C</c>, <see cref="QuitRequested"/>; otherwise the character <c>q</c>, <c>x</c> or <c>c</c>, upper case with
-	/// <c>0x800</c>, or'd with <c>0x4000</c>, to the current menu.
+	/// <c>0x800</c>, or'd with <c>0x4000</c>, to the current menu. The expansion's (<c>ES1XGO 000132ac</c>) types
+	/// <c>a</c> for <c>Q</c>'s scan code in French (<see cref="Es1ShellScreens.Language"/>), the AZERTY key there.
 	/// </summary>
 	private void HandleLetterKey(ushort word) {
 		int scan = word & 0xff;
@@ -490,7 +492,7 @@ public sealed class Es1ShellFrame {
 		}
 
 		int character = scan switch {
-			0x10 => 'q',
+			0x10 => _screens.Language == GameLanguage.French ? 'a' : 'q',
 			0x2d => 'x',
 			_ => 'c',
 		};

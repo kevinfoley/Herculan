@@ -188,7 +188,10 @@ public sealed class Es1ShellData {
 	/// </summary>
 	public Es1Rect FullScreenRegion { get; private set; }
 
-	/// <summary><c>eng\watext.bin</c>, the shell's text at <c>0009afa8</c>; none when it does not read.</summary>
+	/// <summary>
+	/// <c>eng\watext.bin</c>, the shell's text at <c>0009afa8</c>, the expansion's <c>fre\</c> or <c>ger\</c> copy in French
+	/// or German; none when it does not read.
+	/// </summary>
 	public string[]? Text { get; private set; }
 
 	/// <summary>The line of <see cref="Text"/> the expansion's <see cref="Load"/> copies into <see cref="NewTechnology"/>, NONE in English.</summary>
@@ -206,6 +209,12 @@ public sealed class Es1ShellData {
 
 	/// <summary>The build the install runs, which says whether the shell keeps one careers log or one per battle set.</summary>
 	public Install.Es1Build Build { get; private init; } = Install.Es1Build.Base;
+
+	/// <summary>
+	/// The expansion's <c>Shell_Language</c> (<c>ES1XGO 00077c44</c>), the shell content's language
+	/// (<see cref="Es1ShellSwitches.Language"/>); English in the base game's shell.
+	/// </summary>
+	public GameLanguage Language { get; private init; } = GameLanguage.English;
 
 	/// <summary>The numbers of the <see cref="Text"/> lines the shell reads, the build's.</summary>
 	public Es1ShellLines Lines => Build.IsExpansion ? Es1ShellLines.Expansion : Es1ShellLines.Base;
@@ -363,7 +372,7 @@ public sealed class Es1ShellData {
 			Console.Error.WriteLine("cfg\\filename.bin is missing or unreadable: the careers log is not loaded.");
 		}
 
-		var data = new Es1ShellData { FileNames = names, Tuning = tuning, Build = build };
+		var data = new Es1ShellData { FileNames = names, Tuning = tuning, Build = build, Language = content.Language };
 		data.AllocStocks();
 		return data;
 	}
@@ -380,7 +389,8 @@ public sealed class Es1ShellData {
 	/// 0 in the image and set by nothing before this load; then <c>Inventory_AllocAll</c>, the 41 weapon
 	/// <see cref="Stocks"/>.
 	/// <para>The expansion's <c>Shell_LoadData</c> (<c>ES1XGO 0001fd00</c>) also copies option 17 into
-	/// <see cref="SelectedBattleSet"/>; loads both careers logs, <see cref="CareersLogEntry"/> and
+	/// <see cref="SelectedBattleSet"/>; reads the text from the folder of <see cref="Language"/>
+	/// (<see cref="Es1ShellLanguage.TextFolder"/>); loads both careers logs, <see cref="CareersLogEntry"/> and
 	/// <see cref="BattleSetCareersLogEntry"/>, each log's selected line its current entry, 0 when that is negative; copies
 	/// line <see cref="NoTechnologyLine"/> into <see cref="NewTechnology"/> after the text (a text without the line leaves
 	/// the image's, an engine guard); makes
@@ -411,7 +421,7 @@ public sealed class Es1ShellData {
 		}
 
 		Random = Es1ShellRandom.AtStartup(secondsSince1970);
-		Text = content.Read("eng", "WATEXT.BIN") is { } text ? new BinStringFileTransformer().Parse(text)?.Values : null;
+		Text = content.Read(Es1ShellLanguage.TextFolder(Language), "WATEXT.BIN") is { } text ? new BinStringFileTransformer().Parse(text)?.Values : null;
 		if (Build.IsExpansion) {
 			if (Text is { } lines && NoTechnologyLine < lines.Length) {
 				NewTechnology = lines[NoTechnologyLine];

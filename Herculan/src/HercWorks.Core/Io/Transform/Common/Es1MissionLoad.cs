@@ -912,7 +912,7 @@ public sealed class Es1MissionLoad {
 			Record.SelectPilot(Record.PlayerEntry, Hangar);
 
 			// 5. Hangar_SaveFile(car\sm_play.mec).
-			SavedHangar = Hangar.SingleMissionSave();
+			SavedHangar = Hangar.SingleMissionSave(Es1Hangar.SingleMissionSlotCount(resources != null, battleSet));
 		}
 
 		/// <summary><c>SingleMission_Record</c> (<c>0009b014</c>).</summary>

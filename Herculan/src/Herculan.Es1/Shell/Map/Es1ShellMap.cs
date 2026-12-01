@@ -338,7 +338,10 @@ public sealed class Es1ShellMap {
 			map.ObjectiveLines = ReadGroups(ReadInstallFile(Es1ShellData.InstallPath(installRoot, objectives)), 1, objectives)[0];
 		}
 
-		var labels = ReadGroups(content.Read("str", "MAPLABEL.STR"), 2, "str\\maplabel");
+		// The expansion's ShellMap_Constructor (ES1XGO 0000ac08) reads it through Language_StringFilePath (00040db8), from stf\
+		// or stg\ in French or German.
+		string folder = SimStrings.LanguageFolder(data.Language);
+		var labels = ReadGroups(content.Read(folder, "MAPLABEL.STR"), 2, $"{folder}\\maplabel");
 		map.SquadLabels = labels[0];
 		map.BaseTypeNames = labels[1];
 

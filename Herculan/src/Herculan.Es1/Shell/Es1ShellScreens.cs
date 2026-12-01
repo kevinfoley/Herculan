@@ -310,7 +310,9 @@ public sealed class Es1ShellScreens {
 	/// other, the intro and then the main menu over the backdrop 1000: a <see cref="Es1MainMenu"/> made the current menu
 	/// and opened as 1000. The intro, any code but 3, 4 and 6 while playIntro is set, plays <c>intro\dynamix.ttm</c>,
 	/// <c>intro\lead_in.ttm</c> unless the first was cut short, <c>intro\iintro.ttm</c> and <c>intro\earth_w.ttm</c>
-	/// (<see cref="PlayTtm"/>); the prefix goes back to <c>res32\</c> as the main menu's case begins.
+	/// (<see cref="PlayTtm"/>); the prefix goes back to <c>res32\</c> as the main menu's case begins. The expansion's
+	/// (<c>ES1XGO 00038458</c>) plays <c>fra_lead.ttm</c> and <c>fra_int.ttm</c> in French and <c>ger_lead.ttm</c> and
+	/// <c>ger_int.ttm</c> in German for the second and third (<see cref="Language"/>).
 	/// </summary>
 	/// <param name="exitCode">The exit code the simulator left, which chooses the screen.</param>
 	/// <param name="playIntro"><c>Shell_PlayIntro</c>, which <c>-A</c> clears.</param>
@@ -386,7 +388,8 @@ public sealed class Es1ShellScreens {
 					}
 
 					if (!IntroCutShort) {
-						foreach (var wait in PlayTtm("lead_in.ttm", presentFrame, pollDeviceBlock)) {
+						foreach (var wait in PlayTtm(Es1ShellLanguage.Pick(Language, "lead_in.ttm", "fra_lead.ttm", "ger_lead.ttm"),
+								presentFrame, pollDeviceBlock)) {
 							yield return wait;
 						}
 					}
@@ -395,7 +398,8 @@ public sealed class Es1ShellScreens {
 						yield return wait;
 					}
 
-					foreach (var wait in PlayTtm("iintro.ttm", presentFrame, pollDeviceBlock)) {
+					foreach (var wait in PlayTtm(Es1ShellLanguage.Pick(Language, "iintro.ttm", "fra_int.ttm", "ger_int.ttm"),
+							presentFrame, pollDeviceBlock)) {
 						yield return wait;
 					}
 
@@ -454,14 +458,35 @@ public sealed class Es1ShellScreens {
 		}
 	}
 
-	/// <summary>The script a career whose pilot is lost plays, in <c>res32\</c>.</summary>
-	private const string LostScript = "endfa.ttm";
+	/// <summary>
+	/// The script a career whose pilot is lost plays, in <c>res32\</c>: <c>endfa.ttm</c>, the expansion's
+	/// <c>frabrain.ttm</c> in French and <c>gerbrain.ttm</c> in German.
+	/// </summary>
+	private string LostScript => Es1ShellLanguage.Pick(Language, "endfa.ttm", "frabrain.ttm", "gerbrain.ttm");
 
 	/// <summary>The scripts a won career plays in <c>res32\</c>, before <see cref="EarthScript"/>.</summary>
 	private static readonly string[] WonScripts = ["end_win1.ttm", "end_win2.ttm", "end_win3.ttm"];
 
-	/// <summary>The scripts a lost career plays in <c>res32\</c>, before <see cref="EarthScript"/>.</summary>
-	private static readonly string[] FailedScripts = ["failed.ttm"];
+	/// <summary>
+	/// The expansion's won career's first script, in <c>res32\</c>, which it plays in place of <see cref="WonScripts"/>
+	/// before its track (<see cref="ExpansionWonTrack"/>).
+	/// </summary>
+	private const string ExpansionWonScript = "f_vict.ttm";
+
+	/// <summary>The music track the expansion's won career plays after <see cref="ExpansionWonScript"/>.</summary>
+	private const short ExpansionWonTrack = 8;
+
+	/// <summary>
+	/// The script the expansion's won career plays after <see cref="ExpansionWonTrack"/> starts, in <c>res32\</c>:
+	/// <c>fe_vict.ttm</c>, <c>ff_vict.ttm</c> in French and <c>fg_vict.ttm</c> in German.
+	/// </summary>
+	private string ExpansionWonTextScript => Es1ShellLanguage.Pick(Language, "fe_vict.ttm", "ff_vict.ttm", "fg_vict.ttm");
+
+	/// <summary>
+	/// The scripts a lost career plays in <c>res32\</c>, before <see cref="EarthScript"/>: <c>failed.ttm</c>, the
+	/// expansion's <c>fra_cls.ttm</c> in French and <c>ger_cls.ttm</c> in German.
+	/// </summary>
+	private string[] FailedScripts => [Es1ShellLanguage.Pick(Language, "failed.ttm", "fra_cls.ttm", "ger_cls.ttm")];
 
 	/// <summary>The script either ending of a career closes with, in <c>intro\</c>.</summary>
 	private const string EarthScript = "earth.ttm";
@@ -484,6 +509,15 @@ public sealed class Es1ShellScreens {
 	/// (<see cref="Es1CareerAfterMission.AutoRepairSquad"/>), <c>Roster_ForEachPilotNoOp</c> and <c>Career_Save</c>(roster,
 	/// its word <c>+7</c>) (<see cref="Es1CareerRoster.Save"/>). The message box exists from the first screen on; the test
 	/// for it, and for the hangar the repair walks, are engine guards.
+	/// <para>The expansion's (<c>ES1XGO 00038458</c>, <c>000386f6</c>–<c>0003879b</c>) plays <see cref="LostScript"/> and
+	/// <see cref="FailedScripts"/> in <see cref="Language"/>, and for a won career <see cref="ExpansionWonScript"/>, then
+	/// <see cref="ExpansionWonTrack"/>, then <see cref="ExpansionWonTextScript"/> as the ending's script, with no
+	/// <see cref="WonScripts"/>.</para>
+	/// <para>PLACEHOLDER: with <c>Shell_PlayIntro</c> (<c>00077c42</c>) and the low-memory byte <c>00077c41</c> both clear,
+	/// the expansion plays <c>flic\mechvic3.dfl</c> through its linked-in flic player (<c>0000033c</c>(<c>0x43</c>,
+	/// <c>0x29f630</c>, the name)) and <see cref="ExpansionWonScript"/> only when that answers 0; that player is unported
+	/// (docs/herculan/plan-es1-expansion.md#modules), so <see cref="ExpansionWonScript"/> plays here, as for
+	/// <see cref="PlayBattleSetOpening"/>.</para>
 	/// </summary>
 	/// <param name="mission">The mission.</param>
 	/// <param name="data">The shell's data.</param>
@@ -507,6 +541,20 @@ public sealed class Es1ShellScreens {
 			OpenHomeMenu(mission);
 		} else {
 			switch (roster.PeekNextCampaign(roster.CurrentRecord) & 0xff) {
+				case CareerWon when data.Build.IsExpansion:
+					foreach (var wait in PlayTtm(ExpansionWonScript, presentFrame, pollDeviceBlock)) {
+						yield return wait;
+					}
+
+					foreach (var wait in _devices.Sound.PlayMusic(ExpansionWonTrack)) {
+						yield return wait;
+					}
+
+					foreach (var wait in PlayCareerEnding(mission, [ExpansionWonTextScript], presentFrame, pollDeviceBlock)) {
+						yield return wait;
+					}
+
+					break;
 				case CareerWon:
 					foreach (var wait in _devices.Sound.PlayMusic(Es1ShellSound.Intro2Track)) {
 						yield return wait;
@@ -897,6 +945,23 @@ public sealed class Es1ShellScreens {
 	/// <summary>The credits, in <c>intro\</c>, which <see cref="ScriptsToPlay"/> 2 plays (the strings at <c>00081d4d</c>).</summary>
 	private static readonly string[] CreditScripts = ["credit_a.ttm", "credit_b.ttm"];
 
+	/// <summary>The expansion's credits (<c>ES1XGO 000390b8</c>, <c>Shell_HandleMessage</c>'s twin) in English.</summary>
+	private static readonly string[] ExpansionCreditScripts = ["credit_a.ttm", "credit_b.ttm", "credit_c.ttm"];
+
+	/// <summary>The expansion's credits in French.</summary>
+	private static readonly string[] FrenchCreditScripts = ["fra_crd1.ttm", "fra_crd2.ttm", "fcred3.ttm"];
+
+	/// <summary>The expansion's credits in German.</summary>
+	private static readonly string[] GermanCreditScripts = ["ger_crd1.ttm", "ger_crd2.ttm", "gcred3.ttm"];
+
+	/// <summary>
+	/// The credits <see cref="ScriptsToPlay"/> 2 plays: <see cref="CreditScripts"/>, or the expansion's in
+	/// <see cref="Language"/>.
+	/// </summary>
+	private string[] Credits => _menuContext?.Data.Build.IsExpansion == true
+		? Es1ShellLanguage.Pick(Language, ExpansionCreditScripts, FrenchCreditScripts, GermanCreditScripts)
+		: CreditScripts;
+
 	/// <summary>
 	/// <c>Shell_HandleMessage</c>'s step 7 (docs/es1/shell/menus.md#changing-screens--shell_handlemessage-0003c7d8): the
 	/// prefix <c>intro\</c> (<c>Ttm_SetPathPrefix</c>), track <c>0xd</c> with <c>ShellMusic_Play</c> when
@@ -935,8 +1000,8 @@ public sealed class Es1ShellScreens {
 	/// </summary>
 	private (Func<IEnumerable<Es1ShellWait>> PresentFrame, Func<Es1LiveBlock> PollDeviceBlock)? _handlerFrame;
 
-	/// <summary>The expansion's <c>Shell_Language</c> (<see cref="Es1ShellSwitches.Language"/>), which the host sets; English until then.</summary>
-	public GameLanguage Language { get; set; } = GameLanguage.English;
+	/// <summary>The expansion's <c>Shell_Language</c> (<see cref="Es1ShellSwitches.Language"/>), the shell content's language.</summary>
+	public GameLanguage Language => _content.Language;
 
 	/// <summary>The music name battle set 1's opening renames, and the track it plays: <c>res32\text.hmp</c>.</summary>
 	private const short OpeningTrack = 14;
@@ -1127,7 +1192,7 @@ public sealed class Es1ShellScreens {
 		if (ScriptsToPlay == 2) {
 			// 0003c9bb: the cursor taken off and the credits, with no music and the byte left for the track below.
 			display.Cursor.Hide();
-			foreach (var wait in PlayIntroScripts(CreditScripts, false, presentFrame, pollDeviceBlock)) {
+			foreach (var wait in PlayIntroScripts(Credits, false, presentFrame, pollDeviceBlock)) {
 				yield return wait;
 			}
 		}
