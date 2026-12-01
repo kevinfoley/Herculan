@@ -270,8 +270,9 @@ public sealed class Es1BattlesetAlert : Es1Menu {
 	/// that battle set loaded (<see cref="Es1ShellData.LoadBattleSet"/>), which takes the single missions' lists by the
 	/// word and gives its campaigns the words of the campaign word table as it stood; <c>00020084</c>
 	/// (<see cref="Es1ShellData.SelectBattleSetTables"/>), which then points the table at the word's, so until the next load
-	/// a new battle set's campaigns keep the previous one's words; the shell's songs renamed for it
-	/// (<see cref="Es1ShellData.LoadBattleSetSongs"/>);
+	/// a new battle set's campaigns keep the previous one's words. <b>This engine's fix</b>, the user's choice
+	/// (KNOWN_ISSUES_ES1.md): <see cref="Es1ShellData.SelectBattleSetTables"/> runs before the load, so the campaigns take
+	/// their own battle set's words. Then the shell's songs renamed for it (<see cref="Es1ShellData.LoadBattleSetSongs"/>);
 	/// <c>Career_Loaded</c> (<c>0007838e</c>, <see cref="Es1CareerRoster.Loaded"/>) cleared, so the career menu loads the
 	/// new log's career; TRANSFER's state set (<see cref="SetTransferState"/>); option 17 set to the word, every option
 	/// committed and the options saved (<see cref="Es1Preferences.ShellSave"/>); then, with the word not 0, in
@@ -279,8 +280,6 @@ public sealed class Es1BattlesetAlert : Es1Menu {
 	/// Otherwise the target stays 100, which names no screen, so the picker stays up. The arrows call the list's slots
 	/// <c>+0x1c</c> (<see cref="Es1MTStrListBox.SelectPrev"/>) and <c>+0x20</c> (<see cref="Es1MTStrListBox.SelectNext"/>);
 	/// DONE's 1300 changes only the screen. The list is found as the base game's handler finds it, with the same guard.
-	/// <para>PLACEHOLDER: TRANSFER CAREER, screen 1340, is not ported, and the shell's screen table here lacks it, so the
-	/// redirect leaves the picker up (docs/herculan/plan-es1-expansion.md, module 2 part E).</para>
 	/// </summary>
 	private void OnMessageExpansion(ref Es1MenuMessage message) {
 		switch (message.Target) {
@@ -291,8 +290,8 @@ public sealed class Es1BattlesetAlert : Es1Menu {
 
 				var data = Context.Data;
 				data.SelectedBattleSet = list.GetValue();
-				data.LoadBattleSet(Context.Content, data.SelectedBattleSet);
 				data.SelectBattleSetTables();
+				data.LoadBattleSet(Context.Content, data.SelectedBattleSet);
 				data.LoadBattleSetSongs();
 				Context.Mission.Roster.Loaded = false;
 				if (Window is { } window) {

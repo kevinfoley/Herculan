@@ -873,6 +873,18 @@ public sealed class Es1ShellData {
 	/// order, and the end. The buffers retail keeps at <c>CareerLog_NameBuffers</c> (<c>0007edfc</c>) until the next call are
 	/// the strings here. With no log, as after a file that did not read, there are no names.
 	/// </summary>
-	public string?[] CareerNameLines() =>
-		[.. (CareerLog?.Entries ?? []).Select(entry => Es1CareerLogEntry.Text(entry.Name)), null];
+	public string?[] CareerNameLines() => NameLines(CareerLog);
+
+	/// <summary>
+	/// The expansion's <c>CareerLog_NameLines</c> of a battle set's log, as TRANSFER CAREER's list 1341 reads battle set 0's
+	/// (<c>ES1XGO 0008dbb0</c>) whatever <see cref="SelectedBattleSet"/> holds.
+	/// </summary>
+	/// <param name="battleSet">0 or 1.</param>
+	public string?[] CareerNameLines(int battleSet) => NameLines(_careerLogs[battleSet]);
+
+	/// <summary>A battle set's word of <c>ES1XGO 0009e5b4</c>, the career menu's selected line in that battle set's log.</summary>
+	/// <param name="battleSet">0 or 1.</param>
+	public short SelectedEntryOf(int battleSet) => _selectedEntries[battleSet];
+
+	private static string?[] NameLines(Es1CareerLog? log) => [.. (log?.Entries ?? []).Select(entry => Es1CareerLogEntry.Text(entry.Name)), null];
 }

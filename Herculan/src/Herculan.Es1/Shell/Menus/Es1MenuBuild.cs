@@ -279,7 +279,10 @@ public static class Es1MenuBuild {
 	/// <see cref="Es1ShellData.MusicOption"/>, 1315 (<c>0003a986</c>) <see cref="Es1ShellData.SoundOption"/>, 1316
 	/// (<c>0003a999</c>) <see cref="Es1ShellData.DetailOption"/> with the alignment 2, and 1318 (<c>0003a9b5</c>)
 	/// <see cref="Es1ShellData.RadioOption"/>; MISSION PARAMS' lists 1116 to 1120 their word of
-	/// <see cref="Es1ShellData.MissionParams"/>; the career list 1202 <see cref="Es1ShellData.SelectedEntry"/>
+	/// <see cref="Es1ShellData.MissionParams"/>, but for the expansion's 1118 outside <c>Shell_Mode</c> 0, REGISTRATION's
+	/// difficulty list there, whose case sets the roster's <see cref="Es1CareerRoster.Byte0"/> to 1 and selects its line
+	/// (<c>ES1XGO 00037755</c>); the expansion's TRANSFER CAREER list 1341 battle set 0's selected career
+	/// (<see cref="Es1ShellData.SelectedEntryOf"/>, <c>ES1XGO 000378a1</c>); the career list 1202 <see cref="Es1ShellData.SelectedEntry"/>
 	/// (<c>0003ab5f</c>); the backup list 1223 <c>Career_BackupLine</c> (<see cref="Es1CareerRoster.BackupLine"/>,
 	/// <c>0003abf0</c>); HERC's readout 1903 (<c>0003aa57</c>) the chassis of <c>Hangar_SelectedSlot</c>'s HERC, −1 for
 	/// none, in the expansion (<c>ES1XGO 000377be</c>) its <c>cfg\herc_res.dat</c> index
@@ -309,8 +312,15 @@ public static class Es1MenuBuild {
 			alignment = CenteredReadout;
 		} else if (record.Id == Es1PrefsMenu.SpeechList) {
 			selected = context.Data.RadioOption;
+		} else if (record.Id == Es1NewCareerAlert.DifficultyList && context.Data.Build.IsExpansion && context.Mission.Mode != 0) {
+			// ES1XGO 00037755: outside Shell_Mode 0, the roster's byte +0 set to 1 and the selection its line.
+			context.Mission.Roster.Byte0 = 1;
+			selected = Es1MissionLoad.CareerDifficultyLines[1];
 		} else if (record.Id is >= FirstParamsList and <= LastParamsList) {
 			selected = context.Data.MissionParams[record.Id - FirstParamsList];
+		} else if (record.Id == Es1TransferCareerMenu.CareerList && context.Data.Build.IsExpansion) {
+			// ES1XGO 000378a1: battle set 0's selected career, whatever battle set is selected.
+			selected = context.Data.SelectedEntryOf(0);
 		} else if (record.Id == Es1BattlesetAlert.BattleSetList && context.Data.Build.IsExpansion) {
 			// ES1XGO 000376fa, of the expansion's 25 ids at 0007969c.
 			selected = context.Data.SelectedBattleSet;
@@ -403,7 +413,8 @@ public static class Es1MenuBuild {
 	/// <see cref="NumberLine"/>(0, <c>0xbb</c>); for any id outside the 28 at <c>000812f4</c>, <see cref="LinesFromList"/> of the list at <c>000811a4</c>, which
 	/// numbers none. The line numbers are the base game's; the build's are <see cref="Es1ShellData.Lines"/>'.
 	/// <para>The expansion's twin (<c>ES1XGO 00034674</c>, 29 ids at <c>00078dec</c>) reads the same lists at the expansion's
-	/// numbers; its 29th id, 1341, is part E's (docs/herculan/plan-es1-expansion.md#modules).</para>
+	/// numbers; its 29th id, 1341, TRANSFER CAREER's list, takes the names of battle set 0's careers log
+	/// (<see cref="Es1ShellData.CareerNameLines(int)"/>).</para>
 	/// </summary>
 	/// <param name="context">The menu context.</param>
 	/// <param name="id">The list control's id.</param>
@@ -422,6 +433,10 @@ public static class Es1MenuBuild {
 
 		if (id == Es1BattlesetAlert.BattleSetList && context.Data.Build.IsExpansion) {
 			return LinesFromList(context.Data.Text, Es1BattlesetAlert.ExpansionLines);
+		}
+
+		if (id == Es1TransferCareerMenu.CareerList && context.Data.Build.IsExpansion) {
+			return context.Data.CareerNameLines(0);
 		}
 
 		if (WaTextLists.TryGetValue(id, out var numbers)) {

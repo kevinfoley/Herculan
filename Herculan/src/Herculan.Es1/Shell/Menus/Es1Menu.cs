@@ -113,6 +113,11 @@ public class Es1Menu {
 			Es1BattlesetAlert.SetTransferState(window, Context.Data);
 		}
 
+		if (number == Es1CareerRecordsMenu.Screen && Context.Data.Build.IsExpansion && !Context.Mission.Roster.HasBackupRoom()) {
+			// ES1XGO 00036cd7: CAREER BACKUPS' SAVE inactive while the career has no room for another backup.
+			MakeInactive(window, window.FindControlById(Es1CareerRecordsMenu.SaveButton));
+		}
+
 		if (number == Es1MissionMenu.Screen) {
 			// The list selects Mission_Kind's line with its slot +0x24 (docs/es1/shell/single-mission.md#the-single-mission-menu).
 			FindList(Es1MissionMenu.KindList)?.SelectLine(Context.Mission.MissionKind);

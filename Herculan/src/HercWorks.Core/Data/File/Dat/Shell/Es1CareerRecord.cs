@@ -140,16 +140,25 @@ public class Es1CareerRecord {
 	/// as the init leaves it) set up with <see cref="Es1PilotEntry.InitRandom"/>'s draws on the random function,
 	/// <c>Math_RandomBelow</c> on <c>Shell_RandomState</c>, in entry order. The expansion's (<c>ES1XGO 00015c68</c>) loads
 	/// <c>bst\tech_0.dat</c> in battle set 0, <c>bst\tech_1.dat</c> in battle set 1 and no file in any other, which leaves
-	/// the state's entries and counts as they stand (docs/es1/formats/bst-battle-sets.md#the-expansions-equipment).
+	/// the state's entries and counts as they stand (docs/es1/formats/bst-battle-sets.md#the-expansions-equipment). The
+	/// expansion's takes two more byte arguments, which <c>Career_New</c> passes as 0 and <c>Career_Transfer</c>
+	/// (<c>ES1XGO 00016c38</c>) as 1 and its keep: the first passed on to <see cref="Es1PilotEntry.Init"/>, the second
+	/// leaving every pilot entry untouched when set.
 	/// </summary>
 	/// <param name="tech">The tech file, or null for none.</param>
 	/// <param name="randomBelow">Draws a number below its argument.</param>
 	/// <param name="battleSet">The expansion's <c>BattleSet_Selected</c> (<c>ES1XGO 0009e5b8</c>), which its <c>Tech_Unlock</c> tests.</param>
-	public void InitCareer(Es1TechFile? tech, Func<short, int> randomBelow, short battleSet = 0) {
+	/// <param name="keepKills">The expansion's second argument: whether the player's entry keeps its kills.</param>
+	/// <param name="skipPilots">The expansion's third argument: whether the pilot entries are left as they stand.</param>
+	public void InitCareer(Es1TechFile? tech, Func<short, int> randomBelow, short battleSet = 0, bool keepKills = false, bool skipPilots = false) {
 		InitFields(tech, battleSet);
+		if (skipPilots) {
+			return;
+		}
+
 		for (int i = 0; i < PilotCountWord; i++) {
 			if (i == PlayerEntry) {
-				Pilots[i].Init();
+				Pilots[i].Init(keepKills);
 			} else {
 				Pilots[i].InitRandom(randomBelow);
 			}
@@ -435,9 +444,11 @@ public class Es1PilotEntry {
 	/// <summary>
 	/// <c>PilotEntry_Init</c> (<c>000151c8</c>): the name words −1, <c>+4</c> and <c>+6</c> 0, no slot, on strength,
 	/// <c>+0xb</c>, the gains, their sums, <c>+0x1d</c>, <c>+0x1f</c> and the pay share 0, the condition 100; then
-	/// <see cref="ApplyGains"/>, which sets the rank to 0.
+	/// <see cref="ApplyGains"/>, which sets the rank to 0. The expansion's (<c>ES1XGO 00015620</c>) takes a byte that, when
+	/// set, keeps the kills (<see cref="GainSums"/>), from which <see cref="ApplyGains"/> then sets the rank.
 	/// </summary>
-	public void Init() {
+	/// <param name="keepKills">The expansion's byte: whether the kills are kept.</param>
+	public void Init(bool keepKills = false) {
 		NameGroup = -1;
 		Name = -1;
 		Word4 = 0;
@@ -449,7 +460,10 @@ public class Es1PilotEntry {
 		WordB = 0;
 		Word1F = 0;
 		Array.Clear(Gains);
-		Array.Clear(GainSums);
+		if (!keepKills) {
+			Array.Clear(GainSums);
+		}
+
 		PayShare = 0;
 		ApplyGains(null);
 	}

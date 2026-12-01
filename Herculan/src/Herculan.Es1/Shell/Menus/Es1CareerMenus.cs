@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using HercWorks.Core.Io.Transform.Common;
 
 namespace Herculan.Es1.Shell.Menus;
 
@@ -241,13 +242,27 @@ public sealed class Es1NewCareerAlert : Es1Menu {
 	/// the slot of whatever the index −1 gives when no box is found; here the name is then empty, an engine guard.
 	/// <para>The expansion's (<c>ES1XGO 00029d60</c>) sets no kind there, leaving it to screen 1490's case
 	/// (<c>00039544</c>), which sets kind 2 in both builds, and then plays battle set 1's opening
-	/// (<see cref="OnMessageWaiting"/>).</para>
+	/// (<see cref="OnMessageWaiting"/>). Its second case, DIFFICULTY (1113), sets the roster's
+	/// <see cref="Es1CareerRoster.Byte0"/> to the byte + 1 mod 4 and selects list 1118's line
+	/// <see cref="Es1MissionLoad.CareerDifficultyLines"/>[the byte] through its slot <c>+0x24</c>
+	/// (<see cref="Es1MTStrListBox.SelectLine"/>); with no list, where retail indexes with −1, only the byte changes, an
+	/// engine guard.</para>
 	/// </summary>
 	public override void OnMessage(ref Es1MenuMessage message) {
 		if (message.Target == Accept) {
 			AcceptCareer(ref message);
+		} else if (message.Target == DifficultyButton && Context.Data.Build.IsExpansion) {
+			var roster = Context.Mission.Roster;
+			roster.Byte0 = (byte)((roster.Byte0 + 1) % Es1MissionLoad.CareerDifficultyLines.Count);
+			FindList(DifficultyList)?.SelectLine(Es1MissionLoad.CareerDifficultyLines[roster.Byte0]);
 		}
 	}
+
+	/// <summary>The expansion's DIFFICULTY button.</summary>
+	private const short DifficultyButton = 1113;
+
+	/// <summary>The expansion's difficulty list, MISSION PARAMS' list 1118 with its lines.</summary>
+	public const short DifficultyList = 1118;
 
 	/// <summary>
 	/// <see cref="OnMessage"/>, then for ACCEPT in the expansion battle set 1's opening
@@ -255,6 +270,9 @@ public sealed class Es1NewCareerAlert : Es1Menu {
 	/// </summary>
 	public override IEnumerable<Es1ShellWait> OnMessageWaiting(StrongBox<Es1MenuMessage> message) {
 		if (message.Value.Target != Accept) {
+			var other = message.Value;
+			OnMessage(ref other);
+			message.Value = other;
 			return [];
 		}
 

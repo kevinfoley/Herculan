@@ -258,7 +258,8 @@ public sealed class Es1ShellMission {
 
 		Es1MissionLoadResult result;
 		try {
-			result = Es1MissionLoad.LoadCareer(file, Flags, _data.MissionParams[4], record, hangar, Roster.LogEntry?.Word ?? 0, random.Below);
+			result = Es1MissionLoad.LoadCareer(file, Flags, _data.MissionParams[4], record, hangar, Roster.LogEntry?.Word ?? 0, random.Below,
+				_data.Build.IsExpansion, Roster.Byte0, _data.SelectedBattleSet);
 		} catch (NotSupportedException ex) {
 			Console.Error.WriteLine($"Cannot load {name}: {ex.Message}");
 			return;

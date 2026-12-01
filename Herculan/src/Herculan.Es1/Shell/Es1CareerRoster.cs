@@ -1,6 +1,7 @@
 using System.Globalization;
 using HercWorks.Core.Data.File.Dat.Shell;
 using HercWorks.Core.Io.Transform.Shell;
+using HercWorks.Core.Io.Transform.Common;
 using Herculan.Engine.Content;
 
 namespace Herculan.Es1.Shell;
@@ -22,6 +23,9 @@ public sealed class Es1CareerRoster {
 
 	/// <summary><c>Career_Salvage</c>'s image value and a new career's, 60000 kilograms.</summary>
 	public const int StartingSalvage = 60000;
+
+	/// <summary>The expansion's salvage for a new career in any battle set but 0, and for a transferred one that does not keep its HERCs: 100000 kilograms.</summary>
+	public const int ExpansionStartingSalvage = 100000;
 
 	/// <summary>The file-name table's entries of <c>data\mission.var</c> and <c>car\temp.mec</c>.</summary>
 	private const int MissionVarEntry = 5, TempHangarEntry = 12;
@@ -49,7 +53,11 @@ public sealed class Es1CareerRoster {
 		Records = Enumerable.Range(0, RecordCount).Select(_ => data.NewRecord()).ToArray();
 	}
 
-	/// <summary><c>+0</c>: <c>Career_New</c> sets it to 1 and <see cref="AdvanceCareer"/> clears it (career.md's Open).</summary>
+	/// <summary>
+	/// <c>+0</c>: <c>Career_New</c> sets it to 1 and <see cref="AdvanceCareer"/> clears it (career.md's Open). In the
+	/// expansion it is the career's DIFFICULTY, an index into <see cref="Es1MissionLoad.CareerDifficultyLines"/>, which
+	/// REGISTRATION's DIFFICULTY button and list 1118 set and neither function changes.
+	/// </summary>
 	public byte Byte0 { get; set; }
 
 	/// <summary><c>+1</c>, the career's careers-log entry, whose paths name its two files; none in the image.</summary>
@@ -125,6 +133,13 @@ public sealed class Es1CareerRoster {
 
 		return 0;
 	}
+
+	/// <summary>
+	/// The expansion's <c>Roster_HasBackupRoom</c> (<c>ES1XGO 000172c8</c>): whether the record <see cref="Current"/> names
+	/// has room for one more backup, its missions played + 1 below 41 in battle set 0 and below 25 in any other. A
+	/// <see cref="Es1ShellData.SelectedBattleSet"/> test, not the roster's battle set.
+	/// </summary>
+	public bool HasBackupRoom() => CurrentRecord.MissionsPlayed + 1 < (_data.SelectedBattleSet == 0 ? RecordCount : 25);
 
 	/// <summary><c>Roster_CountUsedRecords</c> (<c>00017026</c>): the records 1 to 40 in use, the backups.</summary>
 	public short CountUsedRecords() => (short)Records.Skip(1).Count(record => record.InUse != 0);
@@ -323,6 +338,9 @@ public sealed class Es1CareerRoster {
 	/// (<c>career.cpp</c> lines <c>0x2d1</c> and <c>0x2d8</c>) when a file does not open, and reads what a missing starting
 	/// file's stream gives; here either is reported and the career goes on, a missing stock or hangar left empty, engine
 	/// guards.
+	/// <para>The expansion's twin (<c>ES1XGO 00016f0c</c>) leaves <see cref="Byte0"/>, the career's difficulty there; sets
+	/// <see cref="Salvage"/> to <see cref="ExpansionStartingSalvage"/> in any battle set but 0; and reads both starting
+	/// files from the battle set's folder (<see cref="Es1ShellData.CareerFolder"/>), <c>bar\</c> in battle set 1.</para>
 	/// </summary>
 	/// <param name="word">The career word.</param>
 	/// <param name="name">The career's name.</param>
@@ -332,16 +350,92 @@ public sealed class Es1CareerRoster {
 		BattleSet = _data.SelectedBattleSet;
 		Current = 0;
 		Word9 = 0;
-		Byte0 = 1;
-		Salvage = StartingSalvage;
+		bool expansion = _data.Build.IsExpansion;
+		if (!expansion) {
+			Byte0 = 1;
+		}
+
+		Salvage = expansion && _data.SelectedBattleSet != 0 ? ExpansionStartingSalvage : StartingSalvage;
 		Func<short, int> below = bound => _data.Random?.Below(bound) ?? 0;
 		ShuffleNameGroups(below);
 
-		// PLACEHOLDER: the expansion's Career_New (ES1XGO 00016f0c) reads both files from the battle set's folder; part E's
-		// (docs/herculan/plan-es1-expansion.md#modules).
-		LoadStock(Es1SingleMission.CarFolder, "C_ARMORY.DAT");
-		var hangar = Es1Hangar.Read(ReadShellFile(Es1SingleMission.CarFolder, "CAR_INIT.DAT", new Es1HercListTransformer()) ?? new Es1HercList());
+		string folder = expansion ? _data.CareerFolder : Es1SingleMission.CarFolder;
+		LoadStock(folder, "C_ARMORY.DAT");
+		var hangar = Es1Hangar.Read(ReadShellFile(folder, "CAR_INIT.DAT", new Es1HercListTransformer()) ?? new Es1HercList());
 		_mission.Hangar = hangar;
+		WriteStartingFiles(entry, hangar, below, keepKills: false, skipPilots: false,
+			expansion ? "career.cpp line 0x395" : "career.cpp line 0x2d1", expansion ? "career.cpp line 0x39c" : "career.cpp line 0x2d8");
+
+		CurrentRecord.SelectPilot(CurrentRecord.PlayerEntry, hangar);
+		ForEachPilotNoOp();
+	}
+
+	/// <summary>
+	/// The dword <c>+5</c> of the expansion's roster (<c>ES1XGO 0008dbe8</c>): the careers-log entry <see cref="Transfer"/>
+	/// last made; nothing else reads it.
+	/// </summary>
+	public Es1CareerLogEntry? TransferEntry { get; private set; }
+
+	/// <summary>
+	/// The expansion's <c>Career_Transfer</c> (<c>ES1XGO 00016c38</c>)(roster, keep): a battle-set-1 career started from the
+	/// battle-set-0 career the roster holds, with <see cref="Es1ShellData.SelectedBattleSet"/> already 1. The entry
+	/// <see cref="Es1ShellData.FindOrAdd"/> gives for the old entry's name is kept as <see cref="TransferEntry"/> and the old
+	/// entry's word <c>+0x40</c> set to 1 (battle set 0's log, written as the shell ends); the battle set, <see cref="Current"/>
+	/// and <see cref="Word9"/> as <see cref="New"/> sets them. Only without keep: <see cref="Salvage"/>
+	/// <see cref="ExpansionStartingSalvage"/>, the name groups shuffled, stock 0 and the hangar from the battle set's
+	/// <c>c_armory.dat</c> and <c>car_init.dat</c>; with keep the salvage, stock 0 and the hangar stay as the old career's
+	/// load left them. The new entry's two files are then written as <see cref="New"/> writes them, but each record's init
+	/// keeping the player's kills, and with keep leaving every pilot entry as loaded and the squad's pilots not set up
+	/// (asserts <c>career.cpp</c> lines <c>0x359</c> and <c>0x360</c>); then <see cref="LoadCurrent"/> and the current
+	/// record's player entry made its current pilot again.
+	/// </summary>
+	/// <param name="keep">Whether the career keeps its HERCs, stock and salvage: TRANSFER HERCS rather than NEW HERCS.</param>
+	public void Transfer(bool keep) {
+		var old = LogEntry;
+		var entry = _data.FindOrAdd(0, old is { } named ? Es1CareerLogEntry.Text(named.Name) : "");
+		TransferEntry = entry;
+		if (old != null) {
+			old.Word = 1;
+		}
+
+		BattleSet = _data.SelectedBattleSet;
+		Current = 0;
+		Word9 = 0;
+		Func<short, int> below = bound => _data.Random?.Below(bound) ?? 0;
+		var hangar = _mission.Hangar ?? Es1Hangar.Read(new Es1HercList());
+		if (!keep) {
+			Salvage = ExpansionStartingSalvage;
+			ShuffleNameGroups(below);
+			LoadStock(_data.CareerFolder, "C_ARMORY.DAT");
+			hangar = Es1Hangar.Read(ReadShellFile(_data.CareerFolder, "CAR_INIT.DAT", new Es1HercListTransformer()) ?? new Es1HercList());
+			_mission.Hangar = hangar;
+		}
+
+		WriteStartingFiles(entry, hangar, below, keepKills: true, skipPilots: keep, "career.cpp line 0x359", "career.cpp line 0x360");
+		LoadCurrent();
+		CurrentRecord.SelectPilot(CurrentRecord.PlayerEntry, CurrentHangar());
+		ForEachPilotNoOp();
+	}
+
+	/// <summary>The hangar the mission globals hold, or an empty one.</summary>
+	private Es1Hangar CurrentHangar() => _mission.Hangar ?? Es1Hangar.Read(new Es1HercList());
+
+	/// <summary>
+	/// <see cref="New"/>'s and <see cref="Transfer"/>'s writes: for each of the 41 records, <c>CareerRecord_Init</c> in the
+	/// mode (each zeroing <see cref="Es1ShellMission.Outcome"/>), the record <see cref="Current"/> names made the career (in
+	/// use, <see cref="InitSquadPilots"/> unless the pilots are skipped, the salvage, its flags into
+	/// <see cref="Es1ShellMission.Flags"/>, <see cref="AutoRepairMode"/> into it), the header, each record and stock 0 to the
+	/// career file and the hangar to the hangar file.
+	/// </summary>
+	/// <param name="entry">The careers-log entry naming the files.</param>
+	/// <param name="hangar">The hangar written after each record.</param>
+	/// <param name="below">Draws a number below its argument.</param>
+	/// <param name="keepKills">The expansion's <c>CareerRecord_Init</c>'s second argument.</param>
+	/// <param name="skipPilots">The expansion's <c>CareerRecord_Init</c>'s third argument, which also skips <see cref="InitSquadPilots"/>.</param>
+	/// <param name="careerAssert">The assert made when the career file does not open.</param>
+	/// <param name="hangarAssert">The assert made when the hangar file does not open.</param>
+	private void WriteStartingFiles(Es1CareerLogEntry entry, Es1Hangar hangar, Func<short, int> below, bool keepKills, bool skipPilots,
+			string careerAssert, string hangarAssert) {
 		short battleSet = _data.SelectedBattleSet;
 		string? techName = _mission.Mode == 1 ? Es1CareerRecord.CareerTechFile(_data.Build.IsExpansion, battleSet) : "TECH_SNG.DAT";
 		var tech = techName == null ? null : ReadShellFile("bst", techName, new Es1TechFileTransformer()) ?? new Es1TechFile();
@@ -354,13 +448,16 @@ public sealed class Es1CareerRoster {
 			if (_mission.Mode == 0) {
 				record.InitSingleMission(tech ?? new Es1TechFile(), battleSet);
 			} else {
-				record.InitCareer(tech, below, battleSet);
+				record.InitCareer(tech, below, battleSet, keepKills, skipPilots);
 			}
 
 			_mission.Outcome = 0;
 			if (i == Current) {
 				record.InUse = 1;
-				InitSquadPilots();
+				if (!skipPilots) {
+					InitSquadPilots();
+				}
+
 				record.Dword129 = Salvage;
 				Array.Copy(record.Flags, _mission.Flags, _mission.Flags.Length);
 				record.AutoRepairMode = AutoRepairMode;
@@ -372,12 +469,9 @@ public sealed class Es1CareerRoster {
 		}
 
 		careerFile.Records = records;
-		WriteFile(CareerFilePath(entry), new Es1CareerFileTransformer().Write(careerFile)!, truncate: false, "career.cpp line 0x2d1");
+		WriteFile(CareerFilePath(entry), new Es1CareerFileTransformer().Write(careerFile)!, truncate: false, careerAssert);
 		WriteFile(HangarFilePath(entry), new Es1CareerHangarFileTransformer().Write(new Es1CareerHangarFile { Lists = lists })!,
-			truncate: false, "career.cpp line 0x2d8");
-
-		CurrentRecord.SelectPilot(CurrentRecord.PlayerEntry, hangar);
-		ForEachPilotNoOp();
+			truncate: false, hangarAssert);
 	}
 
 	/// <summary>
@@ -521,10 +615,14 @@ public sealed class Es1CareerRoster {
 	/// <c>Roster_AdvanceCareer</c> (<c>00016f22</c>)
 	/// (docs/es1/shell/career.md#moving-a-career-on--roster_advancecareer-00016f22): <see cref="Byte0"/> and the byte
 	/// <c>+1</c> of the record <see cref="Current"/> names cleared, the record moved on (<see cref="AdvanceCampaign"/>), and
-	/// when its campaign changed its word <c>+2</c> and <see cref="Word9"/> 0 and its 100 words cleared.
+	/// when its campaign changed its word <c>+2</c> and <see cref="Word9"/> 0 and its 100 words cleared. The expansion's
+	/// twin (<c>ES1XGO 000179e0</c>) leaves <see cref="Byte0"/>, the career's difficulty there.
 	/// </summary>
 	public void AdvanceCareer() {
-		Byte0 = 0;
+		if (!_data.Build.IsExpansion) {
+			Byte0 = 0;
+		}
+
 		var record = CurrentRecord;
 		record.Byte1 = 0;
 		if (AdvanceCampaign(record)) {

@@ -1,5 +1,6 @@
 using System.Globalization;
 using HercWorks.Core.Data.File.Dat.Shell;
+using HercWorks.Core.Io.Transform.Common;
 using Herculan.Es1.View;
 
 namespace Herculan.Es1.Shell.Menus;
@@ -14,6 +15,9 @@ public sealed class Es1CareerRecordsMenu : Es1Menu {
 
 	/// <summary>The list of the backups.</summary>
 	public const short BackupList = 1223;
+
+	/// <summary>SAVE's id, which the expansion's <c>Menu_Open</c> makes inactive while <see cref="Es1CareerRoster.HasBackupRoom"/> answers false.</summary>
+	public const short SaveButton = Save;
 
 	/// <summary>The controls of the six ids of the table at <c>00080a24</c>.</summary>
 	private const short UpArrow = 101, DownArrow = 102, Save = 1221, Restore = 1222, Stats = Es1CareerStatsAlert.Screen,
@@ -201,14 +205,7 @@ public sealed class Es1CareerStatsAlert : Es1Menu {
 	/// <summary>The lines STATUS: reads, ACTIVE and DECEASED, counted from <see cref="Es1ShellLines.StatsLines"/>.</summary>
 	private const int ActiveLine = 0xf, DeceasedLine = 0x10;
 
-	/// <summary>
-	/// The expansion's word list <c>ES1XGO 00076a58</c> its stats index by the roster's <see cref="Es1CareerRoster.Byte0"/>
-	/// for the difficulty's line, counted from line <c>0x17</c>, the MISSION PARAMS difficulties; the four words the byte's
-	/// values reach.
-	/// </summary>
-	private static readonly short[] DifficultyWords = [3, 0, 1, 2];
-
-	/// <summary>The line the expansion's difficulty words count from.</summary>
+	/// <summary>The line the expansion's difficulty words (<see cref="Es1MissionLoad.CareerDifficultyLines"/>) count from.</summary>
 	private const short DifficultyLines = 0x17;
 
 	/// <summary>
@@ -229,7 +226,7 @@ public sealed class Es1CareerStatsAlert : Es1Menu {
 	/// <para>The expansion's twin, <c>CareerStatsHotspot_Draw</c> (<c>ES1XGO 00017d34</c>), reads each label <c>0xd</c>
 	/// further on (<see cref="Es1ShellLines.StatsLines"/>), moves HERCS: and FLYERS: to <i>x</i> + 56 and their values to
 	/// + 96, STRUCTURES: and MISC: to + 126 and their values to + 171, and the status to + 146, and adds DIFFICULTY:
-	/// (<see cref="Es1ShellLines.DifficultyLabel"/>) at (113, 18) and line <c>0x17</c> + <see cref="DifficultyWords"/>[the
+	/// (<see cref="Es1ShellLines.DifficultyLabel"/>) at (113, 18) and line <c>0x17</c> + <see cref="Es1MissionLoad.CareerDifficultyLines"/>[the
 	/// roster's <see cref="Es1CareerRoster.Byte0"/>, unsigned] at (136, 27) (disassembly <c>00018134</c>–<c>0001818a</c>).
 	/// Retail reads past the four words for a byte above 3; here such a byte draws no difficulty, an engine guard.</para>
 	/// </summary>
@@ -305,8 +302,8 @@ public sealed class Es1CareerStatsAlert : Es1Menu {
 		render.DrawString(values, Line(data, stats + (lost ? DeceasedLine : ActiveLine)), x0 + statusX, y0 + 9);
 		if (expansion) {
 			render.DrawString(labels, Line(data, data.Lines.DifficultyLabel), x0 + 113, y0 + 18);
-			if (roster.Byte0 < DifficultyWords.Length) {
-				render.DrawString(values, Line(data, DifficultyLines + DifficultyWords[roster.Byte0]), x0 + 136, y0 + 27);
+			if (roster.Byte0 < Es1MissionLoad.CareerDifficultyLines.Count) {
+				render.DrawString(values, Line(data, DifficultyLines + Es1MissionLoad.CareerDifficultyLines[roster.Byte0]), x0 + 136, y0 + 27);
 			}
 		}
 	}

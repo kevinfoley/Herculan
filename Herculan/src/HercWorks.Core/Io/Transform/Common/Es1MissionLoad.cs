@@ -89,8 +89,21 @@ public sealed class Es1MissionLoad {
 	/// </summary>
 	private static readonly short[] CareerTheaters = [1, 2, 2, 0, 0, 3, 3, 3];
 
+	/// <summary>
+	/// The expansion's mode-1 theaters in any battle set but 0, <c>ES1XGO 000789f0</c>, by the career record's campaign; its
+	/// battle set 0 reads its copy of <see cref="CareerTheaters"/> (<c>ES1XGO 000789e0</c>).
+	/// </summary>
+	private static readonly short[] ExpansionCareerTheaters = [4, 5, 3];
+
 	/// <summary>Mode 1's header words 5, 6 and 7.</summary>
 	private const short CareerAmmo = 0, CareerDamage = 0, CareerDifficulty = 2;
+
+	/// <summary>
+	/// The expansion's <c>ES1XGO 00076a58</c>: for each value of the roster's byte <c>+0</c>, the career's DIFFICULTY, the
+	/// MISSION PARAMS difficulty it stands for, both header word 7 and the line of the difficulty list (from line
+	/// <c>0x17</c>): 1 TRAINING (0), 2 NO SWEAT (1), 3 CHALLENGING (2) and 0 BRUTAL (3).
+	/// </summary>
+	public static readonly IReadOnlyList<short> CareerDifficultyLines = [3, 0, 1, 2];
 
 	/// <summary>The bound of each of the three drawn flags, 4, 5 and 6.</summary>
 	private const short FlagDrawBound = 12;
@@ -189,6 +202,11 @@ public sealed class Es1MissionLoad {
 	/// <c>PlayerMec_Write</c>'s
 	/// <c>CareerRecord_SaveCurrent</c>, <c>Career_Save</c>, is the caller's. A campaign outside the eight indexes past
 	/// <see cref="CareerTheaters"/> in retail; here it leaves word 0 as the patches left it, an engine guard.
+	/// <para>The expansion's twin (<c>ES1XGO 00032c30</c>, its mode-1 overrides at <c>00032e14</c>) sets word 7 to
+	/// <see cref="CareerDifficultyLines"/>[the roster's byte <c>+0</c>] and, in any battle set but 0, word 0 from
+	/// <see cref="ExpansionCareerTheaters"/>. Retail reads past the tables for a byte above 3, which only a career file
+	/// written elsewhere holds, or a campaign outside them; here such a byte gives the base game's 2 and such a campaign leaves
+	/// word 0, engine guards.</para>
 	/// </summary>
 	/// <param name="mission">The mission file.</param>
 	/// <param name="flags">The shell's 100 flags <c>000ab244</c> as they stand.</param>
@@ -197,9 +215,13 @@ public sealed class Es1MissionLoad {
 	/// <param name="hangar">The career's hangar.</param>
 	/// <param name="playerNameWord">The careers-log entry's word <c>+0x40</c>.</param>
 	/// <param name="roll">The shell's random draw, as <see cref="Load"/> takes it.</param>
+	/// <param name="expansion">Whether the shell is the expansion's.</param>
+	/// <param name="difficulty">The expansion's roster byte <c>+0</c>, the career's DIFFICULTY.</param>
+	/// <param name="battleSet">The expansion's <c>BattleSet_Selected</c> (<c>ES1XGO 0009e5b8</c>).</param>
 	/// <exception cref="NotSupportedException">The mission is in the other layout, or sets a point's sum flag, as <see cref="Load"/>.</exception>
 	public static Es1MissionLoadResult LoadCareer(Es1MissionFile mission, IReadOnlyList<short> flags, short timeOfDay,
-			Es1CareerRecord record, Es1Hangar hangar, short playerNameWord, Func<short, int> roll) {
+			Es1CareerRecord record, Es1Hangar hangar, short playerNameWord, Func<short, int> roll, bool expansion = false,
+			byte difficulty = 0, short battleSet = 0) {
 		var load = Begin(mission, roll);
 
 		// Step 4: the flags, mode 1's column: kept as they are, flags 1 and 2 from the record.
@@ -217,9 +239,11 @@ public sealed class Es1MissionLoad {
 		// Step 6: mode 1's overrides; words 8 and 9 stay the patches'.
 		load._header[5] = CareerAmmo;
 		load._header[6] = CareerDamage;
-		load._header[7] = CareerDifficulty;
-		if (record.Campaign >= 0 && record.Campaign < CareerTheaters.Length) {
-			load._header[0] = CareerTheaters[record.Campaign];
+		load._header[7] = !expansion ? CareerDifficulty
+			: difficulty < CareerDifficultyLines.Count ? CareerDifficultyLines[difficulty] : CareerDifficulty;
+		short[] theaters = expansion && battleSet != 0 ? ExpansionCareerTheaters : CareerTheaters;
+		if (record.Campaign >= 0 && record.Campaign < theaters.Length) {
+			load._header[0] = theaters[record.Campaign];
 		}
 
 		// Steps 7, 8 and 10; step 9 is mode 0's.

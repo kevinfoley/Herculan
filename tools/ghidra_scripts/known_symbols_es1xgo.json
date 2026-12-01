@@ -253,7 +253,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Input_CreateJoystickDevices",
-      "description": "No arguments: by option 7 (0009da9b) builds a device with 0002527d(0, 1) for 1, that and 000252ee(0, 1) for 2, 0002535f for 3, 000254ee for 4 and 000255cf for 5; with option 9 (0009da9d) set, Prefs_SetOption (00009be8)(1, 0, 9) when option 7 is 2 and otherwise a second device from 00025469(0, 1); each device built is passed with 0001916b(0008d938, 1 or 2) through Path_ApplyAltDrive (000200a4) to 00009ef0, and 000245d4 is called on its +0x78. ES1GO's Input_CreateJoystickDevices (000087ff) by its shape.",
+      "description": "No arguments: by option 7 (0009da9b) builds a device with 0002527d(0, 1) for 1, that and 000252ee(0, 1) for 2, 0002535f for 3, 000254ee for 4 and 000255cf for 5; with option 9 (0009da9d) set, Prefs_SetOption (00009be8)(1, 0, 9) when option 7 is 2 and otherwise a second device from 00025469(0, 1); each device built is passed with 0001916b(Shell_FileNames (0008d938), 1 or 2) through Path_ApplyAltDrive (000200a4) to 00009ef0, and 000245d4 is called on its +0x78. ES1GO's Input_CreateJoystickDevices (000087ff) by its shape.",
       "source": "ES1XGO decompile at 0000a030"
     },
     {
@@ -397,7 +397,7 @@
       "type": "function",
       "confidence": "high",
       "name": "SingleMission_SaveRecord",
-      "description": "(): ES1GO's SingleMission_SaveRecord (00014f54) with the file in the battle set's folder and the record written by a call: entry 9 of the file-name table 0008d938 (sm_play.gam, Text_GetString (0001916b)) put in the folder BattleSet_CareerFolders (00076a44)[the battle set word BattleSet_Selected (0009e5b8)] by Path_InFolder (00020100), through Path_ApplyAltDrive (000200a4), as a FileWStream (FileWStream_Ctor (0004e6dc)); the assert (Assert_Report (0004ad7c), severity 5) is src\\career.cpp line 0x78 with the message car\\sm_play.gam (00076aa9); the record 0008d994 is written by 00016871(record, stream); FileWStream_Close (0004e7c8), FileWStream_Dtor (0004e71c).",
+      "description": "(): ES1GO's SingleMission_SaveRecord (00014f54) with the file in the battle set's folder and the record written by a call: entry 9 of the file-name table Shell_FileNames (0008d938) (sm_play.gam, Text_GetString (0001916b)) put in the folder BattleSet_CareerFolders (00076a44)[the battle set word BattleSet_Selected (0009e5b8)] by Path_InFolder (00020100), through Path_ApplyAltDrive (000200a4), as a FileWStream (FileWStream_Ctor (0004e6dc)); the assert (Assert_Report (0004ad7c), severity 5) is src\\career.cpp line 0x78 with the message car\\sm_play.gam (00076aa9); the record 0008d994 is written by 00016871(record, stream); FileWStream_Close (0004e7c8), FileWStream_Dtor (0004e71c).",
       "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion; ES1XGO disassembly at 00015380",
       "verified": {
         "bytes": "00015380+131",
@@ -412,7 +412,7 @@
       "type": "function",
       "confidence": "high",
       "name": "SingleMission_RestoreRecord",
-      "description": "(): ES1GO's SingleMission_RestoreRecord (00014fd6) with both files in the battle set's folder and the record read by a call: entry 9 of the file-name table 0008d938 (sm_play.gam) put in the folder BattleSet_CareerFolders (00076a44)[the battle set word BattleSet_Selected (0009e5b8)] by Path_InFolder (00020100), through Path_ApplyAltDrive (000200a4), as a FileRStream (00047b14); the assert (Assert_Report (0004ad7c), severity 5) is src\\career.cpp line 0x81 with the message car\\sm_play.gam (00076ac8); 0001667a(the record 0008d994, stream) reads the record and 00047c00 closes the stream; entry 10 (sm_play.mec), put in the folder the same way, goes to Hangar_LoadFile's twin 00027940.",
+      "description": "(): ES1GO's SingleMission_RestoreRecord (00014fd6) with both files in the battle set's folder and the record read by a call: entry 9 of the file-name table Shell_FileNames (0008d938) (sm_play.gam) put in the folder BattleSet_CareerFolders (00076a44)[the battle set word BattleSet_Selected (0009e5b8)] by Path_InFolder (00020100), through Path_ApplyAltDrive (000200a4), as a FileRStream (00047b14); the assert (Assert_Report (0004ad7c), severity 5) is src\\career.cpp line 0x81 with the message car\\sm_play.gam (00076ac8); 0001667a(the record 0008d994, stream) reads the record and FileRStream_Close (00047c00) closes the stream; entry 10 (sm_play.mec), put in the folder the same way, goes to Hangar_LoadFile (00027940).",
       "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion; ES1XGO disassembly at 00015404",
       "verified": {
         "bytes": "00015404+182",
@@ -437,16 +437,70 @@
       }
     },
     {
+      "address": "00015620",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "PilotEntry_Init",
+      "description": "(entry, keepKills) in stack order, keepKills a byte: ES1GO's PilotEntry_Init (000151c8), but the kill words +0x17, +0x19 and +0x1b are cleared only when keepKills is 0; then PilotEntry_ApplyGains (00015768), which sets the rank +0xd from +0x17.",
+      "source": "ES1XGO decompile at 00015620, diffed against its ES1GO twin",
+      "verified": {
+        "bytes": "00015620+98",
+        "sha1": "73ace87a31b8",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00015684",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "PilotEntry_InitRandom",
+      "description": "(entry), its argument removed by this function: sets +0 to +0xa, +0xf, +0x11 to +0x15 and +0x21 as PilotEntry_Init (00015620) does, and the rest with draws on the generator Shell_RandomState (0008d840) through Math_RandomBelow (00035b38), in this order: d, a draw below 2, into +0x1d and +0xb; +0x1f, a draw below 5 plus 5 x d; +0x17, (a draw below 3 plus 1) x +0x1f; +0x1b, (a draw below 2 plus 1) x +0x1f; +0x19, a draw below 2 x +0x1f. Then PilotEntry_ApplyGains (00015768); the same statements as ES1GO's PilotEntry_InitRandom (00015228) in different code.",
+      "source": "ES1XGO decompile at 00015684, diffed against its ES1GO twin",
+      "verified": {
+        "bytes": "00015684+225",
+        "sha1": "a430fc24fb03",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00015768",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "PilotEntry_ApplyGains",
+      "description": "(entry), its argument removed by this function: when the byte +0xa is set, adds the words +0x11, +0x13 and +0x15 to +0x17, +0x19 and +0x1b and to the words 0008d7d0, 0008d7d2 and 0008d7d4; then sets the rank +0xd to the number of the thresholds at PilotRankThresholds (00076a60) (0, 1, 5, 15, 30, ended by -1) below +0x17, at most 4; the same statements as ES1GO's PilotEntry_ApplyGains (00015317) in different code.",
+      "source": "ES1XGO decompile at 00015768, diffed against its ES1GO twin",
+      "verified": {
+        "bytes": "00015768+154",
+        "sha1": "310abb6be0b0",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00015c68",
       "binary": "ES1XGO",
       "type": "function",
       "confidence": "high",
       "name": "CareerRecord_Init",
-      "description": "(record, a, skipPilots): ES1GO's CareerRecord_Init (000158ff) for the expansion's 0x219-byte record: bytes +0, +1 and the words +2, +6, +8, +0xa, +0xe, +0x12 zeroed, +4 0x6a4, the outcome word 0009e5a6 zeroed, thunk 00016520(record); in Shell_Mode (0009e5a4) 1, Tech_LoadFile (0000457c)(record + 0xa8, bst\\tech_0.dat) when BattleSet_Selected (0009e5b8) is 0, bst\\tech_1.dat when it is 1 and no file for any other value; in any other mode bst\\tech_sng.dat; then +0xa8 and +0xaa set to -1 and the pilot count +0x10 to 4. When the third argument, a byte, is 0, each pilot entry below the count (+0x14 + 0x25 x i) is set up with 00015620(entry, a) in mode 0 and for the entry +0xe names, and with 00015684(entry) otherwise; when it is not 0 the entries are left.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansions-equipment; ES1XGO decompile at 00015c68",
+      "description": "(record, keepKills, skipPilots): ES1GO's CareerRecord_Init (000158ff) for the expansion's 0x219-byte record: bytes +0, +1 and the words +2, +6, +8, +0xa, +0xe, +0x12 zeroed, +4 0x6a4, the outcome word 0009e5a6 zeroed, thunk 00016520(record); in Shell_Mode (0009e5a4) 1, Tech_LoadFile (0000457c)(record + 0xa8, bst\\tech_0.dat) when BattleSet_Selected (0009e5b8) is 0, bst\\tech_1.dat when it is 1 and no file for any other value; in any other mode bst\\tech_sng.dat; then +0xa8 and +0xaa set to -1 and the pilot count +0x10 to 4. When the third argument, a byte, is 0, each pilot entry below the count (+0x14 + 0x25 x i) is set up with PilotEntry_Init (00015620)(entry, keepKills) in mode 0 and for the entry +0xe names, and with PilotEntry_InitRandom (00015684)(entry) otherwise; when it is not 0 the entries are left.",
+      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansions-equipment; ES1XGO decompile at 00015c68"
+    },
+    {
+      "address": "00015e74",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "CareerRecord_SelectPilot",
+      "description": "(record, entry) in stack order, its arguments removed by this function: sets the current pilot word +0x12 to entry and, when entry is not -1, the hangar's selected slot Hangar_SelectedSlot (00078264) to the entry's slot +8; the same statements as ES1GO's CareerRecord_SelectPilot (00015ad4) in different code.",
+      "source": "ES1XGO decompile at 00015e74, diffed against its ES1GO twin",
       "verified": {
-        "bytes": "00015c68+289",
-        "sha1": "73581d9e4834",
+        "bytes": "00015e74+44",
+        "sha1": "c5af7e559b0a",
         "scope": "body",
         "via": "decompile"
       }
@@ -472,13 +526,28 @@
       "type": "function",
       "confidence": "high",
       "name": "CareerRecord_CampaignWord",
-      "description": "(record), its argument removed by this function (RET 4): ES1GO's CareerRecord_CampaignWord (00016138) on the expansion's battle set 00093210: the word +0 of campaign +6 of its array 00093212, or -1 (AX) when the array is null or +6 is negative or not below the count 00093210.",
+      "description": "(record), its argument removed by this function (RET 4): ES1GO's CareerRecord_CampaignWord (00016138) on the expansion's battle set g_BattleSet (00093210): the word +0 of campaign +6 of its array 00093212, or -1 (AX) when the array is null or +6 is negative or not below the count g_BattleSet (00093210).",
       "source": "ES1XGO disassembly at 000164c0",
       "verified": {
         "bytes": "000164c0+70",
         "sha1": "2ad96d5ee440",
         "scope": "body",
         "via": "disasm"
+      }
+    },
+    {
+      "address": "00016508",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "PilotEntry_Condition",
+      "description": "(record, entry): the condition word +0xf of the record's pilot entry (record + 0x14 + 0x25 x entry); the same statements as ES1GO's PilotEntry_Condition (0001618d) in different code.",
+      "source": "ES1XGO decompile at 00016508, diffed against its ES1GO twin",
+      "verified": {
+        "bytes": "00016508+23",
+        "sha1": "a28114bb8f48",
+        "scope": "body",
+        "via": "decompile"
       }
     },
     {
@@ -512,6 +581,186 @@
       }
     },
     {
+      "address": "00016a98",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "CareerRecord_Copy",
+      "description": "(dest, src): copies a 0x219-byte career record field by field: the bytes +0 and +1, the words +2 to +0x12, the four pilot entries of 0x25 bytes from +0x14 each through 000158a8(dest entry, src entry), the equipment state at +0xa8 through 00004480(dest, src), the dword +0x14b, the 200 bytes from +0x14f through 00047e78(dest, src, 200) and the word +0x217. Career_Save (00017408) and Roster_ActivateRecord (0001784c) call it where their ES1GO twins memmove 0x1f7 bytes.",
+      "source": "ES1XGO decompile at 00016a98",
+      "verified": {
+        "bytes": "00016a98+235",
+        "sha1": "aca6e513c174",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00016c38",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Career_Transfer",
+      "description": "(roster, keep) in stack order, keep a byte: starts a battle-set-1 career from the battle-set-0 career the roster holds. The dword +5 takes CareerLog_FindOrAdd (00018afc)(CareerLog_Current (0009e5b0), the old entry at +1, whose first bytes are its name); the old entry's word +0x40 becomes 1; the battle set +9 takes BattleSet_Selected (0009e5b8) and the words +0xb and +0xd 0. Only with keep 0: the salvage dword Career_Salvage (00077c28) 100000, thunk Roster_ShuffleNameGroups (000171dc)(roster), the stock dword 0009e5ba loaded by Inventory_LoadFile from Path_InFolder (00020100)(c_armory.dat, BattleSet_CareerFolders (00076a44)[the battle set]) and Hangar_LoadFile (00027940)(Path_InFolder(car_init.dat, the same folder)). Then FileRWStream_Ctor on the new entry's +0x42 and +0x53 (Assert_Report severity 5, src\\career.cpp lines 0x359 and 0x360); the byte +0, the word +9 and the 0x18 bytes from +0xf to the first; for each of the 41 records (the word 0008d7e0 counting) CareerRecord_Init (00015c68)(record, 1, keep), and for the record +0xb names: its byte +0 set to 1, Roster_InitSquadPilots (00017244)(roster) only with keep 0, its +0x14b from Career_Salvage (00077c28), its 100 words from +0x14f into 0009e714 and its +0x217 from the word Career_AutoRepairMode (00077c30); then CareerRecord_Write (00016874)(record, the first file), Inventory_Write (the dword 0009e5ba, the first file) and Hangar_Write (00027dd4)(the second file). Both files closed, thunk Career_LoadCurrent (00017738)(roster), CareerRecord_SelectPilot (00015e74)(the record +0xb names, its dword +0xe) and Roster_ForEachPilotNoOp (00017a74)(roster). With keep set, the salvage, stock 0, the hangar and every record's pilot entries stay as they stood.",
+      "source": "ES1XGO decompile at 00016c38; Herculan/docs/herculan/handoff-es1-expansion-text-lines.md",
+      "verified": {
+        "bytes": "00016c38+724",
+        "sha1": "dd55149c901a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00016f0c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Career_New",
+      "description": "(roster, name) in stack order, callee-cleaned: ES1GO's Career_New (000163ac) on the roster (expansion layout: +1 the careers-log entry, +5 a dword, +9 the battle set, +0xb the current record, +0xd the word 9, +0xf the name groups, 41 records of 0x219 bytes from +0x27), with these differences. The entry is CareerLog_FindOrAdd (00018afc)(CareerLog_Current (0009e5b0), name), stored at +1. The battle set +9 takes BattleSet_Selected (0009e5b8), +0xb and +0xd 0, and the byte +0 is left as it stands (the base sets it to 1). Career_Salvage (00077c28) is 60000 in battle set 0 and 100000 otherwise. After Roster_ShuffleNameGroups (000171dc), the stock the dword 0009e5ba points to is loaded by Inventory_LoadFile (00026c38) from Path_InFolder (00020100)(c_armory.dat, BattleSet_CareerFolders (00076a44)[the battle set]) and the hangar by Hangar_LoadFile (00027940) from Path_InFolder(car_init.dat, the same folder). The asserts are career.cpp lines 0x395 and 0x39c; the header written is the byte +0, the word +9 and the 0x18 bytes from +0xf. Each record gets CareerRecord_Init (00015c68)(record, 0, 0), the counter the word 0008d7e0; the current record's salvage goes to its +0x14b, its 100 words from +0x14f to 0009e714 and Career_AutoRepairMode (00077c30) to its +0x217, Roster_InitSquadPilots (00017244) as in the base. Each record is written with CareerRecord_Write (00016874), then the stock with Inventory_Write (00026d80) and the hangar with Hangar_Write (00027dd4). Then CareerRecord_SelectPilot (00015e74)(the current record, its +0xe) and Roster_ForEachPilotNoOp (00017a74)(roster).",
+      "source": "ES1XGO decompile at 00016f0c, diffed against its ES1GO twin",
+      "verified": {
+        "bytes": "00016f0c+719",
+        "sha1": "b3d6cbb7cd0d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000171dc",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Roster_ShuffleNameGroups",
+      "description": "(roster), its argument removed by this function: for each row r from 0 to 2 calls Words_RandomPermutation (00016b84)(4, four stack words) and stores 4r + word i at the roster's word +0xf + 8r + 2i: each squadmate's four car\\names.dat name groups, 4r to 4r + 3, in a random order; the same statements as ES1GO's Roster_ShuffleNameGroups (00016677) in different code, on the expansion's roster, whose name groups are at +0xf.",
+      "source": "ES1XGO decompile at 000171dc, diffed against its ES1GO twin",
+      "verified": {
+        "bytes": "000171dc+104",
+        "sha1": "d96e08cff536",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00017244",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Roster_InitSquadPilots",
+      "description": "(roster), its argument removed by this function: on the record the roster's word +0xb names (roster + 0x27 + 0x219 x +0xb) sets pilot entry 0's hangar slot word (record +0x1c) to 0 and calls BarGraph_NoOpCareerCopy's twin (00016398)(record, 0); then on record 0 (roster + 0x3b + 0x25 i), for squadmate entries i from 1 to 3, sets the name group +0 to the roster's word +0xf + 8(i - 1), +2 to 0, +4 to 1, +6 to 0, the hangar slot +8 to i and the on-strength byte +0xa to 1; the same statements as ES1GO's Roster_InitSquadPilots (000166ed) in different code, on the expansion's roster.",
+      "source": "ES1XGO decompile at 00017244, diffed against its ES1GO twin",
+      "verified": {
+        "bytes": "00017244+129",
+        "sha1": "9a6ef70fd221",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000172c8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Roster_HasBackupRoom",
+      "description": "(roster): whether the record the roster's word +0xb names has room for one more backup: its missions played (+0xa, at roster + 0x31 + 0x219 x the word) + 1 is below 25 when BattleSet_Selected (0009e5b8) is not 0, and below 0x29 (41) when it is 0.",
+      "source": "ES1XGO decompile at 000172c8",
+      "verified": {
+        "bytes": "000172c8+100",
+        "sha1": "0898c4db73e7",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00017408",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Career_Save",
+      "description": "(roster, slot), its arguments removed by this function, the slot the low word of the second: ES1GO's Career_Save (000168b0) on the roster (expansion layout: +1 the careers-log entry, +5 a dword, +9 the battle set, +0xb the current record, +0xd the word 9, +0xf the name groups, 41 records of 0x219 bytes from +0x27), the same statements with these differences: the asserts are career.cpp lines 0x413 (data\\mission.var), 0x41d (the career file) and 0x453 (the rename); the header written is the byte +0, the word +9 and the 0x18 bytes from +0xf; record 0's +2 takes the word +0xd, the salvage Career_Salvage (00077c28) goes to +0x14b, the flags 0009e714 to the 100 words from +0x14f and Career_AutoRepairMode (00077c30) to +0x217; a slot not 0 gets record 0 through CareerRecord_Copy (00016a98)(record slot, record 0) where the base uses memmove; each record is written with CareerRecord_Write (00016874), each stock (the dwords from 0009e5ba) with Inventory_Write (00026d80). The hangar file's lists are copied through file-name entry 12 (Shell_FileNames (0008d938)) with FileRStream_Ctor (00047b14), FileRWStream_Open (0005634c), HercList_Skip (00027a80), Hangar_Write (00027dd4) and HercList_Copy (00027f8c) as in the base.",
+      "source": "ES1XGO decompile at 00017408, diffed against its ES1GO twin",
+      "verified": {
+        "bytes": "00017408+813",
+        "sha1": "83a8191cbb6c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00017738",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Career_LoadCurrent",
+      "description": "(roster): ES1GO's Career_LoadCurrent (00016c1e) on the roster (expansion layout: +1 the careers-log entry, +5 a dword, +9 the battle set, +0xb the current record, +0xd the word 9, +0xf the name groups, 41 records of 0x219 bytes from +0x27), with these differences: the word +0xb is set to 0, and the entry stored at +1 is the current one of CareerLog_ForBattleSet (0002005c)(BattleSet_Selected (0009e5b8)), its entries the dword +0x11 + 100 x its current word +0x17; the assert is career.cpp line 0x45b; the byte +0, the word +9 and the 0x18 bytes from +0xf are read, then each of the 41 records with CareerRecord_Read (0001667c) and its stock (the dwords from 0009e5ba) with Inventory_Read (00026c70), the counter the word 0008d7e0; then FileRStream_Close (00047c00), Roster_ActivateRecord (0001784c)(roster) and FileRStream_Dtor (00047b54).",
+      "source": "ES1XGO decompile at 00017738, diffed against its ES1GO twin",
+      "verified": {
+        "bytes": "00017738+276",
+        "sha1": "510da8d06381",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001784c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Roster_ActivateRecord",
+      "description": "(roster), its argument removed by this function: on the record r the roster's word +0xb names (roster + 0x27 + 0x219 x +0xb), sets Career_Salvage (00077c28) to r's +0x14b, the word 0009e5ac to r's +0xc, the roster's word +0xd to r's +2, the 100 flags at 0009e714 to r's words from +0x14f and the word 0009e5a6 to flag 0; with +0xb not 0 copies r over record 0 with CareerRecord_Copy (00016a98)(record 0, r) and the stock with Inventory_CopyThroughScratch (00026abc)(+0xb, 0); sets Career_AutoRepairMode (00077c30) to r's +0x217; Hangar_ReadFromSave (000278f4)(the dword at +0xb, Path_ApplyAltDrive (000200a4) of the careers-log entry's +0x53); CareerRecord_SelectPilot (00015e74)(r, r's +0xe); and Roster_ForEachPilotNoOp (00017a74)(roster); the same statements as ES1GO's Roster_ActivateRecord (00016d45) in different code, but for CareerRecord_Copy in place of memmove.",
+      "source": "ES1XGO decompile at 0001784c, diffed against its ES1GO twin",
+      "verified": {
+        "bytes": "0001784c+280",
+        "sha1": "494a489aac0e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00017964",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Career_StartMission",
+      "description": "(roster, b) in stack order, callee-cleaned: sets the roster's word +0xb to Roster_NthUsedRecord (000173b4)(roster, b); BattleSet_Load (000142ec)(g_BattleSet (00093210), the roster's battle set +9); Career_BuildMissionPath (00015db4) on the record at roster + 0x27 + 0x219 x +0xb; MsnGen_LoadMission (00032c30)(0009e562); CareerRecord_MarkTopPilots (0001609c)(the record); copies the word Mission_Kind (0009e5a8) to the record's +0xc; Mission_WriteRestore (00033610); the same statements as ES1GO's Career_StartMission (00016e93) in different code, on the expansion's roster.",
+      "source": "ES1XGO decompile at 00017964, diffed against its ES1GO twin",
+      "verified": {
+        "bytes": "00017964+124",
+        "sha1": "3148d4287f2b",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000179e0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Roster_AdvanceCareer",
+      "description": "(roster): clears the byte +1 of the record r the roster's word +0xb names (roster + 0x27 + 0x219 x +0xb), calls Career_AdvanceCampaign (00015df8)(r), and when that answers non-zero sets r's word +2 and the roster's word +0xd to 0 and calls CareerRecord_ClearWords (00016520)(r). ES1GO's Roster_AdvanceCareer (00016f22) also clears the roster's byte +0; this one leaves it, since the expansion's byte +0 is the career's difficulty.",
+      "source": "ES1XGO decompile at 000179e0, diffed against its ES1GO twin",
+      "verified": {
+        "bytes": "000179e0+113",
+        "sha1": "4ad0f31dafa2",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00017a74",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Roster_ForEachPilotNoOp",
+      "description": "(roster), its argument removed by this function: calls BarGraph_NoOpCareerCopy's twin (00016398)(the record the roster's word +0xb names, i) for i from 0 to 3; the same statements as ES1GO's Roster_ForEachPilotNoOp (00016fdd) in different code.",
+      "source": "ES1XGO decompile at 00017a74, diffed against its ES1GO twin",
+      "verified": {
+        "bytes": "00017a74+53",
+        "sha1": "470fba4c5512",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00017b1c",
       "binary": "ES1XGO",
       "type": "function",
@@ -532,7 +781,7 @@
       "type": "function",
       "confidence": "high",
       "name": "CareerStatsHotspot_Draw",
-      "description": "ES1GO's CareerStatsHotspot_Draw (0001705e), labels in 0009e538 and values in 0009e534: each label 0xd lines further on (NAME 0xb4 to MISC 0xbd, ACTIVE 0xc3, DECEASED 0xc4); HERCS: and FLYERS: at x + 56, their values at + 96; STRUCT. and MISC: at + 126, their values at + 171; the status at + 146; and DIFFICULTY: 0xc5 at (113, 18) with line 0x17 + word 00076a58[the roster byte 0008dbe8, unsigned] at (136, 27) (00018134-0001818a).",
+      "description": "ES1GO's CareerStatsHotspot_Draw (0001705e), labels in 0009e538 and values in 0009e534: each label 0xd lines further on (NAME 0xb4 to MISC 0xbd, ACTIVE 0xc3, DECEASED 0xc4); HERCS: and FLYERS: at x + 56, their values at + 96; STRUCT. and MISC: at + 126, their values at + 171; the status at + 146; and DIFFICULTY: 0xc5 at (113, 18) with line 0x17 + word 00076a58[the roster byte Career_Roster (0008dbe8), unsigned] at (136, 27) (00018134-0001818a).",
       "source": "Herculan/docs/herculan/plan-es1-expansion.md#modules (module 2 part B); ES1XGO disassembly at 00017d34"
     },
     {
@@ -955,7 +1204,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Shell_LoadData",
-      "description": "(): ES1GO's Shell_LoadData (00020630) over the expansion's globals, with these differences. Option 17 of Prefs_Options (0009daa5) goes into the battle set word BattleSet_Selected (0009e5b8). eng\\watext.bin, fre\\ or ger\\ by Shell_Language (00077c44) (VolRStream_Ctor (00046a44), VolRStream_Open (00046cd8); with any other language no file is opened before the load) goes into the text table 0008d928, and its line 0x2e is formatted by 00049c88 with the format 00077d52 into 000754dc. HercResources_Load (00020dc0) comes before the four loads 0002135c, 00021a70, LoadDamageDat_Shell (00035b98) and 00021d60, and the art banks (00021f7c) are loaded unless the low-memory byte 00077c41 is set. Two careers logs are loaded, CareerLog_Load (0001891c)(Career_Log0 (0008dbb0), file-name entry 0xd) and (Career_Log1 (0008dbcc), entry 0xe), and their current entries (+0x17) go into the words Career_SelectedEntries (0009e5b4) and 0009e5b6, 0 when negative. Then Inventory_AllocAll (00026a4c), Shell_SelectBattleSetTables (00020084), BattleSet_Load (000142ec)(00093210, the battle set word pushed as a dword) and ShellMusic_LoadBattleSetSongs (000416b8). The 14 font handles from 0004592c are 0009e514 to 0009e548, 0009e530 a copy of 0009e528.",
+      "description": "(): ES1GO's Shell_LoadData (00020630) over the expansion's globals, with these differences. Option 17 of Prefs_Options (0009daa5) goes into the battle set word BattleSet_Selected (0009e5b8). eng\\watext.bin, fre\\ or ger\\ by Shell_Language (00077c44) (VolRStream_Ctor (00046a44), VolRStream_Open (00046cd8); with any other language no file is opened before the load) goes into the text table 0008d928, and its line 0x2e is formatted by 00049c88 with the format 00077d52 into 000754dc. HercResources_Load (00020dc0) comes before the four loads 0002135c, 00021a70, LoadDamageDat_Shell (00035b98) and 00021d60, and the art banks (00021f7c) are loaded unless the low-memory byte 00077c41 is set. Two careers logs are loaded, CareerLog_Load (0001891c)(Career_Log0 (0008dbb0), file-name entry 0xd) and (Career_Log1 (0008dbcc), entry 0xe), and their current entries (+0x17) go into the words Career_SelectedEntries (0009e5b4) and 0009e5b6, 0 when negative. Then Inventory_AllocAll (00026a4c), Shell_SelectBattleSetTables (00020084), BattleSet_Load (000142ec)(g_BattleSet (00093210), the battle set word pushed as a dword) and ShellMusic_LoadBattleSetSongs (000416b8). The 14 font handles from 0004592c are 0009e514 to 0009e548, 0009e530 a copy of 0009e528.",
       "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion; ES1XGO disassembly at 0001fd00",
       "verified": {
         "bytes": "0001fd00+800",
@@ -1699,7 +1948,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Inventory_FormatCounts",
-      "description": "(stock, lines) in stack order, its arguments removed by this function: ES1GO's Inventory_FormatCounts (00028242) for the expansion's stock: returns at once when the shell mode word 0009e5a4 is 0; otherwise, for each line of the zero-ended array whose first character is '[', takes the weapon Arming_WeaponAtListPosition (00034278)(the line's index) and writes the first two characters 00049c88 formats with 00078235 from that weapon's stack count (the word at the pointer +4 + 6 x weapon, whatever the slots in use +0) over the line's characters 1 and 2; then Inventory_TraceSlots (00026fb0)(stock).",
+      "description": "(stock, lines) in stack order, its arguments removed by this function: ES1GO's Inventory_FormatCounts (00028242) for the expansion's stock: returns at once when the shell mode word Shell_Mode (0009e5a4) is 0; otherwise, for each line of the zero-ended array whose first character is '[', takes the weapon Arming_WeaponAtListPosition (00034278)(the line's index) and writes the first two characters 00049c88 formats with 00078235 from that weapon's stack count (the word at the pointer +4 + 6 x weapon, whatever the slots in use +0) over the line's characters 1 and 2; then Inventory_TraceSlots (00026fb0)(stock).",
       "source": "ES1XGO decompile at 00027054",
       "verified": {
         "bytes": "00027054+170",
@@ -1789,11 +2038,26 @@
       "type": "function",
       "confidence": "high",
       "name": "FabricationMenu_DrawPanel",
-      "description": "ES1GO's FabricationMenu_DrawPanel (0002845c), labels green 0009e528 and values white 0009e53c: the labels 0xe lines further on (TYPE 0xd2 to UNDER CONSTRUCTION 0xda); mass Chassis_MassTable (00078278)[c], speed Chassis_SpeedTable (000782a0)[c] and capacity [00077f28][c] printed with %d %s (000782c6) and the line 0x133 TONS, 0x134 KPH or 0x135 WEAPONS; progress c = Chassis_BuildMissions (000782b4)[c] against 00078268; REQUIRED/ALLOCATED at (16, 135) and AVAILABLE at (16, 144), the price Chassis_PriceTable (0007828c)[c] or the marked value 0007826c with %3d %s + 0x133 at (88, 135), the salvage 00077c28 / 1000 at (85, 144).",
+      "description": "ES1GO's FabricationMenu_DrawPanel (0002845c), labels green 0009e528 and values white 0009e53c: the labels 0xe lines further on (TYPE 0xd2 to UNDER CONSTRUCTION 0xda); mass Chassis_MassTable (00078278)[c], speed Chassis_SpeedTable (000782a0)[c] and capacity [00077f28][c] printed with %d %s (000782c6) and the line 0x133 TONS, 0x134 KPH or 0x135 WEAPONS; progress c = Chassis_BuildMissions (000782b4)[c] against Hangar_MarkedMissionsLeft (00078268); REQUIRED/ALLOCATED at (16, 135) and AVAILABLE at (16, 144), the price Chassis_PriceTable (0007828c)[c] or the marked value Hangar_MarkedValue (0007826c) with %3d %s + 0x133 at (88, 135), the salvage Career_Salvage (00077c28) / 1000 at (85, 144).",
       "source": "Herculan/docs/herculan/plan-es1-expansion.md#modules (module 2 part B); ES1XGO disassembly at 000272a0",
       "verified": {
         "bytes": "000272a0+1319",
         "sha1": "8124b803ef09",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00027940",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Hangar_LoadFile",
+      "description": "(path), callee-cleaned: opens path with VolRStream_CtorFromPath (00046b24), reads it with Hangar_Read (0002796c) and destroys the stream; the same statements as ES1GO's Hangar_LoadFile (00028c25) in different code.",
+      "source": "ES1XGO decompile at 00027940, diffed against its ES1GO twin",
+      "verified": {
+        "bytes": "00027940+44",
+        "sha1": "20b4912a9404",
         "scope": "body",
         "via": "decompile"
       }
@@ -1804,7 +2068,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Hangar_ReloadSelectedLoadout",
-      "description": "(): ES1GO's Hangar_ReloadSelectedLoadout (00028ec9) with the file in the battle set's folder: unless the mode word 0009e5a4 is 1, entry 10 of the file-name table 0008d938 (sm_play.mec) put in the folder BattleSet_CareerFolders (00076a44)[the battle set word BattleSet_Selected (0009e5b8)] by Path_InFolder (00020100), through Path_ApplyAltDrive (000200a4), is opened as a FileRStream (00047b14) and passed to HercList_RefitSelectedFromStream's twin 00027bfd, then closed (00047c00) and destroyed (00047b54).",
+      "description": "(): ES1GO's Hangar_ReloadSelectedLoadout (00028ec9) with the file in the battle set's folder: unless the mode word Shell_Mode (0009e5a4) is 1, entry 10 of the file-name table Shell_FileNames (0008d938) (sm_play.mec) put in the folder BattleSet_CareerFolders (00076a44)[the battle set word BattleSet_Selected (0009e5b8)] by Path_InFolder (00020100), through Path_ApplyAltDrive (000200a4), is opened as a FileRStream (00047b14) and passed to HercList_RefitSelectedFromStream's twin 00027bfd, then closed (FileRStream_Close (00047c00)) and destroyed (FileRStream_Dtor (00047b54)).",
       "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion; ES1XGO disassembly at 00027b98",
       "verified": {
         "bytes": "00027b98+101",
@@ -1814,12 +2078,27 @@
       }
     },
     {
+      "address": "00027dd4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Hangar_Write",
+      "description": "(stream), callee-cleaned: ES1GO's Hangar_Write (00029107), but for the single-mission count: writes through the stream's slot +0x18 the words Hangar_SlotCount (00078260), Hangar_SelectedSlot (00078264), Hangar_MarkedSlot (00078266) and Hangar_MarkedMissionsLeft (00078268) and the dword Hangar_MarkedValue (0007826c); then, when the mode word Shell_Mode (0009e5a4) is 0, a count of 8 when BattleSet_Selected (0009e5b8) is 0 and 9 otherwise and, for each slot below that count of the array Hangar_Slots (00078270) points to that holds a HERC, the slot and the HERC (Herc_Write (00022a3c)); otherwise the count Hangar_HercCount (00078262) and the same for each slot below Hangar_SlotCount.",
+      "source": "ES1XGO decompile at 00027dd4, diffed against its ES1GO twin",
+      "verified": {
+        "bytes": "00027dd4+440",
+        "sha1": "3b79db0992a6",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00028928",
       "binary": "ES1XGO",
       "type": "function",
       "confidence": "high",
       "name": "Hangar_BuildIntoSelected",
-      "description": "(choice): ES1GO's Hangar_BuildIntoSelected (00029d68) for BUILD's choice, a cfg\\herc_res.dat index (Fabrication_Chassis 00078274): with the selected slot 00078264 not -1, the marked slot's word 00078268 Chassis_BuildMissions (000782b4)[choice], the marked value 0007826c Chassis_PriceTable (0007828c)[choice], the slot's HERC Herc_Ctor (000226b8)(0, Chassis_BuildNumbers (00078310)[choice]), Career_Salvage 00077c28 less the price x 1000, Herc_BuildDiagram (00022eb0)(the HERC, the word) unless Shell_LowMemory 00077c41 is set, and the HERC count 00078262 up 1. es2_xref finds one call, from FUN_0002e934, BUILD's handler.",
+      "description": "(choice): ES1GO's Hangar_BuildIntoSelected (00029d68) for BUILD's choice, a cfg\\herc_res.dat index (Fabrication_Chassis 00078274): with the selected slot Hangar_SelectedSlot (00078264) not -1, the marked slot's word Hangar_MarkedMissionsLeft (00078268) Chassis_BuildMissions (000782b4)[choice], the marked value Hangar_MarkedValue (0007826c) Chassis_PriceTable (0007828c)[choice], the slot's HERC Herc_Ctor (000226b8)(0, Chassis_BuildNumbers (00078310)[choice]), Career_Salvage Career_Salvage (00077c28) less the price x 1000, Herc_BuildDiagram (00022eb0)(the HERC, the word) unless Shell_LowMemory 00077c41 is set, and the HERC count Hangar_HercCount (00078262) up 1. es2_xref finds one call, from FUN_0002e934, BUILD's handler.",
       "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
       "verified": {
         "bytes": "00028928+152",
@@ -1834,7 +2113,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Hangar_AdvanceMarkedHerc",
-      "description": "(): ES1GO's Hangar_AdvanceMarkedHerc (00029e01) with the price read at the marked HERC's cfg\\herc_res.dat index: returns unless 00028e1c answers non-zero; while the word 00078268 is above 0 takes 1 from it, Herc_BuildDiagram (00022eb0)(the marked slot 00078266's HERC, the word) unless Shell_LowMemory 00077c41 is set, and the marked value 0007826c (v x 0x50 x p / 10000 + (100 - p) x v) / 100, v Chassis_PriceTable (0007828c) at HercResources_ChassisIndex (000225cc) of the HERC's chassis (index -1 for slot -1 or an empty slot) and p Hangar_MarkedHercProgress (00028b40)(); when the word is then below 1, 00024060(HERC, 100), Herc_BuildDiagram again unless Shell_LowMemory is set, the marked slot -1 and the value 0.",
+      "description": "(): ES1GO's Hangar_AdvanceMarkedHerc (00029e01) with the price read at the marked HERC's cfg\\herc_res.dat index: returns unless 00028e1c answers non-zero; while the word Hangar_MarkedMissionsLeft (00078268) is above 0 takes 1 from it, Herc_BuildDiagram (00022eb0)(the marked slot Hangar_MarkedSlot (00078266)'s HERC, the word) unless Shell_LowMemory 00077c41 is set, and the marked value Hangar_MarkedValue (0007826c) (v x 0x50 x p / 10000 + (100 - p) x v) / 100, v Chassis_PriceTable (0007828c) at HercResources_ChassisIndex (000225cc) of the HERC's chassis (index -1 for slot -1 or an empty slot) and p Hangar_MarkedHercProgress (00028b40)(); when the word is then below 1, 00024060(HERC, 100), Herc_BuildDiagram again unless Shell_LowMemory is set, the marked slot -1 and the value 0.",
       "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
       "verified": {
         "bytes": "000289c0+381",
@@ -1849,7 +2128,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Hangar_MarkedHercProgress",
-      "description": "(): ES1GO's Hangar_MarkedHercProgress (00029f93): (c - the word 00078268) x 100 / c, c Chassis_BuildMissions (000782b4) at HercResources_ChassisIndex (000225cc) of the marked slot 00078266's HERC's chassis, the index -1 (the word before the table) for slot -1 or an empty slot.",
+      "description": "(): ES1GO's Hangar_MarkedHercProgress (00029f93): (c - the word Hangar_MarkedMissionsLeft (00078268)) x 100 / c, c Chassis_BuildMissions (000782b4) at HercResources_ChassisIndex (000225cc) of the marked slot Hangar_MarkedSlot (00078266)'s HERC's chassis, the index -1 (the word before the table) for slot -1 or an empty slot.",
       "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
       "verified": {
         "bytes": "00028b40+171",
@@ -1864,7 +2143,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Hangar_SelectedBuildProgress",
-      "description": "(): ES1GO's Hangar_SelectedBuildProgress (0002a2a1): (c - the word 00078268) x 100 / c, c Chassis_BuildMissions (000782b4) at HercResources_ChassisIndex (000225cc) of the selected slot 00078264's HERC's chassis, the index -1 (the word before the table) for slot -1 or an empty slot.",
+      "description": "(): ES1GO's Hangar_SelectedBuildProgress (0002a2a1): (c - the word Hangar_MarkedMissionsLeft (00078268)) x 100 / c, c Chassis_BuildMissions (000782b4) at HercResources_ChassisIndex (000225cc) of the selected slot Hangar_SelectedSlot (00078264)'s HERC's chassis, the index -1 (the word before the table) for slot -1 or an empty slot.",
       "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
       "verified": {
         "bytes": "00028e48+171",
@@ -1889,12 +2168,57 @@
       }
     },
     {
+      "address": "00029350",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "TransferCareerMenu_OnMessage",
+      "description": "(menu, message), its arguments removed by this function (RET 8): screen 1340's handler, slot +8 of TransferCareerMenu's vtable 00079a8a. By the target +6 through the REPNE SCASD table 00078448 (101, 102, 0x546, 0x532), cases at 00078458, the last two in bytes Ghidra left undefined from 000293d1. 101 and 102: list 0x53d (1341), found with DUIWindow_FindEnabledControlById (0001bd38), slot +0x1c or +0x20. 0x546 (1350, PROCEED): the word Shell_Mode (0009e5a4) 1, BattleSet_Selected (0009e5b8) 0, Shell_SelectBattleSetTables (00020084), CareerLog_Current (0009e5b0)'s current entry +0x17 from list 0x53d's slot +0x2c, Career_LoadCurrent (00017738)(the roster Career_Roster (0008dbe8)); when PilotEntry_Condition (00016508)(the record the roster's word 0008dbf3 names, its dword +0xe) answers 0: the dword TransferCareer_SavedReturnScreen (00078444) takes the word Shell_ReturnScreen (00077c24) when it is 0, Shell_ReturnScreen (00077c24) becomes 0x53c (1340) and the target 0x4e2 (1250); either way BattleSet_Selected 1 and Shell_SelectBattleSetTables again. 0x532 (1330, CANCEL): when the dword TransferCareer_SavedReturnScreen (00078444) is not 0, the word Shell_ReturnScreen (00077c24) takes it and it becomes 0.",
+      "source": "ES1XGO disassembly at 00029350-000294ad, capstone over the undefined bytes from 000293d1",
+      "verified": {
+        "bytes": "00029350+349",
+        "sha1": "e5fbf37f64a0",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "000294b0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "TransferHercsAlert_OnMessage",
+      "description": "(menu, message), its arguments removed by this function: screen 1350's handler, slot +8 of TransferHercsAlert's vtable 00079ab2. For a target +6 of 0x547 (1351, TRANSFER HERCS) Career_Transfer (00016c38)(the roster Career_Roster (0008dbe8), 0x501, whose low byte 1 keeps the HERCs), for 0x548 (1352, NEW HERCS) Career_Transfer(roster, 0); then in either case Career_StartMission (00017964)(roster, 0), 000292f4, the target 0x5d2 (1490), anm\\esiege3.anm formatted by 00049c88 into 0009e54c, the byte 00077c13 1 and BattleSet_PlayOpening (000290bc).",
+      "source": "ES1XGO decompile at 000294b0",
+      "verified": {
+        "bytes": "000294b0+173",
+        "sha1": "ce538a3157a5",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00029560",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "TransferWarning_OnMessage",
+      "description": "(menu, message), its arguments removed by this function (RET 8): screen 1360's handler, slot +8 of TransferWarning's vtable 00079ad6: compares the target +6 with 100 and changes nothing.",
+      "source": "ES1XGO disassembly at 00029560",
+      "verified": {
+        "bytes": "00029560+20",
+        "sha1": "4734fc9226e5",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
       "address": "00029d60",
       "binary": "ES1XGO",
       "type": "function",
       "confidence": "high",
       "name": "NewCareerAlert_OnMessage",
-      "description": "(menu, message), its arguments removed by this function (RET 8): ES1GO's NewCareerAlert_OnMessage (0002aeec) with a second case and the opening in place of the message-box kind. For a target +6 of 0x459: the byte 0008dbe8 becomes (the byte + 1) mod 4, and control 0x45e (DUIWindow_FindEnabledControlById's twin DUIWindow_FindEnabledControlById (0001bd38)) gets the word of 00076a58 at it through its slot +0x24. For 100: control 103's text (slot +0x30), Career_New's twin 00016f0c(the roster 0008dbe8, text), Career_StartMission's twin 00017964(the roster, 0), Shell_PrepareMission's twin 000292f4, the target 0x5d2 (1490), anm\\esiege3.anm formatted by 00049c88 into 0009e54c, the byte 00077c13 = 1, then BattleSet_PlayOpening (000290bc) and no MessageBox_SetKind.",
+      "description": "(menu, message), its arguments removed by this function (RET 8): ES1GO's NewCareerAlert_OnMessage (0002aeec) with a second case and the opening in place of the message-box kind. For a target +6 of 0x459: the byte Career_Roster (0008dbe8) becomes (the byte + 1) mod 4, and control 0x45e (DUIWindow_FindEnabledControlById (0001bd38)) gets the word of 00076a58 at it through its slot +0x24. For 100: control 103's text (slot +0x30), Career_New (00016f0c)(the roster Career_Roster (0008dbe8), text), Career_StartMission (00017964)(the roster, 0), Shell_PrepareMission's twin 000292f4, the target 0x5d2 (1490), anm\\esiege3.anm formatted by 00049c88 into 0009e54c, the byte 00077c13 = 1, then BattleSet_PlayOpening (000290bc) and no MessageBox_SetKind.",
       "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion; ES1XGO disassembly at 00029d60",
       "verified": {
         "bytes": "00029d60+242",
@@ -1904,12 +2228,27 @@
       }
     },
     {
+      "address": "0002a170",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "KIAWarningAlert_OnMessage",
+      "description": "(menu, message) in stack order, its arguments removed by this function: turns the message's target +6 99 into Shell_ReturnScreen (00077c24); the same statements as ES1GO's KIAWarningAlert_OnMessage (0002b34c) in different code.",
+      "source": "ES1XGO decompile at 0002a170, diffed against its ES1GO twin",
+      "verified": {
+        "bytes": "0002a170+34",
+        "sha1": "74e342fe59c0",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0002a874",
       "binary": "ES1XGO",
       "type": "function",
       "confidence": "high",
       "name": "BattleSetDialog_OnMessage",
-      "description": "(dialog, message), its arguments removed by this function (RET 8): the expansion's handler of the picker 1330, by the message's target +6 among the four ids at 0007858c (100, 101, 102, 1300), its targets 0002a89c, 0002a99e, 0002a9c7 and 0002a9ee in the four dwords after (REPNE SCASD); the cases 0002a89c to 0002a9ed are outside Ghidra's function and were read in the image's bytes. 100, LOAD: list 1331 (0x533, through DUIWindow_FindEnabledControlById's twin DUIWindow_FindEnabledControlById (0001bd38)) gives its selected line through its slot +0x2c into the battle set word BattleSet_Selected (0009e5b8); BattleSet_Load (000142ec)(00093210, the line), Shell_SelectBattleSetTables (00020084), ShellMusic_LoadBattleSetSongs (000416b8); the byte Career_Loaded (0007838e) = 0; TRANSFER, 0x53c (DUIWindow_FindControlById's twin DUIWindow_FindControlById (0001bda8)), gets the word +0x19 = 0 and the byte +0x1f = 1 when the battle set word is not 0 and battle set 0's log count 0008dbc5 is not 0, otherwise +0x19 = 2 and +0x1f = 1; Prefs_SetOption (00009be8)(1, the word, 17), Prefs_CommitAll (00009b34)(1), Prefs_Save (00009af4); then, when the word is not 0, the mode word 0009e5a4 is 1, battle set 1's log count 0008dbe1 is 0 and 0008dbc5 is above 0, the target becomes 0x53c (1340). 101: list 1331's slot +0x1c. 102: its slot +0x20. 1300: nothing.",
+      "description": "(dialog, message), its arguments removed by this function (RET 8): the expansion's handler of the picker 1330, by the message's target +6 among the four ids at 0007858c (100, 101, 102, 1300), its targets 0002a89c, 0002a99e, 0002a9c7 and 0002a9ee in the four dwords after (REPNE SCASD); the cases 0002a89c to 0002a9ed are outside Ghidra's function and were read in the image's bytes. 100, LOAD: list 1331 (0x533, through DUIWindow_FindEnabledControlById (0001bd38)) gives its selected line through its slot +0x2c into the battle set word BattleSet_Selected (0009e5b8); BattleSet_Load (000142ec)(g_BattleSet (00093210), the line), Shell_SelectBattleSetTables (00020084), ShellMusic_LoadBattleSetSongs (000416b8); the byte Career_Loaded (0007838e) = 0; TRANSFER, 0x53c (DUIWindow_FindControlById (0001bda8)), gets the word +0x19 = 0 and the byte +0x1f = 1 when the battle set word is not 0 and battle set 0's log count 0008dbc5 is not 0, otherwise +0x19 = 2 and +0x1f = 1; Prefs_SetOption (00009be8)(1, the word, 17), Prefs_CommitAll (00009b34)(1), Prefs_Save (00009af4); then, when the word is not 0, the mode word Shell_Mode (0009e5a4) is 1, battle set 1's log count 0008dbe1 is 0 and 0008dbc5 is above 0, the target becomes 0x53c (1340). 101: list 1331's slot +0x1c. 102: its slot +0x20. 1300: nothing.",
       "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion; capstone disassembly of 0002a874-0002a9f7",
       "verified": {
         "bytes": "0002a874+387",
@@ -2137,7 +2476,7 @@
       "type": "function",
       "confidence": "high",
       "name": "SingleMission_Start",
-      "description": "(): ES1GO's SingleMission_Start (00036807) with the stock file in the battle set's folder: Inventory_LoadFile (00026c38)(the dword 0009e5ba, Path_InFolder (00020100)(s_armory.dat (00078bc8), BattleSet_CareerFolders (00076a44)[the battle set word BattleSet_Selected (0009e5b8)])); SingleMission_BuildPath's twin 000338e4(the dword 0009e5a8); MsnGen_LoadMission's twin 00032c30(0009e562); Mission_WriteRestore's twin 00033610.",
+      "description": "(): ES1GO's SingleMission_Start (00036807) with the stock file in the battle set's folder: Inventory_LoadFile (00026c38)(the dword 0009e5ba, Path_InFolder (00020100)(s_armory.dat (00078bc8), BattleSet_CareerFolders (00076a44)[the battle set word BattleSet_Selected (0009e5b8)])); SingleMission_BuildPath's twin 000338e4(the dword Mission_Kind (0009e5a8)); MsnGen_LoadMission's twin 00032c30(0009e562); Mission_WriteRestore's twin 00033610.",
       "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion; ES1XGO disassembly at 00033aa0",
       "verified": {
         "bytes": "00033aa0+67",
@@ -2290,7 +2629,7 @@
       "type": "function",
       "confidence": "high",
       "name": "MessageBox_PickT1Line",
-      "description": "(kind), its argument removed by this function (RET 4): ES1GO's MessageBox_PickT1Line (00037bf0) on the expansion's globals (the line word 00079124, the second line 00079126, the random state 0008d840 through Math_RandomBelow's twin 00035b38, the hangar slots 00078270, CareerRecord_Current's twin 00015330, Herc_OverallCondition's twin 00023fb8, the losses word 00076a4e), with three differences in kind 7: the text compared with the new technology's text 000754dc is line 0x2e of the text table 0008d928 (Text_GetString (0001916b)) in place of a fixed string; next, while the second line is still -1 and the word 00076a4e is 1, it becomes 0x12; and the second line 0x22 of a condition of 96 and above needs the dword 00077c2c above 20000 when the battle set word BattleSet_Selected (0009e5b8) is 0 and above 100000 when it is 1, compared unsigned, and is never set for any other word.",
+      "description": "(kind), its argument removed by this function (RET 4): ES1GO's MessageBox_PickT1Line (00037bf0) on the expansion's globals (the line word 00079124, the second line 00079126, the random state Shell_RandomState (0008d840) through Math_RandomBelow (00035b38), the hangar slots Hangar_Slots (00078270), CareerRecord_Current's twin 00015330, Herc_OverallCondition's twin 00023fb8, the losses word 00076a4e), with three differences in kind 7: the text compared with the new technology's text 000754dc is line 0x2e of the text table 0008d928 (Text_GetString (0001916b)) in place of a fixed string; next, while the second line is still -1 and the word 00076a4e is 1, it becomes 0x12; and the second line 0x22 of a condition of 96 and above needs the dword 00077c2c above 20000 when the battle set word BattleSet_Selected (0009e5b8) is 0 and above 100000 when it is 1, compared unsigned, and is never set for any other word.",
       "source": "Herculan/docs/es1/shell/message-box.md#the-kinds; es2_naming.py diff ES1GO 00037bf0 ES1XGO 00034da4",
       "verified": {
         "bytes": "00034da4+501",
@@ -2305,7 +2644,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Shell_PlayTtmInPlace",
-      "description": "(name): ES1GO's Shell_PlayTtmInPlace (00037dce), the same statements in different code, through Ttm_Open's twin Ttm_Open (00041ab8), Shell_PresentFrame's twin 00013070, Ttm_RunScript's twin Ttm_RunScript (000418bc), Input_PollDeviceBlock (000265ac), Ttm_GetMode's twin 00041998 and Ttm_Close's twin Ttm_Close (00041c34).",
+      "description": "(name): ES1GO's Shell_PlayTtmInPlace (00037dce), the same statements in different code, through Ttm_Open (00041ab8), Shell_PresentFrame's twin 00013070, Ttm_RunScript (000418bc), Input_PollDeviceBlock (000265ac), Ttm_GetMode's twin 00041998 and Ttm_Close (00041c34).",
       "source": "es2_naming.py diff ES1GO 00037dce ES1XGO 00034f9c",
       "verified": {
         "bytes": "00034f9c+184",
@@ -2335,7 +2674,7 @@
       "type": "function",
       "confidence": "high",
       "name": "DigitalDialog_ShowMessage",
-      "description": "(message), its argument removed by this function (RET 4): ES1GO's DigitalDialog_ShowMessage (00037edd) on the expansion's globals (records of 0x219 bytes, the current record 0008dbf3, the battle set 00093210, the line word 0009e5aa, the dialog 0008d948), with these differences. Each file name is formatted as %s<name> with the folder eng\\, fre\\ or ger\\ (0007917e, 00079183, 00079188) by Shell_Language (00077c44), none for any other language. Kind 2's file is %sG%d_text.bin (0007918d) of the battle set word BattleSet_Selected (0009e5b8); its line is read from MessageBox_OpeningLines0 (00078fe8) (0x16 bytes a campaign) for battle set 0 and from MessageBox_OpeningLines1 (00079098) (0x2e) otherwise, at the line counter 00078fe6; its track is the campaign's word of MessageBox_OpeningTracks0 (00078fd0) for battle set 0 and of MessageBox_OpeningTracks1 (00078fe0) otherwise, with no 0xf added, compared with and stored into the track word 000795b0, setting the byte 00077c11. Callees: RenderContext_GetFullScreen's twin 000462a4, Ttm_SetDefaultContext's twin 00041a90, 00049c88, MessageBox_PickT1Line (00034da4), Ttm_SetMode's twin Ttm_SetMode (00041bd4), Mission_OutcomeGrade's twin 00033ae4, Math_RandomBelow's twin 00035b38, Dialog_LoadFromFile's twin 00019580.",
+      "description": "(message), its argument removed by this function (RET 4): ES1GO's DigitalDialog_ShowMessage (00037edd) on the expansion's globals (records of 0x219 bytes, the current record 0008dbf3, the battle set g_BattleSet (00093210), the line word 0009e5aa, the dialog 0008d948), with these differences. Each file name is formatted as %s<name> with the folder eng\\, fre\\ or ger\\ (0007917e, 00079183, 00079188) by Shell_Language (00077c44), none for any other language. Kind 2's file is %sG%d_text.bin (0007918d) of the battle set word BattleSet_Selected (0009e5b8); its line is read from MessageBox_OpeningLines0 (00078fe8) (0x16 bytes a campaign) for battle set 0 and from MessageBox_OpeningLines1 (00079098) (0x2e) otherwise, at the line counter 00078fe6; its track is the campaign's word of MessageBox_OpeningTracks0 (00078fd0) for battle set 0 and of MessageBox_OpeningTracks1 (00078fe0) otherwise, with no 0xf added, compared with and stored into the track word 000795b0, setting the byte 00077c11. Callees: RenderContext_GetFullScreen's twin 000462a4, Ttm_SetDefaultContext's twin 00041a90, 00049c88, MessageBox_PickT1Line (00034da4), Ttm_SetMode (00041bd4), Mission_OutcomeGrade's twin 00033ae4, Math_RandomBelow (00035b38), Dialog_LoadFromFile's twin 00019580.",
       "source": "Herculan/docs/es1/shell/message-box.md#the-kinds; es2_naming.py diff ES1GO 00037edd ES1XGO 00035080",
       "verified": {
         "bytes": "00035080+1135",
@@ -2380,13 +2719,28 @@
       "type": "function",
       "confidence": "high",
       "name": "MessageBox_Answer",
-      "description": "(box, input), its arguments removed by this function (RET 8): ES1GO's MessageBox_Answer (0003837f) on the expansion's globals (the line counter 00078fe6, the kind 7 lines 00079124, the next screens 00079218, the pending message 00077bec, the mode word 0009e5a4, the raster slot 0007e718, the display 0009eaf0), with three differences: the default case posts the message and closes the box without the base's raster-slot call; kind 2's next line is the one MessageBox_OpeningLine (00034d24) answers, the scene played when it is -1; and that scene is chosen by the battle set word BattleSet_Selected (0009e5b8) and Shell_Language (00077c44) for the current record's campaign. Battle set 0: a_camni.ttm, d_camni.ttm, b_camni.ttm and g_camni.ttm in English, fra_cama, fra_camd, fra_camb and fra_camg.ttm in French and ger_cama to ger_camg.ttm in German, for campaign 0, 1 and 2, 3 and 4, and 5 to 7 as the base's; any other battle set: campaign 0 e_camni.ttm, e_fcamni.ttm or e_gcamni.ttm, 1 t_camni.ttm, t_fcamni.ttm or t_gcamni.ttm, 2 g_camni.ttm, fra_camg.ttm or ger_camg.ttm. Any other campaign or language leaves the name buffer unwritten.",
+      "description": "(box, input), its arguments removed by this function (RET 8): ES1GO's MessageBox_Answer (0003837f) on the expansion's globals (the line counter 00078fe6, the kind 7 lines 00079124, the next screens 00079218, the pending message 00077bec, the mode word Shell_Mode (0009e5a4), the raster slot 0007e718, the display 0009eaf0), with three differences: the default case posts the message and closes the box without the base's raster-slot call; kind 2's next line is the one MessageBox_OpeningLine (00034d24) answers, the scene played when it is -1; and that scene is chosen by the battle set word BattleSet_Selected (0009e5b8) and Shell_Language (00077c44) for the current record's campaign. Battle set 0: a_camni.ttm, d_camni.ttm, b_camni.ttm and g_camni.ttm in English, fra_cama, fra_camd, fra_camb and fra_camg.ttm in French and ger_cama to ger_camg.ttm in German, for campaign 0, 1 and 2, 3 and 4, and 5 to 7 as the base's; any other battle set: campaign 0 e_camni.ttm, e_fcamni.ttm or e_gcamni.ttm, 1 t_camni.ttm, t_fcamni.ttm or t_gcamni.ttm, 2 g_camni.ttm, fra_camg.ttm or ger_camg.ttm. Any other campaign or language leaves the name buffer unwritten.",
       "source": "Herculan/docs/es1/shell/message-box.md#the-kinds; es2_naming.py diff ES1GO 0003837f ES1XGO 000355a8",
       "verified": {
         "bytes": "000355a8+1251",
         "sha1": "eeea876590f5",
         "scope": "body",
         "via": "both"
+      }
+    },
+    {
+      "address": "00035b38",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Math_RandomBelow",
+      "description": "(state, int16 bound) in stack order, callee-cleaned: 0 when bound is 0, otherwise (Math_RandomNext(state) & 0x7fff) % bound. ES1DBSIM's Math_RandomBelow (00063b3c) has no test for 0. The shell's mission load draws on the generator at Shell_RandomState (0008d840). The code of ES1GO's Math_RandomBelow (00038774), relocated operands aside.",
+      "source": "ES1XGO decompile at 00035b38, diffed against its ES1GO twin",
+      "verified": {
+        "bytes": "00035b38+51",
+        "sha1": "3730af3b1bc8",
+        "scope": "body",
+        "via": "decompile"
       }
     },
     {
@@ -2470,7 +2824,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Shell_ProcessMissionResults",
-      "description": "(): ES1GO's Shell_ProcessMissionResults (00038eb5) over the expansion's globals, with these differences. In the mode word 0009e5a4 1 it calls 00017738(the roster 0008dbe8), otherwise SingleMission_RestoreRecord (00015404); the file names come from 0001916b on 0008d938 through Path_ApplyAltDrive (000200a4). data\\results.dat (entry 7, opened with 00047b14, a severity-5 assert at shell.cpp line 0xd4) gives a word to 0009e5a6, a dword to 00077c2c, a word count to 00079434 and that many pairs of words (a, b); in mode 1 each pair pushes a local word 100, not b, with Inventory_Add (00027138)(the stock the dword 0009e5ba points to, &100, a). 00015b00(stream) follows. data\\mission.var (entry 5, FileRWStream_Ctor (00056224), assert at line 0xe7) is read whole, 200 bytes, into the flags 0009e714, and flag 0 set to 0009e5a6. In mode 1 it then calls Shell_StockItemsFromFlags (000361dc), adds 00077c2c to the dword 00077c28, calls Inventory_ResupplyWeapons (0002719c)(the stock), 00016454(record) and Tech_Unlock (000049c4)(record + 0xa8, the record's +0xa pushed as a dword) on the record 0008dc0f + 0x219 x the word 0008dbf3, calls 000289c0() and sets the record's word +4 to 0x6ae; otherwise it calls 00016194(00015330()). es2_xref finds one call, from 00038458.",
+      "description": "(): ES1GO's Shell_ProcessMissionResults (00038eb5) over the expansion's globals, with these differences. In the mode word Shell_Mode (0009e5a4) 1 it calls Career_LoadCurrent (00017738)(the roster Career_Roster (0008dbe8)), otherwise SingleMission_RestoreRecord (00015404); the file names come from 0001916b on Shell_FileNames (0008d938) through Path_ApplyAltDrive (000200a4). data\\results.dat (entry 7, opened with FileRStream_Ctor (00047b14), a severity-5 assert at shell.cpp line 0xd4) gives a word to 0009e5a6, a dword to 00077c2c, a word count to 00079434 and that many pairs of words (a, b); in mode 1 each pair pushes a local word 100, not b, with Inventory_Add (00027138)(the stock the dword 0009e5ba points to, &100, a). 00015b00(stream) follows. data\\mission.var (entry 5, FileRWStream_Ctor (00056224), assert at line 0xe7) is read whole, 200 bytes, into the flags 0009e714, and flag 0 set to 0009e5a6. In mode 1 it then calls Shell_StockItemsFromFlags (000361dc), adds 00077c2c to the dword Career_Salvage (00077c28), calls Inventory_ResupplyWeapons (0002719c)(the stock), 00016454(record) and Tech_Unlock (000049c4)(record + 0xa8, the record's +0xa pushed as a dword) on the record 0008dc0f + 0x219 x the word 0008dbf3, calls 000289c0() and sets the record's word +4 to 0x6ae; otherwise it calls 00016194(00015330()). es2_xref finds one call, from 00038458.",
       "source": "ES1XGO decompile at 00036278",
       "verified": {
         "bytes": "00036278+608",
@@ -2867,6 +3221,51 @@
       }
     },
     {
+      "address": "00047b14",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "FileRStream_Ctor",
+      "description": "FileRStream(path) constructor, callee-cleaned: allocates 0xb bytes when this is null, Stream_BaseCtor, the vtable 0007bc36, handle -1, +0xa cleared, then FileRStream_Open(path). The copy of ES1DBSIM's FileRStream_Ctor (000655d0). The code of ES1GO's FileRStream_Ctor (00052ab0), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/streams.md#the-file-classes",
+      "verified": {
+        "bytes": "00047b14+63",
+        "sha1": "2efc50883fe1",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00047b54",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "FileRStream_Dtor",
+      "description": "FileRStream destructor (this, flags), vtable slot +4: restores the vtable 0007bc36, FileRStream_Close, Stream_BaseDtor(this, 0), and Mem_Delete when bit 0 of the flags is set. The copy of ES1DBSIM's FileRStream_Dtor (00065610). The code of ES1GO's FileRStream_Dtor (00052af0), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/streams.md#the-file-classes",
+      "verified": {
+        "bytes": "00047b54+54",
+        "sha1": "bd67bba00e17",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00047c00",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "FileRStream_Close",
+      "description": "(stream): closes the handle at +8 when the stream owns it (+0xa) and it is not -1, returning 0 with status 3 when close fails; otherwise sets the handle to -1 and status 5 and returns 1. The copy of ES1DBSIM's FileRStream_Close (000656bc). The code of ES1GO's FileRStream_Close (00052b9c), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/streams.md#the-file-classes",
+      "verified": {
+        "bytes": "00047c00+71",
+        "sha1": "0a0e513cdc4a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00047d90",
       "binary": "ES1XGO",
       "type": "function",
@@ -3026,6 +3425,21 @@
       }
     },
     {
+      "address": "0005634c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "FileRWStream_Open",
+      "description": "(stream, path): FileRWStream_Close, then open(path, 0x102, 0x180) into the handle at +8, read-write, created when missing: status 1 and 0 returned on failure, else status 0, +0xa (owns the handle) set and 1 returned. The copy of ES1DBSIM's FileRWStream_Open (0006ad64). The code of ES1GO's FileRWStream_Open (0005ac0c), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/streams.md#the-file-classes",
+      "verified": {
+        "bytes": "0005634c+73",
+        "sha1": "0e413ed82738",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00056488",
       "binary": "ES1XGO",
       "type": "function",
@@ -3146,6 +3560,42 @@
       "source": "Herculan/docs/es1/formats/career-log-and-player-mec.md#the-expansions-careers-logs"
     },
     {
+      "address": "00076a60",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "PilotRankThresholds",
+      "description": "int16 list ended by -1: ES1GO's PilotRankThresholds (0007ebd4).",
+      "source": "ES1XGO image at 00076a60, operands paired with ES1GO's twins"
+    },
+    {
+      "address": "00077c24",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Shell_ReturnScreen",
+      "description": "int16: ES1GO's Shell_ReturnScreen (0007fce8). TransferCareerMenu_OnMessage (00029350) saves it in TransferCareer_SavedReturnScreen (00078444) and sets it to 1340 before sending a KIA pilot's career to screen 1250.",
+      "source": "ES1XGO image at 00077c24, operands paired with ES1GO's twins"
+    },
+    {
+      "address": "00077c28",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Career_Salvage",
+      "description": "int32: ES1GO's Career_Salvage (0007fcf0), the career's salvage in kilograms; Career_New (00016f0c) sets 60000 in battle set 0 and 100000 otherwise.",
+      "source": "ES1XGO image at 00077c28, operands paired with ES1GO's twins"
+    },
+    {
+      "address": "00077c30",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Career_AutoRepairMode",
+      "description": "int16: ES1GO's Career_AutoRepairMode (0007fcf8), stored at a career record's +0x217.",
+      "source": "ES1XGO image at 00077c30, operands paired with ES1GO's twins"
+    },
+    {
       "address": "00077c44",
       "binary": "ES1XGO",
       "type": "data",
@@ -3162,6 +3612,69 @@
       "name": "Inventory_ResupplyList",
       "description": "int16 weapon numbers 21, 19, 20, 18, 2, 8, 4, 12, 3, 1, 7, 11, 10, 13, 9, 6 and 0, ended by -1: the order in which Inventory_ResupplyWeapons (0002719c) tops up the stock. ES1GO's Inventory_ResupplyList (00080874) is the list from 2 on.",
       "source": "ES1XGO image at 0007823c"
+    },
+    {
+      "address": "00078260",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Hangar_SlotCount",
+      "description": "int16: ES1GO's Hangar_SlotCount (00080890).",
+      "source": "ES1XGO image at 00078260, operands paired with ES1GO's twins"
+    },
+    {
+      "address": "00078262",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Hangar_HercCount",
+      "description": "int16: ES1GO's Hangar_HercCount (00080892).",
+      "source": "ES1XGO image at 00078262, operands paired with ES1GO's twins"
+    },
+    {
+      "address": "00078264",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Hangar_SelectedSlot",
+      "description": "int16: ES1GO's Hangar_SelectedSlot (00080894).",
+      "source": "ES1XGO image at 00078264, operands paired with ES1GO's twins"
+    },
+    {
+      "address": "00078266",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Hangar_MarkedSlot",
+      "description": "int16: ES1GO's Hangar_MarkedSlot (00080896).",
+      "source": "ES1XGO image at 00078266, operands paired with ES1GO's twins"
+    },
+    {
+      "address": "00078268",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Hangar_MarkedMissionsLeft",
+      "description": "int16: ES1GO's Hangar_MarkedMissionsLeft (00080898).",
+      "source": "ES1XGO image at 00078268, operands paired with ES1GO's twins"
+    },
+    {
+      "address": "0007826c",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Hangar_MarkedValue",
+      "description": "int32: ES1GO's Hangar_MarkedValue (0008089c).",
+      "source": "ES1XGO image at 0007826c, operands paired with ES1GO's twins"
+    },
+    {
+      "address": "00078270",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Hangar_Slots",
+      "description": "Pointer to the hangar's slot array: ES1GO's Hangar_Slots (000808a0).",
+      "source": "ES1XGO image at 00078270, operands paired with ES1GO's twins"
     },
     {
       "address": "00078278",
@@ -3216,6 +3729,15 @@
       "name": "Career_Loaded",
       "description": "byte: the expansion's Career_Loaded; BattleSetDialog_OnMessage (0002a874)'s LOAD clears it, so the career menu reloads the career.",
       "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion"
+    },
+    {
+      "address": "00078444",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "TransferCareer_SavedReturnScreen",
+      "description": "int32, 0 in the image: TransferCareerMenu_OnMessage (00029350) keeps Shell_ReturnScreen (00077c24) here before sending a KIA pilot's career to screen 1250, and puts it back on CANCEL.",
+      "source": "ES1XGO image at 00078444, operands paired with ES1GO's twins"
     },
     {
       "address": "00078d5c",
@@ -3299,6 +3821,24 @@
       "source": "Herculan/docs/es1/shell/sound.md#the-expansions-manager"
     },
     {
+      "address": "0008d840",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Shell_RandomState",
+      "description": "ES1GO's Shell_RandomState (0009aec0), the shell's random generator.",
+      "source": "ES1XGO image at 0008d840, operands paired with ES1GO's twins"
+    },
+    {
+      "address": "0008d938",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Shell_FileNames",
+      "description": "ES1GO's Shell_FileNames (0009afb8), cfg\\filename.bin's text.",
+      "source": "ES1XGO image at 0008d938, operands paired with ES1GO's twins"
+    },
+    {
       "address": "0008dbb0",
       "binary": "ES1XGO",
       "type": "data",
@@ -3315,6 +3855,24 @@
       "name": "Career_Log1",
       "description": "0x1c bytes: battle set 1's careers log (bar\\names.log, file-name entry 0xe), which Shell_LoadData (0001fd00) loads; the count at 0008dbe1, the current entry at 0008dbe3.",
       "source": "Herculan/docs/es1/formats/career-log-and-player-mec.md#the-expansions-careers-logs"
+    },
+    {
+      "address": "0008dbe8",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Career_Roster",
+      "description": "ES1GO's Career_Roster (0009b218) with the header one dword longer: +0 the byte that is the career's DIFFICULTY in the expansion, +1 the careers-log entry, +5 the entry Career_Transfer (00016c38) makes, +9 the battle set, +0xb the current record, +0xd the word 9, +0xf the 12 name groups, then 41 records of 0x219 bytes from +0x27.",
+      "source": "ES1XGO image at 0008dbe8, operands paired with ES1GO's twins"
+    },
+    {
+      "address": "00093210",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "g_BattleSet",
+      "description": "ES1GO's g_BattleSet (000a02cc), the loaded battle set.",
+      "source": "ES1XGO image at 00093210, operands paired with ES1GO's twins"
     },
     {
       "address": "00093468",
@@ -3360,6 +3918,24 @@
       "name": "BattleSet_CampaignWords",
       "description": "int16*: the campaign word table of the battle set word, BattleSet0_CampaignWords (000768f0) or BattleSet1_CampaignWords (00076904), set by BattleSet_SelectCampaignWords (00014280) and read by BattleSet_ReadFile (00014390), ShellBackdrop_LoadPalette (00036718) and the expansion's Shell_BackdropForScreen.",
       "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion"
+    },
+    {
+      "address": "0009e5a4",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Shell_Mode",
+      "description": "int16: ES1GO's Shell_Mode (000aad56), 0 for a single mission and 1 for a career.",
+      "source": "ES1XGO image at 0009e5a4, operands paired with ES1GO's twins"
+    },
+    {
+      "address": "0009e5a8",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Mission_Kind",
+      "description": "int16: ES1GO's Mission_Kind (000aad5a).",
+      "source": "ES1XGO image at 0009e5a8, operands paired with ES1GO's twins"
     },
     {
       "address": "0009e5b0",

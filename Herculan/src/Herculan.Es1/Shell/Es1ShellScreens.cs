@@ -134,6 +134,13 @@ public sealed class Es1ShellScreens {
 	public short ReturnScreen { get; set; } = MainMenuScreen;
 
 	/// <summary>
+	/// The expansion's dword <c>ES1XGO 00078444</c>, 0 in the image: <see cref="ReturnScreen"/> as it stood before TRANSFER
+	/// CAREER's PROCEED first sent a career whose pilot is lost to the KIA warning, which CANCEL puts back
+	/// (<see cref="Es1TransferCareerMenu.OnMessage"/>).
+	/// </summary>
+	public int TransferSavedReturnScreen { get; set; }
+
+	/// <summary>
 	/// The byte <c>000817c6</c>, 1 in the image: <see cref="DrawScreen"/> draws the backdrop. <see cref="HandleMessage"/>
 	/// sets it when the new screen shows a new backdrop and clears it when it does not (disassembly <c>0003ca4d</c>,
 	/// <c>0003ca6e</c>); <see cref="OpenQuitAlert"/> clears it, so the question is drawn over the picture as it stands.
@@ -1042,6 +1049,12 @@ public sealed class Es1ShellScreens {
 	];
 
 	/// <summary>
+	/// The three numbers the expansion's <c>Shell_ScreenIds</c> (<c>ES1XGO 00079448</c>) and case table
+	/// (<c>00079e5c</c>, 44 ids) add: TRANSFER CAREER, TRANSFER HERCS? and WARNING!. None is a backdrop group's.
+	/// </summary>
+	private static readonly short[] ExpansionScreenIds = [Es1TransferCareerMenu.Screen, Es1TransferHercsAlert.Screen, Es1TransferWarning.Screen];
+
+	/// <summary>
 	/// <c>Shell_HandleMessage</c> (<c>0003c7d8</c>), the frame loop's step 4
 	/// (docs/es1/shell/menus.md#changing-screens--shell_handlemessage-0003c7d8): the pending message reset; nothing more
 	/// for the code −1; the current menu's handler given the message, which it may change; a <i>back</i> target resolved;
@@ -1085,7 +1098,8 @@ public sealed class Es1ShellScreens {
 			}
 		}
 
-		if (Array.IndexOf(ScreenIds, target) < 0) {
+		if (Array.IndexOf(ScreenIds, target) < 0
+				&& !(_menuContext?.Data.Build.IsExpansion == true && Array.IndexOf(ExpansionScreenIds, target) >= 0)) {
 			yield break;
 		}
 
@@ -1368,6 +1382,27 @@ public sealed class Es1ShellScreens {
 				// 0003edfc: a BattlesetAlert, the battle-set picker.
 				if (_menuContext != null) {
 					CurrentMenu = new Es1BattlesetAlert(_menuContext);
+				}
+
+				break;
+			case Es1TransferCareerMenu.Screen:
+				// ES1XGO 0003bd0c: a TransferCareerMenu, TRANSFER CAREER.
+				if (_menuContext != null) {
+					CurrentMenu = new Es1TransferCareerMenu(_menuContext);
+				}
+
+				break;
+			case Es1TransferHercsAlert.Screen:
+				// ES1XGO 0003bd50: a TransferHercsAlert, TRANSFER HERCS?.
+				if (_menuContext != null) {
+					CurrentMenu = new Es1TransferHercsAlert(_menuContext);
+				}
+
+				break;
+			case Es1TransferWarning.Screen:
+				// ES1XGO 0003bd94: a TransferWarning, WARNING!.
+				if (_menuContext != null) {
+					CurrentMenu = new Es1TransferWarning(_menuContext);
 				}
 
 				break;
