@@ -117,6 +117,19 @@ Every value is 100.
 
 `C_ARMORY.DAT`'s slots are the weapons `bst\tech_0.dat` makes available from a career's start, and `S_ARMORY.DAT`'s those `bst\tech_sng.dat` makes available ([the retail equipment files](bst-battle-sets.md#the-retail-files)). A word is a unit's condition: ARMING pops one to fit a weapon and pushes the outgoing mount's condition ([fitting a weapon](../shell/arming.md#fitting-a-weapon)). After a career mission the shell pushes a 100 onto the slot numbered by an available weapon's equipment index, and a scrapped HERC's mount condition onto the slot numbered by the mount's weapon ([resupply](../shell/between-missions.md#resupply), [lost squadmates](../shell/between-missions.md#lost-squadmates)).
 
+### The expansion's stock
+
+**The expansion's stock always has 22 stacks, of which the battle set's 17 or 22 are in use.** Addresses here are `ES1XGO`'s. A stock is 8 bytes: `+0` the slots in use, `+2` the stack count and `+4` the pointer to the stacks. `Inventory_AllocAll` (`00026a4c`) makes the 41 stocks the dwords from `0009e5ba` point to with `Inventory_Ctor` (`00026b34`)(stock, 22), which stores 22 at `+2`, makes the 22 stacks, and sets `+0` with `Inventory_SetBattleSetCount` (`00026b0c`): 17 when the battle set word `BattleSet_Selected` (`0009e5b8`) is 0 and 22 otherwise. Every change of battle set sets `+0` again on all 41 (`Shell_SelectBattleSetTables`, `00020084`, through `Inventory_ResizeAll`, `00026a78`), and no stack is freed or made.
+
+- `Inventory_ClearAll` (`00026b98`) and `Inventory_Dtor` (`00026be8`) walk the stack count `+2`, all 22; the destructor empties the stacks first, which the base game's does not.
+- `Inventory_Write` (`00026d80`) writes `+0` as the record count and that many slots, so a stock is saved with 17 records in battle set 0 and 22 in battle set 1.
+- `Inventory_SlotCount` (`00027100`) answers 0 for a slot at or past `+0`, where the base game's has no test.
+- `Inventory_Add` (`00027138`) pushes nothing onto slots 14 to 16, SPECIAL EMP, SPECIAL PBW and SPECIAL ELF, and `Inventory_Read` (`00026c70`) pushes each value through it, so a record for one of those slots adds nothing.
+- `Inventory_Take` (`00027170`), `Inventory_Add` and `Inventory_FormatCounts` (`00027054`) read the stacks whatever `+0` holds, none with a bounds test; with 22 stacks in every stock, a slot up to 21 stays inside them in either battle set.
+- `Inventory_TraceSlots` (`00026fb0`) does nothing unless the byte `00077c3c` is set.
+
+`PSHELL2.VOL`'s `bar\s_armory.dat`, battle set 1's single-mission stock, holds `S_ARMORY.DAT`'s 13 slots and eight 100s in each of slots 18 to 21, the four new weapons: 17 records, 574 bytes.
+
 ## Open
 
 - **Open:** what the word `+0x2c` is to the shell; and which part of its area ([the status block](#the-herc-record)) each of the 13 external words is.

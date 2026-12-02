@@ -111,6 +111,10 @@ So a single mission's debriefing leaves for the SINGLE MISSION menu or the main 
 
 So the debriefing deletes its box on every way out, the quit question included, where [the war map](war-map.md#leaving-it) keeps its briefing's box across its alerts and the quit question; whenever 1510's case runs again, the constructor loads the block again on its first page.
 
+## The expansion's debriefing
+
+**The expansion's results panel shows NEW TECHNOLOGY RECOVERED: from a text its start-up sets to NONE, as the base game's does.** Addresses here are `ES1XGO`'s. The text is `000754dc`: `Shell_LoadData` (`0001fd00`) copies `eng\watext.bin` line `0x2e`, NONE, into it after it loads the text (`0001ff16`); the panel's handler (`000181c8`) draws it centered at (*x0*, *y0* + 81) (`000185a7`); and kind 7's talking head compares it with line `0x2e` ([the expansion's kinds](message-box.md#the-expansions-message-box)). Its one other write the disassembly holds is in `Tech_FormatLockedName` (`00004ca4`), to which `es2_xref.py` finds no branch or stored pointer, and the expansion's `Tech_Unlock` names what it makes available in `000754b4` ([the expansion's equipment](../formats/bst-battle-sets.md#the-expansions-equipment), [Open](#open)).
+
 ## Functions
 
 | ES1 | Address |
@@ -130,6 +134,6 @@ So the debriefing deletes its box on every way out, the quit question included, 
 
 - **Open:** whether a write through a block's base zeroes `0007ebca`, SQUAD LOSSES: `es2_xref.py --decode` finds only its two adds and two reads, and `es2_fieldscan.py` was not run on it.
 - **Open:** what reaches `Shell_BackToReturnScreen` (`0002c71a`): `es2_xref.py` finds no branch, stored pointer or vtable slot holding it.
-- **Open:** whether NEW TECHNOLOGY RECOVERED: ever shows anything but NONE: the panel reads `Debriefing_NewTechText` (`0007d808`), whose one write found is in `Tech_FormatLockedName` (`0000216f`), to which `es2_xref.py` finds no branch or stored pointer and `es2_late_entries.py` no late entry, while `Tech_Unlock` names what a career unlocks in `0007d7e0`. A retail check: a career mission after which TECH RELEASE shows still shows NEW TECHNOLOGY RECOVERED: NONE in its debriefing.
+- **Open:** whether NEW TECHNOLOGY RECOVERED: ever shows anything but NONE: the panel reads `Debriefing_NewTechText` (`0007d808`), whose one write found is in `Tech_FormatLockedName` (`0000216f`), to which `es2_xref.py` finds no branch or stored pointer and `es2_late_entries.py` no late entry, while `Tech_Unlock` names what a career unlocks in `0007d7e0`. A retail check: a career mission after which TECH RELEASE shows still shows NEW TECHNOLOGY RECOVERED: NONE in its debriefing. The same holds for the expansion's text `ES1XGO 000754dc` and its `Tech_FormatLockedName` (`ES1XGO 00004ca4`) ([the expansion's debriefing](#the-expansions-debriefing)).
 - **Open:** what `Menu_Close`'s `DUIWindow_Dtor` on the menu windows 1510 and 1520 leaves of the work `MTWindow_Dtor` does, their bitmap arrays `res32\menu1510.dba` and `res32\menu1520.dba` among it.
 - **Open:** a retail check under DOSBox-X: finish a single mission (INSTANT ACTION >), take the talking head's line with a key, and the DEBRIEFING window shows the text in its top box, the results panel below it with SALVAGE:, the KILLS table under YOURS and TOTAL, SQUAD LOSSES:, WEAPONS RECOVERED: and NEW TECHNOLOGY RECOVERED:; `Down` turns the text's page when it has more than one; MISSION > shows the opening animation and the SINGLE MISSION menu.

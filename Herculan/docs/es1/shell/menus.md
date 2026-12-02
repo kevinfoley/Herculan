@@ -187,6 +187,12 @@ The current menu is destroyed at the shutdown by `Shell_CloseScreens` (`0003c081
 
 **Each pass after that** the frame loop's step 5 runs `Shell_TickScreen` (`0003c115`): unless the message box is up it updates the current menu's window with `DUIWindow_Update` (`0001c067`, [updating a window](menu-controls.md#updating-a-window--duiwindow_update-0001c067)); while the object `Shell_MissionMap` (`000809a4`) is set, the byte `000809a8` is above 1 and `0007fcd4` is clear it runs the map's step `ShellMap_IntroStep` (`00009cfb`) and lowers `000809a8` ([the map's tick](map.md#the-tick)); it sets it to 2 when it is 1 and the object's byte `+0x4c0` is clear, and to 3 when it is 1 and `+0x4c2` is set; these last two read the object without testing that `Shell_MissionMap` is set ([Open](#open)).
 
+## The expansion's menus
+
+Addresses in this section are `ES1XGO`'s, the expansion's `GO.EXE`.
+
+**The expansion's TECH RELEASE names an APOCALYPSE by line `0x23`.** Its `Menu_BuildFromDlg` (`00037104`) takes the three labels from the record `0008dc0f` + `0x219` × the word `0008dbf3`, the expansion's record size ([the expansion's equipment](../formats/bst-battle-sets.md#the-expansions-equipment)): 5556 (`000373d4`) and 5557 (`00037406`) as the base game's; 5558 (`00037438`), for the kind word `+0xa8` 0, line `0x1b` + the index `+0xaa` of `eng\watext.bin`, an index of 16 read as 8, so line `0x23`, APOCALYPSE, for the index `Tech_Unlock` stores, and otherwise line `0xe3` + the index.
+
 ## Functions
 
 | ES1 | Address |

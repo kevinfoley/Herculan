@@ -131,6 +131,10 @@ So the entries run from the player's on in entry order. It then writes the recor
 
 It reads every entry with a HERC record and does not test *m*, which has room for twelve mounts at `+0x08`.
 
+### The expansion's player file
+
+**The expansion's player file ends with a count before the weapons' available bytes.** Its `CareerRecord_WriteWeaponFlags` (`ES1XGO 0001643c`), which `es2_xref.py` finds called once, from the writer `ES1XGO 000221cc` after its entries, calls `Tech_WriteWeaponFlags` (`ES1XGO 00004744`), which writes the state's weapon count `+0xa1` as an `int16` and then that many available bytes ([the expansion's equipment](bst-battle-sets.md#the-expansions-equipment)): 17 in battle set 0 and 22 in battle set 1 with the retail tech files, so the file's last 19 or 24 bytes ([Open](#open)).
+
 ### Differences from ES2
 
 ES2's file ([ES2's player file](../../retail/shell/campaign-loop.md#launching-a-mission--game_exportmissionhandoff-0040f0d4)) has the same header and the same entry shape, with these differences:
@@ -162,7 +166,8 @@ The 66-byte blocks hold words such as 50, 64, 70, 75, 80 and 95. Read as the pla
 
 ## Open
 
-- **Open:** the expansion's `Career_New` (`ES1XGO 00016f0c`) and its career file, whose header and records are longer than the base game's.
+- **Open:** the expansion's `Career_New` (`ES1XGO 00016f0c`) and its career file's header; its records are [the expansion's file form](bst-battle-sets.md#the-expansions-equipment).
+- **Open:** what the expansion's simulator reads of [the expansion's player file](#the-expansions-player-file)'s count and bytes.
 - **Open:** what reads `car\CAREER1.MEC`: the byte searches above find its name in no executable, and its entries match neither the player file's layout nor the hangar list's.
 - **Open:** what the careers-log entry's word `+0x40` is for: `Career_New` passes its second argument, which `es2_xref.py`'s one call of it, NEW's ACCEPT, gives as 0 ([starting a career](../shell/career.md#starting-a-career)), and the player file's first pilot word is that word in mode 1.
 - **Open:** whether an entry is ever written without a HERC record, which the simulator's read takes the next entry's words for: in a single mission it can when the player's machine has a type other than 0 to 7, a slot `sm_init.dat` does not fill, and in a career when a pilot's slot holds none. The record of the first group's first member holds type 1, 6 or 7 in 12 of the 14 single missions and takes a template's in `SM_ESC50.MSN` and `SM_SCT50.MSN`, whose candidates are not walked.

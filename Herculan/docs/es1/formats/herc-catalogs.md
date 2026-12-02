@@ -16,7 +16,7 @@ int16        weapon scale -- 1000
 
 The first nine internal percentages are ES2's.
 
-The expansion's `PSHELL2.VOL` copy, which answers before `SHELL0.VOL`'s ([the expansion](bst-battle-sets.md#the-expansion)), is 80 bytes: these 72, then four more weapon values, 3000 each, for 22 ([Open](#open)).
+The expansion's `PSHELL2.VOL` copy, which answers before `SHELL0.VOL`'s ([the expansion](bst-battle-sets.md#the-expansion)), is 80 bytes: these 72, then four more weapon values, 3000 each, for 22 ([the expansion's load](#the-expansions-load)).
 
 ### The load
 
@@ -34,7 +34,10 @@ The rows are 0x42 bytes, 33 words, with the internals from the row's fourteenth 
 
 The after-mission repair prices a HERC from the row of its chassis word and `000ab332` by each mount's weapon ([repairs](../shell/between-missions.md#repairs)), scrapping a HERC turns its worn weapons into salvage at `000ab332`'s values and its frame into salvage at the row's values, `Herc_FrameValue` (`00038d6c`) ([lost squadmates](../shell/between-missions.md#lost-squadmates)), and the hangar's marked HERC reads its chassis' price ([the marked HERC](../shell/between-missions.md#the-marked-herc)). The repair's `Repair_HercCost` and the frame's `00038d6c` read the row's internal words 0 to 8, not the tenth.
 
+### The expansion's load
+
+**The expansion's load fills nine rows and 22 weapon values.** Its `LoadDamageDat_Shell` (`ES1XGO 00035b98`) reads the runs as 2, 12, 20, 2 and `0x2c` bytes, and expands them as the base game's does for each chassis 0 to 8, the ninth the APOCALYPSE's, with the price `Chassis_PriceTable` (`ES1XGO 0007828c`)[*s*] × 1000, 190 for the ninth, into the rows `Repair_ChassisRows` (`ES1XGO 0009348c`), and for each weapon 0 to 21 into `Repair_WeaponValues` (`ES1XGO 0009e80c`). Each scale is pushed as a dword whose high half is the next word of the file, and `Math_Q10Multiply` (`ES1XGO 00055bc8`) takes its second argument as an `int16`, so the high half is dropped. The expansion's repair and scrap functions read row 8 for a HERC of chassis 16 ([the expansion's resource file](herc-diagrams.md#the-expansions-resource-file)).
+
 ## Open
 
-- **Open:** how the expansion's `GO.EXE` reads its copy's 22 weapon values ([`cfg\damage.dat`](#cfgdamagedat)): its loader is unread.
 - **Open:** which weapon each of the 18 values prices, and what reads the rows' tenth internal, whose percentage is 0, which neither `Repair_HercCost` nor `Herc_FrameValue` (`00038d6c`) reads.
