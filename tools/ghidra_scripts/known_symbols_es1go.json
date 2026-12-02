@@ -10063,13 +10063,13 @@
       "type": "function",
       "confidence": "high",
       "name": "Herc_BuildStatusLines",
-      "description": "(HERC, kind), its arguments removed by this function: for kind 0x781 or 0x784 WaText_LinesFromList(0007ff6c), lines 0x80 to 0x88; for 0x785 WaText_LinesFromList(0007ff80), lines 0x89 to 0x8e; for 0x786 a new null-ended array at 000a0304 of the mount count +2 pointers to 16-byte lines at 000a0308 + 16i, each a copy of eng\\watext.bin line 0xa0 for weapon 17 and line 0x8f + weapon otherwise; then Herc_FormatStatusLines (00024f9e)(HERC, the lines, kind).",
+      "description": "(HERC, kind), its arguments removed by this function: for kind 0x781 or 0x784 WaText_LinesFromList(0007ff6c), lines 0x80 to 0x88; for 0x785 WaText_LinesFromList(0007ff80), lines 0x89 to 0x8e; for 0x786 a new null-ended array at 000a0304 of the mount count + 1 pointers to 16-byte lines at 000a0308 + 16i, each a copy of eng\\watext.bin line 0xa0 for weapon 17 and line 0x8f + weapon otherwise; then Herc_FormatStatusLines (00024f9e)(HERC, the lines, kind).",
       "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-status-lines; ES1GO decompile at 00024d99",
       "verified": {
         "bytes": "00024d99+347",
         "sha1": "4d73d1afd23d",
         "scope": "body",
-        "via": "decompile"
+        "via": "both"
       }
     },
     {

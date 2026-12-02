@@ -797,7 +797,13 @@
       "confidence": "high",
       "name": "CareerStatsHotspot_Draw",
       "description": "ES1GO's CareerStatsHotspot_Draw (0001705e), labels in 0009e538 and values in 0009e534: each label 0xd lines further on (NAME 0xb4 to MISC 0xbd, ACTIVE 0xc3, DECEASED 0xc4); HERCS: and FLYERS: at x + 56, their values at + 96; STRUCT. and MISC: at + 126, their values at + 171; the status at + 146; and DIFFICULTY: 0xc5 at (113, 18) with line 0x17 + word 00076a58[the roster byte Career_Roster (0008dbe8), unsigned] at (136, 27) (00018134-0001818a).",
-      "source": "Herculan/docs/herculan/plan-es1-expansion.md#modules (module 2 part B); ES1XGO disassembly at 00017d34"
+      "source": "Herculan/docs/herculan/plan-es1-expansion.md#modules (module 2 part B); ES1XGO disassembly at 00017d34",
+      "verified": {
+        "bytes": "00017d34+1124",
+        "sha1": "935222262b0c",
+        "scope": "body",
+        "via": "both"
+      }
     },
     {
       "address": "000181c8",
@@ -806,7 +812,13 @@
       "confidence": "high",
       "name": "DebriefingResultsHotspot_Draw",
       "description": "ES1GO's DebriefingResultsHotspot_Draw (000175d7) with each label 0xd lines further on (0xb8, 0xb9, 0xba, 0xbc, 0xbb, 0xc0, 0xc1, 0xc2, 0xbe, 0xbf); positions and values unchanged.",
-      "source": "Herculan/docs/herculan/plan-es1-expansion.md#modules (module 2 part B); ES1XGO disassembly at 000181c8"
+      "source": "Herculan/docs/herculan/plan-es1-expansion.md#modules (module 2 part B); ES1XGO disassembly at 000181c8",
+      "verified": {
+        "bytes": "000181c8+1016",
+        "sha1": "9147c1bf9de6",
+        "scope": "body",
+        "via": "decompile"
+      }
     },
     {
       "address": "00018688",
@@ -896,6 +908,36 @@
         "sha1": "7eb6d3792ef4",
         "scope": "body",
         "via": "decompile"
+      }
+    },
+    {
+      "address": "00018ef0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "CareerLog_CurrentNameArray",
+      "description": "(log), its argument removed by this function (RET 4): ES1GO's CareerLog_CurrentNameArray (000182f8) on the expansion's 0x1c-byte log object, the current entry the int16 +0x17 and the entries at +0x11: a 4-byte array holding null when the current entry is -1, otherwise an 8-byte array holding the 64-byte buffer 00076a30, allocated on first use, and null, the buffer formatted by 00049c88 with %s (00076d30) from the current entry's name. The test compares the word itself with -1, so the base's dependence on EAX's upper half is gone.",
+      "source": "Herculan/docs/es1/formats/career-log-and-player-mec.md#the-expansions-careers-logs; ES1XGO disassembly at 00018ef0",
+      "verified": {
+        "bytes": "00018ef0+124",
+        "sha1": "7b7c662fb32f",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "00018f6c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "CareerLog_NameArray",
+      "description": "(log), its argument removed by this function (RET 4): every entry's name in the expansion's 0x1c-byte log object (count the int16 +0x15, entries at +0x11, 100 bytes each). Frees the previous names array 00076d34, each string and then the array (Mem_Delete (00003c54)), allocates a new one of count + 1 pointers and a returned array of the same size (Mem_New (00003c04)), and for each entry a new 64-byte buffer formatted by 00049c88 with %s (00076d38) from the entry's name, stored in both; both arrays end with null. Only 00076d34 is freed here, at the next call, strings included; the returned array is not.",
+      "source": "Herculan/docs/es1/formats/career-log-and-player-mec.md#the-expansions-careers-logs; ES1XGO disassembly at 00018f6c",
+      "verified": {
+        "bytes": "00018f6c+293",
+        "sha1": "4257711bfeb0",
+        "scope": "body",
+        "via": "both"
       }
     },
     {
@@ -2179,8 +2221,14 @@
       "type": "function",
       "confidence": "high",
       "name": "Herc_BuildStatusLines",
-      "description": "ES1GO's Herc_BuildStatusLines (00024d99) with the internal list 00077ec4 (lines 0x89-0x91), the external 00077ed8 (0x92-0x97), weapon 17 line 0xa9 and any other 0x98 + the weapon.",
-      "source": "Herculan/docs/herculan/plan-es1-expansion.md#modules (module 2 part B); ES1XGO disassembly at 000241a8"
+      "description": "(HERC, kind), its arguments removed by this function (RET 8): ES1GO's Herc_BuildStatusLines (00024d99) at the expansion's lines and buffers, through the table 00078074: for kind 0x781 or 0x784 WaText_LinesFromList (0003456c)(00077ec4), lines 0x89 to 0x91; for 0x785 the same of 00077ed8, lines 0x92 to 0x97; for 0x786 a new null-ended array at 00093268 of the mount count + 1 pointers to 20-byte lines at 0009326c + 20i (the base's 16 bytes at 000a0308), each a copy of line 0xa9 for weapon 17 and line 0x98 + the weapon otherwise; kinds 0x782 and 0x783 pass and return ESI, which this function does not set. Then 000243ac(HERC, the lines, kind), and returns the lines.",
+      "source": "Herculan/docs/herculan/plan-es1-expansion.md#modules (module 2 part B); ES1XGO disassembly at 000241a8",
+      "verified": {
+        "bytes": "000241a8+341",
+        "sha1": "d892c76842ce",
+        "scope": "body",
+        "via": "both"
+      }
     },
     {
       "address": "00026a4c",
@@ -3026,13 +3074,34 @@
       }
     },
     {
+      "address": "000345e0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "WaText_NumberLine",
+      "description": "(value, line) in stack order, its arguments removed by this function (RET 8): a new two-dword array (Mem_New (00003c04) of 8) whose first is 0001916b(0008d928, line), the expansion's eng\\watext.bin line's own buffer, into which 00049c88 prints value with %ld (00078dc6), and whose second is 0; the same statements as ES1GO's WaText_NumberLine (00037468) in different code.",
+      "source": "Herculan/docs/es1/shell/repair-and-build.md#repair--screen-1900; ES1XGO disassembly at 000345e0",
+      "verified": {
+        "bytes": "000345e0+59",
+        "sha1": "306c11bfe333",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
       "address": "0003461c",
       "binary": "ES1XGO",
       "type": "function",
       "confidence": "high",
       "name": "Menu_NumberLines",
       "description": "ES1GO's Menu_NumberLines (000374af) with ids 00078dcc 1907, 1906, 1927 and 1923 on lines 0xc7, 0xc8, 0xc8 and 0xc9.",
-      "source": "Herculan/docs/herculan/plan-es1-expansion.md#modules (module 2 part B); ES1XGO disassembly at 0003461c"
+      "source": "Herculan/docs/herculan/plan-es1-expansion.md#modules (module 2 part B); ES1XGO disassembly at 0003461c",
+      "verified": {
+        "bytes": "0003461c+85",
+        "sha1": "ed8aa28ad6dd",
+        "scope": "body",
+        "via": "both"
+      }
     },
     {
       "address": "00034674",
@@ -3040,8 +3109,14 @@
       "type": "function",
       "confidence": "high",
       "name": "Menu_ListLines",
-      "description": "ES1GO's Menu_ListLines (0003750d) with 29 ids at 00078dec (cases at +0x74), the base's 28 and 1341 (battle set 0's careers log 0008dbb0's names), and the lists at the expansion's lines: 1101 00078d4c 0x24-0x2a; 1903 00078d38 0x1b-0x23, nine; 1904 00078cd0 0x5e-0x83; 1905 and 1922 00078d20 0x84-0x88; 1809 00078dbc 0x45, 0x46, 0x47, 0x49; the number lines 0xc7, 0xc8, 0xc8 and 0xc9; the others' lists, below 0x23, unchanged.",
-      "source": "Herculan/docs/herculan/plan-es1-expansion.md#modules (module 2 part B); ES1XGO disassembly at 00034674"
+      "description": "(id), its argument removed by this function (RET 4): ES1GO's Menu_ListLines (0003750d), the lines of a kind-15 list box, through the REPNE SCASD table of 29 ids at 00078dec and their cases at +0x74, in bytes Ghidra left undefined: the base's 28 and 1341. An id not in the table returns WaText_LinesFromList (0003456c)(00078c88), an empty list. 1002 returns CareerLog_CurrentNameArray (00018ef0)(CareerLog_Current (0009e5b0)); 1202 CareerLog_NameArray (00018f6c) of CareerLog_Current and 1341 of battle set 0's log Career_Log0 (0008dbb0); 1223 Roster_BackupListLines (00017b1c)(Career_Roster (0008dbe8)); 1808 the lines of Arming_BuildWeaponList (000342d0)(-1, -1); 1921, 1924, 1925 and 1926 00034904(id). With WaText_NumberLine (000345e0)(value, line): 1907 Career_Salvage (00077c28) on 0xc7; 1906 Repair_HercCost (00035fa0)(100, the HERC in slot Hangar_SelectedSlot (00078264) of the array at Hangar_Slots (00078270)) on 0xc8, 0 with no slot or HERC; 1927 Repair_UnitValueCost (00035f0c)(1, Herc_GetStatus (00023fd0)(HERC, 0, 0x784), 0, 0x784, HercResources_ChassisIndex (000225cc)(the HERC's chassis word +0)) on 0xc8, the status 0 and the index -1 with no HERC; 1923 0 on 0xc9. The rest are WaText_LinesFromList of a word list: 1101 00078d4c, lines 0x24-0x2a; 1116 00078ca8, 8 and 9; 1117 00078cb0, 0xa and 0xb; 1118 00078d2c, 0x17-0x1a; 1119 00078cb8, 0xc and 4; 1120 00078cc0, 0xd-0xf; 1314 and 1315 00078c8c, 2 and 3; 1316 00078c94, 4-7; 1318 00078ca0, 0x10-0x12; 1331 00078cc8, 0x13 and 0x14; 1903 00078d38, 0x1b-0x23, nine; 1904 00078cd0, 0x5e-0x83, its first pointer replaced in Shell_Mode (0009e5a4) 1 by the dword 0008dbe9, the career's name CareerStatsHotspot_Draw (00017d34) draws; 1905 and 1922 00078d20, 0x84-0x88; 1809 00078dbc, 0x45, 0x46, 0x47 and 0x49.",
+      "source": "Herculan/docs/herculan/plan-es1-expansion.md#modules (module 2 part B); ES1XGO disassembly at 00034674",
+      "verified": {
+        "bytes": "00034674+654",
+        "sha1": "d2fe81706ed9",
+        "scope": "body",
+        "via": "both"
+      }
     },
     {
       "address": "00034aa4",
@@ -3319,8 +3394,14 @@
       "type": "function",
       "confidence": "high",
       "name": "Menu_Open",
-      "description": "ES1GO's Menu_Open (0003969e) with the button lines 0xe further on: 1200 with no careers PROCEED 0xcc and NEW 0xcb, otherwise 0xcd and 0xca; 2000's marked HERC SCRAP 0xdb; 1700 BEGIN 0xce and BRIEFING 0xd1, or 0xcf and 0xd0.",
-      "source": "Herculan/docs/herculan/plan-es1-expansion.md#modules (module 2 part B); ES1XGO disassembly at 00036878"
+      "description": "(menu, number), its arguments removed by this function: ES1GO's Menu_Open (0003969e) with the button lines 0xe further on: 1200 with no careers PROCEED 0xcc and NEW 0xcb, otherwise 0xcd and 0xca; 2000's marked HERC SCRAP 0xdb; 1700 in Shell_Mode 1 BEGIN 0xce and BRIEFING 0xd1, or 0xcf and 0xd0. 1000's and 1200's career counts are the current log's, CareerLog_Current (0009e5b0) +0x15. Two cases are new: 1330 makes control 1340 inactive (+0x19 = 2) unless the battle set word 0009e5b8 and battle set 0's log count 0008dbc5 (Career_Log0 + 0x15) are both non-zero, when it is active (+0x19 = 0); 1220 makes control 1221 inactive when Roster_HasBackupRoom (000172c8)(Career_Roster (0008dbe8)) returns 0 (00036cd7). The roster's records are 0x219 bytes.",
+      "source": "Herculan/docs/herculan/plan-es1-expansion.md#modules (module 2 part B); ES1XGO disassembly at 00036878",
+      "verified": {
+        "bytes": "00036878+2186",
+        "sha1": "720c39b037b4",
+        "scope": "body",
+        "via": "decompile"
+      }
     },
     {
       "address": "00037104",
@@ -3328,7 +3409,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Menu_BuildFromDlg",
-      "description": "ES1GO's Menu_BuildFromDlg (0003a1f7) with six ids at 00079600, the base's five and 1200, whose window takes eng\\menu1200.bin line 10 with the battle set word 0009e5b8 above 0 (000374bf); TECH RELEASE 5556 (000373d4) the kind + 2, 5557 (00037406) the kind + 4, 5558 (00037438) for kind 0 the index, 16 read as 8, + 0x1b and otherwise the index + 0xe3; the record 0008dcb7 = 0008dc0f + 0x219 x 0008dbf3.",
+      "description": "(menu, number) in stack order, callee-cleaned: ES1GO's Menu_BuildFromDlg (0003a1f7). Differences read from the decompile diff: the text file is eng\\menu%d.bin, fre\\menu%d.bin or ger\\menu%d.bin by Shell_Language (00077c44) 0, 1 or 2, and for any other language its path buffer stays zeroed; six ids at 00079600 before the switch, the base's five and 1200, whose window takes eng\\menu1200.bin line 10 with the battle set word 0009e5b8 above 0 (000374bf); TECH RELEASE 5556 (000373d4) the kind + 2, 5557 (00037406) the kind + 4, 5558 (00037438) for kind 0 the index, 16 read as 8, + 0x1b and otherwise the index + 0xe3; the record 0008dcb7 = 0008dc0f + 0x219 x 0008dbf3. Menu 4444's '#' scrap value is formatted for a kind-5 text where the base tests kind 1; kind 15's alignment table holds 25 ids (the base's 23) and kind 17 builds MTAnimListBox_Ctor with 0x1b handles (the base's 0x13). The cases in undefined bytes beyond 0x37438 are not read here.",
       "source": "Herculan/docs/herculan/plan-es1-expansion.md#modules (module 2 part B); ES1XGO disassembly at 00037104"
     },
     {

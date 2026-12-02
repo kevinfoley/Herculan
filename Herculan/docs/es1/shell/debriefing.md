@@ -113,6 +113,8 @@ So the debriefing deletes its box on every way out, the quit question included, 
 
 ## The expansion's debriefing
 
+**The expansion's results panel draws [the base panel](#the-results-panel) with each label `0xd` lines further on** ([the expansion's shell text](../formats/bin-string-tables.md#the-expansions-shell-text)): its `DebriefingResultsHotspot_Draw` (`000181c8`) takes SALVAGE: `0xb8`, KILLS `0xb9`, YOURS `0xbe`, TOTAL `0xbf`, HERCS: `0xba`, FLYERS: `0xbc`, STRUCT.: `0xbb`, SQUAD LOSSES: `0xc0`, WEAPONS RECOVERED: `0xc1` and NEW TECHNOLOGY RECOVERED: `0xc2`, at the base's places and with the base's values, the player's kills read from the expansion's record.
+
 **The expansion's results panel shows NEW TECHNOLOGY RECOVERED: from a text its start-up sets to NONE, as the base game's does.** Addresses here are `ES1XGO`'s. The text is `000754dc`: `Shell_LoadData` (`0001fd00`) copies `eng\watext.bin` line `0x2e`, NONE, into it after it loads the text (`0001ff16`); the panel's handler (`000181c8`) draws it centered at (*x0*, *y0* + 81) (`000185a7`); and kind 7's talking head compares it with line `0x2e` ([the expansion's kinds](message-box.md#the-expansions-message-box)). Its one other write the disassembly holds is in `Tech_FormatLockedName` (`00004ca4`), to which `es2_xref.py` finds no branch or stored pointer, and the expansion's `Tech_Unlock` names what it makes available in `000754b4` ([the expansion's equipment](../formats/bst-battle-sets.md#the-expansions-equipment), [Open](#open)).
 
 ## Functions

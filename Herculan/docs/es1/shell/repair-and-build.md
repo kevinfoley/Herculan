@@ -134,7 +134,7 @@ CANCEL's 1900 goes back to REPAIR. ES2's scrap also takes the HERC's pilot off s
 
 ## BUILD — screen 2000
 
-**BUILD shows one chassis at a time: its picture, its type, mass, speed and weapon capacity, the salvage it needs and the salvage available. The arrows step through the chassis the career has made available; BUILD pays the price at once and starts the HERC in a free bay, where it takes one to three missions to finish. While it is being built the screen shows that HERC, the button reads SCRAP and gives the salvage allocated to it back.** The bay's BUILD opens it unless every slot is taken ([the bar's buttons](between-missions.md#the-bars-buttons)). `dlg\menu2000.dlg`'s window BUILD is (181, 2)–(316, 196):
+**BUILD shows one chassis at a time: its picture, its type, mass, speed and weapon capacity, the salvage it needs and the salvage available. The arrows step through the chassis the career has made available; BUILD pays the price at once and starts the HERC in a free bay, where it takes one to three missions to finish. While it is being built the screen shows that HERC, the button reads SCRAP and gives the salvage allocated to it back.** The expansion's BUILD walks `cfg\HERC_RES.DAT`'s entries by index, the APOCALYPSE ninth ([the expansion's resource file](../formats/herc-diagrams.md#the-expansions-resource-file)). The bay's BUILD opens it unless every slot is taken ([the bar's buttons](between-missions.md#the-bars-buttons)). `dlg\menu2000.dlg`'s window BUILD is (181, 2)–(316, 196):
 
 | Control | Id | Rect | Key | Does |
 |---|---|---|---|---|

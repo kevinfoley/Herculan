@@ -283,6 +283,25 @@ So a save with slot 0 writes the career as it stands; a backup's writes record *
 
 `CareerRecord_MarkTopPilots` orders the pilot entries 1, 2 and 3 (the table at `0007ec9c`) by their word `+0xd`, greatest first, with a bubble sort swapping through `Word_Swap` (`00015c93`), and sets the byte `+0xa` of the entry in place *p* (0 to 2) to 1 when *p* + 1 is less than `Squad_MemberCount` (`0007ebc8`), the number of the mission's first group's members ([loading a mission](../formats/msn-mission-file.md#loading-a-mission)), and to 0 otherwise. So the career's pilots with the greatest ranks fill the squad's places after the player's.
 
+## The expansion's career
+
+Addresses in this section are `ES1XGO`'s, the expansion's `GO.EXE`.
+
+### The expansion's career statistics
+
+**The expansion's CAREER STATS adds the career's DIFFICULTY and moves the kill columns right.** Its `CareerStatsHotspot_Draw` (`00017d34`) draws [the base panel](#the-stats) with each label `0xd` lines further on ([the expansion's shell text](../formats/bin-string-tables.md#the-expansions-shell-text)), the labels in `0009e538` and the values in `0009e534`. The record is `0008dc0f` + `0x219` × the roster's word `0008dbf3`, the expansion's record size ([the expansion's equipment](../formats/bst-battle-sets.md#the-expansions-equipment)), whose salvage is its dword `+0x14b` and whose pilot entries, `0x25` bytes each, start at `+0x14`. Where the base panel differs:
+
+| Line | Label | At | Value | At |
+|---|---|---|---|---|
+| `0xba` | HERCS: | (*x0* + 56, *y0* + 45) | the pilot's word `+0x17` | (*x0* + 96, *y0* + 45) |
+| `0xbc` | FLYERS: | (*x0* + 56, *y0* + 54) | the pilot's word `+0x1b` | (*x0* + 96, *y0* + 54) |
+| `0xbb` | STRUCT.: | (*x0* + 126, *y0* + 45) | the pilot's word `+0x19` | (*x0* + 171, *y0* + 45) |
+| `0xbd` | MISC: | (*x0* + 126, *y0* + 54) | the text `0` (`00076cca`) | (*x0* + 171, *y0* + 54) |
+| `0xb5` | STATUS: | (*x0* + 113, *y0* + 9) | ACTIVE (`0xc3`), or DECEASED (`0xc4`) when the pilot's condition is 0 | (*x0* + 146, *y0* + 9) |
+| `0xc5` | DIFFICULTY: | (*x0* + 113, *y0* + 18) | line `0x17` + the word `00076a58`[the roster's byte `Career_Roster` (`0008dbe8`), unsigned], in `0009e534` (`00018134`–`0001818a`) | (*x0* + 136, *y0* + 27) |
+
+The table `00076a58` is 3, 0, 1, 2: a byte of 0 shows BRUTAL (`0x1a`), 1 TRAINING (`0x17`), 2 NO SWEAT and 3 CHALLENGING. NAME, CURRENT MISSION, TOTAL MISSIONS, SALVAGE and KILLS keep the base's places. The value's place is below the label's, where every other value is beside its label.
+
 ## Functions
 
 | ES1 | Address |

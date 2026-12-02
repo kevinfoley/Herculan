@@ -33,6 +33,27 @@ The expansion's `PSHELL2.VOL` adds `C4_TEXT.BIN`, `D4_TEXT.BIN` and `G1_TEXT.BIN
 
 Where the box stands by the backdrop, and how it is laid out, drawn and paged, is [the text box](../shell/message-box.md#the-text-box)'s; which file and line each kind of message loads, and the words *a* and *b*, are [the kinds](../shell/message-box.md#the-kinds)'.
 
+## The expansion's shell text
+
+**The expansion's `eng\watext.bin` has 310 lines where `SHELL0.VOL`'s has 272, and every line from `0x23` on is at a new number.** It is `PSHELL2.VOL`'s, which hides the copies in `PSHELL0.VOL` (275 lines) and `PSHELL1.VOL` (276) ([the expansion](bst-battle-sets.md#the-expansion)); `fre\watext.bin` and `ger\watext.bin` are its French and German ([the expansion's languages](bst-battle-sets.md#the-expansions-languages)). The expansion's shell reads every line at its new number in both battle sets. From the base's numbering:
+
+| Base lines | Expansion's | What the expansion inserts |
+|---|---|---|
+| `0x00`–`0x22` | the same | |
+| `0x23`–`0x3e` | + 1 | APOCALYPSE at `0x23`, after the eight chassis names |
+| `0x3f`–`0x54` | + 5 | `0x40`–`0x43`, the new weapons' lines such as "[??] ELF 2" |
+| `0x55`–`0xa0` | + 9 | `0x5a`–`0x5d` |
+| `0xa1`–`0xb7` | + `0xd` | `0xaa`–`0xad`, such as "???% ELF 2" |
+| `0xb8`–`0xe2` | + `0xe` | `0xc5`, DIFFICULTY: |
+| the weapon names, from `0xd5` | from `0xe3`, 22 lines to `0xf8` | the expansion's five weapons ([the expansion's equipment](bst-battle-sets.md#the-expansions-equipment)) |
+| `0xe6`–`0xe9` | + `0x13` | |
+| the range lines | rebuilt, from `0xfd` | |
+| `0xf8`–`0x105` | + `0x1b` | |
+| `0x106`–`0x10f` | + `0x23` | |
+| | `0x133`–`0x135` | TONS, KPH and WEAPONS |
+
+`HercWorks.Query bin eng\watext --install` *the expansion's install* *line*… prints each archive's copy of a line. Which reader takes which line is in each screen's doc: the menus' lists, numbers and buttons ([the expansion's menus](../shell/menus.md#the-expansions-menus)), the career's statistics ([career statistics](../shell/career.md#the-expansions-career-statistics)), the results panel ([the expansion's debriefing](../shell/debriefing.md#the-expansions-debriefing)) and the HERC's status lines ([the expansion's resource file](herc-diagrams.md#the-expansions-resource-file)).
+
 ## Open
 
 - **Open:** whether every line of a file is reachable: the line numbers of [the kinds](../shell/message-box.md#the-kinds) against each file's count.
