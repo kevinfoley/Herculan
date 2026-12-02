@@ -8,6 +8,21 @@
   ],
   "entries": [
     {
+      "address": "00003c04",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mem_New",
+      "description": "The global operator new (size), its argument removed by this function (RET 4): ES2's Mem_New (DBSIM 00477390) with a switch in place of its size test. 00003554(0008cd94, size) while the dword 000753d0 is set, otherwise 000001d7(size) with -1 returned as 0; the extender's block is returned as the extender gives it, where ES2's Mem_New clears every block it returns; the same statements as ES1GO's Mem_New (000019f0) in different code.",
+      "source": "Herculan/docs/es1/simulation/memory.md#the-two-programs; ES1GO decompile at 000019f0",
+      "verified": {
+        "bytes": "00003c04+60",
+        "sha1": "d3a08bf518c6",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00003c54",
       "binary": "ES1XGO",
       "type": "function",
@@ -88,7 +103,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Tech_ReadState",
-      "description": "(state, stream): the equipment state read from a career record's stream form, which the base game reads as part of the record's bytes: the weapon count +0xa1 set to 0x11 when BattleSet_Selected (0009e5b8) is 0 and 0x16 otherwise, the chassis count +0x9f to the word 00077ee8 (the chassis count HercResources_Load reads from cfg\\herc_res.dat) less 1 in battle set 0 and the word itself otherwise; then +0 and +2 read as two int16, then 5 bytes per chassis entry from +4 for the chassis count, then 5 bytes per weapon entry from +0x31 for the weapon count (the stream's vtable slot +0x1c).",
+      "description": "(state, stream): the equipment state read from a career record's stream form, which the base game reads as part of the record's bytes: the weapon count +0xa1 set to 0x11 when BattleSet_Selected (0009e5b8) is 0 and 0x16 otherwise, the chassis count +0x9f to the word HercResources_ChassisCount (00077ee8) (the chassis count HercResources_Load reads from cfg\\herc_res.dat) less 1 in battle set 0 and the word itself otherwise; then +0 and +2 read as two int16, then 5 bytes per chassis entry from +4 for the chassis count, then 5 bytes per weapon entry from +0x31 for the weapon count (the stream's vtable slot +0x1c).",
       "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansions-equipment; ES1XGO decompile at 000047c8",
       "verified": {
         "bytes": "000047c8+274",
@@ -337,7 +352,7 @@
       "type": "function",
       "confidence": "high",
       "name": "BattleSet_FreeCampaigns",
-      "description": "(set): when the campaign array +2 is set, frees it (0004c090, 8-byte elements, with the destructor 00014355) and zeroes it; the same statements as ES1GO's BattleSet_FreeCampaigns (00013f7a) in different code.",
+      "description": "(set): when the campaign array +2 is set, frees it (__vec_delete (0004c090), 8-byte elements, with the destructor 00014355) and zeroes it; the same statements as ES1GO's BattleSet_FreeCampaigns (00013f7a) in different code.",
       "source": "es2_naming.py diff ES1GO 00013f7a ES1XGO 00014364",
       "verified": {
         "bytes": "00014364+41",
@@ -929,6 +944,51 @@
       }
     },
     {
+      "address": "0001a704",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HercStatus_OverallCondition",
+      "description": "(block, mounts), its arguments removed by this function: ES2's HercStatus_OverallCondition (VSHELL 00411bd4): the sum of the 13 external words +0, internal words 0 to 8 (+0x1a) and the first mounts words from +0x2e, divided by mounts + 22; the same statements as ES1GO's HercStatus_OverallCondition (0001a323) in different code.",
+      "source": "Herculan/docs/es1/shell/between-missions.md#repairs; ES1GO decompile at 0001a323",
+      "verified": {
+        "bytes": "0001a704+104",
+        "sha1": "090208c599f0",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001a76c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HercStatus_ExternalAverage",
+      "description": "(block, area) in stack order, its arguments removed by this function: the mean, truncated, of the external words the -1-terminated word list at 00076e8c + 8 x area names; the same statements as ES1GO's HercStatus_ExternalAverage (0001a3ba) in different code.",
+      "source": "Herculan/docs/es1/formats/car-hercs-and-stock.md#the-herc-record",
+      "verified": {
+        "bytes": "0001a76c+92",
+        "sha1": "203114b40ddb",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001a81c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HercStatus_Set",
+      "description": "(block, value, index, kind) in stack order, its arguments removed by this function: for kind 0x785 0001a7c8(block, value, index); for 0x784 sets the internal word +0x1a + 2 x index to value; for 0x786 the per-mount word +0x2e + 2 x index; any other kind changes nothing; the same statements as ES1GO's HercStatus_Set (0001a492) in different code.",
+      "source": "Herculan/docs/es1/formats/car-hercs-and-stock.md#the-herc-record",
+      "verified": {
+        "bytes": "0001a81c+88",
+        "sha1": "03d9cf44bd1d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0001bd38",
       "binary": "ES1XGO",
       "type": "function",
@@ -1274,16 +1334,46 @@
       }
     },
     {
+      "address": "00020880",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Sprite_Dtor",
+      "description": "(sprite, flags), its arguments removed by this function: for a sprite, 00020940 (through the thunk 0002093e), stores the region's vtables 00077e40, 00077e70 and 00077e9e at +6, and frees the sprite with Mem_Delete (00003c54) when bit 0 of flags is set; the same statements as ES1GO's Sprite_Dtor (00021519) in different code.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#sprites; ES1GO decompile at 00021519",
+      "verified": {
+        "bytes": "00020880+65",
+        "sha1": "84d5ea4e78fd",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00020dc0",
       "binary": "ES1XGO",
       "type": "function",
       "confidence": "high",
       "name": "HercResources_Load",
-      "description": "(): reads cfg\\herc_res.dat: the chassis count into 00077ee8, HercResources_Alloc (0002115c), then per chassis the chassis word (00077f24), the mount count (00077f28), an array of mount-count 0x14-byte objects (constructor 000210ac) at 00077f04, the mount drawing order into a new array at 00077f2c, five bank paths (00077f08 to 00077f18) and two file paths (00077f30, 00077f34) with Stream_ReadCString (0001f834) into new 0x14-byte buffers, the body point into the 8-byte element of 00077f1c, and an int32 count of 8-byte building points into a new array at 00077f20.",
+      "description": "(): reads cfg\\herc_res.dat: the chassis count into HercResources_ChassisCount (00077ee8), HercResources_Alloc (0002115c), then per chassis the chassis word (00077f24), the mount count (00077f28), an array of mount-count 0x14-byte objects (constructor HercHotspots_AreaCtor (000210ac)) at 00077f04, the mount drawing order into a new array at 00077f2c, five bank paths (00077f08 to 00077f18) and two file paths (00077f30, 00077f34) with Stream_ReadCString (0001f834) into new 0x14-byte buffers, the body point into the 8-byte element of 00077f1c, and an int32 count of 8-byte building points into a new array at 00077f20.",
       "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
       "verified": {
         "bytes": "00020dc0+748",
         "sha1": "408c161345e0",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000210ac",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HercHotspots_AreaCtor",
+      "description": "(area), callee-cleaned: the vector constructor of a 0x14-byte area; allocates 0x14 bytes with Mem_New (00003c04) when given null, returning null when that fails, and zeroes its rect's two points (+0, +8) and the dword +0x10; the same statements as ES1GO's HercHotspots_AreaCtor (000226b4) in different code.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-clickable-areas",
+      "verified": {
+        "bytes": "000210ac+148",
+        "sha1": "2078111b7a05",
         "scope": "body",
         "via": "decompile"
       }
@@ -1294,7 +1384,7 @@
       "type": "function",
       "confidence": "high",
       "name": "HercResources_Alloc",
-      "description": "(): allocates the per-chassis arrays HercResources_Load (00020dc0) fills, each of the chassis count at 00077ee8: dword arrays at 00077ef0 to 00077f00 (zeroed), 00077f08 to 00077f18, 00077f30, 00077f34, 00077f20, 00077f04 and 00077f2c; word arrays at 00077f24 and 00077f28; 8-byte elements at 00077f1c (constructor 00021140); and count x 6 bytes at 0009e662.",
+      "description": "(): allocates the per-chassis arrays HercResources_Load (00020dc0) fills, each of the chassis count at HercResources_ChassisCount (00077ee8): dword arrays at 00077ef0 to 00077f00 (zeroed), 00077f08 to 00077f18, 00077f30, 00077f34, 00077f20, 00077f04 and 00077f2c; word arrays at 00077f24 and 00077f28; 8-byte elements at 00077f1c (constructor 00021140); and count x 6 bytes at 0009e662.",
       "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
       "verified": {
         "bytes": "0002115c+510",
@@ -1309,11 +1399,26 @@
       "type": "function",
       "confidence": "high",
       "name": "HercLayout_Load",
-      "description": "(): ES1GO's HercLayout_Load (00021d0c) for each of the count word 00077ee8's cfg\\herc_res.dat entries in turn, by index rather than chassis: it opens the layout file path [00077f30][index] and reads the mount count and mount array into the 6-byte element of the allocated array [0009e662] at the index, the records made with HercLayout_RecordCtor (00021610) and read as the base's.",
+      "description": "(): ES1GO's HercLayout_Load (00021d0c) for each of HercResources_ChassisCount (00077ee8)'s cfg\\herc_res.dat entries in turn, by index rather than chassis: it opens the layout file path [00077f30][index] and reads the mount count and mount array into the 6-byte element of the allocated array [0009e662] at the index, the records made with HercLayout_RecordCtor (00021610) and read as the base's.",
       "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
       "verified": {
         "bytes": "0002135c+692",
         "sha1": "50af5bce638d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00021610",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HercLayout_RecordCtor",
+      "description": "(record), callee-cleaned: the vector constructor of a 0x14-byte mount picture record; allocates 0x14 bytes with Mem_New (00003c04) when given null, returning null when that fails; the constructors of its two point members (+4 and +0xc) store nothing; the same statements as ES1GO's HercLayout_RecordCtor (00021f71) in different code.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-mount-pictures",
+      "verified": {
+        "bytes": "00021610+65",
+        "sha1": "88c20487fd32",
         "scope": "body",
         "via": "decompile"
       }
@@ -1384,11 +1489,26 @@
       "type": "function",
       "confidence": "high",
       "name": "HercDamageMarks_Load",
-      "description": "(): ES1GO's HercDamageMarks_Load (00022252) by cfg\\herc_res.dat index: allocates [0009e666], a dword per entry of the count 00077ee8, each a 6-pointer group table whose pointers each lead to three 6-byte lists; opens the damage-marks path [00077f34][index] through one VolRStream and reads the 6 x 3 lists as the base does, 10-byte marks (ctor 00021c6b).",
+      "description": "(): ES1GO's HercDamageMarks_Load (00022252) by cfg\\herc_res.dat index: allocates [0009e666], a dword per entry of the count HercResources_ChassisCount (00077ee8), each a 6-pointer group table whose pointers each lead to three 6-byte lists; opens the damage-marks path [00077f34][index] through one VolRStream and reads the 6 x 3 lists as the base does, 10-byte marks (ctor 00021c6b).",
       "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
       "verified": {
         "bytes": "00021a70+507",
         "sha1": "7dd37dd7f0b5",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00021c6c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HercDamageMarks_MarkCtor",
+      "description": "(mark), callee-cleaned: the vector constructor of a 10-byte damage mark; allocates 10 bytes with Mem_New (00003c04) when given null, returning null when that fails; the constructor of its point member at +2 stores nothing; the same statements as ES1GO's HercDamageMarks_MarkCtor (0002236c) in different code.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-damage-marks",
+      "verified": {
+        "bytes": "00021c6c+51",
+        "sha1": "22f757ecb77a",
         "scope": "body",
         "via": "decompile"
       }
@@ -1414,11 +1534,41 @@
       "type": "function",
       "confidence": "high",
       "name": "HercHotspots_Load",
-      "description": "(): ES1GO's HercHotspots_Load (00022404) reading cfg\\hotspot.dat (00077f49) into the area arrays at [00077f04] by position in the file, each array of 20-byte areas made with 000210ac, replacing the pointer HercResources_Load (00020dc0) stored there; the corners ordered as the base orders them.",
+      "description": "(): ES1GO's HercHotspots_Load (00022404) reading cfg\\hotspot.dat (00077f49) into the area arrays at [00077f04] by position in the file, each array of 20-byte areas made with HercHotspots_AreaCtor (000210ac), replacing the pointer HercResources_Load (00020dc0) stored there; the corners ordered as the base orders them.",
       "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
       "verified": {
         "bytes": "00021d60+414",
         "sha1": "411b78b8dfaf",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00021f00",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HercHotspots_AreaDtor",
+      "description": "(area, flags) in stack order, callee-cleaned: when area is not null, destroys the object at +0x10, when there is one, through its vtable's +0x1c with 3 and zeroes +0x10, then frees the area with Mem_Delete (00003c54) when bit 0 of flags is set; the same statements as ES1GO's HercHotspots_AreaDtor (000227a5) in different code.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-clickable-areas",
+      "verified": {
+        "bytes": "00021f00+58",
+        "sha1": "c7701b48c021",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00021f3c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HercHotspots_Free",
+      "description": "(), C convention: ES1GO's HercHotspots_Free (000227e4) with HercResources_ChassisCount (00077ee8) in place of 8: for each chassis below it deletes the area array the dword [00077f04] + 4 x chassis points to with __vec_delete (0004c090) and HercHotspots_AreaDtor (00021f00). es2_xref finds one call, from 00020230 at 0002027d.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-clickable-areas",
+      "verified": {
+        "bytes": "00021f3c+64",
+        "sha1": "292b3ab202e0",
         "scope": "body",
         "via": "decompile"
       }
@@ -1429,7 +1579,7 @@
       "type": "function",
       "confidence": "high",
       "name": "HercArt_LoadAllBanks",
-      "description": "(): ES1GO's HercArt_LoadAllBanks (0002280f) for each cfg\\herc_res.dat index below 00077ee8: the WEP1 bank into [00077ef0] from the path [00077f08], OUTL into [00077ef4] from [00077f10], DMG1 into [00077ef8] from [00077f14], WEPD into [00077efc] from [00077f0c], and, for an index above 1 (the base tests the chassis), BILD into [00077f00] from [00077f18], each with 000459ac.",
+      "description": "(): ES1GO's HercArt_LoadAllBanks (0002280f) for each cfg\\herc_res.dat index below HercResources_ChassisCount (00077ee8): the WEP1 bank into [00077ef0] from the path [00077f08], OUTL into [00077ef4] from [00077f10], DMG1 into [00077ef8] from [00077f14], WEPD into [00077efc] from [00077f0c], and, for an index above 1 (the base tests the chassis), BILD into [00077f00] from [00077f18], each with 000459ac.",
       "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
       "verified": {
         "bytes": "00021f7c+197",
@@ -1504,7 +1654,7 @@
       "type": "function",
       "confidence": "high",
       "name": "HercResources_ChassisIndex",
-      "description": "(chassis): the first index below the count word 00077ee8 whose word of the chassis list [00077f24] (cfg\\herc_res.dat's) equals the chassis, or -1. BUILD, the build progress and the scrap value read their per-chassis tables at this index.",
+      "description": "(chassis): the first index below HercResources_ChassisCount (00077ee8) whose word of the chassis list [00077f24] (cfg\\herc_res.dat's) equals the chassis, or -1. BUILD, the build progress and the scrap value read their per-chassis tables at this index.",
       "source": "ES1XGO decompile at 000225cc",
       "verified": {
         "bytes": "000225cc+74",
@@ -1554,6 +1704,81 @@
       "verified": {
         "bytes": "000226b8+506",
         "sha1": "3a5406e3b03f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000228b4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLBase_DtorHercCopy",
+      "description": "(object, flags), its arguments removed by this function: slot +0x1c of the vtable 00077f92: stores 00077f92 and frees the object with Mem_Delete (00003c54) when bit 0 of flags is set; the same statements as ES1GO's GLBase_DtorHercCopy (000231c4) in different code.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#where-the-code-lies; ES1GO disassembly at 000231c4",
+      "verified": {
+        "bytes": "000228b4+34",
+        "sha1": "550f78b0fbd4",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000228d8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLRegion_DtorHercCopy",
+      "description": "(region, flags), its arguments removed by this function: slot +0x1c of the vtable 00077fc4: stores 00077fc4 then 00077f92 and frees the region with Mem_Delete (00003c54) when bit 0 of flags is set; the same statements as ES1GO's GLRegion_DtorHercCopy (000231f0) in different code.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#where-the-code-lies; ES1GO disassembly at 000231f0",
+      "verified": {
+        "bytes": "000228d8+40",
+        "sha1": "43017db1fa11",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00022900",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLRectangleRegion_DtorHercCopy",
+      "description": "(region, flags), its arguments removed by this function: slot +0x1c of the vtable 00077ffc: stores 00077ffc, 00077fc4 then 00077f92 and frees the region with Mem_Delete (00003c54) when bit 0 of flags is set; the same statements as ES1GO's GLRectangleRegion_DtorHercCopy (00023239) in different code.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#where-the-code-lies; ES1GO disassembly at 00023239",
+      "verified": {
+        "bytes": "00022900+46",
+        "sha1": "d6824ee2ae7c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00022930",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Herc_Dtor",
+      "description": "(herc, flags), its arguments removed by this function: the HERC's destructor. Returns for a null HERC; otherwise Herc_FreeDiagram (00022990)(herc), Sprite_Dtor (00020880)(herc + 0x72, 2), and Mem_Delete (00003c54)(herc) when bit 0 of flags is set. es2_xref finds seven calls, from 0002784c, 00027a80, 00027c00, 00027f8c, 00028bec (two) and 00028db0; the same statements as ES1GO's Herc_Dtor (000232a4) in different code.",
+      "source": "Herculan/docs/es1/shell/between-missions.md#lost-squadmates; ES1GO decompile at 000232a4",
+      "verified": {
+        "bytes": "00022930+52",
+        "sha1": "e7814c5d5cae",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00022964",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "MountPicture_Dtor",
+      "description": "(element, flags), its arguments removed by this function: for an element, Sprite_Dtor (00020880)(element + 4, 2), and frees the element with Mem_Delete (00003c54) when bit 0 of flags is set; the same statements as ES1GO's MountPicture_Dtor (000232df) in different code.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-hercs-diagram; ES1GO decompile at 000232df",
+      "verified": {
+        "bytes": "00022964+41",
+        "sha1": "50ae91911aba",
         "scope": "body",
         "via": "decompile"
       }
@@ -1634,6 +1859,66 @@
       }
     },
     {
+      "address": "00023748",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Herc_HideMountHighlight",
+      "description": "(HERC), its argument removed by this function: Herc_EraseMounts (00023a08), clears Herc_MountHighlightShown (00077eee), Herc_DrawMounts (00023b30); the same statements as ES1GO's Herc_HideMountHighlight (00024287) in different code.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-mount-highlight; ES1GO decompile at 00024287",
+      "verified": {
+        "bytes": "00023748+30",
+        "sha1": "a76c60e09170",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00023768",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Herc_HighlightNextMount",
+      "description": "(HERC), its argument removed by this function: Herc_EraseMounts (00023a08), the current mount +0x70 plus 1 modulo the mount count +2, Herc_MountHighlightShown (00077eee) 1, Herc_DrawMounts (00023b30); the same statements as ES1GO's Herc_HighlightNextMount (000242a6) in different code.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-mount-highlight; ES1GO decompile at 000242a6",
+      "verified": {
+        "bytes": "00023768+59",
+        "sha1": "d15f53ad1ea0",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000237a4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Herc_HighlightPreviousMount",
+      "description": "(HERC), its argument removed by this function: Herc_EraseMounts (00023a08), the current mount +0x70 less 1, below 0 the mount count +2 less 1, Herc_MountHighlightShown (00077eee) 1, Herc_DrawMounts (00023b30); the same statements as ES1GO's Herc_HighlightPreviousMount (000242e8) in different code.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-mount-highlight; ES1GO decompile at 000242e8",
+      "verified": {
+        "bytes": "000237a4+56",
+        "sha1": "ffb756413d2f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000237dc",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Herc_HighlightMount",
+      "description": "(HERC, mount), its arguments removed by this function: Herc_EraseMounts (00023a08), the current mount +0x70 set to mount, Herc_MountHighlightShown (00077eee) 1 for a mount other than -1 and 0 for -1, Herc_DrawMounts (00023b30); the same statements as ES1GO's Herc_HighlightMount (00024326) in different code.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-mount-highlight; ES1GO decompile at 00024326",
+      "verified": {
+        "bytes": "000237dc+54",
+        "sha1": "121d5a176380",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00023814",
       "binary": "ES1XGO",
       "type": "function",
@@ -1709,6 +1994,21 @@
       }
     },
     {
+      "address": "00023edc",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Herc_SetWord2C",
+      "description": "(HERC, word), its arguments removed by this function: stores the word at +0x2c. No caller found by es2_xref; the same statements as ES1GO's Herc_SetWord2C (00024a57) in different code.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-mount-highlight; ES1GO decompile at 00024a57",
+      "verified": {
+        "bytes": "00023edc+20",
+        "sha1": "dbe5bd44928b",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00023ef0",
       "binary": "ES1XGO",
       "type": "function",
@@ -1719,6 +2019,36 @@
       "verified": {
         "bytes": "00023ef0+54",
         "sha1": "356f06bf5380",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00023f28",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Herc_MountWeapon",
+      "description": "(herc, mount), its arguments removed by this function: sets the HERC's current mount word +0x70 to mount, takes Herc_CurrentMountWeapon (00023ef0)(herc), puts +0x70 back and returns that weapon in AX. es2_xref finds five calls, from Herc_SetAllStatus (00024060), Herc_ScrapToSalvage (000240fc), 00027c00 and Repair_HercCost (00035fa0) (two); the same statements as ES1GO's Herc_MountWeapon (00024ab7) in different code.",
+      "source": "Herculan/docs/es1/shell/between-missions.md#lost-squadmates; ES1GO decompile and disassembly at 00024ab7",
+      "verified": {
+        "bytes": "00023f28+40",
+        "sha1": "2a177a1c75ff",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00023f50",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Herc_SetCurrentMountStatus",
+      "description": "(HERC, word), its arguments removed by this function: for +0x70 other than -1 stores the word at +0x5c + 2 x +0x70, the current mount's status word in the block +0x2e; the same statements as ES1GO's Herc_SetCurrentMountStatus (00024aea) in different code.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-mount-highlight; ES1GO decompile at 00024aea",
+      "verified": {
+        "bytes": "00023f50+41",
+        "sha1": "93b7de0d2e8a",
         "scope": "body",
         "via": "decompile"
       }
@@ -1736,6 +2066,111 @@
         "sha1": "3375d1bd7dfe",
         "scope": "body",
         "via": "both"
+      }
+    },
+    {
+      "address": "00023fa0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Herc_CurrentMountStatus",
+      "description": "(HERC), its argument removed by this function: Herc_GetMountStatus (00023f7c)(HERC, +0x70); the same statements as ES1GO's Herc_CurrentMountStatus (00024b51) in different code.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-mount-highlight; ES1GO decompile at 00024b51",
+      "verified": {
+        "bytes": "00023fa0+21",
+        "sha1": "0e31aba516b8",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00023fb8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Herc_OverallCondition",
+      "description": "(herc), its argument removed by this function: returns HercStatus_OverallCondition (0001a704)(herc + 0x2e, the HERC's status block, the dword at +2, its mount count); the same statements as ES1GO's Herc_OverallCondition (00024b6a) in different code.",
+      "source": "Herculan/docs/es1/shell/between-missions.md#repairs; ES1GO decompile at 00024b6a",
+      "verified": {
+        "bytes": "00023fb8+24",
+        "sha1": "314acbe435ca",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00023fd0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Herc_GetStatus",
+      "description": "(herc, index, kind) in stack order, its arguments removed by this function: HercStatus_GetHercCopy (00023fec)(herc + 0x2e, index, kind), a word of the HERC's status block. es2_xref finds 22 calls; the same statements as ES1GO's Herc_GetStatus (00024b86) in different code.",
+      "source": "Herculan/docs/es1/formats/car-hercs-and-stock.md#the-herc-record; ES1GO decompile and disassembly at 00024b86",
+      "verified": {
+        "bytes": "00023fd0+25",
+        "sha1": "738733597f7b",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00023fec",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HercStatus_GetHercCopy",
+      "description": "(block, index, kind) in stack order, its arguments removed by this function: a copy of ES1GO's HercStatus_Get (00015896): for kind 0x785 HercStatus_ExternalAverage (0001a76c)(block, index); for 0x784 the internal word +0x1a + 2 x index; for 0x786 the per-mount word +0x2e + 2 x index; for any other kind the kind. es2_xref finds one call, from Herc_GetStatus (00023fd0); the same statements as ES1GO's HercStatus_GetHercCopy (00024bab) in different code.",
+      "source": "Herculan/docs/es1/formats/car-hercs-and-stock.md#the-herc-record; ES1GO decompile and disassembly at 00024bab",
+      "verified": {
+        "bytes": "00023fec+88",
+        "sha1": "50750af6c169",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00024044",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Herc_SetStatus",
+      "description": "(herc, value, index, kind) in stack order, its arguments removed by this function: HercStatus_Set (0001a81c)(herc + 0x2e, value, index, kind); the same statements as ES1GO's Herc_SetStatus (00024c14) in different code.",
+      "source": "Herculan/docs/es1/formats/car-hercs-and-stock.md#the-herc-record",
+      "verified": {
+        "bytes": "00024044+28",
+        "sha1": "c4a2df5bce8e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00024060",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Herc_SetAllStatus",
+      "description": "(herc, value) in stack order, its arguments removed by this function: sets the status block's 13 external words (+0x2e), its internal words 0 to 8 (+0x48) and, for each mount below the count +2, the mount's word at +0x5c to value, or to 100 for a mount Herc_MountWeapon (00023f28)(herc, mount) answers 0x11 for. It leaves internal word 9 (+0x5a) as it is; the same statements as ES1GO's Herc_SetAllStatus (00024c3c) in different code.",
+      "source": "Herculan/docs/es1/formats/car-hercs-and-stock.md#the-herc-record",
+      "verified": {
+        "bytes": "00024060+155",
+        "sha1": "1d42c557c72a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000240fc",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Herc_ScrapToSalvage",
+      "description": "(herc, value), its arguments removed by this function: for each mount below the count +2 whose weapon (Herc_MountWeapon (00023f28)) is not 0x11: with its condition Herc_GetStatus (00023fd0)(herc, mount, 0x786) below 80, adds Repair_WeaponValues (0009e80c) + 2 x weapon x the condition / 100 to Career_Salvage (00077c28); otherwise pushes the condition onto the weapon's slot of the stock the dword 0009e5ba points to with Inventory_Add (00027138). Then adds value to Career_Salvage, or Herc_FrameValue (000360c8)(herc) when value is 0. es2_xref finds three calls, from 00028bec (two) and 00028db0; the same statements as ES1GO's Herc_ScrapToSalvage (00024cec) in different code.",
+      "source": "Herculan/docs/es1/shell/between-missions.md#lost-squadmates; ES1GO decompile at 00024cec",
+      "verified": {
+        "bytes": "000240fc+172",
+        "sha1": "7f5963613bd2",
+        "scope": "body",
+        "via": "decompile"
       }
     },
     {
@@ -1858,7 +2293,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Inventory_Dtor",
-      "description": "(stock, flags), its arguments removed by this function: ES1GO's Inventory_Dtor (00027dab) for the expansion's stock: returns at once for a null stock; empties the stacks with Inventory_ClearAll (00026b98), a call the base's lacks; when the stack array +4 is set, frees it with 0004c090(0003c6fc, 6, 7, the array), the call shape of the base's __vec_delete with its element destructor, and zeroes +4; zeroes the words +2 and +0, and frees the stock with Mem_Delete (00003c54) when bit 0 of flags is set.",
+      "description": "(stock, flags), its arguments removed by this function: ES1GO's Inventory_Dtor (00027dab) for the expansion's stock: returns at once for a null stock; empties the stacks with Inventory_ClearAll (00026b98), a call the base's lacks; when the stack array +4 is set, frees it with __vec_delete (0004c090)(0003c6fc, 6, 7, the array), the call shape of the base's __vec_delete with its element destructor, and zeroes +4; zeroes the words +2 and +0, and frees the stock with Mem_Delete (00003c54) when bit 0 of flags is set.",
       "source": "ES1XGO decompile at 00026be8",
       "verified": {
         "bytes": "00026be8+77",
@@ -2113,7 +2548,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Hangar_BuildIntoSelected",
-      "description": "(choice): ES1GO's Hangar_BuildIntoSelected (00029d68) for BUILD's choice, a cfg\\herc_res.dat index (Fabrication_Chassis 00078274): with the selected slot Hangar_SelectedSlot (00078264) not -1, the marked slot's word Hangar_MarkedMissionsLeft (00078268) Chassis_BuildMissions (000782b4)[choice], the marked value Hangar_MarkedValue (0007826c) Chassis_PriceTable (0007828c)[choice], the slot's HERC Herc_Ctor (000226b8)(0, Chassis_BuildNumbers (00078310)[choice]), Career_Salvage Career_Salvage (00077c28) less the price x 1000, Herc_BuildDiagram (00022eb0)(the HERC, the word) unless Shell_LowMemory 00077c41 is set, and the HERC count Hangar_HercCount (00078262) up 1. es2_xref finds one call, from FUN_0002e934, BUILD's handler.",
+      "description": "(choice): ES1GO's Hangar_BuildIntoSelected (00029d68) for BUILD's choice, a cfg\\herc_res.dat index (Fabrication_Chassis (00078274)): with the selected slot Hangar_SelectedSlot (00078264) not -1, the marked slot's word Hangar_MarkedMissionsLeft (00078268) Chassis_BuildMissions (000782b4)[choice], the marked value Hangar_MarkedValue (0007826c) Chassis_PriceTable (0007828c)[choice], the slot's HERC Herc_Ctor (000226b8)(0, Chassis_BuildNumbers (00078310)[choice]), Career_Salvage Career_Salvage (00077c28) less the price x 1000, Herc_BuildDiagram (00022eb0)(the HERC, the word) unless Shell_LowMemory 00077c41 is set, and the HERC count Hangar_HercCount (00078262) up 1. es2_xref finds one call, from FabricationMenu_OnMessage, BUILD's handler.",
       "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
       "verified": {
         "bytes": "00028928+152",
@@ -2128,7 +2563,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Hangar_AdvanceMarkedHerc",
-      "description": "(): ES1GO's Hangar_AdvanceMarkedHerc (00029e01) with the price read at the marked HERC's cfg\\herc_res.dat index: returns unless 00028e1c answers non-zero; while the word Hangar_MarkedMissionsLeft (00078268) is above 0 takes 1 from it, Herc_BuildDiagram (00022eb0)(the marked slot Hangar_MarkedSlot (00078266)'s HERC, the word) unless Shell_LowMemory 00077c41 is set, and the marked value Hangar_MarkedValue (0007826c) (v x 0x50 x p / 10000 + (100 - p) x v) / 100, v Chassis_PriceTable (0007828c) at HercResources_ChassisIndex (000225cc) of the HERC's chassis (index -1 for slot -1 or an empty slot) and p Hangar_MarkedHercProgress (00028b40)(); when the word is then below 1, 00024060(HERC, 100), Herc_BuildDiagram again unless Shell_LowMemory is set, the marked slot -1 and the value 0.",
+      "description": "(): ES1GO's Hangar_AdvanceMarkedHerc (00029e01) with the price read at the marked HERC's cfg\\herc_res.dat index: returns unless 00028e1c answers non-zero; while the word Hangar_MarkedMissionsLeft (00078268) is above 0 takes 1 from it, Herc_BuildDiagram (00022eb0)(the marked slot Hangar_MarkedSlot (00078266)'s HERC, the word) unless Shell_LowMemory 00077c41 is set, and the marked value Hangar_MarkedValue (0007826c) (v x 0x50 x p / 10000 + (100 - p) x v) / 100, v Chassis_PriceTable (0007828c) at HercResources_ChassisIndex (000225cc) of the HERC's chassis (index -1 for slot -1 or an empty slot) and p Hangar_MarkedHercProgress (00028b40)(); when the word is then below 1, Herc_SetAllStatus (00024060)(HERC, 100), Herc_BuildDiagram again unless Shell_LowMemory is set, the marked slot -1 and the value 0.",
       "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
       "verified": {
         "bytes": "000289c0+381",
@@ -2456,12 +2891,27 @@
       "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file"
     },
     {
+      "address": "0002e934",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "FabricationMenu_OnMessage",
+      "description": "(menu, message), its arguments removed by this function: slot +8 of the vtable 0007899a, screen 2000: ES1GO's FabricationMenu_OnMessage (000309d7) with HercResources_ChassisCount (00077ee8) in place of 8 and the text lines 0xe further on. Takes 00015330 (CareerRecord_Current's place), then looks the target up among the four ids of FabricationMenu_CaseTable (000789c0), two of the cases in bytes Ghidra left undefined (0002eb08 to 0002ec87): 2003 and 2004 step Fabrication_Chassis (00078274) down, below 0 to the count less 1, or up modulo the count, until Tech_IsAvailableMenuHandlersCopy (0002ec94)(record + 0xa8, chassis, 0) answers non-zero, make control 2001 inactive (+0x19 2) when Chassis_PriceTable (0007828c)[chassis] x 1000 is above Career_Salvage (00077c28), compared unsigned, and active (0) otherwise, and set hotspot 2005's pressed byte (DUIWindow_FindHotspotById (0001be0c), the window's +0x19f + 0x38 x index); 2001, when 00028e1c answers non-zero, calls 00028bec and 00045cd4(8, the dword 0009eaf0's +0x30 and +0x38, 1), sets 2001's text to line 0xdc through its slot +0x3c and 2003 and 2004 active, and otherwise calls Hangar_BuildIntoSelected (00028928)(Fabrication_Chassis), sets line 0xdb and 2003 and 2004 inactive, then sets the hotspot's byte; 1710 calls 00015358. es2_xref finds it only as that vtable slot.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file; ES1XGO disassembly at 0002e934, capstone from 0002eb08",
+      "verified": {
+        "bytes": "0002e934+861",
+        "sha1": "d8fb1a46fea2",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
       "address": "0002ec94",
       "binary": "ES1XGO",
       "type": "function",
       "confidence": "high",
       "name": "Tech_IsAvailableMenuHandlersCopy",
-      "description": "ES1GO's Tech_IsAvailableMenuHandlersCopy (00030e83): a copy of the expansion's Tech_IsAvailable (00027228), es2_naming.py diff finding it identical after normalisation, so a chassis index of 16 reads entry 8. es2_xref finds two calls, both in FUN_0002e934.",
+      "description": "ES1GO's Tech_IsAvailableMenuHandlersCopy (00030e83): a copy of the expansion's Tech_IsAvailable (00027228), es2_naming.py diff finding it identical after normalisation, so a chassis index of 16 reads entry 8. es2_xref finds two calls, both in FabricationMenu_OnMessage.",
       "source": "es2_naming.py diff ES1XGO 00027228 ES1XGO 0002ec94",
       "verified": {
         "bytes": "0002ec94+73",
@@ -2644,7 +3094,7 @@
       "type": "function",
       "confidence": "high",
       "name": "MessageBox_PickT1Line",
-      "description": "(kind), its argument removed by this function (RET 4): ES1GO's MessageBox_PickT1Line (00037bf0) on the expansion's globals (the line word 00079124, the second line 00079126, the random state Shell_RandomState (0008d840) through Math_RandomBelow (00035b38), the hangar slots Hangar_Slots (00078270), CareerRecord_Current's twin 00015330, Herc_OverallCondition's twin 00023fb8, the losses word 00076a4e), with three differences in kind 7: the text compared with the new technology's text 000754dc is line 0x2e of the text table 0008d928 (Text_GetString (0001916b)) in place of a fixed string; next, while the second line is still -1 and the word 00076a4e is 1, it becomes 0x12; and the second line 0x22 of a condition of 96 and above needs the dword 00077c2c above 20000 when the battle set word BattleSet_Selected (0009e5b8) is 0 and above 100000 when it is 1, compared unsigned, and is never set for any other word.",
+      "description": "(kind), its argument removed by this function (RET 4): ES1GO's MessageBox_PickT1Line (00037bf0) on the expansion's globals (the line word 00079124, the second line 00079126, the random state Shell_RandomState (0008d840) through Math_RandomBelow (00035b38), the hangar slots Hangar_Slots (00078270), CareerRecord_Current's twin 00015330, Herc_OverallCondition (00023fb8), the losses word 00076a4e), with three differences in kind 7: the text compared with the new technology's text 000754dc is line 0x2e of the text table 0008d928 (Text_GetString (0001916b)) in place of a fixed string; next, while the second line is still -1 and the word 00076a4e is 1, it becomes 0x12; and the second line 0x22 of a condition of 96 and above needs the dword 00077c2c above 20000 when the battle set word BattleSet_Selected (0009e5b8) is 0 and above 100000 when it is 1, compared unsigned, and is never set for any other word.",
       "source": "Herculan/docs/es1/shell/message-box.md#the-kinds; es2_naming.py diff ES1GO 00037bf0 ES1XGO 00034da4",
       "verified": {
         "bytes": "00034da4+501",
@@ -3320,6 +3770,21 @@
       }
     },
     {
+      "address": "0004c090",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "__vec_delete",
+      "description": "Symantec C++ runtime `__vec_delete`, from `vecnew.cpp`: (dtor, size, flags, p) in stack order, callee-cleaned; 6.1's library declares it (p, free, size, dtor). When p is non-null: when dtor is non-null, calls dtor(element, 2) on each element, last first, their count read from the dword before p; then calls Mem_Delete(p - 4) when flags bit 0 is set. The code of ES1DBSIM's __vec_delete (00061088), relocated operands aside. The code of ES1GO's __vec_delete (0005547c), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dts-shape.md",
+      "verified": {
+        "bytes": "0004c090+67",
+        "sha1": "8cde6de1a178",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0004e6dc",
       "binary": "ES1XGO",
       "type": "function",
@@ -3629,6 +4094,24 @@
       "source": "Herculan/docs/es1/shell/startup.md"
     },
     {
+      "address": "00077ee8",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "HercResources_ChassisCount",
+      "description": "int16: cfg\\herc_res.dat's chassis count, which HercResources_Load (00020dc0) reads; HercHotspots_Free (00021f3c) and FabricationMenu_OnMessage (0002e934) bound their chassis loops by it.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file; ES1XGO disassembly at 00021f44 and 0002e97c"
+    },
+    {
+      "address": "00077eee",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Herc_MountHighlightShown",
+      "description": "byte: ES1GO's Herc_MountHighlightShown (0007ff98); cleared by Herc_HideMountHighlight (00023748), set by Herc_HighlightNextMount (00023768), Herc_HighlightPreviousMount (000237a4) and Herc_HighlightMount (000237dc).",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-mount-highlight; ES1XGO disassembly at 00023748"
+    },
+    {
       "address": "0007823c",
       "binary": "ES1XGO",
       "type": "data",
@@ -3701,6 +4184,15 @@
       "source": "ES1XGO image at 00078270, operands paired with ES1GO's twins"
     },
     {
+      "address": "00078274",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Fabrication_Chassis",
+      "description": "int16: ES1GO's Fabrication_Chassis (000808a4), BUILD's shown chassis as a cfg\\herc_res.dat index: FabricationMenu_OnMessage (0002e934)'s arrows step it modulo HercResources_ChassisCount (00077ee8), and its 2001 case passes it to Hangar_BuildIntoSelected (00028928).",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file; ES1XGO disassembly at 0002e96b and 0002ebc3"
+    },
+    {
       "address": "00078278",
       "binary": "ES1XGO",
       "type": "data",
@@ -3762,6 +4254,15 @@
       "name": "TransferCareer_SavedReturnScreen",
       "description": "int32, 0 in the image: TransferCareerMenu_OnMessage (00029350) keeps Shell_ReturnScreen (00077c24) here before sending a KIA pilot's career to screen 1250, and puts it back on CANCEL.",
       "source": "ES1XGO image at 00078444, operands paired with ES1GO's twins"
+    },
+    {
+      "address": "000789c0",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "FabricationMenu_CaseTable",
+      "description": "FabricationMenu_OnMessage (0002e934)'s REPNE SCASD table: the ids 2003, 2004, 2001 and 1710, then their case addresses 0002e963, 0002ea39, 0002eb08 and 0002ec83; ES1GO's FabricationMenu_CaseTable (00080ef4).",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file; ES1XGO image at 000789c0"
     },
     {
       "address": "00078d5c",
