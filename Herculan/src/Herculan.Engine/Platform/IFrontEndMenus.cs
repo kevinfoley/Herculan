@@ -26,6 +26,9 @@ public interface IFrontEndMenus : IDisposable {
 	/// <summary>The language the menus speak, which the host's own layers over the front end, such as the <see cref="Menus.PauseMenu"/>, speak too.</summary>
 	LocalizationTable Localization { get; }
 
+	/// <summary>The full-screen switch the menus' Settings window offers (<see cref="Menus.SettingsWindowBase.FullScreen"/>).</summary>
+	Menus.FullScreenSwitch? FullScreen { get; set; }
+
 	/// <summary>Whether the bar is up.</summary>
 	bool Visible { get; }
 

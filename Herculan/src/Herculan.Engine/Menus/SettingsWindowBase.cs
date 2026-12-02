@@ -55,6 +55,12 @@ public abstract class SettingsWindowBase : IDrawnMenuBarPanel {
 	/// <summary>The prompt <see cref="RaisePrompt"/> raised, while it is up.</summary>
 	public PathPrompt? Prompt => _prompt;
 
+	/// <summary>
+	/// What the Display row's "Fullscreen" checkbox works (<see cref="DisplayRows"/>), given by the host once it has the
+	/// window; null leaves the row out.
+	/// </summary>
+	public FullScreenSwitch? FullScreen { get; set; }
+
 	/// <summary>Whether the window, or anything it raised, is up. Set by the menu bar.</summary>
 	public virtual bool IsOpen {
 		get => _open;
@@ -128,6 +134,22 @@ public abstract class SettingsWindowBase : IDrawnMenuBarPanel {
 		_promptArguments = messageArguments;
 		_promptRaised = false;
 		Error = null;
+	}
+
+	/// <summary>
+	/// The Display rows: a "Fullscreen" checkbox over <see cref="FullScreen"/>, which neither game's retail has, under its own
+	/// heading; nothing without a switch. Ticking it toggles the window at once, in a mission too.
+	/// </summary>
+	protected void DisplayRows() {
+		if (FullScreen is not { } fullScreen) {
+			return;
+		}
+
+		ImGui.SeparatorText(Localization.GetStringOrKey("settings.display"));
+		bool on = fullScreen.IsOn();
+		if (ImGui.Checkbox(Localization.GetStringOrKey("settings.full_screen") + "###full_screen", ref on) && on != fullScreen.IsOn()) {
+			fullScreen.Toggle();
+		}
 	}
 
 	/// <summary>

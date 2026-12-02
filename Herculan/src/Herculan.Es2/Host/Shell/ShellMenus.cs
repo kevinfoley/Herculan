@@ -54,6 +54,12 @@ sealed class ShellMenus : IFrontEndMenus {
 	/// <inheritdoc/>
 	public LocalizationTable Localization => _localization;
 
+	/// <inheritdoc/>
+	public FullScreenSwitch? FullScreen {
+		get => _settings.FullScreen;
+		set => _settings.FullScreen = value;
+	}
+
 	public bool Visible => _menuBar.Visible;
 
 	public bool PanelOpen => _menuBar.PanelOpen;

@@ -325,6 +325,7 @@ public sealed class ShellHost : IDisposable {
 		// are built, on a window that opens windowed; this one may come from a turn that left it full screen, and is
 		// taken to whichever the option asks. --shell-windowed keeps the window, which retail's -d does not.
 		_window.StartFullScreen(_game.Options[Prefs.DisplayModeOption] != 0 && !_startWindowed);
+		_window.OfferFullScreen(_keys.ToggleFullScreen);
 
 		// Each key is the one the layout makes of it, by VSHELL's virtual-key reading (ShellKeyboard.KeyOfVirtualKey); a
 		// key VSHELL drops on this layout goes nowhere.

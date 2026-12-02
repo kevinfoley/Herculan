@@ -32,6 +32,7 @@ public sealed class Es1ShellMenus : IFrontEndMenus {
 	private readonly HostMenuBar _menuBar;
 	private readonly TweaksMenu _tweaks;
 	private readonly ControllerWindow _controller;
+	private readonly Es1SettingsWindow _settings;
 	private readonly LocalizationTable _localization;
 
 	/// <summary>
@@ -51,7 +52,7 @@ public sealed class Es1ShellMenus : IFrontEndMenus {
 			CloseRequested?.Invoke();
 		});
 		// A change of install or disc starts the launcher again, through the "Switch to" request to this same game.
-		var settings = new Es1SettingsWindow(localization, installRoot, inMission ? null : root => {
+		_settings = new Es1SettingsWindow(localization, installRoot, inMission ? null : root => {
 			GameSwitch.Request(Es1GameModule.Identity.Game, root);
 			CloseRequested?.Invoke();
 		});
@@ -59,7 +60,7 @@ public sealed class Es1ShellMenus : IFrontEndMenus {
 		_controller = new ControllerWindow(localization,
 			() => CaseInsensitivePath.Combine(installRoot, Es1MissionFiles.DataFolder), Es1ControllerRows.Create());
 		_controller.Saved += file => ControllerSaved?.Invoke(file);
-		_menuBar = new HostMenuBar(localization, keys: Es1KeyList.All, tweaks: _tweaks, settings: settings, controller: _controller,
+		_menuBar = new HostMenuBar(localization, keys: Es1KeyList.All, tweaks: _tweaks, settings: _settings, controller: _controller,
 			accessibilitySettings: Accessibility, game: game);
 	}
 
@@ -71,6 +72,12 @@ public sealed class Es1ShellMenus : IFrontEndMenus {
 
 	/// <inheritdoc/>
 	public LocalizationTable Localization => _localization;
+
+	/// <inheritdoc/>
+	public FullScreenSwitch? FullScreen {
+		get => _settings.FullScreen;
+		set => _settings.FullScreen = value;
+	}
 
 	public bool Visible => _menuBar.Visible;
 

@@ -5,8 +5,8 @@ namespace Herculan.Es1.Input;
 
 /// <summary>
 /// <b>This engine's own:</b> whether Metaltech: Earthsiege runs full screen, a setting ES1, a DOS program, does not have.
-/// Each turn, the shell's, a movie's and a mission's, starts as the last [Alt+Enter] (<see cref="Es1FullScreenKey"/>) left
-/// the window, on this launch or an earlier one, so a window that Earthsiege 2 left full screen is taken to ES1's own
+/// Each turn, the shell's, a movie's and a mission's, starts as the last [Alt+Enter] (<see cref="Es1FullScreenKey"/>) or the
+/// Settings window's "Fullscreen" checkbox left the window, on this launch or an earlier one, so a window that Earthsiege 2 left full screen is taken to ES1's own
 /// setting. A <c>--screenshot</c> turn stays as the window is.
 /// </summary>
 public static class Es1FullScreen {
@@ -44,23 +44,29 @@ public static class Es1FullScreen {
 	/// <param name="pointer">Answers the host's pointer, or null for none.</param>
 	public static Es1FullScreenKey Start(EngineWindow window, Func<IMouse?> pointer) {
 		window.StartFullScreen(Setting, pointer());
-		return Toggle(() => window.ToggleFullScreen(pointer()), () => window.FullScreen);
+		return new Es1FullScreenKey(Toggle(() => window.ToggleFullScreen(pointer()), () => window.FullScreen));
 	}
 
-	/// <summary><see cref="Start(EngineWindow, Func{IMouse?})"/> for the shell's window, once it is attached.</summary>
+	/// <summary>
+	/// <see cref="Start(EngineWindow, Func{IMouse?})"/> for a front end's window, the shell's or a mission's, once it is
+	/// attached; the Settings window's "Fullscreen" checkbox is given the same toggle (<see cref="FrontEndWindow.OfferFullScreen"/>).
+	/// </summary>
+	/// <param name="window">The window.</param>
 	/// <param name="keepWindow">Leaves the window as it is, as a <c>--screenshot</c> turn does.</param>
 	public static Es1FullScreenKey Start(FrontEndWindow window, bool keepWindow = false) {
 		if (!keepWindow) {
 			window.StartFullScreen(Setting);
 		}
 
-		return Toggle(window.ToggleFullScreen, () => window.FullScreen);
+		var toggle = Toggle(window.ToggleFullScreen, () => window.FullScreen);
+		window.OfferFullScreen(toggle);
+		return new Es1FullScreenKey(toggle);
 	}
 
-	private static Es1FullScreenKey Toggle(Action toggle, Func<bool> isFullScreen) => new(() => {
+	private static Action Toggle(Action toggle, Func<bool> isFullScreen) => () => {
 		toggle();
 		Setting = isFullScreen();
-	});
+	};
 
 	private static bool DeleteSettingFile() {
 		try {

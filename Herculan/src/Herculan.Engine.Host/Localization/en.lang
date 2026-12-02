@@ -287,6 +287,8 @@ settings.languages             Languages
 settings.game_language         Game language
 settings.interface_language    HERCULAN UI language
 settings.write_failed          Could not write {0}: {1}
+settings.display               Display
+settings.full_screen           Fullscreen
 settings.audio                 Audio
 settings.music_volume          Music volume
 settings.effects_volume        Sound effects volume

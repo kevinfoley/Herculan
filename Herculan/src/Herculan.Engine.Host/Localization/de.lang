@@ -285,6 +285,8 @@ settings.languages             Sprachen
 settings.game_language         Spielsprache
 settings.interface_language    Sprache der HERCULAN-Oberfläche
 settings.write_failed          {0} konnte nicht geschrieben werden: {1}
+settings.display               Anzeige
+settings.full_screen           Vollbild
 settings.audio                 Audio
 settings.music_volume          Musiklautstärke
 settings.effects_volume        Effektlautstärke
