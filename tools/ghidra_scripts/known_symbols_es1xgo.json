@@ -2093,6 +2093,21 @@
       }
     },
     {
+      "address": "00028140",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Hangar_ShowSelectedHerc",
+      "description": "(): ES1GO's Hangar_ShowSelectedHerc (000294d8) on the expansion's page words HangarBay_FirstPages (0009dff6) and HangarBay_SecondPages (0009e008), nine each: for Hangar_SelectedSlot (00078264) not -1, Ttm_SetPage (00041b8c) on the handles of entries 0, 1 and 2 of ShellBackdrop_GroupTtms (00076568), to the first page word + 1, the second + 1, and, where the base game's sets the slot mod 8 + 1, the slot mod Hangar_HercCount (00078262) + 1 when Shell_Mode (0009e5a4) is 0 and the slot + 1 otherwise; for a slot of Hangar_Slots (00078270) holding a HERC, Herc_DrawInBay (000236e4)(HERC, Hangar_MarkedMissionsLeft (00078268) for Hangar_MarkedSlot (00078266), else 0). Then 00012bac().",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "00028140+272",
+        "sha1": "d2da236f45a2",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
       "address": "00028928",
       "binary": "ES1XGO",
       "type": "function",
@@ -3515,6 +3530,15 @@
       }
     },
     {
+      "address": "00076568",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "ShellBackdrop_GroupTtms",
+      "description": "Pointer to the backdrop group's 3-byte script entries: ES1GO's ShellBackdrop_GroupTtms (0007e718).",
+      "source": "ES1XGO image at 00076568, operands paired with ES1GO's twins"
+    },
+    {
       "address": "000768f0",
       "binary": "ES1XGO",
       "type": "data",
@@ -3909,6 +3933,24 @@
       "name": "Prefs_Options",
       "description": "18 bytes: the expansion shell's preferences options, byte n option n, which Prefs_Load reads from and Prefs_Save writes to data\\prefs.cfg; ES1GO's Prefs_Options (000aa24e) has 17. Option 17 is the battle set: the LOAD BATTLESET handler sets it from the word BattleSet_Selected (0009e5b8) (0002a8c5 onward) and the start-up code at Shell_LoadData (0001fd00) copies it back into that word.",
       "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion"
+    },
+    {
+      "address": "0009dff6",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "HangarBay_FirstPages",
+      "description": "int16[9], one per hangar slot, where ES1GO's 000aa7b0 has eight: the page, less 1, Hangar_ShowSelectedHerc (00028140) sets group script 0 to; HangarBay_AssignSlotScripts (000127b4) draws them.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file"
+    },
+    {
+      "address": "0009e008",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "HangarBay_SecondPages",
+      "description": "int16[9], one per hangar slot, where ES1GO's 000aa7c0 has eight: the page, less 1, Hangar_ShowSelectedHerc (00028140) sets group script 1 to; HangarBay_AssignSlotScripts (000127b4) sets them.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file"
     },
     {
       "address": "0009e01e",

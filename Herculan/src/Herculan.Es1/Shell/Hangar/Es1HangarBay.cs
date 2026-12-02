@@ -15,8 +15,11 @@ namespace Herculan.Es1.Shell.Hangar;
 /// retail's. Each method that runs a script answers the waits of the script's fades.
 /// </summary>
 public sealed class Es1HangarBay {
-	/// <summary>The bay slots the page words have room for, eight words each.</summary>
+	/// <summary>The bay slots the base game's page words have room for, eight words each.</summary>
 	private const int PageSlots = 8;
+
+	/// <summary>The bay slots the expansion's page words <c>ES1XGO 0009dff6</c> and <c>0009e008</c> have room for, nine words each.</summary>
+	private const int ExpansionPageSlots = 9;
 
 	/// <summary>The words <c>0007e700</c> + 2 × chassis: the script entry a HERC being built under 51% shows, chassis −1 reading the word before them, 0.</summary>
 	private static readonly short[] BuildingEntries = [22, 17, 20, 23, 20, 21, 18, 24];
@@ -69,12 +72,16 @@ public sealed class Es1HangarBay {
 
 	/// <summary>
 	/// The words <c>000aa7b0</c>[slot], 0 in the image: the page, less 1, <see cref="ShowSelectedHerc"/> sets group script
-	/// 0 to for the slot; <see cref="AssignSlotScripts"/> draws them.
+	/// 0 to for the slot; <see cref="AssignSlotScripts"/> draws them. The array has the expansion's nine; the base game's
+	/// eight are its first eight (<see cref="PageSlotCount"/>).
 	/// </summary>
-	public short[] FirstPages { get; } = new short[PageSlots];
+	public short[] FirstPages { get; } = new short[ExpansionPageSlots];
 
 	/// <summary>The words <c>000aa7c0</c>[slot], 0 in the image: as <see cref="FirstPages"/>, for group script 1.</summary>
-	public short[] SecondPages { get; } = new short[PageSlots];
+	public short[] SecondPages { get; } = new short[ExpansionPageSlots];
+
+	/// <summary>The slots the build's page words hold: <see cref="ExpansionPageSlots"/> on the expansion, <see cref="PageSlots"/> on the base game.</summary>
+	private int PageSlotCount => _data.Build.IsExpansion ? ExpansionPageSlots : PageSlots;
 
 	private Es1Hangar? Hangar => _mission.Hangar;
 
@@ -139,11 +146,13 @@ public sealed class Es1HangarBay {
 	/// (<see cref="SelectedBuildProgress"/>), entry 8 and the first page 3 plus a draw below 2; otherwise entry 7, while the
 	/// selected HERC is below 51% built the entry <see cref="BuildingEntries"/> names for its chassis, and the first page a
 	/// draw below 3; then the second page a draw below 5. Any other mode does nothing. Retail writes the page words of a
-	/// slot past the eight unchecked; such a slot's words are not kept here, an engine guard, its draws still made.
+	/// slot past the eight, or the expansion's nine, unchecked; such a slot's words are not kept here, an engine guard, its
+	/// draws still made.
 	/// <para>The expansion's (<c>ES1XGO 000127b4</c>) tests the chassis' <c>cfg\herc_res.dat</c> index
 	/// (<see cref="Es1ShellData.ChassisTableIndex"/>): mode 0 sets the second page to 2 below index 8 and to 0 from it, after
 	/// the first page's draw; mode 2 draws the second page below 2 from index 8, and below 5 or 3 by the index below it;
-	/// mode 1 takes the entry from <see cref="ExpansionBuildingEntries"/> at the index.</para>
+	/// mode 1 takes the entry from <see cref="ExpansionBuildingEntries"/> at the index. Its page words have a ninth slot,
+	/// whose mode 2 entry, 17, is the second <c>FLIP2.TTM</c> of the expansion's <c>cfg\tm_files.dat</c> list 4000.</para>
 	/// </summary>
 	/// <param name="slot">The hangar slot.</param>
 	/// <param name="mode">The mode, 0 to 2.</param>
@@ -185,8 +194,8 @@ public sealed class Es1HangarBay {
 
 		short SlotIndex(short bay) => _data.ChassisTableIndex(Hangar?.HercIn(bay)?.Chassis ?? -1);
 
-		static void SetPage(short[] pages, short slot, short page) {
-			if (slot >= 0 && slot < pages.Length) {
+		void SetPage(short[] pages, short slot, short page) {
+			if (slot >= 0 && slot < PageSlotCount) {
 				pages[slot] = page;
 			}
 		}
@@ -443,16 +452,21 @@ public sealed class Es1HangarBay {
 	/// to the pages <see cref="FirstPages"/>[slot] + 1, <see cref="SecondPages"/>[slot] + 1 and slot mod 8 + 1
 	/// (<c>Ttm_SetPage</c>), and the slot's HERC, when there is one, drawn into the bay (<see cref="DrawInBay"/>) with the
 	/// marked slot's word for the marked slot and 0 for any other; then the scripts run (<see cref="RunScripts"/>). Retail
-	/// reads the page words of a slot past the eight unchecked; such a slot reads page 1 here, an engine guard.
+	/// reads the page words of a slot past the eight, or the expansion's nine, unchecked; such a slot reads page 1 here, an
+	/// engine guard.
+	/// <para>The expansion's (<c>ES1XGO 00028140</c>) reads its nine page words, and sets script 2's page to the slot mod
+	/// <see cref="Es1Hangar.HercCount"/> + 1 in <c>Shell_Mode</c> 0 and to the slot + 1 in any other, so a career's ninth
+	/// slot shows bay page 9 (docs/es1/formats/herc-diagrams.md#the-expansions-resource-file). Retail divides by a HERC count
+	/// of 0 unchecked, a fault; such a count takes the slot + 1 here, an engine guard.</para>
 	/// </summary>
 	public IEnumerable<Es1ShellWait> ShowSelectedHerc() {
 		if (Hangar is { } hangar && hangar.SelectedSlot != -1) {
 			short slot = hangar.SelectedSlot;
 			var scripts = _scripts();
-			bool kept = slot >= 0 && slot < PageSlots;
+			bool kept = slot >= 0 && slot < PageSlotCount;
 			scripts?.SetPage((short)((kept ? FirstPages[slot] : 0) + 1), Handle(0));
 			scripts?.SetPage((short)((kept ? SecondPages[slot] : 0) + 1), Handle(1));
-			scripts?.SetPage((short)(slot % 8 + 1), Handle(2));
+			scripts?.SetPage((short)(BayPage(hangar, slot) + 1), Handle(2));
 			if (hangar.HercIn(slot) is { } herc) {
 				foreach (var wait in DrawInBay(herc, slot, slot == hangar.MarkedSlot ? hangar.MarkedSlotWord : (short)0)) {
 					yield return wait;
@@ -463,6 +477,20 @@ public sealed class Es1HangarBay {
 		foreach (var wait in RunScripts()) {
 			yield return wait;
 		}
+	}
+
+	/// <summary>
+	/// The page, less 1, <see cref="ShowSelectedHerc"/> sets group script 2 to: the slot mod 8 in the base game; in the
+	/// expansion the slot mod <see cref="Es1Hangar.HercCount"/> in <c>Shell_Mode</c> 0 and the slot in any other.
+	/// </summary>
+	/// <param name="hangar">The hangar.</param>
+	/// <param name="slot">The selected slot.</param>
+	private short BayPage(Es1Hangar hangar, short slot) {
+		if (!_data.Build.IsExpansion) {
+			return (short)(slot % 8);
+		}
+
+		return _mission.Mode == 0 && hangar.HercCount != 0 ? (short)(slot % hangar.HercCount) : slot;
 	}
 
 	/// <summary>
