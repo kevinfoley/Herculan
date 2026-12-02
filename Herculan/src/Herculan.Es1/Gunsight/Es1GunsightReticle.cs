@@ -94,9 +94,22 @@ public class Es1GunsightTargetIndicator : Es1GunsightFieldChild {
 	/// guards.</para>
 	/// </summary>
 	public override void Paint() {
-		if (State is not { Selection: { } target, SelectionArmed: true } block || Cockpit.Projection is not { } view
-				|| target.Group is not { } group) {
-			return;
+		if (Cockpit.Projection is { } view && Paint(Cockpit.SceneCanvas(), view) is { } box) {
+			Box = box;
+		}
+	}
+
+	/// <summary>
+	/// <see cref="Paint()"/> through <paramref name="scene"/> and <paramref name="view"/> in place of the scene's render
+	/// context and the installed view, leaving <see cref="Box"/> as it is: <b>this engine's own</b> use, the canvas's side
+	/// panels drawing the forward view's box (<see cref="Es1Gunsight.PaintTargetBoxBeside"/>).
+	/// </summary>
+	/// <param name="scene">The render context the corners are drawn through.</param>
+	/// <param name="view">The view the two points are projected through.</param>
+	/// <returns>The box as placed, or <see langword="null"/> when nothing is drawn.</returns>
+	internal Es1Rect? Paint(Es1SceneCanvas scene, Es1ViewProjection view) {
+		if (State is not { Selection: { } target, SelectionArmed: true } block || target.Group is not { } group) {
+			return null;
 		}
 
 		int r = block.SelectionRadius;
@@ -105,7 +118,7 @@ public class Es1GunsightTargetIndicator : Es1GunsightFieldChild {
 		var first = view.ModelToView(new Vec3i(p.X, p.Y, low));
 		var second = view.ModelToView(new Vec3i(p.X, p.Y, low + r * 2));
 		if (first.Y < NearDepth || second.Y < NearDepth) {
-			return;
+			return null;
 		}
 
 		var lower = view.ProjectToScreen(Es1ViewProjection.PerspectiveDivide(first));
@@ -124,11 +137,10 @@ public class Es1GunsightTargetIndicator : Es1GunsightFieldChild {
 			h = MaxHeight;
 		}
 
-		Box = new Es1Rect(upper.X - (h >> 1), upperRow, upper.X + (h >> 1), lowerRow);
-		var (x0, y0, x1, y1) = (Box.X0, Box.Y0, Box.X1, Box.Y1);
+		var box = new Es1Rect(upper.X - (h >> 1), upperRow, upper.X + (h >> 1), lowerRow);
+		var (x0, y0, x1, y1) = (box.X0, box.Y0, box.X1, box.Y1);
 		int across = CornerLength(x1 - x0), down = CornerLength(y1 - y0);
 		byte color = group.Side == 0 ? SideZeroColor : OtherSideColor;
-		var scene = Cockpit.SceneCanvas();
 		if (!block.LockLamp) {
 			scene.DrawLine(x0, y0, x0, y0 + down, color);
 			scene.DrawLine(x0, y0, x0 + across, y0, color);
@@ -144,6 +156,8 @@ public class Es1GunsightTargetIndicator : Es1GunsightFieldChild {
 			scene.FillPolygon([(x1 - across, y1), (x1 - across, y1 - down), (x1, y1 - down)], color);
 			scene.FillPolygon([(x0, y1 - down), (x0 + across, y1 - down), (x0 + across, y1)], color);
 		}
+
+		return box;
 
 		// A side's corner length: Outer (+0x18) when the side is longer than that, half the side otherwise.
 		int CornerLength(int side) => side <= Outer ? side >> 1 : Outer;

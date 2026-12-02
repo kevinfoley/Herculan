@@ -91,7 +91,9 @@ public sealed class Es1Canvas {
 	/// host's camera from <see cref="Es1ViewManager.Window"/>, so each pass runs with its own window installed there. The
 	/// installed view's window is put back after, and readied again. With a <see cref="Es1ViewManager.CanvasOverlay"/>,
 	/// each pass's world is drawn in the window the overlay cuts, and the overlay's draw goes over it, cut to the pass's
-	/// clip block. The art is drawn every frame: it would otherwise need
+	/// clip block. A side page then takes view 0's target box, projected through its own window and cut to its clip block
+	/// (<see cref="Gunsight.Es1Gunsight.PaintTargetBoxBeside"/>); view 0's page in a glance takes it from the instruments'
+	/// repaint. The art is drawn every frame: it would otherwise need
 	/// redrawing after any page copy, any switch into or out of view 4, and any change to the external rect.
 	/// </summary>
 	/// <param name="views">The view manager whose frame the panels are drawn for.</param>
@@ -143,7 +145,11 @@ public sealed class Es1Canvas {
 			views.Window = drawn;
 			beginWorldPass?.Invoke();
 			Memory.DrawWorld(drawn, clip);
-			overlay?.DrawOver(new Es1SceneCanvas(Memory, clip), window);
+			var scene = new Es1SceneCanvas(Memory, clip);
+			overlay?.DrawOver(scene, window);
+			if (view != 0 && views.Chain?.Camera is { } camera) {
+				views.Cockpit.Gunsight.PaintTargetBoxBeside(scene, Es1ViewProjection.Install(camera, window));
+			}
 		}
 
 		views.Window = installedWindow;
