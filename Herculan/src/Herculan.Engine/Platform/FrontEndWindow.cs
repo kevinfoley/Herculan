@@ -189,6 +189,12 @@ public sealed class FrontEndWindow : IDisposable {
 	/// <inheritdoc cref="EngineWindow.StartFullScreen"/>
 	public void StartFullScreen(bool fullScreen) => _window.StartFullScreen(fullScreen, Mouse);
 
+	/// <summary>
+	/// Gives the menus' Settings window its "Fullscreen" checkbox over this window (<see cref="IFrontEndMenus.FullScreen"/>).
+	/// </summary>
+	/// <param name="toggle">The game's toggle, which keeps the choice as its [Alt+Enter] does.</param>
+	public void OfferFullScreen(Action toggle) => _menus.FullScreen = new Menus.FullScreenSwitch(() => FullScreen, toggle);
+
 	/// <summary>A menu-bar key press: closes whichever of its windows is open, else hides an empty bar, else raises it.</summary>
 	public void RaiseOrBackOut() {
 		if (!_menus.BackOut()) {

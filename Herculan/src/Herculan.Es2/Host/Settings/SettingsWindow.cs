@@ -31,7 +31,8 @@ namespace Herculan.Es2.Host.Settings;
 /// it also switches the interface to the matching <c>.lang</c> file, when there is one. The interface language is
 /// any <c>.lang</c> file, by the name it gives itself, and changes at once, in a mission too.</para>
 ///
-/// <para>Audio is the base window's (<see cref="SettingsWindowBase.AudioRows"/>).</para>
+/// <para>Display and Audio are the base window's (<see cref="SettingsWindowBase.DisplayRows"/>,
+/// <see cref="SettingsWindowBase.AudioRows"/>).</para>
 /// </summary>
 sealed class SettingsWindow : SettingsWindowBase, IDisposable {
 	// Taller than the startup's own install window by its title bar.
@@ -115,6 +116,7 @@ sealed class SettingsWindow : SettingsWindowBase, IDisposable {
 		GameLanguageRow(installRoot);
 		InterfaceLanguage.Draw();
 
+		DisplayRows();
 		AudioRows();
 	}
 

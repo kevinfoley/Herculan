@@ -263,6 +263,29 @@ public sealed class Es1Gunsight {
 	}
 
 	/// <summary>
+	/// <b>This engine's own</b> (plan decision 30), for the canvas's side panels (<see cref="Es1Canvas.DrawSidePanels"/>):
+	/// the target box view 0 draws this frame, through a side panel's clip block and a projection installed for its window,
+	/// so a box past view 0's edge goes on in the panel beside it. The views share one image plane, so the two parts meet.
+	/// Nothing in the external view, while the widgets are off or while the display is dark, where view 0 draws no box.
+	/// The cockpit's selection is taken into the block as <see cref="RepaintForward"/> takes it, and the block put back.
+	/// </summary>
+	/// <param name="scene">The side panel's page and clip block.</param>
+	/// <param name="view">The view projected through, installed for the side panel's window.</param>
+	internal void PaintTargetBoxBeside(Es1SceneCanvas scene, Es1ViewProjection view) {
+		if (_cockpit.CurrentView == Es1CockpitViews.ExternalView || _cockpit.WidgetsOff || Dark) {
+			return;
+		}
+
+		var saved = State.Copy();
+		try {
+			TakeSelection();
+			TargetIndicator.Paint(scene, view);
+		} finally {
+			State.CopyFrom(saved);
+		}
+	}
+
+	/// <summary>
 	/// Step 2 of <see cref="UpdateAndPaint"/>: the cockpit's selection <c>+0x20c</c> at offset 6, and with one its position,
 	/// its shape's radius, 2000 and its heading; with none the block keeps the last selection's.
 	/// </summary>

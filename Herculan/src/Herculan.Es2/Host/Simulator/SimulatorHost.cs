@@ -177,7 +177,8 @@ sealed class SimulatorHost : IDisposable {
 		// mission has no shell turn to restart, so Settings shows the folders greyed.
 		_tweaks = new TweaksMenu(TweakSettings.Current, session.Localization);
 		_controller = new ControllerWindow(session.Localization, () => _start.DataDirectory, Es2ControllerRows.Create());
-		_menuBar = new HostMenuBar(session.Localization, KeyList.Of(session.Keys), _tweaks, new SettingsWindow(session, restartShell: null),
+		var settings = new SettingsWindow(session, restartShell: null);
+		_menuBar = new HostMenuBar(session.Localization, KeyList.Of(session.Keys), _tweaks, settings,
 			_controller, developerMode ? _debugPanel : null, scripting: _scripting, manualOpening: () => OnlineManual.Opening);
 
 		// The -SPRUNKNOWN keys, and the Alt+S freeze a replay honours without them.
@@ -189,6 +190,9 @@ sealed class SimulatorHost : IDisposable {
 		staging.StageMachine(_view.PilotMech, _scene.World);
 
 		_windowKeys = new WindowKeys(_window, _input, tape, start.InstallRoot, start.Disc, _keyMap);
+		// Settings' "Fullscreen" checkbox is the [Alt+Enter] toggle; option 6 is written from the window as the run ends
+		// (RunWindow), as for the key.
+		settings.FullScreen = new FullScreenSwitch(() => _window.FullScreen, _windowKeys.ToggleFullScreen);
 		_frame = new SimulatorFrame(start, _art, _view, _displays, _panels, tape, _recording, _developerKeys, staging,
 			_outcome, _input, _windowKeys, _menuBar, () => Fit().Frame, _keyMap);
 		_frame.Stepper.Ticked += () => _debugProbes.SampleBeams(_scene.World);

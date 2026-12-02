@@ -13,7 +13,8 @@ namespace Herculan.Es1.Host;
 /// <summary>
 /// Metaltech: Earthsiege's Settings window (<see cref="SettingsWindowBase"/>): where the install is, "Install the
 /// expansion" over it (docs/herculan/plan-es1-expansion.md, decision 10), the disc the game's movies are played from
-/// (<see cref="Es1Disc"/>), the game language, the interface language, and Audio (<see cref="SettingsWindowBase.AudioRows"/>).
+/// (<see cref="Es1Disc"/>), the game language, the interface language, Display (<see cref="SettingsWindowBase.DisplayRows"/>)
+/// and Audio (<see cref="SettingsWindowBase.AudioRows"/>).
 /// Retail's installer wrote <c>ES.BAT</c>, and nothing changed it after. Unlike Earthsiege 2's, it has no Install from a
 /// Disc.
 ///
@@ -115,6 +116,7 @@ sealed class Es1SettingsWindow : SettingsWindowBase, IDisposable {
 		GameLanguageRow();
 		InterfaceLanguage.Draw();
 
+		DisplayRows();
 		AudioRows();
 	}
 

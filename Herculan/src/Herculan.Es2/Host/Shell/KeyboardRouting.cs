@@ -130,6 +130,20 @@ sealed class KeyboardRouting {
 			return;
 		}
 
+		KeepDisplayMode();
+	}
+
+	/// <summary>
+	/// <b>This engine's own:</b> the Settings window's "Fullscreen" checkbox (<see cref="FrontEndWindow.OfferFullScreen"/>), an
+	/// [Alt+Enter] without its key: the window toggled at once, ungated, and option 6 kept as the key keeps it.
+	/// </summary>
+	public void ToggleFullScreen() {
+		_window.ToggleFullScreen();
+		KeepDisplayMode();
+	}
+
+	// The display keys' write of option 6 from the window (DisplayHotkey).
+	private void KeepDisplayMode() {
 		var options = _game.Options;
 		options.Set(Prefs.DisplayModeOption, (byte)(_window.FullScreen ? 1 : 0));
 		if (_menu.PreferencesUp) {
