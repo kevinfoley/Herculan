@@ -499,6 +499,16 @@ public sealed class MissionScene {
 	public SceneModel? Hulk(int index) => _library.Hulk(index);
 
 	/// <summary>
+	/// A weapon shape at rest, the first cell of its flipbook, from the model library: the one
+	/// <see cref="MissionModels.MechWeapons"/> holds for a shape a HERC was fitted with when the scene was loaded, or for one
+	/// a fit changed since, built now. Null for a shape the install does not have.
+	/// </summary>
+	/// <param name="shapeIndex">The shape, a <see cref="WeaponMount.ModelShapeIndex"/>.</param>
+	public SceneModel? MechWeaponAtRest(int shapeIndex) =>
+		Models.MechWeapons.TryGetValue(shapeIndex, out var cells) && cells.Count > 0 ? cells[0]
+			: _library.MechWeapon(shapeIndex) is { Count: > 0 } built ? built[0] : null;
+
+	/// <summary>
 	/// Dresses the scene in a theater's variant in place of the one it
 	/// was loaded with, as <c>World_LoadTheater</c> (<c>0042e010</c>) would have loaded it at the start
 	/// (docs/retail/formats/wld-world.md): the palette and shade ramp every model is built through, the terrain bank, the

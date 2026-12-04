@@ -20,9 +20,11 @@ internal sealed class SquadMachinePanel {
 
 	/// <param name="squad">Which HERCs the mission's squad pilots.</param>
 	/// <param name="presets">The loadout preset choice each HERC's fit offers.</param>
-	public SquadMachinePanel(MachineFitter fitter, SquadEditor editor, MissionSquad squad, LoadoutPresetView presets) {
+	/// <param name="highlight">Where the hardpoint the pointer is over is marked in the 3D view.</param>
+	public SquadMachinePanel(MachineFitter fitter, SquadEditor editor, MissionSquad squad, LoadoutPresetView presets,
+			HardpointHighlight highlight) {
 		_fitter = fitter;
-		_fit = new MachineFitView(fitter, presets);
+		_fit = new MachineFitView(fitter, presets, highlight);
 		_editor = editor;
 		_squad = squad;
 	}

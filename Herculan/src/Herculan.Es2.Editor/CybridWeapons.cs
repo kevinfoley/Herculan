@@ -104,6 +104,20 @@ internal sealed class CybridWeapons {
 	}
 
 	/// <summary>
+	/// Why the hardpoints of a type do not offer a weapon under Unrestricted (<see cref="UnrestrictedOffer"/>), in a few
+	/// words: PITBULL takes only <see cref="PitbullWeapons"/>, every other chassis takes none of them, and no chassis takes a
+	/// weapon the weapons screen does not list.
+	/// </summary>
+	/// <param name="type">The <c>MECHS.NAM</c> type.</param>
+	/// <param name="weapon">A weapon id that <see cref="UnrestrictedOffer"/> leaves out for the type.</param>
+	public string WhyNotOffered(int type, short weapon) {
+		_names ??= UnitTypeNames.LoadMechs(_simulator);
+		return _names[type] == Pitbull ? "not for PITBULL"
+			: PitbullWeapons.Contains(weapon) ? "PITBULL only"
+			: "not a HERC weapon";
+	}
+
+	/// <summary>
 	/// The ammunition type retail records carry most often with a weapon in a fit slot
 	/// of a type, the filler 5 for a weapon no retail record fits there.
 	/// </summary>

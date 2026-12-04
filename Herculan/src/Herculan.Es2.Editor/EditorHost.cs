@@ -779,6 +779,10 @@ public sealed class EditorHost {
 			_mission.AreaPlacing.DrawLabels(_camera, display, menuBarHeight);
 			_mission.Outliner.Draw(display, menuBarHeight);
 			_mission.Properties.Draw(display, menuBarHeight);
+			if (_drawables is { } drawn) {
+				_mission.Hardpoints.Draw(_camera, _mission.Index, drawn.IsShown);
+			}
+
 			var joinable = JoinableGroup(_mission);
 			var mission = _mission;
 			string? joinName = joinable is { } joining ? mission.Names.GroupBrief(joining).Full : null;

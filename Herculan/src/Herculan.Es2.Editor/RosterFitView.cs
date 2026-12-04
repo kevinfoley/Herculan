@@ -25,9 +25,9 @@ internal sealed class RosterFitView {
 	private readonly UnitTypeCatalog _catalog;
 
 	public RosterFitView(MachineFitter fitter, RosterTypeEditor types, RandomTableEditor tableEditor, UnitTypeCatalog catalog,
-			LoadoutPresetView presets) {
+			LoadoutPresetView presets, HardpointHighlight highlight) {
 		_fitter = fitter;
-		_fit = new MachineFitView(fitter, presets);
+		_fit = new MachineFitView(fitter, presets, highlight);
 		_types = types;
 		_tableEditor = tableEditor;
 		_catalog = catalog;
