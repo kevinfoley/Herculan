@@ -70,7 +70,11 @@ On Linux, the engine also requires the following components, included with most 
 
 #### 1. Get the original game
 
-To use the HERCULAN Engine, you will need a copy of the original game files. _Metaltech: Earthsiege_ and _Earthsiege 2_ are copyrighted works. While the legal owner of the copyrights (Hi-Rez Studios) has previously released the games for free, I do not have a license to distribute the original game files and they are not included in this repository. The original download directly from Hi-Rez Studios is no longer available, but there are mirrors and other websites which still have the files available. Always consult local law before downloading the game from third-party websites, and use caution when downloading files from "abandonware" websites, as they could be infected with malware. Alternatively, you can purchase an original retail CD-ROM (no longer manufactured, but still available from some online markets). I am not aware of any digital marketplace that sells either game.
+To use the HERCULAN Engine, you will need a copy of the original game files. _Metaltech: Earthsiege_ and _Earthsiege 2_ are copyrighted works. I do not have a license to distribute the original game files and they are not included in this repository. Current copyright owner Hi-Rez Studios previously released the games as freeware downloads from their website. While the original website is no longer available, the download links still work as of December 2026:
+- https://webcdn.hirezstudios.com/tribes-universe/iso/Earthsiege.iso
+- https://webcdn.hirezstudios.com/tribes-universe/iso/Earthsiege2.iso
+
+If you find that the above links are not working, there are mirrors and other websites which still have the files available. Always consult local law before downloading the game from third-party websites, and use caution when downloading files from "abandonware" websites, as they could be infected with malware. Alternatively, you can purchase an original retail CD-ROM (no longer manufactured, but still available from some online markets). I am not aware of any digital marketplace that sells either game.
 
 HERCULAN supports the following versions of the original games:
 
