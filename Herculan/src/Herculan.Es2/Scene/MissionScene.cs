@@ -184,10 +184,10 @@ public sealed class MissionScene {
 			objects.Add(spawned);
 		}
 
-		// The group records. DBSim_BuildGroupRecord builds one per block-11 entry and attaches every
-		// object that entry placed, in placement order -- so the group's first member, which the AI
-		// reads as its leader, is the first one the mission listed. The AI is driven from these and
-		// not from the object list: see MissionGroup.
+		// The group records. DBSim_BuildGroupRecord builds one per block-11 entry and fills its member array in the order of
+		// the entry's member refs, not the roster's -- so the group's first member, which the AI reads as its leader, is the
+		// one its slot 0 names, the one with no formation offset. The AI is driven from these and not from the object list:
+		// see MissionGroup.
 		// The mission's actions first: a group's record names one as its arrival gate, so the states
 		// have to exist before any group does. DBSim_LoadScriptDat builds the array in its own pass,
 		// ahead of the spawn pass, for the same reason.
@@ -217,8 +217,8 @@ public sealed class MissionScene {
 		var groups = new Dictionary<int, MissionGroup>();
 		foreach (var placed in objects) {
 			int index = placed.Placement.GroupIndex;
-			if (!groups.TryGetValue(index, out var group)) {
-				group = new MissionGroup(index, KindOfGroup(mission, index), placed.Object.Side,
+			if (!groups.ContainsKey(index)) {
+				var group = new MissionGroup(index, KindOfGroup(mission, index), placed.Object.Side,
 					OrdersOf(mission, index), ActionAt(actions, DeploymentActionOf(mission, index)));
 				if (index >= 0 && index < mission.GroupOutOfActionReports.Count) {
 					group.OutOfActionReport = mission.GroupOutOfActionReports[index];
@@ -227,8 +227,11 @@ public sealed class MissionScene {
 				groups.Add(index, group);
 				world.AddGroup(group);
 			}
+		}
 
-			group.Add(placed.Object);
+		// OrderBy is stable, so members a record does not place keep their placement order, after the rest.
+		foreach (var placed in objects.OrderBy(placed => placed.Placement.MemberIndex < 0 ? int.MaxValue : placed.Placement.MemberIndex)) {
+			groups[placed.Placement.GroupIndex].Add(placed.Object);
 		}
 
 		BindOrderSubjects(groups, objects);

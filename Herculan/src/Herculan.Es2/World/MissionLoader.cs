@@ -513,7 +513,8 @@ public static class MissionLoader {
 				DefeatActionRef: ActionRef(script, record.DefeatActionRef),
 				StartingCondition: record.StartingCondition,
 				OutOfActionReport: new OutOfActionReport(record.CounterRefs, record.CounterOps),
-				GroundPoint: place.GroundPoint));
+				GroundPoint: place.GroundPoint,
+				MemberIndex: claim.MemberIndex));
 		}
 	}
 
@@ -544,7 +545,8 @@ public static class MissionLoader {
 				FlyerFormationOffset: place.FlyerFormationOffset,
 				EngagementActionRef: ActionRef(script, record.EngagementActionRef),
 				DefeatActionRef: ActionRef(script, record.DefeatActionRef),
-				OutOfActionReport: new OutOfActionReport(record.CounterRefs, record.CounterOps)));
+				OutOfActionReport: new OutOfActionReport(record.CounterRefs, record.CounterOps),
+				MemberIndex: claim.MemberIndex));
 		}
 	}
 
@@ -576,7 +578,8 @@ public static class MissionLoader {
 				EngagementActionRef: ActionRef(script, record.EngagementActionRef),
 				DefeatActionRef: ActionRef(script, record.DefeatActionRef),
 				StartingCondition: record.StartingCondition,
-				OutOfActionReport: new OutOfActionReport(record.CounterRefs, record.CounterOps)));
+				OutOfActionReport: new OutOfActionReport(record.CounterRefs, record.CounterOps),
+				MemberIndex: claim.MemberIndex));
 		}
 	}
 
@@ -637,7 +640,8 @@ public static class MissionLoader {
 				Side: spawn.Side,
 				FormationOffset: place.FormationOffset,
 				SquadCondition: SquadCondition.Of(entry),
-				GroundPoint: place.GroundPoint);
+				GroundPoint: place.GroundPoint,
+				MemberIndex: i);
 
 			placements.Add(placement);
 			if (i == squad.PlayerEntryIndex) {

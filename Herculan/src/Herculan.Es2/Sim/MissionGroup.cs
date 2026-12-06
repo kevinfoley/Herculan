@@ -305,8 +305,8 @@ public sealed partial class MissionGroup {
 	}
 
 	/// <summary>
-	/// Attaches an object to the group, in the order the mission places them — the first one attached
-	/// is the <see cref="Leader"/>.
+	/// Attaches an object to the group as its next member. The first one attached is the <see cref="Leader"/>, so a
+	/// mission's members are attached in member-slot order (<see cref="World.MissionPlacement.MemberIndex"/>).
 	/// </summary>
 	public void Add(SimObject member) {
 		_members.Add(member);
