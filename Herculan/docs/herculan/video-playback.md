@@ -6,17 +6,17 @@ Decoding is `HercWorks.Video`, a standalone assembly with no dependencies, and `
 
 ## Audio
 
-Tracks are decoded whole rather than streamed. The longest in the corpus is under a megabyte once widened, so streaming would be machinery with nothing to show for it.
+`MoviePlayback` hands the soundtrack out as 16-bit samples, channels interleaved, widening each PCM packet as playback reaches it. A movie opened from a stream reads its packets on a thread of its own as it plays, so neither the picture nor the sound is read whole before it starts.
 
-A stereo track is folded to mono before it reaches the engine, because `Herculan.Engine.Audio.WaveSample` is mono and the backend pans at play time — it has nowhere to put a second channel. This is a loss against retail, which played the intro in stereo; the fix belongs in `IAudioBackend`, not here.
+`MoviePlayer` queues the samples on a stream of the audio backend (`IAudioBackend.OpenStream`) in blocks of `MoviePlayer.AudioBlock`, a quarter of a second, four at a time, so about a second is queued ahead of what is heard. The stream is opened with the track's own channel count, so a stereo track plays in stereo.
 
 ## Playback
 
-`MoviePlayback` owns the clock. The caller advances it by a delta and it decodes however many frames that crossed, returning whether the frame buffer changed so a host can skip re-uploading a texture on the many ticks that fall inside one frame's interval.
+`MoviePlayback` owns the clock. The caller moves it on, by a delta or to a time, and it decodes however many frames that crossed, returning whether the frame buffer changed so a host can skip re-uploading a texture on the many ticks that fall inside one frame's interval.
 
 Frames are decoded in sequence and never skipped, even when several fall due at once. Each frame is the previous one plus a delta, so skipping corrupts everything after it — a host that falls behind drops presentation, not decoding.
 
-`MoviePlayer` adds the engine side: a `GpuTexture` updated in place when the frame's revision changes, and the soundtrack started once through `IAudioBackend` as a single sample. Video is the clock and audio free-runs; nothing re-syncs them mid-playback, which is also what the original did.
+`MoviePlayer` adds the engine side: a `GpuTexture` updated in place when the frame's revision changes, and the soundtrack's stream. While the soundtrack is heard it drives the clock: each update moves playback to the sample being heard, so the picture cannot drift from the sound. Without one, or once it has run out, the clock runs on the update's delta, and it holds while a streamed movie's next frame has not been read. Samples the clock passes while the sound has run dry are skipped, so the sound comes back in step. The original plays its movies through MCI and leaves keeping the two together to it.
 
 The front end plays its movies through the same `MoviePlayer` (`Herculan.Es2.Shell.ShellMovieRun`).
 
@@ -63,5 +63,4 @@ The Indeo 4 decoder (`HercWorks.Video.Codecs.Indeo4.Indeo4Decoder`) matches `IR4
 
 ## Open
 
-- **Open:** a stereo path through `IAudioBackend`, so a stereo cutscene track plays in stereo as it does in retail.
 - **Open:** MS-RLE and Microsoft Video 1 have truncation tests but no random-damage tests, and no damage test is coverage-guided: each feeds seeded random damage, which reaches only the paths that damage happens to.
