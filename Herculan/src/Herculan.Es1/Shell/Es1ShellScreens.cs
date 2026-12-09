@@ -509,7 +509,7 @@ public sealed class Es1ShellScreens {
 	/// (<see cref="Es1CareerAfterMission.AutoRepairSquad"/>), <c>Roster_ForEachPilotNoOp</c> and <c>Career_Save</c>(roster,
 	/// its word <c>+7</c>) (<see cref="Es1CareerRoster.Save"/>). The message box exists from the first screen on; the test
 	/// for it, and for the hangar the repair walks, are engine guards.
-	/// <para>The expansion's (<c>ES1XGO 00038458</c>, <c>000386f6</c>–<c>0003879b</c>) plays <see cref="LostScript"/> and
+	/// <para>The expansion's (<c>ES1XGO 00038458</c>, docs/es1/shell/menus.md#the-expansions-first-screen) plays <see cref="LostScript"/> and
 	/// <see cref="FailedScripts"/> in <see cref="Language"/>, and for a won career <see cref="ExpansionWonScript"/>, then
 	/// <see cref="ExpansionWonTrack"/>, then <see cref="ExpansionWonTextScript"/> as the ending's script, with no
 	/// <see cref="WonScripts"/>.</para>

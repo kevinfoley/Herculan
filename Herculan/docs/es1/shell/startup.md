@@ -36,9 +36,9 @@ The expansion pack's shell, `ES1XGO`, parses its line in `00012e1c`, `Shell_Pars
 
 | Switch | Store |
 |---|---|
-| `-A` | `00077c42` = 0 |
+| `-A` | `Shell_PlayIntro` (`00077c42`) = 0, which also has a won career play its film ([the expansion's first screen](menus.md#the-expansions-first-screen)) |
 | `-C` | `00077c43` = 1, and the argument's third character on, `sprintf` `%s`, into the 2-byte buffer `0007658a`: the drive letter the expansion's launcher appends ([the expansion's launcher](launcher.md#the-expansions-launcher)) |
-| `-M`, `-S`, `-X` | `00077c3c`; `00077bf4` and `00077bf5`; `00077c40` |
+| `-M`, `-S`, `-X` | `00077c3c`; `00077bf4` and `00077bf5`; `Shell_DebugMode` (`00077c40`) |
 | `-F` | `Shell_Language` (`00077c44`) = 1, French |
 | `-G` | `Shell_Language` = 2, German |
 

@@ -297,16 +297,16 @@ The expansion's file is two lists, each an `int16` count and that many of the re
 | Function | Base | English / French / German |
 |---|---|---|
 | `Speech_ArchivePresent` (`00009fbc`) | `000087ce` | opens `vol\speech.vol` / `vol\fspeech.vol` / `vol\gspeech.vol` ([the expansion's voices](sound-samples.md#the-expansions-voices)) |
-| `000132ac` | `Shell_HandleInput` (`00012be8`) | the character scan code `0x10` types, with `0x2d`'s `x` and `0x2e`'s `c` ([the input](../shell/startup.md#the-input)): `q` / `a`, the AZERTY key there / `q` |
+| `Shell_HandleInput` (`000132ac`) | `00012be8` | the character scan code `0x10` types, with `0x2d`'s `x` and `0x2e`'s `c` ([the input](../shell/startup.md#the-input)): `q` / `a`, the AZERTY key there / `q` |
 | `00017b1c` | the reader of the base's string, at `000184b0` | `CAMPAIGN %1d: MISSION %1d` / `CAMPAGNE %1d: MISSION %1d` / `FELDZUG %1d: MISSION %1d` |
 | `0001fd00` | `Shell_LoadData` (`00020630`) | `eng\watext.bin` / `fre\watext.bin` / `ger\watext.bin` |
 | `000290bc` | none paired | the scripts `intro1`–`3.ttm` / `fr_itxt1`–`3.ttm` / `gr_itxt1`–`3.ttm`, played with `Shell_PlayTtm` (`00038308`) |
 | `Mission_SetTextPath` (`00033754`) | `000364be` | the mission's path cut at `.` and `.eng` / `.fre` / `.ger` ([the mission text](eng-mission-text.md#which-file)) |
 | `00035080` | the reader of `eng\C%d_text.bin`, at `0003801c` | the talking heads' text folder before `%sC%d_text.bin`, `%sG%d_text.bin`, `%sD%d_text.bin` and `%sT1_text.bin`: `eng\` / `fre\` / `ger\` |
 | `000355a8`, 7 reads | the reader of `a_camni.ttm`, at `000385f7` | the campaign's scene by its kind, in battle set 0: `a_camni`, `d_camni`, `b_camni`, `g_camni` / `fra_cama`, `fra_camd`, `fra_camb`, `fra_camg` / `ger_cama`, `ger_camd`, `ger_camb`, `ger_camg`; in battle set 1: `e_camni`, `t_camni`, `g_camni` / `e_fcamni`, `t_fcamni`, `fra_camg` / `e_gcamni`, `t_gcamni`, `ger_camg` |
-| `00037104` | `Menu_BuildFromDlg` (`0003a1f7`) | `eng\menu%d.bin` / `fre\menu%d.bin` / `ger\menu%d.bin` |
-| `00038458`, 5 reads | `Shell_OpenFirstScreen` (`0003ba47`) | `lead_in`, `iintro`, `endfa`, `fe_vict`, `failed` / `fra_lead`, `fra_int`, `frabrain`, `ff_vict`, `fra_cls` / `ger_lead`, `ger_int`, `gerbrain`, `fg_vict`, `ger_cls`, each `.ttm` ([the first screen](../shell/menus.md#the-first-screen--shell_openfirstscreen-0003ba47)) |
-| `000390b8` | `Shell_HandleMessage` (`0003c7d8`) | the credits, `credit_a`, `credit_b`, `credit_c` / `fra_crd1`, `fra_crd2`, `fcred3` / `ger_crd1`, `ger_crd2`, `gcred3`, each `.ttm` |
+| `Menu_BuildFromDlg` (`00037104`) | `0003a1f7` | `eng\menu%d.bin` / `fre\menu%d.bin` / `ger\menu%d.bin` |
+| `Shell_OpenFirstScreen` (`00038458`), 5 reads | `0003ba47` | `lead_in`, `iintro`, `endfa`, `fe_vict`, `failed` / `fra_lead`, `fra_int`, `frabrain`, `ff_vict`, `fra_cls` / `ger_lead`, `ger_int`, `gerbrain`, `fg_vict`, `ger_cls`, each `.ttm` ([the expansion's first screen](../shell/menus.md#the-expansions-first-screen)) |
+| `Shell_HandleMessage` (`000390b8`) | `0003c7d8` | the credits, `credit_a`, `credit_b`, `credit_c` / `fra_crd1`, `fra_crd2`, `fcred3` / `ger_crd1`, `ger_crd2`, `gcred3`, each `.ttm` |
 | `000406c4` | none paired | the lip-sync list of kind 3 in battle set 0 (the word `0009e5b8` 0): `SNC\G0_FILES.DAT`, entry 12 of `0007a578` / the same / `SNC\G0_GFILE.DAT`, entry 13; in battle set 1, `SNC\G1_FILES.DAT`, entry 14, in every language |
 | `ShellSnc_OpenSound` (`00040acc`) | `00045801` | a talking head's line, `snc\%s` / `fraw\%s` / `graw\%s` ([the expansion's voices](sound-samples.md#the-expansions-voices)) |
 | `Language_StringFilePath` (`00040db8`) | `ResourcePath_BuildFolderName` at its callers | the folder `str\` / `stf\` / `stg\`, the third letter of `str` (`0007a7c2`) stored for 1 and 2, then `\` and `Path_WithExtension` (`0004c9ea`), as [the simulator's](str-strings.md#the-expansions-language); its callers are `00007d24` (`ctl_alrt`), `000089e8` (`cal_alrt`) and `ShellMap_Constructor` (`0000ac08`, `maplabel`) |

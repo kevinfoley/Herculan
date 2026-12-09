@@ -35,7 +35,11 @@ public static class Es1MenuBuild {
 	/// <summary>The options menu and its RETURN button, whose text <c>Shell_ReturnScreen</c> picks (docs/es1/shell/main-menu.md#the-return-screen).</summary>
 	private const short OptionsMenu = 1300, ReturnButton = 100;
 
-	/// <summary>The menu whose kind-1 text holding <c>#</c> goes to <c>Hangar_FormatScrapValue</c> (<see cref="Es1ScrapAlert.FormatValue"/>) first.</summary>
+	/// <summary>
+	/// The menu whose label text holding <c>#</c> goes to <c>Hangar_FormatScrapValue</c> (<see cref="Es1ScrapAlert.FormatValue"/>)
+	/// first: a kind-1 label's in the base game, a kind-5 label's in the expansion (<c>ES1XGO 00037104</c>), whose
+	/// <c>PSHELL2.VOL</c> <c>dlg\menu4444.dlg</c> centers both lines (docs/es1/shell/menus.md#the-expansions-build).
+	/// </summary>
 	private const short ScrapMenu = Es1ScrapAlert.Screen;
 
 	/// <summary>
@@ -135,7 +139,8 @@ public static class Es1MenuBuild {
 					BuildWindow(menu, record, text, rect);
 					break;
 				case LeftLabelKind or RightLabelKind or CenteredLabelKind:
-					if (number == ScrapMenu && record.Kind == LeftLabelKind && text != null && text.Contains('#', StringComparison.Ordinal)) {
+					int scrapValueKind = context.Data.Build.IsExpansion ? CenteredLabelKind : LeftLabelKind;
+					if (number == ScrapMenu && record.Kind == scrapValueKind && text != null && text.Contains('#', StringComparison.Ordinal)) {
 						text = Es1ScrapAlert.FormatValue(text, context.Mission.Hangar, context.Data.RepairCosts);
 					}
 

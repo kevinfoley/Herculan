@@ -287,6 +287,51 @@
       }
     },
     {
+      "address": "0000be24",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "ShellMap_SkipIntro",
+      "description": "(map), callee-cleaned: an intro state +0x33e below 0x12 becomes 0x11. es2_xref finds three calls, from Shell_HandleInput (000132ac), 000292bc and 0002ad10; the same statements as ES1GO's ShellMap_SkipIntro (0000a9c8) in different code.",
+      "source": "es2_naming.py diff ES1GO 0000a9c8 ES1XGO 0000be24",
+      "verified": {
+        "bytes": "0000be24+32",
+        "sha1": "0b536f12167f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000df48",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "ShellMap_SelectNextGadget",
+      "description": "(map), callee-cleaned, Shell_HandleInput's '.': from the selected gadget +0x480, steps it forward, wrapping at the count +0x47e to 0, until a gadget's rect lies strictly inside the viewport's rect +0x210..+0x21c, then calls 0000e0d8 (ES1GO's ShellMap_PlaceCallout); returns without it on coming back to the starting index, which -1 never is. es2_xref finds one call, from Shell_HandleInput (000132ac); the same statements as ES1GO's ShellMap_SelectNextGadget (0000d599) in different code.",
+      "source": "es2_naming.py diff ES1GO 0000d599 ES1XGO 0000df48",
+      "verified": {
+        "bytes": "0000df48+189",
+        "sha1": "17ca8b6aac16",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000e008",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "ShellMap_SelectPrevGadget",
+      "description": "(map), callee-cleaned, Shell_HandleInput's ',': as ShellMap_SelectNextGadget (0000df48) stepping back: -1 becomes 0, and below 0 wraps to the count +0x47e less 1. es2_xref finds one call, from Shell_HandleInput (000132ac); the same statements as ES1GO's ShellMap_SelectPrevGadget (0000d657) in different code.",
+      "source": "es2_naming.py diff ES1GO 0000d657 ES1XGO 0000e008",
+      "verified": {
+        "bytes": "0000e008+208",
+        "sha1": "66f7347e6edc",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "000127b4",
       "binary": "ES1XGO",
       "type": "function",
@@ -312,6 +357,21 @@
       "verified": {
         "bytes": "00012e1c+256",
         "sha1": "1fa14c095283",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "000132ac",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Shell_HandleInput",
+      "description": "(block), its argument removed by this function: ES1GO's Shell_HandleInput (00012be8) over the expansion's globals: the input block Shell_InputBlock (00076584), the 15 keys at 000766dc with their targets 0x3c bytes on (00013326-0001341c, outside Ghidra's disassembly and read in the image's bytes), ShellMap_SkipIntro (0000be24), ShellMap_SelectPrevGadget (0000e008), ShellMap_SelectNextGadget (0000df48) and slots +0xc and +8 of the table at +0x4a of Shell_MissionMap (00078388) while it is set and the byte 0007838c is not 0, Insert's 0001cb68(0xf) (ES1GO's DUIWindow_HandleNavKey) with option 10 of Prefs_Options (0009da94) set, Shell_QuitRequested (00076664), the byte 000766d8, 000478d8 (ES1GO's Input_LatchButton), Shell_DebugMode (00077c40), and DUIWindow_SendChar (0001bb54) with +6 of Shell_CurrentMenu (00079430). One difference: the letter the Q, X and C keys pass on is chosen by Shell_Language (00077c44): 'q', 'x' or 'c' for 0 and 2, 'a', 'x' or 'c' for 1, and for any other value nothing is passed on.",
+      "source": "es2_naming.py diff ES1GO 00012be8 ES1XGO 000132ac; ES1XGO disassembly at 000132ac and capstone at 00013326-0001341c",
+      "verified": {
+        "bytes": "000132ac+769",
+        "sha1": "b00cf440fda6",
         "scope": "body",
         "via": "both"
       }
@@ -796,7 +856,7 @@
       "type": "function",
       "confidence": "high",
       "name": "CareerStatsHotspot_Draw",
-      "description": "ES1GO's CareerStatsHotspot_Draw (0001705e), labels in 0009e538 and values in 0009e534: each label 0xd lines further on (NAME 0xb4 to MISC 0xbd, ACTIVE 0xc3, DECEASED 0xc4); HERCS: and FLYERS: at x + 56, their values at + 96; STRUCT. and MISC: at + 126, their values at + 171; the status at + 146; and DIFFICULTY: 0xc5 at (113, 18) with line 0x17 + word 00076a58[the roster byte Career_Roster (0008dbe8), unsigned] at (136, 27) (00018134-0001818a).",
+      "description": "ES1GO's CareerStatsHotspot_Draw (0001705e), labels in 0009e538 and values in 0009e534: each label 0xd lines further on (NAME 0xb4 to MISC 0xbd, ACTIVE 0xc3, DECEASED 0xc4); HERCS: and FLYERS: at x + 56, their values at + 96; STRUCT. and MISC: at + 126, their values at + 171; the status at + 146; and DIFFICULTY: 0xc5 at (113, 18) with line 0x17 + word Career_DifficultyLines (00076a58)[the roster byte Career_Roster (0008dbe8), unsigned] at (136, 27) (00018134-0001818a).",
       "source": "Herculan/docs/herculan/plan-es1-expansion.md#modules (module 2 part B); ES1XGO disassembly at 00017d34",
       "verified": {
         "bytes": "00017d34+1124",
@@ -1026,6 +1086,21 @@
       "verified": {
         "bytes": "0001a81c+88",
         "sha1": "03d9cf44bd1d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001bb54",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "DUIWindow_SendChar",
+      "description": "(window, word), its arguments removed by this function: while the byte 00077013 (ES1GO's DUIWindow_Holding) is set and word has 0x4000 and not 0x8000, calls the slot +0x3c of the control the word 0007700e (ES1GO's DUIWindow_HeldIndex) indexes in the window's +0x1f, with the word's low byte. es2_xref finds three calls, all from Shell_HandleInput (000132ac); the same statements as ES1GO's DUIWindow_SendChar (0001bb85) in different code.",
+      "source": "es2_naming.py diff ES1GO 0001bb85 ES1XGO 0001bb54; ES1XGO disassembly at 0001bb54",
+      "verified": {
+        "bytes": "0001bb54+64",
+        "sha1": "048a264c0a30",
         "scope": "body",
         "via": "decompile"
       }
@@ -1306,7 +1381,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Shell_LoadData",
-      "description": "(): ES1GO's Shell_LoadData (00020630) over the expansion's globals, with these differences. Option 17 of Prefs_Options (0009daa5) goes into the battle set word BattleSet_Selected (0009e5b8). eng\\watext.bin, fre\\ or ger\\ by Shell_Language (00077c44) (VolRStream_Ctor (00046a44), VolRStream_Open (00046cd8); with any other language no file is opened before the load) goes into the text table 0008d928, and its line 0x2e is formatted by 00049c88 with the format 00077d52 into 000754dc. HercResources_Load (00020dc0) comes before the four loads 0002135c, 00021a70, LoadDamageDat_Shell (00035b98) and 00021d60, and the art banks (00021f7c) are loaded unless the low-memory byte 00077c41 is set. Two careers logs are loaded, CareerLog_Load (0001891c)(Career_Log0 (0008dbb0), file-name entry 0xd) and (Career_Log1 (0008dbcc), entry 0xe), and their current entries (+0x17) go into the words Career_SelectedEntries (0009e5b4) and 0009e5b6, 0 when negative. Then Inventory_AllocAll (00026a4c), Shell_SelectBattleSetTables (00020084), BattleSet_Load (000142ec)(g_BattleSet (00093210), the battle set word pushed as a dword) and ShellMusic_LoadBattleSetSongs (000416b8). The 14 font handles from 0004592c are 0009e514 to 0009e548, 0009e530 a copy of 0009e528.",
+      "description": "(): ES1GO's Shell_LoadData (00020630) over the expansion's globals, with these differences. Option 17 of Prefs_Options (0009daa5) goes into the battle set word BattleSet_Selected (0009e5b8). eng\\watext.bin, fre\\ or ger\\ by Shell_Language (00077c44) (VolRStream_Ctor (00046a44), VolRStream_Open (00046cd8); with any other language no file is opened before the load) goes into the text table 0008d928, and its line 0x2e is formatted by 00049c88 with the format 00077d52 into 000754dc. HercResources_Load (00020dc0) comes before the four loads 0002135c, 00021a70, LoadDamageDat_Shell (00035b98) and 00021d60, and the art banks (00021f7c) are loaded unless Shell_LowMemory (00077c41) is set. Two careers logs are loaded, CareerLog_Load (0001891c)(Career_Log0 (0008dbb0), file-name entry 0xd) and (Career_Log1 (0008dbcc), entry 0xe), and their current entries (+0x17) go into the words Career_SelectedEntries (0009e5b4) and 0009e5b6, 0 when negative. Then Inventory_AllocAll (00026a4c), Shell_SelectBattleSetTables (00020084), BattleSet_Load (000142ec)(g_BattleSet (00093210), the battle set word pushed as a dword) and ShellMusic_LoadBattleSetSongs (000416b8). The 14 font handles from 0004592c are 0009e514 to 0009e548, 0009e530 a copy of 0009e528.",
       "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion; ES1XGO disassembly at 0001fd00",
       "verified": {
         "bytes": "0001fd00+800",
@@ -2596,7 +2671,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Hangar_BuildIntoSelected",
-      "description": "(choice): ES1GO's Hangar_BuildIntoSelected (00029d68) for BUILD's choice, a cfg\\herc_res.dat index (Fabrication_Chassis (00078274)): with the selected slot Hangar_SelectedSlot (00078264) not -1, the marked slot's word Hangar_MarkedMissionsLeft (00078268) Chassis_BuildMissions (000782b4)[choice], the marked value Hangar_MarkedValue (0007826c) Chassis_PriceTable (0007828c)[choice], the slot's HERC Herc_Ctor (000226b8)(0, Chassis_BuildNumbers (00078310)[choice]), Career_Salvage Career_Salvage (00077c28) less the price x 1000, Herc_BuildDiagram (00022eb0)(the HERC, the word) unless Shell_LowMemory 00077c41 is set, and the HERC count Hangar_HercCount (00078262) up 1. es2_xref finds one call, from FabricationMenu_OnMessage, BUILD's handler.",
+      "description": "(choice): ES1GO's Hangar_BuildIntoSelected (00029d68) for BUILD's choice, a cfg\\herc_res.dat index (Fabrication_Chassis (00078274)): with the selected slot Hangar_SelectedSlot (00078264) not -1, the marked slot's word Hangar_MarkedMissionsLeft (00078268) Chassis_BuildMissions (000782b4)[choice], the marked value Hangar_MarkedValue (0007826c) Chassis_PriceTable (0007828c)[choice], the slot's HERC Herc_Ctor (000226b8)(0, Chassis_BuildNumbers (00078310)[choice]), Career_Salvage Career_Salvage (00077c28) less the price x 1000, Herc_BuildDiagram (00022eb0)(the HERC, the word) unless Shell_LowMemory (00077c41) is set, and the HERC count Hangar_HercCount (00078262) up 1. es2_xref finds one call, from FabricationMenu_OnMessage, BUILD's handler.",
       "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
       "verified": {
         "bytes": "00028928+152",
@@ -2611,7 +2686,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Hangar_AdvanceMarkedHerc",
-      "description": "(): ES1GO's Hangar_AdvanceMarkedHerc (00029e01) with the price read at the marked HERC's cfg\\herc_res.dat index: returns unless 00028e1c answers non-zero; while the word Hangar_MarkedMissionsLeft (00078268) is above 0 takes 1 from it, Herc_BuildDiagram (00022eb0)(the marked slot Hangar_MarkedSlot (00078266)'s HERC, the word) unless Shell_LowMemory 00077c41 is set, and the marked value Hangar_MarkedValue (0007826c) (v x 0x50 x p / 10000 + (100 - p) x v) / 100, v Chassis_PriceTable (0007828c) at HercResources_ChassisIndex (000225cc) of the HERC's chassis (index -1 for slot -1 or an empty slot) and p Hangar_MarkedHercProgress (00028b40)(); when the word is then below 1, Herc_SetAllStatus (00024060)(HERC, 100), Herc_BuildDiagram again unless Shell_LowMemory is set, the marked slot -1 and the value 0.",
+      "description": "(): ES1GO's Hangar_AdvanceMarkedHerc (00029e01) with the price read at the marked HERC's cfg\\herc_res.dat index: returns unless 00028e1c answers non-zero; while the word Hangar_MarkedMissionsLeft (00078268) is above 0 takes 1 from it, Herc_BuildDiagram (00022eb0)(the marked slot Hangar_MarkedSlot (00078266)'s HERC, the word) unless Shell_LowMemory (00077c41) is set, and the marked value Hangar_MarkedValue (0007826c) (v x 0x50 x p / 10000 + (100 - p) x v) / 100, v Chassis_PriceTable (0007828c) at HercResources_ChassisIndex (000225cc) of the HERC's chassis (index -1 for slot -1 or an empty slot) and p Hangar_MarkedHercProgress (00028b40)(); when the word is then below 1, Herc_SetAllStatus (00024060)(HERC, 100), Herc_BuildDiagram again unless Shell_LowMemory is set, the marked slot -1 and the value 0.",
       "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
       "verified": {
         "bytes": "000289c0+381",
@@ -2656,7 +2731,7 @@
       "type": "function",
       "confidence": "high",
       "name": "BattleSet_PlayOpening",
-      "description": "(): battle set 1's opening, for any battle set word BattleSet_Selected (0009e5b8) but 0 (nothing for 0). Calls the cursor-hide routine at 0007e708; takes the keyboard (Input_GetKeyboardDevice_Thunk's twin 00026993) off its subscribers 00013214 and 0001322c (Keyboard_RemoveSubscriber's twin 0001f5e6) and the codes 0007a7b4 of 00057a88 (Keyboard_RemoveSubscriberCodes's twin 0001f6e4); fills the full-screen rect 0008d980 (copied by 00029289) in colour 0x1f through Raster_FillFrameRectColours (00045a7c)(0x1f, 0x1f) and again on the page word 00077c08 through Raster_FillFrameRectColoursOnPage (00045aec); plays Anm_Play's twin 00013a04(1, 0xb, 0009e54c); clears the byte 00077c13; gives the sound manager 0007a5e4, when there is one, res32\\text.hmp as song 0xe (SoundManager_SetSampleName's twin 0003e86c) and plays song 0xe (ShellMusic_Play's twin 000201d0); plays intro1.ttm, intro2.ttm and intro3.ttm with Shell_PlayTtm's twin 00038308 for Shell_Language (00077c44) 0, fr_itxt1 to fr_itxt3.ttm for 1 and gr_itxt1 to gr_itxt3.ttm for 2, none for any other; stops the song (ShellMusic_Stop's twin 00020180); with the low-memory byte 00077c41 or the byte 00077c42 set plays fmi_int.ttm (00078418), otherwise flic\\mi_int1.dfl through 0000033c(0x43, 0x29f630, the name) and fmi_int.ttm (00078435) when that answers 0; puts the keyboard's two subscribers back with the words 00076650 and 0007664c (Keyboard_AddSubscriber (0001f597)) and the codes (Keyboard_AddSubscriberCodes (0001f690)); clears the byte 0007838f.",
+      "description": "(): battle set 1's opening, for any battle set word BattleSet_Selected (0009e5b8) but 0 (nothing for 0). Calls the cursor-hide routine at 0007e708; takes the keyboard (Input_GetKeyboardDevice_Thunk's twin 00026993) off its subscribers 00013214 and 0001322c (Keyboard_RemoveSubscriber's twin 0001f5e6) and the codes 0007a7b4 of 00057a88 (Keyboard_RemoveSubscriberCodes's twin 0001f6e4); fills the full-screen rect 0008d980 (copied by 00029289) in colour 0x1f through Raster_FillFrameRectColours (00045a7c)(0x1f, 0x1f) and again on the page word 00077c08 through Raster_FillFrameRectColoursOnPage (00045aec); plays Anm_Play's twin 00013a04(1, 0xb, 0009e54c); clears the byte 00077c13; gives the sound manager 0007a5e4, when there is one, res32\\text.hmp as song 0xe (SoundManager_SetSampleName's twin 0003e86c) and plays song 0xe (ShellMusic_Play's twin 000201d0); plays intro1.ttm, intro2.ttm and intro3.ttm with Shell_PlayTtm's twin 00038308 for Shell_Language (00077c44) 0, fr_itxt1 to fr_itxt3.ttm for 1 and gr_itxt1 to gr_itxt3.ttm for 2, none for any other; stops the song (ShellMusic_Stop's twin 00020180); with Shell_LowMemory (00077c41) or the byte Shell_PlayIntro (00077c42) set plays fmi_int.ttm (00078418), otherwise flic\\mi_int1.dfl through 0000033c(0x43, 0x29f630, the name) and fmi_int.ttm (00078435) when that answers 0; puts the keyboard's two subscribers back with the words 00076650 and 0007664c (Keyboard_AddSubscriber (0001f597)) and the codes (Keyboard_AddSubscriberCodes (0001f690)); clears the byte 0007838f.",
       "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion; ES1XGO disassembly at 000290bc",
       "verified": {
         "bytes": "000290bc+461",
@@ -2716,7 +2791,7 @@
       "type": "function",
       "confidence": "high",
       "name": "NewCareerAlert_OnMessage",
-      "description": "(menu, message), its arguments removed by this function (RET 8): ES1GO's NewCareerAlert_OnMessage (0002aeec) with a second case and the opening in place of the message-box kind. For a target +6 of 0x459: the byte Career_Roster (0008dbe8) becomes (the byte + 1) mod 4, and control 0x45e (DUIWindow_FindEnabledControlById (0001bd38)) gets the word of 00076a58 at it through its slot +0x24. For 100: control 103's text (slot +0x30), Career_New (00016f0c)(the roster Career_Roster (0008dbe8), text), Career_StartMission (00017964)(the roster, 0), Shell_PrepareMission's twin 000292f4, the target 0x5d2 (1490), anm\\esiege3.anm formatted by 00049c88 into 0009e54c, the byte 00077c13 = 1, then BattleSet_PlayOpening (000290bc) and no MessageBox_SetKind.",
+      "description": "(menu, message), its arguments removed by this function (RET 8): ES1GO's NewCareerAlert_OnMessage (0002aeec) with a second case and the opening in place of the message-box kind. For a target +6 of 0x459: the byte Career_Roster (0008dbe8) becomes (the byte + 1) mod 4, and control 0x45e (DUIWindow_FindEnabledControlById (0001bd38)) gets the word of Career_DifficultyLines (00076a58) at it through its slot +0x24. For 100: control 103's text (slot +0x30), Career_New (00016f0c)(the roster Career_Roster (0008dbe8), text), Career_StartMission (00017964)(the roster, 0), Shell_PrepareMission's twin 000292f4, the target 0x5d2 (1490), anm\\esiege3.anm formatted by 00049c88 into 0009e54c, the byte 00077c13 = 1, then BattleSet_PlayOpening (000290bc) and no MessageBox_SetKind.",
       "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion; ES1XGO disassembly at 00029d60",
       "verified": {
         "bytes": "00029d60+242",
@@ -3214,7 +3289,7 @@
       "type": "function",
       "confidence": "high",
       "name": "DigitalDialog_ShowMessage",
-      "description": "(message), its argument removed by this function (RET 4): ES1GO's DigitalDialog_ShowMessage (00037edd) on the expansion's globals (records of 0x219 bytes, the current record 0008dbf3, the battle set g_BattleSet (00093210), the line word 0009e5aa, the dialog 0008d948), with these differences. Each file name is formatted as %s<name> with the folder eng\\, fre\\ or ger\\ (0007917e, 00079183, 00079188) by Shell_Language (00077c44), none for any other language. Kind 2's file is %sG%d_text.bin (0007918d) of the battle set word BattleSet_Selected (0009e5b8); its line is read from MessageBox_OpeningLines0 (00078fe8) (0x16 bytes a campaign) for battle set 0 and from MessageBox_OpeningLines1 (00079098) (0x2e) otherwise, at the line counter 00078fe6; its track is the campaign's word of MessageBox_OpeningTracks0 (00078fd0) for battle set 0 and of MessageBox_OpeningTracks1 (00078fe0) otherwise, with no 0xf added, compared with and stored into the track word 000795b0, setting the byte 00077c11. Callees: RenderContext_GetFullScreen's twin 000462a4, Ttm_SetDefaultContext's twin 00041a90, 00049c88, MessageBox_PickT1Line (00034da4), Ttm_SetMode (00041bd4), Mission_OutcomeGrade's twin 00033ae4, Math_RandomBelow (00035b38), Dialog_LoadFromFile's twin 00019580.",
+      "description": "(message), its argument removed by this function (RET 4): ES1GO's DigitalDialog_ShowMessage (00037edd) on the expansion's globals (records of 0x219 bytes, the current record 0008dbf3, the battle set g_BattleSet (00093210), the line word MessageBox_Line (0009e5aa), the dialog 0008d948), with these differences. Each file name is formatted as %s<name> with the folder eng\\, fre\\ or ger\\ (0007917e, 00079183, 00079188) by Shell_Language (00077c44), none for any other language. Kind 2's file is %sG%d_text.bin (0007918d) of the battle set word BattleSet_Selected (0009e5b8); its line is read from MessageBox_OpeningLines0 (00078fe8) (0x16 bytes a campaign) for battle set 0 and from MessageBox_OpeningLines1 (00079098) (0x2e) otherwise, at the line counter 00078fe6; its track is the campaign's word of MessageBox_OpeningTracks0 (00078fd0) for battle set 0 and of MessageBox_OpeningTracks1 (00078fe0) otherwise, with no 0xf added, compared with and stored into the track word 000795b0, setting the byte 00077c11. Callees: RenderContext_GetFullScreen's twin 000462a4, Ttm_SetDefaultContext's twin 00041a90, 00049c88, MessageBox_PickT1Line (00034da4), Ttm_SetMode (00041bd4), Mission_OutcomeGrade's twin 00033ae4, Math_RandomBelow (00035b38), Dialog_LoadFromFile's twin 00019580.",
       "source": "Herculan/docs/es1/shell/message-box.md#the-kinds; es2_naming.py diff ES1GO 00037edd ES1XGO 00035080",
       "verified": {
         "bytes": "00035080+1135",
@@ -3259,7 +3334,7 @@
       "type": "function",
       "confidence": "high",
       "name": "MessageBox_Answer",
-      "description": "(box, input), its arguments removed by this function (RET 8): ES1GO's MessageBox_Answer (0003837f) on the expansion's globals (the line counter 00078fe6, the kind 7 lines 00079124, the next screens 00079218, the pending message 00077bec, the mode word Shell_Mode (0009e5a4), the raster slot 0007e718, the display 0009eaf0), with three differences: the default case posts the message and closes the box without the base's raster-slot call; kind 2's next line is the one MessageBox_OpeningLine (00034d24) answers, the scene played when it is -1; and that scene is chosen by the battle set word BattleSet_Selected (0009e5b8) and Shell_Language (00077c44) for the current record's campaign. Battle set 0: a_camni.ttm, d_camni.ttm, b_camni.ttm and g_camni.ttm in English, fra_cama, fra_camd, fra_camb and fra_camg.ttm in French and ger_cama to ger_camg.ttm in German, for campaign 0, 1 and 2, 3 and 4, and 5 to 7 as the base's; any other battle set: campaign 0 e_camni.ttm, e_fcamni.ttm or e_gcamni.ttm, 1 t_camni.ttm, t_fcamni.ttm or t_gcamni.ttm, 2 g_camni.ttm, fra_camg.ttm or ger_camg.ttm. Any other campaign or language leaves the name buffer unwritten.",
+      "description": "(box, input), its arguments removed by this function (RET 8): ES1GO's MessageBox_Answer (0003837f) on the expansion's globals (the line counter 00078fe6, the kind 7 lines 00079124, the next screens 00079218, the pending message Shell_PendingMessage (00077bec), the mode word Shell_Mode (0009e5a4), the raster slot 0007e718, the display 0009eaf0), with three differences: the default case posts the message and closes the box without the base's raster-slot call; kind 2's next line is the one MessageBox_OpeningLine (00034d24) answers, the scene played when it is -1; and that scene is chosen by the battle set word BattleSet_Selected (0009e5b8) and Shell_Language (00077c44) for the current record's campaign. Battle set 0: a_camni.ttm, d_camni.ttm, b_camni.ttm and g_camni.ttm in English, fra_cama, fra_camd, fra_camb and fra_camg.ttm in French and ger_cama to ger_camg.ttm in German, for campaign 0, 1 and 2, 3 and 4, and 5 to 7 as the base's; any other battle set: campaign 0 e_camni.ttm, e_fcamni.ttm or e_gcamni.ttm, 1 t_camni.ttm, t_fcamni.ttm or t_gcamni.ttm, 2 g_camni.ttm, fra_camg.ttm or ger_camg.ttm. Any other campaign or language leaves the name buffer unwritten.",
       "source": "Herculan/docs/es1/shell/message-box.md#the-kinds; es2_naming.py diff ES1GO 0003837f ES1XGO 000355a8",
       "verified": {
         "bytes": "000355a8+1251",
@@ -3364,7 +3439,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Shell_ProcessMissionResults",
-      "description": "(): ES1GO's Shell_ProcessMissionResults (00038eb5) over the expansion's globals, with these differences. In the mode word Shell_Mode (0009e5a4) 1 it calls Career_LoadCurrent (00017738)(the roster Career_Roster (0008dbe8)), otherwise SingleMission_RestoreRecord (00015404); the file names come from 0001916b on Shell_FileNames (0008d938) through Path_ApplyAltDrive (000200a4). data\\results.dat (entry 7, opened with FileRStream_Ctor (00047b14), a severity-5 assert at shell.cpp line 0xd4) gives a word to 0009e5a6, a dword to 00077c2c, a word count to 00079434 and that many pairs of words (a, b); in mode 1 each pair pushes a local word 100, not b, with Inventory_Add (00027138)(the stock the dword 0009e5ba points to, &100, a). 00015b00(stream) follows. data\\mission.var (entry 5, FileRWStream_Ctor (00056224), assert at line 0xe7) is read whole, 200 bytes, into the flags 0009e714, and flag 0 set to 0009e5a6. In mode 1 it then calls Shell_StockItemsFromFlags (000361dc), adds 00077c2c to the dword Career_Salvage (00077c28), calls Inventory_ResupplyWeapons (0002719c)(the stock), 00016454(record) and Tech_Unlock (000049c4)(record + 0xa8, the record's +0xa pushed as a dword) on the record 0008dc0f + 0x219 x the word 0008dbf3, calls 000289c0() and sets the record's word +4 to 0x6ae; otherwise it calls 00016194(00015330()). es2_xref finds one call, from 00038458.",
+      "description": "(): ES1GO's Shell_ProcessMissionResults (00038eb5) over the expansion's globals, with these differences. In the mode word Shell_Mode (0009e5a4) 1 it calls Career_LoadCurrent (00017738)(the roster Career_Roster (0008dbe8)), otherwise SingleMission_RestoreRecord (00015404); the file names come from 0001916b on Shell_FileNames (0008d938) through Path_ApplyAltDrive (000200a4). data\\results.dat (entry 7, opened with FileRStream_Ctor (00047b14), a severity-5 assert at shell.cpp line 0xd4) gives a word to 0009e5a6, a dword to 00077c2c, a word count to 00079434 and that many pairs of words (a, b); in mode 1 each pair pushes a local word 100, not b, with Inventory_Add (00027138)(the stock the dword 0009e5ba points to, &100, a). 00015b00(stream) follows. data\\mission.var (entry 5, FileRWStream_Ctor (00056224), assert at line 0xe7) is read whole, 200 bytes, into the flags 0009e714, and flag 0 set to 0009e5a6. In mode 1 it then calls Shell_StockItemsFromFlags (000361dc), adds 00077c2c to the dword Career_Salvage (00077c28), calls Inventory_ResupplyWeapons (0002719c)(the stock), 00016454(record) and Tech_Unlock (000049c4)(record + 0xa8, the record's +0xa pushed as a dword) on the record 0008dc0f + 0x219 x the word 0008dbf3, calls 000289c0() and sets the record's word +4 to 0x6ae; otherwise it calls 00016194(00015330()). es2_xref finds one call, from Shell_OpenFirstScreen (00038458).",
       "source": "ES1XGO decompile at 00036278",
       "verified": {
         "bytes": "00036278+608",
@@ -3409,8 +3484,44 @@
       "type": "function",
       "confidence": "high",
       "name": "Menu_BuildFromDlg",
-      "description": "(menu, number) in stack order, callee-cleaned: ES1GO's Menu_BuildFromDlg (0003a1f7). Differences read from the decompile diff: the text file is eng\\menu%d.bin, fre\\menu%d.bin or ger\\menu%d.bin by Shell_Language (00077c44) 0, 1 or 2, and for any other language its path buffer stays zeroed; six ids at 00079600 before the switch, the base's five and 1200, whose window takes eng\\menu1200.bin line 10 with the battle set word 0009e5b8 above 0 (000374bf); TECH RELEASE 5556 (000373d4) the kind + 2, 5557 (00037406) the kind + 4, 5558 (00037438) for kind 0 the index, 16 read as 8, + 0x1b and otherwise the index + 0xe3; the record 0008dcb7 = 0008dc0f + 0x219 x 0008dbf3. Menu 4444's '#' scrap value is formatted for a kind-5 text where the base tests kind 1; kind 15's alignment table holds 25 ids (the base's 23) and kind 17 builds MTAnimListBox_Ctor with 0x1b handles (the base's 0x13). The cases in undefined bytes beyond 0x37438 are not read here.",
-      "source": "Herculan/docs/herculan/plan-es1-expansion.md#modules (module 2 part B); ES1XGO disassembly at 00037104"
+      "description": "(menu, number) in stack order, callee-cleaned: ES1GO's Menu_BuildFromDlg (0003a1f7) over the expansion's globals, with these differences. The text file is eng\\menu%d.bin, fre\\menu%d.bin or ger\\menu%d.bin by Shell_Language (00077c44) 0, 1 or 2, and for any other language its path buffer stays zeroed. Kinds 0, 1, 4 and 5 look the id up among six at 00079600, targets at 00079618, the base's five and 1200: 1211 (00037d59) skips the record; on the career record 0008dc0f + 0x219 x the word 0008dbf3, TECH RELEASE 5556 (000373d4) takes line (the record's +0xa8) + 2 and 5557 (00037406) line + 4 of the menu's own table, and 5558 (00037438), for the word +0xa8 0, line 0x1b + the index +0xaa of eng\\watext.bin (0008d928), an index of 16 read as 8, and otherwise line 0xe3 + the index; 1223 (000374ad) the text 00017af0 (ES1GO's Roster_SaveSlotText) answers for Career_Roster (0008dbe8); 1200 (000374bf) line 10 of the menu's own table while the battle set word 0009e5b8 is above 0, and its own line otherwise. Menu 4444's '#' scrap value is formatted for a kind-5 text where the base tests kind 1. Menu 1300's button 100 looks Shell_ReturnScreen (00077c24) up among 1000, 1100, 1710 and 1200 at 0007967c, targets 0007968c, taking the record's own line, the next and the one after, as the base does. Kind 14's 17 ids at 000797b4, targets 000797f8, are the base's, each adding a hotspot through 0001b428 with the expansion's handler: 1612-1614 000185c0, 1619-1622 PilotLinesHotspot_Draw (00018688), 1615-1618 00018864, 1231 CareerStatsHotspot_Draw (00017d34), 1522 DebriefingResultsHotspot_Draw (000181c8), 1502 0002a9f8 with the rect 00093218, 2005 FabricationMenu_DrawPanel (000272a0), 1803 Arming_DrawWeaponInfo (0002bef8), 1811 Arming_DrawMissileInfo (0002c2a0). Kind 15 calls Menu_ListLines (00034674) and looks the id up among 25 at 0007969c, targets at 00079700, the base's 23 and 1331 and 1341, the selected word in ESI and the alignment at [EBP-0x34] zeroed first: 1331 (000376fa) the battle set word 0009e5b8; 1341 (000378a1) Career_SelectedEntries (0009e5b4)'s first word; 1202 (000378aa) Career_SelectedEntries' word at the battle set word, where the base reads 0007fcea; 1118 (00037755) in Shell_Mode (0009e5a4) 0 the word 0009e50e, and otherwise sets the byte Career_Roster (0008dbe8) to 1 and selects Career_DifficultyLines (00076a58)'s second word, 0; 1903 (000377be) HercResources_ChassisIndex (000225cc) of the chassis of Hangar_SelectedSlot (00078264)'s HERC in Hangar_Slots (00078270), -1 for slot -1 or an empty slot, where the base selects the chassis, alignment 2 unless the menu is 1800 or 1820; 1904 (00037822) 0001630c(00015330(), its +0x12) + 1 with 1903's alignment; 1905 (0003785c) and 1922 (000378bb) 00035d68 of Herc_OverallCondition (00023fb8) or Herc_GetStatus (00023fd0)(HERC, 0, 0x784) of the selected HERC, 0 for none, alignment 2; 1906, 1907, 1923 and 1927 (00037898) 0, alignment 2; 1808 (00037906) Inventory_FormatCounts (00027054)(the word 0009e5ba, the lines); 1223 (00037916) the word 00078398; 1314 and 1315 the bytes 00077bf4 and 00077bf5, 1316 the word 00077bf6 with alignment 2, 1318 00077bf8, 1116, 1117, 1119 and 1120 the words 0009e50a, 0009e50c, 0009e510 and 0009e512, 1325 to 1327 00077bfc, 00077bfe and 00077c00. Kind 16 passes 0003495c (ES1GO's Menu_LoadControlBitmaps)(id) and a word set for the base's ten ids at 00079764, targets 0007978c: 1321 and 1611 0; 1316 the word 00077bf6; 1615 to 1618 (0003799f) HercResources_ChassisIndex of the chassis of the HERC in the slot word of pilot entry id - 1615 (record + 0x1c + 0x25 x entry), -1 for slot -1 or an empty slot, where the base takes the chassis; 1914, 1915 and 1916 1 when Career_AutoRepairMode (00077c30) is 0, 1 or 2 and 0 otherwise; any other id -1. Kind 17 builds MTAnimListBox_Ctor (0001e84c) with 0x1b handles from Menu_OpenControlTtms (00034aa4), the base's 0x13. The cases at 000373d4-000374df, 0003762d-00037665, 00037712-0003791d, 00037998-00037a54 and 00037b2e-00037c49 lie in bytes Ghidra left undefined and were read in the image's bytes.",
+      "source": "Herculan/docs/es1/shell/menus.md#the-expansions-build; es2_naming.py diff ES1GO 0003a1f7 ES1XGO 00037104; capstone over the cases in undefined bytes",
+      "verified": {
+        "bytes": "00037104+3249",
+        "sha1": "1424d0a149da",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "00038458",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Shell_OpenFirstScreen",
+      "description": "(code), its argument removed by this function: ES1GO's Shell_OpenFirstScreen (0003ba47) over the expansion's globals (Shell_PlayIntro (00077c42), Shell_Mode (0009e5a4), Shell_CurrentMenu (00079430), Shell_CurrentScreen (00079426), Shell_PreviousScreen (00079428), Shell_BackdropId (0007942a), Shell_Backdrop (000936e0), Shell_MessageBox (0008d990), MessageBox_Line (0009e5aa), the career record at 0008dc0f + 0x219 x 0008dbf3), with these differences, each script name chosen by Shell_Language (00077c44) 0, 1 or 2 and none played for any other value. The intro plays lead_in.ttm, fra_lead.ttm or ger_lead.ttm and iintro.ttm, fra_int.ttm or ger_int.ttm. In Shell_Mode 1 a dead pilot's ending is endfa.ttm, frabrain.ttm or gerbrain.ttm and a failed career's failed.ttm, fra_cls.ttm or ger_cls.ttm. A won career (00015e48 answering 'c') replaces the base's track 0xd and end_win1.ttm to end_win3.ttm: with Shell_LowMemory (00077c41) and Shell_PlayIntro both 0 it calls the flic player 0000033c(0x43, 0x29f630, flic\\mechvic3.dfl) and plays f_vict.ttm only when that answers 0, and otherwise plays f_vict.ttm; then track 8 with 000201d0, fe_vict.ttm, ff_vict.ttm or fg_vict.ttm, and intro\\earth.ttm as the base does.",
+      "source": "es2_naming.py diff ES1GO 0003ba47 ES1XGO 00038458; ES1XGO disassembly at 000386c6-00038791",
+      "verified": {
+        "bytes": "00038458+1598",
+        "sha1": "28924c083573",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "000390b8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Shell_HandleMessage",
+      "description": "(message words 0-1, words 2-3), its arguments removed by this function (RET 8): ES1GO's Shell_HandleMessage (0003c7d8) over the expansion's globals (Shell_PendingMessage (00077bec), Shell_CurrentMenu (00079430), Shell_PreviousScreen (00079428), Shell_CurrentScreen (00079426), Shell_ResumeScreen (00079422), Shell_MissionMap (00078388), Shell_ScreenIds (00079448), the byte 0007838d where the base has 000809a9, Shell_BackdropId (0007942a), Shell_Backdrop (000936e0)), with these differences. Shell_ScreenIds and the REPNE SCASD table at 00079e5c (targets at 00079f0c) hold 44 screens, the base's 41 and 1340, 1350 and 1360, whose cases (000395bf, 00039712, 00039865) each build a 0x26-byte screen object over the Menu vtable 00079874 with the vtable 00079a8a, 00079ab2 or 00079ad6, as the base's menu cases do. The intro replay plays iintro.ttm in every language; the credits are credit_a.ttm, credit_b.ttm and credit_c.ttm, fra_crd1.ttm, fra_crd2.ttm and fcred3.ttm, or ger_crd1.ttm, ger_crd2.ttm and gcred3.ttm by Shell_Language (00077c44) 0, 1 or 2, none for any other value. The ARMING (1800, 1820), REPAIR (1900), SYSTEM REPAIR (1920) and BUILD (2000) cases set the dword 00077c20 to the dword 00077f04 where the base sets 0007fce4 to 0008003c, and ARMING's and REPAIR's test the selected HERC with HercResources_ChassisIndex (000225cc) where the base tests its chassis. Every other case does what the base's does, compared case by case on their calls, pushed constants and stores.",
+      "source": "es2_naming.py diff ES1GO 0003c7d8 ES1XGO 000390b8; ES1XGO disassembly at 000390b8-0003938f and capstone over every case of 00079e5c against ES1GO's 00082060",
+      "verified": {
+        "bytes": "000390b8+11271",
+        "sha1": "06b3d9d2f834",
+        "scope": "body",
+        "via": "both"
+      }
     },
     {
       "address": "0003c650",
@@ -3502,7 +3613,7 @@
       "type": "function",
       "confidence": "medium",
       "name": "maybe_SncList_PlayEntry",
-      "description": "(player, a, b) in stack order, its arguments removed by this function (RET 0xc): ES1GO's maybe_SncList_PlayEntry (000453be) over the expansion's 15 list names at SncList_Names (0007a578): a when b is 1, a + 10 when b is 2, for b 3 12 when the battle set word BattleSet_Selected (0009e5b8) is 0 (13 when Shell_Language (00077c44) is 2) and 14 otherwise, else 0; the line is the word 0009e5aa. Callees: 00040853 (the stop), 000408ee (the load), StrList_Get (0001f92c), ShellSnc_Load's twin 00040b9c.",
+      "description": "(player, a, b) in stack order, its arguments removed by this function (RET 0xc): ES1GO's maybe_SncList_PlayEntry (000453be) over the expansion's 15 list names at SncList_Names (0007a578): a when b is 1, a + 10 when b is 2, for b 3 12 when the battle set word BattleSet_Selected (0009e5b8) is 0 (13 when Shell_Language (00077c44) is 2) and 14 otherwise, else 0; the line is the word MessageBox_Line (0009e5aa). Callees: 00040853 (the stop), 000408ee (the load), StrList_Get (0001f92c), ShellSnc_Load's twin 00040b9c.",
       "source": "Herculan/docs/es1/shell/shell-file-lists.md#the-lip-sync-lists; es2_naming.py diff ES1GO 000453be ES1XGO 000406c4",
       "verified": {
         "bytes": "000406c4+154",
@@ -3547,7 +3658,7 @@
       "type": "function",
       "confidence": "high",
       "name": "ShellSound_Init",
-      "description": "(): ES1GO's ShellSound_Init (00046235) with the expansion's globals (the gate byte 00077c40, the manager 0007a5e4, the driver defaults 0007a130 to 0007a144) and these differences: its assert is src\\system.cpp line 0x183; SoundManager_LoadDrivers's twin 0003dd6c gets a second argument, sos\\ (0007a87b); the memory limit (0003eedc) is -1; SoundManager_SetSampleNames's twin 0003e758 gets the 22 names at ShellSound_Names (0007a758); the click is SoundManager_CreateObject's twin 0003e2e4(manager, 2, 1, 9), into 00077c38, with no load of its sample.",
+      "description": "(): ES1GO's ShellSound_Init (00046235) with the expansion's globals (the gate byte Shell_DebugMode (00077c40), the manager 0007a5e4, the driver defaults 0007a130 to 0007a144) and these differences: its assert is src\\system.cpp line 0x183; SoundManager_LoadDrivers's twin 0003dd6c gets a second argument, sos\\ (0007a87b); the memory limit (0003eedc) is -1; SoundManager_SetSampleNames's twin 0003e758 gets the 22 names at ShellSound_Names (0007a758); the click is SoundManager_CreateObject's twin 0003e2e4(manager, 2, 1, 9), into 00077c38, with no load of its sample.",
       "source": "Herculan/docs/es1/shell/sound.md#the-expansions-manager; ES1XGO disassembly at 00041490",
       "verified": {
         "bytes": "00041490+551",
@@ -3562,7 +3673,7 @@
       "type": "function",
       "confidence": "high",
       "name": "ShellMusic_LoadBattleSetSongs",
-      "description": "(): unless the byte 00077c40 is set, gives the sound manager 0007a5e4, when there is one, the songs of the battle set word BattleSet_Selected (0009e5b8) through SoundManager_SetSampleName's twin 0003e86c(manager, index, name): for 0, 3 res32\\shella.hmp, 4 shellb.hmp, 5 shellc.hmp, 6 shella.hmp and 8 win2.hmp; for 1, 3 res32\\bshella.hmp, 4 bshellb.hmp, 5 bshellc.hmp, 6 bshella.hmp and 8 victory2.hmp; for any other word nothing.",
+      "description": "(): unless the byte Shell_DebugMode (00077c40) is set, gives the sound manager 0007a5e4, when there is one, the songs of the battle set word BattleSet_Selected (0009e5b8) through SoundManager_SetSampleName's twin 0003e86c(manager, index, name): for 0, 3 res32\\shella.hmp, 4 shellb.hmp, 5 shellc.hmp, 6 shella.hmp and 8 win2.hmp; for 1, 3 res32\\bshella.hmp, 4 bshellb.hmp, 5 bshellc.hmp, 6 bshella.hmp and 8 victory2.hmp; for any other word nothing.",
       "source": "Herculan/docs/es1/shell/sound.md#the-expansions-manager; ES1XGO decompile at 000416b8",
       "verified": {
         "bytes": "000416b8+243",
@@ -4085,6 +4196,24 @@
       "source": "ES1XGO image at 00076568, operands paired with ES1GO's twins"
     },
     {
+      "address": "00076584",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Shell_InputBlock",
+      "description": "dword: ES1GO's Shell_InputBlock (0007e73c), the input block of this pass, which Shell_HandleInput (000132ac) reads.",
+      "source": "operands paired in es2_naming.py diff ES1GO 00012be8 ES1XGO 000132ac"
+    },
+    {
+      "address": "00076664",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Shell_QuitRequested",
+      "description": "byte: ES1GO's Shell_QuitRequested (0007e808), set by Shell_HandleInput (000132ac).",
+      "source": "operands paired in es2_naming.py diff ES1GO 00012be8 ES1XGO 000132ac"
+    },
+    {
       "address": "000768f0",
       "binary": "ES1XGO",
       "type": "data",
@@ -4130,6 +4259,15 @@
       "source": "Herculan/docs/es1/formats/career-log-and-player-mec.md#the-expansions-careers-logs"
     },
     {
+      "address": "00076a58",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Career_DifficultyLines",
+      "description": "int16[4]: 3, 0, 1, 2, for each value of the roster's DIFFICULTY byte Career_Roster (0008dbe8) +0 the line of list 1118 counted from 0x17 and the mission difficulty, header word 7: 0 BRUTAL (3), 1 TRAINING (0), 2 NO SWEAT (1), 3 CHALLENGING (2). es2_xref --decode finds four reads: CareerStatsHotspot_Draw (00017d34), NewCareerAlert_OnMessage (00029d60)'s DIFFICULTY, the mode-1 mission load at 00032e33, and Menu_BuildFromDlg (00037104)'s list 1118 case at 00037775.",
+      "source": "ES1XGO image at 00076a58; Herculan/docs/es1/shell/career.md#the-expansions-roster"
+    },
+    {
       "address": "00076a60",
       "binary": "ES1XGO",
       "type": "data",
@@ -4137,6 +4275,24 @@
       "name": "PilotRankThresholds",
       "description": "int16 list ended by -1: ES1GO's PilotRankThresholds (0007ebd4).",
       "source": "ES1XGO image at 00076a60, operands paired with ES1GO's twins"
+    },
+    {
+      "address": "00077be8",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Shell_ExitCode",
+      "description": "int16: ES1GO's Shell_ExitCode (0007fcac); Shell_HandleMessage (000390b8)'s case for 9999 sets it to 5 with Shell_DemoRequested (00079436) set and to 2 otherwise.",
+      "source": "ES1XGO capstone at 0003938f"
+    },
+    {
+      "address": "00077bec",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Shell_PendingMessage",
+      "description": "four int16: ES1GO's Shell_PendingMessage (0007fcb0), which Shell_HandleMessage (000390b8) sets to (-1, -1, 0, 0).",
+      "source": "ES1XGO disassembly at 000390c4"
     },
     {
       "address": "00077c24",
@@ -4166,12 +4322,39 @@
       "source": "ES1XGO image at 00077c30, operands paired with ES1GO's twins"
     },
     {
+      "address": "00077c40",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Shell_DebugMode",
+      "description": "byte: ES1GO's Shell_DebugMode (0007fd08), set by Shell_ParseCommandLine (00012e1c)'s X; Shell_HandleInput (000132ac) passes no typed character on while it is set.",
+      "source": "operands paired in es2_naming.py diff ES1GO 00012be8 ES1XGO 000132ac"
+    },
+    {
+      "address": "00077c41",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Shell_LowMemory",
+      "description": "byte: ES1GO's Shell_LowMemory (0007fd09), set by the expansion's Shell_Main (000135b0) when the heap is under 3,700,000 bytes; Shell_OpenFirstScreen (00038458) then plays a won career's f_vict.ttm rather than the flic.",
+      "source": "ES1XGO decompile at 000135b0 and 00038458"
+    },
+    {
+      "address": "00077c42",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Shell_PlayIntro",
+      "description": "byte, 1 in the image: ES1GO's Shell_PlayIntro (0007fd0a), cleared by Shell_ParseCommandLine (00012e1c)'s A. Shell_OpenFirstScreen (00038458) reads it before the intro scripts, before endfa.ttm and to choose a won career's flic.",
+      "source": "ES1XGO image at 00077c42; ES1XGO disassembly at 000386f6"
+    },
+    {
       "address": "00077c44",
       "binary": "ES1XGO",
       "type": "data",
       "confidence": "high",
       "name": "Shell_Language",
-      "description": "byte: the shell's language, 0 English, 1 French, 2 German, set by Shell_ParseCommandLine (00012e1c)'s -F and -G; 23 reads choose the shell's per-language file names. ES2's Shell_Language (VSHELL 0048227a), 0 English, 1 French, 2 German as here.",
+      "description": "byte: the shell's language, 0 English, 1 French, 2 German, set by Shell_ParseCommandLine (00012e1c)'s -F and -G (00012ee8, 00012ef1); es2_xref --decode finds 24 reads in 14 functions, each choosing one of three per-language names. ES2's Shell_Language (VSHELL 0048227a), 0 English, 1 French, 2 German as here.",
       "source": "Herculan/docs/es1/shell/startup.md"
     },
     {
@@ -4319,6 +4502,15 @@
       "source": "ES1XGO image at 00078310"
     },
     {
+      "address": "00078388",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Shell_MissionMap",
+      "description": "dword: ES1GO's Shell_MissionMap (000809a4), the mission map object; Shell_HandleInput (000132ac) calls slots of its table at +0x4a.",
+      "source": "operands paired in es2_naming.py diff ES1GO 00012be8 ES1XGO 000132ac"
+    },
+    {
       "address": "0007838e",
       "binary": "ES1XGO",
       "type": "data",
@@ -4344,6 +4536,24 @@
       "name": "FabricationMenu_CaseTable",
       "description": "FabricationMenu_OnMessage (0002e934)'s REPNE SCASD table: the ids 2003, 2004, 2001 and 1710, then their case addresses 0002e963, 0002ea39, 0002eb08 and 0002ec83; ES1GO's FabricationMenu_CaseTable (00080ef4).",
       "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file; ES1XGO image at 000789c0"
+    },
+    {
+      "address": "000789e0",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "CareerTheaters_BattleSet0",
+      "description": "int16[8]: 1, 2, 2, 0, 0, 3, 3, 3, ES1GO's career theaters (00080f14): a career mission's theater, header word 0, by the career record's campaign +6 in battle set 0 (BattleSet_Selected (0009e5b8) 0). es2_xref --decode finds one read, the mode-1 mission load at 00032e8d.",
+      "source": "ES1XGO image at 000789e0; ES1XGO capstone at 00032e75; Herculan/docs/es1/formats/msn-mission-file.md#header-patches"
+    },
+    {
+      "address": "000789f0",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "CareerTheaters_BattleSet1",
+      "description": "int16[8]: 4, 5, 3 and then 0s: a career mission's theater, header word 0, by the career record's campaign +6 in any battle set but 0 (BattleSet_Selected (0009e5b8) not 0). es2_xref --decode finds one read, the mode-1 mission load at 00032e65.",
+      "source": "ES1XGO image at 000789f0; ES1XGO capstone at 00032e5e; Herculan/docs/es1/formats/msn-mission-file.md#header-patches"
     },
     {
       "address": "00078d5c",
@@ -4400,6 +4610,69 @@
       "source": "Herculan/docs/es1/shell/message-box.md#the-kinds"
     },
     {
+      "address": "00079422",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Shell_ResumeScreen",
+      "description": "int16: ES1GO's Shell_ResumeScreen (000817be), which Shell_HandleMessage (000390b8)'s back step puts in Shell_CurrentScreen (00079426) when it is not -1, then sets to -1.",
+      "source": "ES1XGO disassembly at 0003914d"
+    },
+    {
+      "address": "00079426",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Shell_CurrentScreen",
+      "description": "int16: ES1GO's Shell_CurrentScreen (000817c0), the screen now open, which Shell_HandleMessage (000390b8) sets to a message's target.",
+      "source": "ES1XGO capstone at 0003bc86"
+    },
+    {
+      "address": "00079428",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Shell_PreviousScreen",
+      "description": "int16: ES1GO's Shell_PreviousScreen (000817c2), which Shell_HandleMessage (000390b8) sets to 1000 when opening 1000 and to the old Shell_CurrentScreen (00079426) otherwise.",
+      "source": "ES1XGO capstone at 0003bc68"
+    },
+    {
+      "address": "0007942a",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Shell_BackdropId",
+      "description": "int16: ES1GO's Shell_BackdropId (000817c4), the current backdrop group.",
+      "source": "operands paired in es2_naming.py diff ES1GO 0003c7d8 ES1XGO 000390b8"
+    },
+    {
+      "address": "00079430",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Shell_CurrentMenu",
+      "description": "dword: ES1GO's Shell_CurrentMenu (000817c8), the open screen object (+6 its window, +0x22 its vtable).",
+      "source": "operands paired in es2_naming.py diff ES1GO 0003c7d8 ES1XGO 000390b8"
+    },
+    {
+      "address": "00079436",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Shell_DemoRequested",
+      "description": "byte: ES1GO's Shell_DemoRequested (000817ce); Shell_HandleMessage (000390b8)'s case for 9999 sets Shell_ExitCode (00077be8) to 5 rather than 2 while it is set.",
+      "source": "ES1XGO capstone at 0003938f"
+    },
+    {
+      "address": "00079448",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Shell_ScreenIds",
+      "description": "zero-ended int16 list: ES1GO's Shell_ScreenIds (000817e0) with 44 screen numbers, the base's 41 and 1340, 1350 and 1360; Shell_HandleMessage (000390b8) answers 0 for any other target.",
+      "source": "ES1XGO image at 00079448"
+    },
+    {
       "address": "000794a4",
       "binary": "ES1XGO",
       "type": "data",
@@ -4407,6 +4680,15 @@
       "name": "Shell_FlagStockItems",
       "description": "int16 weapon numbers 13, 2, 8, 11, 12, 4, 3, 20, 19, 18 and 21: by item kind k, the weapon Shell_StockItemsFromFlags (000361dc) stocks for mission flag 8 + k. ES1GO's Shell_FlagStockItems (00081834) holds the first seven.",
       "source": "ES1XGO image at 000794a4"
+    },
+    {
+      "address": "00079a50",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "MessageBox_Kind4Shown",
+      "description": "byte: ES1GO's MessageBox_Kind4Shown (00081d20): Shell_HandleMessage (000390b8)'s case for screen 1520 puts up message kind 4 with MessageBox_SetKind (00035054) while it is 0 and then sets it to 1.",
+      "source": "ES1XGO capstone at 00039581"
     },
     {
       "address": "0007a578",
@@ -4443,6 +4725,15 @@
       "name": "Shell_FileNames",
       "description": "ES1GO's Shell_FileNames (0009afb8), cfg\\filename.bin's text.",
       "source": "ES1XGO image at 0008d938, operands paired with ES1GO's twins"
+    },
+    {
+      "address": "0008d990",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Shell_MessageBox",
+      "description": "ES1GO's Shell_MessageBox (0009b010), the shell's message box that MessageBox_SetKind (00035054) sets.",
+      "source": "operands paired in es2_naming.py diff ES1GO 0003ba47 ES1XGO 00038458"
     },
     {
       "address": "0008dbb0",
@@ -4508,6 +4799,15 @@
       "source": "ES1XGO decompile at 00035b98"
     },
     {
+      "address": "000936e0",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Shell_Backdrop",
+      "description": "ES1GO's Shell_Backdrop (000a09a0), the backdrop object ShellBackdrop_LoadPalette is given for screens 1610, 1700 and 1710.",
+      "source": "ES1XGO capstone at 0003b53c and 0003b55c"
+    },
+    {
       "address": "0009da94",
       "binary": "ES1XGO",
       "type": "data",
@@ -4560,6 +4860,15 @@
       "name": "Mission_Kind",
       "description": "int16: ES1GO's Mission_Kind (000aad5a).",
       "source": "ES1XGO image at 0009e5a8, operands paired with ES1GO's twins"
+    },
+    {
+      "address": "0009e5aa",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "MessageBox_Line",
+      "description": "int16: ES1GO's MessageBox_Line (000aad5c), the message box's line; Shell_OpenFirstScreen (00038458) sets it to MessageBox_PickT1Line (00034da4)(7).",
+      "source": "operands paired in es2_naming.py diff ES1GO 0003ba47 ES1XGO 00038458"
     },
     {
       "address": "0009e5b0",
