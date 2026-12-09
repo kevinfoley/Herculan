@@ -55,6 +55,7 @@ sealed class SimulatorHost : IDisposable {
 	private readonly DebugProbes _debugProbes;
 	private readonly DebugPanel _debugPanel;
 	private readonly MissionScriptingWindow? _scripting;
+	private readonly DeveloperMap? _developerMap;
 	private readonly HostMenuBar _menuBar;
 	private readonly TweaksMenu _tweaks;
 	private readonly ControllerWindow _controller;
@@ -178,8 +179,10 @@ sealed class SimulatorHost : IDisposable {
 		_tweaks = new TweaksMenu(TweakSettings.Current, session.Localization);
 		_controller = new ControllerWindow(session.Localization, () => _start.DataDirectory, Es2ControllerRows.Create());
 		var settings = new SettingsWindow(session, restartShell: null);
+		_developerMap = developerMode ? new DeveloperMap(_art) : null;
 		_menuBar = new HostMenuBar(session.Localization, KeyList.Of(session.Keys), _tweaks, settings,
-			_controller, developerMode ? _debugPanel : null, scripting: _scripting, manualOpening: () => OnlineManual.Opening);
+			_controller, developerMode ? _debugPanel : null, scripting: _scripting, manualOpening: () => OnlineManual.Opening,
+			developerMap: _developerMap);
 
 		// The -SPRUNKNOWN keys, and the Alt+S freeze a replay honours without them.
 		_developerKeys = new DeveloperKeys(developerMode);
@@ -196,6 +199,9 @@ sealed class SimulatorHost : IDisposable {
 		_frame = new SimulatorFrame(start, _art, _view, _displays, _panels, tape, _recording, _developerKeys, staging,
 			_outcome, _input, _windowKeys, _menuBar, () => Fit().Frame, _keyMap);
 		_frame.Stepper.Ticked += () => _debugProbes.SampleBeams(_scene.World);
+		if (_developerMap != null) {
+			_developerMap.Stepper = _frame.Stepper;
+		}
 		_pauseMenu = new PauseMenu(session.Localization, new PauseMenuHost(_frame, _panels, _outcome, cockpitInput));
 		_input.MouseQueued += (x, y, buttons, width, height) =>
 			_recording.AddMouse(x, y, buttons, width, height, _panels.AnyOpen, _view.Piloting, _input.ImGuiWantsMouse);
@@ -350,6 +356,7 @@ sealed class SimulatorHost : IDisposable {
 		_flash = new DamageFlash(_scene, _art, _passes.Scene, _passes.Sky, _textures);
 		_cockpit = new CockpitRenderer(gl, _art, _view, _displays, _textures, _passes);
 		_scaledFrame = new FixedResolutionTarget(gl);
+		_developerMap?.Load(gl, _scene.World.Terrain);
 
 		_input.Attach(input);
 		_inputContext = input;
@@ -641,6 +648,8 @@ sealed class SimulatorHost : IDisposable {
 		// The menu bar and its panels: hidden until [Shift+Esc] raises the bar (see SimulatorFrame), and never in a
 		// --screenshot capture, which sees no input to raise it. Nor does either of the pad's own menus show in one.
 		if (_options.ScreenshotPath == null) {
+			// The Developer Map first, under the bar's own panels, which come up over it.
+			_developerMap?.Draw(_scene.World, _textures.HudSprites, _displays.HddCommand?.Squad);
 			_menuBar.Draw(_window.View.Native?.Win32?.Hwnd ?? 0, _window.FullScreen);
 			_pauseMenu.Draw();
 			_orderRadial.Draw(OrderLabel, _imgui!.RadialFont);
@@ -670,5 +679,6 @@ sealed class SimulatorHost : IDisposable {
 		_scaledFrame?.Dispose();
 		_textures?.Dispose();
 		_uploads?.Dispose();
+		_developerMap?.Dispose();
 	}
 }

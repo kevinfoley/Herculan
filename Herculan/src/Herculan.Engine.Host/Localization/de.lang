@@ -215,6 +215,7 @@ error.slot_load                Der Spielstand konnte nicht geladen werden.
 error.save                     Das Spiel konnte nicht gespeichert werden.
 error.debrief                  Die Ergebnisse der Mission konnten nicht gelesen werden.
 menu.debug                     Debug
+menu.developer_map             Entwicklerkarte
 menu.mission_scripting         Missionsskripte
 menu.tweaks                    Optimierungen
 menu.accessibility             Barrierefreiheit
