@@ -111,9 +111,10 @@ public sealed class Es1ShellMouse {
 	/// (<see cref="Hangar.Es1HercArt.MountCount"/>), to the first holding the point, edges included, and becomes −1 when
 	/// none does; the message (0, −1, that index, 1702) is posted. The expansion's (<c>ES1XGO 0001c6a0</c>) reads the
 	/// count and the areas at the index <c>HercResources_ChassisIndex</c> gives
-	/// (docs/es1/formats/herc-diagrams.md#the-expansions-resource-file). Retail reads the count and the list outside their
-	/// tables for a type with no entry, and past a list shorter than the count; such a type counts no areas and such a
-	/// list holds no rect here, engine guards, so the press posts −1. With <see cref="Hangar.Es1HercSquash.On"/> the press
+	/// (docs/es1/formats/herc-diagrams.md#the-expansions-resource-file), and for a type with no entry a count of 0, so it
+	/// posts −1. The base game's reads the count and the list outside their tables for such a type, and both read past a
+	/// list shorter than the count; such a type counts no areas and such a list holds no rect here, engine guards on the
+	/// base game, so the press posts −1. With <see cref="Hangar.Es1HercSquash.On"/> the press
 	/// is tested at the row the squashed HERC shows there (<see cref="Hangar.Es1HercSquash.SourceRow"/>) and
 	/// <see cref="Hangar.Es1HercSquash.ShiftX"/> columns to its left.
 	/// </summary>

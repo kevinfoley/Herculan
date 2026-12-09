@@ -518,6 +518,8 @@ public sealed class Es1SoundManager {
 	///
 	/// <para>The MIDI device opened is <c>0xa002</c>, the FM driver, whatever <see cref="Es1SoundDevices.MidiDevice"/> names:
 	/// retail opens that device and routes the songs' tracks for it (decision 25 of docs/herculan/plan-es1-first-mission.md).
+	/// So the expansion's shell's twin (<c>ES1XGO 0003dd6c</c>, docs/es1/shell/sound.md#the-expansions-manager), which
+	/// loads neither bank into device <c>0xa008</c>, is this method: its folder argument is the <c>sos\</c> used here.
 	/// The port block's dwords <c>+4</c> and <c>+8</c>, the manager's <c>+0xd0</c> and <c>+0xd4</c>, are 0 here; the FM
 	/// image does not read them (docs/es1/sound/fm-driver.md#the-images-interface), and device <c>0xa005</c>'s open reads
 	/// none of the port block.</para>

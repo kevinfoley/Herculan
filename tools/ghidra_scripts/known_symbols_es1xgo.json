@@ -1181,6 +1181,28 @@
       }
     },
     {
+      "address": "0001c6a0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "ShellMouse_OnLeftPress",
+      "description": "(point), its argument removed by this function (RET 4): the same statements as ES1GO's ShellMouse_OnLeftPress (0001c7d8) over the expansion's globals, with the hangar test taking the selected HERC's resource index where the base game's takes its chassis. Returns while the byte 0008d993 is set; clears DUIWindow_InputReady (00077014); with the point inside DUIWindow_Active (00077008), by its rect for a +0x10 of 0 and otherwise by the distance |x - word +0x11| + |y - word +0x13| no more than the word +0x15, 0001b560(window, point); otherwise DUIWindow_PressedIndex (0007700c) -1 and, while the dword 00077c20 is set, the word 00077eec counts from 0 through the 0x14-byte rects of 00077c20[i], edges included, to the first holding the point, as many as the word of 00077f28 at i, and becomes -1 when none does, with i HercResources_ChassisIndex (000225cc) of the chassis word of Hangar_SelectedSlot (00078264)'s HERC in Hangar_Slots (00078270), or -1 when the slot is -1 or empty (recomputed at each use); Shell_PendingMessage (00077bec) set to (0, DUIWindow_PressedIndex, that word, 1702); sets DUIWindow_InputReady. For i -1 the count read is the high word of the size in the heap block header before 00077f28's array, 0, so no rect is read and the word becomes -1.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file; ES1XGO disassembly at 0001c6a0, ES1GO capstone 0001c7d8-0001caaa",
+      "verified": {
+        "bytes": "0001c6a0+744",
+        "sha1": "fa5a97f4f548",
+        "scope": "body",
+        "via": "both",
+        "negatives": [
+          {
+            "claim": "For i -1 the count read is the high word of the size in the heap block header before 00077f28's array, 0, so no rect is read and the word becomes -1.",
+            "evidence": "data",
+            "how": "a 9-word array's block is 32 bytes (00003554 sizes (size + 15) & ~7, the size at header +4), so the high word is 0; the heap is on from 000135b0's first call (00003b80), before Shell_LoadData"
+          }
+        ]
+      }
+    },
+    {
       "address": "0001e84c",
       "binary": "ES1XGO",
       "type": "function",
@@ -1456,7 +1478,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Path_ApplyAltDrive",
-      "description": "(path), callee-cleaned: copies the prefix at 0009e65e into the buffer 00093228, appends path less a leading drive (a ':' at path[1]) with 00047e00 (strcat), and returns the buffer; the same statements as ES1GO's Path_ApplyAltDrive (00020989) in different code.",
+      "description": "(path), callee-cleaned: copies the prefix at 0009e65e into the buffer 00093228, appends path less a leading drive (a ':' at path[1]) with strcat (00047e00), and returns the buffer; the same statements as ES1GO's Path_ApplyAltDrive (00020989) in different code.",
       "source": "es2_naming.py diff ES1GO 00020989 ES1XGO 000200a4",
       "verified": {
         "bytes": "000200a4+91",
@@ -1471,13 +1493,13 @@
       "type": "function",
       "confidence": "high",
       "name": "Path_InFolder",
-      "description": "(name, folder) in stack order, its arguments removed by this function (RET 8): copies the folder into the buffer 00093248, appends the name with 00047e00 (strcat) and returns the buffer.",
+      "description": "(name, folder) in stack order, its arguments removed by this function (RET 8): copies the folder into the buffer 00093248, appends the name with strcat (00047e00) and returns the buffer.",
       "source": "Herculan/docs/es1/formats/career-log-and-player-mec.md#the-expansions-careers-logs; ES1XGO disassembly at 00020100",
       "verified": {
         "bytes": "00020100+60",
         "sha1": "d49f7bd537eb",
         "scope": "body",
-        "via": "disasm"
+        "via": "both"
       }
     },
     {
@@ -3590,7 +3612,13 @@
       "confidence": "high",
       "name": "WordStack_IsEmpty",
       "description": "(stack), callee-cleaned: whether the int16 count +0 is 0; the same statements as ES1GO's WordStack_IsEmpty (00040c57) in different code.",
-      "source": "Herculan/docs/es1/formats/car-hercs-and-stock.md#the-weapon-stock"
+      "source": "Herculan/docs/es1/formats/car-hercs-and-stock.md#the-weapon-stock",
+      "verified": {
+        "bytes": "0003c6e0+27",
+        "sha1": "398354140d7a",
+        "scope": "body",
+        "via": "both"
+      }
     },
     {
       "address": "0003c724",
@@ -3618,6 +3646,36 @@
       "verified": {
         "bytes": "0003c784+42",
         "sha1": "51a5dd3e63a8",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003dd6c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "SoundManager_LoadDrivers",
+      "description": "(manager, path): ES1GO's SoundManager_LoadDrivers (0004240a) over the expansion's globals (SoundManager_DriversLoaded 0009e9c6, the MIDI handles 0009e9ba and 0009e9be, the digital driver handle 0009e9c2, the error 0009e9ca, the defaults block 0007a124 to 0007a147, which holds the base's values), with these differences. The path goes to SoundManager_LoadBanks (0003e4d0)(manager, path) and to each of the three HMI start calls (0005ab0f twice, 0005bbe6) where the base passes its own string sos\\. A failure to open the [Music] device formats SoundManager::loadDrivers: driver x%04X port x%03X %s (0007a292) with the device 0007a144, the port 0007a140 and the error's text. With the device 0xa008 the melodic and drum banks (+0x13a, +0x146) are not loaded into it. Callees paired with the base's by call order, bodies unread: 00058095, 00055be8, 00051d71 (registering 0003d43c), 0005bd88, 00059df9, 00049c88, 0005ab7c, 0005bd72, 00058162, 0005cf95, 0005c15d, 0005cf72. es2_xref finds one call, from ShellSound_Init (00041490), whose path is sos\\ (0007a87b).",
+      "source": "Herculan/docs/es1/shell/sound.md#the-expansions-manager; ES1XGO decompile at 0003dd6c, diffed against ES1GO 0004240a",
+      "verified": {
+        "bytes": "0003dd6c+1125",
+        "sha1": "1ca190fafa39",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003e4d0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "SoundManager_LoadBanks",
+      "description": "(manager, path): ES1GO's SoundManager_LoadBanks (00042bf9) with each file's name built in a stack buffer: the path copied when it is not null (else the empty string), then strcat (00047e00) of melodic.bnk, drum.bnk or drum32.dig, with no length test; the three files, their reads (VolRStream_GetSize (00046e7a), Mem_New, the stream's slot +0x1c, VolRStream_Close, maybe_MK_FP (00058082)), the far pointers at +0x13a, +0x146 and +0x140 and the answers are the base's. Entered also through the padding byte 0003e4cf.",
+      "source": "Herculan/docs/es1/sound/sound-drivers.md#loading-the-banks; ES1XGO decompile at 0003e4d0, diffed against ES1GO 00042bf9",
+      "verified": {
+        "bytes": "0003e4d0+646",
+        "sha1": "f244e3b5df6a",
         "scope": "body",
         "via": "decompile"
       }
@@ -3703,13 +3761,13 @@
       "type": "function",
       "confidence": "high",
       "name": "ShellSound_Init",
-      "description": "(): ES1GO's ShellSound_Init (00046235) with the expansion's globals (the gate byte Shell_DebugMode (00077c40), the manager 0007a5e4, the driver defaults 0007a130 to 0007a144) and these differences: its assert is src\\system.cpp line 0x183; SoundManager_LoadDrivers's twin 0003dd6c gets a second argument, sos\\ (0007a87b); the memory limit (0003eedc) is -1; SoundManager_SetSampleNames's twin 0003e758 gets the 22 names at ShellSound_Names (0007a758); the click is SoundManager_CreateObject's twin 0003e2e4(manager, 2, 1, 9), into 00077c38, with no load of its sample.",
+      "description": "(): ES1GO's ShellSound_Init (00046235) with the expansion's globals (the gate byte Shell_DebugMode (00077c40), the manager 0007a5e4, the driver defaults 0007a130 to 0007a144) and these differences: its assert is src\\system.cpp line 0x183; SoundManager_LoadDrivers (0003dd6c) gets a second argument, sos\\ (0007a87b); the memory limit (0003eedc) is -1; SoundManager_SetSampleNames's twin 0003e758 gets the 22 names at ShellSound_Names (0007a758); the click is SoundManager_CreateObject's twin 0003e2e4(manager, 2, 1, 9), into 00077c38, with no load of its sample.",
       "source": "Herculan/docs/es1/shell/sound.md#the-expansions-manager; ES1XGO disassembly at 00041490",
       "verified": {
         "bytes": "00041490+551",
         "sha1": "abbdab215ea2",
         "scope": "body",
-        "via": "both"
+        "via": "decompile"
       }
     },
     {
@@ -3908,6 +3966,21 @@
       }
     },
     {
+      "address": "00046e7a",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "VolRStream_GetSize",
+      "description": "(stream): filelength of the handle at +8 when there is one, otherwise the entry size +0x22 when an entry is open (+0xe), else 0; the same statements as ES1DBSIM's VolRStream_GetSize (00056ab8) in different code. The code of ES1GO's VolRStream_GetSize (0004d3ba), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/streams.md#volrstream",
+      "verified": {
+        "bytes": "00046e7a+80",
+        "sha1": "7e7cb0da6f0b",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00047196",
       "binary": "ES1XGO",
       "type": "function",
@@ -3975,6 +4048,21 @@
       "name": "FileRStream_Read",
       "description": "FileRStream vtable slot +0x1c (stream, buffer, count): the same statements as ES1GO's FileRStream_Read (00052d2c), by es2_naming.py diff.",
       "source": "es2_naming.py diff against ES1GO 00052d2c"
+    },
+    {
+      "address": "00047e00",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "strcat",
+      "description": "Symantec C++ runtime `strcat`(destination, source): appends source to destination and returns destination. The code of ES1GO's strcat (0004efb8), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/compiler.md#identification",
+      "verified": {
+        "bytes": "00047e00+65",
+        "sha1": "d81b332a4a5c",
+        "scope": "body",
+        "via": "decompile"
+      }
     },
     {
       "address": "00048370",
@@ -4217,6 +4305,21 @@
       }
     },
     {
+      "address": "00058082",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "medium",
+      "name": "maybe_MK_FP",
+      "description": "Symantec C++ runtime `MK_FP` (selector, offset): returns offset in EAX and the selector zero-extended in EDX. The code of ES1GO's maybe_MK_FP (0005dc9a), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/compiler.md#identification",
+      "verified": {
+        "bytes": "00058082+10",
+        "sha1": "c740651cb58d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0005dcb1",
       "binary": "ES1XGO",
       "type": "function",
@@ -4320,6 +4423,33 @@
       "name": "PilotRankThresholds",
       "description": "int16 list ended by -1: ES1GO's PilotRankThresholds (0007ebd4).",
       "source": "ES1XGO image at 00076a60, operands paired with ES1GO's twins"
+    },
+    {
+      "address": "00077008",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "DUIWindow_Active",
+      "description": "dword: ES1GO's DUIWindow_Active (0007f0d0), the window that takes the input.",
+      "source": "Herculan/docs/es1/shell/menu-input.md#the-mouse; ES1XGO disassembly of ShellMouse_OnLeftPress (0001c6a0)"
+    },
+    {
+      "address": "0007700c",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "DUIWindow_PressedIndex",
+      "description": "int16: ES1GO's DUIWindow_PressedIndex (0007f0d4), the index of the active window's pressed control, -1 for none.",
+      "source": "Herculan/docs/es1/shell/menu-input.md#the-mouse; ES1XGO disassembly of ShellMouse_OnLeftPress (0001c6a0)"
+    },
+    {
+      "address": "00077014",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "DUIWindow_InputReady",
+      "description": "byte: ES1GO's DUIWindow_InputReady (0007f0dc); the mouse callbacks act only while it is set.",
+      "source": "Herculan/docs/es1/shell/menu-input.md#the-mouse; ES1XGO disassembly of ShellMouse_OnLeftPress (0001c6a0)"
     },
     {
       "address": "00077be8",
