@@ -291,7 +291,7 @@ Because `G` varies frame to frame (OUTLAW walk: 150, 240, 170, 240, 80, 380 …)
 
 ### Verification
 
-Predicted run-gait top speed vs. the HUD reading, all Hercs, no fitted parameters:
+Predicted run-gait top speed vs. the HUD reading, every biped HERC in `MECHS.NAM` order, the human chassis first and the Cybrid ones after, no fitted parameters:
 
 | Herc     | rawMax | scale | simMax | walk u/tick | run u/tick | pred km/h | HUD km/h | pred/HUD |
 | -------- | ------ | ----- | ------ | ----------- | ---------- | --------- | -------- | -------- |
@@ -303,9 +303,18 @@ Predicted run-gait top speed vs. the HUD reading, all Hercs, no fitted parameter
 | APOCA    | 200    | 0.497 | 99     | 3.800       | 8.472      | 56.6      | 61.5     | 0.920    |
 | OGRE     | 190    | 0.874 | 166    | 2.775       | 5.375      | 60.2      | 58.4     | 1.030    |
 | MAVERICK | 285    | 0.976 | 278    | 2.862       | 5.025      | 94.3      | 87.7     | 1.076    |
+| MONGOOSE | 230    | 0.851 | 195    | 2.092       | 5.080      | 66.9      | 70.8     | 0.945    |
+| STINGRAY | 250    | 0.851 | 212    | 2.092       | 5.080      | 72.7      | 76.9     | 0.945    |
+| MIRIMAC  | 170    | 1.180 | 200    | 2.025       | 4.140      | 55.9      | 52.3     | 1.069    |
+| RAMSES   | 190    | 1.180 | 224    | 2.025       | 4.140      | 62.6      | 58.4     | 1.071    |
+| ACHILLES | 148    | 1.078 | 159    | 2.200       | 4.460      | 47.9      | 45.5     | 1.051    |
+| HYPERION | 140    | 1.078 | 150    | 2.200       | 4.460      | 45.2      | 43.1     | 1.049    |
+| DIABLO   | 160    | 0.976 | 156    | 2.000       | 4.580      | 48.2      | 49.2     | 0.980    |
+| HEADHUNT | 150    | 0.935 | 140    | 2.092       | 4.660      | 44.0      | 46.1     | 0.954    |
 | SCARAB   | 180    | 1.070 | 192    | 1.833       | 3.840      | 49.8      | 55.4     | 0.899    |
+| CERBERUS | 150    | 1.028 | 154    | 2.350       | 4.640      | 48.2      | 46.1     | 1.045    |
 
-Full 18-Herc run: all within 0.899–1.076, mean ≈ 1.00. Four independent quantities must be correct for this to hold — root-motion model, the 3.125 tick constant, the load-time rescale, and the 166.667 units/m world scale. APOCA is the tightest constraint: stride 8.472 u/tick (largest) against scale 0.497 (smallest); without the rescale it is 2× wrong.
+All 18 within 0.899–1.076, mean 1.01. Three sets of chassis carry frame-for-frame the same walk and run root motion — MONGOOSE and STINGRAY with OUTLAW, MIRIMAC and RAMSES with TOMAHAWK, ACHILLES and HYPERION with SAMSON — so within a set only the speed and the stride calibration differ. Four independent quantities must be correct for this to hold — root-motion model, the 3.125 tick constant, the load-time rescale, and the 166.667 units/m world scale. APOCA is the tightest constraint: stride 8.472 u/tick (largest) against scale 0.497 (smallest); without the rescale it is 2× wrong.
 
 ### Turn-in-place
 

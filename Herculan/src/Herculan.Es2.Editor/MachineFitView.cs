@@ -16,6 +16,8 @@ namespace Herculan.Es2.Editor;
 /// layout lets them take, a Cybrid's what retail missions fit on them or, under Unrestricted, any HERC weapon
 /// (<see cref="MachineFitter.WeaponsFor"/>). A hardpoint that offers nothing is drawn disabled with the reason. The chassis's
 /// loadout presets are chosen under the chassis and saved and deleted under the hardpoints (<see cref="LoadoutPresetView"/>).
+/// While the pointer is over a hardpoint's row, or its weapon list is open, the 3D view marks where that hardpoint is on the
+/// HERC (<see cref="HardpointHighlight"/>).
 /// </summary>
 internal sealed class MachineFitView {
 	// In pixels on a 100% display (ScaledImGui.Scaled).
@@ -24,10 +26,15 @@ internal sealed class MachineFitView {
 
 	private readonly MachineFitter _fitter;
 	private readonly LoadoutPresetView _presets;
+	private readonly HardpointHighlight _highlight;
 
-	public MachineFitView(MachineFitter fitter, LoadoutPresetView presets) {
+	/// <param name="fitter">Edits the fits.</param>
+	/// <param name="presets">The loadout preset choice each fit offers.</param>
+	/// <param name="highlight">Where the hardpoint the pointer is over is marked in the 3D view.</param>
+	public MachineFitView(MachineFitter fitter, LoadoutPresetView presets, HardpointHighlight highlight) {
 		_fitter = fitter;
 		_presets = presets;
+		_highlight = highlight;
 	}
 
 	private bool Unrestricted => _fitter.CybridUnrestricted;
@@ -102,28 +109,39 @@ internal sealed class MachineFitView {
 	public static string ChassisName(int chassis) => HercLUT.GetById((short)chassis)?.Name ?? $"type {chassis}";
 
 	// One hardpoint: the weapons it offers, and for a launcher the guidance kinds. A Cybrid's weapon the hardpoint does not
-	// offer, under Vanilla one no retail mission fits there, is listed first, marked, as the current choice.
+	// offer is listed first as the current choice, marked with why: under Vanilla that no retail mission fits it there, under
+	// Unrestricted CybridWeapons.WhyNotOffered. The pointer over
+	// the row, a disabled one included, or either of its lists open marks the hardpoint in the 3D view.
 	private void DrawMount(short guid, int chassis, int mount, short weapon, short guidance, bool fixedWeapon, bool cybrid,
 			MsnRecordId? option) {
 		ImGui.PushID(mount);
+		ImGui.BeginGroup();
+		bool open = false;
 		ImGui.AlignTextToFramePadding();
 		ImGui.Text($"{Hardpoint(mount)}:");
 		ImGui.SameLine();
 		ImGui.SetNextItemWidth(ScaledImGui.Scaled(WeaponWidth));
 		var options = _fitter.WeaponsFor(chassis, mount).ToList();
-		bool foreign = cybrid && !fixedWeapon && !options.Contains(weapon);
-		string marker = Unrestricted ? " (not offered here)" : " (not from a retail mission)";
-		string current = foreign ? WeaponName(weapon) + marker : WeaponName(weapon);
+		// A slot the record leaves unset (-1) holds no weapon, as None (0) does, so it is not a foreign weapon and None shows
+		// as its choice; it stays -1 until another choice is picked.
+		short held = weapon < 0 ? (short)0 : weapon;
+		bool foreign = cybrid && !fixedWeapon && !options.Contains(held);
+		string current = WeaponName(weapon);
+		if (foreign) {
+			current += $" ({(Unrestricted ? _fitter.WhyNotOfferedUnrestricted(chassis, held) : "not from a retail mission")})";
+		}
+
 		// A hardpoint whose only offer is what it holds, such as one retail missions always leave empty, has no choice to make.
-		bool onlyChoice = !foreign && options.All(choice => choice == weapon);
+		bool onlyChoice = !foreign && options.All(choice => choice == held);
 		ImGui.BeginDisabled(fixedWeapon || onlyChoice);
 		if (EditorText.BeginCombo("##weapon", current)) {
+			open = true;
 			if (foreign) {
 				ImGui.Selectable(current, true);
 			}
 
 			foreach (int choice in options) {
-				if (ImGui.Selectable(WeaponName(choice), choice == weapon) && choice != weapon) {
+				if (ImGui.Selectable(WeaponName(choice), choice == held) && choice != held) {
 					_fitter.RequestWeapon(guid, mount, choice, option);
 				}
 			}
@@ -136,6 +154,7 @@ internal sealed class MachineFitView {
 			ImGui.SameLine();
 			ImGui.SetNextItemWidth(ScaledImGui.Scaled(GuidanceWidth));
 			if (EditorText.BeginCombo("##guidance", GuidanceName(guidance))) {
+				open = true;
 				foreach (int kind in ShellWeaponsScreen.GuidanceKinds) {
 					if (ImGui.Selectable(GuidanceName(kind), kind == guidance) && kind != guidance) {
 						_fitter.RequestGuidance(guid, mount, kind, option);
@@ -144,6 +163,11 @@ internal sealed class MachineFitView {
 
 				ImGui.EndCombo();
 			}
+		}
+
+		ImGui.EndGroup();
+		if (open || ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled)) {
+			_highlight.Point(guid, chassis, mount);
 		}
 
 		ImGui.PopID();

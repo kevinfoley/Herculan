@@ -20,7 +20,7 @@ namespace Herculan.Engine.Menus;
 /// <para>The bar's items, in order (<see cref="Items"/>):</para>
 /// <list type="bullet">
 /// <item>"Game", a menu over the shell only (<see cref="GameMenu"/>).</item>
-/// <item>Debug and Mission Scripting, over a mission only and only under <c>--developer</c>.</item>
+/// <item>Debug, Developer Map and Mission Scripting, over a mission only and only under <c>--developer</c>.</item>
 /// <item>Settings, Controller, Keys and Tweaks. A host greys any of these by passing none.</item>
 /// <item>Accessibility.</item>
 /// <item>Editor, which leaves the shell for the mission editor, and is greyed over a mission.</item>
@@ -28,7 +28,7 @@ namespace Herculan.Engine.Menus;
 /// <item>About.</item>
 /// </list>
 ///
-/// <para>The game's own panels (Debug, Mission Scripting, Settings, Controller, Custom Missions) come in as
+/// <para>The game's own panels (Debug, Developer Map, Mission Scripting, Settings, Controller, Custom Missions) come in as
 /// <see cref="IMenuBarPanel"/>s. The bar also owns the first start's <see cref="WelcomeDialog"/>, the
 /// <see cref="UpdateDialog"/> and the <see cref="ErrorDialog"/>, which the shell raises without the bar, and a notice
 /// shown while the on-line manual opens.</para>
@@ -41,6 +41,7 @@ public sealed class HostMenuBar : IEscapeMenu {
 	private readonly LocalizationTable _localization;
 	private readonly IMenuBarPanel? _debug;
 	private readonly IMenuBarPanel? _scripting;
+	private readonly IMenuBarPanel? _developerMap;
 	private readonly Action? _openEditor;
 	private readonly IDrawnMenuBarPanel? _customMissions;
 	private readonly Func<bool>? _manualOpening;
@@ -64,11 +65,13 @@ public sealed class HostMenuBar : IEscapeMenu {
 	/// <param name="accessibilitySettings">The settings the Accessibility window offers (<see cref="AccessibilityMenu"/>), or null for all.</param>
 	/// <param name="manualOpening">Whether the on-line manual is being opened, which the bar shows a notice for, or null for a bar without the notice.</param>
 	/// <param name="game">The "Game" menu, or null for a bar without it.</param>
+	/// <param name="developerMap">The Developer Map screen, which the host draws as it does the Debug panel, or null for no item.</param>
 	public HostMenuBar(LocalizationTable localization, KeyList? keys, TweaksMenu? tweaks, IDrawnMenuBarPanel? settings,
 			IDrawnMenuBarPanel? controller, IMenuBarPanel? debug = null, Action? openEditor = null, IMenuBarPanel? scripting = null,
 			IDrawnMenuBarPanel? customMissions = null, IReadOnlyCollection<A11ySettingDefinition<bool>>? accessibilitySettings = null,
-			Func<bool>? manualOpening = null, GameMenu? game = null) {
+			Func<bool>? manualOpening = null, GameMenu? game = null, IMenuBarPanel? developerMap = null) {
 		_localization = localization;
+		_developerMap = developerMap;
 		_openEditor = openEditor;
 		_customMissions = customMissions;
 		_manualOpening = manualOpening;
@@ -115,7 +118,7 @@ public sealed class HostMenuBar : IEscapeMenu {
 	public bool PanelOpen => Tweaks?.IsOpen == true || Settings?.IsOpen == true || Controller?.IsOpen == true || Keys?.IsOpen == true
 		|| Accessibility.IsOpen || About.IsOpen
 		|| Welcome.IsOpen || Update.IsOpen || Error.IsOpen || _debug?.IsOpen == true || _scripting?.IsOpen == true
-		|| _customMissions?.IsOpen == true;
+		|| _developerMap?.IsOpen == true || _customMissions?.IsOpen == true;
 
 	/// <summary>Whether the bar or one of its panels is up.</summary>
 	public bool Up => Visible || PanelOpen;
@@ -174,6 +177,10 @@ public sealed class HostMenuBar : IEscapeMenu {
 			yield return ("menu.debug", true, _debug.Open, null);
 		}
 
+		if (_developerMap != null) {
+			yield return ("menu.developer_map", true, _developerMap.Open, null);
+		}
+
 		if (_scripting != null) {
 			yield return ("menu.mission_scripting", true, _scripting.Open, null);
 		}
@@ -224,6 +231,7 @@ public sealed class HostMenuBar : IEscapeMenu {
 		if (PanelOpen) {
 			_debug?.BackOut();
 			_scripting?.BackOut();
+			_developerMap?.BackOut();
 			if (Tweaks?.IsOpen == true) {
 				Tweaks.BackOut();
 			}
@@ -254,8 +262,8 @@ public sealed class HostMenuBar : IEscapeMenu {
 	}
 
 	/// <summary>
-	/// Draws the bar, when it is up, and its open panels, except the Debug panel and the Mission Scripting window, which
-	/// the host draws itself since they need the host's state. <see cref="PanelCentring"/> watches whether the window is
+	/// Draws the bar, when it is up, and its open panels, except the Debug panel, the Developer Map and the Mission
+	/// Scripting window, which the host draws itself since they need the host's state. <see cref="PanelCentring"/> watches whether the window is
 	/// full screen. Call once per frame inside the ImGui frame.
 	/// </summary>
 	/// <param name="owner">The native window a folder picker belongs to.</param>

@@ -50,6 +50,12 @@ public sealed class SimulationStepper {
 	public event Action? Ticked;
 
 	/// <summary>
+	/// How many simulated seconds a live frame's second runs: 1 for real time, 0 to hold the simulation while frames go
+	/// on. The developer map sets it. This engine's own; a replay ignores it and ticks on the tape's frames.
+	/// </summary>
+	public double TimeScale { get; set; } = 1;
+
+	/// <summary>
 	/// The top of a host frame, before any handler reads input: a replay's next frame goes in, when it is due,
 	/// so the handlers read its keystrokes and pointer exactly as they would a player's; and a recording's
 	/// keystrokes are read at the same moment the handlers will read them.
@@ -104,7 +110,9 @@ public sealed class SimulationStepper {
 			ticked = true;
 		} else {
 			if (!frozen) {
-				_tickAccumulator = Math.Min(_tickAccumulator + deltaSeconds, MaxAccumulatedSeconds);
+				// The stall clamp scales with the time scale, so a frame at 10x still runs its full share of ticks.
+				_tickAccumulator = Math.Min(_tickAccumulator + deltaSeconds * TimeScale,
+					MaxAccumulatedSeconds * Math.Max(TimeScale, 1));
 			}
 			while (!frozen && _tickAccumulator >= SecondsPerTick) {
 				_tickAccumulator -= SecondsPerTick;

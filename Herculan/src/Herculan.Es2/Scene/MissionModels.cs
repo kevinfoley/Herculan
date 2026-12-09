@@ -128,7 +128,7 @@ public sealed class MissionModels {
 	/// <see cref="Sim.WeaponMount.ModelShapeIndex"/> and holding one entry per cell of the shape's
 	/// muzzle-flash flipbook — see <see cref="SceneModelLibrary.MechWeapon"/>. A mount draws the cell
 	/// its own <see cref="Sim.WeaponMount.FlashCell"/> names, at
-	/// <see cref="Sim.WeaponMount.ModelFrame"/>.
+	/// <see cref="Sim.WeaponMount.ModelFrame(MechObject)"/>.
 	/// </summary>
 	public IReadOnlyDictionary<int, IReadOnlyList<SceneModel>> MechWeapons { get; }
 

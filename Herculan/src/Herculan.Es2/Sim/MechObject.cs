@@ -158,6 +158,12 @@ public sealed partial class MechObject : SimObject {
 	public MechLoadout Loadout { get; }
 
 	/// <summary>
+	/// The chassis' hardpoint list, <c>gl\&lt;NAME&gt;.GL</c>, which <see cref="Weapons"/> was built from; null when the install
+	/// has none. It lists every hardpoint, the ones the fit leaves empty included.
+	/// </summary>
+	public GunLayout? Hardpoints => _hardpoints;
+
+	/// <summary>
 	/// This machine's locomotion thread, the first of the three and the only one that ever plays.
 	/// Null when it has no animation.
 	/// </summary>

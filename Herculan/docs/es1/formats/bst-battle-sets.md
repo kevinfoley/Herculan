@@ -79,6 +79,8 @@ The install is laid out for more battle sets than it holds: `eng\watext.bin`'s l
 
 `TEST_BTL.DAT` is `BTLSET_1.DAT` but for three campaigns: 0 is `C0_0A`; 1 opens with `C1_60` where `BTLSET_1`'s opens with `C1_00`; 2 is `C2_00` alone; and 7 is `C7_0A` to `C7_7A`.
 
+`ZONES.VOL`'s entry timestamps ([the per-entry prefix](../../retail/formats/vol-archive.md#the-per-entry-prefix--fixed-9-bytes)) put `BTLSET_1.DAT` and `BTLSET_2.DAT` at 1994-08-05, `TEST_BTL.DAT` at 1994-08-26, and `BTLSET_0.DAT` and `ANY_MSN.DAT` at 1994-10-14, so the stand-ins are an earlier battle set than the one a career plays, from before its `any_msn.dat` positions. 74 of the 77 `.MSN` files are stamped 1994-10-25, `C6_0A` to `C6_7A` among them; `B0_C1_20.MSN` and `B0_C1_30.MSN` are stamped 1994-07-26 and `B0_C0_4B.MSN` 1994-10-08.
+
 All 38 of `ZONES.VOL`'s `any_msn.dat` names are in `BTLSET_0.DAT`. Every mission a list names is in `ZONES.VOL`; of its 77 missions, `B0_C0_4B`, `B0_C1_20`, `B0_C1_30`, `SM_ESC50` and `SM_RCN03` are named by no battle set or list.
 
 ## A career's missions

@@ -129,6 +129,9 @@ public sealed partial class WeaponMount {
 	/// </summary>
 	public int MountIndex { get; }
 
+	/// <summary>The model part this hardpoint hangs from, the <c>.GL</c> record's bone, in the <c>.DTS</c> part id space.</summary>
+	public int BoneId => _hardpoint.BoneId;
+
 	/// <summary>
 	/// Which cockpit weapon row this mount owns — the <c>.GL</c> record's own byte at <c>+7</c>,
 	/// which the mount hands to the gauge factory as a <c>.GAU</c> weapon-slot index. Row <c>n</c>
@@ -363,8 +366,15 @@ public sealed partial class WeaponMount {
 	/// weapon hangs at its hardpoint's mount point; the template's own muzzle triple is the length
 	/// of the barrel from there, and only the shot travels it.</para>
 	/// </summary>
-	public Transform3 ModelFrame(MechObject owner) {
-		var bone = owner.PartTransform(_hardpoint.BoneId);
+	/// <param name="owner">The machine this mount is fitted to, posed as it stands.</param>
+	public Transform3 ModelFrame(MechObject owner) => ModelFrame(owner.PartTransform(BoneId));
+
+	/// <summary>
+	/// Where this mount's weapon model stands for a given frame of its hardpoint's bone: that frame, with the hardpoint's
+	/// mount point in the translation. <see cref="ModelFrame(MechObject)"/> passes the bone as the machine is posed now.
+	/// </summary>
+	/// <param name="bone">The bone's shape-to-world frame.</param>
+	public Transform3 ModelFrame(Transform3 bone) {
 		var offset = MountPointOffset;
 		var origin = bone.TransformPoint(offset.X, offset.Y, offset.Z);
 
@@ -423,7 +433,7 @@ public sealed partial class WeaponMount {
 	/// is ever nonzero.</para>
 	///
 	/// <para>This is the offset the base mount constructor bakes into its private copy of the weapon
-	/// model (<c>Shape_TranslatePointLists</c>, <c>0040dd4c</c>), which is why <see cref="ModelFrame"/> reads it rather than
+	/// model (<c>Shape_TranslatePointLists</c>, <c>0040dd4c</c>), which is why <see cref="ModelFrame(MechObject)"/> reads it rather than
 	/// <see cref="MuzzleOffset"/>: putting the model at the muzzle stands it a barrel's length
 	/// clear of the chassis.</para>
 	/// </summary>

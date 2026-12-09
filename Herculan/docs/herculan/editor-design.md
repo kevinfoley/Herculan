@@ -94,6 +94,12 @@ How many members a group can take comes from how DBSIM spreads and leads them:
 
 DBSIM holds 100 HERCs, 50 flyers, and 140 structures and ground vehicles together, the sizes of its fixed roster arrays ([Positions](#positions)). The editor counts them as it counts every budget ([Budgets](editor-manual.md#budgets)): every GUID of the roster's row whatever its condition, since it does not resolve which records a load keeps, plus a HERC slot per squad position, which `player.mec` fills.
 
+### Hardpoints
+
+The scene draws a HERC with the weapons its fit hangs on it, as DBSIM does: each mount's weapon shape at rest, at its hardpoint, and nothing at an empty or invisibly-mounted hardpoint ([`../retail/rendering/mech-shape-drawing.md`](../retail/rendering/mech-shape-drawing.md#hardpoint-attachment-slots-are-overwritten-every-frame)). A fit or chassis edit, a move and a drag from the Toolbox redraw them with the HERC. The HERC and its guns stand at the rest pose, the default transforms of the chassis' animation list, every detail part at its finest level (the editor's choice: DBSIM poses a HERC by its walk cycle and picks a level by distance).
+
+A HERC's hardpoints are numbered from 1 by fit slot, the order of its fit's weapon and guidance arrays, as the shell's repair screen numbers its mounts ([`../retail/shell/weapons-and-repair.md`](../retail/shell/weapons-and-repair.md#a-row-is-four-text-columns)). While the pointer is over a hardpoint's row, or its weapon list is shown, the scene marks where that hardpoint is on the HERC (the editor's choice). The mark is the mount point of each `.GL` record that draws from the slot, an invisibly-mounted one included, at the rest pose ([`../retail/formats/gun-layout-gl.md`](../retail/formats/gun-layout-gl.md#record)). A gun's model hangs to one side of that point by a distance its weapon sets, so the mark is the same whatever is fitted there.
+
 ### A Cybrid's weapons
 
 No retail file says which weapons a Cybrid's hardpoints can take: the weapons screen fits only the player's chassis, and each mission fits its Cybrids in its own records. So the Editor Settings' "Cybrid Loadouts" picks what the hardpoints offer (the user's choice):
@@ -101,7 +107,7 @@ No retail file says which weapons a Cybrid's hardpoints can take: the weapons sc
 - **Vanilla**, the default, offers on each hardpoint the weapons the install's retail missions fit in that slot of that chassis, read from the archives as they shipped, templates included and no condition tested. A record that picks from a random table carries no fit of its own, so each retail fit counts once. A hardpoint no retail record fits, such as MIRIMAC's sixth, is read-only.
 - **Unrestricted** offers the weapons screen's whole list on every chassis but PITBULL, which alone is offered BEMP, BPBW and BMSL: retail fits BEMP and BMSL on PITBULL alone, and BPBW on no record.
 
-A Cybrid's hardpoints are numbered from 1 by fit slot, as the squad's are (the editor's choice, since no retail screen shows a Cybrid's). A weapon chosen takes the ammunition type retail records carry with it in that slot most often, the lowest on a tie (the editor's choice): the filler 5 for every weapon that takes no guidance but BMSL, and for a missile rack its usual guidance, so DIABLO's MSL10 takes the filler 5, which DBSIM reads as SARH ([`../retail/simulation/weapon-mounts.md`](../retail/simulation/weapon-mounts.md#the-join--mechloadout_constructweaponmounts-0040fff8)).
+A Cybrid's hardpoints are numbered as a Human chassis's are ([Hardpoints](#hardpoints)), the editor's choice, since no retail screen shows a Cybrid's. A weapon chosen takes the ammunition type retail records carry with it in that slot most often, the lowest on a tie (the editor's choice): the filler 5 for every weapon that takes no guidance but BMSL, and for a missile rack its usual guidance, so DIABLO's MSL10 takes the filler 5, which DBSIM reads as SARH ([`../retail/simulation/weapon-mounts.md`](../retail/simulation/weapon-mounts.md#the-join--mechloadout_constructweaponmounts-0040fff8)).
 
 ### Deleting
 

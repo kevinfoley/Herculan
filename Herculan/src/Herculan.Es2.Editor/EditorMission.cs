@@ -95,7 +95,8 @@ internal sealed class EditorMission {
 			new TerrainView(Terrain, new TerrainImageForm("Replace terrain from", pictures), pictures, () => Name));
 		var catalog = new UnitTypeCatalog(content);
 		Properties = new PropertiesPanel(sceneIndex, Selection, source, Mover, Sides, Deleter, Members,
-			new SquadMachinePanel(Fitter, Squad, squad, Presets), new RosterFitView(Fitter, Types, TableEditor, catalog, Presets),
+			new SquadMachinePanel(Fitter, Squad, squad, Presets, Hardpoints),
+			new RosterFitView(Fitter, Types, TableEditor, catalog, Presets, Hardpoints),
 			Routes, Placing, Areas, AreaPlacing, Orders, Objectives, Actions, Timers, Conditions, Presence, TableEditor,
 			StartingConditions, RadarSettings, Headings, randomTables, new TriggerMessages(content), Names, catalog, tables.Bases, Types, Fitter, Placer, Hercs, Flyers,
 			Pads, Formations, GroupDeleter, targetHandling);
@@ -222,6 +223,9 @@ internal sealed class EditorMission {
 
 	/// <summary>The loadout preset choice of a HERC's view, and its prompts, which take the keyboard while one is up.</summary>
 	public LoadoutPresetView Presets { get; }
+
+	/// <summary>The mark in the 3D view of the hardpoint the pointer is over in a HERC's view.</summary>
+	public HardpointHighlight Hardpoints { get; } = new();
 
 	/// <summary>Changes the types of flyers, structures and ground vehicles in <see cref="Source"/>, as steps of <see cref="History"/>.</summary>
 	public RosterTypeEditor Types { get; }

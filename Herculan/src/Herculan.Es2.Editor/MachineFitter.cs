@@ -146,6 +146,9 @@ internal sealed class MachineFitter {
 	/// <inheritdoc cref="CybridWeapons.UnrestrictedOffer"/>
 	public IEnumerable<int> UnrestrictedWeaponsFor(int chassis) => _cybrid.UnrestrictedOffer(chassis).Select(weapon => (int)weapon);
 
+	/// <inheritdoc cref="CybridWeapons.WhyNotOffered"/>
+	public string WhyNotOfferedUnrestricted(int chassis, short weapon) => _cybrid.WhyNotOffered(chassis, weapon);
+
 	/// <summary>
 	/// The template of the option the layout shows a herc with that its type, or a
 	/// weapon or an ammunition type of a mount the view edits, is copied from (<see cref="RosterFit.PickedTemplate"/>); null

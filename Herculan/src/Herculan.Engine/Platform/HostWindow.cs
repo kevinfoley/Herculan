@@ -19,6 +19,10 @@ namespace Herculan.Engine.Platform;
 /// the stages of a load.</para>
 /// </summary>
 public sealed class HostWindow : IDisposable {
+	// The GLFW the window runs on, got once. Each GetApi searches for the native library and loads it again, allocating
+	// as it goes, and ContentScale is read every frame.
+	private static readonly Lazy<Glfw> GlfwApi = new(Glfw.GetApi);
+
 	private readonly IWindow _window;
 	private GL? _gl;
 	private bool _opened;
@@ -110,7 +114,7 @@ public sealed class HostWindow : IDisposable {
 				return 1f;
 			}
 
-			var glfw = Glfw.GetApi();
+			var glfw = GlfwApi.Value;
 			var monitor = MonitorUnderWindow(glfw, (WindowHandle*)native);
 			if (monitor == null) {
 				return 1f;
@@ -136,7 +140,7 @@ public sealed class HostWindow : IDisposable {
 
 	/// <summary>Whether the window has the keyboard focus. True on a backend other than GLFW.</summary>
 	public unsafe bool IsFocused => _window.Native?.Glfw is not { } native
-		|| Glfw.GetApi().GetWindowAttrib((WindowHandle*)native, WindowAttributeGetter.Focused);
+		|| GlfwApi.Value.GetWindowAttrib((WindowHandle*)native, WindowAttributeGetter.Focused);
 
 	/// <summary>The underlying view, for integrations that need it directly, such as ImGui's <c>ImGuiController</c>.</summary>
 	public IView View => _window;
@@ -168,7 +172,7 @@ public sealed class HostWindow : IDisposable {
 			return;
 		}
 
-		var glfw = Glfw.GetApi();
+		var glfw = GlfwApi.Value;
 		var handle = (WindowHandle*)native;
 
 		if (!FullScreen) {
@@ -222,7 +226,7 @@ public sealed class HostWindow : IDisposable {
 	/// <summary>Minimizes the window to the taskbar. Does nothing on a backend other than GLFW.</summary>
 	public unsafe void Minimize() {
 		if (_window.Native?.Glfw is { } native) {
-			Glfw.GetApi().IconifyWindow((WindowHandle*)native);
+			GlfwApi.Value.IconifyWindow((WindowHandle*)native);
 		}
 	}
 
@@ -235,7 +239,7 @@ public sealed class HostWindow : IDisposable {
 			return;
 		}
 
-		var glfw = Glfw.GetApi();
+		var glfw = GlfwApi.Value;
 		var handle = (WindowHandle*)native;
 		if (glfw.GetWindowAttrib(handle, WindowAttributeGetter.Iconified)) {
 			glfw.RestoreWindow(handle);
@@ -409,7 +413,7 @@ public sealed class HostWindow : IDisposable {
 	/// or of the primary monitor with no context current; null when GLFW knows no monitor.
 	/// </summary>
 	public static unsafe int? CurrentMonitorHeight() {
-		var glfw = Glfw.GetApi();
+		var glfw = GlfwApi.Value;
 		var context = glfw.GetCurrentContext();
 		var monitor = context != null ? MonitorUnderWindow(glfw, context) : glfw.GetPrimaryMonitor();
 		if (monitor == null) {
@@ -450,7 +454,7 @@ public sealed class HostWindow : IDisposable {
 			return;
 		}
 
-		var glfw = Glfw.GetApi();
+		var glfw = GlfwApi.Value;
 		var handle = (WindowHandle*)native;
 		var monitor = MonitorUnderWindow(glfw, handle);
 		if (monitor == null) {
@@ -486,7 +490,7 @@ public sealed class HostWindow : IDisposable {
 			return;
 		}
 
-		var glfw = Glfw.GetApi();
+		var glfw = GlfwApi.Value;
 		var monitors = glfw.GetMonitors(out int count);
 		for (int i = 0; i < count; i++) {
 			glfw.GetMonitorWorkarea(monitors[i], out int x, out int y, out int width, out int height);
@@ -572,7 +576,7 @@ public sealed class HostWindow : IDisposable {
 	// callback only raises Closing, and its IsClosing, which the turn loop reads next, is that flag.
 	private unsafe void RefuseClose() {
 		if (_window.Native?.Glfw is { } native) {
-			Glfw.GetApi().SetWindowShouldClose((WindowHandle*)native, false);
+			GlfwApi.Value.SetWindowShouldClose((WindowHandle*)native, false);
 		}
 	}
 
@@ -583,7 +587,7 @@ public sealed class HostWindow : IDisposable {
 			return (_window.WindowState == WindowState.Maximized, _window.WindowState == WindowState.Minimized);
 		}
 
-		var glfw = Glfw.GetApi();
+		var glfw = GlfwApi.Value;
 		var handle = (WindowHandle*)native;
 		return (glfw.GetWindowAttrib(handle, WindowAttributeGetter.Maximized),
 			glfw.GetWindowAttrib(handle, WindowAttributeGetter.Iconified));

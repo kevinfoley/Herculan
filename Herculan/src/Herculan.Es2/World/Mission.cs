@@ -132,6 +132,11 @@ public enum MissionSide {
 /// every member. Null for anything else, and for a mech whose roster record names its own point,
 /// which the scene settles on the ground under that point.
 /// </param>
+/// <param name="MemberIndex">
+/// The member slot its group's record claims it at, 0 to 19: its position among the record's member refs, or for a
+/// <c>player.mec</c> entry its entry index. A group's members are attached in this order, so slot 0 leads
+/// (docs/retail/formats/script-dat.md#placement--the-actual-rule). -1 for an object placed outside a mission record.
+/// </param>
 public sealed record MissionPlacement(
 	MissionUnitKind Kind,
 	int TypeIndex,
@@ -154,7 +159,8 @@ public sealed record MissionPlacement(
 	short StartingCondition = 100,
 	OutOfActionReport? OutOfActionReport = null,
 	SquadCondition? SquadCondition = null,
-	Vec3i? GroundPoint = null) {
+	Vec3i? GroundPoint = null,
+	int MemberIndex = -1) {
 
 	/// <summary>
 	/// The condition a machine the mission says nothing about starts in — full health, and the
