@@ -23,7 +23,7 @@ ES1's shell keeps its menu text, file names and spoken-message text in `.BIN` st
 | `G0_TEXT.BIN` | 55 |
 | `T1_TEXT.BIN` | 41 |
 
-The expansion's `PSHELL2.VOL` adds `C4_TEXT.BIN`, `D4_TEXT.BIN` and `G1_TEXT.BIN` under `eng\`, `fre\` and `ger\` ([the expansion](bst-battle-sets.md#the-expansion)). Each is this layout but `fre\D4_TEXT.BIN`, which has no version word: it is the plain table, 8 lines in 450 bytes. Read as this layout, its version would be its count's low word, 8, which leaves no box ([the load](#the-load); [Open](#open)).
+The expansion's `PSHELL2.VOL` adds `C4_TEXT.BIN`, `D4_TEXT.BIN` and `G1_TEXT.BIN` under `eng\`, `fre\` and `ger\` ([the expansion](bst-battle-sets.md#the-expansion)). Each is this layout but `fre\D4_TEXT.BIN`, which has no version word: it is the plain table, 8 lines in 450 bytes. The expansion's `Dialog_LoadFromFile` (`ES1XGO 00019580`) is the base's ([the load](#the-load)), so it reads that file's count's low word, 8, as the version and builds no box: in French, kind 4, the debriefing line of a career mission in battle set 1's campaigns 1 and 2 ([the expansion's message box](../shell/message-box.md#the-expansions-message-box)), shows no text and no face.
 
 ### The load
 
@@ -57,4 +57,3 @@ Where the box stands by the backdrop, and how it is laid out, drawn and paged, i
 ## Open
 
 - **Open:** whether every line of a file is reachable: the line numbers of [the kinds](../shell/message-box.md#the-kinds) against each file's count.
-- **Open:** how the expansion's `GO.EXE` reads its dialog text files, `fre\D4_TEXT.BIN`'s missing version word among them ([the dialog text files](#the-dialog-text-files)): its loader is unread.

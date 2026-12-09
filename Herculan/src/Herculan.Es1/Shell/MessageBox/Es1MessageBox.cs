@@ -500,6 +500,10 @@ public sealed class Es1MessageBox {
 	/// while the input's key word and first button are 0 and <i>up</i> is set: a frame shown, the talking head ticked, the
 	/// scripts run (<c>Ttm_RunAll</c>), the box drawn and the input read again; then the answer. A pass with no input block
 	/// yet reads as no key and no button here, an engine guard.
+	/// <para>The expansion's <c>MessageBox_Run</c> (<c>ES1XGO 00035510</c>) then tests the block the loop ended on, and when
+	/// its key word or first button is set reads the input again until one read holds neither, so the key or click that
+	/// answered the box is let go before the shell goes on. Retail reads with no wait between; the reads here stand at
+	/// a next host frame (<see cref="Es1ShellWait.NextHostFrame"/>) after each read that still holds one.</para>
 	/// </summary>
 	/// <param name="input"><c>Shell_InputBlock</c>, which the frame loop's step 2 read.</param>
 	/// <param name="presentFrame"><c>Shell_PresentFrame</c>.</param>
@@ -536,6 +540,18 @@ public sealed class Es1MessageBox {
 		foreach (var wait in Answer(input, presentFrame, pollDeviceBlock)) {
 			yield return wait;
 		}
+
+		if (!_data.Build.IsExpansion || input == null) {
+			yield break;
+		}
+
+		// ES1XGO 00035581-0003559e.
+		while (input.CommandWord != 0 || input.MouseButtons[0] != 0) {
+			input = pollDeviceBlock();
+			if (input.CommandWord != 0 || input.MouseButtons[0] != 0) {
+				yield return Es1ShellWait.NextHostFrame;
+			}
+		}
 	}
 
 	/// <summary>
@@ -545,6 +561,7 @@ public sealed class Es1MessageBox {
 	/// (<see cref="SetBackdropScriptsMode"/>), then as for the kinds 0, 1, 3, 4 and any kind not named below: the pending message's
 	/// code set to 0 and its target to the kind's next screen, the index and value left as
 	/// <see cref="Es1ShellScreens.HandleMessage"/> left them; the box closed (<see cref="Close"/>); and the cursor drawn.
+	/// The expansion's <c>MessageBox_Answer</c> (<c>ES1XGO 000355a8</c>) does not draw the cursor there.
 	/// </summary>
 	private IEnumerable<Es1ShellWait> Answer(Es1LiveBlock? input, Func<IEnumerable<Es1ShellWait>> presentFrame,
 			Func<Es1LiveBlock> pollDeviceBlock) {
@@ -575,7 +592,9 @@ public sealed class Es1MessageBox {
 		}
 
 		// The raster slot 00086628, VGA_8's slot 30, draws the cursor.
-		_dialog.Display.Cursor.Show();
+		if (!_data.Build.IsExpansion) {
+			_dialog.Display.Cursor.Show();
+		}
 	}
 
 	/// <summary>

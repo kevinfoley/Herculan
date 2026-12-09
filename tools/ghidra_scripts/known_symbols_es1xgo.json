@@ -362,6 +362,21 @@
       }
     },
     {
+      "address": "0001329c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "NoOp_Void",
+      "description": "(): returns at once (PUSH EBP; MOV EBP,ESP; POP EBP; RET). ES1GO's NoOp_Void (00012bde) in the expansion's frame prologue. es2_xref finds six calls: one from 000135b0, three from 00013a04 and two from MessageBox_Run (00035510), where the base's six are one from Shell_Main and three from Anm_Play (000132d8) and two from MessageBox_Run.",
+      "source": "ES1XGO disassembly at 0001329c; es2_xref.py --binary ES1XGO 0001329c",
+      "verified": {
+        "bytes": "0001329c+5",
+        "sha1": "74c0a4a36986",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
       "address": "000132ac",
       "binary": "ES1XGO",
       "type": "function",
@@ -1041,6 +1056,21 @@
       "verified": {
         "bytes": "000191a9+206",
         "sha1": "618dff744f3c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00019580",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Dialog_LoadFromFile",
+      "description": "(dialog, a, b, path), callee-cleaned: ES1GO's Dialog_LoadFromFile (00018c36), the same statements: deletes the dialog's box (through the thunk to 000196b8) and stream, opens path through VolRStream_CtorFromPath, reads the version word into +4; version 0 builds the box at +6 with 00019a48(0, 0, dialog), version 2 with 00019b68 (through its thunk)(0, a, b, dialog), and any other version builds none; closes the stream. So the expansion's fre\\D4_TEXT.BIN, the plain table, whose first word is its count 8, reads that 8 as the version and leaves the dialog without a box. es2_xref finds one call, from DigitalDialog_ShowMessage (00035080).",
+      "source": "es2_naming.py diff ES1GO 00018c36 ES1XGO 00019580; ES1XGO decompile at 00019580",
+      "verified": {
+        "bytes": "00019580+145",
+        "sha1": "d927716a44fb",
         "scope": "body",
         "via": "decompile"
       }
@@ -3319,7 +3349,7 @@
       "type": "function",
       "confidence": "high",
       "name": "MessageBox_Run",
-      "description": "(box, input), its arguments removed by this function (RET 8): ES1GO's MessageBox_Run (000382f6) on the expansion's globals (the routine at 0007e708, the lip-sync player 0008d954, the dialog 0008d948; NoOp_Void's twin 0001329c, Shell_PresentFrame's twin 00013070, maybe_SncList_Tick's twin 000407cc, Ttm_RunAll's twin 00041814, Dialog_Draw's twin 000196e4, Input_PollDeviceBlock (000265ac)), and after MessageBox_Answer (000355a8, through the thunk 000355a6) it polls Input_PollDeviceBlock until a poll's word +0 is 0 and that poll's byte +0xa is 0.",
+      "description": "(box, input), its arguments removed by this function (RET 8): ES1GO's MessageBox_Run (000382f6) on the expansion's globals (the routine at 0007e708, the lip-sync player 0008d954, the dialog 0008d948; NoOp_Void (0001329c), Shell_PresentFrame's twin 00013070, maybe_SncList_Tick's twin 000407cc, Ttm_RunAll's twin 00041814, Dialog_Draw's twin 000196e4, Input_PollDeviceBlock (000265ac)), and after MessageBox_Answer (000355a8, through the thunk 000355a6) it polls Input_PollDeviceBlock until a poll's word +0 is 0 and that poll's byte +0xa is 0.",
       "source": "Herculan/docs/es1/shell/message-box.md; es2_naming.py diff ES1GO 000382f6 ES1XGO 00035510",
       "verified": {
         "bytes": "00035510+150",
@@ -3618,6 +3648,21 @@
       "verified": {
         "bytes": "000406c4+154",
         "sha1": "cd6d2b12c25c",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "00040760",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "medium",
+      "name": "maybe_SncList_StartSound",
+      "description": "(player), its argument removed by this function (RET 4): ES1GO's maybe_SncList_StartSound (0004544a), the same statements over the expansion's globals: when the handle byte +2 is not -1 and neither +0x19 nor +0x1a is set, sets +0x19, opens the second name of line MessageBox_Line (0009e5aa) of the list +0x11 (StrList_Get (0001f92c)) with ShellSnc_OpenSound (00040acc, through its thunk 00040aca) into the sound +3, starts the sound through slot +0x10 of its vtable (at its +0x3b) when it is set and the word 00077bf8 (the base's Shell_RadioOption) is above 0, and sets the word 0007a470 (the base's ShellSnc_Clock) to 0. An open that fails leaves +3 at 0 and starts nothing, so a line missing from fraw\\ or graw\\ plays no sound.",
+      "source": "es2_naming.py diff ES1GO 0004544a ES1XGO 00040760; ES1XGO disassembly at 00040760",
+      "verified": {
+        "bytes": "00040760+106",
+        "sha1": "101c717bc3e9",
         "scope": "body",
         "via": "both"
       }
