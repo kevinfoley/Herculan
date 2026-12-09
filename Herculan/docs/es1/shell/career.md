@@ -214,7 +214,7 @@ The kills are the words the debriefing's gains add to after each mission, HERCs,
 
 | Offset | Holds |
 |---|---|
-| `+0` | byte: `Career_New` sets it to 1 and `Roster_AdvanceCareer` clears it; the career file's first byte ([Open](#open)) |
+| `+0` | byte: `Career_New` sets it to 1 and `Roster_AdvanceCareer` clears it; the career file's first byte ([Open](#open)), which the expansion keeps as the career's DIFFICULTY ([the expansion's roster](#the-expansions-roster)) |
 | `+1` | the career's careers-log entry, whose `+0x42` and `+0x53` name its two files |
 | `+5` | `int16` the battle set ([which battle set](../formats/bst-battle-sets.md#which-battle-set)) |
 | `+7` | `int16` the record the shell works on: 0, except within the functions on this page that set it and put it back, and on the stats screen from the backups |
@@ -287,6 +287,59 @@ So a save with slot 0 writes the career as it stands; a backup's writes record *
 
 Addresses in this section are `ES1XGO`'s, the expansion's `GO.EXE`.
 
+### The expansion's roster
+
+**The expansion's roster keeps the career's DIFFICULTY in the byte the base roster's `Career_New` sets and `Roster_AdvanceCareer` clears, and its header is a dword longer.** `Career_Roster` (`0008dbe8`):
+
+| Offset | Holds |
+|---|---|
+| `+0` | byte: the career's DIFFICULTY, 0 to 3, which REGISTRATION sets ([the expansion's REGISTRATION](#the-expansions-registration)); `Career_New` (`00016f0c`) and `Roster_AdvanceCareer` (`000179e0`) leave it |
+| `+1` | the career's careers-log entry |
+| `+5` | the careers-log entry `Career_Transfer` last made ([transferring a career](#transferring-a-career)) |
+| `+9` | `int16` the battle set |
+| `+0xb` | `int16` the record the shell works on, the base's `+7` |
+| `+0xd` | `int16` the career's word `+2`, the base's `+9` |
+| `+0xf` | 12 `int16` name groups |
+| `+0x27` | 41 records of `0x219` bytes ([the expansion's equipment](../formats/bst-battle-sets.md#the-expansions-equipment)) |
+
+The table `00076a58`, 3, 0, 1, 2, gives each DIFFICULTY its line of list 1118 and its value: a byte of 0 is BRUTAL, line 3 (`0x1a`), 1 TRAINING (`0x17`), 2 NO SWEAT and 3 CHALLENGING. A career mission's header word 7 is that value ([header patches](../formats/msn-mission-file.md#header-patches)).
+
+The career file's header is [the base game's](#the-files): the byte `+0`, the battle set and the 24 bytes of name groups; the dword `+5` is not written. `Career_New` (`00016f0c`) differs from [the base's](#career_new) in that it takes the battle set from `BattleSet_Selected` (`0009e5b8`) where the base takes `Career_NewBattleSet`, leaves the byte `+0`, sets the salvage to 60000 in battle set 0 and 100000 in any other, and reads `c_armory.dat` and `car_init.dat` from the battle set's folder, `car\` or `bar\` (`BattleSet_CareerFolders`, `00076a44`); it writes each record field by field ([the expansion's equipment](../formats/bst-battle-sets.md#the-expansions-equipment)). The battle-set-0 form of each record is the base game's byte for byte, and battle set 0's careers log is the base game's `car\names.log` ([the expansion's careers logs](../formats/career-log-and-player-mec.md#the-expansions-careers-logs)), so the expansion lists and plays a base install's careers. Their byte `+0` is the base game's: 1 until `Roster_AdvanceCareer` first moves the career on after a mission ([moving a career on](#moving-a-career-on--roster_advancecareer-00016f22)) and 0 after it. So a career the base game last saved before its first mission was over plays at TRAINING, for good, since the expansion's `Roster_AdvanceCareer` leaves the byte, and any other at BRUTAL.
+
+### The expansion's REGISTRATION
+
+**The expansion's REGISTRATION adds DIFFICULTY: a button that steps the new career's difficulty on, and beside it a line that shows it, TRAINING as the window opens.** `PSHELL2.VOL`'s `dlg\menu1210.dlg` keeps the base window, ACCEPT and CANCEL ([starting a career](#starting-a-career)), and moves the label PLEASE ENTER NAME to (24, 45)–(115, 55) and the name box 103 to (24, 56)–(115, 68); the text button DIFFICULTY, 1113, is at (121, 43)–(199, 55), and the list box 1118 at (121, 60)–(199, 72), style 1, one line shown as MISSION PARAMS' lists show theirs ([the MISSION PARAMS menu](single-mission.md#the-mission-params-menu)). Its lines are TRAINING, NO SWEAT, CHALLENGING and BRUTAL, lines `0x17` to `0x1a` ([the expansion's menus](menus.md#the-expansions-menus)).
+
+`Menu_BuildFromDlg`'s case for list 1118 (`00037755`) selects MISSION PARAMS' DIFFICULTY, the word `0009e50e`, in `Shell_Mode` 0; in mode 1, in which NEW opens the window, it sets the roster's byte `+0` to 1 and selects the line `00076a58`[1], 0, TRAINING. `NewCareerAlert_OnMessage` (`00029d60`):
+
+- **DIFFICULTY**, 1113: the byte `+0` becomes (the byte + 1) mod 4, and list 1118 selects the line `00076a58`[the byte] through its slot `+0x24`. So the button steps TRAINING, NO SWEAT, CHALLENGING, BRUTAL and back to TRAINING.
+- **ACCEPT**, 100: the base's steps with the expansion's `Career_New` and `Career_StartMission` (`00017964`), and `BattleSet_PlayOpening` in place of the message box's kind ([the expansion](../formats/bst-battle-sets.md#the-expansion)).
+
+### Transferring a career
+
+**In battle set 1 a career can start from one of battle set 0's: TRANSFER CAREER lists battle set 0's careers, and PROCEED asks whether the new squad keeps that career's HERCs. Either answer starts battle set 1's first mission under the same name, with the career's DIFFICULTY and its pilot's kills.** The battle-set picker opens TRANSFER CAREER, screen 1340, through its TRANSFER button, and through LOAD into battle set 1 while battle set 1 has no career and battle set 0 has one ([the expansion's picker](../formats/bst-battle-sets.md#the-expansions-picker)). The expansion's screen table `00079448` holds the base's 41 ids and 1340, 1350 and 1360.
+
+`dlg\menu1340.dlg`'s window TRANSFER CAREER is (49, 50)–(281, 165), with CANCEL 1330 with `Esc` at (142, 67)–(198, 79), PROCEED 1350 with `Space` at (142, 82)–(198, 94), the icon buttons 101 and 102 with `Up` and `Down` at (112, 31) and (112, 81), and the style-0 list box 1341 at (21, 29)–(108, 93). The list's lines are `Menu_ListLines`(1341), `CareerLog_NameArray` (`00018f6c`) of battle set 0's log `Career_Log0` (`0008dbb0`), and the build selects battle set 0's selected line `0009e5b4` (`000378a1`), whichever battle set is selected. The screen's class is `TransferCareerMenu` (vtable `00079a8a`), and its handler `TransferCareerMenu_OnMessage` (`00029350`):
+
+- **101** and **102**: list 1341's slots `+0x1c` and `+0x20`.
+- **PROCEED**, 1350: sets `Shell_Mode` (`0009e5a4`) to 1 and `BattleSet_Selected` to 0, with `Shell_SelectBattleSetTables` (`00020084`); makes the list's selected line battle set 0's current entry; and loads that career with `Career_LoadCurrent` (`00017738`). When its pilot's condition is 0, `TransferCareer_SavedReturnScreen` (`00078444`) takes `Shell_ReturnScreen` (`00077c24`) unless it already holds one, `Shell_ReturnScreen` becomes 1340 and the target 1250, the KIA warning, whose back button then returns here. Either way `BattleSet_Selected` becomes 1 again, with the tables, and otherwise the target stays 1350, TRANSFER HERCS?.
+- **CANCEL**, 1330: puts a saved return screen back into `Shell_ReturnScreen` and clears the saved one; the target is the picker.
+
+`dlg\menu1350.dlg`'s window TRANSFER HERCS?, id 999, is (49, 45)–(271, 153), with the lines "Transfer current Hercs to your" and "new squad, or accept new Hercs?" and the buttons TRANSFER HERCS, 1351, at (26, 89)–(108, 101) and NEW HERCS, 1352, at (115, 89)–(197, 101), neither with a key. Its class is `TransferHercsAlert` (vtable `00079ab2`), and its handler `TransferHercsAlert_OnMessage` (`000294b0`) calls `Career_Transfer` (`00016c38`)(roster, 1) for TRANSFER HERCS and (roster, 0) for NEW HERCS, and then for either goes on as REGISTRATION's ACCEPT does: `Career_StartMission`(roster, 0), `Shell_PrepareMission`'s twin `000292f4`, the target 1490, `anm\esiege3.anm` with the byte `00077c13` 1, and `BattleSet_PlayOpening`.
+
+`Career_Transfer`(roster, keep) starts the battle-set-1 career from the battle-set-0 career PROCEED loaded, with `BattleSet_Selected` 1:
+
+1. the roster's dword `+5` takes `CareerLog_FindOrAdd` (`00018afc`)(the current log, battle set 1's, the old entry's name), so the new career's entry is battle set 1's career of that name, an existing one included; the old entry's word `+0x40` becomes 1 ([the expansion's careers logs](../formats/career-log-and-player-mec.md#the-expansions-careers-logs)); the battle set `+9` becomes `BattleSet_Selected`, and `+0xb` and `+0xd` 0;
+2. with keep 0, the salvage becomes 100000, the name groups are shuffled, and stock 0 and the hangar are loaded from `bar\c_armory.dat` and `bar\car_init.dat`; with keep 1, the salvage, stock 0 and the hangar stay as the old career's load left them;
+3. the new entry's two files are written as `Career_New` writes them (asserts `career.cpp` lines `0x359` and `0x360`), the header with the old career's byte `+0`, so the new career keeps its DIFFICULTY, but each record is set up with `CareerRecord_Init` (`00015c68`)(record, 1, keep): the player's entry keeps its kills `+0x17`, `+0x19` and `+0x1b` and so its rank (`PilotEntry_Init`, `00015620`), and with keep 1 every pilot entry stays as loaded and `Roster_InitSquadPilots` is not called;
+4. `Career_LoadCurrent` reads the new career back from its files, and the current record's player entry is made its current pilot again.
+
+`dlg\menu1360.dlg`'s window WARNING!, id 999, is (49, 45)–(271, 153), with the line "This career has already been transferred.", CANCEL 1340 with `Esc` at (26, 89)–(108, 101) and OVERWRITE 1350 with `Space` at (115, 89)–(197, 101). Its class is `TransferWarning` (vtable `00079ad6`), and its handler `TransferWarning_OnMessage` (`00029560`) changes nothing, so CANCEL returns to TRANSFER CAREER and OVERWRITE goes on to TRANSFER HERCS?. TRANSFER CAREER's PROCEED does not test the old entry's word `+0x40` and posts 1350 ([Open](#open)).
+
+### The expansion's backups
+
+**The expansion greys SAVE when the career has no room for another backup: from 40 missions played in battle set 0, and from 24 in battle set 1.** `Menu_Open`'s case for 1220 (`00036cd7`) makes SAVE, 1221, inactive when `Roster_HasBackupRoom` (`000172c8`)(roster) answers 0: whether the current record's missions played + 1 is below 41 when `BattleSet_Selected` is 0 and below 25 otherwise. So the expansion's SAVE never names a record past the roster's 41. Its backup list counts battle set 1's campaigns ([the expansion](../formats/bst-battle-sets.md#the-expansion)).
+
 ### The expansion's career statistics
 
 **The expansion's CAREER STATS adds the career's DIFFICULTY and moves the kill columns right.** Its `CareerStatsHotspot_Draw` (`00017d34`) draws [the base panel](#the-stats) with each label `0xd` lines further on ([the expansion's shell text](../formats/bin-string-tables.md#the-expansions-shell-text)), the labels in `0009e538` and the values in `0009e534`. The record is `0008dc0f` + `0x219` × the roster's word `0008dbf3`, the expansion's record size ([the expansion's equipment](../formats/bst-battle-sets.md#the-expansions-equipment)), whose salvage is its dword `+0x14b` and whose pilot entries, `0x25` bytes each, start at `+0x14`. Where the base panel differs:
@@ -300,7 +353,7 @@ Addresses in this section are `ES1XGO`'s, the expansion's `GO.EXE`.
 | `0xb5` | STATUS: | (*x0* + 113, *y0* + 9) | ACTIVE (`0xc3`), or DECEASED (`0xc4`) when the pilot's condition is 0 | (*x0* + 146, *y0* + 9) |
 | `0xc5` | DIFFICULTY: | (*x0* + 113, *y0* + 18) | line `0x17` + the word `00076a58`[the roster's byte `Career_Roster` (`0008dbe8`), unsigned], in `0009e534` (`00018134`–`0001818a`) | (*x0* + 136, *y0* + 27) |
 
-The table `00076a58` is 3, 0, 1, 2: a byte of 0 shows BRUTAL (`0x1a`), 1 TRAINING (`0x17`), 2 NO SWEAT and 3 CHALLENGING. NAME, CURRENT MISSION, TOTAL MISSIONS, SALVAGE and KILLS keep the base's places. The value's place is below the label's, where every other value is beside its label.
+The table `00076a58` gives the byte's line ([the expansion's roster](#the-expansions-roster)). NAME, CURRENT MISSION, TOTAL MISSIONS, SALVAGE and KILLS keep the base's places. The value's place is below the label's, where every other value is beside its label.
 
 ## Functions
 
@@ -333,9 +386,10 @@ The table `00076a58` is 3, 0, 1, 2: a byte of 0 shows BRUTAL (`0x1a`), 1 TRAININ
 
 ## Open
 
-- **Open:** what the roster's byte `+0` marks, which `Career_New` sets to 1 and `Roster_AdvanceCareer` clears.
+- **Open:** what the base roster's byte `+0` marks, which `Career_New` sets to 1 and `Roster_AdvanceCareer` clears.
 - **Open:** what the career record's word `+2` (the roster's `+9`) counts, which a new campaign clears.
 - **Open:** what calls `maybe_Roster_ReadPlayerEntry` (`00016fb0`) and `Roster_GetRecordWord2` (`00017014`): `es2_xref.py` finds no branch, stored pointer or vtable slot holding either.
-- **Open:** whether SAVE can run on a career with 40 missions played, which names record 41, past the roster's 41 records, and whose overwrite warning `Roster_SaveSlotText` reads past the 41 lines of `Roster_BackupLines`: the career menu's SAVE/RESTORE loads a career without `Career_PeekNextCampaign`'s test.
+- **Open:** what posts the expansion's screen 1360, "This career has already been transferred." ([transferring a career](#transferring-a-career)): a byte search of `ES1XGO` for the word 1360 finds it in the screen table, the case table `00079e5c` and at `00080757` and `0008078b`, to which `es2_xref.py` finds no branch or stored pointer.
+- **Open:** whether the base game's SAVE can run on a career with 40 missions played, which names record 41, past the roster's 41 records, and whose overwrite warning `Roster_SaveSlotText` reads past the 41 lines of `Roster_BackupLines`: the career menu's SAVE/RESTORE loads a career without `Career_PeekNextCampaign`'s test.
 - **Open:** what the Num Lock pass-on leaves of the name box's `Home`, `Left`, `Right` and `End`: which subscriber below `Shell_ScanKeySubscriber` takes them then.
 - **Open:** a retail check under DOSBox-X: NEW, a name typed, ACCEPT plays the campaign's talking head; the career menu then lists the name; SAVE/RESTORE with SAVE pressed lists CAMPAIGN 1: MISSION 1, and SAVE again shows the warning with that line; `Left` pressed once in the name box moves the caret one character; and twelve characters typed, `Left`, one more typed, `End`, then a click within 3 pixels of the box's right edge hangs the game ([past the end](#past-the-end)).

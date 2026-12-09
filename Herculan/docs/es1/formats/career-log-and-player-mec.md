@@ -64,7 +64,7 @@ The expansion's `CareerLog_FindOrAdd` (`00018afc`) takes the log and the name, w
 3. After it fills an entry it writes the log and loads it again, which clears the added byte: every new name gets an entry and files of its own, and the log on disk holds it at once.
 4. The match and the new entry also set `0009e5b4`[word].
 
-`Career_New`'s twin (`00016f0c`) and the career file are [module 2 part E's](../../herculan/plan-es1-expansion.md#modules) ([Open](#open)).
+The expansion's roster and career file are [the expansion's roster](../shell/career.md#the-expansions-roster). A career transfer sets the old entry's word `+0x40` to 1 ([transferring a career](../shell/career.md#transferring-a-career)), in battle set 0's log, which is the base game's `car\names.log`. The base game's `CareerLog_FindOrAdd` matches an entry only when its word equals the one it is given, 0 from NEW's ACCEPT. Where the base game's programs run on the same install, as a minimum or medium install's do with the base disc in the drive ([the expansion's installer](../shell/launcher.md#the-expansions-installer)), its NEW under a transferred career's name therefore adds an entry of its own, and its player file gives a transferred career's player the first pilot word 1 ([the player file](#the-player-file)).
 
 ## The player file
 
@@ -166,7 +166,6 @@ The 66-byte blocks hold words such as 50, 64, 70, 75, 80 and 95. Read as the pla
 
 ## Open
 
-- **Open:** the expansion's `Career_New` (`ES1XGO 00016f0c`) and its career file's header; its records are [the expansion's file form](bst-battle-sets.md#the-expansions-equipment).
 - **Open:** what the expansion's simulator reads of [the expansion's player file](#the-expansions-player-file)'s count and bytes.
 - **Open:** what reads `car\CAREER1.MEC`: the byte searches above find its name in no executable, and its entries match neither the player file's layout nor the hangar list's.
 - **Open:** what the careers-log entry's word `+0x40` is for: `Career_New` passes its second argument, which `es2_xref.py`'s one call of it, NEW's ACCEPT, gives as 0 ([starting a career](../shell/career.md#starting-a-career)), and the player file's first pilot word is that word in mode 1.

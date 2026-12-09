@@ -144,6 +144,8 @@ After the rows the mode overrides some of the words:
 | 5, 6, 7 | 0, 0, 2 | AMMO, DAMAGE and DIFFICULTY ([the mission parameters](#the-mode-and-the-mission-parameters)) |
 | 8, 9 | the patch's | VISIBILITY and TIME OF DAY |
 
+**The expansion's career missions take the career's DIFFICULTY and battle set 1's theaters.** In mode 1 the expansion's load (`ES1XGO 00032e14`) sets word 7 to the word of `ES1XGO 00076a58` (3, 0, 1, 2) at the roster's DIFFICULTY byte `0008dbe8` ([the expansion's roster](../shell/career.md#the-expansions-roster)), where the base game's sets 2, and word 0 by the record's word `+6` from `000789e0`, the base's table, in battle set 0 (the word `0009e5b8`) and from `000789f0` (4, 5, 3) in any other. Words 5 and 6 are 0 and words 8 and 9 the patch's, as in the base game; mode 0 is the base game's. What the expansion's simulator makes of word 7 is [Open](#open).
+
 `WriteScriptDatFile` writes the mode in place of word 2. So of a mission's own patches, words 1, 3 and 4 reach the simulator in either mode, and words 8 and 9 in mode 1, and a single mission's theater is drawn. Word 0 is the theater and word 1 the zone whose shapes the simulator and the shell's map load ([`zone-terrain.md`](zone-terrain.md#which-zone-and-which-theater)), and words 0, 8 and 9 name the theater's world file ([`wld-world.md`](wld-world.md#which-file)). Word 4 is the line of `eng\C<k>_text.bin` that the talking head before the war map speaks ([the kinds](../shell/message-box.md#the-kinds)); what words 4 to 6 mean to the simulator is [Open](#open).
 
 ### Actions
@@ -285,6 +287,7 @@ An 88-byte mech is the record above to `0x4d`, then one word at `0x4e` where tha
 
 ## Open
 
+- **Open:** what the expansion's simulator makes of a career mission's word 7, the career's DIFFICULTY ([header patches](#header-patches)): the base simulator takes the difficulty scale's last entry for any career mission ([the difficulty scale](../simulation/world.md#the-difficulty-scale--damage_scalebydifficulty-0001f82c)).
 - **Open:** what reads [the other layout](#a-file-in-another-layout), and so what its header words and its mechs' word at `0x4e` mean. The byte search and the path builders that turned up no reader are in [`bst-battle-sets.md`](bst-battle-sets.md#open).
 - **Open:** whether mech `0x62` and flyer `0x3e` are ES2's constant and starting condition. The simulator's second pass does not read them; it hands mech `0x4e`–`0x61` to `Mech_ConfigureLoadout` as the ammunition types and `0x68` to `Mech_ApplyStartingCondition` as the starting condition ([the second pass](script-dat.md#the-second-pass)).
 - **Open:** what the exported fields mean that no code read so far uses: the 20 words at mech and flyer `0x08` and group `0x06`, of which the simulator's second pass reads only mech `0x08` and `0x0a` ([the second pass](script-dat.md#the-second-pass)), an action's type and verb, the group word `0x52`, and header words 4 to 6. The simulator's mission status reads group `0x32` and header word 3 ([the status](../simulation/mission-status.md#the-status--mission_status-0000f4e8)).
