@@ -39,8 +39,10 @@ Borland-only subcommands (rtti, vtables, classes, stats) refuse them.
       pairs found. A pair whose decompiles differ is held back with the diff command to read; after
       reading it, a=b! accepts it as the same statements. An accepted pair gets BIN's description
       with BIN2's addresses: those its operands (exact) or its decompile's labels, in order, pair
-      with, any function this run pairs and does not hold, and any BIN address already named alike
-      in BIN2; an address tagged with another binary
+      with, any function this run pairs and does not hold, any BIN address already named alike
+      in BIN2, and an instruction inside, or a 0x90 padding byte before, a paired function whose
+      masked instruction stream equals its pair's (the instruction of the same index, the byte as far
+      before; an instruction two such pairs map apart maps nothing); an address tagged with another binary
       ("VSHELL 00405739", "VSHELL DVJoystick_TrackMax (00405b5d)") stays. A final "ES2's ..." sentence is dropped
       and the description closes with "The code of BIN's Name (addr), relocated operands aside."
       (disassembly equal) or "; the same statements as BIN's Name (addr) in different code." An entry
@@ -233,6 +235,28 @@ def targets_of(args, binary):
         else:
             out += [a.lower().zfill(8) for a in x.split("+") if a]
     return out
+
+
+def inner_map(b1, b2, s1, s2, img1, img2, fn_pairs):
+    """A lookup for the code addresses inside paired functions: an instruction of a BIN function whose
+    masked instruction stream equals its pair's maps to the pair's instruction of the same index (a case
+    label, a call site), and a byte of the 0x90 run before such a function to the byte as far before
+    the pair, when the pair has as long a run there. Pairs whose streams differ map nothing."""
+    at, pad, clash = {}, {}, set()
+    for a, b in fn_pairs.items():
+        if a not in s1 or b not in s2 or [i[1] for i in s1[a]] != [i[1] for i in s2[b]]:
+            continue
+        for (x, _, _), (y, _, _) in zip(s1[a], s2[b]):
+            if at.setdefault(x, y) != y:
+                clash.add(x)
+        va, vb = int(a, 16), int(b, 16)
+        n = 1
+        while n < 16 and img1.read(va - n, 1) == b"\x90" and img2.read(vb - n, 1) == b"\x90":
+            pad[f"{va - n:08x}"] = f"{vb - n:08x}"
+            n += 1
+    for x in clash:
+        del at[x]
+    return lambda x: at.get(x) or pad.get(x)
 
 
 def cmd_twin(args):
@@ -446,6 +470,8 @@ def cmd_twin(args):
             for p, q in zip(l1, l2):
                 addr_map.setdefault(p, q)
     unpaired = {h.split()[0] for h in held}
+    inner = inner_map(b1, b2, s1, s2, img1, img2,
+                      {**anchors, **{a: b for a, b in pairs.items() if a not in unpaired}})
     side = []
     for a in targets:
         e = es1[a]
@@ -463,7 +489,7 @@ def cmd_twin(args):
                 held.append(f"{a} {k1[a]} (data): no operand or label of a paired function maps it")
                 continue
             exact = True
-        d = re.sub(r"\s*ES2's [^.]*\([^)]*\)[^.]*\.$", "", e.get("description", "")).rstrip()
+        d = re.sub(r"(?:^|(?<=\.))\s*ES2's [^.]*\([^)]*\)[^.]*\.$", "", e.get("description", "")).rstrip()
         unmapped = []
 
         def sub(m, d=d):
@@ -478,6 +504,8 @@ def cmd_twin(args):
                 return pairs[x]
             if x in k1 and k1[x] in by_name2:
                 return by_name2[k1[x]]
+            if inner(x):
+                return inner(x)
             unmapped.append(x)
             return x
         d = HEX8.sub(sub, d)

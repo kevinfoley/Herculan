@@ -448,7 +448,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Math_IntegrateRateOverTick",
-      "description": "(rate, int16): ES1DBSIM's Math_IntegrateRateOverTick (00063fa4), the same code: Math_Q8Multiply(rate, SimTickDelta 000c5798), sign-extended from 16 bits, held to +-0x7fff.",
+      "description": "(rate, int16): ES1DBSIM's Math_IntegrateRateOverTick (00063fa4), the same code: Math_Q8Multiply(rate, SimTickDelta (000c5798)), sign-extended from 16 bits, held to +-0x7fff.",
       "source": "Herculan/docs/es1/simulation/projectiles.md#the-expansions-gun-rounds",
       "verified": {
         "bytes": "0006bafc+59",
@@ -482,6 +482,789 @@
       "source": "tools/analysis_out/expansion_pairing/pd_dbsim.json"
     },
     {
+      "address": "000969f4",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Vcr_Cursor",
+      "description": "Pointer, Vcr_Buffer (000b5154) in the image: where Vcr_Checkpoint copies the next checkpoint while recording; Vcr_FlushCheckpoints puts it back on the buffer. ES1DBSIM's Vcr_Cursor is at 00090188.",
+      "source": "Herculan/docs/es1/formats/tap-input-tape.md#the-checkpoint-file; ES1DBSIM disassembly"
+    },
+    {
+      "address": "000969f8",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Vcr_Total",
+      "description": "dword: the bytes Vcr_Checkpoint has buffered since the last flush, which Vcr_FlushCheckpoints writes and sets back to 0. ES1DBSIM's Vcr_Total is at 0009018c.",
+      "source": "Herculan/docs/es1/formats/tap-input-tape.md#the-checkpoint-file; ES1DBSIM disassembly"
+    },
+    {
+      "address": "000969fc",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Vcr_MismatchFlag",
+      "description": "int16: set to 1 by Vcr_Checkpoint in playback when a checkpoint differs from the .dmp file's bytes. es2_xref --decode finds that write and no read. ES1DBSIM's Vcr_MismatchFlag is at 00090190.",
+      "source": "Herculan/docs/es1/formats/tap-input-tape.md#the-checkpoint-file; ES1DBSIM disassembly"
+    },
+    {
+      "address": "00096a40",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Mem_UseHeap",
+      "description": "dword: 1 while the heap g_SimPool (000b5928) is on. Mem_InitHeap (00001524) sets it and Mem_HeapOff (00001598) clears it; Mem_New, Mem_Delete, malloc, free and calloc test it. ES1DBSIM's Mem_UseHeap is at 000901d4.",
+      "source": "Herculan/docs/es1/simulation/memory.md#the-heap"
+    },
+    {
+      "address": "00096a96",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "TinyObjVtable",
+      "description": "TINY_OBJ's table: TinyObj_InstallModelTransform (000017a8), TinyObj_GetPosition (00001764), TinyObj_Dtor (000018f8), then DRAWABLE's two. ES2's TinyObjVtable. ES1DBSIM's TinyObjVtable is at 0009022a.",
+      "source": "Herculan/docs/es1/simulation/object-classes.md#the-classes; ES1DBSIM image at 0009022a"
+    },
+    {
+      "address": "00096ab6",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "TSTinyObjVtable",
+      "description": "TS_TINY_OBJ's table: TSTinyObj_Draw (00001924), TinyObj_GetPosition, TSTinyObj_Dtor (00001944), then DRAWABLE's two. ES2's TSTinyObjVtable. ES1DBSIM's TSTinyObjVtable is at 0009024a.",
+      "source": "Herculan/docs/es1/simulation/object-classes.md#the-classes; ES1DBSIM image at 0009024a"
+    },
+    {
+      "address": "00096b56",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "TSObjVtable",
+      "description": "TS_OBJ's table: TSObj_Render (00001cdc), TSObj_GetPosition (00001cfc), TSObj_Dtor (00001d10), TSObj_ReturnZero, TSObj_GetRadius (00001d58). ES2's TSObjVtable. ES1DBSIM's TSObjVtable is at 000902ea.",
+      "source": "Herculan/docs/es1/simulation/object-classes.md#the-classes; ES1DBSIM image at 000902ea"
+    },
+    {
+      "address": "00096b76",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "AnimObjVtable",
+      "description": "ANIM_OBJ's table: TS_OBJ's slots with AnimObj_Dtor (00001f98) at +0xc. AnimObj_Dtor stores it. ES2's AnimObjVtable. ES1DBSIM's AnimObjVtable is at 0009030a.",
+      "source": "Herculan/docs/es1/simulation/object-classes.md#the-classes; ES1DBSIM image at 0009030a"
+    },
+    {
+      "address": "00096be6",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "TSPartBaseVtableDetAnimObjCopy",
+      "description": "This file's copy of TSPartBase's table, TSPartBase_DtorDetAnimObjCopy (000028ac) at +0x1c; ConfigPart_CreateArray (00002788) and ConfigPart_DtorDetAnimObjCopy (000028e0) store it. ES1DBSIM's TSPartBaseVtableDetAnimObjCopy is at 0009037a.",
+      "source": "Herculan/docs/es1/simulation/object-classes.md#the-classes; ES1DBSIM image at 0009037a"
+    },
+    {
+      "address": "00096c4c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "g_ShapeDetailSizeScaleQ10",
+      "description": "int16, 1024 in the image: the Q10 scale Shape_DrawAtDetailLevel (00002b30) puts on a shape's projected size before its threshold walk. A search of the disassembly for the address finds that read and one store, in ShapeDetail_ApplyDetailSetting (0005dcc4). ES2's g_ShapeDetailSizeScaleQ10. ES1DBSIM's g_ShapeDetailSizeScaleQ10 is at 000903e0.",
+      "source": "Herculan/docs/es1/simulation/object-classes.md#the-lod-root--shape_drawatdetaillevel-00002b30; ES1DBSIM image at 000903e0"
+    },
+    {
+      "address": "00096c4e",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "g_ShapeDetailBias",
+      "description": "int16, 0 in the image: the root index Shape_DrawAtDetailLevel (00002b30) starts its walk at, held under the root count. A search of the disassembly for the address finds that read and one store, in ShapeDetail_ApplyDetailSetting (0005dcc4). ES2's g_ShapeDetailBias. ES1DBSIM's g_ShapeDetailBias is at 000903e2.",
+      "source": "Herculan/docs/es1/simulation/object-classes.md#the-lod-root--shape_drawatdetaillevel-00002b30; ES1DBSIM image at 000903e2"
+    },
+    {
+      "address": "00096c72",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "DetAnimObjVtable",
+      "description": "DET_ANIM_OBJ's table: Shape_DrawAtDetailLevel (00002b30), TSObj_GetPositionDetAnimObjCopy, DetAnimObj_Dtor (00002a48), TSObj_ReturnZeroDetAnimObjCopy, TSObj_GetRadiusDetAnimObjCopy. ES2's DetAnimObjVtable. ES1DBSIM's DetAnimObjVtable is at 00090406.",
+      "source": "Herculan/docs/es1/simulation/object-classes.md#the-classes; ES1DBSIM image at 00090406"
+    },
+    {
+      "address": "000971ee",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "FlatObjVtableExploCopy",
+      "description": "explo.cpp's copy of the ground shape's vtable, which Explosion_Construct (00006540) stores on an effect's ground shape: slot +4 FlatObj_DrawExploCopy (000066f8), +0xc FlatObj_DtorExploCopy (00006728). ES1DBSIM's FlatObjVtableExploCopy is at 000908a2.",
+      "source": "Herculan/docs/es1/simulation/impact-effects.md#where-the-object-file-starts-and-ends"
+    },
+    {
+      "address": "000972b0",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Smoke_PuffCountByKind",
+      "description": "int16[3]: 200, 500 and 1000, the number of balls a smoke emitter of kind 0, 1 and 2 puffs, which Smoke_Construct (00007444) stores at +0x1e. ES2's table at DBSIM 00497eec holds the same. ES1DBSIM's Smoke_PuffCountByKind is at 00090964.",
+      "source": "Herculan/docs/es1/simulation/destruction-effects.md#the-emitter--smoke_construct-000069ec"
+    },
+    {
+      "address": "000975ba",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "ProjectileBaseVtableGrenadeCopy",
+      "description": "The thrown round's file's copy of the projectile base's table, which Grenade_Construct (00008b20) stores before GrenadeVtable (000975de), with ProjectileBase_DtorGrenadeCopy (00008bec) at +0xc. ES1DBSIM's ProjectileBaseVtableGrenadeCopy is at 00090b5a.",
+      "source": "Herculan/docs/es1/simulation/projectiles.md#the-projectile-classes"
+    },
+    {
+      "address": "0009771a",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "BulletVtable",
+      "description": "The gun round's table: ProjectileBaseVtableBulletCopy (000976f6)'s slots with Bullet_Dtor (00009128) at +0xc and Bullet_TickUpdate (00009360) at +0x18. ES1DBSIM's BulletVtable is at 00090c56.",
+      "source": "Herculan/docs/es1/simulation/projectiles.md#the-projectile-classes"
+    },
+    {
+      "address": "00097868",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "CollisionTable_Count",
+      "description": "int16: the collision slots reserved, which CollisionTable_Reserve (0000a9c0) returns and adds to and CollisionTable_Alloc (0000a9d8) allocates 6 bytes each of. ES1DBSIM's CollisionTable_Count is at 00090da0.",
+      "source": "Herculan/docs/es1/formats/dmg-damage-file.md#the-loadouts-join; ES1DBSIM image at 00090da0"
+    },
+    {
+      "address": "0009786a",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "CollisionTable_Cursor",
+      "description": "int16: the next collision slot Collision_RegisterObject (0000abf0) fills, which it increments. ES1DBSIM's CollisionTable_Cursor is at 00090da2.",
+      "source": "Herculan/docs/es1/formats/dmg-damage-file.md#the-loadouts-join; ES1DBSIM image at 00090da2"
+    },
+    {
+      "address": "000978c6",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "DmgTable_Cursor",
+      "description": "int16: the next 12-byte .DMG slot Damage_LoadMechDmgFile (0000b09c) fills, which it increments. ES1DBSIM's DmgTable_Cursor is at 00090dfe.",
+      "source": "Herculan/docs/es1/formats/dmg-damage-file.md#the-load; ES1DBSIM image at 00090dfe"
+    },
+    {
+      "address": "000978c8",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "DmgTable_Count",
+      "description": "int16: the .DMG slots reserved, which DmgTable_Reserve (0000b10c) returns and adds to and DmgTable_Alloc (0000b124) allocates 12 bytes each of. ES1DBSIM's DmgTable_Count is at 00090e00.",
+      "source": "Herculan/docs/es1/formats/dmg-damage-file.md#the-load; ES1DBSIM image at 00090e00"
+    },
+    {
+      "address": "00097a7e",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "EnergyMountVtableMountsCopy",
+      "description": "The energy mounts' vtable in the mount classes' object file, which WeaponMount_CtorEnergy (0000becc) stores: the slots of EnergyMountVtable (00097f36), with this file's own class tag, destructor WeaponMount_DtorEnergyMountsCopy (0000bf44), trigger and stub copies; 0 at +0x6c. ES1DBSIM's EnergyMountVtableMountsCopy is at 00090fb6.",
+      "source": "Herculan/docs/es1/simulation/weapon-mount-classes.md#the-classes"
+    },
+    {
+      "address": "00097af2",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "AmmunitionMountVtableMountsCopy",
+      "description": "The ammunition mounts' vtable in the mount classes' object file, which WeaponMount_CtorAmmunition (0000c064) stores: the slots of AmmunitionMountVtable (0009801e), with this file's own class tag, destructor WeaponMount_DtorAmmunitionMountsCopy (0000c0bc), trigger and stub copies; 0 at +0x6c. ES1DBSIM's AmmunitionMountVtableMountsCopy is at 0009102a.",
+      "source": "Herculan/docs/es1/simulation/weapon-mount-classes.md#the-classes"
+    },
+    {
+      "address": "00097f36",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "EnergyMountVtable",
+      "description": "gunlist.cpp's copy of the energy mounts' vtable, ES2's ENERGY_WPN table (DBSIM 00498dcc) with every slot 4 higher, ending with the gauge factory at +0x68 and 0 at +0x6c. ElfMount_Dtor (0000ddf8) and WeaponMount_DtorEnergy (0000df40) store it; the energy constructor WeaponMount_CtorEnergy (0000becc) stores its own file's copy EnergyMountVtableMountsCopy (00097a7e). ES1DBSIM's EnergyMountVtable is at 0009142e.",
+      "source": "Herculan/docs/es1/simulation/weapon-mounts.md#the-mount-classes"
+    },
+    {
+      "address": "00097faa",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "WeaponMountBaseVtable",
+      "description": "gunlist.cpp's copy of the mount base's vtable, ES2's GUN_STATE table (DBSIM 00498e44) with every slot 4 higher; it holds 0 at ready (+0x30), gauge push (+0x54) and gauge factory (+0x68), where ES2's holds Rtl_PureVirtualCalled, and 0 at +0x6c. The five destructors from ElfMount_Dtor (0000ddf8) to WeaponMount_DtorAmmunition (0000dfe0) store it; the base constructor WeaponMount_CtorBase (0000bc24) stores its own file's copy WeaponMountBaseVtableMountsCopy (00097a0a). ES1DBSIM's WeaponMountBaseVtable is at 000914a2.",
+      "source": "Herculan/docs/es1/simulation/weapon-mounts.md#the-mount-classes"
+    },
+    {
+      "address": "0009801e",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "AmmunitionMountVtable",
+      "description": "gunlist.cpp's copy of the ammunition mounts' vtable, ES2's PROJECTILE_WPN table (DBSIM 00498d54) with every slot 4 higher, ending with the gauge factory at +0x68 and 0 at +0x6c. GrenadeMount_Dtor (0000dec0) and WeaponMount_DtorAmmunition (0000dfe0) store it; the ammunition constructor WeaponMount_CtorAmmunition (0000c064) stores its own file's copy AmmunitionMountVtableMountsCopy (00097af2). ES1DBSIM's AmmunitionMountVtable is at 00091516.",
+      "source": "Herculan/docs/es1/simulation/weapon-mounts.md#the-mount-classes"
+    },
+    {
+      "address": "00098270",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Mission_StatusWorthRaising",
+      "description": "20 int16 indexed by status, non-zero for 2, 3, 6, 7, 8, 9 and 18: Mission_PollStatus (00010ea0) raises only those. ES2's table at DBSIM 0049935c holds the same. ES1DBSIM's Mission_StatusWorthRaising is at 00091700.",
+      "source": "Herculan/docs/es1/simulation/mission-status.md#the-poll--mission_pollstatus-0000f454; ES1DBSIM image bytes at 00091700"
+    },
+    {
+      "address": "00098458",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "SalvageComponentWeights",
+      "description": "19 int16, the weight of components 0-18 in Mech_WeightedArmorRemaining (00012700): 3000, 3000, 1000, 1000, 2000, 2000, 1000, 2000, 2000, 1000, 1000, 500, 500, 2000, 2000, 1000, 1000, 500, 500, ES2's values at DBSIM 00499fe0. ES1DBSIM's SalvageComponentWeights is at 000918e8.",
+      "source": "Herculan/docs/es1/simulation/damage-readouts.md#globals; ES1DBSIM image bytes at 000918e8"
+    },
+    {
+      "address": "00098480",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "SalvageInternalWeights",
+      "description": "12 int16, the weight of internals 0-11 in Mech_WeightedArmorRemaining (00012700): 1500, 1500, 0, 0, 1000, 3000, 1000, 1000, 1000, 0, 1500, 1500, ES2's values at DBSIM 0049a006. ES1DBSIM's SalvageInternalWeights is at 00091910.",
+      "source": "Herculan/docs/es1/simulation/damage-readouts.md#globals; ES1DBSIM image bytes at 00091910"
+    },
+    {
+      "address": "0009878c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Shape_StampTransformIdTags",
+      "description": "The REPNE SCASD table of Shape_StampTransformId (00014978): ten dword class tags (0x1e0003, 0x1e0005, 0x140005, 0x140006, 0x140014, 0x140015, 0x14000b, 0x140008, 0x140007, 0x14000c), then ten jump targets. ES1DBSIM's Shape_StampTransformIdTags is at 00091c04.",
+      "source": "Herculan/docs/es1/simulation/mech.md#construction; ES1DBSIM image at 00091c04"
+    },
+    {
+      "address": "000987dc",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "TwistServo_Latch",
+      "description": "byte: Mech_TorsoTwistServoSound (00016a60) sets it when it starts sound 0x21 and clears it when it stops it; TwistServo_LastAngle (000987de), int16, the twist it saw last. ES1DBSIM's TwistServo_Latch is at 00091c54.",
+      "source": "Herculan/docs/es1/simulation/mech.md#the-turret; ES1DBSIM image at 00091c54"
+    },
+    {
+      "address": "000987de",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "TwistServo_LastAngle",
+      "description": "int16: the turret twist Mech_TorsoTwistServoSound (00016a60) saw on its last call. ES1DBSIM's TwistServo_LastAngle is at 00091c56.",
+      "source": "Herculan/docs/es1/simulation/mech.md#the-turret; ES1DBSIM image at 00091c56"
+    },
+    {
+      "address": "000987e0",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "PitchServo_Latch",
+      "description": "byte: Mech_TorsoPitchServoSound (00016d7c) sets it when it starts sound 0x21 and clears it when it stops it. ES1DBSIM's PitchServo_Latch is at 00091c58.",
+      "source": "Herculan/docs/es1/simulation/mech.md#the-turret; ES1DBSIM image at 00091c58"
+    },
+    {
+      "address": "000987e2",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "PitchServo_LastAngle",
+      "description": "int16: the turret pitch Mech_TorsoPitchServoSound (00016d7c) saw on its last call. ES1DBSIM's PitchServo_LastAngle is at 00091c5a.",
+      "source": "Herculan/docs/es1/simulation/mech.md#the-turret; ES1DBSIM image at 00091c5a"
+    },
+    {
+      "address": "000987e4",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "LockTone_PhaseSounded",
+      "description": "byte: Mech_LockTonePlay (00017560) sets it when the lock tone sounds in a phase of bit 0x40 of 0009f87c and clears it in the other phase. ES2's LockTone_PhaseSounded. ES1DBSIM's LockTone_PhaseSounded is at 00091c5c.",
+      "source": "Herculan/docs/es1/simulation/mech-systems.md#the-systems-tick--mech_perticksystemsupdate-00014ee0; ES1DBSIM image at 00091c5c"
+    },
+    {
+      "address": "000987e5",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "LockTone_WasLocked",
+      "description": "byte: Mech_LockTonePlay (00017560) sets it while the lamp is lit and clears it after the loss tone. ES2's LockTone_WasLocked. ES1DBSIM's LockTone_WasLocked is at 00091c5d.",
+      "source": "Herculan/docs/es1/simulation/mech-systems.md#the-systems-tick--mech_perticksystemsupdate-00014ee0; ES1DBSIM image at 00091c5d"
+    },
+    {
+      "address": "00098870",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "DataLink_StepDelays",
+      "description": "int32[4] {5000, 5000, 0xffff9c40 (-25536), 0}: the delay Mech_BehaviourPlayerThink (00018010) loads into DataLink_Timer (000b6d34) before each data link line, ES2's values. Timer_CountDown (0006bcd0) clamps the negative third to 0 on its next tick. ES1DBSIM's DataLink_StepDelays is at 00091ce8.",
+      "source": "Herculan/docs/es1/simulation/mech-ai.md#globals; ES1DBSIM image at 00091ce8"
+    },
+    {
+      "address": "0009889c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Mech_AiSelectBehaviourVerbTable",
+      "description": "Twelve code addresses, Mech_AiSelectBehaviour (0001a9f4)'s jump table over its group's word 0-11. ES1DBSIM's Mech_AiSelectBehaviourVerbTable is at 00091d14.",
+      "source": "Herculan/docs/es1/simulation/mech-ai.md#globals; ES1DBSIM image at 00091d14"
+    },
+    {
+      "address": "00098934",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "g_ShapeDetailThresholds",
+      "description": "Seven int32 {75, 60, 45, 25, 18, 12, 6}, the address MechType_InitOne stores at every chassis record's +0xca. ES1DBSIM's g_ShapeDetailThresholds is at 00091dac.",
+      "source": "Herculan/docs/es1/formats/chassis-dat.md#the-load"
+    },
+    {
+      "address": "00099198",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "ObjList_SortEye",
+      "description": "The camera ObjList_SetSortEye (00023c64) stores for the sort's comparisons. ES1DBSIM's ObjList_SortEye is at 0009256c.",
+      "source": "Herculan/docs/es1/simulation/terrain.md#globals"
+    },
+    {
+      "address": "00099564",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "PitchGradient_Enabled",
+      "description": "Byte, 1 in the image: Palette_BlendRangeByPitch (00028d74) rewrites palette entries 64-79 only while it is set. es2_xref --decode finds its writes in LiftStart_DarkenPalette (0005ddb0), 0 at 0005e045, and LiftStart_Rise (0005e0b8), 1 at 0005e4c3. ES1DBSIM's PitchGradient_Enabled is at 000928ec.",
+      "source": "Herculan/docs/es1/simulation/lift-start.md#the-darkening--liftstart_darkenpalette-00057cf4; ES1DBSIM disassembly"
+    },
+    {
+      "address": "000998a0",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "ActivePaletteObject",
+      "description": "The live palette object, ES2's ActivePaletteObject (DBSIM 0049b020): +4 its int16 entry count, +8 its entries. Palette_LoadAndActivate (0002b19c) and Palette_SetActive (0002b1bc) set it. ES1DBSIM's ActivePaletteObject is at 00092c20.",
+      "source": "Herculan/docs/es1/rendering/palette.md#globals"
+    },
+    {
+      "address": "000998a4",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Palette_LastUploaded",
+      "description": "The palette Palette_FlushDirtyRange (0002b2b4) last uploaded whole; it uploads the active palette whole when that differs. ES1DBSIM's Palette_LastUploaded is at 00092c24.",
+      "source": "Herculan/docs/es1/rendering/palette.md#globals"
+    },
+    {
+      "address": "000998a8",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Palette_DirtyFirst",
+      "description": "int32: the first entry of the dirty range Palette_InstallRange (0002b1d8) and Palette_StepCrossFade (0002bae8) widen and Palette_FlushDirtyRange (0002b2b4) sends and clears. ES1DBSIM's Palette_DirtyFirst is at 00092c28.",
+      "source": "Herculan/docs/es1/rendering/palette.md#globals"
+    },
+    {
+      "address": "000998ac",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Palette_DirtyLast",
+      "description": "int32: the last entry of the dirty range (Palette_DirtyFirst (000998a8)). ES1DBSIM's Palette_DirtyLast is at 00092c2c.",
+      "source": "Herculan/docs/es1/rendering/palette.md#globals"
+    },
+    {
+      "address": "000998b0",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Palette_DirtyValid",
+      "description": "byte: set while the dirty range holds entries; Palette_FlushDirtyRange (0002b2b4) clears it. ES1DBSIM's Palette_DirtyValid is at 00092c30.",
+      "source": "Herculan/docs/es1/rendering/palette.md#globals"
+    },
+    {
+      "address": "000998b8",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "PaletteFade_EndTime",
+      "description": "The clock value (the dword 0009f87c) at which the cross fade ends, which Palette_StepCrossFade (0002bae8) sets on its first call after Palette_BeginCrossFade (0002b868). ES1DBSIM's PaletteFade_EndTime is at 00092c38.",
+      "source": "Herculan/docs/es1/rendering/palette.md#globals"
+    },
+    {
+      "address": "000998bc",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "PaletteFade_Armed",
+      "description": "byte: set while PaletteFade_EndTime (000998b8) holds the running fade's end; Palette_BeginCrossFade clears it. ES1DBSIM's PaletteFade_Armed is at 00092c3c.",
+      "source": "Herculan/docs/es1/rendering/palette.md#globals"
+    },
+    {
+      "address": "000999f4",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "HitShakeEndTick",
+      "description": "Dword: the value of the counter 0009f87c at which the hit shake ends, 0 while none runs. Cockpit_StartHitShake (00031858) sets it; Cockpit_HitShakeTick (000318b4) clears it at the end or in view 4. ES2's HitShakeEndTick. ES1DBSIM's HitShakeEndTick is at 00092d74.",
+      "source": "Herculan/docs/es1/simulation/cockpit-panel.md#the-hit-shake"
+    },
+    {
+      "address": "000999f8",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "HitShakeNextToggleTick",
+      "description": "Dword: the value of the counter 0009f87c after which Cockpit_HitShakeTick (000318b4) next flips the impact palette, 0 while the shake is disarmed; Cockpit_StartHitShake (00031858) arms it. ES2's HitShakeNextToggleTick. ES1DBSIM's HitShakeNextToggleTick is at 00092d78.",
+      "source": "Herculan/docs/es1/simulation/cockpit-panel.md#the-hit-shake"
+    },
+    {
+      "address": "000999fd",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "CockpitContextStackIndex",
+      "description": "Byte, 0xff in the image: the index Cockpit_PushCanvasContext (0002e518) raises before saving the installed render context in CockpitContextStack (000b8710) and Cockpit_PopRenderContext (0002e548) lowers after reinstalling it. ES1DBSIM's CockpitContextStackIndex is at 00092d7d.",
+      "source": "ES1XDBSIM disassembly at 000999fd"
+    },
+    {
+      "address": "00099e5c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "MessagePort_ToneTable",
+      "description": "34 jump targets, for ids 0 to 0x21, of MessagePort_Show (00033048)'s tone switch. ES1DBSIM's MessagePort_ToneTable is at 000931e4.",
+      "source": "Herculan/docs/es1/simulation/cockpit-messages.md#the-ticker"
+    },
+    {
+      "address": "0009a1de",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "BarGraphHVtable",
+      "description": "BarGraphH's vtable, which BarGraphH_Ctor stores at a bar's +0x28: a zero dword, then BarGraphH_PaintToValue (00035058), BarGraphH_RepaintSpan (00035174) and BarGraphH_ResetToEmpty (00035038) by its padding. ES1DBSIM's BarGraphHVtable is at 00093462.",
+      "source": "Herculan/docs/es1/simulation/cockpit-widgets.md#bar-graphs"
+    },
+    {
+      "address": "0009a1f6",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "BarGraphVVtable",
+      "description": "BarGraphV's vtable, which BarGraphV_Ctor stores at a bar's +0x28: a zero dword, then BarGraphV_PaintToValue (000353c4), BarGraphV_RepaintSpan (000354e8) and BarGraphV_ResetToEmpty (000353a4) by its padding. ES1DBSIM's BarGraphVVtable is at 0009347a.",
+      "source": "Herculan/docs/es1/simulation/cockpit-widgets.md#bar-graphs"
+    },
+    {
+      "address": "0009a20e",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "LEDBarGraphHVtable",
+      "description": "LEDBarGraphH's vtable, which LedBarGraph_Ctor (000356bc) stores at a bar's +0x28: a zero dword, then LedBarGraph_PaintToValue (000356f0), LedBarGraph_RepaintToValue (00035840) and BarGraphH_ResetToEmpty (00035038). ES1DBSIM's LEDBarGraphHVtable is at 00093492.",
+      "source": "ES1XDBSIM disassembly at 0009a20e"
+    },
+    {
+      "address": "0009a226",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "LEDBarGraphVVtable",
+      "description": "LEDBarGraphV's vtable, which LEDBarGraphV_Ctor (00035a00) stores at a bar's +0x28: a zero dword, then LedBarGraphV_PaintToValue (00035a34), LedBarGraphV_Repaint (00035b88) and BarGraphV_ResetToEmpty (000353a4). ES1DBSIM's LEDBarGraphVVtable is at 000934aa.",
+      "source": "ES1XDBSIM disassembly at 0009a226"
+    },
+    {
+      "address": "0009a44c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "HudHTickBank",
+      "description": "The bitmap bank hudhtick, the heading tape's strip, which HudHeadingTape_Ctor (00037504) loads while this is 0: frame count at +4, frame pointers at +8. ES1DBSIM's HudHTickBank is at 000936d0.",
+      "source": "ES1XDBSIM disassembly at 0009a44c"
+    },
+    {
+      "address": "0009a454",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Gunsight_PickArmed",
+      "description": "Byte, 1 while a gunsight click's pixel pick is pending: Gunsight_ClickGadget_OnClick (000370a8) sets it as it calls ObjPick_Arm. es2_xref finds it also at 0003891e and 00038944, in Gunsight_UpdateAndPaint (000388c4). ES1DBSIM's Gunsight_PickArmed is at 000936d8.",
+      "source": "ES1XDBSIM disassembly at 0009a454"
+    },
+    {
+      "address": "0009a45a",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "RotationGaugeVtable",
+      "description": "RotationGauge's vtable, which HudSlideBar_CtorBase (00037128) stores at a bar's +0x10: a zero dword, zeros at +4, +8 and +0xc where ES2's holds Rtl_PureVirtualCalled, HudSlideBar_AddDelta (000371dc) by its padding at +0x10 and HudSlideBar_SetLimits (00037198) at +0x14. ES1DBSIM's RotationGaugeVtable is at 000936de.",
+      "source": "ES1XDBSIM disassembly at 0009a45a"
+    },
+    {
+      "address": "0009a4ca",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "HRevRotationGaugeVtable",
+      "description": "The heading tape's vtable, which HudHeadingTape_Ctor (00037504) stores at +0x10: a zero dword, then HudHeadingTape_Paint (000376b8), HudHeadingTape_Repaint (00037778), HudHeadingTape_Recompute (00037560), HudHeadingTape_SetHeading (000375ec) and HudHeadingTape_SetLimits (00037790), the repaint, the recompute and the set-limits by their padding entries 00037775, 0003755d and 0003778d. ES1DBSIM's HRevRotationGaugeVtable is at 0009374e.",
+      "source": "ES1XDBSIM disassembly at 0009a4ca"
+    },
+    {
+      "address": "0009a4f2",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "HUDCrosshairGunsightVtable",
+      "description": "The reticle's vtable, which Gunsight_Reticle_Ctor (00037800) stores at +0x10: a zero dword, then Gunsight_ReticlePaint (00037848) and Gunsight_ReticleRepaint (00037830). ES1DBSIM's HUDCrosshairGunsightVtable is at 00093776.",
+      "source": "ES1XDBSIM disassembly at 0009a4f2"
+    },
+    {
+      "address": "0009a506",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "HUDLockingGunsightVtable",
+      "description": "The target box's vtable, which Gunsight_TargetIndicator_Ctor (00037920) stores at +0x10: a zero dword, then Gunsight_TargetIndicatorPaint (000379a4) and Gunsight_TargetIndicatorRepaint (0003798c). ES1DBSIM's HUDLockingGunsightVtable is at 0009378a.",
+      "source": "ES1XDBSIM disassembly at 0009a506"
+    },
+    {
+      "address": "0009a51a",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "HUDRovingGunsightVtable",
+      "description": "HUDRovingGunsight's vtable, which Gunsight_ClickSurface_Ctor (00037ea0) stores at +0x10: a zero dword, then Gunsight_ClickSurface_Paint (00037f88) and Gunsight_ClickSurface_Repaint (00037f44). ES1DBSIM's HUDRovingGunsightVtable is at 0009379e.",
+      "source": "ES1XDBSIM disassembly at 0009a51a"
+    },
+    {
+      "address": "0009a6c6",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "MFDFlashCommVtable",
+      "description": "MFDFlashComm's vtable, which MfdFlashCommScreen_Ctor (000395f4) stores at a screen's +8: a zero dword, then MfdFlashCommScreen_Paint (00039710) by its padding and MfdFlashCommScreen_Update (00039804). ES2's MFDFlashCommVtable. ES1DBSIM's MFDFlashCommVtable is at 0009387a.",
+      "source": "ES1XDBSIM disassembly at 0009a6c6"
+    },
+    {
+      "address": "0009a766",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "MFDMissileViewVtable",
+      "description": "MFDMissileView's vtable, which MfdMissileViewScreen_Ctor (00039ab0) stores at a screen's +8: a zero dword, then MfdMissileViewScreen_Paint (00039ee8) and MfdMissileViewScreen_Update (0003a2bc), each by its padding. ES2's MFDMissileViewVtable. ES1DBSIM's MFDMissileViewVtable is at 0009391a.",
+      "source": "ES1XDBSIM disassembly at 0009a766"
+    },
+    {
+      "address": "0009a8a6",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "MFDNavMapVtable",
+      "description": "MFDNavMap's vtable, which MfdMapScreen_Ctor (0003a57c) stores at a screen's +8: a zero dword, then MfdMapScreen_PaintNoOp (00034d30) and MfdMapScreen_Paint by its padding 0003a68f. ES2's MFDNavMapVtable. ES1DBSIM's MFDNavMapVtable is at 000939f2.",
+      "source": "ES1XDBSIM disassembly at 0009a8a6"
+    },
+    {
+      "address": "0009aed6",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "g_MfdMissileCamSavedMode",
+      "description": "int16, 0 in the image: the MFD's mode MfdDisplay_SyncMissileCamMode (0003edf4) saves as it switches to mode 5 and selects again when its condition ends. ES1DBSIM's g_MfdMissileCamSavedMode is at 00093f5a.",
+      "source": "Herculan/docs/es1/simulation/mfd-display.md#the-missile-camera-switch; ES1DBSIM image at 00093f5a"
+    },
+    {
+      "address": "0009aed8",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "g_MfdMissileCamMode",
+      "description": "int16, -1 in the image: 5 while MfdDisplay_SyncMissileCamMode (0003edf4) holds the MFD on the missile camera, set back to -1 by MfdDisplay_SetMode (0003ead8). ES1DBSIM's g_MfdMissileCamMode is at 00093f5c.",
+      "source": "Herculan/docs/es1/simulation/mfd-display.md#the-missile-camera-switch; ES1DBSIM image at 00093f5c"
+    },
+    {
+      "address": "0009aeda",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "g_MfdMissileCamArmed",
+      "description": "Byte, 1 in the image: with it set MfdDisplay_SyncMissileCamMode (0003edf4) saves the mode and selects mode 5 when its condition starts; MfdDisplay_SetMode (0003ead8) clears it while the switch holds. ES1DBSIM's g_MfdMissileCamArmed is at 00093f5e.",
+      "source": "Herculan/docs/es1/simulation/mfd-display.md#the-missile-camera-switch; ES1DBSIM image at 00093f5e"
+    },
+    {
+      "address": "0009aedc",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "MfdDisplay_OfflineLabel",
+      "description": "Pointer, 0 in the image: the label MfdDisplay_Ctor (0003dd50) builds once, in cpred centered over the screen rect with fill 0x3f, into which MfdDisplay_Repaint (0003e2dc) and MfdDisplay_Update (0003e394) write OFFLINE or an empty string while the display is dark. ES1DBSIM's MfdDisplay_OfflineLabel is at 00093f60.",
+      "source": "Herculan/docs/es1/simulation/mfd-display.md#the-dropout; ES1DBSIM image at 00093f60"
+    },
+    {
+      "address": "0009aee0",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "MfdButtonVisibility",
+      "description": "Six rows of 13 bytes, one a mode: 1 for the MFD buttons the mode uses. Buttons 0 to 6 in every row; besides them 9 in modes 0, 2, 4 and 5, 9 to 12 in mode 1, and 7 to 9 in mode 3. MfdDisplay_SetMode (0003ead8) and MfdDisplay_KeyDispatch (0003e6d4) read it. ES1DBSIM's MfdButtonVisibility is at 00093f64.",
+      "source": "Herculan/docs/es1/simulation/mfd-display.md#modes; ES1DBSIM image at 00093f64"
+    },
+    {
+      "address": "0009af32",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "MfdDisplayVtable",
+      "description": "The MFD's vtable, which MfdDisplay_Ctor (0003dd50) stores at +0x76: a zero dword, then MfdButton_OnClick (0003e558), MfdDisplay_Repaint (0003e2dc), MfdDisplay_Update (0003e394) and MfdDisplay_KeyDispatch (0003e6d4), each by its padding. ES1DBSIM's MfdDisplayVtable is at 00093fb6.",
+      "source": "Herculan/docs/es1/simulation/mfd-display.md#the-display-object; ES1DBSIM image at 00093fb6"
+    },
+    {
+      "address": "0009b15a",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "MFDListGadgetVtable",
+      "description": "The MFD click surface's vtable, which MFDListGadget_Ctor (0003f0cc) stores at +0x1c last: PanelListGadgetVtableMfdDisplayCopy (0009b132)'s slots with MFDListGadget_OnClick (0003f174) at +0xc by its padding. ES1DBSIM's MFDListGadgetVtable is at 000941de.",
+      "source": "Herculan/docs/es1/simulation/mfd-display.md#the-click-surface; ES1DBSIM image at 000941de"
+    },
+    {
+      "address": "0009b4b4",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "HddStaticBank",
+      "description": "Dword: the dba\\static bank, five frames HddGauge_PaintStatic (000424ec) cycles; HddDisplay_Ctor (000403ec) loads it the first time. ES2's HddStaticBank. ES1DBSIM's HddStaticBank is at 000944d0.",
+      "source": "Herculan/docs/es1/simulation/hdd-comm-boxes.md#globals"
+    },
+    {
+      "address": "0009b4c0",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "HddPageWidgetVisibility",
+      "description": "2 rows x 15 bytes, [page][button], which HddDisplay_SetPage (00041980) applies: page 0 shows buttons 0-7 and 10-14, page 1 buttons 0-5 and 10-12. ES2's HddPageWidgetVisibility, whose rows hide 10-12. ES1DBSIM's HddPageWidgetVisibility is at 000944dc.",
+      "source": "Herculan/docs/es1/simulation/heads-down-display.md#pages-and-visibility"
+    },
+    {
+      "address": "0009b550",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "HddDisplay_LastTarget",
+      "description": "Dword: the target subject HddDisplay_Update (00040ebc) last saw, to detect a change. ES1DBSIM's HddDisplay_LastTarget is at 0009456c.",
+      "source": "Herculan/docs/es1/simulation/heads-down-display.md#drawing-it"
+    },
+    {
+      "address": "0009b73e",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "HDDSelectGadgetVtable",
+      "description": "The Heads-Down Display buttons' primary table, at a button's +0x1c, slots from +4: HddButton_Paint, Widget_InvalidateDeferredHddCopy, HddButton_OnClick (00042e5c), HddButton_FlushDeferredPaint, then the button base's value, set-value and drag copies. ES2's HDDSelectGadgetVtable. ES1DBSIM's HDDSelectGadgetVtable is at 00094776.",
+      "source": "Herculan/docs/es1/simulation/heads-down-display.md#the-buttons"
+    },
+    {
+      "address": "0009b7a2",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "HDDisplayGadgetVtable",
+      "description": "The pages' click regions' base table, which HDDisplayGadget_Ctor (00042e90) stores: paint, invalidate and click 0, then the button base's per-frame, value, set-value and drag copies. ES1DBSIM's HDDisplayGadgetVtable is at 000947da.",
+      "source": "Herculan/docs/es1/simulation/heads-down-display.md#the-buttons"
+    },
+    {
+      "address": "0009b870",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "HddCommandScreen_KeyCodes",
+      "description": "15 dwords, the key codes HddCommandScreen_KeyDispatch (00043b1c) answers (0x20, 0x1e, 0x21, 0x14, 0x22, 0x18, 0x2e, 0x12, 0x2d, 0x0e, 0x34, 0x33, 0x1c, 0x0f, 0x4c), then their 15 case addresses. ES1DBSIM's HddCommandScreen_KeyCodes is at 000948a4.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#clicks-and-keys"
+    },
+    {
+      "address": "0009ba92",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "HDDListGadgetVtable",
+      "description": "The command screen's click regions' vtable, which HDDListGadget_Ctor (00046504) stores at +0x1c last: PanelListGadgetVtableHddCommandCopy (0009ba6a)'s slots with HDDListGadget_OnClick (000465c4) at +0xc by its padding. The damage screen's file's tables start after it, at 0009baba. ES1DBSIM's HDDListGadgetVtable is at 00094a0a.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#the-click-regions-class; ES1DBSIM image at 00094a0a"
+    },
+    {
+      "address": "0009bce0",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Widget_PressedIndex",
+      "description": "int16: the index in the active root's list of the widget a left press is held on, -1 for none. Widget_OnMouseDown (0004838c) and Widget_OnMouseUp (00048438) store the hit test's answer in it. ES1DBSIM's Widget_PressedIndex is at 00094c58.",
+      "source": "Herculan/docs/es1/simulation/cockpit-mouse.md#press-release-and-drag"
+    },
+    {
+      "address": "0009bce2",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Widget_DragCapture",
+      "description": "Byte: set by Widget_OnMouseDown (0004838c) when the pressed widget's int16 +0x19 is 1; while it is set CockpitMouse_ProcessQueue (00048a5c) hands each move to the widget's drag slot +0x1c and a release to its value and click slots, and clears it. ES1DBSIM's Widget_DragCapture is at 00094c5a.",
+      "source": "Herculan/docs/es1/simulation/cockpit-mouse.md#press-release-and-drag"
+    },
+    {
+      "address": "0009bce4",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "CockpitMouse_DoubleClick",
+      "description": "Byte: cleared by CockpitMouse_ProcessQueue (00048a5c) for each record and set for a release that comes within CockpitMouse_DoubleClickTicks (000c50bc) of that button's previous release. es2_xref finds reads in MfdButton_OnClick (0003e558), MfdFlashComm_HandleListClick (0003ecf0) and HddCommandScreen_QueueListClick (000440c4). ES1DBSIM's CockpitMouse_DoubleClick is at 00094c5c.",
+      "source": "Herculan/docs/es1/simulation/cockpit-mouse.md#the-frames-mouse-events--cockpitmouse_processqueue-000444d0"
+    },
+    {
+      "address": "0009bce8",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "CockpitMouse_LastLeftRelease",
+      "description": "The time, in counts of the clock 0009f87c, of the left button's last release, which CockpitMouse_ProcessQueue (00048a5c) keeps for the double-click test. ES1DBSIM's CockpitMouse_LastLeftRelease is at 00094c60.",
+      "source": "Herculan/docs/es1/simulation/cockpit-mouse.md#the-frames-mouse-events--cockpitmouse_processqueue-000444d0"
+    },
+    {
+      "address": "0009bcec",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "CockpitMouse_LastRightRelease",
+      "description": "The time, in counts of the clock 0009f87c, of the right button's last release, which CockpitMouse_ProcessQueue (00048a5c) keeps for the double-click test. ES1DBSIM's CockpitMouse_LastRightRelease is at 00094c64.",
+      "source": "Herculan/docs/es1/simulation/cockpit-mouse.md#the-frames-mouse-events--cockpitmouse_processqueue-000444d0"
+    },
+    {
+      "address": "0009bd50",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "CockpitMouse_LastEventTime",
+      "description": "The clock 0009f87c at the last mouse event CockpitMouse_OnEvent (000489f0) took while the queue was live; a move with the buttons unchanged is queued only when the clock has passed it. ES1DBSIM's CockpitMouse_LastEventTime is at 00094cc8.",
+      "source": "Herculan/docs/es1/simulation/cockpit-mouse.md#the-callback-and-the-queue"
+    },
+    {
+      "address": "0009c0a8",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "AlertSlider_KnobBitmap",
+      "description": "Frame 0 of dba\\alrtslid, which AlertSliderGadget_Ctor (0004b050) loads the first time and keeps in each slider at +0x4e. ES1DBSIM's AlertSlider_KnobBitmap is at 00094fbc.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-slider"
+    },
+    {
+      "address": "0009c35c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "PreferencesPanel_SaveList",
+      "description": "Seven int16 option indices, 0 to 6, which PreferencesPanel_Save (0004cd1c) and PreferencesPanel_Revert (0004cd50) test and pass on. ES1DBSIM's PreferencesPanel_SaveList is at 0009519c.",
+      "source": "Herculan/docs/es1/simulation/preferences.md#saving"
+    },
+    {
       "address": "0009c983",
       "binary": "ES1XDBSIM",
       "type": "data",
@@ -489,6 +1272,1131 @@
       "name": "VoiceArchivePresent",
       "description": "byte: Voice_ArchiveExists (0004fc7c)'s answer, which Prefs_Init (0004fdd4) stores, clearing option 2 when it is 0. ES2's VoiceArchivePresent.",
       "source": "Herculan/docs/es1/formats/str-strings.md; ES1XDBSIM decompile and disassembly at 0004fdd4"
+    },
+    {
+      "address": "0009c984",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Prefs_MouseOptionApplied",
+      "description": "Byte: the option 11 value Prefs_ApplyMouseOption (0004fb10) last acted on. ES1DBSIM's Prefs_MouseOptionApplied is at 000956c0.",
+      "source": "Herculan/docs/es1/simulation/preferences.md#the-option-array"
+    },
+    {
+      "address": "0009c9dc",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "JoystickClaimedAxes",
+      "description": "byte, 0 in the image: the game-port axes the joystick devices have claimed, bits 0-3. es2_xref --decode finds JoystickDevice_Ctor (000505c8) setting bits, JoystickDevice_Dtor (000506b0) clearing them and Input_PollJoysticks (00050cb8) reading it. ES1DBSIM's JoystickClaimedAxes is at 0009571c.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-device-object"
+    },
+    {
+      "address": "0009c9dd",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "JoystickClaimedAxisCount",
+      "description": "byte, 0 in the image: how many axes JoystickClaimedAxes (0009c9dc) holds. es2_xref --decode finds JoystickDevice_Ctor (000505c8) adding, JoystickDevice_Dtor (000506b0) subtracting and Input_PollJoysticks (00050cb8) reading. ES1DBSIM's JoystickClaimedAxisCount is at 0009571d.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-device-object"
+    },
+    {
+      "address": "0009ca26",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "IMThrustmasterFCSVtable",
+      "description": "The vtable IMThrustmasterFCS_Ctor (00050e20) stores at +0x87: IMThrustmasterFCS_ReadState (00050e78) through its padding at +4. ES1DBSIM's IMThrustmasterFCSVtable is at 00095766.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-classes"
+    },
+    {
+      "address": "0009ca36",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "IMThrustmasterRCSVtable",
+      "description": "The vtable IMThrustmasterRCS_Ctor (00050f08) stores at +0x87: IMThrustmasterRCS_ReadState (00050f5c) through its padding at +4. ES1DBSIM's IMThrustmasterRCSVtable is at 00095776.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-classes"
+    },
+    {
+      "address": "0009ca46",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "IMFlightstickVtable",
+      "description": "The vtable IMFlightstick_Ctor (00050f7c) stores at +0x87: IMFlightstick_ReadState (00050fcc) through its padding at +4. ES1DBSIM's IMFlightstickVtable is at 00095786.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-classes"
+    },
+    {
+      "address": "0009ca56",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "IMFlightstickProVtable",
+      "description": "The vtable IMFlightstickPro_Ctor (0005103c) stores at +0x87: IMFlightstickPro_ReadState (0005108c) through its padding at +4. ES1DBSIM's IMFlightstickProVtable is at 00095796.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-classes"
+    },
+    {
+      "address": "0009cbc8",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "KeyboardAxisDiagonalFlags",
+      "description": "8 bytes, 1 for keypad 7, 9, 1 and 3. ES2's KeyboardAxisDiagonalFlags. ES1DBSIM's KeyboardAxisDiagonalFlags is at 0009588c.",
+      "source": "Herculan/docs/es1/simulation/input.md#globals; ES1DBSIM disassembly"
+    },
+    {
+      "address": "0009cd5c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Sound_MusicEnabled",
+      "description": "Dword, 0 in the image: preferences' MUSIC switch, stored by Sound_SetMusicEnabled (00054254) and read by SoundObject_IsCategoryEnabled (00053e14) for a song; es2_xref --decode finds those absolute references and the setter's read. ES1DBSIM's Sound_MusicEnabled is at 000959b8.",
+      "source": "Herculan/docs/es1/simulation/sound-catalog.md#turning-songs-and-sounds-off; ES1DBSIM disassembly"
+    },
+    {
+      "address": "0009cd60",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Sound_EffectsEnabled",
+      "description": "Dword, 0 in the image: preferences' SOUNDS switch, stored by Sound_SetEffectsEnabled (00054288) and read by SoundObject_IsCategoryEnabled (00053e14) for a digital sound; es2_xref --decode finds those absolute references and the setter's read. ES1DBSIM's Sound_EffectsEnabled is at 000959bc.",
+      "source": "Herculan/docs/es1/simulation/sound-catalog.md#turning-songs-and-sounds-off; ES1DBSIM disassembly"
+    },
+    {
+      "address": "0009cd74",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Snc_Clock",
+      "description": "Dword, 0 in the image: the lip-sync player's clock. Snc_TimerTick (000543b0) adds 1 to it on each call, every second PC timer interrupt, and Snc_ReadDueTime (000545d8) adds a script's delta to it for a due count. es2_xref --decode finds no other access. ES1DBSIM's Snc_Clock is at 000959dc.",
+      "source": "Herculan/docs/es1/formats/snc-lip-sync.md#playing-a-line"
+    },
+    {
+      "address": "0009cd78",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Snc_SkipTimerInstall",
+      "description": "Byte, 0 in the image: Snc_MissionInit (000544ac) installs the lip-sync timer only while it is 0. es2_xref --decode finds that read and no write. ES1DBSIM's Snc_SkipTimerInstall is at 000959e0.",
+      "source": "Herculan/docs/es1/formats/snc-lip-sync.md#playing-a-line"
+    },
+    {
+      "address": "0009cd7a",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "SncQueue_Count",
+      "description": "int16, 0 in the image: the number of entries in the lip-sync queue SncQueue_Entries (000b98b8). es2_xref --decode finds its reads and writes in Snc_TimerTick (000543b0) and Snc_Enqueue (00054638). ES2's DBSIM 0049f97c. ES1DBSIM's SncQueue_Count is at 000959e2.",
+      "source": "Herculan/docs/es1/formats/snc-lip-sync.md#playing-a-line"
+    },
+    {
+      "address": "0009d01a",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "MidiSoundVtable",
+      "description": "MidiSound's vtable, stored by MidiSound_Ctor (00056528) and MidiSound_Dtor (000565a8): slots +0x08 MidiSound_Dtor, +0x10 MidiSound_Play, +0x14 MidiSound_Stop, +0x18 maybe_MidiSound_Resume, +0x1c maybe_MidiSound_Pause, +0x28 SoundObject_SetRepeatCount, +0x2c MidiSound_SetVolume, +0x30 MidiSound_IsPlaying, +0x04 MidiSound_SetPlacedVolume, and the base's stubs for +0x0c, +0x20 and +0x24 one byte past their NOPs. ES1DBSIM's MidiSoundVtable is at 00095c82.",
+      "source": "Herculan/docs/es1/sound/sound-manager.md#the-vtables; ES1DBSIM data at 00095c82"
+    },
+    {
+      "address": "0009d06e",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "DigiSoundVtable",
+      "description": "DigiSound's vtable, stored by DigiSound_Ctor (00056814): slots +0x04 DigiSound_SetPlacedVolume, +0x08 DigiSound_Dtor, +0x0c DigiSound_GetVoiceStatus, +0x10 DigiSound_Play, +0x14 DigiSound_Stop, +0x18 maybe_DigiSound_Resume, +0x1c maybe_DigiSound_Pause, +0x20 maybe_DigiSound_SetPitch, +0x24 DigiSound_SetStartWord10, +0x28 DigiSound_SetRepeats, +0x2c DigiSound_SetVolume, +0x30 DigiSound_IsPlaying. ES1DBSIM's DigiSoundVtable is at 00095cd6.",
+      "source": "Herculan/docs/es1/sound/sound-manager.md#the-vtables; ES1DBSIM data at 00095cd6"
+    },
+    {
+      "address": "0009d0a8",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Profile_Dirty",
+      "description": "byte: set by Profile_WriteString, cleared by Profile_Load; Profile_GetInt and Profile_GetString save the file in memory before loading another only while it is set. ES1DBSIM's Profile_Dirty is at 00095d10.",
+      "source": "Herculan/docs/es1/formats/profile-files.md#the-file-in-memory; ES1DBSIM disassembly"
+    },
+    {
+      "address": "0009d4fa",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "g_TSDetailPartSizeScaleQ10",
+      "description": "int16: the Q10 factor TSDetailPart_Render applies to a detail part's projected size, 0x400 in the image; TSDetailPart_SetSizeScale writes it. ES1DBSIM's g_TSDetailPartSizeScaleQ10 is at 0009615a.",
+      "source": "Herculan/docs/es1/formats/dts-shape.md#drawing-and-finding-parts; ES1DBSIM disassembly"
+    },
+    {
+      "address": "0009d4fc",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "g_TSDetailPartBias",
+      "description": "dword: the level TSDetailPart_Render starts its walk at and subtracts from the index it reaches; TSDetailPart_SetBias writes it. ES1DBSIM's g_TSDetailPartBias is at 0009615c.",
+      "source": "Herculan/docs/es1/formats/dts-shape.md#drawing-and-finding-parts; ES1DBSIM disassembly"
+    },
+    {
+      "address": "0009d65c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "ClassItem_ProbeHeaderSize",
+      "description": "dword: the largest header size the probe buckets' entries give, which ClassItem_RegisterProbeBucket raises and ClassItem_ReadTypeTag and ClassItem_PeekTypeTag read past the 8-byte header. ES1DBSIM's ClassItem_ProbeHeaderSize is at 000962bc.",
+      "source": "Herculan/docs/es1/formats/dts-shape.md#chunk-headers; ES1DBSIM disassembly"
+    },
+    {
+      "address": "0009d67c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Mouse_DoubleX",
+      "description": "dword: while set, x positions and limits go to the driver doubled and come back halved. ES1DBSIM's Mouse_DoubleX is at 000962dc.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-mouse-driver; ES1DBSIM disassembly"
+    },
+    {
+      "address": "0009d680",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Mouse_StatusPtr",
+      "description": "dword: the status dword Mouse_Install was given, 0 until then: bit 0 set by Mouse_Install, bit 1 set by Mouse_EventHandler and cleared by Mouse_ReadState; every mouse function but Mouse_Detect does nothing while it is 0. ES1DBSIM's Mouse_StatusPtr is at 000962e0.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-mouse-driver; ES1DBSIM disassembly"
+    },
+    {
+      "address": "0009d684",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Mouse_StatePtr",
+      "description": "dword: the state record Mouse_Install was given, which Mouse_ReadState fills: x at +0, y at +4, the buttons at +8. ES1DBSIM's Mouse_StatePtr is at 000962e4.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-mouse-driver; ES1DBSIM disassembly"
+    },
+    {
+      "address": "0009d688",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Mouse_X",
+      "description": "dword: the pointer's x from the last event, or from Mouse_SetPosition; the event record the callbacks get starts here, Mouse_Y at +4 and Mouse_Buttons at +8. ES1DBSIM's Mouse_X is at 000962e8.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-mouse-driver; ES1DBSIM disassembly"
+    },
+    {
+      "address": "0009d68c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Mouse_Y",
+      "description": "dword: the pointer's y from the last event, or from Mouse_SetPosition. ES1DBSIM's Mouse_Y is at 000962ec.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-mouse-driver; ES1DBSIM disassembly"
+    },
+    {
+      "address": "0009d690",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Mouse_Buttons",
+      "description": "word: the button state from the last event. ES1DBSIM's Mouse_Buttons is at 000962f0.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-mouse-driver; ES1DBSIM disassembly"
+    },
+    {
+      "address": "0009d692",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Mouse_ButtonMapOn",
+      "description": "word: while bit 0 is set, Mouse_EventHandler maps the buttons through the table at 0009db8b. ES1DBSIM's Mouse_ButtonMapOn is at 000962f2.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-mouse-driver; ES1DBSIM disassembly"
+    },
+    {
+      "address": "0009d694",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Mouse_CallbackMask",
+      "description": "dword: a bit per callback slot in use, 32 slots. ES1DBSIM's Mouse_CallbackMask is at 000962f4.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-mouse-driver; ES1DBSIM disassembly"
+    },
+    {
+      "address": "0009d698",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Mouse_Callbacks",
+      "description": "32 dwords: the callbacks Mouse_AddCallback registers, called by Mouse_EventHandler with the address of Mouse_X. ES1DBSIM's Mouse_Callbacks is at 000962f8.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-mouse-driver; ES1DBSIM disassembly"
+    },
+    {
+      "address": "0009d718",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Mouse_CallbackEvents",
+      "description": "32 bytes: each callback's event mask. ES1DBSIM's Mouse_CallbackEvents is at 00096378.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-mouse-driver; ES1DBSIM disassembly"
+    },
+    {
+      "address": "0009dbd8",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "g_VolumeGroup",
+      "description": "The volume group VolRStream_Open looks a path up in when the path does not open as a file: made by VolRStream_SetGroup, filled by VolRStream_LoadVolume and deleted by VolRStream_DeleteGroup. ES1DBSIM's g_VolumeGroup is at 00096838.",
+      "source": "Herculan/docs/es1/formats/streams.md#volrstream"
+    },
+    {
+      "address": "0009df68",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "ShapeDetail_ScaleKeys",
+      "description": "Five int16 keys {50, 100, 150, 200, 300} and a zero word: ShapeDetail_ApplyDetailSetting (0005dcc4) takes the slot of the first its value is at most for the LOD scale. ES1DBSIM's ShapeDetail_ScaleKeys is at 00096bc4.",
+      "source": "Herculan/docs/es1/simulation/object-classes.md#the-detail-setting--shapedetail_applydetailsetting-00057c08"
+    },
+    {
+      "address": "0009df74",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "ShapeDetail_ScaleValues",
+      "description": "Five int16 {2000, 2000, 2000, 2000, 2000} and a zero word: g_ShapeDetailSizeScaleQ10's value per slot of ShapeDetail_ScaleKeys (0009df68) while g_LowMemory is clear. ES1DBSIM's ShapeDetail_ScaleValues is at 00096bd0.",
+      "source": "Herculan/docs/es1/simulation/object-classes.md#the-detail-setting--shapedetail_applydetailsetting-00057c08"
+    },
+    {
+      "address": "0009df80",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "ShapeDetail_BiasKeys",
+      "description": "Five int16 keys {50, 100, 150, 200, 300} and a zero word: ShapeDetail_ApplyDetailSetting (0005dcc4) takes the slot of the first its value is at most for the root bias and the three detail-part biases. ES1DBSIM's ShapeDetail_BiasKeys is at 00096bdc.",
+      "source": "Herculan/docs/es1/simulation/object-classes.md#the-detail-setting--shapedetail_applydetailsetting-00057c08"
+    },
+    {
+      "address": "0009df8c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "ShapeDetail_RootBiasValues",
+      "description": "Five int16 {4, 3, 2, 1, 0} and a zero word: g_ShapeDetailBias's value per slot of ShapeDetail_BiasKeys (0009df80) while g_LowMemory is clear. ES1DBSIM's ShapeDetail_RootBiasValues is at 00096be8.",
+      "source": "Herculan/docs/es1/simulation/object-classes.md#the-detail-setting--shapedetail_applydetailsetting-00057c08"
+    },
+    {
+      "address": "0009df98",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "ShapeDetail_MountBiasValues",
+      "description": "Five int16 {2, 2, 1, 1, 0} and a zero word: g_TSDetailBiasForMounts's value per slot of ShapeDetail_BiasKeys (0009df80) while g_LowMemory is clear. ES1DBSIM's ShapeDetail_MountBiasValues is at 00096bf4.",
+      "source": "Herculan/docs/es1/simulation/object-classes.md#the-detail-setting--shapedetail_applydetailsetting-00057c08"
+    },
+    {
+      "address": "0009dfa4",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "ShapeDetail_ObjectBiasValues",
+      "description": "Five int16 {2, 2, 1, 1, 0} and a zero word: the value of g_TSDetailBiasForStructures and g_TSDetailBiasForFlyers per slot of ShapeDetail_BiasKeys (0009df80) while g_LowMemory is clear. ES1DBSIM's ShapeDetail_ObjectBiasValues is at 00096c00.",
+      "source": "Herculan/docs/es1/simulation/object-classes.md#the-detail-setting--shapedetail_applydetailsetting-00057c08"
+    },
+    {
+      "address": "0009dfb0",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "ShapeDetail_ScaleValuesLowMemory",
+      "description": "Five int16 {2000, 3000, 4000, 4000, 4000} and a zero word: ShapeDetail_ScaleValues' counterpart while g_LowMemory is set. ES1DBSIM's ShapeDetail_ScaleValuesLowMemory is at 00096c0c.",
+      "source": "Herculan/docs/es1/simulation/object-classes.md#the-detail-setting--shapedetail_applydetailsetting-00057c08"
+    },
+    {
+      "address": "0009dfbc",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "ShapeDetail_RootBiasValuesLowMemory",
+      "description": "Five int16 {2, 1, 0, 0, 0} and a zero word: ShapeDetail_RootBiasValues' counterpart while g_LowMemory is set. ES1DBSIM's ShapeDetail_RootBiasValuesLowMemory is at 00096c18.",
+      "source": "Herculan/docs/es1/simulation/object-classes.md#the-detail-setting--shapedetail_applydetailsetting-00057c08"
+    },
+    {
+      "address": "0009dfc8",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "ShapeDetail_MountBiasValuesLowMemory",
+      "description": "Five int16 {1, 1, 0, 0, 0} and a zero word: ShapeDetail_MountBiasValues' counterpart while g_LowMemory is set. ES1DBSIM's ShapeDetail_MountBiasValuesLowMemory is at 00096c24.",
+      "source": "Herculan/docs/es1/simulation/object-classes.md#the-detail-setting--shapedetail_applydetailsetting-00057c08"
+    },
+    {
+      "address": "0009dfd4",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "ShapeDetail_ObjectBiasValuesLowMemory",
+      "description": "Five int16 {2, 1, 1, 1, 1} and a zero word: ShapeDetail_ObjectBiasValues' counterpart while g_LowMemory is set. ES1DBSIM's ShapeDetail_ObjectBiasValuesLowMemory is at 00096c30.",
+      "source": "Herculan/docs/es1/simulation/object-classes.md#the-detail-setting--shapedetail_applydetailsetting-00057c08"
+    },
+    {
+      "address": "0009dfe4",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "DemoTape_ListLoaded",
+      "description": "byte, 0 in the image: set by DemoTape_PickRandom once tapes\\demolist.str has given it at least one name; while clear each call tries the load again and returns 0. ES1DBSIM's DemoTape_ListLoaded is at 00096c40.",
+      "source": "Herculan/docs/es1/formats/tap-input-tape.md#the-demo-tape; ES1DBSIM disassembly"
+    },
+    {
+      "address": "0009dfe6",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "DemoTape_LastPick",
+      "description": "int16, 0 in the image: the index DemoTape_PickRandom returned last, which its next draw must differ from while the list holds more than one name. es2_xref --decode finds one write and one read, both in DemoTape_PickRandom. ES1DBSIM's DemoTape_LastPick is at 00096c42.",
+      "source": "Herculan/docs/es1/formats/tap-input-tape.md#the-demo-tape; ES1DBSIM disassembly"
+    },
+    {
+      "address": "0009e090",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "LiftStart_FadeRemaining",
+      "description": "1 in the image: LiftStart_Rise (0005e0b8) steps the lift's cross fade while it is set and stores Palette_StepCrossFade's answer in it. es2_xref --decode finds one read and one write, both in LiftStart_Rise. ES1DBSIM's LiftStart_FadeRemaining is at 00096cec.",
+      "source": "Herculan/docs/es1/simulation/lift-start.md#the-ride--liftstart_rise-00057ffc; ES1DBSIM disassembly"
+    },
+    {
+      "address": "0009e2d0",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Mem_PeakUse",
+      "description": "dword: the heap's highest use, which Mem_TrackPeakUse (0005f40c) raises each frame. ES1DBSIM's Mem_PeakUse is at 00096f08.",
+      "source": "Herculan/docs/es1/simulation/main-loop.md#globals; ES1DBSIM disassembly"
+    },
+    {
+      "address": "0009eaf3",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "errno",
+      "description": "int: the last DOS error. The error exit read and open share (0007edd2) stores it; VolRStream_SetIoError and FileRStream_SetIoError read it. ES1DBSIM's errno is at 000973d3.",
+      "source": "Herculan/docs/es1/formats/compiler.md#identification"
+    },
+    {
+      "address": "0009f884",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Math_CosTableQ14",
+      "description": "int16[1025]: entry i is 16384 cos(i / 4096 turn), 0x4000 to 0, rounded to the nearest in 1021 entries and one off in the other 4; BuildEulerRotationMatrixQ14 (00066c24) and Math_BuildRotation2D (0006b904) read it, among the 38 instructions es2_xref finds holding its address. ES1GO's Math_CosTableQ14 (0008b648) truncates instead. ES1DBSIM's Math_CosTableQ14 is at 000981cc.",
+      "source": "ES1XDBSIM disassembly at 0009f884"
+    },
+    {
+      "address": "000a0428",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Cursor_Position",
+      "description": "Two int32, the pointer's position, which Cursor_SyncPosition (0006e528) writes and Cursor_GetPosition (0006e57a) reads; VGA8_ShowCursor (0008f7c0) draws the pointer at it less Cursor_Hotspot (000a0430). ES1DBSIM's Cursor_Position is at 00098d70.",
+      "source": "Herculan/docs/es1/rendering/screen-pages.md#the-cursor"
+    },
+    {
+      "address": "000a0430",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Cursor_Hotspot",
+      "description": "Two int32, the pointer's hotspot, which Cursor_SetImage (0006e494) stores. ES1DBSIM's Cursor_Hotspot is at 00098d78.",
+      "source": "Herculan/docs/es1/rendering/screen-pages.md#the-cursor"
+    },
+    {
+      "address": "000a0452",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Cursor_PendingPosition",
+      "description": "Two int32: where Cursor_SyncPosition (0006e528) stores the pointer's position while VGA8_ShowPageIdle (000a044e) is 0, and where VGA8_ShowPage (00058718) keeps Cursor_Position (000a0428) while it changes the visible page, copying it back before it shows the pointer again. ES1DBSIM's Cursor_PendingPosition is at 00098d9a.",
+      "source": "Herculan/docs/es1/rendering/screen-pages.md#the-simulators-own-page-routines"
+    },
+    {
+      "address": "000a0472",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Display_RetraceWaitMode",
+      "description": "dword: the current display's +0x1c, copied by Raster_SelectRenderTarget (000735f4) and by GLDisplay_SetAttribute (000737d4) for attribute 9. Before writing the start address VGA8_ShowPage (00058718) waits for nothing at 0, waits out a vertical retrace in progress at 1, and waits for the next retrace to start and end otherwise. 1 for VGA_8's mode 0. ES1DBSIM's Display_RetraceWaitMode is at 00098dba.",
+      "source": "Herculan/docs/es1/rendering/screen-pages.md#the-video-memory"
+    },
+    {
+      "address": "000a0476",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Display_PanEnabled",
+      "description": "dword: the current display's +0x20, copied by Raster_SelectRenderTarget (000735f4) and by GLDisplay_SetAttribute (000737d4) for attribute 10. While it is set VGA8_SetPageOrigin (00058825) gives a page the pan (x & 3) * 2 of its origin, and 0 otherwise. 1 for VGA_8's mode 0. ES1DBSIM's Display_PanEnabled is at 00098dbe.",
+      "source": "Herculan/docs/es1/rendering/screen-pages.md#the-video-memory"
+    },
+    {
+      "address": "000a2d12",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Keyboard_Instance",
+      "description": "Pointer to the installed keyboard's status dword (Keyboard_ClaimInstance (00076660)): bit 0 installed, bit 2 KeyQueue not empty, 0x80000 a word dropped from a full queue, 0x70000 the mode. 0 when none. ES1DBSIM's Keyboard_Instance is at 0009b6aa.",
+      "source": "Herculan/docs/es1/simulation/input.md#installing--keyboard_ctor-0006c600"
+    },
+    {
+      "address": "000a2d16",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Keyboard_Modifiers",
+      "description": "Word: low byte the Shift bits 1 and 2 and Caps Lock 0x40; high byte 0x200 Alt, 0x400 Ctrl, 0x800 Shift xor Caps Lock, 0x1000 Num Lock, 0x2000 Scroll Lock, 0x8000 a key after E0 (INT 15h mode). Keyboard_SetMode (000766c4) seeds it and Keyboard_Dispatch (000865dc) keeps it and ors its high byte into each code. ES1DBSIM's Keyboard_Modifiers is at 0009b6ae.",
+      "source": "Herculan/docs/es1/simulation/input.md#a-key--keyboard_int9handler-0007dde4-and-keyboard_dispatch-0007de20"
+    },
+    {
+      "address": "000a2d1a",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "KeyQueue",
+      "description": "128 code words, a ring: KeyQueue_Push (0007677c) writes at KeyQueue_Head (000a2e1a) after advancing it and KeyQueue_Pop (000767d4) reads at KeyQueue_Tail (000a2e1e) after advancing it, so it holds 127. ES1DBSIM's KeyQueue is at 0009b6b2.",
+      "source": "Herculan/docs/es1/simulation/input.md#a-key--keyboard_int9handler-0007dde4-and-keyboard_dispatch-0007de20"
+    },
+    {
+      "address": "000a2e1a",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "KeyQueue_Head",
+      "description": "Dword: KeyQueue (000a2d1a)'s last written index, which KeyQueue_Push (0007677c) advances mod 128. ES1DBSIM's KeyQueue_Head is at 0009b7b2.",
+      "source": "Herculan/docs/es1/simulation/input.md#a-key--keyboard_int9handler-0007dde4-and-keyboard_dispatch-0007de20"
+    },
+    {
+      "address": "000a2e1e",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "KeyQueue_Tail",
+      "description": "Dword: KeyQueue (000a2d1a)'s last read index, which KeyQueue_Pop (000767d4) advances mod 128. ES1DBSIM's KeyQueue_Tail is at 0009b7b6.",
+      "source": "Herculan/docs/es1/simulation/input.md#a-key--keyboard_int9handler-0007dde4-and-keyboard_dispatch-0007de20"
+    },
+    {
+      "address": "000a2e22",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Keyboard_TranslateTable",
+      "description": "Pointer to a byte table Keyboard_Dispatch (000865dc) looks a byte's low seven bits up in while it is not 0; Keyboard_SetTranslateTable (00076865) sets it. ES1DBSIM's Keyboard_TranslateTable is at 0009b7ba.",
+      "source": "Herculan/docs/es1/simulation/input.md#a-key--keyboard_int9handler-0007dde4-and-keyboard_dispatch-0007de20"
+    },
+    {
+      "address": "000a2e26",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Keyboard_CodeMasks",
+      "description": "256 dwords, by a code's low byte: bit i set when subscriber i (Keyboard_Subscribers (000a322a)) wants the code. Keyboard_AddSubscriber (00076897), Keyboard_AddSubscriberCodes (00076990), Keyboard_RemoveSubscriberCodes (000769e4) and Keyboard_RemoveSubscriber (000768e6) write it; Keyboard_Dispatch (000865dc) walks it from the highest bit. ES1DBSIM's Keyboard_CodeMasks is at 0009b7be.",
+      "source": "Herculan/docs/es1/simulation/input.md#a-key--keyboard_int9handler-0007dde4-and-keyboard_dispatch-0007de20"
+    },
+    {
+      "address": "000a3226",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Keyboard_SubscriberCount",
+      "description": "Dword: the slots of Keyboard_Subscribers (000a322a) in use, at most 32. ES1DBSIM's Keyboard_SubscriberCount is at 0009bbbe.",
+      "source": "Herculan/docs/es1/simulation/input.md#a-key--keyboard_int9handler-0007dde4-and-keyboard_dispatch-0007de20"
+    },
+    {
+      "address": "000a322a",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Keyboard_Subscribers",
+      "description": "32 callback pointers, oldest first; Keyboard_Dispatch (000865dc) calls slot i for bit i of Keyboard_CodeMasks (000a2e26), from the highest. ES1DBSIM's Keyboard_Subscribers is at 0009bbc2.",
+      "source": "Herculan/docs/es1/simulation/input.md#a-key--keyboard_int9handler-0007dde4-and-keyboard_dispatch-0007de20"
+    },
+    {
+      "address": "000a33ac",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Pit_Divisor",
+      "description": "uint16: the divisor Pit_SetDivisor last programmed into counter 0; Pit_TimerInterrupt adds it to Pit_ChainAccumulator each interrupt. ES1DBSIM's Pit_Divisor is at 0009bd44.",
+      "source": "Herculan/docs/es1/simulation/timer.md#the-interrupt--pit_timerinterrupt-0006d391; ES1DBSIM disassembly"
+    },
+    {
+      "address": "000a33ae",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Pit_ChainAccumulator",
+      "description": "uint16: zeroed by Pit_SetDivisor; Pit_TimerInterrupt adds Pit_Divisor each interrupt and passes the interrupt on to the saved handler whenever the sum carries past 65535. ES1DBSIM's Pit_ChainAccumulator is at 0009bd46.",
+      "source": "Herculan/docs/es1/simulation/timer.md#the-interrupt--pit_timerinterrupt-0006d391; ES1DBSIM disassembly"
+    },
+    {
+      "address": "000a553c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "g_RasterRoutines",
+      "description": "The rasterizer's 36 function pointers, zero in the image, followed by the count 0x24 at 000a55cc. Raster_DrawLine calls slots 0, 1 and 34, Raster_FillRect slots 0, 2 and 3, and Widget_DrawToCockpit slots 16, 17, 30 and 31. ES1DBSIM's g_RasterRoutines is at 0009ded4.",
+      "source": "ES1XDBSIM disassembly at 000a553c"
+    },
+    {
+      "address": "000a55ee",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "VGA8_RowBytes",
+      "description": "dword: the bytes a row of video memory takes in each of the four planes, VGA8_SetVirtualWidth (00092434)'s width >> 2: 160 in a mission, whose screen GLDisplay_SetAttribute (000737d4) makes 640 pixels wide. ES1DBSIM's VGA8_RowBytes is at 0009df86.",
+      "source": "Herculan/docs/es1/rendering/screen-pages.md#the-video-memory"
+    },
+    {
+      "address": "000a55f2",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "VGA8_RowExtraBytes",
+      "description": "dword: VGA8_RowBytes (000a55ee) less the display's width >> 2, set by VGA8_SetVirtualWidth (00092434): the bytes of a row past the display's width, 80 in a mission. ES1DBSIM's VGA8_RowExtraBytes is at 0009df8a.",
+      "source": "Herculan/docs/es1/rendering/screen-pages.md#the-video-memory"
+    },
+    {
+      "address": "000a55f6",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "VGA8_RowOffsets",
+      "description": "800 int16: entry y is y * VGA8_RowBytes (000a55ee), row y's offset in a plane, filled by VGA8_SetVirtualWidth (00092434). VGA8_SetPageOrigin (00058825) reads it. ES1DBSIM's VGA8_RowOffsets is at 0009df8e.",
+      "source": "Herculan/docs/es1/rendering/screen-pages.md#the-video-memory"
+    },
+    {
+      "address": "000a5c36",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "VGA8_PageOffsets",
+      "description": "Ten dwords, each page's offset in a plane: i times the mode's page size from VGA8_OpenMode (00092590), and the row offset of the origin's y plus its x >> 2 once VGA8_SetPageOrigin (00058825) sets it. VGA8_ShowPage (00058718) writes a page's to the CRTC's start address. ES1DBSIM's VGA8_PageOffsets is at 0009e5ce.",
+      "source": "Herculan/docs/es1/rendering/screen-pages.md#the-video-memory"
+    },
+    {
+      "address": "000a5c5e",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "VGA8_PagePans",
+      "description": "Ten bytes, each page's pan: (x & 3) * 2 of its origin while Display_PanEnabled (000a0476) is set, stored by VGA8_SetPageOrigin (00058825) and zeroed by VGA8_OpenMode (00092590). VGA8_ShowPage (00058718) writes a page's to the attribute controller's register 0x13. ES1DBSIM's VGA8_PagePans is at 0009e5f6.",
+      "source": "Herculan/docs/es1/rendering/screen-pages.md#the-video-memory"
+    },
+    {
+      "address": "000a6480",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "g_TSObjectTypeRegistry",
+      "description": "The shape class registry: 18 entries of 12 bytes {tag, load function, name}, followed at 000a6558 by their count, 0x12. Light_ResetSystem (0006ad54) registers it with ClassItem_RegisterBucket. ES1DBSIM's g_TSObjectTypeRegistry is at 0009efa8.",
+      "source": "Herculan/docs/es1/formats/dts-shape.md"
+    },
+    {
+      "address": "000a9a3c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "HmiDigiMidi_Voices",
+      "description": "Device 0xa005's recorded voices, 0x200 bytes per driver slot: 32 entries of four dwords, the digital driver's voice, the note, the velocity and the channel, -1 each when free. ES1DBSIM's HmiDigiMidi_Voices is at 000a25d8.",
+      "source": "Herculan/docs/es1/sound/drum-device.md#the-voices"
+    },
+    {
+      "address": "000aa43c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "HmiDigiMidi_VoiceNext",
+      "description": "dword per driver slot: the index of HmiDigiMidi_Voices (000a9a3c) HmiDigiMidi_AddVoice (00089954) writes next. ES1DBSIM's HmiDigiMidi_VoiceNext is at 000a2fd8.",
+      "source": "Herculan/docs/es1/sound/drum-device.md#the-voices"
+    },
+    {
+      "address": "000aa450",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "HmiDigiMidi_VoiceOldest",
+      "description": "dword per driver slot: the index of the oldest recorded entry of HmiDigiMidi_Voices (000a9a3c). ES1DBSIM's HmiDigiMidi_VoiceOldest is at 000a2fec.",
+      "source": "Herculan/docs/es1/sound/drum-device.md#the-voices"
+    },
+    {
+      "address": "000aa478",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "HmiDigiMidi_VoiceCount",
+      "description": "dword per driver slot: how many voices the slot records. ES1DBSIM's HmiDigiMidi_VoiceCount is at 000a3014.",
+      "source": "Herculan/docs/es1/sound/drum-device.md#the-voices"
+    },
+    {
+      "address": "000b4bec",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "VGA8_ModeRecords",
+      "description": "Eleven dwords for each VGA_8 mode, 0x2c bytes apart, which VGA8_OpenMode (00092590) copies to a display's +4: mode 0's are {0, 320, 200, 4, 8, 256, 1, 1, 1, 320, 200}, giving the width +8, the height +0xc, +0x1c, +0x20 and +0x24, and the virtual width and height +0x28 and +0x2c; mode 1's are the same at 320 x 240 with 3 in the fourth. ES1DBSIM's VGA8_ModeRecords is at 000ad788.",
+      "source": "Herculan/docs/es1/rendering/screen-pages.md#the-video-memory"
+    },
+    {
+      "address": "000b4d4c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "VGA8_ModePageSizes",
+      "description": "dwords, a page's bytes in each plane for each VGA_8 mode: 16,000, 19,200 and 32,000 for modes 0, 1 and 2. VGA8_OpenMode (00092590) reads it. ES1DBSIM's VGA8_ModePageSizes is at 000ad8e8.",
+      "source": "Herculan/docs/es1/rendering/screen-pages.md#the-video-memory"
+    },
+    {
+      "address": "000b593c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "TinyObj_PositionBufferInit",
+      "description": "byte: set by TinyObj_GetPosition (00001764) on its first call, when it zeroes the third dword of TinyObj_PositionBuffer (000b5940). ES1DBSIM's TinyObj_PositionBufferInit is at 000ae4c0.",
+      "source": "Herculan/docs/es1/simulation/object-classes.md#the-light-objects; ES1DBSIM image at 000ae4c0"
+    },
+    {
+      "address": "000b5940",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "TinyObj_PositionBuffer",
+      "description": "Three int32: the position TinyObj_GetPosition (00001764) returns, the two stored components and a zero. ES1DBSIM's TinyObj_PositionBuffer is at 000ae4c4.",
+      "source": "Herculan/docs/es1/simulation/object-classes.md#the-light-objects; ES1DBSIM image at 000ae4c4"
+    },
+    {
+      "address": "000b594c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "SimObjectSave_Transform",
+      "description": "0x20 bytes: the transform SimObject_PushTransform (00002184) saves and SimObject_PopTransform (00002248) restores. ES1DBSIM's SimObjectSave_Transform is at 000ae4d0.",
+      "source": "Herculan/docs/es1/simulation/object-classes.md#saving-and-restoring-the-transform; ES1DBSIM image at 000ae4d0"
+    },
+    {
+      "address": "000b5ca0",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "SimObjectSave_NodeDirtyFlags",
+      "description": "32 bytes: the shape instance's node dirty flags SimObject_PushTransform (00002184) saves and SimObject_PopTransform (00002248) restores. ES1DBSIM's SimObjectSave_NodeDirtyFlags is at 000ae824.",
+      "source": "Herculan/docs/es1/simulation/object-classes.md#saving-and-restoring-the-transform; ES1DBSIM image at 000ae824"
+    },
+    {
+      "address": "000b630c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "g_ExplosionDeleteQueue",
+      "description": "The impact effects' delete queue, a static block: Explosion_Destruct (00006390) queues an effect on it and ExplosionPool_FlushDeletes (000061a0) empties it into g_ExplosionPool (000b6308). ES1DBSIM's g_ExplosionDeleteQueue is at 000aee8c.",
+      "source": "Herculan/docs/es1/simulation/impact-effects.md#the-end--explosion_destruct-00005940"
+    },
+    {
+      "address": "000b637c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "g_DebrisDeleteQueue",
+      "description": "The debris pieces' delete queue, a static block: Debris_Destruct (00006c68) queues a piece on it and DebrisPool_FlushDeletes (0000690c) empties it into g_DebrisPool (000b6378). ES1DBSIM's g_DebrisDeleteQueue is at 000aeefc.",
+      "source": "Herculan/docs/es1/simulation/destruction-effects.md#drawing-and-deleting"
+    },
+    {
+      "address": "000b63e8",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "g_SmokeBallPool",
+      "description": "The smoke balls' pool, Pool_Init(0, 0x46, 200) in SmokeBall_LoadResources (000070bc), from which SmokeBall_Construct (0000715c) takes one. ES2's g_SmokeBallPool. ES1DBSIM's g_SmokeBallPool is at 000aef68.",
+      "source": "Herculan/docs/es1/simulation/destruction-effects.md#resources--smoke_loadresources-000066ec"
+    },
+    {
+      "address": "000b64c8",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "g_FlatObjDeleteQueue",
+      "description": "The ground shapes' delete queue, a static block that FlatObjPool_FlushDeletes (000077f4) empties into g_FlatObjPool (000b64c4). ES2's g_FlatObjDeleteQueue. ES1DBSIM's g_FlatObjDeleteQueue is at 000af048.",
+      "source": "Herculan/docs/es1/formats/wld-world.md#the-ground-shape-set"
+    },
+    {
+      "address": "000b6620",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Collision_HitDistance",
+      "description": "int32: the distance + 1 of the last cluster hit in the sphere test, which Mech_SelectStruckComponent (0000a6d4) zeroes and copies out and Mech_ComponentGeometryTest_Candidate (0000a5f4) writes. ES2's DAT_004a989c. ES1DBSIM's Collision_HitDistance is at 000af130.",
+      "source": "Herculan/docs/es1/simulation/component-damage.md#globals; es2_xref --decode at 000af130"
+    },
+    {
+      "address": "000b6624",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Collision_HitComponent",
+      "description": "int16: the component of the last cluster hit in the sphere test, which Mech_SelectStruckComponent (0000a6d4) sets to 0xffff and copies out and Mech_ComponentGeometryTest_Candidate (0000a5f4) writes. ES2's DAT_004a98a0. ES1DBSIM's Collision_HitComponent is at 000af134.",
+      "source": "Herculan/docs/es1/simulation/component-damage.md#globals; es2_xref --decode at 000af134"
+    },
+    {
+      "address": "000b66e4",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "WeaponMountTemplate_SideMuzzleOffsetInit",
+      "description": "Byte: WeaponMountTemplate_SideMuzzleOffset (0000d388) sets it to 1 when it is 0, the construction flag of its result vector WeaponMountTemplate_SideMuzzleOffsetVec (000b66e8). ES1DBSIM's WeaponMountTemplate_SideMuzzleOffsetInit is at 000af1f4.",
+      "source": "Herculan/docs/es1/simulation/weapon-mounts.md#the-weapon-models"
+    },
+    {
+      "address": "000b66e8",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "WeaponMountTemplate_SideMuzzleOffsetVec",
+      "description": "Three int16 x, y, z: the side muzzle offset WeaponMountTemplate_SideMuzzleOffset (0000d388) builds and returns. ES2's is at DBSIM 004a9b74. ES1DBSIM's WeaponMountTemplate_SideMuzzleOffsetVec is at 000af1f8.",
+      "source": "Herculan/docs/es1/simulation/weapon-mounts.md#the-weapon-models"
+    },
+    {
+      "address": "000b66f0",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "EnemySighted_CalledInLatch",
+      "description": "Byte array indexed by an object's int16 slot +0x45: Mech_AiEnemySighted (000101ac) sets an object's byte when the player's machine (+0x9d) sights it and when a squadmate's callout tests pass. ES1DBSIM's EnemySighted_CalledInLatch is at 000af200.",
+      "source": "Herculan/docs/es1/simulation/sensor-model.md#the-enemy-sighted-callout--mech_aienemysighted-0000e760; ES1DBSIM disassembly at 0000e760"
+    },
+    {
+      "address": "000b6758",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "EnemySighted_CalloutRateLimit",
+      "description": "Countdown record, its int16 counter at 000b6759: Mech_AiEnemySighted (000101ac) ticks it with Math_CountdownTimerTick (0006bc64) on each call for a machine whose +0x9d is clear and stores 10000 in the counter on each callout. ES1DBSIM's EnemySighted_CalloutRateLimit is at 000af268.",
+      "source": "Herculan/docs/es1/simulation/sensor-model.md#the-enemy-sighted-callout--mech_aienemysighted-0000e760; ES1DBSIM disassembly at 0000e760"
+    },
+    {
+      "address": "000b6a7c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "FlyerBehaviourStateTable",
+      "description": "The aircraft's seven behaviour state descriptors, 0x24 bytes each, filled at startup by Flyer_BuildStateTable (00012078): +0 name, +4 dwell, +8 sixteen flag bytes, +0x18 think, +0x1c move, +0x20 reassess. ES1DBSIM's FlyerBehaviourStateTable is at 000af58c.",
+      "source": "Herculan/docs/es1/simulation/shields-and-behaviour-states.md#the-aircrafts-state-table; ES1DBSIM decompile at 000105b0"
+    },
+    {
+      "address": "000b6b7c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "g_MechPool",
+      "description": "Pointer to the mech pool: DBSim_BuildGroupRecord (0001f624) takes a mech group's members and a kind-1 target from it with Pool_Nth (0006b4e0), and Mission_TotalSalvage (0001fa64) walks it with Pool_Prev. ES1DBSIM's g_MechPool is at 000af68c.",
+      "source": "Herculan/docs/es1/simulation/mission-groups.md#the-group-record"
+    },
+    {
+      "address": "000b6d30",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "DataLink_Step",
+      "description": "dword: the data link's line count, 0 to 4, stepped and reset by Mech_BehaviourPlayerThink (00018010), whose arm does nothing once it is 4. It lies past the image's file bytes, so the startup's zero fill makes it 0. ES1DBSIM's DataLink_Step is at 000af700.",
+      "source": "Herculan/docs/es1/simulation/mech-ai.md#globals; ES1DBSIM decompile at 00015f80"
+    },
+    {
+      "address": "000b6d34",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "DataLink_Timer",
+      "description": "A countdown record, its int32 counter at 000b6d35: Mech_BehaviourPlayerThink (00018010) steps it with Timer_CountDown (0006bcd0), reloads it from DataLink_StepDelays (00098870) and zeroes the counter when the link breaks off. It lies past the image's file bytes, so the startup's zero fill makes it 0. ES1DBSIM's DataLink_Timer is at 000af704.",
+      "source": "Herculan/docs/es1/simulation/mech-ai.md#globals; ES1DBSIM decompile at 00015f80"
+    },
+    {
+      "address": "000b6d3c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "MissionTarget_Announced",
+      "description": "dword: Mech_BehaviourPlayerThink (00018010)'s latch on computer message 5, tested for 0 and set to 1. It lies past the image's file bytes, so the startup's zero fill makes it 0. ES1DBSIM's MissionTarget_Announced is at 000af70c.",
+      "source": "Herculan/docs/es1/simulation/mech-ai.md#globals; ES1DBSIM decompile at 00015f80"
+    },
+    {
+      "address": "000b6dcc",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "MissionPollTimer",
+      "description": "The mission status poll's countdown record, its int16 counter a byte later (MissionPollTimer_Count (000b6dcd)), which Mission_PollStatus (00010ea0) ticks and reloads with 10000. ES1DBSIM's MissionPollTimer is at 000af79c.",
+      "source": "Herculan/docs/es1/simulation/mission-status.md#the-poll--mission_pollstatus-0000f454; ES1DBSIM decompile at 0000f454"
+    },
+    {
+      "address": "000b6dcd",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "MissionPollTimer_Count",
+      "description": "int16: the counter of MissionPollTimer (000b6dcc), which Mission_PollStatus (00010ea0) loads with 10000 when it raises nothing. ES1DBSIM's MissionPollTimer_Count is at 000af79d.",
+      "source": "Herculan/docs/es1/simulation/mission-status.md#the-poll--mission_pollstatus-0000f454; ES1DBSIM decompile at 0000f454"
+    },
+    {
+      "address": "000b6dd0",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "MissionAlertTimer",
+      "description": "The mission status alert delay's countdown record, its int16 counter a byte later (MissionAlertTimer_Count (000b6dd1)), which Mission_PollStatus (00010ea0) ticks. ES1DBSIM's MissionAlertTimer is at 000af7a0.",
+      "source": "Herculan/docs/es1/simulation/mission-status.md#the-poll--mission_pollstatus-0000f454; ES1DBSIM decompile at 0000f454"
+    },
+    {
+      "address": "000b6dd1",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "MissionAlertTimer_Count",
+      "description": "int16: the counter of MissionAlertTimer (000b6dd0), which Mission_PollStatus (00010ea0) loads with 10000 as it arms MissionAlertArmed (000c3ff8) and tests for 0 before raising a status. ES1DBSIM's MissionAlertTimer_Count is at 000af7a1.",
+      "source": "Herculan/docs/es1/simulation/mission-status.md#the-poll--mission_pollstatus-0000f454; ES1DBSIM decompile at 0000f454"
+    },
+    {
+      "address": "000b7064",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "ObjPick_Point",
+      "description": "Two int32, the screen point of the pixel pick, which ObjPick_Arm (000233ec) copies in. ES1DBSIM's ObjPick_Point is at 000afa48.",
+      "source": "Herculan/docs/es1/simulation/terrain.md#globals"
+    },
+    {
+      "address": "000b7090",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "ObjProbe_SavedPixels",
+      "description": "Four dwords: the pixels ObjProbe_MarkCorners (00023b14) saves under the probe's corners, which ObjProbe_TestCorners (00023b7c) writes back. ES1DBSIM's ObjProbe_SavedPixels is at 000afa74.",
+      "source": "Herculan/docs/es1/simulation/terrain.md#globals"
+    },
+    {
+      "address": "000b70a4",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "ObjProbe_Object",
+      "description": "The object ObjProbe_Arm (0002396c) probes; ObjList_DrawEntryRender (0002363c) calls ObjProbe_MarkCorners (00023b14) after drawing it while ObjProbe_Armed (00099186) is set. ES1DBSIM's ObjProbe_Object is at 000afa88.",
+      "source": "Herculan/docs/es1/simulation/terrain.md#globals"
+    },
+    {
+      "address": "000b86f8",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "HddOrderRecord",
+      "description": "The squad order record XMIT fills in HddDisplay_HandleWidgetPress (00041558): its first word from the command screen's +0x5d, the rest through HddCommandScreen_FillOrderRecord (000448e0), then handed to Squad_SendOrderToSlot. MfdFlashComm_Transmit (0003eeb4) stores its FLASH COMM verb as the first word and hands it to Squad_BroadcastOrderFromCockpit; es2_xref --decode finds those two writes, one in each. ES1DBSIM's HddOrderRecord is at 000b0ddc.",
+      "source": "Herculan/docs/es1/simulation/heads-down-display.md#presses"
+    },
+    {
+      "address": "000b8760",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "CommandStringTable",
+      "description": "The string table holding str\\commandr.str, loaded by SystemMessages_Index (000328c8) for a slot whose squadmate is its group's first member. ES2's CommandStringTable (DBSIM 004d04c8) holds COMMAND<n>.STR. ES1DBSIM's CommandStringTable is at 000b0e44.",
+      "source": "Herculan/docs/es1/simulation/cockpit-messages.md#the-string-files"
+    },
+    {
+      "address": "000b8770",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "SystemStringTable",
+      "description": "The string table holding str\\system.str, loaded by MessagePort_CtorBase (0003225c) through SystemMessages_Index (000328c8) when it is empty. ES1DBSIM's SystemStringTable is at 000b0e54.",
+      "source": "Herculan/docs/es1/simulation/cockpit-messages.md#the-string-files"
+    },
+    {
+      "address": "000b8780",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "PilotMessagePort_LineBuffer",
+      "description": "The pilot channel's composed line, speaker, \": \" and text, built by PilotMessagePort_ComposeLine (00032b30). ES1DBSIM's PilotMessagePort_LineBuffer is at 000b0e64.",
+      "source": "Herculan/docs/es1/simulation/cockpit-messages.md#the-pilot-channel"
+    },
+    {
+      "address": "000b8d18",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "CommBox_ClipContext",
+      "description": "Dword: the GLViewport HddDisplay_Ctor (000403ec) makes, origin 0, translation and clip mode 1, which CommBox_PushVideoClip (00042880) clips to a comm box's video rect and installs. ES1DBSIM's CommBox_ClipContext is at 000b15f8.",
+      "source": "Herculan/docs/es1/simulation/hdd-comm-boxes.md#the-three-paints"
+    },
+    {
+      "address": "000b8de8",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "CockpitMouse_LastPoint",
+      "description": "Two int32: the pointer of the last record CockpitMouse_ProcessQueue (00048a5c) found at a new position. CockpitMouse_Init (00048758) zeroes them. ES1DBSIM's CockpitMouse_LastPoint is at 000b16c0.",
+      "source": "Herculan/docs/es1/simulation/cockpit-mouse.md#the-frames-mouse-events--cockpitmouse_processqueue-000444d0"
+    },
+    {
+      "address": "000b8dfc",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "CockpitMouse_CanvasPoint",
+      "description": "Two int32: the last record's point less the active root's viewport origin (+0x227, +0x22b), which CockpitMouse_ProcessQueue (00048a5c) stores on a move, a left press and a release. es2_xref finds its address pushed by Gunsight_ClickGadget_OnClick (000370a8), MFDListGadget_OnClick (0003f174) and HDDListGadget_OnClick (000465c4). ES1DBSIM's CockpitMouse_CanvasPoint is at 000b16d4.",
+      "source": "Herculan/docs/es1/simulation/cockpit-mouse.md#the-frames-mouse-events--cockpitmouse_processqueue-000444d0"
+    },
+    {
+      "address": "000b8e54",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "AlertPanel_RectScratch",
+      "description": "Four int32, the rect AlertPanel_SetRect (0004adc0) writes and returns; its first-use byte is 000b8e50. ES1DBSIM's AlertPanel_RectScratch is at 000b1724.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-panel-object--alertpanel_ctorbase-00045988"
+    },
+    {
+      "address": "000b8efc",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "JoystickRecord",
+      "description": "0x1c bytes: the record every joystick device's read slot returns: four axis dwords, eight button bytes from +0x10, and at +0x18 to +0x1a the device's axis mask, button mask and +0x86. ES1DBSIM's JoystickRecord is at 000b1738.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-record"
+    },
+    {
+      "address": "000b8f94",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Input_LastMouseRecord",
+      "description": "10 bytes, the last mouse record Input_ReadMouseState (0005196c) read: x, y and the button bytes +8 and +9, which it returns when no new state is waiting. ES1DBSIM's Input_LastMouseRecord is at 000b17a0.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-live-block--input_polldeviceblock-0004c2d0"
+    },
+    {
+      "address": "000b91d4",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Input_CursorPos",
+      "description": "The point Input_GetCursorPos (000531c4) returns, which Cockpit_PickEdgeCursor (000313a4) reads while the dword TapePlayback (000bd5da) is set. ES2's Input_CursorPos. ES1DBSIM's Input_CursorPos is at 000b17d8.",
+      "source": "Herculan/docs/es1/simulation/cockpit-panel.md#callees-of-other-modules"
+    },
+    {
+      "address": "000b9270",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "KeyboardAxisDeltas",
+      "description": "12 (dx, dy) byte pairs, written by Input_InitKeyboardAxisTable. ES2's KeyboardAxisDeltas. ES1DBSIM's KeyboardAxisDeltas is at 000b1874.",
+      "source": "Herculan/docs/es1/simulation/input.md#globals; ES1DBSIM disassembly"
+    },
+    {
+      "address": "000b929c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Input_KeyAltHeld",
+      "description": "int16: the Alt bit of the last axis key, which Input_BuildKeyboardAxes reads. ES1DBSIM's Input_KeyAltHeld is at 000b18a0.",
+      "source": "Herculan/docs/es1/simulation/input.md#globals; ES1DBSIM disassembly"
+    },
+    {
+      "address": "000b9308",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "SoundCatalog_Names",
+      "description": "60 pointers to the catalog's names, into the loaded SOUNDS.STR buffer SoundCatalog_StringTable (000b98a8): every row StringTable_ReadNext (00049590) reads, empty ones included, 57 from SOUNDS.STR, then the 0 SoundManager_SetSampleNames (000558d4) stops at. ES1DBSIM's SoundCatalog_Names is at 000b18a4.",
+      "source": "Herculan/docs/es1/simulation/sound-catalog.md#the-simulators-catalog; ES1DBSIM decompile at 0004dc70"
+    },
+    {
+      "address": "000b93f8",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "SoundCatalog_Attributes",
+      "description": "60 pointers to the catalog rows' attribute bytes, into the loaded SOUNDS.STR buffer: byte 0 the repeat count, 1 the volume, 2 load at the catalog's load, 3 the priority. ES1DBSIM's SoundCatalog_Attributes is at 000b1994.",
+      "source": "Herculan/docs/es1/simulation/sound-catalog.md#the-simulators-catalog; ES1DBSIM decompile at 0004dc70"
+    },
+    {
+      "address": "000b94e8",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "SoundCatalog_OfferedDistance",
+      "description": "60 dwords, one per catalog row: the distance from Sound_Listener (000c52f4) of the point Sound_OfferPosition (00053ea8) kept for the row this frame, 0 for none. Sound_UpdateListener (00053f5c) places the row at the point and zeroes it; SoundCatalog_Load (00053c34) zeroes each row it makes. ES1DBSIM's SoundCatalog_OfferedDistance is at 000b1a84.",
+      "source": "Herculan/docs/es1/sound/sound-manager.md#placed-sounds; ES1DBSIM decompile at 0004dc70"
+    },
+    {
+      "address": "000b98b8",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "SncQueue_Entries",
+      "description": "The lip-sync queue: room for 10 8-byte entries {dword due count of Snc_Clock (0009cd74), slot} before SncQueue_Order (000b9908). Snc_Enqueue (00054638) writes them. ES1DBSIM's SncQueue_Entries is at 000b1e54.",
+      "source": "Herculan/docs/es1/formats/snc-lip-sync.md#playing-a-line"
+    },
+    {
+      "address": "000b9908",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "SncQueue_Order",
+      "description": "Pointers to entries of SncQueue_Entries (000b98b8), in the order Snc_TimerTick (000543b0) walks them; Snc_Enqueue (00054638) points the first at the entry it stores. ES2's DBSIM 004d2f4c. ES1DBSIM's SncQueue_Order is at 000b1ea4.",
+      "source": "Herculan/docs/es1/formats/snc-lip-sync.md#playing-a-line"
+    },
+    {
+      "address": "000b993c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "HmiTimer_Enabled",
+      "description": "dword: HmiTimer_Tick calls HmiTimer_Callback only while it is set; HmiTimer_Enable sets it to 1 and HmiTimer_Disable to 0. ES1DBSIM's HmiTimer_Enabled is at 000b1ed8.",
+      "source": "Herculan/docs/es1/sound/sound-drivers.md#the-digital-drivers-timer; ES1DBSIM disassembly"
+    },
+    {
+      "address": "000b99d0",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "g_TSTransformStates",
+      "description": "52 TSTransformStates of 0x110 bytes: slot 0 the renderer state ShapeInst_BindNodeTransformArray saves, slot id + 1 the state ShapeNode_InstallTransform saves for node id. ES1DBSIM's g_TSTransformStates is at 000b1f6c.",
+      "source": "Herculan/docs/es1/rendering/dts-node-posing.md#the-transform-states; ES1DBSIM disassembly"
+    },
+    {
+      "address": "000bd540",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "ClassItem_CurrentFrame",
+      "description": "Pointer to the item frame of the class item being loaded: ClassItem_LoadResource points it at a frame on its stack and restores the previous value on exit. ES1DBSIM's ClassItem_CurrentFrame is at 000b5adc.",
+      "source": "ES1XDBSIM disassembly at 000bd540"
+    },
+    {
+      "address": "000bd5de",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "TapeStem",
+      "description": "char *: the tape's name: -p and -r store theirs only while it is 0, -D stores its pick whatever it holds; .tap and .dmp are added to it. ES1DBSIM's TapeStem is at 000b5b7a.",
+      "source": "Herculan/docs/es1/simulation/main-loop.md#globals; ES1DBSIM disassembly"
+    },
+    {
+      "address": "000bd5e2",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "DmpFile",
+      "description": "FILE *: the .dmp file -d opens. ES1DBSIM's DmpFile is at 000b5b7e.",
+      "source": "Herculan/docs/es1/simulation/main-loop.md#globals; ES1DBSIM disassembly"
+    },
+    {
+      "address": "000bd61c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "ViewChain_CameraControlPreferred",
+      "description": "Whether the outside view starts with the controls on the camera, ES1DBSIM's ViewChain_CameraControlPreferred is at 000b5bb8.",
+      "source": "Herculan/docs/es1/simulation/external-views.md#the-views--viewchain_apply-0005894c"
     },
     {
       "address": "000bd634",
@@ -509,6 +2417,690 @@
       "source": "Herculan/docs/es1/simulation/main-loop.md"
     },
     {
+      "address": "000bd768",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "DemoTape_NameCount",
+      "description": "int16: the number of names StringTable_LoadGroup read from tapes\\demolist.str's first group. ES1DBSIM's DemoTape_NameCount is at 000b5cd0.",
+      "source": "Herculan/docs/es1/formats/tap-input-tape.md#the-demo-tape; ES1DBSIM disassembly"
+    },
+    {
+      "address": "000bd76c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "DemoTape_Names",
+      "description": "The demo tapes' names, string pointers from tapes\\demolist.str's first group, room for 0x14 by the capacity DemoTape_PickRandom passes. ES1DBSIM's DemoTape_Names is at 000b5cd4.",
+      "source": "Herculan/docs/es1/formats/tap-input-tape.md#the-demo-tape; ES1DBSIM disassembly"
+    },
+    {
+      "address": "000bd7bc",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "LiftStart_DarkPalette",
+      "description": "The GLPalette LiftStart_DarkenPalette (0005ddb0) builds over LiftStart_DarkEntries (000bd7c4) and darkens, the lift's cross fade's start; LiftStart_Rise (0005e0b8) destroys it. ES1DBSIM's LiftStart_DarkPalette is at 000b5d24.",
+      "source": "Herculan/docs/es1/simulation/lift-start.md#the-darkening--liftstart_darkenpalette-00057cf4"
+    },
+    {
+      "address": "000bd7c0",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "LiftStart_BrightPalette",
+      "description": "The GLPalette LiftStart_DarkenPalette (0005ddb0) builds over LiftStart_BrightEntries (000bd7c8), a copy of the live colors, the lift's cross fade's end; LiftStart_Rise (0005e0b8) destroys it. ES1DBSIM's LiftStart_BrightPalette is at 000b5d28.",
+      "source": "Herculan/docs/es1/simulation/lift-start.md#the-darkening--liftstart_darkenpalette-00057cf4"
+    },
+    {
+      "address": "000bd7c4",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "LiftStart_DarkEntries",
+      "description": "LiftStart_DarkPalette's 256 colors, 0x400 bytes from Mem_New: the live colors with entries 32-47 and 64-79 darkened by LiftStart_DarkenPalette (0005ddb0); LiftStart_Rise (0005e0b8) frees them. ES1DBSIM's LiftStart_DarkEntries is at 000b5d2c.",
+      "source": "Herculan/docs/es1/simulation/lift-start.md#the-darkening--liftstart_darkenpalette-00057cf4"
+    },
+    {
+      "address": "000bd7c8",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "LiftStart_BrightEntries",
+      "description": "LiftStart_BrightPalette's 256 colors, 0x400 bytes from Mem_New: the live colors as LiftStart_DarkenPalette (0005ddb0) found them; LiftStart_Rise (0005e0b8) frees them. ES1DBSIM's LiftStart_BrightEntries is at 000b5d30.",
+      "source": "Herculan/docs/es1/simulation/lift-start.md#the-darkening--liftstart_darkenpalette-00057cf4"
+    },
+    {
+      "address": "000bd7d0",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "ViewChain_SpareCamera",
+      "description": "The 0x4a-byte camera ViewChain_ViewObject (0005eb24) builds on its first call (guard byte 000bd7cc) and uses when no squad camera is free, ES1DBSIM's ViewChain_SpareCamera is at 000b5d38.",
+      "source": "Herculan/docs/es1/simulation/external-views.md#the-views--viewchain_apply-0005894c"
+    },
+    {
+      "address": "000bd8dc",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Raster_WorldToView",
+      "description": "The installed camera's world-to-view transform (0x20 bytes), built by Raster_InstallViewProjection; the byte at 000bd8d8 is its first-use flag. ES2's DBSIM 006c6018. ES1DBSIM's Raster_WorldToView is at 000b5e04.",
+      "source": "Herculan/docs/es1/rendering/view-transform-and-projection.md"
+    },
+    {
+      "address": "000bd958",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Mono_Screen",
+      "description": "2 bytes, built by MonoScreen_Ctor at startup: +0 is 1 when Crtc_DetectDualDisplay found both adapters, +1 is 1. Mono_Clear, Mono_WriteChar, Mono_WriteText, Mono_Printf, Mono_PrintScreen and Mono_ShowCursor do their work only while the two bytes share a set bit. ES1DBSIM's Mono_Screen is at 000b5e70.",
+      "source": "Herculan/docs/es1/simulation/debug-monitor.md#detecting-the-screen"
+    },
+    {
+      "address": "000bd95c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "g_ModelToView",
+      "description": "The current model-to-view transform (0x20 bytes), built by Raster_SetModelTransform. ES1DBSIM's g_ModelToView is at 000b5e74.",
+      "source": "ES1XDBSIM disassembly at 000bd95c"
+    },
+    {
+      "address": "000bd97c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "g_ViewToModel",
+      "description": "The inverse of g_ModelToView, built by Raster_SetModelTransform. ES1DBSIM's g_ViewToModel is at 000b5e94.",
+      "source": "ES1XDBSIM disassembly at 000bd97c"
+    },
+    {
+      "address": "000bd99c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Transform_Identity",
+      "description": "The identity transform Raster_SetModelTransform and Raster_SetViewTransform install for a null pointer. ES2's DBSIM 006c6080. ES1DBSIM's Transform_Identity is at 000b5eb4.",
+      "source": "Herculan/docs/es1/rendering/view-transform-and-projection.md"
+    },
+    {
+      "address": "000bd9bc",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "g_EyeInModelSpace",
+      "description": "The viewpoint in the current model's space (three ints): the origin through g_ViewToModel, written by Raster_SetModelTransform. ES1DBSIM's g_EyeInModelSpace is at 000b5ed4.",
+      "source": "ES1XDBSIM disassembly at 000bd9bc"
+    },
+    {
+      "address": "000bd9c8",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Raster_ProjectionCentre",
+      "description": "The projection centre, two int32: the camera's clip rect's top-left less its render context's +0x220 pair (Raster_InstallViewProjection). ES2's DBSIM 006c60b8. ES1DBSIM's Raster_ProjectionCentre is at 000b5ee0.",
+      "source": "Herculan/docs/es1/rendering/view-transform-and-projection.md"
+    },
+    {
+      "address": "000bd9d0",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Raster_ViewClipRect",
+      "description": "The installed camera's clip rect, four int32 copied from its render context's +0x210..+0x21c by Raster_InstallViewProjection. ES2's DBSIM 006c60c0. ES1DBSIM's Raster_ViewClipRect is at 000b5ee8.",
+      "source": "Herculan/docs/es1/rendering/view-transform-and-projection.md"
+    },
+    {
+      "address": "000bd9e0",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "PolyFill_LineBrush",
+      "description": "The poly renderers' line brush: its mode at +0 and PolyFill_LineColour (000bd9e4) at +4. Light_ResetSystem (0006ad54) zeroes the mode. ES1DBSIM's PolyFill_LineBrush is at 000b5ef8.",
+      "source": "Herculan/docs/es1/rendering/view-transform-and-projection.md"
+    },
+    {
+      "address": "000bd9e4",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "PolyFill_LineColour",
+      "description": "The polygon renderers' line colour; PolyFill_Fill and PolyFill_FillThenOutline draw an outline in it when it differs from the brush colour. ES2's DBSIM 006c60d4. ES1DBSIM's PolyFill_LineColour is at 000b5efc.",
+      "source": "Herculan/docs/es1/rendering/view-transform-and-projection.md"
+    },
+    {
+      "address": "000bd9e8",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "PolyFill_FillBrush",
+      "description": "The polygon renderers' fill brush: +0 the mode, +4 the colour (000bd9ec). ES1DBSIM's PolyFill_FillBrush is at 000b5f00.",
+      "source": "Herculan/docs/es1/rendering/view-transform-and-projection.md"
+    },
+    {
+      "address": "000be208",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Poly_VertexCount",
+      "description": "The current polygon's vertex count (uint16), the start of the polygon scratch block, whose fields keep ES2's offsets from DBSIM 006c6968. ES1DBSIM's Poly_VertexCount is at 000b6720.",
+      "source": "Herculan/docs/es1/rendering/view-transform-and-projection.md"
+    },
+    {
+      "address": "000be20a",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Poly_IndexOffset",
+      "description": "The current polygon's offset into Poly_IndexList (uint16). ES2's DBSIM 006c696a. ES1DBSIM's Poly_IndexOffset is at 000b6722.",
+      "source": "Herculan/docs/es1/rendering/view-transform-and-projection.md"
+    },
+    {
+      "address": "000be20c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Poly_ShortPoints",
+      "description": "Pointer to the shape's int16 point triples, which Poly_ProjectShapeVertices projects. ES2's DBSIM 006c696c. ES1DBSIM's Poly_ShortPoints is at 000b6724.",
+      "source": "Herculan/docs/es1/rendering/view-transform-and-projection.md"
+    },
+    {
+      "address": "000be216",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Poly_IndexList",
+      "description": "Pointer to the vertex-index list, uint16 point numbers. ES2's DBSIM 006c6976. ES1DBSIM's Poly_IndexList is at 000b672e.",
+      "source": "Herculan/docs/es1/rendering/view-transform-and-projection.md"
+    },
+    {
+      "address": "000be21e",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Poly_PointState",
+      "description": "One byte per point, 1000: 0 not yet seen, 1 behind the near plane, 2 projected. ES2's DBSIM 006c697e. ES1DBSIM's Poly_PointState is at 000b6736.",
+      "source": "Herculan/docs/es1/rendering/view-transform-and-projection.md"
+    },
+    {
+      "address": "000be606",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Poly_ViewCache",
+      "description": "1000 int32 {x, y, z} view-space points; the projectors store each vertex's transformed point here and the near-plane clips interpolate from it. ES1DBSIM's Poly_ViewCache is at 000b6b1e.",
+      "source": "Herculan/docs/es1/rendering/view-transform-and-projection.md"
+    },
+    {
+      "address": "000c14e6",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Poly_ScreenCache",
+      "description": "1000 int32 {x, y} screen points, each projected vertex's, copied for a point marked 2. ES1DBSIM's Poly_ScreenCache is at 000b99fe.",
+      "source": "Herculan/docs/es1/rendering/view-transform-and-projection.md"
+    },
+    {
+      "address": "000c3426",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Poly_ScreenPoints",
+      "description": "The ring to fill: 32 int32 {x, y} screen points, count at Poly_ScreenCount. ES1DBSIM's Poly_ScreenPoints is at 000bb93e.",
+      "source": "Herculan/docs/es1/rendering/view-transform-and-projection.md"
+    },
+    {
+      "address": "000c3526",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Poly_ScreenCount",
+      "description": "The ring's point count (uint16), set by the projectors and the near-plane clips. ES2's DBSIM 006cbc86. ES1DBSIM's Poly_ScreenCount is at 000bba3e.",
+      "source": "Herculan/docs/es1/rendering/view-transform-and-projection.md"
+    },
+    {
+      "address": "000c352e",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "SimClock_Countdown",
+      "description": "int16: counted down by Time_SimClockTimerTick and reloaded by Time_BeginSimTick each frame. ES1DBSIM's SimClock_Countdown is at 000bba46.",
+      "source": "Herculan/docs/es1/simulation/fixed-point-math.md#the-tick-length--time_beginsimtick-00063f40; ES1DBSIM disassembly"
+    },
+    {
+      "address": "000c3c36",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "X32_FreeListHead",
+      "description": "dword: the head node of the circular list the pointer 00096898 holds, which X32_LargestFreeBlock (00068714) walks from the node's link until it comes back to the node. Memory_Ctor (00000d4c) stores the node's own address into it, which leaves the list with no other node; es2_xref --decode finds no other write to it. ES1DBSIM's X32_FreeListHead is at 000bc166.",
+      "source": "Herculan/docs/es1/simulation/memory.md#the-heap"
+    },
+    {
+      "address": "000c3c68",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "g_TSDetailBiasForStructures",
+      "description": "int32: the TSDetailPart bias Structure_DrawWithDetailBias (00002d18) sets around a structure's draw. es2_xref --decode finds that read and one write, in ShapeDetail_ApplyDetailSetting (0005dcc4). ES2's g_TSDetailBiasFromStructureDetail in role. ES1DBSIM's g_TSDetailBiasForStructures is at 000bc198.",
+      "source": "Herculan/docs/es1/simulation/object-classes.md#the-detail-setting--shapedetail_applydetailsetting-00057c08"
+    },
+    {
+      "address": "000c3ca6",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "g_SmokeShapes",
+      "description": "Pointer to dts\\smoke's root array, loaded by SmokeBall_LoadResources (000070bc). ES2's g_SmokeShapes. ES1DBSIM's g_SmokeShapes is at 000bc1d0.",
+      "source": "Herculan/docs/es1/simulation/destruction-effects.md#resources--smoke_loadresources-000066ec"
+    },
+    {
+      "address": "000c3caa",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "g_SmokeTextures",
+      "description": "The dba\\smoke bank SmokeBall_LoadResources (000070bc) loads and binds to every root of g_SmokeShapes (000c3ca6). ES2's g_SmokeTextures. ES1DBSIM's g_SmokeTextures is at 000bc1d4.",
+      "source": "Herculan/docs/es1/simulation/destruction-effects.md#resources--smoke_loadresources-000066ec"
+    },
+    {
+      "address": "000c3cbc",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "g_RocketTypeTable",
+      "description": "Pointer to dat\\rockets's 14-byte records, read by Rocket_LoadResources (0000862c); the count is g_RocketTypeCount (000c3cc0). ES1DBSIM's g_RocketTypeTable is at 000bc1de.",
+      "source": "Herculan/docs/es1/simulation/rockets.md#the-type-table--rocket_loadresources-000073d0"
+    },
+    {
+      "address": "000c3cc0",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "g_RocketTypeCount",
+      "description": "The int16 count of dat\\rockets's records, read by Rocket_LoadResources (0000862c). ES1DBSIM's g_RocketTypeCount is at 000bc1e2.",
+      "source": "Herculan/docs/es1/simulation/rockets.md#the-type-table--rocket_loadresources-000073d0"
+    },
+    {
+      "address": "000c3cc2",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "g_RocketShapes",
+      "description": "Pointer to the roots of dts\\rockets, which Rocket_LoadResources (0000862c) loads with Shape_LoadAllRoots (0006b010) and Rocket_Construct (00008740) indexes by the record's +0. ES1DBSIM's g_RocketShapes is at 000bc1e4.",
+      "source": "Herculan/docs/es1/simulation/rockets.md#the-type-table--rocket_loadresources-000073d0"
+    },
+    {
+      "address": "000c3cce",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "g_GrenadeShapes",
+      "description": "Pointer to the thrown round's shape roots, which Grenade_Construct (00008b20) indexes by the record's +0. ES1DBSIM's g_GrenadeShapes is at 000bc1f0.",
+      "source": "Herculan/docs/es1/simulation/projectiles.md#the-thrown-round"
+    },
+    {
+      "address": "000c3d84",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Collision_NodeToMuzzleTransform",
+      "description": "Pointer to the 32-byte frame the sphere tests apply: Mech_ComponentGeometryTest_Candidate (0000a5f4) points it at its own stack frame for each node, and Collision_RayNodeOriginTest (0000a0dc), Collision_ClusterBoundTest (0000a0f8) and Collision_ClusterSphereTest (0000a128) read it. ES1DBSIM's Collision_NodeToMuzzleTransform is at 000bc2a2.",
+      "source": "Herculan/docs/es1/simulation/component-damage.md#globals; es2_xref --decode at 000bc2a2"
+    },
+    {
+      "address": "000c3d88",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Collision_RayRemaining",
+      "description": "int32: the ray's remaining length in the sphere test. Mech_SelectStruckComponent (0000a6d4) sets it from the ray record's +4, Collision_RaySphereTest (0000a044) compares against it and clips it, and Collision_ClusterSphereTest (0000a128) returns it + 1. ES2's DAT_004a9894. ES1DBSIM's Collision_RayRemaining is at 000bc2a6.",
+      "source": "Herculan/docs/es1/simulation/component-damage.md#globals; es2_xref --decode at 000bc2a6"
+    },
+    {
+      "address": "000c3d8c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Collision_RayClearance",
+      "description": "int16: the shot's clearance in the sphere test, which Mech_SelectStruckComponent (0000a6d4) sets from the ray record's +8 and Collision_RaySphereTest (0000a044) adds to each radius. ES2's DAT_004a9898. ES1DBSIM's Collision_RayClearance is at 000bc2aa.",
+      "source": "Herculan/docs/es1/simulation/component-damage.md#globals; es2_xref --decode at 000bc2aa"
+    },
+    {
+      "address": "000c3d8e",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "CollisionTable_Array",
+      "description": "Pointer to the 6-byte collision slots CollisionTable_Alloc (0000a9d8) allocates and Collision_RegisterObject (0000abf0) fills. ES1DBSIM's CollisionTable_Array is at 000bc2ac.",
+      "source": "Herculan/docs/es1/formats/dmg-damage-file.md#the-loadouts-join; ES1DBSIM image at 000bc2ac"
+    },
+    {
+      "address": "000c3d92",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "DmgTable_Array",
+      "description": "Pointer to the 12-byte .DMG slots DmgTable_Alloc (0000b124) allocates and Damage_LoadMechDmgFile (0000b09c) fills. ES1DBSIM's DmgTable_Array is at 000bc2b0.",
+      "source": "Herculan/docs/es1/formats/dmg-damage-file.md#the-load; ES1DBSIM image at 000bc2b0"
+    },
+    {
+      "address": "000c3d9e",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "GunLayout_Table",
+      "description": "Pointer to the gun-layout table of 6-byte {int16 count, record array} entries, GunLayout_Count (000c3da2) long; GunLayout_AllocTable (0000d9c4) allocates it and GunLayout_GetBySlot (0000d998) indexes it. ES1DBSIM's GunLayout_Table is at 000bc2bc.",
+      "source": "Herculan/docs/es1/simulation/weapon-mounts.md#the-hardpoint-lists"
+    },
+    {
+      "address": "000c3da2",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "GunLayout_Count",
+      "description": "int16 entry count of GunLayout_Table (000c3d9e); GunLayout_Reserve (0000d9ac) adds to it. ES1DBSIM's GunLayout_Count is at 000bc2c0.",
+      "source": "Herculan/docs/es1/simulation/weapon-mounts.md#the-hardpoint-lists"
+    },
+    {
+      "address": "000c3f0a",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Behaviour_DwellJitter",
+      "description": "int16: Behaviour_SetState (000118c0) adds 0xd to it and adds its low four bits to each new state's dwell countdown. ES1DBSIM's Behaviour_DwellJitter is at 000bc426.",
+      "source": "Herculan/docs/es1/simulation/shields-and-behaviour-states.md#the-behaviour-block; ES1DBSIM decompile at 0000fdfc"
+    },
+    {
+      "address": "000c3f68",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "g_MechTypeNames",
+      "description": "Pointer to the name table LoadNameList builds from nam\\mechs, indexed by chassis type; MechType_InitOne takes a type's file name from it. ES1DBSIM's g_MechTypeNames is at 000bc440.",
+      "source": "Herculan/docs/es1/formats/chassis-dat.md#which-files"
+    },
+    {
+      "address": "000c3f88",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "g_TSDetailBiasForFlyers",
+      "description": "int32: the TSDetailPart bias Flyer_Draw (0001ce4c) sets around a flyer's draw. es2_xref --decode finds that read and one write, in ShapeDetail_ApplyDetailSetting (0005dcc4). ES1DBSIM's g_TSDetailBiasForFlyers is at 000bc460.",
+      "source": "Herculan/docs/es1/simulation/object-classes.md#the-detail-setting--shapedetail_applydetailsetting-00057c08"
+    },
+    {
+      "address": "000c3fbe",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "MissionGroups",
+      "description": "Pointer to the 0x28-byte mission group records, their int16 count MissionGroups_Count (000c3fc2) at +4: MissionGroups_Allocate (0001f890) fills the pair, DBSim_SpawnMissionObjects (00020c84) builds one record per element through DBSim_BuildGroupRecord, which takes its address, and Actions_EvaluateTriggers (00021f10) walks them. ES1DBSIM's MissionGroups is at 000bc476.",
+      "source": "Herculan/docs/es1/simulation/mission-groups.md#the-group-record"
+    },
+    {
+      "address": "000c3fc2",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "MissionGroups_Count",
+      "description": "int16: the number of records at MissionGroups (000c3fbe), stored by MissionGroups_Allocate at the array's +4. ES1DBSIM's MissionGroups_Count is at 000bc47a.",
+      "source": "Herculan/docs/es1/simulation/mission-groups.md#the-group-record"
+    },
+    {
+      "address": "000c3fdc",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "MissionActions_Count",
+      "description": "int16: the number of 16-byte actions at MissionActions (000c3fde), block 5's count, the bound of Actions_EvaluateTriggers' walk. ES1DBSIM's MissionActions_Count is at 000bc494.",
+      "source": "Herculan/docs/es1/formats/script-dat.md#reading"
+    },
+    {
+      "address": "000c3fe2",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Mission_StatusRaised",
+      "description": "int16: the mission status last raised, which Mission_PollStatus (00010ea0) compares and stores and DBSim_SpawnMissionObjects (00020c84) sets to 0xffff. ES1DBSIM's Mission_StatusRaised is at 000bc49a.",
+      "source": "Herculan/docs/es1/simulation/mission-status.md#the-poll--mission_pollstatus-0000f454; ES1DBSIM decompile at 0000f454"
+    },
+    {
+      "address": "000c40e8",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "CockpitViewManagerPublished",
+      "description": "The cockpit view manager, stored by CockpitViewManager_Publish and returned by CockpitViewManager_Published. Widget_DrawToCockpit tests its byte +0x18. ES1DBSIM's CockpitViewManagerPublished is at 000bc5a0.",
+      "source": "ES1XDBSIM disassembly at 000c40e8"
+    },
+    {
+      "address": "000c4108",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "WorldShades_TypeTable",
+      "description": "Pointer to the 5-byte records {byte count, pointer to count two-byte pairs} World_LoadShades (00028958) reads from dat\\shades, the record count byte at 000c410c. ES1DBSIM's WorldShades_TypeTable is at 000bc5c0.",
+      "source": "Herculan/docs/es1/formats/wld-world.md#the-load"
+    },
+    {
+      "address": "000c4132",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "PaletteCycle_DueTimes",
+      "description": "Five int32 clock values, each slot's next step in Palette_CycleAnimatedRanges (0002b5a0). ES1DBSIM's PaletteCycle_DueTimes is at 000bc5ea.",
+      "source": "Herculan/docs/es1/rendering/palette.md#globals"
+    },
+    {
+      "address": "000c4146",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "PaletteCycle_Offsets",
+      "description": "Five int16 offsets into each slot's range, advanced by Palette_CycleAnimatedRanges (0002b5a0) and zeroed by PaletteCycle_Register (0002b50c). ES1DBSIM's PaletteCycle_Offsets is at 000bc5fe.",
+      "source": "Herculan/docs/es1/rendering/palette.md#globals"
+    },
+    {
+      "address": "000c4150",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "PaletteFade_From",
+      "description": "The palette the cross fade starts from, stored by Palette_BeginCrossFade (0002b868); Palette_StepCrossFade (0002bae8) copies its entries in modes 1 and 2. ES1DBSIM's PaletteFade_From is at 000bc608.",
+      "source": "Herculan/docs/es1/rendering/palette.md#globals"
+    },
+    {
+      "address": "000c4154",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "PaletteFade_FirstEntry",
+      "description": "int16: the first palette entry Palette_StepCrossFade (0002bae8) writes. A grep of the disassembly by address finds its five reads, all in Palette_StepCrossFade, and no store. ES1DBSIM's PaletteFade_FirstEntry is at 000bc60c.",
+      "source": "Herculan/docs/es1/rendering/palette.md#open"
+    },
+    {
+      "address": "000c4156",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "PaletteFade_EntryCount",
+      "description": "int16: the number of entries the cross fade writes, the palette's +4 that Palette_BeginCrossFade (0002b868) read. ES1DBSIM's PaletteFade_EntryCount is at 000bc60e.",
+      "source": "Herculan/docs/es1/rendering/palette.md#globals"
+    },
+    {
+      "address": "000c4158",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "PaletteFade_Duration",
+      "description": "int32: the cross fade's length in clock counts, stored by Palette_BeginCrossFade (0002b868). ES1DBSIM's PaletteFade_Duration is at 000bc610.",
+      "source": "Herculan/docs/es1/rendering/palette.md#globals"
+    },
+    {
+      "address": "000c415c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "PaletteFade_DeltaRed",
+      "description": "256 int16: each entry's red delta in 8.8 per clock count, from Palette_BeginCrossFade (0002b868). ES1DBSIM's PaletteFade_DeltaRed is at 000bc614.",
+      "source": "Herculan/docs/es1/rendering/palette.md#globals"
+    },
+    {
+      "address": "000c435c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "PaletteFade_DeltaGreen",
+      "description": "256 int16: each entry's green delta, as PaletteFade_DeltaRed (000c415c). ES1DBSIM's PaletteFade_DeltaGreen is at 000bc814.",
+      "source": "Herculan/docs/es1/rendering/palette.md#globals"
+    },
+    {
+      "address": "000c455c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "PaletteFade_DeltaBlue",
+      "description": "256 int16: each entry's blue delta, as PaletteFade_DeltaRed (000c415c). ES1DBSIM's PaletteFade_DeltaBlue is at 000bca14.",
+      "source": "Herculan/docs/es1/rendering/palette.md#globals"
+    },
+    {
+      "address": "000c475c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "PaletteFade_Mode",
+      "description": "int16: 0 to fade in from black, 1 to fade out to black, 2 between two palettes; set by Palette_BeginCrossFade (0002b868), read by Palette_StepCrossFade (0002bae8). ES1DBSIM's PaletteFade_Mode is at 000bcc14.",
+      "source": "Herculan/docs/es1/rendering/palette.md#globals"
+    },
+    {
+      "address": "000c476e",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "PilotMessageIndex",
+      "description": "Three 0x183-byte indexes, one per squadmate slot, of 9-byte slots {dword text, byte count, dword attributes} at id * 9, filled from PilotStringTables (000b8730) by SystemMessages_Index (000328c8). ES2's at DBSIM 004d04e8. ES1DBSIM's PilotMessageIndex is at 000bcc22.",
+      "source": "Herculan/docs/es1/simulation/cockpit-messages.md#the-string-files"
+    },
+    {
+      "address": "000c4bf8",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "CommandMessageIndex",
+      "description": "The index of str\\commandr.str, 9-byte slots at id * 9, which MessagePort_Post (00032470) reads for ids from 0x32 at 000c4a36 + id * 9. ES1DBSIM's CommandMessageIndex is at 000bd0ac.",
+      "source": "Herculan/docs/es1/simulation/cockpit-messages.md#the-string-files"
+    },
+    {
+      "address": "000c4c38",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "SystemMessageIndex",
+      "description": "The index of str\\system.str, 9-byte slots at id * 9, which MessagePort_Post (00032470) reads for a record with no subject. ES2's at DBSIM 004d0b33. ES1DBSIM's SystemMessageIndex is at 000bd0ec.",
+      "source": "Herculan/docs/es1/simulation/cockpit-messages.md#the-string-files"
+    },
+    {
+      "address": "000c4d6a",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "MessagePort_VariantSlot",
+      "description": "The 9-byte index slot MessagePort_StepToVariant (000329f8) builds and returns: the string at +0, a count byte 0 at 000c4d6e and the string's attributes at 000c4d6f. It follows the 34 slots of SystemMessageIndex (000c4c38). ES2's at DBSIM 004d0d6a. ES1DBSIM's MessagePort_VariantSlot is at 000bd21e.",
+      "source": "Herculan/docs/es1/simulation/cockpit-messages.md#posting; ES1DBSIM decompile at 0002f31c"
+    },
+    {
+      "address": "000c4e70",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "SquadCallsignStrings",
+      "description": "Three string pointers, which Squad_CallsignOf (0002e998) returns by squadmate slot. ES1DBSIM's SquadCallsignStrings is at 000bd324.",
+      "source": "ES1XDBSIM disassembly at 000c4e70"
+    },
+    {
+      "address": "000c50a4",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "CommBox_SavedContext",
+      "description": "Dword: the render context installed when CommBox_PushVideoClip (00042880) ran, whose origin it subtracts from the clip rect. ES1DBSIM's CommBox_SavedContext is at 000bd500.",
+      "source": "Herculan/docs/es1/simulation/hdd-comm-boxes.md#the-three-paints"
+    },
+    {
+      "address": "000c50b2",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "CockpitMouse_LeftHeld",
+      "description": "Byte: 1 from a record with the left button down to one with it up, as CockpitMouse_ProcessQueue (00048a5c) finds the press and release edges. ES1DBSIM's CockpitMouse_LeftHeld is at 000bd50e.",
+      "source": "Herculan/docs/es1/simulation/cockpit-mouse.md#the-frames-mouse-events--cockpitmouse_processqueue-000444d0"
+    },
+    {
+      "address": "000c50b4",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "CockpitMouse_RightHeld",
+      "description": "Byte: 1 from a record with the right button down to one with it up, as CockpitMouse_ProcessQueue (00048a5c) finds the press and release edges. ES1DBSIM's CockpitMouse_RightHeld is at 000bd510.",
+      "source": "Herculan/docs/es1/simulation/cockpit-mouse.md#the-frames-mouse-events--cockpitmouse_processqueue-000444d0"
+    },
+    {
+      "address": "000c50bc",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "CockpitMouse_DoubleClickTicks",
+      "description": "The double-click window in counts of the clock 0009f87c: CockpitMouse_Init (00048758) sets it to the timer's interrupts a second halved, 60 with the simulator's divisor, so one second. ES1DBSIM's CockpitMouse_DoubleClickTicks is at 000bd518.",
+      "source": "Herculan/docs/es1/simulation/cockpit-mouse.md#the-callback-and-the-queue"
+    },
+    {
+      "address": "000c50c4",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "CockpitMouseQueueA",
+      "description": "One of the two mouse queues CockpitMouse_Init (00048758) makes: the int32 count, then at 000c50c8 the buffer of 100 records of 14 bytes. ES1DBSIM's CockpitMouseQueueA is at 000bd520.",
+      "source": "Herculan/docs/es1/simulation/cockpit-mouse.md#the-callback-and-the-queue"
+    },
+    {
+      "address": "000c50cc",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "CockpitMouseQueueB",
+      "description": "The other of the two mouse queues CockpitMouse_Init (00048758) makes: the int32 count, then at 000c50d0 the buffer of 100 records of 14 bytes. ES1DBSIM's CockpitMouseQueueB is at 000bd528.",
+      "source": "Herculan/docs/es1/simulation/cockpit-mouse.md#the-callback-and-the-queue"
+    },
+    {
+      "address": "000c50d4",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "CockpitMouseQueue_Back",
+      "description": "The queue CockpitMouseQueue_Push (00048dbc) appends to; CockpitMouse_ProcessQueue (00048a5c) swaps it with CockpitMouseQueue_Front (000c50d8) once a tick. ES1DBSIM's CockpitMouseQueue_Back is at 000bd530.",
+      "source": "Herculan/docs/es1/simulation/cockpit-mouse.md#the-callback-and-the-queue"
+    },
+    {
+      "address": "000c50d8",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "CockpitMouseQueue_Front",
+      "description": "The queue CockpitMouse_ProcessQueue (00048a5c) drains after swapping it with CockpitMouseQueue_Back (000c50d4), and returns. ES1DBSIM's CockpitMouseQueue_Front is at 000bd534.",
+      "source": "Herculan/docs/es1/simulation/cockpit-mouse.md#the-callback-and-the-queue"
+    },
+    {
+      "address": "000c50dc",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "CockpitMouse_LastButtons",
+      "description": "The buttons of the last mouse event CockpitMouse_OnEvent (000489f0) took; a change of them is always queued. ES1DBSIM's CockpitMouse_LastButtons is at 000bd538.",
+      "source": "Herculan/docs/es1/simulation/cockpit-mouse.md#the-callback-and-the-queue"
+    },
+    {
       "address": "000c5106",
       "binary": "ES1XDBSIM",
       "type": "data",
@@ -516,6 +3108,240 @@
       "name": "Prefs_Options",
       "description": "22 bytes: the expansion's preferences options, byte n option n, which Prefs_Load reads from data\\prefs.cfg; ES1DBSIM's Prefs_Options (000bd562) has 17. Option 17, 000c5117, is the battle set the shell's LOAD BATTLESET picker saved, and turns the gun rounds' damage falloff on when not 0.",
       "source": "Herculan/docs/es1/simulation/projectiles.md#the-expansions-gun-rounds"
+    },
+    {
+      "address": "000c51a0",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Input_DeviceTable",
+      "description": "Dwords by input device kind, each the owner InputDevice_Register (0004fea0) records; Input_DeviceSlot (000500bc) returns an entry. ES1DBSIM's Input_DeviceTable is at 000bd5dc.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-input-devices"
+    },
+    {
+      "address": "000c51c4",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Input_DeviceEnabled",
+      "description": "Bytes by input device kind: 1 while that kind's device is enabled. InputDevice_Enable (0004ffac) sets one, InputDevice_Register (0004fea0), InputDevice_Disable (00050090) and the keyboard's and the mouse's destructors clear it. ES1DBSIM's Input_DeviceEnabled is at 000bd600.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-input-devices"
+    },
+    {
+      "address": "000c5200",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "SoundCatalog_Objects",
+      "description": "60 sound object pointers, one per catalog row: SoundCatalog_Load (00053c34) fills rows 0-46 from SOUNDS.STR with SoundManager_CreateObject (00055534), and the start-up's zero fill leaves the rest 0. Sound_Play (00053e48) and its siblings index it unchecked. ES1DBSIM's SoundCatalog_Objects is at 000bd63c.",
+      "source": "Herculan/docs/es1/simulation/sound-catalog.md#playing-a-row; ES1DBSIM decompile at 0004dc70 and 0004de08"
+    },
+    {
+      "address": "000c52f0",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "SoundCatalog_Count",
+      "description": "The catalog's row count: the rows SoundCatalog_Load (00053c34) made objects for, up to the first empty name, 47 from SOUNDS.STR. ES1DBSIM's SoundCatalog_Count is at 000bd72c.",
+      "source": "Herculan/docs/es1/simulation/sound-catalog.md#the-simulators-catalog; ES1DBSIM decompile at 0004dc70"
+    },
+    {
+      "address": "000c52f4",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Sound_Listener",
+      "description": "The camera Sound_UpdateListener (00053f5c) stores each frame, its first three dwords the listener's position. ES1DBSIM's Sound_Listener is at 000bd730.",
+      "source": "Herculan/docs/es1/simulation/main-loop.md#the-frames-sounds--sim_framesoundtick-00058574"
+    },
+    {
+      "address": "000c5302",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "SoundManager_Instance",
+      "description": "Pointer to the sound manager, stored by SoundManager_Ctor (00054b8c); the driver's callbacks MidiSound_LoopCallback (00054764), MidiSound_EndCallback (00054800) and DigiSound_DoneCallback (00054848), and DigiSound_Play (00056a10), read it. ES1DBSIM's SoundManager_Instance is at 000bd73e.",
+      "source": "Herculan/docs/es1/sound/sound-manager.md#the-vtables; ES1DBSIM disassembly"
+    },
+    {
+      "address": "000c5306",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "SoundDetect_Buffer",
+      "description": "The block SoundManager_DetectDigitalCard (00054db4) passes its helpers: a path at +0, bytes +0x100 (open) and +0x101 (found), a block at +0x102 and the hardware block at +0x16e (port +0x16e, IRQ +0x172, DMA +0x176); the digital device id at +0x166. ES1DBSIM's SoundDetect_Buffer is at 000bd742.",
+      "source": "Herculan/docs/es1/sound/sound-drivers.md#the-driver; ES1DBSIM decompile"
+    },
+    {
+      "address": "000c54a6",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Profile_Buffer",
+      "description": "dword: the block Profile_Load mallocs, the file's text and 2000 bytes more. ES1DBSIM's Profile_Buffer is at 000bd8e2.",
+      "source": "Herculan/docs/es1/formats/profile-files.md#the-file-in-memory; ES1DBSIM disassembly"
+    },
+    {
+      "address": "000c54aa",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Profile_FileName",
+      "description": "14 bytes before Profile_Lines: the name of the file in memory, copied whole by Profile_Load and emptied by Profile_Save. ES1DBSIM's Profile_FileName is at 000bd8e6.",
+      "source": "Herculan/docs/es1/formats/profile-files.md#the-file-in-memory; ES1DBSIM disassembly"
+    },
+    {
+      "address": "000c54b8",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Profile_Lines",
+      "description": "dword: the head of the profile's line list, 12-byte nodes {line, next, previous}. ES1DBSIM's Profile_Lines is at 000bd8f4.",
+      "source": "Herculan/docs/es1/formats/profile-files.md#the-file-in-memory; ES1DBSIM disassembly"
+    },
+    {
+      "address": "000c54bc",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Profile_TextEnd",
+      "description": "dword: where Profile_WriteString and Profile_FindOrAddSection write a new line in Profile_Buffer. ES1DBSIM's Profile_TextEnd is at 000bd8f8.",
+      "source": "Herculan/docs/es1/formats/profile-files.md#the-file-in-memory; ES1DBSIM disassembly"
+    },
+    {
+      "address": "000c54c0",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Profile_BufferEnd",
+      "description": "dword: the last byte of Profile_Buffer. ES1DBSIM's Profile_BufferEnd is at 000bd8fc.",
+      "source": "Herculan/docs/es1/formats/profile-files.md#the-file-in-memory; ES1DBSIM disassembly"
+    },
+    {
+      "address": "000c54d2",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "g_ShapeNodeWorldTransforms",
+      "description": "dword: the per-node transform array, 0x20 bytes per node, ShapeInst_BindNodeTransformArray binds. ES1DBSIM's g_ShapeNodeWorldTransforms is at 000bd90e.",
+      "source": "Herculan/docs/es1/rendering/dts-node-posing.md#differences-from-es2; ES1DBSIM disassembly"
+    },
+    {
+      "address": "000c54da",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "g_ShapeNodeTransformCacheFlags",
+      "description": "0x32 bytes: a byte per state slot, set once that slot's node transform has been composed since the bind. ES1DBSIM's g_ShapeNodeTransformCacheFlags is at 000bd916.",
+      "source": "Herculan/docs/es1/rendering/dts-node-posing.md#differences-from-es2; ES1DBSIM disassembly"
+    },
+    {
+      "address": "000c560c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "ClassItem_ProbeHeader",
+      "description": "The header bytes ClassItem_ReadTypeTag and ClassItem_PeekTypeTag hand the probe functions: the 8-byte tag, then the rest from 000c5614. ES1DBSIM's ClassItem_ProbeHeader is at 000bda48.",
+      "source": "Herculan/docs/es1/formats/dts-shape.md#chunk-headers; ES1DBSIM disassembly"
+    },
+    {
+      "address": "000c5712",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Raster_ViewTransformPtr",
+      "description": "Pointer to the installed view transform, written by Raster_SetViewTransform. ES2's DBSIM 006c6078. ES1DBSIM's Raster_ViewTransformPtr is at 000bdb4a.",
+      "source": "Herculan/docs/es1/rendering/view-transform-and-projection.md"
+    },
+    {
+      "address": "000c5716",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "g_ModelTransformPtr",
+      "description": "Pointer to the installed model transform, the identity at Transform_Identity (000bd99c) when null is installed; written by Raster_SetModelTransform. ES1DBSIM's g_ModelTransformPtr is at 000bdb4e.",
+      "source": "ES1XDBSIM disassembly at 000c5716"
+    },
+    {
+      "address": "000c571a",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Raster_FocalShift",
+      "description": "The installed camera's focal shift (+0x1a): the projection is (x << shift) / depth, and 0 selects the orthographic form. ES2's DBSIM 006c60ac. ES1DBSIM's Raster_FocalShift is at 000bdb52.",
+      "source": "Herculan/docs/es1/rendering/view-transform-and-projection.md"
+    },
+    {
+      "address": "000c571e",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Raster_NearPlane",
+      "description": "The installed camera's near-plane depth (+0x1e). ES2's DBSIM 006c60b0. ES1DBSIM's Raster_NearPlane is at 000bdb56.",
+      "source": "Herculan/docs/es1/rendering/view-transform-and-projection.md"
+    },
+    {
+      "address": "000c5722",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Raster_OrthoDivisor",
+      "description": "The installed camera's orthographic divisor (+0x22), set only when the focal shift is 0. ES2's DBSIM 006c60b4. ES1DBSIM's Raster_OrthoDivisor is at 000bdb5a.",
+      "source": "Herculan/docs/es1/rendering/view-transform-and-projection.md"
+    },
+    {
+      "address": "000c576a",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Light_ActiveCount",
+      "description": "Number of entries in Light_ActiveList. ES2's DBSIM 006c612c. ES1DBSIM's Light_ActiveCount is at 000bdba2.",
+      "source": "Herculan/docs/es1/rendering/view-transform-and-projection.md"
+    },
+    {
+      "address": "000c576e",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Light_ActiveList",
+      "description": "The active light list, ten light pointers, which the shade functions walk. ES2's DBSIM 006c6130. ES1DBSIM's Light_ActiveList is at 000bdba6.",
+      "source": "Herculan/docs/es1/rendering/view-transform-and-projection.md"
+    },
+    {
+      "address": "000c5796",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Light_ModelSpaceEnabled",
+      "description": "Byte: when set, Raster_SetModelTransform moves each registered light into the model's space and the save and restore carry the lights' copies. ES2's DBSIM 006cbc88. ES1DBSIM's Light_ModelSpaceEnabled is at 000bdbce.",
+      "source": "Herculan/docs/es1/rendering/view-transform-and-projection.md"
+    },
+    {
+      "address": "000c5798",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "SimTickDelta",
+      "description": "int16: the length of the simulation tick that Timer_CountDown (0006bcd0) subtracts. ES1DBSIM's SimTickDelta is at 000bdbd0.",
+      "source": "Herculan/docs/es1/simulation/mech-ai.md#globals; ES1DBSIM decompile at 00064178"
+    },
+    {
+      "address": "000c57a6",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Bitmap_UseCallerScratch",
+      "description": "Flag Bitmap_Blit tests after drawing a packed bitmap: while it is 0 the blit deletes Bitmap_UnpackScratch. ES1DBSIM's Bitmap_UseCallerScratch is at 000bdbde.",
+      "source": "ES1XDBSIM disassembly at 000c57a6"
+    },
+    {
+      "address": "000c57aa",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Bitmap_UnpackScratch",
+      "description": "The buffer a packed bitmap is unpacked into for drawing: Bitmap_Blit puts it in the bitmap's data pointer +0xe for the blit and deletes it afterwards unless Bitmap_UseCallerScratch is set. ES1DBSIM's Bitmap_UnpackScratch is at 000bdbe2.",
+      "source": "ES1XDBSIM disassembly at 000c57aa"
     }
   ]
 }
