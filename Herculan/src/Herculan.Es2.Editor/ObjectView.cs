@@ -278,10 +278,10 @@ internal sealed class ObjectView {
 		OwnAction("When engaged, activates", key, defeated: false, engaged, why,
 			$"A trigger set here activates when it is engaged: its own side spots an enemy within {near} of it (the player's own "
 				+ $"sightings don't count), it and an enemy within {near} each know the other is there, an enemy within {near} hits "
-				+ "it or anything on its side, or an enemy hits it while it is that enemy's selected target. It cannot activate while "
-				+ "the player's ECM jams it.");
+				+ "it or anything on its side, or an enemy hits it while it is that enemy's selected target, from any distance. It "
+				+ "cannot activate while it is the player's selected target and the player's ECM is on.");
 		OwnAction("When defeated, activates", key, defeated: true, defeated, why,
-			"A trigger set here activates when it the unit defeated (destroyed, immobilized, or left with no working weapon).");
+			"A trigger set here activates when it is defeated (destroyed, immobilized, or left with no working weapon).");
 		EditorText.Reason(why);
 		EditorText.Reason(_actions.Failure);
 	}
