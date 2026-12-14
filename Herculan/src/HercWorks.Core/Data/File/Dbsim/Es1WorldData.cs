@@ -7,13 +7,17 @@ namespace HercWorks.Core.Data.File.Dbsim;
 /// <see cref="Io.Transform.Dbsim.Es1WorldDataTransformer"/>.
 /// </summary>
 public class Es1WorldData {
-	/// <summary>Shorts in <see cref="Header"/>.</summary>
+	/// <summary>Shorts in the base game's <see cref="Header"/>.</summary>
 	public const int HeaderShorts = 12;
+
+	/// <summary>Shorts in the expansion's <see cref="Header"/>, ES2's count.</summary>
+	public const int ExpansionHeaderShorts = 14;
 
 	/// <summary>
 	/// The 12 leading shorts, in file order (docs/es1/formats/wld-world.md#the-header-shorts): 0-7 the sky backdrop as
 	/// ES2's, 8 <see cref="PointColor"/>, 9 <see cref="FlatSetSelector"/>, 10 <see cref="PitchDownEntry"/> and 11
-	/// <see cref="PitchUpEntry"/>.
+	/// <see cref="PitchUpEntry"/>; the expansion's file adds shorts 12 and 13
+	/// (docs/es1/formats/wld-world.md#the-expansions-copies).
 	/// </summary>
 	public short[] Header { get; set; } = new short[HeaderShorts];
 

@@ -84,7 +84,7 @@ public sealed class Es1WorldDraw {
 			_mechs.Add(new MechItems(gl, scene, mech, models));
 			foreach (var shadow in mech.Shadows) {
 				if (shadow is { Root: >= 0 } && shadow.Root < models.ShadowRoots.Count && models.ShadowRoots[shadow.Root] is { } mesh) {
-					_shadowItems.Add((new SceneItem(mesh, Matrix4x4.Identity), shadow));
+					_shadowItems.Add((new SceneItem(mesh, Matrix4x4.Identity, models.ShadowTexture), shadow));
 				}
 			}
 		}

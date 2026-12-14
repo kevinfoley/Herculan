@@ -165,7 +165,13 @@ No archive holds an entry named by `w1dusk`, `w1dcrk`, `w2ice`, `w2slp`, `w3dese
 
 ## The expansion's copies
 
-The expansion's `SIMPATCH.VOL`, which answers before `SIMVOL0.VOL` ([the volume group](streams.md#the-volume-group)), holds 36 world files, `WORLD0` to `WORLD35`, 285 to 291 bytes, in ES2's layout of fourteen leading `int16`. Each of `WORLD0` to `WORLD23` is the retail file of its name with ES2's shorts 12 and 13, 10000 and 8, at `0x18`; `WORLD24` to `WORLD35` have 6000 and 7 there ([Open](#open)).
+The expansion's `SIMPATCH.VOL`, which answers before `SIMVOL0.VOL` ([the volume group](streams.md#the-volume-group)), holds 36 world files, `WORLD0` to `WORLD35`, 285 to 291 bytes, in ES2's layout of fourteen leading `int16`. Each of `WORLD0` to `WORLD23` is the retail file of its name with ES2's shorts 12 and 13, 10000 and 8, at `0x18`; `WORLD24` to `WORLD35` have 6000 and 7 there.
+
+The expansion's `World_LoadTheater` (`ES1XDBSIM 000280b4`) reads the fourteen shorts and is otherwise [the base game's load](#the-load), but for the clouds and the ground texture, which take the two new shorts. Short 12 is the second argument of `ES1XDBSIM 0002ad68`, which builds the clouds from (0, short 12, the cloud count, the second string) into `ES1XDBSIM 00099550` in place of the base game's inline `TexPoly_Ctor`, and short 13 is the first argument of the expansion's `GndTex_Load` (`ES1XDBSIM 0002c128`), before the base game's six ([Open](#open)).
+
+### The expansion's ground shapes
+
+The expansion's `FlatObj_LoadResources` (`ES1XDBSIM 00007750`) loads `dba\` of the set's name, `dba\flat` or `dba\flat2`, both in `SIMPATCH.VOL`, and stores the bank in every root's `+0x26`, as ES2's does; the rest is [the base game's](#the-ground-shape-set).
 
 ## Rejected readings
 
@@ -177,7 +183,7 @@ The expansion's `SIMPATCH.VOL`, which answers before `SIMVOL0.VOL` ([the volume 
 
 ## Open
 
-- **Open:** how the expansion's `DBSIM.EXE` reads [its world files](#the-expansions-copies), shorts 12 and 13 among them: its loader is unread.
+- **Open:** what the expansion's clouds (`ES1XDBSIM 0002ad68`) and ground texture (`ES1XDBSIM 0002c128`) do with [shorts 12 and 13](#the-expansions-copies): their bodies are unread.
 - **Open:** what `000928e0` (short 4 + short 6 − 1) is read for; `es2_xref.py` finds no reference to it besides the load's store.
 - **Open:** what ES2 reads its shorts 10 and 11 (`004cfd76`, `004cfd78`) and `004cfd74` and `004cfd7a` for.
 - **Open:** what reads `WORLD1.DPL` and `WORLD3.DPL`, which no M names.

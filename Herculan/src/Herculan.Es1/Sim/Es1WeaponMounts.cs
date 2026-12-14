@@ -15,14 +15,23 @@ namespace Herculan.Es1.Sim;
 /// (<c>0000c808</c>).
 /// </summary>
 public sealed class Es1WeaponMounts {
-	/// <summary>The weapon id that builds no mount and leaves the slot empty: one past the 17, and what a negative id becomes.</summary>
+	/// <summary>
+	/// The weapon id that builds no mount and leaves the slot empty: one past the base game's 17, and what a negative id
+	/// becomes. The expansion keeps it, so its template 17 builds no mount.
+	/// </summary>
 	public const short NoWeapon = 17;
 
-	/// <summary>The projectile index meaning no record, which <c>ECM</c> carries.</summary>
+	/// <summary>The base game's projectile index meaning no record, which <c>ECM</c> carries.</summary>
 	public const short NoProjectile = 20;
 
-	/// <summary>The projectile index meaning a rocket record looked up by the hardpoint's ammunition type.</summary>
+	/// <summary>The base game's projectile index meaning a rocket record looked up by the hardpoint's ammunition type.</summary>
 	public const short RocketByAmmunition = 21;
+
+	/// <summary>The expansion's <see cref="NoProjectile"/>, ES2's 33.</summary>
+	public const short ExpansionNoProjectile = 33;
+
+	/// <summary>The expansion's <see cref="RocketByAmmunition"/>, ES2's 34.</summary>
+	public const short ExpansionRocketByAmmunition = 34;
 
 	/// <summary>The ECM's weapon id, which no chain takes.</summary>
 	public const short EcmWeapon = 13;
@@ -556,12 +565,20 @@ public sealed class Es1WeaponMounts {
 	/// The factory and, when <paramref name="local"/>, <c>WeaponMounts_CtorLocal</c>'s chains: for each hardpoint record in
 	/// file order the weapon and ammunition type its <c>+0x17</c> slot indexes in <paramref name="fit"/> and
 	/// <paramref name="ammunition"/>, and the class the weapon id picks
-	/// (docs/es1/formats/weapons-dat-sim.md#the-projectile-index). <paramref name="modelFor"/> gives the weapon model for a
-	/// template and mounting code.
+	/// (docs/es1/formats/weapons-dat-sim.md#the-projectile-index). The expansion's factory, <c>ES1XDBSIM 0000db3c</c>,
+	/// builds ids 18 to 21 too and takes ES2's projectile codes (docs/es1/formats/weapons-dat-sim.md#the-expansions-load).
 	/// </summary>
+	/// <param name="local">Whether this is the player's machine, whose manager holds the chains.</param>
+	/// <param name="hardpoints">The chassis' gun layout.</param>
+	/// <param name="fit">The weapon in each loadout slot.</param>
+	/// <param name="ammunition">The ammunition type in each loadout slot.</param>
+	/// <param name="weapons">The weapon tables.</param>
+	/// <param name="modelFor">The weapon model for a template and mounting code.</param>
+	/// <param name="addThread">Adds an animation thread to the machine's shape.</param>
+	/// <param name="expansion">Whether the expansion's factory builds the mounts.</param>
 	public static Es1WeaponMounts Build(bool local, GunLayout? hardpoints, Func<int, short> fit, Func<int, short> ammunition,
 			Es1Weapons weapons, Func<Weapons.WeaponMountTemplate, int, TSObject?> modelFor,
-			Func<int, AnimationThread> addThread) {
+			Func<int, AnimationThread> addThread, bool expansion = false) {
 		var records = hardpoints?.Hardpoints ?? [];
 		var mounts = new Es1WeaponMount?[records.Length];
 		for (int i = 0; i < records.Length; i++) {
@@ -571,20 +588,23 @@ public sealed class Es1WeaponMounts {
 				weapon = NoWeapon;
 			}
 
-			if (weapon >= NoWeapon || weapon >= weapons.Templates.Length) {
+			// The base game's ids past its 17 templates index the table past its end; the engine builds no mount for them.
+			if (weapon == NoWeapon || weapon >= weapons.Templates.Length) {
 				continue;
 			}
 
 			var template = weapons.Templates[weapon];
 			var kind = weapon switch {
-				3 => Es1MountKind.Elf,
-				4 or 6 or 7 or 8 or 12 or 14 or 15 => Es1MountKind.Energy,
+				3 or 18 => Es1MountKind.Elf,
+				4 or 6 or 7 or 8 or 12 or 14 or 15 or 19 or 20 or 21 => Es1MountKind.Energy,
 				5 => Es1MountKind.Grenade,
 				13 => Es1MountKind.Ecm,
 				_ => Es1MountKind.Ammunition,
 			};
 
-			var projectile = kind == Es1MountKind.Ecm ? null : Projectile(weapons, template.ProjDatIndex, ammunition(hardpoint.LoadoutSlot));
+			var projectile = kind == Es1MountKind.Ecm
+				? null
+				: Projectile(weapons, template.ProjDatIndex, ammunition(hardpoint.LoadoutSlot), expansion);
 			var model = hardpoint.MountingCode < Es1MechType.InvisibleMounting ? modelFor(template, hardpoint.MountingCode) : null;
 			mounts[i] = new Es1WeaponMount(kind, weapon, hardpoint, template, projectile, model, addThread);
 		}
@@ -598,15 +618,17 @@ public sealed class Es1WeaponMounts {
 	}
 
 	/// <summary>
-	/// The projectile record the template's index names: none for 20, <c>Proj_LookupRecord</c>(ammunition type, rocket) for
-	/// 21 with 5 read as 0, otherwise <c>Proj_LookupRecordByIndex</c>; null for an index past the 19 records.
+	/// The projectile record the template's index names: none for <see cref="NoProjectile"/>,
+	/// <c>Proj_LookupRecord</c>(ammunition type, rocket) for <see cref="RocketByAmmunition"/> with 5 read as 0, otherwise
+	/// <c>Proj_LookupRecordByIndex</c>; null for an index past the records, where retail reads past the table
+	/// (docs/es1/formats/weapons-dat-sim.md#open). The expansion's codes are ES2's.
 	/// </summary>
-	private static ProjectileData.Projectile? Projectile(Es1Weapons weapons, short index, short ammunition) {
-		if (index == NoProjectile) {
+	private static ProjectileData.Projectile? Projectile(Es1Weapons weapons, short index, short ammunition, bool expansion) {
+		if (index == (expansion ? ExpansionNoProjectile : NoProjectile)) {
 			return null;
 		}
 
-		if (index == RocketByAmmunition) {
+		if (index == (expansion ? ExpansionRocketByAmmunition : RocketByAmmunition)) {
 			short subtype = ammunition == 5 ? (short)0 : ammunition;
 			return Projectiles.Es1ProjectilePool.LookupRecord(weapons.Projectiles, subtype, Projectiles.Es1Rocket.RecordType);
 		}

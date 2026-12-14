@@ -777,10 +777,15 @@ public sealed class Es1Mech : IEs1SimObject {
 	/// <c>WeaponMount_MuzzleOffset</c>); then the anchors bound and the unoccupied components' flags cleared
 	/// (<see cref="Es1DamageHeader.BindAnchorsAndClearUnoccupied"/>).
 	/// </summary>
+	/// <param name="fit">The weapon in each loadout slot.</param>
+	/// <param name="ammunition">The ammunition type in each loadout slot.</param>
+	/// <param name="weapons">The weapon tables.</param>
+	/// <param name="modelFor">The weapon model for a template and mounting code.</param>
+	/// <param name="expansion">Whether the expansion's factory builds the mounts (<see cref="Es1WeaponMounts.Build"/>).</param>
 	public void ConfigureLoadout(Func<int, short> fit, Func<int, short> ammunition, Es1Weapons weapons,
-			Func<Weapons.WeaponMountTemplate, int, TSObject?> modelFor) {
+			Func<Weapons.WeaponMountTemplate, int, TSObject?> modelFor, bool expansion = false) {
 		Mounts = Es1WeaponMounts.Build(IsPlayer, Type.GunLayout, fit, ammunition, weapons, modelFor,
-			sequence => Shape!.AddThread(sequence));
+			sequence => Shape!.AddThread(sequence), expansion);
 		ApplyRootMotionIfEnabled(0);
 
 		foreach (var mount in Mounts.Mounts) {

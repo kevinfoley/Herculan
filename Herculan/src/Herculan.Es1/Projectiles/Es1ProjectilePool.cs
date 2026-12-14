@@ -62,20 +62,30 @@ public sealed class Es1ProjectilePool {
 
 	/// <summary>
 	/// The phase-2 loads: the projectile records of the weapons, and <c>dat\rockets</c>, <c>dts\rockets</c>,
-	/// <c>dat\bullets</c> and <c>dts\bullets</c> through <c>HercWorks.Core</c>. A missing file, where retail asserts, leaves
-	/// its table empty.
+	/// <c>dat\bullets</c> and <c>dts\bullets</c> through <c>HercWorks.Core</c>. The expansion's <c>dat\bullets</c> is
+	/// ES2's 14-byte layout (docs/es1/formats/bullets-skimmer-dat.md#the-expansions-copies), whose first five fields are
+	/// the base game's. A missing file, where retail asserts, leaves its table empty.
 	/// </summary>
 	/// <param name="content">The game's content.</param>
 	/// <param name="weapons">The weapons.</param>
-	public static Es1ProjectilePool Load(GameContent content, Es1Weapons weapons) => new() {
+	/// <param name="expansion">Whether the expansion's <c>Bullet_LoadResources</c> (<c>ES1XDBSIM 00008e80</c>) reads the bullets.</param>
+	public static Es1ProjectilePool Load(GameContent content, Es1Weapons weapons, bool expansion = false) => new() {
 		Records = weapons.Projectiles,
 		RocketTypes = content.Read("dat", "ROCKETS.DAT") is { } rockets
 			? new RocketDataTransformer().Parse(rockets)?.Entries ?? []
 			: [],
 		RocketShapes = Roots(content, "ROCKETS.DTS"),
-		BulletTypes = content.Read("dat", "BULLETS.DAT") is { } bullets
-			? new Es1BulletDataTransformer().Parse(bullets)?.Entries ?? []
-			: [],
+		BulletTypes = content.Read("dat", "BULLETS.DAT") is not { } bullets
+			? []
+			: expansion
+				? (new BulletDataTransformer().Parse(bullets)?.Entries ?? []).Select(entry => new Es1BulletType {
+					ModelId = entry.ModelId,
+					Lifetime = entry.Lifetime,
+					ClipRadius = entry.ClipRadius,
+					FrameInterval = entry.FrameInterval,
+					FireSoundId = entry.FireSoundId,
+				}).ToArray()
+				: new Es1BulletDataTransformer().Parse(bullets)?.Entries ?? [],
 		BulletShapes = Roots(content, "BULLETS.DTS"),
 	};
 

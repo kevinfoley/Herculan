@@ -76,6 +76,7 @@ public sealed class Es1MissionScript {
 
 	private Es1MissionScript(Es1MissionFiles files) {
 		Files = files;
+		FlyerTypes = new Es1FlyerTypes(files.Build);
 		Flags = (short[])files.Flags.Clone();
 		Flags[ZeroedFlag] = 0;
 	}
@@ -132,7 +133,7 @@ public sealed class Es1MissionScript {
 	/// The flyer types' tables, which the first pass registers each live flyer slot's type in, below block 7's count and in
 	/// slot order, and <c>FlyerTypes_LoadAll</c> loads (<see cref="Es1FlyerTypes.LoadAll"/>).
 	/// </summary>
-	public Es1FlyerTypes FlyerTypes { get; } = new();
+	public Es1FlyerTypes FlyerTypes { get; }
 
 	/// <summary>The binary angle a stored heading <paramref name="value"/> reads as: (<i>h</i> mod 4) quarter turns.</summary>
 	public static short DecodeHeading(short value) => unchecked((short)(value << HeadingShift));

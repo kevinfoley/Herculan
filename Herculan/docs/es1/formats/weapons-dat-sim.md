@@ -82,7 +82,7 @@ The 19 projectile records hold, in their first six fields, the values ES2's `PRO
 
 ## The expansion's copy
 
-The expansion's `SIMPATCH.VOL`, which answers before `SIMVOL0.VOL` ([the volume group](streams.md#the-volume-group)), holds ES2's two files in ES2's layouts: a 2,630-byte `dat\WEAPONS.DAT` of an `int16` count, 22, and 22 templates, and a 830-byte `dat\PROJ.DAT` of an `int16` count, 23, and 23 projectile records of 36 bytes. Each walks to its last byte by ES2's layout ([Open](#open)).
+The expansion's `SIMPATCH.VOL`, which answers before `SIMVOL0.VOL` ([the volume group](streams.md#the-volume-group)), holds ES2's two files in ES2's layouts: a 2,630-byte `dat\WEAPONS.DAT` of an `int16` count, 22, and 22 templates, and a 830-byte `dat\PROJ.DAT` of an `int16` count, 23, and 23 projectile records of 36 bytes. Each walks to its last byte by ES2's layout, and the expansion's simulator reads them so ([the expansion's load](#the-expansions-load)).
 
 Records 0 to 18 hold the base game's first six fields. The four new records follow:
 
@@ -93,7 +93,7 @@ Records 0 to 18 hold the base game's first six fields. The four new records foll
 | 21 | 4, a beam | 7 | 200 | 300 | 0 | 0 |
 | 22 | 2, a gun round | 9 | 3000 | 3000 | 1000 | 1000 |
 
-The first 17 templates keep the base game's ranges, minimum ranges and refire delays, and their projectile indices but for `GREN`'s, 35, the pods', 34, and `ECM`'s, 33, all past the 23 records ([Open](#open)). The five new templates are:
+The first 17 templates keep the base game's ranges, minimum ranges and refire delays, and their projectile indices but for `GREN`'s, 35, the pods', 34, and `ECM`'s, 33, ES2's codes ([the expansion's load](#the-expansions-load)). The five new templates are:
 
 | Template | Range | Projectile |
 |---|---|---|
@@ -105,9 +105,19 @@ The first 17 templates keep the base game's ranges, minimum ranges and refire de
 
 The gun rounds' flight is in [the expansion's gun rounds](../simulation/projectiles.md#the-expansions-gun-rounds).
 
+### The expansion's load
+
+Addresses in this section are `ES1XDBSIM`'s. `Weapons_LoadResourceTables` (`0000d700`) reads the two files as ES2's does: `dat\weapons`' count into `WeaponMountTemplate_Count`'s twin `000c3da8` and that many templates (assert at `gunlist.cpp` line `0xe3`), then `dat\proj`'s count into `000c3db4` and that many records into `000c3db0`. The textures and `dts\mechwpn2` load as the base game's. The name table `00097cd8` gives the templates the base game's 17 names, an empty name for template 17, and `ELF2`, `EMP2`, `PBW2` and `PLAS` for 18 to 21. `Proj_LookupRecord` (`0000dadc`) bounds its search by the file's count.
+
+`MechLoadout_ConstructWeaponMounts` (`0000db3c`) reads [the projectile index](#the-projectile-index) with ES2's codes: 33 (`0x21`) looks up no record and 34 (`0x22`) a rocket record by the ammunition type, so `ECM` and the pods get what they get in the base game. `GREN`'s 35 is a direct index, past the 23 records as the base game's 22 is past its 19 ([Open](#open)). A weapon id below 0 still becomes 17, which builds no mount, so template 17 is never fitted. The new ids take existing classes:
+
+| Weapon ids | Mount bytes | Class |
+|---|---|---|
+| 18 | `0x82` | ELF, as 3 |
+| 19, 20, 21 | `0x7f` | energy, as 4 and 6 |
+
 ## Open
 
-- **Open:** how the expansion's `DBSIM.EXE` reads [its copy](#the-expansions-copy) of the templates and projectile records, and what the indices 33 to 35 resolve to: its loaders and lookups are unread.
 - **Open:** what the tail fields `+0x2a` (internal max), `+0x34` (AI penalty), `+0x4e` (rating) and `+0x50` (damage icon) mean to ES1's code. The values sit at ES2's offsets with ES2's kind of value; the readers the mount pages name ([the mount classes](../simulation/weapon-mount-classes.md), [`gunlist.cpp`](../simulation/weapon-mounts.md)) cover the range pair, the energy pair, the magazine, the barrels, the projectile index, the muzzle triple, the side offsets and the refire delay.
-- **Open:** what lies at the pointer `Proj_LookupRecordByIndex(22)` returns for `GREN`, past the table's end; ES1's grenade records are 7 to 9. The constructor keeps it at the mount's `+0x20` unread, and `WeaponMount_GetDisplayName`, `WeaponMount_GetAmmoType` and `GrenadeMount_FireDispatch` read its `+0` and `+2` ([the mount classes](../simulation/weapon-mount-classes.md#firing)); the throw function the dispatch passes the `+2` to reads none of its arguments ([the grenade](../simulation/projectiles.md#the-grenade)).
+- **Open:** what lies at the pointer `Proj_LookupRecordByIndex(22)` returns for `GREN`, past the table's end, and in the expansion at index 35, past its 23 records; ES1's grenade records are 7 to 9. The constructor keeps it at the mount's `+0x20` unread, and `WeaponMount_GetDisplayName`, `WeaponMount_GetAmmoType` and `GrenadeMount_FireDispatch` read its `+0` and `+2` ([the mount classes](../simulation/weapon-mount-classes.md#firing)); the throw function the dispatch passes the `+2` to reads none of its arguments ([the grenade](../simulation/projectiles.md#the-grenade)).
 - **Open:** which `EXPLOS.DAT` impact array each of the three projectile arrays is in ES1, read in ES2's file order here.

@@ -105,9 +105,15 @@ Its `nam\FLYERS.NAM` names three flyer types, `SKIMMER`, `HOVTANK` and `DROPSHIP
 | 16 | 1500 | 400 | 1500 |
 | 18 | `Landskimmer` | `Hovertank` | `Dropship` |
 
-`DROPSHIP`'s nine numbers are the retail `SKIMMER`'s.
+`DROPSHIP`'s nine numbers are the retail `SKIMMER`'s. The expansion's `Bullet_Construct` (`ES1XDBSIM 00008fd4`) takes the round's root from the table at the id × 14 and is otherwise the base game's.
+
+### The expansion's load
+
+The expansion reads the flyer files as ES2 does, into ES2's record layout. Addresses here are `ES1XDBSIM`'s.
+
+- `Flyer_LoadResources` (`0001e820`) makes the type-slot table `000c3f8e` 34 bytes, ES2's size; `FlyerType_RecordIndex` (`0001e940`) and `FlyerType_Register` (`0001e950`) are the base game's code over it.
+- `FlyerTypes_LoadAll` (`0001ea38`) loads `nam\flyers` with the expansion's `LoadNameList` (`000682fc`), which reads no mod lists, makes records of `0x3a` bytes and walks type numbers 0 to 33.
+- `FlyerType_LoadResources` (`0001e990`) reads the file's 46 bytes into the record's `+0x00`, so the name lies at `+0x12`, and keeps the damage file, collision model and shape at `+0x2e`, `+0x32` and `+0x36`, ES2's offsets. The shape's `+0x26` takes `000c3f80`, the third of the expansion's [chassis texture banks](chassis-dat.md#the-expansions-load), `dba\heavy`, where the base game's flyers take `dba\enemy`.
 
 ## Open
-
-- **Open:** how the expansion's `DBSIM.EXE` reads [its copy](#the-expansions-copies) of the flyer files: its loader is unread.
 - **Open:** what reads offsets 6 and 12 and the zeroes at 18–33: none of [the flyers'](../simulation/flyers.md) functions does.

@@ -69,19 +69,19 @@ public sealed class Es1World {
 	/// <param name="flyerFormations"><c>dat\FFORMS</c>, which <c>Flyer_LoadResources</c> (<c>0001c558</c>) loads at phase 2.</param>
 	public static Es1World Spawn(Es1MissionScript script, GameContent content, Es1MechFormations formations,
 			Es1FlyerFormations flyerFormations) {
+		var build = script.Files.Build;
 		var names = new NameListTransformer().Parse(content.ReadRequired("nam", "MECHS.NAM"))
 			?? throw new InvalidDataException("nam\\MECHS.NAM does not read.");
 		var types = new Dictionary<short, Es1MechType?>();
 		for (short slot = 0; slot < script.MechTypeSlots.Count; slot++) {
 			short type = script.MechTypeSlots[slot];
-			types[type] = Es1MechType.Load(content, names, type, slot);
+			types[type] = Es1MechType.Load(content, names, type, slot, build.IsExpansion);
 		}
 
 		// FlyerTypes_LoadAll (0001c770), after Mechs_InitAllTypes, for the types the first pass registered.
 		script.FlyerTypes.LoadAll(content);
 
-		var weapons = new Es1WeaponsSimTransformer().Parse(content.ReadRequired("dat", "WEAPONS.DAT"))
-			?? throw new InvalidDataException("dat\\WEAPONS.DAT does not read.");
+		var weapons = LoadWeapons(content, build);
 
 		// WeaponModels_LoadShapeChunks (0000bc60): dts\mechwpns's chunks, which exist while the HERCs are built. Each
 		// mount reads its model from its chunk afresh, so the move to its mount point lands in its copy alone.
@@ -91,9 +91,10 @@ public sealed class Es1World {
 
 		var world = new Es1World(script, types);
 		// The rounds' phase-2 loads (docs/es1/simulation/projectiles.md#the-projectile-pool).
-		world.Globals.Projectiles = Projectiles.Es1ProjectilePool.Load(content, weapons);
+		world.Globals.Projectiles = Projectiles.Es1ProjectilePool.Load(content, weapons, build.IsExpansion);
 		// The impact effects' phase-2 load (docs/es1/formats/explos-dat.md#the-load).
-		world.Globals.Explosions = Effects.Es1ExplosionPool.Load(content, world.Globals.EffectLights, world.Globals.FlatObjects);
+		world.Globals.Explosions = Effects.Es1ExplosionPool.Load(content, world.Globals.EffectLights, world.Globals.FlatObjects,
+			build.IsExpansion);
 		// The wreckage's and the smoke's phase-2 loads (docs/es1/formats/debris-dat.md#the-load,
 		// docs/es1/simulation/destruction-effects.md#resources--smoke_loadresources-000066ec).
 		world.Globals.Debris = Effects.Es1DebrisPool.Load(content);
@@ -114,7 +115,7 @@ public sealed class Es1World {
 		// Base_LoadResources' phase-2 load (docs/es1/formats/bases-dat.md#the-load); then the first pass's step 6 for the
 		// bases: BaseType_LoadShape with each live slot's kept side byte, sign-extended, in slot order, and g_BasePool made
 		// to the live count through Structure_InitPool (docs/es1/formats/script-dat.md#reading).
-		var baseTypes = Es1BaseTypes.Load(content);
+		var baseTypes = Es1BaseTypes.Load(content, build.IsExpansion);
 		world.Globals.Structures.Types = baseTypes;
 		for (int slot = 0; slot < script.Files.Script.Bases.Length && slot < Es1MissionScript.BaseSlots; slot++) {
 			if (script.Bases.Live[slot]) {
@@ -128,6 +129,26 @@ public sealed class Es1World {
 		world.Globals.Explosions.DeleteAll();
 		world.Globals.Debris.DeleteAll();
 		return world;
+	}
+
+	/// <summary>
+	/// <c>Weapons_LoadResourceTables</c>' two tables (docs/es1/formats/weapons-dat-sim.md#the-load): the base game's
+	/// <c>dat\weapons</c> of 17 templates and 19 projectile records; the expansion's ES2-layout <c>dat\weapons</c> and
+	/// <c>dat\proj</c>, each behind its count (docs/es1/formats/weapons-dat-sim.md#the-expansions-load).
+	/// </summary>
+	/// <param name="content">The simulator's volumes.</param>
+	/// <param name="build">The build the install runs.</param>
+	private static Es1Weapons LoadWeapons(GameContent content, Install.Es1Build build) {
+		if (!build.IsExpansion) {
+			return new Es1WeaponsSimTransformer().Parse(content.ReadRequired("dat", "WEAPONS.DAT"))
+				?? throw new InvalidDataException("dat\\WEAPONS.DAT does not read.");
+		}
+
+		var templates = new WeaponsSimTransformer().Parse(content.ReadRequired("dat", "WEAPONS.DAT"))
+			?? throw new InvalidDataException("dat\\WEAPONS.DAT does not read.");
+		var records = new ProjectileDataTransformer().Parse(content.ReadRequired("dat", "PROJ.DAT"))
+			?? throw new InvalidDataException("dat\\PROJ.DAT does not read.");
+		return new Es1Weapons { Templates = templates.Templates ?? [], Projectiles = records.Data ?? [] };
 	}
 
 	/// <summary>
@@ -276,7 +297,8 @@ public sealed class Es1World {
 		// The record's 49 words, which the loadout's slot index reads unchecked: the fit at 0x2a, the ammunition at 0x46.
 		short[] words = [.. record.Words08, record.Type, .. record.Words32, record.PointRef, record.HeadingRef, record.Word4A,
 			record.Word4C, .. record.Words4E, record.Word62, record.ActionRef64, record.ActionRef66, record.Word68];
-		mech.ConfigureLoadout(slot => WordAt(words, 21 + slot), slot => WordAt(words, 35 + slot), weapons, modelFor);
+		mech.ConfigureLoadout(slot => WordAt(words, 21 + slot), slot => WordAt(words, 35 + slot), weapons, modelFor,
+			Script.Files.Build.IsExpansion);
 
 		mech.Word174 = (record.Word4A, record.Word4C);
 		mech.Actions = (ActionAt(record.ActionRef64), ActionAt(record.ActionRef66));
@@ -316,7 +338,8 @@ public sealed class Es1World {
 			herc.Status.CopyTo(record, 30);
 		}
 
-		mech.ConfigureLoadout(slot => WordAt(record, 4 + slot), slot => WordAt(record, 16 + slot), weapons, modelFor);
+		mech.ConfigureLoadout(slot => WordAt(record, 4 + slot), slot => WordAt(record, 16 + slot), weapons, modelFor,
+			Script.Files.Build.IsExpansion);
 
 		// Mech_ApplySquadCondition (000107f0) with the entry's +0x6a, +0x56 and +0x3c, the hardpoints', internals' and
 		// externals' conditions.

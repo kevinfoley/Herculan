@@ -8,11 +8,15 @@ namespace HercWorks.Core.Io.Transform.Dbsim;
 /// <c>World_LoadTheater</c> (<c>ES1DBSIM 000251c4</c>; docs/es1/formats/wld-world.md#the-layout). Writing a parsed
 /// file gives back its bytes.
 ///
+/// <para>With <c>expansion</c> the file is the expansion's, whose header holds 14 shorts
+/// (docs/es1/formats/wld-world.md#the-expansions-copies). The simulator's build decides the layout, not the file, so the
+/// caller says which.</para>
+///
 /// <para>A count that runs past the end, a string without its NUL, or bytes left after the fifth string throw
 /// <see cref="InvalidDataException"/>, so a file this model would not give back whole is rejected. The retail loader
 /// tests none of this.</para>
 /// </summary>
-public class Es1WorldDataTransformer : ByteTransformer<Es1WorldData> {
+public class Es1WorldDataTransformer(bool expansion = false) : ByteTransformer<Es1WorldData> {
 	/// <exception cref="InvalidDataException">The file does not walk to its last byte by the layout.</exception>
 	public override Es1WorldData? Parse(byte[]? inputArray) {
 		if (inputArray == null || inputArray.Length <= 0) {
@@ -21,8 +25,9 @@ public class Es1WorldDataTransformer : ByteTransformer<Es1WorldData> {
 
 		SetBytes(inputArray);
 
-		Need(Es1WorldData.HeaderShorts * 2);
-		var wld = new Es1WorldData { Header = IndexShortLEArray(Es1WorldData.HeaderShorts) };
+		int headerShorts = expansion ? Es1WorldData.ExpansionHeaderShorts : Es1WorldData.HeaderShorts;
+		Need(headerShorts * 2);
+		var wld = new Es1WorldData { Header = IndexShortLEArray(headerShorts) };
 
 		wld.DistanceBandsA = ReadCountedInts();
 		wld.DistanceBandsB = ReadCountedInts();

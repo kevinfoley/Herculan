@@ -195,17 +195,22 @@ public sealed class Es1BaseTypes {
 	/// <c>dat\basecol</c>'s models, one a type in type order, installed (<c>+0x3a</c>) on a type whose <c>+0x06</c> is not 0;
 	/// <c>dgs\bhulks</c> through <c>Shape_LoadAllRoots</c> with no skip, which binds no bank; the shape tables empty; and
 	/// <c>dba\basetex</c>. The tables' sizes, the greatest <c>+0x02</c> and <c>+0x04</c> plus one, are not kept: a table
-	/// here holds the entries <see cref="LoadShape"/> fills.
+	/// here holds the entries <see cref="LoadShape"/> fills. The expansion's load, <c>ES1XDBSIM 00005000</c>, reads the
+	/// 70-byte records and installs a model on a type whose <c>+0x44</c> is not 0
+	/// (docs/es1/formats/bases-dat.md#the-expansions-copy).
 	/// </summary>
+	/// <param name="content">The simulator's volumes.</param>
+	/// <param name="expansion">Whether the expansion's load reads the records.</param>
 	/// <exception cref="FileNotFoundException"><c>dat\bforms</c>, <c>dat\bases</c> or <c>dat\basecol</c> is missing, which retail asserts on.</exception>
-	public static Es1BaseTypes Load(GameContent content) {
+	public static Es1BaseTypes Load(GameContent content, bool expansion = false) {
 		var formations = new Es1BaseFormationsTransformer().Parse(content.ReadRequired("dat", "BFORMS.DAT")) ?? new Es1BaseFormations();
-		var records = new Es1BasesDatTransformer().Parse(content.ReadRequired("dat", "BASES.DAT")) ?? new Es1BasesDat();
+		var records = new Es1BasesDatTransformer(expansion).Parse(content.ReadRequired("dat", "BASES.DAT")) ?? new Es1BasesDat();
 		var models = new Es1BaseCollisionModelsTransformer().Parse(content.ReadRequired("dat", "BASECOL.DAT"))?.Models ?? [];
 		var types = new Es1BaseType[records.Types.Length];
 		for (short i = 0; i < types.Length; i++) {
 			var record = records.Types[i];
-			var model = record.ShapeSet != 0 && i < models.Length ? Es1HitSpheres.WithBounds(models[i].Nodes ?? []) : null;
+			bool hasModel = expansion ? record.ExpansionCollisionModel != 0 : record.ShapeSet != 0;
+			var model = hasModel && i < models.Length ? Es1HitSpheres.WithBounds(models[i].Nodes ?? []) : null;
 			types[i] = new Es1BaseType(i, record, model);
 		}
 

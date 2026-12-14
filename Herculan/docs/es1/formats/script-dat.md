@@ -111,6 +111,10 @@ ES2's pass goes on to the orders, the objectives, the ground and the actions' ta
 
 Besides the theater and world words above, the simulator reads header word 7 as the difficulty and the mode at offset 4 as an override of it ([the difficulty scale](../simulation/world.md#the-difficulty-scale--damage_scalebydifficulty-0001f82c)), and word 8 for the contact scan range ([small functions](../simulation/world.md#small-functions)), which are ES2's header word 7 and word 8 ([ES2's header](../../retail/formats/script-dat.md#header-format)).
 
+### The expansion's first pass
+
+The expansion's `DBSim_LoadScriptDat` (`ES1XDBSIM 0001feb0`) is the base game's with two differences: after `data\player.mec`'s entries it reads none of the 17 bytes the base game's reads into `000af9e8` ([the expansion's player file](career-log-and-player-mec.md#the-expansions-player-file)), and it makes the flyer pool of `0x1d9`-byte flyers. The structures are `0x224` bytes, through the expansion's `Structure_InitPool` (`ES1XDBSIM 00004ec8`). Its asserts are at `world.cpp` lines `0x96`, `0x9e` and `0xba`.
+
 ## Open
 
 - **Open:** what the mech's `+0x91` and `+0x1e6` are to ES1. The `+0x174`/`+0x176` pair is the flag and operation `Mech_ReportOutOfAction` writes when the object goes out of the fight ([the out-of-action report](../simulation/sim-object-base.md#the-out-of-action-report--mech_reportoutofaction-0000d77c)); `+0x16c` is the action `Sim_RaycastObjectList` (`0001f1d0`) fires for a struck object ([shots](../simulation/world.md#shots-against-objects--sim_raycastobjectlist-0001f1d0)), and `+0x170` the one the HERC's, the flyer's and the structure's damage writes fire with that report ([the flyer's](../simulation/flyers.md#hits-and-death), [the structure's](../simulation/structures.md#damage--base_applydamage-00003978)).

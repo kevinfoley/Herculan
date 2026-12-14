@@ -1,5 +1,6 @@
 using HercWorks.Core.Data.File.Dts;
 using HercWorks.Core.Data.File.Dyn;
+using HercWorks.Core.Io.Transform.Common;
 using HercWorks.Core.Io.Transform.Dbsim;
 using Herculan.Engine.Content;
 
@@ -29,16 +30,33 @@ public sealed class Es1FlatObjPool {
 	public int InUse => _live + _queued;
 
 	/// <summary>
+	/// The bank every root's <c>+0x26</c> takes: none in the base game; in the expansion <c>dba\</c> of the set's name,
+	/// which its <c>FlatObj_LoadResources</c> (<c>ES1XDBSIM 00007750</c>) loads with the shapes
+	/// (docs/es1/formats/wld-world.md#the-expansions-ground-shapes). Null without one.
+	/// </summary>
+	public DynamixBitmapArray? Bank { get; private set; }
+
+	/// <summary>
 	/// <c>FlatObj_LoadResources</c>'s shapes, <c>dts\flat</c> for a selector of 0 and
-	/// <c>dts\flat2</c> otherwise.
+	/// <c>dts\flat2</c> otherwise, and in the expansion <see cref="Bank"/>.
 	/// </summary>
 	/// <param name="content">The game's content.</param>
 	/// <param name="selector">The shape set's selector.</param>
-	public void LoadShapes(GameContent content, int selector) =>
-		Shapes = content.Read("dts", selector == 0 ? "FLAT.DTS" : "FLAT2.DTS") is { } bytes
+	/// <param name="expansion">Whether the expansion's load reads the set, with its bank.</param>
+	public void LoadShapes(GameContent content, int selector, bool expansion = false) {
+		string set = SetName(selector);
+		Shapes = content.Read("dts", set + ".DTS") is { } bytes
 			&& new DTSModelTransformer().Parse(bytes) is DynamixThreeSpaceModel { Roots: { } roots }
 				? roots
 				: [];
+		Bank = expansion && content.Read("dba", set + ".DBA") is { } bankBytes
+			? new DynamixBitmapArrayTransformer().Parse(bankBytes)
+			: null;
+	}
+
+	/// <summary>The set's name, <c>FLAT</c> for a selector of 0 and <c>FLAT2</c> otherwise.</summary>
+	/// <param name="selector">The shape set's selector.</param>
+	public static string SetName(int selector) => selector == 0 ? "FLAT" : "FLAT2";
 
 	/// <summary>The frame count of sequence 0 of a root, 0 without one.</summary>
 	/// <param name="root">The root shape.</param>

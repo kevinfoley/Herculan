@@ -29,17 +29,19 @@ public sealed class Es1ExplosionDraw : IDisposable {
 	private readonly List<IDisposable> _owned = new();
 	private readonly GpuMesh?[][] _cells;
 	private readonly SpriteQuad[][][] _sprites;
-	private readonly (TextureAtlas Atlas, uint Texture)?[] _banks = new (TextureAtlas, uint)?[Es1ExplosionPool.BankCount];
+	private readonly (TextureAtlas Atlas, uint Texture)?[] _banks;
 	private readonly PaletteTexture? _palette;
 	private readonly GpuMesh?[] _groundCells = [];
+	private readonly uint? _groundTexture;
 	private readonly List<SceneItem> _items = new();
 	private readonly List<SceneItem> _groundItems = new();
 	private readonly List<SpriteBatch> _batches = new();
 
 	/// <summary>
-	/// Uploads <c>dba\explo0</c> to <c>dba\explo8</c>, every cell of every root of <c>dts\explos</c> and the ground
-	/// shapes' root of the flat set (<see cref="Es1FlatObjPool.Shapes"/>), and pulls each root's billboards, which are
-	/// shown through the palette, the live palette; with none no bank is uploaded.
+	/// Uploads the <c>dba\explo</c> banks (<see cref="Es1ExplosionPool.BankCount"/>), every cell of every root of
+	/// <c>dts\explos</c> and the ground shapes' root of the flat set (<see cref="Es1FlatObjPool.Shapes"/>, with its
+	/// <see cref="Es1FlatObjPool.Bank"/>), and pulls each root's billboards, which are shown through the palette, the live
+	/// palette; with none no bank is uploaded.
 	/// </summary>
 	/// <param name="gl">The GL context.</param>
 	/// <param name="content">The game's content.</param>
@@ -51,6 +53,7 @@ public sealed class Es1ExplosionDraw : IDisposable {
 		_scene = scene;
 		_pool = pool;
 		_palette = palette;
+		_banks = new (TextureAtlas, uint)?[pool.BankCount];
 
 		for (int b = 0; b < _banks.Length; b++) {
 			if (palette != null && content.Read("dba", $"EXPLO{b}.DBA") is { } bytes
@@ -72,7 +75,16 @@ public sealed class Es1ExplosionDraw : IDisposable {
 		}
 
 		if (Es1ExplosionPool.GroundShapeRoot < pool.FlatObjects.Shapes.Count) {
-			_groundCells = UploadCells(pool.FlatObjects.Shapes[Es1ExplosionPool.GroundShapeRoot], null);
+			var flatAtlas = palette != null && pool.FlatObjects.Bank is { } flatBank
+				? TextureAtlas.Build(flatBank, scene.Palette, transparentIndex0: true)
+				: null;
+			if (flatAtlas != null) {
+				var texture = flatAtlas.Upload(gl, indexed: true);
+				_owned.Add(texture);
+				_groundTexture = texture.Handle;
+			}
+
+			_groundCells = UploadCells(pool.FlatObjects.Shapes[Es1ExplosionPool.GroundShapeRoot], flatAtlas);
 		}
 	}
 
@@ -126,7 +138,7 @@ public sealed class Es1ExplosionDraw : IDisposable {
 				// Drawn outside the object list, it picks no lights; the retail sets' root holds solid faces alone, which
 				// no light changes.
 				if (ground.CellFrame < _groundCells.Length && _groundCells[ground.CellFrame] is { } groundMesh) {
-					_groundItems.Add(new SceneItem(groundMesh, WorldScale.ToRenderMatrix(groundFrame)));
+					_groundItems.Add(new SceneItem(groundMesh, WorldScale.ToRenderMatrix(groundFrame), _groundTexture));
 				}
 			}
 

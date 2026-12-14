@@ -114,15 +114,20 @@ public sealed class Es1ZoneScene {
 	/// <param name="theater">The theater.</param>
 	/// <param name="zone">The zone.</param>
 	/// <param name="scheme">The cockpit scheme, or null.</param>
+	/// <param name="expansion">
+	/// Whether the expansion's <c>World_LoadTheater</c> (<c>ES1XDBSIM 000280b4</c>) reads the world file, in its 14-short
+	/// layout (docs/es1/formats/wld-world.md#the-expansions-copies).
+	/// </param>
 	/// <exception cref="FileNotFoundException">The zone file is missing, which retail asserts on (<c>terrain.cpp</c> line <c>0x32</c>).</exception>
-	public static Es1ZoneScene Load(GameContent content, Es1Theater theater, short zone, Es1CockpitScheme? scheme = null) {
+	public static Es1ZoneScene Load(GameContent content, Es1Theater theater, short zone, Es1CockpitScheme? scheme = null,
+			bool expansion = false) {
 		var theaterPalette = content.Read("dpl", theater.PaletteName + ".DPL") is { } paletteBytes
 			? new DynamixPaletteTransformer().Parse(paletteBytes)
 			: null;
 		var palette = theaterPalette != null && scheme is { } installed ? installed.Install(theaterPalette) : theaterPalette;
 
 		var world = content.Read("wld", theater.WorldName + ".WLD") is { } worldBytes
-			? new Es1WorldDataTransformer().Parse(worldBytes)
+			? new Es1WorldDataTransformer(expansion).Parse(worldBytes)
 			: null;
 
 		var shades = content.Read("dat", "SHADES.DAT") is { } shadesBytes

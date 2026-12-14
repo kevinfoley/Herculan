@@ -247,11 +247,11 @@ public static class Es1MissionHost {
 			var scheme = views?.CockpitPalette is { } cockpit
 				? new Es1CockpitScheme(cockpit, world.LocalPlayer!.Type.Type)
 				: (Es1CockpitScheme?)null;
-			scene = Es1ZoneScene.Load(content, theater, header[1], scheme);
+			scene = Es1ZoneScene.Load(content, theater, header[1], scheme, build.IsExpansion);
 			world.Globals.ZoneShapes = scene.ZoneShapes;
 			world.Globals.ImpactPalette.Load(scene.ImpactPalette);
 			// FlatObj_LoadResources loads the ground shapes that the impact effects lay. The world file's selector chooses the set.
-			world.Globals.FlatObjects.LoadShapes(content, scene.World?.FlatSetSelector ?? 0);
+			world.Globals.FlatObjects.LoadShapes(content, scene.World?.FlatSetSelector ?? 0, build.IsExpansion);
 		} catch (Exception ex) when (ex is InvalidDataException or FileNotFoundException) {
 			Console.Error.WriteLine($"Cannot load the mission: {ex.Message}");
 			return 1;
@@ -438,7 +438,7 @@ public static class Es1MissionHost {
 			// Both tables' indices are shown through the live palette, which Es1WorldPalette keeps to the screen's.
 			renderer.SetLivePalette(scene.Palette);
 
-			models = Es1MechModels.Upload(gl, content, world.Types.Values.OfType<Es1MechType>(), scene);
+			models = Es1MechModels.Upload(gl, content, world.Types.Values.OfType<Es1MechType>(), scene, world.Globals.FlatObjects.Bank);
 			disposables.Add(models);
 			// The palette that the effects' and gun rounds' billboards are shown through. It is the zone's until the live
 			// palette changes.

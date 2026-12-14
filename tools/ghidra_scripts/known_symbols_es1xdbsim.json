@@ -8,6 +8,36 @@
   ],
   "entries": [
     {
+      "address": "000015a4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mem_New",
+      "description": "The global operator new (size), its argument removed by this function (RET 4): ES2's Mem_New (DBSIM 00477390) with a switch in place of its size test. Memory_Alloc(g_SimPool (000b5928), 1, size) while Mem_UseHeap (00096a40) is set, otherwise X32_AllocMemory (000001d7)(size) with -1 returned as 0; the extender's block is returned as the extender gives it, where ES2's Mem_New clears every block it returns. It is the allocation a constructor makes for a null this (Herculan/docs/es1/formats/compiler.md#constructors-and-destructors). malloc is the same body with the C convention. The code of ES1DBSIM's Mem_New (000015a4), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/memory.md#the-entry-points; ES1DBSIM decompile at 000015a4",
+      "verified": {
+        "bytes": "000015a4+62",
+        "sha1": "3aacf8ffb4c0",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00001b04",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "TSObj_Ctor",
+      "description": "(object, shape) in stack order, callee-cleaned: TS_OBJ's constructor, allocating 0x3b bytes when object is null. Installs DRAWABLE's vtable DrawableBaseVtable (00096a76) at +2, zeroes the Context at +6 (its Euler angles at +0, its translation at +0x1a and its cached-rotation word +0x26), installs MAT_OBJ's vtable MatObjVtable (00096b36) and then TS_OBJ's TSObjVtable (00096b56), stores TSShapeInstance_Ctor(0, shape) at +0x2e (0 for a null shape) and clears the 8 bytes at +0x32. ES2's TS_OBJ is 0x41 bytes with the shape instance at +0x34. The code of ES1DBSIM's TSObj_Ctor (00001b04), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 00001b04",
+      "verified": {
+        "bytes": "00001b04+406",
+        "sha1": "9691107dd7fc",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00003f2c",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -38,6 +68,36 @@
       }
     },
     {
+      "address": "00004ec8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Structure_InitPool",
+      "description": "(count): the expansion's form of ES1DBSIM's Structure_InitPool (00004574): Pool_Init (0006b2e0)(0, 0x224, count), structures of 0x224 bytes where the base game's are 0x1ba.",
+      "source": "Herculan/docs/es1/formats/bases-dat.md#the-expansions-copy",
+      "verified": {
+        "bytes": "00004ec8+27",
+        "sha1": "c02b92f4aece",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00004ef8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "BaseType_LoadShape",
+      "description": "(side, type): the expansion's form of ES1DBSIM's BaseType_LoadShape (000045a4), the same statements over the expansion's 0x4e-byte type records, where the base game's are 0x3e: the type's +0x06 still picks the static or the animated tables, and an empty entry +0x02 takes its chunk with the dba\\basetex bank.",
+      "source": "Herculan/docs/es1/formats/bases-dat.md#the-expansions-copy",
+      "verified": {
+        "bytes": "00004ef8+262",
+        "sha1": "90814267b4c1",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00005000",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -48,6 +108,66 @@
       "verified": {
         "bytes": "00005000+1169",
         "sha1": "3ec6cae3c029",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000061b4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Explosion_LoadResources",
+      "description": "No arguments: the expansion's form of ES1DBSIM's Explosion_LoadResources (00005764): loads ten banks, dba\\explo0 to dba\\explo9, into a 10-pointer array (Mem_New (000015a4)(0x28)), where the base game's loads nine; dat\\explos, its table and dts\\explos as the base game's.",
+      "source": "Herculan/docs/es1/formats/explos-dat.md#the-expansions-load",
+      "verified": {
+        "bytes": "000061b4+474",
+        "sha1": "275e1e024f59",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00006920",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Debris_LoadPieceList",
+      "description": "(group, stream) in stack order, callee-cleaned: reads the int16 throw count into the 10-byte group's +0 and the piece count into +2, allocates count * 4 bytes at +4, zeroes the weight total +8, then reads each 4-byte piece's shape and weight, adding the weight to +8; returns the greatest shape index. The code of ES1DBSIM's Debris_LoadPieceList (00005ed0), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/debris-dat.md#the-load",
+      "verified": {
+        "bytes": "00006920+231",
+        "sha1": "368803466bc8",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00006ad4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Debris_LoadResources",
+      "description": "No arguments, debris.cpp, a phase-2 subsystem loader: the same statements as ES1DBSIM's Debris_LoadResources (0000607c) in different code, its assert at debris.cpp line 0x5b: Pool_Init (0006b2e0)(0, 0x4e, 0x96), dts\\debris's roots, and dat\\debris's groups read with Debris_LoadPieceList (00006920).",
+      "source": "Herculan/docs/es1/formats/debris-dat.md#the-load",
+      "verified": {
+        "bytes": "00006ad4+235",
+        "sha1": "2d350b4a884d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00007750",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "FlatObj_LoadResources",
+      "description": "(selector), callee-cleaned: the expansion's form of ES1DBSIM's FlatObj_LoadResources (00006cf8): Shape_LoadAllRoots (0006b010)(0, 0x140008, dts\\flat for a selector of 0 and dts\\flat2 otherwise) into 000c3cae, the root count to 000c3cb2; then, which the base game's does not, loads dba\\ of the same name with ClassItem_LoadFromFile's twin 0005d6b4 and stores the bank at every root's +0x26; then Pool_Init (0006b2e0)(0, 0x3b, 0x96) into 000b64c4.",
+      "source": "Herculan/docs/es1/formats/wld-world.md#the-expansions-ground-shapes",
+      "verified": {
+        "bytes": "00007750+164",
+        "sha1": "01589b37193f",
         "scope": "body",
         "via": "decompile"
       }
@@ -78,6 +198,21 @@
       "verified": {
         "bytes": "00008e80+337",
         "sha1": "0379ecf32ee1",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00008fd4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Bullet_Construct",
+      "description": "(round, id) in stack order, callee-cleaned: the expansion's form of ES1DBSIM's Bullet_Construct (00007d08), the same statements but that it takes the round's shape from the bullet type table 000c3cd4 at the id x 14, the expansion's record size, where the base game's is x 10.",
+      "source": "Herculan/docs/es1/formats/bullets-skimmer-dat.md#the-expansions-copies",
+      "verified": {
+        "bytes": "00008fd4+174",
+        "sha1": "4841887ea849",
         "scope": "body",
         "via": "decompile"
       }
@@ -197,6 +332,636 @@
       }
     },
     {
+      "address": "0000a9c0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CollisionTable_Reserve",
+      "description": "(n), callee-cleaned: returns the int16 count at CollisionTable_Count (00097868) and adds n to it. The code of ES1DBSIM's CollisionTable_Reserve (00009350), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/chassis-dat.md#which-files",
+      "verified": {
+        "bytes": "0000a9c0+24",
+        "sha1": "5d1835a0233e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000a9d8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CollisionTable_Alloc",
+      "description": "No arguments: when the int16 count CollisionTable_Count (00097868) is not 0, allocates count * 6 bytes to CollisionTable_Array (000c3d8e). ES2's CollisionTable_Alloc (DBSIM 0040cbec). Caller found by es2_xref: DBSim_LoadScriptDat. The code of ES1DBSIM's CollisionTable_Alloc (00009368), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/bases-dat.md#the-collision-models",
+      "verified": {
+        "bytes": "0000a9d8+34",
+        "sha1": "8d95b50559dd",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000a9fc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Collision_ReadCluster",
+      "description": "(cluster, stream) in stack order, callee-cleaned: reads the int16 component index into cluster+6 and, when that read succeeds, the spheres with Collision_ReadSphereArray (0000a470). The code of ES1DBSIM's Collision_ReadCluster (0000938c), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/weapons-dat-sim.md#the-load",
+      "verified": {
+        "bytes": "0000a9fc+60",
+        "sha1": "ae2697d83572",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000ab60",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Collision_LoadRecordArray",
+      "description": "(slot, stream) in stack order, callee-cleaned, collide.cpp: a severity-5 assert (line 0xee, 'collision data load') when the stream status is set; reads the int16 node count into the 6-byte slot's +0 and, for a count not 0, allocates count * 10 bytes at +2 and reads each node with Collision_ReadNode (0000aa38) and then Collision_ComputeAllBoundingSpheres (0000ab10). ES2's Collision_LoadRecordArray (DBSIM 0040ccf8). Callers found by es2_xref: Base_LoadResources (00005000), once per BASES.DAT type over dat\\basecol, and Collision_RegisterObject (0000abf0). The code of ES1DBSIM's Collision_LoadRecordArray (000094f0), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/bases-dat.md#the-collision-models",
+      "verified": {
+        "bytes": "0000ab60+144",
+        "sha1": "7fefea18b0ea",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000af00",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HercPiece_ReadRecord",
+      "description": "(piece, stream) in stack order, callee-cleaned: reads 8 bytes into piece+0 and, when the int16 dependent count at +6 is non-zero, operator new of count * 4 bytes into +8 and that many bytes into it. The code of ES1DBSIM's HercPiece_ReadRecord (00009890), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/weapons-dat-sim.md#the-load",
+      "verified": {
+        "bytes": "0000af00+85",
+        "sha1": "6fc9924d44e6",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000b09c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Damage_LoadMechDmgFile",
+      "description": "(path), callee-cleaned: opens path with VolRStream_CtorFromPath, asserting at severity 5 (damage.cpp line 0x85) when the stream status is set; takes the 12-byte slot of the table at DmgTable_Array (000c3d92) numbered by the word DmgTable_Cursor (000978c6), which it increments; reads the file into it with HercPiece_LoadTable (0000afa0); destroys the stream and returns the slot. DBSIM's Damage_LoadMechDmgFile (0040d160), without its exception frame. The code of ES1DBSIM's Damage_LoadMechDmgFile (00009a2c), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 0000b09c",
+      "verified": {
+        "bytes": "0000b09c+112",
+        "sha1": "30f1de04b9ac",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000b10c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "DmgTable_Reserve",
+      "description": "(n), callee-cleaned: returns the int16 count at DmgTable_Count (000978c8) and adds n to it. The code of ES1DBSIM's DmgTable_Reserve (00009a9c), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/chassis-dat.md#which-files",
+      "verified": {
+        "bytes": "0000b10c+24",
+        "sha1": "01d2a4b0e0ae",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000b124",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "DmgTable_Alloc",
+      "description": "No arguments: when the int16 DmgTable_Count (000978c8) is not 0, allocates count x 12 bytes to DmgTable_Array (000c3d92). ES2's DmgTable_Alloc (DBSIM 0040d218). Caller found by es2_xref: DBSim_LoadScriptDat. The code of ES1DBSIM's DmgTable_Alloc (00009ab4), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dmg-damage-file.md#the-load; ES1DBSIM decompile at 00009ab4",
+      "verified": {
+        "bytes": "0000b124+32",
+        "sha1": "ccb7ec5e59fc",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000b298",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Component_LinkMaxRefData",
+      "description": "(header, model, table, machine) in stack order, callee-cleaned: the expansion's form of ES1DBSIM's Component_LinkMaxRefData (00009c28): when the list 000978cc is null, makes it with room for 20 (the capacity byte 0x14 and Mem_New (000015a4)(0x28)), where the base game's has room for 10.",
+      "source": "Herculan/docs/es1/formats/dmg-damage-file.md#the-damage-header",
+      "verified": {
+        "bytes": "0000b298+93",
+        "sha1": "45c9cf3518f7",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000becc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WeaponMount_CtorEnergy",
+      "description": "(mount, owner, projectile record, template, hardpoint record, machine) in stack order, callee-cleaned: allocates 0x7f bytes when given no mount and returns 0 when that fails; runs WeaponMount_CtorBase (0000bc24)(mount, projectile record, template, hardpoint record, machine), never reading its second argument; stores EnergyMountVtableMountsCopy (00097a7e), writes Math_Q10Multiply(0x4b0, 0x334) = 960 to +0x7b and +0x7d, sets the bytes +0x34 and +0x3c to 1 and clears the dword +0x77. Returns the mount. The code of ES1DBSIM's WeaponMount_CtorEnergy (0000a84c), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/weapon-mount-classes.md#the-constructors; ES1DBSIM disassembly at 0000a84c",
+      "verified": {
+        "bytes": "0000becc+120",
+        "sha1": "1ab2fe3da095",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000c064",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WeaponMount_CtorAmmunition",
+      "description": "(mount, owner, projectile record, template, hardpoint record, machine) in stack order, callee-cleaned: allocates 0x81 bytes when given no mount and returns 0 when that fails; runs WeaponMount_CtorBase (0000bc24)(mount, projectile record, template, hardpoint record, machine), never reading its second argument; stores AmmunitionMountVtableMountsCopy (00097af2), copies the template's int16 +0x3a to +0x7b and, shifted left 8, to the dword +0x7d, and clears the dword +0x77. Returns the mount. The code of ES1DBSIM's WeaponMount_CtorAmmunition (0000a9e4), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/weapon-mount-classes.md#the-constructors; ES1DBSIM disassembly at 0000a9e4",
+      "verified": {
+        "bytes": "0000c064+85",
+        "sha1": "f02e3f4dc3ca",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000c1d0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "EcmMount_Ctor",
+      "description": "(mount, owner, template, hardpoint record, machine) in stack order, callee-cleaned: the ECM's constructor. Allocates 0x7f bytes when given no mount and returns 0 when that fails; runs WeaponMount_CtorBase (0000bc24)(mount, 0, template, hardpoint record, machine), never reading its second argument; stores EcmMountVtable (00097b86), clears the int16 +0x7d (twice), the dword +0x77 and the selectable byte +0x4c. Returns the mount. The code of ES1DBSIM's EcmMount_Ctor (0000ab50), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/weapon-mount-classes.md#the-constructors; ES1DBSIM disassembly at 0000ab50",
+      "verified": {
+        "bytes": "0000c1d0+78",
+        "sha1": "829a29ad1508",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000d340",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WeaponMountTemplate_ReadRecord",
+      "description": "(template, stream) in stack order, callee-cleaned: HercPiece_ReadRecord (0000af00) into +0, Collision_ReadCluster (0000a9fc) into +0x12, 0x30 bytes into +0x22, then 0 into +0x48. The code of ES1DBSIM's WeaponMountTemplate_ReadRecord (0000bb8c), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/weapons-dat-sim.md#the-load",
+      "verified": {
+        "bytes": "0000d340+71",
+        "sha1": "c4d66bfe21f4",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000d414",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WeaponModels_LoadShapeChunks",
+      "description": "No arguments: the same statements as ES1DBSIM's WeaponModels_LoadShapeChunks (0000bc60) in different code, its assert at gunlist.cpp line 0x83: opens dts\\mechwpns, or dts\\mwpnsb while the low-memory flag 000c565c is set, and reads each top-level chunk into its own block, counting them.",
+      "source": "Herculan/docs/es1/simulation/weapon-mounts.md#the-weapon-models",
+      "verified": {
+        "bytes": "0000d414+225",
+        "sha1": "526d8c2d36e0",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000d700",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Weapons_LoadResourceTables",
+      "description": "No arguments: the expansion's form of ES1DBSIM's Weapons_LoadResourceTables (0000bf48), reading ES2's two files: dba\\wpntex into 000b66e0 and dts\\mechwpn2 (dts\\mwpn2b in low memory) into 000c3daa with its count at 000c3dae as the base game's; then it opens dat\\weapons (assert at gunlist.cpp line 0xe3), reads an int16 count into 000c3da8 and builds that many 0x58-byte templates at 000c3da4, 22 in the retail file, each read by WeaponMountTemplate_ReadRecord (0000d340) and given its name from the table 00097cd8 (ATC20 to MISSL as the base game's, entry 17 empty, then ELF2, EMP2, PBW2, PLAS) at +0x52 and its index at +0x56; then opens dat\\proj, reads an int16 count into 000c3db4 and count x 0x24 bytes into a Mem_New (000015a4) block at 000c3db0, where the base game's reads 0x2ac bytes from the end of dat\\weapons.",
+      "source": "Herculan/docs/es1/formats/weapons-dat-sim.md#the-expansions-load",
+      "verified": {
+        "bytes": "0000d700+448",
+        "sha1": "e655d4393470",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000d984",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WeaponMountTemplate_GetByWeaponId",
+      "description": "(weaponId), callee-cleaned: returns weaponId * 0x58 + the template array at WeaponMountTemplate_Table (000c3da4). The code of ES1DBSIM's WeaponMountTemplate_GetByWeaponId (0000c178), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/weapons-dat-sim.md#the-projectile-index",
+      "verified": {
+        "bytes": "0000d984+17",
+        "sha1": "88ae6d56e7ef",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000d998",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "GunLayout_GetBySlot",
+      "description": "(slot), callee-cleaned: returns the slot's 6-byte entry, slot * 6 + the table at GunLayout_Table (000c3d9e). The code of ES1DBSIM's GunLayout_GetBySlot (0000c18c), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/chassis-dat.md#the-load",
+      "verified": {
+        "bytes": "0000d998+19",
+        "sha1": "d61d843c008d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000d9c4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "GunLayout_AllocTable",
+      "description": "No arguments, frameless: stores Mem_New (000015a4)(the int16 GunLayout_Count (000c3da2) * 6) at GunLayout_Table (000c3d9e). ES2's GunLayout_AllocTable (DBSIM 0040fecc). es2_xref finds one call, from DBSim_LoadScriptDat (0001feb0). The code of ES1DBSIM's GunLayout_AllocTable (0000c1b8), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/weapon-mounts.md#the-hardpoint-lists; ES1DBSIM disassembly at 0000c1b8",
+      "verified": {
+        "bytes": "0000d9c4+24",
+        "sha1": "919d5c64eab4",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000d9dc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "GunLayout_LoadForMechType",
+      "description": "(slot, path) in stack order, callee-cleaned: opens path, takes GunLayout_GetBySlot(slot), asserts at severity 5 (gunlist.cpp line 0x112) when the stream status is set, reads the int16 count into the entry, __vec_new's count 26-byte records into its +2 and reads them, closes the stream and returns the entry; the same statements as ES1DBSIM's GunLayout_LoadForMechType (0000c1d0) in different code.",
+      "source": "Herculan/docs/es1/formats/chassis-dat.md#the-load",
+      "verified": {
+        "bytes": "0000d9dc+161",
+        "sha1": "11fe23d5dcef",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000dac8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Proj_LookupRecordByIndex",
+      "description": "(index), callee-cleaned: returns index * 0x24 + ProjDat_RecordTable (000c3db0). The code of ES1DBSIM's Proj_LookupRecordByIndex (0000c2bc), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/weapons-dat-sim.md#the-projectile-lookups",
+      "verified": {
+        "bytes": "0000dac8+17",
+        "sha1": "f207a18902a1",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000dadc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Proj_LookupRecord",
+      "description": "(subtypeId, type) in stack order, callee-cleaned: the expansion's form of ES1DBSIM's Proj_LookupRecord (0000c2d0): returns the first of the 0x24-byte records at 000c3db0 whose int16 +0 is type and +2 is subtypeId, or 0, bounding the search by the file's count 000c3db4 where the base game's searches records 0 to 0x12.",
+      "source": "Herculan/docs/es1/formats/weapons-dat-sim.md#the-expansions-load",
+      "verified": {
+        "bytes": "0000dadc+93",
+        "sha1": "728f2f892dd1",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000db3c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "MechLoadout_ConstructWeaponMounts",
+      "description": "(manager, owner, ammoTypes, weaponIds, hardpoints, count, extra) in stack order, callee-cleaned: the expansion's form of ES1DBSIM's MechLoadout_ConstructWeaponMounts (0000c31c): a template's projectile index 0x22 looks up a rocket record by the ammunition type (5 read as 0) and 0x21 looks up none, ES2's codes, where the base game's are 0x15 and 0x14; weapon id 18 builds an ELF mount (0x82 bytes, the ELF vtable) as id 3 does, and ids 19, 20 and 21 an energy mount (0x7f bytes) as ids 4 and 6 do; a negative id still becomes 17, which builds no mount.",
+      "source": "Herculan/docs/es1/formats/weapons-dat-sim.md#the-expansions-load",
+      "verified": {
+        "bytes": "0000db3c+671",
+        "sha1": "e5d92036e19f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001ba20",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_LoadResources",
+      "description": "No arguments: the expansion's form of ES1DBSIM's Mech_LoadResources (000198f0): sets the 0x50-byte slot map 000c3f18 to 0xff and the slot count 000c3f16 to 0; reads dat\\mforms (assert at mechsys.cpp line 0x31) into the count 000c3f70 and the records 000c3f72; and, while the low-memory flag 000c565c is 0, loads five banks, dba\\light, medium, heavy, enemy and apoco (the name table 00098970), into the dwords from 000c3f78, where the base game's has a 16-byte map and four banks.",
+      "source": "Herculan/docs/es1/formats/chassis-dat.md#the-expansions-load",
+      "verified": {
+        "bytes": "0001ba20+243",
+        "sha1": "b0ccbfa41118",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001bb60",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "MechTypeSlot_GetIndex",
+      "description": "(type), callee-cleaned: returns the byte for type in the slot map g_MechTypeSlotIndex (000c3f18), 0xff when the type has no slot. The code of ES1DBSIM's MechTypeSlot_GetIndex (00019a30), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/chassis-dat.md#which-files",
+      "verified": {
+        "bytes": "0001bb60+15",
+        "sha1": "a07c7014d358",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001be20",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "MechType_InitOne",
+      "description": "(type), callee-cleaned: loads one chassis into its slot's 0x1c4-byte record in g_MechTypeTable (000c3f6c). Reads 0xc0 bytes of dat\\<name> (name from g_MechTypeNames (000c3f68)) into +2 with Ovl_ReadFile, stores the slot at +0 and the type at +0x6c; Shape_LoadAllRoots(skip, 0x1e0003, dts\\<name>, +0xc6), skip being int16 +0x48 when g_LowMemory (000c565c) is set and 0 otherwise; the count to +0xd2, g_ShapeDetailThresholds (00098934) to +0xca and a __vec_new of count CONNECT_INFO_Ctor pairs to +0xce; MechType_RemapDetailRootTransforms(+0x30, +0xc6); GunLayout_LoadForMechType(slot + 000c3f76, gl\\<name>) and GunLayout_CollectHardpointBones; per root MechType_BindHardpointSlots and root+0x26 = the dword at g_MechTextureGroupSlots (000c3f78) + int16 +0x96 * 4; PaperDoll_Load(slot, name) to +0xc2. The code of ES1DBSIM's MechType_InitOne (00019cf0), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/chassis-dat.md#the-load",
+      "verified": {
+        "bytes": "0001be20+436",
+        "sha1": "2c0d0c049f1f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001c010",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mechs_InitAllTypes",
+      "description": "No arguments: the expansion's form of ES1DBSIM's Mechs_InitAllTypes (00019ee0): LoadNameList (000682fc)(8, 0x50, 'mechs') into g_MechTypeNames, the 0x1c4-byte type records and PaperDoll_InitTables' twin as the base game's, then MechType_InitOne (0001be20) for each type number from 0 to 0x4f that has a slot, where the base game's walks 0 to 15.",
+      "source": "Herculan/docs/es1/formats/chassis-dat.md#the-expansions-load",
+      "verified": {
+        "bytes": "0001c010+91",
+        "sha1": "b369c38f4f4e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001e820",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flyer_LoadResources",
+      "description": "No arguments, flyersys.cpp: the expansion's form of ES1DBSIM's Flyer_LoadResources (0001c558): sets the 0x22-byte flyer type-slot table 000c3f8e to 0xff, where the base game's is 2 bytes, and the count 000c3f8c to 0; reads dat\\fforms into the count 000c3fb8 and the records 000c3fba as the base game's.",
+      "source": "Herculan/docs/es1/formats/bullets-skimmer-dat.md#the-expansions-load",
+      "verified": {
+        "bytes": "0001e820+192",
+        "sha1": "48ff3b521fe6",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001e940",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "FlyerType_RecordIndex",
+      "description": "(type), callee-cleaned: the code of ES1DBSIM's FlyerType_RecordIndex (0001c678), relocated operands aside: returns the byte at 000c3f8e + type, the type's record index, 0xff when it has none. The type is not checked against the 0x22-byte table.",
+      "source": "Herculan/docs/es1/formats/bullets-skimmer-dat.md#the-expansions-load",
+      "verified": {
+        "bytes": "0001e940+15",
+        "sha1": "d27736253dbe",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001e950",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "FlyerType_Register",
+      "description": "(type), callee-cleaned: when FlyerType_RecordIndex (0001e940) gives 0xff, stores the flyer type count 000c3f8c as the type's record index, at 000c3f8e + type with no check against the two-byte table, and increments it, then DmgTable_Reserve(1) and CollisionTable_Reserve(1). The code of ES1DBSIM's FlyerType_Register (0001c688), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/bullets-skimmer-dat.md#the-load-1",
+      "verified": {
+        "bytes": "0001e950+64",
+        "sha1": "40abeaf1278a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001e990",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "FlyerType_LoadResources",
+      "description": "(type), callee-cleaned: the expansion's form of ES1DBSIM's FlyerType_LoadResources (0001c6c8), with ES2's record layout: with the name from 000c3fb0 and the 0x3a-byte record at 000c3fb4 + FlyerType_RecordIndex (0001e940) x 0x3a, reads 0x2e bytes of dat\\<name> into it, where the base game's reads 0x22 into 0x2e-byte records; the shape of dts\\<name> into +0x36, its +0x26 the bank at 000c3f80, Mech_LoadResources' third (dba\\heavy), where the base game's takes its fourth (dba\\enemy); dmg\\<name> into +0x2e; col\\<name> into +0x32.",
+      "source": "Herculan/docs/es1/formats/bullets-skimmer-dat.md#the-expansions-load",
+      "verified": {
+        "bytes": "0001e990+168",
+        "sha1": "4d8b6204351e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001ea38",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "FlyerTypes_LoadAll",
+      "description": "No arguments: the expansion's form of ES1DBSIM's FlyerTypes_LoadAll (0001c770): when the flyer type count 000c3f8c is not 0, LoadNameList (000682fc)(4, 0x22, 'flyers') into 000c3fb0, Mem_New (000015a4) of count x 0x3a bytes into 000c3fb4, then FlyerType_LoadResources (0001e990) for each type number from 0 to 0x21 that has a record, where the base game's walks 0 and 1.",
+      "source": "Herculan/docs/es1/formats/bullets-skimmer-dat.md#the-expansions-load",
+      "verified": {
+        "bytes": "0001ea38+81",
+        "sha1": "b0d98ca5bbca",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001feb0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "DBSim_LoadScriptDat",
+      "description": "(): the world load's first pass, the expansion's form of ES1DBSIM's DBSim_LoadScriptDat (0001d850) with two differences: after data\\player.mec's entries it reads none of the 0x11 bytes the base game's reads into 000af9e8, and it builds the flyer pool of 0x1d9-byte elements, where the base game's are 0x1d7. Its asserts name world.cpp lines 0x96, 0x9e and 0xba.",
+      "source": "Herculan/docs/es1/formats/script-dat.md#the-expansions-first-pass",
+      "verified": {
+        "bytes": "0001feb0+3486",
+        "sha1": "3899aed9349c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000244e4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CockpitViewManager_Ctor",
+      "description": "(manager, machine) in stack order, callee-cleaned: the expansion's form of ES1DBSIM's CockpitViewManager_Ctor (00021dd4): it sets the current view +0x10 to -1, where the base game's leaves it; while the cockpit palette 0009921c is 0 it loads it and sets the external view rect 000b7140, and its copy 000b7158, to {0, 50, 319, 349, -160, -200} when the byte 000bd63b is 1 and to the base game's {0, 30, 319, 170, -160, -75} otherwise; and it takes the 8-character name +0x29 from the type's g_MechTypeNames entry (record +0x6c), where the base game's takes the type record's +0x58, the override 00099220 and 00099224 of CockpitChassis_SelectByName (000271e8) winning as in the base game's.",
+      "source": "Herculan/docs/es1/simulation/cockpit-views.md#the-expansions-cockpit-name",
+      "verified": {
+        "bytes": "000244e4+544",
+        "sha1": "a3c8dd38783d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000271e8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CockpitChassis_SelectByName",
+      "description": "(name) callee-cleaned: the expansion's form of ES1DBSIM's CockpitChassis_SelectByName (00024394), comparing name with 13 cockpit names at 00099290 where the base game's has eight: the base game's eight, then APOCA, TEST, TEST1, TEST2 and TEST3; the first that matches stores its index at 00099220 and name's address at 00099224.",
+      "source": "Herculan/docs/es1/simulation/cockpit-views.md#the-expansions-cockpit-name",
+      "verified": {
+        "bytes": "000271e8+62",
+        "sha1": "e61800bf5885",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000280b4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "World_LoadTheater",
+      "description": "(header): the expansion's form of ES1DBSIM's World_LoadTheater (000251c4), reading the world file's 14 leading shorts where the base game's reads 12: shorts 12 and 13 follow short 11 and are kept on the stack; short 12 is the second argument of 0002ad68, which builds the clouds from (0, short 12, the cloud count, the cloud bank's name) into 00099550 where the base game's builds them inline with TexPoly_Ctor, and short 13 is the first argument of GndTex_Load's twin 0002c128, which takes it before the base game's six. The rest is the base game's.",
+      "source": "Herculan/docs/es1/formats/wld-world.md#the-expansions-copies",
+      "verified": {
+        "bytes": "000280b4+2116",
+        "sha1": "700749b03038",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00028958",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "World_LoadShades",
+      "description": "(name), callee-cleaned: ES2's World_LoadShades (DBSIM 0042e760): dat\\<name> as a count byte N (into 000c410c), N zeroed 5-byte records {byte count, pointer} at WorldShades_TypeTable (000c4108), then a byte K and K entries {record index, count, count two-byte pairs into a new array on that record}. The type table WorldShades_ApplyForObject reads in ES2. World_LoadTheater (000280b4) calls it through the padding entry 00028956 with 'shades'. The code of ES1DBSIM's World_LoadShades (00025bc8), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/wld-world.md#the-load",
+      "verified": {
+        "bytes": "00028958+236",
+        "sha1": "076ea10e6ba0",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00028f10",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Hzline_Ctor",
+      "description": "(this), callee-cleaned: ES2's Hzline_Ctor (DBSIM 0042eb5c). Allocates 0x71 bytes for a null this (ES2's object is 0x7a), calls the base constructor TSGroup_Ctor (0005a844), stores the vptr 000995f2 and the defaults +0x6c = 1, +0x54 = 3, +0x58 = 16, +0x5c = 1, +0x60 = 8, +0x64 = +0x68 = 1, +0x50 = 0, and the byte +0x70 = 1, where ES2 stores 0 at +0x70 and 1 at +0x71. The code of ES1DBSIM's Hzline_Ctor (00026180), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/wld-world.md#the-load",
+      "verified": {
+        "bytes": "00028f10+133",
+        "sha1": "f04dccad8ead",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00028fc4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Hzline_SetColors",
+      "description": "(this, lineOffset, groundColor, zenithColor) in stack order, callee-cleaned: ES2's Hzline_SetColors (DBSIM 0042ebbc): +0x28 = (zenithColor + band count +0x58 - 1) & 0xffffff, +0x2c = groundColor & 0xffffff, +0x30 = lineOffset. The code of ES1DBSIM's Hzline_SetColors (00026234), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/wld-world.md#the-load",
+      "verified": {
+        "bytes": "00028fc4+46",
+        "sha1": "8f6e8ca25f4d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0002b50c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "PaletteCycle_Register",
+      "description": "(record), callee-cleaned: ES2's PaletteCycle_Register (DBSIM 00430638): stores record in the first empty slot of the five at PaletteCycle_Slots (000c411e), its due time (the dword 0009f87c +the record's int16 +4, where ES2 calls Time_GetCoarseTicks) at PaletteCycle_DueTimes (000c4132) and 0 at PaletteCycle_Offsets (000c4146), returning 1; 0 when all five are taken. The code of ES1DBSIM's PaletteCycle_Register (000281cc), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/wld-world.md#the-load",
+      "verified": {
+        "bytes": "0002b50c+90",
+        "sha1": "24304d534641",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00034720",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Label_Ctor",
+      "description": "(label, font), callee-cleaned: a 0x20-byte HUD text label. Allocates it with Mem_New when label is null (returning null when that fails), zeroes the 0x20 bytes and stores font at +0. The rest of the layout, from Label_SetRect and Label_SetText: the rect at +4..+0x13, the text anchor's x at +0x14 and y at +0x16 (int16), the alignment flags at +0x18 and the fill colour at +0x1c. The code of ES1DBSIM's Label_Ctor (00030f44), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 00034720",
+      "verified": {
+        "bytes": "00034720+126",
+        "sha1": "580d87b69757",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003485c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Label_SetRect",
+      "description": "(label, flags, rect, margin) in stack order, callee-cleaned: copies the rect {x0, y0, x1, y1} to +4..+0x10 and computes the text anchor. x (+0x14): flags & 2 centres it, (x1 - x0) / 2 + x0 + margin[0]; flags & 4 right-aligns it, x1 - margin[0] + 1; otherwise x0 + margin[0]. y (+0x16): (y1 - y0 + HudFont_CellHeight(font)) / 2 + y0 + margin[2], margin being int16s. Stores flags at +0x18 and returns label + 4. The code of ES1DBSIM's Label_SetRect (00031080), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 0003485c",
+      "verified": {
+        "bytes": "0003485c+204",
+        "sha1": "9f83f0ba9c33",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00047938",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CockpitClock_Ctor",
+      "description": "(clock, cockpit, rect): the expansion's form of ES1DBSIM's CockpitClock_Ctor (000433cc), opening the clock's script by the type's g_MechTypeNames entry (record +0x6c) where the base game's takes the type record's +0x58; the rest is the base game's.",
+      "source": "Herculan/docs/es1/simulation/cockpit-views.md#the-expansions-cockpit-name",
+      "verified": {
+        "bytes": "00047938+481",
+        "sha1": "85967bf90977",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0004f504",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -267,6 +1032,141 @@
       "verified": {
         "bytes": "000540b4+274",
         "sha1": "fe439e34b8ec",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0005b388",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Arena_Alloc",
+      "description": "(arena, size) in stack order, callee-cleaned: bump-allocates from an arena {base +0, limit +4, cursor +8}: when arena is non-null and cursor + size is at most the limit it returns base + cursor and advances the cursor by size; otherwise it returns Mem_New(size). The code of ES1DBSIM's Arena_Alloc (000552f8), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 0005b388",
+      "verified": {
+        "bytes": "0005b388+65",
+        "sha1": "5c55c727ac3a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0005b3cc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ClassItem_PeekTypeTag",
+      "description": "(tag, stream) in stack order, callee-cleaned: saves the stream position (slot +8), reads the 8-byte type tag into tag (-1, 0 beforehand) through the read slot (+0x1c) and, when no handler is registered for it (through the thunk to ClassItem_FindHandler (0005b574)) and 0009d658 is set, copies it to ClassItem_ProbeHeader (000c560c), reads the rest of the header (ClassItem_ProbeHeaderSize (0009d65c) less 8 bytes) into 000c5614 and calls ClassItem_TryEveryLoader (0005b5f8) through its thunk; seeks back (slot +0xc) unless the status (+0) is 2; returns status == 0. The code of ES1DBSIM's ClassItem_PeekTypeTag (0005533c), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dts-shape.md",
+      "verified": {
+        "bytes": "0005b3cc+167",
+        "sha1": "406521fec1ea",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0005b67c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ClassItem_TagTotalSize",
+      "description": "(tag), callee-cleaned: an item's total length from its 8-byte type tag: the dword at +4 as it is when the high nibble of byte 3 is set, otherwise that dword + 9 with bit 0 cleared, the length with the tag rounded up to an even count. The code of ES1DBSIM's ClassItem_TagTotalSize (000555ec), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/weapon-mounts.md#the-weapon-models; ES1DBSIM disassembly at 000555ec",
+      "verified": {
+        "bytes": "0005b67c+34",
+        "sha1": "191a1b15407d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0005c85c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "VolRStream_CtorFromPath",
+      "description": "VolRStream(path) constructor, callee-cleaned: allocates 0x2f bytes when this is null, Stream_BaseCtor, the vtable 0009dbde, clears +0x27, +0x2b, +0xa, +0xe, +0x16, handle -1, +0x26 cleared, then VolRStream_Open(path). The code of ES1DBSIM's VolRStream_CtorFromPath (000567cc), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/streams.md#volrstream",
+      "verified": {
+        "bytes": "0005c85c+85",
+        "sha1": "edf1603d0eff",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0005c8b4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "VolRStream_Dtor",
+      "description": "VolRStream destructor (this, flags), vtable slot +4: restores the vtable 0009dbde, deletes the filters at +0x27 and +0x2b through their own slot +4 with flags 3, VolRStream_Close, Stream_BaseDtor(this, 0), and Mem_Delete when bit 0 of the flags is set. The code of ES1DBSIM's VolRStream_Dtor (00056824), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/streams.md#volrstream",
+      "verified": {
+        "bytes": "0005c8b4+101",
+        "sha1": "841acbc36c53",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0005c960",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "VolRStream_Close",
+      "description": "(stream): closes the handle at +8 when the stream owns it (+0x26) and it is not -1, returning 0 with status 3 when close fails; passes the RLE filter +0x27 to RLERStream_Close (0007f54c) and the LZH filter +0x2b to LZHRStream_Close (0007f17c) when set; clears +0xa, +0xe and +0x16, sets the handle to -1 and status 5, and returns 1. The code of ES1DBSIM's VolRStream_Close (000568d0), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/streams.md#volrstream",
+      "verified": {
+        "bytes": "0005c960+115",
+        "sha1": "9a4717679594",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0005c9d4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "VolRStream_Open",
+      "description": "(stream, path): VolRStream_Close, clears +0xa, +0xe and +0x16, then open(path, 0) into the handle at +8. When that fails it looks the path up in the volume group g_VolumeGroup (0009dbd8) through VolumeGroup_FindEntry (0005c748), which fills the entry fields from +0xa; with no group or no entry it sets status 1 and returns 0. By the entry's compression type at +0x1e it reads through: 2, the volume's stream itself (+0xe = +0xa); 7, the RLE filter at +0x27 (made by RLERStream_Ctor (0007f44c) on first use and attached by RLERStream_Open (0007f518)); 9, the LZH filter at +0x2b (LZHRStream_Ctor (0007f03c), LZHRStream_Open (0007f120)). Then status 0 and +0x26 = 1, also for a volume entry, and returns 1 (MOV AL,1; the decompile drops both results). The code of ES1DBSIM's VolRStream_Open (00056944), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/streams.md#volrstream",
+      "verified": {
+        "bytes": "0005c9d4+241",
+        "sha1": "dc5b10435c06",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0005ce00",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "VolRStream_Read",
+      "description": "VolRStream vtable slot +0x1c (stream, buffer, count): 0 when the status is nonzero, 1 for a count of 0. A file handle reads through read(), VolRStream_SetIoError on -1 and status 2 with 0 returned on a short read. An entry first re-seeks (slot +0xc to +0x16) when the volume stream's position no longer equals +0x1a. A read running past the entry size +0x22 sets status 2, reads size - position + 1 bytes from the volume stream at +0xa itself, sets +0x16 to size + 1 and returns 0; any other reads count bytes through +0xe (the volume stream or the filter), adds count to +0x16 and returns 1. Both update +0x1a to the volume stream's position. The inner reads' results are not tested. The code of ES1DBSIM's VolRStream_Read (00056d70), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/streams.md#volrstream",
+      "verified": {
+        "bytes": "0005ce00+276",
+        "sha1": "269804bdfc4f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0005d328",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Assert_Report",
+      "description": "(logger, message, line, file, condition, severity) in stack order, callee-cleaned: the member function Assert_Report(severity, condition, file, line, message) of ES2 (DBSIM 00479b6c), with the logger 000bd5b8 as this. Severities 4, 5 and 6 are fatal: with 000bd630 set it executes INT 3 and returns; otherwise it runs the hooks (Assert_RunHooks), emits the assert (Assert_Emit), emits severity 1 (the warning summary) and ends the program through __exit(1). Any other severity is only emitted. The code of ES1DBSIM's Assert_Report (00057298), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/asserts.md",
+      "verified": {
+        "bytes": "0005d328+116",
+        "sha1": "935ad12ef5d6",
         "scope": "body",
         "via": "decompile"
       }
@@ -398,6 +1298,156 @@
       }
     },
     {
+      "address": "00068260",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "NameList_Split",
+      "description": "(out, buffer) in stack order, callee-cleaned: walks the NUL-terminated names in buffer until one starts with a '\\n' byte, storing each name's address in out when out is non-null, and returns the count. The code of ES1DBSIM's NameList_Split (000606e8), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/nam-name-list.md",
+      "verified": {
+        "bytes": "00068260+80",
+        "sha1": "f71aec25b6cb",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000682b0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "VolFile_GetSize",
+      "description": "(path), callee-cleaned: opens path as a VolRStream and returns VolRStream_GetSize, or 0 when the stream's status word (+0) is set after the open. The code of ES1DBSIM's VolFile_GetSize (00060738), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/nam-name-list.md",
+      "verified": {
+        "bytes": "000682b0+75",
+        "sha1": "1affb351e588",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000682fc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "LoadNameList",
+      "description": "(stride, capacity, name) in stack order: the expansion's form of ES1DBSIM's LoadNameList (00060784): loads nam\\<name>.NAM alone into a zeroed table of capacity pointers and returns it, as ES2's does; it has no mod mask and reads no nam\\<name>1 to 8 lists, and its first argument is unread.",
+      "source": "Herculan/docs/es1/formats/chassis-dat.md#the-expansions-load",
+      "verified": {
+        "bytes": "000682fc+253",
+        "sha1": "c7d884c7d0a2",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000685a8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "memset",
+      "description": "Symantec C++ runtime `memset`, from `strings.ASM`: Symantec C++ 6.1's library code for it matches here whole, relocated operands masked, and the search over the image finds it at this address only. The match covers 49 bytes from here. The code of ES1DBSIM's memset (00060b40), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/compiler.md#identification",
+      "verified": {
+        "bytes": "000685a8+49",
+        "sha1": "f13bee353f01",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00068aa0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "__vec_new",
+      "description": "Symantec C++ runtime `__vec_new`, from `vecnew.cpp`: (ctor, count, size, p) in stack order, callee-cleaned; 6.1's library declares it (p, size, count, ctor). When p is null it allocates count * size + 4 bytes with Mem_New and returns null when that fails. Stores count in the first dword, calls ctor (when non-null) on each element from the next dword at size intervals, and returns the address after the count. The code of ES1DBSIM's __vec_new (00061038), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/compiler.md#constructors-and-destructors",
+      "verified": {
+        "bytes": "00068aa0+80",
+        "sha1": "fa2c3e1c24dc",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0006af18",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Arena_Push",
+      "description": "No arguments: takes the heap g_SimPool (000b5928)'s largest free block whole (Memory_LargestFreeBlock, then Memory_Alloc, which zero-fills it) and pushes it as the current arena with ArenaStack_Push(0, size, block). The code of ES1DBSIM's Arena_Push (000634b0), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dts-shape.md",
+      "verified": {
+        "bytes": "0006af18+39",
+        "sha1": "4e34168ae333",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0006af40",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Arena_Pop",
+      "description": "No arguments: shrinks the current arena's block to its cursor with Memory_Realloc(g_SimPool (000b5928), cursor, base), then ArenaStack_Pop. The code of ES1DBSIM's Arena_Pop (000634d8), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dts-shape.md",
+      "verified": {
+        "bytes": "0006af40+29",
+        "sha1": "f8479c5dd40b",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0006b010",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Shape_LoadAllRoots",
+      "description": "(skip, tag, path, out) in stack order, callee-cleaned: opens path, Arena_Push, then for each chunk ClassItem_PeekTypeTag finds: a tag other than tag is a severity-5 assert (libio.cpp line 0x77, fatal); while skip is above 0 the chunk is skipped (ClassItem_Skip), otherwise loaded (ClassItem_LoadResource, mode 0) into a 100-slot stack buffer, the loop not testing the count against it; skip drops by 1 per chunk. Copies the pointers into an array from the current arena, stores it through out, Arena_Pop, closes the stream and returns the count. Ten calls found by es2_xref. The code of ES1DBSIM's Shape_LoadAllRoots (000635a8), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dts-shape.md",
+      "verified": {
+        "bytes": "0006b010+251",
+        "sha1": "ff392bfd3392",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0006b2e0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Pool_Init",
+      "description": "(pool, elementSize, count) in stack order, callee-cleaned: a constructor, allocating the 0x12-byte pool when pool is null; allocates count * (elementSize + 8) bytes (none for a count of 0) and links them with Pool_LinkFreeList. It does not zero the block itself; Mem_New (000015a4) takes it from Memory_Alloc (00000ec0), which zero-fills it while the heap is on. The code of ES1DBSIM's Pool_Init (00063878), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 0006b2e0",
+      "verified": {
+        "bytes": "0006b2e0+79",
+        "sha1": "d0bd4d740639",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0006b330",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Pool_Alloc",
+      "description": "(pool), callee-cleaned: pops the free-list head, moves it to the head of the in-use list and returns it + 8, or 0 when the free count is 0; the node's other bytes are left as they were. The code of ES1DBSIM's Pool_Alloc (000638c8), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 0006b330",
+      "verified": {
+        "bytes": "0006b330+130",
+        "sha1": "f16bdef886b9",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0006b9bc",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -458,6 +1508,21 @@
       }
     },
     {
+      "address": "0006c278",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ltoa",
+      "description": "Symantec C++ runtime `ltoa`, from `itoa.ASM`: Symantec C++ 6.1's library code for it matches here whole, relocated operands masked, and the search over the image finds it at this address only. The match covers 89 bytes from here. The code of ES1DBSIM's ltoa (00064720), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/compiler.md#identification",
+      "verified": {
+        "bytes": "0006c278+89",
+        "sha1": "e14e7a231cdb",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0006c854",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -473,6 +1538,21 @@
       }
     },
     {
+      "address": "0006d15c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "FileRStream_Dtor",
+      "description": "FileRStream destructor (this, flags), vtable slot +4: restores the vtable 000a012e, FileRStream_Close, Stream_BaseDtor(this, 0), and Mem_Delete when bit 0 of the flags is set. The code of ES1DBSIM's FileRStream_Dtor (00065610), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/streams.md#the-file-classes",
+      "verified": {
+        "bytes": "0006d15c+54",
+        "sha1": "57f766fed5e9",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0006d398",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -480,6 +1560,51 @@
       "name": "FileRStream_Read",
       "description": "FileRStream vtable slot +0x1c (stream, buffer, count): the code of ES1DBSIM's FileRStream_Read (0006584c), relocated operands aside, by pd_dbsim.json.",
       "source": "tools/analysis_out/expansion_pairing/pd_dbsim.json"
+    },
+    {
+      "address": "0006e155",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Region_PixelCount",
+      "description": "(region), C convention: Rect_PixelCount of the rect at +4 for a type-0 region, SpanRegion_PixelCount of the span list +4 points to for type 2, else EAX as the type left it. The same bytes as ES2's Region_PixelCount (DBSIM 00487f39). The code of ES1DBSIM's Region_PixelCount (00066609), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 0006e155",
+      "verified": {
+        "bytes": "0006e155+51",
+        "sha1": "617ef46337fd",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0006e188",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "stricmp",
+      "description": "Symantec C++ runtime `stricmp`, from `strings.ASM`: Symantec C++ 6.1's library code for it matches here whole, relocated operands masked, and the search over the image finds it at this address only. The match covers 82 bytes from here. The code of ES1DBSIM's stricmp (0006663c), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/compiler.md#identification",
+      "verified": {
+        "bytes": "0006e188+82",
+        "sha1": "c7fc42fbbf3d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0006efa8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "strncpy",
+      "description": "Symantec C++ runtime `strncpy`, from `strings.ASM`: Symantec C++ 6.1's library code for it matches here whole, relocated operands masked, and the search over the image finds it at this address only. The match covers 84 bytes from here. The code of ES1DBSIM's strncpy (0006745c), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/compiler.md#identification",
+      "verified": {
+        "bytes": "0006efa8+84",
+        "sha1": "d690ac1778dd",
+        "scope": "body",
+        "via": "decompile"
+      }
     },
     {
       "address": "000969f4",

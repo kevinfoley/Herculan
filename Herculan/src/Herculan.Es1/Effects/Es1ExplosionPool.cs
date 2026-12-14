@@ -24,8 +24,14 @@ public sealed class Es1ExplosionPool {
 	/// <summary><c>Explosion_LoadResources</c>' <c>Pool_Init</c>(0, <c>0x51</c>, <c>0x28</c>): 40 effects.</summary>
 	public const int Capacity = 40;
 
-	/// <summary>The banks <c>dba\explo0</c> to <c>dba\explo8</c>, from the name template <c>explo666</c>.</summary>
-	public const int BankCount = 9;
+	/// <summary>The base game's banks, <c>dba\explo0</c> to <c>dba\explo8</c>, from the name template <c>explo666</c>.</summary>
+	public const int BaseBankCount = 9;
+
+	/// <summary>
+	/// The expansion's banks, <c>dba\explo0</c> to <c>dba\explo9</c> (<c>Explosion_LoadResources</c>,
+	/// <c>ES1XDBSIM 000061b4</c>; docs/es1/formats/explos-dat.md#the-expansions-load).
+	/// </summary>
+	public const int ExpansionBankCount = 10;
 
 	/// <summary>The root of the flat shape set an effect's ground shape is built on.</summary>
 	public const int GroundShapeRoot = 1;
@@ -69,11 +75,19 @@ public sealed class Es1ExplosionPool {
 	/// <summary>The frame count of sequence 0 of the ground shapes' root, 0 without one.</summary>
 	public int GroundShapeFrameCount => FlatObjects.FrameCount(GroundShapeRoot);
 
+	/// <summary>How many <c>dba\explo</c> banks the load reads, <see cref="BaseBankCount"/> or <see cref="ExpansionBankCount"/>.</summary>
+	public int BankCount { get; private init; } = BaseBankCount;
+
 	/// <summary>
 	/// The phase-2 load through <c>HercWorks.Core</c>: <c>dat\explos</c>, <c>dts\explos</c> and the roots' banks. A
 	/// missing file, where retail asserts on <c>dat\explos</c>, leaves its table empty.
 	/// </summary>
-	public static Es1ExplosionPool Load(GameContent content, Es1EffectLights lights, Es1FlatObjPool flatObjects) {
+	/// <param name="content">The simulator's volumes.</param>
+	/// <param name="lights">The effects' lights.</param>
+	/// <param name="flatObjects">The ground-shape pool the effects' ground shapes take places in.</param>
+	/// <param name="expansion">Whether the expansion's load reads the tables, with <see cref="ExpansionBankCount"/> banks.</param>
+	public static Es1ExplosionPool Load(GameContent content, Es1EffectLights lights, Es1FlatObjPool flatObjects,
+			bool expansion = false) {
 		var transformer = new Es1ExplosionDataTransformer();
 		var data = content.Read("dat", "EXPLOS.DAT") is { } bytes ? transformer.Parse(bytes) : null;
 		var shapes = Roots(content, "EXPLOS.DTS");
@@ -86,6 +100,7 @@ public sealed class Es1ExplosionPool {
 		}
 
 		return new Es1ExplosionPool(lights, flatObjects) {
+			BankCount = expansion ? ExpansionBankCount : BaseBankCount,
 			Types = types,
 			Shapes = shapes,
 			RootBanks = banks,

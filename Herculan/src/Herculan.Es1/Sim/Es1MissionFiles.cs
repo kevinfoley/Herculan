@@ -40,6 +40,9 @@ public sealed record Es1MissionFiles(short[] Flags, Es1PlayerMec Player, Es1Scri
 	/// </summary>
 	public Es1Preferences Preferences { get; init; } = Es1Preferences.Default;
 
+	/// <summary>The build the install runs, whose simulator the mission's load and tick follow.</summary>
+	public Install.Es1Build Build { get; init; } = Install.Es1Build.Base;
+
 	/// <summary>A file in the install's <c>data\</c>, matched ignoring case.</summary>
 	public static string DataPath(string installRoot, string name) => CaseInsensitivePath.Combine(installRoot, DataFolder, name);
 
@@ -108,6 +111,7 @@ public sealed record Es1MissionFiles(short[] Flags, Es1PlayerMec Player, Es1Scri
 
 		error = null;
 		return new Es1MissionFiles(flags, player, script) {
+			Build = build,
 			Preferences = Es1Preferences.Load(prefs, prefsPath,
 				Es1Preferences.VoiceArchiveExists(installRoot, currentFolder, build, language), demoMode, sound, build),
 		};

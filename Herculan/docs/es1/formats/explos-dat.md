@@ -39,6 +39,10 @@ Reached as `table + typeId × 0x2c` (`Explosion_GetTypeRecord`, `00005734`, from
 
 What reads the rows, the effect's construction, tick and end, is [the impact effects](../simulation/impact-effects.md).
 
+### The expansion's load
+
+The expansion's `SIMPATCH.VOL` holds a `dat\EXPLOS.DAT` of 838 bytes, 19 rows, with `dba\EXPLO9.DBA` and its own `dts\EXPLOS.DTS`. Its `Explosion_LoadResources` (`ES1XDBSIM 000061b4`) loads ten banks, `dba\explo0` to `dba\explo9`, into a 10-entry array, and is otherwise the base game's.
+
 ## The shapes
 
 Read through `HercWorks.Core`, the retail shapes are:

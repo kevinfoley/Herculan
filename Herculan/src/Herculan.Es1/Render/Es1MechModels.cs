@@ -43,6 +43,9 @@ public sealed class Es1MechModels : IDisposable {
 	/// <summary>The flat shape set's roots, by root, null where a root has no geometry.</summary>
 	public IReadOnlyList<GpuMesh?> ShadowRoots { get; private set; } = [];
 
+	/// <summary>The texture handle of the flat shape set's bank (<see cref="Effects.Es1FlatObjPool.Bank"/>); null with none.</summary>
+	public uint? ShadowTexture { get; private set; }
+
 	/// <summary>
 	/// Whether the HERCs' textured faces are mapped with perspective, through the mesh's own homogeneous mapping
 	/// (<see cref="MeshVertex.UvWeight"/>), in place of retail's row walk in screen space
@@ -66,7 +69,9 @@ public sealed class Es1MechModels : IDisposable {
 	/// <param name="content">The game's content.</param>
 	/// <param name="types">The mech types.</param>
 	/// <param name="scene">The zone scene.</param>
-	public static Es1MechModels Upload(GL gl, GameContent content, IEnumerable<Es1MechType> types, Es1ZoneScene scene) {
+	/// <param name="flatBank">The flat shape set's bank, the expansion's (<see cref="Effects.Es1FlatObjPool.Bank"/>); null for none.</param>
+	public static Es1MechModels Upload(GL gl, GameContent content, IEnumerable<Es1MechType> types, Es1ZoneScene scene,
+			DynamixBitmapArray? flatBank = null) {
 		var models = new Es1MechModels();
 		foreach (var type in types) {
 			models.UploadType(gl, type, scene);
@@ -82,11 +87,21 @@ public sealed class Es1MechModels : IDisposable {
 			models.WeaponTexture = texture.Handle;
 		}
 
-		// FlatObj_LoadResources (00006cf8): dts\flat for a selector of 0, dts\flat2 otherwise.
-		string set = (scene.World?.FlatSetSelector ?? 0) == 0 ? "FLAT" : "FLAT2";
+		// FlatObj_LoadResources (00006cf8): dts\flat for a selector of 0, dts\flat2 otherwise; the expansion's binds the
+		// set's bank.
+		string set = Effects.Es1FlatObjPool.SetName(scene.World?.FlatSetSelector ?? 0);
+		var flatAtlas = scene.Palette != null && flatBank != null
+			? TextureAtlas.Build(flatBank, scene.Palette, transparentIndex0: true)
+			: null;
+		if (flatAtlas != null) {
+			var texture = flatAtlas.Upload(gl, indexed: true);
+			models._owned.Add(texture);
+			models.ShadowTexture = texture.Handle;
+		}
+
 		if (content.Read("dts", set + ".DTS") is { } bytes && new DTSModelTransformer().Parse(bytes) is DynamixThreeSpaceModel { Roots: { } roots }) {
 			models.ShadowRoots = roots.Select(root => {
-				var build = DtsMeshBuilder.BuildRoot(root, atlas: null, scene.Shading.Surfaces);
+				var build = DtsMeshBuilder.BuildRoot(root, flatAtlas, scene.Shading.Surfaces);
 				if (build.Vertices.Length == 0) {
 					return null;
 				}

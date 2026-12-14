@@ -124,6 +124,15 @@ It does no speed rescale, writes neither ES2's HUD speed scale at `+0xc2` nor it
 
 `g_LowMemory` (`000bda98`, `int16`) is set to 1 at `000595b1`, in the startup function `00059350`, when the heap `Mem_InitHeap` (`00001524`) returns is under `0x3c45b0` bytes (3,950,000); startup asserts under `0x26e8f0` (2,550,000). A search of the disassembly dump for the address finds that store and 14 compares. When it is set, `Mech_LoadResources` loads none of the four texture banks and `MechType_InitOne` skips file offset 70's count of roots, 2 in every retail file.
 
+## The expansion's load
+
+The expansion's simulator loads the 19 types as the base game loads its 16, with larger tables. Addresses here are `ES1XDBSIM`'s.
+
+- `Mech_LoadResources` (`0001ba20`) makes the slot map `000c3f18` 80 bytes and loads five texture banks into the slots from `000c3f78`: the base game's four and `dba\apoco`, texture group 4. Its flyers take the third bank, `dba\heavy` ([the expansion's flyer load](bullets-skimmer-dat.md#the-expansions-load)).
+- `Mechs_InitAllTypes` (`0001c010`) loads `nam\mechs` with the expansion's `LoadNameList` (`000682fc`), which reads no mod lists, and walks type numbers 0 to 79. `MechType_InitOne` (`0001be20`) is the base game's code.
+
+The expansion's chassis files carry new names at offset 86 for seven of the base game's chassis: `GUNSLING` is `Outlaw`, `PANTHER` `Rhino`, `HERCULES` `Samson`, `SCORPION` `Stingray`, `APOLLO` `Hyperion`, `BULLDOG` `Pitbull` and `SPIDER` `Arachnitron`; the new types are `Apocalypse`, `Diablo` and `Headhunter`. The expansion's cockpit takes its files' names from `MECHS.NAM` instead ([the expansion's cockpit name](../simulation/cockpit-views.md#the-expansions-cockpit-name)).
+
 ## Rejected readings
 
 | Reading | Why it is wrong |
@@ -133,7 +142,6 @@ It does no speed rescale, writes neither ES2's HUD speed scale at `+0xc2` nor it
 ## Open
 
 - **Open:** what reads the expansion's `EVILONE.DAT`, `BLAHBLAH.DAT` and `EVILBLAH.DAT` ([which files](#which-files)). A case-blind byte search of every entry of the expansion's archives and of its `DBSIM.EXE` and `GO.EXE` images and `ESCD.EXE` finds the three names only in the files themselves, where the same search finds `APOCA` in `SIMPATCH.VOL`'s `MECHS.NAM` and in the `DBSIM.EXE` image.
-- **Open:** how the expansion's `DBSIM.EXE` loads the 19 types: its loaders are unread.
 - **Open:** which of `data\script.dat`'s records the loop in `DBSim_LoadScriptDat` that allocates chassis slots takes its types from.
 - **Open:** which ES1 functions read offsets 66, 78, 80, 86–97, 106, 124–147, 158–169 and 176–189, and whether each means what ES2's field does. The data alone puts them at ES2's offsets. The HERC's own functions read 10, 20–42, 72–76, 82, 84, 98–104, 108–121, 150–156, 170–174 and 190 in the roles ES2's gives them ([the HERC](../simulation/mech.md)).
 - **Open:** what `g_LowMemory`'s other 12 readers change; which roots a skip of two leaves for close range; and what a root's `+0x26`, or a flyer shape's, draws with when the banks were not loaded.

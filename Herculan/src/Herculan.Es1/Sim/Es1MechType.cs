@@ -24,6 +24,12 @@ public sealed class Es1MechType {
 	/// <summary><c>Mech_LoadResources</c>' four texture banks by the chassis file's texture group (offset 148).</summary>
 	public static IReadOnlyList<string> TextureBanks { get; } = ["LIGHT", "MEDIUM", "HEAVY", "ENEMY"];
 
+	/// <summary>
+	/// The expansion's <c>Mech_LoadResources</c> (<c>ES1XDBSIM 0001ba20</c>)'s five banks, the base game's four and
+	/// <c>apoco</c> (docs/es1/formats/chassis-dat.md#the-expansions-load).
+	/// </summary>
+	public static IReadOnlyList<string> ExpansionTextureBanks { get; } = [.. TextureBanks, "APOCO"];
+
 	/// <summary><c>g_ShapeDetailThresholds</c> (<c>00091dac</c>), stored in every type record's <c>+0xca</c>.</summary>
 	public static IReadOnlyList<int> DetailThresholds { get; } = [75, 60, 45, 25, 18, 12, 6];
 
@@ -101,13 +107,21 @@ public sealed class Es1MechType {
 	public DynamixBitmap? PaperDollPicture(int view) =>
 		PaperDollArt is { } art && view >= 0 && view < art.Count ? art[view] : null;
 
-	/// <summary>The chassis' cockpit name, the 8 characters at the record's <c>+0x58</c> (file offset 86), upper-cased.</summary>
+	/// <summary>
+	/// The name the cockpit's files and the clock's script take, upper-cased: the 8 characters at the record's
+	/// <c>+0x58</c> (file offset 86); in the expansion, whose chassis files carry new names there, the type's
+	/// <c>g_MechTypeNames</c> entry, <see cref="Name"/> (<c>CockpitViewManager_Ctor</c>, <c>ES1XDBSIM 000244e4</c>;
+	/// docs/es1/simulation/cockpit-views.md#the-expansions-cockpit-name).
+	/// </summary>
 	public string CockpitName {
 		get {
-			var bytes = Chassis.NameBytes.Take(8).TakeWhile(b => b != 0).ToArray();
+			var bytes = (IsExpansion ? Encoding.ASCII.GetBytes(Name) : Chassis.NameBytes).Take(8).TakeWhile(b => b != 0).ToArray();
 			return Encoding.ASCII.GetString(bytes).ToUpperInvariant();
 		}
 	}
+
+	/// <summary>Whether the expansion's simulator loaded the type.</summary>
+	public bool IsExpansion { get; private init; }
 
 	/// <summary>
 	/// <c>dmg\&lt;name&gt;</c> (docs/es1/formats/dmg-damage-file.md), which <c>Mech_Constructor</c> loads into each machine's
@@ -129,7 +143,12 @@ public sealed class Es1MechType {
 	/// Null when <c>dat\&lt;name&gt;</c> or
 	/// <c>dts\&lt;name&gt;</c> is missing, where the original asserts (<c>util\ovl.cpp</c>).
 	/// </summary>
-	public static Es1MechType? Load(GameContent content, NameList names, short type, short slot) {
+	/// <param name="content">The simulator's volumes.</param>
+	/// <param name="names">The chassis names, <c>nam\mechs</c>.</param>
+	/// <param name="type">The type number.</param>
+	/// <param name="slot">The type's slot.</param>
+	/// <param name="expansion">Whether the expansion's simulator loads the type, with <see cref="ExpansionTextureBanks"/>.</param>
+	public static Es1MechType? Load(GameContent content, NameList names, short type, short slot, bool expansion = false) {
 		if (names[type] is not { } name
 				|| content.Read("dat", name + ".DAT") is not { } datBytes
 				|| new Es1HercSimDataTransformer().Parse(datBytes) is not { } chassis
@@ -141,11 +160,13 @@ public sealed class Es1MechType {
 		MechDetailRootRemap.Apply(roots, chassis.ModelLoDBoneIds);
 		var gunLayout = content.Read("gl", name + ".GL") is { } glBytes ? new GunLayoutTransformer().Parse(glBytes) : null;
 		int group = chassis.TextureGroup;
-		var bank = group >= 0 && group < TextureBanks.Count && content.Read("dba", TextureBanks[group] + ".DBA") is { } bankBytes
+		var banks = expansion ? ExpansionTextureBanks : TextureBanks;
+		var bank = group >= 0 && group < banks.Count && content.Read("dba", banks[group] + ".DBA") is { } bankBytes
 			? new DynamixBitmapArrayTransformer().Parse(bankBytes)
 			: null;
 
 		return new Es1MechType(type, slot, name, chassis, roots, gunLayout) {
+			IsExpansion = expansion,
 			TextureBank = bank,
 			PaperDollArt = content.Read("dba", name + ".DBA") is { } artBytes ? new DynamixBitmapArrayTransformer().Parse(artBytes)?.Images : null,
 			PaperDoll = content.Read("pdg", name + ".PDG") is { } dollBytes ? new PaperDiagramGraphTransformer().Parse(dollBytes) : null,
