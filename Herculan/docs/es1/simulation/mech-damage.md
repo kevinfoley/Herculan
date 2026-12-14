@@ -30,7 +30,7 @@ It returns the entry distance, the component's after a strike.
 
 (machine, attacker, damage, component), the endpoint ([component damage](../../retail/simulation/component-damage.md#the-component-damage-system)), called directly by every writer here.
 
-1. **Refusals.** On the player's machine, nothing while `MissionModeFlag` is 0 and script.dat header word 6 (`000bc4a8`) is 1, where ES2's asks `Sim_DamageToPlayerDisabled`; and nothing for a component whose occupancy flag is clear.
+1. **Refusals.** On the player's machine, nothing while `MissionModeFlag` is 0 and script.dat header word 6 (`000bc4a8`) is 1, where ES2's asks `Sim_DamageToPlayerDisabled`, and in the expansion also while the mode is not 0 and header word 7 is 0 ([the expansion's difficulty](world.md#the-expansions-difficulty)); and nothing for a component whose occupancy flag is clear.
 2. **The cascade**, `Component_ApplyDamageAndCascade` (`00009f7c`)(header, damage, component) ([write and cascade](component-damage.md#write-and-cascade--component_applydamageandcascade-00009f7c)), with no mount snapshot before it.
 3. **Mounts.** Every mount that is present, not yet destroyed (`+0x49`) and whose component's occupancy flag reads clear is destroyed with `WeaponMount_Destroy` (`0000b968`)(mount, 0, machine), whichever component this write struck: the component is 19 plus the signed byte `+0x17` of the mount's hardpoint record (its `.GL` record at `+0x18`), and the mounts are the manager's array, its count the `int16` at the manager's `+4`. ES2's calls each mount's condition slot with the readings before and after, and posts `WEAPON DESTROYED` ([losing a mount](weapon-mount-classes.md#losing-a-mount)).
 4. **No shield recompute.** ES2's runs `Mech_ComputeShieldCapacity` here.

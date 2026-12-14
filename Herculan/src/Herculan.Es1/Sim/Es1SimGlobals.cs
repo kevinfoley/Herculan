@@ -102,16 +102,24 @@ public sealed class Es1SimGlobals {
 	/// </summary>
 	public short HeaderWord7 { get; set; }
 
-	/// <summary>The difficulty <see cref="DifficultyIndex"/> takes while <see cref="MissionModeFlag"/> is not 0.</summary>
+	/// <summary>The difficulty <see cref="DifficultyIndex"/> takes in the base game while <see cref="MissionModeFlag"/> is not 0.</summary>
 	public const int ModeDifficulty = 3;
 
 	/// <summary>
 	/// The difficulty the tables of <c>Damage_ScaleByDifficulty</c> and <c>Ai_FireAtPoint</c> are indexed by:
-	/// <see cref="HeaderWord7"/>, or <see cref="ModeDifficulty"/> while <see cref="MissionModeFlag"/> is not 0
-	/// (docs/es1/simulation/world.md#the-difficulty-scale--damage_scalebydifficulty-0001f82c,
-	/// docs/es1/simulation/ai-weapons.md).
+	/// <see cref="HeaderWord7"/>, or in the base game <see cref="ModeDifficulty"/> while <see cref="MissionModeFlag"/> is
+	/// not 0 (docs/es1/simulation/world.md#the-difficulty-scale--damage_scalebydifficulty-0001f82c,
+	/// docs/es1/simulation/ai-weapons.md, docs/es1/simulation/world.md#the-expansions-difficulty).
 	/// </summary>
-	public int DifficultyIndex => MissionModeFlag != 0 ? ModeDifficulty : HeaderWord7;
+	public int DifficultyIndex => MissionModeFlag != 0 && !Build.IsExpansion ? ModeDifficulty : HeaderWord7;
+
+	/// <summary>
+	/// Whether the player's machine takes no damage: with <see cref="MissionModeFlag"/> 0 when <see cref="HeaderWord6"/> is
+	/// 1, and otherwise, in the expansion only (<c>ES1XDBSIM 0001fcc8</c>), when <see cref="HeaderWord7"/> is 0
+	/// (docs/es1/simulation/mech-damage.md#the-damage-write--mech_componentdamagewrite-00013250,
+	/// docs/es1/simulation/world.md#the-expansions-difficulty).
+	/// </summary>
+	public bool PlayerTakesNoDamage => MissionModeFlag == 0 ? HeaderWord6 == 1 : Build.IsExpansion && HeaderWord7 == 0;
 
 	/// <summary>
 	/// The counter of <c>MissionPollTimer</c> (<c>000af79d</c>), the status poll's interval, which

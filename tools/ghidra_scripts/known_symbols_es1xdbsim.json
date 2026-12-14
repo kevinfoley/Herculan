@@ -662,6 +662,36 @@
       }
     },
     {
+      "address": "00010b3c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Group_StatusLineIndex",
+      "description": "(group, verb), callee-cleaned: the group report, a line index. With tier Group_ConditionTier (0001070c) held to at most 3, c Group_OrderSubjectCondition (000108d0) and a Group_OrderSubjectArrivedAndClear (00011438): verbs 0-6 as ES2's Group_StatusLineIndex (DBSIM 00412f90), the route cursor at the group's +6; verb 7: !a or c 4, tier+5; c 0 and tier < 2, 1; c < 2 and tier <= 2, 2; c < 3 and tier <= 2, 3; else 4. Verb 8: c 4, tier+1; c >= 1 and tier 0, 5; else tier+5. Verb 9: c 4 and tier 0, 1; c >= 2, max(tier, 1) + 1; c 1 and tier < 2, tier+5; else max(tier, 2) + 5. The result less 1 is returned; a verb outside 0-9 (unsigned bound, jump table 00098248) gives -2. es2_xref finds one call, from Mission_WriteResults (0001fcf8). The code of ES1DBSIM's Group_StatusLineIndex (0000f0f0), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/mission-status.md#the-group-report--group_statuslineindex-0000f0f0; ES1DBSIM decompile and disassembly at 0000f0f0",
+      "verified": {
+        "bytes": "00010b3c+843",
+        "sha1": "89116a333508",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00015084",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_ComponentDamageWrite",
+      "description": "ES1DBSIM's Mech_ComponentDamageWrite (00013250), its arguments the same, with two differences: the player's machine (+0x9d) is spared when Mission_PlayerTakesNoDamage (0001fcc8) answers not 0, where the base tests the mode and header word 6 inline; and the out-of-action message 3 is posted only for an attacker that is not 0, as message 7 is in both.",
+      "source": "Herculan/docs/es1/simulation/world.md#the-expansions-difficulty",
+      "verified": {
+        "bytes": "00015084+2065",
+        "sha1": "61260749ad7f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0001ba20",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -797,6 +827,66 @@
       }
     },
     {
+      "address": "0001f8f8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Group_WriteStatusBlocks",
+      "description": "(group, stream), callee-cleaned: for each member in order, Mech_ReadDamageReadouts (0001789c) into a stack buffer, then entries 1-13, 20-29 and 32-41 each turned into ((0x100 - r) * 100) >> 8, stored back and written as 2 bytes through the stream's vtable (at +4) slot +0x18, then the 6 bytes at the member's +0x23a: 72 bytes a member. The code of ES1DBSIM's Group_WriteStatusBlocks (0001d2c8), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/mission-groups.md#what-the-results-read",
+      "verified": {
+        "bytes": "0001f8f8+364",
+        "sha1": "4e1e8e28ebdf",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001fa64",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mission_TotalSalvage",
+      "description": "(group, w), callee-cleaned (RET 8): walks g_MechPool (000b6b7c) from its end with Pool_Prev and sums Mech_SalvageValue (00015f40) over every machine whose group's (+0x3f) side byte +0x14 differs from the group's and that has +0x9e or +0x93 set. It ignores w. The code of ES1DBSIM's Mission_TotalSalvage (0001d434), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/mission-groups.md#what-the-results-read",
+      "verified": {
+        "bytes": "0001fa64+154",
+        "sha1": "a810290a0949",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001fcc8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mission_PlayerTakesNoDamage",
+      "description": "No arguments: whether the player's machine refuses damage. With the mode MissionModeFlag (000c3fe8) 0, whether script.dat header word 6 (000c3ff0) is 1, the test ES1DBSIM's Mech_ComponentDamageWrite (00013250) makes inline; otherwise whether header word 7 (000c3ff2), the difficulty, is 0. es2_xref finds one call, from Mech_ComponentDamageWrite (00015084).",
+      "source": "Herculan/docs/es1/simulation/world.md#the-expansions-difficulty",
+      "verified": {
+        "bytes": "0001fcc8+48",
+        "sha1": "1eb8c79ec375",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001fcf8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mission_WriteResults",
+      "description": "(player), callee-cleaned: ES1DBSIM's Mission_WriteResults (0001d698), the same statements at the expansion's addresses: the outcome from Group_StatusLineIndex (00010b3c)(g, the dword at 000c3fea, script.dat header word 3), the salvage from Mission_TotalSalvage (0001fa64), flag 7 at 000c400e, the pair count 000c3ffa and the pairs at 000c3ffc, Group_WriteStatusBlocks (0001f8f8), then the 200 bytes at 000c4000 to data\\mission.var; asserts at world.cpp lines 0x61 and 0x76. es2_xref finds one call, from 00061c74.",
+      "source": "Herculan/docs/es1/simulation/world.md#writing-the-results--mission_writeresults-0001d698",
+      "verified": {
+        "bytes": "0001fcf8+437",
+        "sha1": "afa7a96a09e0",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0001feb0",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -807,6 +897,21 @@
       "verified": {
         "bytes": "0001feb0+3486",
         "sha1": "3899aed9349c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00021edc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Damage_ScaleByDifficulty",
+      "description": "(figure), callee-cleaned: ES1DBSIM's Damage_ScaleByDifficulty (0001f82c) without the mode's override: the int16 the argument points at becomes Math_Q10Multiply (00066390)(it, DamageScaleByDifficulty (00098ed4)[script.dat header word 7 (000c3ff2)]) whatever MissionModeFlag (000c3fe8) holds.",
+      "source": "Herculan/docs/es1/simulation/world.md#the-expansions-difficulty",
+      "verified": {
+        "bytes": "00021edc+50",
+        "sha1": "36c9595abfb0",
         "scope": "body",
         "via": "decompile"
       }
@@ -1259,6 +1364,21 @@
       }
     },
     {
+      "address": "00066390",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Math_Q10Multiply",
+      "description": "(int a, int16 b), C convention: Q10 multiply rounded to nearest. Math_Q8Multiply's body with 0x200 (0xfffffdff when the product overflows 32 bits) and a shift of 10. The code of ES1DBSIM's Math_Q10Multiply (0005e818), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/fixed-point-math.md#the-primitives",
+      "verified": {
+        "bytes": "00066390+32",
+        "sha1": "ef9e679e1e21",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00068194",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -1560,6 +1680,51 @@
       "name": "FileRStream_Read",
       "description": "FileRStream vtable slot +0x1c (stream, buffer, count): the code of ES1DBSIM's FileRStream_Read (0006584c), relocated operands aside, by pd_dbsim.json.",
       "source": "tools/analysis_out/expansion_pairing/pd_dbsim.json"
+    },
+    {
+      "address": "0006d498",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "FileWStream_Ctor",
+      "description": "FileWStream(path) constructor, callee-cleaned: allocates 0xc bytes when this is null, Stream_BaseCtor, the vtable 000a016a, handle -1, +0xa cleared, then FileWStream_Open(path). The code of ES1DBSIM's FileWStream_Ctor (0006594c), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/streams.md#the-file-classes",
+      "verified": {
+        "bytes": "0006d498+63",
+        "sha1": "5a6f03dab9a5",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0006d4d8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "FileWStream_Dtor",
+      "description": "FileWStream destructor (this, flags), vtable slot +4: restores the vtable 000a016a, FileWStream_Close, Stream_BaseDtor(this, 0), and Mem_Delete when bit 0 of the flags is set. The code of ES1DBSIM's FileWStream_Dtor (0006598c), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/streams.md#the-file-classes",
+      "verified": {
+        "bytes": "0006d4d8+54",
+        "sha1": "10c5b3528e68",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0006d708",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "FileWStream_Write",
+      "description": "FileWStream vtable slot +0x18 (stream, buffer, count): 0 when the status is nonzero, 1 for a count of 0; otherwise write() to the handle at +8, FileWStream_SetIoError on -1, else 1. A short write is not checked. The code of ES1DBSIM's FileWStream_Write (00065bbc), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/streams.md#the-file-classes",
+      "verified": {
+        "bytes": "0006d708+71",
+        "sha1": "b6f3c0e13ddf",
+        "scope": "body",
+        "via": "decompile"
+      }
     },
     {
       "address": "0006e155",
@@ -1922,6 +2087,15 @@
       "source": "Herculan/docs/es1/simulation/mech-systems.md#the-systems-tick--mech_perticksystemsupdate-00014ee0; ES1DBSIM image at 00091c5d"
     },
     {
+      "address": "00098868",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "AiAimScatterByDifficulty",
+      "description": "Four int16, 1000, 666, 333 and 0, as ES1DBSIM's AiAimScatterByDifficulty (00091ce0). The expansion's Ai_FireAtPoint (0001b1dc) indexes it by script.dat header word 7 (000c3ff2) whatever MissionModeFlag (000c3fe8) holds.",
+      "source": "Herculan/docs/es1/simulation/world.md#the-expansions-difficulty"
+    },
+    {
       "address": "00098870",
       "binary": "ES1XDBSIM",
       "type": "data",
@@ -1947,6 +2121,15 @@
       "name": "g_ShapeDetailThresholds",
       "description": "Seven int32 {75, 60, 45, 25, 18, 12, 6}, the address MechType_InitOne stores at every chassis record's +0xca. ES1DBSIM's g_ShapeDetailThresholds is at 00091dac.",
       "source": "Herculan/docs/es1/formats/chassis-dat.md#the-load"
+    },
+    {
+      "address": "00098ed4",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "DamageScaleByDifficulty",
+      "description": "Four int16, 2800, 2000, 1400 and 1000, as ES1DBSIM's DamageScaleByDifficulty (000922c4), which Damage_ScaleByDifficulty (00021edc) indexes by script.dat header word 7 (000c3ff2).",
+      "source": "Herculan/docs/es1/simulation/world.md#the-expansions-difficulty"
     },
     {
       "address": "00099198",
@@ -3990,6 +4173,24 @@
       "name": "Mission_StatusRaised",
       "description": "int16: the mission status last raised, which Mission_PollStatus (00010ea0) compares and stores and DBSim_SpawnMissionObjects (00020c84) sets to 0xffff. ES1DBSIM's Mission_StatusRaised is at 000bc49a.",
       "source": "Herculan/docs/es1/simulation/mission-status.md#the-poll--mission_pollstatus-0000f454; ES1DBSIM decompile at 0000f454"
+    },
+    {
+      "address": "000c3fe4",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "ScriptDatHeader",
+      "description": "The 20-byte header DBSim_LoadScriptDat (0001feb0) reads from data\\script.dat, ES1DBSIM's ScriptDatHeader (000bc49c): word 3 at 000c3fea, the mode at offset 4 (000c3fe8), word 6 at 000c3ff0, word 7, the difficulty, at 000c3ff2.",
+      "source": "Herculan/docs/es1/formats/script-dat.md#the-header"
+    },
+    {
+      "address": "000c3fe8",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "MissionModeFlag",
+      "description": "int16: the script.dat header's offset 4, the load's mode, ES1DBSIM's MissionModeFlag (000bc4a0). Mission_PlayerTakesNoDamage (0001fcc8) reads it; the expansion's Damage_ScaleByDifficulty (00021edc) and Ai_FireAtPoint (0001b1dc) do not.",
+      "source": "Herculan/docs/es1/formats/script-dat.md#the-header"
     },
     {
       "address": "000c40e8",

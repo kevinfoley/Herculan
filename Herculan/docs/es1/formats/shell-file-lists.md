@@ -42,7 +42,7 @@ The retail list holds 26 names:
 
 So the weapons' scripts sit at their weapon numbers, the four new weapons are 18 to 21, and the missile types move from 14–17 to 22–25. The empty names leave 5, the grenade launcher, and 14 to 16, the special weapons, with no script, where the base game's shows `W1800W05` and the missile types' first three.
 
-**Byte 26 is handle 0.** The list's 26 names never write it, and nothing but the opener's `0xff` for another control does, and the expansion's menus hold no other kind-17 record than 1803's in `dlg\menu1800.dlg` ([the kinds](dlg-menu-dialogs.md#the-kinds)). It lies past the image's file bytes, in memory the image starts zero-filled, so each ARMAMENT build hides whichever script holds handle 0, and leaving ARMAMENT closes it ([Open](#open)).
+**Byte 26 is handle 0.** The list's 26 names never write it, and nothing but the opener's `0xff` for another control does, and the expansion's menus hold no other kind-17 record than 1803's in `dlg\menu1800.dlg` ([the kinds](dlg-menu-dialogs.md#the-kinds)). It lies past the image's file bytes, in memory the image starts zero-filled, so each ARMAMENT build hides whichever script holds handle 0, and leaving ARMAMENT closes it.
 
 ## The lip-sync lists
 
@@ -81,4 +81,3 @@ Their line counts are those of `C4_TEXT.BIN`, `D4_TEXT.BIN` and `G1_TEXT.BIN`, a
 
 - **Open:** what `CO_FILES.DAT` is, which nothing found names.
 - **Open:** whether `G0_GFILE.DAT`'s lines 15 to 44 match the German voices in `graw\`: each names the `.RAW` of the line before, so under `-G` each would play the sound filed under the line before's number.
-- **Open:** which script holds handle 0 when the expansion builds ARMAMENT, which [its ARMAMENT list](#the-expansions-armament-list)'s byte 26 hides and then closes, and what the player sees of it: a retail check of the hangar's animations after a visit to ARMAMENT, and of ARMAMENT's on a second visit.

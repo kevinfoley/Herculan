@@ -207,7 +207,7 @@ public static class Es1MechDamage {
 	/// <c>Mech_ComponentDamageWrite</c> (<c>00013250</c>), the endpoint every writer ends in
 	/// (docs/es1/simulation/mech-damage.md#the-damage-write--mech_componentdamagewrite-00013250):
 	/// <list type="number">
-	/// <item>nothing on the player's machine while the mode is 0 and header word 6 is 1, nor on a component whose
+	/// <item>nothing on the player's machine while <see cref="Es1SimGlobals.PlayerTakesNoDamage"/>, nor on a component whose
 	/// occupancy flag is clear;</item>
 	/// <item>the cascade, <see cref="Es1DamageHeader.ApplyDamageAndCascade"/>;</item>
 	/// <item>each mount not yet destroyed whose component's occupancy flag reads clear destroyed, its gun not thrown
@@ -224,7 +224,7 @@ public static class Es1MechDamage {
 	/// <param name="globals">The simulation's globals.</param>
 	public static void ComponentDamageWrite(Es1Mech machine, IEs1SimObject? attacker, short damage, short component,
 			Es1SimGlobals globals) {
-		if (machine.IsPlayer && globals.MissionModeFlag == 0 && globals.HeaderWord6 == 1) {
+		if (machine.IsPlayer && globals.PlayerTakesNoDamage) {
 			return;
 		}
 
