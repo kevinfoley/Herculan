@@ -37,6 +37,10 @@ Every row from 10 names `hmi\<name>.sfx`.
 
 Each voice-line slot then gets `SoundManager_CreateObject`(manager, 0, 0, index) for the indices that follow the catalog's rows, kept at the slot's `+0x36` with the index at `+0x34`. Those indices, 47–56 (47 alone in the low-memory mode's one slot), are the table's ten empty rows, so each passes the index test and makes a `DigiSound` with no name and flags 0, which `SpeechLine_Load` names ([voice lines](#voice-lines)).
 
+### The expansion's songs
+
+**In battle set 1 the expansion's simulator plays `BATTLE4A` to `BATTLE6B` where battle set 0 plays `BATTLE1A` to `BATTLE3B`.** The expansion's `SOUNDS.STR` (`SIMPATCH.VOL`) names the same ten songs in rows 0–9 as the base's, and `SIMPATCH.VOL` holds `hmi\battle4a.hmp` to `battle6b.hmp`. The expansion's `Sim_StartMission` (`ES1XDBSIM 00061020`), with a sound manager, right after the sound's start, calls `SoundCatalog_ShiftSongNames` (`ES1XDBSIM 0005435c`)(10, option 17 × 3), option 17 the battle set ([the expansion's options](preferences.md#the-expansions-options)). (position, delta) in stack order, it adds delta to the byte at position of each of rows 0–9's names in place, through the expansion's `SoundCatalog_Names` (`ES1XDBSIM 000b9308`), and gives each name to its row again with `SoundManager_SetSampleName` ([naming and loading](../sound/sound-manager.md#naming-and-loading)), its answer unread. Byte 10 of `hmi\battle1a.hmp` is the `1`, so battle set 1 moves each song's number up by 3.
+
 ## Playing a row
 
 `Sound_Play` (`0004de84`), `Sound_Stop` (`0004df70`), `Sound_IsPlaying` (`0004e05c`) and `Sound_Preload` (`0004dde0`) each take a row, their argument removed by the function, and do nothing without a sound manager, answering 0:

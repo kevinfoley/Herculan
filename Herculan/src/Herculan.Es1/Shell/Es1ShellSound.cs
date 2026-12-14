@@ -118,7 +118,7 @@ public sealed class Es1ShellSound {
 				$"ERROR: Run soundset first. ({Es1ResourceCfg.FileName} does not open in {installRoot}; src\\system.cpp line 0x{SoundsetAssertLine:x} asserts here.)");
 		}
 
-		var devices = Es1Sound.ReadDevices(installRoot);
+		var devices = Es1Sound.ReadDevices(installRoot, expansion);
 		if (devices.DigitalDevice == 0) {
 			return;
 		}

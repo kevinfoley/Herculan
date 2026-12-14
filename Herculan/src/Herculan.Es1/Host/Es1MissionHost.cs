@@ -273,7 +273,7 @@ public static class Es1MissionHost {
 		Console.WriteLine("Close the window to quit" + (player == null ? " (or Esc)." : "."));
 		string source = tape != null ? Path.GetFileName(tape.FilePath) : missionName ?? "data\\script.dat";
 		return Show(installRoot, files.Preferences, content, scene, world, views, $"HERCULAN — Metaltech: Earthsiege — {source}, zone {header[1]}",
-			tape, recording, window, Es1Sound.MissionStartDevices(installRoot, soundOn), silent,
+			tape, recording, window, Es1Sound.MissionStartDevices(installRoot, soundOn, build.IsExpansion), silent,
 			new MenuLayer(imguiFontPath, imguiItalicFontPath, menus));
 	}
 
@@ -346,7 +346,9 @@ public static class Es1MissionHost {
 		var player = world.LocalPlayer;
 		world.Globals.LocalPlayerMech = player;
 		// Step 3's Sound_Init, which reads from the volumes the simulator mounts, then Snc_MissionInit, which puts the lip-sync player
-		// on the PC timer. With no sound manager, Prefs_SetOption(1, 0, i) then runs for options 0, 1 and 2.
+		// on the PC timer. With no sound manager, Prefs_SetOption(1, 0, i) then runs for options 0, 1 and 2. With one, the
+		// expansion's (ES1XDBSIM 00061020) moves the songs' names by the battle set, option 17
+		// (docs/es1/simulation/sound-catalog.md#the-expansions-songs).
 		var sound = world.Globals.Sound;
 		sound.Init(devices, preferences.LowMemory, world.Globals.VoiceLines, content.Read, audio, world.Globals.Clock,
 			volumes: AudioVolumes.Current);
@@ -355,6 +357,8 @@ public static class Es1MissionHost {
 			for (int option = Es1Preferences.MusicOption; option <= Es1Preferences.RadioOption; option++) {
 				preferences.SetOption(true, 0, option);
 			}
+		} else if (world.Globals.Build.IsExpansion) {
+			sound.ShiftSongNames(Es1Sound.SongNameDigit, (byte)(preferences[Es1Preferences.BattleSetOption] * 3));
 		}
 
 		Console.WriteLine(sound.Manager != null

@@ -32,8 +32,9 @@ A 0 dword at `ES1GO 00082910` ends the table. `SHELL0.VOL` holds all 20 files, t
 
 ## The expansion's manager
 
-The expansion's `ShellSound_Init` (`ES1XGO 00041490`) reads `resource.cfg` and makes the manager as the base's does, with four differences:
+The expansion's `ShellSound_Init` (`ES1XGO 00041490`) reads `resource.cfg` and makes the manager as the base's does, with five differences:
 
+- it takes a `[SoundFX]` `Driver#` whose first character is `0` as 0 before `sscanf`, as it takes an empty one, and so makes no manager, as the expansion's simulator does ([the expansion's mission start](../simulation/main-loop.md#the-expansions-mission-start));
 - it calls `SoundManager_LoadDrivers` (`ES1XGO 0003dd6c`) with a second argument, the string `sos\` at `ES1XGO 0007a87b`: the folder the expansion's `SoundManager_LoadBanks` (`ES1XGO 0003e4d0`) puts before `melodic.bnk`, `drum.bnk` and `drum32.dig`, and the path both HMI start calls are given, where the base's functions hold `sos\` themselves ([the driver](../sound/sound-drivers.md#the-driver)), so the same files are read. That `SoundManager_LoadDrivers` differs from the base's in two more ways: with the `[Music]` device `0xa008`, the AWE 32 ([the devices](../sound/song-player.md#the-devices)), it loads neither the melodic nor the drum bank into it, and the text it formats when that device fails to open, `SoundManager::loadDrivers: driver x%04X port x%03X %s`, adds the device and the port;
 - it sets the memory limit to −1 (`SoundManager_SetMemoryLimit`, `ES1XGO 0003eedc`), which `SoundObject_LoadSample`'s unsigned comparison never passes, so nothing is unloaded to make room ([the expansion's shell copy](../sound/sound-manager.md#the-expansions-shell-copy));
 - it gives the manager the 22 names at `ES1XGO 0007a758`, ended by a 0 dword at `0007a7b0`: the base's 20, then 20 `res32\echo.hmp` and 21 `res32\tau.hmp`, the songs of battle set 1's first two campaigns' opening lines ([the kinds](message-box.md#the-kinds)), both in `PSHELL2.VOL`;

@@ -133,8 +133,11 @@ public sealed class Es1Sound {
 	/// with <paramref name="soundOn"/> (<c>000b5b68</c>, which <c>-s</c> toggles from 1) the six values from the install's
 	/// <c>resource.cfg</c> (<see cref="ReadDevices"/>); without it, digital device 0.
 	/// </summary>
-	public static Es1SoundDevices MissionStartDevices(string installRoot, bool soundOn) =>
-		soundOn ? ReadDevices(installRoot) : default;
+	/// <param name="installRoot">The install, whose <c>resource.cfg</c> is read.</param>
+	/// <param name="soundOn"><c>Sim_SoundSwitch</c>, which <c>-s</c> clears.</param>
+	/// <param name="expansion">Whether the expansion's simulator runs (<see cref="ReadDevices"/>).</param>
+	public static Es1SoundDevices MissionStartDevices(string installRoot, bool soundOn, bool expansion) =>
+		soundOn ? ReadDevices(installRoot, expansion) : default;
 
 	/// <summary>
 	/// The six values from the install's <c>resource.cfg</c> that <c>Sim_StartMission</c>'s step 3 and the shell's
@@ -142,7 +145,9 @@ public sealed class Es1Sound {
 	/// same statements, as <c>Profile_GetString</c> and <c>Profile_GetInt</c> read it (<see cref="Es1Profile"/>):
 	/// <c>[SoundFX]</c>'s <c>Driver#</c>, an empty one 0 and any other through <c>sscanf</c>'s <c>%X</c>, <c>IRQ</c> and
 	/// <c>DMA</c> through <c>atol</c> with a default of 0, and its <c>PortAddress</c> and <c>[Music]</c>'s <c>Driver#</c> and
-	/// <c>PortAddress</c> through <c>%X</c>.
+	/// <c>PortAddress</c> through <c>%X</c>. The expansion's two (<c>ES1XDBSIM 00061020</c>, <c>ES1XGO 00041490</c>) also
+	/// take a <c>Driver#</c> whose first character is <c>0</c> as 0
+	/// (docs/es1/simulation/main-loop.md#the-expansions-mission-start).
 	///
 	/// <para>This engine's choice, the user's: a value from which <c>%X</c> scans no digit, as the setup's one-space
 	/// <c>PortAddress</c> for no MIDI device is, reads as the image's value (<see cref="Es1SoundDevices.ImageDefaults"/>),
@@ -152,7 +157,9 @@ public sealed class Es1Sound {
 	/// <c>Profile_GetString</c> reads its null default at address 0 and faults
 	/// (docs/es1/formats/profile-files.md#reading-a-value).</para>
 	/// </summary>
-	public static Es1SoundDevices ReadDevices(string installRoot) {
+	/// <param name="installRoot">The install, whose <c>resource.cfg</c> is read.</param>
+	/// <param name="expansion">Whether the expansion's programs read it.</param>
+	public static Es1SoundDevices ReadDevices(string installRoot, bool expansion) {
 		string path = CaseInsensitivePath.Combine(installRoot, Es1ResourceCfg.FileName);
 		byte[]? bytes = null;
 		try {
@@ -170,7 +177,7 @@ public sealed class Es1Sound {
 			Dma: (byte)profile.GetInt(Es1ResourceCfg.SoundFx, Es1ResourceCfg.Dma, 0),
 			Irq: (byte)profile.GetInt(Es1ResourceCfg.SoundFx, Es1ResourceCfg.Irq, 0),
 			MidiDevice: Hex(Es1ResourceCfg.Music, Es1ResourceCfg.Driver, defaults.MidiDevice),
-			DigitalDevice: digital?.Length == 0 ? (ushort)0 : Hex(Es1ResourceCfg.SoundFx, Es1ResourceCfg.Driver, defaults.DigitalDevice));
+			DigitalDevice: digital?.Length == 0 || (expansion && digital?[0] == '0') ? (ushort)0 : Hex(Es1ResourceCfg.SoundFx, Es1ResourceCfg.Driver, defaults.DigitalDevice));
 
 		ushort Hex(string section, string key, ushort fallback) =>
 			Es1Profile.TryScanHex(profile.GetString(section, key) ?? "", out uint value) ? (ushort)value : fallback;
@@ -225,7 +232,8 @@ public sealed class Es1Sound {
 		var manager = Manager!;
 		var rows = read("str", "SOUNDS.STR") is { } bytes ? new StringFileTransformer().Parse(bytes)?.Group(0) : null;
 		rows ??= [];
-		manager.SetSampleNames(rows.Select(row => row.Text).ToArray());
+		_names = rows.Select(row => row.Text).ToArray();
+		manager.SetSampleNames(_names);
 		CatalogCount = 0;
 		while (CatalogCount < rows.Count && CatalogCount < CatalogCapacity && rows[CatalogCount].Text.Length != 0) {
 			byte[] attributes = rows[CatalogCount].Attributes;
@@ -249,6 +257,45 @@ public sealed class Es1Sound {
 			slot.SoundIndex = index;
 			slot.Sound = manager.CreateObject(0, 0, index);
 			index++;
+		}
+	}
+
+	// SoundCatalog_Names (000b18a4): every row's name, as LoadCatalog read them and ShiftSongNames changes them.
+	private string[] _names = [];
+
+	/// <summary>The rows <see cref="ShiftSongNames"/> renames, 0 to 9, the songs in <c>SOUNDS.STR</c>.</summary>
+	public const int SongRows = 10;
+
+	/// <summary>
+	/// The character of a song's name <c>Sim_StartMission</c>'s twin (<c>ES1XDBSIM 00061020</c>) has
+	/// <see cref="ShiftSongNames"/> raise, the <c>1</c> of <c>hmi\battle1a.hmp</c>.
+	/// </summary>
+	public const int SongNameDigit = 10;
+
+	/// <summary>
+	/// <c>SoundCatalog_ShiftSongNames</c> (<c>ES1XDBSIM 0005435c</c>), (position, delta) in stack order
+	/// (docs/es1/simulation/sound-catalog.md#the-expansions-songs): with a manager, for each of rows 0 to 9 the name's
+	/// character at <paramref name="position"/> raised by <paramref name="delta"/> in a byte, and the name given to the row
+	/// again with <see cref="Es1SoundManager.SetSampleName"/>, whose answer is not read. A name too short for the position
+	/// is given again unchanged, and a row past the table's names is passed over, engine guards where retail writes the
+	/// byte whatever the name's length and through a null name.
+	/// </summary>
+	/// <param name="position">The character raised.</param>
+	/// <param name="delta">What it is raised by.</param>
+	public void ShiftSongNames(int position, byte delta) {
+		if (Manager == null) {
+			return;
+		}
+
+		for (int row = 0; row < SongRows && row < _names.Length; row++) {
+			string name = _names[row];
+			if (position < name.Length) {
+				name = string.Concat(name.AsSpan(0, position), ((char)(byte)(name[position] + delta)).ToString(),
+					name.AsSpan(position + 1));
+				_names[row] = name;
+			}
+
+			Manager.SetSampleName(row, name);
 		}
 	}
 

@@ -1142,6 +1142,21 @@
       }
     },
     {
+      "address": "0005435c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "SoundCatalog_ShiftSongNames",
+      "description": "(position, delta) in stack order, its arguments removed by the function: with the sound manager at 0009cd50 set, for each of the catalog's rows 0-9 adds delta to the byte at position of the row's name through SoundCatalog_Names (000b9308), in place, and gives the name to the row again with 000559e8, the pair of ES1DBSIM's SoundManager_SetSampleName (0004f99c), its answer unread. No ES1DBSIM twin. es2_xref finds one call, from Sim_StartMission (00061020), with (10, option 17 times 3).",
+      "source": "Herculan/docs/es1/simulation/sound-catalog.md#the-expansions-songs",
+      "verified": {
+        "bytes": "0005435c+81",
+        "sha1": "900ef665549a",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
       "address": "0005b388",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -1361,6 +1376,48 @@
         "sha1": "23742cf28f88",
         "scope": "body",
         "via": "decompile"
+      }
+    },
+    {
+      "address": "0005fdcc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Sim_EndFrame",
+      "description": "ES1DBSIM's Sim_EndFrame (00059b40) in the expansion, its flip and view steps run only while -b's word 000bd63d is 0. With it set: under -v (000bd63b = 1) 000735f4 on 000bd63f; 00025300 on 000bd5c4; 0002b5a0; 0002b2b4; under -v the slot +0x20 of the object at 000bd643, otherwise Bitmap_CopyToScreenSegment (00064145) of the bitmap at 000bd651; 0002505c on 000bd5c4; under -v 000735f4 on 000bd5c0. Either way 0005f40c last.",
+      "source": "Herculan/docs/es1/simulation/main-loop.md#the-expansions-switches"
+    },
+    {
+      "address": "000609bc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Sim_CreateDisplay",
+      "description": "ES1DBSIM's Sim_CreateDisplay (0005a5f4) in the expansion, returning nothing. With -b's word 000bd63d 0, the base's VGA_8 display, its mode argument 2 under -v (000bd63b = 1) and 0 otherwise. With it set, a 320 x 400 BMP_8 bitmap: the header at 000bd647 (height 400, width 0x140, size 0x1f400, depth 8), its 0x1f400 bytes from Mem_New at 000bd651, and the display built on it as the VGA one is. It also stores a VGA_8 display in mode 2 at 000bd63f; that branch is not read here.",
+      "source": "Herculan/docs/es1/simulation/main-loop.md#the-expansions-switches"
+    },
+    {
+      "address": "00061020",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Sim_StartMission",
+      "description": "ES1DBSIM's Sim_StartMission (0005a9dc) in the expansion. Differences read: a [SoundFX] Driver# whose first character is 0 gives digital device 0, as an empty one does; with a sound manager, SoundCatalog_ShiftSongNames (0005435c)(10, option 17 at 000c5117 times 3) after the sound's start; the display from Sim_CreateDisplay (000609bc), its page origins set by -v's 000bd63c (1: one origin (320, 0); 2: one origin (0, 400) after a 320-pixel width; otherwise the base's three) and its first draw page 1 when -v's 000bd63b is 1 and the single-page switch is clear. The rest of the body is not compared here.",
+      "source": "Herculan/docs/es1/simulation/main-loop.md#the-expansions-mission-start"
+    },
+    {
+      "address": "00064145",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Bitmap_CopyToScreenSegment",
+      "description": "(bitmap), C convention, ENTER frame: copies 16,000 dwords, 64,000 bytes, from bitmap to offset 0 of the segment whose selector is the word at 000a55ec, with REP MOVSD. es2_xref finds one call, from Sim_EndFrame (0005fdcc), under -b, with the bitmap at 000bd651, so the screen gets the bitmap's first 200 rows of 320.",
+      "source": "Herculan/docs/es1/simulation/main-loop.md#the-expansions-switches",
+      "verified": {
+        "bytes": "00064145+31",
+        "sha1": "2069b851281e",
+        "scope": "body",
+        "via": "both"
       }
     },
     {

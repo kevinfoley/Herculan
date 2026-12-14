@@ -3833,7 +3833,7 @@
       "type": "function",
       "confidence": "high",
       "name": "ShellSound_Init",
-      "description": "(): ES1GO's ShellSound_Init (00046235) with the expansion's globals (the gate byte Shell_DebugMode (00077c40), the manager 0007a5e4, the driver defaults 0007a130 to 0007a144) and these differences: its assert is src\\system.cpp line 0x183; SoundManager_LoadDrivers (0003dd6c) gets a second argument, sos\\ (0007a87b); the memory limit (0003eedc) is -1; SoundManager_SetSampleNames's twin SoundManager_SetSampleNames (0003e758) gets the 22 names at ShellSound_Names (0007a758); the click is SoundManager_CreateObject's twin 0003e2e4(manager, 2, 1, 9), into 00077c38, with no load of its sample.",
+      "description": "(): ES1GO's ShellSound_Init (00046235) with the expansion's globals (the gate byte Shell_DebugMode (00077c40), the manager 0007a5e4, the driver defaults 0007a130 to 0007a144) and these differences: its assert is src\\system.cpp line 0x183; a [SoundFX] Driver# whose first character is 0 is taken as 0 before sscanf, as an empty one is; SoundManager_LoadDrivers (0003dd6c) gets a second argument, sos\\ (0007a87b); the memory limit (0003eedc) is -1; SoundManager_SetSampleNames's twin SoundManager_SetSampleNames (0003e758) gets the 22 names at ShellSound_Names (0007a758); the click is SoundManager_CreateObject's twin 0003e2e4(manager, 2, 1, 9), into 00077c38, with no load of its sample.",
       "source": "Herculan/docs/es1/shell/sound.md#the-expansions-manager; ES1XGO disassembly at 00041490",
       "verified": {
         "bytes": "00041490+551",
