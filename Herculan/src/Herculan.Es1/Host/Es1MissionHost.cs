@@ -349,6 +349,8 @@ public static class Es1MissionHost {
 		// on the PC timer. With no sound manager, Prefs_SetOption(1, 0, i) then runs for options 0, 1 and 2. With one, the
 		// expansion's (ES1XDBSIM 00061020) moves the songs' names by the battle set, option 17
 		// (docs/es1/simulation/sound-catalog.md#the-expansions-songs).
+		world.Globals.Preferences = preferences;
+		world.Globals.DemoMode = tape?.DemoMode == true;
 		var sound = world.Globals.Sound;
 		sound.Init(devices, preferences.LowMemory, world.Globals.VoiceLines, content.Read, audio, world.Globals.Clock,
 			volumes: AudioVolumes.Current);

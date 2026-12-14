@@ -55,7 +55,7 @@ public sealed class Es1ProjectilePool {
 	public IReadOnlyList<TSObject> RocketShapes { get; private init; } = [];
 
 	/// <summary><c>g_BulletTypeTable</c> (<c>000bc1f6</c>), <c>dat\bullets</c>' records by subtype.</summary>
-	public IReadOnlyList<Es1BulletType> BulletTypes { get; private init; } = [];
+	public IReadOnlyList<BulletType> BulletTypes { get; private init; } = [];
 
 	/// <summary><c>000bc1fc</c>, the roots of <c>dts\bullets</c>.</summary>
 	public IReadOnlyList<TSObject> BulletShapes { get; private init; } = [];
@@ -64,7 +64,8 @@ public sealed class Es1ProjectilePool {
 	/// The phase-2 loads: the projectile records of the weapons, and <c>dat\rockets</c>, <c>dts\rockets</c>,
 	/// <c>dat\bullets</c> and <c>dts\bullets</c> through <c>HercWorks.Core</c>. The expansion's <c>dat\bullets</c> is
 	/// ES2's 14-byte layout (docs/es1/formats/bullets-skimmer-dat.md#the-expansions-copies), whose first five fields are
-	/// the base game's. A missing file, where retail asserts, leaves its table empty.
+	/// the base game's; the base game's records are held in it with the scatter and falloff flag 0, which its gun rounds
+	/// never read. A missing file, where retail asserts, leaves its table empty.
 	/// </summary>
 	/// <param name="content">The game's content.</param>
 	/// <param name="weapons">The weapons.</param>
@@ -78,14 +79,14 @@ public sealed class Es1ProjectilePool {
 		BulletTypes = content.Read("dat", "BULLETS.DAT") is not { } bullets
 			? []
 			: expansion
-				? (new BulletDataTransformer().Parse(bullets)?.Entries ?? []).Select(entry => new Es1BulletType {
+				? new BulletDataTransformer().Parse(bullets)?.Entries ?? []
+				: (new Es1BulletDataTransformer().Parse(bullets)?.Entries ?? []).Select(entry => new BulletType {
 					ModelId = entry.ModelId,
 					Lifetime = entry.Lifetime,
 					ClipRadius = entry.ClipRadius,
 					FrameInterval = entry.FrameInterval,
 					FireSoundId = entry.FireSoundId,
-				}).ToArray()
-				: new Es1BulletDataTransformer().Parse(bullets)?.Entries ?? [],
+				}).ToArray(),
 		BulletShapes = Roots(content, "BULLETS.DTS"),
 	};
 

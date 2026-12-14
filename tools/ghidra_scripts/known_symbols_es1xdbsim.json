@@ -53,6 +53,51 @@
       }
     },
     {
+      "address": "0000404c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Base_ApplyExplosiveDamage",
+      "description": "(structure, attacker, radius, point, damage), slot +0x74 of the structure table 00096d9e: SimObject_ApplyExplosiveDamage (0000f0e0) with the same arguments when the type (+0x188) has a collision model (+0x4a) and the structure is not both at +0x1be 0 and destroyed (+0x93); otherwise nothing.",
+      "source": "ES1XDBSIM decompile at 0000404c",
+      "verified": {
+        "bytes": "0000404c+69",
+        "sha1": "8e622f8aba1f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00004094",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Bullet_StashDirectFireDamage",
+      "description": "(shield, armour) in stack order, callee-cleaned (RET 8): stores the armour word at 000b6282 and the shield word at 000b6284, as ES2's Bullet_StashDirectFireDamage (0040501c). Bullet_TickUpdate (00009360) calls it for subtype 9 with the shot's armour and shield, power- and falloff-scaled, before it zeroes them in the shot record; Base_DirectFireHitTest (000040b0) reads 000b6282.",
+      "source": "ES1XDBSIM decompile and disassembly at 00004094; the push order read at 000095d8 in Bullet_TickUpdate",
+      "verified": {
+        "bytes": "00004094+25",
+        "sha1": "90d18491031e",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "000040b0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Base_DirectFireHitTest",
+      "description": "(structure, shot), slot +0x24 of the structure table 00096d9e: answers the hit distance + 1, 0 for a miss. When +0x1be is 0 and the structure is destroyed (+0x93), or its type (+0x188) has no collision model (+0x4a), it tests the ray against the shape with FUN_00022f58(1, &structure, ray, result), and on a hit with the shot's armour (+6) and shield (+4) both 0 takes the armour from the stash 000b6282 of Bullet_StashDirectFireDamage (00004094). Otherwise it rejects when Math_DistanceBetweenPoints (0006b688) from the structure to the ray's start exceeds the ray's length + slack + slot +0x14's radius, and asks FUN_0000a6d4(collision model, +0x19c, the ray in the structure's frame, ray, structure) for the hit distance and component. On a hit, unless destroyed, the armour is tripled within the type's +0x32 of its +0x2c point (in the structure's frame) and goes to slot +0x78, Base_ApplyDamage (00003f2c), with (structure, the shot's owner +0xe, armour, component, -1 on the shape path); then FUN_00006540 makes an impact effect from the shot's effects (+0xa) and FUN_00006a08 a sound. The shield figure is read but passed to nothing; there is no difficulty scale.",
+      "source": "ES1XDBSIM decompile at 000040b0",
+      "verified": {
+        "bytes": "000040b0+568",
+        "sha1": "62e1c7892e07",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00004320",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -238,7 +283,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Bullet_TickUpdate",
-      "description": "Slot +0x18 of the gun round's table, (round), answering 1 when the round ends: ES2's Bullet_TickUpdate (0040b124) with ES1's fields. Steps the cell frame as ES1DBSIM's Bullet_TickUpdate (00007f84) does; ages +0x4e by Math_IntegrateRateOverTick(0x200) and ends past the type record's lifetime +2 x 0x200, so the lifetime counts 100 ms units; with a target +0x55, Bullet_HomingSteer. Builds the shot record from the projectile record's armour +6 and shield +4, each Math_Q10Multiply'd by the power +0x50 when it is not 0, splash +8, effects +0xc, owner +0x44 and kind 5. With the type record's flag +0xc set and option 17 (000c5117) or DemoMode (000bd634) set: ends when the falloff +0x59 is below 1, else multiplies armour and shield by it and lowers it by Math_IntegrateRateOverTick(+0x5b). Subtype 9: with a target, a heading error past 0x4000 within 2000 units of it detonates; passes armour, shield and splash to 00004094 and zeroes them in the shot, Damage_ScaleByDifficulty on the armour when the owner's +0x3f record has 0 at +0x14, and on a detonation or a Sim_RaycastObjectList strike calls 00021dd0(owner, armour, 4000, position). Any other subtype: Sim_RaycastObjectList. With no strike the round moves to the step's end, the step being Math_IntegrateRateOverTick(speed +0x4c) along the frame's Y axis.",
+      "description": "Slot +0x18 of the gun round's table, (round), answering 1 when the round ends: ES2's Bullet_TickUpdate (0040b124) with ES1's fields. Steps the cell frame as ES1DBSIM's Bullet_TickUpdate (00007f84) does; ages +0x4e by Math_IntegrateRateOverTick(0x200) and ends past the type record's lifetime +2 x 0x200, so the lifetime counts 100 ms units; with a target +0x55, Bullet_HomingSteer. Builds the shot record from the projectile record's armour +6 and shield +4, each Math_Q10Multiply'd by the power +0x50 when it is not 0, splash +8, effects +0xc, owner +0x44 and kind 5. With the type record's flag +0xc set and option 17 (000c5117) or DemoMode (000bd634) set: ends when the falloff +0x59 is below 1, else multiplies armour and shield by it and lowers it by Math_IntegrateRateOverTick(+0x5b). Subtype 9: with a target, a heading error past 0x4000 within 2000 units of it detonates; passes armour, shield and splash to Bullet_StashDirectFireDamage (00004094) and zeroes them in the shot, Damage_ScaleByDifficulty on the armour when the owner's +0x3f record has 0 at +0x14, and on a detonation or a Sim_RaycastObjectList strike calls Damage_ExplosiveBlastSweep (00021dd0)(owner, armour, 4000, position). Any other subtype: Sim_RaycastObjectList. With no strike the round moves to the step's end, the step being Math_IntegrateRateOverTick(speed +0x4c) along the frame's Y axis.",
       "source": "Herculan/docs/es1/simulation/projectiles.md#the-expansions-gun-rounds",
       "verified": {
         "bytes": "00009360+794",
@@ -662,6 +707,21 @@
       }
     },
     {
+      "address": "0000f0e0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "SimObject_ApplyExplosiveDamage",
+      "description": "(object, attacker, radius, point, damage), slot +0x74 of the table 00098bee: the object's slot +0x78 (its damage write)(object, attacker, (radius - (Math_DistanceBetweenPoints (0006b688)(object +0x20, point) - slot +0x60's body radius)) * damage / radius, component 0), a falloff from the object's surface with no shield and no range test of its own. Base_ApplyExplosiveDamage (0000404c) calls it.",
+      "source": "ES1XDBSIM decompile at 0000f0e0",
+      "verified": {
+        "bytes": "0000f0e0+92",
+        "sha1": "01c872cf18fe",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00010b3c",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -677,6 +737,21 @@
       }
     },
     {
+      "address": "00011708",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_ShieldAbsorb_Explosive",
+      "description": "(pair, damage, front) in stack order, callee-cleaned: subtracts Math_Q10Multiply (00066390)(1000, damage) from the front charge, or from the rear (pair +2) when front is 0; a result below 0 is stored as 0 and the function answers (-result * 0x400) / 1000, otherwise it answers 0. The base game's Mech_ShieldAbsorb_Explosive (ES1DBSIM 0000fc6c) answers nothing; this is ES2's (DBSIM 00413c68). Mech_ApplyExplosiveDamage (00015898) calls it with the shields +0x1b8.",
+      "source": "ES1XDBSIM decompile at 00011708",
+      "verified": {
+        "bytes": "00011708+99",
+        "sha1": "47b846bbe2d0",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00015084",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -687,6 +762,21 @@
       "verified": {
         "bytes": "00015084+2065",
         "sha1": "61260749ad7f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00015898",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_ApplyExplosiveDamage",
+      "description": "(machine, attacker, radius, point, damage), slot +0x74 of the HERC table 00098662: the base game's Mech_ApplyExplosiveDamage (ES1DBSIM 00013a7c) with the shields first. The bearing FUN_0006b730(machine +0x20, point) less the heading (+0xa), made absolute with -0x8000 as 0x7fff, picks the front (under 0x4000) or the back, and FUN_00011708(machine +0x1b8, damage, front) answers what passes; when that is above 0, for each of the 28 components whose occupancy word (+0x1a4) is set and whose Math_RandomNext(000bd66c) & 0xfff is under 0x802, slot +0x5c gives its position, and one within the radius of the point takes slot +0x78, Mech_ComponentDamageWrite (00015084), with (machine, attacker, (radius - distance) * passed / radius, component), where the base game's calls Mech_ComponentDamageWrite directly with the whole damage.",
+      "source": "ES1XDBSIM decompile at 00015898; es2_naming.py diff against ES1DBSIM 00013a7c",
+      "verified": {
+        "bytes": "00015898+280",
+        "sha1": "d7c0a489b26c",
         "scope": "body",
         "via": "decompile"
       }
@@ -897,6 +987,21 @@
       "verified": {
         "bytes": "0001feb0+3486",
         "sha1": "3899aed9349c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00021dd0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Damage_ExplosiveBlastSweep",
+      "description": "(attacker, damage, radius, point) in stack order, callee-cleaned: ES2's sweep (00426a20) without the excluded object, where the base game's (ES1DBSIM 0001f75c) walks the mech pool. It walks the live object list (000c3efa, count 000c3f00) in order, skips an object whose group (+0x3f) has +0x16 set, and calls slot +0x74 (attacker, radius, point, damage) of each whose Math_DistanceBetweenPoints (0006b688) from the point less its slot +0x60 body radius is under the radius. Answers 1 when any was called. es2_xref finds calls from 00007cd0, Bullet_TickUpdate (00009360) and 0001a31c.",
+      "source": "ES1XDBSIM decompile at 00021dd0; es2_naming.py diff against ES1DBSIM 0001f75c; es2_xref.py --binary ES1XDBSIM",
+      "verified": {
+        "bytes": "00021dd0+199",
+        "sha1": "7c5858863e20",
         "scope": "body",
         "via": "decompile"
       }
@@ -1689,6 +1794,21 @@
       "verified": {
         "bytes": "0006b330+130",
         "sha1": "f16bdef886b9",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0006b730",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Math_HeadingToward",
+      "description": "(from, to): FUN_0006b708(to.y - from.y, to.x - from.x) - 0x4000, the ground bearing from one point to the other less a quarter turn, as ES1DBSIM's Math_HeadingToward (00063cc8).",
+      "source": "ES1XDBSIM decompile at 0006b730",
+      "verified": {
+        "bytes": "0006b730+38",
+        "sha1": "e16259dcb243",
         "scope": "body",
         "via": "decompile"
       }

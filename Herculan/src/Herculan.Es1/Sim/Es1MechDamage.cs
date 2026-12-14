@@ -318,6 +318,63 @@ public static class Es1MechDamage {
 	}
 
 	/// <summary>
+	/// The expansion's <c>Mech_ApplyExplosiveDamage</c> (<c>ES1XDBSIM 00015898</c>), the HERC's slot <c>+0x74</c>
+	/// (docs/es1/simulation/world.md#the-expansions-blasts): the bearing from the machine to the point
+	/// (<see cref="Es1MissionGroup.HeadingToward"/>) less its heading, made absolute with <c>-0x8000</c> as <c>0x7fff</c>,
+	/// picks the front shield under <c>0x4000</c> and the rear otherwise; what passes it
+	/// (<see cref="Es1Shields.AbsorbExplosive"/>), when above 0, goes to the components as
+	/// <see cref="ApplyExplosiveDamage"/> sends the whole damage.
+	/// </summary>
+	/// <param name="machine">The machine.</param>
+	/// <param name="attacker">The object that fired, or null.</param>
+	/// <param name="radius">The blast's radius.</param>
+	/// <param name="point">The blast's center.</param>
+	/// <param name="damage">The damage.</param>
+	/// <param name="globals">The simulation's globals.</param>
+	public static void ApplyExplosiveDamageShielded(Es1Mech machine, IEs1SimObject? attacker, short radius, Vec3i point,
+			short damage, Es1SimGlobals globals) {
+		short bearing = (short)(Es1MissionGroup.HeadingToward(machine.Position, point) - machine.Heading);
+		bearing = bearing == short.MinValue ? short.MaxValue : Math.Abs(bearing);
+		short passed = machine.Shields.AbsorbExplosive(bearing < 0x4000, damage);
+		if (passed > 0) {
+			ApplyExplosiveDamage(machine, attacker, radius, point, passed, globals);
+		}
+	}
+
+	/// <summary>
+	/// The expansion's <c>Damage_ExplosiveBlastSweep</c> (<c>ES1XDBSIM 00021dd0</c>)(attacker, damage, radius, point)
+	/// (docs/es1/simulation/world.md#the-expansions-blasts): the live objects in order, each whose group holds no action and
+	/// whose distance from the point less its body radius is under the radius taking its slot <c>+0x74</c>; answers whether
+	/// any did. A HERC's slot is <see cref="ApplyExplosiveDamageShielded"/>. A structure's (<c>0000404c</c>) and the
+	/// default's (<c>0000f0e0</c>) end in the object's damage write <c>+0x78</c>, which for a structure is the
+	/// expansion's per-component damage; neither is ported, so here they take nothing, an engine placeholder
+	/// (docs/es1/simulation/world.md#open). Retail reads the group unchecked; an object with none is taken as holding no
+	/// action.
+	/// </summary>
+	/// <param name="attacker">The object that fired, or null.</param>
+	/// <param name="damage">The damage.</param>
+	/// <param name="radius">The blast's radius.</param>
+	/// <param name="point">The blast's center.</param>
+	/// <param name="globals">The simulation's globals.</param>
+	public static bool ExplosiveBlastSweepExpansion(IEs1SimObject? attacker, short damage, short radius, Vec3i point,
+			Es1SimGlobals globals) {
+		bool any = false;
+		for (int i = 0; i < globals.LiveObjects.Count; i++) {
+			var subject = globals.LiveObjects[i];
+			if (subject.Group?.Action != null || point.ApproxDistanceTo(subject.Position) - subject.BodyRadius >= radius) {
+				continue;
+			}
+
+			any = true;
+			if (subject is Es1Mech mech) {
+				ApplyExplosiveDamageShielded(mech, attacker, radius, point, damage, globals);
+			}
+		}
+
+		return any;
+	}
+
+	/// <summary>
 	/// <c>Mech_SpreadImpactDamage</c> (<c>00013078</c>) (docs/retail/simulation/component-damage.md#spread-impact-damage--mech_spreadimpactdamage-00417a04):
 	/// nothing for a damage of 0; otherwise each occupied component whose roll, the generator's low byte, is under
 	/// <paramref name="odds"/> takes Q8(<see cref="Es1DamageHeader.TotalArmor"/>, <c>Math_RandomBelow</c>(damage) +

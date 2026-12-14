@@ -116,6 +116,34 @@ public sealed class Es1Shields {
 	}
 
 	/// <summary>
+	/// The expansion's <c>Mech_ShieldAbsorb_Explosive</c> (<c>ES1XDBSIM 00011708</c>)(block, <paramref name="damage"/>,
+	/// <paramref name="front"/>) (docs/es1/simulation/world.md#the-expansions-blasts): <c>Math_Q10Multiply</c>(1000,
+	/// damage) off the front charge, or the rear's when <paramref name="front"/> is false; a charge taken below 0 is held
+	/// at 0 and answers its overflow × <c>0x400</c> / 1000, and otherwise the answer is 0. The base game's
+	/// (<c>0000fc6c</c>), which nothing reaches, answers nothing.
+	/// </summary>
+	/// <param name="front">Whether the blast's bearing picked the front.</param>
+	/// <param name="damage">The blast's damage.</param>
+	/// <returns>The damage that passes the shield.</returns>
+	public short AbsorbExplosive(bool front, short damage) {
+		int charge = (front ? Front : Rear) - (short)SimMath.Q10MultiplyRounded(1000, damage);
+		short left = (short)charge;
+		short passed = 0;
+		if (left < 0) {
+			passed = (short)(left * -0x400 / 1000);
+			left = 0;
+		}
+
+		if (front) {
+			Front = left;
+		} else {
+			Rear = left;
+		}
+
+		return passed;
+	}
+
+	/// <summary>
 	/// <c>Shield_BalanceInputRead</c> (<c>0000fbb4</c>)(block), from <c>Player_PerFrameCockpitUpdate</c>, on
 	/// <paramref name="display"/>, the shield display at <c>CockpitViewInstance</c>'s <c>+0x1e5</c>: a copy of its state
 	/// block; a front press moves the balance toward the front (<see cref="BalanceAdjust"/>) and is cleared, or else a rear

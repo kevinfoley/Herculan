@@ -18,6 +18,27 @@ public sealed class Es1SimGlobals {
 	public Install.Es1Build Build { get; set; } = Install.Es1Build.Base;
 
 	/// <summary>
+	/// <c>Prefs_Options</c>, the simulator's options, which the host puts here before the first tick; none until then, when
+	/// every option reads 0.
+	/// </summary>
+	public Input.Es1Preferences? Preferences { get; set; }
+
+	/// <summary><c>DemoMode</c>, which <c>-D</c> sets when its tape opens; the host puts it here before the first tick.</summary>
+	public bool DemoMode { get; set; }
+
+	/// <summary>
+	/// The expansion's gun-round falloff gate, option 17, the battle set, not 0 or <see cref="DemoMode"/>
+	/// (docs/es1/simulation/projectiles.md#the-expansions-gun-rounds).
+	/// </summary>
+	public bool GunRoundFalloff => (Preferences?[Input.Es1Preferences.BattleSetOption] ?? 0) != 0 || DemoMode;
+
+	/// <summary>
+	/// The armour and shield <c>Bullet_StashDirectFireDamage</c> (<c>ES1XDBSIM 00004094</c>) stores at <c>000b6282</c> and
+	/// <c>000b6284</c> for a subtype-9 round (docs/es1/simulation/projectiles.md#the-expansions-gun-rounds).
+	/// </summary>
+	public (short Armor, short Shield) DirectFireStash { get; set; }
+
+	/// <summary>
 	/// The simulation's generator at <c>000b5bd4</c>, which <c>Main_StaticInit</c> (<c>00057414</c>) seeds with
 	/// <c>Math_RandomSeed</c> (<c>00063aa4</c>) from ES2's table and cursors, so it starts in the state ES2's port starts in
 	/// (docs/es1/simulation/fixed-point-math.md#helpers-that-match, docs/es1/simulation/main-loop.md#functions).
