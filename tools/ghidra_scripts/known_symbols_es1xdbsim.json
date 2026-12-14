@@ -1127,6 +1127,36 @@
       }
     },
     {
+      "address": "00050584",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Input_GetKind2MouseDevice",
+      "description": "No arguments: 000500bc(2), the device slot of kind 2, the mouse, less 0x3a, or 0 when that is 0; ES1DBSIM's Input_ReadMouseState (0004c51c) computes the same inline for kind 2. es2_xref finds one call, from Mouse_FitBoundsToDisplay (000531cc).",
+      "source": "Herculan/docs/es1/simulation/main-loop.md#the-expansions-mission-start",
+      "verified": {
+        "bytes": "00050584+25",
+        "sha1": "e75138b5362d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000531cc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mouse_FitBoundsToDisplay",
+      "description": "No arguments: with Input_GetKind2MouseDevice (00050584) not 0, reads the mouse's bounds into a local record with MouseDriver_GetBounds (000765a8), sets its right (+8) and bottom (+0xc) to GLDisplay_GetAttribute (00073730)(the current display 000c58f0, 0 and 1) less 1, the width and height, and writes it back with MouseDriver_SetBounds (000765dc). es2_xref finds two calls: the last step of Sim_StartMission (00061020), and 0004d968, after InputDevice_Enable (0004ffac) on the mouse.",
+      "source": "Herculan/docs/es1/simulation/main-loop.md#the-expansions-mission-start",
+      "verified": {
+        "bytes": "000531cc+75",
+        "sha1": "f6554a1f6aba",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "000540b4",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -1388,6 +1418,24 @@
       "source": "Herculan/docs/es1/simulation/main-loop.md#the-expansions-switches"
     },
     {
+      "address": "0006097c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "SimInput_PushDisable",
+      "description": "Frameless, no arguments, no Ghidra function: the code of ES1DBSIM's SimInput_PushDisable (0005a5b4), relocated operands aside (byte 0009cb3d saved at 000bd8d0[the byte 0009e668], that byte raised, 000530b8(0)). Sim_StartMission (00061020) stores it in the alert panel's enter hook 0009be6c after the display's creation.",
+      "source": "Herculan/docs/es1/simulation/main-loop.md#the-expansions-mission-start"
+    },
+    {
+      "address": "000609a0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "SimInput_PopEnable",
+      "description": "Frameless, no arguments, no Ghidra function: the code of ES1DBSIM's SimInput_PopEnable (0005a5d8), relocated operands aside (the byte 0009e668 lowered, 000530b8(000bd8d0[that byte])). Sim_StartMission (00061020) stores it in the alert panel's leave hook 0009be70 after the display's creation.",
+      "source": "Herculan/docs/es1/simulation/main-loop.md#the-expansions-mission-start"
+    },
+    {
       "address": "000609bc",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -1402,8 +1450,29 @@
       "type": "function",
       "confidence": "high",
       "name": "Sim_StartMission",
-      "description": "ES1DBSIM's Sim_StartMission (0005a9dc) in the expansion. Differences read: a [SoundFX] Driver# whose first character is 0 gives digital device 0, as an empty one does; with a sound manager, SoundCatalog_ShiftSongNames (0005435c)(10, option 17 at 000c5117 times 3) after the sound's start; the display from Sim_CreateDisplay (000609bc), its page origins set by -v's 000bd63c (1: one origin (320, 0); 2: one origin (0, 400) after a 320-pixel width; otherwise the base's three) and its first draw page 1 when -v's 000bd63b is 1 and the single-page switch is clear. The rest of the body is not compared here.",
-      "source": "Herculan/docs/es1/simulation/main-loop.md#the-expansions-mission-start"
+      "description": "ES1DBSIM's Sim_StartMission (0005a9dc) in the expansion, compared whole. Differences: a [SoundFX] Driver# whose first character is 0 gives digital device 0, as an empty one does; with a sound manager, SoundCatalog_ShiftSongNames (0005435c)(10, option 17 at 000c5117 times 3) after the sound's start; Widget_LoadStylesAndFonts (0004a438) and the alert panel hooks 0009be6c and 0009be70 = SimInput_PushDisable (0006097c) and SimInput_PopEnable (000609a0) moved to after the display's page origins and draw page; the display from Sim_CreateDisplay (000609bc), its page origins set by -v's 000bd63c (1: one origin (320, 0); 2: one origin (0, 400) after a 320-pixel width; otherwise the base's three) and its first draw page 1 when -v's 000bd63b is 1 and the single-page switch is clear; CockpitView_SetView (00024dc4) with view 1 only when 000bd63c is not 2; Mouse_FitBoundsToDisplay (000531cc) after the closing Sound_Play(0x13).",
+      "source": "Herculan/docs/es1/simulation/main-loop.md#the-expansions-mission-start",
+      "verified": {
+        "bytes": "00061020+3007",
+        "sha1": "d836567faa93",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00061c74",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Sim_Shutdown",
+      "description": "ES1DBSIM's Sim_Shutdown (0005b568) statement for statement in the expansion, calling the expansion's Mission_WriteResults (0001fcf8), its assert at init.cpp line 0x202.",
+      "source": "Herculan/docs/es1/simulation/main-loop.md#the-end--sim_shutdown-0005b568",
+      "verified": {
+        "bytes": "00061c74+290",
+        "sha1": "8dc03f9f6e7e",
+        "scope": "body",
+        "via": "decompile"
+      }
     },
     {
       "address": "00064145",
@@ -1824,6 +1893,36 @@
       "verified": {
         "bytes": "0006efa8+84",
         "sha1": "d690ac1778dd",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000765a8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "MouseDriver_GetBounds",
+      "description": "(mouse, record) in stack order: ES1DBSIM's MouseDriver_GetBounds (0006bdbc) statement for statement, the four dwords +0xe..+0x1a to the record's +0..+0xc and then 0005bbc4(record) where the base calls Mouse_GetSensitivity.",
+      "source": "Herculan/docs/es1/simulation/main-loop.md#the-expansions-mission-start",
+      "verified": {
+        "bytes": "000765a8+52",
+        "sha1": "97142f9fbb2d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000765dc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "MouseDriver_SetBounds",
+      "description": "(mouse, record) in stack order: ES1DBSIM's MouseDriver_SetBounds (0006bdf0) statement for statement, the record's four dwords to +0xe..+0x1a, its dword +0x10 to +0x1e and its bytes +0x14 and +0x15 to +0x22 and +0x23, then 0005bb7e(record) where the base calls Mouse_SetLimitsAndSensitivity.",
+      "source": "Herculan/docs/es1/simulation/main-loop.md#the-expansions-mission-start",
+      "verified": {
+        "bytes": "000765dc+40",
+        "sha1": "94965aede276",
         "scope": "body",
         "via": "decompile"
       }
