@@ -44,6 +44,14 @@ public sealed class Es1ShellSound {
 	/// <summary>The memory limit <c>ShellSound_Init</c> sets.</summary>
 	public const uint MemoryLimit = 200_000;
 
+	/// <summary>The memory limit the expansion's <c>ShellSound_Init</c> (<c>ES1XGO 00041490</c>) sets, −1, which the unsigned
+	/// comparison of <see cref="Es1SoundObject.LoadSample"/> never passes.</summary>
+	public const uint ExpansionMemoryLimit = 0xffffffff;
+
+	/// <summary>The click's priority: 0 in the base game's <c>ShellSound_Init</c>, so it is never unloaded to make room,
+	/// and 1 in the expansion's.</summary>
+	private const byte ButtonPriority = 0, ExpansionButtonPriority = 1;
+
 	/// <summary>The click's name index, <c>res32\button.sfx</c>.</summary>
 	public const short ButtonIndex = 9;
 
@@ -85,8 +93,11 @@ public sealed class Es1ShellSound {
 	/// not read, <see cref="MasterVolume"/>, <see cref="MemoryLimit"/>, <see cref="Names"/>, and the click made with
 	/// <see cref="Es1SoundManager.CreateObject"/>(2, 0, <see cref="ButtonIndex"/>) and loaded. It sets no hearing range.
 	/// A click not made is not loaded, an engine guard where retail loads through a null object.
-	/// <para>The expansion's names are <see cref="ExpansionNames"/>; its other differences are unported
-	/// (docs/es1/shell/sound.md#the-expansions-manager).</para>
+	/// <para>The expansion's (<c>ES1XGO 00041490</c>, docs/es1/shell/sound.md#the-expansions-manager) sets
+	/// <see cref="ExpansionMemoryLimit"/>, gives <see cref="ExpansionNames"/>, and makes the click with priority 1 and does
+	/// not load it, so its first play loads it. Its banks' folder argument is <see cref="Es1SoundManager.LoadDrivers"/>'s
+	/// own. The expansion's recompiled manager keeps a name's data loaded after its last object goes, which only an
+	/// unload to make room would act on; with no limit there is none, so the simulator's manager stands in for it.</para>
 	/// </summary>
 	/// <param name="installRoot">The install, whose <c>resource.cfg</c> is read.</param>
 	/// <param name="debugMode"><c>Shell_DebugMode</c>, <c>-X</c>.</param>
@@ -116,10 +127,12 @@ public sealed class Es1ShellSound {
 		Manager = manager;
 		manager.LoadDrivers();
 		manager.SetMasterVolume(MasterVolume);
-		manager.SetMemoryLimit(MemoryLimit);
+		manager.SetMemoryLimit(expansion ? ExpansionMemoryLimit : MemoryLimit);
 		manager.SetSampleNames(expansion ? ExpansionNames : Names);
-		ButtonSound = manager.CreateObject(2, 0, ButtonIndex);
-		ButtonSound?.LoadSample();
+		ButtonSound = manager.CreateObject(2, expansion ? ExpansionButtonPriority : ButtonPriority, ButtonIndex);
+		if (!expansion) {
+			ButtonSound?.LoadSample();
+		}
 	}
 
 	/// <summary>

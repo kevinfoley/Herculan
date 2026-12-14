@@ -35,9 +35,9 @@ A 0 dword at `ES1GO 00082910` ends the table. `SHELL0.VOL` holds all 20 files, t
 The expansion's `ShellSound_Init` (`ES1XGO 00041490`) reads `resource.cfg` and makes the manager as the base's does, with four differences:
 
 - it calls `SoundManager_LoadDrivers` (`ES1XGO 0003dd6c`) with a second argument, the string `sos\` at `ES1XGO 0007a87b`: the folder the expansion's `SoundManager_LoadBanks` (`ES1XGO 0003e4d0`) puts before `melodic.bnk`, `drum.bnk` and `drum32.dig`, and the path both HMI start calls are given, where the base's functions hold `sos\` themselves ([the driver](../sound/sound-drivers.md#the-driver)), so the same files are read. That `SoundManager_LoadDrivers` differs from the base's in two more ways: with the `[Music]` device `0xa008`, the AWE 32 ([the devices](../sound/song-player.md#the-devices)), it loads neither the melodic nor the drum bank into it, and the text it formats when that device fails to open, `SoundManager::loadDrivers: driver x%04X port x%03X %s`, adds the device and the port;
-- it sets the memory limit to −1 (`SoundManager_SetMemoryLimit`, `ES1XGO 0003eedc`);
+- it sets the memory limit to −1 (`SoundManager_SetMemoryLimit`, `ES1XGO 0003eedc`), which `SoundObject_LoadSample`'s unsigned comparison never passes, so nothing is unloaded to make room ([the expansion's shell copy](../sound/sound-manager.md#the-expansions-shell-copy));
 - it gives the manager the 22 names at `ES1XGO 0007a758`, ended by a 0 dword at `0007a7b0`: the base's 20, then 20 `res32\echo.hmp` and 21 `res32\tau.hmp`, the songs of battle set 1's first two campaigns' opening lines ([the kinds](message-box.md#the-kinds)), both in `PSHELL2.VOL`;
-- it makes the click with `SoundManager_CreateObject`(manager, 2, 1, 9), into `ES1XGO 00077c38`, and does not load it ([Open](#open)).
+- it makes the click with `SoundManager_CreateObject`(manager, 2, 1, 9), priority 1, into `ES1XGO 00077c38`, and does not load it. It is played through its slot `+0x10`, at `0001d071` and `0001d96f` in the twins of `MTButton_Draw` and `MTBmpButton_Draw` and at `000478cc` in `ShellSound_PlayClick`'s, the expansion's `DigiSound_Play` (`ES1XGO 0003f9b0`), which loads the sample before it plays it, so the first click reads `res32\button.sfx` and every later one plays it loaded.
 
 ## The click
 
@@ -46,8 +46,3 @@ The expansion's `ShellSound_Init` (`ES1XGO 00041490`) reads `resource.cfg` and m
 ## The speech archive
 
 `Speech_ArchivePresent` (`ES1GO 000087ce`) returns 1 when `vol\speech.vol`, the `.RAW` lines' archive, opens; `es2_xref` finds its one call, from the shell's `Prefs_Init` (`ES1GO 00008920`), which keeps the answer in `Speech_ArchiveFound` (`ES1GO 0007e09c`) and sets option 2 to 0 when it is 0.
-
-## Open
-
-- **Unported:** [the expansion's manager](#the-expansions-manager) other than its 22 names: the memory limit, the click's priority and its missing load.
-- **Open:** whether the expansion's click, made and not loaded, plays when a button clicks.

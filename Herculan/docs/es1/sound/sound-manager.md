@@ -189,6 +189,16 @@ With the defaults, *s* is 10 and *R* 97, so a placed sound is silent from about 
 
 The functions the sections above give an `ES1GO` address beside their own are copies too. `ES1GO 00043a90`, among the copies where `SoundObject_UpdatePlacement`'s and `SoundManager_SetHearingRange`'s meet, has no `ES1DBSIM` copy: (manager and three more, its arguments removed by this function) it walks the 60 slots testing each object's `+0x15` and does nothing else; `es2_xref` finds no caller. `ES1GO 0004315a` and `0004360e` lie where `SoundManager_UpdateListener`'s and `SoundObject_UpdatePlacement`'s copies would ([Open](#open)).
 
+## The expansion's shell copy
+
+**The expansion's `GO.EXE` keeps a sound's data loaded after its last object goes, and reuses it when another object loads that name.** Its manager is a recompile of `ES1GO`'s, `push ebp` prologues where `ES1GO` has `ENTER`, and pairs with it on decompiles; addresses here are `ES1XGO`'s. Three functions change:
+
+- **`SoundObject_Unload` (`0003f060`)** takes a second argument, a byte: it stops the sound and takes one off the name's reference count as the base's does, but frees the name's data, clears its pointer and takes its size off the bytes loaded only when the byte is set. `SoundObject_Dtor` (`0003efd4`) passes 0, so a destroyed object's data stays, at a reference count of 0; `SoundManager_SetSampleName` (`0003e86c`) and `00041318`, which unloads and destroys the click, pass 1.
+- **`SoundObject_LoadSample` (`0003f0f4`)**, for an object with a name to load and not loaded, first tests the name's data pointer `+0x38e`: with data there it counts a reference, marks the object loaded and returns 1, reading nothing. Otherwise, when the bytes loaded plus the name's size pass the limit (unsigned) and `+0x503` is set, it first walks the 60 names in order, freeing each whose reference count is 0 and whose data is loaded, until the sample fits or the names run out; then it unloads objects as the base's does, through `SoundObject_Unload`(object, 1). It then reads the file as the base's does, adds the size to the bytes loaded, and counts the reference.
+- **`SoundManager_SetSampleName` (`0003e86c`)** unloads each object on the index with `SoundObject_Unload`(object, 1) and clears the index's data pointer without freeing it, as the base's does; a name's new file is therefore always read afresh.
+
+`SoundManager_SetSampleNames` (`0003e758`) and `DigiSound_Play` (`0003f9b0`) hold the base's statements; `DigiSound_Play` loads its sample before it plays, as the base's does ([playing](#playing)). The expansion's shell sets the limit to −1 ([the expansion's manager](../shell/sound.md#the-expansions-manager)), which the unsigned comparison never passes, so neither freeing pass runs there.
+
 ## Open
 
 - **Open:** what the start block's `+0x0c`, the repeat count, and `+0x38`, the `+0x43` slot `+0x20` sets, mean to the mixer; the repeat count's play is [the mixer's](digital-mixer.md#open) item, as is flag `0x4000`. And what `MidiSound_LoopCallback`'s answer and its flags' bit `0x80` mean to the song player.

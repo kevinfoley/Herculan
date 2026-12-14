@@ -2783,7 +2783,7 @@
       "type": "function",
       "confidence": "high",
       "name": "BattleSet_PlayOpening",
-      "description": "(): battle set 1's opening, for any battle set word BattleSet_Selected (0009e5b8) but 0 (nothing for 0). Calls the cursor-hide routine at 0007e708; takes the keyboard (Input_GetKeyboardDevice_Thunk's twin 00026993) off its subscribers 00013214 and 0001322c (Keyboard_RemoveSubscriber's twin 0001f5e6) and the codes 0007a7b4 of 00057a88 (Keyboard_RemoveSubscriberCodes's twin 0001f6e4); fills the full-screen rect 0008d980 (copied by 00029289) in colour 0x1f through Raster_FillFrameRectColours (00045a7c)(0x1f, 0x1f) and again on the page word 00077c08 through Raster_FillFrameRectColoursOnPage (00045aec); plays Anm_Play's twin 00013a04(1, 0xb, 0009e54c); clears the byte 00077c13; gives the sound manager 0007a5e4, when there is one, res32\\text.hmp as song 0xe (SoundManager_SetSampleName's twin 0003e86c) and plays song 0xe (ShellMusic_Play's twin 000201d0); plays intro1.ttm, intro2.ttm and intro3.ttm with Shell_PlayTtm's twin 00038308 for Shell_Language (00077c44) 0, fr_itxt1 to fr_itxt3.ttm for 1 and gr_itxt1 to gr_itxt3.ttm for 2, none for any other; stops the song (ShellMusic_Stop's twin 00020180); with Shell_LowMemory (00077c41) or the byte Shell_PlayIntro (00077c42) set plays fmi_int.ttm (00078418), otherwise flic\\mi_int1.dfl through 0000033c(0x43, 0x29f630, the name) and fmi_int.ttm (00078435) when that answers 0; puts the keyboard's two subscribers back with the words 00076650 and 0007664c (Keyboard_AddSubscriber (0001f597)) and the codes (Keyboard_AddSubscriberCodes (0001f690)); clears the byte 0007838f.",
+      "description": "(): battle set 1's opening, for any battle set word BattleSet_Selected (0009e5b8) but 0 (nothing for 0). Calls the cursor-hide routine at 0007e708; takes the keyboard (Input_GetKeyboardDevice_Thunk's twin 00026993) off its subscribers 00013214 and 0001322c (Keyboard_RemoveSubscriber's twin 0001f5e6) and the codes 0007a7b4 of 00057a88 (Keyboard_RemoveSubscriberCodes's twin 0001f6e4); fills the full-screen rect 0008d980 (copied by 00029289) in colour 0x1f through Raster_FillFrameRectColours (00045a7c)(0x1f, 0x1f) and again on the page word 00077c08 through Raster_FillFrameRectColoursOnPage (00045aec); plays Anm_Play's twin 00013a04(1, 0xb, 0009e54c); clears the byte 00077c13; gives the sound manager 0007a5e4, when there is one, res32\\text.hmp as song 0xe (SoundManager_SetSampleName's twin SoundManager_SetSampleName (0003e86c)) and plays song 0xe (ShellMusic_Play's twin 000201d0); plays intro1.ttm, intro2.ttm and intro3.ttm with Shell_PlayTtm's twin 00038308 for Shell_Language (00077c44) 0, fr_itxt1 to fr_itxt3.ttm for 1 and gr_itxt1 to gr_itxt3.ttm for 2, none for any other; stops the song (ShellMusic_Stop's twin 00020180); with Shell_LowMemory (00077c41) or the byte Shell_PlayIntro (00077c42) set plays fmi_int.ttm (00078418), otherwise flic\\mi_int1.dfl through 0000033c(0x43, 0x29f630, the name) and fmi_int.ttm (00078435) when that answers 0; puts the keyboard's two subscribers back with the words 00076650 and 0007664c (Keyboard_AddSubscriber (0001f597)) and the codes (Keyboard_AddSubscriberCodes (0001f690)); clears the byte 0007838f.",
       "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion; ES1XGO disassembly at 000290bc",
       "verified": {
         "bytes": "000290bc+461",
@@ -3681,6 +3681,78 @@
       }
     },
     {
+      "address": "0003e758",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "SoundManager_SetSampleNames",
+      "description": "(manager, names): ES1GO's SoundManager_SetSampleNames (00042e16), the same statements in different code: keeps the array at +0x508, records each name's size at +0x262 (0 for an empty name) and clears its data pointer +0x38e and reference count +0x352, returns at once when a name fails to open, and sets +0x502 to the count less one.",
+      "source": "Herculan/docs/es1/sound/sound-manager.md#the-expansions-shell-copy; es2_naming.py diff ES1GO 00042e16 ES1XGO 0003e758"
+    },
+    {
+      "address": "0003e86c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "SoundManager_SetSampleName",
+      "description": "(manager, index, name): ES1GO's SoundManager_SetSampleName (00042f39) but that each object on the index is unloaded with SoundObject_Unload (0003f060)(object, 1), which frees the name's data at a reference count of 0. It then clears the index's data pointer +0x38e without freeing it, as the base's does, so the new name's file is read afresh.",
+      "source": "Herculan/docs/es1/sound/sound-manager.md#the-expansions-shell-copy; es2_naming.py diff ES1GO 00042f39 ES1XGO 0003e86c"
+    },
+    {
+      "address": "0003efd4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "SoundObject_Dtor",
+      "description": "(object, flags): ES1GO's SoundObject_Dtor (00043c34) but that it unloads with SoundObject_Unload (0003f060)(object, 0), which leaves the name's data loaded. Returns at once for a null object; stores the base vtable 0007a38e, clears the manager's object slot (+0x14c[+0x08]) and frees the object when bit 0 of flags is set.",
+      "source": "Herculan/docs/es1/sound/sound-manager.md#the-expansions-shell-copy; ES1XGO decompile at 0003efd4",
+      "verified": {
+        "bytes": "0003efd4+71",
+        "sha1": "8708eed51fb3",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003f060",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "SoundObject_Unload",
+      "description": "(object, free): ES1GO's SoundObject_Unload (00043cc5) with a second argument, a byte. Stops the sound through slot +0x14 when slot +0x30 says it plays; when it is loaded, takes one off the name's reference count +0x352, and only when free is set and the count reaches 0 frees the name's data +0x38e, clears that pointer and takes the name's size +0x262 off the bytes loaded +0x4f6; then clears the loaded bit. With free clear the data stays loaded at a count of 0, for SoundObject_LoadSample (0003f0f4) to reuse or free.",
+      "source": "Herculan/docs/es1/sound/sound-manager.md#the-expansions-shell-copy; ES1XGO decompile at 0003f060, diffed against ES1GO 00043cc5",
+      "verified": {
+        "bytes": "0003f060+145",
+        "sha1": "4b6499248ece",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003f0f4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "SoundObject_LoadSample",
+      "description": "(object): ES1GO's SoundObject_LoadSample (00043d8a) with two additions. 0 without a name to load (+0x0d bit 1), 1 when loaded. When the name's data pointer +0x38e is set it counts a reference at +0x352, marks the object loaded and returns 1, reading nothing. Otherwise, when the bytes loaded +0x4f6 plus the name's size pass the limit +0x4fe (unsigned), it returns 0 unless +0x503 is set; it then walks the 60 names in order while the sample does not fit, freeing (Mem_Delete) each name's data whose reference count is 0 and whose pointer is set, taking its size off the bytes loaded; then unloads objects as the base's does, the loaded object of non-zero priority whose slot +0x30 answers 0 with the highest priority at least this object's, larger size breaking a tie, through SoundObject_Unload (0003f060)(object, 1), returning 0 when none qualifies. It allocates the size (Mem_New), reads the object's name through the manager's stream +0x504 (VolRStream_Open, slot +0x1c, VolRStream_Close), stores the data's far pointer at +0x38e, adds the size to the bytes loaded, raises the high-water mark +0x4fa, counts the reference, marks the object loaded and returns 1; a failed allocation, open or read returns 0.",
+      "source": "Herculan/docs/es1/sound/sound-manager.md#the-expansions-shell-copy; ES1XGO decompile at 0003f0f4, diffed against ES1GO 00043d8a",
+      "verified": {
+        "bytes": "0003f0f4+820",
+        "sha1": "cc72e46ee0c0",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003f9b0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "DigiSound_Play",
+      "description": "(object): ES1GO's DigiSound_Play (000446ab), the same statements in different code (its decompile shows the placed sound's flags 0x4300 as a label, and stores -1 at +0x04 on a failed start where the base copies +0x19, also -1): makes room when more than 30 voices are busy, loads the sample with SoundObject_LoadSample (0003f0f4), returning 0 when that fails, and starts it, keeping the voice at +0x19.",
+      "source": "Herculan/docs/es1/sound/sound-manager.md#the-expansions-shell-copy; es2_naming.py diff ES1GO 000446ab ES1XGO 0003f9b0"
+    },
+    {
       "address": "0003fe76",
       "binary": "ES1XGO",
       "type": "function",
@@ -3761,7 +3833,7 @@
       "type": "function",
       "confidence": "high",
       "name": "ShellSound_Init",
-      "description": "(): ES1GO's ShellSound_Init (00046235) with the expansion's globals (the gate byte Shell_DebugMode (00077c40), the manager 0007a5e4, the driver defaults 0007a130 to 0007a144) and these differences: its assert is src\\system.cpp line 0x183; SoundManager_LoadDrivers (0003dd6c) gets a second argument, sos\\ (0007a87b); the memory limit (0003eedc) is -1; SoundManager_SetSampleNames's twin 0003e758 gets the 22 names at ShellSound_Names (0007a758); the click is SoundManager_CreateObject's twin 0003e2e4(manager, 2, 1, 9), into 00077c38, with no load of its sample.",
+      "description": "(): ES1GO's ShellSound_Init (00046235) with the expansion's globals (the gate byte Shell_DebugMode (00077c40), the manager 0007a5e4, the driver defaults 0007a130 to 0007a144) and these differences: its assert is src\\system.cpp line 0x183; SoundManager_LoadDrivers (0003dd6c) gets a second argument, sos\\ (0007a87b); the memory limit (0003eedc) is -1; SoundManager_SetSampleNames's twin SoundManager_SetSampleNames (0003e758) gets the 22 names at ShellSound_Names (0007a758); the click is SoundManager_CreateObject's twin 0003e2e4(manager, 2, 1, 9), into 00077c38, with no load of its sample.",
       "source": "Herculan/docs/es1/shell/sound.md#the-expansions-manager; ES1XGO disassembly at 00041490",
       "verified": {
         "bytes": "00041490+551",
@@ -3776,7 +3848,7 @@
       "type": "function",
       "confidence": "high",
       "name": "ShellMusic_LoadBattleSetSongs",
-      "description": "(): unless the byte Shell_DebugMode (00077c40) is set, gives the sound manager 0007a5e4, when there is one, the songs of the battle set word BattleSet_Selected (0009e5b8) through SoundManager_SetSampleName's twin 0003e86c(manager, index, name): for 0, 3 res32\\shella.hmp, 4 shellb.hmp, 5 shellc.hmp, 6 shella.hmp and 8 win2.hmp; for 1, 3 res32\\bshella.hmp, 4 bshellb.hmp, 5 bshellc.hmp, 6 bshella.hmp and 8 victory2.hmp; for any other word nothing.",
+      "description": "(): unless the byte Shell_DebugMode (00077c40) is set, gives the sound manager 0007a5e4, when there is one, the songs of the battle set word BattleSet_Selected (0009e5b8) through SoundManager_SetSampleName's twin SoundManager_SetSampleName (0003e86c)(manager, index, name): for 0, 3 res32\\shella.hmp, 4 shellb.hmp, 5 shellc.hmp, 6 shella.hmp and 8 win2.hmp; for 1, 3 res32\\bshella.hmp, 4 bshellb.hmp, 5 bshellc.hmp, 6 bshella.hmp and 8 victory2.hmp; for any other word nothing.",
       "source": "Herculan/docs/es1/shell/sound.md#the-expansions-manager; ES1XGO decompile at 000416b8",
       "verified": {
         "bytes": "000416b8+243",
