@@ -576,7 +576,9 @@ public static class Es1MechDamage {
 	/// along the mover's forward axis by the struck one's mass, Q10 by <see cref="CollisionFactor"/>; past
 	/// <see cref="CollisionThreshold"/>, a blast of it at the two positions' midpoint in X and Y, at the lower of their eye
 	/// nodes' (the record's <c>+0xc</c> part) heights in Z, on each machine at <see cref="CollisionRadius"/>
-	/// (<see cref="ApplyExplosiveDamage"/>), the mover first. Retail reads a missing eye node through a null pointer; its
+	/// (<see cref="ApplyExplosiveDamage"/>), the mover first. The expansion's (<c>ES1XDBSIM 00016080</c>) calls each
+	/// machine's slot <c>+0x74</c> instead, <see cref="ApplyExplosiveDamageShielded"/>, so the shields take the bump first
+	/// (docs/es1/simulation/world.md#the-expansions-blasts). Retail reads a missing eye node through a null pointer; its
 	/// height is 0 here, an engine guard.
 	/// </summary>
 	public static void CollisionDamage(Es1Mech mover, Es1Mech struck, Es1SimGlobals globals) {
@@ -595,7 +597,12 @@ public static class Es1MechDamage {
 		int struckEye = struck.AimNodeTransform()?.Z ?? 0;
 		var point = new Vec3i((struck.Position.X + mover.Position.X) >> 1, (struck.Position.Y + mover.Position.Y) >> 1,
 			Math.Min(moverEye, struckEye));
-		ApplyExplosiveDamage(mover, struck, CollisionRadius, point, (short)damage, globals);
-		ApplyExplosiveDamage(struck, mover, CollisionRadius, point, (short)damage, globals);
+		if (globals.Build.IsExpansion) {
+			ApplyExplosiveDamageShielded(mover, struck, CollisionRadius, point, (short)damage, globals);
+			ApplyExplosiveDamageShielded(struck, mover, CollisionRadius, point, (short)damage, globals);
+		} else {
+			ApplyExplosiveDamage(mover, struck, CollisionRadius, point, (short)damage, globals);
+			ApplyExplosiveDamage(struck, mover, CollisionRadius, point, (short)damage, globals);
+		}
 	}
 }

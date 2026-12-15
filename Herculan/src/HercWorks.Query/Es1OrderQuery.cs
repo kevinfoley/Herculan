@@ -15,9 +15,13 @@ namespace HercWorks.Query;
 /// <param name="TargetRow">The row <paramref name="TargetRef"/> names, <c>0x4c</c>.</param>
 /// <param name="TargetRef">The target, <c>0x4e</c>.</param>
 /// <param name="ActionRef">The action ref, <c>0x50</c>.</param>
+/// <param name="ActionVerbs">
+/// The verb (<c>0x08</c>) of each row-7 action carrying <paramref name="ActionRef"/>'s GUID, in row order, which the
+/// expansion's arrival reads (docs/es1/simulation/mission-groups.md#the-expansions-arrivals).
+/// </param>
 internal sealed record Es1GroupOrder(
 	int Index, short Guid, short ConditionRef, string? Condition, short MemberKind, int Members, IReadOnlyList<int> MemberSlots, short Order, short Formation,
-	short SideWord, short TargetRow, short TargetRef, short ActionRef, short WaypointGroupRef) {
+	short SideWord, short TargetRow, short TargetRef, short ActionRef, short WaypointGroupRef, IReadOnlyList<short> ActionVerbs) {
 	public bool PlayerSquad => Index == 0;
 }
 
@@ -44,7 +48,8 @@ internal static class Es1OrderQuery {
 			.Where(m => missions.Count == 0 || missions.Contains(m.Name, StringComparer.OrdinalIgnoreCase))
 			.Select(m => new Es1OrderQueryMission(m.Name, m.OtherLayout, m.File.Groups.Select((g, i) => new Es1GroupOrder(
 				i, g.GUID, g.ConditionRef, Conditions.Describe(m.File, g.ConditionRef), g.MemberKind, g.MemberRefs.Count(r => r != -1),
-				Enumerable.Range(0, g.MemberRefs.Length).Where(slot => g.MemberRefs[slot] != -1).ToList(), g.Word32, g.Word30, g.Word4A, g.Ref4ERow, g.Ref4E, g.ActionRef, g.WaypointGroupRef)).ToList()))
+				Enumerable.Range(0, g.MemberRefs.Length).Where(slot => g.MemberRefs[slot] != -1).ToList(), g.Word32, g.Word30, g.Word4A, g.Ref4ERow, g.Ref4E, g.ActionRef, g.WaypointGroupRef,
+					m.File.Actions.Where(a => g.ActionRef != -1 && a.GUID == g.ActionRef).Select(a => a.Verb).ToList())).ToList()))
 			.ToList();
 
 		var census = searched
@@ -89,7 +94,8 @@ internal static class Es1OrderQuery {
 				}
 
 				if (g.ActionRef != -1) {
-					line.Add($"action {g.ActionRef}");
+					line.Add($"action {g.ActionRef}" + (g.ActionVerbs.Count == 0 ? " (no row 7 record)"
+						: $" (verb{(g.ActionVerbs.Count == 1 ? "" : "s")} {string.Join("/", g.ActionVerbs)})"));
 				}
 
 				if (g.ConditionRef != -1) {

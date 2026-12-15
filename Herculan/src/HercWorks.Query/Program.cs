@@ -36,7 +36,7 @@ internal static class Program {
 		                                   of those named: verb, formation, point, route, subject and the
 		                                   action that ends each. ES1: every row 11 group's order (0x32),
 		                                   formation (0x30), member kind (0x2e), side word, target and
-		                                   action, after a census of the order values
+		                                   action with its verbs, after a census of the order values
 		  conditions [<mission>...]        every row #1 condition, of every mission or of those named:
 		                                   the test, draw or random table, its chain, and what it gates
 		  repeats [<mission>...]           every GUID two or more unconditioned records carry in ES2's

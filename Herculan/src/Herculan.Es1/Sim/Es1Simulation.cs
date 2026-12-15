@@ -155,12 +155,13 @@ public sealed class Es1Simulation {
 			Globals.Clock.SetRecordedTickDelta(block.ReplayTickDelta);
 		}
 
-		// 2. The pools, each walked with Pool_Prev from the end, oldest first, and the groups.
+		// 2. The pools, each walked with Pool_Prev from the end, oldest first, and the groups. The expansion's Sim_MainTick
+		// (ES1XDBSIM 0005f950) walks the drop pods after the four effect pools and the structures last, and brings a waiting group in
+		// through Group_DeploymentCheck (docs/es1/simulation/mission-groups.md#the-expansions-arrivals).
 		if (!Frozen) {
-			// The structures, each through slot +0x1c whatever its group.
-			var structures = Globals.Structures.Live;
-			for (int i = 0; i < structures.Count; i++) {
-				structures[i].Tick(Globals);
+			bool expansion = Globals.Build.IsExpansion;
+			if (!expansion) {
+				TickStructures();
 			}
 
 			// The explosions, the smoke balls, the smoke emitters and the debris, each element whose tick answers non-zero
@@ -169,12 +170,21 @@ public sealed class Es1Simulation {
 			Globals.Smoke.TickBalls(Globals.Clock);
 			Globals.Smoke.TickEmitters(Globals.Clock);
 			Globals.Debris.Tick();
+			if (expansion) {
+				Globals.DropPods.Tick(Globals, ViewChain.Camera.Position);
+			}
+
 			Controls.MissileFlown = false;
 			Globals.Projectiles.Tick(new Projectiles.Es1ProjectileTick(Globals, block, Controls));
+			if (expansion) {
+				TickStructures();
+			}
 
 			foreach (var group in _groups) {
 				if (group.Action == null) {
 					TickMembers(group);
+				} else if (expansion) {
+					Es1Deployment.DeploymentCheck(group, Globals);
 				} else if (group.Action.Activated) {
 					group.Action = null;
 				}
@@ -596,6 +606,14 @@ public sealed class Es1Simulation {
 	/// <c>+0x1f1</c>), edges included. With no cockpit, where retail would read through a null one, never.
 	/// </summary>
 	private bool InsideGunsightGadget(int x, int y) => Cockpit?.GunsightRect.Contains(x, y) == true;
+
+	/// <summary>The structures, each through slot <c>+0x1c</c> whatever its group.</summary>
+	private void TickStructures() {
+		var structures = Globals.Structures.Live;
+		for (int i = 0; i < structures.Count; i++) {
+			structures[i].Tick(Globals);
+		}
+	}
 
 	/// <summary>
 	/// <c>Group_TickMembers</c> (<c>0001cf60</c>): <c>Mech_AiTick</c> on each member

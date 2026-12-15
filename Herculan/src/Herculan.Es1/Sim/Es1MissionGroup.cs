@@ -46,6 +46,12 @@ public sealed class Es1MissionGroup {
 	/// <summary><c>+0x14</c>, the side, the low byte of <c>.MSN</c> <c>0x4a</c>.</summary>
 	public byte Side { get; init; }
 
+	/// <summary>
+	/// The expansion's <c>+0x15</c>, set once <see cref="Es1Deployment.DeploymentCheck"/> has launched the group's drop pod,
+	/// so a group only ever gets one (docs/es1/simulation/mission-groups.md#the-expansions-arrivals).
+	/// </summary>
+	public bool PodLaunched { get; set; }
+
 	/// <summary><c>+0x16</c>, the action that holds the group out of the mission until it fires, or null.</summary>
 	public Es1Action? Action { get; set; }
 

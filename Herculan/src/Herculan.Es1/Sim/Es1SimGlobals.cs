@@ -325,6 +325,12 @@ public sealed class Es1SimGlobals {
 	public Effects.Es1DebrisPool Debris { get; set; } = new();
 
 	/// <summary>
+	/// The expansion's drop pods and their shapes (<see cref="Effects.Es1DropPodPool"/>); an empty pool with no shapes in the
+	/// base game, and until the world's load gives the expansion its own.
+	/// </summary>
+	public Effects.Es1DropPodPool DropPods { get; set; } = new();
+
+	/// <summary>
 	/// The smoke emitters' and balls' pools and the balls' shapes (<see cref="Effects.Es1SmokePool"/>); with no shapes
 	/// until the world's load gives it its own.
 	/// </summary>

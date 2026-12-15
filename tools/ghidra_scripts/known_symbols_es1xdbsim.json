@@ -38,6 +38,21 @@
       }
     },
     {
+      "address": "00003d10",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Structure_GatherWalkCandidates",
+      "description": "(radius, point), callee-cleaned: ES1DBSIM's Structure_GatherWalkCandidates (0000375c) with the type's collision flag at +0x4a for +0x3a: walks 000b61ec from its last node back with FUN_0006b488, gathers each structure whose type (+0x188) has +0x4a 0 into a stack array, and answers FUN_00022e20(count, array, radius, point). es2_xref finds two calls, from Mech_CollisionTest (00016080) and Deployment_PickPointNearPlayer (0001f068).",
+      "source": "ES1XDBSIM decompile at 00003d10; es2_naming.py diff against ES1DBSIM 0000375c",
+      "verified": {
+        "bytes": "00003d10+129",
+        "sha1": "74e962f949b5",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00003f2c",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -213,6 +228,96 @@
       "verified": {
         "bytes": "00007750+164",
         "sha1": "01589b37193f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000078f0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Meteor_LoadResources",
+      "description": "(): ES2's Meteor_LoadResources (DBSIM 00409a34). The drop pod pool 000b6534 = Pool_Init(0, 0x53, 10); Shape_LoadAllRoots(0, 0x140008, the folder name of 'meteor', 000c3cb4) answers the root count; the 'impact' bank from FUN_0005d6b4 is stored at 000c3cb8 and in each root's +0x26.",
+      "source": "Herculan/docs/es1/simulation/mission-groups.md#the-expansions-arrivals; ES1XDBSIM decompile at 000078f0",
+      "verified": {
+        "bytes": "000078f0+131",
+        "sha1": "5807f13988a2",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00007974",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Meteor_Construct",
+      "description": "(pod, group, target): ES2's Meteor_Construct (DBSIM 00409b44) with each field 6 lower. A null pod is taken from 000b6534 (0 when the pool is empty); TSObj_Ctor with root 0; vtable 000973e6. A random heading (000bd66c) and a run-in of 70000 + a draw below 25000 place it that far short of the target along the heading; n = run-in / 2000, height +0x28 = (n*n >> 1) * 50, the velocity (0, 2000, 0) rotated by the heading at +0x3f and Z velocity +0x43 = -height / n; group +0x4f, heading +0xa, the flags +0x45, +0x46 and +0x2c and the counters +0x47 and +0x4b zeroed; root 1's shape instance from FUN_0006aae8 at +0x3b. Answers the pod.",
+      "source": "Herculan/docs/es1/simulation/mission-groups.md#the-expansions-arrivals; ES1XDBSIM decompile at 00007974",
+      "verified": {
+        "bytes": "00007974+411",
+        "sha1": "59a6c2dc3d6c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00007c8c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Meteor_Render",
+      "description": "(pod): ES2's Meteor_Render (DBSIM 00409cd0). While the landed flag +0x45 is clear, FUN_00001854(pod) and slot +0x20 of the shape instance +0x2e; once landed, FUN_00062b98 with the pod's transform (FUN_000016e8(pod +6)) and slot +0x20 of the opening instance +0x3b.",
+      "source": "Herculan/docs/es1/simulation/mission-groups.md#the-expansions-arrivals; ES1XDBSIM decompile at 00007c8c",
+      "verified": {
+        "bytes": "00007c8c+67",
+        "sha1": "03b8880a752c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00007cd0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Meteor_Tick",
+      "description": "(pod): ES2's Meteor_Tick (DBSIM 00409d2c) with each field 6 lower, but the fall ends below Z 0 with no terrain query. Falling (+0x45 clear): the position +0x20 plus the velocity +0x3f; the pitch +6 = Math_Atan2Bam (000648bc)(2000, the Z velocity +0x43); Sound_PlayAt (00053e7c)(the dword ViewObjectPtr (000bd5ee), 0x2f) once below 50000, latched by +0x4b; below 0, Z 0, +0x45 set, the pitch and +0x2c cleared, Sound_PlayAt(ViewObjectPtr (000bd5ee), 0x30) and Damage_ExplosiveBlastSweep (00021dd0)(0, 10000, 3000, the position), setting +0x46 when it answers non-zero. Landed: the opening time +0x47 advances by Math_IntegrateRateOverTick(0x5dc) and drives the instance +0x3b's frame (+0x47 >> 10) until that reaches the frame count; then, with a group at +0x4f, the leader (the group's +0xe [0]) is put at the pod's position and the group's action +0x16 cleared when +0x46 is clear, and a flat shape of root 3 (000c3cae +0xc, vtable FlatObjVtableMeteorCopy (00097466)) is taken from 000b64c4 and put at the position; the instance +0x3b is deleted (slot +0x1c, 3) and it answers 1. Otherwise 0.",
+      "source": "Herculan/docs/es1/simulation/mission-groups.md#the-expansions-arrivals; ES1XDBSIM decompile at 00007cd0",
+      "verified": {
+        "bytes": "00007cd0+538",
+        "sha1": "0a2d1d482cfe",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00007eec",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "FlatObj_DrawMeteorCopy",
+      "description": "(mark), callee-cleaned, slot +4 of FlatObjVtableMeteorCopy (00097466) by its padding 00007eea: meteor.cpp's copy of ES1DBSIM's FlatObj_DrawMechCopy (00011988): the Z dword +0x28 set to 0, FUN_00001854(mark), and the shape instance +0x2e drawn through its slot +0x20.",
+      "source": "ES1XDBSIM decompile at 00007eec; vtable dword read at 00097466",
+      "verified": {
+        "bytes": "00007eec+45",
+        "sha1": "d919c5556dbc",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00007f1c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "FlatObj_DtorMeteorCopy",
+      "description": "(mark, flags), callee-cleaned, slot +0xc of FlatObjVtableMeteorCopy (00097466) by its padding 00007f19: meteor.cpp's copy of ES1DBSIM's FlatObj_DtorMechCopy (000119b8): with the mark non-null stores FlatObjVtableMeteorCopy (00097466) and 00097406 at +2, destroys the shape instance +0x2e through its slot +0x1c with 3 when there is one, stores 00097426 and 00097446, and on flags bit 0 queues the mark on g_FlatObjDeleteQueue (000b64c8).",
+      "source": "ES1XDBSIM decompile at 00007f1c",
+      "verified": {
+        "bytes": "00007f1c+84",
+        "sha1": "2b92af3ec8b1",
         "scope": "body",
         "via": "decompile"
       }
@@ -782,6 +887,36 @@
       }
     },
     {
+      "address": "00016080",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_CollisionTest",
+      "description": "(machine): ES1DBSIM's Mech_CollisionTest (00014174) over the expansion's live object list (000c3efa, count 000c3f00), the collision damage going to each machine through its slot +0x74 (for a HERC Mech_ApplyExplosiveDamage (00015898), shields first) where the base calls Mech_ApplyExplosiveDamage directly; the structure and zone tests after it, Structure_GatherWalkCandidates and Zone_WalkCollisionTest, as the base's.",
+      "source": "Herculan/docs/es1/simulation/world.md#the-expansions-blasts; es2_naming.py diff ES1DBSIM 00014174 ES1XDBSIM 00016080",
+      "verified": {
+        "bytes": "00016080+880",
+        "sha1": "2ce84698cf66",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001a31c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_BehaviourRamTick",
+      "description": "(machine): ES1DBSIM's Mech_BehaviourRamTick (00018278) with the expansion's Damage_ExplosiveBlastSweep (00021dd0)(0, 2000, 3000, the machine's +0x20) and each component's 32000 written through the machine's slot +0x78 (for a HERC Mech_ComponentDamageWrite (00015084)). Its first three callees are ES1DBSIM's Mech_IntegrateMotion, Mech_PlaceLegsOnGround and Mech_CollisionTest (00016080). Returns 1.",
+      "source": "Herculan/docs/es1/simulation/world.md#the-expansions-blasts; es2_naming.py diff ES1DBSIM 00018278 ES1XDBSIM 0001a31c",
+      "verified": {
+        "bytes": "0001a31c+157",
+        "sha1": "3a54350e2404",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0001ba20",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -917,6 +1052,36 @@
       }
     },
     {
+      "address": "0001f068",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Deployment_PickPointNearPlayer",
+      "description": "(avoidDeployed, bearing, distance, out), callee-cleaned: ES2's Deployment_PickPointNearPlayer (DBSIM 0042354c) on ES1's fields, with the zone's shapes in place of the ground test. out's Z is zeroed; the rotation is FUN_0006b904(the bearing + LocalPlayerMech (000bd5ea)'s heading +0xa); each try rotates (0, distance, 0) by it with FUN_0006b89c into out, adds LocalPlayerMech's position +0x20, +0x24, +0x28, and then adds 2000 to the distance. A point fails when, with avoidDeployed set, a live object (000c3efa, count 000c3f00, walked in order and stopped at a null entry or the first failure) whose group +0x3f's action +0x16 is clear and whose slot +0x60 radius is non-zero lies nearer than that radius + 5000 by FUN_0006b688; else when Structure_GatherWalkCandidates (00003d10)(5000, out) answers non-zero; else when Zone_WalkCollisionTest (00022f24)(5000, out) does. The loop has no bound. Group_DeploymentCheck (0001f1f8) passes 0 for a pod and 1 for the walk-on verbs.",
+      "source": "Herculan/docs/es1/simulation/mission-groups.md#the-expansions-arrivals; ES1XDBSIM decompile and disassembly at 0001f068",
+      "verified": {
+        "bytes": "0001f068+397",
+        "sha1": "5e62cf1db25a",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "0001f1f8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Group_DeploymentCheck",
+      "description": "(group): ES2's Group_DeploymentCheck (DBSIM 004236c4) on ES1's fields. Nothing until the action +0x16's +0xa is set. Verbs (+2) 2 and 3: once, latched by +0x15, Deployment_PickPointNearPlayer(0, 0x4000 - (rand & 0x7fff) or 0x1000 - (rand & 0x1fff), 100000, point) and Meteor_Construct (00007974)(0, group, point). Verbs 4 and 5: Deployment_PickPointNearPlayer(1, bearing, distance, point) with 0x1000 - (rand & 0x1fff) - 0x8000 at 70000 or 0x2000 - (rand & 0x3fff) at 100000; the leader (+0xe [0]) put at the point, heading the bearing - 0x8000, +0x2c cleared; each other member of the count +0x12 its slot +0x7c(member, a copy of the point) and put there. Every verb but 2 and 3 then clears the action.",
+      "source": "Herculan/docs/es1/simulation/mission-groups.md#the-expansions-arrivals; ES1XDBSIM decompile at 0001f1f8",
+      "verified": {
+        "bytes": "0001f1f8+472",
+        "sha1": "2c931eb3e34d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0001f8f8",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -997,7 +1162,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Damage_ExplosiveBlastSweep",
-      "description": "(attacker, damage, radius, point) in stack order, callee-cleaned: ES2's sweep (00426a20) without the excluded object, where the base game's (ES1DBSIM 0001f75c) walks the mech pool. It walks the live object list (000c3efa, count 000c3f00) in order, skips an object whose group (+0x3f) has +0x16 set, and calls slot +0x74 (attacker, radius, point, damage) of each whose Math_DistanceBetweenPoints (0006b688) from the point less its slot +0x60 body radius is under the radius. Answers 1 when any was called. es2_xref finds calls from 00007cd0, Bullet_TickUpdate (00009360) and 0001a31c.",
+      "description": "(attacker, damage, radius, point) in stack order, callee-cleaned: ES2's sweep (00426a20) without the excluded object, where the base game's (ES1DBSIM 0001f75c) walks the mech pool. It walks the live object list (000c3efa, count 000c3f00) in order, skips an object whose group (+0x3f) has +0x16 set, and calls slot +0x74 (attacker, radius, point, damage) of each whose Math_DistanceBetweenPoints (0006b688) from the point less its slot +0x60 body radius is under the radius. Answers 1 when any was called. es2_xref finds calls from Meteor_Tick (00007cd0), Bullet_TickUpdate (00009360) and Mech_BehaviourRamTick (0001a31c).",
       "source": "ES1XDBSIM decompile at 00021dd0; es2_naming.py diff against ES1DBSIM 0001f75c; es2_xref.py --binary ES1XDBSIM",
       "verified": {
         "bytes": "00021dd0+199",
@@ -1017,6 +1182,21 @@
       "verified": {
         "bytes": "00021edc+50",
         "sha1": "36c9595abfb0",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00022f24",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Zone_WalkCollisionTest",
+      "description": "(radius, point), callee-cleaned: ES1DBSIM's Zone_WalkCollisionTest (00020860): FUN_00022e20(the zone shape count 000c40d0, the zone shapes 000c40cc, radius, point). es2_xref finds two calls, from Mech_CollisionTest (00016080) and Deployment_PickPointNearPlayer (0001f068).",
+      "source": "ES1XDBSIM decompile at 00022f24",
+      "verified": {
+        "bytes": "00022f24+30",
+        "sha1": "fb0896c1d29d",
         "scope": "body",
         "via": "decompile"
       }
@@ -1514,6 +1694,21 @@
       }
     },
     {
+      "address": "0005f950",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Sim_MainTick",
+      "description": "(): the expansion's twin of ES1DBSIM's Sim_MainTick (00059700). Unless 000bd5f6 is set, five pools are walked from the start with FUN_0006b488, an element whose tick answers non-zero destroyed through slot +0xc with 3: 000b6308 by FUN_000067c4, g_SmokeBallPool (000b63e8) by FUN_00007394, 000b6454 by FUN_00007580, 000b6378 by FUN_00006f10, and the drop pods (000b6534) by Meteor_Tick (00007cd0); then 000bd62a is cleared, 000b65a4's elements run slot +0x18 with the same destroy, 000b61ec's run slot +0x1c, and each group of 000c3fbe (count 000c3fc2, 0x28 bytes each) runs FUN_0001f590 with no action at +0x16, otherwise Group_DeploymentCheck (0001f1f8). Then 000bd600, when set, is cleared and sets 000bd5f6; FUN_00060450(FUN_00051f84's block) answering non-zero answers true; otherwise FUN_00021f10(LocalPlayerMech (000bd5ea)) and FUN_0005ea18, and unless 000bd5f6 is set FUN_0000fc8c and FUN_00016e98 on each element of 000b6b7c whose group's +0x16 is 0 and whose +0x93 is clear; then FUN_00010ea0(LocalPlayerMech): negative answers false; 2 runs FUN_0005e4d0 and answers true; any other builds FUN_0004b578(0, 0, 1, the status, 0x12 for 3 when FUN_0001fb00 on the player's group leaves +0x93 set), runs its slot +0xc and answers whether that equals the status's int16 of 0009e538.",
+      "source": "Herculan/docs/es1/simulation/mission-groups.md#the-expansions-arrivals; ES1XDBSIM decompile at 0005f950",
+      "verified": {
+        "bytes": "0005f950+990",
+        "sha1": "0c46e1a0b08a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0005fdcc",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -1592,6 +1787,21 @@
         "sha1": "2069b851281e",
         "scope": "body",
         "via": "both"
+      }
+    },
+    {
+      "address": "000648bc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Math_Atan2Bam",
+      "description": "(x, y), C convention: ES1DBSIM's Math_Atan2Bam (000734a0), identical after normalisation.",
+      "source": "es2_naming.py diff against ES1DBSIM 000734a0",
+      "verified": {
+        "bytes": "000648bc+148",
+        "sha1": "56e55a0f0790",
+        "scope": "body",
+        "via": "decompile"
       }
     },
     {
@@ -1889,6 +2099,21 @@
       }
     },
     {
+      "address": "0006c34c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Math_Rotate2DPointShort",
+      "description": "(point, matrix, out), C convention: an {int16 x, int16 y} point through a 2x2 Q14 int16 matrix into int16s: out.x = (x * m0 + y * m2 + 0x2000) >> 14, out.y = (x * m1 + y * m3 + 0x2000) >> 14, in 32 bits; answers out. Meteor_Construct (00007974) turns the pod's velocity with it.",
+      "source": "ES1XDBSIM decompile at 0006c34c",
+      "verified": {
+        "bytes": "0006c34c+89",
+        "sha1": "eba5138b9014",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0006c854",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -2172,6 +2397,15 @@
       "name": "Smoke_PuffCountByKind",
       "description": "int16[3]: 200, 500 and 1000, the number of balls a smoke emitter of kind 0, 1 and 2 puffs, which Smoke_Construct (00007444) stores at +0x1e. ES2's table at DBSIM 00497eec holds the same. ES1DBSIM's Smoke_PuffCountByKind is at 00090964.",
       "source": "Herculan/docs/es1/simulation/destruction-effects.md#the-emitter--smoke_construct-000069ec"
+    },
+    {
+      "address": "00097466",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "FlatObjVtableMeteorCopy",
+      "description": "meteor.cpp's copy of the ground shape's vtable, which Meteor_Tick (00007cd0) stores on the mark a landed pod leaves: slot +4 FlatObj_DrawMeteorCopy (00007eec), +0xc FlatObj_DtorMeteorCopy (00007f1c).",
+      "source": "ES1XDBSIM image dwords at 00097466; Meteor_Tick decompile"
     },
     {
       "address": "000975ba",
@@ -3972,6 +4206,24 @@
       "name": "DmpFile",
       "description": "FILE *: the .dmp file -d opens. ES1DBSIM's DmpFile is at 000b5b7e.",
       "source": "Herculan/docs/es1/simulation/main-loop.md#globals; ES1DBSIM disassembly"
+    },
+    {
+      "address": "000bd5ea",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "LocalPlayerMech",
+      "description": "ES1DBSIM's LocalPlayerMech (000b5b86): the player's machine, whose position and heading Deployment_PickPointNearPlayer (0001f068) offsets from.",
+      "source": "ES1XDBSIM decompile at 0001f068; the base game's layout of 000b5b86 and 000b5b8a"
+    },
+    {
+      "address": "000bd5ee",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "ViewObjectPtr",
+      "description": "ES1DBSIM's ViewObjectPtr (000b5b8a), the main camera, 4 bytes after LocalPlayerMech (000bd5ea) as in the base game. Meteor_Tick (00007cd0) passes it as the point of Sound_PlayAt, and a TSContext holds its position at +0, so both pod sounds play at the camera, as in ES2.",
+      "source": "ES1XDBSIM disassembly at 00007e6c and 00007ea3; docs/es1/formats/compiler.md#object-layout"
     },
     {
       "address": "000bd61c",

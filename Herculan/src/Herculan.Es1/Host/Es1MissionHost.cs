@@ -460,6 +460,8 @@ public static class Es1MissionHost {
 			disposables.Add(explosionDraw);
 			var debrisDraw = new Es1DebrisDraw(gl, scene, world.Globals.Debris, models);
 			disposables.Add(debrisDraw);
+			var dropPodDraw = new Es1DropPodDraw(gl, scene, world.Globals.DropPods, world.Globals.FlatObjects, billboardPalette);
+			disposables.Add(dropPodDraw);
 			var smokeDraw = new Es1SmokeDraw(gl, content, scene, world.Globals.Smoke, billboardPalette);
 			disposables.Add(smokeDraw);
 			var flyerDraw = new Es1FlyerDraw(gl, scene, world.Globals.Flyers.Live, detail);
@@ -467,7 +469,7 @@ public static class Es1MissionHost {
 			var structureDraw = new Es1BaseDraw(gl, scene, world.Globals.Structures.Live, world.Globals.Structures.Types, detail);
 			disposables.Add(structureDraw);
 			draw = new Es1WorldDraw(gl, scene, world, models, detail, disposables, projectileDraw, explosionDraw, debrisDraw,
-				smokeDraw, flyerDraw, structureDraw);
+				smokeDraw, flyerDraw, structureDraw, dropPodDraw);
 			if (manager != null && chain != null) {
 				presenter = new Es1ScreenPresenter(gl, manager.Display, manager);
 				disposables.Add(presenter);

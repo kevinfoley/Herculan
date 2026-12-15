@@ -43,9 +43,11 @@ public sealed class Es1WorldDraw {
 	/// <param name="smoke">The smoke balls' draw; with none no ball is drawn.</param>
 	/// <param name="flyers">The flyers' draw; with none no flyer is drawn.</param>
 	/// <param name="structures">The structures' draw; with none no structure is drawn.</param>
+	/// <param name="dropPods">The expansion's drop pods' draw; with none no pod or mark is drawn.</param>
 	public Es1WorldDraw(GL gl, Es1ZoneScene scene, Es1World world, Es1MechModels models, Es1AppliedDetail detail,
 			ICollection<IDisposable> owned, Es1ProjectileDraw? projectiles = null, Es1ExplosionDraw? explosions = null,
-			Es1DebrisDraw? debris = null, Es1SmokeDraw? smoke = null, Es1FlyerDraw? flyers = null, Es1BaseDraw? structures = null) {
+			Es1DebrisDraw? debris = null, Es1SmokeDraw? smoke = null, Es1FlyerDraw? flyers = null, Es1BaseDraw? structures = null,
+			Es1DropPodDraw? dropPods = null) {
 		_scene = scene;
 		_detail = detail;
 		Flyers = flyers;
@@ -53,6 +55,7 @@ public sealed class Es1WorldDraw {
 		Projectiles = projectiles;
 		Explosions = explosions;
 		Debris = debris;
+		DropPods = dropPods;
 		Smoke = smoke;
 
 		var meshes = new Dictionary<int, GpuMesh>();
@@ -90,8 +93,9 @@ public sealed class Es1WorldDraw {
 		}
 	}
 
-	/// <summary>The shadows' items and the impact effects' ground shapes, drawn first.</summary>
-	public IEnumerable<SceneItem> Shadows => _shadowItems.Select(entry => entry.Item).Concat(Explosions?.GroundItems ?? []);
+	/// <summary>The shadows' items, the impact effects' ground shapes and the drop pods' marks, drawn first.</summary>
+	public IEnumerable<SceneItem> Shadows => _shadowItems.Select(entry => entry.Item).Concat(Explosions?.GroundItems ?? [])
+		.Concat(DropPods?.GroundItems ?? []);
 
 	/// <summary>
 	/// The zone shapes as <see cref="View.Es1RectScene.FlatZoneShapes"/> draws them, apart from the frame's own items:
@@ -121,13 +125,19 @@ public sealed class Es1WorldDraw {
 	/// <summary>The debris' draw, whose items <see cref="Objects"/> lists after the impact effects'; null for none.</summary>
 	public Es1DebrisDraw? Debris { get; }
 
+	/// <summary>
+	/// The expansion's drop pods' draw, whose items <see cref="Objects"/> lists after the debris'; null for none. Where retail's
+	/// object list takes the pods is docs/es1/simulation/mission-groups.md#open.
+	/// </summary>
+	public Es1DropPodDraw? DropPods { get; }
+
 	/// <summary>The smoke balls' draw, whose items <see cref="Objects"/> ends with; null for none.</summary>
 	public Es1SmokeDraw? Smoke { get; }
 
 	/// <summary>The zone shapes', the HERCs', the flyers', the structures', the projectiles', the impact effects', the debris' and the smoke balls' items, in <c>ObjList_RebuildFrame</c>'s order.</summary>
 	public IEnumerable<SceneItem> Objects => _zoneItems.Select(entry => entry.Item).Concat(_mechs.SelectMany(m => m.Items))
 		.Concat(Flyers?.Items ?? []).Concat(Structures?.Items ?? []).Concat(Projectiles?.Items ?? [])
-		.Concat(Explosions?.Items ?? []).Concat(Debris?.Items ?? []).Concat(Smoke?.Items ?? []);
+		.Concat(Explosions?.Items ?? []).Concat(Debris?.Items ?? []).Concat(DropPods?.Items ?? []).Concat(Smoke?.Items ?? []);
 
 	/// <summary>The gun rounds', the impact effects' and the smoke balls' billboards, drawn after <see cref="Objects"/>.</summary>
 	public IReadOnlyList<SpriteBatch> Sprites => [.. Projectiles?.Sprites ?? [], .. Explosions?.Sprites ?? [], .. Smoke?.Sprites ?? []];
@@ -188,6 +198,7 @@ public sealed class Es1WorldDraw {
 		Projectiles?.Update(camera, focalShift, flat);
 		Explosions?.Update(camera, focalShift, flat);
 		Debris?.Update(camera, focalShift, flat);
+		DropPods?.Update(camera, flat);
 		Smoke?.Update(camera, focalShift, flat);
 
 		foreach (var (item, shadow) in _shadowItems) {

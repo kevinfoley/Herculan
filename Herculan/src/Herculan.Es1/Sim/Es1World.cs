@@ -99,6 +99,11 @@ public sealed class Es1World {
 		// docs/es1/simulation/destruction-effects.md#resources--smoke_loadresources-000066ec).
 		world.Globals.Debris = Effects.Es1DebrisPool.Load(content);
 		world.Globals.Smoke = Effects.Es1SmokePool.Load(content);
+		// The expansion's Meteor_LoadResources (docs/es1/simulation/mission-groups.md#the-expansions-arrivals).
+		if (build.IsExpansion) {
+			world.Globals.DropPods = Effects.Es1DropPodPool.Load(content);
+		}
+
 		world.Globals.HeaderWord3 = script.Header[3];
 		world.Globals.MissionBox = script.Box;
 		world.Globals.MissionModeFlag = script.Header[2];

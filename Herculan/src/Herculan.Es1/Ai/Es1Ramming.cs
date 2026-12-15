@@ -91,13 +91,21 @@ public static class Es1Ramming {
 	/// <see cref="BlastRadius"/>, its position), which spares no machine in range, this one included, then
 	/// <see cref="Es1MechDamage.ComponentDamageWrite"/>(machine, machine, <see cref="ComponentDamage"/>, <i>i</i>) for each
 	/// component <i>i</i> whose occupancy flag is set as the loop reaches it. Unlike the walking move it keeps a refused
-	/// step. It answers 1.
+	/// step. It answers 1. The expansion's (<c>ES1XDBSIM 0001a31c</c>) detonates through
+	/// <see cref="Es1MechDamage.ExplosiveBlastSweepExpansion"/> with no attacker and writes each component through the
+	/// machine's slot <c>+0x78</c>, which for a HERC is the same damage write
+	/// (docs/es1/simulation/world.md#the-expansions-blasts).
 	/// </summary>
 	public static short RamTick(Es1Mech mech, Es1SimGlobals globals) {
 		mech.Locomotion.IntegrateMotion(globals.Clock);
 		Es1Footfalls.PlaceLegsOnGround(mech, globals.Sound);
 		if ((short)Es1MechMovement.CollisionTest(mech, globals) != 0 || mech.RanInto) {
-			Es1MechDamage.ExplosiveBlastSweep(BlastDamage, BlastRadius, mech.Position, globals);
+			if (globals.Build.IsExpansion) {
+				Es1MechDamage.ExplosiveBlastSweepExpansion(null, BlastDamage, BlastRadius, mech.Position, globals);
+			} else {
+				Es1MechDamage.ExplosiveBlastSweep(BlastDamage, BlastRadius, mech.Position, globals);
+			}
+
 			// Every HERC is built with its damage header; one without is taken as having no component, an engine guard.
 			if (mech.Damage is { } header) {
 				for (short component = 0; component < Es1DamageHeader.ComponentCount; component++) {
