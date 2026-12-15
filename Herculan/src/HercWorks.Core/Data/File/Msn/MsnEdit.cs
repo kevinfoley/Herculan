@@ -141,6 +141,10 @@ public sealed class MsnField {
 	public static MsnField MechRadar { get; } = new(12, MechRosterEntry144.AiRadarActiveWord,
 		record => ((MechRosterEntry144)record).AiRadarActive, (record, value) => ((MechRosterEntry144)record).AiRadarActive = value);
 
+	/// <summary>A mech's AI cruise speed, row 12's <see cref="MechRosterEntry144.AiCruiseSpeed"/>.</summary>
+	public static MsnField MechCruiseSpeed { get; } = new(12, MechRosterEntry144.AiCruiseSpeedWord,
+		record => ((MechRosterEntry144)record).AiCruiseSpeed, (record, value) => ((MechRosterEntry144)record).AiCruiseSpeed = value);
+
 	/// <summary>A weapon slot of a mech's fit, row 12's <see cref="MechRosterEntry144.WeaponRefs"/>.</summary>
 	/// <param name="slot">The weapon slot.</param>
 	public static MsnField MechWeapon(int slot) => new(12, MechRosterEntry144.WeaponRefsWord + slot,

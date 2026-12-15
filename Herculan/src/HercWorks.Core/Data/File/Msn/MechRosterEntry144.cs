@@ -35,6 +35,7 @@ public class MechRosterEntry144 : MapObject {
 	/// retail records, means the AI's own default. See <c>docs/retail/simulation/ai-navigation.md</c>.
 	/// </summary>
 	public short AiCruiseSpeed { get; set; }
+	public const int AiCruiseSpeedWord = 0x0A / 2;
 
 	/// <summary>0x0C-0x2F — 18 shorts, 0 in every retail record.</summary>
 	public short[] DeadZone { get; set; } = new short[18];

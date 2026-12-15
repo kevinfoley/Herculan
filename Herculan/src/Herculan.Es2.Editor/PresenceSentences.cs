@@ -90,7 +90,7 @@ internal static class PresenceSentences {
 		RecordAspect.Weapons => ("weapons", true),
 		RecordAspect.Guidance => ("missile guidance", false),
 		RecordAspect.Radar => ("radar setting", false),
-		RecordAspect.Speed => ("speed", false),
+		RecordAspect.Speed => ("cruise speed", false),
 		RecordAspect.Position => ("position", false),
 		RecordAspect.Heading => ("heading", false),
 		RecordAspect.StartingCondition => ("starting condition", false),

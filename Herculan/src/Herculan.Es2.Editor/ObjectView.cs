@@ -20,7 +20,8 @@ namespace Herculan.Es2.Editor;
 /// team; outside the squad its loadout or type, fixed or random (<see cref="LoadoutView"/>); its position as fields that move it,
 /// except in a group that arrives by drop pod or on foot (<see cref="PlannedGroup.OffScene"/>), and its heading, set for a
 /// structure or ground vehicle (<see cref="HeadingField"/>); a herc's, structure's or ground vehicle's starting condition
-/// (<see cref="StartingConditionField"/>) and a herc's radar setting (<see cref="RadarSettingField"/>), or for a machine of the
+/// (<see cref="StartingConditionField"/>) and a herc's radar setting (<see cref="RadarSettingField"/>) and cruise speed
+/// (<see cref="CruiseSpeedField"/>), or for a machine of the
 /// player's squad which Herc it is (<see cref="SquadMachinePanel"/>); the two triggers it activates; the campaign variables it
 /// sets when put out of action; the win and lose conditions about it; Delete, or what refuses it; and, collapsed under Advanced,
 /// its type number, model, triangle and texture counts and hit radius.
@@ -41,6 +42,7 @@ internal sealed class ObjectView {
 	private readonly RelatedObjectives _objectives;
 	private readonly StartingConditionField _condition;
 	private readonly RadarSettingField _radar;
+	private readonly CruiseSpeedField _cruise;
 	private readonly HeadingField _heading;
 
 	// The object's point being typed.
@@ -49,7 +51,7 @@ internal sealed class ObjectView {
 	public ObjectView(MissionIndex index, PanelLinks links, PointMover mover, TeamField team, ObjectDeleter deleter,
 			MemberMover members, SquadMachinePanel machine, LoadoutView loadout, PresentWhenView presentWhen, PresenceEditor presence, RandomTableView tables,
 			ActionEditor actions, RelatedObjectives objectives, StartingConditionField condition, RadarSettingField radar,
-			HeadingField heading) {
+			CruiseSpeedField cruise, HeadingField heading) {
 		_index = index;
 		_links = links;
 		_mover = mover;
@@ -65,6 +67,7 @@ internal sealed class ObjectView {
 		_objectives = objectives;
 		_condition = condition;
 		_radar = radar;
+		_cruise = cruise;
 		_heading = heading;
 	}
 
@@ -106,6 +109,7 @@ internal sealed class ObjectView {
 		if (!planned.Squad) {
 			_condition.Draw(planned.Key);
 			_radar.Draw(planned.Key);
+			_cruise.Draw(planned.Key, sel.Object as Es2.Sim.MechObject, group.Members);
 			if (planned.Kind == MissionUnitKind.Base && _links.Names.Types.IsInvulnerable(planned.TypeIndex)) {
 				EditorText.Note("Can't be destroyed: a structure of its type takes no damage.");
 			}
@@ -278,10 +282,12 @@ internal sealed class ObjectView {
 		OwnAction("When engaged, activates", key, defeated: false, engaged, why,
 			$"A trigger set here activates when it is engaged: its own side spots an enemy within {near} of it (the player's own "
 				+ $"sightings don't count), it and an enemy within {near} each know the other is there, an enemy within {near} hits "
-				+ "it or anything on its side, or an enemy hits it while it is that enemy's selected target. It cannot activate while "
-				+ "the player's ECM jams it.");
+				+ "it or anything on its side, or an enemy hits it while it is that enemy's selected target, from any distance. It "
+				+ "cannot activate while it is the player's selected target and the player's ECM is on. Once destroyed it is no longer "
+				+ $"selected, and it can still activate: when anything on its side spots an enemy within {near} of its wreck, or is hit "
+				+ "by one.");
 		OwnAction("When defeated, activates", key, defeated: true, defeated, why,
-			"A trigger set here activates when it the unit defeated (destroyed, immobilized, or left with no working weapon).");
+			"A trigger set here activates when it is defeated (destroyed, immobilized, or left with no working weapon).");
 		EditorText.Reason(why);
 		EditorText.Reason(_actions.Failure);
 	}

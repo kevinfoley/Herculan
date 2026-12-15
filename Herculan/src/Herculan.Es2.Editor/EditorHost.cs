@@ -1032,6 +1032,7 @@ public sealed class EditorHost {
 		mission.Types.RunRequest();
 		mission.StartingConditions.RunRequest();
 		mission.RadarSettings.RunRequest();
+		mission.CruiseSpeeds.RunRequest();
 		mission.Headings.RunRequest();
 		mission.Pads.RunRequest();
 		mission.Formations.RunRequest();

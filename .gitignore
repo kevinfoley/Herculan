@@ -39,3 +39,4 @@ tools/scripts/__pycache__/
 *.csproj.user
 *.pubxml.user
 Publishing.md
+Temp/

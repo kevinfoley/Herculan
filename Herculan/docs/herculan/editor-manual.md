@@ -30,6 +30,15 @@ A member can instead stand at a **position of its own**, set by moving it. "Retu
 
 A structure group can also lay a **base pad**: a concrete pad painted over the ground tile under the group, with the ground under it levelled. Its structures then stand at a fixed spot in that tile. Only some structure formations have a base pad, and picking one without a pad stops the group laying one.
 
+### How fast HERCs walk
+
+A HERC's "Cruise speed" sets how fast it walks when it is not fighting. "Default" is the speed almost every retail HERC uses, and it is well below top speed for the fast chassis: a MAVERICK walks at about two fifths of its top speed, and an OUTLAW or TOMAHAWK runs at about three fifths. The slider shows each setting as km/h on level ground for the HERC's chassis. A HERC walks rather than runs below a speed set by its chassis, and running covers about twice the ground, so the slider jumps where the HERC starts to run.
+
+- Under "Patrol" and "Search and destroy", only the leader's "Cruise speed" counts. The other members keep formation on the leader at its pace, and run to catch up when they are more than 150 m from their place.
+- Under "Travel" and "Follow", each member walks at its own "Cruise speed", so a group whose members differ strings out. "Give its whole group this speed" in a HERC's view sets its speed on every HERC in its group.
+- A guard walks back to its post at its own "Cruise speed".
+- In a fight, every HERC moves at its top speed.
+
 ## Drop pods
 
 Drop pods are used for Cybrids to dynamically deploy in a mission zone when a trigger is activated.

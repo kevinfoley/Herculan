@@ -72,7 +72,7 @@ public static class RecordAspects {
 
 	private static RecordAspect Herc(int word) => word switch {
 		MechRosterEntry144.AiRadarActiveWord => RecordAspect.Radar,
-		MechRosterEntry144.AiRadarActiveWord + 1 => RecordAspect.Speed,
+		MechRosterEntry144.AiCruiseSpeedWord => RecordAspect.Speed,
 		MechRosterEntry144.TypeIndexWord => RecordAspect.Type,
 		_ when In(word, MechRosterEntry144.WeaponRefsWord, 10) => RecordAspect.Weapons,
 		MechRosterEntry144.PositionRefWord => RecordAspect.Position,
