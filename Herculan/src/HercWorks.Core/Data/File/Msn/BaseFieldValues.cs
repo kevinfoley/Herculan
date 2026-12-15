@@ -8,8 +8,8 @@ public sealed record FieldOverride(short Condition, short Value);
 
 /// <summary>
 /// A roster field as a GUID's base states it, the values records under other conditions set over it, and the edit of the
-/// base's value, which leaves those records alone: the shared half of <see cref="StartingConditions"/> and
-/// <see cref="RadarSettings"/>.
+/// base's value, which leaves those records alone: the shared half of <see cref="StartingConditions"/>,
+/// <see cref="RadarSettings"/> and <see cref="CruiseSpeeds"/>.
 ///
 /// <para>A value other than the field's unset value is written in the base's supplier (<see cref="MissionDocument.SetField"/>);
 /// the unset value is written in the base's records only (<see cref="MissionDocument.UnsetBaseField"/>), where
@@ -55,13 +55,35 @@ public static class BaseFieldValues {
 	/// <param name="guid">The GUID.</param>
 	/// <param name="value">The value.</param>
 	/// <param name="templateRefusal">The message thrown when the unset value is refused.</param>
-	public static MsnEdit Set(MissionDocument document, MsnField field, short guid, short value, string templateRefusal) {
+	public static MsnEdit Set(MissionDocument document, MsnField field, short guid, short value, string templateRefusal) =>
+		document.Change(() => Apply(document, field, guid, value, templateRefusal));
+
+	/// <summary>
+	/// Sets a field of several GUIDs of its row in their bases to one value, as one edit, by <see cref="Set"/>'s rules. When
+	/// one is refused, none is set.
+	/// </summary>
+	/// <param name="document">The mission document.</param>
+	/// <param name="field">The field.</param>
+	/// <param name="guids">The GUIDs.</param>
+	/// <param name="value">The value.</param>
+	/// <param name="templateRefusal">The message thrown when the unset value is refused.</param>
+	public static MsnEdit SetEach(MissionDocument document, MsnField field, IEnumerable<short> guids, short value, string templateRefusal) =>
+		document.Change(() => {
+			foreach (short guid in guids) {
+				Apply(document, field, guid, value, templateRefusal);
+			}
+		});
+
+	// One GUID's part of Set, inside a change. UnsetBaseField puts back what it wrote before it throws, so Current reads the
+	// value the base had.
+	private static void Apply(MissionDocument document, MsnField field, short guid, short value, string templateRefusal) {
 		if (value != field.Unset) {
-			return document.Change(() => document.SetField(field, guid, value));
+			document.SetField(field, guid, value);
+			return;
 		}
 
 		try {
-			return document.Change(() => document.UnsetBaseField(field, guid));
+			document.UnsetBaseField(field, guid);
 		} catch (InvalidOperationException) when (Current(document, field, guid) != value) {
 			throw new InvalidOperationException(templateRefusal);
 		}

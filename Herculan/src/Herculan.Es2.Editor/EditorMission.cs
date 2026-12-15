@@ -72,6 +72,7 @@ internal sealed class EditorMission {
 		Types = new RosterTypeEditor(source, History, Sync);
 		StartingConditions = new StartingConditionEditor(source, History, Sync);
 		RadarSettings = new RadarSettingEditor(source, History, Sync);
+		CruiseSpeeds = new CruiseSpeedEditor(source, History, Sync);
 		Headings = new HeadingEditor(source, History, Sync);
 		Pads = new BasePadEditor(source, sceneIndex, tables.Bases, History, Sync);
 		Formations = new FormationEditor(source, sceneIndex, tables, History, Sync);
@@ -98,7 +99,7 @@ internal sealed class EditorMission {
 			new SquadMachinePanel(Fitter, Squad, squad, Presets, Hardpoints),
 			new RosterFitView(Fitter, Types, TableEditor, catalog, Presets, Hardpoints),
 			Routes, Placing, Areas, AreaPlacing, Orders, Objectives, Actions, Timers, Conditions, Presence, TableEditor,
-			StartingConditions, RadarSettings, Headings, randomTables, new TriggerMessages(content), Names, catalog, tables.Bases, Types, Fitter, Placer, Hercs, Flyers,
+			StartingConditions, RadarSettings, CruiseSpeeds, Headings, randomTables, new TriggerMessages(content), Names, catalog, tables.Bases, Types, Fitter, Placer, Hercs, Flyers,
 			Pads, Formations, GroupDeleter, targetHandling);
 	}
 
@@ -235,6 +236,9 @@ internal sealed class EditorMission {
 
 	/// <summary>Turns the radar of hercs on and off in <see cref="Source"/>, as steps of <see cref="History"/>.</summary>
 	public RadarSettingEditor RadarSettings { get; }
+
+	/// <summary>Sets the cruise speed of hercs in <see cref="Source"/>, as steps of <see cref="History"/>.</summary>
+	public CruiseSpeedEditor CruiseSpeeds { get; }
 
 	/// <summary>Sets how <see cref="Source"/>'s player's squad's order target is handled, as steps of <see cref="History"/>.</summary>
 	public SquadTargetHandlingEditor SquadTargetHandling { get; }

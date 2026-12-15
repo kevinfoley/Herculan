@@ -20,7 +20,8 @@ namespace Herculan.Es2.Editor;
 /// team; outside the squad its loadout or type, fixed or random (<see cref="LoadoutView"/>); its position as fields that move it,
 /// except in a group that arrives by drop pod or on foot (<see cref="PlannedGroup.OffScene"/>), and its heading, set for a
 /// structure or ground vehicle (<see cref="HeadingField"/>); a herc's, structure's or ground vehicle's starting condition
-/// (<see cref="StartingConditionField"/>) and a herc's radar setting (<see cref="RadarSettingField"/>), or for a machine of the
+/// (<see cref="StartingConditionField"/>) and a herc's radar setting (<see cref="RadarSettingField"/>) and cruise speed
+/// (<see cref="CruiseSpeedField"/>), or for a machine of the
 /// player's squad which Herc it is (<see cref="SquadMachinePanel"/>); the two triggers it activates; the campaign variables it
 /// sets when put out of action; the win and lose conditions about it; Delete, or what refuses it; and, collapsed under Advanced,
 /// its type number, model, triangle and texture counts and hit radius.
@@ -41,6 +42,7 @@ internal sealed class ObjectView {
 	private readonly RelatedObjectives _objectives;
 	private readonly StartingConditionField _condition;
 	private readonly RadarSettingField _radar;
+	private readonly CruiseSpeedField _cruise;
 	private readonly HeadingField _heading;
 
 	// The object's point being typed.
@@ -49,7 +51,7 @@ internal sealed class ObjectView {
 	public ObjectView(MissionIndex index, PanelLinks links, PointMover mover, TeamField team, ObjectDeleter deleter,
 			MemberMover members, SquadMachinePanel machine, LoadoutView loadout, PresentWhenView presentWhen, PresenceEditor presence, RandomTableView tables,
 			ActionEditor actions, RelatedObjectives objectives, StartingConditionField condition, RadarSettingField radar,
-			HeadingField heading) {
+			CruiseSpeedField cruise, HeadingField heading) {
 		_index = index;
 		_links = links;
 		_mover = mover;
@@ -65,6 +67,7 @@ internal sealed class ObjectView {
 		_objectives = objectives;
 		_condition = condition;
 		_radar = radar;
+		_cruise = cruise;
 		_heading = heading;
 	}
 
@@ -106,6 +109,7 @@ internal sealed class ObjectView {
 		if (!planned.Squad) {
 			_condition.Draw(planned.Key);
 			_radar.Draw(planned.Key);
+			_cruise.Draw(planned.Key, sel.Object as Es2.Sim.MechObject, group.Members);
 			if (planned.Kind == MissionUnitKind.Base && _links.Names.Types.IsInvulnerable(planned.TypeIndex)) {
 				EditorText.Note("Can't be destroyed: a structure of its type takes no damage.");
 			}

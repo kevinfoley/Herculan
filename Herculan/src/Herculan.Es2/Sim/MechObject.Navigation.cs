@@ -680,7 +680,7 @@ public partial class MechObject {
 	private int _navDecisionTimer;
 
 	/// <summary>The cruise speed a machine with no mission-file setting of its own walks at.</summary>
-	private const short DefaultCruiseSpeed = 0xaa;
+	public const short DefaultCruiseSpeed = 0xaa;
 
 	/// <summary>Ground range inside which <see cref="DriveToPoint"/> reports arrival — 60 metres.</summary>
 	private const int ArrivalRange = 10000;
