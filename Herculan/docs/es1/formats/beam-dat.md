@@ -28,9 +28,4 @@ The file is 34 bytes: 8 records, nothing left over.
 | 6 | 75 | 1 |
 | 7 | 45 | 103 |
 
-Records 0 to 5 are the base game's two tables. Records 6 and 7 have ES2's `PBW2` and `ELF2` half-widths; ES2's `ELF` and `ELF2` colours are 104 and 99.
-
-## Open
-
-- **Open:** which weapons fire subtypes 6 and 7 in the expansion: its `PROJ.DAT` records ([the expansion's copy](weapons-dat-sim.md#the-expansions-copy)) have not been read against its simulator.
-- **Unported:** the expansion's beam table.
+Records 0 to 5 are the base game's two tables. Records 6 and 7 are the expansion's two new beams, which its `PROJ.DAT` records 20 and 21 name ([the expansion's copy](weapons-dat-sim.md#the-expansions-copy)): template 20, `PBW2`, fires subtype 6, and template 18, `ELF2`, fires subtype 7, the second jagged chain ([the expansion's tracer](../simulation/projectiles.md#the-expansions-tracer)). They have ES2's `PBW2` and `ELF2` half-widths; ES2's `ELF` and `ELF2` colours are 104 and 99.

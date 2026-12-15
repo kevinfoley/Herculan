@@ -1,3 +1,4 @@
+using HercWorks.Core.Data.File.Dat.Sim;
 using Herculan.Engine.Numerics;
 using Herculan.Es1.Sim;
 
@@ -6,7 +7,9 @@ namespace Herculan.Es1.Projectiles;
 /// <summary>
 /// A beam's tracer, the beams' file's class (docs/es1/simulation/projectiles.md#beams): <c>BeamTracerVtable</c>
 /// (<c>ES1DBSIM 00090d1e</c>), built by <c>BeamTracer_Ctor</c> (<c>00008268</c>) after <c>Bullet_FireBurst</c>
-/// (<c>000088cc</c>) has swept the shot; it holds the quads the frame draws and ends at the first tick after it.
+/// (<c>000088cc</c>) has swept the shot; it holds the quads the frame draws and ends at the first tick after it. The
+/// expansion's (<c>ES1XDBSIM 000098d0</c>) differs where it branches on the build
+/// (docs/es1/simulation/projectiles.md#the-expansions-tracer).
 /// </summary>
 public sealed class Es1BeamTracer : Es1Projectile {
 	/// <summary>The projectile record type a beam's shot looks up.</summary>
@@ -23,6 +26,12 @@ public sealed class Es1BeamTracer : Es1Projectile {
 
 	/// <summary>The jagged subtype, the <c>ELF</c>.</summary>
 	public const short JaggedSubtype = 1;
+
+	/// <summary>The expansion's second jagged subtype, <c>ELF2</c>'s.</summary>
+	public const short ExpansionJaggedSubtype = 7;
+
+	/// <summary>The expansion's life countdown, stored in its <c>int16</c> <c>+0x57</c>: 100 ms of <c>SimTickDelta</c>.</summary>
+	public const short ExpansionLife = 0x100;
 
 	/// <summary>A jagged chain's node spacing, the step <c>Math_NormalizeVec3ToLength</c> rescales to: <c>0x400</c>.</summary>
 	public const short NodeStep = 0x400;
@@ -48,7 +57,9 @@ public sealed class Es1BeamTracer : Es1Projectile {
 
 	private short _lifeCountdown;
 
-	private Es1BeamTracer(byte stale) : base(null, stale, null) {
+	private IReadOnlyList<Es1BeamRecord>? _beamRecords;
+
+	private Es1BeamTracer(byte subtypeByte) : base(null, subtypeByte, null) {
 	}
 
 	/// <summary><c>+0x4c</c>, the subtype, which picks the half-width and the color.</summary>
@@ -75,8 +86,13 @@ public sealed class Es1BeamTracer : Es1Projectile {
 			Points[QuadIndexTable[offset + 3]]);
 	}
 
-	/// <summary><see cref="Colors"/> of the subtype; 0 past the table, where retail reads past it.</summary>
-	public short Color => BeamSubtype >= 0 && BeamSubtype < Colors.Length ? Colors[BeamSubtype] : (short)0;
+	/// <summary>
+	/// <see cref="Colors"/> of the subtype, or on the expansion its <c>BEAM.DAT</c> record's colour, which the expansion's
+	/// <c>BeamTracer_Draw</c> (<c>ES1XDBSIM 00009e48</c>) reads; 0 past the table, where retail reads past it.
+	/// </summary>
+	public short Color => _beamRecords is { } records
+		? BeamSubtype >= 0 && BeamSubtype < records.Count ? records[BeamSubtype].ColorIndex : (short)0
+		: BeamSubtype >= 0 && BeamSubtype < Colors.Length ? Colors[BeamSubtype] : (short)0;
 
 	private static short[] BuildIndexTable() {
 		var table = new short[80];
@@ -142,8 +158,14 @@ public sealed class Es1BeamTracer : Es1Projectile {
 	/// <param name="muzzle">The muzzle's position.</param>
 	/// <param name="subtype">The projectile subtype.</param>
 	/// <remarks>
-	/// The subtype byte <c>+0x3b</c> takes the element's word <c>+0x4c</c> as it stood before the constructor, which is
-	/// whatever the element last held (docs/es1/simulation/projectiles.md#open); here it is 0.
+	/// <para>
+	/// The base game's subtype byte <c>+0x3b</c> takes the element's word <c>+0x4c</c> as it stood before the constructor,
+	/// which is whatever the element last held (docs/es1/simulation/projectiles.md#open); here it is 0.
+	/// </para>
+	/// <para>
+	/// The expansion's stores the subtype in <c>+0x3b</c>, builds the chain for <see cref="ExpansionJaggedSubtype"/> too,
+	/// takes the half-width from the <c>BEAM.DAT</c> record and arms the countdown at <see cref="ExpansionLife"/>.
+	/// </para>
 	/// </remarks>
 	private static Es1BeamTracer? Construct(Es1SimGlobals globals, IEs1SimObject owner, Vec3i farEnd, Vec3i muzzle,
 			short subtype) {
@@ -152,13 +174,18 @@ public sealed class Es1BeamTracer : Es1Projectile {
 			return null;
 		}
 
-		var tracer = new Es1BeamTracer(0) {
+		bool expansion = globals.Build.IsExpansion;
+		var records = expansion ? pool.BeamRecords ?? [] : null;
+		var tracer = new Es1BeamTracer(expansion ? (byte)subtype : (byte)0) {
 			BeamSubtype = subtype,
 			Owner = owner,
+			_beamRecords = records,
 		};
 
-		short halfWidth = subtype >= 0 && subtype < HalfWidths.Length ? HalfWidths[subtype] : (short)0;
-		if (subtype == JaggedSubtype) {
+		short halfWidth = records != null
+			? subtype >= 0 && subtype < records.Count ? records[subtype].HalfWidth : (short)0
+			: subtype >= 0 && subtype < HalfWidths.Length ? HalfWidths[subtype] : (short)0;
+		if (subtype == JaggedSubtype || (expansion && subtype == ExpansionJaggedSubtype)) {
 			// The node count is a byte, the points' count a word.
 			sbyte nodes = (sbyte)((farEnd.ApproxDistanceTo(muzzle) >> 10) + 1);
 			tracer.QuadCount = nodes;
@@ -190,7 +217,7 @@ public sealed class Es1BeamTracer : Es1Projectile {
 			];
 		}
 
-		tracer._lifeCountdown = 0;
+		tracer._lifeCountdown = expansion ? ExpansionLife : (short)0;
 		tracer.Position = muzzle;
 		pool.Add(tracer);
 		return tracer;
@@ -198,7 +225,8 @@ public sealed class Es1BeamTracer : Es1Projectile {
 
 	/// <summary>
 	/// <c>BeamTracer_LifeTick</c> (<c>000089a8</c>), slot <c>+0x18</c>: 1 when <c>Math_CountdownTimerTick</c> of the life
-	/// countdown reads 0, which the constructor's 0 makes the first tick.
+	/// countdown reads 0, which the base game's 0 makes the first tick and the expansion's <see cref="ExpansionLife"/> the
+	/// first that brings the ticks' <c>SimTickDelta</c> to 256.
 	/// </summary>
 	public override short Tick(Es1ProjectileTick tick) =>
 		tick.Globals.Clock.CountdownTimerTick(ref _lifeCountdown) == 0 ? (short)1 : (short)0;

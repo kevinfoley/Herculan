@@ -61,15 +61,22 @@ public sealed class Es1ProjectilePool {
 	public IReadOnlyList<TSObject> BulletShapes { get; private init; } = [];
 
 	/// <summary>
+	/// The expansion's <c>dat\BEAM.DAT</c> records by beam subtype (<c>ES1XDBSIM 000c3d80</c>), which its tracer reads
+	/// where the base game's reads its two tables in the image; null on the base game.
+	/// </summary>
+	public IReadOnlyList<Es1BeamRecord>? BeamRecords { get; private init; }
+
+	/// <summary>
 	/// The phase-2 loads: the projectile records of the weapons, and <c>dat\rockets</c>, <c>dts\rockets</c>,
 	/// <c>dat\bullets</c> and <c>dts\bullets</c> through <c>HercWorks.Core</c>. The expansion's <c>dat\bullets</c> is
 	/// ES2's 14-byte layout (docs/es1/formats/bullets-skimmer-dat.md#the-expansions-copies), whose first five fields are
 	/// the base game's; the base game's records are held in it with the scatter and falloff flag 0, which its gun rounds
-	/// never read. A missing file, where retail asserts, leaves its table empty.
+	/// never read. The expansion's <c>Beam_BuildIndexTable</c> (<c>ES1XDBSIM 00009810</c>) also reads <c>dat\beam</c>
+	/// (docs/es1/formats/beam-dat.md#the-load). A missing file, where retail asserts, leaves its table empty.
 	/// </summary>
 	/// <param name="content">The game's content.</param>
 	/// <param name="weapons">The weapons.</param>
-	/// <param name="expansion">Whether the expansion's <c>Bullet_LoadResources</c> (<c>ES1XDBSIM 00008e80</c>) reads the bullets.</param>
+	/// <param name="expansion">Whether the expansion's <c>Bullet_LoadResources</c> (<c>ES1XDBSIM 00008e80</c>) reads the bullets and its beam loader <c>dat\beam</c>.</param>
 	public static Es1ProjectilePool Load(GameContent content, Es1Weapons weapons, bool expansion = false) => new() {
 		Records = weapons.Projectiles,
 		RocketTypes = content.Read("dat", "ROCKETS.DAT") is { } rockets
@@ -88,6 +95,11 @@ public sealed class Es1ProjectilePool {
 					FireSoundId = entry.FireSoundId,
 				}).ToArray(),
 		BulletShapes = Roots(content, "BULLETS.DTS"),
+		BeamRecords = !expansion
+			? null
+			: content.Read("dat", "BEAM.DAT") is { } beams
+				? new Es1BeamDatTransformer().Parse(beams)?.Records ?? []
+				: [],
 	};
 
 	private static IReadOnlyList<TSObject> Roots(GameContent content, string name) =>

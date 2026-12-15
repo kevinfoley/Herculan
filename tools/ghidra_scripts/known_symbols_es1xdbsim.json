@@ -448,8 +448,14 @@
       "type": "function",
       "confidence": "high",
       "name": "BeamTracer_Ctor",
-      "description": "ES1DBSIM's BeamTracer_Ctor (00008268) for the expansion: the half-width from the BEAM.DAT record (000c3d80 + subtype x 4) where the base game's reads Beam_HalfWidths, the jagged chain for subtypes 1 and 7, and 0x100 stored in the life countdown's int16 at +0x57; its other changes are unread, an Open item of the projectiles doc.",
-      "source": "Herculan/docs/es1/simulation/projectiles.md#the-expansions-tracer; es2_naming.py diff ES1DBSIM 00008268 ES1XDBSIM 000098d0"
+      "description": "(tracer, owner, far end, muzzle point, subtype): ES1DBSIM's BeamTracer_Ctor (00008268) with four changes. The byte +0x3b gets the subtype, where the base game's gets the element's stale +0x4c. The jagged chain is built for subtypes 1 and 7, where the base game's builds it for 1 alone, by the same statements: (Math_DistanceBetweenPoints (0006b688) >> 10) + 1 nodes, the step rescaled by Math_NormalizeVec3ToLength (0006b5c4) to 0x400, three Math_RandomNext (0006b55c) draws & 0x7f per node after the first. The half-width is the BEAM.DAT record's +0 (000c3d80 + subtype x 4) where the base game's reads Beam_HalfWidths. Both branches store 0x100 in the life countdown's int16 at +0x57, where the base game's stores 0.",
+      "source": "Herculan/docs/es1/simulation/projectiles.md#the-expansions-tracer; es2_naming.py diff ES1DBSIM 00008268 ES1XDBSIM 000098d0",
+      "verified": {
+        "bytes": "000098d0+871",
+        "sha1": "01322d7bbc8a",
+        "scope": "body",
+        "via": "decompile"
+      }
     },
     {
       "address": "00009e48",
@@ -464,6 +470,36 @@
         "sha1": "2319f6a4271b",
         "scope": "body",
         "via": "decompile"
+      }
+    },
+    {
+      "address": "00009f3c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Bullet_FireBurst",
+      "description": "(power, machine, range, shot transform, subtype): ES1DBSIM's Bullet_FireBurst (000088cc), the same statements with the expansion's callees: the ray and shot records, Sim_RaycastObjectList, the far end, one BeamTracer_Ctor (000098d0) and Sound_PlayAt(muzzle, 0xb).",
+      "source": "Herculan/docs/es1/simulation/projectiles.md#the-expansions-tracer; es2_naming.py diff ES1DBSIM 000088cc ES1XDBSIM 00009f3c",
+      "verified": {
+        "bytes": "00009f3c+219",
+        "sha1": "236975a4ddd8",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000a018",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "BeamTracer_LifeTick",
+      "description": "(tracer), callee-cleaned: ES1DBSIM's BeamTracer_LifeTick (000089a8), the tick slot: returns 1 when Math_CountdownTimerTick (0006bc64)(+0x56) reads 0. The expansion's BeamTracer_Ctor (000098d0) arms the countdown's int16 at 0x100.",
+      "source": "Herculan/docs/es1/simulation/projectiles.md#the-expansions-tracer; es2_naming.py diff ES1DBSIM 000089a8 ES1XDBSIM 0000a018",
+      "verified": {
+        "bytes": "0000a018+27",
+        "sha1": "7d2f563c59d8",
+        "scope": "body",
+        "via": "both"
       }
     },
     {
@@ -1057,7 +1093,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Deployment_PickPointNearPlayer",
-      "description": "(avoidDeployed, bearing, distance, out), callee-cleaned: ES2's Deployment_PickPointNearPlayer (DBSIM 0042354c) on ES1's fields, with the zone's shapes in place of the ground test. out's Z is zeroed; the rotation is FUN_0006b904(the bearing + LocalPlayerMech (000bd5ea)'s heading +0xa); each try rotates (0, distance, 0) by it with FUN_0006b89c into out, adds LocalPlayerMech's position +0x20, +0x24, +0x28, and then adds 2000 to the distance. A point fails when, with avoidDeployed set, a live object (000c3efa, count 000c3f00, walked in order and stopped at a null entry or the first failure) whose group +0x3f's action +0x16 is clear and whose slot +0x60 radius is non-zero lies nearer than that radius + 5000 by FUN_0006b688; else when Structure_GatherWalkCandidates (00003d10)(5000, out) answers non-zero; else when Zone_WalkCollisionTest (00022f24)(5000, out) does. The loop has no bound. Group_DeploymentCheck (0001f1f8) passes 0 for a pod and 1 for the walk-on verbs.",
+      "description": "(avoidDeployed, bearing, distance, out), callee-cleaned: ES2's Deployment_PickPointNearPlayer (DBSIM 0042354c) on ES1's fields, with the zone's shapes in place of the ground test. out's Z is zeroed; the rotation is FUN_0006b904(the bearing + LocalPlayerMech (000bd5ea)'s heading +0xa); each try rotates (0, distance, 0) by it with FUN_0006b89c into out, adds LocalPlayerMech's position +0x20, +0x24, +0x28, and then adds 2000 to the distance. A point fails when, with avoidDeployed set, a live object (000c3efa, count 000c3f00, walked in order and stopped at a null entry or the first failure) whose group +0x3f's action +0x16 is clear and whose slot +0x60 radius is non-zero lies nearer than that radius + 5000 by Math_DistanceBetweenPoints; else when Structure_GatherWalkCandidates (00003d10)(5000, out) answers non-zero; else when Zone_WalkCollisionTest (00022f24)(5000, out) does. The loop has no bound. Group_DeploymentCheck (0001f1f8) passes 0 for a pod and 1 for the walk-on verbs.",
       "source": "Herculan/docs/es1/simulation/mission-groups.md#the-expansions-arrivals; ES1XDBSIM decompile and disassembly at 0001f068",
       "verified": {
         "bytes": "0001f068+397",
@@ -2009,6 +2045,51 @@
       }
     },
     {
+      "address": "0006b55c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Math_RandomNext",
+      "description": "(state), callee-cleaned: ES1DBSIM's Math_RandomNext (00063af4), identical after normalisation: ES2's additive lagged Fibonacci generator over 56 shorts.",
+      "source": "Herculan/docs/es1/simulation/fixed-point-math.md; es2_naming.py diff ES1DBSIM 00063af4 ES1XDBSIM 0006b55c",
+      "verified": {
+        "bytes": "0006b55c+69",
+        "sha1": "f9591a17e504",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0006b5c4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Math_NormalizeVec3ToLength",
+      "description": "(length, vector), RET 8: ES1DBSIM's Math_NormalizeVec3ToLength (00063b5c), the same statements with the expansion's callees: the int32 vector rescaled in place to the int16 length through the 3D magnitude and the rounding Q16 multiply, zeroed when the magnitude is 0.",
+      "source": "Herculan/docs/es1/simulation/fixed-point-math.md; es2_naming.py diff ES1DBSIM 00063b5c ES1XDBSIM 0006b5c4",
+      "verified": {
+        "bytes": "0006b5c4+156",
+        "sha1": "b7a6ab1542b1",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0006b688",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Math_DistanceBetweenPoints",
+      "description": "(a, b), two int32 triples, callee-cleaned: ES1DBSIM's Math_DistanceBetweenPoints (00063c20), the same statements with the expansion's callee: the 3D magnitude of the component differences.",
+      "source": "Herculan/docs/es1/simulation/fixed-point-math.md; es2_naming.py diff ES1DBSIM 00063c20 ES1XDBSIM 0006b688",
+      "verified": {
+        "bytes": "0006b688+68",
+        "sha1": "9e81313feef0",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0006b730",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -2081,6 +2162,21 @@
         "sha1": "6c6db12595ee",
         "scope": "body",
         "via": "decompile"
+      }
+    },
+    {
+      "address": "0006bc64",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Math_CountdownTimerTick",
+      "description": "(record), callee-cleaned: ES1DBSIM's Math_CountdownTimerTick (0006410c), identical after normalisation: the short at record+1 less SimTickDelta (000c5798), set to 0 when negative, and returned in AX.",
+      "source": "Herculan/docs/es1/simulation/fixed-point-math.md; es2_naming.py diff ES1DBSIM 0006410c ES1XDBSIM 0006bc64",
+      "verified": {
+        "bytes": "0006bc64+41",
+        "sha1": "80255b89bc15",
+        "scope": "body",
+        "via": "both"
       }
     },
     {
