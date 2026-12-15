@@ -74,6 +74,12 @@ public sealed class Es1WeaponMount {
 	/// <summary>The barrel count <c>WeaponMount_FireDispatch_GunBeam</c> fires three shots for.</summary>
 	public const short ThreeBarrels = 3;
 
+	/// <summary>The expansion's weapon ids its mount code singles out: <c>ELF2</c>, whose trigger latches at once, and <c>PLAS</c>, which charges at half efficiency.</summary>
+	public const short Elf2Weapon = 18, PlasWeapon = 21;
+
+	/// <summary>The projectile index, <c>EMP2</c>'s, whose charge-up shot the expansion's energy dispatch follows with a second volley.</summary>
+	public const short BurstProjectileIndex = 0x13;
+
 	/// <summary>
 	/// The templates' names, the 17-entry table at <c>000911fc</c> the loader stores at each template's <c>+0x52</c>
 	/// (docs/es1/formats/weapons-dat-sim.md#the-load), by weapon id.
@@ -98,11 +104,19 @@ public sealed class Es1WeaponMount {
 
 	/// <summary>
 	/// <c>WeaponMount_CtorBase</c> (<c>0000a530</c>) and the class constructor <paramref name="kind"/> names.
-	/// <paramref name="model"/> is the weapon's model for a mounting code below 4, or null.
 	/// </summary>
+	/// <param name="kind">The class.</param>
+	/// <param name="weaponId">The weapon id, the template's index.</param>
+	/// <param name="hardpoint">The hardpoint's <c>.GL</c> record.</param>
+	/// <param name="template">The weapon's template.</param>
+	/// <param name="projectile">The projectile record, or null.</param>
+	/// <param name="model">The weapon's model for a mounting code below 4, or null.</param>
+	/// <param name="addThread">Adds an animation thread to the machine's shape.</param>
+	/// <param name="expansion">Whether the expansion's mount code runs (docs/es1/simulation/weapon-mount-classes.md#the-expansions-mounts).</param>
 	public Es1WeaponMount(Es1MountKind kind, short weaponId, GunLayout.HardpointEntry hardpoint,
 			Weapons.WeaponMountTemplate template, ProjectileData.Projectile? projectile, TSObject? model,
-			Func<int, AnimationThread> addThread) {
+			Func<int, AnimationThread> addThread, bool expansion = false) {
+		Expansion = expansion;
 		Kind = kind;
 		WeaponId = weaponId;
 		Hardpoint = hardpoint;
@@ -140,6 +154,21 @@ public sealed class Es1WeaponMount {
 	}
 
 	public Es1MountKind Kind { get; }
+
+	/// <summary>Whether the expansion's mount code runs.</summary>
+	public bool Expansion { get; }
+
+	/// <summary>
+	/// <c>+0x4d</c>, the expansion's follow-up volley armed: <see cref="FireGunBeam"/> sets it on an <c>EMP2</c> charge-up
+	/// shot and clears it on the next.
+	/// </summary>
+	public bool Bursting { get; private set; }
+
+	/// <summary>
+	/// The expansion's <c>WeaponMount_AutoFireDue</c> (<c>ES1XDBSIM 0000cb6c</c>): the refire countdown at 0 with
+	/// <see cref="Bursting"/> set, which has <see cref="Es1WeaponMounts.ArbitrateEnergy"/> fire the mount without the trigger.
+	/// </summary>
+	public bool AutoFireDue => _refireCountdown == 0 && Bursting;
 
 	/// <summary>The weapon id, the template's index.</summary>
 	public short WeaponId { get; }
@@ -211,9 +240,10 @@ public sealed class Es1WeaponMount {
 	/// <see cref="Es1SimGlobals.MountDetailBias"/>, launched (<see cref="Effects.Es1Debris.Launch"/>) with the third angle of
 	/// <c>Math_EulerToward</c> from the machine's aim node (slot <c>+0x28</c>'s translation through its frame) to the mount
 	/// point as its heading and the hardpoint's <see cref="GunLayout.HardpointEntry.DebrisPitch"/> as its pitch, then
-	/// turned to the angles of the node and frame's rotation. With the debris pool full retail writes through the null
-	/// piece; here no gun is thrown, an engine guard. A bone or aim node the shape lacks, which retail reads through a
-	/// null, is the identity here, as is a root past the shapes a piece with no shape.
+	/// turned to the angles of the node and frame's rotation. With the debris pool full the base game writes through the
+	/// null piece, an engine guard here, and the expansion's (<c>ES1XDBSIM 0000d11c</c>) throws no gun, as here. A bone or
+	/// aim node the shape lacks, which retail reads through a null, is the identity here, as is a root past the shapes a
+	/// piece with no shape.
 	/// </summary>
 	public void Destroy(bool throwGun, Es1Mech machine, Es1SimGlobals globals) {
 		if (Destroyed) {
@@ -427,10 +457,16 @@ public sealed class Es1WeaponMount {
 	/// <summary>
 	/// <c>ElfMount_TriggerHeld</c>, the spin-up: before the latch, a press starts it with the cell timer at 0 and a release
 	/// stops it, the first cell frame back at 0, and neither fires; once latched, the trigger byte, a release rewinding the
-	/// first cell frame and dropping the latch. Retail writes the cell frame through the model's frames without testing
-	/// for a model; a mount with none writes nothing, an engine guard.
+	/// first cell frame and dropping the latch. The expansion's (<c>ES1XDBSIM 0000c334</c>) first sets the spin-up and the
+	/// latch for <see cref="Elf2Weapon"/>, so <c>ELF2</c> fires from the press. Retail writes the cell frame through the
+	/// model's frames without testing for a model; a mount with none writes nothing, an engine guard.
 	/// </summary>
 	private bool ElfTriggerHeld(byte trigger) {
+		if (Expansion && WeaponId == Elf2Weapon) {
+			SpinningUp = true;
+			SpinUpLatched = true;
+		}
+
 		if (!SpinUpLatched) {
 			if (trigger == 0) {
 				if (SpinningUp) {
@@ -518,7 +554,10 @@ public sealed class Es1WeaponMount {
 	/// <see cref="Es1BeamTracer.FireBurst"/> at min(cost, capacitor) over the template's range, the power taken off the
 	/// capacitor; otherwise, with the capacitor below the cost, <see cref="Es1Bullet.FirePowered"/> at the capacitor, two more
 	/// for <see cref="ThreeBarrels"/> barrels from the muzzle triple with its X at 0 and negated, and the capacitor emptied;
-	/// with it at or above the cost, the cost taken off and <see cref="Es1Bullet.Fire"/>.
+	/// with it at or above the cost, the cost taken off and <see cref="Es1Bullet.Fire"/>. The expansion's
+	/// (<c>ES1XDBSIM 0000c748</c>) keeps the capacitor after an <see cref="BurstProjectileIndex"/> charge-up shot that
+	/// <see cref="Bursting"/> did not follow, sets <see cref="Bursting"/> and the refire countdown to a quarter of the delay,
+	/// and clears <see cref="Bursting"/> with the capacitor otherwise.
 	/// </summary>
 	private void FireGunBeam(Es1Mech machine, Es1SimGlobals globals) {
 		var shot = PrepareShot(machine);
@@ -545,7 +584,13 @@ public sealed class Es1WeaponMount {
 					ShotSubtype);
 			}
 
-			Capacitor = 0;
+			if (Expansion && Template.ProjDatIndex == BurstProjectileIndex && !Bursting) {
+				_refireCountdown = (short)(Template.RefireDelay >> 2);
+				Bursting = true;
+			} else {
+				Bursting = false;
+				Capacitor = 0;
+			}
 		} else {
 			Capacitor = (short)(charge - cost);
 			Es1Bullet.Fire(globals, machine, shot.Angles, shot.Muzzle, ShotSubtype);
@@ -577,7 +622,8 @@ public sealed class Es1WeaponMount {
 	/// <c>WeaponMount_FireDispatch_Missile</c> (<c>0000af40</c>), the ammunition mount's: unless the shot is free, the cost
 	/// taken off the rounds, which at 0 or below are cleared with <see cref="Selectable"/>; for a rocket record (type 0)
 	/// <see cref="Es1Rocket.Fire"/> at speed 0; otherwise <see cref="Es1Bullet.Fire"/> and the muzzle flash on a visible
-	/// hardpoint.
+	/// hardpoint. The expansion's (<c>ES1XDBSIM 0000c638</c>) gives the player's rocket the watched flyer's speed while the
+	/// player steers one, which this engine does not port yet.
 	/// </summary>
 	private void FireMissile(bool freeShot, Es1Mech machine, Es1SimGlobals globals) {
 		var shot = PrepareShot(machine);
@@ -622,7 +668,9 @@ public sealed class Es1WeaponMount {
 	/// plus <see cref="MountPointOffset"/>, as 16-bit sums, through it is the muzzle, and its rotation's angles are the
 	/// firing angles. The refire countdown takes the template's refire delay and byte 0 of both flag blocks is set.
 	/// Retail uses a null frame for a bone the shape lacks, which no retail chassis has; here the node is the identity,
-	/// an engine guard.
+	/// an engine guard. The expansion's (<c>ES1XDBSIM 0000c474</c>) fires the player's shots from the watched flyer while
+	/// the player steers one, which this engine does not port yet
+	/// (docs/es1/simulation/weapon-mount-classes.md#the-expansions-mounts).
 	/// </summary>
 	public Es1MountShot PrepareShot(Es1Mech machine) {
 		var node = machine.PartNodeTransform(Hardpoint.BoneId) ?? Transform3.Identity;
@@ -687,8 +735,10 @@ public sealed class Es1WeaponMount {
 	/// charge target, or 0 once a mount served before it was mid-charge, less the capacitor; a deficit of 0 or less clears
 	/// <see cref="MidCharge"/> and gives back up to <see cref="GiveBack"/>; otherwise it draws min(<see cref="ChargeRate"/>,
 	/// or <see cref="MidChargeRate"/> while mid-charge, the budget, the deficit). The draw goes into the capacitor and
-	/// comes off the budget. Under the "Framerate-independent gameplay" setting the two rates and the give-back are scaled
-	/// by the tick (<see cref="Es1GameplayRate.Step"/>).
+	/// comes off the budget. The expansion's (<c>ES1XDBSIM 0000cc68</c>) doubles <see cref="PlasWeapon"/>'s deficit and
+	/// takes half its draw back off the capacitor, so <c>PLAS</c> pays the budget twice what it stores. Under the
+	/// "Framerate-independent gameplay" setting the two rates and the give-back are scaled by the tick
+	/// (<see cref="Es1GameplayRate.Step"/>).
 	/// </summary>
 	private short ChargeCapacitor(bool midChargeSeen, short budget, Es1SimClock clock) {
 		if (Destroyed) {
@@ -696,7 +746,12 @@ public sealed class Es1WeaponMount {
 		}
 
 		RefireTick(budget, clock);
+		bool plas = Expansion && WeaponId == PlasWeapon;
 		short deficit = (short)((midChargeSeen ? 0 : ChargeTarget) - (short)Capacitor);
+		if (plas) {
+			deficit = unchecked((short)(deficit * 2));
+		}
+
 		short draw;
 		if (deficit < 1) {
 			MidCharge = false;
@@ -706,6 +761,10 @@ public sealed class Es1WeaponMount {
 		}
 
 		Capacitor = (short)((short)Capacitor + draw);
+		if (plas) {
+			Capacitor = (short)((short)Capacitor - (draw >> 1));
+		}
+
 		return (short)(budget - draw);
 	}
 

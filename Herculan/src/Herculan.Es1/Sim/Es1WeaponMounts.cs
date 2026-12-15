@@ -39,11 +39,15 @@ public sealed class Es1WeaponMounts {
 	/// <summary>The value <c>+0x1d</c> holds with no mount armed.</summary>
 	public const int NoneArmed = 0xff;
 
-	private Es1WeaponMounts(Es1WeaponMount?[] mounts, bool local) {
+	private Es1WeaponMounts(Es1WeaponMount?[] mounts, bool local, bool expansion) {
 		Mounts = mounts;
 		IsLocal = local;
+		Expansion = expansion;
 		Chains = local ? [new bool[mounts.Length], new bool[mounts.Length], new bool[mounts.Length]] : [];
 	}
+
+	/// <summary>Whether the expansion's manager code runs (docs/es1/simulation/weapon-mounts.md#the-expansions-manager).</summary>
+	public bool Expansion { get; }
 
 	/// <summary><c>+0x00</c> and <c>+0x04</c>, a mount per hardpoint record, null where none was built.</summary>
 	public IReadOnlyList<Es1WeaponMount?> Mounts { get; }
@@ -404,7 +408,7 @@ public sealed class Es1WeaponMounts {
 				}
 			}
 
-			mount.PushGaugeState(MountIsReady(mount), Chains[CurrentChain][i], armed, clock);
+			mount.PushGaugeState(MountIsReady(i, mount), Chains[CurrentChain][i], armed, clock);
 		}
 	}
 
@@ -413,25 +417,42 @@ public sealed class Es1WeaponMounts {
 	/// (docs/es1/simulation/weapon-mounts.md#readiness): the mount's ready slot (<see cref="Es1WeaponMount.CanFire"/>);
 	/// then, with a range stored, <see cref="Es1WeaponMount.RangeAllows"/>; then its ammunition subtype is
 	/// <see cref="Es1WeaponMount.NotALauncher"/>, the electro-optical 3, or one whose <see cref="MissileLocks"/> flag is
-	/// set. A subtype past the five flags, which no retail record has, is not ready, an engine guard.
+	/// set. A subtype past the five flags, which no retail record has, is not ready, an engine guard. The expansion's
+	/// (<c>ES1XDBSIM 0000e618</c>) then answers a linked mount's partner's readiness, asked without following its link, so
+	/// a linked pair is ready only together; a partner outside the array or missing, which retail asks through a null and
+	/// no retail <c>.GL</c> holds, leaves the mount's own answer, an engine guard.
 	/// </summary>
-	public bool MountIsReady(Es1WeaponMount mount) {
+	/// <param name="index">The mount's index in <see cref="Mounts"/>.</param>
+	/// <param name="mount">The mount.</param>
+	/// <param name="partner">Whether this is the expansion's question to the partner, which follows no link.</param>
+	public bool MountIsReady(int index, Es1WeaponMount mount, bool partner = false) {
 		if (!mount.CanFire() || (Range != 0 && !mount.RangeAllows(Range))) {
 			return false;
 		}
 
 		short subtype = mount.AmmunitionSubtype(out _);
-		return subtype == Es1WeaponMount.NotALauncher || subtype == Projectiles.Es1Rocket.ElectroOpticalSubtype
-			|| (subtype >= 0 && subtype < MissileLocks.Length && MissileLocks[subtype] != 0);
+		if (subtype != Es1WeaponMount.NotALauncher && subtype != Projectiles.Es1Rocket.ElectroOpticalSubtype
+				&& !(subtype >= 0 && subtype < MissileLocks.Length && MissileLocks[subtype] != 0)) {
+			return false;
+		}
+
+		if (!Expansion || partner || !mount.Linked) {
+			return true;
+		}
+
+		int at = index + (sbyte)mount.Hardpoint.LinkPartnerOffset;
+		return at < 0 || at >= Mounts.Count || Mounts[at] is not { } other || MountIsReady(at, other, partner: true);
 	}
 
 	/// <summary>
-	/// <c>WeaponMounts_ChainReady</c> (<c>0000ce1c</c>)(manager, <paramref name="mount"/>): ready without asking while single
-	/// fire or the electro-optical hold (<see cref="Es1ControlsState.MissileFlown"/>) is set, otherwise
-	/// <see cref="MountIsReady"/>. No mount, a hole the selection never rests on, is not ready, an engine guard.
+	/// <c>WeaponMounts_ChainReady</c> (<c>0000ce1c</c>)(manager, mount): ready without asking while single fire or the
+	/// electro-optical hold (<see cref="Es1ControlsState.MissileFlown"/>) is set, otherwise <see cref="MountIsReady"/>. No
+	/// mount, a hole the selection never rests on, is not ready, an engine guard. The expansion's (<c>ES1XDBSIM 0000e6e0</c>)
+	/// also takes the mount's index, which it hands on.
 	/// </summary>
-	private bool ChainReady(Es1WeaponMount? mount) =>
-		SingleFire || ChainHold?.MissileFlown == true || (mount != null && MountIsReady(mount));
+	/// <param name="index">The mount's index in <see cref="Mounts"/>.</param>
+	private bool ChainReady(int index) =>
+		SingleFire || ChainHold?.MissileFlown == true || (Mounts[index] is { } mount && MountIsReady(index, mount));
 
 	/// <summary>
 	/// <c>WeaponMounts_AdvanceToReady</c> (<c>0000ce54</c>)(manager) (docs/es1/simulation/weapon-mounts.md#readiness): with a
@@ -440,14 +461,14 @@ public sealed class Es1WeaponMounts {
 	/// </summary>
 	private void AdvanceToReady() {
 		int start = ArmedIndex;
-		if (start < 0 || ChainReady(Mounts[start])) {
+		if (start < 0 || ChainReady(start)) {
 			return;
 		}
 
 		int steps = 0;
 		do {
 			StepSelection(1);
-			if (ChainReady(Mounts[ArmedIndex])) {
+			if (ChainReady(ArmedIndex)) {
 				SingleFire = false;
 				return;
 			}
@@ -513,10 +534,11 @@ public sealed class Es1WeaponMounts {
 	/// (docs/es1/simulation/weapon-mounts.md#the-manager): the local manager's
 	/// <c>WeaponMounts_ArbitrateEnergyWithSelection</c> (<c>0000c994</c>) serves the armed mount first, the base's
 	/// <c>WeaponMounts_ArbitrateEnergyNoSelection</c> (<c>0000c5bc</c>) none, through <see cref="ArbitrateEnergy"/>.
-	/// Answers the budget left.
+	/// Answers the budget left. The expansion's two (<c>ES1XDBSIM 0000e1b8</c>, <c>0000dddc</c>) also take
+	/// <paramref name="machine"/>, which they hand on.
 	/// </summary>
-	public short EnergyTurn(short budget, Es1SimGlobals globals) =>
-		ArbitrateEnergy(IsLocal ? ArmedIndex : -1, budget, globals);
+	public short EnergyTurn(short budget, Es1Mech machine, Es1SimGlobals globals) =>
+		ArbitrateEnergy(IsLocal ? ArmedIndex : -1, budget, machine, globals);
 
 	/// <summary>
 	/// <c>WeaponMounts_ArbitrateEnergy</c> (<c>0000cc2c</c>)(manager, <paramref name="selection"/>, <paramref name="budget"/>)
@@ -525,9 +547,17 @@ public sealed class Es1WeaponMounts {
 	/// energy priority (<see cref="Es1WeaponMount.EnergyPriority"/>) is highest, the first of equals; a served mount's pool
 	/// turn (<see cref="Es1WeaponMount.PoolTurn"/>) is told whether a mount served before it ended its turn mid-charge
 	/// and takes the budget, its answer the budget for the next; the walk stops at the first turn with no mount. With
-	/// <see cref="Es1SimGlobals.FreeShots"/> the budget it was given is answered instead.
+	/// <see cref="Es1SimGlobals.FreeShots"/> the budget it was given is answered instead. The expansion's
+	/// (<c>ES1XDBSIM 0000e454</c>, docs/es1/simulation/weapon-mounts.md#the-expansions-manager) fires a served mount whose
+	/// <see cref="Es1WeaponMount.AutoFireDue"/> is set after its pool turn, a free shot under
+	/// <see cref="Es1SimGlobals.FreeShots"/> on the player's machine, and answers the given budget only for that machine.
 	/// </summary>
-	public short ArbitrateEnergy(int selection, short budget, Es1SimGlobals globals) {
+	/// <param name="selection">The mount served first, or negative for none.</param>
+	/// <param name="budget">The weapons' share of the pool.</param>
+	/// <param name="machine">The machine the mounts are on.</param>
+	/// <param name="globals">The simulation's globals.</param>
+	public short ArbitrateEnergy(int selection, short budget, Es1Mech machine, Es1SimGlobals globals) {
+		bool refund = globals.FreeShots && (!Expansion || machine.IsPlayer);
 		short given = budget;
 		var served = new bool[Mounts.Count];
 		bool midChargeSeen = false;
@@ -553,12 +583,16 @@ public sealed class Es1WeaponMounts {
 
 			served[pick] = true;
 			budget = mount.PoolTurn(midChargeSeen, budget, globals.Clock);
+			if (Expansion && mount.AutoFireDue) {
+				mount.Fire(refund, machine, globals);
+			}
+
 			if (mount.MidCharge) {
 				midChargeSeen = true;
 			}
 		}
 
-		return globals.FreeShots ? given : budget;
+		return refund ? given : budget;
 	}
 
 	/// <summary>
@@ -606,10 +640,10 @@ public sealed class Es1WeaponMounts {
 				? null
 				: Projectile(weapons, template.ProjDatIndex, ammunition(hardpoint.LoadoutSlot), expansion);
 			var model = hardpoint.MountingCode < Es1MechType.InvisibleMounting ? modelFor(template, hardpoint.MountingCode) : null;
-			mounts[i] = new Es1WeaponMount(kind, weapon, hardpoint, template, projectile, model, addThread);
+			mounts[i] = new Es1WeaponMount(kind, weapon, hardpoint, template, projectile, model, addThread, expansion);
 		}
 
-		var manager = new Es1WeaponMounts(mounts, local);
+		var manager = new Es1WeaponMounts(mounts, local, expansion);
 		if (local) {
 			manager.BuildChains();
 		}

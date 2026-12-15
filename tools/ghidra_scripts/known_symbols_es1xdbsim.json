@@ -578,6 +578,15 @@
       }
     },
     {
+      "address": "0000ae0c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Component_SpillIntoDependents",
+      "description": "(piece, maxima, damage, internals) in stack order, callee-cleaned: the code of ES1DBSIM's Component_SpillIntoDependents (0000979c), relocated operands aside, calling the expansion's Component_AddDamage (0000b2f8), whose excess is never positive.",
+      "source": "Herculan/docs/es1/simulation/component-damage.md#the-expansions-damage-add"
+    },
+    {
       "address": "0000af00",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -653,6 +662,36 @@
       }
     },
     {
+      "address": "0000b2f8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Component_AddDamage",
+      "description": "(damage, maximum, entry) in stack order, callee-cleaned: for an entry not negative, compares entry + damage with the maximum in 32 bits; below it adds the damage, otherwise writes the entry from before the sum less the maximum back through damage and sets the entry to -1; answers whether the entry is negative. ES1DBSIM's Component_AddDamage (00009c88) adds as int16 and writes the sum less the maximum. es2_xref.py finds two calls, from Component_SpillIntoDependents (0000ae0c) and Component_ApplyDamageAndCascade (0000b5fc).",
+      "source": "Herculan/docs/es1/simulation/component-damage.md#the-expansions-damage-add",
+      "verified": {
+        "bytes": "0000b2f8+89",
+        "sha1": "fdd63536b6f2",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "0000b5fc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Component_ApplyDamageAndCascade",
+      "description": "(header, damage, component) in stack order, callee-cleaned: the code of ES1DBSIM's Component_ApplyDamageAndCascade (00009f7c), relocated operands aside: Component_AddDamage (0000b2f8) on the component against its piece's armor, then Component_SpillIntoDependents (0000ae0c) with the excess; a dependent left standing sets the piece's sequence cell to 1; none left with flags bit 0 clears 000b6630, runs FUN_0000b354 on the component and on each entry of the list at 000978cc, last first, and answers 1.",
+      "source": "Herculan/docs/es1/simulation/component-damage.md#the-expansions-damage-add",
+      "verified": {
+        "bytes": "0000b5fc+256",
+        "sha1": "f6ab86066abe",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0000becc",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -693,6 +732,111 @@
       "verified": {
         "bytes": "0000c1d0+78",
         "sha1": "829a29ad1508",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000c334",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ElfMount_TriggerHeld",
+      "description": "(mount, input) in stack order, callee-cleaned: ES1DBSIM's ElfMount_TriggerHeld (0000acb4), the spin-up on the input's byte +0x15 with the cell timer at +0x80, after first setting the spin-up byte +0x47 and the latch +0x48 when the template's (+0x1c) index +0x56 is 18, ELF2, so ELF2 answers the trigger byte from the press.",
+      "source": "Herculan/docs/es1/simulation/weapon-mount-classes.md#the-expansions-mounts",
+      "verified": {
+        "bytes": "0000c334+189",
+        "sha1": "e8fde93388cd",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000c474",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WeaponMount_PrepareShot",
+      "description": "(mount, free-shot flag, machine) in stack order, callee-cleaned: ES1DBSIM's WeaponMount_PrepareShot (0000add4) into the shot transform 000b6634, muzzle point 000b6654 and angles 000b6660, with ES2's two spectator compares: when 0009ded8 is set and the machine is LocalPlayerMech (000bd5ea), the hardpoint bone's 32-byte frame is copied with its last translation component lowered by 0x5dc, and the watched object 000c565e's transform replaces the machine's. Sets the refire countdown +0x31 from the template's +0x4c and +0x33, +0x3b to 1.",
+      "source": "Herculan/docs/es1/simulation/weapon-mount-classes.md#the-expansions-mounts",
+      "verified": {
+        "bytes": "0000c474+446",
+        "sha1": "af4c17163d4f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000c638",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WeaponMount_FireDispatch_Missile",
+      "description": "(mount, free-shot flag, machine) in stack order, callee-cleaned: ES1DBSIM's WeaponMount_FireDispatch_Missile (0000af40) after WeaponMount_PrepareShot (0000c474), except that a rocket record's first argument to FUN_000089a4 is the watched object 000c565e's slot +0x3c answer when 0009ded8 is set and the machine is LocalPlayerMech, and 0 otherwise.",
+      "source": "Herculan/docs/es1/simulation/weapon-mount-classes.md#the-expansions-mounts",
+      "verified": {
+        "bytes": "0000c638+189",
+        "sha1": "7ea7b1447a8e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000c748",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WeaponMount_FireDispatch_GunBeam",
+      "description": "(mount, free-shot flag, machine) in stack order, callee-cleaned: ES1DBSIM's WeaponMount_FireDispatch_GunBeam (0000b024) after WeaponMount_PrepareShot (0000c474), except the charge-up branch's end: with the template's projectile index +0x3e at 0x13 (EMP2) and +0x4d clear it sets the refire countdown +0x31 to the template's +0x4c >> 2 and +0x4d to 1 and keeps the capacitor; otherwise clears +0x4d and the capacitor +0x7d.",
+      "source": "Herculan/docs/es1/simulation/weapon-mount-classes.md#the-expansions-mounts",
+      "verified": {
+        "bytes": "0000c748+561",
+        "sha1": "b06e991ce464",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000cb6c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WeaponMount_AutoFireDue",
+      "description": "(mount), callee-cleaned: 1 when the refire countdown +0x31 is 0 and the follow-up byte +0x4d is set, otherwise 0; ES2's WeaponMount_AutoFireDue (0040ede8). Called from WeaponMounts_ArbitrateEnergy (0000e454).",
+      "source": "Herculan/docs/es1/simulation/weapon-mount-classes.md#the-expansions-mounts",
+      "verified": {
+        "bytes": "0000cb6c+47",
+        "sha1": "59ac7af596bd",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000cc68",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WeaponMount_ChargeCapacitor",
+      "description": "(mount, mid-charge seen, budget) in stack order, callee-cleaned: ES1DBSIM's WeaponMount_ChargeCapacitor (0000b4d4), with FUN_0000cb9c as its refire tick, plus ES2's PLAS rule: when the template's index +0x56 is 21 the deficit is doubled before the amount is chosen, and the amount >> 1 is taken back off the capacitor +0x7d after the amount is added. Answers the budget less the amount.",
+      "source": "Herculan/docs/es1/simulation/weapon-mount-classes.md#the-expansions-mounts",
+      "verified": {
+        "bytes": "0000cc68+211",
+        "sha1": "c270ebd8a4d6",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000d11c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WeaponMount_Destroy",
+      "description": "(mount, throw, machine) in stack order, callee-cleaned: ES1DBSIM's WeaponMount_Destroy (0000b968), except that the piece FUN_00006bc0 returns for the thrown gun is tested, and with none (a full pool) nothing is written or launched.",
+      "source": "Herculan/docs/es1/simulation/weapon-mount-classes.md#the-expansions-mounts",
+      "verified": {
+        "bytes": "0000d11c+385",
+        "sha1": "a538e53d9d4b",
         "scope": "body",
         "via": "decompile"
       }
@@ -846,6 +990,99 @@
         "scope": "body",
         "via": "decompile"
       }
+    },
+    {
+      "address": "0000dddc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WeaponMounts_ArbitrateEnergyNoSelection",
+      "description": "(manager, machine, budget) in stack order, callee-cleaned: WeaponMounts_ArbitrateEnergy (0000e454)(manager, machine, 0xffff, budget).",
+      "source": "Herculan/docs/es1/simulation/weapon-mounts.md#the-expansions-manager",
+      "verified": {
+        "bytes": "0000dddc+26",
+        "sha1": "e69e8564aa84",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000e1b8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WeaponMounts_ArbitrateEnergyWithSelection",
+      "description": "(manager, machine, budget) in stack order, callee-cleaned: WeaponMounts_ArbitrateEnergy (0000e454)(manager, machine, the signed byte +0x1d, budget).",
+      "source": "Herculan/docs/es1/simulation/weapon-mounts.md#the-expansions-manager",
+      "verified": {
+        "bytes": "0000e1b8+29",
+        "sha1": "822adcd5eb42",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000e454",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WeaponMounts_ArbitrateEnergy",
+      "description": "(manager, machine, selection, budget) in stack order, callee-cleaned: ES1DBSIM's WeaponMounts_ArbitrateEnergy (0000cc2c) in its serving order and mid-charge rule, plus: the free-shot flag is 1 for a machine whose +0x9d is set when MissionModeFlag is 0 and 000c3fee is 1; after each served mount's pool turn (slot +0x38) its fire slot +0x2c(mount, free-shot flag, machine) runs when WeaponMount_AutoFireDue (0000cb6c) answers non-zero; the budget given is answered when the free-shot flag is set.",
+      "source": "Herculan/docs/es1/simulation/weapon-mounts.md#the-expansions-manager",
+      "verified": {
+        "bytes": "0000e454+451",
+        "sha1": "572aaf485b16",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000e618",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WeaponMounts_MountIsReady",
+      "description": "(manager, partner flag, index, mount) in stack order, callee-cleaned: ES1DBSIM's WeaponMounts_MountIsReady (0000cdb0) (ready slot +0x30, FUN_0000c294 against the range +0x31 when set, subtype slot +0x64 answering 5, 3 or a set lock flag at +6), then, with the partner flag 0 and the mount linked (+0x4b), the answer of a call of itself with the flag 1 for the mount at index + the hardpoint's (+0x18) signed byte +0x16.",
+      "source": "Herculan/docs/es1/simulation/weapon-mounts.md#the-expansions-manager",
+      "verified": {
+        "bytes": "0000e618+197",
+        "sha1": "2b467019eeb9",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000e6e0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WeaponMounts_ChainReady",
+      "description": "(manager, index, mount) in stack order, callee-cleaned: 1 while single fire +0x18 or 000bd62a is set, otherwise WeaponMounts_MountIsReady (0000e618)(manager, 0, index, mount).",
+      "source": "Herculan/docs/es1/simulation/weapon-mounts.md#the-expansions-manager",
+      "verified": {
+        "bytes": "0000e6e0+58",
+        "sha1": "2cda6ecc2bc7",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000e71c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WeaponMounts_AdvanceToReady",
+      "description": "(manager): ES1DBSIM's WeaponMounts_AdvanceToReady (0000ce54), passing WeaponMounts_ChainReady (0000e6e0) the selection's index with its mount.",
+      "source": "Herculan/docs/es1/simulation/weapon-mounts.md#the-expansions-manager"
+    },
+    {
+      "address": "0000e854",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WeaponMounts_PerFrameUpdate",
+      "description": "(manager, range): ES1DBSIM's WeaponMounts_PerFrameUpdate (0000cf78), asking WeaponMounts_MountIsReady (0000e618)(manager, 0, index, mount) for each row's ready flag.",
+      "source": "Herculan/docs/es1/simulation/weapon-mounts.md#the-expansions-manager"
     },
     {
       "address": "0000f0e0",

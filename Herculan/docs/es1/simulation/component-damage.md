@@ -80,6 +80,16 @@ It returns 1.
 
 **A negative entry other than −1**, which `Component_AddDamage`'s `int16` sum leaves when an entry and a damage together pass 32767 ([the damage header](../formats/dmg-damage-file.md#the-damage-header)), counts as destroyed to `Component_IsFullyDestroyed`, `Component_AllDependentsDestroyed`, `Component_SpillIntoDependents`, `Component_AddDamage` and `Component_ReadOverallDamage`, which test for a negative entry. `Component_ReadDamagePercent` substitutes the maximum only for −1 itself, so it adds such an entry as it stands, and the reading falls. `Component_DestroyAndCascade`'s 32000 wraps on a dependent that already holds more than 767 ([Open](#open)).
 
+## The expansion's damage add
+
+**In the expansion a component whose armor is shot through passes its internals a spill that is never positive, so it destroys every untouched internal behind it and takes damage off a damaged one.** `Component_AddDamage` (`ES1XDBSIM 0000b2f8`), (damage, maximum, entry), is the only function of these files the expansion changes in more than its operands, and both its callers, `Component_ApplyDamageAndCascade` (`0000b5fc`) and `Component_SpillIntoDependents` (`0000ae0c`), are the base game's code. For an entry that is not negative it compares the entry plus the damage with the maximum in 32 bits, as ES2's does, and adds the damage below it; at or above it, it writes the entry less the maximum back as the excess, where the base game's and ES2's write the sum less the maximum, and sets the entry to −1. The disassembly keeps the entry from before the sum and subtracts the maximum from that.
+
+The entry being below the maximum, the excess is negative, minus the armor that was left. What follows from it:
+
+- **A component's armor broken.** The spill's draw lands on a dependent not yet negative and adds the negative excess. A dependent holding less damage than the excess goes negative, which counts as destroyed ([the readings](#the-readings)), and the draw repeats with the same excess over the rest; one holding more keeps standing with the excess taken off, and the spill stops there. So with the internals undamaged all of them go negative and, for a piece whose flags' bit 0 is set, the component is lost with its cascade on the hit that breaks its armor.
+- **A lost component's 32000** ([losing a component](#losing-a-component--component_destroyandcascade-00009cd4)). The first dependent drawn becomes −1 and the excess becomes its entry less its maximum; the draws after it go on with that, as above. The 32-bit compare takes away the base game's wrap of an entry holding more than 767.
+- **Readings.** Such dependents hold negative entries other than −1, which `Component_ReadDamagePercent` adds as they stand.
+
 ## Functions
 
 | ES1 | Address | ES2 |
@@ -113,5 +123,6 @@ Callees of other files read for them: `Rotation_Concat` (`00064fe4`), (a, b, out
 - **Open:** whether ES1's machine shapes' sequences have ES2's three cells, the second damage-shaded, which decides what the added cell-1 step shows: a count of the cells of each `TSCellAnimPart` in the ES1 machine shapes through `HercWorks.Core`. A retail check: shoot one leg of an enemy HERC until its armor goes but it still walks, and see whether the leg darkens.
 - **Open:** how many entries the cascade's queue holds at once on retail data, against its 10: the largest number of live pieces sharing one parent in each `.DMG`, through `HercWorks.Core`.
 - **Open:** which retail internals have a maximum above 767, where the 32000 a destroyed component gives its dependents wraps an entry holding more than 767 to a negative one other than −1: the internals' maxima of the 18 `dmg\` files through `HercWorks.Core`.
+- **Open:** a retail check of [the expansion's damage add](#the-expansions-damage-add): in an expansion mission, shoot one part of an enemy HERC until its armor goes and see whether the part is lost on that hit, where the base game's leaves it standing until its internals are shot away.
 - **Open:** what reaches `Collision_ClusterReach` and `Collision_RayNodeOriginTest`, to which `es2_xref.py` finds no branch or stored pointer, as it finds none to ES2's.
 - **Open:** a positive control in the running game for the done checklist ([when a module is done](../../herculan/plan-es1-support.md#when-a-module-is-done)). Proposed: in DOSBox-X's debugger, `BP <CS>:00009cd4` set before shooting an enemy HERC fires as one of its parts is shot away, and `BP <CS>:00009064` fires for each shot that gets through its shields.

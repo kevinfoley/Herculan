@@ -163,17 +163,29 @@ public sealed class Es1DamageHeader {
 	/// <c>Component_AddDamage</c> (<c>00009c88</c>): an entry not already negative takes the damage as an <c>int16</c> sum, and one that
 	/// reaches the maximum writes the excess back through <paramref name="damage"/> and becomes <see cref="Destroyed"/>;
 	/// answers whether the entry is negative. A sum past 32767 wraps negative with neither written
-	/// (docs/es1/formats/dmg-damage-file.md#the-damage-header).
+	/// (docs/es1/formats/dmg-damage-file.md#the-damage-header). The expansion's, <c>ES1XDBSIM 0000b2f8</c>, compares the
+	/// sum in 32 bits and writes back the entry less the maximum, without the damage
+	/// (docs/es1/simulation/component-damage.md#the-expansions-damage-add).
 	/// </summary>
 	/// <param name="damage">The damage added; receives the excess when the entry reaches the maximum.</param>
 	/// <param name="maximum">The entry's maximum.</param>
 	/// <param name="entry">The entry's damage word.</param>
-	public static bool AddDamage(ref short damage, short maximum, ref short entry) {
+	/// <param name="expansion">Whether the expansion's code runs.</param>
+	public static bool AddDamage(ref short damage, short maximum, ref short entry, bool expansion = false) {
 		if (entry >= 0) {
-			entry = unchecked((short)(entry + damage));
-			if (maximum <= entry) {
-				damage = unchecked((short)(entry - maximum));
-				entry = Destroyed;
+			if (expansion) {
+				if (entry + damage < maximum) {
+					entry += damage;
+				} else {
+					damage = unchecked((short)(entry - maximum));
+					entry = Destroyed;
+				}
+			} else {
+				entry = unchecked((short)(entry + damage));
+				if (maximum <= entry) {
+					damage = unchecked((short)(entry - maximum));
+					entry = Destroyed;
+				}
 			}
 		}
 
@@ -189,7 +201,8 @@ public sealed class Es1DamageHeader {
 	/// <param name="piece">The damaged piece.</param>
 	/// <param name="damage">The damage spilled.</param>
 	/// <param name="random">The simulation's generator.</param>
-	private bool SpillIntoDependents(Es1DamagePiece piece, short damage, SimRandom random) {
+	/// <param name="expansion">Whether the expansion's <see cref="AddDamage"/> runs.</param>
+	private bool SpillIntoDependents(Es1DamagePiece piece, short damage, SimRandom random, bool expansion) {
 		while (true) {
 			short sum = 0;
 			foreach (var (weight, index) in piece.Dependents) {
@@ -216,7 +229,7 @@ public sealed class Es1DamageHeader {
 
 			// Retail's walk always ends on an entry, the draw being under the sum; an index outside the array stops here.
 			if (chosen < 0 || chosen >= Internals
-					|| !AddDamage(ref damage, Maximum(chosen), ref InternalDamage[chosen])) {
+					|| !AddDamage(ref damage, Maximum(chosen), ref InternalDamage[chosen], expansion)) {
 				return false;
 			}
 		}
@@ -237,11 +250,12 @@ public sealed class Es1DamageHeader {
 			return false;
 		}
 
-		if (!AddDamage(ref damage, piece.Armor, ref ComponentDamage[component])) {
+		bool expansion = globals.Build.IsExpansion;
+		if (!AddDamage(ref damage, piece.Armor, ref ComponentDamage[component], expansion)) {
 			return false;
 		}
 
-		if (!SpillIntoDependents(piece, damage, random)) {
+		if (!SpillIntoDependents(piece, damage, random, expansion)) {
 			if (piece.Sequence >= 0) {
 				Machine?.SetCellFrame(piece.Sequence, ArmorGoneCell);
 			}
@@ -282,7 +296,7 @@ public sealed class Es1DamageHeader {
 
 		ComponentDamage[component] = Destroyed;
 		Occupied[component] = false;
-		SpillIntoDependents(piece, FinishOff, random);
+		SpillIntoDependents(piece, FinishOff, random, globals.Build.IsExpansion);
 
 		// Retail reads the bound of a component with no cluster through a null pointer; (0, 0, 0) here, an engine guard.
 		var center = cluster?.Bound ?? default;

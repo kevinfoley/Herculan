@@ -132,7 +132,7 @@ public static class Es1MechSystems {
 
 		machine.Energy += gain;
 		short budget = (short)(machine.Energy - Reserve);
-		budget = mounts?.EnergyTurn(budget, globals) ?? budget;
+		budget = mounts?.EnergyTurn(budget, machine, globals) ?? budget;
 		short left = (short)(machine.Shields.RechargeTick(budget, clock) + Reserve);
 		machine.Energy = Math.Clamp(left, (short)0, FullPool);
 
