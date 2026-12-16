@@ -150,6 +150,8 @@ tweak.es1_career_over_stops.display_name  Fix replaying a finished career
 tweak.es1_career_over_stops.description  NEXT MISSION > on a career that has ended shows the CAREER OVER message. In the original game the HERC Bay of a finished career can still be reached after STATS or SAVE/RESTORE, and NEXT MISSION > there moves the career on to a campaign that does not exist.
 tweak.es1_fix_build_exploit.display_name  Fix build exploit
 tweak.es1_fix_build_exploit.description  Fix a bug which could be exploited to build a HERC you shouldn't have access to by switching back and forth between careers.
+tweak.es1_fix_expansion_internal_damage.display_name  Fix expansion internal damage
+tweak.es1_fix_expansion_internal_damage.description  Fixes a bug in the expansion where any damage that penetrates armor will completely destroy that body part's internal systems. Neither the base game nor ES2 has this bug.
 tweaks.title                   Tweaks
 tweaks.description             Tweaks alter game behavior, generally either to fix bugs or provide quality-of-life enhancements. For the closest-to-vanilla experience (bugs included), click "None" to disable all tweaks.
 tweaks.note                    Some minor cosmetic bugs and potential crashes are not reproduced in HERCULAN. Support for modern input devices and alternate control schemes is always available via the Controller menu.

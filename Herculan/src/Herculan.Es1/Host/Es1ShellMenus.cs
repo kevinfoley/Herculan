@@ -46,7 +46,7 @@ public sealed class Es1ShellMenus : IFrontEndMenus {
 	public Es1ShellMenus(LocalizationTable localization, string installRoot, IReadOnlyList<GameIdentity> games,
 			bool inMission = false) {
 		_localization = localization;
-		_tweaks = new TweaksMenu(TweakSettings.Current, localization, offered: Es1TweakSettingDefinitions.Offered);
+		_tweaks = new TweaksMenu(TweakSettings.Current, localization, offered: Es1TweakSettingDefinitions.OfferedFor(Es1GameModule.RunningBuild));
 		var game = inMission ? null : new GameMenu(localization, games, Es1GameModule.Identity.Game, other => {
 			GameSwitch.Request(other);
 			CloseRequested?.Invoke();

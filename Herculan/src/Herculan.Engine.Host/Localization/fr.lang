@@ -148,6 +148,8 @@ tweak.es1_career_over_stops.display_name  Ne pas rejouer une carrière terminée
 tweak.es1_career_over_stops.description  NEXT MISSION > sur une carrière terminée affiche le message CAREER OVER. Dans le jeu original, la baie des HERC d'une carrière achevée reste accessible après STATS ou SAVE/RESTORE, et NEXT MISSION > y fait passer la carrière à une campagne qui n'existe pas.
 tweak.es1_fix_build_exploit.display_name  Corriger l'exploit de construction
 tweak.es1_fix_build_exploit.description  Corrige un bug qui permettait de construire un HERC auquel vous ne devriez pas avoir accès en passant d'une carrière à l'autre.
+tweak.es1_fix_expansion_internal_damage.display_name  Corriger les dégâts internes de l'extension
+tweak.es1_fix_expansion_internal_damage.description  Corrige un bug de l'extension où tout dégât qui perce le blindage détruit entièrement les systèmes internes de cette partie du corps. Ni le jeu de base ni ES2 n'ont ce bug.
 tweaks.title                   Ajustements
 tweaks.description             Les ajustements modifient le comportement du jeu, en général pour corriger des bugs ou apporter des améliorations de confort. Pour l'expérience la plus proche de l'original (bugs compris), cliquez sur « Aucun » pour désactiver tous les ajustements.
 tweaks.note                    Certains bugs graphiques mineurs et plantages potentiels ne sont pas reproduits dans HERCULAN. La prise en charge des périphériques d'entrée modernes et des autres schémas de commande reste toujours disponible dans le menu Manette.

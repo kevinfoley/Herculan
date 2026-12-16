@@ -270,16 +270,35 @@ public static class Es1TweakSettingDefinitions {
 	/// <see cref="Es1FabricationMenu.ShownChassisFollowsCareer"/>.
 	/// </summary>
 	public static readonly TweakSettingDefinition<bool> ShownChassisFollowsCareer = new("tweak.es1_fix_build_exploit", TweakCategory.Functional, defaultValue: false, recommendedValue: true);
+
+	/// <summary>
+	/// In the expansion, a hit that breaks through a part's armor passes its internals the damage left past the armor, where
+	/// the expansion's code passes minus the armor that was left. See <see cref="Sim.Es1DamageHeader.FixExpansionSpill"/>.
+	/// <para>Offered only on an install that runs the expansion (<see cref="OfferedFor"/>).</para>
+	/// </summary>
+	public static readonly TweakSettingDefinition<bool> FixExpansionInternalDamage = new("tweak.es1_fix_expansion_internal_damage", TweakCategory.Functional, defaultValue: false, recommendedValue: true);
 	#endregion
 
 	/// <summary>Every Metaltech: Earthsiege tweak setting, listed after the core's in its file.</summary>
 	public static readonly IReadOnlyList<TweakSettingDefinition<bool>> All = new[] {
 		PerspectiveTextureMapping, NearestOfferWins, Stereo, ExtendedDetailRange, FixCockpitEdgeFlicker, FixCrewCancelBay, SkipScreenPause,
 		FixHitShakeGlitches, FixRhinoTopMount, RefreshWeaponArt, FixExpansionMountCondition, FixScrambleLights, FixGlanceCursor, SquashBayHercs, MuteWhilePaused, ProceedKeepsLevels, Es2FlyerSpeed, DropDisabledOrderTarget, WingmanTakesLead, FixUnresponsiveSquadmates, FixCareerSaves, CareerOverStops, ShownChassisFollowsCareer,
+		FixExpansionInternalDamage,
 	};
 
+	/// <summary>The tweaks for bugs of the expansion's simulator alone, which <see cref="OfferedFor"/> leaves out of the base game's Tweaks menu.</summary>
+	private static readonly TweakSettingDefinition<bool>[] ExpansionOnly = [FixExpansionInternalDamage];
+
 	/// <summary>
-	/// The tweaks Metaltech: Earthsiege's Tweaks menu offers, those its code reads: of the core's,
+	/// The tweaks the Tweaks menu offers on an install that runs <paramref name="build"/>: <see cref="Offered"/>, less
+	/// <see cref="ExpansionOnly"/> unless the build is the expansion's.
+	/// </summary>
+	/// <param name="build">The running install's build, or null with none running.</param>
+	public static IReadOnlyList<TweakSettingDefinition<bool>> OfferedFor(Install.Es1Build? build) =>
+		build?.IsExpansion == true ? Offered : [.. Offered.Except(ExpansionOnly)];
+
+	/// <summary>
+	/// The tweaks Metaltech: Earthsiege's Tweaks menu offers on the expansion, those its code reads: of the core's,
 	/// <see cref="TweakSettingDefinitions.RoundShieldBalance"/> (<see cref="EnergyShields.Es1ShieldDisplay.UpdateReadouts"/>),
 	/// <see cref="TweakSettingDefinitions.SmootherTurretMovement"/> (<see cref="Sim.Es1Turret.Rounding"/>),
 	/// <see cref="TweakSettingDefinitions.FasterKeyboardAiming"/> (<see cref="Input.Es1KeyboardAxes.Build"/>) and
@@ -291,5 +310,6 @@ public static class Es1TweakSettingDefinitions {
 		TweakSettingDefinitions.FasterKeyboardAiming, TweakSettingDefinitions.MouseOutsideView,
 		PerspectiveTextureMapping, NearestOfferWins, Stereo, ExtendedDetailRange, FixCockpitEdgeFlicker, FixCrewCancelBay, SkipScreenPause,
 		FixHitShakeGlitches, FixRhinoTopMount, RefreshWeaponArt, FixExpansionMountCondition, FixScrambleLights, FixGlanceCursor, SquashBayHercs, MuteWhilePaused, ProceedKeepsLevels, Es2FlyerSpeed, DropDisabledOrderTarget, WingmanTakesLead, FixUnresponsiveSquadmates, FixCareerSaves, CareerOverStops, ShownChassisFollowsCareer,
+		FixExpansionInternalDamage,
 	};
 }
