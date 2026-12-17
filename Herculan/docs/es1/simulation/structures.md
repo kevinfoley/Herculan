@@ -212,6 +212,33 @@ A structure is class 1 (`+0x162`), and the AI's tests read its type's `+0x34`, 1
 - a group whose target is kind 3 names a structure ([the group's target](mission-groups.md#the-groups-target)): its machines' goal position is the structure's (`Mech_AiGoalPosition`, [navigation](mech-ai.md#navigation)), and under `search destroy` `Ai_SelectTarget` designates it ([acquisition](sim-object-base.md#acquisition--ai_selecttarget-0000ddf4));
 - the line of sight a skirting machine waits for is tested against the structures of its own side alone ([skirting](mech-ai.md#skirting), [the structures' tests](terrain.md#the-structures-tests)).
 
+## The expansion's structures
+
+**The expansion's structures keep damage for eight components, are born disarmed when unarmed, take blasts, and add the BUNKER and the LANDING CRAFT.** Addresses in this section are `ES1XDBSIM`'s; the type records are [the expansion's copy](../formats/bases-dat.md#the-expansions-copy).
+
+**The classes.** `Base_Construct` (`00004320`) builds types 0 to 4, 7 and 9 in the plain arm, 5 and 6 as radar masts, 8 as the gun tower and 10 as a class of its own, a static structure with three `0x1f`-byte station records from `+0x1c0`. The four tables are `00096d9e`, `00096e26`, `00096eae` and `00096f36`. Type 10's differs from the plain table only in its tick, `00003760`, and its destructor `00004cb2`; the tick hands a destroyed one's to `Base_ThinkTick` and steps a standing one's three stations ([Open](#open)). Every table adds three slots after the base game's `+0x70`:
+
+| Slot | Function |
+|---|---|
+| `+0x74` | `Base_ApplyExplosiveDamage` (`0000404c`), [the expansion's blasts](world.md#the-expansions-blasts) |
+| `+0x78` | `Base_ApplyDamage` (`00003f2c`), the damage write |
+| `+0x7c` | `00004dc2`, the formation offset, which `Base_AttachToGroup` (`00004df4`) calls through the slot where the base game's calls `Base_ApplyFormationOffset` directly |
+
+**The fields.** A structure is `0x224` bytes. The base game's one damage total at `+0x18c` becomes eight `int16`, one a component, and eight alive words follow at `+0x19c`, which the constructor sets to 1. Every field the base game keeps from `+0x18e` on lies `0x1e` further on: the record's `0x06` and `0x08` at `+0x1ac`, the cell countdown at `+0x1b0`, the threads at `+0x1b3`, the collapse's countdown at `+0x1bb` and its count at `+0x1be`, the turret from `+0x1c0`, the gun tower's target at `+0x1cb` and its retarget countdown at `+0x1d4`. The type record's fields from `+0x0a` lie `0xe` further on.
+
+**Construction** differs in two things. The plain and radar arms set the disarmed byte `+0x9f`, as ES2's set its `+0xa5` ([an ordinary building is born disarmed](../../retail/simulation/structure-behaviour.md)); the gun tower's and type 10's do not. And the alive words are set.
+
+**The hit test**, `Base_DirectFireHitTest` (`000040b0`), is the base game's ([hits](#hits--base_directfirehittest-00003a58)) with four differences:
+
+- it takes no difficulty scale;
+- on the shape test's path, a hit by a shot whose armour `+4` and shield `+6` are both 0 takes the armour that `Bullet_StashDirectFireDamage` (`00004094`) stashed at `000b6282` ([the expansion's gun rounds](projectiles.md#the-expansions-gun-rounds));
+- the sphere walk's occupancy flags are the structure's alive words, so a cluster whose component is lost is no longer struck, and a hit names its cluster's component; the shape test's names none, −1;
+- the damage goes through slot `+0x78` with the component.
+
+**The damage**, `Base_ApplyDamage` (`00003f2c`), (structure, attacker, damage, component), takes a component of −1 as 0. When the component's damage plus the hit passes its maximum, the type's `+0x08` + 2 × component, it sets the damage to the maximum; for component 0 it then destroys the structure as the base game's does ([damage](#damage--base_applydamage-00003978)), calling the attacker's slot `+0x64` only when there is an attacker, and for any other it clears that component's alive word. Otherwise it adds the hit. A component at its maximum passes it again on any later damage above 0. The hit test calls the slot only for a standing structure, but a blast reaches a destroyed one until its wreck is in, so **a radar mast, gun tower or landing craft a blast reaches during its collapse is destroyed again**: the message, the credit, the debris, the out-of-action report and the action run again, and the collapse count goes back to 8. Types 0 to 4, 7 and 9 have no collision model, which a blast needs ([the expansion's blasts](world.md#the-expansions-blasts)).
+
+**The gun tower's tick** (`00003364`) is the base game's at the moved offsets, its target chosen by the expansion's three-argument `Ai_SelectTarget` (`0000f804`)(tower, 0, `0x30`).
+
 ## Functions
 
 | ES1 | Address | ES2 |
@@ -250,4 +277,6 @@ A structure is class 1 (`+0x162`), and the AI's tests read its type's `+0x34`, 1
 - **Open:** whether a retail mission places a structure wrecked from the start, with starting condition 0 ([construction](#construction--base_construct-00003cbc)): [the base record](../formats/msn-mission-file.md#bases) finds 0 at `.MSN` `0x16` in a file it walked, and whether such a record is live once its condition passes and its random table is rolled is not settled. `HercWorks.Query structures` lists each row-10 record with its condition, random table key and placing group but not its `0x16`; that word printed there settles it.
 - **Open:** what a wreck's textured faces draw with, if `dgs\bhulks` has any: `Base_LoadResources` puts no bank in a wreck's `+0x26` ([the load](../formats/bases-dat.md#the-load)), and the collapse and the starting condition put the wreck in the instance as it was loaded. HercWorks.Core's `.DGS` reader shows whether `dgs\bhulks` has textured faces; if it has, a DOSBox-X capture of a structure's wreck shows what they draw.
 - **Open:** what the word `000aedd8` the static initializer zeroes is: it lies `0x64` past `g_BaseDeleteQueue`'s start, as the smoke file's words do ([its Open](destruction-effects.md#open)).
+- **Open:** what the expansion's type-10 tick (`ES1XDBSIM 00003760`) does with its three stations and `LC_WPNS.DAT`'s records, and how it differs from ES2's transport ([the transport](../../retail/simulation/structure-behaviour.md#the-transport--004045c8)), whose shape its body has ([the expansion's structures](#the-expansions-structures)).
+- **Unported:** the expansion's type 10, its stations and `dat\lc_wpns` ([the expansion's structures](#the-expansions-structures)).
 - **Open:** a positive control in the running game ([when a module is done](../../herculan/plan-es1-support.md#when-a-module-is-done)). Proposed: on `SM_PTL01`, the SINGLE MISSION menu's list 3, entry 1, the player's squad (group 107) names group 112 as its target, and group 112's four GUN TOWERs, like those of groups 113 and 114, are the enemy's (side 1); groups 110 and 111 hold the player's own (side 0), by `HercWorks.Query structures --type 8` and `orders SM_PTL01`. A GUN TOWER of group 112 turns toward the player from afar and fires only inside 240 m, two rounds about every 0.6 s in bursts of about four seconds; one destroyed shows six small explosions, a large one and, under a second later, the wreck with smoke rising from it. In DOSBox-X's debugger, `BP <CS>:00003cbc` set before the mission loads fires once for each live block-8 record of the install's `DATA\SCRIPT.DAT`.

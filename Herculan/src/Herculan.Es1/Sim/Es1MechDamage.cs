@@ -344,12 +344,9 @@ public static class Es1MechDamage {
 	/// <summary>
 	/// The expansion's <c>Damage_ExplosiveBlastSweep</c> (<c>ES1XDBSIM 00021dd0</c>)(attacker, damage, radius, point)
 	/// (docs/es1/simulation/world.md#the-expansions-blasts): the live objects in order, each whose group holds no action and
-	/// whose distance from the point less its body radius is under the radius taking its slot <c>+0x74</c>; answers whether
-	/// any did. A HERC's slot is <see cref="ApplyExplosiveDamageShielded"/>. A structure's (<c>0000404c</c>) and the
-	/// default's (<c>0000f0e0</c>) end in the object's damage write <c>+0x78</c>, which for a structure is the
-	/// expansion's per-component damage; neither is ported, so here they take nothing, an engine placeholder
-	/// (docs/es1/simulation/world.md#open). Retail reads the group unchecked; an object with none is taken as holding no
-	/// action.
+	/// whose distance from the point less its body radius is under the radius taking its slot <c>+0x74</c>
+	/// (<see cref="IEs1SimObject.ApplyExplosiveDamage"/>); answers whether any did. Retail reads the group unchecked; an
+	/// object with none is taken as holding no action.
 	/// </summary>
 	/// <param name="attacker">The object that fired, or null.</param>
 	/// <param name="damage">The damage.</param>
@@ -366,9 +363,7 @@ public static class Es1MechDamage {
 			}
 
 			any = true;
-			if (subject is Es1Mech mech) {
-				ApplyExplosiveDamageShielded(mech, attacker, radius, point, damage, globals);
-			}
+			subject.ApplyExplosiveDamage(attacker, radius, point, damage, globals);
 		}
 
 		return any;

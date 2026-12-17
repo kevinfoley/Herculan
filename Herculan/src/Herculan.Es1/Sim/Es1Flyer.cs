@@ -246,6 +246,14 @@ public sealed class Es1Flyer : IEs1SimObject {
 	/// <summary>Slot <c>+0x24</c>, <see cref="Es1FlyerDamage.HitTest"/>.</summary>
 	public int HitTest(Es1Shot shot, Es1SimGlobals globals) => Es1FlyerDamage.HitTest(this, shot, globals);
 
+	/// <inheritdoc/>
+	/// <remarks>
+	/// <c>0001d4ee</c>, two <c>NOP</c>s into the expansion's <c>Flyer_ComponentDamageWrite</c> (<c>ES1XDBSIM 0001d4f0</c>),
+	/// the base game's (<see cref="Es1FlyerDamage.ComponentDamageWrite"/>) answering nothing.
+	/// </remarks>
+	public void DamageWrite(IEs1SimObject? attacker, short damage, short component, Es1SimGlobals globals) =>
+		Es1FlyerDamage.ComponentDamageWrite(this, attacker, damage, component, globals);
+
 	/// <summary>Slot <c>+0x28</c>, the base's <c>SimObject_GetAimNodeTransform_None</c>: none, so a missile steers at the position.</summary>
 	public Transform3? AimNodeTransform() => null;
 

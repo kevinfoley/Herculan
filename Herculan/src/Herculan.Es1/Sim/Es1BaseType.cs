@@ -43,8 +43,21 @@ public sealed class Es1BaseType {
 	/// </summary>
 	public short ThreadCount => Record.ShapeSet;
 
-	/// <summary><c>+0x08</c>, the hit points.</summary>
+	/// <summary><c>+0x08</c>, the hit points; in the expansion's record also component 0's maximum.</summary>
 	public short HitPoints => Word(0x08);
+
+	/// <summary>The components the expansion's structures keep damage for.</summary>
+	public const int ComponentCount = 8;
+
+	/// <summary>
+	/// The expansion's record's maximum of <paramref name="component"/>, 0 to 7: <see cref="HitPoints"/> for component 0,
+	/// <c>+0x0a</c> + 2 × (<paramref name="component"/> − 1) for the others (docs/es1/formats/bases-dat.md#the-expansions-copy);
+	/// 0 for those of a base game record, which has none.
+	/// </summary>
+	/// <param name="component">The component.</param>
+	public short ComponentMaximum(int component) => component == 0
+		? HitPoints
+		: Record.ExtraComponentMaxima is { } extra && component - 1 < extra.Length ? extra[component - 1] : (short)0;
 
 	/// <summary><c>+0x0c</c>–<c>+0x10</c>, the point, in the structure's frame, of the collapse's large explosion and its smoke.</summary>
 	public (short X, short Y, short Z) CollapsePoint => Triple(0x0c);

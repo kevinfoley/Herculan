@@ -58,8 +58,8 @@
       "type": "function",
       "confidence": "high",
       "name": "Base_ApplyDamage",
-      "description": "(structure, attacker, damage, component): the expansion's form of ES1DBSIM's Base_ApplyDamage (00003978). A component of -1 is taken as 0. Adds the damage to the component's int16 at the structure's +0x18c + 2 x component and caps it at the type record's (+0x188) int16 at +0x08 + 2 x component. Component 0 reaching its maximum destroys the structure: the player's computer message 3 when the attacker is the player and this is its target, the attacker's vtable +0x64 kill credit, +0x93 = 1, +0x90 = 0, the debris throw, and +0x1be = 8; any other component reaching it clears that component's alive word at +0x19c + 2 x component.",
-      "source": "Herculan/docs/es1/formats/bases-dat.md#the-expansions-copy",
+      "description": "(structure, attacker, damage, component), slot +0x78 of the structure tables: the expansion's form of ES1DBSIM's Base_ApplyDamage (00003978). A component of -1 is taken as 0. When the component's int16 at the structure's +0x18c + 2 x component plus the damage exceeds the type record's (+0x188) int16 at +0x08 + 2 x component, it sets the word to that maximum; for component 0 it then destroys the structure as the base game's does: computer message 3 when the attacker is LocalPlayerMech and the structure its target (+0x15e), the attacker's vtable +0x64 kill credit (attacker, 0, structure) only when the attacker is not null, +0x93 = 1, +0x90 = 0, the debris group at the debris groups + 0x1e (group 3) at +0x20, Mech_ReportOutOfAction, the +0x170 action when set, and the collapse count +0x1be = 8; for any other component it clears that component's alive word at +0x19c + 2 x component. Otherwise it adds the damage. A component already at its maximum passes it again on any damage above 0.",
+      "source": "ES1XDBSIM decompile at 00003f2c; es2_naming.py diff ES1DBSIM 00003978 ES1XDBSIM 00003f2c",
       "verified": {
         "bytes": "00003f2c+288",
         "sha1": "c7cceb2c433c",
@@ -103,13 +103,13 @@
       "type": "function",
       "confidence": "high",
       "name": "Base_DirectFireHitTest",
-      "description": "(structure, shot), slot +0x24 of the structure table 00096d9e: answers the hit distance + 1, 0 for a miss. When +0x1be is 0 and the structure is destroyed (+0x93), or its type (+0x188) has no collision model (+0x4a), it tests the ray against the shape with FUN_00022f58(1, &structure, ray, result), and on a hit with the shot's armour (+6) and shield (+4) both 0 takes the armour from the stash 000b6282 of Bullet_StashDirectFireDamage (00004094). Otherwise it rejects when Math_DistanceBetweenPoints (0006b688) from the structure to the ray's start exceeds the ray's length + slack + slot +0x14's radius, and asks FUN_0000a6d4(collision model, +0x19c, the ray in the structure's frame, ray, structure) for the hit distance and component. On a hit, unless destroyed, the armour is tripled within the type's +0x32 of its +0x2c point (in the structure's frame) and goes to slot +0x78, Base_ApplyDamage (00003f2c), with (structure, the shot's owner +0xe, armour, component, -1 on the shape path); then FUN_00006540 makes an impact effect from the shot's effects (+0xa) and FUN_00006a08 a sound. The shield figure is read but passed to nothing; there is no difficulty scale.",
+      "description": "(structure, shot), slot +0x24 of the structure table 00096d9e: answers the hit distance + 1, 0 for a miss. When +0x1be is 0 and the structure is destroyed (+0x93), or its type (+0x188) has no collision model (+0x4a), it tests the ray against the shape with FUN_00022f58(1, &structure, ray, result), and on a hit with the shot's armour (+4) and shield (+6) both 0 takes the armour from the stash 000b6282 of Bullet_StashDirectFireDamage (00004094). Otherwise it rejects when Math_DistanceBetweenPoints (0006b688) from the structure to the ray's start exceeds the ray's length + slack + slot +0x14's radius, and asks FUN_0000a6d4(collision model, +0x19c, the ray in the structure's frame, ray, structure) for the hit distance and component. On a hit, unless destroyed, the armour is tripled within the type's +0x32 of its +0x2c point (in the structure's frame) and goes to slot +0x78, Base_ApplyDamage (00003f2c), with (structure, the shot's owner +0xe, armour, component, -1 on the shape path); then FUN_00006540 makes an impact effect from the shot's effects (+0xa) and FUN_00006a08 throws the debris group at 000c3c96 + 10, group 1. The shield figure is read but passed to nothing; there is no difficulty scale.",
       "source": "ES1XDBSIM decompile at 000040b0",
       "verified": {
         "bytes": "000040b0+568",
         "sha1": "62e1c7892e07",
         "scope": "body",
-        "via": "decompile"
+        "via": "both"
       }
     },
     {

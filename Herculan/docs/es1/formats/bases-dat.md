@@ -87,7 +87,7 @@ The record is the 54-byte one with seven `int16` inserted after `+0x08` and one 
 | `+0x18`–`+0x43` | the 54-byte record's `+0x0a`–`+0x35` |
 | `+0x44` | non-zero installs the type's `BASECOL.DAT` model |
 
-`BaseType_LoadShape` (`00004ef8`) is the base game's over these records, and the structures are `0x224` bytes ([the expansion's first pass](script-dat.md#the-expansions-first-pass)). `Base_ApplyDamage` (`00003f2c`) adds a hit's damage to component *i*'s word at the structure's `+0x18c` + 2*i* and caps it at the type's `+0x08` + 2*i*. Component 0 reaching its maximum destroys the structure; any other clears its own alive word at `+0x19c` + 2*i*, which `Base_Construct` (`00004320`) sets to 1 for all eight.
+`BaseType_LoadShape` (`00004ef8`) is the base game's over these records, and the structures are `0x224` bytes ([the expansion's first pass](script-dat.md#the-expansions-first-pass)). What the structures do with the component maxima is [the expansion's structures](../simulation/structures.md#the-expansions-structures).
 
 Types 0 to 8 keep the base game's values, with `+0x44` 1 on types 5, 6 and 8, the three whose `+0x06` is set. Types 9 and 10 are new, named BUNKER and LANDING CRAFT by `STRINGS0.STR` group 20; by the 54-byte record's offsets they hold:
 
@@ -96,10 +96,9 @@ Types 0 to 8 keep the base game's values, with `+0x44` 1 on types 5, 6 and 8, th
 | 9 | 7 | 10 | 0 | 5000 | 0 ×7 | 2000 | −1, 256 | 2000 | 1500 | 1 | 0 |
 | 10 | 6 | 9 | 0 | 30000 | 5000, 2000, 5000, 2000, 5000, 2000, 0 | 2000 | 0, 256 | 3500 | 1000 | 1 | 1 |
 
-Their other fields are type 8's. `Base_Construct` builds type 9 as the base game builds a static structure and type 10 as an object of its own class, with three `0x1f`-byte station records from `+0x1c0`, the shape of ES2's transport, `BASES.DAT` type `0x22` ([the transport](../../retail/simulation/structure-behaviour.md#the-transport--004045c8)), whose core and three launcher and beam pairs type 10's maxima match in pattern ([Open](#open)).
+Their other fields are type 8's. Type 10's maxima match in pattern the core and three launcher and beam pairs of ES2's transport, `BASES.DAT` type `0x22` ([the transport](../../retail/simulation/structure-behaviour.md#the-transport--004045c8)). How the two are built is [the expansion's structures](../simulation/structures.md#the-expansions-structures).
 
 ## Open
 
 - **Open:** what reads `+0x0a` and `+0x2e`: none of the structure code's functions does ([its Open](../simulation/structures.md#open)).
-- **Open:** what the expansion's type 10 does with its stations and `LC_WPNS.DAT`'s records, and how its class differs from ES2's transport ([the expansion's copy](#the-expansions-copy)); its tick is unread.
-- **Unported:** the expansion's structure types: types 9 and 10, the component maxima and `dat\lc_wpns` ([the expansion's copy](#the-expansions-copy)).
+- **Unported:** `dat\lc_wpns`, which the expansion's load reads and its type 10 fires by ([the expansion's structures' Open](../simulation/structures.md#open)).

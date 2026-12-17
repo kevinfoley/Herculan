@@ -44,6 +44,9 @@ public sealed class Es1Base : IEs1SimObject {
 	/// <summary>The type numbers of the radar masts' and the gun tower's arms of the constructor's switch (<c>00090694</c>).</summary>
 	public const short FirstRadarType = 5, LastRadarType = 6, ArmedType = 8;
 
+	/// <summary>The expansion's BUNKER, which its constructor (<c>ES1XDBSIM 00004320</c>) builds in the plain arm.</summary>
+	public const short BunkerType = 9;
+
 	private readonly AnimationThread?[] _threads = new AnimationThread?[MaxThreads];
 
 	/// <summary>
@@ -70,6 +73,7 @@ public sealed class Es1Base : IEs1SimObject {
 
 		globals.AddLiveObject(this);
 		RadarOn = baseClass == Es1BaseClass.Radar;
+		Disarmed = globals.Build.IsExpansion && baseClass is Es1BaseClass.Plain or Es1BaseClass.Radar;
 
 		// The threads: for i of 0 and 1 below +0x06, ShapeInst_AddThread(structure, i), the rate +0x26 + 2i, and thread 1
 		// seeked to 6000, with Es1Turret.Rounding. Retail tests neither the instance nor the sequence; a sequence the shape lacks, or a static
@@ -101,6 +105,7 @@ public sealed class Es1Base : IEs1SimObject {
 			Damage = (short)((100 - condition) * type.HitPoints / 100);
 		}
 
+		Array.Fill(ComponentAlive, true);
 		CellCountdown = type.CellInterval;
 		OutOfActionCopy = (record.Word0E, record.Word10);
 	}
@@ -191,8 +196,11 @@ public sealed class Es1Base : IEs1SimObject {
 	/// <summary><c>+0x9e</c>, which no structure function writes.</summary>
 	public bool Immobilized => false;
 
-	/// <summary><c>+0x9f</c>, which ES1 sets on no structure (docs/es1/simulation/structures.md#construction--base_construct-00003cbc).</summary>
-	public bool Disarmed => false;
+	/// <summary>
+	/// <c>+0x9f</c>, disarmed, which the base game sets on no structure and the expansion's constructor sets on the plain
+	/// and radar classes (docs/es1/simulation/structures.md#the-expansions-structures).
+	/// </summary>
+	public bool Disarmed { get; set; }
 
 	/// <summary><c>+0x96</c>, which no structure function writes.</summary>
 	public bool EcmSpoofed => false;
@@ -230,8 +238,20 @@ public sealed class Es1Base : IEs1SimObject {
 	/// <summary><c>+0x174</c> and <c>+0x176</c>, the out-of-action (flag, operation) pair; the constructor's flag number −1.</summary>
 	public (short First, short Second) Word174 { get; set; } = (-1, 0);
 
-	/// <summary><c>+0x18c</c>, the damage, one total.</summary>
-	public short Damage { get; set; }
+	/// <summary><c>+0x18c</c>, the damage, one total; in the expansion component 0's, the first of <see cref="ComponentDamage"/>.</summary>
+	public short Damage {
+		get => ComponentDamage[0];
+		set => ComponentDamage[0] = value;
+	}
+
+	/// <summary><c>+0x18c</c> + 2<i>i</i>, the expansion's damage of each component, <see cref="Damage"/> its first.</summary>
+	public short[] ComponentDamage { get; } = new short[Es1BaseType.ComponentCount];
+
+	/// <summary>
+	/// <c>+0x19c</c> + 2<i>i</i>, the expansion's alive word of each component, which the constructor sets for all eight
+	/// and a component at its maximum clears; the hit test's occupancy flags.
+	/// </summary>
+	public bool[] ComponentAlive { get; } = new bool[Es1BaseType.ComponentCount];
 
 	/// <summary>
 	/// <c>+0x18e</c> and <c>+0x190</c>, the record's <c>0x06</c> and <c>0x08</c>, the out-of-action pair again, which no
@@ -303,8 +323,29 @@ public sealed class Es1Base : IEs1SimObject {
 	/// <summary>Slot <c>+0x48</c>, <c>Base_BearingInSensorArc_Always</c> (<c>00003cb4</c>): every bearing.</summary>
 	public bool BearingInSensorArc(short bearing) => true;
 
-	/// <summary>Slot <c>+0x24</c>, <c>Base_DirectFireHitTest</c> (<c>00003a58</c>): <see cref="Es1BaseDamage.HitTest"/>.</summary>
-	public int HitTest(Es1Shot shot, Es1SimGlobals globals) => Es1BaseDamage.HitTest(this, shot, globals);
+	/// <summary>
+	/// Slot <c>+0x24</c>, <c>Base_DirectFireHitTest</c> (<c>00003a58</c>): <see cref="Es1BaseDamage.HitTest"/>, and on
+	/// the expansion's build its twin (<c>ES1XDBSIM 000040b0</c>), <see cref="Es1BaseDamage.HitTestExpansion"/>.
+	/// </summary>
+	public int HitTest(Es1Shot shot, Es1SimGlobals globals) => globals.Build.IsExpansion
+		? Es1BaseDamage.HitTestExpansion(this, shot, globals)
+		: Es1BaseDamage.HitTest(this, shot, globals);
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// <c>Base_ApplyExplosiveDamage</c> (<c>ES1XDBSIM 0000404c</c>): nothing for a type with no collision model or a wreck
+	/// (<see cref="IsWreck"/>); otherwise the default.
+	/// </remarks>
+	public void ApplyExplosiveDamage(IEs1SimObject? attacker, short radius, Vec3i point, short damage, Es1SimGlobals globals) {
+		if (Type.HasCollisionModel && !IsWreck) {
+			IEs1SimObject.ApplyDefaultExplosiveDamage(this, attacker, radius, point, damage, globals);
+		}
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>The expansion's <c>Base_ApplyDamage</c> (<c>ES1XDBSIM 00003f2c</c>): <see cref="Es1BaseDamage.ApplyDamageExpansion"/>.</remarks>
+	public void DamageWrite(IEs1SimObject? attacker, short damage, short component, Es1SimGlobals globals) =>
+		Es1BaseDamage.ApplyDamageExpansion(this, attacker, damage, component, globals);
 
 	/// <summary>
 	/// The posed node of part <paramref name="partId"/>, found through slot <c>+0x24</c> of the shape the instance
@@ -463,15 +504,18 @@ public sealed class Es1BasePool {
 	/// <c>Base_Construct</c> (<c>00003cbc</c>): the type record of the
 	/// record's type; the side's tables, the animated and static ones of side 0 or of the enemy; by the type, plain (0–4
 	/// and 7) from the static table, radar mast (5, 6) or armed (8) from the animated one, its entry <c>+0x02</c>; then
-	/// the structure (<see cref="Es1Base"/>). Null when the pool is full, where retail's radar arm writes its byte through
-	/// the null; for a type above 8, which retail builds through a pointer it never sets; and for a type whose shape did
-	/// not load, which retail asserts on: engine guards.
+	/// the structure (<see cref="Es1Base"/>). The expansion's (<c>ES1XDBSIM 00004320</c>) also builds
+	/// <see cref="Es1Base.BunkerType"/> in the plain arm (docs/es1/simulation/structures.md#the-expansions-structures).
+	/// Null when the pool is full, where retail's radar arm writes its byte through the null; for a type past the switch,
+	/// which retail builds through a pointer it never sets; and for a type whose shape did not load, which retail asserts
+	/// on: engine guards.
 	/// </summary>
 	/// <param name="side">The side, 0 or the enemy's.</param>
 	/// <param name="record">The structure's script record.</param>
 	/// <param name="globals">The simulation's globals.</param>
 	public Es1Base? Construct(short side, Es1ScriptBase record, Es1SimGlobals globals) {
-		if (_live.Count >= Capacity || Types?[record.Type] is not { } type || record.Type > Es1Base.ArmedType) {
+		short lastType = globals.Build.IsExpansion ? Es1Base.BunkerType : Es1Base.ArmedType;
+		if (_live.Count >= Capacity || Types?[record.Type] is not { } type || record.Type > lastType) {
 			return null;
 		}
 

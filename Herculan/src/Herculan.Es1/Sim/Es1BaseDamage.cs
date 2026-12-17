@@ -107,6 +107,120 @@ public static class Es1BaseDamage {
 	}
 
 	/// <summary>
+	/// The expansion's <c>Base_DirectFireHitTest</c> (<c>ES1XDBSIM 000040b0</c>), slot <c>+0x24</c>
+	/// (docs/es1/simulation/structures.md#the-expansions-structures): <see cref="HitTest"/> with four differences.
+	/// <list type="bullet">
+	/// <item>No difficulty scale.</item>
+	/// <item>On the shape test's path a shot whose armor and shield figures are both 0 takes the armor of
+	/// <see cref="Es1SimGlobals.DirectFireStash"/>.</item>
+	/// <item>The sphere walk's occupancy flags are <see cref="Es1Base.ComponentAlive"/>, and a hit names the struck
+	/// cluster's component; the shape test's names none, −1.</item>
+	/// <item>The damage goes through slot <c>+0x78</c> (<see cref="Es1Base.DamageWrite"/>) with the component.</item>
+	/// </list>
+	/// </summary>
+	/// <param name="structure">The structure tested.</param>
+	/// <param name="shot">The shot.</param>
+	/// <param name="globals">The simulation's globals.</param>
+	public static int HitTestExpansion(Es1Base structure, Es1Shot shot, Es1SimGlobals globals) {
+		short armorFigure = shot.Armor;
+		short component = -1;
+		var ray = shot.Ray;
+		var type = structure.Type;
+		int distance = 0;
+		if (structure.IsWreck || type.CollisionModel is not { } model) {
+			if (Es1ShapeTests.RaycastShapeVolume([structure.ShapeObject], ray, out var hit)) {
+				distance = hit.Distance + 1;
+				if (armorFigure == 0 && shot.Shield == 0) {
+					armorFigure = globals.DirectFireStash.Armor;
+				}
+			}
+		} else {
+			if (structure.Position.ApproxDistanceTo(ray.Start) > ray.Length + ray.Clearance + structure.ShapeRadius) {
+				return 0;
+			}
+
+			var toRay = Transform3.Concat(structure.Frame, ray.WorldToRay);
+			if (Es1HitSpheres.SelectStruckComponent(model, structure.ComponentAlive, toRay, ray, structure.PartNodeTransform) is { } hit) {
+				distance = hit.Distance + 1;
+				component = hit.Component;
+			}
+		}
+
+		if (distance == 0) {
+			return 0;
+		}
+
+		var point = ray.Frame.TransformPoint(0, distance, 0);
+		if (!structure.Destroyed) {
+			var weakSpot = type.WeakSpot;
+			if (structure.Frame.TransformPoint(weakSpot.X, weakSpot.Y, weakSpot.Z).ApproxDistanceTo(point) < type.WeakSpotRadius) {
+				armorFigure = (short)(armorFigure * WeakSpotFactor);
+			}
+
+			structure.DamageWrite(shot.Owner, armorFigure, component, globals);
+		}
+
+		int k = globals.Random.Next() & 3;
+		if (shot.Effects?.ImpactFXArmor[k] is { } effect) {
+			globals.Explosions.Construct(point, effect, globals.Random, globals.Sound);
+		}
+
+		globals.Debris.ThrowGroup(HitDebrisGroup, point, globals.Random);
+		return distance;
+	}
+
+	/// <summary>
+	/// The expansion's <c>Base_ApplyDamage</c> (<c>ES1XDBSIM 00003f2c</c>), slot <c>+0x78</c>, (structure, attacker,
+	/// damage, component) (docs/es1/simulation/structures.md#the-expansions-structures): a component of −1 taken as 0;
+	/// when the component's damage plus <paramref name="damage"/> passes its maximum
+	/// (<see cref="Es1BaseType.ComponentMaximum"/>), the damage set to the maximum and, for component 0, the kill of
+	/// <see cref="ApplyDamage"/> with the attacker's slot <c>+0x64</c> called only when there is one, and for any other its
+	/// alive word cleared; otherwise the damage added. A component at its maximum passes it again on any later damage
+	/// above 0, so a destroyed structure a blast reaches during its collapse is destroyed again
+	/// (docs/es1/simulation/structures.md#the-expansions-structures). A component past the eight, which retail writes past
+	/// the array, takes nothing here, an engine guard.
+	/// </summary>
+	/// <param name="structure">The structure damaged.</param>
+	/// <param name="attacker">The object credited, or null.</param>
+	/// <param name="damage">The damage added.</param>
+	/// <param name="component">The component, or −1.</param>
+	/// <param name="globals">The simulation's globals.</param>
+	public static void ApplyDamageExpansion(Es1Base structure, IEs1SimObject? attacker, short damage, short component,
+			Es1SimGlobals globals) {
+		if (component == -1) {
+			component = 0;
+		}
+
+		if (component < 0 || component >= Es1BaseType.ComponentCount) {
+			return;
+		}
+
+		short maximum = structure.Type.ComponentMaximum(component);
+		if (maximum >= structure.ComponentDamage[component] + damage) {
+			structure.ComponentDamage[component] = (short)(structure.ComponentDamage[component] + damage);
+			return;
+		}
+
+		structure.ComponentDamage[component] = maximum;
+		if (component != 0) {
+			structure.ComponentAlive[component] = false;
+			return;
+		}
+
+		if (globals.LocalPlayerMech is { } local && ReferenceEquals(attacker, local) && ReferenceEquals(local.Target, structure)) {
+			Es1MessageTicker.ComputerPostMessage(globals, KillMessage);
+		}
+
+		attacker?.CreditNeutralisedTarget(false, structure, globals);
+		structure.Destroyed = true;
+		structure.RadarOn = false;
+		globals.Debris.ThrowGroup(KillDebrisGroup, structure.Position, globals.Random);
+		structure.ReportOutOfAction(globals);
+		structure.Actions.Second?.Activate(globals.MissionVars);
+		structure.CollapseCount = CollapseSteps;
+	}
+
+	/// <summary>
 	/// <c>Base_ApplyDamage</c> (<c>00003978</c>): the damage added to <see cref="Es1Base.Damage"/> (<c>int16</c>), and when that passes the
 	/// type's hit points <c>+0x08</c>:
 	/// <list type="number">

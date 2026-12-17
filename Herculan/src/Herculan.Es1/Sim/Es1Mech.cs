@@ -453,6 +453,16 @@ public sealed class Es1Mech : IEs1SimObject {
 	/// <summary>Slot <c>+0x24</c>, <see cref="Es1MechDamage.HitTest"/>.</summary>
 	public int HitTest(Es1Shot shot, Es1SimGlobals globals) => Es1MechDamage.HitTest(this, shot, globals);
 
+	/// <inheritdoc/>
+	/// <remarks><c>Mech_ApplyExplosiveDamage</c> (<c>ES1XDBSIM 00015898</c>): <see cref="Es1MechDamage.ApplyExplosiveDamageShielded"/>.</remarks>
+	public void ApplyExplosiveDamage(IEs1SimObject? attacker, short radius, Vec3i point, short damage, Es1SimGlobals globals) =>
+		Es1MechDamage.ApplyExplosiveDamageShielded(this, attacker, radius, point, damage, globals);
+
+	/// <inheritdoc/>
+	/// <remarks><c>Mech_ComponentDamageWrite</c> (<c>ES1XDBSIM 00015084</c>): <see cref="Es1MechDamage.ComponentDamageWrite"/>.</remarks>
+	public void DamageWrite(IEs1SimObject? attacker, short damage, short component, Es1SimGlobals globals) =>
+		Es1MechDamage.ComponentDamageWrite(this, attacker, damage, component, globals);
+
 	/// <summary>
 	/// Slot <c>+0x44</c>, <c>Mech_GetOverallDamage</c> (<c>00010eb0</c>): <see cref="Es1DamageHeader.ReadOverallDamage"/>;
 	/// 0 with no header.

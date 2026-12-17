@@ -534,6 +534,44 @@ public interface IEs1SimObject : IEs1Placed {
 	/// <summary>Slot <c>+0x24</c>, the hit test: the distance along <paramref name="shot"/>'s ray at which it is struck, 0 for a miss.</summary>
 	int HitTest(Es1Shot shot, Es1SimGlobals globals);
 
+	/// <summary>
+	/// Slot <c>+0x74</c> of the expansion's tables, the blast its <c>Damage_ExplosiveBlastSweep</c> hands each object in
+	/// range (docs/es1/simulation/world.md#the-expansions-blasts). The default, <c>SimObject_ApplyExplosiveDamage</c>
+	/// (<c>ES1XDBSIM 0000f0e0</c>): <see cref="DamageWrite"/>(<paramref name="attacker"/>, (radius − (distance − body
+	/// radius)) × damage / radius, component 0), the distance <c>Math_DistanceBetweenPoints</c> from the position to the
+	/// point, the figure an <c>int16</c> as the write takes it.
+	/// </summary>
+	/// <param name="attacker">The object that set the blast off, or null.</param>
+	/// <param name="radius">The blast's radius.</param>
+	/// <param name="point">The blast's center.</param>
+	/// <param name="damage">The blast's damage.</param>
+	/// <param name="globals">The simulation's globals.</param>
+	void ApplyExplosiveDamage(IEs1SimObject? attacker, short radius, Vec3i point, short damage, Es1SimGlobals globals) =>
+		ApplyDefaultExplosiveDamage(this, attacker, radius, point, damage, globals);
+
+	/// <summary><c>SimObject_ApplyExplosiveDamage</c> (<c>ES1XDBSIM 0000f0e0</c>) on <paramref name="subject"/>, the default of <see cref="ApplyExplosiveDamage"/>.</summary>
+	/// <param name="subject">The object the blast reaches.</param>
+	/// <param name="attacker">The object that set the blast off, or null.</param>
+	/// <param name="radius">The blast's radius.</param>
+	/// <param name="point">The blast's center.</param>
+	/// <param name="damage">The blast's damage.</param>
+	/// <param name="globals">The simulation's globals.</param>
+	static void ApplyDefaultExplosiveDamage(IEs1SimObject subject, IEs1SimObject? attacker, short radius, Vec3i point,
+			short damage, Es1SimGlobals globals) {
+		int distance = subject.Position.ApproxDistanceTo(point) - subject.BodyRadius;
+		subject.DamageWrite(attacker, (short)((radius - distance) * damage / radius), 0, globals);
+	}
+
+	/// <summary>
+	/// Slot <c>+0x78</c> of the expansion's tables, the damage write: <paramref name="damage"/> to
+	/// <paramref name="component"/> (docs/es1/simulation/world.md#the-expansions-blasts).
+	/// </summary>
+	/// <param name="attacker">The object the damage is credited to, or null.</param>
+	/// <param name="damage">The damage.</param>
+	/// <param name="component">The component.</param>
+	/// <param name="globals">The simulation's globals.</param>
+	void DamageWrite(IEs1SimObject? attacker, short damage, short component, Es1SimGlobals globals);
+
 	/// <summary>Slot <c>+0x44</c>, the damage, Q8 from 0, intact, to <c>0x100</c>.</summary>
 	short OverallDamage { get; }
 

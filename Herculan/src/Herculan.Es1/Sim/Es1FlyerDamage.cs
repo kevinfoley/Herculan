@@ -98,15 +98,17 @@ public static class Es1FlyerDamage {
 	/// one;</item>
 	/// <item><c>dead</c> installed.</item>
 	/// </list>
-	/// Answers whether it did. Retail calls the attacker's slot with no null test; its one caller,
-	/// <see cref="HitTest"/>, passes the shot's owner, which is never null here.
+	/// Answers whether it did. Retail calls the attacker's slot with no null test. The base game's one caller,
+	/// <see cref="HitTest"/>, passes the shot's owner, never null; the expansion's blast (<see cref="IEs1SimObject.DamageWrite"/>)
+	/// passes none for a drop pod or a ram, where retail calls through address 0, and the credit is skipped here, an engine
+	/// guard (KNOWN_ISSUES_ES1.md).
 	/// </summary>
 	/// <param name="flyer">The flyer.</param>
-	/// <param name="attacker">The object that fired.</param>
+	/// <param name="attacker">The object that fired, or null.</param>
 	/// <param name="damage">The damage written.</param>
 	/// <param name="component">The component's index.</param>
 	/// <param name="globals">The simulation's globals.</param>
-	public static bool ComponentDamageWrite(Es1Flyer flyer, IEs1SimObject attacker, short damage, short component,
+	public static bool ComponentDamageWrite(Es1Flyer flyer, IEs1SimObject? attacker, short damage, short component,
 			Es1SimGlobals globals) {
 		if (flyer.Damage is not { } header || !header.ApplyDamageAndCascade(damage, component, globals) || component != 0) {
 			return false;
@@ -116,7 +118,7 @@ public static class Es1FlyerDamage {
 			Es1MessageTicker.ComputerPostMessage(globals, KillMessage);
 		}
 
-		attacker.CreditNeutralisedTarget(false, flyer, globals);
+		attacker?.CreditNeutralisedTarget(false, flyer, globals);
 		flyer.Destroyed = true;
 		flyer.RadarOn = false;
 		flyer.Byte32Set = true;
