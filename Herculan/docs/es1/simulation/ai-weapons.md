@@ -32,6 +32,15 @@ The functions are in [the HERC AI's object file](mech-ai.md#where-the-object-fil
 
 **The AI fires a mount by its ready and fire slots alone, so an AI's ELF fires without spinning up, and an AI spends its rounds with unlimited ammunition on.** This function never calls a mount's trigger slot `+0x34`. An ELF spins up in its trigger, `ElfMount_TriggerHeld`, which sets the spin-up byte `+0x47` that its pool turn steps the flipbook under ([triggers](weapon-mount-classes.md#triggers), [charging](weapon-mount-classes.md#charging)), while its ready slot, `ElfMount_CanFire` (`0000b384`), tests the capacitor alone; so here an ELF fires as soon as it is charged. The free-shot flag 0 makes `WeaponMount_FireDispatch_Missile` (`0000af40`) and `GrenadeMount_FireDispatch` (`0000afd4`) take rounds off whatever `UnlimitedAmmoFlag` holds, where [`WeaponMounts_FireTrigger`](weapon-mounts.md#firing--weaponmounts_firetrigger-0000d2bc) passes the player 1 with it on: an AI launcher or ammunition gun runs dry as usual ([Open](#open)).
 
+## The expansion's fire decision
+
+**The expansion's AI keeps an `ELF2` latched as it keeps an `ELF`, and scatters its aim by the mission's difficulty in a career mission too.** Addresses in this section are `ES1XDBSIM`'s. Its `Ai_FireAtPoint` (`0001b1dc`) is the base's, the same statements but for two:
+
+- the scatter's bound is `AiAimScatterByDifficulty` (`00098868`) at header word 7 (`000c3ff2`) whatever `MissionModeFlag` (`000c3fe8`) holds ([the expansion's difficulty](world.md#the-expansions-difficulty));
+- after the shot the mount is latched when its weapon id is 3, `ELF`, or `0x12`, `ELF2`.
+
+Its callees `Ai_ChooseWeapon` (`0001af40`), `WeaponMount_RangeAllows` (`0000c294`) and the math helpers are the base's. Its `Cockpit_TargetAnglesFromCameraBone` (`0001ac40`) is the base's but for the torso ticks' arguments: each takes two more after the machine, 1 and a target angle, the twist `+0x22e` less the residual yaw for the twist tick (`000168c0`) and the pitch `+0x230` plus the residual pitch for the pitch tick (`00016b04`) ([Open](#open)).
+
 ## Choosing a weapon — `Ai_ChooseWeapon` (`00018e50`)
 
 **`Ai_ChooseWeapon` (`00018e50`)**, (machine, target, range, aspect): ES2's ([choosing a weapon](../../retail/simulation/ai-weapons.md#choosing-a-weapon--ai_chooseweapon-0041f358)) on ES1's fields:
@@ -80,5 +89,6 @@ Callee of another file read for them: `Math_MapRange` (`00065480`), ES2's `0047d
 
 ## Open
 
+- **Unported:** the expansion's torso ticks (`ES1XDBSIM 000168c0`, `00016b04`) and the two arguments its `Cockpit_TargetAnglesFromCameraBone` adds to them ([the expansion's fire decision](#the-expansions-fire-decision)).
 - **Open:** what the four dword occurrences of `Ai_AimAndFire`'s padding entry are: they may be instruction bytes ([aiming and firing](#aiming-and-firing--ai_aimandfire-00018894)).
 - **Open:** whether code outside this file spins up an AI machine's ELF or spares its rounds under unlimited ammunition; `Ai_FireAtPoint` does neither ([the fire decision](#the-fire-decision--ai_fireatpoint-000190ec)). A retail check: an enemy HERC armed with an ELF fires its first burst with no spin-up of the weapon's model before it; and with unlimited ammunition set in script.dat (header word 5 at 1, word 2 at 0), an enemy missile launcher's volleys stop once its rack is spent.

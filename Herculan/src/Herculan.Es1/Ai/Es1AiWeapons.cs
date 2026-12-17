@@ -18,7 +18,7 @@ public static class Es1AiWeapons {
 	/// <summary>The residual aim error, either way, within which a mount that fires no rocket fires.</summary>
 	public const short FireWindow = 1000;
 
-	/// <summary>The weapon id <see cref="FireAtPoint"/> keeps latched, <c>ELF</c>.</summary>
+	/// <summary>The weapon id <see cref="FireAtPoint"/> keeps latched, <c>ELF</c>; the expansion's also latches <see cref="Es1WeaponMount.Elf2Weapon"/>.</summary>
 	public const short LatchedWeapon = 3;
 
 	/// <summary><c>AiAimScatterByDifficulty</c> (<c>00091ce0</c>), the scatter of a non-zero side's aim, by difficulty.</summary>
@@ -114,7 +114,8 @@ public static class Es1AiWeapons {
 	/// <see cref="Es1WeaponMount.NotALauncher"/> fires at once, and one that is fires only with both the residual's pitch and
 	/// yaw within [−<see cref="FireWindow"/>, <see cref="FireWindow"/>);</item>
 	/// <item>it fires through slot <c>+0x2c</c>(mount, 0, machine), the free-shot flag 0, and a mount of weapon
-	/// <see cref="LatchedWeapon"/> (the template's <c>+0x56</c>) is latched.</item>
+	/// <see cref="LatchedWeapon"/> (the template's <c>+0x56</c>), or in the expansion (<c>ES1XDBSIM 0001b1dc</c>)
+	/// <see cref="Es1WeaponMount.Elf2Weapon"/>, is latched.</item>
 	/// </list>
 	/// Retail reads the group and the projectile record with no null test; no group is side 0 and no record speed 0 here,
 	/// engine guards, as is no scatter for a difficulty outside the table, which retail reads past.
@@ -168,7 +169,7 @@ public static class Es1AiWeapons {
 		}
 
 		mount.Fire(false, mech, globals);
-		if (mount.WeaponId == LatchedWeapon) {
+		if (mount.WeaponId == LatchedWeapon || (globals.Build.IsExpansion && mount.WeaponId == Es1WeaponMount.Elf2Weapon)) {
 			mech.LatchedMount = mount;
 		}
 	}

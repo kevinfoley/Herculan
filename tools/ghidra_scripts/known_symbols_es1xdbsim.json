@@ -737,6 +737,21 @@
       }
     },
     {
+      "address": "0000c294",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WeaponMount_RangeAllows",
+      "description": "(mount, range) in stack order, callee-cleaned: 1 when the int32 +0x2c of the template at the mount's +0x1c is below range and range is below the template's int32 +0x30, both bounds exclusive, otherwise 0. The code of ES1DBSIM's WeaponMount_RangeAllows (0000ac14), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/weapon-mounts.md#where-the-code-sits; ES1DBSIM disassembly at 0000ac14",
+      "verified": {
+        "bytes": "0000c294+41",
+        "sha1": "efffc1a39288",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0000c334",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -1042,7 +1057,7 @@
       "type": "function",
       "confidence": "high",
       "name": "WeaponMounts_MountIsReady",
-      "description": "(manager, partner flag, index, mount) in stack order, callee-cleaned: ES1DBSIM's WeaponMounts_MountIsReady (0000cdb0) (ready slot +0x30, FUN_0000c294 against the range +0x31 when set, subtype slot +0x64 answering 5, 3 or a set lock flag at +6), then, with the partner flag 0 and the mount linked (+0x4b), the answer of a call of itself with the flag 1 for the mount at index + the hardpoint's (+0x18) signed byte +0x16.",
+      "description": "(manager, partner flag, index, mount) in stack order, callee-cleaned: ES1DBSIM's WeaponMounts_MountIsReady (0000cdb0) (ready slot +0x30, WeaponMount_RangeAllows against the range +0x31 when set, subtype slot +0x64 answering 5, 3 or a set lock flag at +6), then, with the partner flag 0 and the mount linked (+0x4b), the answer of a call of itself with the flag 1 for the mount at index + the hardpoint's (+0x18) signed byte +0x16.",
       "source": "Herculan/docs/es1/simulation/weapon-mounts.md#the-expansions-manager",
       "verified": {
         "bytes": "0000e618+197",
@@ -1185,6 +1200,51 @@
       "verified": {
         "bytes": "0001a31c+157",
         "sha1": "3a54350e2404",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001ac40",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Cockpit_TargetAnglesFromCameraBone",
+      "description": "(machine, point), callee-cleaned: ES1DBSIM's Cockpit_TargetAnglesFromCameraBone (00018b78), the same statements but for the torso ticks' arguments, each with two more after the machine: FUN_000168c0 (the base's Mech_TorsoTwistTick) takes (machine, 1, the twist +0x22e less the residual yaw (000b6d48), twist axis) and FUN_00016b04 (the base's Mech_TorsoPitchTick) (machine, 1, the pitch +0x230 plus the residual pitch (000b6d44), magnitude, pitch axis). Returns TargetAngles_Residual (000b6d44).",
+      "source": "Herculan/docs/es1/simulation/ai-weapons.md#the-expansions-fire-decision",
+      "verified": {
+        "bytes": "0001ac40+765",
+        "sha1": "4de70282b674",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001af40",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Ai_ChooseWeapon",
+      "description": "(machine, target, range, aspect), callee-cleaned: the floor Math_MapRange (0006cfcc)(fear +0x240, 0, 0x400, 150, -100); the shield from the target's slot +0x38 with the boolean -0x4000 <= aspect < 0x4000; jitter 35 for a class-0 target, 30 otherwise. Each mount of +0x198 whose slot +0x60 says it is unspent: a subtype (slot +0x64) 0 in range (WeaponMount_RangeAllows) puts the radar +0x90 on unless the silence +0x201 runs; one in range, of subtype 5 or 3 or with its lock flag at the manager's +6 up, and ready (slot +0x30), scores Q10(armor or shield damage of the projectile record +0x20, + 10000 when the shot breaks the shield, 100) - Q10(1000, template +0x34) + the product of two Math_RandomBelow (0006b5a4)(jitter) draws, each Q10 the rounding Math_Q10Multiply (00066390); a 32-bit score above the sign-extended best becomes the best, cut to an int16, and the best mount above the floor is returned. With every mount absent or spent and +0x9f clear: +0x9f set, Action_Activate (0001ef24) of +0x170, MissionPollTimer_Count (000b6dcd) raised to 1000 when below it, a signed int16 compare. The code of ES1DBSIM's Ai_ChooseWeapon (00018e50), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/ai-weapons.md; ES1DBSIM decompile at 00018e50",
+      "verified": {
+        "bytes": "0001af40+666",
+        "sha1": "47a953763ee2",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001b1dc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Ai_FireAtPoint",
+      "description": "(machine, target, aspect, point), callee-cleaned: ES1DBSIM's Ai_FireAtPoint (000190ec), the same statements but for two. The scatter's bound is AiAimScatterByDifficulty (00098868) at script.dat header word 7 (000c3ff2) whatever MissionModeFlag (000c3fe8) holds. After the shot the mount is latched when its template's (+0x1c) weapon id +0x56 is 3 (ELF) or 0x12 (ELF2), where the base latches 3 alone.",
+      "source": "Herculan/docs/es1/simulation/ai-weapons.md#the-expansions-fire-decision",
+      "verified": {
+        "bytes": "0001b1dc+513",
+        "sha1": "208160d4a88f",
         "scope": "body",
         "via": "decompile"
       }
@@ -2297,6 +2357,21 @@
       }
     },
     {
+      "address": "0006b5a4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Math_RandomBelow",
+      "description": "(state, int16 bound), callee-cleaned: (Math_RandomNext(state) & 0x7fff) % bound, as ES2's Math_RandomBelow (DBSIM 00492e18). The code of ES1DBSIM's Math_RandomBelow (00063b3c), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/fixed-point-math.md#helpers-that-match",
+      "verified": {
+        "bytes": "0006b5a4+30",
+        "sha1": "4df1adb2bf3a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0006b5c4",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -2327,6 +2402,21 @@
       }
     },
     {
+      "address": "0006b6cc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Math_DistanceBetweenPoints2D",
+      "description": "(a, b) in stack order, callee-cleaned: Math_FastMagnitude2D(b.x - a.x, b.y - a.y) over two int points. The code of ES1DBSIM's Math_DistanceBetweenPoints2D (00063c64), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 0006b6cc",
+      "verified": {
+        "bytes": "0006b6cc+58",
+        "sha1": "7cee653778ba",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0006b730",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -2337,6 +2427,21 @@
       "verified": {
         "bytes": "0006b730+38",
         "sha1": "e16259dcb243",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0006b7f4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Math_OffsetPointByBearing",
+      "description": "(distance, bearing, point), callee-cleaned: adds Math_Q14Multiply(distance, Math_CosBam(bearing + 0x4000)) to the point's x and Math_Q14Multiply(distance, Math_CosBam(bearing)) to its y. The distance is a dword and each product is added at its full 32 bits. The code of ES1DBSIM's Math_OffsetPointByBearing (00063d8c), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/mech-ai.md#functions; ES1DBSIM decompile at 00063d8c",
+      "verified": {
+        "bytes": "0006b7f4+100",
+        "sha1": "3d1694a9a14d",
         "scope": "body",
         "via": "decompile"
       }
@@ -4269,6 +4374,24 @@
       "name": "MissionTarget_Announced",
       "description": "dword: Mech_BehaviourPlayerThink (00018010)'s latch on computer message 5, tested for 0 and set to 1. It lies past the image's file bytes, so the startup's zero fill makes it 0. ES1DBSIM's MissionTarget_Announced is at 000af70c.",
       "source": "Herculan/docs/es1/simulation/mech-ai.md#globals; ES1DBSIM decompile at 00015f80"
+    },
+    {
+      "address": "000b6d40",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "TargetAngles_CalledOnce",
+      "description": "byte: set by Cockpit_TargetAnglesFromCameraBone (0001ac40) on its first call, as ES1DBSIM's TargetAngles_CalledOnce (000af710).",
+      "source": "Herculan/docs/es1/simulation/ai-weapons.md#the-expansions-fire-decision"
+    },
+    {
+      "address": "000b6d44",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "TargetAngles_Residual",
+      "description": "int16[3], the residual Euler angles Cockpit_TargetAnglesFromCameraBone (0001ac40) writes and returns, pitch at +0 and yaw at +4, as ES1DBSIM's TargetAngles_Residual (000af714). Ai_FireAtPoint (0001b1dc) tests both against 1000.",
+      "source": "Herculan/docs/es1/simulation/ai-weapons.md#the-expansions-fire-decision"
     },
     {
       "address": "000b6dcc",
