@@ -51,6 +51,16 @@ The condition is ES2's scan on ES1's offsets: destroyed (4) when the byte `+0x93
 
 **`MfdStatusScreen_SetCondition` (`000336b0`)**, (screen, state, friendly, damage), is ES2's ([`MFDStatus`](../../retail/simulation/mfd.md#mfdstatus--modes-0-and-4)) without the scramble: a state of −1 becomes `Damage_ToConditionState`(damage) ([ES1's bands](paper-doll.md#tinting)), label 3 reads group 24 entry *state* (`OK`, `SHIELDS DN`, `INT DAMAGE`, `CRITICAL`, `DESTROYED`), and for a friend label 4 reads `[ `, (256 − damage) × 100 `>> 8` in base 10 (`ltoa`), and `% ]`. The shift is arithmetic, on a 32-bit product, so it rounds down: it differs from a division that truncates only where (256 − damage) × 100 is negative and not a multiple of 256, which is for a damage above 256 that is not a multiple of 64 (257 reads −1%, where truncation gives 0%). A negative damage makes the product positive, where the two agree, and reads 100% or more. Whether the damage can leave 0 to 256 is [Open](#open). The paint passes the scanned state for a HERC, −1 for a structure or flyer, the side byte's test as friendly, and the damage the object's vtable `+0x44` returns, ES2's `+0x40` one slot further on ([vtables](../formats/compiler.md#vtables)). For a foe label 4 is left as the fill painted it.
 
+## The expansion's paint
+
+**The expansion's status screen names a HERC by its chassis file's name and a flyer by its type's, each in capitals, where the base game reads both from `STRINGS0.STR`.** Addresses here are `ES1XDBSIM`'s. Its `MfdStatusScreen_Paint` (`00036968`) is the base game's with these differences:
+
+- A HERC's label 1 is `Str_ToUpperInPlace` (`00073d1c`) of the type record's `+0x58`, the name at [file offset 86](../formats/chassis-dat.md#the-layout), where the base game's takes group 19 at the type number. So a target reads `APOCALYPSE`, `DIABLO` or `HEADHUNTER`, and the seven base chassis the expansion renames read their new names: a `GUNSLING` reads `OUTLAW` ([the expansion's chassis files](../formats/chassis-dat.md#the-expansions-load)).
+- A flyer's label 1 is `Str_ToUpperInPlace` of its type record's (`+0x190`) `+0x12`, the name at file offset 18: `LANDSKIMMER`, `HOVERTANK` or `DROPSHIP` ([the expansion's flyer files](../formats/bullets-skimmer-dat.md#the-expansions-copies)).
+- A silhouette's top-left is the rect's *x0* plus the dword `000b889c`, and its *y1* less the silhouette's height less the dword `000b88a0`; a flyer's takes `000b88a4` and `000b88a8`. `MfdStatusScreen_Ctor` (`00036808`) sets them to 2, 5, 2 and 5 as it loads the two banks, so the silhouettes sit where the base game's do.
+
+`Str_ToUpperInPlace` replaces each byte up to the name's zero with `toupper` (`00085e10`) of it, which takes 32 from `a` to `z` alone, in the type record itself, so the name stays in capitals once a paint has shown it.
+
 ## Functions
 
 | ES1 | Address | ES2 |

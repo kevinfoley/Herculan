@@ -1217,6 +1217,15 @@
       "source": "ES1XDBSIM decompile at 000118c0"
     },
     {
+      "address": "00012f3c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_Constructor",
+      "description": "(mech, type) in stack order, callee-cleaned: the code of ES1DBSIM's Mech_Constructor (00011330), relocated operands aside, by es2_naming.py match's exact instruction match; it takes the machine's dmg\\ and col\\ names from the name list at 000c3f68 at the type record's +0x6c.",
+      "source": "es2_naming.py match ES1XDBSIM ES1DBSIM; ES1XDBSIM disassembly at 000133da"
+    },
+    {
       "address": "00015084",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -1259,6 +1268,21 @@
         "sha1": "2ce84698cf66",
         "scope": "body",
         "via": "decompile"
+      }
+    },
+    {
+      "address": "0001789c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_ReadDamageReadouts",
+      "description": "(machine, buffer), callee-cleaned: stores the type record's (+0x188) int16 +0x6c, the type number, at buffer+0 and runs 00012484 (machine + 0x19c, buffer), which the exact match pairs with ES1DBSIM's Component_FillDamageReadouts (000109bc). The code of ES1DBSIM's Mech_ReadDamageReadouts (0001583c), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/chassis-dat.md#the-expansions-load; ES1XDBSIM disassembly at 0001789c",
+      "verified": {
+        "bytes": "0001789c+43",
+        "sha1": "11fa87b2ce76",
+        "scope": "body",
+        "via": "disasm"
       }
     },
     {
@@ -1913,6 +1937,21 @@
       }
     },
     {
+      "address": "0002e38c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CockpitView_Ctor",
+      "description": "(cockpit, machine), callee-cleaned: allocates 0x23d bytes with Mem_New when given none, returning 0 when that fails; stores the int16 0 and the list at 000c3efa at +0x210, the machine at +0x1ff and its type record's int16 +0x6c at +0x1fd, runs 0002e3fc by its padding entry 0002e3fb, which the exact match pairs with ES1DBSIM's ColorSchemePanels_LoadAll (0002aecc), and returns the cockpit. The code of ES1DBSIM's CockpitView_Ctor (0002ae5c), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/cockpit-panel.md#building-it; ES1XDBSIM decompile at 0002e38c",
+      "verified": {
+        "bytes": "0002e38c+111",
+        "sha1": "fe95fca87c15",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
       "address": "00034720",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -1938,6 +1977,36 @@
       "verified": {
         "bytes": "0003485c+204",
         "sha1": "9f83f0ba9c33",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00036808",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "MfdStatusScreen_Ctor",
+      "description": "(screen, rect) in stack order, callee-cleaned: ES1DBSIM's MfdStatusScreen_Ctor (00032f74) with its bank pointers at 0009a370 and 0009a374 and its vtable at 0009a37a, and, on the call that loads the two banks, 2 stored at 000b889c and 000b88a4 and 5 at 000b88a0 and 000b88a8, the silhouette offsets MfdStatusScreen_Paint (00036968) reads, the base game's paint's constants. The labels are the base game's.",
+      "source": "Herculan/docs/es1/simulation/mfd-status-screen.md#the-expansions-paint; ES1XDBSIM decompile at 00036808",
+      "verified": {
+        "bytes": "00036808+349",
+        "sha1": "cd7da8fa6c37",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00036968",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "MfdStatusScreen_Paint",
+      "description": "(screen), slot +4 of the status screen's vtable 0009a37a: ES1DBSIM's MfdStatusScreen_Paint (000330b4) with three changes. A HERC other than the cockpit's machine is named by Str_ToUpperInPlace (00073d1c) of its type record's +0x58, the chassis file's name at offset 86, where the base game's takes STRINGS0.STR group 19's entry at the type number +0x6c; a flyer by Str_ToUpperInPlace of its type record's (+0x190) +0x12, the file's name at offset 18, where the base game's shows group 21's LANDSKIMMER; and a structure's silhouette has its top-left at the rect's x0 + the dword 000b889c and its y1 - its height - the dword 000b88a0, a flyer's at 000b88a4 and 000b88a8, where the base game's adds 2 and takes 5. The upper-casing is done in the type record's own bytes.",
+      "source": "Herculan/docs/es1/simulation/mfd-status-screen.md#the-expansions-paint; ES1XDBSIM decompile at 00036968",
+      "verified": {
+        "bytes": "00036968+1517",
+        "sha1": "9c128278c3a8",
         "scope": "body",
         "via": "decompile"
       }
@@ -3071,6 +3140,21 @@
       }
     },
     {
+      "address": "00073d1c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Str_ToUpperInPlace",
+      "description": "(string), C convention: replaces each byte of string up to its zero with toupper (00085e10) of the byte and returns string. The code of ES1DBSIM's Str_ToUpperInPlace (0006d4b4), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 00073d1c; es2_naming.py match against ES1DBSIM",
+      "verified": {
+        "bytes": "00073d1c+38",
+        "sha1": "1703dccef64e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "000765a8",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -3098,6 +3182,21 @@
         "sha1": "94965aede276",
         "scope": "body",
         "via": "decompile"
+      }
+    },
+    {
+      "address": "00085e10",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "toupper",
+      "description": "(c), C convention: c - 0x20 for 0x61 to 0x7a ('a' to 'z'), else c. The code of ES1DBSIM's toupper (0007d5a4), relocated operands aside.",
+      "source": "ES1XDBSIM disassembly at 00085e10; es2_naming.py match against ES1DBSIM",
+      "verified": {
+        "bytes": "00085e10+24",
+        "sha1": "f2f05b9d74b0",
+        "scope": "body",
+        "via": "both"
       }
     },
     {

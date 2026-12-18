@@ -66,6 +66,9 @@ public sealed class Es1FlyerType {
 	/// <summary>The shape's bounding radius, <c>shape+8</c>, which slot <c>+0x14</c> and the gunsight's box read.</summary>
 	public int ShapeRadius => Shape is TSBasePart part ? part.Radius : 0;
 
+	/// <summary>Whether the expansion's simulator loaded the type, from ES2's 46-byte file.</summary>
+	public bool IsExpansion { get; private init; }
+
 	/// <summary>
 	/// <c>FlyerType_LoadResources</c>(<paramref name="type"/>): 34 bytes of <c>dat\&lt;name&gt;</c>, or the expansion's
 	/// 46, <c>dts\&lt;name&gt;</c> with <paramref name="bank"/>, <c>dmg\&lt;name&gt;</c> (<c>Damage_LoadMechDmgFile</c>) and
@@ -90,6 +93,7 @@ public sealed class Es1FlyerType {
 		}
 
 		return new Es1FlyerType(type, recordIndex, name, data, shape) {
+			IsExpansion = expansion,
 			TextureBank = bank,
 			DamageTable = content.Read("dmg", name + ".DMG") is { } dmgBytes ? new HercDamageFileTransformer().Parse(dmgBytes) : null,
 			CollisionModel = Es1HitSpheres.ReadModel(content.Read("col", name + ".COL")),

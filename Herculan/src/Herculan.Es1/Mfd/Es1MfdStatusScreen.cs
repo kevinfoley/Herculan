@@ -86,8 +86,8 @@ public sealed class Es1MfdStatusScreen : Es1MfdScreen {
 	/// <c>cpblue</c>; a HERC (<see cref="PaintHerc"/>); a structure, frame <i>n</i> of <c>dba\bases</c> at the bottom left,
 	/// <i>n</i> its type record's <c>+0x00</c>, <c>TARGET:</c>, group 20's entry <i>n</i> and the condition from its damage;
 	/// a flyer, frame 0 of <c>dba\flyers</c> at the bottom left,
-	/// <c>TARGET:</c>, <c>LANDSKIMMER</c> and the condition from its damage; any class past 2, <c>TARGET:</c> and
-	/// <c>UNKNOWN</c> in <c>cpblue</c>.
+	/// <c>TARGET:</c>, <c>LANDSKIMMER</c> (in the expansion its type's name, <see cref="ExpansionName"/>) and the condition
+	/// from its damage; any class past 2, <c>TARGET:</c> and <c>UNKNOWN</c> in <c>cpblue</c>.
 	/// </summary>
 	public override void Paint() {
 		var canvas = Cockpit.PushCanvasContext();
@@ -124,7 +124,9 @@ public sealed class Es1MfdStatusScreen : Es1MfdScreen {
 				var silhouette = _flyers is { Count: > 0 } flyers ? flyers[0] : null;
 				canvas.Blit(silhouette, Rect.X0 + SilhouetteLeft, Rect.Y1 - (silhouette?.Rows ?? 0) - SilhouetteBottom);
 				_labels[0].SetText(canvas, Text(TargetGroup, 0));
-				_labels[1].SetText(canvas, Text(FlyerGroup, 0));
+				_labels[1].SetText(canvas, subject is Es1Flyer { Type.IsExpansion: true } flyer
+					? ExpansionName(flyer.Type.Data.Bytes12)
+					: Text(FlyerGroup, 0));
 				SetCondition(canvas, -1, IsFriendly(subject), Damage(subject));
 				break;
 			default:
@@ -168,8 +170,8 @@ public sealed class Es1MfdStatusScreen : Es1MfdScreen {
 	/// <summary>
 	/// The paint's HERC (docs/es1/simulation/mfd-status-screen.md#a-herc): view <see cref="DollView"/>'s picture of the
 	/// chassis' paper doll blitted at the view's origin plus the rect's top-left; for any machine but the cockpit's own,
-	/// <c>TARGET:</c> and the chassis name, group 19 by the type number, in <c>cpgreen</c> for a friend and <c>cpred</c>
-	/// for a foe; <c>STATUS:</c>; each region of the view tinted by the mean of the readings its id selects
+	/// <c>TARGET:</c> and the chassis name, group 19 by the type number (in the expansion the chassis file's name,
+	/// <see cref="ExpansionName"/>), in <c>cpgreen</c> for a friend and <c>cpred</c> for a foe; <c>STATUS:</c>; each region of the view tinted by the mean of the readings its id selects
 	/// (<see cref="RegionDamage"/>, <see cref="Es1PaperDoll.PickRegionTint"/>, <see cref="Es1PaperDoll.RecolorRect"/>);
 	/// and the condition scanned: destroyed (4) when <c>+0x93</c> is set, else critical (3) when the least of readings 20
 	/// to 31 is above <c>0x80</c>, internal damage (2) when the greatest is above 0, shields down (1) when <c>+0xaa</c> is
@@ -184,7 +186,7 @@ public sealed class Es1MfdStatusScreen : Es1MfdScreen {
 		if (!ReferenceEquals(herc, Cockpit.Machine)) {
 			_labels[0].SetText(canvas, Text(TargetGroup, 0));
 			_labels[1].Font = Font(IsFriendly(herc) ? Es1CockpitViews.CpGreen : Es1CockpitViews.CpRed);
-			_labels[1].SetText(canvas, Text(ChassisGroup, herc.Type.Type));
+			_labels[1].SetText(canvas, herc.Type.IsExpansion ? ExpansionName(herc.Type.Chassis.NameBytes) : Text(ChassisGroup, herc.Type.Type));
 		}
 
 		_labels[2].SetText(canvas, Text(StatusGroup, 0));
@@ -246,6 +248,20 @@ public sealed class Es1MfdStatusScreen : Es1MfdScreen {
 	/// group with no test; an object with none reads as a friend here, an engine guard.
 	/// </summary>
 	private static bool IsFriendly(IEs1SimObject subject) => (subject.Group?.Side ?? 0) == 0;
+
+	/// <summary>
+	/// The expansion's name line (<c>MfdStatusScreen_Paint</c>, <c>ES1XDBSIM 00036968</c>;
+	/// docs/es1/simulation/mfd-status-screen.md#the-expansions-paint): the name in the type record, a chassis' file offset
+	/// 86 or a flyer's 18, up to its NUL, a–z upper-cased. Retail upper-cases the record's own bytes, so the name stays
+	/// upper-cased; this engine upper-cases a copy, and reads no further than the bytes it keeps, 12 of a chassis' name and 16
+	/// of a flyer's, where retail runs on to the NUL, which every retail name has within them.
+	/// </summary>
+	/// <param name="name">The record's name bytes.</param>
+	private static string ExpansionName(byte[] name) {
+		int length = Array.IndexOf(name, (byte)0);
+		var bytes = name.Take(length < 0 ? name.Length : length).Select(b => b is >= (byte)'a' and <= (byte)'z' ? (byte)(b - 0x20) : b);
+		return string.Concat(bytes.Select(b => (char)b));
+	}
 
 	private string? Text(int group, int entry) => _strings?.Text(group, entry);
 
