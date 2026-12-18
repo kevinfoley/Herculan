@@ -337,7 +337,10 @@ public static class Es1CombatStates {
 	/// approach −1, or 0 when the error's magnitude is under <see cref="FlyerGate"/> and the aspect's is over it or the range
 	/// over <see cref="FlyerRange"/>; the standoffs 0 and <see cref="FlyerFar"/>; the move step, the fire; done when the
 	/// target or the machine is disarmed, immobilized or destroyed. A flyer's turret twist (slot <c>+0x40</c>) is the
-	/// base's 0, so its aspect is the bearing back to the machine less its heading.
+	/// base's 0, so its aspect is the bearing back to the machine less its heading. The expansion's
+	/// (<c>ES1XDBSIM 000188dc</c>, docs/es1/simulation/mech-ai.md#the-expansions-attacking-flyer) makes the approach 1 when
+	/// the aspect's magnitude and the range both pass, and is done with the target only when it is destroyed, so a flyer
+	/// its reassess disarms stays the target.
 	/// </summary>
 	public static short AttackFlyerThink(Es1Mech mech, Es1SimGlobals globals) {
 		if (mech.Target is not { } target) {
@@ -346,14 +349,25 @@ public static class Es1CombatStates {
 
 		var geometry = BuildGeometry(mech, target);
 		geometry.Approach = -1;
-		if (geometry.ErrorMagnitude < FlyerGate && (geometry.AspectMagnitude > FlyerGate || geometry.Range > FlyerRange)) {
-			geometry.Approach = 0;
+		bool aspect = geometry.AspectMagnitude > FlyerGate, range = geometry.Range > FlyerRange;
+		if (geometry.ErrorMagnitude < FlyerGate && (aspect || range)) {
+			geometry.Approach = globals.Build.IsExpansion && aspect && range ? (short)1 : (short)0;
 		}
 
 		geometry.NearStandoff = 0;
 		geometry.FarStandoff = FlyerFar;
 		MoveStep(mech, geometry, globals);
-		return TargetOrMachineDone(mech, target, geometry, globals);
+		if (!globals.Build.IsExpansion) {
+			return TargetOrMachineDone(mech, target, geometry, globals);
+		}
+
+		Es1AiWeapons.AimAndFire(mech, null, geometry.Aspect, globals);
+		if (target.Destroyed || mech.OutOfAction) {
+			Es1Targets.ClearSquadEngageOrder(mech);
+			return 1;
+		}
+
+		return 0;
 	}
 
 	/// <summary><c>fleeing</c>'s side countdown, an <c>int32</c> at <c>+0x55</c> (handle <c>+0x54</c>), its reload, and its side word at <c>+0x59</c>.</summary>

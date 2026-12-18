@@ -110,7 +110,7 @@ public static class Es1BaseDamage {
 	/// The expansion's <c>Base_DirectFireHitTest</c> (<c>ES1XDBSIM 000040b0</c>), slot <c>+0x24</c>
 	/// (docs/es1/simulation/structures.md#the-expansions-structures): <see cref="HitTest"/> with four differences.
 	/// <list type="bullet">
-	/// <item>No difficulty scale.</item>
+	/// <item>No difficulty scale: the expansion's sweep has scaled the shot (<see cref="Es1ShotSweep.Raycast"/>).</item>
 	/// <item>On the shape test's path a shot whose armor and shield figures are both 0 takes the armor of
 	/// <see cref="Es1SimGlobals.DirectFireStash"/>.</item>
 	/// <item>The sphere walk's occupancy flags are <see cref="Es1Base.ComponentAlive"/>, and a hit names the struck

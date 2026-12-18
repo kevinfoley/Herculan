@@ -40,6 +40,12 @@ public static class Es1FlyerDamage {
 	/// </list>
 	/// Answers the hit distance + 1, or 0. Retail also copies and scales the shot's shield figure <c>+6</c>, which it does
 	/// not read again; that is not kept here.
+	/// The expansion's (<c>ES1XDBSIM 0001d5c0</c>, entered at its padding <c>0001d5bd</c>,
+	/// docs/es1/simulation/flyers.md#the-expansions-flyers) scales nothing, the sweep having scaled the shot
+	/// (<see cref="Es1ShotSweep.Raycast"/>); writes through slot <c>+0x78</c>, the same <see cref="ComponentDamageWrite"/>;
+	/// and makes the kill's effect and debris when the flyer is destroyed after the write. Before its range test it answers
+	/// 0 for the object the spectator flag <c>0009ded8</c> watches (<c>000c565e</c>), ES2's test of the viewed object; the
+	/// flag's one writer, the expansion's input poll, is not ported, so the test never passes here.
 	/// </summary>
 	public static int HitTest(Es1Flyer flyer, Es1Shot shot, Es1SimGlobals globals) {
 		var ray = shot.Ray;
@@ -47,9 +53,10 @@ public static class Es1FlyerDamage {
 			return 0;
 		}
 
+		bool expansion = globals.Build.IsExpansion;
 		short armorFigure = shot.Armor;
 		// Retail reads the shooter's group unchecked; a shooter with none is not scaled here.
-		if (shot.Owner.Group?.Side == 0) {
+		if (!expansion && shot.Owner.Group?.Side == 0) {
 			armorFigure = Es1MechDamage.ScaleByDifficulty(armorFigure, globals);
 		}
 
@@ -70,7 +77,8 @@ public static class Es1FlyerDamage {
 		short? effect = shot.Effects?.ImpactFXArmor[k];
 		int debrisGroup = HitDebrisGroup;
 		int distance = hitDistance + 1;
-		if (ComponentDamageWrite(flyer, shot.Owner, armorFigure, component, globals)) {
+		bool killed = ComponentDamageWrite(flyer, shot.Owner, armorFigure, component, globals);
+		if (expansion ? flyer.Destroyed : killed) {
 			effect = KillEffect;
 			debrisGroup = KillDebrisGroup;
 		}

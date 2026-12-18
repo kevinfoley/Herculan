@@ -230,7 +230,7 @@ A structure is class 1 (`+0x162`), and the AI's tests read its type's `+0x34`, 1
 
 **The hit test**, `Base_DirectFireHitTest` (`000040b0`), is the base game's ([hits](#hits--base_directfirehittest-00003a58)) with four differences:
 
-- it takes no difficulty scale;
+- it takes no difficulty scale, the expansion's sweep having scaled the shot ([the expansion's difficulty](world.md#the-expansions-difficulty));
 - on the shape test's path, a hit by a shot whose armour `+4` and shield `+6` are both 0 takes the armour that `Bullet_StashDirectFireDamage` (`00004094`) stashed at `000b6282` ([the expansion's gun rounds](projectiles.md#the-expansions-gun-rounds));
 - the sphere walk's occupancy flags are the structure's alive words, so a cluster whose component is lost is no longer struck, and a hit names its cluster's component; the shape test's names none, −1;
 - the damage goes through slot `+0x78` with the component.

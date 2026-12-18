@@ -23,6 +23,15 @@
       }
     },
     {
+      "address": "000016e8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Context_GetTransform",
+      "description": "(context), callee-cleaned: the rotation an object's orientation block holds, built on demand. When the word at +0x26 is 0 it builds the Q14 rotation at +6 from the three int16 Euler angles at +0 with BuildEulerRotationMatrixQ14 (00066c24) and sets the word to 1; it returns context + 6. Most of the calls es2_naming.py callers lists pass an object's +6. The code of ES1DBSIM's Context_GetTransform (000016e8), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 000016e8"
+    },
+    {
       "address": "00001b04",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -298,7 +307,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Meteor_Render",
-      "description": "(pod): ES2's Meteor_Render (DBSIM 00409cd0). While the landed flag +0x45 is clear, FUN_00001854(pod) and slot +0x20 of the shape instance +0x2e; once landed, FUN_00062b98 with the pod's transform (FUN_000016e8(pod +6)) and slot +0x20 of the opening instance +0x3b.",
+      "description": "(pod): ES2's Meteor_Render (DBSIM 00409cd0). While the landed flag +0x45 is clear, FUN_00001854(pod) and slot +0x20 of the shape instance +0x2e; once landed, FUN_00062b98 with the pod's transform (Context_GetTransform(pod +6)) and slot +0x20 of the opening instance +0x3b.",
       "source": "Herculan/docs/es1/simulation/mission-groups.md#the-expansions-arrivals; ES1XDBSIM decompile at 00007c8c",
       "verified": {
         "bytes": "00007c8c+67",
@@ -1199,6 +1208,15 @@
       }
     },
     {
+      "address": "000118c0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Behaviour_SetState",
+      "description": "(block, descriptor) in stack order, callee-cleaned: installs a behaviour state in the block a machine carries at +0x47. Stores the descriptor at +0, zeroes the int +9, adds 0xd to the int16 Behaviour_DwellJitter (000c3f0a) and seeds the countdown +5 to descriptor +4 plus that word's low four bits, clears the 0x10 bytes at +0x35, sets +0x36 to 1 and clears the 0x28 bytes at +0xd. The code of ES1DBSIM's Behaviour_SetState (0000fdfc), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 000118c0"
+    },
+    {
       "address": "00015084",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -1244,6 +1262,30 @@
       }
     },
     {
+      "address": "00018324",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Ai_ClearSquadEngageOrder",
+      "description": "(machine), callee-cleaned: sets the squad verb +0x1d2 to 0 when it is 4, whatever the order's target. The code of ES1DBSIM's Ai_ClearSquadEngageOrder (00016294), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/mech-ai.md#the-combat-states; ES1DBSIM decompile at 00016294"
+    },
+    {
+      "address": "000188dc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_BehaviourAttackFlyerThink",
+      "description": "(machine), attacking flyer: ES1DBSIM's Mech_BehaviourAttackFlyerThink (0001684c) with two changes. After Ai_BuildCombatGeometry (0001a5d4) the approach word is 0 when the bearing error is under 2000 and the aspect's magnitude is over 2000 or the range over 35000, and 1 when both of the last two hold, otherwise -1; then Ai_CombatMoveStep (0001a6d0) and Ai_AimAndFire (0001a95c). It is done (Ai_ClearSquadEngageOrder (00018324), 1) when the target's +0x93 is set or the machine's +0x9f, +0x9e or +0x93 is, where the base game's also takes the target's +0x9f and +0x9e.",
+      "source": "Herculan/docs/es1/simulation/mech-ai.md#the-expansions-attacking-flyer; ES1XDBSIM disassembly of 000188dc",
+      "verified": {
+        "bytes": "000188dc+246",
+        "sha1": "34969492d8cf",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0001a31c",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -1257,6 +1299,33 @@
         "scope": "body",
         "via": "decompile"
       }
+    },
+    {
+      "address": "0001a5d4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Ai_BuildCombatGeometry",
+      "description": "(machine, target, block), callee-cleaned, the target 0 meaning +0x15e: the bearing to the target, the error from the heading +0xa and its magnitude, the aspect (the target's twist through slot +0x40 plus the bearing less 0x8000 less the target's heading) and its magnitude, the 3D range, approach 0, standoffs 15000 and 30000. The code of ES1DBSIM's Ai_BuildCombatGeometry (0001851c), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/mech-ai.md#the-combat-states; ES1DBSIM decompile at 0001851c"
+    },
+    {
+      "address": "0001a6d0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Ai_CombatMoveStep",
+      "description": "(machine, block), callee-cleaned: under the near standoff the approach is 1 when the bearing error's magnitude is 0x4000 or more and -1 otherwise, over the far standoff 1 at 0x4000 or less and -1 otherwise; the magnitude is then recomputed; a non-zero approach is written to +0x54 and gives speed +/-0x100; Mech_LocomotionTick (00013e4c)(machine, 0, speed, bearing error >> 4). The code of ES1DBSIM's Ai_CombatMoveStep (00018618), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/mech-ai.md#the-combat-states; ES1DBSIM decompile at 00018618"
+    },
+    {
+      "address": "0001a95c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Ai_AimAndFire",
+      "description": "(machine, target, aspect), callee-cleaned, the target 0 meaning +0x15e: a target of class (+0x162) 0 goes to Ai_AimAndFireAtMech (0001a864); any other is shot through Ai_FireAtPoint (0001b1dc) at its position plus the offset triple its slot +0x34 fills. The code of ES1DBSIM's Ai_AimAndFire (00018894), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/ai-weapons.md; ES1DBSIM decompile at 00018894"
     },
     {
       "address": "0001ac40",
@@ -1359,6 +1428,147 @@
       "verified": {
         "bytes": "0001c010+91",
         "sha1": "b369c38f4f4e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001d29c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flyer_MovementTick",
+      "description": "(flyer), the move of the flying states; returns 1. ES1DBSIM's Flyer_MovementTick (0001b084) but for the turn: +0x1c9 reloaded from the type record's +4 and the position stepped along the nose (Transform_ApplyToShortPoint (000663d0) of the velocity +0x1c7 by Context_GetTransform (000016e8) of +6); then the heading rate +0x18e copied to +0x1d7 and cleared, BuildEulerRotationMatrixQ14 (00066c24) of the rates +0x18a, Rotation_Concat (0006cb30)(that, Context_GetTransform of +6), Transform_RotationToEuler (00066500) of the result into +6, +0x1d7 added to its heading +0xa, and +0x2c = 0, where the base game's adds the three rates to the angles; then the base game's look-ahead (15000 along the nose, both ends lowered 500, Math_ElevationAngle (0006b758), Math_CosBam (0006c2d4), Sim_RaycastShapes (00023234), Structure_RaycastShapes (00003e6c)) and ground warning (+0xa8, +0x1d2, countdown +0x1d4).",
+      "source": "Herculan/docs/es1/simulation/flyers.md#the-expansions-flyers; ES1XDBSIM disassembly of 0001d29c",
+      "verified": {
+        "bytes": "0001d29c+594",
+        "sha1": "f52d3c5afc13",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001d4f0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flyer_ComponentDamageWrite",
+      "description": "(flyer, attacker, damage, component), slot +0x78 of the flyer's table through its padding 0001d4ee: ES1DBSIM's Flyer_ComponentDamageWrite (0001b290) returning nothing, where the base game's answers whether the flyer died.",
+      "source": "Herculan/docs/es1/simulation/world.md#the-expansions-blasts; es2_naming.py diff ES1DBSIM 0001b290 ES1XDBSIM 0001d4f0"
+    },
+    {
+      "address": "0001d5c0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flyer_DirectFireHitTest",
+      "description": "(flyer, shot), callee-cleaned, slot +0x24 of the flyer's table 00098bee through its padding 0001d5bd. 0 when 0009ded8 is set and the flyer is 000c565e (the spectator compare), or when Math_DistanceBetweenPoints (0006b688) from +0x20 to the ray's start exceeds the ray's length + clearance + slot +0x14. Otherwise, with no difficulty scale: Transform_Concat (00066580)(Context_GetTransform (000016e8) of +6, the ray's +0xa), then 0000a6d4 (the struck-component pick) on the type record's +0x32 and +0x19e; on a hit, effect word 8 + (Math_RandomNext (0006b55c) & 3) of the shot's +0xa table with debris group 1, slot +0x78(flyer, shot +0xe, shot +4, component), effect 10 and group 3 when +0x93 is set after it, then 00006540 (the explosion) and 00006a08 (the debris group) at (0, d + 1, 0) through the ray's frame (Transform_ApplyToPoint (00067104)); returns d + 1. ES1DBSIM's Flyer_DirectFireHitTest (0001b370) scales the shot's figures, calls the damage write directly and tests its answer.",
+      "source": "Herculan/docs/es1/simulation/flyers.md#the-expansions-flyers; ES1XDBSIM disassembly of 0001d5c0",
+      "verified": {
+        "bytes": "0001d5c0+395",
+        "sha1": "0c8add262995",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "0001d764",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flyer_ApplyFormationOffset",
+      "description": "(object, position) in stack order, callee-cleaned: Mech_ApplyFormationOffset (00014cf0) with FlyerFormation_GetSlotOffset (0001eab8) for the slot's three int16. ES2's Flyer_ApplyFormationOffset (DBSIM 00421e98). Callers found by es2_xref: Flyer_AttachToGroup (0001d7b4), Flyer_FormationStep (0001dd30). The code of ES1DBSIM's Flyer_ApplyFormationOffset (0001b524), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/formations-dat.md#where-a-member-stands"
+    },
+    {
+      "address": "0001d7b4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flyer_AttachToGroup",
+      "description": "(flyer, member slot, group): ES1DBSIM's Flyer_AttachToGroup (0001b574) calling the formation offset through slot +0x7c of the flyer's table where the base game's calls Flyer_ApplyFormationOffset directly.",
+      "source": "Herculan/docs/es1/simulation/flyers.md#the-expansions-flyers; es2_naming.py diff ES1DBSIM 0001b574 ES1XDBSIM 0001d7b4"
+    },
+    {
+      "address": "0001d904",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flyer_PitchCommand",
+      "description": "(flyer, pitch) in stack order, its arguments removed by this function: Math_RateLimitedMoveToward (00066110)(the type record's (+0x190) +0, pitch, a copy of the pitch +6), the copy written back to +6, and +0x2c = 0. The counterpart of ES2's Flyer_PitchCommand (DBSIM 00422098), which returns a pitch command for the flight model. The code of ES1DBSIM's Flyer_PitchCommand (0001b6c0), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/flyers.md#flying; ES1DBSIM decompile of 0001b6c0"
+    },
+    {
+      "address": "0001d9b0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flyer_CommandRoll",
+      "description": "(flyer, roll) in stack order, its arguments removed by this function: Flyer_ApplyFlightCommand (0001d9d8)(flyer, 0, (roll - the roll +8) >> 4), entered at its padding 0001d9d5. The code of ES1DBSIM's Flyer_CommandRoll (0001b76c), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/flyers.md#flying; ES1DBSIM decompile of 0001b76c"
+    },
+    {
+      "address": "0001d9d8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flyer_ApplyFlightCommand",
+      "description": "(flyer, pitch command, roll command) in stack order, its arguments removed by this function; also entered at its padding 0001d9d5 from Flyer_CommandRoll. The roll command held to [-0x100, 0x100]; the roll rate +0x18c moved toward Math_Q8Multiply (00066370)(command, type record +2) by at most the record's +8 with Math_RateLimitedMoveToward (00066110); the heading rate +0x18e = -roll >> (record +0xa) while |roll +8| (-0x8000 as 0x7fff) is under 0x4000, otherwise (int16)(roll + 0x8000) >> (record +0xa); then the pitch rate +0x18a moved toward Math_Q8Multiply(pitch command, record +0) by at most +8. ES1DBSIM's Flyer_ApplyFlightCommand (0001b794) has no quarter-turn case and passes the pitch plus 16 x the pitch command to Flyer_PitchCommand instead. es2_xref finds five calls: Flyer_CommandRoll (0001d9b0), Flyer_SteerAndFly (0001db6c), two in Flyer_AttackRun (0001de50), and the input poll 00060450.",
+      "source": "Herculan/docs/es1/simulation/flyers.md#the-expansions-flyers; ES1XDBSIM disassembly of 0001d9d8",
+      "verified": {
+        "bytes": "0001d9d8+242",
+        "sha1": "f5b688724277",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "0001db6c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flyer_SteerAndFly",
+      "description": "(flyer, leader, steering): ES1DBSIM's Flyer_SteerAndFly (0001b8c4) reading the flyer's own heading rate from +0x1d7, which Flyer_MovementTick (0001d29c) fills, where the base game's reads +0x18e; the leader's is still +0x18e. Calls Flyer_ApplyFlightCommand (0001d9d8) and Flyer_CommandRoll (0001d9b0).",
+      "source": "Herculan/docs/es1/simulation/flyers.md#the-expansions-flyers; es2_naming.py diff ES1DBSIM 0001b8c4 ES1XDBSIM 0001db6c"
+    },
+    {
+      "address": "0001dd30",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flyer_FormationStep",
+      "description": "(flyer): ES1DBSIM's Flyer_FormationStep (0001ba88) calling the formation offset through slot +0x7c of the flyer's table (Flyer_ApplyFormationOffset (0001d764) at its padding 0001d761) where the base game's calls it directly.",
+      "source": "Herculan/docs/es1/simulation/flyers.md#the-expansions-flyers; es2_naming.py diff ES1DBSIM 0001ba88 ES1XDBSIM 0001dd30"
+    },
+    {
+      "address": "0001e3f8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flyer_BehaviourSearchDestroyThink",
+      "description": "(flyer): ES1DBSIM's Flyer_BehaviourSearchDestroyThink (0001c14c) with the sweep Ai_SelectTarget (0000f804)(flyer, 0, 0x11), the expansion's three-argument acquisition.",
+      "source": "Herculan/docs/es1/simulation/flyers.md#the-expansions-flyers; es2_naming.py diff ES1DBSIM 0001c14c ES1XDBSIM 0001e3f8"
+    },
+    {
+      "address": "0001e4c8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flyer_BehaviourPatrolThink",
+      "description": "(flyer): ES1DBSIM's Flyer_BehaviourPatrolThink (0001c21c) with the sweep Ai_SelectTarget (0000f804)(flyer, 0, 0x10), the expansion's three-argument acquisition.",
+      "source": "Herculan/docs/es1/simulation/flyers.md#the-expansions-flyers; es2_naming.py diff ES1DBSIM 0001c21c ES1XDBSIM 0001e4c8"
+    },
+    {
+      "address": "0001e718",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flyer_AiSelectBehaviour",
+      "description": "(flyer), the reassess; returns 1. ES1DBSIM's Flyer_AiSelectBehaviour (0001c46c) over the group's order +4 (1 search and destroy 000b6ae8, 6 and 10 sleeping 000b6b0c, 7 and 11 scouting 000b6b30, 8 patrolling 000b6ac4), Behaviour_SetState (000118c0) on +0x47, with the disarmed byte +0x9f set for sleeping and scouting.",
+      "source": "Herculan/docs/es1/simulation/flyers.md#the-expansions-flyers; ES1XDBSIM decompile of 0001e718",
+      "verified": {
+        "bytes": "0001e718+108",
+        "sha1": "100cb16c10bb",
         "scope": "body",
         "via": "decompile"
       }
@@ -1542,6 +1752,15 @@
         "scope": "body",
         "via": "decompile"
       }
+    },
+    {
+      "address": "0002181c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Sim_RaycastObjectList",
+      "description": "(shot): ES1DBSIM's Sim_RaycastObjectList (0001f1d0) that first scales the shot's +6 and +4 in place with Damage_ScaleByDifficulty (00021edc) when the side byte +0x14 of the owner's (+0xe) group (+0x3f) is 0, over the list 000c3efa, count 000c3f00. es2_xref finds four calls: 000083e4, two in Bullet_TickUpdate (00009360) and Bullet_FireBurst (00009f3c).",
+      "source": "Herculan/docs/es1/simulation/world.md#the-expansions-difficulty; es2_naming.py diff ES1DBSIM 0001f1d0 ES1XDBSIM 0002181c"
     },
     {
       "address": "00021dd0",
@@ -2192,6 +2411,24 @@
       }
     },
     {
+      "address": "00066110",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Math_RateLimitedMoveToward",
+      "description": "(step, target, current) in stack order, callee-cleaned: moves the int16 *current toward target by step, stopping at target, and returns the error left (target - *current in magnitude), 0 once there. The code of ES1DBSIM's Math_RateLimitedMoveToward (0005e598), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/fixed-point-math.md#helpers-that-match"
+    },
+    {
+      "address": "00066370",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Math_Q8Multiply",
+      "description": "(int a, int16 b), C convention: Q8 multiply rounded to nearest. IMUL of a by the sign-extended b, then SBB/XOR adds 0x80 when the product fits in 32 bits and 0xffffff7f when it does not, and SHRD EAX,EDX,8. The code of ES1DBSIM's Math_Q8Multiply (0005e7f8), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/fixed-point-math.md#the-primitives"
+    },
+    {
       "address": "00066390",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -2207,6 +2444,33 @@
       }
     },
     {
+      "address": "000663d0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Transform_ApplyToShortPoint",
+      "description": "(point, transform, out), C convention: transforms an int16 point by a 32-byte transform into an int32 result, rotation then translation, Q14 with +0x2000 rounding. Rank byte (+0x12) below 1: translation only; 1: rotates x and y only and passes z through; otherwise the full 3x3. The code of ES1DBSIM's Transform_ApplyToShortPoint (0005e858), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/fixed-point-math.md#the-assembly-library"
+    },
+    {
+      "address": "00066500",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Transform_RotationToEuler",
+      "description": "(rotation, out), C convention: out[0] = Math_AsinBam(m[5]); at a quarter turn either way out[1] = 0 and out[2] = Math_Atan2Bam(m[0], m[1]), otherwise out[1] = Math_Atan2Bam(m[8], -m[4]) and out[2] = Math_Atan2Bam(m[3], -m[2]). The code of ES1DBSIM's Transform_RotationToEuler (0005e988), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/fixed-point-math.md#the-assembly-library"
+    },
+    {
+      "address": "00066580",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Transform_Concat",
+      "description": "(a, b, out), C convention: composes two 32-byte transforms (nine Q14 int16 matrix entries, the rank byte +0x12, int translations +0x14, +0x18, +0x1c): out's rotation is a's times b's, each entry rounded (+0x2000 >> 14), and out's translation is a's rotated by b's rotation (64-bit, rounded) plus b's. A rank of 0 or less copies the other's rotation; two rank-1 operands (2x2) give a rank-1 result with +0x10 = 0x4000; anything else is rank 2. es2_naming.py diff finds it identical to ES2's Transform_Concat (DBSIM 0047f914). The code of ES1DBSIM's Transform_Concat (0005ea08), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 00066580"
+    },
+    {
       "address": "00066c24",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -2214,6 +2478,15 @@
       "name": "BuildEulerRotationMatrixQ14",
       "description": "(euler, out): ES1DBSIM's BuildEulerRotationMatrixQ14 (0005f0ac), an exact match of the masked disassembly (es2_naming.py match).",
       "source": "es2_naming.py match ES1XDBSIM ES1DBSIM --only 00066c24"
+    },
+    {
+      "address": "00067104",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Transform_ApplyToPoint",
+      "description": "(point, transform, out), C convention: transforms an int32 point by a 32-byte transform, rotation then translation, Q14 with +0x2000 rounding and 64-bit intermediates. Rank byte (+0x12) below 1: translation only; 1: rotates x and y only and passes z through; otherwise the full 3x3. The code of ES1DBSIM's Transform_ApplyToPoint (0005f58c), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 00067104"
     },
     {
       "address": "00068194",
@@ -2495,6 +2768,15 @@
       }
     },
     {
+      "address": "0006b758",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Math_ElevationAngle",
+      "description": "(a, b) in stack order, callee-cleaned: Math_Atan2Guarded (0006b708) with x Math_FastMagnitude2D (0006ac9c)(b.x - a.x, b.y - a.y) and y b.z - a.z, on int32 triples: the elevation of b seen from a. ES2's Math_ElevationAngle (DBSIM 00492850), which answers that of a seen from b. es2_xref finds four calls, from Flyer_MovementTick (0001d29c), Flyer_AttackRun (0001de50) (two) and Sim_RaycastObjectList. The code of ES1DBSIM's Math_ElevationAngle (00063cf0), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/world.md#functions"
+    },
+    {
       "address": "0006b794",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -2627,6 +2909,15 @@
       }
     },
     {
+      "address": "0006c2d4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Math_CosBam",
+      "description": "(int16 angle), C convention: cosine of a binary angle in Q14 from the quarter-turn table Math_CosTableQ14 (0009f884): the angle rounded to a step of 16 ((a >> 4) plus bit 3), its magnitude i, then table[i] below 0x400 and -table[0x800 - i] from there. The code of ES1DBSIM's Math_CosBam (0006477c), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/fixed-point-math.md#the-assembly-library"
+    },
+    {
       "address": "0006c34c",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -2655,6 +2946,15 @@
         "scope": "body",
         "via": "decompile"
       }
+    },
+    {
+      "address": "0006cb30",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Rotation_Concat",
+      "description": "(a, b, out), C convention: composes two rotations (nine Q14 int16 entries, rank byte +0x12) into out as a times b, each entry rounded (+0x2000 >> 14), with no translation. A rank below 1 on a copies b's 20 bytes, on b copies a's; two rank-1 operands give rank 1 (entries 4 to 7 zeroed, entry 8 0x4000); a rank-1 a with a rank-2 b takes entries 6 to 8 from b, a rank-2 a with a rank-1 b takes entries 4, 5 and 8 from a; every mix but two rank-1 operands gives rank 2. Returns out. es2_naming.py diff finds it identical after normalisation to ES2's Rotation_Concat (DBSIM 0047ef4c). The code of ES1DBSIM's Rotation_Concat (00064fe4), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/fixed-point-math.md#the-assembly-library; ES1DBSIM disassembly at 00064fe4"
     },
     {
       "address": "0006d15c",

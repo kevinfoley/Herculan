@@ -79,8 +79,9 @@ public static class Es1MechDamage {
 		}
 
 		short shieldFigure = shot.Shield, armorFigure = shot.Armor;
-		// Retail reads the owner's group unchecked; an owner with none is not scaled here.
-		if (shot.Owner.Group?.Side == 0) {
+		// Retail reads the owner's group unchecked; an owner with none is not scaled here. The expansion's hit test
+		// (ES1XDBSIM 000159b0) scales nothing, its sweep having scaled the shot (Es1ShotSweep.Raycast).
+		if (!globals.Build.IsExpansion && shot.Owner.Group?.Side == 0) {
 			shieldFigure = ScaleByDifficulty(shieldFigure, globals);
 			armorFigure = ScaleByDifficulty(armorFigure, globals);
 		}

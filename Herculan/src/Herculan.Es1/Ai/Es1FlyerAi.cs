@@ -48,12 +48,17 @@ public static class Es1FlyerAi {
 
 	/// <summary>
 	/// <c>Flyer_AiSelectBehaviour</c> (<c>ES1DBSIM 0001c46c</c>), the reassess: the state the group's order (<c>+4</c>)
-	/// names (<see cref="StateForOrder"/>), installed with <c>Behaviour_SetState</c>; answers 1.
+	/// names (<see cref="StateForOrder"/>), installed with <c>Behaviour_SetState</c>; answers 1. The expansion's
+	/// (<c>ES1XDBSIM 0001e718</c>) also sets <see cref="Es1Flyer.Disarmed"/> for <c>sleeping</c> and <c>scouting</c>.
 	/// </summary>
 	public static short SelectBehaviour(Es1Flyer flyer, Es1SimGlobals globals) {
 		// Retail reads the group through +0x3f unchecked; a flyer with no group is taken as one whose order has no case, an
 		// engine guard.
 		if (flyer.Group is { } group && StateForOrder(group.Order) is { } state) {
+			if (globals.Build.IsExpansion && state is Es1FlyerBehaviour.Sleeping or Es1FlyerBehaviour.Scouting) {
+				flyer.Disarmed = true;
+			}
+
 			flyer.Behaviour.SetState(Es1FlyerBehaviour.States[state], globals.DwellJitter);
 		}
 
@@ -117,7 +122,7 @@ public static class Es1FlyerAi {
 		short steering = waypoint is { } point
 			? (short)SimMath.Q10MultiplyRounded(RouteSteerGain, (short)(Es1MissionGroup.HeadingToward(flyer.Position, point) - flyer.Heading))
 			: (short)0;
-		Es1FlyerFlight.SteerAndFly(flyer, null, steering, globals.Clock);
+		Es1FlyerFlight.SteerAndFly(flyer, null, steering, globals);
 		flyer.FormationThrottle = LeaderThrottle;
 		Es1FlyerFlight.PitchToAltitude(flyer, CruiseAltitude, globals.Clock);
 	}
@@ -148,7 +153,7 @@ public static class Es1FlyerAi {
 			steering = unchecked((short)(-0x8000 - steering));
 		}
 
-		Es1FlyerFlight.SteerAndFly(flyer, leader, steering, globals.Clock);
+		Es1FlyerFlight.SteerAndFly(flyer, leader, steering, globals);
 		Es1FlyerFlight.PitchToAltitude(flyer, CruiseAltitude, globals.Clock);
 		if (distance <= ThrottleRange) {
 			FormationThrottle(flyer, StationLead, steering, (short)distance, leader);
@@ -185,12 +190,14 @@ public static class Es1FlyerAi {
 	/// <c>Flyer_BehaviourPatrolThink</c> (<c>0001c21c</c>), <c>patrolling</c>: <see cref="FollowStep"/>; then for the
 	/// leader, when the sweep's countdown (<see cref="SweepCountdownOffset"/>) runs out, it is reloaded with
 	/// <see cref="SweepInterval"/> and <see cref="Es1Targets.SelectTarget"/> with <see cref="PatrolMask"/> becomes the
-	/// target, none included; with a target, <see cref="EngageWithFlight"/>. Answers 0.
+	/// target, none included; with a target, <see cref="EngageWithFlight"/>. Answers 0. The expansion's
+	/// (<c>ES1XDBSIM 0001e4c8</c>) and its search and destroy (<c>0001e3f8</c>) sweep with
+	/// <see cref="Es1Targets.SelectTargetExpansion"/>, the cone 0.
 	/// </summary>
 	public static short PatrolThink(Es1Flyer flyer, Es1SimGlobals globals) {
 		FollowStep(flyer, globals);
 		if (IsLeader(flyer) && SweepDue(flyer, globals)) {
-			flyer.InstallTarget(Es1Targets.SelectTarget(flyer, PatrolMask, globals));
+			flyer.InstallTarget(Sweep(flyer, PatrolMask, globals));
 			if (flyer.Target != null) {
 				EngageWithFlight(flyer, globals);
 			}
@@ -207,13 +214,19 @@ public static class Es1FlyerAi {
 	public static short SearchDestroyThink(Es1Flyer flyer, Es1SimGlobals globals) {
 		FollowStep(flyer, globals);
 		if (IsLeader(flyer) && SweepDue(flyer, globals)
-				&& Es1Targets.SelectTarget(flyer, SearchDestroyMask, globals) is { } found && flyer.Group!.IsOrderTarget(found)) {
+				&& Sweep(flyer, SearchDestroyMask, globals) is { } found && flyer.Group!.IsOrderTarget(found)) {
 			flyer.InstallTarget(found);
 			EngageWithFlight(flyer, globals);
 		}
 
 		return 0;
 	}
+
+	/// <summary>The thinks' <c>Ai_SelectTarget</c>: the base game's, or the expansion's with the cone 0.</summary>
+	private static IEs1SimObject? Sweep(Es1Flyer flyer, short mask, Es1SimGlobals globals) =>
+		globals.Build.IsExpansion
+			? Es1Targets.SelectTargetExpansion(flyer, 0, mask, globals)
+			: Es1Targets.SelectTarget(flyer, mask, globals);
 
 	/// <summary><c>Flyer_BehaviourScoutThink</c> (<c>0001c2d8</c>), <c>scouting</c>: <see cref="FollowStep"/>; answers 0.</summary>
 	public static short ScoutThink(Es1Flyer flyer, Es1SimGlobals globals) {

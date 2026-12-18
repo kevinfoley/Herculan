@@ -30,8 +30,9 @@ public static class Es1FlyerFlight {
 	/// <see cref="Es1TweakSettingDefinitions.Es2FlyerSpeed"/>: each is × <c>SimTickDelta</c> / 102.4, the tick delta of
 	/// 40 ms, so a flyer flies and turns at any frame rate as it would at Earthsiege 2's 25 Hz tick, whose flyer steps are
 	/// also per tick (docs/retail/simulation/ai-flyers.md#the-move--flyer_movementtick-004218c4). The steps are the move
-	/// along the nose, the three rates added to the attitude, <see cref="PitchCommand"/>'s slew limit and
-	/// <see cref="ApplyFlightCommand"/>'s roll-rate step. A <c>SKIMMER</c>'s 1000 then makes 25,000 units (150 m) a second,
+	/// along the nose, the three rates the attitude turns by, <see cref="PitchCommand"/>'s slew limit and
+	/// <see cref="ApplyFlightCommand"/>'s rate steps. The expansion's move steps per tick as the base game's does, so the
+	/// tweak stays enabled on an expansion install. A <c>SKIMMER</c>'s 1000 then makes 25,000 units (150 m) a second,
 	/// against Earthsiege 2's <c>SKIMMER</c> cruising at 875 a tick, 21,875 units (131 m); retail's steps 1000 each tick,
 	/// 40,000 units a second at the 25 ms tick of <see cref="Es1SimClock"/> and 60,000 at retail's 60 frames a second. The
 	/// stored values keep retail's: the forward speed <c>+0x1c9</c>, read for the rocket's launch speed and the formation
@@ -99,20 +100,36 @@ public static class Es1FlyerFlight {
 	/// negated roll shifted right by the record's <c>+0xa</c>
 	/// (<see cref="HercWorks.Core.Data.File.Dat.Sim.Es1FlyerSimData.CameraPartId"/>), taken modulo 32 as <c>SAR</c> takes
 	/// it; then <see cref="PitchCommand"/> with the pitch plus 16 × the pitch command, as an <c>int16</c>.
+	/// The expansion's (<c>ES1XDBSIM 0001d9d8</c>, docs/es1/simulation/flyers.md#the-expansions-flyers) differs twice: with
+	/// the roll's magnitude <c>0x4000</c> or more, the heading rate is (the roll + <c>0x8000</c>, an <c>int16</c>) shifted
+	/// the same way; and the pitch command moves the pitch rate <c>+0x18a</c> toward <c>Math_Q8Multiply</c>(the command,
+	/// the record's <c>+0</c>) by at most the record's <c>+8</c>, in place of the pitch.
 	/// </summary>
 	/// <param name="flyer">The flyer.</param>
 	/// <param name="pitchCommand">The pitch command.</param>
 	/// <param name="rollCommand">The roll command.</param>
-	/// <param name="clock">The simulation clock.</param>
-	public static void ApplyFlightCommand(Es1Flyer flyer, short pitchCommand, short rollCommand, Es1SimClock clock) {
+	/// <param name="globals">The simulation's globals.</param>
+	public static void ApplyFlightCommand(Es1Flyer flyer, short pitchCommand, short rollCommand, Es1SimGlobals globals) {
+		var clock = globals.Clock;
 		var data = flyer.Type.Data;
 		short roll = Math.Clamp(rollCommand, (short)-FullRollCommand, FullRollCommand);
 		var rates = flyer.Rates;
 		short rollRate = rates.Roll;
-		SimMath.RateLimitedMoveToward(ref rollRate, (short)SimMath.Q8MultiplyRounded(roll, data.SpeedReverse), PerTick(data.TurnAccelDecel, clock));
-		short headingRate = (short)(-flyer.Rotation.Y >> (data.CameraPartId & 0x1f));
-		flyer.Rates = (rates.Pitch, rollRate, headingRate);
-		PitchCommand(flyer, (short)((pitchCommand << 4) + flyer.Rotation.X), clock);
+		short step = PerTick(data.TurnAccelDecel, clock);
+		SimMath.RateLimitedMoveToward(ref rollRate, (short)SimMath.Q8MultiplyRounded(roll, data.SpeedReverse), step);
+		int shift = data.CameraPartId & 0x1f;
+		short bank = flyer.Rotation.Y;
+		if (!globals.Build.IsExpansion) {
+			flyer.Rates = (rates.Pitch, rollRate, (short)(-bank >> shift));
+			PitchCommand(flyer, (short)((pitchCommand << 4) + flyer.Rotation.X), clock);
+			return;
+		}
+
+		int magnitude = bank == short.MinValue ? short.MaxValue : Math.Abs((int)bank);
+		short headingRate = magnitude < 0x4000 ? (short)(-bank >> shift) : (short)(unchecked((short)(bank + 0x8000)) >> shift);
+		short pitchRate = rates.Pitch;
+		SimMath.RateLimitedMoveToward(ref pitchRate, (short)SimMath.Q8MultiplyRounded(pitchCommand, data.SpeedTurn), step);
+		flyer.Rates = (pitchRate, rollRate, headingRate);
 	}
 
 	/// <summary>
@@ -121,9 +138,9 @@ public static class Es1FlyerFlight {
 	/// </summary>
 	/// <param name="flyer">The flyer.</param>
 	/// <param name="roll">The roll commanded.</param>
-	/// <param name="clock">The simulation clock.</param>
-	public static void CommandRoll(Es1Flyer flyer, short roll, Es1SimClock clock) =>
-		ApplyFlightCommand(flyer, 0, (short)((roll - flyer.Rotation.Y) >> 4), clock);
+	/// <param name="globals">The simulation's globals.</param>
+	public static void CommandRoll(Es1Flyer flyer, short roll, Es1SimGlobals globals) =>
+		ApplyFlightCommand(flyer, 0, (short)((roll - flyer.Rotation.Y) >> 4), globals);
 
 	/// <summary>
 	/// <c>Flyer_SteerAndFly</c> (<c>0001b8c4</c>): the command −steering &gt;&gt; 4 plus Q10(<see cref="HeadingRateGain"/>, the heading
@@ -131,16 +148,18 @@ public static class Es1FlyerFlight {
 	/// cos(heading − the leader's heading))), each sum an <c>int16</c>. With the roll at least the bank limit (the record's
 	/// <c>+0xe</c>) less <see cref="BankBand"/> and the command positive, <see cref="CommandRoll"/> to the limit; with the
 	/// roll at most its negation and the command negative, to the negated limit; otherwise
-	/// <see cref="ApplyFlightCommand"/>(flyer, 0, command). The multiplies are ES1's rounding ones.
+	/// <see cref="ApplyFlightCommand"/>(flyer, 0, command). The multiplies are ES1's rounding ones. The expansion's
+	/// (<c>ES1XDBSIM 0001db6c</c>) reads the flyer's own rate from <see cref="Es1Flyer.AppliedHeadingRate"/>, the leader's
+	/// still from <c>+0x18e</c>.
 	/// </summary>
 	/// <param name="flyer">The flyer.</param>
 	/// <param name="leader">The leader, or null.</param>
 	/// <param name="steering">The steering error.</param>
-	/// <param name="clock">The simulation clock.</param>
-	public static void SteerAndFly(Es1Flyer flyer, Es1Flyer? leader, short steering, Es1SimClock clock) {
+	/// <param name="globals">The simulation's globals.</param>
+	public static void SteerAndFly(Es1Flyer flyer, Es1Flyer? leader, short steering, Es1SimGlobals globals) {
 		short limit = flyer.Type.Data.MaxBankAngle;
 		short roll = flyer.Rotation.Y;
-		short rate = flyer.Rates.Heading;
+		short rate = globals.Build.IsExpansion ? flyer.AppliedHeadingRate : flyer.Rates.Heading;
 		short command = (short)(-steering >> 4);
 		if (leader != null) {
 			short cosine = SimTrig.Cos((short)(flyer.Heading - leader.Heading));
@@ -150,11 +169,11 @@ public static class Es1FlyerFlight {
 
 		command = (short)(command + SimMath.Q10MultiplyRounded(HeadingRateGain, rate));
 		if (limit - BankBand <= roll && command > 0) {
-			CommandRoll(flyer, limit, clock);
+			CommandRoll(flyer, limit, globals);
 		} else if (roll <= -(limit - BankBand) && command < 0) {
-			CommandRoll(flyer, (short)-limit, clock);
+			CommandRoll(flyer, (short)-limit, globals);
 		} else {
-			ApplyFlightCommand(flyer, 0, command, clock);
+			ApplyFlightCommand(flyer, 0, command, globals);
 		}
 	}
 
@@ -177,6 +196,8 @@ public static class Es1FlyerFlight {
 	/// </list>
 	/// Answers 1. Both ends of the ray the shapes are tested on lie <see cref="GroundClearance"/> below the flyer's path,
 	/// as retail lowers the points in place before it passes them.
+	/// The expansion's (<c>ES1XDBSIM 0001d29c</c>, docs/es1/simulation/flyers.md#the-expansions-flyers) turns the flyer in
+	/// step 2 by <see cref="TurnExpansion"/>.
 	/// </summary>
 	public static short MovementTick(Es1Flyer flyer, Es1SimGlobals globals) {
 		var velocity = flyer.Velocity;
@@ -184,10 +205,15 @@ public static class Es1FlyerFlight {
 		flyer.Velocity = velocity;
 		flyer.Position = flyer.Frame.TransformPoint(velocity.X, PerTick(flyer.Type.Data.SpeedForward, globals.Clock), velocity.Z);
 
-		var (pitch, roll, heading) = flyer.Rotation;
-		var rates = flyer.Rates;
 		var clock = globals.Clock;
-		flyer.Rotation = ((short)(pitch + PerTick(rates.Pitch, clock)), (short)(roll + PerTick(rates.Roll, clock)), (short)(heading + PerTick(rates.Heading, clock)));
+		if (globals.Build.IsExpansion) {
+			TurnExpansion(flyer, clock);
+		} else {
+			var (pitch, roll, heading) = flyer.Rotation;
+			var rates = flyer.Rates;
+			flyer.Rotation = ((short)(pitch + PerTick(rates.Pitch, clock)), (short)(roll + PerTick(rates.Roll, clock)), (short)(heading + PerTick(rates.Heading, clock)));
+		}
+
 		flyer.RotationWord = 0;
 
 		var start = flyer.Position;
@@ -232,5 +258,21 @@ public static class Es1FlyerFlight {
 		}
 
 		return 1;
+	}
+
+	/// <summary>
+	/// The expansion's turn in its move: the heading rate <c>+0x18e</c> moved to <see cref="Es1Flyer.AppliedHeadingRate"/>
+	/// and cleared; the rotation <c>BuildEulerRotationMatrixQ14</c> makes of the three rates, the heading's now 0, composed
+	/// with the flyer's frame (<c>Rotation_Concat</c>(rates, frame)); the attitude <c>Transform_RotationToEuler</c> of the
+	/// result, the applied heading rate added to its heading. So the pitch and roll rates turn the flyer about its own axes,
+	/// and the heading rate about the vertical.
+	/// </summary>
+	private static void TurnExpansion(Es1Flyer flyer, Es1SimClock clock) {
+		var rates = flyer.Rates;
+		flyer.AppliedHeadingRate = rates.Heading;
+		flyer.Rates = (rates.Pitch, rates.Roll, 0);
+		var delta = Transform3.FromEuler(PerTick(rates.Pitch, clock), PerTick(rates.Roll, clock), 0);
+		var (pitch, roll, heading) = Transform3.Concat(delta, flyer.Frame).ToEuler();
+		flyer.Rotation = (pitch, roll, (short)(heading + PerTick(flyer.AppliedHeadingRate, clock)));
 	}
 }

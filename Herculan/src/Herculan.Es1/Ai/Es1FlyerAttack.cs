@@ -154,7 +154,7 @@ public static class Es1FlyerAttack {
 
 		if (flyer.AttackPhase < 2) {
 			flyer.FormationThrottle = Es1FlyerAi.LeaderThrottle;
-			Es1FlyerFlight.SteerAndFly(flyer, null, error, globals.Clock);
+			Es1FlyerFlight.SteerAndFly(flyer, null, error, globals);
 		}
 	}
 

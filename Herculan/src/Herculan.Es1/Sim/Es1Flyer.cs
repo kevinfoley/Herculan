@@ -115,8 +115,11 @@ public sealed class Es1Flyer : IEs1SimObject {
 	/// <summary><c>+0x9e</c>, which no flyer function writes, so 0 as the pool's slot leaves it.</summary>
 	public bool Immobilized => false;
 
-	/// <summary><c>+0x9f</c>, which no flyer function writes.</summary>
-	public bool Disarmed => false;
+	/// <summary>
+	/// <c>+0x9f</c>, disarmed: the base game's flyer code never writes it; the expansion's reassess sets it for
+	/// <c>sleeping</c> and <c>scouting</c> (<see cref="Ai.Es1FlyerAi.SelectBehaviour"/>) and nothing clears it.
+	/// </summary>
+	public bool Disarmed { get; set; }
 
 	/// <summary><c>+0x96</c>, which no flyer function writes.</summary>
 	public bool EcmSpoofed => false;
@@ -182,7 +185,10 @@ public sealed class Es1Flyer : IEs1SimObject {
 	/// <summary><c>+0x174</c> and <c>+0x176</c>, the out-of-action (flag, operation) pair; the constructor's flag number −1.</summary>
 	public (short First, short Second) Word174 { get; set; } = (-1, 0);
 
-	/// <summary><c>+0x18a</c>, <c>+0x18c</c> and <c>+0x18e</c>: the pitch, roll and heading rates, added to the angles each tick.</summary>
+	/// <summary>
+	/// <c>+0x18a</c>, <c>+0x18c</c> and <c>+0x18e</c>: the pitch, roll and heading rates, which the move turns the flyer by
+	/// each tick (<see cref="Es1FlyerFlight.MovementTick"/>).
+	/// </summary>
 	public (short Pitch, short Roll, short Heading) Rates { get; set; }
 
 	/// <summary><c>+0x194</c>, the attack run's phase.</summary>
@@ -215,6 +221,12 @@ public sealed class Es1Flyer : IEs1SimObject {
 	/// <summary><c>+0x1d5</c>, the counter of the ground warning's countdown record <c>+0x1d4</c>.</summary>
 	public short GroundWarningCountdown { get; set; }
 
+	/// <summary>
+	/// <c>+0x1d7</c>, the expansion's: the heading rate its move took off <see cref="Rates"/> and added to the heading this
+	/// tick, which its <see cref="Es1FlyerFlight.SteerAndFly"/> reads as the flyer's own rate.
+	/// </summary>
+	public short AppliedHeadingRate { get; set; }
+
 	/// <inheritdoc/>
 	/// <remarks><c>TSObj_GetRadiusFlyerCopy</c>'s read, the type's shape's radius.</remarks>
 	public short ShapeRadius => (short)Type.ShapeRadius;
@@ -243,7 +255,7 @@ public sealed class Es1Flyer : IEs1SimObject {
 	/// </summary>
 	public short OverallDamage => Damage?.ReadOverallDamage() ?? 0;
 
-	/// <summary>Slot <c>+0x24</c>, <see cref="Es1FlyerDamage.HitTest"/>.</summary>
+	/// <summary>Slot <c>+0x24</c>, <see cref="Es1FlyerDamage.HitTest"/>, which takes the expansion's differences.</summary>
 	public int HitTest(Es1Shot shot, Es1SimGlobals globals) => Es1FlyerDamage.HitTest(this, shot, globals);
 
 	/// <inheritdoc/>

@@ -13,11 +13,14 @@ public sealed class Es1Shot(Es1Ray ray, IEs1SimObject owner) {
 	/// <inheritdoc cref="Es1Shot(Es1Ray, IEs1SimObject)" path="/param[@name='ray']"/>
 	public Es1Ray Ray { get; } = ray;
 
-	/// <summary><c>+4</c> and <c>+6</c>, the two damage figures: the projectile record's armor <c>+6</c> and shield <c>+4</c>.</summary>
-	public short Armor { get; init; }
+	/// <summary>
+	/// <c>+4</c> and <c>+6</c>, the two damage figures: the projectile record's armor <c>+6</c> and shield <c>+4</c>; the
+	/// expansion's sweep scales both in place (<see cref="Es1ShotSweep.Raycast"/>).
+	/// </summary>
+	public short Armor { get; set; }
 
 	/// <inheritdoc cref="Armor"/>
-	public short Shield { get; init; }
+	public short Shield { get; set; }
 
 	/// <summary><c>+8</c>, the projectile record's splash factor.</summary>
 	public short SplashFactor { get; init; }
@@ -74,11 +77,19 @@ public static class Es1ShotSweep {
 	/// <remarks>
 	/// <c>RaycastShapeMinDistance</c>, which retail stores at <c>000afa1c</c> and <c>000afa18</c>, is not kept: it is 0 after
 	/// each clear (docs/es1/simulation/terrain.md#a-ray--zone_raycastshapeobjects-00020b50) and nothing is known to read the
-	/// two stores.
+	/// two stores. The expansion's (<c>ES1XDBSIM 0002181c</c>, docs/es1/simulation/world.md#the-expansions-difficulty) first
+	/// scales the shot's shield and armor figures through <see cref="Es1MechDamage.ScaleByDifficulty"/> when the owner's
+	/// group's side is 0, so slot <c>+0x54</c> and every hit test read the scaled figures, and its hit tests scale none.
 	/// </remarks>
 	public static int Raycast(Es1Shot shot, Es1SimGlobals globals) {
 		var ray = shot.Ray;
 		var owner = shot.Owner;
+		// Retail reads the owner's group unchecked; an owner with none is not scaled here.
+		if (globals.Build.IsExpansion && owner.Group?.Side == 0) {
+			shot.Shield = Es1MechDamage.ScaleByDifficulty(shot.Shield, globals);
+			shot.Armor = Es1MechDamage.ScaleByDifficulty(shot.Armor, globals);
+		}
+
 		var start = ray.Start;
 		bool struck = false;
 		bool objectStruck = false;
@@ -141,7 +152,7 @@ public static class Es1ShotSweep {
 					Ai.Es1TakingFire.FriendlyFireComplaint(nearest, globals);
 				}
 
-				// The shot's dword +4, which the slot reads as its int16, the armor figure before the difficulty scale.
+				// The shot's dword +4, which the slot reads as its int16: the armor figure, scaled only by the expansion's sweep.
 				simObject.AiOnTakingFire(shot.Armor, owner, globals);
 			}
 
