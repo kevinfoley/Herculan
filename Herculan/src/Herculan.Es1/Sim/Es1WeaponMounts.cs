@@ -492,23 +492,28 @@ public sealed class Es1WeaponMounts {
 	/// longer answers ready, an electro-optical launcher (subtype 3) sets <see cref="Es1ControlsState.MissileStepPending"/>
 	/// and <see cref="Es1ControlsState.MissileFlown"/>, and the partner fires the same way, single fire again cleared on the
 	/// armed mount's answer. A partner outside the array, which retail reads past and no retail <c>.GL</c> holds, is none,
-	/// an engine guard.
+	/// an engine guard. The expansion's (<c>ES1XDBSIM 0000eb9c</c>) answers whether the armed mount fired, which its
+	/// <c>Mech_PlayerFireTick</c> reads (<see cref="Es1PlayerFiringLine.FireTick"/>); the base game's answers nothing.
 	/// </summary>
-	public void FireTrigger(Es1SimGlobals globals, Es1Mech machine, Es1PlayerInputBlock input) {
+	/// <param name="globals">The simulation's globals.</param>
+	/// <param name="machine">The machine firing.</param>
+	/// <param name="input">The player's input block.</param>
+	/// <returns>Whether the armed mount fired.</returns>
+	public bool FireTrigger(Es1SimGlobals globals, Es1Mech machine, Es1PlayerInputBlock input) {
 		if (ArmedIndex < 0 || Mounts[ArmedIndex] is not { } armed) {
-			return;
+			return false;
 		}
 
 		bool freeShot = globals.FreeShots;
 		int at = ArmedIndex + (sbyte)armed.Hardpoint.LinkPartnerOffset;
 		var partner = armed.Linked && at >= 0 && at < Mounts.Count ? Mounts[at] : null;
 		if (!armed.CanFire() || (partner != null && !partner.CanFire())) {
-			return;
+			return false;
 		}
 
 		var latches = ChainHold?.Latches;
 		if (!armed.TriggerHeld(input, latches) || (partner != null && !partner.TriggerHeld(input, latches))) {
-			return;
+			return false;
 		}
 
 		armed.Fire(freeShot, machine, globals);
@@ -527,6 +532,8 @@ public sealed class Es1WeaponMounts {
 				SingleFire = false;
 			}
 		}
+
+		return true;
 	}
 
 	/// <summary>

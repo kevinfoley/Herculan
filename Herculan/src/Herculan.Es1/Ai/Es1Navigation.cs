@@ -53,7 +53,7 @@ public static class Es1Navigation {
 		}
 
 		UpdateWeaponsFree(mech);
-		mech.Turret.CenterTorsoTick(globals.Clock, globals.TurretServos, 0);
+		mech.Turret.CenterTorsoTick(globals, 0);
 	}
 
 	/// <summary>

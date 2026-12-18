@@ -5,7 +5,7 @@
 - it moves on flat ground, by ES1's own rules for its speed, its turning and its legs' pace ([movement](mech-locomotion.md));
 - it takes hits by its own rules: a blast skips its shields, only the cockpits or the pilot kill it, a disabled player's HERC turns to face its turret, and every hit that lands throws debris ([hits and damage](mech-damage.md));
 - its reactor recharges the energy pool more slowly than ES2's and holds more of it back from the weapons ([its systems](mech-systems.md));
-- the turret has no snap-to-target, and the servo sound its helpers test for plays;
+- the turret has no snap-to-target, where the expansion's has ES2's ([the expansion's turret](#the-expansions-turret)), and the servo sound its helpers test for plays;
 - a missile fired at it steers at the component nearest its launch pitch, whatever that component's bearing, where ES2's picks by pitch and bearing together ([small functions](#small-functions)).
 
 Addresses are `ES1DBSIM` image addresses ([the X-32 executable](../formats/x32-executable.md#the-image)); ES2's are DBSIM's. Every function here removes its own arguments, so argument lists are in stack order, the machine first and the other arguments in the reverse of ES2's order ([calling conventions](../formats/compiler.md#calling-conventions)).
@@ -152,6 +152,10 @@ The throttle, the control law and gait machine, obstacle avoidance, the move and
 
 **`Mech_TorsoTwistServoSound` (`00014afc`)** and **`Mech_TorsoPitchServoSound` (`00014dc4`)**, (machine, axis), run at the end of each tick for the player's machine, test what ES2's helpers test ([the servo-sound helpers](../../retail/simulation/torso-aim.md#the-servo-sound-helpers)) and act on it: with the latch clear, the axis past `0xc0` and the angle moved since the last call, they play sound `0x21` and set the latch when `Sound_IsPlaying`(`0x21`) (`0004e05c`, [playing a row](sound-catalog.md#playing-a-row)) answers 0, and do neither while `0x21` plays, as when the other axis's helper started it; with the latch set and the axis 0 or the angle still, they stop `0x21` and clear it. Their latches and last angles are `00091c54`/`00091c56` and `00091c58`/`00091c5a`.
 
+### The expansion's turret
+
+**The expansion's turret stops exactly on centre and on the point it tracks, as ES2's does.** Addresses in this section are `ES1XDBSIM`'s. Its **`Mech_TorsoTwistTick` (`000168c0`)**, (machine, snap, target, axis), and **`Mech_TorsoPitchTick` (`00016b04`)**, (machine, snap, target, range, axis), are the base game's with ES2's snap-to-target ([snap-to-target](../../retail/simulation/torso-aim.md#snap-to-target)) after the clamp and before the seek: with the snap not 0, an angle that has crossed the target becomes the target and its rate 0. The test is strict on both sides, (`int16`)(new − target) above 0 with (`int16`)(old − target) below 0 or the other way about, where ES2's takes a new angle equal to the target too, so an angle that comes to rest exactly on the target keeps its rate. **`Mech_CenterTorsoTick` (`0001a7b0`)** passes the snap 1 and the target 0 to both, as ES2's does; `Cockpit_TargetAnglesFromCameraBone` (`0001ac40`) the snap 1 and the angles it aims for ([the expansion's fire decision](ai-weapons.md#the-expansions-fire-decision)); and the player's input poll (`00060450`) the snap 0.
+
 ## Hits and damage
 
 The hit test, the blast, the damage write and what the attacker is told, this file's `Mech_DirectFireHitTest`, `Mech_ApplyExplosiveDamage`, `Mech_ComponentDamageWrite` and `Mech_CreditNeutralisedTarget`, are [the HERC's hits and damage](mech-damage.md).
@@ -168,6 +172,10 @@ The per-tick systems update, with its energy, countdowns, ECM and missile lock, 
 2. the throttle exchange with the gauge at `+0x1ed` through `ThrottleGauge_GetValues` (`0003b250`) and `ThrottleGauge_SetValues` (`0003b200`) ([the exchange](cockpit-throttle-gauge.md#the-exchange-with-the-throttle)), ES2's less the flyer's throttle;
 3. the gunsight's state block (`Gunsight_GetStateBlock` at `+0x1f1`, [the gunsight](cockpit-gunsight-hud.md)): the pitch at offset 4, and unless the machine is immobilized the heading and the twist at 0 and 2. When the block's target, the dword at offset 6, is not the machine's `+0x15e`, it clears `+0x95`, takes 1 from the old target's holders' count `+0x15c` when there is an old target, makes the block's the machine's target, adds 1 to its count when it is not null, and sets `+0x97`, and when the new target is none and TRACK's latch (manager `+0x14`) is set, sets `g_CenterTurretMode` (`000b5ba4`) at once. ES2's takes the selection from the cockpit, resets the Targeting Pod's lock and waits `0x1194` before centering;
 4. the lamp `+0x95` at offset `0x25`, and `Gunsight_SetValues`. ES2's then resolves the target's aim point for the cockpit's target block; ES1's does not.
+
+### The expansion's cockpit update
+
+**`Player_PerFrameCockpitUpdate` (`ES1XDBSIM 000175dc`)** is the base game's but for step 1's distance: with the spectator flag `0009ded8` set and the machine `LocalPlayerMech` (`000bd5ea`), it is measured from the watched object `000c565e` rather than from the machine, ES2's test of the viewed object ([the expansion's mounts](weapon-mount-classes.md#the-expansions-mounts)).
 
 **`Mech_HandleCommand` (`00011050`)**, slot `+0x30`, (machine, code): offers the code to `WeaponMounts_HandleCommand` (`0000d4b4`) with the manager of `PlayerMech` (`000bc42a`) first, returning 1 when it takes it; otherwise it finds the code among the 19 dwords at `000919d0` by `REPNE SCASD`, returns 0 for any other, and returns 1 after:
 
@@ -199,7 +207,7 @@ ES2's ([the developer keys](../../retail/command-line.md#-sprunknown-the-develop
 
 ## What ES2's file has that this one lacks
 
-ES2's `Mech_ComponentPresent`, `Mech_NextTargetableComponent`, `Mech_GetCollisionRadius`, `Mech_PlayerFireTick`, `Mech_ApplyTerrainSlopeToSpeed`, `Mech_ComputeShieldCapacity`, `Mech_ComputeReactorRate`, `Razor_MovementTick`, `Mech_ConvergeGunsOnRange` (inlined in the pitch tick), `Player_ResolveTargetAimPoint`, `Mech_GetDisplaySpeedKph` and `Razor_ApplyFlightInput` have no counterpart in this file. Where ES1 fires the player's weapons from is [Open](#open).
+ES2's `Mech_ComponentPresent`, `Mech_NextTargetableComponent`, `Mech_GetCollisionRadius`, `Mech_PlayerFireTick`, `Mech_ApplyTerrainSlopeToSpeed`, `Mech_ComputeShieldCapacity`, `Mech_ComputeReactorRate`, `Razor_MovementTick`, `Mech_ConvergeGunsOnRange` (inlined in the pitch tick), `Player_ResolveTargetAimPoint`, `Mech_GetDisplaySpeedKph` and `Razor_ApplyFlightInput` have no counterpart in this file. The base game's `Sim_PollPlayerInput` calls `WeaponMounts_FireTrigger` itself ([the player's controls](main-loop.md#the-players-controls--sim_pollplayerinput-0005a0c0)), and its avoidance reads no line of fire ([obstacle avoidance](mech-locomotion.md#obstacle-avoidance--mech_aiobstacleavoidance-00011c80)); the expansion's file has `Mech_PlayerFireTick` ([the expansion's avoidance](mech-locomotion.md#the-expansions-avoidance)).
 
 ## Functions
 
@@ -248,7 +256,6 @@ The movement functions ([movement](mech-locomotion.md)), `Mech_ApplyFormationOff
 ## Open
 
 - **Open:** what reads slot `+0x74`, `Mech_MissileLockState`: a grep of the disassembly for calls through `+0x74` finds none. The missile launch asks slot `+0x70` instead, which answers 1 on a HERC, so a HERC's missile takes its machine's selected target whether or not the launcher has lock ([launching](rockets.md#launching--rocket_fire-00007748)). A retail check: fire a missile at a HERC the moment it is selected and see whether the missile homes.
-- **Open:** where ES1 fires the player's weapons and keeps the AI out of the player's line of fire, which ES2's `Mech_PlayerFireTick` does in this file.
 - **Open:** the dword occurrences of `Mech_ConfigureLoadout`'s address at `00096bcb`, `00096be3` and `000ad900`, of `FlatObj_DrawMechCopy`'s padding at `0006cec9`, of `Drawable_DtorMechCopy`'s at `0003680f` and of `Mech_ComponentNearestAim`'s at `000035f4` and `0003fa4d`, which may be instruction bytes rather than pointers; the one at `0005a308` is the displacement of a `JE` in `Sim_PollPlayerInput`.
 - **Open:** what reaches `HeapPtr_DtorMechCopy` and `Mech_IsLocallyPiloted`, to which `es2_xref.py` finds no branch or stored pointer.
 - **Open:** whether a key or the shell reaches `Mech_HandleCommand`'s codes `0x619` and `0x602`–`0x60a` and the four movement codes.

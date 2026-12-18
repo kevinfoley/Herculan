@@ -166,11 +166,11 @@ public static class Es1NavigationStates {
 		if (expansion && playerLedIdle) {
 			Es1Navigation.KeepFormation(mech, globals);
 			Es1Navigation.UpdateWeaponsFree(mech);
-			mech.Turret.CenterTorsoTick(globals.Clock, globals.TurretServos, 0);
+			mech.Turret.CenterTorsoTick(globals, 0);
 			return 0;
 		}
 
-		mech.Turret.CenterTorsoTick(globals.Clock, globals.TurretServos, 0);
+		mech.Turret.CenterTorsoTick(globals, 0);
 		Es1Navigation.UpdateWeaponsFree(mech);
 		if (post is not { } point) {
 			// Retail reads the post through the group's target with no test. Here there is none where the pool had no object

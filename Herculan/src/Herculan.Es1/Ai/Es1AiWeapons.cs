@@ -82,7 +82,7 @@ public static class Es1AiWeapons {
 		short limit = mech.Type.Chassis.TorsoTwistLimit;
 		short error = (short)(Es1MissionGroup.HeadingToward(mech.Position, target.Position) - mech.Heading);
 		if ((ushort)(error + limit) >= (ushort)(limit * 2)) {
-			mech.Turret.CenterTorsoTick(globals.Clock, globals.TurretServos, 0);
+			mech.Turret.CenterTorsoTick(globals, 0);
 			return;
 		}
 
@@ -139,7 +139,7 @@ public static class Es1AiWeapons {
 		}
 
 		if (mount == null) {
-			mech.Turret.TrackPoint(globals.Clock, globals.TurretServos, point);
+			mech.Turret.TrackPoint(globals, point);
 			return;
 		}
 
@@ -162,7 +162,7 @@ public static class Es1AiWeapons {
 			}
 		}
 
-		var residual = mech.Turret.TrackPoint(globals.Clock, globals.TurretServos, point);
+		var residual = mech.Turret.TrackPoint(globals, point);
 		if (mount.AmmunitionSubtype(out _) == Es1WeaponMount.NotALauncher
 				&& ((uint)(residual.Pitch + FireWindow) >= 2 * FireWindow || (uint)(residual.Yaw + FireWindow) >= 2 * FireWindow)) {
 			return;

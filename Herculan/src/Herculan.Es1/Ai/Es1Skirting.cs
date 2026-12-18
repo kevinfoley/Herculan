@@ -92,7 +92,7 @@ public static class Es1Skirting {
 		var point = Es1CombatStates.OffsetPointByBearing(at, (short)(fromBlocker + side), block.ScratchInt32(RangeOffset));
 		short error = (short)(Es1MissionGroup.HeadingToward(mech.Position, point) - mech.Heading);
 		mech.Locomotion.LocomotionTick(globals, 0, Es1Navigation.Full, (short)(error >> Es1Navigation.SteerShift));
-		mech.Turret.CenterTorsoTick(globals.Clock, globals.TurretServos, 0);
+		mech.Turret.CenterTorsoTick(globals, 0);
 		return 0;
 	}
 

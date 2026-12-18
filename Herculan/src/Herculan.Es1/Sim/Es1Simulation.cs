@@ -472,9 +472,14 @@ public sealed class Es1Simulation {
 			TickPlayersMachine(steer, throttle, twist, pitch);
 		}
 
-		// The trigger. Retail's machine always holds a manager; this one has none until Mech_ConfigureLoadout has run.
+		// The trigger, which the expansion's poll (ES1XDBSIM 00060450) hands to Mech_PlayerFireTick. Retail's machine always
+		// holds a manager; this one has none until Mech_ConfigureLoadout has run.
 		if (!cameraDriven) {
-			LocalPlayer.Mounts?.FireTrigger(Globals, LocalPlayer, block);
+			if (Globals.Build.IsExpansion) {
+				Globals.PlayerFiringLine.FireTick(LocalPlayer, block, Globals);
+			} else {
+				LocalPlayer.Mounts?.FireTrigger(Globals, LocalPlayer, block);
+			}
 		}
 
 		// Button 2: the target's cycle once a press.
@@ -520,7 +525,7 @@ public sealed class Es1Simulation {
 		} else if (twist == 0 && pitch == 0) {
 			// Retail's machine always holds a manager; this one has none until Mech_ConfigureLoadout has run.
 			if (player.Mounts?.TrackLatch == true && target is { Destroyed: false }) {
-				player.Turret.TrackPoint(clock, Globals.TurretServos, target.Position + target.AimOffset);
+				player.Turret.TrackPoint(Globals, target.Position + target.AimOffset);
 				CenterTurretMode = false;
 				tracking = true;
 			}
@@ -529,7 +534,7 @@ public sealed class Es1Simulation {
 		}
 
 		if (CenterTurretMode) {
-			player.Turret.CenterTorsoTick(clock, Globals.TurretServos, range);
+			player.Turret.CenterTorsoTick(Globals, range);
 		} else if (!tracking) {
 			player.Turret.TwistTick(clock, Globals.TurretServos, twist);
 			player.Turret.PitchTick(clock, Globals.TurretServos, range, pitch);

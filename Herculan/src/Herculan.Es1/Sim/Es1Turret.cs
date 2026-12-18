@@ -9,8 +9,9 @@ namespace Herculan.Es1.Sim;
 /// A HERC's turret (docs/es1/simulation/mech.md#the-turret): <c>Mech_TorsoTwistTick</c> (<c>ES1DBSIM 000149ac</c>),
 /// <c>Mech_TorsoPitchTick</c> (<c>00014ba0</c>) with its gun convergence, and <c>Mech_CenterTorsoTick</c>
 /// (<c>000186f8</c>), on the fields of its <see cref="Es1Mech"/>. They are ES2's ticks
-/// (docs/retail/simulation/torso-aim.md#the-tick) without the snap-to-target, each axis' angle selecting a position in its
-/// thread's sequence (docs/retail/simulation/torso-aim.md#angle-to-pose). The type record's fields are the chassis file's.
+/// (docs/retail/simulation/torso-aim.md#the-tick), each axis' angle selecting a position in its thread's sequence
+/// (docs/retail/simulation/torso-aim.md#angle-to-pose), the base game's without the snap-to-target and the expansion's
+/// with it (docs/es1/simulation/mech.md#the-expansions-turret). The type record's fields are the chassis file's.
 ///
 /// <para>The multiplies are ES1's rounding ones, the rate-over-tick helpers <see cref="Es1SimClock"/>'s, and the seek
 /// <see cref="Rounding"/>'s (docs/herculan/plan-es1-first-mission.md#decisions, decision 1).</para>
@@ -32,13 +33,18 @@ public sealed class Es1Turret {
 	/// <c>Mech_TorsoTwistTick</c> (<c>000149ac</c>), (machine, axis): the twist rate <c>+0x22a</c> and twist <c>+0x22e</c>
 	/// moved by <paramref name="axis"/> (<see cref="AxisTick"/>) on the record's <c>+0x1e</c> and <c>+0x20</c>, the twist
 	/// held to ± the record's <c>+0x22</c>; the thread <c>+0x1c4</c> seeked in sequence <c>+0x1c</c>; then, for the
-	/// player's machine, <c>Mech_TorsoTwistServoSound</c> (<c>00014afc</c>).
+	/// player's machine, <c>Mech_TorsoTwistServoSound</c> (<c>00014afc</c>). The expansion's (<c>ES1XDBSIM 000168c0</c>),
+	/// (machine, snap, target, axis), snaps to <paramref name="snapTarget"/> before the seek.
 	/// </summary>
-	public void TwistTick(Es1SimClock clock, Es1TurretServos servos, short axis) {
+	/// <param name="clock">The simulation's clock.</param>
+	/// <param name="servos">The servo-sound helpers.</param>
+	/// <param name="axis">The twist axis, ±<see cref="AxisFull"/> at full deflection.</param>
+	/// <param name="snapTarget">The expansion's snap target, or none for its snap flag clear and for the base game.</param>
+	public void TwistTick(Es1SimClock clock, Es1TurretServos servos, short axis, short? snapTarget = null) {
 		var mech = _mech;
 		var chassis = mech.Type.Chassis;
 		(mech.TwistRate, mech.Twist) = AxisTick(clock, mech.TwistRate, mech.Twist, axis, chassis.TorsoTwistMaxRate,
-			chassis.TorsoTwistAccel, chassis.TorsoTwistLimit, -chassis.TorsoTwistLimit);
+			chassis.TorsoTwistAccel, chassis.TorsoTwistLimit, -chassis.TorsoTwistLimit, snapTarget);
 		Seek(mech.TwistThread, chassis.AnimId_TorsoTwist, mech.Twist);
 		if (mech.IsPlayer) {
 			servos.Twist.Update(axis, mech.Twist);
@@ -50,14 +56,19 @@ public sealed class Es1Turret {
 	/// rate <c>+0x22c</c> and pitch <c>+0x230</c> with the record's <c>+0x26</c> and <c>+0x28</c>, the pitch held to the
 	/// record's <c>+0x2c</c> below and <c>+0x2a</c> above, the thread <c>+0x1c8</c> seeked in sequence <c>+0x24</c>; then
 	/// <see cref="ConvergeGuns"/> on <paramref name="range"/>; then, for the player's machine,
-	/// <c>Mech_TorsoPitchServoSound</c> (<c>00014dc4</c>).
+	/// <c>Mech_TorsoPitchServoSound</c> (<c>00014dc4</c>). The expansion's (<c>ES1XDBSIM 00016b04</c>), (machine, snap, target,
+	/// range, axis), snaps to <paramref name="snapTarget"/> before the seek.
 	/// </summary>
+	/// <param name="clock">The simulation's clock.</param>
+	/// <param name="servos">The servo-sound helpers.</param>
 	/// <param name="range">The guns' convergence range: the distance to the aim point, or 0 to square them up.</param>
-	public void PitchTick(Es1SimClock clock, Es1TurretServos servos, int range, short axis) {
+	/// <param name="axis">The pitch axis, ±<see cref="AxisFull"/> at full deflection.</param>
+	/// <param name="snapTarget">The expansion's snap target, or none for its snap flag clear and for the base game.</param>
+	public void PitchTick(Es1SimClock clock, Es1TurretServos servos, int range, short axis, short? snapTarget = null) {
 		var mech = _mech;
 		var chassis = mech.Type.Chassis;
 		(mech.PitchRate, mech.Pitch) = AxisTick(clock, mech.PitchRate, mech.Pitch, axis, chassis.TorsoPitchMaxRate,
-			chassis.TorsoPitchAccel, chassis.TorsoPitchMax, chassis.TorsoPitchMin);
+			chassis.TorsoPitchAccel, chassis.TorsoPitchMax, chassis.TorsoPitchMin, snapTarget);
 		Seek(mech.PitchThread, chassis.AnimId_TorsoPitch, mech.Pitch);
 
 		// Retail's machine always holds a manager; this one has none until Mech_ConfigureLoadout has run.
@@ -71,17 +82,41 @@ public sealed class Es1Turret {
 	}
 
 	/// <summary>
+	/// <see cref="TrackPoint(Es1SimClock, Es1TurretServos, Vec3i, bool)"/> on the simulation's clock and servos, with the snap
+	/// on an expansion install.
+	/// </summary>
+	/// <param name="globals">The simulation's globals.</param>
+	/// <param name="point">The point tracked, in world space.</param>
+	public (short Pitch, short Roll, short Yaw) TrackPoint(Es1SimGlobals globals, Vec3i point) =>
+		TrackPoint(globals.Clock, globals.TurretServos, point, globals.Build.IsExpansion);
+
+	/// <summary>
+	/// <see cref="CenterTorsoTick(Es1SimClock, Es1TurretServos, int, bool)"/> on the simulation's clock and servos, with the
+	/// snap on an expansion install.
+	/// </summary>
+	/// <param name="globals">The simulation's globals.</param>
+	/// <param name="range">The guns' convergence range, passed to the pitch's tick.</param>
+	public void CenterTorsoTick(Es1SimGlobals globals, int range) =>
+		CenterTorsoTick(globals.Clock, globals.TurretServos, range, globals.Build.IsExpansion);
+
+	/// <summary>
 	/// <c>Mech_CenterTorsoTick</c> (<c>000186f8</c>), (machine, range): ES2's centring
 	/// (docs/retail/simulation/torso-aim.md#centring--backspace) without the snap, each axis driven by
 	/// −clamp(Q10(<see cref="CentringGain"/>, angle), ±<see cref="AxisFull"/>), both read before either tick runs, the
-	/// twist's tick first, <paramref name="range"/> passed to the pitch's (docs/es1/simulation/ai-weapons.md).
+	/// twist's tick first, <paramref name="range"/> passed to the pitch's (docs/es1/simulation/ai-weapons.md). The
+	/// expansion's (<c>ES1XDBSIM 0001a7b0</c>) passes each tick the snap to 0, as ES2's does.
 	/// </summary>
-	public void CenterTorsoTick(Es1SimClock clock, Es1TurretServos servos, int range) {
+	/// <param name="clock">The simulation's clock.</param>
+	/// <param name="servos">The servo-sound helpers.</param>
+	/// <param name="range">The guns' convergence range, passed to the pitch's tick.</param>
+	/// <param name="snap">Whether the ticks snap to 0, the expansion's.</param>
+	public void CenterTorsoTick(Es1SimClock clock, Es1TurretServos servos, int range, bool snap) {
 		var mech = _mech;
 		short twistAxis = (short)-CentringDemand(mech.Twist);
 		short pitchAxis = (short)-CentringDemand(mech.Pitch);
-		TwistTick(clock, servos, twistAxis);
-		PitchTick(clock, servos, range, pitchAxis);
+		short? target = snap ? (short)0 : null;
+		TwistTick(clock, servos, twistAxis, target);
+		PitchTick(clock, servos, range, pitchAxis, target);
 	}
 
 	/// <summary>
@@ -93,9 +128,14 @@ public sealed class Es1Turret {
 	/// pitch without the negation; then the twist tick, and the pitch tick at the range
 	/// <c>Math_FastMagnitude3D</c> of the point in the node's frame. Returns the residual, <c>TargetAngles_Residual</c>
 	/// (<c>000af714</c>). The once flag <c>TargetAngles_CalledOnce</c> (<c>000af710</c>) it sets is not kept: no reader of it
-	/// is known.
+	/// is known. The expansion's (<c>ES1XDBSIM 0001ac40</c>) snaps the twist to the twist less the residual's yaw and the
+	/// pitch to the pitch plus its pitch, each read before its tick, as ES2's aim primitive does.
 	/// </summary>
-	public (short Pitch, short Roll, short Yaw) TrackPoint(Es1SimClock clock, Es1TurretServos servos, Vec3i point) {
+	/// <param name="clock">The simulation's clock.</param>
+	/// <param name="servos">The servo-sound helpers.</param>
+	/// <param name="point">The point tracked, in world space.</param>
+	/// <param name="snap">Whether the ticks snap to the point's angles, the expansion's.</param>
+	public (short Pitch, short Roll, short Yaw) TrackPoint(Es1SimClock clock, Es1TurretServos servos, Vec3i point, bool snap) {
 		var mech = _mech;
 		var chassis = mech.Type.Chassis;
 		var inMachine = mech.Frame.Inverted().TransformPoint(point.X, point.Y, point.Z);
@@ -105,8 +145,9 @@ public sealed class Es1Turret {
 
 		short twistAxis = Squared((short)-CentringDemand(residual.Z));
 		short pitchAxis = Squared((short)CentringDemand(residual.X));
-		TwistTick(clock, servos, twistAxis);
-		PitchTick(clock, servos, SimMath.FastMagnitude3D(local.X, local.Y, local.Z), pitchAxis);
+		TwistTick(clock, servos, twistAxis, snap ? (short)(mech.Twist - residual.Z) : null);
+		PitchTick(clock, servos, SimMath.FastMagnitude3D(local.X, local.Y, local.Z), pitchAxis,
+			snap ? (short)(mech.Pitch + residual.X) : null);
 		return residual;
 
 		// Q8(axis, |axis|), the magnitude as retail takes it.
@@ -147,10 +188,12 @@ public sealed class Es1Turret {
 	/// <paramref name="axis"/>); while |rate| is under |target| the rate moves toward it by <c>Math_RateLimitedMoveToward</c>
 	/// at the rate over the tick of <paramref name="accel"/>, otherwise it takes it; the angle adds the rate over the tick
 	/// of the rate before and after, summed and shifted right by 1, and is held to <paramref name="lower"/>–<paramref name="upper"/>,
-	/// the upper bound tested first.
+	/// the upper bound tested first. With a <paramref name="snapTarget"/>, the expansion's snap: an angle that has crossed
+	/// the target, the new angle less it above 0 and the old below 0 or the other way about, both differences taken as
+	/// <c>int16</c>, becomes the target and the rate 0 (docs/es1/simulation/mech.md#the-expansions-turret).
 	/// </summary>
 	private static (short Rate, short Angle) AxisTick(Es1SimClock clock, short rate, short angle, short axis, short maxRate,
-			short accel, int upper, int lower) {
+			short accel, int upper, int lower, short? snapTarget) {
 		short target = (short)SimMath.Q8MultiplyRounded(maxRate, axis);
 		short before;
 		if (Magnitude(rate) < Magnitude(target)) {
@@ -162,8 +205,15 @@ public sealed class Es1Turret {
 		}
 
 		short next = (short)(angle + clock.IntegrateRateOverTick((short)((before + rate) >> 1)));
-		angle = next >= upper ? (short)upper : next <= lower ? (short)lower : next;
-		return (rate, angle);
+		next = next >= upper ? (short)upper : next <= lower ? (short)lower : next;
+		if (snapTarget is short snapTo) {
+			short was = (short)(angle - snapTo), now = (short)(next - snapTo);
+			if ((now > 0 && was < 0) || (now < 0 && was > 0)) {
+				return (0, snapTo);
+			}
+		}
+
+		return (rate, next);
 	}
 
 	/// <summary>

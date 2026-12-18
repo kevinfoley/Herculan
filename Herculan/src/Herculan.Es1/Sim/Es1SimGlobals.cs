@@ -86,6 +86,9 @@ public sealed class Es1SimGlobals {
 	/// <summary>The servo-sound helpers' latches and last angles (<see cref="Es1TurretServos"/>).</summary>
 	public Es1TurretServos TurretServos { get; }
 
+	/// <summary>The expansion's line of fire (<see cref="Es1PlayerFiringLine"/>), empty on a base install.</summary>
+	public Es1PlayerFiringLine PlayerFiringLine { get; } = new();
+
 	/// <summary><c>LiveObjectList</c>, the objects <see cref="AddLiveObject"/> has added, in the order added.</summary>
 	public List<IEs1SimObject> LiveObjects { get; } = new();
 

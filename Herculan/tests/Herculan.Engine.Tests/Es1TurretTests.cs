@@ -52,7 +52,7 @@ public class Es1TurretTests {
 		mech.Twist = 2000;
 		mech.Pitch = -1000;
 
-		mech.Turret.CenterTorsoTick(new Es1SimClock(), new Es1TurretServos(), 0);
+		mech.Turret.CenterTorsoTick(new Es1SimClock(), new Es1TurretServos(), 0, snap: false);
 
 		Assert.Equal(-0x100, mech.TwistRate);
 		Assert.Equal(244, mech.PitchRate);
@@ -95,7 +95,7 @@ public class Es1TurretTests {
 		var point = Transform3.FromEuler(0, 0, heading).RotateVector(x, 10000, 0);
 		short bearing = (short)(Es1MissionGroup.HeadingToward(mech.Position, point) - heading);
 
-		mech.Turret.TrackPoint(new Es1SimClock(), new Es1TurretServos(), point);
+		mech.Turret.TrackPoint(new Es1SimClock(), new Es1TurretServos(), point, snap: false);
 
 		Assert.Equal(-Math.Sign(bearing) * Es1Turret.AxisFull, mech.TwistRate);
 	}

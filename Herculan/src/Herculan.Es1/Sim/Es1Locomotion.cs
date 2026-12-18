@@ -155,7 +155,8 @@ public sealed class Es1Locomotion {
 
 	/// <summary>
 	/// <c>Mech_LocomotionTick</c> (<c>00012038</c>): the speed, the gait machine and the turn
-	/// (docs/es1/simulation/mech-locomotion.md#the-control-law--mech_locomotiontick-00012038).
+	/// (docs/es1/simulation/mech-locomotion.md#the-control-law--mech_locomotiontick-00012038). The expansion's
+	/// (<c>ES1XDBSIM 00013e4c</c>) also clears the unstick direction once the countdown has run out.
 	/// </summary>
 	/// <param name="avoidanceArgument">The flags <c>Mech_AiObstacleAvoidance</c> takes; <see cref="ApplyThrottleInput"/> passes 0.</param>
 	public void LocomotionTick(Es1SimGlobals globals, short avoidanceArgument, short desired, short steer) {
@@ -171,6 +172,10 @@ public sealed class Es1Locomotion {
 			int remaining = globals.Clock.TimerCountDown(ref countdown);
 			mech.UnstickCountdown = countdown;
 			if (remaining == 0) {
+				if (globals.Build.IsExpansion) {
+					mech.UnstickReverse = false;
+				}
+
 				desired = desired >= chassis.SpeedForward ? chassis.SpeedForward
 					: desired <= chassis.SpeedReverse ? chassis.SpeedReverse
 					: desired;

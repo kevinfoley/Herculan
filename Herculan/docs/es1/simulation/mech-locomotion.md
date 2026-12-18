@@ -53,7 +53,7 @@ The machine's speed is `+0x224`, its turn rate `+0x222`, its heading `+0x0a`, th
 ### The speed
 
 1. **Immobilized** (`+0x9e`): the desired speed and the steer are 0.
-2. **Otherwise**, while `Timer_CountDown` (`00064178`) of the unstick countdown `+0x203` runs, the desired speed is the reverse top speed when `+0xa8` is set and the forward one when not; once it has run out, the desired speed is clamped to the two. ES2's adds the slope term before its clamp and clears its unstick direction (ES2's `+0xae`) when the countdown has run out; ES1's leaves `+0xa8` as it is, for `Mech_AiObstacleAvoidance` to read ([obstacle avoidance](#obstacle-avoidance--mech_aiobstacleavoidance-00011c80)).
+2. **Otherwise**, while `Timer_CountDown` (`00064178`) of the unstick countdown `+0x203` runs, the desired speed is the reverse top speed when `+0xa8` is set and the forward one when not; once it has run out, the desired speed is clamped to the two. ES2's adds the slope term before its clamp and clears its unstick direction (ES2's `+0xae`) when the countdown has run out; ES1's leaves `+0xa8` as it is, for `Mech_AiObstacleAvoidance` to read ([obstacle avoidance](#obstacle-avoidance--mech_aiobstacleavoidance-00011c80)), and the expansion's clears it ([the expansion's avoidance](#the-expansions-avoidance)).
 3. **A machine other than the player's** (`PlayerMech`, `000bc42a`) that is not immobilized runs `Mech_AiObstacleAvoidance`(machine, avoidance argument, &desired, &steer).
 4. **The legs**: `+0xa3` scales the desired speed by `Math_Q10Multiply` 400, otherwise `+0xa2` by 750. ES2's also scales it for its two reactor grades, and adds the Turbo Pod's term.
 5. The steer is clamped to ±`0x100`, and the speed moves toward the desired speed by `+0x08` with `Math_RateLimitedMoveToward` (`0005e598`).
@@ -83,6 +83,27 @@ The turn target is `Math_Q8Multiply`(steer, tent), and the turn rate moves towar
 3. **Resolving it**, when either figure is under 22000: with `+0xa8` set and both under 22000, the unstick side `+0x1e8` (±5000, [the move](#the-move)) is added to the left figure. With *n* the nearer of the two after that, the steer gains (22000 − *n*) × 2000 / 22000, an `IDIV` that truncates toward 0, cut to an `int16` and negated when the left figure is at most the right, so the machine turns away from the nearer side. The desired speed becomes 0 when *n* is negative, as when the unstick side's −5000 is added to a left figure under 5000. The code has a second store after that test, half the forward top speed, behind the same test's opposite, and it never runs.
 
 ES2's also keeps out of the player's line of fire, takes a quarter off the unstick side's figure when the machine is backing out and both sides are clear, gains 700, or 1000 for a firing-line reading, and sets the desired speed to the reverse top speed for a firing-line reading under 3000.
+
+## The expansion's avoidance
+
+**The expansion's squadmates step out of the player's line of fire, and a HERC backing away from a collision turns aside even with nothing in sight, as ES2's do; its avoidance steers harder than ES2's, as the base game's does.** Addresses in this section are `ES1XDBSIM`'s.
+
+**`Mech_AiObstacleAvoidance` (`0001388c`)** is ES2's ([obstacle avoidance](../../retail/simulation/ai-navigation.md#obstacle-avoidance--mech_aiobstacleavoidance-00416274)) on the base game's probes and object sweep ([obstacle avoidance](#obstacle-avoidance--mech_aiobstacleavoidance-00011c80)). Against the base game's:
+
+1. **The probes**: a hit of `Sim_RaycastShapes` (`00023234`) sets its side's figure only when its range is under 22000.
+2. **The line of fire**: after the objects, and whatever the flags, for a machine whose group's first member is the player's machine (its `+0x9d` set: the first entry of the member array the group `+0x3f` points to at `+0xe`), each laid point of `PlayerFiringLine` (`000b6be8`) is taken at `Math_Q10Multiply`(`Math_DistanceBetweenPoints2D` from the point to the machine, 1000) and claims a side as an object does, inside `0x3000` of the heading where an object must be inside `0x2000`. A side a point claims is marked.
+3. **Backing out**: with `+0xa8` set and both figures still 22000, an unstick side `+0x1e8` under 1 sets the right figure to `0x4074` (16500) and any other the left.
+4. **Resolving it** keeps the base game's steps, `+0x1e8` added to the left figure when `+0xa8` is set and both are under 22000 among them, with the gain 2500 when the nearer side is marked and 2000 when it is not. The desired speed becomes the reverse top speed (`+0x04`) when the nearer figure is under 3000 on a marked side or under 0 on another, where the base game's sets 0 under 0. A second test of the same threshold follows the first, with a store of half the forward top speed on its false branch, which a figure under the threshold never takes.
+
+Points, arcs, scales, thresholds and the backing-out reading are ES2's; its gains are 700 and 1000. **`Mech_LocomotionTick` (`00013e4c`)** is the base game's but that it clears `+0xa8` once the unstick countdown has run out, before the clamp, as ES2's does, so the side bias and the backing-out reading last only the countdown, where the base game's add the bias on until the next refused move. `Sim_RaycastShapes` and `Structure_RaycastShapes` (`00003e6c`) are the base game's code.
+
+**`Mech_PlayerFireTick` (`000129f4`)**, (machine, input), lays the points, ES2's ([the player's line of fire](../../retail/simulation/ai-navigation.md#the-players-line-of-fire)). The expansion's `Sim_PollPlayerInput` (`00060450`) calls it with `LocalPlayerMech` (`000bd5ea`) where the base game's calls `WeaponMounts_FireTrigger` itself, under the same test of the camera ([the player's controls](main-loop.md#the-players-controls--sim_pollplayerinput-0005a0c0)), so the count stays as it was while the camera is driven.
+
+1. `WeaponMounts_FireTrigger` (`0000eb9c`)(manager `+0x198`, machine, input), the base game's but that it answers 1 once the armed mount has fired and 0 on every exit before ([firing](weapon-mounts.md#firing--weaponmounts_firetrigger-0000d2bc)). On 0 the count `PlayerFiringLineCount` (`000c3f12`) becomes 0 and nothing more is done.
+2. The count is `Math_DistanceBetweenPoints` from the target `+0x15e` to the machine shifted right by 12 and held to 1–40, or 20 with no target.
+3. The step is (0, `0x1000`) turned by the heading `+0x0a` less the machine's slot `+0x40` answer, `Mech_GetTorsoTwistAngle`'s twist ([the HERC's table](mech.md#the-hercs-table)), as an `int16`, through `Math_BuildRotation2D` (`0006b904`) and `Math_Rotate2DPoint` (`0006b89c`). Each point is the last plus the step in X and Y, the first the machine's position plus one step, stored as an `int32` pair.
+
+The file's static initializer, **`Mech_RegisterSubsystem` (`00017e5c`)**, is the base game's ([where the object file starts and ends](mech.md#where-the-object-file-starts-and-ends)) and then builds the array as ES2's does: `__vec_ctor` (`00068b33`)(`00017eb1`, 40, 8, `PlayerFiringLine`), whose element constructor is `FiringLinePoint_ElementCtor` (`00017eb4`) through its padding entry, the base game's `MechLockTimer_ElementCtor` (`00011904`) allocating 8 bytes where that allocates 3. **`Mech_StaticDtor` (`00017e9c`)** is the base game's.
 
 ## The move
 

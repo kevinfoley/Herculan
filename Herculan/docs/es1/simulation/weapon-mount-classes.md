@@ -253,7 +253,7 @@ ES1's ECM is a mount of its own class, found by weapon id where ES2 files its EC
 
 ## Open
 
-- **Unported:** the expansion's player-steered flyer: the input poll's steering of a watched object whose `+0x162` is 2, and the shot prologue's, ammunition dispatch's and flyer hit test's branches on the flag it sets ([the expansion's mounts](#the-expansions-mounts)).
+- **Unported:** the expansion's player-steered flyer: the input poll's steering of a watched object whose `+0x162` is 2, and the shot prologue's, ammunition dispatch's, flyer hit test's and cockpit update's branches on the flag it sets ([the expansion's mounts](#the-expansions-mounts), [the expansion's cockpit update](mech.md#the-expansions-cockpit-update)).
 - **Open:** which objects the expansion's camera can watch with `+0x162` at 2, and whether anything clears the flag `0009ded8`: of the ten references `es2_xref.py` finds to it, the decompile shows one store, of 1, in `00060450`.
 - **Open:** what the dwords at `0009fb40` and on are, where `es2_xref.py` finds the values `0000a304` (inside `HeapPtr_DtorMountsCopy`) and `0000a514` stored: a run of code addresses from `0000a064` to `0000a524`, mostly 16 bytes apart and not in address order, that point inside functions rather than at their entries.
 - **Open:** what name `WeaponMount_GetDisplayName` makes from the record `GREN`'s projectile index 22 points past the table's end at ([the projectile index](../formats/weapons-dat-sim.md#the-projectile-index)); the throw itself reads nothing of it ([the grenade](projectiles.md#the-grenade)).

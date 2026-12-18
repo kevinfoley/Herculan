@@ -77,6 +77,21 @@
       }
     },
     {
+      "address": "00003e6c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Structure_RaycastShapes",
+      "description": "(side, clearance, to, from, result) in stack order: ES1DBSIM's Structure_RaycastShapes (000038b8), the same statements with the expansion's callees.",
+      "source": "Herculan/docs/es1/simulation/mech-locomotion.md#the-expansions-avoidance; es2_naming.py diff ES1XDBSIM ES1DBSIM 3e6c:38b8",
+      "verified": {
+        "bytes": "00003e6c+189",
+        "sha1": "d987835b9d58",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00003f2c",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -1148,6 +1163,21 @@
       "source": "Herculan/docs/es1/simulation/weapon-mounts.md#the-expansions-manager"
     },
     {
+      "address": "0000eb9c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WeaponMounts_FireTrigger",
+      "description": "(manager, machine, input) in stack order: ES1DBSIM's WeaponMounts_FireTrigger (0000d2bc), the same statements but that it returns 1 once the armed mount has fired (its slot +0x2c called) and 0 on every earlier exit, where the base game's returns nothing. Mech_PlayerFireTick (000129f4) clears or lays the line of fire by it.",
+      "source": "Herculan/docs/es1/simulation/mech-locomotion.md#the-expansions-avoidance; es2_naming.py diff ES1XDBSIM ES1DBSIM eb9c:d2bc",
+      "verified": {
+        "bytes": "0000eb9c+347",
+        "sha1": "ce852ffa8ef3",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0000f0e0",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -1247,6 +1277,21 @@
       "source": "ES1XDBSIM decompile at 000118c0"
     },
     {
+      "address": "000129f4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_PlayerFireTick",
+      "description": "(machine, input) in stack order, callee-cleaned (RET 8): WeaponMounts_FireTrigger (0000eb9c)(manager +0x198, machine, input); an answer of 0 sets PlayerFiringLineCount (000c3f12) to 0. Otherwise the count is Math_DistanceBetweenPoints (0006b688) from the target +0x15e's +0x20 to the machine's +0x20, SAR 12, held to 1-0x28, or 0x14 with no target; then (0, 0x1000) turned by Math_BuildRotation2D (0006b904) of the heading +0xa less the machine's slot +0x40 answer (Mech_GetTorsoTwistAngle on a HERC), as an int16, through Math_Rotate2DPoint (0006b89c), is added count times to the machine's X and Y, each sum stored as the next 8-byte (X, Y) of PlayerFiringLine (000b6be8). ES2's Mech_PlayerFireTick (DBSIM 00415608). New in the expansion; the base game's Sim_PollPlayerInput calls WeaponMounts_FireTrigger itself.",
+      "source": "Herculan/docs/es1/simulation/mech-locomotion.md#the-expansions-avoidance; ES1XDBSIM decompile and disassembly at 000129f4",
+      "verified": {
+        "bytes": "000129f4+310",
+        "sha1": "05fe4db323b2",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
       "address": "00012f3c",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -1254,6 +1299,36 @@
       "name": "Mech_Constructor",
       "description": "(mech, type) in stack order, callee-cleaned: the code of ES1DBSIM's Mech_Constructor (00011330), relocated operands aside, by es2_naming.py match's exact instruction match; it takes the machine's dmg\\ and col\\ names from the name list at 000c3f68 at the type record's +0x6c.",
       "source": "es2_naming.py match ES1XDBSIM ES1DBSIM; ES1XDBSIM disassembly at 000133da"
+    },
+    {
+      "address": "0001388c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_AiObstacleAvoidance",
+      "description": "(machine, flags, desired speed, steer) in stack order, callee-cleaned: ES1DBSIM's Mech_AiObstacleAvoidance (00011c80) with ES2's line of fire and backing-out reading. A zone-shape hit (Sim_RaycastShapes (00023234)) sets a side's figure only under 22000. After the probes and the objects (Structure_RaycastShapes (00003e6c), LiveObjectList 000c3efa, its count 000c3f00), when the first entry of the member array its group +0x3f points to at +0xe has +0x9d set, each of the PlayerFiringLineCount (000c3f12) points of PlayerFiringLine (000b6be8), whatever the flags, is taken at Math_Q10Multiply(Math_DistanceBetweenPoints2D(point, machine +0x20), 1000) and claims a side as an object does inside 0x3000 rather than 0x2000, marking the side. With +0xa8 set and both figures 22000, an unstick side +0x1e8 under 1 sets the right figure to 0x4074 and otherwise the left. The resolution is the base game's, the +0x1e8 add included, with the gain 2500 for a marked nearer side and 2000 otherwise, and the desired speed set to the type record's +4 when the nearer figure is under 3000 for a marked side or under 0 otherwise; behind the second threshold test, which takes the same value, the false branch would store half the type record's +6.",
+      "source": "Herculan/docs/es1/simulation/mech-locomotion.md#the-expansions-avoidance; ES1XDBSIM decompile at 0001388c, against ES1DBSIM's and ES2's",
+      "verified": {
+        "bytes": "0001388c+1469",
+        "sha1": "12dee0ffb9db",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00013e4c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_LocomotionTick",
+      "description": "(mech, avoidance arg, desired speed, steer) in stack order, callee-cleaned: ES1DBSIM's Mech_LocomotionTick (00012038), the same statements with the expansion's callees, Mech_AiObstacleAvoidance (0001388c) among them, but that it clears +0xa8 once Timer_CountDown of +0x203 reports the countdown run out, before the clamp, as ES2's does its unstick direction.",
+      "source": "Herculan/docs/es1/simulation/mech-locomotion.md#the-expansions-avoidance; es2_naming.py diff ES1XDBSIM ES1DBSIM 13e4c:12038",
+      "verified": {
+        "bytes": "00013e4c+2712",
+        "sha1": "ca14485e7155",
+        "scope": "body",
+        "via": "decompile"
+      }
     },
     {
       "address": "00015084",
@@ -1301,6 +1376,51 @@
       }
     },
     {
+      "address": "000168c0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_TorsoTwistTick",
+      "description": "(machine, snap, target, axis) in stack order, callee-cleaned: ES1DBSIM's Mech_TorsoTwistTick (000149ac) with ES2's snap-to-target. After the clamp, with snap not 0, a twist +0x22e that has crossed the target, (int16)(new - target) above 0 with (int16)(old - target) below 0 or the other way about, becomes the target and the rate +0x22a 0; the seek of +0x1c4 and the servo sound (through 00016a60) follow on the result.",
+      "source": "Herculan/docs/es1/simulation/mech.md#the-expansions-turret; es2_naming.py diff ES1XDBSIM ES1DBSIM 168c0:149ac",
+      "verified": {
+        "bytes": "000168c0+414",
+        "sha1": "8baab61b0b23",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00016b04",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_TorsoPitchTick",
+      "description": "(machine, snap, target, range, axis) in stack order, callee-cleaned: ES1DBSIM's Mech_TorsoPitchTick (00014ba0) with the snap of Mech_TorsoTwistTick (000168c0) on the pitch +0x230 and its rate +0x22c, after the clamp and before the seek, the gun convergence and the servo sound.",
+      "source": "Herculan/docs/es1/simulation/mech.md#the-expansions-turret; es2_naming.py diff ES1XDBSIM ES1DBSIM 16b04:14ba0",
+      "verified": {
+        "bytes": "00016b04+631",
+        "sha1": "945f6d8dda72",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000175dc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Player_PerFrameCockpitUpdate",
+      "description": "(machine), callee-cleaned: ES1DBSIM's Player_PerFrameCockpitUpdate (000155a8), the same statements with the expansion's callees but for the range WeaponMounts_PerFrameUpdate is given: with a target +0x15e, the flag 0009ded8 set and the machine LocalPlayerMech (000bd5ea), Math_DistanceBetweenPoints (0006b688) from the target's +0x20 to the +0x20 of the object at 000c565e, ES2's test of the viewed object; otherwise from the machine, as the base game's.",
+      "source": "Herculan/docs/es1/simulation/mech.md#the-expansions-cockpit-update; es2_naming.py diff ES1XDBSIM ES1DBSIM 175dc:155a8",
+      "verified": {
+        "bytes": "000175dc+631",
+        "sha1": "0d47b2bcdf37",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0001789c",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -1313,6 +1433,39 @@
         "sha1": "11fa87b2ce76",
         "scope": "body",
         "via": "disasm"
+      }
+    },
+    {
+      "address": "00017e5c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_RegisterSubsystem",
+      "description": "No arguments, frameless, no Ghidra function: the mech file's static initializer. Calls 00000ac4 (the base game's RegisterSubsystemLoader address)(2, 000128d8) and (5, 000128c4) in stack order, zeroes the int16 000b6be4 and g_MechPool (000b6b7c), then __vec_ctor (00068b33)(00017eb1, 0x28, 8, PlayerFiringLine (000b6be8)): 40 elements of 8 bytes, through FiringLinePoint_ElementCtor's padding entry. ES1DBSIM's Mech_RegisterSubsystem (00015dfc) with ES2's line-of-fire array (DBSIM 0041bc5c).",
+      "source": "Herculan/docs/es1/simulation/mech-locomotion.md#the-expansions-avoidance; capstone disassembly of ES1XDBSIM 00017e5c"
+    },
+    {
+      "address": "00017e9c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_StaticDtor",
+      "description": "No arguments, frameless, no Ghidra function: ES1DBSIM's Mech_StaticDtor (00015e28): 000015f8 (the base game's Mem_Delete address)(g_MechPool (000b6b7c)) when it is not 0.",
+      "source": "capstone disassembly of ES1XDBSIM 00017e9c"
+    },
+    {
+      "address": "00017eb4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "FiringLinePoint_ElementCtor",
+      "description": "(element): returns its argument, allocating 8 bytes when it is null: the code of ES1DBSIM's MechLockTimer_ElementCtor (00011904) with 8 for its 3. Mech_RegisterSubsystem (00017e5c) hands it to __vec_ctor through the padding entry 00017eb1, three NOPs, for PlayerFiringLine (000b6be8).",
+      "source": "Herculan/docs/es1/simulation/mech-locomotion.md#the-expansions-avoidance; es2_naming.py diff ES1XDBSIM ES1DBSIM 17eb4:11904",
+      "verified": {
+        "bytes": "00017eb4+27",
+        "sha1": "483e34d6f8f9",
+        "scope": "body",
+        "via": "decompile"
       }
     },
     {
@@ -1613,6 +1766,21 @@
       "source": "Herculan/docs/es1/simulation/mech-ai.md#the-combat-states; ES1DBSIM decompile at 00018618"
     },
     {
+      "address": "0001a7b0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_CenterTorsoTick",
+      "description": "(machine, range), callee-cleaned: ES1DBSIM's Mech_CenterTorsoTick (000186f8), the same statements but that it calls Mech_TorsoTwistTick (000168c0) and Mech_TorsoPitchTick (00016b04) with the snap 1 and the target 0, as ES2's does. Its padding entry is 0001a7af.",
+      "source": "Herculan/docs/es1/simulation/mech.md#the-expansions-turret; es2_naming.py diff ES1XDBSIM ES1DBSIM 1a7b0:186f8",
+      "verified": {
+        "bytes": "0001a7b0+180",
+        "sha1": "45750566b66d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0001a95c",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -1642,7 +1810,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Cockpit_TargetAnglesFromCameraBone",
-      "description": "(machine, point), callee-cleaned: ES1DBSIM's Cockpit_TargetAnglesFromCameraBone (00018b78), the same statements but for the torso ticks' arguments, each with two more after the machine: FUN_000168c0 (the base's Mech_TorsoTwistTick) takes (machine, 1, the twist +0x22e less the residual yaw (000b6d48), twist axis) and FUN_00016b04 (the base's Mech_TorsoPitchTick) (machine, 1, the pitch +0x230 plus the residual pitch (000b6d44), magnitude, pitch axis). Returns TargetAngles_Residual (000b6d44).",
+      "description": "(machine, point), callee-cleaned: ES1DBSIM's Cockpit_TargetAnglesFromCameraBone (00018b78), the same statements but for the torso ticks' arguments, each with two more after the machine: Mech_TorsoTwistTick (the base's Mech_TorsoTwistTick) takes (machine, 1, the twist +0x22e less the residual yaw (000b6d48), twist axis) and Mech_TorsoPitchTick (the base's Mech_TorsoPitchTick) (machine, 1, the pitch +0x230 plus the residual pitch (000b6d44), magnitude, pitch axis). Returns TargetAngles_Residual (000b6d44).",
       "source": "Herculan/docs/es1/simulation/ai-weapons.md#the-expansions-fire-decision",
       "verified": {
         "bytes": "0001ac40+765",
@@ -1897,7 +2065,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Flyer_ApplyFlightCommand",
-      "description": "(flyer, pitch command, roll command) in stack order, its arguments removed by this function; also entered at its padding 0001d9d5 from Flyer_CommandRoll. The roll command held to [-0x100, 0x100]; the roll rate +0x18c moved toward Math_Q8Multiply (00066370)(command, type record +2) by at most the record's +8 with Math_RateLimitedMoveToward (00066110); the heading rate +0x18e = -roll >> (record +0xa) while |roll +8| (-0x8000 as 0x7fff) is under 0x4000, otherwise (int16)(roll + 0x8000) >> (record +0xa); then the pitch rate +0x18a moved toward Math_Q8Multiply(pitch command, record +0) by at most +8. ES1DBSIM's Flyer_ApplyFlightCommand (0001b794) has no quarter-turn case and passes the pitch plus 16 x the pitch command to Flyer_PitchCommand instead. es2_xref finds five calls: Flyer_CommandRoll (0001d9b0), Flyer_SteerAndFly (0001db6c), two in Flyer_AttackRun (0001de50), and the input poll 00060450.",
+      "description": "(flyer, pitch command, roll command) in stack order, its arguments removed by this function; also entered at its padding 0001d9d5 from Flyer_CommandRoll. The roll command held to [-0x100, 0x100]; the roll rate +0x18c moved toward Math_Q8Multiply (00066370)(command, type record +2) by at most the record's +8 with Math_RateLimitedMoveToward (00066110); the heading rate +0x18e = -roll >> (record +0xa) while |roll +8| (-0x8000 as 0x7fff) is under 0x4000, otherwise (int16)(roll + 0x8000) >> (record +0xa); then the pitch rate +0x18a moved toward Math_Q8Multiply(pitch command, record +0) by at most +8. ES1DBSIM's Flyer_ApplyFlightCommand (0001b794) has no quarter-turn case and passes the pitch plus 16 x the pitch command to Flyer_PitchCommand instead. es2_xref finds five calls: Flyer_CommandRoll (0001d9b0), Flyer_SteerAndFly (0001db6c), two in Flyer_AttackRun (0001de50), and the input poll Sim_PollPlayerInput (00060450).",
       "source": "Herculan/docs/es1/simulation/flyers.md#the-expansions-flyers; ES1XDBSIM disassembly of 0001d9d8",
       "verified": {
         "bytes": "0001d9d8+242",
@@ -2217,6 +2385,21 @@
       "verified": {
         "bytes": "00022f24+30",
         "sha1": "fb0896c1d29d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00023234",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Sim_RaycastShapes",
+      "description": "(clearance, to, from, result) in stack order: ES1DBSIM's Sim_RaycastShapes (00020b70), the same statements with the expansion's callees.",
+      "source": "Herculan/docs/es1/simulation/mech-locomotion.md#the-expansions-avoidance; es2_naming.py diff ES1XDBSIM ES1DBSIM 23234:20b70",
+      "verified": {
+        "bytes": "00023234+186",
+        "sha1": "56e2346a3025",
         "scope": "body",
         "via": "decompile"
       }
@@ -2764,7 +2947,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Sim_MainTick",
-      "description": "(): the expansion's twin of ES1DBSIM's Sim_MainTick (00059700). Unless 000bd5f6 is set, five pools are walked from the start with FUN_0006b488, an element whose tick answers non-zero destroyed through slot +0xc with 3: 000b6308 by FUN_000067c4, g_SmokeBallPool (000b63e8) by FUN_00007394, 000b6454 by FUN_00007580, 000b6378 by FUN_00006f10, and the drop pods (000b6534) by Meteor_Tick (00007cd0); then 000bd62a is cleared, 000b65a4's elements run slot +0x18 with the same destroy, 000b61ec's run slot +0x1c, and each group of 000c3fbe (count 000c3fc2, 0x28 bytes each) runs FUN_0001f590 with no action at +0x16, otherwise Group_DeploymentCheck (0001f1f8). Then 000bd600, when set, is cleared and sets 000bd5f6; FUN_00060450(FUN_00051f84's block) answering non-zero answers true; otherwise FUN_00021f10(LocalPlayerMech (000bd5ea)) and FUN_0005ea18, and unless 000bd5f6 is set FUN_0000fc8c and FUN_00016e98 on each element of 000b6b7c whose group's +0x16 is 0 and whose +0x93 is clear; then FUN_00010ea0(LocalPlayerMech): negative answers false; 2 runs FUN_0005e4d0 and answers true; any other builds FUN_0004b578(0, 0, 1, the status, 0x12 for 3 when FUN_0001fb00 on the player's group leaves +0x93 set), runs its slot +0xc and answers whether that equals the status's int16 of 0009e538.",
+      "description": "(): the expansion's twin of ES1DBSIM's Sim_MainTick (00059700). Unless 000bd5f6 is set, five pools are walked from the start with FUN_0006b488, an element whose tick answers non-zero destroyed through slot +0xc with 3: 000b6308 by FUN_000067c4, g_SmokeBallPool (000b63e8) by FUN_00007394, 000b6454 by FUN_00007580, 000b6378 by FUN_00006f10, and the drop pods (000b6534) by Meteor_Tick (00007cd0); then 000bd62a is cleared, 000b65a4's elements run slot +0x18 with the same destroy, 000b61ec's run slot +0x1c, and each group of 000c3fbe (count 000c3fc2, 0x28 bytes each) runs FUN_0001f590 with no action at +0x16, otherwise Group_DeploymentCheck (0001f1f8). Then 000bd600, when set, is cleared and sets 000bd5f6; Sim_PollPlayerInput(FUN_00051f84's block) answering non-zero answers true; otherwise FUN_00021f10(LocalPlayerMech (000bd5ea)) and FUN_0005ea18, and unless 000bd5f6 is set FUN_0000fc8c and FUN_00016e98 on each element of 000b6b7c whose group's +0x16 is 0 and whose +0x93 is clear; then FUN_00010ea0(LocalPlayerMech): negative answers false; 2 runs FUN_0005e4d0 and answers true; any other builds FUN_0004b578(0, 0, 1, the status, 0x12 for 3 when FUN_0001fb00 on the player's group leaves +0x93 set), runs its slot +0xc and answers whether that equals the status's int16 of 0009e538.",
       "source": "Herculan/docs/es1/simulation/mission-groups.md#the-expansions-arrivals; ES1XDBSIM decompile at 0005f950",
       "verified": {
         "bytes": "0005f950+990",
@@ -2781,6 +2964,15 @@
       "name": "Sim_EndFrame",
       "description": "ES1DBSIM's Sim_EndFrame (00059b40) in the expansion, its flip and view steps run only while -b's word 000bd63d is 0. With it set: under -v (000bd63b = 1) 000735f4 on 000bd63f; 00025300 on 000bd5c4; 0002b5a0; 0002b2b4; under -v the slot +0x20 of the object at 000bd643, otherwise Bitmap_CopyToScreenSegment (00064145) of the bitmap at 000bd651; 0002505c on 000bd5c4; under -v 000735f4 on 000bd5c0. Either way 0005f40c last.",
       "source": "Herculan/docs/es1/simulation/main-loop.md#the-expansions-switches"
+    },
+    {
+      "address": "00060450",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Sim_PollPlayerInput",
+      "description": "(input block): ES1DBSIM's Sim_PollPlayerInput (0005a0c0), changed. Among the changes: with the camera not driven it calls Mech_PlayerFireTick (000129f4)(LocalPlayerMech (000bd5ea), block) where the base game's calls WeaponMounts_FireTrigger; and it calls Mech_TorsoTwistTick (000168c0) and Mech_TorsoPitchTick (00016b04) with the snap 0 and the target -1.",
+      "source": "Herculan/docs/es1/simulation/mech-locomotion.md#the-expansions-avoidance; es2_naming.py diff ES1XDBSIM ES1DBSIM 60450:5a0c0"
     },
     {
       "address": "0006097c",
@@ -5228,6 +5420,15 @@
       "source": "Herculan/docs/es1/simulation/mission-groups.md#the-group-record"
     },
     {
+      "address": "000b6be8",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "PlayerFiringLine",
+      "description": "40 elements of 8 bytes, each an int32 (X, Y): the player's line of fire, which Mech_PlayerFireTick (000129f4) lays and Mech_AiObstacleAvoidance (0001388c) reads, both read this session; built by Mech_RegisterSubsystem (00017e5c). ES2's DAT_004a9c0c.",
+      "source": "Herculan/docs/es1/simulation/mech-locomotion.md#the-expansions-avoidance"
+    },
+    {
       "address": "000b6d30",
       "binary": "ES1XDBSIM",
       "type": "data",
@@ -5982,6 +6183,15 @@
       "name": "Behaviour_DwellJitter",
       "description": "int16: Behaviour_SetState (000118c0) adds 0xd to it and adds its low four bits to each new state's dwell countdown. ES1DBSIM's Behaviour_DwellJitter is at 000bc426.",
       "source": "Herculan/docs/es1/simulation/shields-and-behaviour-states.md#the-behaviour-block; ES1DBSIM decompile at 0000fdfc"
+    },
+    {
+      "address": "000c3f12",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "PlayerFiringLineCount",
+      "description": "How many points of PlayerFiringLine (000b6be8) are laid, 0 to 0x28: Mech_PlayerFireTick (000129f4) stores it as a dword; Mech_AiObstacleAvoidance (0001388c) reads it.",
+      "source": "Herculan/docs/es1/simulation/mech-locomotion.md#the-expansions-avoidance"
     },
     {
       "address": "000c3f68",
