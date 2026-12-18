@@ -32,7 +32,7 @@ public static class Es1NavigationStates {
 	/// <summary>
 	/// <c>Mech_BehaviourPatrolThink</c> (<c>ES1DBSIM 000176bc</c>), <c>patrolling</c>: the squad verb read first,
 	/// <see cref="Es1Navigation.NavigationStep"/>, the target released; a machine that is not its group's first member and
-	/// had no squad verb is done. Otherwise, once the 16-bit countdown (<c>Math_CountdownTimerTick</c>) has run out, it is
+	/// had no squad verb is done, unless the expansion's <see cref="Es1Mech.FiringAtWill"/> is set. Otherwise, once the 16-bit countdown (<c>Math_CountdownTimerTick</c>) has run out, it is
 	/// reloaded with <see cref="LookInterval"/> and <see cref="Acquire"/> runs, acquiring for the order
 	/// <see cref="PatrolAcquireOrder"/> with no squad verb or for the squad verb <see cref="PatrolSquadVerb"/>, and the
 	/// target installed whatever it finds.
@@ -41,7 +41,7 @@ public static class Es1NavigationStates {
 		short verb = mech.SquadVerb;
 		Es1Navigation.NavigationStep(mech, globals);
 		mech.ReleaseTarget();
-		if (!ReferenceEquals(Es1Navigation.Leader(mech), mech) && verb == 0) {
+		if (!ReferenceEquals(Es1Navigation.Leader(mech), mech) && verb == 0 && !mech.FiringAtWill) {
 			return 0;
 		}
 
@@ -57,13 +57,14 @@ public static class Es1NavigationStates {
 
 	/// <summary>
 	/// <c>Mech_BehaviourSearchDestroyThink</c> (<c>000174ec</c>), <c>search destroy</c>: <see cref="Es1Navigation.NavigationStep"/>,
-	/// the target released; a machine that is not its group's first member is done. Otherwise, once the countdown has run
+	/// the target released; a machine that is not its group's first member is done, unless the expansion's
+	/// <see cref="Es1Mech.FiringAtWill"/> is set. Otherwise, once the countdown has run
 	/// out, <see cref="Acquire"/>, installing only a target <c>Group_IsOrderTarget</c> passes.
 	/// </summary>
 	public static short SearchDestroyThink(Es1Mech mech, Es1SimGlobals globals) {
 		Es1Navigation.NavigationStep(mech, globals);
 		mech.ReleaseTarget();
-		if (!ReferenceEquals(Es1Navigation.Leader(mech), mech)) {
+		if (!ReferenceEquals(Es1Navigation.Leader(mech), mech) && !mech.FiringAtWill) {
 			return 0;
 		}
 
@@ -125,30 +126,47 @@ public static class Es1NavigationStates {
 	/// the turret centred, <see cref="Es1Navigation.UpdateWeaponsFree"/>, and beyond <see cref="GuardOuterRange"/> of the
 	/// post <see cref="Es1Navigation.DriveToPoint"/> to it; nearer, the steer of the bearing error less a half turn, so the
 	/// machine faces away from the post, walking at full speed within <see cref="GuardInnerRange"/> and standing beyond.
+	/// <para>
+	/// The expansion's (<c>ES1XDBSIM 00019f34</c>, docs/es1/simulation/mech-ai.md#the-expansions-guarding) looks only when
+	/// the machine is not that player-led one with no squad verb, or has <see cref="Es1Mech.FiringAtWill"/>, stepping the
+	/// countdown only then, and has no navigation step: while the countdown runs it keeps its post as with nothing found,
+	/// and the player-led one that found nothing runs <see cref="Es1Navigation.KeepFormation"/>,
+	/// <see cref="Es1Navigation.UpdateWeaponsFree"/> and the turret centred, and is done.
+	/// </para>
 	/// </summary>
 	public static short GuardThink(Es1Mech mech, Es1SimGlobals globals) {
-		var post = mech.AiGoalPosition();
+		var post = mech.AiGoalPosition(globals.Build);
 		mech.ReleaseTarget();
-		var block = mech.Behaviour;
-		short countdown = block.ScratchInt16(CountdownOffset);
-		globals.Clock.CountdownTimerTick(ref countdown);
-		block.SetScratchInt16(CountdownOffset, countdown);
-		if (countdown != 0 || (Es1Navigation.Leader(mech) is { } leader && ReferenceEquals(leader, globals.PlayerMech)
-				&& mech.SquadVerb == 0)) {
+		bool expansion = globals.Build.IsExpansion;
+		bool playerLedIdle = Es1Navigation.Leader(mech) is { } leader && ReferenceEquals(leader, globals.PlayerMech)
+			&& mech.SquadVerb == 0;
+		bool looks;
+		if (expansion) {
+			looks = (!playerLedIdle || mech.FiringAtWill) && StepCountdown(mech, globals) == 0;
+		} else if (StepCountdown(mech, globals) != 0 || playerLedIdle) {
 			Es1Navigation.NavigationStep(mech, globals);
 			return 0;
+		} else {
+			looks = true;
 		}
 
-		IEs1SimObject? found;
-		if (mech.SquadVerb == EngageSquadVerb && mech.SquadTarget != null) {
+		IEs1SimObject? found = null;
+		if (looks && mech.SquadVerb == EngageSquadVerb && mech.SquadTarget != null) {
 			found = mech.SquadTarget;
-		} else {
-			block.SetScratchInt16(CountdownOffset, LookInterval);
+		} else if (looks) {
+			mech.Behaviour.SetScratchInt16(CountdownOffset, LookInterval);
 			found = SelectGuardTarget(mech, post, globals);
 		}
 
 		if (found != null) {
 			EngageGuardTarget(mech, found, globals);
+			return 0;
+		}
+
+		if (expansion && playerLedIdle) {
+			Es1Navigation.KeepFormation(mech, globals);
+			Es1Navigation.UpdateWeaponsFree(mech);
+			mech.Turret.CenterTorsoTick(globals.Clock, globals.TurretServos, 0);
 			return 0;
 		}
 
@@ -250,16 +268,23 @@ public static class Es1NavigationStates {
 	/// <see cref="LookInterval"/>. Answers whether it ran out.
 	/// </summary>
 	private static bool LookAgain(Es1Mech mech, Es1SimGlobals globals) {
+		if (StepCountdown(mech, globals) != 0) {
+			return false;
+		}
+
+		mech.Behaviour.SetScratchInt16(CountdownOffset, LookInterval);
+		return true;
+	}
+
+	/// <summary>The 16-bit countdown stepped by <c>Math_CountdownTimerTick</c>; answers what is left.</summary>
+	/// <param name="mech">The machine.</param>
+	/// <param name="globals">The simulation's globals.</param>
+	private static short StepCountdown(Es1Mech mech, Es1SimGlobals globals) {
 		var block = mech.Behaviour;
 		short countdown = block.ScratchInt16(CountdownOffset);
 		globals.Clock.CountdownTimerTick(ref countdown);
 		block.SetScratchInt16(CountdownOffset, countdown);
-		if (countdown != 0) {
-			return false;
-		}
-
-		block.SetScratchInt16(CountdownOffset, LookInterval);
-		return true;
+		return countdown;
 	}
 
 	/// <summary>

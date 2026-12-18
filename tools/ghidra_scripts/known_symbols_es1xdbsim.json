@@ -1163,12 +1163,42 @@
       }
     },
     {
+      "address": "0000f240",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Ai_TargetStateTier",
+      "description": "The code of ES1DBSIM's Ai_TargetStateTier (0000d880), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/ai-squadmates.md#the-expansions-orders; es2_naming.py diff ES1XDBSIM ES1DBSIM 0f240:0d880",
+      "verified": {
+        "bytes": "0000f240+103",
+        "sha1": "e6713b686b40",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000f6a8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Ai_IsTargetable",
+      "description": "(machine, mask, candidate) in stack order, callee-cleaned: ES1DBSIM's Ai_IsTargetable (0000dce8) with one more refusal after the class test: 0 for a candidate whose class +0x162 is 2, a flyer, with its +0x9f (disarmed) or +0x9e (immobilized) set; the test's +0x93 term repeats the destroyed test before it. Its order-target test calls Group_OrderTargetObject (0001f3d0).",
+      "source": "Herculan/docs/es1/simulation/sim-object-base.md#the-expansions-acquisition; es2_naming.py diff ES1XDBSIM ES1DBSIM 0f6a8:0dce8",
+      "verified": {
+        "bytes": "0000f6a8+348",
+        "sha1": "3733fad74d6f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0000f804",
       "binary": "ES1XDBSIM",
       "type": "function",
       "confidence": "high",
       "name": "Ai_SelectTarget",
-      "description": "(machine, cone, mask) in stack order: ES1DBSIM's Ai_SelectTarget (0000ddf4) with a cone argument and a tier bar. The bar starts at (the machine's group +4 != 8), 1 unless the group is patrolling, where the base game's starts at 0. With mask 0x20 clear and the cone not 0, a candidate whose |Math_HeadingToward(machine +0x20, candidate +0x20) - machine +0xa| (-0x8000 taken as 0x7fff) is above the cone is passed over, after the tier tests and before the score. Calls 0000f6a8 and 0001f46c where the base game's calls Ai_IsTargetable and Group_IsOrderTarget; weight tables at 00098190, 00098198, 000981a0, 000981a8; the list at 000c3efa, its count 000c3f00.",
+      "description": "(machine, cone, mask) in stack order: ES1DBSIM's Ai_SelectTarget (0000ddf4) with a cone argument and a tier bar. The bar starts at (the machine's group +4 != 8), 1 unless the group is patrolling, where the base game's starts at 0. With mask 0x20 clear and the cone not 0, a candidate whose |Math_HeadingToward(machine +0x20, candidate +0x20) - machine +0xa| (-0x8000 taken as 0x7fff) is above the cone is passed over, after the tier tests and before the score. Calls the expansion's Ai_IsTargetable (0000f6a8), which also refuses a disarmed or immobilized flyer, and Group_IsOrderTarget (0001f46c); weight tables at 00098190, 00098198, 000981a0, 000981a8; the list at 000c3efa, its count 000c3f00.",
       "source": "Herculan/docs/es1/simulation/sim-object-base.md#the-expansions-acquisition; es2_naming.py diff ES1DBSIM 0000ddf4 ES1XDBSIM 0000f804",
       "verified": {
         "bytes": "0000f804+1118",
@@ -1286,6 +1316,36 @@
       }
     },
     {
+      "address": "00017f6c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_AiEngageOrderedTarget",
+      "description": "The code of ES1DBSIM's Mech_AiEngageOrderedTarget (00015edc), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/ai-squadmates.md#the-expansions-orders; es2_naming.py diff ES1XDBSIM ES1DBSIM 17f6c:15edc",
+      "verified": {
+        "bytes": "00017f6c+161",
+        "sha1": "519e0520f495",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001826c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Ai_UpdateWeaponsFree",
+      "description": "The code of ES1DBSIM's Ai_UpdateWeaponsFree (000161dc), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/mech-ai.md#the-expansions-guarding; es2_naming.py diff ES1XDBSIM ES1DBSIM 1826c:161dc",
+      "verified": {
+        "bytes": "0001826c+107",
+        "sha1": "7763404e337f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00018324",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -1293,6 +1353,36 @@
       "name": "Ai_ClearSquadEngageOrder",
       "description": "(machine), callee-cleaned: sets the squad verb +0x1d2 to 0 when it is 4, whatever the order's target. The code of ES1DBSIM's Ai_ClearSquadEngageOrder (00016294), relocated operands aside.",
       "source": "Herculan/docs/es1/simulation/mech-ai.md#the-combat-states; ES1DBSIM decompile at 00016294"
+    },
+    {
+      "address": "00018344",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Ai_ShouldAbandonTarget",
+      "description": "The code of ES1DBSIM's Ai_ShouldAbandonTarget (000162b4), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/mech-ai.md#the-expansions-guarding; es2_naming.py diff ES1XDBSIM ES1DBSIM 18344:162b4",
+      "verified": {
+        "bytes": "00018344+211",
+        "sha1": "b14a11ae8e22",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000187a8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_BehaviourAttackBaseThink",
+      "description": "(machine), callee-cleaned, the think of attacking base: ES1DBSIM's Mech_BehaviourAttackBaseThink (00016718) reading the target's structure type word at +0x42, the expansion's record's place for the base record's +0x34.",
+      "source": "Herculan/docs/es1/formats/bases-dat.md#the-expansions-copy; es2_naming.py diff ES1XDBSIM ES1DBSIM 187a8:16718",
+      "verified": {
+        "bytes": "000187a8+307",
+        "sha1": "76b969c06614",
+        "scope": "body",
+        "via": "decompile"
+      }
     },
     {
       "address": "000188dc",
@@ -1310,6 +1400,171 @@
       }
     },
     {
+      "address": "00018ae0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_AiFleeCheck",
+      "description": "(machine), callee-cleaned: ES1DBSIM's Mech_AiFleeCheck (00016a74) reading the target's structure type word at +0x42, the expansion's record's place for the base record's +0x34.",
+      "source": "Herculan/docs/es1/formats/bases-dat.md#the-expansions-copy; es2_naming.py diff ES1XDBSIM ES1DBSIM 18ae0:16a74",
+      "verified": {
+        "bytes": "00018ae0+640",
+        "sha1": "f977685f308a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00018d60",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_AiSelectAimComponent",
+      "description": "The code of ES1DBSIM's Mech_AiSelectAimComponent (00016cf4), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/mech-ai.md#the-expansions-guarding; es2_naming.py diff ES1XDBSIM ES1DBSIM 18d60:16cf4",
+      "verified": {
+        "bytes": "00018d60+272",
+        "sha1": "ff6d7c7d9267",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00018e70",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_AiCombatReassess",
+      "description": "(machine), callee-cleaned: ES1DBSIM's Mech_AiCombatReassess (00016e04) with the expansion's Ai_SelectTarget (0000f804) and the cone 0 in both its calls.",
+      "source": "Herculan/docs/es1/simulation/mech-ai.md#the-expansions-guarding; es2_naming.py diff ES1XDBSIM ES1DBSIM 18e70:16e04",
+      "verified": {
+        "bytes": "00018e70+826",
+        "sha1": "cc48d9d83061",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000194e8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Ai_NavigationStep",
+      "description": "The code of ES1DBSIM's Ai_NavigationStep (00017478), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/mech-ai.md#the-expansions-guarding; es2_naming.py diff ES1XDBSIM ES1DBSIM 194e8:17478",
+      "verified": {
+        "bytes": "000194e8+82",
+        "sha1": "8bcc32ae2db7",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001955c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_BehaviourSearchDestroyThink",
+      "description": "(machine), callee-cleaned, the think of search destroy: ES1DBSIM's Mech_BehaviourSearchDestroyThink (000174ec) whose return for a machine that is not its group's first member is skipped while +0xb0 (fire at will) is set, and whose Ai_SelectTarget calls are the expansion's (0000f804) with the cone 0. Starts with Ai_NavigationStep (000194e8).",
+      "source": "Herculan/docs/es1/simulation/mech-ai.md#the-expansions-guarding; es2_naming.py diff ES1XDBSIM ES1DBSIM 1955c:174ec",
+      "verified": {
+        "bytes": "0001955c+473",
+        "sha1": "bbff56b8dfcf",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00019738",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_BehaviourPatrolThink",
+      "description": "(machine), callee-cleaned, the think of patrolling: ES1DBSIM's Mech_BehaviourPatrolThink (000176bc) whose return for a machine that is not its group's first member with squad verb 0 is skipped while +0xb0 (fire at will) is set, and whose Ai_SelectTarget calls are the expansion's (0000f804) with the cone 0.",
+      "source": "Herculan/docs/es1/simulation/mech-ai.md#the-expansions-guarding; es2_naming.py diff ES1XDBSIM ES1DBSIM 19738:176bc",
+      "verified": {
+        "bytes": "00019738+497",
+        "sha1": "a1caed4ab729",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001992c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_BehaviourTravelThink",
+      "description": "(machine), callee-cleaned, the think of travelling and bulldog travel: ES1DBSIM's Mech_BehaviourTravelThink (000178a4) with the expansion's Ai_SelectTarget (0000f804)(machine, 0, 0).",
+      "source": "Herculan/docs/es1/simulation/mech-ai.md#the-expansions-guarding; es2_naming.py diff ES1XDBSIM ES1DBSIM 1992c:178a4",
+      "verified": {
+        "bytes": "0001992c+254",
+        "sha1": "35a23a489234",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00019a2c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_AiGoalPosition",
+      "description": "(machine), callee-cleaned: ES1DBSIM's Mech_AiGoalPosition (000179a0) whose verb 6 answers +0x1e0's +0x20 when +0x1e0 is not 0 and +0x1d4 otherwise.",
+      "source": "Herculan/docs/es1/simulation/ai-squadmates.md#the-expansions-orders; es2_naming.py diff ES1XDBSIM ES1DBSIM 19a2c:179a0",
+      "verified": {
+        "bytes": "00019a2c+117",
+        "sha1": "53aec76dee46",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00019c9c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Ai_BeginSkirtIfBlocked",
+      "description": "The code of ES1DBSIM's Ai_BeginSkirtIfBlocked (00017bf8), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/mech-ai.md#the-expansions-guarding; es2_naming.py diff ES1XDBSIM ES1DBSIM 19c9c:17bf8",
+      "verified": {
+        "bytes": "00019c9c+140",
+        "sha1": "4d477876a387",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00019d28",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_BehaviourDriveOffThink",
+      "description": "(machine), callee-cleaned, the think of driving off en: ES1DBSIM's Mech_BehaviourDriveOffThink (00017c84) without its hand-off to the face-off think: the ground range from the post to the machine is taken and dropped. Calls Mech_AiGoalPosition (00019a2c), Ai_BeginSkirtIfBlocked (00019c9c) and Ai_ShouldAbandonTarget (00018344).",
+      "source": "Herculan/docs/es1/simulation/mech-ai.md#the-expansions-guarding; es2_naming.py diff ES1XDBSIM ES1DBSIM 19d28:17c84",
+      "verified": {
+        "bytes": "00019d28+524",
+        "sha1": "453437751fbd",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00019f34",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_BehaviourGuardThink",
+      "description": "(machine), callee-cleaned, the think of guarding: post = Mech_AiGoalPosition (00019a2c), the target released. With p clear when the group's first member is PlayerMech and +0x1d2 is 0, and set otherwise, the int16 countdown +0x55 (handle +0x54) is stepped by Math_CountdownTimerTick only when p or +0xb0 is set, and reaching 0 runs ES1DBSIM's Mech_BehaviourGuardThink (00017ed4) look: +0x1dc under verb 4, else the countdown 10000 and the g_MechPool score through Ai_IsTargetable (0000f6a8). With no target, p clear runs Ai_KeepFormation (0001b78c), Ai_UpdateWeaponsFree (0001826c) and Mech_CenterTorsoTick(machine, 0) and returns 0; p set takes the base game's ring step about the post. It calls no Ai_NavigationStep. A target installs fleeing or driving off en as the base game's does. Returns 0.",
+      "source": "Herculan/docs/es1/simulation/mech-ai.md#the-expansions-guarding; es2_naming.py diff ES1XDBSIM ES1DBSIM 19f34:17ed4",
+      "verified": {
+        "bytes": "00019f34+998",
+        "sha1": "76b0e01b7ecf",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0001a31c",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -1320,6 +1575,21 @@
       "verified": {
         "bytes": "0001a31c+157",
         "sha1": "3a54350e2404",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001a3d4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_BehaviourRamThink",
+      "description": "(machine), callee-cleaned, the think of ramming: ES1DBSIM's Mech_BehaviourRamThink (00018320) with the expansion's Ai_SelectTarget (0000f804)(machine, 0, 6) and its Mech_BehaviourRamTick (0001a31c).",
+      "source": "Herculan/docs/es1/simulation/mech-ai.md#the-expansions-guarding; es2_naming.py diff ES1XDBSIM ES1DBSIM 1a3d4:18320",
+      "verified": {
+        "bytes": "0001a3d4+509",
+        "sha1": "59391955a779",
         "scope": "body",
         "via": "decompile"
       }
@@ -1350,6 +1620,21 @@
       "name": "Ai_AimAndFire",
       "description": "(machine, target, aspect), callee-cleaned, the target 0 meaning +0x15e: a target of class (+0x162) 0 goes to Ai_AimAndFireAtMech (0001a864); any other is shot through Ai_FireAtPoint (0001b1dc) at its position plus the offset triple its slot +0x34 fills. The code of ES1DBSIM's Ai_AimAndFire (00018894), relocated operands aside.",
       "source": "Herculan/docs/es1/simulation/ai-weapons.md; ES1DBSIM decompile at 00018894"
+    },
+    {
+      "address": "0001a9f4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_AiSelectBehaviour",
+      "description": "The code of ES1DBSIM's Mech_AiSelectBehaviour (0001892c), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/ai-squadmates.md#the-expansions-orders; es2_naming.py diff ES1XDBSIM ES1DBSIM 1a9f4:1892c",
+      "verified": {
+        "bytes": "0001a9f4+195",
+        "sha1": "9cbdc41453e8",
+        "scope": "body",
+        "via": "decompile"
+      }
     },
     {
       "address": "0001ac40",
@@ -1392,6 +1677,51 @@
       "verified": {
         "bytes": "0001b1dc+513",
         "sha1": "208160d4a88f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001b418",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_AiOnTakingFire",
+      "description": "(machine, damage, attacker), callee-cleaned, the HERC's slot +0x54: ES1DBSIM's Mech_AiOnTakingFire (00019338) that also does nothing past the complaint for an attacker with +0x9f, +0x9e or +0x93 set; whose holding-a-place arm sets +0x1d2 = 4 and +0x1dc = 0 only when the leader's +0x9d is set and +0x1d2 is 0; and whose Ai_SelectTarget is the expansion's (0000f804)(machine, 0, 0).",
+      "source": "Herculan/docs/es1/simulation/ai-squadmates.md#the-expansions-orders; es2_naming.py diff ES1XDBSIM ES1DBSIM 1b418:19338",
+      "verified": {
+        "bytes": "0001b418+658",
+        "sha1": "a3896cf22021",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001b6ac",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Ai_DriveToPoint",
+      "description": "The code of ES1DBSIM's Ai_DriveToPoint (00019580), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/mech-ai.md#the-expansions-guarding; es2_naming.py diff ES1XDBSIM ES1DBSIM 1b6ac:19580",
+      "verified": {
+        "bytes": "0001b6ac+132",
+        "sha1": "1691f014417c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001b78c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Ai_KeepFormation",
+      "description": "The code of ES1DBSIM's Ai_KeepFormation (00019660), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/mech-ai.md#the-expansions-guarding; es2_naming.py diff ES1XDBSIM ES1DBSIM 1b78c:19660",
+      "verified": {
+        "bytes": "0001b78c+497",
+        "sha1": "997642ea2c69",
         "scope": "body",
         "via": "decompile"
       }
@@ -1452,6 +1782,36 @@
       "verified": {
         "bytes": "0001c010+91",
         "sha1": "b369c38f4f4e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001c328",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Ai_PostSquadMessage",
+      "description": "The code of ES1DBSIM's Ai_PostSquadMessage (0001a188), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/ai-squadmates.md#the-expansions-orders; es2_naming.py diff ES1XDBSIM ES1DBSIM 1c328:1a188",
+      "verified": {
+        "bytes": "0001c328+65",
+        "sha1": "b1e8c2db6b6a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001c36c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_ReceiveSquadOrder",
+      "description": "(machine, reply so far, order) in stack order, callee-cleaned (RET 0xc), the HERC's slot +0x2c: ES1DBSIM's Mech_ReceiveSquadOrder (0001a1cc) with ES2's verbs 5, 8 and 0xc. Verb 5, past the out-of-action refusal, sets +0xb0 (fire at will); a committed machine answers 0x20, taken; any other calls Ai_SelectTarget (0000f804)(machine, 0, 1) and is taken with 0x1c, found or not: a find, in a group whose +4 is 6 with Group_OrderTargetObject (0001f3d0) under 100000 from the machine by Math_DistanceBetweenPoints, runs Mech_AiSelectBehaviour (0001a9f4) with +0x1d2 untouched, and otherwise sets +0x1d2 = 0 and runs Mech_AiEngageOrderedTarget (00017f6c). Verb 8 clears +0xb0 and is always taken with 0xc: committed, Mech_AiSelectBehaviour then +0x1d2 = 0; otherwise no target call; +0x217 = 0. Verb 0xc's already-guarding test (0x20 with +0x1d2 at 6) holds when +0x1e0 and the order's subject +0x12 are both set and equal, or neither is set and Math_DistanceBetweenPoints2D from the order's point +6 to +0x1d4 is at most 999, and fails with one set; it stores the subject in +0x1e0 after the point, taken or not. Verb 1's Ai_SelectTarget is the expansion's with the cone 0. The reply goes through Ai_PostSquadMessage (0001c328).",
+      "source": "Herculan/docs/es1/simulation/ai-squadmates.md#the-expansions-orders; es2_naming.py diff ES1XDBSIM ES1DBSIM 1c36c:1a1cc",
+      "verified": {
+        "bytes": "0001c36c+2559",
+        "sha1": "49bdf6f3ac34",
         "scope": "body",
         "via": "decompile"
       }
@@ -1698,6 +2058,36 @@
       "verified": {
         "bytes": "0001f1f8+472",
         "sha1": "2c931eb3e34d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001f3d0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Group_OrderTargetObject",
+      "description": "The code of ES1DBSIM's Group_OrderTargetObject (0001cda0), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/ai-squadmates.md#the-expansions-orders; es2_naming.py diff ES1XDBSIM ES1DBSIM 1f3d0:1cda0",
+      "verified": {
+        "bytes": "0001f3d0+62",
+        "sha1": "f28a369fad57",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001f46c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Group_IsOrderTarget",
+      "description": "The code of ES1DBSIM's Group_IsOrderTarget (0001ce3c), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/sim-object-base.md#the-expansions-acquisition; es2_naming.py diff ES1XDBSIM ES1DBSIM 1f46c:1ce3c",
+      "verified": {
+        "bytes": "0001f46c+87",
+        "sha1": "c05dea2c7298",
         "scope": "body",
         "via": "decompile"
       }

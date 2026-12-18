@@ -203,6 +203,14 @@ public sealed class Es1Mech : IEs1SimObject {
 	/// </summary>
 	public bool IgnorePlayerSelection { get; set; }
 
+	/// <summary>
+	/// <c>+0xb0</c>, the expansion's fire at will (docs/es1/simulation/ai-squadmates.md#the-expansions-orders): set by the
+	/// squad order's verb 5 and cleared by its verb 8 (<see cref="Ai.Es1SquadOrders"/>), and read by <c>patrolling</c>,
+	/// <c>search destroy</c> and <c>guarding</c> (<see cref="Ai.Es1NavigationStates"/>). The base game's HERC has no such
+	/// field, so it stays clear there.
+	/// </summary>
+	public bool FiringAtWill { get; set; }
+
 	/// <summary><c>+0x1e4</c>, the squad order's abandon threshold, written with <see cref="SquadTarget"/> (<see cref="Ai.Es1SquadOrders"/>).</summary>
 	public short SquadThreshold { get; set; }
 
@@ -621,20 +629,24 @@ public sealed class Es1Mech : IEs1SimObject {
 	public IEs1SimObject? SquadTarget { get; set; }
 
 	/// <summary>
-	/// <c>+0x1e0</c>, the squad order's second object, which <see cref="AiGoalPosition"/> reads for verb 3. Nothing here
-	/// writes it, so it holds null: <c>Mech_ReceiveSquadOrder</c> does not write it (ES2's verb <c>0xc</c> stores its subject
-	/// there), and what else might is docs/es1/simulation/ai-squadmates.md#open.
+	/// <c>+0x1e0</c>, the squad order's second object, which <see cref="AiGoalPosition"/> reads for verb 3, and the
+	/// expansion's for verb 6. The base game's <c>Mech_ReceiveSquadOrder</c> does not write it, so there it holds null, and
+	/// what else might is docs/es1/simulation/ai-squadmates.md#open; the expansion's verb <c>0xc</c> stores the order's
+	/// subject there (<see cref="Ai.Es1SquadOrders"/>).
 	/// </summary>
 	public IEs1SimObject? SquadSecondObject { get; set; }
 
 	/// <summary>
 	/// <c>Mech_AiGoalPosition</c> (<c>000179a0</c>): the position the machine holds, by <see cref="SquadVerb"/>: 6, the
 	/// order's point; 3, the second object's position; 5, the target's; otherwise its group's
-	/// <see cref="Es1MissionGroup.OrderTargetPosition"/> (docs/es1/simulation/mech-ai.md#navigation). Retail tests no
-	/// pointer; where it would read through a null one, null here: an engine guard.
+	/// <see cref="Es1MissionGroup.OrderTargetPosition"/> (docs/es1/simulation/mech-ai.md#navigation). The expansion's
+	/// (<c>ES1XDBSIM 00019a2c</c>) takes for verb 6 the second object's position when it has one
+	/// (docs/es1/simulation/ai-squadmates.md#the-expansions-orders). Retail tests no pointer; where it would read through a
+	/// null one, null here: an engine guard.
 	/// </summary>
-	public Vec3i? AiGoalPosition() => SquadVerb switch {
-		6 => SquadPoint,
+	/// <param name="build">The build, which tells the expansion's verb 6.</param>
+	public Vec3i? AiGoalPosition(Install.Es1Build build) => SquadVerb switch {
+		6 => build.IsExpansion && SquadSecondObject is { } guarded ? guarded.Position : SquadPoint,
 		3 => SquadSecondObject?.Position,
 		5 => SquadTarget?.Position,
 		_ => Group?.OrderTargetPosition(),

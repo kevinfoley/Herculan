@@ -224,9 +224,7 @@ public static class Es1FlyerAi {
 
 	/// <summary>The thinks' <c>Ai_SelectTarget</c>: the base game's, or the expansion's with the cone 0.</summary>
 	private static IEs1SimObject? Sweep(Es1Flyer flyer, short mask, Es1SimGlobals globals) =>
-		globals.Build.IsExpansion
-			? Es1Targets.SelectTargetExpansion(flyer, 0, mask, globals)
-			: Es1Targets.SelectTarget(flyer, mask, globals);
+		Es1Targets.SelectTarget(flyer, mask, globals);
 
 	/// <summary><c>Flyer_BehaviourScoutThink</c> (<c>0001c2d8</c>), <c>scouting</c>: <see cref="FollowStep"/>; answers 0.</summary>
 	public static short ScoutThink(Es1Flyer flyer, Es1SimGlobals globals) {

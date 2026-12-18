@@ -60,6 +60,9 @@ public static class Es1TakingFire {
 	/// <see cref="Es1StateChoice.SelectBehaviour"/>, and a find setting <see cref="Es1Mech.TargetHandedOver"/> and running
 	/// <see cref="Es1CombatReassess.EnterCombat"/>.</item>
 	/// </list>
+	/// The expansion's (<c>ES1XDBSIM 0001b418</c>, docs/es1/simulation/ai-squadmates.md#the-expansions-orders) also does
+	/// nothing past the complaint for an attacker disarmed, immobilized or destroyed, and its holding place sets the
+	/// standing order only where there is none.
 	/// </summary>
 	/// <param name="mech">The machine hit.</param>
 	/// <param name="damage">The damage dealt.</param>
@@ -74,7 +77,9 @@ public static class Es1TakingFire {
 		}
 
 		// Retail reads both groups unchecked; with either missing nothing more is done here, an engine guard.
-		if (attacker.Group is not { } attackerGroup || mech.Group is not { } group || attackerGroup.Side == group.Side) {
+		bool expansion = globals.Build.IsExpansion;
+		if (attacker.Group is not { } attackerGroup || mech.Group is not { } group || attackerGroup.Side == group.Side
+				|| (expansion && (attacker.Disarmed || attacker.Immobilized || attacker.Destroyed))) {
 			return;
 		}
 
@@ -107,7 +112,7 @@ public static class Es1TakingFire {
 		}
 
 		if (Es1SquadOrders.Flag(mech, 2)) {
-			if (playerLed) {
+			if (playerLed && (!expansion || mech.SquadVerb == 0)) {
 				mech.SquadVerb = Es1NavigationStates.EngageSquadVerb;
 				mech.SquadTarget = null;
 			}

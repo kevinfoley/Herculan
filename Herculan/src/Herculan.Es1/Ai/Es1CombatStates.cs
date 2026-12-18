@@ -442,10 +442,11 @@ public static class Es1CombatStates {
 	/// <i>t</i>; else it walks at <i>p</i> at full speed while <i>p</i> is within <c>0x2000</c> of the nose and backs steering
 	/// at <i>p</i> otherwise. <see cref="Es1Mech.Fear"/> = <see cref="DriveOffFear"/>; <c>Ai_AimAndFire</c> with the aspect
 	/// built by hand; when <see cref="Es1Targets.ShouldAbandonTarget"/> answers or the machine is out of action, the squad
-	/// order's target <c>+0x1dc</c> cleared and 1.
+	/// order's target <c>+0x1dc</c> cleared and 1. The expansion's (<c>ES1XDBSIM 00019d28</c>,
+	/// docs/es1/simulation/mech-ai.md#the-expansions-guarding) never answers <see cref="FaceOffThink"/>.
 	/// </summary>
 	public static short DriveOffThink(Es1Mech mech, Es1SimGlobals globals) {
-		var post = mech.AiGoalPosition();
+		var post = mech.AiGoalPosition(globals.Build);
 		if (mech.Target is not { } target) {
 			return 1;
 		}
@@ -468,7 +469,7 @@ public static class Es1CombatStates {
 		short errorToPoint = (short)(Es1MissionGroup.HeadingToward(mech.Position, point) - mech.Heading);
 		short errorToTarget = (short)(Es1MissionGroup.HeadingToward(mech.Position, target.Position) - mech.Heading);
 		short difference = (short)(errorToPoint - errorToTarget);
-		if (toTarget <= reach && ((uint)(difference + 0x1000) > 0x1fff || toTarget <= toMachine)) {
+		if (!globals.Build.IsExpansion && toTarget <= reach && ((uint)(difference + 0x1000) > 0x1fff || toTarget <= toMachine)) {
 			return FaceOffThink(mech, globals);
 		}
 

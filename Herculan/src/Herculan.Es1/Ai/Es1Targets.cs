@@ -43,7 +43,9 @@ public static class Es1Targets {
 	/// <see cref="OtherClassOnly"/> its class differs from the machine's; then it is refused when the machine's group's first
 	/// member is the player's machine, header word 3 is <see cref="DataLinkSelector"/>, the candidate is the group's order
 	/// object and that member's <c>+0x9a</c> is clear; or when the machine's <c>+0x94</c> is set and the candidate is the
-	/// cockpit's selection (<c>CockpitViewInstance</c> <c>+0x20c</c>). The machine is a HERC, a flyer
+	/// cockpit's selection (<c>CockpitViewInstance</c> <c>+0x20c</c>). The expansion's (<c>ES1XDBSIM 0000f6a8</c>) also
+	/// refuses a flyer that is disarmed or immobilized, after the class test
+	/// (docs/es1/simulation/sim-object-base.md#the-expansions-acquisition). The machine is a HERC, a flyer
 	/// (docs/es1/simulation/flyers.md#the-thinks) or a gun tower (docs/es1/simulation/structures.md#the-gun-tower--base_armedthinktick-00003364).
 	/// </summary>
 	/// <param name="machine">The machine choosing.</param>
@@ -59,6 +61,11 @@ public static class Es1Targets {
 		if (candidateGroup.Side == group.Side || candidate.Destroyed || candidate.Collapsed
 				|| !Es1SensorModel.KnowsObject(machine, candidate)
 				|| ((mask & OtherClassOnly) != 0 && candidate.TargetClass == machine.TargetClass)) {
+			return false;
+		}
+
+		if (globals.Build.IsExpansion && candidate.TargetClass == Es1Flyer.FlyerClass
+				&& (candidate.Disarmed || candidate.Immobilized)) {
 			return false;
 		}
 
@@ -95,20 +102,22 @@ public static class Es1Targets {
 	/// machine takes and the class weight; and divided by one more than its holders other than this machine, unless
 	/// <see cref="NoCrowding"/>. A higher score or a higher tier makes it the best. Every product is ES1's rounding Q10, cut to
 	/// 16 bits. The machine is a HERC, or a flyer or gun tower, whose slot <c>+0x50</c> is the base's and draws nothing from the
-	/// generator.
+	/// generator. On an expansion install it is <see cref="SelectTargetExpansion"/> with the cone 0, which every caller of
+	/// the expansion's but the landing craft passes.
 	/// </summary>
 	/// <param name="machine">The machine choosing.</param>
 	/// <param name="mask">The selection mask, as for <see cref="IsTargetable"/>.</param>
 	/// <param name="globals">The simulation's globals.</param>
 	public static IEs1SimObject? SelectTarget(IEs1SimObject machine, short mask, Es1SimGlobals globals) =>
-		Select(machine, mask, 0, 0, globals);
+		globals.Build.IsExpansion ? SelectTargetExpansion(machine, 0, mask, globals) : Select(machine, mask, 0, 0, globals);
 
 	/// <summary>
 	/// The expansion's <c>Ai_SelectTarget</c> (<c>ES1XDBSIM 0000f804</c>), (machine, cone, mask)
-	/// (docs/es1/simulation/sim-object-base.md#the-expansions-acquisition): <see cref="SelectTarget"/> with two changes. A
+	/// (docs/es1/simulation/sim-object-base.md#the-expansions-acquisition): the base game's with two changes. A
 	/// candidate whose |bearing error| is above a <paramref name="cone"/> that is not 0 is passed over, unless the mask has
 	/// <see cref="IgnoreBearing"/>; and the best tier starts at 1, not 0, unless the machine's group's order is
-	/// <see cref="Es1MissionGroup.SquadPatrolOrder"/>. Its <c>Ai_IsTargetable</c> (<c>0000f6a8</c>) is the base game's here.
+	/// <see cref="Es1MissionGroup.SquadPatrolOrder"/>. Its <c>Ai_IsTargetable</c> is <see cref="IsTargetable"/>, which
+	/// tells the build itself.
 	/// </summary>
 	/// <param name="machine">The machine choosing.</param>
 	/// <param name="cone">The bearing either side of the machine's heading a candidate must lie within; 0 for any bearing.</param>

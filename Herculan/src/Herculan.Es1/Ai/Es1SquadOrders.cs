@@ -4,7 +4,8 @@ using Herculan.Es1.Sim;
 namespace Herculan.Es1.Ai;
 
 /// <summary>
-/// A HERC's slot <c>+0x2c</c>, the squad order's receiver <c>Mech_ReceiveSquadOrder</c> (<c>ES1DBSIM 0001a1cc</c>), and the
+/// A HERC's slot <c>+0x2c</c>, the squad order's receiver <c>Mech_ReceiveSquadOrder</c> (<c>ES1DBSIM 0001a1cc</c>, the
+/// expansion's <c>ES1XDBSIM 0001c36c</c>, which differs in verbs 5, 8 and <c>0xc</c>), and the
 /// install it runs for an ordered target, <c>Mech_AiEngageOrderedTarget</c> (<c>00015edc</c>)
 /// (docs/es1/simulation/ai-squadmates.md#receiving-a-squad-order--mech_receivesquadorder-0001a1cc,
 /// docs/es1/simulation/mech-ai.md#targets-and-orders).
@@ -255,18 +256,26 @@ public static class Es1SquadOrders {
 		return (id, true);
 	}
 
+	/// <summary>The range of its group's order object within which the expansion's verb 5, in a group whose order is <see cref="GuardOrder"/>, keeps the machine on its post.</summary>
+	public const int GuardHoldRange = 100000;
+
 	/// <summary>
 	/// Verb 5: <see cref="Es1Mech.IgnorePlayerSelection"/> cleared first; refused <see cref="OutOfActionReply"/> out of
 	/// action; a committed machine takes it with <see cref="AlreadyCoveredReply"/> and nothing more. Otherwise
 	/// <see cref="Es1Targets.SelectTarget"/> with mask 1: nothing refuses <see cref="NothingFoundReply"/>; a find, in a group
 	/// whose order is <see cref="GuardOrder"/>, makes the standing order 4 with no target and runs
 	/// <see cref="Es1StateChoice.SelectBehaviour"/>, so the machine stays on its post, and in any other clears the standing
-	/// order and runs <see cref="EngageOrderedTarget"/> on it; taken, <see cref="OpeningFireReply"/>.
+	/// order and runs <see cref="EngageOrderedTarget"/> on it; taken, <see cref="OpeningFireReply"/>. The expansion's is
+	/// <see cref="FireAtWillExpansion"/> past the out-of-action test.
 	/// </summary>
 	private static (short, bool) FireAtWill(Es1Mech mech, Es1SimGlobals globals) {
 		mech.IgnorePlayerSelection = false;
 		if (mech.OutOfAction) {
 			return (OutOfActionReply, false);
+		}
+
+		if (globals.Build.IsExpansion) {
+			return FireAtWillExpansion(mech, globals);
 		}
 
 		if (Flag(mech, 1)) {
@@ -291,20 +300,51 @@ public static class Es1SquadOrders {
 	}
 
 	/// <summary>
+	/// The expansion's verb 5 (<c>ES1XDBSIM 0001c36c</c>) past the out-of-action test
+	/// (docs/es1/simulation/ai-squadmates.md#the-expansions-orders): a committed machine takes it with
+	/// <see cref="AlreadyCoveredReply"/>; any other takes <see cref="Es1Targets.SelectTarget"/> with mask 1, and a find, in a
+	/// group whose order is <see cref="GuardOrder"/> with its order object within <see cref="GuardHoldRange"/>
+	/// (<c>Math_DistanceBetweenPoints</c>), runs <see cref="Es1StateChoice.SelectBehaviour"/> with the standing order as it
+	/// is, and otherwise clears the standing order and runs <see cref="EngageOrderedTarget"/> on it; taken, found or not,
+	/// with <see cref="OpeningFireReply"/>. Either way <see cref="Es1Mech.FiringAtWill"/> is set.
+	/// </summary>
+	private static (short, bool) FireAtWillExpansion(Es1Mech mech, Es1SimGlobals globals) {
+		mech.FiringAtWill = true;
+		if (Flag(mech, 1)) {
+			return (AlreadyCoveredReply, true);
+		}
+
+		if (Es1Targets.SelectTarget(mech, Es1Targets.DesignatedOnly, globals) is { } found) {
+			// Retail reads the group and its order object unchecked; with either missing the machine engages here.
+			if (mech.Group is { Order: GuardOrder } group && group.OrderTargetObject() is { } post
+					&& post.Position.ApproxDistanceTo(mech.Position) < GuardHoldRange) {
+				Es1StateChoice.SelectBehaviour(mech, globals);
+			} else {
+				mech.SquadVerb = 0;
+				EngageOrderedTarget(mech, found, globals);
+			}
+		}
+
+		return (OpeningFireReply, true);
+	}
+
+	/// <summary>
 	/// Verb 8: a committed machine runs <see cref="Es1StateChoice.SelectBehaviour"/>, then clears the standing order, and
 	/// takes it; any other is taken only when <see cref="Es1Targets.SelectTarget"/> with mask 0 finds something, which it
 	/// does not use. The reply is <see cref="HoldingFireReply"/> either way, and <see cref="Es1Mech.DamageInPlayerSquad"/>
-	/// is cleared, taken or not.
+	/// is cleared, taken or not. The expansion's (docs/es1/simulation/ai-squadmates.md#the-expansions-orders) takes it
+	/// always, with no look, and clears <see cref="Es1Mech.FiringAtWill"/>.
 	/// </summary>
 	private static (short, bool) HoldFire(Es1Mech mech, Es1SimGlobals globals) {
 		bool taken = true;
 		if (Flag(mech, 1)) {
 			Es1StateChoice.SelectBehaviour(mech, globals);
 			mech.SquadVerb = 0;
-		} else {
+		} else if (!globals.Build.IsExpansion) {
 			taken = Es1Targets.SelectTarget(mech, 0, globals) != null;
 		}
 
+		mech.FiringAtWill = false;
 		mech.DamageInPlayerSquad = 0;
 		return (HoldingFireReply, taken);
 	}
@@ -340,14 +380,21 @@ public static class Es1SquadOrders {
 	/// standing order is already <see cref="GuardSquadVerb"/> and the order's point lies within
 	/// <see cref="SamePostRange"/> of <see cref="Es1Mech.SquadPoint"/> on the ground plane
 	/// (<c>Math_DistanceBetweenPoints2D</c>); otherwise <c>guarding</c> and the standing order
-	/// <see cref="GuardSquadVerb"/>, <see cref="GuardingReply"/>. Then, taken or not, <see cref="StorePoint"/>.
+	/// <see cref="GuardSquadVerb"/>, <see cref="GuardingReply"/>. Then, taken or not, <see cref="StorePoint"/>. The expansion's
+	/// (docs/es1/simulation/ai-squadmates.md#the-expansions-orders) guards an object as well as a point: the post is the
+	/// same when <see cref="Es1Mech.SquadSecondObject"/> and the order's subject are the same object, or when neither is
+	/// set and the points lie within <see cref="SamePostRange"/>, and never when only one is set; and, taken or not, the
+	/// subject is stored in <see cref="Es1Mech.SquadSecondObject"/> after the point.
 	/// </summary>
 	private static (short, bool) GuardPoint(Es1Mech mech, Es1SquadOrder order, Es1SimGlobals globals) {
+		bool expansion = globals.Build.IsExpansion;
+		bool samePost = !expansion || (mech.SquadSecondObject, order.Subject) is (null, null)
+			? Es1PlayerThink.DistanceBetweenPoints2D(order.Point, mech.SquadPoint) < SamePostRange
+			: mech.SquadSecondObject != null && ReferenceEquals(mech.SquadSecondObject, order.Subject);
 		(short, bool) result;
 		if (mech.OutOfAction) {
 			result = (OutOfActionReply, false);
-		} else if (mech.SquadVerb == GuardSquadVerb
-				&& Es1PlayerThink.DistanceBetweenPoints2D(order.Point, mech.SquadPoint) < SamePostRange) {
+		} else if (mech.SquadVerb == GuardSquadVerb && samePost) {
 			result = (AlreadyCoveredReply, false);
 		} else {
 			mech.Behaviour.SetState(Es1MechBehaviour.States[Es1MechBehaviour.Guarding], globals.DwellJitter);
@@ -356,6 +403,10 @@ public static class Es1SquadOrders {
 		}
 
 		StorePoint(mech, order);
+		if (expansion) {
+			mech.SquadSecondObject = order.Subject;
+		}
+
 		return result;
 	}
 

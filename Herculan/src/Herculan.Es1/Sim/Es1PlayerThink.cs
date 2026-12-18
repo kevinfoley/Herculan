@@ -72,7 +72,7 @@ public static class Es1PlayerThink {
 				TargetArm(mech, group, globals);
 				break;
 			case SelectorGoal:
-				GoalArm(mech);
+				GoalArm(mech, globals);
 				break;
 			case SelectorDataLink:
 				DataLinkArm(mech, group, globals);
@@ -103,8 +103,10 @@ public static class Es1PlayerThink {
 	/// <see cref="Es1Mech.AiGoalPosition"/> by <c>Math_DistanceBetweenPoints2D</c>. With no goal, where retail reads
 	/// through a null pointer, nothing: an engine guard.
 	/// </summary>
-	private static void GoalArm(Es1Mech mech) {
-		if (mech.AiGoalPosition() is { } goal && DistanceBetweenPoints2D(goal, mech.Position) < GoalRange) {
+	/// <param name="mech">The player's machine.</param>
+	/// <param name="globals">The simulation's globals, whose build the goal position takes.</param>
+	private static void GoalArm(Es1Mech mech, Es1SimGlobals globals) {
+		if (mech.AiGoalPosition(globals.Build) is { } goal && DistanceBetweenPoints2D(goal, mech.Position) < GoalRange) {
 			mech.ObjectiveReached = true;
 		}
 	}
