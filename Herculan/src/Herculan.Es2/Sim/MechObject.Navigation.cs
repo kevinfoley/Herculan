@@ -204,9 +204,9 @@ public partial class MechObject {
 	///
 	/// <para>It reduces to the range of the nearest obstruction on each side, both starting at
 	/// <see cref="AvoidanceRange"/> for "nothing there", and turns the closer of the two into a steer
-	/// away from it that grows linearly with how close it is. <b>The speed is only ever cut for the
-	/// player's line of fire</b>: the distance threshold that gates the override is zero for the
-	/// other two sources, so terrain and machines are steered around at unchanged throttle.</para>
+	/// away from it that grows linearly with how close it is, and sends the machine back at reverse top
+	/// speed when the closer side is under a threshold: 3000 for a firing-line reading and 0 for the
+	/// other two sources, which only the backing-out side bias can take below.</para>
 	///
 	/// <para>The two body-space probes are cast against the structures' collision volumes
 	/// (<see cref="HitTests.RaycastShapes"/>), which sees every structure but a standing animated one,
@@ -329,8 +329,9 @@ public partial class MechObject {
 		int steer = (AvoidanceRange - closest) * gain / AvoidanceRange;
 		turn = (short)(turn + (leftIsCloser ? -steer : steer));
 
-		if (firingLine && closest < FiringLineStandoff) {
-			// Walking into the player's shots is the one obstruction that stops a machine.
+		if (closest < (firingLine ? FiringLineStandoff : 0)) {
+			// Below zero only after the side bias above, which runs while the unstick timer does and
+			// LocomotionTick has already asked for reverse top speed; this repeats it.
 			desired = Type.MaxReverse;
 		}
 	}
@@ -742,7 +743,7 @@ public partial class MechObject {
 	/// <summary>Steer gain against terrain and machines.</summary>
 	private const int ObstacleSteerGain = 700;
 
-	/// <summary>Steer gain against the player's line of fire, and the only source that also cuts speed.</summary>
+	/// <summary>Steer gain against the player's line of fire.</summary>
 	private const int FiringLineSteerGain = 1000;
 
 	/// <summary>Range to a firing-line point inside which the machine backs off instead of only steering.</summary>

@@ -132,11 +132,15 @@ steerAway = nearLeft <= nearRight
 closest   = min(nearLeft, nearRight)
 gain      = (source was the firing line) ? 1000 : 700
 turn     += ±((22000 - closest) * gain / 22000)
+if (closest < ((source was the firing line) ? 3000 : 0))
+           desired = typeRec+4                // reverse top speed
 ```
 
 The steer is added to the think function's own, and it grows linearly from nothing at 22000 to the full gain on contact. `0x100` is the axis' stop, so 700 is already well past hard-over: the avoidance overwhelms the navigation whenever an obstruction is inside about a third of the probe length.
 
-**The speed is only ever cut for the player's firing line.** The threshold that gates the speed override is 3000 for a firing-line point and 0 for everything else, so terrain and machines are steered around at unchanged throttle, and only walking into the player's shots makes a squadmate stop — at full reverse.
+**Of the three sources, only the player's firing line changes the speed in play.** The threshold that gates the speed override is 3000 for a firing-line point and 0 for everything else, so walking into the player's shots makes a squadmate stop — at full reverse — and terrain and machines are steered around at unchanged throttle.
+
+A range under 0 comes only from the side bias in the second line: `nearLeft += mech+0x254` with the side at −5000 takes a left figure under 5000 below zero, and the override then fires with no firing-line reading. It writes nothing new. `Mech_MovementTick` sets `+0xae` in the branch that starts the unstick timer, `Mech_LocomotionTick` clears it when the timer expires, and `es2_fieldscan.py` finds no other write to the mech's `+0xae`. While the timer runs with `+0xae` set, `Mech_LocomotionTick` — the one caller `es2_xref.py` finds — has already replaced the desired speed with the reverse top speed before it calls the avoidance.
 
 ### The unstick manoeuvre
 
@@ -227,4 +231,4 @@ Its target handling is the exception among the five: it runs `Ai_SelectDefenceTa
 
 - **Deferred:** descriptor `+0x3c` groups `skirting` and `ramming` with the combat states against the rest of the navigation roster, a stronger distinction than its one reader needs — see [`ai-dispatch.md`](ai-dispatch.md).
 - **Open:** what reaches `Ai_NavigationStepThunk` (`0041d5fc`), which calls `Ai_NavigationStep` and returns. `es2_xref.py` finds no rel32 branch, stored pointer or vtable slot holding its address; the same sweep does find each behaviour think as a stored pointer in `BehaviourSlotBlocks`, and the function before it, `Mech_AiEnterCombat`, ends at `0041d5fb`.
-- **Deferred:** why the firing line is the only source that cuts speed — the distance thresholds for the other two are zero, which reads more like an unfinished tuning pass than a decision.
+- **Deferred:** why the speed override's threshold is zero for terrain and machines, so that only the backing-out side bias ever takes their range under it — which reads more like an unfinished tuning pass than a decision.
