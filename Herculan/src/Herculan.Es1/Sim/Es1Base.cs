@@ -7,12 +7,14 @@ namespace Herculan.Es1.Sim;
 /// <summary>
 /// The table <c>Base_Construct</c> installs by the type (docs/es1/simulation/structures.md#the-classes): the plain
 /// buildings' <c>StructureVtable</c> (<c>00090522</c>), the radar masts' <c>StructureRadarVtable</c> (<c>0009059e</c>) and
-/// the gun tower's <c>StructureArmedVtable</c> (<c>0009061a</c>).
+/// the gun tower's <c>StructureArmedVtable</c> (<c>0009061a</c>); and the expansion's landing craft's table
+/// (<c>ES1XDBSIM 00096f36</c>), the plain one with its own tick (docs/es1/simulation/structures.md#the-expansions-structures).
 /// </summary>
 public enum Es1BaseClass {
 	Plain,
 	Radar,
 	Armed,
+	LandingCraft,
 }
 
 /// <summary>
@@ -46,6 +48,9 @@ public sealed class Es1Base : IEs1SimObject {
 
 	/// <summary>The expansion's BUNKER, which its constructor (<c>ES1XDBSIM 00004320</c>) builds in the plain arm.</summary>
 	public const short BunkerType = 9;
+
+	/// <summary>The expansion's LANDING CRAFT, which its constructor builds as a class of its own.</summary>
+	public const short LandingCraftType = 10;
 
 	private readonly AnimationThread?[] _threads = new AnimationThread?[MaxThreads];
 
@@ -106,6 +111,10 @@ public sealed class Es1Base : IEs1SimObject {
 		}
 
 		Array.Fill(ComponentAlive, true);
+		if (baseClass == Es1BaseClass.LandingCraft) {
+			Stations = [new(), new(), new()];
+		}
+
 		CellCountdown = type.CellInterval;
 		OutOfActionCopy = (record.Word0E, record.Word10);
 	}
@@ -223,8 +232,14 @@ public sealed class Es1Base : IEs1SimObject {
 	/// <inheritdoc/>
 	public short TargetHolders { get; set; }
 
-	/// <summary><c>+0x15e</c>, which no structure function writes: the gun tower keeps its target apart.</summary>
-	public IEs1SimObject? Target => null;
+	/// <summary>
+	/// <c>+0x15e</c>, which only the landing craft's launcher writes, across its launch: the gun tower and the landing craft's
+	/// stations keep their targets apart.
+	/// </summary>
+	public IEs1SimObject? Target { get; private set; }
+
+	/// <summary><c>+0x97</c>, set when <see cref="InstallTarget"/> changes <see cref="Target"/>; no ported code reads a structure's.</summary>
+	public bool TargetChanged { get; private set; }
 
 	/// <summary><c>+0x162</c>, the target class, <see cref="BaseClass"/>.</summary>
 	public short TargetClass => BaseClass;
@@ -291,6 +306,31 @@ public sealed class Es1Base : IEs1SimObject {
 
 	/// <summary><c>+0x1b7</c>, the counter of the gun tower's retarget countdown record <c>+0x1b6</c>.</summary>
 	public short RetargetCountdown;
+
+	/// <summary><c>+0x1c0</c>, the expansion's landing craft's three weapon stations; null for any other class.</summary>
+	public Es1LandingCraftStation[]? Stations { get; }
+
+	/// <summary>
+	/// The holder counts and <see cref="TargetChanged"/> as <c>Es1Mech.InstallTarget</c> keeps them: nothing when
+	/// <paramref name="target"/> is held already; otherwise the old target's holders down by 1, the new one's up by 1.
+	/// </summary>
+	/// <param name="target">The target, or null for none.</param>
+	internal void InstallTarget(IEs1SimObject? target) {
+		if (ReferenceEquals(target, Target)) {
+			return;
+		}
+
+		if (Target != null) {
+			Target.TargetHolders--;
+		}
+
+		Target = target;
+		if (target != null) {
+			target.TargetHolders++;
+		}
+
+		TargetChanged = true;
+	}
 
 	/// <inheritdoc/>
 	/// <remarks><c>TSObj_GetRadiusBaseCopy</c>'s read, the radius of the shape the instance holds.</remarks>
@@ -409,13 +449,16 @@ public sealed class Es1Base : IEs1SimObject {
 	public bool IsWreck => Destroyed && CollapseCount == 0;
 
 	/// <summary>
-	/// Slot <c>+0x1c</c>: <c>Base_ThinkTick</c> for the plain and radar tables, and the gun tower's
-	/// <c>Base_ArmedThinkTick</c> (<c>00003364</c>, <see cref="Es1BaseTower.ArmedThinkTick"/>), which hands a destroyed
-	/// tower's whole tick to <c>Base_ThinkTick</c>.
+	/// Slot <c>+0x1c</c>: <c>Base_ThinkTick</c> for the plain and radar tables, the gun tower's
+	/// <c>Base_ArmedThinkTick</c> (<c>00003364</c>, <see cref="Es1BaseTower.ArmedThinkTick"/>) and the landing craft's
+	/// <c>Base_LandingCraftThinkTick</c> (<c>ES1XDBSIM 00003760</c>, <see cref="Es1BaseLandingCraft.ThinkTick"/>), each of
+	/// which hands a destroyed structure's whole tick to <c>Base_ThinkTick</c>.
 	/// </summary>
 	public void Tick(Es1SimGlobals globals) {
 		if (Class == Es1BaseClass.Armed && !Destroyed) {
 			Es1BaseTower.ArmedThinkTick(this, globals);
+		} else if (Class == Es1BaseClass.LandingCraft && !Destroyed) {
+			Es1BaseLandingCraft.ThinkTick(this, globals);
 		} else {
 			ThinkTick(globals);
 		}
@@ -500,12 +543,16 @@ public sealed class Es1BasePool {
 	/// <summary>The tables the structures are built from; none until a world is spawned.</summary>
 	public Es1BaseTypes? Types { get; set; }
 
+	/// <summary>What the expansion's landing craft fire; null on the base game's build, which has none.</summary>
+	public Es1LandingCraftArmament? LandingCraftArmament { get; set; }
+
 	/// <summary>
 	/// <c>Base_Construct</c> (<c>00003cbc</c>): the type record of the
 	/// record's type; the side's tables, the animated and static ones of side 0 or of the enemy; by the type, plain (0–4
 	/// and 7) from the static table, radar mast (5, 6) or armed (8) from the animated one, its entry <c>+0x02</c>; then
 	/// the structure (<see cref="Es1Base"/>). The expansion's (<c>ES1XDBSIM 00004320</c>) also builds
-	/// <see cref="Es1Base.BunkerType"/> in the plain arm (docs/es1/simulation/structures.md#the-expansions-structures).
+	/// <see cref="Es1Base.BunkerType"/> in the plain arm and <see cref="Es1Base.LandingCraftType"/> as
+	/// <see cref="Es1BaseClass.LandingCraft"/> from the static table (docs/es1/simulation/structures.md#the-expansions-structures).
 	/// Null when the pool is full, where retail's radar arm writes its byte through the null; for a type past the switch,
 	/// which retail builds through a pointer it never sets; and for a type whose shape did not load, which retail asserts
 	/// on: engine guards.
@@ -514,7 +561,7 @@ public sealed class Es1BasePool {
 	/// <param name="record">The structure's script record.</param>
 	/// <param name="globals">The simulation's globals.</param>
 	public Es1Base? Construct(short side, Es1ScriptBase record, Es1SimGlobals globals) {
-		short lastType = globals.Build.IsExpansion ? Es1Base.BunkerType : Es1Base.ArmedType;
+		short lastType = globals.Build.IsExpansion ? Es1Base.LandingCraftType : Es1Base.ArmedType;
 		if (_live.Count >= Capacity || Types?[record.Type] is not { } type || record.Type > lastType) {
 			return null;
 		}
@@ -522,6 +569,7 @@ public sealed class Es1BasePool {
 		var baseClass = record.Type switch {
 			>= Es1Base.FirstRadarType and <= Es1Base.LastRadarType => Es1BaseClass.Radar,
 			Es1Base.ArmedType => Es1BaseClass.Armed,
+			Es1Base.LandingCraftType => Es1BaseClass.LandingCraft,
 			_ => Es1BaseClass.Plain,
 		};
 		if (Types.ShapeFor(type, side) is not { } shape) {

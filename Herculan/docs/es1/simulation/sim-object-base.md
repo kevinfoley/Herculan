@@ -116,6 +116,15 @@ ES2's (`00411fa0`) differs in seven places:
 - a class-1 candidate shooting at the machine takes `W_class`'s class-0 weight, and `W_class` holds 1500, 700, 500 and 500;
 - its Q10 multiplies truncate.
 
+### The expansion's acquisition
+
+**The expansion's `Ai_SelectTarget` (`ES1XDBSIM 0000f804`), (machine, cone, mask), takes ES2's cone limit and a tier bar that starts at 1.** It is the base game's but for two things:
+
+- its tier bar starts at 1, or at 0 when the machine's group's order `+4` is 8, `patrolling`, so with mask bit 0 a candidate the group does not designate and that is disarmed, immobilized or destroyed, tier 0, is passed over unless the group is patrolling;
+- unless mask bit `0x20` is set, a candidate whose *e* is above a cone that is not 0 is passed over, after the tier tests and before the score.
+
+In place of `Ai_IsTargetable` and `Group_IsOrderTarget` it calls the expansion's `0000f6a8` and `0001f46c` ([Open](#open)). The gun tower calls it with (tower, 0, `0x30`) and each of the landing craft's stations with (craft, `0x3000`, `0x10`), off the heading as the station has turned it ([the expansion's structures](structures.md#the-landing-craft--base_landingcraftthinktick-00003760)).
+
 ## Functions
 
 | ES1 | Address | ES2 |
@@ -142,4 +151,5 @@ ES2's (`00411fa0`) differs in seven places:
 - **Open:** what calls `HeapPtr_DtorSimObjectCopy`, to which `es2_xref.py` finds no branch or stored pointer.
 - **Open:** the base class's slots this file does not fill, `+4`–`+0x14`, `+0x1c`–`+0x24`, `+0x44` and `+0x6c`–`+0x70`. In `00091a6a`, the HERC's table and the aircraft's (`00091fea`, whose `SimObject_SetRunIntoFlyerCopy` (`0001af1c`) and `SimObject_MissileLockState_AlwaysFlyerCopy` (`0001af32`) are the same code), `+0x6c` is ES2's `+0x68`, run into, and `+0x70` ES2's `+0x6c`, the missile lock, filled by each file's own copies ([the HERC's table](mech.md#the-hercs-table)).
 - **Open:** what reaches `ObjList_SwapRemove`, `ObjectList_Prev`, `ObjectPairCache_Lookup`, `ObjectPairCache_Invalidate` and the three getters, to which `es2_xref.py` finds no branch or stored pointer; and whether anything writes `000bc420` before `ObjectList_Init` runs: a search of the disassembly for that address as an operand finds no such write, and a write through the list's or the cache's base was not searched for.
+- **Open:** how the expansion's `ES1XDBSIM 0000f6a8` and `0001f46c`, which [its acquisition](#the-expansions-acquisition) calls where the base game's calls `Ai_IsTargetable` and `Group_IsOrderTarget` (`0001ce3c`), differ from those two.
 - **Open:** a positive control in the running game for the done checklist ([when a module is done](../../herculan/plan-es1-support.md#when-a-module-is-done)). Proposed: `BP <CS>:0000db10` fires once for each HERC, aircraft and structure while a mission loads, before the first frame is drawn.

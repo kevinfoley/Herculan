@@ -54,7 +54,8 @@ public static class Es1BaseTower {
 	/// standing tower (<see cref="Es1Base.Tick"/> hands a destroyed one to <c>Base_ThinkTick</c>):
 	/// <list type="number">
 	/// <item>on each expiry of the retarget countdown, <see cref="Es1Base.TowerTarget"/> =
-	/// <see cref="Es1Targets.SelectTarget"/>(tower, <see cref="TargetMask"/>) and the countdown reloaded with
+	/// <see cref="Es1Targets.SelectTarget"/>(tower, <see cref="TargetMask"/>), on the expansion's build
+	/// <see cref="Es1Targets.SelectTargetExpansion"/>(tower, 0, <see cref="TargetMask"/>), and the countdown reloaded with
 	/// <see cref="RetargetInterval"/>;</item>
 	/// <item>the range <i>r</i>, <c>Math_DistanceBetweenPoints</c> from the target to the tower, 0 with none;</item>
 	/// <item>the muzzle flash: while the cell countdown is not 0, on each expiry the cell of sequence <c>+0x2a</c> steps to
@@ -70,7 +71,9 @@ public static class Es1BaseTower {
 	public static void ArmedThinkTick(Es1Base tower, Es1SimGlobals globals) {
 		var clock = globals.Clock;
 		if (clock.CountdownTimerTick(ref tower.RetargetCountdown) == 0) {
-			tower.TowerTarget = Es1Targets.SelectTarget(tower, TargetMask, globals);
+			tower.TowerTarget = globals.Build.IsExpansion
+				? Es1Targets.SelectTargetExpansion(tower, 0, TargetMask, globals)
+				: Es1Targets.SelectTarget(tower, TargetMask, globals);
 			tower.RetargetCountdown = RetargetInterval;
 		}
 

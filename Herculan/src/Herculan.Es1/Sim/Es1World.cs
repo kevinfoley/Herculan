@@ -122,6 +122,11 @@ public sealed class Es1World {
 		// to the live count through Structure_InitPool (docs/es1/formats/script-dat.md#reading).
 		var baseTypes = Es1BaseTypes.Load(content, build.IsExpansion);
 		world.Globals.Structures.Types = baseTypes;
+		// The expansion's Base_LoadResources also reads dat\lc_wpns, which the landing craft fire by.
+		if (build.IsExpansion) {
+			world.Globals.Structures.LandingCraftArmament = Es1LandingCraftArmament.Load(content, weapons.Templates);
+		}
+
 		for (int slot = 0; slot < script.Files.Script.Bases.Length && slot < Es1MissionScript.BaseSlots; slot++) {
 			if (script.Bases.Live[slot]) {
 				baseTypes.LoadShape((sbyte)script.BaseGroupBytes[slot], script.Bases.Types[slot]);

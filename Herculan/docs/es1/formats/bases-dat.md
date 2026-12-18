@@ -96,9 +96,8 @@ Types 0 to 8 keep the base game's values, with `+0x44` 1 on types 5, 6 and 8, th
 | 9 | 7 | 10 | 0 | 5000 | 0 ×7 | 2000 | −1, 256 | 2000 | 1500 | 1 | 0 |
 | 10 | 6 | 9 | 0 | 30000 | 5000, 2000, 5000, 2000, 5000, 2000, 0 | 2000 | 0, 256 | 3500 | 1000 | 1 | 1 |
 
-Their other fields are type 8's. Type 10's maxima match in pattern the core and three launcher and beam pairs of ES2's transport, `BASES.DAT` type `0x22` ([the transport](../../retail/simulation/structure-behaviour.md#the-transport--004045c8)). How the two are built is [the expansion's structures](../simulation/structures.md#the-expansions-structures).
+Their other fields are type 8's. Type 10's maxima match in pattern the core and three launcher and beam pairs of ES2's transport, `BASES.DAT` type `0x22` ([the transport](../../retail/simulation/structure-behaviour.md#the-transport--004045c8)). How the two are built is [the expansion's structures](../simulation/structures.md#the-expansions-structures), and how type 10 fires by `dat\lc_wpns` [the landing craft](../simulation/structures.md#the-landing-craft--base_landingcraftthinktick-00003760).
 
 ## Open
 
 - **Open:** what reads `+0x0a` and `+0x2e`: none of the structure code's functions does ([its Open](../simulation/structures.md#open)).
-- **Unported:** `dat\lc_wpns`, which the expansion's load reads and its type 10 fires by ([the expansion's structures' Open](../simulation/structures.md#open)).

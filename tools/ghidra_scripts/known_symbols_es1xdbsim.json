@@ -38,6 +38,21 @@
       }
     },
     {
+      "address": "00003760",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Base_LandingCraftThinkTick",
+      "description": "(craft), slot +0x1c of the landing craft's table 00096f36; returns 0. Destroyed (+0x93): Base_ThinkTick. Standing: heading +0xa += 0x1555, then for each of the three 0x1f-byte stations at +0x1c0: retarget countdown +0x18 -> Ai_SelectTarget (0000f804)(craft, 0x3000, 0x10) into +0x1b, reload 10000; with a target, range Math_DistanceBetweenPoints(target +0x20, craft +0x20), aim = target +0x20 + its slot +0x34 offset, error Math_EulerToward (0006b794)(craft +0x20, aim) less (+6, +8, +0xa); per slot s (8 bytes at the station, LC_WPNS record at *000c3c6e + 0x16 s), component (s != 0) + 2 station + 1: at its type maximum (+0x18c + 2c == type +8 + 2c) skip, and for s 0 set cell (station + 2 > 3 ? 1 : station + 2) of the instance's cell array to 1; else window countdown +3 flips +6 and reloads 00096d0c[flag] + Math_RandomBelow (0006b5a4)(the dword at 00096d10 + 2 flag), then refire countdown +0 at 0 with the window open, yaw error in [-arc+2, arc+2), pitch error in [-arc+0, arc+0) and range < record +4 fires from the muzzle (record +8 X, Y through Math_BuildRotation2D (0006b904)(heading) and Math_Rotate2DPoint (0006b89c), Z added): slot 0 installs the station's target in +0x15e (holder counts +0x15c, +0x97 set), Rocket_Fire (000089a4)(0, craft, +6, muzzle, 3), uninstalls; slots 1-2 Bullet_FireBurst(template 6 +0x38, craft, template 6 +0x30, BuildEulerRotationMatrixQ14 (00066c24) of Math_EulerToward(muzzle, aim) at the muzzle, 3); refire reload record +0x14. Heading += 0x5554 and +0x2c = 0 after each station; heading restored and +0x2c = 0 at the end. ES2's transport tick (DBSIM 004045c8) without its death sequence or disarm latch.",
+      "source": "Herculan/docs/es1/simulation/structures.md#the-landing-craft--base_landingcraftthinktick-00003760",
+      "verified": {
+        "bytes": "00003760+1453",
+        "sha1": "d12cefb4ccba",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
       "address": "00003d10",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -123,6 +138,21 @@
       "verified": {
         "bytes": "00004320+1998",
         "sha1": "fd4b47a5e4d2",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00004c70",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "LandingCraftStation_ElementCtor",
+      "description": "(station): allocates 0x1f bytes when given none (0 on failure), builds the three 8-byte slots with __vec_new's helper (00068b33)(00004d27, 3, 8, station), whose constructor is a NOP falling into 00004d28, and returns the station; sets no field. Base_Construct's __vec_new element constructor for the landing craft's stations at +0x1c0, through 00004c6d's three NOPs.",
+      "source": "Herculan/docs/es1/simulation/structures.md#the-expansions-structures",
+      "verified": {
+        "bytes": "00004c70+66",
+        "sha1": "c326a277f546",
         "scope": "body",
         "via": "decompile"
       }
@@ -321,6 +351,15 @@
         "scope": "body",
         "via": "decompile"
       }
+    },
+    {
+      "address": "000089a4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Rocket_Fire",
+      "description": "(speed, machine, angles, muzzle point, subtype): ES1DBSIM's Rocket_Fire (00007748), an exact match of the masked disassembly (es2_naming.py match).",
+      "source": "es2_naming.py match ES1XDBSIM ES1DBSIM --only 000089a4"
     },
     {
       "address": "00008e64",
@@ -787,7 +826,7 @@
       "type": "function",
       "confidence": "high",
       "name": "WeaponMount_FireDispatch_Missile",
-      "description": "(mount, free-shot flag, machine) in stack order, callee-cleaned: ES1DBSIM's WeaponMount_FireDispatch_Missile (0000af40) after WeaponMount_PrepareShot (0000c474), except that a rocket record's first argument to FUN_000089a4 is the watched object 000c565e's slot +0x3c answer when 0009ded8 is set and the machine is LocalPlayerMech, and 0 otherwise.",
+      "description": "(mount, free-shot flag, machine) in stack order, callee-cleaned: ES1DBSIM's WeaponMount_FireDispatch_Missile (0000af40) after WeaponMount_PrepareShot (0000c474), except that a rocket record's first argument to Rocket_Fire is the watched object 000c565e's slot +0x3c answer when 0009ded8 is set and the machine is LocalPlayerMech, and 0 otherwise.",
       "source": "Herculan/docs/es1/simulation/weapon-mount-classes.md#the-expansions-mounts",
       "verified": {
         "bytes": "0000c638+189",
@@ -1115,6 +1154,21 @@
       }
     },
     {
+      "address": "0000f804",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Ai_SelectTarget",
+      "description": "(machine, cone, mask) in stack order: ES1DBSIM's Ai_SelectTarget (0000ddf4) with a cone argument and a tier bar. The bar starts at (the machine's group +4 != 8), 1 unless the group is patrolling, where the base game's starts at 0. With mask 0x20 clear and the cone not 0, a candidate whose |Math_HeadingToward(machine +0x20, candidate +0x20) - machine +0xa| (-0x8000 taken as 0x7fff) is above the cone is passed over, after the tier tests and before the score. Calls 0000f6a8 and 0001f46c where the base game's calls Ai_IsTargetable and Group_IsOrderTarget; weight tables at 00098190, 00098198, 000981a0, 000981a8; the list at 000c3efa, its count 000c3f00.",
+      "source": "Herculan/docs/es1/simulation/sim-object-base.md#the-expansions-acquisition; es2_naming.py diff ES1DBSIM 0000ddf4 ES1XDBSIM 0000f804",
+      "verified": {
+        "bytes": "0000f804+1118",
+        "sha1": "e428690942b6",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00010b3c",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -1390,7 +1444,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Deployment_PickPointNearPlayer",
-      "description": "(avoidDeployed, bearing, distance, out), callee-cleaned: ES2's Deployment_PickPointNearPlayer (DBSIM 0042354c) on ES1's fields, with the zone's shapes in place of the ground test. out's Z is zeroed; the rotation is FUN_0006b904(the bearing + LocalPlayerMech (000bd5ea)'s heading +0xa); each try rotates (0, distance, 0) by it with FUN_0006b89c into out, adds LocalPlayerMech's position +0x20, +0x24, +0x28, and then adds 2000 to the distance. A point fails when, with avoidDeployed set, a live object (000c3efa, count 000c3f00, walked in order and stopped at a null entry or the first failure) whose group +0x3f's action +0x16 is clear and whose slot +0x60 radius is non-zero lies nearer than that radius + 5000 by Math_DistanceBetweenPoints; else when Structure_GatherWalkCandidates (00003d10)(5000, out) answers non-zero; else when Zone_WalkCollisionTest (00022f24)(5000, out) does. The loop has no bound. Group_DeploymentCheck (0001f1f8) passes 0 for a pod and 1 for the walk-on verbs.",
+      "description": "(avoidDeployed, bearing, distance, out), callee-cleaned: ES2's Deployment_PickPointNearPlayer (DBSIM 0042354c) on ES1's fields, with the zone's shapes in place of the ground test. out's Z is zeroed; the rotation is Math_BuildRotation2D(the bearing + LocalPlayerMech (000bd5ea)'s heading +0xa); each try rotates (0, distance, 0) by it with Math_Rotate2DPoint into out, adds LocalPlayerMech's position +0x20, +0x24, +0x28, and then adds 2000 to the distance. A point fails when, with avoidDeployed set, a live object (000c3efa, count 000c3f00, walked in order and stopped at a null entry or the first failure) whose group +0x3f's action +0x16 is clear and whose slot +0x60 radius is non-zero lies nearer than that radius + 5000 by Math_DistanceBetweenPoints; else when Structure_GatherWalkCandidates (00003d10)(5000, out) answers non-zero; else when Zone_WalkCollisionTest (00022f24)(5000, out) does. The loop has no bound. Group_DeploymentCheck (0001f1f8) passes 0 for a pod and 1 for the walk-on verbs.",
       "source": "Herculan/docs/es1/simulation/mission-groups.md#the-expansions-arrivals; ES1XDBSIM decompile and disassembly at 0001f068",
       "verified": {
         "bytes": "0001f068+397",
@@ -2153,6 +2207,15 @@
       }
     },
     {
+      "address": "00066c24",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "BuildEulerRotationMatrixQ14",
+      "description": "(euler, out): ES1DBSIM's BuildEulerRotationMatrixQ14 (0005f0ac), an exact match of the masked disassembly (es2_naming.py match).",
+      "source": "es2_naming.py match ES1XDBSIM ES1DBSIM --only 00066c24"
+    },
+    {
       "address": "00068194",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -2432,6 +2495,15 @@
       }
     },
     {
+      "address": "0006b794",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Math_EulerToward",
+      "description": "(from, to, out): ES1DBSIM's Math_EulerToward (00063d2c), an exact match of the masked disassembly (es2_naming.py match).",
+      "source": "es2_naming.py match ES1XDBSIM ES1DBSIM --only 0006b794"
+    },
+    {
       "address": "0006b7f4",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -2445,6 +2517,24 @@
         "scope": "body",
         "via": "decompile"
       }
+    },
+    {
+      "address": "0006b89c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Math_Rotate2DPoint",
+      "description": "ES1DBSIM's Math_Rotate2DPoint (00064f7c), an exact match of the masked disassembly (es2_naming.py match).",
+      "source": "es2_naming.py match ES1XDBSIM ES1DBSIM --only 0006b89c"
+    },
+    {
+      "address": "0006b904",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Math_BuildRotation2D",
+      "description": "ES1DBSIM's Math_BuildRotation2D (000694b8), an exact match of the masked disassembly (es2_naming.py match).",
+      "source": "es2_naming.py match ES1XDBSIM ES1DBSIM --only 0006b904"
     },
     {
       "address": "0006b9bc",

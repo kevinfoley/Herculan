@@ -100,7 +100,24 @@ public static class Es1Targets {
 	/// <param name="machine">The machine choosing.</param>
 	/// <param name="mask">The selection mask, as for <see cref="IsTargetable"/>.</param>
 	/// <param name="globals">The simulation's globals.</param>
-	public static IEs1SimObject? SelectTarget(IEs1SimObject machine, short mask, Es1SimGlobals globals) {
+	public static IEs1SimObject? SelectTarget(IEs1SimObject machine, short mask, Es1SimGlobals globals) =>
+		Select(machine, mask, 0, 0, globals);
+
+	/// <summary>
+	/// The expansion's <c>Ai_SelectTarget</c> (<c>ES1XDBSIM 0000f804</c>), (machine, cone, mask)
+	/// (docs/es1/simulation/sim-object-base.md#the-expansions-acquisition): <see cref="SelectTarget"/> with two changes. A
+	/// candidate whose |bearing error| is above a <paramref name="cone"/> that is not 0 is passed over, unless the mask has
+	/// <see cref="IgnoreBearing"/>; and the best tier starts at 1, not 0, unless the machine's group's order is
+	/// <see cref="Es1MissionGroup.SquadPatrolOrder"/>. Its <c>Ai_IsTargetable</c> (<c>0000f6a8</c>) is the base game's here.
+	/// </summary>
+	/// <param name="machine">The machine choosing.</param>
+	/// <param name="cone">The bearing either side of the machine's heading a candidate must lie within; 0 for any bearing.</param>
+	/// <param name="mask">The selection mask, as for <see cref="IsTargetable"/>.</param>
+	/// <param name="globals">The simulation's globals.</param>
+	public static IEs1SimObject? SelectTargetExpansion(IEs1SimObject machine, short cone, short mask, Es1SimGlobals globals) =>
+		Select(machine, mask, cone, machine.Group?.Order == Es1MissionGroup.SquadPatrolOrder ? 0 : 1, globals);
+
+	private static IEs1SimObject? Select(IEs1SimObject machine, short mask, short cone, int bar, Es1SimGlobals globals) {
 		// Retail reads the group unchecked; a machine with none finds nothing here, an engine guard.
 		if (machine.Group is not { } group) {
 			return null;
@@ -108,7 +125,6 @@ public static class Es1Targets {
 
 		IEs1SimObject? best = null;
 		short bestScore = 0;
-		int bar = 0;
 		foreach (var candidate in globals.LiveObjects) {
 			if (!IsTargetable(machine, mask, candidate, globals)) {
 				continue;
@@ -124,6 +140,10 @@ public static class Es1Targets {
 
 			short error = (short)(Es1MissionGroup.HeadingToward(machine.Position, candidate.Position) - machine.Heading);
 			short magnitude = (mask & IgnoreBearing) != 0 ? (short)0 : Es1CombatStates.Magnitude(error);
+			if ((mask & IgnoreBearing) == 0 && cone != 0 && magnitude > cone) {
+				continue;
+			}
+
 			short bearingTerm = (short)(0x1000 - (magnitude >> 3));
 			short score = (short)SimMath.Q10MultiplyRounded(BearingScale, bearingTerm);
 			int range = candidate.Position.ApproxDistanceTo(machine.Position);
