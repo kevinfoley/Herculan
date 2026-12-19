@@ -386,7 +386,7 @@ sealed class CustomMissionsWindow : IDrawnMenuBarPanel {
 			ImGui.Separator();
 			Field("custom_missions.author", about.Author);
 			Field("custom_missions.date", about.Date);
-			Field("custom_missions.version", about.Version?.ToString(System.Globalization.CultureInfo.CurrentCulture));
+			Field("custom_missions.version", about.Version);
 			if (!string.IsNullOrEmpty(about.Description)) {
 				ImGui.Dummy(new Vector2(0, ScaledImGui.Scaled(4)));
 				if (ImGui.BeginChild("##description", new Vector2(0f, ScaledImGui.Scaled(AboutHeight)), ImGuiChildFlags.Border)) {
