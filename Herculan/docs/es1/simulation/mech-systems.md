@@ -29,6 +29,10 @@ Addresses are `ES1DBSIM` image addresses ([the X-32 executable](../formats/x32-e
 
 **`Mech_LockTonePlay` (`0001552c`)**, (machine): ES2's ([the lock lamp](../../retail/simulation/missile-lock.md#the-lock-lamp)) on `+0x95` and `+0x97`, its two latches `00091c5d` and `00091c5c`, and the phase from bit `0x40` of now, `000981c4`: with the lamp lit it sets `LockTone_WasLocked` and plays `Sound_Play`(`0x15`), the lock's beep, once each phase the bit is set; with it out, it plays `0x16`, the lock lost, once when `LockTone_WasLocked` is set, clearing it, and otherwise `0x14` on a tick `+0x97`, the target changed, is set.
 
+## The expansion's systems tick
+
+**The expansion's `Mech_PerTickSystemsUpdate` (`ES1XDBSIM 00016e98`)** is the base game's but for two things. The manager's energy slot takes the machine too, (manager, machine, budget), as the expansion's arbitration does ([the expansion's manager](weapon-mounts.md#the-expansions-manager)). And with a target, when the spectator flag `0009ded8` is set and the machine is `LocalPlayerMech` (`000bd5ea`), the lock's reload is 0 and its bearing is `Math_HeadingToward` from the watched object `000c565e`'s `+0x20` to the target's, less the watched object's heading `+0xa`, with no twist, ES2's test of the viewed object ([the expansion's cockpit update](mech.md#the-expansions-cockpit-update)) ([the player-steered flyer](weapon-mount-classes.md#open)).
+
 ## Open
 
 - **Open:** whether anything but `Mech_Constructor` and the systems tick writes the energy pool `+0x228`, which would let the pool fall under the 1500 reserve and the shields give charge back to it ([the shields](shields-and-behaviour-states.md#the-shields)): `es2_fieldscan.py --binary ES1DBSIM 228 --writes-only` finds word writes from those two alone, the constructor's 10000 and the tick's three, and dword writes of other structures' `+0x228`. A retail check: hold an energy weapon's trigger until its charge bar stalls and see the energy meter stop at about 15% of its length.

@@ -1238,6 +1238,21 @@
       }
     },
     {
+      "address": "00010ad0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Group_AnyMemberScoredAKill",
+      "description": "(group), callee-cleaned: 1 when any member (array +0xe, count +0x12) has its byte +0xa0 set, otherwise 0. ES1DBSIM's Group_AnyMemberScoredAKill (0000f084). es2_xref finds one call, from Group_StatusLineIndex (00010b3c), verb 1.",
+      "source": "Herculan/docs/es1/simulation/mission-status.md#the-groups-target-and-its-condition; ES1XDBSIM decompile at 00010ad0",
+      "verified": {
+        "bytes": "00010ad0+108",
+        "sha1": "6391d16bde9f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00010b3c",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -1292,6 +1307,21 @@
       }
     },
     {
+      "address": "00012b2c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_CreditNeutralisedTarget",
+      "description": "(attacker, already immobilised, victim) in stack order, callee-cleaned, slot +0x64 of MechVtable (00098662): ES1DBSIM's Mech_CreditNeutralisedTarget (00010f2c), which with the flag 0 and the sides opposed also sets the attacker's +0xa0, the byte Group_AnyMemberScoredAKill (00010ad0) reads, as ES2's latches +0xa6.",
+      "source": "Herculan/docs/es1/simulation/mech-damage.md#the-expansions-hits; es2_naming.py diff ES1XDBSIM ES1DBSIM 12b2c:10f2c",
+      "verified": {
+        "bytes": "00012b2c+304",
+        "sha1": "264c12ca19a3",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00012f3c",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -1331,6 +1361,66 @@
       }
     },
     {
+      "address": "00014cf0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_ApplyFormationOffset",
+      "description": "(object, position) in stack order, callee-cleaned, slot +0x7c of MechVtable (00098662) through its padding 00014cee: ES1DBSIM's Mech_ApplyFormationOffset (00012ed0), the same statements at the expansion's addresses.",
+      "source": "Herculan/docs/es1/simulation/mech.md#the-expansions-table; es2_naming.py diff ES1XDBSIM ES1DBSIM 14cf0:12ed0",
+      "verified": {
+        "bytes": "00014cf0+80",
+        "sha1": "6d13be7bf14c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00014d40",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_ApplyStartingCondition",
+      "description": "(machine, condition), callee-cleaned: ES1DBSIM's Mech_ApplyStartingCondition (00012f20), its damage writes through the machine's slot +0x78, the HERC's Mech_ComponentDamageWrite (00015084), and the spread through Mech_SpreadImpactDamage (00014e9c).",
+      "source": "Herculan/docs/es1/simulation/mech.md#the-expansions-table; es2_naming.py diff ES1XDBSIM ES1DBSIM 14d40:12f20",
+      "verified": {
+        "bytes": "00014d40+346",
+        "sha1": "ed6fe20314ed",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00014e9c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_SpreadImpactDamage",
+      "description": "(machine, odds, damage) in stack order, callee-cleaned: ES1DBSIM's Mech_SpreadImpactDamage (00013078), its damage writes through the machine's slot +0x78, the HERC's Mech_ComponentDamageWrite (00015084).",
+      "source": "Herculan/docs/es1/simulation/mech.md#the-expansions-table; es2_naming.py diff ES1XDBSIM ES1DBSIM 14e9c:13078",
+      "verified": {
+        "bytes": "00014e9c+185",
+        "sha1": "8e64acbdc74d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00014f58",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_AttachToGroup",
+      "description": "(machine, member slot, group) in stack order, callee-cleaned: ES1DBSIM's Mech_AttachToGroup (00013124), the formation offset through the machine's slot +0x7c, the HERC's Mech_ApplyFormationOffset (00014cf0).",
+      "source": "Herculan/docs/es1/simulation/mech.md#the-expansions-table; es2_naming.py diff ES1XDBSIM ES1DBSIM 14f58:13124",
+      "verified": {
+        "bytes": "00014f58+222",
+        "sha1": "05e66a6514f2",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00015084",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -1351,11 +1441,26 @@
       "type": "function",
       "confidence": "high",
       "name": "Mech_ApplyExplosiveDamage",
-      "description": "(machine, attacker, radius, point, damage), slot +0x74 of the HERC table 00098662: the base game's Mech_ApplyExplosiveDamage (ES1DBSIM 00013a7c) with the shields first. The bearing FUN_0006b730(machine +0x20, point) less the heading (+0xa), made absolute with -0x8000 as 0x7fff, picks the front (under 0x4000) or the back, and FUN_00011708(machine +0x1b8, damage, front) answers what passes; when that is above 0, for each of the 28 components whose occupancy word (+0x1a4) is set and whose Math_RandomNext(000bd66c) & 0xfff is under 0x802, slot +0x5c gives its position, and one within the radius of the point takes slot +0x78, Mech_ComponentDamageWrite (00015084), with (machine, attacker, (radius - distance) * passed / radius, component), where the base game's calls Mech_ComponentDamageWrite directly with the whole damage.",
+      "description": "(machine, attacker, radius, point, damage), slot +0x74 of the HERC table MechVtable (00098662): the base game's Mech_ApplyExplosiveDamage (ES1DBSIM 00013a7c) with the shields first. The bearing FUN_0006b730(machine +0x20, point) less the heading (+0xa), made absolute with -0x8000 as 0x7fff, picks the front (under 0x4000) or the back, and FUN_00011708(machine +0x1b8, damage, front) answers what passes; when that is above 0, for each of the 28 components whose occupancy word (+0x1a4) is set and whose Math_RandomNext(000bd66c) & 0xfff is under 0x802, slot +0x5c gives its position, and one within the radius of the point takes slot +0x78, Mech_ComponentDamageWrite (00015084), with (machine, attacker, (radius - distance) * passed / radius, component), where the base game's calls Mech_ComponentDamageWrite directly with the whole damage.",
       "source": "ES1XDBSIM decompile at 00015898; es2_naming.py diff against ES1DBSIM 00013a7c",
       "verified": {
         "bytes": "00015898+280",
         "sha1": "d7c0a489b26c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000159b0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_DirectFireHitTest",
+      "description": "(machine, shot), callee-cleaned, slot +0x24 of the HERC table MechVtable (00098662): ES1DBSIM's Mech_DirectFireHitTest (00013b44) with three differences. The shot's +6 and +4 copies are not scaled by difficulty. The damage write and the splash go through the machine's slots +0x78 and +0x74, on a HERC Mech_ComponentDamageWrite (00015084) and Mech_ApplyExplosiveDamage (00015898), where the base calls its own two directly. On a band change, before the hit shake, with Input_GetClass6JoystickDevice (000501bc) answering a device: dx and dy the struck point's X and Y less the machine's +0x20 and +0x24, both 0xc000 and then, when dy < dx (signed), y = ((dy * 0x100) / dx) * 0xc000 >> 8, otherwise x = ((dx * 0x100) / dy) * 0xc000 >> 8, and SerialJoystick_SendCommandB0 (00051668)(device, 0x1964, -y, x).",
+      "source": "Herculan/docs/es1/simulation/mech-damage.md#the-expansions-hits; es2_naming.py diff ES1XDBSIM ES1DBSIM 159b0:13b44",
+      "verified": {
+        "bytes": "000159b0+1397",
+        "sha1": "042d14b38754",
         "scope": "body",
         "via": "decompile"
       }
@@ -1406,6 +1511,21 @@
       }
     },
     {
+      "address": "00016e98",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_PerTickSystemsUpdate",
+      "description": "(machine), callee-cleaned: ES1DBSIM's Mech_PerTickSystemsUpdate (00014ee0) with two differences. The manager's energy slot (vptr +0x10, slot +4) takes (manager, machine, pool - 1500). With a target, when the flag 0009ded8 is set and the machine is LocalPlayerMech (000bd5ea), the lock's reload is 0 and its bearing Math_HeadingToward from the object 000c565e's +0x20 to the target's, less that object's heading +0xa, with no twist; otherwise both are the base game's.",
+      "source": "Herculan/docs/es1/simulation/mech-systems.md#the-expansions-systems-tick; es2_naming.py diff ES1XDBSIM ES1DBSIM 16e98:14ee0",
+      "verified": {
+        "bytes": "00016e98+1733",
+        "sha1": "fc081319affb",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "000175dc",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -1433,6 +1553,21 @@
         "sha1": "11fa87b2ce76",
         "scope": "body",
         "via": "disasm"
+      }
+    },
+    {
+      "address": "00017abc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_ApplyOutnumberedDamage",
+      "description": "(machine), callee-cleaned: ES1DBSIM's Mech_ApplyOutnumberedDamage (00015a5c), a base counted when its type record's +0x42 is not 0, the expansion's place for the base game's +0x34, and the spread through Mech_SpreadImpactDamage (00014e9c).",
+      "source": "Herculan/docs/es1/simulation/mech.md#the-expansions-table; es2_naming.py diff ES1XDBSIM ES1DBSIM 17abc:15a5c",
+      "verified": {
+        "bytes": "00017abc+786",
+        "sha1": "6f3a3c997db0",
+        "scope": "body",
+        "via": "decompile"
       }
     },
     {
@@ -2660,16 +2795,106 @@
       }
     },
     {
+      "address": "000500ac",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "InputDevice_IsEnabled",
+      "description": "(device): returns its byte +0. ES1DBSIM's InputDevice_IsEnabled (0004b2c0).",
+      "source": "Herculan/docs/es1/simulation/mech-damage.md#the-expansions-hits; ES1XDBSIM decompile at 000500ac",
+      "verified": {
+        "bytes": "000500ac+14",
+        "sha1": "2c8bb4e273e3",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000500bc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Input_DeviceSlot",
+      "description": "(kind): returns Input_DeviceTable (000c51a0)[kind]. ES1DBSIM's Input_DeviceSlot (0004b2d0).",
+      "source": "Herculan/docs/es1/simulation/mech-damage.md#the-expansions-hits; ES1XDBSIM decompile at 000500bc",
+      "verified": {
+        "bytes": "000500bc+14",
+        "sha1": "6f8217a8f18b",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0005015c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Input_GetJoystickDevice",
+      "description": "(): 0 when the first joystick's recorded kind 000c51da is 0; otherwise Input_DeviceSlot (000500bc)(that kind) less 0x78, or 0 for an empty slot. ES1DBSIM's Input_GetJoystickDevice (0004b370), whose record is 000bd616.",
+      "source": "Herculan/docs/es1/simulation/mech-damage.md#the-expansions-hits; ES1XDBSIM decompile at 0005015c",
+      "verified": {
+        "bytes": "0005015c+46",
+        "sha1": "37a7afd621bc",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000501bc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Input_GetClass6JoystickDevice",
+      "description": "(): Input_GetJoystickDevice (0005015c) when it answers a device whose class number +0x81 is 6 and InputDevice_IsEnabled (000500ac) of its +0x78 answers non-zero, otherwise 0. The base game's classes are numbered 0 to 4. es2_xref finds two calls, from Mech_DirectFireHitTest (000159b0) and Sim_PollPlayerInput (00060450).",
+      "source": "Herculan/docs/es1/simulation/mech-damage.md#the-expansions-hits; ES1XDBSIM decompile at 000501bc",
+      "verified": {
+        "bytes": "000501bc+44",
+        "sha1": "760e659eeda1",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00050584",
       "binary": "ES1XDBSIM",
       "type": "function",
       "confidence": "high",
       "name": "Input_GetKind2MouseDevice",
-      "description": "No arguments: 000500bc(2), the device slot of kind 2, the mouse, less 0x3a, or 0 when that is 0; ES1DBSIM's Input_ReadMouseState (0004c51c) computes the same inline for kind 2. es2_xref finds one call, from Mouse_FitBoundsToDisplay (000531cc).",
+      "description": "No arguments: Input_DeviceSlot (000500bc)(2), the device slot of kind 2, the mouse, less 0x3a, or 0 when that is 0; ES1DBSIM's Input_ReadMouseState (0004c51c) computes the same inline for kind 2. es2_xref finds one call, from Mouse_FitBoundsToDisplay (000531cc).",
       "source": "Herculan/docs/es1/simulation/main-loop.md#the-expansions-mission-start",
       "verified": {
         "bytes": "00050584+25",
         "sha1": "e75138b5362d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00051354",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "SerialJoystick_WriteBytes",
+      "description": "(device, count): writes count bytes from the device's +0x8b to port 0x3f8, COM1's data register, with Port_WriteByte (00076178), counting an empty loop to 5000 after each; returns 1.",
+      "source": "Herculan/docs/es1/simulation/mech-damage.md#the-expansions-hits; ES1XDBSIM decompile at 00051354",
+      "verified": {
+        "bytes": "00051354+88",
+        "sha1": "3650c5a64aa1",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00051668",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "SerialJoystick_SendCommandB0",
+      "description": "(device, a, b, c) in stack order: fills the six bytes at +0x8b with 0xb0, the high and low bytes of Math_Q16Multiply (00076144)(c, 0x2c), the high and low bytes of Math_Q16Multiply(b, 0x58) and the low byte of Math_Q16Multiply(a, 0x7f), and sends them with SerialJoystick_WriteBytes (00051354)(device, 6). es2_xref finds two calls: Mech_DirectFireHitTest (000159b0) with (0x1964, the hit's bearing) and Sim_PollPlayerInput (00060450) with (0x1964, 0x8000, 0x8000).",
+      "source": "Herculan/docs/es1/simulation/mech-damage.md#the-expansions-hits; ES1XDBSIM decompile at 00051668",
+      "verified": {
+        "bytes": "00051668+131",
+        "sha1": "b03cb1586425",
         "scope": "body",
         "via": "decompile"
       }
@@ -2947,7 +3172,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Sim_MainTick",
-      "description": "(): the expansion's twin of ES1DBSIM's Sim_MainTick (00059700). Unless 000bd5f6 is set, five pools are walked from the start with FUN_0006b488, an element whose tick answers non-zero destroyed through slot +0xc with 3: 000b6308 by FUN_000067c4, g_SmokeBallPool (000b63e8) by FUN_00007394, 000b6454 by FUN_00007580, 000b6378 by FUN_00006f10, and the drop pods (000b6534) by Meteor_Tick (00007cd0); then 000bd62a is cleared, 000b65a4's elements run slot +0x18 with the same destroy, 000b61ec's run slot +0x1c, and each group of 000c3fbe (count 000c3fc2, 0x28 bytes each) runs FUN_0001f590 with no action at +0x16, otherwise Group_DeploymentCheck (0001f1f8). Then 000bd600, when set, is cleared and sets 000bd5f6; Sim_PollPlayerInput(FUN_00051f84's block) answering non-zero answers true; otherwise FUN_00021f10(LocalPlayerMech (000bd5ea)) and FUN_0005ea18, and unless 000bd5f6 is set FUN_0000fc8c and FUN_00016e98 on each element of 000b6b7c whose group's +0x16 is 0 and whose +0x93 is clear; then FUN_00010ea0(LocalPlayerMech): negative answers false; 2 runs FUN_0005e4d0 and answers true; any other builds FUN_0004b578(0, 0, 1, the status, 0x12 for 3 when FUN_0001fb00 on the player's group leaves +0x93 set), runs its slot +0xc and answers whether that equals the status's int16 of 0009e538.",
+      "description": "(): the expansion's twin of ES1DBSIM's Sim_MainTick (00059700). Unless 000bd5f6 is set, five pools are walked from the start with FUN_0006b488, an element whose tick answers non-zero destroyed through slot +0xc with 3: 000b6308 by FUN_000067c4, g_SmokeBallPool (000b63e8) by FUN_00007394, 000b6454 by FUN_00007580, 000b6378 by FUN_00006f10, and the drop pods (000b6534) by Meteor_Tick (00007cd0); then 000bd62a is cleared, 000b65a4's elements run slot +0x18 with the same destroy, 000b61ec's run slot +0x1c, and each group of 000c3fbe (count 000c3fc2, 0x28 bytes each) runs FUN_0001f590 with no action at +0x16, otherwise Group_DeploymentCheck (0001f1f8). Then 000bd600, when set, is cleared and sets 000bd5f6; Sim_PollPlayerInput(FUN_00051f84's block) answering non-zero answers true; otherwise FUN_00021f10(LocalPlayerMech (000bd5ea)) and FUN_0005ea18, and unless 000bd5f6 is set FUN_0000fc8c and Mech_PerTickSystemsUpdate on each element of 000b6b7c whose group's +0x16 is 0 and whose +0x93 is clear; then FUN_00010ea0(LocalPlayerMech): negative answers false; 2 runs FUN_0005e4d0 and answers true; any other builds FUN_0004b578(0, 0, 1, the status, 0x12 for 3 when FUN_0001fb00 on the player's group leaves +0x93 set), runs its slot +0xc and answers whether that equals the status's int16 of 0009e538.",
       "source": "Herculan/docs/es1/simulation/mission-groups.md#the-expansions-arrivals; ES1XDBSIM decompile at 0005f950",
       "verified": {
         "bytes": "0005f950+990",
@@ -3737,6 +3962,36 @@
       }
     },
     {
+      "address": "00076144",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Math_Q16Multiply",
+      "description": "(a, b), C convention: Q16 multiply rounded to nearest: (int64)a * b + 0x8000, shifted right 16. ES1DBSIM's Math_Q16Multiply (00073574).",
+      "source": "Herculan/docs/es1/simulation/mech-damage.md#the-expansions-hits; ES1XDBSIM decompile at 00076144",
+      "verified": {
+        "bytes": "00076144+24",
+        "sha1": "108d371cb4a6",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00076178",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Port_WriteByte",
+      "description": "(port, value): OUT of the value's low byte to the port.",
+      "source": "Herculan/docs/es1/simulation/mech-damage.md#the-expansions-hits; ES1XDBSIM decompile at 00076178",
+      "verified": {
+        "bytes": "00076178+11",
+        "sha1": "e83ea986d77e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "000765a8",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -4041,6 +4296,15 @@
       "name": "SalvageInternalWeights",
       "description": "12 int16, the weight of internals 0-11 in Mech_WeightedArmorRemaining (00012700): 1500, 1500, 0, 0, 1000, 3000, 1000, 1000, 1000, 0, 1500, 1500, ES2's values at DBSIM 0049a006. ES1DBSIM's SalvageInternalWeights is at 00091910.",
       "source": "Herculan/docs/es1/simulation/damage-readouts.md#globals; ES1DBSIM image bytes at 00091910"
+    },
+    {
+      "address": "00098662",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "MechVtable",
+      "description": "The HERC's table: ES1DBSIM's MechVtable (00091ae6) with ES2's blast, damage-write and formation-offset slots added at +0x74 to +0x7c. Among its slots: Mech_DirectFireHitTest (000159b0) at +0x24, Mech_ReceiveSquadOrder (0001c36c) at +0x2c, Mech_CreditNeutralisedTarget (00012b2c) at +0x64, Mech_ApplyExplosiveDamage (00015898) at +0x74 through its padding 00015895, Mech_ComponentDamageWrite (00015084) at +0x78 and Mech_ApplyFormationOffset (00014cf0) at +0x7c through its padding 00014cee.",
+      "source": "Herculan/docs/es1/simulation/mech.md#the-expansions-table; ES1XDBSIM image dwords at 00098662"
     },
     {
       "address": "0009878c",

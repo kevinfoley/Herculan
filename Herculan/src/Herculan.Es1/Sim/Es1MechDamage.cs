@@ -62,14 +62,17 @@ public static class Es1MechDamage {
 	/// is picked (<see cref="Es1HitSpheres.SelectStruckComponent"/>), 0 for a miss;</item>
 	/// <item>a struck component adds the armor figure to <see cref="Es1Mech.DamageTaken"/>; the splash is Q10 of the armor
 	/// figure by the shot's factor; the rest goes through <see cref="ComponentDamageWrite"/> and the splash, when there is
-	/// one, through <see cref="ApplyExplosiveDamage"/> at <see cref="SplashRadius"/>. A reading's band (≫ 5) that changed
+	/// one, through <see cref="ApplyExplosiveDamage"/> at <see cref="SplashRadius"/>, or on an expansion install through the
+	/// HERC's slot <c>+0x74</c>, <see cref="ApplyExplosiveDamageShielded"/>, so the shields take it first. A reading's band (≫ 5) that changed
 	/// starts the hit shake (<see cref="View.Es1HitShake.Start"/>) for component 0 or 1 of the player's machine and runs
 	/// the mount knock-out roll (<see cref="MountKnockOutRoll"/>);</item>
 	/// <item>unless the component now reads full, the generator is drawn for the impact effect, entry 4<i>n</i> + the draw
 	/// &amp; 3 of the shot's effects, <i>n</i> 0 for a stopped shot, 1 for an unchanged band, 2 for a changed one, and a
 	/// struck component throws debris group <i>n</i> from the point (<see cref="Effects.Es1DebrisPool.ThrowGroup"/>).</item>
 	/// </list>
-	/// Answers the entry distance, or the component's after a strike.
+	/// Answers the entry distance, or the component's after a strike. The expansion's (<c>ES1XDBSIM 000159b0</c>) also sends the
+	/// serial-port device on COM1 a command along the hit's bearing on a changed band, which is not ported
+	/// (docs/es1/simulation/mech-damage.md#the-expansions-hits).
 	/// </summary>
 	public static int HitTest(Es1Mech machine, Es1Shot shot, Es1SimGlobals globals) {
 		var ray = shot.Ray;
@@ -126,7 +129,11 @@ public static class Es1MechDamage {
 				short band = (short)(header.ReadDamagePercent(component) >> 5);
 				ComponentDamageWrite(machine, shot.Owner, (short)(armorFigure - splash), component, globals);
 				if (splash != 0) {
-					ApplyExplosiveDamage(machine, shot.Owner, SplashRadius, point, splash, globals);
+					if (globals.Build.IsExpansion) {
+						ApplyExplosiveDamageShielded(machine, shot.Owner, SplashRadius, point, splash, globals);
+					} else {
+						ApplyExplosiveDamage(machine, shot.Owner, SplashRadius, point, splash, globals);
+					}
 				}
 
 				short after = header.ReadDamagePercent(component);

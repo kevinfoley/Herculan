@@ -1,6 +1,6 @@
 # DBSIM.EXE — the HERC's hits and damage: the hit test, blasts and the damage write
 
-**ES1's HERC takes hits through ES2's hit test, blast and damage write, on ES1's fields, the blast and the damage write called directly where ES2's go through the HERC's table ([the HERC's table](mech.md#the-hercs-table)).** What a player would see differently:
+**ES1's HERC takes hits through ES2's hit test, blast and damage write, on ES1's fields, the blast and the damage write called directly where ES2's and the expansion's go through the HERC's table ([the HERC's table](mech.md#the-hercs-table), [the expansion's hits](#the-expansions-hits)).** What a player would see differently:
 
 - a blast, a shot's splash and a collision with another HERC reach its components without passing its shields, and its own code never resizes its shield array as the generator is shot;
 - only the two cockpits or the pilot kill it, not life support; the leg grades are coarser; and of its own damage this file's code posts only the message for a shot getting through the player's shields, where ES2's file also posts the leg, weapon and reactor messages (whether other ES1 code posts them is [Open](#open));
@@ -49,9 +49,25 @@ Slot `+0x64`, (attacker, already immobilized, victim): ES2's ([what the attacker
 - **The kill half**, with the flag 0. Whenever the victim's side byte (its group `+0x3f`'s `+0x14`) is not the attacker's, the attacker's tally, the `int16` at `+0x23a` + 2 × the victim's target class `+0x162` ([the object fields](mission-groups.md#the-object-fields)), goes up one, as ES2's does. The call-outs need the attacker in `PlayerMech`'s (`000bc42a`) group as well, the same group pointer `+0x3f`: for `PlayerMech` itself, the nearest live squadmate, `Group_NearestLiveMember` (`0001cea4`, [the group's target](mission-groups.md#the-groups-target)), calls out 5 with `Ai_PostSquadMessage` (`0001a188`)(squadmate, 0, 5) when `Math_DistanceBetweenPoints` puts it under 30000; any other attacker calls out 2 itself, (attacker, 0, 2). It sets no latch.
 - **The victim's cry**, whatever the flag: a victim in `PlayerMech`'s group that is not `PlayerMech` itself posts (victim, 1, `0x25`) when destroyed (`+0x93`) and (victim, 1, 4) otherwise, the 1 forcing the post past a destroyed machine, as ES2's does. ES2's also counts the player's kills.
 
+## The expansion's hits
+
+**The expansion's HERC takes a shot's splash on its shields first, and a kill it scores counts toward its squad's report.** Addresses in this section are `ES1XDBSIM`'s.
+
+**`Mech_DirectFireHitTest` (`000159b0`)** is the base game's [hit test](#the-hit-test--mech_directfirehittest-00013b44) but for three things:
+
+- it scales neither figure, the sweep having scaled the shot ([the expansion's difficulty](world.md#the-expansions-difficulty));
+- the damage write and the splash go through the machine's slots `+0x78` and `+0x74` ([the expansion's table](mech.md#the-expansions-table)), on a HERC the expansion's `Mech_ComponentDamageWrite` (`00015084`) and `Mech_ApplyExplosiveDamage` (`00015898`), so the splash meets the shields before the components ([the expansion's blasts](world.md#the-expansions-blasts));
+- on a band change, before the hit shake, it sends a command along the hit's bearing to the first joystick device when that device is enabled and of class 6, a class the base game lacks ([the classes](joystick.md#the-classes)), as `Input_GetClass6JoystickDevice` (`000501bc`) finds it.
+
+The command: with *dx* and *dy* the struck point's X and Y less the machine's `+0x20` and `+0x24`, *x* and *y* start at `0xc000`; when *dy* < *dx*, signed, *y* becomes ((*dy* × `0x100`) / *dx*) × `0xc000` >> 8, and otherwise *x* becomes ((*dx* × `0x100`) / *dy*) × `0xc000` >> 8, each division an `IDIV` with no test of its divisor (`00015d18`, `00015d32`), so it faults for *dx* 0 with *dy* below it and for *dy* 0 with *dx* at most 0. Then `SerialJoystick_SendCommandB0` (`00051668`)(device, `0x1964`, −*y*, *x*), which fills the six bytes at the device's `+0x8b` with `0xb0`, the high and low bytes of `Math_Q16Multiply` (`00076144`)(*x*, `0x2c`), those of `Math_Q16Multiply`(−*y*, `0x58`) and the low byte of `Math_Q16Multiply`(`0x1964`, `0x7f`), and `SerialJoystick_WriteBytes` (`00051354`) writes them to port `0x3f8`, COM1's data register, one at a time with an empty loop to 5000 after each. `es2_xref.py` finds the input poll `Sim_PollPlayerInput` (`00060450`) the other caller of each, with (`0x1964`, `0x8000`, `0x8000`) ([Open](#open)).
+
+**`Mech_CreditNeutralisedTarget` (`00012b2c`)** is the base game's ([what the attacker is told](#what-the-attacker-is-told--mech_creditneutralisedtarget-00010f2c)) but that the kill half also sets the attacker's `+0xa0`, as ES2's latches `+0xa6`. `es2_fieldscan.py --binary ES1XDBSIM a0` finds that store the one write through a machine and `Group_AnyMemberScoredAKill` (`00010ad0`) the one read, so a squad with a kill can reach the report line verb 1 gives a group at tier 0 whose route has run out and that has scored a kill, which the base game never writes ([the group report](mission-status.md#the-group-report--group_statuslineindex-0000f0f0)).
+
 ## Open
 
 - **Open:** whether anything sets the shield capacity after `Shield_Init`: `es2_fieldscan.py` over `00001000`–`0005b000` finds no write of a machine's `+0x1be` (positive control: `+0x228`, written by `Mech_Constructor` and `Mech_PerTickSystemsUpdate`), and the shields' file writes the block's `+6` only in `Shield_Init`; a write through another copy of the block's address is outside that search. A retail check: the shield rings' full extent after the shield generator is shot compared with before.
 - **Open:** whether code outside this file posts a message for a leg, a weapon or the reactor damaged, which ES2's damage write posts and ES1's does not. A retail check: lose a weapon to fire and watch the message line.
 - **Open:** what computer messages 3, 7 and 8 say in ES1's `str\system.str` ([the string files](cockpit-messages.md#the-string-files)).
 - **Open:** what header word 6 (`000bc4a8`), which with the mode `MissionModeFlag` (`000bc4a0`) at 0 refuses the player's damage, means ([the header](../formats/script-dat.md#the-header)).
+- **Unported:** the expansion's class-6 joystick device: the hit test's command along the hit's bearing ([the expansion's hits](#the-expansions-hits)) and the input poll's.
+- **Open:** what the expansion's class-6 joystick device is, what builds one, and what its command `0xb0` and its three values do.

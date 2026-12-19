@@ -197,7 +197,8 @@ public static class Es1MechOutOfAction {
 	/// (<see cref="Es1MissionGroup.NearestLiveMember"/>) within <see cref="PlayerKillCallRange"/> of it posts
 	/// <see cref="PlayerKillCall"/>, and any other attacker posts <see cref="SquadmateKillCall"/>, each on the pilot
 	/// channel (<see cref="Es1PilotChannel.PostSquadMessage"/>, not forced); and the attacker's
-	/// <see cref="Es1Mech.KillTallies"/> entry for the victim's class goes up by 1;</item>
+	/// <see cref="Es1Mech.KillTallies"/> entry for the victim's class goes up by 1, and on an expansion install
+	/// (<c>ES1XDBSIM 00012b2c</c>) its <see cref="Es1Mech.ScoredAKill"/> is set;</item>
 	/// <item>a victim in <c>PlayerMech</c>'s group other than <c>PlayerMech</c> cries out, forced:
 	/// <see cref="DestroyedCry"/> when destroyed, <see cref="DisabledCry"/> otherwise.</item>
 	/// </list>
@@ -222,6 +223,10 @@ public static class Es1MechOutOfAction {
 			// Retail indexes the tallies by the class unchecked; a class past them counts nothing here.
 			if (opposed && victim.TargetClass >= 0 && victim.TargetClass < attacker.KillTallies.Length) {
 				attacker.KillTallies[victim.TargetClass]++;
+			}
+
+			if (opposed && globals.Build.IsExpansion) {
+				attacker.ScoredAKill = true;
 			}
 		}
 

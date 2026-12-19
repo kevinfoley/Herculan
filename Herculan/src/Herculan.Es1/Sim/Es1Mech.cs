@@ -567,6 +567,9 @@ public sealed class Es1Mech : IEs1SimObject {
 	/// </summary>
 	public bool DataLinkComplete { get; set; }
 
+	/// <inheritdoc/>
+	public bool ScoredAKill { get; set; }
+
 	/// <summary>
 	/// <c>+0x1d2</c>, the standing squad order's verb (docs/es1/simulation/mech-ai.md#the-fields): 1 move, 2 patrol, 4
 	/// engage, 6 guard, 0 none. The squad order's receiver writes it (<see cref="Ai.Es1SquadOrders"/>), taking fire sets 4

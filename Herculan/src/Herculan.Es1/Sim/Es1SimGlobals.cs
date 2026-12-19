@@ -416,9 +416,8 @@ public interface IEs1SimObject : IEs1Placed {
 
 	/// <summary>
 	/// <c>+0xa0</c>, ES2's "scored a kill", which <see cref="Es1MissionGroup.AnyMemberScoredAKill"/> reads
-	/// (docs/es1/simulation/mission-status.md#the-fields). Clear on every object, as nothing here writes it: ES1's kill
-	/// credit (<see cref="Es1MechOutOfAction.CreditNeutralisedTarget"/>), where ES2 sets it, does not, and what else might is
-	/// docs/es1/simulation/mission-status.md#open.
+	/// (docs/es1/simulation/mission-status.md#the-fields). Only the expansion's kill credit sets it, on a HERC
+	/// (<see cref="Es1MechOutOfAction.CreditNeutralisedTarget"/>); every other object's stays clear.
 	/// </summary>
 	bool ScoredAKill => false;
 
