@@ -2510,6 +2510,21 @@
       }
     },
     {
+      "address": "000228cc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Terrain_LoadZoneShapes",
+      "description": "(theater, zone) in stack order: ES1DBSIM's Terrain_LoadZoneShapes (00020238) with two differences. The theater indexes the expansion's six-name table 000990bc (desert, temper, ice, urban, waste, ruins), where the base game's holds four. After loading dgs\\<name>'s roots it loads dba\\terrain with ClassItem_LoadFromFile (0005d6b4), and for each zone record stores that bank at +0x26 of the record's root shape before building its object, so the theater shapes' textured faces draw from it. The rest, the dat\\<name> dividing lines and the 0x3f-byte objects, is the base game's.",
+      "source": "es2_naming.py diff ES1DBSIM 00020238 ES1XDBSIM 000228cc; ES1XDBSIM disassembly at 000228cc",
+      "verified": {
+        "bytes": "000228cc+720",
+        "sha1": "3a53e396d789",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00022f24",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -2575,7 +2590,7 @@
       "type": "function",
       "confidence": "high",
       "name": "World_LoadTheater",
-      "description": "(header): the expansion's form of ES1DBSIM's World_LoadTheater (000251c4), reading the world file's 14 leading shorts where the base game's reads 12: shorts 12 and 13 follow short 11 and are kept on the stack; short 12 is the second argument of 0002ad68, which builds the clouds from (0, short 12, the cloud count, the cloud bank's name) into 00099550 where the base game's builds them inline with TexPoly_Ctor, and short 13 is the first argument of GndTex_Load's twin 0002c128, which takes it before the base game's six. The rest is the base game's.",
+      "description": "(header): the expansion's form of ES1DBSIM's World_LoadTheater (000251c4), reading the world file's 14 leading shorts where the base game's reads 12: shorts 12 and 13 follow short 11 and are kept on the stack; short 12 is the second argument of Clouds_Ctor (0002ad68), which builds the clouds from (0, short 12, the cloud count, the cloud bank's name) into 00099550 where the base game's builds them inline with TexPoly_Ctor, and short 13 is the first argument of GndTex_Load's twin GndTex_Load (0002c128), which takes it before the base game's six. The rest is the base game's.",
       "source": "Herculan/docs/es1/formats/wld-world.md#the-expansions-copies",
       "verified": {
         "bytes": "000280b4+2116",
@@ -2630,6 +2645,75 @@
       }
     },
     {
+      "address": "0002a304",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "TexPoly_RandomPointOnCircle",
+      "description": "(poly, shift, r, camera, unused, angles, out) in stack order, callee-cleaned (RET 0x1c): slot +0x28 of TexPoly's vtable 00099726 and the clouds' 0009976a. With a = Math_RandomNext(000bd6e0), writes the angles (0, 0, a) and out = ((Math_Q14Multiply(r, Math_CosBam(a)) << shift) + camera.x, (Math_Q14Multiply(r, Math_CosBam(a - 0x4000)) << shift) + camera.y, +0x75). ES2's form (DBSIM 0042f860), shifting the offsets after the multiply, where ES1DBSIM's TexPoly_RandomPointOnCircle (00027540) takes a distance its caller has already shifted.",
+      "source": "ES1XDBSIM disassembly at 0002a304; es2_naming.py diff against ES1DBSIM 00027540"
+    },
+    {
+      "address": "0002a9d8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "TexPoly_ClipPolygon",
+      "description": "(poly, pairsOut, pairsIn): slot +0x34 of TexPoly's vtable 00099726 and the clouds' 0009976a, a slot the base game's tables lack, as ES2's TexPoly_ClipPolygon (DBSIM 0042ff88). The code of ES1DBSIM's Poly_ClipRingToNearPlaneWithUV (0005ce10), clipping the current polygon's ring and its texture pairs to the near plane, with the poly as a first argument and its interpolations done through a 64-bit multiply and divide where the base game's multiplies and divides in 32 bits. TexPoly_Render (0002a778) calls it through the slot.",
+      "source": "es2_naming.py diff ES1XDBSIM 0002a9d8 ES1DBSIM 0005ce10, and against DBSIM 0042ff88",
+      "verified": {
+        "bytes": "0002a9d8+910",
+        "sha1": "1093f0ff0d03",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0002ad68",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Clouds_Ctor",
+      "description": "(clouds, height, count, name) in stack order: allocates 0x113 bytes for a null clouds (returning 0 when that fails), runs TexPoly_Ctor (00029f84)(clouds, count, name), stores the clouds' vptr 0009976a, stores height at Clouds_Height (000b74a8) and returns the object. World_LoadTheater (000280b4) passes 0, the world file's short 12, the cloud count and the cloud bank's name, where the base game's builds the clouds inline.",
+      "source": "ES1XDBSIM decompile at 0002ad68",
+      "verified": {
+        "bytes": "0002ad68+105",
+        "sha1": "e7d8a6093048",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0002af34",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Clouds_Setup",
+      "description": "(clouds, camera), callee-cleaned: slot +0x24 of the clouds' vtable 0009976a. ES1DBSIM's Clouds_Setup (00027c00) with three differences: the height TexPoly_SetQuadAndRadius takes is Clouds_Height (000b74a8), the world file's short 12, where the base game's is 10000; each cloud's slot +0x28 call, TexPoly_RandomPointOnCircle (0002a304), takes the shift and the sign-extended Math_RandomNext(000bd6e0) word, where the base game's takes the unsigned word already shifted; and the wind's speed is Math_RandomBelow(000bd6e0, 1) + 1, so 1, where the base game's is 50 + Math_RandomBelow(100). Every draw uses the state 000bd6e0.",
+      "source": "ES1XDBSIM disassembly at 0002af34; ES1DBSIM disassembly at 00027c00",
+      "verified": {
+        "bytes": "0002af34+365",
+        "sha1": "4859c5b6dcd3",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "0002b0a4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Clouds_DriftAndDraw",
+      "description": "(clouds, camera), callee-cleaned: slot +0x38 of the clouds' vtable 0009976a (entered at its padding 0002b0a1). ES1DBSIM's Clouds_DriftAndDraw (00027d78) behind a test: it does nothing, neither the count drawn nor the drift nor TexPoly_DrawAtPoints (0002a4f8), unless the camera's Z (+8) is below twice Clouds_Height (000b74a8), the height of the cloud layer's panels.",
+      "source": "ES1XDBSIM disassembly at 0002b0a4",
+      "verified": {
+        "bytes": "0002b0a4+170",
+        "sha1": "32c13911bc15",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
       "address": "0002b50c",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -2642,6 +2726,21 @@
         "sha1": "24304d534641",
         "scope": "body",
         "via": "decompile"
+      }
+    },
+    {
+      "address": "0002c128",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "GndTex_Load",
+      "description": "(texelShift, fadeFile, textureName, short 0, short 5, short 6, short 4) in stack order, callee-cleaned (RET 0x1c): ES1DBSIM's GndTex_Load (00028de8) with the world file's short 13 first. It sets 000998cc to 1 and clears 000c475e, stores short 13 at GndTex_TexelShift (000b86a0), calls Math_CosBam(0xe000) and drops the answer, calls GndTex_Alloc (0002cc44) with 250 and 320 where the base game's passes 320 and 380, reads the fade file (assert at gndtex.cpp line 0x55), allocates the fade-table pointers as count x 4 bytes, stores 15, short 5 and half of short 0 as the base game's does, and builds the fade tables by its formula, entry b + j when the table count is 1 or less. It stores no span width.",
+      "source": "ES1XDBSIM disassembly at 0002c128; es2_naming.py diff against ES1DBSIM 00028de8",
+      "verified": {
+        "bytes": "0002c128+505",
+        "sha1": "f1c3a00b0ddf",
+        "scope": "body",
+        "via": "disasm"
       }
     },
     {
