@@ -328,9 +328,12 @@ sealed class DebugPanel(DebugOptions options, DebugProbes probes) : IMenuBarPane
 	/// <summary>Closes the panel on a left-click that lands outside it — everything it holds is a
 	/// view option or a live readout (see the class summary), so there is nothing to lose by
 	/// dismissing it this way, unlike TweaksMenu's Save/Cancel. Call once per <see cref="Draw"/>,
-	/// while the window is still current (before <c>ImGui.End()</c>).</summary>
+	/// while the window is still current (before <c>ImGui.End()</c>).
+	/// <para>The hover test allows an active item: the press on one of the panel's own checkboxes, buttons or scrollbar makes
+	/// that item active within the same frame, before this runs, and ImGui otherwise counts the window as not hovered
+	/// then, so the press would close the panel before its release could toggle anything.</para></summary>
 	private void CloseIfClickedOutside(bool justOpened) {
-		if (!justOpened && !ImGui.IsWindowHovered(ImGuiHoveredFlags.RootAndChildWindows)
+		if (!justOpened && !ImGui.IsWindowHovered(ImGuiHoveredFlags.RootAndChildWindows | ImGuiHoveredFlags.AllowWhenBlockedByActiveItem)
 				&& ImGui.IsMouseClicked(ImGuiMouseButton.Left)) {
 			IsOpen = false;
 		}
