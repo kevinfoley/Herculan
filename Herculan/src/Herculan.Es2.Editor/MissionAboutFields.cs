@@ -44,14 +44,11 @@ internal sealed class MissionAboutFields {
 
 		EditorText.Tooltip("Who made the mission.");
 
-		string? shownVersion = about.Version?.ToString(CultureInfo.InvariantCulture);
-		if (Line("Version:", "version", shownVersion, fieldStart, 0f, ImGuiInputTextFlags.CharsDecimal, out string? version)) {
-			edited = about with {
-				Version = int.TryParse(version, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int number) ? number : null,
-			};
+		if (Line("Version:", "version", about.Version, fieldStart, 0f, ImGuiInputTextFlags.None, out string? version)) {
+			edited = about with { Version = version };
 		}
 
-		EditorText.Tooltip("For keeping track of newer versions of the mission.");
+		EditorText.Tooltip("For keeping track of newer versions of the mission, written as you like, such as 1.2.");
 
 		if (Line("Date:", "date", about.Date, fieldStart, EditorText.ButtonRoom(TodayLabel), ImGuiInputTextFlags.None, out string? date)) {
 			edited = about with { Date = date };

@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text;
 
 namespace HercWorks.Core.Data.File.Msn;
@@ -10,15 +9,15 @@ namespace HercWorks.Core.Data.File.Msn;
 ///
 /// <list type="bullet">
 /// <item>Lines up to the first blank line are fields, each <c>Name: value</c>: <c>Author</c>, <c>Date</c> and
-/// <c>Version</c>, names in any case. The value runs to the line's end. <c>Version</c> is a whole number; one that is
-/// not reads as none. A field named twice takes its first value, and a line that is not a known field is skipped, so a
+/// <c>Version</c>, names in any case. The value runs to the line's end, and each is free text, <c>Version</c> included
+/// ("1.2", "2b"). A field named twice takes its first value, and a line that is not a known field is skipped, so a
 /// later field can be added without an older reader taking it for something else.</item>
 /// <item>Everything after that blank line is the <see cref="Description"/>, as many lines as it takes.</item>
 /// </list>
 ///
 /// <para>Control characters other than line breaks and tabs are dropped, and tabs read as spaces.</para>
 /// </summary>
-public sealed record MissionAbout(string? Author, string? Description, string? Date, int? Version) {
+public sealed record MissionAbout(string? Author, string? Description, string? Date, string? Version) {
 	/// <summary>The about file's extension, after its mission's name.</summary>
 	public const string Extension = ".ABT";
 
@@ -30,7 +29,7 @@ public sealed record MissionAbout(string? Author, string? Description, string? D
 
 	/// <summary>Whether the file says nothing: every field is missing or empty.</summary>
 	public bool IsBlank => string.IsNullOrEmpty(Author) && string.IsNullOrEmpty(Description) && string.IsNullOrEmpty(Date)
-		&& Version == null;
+		&& string.IsNullOrEmpty(Version);
 
 	/// <summary>Reads the file.</summary>
 	/// <param name="bytes">The file's bytes.</param>
@@ -41,8 +40,7 @@ public sealed record MissionAbout(string? Author, string? Description, string? D
 
 		string? author = null;
 		string? date = null;
-		int? version = null;
-		bool versionSeen = false;
+		string? version = null;
 		int line = 0;
 		for (; line < lines.Length && lines[line].Trim().Length > 0; line++) {
 			int colon = lines[line].IndexOf(':');
@@ -56,11 +54,8 @@ public sealed record MissionAbout(string? Author, string? Description, string? D
 				author ??= value;
 			} else if (name.Equals("Date", StringComparison.OrdinalIgnoreCase)) {
 				date ??= value;
-			} else if (name.Equals("Version", StringComparison.OrdinalIgnoreCase) && !versionSeen) {
-				versionSeen = true;
-				version = int.TryParse(value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int number)
-					? number
-					: null;
+			} else if (name.Equals("Version", StringComparison.OrdinalIgnoreCase)) {
+				version ??= value;
 			}
 		}
 
@@ -77,7 +72,7 @@ public sealed record MissionAbout(string? Author, string? Description, string? D
 		var text = new StringBuilder();
 		Field("Author", Author);
 		Field("Date", Date);
-		Field("Version", Version?.ToString(CultureInfo.InvariantCulture));
+		Field("Version", Version);
 		text.Append("\r\n");
 		if (!string.IsNullOrWhiteSpace(Description)) {
 			text.Append(Description.Trim().ReplaceLineEndings("\r\n")).Append("\r\n");
