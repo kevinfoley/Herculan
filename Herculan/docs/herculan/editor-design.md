@@ -52,7 +52,7 @@ The views do not mention a shift, since it changes nothing the designer can see 
 
 Save writes the mission as loose `MSN\<name>.MSN` and `.ENG` files into the install, the text taking the extension the shell's language reads. A loose file is read before any archive ([`../retail/formats/vol-archive.md`](../retail/formats/vol-archive.md#loose-files-on-disk-carry-no-prefix)), so the game plays the saved mission in place of the archive's, and deleting the loose files goes back to the archive's.
 
-Play plays the saved files, so unsaved changes are saved first. It writes the game's mission handoff into a temporary folder rather than the install's `DATA\`, so the install's own handoff is left alone.
+Play > "Play Mission" plays the saved files, so unsaved changes are saved first. It writes the game's mission handoff into a temporary folder rather than the install's `DATA\`, so the install's own handoff is left alone. The Play menu also sets the Mission Difficulty the mission is played at: the practice screen's option in `DATA\prefs.cfg`, the same setting the game's Custom Missions window shows.
 
 A campaign mission is shown on its stage's theater, since the campaign launch writes the theater over the mission's own. Every other mission is shown, and played from the editor, on its own theater and time of day ([`herculan-command-line.md`](herculan-command-line.md#what-runs), `--own-world`): a departure from retail the user chose, since retail's practice and `INSTANT ACTION` loads write theater 1 and the practice screen's time of day over them ([`../retail/formats/script-dat.md`](../retail/formats/script-dat.md#header-format)).
 

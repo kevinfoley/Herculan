@@ -95,6 +95,7 @@ public sealed class EditorHost {
 	private readonly NewMissionDialog _newMission;
 	private readonly EditorToolbox _toolbox;
 	private readonly PlayInGame _playInGame = new();
+	private readonly PlayDifficulty _playDifficulty;
 
 	// Whether the mission Play started the game on still had changes the Discard dropped, so the editor opens its saved
 	// files again once the game exits.
@@ -222,6 +223,7 @@ public sealed class EditorHost {
 		_flyFarPlane = _camera.FarPlane;
 		_padPointer = new GamepadPointer { Settings = JoystickMapFile.LoadForPlayer(_installData).Mouse };
 		_settingsPanel = new EditorSettingsPanel(_settings);
+		_playDifficulty = new PlayDifficulty(_installData, launch.ShellContent);
 		_help = new HelpWindow(() => _imgui?.RadialFont, () => _imgui?.ItalicFont);
 		IReadOnlyList<BrowsedMission> All() =>
 			MissionBrowser.Merge(MissionFileLaunch.List(launch.ShellContent()), SavedMissions.List(launch.InstallRoot),
@@ -1388,13 +1390,19 @@ public sealed class EditorHost {
 			_settingsPanel.Open();
 		}
 
-		string? whyNoPlay = WhyNoPlay;
-		if (ImGui.MenuItem("Play", null, false, whyNoPlay == null)) {
-			_saving.SaveFirst("playing it", StartPlay);
-		}
+		// Play, with the difficulty it plays at under it (PlayDifficulty).
+		if (ImGui.BeginMenu("Play")) {
+			string? whyNoPlay = WhyNoPlay;
+			if (ImGui.MenuItem("Play Mission", null, false, whyNoPlay == null)) {
+				_saving.SaveFirst("playing it", StartPlay);
+			}
 
-		if (whyNoPlay != null && ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled)) {
-			ImGui.SetTooltip(whyNoPlay);
+			if (whyNoPlay != null && ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled)) {
+				ImGui.SetTooltip(whyNoPlay);
+			}
+
+			_playDifficulty.DrawItems();
+			ImGui.EndMenu();
 		}
 
 		if (ImGui.MenuItem("Help")) {
