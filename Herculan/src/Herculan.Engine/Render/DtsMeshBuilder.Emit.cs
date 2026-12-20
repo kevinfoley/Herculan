@@ -32,8 +32,13 @@ public static partial class DtsMeshBuilder {
 		int lineVertices = edges.Count * 2;
 		var vertices = new MeshVertex[triangleVertices + lineVertices + points.Count];
 
+		TextureWalkFace?[]? walkFaces = null;
 		for (int i = 0; i < kept.Count; i++) {
 			EmitTriangle(kept[i], local: false, vertices, i * 3);
+			if (kept[i].Walk is { } walk) {
+				walkFaces ??= new TextureWalkFace?[kept.Count];
+				walkFaces[i] = walk.In(local: false);
+			}
 		}
 
 		for (int i = 0; i < edges.Count; i++) {
@@ -44,7 +49,7 @@ public static partial class DtsMeshBuilder {
 			EmitPoint(points[i], local: false, vertices, triangleVertices + lineVertices + i);
 		}
 
-		return new MeshBuild(vertices, triangleVertices, points.Count, StandaloneVertices(edges));
+		return new MeshBuild(vertices, triangleVertices, points.Count, StandaloneVertices(edges), walkFaces);
 	}
 
 	/// <summary>

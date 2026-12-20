@@ -2600,6 +2600,21 @@
       }
     },
     {
+      "address": "000288f8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Scene_DrawTerrainPass",
+      "description": "(camera), callee-cleaned (RET 4): ES1DBSIM's Scene_DrawTerrainPass (00025b68) with the clouds' draw through slot +0x38 where the base game's calls slot +0x34, which the expansion's TexPoly tables give TexPoly_ClipPolygon (0002a9d8). Hzline_Draw (00028ff4)(the hzline 0009954c, the canvas origin 000b70b8, camera) when the hzline exists, the clouds' (00099550) slot +0x38, Clouds_DriftAndDraw (0002b0a4), with camera when they exist, PointScatter_Update (00029c50)(the points 00099554, camera) when they exist, then Palette_BlendRangeByPitch (00028d74) through its padding 00028d71 (camera).",
+      "source": "Herculan/docs/es1/rendering/ground-and-sky.md#the-expansions-clouds; ES1XDBSIM disassembly at 000288f8",
+      "verified": {
+        "bytes": "000288f8+94",
+        "sha1": "e37045dbfbba",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
       "address": "00028958",
       "binary": "ES1XDBSIM",
       "type": "function",

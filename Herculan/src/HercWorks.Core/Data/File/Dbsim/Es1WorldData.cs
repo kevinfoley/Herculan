@@ -16,8 +16,8 @@ public class Es1WorldData {
 	/// <summary>
 	/// The 12 leading shorts, in file order (docs/es1/formats/wld-world.md#the-header-shorts): 0-7 the sky backdrop as
 	/// ES2's, 8 <see cref="PointColor"/>, 9 <see cref="FlatSetSelector"/>, 10 <see cref="PitchDownEntry"/> and 11
-	/// <see cref="PitchUpEntry"/>; the expansion's file adds shorts 12 and 13
-	/// (docs/es1/formats/wld-world.md#the-expansions-copies).
+	/// <see cref="PitchUpEntry"/>; the expansion's file adds 12 <see cref="CloudHeight"/> and 13
+	/// <see cref="GroundTexelShift"/> (docs/es1/formats/wld-world.md#the-expansions-copies).
 	/// </summary>
 	public short[] Header { get; set; } = new short[HeaderShorts];
 
@@ -68,6 +68,18 @@ public class Es1WorldData {
 
 	/// <summary>Header short 11, which the load stores at <c>000bc5d2</c>: the entry whose color it ends on at its highest step, looking up.</summary>
 	public short PitchUpEntry => HeaderShort(11);
+
+	/// <summary>
+	/// Header short 12, the expansion's: the height the clouds stand at, their panels at twice it
+	/// (docs/es1/formats/wld-world.md#the-expansions-copies); 0 in the base game's file, which has no short 12.
+	/// </summary>
+	public short CloudHeight => HeaderShort(12);
+
+	/// <summary>
+	/// Header short 13, the expansion's: the ground texture's texel shift, one texel covering 2^short 13 units
+	/// (docs/es1/formats/wld-world.md#the-expansions-copies); 0 in the base game's file, which has no short 13.
+	/// </summary>
+	public short GroundTexelShift => HeaderShort(13);
 
 	private short HeaderShort(int index) => Header.Length > index ? Header[index] : (short)0;
 

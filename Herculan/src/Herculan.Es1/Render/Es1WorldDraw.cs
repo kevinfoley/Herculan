@@ -27,7 +27,7 @@ public sealed class Es1WorldDraw {
 
 	private readonly Es1ZoneScene _scene;
 	private readonly Es1AppliedDetail _detail;
-	private readonly List<(SceneItem Item, Es1PlacedShape Shape, object Object)> _zoneItems = new();
+	private readonly List<(SceneItem Item, Es1PlacedShape Shape, object Object, GpuTextureWalkTable? Walk)> _zoneItems = new();
 	private readonly List<SceneItem> _flatZoneItems = new();
 	private readonly List<SceneItem> _hddMapZoneItems = new();
 	private readonly List<MechItems> _mechs = new();
@@ -58,17 +58,32 @@ public sealed class Es1WorldDraw {
 		DropPods = dropPods;
 		Smoke = smoke;
 
-		var meshes = new Dictionary<int, GpuMesh>();
+		// The expansion's zone shapes draw their textured faces from dba\terrain, as a HERC's do from its bank.
+		uint? terrainTexture = null;
+		if (scene.TerrainAtlas is { } terrainAtlas) {
+			var texture = terrainAtlas.Upload(gl, indexed: true);
+			owned.Add(texture);
+			terrainTexture = texture.Handle;
+		}
+
+		var meshes = new Dictionary<int, (GpuMesh Mesh, GpuTextureWalkTable? Walk)>();
 		for (int index = 0; index < scene.Shapes.Count; index++) {
 			var shape = scene.Shapes[index];
 			if (ModelOf(scene, shape) is not { Vertices.Length: > 0 } model) {
 				continue;
 			}
 
-			if (!meshes.TryGetValue(shape.ShapeIndex, out var mesh)) {
-				mesh = new GpuMesh(gl, model);
-				meshes[shape.ShapeIndex] = mesh;
+			if (!meshes.TryGetValue(shape.ShapeIndex, out var uploaded)) {
+				var mesh = new GpuMesh(gl, model);
 				owned.Add(mesh);
+				GpuTextureWalkTable? walk = null;
+				if (model.WalkFaces is { } faces) {
+					walk = new GpuTextureWalkTable(gl, TextureWalkTable.Pack(faces));
+					owned.Add(walk);
+				}
+
+				uploaded = (mesh, walk);
+				meshes[shape.ShapeIndex] = uploaded;
 			}
 
 			// The zone's shape object, Zone_ShapeObjects' entry for the record, boxed once so the pick answers one object for it.
@@ -76,11 +91,15 @@ public sealed class Es1WorldDraw {
 			// The effect lights are picked by the object's position and its shape's radius, slot +0x14's.
 			int radius = index < scene.ZoneShapes.Objects.Count ? scene.ZoneShapes.Objects[index].Radius : 0;
 			var frame = shape.Frame;
-			_zoneItems.Add((new SceneItem(mesh, WorldScale.ToRenderMatrix(frame)) {
+			_zoneItems.Add((new SceneItem(uploaded.Mesh, WorldScale.ToRenderMatrix(frame), terrainTexture) {
 				LightAnchor = (new Vec3i(frame.X, frame.Y, frame.Z), radius),
-			}, shape, zoneObject));
-			_flatZoneItems.Add(new SceneItem(mesh, WorldScale.ToRenderMatrix(shape.Frame)) { RepointedRamps = scene.Shading.FlatRamps });
-			_hddMapZoneItems.Add(new SceneItem(mesh, WorldScale.ToRenderMatrix(shape.Frame)) { RepointedRamps = scene.Shading.HddMapRamps });
+			}, shape, zoneObject, uploaded.Walk));
+			_flatZoneItems.Add(new SceneItem(uploaded.Mesh, WorldScale.ToRenderMatrix(shape.Frame), terrainTexture) {
+				RepointedRamps = scene.Shading.FlatRamps,
+			});
+			_hddMapZoneItems.Add(new SceneItem(uploaded.Mesh, WorldScale.ToRenderMatrix(shape.Frame), terrainTexture) {
+				RepointedRamps = scene.Shading.HddMapRamps,
+			});
 		}
 
 		foreach (var mech in world.MechPool) {
@@ -182,11 +201,17 @@ public sealed class Es1WorldDraw {
 
 	private void Place(Camera camera, Es1Mech? ridden, int focalShift, bool flat) {
 		var shading = _scene.Shading;
-		foreach (var (item, shape, _) in _zoneItems) {
+		bool perspective = Es1MechModels.PerspectiveTextureMapping;
+		for (int i = 0; i < _zoneItems.Count; i++) {
+			var (item, shape, _, walk) = _zoneItems[i];
 			var frame = shape.Frame;
 			int distance = camera.Position.ApproxDistanceTo(new Vec3i(frame.X, frame.Y, frame.Z));
 			item.Visible = frame.Z >= 0 && !shading.IsBeyondLastBand(Es1Shading.ZoneShapeTag, distance);
 			item.RepointedRamps = flat ? shading.FlatRamps : shading.RampsFor(Es1Shading.ZoneShapeTag, distance);
+			item.TextureWalk = perspective ? null : walk;
+			// The flat and command-map views draw the same shape in the same order.
+			_flatZoneItems[i].TextureWalk = item.TextureWalk;
+			_hddMapZoneItems[i].TextureWalk = item.TextureWalk;
 		}
 
 		foreach (var mech in _mechs) {

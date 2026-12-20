@@ -125,14 +125,14 @@ public sealed class Es1CloudLayer : IDisposable {
 
 		foreach (var position in positions) {
 			// Raster_FrontFacing of the normal (0, 0, -1) at corner 0: from below the panel its front is seen.
-			int frame = camera.Position.Z < position.Z + Es1Clouds.Height ? _clouds.FrameBelow : _clouds.FrameAbove;
+			int frame = camera.Position.Z < position.Z + _clouds.Height ? _clouds.FrameBelow : _clouds.FrameAbove;
 			if (frame >= _frames.Length || _frames[frame] is not { } texture) {
 				continue;
 			}
 
 			var far = _frameTexels[frame];
-			for (int k = 0; k < Es1Clouds.Corners.Length; k++) {
-				inView[k] = Vector3.Transform(WorldScale.ToRender(position + Es1Clouds.Corners[k]), view);
+			for (int k = 0; k < _clouds.Corners.Count; k++) {
+				inView[k] = Vector3.Transform(WorldScale.ToRender(position + _clouds.Corners[k]), view);
 			}
 
 			texels[0] = Vector2.Zero;

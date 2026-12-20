@@ -165,9 +165,14 @@ No archive holds an entry named by `w1dusk`, `w1dcrk`, `w2ice`, `w2slp`, `w3dese
 
 ## The expansion's copies
 
-The expansion's `SIMPATCH.VOL`, which answers before `SIMVOL0.VOL` ([the volume group](streams.md#the-volume-group)), holds 36 world files, `WORLD0` to `WORLD35`, 285 to 291 bytes, in ES2's layout of fourteen leading `int16`. Each of `WORLD0` to `WORLD23` is the retail file of its name with ES2's shorts 12 and 13, 10000 and 8, at `0x18`; `WORLD24` to `WORLD35` have 6000 and 7 there.
+The expansion's `SIMPATCH.VOL`, which answers before `SIMVOL0.VOL` ([the volume group](streams.md#the-volume-group)), holds 36 world files, `WORLD0` to `WORLD35`, 285 to 291 bytes, in ES2's layout of fourteen leading `int16`. Each of `WORLD0` to `WORLD23` is the retail file of its name with ES2's shorts 12 and 13, 10000 and 8, at `0x18`; `WORLD24` to `WORLD35` have 6000 and 7 there. By the base game's M = 6*t* + 2*v*, `WORLD24` to `WORLD29` are the expansion's theater 4, `waste`, and `WORLD30` to `WORLD35` its theater 5, `ruins` ([which theater](zone-terrain.md#which-zone-and-which-theater)).
 
-The expansion's `World_LoadTheater` (`ES1XDBSIM 000280b4`) reads the fourteen shorts and is otherwise [the base game's load](#the-load), but for the clouds and the ground texture, which take the two new shorts. Short 12 is the second argument of `ES1XDBSIM 0002ad68`, which builds the clouds from (0, short 12, the cloud count, the second string) into `ES1XDBSIM 00099550` in place of the base game's inline `TexPoly_Ctor`, and short 13 is the first argument of the expansion's `GndTex_Load` (`ES1XDBSIM 0002c128`), before the base game's six ([Open](#open)).
+The expansion's `World_LoadTheater` (`ES1XDBSIM 000280b4`) reads the fourteen shorts and is otherwise [the base game's load](#the-load), but for the clouds and the ground texture, which take the two new shorts:
+
+| Short | Retail values | What it drives |
+|---|---|---|
+| 12 | 10000; 6000 in `WORLD24` to `WORLD35` | the clouds' height: `Clouds_Ctor` (`ES1XDBSIM 0002ad68`), which builds the clouds from (0, short 12, the cloud count, the second string) into `ES1XDBSIM 00099550` in place of the base game's inline `TexPoly_Ctor`, stores it at `Clouds_Height` (`ES1XDBSIM 000b74a8`), and the panels stand at twice it ([the expansion's clouds](../rendering/ground-and-sky.md#the-expansions-clouds)) |
+| 13 | 8; 7 in `WORLD24` to `WORLD35` | the ground texture's texel shift, one texel covering 2^short 13 units: the first argument of the expansion's `GndTex_Load` (`ES1XDBSIM 0002c128`), before the base game's six, which stores it at `GndTex_TexelShift` (`ES1XDBSIM 000b86a0`) for the draw, where the base game's draw takes the literal 8 ([the textured ground](../rendering/ground-and-sky.md#the-textured-ground)) |
 
 ### The expansion's ground shapes
 
@@ -183,7 +188,6 @@ The expansion's `FlatObj_LoadResources` (`ES1XDBSIM 00007750`) loads `dba\` of t
 
 ## Open
 
-- **Open:** what the expansion's clouds (`ES1XDBSIM 0002ad68`) and ground texture (`ES1XDBSIM 0002c128`) do with [shorts 12 and 13](#the-expansions-copies): their bodies are unread.
 - **Open:** what `000928e0` (short 4 + short 6 − 1) is read for; `es2_xref.py` finds no reference to it besides the load's store.
 - **Open:** what ES2 reads its shorts 10 and 11 (`004cfd76`, `004cfd78`) and `004cfd74` and `004cfd7a` for.
 - **Open:** what reads `WORLD1.DPL` and `WORLD3.DPL`, which no M names.

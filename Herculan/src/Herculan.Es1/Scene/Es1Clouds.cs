@@ -9,6 +9,10 @@ namespace Herculan.Es1.Scene;
 /// <c>Clouds_DriftAndDraw</c> (<c>00027d78</c>) drifts with one wind and carries over each frame
 /// (docs/es1/rendering/ground-and-sky.md#the-clouds). This holds and moves the clouds; the backdrop draws them.
 ///
+/// <para>The expansion's clouds (docs/es1/rendering/ground-and-sky.md#the-expansions-clouds) stand at the world file's
+/// short 12, blow with a wind of at most one unit a step on each axis, are scattered by a signed draw, and neither drift
+/// nor draw while the camera is at or above their panels.</para>
+///
 /// <para>Retail steps the wind once per frame drawn, so its clouds drift faster on a faster machine. The viewer steps
 /// it <see cref="WindStepsPerSecond"/> times a second whatever the window's refresh rate, a rate the user chose.</para>
 /// </summary>
@@ -19,8 +23,8 @@ public sealed class Es1Clouds {
 	/// <summary><c>+0x69</c>, the field radius <c>Clouds_Setup</c> passes <c>TexPoly_SetQuadAndRadius</c>.</summary>
 	public const int FieldRadius = 200000;
 
-	/// <summary><c>+0x75</c>, the height a cloud's position stands at; its corners stand as high again above it.</summary>
-	public const int Height = 10000;
+	/// <summary>The base game's <see cref="Height"/>, the literal its <c>Clouds_Setup</c> passes.</summary>
+	public const int BaseHeight = 10000;
 
 	/// <summary><c>+0x6d</c> and <c>+0x71</c>, a panel's side.</summary>
 	public const int Size = 25000;
@@ -28,26 +32,35 @@ public sealed class Es1Clouds {
 	/// <summary><c>+0x79</c>, the margin either side of the field radius the carry-over uses.</summary>
 	public const int Margin = 10000;
 
-	/// <summary>How far the scatter shifts a 16-bit draw to make a cloud's distance from the viewer.</summary>
+	/// <summary>How far the scatter shifts a 16-bit draw, or its products, to make a cloud's distance from the viewer.</summary>
 	private const int DistanceShift = 1;
-
-	/// <summary>The panel's corners from the cloud's position, <c>TexPoly_SetQuadAndRadius</c>'s four points.</summary>
-	public static readonly Vec3i[] Corners = [
-		new(0, 0, Height), new(Size, 0, Height), new(Size, Size, Height), new(0, Size, Height),
-	];
 
 	private readonly Vec3i[] _positions;
 	private readonly bool[] _carried;
+	private readonly bool _expansion;
 	private Vec3i _wind;
 	private Vec3i _last;
 	private bool _setUp;
 	private double _pendingSeconds;
 
-	private Es1Clouds(int count, DynamixBitmapArray bank) {
+	private Es1Clouds(int count, DynamixBitmapArray bank, int height, bool expansion) {
 		_positions = new Vec3i[count];
 		_carried = new bool[count];
+		_expansion = expansion;
 		Bank = bank;
+		Height = height;
+		Corners = [new(0, 0, height), new(Size, 0, height), new(Size, Size, height), new(0, Size, height)];
 	}
+
+	/// <summary>
+	/// <c>+0x75</c>, the height a cloud's position stands at; its corners stand as high again above it.
+	/// <see cref="BaseHeight"/> in the base game's, the world file's short 12 (<c>Clouds_Height</c>,
+	/// <c>ES1XDBSIM 000b74a8</c>) in the expansion's.
+	/// </summary>
+	public int Height { get; }
+
+	/// <summary>The panel's corners from the cloud's position, <c>TexPoly_SetQuadAndRadius</c>'s four points.</summary>
+	public IReadOnlyList<Vec3i> Corners { get; }
 
 	/// <summary><c>dba\</c> the world file's cloud bank: the frames the panels show.</summary>
 	public DynamixBitmapArray Bank { get; }
@@ -59,8 +72,13 @@ public sealed class Es1Clouds {
 	public int FrameAbove { get; private set; }
 
 	/// <summary>The world file's clouds, or null when it names no bank or holds none.</summary>
-	public static Es1Clouds? From(Es1WorldData world, DynamixBitmapArray? bank) =>
-		world.CloudCount > 0 && bank != null ? new Es1Clouds(world.CloudCount, bank) : null;
+	/// <param name="world">The world file.</param>
+	/// <param name="bank">The cloud bank, or null.</param>
+	/// <param name="expansion">Whether the expansion's clouds are built, <c>Clouds_Ctor</c> (<c>ES1XDBSIM 0002ad68</c>) and its slots.</param>
+	public static Es1Clouds? From(Es1WorldData world, DynamixBitmapArray? bank, bool expansion = false) =>
+		world.CloudCount > 0 && bank != null
+			? new Es1Clouds(world.CloudCount, bank, expansion ? world.CloudHeight : BaseHeight, expansion)
+			: null;
 
 	/// <summary>Counts time toward the wind steps the next <see cref="Frame"/> takes.</summary>
 	public void Advance(double seconds) => _pendingSeconds += seconds;
@@ -68,12 +86,19 @@ public sealed class Es1Clouds {
 	/// <summary>
 	/// One frame of <c>Clouds_DriftAndDraw</c> seen from the camera: sets the layer up the first time,
 	/// moves the first (count · (the detail + 1)) &gt;&gt; 8 clouds by the wind steps due, carries over
-	/// every cloud, and returns the positions of those drawn.
+	/// every cloud, and returns the positions of those drawn. The expansion's (<c>ES1XDBSIM 0002b0a4</c>) does none
+	/// of it, and returns none, while the camera's Z is not below the panels', twice <see cref="Height"/>; the wind steps
+	/// due then are dropped, as retail's frames then step none.
 	/// </summary>
 	/// <param name="camera">The camera's position.</param>
 	/// <param name="detail">The detail preference.</param>
 	/// <param name="random">The random generator.</param>
 	public ReadOnlySpan<Vec3i> Frame(Vec3i camera, int detail, Random random) {
+		if (_expansion && camera.Z >= 2 * Height) {
+			_pendingSeconds = 0;
+			return [];
+		}
+
 		if (!_setUp) {
 			SetUp(camera, random);
 			_setUp = true;
@@ -118,23 +143,32 @@ public sealed class Es1Clouds {
 
 	/// <summary>
 	/// <c>Clouds_Setup</c>: each cloud at a random bearing and an unsigned random distance from the viewer, one wind of
-	/// 50 to 149 units a step, and the frame seen from above.
+	/// 50 to 149 units a step, and the frame seen from above. The expansion's (<c>ES1XDBSIM 0002af34</c>) takes the draw
+	/// signed and shifts the two products where the base game's shifts the distance, and its wind is 1 unit a step.
 	///
 	/// <para>The viewer runs no simulation, so its draws are not <c>Math_RandomNext</c>'s stream at that moment of a
 	/// mission: each is a uniform value over the same range.</para>
 	/// </summary>
 	private void SetUp(Vec3i camera, Random random) {
 		for (int i = 0; i < _positions.Length; i++) {
-			int distance = random.Next(0x10000) << DistanceShift;
+			int draw = random.Next(0x10000);
 			short bearing = unchecked((short)random.Next(0x10000));
-			_positions[i] = new Vec3i(
-				camera.X + SimMath.Q14MultiplyRounded(distance, SimTrig.Cos(bearing)),
-				camera.Y + SimMath.Q14MultiplyRounded(distance, SimTrig.Sin(bearing)),
-				Height);
+			int dx, dy;
+			if (_expansion) {
+				int signed = unchecked((short)draw);
+				dx = SimMath.Q14MultiplyRounded(signed, SimTrig.Cos(bearing)) << DistanceShift;
+				dy = SimMath.Q14MultiplyRounded(signed, SimTrig.Sin(bearing)) << DistanceShift;
+			} else {
+				int distance = draw << DistanceShift;
+				dx = SimMath.Q14MultiplyRounded(distance, SimTrig.Cos(bearing));
+				dy = SimMath.Q14MultiplyRounded(distance, SimTrig.Sin(bearing));
+			}
+
+			_positions[i] = new Vec3i(camera.X + dx, camera.Y + dy, Height);
 		}
 
 		short heading = unchecked((short)random.Next(0x10000));
-		int speed = 50 + random.Next(100);
+		int speed = _expansion ? random.Next(1) + 1 : 50 + random.Next(100);
 		_wind = new Vec3i(SimMath.Q14MultiplyRounded(speed, SimTrig.Cos(heading)),
 			SimMath.Q14MultiplyRounded(speed, SimTrig.Sin(heading)), 0);
 		FrameAbove = random.Next(3);

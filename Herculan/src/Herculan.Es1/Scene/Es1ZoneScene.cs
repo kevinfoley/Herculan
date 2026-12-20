@@ -89,6 +89,18 @@ public sealed class Es1ZoneScene {
 	/// </summary>
 	public Es1WorldData? World { get; }
 
+	/// <summary>
+	/// The bank the expansion's <c>Terrain_LoadZoneShapes</c> (<c>ES1XDBSIM 000228cc</c>) binds to the zone's shapes,
+	/// <c>dba\terrain</c> (docs/es1/formats/zone-terrain.md#the-expansions-load).
+	/// </summary>
+	public const string TerrainBankName = "TERRAIN";
+
+	/// <summary>
+	/// <see cref="TerrainBankName"/>'s atlas in <see cref="Palette"/>, which <see cref="Models"/>' textured faces sample;
+	/// null on the base game's build, which binds no bank, and when the install lacks the bank or the palette.
+	/// </summary>
+	public TextureAtlas? TerrainAtlas { get; private init; }
+
 	/// <summary>The theater's shape library, one mesh per record; null for a record with no geometry.</summary>
 	public IReadOnlyList<MeshBuild?> Models { get; }
 
@@ -115,8 +127,10 @@ public sealed class Es1ZoneScene {
 	/// <param name="zone">The zone.</param>
 	/// <param name="scheme">The cockpit scheme, or null.</param>
 	/// <param name="expansion">
-	/// Whether the expansion's <c>World_LoadTheater</c> (<c>ES1XDBSIM 000280b4</c>) reads the world file, in its 14-short
-	/// layout (docs/es1/formats/wld-world.md#the-expansions-copies).
+	/// Whether the expansion's programs load the scene: its <c>Terrain_LoadZoneShapes</c> (<c>ES1XDBSIM 000228cc</c>) binds
+	/// <see cref="TerrainBankName"/> to the shapes, and its <c>World_LoadTheater</c> (<c>ES1XDBSIM 000280b4</c>) reads the
+	/// world file in its 14-short layout (docs/es1/formats/wld-world.md#the-expansions-copies) and builds the clouds at
+	/// its short 12.
 	/// </param>
 	/// <exception cref="FileNotFoundException">The zone file is missing, which retail asserts on (<c>terrain.cpp</c> line <c>0x32</c>).</exception>
 	public static Es1ZoneScene Load(GameContent content, Es1Theater theater, short zone, Es1CockpitScheme? scheme = null,
@@ -138,10 +152,17 @@ public sealed class Es1ZoneScene {
 			? new BasesDgsTransformer().Parse(libraryBytes)
 			: null;
 
-		// Terrain_LoadZoneShapes binds no bitmap bank to the library's shapes, so they are built with none.
+		// The base game's Terrain_LoadZoneShapes binds no bitmap bank to the library's shapes, so they are built with none;
+		// the expansion's binds dba\terrain to each placed record's root shape, the textured faces drawing from it. The
+		// textured faces are mapped as a HERC's are, by palette index with index 0 drawn (TSTexture4Poly_Render's brush mode 7).
+		var terrainAtlas = expansion && palette != null
+				&& content.Read("dba", TerrainBankName + ".DBA") is { } terrainBytes
+				&& new DynamixBitmapArrayTransformer().Parse(terrainBytes) is { } terrainBank
+			? TextureAtlas.Build(terrainBank, palette)
+			: null;
 		var models = (library?.Shapes ?? Array.Empty<GridShape>())
 			.Select(shape => shape.Geometry is { } geometry
-				? DtsMeshBuilder.BuildRoot(geometry, atlas: null, shading.Surfaces)
+				? DtsMeshBuilder.BuildRoot(geometry, terrainAtlas, shading.Surfaces)
 				: (MeshBuild?)null)
 			.ToArray();
 
@@ -171,13 +192,14 @@ public sealed class Es1ZoneScene {
 			.ToArray();
 
 		return new Es1ZoneScene(theater, zone, theaterPalette, palette, shading, world, models, shapes) {
+			TerrainAtlas = terrainAtlas,
 			ZoneShapes = new Es1ZoneShapes(zoneShapes),
 			Horizon = world != null ? Es1Horizon.From(world, palette) : null,
 			Ground = world != null ? LoadGround(content, world) : null,
 			Skyline = world is { SkyBank.Length: > 0 } ? Es1Skyline.Load(content, world.SkyBank) : null,
 			Clouds = world is { CloudBank.Length: > 0 }
 				&& content.Read("dba", world.CloudBank + ".DBA") is { } cloudBytes
-					? Es1Clouds.From(world, new DynamixBitmapArrayTransformer().Parse(cloudBytes))
+					? Es1Clouds.From(world, new DynamixBitmapArrayTransformer().Parse(cloudBytes), expansion)
 					: null,
 			Specks = world != null ? Es1GroundSpecks.From(world) : null,
 			ImpactPalette = world is { ImpactPalette.Length: > 0 }

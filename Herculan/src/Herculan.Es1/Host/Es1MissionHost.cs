@@ -212,8 +212,8 @@ public static class Es1MissionHost {
 		header[9] = (short)(overrides.WorldVariant ?? header[9]);
 		header[8] = (short)(overrides.WorldDetail ?? header[8]);
 		var theater = new Es1Theater(header[0], header[9], header[8]);
-		if (!theater.IsValid) {
-			Console.Error.WriteLine($"No theater {theater.Index} with world variant {theater.WorldVariant} and detail {theater.WorldDetail}.");
+		if (!theater.IsValidIn(build)) {
+			Console.Error.WriteLine($"No theater {theater.Index} with world variant {theater.WorldVariant} and detail {theater.WorldDetail} in {build}.");
 			return 1;
 		}
 

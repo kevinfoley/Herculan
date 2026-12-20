@@ -11,14 +11,18 @@ The zone and the theater are header words 1 and 0 of `data\script.dat` ([`script
 
 Each loader copies `zoneXXXX` into a buffer, calls `ltoa` with the zone number, the address of the `XXXX` and radix 10, and opens `dat\zone<number>` through `ResourcePath_BuildFolderName` and `VolRStream_CtorFromPath`; the retail files are named that way, `ZONE1110.DAT` for zone 1110. A negative zone loads nothing.
 
-The theater indexes a table of four names, which names the shape library `dgs\<name>` and, in the simulator, the [shape table](#dattheater-the-shapes-dividing-lines) `dat\<name>`. The two programs' tables are in different orders ([Open](#open)):
+The theater indexes a table of names, which names the shape library `dgs\<name>` and, in the simulator, the [shape table](#dattheater-the-shapes-dividing-lines) `dat\<name>`. The base game's two programs hold four names each, in different orders ([Open](#open)); the expansion's simulator holds six, the base simulator's four and then `waste` and `ruins`:
 
-| Index | `Terrain_TheaterNames` (`000924a0`) | `ShellMap_TheaterNames` (`ES1GO 0007e228`) |
-|---|---|---|
-| 0 | `desert` | `temper` |
-| 1 | `temper` | `ice` |
-| 2 | `ice` | `desert` |
-| 3 | `urban` | `urban` |
+| Index | `Terrain_TheaterNames` (`000924a0`) | `ShellMap_TheaterNames` (`ES1GO 0007e228`) | the expansion's `Terrain_TheaterNames` (`ES1XDBSIM 000990bc`) |
+|---|---|---|---|
+| 0 | `desert` | `temper` | `desert` |
+| 1 | `temper` | `ice` | `temper` |
+| 2 | `ice` | `desert` | `ice` |
+| 3 | `urban` | `urban` | `urban` |
+| 4 | | | `waste` |
+| 5 | | | `ruins` |
+
+The expansion's world files follow the same rule, six to a theater: `WORLD24` to `WORLD29` are `waste`'s and `WORLD30` to `WORLD35` `ruins`' ([the expansion's world files](wld-world.md#the-expansions-copies)).
 
 ## The layout
 
@@ -77,7 +81,7 @@ A record whose first Z is negative gives its shape no line: the shape's object k
 | `ice` | 9 | (−2000, 4500) | (8700, −4800) |
 | `urban` | 2 | (−5000, −17000) | (441, 16540) |
 
-The expansion's `SIMPATCH.VOL` adds `dat\RUINS.DAT` and `dat\WASTE.DAT` in this layout, 312 bytes each, beside the libraries `dgs\RUINS.DGS` and `WASTE.DGS`, which it and `PSHELL2.VOL` hold. Neither name is in the two retail programs' tables ([Open](#open)).
+The expansion's `SIMPATCH.VOL` adds `dat\RUINS.DAT` and `dat\WASTE.DAT` in this layout, 312 bytes each, beside the libraries `dgs\RUINS.DGS` and `WASTE.DGS`, 13 shapes each, which it and `PSHELL2.VOL` hold: theaters 5 and 4 of the expansion's simulator ([which theater](#which-zone-and-which-theater)).
 
 Each frame the draw puts a zone shape's line through the shape's transform into its draw entry, and the sort tests which side of it the camera and the other object stand on ([the frame's draw](../rendering/polygon-shading.md#the-frames-draw)).
 
@@ -116,6 +120,10 @@ What the zone's shapes answer to a walking machine, a shot and a line of sight i
 
 The record a zone shape points at is its shape's [dividing line](#dattheater-the-shapes-dividing-lines). `ZoneShapeObj_TransformSegment` (`000206c8`), given the object and a 24-byte buffer, puts the line's two ends through the object's transform (`Context_GetTransform`, `Transform_ApplyToPoint`) into the buffer and returns it, or returns 0 when the record pointer is null; `ZoneShapeObj_WorldSegment` (`00020738`) does it into the static buffer `000afa28`.
 
+### The expansion's load
+
+The expansion's `Terrain_LoadZoneShapes` (`ES1XDBSIM 000228cc`) is the base game's with two differences. Its theater indexes the six-name table `ES1XDBSIM 000990bc` ([which theater](#which-zone-and-which-theater)). After loading the library's roots it loads `dba\terrain` with `ClassItem_LoadFromFile` (`ES1XDBSIM 0005d6b4`), and for each record stores that bank at `+0x26` of the record's root shape, where a `TSShape` keeps its bound bitmap array ([`TSShape`](../../retail/formats/dts-shape.md#part-chunks)), before building its object; the shapes' [textured faces](../rendering/polygon-shading.md#the-theater-shapes-faces) draw from it. `SIMPATCH.VOL`'s `TERRAIN.DBA` is 6,222 bytes, three frames of 72 × 48, 88 × 16 and 80 × 16. The dividing lines and the objects are the base game's.
+
 ## The shell's load
 
 `ShellMap_LoadZoneShapes` (`ES1GO 0000c7e3`, `src\shellmap.cpp`), with the map screen's object, the theater and the zone in stack order, reads the file as the simulator does and builds the objects differently:
@@ -137,6 +145,5 @@ The shell's `TSObj_Ctor`, (object, shape), allocates `0x32` bytes when given no 
 
 ## Open
 
-- **Open:** which theater indexes the expansion's programs give `ruins` and `waste` ([the shape tables](#dattheater-the-shapes-dividing-lines)): their theater tables are unread.
 - **Open:** what the word at `0x00` is. It holds 0 to 3, as a theater index does, and neither loader reads it after storing it; whether it names the zone's theater, and in which program's order.
 - **Open:** whether the shell and the simulator load different theaters for a retail mission. With header word 0 at 0, the simulator loads `dgs\desert` and the shell `dgs\temper`; which of the two the zones' shapes are authored for is not read.

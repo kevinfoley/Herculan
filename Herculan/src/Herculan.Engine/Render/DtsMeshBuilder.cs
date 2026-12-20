@@ -150,8 +150,12 @@ public readonly record struct MeshCell(CellGate Gate, MeshVertex[] Vertices, int
 /// <param name="PointVertexCount">How many trailing vertices are points.</param>
 /// <param name="StandaloneLineVertexCount">How many vertices at the end of the line range, just
 /// before the points, are line polys; a multiple of two.</param>
+/// <param name="WalkFaces">
+/// Per triangle, in <paramref name="Vertices"/>' order, the textured face it was fanned out of, at the rest pose, or null
+/// for a triangle that is no such face's; null when no triangle is — see <see cref="MeshSegment.WalkFaces"/>.
+/// </param>
 public readonly record struct MeshBuild(MeshVertex[] Vertices, int TriangleVertexCount,
-		int PointVertexCount = 0, int StandaloneLineVertexCount = 0) : IMeshRanges {
+		int PointVertexCount = 0, int StandaloneLineVertexCount = 0, TextureWalkFace?[]? WalkFaces = null) : IMeshRanges {
 	public static MeshBuild Empty { get; } = new(Array.Empty<MeshVertex>(), 0);
 
 	/// <summary>How many vertices belong to the outline pass.</summary>

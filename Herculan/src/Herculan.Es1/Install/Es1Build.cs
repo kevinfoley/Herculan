@@ -23,17 +23,27 @@ public sealed class Es1Build {
 	public const string ExpansionArchiveName = "PZONES1.VOL";
 
 	/// <summary>The base game's programs, <c>ES1GO</c> and <c>ES1DBSIM</c>.</summary>
-	public static Es1Build Base { get; } = new(isExpansion: false, maxArchives: 10, shellOptionCount: 17, simulatorOptionCount: 17);
+	public static Es1Build Base { get; } = new(isExpansion: false, maxArchives: 10, shellOptionCount: 17, simulatorOptionCount: 17,
+		theaterCount: 4);
 
 	/// <summary>The expansion's programs, <c>ES1XGO</c> and <c>ES1XDBSIM</c>.</summary>
-	public static Es1Build Expansion { get; } = new(isExpansion: true, maxArchives: 30, shellOptionCount: 18, simulatorOptionCount: 22);
+	public static Es1Build Expansion { get; } = new(isExpansion: true, maxArchives: 30, shellOptionCount: 18, simulatorOptionCount: 22,
+		theaterCount: 6);
 
-	private Es1Build(bool isExpansion, int maxArchives, int shellOptionCount, int simulatorOptionCount) {
+	private Es1Build(bool isExpansion, int maxArchives, int shellOptionCount, int simulatorOptionCount, int theaterCount) {
 		IsExpansion = isExpansion;
 		MaxArchives = maxArchives;
 		ShellOptionCount = shellOptionCount;
 		SimulatorOptionCount = simulatorOptionCount;
+		TheaterCount = theaterCount;
 	}
+
+	/// <summary>
+	/// How many theaters the simulator's table names, the first of <see cref="World.Es1Theater.Names"/>: 4 in the base
+	/// game's (<c>ES1DBSIM 000924a0</c>) and 6 in the expansion's (<c>ES1XDBSIM 000990bc</c>), which adds <c>waste</c> and
+	/// <c>ruins</c> (docs/es1/formats/zone-terrain.md#which-zone-and-which-theater).
+	/// </summary>
+	public int TheaterCount { get; }
 
 	/// <summary>
 	/// The options the shell keeps, which its <c>Prefs_Load</c> reads from <c>data\prefs.cfg</c> and its <c>Prefs_Save</c>

@@ -107,6 +107,17 @@ The shapes that stand on a zone ([`../formats/zone-terrain.md`](../formats/zone-
 
 So a theater shape's lit faces all shade along ramp 14, a single entry in every theater palette (255 in `WORLD0` and `WORLD1`), which the [distance bands](#the-zone-shapes) re-point for each shape before it is drawn; its flat faces draw their palette index unchanged at any distance.
 
+The expansion's `SIMPATCH.VOL` adds the libraries of its theaters 4 and 5 ([which theater](../formats/zone-terrain.md#which-zone-and-which-theater)) and a copy of `ICE.DGS` with the same faces as `SIMVOL0`'s. `RUINS.DGS` alone holds textured faces, which draw from the `dba\terrain` bank the expansion's load binds to every zone shape ([the expansion's load](../formats/zone-terrain.md#the-expansions-load)):
+
+| | `WASTE` | `RUINS` |
+|---|---|---|
+| `TSShadedPoly` | 351 | 462 |
+| `TSSolidPoly` | 177 | 176 |
+| `TSTexture4Poly` | 0 | 10 |
+| plain `TSPoly` | 12 | 52 |
+
+Which surface values the two libraries' faces carry is [Open](#open).
+
 ## The lights
 
 **A shape's faces are lit by one fixed sun, the same in every mission and theater, and by the flashes of impact effects near the shape; there is no ambient light.** A face's light sums the lights in `Light_ActiveList` (`000bdba6`) while it draws. `Light_Register` (`0005ba84`) has four callers, ES2's four ([ES2's effect lights](../../retail/rendering/effect-lights.md)): the mission's sun, `Light_ReregisterPersistent`, and the effect light manager's two getters.
@@ -298,7 +309,7 @@ In the missile camera's view, which `MfdMissileViewScreen_Paint` (`000364f8`) dr
 
 ## Open
 
-- **Open:** what a `TSShadedPoly` with a flag of 0, whose fill reaches the span routine as a palette index with the light in bits 16–23, draws, and which flags the shapes outside the theater libraries (`dts\`, `dgs\` other than the four) carry on their shaded, solid and Gouraud faces.
+- **Open:** what a `TSShadedPoly` with a flag of 0, whose fill reaches the span routine as a palette index with the light in bits 16–23, draws, and which flags the shapes outside the base game's theater libraries (`dts\`, `dgs\` other than the four, the expansion's `WASTE.DGS` and `RUINS.DGS` among them) carry on their shaded, solid, Gouraud and textured faces.
 - **Open:** the bitmap fills of `VGA_4` (`0008ab80`) and `BMP_8` (`0008e22c`, its edge functions `0008e3d0` and `0008e378`), what their spans do with index 0, and what `BMP_8`'s does with a mode-7 brush, whose table it does not pass; the simulator draws with neither ([the display drivers](#the-display-drivers)).
 - **Open:** no reference found by `es2_xref.py` to `Raster_InstallDriverTable`'s other caller `00073285`, to `GLDisplay_CtorAndOpen`'s other caller `00069a68`, or to `GLDisplay_Ctor` (`0006a3a8`), so no other path to a display driver is known.
 - **Open:** what `Sim_CreateDisplay`'s display field `+0x68` selects.
