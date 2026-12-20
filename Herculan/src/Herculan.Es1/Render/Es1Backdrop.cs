@@ -152,6 +152,16 @@ public sealed class Es1Backdrop : ISceneBackdrop, IDisposable {
 	/// </summary>
 	public int CentrePageColumn { get; set; } = CentreColumn;
 
+	/// <summary>
+	/// Whether the expansion's <c>Hzline_FillSky</c> (<c>ES1XDBSIM 000292b0</c>) fills a rolled sky: ES2's bands, the
+	/// first starting 2<i>h</i> below the line and ending (<i>t</i> − <i>h</i>) cos² roll above it
+	/// (docs/es1/rendering/ground-and-sky.md#the-expansions-sky). Past the last band the zenith colour fills the rest of
+	/// the view, as the base game's corner polygon does; the expansion's quad there has its corners out of order and
+	/// fills only the triangle between the last band and the point its diagonals cross, 500 pixels out, so a view whose
+	/// sky reaches farther than that from the last band at its sides keeps what the page held there.
+	/// </summary>
+	public bool Expansion { get; init; }
+
 	public void Draw(Camera camera, int viewportX, int viewportY, int viewportWidth, int viewportHeight) {
 		float scale = camera.FocalPixelsFor(viewportHeight) / FocalPixels;
 		var centre = camera.PrincipalPointInWindow(viewportX, viewportY, viewportWidth, viewportHeight);
@@ -185,7 +195,9 @@ public sealed class Es1Backdrop : ISceneBackdrop, IDisposable {
 		_shader.SetFloat("uGap", t);
 		_shader.SetFloat("uLineRow", lineRow);
 		_shader.SetFloat("uLineDown", lineDown);
-		_shader.SetFloat("uFirstSkyEdge", _horizon.SkyBandHeight * sinRoll * sinRoll + t * cosRoll);
+		_shader.SetFloat("uFirstSkyEdge", Expansion
+			? (t - _horizon.SkyBandHeight) * cosRoll * cosRoll
+			: _horizon.SkyBandHeight * sinRoll * sinRoll + t * cosRoll);
 
 		for (int k = 0; k < _groundColours.Length; k++) {
 			_shader.SetVector3(GroundBandNames[k], _groundColours[k]);
@@ -198,8 +210,8 @@ public sealed class Es1Backdrop : ISceneBackdrop, IDisposable {
 		bool textured = Options.Textured(_ground != null);
 		_shader.SetInt("uTextured", textured ? 1 : 0);
 		if (textured) {
-			SetTexturedGround(camera, _ground!, pitch, roll, heading, lineRow, scale, centre,
-				viewportY, viewportHeight);
+			SetTexturedGround(camera, _ground!, pitch, roll, heading, lineRow, lineDown, scale, centre, viewportX, viewportY,
+				viewportWidth, viewportHeight);
 		}
 
 		SetSkyline(heading, rolled, lineRow, lineDown, cosRoll, sinRoll);
@@ -273,20 +285,28 @@ public sealed class Es1Backdrop : ISceneBackdrop, IDisposable {
 	}
 
 	private void SetTexturedGround(Camera camera, Es1TexturedGround ground, short pitch, short roll, short heading,
-			float lineRow, float scale, Vector2 centre, int viewportY, int viewportHeight) {
+			float lineRow, float lineDown, float scale, Vector2 centre, int viewportX, int viewportY, int viewportWidth,
+			int viewportHeight) {
 		// start: the moved line's row, raised to the view's top row; the rows run from it to the view's bottom row.
 		int topRow = -(int)MathF.Round((viewportY + viewportHeight - centre.Y) / scale);
 		int bottomRow = (int)MathF.Round((centre.Y - viewportY) / scale) - 1;
 		int start = Math.Max((int)lineRow + 1, topRow);
-		int rows = Math.Max(bottomRow - start + 1, 0);
-		int groundStart = ground.UpdateSpanWidth(roll, start);
 		int z = camera.Position.Z;
-		int tableFirst = ground.RowTableFirst(z, pitch, rows, groundStart);
 
 		_shader.SetSamplerTexture("uGroundTexture", _groundTexture!.Handle, 0);
 		_shader.SetSamplerTexture("uFadeColours", _fadeColours!.Handle, 1);
-		_shader.SetFloat("uGroundStart", groundStart);
-		_shader.SetFloat("uRayShift", tableFirst - groundStart);
+		if (ground.Expansion) {
+			SetExpansionGroundRows(roll, start, lineDown, scale, centre, viewportX, viewportWidth, topRow, bottomRow);
+		} else {
+			int rows = Math.Max(bottomRow - start + 1, 0);
+			int groundStart = ground.UpdateSpanWidth(roll, start);
+			int tableFirst = ground.RowTableFirst(z, pitch, rows, groundStart);
+			_shader.SetFloat("uGroundStart", groundStart);
+			_shader.SetFloat("uRayShift", tableFirst - groundStart);
+			_shader.SetFloat("uColumnOrigin", roll == 0 ? CentreColumn : ground.SpanWidth >> 1);
+			_shader.SetFloat("uColumnStep", ColumnStep);
+		}
+
 		_shader.SetInt("uFullFadeRows", ground.FullFadeRows);
 
 		int compared = Math.Min(Es1TexturedGround.ComparedDistances, ground.Distances.Length);
@@ -301,9 +321,41 @@ public sealed class Es1Backdrop : ISceneBackdrop, IDisposable {
 		_shader.SetFloat("uSinPitch", SimTrig.Sin(pitch) / Q14);
 		_shader.SetFloat("uCosHeading", SimTrig.Cos(heading) / Q14);
 		_shader.SetFloat("uSinHeading", SimTrig.Sin(heading) / Q14);
-		_shader.SetVector2("uGroundOrigin", new Vector2(camera.Position.X & 0xffff, camera.Position.Y & 0xffff));
-		_shader.SetFloat("uColumnOrigin", roll == 0 ? CentreColumn : ground.SpanWidth >> 1);
-		_shader.SetFloat("uColumnStep", ColumnStep);
+		int originMask = (1 << (ground.TexelShift + 8)) - 1;
+		_shader.SetVector2("uGroundOrigin", new Vector2(camera.Position.X & originMask, camera.Position.Y & originMask));
+		_shader.SetFloat("uTexelSize", 1 << ground.TexelShift);
+	}
+
+	/// <summary>
+	/// The rows and columns of the expansion's <c>GndTex_Draw</c> (<c>ES1XDBSIM 0002c324</c>,
+	/// docs/es1/rendering/ground-and-sky.md#the-expansions-ground). It draws the view below the line turned by the roll, so
+	/// the line lies level; its rows count from that polygon's top, the line or the turned view's top corner, each row's ray
+	/// is its own, and each span steps the lateral offsets of its own columns about the projection centre.
+	///
+	/// <para>Retail's span runs from a column left of the polygon to one right of it and steps (<i>w</i> − 1)/<i>w</i> of
+	/// a column's offset a pixel over its <i>w</i> pixels, so the pattern slides by up to one column across the row; here
+	/// each pixel takes its own column's. Retail's polygon is closed by two points 4096 pixels from the line's ends, which
+	/// leave part of the view unpainted when an end lies inside it, and its bitmap can outgrow the 80,000 bytes held for
+	/// it, which is undefined; here the ground is the whole view below the line.</para>
+	/// </summary>
+	private void SetExpansionGroundRows(short roll, int start, float lineDown, float scale, Vector2 centre, int viewportX,
+			int viewportWidth, int topRow, int bottomRow) {
+		float top = start;
+		if (roll != 0) {
+			// The turned view rect's top: the least of its corners' roll-free rows, x sin r + y cos r.
+			float sin = SimTrig.Sin(roll) / Q14;
+			float cos = SimTrig.Cos(roll) / Q14;
+			int leftColumn = -(int)MathF.Round((centre.X - viewportX) / scale);
+			int rightColumn = (int)MathF.Round((viewportX + viewportWidth - centre.X) / scale) - 1;
+			float viewTop = MathF.Min(MathF.Min(leftColumn * sin + topRow * cos, rightColumn * sin + topRow * cos),
+				MathF.Min(leftColumn * sin + bottomRow * cos, rightColumn * sin + bottomRow * cos));
+			top = MathF.Max(lineDown + cos, viewTop);
+		}
+
+		_shader.SetFloat("uGroundStart", top);
+		_shader.SetFloat("uRayShift", 0f);
+		_shader.SetFloat("uColumnOrigin", CentreColumn);
+		_shader.SetFloat("uColumnStep", 1f);
 	}
 
 	private void SetSkyline(short heading, bool rolled, float lineRow, float lineDown, float cosRoll, float sinRoll) {

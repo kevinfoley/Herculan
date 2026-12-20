@@ -129,8 +129,8 @@ public sealed class Es1ZoneScene {
 	/// <param name="expansion">
 	/// Whether the expansion's programs load the scene: its <c>Terrain_LoadZoneShapes</c> (<c>ES1XDBSIM 000228cc</c>) binds
 	/// <see cref="TerrainBankName"/> to the shapes, and its <c>World_LoadTheater</c> (<c>ES1XDBSIM 000280b4</c>) reads the
-	/// world file in its 14-short layout (docs/es1/formats/wld-world.md#the-expansions-copies) and builds the clouds at
-	/// its short 12.
+	/// world file in its 14-short layout (docs/es1/formats/wld-world.md#the-expansions-copies), builds the clouds at
+	/// its short 12 and loads the ground texture with its short 13.
 	/// </param>
 	/// <exception cref="FileNotFoundException">The zone file is missing, which retail asserts on (<c>terrain.cpp</c> line <c>0x32</c>).</exception>
 	public static Es1ZoneScene Load(GameContent content, Es1Theater theater, short zone, Es1CockpitScheme? scheme = null,
@@ -195,7 +195,7 @@ public sealed class Es1ZoneScene {
 			TerrainAtlas = terrainAtlas,
 			ZoneShapes = new Es1ZoneShapes(zoneShapes),
 			Horizon = world != null ? Es1Horizon.From(world, palette) : null,
-			Ground = world != null ? LoadGround(content, world) : null,
+			Ground = world != null ? LoadGround(content, world, expansion) : null,
 			Skyline = world is { SkyBank.Length: > 0 } ? Es1Skyline.Load(content, world.SkyBank) : null,
 			Clouds = world is { CloudBank.Length: > 0 }
 				&& content.Read("dba", world.CloudBank + ".DBA") is { } cloudBytes
@@ -214,13 +214,13 @@ public sealed class Es1ZoneScene {
 	/// (docs/es1/rendering/ground-and-sky.md#loading-the-ground-texture). Retail asserts when the fade file does not
 	/// open; here the ground is banded instead.
 	/// </summary>
-	private static Es1TexturedGround? LoadGround(GameContent content, Es1WorldData world) {
+	private static Es1TexturedGround? LoadGround(GameContent content, Es1WorldData world, bool expansion) {
 		var texture = content.Read("dba", world.GroundTextureBank + ".64K") is { } textureBytes
 			? new Es1GroundTextureTransformer().Parse(textureBytes)
 			: null;
 		var fade = content.Read("dat", world.GroundFadeFile + ".DAT") is { } fadeBytes
 			? new Es1GroundFadeTransformer().Parse(fadeBytes)
 			: null;
-		return Es1TexturedGround.From(world, texture, fade);
+		return Es1TexturedGround.From(world, texture, fade, expansion);
 	}
 }

@@ -417,6 +417,7 @@ public static class Es1MissionHost {
 				backdrop = new Es1Backdrop(gl, scene.Horizon, scene.Ground, scene.Skyline, scene.Clouds, scene.Specks,
 						scene.Palette) {
 					Options = backdropOptions,
+					Expansion = world.Globals.Build.IsExpansion,
 				};
 				disposables.Add(backdrop);
 			}
@@ -504,6 +505,7 @@ public static class Es1MissionHost {
 						Es1Skyline.Load(content, Es1MfdMissileCamScreen.SkylineBank), null, null, palette) {
 						Options = backdropOptions,
 						FocalPixels = 1 << Es1MfdMissileCamScreen.FocalShift,
+						Expansion = world.Globals.Build.IsExpansion,
 					};
 					disposables.Add(missileHorizon);
 				}

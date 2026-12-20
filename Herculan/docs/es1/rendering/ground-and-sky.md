@@ -48,6 +48,20 @@ The camera is a context with its position at `+0`, `+4` and `+8` (x, y, z) and i
 
 The sky's colours are ES2's: bands of `+0x54` rows from the horizon colour `+0x28` (zenith colour + band count − 1) down one palette entry a band, then the zenith colour. Every fill installs the solid brush `{0, colour}` at the render context's `+0x22c` and puts the previous brush back afterwards.
 
+### The expansion's horizon
+
+The expansion's `Hzline_Draw` (`ES1XDBSIM 00028ff4`) and `Hzline_DrawWithOffset` (`ES1XDBSIM 00029010`) are the base game's code. Its `Hzline_BuildHorizon` (`ES1XDBSIM 000290d8`) shifts the line's *y* terms by `VideoMode_YCoordShift` (`ES1XDBSIM 0009e8a4`), as ES2's does by its own: the ends' *y* offsets are ∓(sin roll >> (6 − the shift)) and the midpoint's (*D* · (cos roll >> 6)) >> (8 − the shift), the *x* terms the base game's. Its `Hzline_BlitHorizonStrip` (`ES1XDBSIM 00029870`) shifts the [skyline's](#the-horizon-skyline) rolled sin roll terms right by 14 − the shift where the base game's shift by 14. The shift is 0 in the image and the expansion's `-v` sets it to 1 ([the expansion's switches](../simulation/main-loop.md#the-expansions-switches)), so without `-v` the line and the skyline are the base game's. The sky's rolled fill and the textured ground differ: [the expansion's sky](#the-expansions-sky), [the expansion's ground](#the-expansions-ground).
+
+### The expansion's sky
+
+The expansion's `Hzline_FillSky` (`ES1XDBSIM 000292b0`) makes the base game's test, installs its brush and fills the level sky as it does; its rolled branch is ES2's ([above the line](../../retail/rendering/distance-fog-and-sky.md#above-the-line)) but for the zenith quad's depth. With *h* the band height `+0x54`, *t* = `+0x6c` >> 1 and (`+0x48`, `+0x4c`) = (sin roll, −cos roll) in Q14:
+
+- the first quad's near edge is both ends less twice ((−(`+0x48` · *h*)) >> 14, (`+0x4c` · *h*) >> 14), 2*h* below the line;
+- band *i*'s far edge, *i* from 0, is both ends moved by ((−(`+0x48` · *h* · *i*)) >> 14, (((*i* − 1) · *h* + *t*) · `+0x4c`) >> 14), and each next quad's near edge the last one's far edge. Each quad (near left, near right, far right, far left) goes to `Raster_DrawPolygonReversed` (`ES1XDBSIM 0006f35f`) and the colour steps down one entry, for `+0x58` − 1 bands. In the frame turned by the roll, band *i* ends *h* · *i* + (*t* − *h*) · cos² roll above the line, so with the retail *t* below *h* the first band lies wholly below the line, under the ground;
+- past the last band one quad in the zenith colour, (far left, far right, far left + *o*, far right + *o*) with *o* = ((−(`+0x48` · 1000)) >> 14, (`+0x4c` · 1000) >> 14), 1000 pixels deep where ES2's is 5000. The corners are in ES2's order, which crosses the outline: its two long edges meet halfway, 500 pixels out, and past that each row's left end lies right of its right end, a row the span fill skips. So the zenith colour fills only the triangle from the last band's far edge to that point, narrowing from the line's 512 pixels to none, and a pixel of the sky beyond it keeps what the page held.
+
+The base game's rolled fill starts at the line itself and fills the rest of the sky to the view's corners ([above](#the-horizon-line-and-the-sky)).
+
 ## The ground
 
 `Hzline_FillGround` (`000267d8`), given the `hzline`, the canvas origin's x (0 when there is none) and the camera, paints nothing while both ends of the line lie below the view's bottom row. Otherwise:
@@ -122,6 +136,58 @@ Rolled, `GndTex_Draw` draws the rows in the roll-free frame and turns the bitmap
 `Bitmap_BlitRotatedUnpacked` is ES2's (`Bitmap_BlitRotatedUnpacked`, `00481750`): it unpacks a packed bitmap into the scratch buffer and calls `Bitmap_BlitRotatedScaled` (`00076630`) directly where ES2 goes through a wrapper. That is ES2's `Bitmap_BlitRotatedScaled` (`00488a8c`): the bitmap's whole frame, (0, 0) to (columns − 1, rows − 1), mirrored by flag bits 2 and 1, is mapped onto the rectangle (0, 0)–(width, height) turned by the angle about its top-left corner and moved to the point, and filled through brush mode 5 `{5, 4, the source corners, the bitmap}`, which leaves the bitmap's palette index 0 unpainted ([bitmap fills](polygon-shading.md#bitmap-fills-brush-modes-5-and-7)).
 
 `GndTex_Draw` bounds neither the width nor the bitmap's size: the span routine holds 380 steps and the buffer 380 × 320 bytes.
+
+### The expansion's ground
+
+**The expansion draws the textured ground in the frame turned by the roll, where the line lies level: it scan-converts the view below the line, gives each row of that polygon its own ray and each row's span its own two ends, and turns the result back onto the screen.** Its texel covers 2^short 13 units, 128 in `waste` and `ruins`, where the pattern repeats every 32,768.
+
+The expansion's `Hzline_FillGround` (`ES1XDBSIM 00029580`) makes the base game's test and paints the base game's bands. For the textured ground it passes its `GndTex_Draw` (`ES1XDBSIM 0002c324`) the canvas origin's *x*, `Raster_FocalShift`, pointers to the line's right end `+0x40` and left end `+0x38`, the camera's angles (camera `+0xc`) and the camera, where the base game's passes 8 and the two end rows.
+
+**The load.** The expansion's `GndTex_Load` (`ES1XDBSIM 0002c128`) takes the world file's short 13 before [the base game's](#loading-the-ground-texture) six arguments ([the expansion's copies](../formats/wld-world.md#the-expansions-copies)) and stores it at `GndTex_TexelShift` (`ES1XDBSIM 000b86a0`). The rest is the base game's load, but that it:
+
+- sets `ES1XDBSIM 000998cc` to 1, the base game's `00092c4c`, clears `ES1XDBSIM 000c475e`, and calls `Math_CosBam(0xe000)` and drops the answer;
+- has `GndTex_Alloc` (`ES1XDBSIM 0002cc44`), the base game's code, allocate the bitmap with 250 and 320, a buffer of 80,000 bytes, where the base game's passes 320 and 380;
+- asserts at `gndtex.cpp` line `0x55` when the fade file does not open;
+- makes every entry of a fade table *b* + *j* when the table count is 1 or less, which with its 15 tables it never is;
+- stores no span width.
+
+**The polygon.** `GndTex_Draw` does not read the canvas origin's *x*. With *L* and *R* the line's left and right ends, the view rect's left `+0x210`, top `+0x214`, right `+0x218` and bottom `+0x21c`, and *a* = |roll| (`0x7fff` for −`0x8000`), the ground's quad is:
+
+| Roll | The quad |
+|---|---|
+| *a* below `0x2000` | (left, `0x1000`), *L*, *R*, (right, `0x1000`) |
+| *a* from `0x2000` to `0x6000`, roll positive | (`0x1000`, bottom), *L*, *R*, (`0x1000`, top) |
+| *a* from `0x2000` to `0x6000`, roll 0 or less | *L*, *R*, (−`0x1000`, bottom), (−`0x1000`, top) |
+| *a* above `0x6000` | *L*, *R*, (left, −`0x1000`), (right, −`0x1000`) |
+
+The closing points are screen coordinates 4096 pixels off the view, so the quad's sides run from the line's ends to them and not along the view's edges: when an end of the line lies inside the view's columns, the side from it slants away and leaves view pixels on the ground's side of the line outside the quad, unpainted. At a roll of −40° looking down 38°, for one, that is a strip 85 columns wide.
+
+`Poly_ClipToRect` (`ES1XDBSIM 000729ec`) clips the quad to the view rect into six points, built with `__vec_ctor` and `GndTexPoint_ElementCtor` (`ES1XDBSIM 0002cbe0`); nothing more is drawn when none is left. The points are turned by the roll, `Math_Rotate2DPoint` through `Math_BuildRotation2D`(roll), moved by their bounding box's corner (least *x*, least *y*) to start at (0, 0), and scan-converted by `Poly_ScanConvertToSpanRegion` (`ES1XDBSIM 0007105c`); nothing more is drawn for 0 rows. The bitmap's columns become the box's width + 2 and its rows the region's. The projection centre, (view left − origin *x*, view top − origin *y*), is turned and moved the same way to (*cx*′, *cy*′).
+
+**The rows.** The row table at `ES1XDBSIM 000b74b0`, rebuilt on every call, gets an 8-byte entry {*s1*, *D*} for each row *k* of the box, from 0, with *f* = 2^`Raster_FocalShift`:
+
+```
+(q0, q1) = rotate((cy′ − 1 − k,  f),  −p)       the ray through the row, levelled
+D        = q0 ≠ 0 ? (−z · q1) / q0 : 10,000,000
+s1       = the second of rotate((−z, D), p)      through Math_TransposeRotation2D of the −p matrix
+```
+
+as the [base game's table](#the-textured-ground) builds them, *k* counted from the box's top row: the line's row, or the turned view's top corner when that lies below it. Row *k* of the bitmap then takes:
+
+1. its fade table: the table count (`ES1XDBSIM 000b8698`, 15) less 1 for the first `ES1XDBSIM 000b869c` rows (half of short 0), otherwise the number of the first 14 distances (`ES1XDBSIM 000b8690`) that *D* reaches or passes, as the base game's does;
+2. its span, from the region's left end − 1 to its right end + 1, *w* = right − left + 3 pixels;
+3. the span's two ends' ground points: (λ, *D*) with λ = ((column − *cx*′) · *s1*) >> `Raster_FocalShift`, through `Transform2D_ApplyToPoint` with the heading's `Math_BuildRotation2D` and the translation (camera *x*, camera *y*), each masked to 2^(short 13 + 8) − 1;
+4. *u* and *v*, the left point's *x*′ and *y*′ << (16 − short 13), and their steps ((right point − left point) << (16 − short 13)) / *w*, signed, each kept to 24 bits;
+5. `GndTex_DrawSpan` (`ES1XDBSIM 0002ce4d`), the base game's span routine on the expansion's globals, writing *w* pixels from the bitmap's pixels + *k* · columns + left − 1.
+
+So the texel's integer coordinate is the ground point's >> short 13. The span steps (*w* − 1)/*w* of the way from its left end's ground point to its right end's over its *w* pixels, so its last pixel falls short of the right end's by one step, under one column's travel.
+
+**Putting it on screen.** At a roll of 0, `Bitmap_Blit` (`ES1XDBSIM 0006eb94`) with flags 0 draws the bitmap with its top-left at (*cx* − *cx*′, *cy* − *cy*′). Rolled, `Bitmap_BlitRotatedUnpacked` (`ES1XDBSIM 0006ed60`) draws it turned by −roll, sized (columns, rows), at (*cx* + *P*.x, *cy* − *P*.y), *P* being (−*cx*′, *cy*′) turned by the roll.
+
+**Writes outside the buffer.** Nothing bounds the bitmap against its 80,000 bytes, and two writes fall outside it, both undefined behaviour:
+
+- at a roll of 0 the region is the rectangle from the line to the view's bottom, its left end 0 on every row, so row 0's span starts at the pixels − 1, one byte before the buffer;
+- rolled, the bitmap is (box width + 2) × rows bytes, which passes 80,000 once the roll exceeds about 7° with the whole view below the line (at 7°, 344 × 238), and the last rows' spans run past the buffer's end.
 
 ## The horizon skyline
 
@@ -263,6 +329,9 @@ Every draw of the set-up takes the state `ES1XDBSIM 000bd6e0`.
 | `Math_TransposeRotation2D`, `Math_BuildRotation2D`, `Transform2D_ApplyToPoint` | `00063df0`, `000694b8`, `00069448` | the three that [`fixed-point-math.md`](../simulation/fixed-point-math.md#the-assembly-library) lists as ES2's code |
 | `TSGroup_Ctor`, `TSGroup_Dtor` | `000547b4`, `00054888` | `Hzline`'s base, ES2's (`004757a8`, `004757f4`): the constructor allocates `0x28` bytes when given none, stores the vptrs `000961ca`, `000961ee`, `0009621a` and `0009624e` in turn and zeroes `+0x10` to `+0x1c`; the destructor stores `0009624e`, frees `+0x10`, `+0x14` (through `__vec_delete`) and `+0x18`, calls slot `+0x1c` with flags 3 on each non-null pointer of the `+0x26` (`uint16`) in the array `+0x1c` and frees the array, stores `0009621a`, calls `TSBase_Dtor` and frees the object on bit 0 of the flags |
 | `Bitmap_BlitRotatedUnpacked`, `Bitmap_BlitRotatedScaled` | `00067214`, `00076630` | |
+| `Hzline_Draw`, `Hzline_DrawWithOffset`, `Hzline_BuildHorizon` | `ES1XDBSIM 00028ff4`, `00029010`, `000290d8` | [the expansion's horizon](#the-expansions-horizon); the first two the base game's code |
+| `Hzline_FillSky`, `HzlineFill_VertexElementCtor`, `Hzline_FillGround`, `Hzline_BlitHorizonStrip` | `ES1XDBSIM 000292b0`, `00029564`, `00029580`, `00029870` | `HzlineFill_VertexElementCtor` the base game's code, `Hzline_FillSky` entering it by its padding `00029563` |
+| `GndTex_Load`, `GndTex_Draw`, `GndTexPoint_ElementCtor`, `GndTex_Alloc`, `GndTex_DrawSpan` | `ES1XDBSIM 0002c128`, `0002c324`, `0002cbe0`, `0002cc44`, `0002ce4d` | [the expansion's ground](#the-expansions-ground); `GndTex_Draw` takes the place of the base game's `GndTex_BuildRowTable` and `GndTex_Draw` and enters `GndTexPoint_ElementCtor`, `HzlineFill_VertexElementCtor`'s code, by its padding `0002cbdd`; `GndTex_Alloc` is the base game's code, and `GndTex_DrawSpan` the base game's on the expansion's globals, its 380 steps `0002ceb9`–`0002e204` byte for byte the base game's and its exit `0002e205`–`0002e20a` |
 
 ## Globals
 
@@ -279,6 +348,13 @@ Every draw of the set-up takes the state `ES1XDBSIM 000bd6e0`.
 | the pitch gradient's 16 colours, its built flag, its forced step | `000afde4`, `00092a3e`, `000928ee` |
 | the pitch gradient's colours read once: entry 64, short 10, short 11, entry 98 | `000afdd4`, `000afddc`, `000afdd8`, `000afde0` |
 | the 16 colours installed at 64–79 | `000afe24` |
+| the expansion's *y* coordinate shift | `ES1XDBSIM 0009e8a4` |
+| the expansion's ground bitmap object, its rows, its columns, its pixels pointer | `ES1XDBSIM 000b86a4`, `000b86a8`, `000b86aa`, `000b86b2` |
+| the expansion's row table, 8-byte {*s1*, *D*} | `ES1XDBSIM 000b74b0` |
+| the expansion's texel shift (short 13) | `ES1XDBSIM 000b86a0` |
+| the expansion's span: width, entry, destination, fade table − 240, selector | `ES1XDBSIM 00099900`, `00099928`, `000998f8`, `000998fc`, `000998f2` |
+| the expansion's span *u*, *v*, *du*, *dv* | `ES1XDBSIM 0009990c`, `00099914`, `0009991c`, `00099924` |
+| the expansion's fade tables, distances, table count, half of short 0 | `ES1XDBSIM 000b8688`, `000b8690`, `000b8698`, `000b869c` |
 
 ## Open
 

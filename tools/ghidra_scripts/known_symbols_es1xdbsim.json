@@ -172,7 +172,7 @@
       "type": "function",
       "confidence": "high",
       "name": "LandingCraftStation_ElementCtor",
-      "description": "(station): allocates 0x1f bytes when given none (0 on failure), builds the three 8-byte slots with __vec_new's helper (00068b33)(00004d27, 3, 8, station), whose constructor is a NOP falling into 00004d28, and returns the station; sets no field. Base_Construct's __vec_new element constructor for the landing craft's stations at +0x1c0, through 00004c6d's three NOPs.",
+      "description": "(station): allocates 0x1f bytes when given none (0 on failure), builds the three 8-byte slots with __vec_new's helper (__vec_ctor (00068b33))(00004d27, 3, 8, station), whose constructor is a NOP falling into 00004d28, and returns the station; sets no field. Base_Construct's __vec_new element constructor for the landing craft's stations at +0x1c0, through 00004c6d's three NOPs.",
       "source": "Herculan/docs/es1/simulation/structures.md#the-expansions-structures",
       "verified": {
         "bytes": "00004c70+66",
@@ -2660,6 +2660,111 @@
       }
     },
     {
+      "address": "00028ff4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Hzline_Draw",
+      "description": "(this, canvasOrigin, camera) in stack order, callee-cleaned: Hzline_DrawWithOffset (00029010)(this, canvasOrigin, the line offset +0x30, camera). The code of ES1DBSIM's Hzline_Draw (00026264), relocated operands aside.",
+      "source": "Herculan/docs/es1/rendering/ground-and-sky.md#the-horizon-line-and-the-sky",
+      "verified": {
+        "bytes": "00028ff4+27",
+        "sha1": "c6cedb40bd4e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00029010",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Hzline_DrawWithOffset",
+      "description": "(this, canvasOrigin, offset, camera) in stack order, callee-cleaned: ES2's Hzline_DrawWithOffset (DBSIM 0042ec08) on the camera's pitch (+0xc, negated into +0x34) and roll (+0xe into +0x36): Hzline_BuildHorizon (000290d8), both end rows + offset >> 1, both ends + canvasOrigin when it is non-null, Hzline_FillSky (000292b0), both end rows + 1, Hzline_FillGround (00029580)(this, canvasOrigin.x or 0, camera); then Hzline_BlitHorizonStrip (00029870)(this, canvasOrigin, offset, camera, +0x50) when either end row + offset is above 0, +0x50 is set and the preferences byte 000c5109 is non-zero. The code of ES1DBSIM's Hzline_DrawWithOffset (00026280), relocated operands aside.",
+      "source": "Herculan/docs/es1/rendering/ground-and-sky.md#the-horizon-line-and-the-sky",
+      "verified": {
+        "bytes": "00029010+199",
+        "sha1": "34d7daa38532",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000290d8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Hzline_BuildHorizon",
+      "description": "(this, canvasOrigin) in stack order, callee-cleaned: ES1DBSIM's Hzline_BuildHorizon (00026348) with the y terms shifted by VideoMode_YCoordShift (0009e8a4): the ends' y offsets are -/+(sin roll >> (6 - the shift)) where the base game's shift by 6, and the midpoint's y offset (D * (cos roll >> 6)) >> (8 - the shift) where the base game's shift by 8; the x terms are the base game's. With the shift 0, its value in the image, the line is the base game's.",
+      "source": "Herculan/docs/es1/rendering/ground-and-sky.md#the-expansions-horizon",
+      "verified": {
+        "bytes": "000290d8+471",
+        "sha1": "b28eb89eb422",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000292b0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Hzline_FillSky",
+      "description": "(this), callee-cleaned: ES1DBSIM's Hzline_FillSky (0002650c) with ES2's rolled branch (DBSIM 0042ee88). The test that skips the fill while both end rows lie above the view's top, the brush and the level branch are the base game's. Rolled, with h = +0x54, t = +0x6c >> 1 and (+0x48, +0x4c) = (sin roll, -cos roll): the first quad starts at both ends less twice ((-(+0x48 * h)) >> 14, (+0x4c * h) >> 14), 2h below the line; band i's far edge is both ends moved by ((-(+0x48 * h * i)) >> 14, (((i - 1) * h + t) * +0x4c) >> 14); each quad (near left, near right, far right, far left) goes to Raster_DrawPolygonReversed (0006f35f) and the colour steps down one entry; +0x58 - 1 bands. Past the last band one quad in the zenith colour, (far left, far right, far left + o, far right + o) with o = ((-(+0x48 * 1000)) >> 14, (+0x4c * 1000) >> 14), where ES2's o is 5000 deep: the corners' order crosses the outline.",
+      "source": "Herculan/docs/es1/rendering/ground-and-sky.md#the-expansions-sky",
+      "verified": {
+        "bytes": "000292b0+691",
+        "sha1": "2585b9f79b15",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "00029564",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HzlineFill_VertexElementCtor",
+      "description": "(p), callee-cleaned: returns p, or Mem_New (000015a4)(8) when p is null; writes nothing to the element. The element constructor of the five 8-byte points Hzline_FillSky (000292b0), through its padding entry 00029563, and Hzline_FillGround (00029580) build on their stacks with __vec_ctor (00068b33). The code of ES1DBSIM's HzlineFill_VertexElementCtor (000267bc), relocated operands aside.",
+      "source": "Herculan/docs/es1/rendering/ground-and-sky.md#functions",
+      "verified": {
+        "bytes": "00029564+27",
+        "sha1": "1a2e86f1f31c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00029580",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Hzline_FillGround",
+      "description": "(this, originX, camera) in stack order, callee-cleaned: ES1DBSIM's Hzline_FillGround (000267d8) but for the textured ground, which passes GndTex_Draw (0002c324) originX, Raster_FocalShift, pointers to the line's right end +0x40 and left end +0x38, the camera's angles (camera + 0xc) and the camera, where the base game's passes 8 and the two end rows; the test is the base game's, +0x70 set and the preferences byte 000c510b above 0009c982. The banded fill is the base game's, through Raster_FillRect (00059e24) level and Raster_DrawPolygonDispatch (0006effc) rolled, its points built with __vec_ctor (00068b33) and HzlineFill_VertexElementCtor (00029564).",
+      "source": "Herculan/docs/es1/rendering/ground-and-sky.md#the-expansions-ground",
+      "verified": {
+        "bytes": "00029580+752",
+        "sha1": "0fcaf8045d4e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00029870",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Hzline_BlitHorizonStrip",
+      "description": "(this, canvasOrigin, offset, camera, bank) in stack order, callee-cleaned: ES1DBSIM's Hzline_BlitHorizonStrip (00026ac8) with the rolled branch's sin roll terms shifted right by 14 - VideoMode_YCoordShift (0009e8a4) where the base game's shift by 14, per es2_naming.py diff; with the shift 0, its value in the image, the strip is the base game's.",
+      "source": "Herculan/docs/es1/rendering/ground-and-sky.md#the-expansions-horizon; es2_naming.py diff ES1DBSIM 00026ac8 ES1XDBSIM 00029870",
+      "verified": {
+        "bytes": "00029870+796",
+        "sha1": "4bae744ae969",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0002a304",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -2754,6 +2859,66 @@
       "verified": {
         "bytes": "0002c128+505",
         "sha1": "f1c3a00b0ddf",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "0002c324",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "GndTex_Draw",
+      "description": "(originX, shift, right, left, angles, camera) in stack order, callee-cleaned (RET 0x18): the expansion's ground draw, in place of ES1DBSIM's GndTex_BuildRowTable (00028fbc) and GndTex_Draw (00029120); originX is not read, right and left point at the line's two ends. With |roll| (0x7fff for -0x8000) below 0x2000 the quad is (view left +0x210, 0x1000), left, right, (view right +0x218, 0x1000); above 0x6000, left, right, (view left, -0x1000), (view right, -0x1000); between, by the roll's sign, (0x1000, view bottom +0x21c), left, right, (0x1000, view top +0x214) or left, right, (-0x1000, view bottom), (-0x1000, view top). Poly_ClipToRect (000729ec) clips it to the view rect into 6 points (built with __vec_ctor (00068b33) and GndTexPoint_ElementCtor's padding entry 0002cbdd); nothing more when none is left. The points are turned by Math_BuildRotation2D (0006b904)(roll) through Math_Rotate2DPoint (0006b89c), moved to their bounding box's corner (min x, min y), and scan-converted by Poly_ScanConvertToSpanRegion (0007105c); nothing more for 0 rows. The bitmap's columns, box width + 2, go to 000b86aa and its rows to 000b86a8. The projection centre (view left - origin, view top - origin) is turned and moved the same way to (cx', cy'). The 8-byte row table at 000b74b0, rebuilt every call, gets per box row k {s1, D}: D = (-z * q1) / q0, 10,000,000 for q0 = 0, of (q0, q1) the ray (cy' - 1 - k, 1 << shift) turned by -pitch, and s1 the second of (-z, D) turned by the transposed matrix (Math_TransposeRotation2D (0006b858)). Per row: fade table count - 1 (000b8698) for the first 000b869c rows, otherwise the number of the first count - 1 distances (000b8690) D reaches; the span's left - 1 and right + 1, width right - left + 3; the ends' lateral offsets ((column - cx') * s1) >> shift with D through Transform2D_ApplyToPoint (00070fec), the heading's Math_BuildRotation2D and the eye's (x, y) masked to (1 << (GndTex_TexelShift (000b86a0) + 8)) - 1; u and v the left point << (16 - GndTex_TexelShift) and the steps ((R - L) << (16 - GndTex_TexelShift)) / width, signed, each & 0xffffff, to 0009990c, 00099914, 0009991c and 00099924; the width to 00099900, the destination, the bitmap's pixels (the pointer at 000b86b2) + row * columns + left - 1, to 000998f8 and the fade table - 0xf0 to 000998fc; GndTex_DrawSpan (0002ce4d). Then the bitmap 000b86a4: Bitmap_Blit (0006eb94) with flags 0 at the box corner (cx - cx', cy - cy') when the roll is 0, otherwise Bitmap_BlitRotatedUnpacked (0006ed60) by -roll, sized (columns, rows), at (cx + P.x, cy - P.y) with P = (-cx', cy') turned by the roll. Nothing bounds the bitmap against GndTex_Alloc's 250 x 320 buffer.",
+      "source": "Herculan/docs/es1/rendering/ground-and-sky.md#the-expansions-ground",
+      "verified": {
+        "bytes": "0002c324+2233",
+        "sha1": "4f4593f432bd",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "0002cbe0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "GndTexPoint_ElementCtor",
+      "description": "(p), callee-cleaned (RET 4): returns p, or Mem_New (000015a4)(8) when p is null; writes nothing to the element. GndTex_Draw (0002c324) passes its padding entry 0002cbdd to __vec_ctor (00068b33) for its 4 and 6 8-byte points. The code of HzlineFill_VertexElementCtor (00029564).",
+      "source": "Herculan/docs/es1/rendering/ground-and-sky.md#the-expansions-ground",
+      "verified": {
+        "bytes": "0002cbe0+27",
+        "sha1": "d24a058febd6",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "0002cc44",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "GndTex_Alloc",
+      "description": "(rows, cols) in stack order, callee-cleaned: ES1DBSIM's GndTex_Alloc (00029714) on the expansion's globals, its selector allocation and its free the expansion's copies, per es2_naming.py diff: the 64 KB texture, its selector, and the ground bitmap's header and a buffer of rows * cols bytes. GndTex_Load (0002c128) passes 250 and 320, an 80,000-byte buffer.",
+      "source": "Herculan/docs/es1/rendering/ground-and-sky.md#the-expansions-ground; es2_naming.py diff ES1DBSIM 00029714 ES1XDBSIM 0002cc44",
+      "verified": {
+        "bytes": "0002cc44+220",
+        "sha1": "b4075c5cd6bd",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0002ce4d",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "GndTex_DrawSpan",
+      "description": "No arguments: one ground row, ES1DBSIM's GndTex_DrawSpan (0002991d) on the expansion's globals. Jumps to 0002e205 - 13 * the width (00099900) into 380 unrolled 13-byte steps, with u, v and their steps loaded from 0009990a..00099926, EDI from 000998f8, EBX (the fade table less 240) from 000998fc and GS from 000998f2. es2_naming.py diff finds the decompiles the same but for the steps' end address.",
+      "source": "Herculan/docs/es1/rendering/ground-and-sky.md#the-expansions-ground; es2_naming.py diff ES1DBSIM 0002991d ES1XDBSIM 0002ce4d",
+      "verified": {
+        "bytes": "0002ce4d+108",
+        "sha1": "9cbc9ad5179d",
         "scope": "body",
         "via": "disasm"
       }
@@ -3059,6 +3224,21 @@
       }
     },
     {
+      "address": "00059e24",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Raster_FillRect",
+      "description": "(rect), C convention: fills the inclusive rect {x0, y0, x1, y1} with the brush at the installed clip block's +0x228 (the block 000a041c points at). Brush mode 0 fills through g_RasterRoutines slot 2 (000a5544), mode 6 remaps through slot 3 (000a5548), and mode 4 draws the rect's outline with Raster_DrawLine under a temporary pen at +0x224; a colour whose top byte is 4 is read from the colour-ramp records at 000a1dad. The rect moves by the block's translation when +0x208 is set and is clipped by its mode +0x204: 0 none, 1 the rect at +0x20c (Rect_Intersect (0007e274)), otherwise each region of the list at +0, a rect region through Rect_Intersect (0007e274) and a span region through SpanList_FromRect (0007e23c) and SpanRegion_Intersect (0007e02c). The code of ES1DBSIM's Raster_FillRect (00053d9c), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 00059e24",
+      "verified": {
+        "bytes": "00059e24+664",
+        "sha1": "ef848400b6dd",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0005b388",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -3208,7 +3388,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Sim_ParseCommandLine",
-      "description": "(argv, argc) in stack order, callee-cleaned: ES1DBSIM's Sim_ParseCommandLine (00058e74) over 20 letters at 0009e230, base's 16 plus v (000bd63b = 1, 0009e8a4 = 1; -v1 sets 000bd63c to 1, -v2 sets it to 2 and 000bd65f to 1), b (000bd63d = 1), F (Sim_Language (000bd63a) = 'f') and G (Sim_Language = 'g'). Only - introduces a switch, and the character after it is looked up as it stands, so case-sensitive: -f and -g match nothing. The base's 16 case bodies match ES1DBSIM's instruction for instruction with absolute operands masked, -eggplant's storing to 000bd628; the case bodies (0005f03a-0005f3a2) are outside Ghidra's disassembly and were read in the image's bytes.",
+      "description": "(argv, argc) in stack order, callee-cleaned: ES1DBSIM's Sim_ParseCommandLine (00058e74) over 20 letters at 0009e230, base's 16 plus v (000bd63b = 1, VideoMode_YCoordShift (0009e8a4) = 1; -v1 sets 000bd63c to 1, -v2 sets it to 2 and 000bd65f to 1), b (000bd63d = 1), F (Sim_Language (000bd63a) = 'f') and G (Sim_Language = 'g'). Only - introduces a switch, and the character after it is looked up as it stands, so case-sensitive: -f and -g match nothing. The base's 16 case bodies match ES1DBSIM's instruction for instruction with absolute operands masked, -eggplant's storing to 000bd628; the case bodies (0005f03a-0005f3a2) are outside Ghidra's disassembly and were read in the image's bytes.",
       "source": "Herculan/docs/es1/simulation/main-loop.md; capstone disassembly of the case targets",
       "verified": {
         "bytes": "0005ef90+1071",
@@ -3593,6 +3773,21 @@
       }
     },
     {
+      "address": "00068b33",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "__vec_ctor",
+      "description": "Symantec C++ runtime `__vec_ctor`, from `vecnew.cpp`: (ctor, count, size, p) in stack order, callee-cleaned; 6.1's library declares it (p, size, count, ctor). When p and ctor are both non-null it calls ctor on each of the count elements at size intervals from p; it returns p. The code of ES1DBSIM's __vec_ctor (000610cb), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/compiler.md#constructors-and-destructors",
+      "verified": {
+        "bytes": "00068b33+50",
+        "sha1": "215e134e2e1e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0006af18",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -3786,6 +3981,21 @@
       "verified": {
         "bytes": "0006b7f4+100",
         "sha1": "3d1694a9a14d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0006b858",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Math_TransposeRotation2D",
+      "description": "(matrix), C convention: swaps the 2x2 int16 matrix's +2 and +4 entries. The code of ES1DBSIM's Math_TransposeRotation2D (00063df0), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/fixed-point-math.md#the-assembly-library",
+      "verified": {
+        "bytes": "0006b858+21",
+        "sha1": "f12b197608b3",
         "scope": "body",
         "via": "decompile"
       }
@@ -4046,6 +4256,36 @@
       }
     },
     {
+      "address": "0006eb94",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Bitmap_Blit",
+      "description": "(bitmap, flags, point) in stack order, callee-cleaned: draws a bitmap object's data (+4) at point with Raster_BlitDispatch (00073e78)(data, point, flags). A packed bitmap (+0x12 non-zero) is first unpacked by Bitmap_UnpackToScratch (0006ee18) into Bitmap_UnpackScratch (000c57aa), which stands in for the data pointer +0xe, with the unpacked size in +0xa, during the draw; afterwards both fields are put back and the scratch buffer is deleted unless Bitmap_UseCallerScratch (000c57a6) is set. The code of ES1DBSIM's Bitmap_Blit (00067048), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 0006eb94",
+      "verified": {
+        "bytes": "0006eb94+147",
+        "sha1": "df424da6418f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0006ed60",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Bitmap_BlitRotatedUnpacked",
+      "description": "(bitmap, angle, size, flip, position) in stack order, callee-cleaned: ES2's Bitmap_BlitRotatedUnpacked (DBSIM 00481750): a packed bitmap (+0x12) is unpacked by Bitmap_UnpackToScratch (0006ee18) into Bitmap_UnpackScratch, standing in for +0xe and +0xa for the call and freed after unless Bitmap_UseCallerScratch; then Bitmap_BlitRotatedScaled (000811d4)(bitmap + 4, position, flip, size, angle) directly where ES2 goes through a thunk. The code of ES1DBSIM's Bitmap_BlitRotatedUnpacked (00067214), relocated operands aside.",
+      "source": "Herculan/docs/es1/rendering/ground-and-sky.md#the-textured-ground",
+      "verified": {
+        "bytes": "0006ed60+159",
+        "sha1": "031b7fe909d0",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0006efa8",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -4056,6 +4296,81 @@
       "verified": {
         "bytes": "0006efa8+84",
         "sha1": "d690ac1778dd",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0006effc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Raster_DrawPolygonDispatch",
+      "description": "(count, points), C convention: draws a polygon with the brush {mode, colour} at the installed clip block's (000a041c) +0x228, translating the points by (+0x20c - +0x21c, +0x210 - +0x220) first when +0x208 is set. Fewer than three points, or brush mode 4, draw in the brush colour through a temporary brush at +0x224: one point through Gfx_PlotPixel (00070ba4), two through Raster_DrawLine, more as a line loop. For three or more: mode 0 fills through g_RasterRoutines slot 0 with the colour (a palette index for top byte 0, the ramp entry from 000a1dad for top byte 4, nothing otherwise), mode 1 goes to Raster_FillContourPolygon (000823d4), modes 5 and 7 to the routine at 000a55c0, mode 6 fills through slot 1 (000a5540) with the brush's second field. The fills scan-convert with Poly_ScanConvertToSpanRegion (0007105c) and clip per the clip mode +0x204: 0 none, 1 through Poly_ClipToRect (000729ec) against the rect at +0x20c, otherwise against each region of the block's list (rects through Poly_ClipToRect (000729ec), span regions through SpanRegion_Intersect (0007e02c)). es2_naming.py diff finds it identical to ES2's Raster_DrawPolygonDispatch (DBSIM 00483dac) but for labels. The code of ES1DBSIM's Raster_DrawPolygonDispatch (00068be0), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 0006effc",
+      "verified": {
+        "bytes": "0006effc+867",
+        "sha1": "4340032a3482",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0006f35f",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Raster_DrawPolygonReversed",
+      "description": "(count, points), C convention: ES2's Raster_DrawPolygonReversed (DBSIM 00484116): for three or more points copies them last to first into a local ring and, when the brush at the clip block's (000a041c) +0x228 is mode 5, points its +8 list at a reversed local copy for the call; then Raster_DrawPolygonDispatch. The code of ES1DBSIM's Raster_DrawPolygonReversed (00068f43), relocated operands aside.",
+      "source": "Herculan/docs/retail/rendering/polygon-fill.md",
+      "verified": {
+        "bytes": "0006f35f+153",
+        "sha1": "f2d94c45022f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00070fec",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Transform2D_ApplyToPoint",
+      "description": "(point, xform, out), C convention: out = the {int x, int y} point through the 2x2 int16 matrix (x * m0 + y * m2, x * m1 + y * m3, each + 0x2000 >> 14 in 64 bits) plus the int32 translation at +8/+0xc. The code of ES1DBSIM's Transform2D_ApplyToPoint (00069448), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/fixed-point-math.md#the-assembly-library",
+      "verified": {
+        "bytes": "00070fec+109",
+        "sha1": "04c39a39dd72",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0007105c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Poly_ScanConvertToSpanRegion",
+      "description": "ES2's Poly_ScanConvertToSpanRegion (DBSIM 00484614), the scan conversion of a polygon into a span region. ES1DBSIM's Poly_ScanConvertToSpanRegion (00076f54): es2_naming.py diff finds the two the same but for the computed jump's base, 000729e4 for 000788dc.",
+      "source": "es2_naming.py diff ES1DBSIM 00076f54 ES1XDBSIM 0007105c",
+      "verified": {
+        "bytes": "0007105c+1736",
+        "sha1": "662f105f3ab0",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000729ec",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Poly_ClipToRect",
+      "description": "ES2's Poly_ClipToRect (DBSIM 0048422c), the clip of a polygon to a rect. The code of ES1DBSIM's Poly_ClipToRect (000788e4), relocated operands aside: an exact match of the masked disassembly (es1_naming.py twin).",
+      "source": "Herculan/docs/es1/rendering/2d-drawing.md#clipped-polygons",
+      "verified": {
+        "bytes": "000729ec+1000",
+        "sha1": "5839c68c1c3f",
         "scope": "body",
         "via": "decompile"
       }
@@ -5373,6 +5688,15 @@
       "name": "Mem_PeakUse",
       "description": "dword: the heap's highest use, which Mem_TrackPeakUse (0005f40c) raises each frame. ES1DBSIM's Mem_PeakUse is at 00096f08.",
       "source": "Herculan/docs/es1/simulation/main-loop.md#globals; ES1DBSIM disassembly"
+    },
+    {
+      "address": "0009e8a4",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "VideoMode_YCoordShift",
+      "description": "The expansion's vertical coordinate shift, int32: 0 in the image; Sim_ParseCommandLine (0005ef90) stores 1 for -v. Hzline_BuildHorizon (000290d8) and Hzline_BlitHorizonStrip (00029870) shift the line's and the strip's y terms by it, as ES2's horizon does by its VideoMode_YCoordShift.",
+      "source": "Herculan/docs/es1/rendering/ground-and-sky.md#the-expansions-horizon"
     },
     {
       "address": "0009eaf3",

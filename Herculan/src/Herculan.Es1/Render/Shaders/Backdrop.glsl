@@ -33,7 +33,8 @@ uniform float uSkyBandHeight;
 uniform float uGap;
 
 // Level: the sky line's row, below the centre. Rolled: the line's distance below the centre along the rolled
-// vertical, and the first band's far edge from it, h sin^2 r + t cos r.
+// vertical, and the first band's far edge from it: h sin^2 r + t cos r in the base game, (t - h) cos^2 r in the
+// expansion, whose first band starts 2h below the line as ES2's does.
 uniform float uLineRow;
 uniform float uLineDown;
 uniform float uFirstSkyEdge;
@@ -45,7 +46,8 @@ uniform float uGroundBandHeight;
 uniform float uFirstGroundEdge;
 
 // The textured ground. uGroundStart is the roll-free row its first bitmap row lies on; uRayShift is how far the row
-// table GndTex_Draw reads was built from a different first row (Es1TexturedGround.RowTableFirst).
+// table GndTex_Draw reads was built from a different first row (Es1TexturedGround.RowTableFirst), 0 in the expansion's.
+// A texel covers uTexelSize world units.
 uniform int uTextured;
 uniform sampler2D uGroundTexture;
 uniform sampler2D uFadeColours;
@@ -61,6 +63,7 @@ uniform float uSinPitch;
 uniform float uCosHeading;
 uniform float uSinHeading;
 uniform vec2 uGroundOrigin;
+uniform float uTexelSize;
 uniform float uColumnOrigin;
 uniform float uColumnStep;
 
@@ -85,7 +88,7 @@ vec3 skyColour(vec2 p, vec2 rf) {
 		float above = uLineRow - floor(p.y);
 		band = above < uGap ? 0 : 1 + int(floor((above - uGap) / uSkyBandHeight));
 	} else {
-		// Its quads: the first from the line to h sin^2 r + t cos r, each next one h further.
+		// Its quads: the first ends at uFirstSkyEdge, each next one h further.
 		float above = uLineDown - rf.y;
 		band = above < uFirstSkyEdge ? 0 : 1 + int(floor((above - uFirstSkyEdge) / uSkyBandHeight));
 	}
@@ -131,13 +134,14 @@ bool texturedGround(vec2 rf, out vec3 colour) {
 	float D = q0 != 0.0 ? (-uHeight * q1) / q0 : 10000000.0;
 	float s1 = -uHeight * uSinPitch + D * uCosPitch;
 
-	// The span steps 204/256 of an even column's lateral offset a pixel from the view's left edge, bitmap column 0.
+	// The base game's span steps 204/256 of an even column's lateral offset a pixel from the view's left edge, bitmap
+	// column 0; the expansion's takes each column's own (uColumnOrigin 160, uColumnStep 1).
 	float column = rf.x - 0.5 + uColumnOrigin;
 	float lateral = (-160.0 + column * uColumnStep) * s1 / uFocal;
 	vec2 ground = vec2(
 		lateral * uCosHeading - D * uSinHeading,
 		lateral * uSinHeading + D * uCosHeading) + uGroundOrigin;
-	ivec2 texelAt = ivec2(floor(ground / 256.0)) & 255;
+	ivec2 texelAt = ivec2(floor(ground / uTexelSize)) & 255;
 	int texel = int(texelFetch(uGroundTexture, texelAt, 0).r * 255.0 + 0.5);
 
 	int table = 0;

@@ -25,15 +25,36 @@ public sealed class Es1TexturedGround {
 	/// <summary>The span width <c>GndTex_Load</c> stores at <c>00092c80</c>, the view's 320 columns.</summary>
 	public const int LoadedSpanWidth = 320;
 
+	/// <summary>The base game's <see cref="TexelShift"/>, the literal 8 its <c>Hzline_FillGround</c> passes <c>GndTex_Draw</c>.</summary>
+	public const int BaseTexelShift = 8;
+
 	/// <summary>The view's rows, which the rolled span width's formula takes as <c>0x320000</c> = 200 in Q14.</summary>
 	private const int ViewRowsQ14 = 0x320000;
 
-	private Es1TexturedGround(byte[] texels, int[] distances, byte[,] tables, int fullFadeRows) {
+	private Es1TexturedGround(byte[] texels, int[] distances, byte[,] tables, int fullFadeRows, int texelShift,
+			bool expansion) {
 		Texels = texels;
 		Distances = distances;
 		Tables = tables;
 		FullFadeRows = fullFadeRows;
+		TexelShift = texelShift;
+		Expansion = expansion;
 	}
+
+	/// <summary>
+	/// How far a ground point's coordinates shift right to give its texel's: one texel covers 2^<c>TexelShift</c> world
+	/// units, so the pattern repeats every 256 times that. <see cref="BaseTexelShift"/> in the base game; the world
+	/// file's short 13 in the expansion's, <c>GndTex_TexelShift</c> (<c>ES1XDBSIM 000b86a0</c>).
+	/// </summary>
+	public int TexelShift { get; }
+
+	/// <summary>
+	/// Whether the expansion's <c>GndTex_Draw</c> (<c>ES1XDBSIM 0002c324</c>) draws the ground
+	/// (docs/es1/rendering/ground-and-sky.md#the-expansions-ground): it builds the row table every frame, counts the rows
+	/// from the ground's own top in the frame turned by the roll, and steps each span across its own columns, so
+	/// <see cref="RowTableFirst"/>, <see cref="UpdateSpanWidth"/> and <see cref="SpanWidth"/> are the base game's alone.
+	/// </summary>
+	public bool Expansion { get; }
 
 	/// <inheritdoc cref="Es1GroundTexture.Texels"/>
 	public byte[] Texels { get; }
@@ -61,7 +82,15 @@ public sealed class Es1TexturedGround {
 	/// Builds the ground from the world file and the two files its fourth and fifth strings name, or returns null
 	/// when either is missing.
 	/// </summary>
-	public static Es1TexturedGround? From(Es1WorldData world, Es1GroundTexture? texture, Es1GroundFade? fade) {
+	/// <param name="world">The world file.</param>
+	/// <param name="texture">The ground texture, or null.</param>
+	/// <param name="fade">The fade file, or null.</param>
+	/// <param name="expansion">
+	/// Whether the expansion's programs draw the ground: its <c>GndTex_Load</c> (<c>ES1XDBSIM 0002c128</c>) takes the
+	/// texel shift from the world file's short 13, and its <c>GndTex_Draw</c> draws as <see cref="Expansion"/> says.
+	/// </param>
+	public static Es1TexturedGround? From(Es1WorldData world, Es1GroundTexture? texture, Es1GroundFade? fade,
+			bool expansion = false) {
 		if (texture == null || fade == null) {
 			return null;
 		}
@@ -82,7 +111,8 @@ public sealed class Es1TexturedGround {
 			}
 		}
 
-		return new Es1TexturedGround(texture.Texels, fade.Distances, tables, world.HorizonGap / 2);
+		return new Es1TexturedGround(texture.Texels, fade.Distances, tables, world.HorizonGap / 2,
+			expansion ? world.GroundTexelShift : BaseTexelShift, expansion);
 	}
 
 	/// <summary>
