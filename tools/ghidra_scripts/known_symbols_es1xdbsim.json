@@ -23,6 +23,15 @@
       }
     },
     {
+      "address": "000015f8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mem_Delete",
+      "description": "The global operator delete (pointer), its argument removed by this function (RET 4): ES2's Mem_Delete (DBSIM 0047743c) with a switch in place of its pool test. Memory_Free(g_SimPool (000b5928), pointer) while Mem_UseHeap (00096a40) is set, otherwise a return; ES2's tests the pointer with Memory_IsAllocatedBlock first and frees the rest. It is the release a destructor makes when bit 0 of its flags is set (Herculan/docs/es1/formats/compiler.md#constructors-and-destructors). free is the same body with the C convention. The code of ES1DBSIM's Mem_Delete (000015f8), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/memory.md#the-entry-points; ES1DBSIM decompile at 000015f8"
+    },
+    {
       "address": "000016e8",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -1585,7 +1594,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Mech_StaticDtor",
-      "description": "No arguments, frameless, no Ghidra function: ES1DBSIM's Mech_StaticDtor (00015e28): 000015f8 (the base game's Mem_Delete address)(g_MechPool (000b6b7c)) when it is not 0.",
+      "description": "No arguments, frameless, no Ghidra function: ES1DBSIM's Mech_StaticDtor (00015e28): Mem_Delete (000015f8) (the base game's Mem_Delete address)(g_MechPool (000b6b7c)) when it is not 0.",
       "source": "capstone disassembly of ES1XDBSIM 00017e9c"
     },
     {
@@ -2555,6 +2564,36 @@
       }
     },
     {
+      "address": "000234a4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ObjList_RebuildFrame",
+      "description": "No arguments: ES1DBSIM's ObjList_RebuildFrame (00020de0) with a fifth pool after the smoke balls': the drop pods' 000b6534 (Meteor_LoadResources (000078f0)), each walked from the end.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "000234a4+406",
+        "sha1": "0dea09cee613",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00023704",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ObjList_DrawFrameObjects",
+      "description": "(blend, eye) in stack order: ES1DBSIM's ObjList_DrawFrameObjects (00021008) with one difference: the word 0009e840, the textured polygons' fade TSTexture4Poly_Render (0005a194) reads, is 0 while the ground shapes are drawn and takes 0009e844 before the objects are.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00023704+613",
+        "sha1": "5ff18a607631",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "000244e4",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -2570,6 +2609,111 @@
       }
     },
     {
+      "address": "00024728",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CockpitViewManager_LoadViews",
+      "description": "(manager, name) in stack order, callee-cleaned: ES1DBSIM's CockpitViewManager_LoadViews (00021fb0), its .VUE records at 000b70c0, with three differences. Each view's clip regions go through CockpitClipRegions_Load (00027bf0) with the flag 000bd63c == 2. The scheme s is the manager's int16 +0x23 less 8 when above 15, and the scheme step installs one window: Palette_InstallRange (0002b1d8)(the cockpit palette 0009921c's colours + 16s entries, 16, 0x20), then the colour Palette_GetEntry (0002b294) gives for the int16 at 00099208[s] at 0x40, where the base game's installs 32 colours per scheme into 0x20 and 0x40. The canopy load and its g_LowMemory test (000c565c) and the rest are the base game's; a loop over the records under 000bd63c == 2 does nothing.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00024728+507",
+        "sha1": "501aad2f7c50",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00024924",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CockpitCanopy_LoadViewBitmap",
+      "description": "(manager, view) in stack order: ES1DBSIM's CockpitCanopy_LoadViewBitmap (00022184), asserting line 0x12a, with one addition: with 000bd63c == 1 and view 0 it also loads the next folder's file (the folder digit raised by 1) into slot 1 of +0x08, asserting line 0x131 when it does not open.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00024924+350",
+        "sha1": "34936fc90302",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00024a84",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CockpitCanopy_FreeViewBitmap",
+      "description": "(manager, view) in stack order: ES1DBSIM's CockpitCanopy_FreeViewBitmap (0002226c) with one addition: with 000bd63c == 1, view 0 also destroys and clears slot 1 of +0x08.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00024a84+127",
+        "sha1": "d62eeaec06e8",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00024b04",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CockpitView_ApplyViewState",
+      "description": "(manager, view) in stack order: ES1DBSIM's CockpitView_ApplyViewState (000222c0) with -v's digit branches: with 000bd63c == 2 it clears the flag that moves the widgets and the pilot channel's box by the old origin less the new, and stores the canvas origin without adding it to the context's +0x220/+0x224. With 000bd63c not 2 it is the base game's.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00024b04+703",
+        "sha1": "d6a4e5facdee",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00024dc4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CockpitView_SetView",
+      "description": "(manager, view) in stack order: ES1DBSIM's CockpitView_SetView (00022558), g_LowMemory at 000c565c, with -v's digit branches: with 000bd63c == 1 it does nothing for view 1, blits view 0's slot 1 bitmap 197 rows below the first, and for views 2 and 3 fills {0, 197, 319, 399} with colour 0x3f on the draw page; with 000bd63c == 2 it blits the view's bitmap through another blit with the size 320 x 400. With 000bd63c 0 it is the base game's.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00024dc4+476",
+        "sha1": "9548173e692f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0002505c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CockpitView_ProcessViewCommand",
+      "description": "(manager): ES1DBSIM's CockpitView_ProcessViewCommand (000226f0) with -v's and -b's branches: the page gates wait for page 1 where the base game's wait for 2 when 000bd63b is 1; with 000bd63c == 2 commands 0 and 1 also wait for pages 0 and that page, and stage their view change by CockpitView_ApplyViewState (00024b04) with the current view put back after; the vertical retrace wait runs only while -b's word 000bd63d is 0. With the three at 0 it is the base game's.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0002505c+674",
+        "sha1": "8b8c5bcff9de",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00025300",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CockpitView_StepViewTransition",
+      "description": "(manager): ES1DBSIM's CockpitView_StepViewTransition (00022904) with -v's branches (000bd63b == 1 makes the copies' and fills' bottom row 399 where the base game's is 199; 000bd63c == 2 changes commands 0 and 1's extents and steps and adds a page copy after their slide) and one change outside them: command 3, the return from the external view, copies {0, 0, 319, 199} where the base game's copies {0, 0, 320, 199}.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00025300+7786",
+        "sha1": "76c610f69a05",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "000271e8",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -2580,6 +2724,36 @@
       "verified": {
         "bytes": "000271e8+62",
         "sha1": "e61800bf5885",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0002796c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "View_FillOutside3dRect",
+      "description": "(manager): ES1DBSIM's View_FillOutside3dRect (00024b18) with the screen's last row 399 where 199 when 000bd63b is 1.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0002796c+281",
+        "sha1": "da17221db777",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00027bf0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CockpitClipRegions_Load",
+      "description": "(double, block, path) in stack order: ES1DBSIM's CockpitClipRegions_Load (00024d44) with a first argument: when it is not 0, each rect region's first column and row and each span region's row and count are doubled as read, and a span region's entries are read one dword at a time, each copied to the dword after it. With 0 it reads as the base game's. CockpitViewManager_LoadViews (00024728) passes -v's digit byte 000bd63c == 2.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00027bf0+664",
+        "sha1": "53136214b0e6",
         "scope": "body",
         "via": "decompile"
       }
@@ -2774,6 +2948,36 @@
       "source": "ES1XDBSIM disassembly at 0002a304; es2_naming.py diff against ES1DBSIM 00027540"
     },
     {
+      "address": "0002a778",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "TexPoly_Render",
+      "description": "(poly), callee-cleaned: slot +0x30 of TexPoly's vtable 00099726, of the clouds' 0009976a and of 000997ae. ES1DBSIM's TexPoly_Render (000279a4), relocated operands aside, with one difference: it clips through the poly's slot +0x34, TexPoly_ClipPolygon (0002a9d8), where the base game's calls Poly_ClipRingToNearPlaneWithUV. It calls Raster_FrontFacing (00062f98), Poly_ProjectIndexedVertices (0006318c) and PolyFill_FillThenOutline (00063d84), and passes __vec_ctor TexPoly_RenderPointElementCtor (0002a9bc) by its padding entry 0002a9b9 for its 32 8-byte points.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0002a778+577",
+        "sha1": "8adce0aa8cde",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0002a9bc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "TexPoly_RenderPointElementCtor",
+      "description": "(p), callee-cleaned: returns p, or Mem_New(8) when p is null; writes nothing to the element. ES1DBSIM's TexPoly_RenderPointElementCtor (00027be4). The element constructor TexPoly_Render (0002a778) passes __vec_ctor by its padding entry 0002a9b9.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0002a9bc+27",
+        "sha1": "410c8ac1d2e6",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0002a9d8",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -2799,6 +3003,96 @@
       "verified": {
         "bytes": "0002ad68+105",
         "sha1": "e7d8a6093048",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0002add4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Clouds_Dtor",
+      "description": "(object, flags), callee-cleaned: slot +0x1c of 0009976a. For a non-null object stores 0009976a, 000997ae, 000997f2, 0009981e, 0009984a and 00099876 in turn, the tables Clouds_Dtor (0002add4) stores from the clouds' vtable 0009976a on, then calls TSBase_Dtor (000624b0)(object, 0) and Mem_Delete (000015f8) on flags bit 0. ES1DBSIM's Clouds_Dtor (00025a08), relocated operands aside. It frees none of TexPoly's arrays or its bank.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0002add4+72",
+        "sha1": "ed39714f1218",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0002ae20",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "TexPoly_DtorCloudsCopy",
+      "description": "(object, flags), callee-cleaned: slot +0x1c of 000997ae. For a non-null object stores 000997ae, 000997f2, 0009981e, 0009984a and 00099876 in turn, the tables Clouds_Dtor (0002add4) stores from the clouds' vtable 0009976a on, then calls TSBase_Dtor (000624b0)(object, 0) and Mem_Delete (000015f8) on flags bit 0. ES1DBSIM's TexPoly_DtorTheaterCopy (00025a54), relocated operands aside.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0002ae20+66",
+        "sha1": "87270a1d5edd",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0002ae64",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "TSTexture4Poly_DtorCloudsCopy",
+      "description": "(object, flags), callee-cleaned: slot +0x1c of 000997f2. For a non-null object stores 000997f2, 0009981e, 0009984a and 00099876 in turn, the tables Clouds_Dtor (0002add4) stores from the clouds' vtable 0009976a on, then calls TSBase_Dtor (000624b0)(object, 0) and Mem_Delete (000015f8) on flags bit 0. ES1DBSIM's TSTexture4Poly_DtorTheaterCopy (00025a98), relocated operands aside.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0002ae64+60",
+        "sha1": "d4d8b86a526a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0002aea0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "TSSolidPoly_DtorCloudsCopy",
+      "description": "(object, flags), callee-cleaned: slot +0x1c of 0009981e. For a non-null object stores 0009981e, 0009984a and 00099876 in turn, the tables Clouds_Dtor (0002add4) stores from the clouds' vtable 0009976a on, then calls TSBase_Dtor (000624b0)(object, 0) and Mem_Delete (000015f8) on flags bit 0. ES1DBSIM's TSSolidPoly_DtorTheaterCopy (00025ad4), relocated operands aside.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0002aea0+54",
+        "sha1": "3dc73eced129",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0002aed8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "TSPoly_DtorCloudsCopy",
+      "description": "(object, flags), callee-cleaned: slot +0x1c of 0009984a. For a non-null object stores 0009984a and 00099876 in turn, the tables Clouds_Dtor (0002add4) stores from the clouds' vtable 0009976a on, then calls TSBase_Dtor (000624b0)(object, 0) and Mem_Delete (000015f8) on flags bit 0. ES1DBSIM's TSPoly_DtorTheaterCopy (00025b0c), relocated operands aside.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0002aed8+48",
+        "sha1": "e210ee161006",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0002af08",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "TSGroupItem_DtorCloudsCopy",
+      "description": "(object, flags), callee-cleaned: slot +0x1c of 00099876. For a non-null object stores 00099876 in turn, the tables Clouds_Dtor (0002add4) stores from the clouds' vtable 0009976a on, then calls TSBase_Dtor (000624b0)(object, 0) and Mem_Delete (000015f8) on flags bit 0. ES1DBSIM's TSGroupItem_DtorTheaterCopy (00025b3c), relocated operands aside.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0002af08+42",
+        "sha1": "55d625e53997",
         "scope": "body",
         "via": "decompile"
       }
@@ -2831,6 +3125,51 @@
         "sha1": "32c13911bc15",
         "scope": "body",
         "via": "disasm"
+      }
+    },
+    {
+      "address": "0002b1d8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Palette_InstallRange",
+      "description": "(entries, count, first) in stack order: ES1DBSIM's Palette_InstallRange (00027e98), the same code after normalisation.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0002b1d8+127",
+        "sha1": "9d7b869da5a8",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0002b294",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Palette_GetEntry",
+      "description": "(index): ES1DBSIM's Palette_GetEntry (00027f54), the same code after normalisation.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0002b294+29",
+        "sha1": "44126b0e07da",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0002b2b4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Palette_FlushDirtyRange",
+      "description": "No arguments: ES1DBSIM's Palette_FlushDirtyRange (00027f74), relocated operands aside.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0002b2b4+140",
+        "sha1": "31402d2f0a6f",
+        "scope": "body",
+        "via": "decompile"
       }
     },
     {
@@ -2869,7 +3208,7 @@
       "type": "function",
       "confidence": "high",
       "name": "GndTex_Draw",
-      "description": "(originX, shift, right, left, angles, camera) in stack order, callee-cleaned (RET 0x18): the expansion's ground draw, in place of ES1DBSIM's GndTex_BuildRowTable (00028fbc) and GndTex_Draw (00029120); originX is not read, right and left point at the line's two ends. With |roll| (0x7fff for -0x8000) below 0x2000 the quad is (view left +0x210, 0x1000), left, right, (view right +0x218, 0x1000); above 0x6000, left, right, (view left, -0x1000), (view right, -0x1000); between, by the roll's sign, (0x1000, view bottom +0x21c), left, right, (0x1000, view top +0x214) or left, right, (-0x1000, view bottom), (-0x1000, view top). Poly_ClipToRect (000729ec) clips it to the view rect into 6 points (built with __vec_ctor (00068b33) and GndTexPoint_ElementCtor's padding entry 0002cbdd); nothing more when none is left. The points are turned by Math_BuildRotation2D (0006b904)(roll) through Math_Rotate2DPoint (0006b89c), moved to their bounding box's corner (min x, min y), and scan-converted by Poly_ScanConvertToSpanRegion (0007105c); nothing more for 0 rows. The bitmap's columns, box width + 2, go to 000b86aa and its rows to 000b86a8. The projection centre (view left - origin, view top - origin) is turned and moved the same way to (cx', cy'). The 8-byte row table at 000b74b0, rebuilt every call, gets per box row k {s1, D}: D = (-z * q1) / q0, 10,000,000 for q0 = 0, of (q0, q1) the ray (cy' - 1 - k, 1 << shift) turned by -pitch, and s1 the second of (-z, D) turned by the transposed matrix (Math_TransposeRotation2D (0006b858)). Per row: fade table count - 1 (000b8698) for the first 000b869c rows, otherwise the number of the first count - 1 distances (000b8690) D reaches; the span's left - 1 and right + 1, width right - left + 3; the ends' lateral offsets ((column - cx') * s1) >> shift with D through Transform2D_ApplyToPoint (00070fec), the heading's Math_BuildRotation2D and the eye's (x, y) masked to (1 << (GndTex_TexelShift (000b86a0) + 8)) - 1; u and v the left point << (16 - GndTex_TexelShift) and the steps ((R - L) << (16 - GndTex_TexelShift)) / width, signed, each & 0xffffff, to 0009990c, 00099914, 0009991c and 00099924; the width to 00099900, the destination, the bitmap's pixels (the pointer at 000b86b2) + row * columns + left - 1, to 000998f8 and the fade table - 0xf0 to 000998fc; GndTex_DrawSpan (0002ce4d). Then the bitmap 000b86a4: Bitmap_Blit (0006eb94) with flags 0 at the box corner (cx - cx', cy - cy') when the roll is 0, otherwise Bitmap_BlitRotatedUnpacked (0006ed60) by -roll, sized (columns, rows), at (cx + P.x, cy - P.y) with P = (-cx', cy') turned by the roll. Nothing bounds the bitmap against GndTex_Alloc's 250 x 320 buffer.",
+      "description": "(originX, shift, right, left, angles, camera) in stack order, callee-cleaned (RET 0x18): the expansion's ground draw, in place of ES1DBSIM's GndTex_BuildRowTable (00028fbc) and GndTex_Draw (00029120); its body reads the arguments from shift on ([EBP + 0xc] to [EBP + 0x1c]), originX being removed only by the RET; right and left point at the line's two ends. With |roll| (0x7fff for -0x8000) below 0x2000 the quad is (view left +0x210, 0x1000), left, right, (view right +0x218, 0x1000); above 0x6000, left, right, (view left, -0x1000), (view right, -0x1000); between, by the roll's sign, (0x1000, view bottom +0x21c), left, right, (0x1000, view top +0x214) or left, right, (-0x1000, view bottom), (-0x1000, view top). Poly_ClipToRect (000729ec) clips it to the view rect into 6 points (built with __vec_ctor (00068b33) and GndTexPoint_ElementCtor's padding entry 0002cbdd); nothing more when none is left. The points are turned by Math_BuildRotation2D (0006b904)(roll) through Math_Rotate2DPoint (0006b89c), moved to their bounding box's corner (min x, min y), and scan-converted by Poly_ScanConvertToSpanRegion (0007105c); nothing more for 0 rows. The bitmap's columns, box width + 2, go to 000b86aa and its rows to 000b86a8. The projection centre (view left - origin, view top - origin) is turned and moved the same way to (cx', cy'). The 8-byte row table at 000b74b0, rebuilt every call, gets per box row k {s1, D}: D = (-z * q1) / q0, 10,000,000 for q0 = 0, of (q0, q1) the ray (cy' - 1 - k, 1 << shift) turned by -pitch, and s1 the second of (-z, D) turned by the transposed matrix (Math_TransposeRotation2D (0006b858)). Per row: fade table count - 1 (000b8698) for the first 000b869c rows, otherwise the number of the first count - 1 distances (000b8690) D reaches; the span's left - 1 and right + 1, width right - left + 3; the ends' lateral offsets ((column - cx') * s1) >> shift with D through Transform2D_ApplyToPoint (00070fec), the heading's Math_BuildRotation2D and the eye's (x, y) masked to (1 << (GndTex_TexelShift (000b86a0) + 8)) - 1; u and v the left point << (16 - GndTex_TexelShift) and the steps ((R - L) << (16 - GndTex_TexelShift)) / width, signed, each & 0xffffff, to 0009990c, 00099914, 0009991c and 00099924; the width to 00099900, the destination, the bitmap's pixels (the pointer at 000b86b2) + row * columns + left - 1, to 000998f8 and the fade table - 0xf0 to 000998fc; GndTex_DrawSpan (0002ce4d). Then the bitmap 000b86a4: Bitmap_Blit (0006eb94) with flags 0 at the box corner (cx - cx', cy - cy') when the roll is 0, otherwise Bitmap_BlitRotatedUnpacked (0006ed60) by -roll, sized (columns, rows), at (cx + P.x, cy - P.y) with P = (-cx', cy') turned by the roll. Nothing bounds the bitmap against GndTex_Alloc's 250 x 320 buffer.",
       "source": "Herculan/docs/es1/rendering/ground-and-sky.md#the-expansions-ground",
       "verified": {
         "bytes": "0002c324+2233",
@@ -2929,13 +3268,88 @@
       "type": "function",
       "confidence": "high",
       "name": "CockpitView_Ctor",
-      "description": "(cockpit, machine), callee-cleaned: allocates 0x23d bytes with Mem_New when given none, returning 0 when that fails; stores the int16 0 and the list at 000c3efa at +0x210, the machine at +0x1ff and its type record's int16 +0x6c at +0x1fd, runs 0002e3fc by its padding entry 0002e3fb, which the exact match pairs with ES1DBSIM's ColorSchemePanels_LoadAll (0002aecc), and returns the cockpit. The code of ES1DBSIM's CockpitView_Ctor (0002ae5c), relocated operands aside.",
+      "description": "(cockpit, machine), callee-cleaned: allocates 0x23d bytes with Mem_New when given none, returning 0 when that fails; stores the int16 0 and the list at 000c3efa at +0x210, the machine at +0x1ff and its type record's int16 +0x6c at +0x1fd, runs ColorSchemePanels_LoadAll (0002e3fc) by its padding entry 0002e3fb, which the exact match pairs with ES1DBSIM's ColorSchemePanels_LoadAll (0002aecc), and returns the cockpit. The code of ES1DBSIM's CockpitView_Ctor (0002ae5c), relocated operands aside.",
       "source": "Herculan/docs/es1/simulation/cockpit-panel.md#building-it; ES1XDBSIM decompile at 0002e38c",
       "verified": {
         "bytes": "0002e38c+111",
         "sha1": "fe95fca87c15",
         "scope": "body",
         "via": "both"
+      }
+    },
+    {
+      "address": "0002e3fc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ColorSchemePanels_LoadAll",
+      "description": "(cockpit): ES1DBSIM's ColorSchemePanels_LoadAll (0002aecc) with two differences: it opens strings0 through Language_StringFilePath (0005f4d4) and hands it to 0003356c, and it loads no dba\\pbuttons bank, which Cockpit_LoadPanel (0002ff04) loads in the expansion.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0002e3fc+282",
+        "sha1": "b25d7e8ad6a3",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0002e720",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CockpitView_RectCornerVisible",
+      "description": "(rect), callee-cleaned (RET 4): ES1DBSIM's CockpitView_RectCornerVisible (0002b214), the cockpit at 0009999c, with its rows' bottom bound changed: with oy the canvas context's +0x214 + +0x224, the bound is 400 when (000bd63b == 1) + oy is not 0 and 200 otherwise, where the base game's is oy + 200. So with -v off it is 200 at oy 0 and 400 at any other oy; the columns' bounds, ox to ox + 0x13f, are the base game's.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0002e720+219",
+        "sha1": "24e1234d21e6",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "0002ff04",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Cockpit_LoadPanel",
+      "description": "(cockpit, name): ES1DBSIM's Cockpit_LoadPanel (0002c9d8), its .GAU record at 000999bc, with two differences. After the canvas context it loads the button bank named by the record's +0x680, an index into the names at 00099f7c (PBUTTONS, PBUTTONA, PBUTTONB, PBUTTONC), from the folder 0009f7ac with 0005d6b4, keeping it at 000999e8, and builds the window through 00048238 from the record. After the widgets it calls 0003cbac(record + 0xf4), 0003cb9c(record + 0xa4) and 0003cbbc(record + 0x154), and runs an empty loop over the record's +0x10, before 00072e74 on the TTM manager 000999f0.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0002ff04+518",
+        "sha1": "b4091f0b4332",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00030ff4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CockpitView_BuildScrollTriggers",
+      "description": "(cockpit): ES1DBSIM's CockpitView_BuildScrollTriggers (0002d970) with the screen's extents from GLDisplay_GetAttribute (00073730)(the display 000c58f0, 0 and 1), w and h: the triggers +0x216 {0, h - 4, w - 1, h - 1}, +0x21a {0, 0, 5, h - 1} and +0x21e {w - 6, 0, w - 1, h - 1}, rects {x0, y0, x1, y1}. At 320 x 200 they are {0, 196, 319, 199}, {0, 0, 5, 199} and {314, 0, 319, 199}, where the base game's are {0, 197, 319, 200}, {0, 0, 5, 200} and {314, 0, 319, 200}: the bottom strip starts a row higher.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00030ff4+412",
+        "sha1": "18733c30c53d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000311cc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CockpitView_FlipScrollTriggers",
+      "description": "(cockpit, delta) in stack order: ES1DBSIM's CockpitView_FlipScrollTriggers (0002db1c) with the shifts the display's width and height from GLDisplay_GetAttribute (00073730), where the base game's uses 320 and 200.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "000311cc+316",
+        "sha1": "3f9856690473",
+        "scope": "body",
+        "via": "decompile"
       }
     },
     {
@@ -3374,6 +3788,36 @@
       }
     },
     {
+      "address": "0005ea18",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ViewChain_Apply",
+      "description": "No arguments: ES1DBSIM's ViewChain_Apply (0005894c), its view at 000bd5f2 and pending view at 000bd61e, with one difference: the pending view 2 views the object 000bd620 while the word 000bd638 is not 0, and LocalPlayerMech otherwise, where the base game's views LocalPlayerMech.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0005ea18+265",
+        "sha1": "60c069bd606e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0005ec48",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ViewChain_DrawCaption",
+      "description": "No arguments: ES1DBSIM's ViewChain_DrawCaption (00058b68), its font at 000bd81c, with one difference: when the first line is empty it fills {x, y - h, x + 50, y} with colour 0x3f where the base game's draws it.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0005ec48+559",
+        "sha1": "6db70255f5e2",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0005ef4c",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -3466,7 +3910,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Sim_MainTick",
-      "description": "(): the expansion's twin of ES1DBSIM's Sim_MainTick (00059700). Unless 000bd5f6 is set, five pools are walked from the start with FUN_0006b488, an element whose tick answers non-zero destroyed through slot +0xc with 3: 000b6308 by FUN_000067c4, g_SmokeBallPool (000b63e8) by FUN_00007394, 000b6454 by FUN_00007580, 000b6378 by FUN_00006f10, and the drop pods (000b6534) by Meteor_Tick (00007cd0); then 000bd62a is cleared, 000b65a4's elements run slot +0x18 with the same destroy, 000b61ec's run slot +0x1c, and each group of 000c3fbe (count 000c3fc2, 0x28 bytes each) runs FUN_0001f590 with no action at +0x16, otherwise Group_DeploymentCheck (0001f1f8). Then 000bd600, when set, is cleared and sets 000bd5f6; Sim_PollPlayerInput(FUN_00051f84's block) answering non-zero answers true; otherwise FUN_00021f10(LocalPlayerMech (000bd5ea)) and FUN_0005ea18, and unless 000bd5f6 is set FUN_0000fc8c and Mech_PerTickSystemsUpdate on each element of 000b6b7c whose group's +0x16 is 0 and whose +0x93 is clear; then FUN_00010ea0(LocalPlayerMech): negative answers false; 2 runs FUN_0005e4d0 and answers true; any other builds FUN_0004b578(0, 0, 1, the status, 0x12 for 3 when FUN_0001fb00 on the player's group leaves +0x93 set), runs its slot +0xc and answers whether that equals the status's int16 of 0009e538.",
+      "description": "(): the expansion's twin of ES1DBSIM's Sim_MainTick (00059700). Unless 000bd5f6 is set, five pools are walked from the start with FUN_0006b488, an element whose tick answers non-zero destroyed through slot +0xc with 3: 000b6308 by FUN_000067c4, g_SmokeBallPool (000b63e8) by FUN_00007394, 000b6454 by FUN_00007580, 000b6378 by FUN_00006f10, and the drop pods (000b6534) by Meteor_Tick (00007cd0); then 000bd62a is cleared, 000b65a4's elements run slot +0x18 with the same destroy, 000b61ec's run slot +0x1c, and each group of 000c3fbe (count 000c3fc2, 0x28 bytes each) runs FUN_0001f590 with no action at +0x16, otherwise Group_DeploymentCheck (0001f1f8). Then 000bd600, when set, is cleared and sets 000bd5f6; Sim_PollPlayerInput(FUN_00051f84's block) answering non-zero answers true; otherwise FUN_00021f10(LocalPlayerMech (000bd5ea)) and ViewChain_Apply, and unless 000bd5f6 is set FUN_0000fc8c and Mech_PerTickSystemsUpdate on each element of 000b6b7c whose group's +0x16 is 0 and whose +0x93 is clear; then FUN_00010ea0(LocalPlayerMech): negative answers false; 2 runs FUN_0005e4d0 and answers true; any other builds FUN_0004b578(0, 0, 1, the status, 0x12 for 3 when FUN_0001fb00 on the player's group leaves +0x93 set), runs its slot +0xc and answers whether that equals the status's int16 of 0009e538.",
       "source": "Herculan/docs/es1/simulation/mission-groups.md#the-expansions-arrivals; ES1XDBSIM decompile at 0005f950",
       "verified": {
         "bytes": "0005f950+990",
@@ -3481,7 +3925,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Sim_EndFrame",
-      "description": "ES1DBSIM's Sim_EndFrame (00059b40) in the expansion, its flip and view steps run only while -b's word 000bd63d is 0. With it set: under -v (000bd63b = 1) 000735f4 on 000bd63f; 00025300 on 000bd5c4; 0002b5a0; 0002b2b4; under -v the slot +0x20 of the object at 000bd643, otherwise Bitmap_CopyToScreenSegment (00064145) of the bitmap at 000bd651; 0002505c on 000bd5c4; under -v 000735f4 on 000bd5c0. Either way 0005f40c last.",
+      "description": "ES1DBSIM's Sim_EndFrame (00059b40) in the expansion, its flip and view steps run only while -b's word 000bd63d is 0. With it set: under -v (000bd63b = 1) 000735f4 on 000bd63f; CockpitView_StepViewTransition (00025300) on 000bd5c4; 0002b5a0; Palette_FlushDirtyRange (0002b2b4); under -v the slot +0x20 of the object at 000bd643, otherwise Bitmap_CopyToScreenSegment (00064145) of the bitmap at 000bd651; CockpitView_ProcessViewCommand (0002505c) on 000bd5c4; under -v 000735f4 on 000bd5c0. Either way 0005f40c last.",
       "source": "Herculan/docs/es1/simulation/main-loop.md#the-expansions-switches"
     },
     {
@@ -3549,6 +3993,54 @@
         "scope": "body",
         "via": "decompile"
       }
+    },
+    {
+      "address": "000624b0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "TSBase_Dtor",
+      "description": "(this, flags), callee-cleaned: the root class's destructor. Returns at once for a null this; otherwise stores the root vtable 0009e87a and calls Mem_Delete on this when flags bit 0 is set. The vtable holds it at +0x1c, after the stubs at +4 (returns -1), +8 and +0xc (return 0), +0x10 and +0x14 (return, removing three arguments) and the shared ClassItem_DebugPrintType (0005b6d8) at +0x18, and before the empty TSBase_Render (00034d30) at +0x20: the shape of ES2's TSBase vtable, class tag, stream size, memory size, read, write, debug print, destructor and render. es1_naming.py vtables finds it in the destructor slot of ten other vtables. The code of ES1DBSIM's TSBase_Dtor (0005ba58), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 000624b0",
+      "verified": {
+        "bytes": "000624b0+39",
+        "sha1": "602931cc1d2f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00062f98",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Raster_FrontFacing",
+      "description": "(centre, normal) in stack order, callee-cleaned, an int32 and an int16 triple: ES2's Raster_FrontFacing (DBSIM 0048c738), TSPoly_FrontBackVisibilityTest with an int32 centre. The code of ES1DBSIM's Raster_FrontFacing (0005c530), relocated operands aside.",
+      "source": "Herculan/docs/es1/rendering/view-transform-and-projection.md"
+    },
+    {
+      "address": "0006318c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Poly_ProjectIndexedVertices",
+      "description": "No arguments: ES1DBSIM's Poly_ProjectIndexedVertices (0005c724), relocated operands aside, with one difference: in the perspective mode it shifts a point's view y by Raster_FocalShift + VideoMode_YCoordShift (0009e8a4) before the divide, where the base game's shifts it by Raster_FocalShift; the x term and the orthographic mode are the base game's.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0006318c+668",
+        "sha1": "9a13bdeed840",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00063d84",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "PolyFill_FillThenOutline",
+      "description": "(reversed), callee-cleaned: ES2's PolyFill_FillThenOutline (DBSIM 0048d518), calling Raster_DrawPolygonReversed (reversed non-zero) or Raster_DrawPolygonDispatch directly where ES2 goes through GL_* wrappers; the outline pass runs when PolyFill_LineColour differs from the brush colour and the brush mode is not 5. The code of ES1DBSIM's PolyFill_FillThenOutline (0005d2f0), relocated operands aside.",
+      "source": "Herculan/docs/es1/rendering/view-transform-and-projection.md"
     },
     {
       "address": "00064145",
