@@ -29,7 +29,8 @@ internal sealed record DplReport(DplPalette? Base, IReadOnlyList<DplComparison> 
 internal static class DplQuery {
 	/// <summary>
 	/// The palettes the names name, each as <c>NAME</c> or <c>folder\NAME</c> with <c>.DPL</c> optional,
-	/// the first archive holding it winning; the first is set against the rest.
+	/// the first archive holding it winning unless the name starts with an archive's file name and a colon
+	/// (<c>SIMVOL0.VOL:dpl\COCKPIT</c>); the first is set against the rest.
 	/// </summary>
 	/// <param name="archivePaths">The archives to search.</param>
 	/// <param name="names">The palette names.</param>
@@ -45,7 +46,7 @@ internal static class DplQuery {
 
 				string folder = vol.Folders.TryGetValue(entry.DirIdx, out var dir) ? dir.Label : "";
 				foreach (string wanted in names) {
-					if (found.ContainsKey(wanted) || !Matches(wanted, folder, name)) {
+					if (found.ContainsKey(wanted) || !Matches(wanted, archive, folder, name)) {
 						continue;
 					}
 
@@ -65,11 +66,21 @@ internal static class DplQuery {
 		return new DplReport(first, comparisons, missing);
 	}
 
-	/// <summary>Whether a wanted name names the entry <c>folder\name</c>.</summary>
+	/// <summary>Whether a wanted name names the entry <c>folder\name</c> of the archive.</summary>
 	/// <param name="wanted">The wanted name.</param>
+	/// <param name="archive">The entry's archive's file name.</param>
 	/// <param name="folder">The entry's folder.</param>
 	/// <param name="name">The entry's name.</param>
-	private static bool Matches(string wanted, string folder, string name) {
+	private static bool Matches(string wanted, string archive, string folder, string name) {
+		int colon = wanted.IndexOf(':');
+		if (colon >= 0) {
+			if (!string.Equals(wanted[..colon], archive, StringComparison.OrdinalIgnoreCase)) {
+				return false;
+			}
+
+			wanted = wanted[(colon + 1)..];
+		}
+
 		string file = wanted.EndsWith(".DPL", StringComparison.OrdinalIgnoreCase) ? wanted : wanted + ".DPL";
 		int slash = file.LastIndexOf('\\');
 		return slash < 0
@@ -116,6 +127,15 @@ internal static class DplQuery {
 		}
 
 		if (report.Base is not { } first) {
+			return;
+		}
+
+		if (report.Comparisons.Count == 0) {
+			o.WriteLine($"{first.Archive} {first.Folder}\\{first.Name}; colors are 8-bit r,g,b, '-' for an entry the palette lacks.");
+			for (int index = 0; index < first.Colors.Count; index++) {
+				o.WriteLine($"  {index,3} (0x{index:x2}): {Format(first.Colors[index])}");
+			}
+
 			return;
 		}
 

@@ -145,18 +145,19 @@ public sealed class Es1WorldDraw {
 	public Es1DebrisDraw? Debris { get; }
 
 	/// <summary>
-	/// The expansion's drop pods' draw, whose items <see cref="Objects"/> lists after the debris'; null for none. Where retail's
-	/// object list takes the pods is docs/es1/simulation/mission-groups.md#open.
+	/// The expansion's drop pods' draw, whose items <see cref="Objects"/> lists after the smoke balls', as the expansion's
+	/// <c>ObjList_RebuildFrame</c> (<c>ES1XDBSIM 000234a4</c>) adds them
+	/// (docs/es1/rendering/polygon-shading.md#the-expansions-object-list); null for none.
 	/// </summary>
 	public Es1DropPodDraw? DropPods { get; }
 
-	/// <summary>The smoke balls' draw, whose items <see cref="Objects"/> ends with; null for none.</summary>
+	/// <summary>The smoke balls' draw, whose items <see cref="Objects"/> lists after the debris'; null for none.</summary>
 	public Es1SmokeDraw? Smoke { get; }
 
-	/// <summary>The zone shapes', the HERCs', the flyers', the structures', the projectiles', the impact effects', the debris' and the smoke balls' items, in <c>ObjList_RebuildFrame</c>'s order.</summary>
+	/// <summary>The zone shapes', the HERCs', the flyers', the structures', the projectiles', the impact effects', the debris', the smoke balls' and the drop pods' items, in <c>ObjList_RebuildFrame</c>'s order.</summary>
 	public IEnumerable<SceneItem> Objects => _zoneItems.Select(entry => entry.Item).Concat(_mechs.SelectMany(m => m.Items))
 		.Concat(Flyers?.Items ?? []).Concat(Structures?.Items ?? []).Concat(Projectiles?.Items ?? [])
-		.Concat(Explosions?.Items ?? []).Concat(Debris?.Items ?? []).Concat(DropPods?.Items ?? []).Concat(Smoke?.Items ?? []);
+		.Concat(Explosions?.Items ?? []).Concat(Debris?.Items ?? []).Concat(Smoke?.Items ?? []).Concat(DropPods?.Items ?? []);
 
 	/// <summary>The gun rounds', the impact effects' and the smoke balls' billboards, drawn after <see cref="Objects"/>.</summary>
 	public IReadOnlyList<SpriteBatch> Sprites => [.. Projectiles?.Sprites ?? [], .. Explosions?.Sprites ?? [], .. Smoke?.Sprites ?? []];

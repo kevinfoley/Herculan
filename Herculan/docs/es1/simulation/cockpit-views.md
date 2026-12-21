@@ -70,11 +70,36 @@ It does not set the current view `+0x10`, which ES2's sets to −1. The manager 
 
 The eight schemes read `dpl\cockpit` entries 0 to 255 between them. The [pitch gradient](../rendering/ground-and-sky.md#the-pitch-gradient-palette-entries-6479) rewrites entries `0x40`–`0x4f` from step 3's color at `0x40` before the mission's first frame and on every frame after while it runs, so step 2's colors there are replaced before any frame is drawn. Step 3 has no bounds test, so a type above 7 would read its word past the table's end, in `CockpitViewShakeArmed` and the globals after it; the player pilots only types 0 to 7, and `-C` names only those eight. ES2's installs one window of 24 colors at entry 42 from entry 32 + 24*s*, its scheme being the type record's file offset 80 ([ES2's palette](../../retail/rendering/cockpit-canopy-palette.md#palette)); ES1's files hold 0 at offset 80 and its scheme is the type number.
 
+### The expansion's color scheme
+
+**The expansion's `dpl\cockpit` holds 16 colors a scheme and its scheme step installs one window, so its eight HERCs keep the base game's cockpit colors and the APOCALYPSE gets a scheme of its own.** `SIMPATCH.VOL`'s `dpl\cockpit`, 1,040 bytes as the base game's, holds at entries 16*s* to 16*s* + 15 the base file's entries 32*s* to 32*s* + 15 for *s* 0 to 7, and the APOCALYPSE's colors at 128 to 143. The expansion's `CockpitViewManager_LoadViews` (`ES1XDBSIM 00024728`) takes *s* as the manager's `+0x23` less 8 when that is above 15, so the APOCALYPSE, type 16, is scheme 8, and with *e* the cockpit palette `0009921c`'s colors:
+
+1. `Palette_InstallRange` (`0002b1d8`)(*e* + 16*s*, 16, `0x20`): live entries `0x20`–`0x2f` take entries 16*s* to 16*s* + 15;
+2. `Palette_InstallRange`(&*c*, 1, `0x40`), *c* being `Palette_GetEntry` (`0002b294`)(the `int16` at `00099208`[*s*]), the base game's step 3 from a table of nine words, `CockpitScheme_ColorIndices`' eight and `0x28`, which a word 0 at `0009921a` and the palette pointer `0009921c` follow.
+
+It has no step 2: live entries `0x41`–`0x4f` keep the colors they had, and the pitch gradient rewrites `0x40`–`0x4f` from entry `0x40` before the first frame, as in the base game. For schemes 0 to 7 entry `0x40` takes the same color as the base game's, so the screen shows the base game's colors; the APOCALYPSE's `0x40` is file entry 136. The `-C` names `TEST` to `TEST3` are indices 9 to 12 ([the expansion's cockpit name](#the-expansions-cockpit-name)), whose words lie past the table: 9 reads the word 0, 10 and 11 the halves of the palette pointer, and 12 the `-C` index `00099220` itself, 12. The steps after the install are the base game's.
+
 ## The expansion's cockpit name
 
 **The expansion's simulator names the cockpit's files after the chassis' `MECHS.NAM` entry, since its chassis files carry new names** ([the expansion's load](../formats/chassis-dat.md#the-expansions-load)). Addresses here are `ES1XDBSIM`'s. Its `CockpitViewManager_Ctor` (`000244e4`) takes the 8-character name from `g_MechTypeNames` at the type record's `+0x6c`, where the base game's takes the type record's `+0x58`; so `GUNSLING`, whose file names it `Outlaw`, still loads `gau\GUNSLING`, `vue\GUNSLING` and the rest. `CockpitClock_Ctor` (`00047938`) opens the clock's script by the same name. The constructor also sets the current view `+0x10` to −1, and when the byte `000bd63b` is 1 it makes the external view rect {0, 50, 319, 349, −160, −200} in place of the base game's {0, 30, 319, 170, −160, −75}.
 
 The `-C` option's names, `CockpitChassis_SelectByName` (`000271e8`), are the base game's eight and `APOCA`, `TEST`, `TEST1`, `TEST2` and `TEST3`; `SIMPATCH.VOL` holds `APOCA`, `TEST` and `TEST1` cockpits, and none for `DIABLO` or `HEADHUNT`.
+
+## The expansion's views
+
+**With `-v` and `-b` off, the expansion's view functions are the base game's but for the return from the external view, whose copy no longer reaches past the page.** The view functions test `-v`'s bytes `000bd63b` and `000bd63c` and `-b`'s word `000bd63d` ([the expansion's switches](main-loop.md#the-expansions-switches)), and with the three at 0 each takes the base game's path. Addresses are `ES1XDBSIM`'s:
+
+| Function | Its branches |
+|---|---|
+| `CockpitViewManager_LoadViews` (`00024728`) | each view's clip regions read by `CockpitClipRegions_Load` (`00027bf0`)(`000bd63c` == 2, …), which with a first argument not 0 doubles each rect region's first column and row and each span region's row and count, and reads a span region's entries a dword at a time, each copied to the dword after it; the scheme step is [the expansion's](#the-expansions-color-scheme) |
+| `CockpitCanopy_LoadViewBitmap` (`00024924`), `CockpitCanopy_FreeViewBitmap` (`00024a84`) | with `000bd63c` == 1, view 0 also loads the next folder's file, the folder digit raised by 1, into slot 1 of `+0x08`, asserting at line `0x131` when it does not open, and frees it with view 0 |
+| `CockpitView_ApplyViewState` (`00024b04`) | with `000bd63c` == 2, the widgets and the pilot channel's box are not moved, and the canvas origin is stored without being added to the context's `+0x220`/`+0x224` |
+| `CockpitView_SetView` (`00024dc4`) | with `000bd63c` == 1, nothing for view 1, view 0's slot 1 blitted 197 rows below its first, and for views 2 and 3 {0, 197, 319, 399} filled with color `0x3f` on the draw page; with `000bd63c` == 2, the view's bitmap blitted 320 × 400 |
+| `CockpitView_ProcessViewCommand` (`0002505c`) | with `000bd63b` == 1, the page gates wait for page 1 where 2; with `000bd63c` == 2, commands 0 and 1 also wait for pages 0 and that page and stage through `CockpitView_ApplyViewState` with the current view put back after; the retrace wait only while `000bd63d` is 0 |
+| `CockpitView_StepViewTransition` (`00025300`) | with `000bd63b` == 1, the copies' and fills' last row 399 where 199; with `000bd63c` == 2, commands 0 and 1 take other extents and steps and copy the page after their slide |
+| `View_FillOutside3dRect` (`0002796c`) | with `000bd63b` == 1, the screen's last row 399 where 199 |
+
+`CockpitView_StepViewTransition`'s change outside its branches is command 3's copy, {0, 0, 319, 199} where the base game's is {0, 0, 320, 199}, so it ends at the page's last column and the other page's column 0 keeps its place ([command 3's column 320](#cockpitview_stepviewtransition-00022904)).
 
 ## The views' geometry
 

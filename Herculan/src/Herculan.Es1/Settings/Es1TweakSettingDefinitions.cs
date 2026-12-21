@@ -139,8 +139,11 @@ public static class Es1TweakSettingDefinitions {
 	/// other page's left-most column by a row, so that column no longer flickers every frame after.
 	/// <para>Defaults on, an exception to the retail-by-default rule, the user's choice. See
 	/// <see cref="View.Es1ViewManager.KeepCockpitEdge"/>.</para>
+	/// <para>Disabled on an install that runs the expansion, whose copy stops at the page's last column
+	/// (<see cref="ExpansionMakesUnnecessary"/>).</para>
 	/// </summary>
-	public static readonly TweakSettingDefinition<bool> FixCockpitEdgeFlicker = new("tweak.es1_fix_cockpit_edge_flicker", TweakCategory.Cosmetic, defaultValue: true, recommendedValue: true);
+	public static readonly TweakSettingDefinition<bool> FixCockpitEdgeFlicker = new("tweak.es1_fix_cockpit_edge_flicker", TweakCategory.Cosmetic, defaultValue: true, recommendedValue: true,
+		disabledWhen: ExpansionMakesUnnecessary, disabledReasonKey: ExpansionReasonKey);
 
 	/// <summary>
 	/// CREW's CANCEL puts the pilots' HERCs back before it makes the opening's pilot current again, so the bay selected is

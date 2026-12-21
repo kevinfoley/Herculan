@@ -171,6 +171,10 @@ A zone shape is drawn through the object list ([below](#which-objects-are-drawn)
 
 `ObjList_Remove` (`00020d84`) swaps an object out for the list's last; `es2_xref.py` finds no reference to it.
 
+### The expansion's object list
+
+**The expansion's frame lists the drop pods after the smoke balls.** Its `ObjList_RebuildFrame` (`ES1XDBSIM 000234a4`) adds a fifth pool after `g_SmokeBallPool`'s: the drop pods' (`000b6534`, which `Meteor_LoadResources`, `000078f0`, builds), walked oldest first as the others are ([the expansion's arrivals](../simulation/mission-groups.md#the-expansions-arrivals)). Its `ObjList_DrawFrameObjects` (`00023704`) also sets the word `0009e840` to 0 before step 2's ground shapes and to the word `0009e844` after them, before the objects ([Open](#open)); the rest of both is the base game's.
+
 ### The frame's draw
 
 `ObjList_DrawFrameObjects` (`00021008`), given a blend byte and the camera, draws a frame's objects. `Sim_RenderFrame` passes the byte at `000b5b65`, `MfdMissileViewScreen_Paint` (`000364f8`) passes 0. It:
@@ -319,3 +323,4 @@ In the missile camera's view, which `MfdMissileViewScreen_Paint` (`000364f8`) dr
 - **Open:** no reference to `Light_RemovePersistent`, `Light_UnregisterPersistent` or `LightManager_SelectLightsUnconditional` found by `es2_xref.py`, and none to `LightManager_SetSlotFalloff` but the dword at `0002116c`.
 - **Open:** whether a textured face is outlined. `PolyFill_FillThenOutline` draws the ring again in `PolyFill_LineColour` for any brush mode but 5 when that colour differs from the brush's `+4`, which for `TSTexture4Poly_Render`'s brush is the point count, and `TSTexture4Poly_Render` does not set the line colour, so it is what the poly drawn before it left. A retail check: a HERC's textured panel seen close, for a one-pixel edge in another colour.
 - **Open:** no reference to `Raster_GetColourRamps` found by `es2_xref.py`.
+- **Open:** what the expansion's words `0009e840` and `0009e844` hold and do ([the expansion's object list](#the-expansions-object-list)). A diff of the expansion's `TSTexture4Poly_Render` (`ES1XDBSIM 0005a194`) against the base game's shows it reading `0009e840`, and mapping the bitmap from (3, 3) to (*w* − 3, *h* − 3) where the base game's maps (0, 0) to (*w* − 1, *h* − 1); its body is not read.

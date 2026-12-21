@@ -59,8 +59,9 @@ internal static class Program {
 		                                   ramps: how many, the empty ones, and each that is not a consecutive
 		                                   ascending run of indices, with its entries
 		  dpl <palette> [<palette>...]     .DPL palettes in the archives, named as name or folder\name
-		                                   (.DPL optional): the first set against each of the others, the
-		                                   entries in which they differ with both colors
+		                                   (.DPL optional), prefixed archive: for one archive's copy: the
+		                                   first set against each of the others, the entries in which
+		                                   they differ with both colors; one named alone, every entry
 		  bin <file> [<line>...]           the lines of a .BIN string table, or of ES1's *_TEXT.BIN
 		                                   talking-head text, in any of those archives,
 		                                   named as name or folder\name (.BIN optional): every line, or

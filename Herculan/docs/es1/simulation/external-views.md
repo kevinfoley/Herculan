@@ -70,6 +70,15 @@ The strings are `STRINGS0`'s, the pointers `000bd4c4`[0] to [3] (group 32) and `
 
 **`ViewChain_ToggleCameraControl` (`00059dbc`)**, frameless, from `Tab` and `Enter` in the outside view ([commands](main-loop.md#commands--sim_dispatchcommand-00059df8)): flips `ViewChain_CameraControlPreferred` (`000b5bb8`) between 0 and 1, and sets `ViewChain_CaptionFrames` to 2 when the camera's object `+0x32` is the player.
 
+## The expansion's views
+
+**The expansion's `ViewChain_Apply` (`ES1XDBSIM 0005ea18`) has ES2's word for riding the chosen object, but nothing found sets it.** For pending view 2 it passes `ViewChain_ViewObject` the object `000bd620` while the word `000bd638` is not 0, and `LocalPlayerMech` otherwise, as ES2's passes the chosen object while `ViewChain_FollowChosen` is set ([the chain of views](../../retail/simulation/external-views.md#the-chain-of-views)); the rest is the base game's. `es2_xref.py --binary ES1XDBSIM` finds two references to `000bd638`: this read, and a store of 0 at `00060193`, the case for `V` (`0x2f`) of the expansion's command handler `00060108`, as ES2's `V` clears its word ([Open](#open)).
+
+### The expansion's caption
+
+**The expansion's `ViewChain_DrawCaption` (`ES1XDBSIM 0005ec48`) fills an empty first run where the base game's draws it.** When `VIEW: ` and the name make an empty string, it fills {50, *b* − *h*, 100, *b*} with the brush {0, `0x3f`}, *b* being the band's bottom row and *h* the font's height: columns 50 to 100 of the band, which is already that color. The rest is the base game's.
+
 ## Open
 
 - **Open:** what the main camera's `+0x12`–`+0x21` hold. In a camera built on `TSCamera_Ctor` (`0005b99c`), `+0x12` is `TSContext`'s vptr ([object layout](../formats/compiler.md#object-layout)) and `+0x16`, `+0x1a` and `+0x1e` hold three of the constructor's arguments, which for the missile camera are its viewport, 7 and `0x80` in that order ([the missile camera](mfd-missile-camera.md#the-viewport-and-the-camera)); `Sim_StartMission` builds `000b5b8a` with `TSCamera_Ctor`(camera, (0, 0, 0), (0, −6000, 0), `0x100`, 8, the render context `000b5b6e`) ([the mission start](main-loop.md#the-mission-start--sim_startmission-0005a9dc), step 12), and which of those land at `+0x16`–`+0x1e` is not read.
+- **Open:** what sets the expansion's word `000bd638` other than 0, so that view 2 rides the object `000bd620` ([the expansion's views](#the-expansions-views)); `es2_xref.py` finds no such store, and no key of the expansion's command handler is ES2's `Ctrl+F`.

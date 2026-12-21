@@ -245,7 +245,7 @@ public static class Es1MissionHost {
 			world.Globals.Build = build;
 			views = world.LocalPlayer is { } machine ? Es1CockpitViews.Load(content, machine.Type.CockpitName) : null;
 			var scheme = views?.CockpitPalette is { } cockpit
-				? new Es1CockpitScheme(cockpit, world.LocalPlayer!.Type.Type)
+				? new Es1CockpitScheme(cockpit, world.LocalPlayer!.Type.Type, build.IsExpansion)
 				: (Es1CockpitScheme?)null;
 			scene = Es1ZoneScene.Load(content, theater, header[1], scheme, build.IsExpansion);
 			world.Globals.ZoneShapes = scene.ZoneShapes;

@@ -204,6 +204,7 @@ public sealed class Es1ViewChain {
 		string name = ReferenceEquals(Camera.Object, LocalPlayer) ? Caption.YouText
 			: squad != -1 ? cockpit.SquadPilotName(squad) ?? string.Empty
 			: string.Empty;
-		Caption.Draw(Manager.Display, Manager.ExternalViewRect.ViewportY1, name, controls.InputDrivesCamera);
+		Caption.Draw(Manager.Display, Manager.ExternalViewRect.ViewportY1, name, controls.InputDrivesCamera,
+			cockpit.Globals.Build.IsExpansion);
 	}
 }

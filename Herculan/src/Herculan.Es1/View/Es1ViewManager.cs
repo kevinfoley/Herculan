@@ -302,7 +302,8 @@ public sealed class Es1ViewManager {
 	/// <b>This engine's own</b>, the "Fix cockpit edge flicker" tweak (<see cref="Settings.Es1TweakSettingDefinitions.FixCockpitEdgeFlicker"/>):
 	/// command 3's copy in <see cref="StepViewTransition"/> stops at column 319. Retail's reaches column
 	/// 320, which in the 640-pixel row lies on the drawn page's column 0, and the copy's last pass moves that column a row (docs/es1/simulation/cockpit-views.md#cockpitview_stepviewtransition-00022904), so the two
-	/// pages show it a row apart until the canopy is blitted again. Off, retail's copy.
+	/// pages show it a row apart until the canopy is blitted again. Off, the base game's copy. The expansion's stops at
+	/// column 319 whatever the value (docs/es1/simulation/cockpit-views.md#the-expansions-views).
 	/// </summary>
 	public static bool KeepCockpitEdge => TweakSettings.Current.GetSettingValue(Settings.Es1TweakSettingDefinitions.FixCockpitEdgeFlicker);
 
@@ -605,8 +606,9 @@ public sealed class Es1ViewManager {
 				break;
 			}
 			case 3:
-				// The rect reaches column 320, one past the page, as retail's does, unless KeepCockpitEdge.
-				copy = (0, 0, KeepCockpitEdge ? Es1VideoMemory.PageWidth - 1 : Es1VideoMemory.PageWidth, 199);
+				// The rect reaches column 320, one past the page, as the base game's does, unless KeepCockpitEdge; the
+				// expansion's (ES1XDBSIM 00025300) stops at 319.
+				copy = (0, 0, KeepCockpitEdge || Cockpit.Globals.Build.IsExpansion ? Es1VideoMemory.PageWidth - 1 : Es1VideoMemory.PageWidth, 199);
 				break;
 		}
 

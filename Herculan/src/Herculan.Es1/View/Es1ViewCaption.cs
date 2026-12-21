@@ -67,9 +67,16 @@ public sealed class Es1ViewCaption {
 	/// the font's cell height, and at most 198 less that height; the band, columns 0 to 319 and the cell height's rows
 	/// below its top row, filled with <see cref="BandColor"/>; then on its bottom row <see cref="ViewText"/> and
 	/// <paramref name="name"/> at <see cref="ViewX"/>, and <see cref="ControlText"/> and <see cref="CameraText"/> or
-	/// <see cref="HercText"/> at <see cref="ControlX"/>.
+	/// <see cref="HercText"/> at <see cref="ControlX"/>. The expansion's (<c>ES1XDBSIM 0005ec48</c>) fills the band's
+	/// columns <see cref="ViewX"/> to <see cref="ViewX"/> + 50 with <see cref="BandColor"/> again where the first run is
+	/// empty (docs/es1/simulation/external-views.md#the-expansions-caption).
 	/// </summary>
-	public void Draw(Es1VideoMemory display, int rectBottom, string name, bool cameraDriven) {
+	/// <param name="display">The display, drawn on its draw page.</param>
+	/// <param name="rectBottom">The external view's rect's last row.</param>
+	/// <param name="name">The name of the main camera's object.</param>
+	/// <param name="cameraDriven">Whether the input drives the camera, <c>InputDrivesCamera</c>.</param>
+	/// <param name="expansion">Whether the install runs the expansion.</param>
+	public void Draw(Es1VideoMemory display, int rectBottom, string name, bool cameraDriven, bool expansion = false) {
 		int height = Font.CellHeight;
 		int top = (short)(((199 - rectBottom) >> 1) + rectBottom) - (height >> 1);
 		if (0xc6 - height < top) {
@@ -78,7 +85,13 @@ public sealed class Es1ViewCaption {
 
 		int bottom = top + height;
 		display.FillRect(0, top, 319, bottom, BandColor);
-		DrawString(display, ViewText + name, ViewX, bottom);
+		string first = ViewText + name;
+		if (expansion && first.Length == 0) {
+			display.FillRect(ViewX, bottom - height, ViewX + 50, bottom, BandColor);
+		} else {
+			DrawString(display, first, ViewX, bottom);
+		}
+
 		DrawString(display, ControlText + (cameraDriven ? CameraText : HercText), ControlX, bottom);
 	}
 

@@ -488,6 +488,9 @@ public sealed class Es1Cockpit {
 	/// <c>CockpitView_RectCornerVisible</c> (<c>0002b214</c>): false while the widgets are off;
 	/// otherwise whether the corner (<i>x0</i>, <i>y0</i>) or (<i>x1</i>, <i>y1</i>) lies in the box whose corner is the
 	/// canvas context's rect corner plus its origin, columns 0 to 319 and rows 0 to 200 from it, both bounds included.
+	/// The expansion's (<c>ES1XDBSIM 0002e720</c>) takes the box's last row as 200 when that corner's row is 0 and 400
+	/// otherwise, a row and not a count from the corner
+	/// (docs/es1/simulation/cockpit-panel.md#the-expansions-visibility-test).
 	/// </summary>
 	/// <param name="rect">The rectangle tested.</param>
 	public bool RectCornerVisible(Es1Rect rect) {
@@ -496,9 +499,10 @@ public sealed class Es1Cockpit {
 		}
 
 		int left = CanvasRect.X0 + CanvasOrigin.X, top = CanvasRect.Y0 + CanvasOrigin.Y;
+		int bottom = !Globals.Build.IsExpansion ? top + ScreenHeight : top != 0 ? 2 * ScreenHeight : ScreenHeight;
 		return Inside(rect.X0, rect.Y0) || Inside(rect.X1, rect.Y1);
 
-		bool Inside(int x, int y) => left <= x && x <= left + ScreenWidth - 1 && top <= y && y <= top + ScreenHeight;
+		bool Inside(int x, int y) => left <= x && x <= left + ScreenWidth - 1 && top <= y && y <= bottom;
 	}
 
 	/// <summary>
@@ -583,7 +587,7 @@ public sealed class Es1Cockpit {
 	/// areas keep their last picture; and the Heads-Down Display. View 0's page holds only that display's top rows, and
 	/// nothing of it draws there while view 0 is current: its update, its repaint and its comm boxes draw only while
 	/// <see cref="RectCornerVisible"/> passes its screen rect, which lies below view 0's rows
-	/// (docs/es1/simulation/heads-down-display.md#drawing-it), and its keys and its buttons' clicks reach it only in view
+	/// (docs/es1/simulation/heads-down-display.md#drawing-it), in the expansion only while the view is not shaking, and its keys and its buttons' clicks reach it only in view
 	/// 1. So the rows the last frame in view 0 left are what view 0 shows.</para>
 	/// </summary>
 	internal void RepaintForward((int X, int Y) forwardOrigin) {
@@ -859,14 +863,17 @@ public sealed class Es1Cockpit {
 
 	/// <summary>
 	/// <c>CockpitView_BuildScrollTriggers</c> (<c>0002d970</c>)(cockpit): the three strips on their fixed rects, each
-	/// registered in the root's list, after whatever the panel registered.
+	/// registered in the root's list, after whatever the panel registered. The expansion's (<c>ES1XDBSIM 00030ff4</c>)
+	/// ends each at row 199 where the base game's ends it at 200, so its bottom strip starts at 196
+	/// (docs/es1/simulation/cockpit-panel.md#the-expansions-strips).
 	/// </summary>
 	private void BuildScrollTriggers() {
-		BottomStrip = new Es1ScrollTrigger(this) { Rect = new Es1Rect(0, 197, 319, 200) };
+		int last = Globals.Build.IsExpansion ? ScreenHeight - 1 : ScreenHeight;
+		BottomStrip = new Es1ScrollTrigger(this) { Rect = new Es1Rect(0, last - 3, 319, last) };
 		Root.RegisterClickable(BottomStrip);
-		LeftStrip = new Es1ScrollTrigger(this) { Rect = new Es1Rect(0, 0, 5, 200) };
+		LeftStrip = new Es1ScrollTrigger(this) { Rect = new Es1Rect(0, 0, 5, last) };
 		Root.RegisterClickable(LeftStrip);
-		RightStrip = new Es1ScrollTrigger(this) { Rect = new Es1Rect(314, 0, 319, 200) };
+		RightStrip = new Es1ScrollTrigger(this) { Rect = new Es1Rect(314, 0, 319, last) };
 		Root.RegisterClickable(RightStrip);
 	}
 
