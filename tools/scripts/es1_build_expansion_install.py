@@ -17,10 +17,12 @@ r"""Builds an Earthsiege Battleset 1 (expansion pack) install from the two ES1 d
 
 Usage: es1_build_expansion_install.py [BASE_ISO] [EXPANSION_ISO] [OUT]
   defaults: ISOs/Metaltech Earthsiege & Expansion Pack/ESCD_SO.iso and ESMD.iso, and ES1Expansion, at the repo root.
-  Rewrites OUT. Refuses OUT when it is the user's ES1 folder.
+  Deletes OUT and builds it again. Refuses OUT when it is the user's ES1 folder, or when a folder anywhere in it holds
+  a career's files (CAR_<n>.CAR or .MEC): move those out first, or give another OUT.
 """
 import fnmatch
 import os
+import re
 import shutil
 import sys
 
@@ -110,6 +112,15 @@ def resource_cfg(text):
     return "\r\n".join(lines) + "\r\n"
 
 
+def career_files(root):
+    """The careers' files at any depth under a folder. A folder that cannot be listed raises rather than being passed over."""
+    def fail(error):
+        raise error
+
+    return sorted(os.path.join(folder, name) for folder, _, names in os.walk(root, onerror=fail) for name in names
+                  if re.fullmatch(r"CAR_\d+\.(CAR|MEC)", name, re.IGNORECASE))
+
+
 def main():
     base_path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_BASE
     expansion_path = sys.argv[2] if len(sys.argv) > 2 else DEFAULT_EXPANSION
@@ -118,6 +129,9 @@ def main():
         sys.exit(f"Refusing to write into {PROTECTED}.")
 
     if os.path.exists(out_root):
+        careers = career_files(out_root)
+        if careers:
+            sys.exit("\n  ".join([f"Refusing to delete {out_root}: it holds careers.", *careers]))
         shutil.rmtree(out_root)
 
     base = Iso(base_path)
