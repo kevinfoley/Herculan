@@ -743,6 +743,36 @@
       }
     },
     {
+      "address": "00005d7c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "AlertSliderGadget_Ctor",
+      "description": "(slider, owner, rect), its arguments removed by this function: ES1GO's AlertSliderGadget_Ctor (00003684) with the knob's length +0x2c stored as 7, where that one reads ALERT.BND's word; the same statements otherwise, in different code.",
+      "source": "Herculan/docs/es1/formats/bnd-notes.md#the-expansions-shell; ES1XGO decompile",
+      "verified": {
+        "bytes": "00005d7c+643",
+        "sha1": "c90102a1e29d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00007d24",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "ControlsPanel_Ctor",
+      "description": "(panel, rect, keepsScreen), its arguments removed by this function: ES1GO's ControlsPanel_Ctor (00006050) with its numbers as immediates and int16 tables where that one reads CTL_ALRT.BND: 222 by 109; the seven buttons' x, y, width, height and caption y offset at 00075a90, 00075aa0, 00075ab0, 00075ac0 and 00075ad0; the title's margin 20, top 4, height 17 and label y offset -10, where the file has -11; the five readouts' x, y, width and height at 00075ae0, 00075aec, 00075af8 and 00075b04, their text offset (2, -2) and background 0x1f. The layout of the 0x3a3-byte object is ES1GO's.",
+      "source": "Herculan/docs/es1/formats/bnd-notes.md#the-expansions-shell; ES1XGO decompile",
+      "verified": {
+        "bytes": "00007d24+939",
+        "sha1": "76ab33692b21",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00009a54",
       "binary": "ES1XGO",
       "type": "function",
@@ -872,6 +902,21 @@
       }
     },
     {
+      "address": "0000a4d4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Map_Ctor",
+      "description": "(map, rect) in stack order, callee-cleaned: ES1GO's Map_Ctor (00008cfd) with the starting altitude +0x16 as the immediate 200000, where that one reads MAP.BND's; the vtable 00075f4e at +0x4a, the camera's orientation 0008cdd0.",
+      "source": "Herculan/docs/es1/formats/bnd-notes.md#the-expansions-shell; ES1XGO decompile",
+      "verified": {
+        "bytes": "0000a4d4+413",
+        "sha1": "48024da87d84",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0000a7e5",
       "binary": "ES1XGO",
       "type": "function",
@@ -899,6 +944,66 @@
         "sha1": "f200fa9367de",
         "scope": "body",
         "via": "disasm"
+      }
+    },
+    {
+      "address": "0000a845",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Map_PanWest",
+      "description": "(map), callee-cleaned: ES1GO's Map_PanWest (00009076) with the limit as an immediate: when the position x +0xe less the step +0x3e is at least -5,000,000, subtracts the step from the pan +0x36.",
+      "source": "Herculan/docs/es1/formats/bnd-notes.md#the-expansions-shell; ES1XGO decompile",
+      "verified": {
+        "bytes": "0000a845+32",
+        "sha1": "8f3f402fcf28",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000a865",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Map_PanEast",
+      "description": "(map), callee-cleaned: ES1GO's Map_PanEast (0000909d) with the limit as an immediate: when the position x +0xe plus the step +0x3e is at most 5,000,000, adds the step to the pan +0x36.",
+      "source": "Herculan/docs/es1/formats/bnd-notes.md#the-expansions-shell; ES1XGO decompile",
+      "verified": {
+        "bytes": "0000a865+32",
+        "sha1": "b02bf8cf99f2",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000a885",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Map_PanNorth",
+      "description": "(map), callee-cleaned: ES1GO's Map_PanNorth (000090be) with the limit as an immediate: when the position y +0x12 plus the step +0x3e is at most 5,000,000, adds the step to the pan +0x3a.",
+      "source": "Herculan/docs/es1/formats/bnd-notes.md#the-expansions-shell; ES1XGO decompile",
+      "verified": {
+        "bytes": "0000a885+32",
+        "sha1": "4f12e61ae20e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000a8a5",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Map_PanSouth",
+      "description": "(map), callee-cleaned: ES1GO's Map_PanSouth (000090df) with the limit as an immediate: when the position y +0x12 less the step +0x3e is at least -5,000,000, subtracts the step from the pan +0x3a.",
+      "source": "Herculan/docs/es1/formats/bnd-notes.md#the-expansions-shell; ES1XGO decompile",
+      "verified": {
+        "bytes": "0000a8a5+32",
+        "sha1": "c4fdc30533d8",
+        "scope": "body",
+        "via": "decompile"
       }
     },
     {
@@ -1037,6 +1142,36 @@
       }
     },
     {
+      "address": "00010c18",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "MouseEventQueue_Start",
+      "description": "(): ES1GO's MouseEventQueue_Start (00010559) with the size of its two arrays of 14-byte entries as the immediate 100, where that one reads CTL_MGR.BND's word: the arrays into 0009dfd4 and 0009dfdc, the counts 0009dfd0 and 0009dfd8 cleared, their addresses at 0009dfe0 (the back queue) and 0009dfe4 (the front); the mouse callback 00010fba registered for the events 0x1f into 00076424 after the arrays are made, where ES1GO registers it first; the double-click time 0009dfc8 from the same formula; 00076428 0 and 0007642c -1.",
+      "source": "Herculan/docs/es1/formats/bnd-notes.md#the-expansions-shell; ES1XGO decompile",
+      "verified": {
+        "bytes": "00010c18+264",
+        "sha1": "119ad6b5be8d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001142b",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "CockpitMouseQueue_Push",
+      "description": "(time, record), callee-cleaned: ES1GO's CockpitMouseQueue_Push (00010d71) with the bound as the immediate 99: returns 0 when the back queue 0009dfe0 holds 99 records, otherwise appends the 0xe-byte record and returns 1.",
+      "source": "Herculan/docs/es1/formats/bnd-notes.md#the-expansions-shell; ES1XGO decompile",
+      "verified": {
+        "bytes": "0001142b+84",
+        "sha1": "f3835d2b5c54",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "000127b4",
       "binary": "ES1XGO",
       "type": "function",
@@ -1047,6 +1182,21 @@
       "verified": {
         "bytes": "000127b4+666",
         "sha1": "3d8897fc5c8e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00012bac",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "ShellBackdrop_RunScripts",
+      "description": "(): ES1GO's ShellBackdrop_RunScripts (00012467) but that the group 3000 has five pairs of scripts, where that one has four: for k 0 to 4 Ttm_SetMode of the group's scripts 2k and 2k + 1, 0 when k is the current record's CareerRecord_CampaignWord in Shell_Mode 1 and 0 in any other mode, otherwise 2, then Ttm_RunScript of both. Group 5000: script Shell_BackdropId mod 1000 mode 0 and the others 2; group 4000: mode 0 for a script whose slot word is Hangar_SelectedSlot or 99, otherwise 2; each run once. Any other group: 00012b5c.",
+      "source": "Herculan/docs/es1/shell/hangar.md#running-the-scripts; ES1XGO decompile",
+      "verified": {
+        "bytes": "00012bac+521",
+        "sha1": "32a2cb15e8f7",
         "scope": "body",
         "via": "decompile"
       }
@@ -1064,6 +1214,21 @@
         "sha1": "1fa14c095283",
         "scope": "body",
         "via": "both"
+      }
+    },
+    {
+      "address": "0001322c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Shell_ScanKeySubscriber",
+      "description": "(code), its argument removed by this function: the same statements as ES1GO's Shell_ScanKeySubscriber (00012b69) in different code: a code whose low byte is 0x47, 0x48, 0x4b, 0x4d, 0x4f or 0x50 with bit 0x1000 set answers 2; any other but 0x653 goes to 00013278, and it answers 1.",
+      "source": "Herculan/docs/es1/shell/startup.md#the-input; ES1XGO decompile",
+      "verified": {
+        "bytes": "0001322c+73",
+        "sha1": "29af32d53447",
+        "scope": "body",
+        "via": "decompile"
       }
     },
     {
@@ -2038,6 +2203,21 @@
       "verified": {
         "bytes": "0001eb88+20",
         "sha1": "8103b0ba7e63",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001f120",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "MTEditBox_TypeChar",
+      "description": "(box, character), its arguments removed by this function: ES1GO's MTEditBox_TypeChar (0001fa19) but that it takes a character from 0x20 to 0xff, where that one stops at 0x7f: with the cursor +0x86 below 12, stores it at +0x46 plus the cursor, adds 1 to the cursor and to +0x8a and calls the caret's update 0001f080. Any character sets +0x1f.",
+      "source": "Herculan/docs/es1/shell/career.md#the-name-box; ES1XGO decompile",
+      "verified": {
+        "bytes": "0001f120+80",
+        "sha1": "821dbbc3b371",
         "scope": "body",
         "via": "decompile"
       }
@@ -3826,6 +4006,21 @@
       "verified": {
         "bytes": "00033aa0+67",
         "sha1": "b97b111576e3",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00033d70",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "MTWindow_AddLabel",
+      "description": "(window, +0xe value, +0xc value, +4 value, +8 value, size, text), its arguments removed by this function: the same statements as ES1GO's MTWindow_AddLabel (00036a93) in different code: while the count +0x535 is below 6, allocates size bytes, copies the text into them, and fills the 0x12-byte record at +0x537 for the count, which goes up by 1.",
+      "source": "Herculan/docs/es1/shell/menu-input.md; ES1XGO decompile",
+      "verified": {
+        "bytes": "00033d70+171",
+        "sha1": "db0b6ef4d84a",
         "scope": "body",
         "via": "decompile"
       }

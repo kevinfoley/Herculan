@@ -110,8 +110,6 @@ The war map's map's constants ([the map](../shell/map.md#the-tuning-files)). `MA
 | `0x30` | `int16` | 7 | `ES1XGO 0008ce08` | the same, a side-1 base's |
 | `0x32` | `int16` | 29 | `ES1XGO 0008ce0a` | `ShellMap_PaintIcon` (`ES1XGO 0000c7b0`), the fill of [an icon drawn as a box](../shell/map.md#the-icons) |
 
-The expansion's base class holds `MAP.BND`'s numbers as constants in its code: `Map_ZoomOut` (`ES1XGO 0000a7e5`), `Map_ZoomIn` (`ES1XGO 0000a815`) and `Map_PanStepFor` (`ES1XGO 0000a8db`) have the values of the first table.
-
 ### `BND\ALERT.BND` and `BND\CTL_ALRT.BND`
 
 The shell's copy of the simulator's panel base and controls panel reads, from these, numbers the simulator's code has as constants ([CONTROLS](../shell/options.md#controls--screen-1320)); every value is the simulator's. `ALERT.BND`'s offset 4, the `int16` `AlertSlider_KnobLength` (`0009a31c`), 7, is the slider's knob length, which `AlertSliderGadget_Ctor` (`00003684`) reads. `CTL_ALRT.BND`, `CtlAlert_Bnd` (`0009a34c`), 134 bytes of `int16`s after the first dword, `ControlsPanel_Ctor` (`00006050`) reads; the arrays are by widget, buttons in widget order and readouts by row:
@@ -130,6 +128,17 @@ The shell's copy of the simulator's panel base and controls panel reads, from th
 | `0x5a`, `0x64` | 84, 84, 84, 84, 177; 29, 43, 60, 74, 60 | each readout's *x* and *y* |
 | `0x6e`, `0x78` | 116, 116, 22, 22, 23; 10 for each | each readout's width and height |
 | `0x82`, `0x84` | 2, −2 | the readouts' text offset |
+
+### The expansion's shell
+
+**The expansion's shell reads `SHELLMAP.BND` alone and has the other files' numbers in its code.** `es2_xref` finds one call of its `Ovl_ReadFile` (`ES1XGO 00051f9c`), `ShellMap_LoadBnd`'s, where it finds eight of the base game's. The numbers are the files' but for one: the CONTROLS title label's *y* offset is −10, where `CTL_ALRT.BND` has −11.
+
+| File | The expansion's numbers |
+|---|---|
+| `MAP.BND` | immediates of `Map_Ctor` (`ES1XGO 0000a4d4`), `Map_ZoomOut` (`ES1XGO 0000a7e5`), `Map_ZoomIn` (`ES1XGO 0000a815`), `Map_PanWest` (`ES1XGO 0000a845`), `Map_PanEast` (`ES1XGO 0000a865`), `Map_PanNorth` (`ES1XGO 0000a885`), `Map_PanSouth` (`ES1XGO 0000a8a5`) and `Map_PanStepFor` (`ES1XGO 0000a8db`) |
+| `CTL_ALRT.BND` | immediates of `ControlsPanel_Ctor` (`ES1XGO 00007d24`) and, for the buttons and readouts, its `int16` tables `ES1XGO 00075a90` to `00075b0c` |
+| `ALERT.BND` | the knob length 7, an immediate of `AlertSliderGadget_Ctor` (`ES1XGO 00005d7c`) |
+| `CTL_MGR.BND` | the mouse queues' size 100, an immediate of `MouseEventQueue_Start` (`ES1XGO 00010c18`) and, less 1, of `CockpitMouseQueue_Push` (`ES1XGO 0001142b`) |
 
 ## The simulator's files
 

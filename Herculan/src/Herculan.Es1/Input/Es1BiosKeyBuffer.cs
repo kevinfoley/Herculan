@@ -6,12 +6,13 @@ namespace Herculan.Es1.Input;
 /// for <c>Input_ReadDeviceEvent</c>'s mode <c>0x20000</c> (docs/es1/simulation/input.md#the-input-devices). Retail's BIOS
 /// turns a make byte into a character by its own US table; here the character is the one the host types for the key, so
 /// letters follow the player's keyboard layout, the user's choice (docs/herculan/plan-es1-first-mission.md#decisions,
-/// decision 22).
+/// decision 22). An accented letter is given its code in code page 437, which the games' fonts and text files use and DOS's
+/// national keyboard drivers type.
 ///
 /// <para>Each make byte the keyboard passes on adds an entry, up to the BIOS's 15, past which a key is dropped as the
 /// BIOS drops it; break bytes add none. The character the host types after the key's host key-down
 /// (<see cref="HostKeyDown"/>, <see cref="HostChar"/>) is its entry's, and a typematic repeat this engine sends takes the
-/// character the key typed last. A key the host types no printable ASCII character for reads as the BIOS's control
+/// character the key typed last. A key the host types no character for that the code page has reads as the BIOS's control
 /// character for <c>Enter</c>, <c>Esc</c>, <c>Backspace</c> and <c>Tab</c>, and otherwise as 0 and its scan code, as the
 /// BIOS gives a key with no character. The <c>E0</c> bytes are dropped: a grey key reads as the key whose code it shares,
 /// by what the host types for it, so the grey arrows read as 0 and their code. <c>Ctrl</c> and <c>Alt</c> with a letter,
@@ -28,6 +29,12 @@ public sealed class Es1BiosKeyBuffer {
 	private static readonly Dictionary<byte, char> ControlCharacters = new() {
 		[0x1c] = '\r', [0x01] = '\x1b', [0x0e] = '\b', [0x0f] = '\t',
 	};
+
+	/// <summary>Code page 437's letters and signs from <see cref="FirstAccent"/> on, in code order.</summary>
+	private const string Accents = "ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿";
+
+	/// <summary>The code of <see cref="Accents"/>' first character.</summary>
+	private const char FirstAccent = '\u0080';
 
 	private sealed class Entry(byte scancode, char? character) {
 		public byte Scancode { get; } = scancode;
@@ -64,10 +71,17 @@ public sealed class Es1BiosKeyBuffer {
 
 	/// <summary>
 	/// A character the host types, the key last pressed's: kept for that key's repeats, and given to its newest entry still
-	/// without one. A character outside printable ASCII is not kept.
+	/// without one. One that is neither printable ASCII nor among <see cref="Accents"/> is not kept.
 	/// </summary>
+	/// <param name="character">The character.</param>
 	public void HostChar(char character) {
-		if (_lastDown is not { } make || character is < ' ' or > '~') {
+		if (Accents.IndexOf(character) is >= 0 and int accent) {
+			character = (char)(FirstAccent + accent);
+		} else if (character is < ' ' or > '~') {
+			return;
+		}
+
+		if (_lastDown is not { } make) {
 			return;
 		}
 

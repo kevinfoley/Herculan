@@ -89,7 +89,7 @@ public sealed class Es1ShellMap {
 	/// </summary>
 	private static readonly string[] TheaterNames = ["temper", "ice", "desert", "urban", "waste", "ruins"];
 
-	private readonly Es1MapBnd _mapBnd;
+	private readonly Es1MapNumbers _mapNumbers;
 	private readonly Es1ShellMapBnd _bnd;
 	private readonly List<Es1MapGadget> _gadgets = new(GadgetCapacity);
 
@@ -101,17 +101,17 @@ public sealed class Es1ShellMap {
 
 	/// <summary>
 	/// <c>Map_Ctor</c> (<c>00008cfd</c>)(map, <paramref name="rect"/>): the size, the viewport's centre, the camera at
-	/// (0, 0) and <see cref="Es1MapBnd.StartAltitude"/>, no pan, and the pan step for that altitude.
+	/// (0, 0) and <see cref="Es1MapNumbers.StartAltitude"/>, no pan, and the pan step for that altitude.
 	/// </summary>
-	private Es1ShellMap(Es1MapBnd mapBnd, Es1ShellMapBnd bnd, HudFont? labelFont, Es1Rect rect) {
-		_mapBnd = mapBnd;
+	private Es1ShellMap(Es1MapNumbers mapNumbers, Es1ShellMapBnd bnd, HudFont? labelFont, Es1Rect rect) {
+		_mapNumbers = mapNumbers;
 		_bnd = bnd;
 		LabelFont = labelFont;
 		Rect = rect;
 		Width = rect.X1 - rect.X0;
 		Height = rect.Y1 - rect.Y0;
 		ViewportCentre = (-Width >> 1, -Height >> 1);
-		Altitude = mapBnd.StartAltitude;
+		Altitude = mapNumbers.StartAltitude;
 		PanStep = PanStepFor(Altitude);
 	}
 
@@ -320,7 +320,7 @@ public sealed class Es1ShellMap {
 
 	/// <summary>
 	/// <c>ShellMap_Constructor</c> (<c>000094d9</c>)(0, <see cref="Area"/>) (docs/es1/shell/map.md#building-it), with
-	/// <paramref name="squadMemberCount"/> <c>Squad_MemberCount</c>: the base class (<see cref="Es1ShellMap(Es1MapBnd, Es1ShellMapBnd, HudFont, Es1Rect)"/>);
+	/// <paramref name="squadMemberCount"/> <c>Squad_MemberCount</c>: the base class (<see cref="Es1ShellMap(Es1MapNumbers, Es1ShellMapBnd, HudFont, Es1Rect)"/>);
 	/// the intro's bytes; <see cref="DrawShapes"/>; the objective lines and <c>str\maplabel</c>'s two groups; the labels
 	/// (<see cref="BuildLabels"/>); the load (<see cref="LoadScriptDat"/>) and the two views; the intro's state; the gadget
 	/// window made <paramref name="widgets"/>' active root with <c>Widget_SetActiveRoot</c> (<c>0001070d</c>), which leaves
@@ -329,7 +329,7 @@ public sealed class Es1ShellMap {
 	/// cannot.
 	/// </summary>
 	public static Es1ShellMap Build(string installRoot, GameContent content, Es1ShellData data, short squadMemberCount, Es1WidgetGlobals widgets) {
-		var map = new Es1ShellMap(data.MapBnd, data.ShellMapBnd, data.MapResources?.LabelFont, Area) {
+		var map = new Es1ShellMap(data.MapNumbers, data.ShellMapBnd, data.MapResources?.LabelFont, Area) {
 			DrawShapes = data.ShellMapBnd.DrawShapes != 0,
 			Resources = data.MapResources,
 			Lights = data.Lights,
@@ -535,16 +535,16 @@ public sealed class Es1ShellMap {
 	/// divides by zero when the two altitudes are equal; here that gives the step's bottom, an engine guard.
 	/// </summary>
 	public int PanStepFor(int altitude) {
-		int range = _mapBnd.AltitudeHigh - _mapBnd.AltitudeLow >> 3;
+		int range = _mapNumbers.AltitudeHigh - _mapNumbers.AltitudeLow >> 3;
 		return unchecked(range == 0
-			? _mapBnd.PanStepLow
-			: ((altitude - _mapBnd.AltitudeLow >> 3) * (_mapBnd.PanStepHigh - _mapBnd.PanStepLow >> 3)) / range * 8 + _mapBnd.PanStepLow);
+			? _mapNumbers.PanStepLow
+			: ((altitude - _mapNumbers.AltitudeLow >> 3) * (_mapNumbers.PanStepHigh - _mapNumbers.PanStepLow >> 3)) / range * 8 + _mapNumbers.PanStepLow);
 	}
 
 	/// <summary>
 	/// Slot <c>+8</c> of <c>ShellMapVtable</c>, <c>ShellMap_ZoomIn</c> (<c>0000d43c</c>) (docs/es1/shell/map.md#the-camera-moves):
-	/// once the intro has ended, <c>Map_ZoomIn</c> (<c>00009043</c>), the altitude down <see cref="Es1MapBnd.ZoomStep"/>
-	/// when it stays at or above <see cref="Es1MapBnd.AltitudeLow"/>, with the pan step for it; then the gadgets and the
+	/// once the intro has ended, <c>Map_ZoomIn</c> (<c>00009043</c>), the altitude down <see cref="Es1MapNumbers.ZoomStep"/>
+	/// when it stays at or above <see cref="Es1MapNumbers.AltitudeLow"/>, with the pan step for it; then the gadgets and the
 	/// callout placed again.
 	/// </summary>
 	public void ZoomIn() {
@@ -552,8 +552,8 @@ public sealed class Es1ShellMap {
 			return;
 		}
 
-		int altitude = unchecked(Altitude - _mapBnd.ZoomStep);
-		if (_mapBnd.AltitudeLow <= altitude) {
+		int altitude = unchecked(Altitude - _mapNumbers.ZoomStep);
+		if (_mapNumbers.AltitudeLow <= altitude) {
 			Altitude = altitude;
 			PanStep = PanStepFor(Altitude);
 		}
@@ -563,8 +563,8 @@ public sealed class Es1ShellMap {
 
 	/// <summary>
 	/// Slot <c>+0xc</c>, <c>ShellMap_ZoomOut</c> (<c>0000d469</c>): once the intro has ended, <c>Map_ZoomOut</c>
-	/// (<c>00009010</c>), the altitude up <see cref="Es1MapBnd.ZoomStep"/> when it stays at or below
-	/// <see cref="Es1MapBnd.AltitudeHigh"/>, with the pan step for it; an altitude above the full view's then becomes it,
+	/// (<c>00009010</c>), the altitude up <see cref="Es1MapNumbers.ZoomStep"/> when it stays at or below
+	/// <see cref="Es1MapNumbers.AltitudeHigh"/>, with the pan step for it; an altitude above the full view's then becomes it,
 	/// with the pan step for it again; then the gadgets and the callout placed again.
 	/// </summary>
 	public void ZoomOut() {
@@ -572,8 +572,8 @@ public sealed class Es1ShellMap {
 			return;
 		}
 
-		int altitude = unchecked(Altitude + _mapBnd.ZoomStep);
-		if (altitude <= _mapBnd.AltitudeHigh) {
+		int altitude = unchecked(Altitude + _mapNumbers.ZoomStep);
+		if (altitude <= _mapNumbers.AltitudeHigh) {
 			Altitude = altitude;
 			PanStep = PanStepFor(Altitude);
 		}
@@ -589,14 +589,14 @@ public sealed class Es1ShellMap {
 	/// <summary>
 	/// Slot <c>+0x10</c>, <c>ShellMap_PanNorth</c> (<c>0000d4b8</c>): once the intro has ended, <c>Map_PanNorth</c>
 	/// (<c>000090be</c>), the pan's y up <see cref="PanStep"/> when the camera's y plus the step is at most
-	/// <see cref="Es1MapBnd.PanLimit"/>; then the gadgets and the callout placed again.
+	/// <see cref="Es1MapNumbers.PanLimit"/>; then the gadgets and the callout placed again.
 	/// </summary>
 	public void PanNorth() {
 		if (!IntroEnded) {
 			return;
 		}
 
-		if (unchecked(CameraY + PanStep) <= _mapBnd.PanLimit) {
+		if (unchecked(CameraY + PanStep) <= _mapNumbers.PanLimit) {
 			PanY = unchecked(PanY + PanStep);
 		}
 
@@ -605,7 +605,7 @@ public sealed class Es1ShellMap {
 
 	/// <summary>
 	/// Slot <c>+0x14</c>, <c>ShellMap_PanSouth</c> (<c>0000d4e5</c>): <c>Map_PanSouth</c> (<c>000090df</c>), the pan's y
-	/// down the step when the camera's y less the step is at least −<see cref="Es1MapBnd.PanLimit"/>, as
+	/// down the step when the camera's y less the step is at least −<see cref="Es1MapNumbers.PanLimit"/>, as
 	/// <see cref="PanNorth"/>.
 	/// </summary>
 	public void PanSouth() {
@@ -613,7 +613,7 @@ public sealed class Es1ShellMap {
 			return;
 		}
 
-		if (-_mapBnd.PanLimit <= unchecked(CameraY - PanStep)) {
+		if (-_mapNumbers.PanLimit <= unchecked(CameraY - PanStep)) {
 			PanY = unchecked(PanY - PanStep);
 		}
 
@@ -622,7 +622,7 @@ public sealed class Es1ShellMap {
 
 	/// <summary>
 	/// Slot <c>+0x18</c>, <c>ShellMap_PanWest</c> (<c>0000d512</c>): <c>Map_PanWest</c> (<c>00009076</c>), the pan's x
-	/// down the step when the camera's x less the step is at least −<see cref="Es1MapBnd.PanLimit"/>, as
+	/// down the step when the camera's x less the step is at least −<see cref="Es1MapNumbers.PanLimit"/>, as
 	/// <see cref="PanNorth"/>.
 	/// </summary>
 	public void PanWest() {
@@ -630,7 +630,7 @@ public sealed class Es1ShellMap {
 			return;
 		}
 
-		if (-_mapBnd.PanLimit <= unchecked(CameraX - PanStep)) {
+		if (-_mapNumbers.PanLimit <= unchecked(CameraX - PanStep)) {
 			PanX = unchecked(PanX - PanStep);
 		}
 
@@ -639,14 +639,14 @@ public sealed class Es1ShellMap {
 
 	/// <summary>
 	/// Slot <c>+0x1c</c>, <c>ShellMap_PanEast</c> (<c>0000d53f</c>): <c>Map_PanEast</c> (<c>0000909d</c>), the pan's x up
-	/// the step when the camera's x plus the step is at most <see cref="Es1MapBnd.PanLimit"/>, as <see cref="PanNorth"/>.
+	/// the step when the camera's x plus the step is at most <see cref="Es1MapNumbers.PanLimit"/>, as <see cref="PanNorth"/>.
 	/// </summary>
 	public void PanEast() {
 		if (!IntroEnded) {
 			return;
 		}
 
-		if (unchecked(CameraX + PanStep) <= _mapBnd.PanLimit) {
+		if (unchecked(CameraX + PanStep) <= _mapNumbers.PanLimit) {
 			PanX = unchecked(PanX + PanStep);
 		}
 

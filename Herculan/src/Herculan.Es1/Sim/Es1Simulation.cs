@@ -271,21 +271,33 @@ public sealed class Es1Simulation {
 			yield return wait;
 		}
 
-		ended.Value = EndsMission(status, answer.Value);
+		ended.Value = EndsMission(Globals.Build, status, answer.Value);
 	}
 
 	/// <summary>
 	/// <c>Mission_EndingAnswer</c> (<c>00097158</c>), an <c>int16</c> for each status from 0 to <c>0x12</c>: the status
 	/// panel's answer that ends the mission (docs/es1/simulation/main-loop.md#which-answer-ends-the-mission).
 	/// </summary>
-	public static readonly short[] EndingAnswers = [1, 1, 0, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0];
+	private static readonly short[] BaseEndingAnswers = [1, 1, 0, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0];
+
+	/// <summary>The expansion's (<c>ES1XDBSIM 0009e538</c>): the base game's, and 1 for its status <c>0x13</c>.</summary>
+	private static readonly short[] ExpansionEndingAnswers = [.. BaseEndingAnswers, 1];
+
+	/// <summary>The table of the build a simulation runs.</summary>
+	/// <param name="build">The simulator's build.</param>
+	private static short[] EndingAnswers(Install.Es1Build build) => build.IsExpansion ? ExpansionEndingAnswers : BaseEndingAnswers;
 
 	/// <summary>
-	/// Whether the status panel's <paramref name="answer"/> for <paramref name="status"/> is
-	/// <see cref="EndingAnswers"/>[status]; retail indexes the table unchecked, and a status outside it ends nothing here.
+	/// Whether the status panel's answer for a status is the one that ends the mission; retail indexes the table
+	/// unchecked, and a status outside it ends nothing here.
 	/// </summary>
-	public static bool EndsMission(int status, int answer) =>
-		(uint)status < (uint)EndingAnswers.Length && answer == EndingAnswers[status];
+	/// <param name="build">The simulator's build.</param>
+	/// <param name="status">The status the panel showed.</param>
+	/// <param name="answer">The panel's answer.</param>
+	private static bool EndsMission(Install.Es1Build build, int status, int answer) {
+		var answers = EndingAnswers(build);
+		return (uint)status < (uint)answers.Length && answer == answers[status];
+	}
 
 	/// <summary>
 	/// A key the expansion's input read buffered, through <see cref="DispatchCommand"/> with its answer dropped. None of the
@@ -374,16 +386,15 @@ public sealed class Es1Simulation {
 			case Q: {
 				// Mission_StatusForAlert(1, LocalPlayerMech)'s status in the status panel, as in the tick, with neither the
 				// outnumbered damage nor the death flash; the second term 1 when the answer ends the mission; then
-				// MissionAlertArmed cleared. A status outside the panel's rows, which no retail mission gives, raises no
-				// panel here, an engine guard.
+				// MissionAlertArmed cleared. A status outside the panel's rows raises no panel here, an engine guard.
 				short status = Es1MissionStatus.StatusForAlert(true, LocalPlayer, Globals);
-				if (Panels != null && (uint)status < (uint)EndingAnswers.Length) {
+				if (Panels != null && (uint)status < (uint)EndingAnswers(Globals.Build).Length) {
 					var term = new StrongBox<int>();
 					foreach (var wait in RunStatusPanel(status, term)) {
 						yield return wait;
 					}
 
-					second = EndsMission(status, term.Value) ? (short)1 : (short)0;
+					second = EndsMission(Globals.Build, status, term.Value) ? (short)1 : (short)0;
 				}
 
 				Globals.MissionAlertArmed = false;

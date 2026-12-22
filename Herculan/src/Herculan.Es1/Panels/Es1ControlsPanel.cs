@@ -523,4 +523,15 @@ public sealed record Es1ControlsVariant(int Width, int Height, int TitleBarMargi
 		return new(bnd.Width, bnd.Height, bnd.TitleBarMargin, bnd.TitleTop, bnd.TitleHeight, bnd.TitleOffsetY, buttons, captions,
 			readouts, offsetX, offsetY, ShellReadoutFill, readoutFont);
 	}
+
+	/// <summary>
+	/// The expansion's shell's (<c>ES1XGO 00007d24</c>), immediates and the tables <c>00075a90</c> to <c>00075b0c</c>:
+	/// <see cref="Simulator"/>'s sizes, rects and offsets but for the title's margin, −10, with the readouts as
+	/// <see cref="Shell"/> has them. The captions' −2 and the readouts' (2, −2) are not
+	/// <see cref="ExpansionSimulator"/>'s.
+	/// </summary>
+	/// <param name="readoutFont">The readout font, or null.</param>
+	public static Es1ControlsVariant ExpansionShell(HudFont? readoutFont) => Simulator with {
+		TitleMarginY = -10, ReadoutFill = ShellReadoutFill, ReadoutFont = readoutFont,
+	};
 }

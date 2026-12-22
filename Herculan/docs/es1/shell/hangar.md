@@ -38,7 +38,7 @@ Entry 4 is the scramble lights. `Mission_Kind` is the mission the shell last loa
 | 4000 | each script whose word `+1` is `Hangar_SelectedSlot` or 99 | the others |
 | any other | every script, through `ShellBackdrop_PlayAllScripts` | none |
 
-For group 3000 it takes the pairs *k* = 0 to 3 in turn, setting both scripts' modes and then running both, and reads the eight entries with no test against the count; the other groups go up to the count. `ShellBackdrop_PlayAllScripts` (`0001240b`)() sets every script playing and runs each once; `Shell_DrawScreen` calls it right after drawing backdrop 4000 ([drawing a screen](menus.md#drawing-a-screen)). `ShellBackdrop_RunAllScripts` (`000126c9`)() runs each once without setting a mode ([Open](#open)).
+For group 3000 it takes the pairs *k* = 0 to 3 in turn, setting both scripts' modes and then running both, and reads the eight entries with no test against the count; the other groups go up to the count. The expansion's (`ES1XGO 00012bac`) takes the pairs *k* = 0 to 4 of the ten scripts its `cfg\tm_files.dat` lists for the group, the fifth, `C4_BRD.TTM` and `C4_BRJ.TTM`, being campaign word 4's. `ShellBackdrop_PlayAllScripts` (`0001240b`)() sets every script playing and runs each once; `Shell_DrawScreen` calls it right after drawing backdrop 4000 ([drawing a screen](menus.md#drawing-a-screen)). `ShellBackdrop_RunAllScripts` (`000126c9`)() runs each once without setting a mode ([Open](#open)).
 
 ### Showing a bay
 

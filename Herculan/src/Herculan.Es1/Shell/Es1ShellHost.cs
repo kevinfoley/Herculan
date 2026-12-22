@@ -88,7 +88,7 @@ public static class Es1ShellHost {
 		// 5. The archives, mask 0x100 and the .vol extension (VolumeGroup_SetBufferSize, VolRStream_SetGroup): the install's
 		// vol\ and, under -C, the disc's, which stands for ALT_DRIVE's in a full install and for the CD's current folder in a
 		// minimum or medium one; both layouts scan the install's first (docs/es1/formats/streams.md#the-volume-group). Then
-		// subsystem phase 1, the eight bnd\ files, whose fatal assert comes before any hook, so exit.cfg keeps step 4's 0.
+		// subsystem phase 1, the bnd\ files, whose fatal assert comes before any hook, so exit.cfg keeps step 4's 0.
 		var content = Es1SingleMission.MountShell(installRoot, build, switches.Language, switches.AltDriveAllowed ? disc : null);
 		if (Es1ShellTuning.Load(content, installRoot, build) is not { } tuning) {
 			return AssertExitStatus;

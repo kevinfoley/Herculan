@@ -10156,7 +10156,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Sound_Init",
-      "description": "ES1DBSIM's Sound_Init (0004db14), the same statements: 10 voice-line slots, or 1 in the low-memory mode, and 100 script bytes each; with a digital device, the sound manager, its drivers, memory limit and hearing distance, and SoundCatalog_Load (00053c34).",
+      "description": "ES1DBSIM's Sound_Init (0004db14), the same statements but that its last store, into Sound_ListenerCountdown (0009cd58), is 1 for 10: 10 voice-line slots, or 1 in the low-memory mode, and 100 script bytes each; with a digital device, the sound manager, its drivers, memory limit and hearing distance, and SoundCatalog_Load (00053c34).",
       "source": "Herculan/docs/es1/sound/sound-drivers.md#the-driver",
       "verified": {
         "bytes": "00053ad8+298",
@@ -10206,6 +10206,21 @@
       "verified": {
         "bytes": "00053e7c+42",
         "sha1": "3c8d47e888e6",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00053f5c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Sound_UpdateListener",
+      "description": "(camera), its argument removed by this function: the same statements as ES1DBSIM's Sound_UpdateListener (0004df98): stores the camera in Sound_Listener; with the sound manager 0009cd50 set, places each offered catalog row and clears its distance, and when the countdown Sound_ListenerCountdown (0009cd58) reaches 0 sets it to 10 and passes the unrotated matrix at the camera's position to 00055bac.",
+      "source": "Herculan/docs/es1/sound/sound-manager.md#placed-sounds; ES1XDBSIM decompile",
+      "verified": {
+        "bytes": "00053f5c+195",
+        "sha1": "1bb0a4831ed6",
         "scope": "body",
         "via": "decompile"
       }
@@ -13149,7 +13164,7 @@
       "type": "data",
       "confidence": "high",
       "name": "g_MfdMissileCamSavedMode",
-      "description": "int16, 0 in the image: the MFD's mode MfdDisplay_SyncMissileCamMode (0003edf4) saves as it switches to mode 5 and selects again when its condition ends. ES1DBSIM's g_MfdMissileCamSavedMode is at 00093f5a.",
+      "description": "int16, 3 in the image, where ES1DBSIM's holds 0: the MFD's mode MfdDisplay_SyncMissileCamMode (0003edf4) saves as it switches to mode 5 and selects again when its condition ends. ES1DBSIM's g_MfdMissileCamSavedMode is at 00093f5a.",
       "source": "Herculan/docs/es1/simulation/mfd-display.md#the-missile-camera-switch; ES1DBSIM image at 00093f5a"
     },
     {
@@ -13763,6 +13778,15 @@
       "name": "Input_PlaybackCursorPending",
       "description": "byte, 1 in the image: while it is set, the input read's playback reads the cursor's position into Input_CursorPos (000b91d4) and clears it. ES1DBSIM's Input_PlaybackCursorPending is at 000958be.",
       "source": "Herculan/docs/es1/simulation/input.md#the-expansions-tapes; ES1XDBSIM decompile at 00051f84"
+    },
+    {
+      "address": "0009cd58",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Sound_ListenerCountdown",
+      "description": "dword, 1 in the image: the calls left until Sound_UpdateListener (00053f5c) places the listener; Sound_Init (00053ad8) sets it to 1, where ES1DBSIM's (000959b4) sets 10, and Sound_UpdateListener reloads 10.",
+      "source": "Herculan/docs/es1/sound/sound-drivers.md#the-driver; ES1XDBSIM decompile and image"
     },
     {
       "address": "0009cd5c",

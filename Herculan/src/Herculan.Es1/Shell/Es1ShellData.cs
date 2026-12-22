@@ -77,17 +77,17 @@ public sealed class Es1ShellData {
 	/// <summary>The shell's <c>bnd\</c> files, read at the start-up's step 5, before this data.</summary>
 	public required Es1ShellTuning Tuning { get; init; }
 
-	/// <inheritdoc cref="Es1ShellTuning.MapBnd"/>
-	public Es1MapBnd MapBnd => Tuning.MapBnd;
+	/// <inheritdoc cref="Es1ShellTuning.MapNumbers"/>
+	public Es1MapNumbers MapNumbers => Tuning.MapNumbers;
 
 	/// <inheritdoc cref="Es1ShellTuning.ShellMapBnd"/>
 	public Es1ShellMapBnd ShellMapBnd => Tuning.ShellMapBnd;
 
 	/// <inheritdoc cref="Es1ShellTuning.CtlAlertBnd"/>
-	public Es1CtlAlertBnd CtlAlertBnd => Tuning.CtlAlertBnd;
+	public Es1CtlAlertBnd? CtlAlertBnd => Tuning.CtlAlertBnd;
 
-	/// <inheritdoc cref="Es1ShellTuning.CtlMgrBnd"/>
-	public Es1CtlMgrBnd CtlMgrBnd => Tuning.CtlMgrBnd;
+	/// <inheritdoc cref="Es1ShellTuning.MouseQueueSize"/>
+	public int MouseQueueSize => Tuning.MouseQueueSize;
 
 	/// <summary>The war map's clock, bitmaps and font, which the start-up's step 13 loads (<see cref="LoadMapResources"/>); none before.</summary>
 	public Es1ShellMapResources? MapResources { get; private set; }

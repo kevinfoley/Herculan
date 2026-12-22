@@ -41,7 +41,7 @@ public sealed class Es1ShellControls {
 	/// The case's steps 2 to 8: the page last drawn shown and the other drawn on, as <c>Shell_PresentFrame</c>'s step 4
 	/// does with its retrace waits, and the pair swapped; the mouse queue started and <see cref="Es1ShellMouseQueue.Live"/>
 	/// set; <c>ControlsPanel_Ctor</c>(0, (49, 50), 1) with the shell's numbers and readouts
-	/// (<see cref="Es1ControlsVariant.Shell"/>); unless <c>Shell_DebugMode</c>, with a keyboard, <c>Shell_NavKeySubscriber</c>
+	/// (<see cref="Es1ControlsVariant.Shell"/>, or on the expansion <see cref="Es1ControlsVariant.ExpansionShell"/>); unless <c>Shell_DebugMode</c>, with a keyboard, <c>Shell_NavKeySubscriber</c>
 	/// and <c>Shell_ScanKeySubscriber</c> removed, the keyboard's mode kept and set to <c>0x20000</c>, and
 	/// <see cref="PanelKeys"/> given to <c>KeyQueue_Subscriber</c>; the panel run through its slot <c>+0xc</c> and
 	/// destroyed (<c>ControlsPanel_Dtor</c>(panel, 3)); the mouse queue stopped and <see cref="Es1ShellMouseQueue.Live"/>
@@ -50,7 +50,7 @@ public sealed class Es1ShellControls {
 	/// back. So <c>Shell_ScanKeySubscriber</c> stays registered afterwards with no edit box up (options.md's Open). The
 	/// panel's loop stands at a next host frame between passes (<see cref="Es1ShellWait.NextHostFrame"/>).
 	/// </summary>
-	/// <param name="data">The shared data: the font slots, the styles, the corners, <c>CTL_ALRT.BND</c> and <c>CTL_MGR.BND</c>.</param>
+	/// <param name="data">The shared data: the font slots, the styles, the corners, the panel's numbers and the mouse queue's size.</param>
 	/// <param name="preferences">The shell's options, <c>Prefs_Options</c>.</param>
 	public IEnumerable<Es1ShellWait> Run(Es1ShellData data, Es1Preferences preferences, GameContent content) {
 		var devices = _devices;
@@ -64,11 +64,13 @@ public sealed class Es1ShellControls {
 		(devices.PairA, devices.PairB) = (devices.PairB, devices.PairA);
 
 		var queue = _screens.MapMouse;
-		queue.Start(data.CtlMgrBnd.QueueSize);
+		queue.Start(data.MouseQueueSize);
 		queue.Live = true;
 		var globals = _alertGlobals ??= MakeAlertGlobals(data, preferences, content);
 		var panel = new Es1ControlsPanel(globals, new Es1Rect(PanelX, PanelY, PanelX, PanelY), true,
-			Es1ControlsVariant.Shell(data.CtlAlertBnd, data.Fonts[ReadoutFontSlot]));
+			data.CtlAlertBnd is { } bnd
+				? Es1ControlsVariant.Shell(bnd, data.Fonts[ReadoutFontSlot])
+				: Es1ControlsVariant.ExpansionShell(data.Fonts[ReadoutFontSlot]));
 
 		var menus = _screens.Globals;
 		var keyboard = menus.DebugMode ? null : menus.Keyboard;

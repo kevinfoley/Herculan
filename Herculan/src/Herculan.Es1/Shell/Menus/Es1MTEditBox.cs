@@ -227,14 +227,15 @@ public sealed class Es1MTEditBox : Es1DUIControl {
 
 	/// <summary>
 	/// Slot <c>+0x3c</c>, <c>MTEditBox_TypeChar</c> (<c>0001fa19</c>)(box, <paramref name="value"/>): a character from
-	/// <c>0x20</c> to <c>0x7f</c>, with the cursor below 12, stored at the cursor over what was there, the cursor and
-	/// <see cref="End"/> up 1 and <see cref="UpdateCaret"/>; any character sets <i>changed</i>.
+	/// <c>0x20</c> to <c>0x7f</c>, on the expansion (<c>ES1XGO 0001f120</c>) to <c>0xff</c>, with the cursor below 12,
+	/// stored at the cursor over what was there, the cursor and <see cref="End"/> up 1 and <see cref="UpdateCaret"/>; any
+	/// character sets <i>changed</i>.
 	/// </summary>
 	public override void SetTextFromTable(short value) => TypeChar((ushort)value);
 
 	/// <inheritdoc cref="SetTextFromTable"/>
 	private void TypeChar(ushort value) {
-		if (value is > 0x1f and < 0x80 && Cursor < MaxCursor) {
+		if (value > 0x1f && value < (_data.Build.IsExpansion ? 0x100 : 0x80) && Cursor < MaxCursor) {
 			Set(Cursor, (byte)value);
 			Cursor++;
 			End++;

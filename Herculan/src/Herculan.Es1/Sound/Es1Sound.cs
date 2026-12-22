@@ -51,6 +51,12 @@ public sealed class Es1Sound {
 	/// <summary>The frames between the listener's updates, <c>000959b4</c>'s reset.</summary>
 	public const int ListenerFrames = 10;
 
+	/// <summary>
+	/// The countdown the expansion's <c>Sound_Init</c> (<c>ES1XDBSIM 00053ad8</c>) sets, so its first frame places the
+	/// listener where the base game's tenth does.
+	/// </summary>
+	private const int ExpansionFirstListenerFrames = 1;
+
 	/// <summary>The memory limit <c>Sound_Init</c> sets in the low-memory mode, and the one it sets otherwise.</summary>
 	public const uint LowMemoryLimit = 200_000, MemoryLimit = 0xffffffff;
 
@@ -190,7 +196,7 @@ public sealed class Es1Sound {
 	/// <paramref name="backend"/>, the six values stored, <see cref="Es1SoundManager.LoadDrivers"/>, whose answer is not
 	/// read, the memory limit with loading kept from unloading other sounds (<see cref="LowMemoryLimit"/> with it allowed
 	/// in the low-memory mode), the hearing distance, and <see cref="LoadCatalog"/>; and either way the listener's
-	/// countdown <see cref="ListenerFrames"/>.
+	/// countdown <see cref="ListenerFrames"/>, or the expansion's <see cref="ExpansionFirstListenerFrames"/>.
 	/// </summary>
 	/// <param name="devices">The sound devices chosen.</param>
 	/// <param name="lowMemory">Whether the low-memory mode is on.</param>
@@ -201,9 +207,10 @@ public sealed class Es1Sound {
 	/// <param name="fmChip">The chip the FM driver writes to; none makes one (<see cref="Midi.Es1MidiDrivers.FmChip"/>).</param>
 	/// <param name="volumes">The player's volumes the driver lays over its voices (<see cref="Es1DigitalDriver.Volumes"/>); none for full volume.</param>
 	/// <param name="language">The simulator's language, whose catalog and voices are read; English on a base install.</param>
+	/// <param name="expansion">Whether the simulator is the expansion's.</param>
 	public void Init(Es1SoundDevices devices, bool lowMemory, Es1VoiceLines voiceLines, Func<string, string, byte[]?> read,
 			IAudioBackend backend, Es1SimClock timer, Engine.Audio.Opl.IOplChip? fmChip = null, AudioVolumes? volumes = null,
-			GameLanguage language = GameLanguage.English) {
+			GameLanguage language = GameLanguage.English, bool expansion = false) {
 		voiceLines.InitSlots(lowMemory, this, language);
 		if (devices.DigitalDevice != 0) {
 			var manager = new Es1SoundManager(read, new Es1DigitalDriver(backend, volumes), fmChip, timer) { Devices = devices };
@@ -216,7 +223,7 @@ public sealed class Es1Sound {
 			LoadCatalog(read, voiceLines, language);
 		}
 
-		ListenerCountdown = ListenerFrames;
+		ListenerCountdown = expansion ? ExpansionFirstListenerFrames : ListenerFrames;
 	}
 
 	/// <summary>
