@@ -39,9 +39,9 @@ public sealed class Es1Build {
 	}
 
 	/// <summary>
-	/// How many theaters the simulator's table names, the first of <see cref="World.Es1Theater.Names"/>: 4 in the base
-	/// game's (<c>ES1DBSIM 000924a0</c>) and 6 in the expansion's (<c>ES1XDBSIM 000990bc</c>), which adds <c>waste</c> and
-	/// <c>ruins</c> (docs/es1/formats/zone-terrain.md#which-zone-and-which-theater).
+	/// How many theaters the simulator's table names, the first of <see cref="World.Es1Theater.Names"/>, and the shell's
+	/// map's: 4 in the base game's (<c>ES1DBSIM 000924a0</c>, <c>ES1GO 0007e228</c>) and 6 in the expansion's
+	/// (<c>ES1XDBSIM 000990bc</c>, <c>ES1XGO 00075fb4</c>), which add <c>waste</c> and <c>ruins</c> (docs/es1/formats/zone-terrain.md#which-zone-and-which-theater).
 	/// </summary>
 	public int TheaterCount { get; }
 

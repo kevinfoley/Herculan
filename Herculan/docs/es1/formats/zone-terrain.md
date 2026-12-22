@@ -11,16 +11,16 @@ The zone and the theater are header words 1 and 0 of `data\script.dat` ([`script
 
 Each loader copies `zoneXXXX` into a buffer, calls `ltoa` with the zone number, the address of the `XXXX` and radix 10, and opens `dat\zone<number>` through `ResourcePath_BuildFolderName` and `VolRStream_CtorFromPath`; the retail files are named that way, `ZONE1110.DAT` for zone 1110. A negative zone loads nothing.
 
-The theater indexes a table of names, which names the shape library `dgs\<name>` and, in the simulator, the [shape table](#dattheater-the-shapes-dividing-lines) `dat\<name>`. The base game's two programs hold four names each, in different orders ([Open](#open)); the expansion's simulator holds six, the base simulator's four and then `waste` and `ruins`:
+The theater indexes a table of names, which names the shape library `dgs\<name>` and, in the simulator, the [shape table](#dattheater-the-shapes-dividing-lines) `dat\<name>`. The base game's two programs hold four names each, in different orders ([Open](#open)); the expansion's hold six each, the same program's four and then `waste` and `ruins`:
 
-| Index | `Terrain_TheaterNames` (`000924a0`) | `ShellMap_TheaterNames` (`ES1GO 0007e228`) | the expansion's `Terrain_TheaterNames` (`ES1XDBSIM 000990bc`) |
-|---|---|---|---|
-| 0 | `desert` | `temper` | `desert` |
-| 1 | `temper` | `ice` | `temper` |
-| 2 | `ice` | `desert` | `ice` |
-| 3 | `urban` | `urban` | `urban` |
-| 4 | | | `waste` |
-| 5 | | | `ruins` |
+| Index | `Terrain_TheaterNames` (`000924a0`) | `ShellMap_TheaterNames` (`ES1GO 0007e228`) | the expansion's `Terrain_TheaterNames` (`ES1XDBSIM 000990bc`) | the expansion's `ShellMap_TheaterNames` (`ES1XGO 00075fb4`) |
+|---|---|---|---|---|
+| 0 | `desert` | `temper` | `desert` | `temper` |
+| 1 | `temper` | `ice` | `temper` | `ice` |
+| 2 | `ice` | `desert` | `ice` | `desert` |
+| 3 | `urban` | `urban` | `urban` | `urban` |
+| 4 | | | `waste` | `waste` |
+| 5 | | | `ruins` | `ruins` |
 
 The expansion's world files follow the same rule, six to a theater: `WORLD24` to `WORLD29` are `waste`'s and `WORLD30` to `WORLD35` `ruins`' ([the expansion's world files](wld-world.md#the-expansions-copies)).
 

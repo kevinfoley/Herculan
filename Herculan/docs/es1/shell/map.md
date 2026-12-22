@@ -214,6 +214,8 @@ With a nav path and its revealed count `+0x348` not 0, under the pen {0, `0x38`}
 
 `ShellMap_PaintBases` walks the `+0x62` bases at `+0x5e`: the side is `+8`, the type `+0`, the point `+2` into the points `+0x52`. `+0x4c7` is set for the mission kinds 0 to 2 ([what it reads](#what-it-reads)), so those missions do not show side-1 bases. `ShellMap_PaintSquad` walks the eight member refs `+0xa8` and draws at the slots' positions `+0xd4`; it also installs the pen {0, `0x3b`} at `+0x228` and addresses each slot's mech record (ref × `0x62` + `+0x6e`), reading neither, as `ShellMap_PaintIcon` sets its own pen. The figures are `SHELLMAP.BND`'s, the size the gadgets' ([`bnd-notes.md`](../formats/bnd-notes.md#bndmapbnd-and-bndshellmapbnd)); with 0 as the bases' pixel threshold, a base is never one pixel.
 
+**The expansion draws a small base icon as a box.** Its `ShellMap_PaintIcon` (`ES1XGO 0000c7b0`) draws no scaled bitmap: for a *z* not below *below* and below the bitmap's rows it fills the rect from *p* less *z*/2 to that plus *z* in the colour 29 and then outlines it in the icon's colour. Its `ShellMap_PaintBases` (`ES1XGO 0000c630`) takes the bases' colours from the file, 7 for side 1 and 1 for any other, and `ShellMap_PaintSquad` (`ES1XGO 0000ca64`) keeps `0x32`. The three numbers are [the expansion's `SHELLMAP.BND`](../formats/bnd-notes.md#bndmapbnd-and-bndshellmapbnd)'s own.
+
 **The nav markers** are frames 0 to 8 (`ShellMapBnd_FirstMarkerFrame` (`0009a458`) to `ShellMapBnd_LastMarkerFrame` (`0009a45a`)), one for each path point after the first, as many as `+0x349`, at most nine and at most the waypoint count less 1, each drawn as it is at its point less half of 9 (`ShellMapBnd_MarkerSize`, `0009a474`).
 
 ### The camera moves
@@ -270,7 +272,7 @@ The gadget draws nothing. Its table `MapGadgetVtable` (`0007e3f8`) holds the but
 
 ## Open
 
-- **Open:** what state 5 reads when it lowers line 0 to −1, with a nav path of one waypoint or none and objective lines left: state `0x10` then takes the dword before the lines' array, `+0x144`, as a string pointer and measures it. What `+0x144` holds then, and whether any retail mission has a one-waypoint path.
+- **Open:** what state 5 reads when it lowers line 0 to −1, with a nav path of one waypoint or none and objective lines left: state `0x10` then takes the dword before the lines' array, `+0x144`, as a string pointer and measures it. What `+0x144` holds then, and whether any retail mission gives the player's squad a one-waypoint path: some missions of both games hold such paths. The expansion's `ShellMap_IntroStep` (`ES1XGO 0000b390`) tests the line for a negative number and goes back to state 5, which lowers it again.
 - **Open:** what `Raster_DrawLine`'s pen does with a colour whose top byte is 4, which a two-point solid face of a shape would hand it; the theater shapes' two-point faces carry plain indices.
 - **Unported:** what the theater shapes do not reach: `TSBitmapPart_Render` (`00059590`), `TSBSPGroup`, `TSGouraudPoly`, the shell's `TSTexture4Poly_Render` (`0007c4d0`), a part or BSP node with a node transform (`ShapeNode_InstallTransform`, `Transform_LocalPointDotNormal`), and the light types 0 and 2.
 - **Open:** `es2_xref.py` finds no reference to `TSDetailPart_SetSizeScale` (`00059a88`) or `TSDetailPart_SetSizeCap` (`00059a98`), the writers of the detail parts' scale and cap; a table filled at run time has not been looked for.

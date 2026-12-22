@@ -1,5 +1,6 @@
 using HercWorks.Core.Data.File.Bnd;
 using Herculan.Engine.Content;
+using Herculan.Es1.Install;
 
 namespace Herculan.Es1.Shell;
 
@@ -12,9 +13,11 @@ namespace Herculan.Es1.Shell;
 /// have.
 /// </summary>
 public sealed class Es1ShellTuning {
-	/// <summary>The files in the order the phase reads them, each with the bytes its loader reads.</summary>
-	private static readonly (string Name, int Length)[] Files = [
-		("IMDEVICE.BND", 10), ("MAIN.BND", 20), ("CTL_MGR.BND", Es1CtlMgrBnd.Length), ("SHELLMAP.BND", Es1ShellMapBnd.Length),
+	/// <summary>The files in the order the phase reads them, each with the bytes the build's loader reads.</summary>
+	/// <param name="build">The build the install runs.</param>
+	private static (string Name, int Length)[] Files(Es1Build build) => [
+		("IMDEVICE.BND", 10), ("MAIN.BND", 20), ("CTL_MGR.BND", Es1CtlMgrBnd.Length),
+		("SHELLMAP.BND", build.IsExpansion ? Es1ShellMapBnd.ExpansionLength : Es1ShellMapBnd.Length),
 		("MAP.BND", Es1MapBnd.Length), ("CAL_ALRT.BND", 70), ("CTL_ALRT.BND", Es1CtlAlertBnd.Length), ("ALERT.BND", 6),
 	];
 
@@ -25,7 +28,7 @@ public sealed class Es1ShellTuning {
 	public Es1MapBnd MapBnd { get; private init; } = new(null);
 
 	/// <summary><c>BND\SHELLMAP.BND</c> at <c>0009a44c</c>, the war map's map's constants.</summary>
-	public Es1ShellMapBnd ShellMapBnd { get; private init; } = new(null);
+	public Es1ShellMapBnd ShellMapBnd { get; private init; } = new(null, isExpansion: false);
 
 	/// <summary><c>BND\CTL_ALRT.BND</c> at <c>0009a34c</c>, <c>CtlAlert_Bnd</c>, the controls panel's numbers.</summary>
 	public Es1CtlAlertBnd CtlAlertBnd { get; private init; } = new(null);
@@ -40,9 +43,10 @@ public sealed class Es1ShellTuning {
 	/// </summary>
 	/// <param name="content">The shell's volumes.</param>
 	/// <param name="installRoot">The install, named in the assert.</param>
-	public static Es1ShellTuning? Load(GameContent content, string installRoot) {
+	/// <param name="build">The build the install runs, whose lengths and layout the files are read by.</param>
+	public static Es1ShellTuning? Load(GameContent content, string installRoot, Es1Build build) {
 		var read = new Dictionary<string, byte[]>();
-		foreach (var (name, length) in Files) {
+		foreach (var (name, length) in Files(build)) {
 			if (content.Read("bnd", name) is not { } bytes) {
 				Console.Error.WriteLine($"bnd\\{name} does not open in {installRoot} (util\\ovl.cpp line 0x15 asserts here).");
 				return null;
@@ -58,7 +62,7 @@ public sealed class Es1ShellTuning {
 
 		return new Es1ShellTuning {
 			MapBnd = new Es1MapBnd(read["MAP.BND"]),
-			ShellMapBnd = new Es1ShellMapBnd(read["SHELLMAP.BND"]),
+			ShellMapBnd = new Es1ShellMapBnd(read["SHELLMAP.BND"], build.IsExpansion),
 			CtlAlertBnd = new Es1CtlAlertBnd(read["CTL_ALRT.BND"]),
 			CtlMgrBnd = new Es1CtlMgrBnd(read["CTL_MGR.BND"]),
 		};

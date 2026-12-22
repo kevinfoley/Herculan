@@ -872,6 +872,81 @@
       }
     },
     {
+      "address": "0000a7e5",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Map_ZoomOut",
+      "description": "(map), callee-cleaned: ES1GO's Map_ZoomOut (00009010) with MAP.BND's numbers as constants: the altitude +0x16 up by 50000 and Map_PanStepFor (0000a8db), unless that passes 1,000,000.",
+      "source": "Herculan/docs/es1/formats/bnd-notes.md#bndmapbnd-and-bndshellmapbnd; ES1XGO decompile at 0000a7e5",
+      "verified": {
+        "bytes": "0000a7e5+48",
+        "sha1": "0f5bf2684f4e",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "0000a815",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Map_ZoomIn",
+      "description": "(map), callee-cleaned: ES1GO's Map_ZoomIn (00009043) with MAP.BND's numbers as constants: the altitude +0x16 down by 50000 and Map_PanStepFor (0000a8db), unless that is below 50000.",
+      "source": "Herculan/docs/es1/formats/bnd-notes.md#bndmapbnd-and-bndshellmapbnd; ES1XGO decompile at 0000a815",
+      "verified": {
+        "bytes": "0000a815+48",
+        "sha1": "f200fa9367de",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "0000a8db",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Map_PanStepFor",
+      "description": "(map), callee-cleaned: the pan step +0x3e from the altitude +0x16: (((altitude - 50000) >> 3) * 11875 / 118750 << 3) + 5000, MAP.BND's numbers as constants.",
+      "source": "Herculan/docs/es1/formats/bnd-notes.md#bndmapbnd-and-bndshellmapbnd; ES1XGO decompile at 0000a8db",
+      "verified": {
+        "bytes": "0000a8db+68",
+        "sha1": "8afada29735b",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "0000a994",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "ShellMap_LoadBnd",
+      "description": "(): reads the whole of bnd\\shellmap, 0x94 bytes, into 0008cdd8 through 00051f9c, ES1GO's Ovl_ReadFile. ES1GO's ShellMap_LoadBnd (00009210) reads 0x8e: the expansion's file has three int16 fields of its own at 0x2e, 0x30 and 0x32 and one more at 0x34, and the fields from ES1GO's 0x30 on stand 6 bytes further.",
+      "source": "Herculan/docs/es1/formats/bnd-notes.md#bndmapbnd-and-bndshellmapbnd; ES1XGO decompile at 0000a994",
+      "verified": {
+        "bytes": "0000a994+39",
+        "sha1": "b8fc6319f3eb",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "0000b390",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "ShellMap_IntroStep",
+      "description": "(map), callee-cleaned: ES1GO's ShellMap_IntroStep (00009cfb), the same states of +0x33e and the same waits, with the string lengths, camera moves and page switches inlined. One difference: state 0x10 also tests the line +0x344 for a negative number, and then sets state 5.",
+      "source": "Herculan/docs/es1/shell/map.md#the-intro; ES1XGO decompile at 0000b390",
+      "verified": {
+        "bytes": "0000b390+2707",
+        "sha1": "37ad7a2886d6",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0000be24",
       "binary": "ES1XGO",
       "type": "function",
@@ -882,6 +957,51 @@
       "verified": {
         "bytes": "0000be24+32",
         "sha1": "0b536f12167f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000c630",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "ShellMap_PaintBases",
+      "description": "(map), callee-cleaned: ES1GO's ShellMap_PaintBases (0000b840) but for the colours, which it reads from SHELLMAP.BND: 0008ce08 (offset 0x30) for a side-1 base and 0008ce06 (0x2e) for any other. Each base is drawn with ShellMap_PaintIcon (0000c7b0).",
+      "source": "Herculan/docs/es1/shell/map.md#the-icons; ES1XGO decompile at 0000c630",
+      "verified": {
+        "bytes": "0000c630+381",
+        "sha1": "5e70912b8b51",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000c7b0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "ShellMap_PaintIcon",
+      "description": "(map, bitmap, colour, below, size, world size, point), callee-cleaned: ES1GO's ShellMap_PaintIcon (0000b9cb) but for a z below the bitmap's rows, which is the rect from the point less z >> 1 to that plus z filled in 0008ce0a (SHELLMAP.BND offset 0x32) and then drawn under the brush {4, colour}, its outline.",
+      "source": "Herculan/docs/es1/shell/map.md#the-icons; ES1XGO decompile at 0000c7b0",
+      "verified": {
+        "bytes": "0000c7b0+318",
+        "sha1": "5425947275af",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000d464",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "ShellMap_LoadZoneShapes",
+      "description": "(map, theater, zone) in stack order: ES1GO's ShellMap_LoadZoneShapes (0000c7e3) with the theater indexing the six names at 00075fb4: temper, ice, desert, urban, waste, ruins. The zone file's assert is line 0x571.",
+      "source": "Herculan/docs/es1/formats/zone-terrain.md#which-zone-and-which-theater; ES1XGO decompile at 0000d464",
+      "verified": {
+        "bytes": "0000d464+552",
+        "sha1": "eb4cbf4a3ba9",
         "scope": "body",
         "via": "decompile"
       }

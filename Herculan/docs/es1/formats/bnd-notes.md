@@ -102,6 +102,16 @@ The war map's map's constants ([the map](../shell/map.md#the-tuning-files)). `MA
 | `0x86` | `int32` | 50000 | `ShellMapBnd_BoundsMargin` (`0009a4d2`) | `ShellMap_LoadScriptDat` (`0000c068`), the bounds' margin |
 | `0x8a` | `int32` | 75000 | `ShellMapBnd_ShapeArenaSize` (`0009a4d6`) | `ShellMap_LoadResources` (`000093b3`) and `ShellMap_LoadShapeRoots` (`000092b9`), the shape arena's size |
 
+**The expansion's `SHELLMAP.BND` is 148 bytes in another layout.** `PSHELL2.VOL` holds it, over `SHELL0.VOL`'s 142-byte one, and the expansion's `ShellMap_LoadBnd` (`ES1XGO 0000a994`) reads 148 bytes into `0008cdd8`. The offsets below `0x2e` are the table's. Every field the table has at `0x30` or past it stands 6 bytes further on, with the same value, and the expansion's functions read them there. Its own are:
+
+| Offset | Type | Value | Address | Read by |
+|---|---|---|---|---|
+| `0x2e` | `int16` | 1 | `ES1XGO 0008ce06` | `ShellMap_PaintBases` (`ES1XGO 0000c630`), the colour of a base on another side than 1 |
+| `0x30` | `int16` | 7 | `ES1XGO 0008ce08` | the same, a side-1 base's |
+| `0x32` | `int16` | 29 | `ES1XGO 0008ce0a` | `ShellMap_PaintIcon` (`ES1XGO 0000c7b0`), the fill of [an icon drawn as a box](../shell/map.md#the-icons) |
+
+The expansion's base class holds `MAP.BND`'s numbers as constants in its code: `Map_ZoomOut` (`ES1XGO 0000a7e5`), `Map_ZoomIn` (`ES1XGO 0000a815`) and `Map_PanStepFor` (`ES1XGO 0000a8db`) have the values of the first table.
+
 ### `BND\ALERT.BND` and `BND\CTL_ALRT.BND`
 
 The shell's copy of the simulator's panel base and controls panel reads, from these, numbers the simulator's code has as constants ([CONTROLS](../shell/options.md#controls--screen-1320)); every value is the simulator's. `ALERT.BND`'s offset 4, the `int16` `AlertSlider_KnobLength` (`0009a31c`), 7, is the slider's knob length, which `AlertSliderGadget_Ctor` (`00003684`) reads. `CTL_ALRT.BND`, `CtlAlert_Bnd` (`0009a34c`), 134 bytes of `int16`s after the first dword, `ControlsPanel_Ctor` (`00006050`) reads; the arrays are by widget, buttons in widget order and readouts by row:
@@ -145,5 +155,5 @@ The shell's copy of the simulator's panel base and controls panel reads, from th
 ## Open
 
 - **Open:** whether `ES1DBSIM` reads any `bnd\` file. `es2_xref` finds no reference to its `bnd` pointer `000980c0`, where the same sweep finds both pushes of `dmg`'s pointer `000980e0`; a case-insensitive search of the image's bytes finds no `cam` or `.bnd` string, where it finds `dmg` and `damage.cpp`.
-- **Open:** what the shell reads of `CAL_ALRT`, `CTL_MGR` but its offset 4, and `IMDEVICE`, of `MAIN.BND`'s offsets 0, 4 and 16, and of `SHELLMAP.BND`'s 8 to `0xb`, `0x10`, `0x16` to `0x1b`, `0x26`, `0x2e` and `0x33`, whose globals (`0009a454` to `0009a47f`) `es2_xref.py --decode` finds no reference to; what the byte `Shell_LowMemory` (`0007fd09`) changes.
+- **Open:** what the shell reads of `CAL_ALRT`, `CTL_MGR` but its offset 4, and `IMDEVICE`, of `MAIN.BND`'s offsets 0, 4 and 16, and of `SHELLMAP.BND`'s 8 to `0xb`, `0x10`, `0x16` to `0x1b`, `0x26`, `0x2e` and `0x33`, whose globals (`0009a454` to `0009a47f`) `es2_xref.py --decode` finds no reference to; what the expansion's `SHELLMAP.BND` holds at `0x34`, 20, which no instruction in `ES1XGO`'s disassembly names; what the byte `Shell_LowMemory` (`0007fd09`) changes.
 - **Open:** whether anything reads the first dword, and what wrote it.

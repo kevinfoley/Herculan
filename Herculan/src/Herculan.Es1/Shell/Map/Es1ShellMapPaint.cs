@@ -256,7 +256,8 @@ public static class Es1ShellMapPaint {
 	/// and not 1 while <see cref="Es1ShellMap.HidesSide1Bases"/> is set, as <see cref="PaintIcon"/> of the frame its type
 	/// and side pick at its point: the types 5, 6 and 8 the small base's frame, world size, size and pixel threshold, the
 	/// others the base's; side 1 the side-1 frame and <see cref="BoundsColor"/>, any other side the other frame and
-	/// <see cref="IconColor"/>.
+	/// <see cref="IconColor"/>. The expansion's (<c>ES1XGO 0000c630</c>) takes the two colors from its
+	/// <c>SHELLMAP.BND</c>, <see cref="Es1ShellMapBnd.Side1BaseColor"/> and <see cref="Es1ShellMapBnd.BaseColor"/>.
 	/// </summary>
 	private static void PaintBases(Es1ShellMap map, Es1PanelCanvas canvas) {
 		var bnd = map.Bnd;
@@ -266,7 +267,8 @@ public static class Es1ShellMapPaint {
 			}
 
 			bool sideOne = structure.Side == 1;
-			byte color = sideOne ? BoundsColor : IconColor;
+			byte color = bnd.IsExpansion ? unchecked((byte)(sideOne ? bnd.Side1BaseColor : bnd.BaseColor))
+				: sideOne ? BoundsColor : IconColor;
 			if (structure.Type is 5 or 6 or 8) {
 				PaintIcon(map, canvas, Icon(map, sideOne ? bnd.Side1SmallBaseFrame : bnd.SmallBaseFrame), color,
 					bnd.SmallBasePixelBelow, bnd.SmallBaseGadgetSize, bnd.SmallBaseWorldSize, map.PointAt(structure.PointRef));
@@ -284,7 +286,9 @@ public static class Es1ShellMapPaint {
 	/// (world size &lt;&lt; <see cref="Es1ShellMap.FocalShift"/>) / the altitude, a <i>z</i> below <paramref name="below"/>
 	/// is one pixel of the color at <i>p</i> through <c>Gfx_PlotPixel</c>; a <i>z</i> below the bitmap's rows draws it
 	/// scaled to <i>z</i> by <i>z</i> (<c>Bitmap_BlitScaled</c>) at <i>p</i> less <i>z</i> &gt;&gt; 1; otherwise it is
-	/// drawn as it is (<c>Bitmap_Blit</c>) at <i>p</i> less <paramref name="size"/> &gt;&gt; 1. An altitude of 0, where
+	/// drawn as it is (<c>Bitmap_Blit</c>) at <i>p</i> less <paramref name="size"/> &gt;&gt; 1. The expansion's (<c>ES1XGO
+	/// 0000c7b0</c>) draws no scaled bitmap: a <i>z</i> below the rows is the box from <i>p</i> less <i>z</i> &gt;&gt; 1 to
+	/// that plus <i>z</i>, filled in <see cref="Es1ShellMapBnd.IconBoxFill"/> and then outlined in the color. An altitude of 0, where
 	/// retail divides by 0, is taken as 1, and a missing frame, which retail reads through, draws no bitmap, engine guards.
 	/// </summary>
 	private static void PaintIcon(Es1ShellMap map, Es1PanelCanvas canvas, DynamixBitmap? bitmap, byte color, short below,
@@ -297,6 +301,13 @@ public static class Es1ShellMapPaint {
 			return;
 		} else if (z < bitmap.Rows) {
 			int half = z >> 1;
+			if (map.Bnd.IsExpansion) {
+				var (left, top) = (at.X - half, at.Y - half);
+				canvas.FillRect(left, top, left + z, top + z, unchecked((byte)map.Bnd.IconBoxFill));
+				canvas.OutlineRect(left, top, left + z, top + z, color);
+				return;
+			}
+
 			canvas.BlitScaled(bitmap, z, z, 0, at.X - half, at.Y - half, shell: true);
 		} else {
 			canvas.Blit(bitmap, at.X - (size >> 1), at.Y - (size >> 1));

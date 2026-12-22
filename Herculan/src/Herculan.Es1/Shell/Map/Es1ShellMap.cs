@@ -82,10 +82,12 @@ public sealed class Es1ShellMap {
 	private const int ScriptEntry = 3, ObjectivesEntry = 6;
 
 	/// <summary>
-	/// <c>ShellMap_TheaterNames</c> (<c>0007e228</c>), indexed by header word 0: the simulator orders its own
-	/// (<see cref="World.Es1Theater.Names"/>) differently (docs/es1/formats/zone-terrain.md#open).
+	/// The expansion's <c>ShellMap_TheaterNames</c> (<c>ES1XGO 00075fb4</c>), indexed by header word 0, whose first
+	/// <see cref="Install.Es1Build.TheaterCount"/> a build's table holds: the base game's (<c>0007e228</c>) is the first
+	/// four. The simulator orders its own (<see cref="World.Es1Theater.Names"/>) differently
+	/// (docs/es1/formats/zone-terrain.md#which-zone-and-which-theater).
 	/// </summary>
-	private static readonly string[] TheaterNames = ["temper", "ice", "desert", "urban"];
+	private static readonly string[] TheaterNames = ["temper", "ice", "desert", "urban", "waste", "ruins"];
 
 	private readonly Es1MapBnd _mapBnd;
 	private readonly Es1ShellMapBnd _bnd;
@@ -830,7 +832,7 @@ public sealed class Es1ShellMap {
 			}
 		}
 
-		LoadZoneShapes(content, script.Header[0], script.Header[1]);
+		LoadZoneShapes(content, script.Header[0], script.Header[1], data.Build.TheaterCount);
 
 		// A waypoint group past the block, which retail copies from past its array, gives no path here, an engine guard.
 		short route = Squad?.WaypointGroupRef ?? -1;
@@ -848,13 +850,17 @@ public sealed class Es1ShellMap {
 	/// engine guards. <c>ShellMap_LoadShapeRoots</c>'s arena limit, <see cref="Es1ShellMapBnd.ShapeArenaSize"/>, is not
 	/// modelled: the shapes take what memory they need.
 	/// </summary>
-	private void LoadZoneShapes(GameContent content, short theater, short zone) {
+	/// <param name="content">The shell's volumes.</param>
+	/// <param name="theater">The header's word 0.</param>
+	/// <param name="zone">The header's word 1.</param>
+	/// <param name="theaterCount">How many of <see cref="TheaterNames"/> the build's table holds.</param>
+	private void LoadZoneShapes(GameContent content, short theater, short zone, int theaterCount) {
 		if (zone < 0) {
 			return;
 		}
 
 		var file = content.Read("dat", $"ZONE{zone}.DAT") is { } zoneBytes ? new Es1ZoneDatTransformer().Parse(zoneBytes) : null;
-		if (file == null || theater < 0 || theater >= TheaterNames.Length) {
+		if (file == null || theater < 0 || theater >= theaterCount) {
 			Console.Error.WriteLine($"dat\\zone{zone} does not open or theater {theater} has no name (src\\shellmap.cpp line 0x565 asserts here): the map has no shapes.");
 			return;
 		}

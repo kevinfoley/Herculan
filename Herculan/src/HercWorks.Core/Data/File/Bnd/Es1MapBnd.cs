@@ -60,13 +60,39 @@ public sealed class Es1MapBnd : Es1TuningView {
 /// ES1's shell <c>BND\SHELLMAP.BND</c>, which <c>ShellMap_LoadBnd</c> (<c>ES1GO 00009210</c>) reads into <c>0009a44c</c>:
 /// the war map's map's constants, each named after its <c>ShellMapBnd_*</c> global. Layout and values:
 /// docs/es1/formats/bnd-notes.md#bndmapbnd-and-bndshellmapbnd.
+///
+/// <para>The expansion's file, which <c>ES1XGO 0000a994</c> reads into <c>0008cdd8</c>, holds six more bytes between
+/// <c>0x2e</c> and <c>0x36</c>, so each field the base game has at <c>0x30</c> or past it stands <see cref="ExpansionShift"/> bytes
+/// further on. The offsets named here are the base game's, but for the expansion's own fields.</para>
 /// </summary>
 public sealed class Es1ShellMapBnd : Es1TuningView {
-	/// <summary>The global's length, the retail file's.</summary>
+	/// <summary>The base game's global's length, its file's.</summary>
 	public const int Length = 142;
 
-	public Es1ShellMapBnd(byte[]? bytes) : base(bytes, Length) {
+	/// <summary>The expansion's global's length, its file's.</summary>
+	public const int ExpansionLength = Length + ExpansionShift;
+
+	/// <summary>How much further on the expansion's file has the fields from <c>0x30</c>.</summary>
+	private const int ExpansionShift = 6;
+
+	/// <summary>The fields over a file's bytes.</summary>
+	/// <param name="bytes">The file's bytes, or null for none.</param>
+	/// <param name="isExpansion">Whether they are laid out as the expansion's file is.</param>
+	public Es1ShellMapBnd(byte[]? bytes, bool isExpansion) : base(bytes, isExpansion ? ExpansionLength : Length) {
+		IsExpansion = isExpansion;
 	}
+
+	/// <summary>Whether the file is laid out as the expansion's, which alone has the fields named as its own.</summary>
+	public bool IsExpansion { get; }
+
+	/// <summary>The expansion's own, its offset <c>0x2e</c> (<c>ES1XGO 0008ce06</c>): the color of a base on another side than 1. 0 in the base game.</summary>
+	public short BaseColor => IsExpansion ? Int16(0x2e) : (short)0;
+
+	/// <summary>The expansion's own, its offset <c>0x30</c> (<c>ES1XGO 0008ce08</c>): a side-1 base's color. 0 in the base game.</summary>
+	public short Side1BaseColor => IsExpansion ? Int16(0x30) : (short)0;
+
+	/// <summary>The expansion's own, its offset <c>0x32</c> (<c>ES1XGO 0008ce0a</c>): the fill of an icon drawn as a box. 0 in the base game.</summary>
+	public short IconBoxFill => IsExpansion ? Int16(0x32) : (short)0;
 
 	/// <summary>Offset 4, <c>ShellMapBnd_GridSpacing</c> (<c>0009a450</c>).</summary>
 	public int GridSpacing => Int32(4);
@@ -108,89 +134,93 @@ public sealed class Es1ShellMapBnd : Es1TuningView {
 	public short SmallBaseGadgetSize => Int16(0x2c);
 
 	/// <summary>Offset <c>0x30</c>, <c>ShellMapBnd_ShapeRamp</c> (<c>0009a47c</c>).</summary>
-	public short ShapeRamp => Int16(0x30);
+	public short ShapeRamp => Int16(Late(0x30));
 
 	/// <summary>Offset <c>0x32</c>, the byte <c>ShellMapBnd_DrawShapes</c> (<c>0009a47e</c>).</summary>
-	public byte DrawShapes => Byte(0x32);
+	public byte DrawShapes => Byte(Late(0x32));
 
 	/// <summary>Offset <c>0x34</c>, <c>ShellMapBnd_LineSpacing</c> (<c>0009a480</c>).</summary>
-	public short LineSpacing => Int16(0x34);
+	public short LineSpacing => Int16(Late(0x34));
 
 	/// <summary>Offset <c>0x36</c>, <c>ShellMapBnd_FullViewMargin</c> (<c>0009a482</c>).</summary>
-	public int FullViewMargin => Int32(0x36);
+	public int FullViewMargin => Int32(Late(0x36));
 
 	/// <summary>Offset <c>0x3a</c>, <c>ShellMapBnd_SquadViewMargin</c> (<c>0009a486</c>).</summary>
-	public int SquadViewMargin => Int32(0x3a);
+	public int SquadViewMargin => Int32(Late(0x3a));
 
 	/// <summary>Offset <c>0x3e</c>, <c>ShellMapBnd_PenRadius</c> (<c>0009a48a</c>).</summary>
-	public short PenRadius => Int16(0x3e);
+	public short PenRadius => Int16(Late(0x3e));
 
 	/// <summary>Offset <c>0x40</c>, <c>ShellMapBnd_SquadWorldSize</c> (<c>0009a48c</c>).</summary>
-	public int SquadWorldSize => Int32(0x40);
+	public int SquadWorldSize => Int32(Late(0x40));
 
 	/// <summary>Offset <c>0x44</c>, <c>ShellMapBnd_SquadPixelBelow</c> (<c>0009a490</c>).</summary>
-	public short SquadPixelBelow => Int16(0x44);
+	public short SquadPixelBelow => Int16(Late(0x44));
 
 	/// <summary>Offset <c>0x46</c>, <c>ShellMapBnd_BaseWorldSize</c> (<c>0009a492</c>).</summary>
-	public int BaseWorldSize => Int32(0x46);
+	public int BaseWorldSize => Int32(Late(0x46));
 
 	/// <summary>Offset <c>0x4a</c>, <c>ShellMapBnd_SmallBaseWorldSize</c> (<c>0009a496</c>).</summary>
-	public int SmallBaseWorldSize => Int32(0x4a);
+	public int SmallBaseWorldSize => Int32(Late(0x4a));
 
 	/// <summary>Offset <c>0x4e</c>, <c>ShellMapBnd_BasePixelBelow</c> (<c>0009a49a</c>).</summary>
-	public short BasePixelBelow => Int16(0x4e);
+	public short BasePixelBelow => Int16(Late(0x4e));
 
 	/// <summary>Offset <c>0x50</c>, <c>ShellMapBnd_SmallBasePixelBelow</c> (<c>0009a49c</c>).</summary>
-	public short SmallBasePixelBelow => Int16(0x50);
+	public short SmallBasePixelBelow => Int16(Late(0x50));
 
 	/// <summary>Offset <c>0x52</c>, <c>ShellMapBnd_ClearWait</c> (<c>0009a49e</c>).</summary>
-	public int ClearWait => Int32(0x52);
+	public int ClearWait => Int32(Late(0x52));
 
 	/// <summary>Offset <c>0x56</c>, <c>ShellMapBnd_ShapesWait</c> (<c>0009a4a2</c>).</summary>
-	public int ShapesWait => Int32(0x56);
+	public int ShapesWait => Int32(Late(0x56));
 
 	/// <summary>Offset <c>0x5a</c>, <c>ShellMapBnd_GridLineWait</c> (<c>0009a4a6</c>).</summary>
-	public int GridLineWait => Int32(0x5a);
+	public int GridLineWait => Int32(Late(0x5a));
 
 	/// <summary>Offset <c>0x5e</c>, <c>ShellMapBnd_FullViewHold</c> (<c>0009a4aa</c>).</summary>
-	public int FullViewHold => Int32(0x5e);
+	public int FullViewHold => Int32(Late(0x5e));
 
 	/// <summary>Offset <c>0x62</c>, <c>ShellMapBnd_ZoomTicks</c> (<c>0009a4ae</c>).</summary>
-	public int ZoomTicks => Int32(0x62);
+	public int ZoomTicks => Int32(Late(0x62));
 
 	/// <summary>Offset <c>0x66</c>, <c>ShellMapBnd_MemberTicks</c> (<c>0009a4b2</c>).</summary>
-	public int MemberTicks => Int32(0x66);
+	public int MemberTicks => Int32(Late(0x66));
 
 	/// <summary>Offset <c>0x6a</c>, <c>ShellMapBnd_LegDistanceUnit</c> (<c>0009a4b6</c>).</summary>
-	public int LegDistanceUnit => Int32(0x6a);
+	public int LegDistanceUnit => Int32(Late(0x6a));
 
 	/// <summary>Offset <c>0x6e</c>, <c>ShellMapBnd_LegTicksPerUnit</c> (<c>0009a4ba</c>).</summary>
-	public int LegTicksPerUnit => Int32(0x6e);
+	public int LegTicksPerUnit => Int32(Late(0x6e));
 
 	/// <summary>Offset <c>0x72</c>, <c>ShellMapBnd_SectionPause</c> (<c>0009a4be</c>).</summary>
-	public int SectionPause => Int32(0x72);
+	public int SectionPause => Int32(Late(0x72));
 
 	/// <summary>Offset <c>0x76</c>, <c>ShellMapBnd_StepPause</c> (<c>0009a4c2</c>).</summary>
-	public int StepPause => Int32(0x76);
+	public int StepPause => Int32(Late(0x76));
 
 	/// <summary>Offset <c>0x7a</c>, <c>ShellMapBnd_TicksPerChar</c> (<c>0009a4c6</c>).</summary>
-	public int TicksPerChar => Int32(0x7a);
+	public int TicksPerChar => Int32(Late(0x7a));
 
 	/// <summary>Offset <c>0x7e</c>, <c>ShellMapBnd_GadgetTextMargin</c> (<c>0009a4ca</c>).</summary>
-	public short GadgetTextMargin => Int16(0x7e);
+	public short GadgetTextMargin => Int16(Late(0x7e));
 
 	/// <summary>Offset <c>0x80</c>, <c>ShellMapBnd_CalloutHeight</c> (<c>0009a4cc</c>).</summary>
-	public short CalloutHeight => Int16(0x80);
+	public short CalloutHeight => Int16(Late(0x80));
 
 	/// <summary>Offset <c>0x82</c>, <c>ShellMapBnd_CalloutGap</c> (<c>0009a4ce</c>).</summary>
-	public short CalloutGap => Int16(0x82);
+	public short CalloutGap => Int16(Late(0x82));
 
 	/// <summary>Offset <c>0x84</c>, <c>ShellMapBnd_PointerWidth</c> (<c>0009a4d0</c>).</summary>
-	public short PointerWidth => Int16(0x84);
+	public short PointerWidth => Int16(Late(0x84));
 
 	/// <summary>Offset <c>0x86</c>, <c>ShellMapBnd_BoundsMargin</c> (<c>0009a4d2</c>).</summary>
-	public int BoundsMargin => Int32(0x86);
+	public int BoundsMargin => Int32(Late(0x86));
 
 	/// <summary>Offset <c>0x8a</c>, <c>ShellMapBnd_ShapeArenaSize</c> (<c>0009a4d6</c>).</summary>
-	public int ShapeArenaSize => Int32(0x8a);
+	public int ShapeArenaSize => Int32(Late(0x8a));
+
+	/// <summary>Where the file has the field the base game's has at <paramref name="offset"/>, <c>0x30</c> or past it.</summary>
+	/// <param name="offset">The base game's offset.</param>
+	private int Late(int offset) => IsExpansion ? offset + ExpansionShift : offset;
 }

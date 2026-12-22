@@ -331,7 +331,8 @@ public sealed class Es1ShellMapIntro {
 	/// <summary>
 	/// Objective line <paramref name="index"/>, which every caller has tested below the count. State 5 lowers line 0 to −1
 	/// when the nav path has one waypoint or none, and state <c>0x10</c> then reads the dword before the lines'
-	/// array, <c>+0x144</c>, as a string; here line −1 is empty, an engine guard.
+	/// array, <c>+0x144</c>, as a string; the expansion's (<c>ES1XGO 0000b390</c>) goes back to state 5, which lowers the
+	/// line again and paints nothing. Here line −1 is empty in both, an engine guard.
 	/// </summary>
 	private static string Line(Es1ShellMap map, int index) => index >= 0 ? map.ObjectiveLines[index] : "";
 }
