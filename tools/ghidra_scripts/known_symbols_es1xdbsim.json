@@ -9202,7 +9202,7 @@
       "type": "function",
       "confidence": "high",
       "name": "JoystickDevice_Ctor",
-      "description": "(this, mode, mask, port, kind) in stack order, its arguments removed by this function: allocates 0x8b bytes through Mem_New (000015a4) for a null this, returning 0 when that fails. DVJoystick_Ctor (000749c4)(this, mask, port, kind); InputDevice_Register (0004fea0)(this+0x78, this+0x78, kind); vtable IMJoystickVtable (0009ca16) at +0x87, mode at +0x7d, 0 at +0x81 and +0x73. For each axis bit in the low byte of mask that DVJoystick_Init left in +0x6f and that JoystickClaimedAxes (0009c9dc) lacks, sets it there, counts it into +0x73 and adds 1 to JoystickClaimedAxisCount (0009c9dd). Then +0x6f = the low byte of mask, +0x85 and +0x86 = 0; returns this. ES2's JoystickDevice_Ctor (DBSIM 0045c27c) takes the mode last and claims no axes. es2_xref finds calls from IMJoystick1_Ctor (00050d58), IMJoystick2_Ctor (00050dbc), IMThrustmasterFCS_Ctor (00050e20), IMThrustmasterRCS_Ctor (00050f08), IMFlightstick_Ctor (00050f7c) and 00051218. The code of ES1DBSIM's JoystickDevice_Ctor (0004b6c0), relocated operands aside.",
+      "description": "(this, mode, mask, port, kind) in stack order, its arguments removed by this function: allocates 0x8b bytes through Mem_New (000015a4) for a null this, returning 0 when that fails. DVJoystick_Ctor (000749c4)(this, mask, port, kind); InputDevice_Register (0004fea0)(this+0x78, this+0x78, kind); vtable IMJoystickVtable (0009ca16) at +0x87, mode at +0x7d, 0 at +0x81 and +0x73. For each axis bit in the low byte of mask that DVJoystick_Init left in +0x6f and that JoystickClaimedAxes (0009c9dc) lacks, sets it there, counts it into +0x73 and adds 1 to JoystickClaimedAxisCount (0009c9dd). Then +0x6f = the low byte of mask, +0x85 and +0x86 = 0; returns this. ES2's JoystickDevice_Ctor (DBSIM 0045c27c) takes the mode last and claims no axes. es2_xref finds calls from IMJoystick1_Ctor (00050d58), IMJoystick2_Ctor (00050dbc), IMThrustmasterFCS_Ctor (00050e20), IMThrustmasterRCS_Ctor (00050f08), IMFlightstick_Ctor (00050f7c) and SerialJoystick_Ctor (00051218). The code of ES1DBSIM's JoystickDevice_Ctor (0004b6c0), relocated operands aside.",
       "source": "Herculan/docs/es1/simulation/joystick.md#the-device-object",
       "verified": {
         "bytes": "000505c8+231",
@@ -9217,7 +9217,7 @@
       "type": "function",
       "confidence": "high",
       "name": "JoystickDevice_Dtor",
-      "description": "(this, flags), its arguments removed by this function: returns for a null this; stores the vtable IMJoystickVtable (0009ca16) at +0x87, clears Input_DeviceEnabled (000c51c4)[the kind at +0x79], clears 000c51da and 000c51de where either holds that kind, clears the bits of the byte +0x6f in JoystickClaimedAxes (0009c9dc) and subtracts the byte +0x73 from JoystickClaimedAxisCount (0009c9dd); DVJoystick_Dtor (00074a08)(this, 0), and Mem_Delete (000015f8) for flags bit 0. ES2's JoystickDevice_Dtor (DBSIM 0045c2c4), which clears one recorded kind and releases no axes. es2_xref finds three calls, two from ControlsPanel_ApplyDevices (0004d968) and one from 000512f8. The code of ES1DBSIM's JoystickDevice_Dtor (0004b7a8), relocated operands aside.",
+      "description": "(this, flags), its arguments removed by this function: returns for a null this; stores the vtable IMJoystickVtable (0009ca16) at +0x87, clears Input_DeviceEnabled (000c51c4)[the kind at +0x79], clears 000c51da and 000c51de where either holds that kind, clears the bits of the byte +0x6f in JoystickClaimedAxes (0009c9dc) and subtracts the byte +0x73 from JoystickClaimedAxisCount (0009c9dd); DVJoystick_Dtor (00074a08)(this, 0), and Mem_Delete (000015f8) for flags bit 0. ES2's JoystickDevice_Dtor (DBSIM 0045c2c4), which clears one recorded kind and releases no axes. es2_xref finds three calls, two from ControlsPanel_ApplyDevices (0004d968) and one from SerialJoystick_Dtor (000512f8). The code of ES1DBSIM's JoystickDevice_Dtor (0004b7a8), relocated operands aside.",
       "source": "Herculan/docs/es1/simulation/joystick.md#the-device-object",
       "verified": {
         "bytes": "000506b0+125",
@@ -9512,18 +9512,168 @@
       }
     },
     {
+      "address": "00051218",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "SerialJoystick_Ctor",
+      "description": "(this, mode, unread) in stack order, its three arguments removed by this function: allocates 0x95 bytes through Mem_New (000015a4) for a null this, returning 0 when that fails; JoystickDevice_Ctor (000505c8)(this, mode, 0, 0x201, 3); vtable SerialJoystickVtable (0009cab2) at +0x87 and 6 at +0x81. Then sets COM1 up with Port_WriteByte (00076178): 0x3f9 = 0, 0x3fb = 0x80, 0x3f9 = 0, 0x3f8 = 6, 0x3fb = 0x33, 0x3fc = 3, a divisor of 6 (19200 baud), 8 data bits, no parity, one stop bit, DTR and RTS on. Sends SerialJoystick_SendF3 (00051454), SerialJoystick_SendF0 (00051470), SerialJoystick_SendCommandA0 (000514a8)(1, 0, 0, 1) and SerialJoystick_SendCommandA1 (00051530)(1, 0, 0, 1); returns this. No reference to it found by es2_xref. The name is this project's.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-expansions-serial-stick; ES1XDBSIM decompile and disassembly at 00051218",
+      "verified": {
+        "bytes": "00051218+221",
+        "sha1": "0f167f868532",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "000512f8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "SerialJoystick_Dtor",
+      "description": "(this, flags), its arguments removed by this function: returns for a null this; stores SerialJoystickVtable (0009cab2) at +0x87, sends SerialJoystick_SendCommandA0 (000514a8)(1, 0, 0, 0), SerialJoystick_SendCommandA1 (00051530)(1, 0, 0, 0) and SerialJoystick_Send80 (0005148c), then JoystickDevice_Dtor (000506b0)(this, 0), and Mem_Delete (000015f8) for flags bit 0. No reference to it found by es2_xref.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-expansions-serial-stick; ES1XDBSIM decompile and disassembly at 000512f8",
+      "verified": {
+        "bytes": "000512f8+92",
+        "sha1": "97cf1cf9868e",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
       "address": "00051354",
       "binary": "ES1XDBSIM",
       "type": "function",
       "confidence": "high",
       "name": "SerialJoystick_WriteBytes",
       "description": "(device, count): writes count bytes from the device's +0x8b to port 0x3f8, COM1's data register, with Port_WriteByte (00076178), counting an empty loop to 5000 after each; returns 1.",
-      "source": "Herculan/docs/es1/simulation/mech-damage.md#the-expansions-hits; ES1XDBSIM decompile at 00051354",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-expansions-serial-stick; ES1XDBSIM decompile at 00051354",
       "verified": {
         "bytes": "00051354+88",
         "sha1": "3650c5a64aa1",
         "scope": "body",
         "via": "decompile"
+      }
+    },
+    {
+      "address": "000513ac",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "SerialJoystick_ReadBytes",
+      "description": "(device, count), its arguments removed by this function: reads bytes from COM1 into the device's +0x8b: while bit 0 of port 0x3fd is set it takes one from port 0x3f8, both with Port_ReadByte (0007615c). Returns 1 once count bytes are in, or 0 as soon as the clock 0009f87c is more than one past its value on entry; the clock is tested first, and one pass is made whatever count is.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-expansions-serial-stick; ES1XDBSIM decompile and disassembly at 000513ac",
+      "verified": {
+        "bytes": "000513ac+115",
+        "sha1": "d8f8eb617740",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "00051420",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "SerialJoystick_Query01",
+      "description": "(device), its argument removed by this function: sends the one byte 1, put at +0x8b, with SerialJoystick_WriteBytes (00051354)(device, 1), sets +0x8b and +0x8c to 0xff and returns SerialJoystick_ReadBytes (000513ac)(device, 2). No reference to it found by es2_xref.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-expansions-serial-stick; ES1XDBSIM decompile and disassembly at 00051420",
+      "verified": {
+        "bytes": "00051420+49",
+        "sha1": "072e05088ad7",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "00051454",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "SerialJoystick_SendF3",
+      "description": "(device), its argument removed by this function: sends the one byte 0xf3, put at +0x8b, with SerialJoystick_WriteBytes (00051354)(device, 1).",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-expansions-serial-stick; ES1XDBSIM decompile and disassembly at 00051454",
+      "verified": {
+        "bytes": "00051454+27",
+        "sha1": "33ff77edda92",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "00051470",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "SerialJoystick_SendF0",
+      "description": "(device), its argument removed by this function: sends the one byte 0xf0, put at +0x8b, with SerialJoystick_WriteBytes (00051354)(device, 1).",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-expansions-serial-stick; ES1XDBSIM decompile and disassembly at 00051470",
+      "verified": {
+        "bytes": "00051470+27",
+        "sha1": "f0b1894ad39f",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "0005148c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "SerialJoystick_Send80",
+      "description": "(device), its argument removed by this function: sends the one byte 0x80, put at +0x8b, with SerialJoystick_WriteBytes (00051354)(device, 1).",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-expansions-serial-stick; ES1XDBSIM decompile and disassembly at 0005148c",
+      "verified": {
+        "bytes": "0005148c+27",
+        "sha1": "d1076100891c",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "000514a8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "SerialJoystick_SendCommandA0",
+      "description": "(device, a, b, c, d) in stack order, its arguments removed by this function: fills the six bytes at +0x8b with 0xa0, the low byte of d * 0x2c, the low byte of c * 0xc, bits 8 to 15 and then the low byte of b * 20000 (a double multiply, 00075bfd, 00075a30 and 00075c98) and the low byte of a * 0x7f, and sends them with SerialJoystick_WriteBytes (00051354)(device, 6). es2_xref finds two calls, from SerialJoystick_Ctor (00051218) with (1, 0, 0, 1) and from SerialJoystick_Dtor (000512f8) with (1, 0, 0, 0).",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-expansions-serial-stick; ES1XDBSIM decompile and disassembly at 000514a8",
+      "verified": {
+        "bytes": "000514a8+134",
+        "sha1": "c25ef32fd8b0",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "00051530",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "SerialJoystick_SendCommandA1",
+      "description": "(device, a, b, c, d) in stack order, its arguments removed by this function: fills the six bytes at +0x8b with 0xa1, the low byte of d * 0x58, the low byte of c * 0x18, bits 8 to 15 and then the low byte of b * 20000 (a double multiply, 00075bfd, 00075a30 and 00075c98) and the low byte of a * 0x7f, and sends them with SerialJoystick_WriteBytes (00051354)(device, 6). es2_xref finds two calls, from SerialJoystick_Ctor (00051218) with (1, 0, 0, 1) and from SerialJoystick_Dtor (000512f8) with (1, 0, 0, 0).",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-expansions-serial-stick; ES1XDBSIM decompile and disassembly at 00051530",
+      "verified": {
+        "bytes": "00051530+134",
+        "sha1": "baf3b3bd7bcb",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "000515b8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "SerialJoystick_ReadState",
+      "description": "Slot +4 of SerialJoystickVtable (0009cab2), (device), its argument removed by this function: sends the one byte 0x90 with SerialJoystick_WriteBytes (00051354) and reads five into +0x8b with SerialJoystick_ReadBytes (000513ac), its answer not tested; zeroes the 0x22 bytes of JoystickRecord (000b8efc). Its axis 0 (+0) = v * v >> 2 of the signed byte +0x8b, v * v negated first when v is negative; its axis 1 (+4) the same of the byte +0x8d, negated when v is above 0. Bit 0 of the byte +0x8f sets the record's +0x11 and bit 1 its +0x10. Returns the record.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-expansions-serial-stick; ES1XDBSIM decompile and disassembly at 000515b8",
+      "verified": {
+        "bytes": "000515b8+176",
+        "sha1": "69e5bf303a6a",
+        "scope": "body",
+        "via": "disasm"
       }
     },
     {
@@ -9533,7 +9683,7 @@
       "confidence": "high",
       "name": "SerialJoystick_SendCommandB0",
       "description": "(device, a, b, c) in stack order: fills the six bytes at +0x8b with 0xb0, the high and low bytes of Math_Q16Multiply (00076144)(c, 0x2c), the high and low bytes of Math_Q16Multiply(b, 0x58) and the low byte of Math_Q16Multiply(a, 0x7f), and sends them with SerialJoystick_WriteBytes (00051354)(device, 6). es2_xref finds two calls: Mech_DirectFireHitTest (000159b0) with (0x1964, the hit's bearing) and Sim_PollPlayerInput (00060450) with (0x1964, 0x8000, 0x8000).",
-      "source": "Herculan/docs/es1/simulation/mech-damage.md#the-expansions-hits; ES1XDBSIM decompile at 00051668",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-expansions-serial-stick; ES1XDBSIM decompile at 00051668",
       "verified": {
         "bytes": "00051668+131",
         "sha1": "b03cb1586425",
@@ -9870,6 +10020,81 @@
       "verified": {
         "bytes": "00053218+381",
         "sha1": "c84325541fb9",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00053430",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "SerialPort_Ctor",
+      "description": "(this, a, size, port) in stack order: allocates 0x48 bytes through Mem_New (000015a4) for a null this, returning 0 when that fails. Flags +0 = 0, port number +4; port 0 has the I/O base 0x3f8 (+8, +0x38), vector 0xc (+0x3c) and interrupt acknowledgment 0x64 (+0x3d), port 1 0x2f8, 0xb and 0x63. Two buffers of size bytes from 00001618, at +0xc and +0x18, each with two more copies of its pointer; when either fails, both are freed and flags bit 0 is set. Otherwise SerialPort_Install (0005355c)(this) and 00053898(this, a). Returns this. No reference to it found by es2_xref. The name is this project's.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-expansions-serial-stick; ES1XDBSIM decompile at 00053430",
+      "verified": {
+        "bytes": "00053430+230",
+        "sha1": "b1a77bdab131",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00053518",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "SerialPort_Dtor",
+      "description": "(this, flags): returns for a null this; with flags +0 bits 0 and 2 clear, SerialPort_Uninstall (000536e8)(this) and the two buffers (+0x18, +0xc) freed with 00001654; Mem_Delete (000015f8) for flags bit 0. No reference to it found by es2_xref.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-expansions-serial-stick; ES1XDBSIM decompile at 00053518",
+      "verified": {
+        "bytes": "00053518+66",
+        "sha1": "1c575959c554",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0005355c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "SerialPort_Install",
+      "description": "(this): tests for a UART at the base +8 by writing 0x55 to its line control register and 0 to its interrupt enable register and reading both back; when either differs it restores them and sets the flags +0 to 4. Otherwise it saves the modem control register (+0x46), the divisor (+0x40) and the interrupt controller's mask (+0x47), sets 8 data bits, no parity and one stop bit, swaps the object's 0x34 bytes from +0xc with the port's record at 000b92a0 + 0x34 * the port, ors 00053a3d(the record)'s answer into the flags, turns the UART's interrupts on and clears the port's bit in the interrupt controller's mask, IRQ 4 for port 0 and IRQ 3 for port 1. es2_xref finds one call, from SerialPort_Ctor (00053430).",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-expansions-serial-stick; ES1XDBSIM decompile at 0005355c",
+      "verified": {
+        "bytes": "0005355c+341",
+        "sha1": "d63448d787a8",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000536b4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "SerialPort_ErrorText",
+      "description": "(this): the message for the flags +0: bit 0 \"No memory for buffers.\", else bit 2 \"No serial port hardware.\", else bit 1 \"Unable to install interrupt service routine.\", else 0. No reference to it found by es2_xref.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-expansions-serial-stick; ES1XDBSIM decompile at 000536b4",
+      "verified": {
+        "bytes": "000536b4+52",
+        "sha1": "6a7758068160",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000536e8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "SerialPort_Uninstall",
+      "description": "(this): restores the interrupt controller's mask from +0x47, turns the UART's interrupts off, calls 00053ab0 on the port's record at 000b92a0 + 0x34 * the port, swaps the record with the object's 0x34 bytes from +0xc, and restores the UART's modem control, divisor, line control and interrupt enable registers from +0x46, +0x40, +0x44 and +0x45, with an interrupt acknowledgment (+0x3d) to port 0x20. es2_xref finds one call, from SerialPort_Dtor (00053518).",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-expansions-serial-stick; ES1XDBSIM decompile at 000536e8",
+      "verified": {
+        "bytes": "000536e8+199",
+        "sha1": "423264bc696b",
         "scope": "body",
         "via": "decompile"
       }
@@ -11825,6 +12050,21 @@
       }
     },
     {
+      "address": "0007615c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Port_ReadByte",
+      "description": "(port), C convention: IN of a byte from the port, returned in AL.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-expansions-serial-stick; ES1XDBSIM decompile and disassembly at 0007615c",
+      "verified": {
+        "bytes": "0007615c+10",
+        "sha1": "28799d21d643",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
       "address": "00076178",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -13223,6 +13463,15 @@
       "name": "VirtualPilotProVtable",
       "description": "The vtable VirtualPilotPro_Ctor (00051108) stores at +0x87: VirtualPilotPro_ReadState (00051148) through its padding at +4. The base game has none.",
       "source": "Herculan/docs/es1/simulation/joystick.md#the-expansions-stick"
+    },
+    {
+      "address": "0009cab2",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "SerialJoystickVtable",
+      "description": "The vtable SerialJoystick_Ctor (00051218) stores at +0x87: SerialJoystick_ReadState (000515b8) through its padding at +4. The base game has none.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-expansions-serial-stick"
     },
     {
       "address": "0009cb28",

@@ -226,6 +226,25 @@ Every row but the first clears the four button bytes, so two of the four buttons
 
 The six need longer structures, which every device of the expansion's simulator shares: the record (`ES1XDBSIM 000b8efc`) is `0x22` bytes, the six at `+0x1c`–`+0x21`, which its `Joystick_ReadWithResponse` (`00050730`) clears with the hat's; the live block is `0x2f` bytes, the six at `+0x29`–`+0x2e`, ored in by its `Input_MergeJoystickRecord` (`000517e8`); and the input block (`000b91a0`) is `0x31` bytes.
 
+### The expansion's serial stick
+
+**The expansion's simulator holds one class more, number 6, for a stick on COM1 that both reports its position and takes commands; neither function that builds joystick devices builds one.** `Input_CreateJoystickDevices` (`0004fcec`) and `ControlsPanel_ApplyDevices` (`0004d968`) build no first device but [the classes](#the-classes)' and `VirtualPilotPro_Ctor`'s, of class 5, for option 7 at 6 ([Open](#open)). Addresses in this section are `ES1XDBSIM`'s, and the class's name is this project's.
+
+`SerialJoystick_Ctor` (`00051218`), (this, mode, a third argument it does not read), makes a `0x95`-byte device on `JoystickDevice_Ctor` with axis mask 0 and kind 3, stores the vtable `0009cab2` and class number 6, and sets COM1 to 19200 baud, 8 data bits, no parity and one stop bit. It then sends the commands `0xf3`, `0xf0`, `0xa0` and `0xa1`; `SerialJoystick_Dtor` (`000512f8`) sends `0xa0`, `0xa1` and `0x80`. Each is built in the buffer at the device's `+0x8b` and written by `SerialJoystick_WriteBytes` (`00051354`) to port `0x3f8`, one byte at a time with an empty loop to 5000 after each:
+
+| Command | Function | Bytes after the first |
+|---|---|---|
+| `0x80`, `0xf0`, `0xf3` | `SerialJoystick_Send80` (`0005148c`), `SerialJoystick_SendF0` (`00051470`), `SerialJoystick_SendF3` (`00051454`) | none |
+| `0xa0` | `SerialJoystick_SendCommandA0` (`000514a8`)(device, *a*, *b*, *c*, *d*) | *d* × `0x2c`, *c* × `0xc`, the high and low bytes of *b* × 20000, *a* × `0x7f` |
+| `0xa1` | `SerialJoystick_SendCommandA1` (`00051530`)(device, *a*, *b*, *c*, *d*) | *d* × `0x58`, *c* × `0x18`, the high and low bytes of *b* × 20000, *a* × `0x7f` |
+| `0xb0` | `SerialJoystick_SendCommandB0` (`00051668`)(device, *a*, *b*, *c*) | the high and low bytes of *c* × `0x2c`, those of *b* × `0x58`, *a* × `0x7f`, each product `Math_Q16Multiply`'s (`00076144`) |
+
+The constructor sends `0xa0` and `0xa1` with (1, 0, 0, 1), the destructor with (1, 0, 0, 0). `0xb0` is sent for [a hit that moves a component's damage band](mech-damage.md#the-expansions-hits), on any HERC and not the player's alone, and for [the `P` key](main-loop.md#the-expansions-controls).
+
+The device's read, `SerialJoystick_ReadState` (`000515b8`), sends `0x90` and takes five bytes back with `SerialJoystick_ReadBytes` (`000513ac`), which gives up when the clock `0009f87c` has moved on by more than one. The first, signed, is the record's X axis, squared with its sign kept and divided by 4; the third is its Y axis the same way, with the sign turned over; bits 0 and 1 of the fifth are the record's buttons `+0x11` and `+0x10`.
+
+**A second serial driver, at `00053430`–`00053ad6`, is not the stick's.** `SerialPort_Ctor` (`00053430`) sets up COM1 or COM2 with an interrupt handler and two buffers, where the stick's functions write to and read from the port directly. `SerialPort_ErrorText` (`000536b4`) gives its three error messages, `No serial port hardware.` among them.
+
 ### The record
 
 **`Joystick_ReadWithResponse` (`0004b828`)**, slot `+4` of `IMJoystickVtable`, (device), fills `JoystickRecord` (`000b1738`, 0x1c bytes) and returns it:
@@ -355,6 +374,8 @@ Globals: `JoystickClaimedAxes` and `JoystickClaimedAxisCount`, bytes, `0009571c`
 
 ## Open
 
+- **Unported:** [the expansion's serial stick](#the-expansions-serial-stick), which no value of option 7 builds, with the commands the hit test and the input poll send it.
+- **Open:** what builds [the expansion's serial stick](#the-expansions-serial-stick), and what its commands do. `es2_xref.py --binary ES1XDBSIM` finds no reference to `SerialJoystick_Ctor`, and `es2_fieldscan.py` over `0004f000`–`00052000` finds its write of 6 the one write of that class number at `+0x81`. The same search finds no reference to the second driver's `SerialPort_Ctor` or `SerialPort_ErrorText`.
 - **Open:** `es2_xref.py` finds no reference to `DVJoystick_DetectOnStack`, the four tracking functions, `DVJoystick_WaitForFlag`, `DVJoystick_WaitForFlagClear` or `DVJoystick_ReadFlag`, in `ES1DBSIM` or `ES1GO`, nor to `JoystickDevice_TrackRange` (`0004ba80`, `ES1GO 00026187`).
 - **Open:** the calibration panel ([`preferences.md`'s Open](preferences.md#open)), `00049a7c`, `00049bbc`, `00049f30` and `0004a0e8` by `es2_xref.py`'s callers of the device tracking functions, the save and `DVJoystick_SetRanges`/`GetRanges`. `ES1GO`'s callers of its device functions, `ControlsPanel_ApplyDevices` (`00006bed`), `Input_CreateJoystickDevices` (`000087ff`) and `00007956`, are the shell's counterpart. The expansion's `str\CAL_ALRT.STR` has prompts for a wheel and a throttle, its [`VIRTUAL PILOT PRO`](#the-expansions-stick)'s.
 - **Open:** a retail check of the default calibration under DOSBox-X with a stick and option 7 at 1: with `data\joy1.cal` renamed away, the HERC turns one way at most, whichever side the stick is pushed to, where with a calibrated `joy1.cal` it turns both ways.

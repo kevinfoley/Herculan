@@ -281,7 +281,7 @@ Where ES2's differs ([ES2's](../../retail/simulation/joystick-input.md#while-the
 
 The expansion's `Sim_PollPlayerInput` (`ES1XDBSIM 00060450`) is the base game's but in these steps:
 
-- **Before step 1**, with a joystick of class 6 (`Input_GetClass6JoystickDevice` (`000501bc`)) and the command word `0x19`, `P`, it sends the stick `SerialJoystick_SendCommandB0` (`00051668`)(device, `0x1964`, `0x8000`, `0x8000`) and returns 0 with nothing else done, so `P` raises no panel.
+- **Before step 1**, with a joystick of class 6, [the serial stick](joystick.md#the-expansions-serial-stick) (`Input_GetClass6JoystickDevice` (`000501bc`)) and the command word `0x19`, `P`, it sends the stick `SerialJoystick_SendCommandB0` (`00051668`)(device, `0x1964`, `0x8000`, `0x8000`) and returns 0 with nothing else done, so `P` raises no panel.
 - **Step 4** does not test the byte `+0xa`: the drag goes on while both mouse buttons are held, and nothing zeroes the player's twist and pitch.
 - **Step 6** does not test `InputDrivesCamera` for a watched flyer, which with the camera driven gets a throttle and steering of 0, and also sets `Sim_SpectatorFlag` to 1 ([the expansion's mounts](weapon-mount-classes.md#the-expansions-mounts)). The two axis ticks take [the expansion's snap argument](mech.md#the-expansions-turret).
 - **Step 7** calls `Mech_PlayerFireTick` (`000129f4`)(player, block) in place of `WeaponMounts_FireTrigger` ([the expansion's avoidance](mech-locomotion.md#the-expansions-avoidance)).
@@ -363,7 +363,6 @@ The flags lie in the block `Main_StaticInit` zeroes, `000b5b5c`–`000b5bd3`.
 - **Open:** what `000b5b69` (`-P`) and `-V`, `-W` and `-T`'s words feed, and what sets `Sim_StepOnce`; `es2_xref.py` finds only the stores above and the tick's test, and a store through the block's base `000b5b5c` is not covered by that search.
 - **Open:** what the bit `Sim_Main` clears in the display's first byte does.
 - **Unported:** the expansion's `-v` and `-b` display modes ([the expansion's switches](#the-expansions-switches)), and its mission start's `Mouse_FitBoundsToDisplay` ([the expansion's mission start](#the-expansions-mission-start)).
-- **Unported:** the command the expansion's poll sends a class-6 joystick for `P` ([the expansion's controls](#the-expansions-controls)).
 - **Open:** what the screen shows under the expansion's `-v` and `-b`: what `VGA_8`'s mode 2 is, what the view functions and the functions at `00062d70`–`00063ff8` do with the two bytes and the shift, what the second `VGA_8` display at `000bd63f` and the object at `000bd643` whose slot `+0x20` `-v` with `-b` calls are, which segment `000a55ec` selects, and whether anything reads `-v2`'s word `000bd65f`, to which `es2_xref.py` finds only the store.
 - **Open:** which function of the base the static initializer that sets `Sim_Language` (`ES1XDBSIM 0005d50d`) is the twin of, `Main_StaticInit` (`00057414`) the candidate.
 - **Open:** a retail check of [the music](#the-music--music_tick-000585dc): in a mission with enemies, the music changes within about 5 seconds of the first enemy coming within 25000 or into view ahead. The calm songs, rows 0–2, are `BATTLE1A`–`BATTLE3A`, and the battle songs, rows 3–5, `BATTLE1B`–`BATTLE3B`; row `0x13` is `start3` and row `0x2d` the engine hum `herceng1` ([the catalog](sound-catalog.md#the-simulators-catalog)). <!-- doc-lint: ok -->
