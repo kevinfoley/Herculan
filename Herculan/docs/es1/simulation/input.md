@@ -201,7 +201,7 @@ Every caller of the read records a frame. `es2_xref.py` finds seven: `Sim_MainTi
 
 The expansion's input read (`ES1XDBSIM 00051f84`) plays and records [its longer frame](../formats/tap-input-tape.md#the-expansions-frames). Where it differs from the base game's:
 
-- **The keys.** It holds a buffer of keys, `Input_KeyBuffer` (`000b8fa0`), an `int16` each, with their count in `Input_KeyBufferCount` (`0009cb38`). Before it drains the cockpit's mouse queue it masks each buffered key in place with `SimCommandMask` and hands it to the command handler (`00060108`), whose answer it drops. The recording writes the masked keys, and the read's end clears the count but not the buffer.
+- **The keys.** It holds a buffer of keys, `Input_KeyBuffer` (`000b8fa0`), an `int16` each, with their count in `Input_KeyBufferCount` (`0009cb38`). Before it drains the cockpit's mouse queue it masks each buffered key in place with `SimCommandMask` and hands it to `Sim_DispatchCommand` (`00060108`), whose answer it drops. The recording writes the masked keys, and the read's end clears the count but not the buffer.
 - **Playback** reads the 16 bytes, the mouse-event count and the key count before it tests for the end, the key count straight into `Input_KeyBufferCount`, and the keys after the events. So a frame that `Ctrl+E` cuts off hands the command handler that many of the keys left in the buffer, not its own. The second button word fills the input block's `+0x2b`–`+0x30`.
 - **The end**, which any of the three reads coming up short raises, sets `DemoAbort` only under `DemoMode`. So a tape played with `-p` leaves the mission running when it ends, with the player at the controls, as ES2's does, and one played with `-D` ends it.
 - **Recording** asserts on `appinput.cpp` line `0x300` when the tape does not open.
@@ -347,7 +347,6 @@ Ghidra's thunks `0004b2a2`, `0004c3cb`, `0004c455`, `0004c4a9` and `0006c6aa` ar
 
 ## Open
 
-- **Unported:** what the expansion's poll does with the input block's `+0x2f` and `+0x30`, which [the `VIRTUAL PILOT PRO`](joystick.md#the-expansions-stick) fills.
 - **Open:** `es2_xref.py` finds no call to `Keyboard_PostCode`, `Keyboard_RemoveSubscriber`, `Keyboard_RemoveSubscriberCodes`, `Keyboard_SetTranslateTable` or `KeyboardInputDevice_SetMode`, and one read of `00095894` (`SimInput_SetEnabled`'s) with no write.
 - **Open:** the keyboard's repeat delay and rate in ES1: the disassembly's one `INT 16h` is function 2, and a grep of it finds no `OUT` to port `0x60`, so the simulator is not seen setting them. A retail check: hold `]` and time the shield-balance gauge's steps, one a repeat ([the cockpit](mech.md#the-cockpit)).
 - **Open:** a retail check of the gunsight drag, which ES2's never arms because its mouse record clears `+0x0b` before the pointer moves ([the gunsight drag](../../retail/simulation/gunsight-drag.md)). ES1's `+0xb` is the right mouse button, held from one mouse event to the next ([the live block](#the-live-block--input_polldeviceblock-0004c2d0)), so the drag arms while it is held over the gunsight: hold the right button over the gunsight and drag; the turret follows.

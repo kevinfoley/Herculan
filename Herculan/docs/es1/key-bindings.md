@@ -120,7 +120,7 @@ On the Heads-Down Display the cockpit hands every key it does not take itself to
 
 ## Developer keys
 
-`Ctrl+Alt` with keypad `4`, keypad `6` and `\` have the first squadmate say its pilot file's lines one at a time ([the display's keys](simulation/heads-down-display.md#keys)). `Ctrl+Alt+P` deals the HERC its outnumbered damage, `Ctrl+Alt` with `1` to `9` sets the step of the next four keys, and, while the axis keys are off, `Alt` with keypad `8`, `2`, `4` and `6` moves the HERC along its own axes and `Ctrl` with keypad `4` and `6` turns it ([the cockpit](simulation/mech.md#the-cockpit), [the simulator's two subscribers](simulation/input.md#the-simulators-two-subscribers)). Whether a key reaches each of them is [Open](#open).
+`Ctrl+Alt` with keypad `4`, keypad `6` and `\` have the first squadmate say its pilot file's lines one at a time ([the display's keys](simulation/heads-down-display.md#keys)). `Ctrl+Alt+P` deals the HERC its outnumbered damage, or in the expansion drops an empty pod 300 m ahead of it ([the expansion's commands](simulation/main-loop.md#the-expansions-commands)), `Ctrl+Alt` with `1` to `9` sets the step of the next four keys, and, while the axis keys are off, `Alt` with keypad `8`, `2`, `4` and `6` moves the HERC along its own axes and `Ctrl` with keypad `4` and `6` turns it ([the cockpit](simulation/mech.md#the-cockpit), [the simulator's two subscribers](simulation/input.md#the-simulators-two-subscribers)). Whether a key reaches each of them is [Open](#open).
 
 ## Open
 

@@ -246,6 +246,18 @@ Each panel case runs the panel through slot `+0xc` of its `+0x314` and then call
 
 Where ES2's differs ([ES2's keys](../../retail/command-line.md#-sprunknown-the-developer-keys)): ES2's has `'` (`TargetSelect_Nearest`), `\` (center legs), `/` (the manual) and `0x14` (auto-track); its `Backspace` also clears the legs mode and the auto-track; its `V`, `N` and `Esc` refuse while the camera is locked and its `V` steps view 4 too; its `Ctrl+1` needs a throttle lever; `Alt+S` also answers the developer flag; and `F12` raises its preferences panel.
 
+### The expansion's commands
+
+**In the expansion `Ctrl+Alt+P` drops an empty pod 300 m ahead of the player's HERC, and `Ctrl+1` does nothing.** Its `Sim_DispatchCommand` (`ES1XDBSIM 00060108`) finds its cases in 16 dwords at `0009e560`, the base game's 15 codes and `0x619`, with their targets 16 dwords after. The cases that differ:
+
+| Code | Key | Effect |
+|---|---|---|
+| `0x619` | `Ctrl+Alt+P` | The point (0, 50000, 0) turned by the heading `+0xa` of `LocalPlayerMech` (`Math_BuildRotation2D`, `Math_Rotate2DPoint`) and moved by its position, Z included, goes to `Meteor_Construct` (`00007974`)(0, 0, point), a pod with no group ([the expansion's arrivals](mission-groups.md#the-expansions-arrivals)). The base game has no case for the code, so there it reaches `Mech_HandleCommand` |
+| `0x402` | `Ctrl+1` | None: its target is the handler's end, so it answers 1. The expansion takes the digits before they reach the command word ([the expansion's keys](input.md#the-expansions-keys)) |
+| `0x2f` | `V` | The base game's, after clearing the word `ViewChain_FollowChosen` (`000bd638`) ([the expansion's views](external-views.md#the-expansions-views)) |
+
+A code it has no case for goes to slot `+0x30` of `LocalPlayerMech`, in place of `ViewChain_Viewed`'s, while the spectator flag `Sim_SpectatorFlag` (`0009ded8`) is set.
+
 ## The player's controls — `Sim_PollPlayerInput` (`0005a0c0`)
 
 (block). In order:
@@ -264,6 +276,16 @@ Where ES2's differs ([ES2's keys](../../retail/command-line.md#-sprunknown-the-d
 9. Button 3 (`+0x18`) pressed: in stick mode 1 the throttle `+0x226` = 0 and `+0x8d` = 1, the all-stop; in stick mode 2 `g_CenterTurretMode` = 1.
 
 Where ES2's differs ([ES2's](../../retail/simulation/joystick-input.md#while-the-camera-has-the-controls)): ES2's passes the camera the pitch axis when a throttle lever is fitted, runs its legs mode, tracks through `Player_ResolveTargetAimPoint`, flies the RAZOR when the player's own type record says so, fires through `Mech_PlayerFireTick`, and runs the 19 button actions of the controls panel; it has no disabled-turret or second-button arm.
+
+### The expansion's controls
+
+The expansion's `Sim_PollPlayerInput` (`ES1XDBSIM 00060450`) is the base game's but in these steps:
+
+- **Before step 1**, with a joystick of class 6 (`Input_GetClass6JoystickDevice` (`000501bc`)) and the command word `0x19`, `P`, it sends the stick `SerialJoystick_SendCommandB0` (`00051668`)(device, `0x1964`, `0x8000`, `0x8000`) and returns 0 with nothing else done, so `P` raises no panel.
+- **Step 4** does not test the byte `+0xa`: the drag goes on while both mouse buttons are held, and nothing zeroes the player's twist and pitch.
+- **Step 6** does not test `InputDrivesCamera` for a watched flyer, which with the camera driven gets a throttle and steering of 0, and also sets `Sim_SpectatorFlag` to 1 ([the expansion's mounts](weapon-mount-classes.md#the-expansions-mounts)). The two axis ticks take [the expansion's snap argument](mech.md#the-expansions-turret).
+- **Step 7** calls `Mech_PlayerFireTick` (`000129f4`)(player, block) in place of `WeaponMounts_FireTrigger` ([the expansion's avoidance](mech-locomotion.md#the-expansions-avoidance)).
+- **After step 9**, two of [the `VIRTUAL PILOT PRO`](joystick.md#the-expansions-stick)'s six further buttons. While `+0x2f` is set, `WeaponMounts_StepSelection` (`0000e37c`)(the player's mounts, 1), which arms the next weapon ([arming](weapon-mounts.md#arming-chaining-and-linking)); while `+0x30` is set, `Mech_ToggleRadarMode` (`00017854`)(player). Neither has a latch, so holding the button arms another weapon, or switches the radar over with its sound, on every tick.
 
 ## The end — `Sim_Shutdown` (`0005b568`)
 
@@ -341,6 +363,7 @@ The flags lie in the block `Main_StaticInit` zeroes, `000b5b5c`–`000b5bd3`.
 - **Open:** what `000b5b69` (`-P`) and `-V`, `-W` and `-T`'s words feed, and what sets `Sim_StepOnce`; `es2_xref.py` finds only the stores above and the tick's test, and a store through the block's base `000b5b5c` is not covered by that search.
 - **Open:** what the bit `Sim_Main` clears in the display's first byte does.
 - **Unported:** the expansion's `-v` and `-b` display modes ([the expansion's switches](#the-expansions-switches)), and its mission start's `Mouse_FitBoundsToDisplay` ([the expansion's mission start](#the-expansions-mission-start)).
+- **Unported:** the command the expansion's poll sends a class-6 joystick for `P` ([the expansion's controls](#the-expansions-controls)).
 - **Open:** what the screen shows under the expansion's `-v` and `-b`: what `VGA_8`'s mode 2 is, what the view functions and the functions at `00062d70`–`00063ff8` do with the two bytes and the shift, what the second `VGA_8` display at `000bd63f` and the object at `000bd643` whose slot `+0x20` `-v` with `-b` calls are, which segment `000a55ec` selects, and whether anything reads `-v2`'s word `000bd65f`, to which `es2_xref.py` finds only the store.
 - **Open:** which function of the base the static initializer that sets `Sim_Language` (`ES1XDBSIM 0005d50d`) is the twin of, `Main_StaticInit` (`00057414`) the candidate.
 - **Open:** a retail check of [the music](#the-music--music_tick-000585dc): in a mission with enemies, the music changes within about 5 seconds of the first enemy coming within 25000 or into view ahead. The calm songs, rows 0–2, are `BATTLE1A`–`BATTLE3A`, and the battle songs, rows 3–5, `BATTLE1B`–`BATTLE3B`; row `0x13` is `start3` and row `0x2d` the engine hum `herceng1` ([the catalog](sound-catalog.md#the-simulators-catalog)). <!-- doc-lint: ok -->

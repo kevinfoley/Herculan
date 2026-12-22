@@ -8,6 +8,21 @@
   ],
   "entries": [
     {
+      "address": "00000a04",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Cam_Steer",
+      "description": "(camera, trigger, throttle, steer) in stack order, callee-cleaned: ES2's Cam_Steer (DBSIM 00401c74) with no lock test. Mode 0: Cam_ApproachRate(-steer, +0x30); with trigger set Cam_ApproachZoom(-throttle, +0x24) and Cam_ApproachRate(0, +0x2c), otherwise Cam_ApproachZoom(0, +0x24) and Cam_ApproachRate(throttle, +0x2c). Mode 1: the same with steer for the heading rate and throttle for the zoom rate. Other modes: nothing. The code of ES1DBSIM's Cam_Steer (00000a04), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/external-views.md#the-camera",
+      "verified": {
+        "bytes": "00000a04+189",
+        "sha1": "39d0cf974dc4",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
       "address": "000015a4",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -1169,6 +1184,36 @@
       }
     },
     {
+      "address": "0000e328",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WeaponMounts_SetSelection",
+      "description": "(manager, index) in stack order, callee-cleaned: when index differs from the signed byte +0x1d: when that mount's +0x4b is set and its hardpoint's (+0x18) signed byte +0x16 is negative, adds that offset to index; stores index at +0x1d and clears the word maybe_WeaponChain_EoStepPending (000bd62c). The code of ES1DBSIM's WeaponMounts_SetSelection (0000cb00), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/weapon-mounts.md#arming-chaining-and-linking; ES1DBSIM disassembly at 0000cb00",
+      "verified": {
+        "bytes": "0000e328+83",
+        "sha1": "f499405658c8",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "0000e37c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WeaponMounts_StepSelection",
+      "description": "(manager, step) in stack order, callee-cleaned: with the signed byte +0x1d not negative, moves an index from it by step, wrapping below 0 to the int16 count +4 less 1 and at the count to 0, until it reaches a non-null mount with +0x4c set, either unlinked (+0x4b clear) or with a positive partner offset (its hardpoint's (+0x18) byte +0x16), whose int16 entry in the current chain's array (+0x1f + the byte +0x1c * 6) is non-zero, or comes back to +0x1d; then WeaponMounts_SetSelection (0000e328)(manager, index). The code of ES1DBSIM's WeaponMounts_StepSelection (0000cb54), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/weapon-mounts.md#arming-chaining-and-linking; ES1DBSIM disassembly at 0000cb54",
+      "verified": {
+        "bytes": "0000e37c+214",
+        "sha1": "cf5a19282721",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
       "address": "0000e454",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -1304,6 +1349,21 @@
         "sha1": "e6713b686b40",
         "scope": "body",
         "via": "decompile"
+      }
+    },
+    {
+      "address": "0000f564",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ObjectList_Next",
+      "description": "(list, object) in stack order: the entry after object in the list, wrapping: entry (object's int16 +0x45 + 1) mod the list's int16 count +6 of the list's array +0. The code of ES1DBSIM's ObjectList_Next (0000dba4), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/cockpit-panel.md#callees-of-other-modules",
+      "verified": {
+        "bytes": "0000f564+42",
+        "sha1": "0ba99c9116e4",
+        "scope": "body",
+        "via": "disasm"
       }
     },
     {
@@ -1700,6 +1760,21 @@
       "source": "es2_naming.py match ES1XDBSIM ES1DBSIM; ES1XDBSIM disassembly at 000133da"
     },
     {
+      "address": "00013708",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_ApplyThrottleInput",
+      "description": "(machine, throttle axis, steer) in stack order, callee-cleaned: the player's throttle. The axis is negated when ThrottleLeverMode (0009853e) is negative; the steer is negated when |axis| is under 0x3d and the throttle int16 +0x226 is not negative, or when the axis is under 1. A non-zero Math_Q8Multiply (00066370)(-axis, 0x91) sets +0x8d and moves the throttle, clamped to [-0x400, 0x400] narrowed to one side by the mode's sign, or zeroes it when it would cross 0. Then Mech_LocomotionTick (00013e4c)(machine, 0, Math_Q10Multiply (00066390)(throttle, the type record's reverse +4 or forward +6 top speed by the throttle's sign), steer). The code of ES1DBSIM's Mech_ApplyThrottleInput (00011afc), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/mech.md#movement; ES1DBSIM decompile at 00011afc",
+      "verified": {
+        "bytes": "00013708+386",
+        "sha1": "890540b4474a",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
       "address": "0001388c",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -1907,6 +1982,21 @@
         "sha1": "0d47b2bcdf37",
         "scope": "body",
         "via": "decompile"
+      }
+    },
+    {
+      "address": "00017854",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_ToggleRadarMode",
+      "description": "(machine), callee-cleaned: flips the radar byte +0x90 when the machine's +0x9d is set, then Sound_Play (00053e48)(0x1b) with it clear or (0x1a) with it set. The code of ES1DBSIM's Mech_ToggleRadarMode (000157f4), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/mech.md#the-cockpit; ES1DBSIM decompile at 000157f4",
+      "verified": {
+        "bytes": "00017854+71",
+        "sha1": "2cbfaa73805c",
+        "scope": "body",
+        "via": "disasm"
       }
     },
     {
@@ -3089,6 +3179,21 @@
       }
     },
     {
+      "address": "00024fa0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CockpitViewManager_QueueViewCommand",
+      "description": "(manager, command) in stack order, callee-cleaned: while no command is pending (+0x14 is -1), stores a command the current view +0x10 allows: 0 from view 0, 1 from view 1, 2 from any view but 4, 3 from view 4; 4 stored as 4 from view 0 and as 6 from view 3; 5 stored as 5 from view 0 and as 6 from view 2; 6 from views 2 and 3. Any other pair leaves +0x14 as it was. ES2's manager keeps its pending view command at +0x18. The code of ES1DBSIM's CockpitViewManager_QueueViewCommand (00022634), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 00024fa0",
+      "verified": {
+        "bytes": "00024fa0+187",
+        "sha1": "4dffeb3fb7da",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
       "address": "0002505c",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -4043,6 +4148,21 @@
       }
     },
     {
+      "address": "000307b4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CockpitView_PollViewDevice",
+      "description": "(cockpit, device) in stack order, callee-cleaned: with +0x23a set, Cockpit_PickEdgeCursor (000313a4)(cockpit, device + 2) through its padding entry; the device bytes +0x19, +0x1a, +0x1b and +0x1c each queue view command 1, 0, 4 and 5 with CockpitViewManager_QueueViewCommand (00024fa0) on CockpitViewManager_Published (00024710)'s manager; when the byte +0xb is set and CockpitView_DeviceButtonLatch (00099bab) was clear, in view 1 (the manager's +0x10) calls the +0x10 slot (key) of the vtable at +0x76 of +0x1f5 with 0x0f; the latch then follows +0xb. Returns 1. The code of ES1DBSIM's CockpitView_PollViewDevice (0002d1a0), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/cockpit-panel.md#keys-and-the-view-device",
+      "verified": {
+        "bytes": "000307b4+171",
+        "sha1": "0fba12648a44",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
       "address": "00030860",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -4115,6 +4235,21 @@
         "sha1": "f7b0c43a83b5",
         "scope": "body",
         "via": "both"
+      }
+    },
+    {
+      "address": "00030f1c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "TargetSelect_Cycle",
+      "description": "(cockpit), callee-cleaned: with the selection +0x20c 0, takes the first object of LiveObjectList (000c3efa) when it passes TargetSelect_CanTarget (00030c6c) and TargetSelect_InForwardCone (00030d5c); otherwise walks on with ObjectList_Next (0000f564) from the selection, or from that first object, until an object passes both or the walk is back at its start. A different object becomes +0x20c and goes to the roving gunsight +0x1f1 as in TargetSelect_SetObject (00030e10): the block's dword +6 and byte +0x24 = 1 through Gunsight_GetStateBlock (00038b08) and Gunsight_SetValues (00038a18). Returns +0x20c. The code of ES1DBSIM's TargetSelect_Cycle (0002d898), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/cockpit-panel.md#the-target-selection",
+      "verified": {
+        "bytes": "00030f1c+214",
+        "sha1": "274eb2a35c1d",
+        "scope": "body",
+        "via": "disasm"
       }
     },
     {
@@ -10160,6 +10295,21 @@
       }
     },
     {
+      "address": "0005eb24",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ViewChain_ViewObject",
+      "description": "(object), its argument removed by this function: ES2's ViewChain_ViewObject (DBSIM 0045df18). On its first call (guard 000bd7cc) builds ViewChain_SpareCamera (000bd7d0) with TSCamera_CtorDefault (0006239c), the vtable 0009dffe at +0x12 and +0x32, +0x36, +0x44, +0x46 and +0x48 zeroed. Over the squad cameras 000c5662, their count the player's group's (+0x3f) +0x12: one whose object +0x32 is the object becomes ViewObjectPtr with mode +0x36 1; else the first with no object is seeded by TSCamera_CopyFrom (0005dbb4) from ViewObjectPtr, becomes ViewObjectPtr and Cam_AttachTo (0005f3c0)(object); with neither, the spare the same way. Then ViewChain_Viewed = object and InputDrivesCamera = ViewChain_CameraControlPreferred (000bd61c), or 1 for an object other than LocalPlayerMech. The code of ES1DBSIM's ViewChain_ViewObject (00058a44), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/external-views.md#the-views--viewchain_apply-0005894c",
+      "verified": {
+        "bytes": "0005eb24+292",
+        "sha1": "0909fa45790e",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
       "address": "0005ec48",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -10301,13 +10451,58 @@
       "source": "Herculan/docs/es1/simulation/main-loop.md#the-expansions-switches"
     },
     {
+      "address": "000600cc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ViewChain_ToggleCameraControl",
+      "description": "Frameless, no arguments, no Ghidra function: flips the word ViewChain_CameraControlPreferred (000bd61c) between 0 and 1, and sets ViewChain_CaptionFrames (000bd624) to 2 when the +0x32 of ViewObjectPtr (000bd5ee) is LocalPlayerMech (000bd5ea). The code of ES1DBSIM's ViewChain_ToggleCameraControl (00059dbc), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/main-loop.md#commands--sim_dispatchcommand-00059df8; ES1XDBSIM capstone disassembly at 000600cc"
+    },
+    {
+      "address": "000600fc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Sim_HandleWindowKey",
+      "description": "Frameless: MOVZX EAX,WORD PTR [ESP + 4], XOR EAX,EAX and RET 4: takes a code and returns 0. The code of ES1DBSIM's Sim_HandleWindowKey (00059dec), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/main-loop.md#commands--sim_dispatchcommand-00059df8; ES1DBSIM disassembly at 00059dec",
+      "verified": {
+        "bytes": "000600fc+10",
+        "sha1": "9907aee74e84",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00060108",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Sim_DispatchCommand",
+      "description": "(code), callee-cleaned: ES1DBSIM's Sim_DispatchCommand (00059df8), changed. CockpitWidgets_HandleCommand (00030860), then Sim_HandleWindowKey (000600fc), then the 16 codes at 0009e560 (REPNE SCASD, targets 16 dwords after): the base game's 15 and 0x619. 0x619 turns the point (0, 50000, 0) by LocalPlayerMech (000bd5ea)'s heading +0xa with Math_BuildRotation2D (0006b904) and Math_Rotate2DPoint (0006b89c), adds its position +0x20, Z included, and calls Meteor_Construct (00007974)(0, 0, point). 0x402's target is the function's end, so it does nothing and answers 1. 0x2f clears the word ViewChain_FollowChosen (000bd638) before the base game's case. The other cases are the base game's. A code with no case goes to slot +0x30 of ViewChain_Viewed (000c565e), or of LocalPlayerMech while Sim_SpectatorFlag (0009ded8) is not 0, whose answer is returned. Returns 1 for a handled code plus the panel's term, as the base game's.",
+      "source": "Herculan/docs/es1/simulation/main-loop.md#the-expansions-commands; ES1XDBSIM disassembly at 00060108, its cases from 000601ed by capstone",
+      "verified": {
+        "bytes": "00060108+838",
+        "sha1": "4e250244f765",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
       "address": "00060450",
       "binary": "ES1XDBSIM",
       "type": "function",
       "confidence": "high",
       "name": "Sim_PollPlayerInput",
-      "description": "(input block): ES1DBSIM's Sim_PollPlayerInput (0005a0c0), changed. Among the changes: with the camera not driven it calls Mech_PlayerFireTick (000129f4)(LocalPlayerMech (000bd5ea), block) where the base game's calls WeaponMounts_FireTrigger; and it calls Mech_TorsoTwistTick (000168c0) and Mech_TorsoPitchTick (00016b04) with the snap 0 and the target -1.",
-      "source": "Herculan/docs/es1/simulation/mech-locomotion.md#the-expansions-avoidance; es2_naming.py diff ES1XDBSIM ES1DBSIM 60450:5a0c0"
+      "description": "(block), callee-cleaned: ES1DBSIM's Sim_PollPlayerInput (0005a0c0), changed. First, with a class-6 joystick (Input_GetClass6JoystickDevice (000501bc)) and the command word 0x19, SerialJoystick_SendCommandB0 (00051668)(device, 0x1964, 0x8000, 0x8000) and return 0. Then the base game's steps from Sim_DispatchCommand (00060108) and CockpitView_PollViewDevice (000307b4) on, but: the gunsight drag does not test the block's +0xa, so nothing zeroes the player's twist and pitch; a ViewChain_Viewed (000c565e) whose +0x162 is 2 gets Flyer_ApplyFlightCommand (0001d9d8) and +0xa9 = 1 whether or not the camera is driven, and Sim_SpectatorFlag (0009ded8) = 1; Mech_TorsoTwistTick (000168c0) and Mech_TorsoPitchTick (00016b04) take the snap 0 and the target -1; with the camera not driven Mech_PlayerFireTick (000129f4)(LocalPlayerMech (000bd5ea), block) fires. After button +0x18's step, on every call with it set, +0x2f runs WeaponMounts_StepSelection (0000e37c)(the player's mounts +0x198, 1) and +0x30 Mech_ToggleRadarMode (00017854)(player). Returns 1 when the dispatch answered 2, else 0.",
+      "source": "Herculan/docs/es1/simulation/main-loop.md#the-expansions-controls; ES1XDBSIM decompile and disassembly at 00060450",
+      "verified": {
+        "bytes": "00060450+1167",
+        "sha1": "704108d9b159",
+        "scope": "body",
+        "via": "disasm"
+      }
     },
     {
       "address": "0006097c",
@@ -13363,6 +13558,15 @@
       "source": "Herculan/docs/es1/formats/streams.md#volrstream"
     },
     {
+      "address": "0009ded8",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Sim_SpectatorFlag",
+      "description": "dword: set to 1 by Sim_PollPlayerInput (00060450) on a tick it steers a watched flyer, ViewChain_Viewed (000c565e) with +0x162 at 2. While set, Sim_DispatchCommand (00060108) hands the codes it has no case for to LocalPlayerMech; the shots, the target selection, the cockpit update, the systems tick and the flyers' hit test test it too. es2_xref finds ten references, those at 00060406 and 00060682 being Sim_DispatchCommand's test and that store.",
+      "source": "Herculan/docs/es1/simulation/weapon-mount-classes.md#the-expansions-mounts; ES1XDBSIM disassembly at 00060680"
+    },
+    {
       "address": "0009df68",
       "binary": "ES1XDBSIM",
       "type": "data",
@@ -13487,6 +13691,15 @@
       "name": "Mem_PeakUse",
       "description": "dword: the heap's highest use, which Mem_TrackPeakUse (0005f40c) raises each frame. ES1DBSIM's Mem_PeakUse is at 00096f08.",
       "source": "Herculan/docs/es1/simulation/main-loop.md#globals; ES1DBSIM disassembly"
+    },
+    {
+      "address": "0009e538",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Mission_EndingAnswer",
+      "description": "int16 for each status: the status panel's answer that ends the mission; Sim_DispatchCommand (00060108)'s Q case reads the word of Mission_StatusForAlert (00010e88)'s status. ES1DBSIM's Mission_EndingAnswer is at 00097158.",
+      "source": "Herculan/docs/es1/simulation/main-loop.md#which-answer-ends-the-mission; ES1XDBSIM disassembly at 00060108"
     },
     {
       "address": "0009e840",
@@ -14451,6 +14664,15 @@
       "source": "ES1XDBSIM disassembly at 000bd540"
     },
     {
+      "address": "000bd5c4",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "CockpitViewManagerInstance",
+      "description": "The cockpit view manager, to which Sim_DispatchCommand (00060108) queues view commands. ES1DBSIM's CockpitViewManagerInstance is at 000b5b60.",
+      "source": "Herculan/docs/es1/simulation/cockpit-views.md#the-view-manager; ES1XDBSIM disassembly at 00060108"
+    },
+    {
       "address": "000bd5da",
       "binary": "ES1XDBSIM",
       "type": "data",
@@ -14514,6 +14736,42 @@
       "source": "ES1XDBSIM disassembly at 00007e6c and 00007ea3; docs/es1/formats/compiler.md#object-layout"
     },
     {
+      "address": "000bd5f2",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "ViewChain_View",
+      "description": "int16: the chain of views' current view; Sim_DispatchCommand (00060108)'s V and N test it. ES1DBSIM's ViewChain_View is at 000b5b8e.",
+      "source": "Herculan/docs/es1/simulation/main-loop.md#globals; ES1XDBSIM disassembly at 00060108"
+    },
+    {
+      "address": "000bd5f4",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "InputDrivesCamera",
+      "description": "int16: while set Sim_PollPlayerInput (00060450) gives the camera the controls. ES1DBSIM's InputDrivesCamera is at 000b5b90.",
+      "source": "Herculan/docs/es1/simulation/main-loop.md#globals; ES1XDBSIM disassembly at 00060108"
+    },
+    {
+      "address": "000bd5f6",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Sim_Frozen",
+      "description": "int16: Alt+S's freeze, which Sim_DispatchCommand (00060108) toggles while a tape records or plays. ES1DBSIM's Sim_Frozen is at 000b5b92.",
+      "source": "Herculan/docs/es1/simulation/main-loop.md#globals; ES1XDBSIM disassembly at 00060108"
+    },
+    {
+      "address": "000bd602",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Sim_QuitFlag",
+      "description": "int16: set by Sim_DispatchCommand (00060108) when Ctrl+Esc's or Ctrl+Q's panel answers non-zero. ES1DBSIM's Sim_QuitFlag is at 000b5b9e.",
+      "source": "Herculan/docs/es1/simulation/main-loop.md#globals; ES1XDBSIM disassembly at 00060108"
+    },
+    {
       "address": "000bd608",
       "binary": "ES1XDBSIM",
       "type": "data",
@@ -14532,6 +14790,33 @@
       "source": "Herculan/docs/es1/simulation/external-views.md#the-views--viewchain_apply-0005894c"
     },
     {
+      "address": "000bd61e",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "ViewChain_PendingView",
+      "description": "int16: the view the chain goes to after the queued view command. ES1DBSIM's ViewChain_PendingView is at 000b5bba.",
+      "source": "Herculan/docs/es1/simulation/main-loop.md#globals; ES1XDBSIM disassembly at 00060108"
+    },
+    {
+      "address": "000bd620",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "ViewChain_Chosen",
+      "description": "The object N chose. ES1DBSIM's ViewChain_Chosen is at 000b5bbc.",
+      "source": "Herculan/docs/es1/simulation/main-loop.md#globals; ES1XDBSIM disassembly at 00060108"
+    },
+    {
+      "address": "000bd624",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "ViewChain_CaptionFrames",
+      "description": "int16: set to 2 by N in Sim_DispatchCommand (00060108) and by ViewChain_ToggleCameraControl (000600cc). ES1DBSIM's ViewChain_CaptionFrames is at 000b5bc0.",
+      "source": "Herculan/docs/es1/simulation/main-loop.md#globals; ES1XDBSIM disassembly at 00060108"
+    },
+    {
       "address": "000bd634",
       "binary": "ES1XDBSIM",
       "type": "data",
@@ -14548,6 +14833,15 @@
       "name": "DemoAbort",
       "description": "int16: ends Sim_Main's loop. The input read (Input_ReadPlayerInput (00051f84)) sets it for a live command under DemoMode (000bd634), and at the tape's end or Ctrl+E (0x412) only under DemoMode, where ES1DBSIM's DemoAbort (000b5bd2) is set then whatever DemoMode holds.",
       "source": "Herculan/docs/es1/simulation/input.md#the-expansions-tapes; ES1XDBSIM decompile at 00051f84"
+    },
+    {
+      "address": "000bd638",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "ViewChain_FollowChosen",
+      "description": "int16: while not 0, ViewChain_Apply (0005ea18) has pending view 2 ride ViewChain_Chosen (000bd620) in place of LocalPlayerMech. es2_xref finds two references, that read and the store of 0 by V in Sim_DispatchCommand (00060108). ES2's ViewChain_FollowChosen (DBSIM 004d25b8); the base game has no such word.",
+      "source": "Herculan/docs/es1/simulation/external-views.md#the-expansions-views"
     },
     {
       "address": "000bd63a",
@@ -14964,6 +15258,15 @@
       "source": "Herculan/docs/es1/simulation/weapon-mounts.md#the-hardpoint-lists"
     },
     {
+      "address": "000c3efa",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "LiveObjectList",
+      "description": "The live object list, a 0x10-byte record; N in Sim_DispatchCommand (00060108) walks it with ObjectList_Next (0000f564). ES1DBSIM's LiveObjectList is at 000bc416.",
+      "source": "Herculan/docs/es1/simulation/sim-object-base.md#the-live-object-list; Herculan/docs/es1/simulation/world.md#globals; ES1XDBSIM disassembly at 00060108"
+    },
+    {
       "address": "000c3f0a",
       "binary": "ES1XDBSIM",
       "type": "data",
@@ -15052,6 +15355,15 @@
       "name": "MissionModeFlag",
       "description": "int16: the script.dat header's offset 4, the load's mode, ES1DBSIM's MissionModeFlag (000bc4a0). Mission_PlayerTakesNoDamage (0001fcc8) reads it; the expansion's Damage_ScaleByDifficulty (00021edc) and Ai_FireAtPoint (0001b1dc) do not.",
       "source": "Herculan/docs/es1/formats/script-dat.md#the-header"
+    },
+    {
+      "address": "000c3ff8",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "MissionAlertArmed",
+      "description": "int16: cleared by Sim_DispatchCommand (00060108)'s Q case after its panel. ES1DBSIM's MissionAlertArmed is at 000bc4b0.",
+      "source": "Herculan/docs/es1/simulation/mission-status.md#the-poll--mission_pollstatus-0000f454; ES1DBSIM decompile at 0000f454; ES1XDBSIM disassembly at 00060108"
     },
     {
       "address": "000c40e8",
@@ -15529,6 +15841,15 @@
       "name": "ClassItem_ProbeHeader",
       "description": "The header bytes ClassItem_ReadTypeTag and ClassItem_PeekTypeTag hand the probe functions: the 8-byte tag, then the rest from 000c5614. ES1DBSIM's ClassItem_ProbeHeader is at 000bda48.",
       "source": "Herculan/docs/es1/formats/dts-shape.md#chunk-headers; ES1DBSIM disassembly"
+    },
+    {
+      "address": "000c565e",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "ViewChain_Viewed",
+      "description": "The object the views follow; Sim_DispatchCommand (00060108) passes unclaimed codes to its slot +0x30 while Sim_SpectatorFlag (0009ded8) is 0, and Sim_PollPlayerInput (00060450) steers it when its +0x162 is 2. ES1DBSIM's ViewChain_Viewed is at 000bda9a.",
+      "source": "Herculan/docs/es1/simulation/main-loop.md#globals; ES1XDBSIM disassembly at 00060108"
     },
     {
       "address": "000c5712",

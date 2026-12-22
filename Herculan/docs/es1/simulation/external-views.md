@@ -72,7 +72,7 @@ The strings are `STRINGS0`'s, the pointers `000bd4c4`[0] to [3] (group 32) and `
 
 ## The expansion's views
 
-**The expansion's `ViewChain_Apply` (`ES1XDBSIM 0005ea18`) has ES2's word for riding the chosen object, but nothing found sets it.** For pending view 2 it passes `ViewChain_ViewObject` the object `000bd620` while the word `000bd638` is not 0, and `LocalPlayerMech` otherwise, as ES2's passes the chosen object while `ViewChain_FollowChosen` is set ([the chain of views](../../retail/simulation/external-views.md#the-chain-of-views)); the rest is the base game's. `es2_xref.py --binary ES1XDBSIM` finds two references to `000bd638`: this read, and a store of 0 at `00060193`, the case for `V` (`0x2f`) of the expansion's command handler `00060108`, as ES2's `V` clears its word ([Open](#open)).
+**The expansion's `ViewChain_Apply` (`ES1XDBSIM 0005ea18`) has ES2's word for riding the chosen object, but nothing found sets it.** For pending view 2 it passes `ViewChain_ViewObject` the object `ViewChain_Chosen` (`000bd620`) while the word `ViewChain_FollowChosen` (`000bd638`) is not 0, and `LocalPlayerMech` otherwise, as ES2's passes the chosen object while `ViewChain_FollowChosen` is set ([the chain of views](../../retail/simulation/external-views.md#the-chain-of-views)); the rest is the base game's. `es2_xref.py --binary ES1XDBSIM` finds two references to `000bd638`: this read, and a store of 0 at `00060193`, the case for `V` (`0x2f`) of the expansion's [`Sim_DispatchCommand`](main-loop.md#the-expansions-commands) (`00060108`), as ES2's `V` clears its word ([Open](#open)).
 
 ### The expansion's caption
 

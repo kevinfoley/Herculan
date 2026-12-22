@@ -31,7 +31,7 @@ Addresses are `ES1DBSIM` image addresses ([the X-32 executable](../formats/x32-e
 
 ## The expansion's systems tick
 
-**The expansion's `Mech_PerTickSystemsUpdate` (`ES1XDBSIM 00016e98`)** is the base game's but for two things. The manager's energy slot takes the machine too, (manager, machine, budget), as the expansion's arbitration does ([the expansion's manager](weapon-mounts.md#the-expansions-manager)). And with a target, when the spectator flag `0009ded8` is set and the machine is `LocalPlayerMech` (`000bd5ea`), the lock's reload is 0 and its bearing is `Math_HeadingToward` from the watched object `000c565e`'s `+0x20` to the target's, less the watched object's heading `+0xa`, with no twist, ES2's test of the viewed object ([the expansion's cockpit update](mech.md#the-expansions-cockpit-update)) ([the player-steered flyer](weapon-mount-classes.md#open)).
+**The expansion's `Mech_PerTickSystemsUpdate` (`ES1XDBSIM 00016e98`)** is the base game's but for two things. The manager's energy slot takes the machine too, (manager, machine, budget), as the expansion's arbitration does ([the expansion's manager](weapon-mounts.md#the-expansions-manager)). And with a target, when the spectator flag `Sim_SpectatorFlag` (`0009ded8`) is set and the machine is `LocalPlayerMech` (`000bd5ea`), the lock's reload is 0 and its bearing is `Math_HeadingToward` from the watched object `000c565e`'s `+0x20` to the target's, less the watched object's heading `+0xa`, with no twist, ES2's test of the viewed object ([the expansion's cockpit update](mech.md#the-expansions-cockpit-update)) ([the player-steered flyer](weapon-mount-classes.md#open)).
 
 ## Open
 

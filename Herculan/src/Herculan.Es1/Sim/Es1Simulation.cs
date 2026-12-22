@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using Herculan.Engine.Numerics;
 using Herculan.Es1.Input;
 using Herculan.Es1.Panels;
 using Herculan.Es1.View;
@@ -22,6 +23,12 @@ public sealed class Es1Simulation {
 
 	/// <summary>The status-panel and preferences commands.</summary>
 	public const ushort Q = 0x10, CtrlEsc = 0x401, CtrlQ = 0x410, P = 0x19, AltP = 0x219, F12 = 0x58;
+
+	/// <summary>The expansion's command for an empty drop pod, <see cref="PodDistance"/> ahead of the player's machine.</summary>
+	public const ushort CtrlAltP = 0x619;
+
+	/// <summary>How far ahead of the player's machine <see cref="CtrlAltP"/>'s pod lands, 300 m.</summary>
+	public const int PodDistance = 50000;
 
 	/// <summary><c>ViewChain_Viewed</c>'s target class that is a flyer.</summary>
 	private const short FlyerClass = 2;
@@ -296,8 +303,12 @@ public sealed class Es1Simulation {
 	/// <c>Sim_DispatchCommand</c>: the command word <paramref name="code"/> to the cockpit, then the window keys, then
 	/// the fifteen cases at <c>00097180</c>, and any other code to <see cref="Viewed"/>'s <c>Mech_HandleCommand</c>,
 	/// whose answer it gives in <paramref name="answer"/>. A case answers 1 plus its panel's term, so 2 ends the mission.
-	/// A panel's case, the cockpit's <c>F11</c> among them, yields a wait at each pass of the panel's loop.
+	/// A panel's case, the cockpit's <c>F11</c> among them, yields a wait at each pass of the panel's loop. The expansion's
+	/// (<c>ES1XDBSIM 00060108</c>) adds <see cref="CtrlAltP"/> and does nothing for <see cref="Ctrl1"/>
+	/// (docs/es1/simulation/main-loop.md#the-expansions-commands).
 	/// </summary>
+	/// <param name="code">The command word, masked.</param>
+	/// <param name="answer">The answer, set when the walk ends.</param>
 	internal IEnumerable<Es1Wait> DispatchCommand(ushort code, StrongBox<short> answer) {
 		// With no cockpit loaded retail would read through a null CockpitViewInstance; here the cockpit takes nothing.
 		var cockpitTook = new StrongBox<short>();
@@ -409,8 +420,17 @@ public sealed class Es1Simulation {
 
 				break;
 			case Ctrl1:
-				Controls.ThrottleLeverMode = (short)(Controls.ThrottleLeverMode > 0 ? -1 : 1);
+				if (!Globals.Build.IsExpansion) {
+					Controls.ThrottleLeverMode = (short)(Controls.ThrottleLeverMode > 0 ? -1 : 1);
+				}
+
 				break;
+			case CtrlAltP when Globals.Build.IsExpansion: {
+				var (x, y) = Es1BitmapFill.Rotate2DPoint((0, PodDistance), Es1BitmapFill.Rotation2D(LocalPlayer.Heading, shell: false));
+				var from = LocalPlayer.Position;
+				Globals.DropPods.Launch(new Vec3i(from.X + x, from.Y + y, from.Z), null, Globals.Random);
+				break;
+			}
 			case Keypad0:
 				Controls.ToggleStickMode();
 				break;
@@ -443,9 +463,12 @@ public sealed class Es1Simulation {
 
 	/// <summary>
 	/// <c>Sim_PollPlayerInput</c>(<paramref name="block"/>): the commands, the axes to the machine or the camera, the
-	/// gunsight drag, the camera's steer, the throttle and the turret, the trigger and buttons 2 and 3.
-	/// <paramref name="ended"/> is set when the dispatch answered 2. The dispatch's panels yield their waits.
+	/// gunsight drag, the camera's steer, the throttle and the turret, the trigger and buttons 2 and 3, and the expansion's
+	/// two further buttons (<c>ES1XDBSIM 00060450</c>, docs/es1/simulation/main-loop.md#the-expansions-controls). The
+	/// dispatch's panels yield their waits.
 	/// </summary>
+	/// <param name="block">The tick's input block.</param>
+	/// <param name="ended">Set when the dispatch answered 2.</param>
 	internal IEnumerable<Es1Wait> PollPlayerInput(Es1PlayerInputBlock block, StrongBox<bool> ended) {
 		var answer = new StrongBox<short>();
 		foreach (var wait in DispatchCommand(block.CommandWord, answer)) {
@@ -513,6 +536,16 @@ public sealed class Es1Simulation {
 			}
 		}
 
+		// The expansion's +0x2f and +0x30, unlatched as in retail: each acts on every tick it is held. A base install's
+		// block never sets them.
+		if (block.ExtraButtons[4] != 0) {
+			LocalPlayer.Mounts?.StepSelection(1);
+		}
+
+		if (block.ExtraButtons[5] != 0) {
+			LocalPlayer.ToggleRadarMode(Globals.Sound);
+		}
+
 		ended.Value = answer.Value == 2;
 	}
 
@@ -557,14 +590,19 @@ public sealed class Es1Simulation {
 	/// The gunsight drag on the mouse's bytes <c>+0xb</c> and <c>+0xa</c> (docs/es1/simulation/main-loop.md#the-players-controls--sim_pollplayerinput-0005a0c0):
 	/// <c>+0xb</c> clear disarms it and zeroes what it adds; <c>+0xb</c> with <c>+0xa</c> zeroes the player's twist and
 	/// pitch and disarms it; <c>+0xb</c> alone, once armed, adds −sign(<i>dx</i>)·<i>dx</i>²/64 to the twist and
-	/// sign(<i>dy</i>)·<i>dy</i>²/32 to the pitch, <i>dx</i> and <i>dy</i> the arming point less the pointer.
+	/// sign(<i>dy</i>)·<i>dy</i>²/32 to the pitch, <i>dx</i> and <i>dy</i> the arming point less the pointer. The expansion's
+	/// does not test <c>+0xa</c> (docs/es1/simulation/main-loop.md#the-expansions-controls).
 	/// </summary>
+	/// <param name="block">The tick's input block.</param>
+	/// <param name="twist">The machine's twist axis.</param>
+	/// <param name="pitch">The machine's pitch axis.</param>
+	/// <returns>The two axes with the drag added.</returns>
 	private (short Twist, short Pitch) GunsightDrag(Es1PlayerInputBlock block, short twist, short pitch) {
 		if (block.MouseButtons[1] == 0) {
 			_dragArmed = false;
 			_dragTwist = 0;
 			_dragPitch = 0;
-		} else if (block.MouseButtons[0] == 0) {
+		} else if (block.MouseButtons[0] == 0 || Globals.Build.IsExpansion) {
 			if (!_dragArmed) {
 				if (InsideGunsightGadget(block.PointerX, block.PointerY)) {
 					_dragArmed = true;

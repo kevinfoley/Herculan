@@ -144,7 +144,7 @@ public sealed class Es1PlayerInputReader {
 	public Sim.Es1SimClock? Clock { get; set; }
 
 	/// <summary>
-	/// The expansion's command handler (<c>ES1XDBSIM 00060108</c>), which the read hands each buffered key and whose answer
+	/// The expansion's <c>Sim_DispatchCommand</c> (<c>ES1XDBSIM 00060108</c>), which the read hands each buffered key and whose answer
 	/// it drops; none runs no key. The simulation sets it.
 	/// </summary>
 	public Action<ushort>? RunBufferedKey { get; set; }
