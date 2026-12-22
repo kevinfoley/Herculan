@@ -213,7 +213,7 @@ public class Es1AlertPanelTests {
 	public void F11StandsInTheObjectivesPanelAndAnswersOneWhenItCloses() {
 		var rig = Rig.Start();
 		var answer = new StrongBox<short>();
-		using var passes = rig.Simulation.DispatchCommand(new Es1PlayerInputBlock { CommandWord = F11 }, answer).GetEnumerator();
+		using var passes = rig.Simulation.DispatchCommand(F11, answer).GetEnumerator();
 
 		Assert.True(passes.MoveNext());
 		Assert.Equal(1, rig.Panels.OpenCount);

@@ -59,7 +59,7 @@ public sealed class Es1SimulationRunner : IEs1FramePacer, IDisposable {
 			Es1HostMouse? mouse, IEs1GamePort port, View.Es1ViewChain? viewChain = null, Es1WidgetResources? widgets = null,
 			GameContent? content = null, Es1TapePlayback? tape = null, Es1TapeRecording? recording = null,
 			Es1FullScreenKey? fullScreenKey = null) {
-		var keyboardInput = new Es1KeyboardInput(Es1HostKeyboard.ReadBiosShiftFlags(keyboard));
+		var keyboardInput = new Es1KeyboardInput(Es1HostKeyboard.ReadBiosShiftFlags(keyboard), world.Globals.Build);
 		_hostKeyboard = new Es1HostKeyboard(keyboardInput.Keyboard) { FullScreenKey = fullScreenKey };
 		_customKeys = new Es1CustomKeys(_hostKeyboard);
 		if (keyboard != null) {
@@ -68,8 +68,8 @@ public sealed class Es1SimulationRunner : IEs1FramePacer, IDisposable {
 
 		keyboardInput.AxisKeys.DemoMode = tape?.DemoMode == true;
 		var input = new Es1PlayerInputReader(keyboardInput, mouse ?? new Es1HostMouse(), preferences,
-			Es1KeyjoyConfig.Load(installRoot, tape?.Playing == true), new Es1ControlsState(preferences), port,
-			world.Globals.Build) {
+			Es1KeyjoyConfig.Load(installRoot, tape?.Playing == true, world.Globals.Build.IsExpansion),
+			new Es1ControlsState(preferences, world.Globals.Build), port, world.Globals.Build) {
 			CockpitMouse = viewChain?.Manager?.Mouse,
 			Tape = tape,
 			Recording = recording,
@@ -94,6 +94,7 @@ public sealed class Es1SimulationRunner : IEs1FramePacer, IDisposable {
 				Sound = world.Globals.Sound,
 			};
 			manager.Cockpit.Panels = Simulation.Panels;
+			AxisKeys.PanelOpen = () => Simulation.Panels.OpenCount != 0;
 		}
 	}
 

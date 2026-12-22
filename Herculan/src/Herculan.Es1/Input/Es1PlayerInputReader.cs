@@ -6,12 +6,22 @@ namespace Herculan.Es1.Input;
 /// The input read: <c>Input_BuildSourceTable</c> (<c>ES1DBSIM 0004c95c</c>)'s set-up and
 /// <c>Input_ReadPlayerInput</c> (<c>0004cb14</c>), which turns the keyboard, the mouse and the joysticks into the
 /// input block once a tick (docs/es1/simulation/input.md#reading-the-players-input--input_readplayerinput-0004cb14). The tick
-/// calls <see cref="Read"/> first.
+/// calls <see cref="Read"/> first. The expansion's (<c>ES1XDBSIM 00051f84</c>) differs as
+/// docs/es1/simulation/input.md#the-expansions-read says.
 /// </summary>
 public sealed class Es1PlayerInputReader {
 	/// <summary><c>SimCommandMask</c> (<c>000958b8</c>): drops <c>0x800</c>, so a shifted key is the plain key.</summary>
 	public const ushort SimCommandMask = 0x47ff;
 
+	// The rate Mech_ApplyThrottleInput scales the throttle axis by, and the expansion's limits on the axis its throttle
+	// setting and its VIRTUAL PILOT PRO's lever give.
+	private const short ThrottleRate = 0x91;
+	private const int SettingAxisLimit = 0x80, LeverAxisLimit = 0x100;
+
+	// What a coolie hat's button adds to the pitch or the twist.
+	private const short HatStep = 0x10;
+
+	private readonly bool _expansion;
 	private readonly Es1KeyboardInput _keyboard;
 	private readonly Es1DevicePoll _poll;
 	private readonly Es1Preferences _preferences;
@@ -30,7 +40,7 @@ public sealed class Es1PlayerInputReader {
 	/// and <c>Prefs_Load</c> runs it; the devices built on the port (<c>Input_CreateJoystickDevices</c>,
 	/// which <c>Prefs_Init</c> runs last); the live block polled once; the four latches cleared; and
 	/// the keyjoy configuration, <c>Keyjoy_LoadConfig</c>'s read. The axis keys read option 10 from
-	/// the options for <c>Ctrl+I</c> and <c>Ctrl+M</c>.
+	/// the options for <c>Ctrl+I</c> and <c>Ctrl+M</c>, but not the expansion's.
 	/// </summary>
 	/// <param name="keyboard">The keyboard.</param>
 	/// <param name="mouse">The host mouse.</param>
@@ -41,16 +51,20 @@ public sealed class Es1PlayerInputReader {
 	/// <param name="build">The simulator the install runs, the base game's when null.</param>
 	public Es1PlayerInputReader(Es1KeyboardInput keyboard, Es1HostMouse mouse, Es1Preferences preferences,
 		Es1KeyjoyConfig keyjoy, Es1ControlsState controls, IEs1GamePort port, Install.Es1Build? build = null) {
+		_expansion = build?.IsExpansion == true;
 		_keyboard = keyboard;
 		Mouse = mouse;
 		_preferences = preferences;
 		preferences.SetHandler(Es1Preferences.MouseOption, ApplyMouseOption);
 		ApplyMouseOption(preferences[Es1Preferences.MouseOption]);
-		Joysticks = Es1JoystickDevices.Create(preferences, port, build?.IsExpansion == true);
+		Joysticks = Es1JoystickDevices.Create(preferences, port, _expansion);
 		_poll = new Es1DevicePoll(keyboard, mouse, Joysticks);
 		_keyjoy = keyjoy;
 		Controls = controls;
-		keyboard.AxisKeys.ThrottleKeysOption = () => preferences.ThrottleKeys;
+		if (!_expansion) {
+			keyboard.AxisKeys.ThrottleKeysOption = () => preferences.ThrottleKeys;
+		}
+
 		LiveBlock = _poll.Poll();
 		controls.Latches.Clear();
 	}
@@ -109,12 +123,17 @@ public sealed class Es1PlayerInputReader {
 	/// (docs/retail/simulation/joystick-input.md#the-keyjoy-switches): it negates the steering while the lever puts the
 	/// throttle in reverse, where step 10 negates it while the throttle axis is positive, which for a lever's rate is
 	/// only while the lever is being pulled back.</para>
+	///
+	/// <para>While it answers, the expansion's rules for its <c>VIRTUAL PILOT PRO</c> and its <c>Pedals</c> switch, which are
+	/// for option 7's stick, are left out. A tape plays with them, on the options as they stand, so one recorded under a
+	/// Custom profile with option 7 at 6 plays back otherwise than it was flown.</para>
 	/// </summary>
 	public Func<Es1CustomFrame?>? Custom { get; set; }
 
 	/// <summary>
-	/// <b>This engine's own:</b> the player's machine's throttle <c>+0x226</c>, which a Custom profile's lever is moved
-	/// toward (<see cref="Custom"/>); with none a lever moves nothing.
+	/// The player's machine's throttle, <c>LocalPlayerMech</c>'s <c>+0x226</c>, which the expansion's step 9 reads, as 0
+	/// with none. <b>This engine's own:</b> a Custom profile's lever is moved toward it (<see cref="Custom"/>); with none a
+	/// lever moves nothing.
 	/// </summary>
 	public Func<short>? PlayerThrottle { get; set; }
 
@@ -123,6 +142,15 @@ public sealed class Es1PlayerInputReader {
 	/// (<see cref="Sim.Es1Locomotion.LeverAxis"/>); with none a lever moves nothing.
 	/// </summary>
 	public Sim.Es1SimClock? Clock { get; set; }
+
+	/// <summary>
+	/// The expansion's command handler (<c>ES1XDBSIM 00060108</c>), which the read hands each buffered key and whose answer
+	/// it drops; none runs no key. The simulation sets it.
+	/// </summary>
+	public Action<ushort>? RunBufferedKey { get; set; }
+
+	/// <summary>Sets <c>g_CenterTurretMode</c>, as the expansion's <c>VIRTUAL PILOT PRO</c>'s button 3 does; the simulation sets it.</summary>
+	public Action? CenterTurret { get; set; }
 
 	/// <summary>The preferences the read takes, <c>data\prefs.cfg</c>'s options.</summary>
 	public Es1Preferences Preferences => _preferences;
@@ -136,22 +164,17 @@ public sealed class Es1PlayerInputReader {
 	/// <summary>The tape <c>-r</c> started, to which step 8 appends every frame; none with no recording.</summary>
 	public Es1TapeRecording? Recording { get; init; }
 
-	// The expansion's key buffer (ES1XDBSIM 000b8fa0, 256 words up to the input block) and its count (0009cb38), empty on a
-	// base install. Only the count is cleared after a read, so the words stay until they are overwritten.
-	private readonly ushort[] _keyBuffer = new ushort[0x100];
-	private int _keyCount;
-
 	/// <summary><c>TapeRecording</c> (<c>000b5b78</c>): <c>-r</c>'s tape was started; never cleared.</summary>
 	public bool TapeRecording => Recording != null;
 
 	/// <summary>
 	/// <c>Input_ReadPlayerInput</c>: one tick's input block, in retail's order. The stick mode read at entry decides
 	/// the keyboard's slow keys and whether source button 1 may toggle it; the mode after that toggle decides the rest.
+	/// With the expansion's <c>VIRTUAL PILOT PRO</c> the mode at entry is 1 whatever the stick mode holds.
 	/// </summary>
 	public Es1PlayerInputBlock Read() {
 		var block = new Es1PlayerInputBlock();
 		byte modeAtEntry = Controls.StickMode;
-		byte mode = modeAtEntry;
 
 		// 1. The live block and its command word, skipping words whose scancode byte is 0, masked and stored back.
 		var live = LiveBlock = _poll.Poll();
@@ -171,6 +194,13 @@ public sealed class Es1PlayerInputReader {
 		// takes the first pair as aiming when step 6 will move it onto the second; like the slow keys, it goes by the mode
 		// at entry.
 		bool playing = TapePlayback;
+		var custom = playing ? null : Custom?.Invoke();
+		bool proStick = _expansion && custom == null && _preferences.StickConfiguration == Es1StickConfigurations.VirtualPilotPro;
+		if (proStick) {
+			modeAtEntry = 1;
+		}
+
+		byte mode = modeAtEntry;
 		bool camera = Controls.InputDrivesCamera;
 		bool missileFlown = Controls.MissileFlown;
 		Es1KeyboardAxesBlock? keys = playing ? null : _keyboard.BuildKeyboardAxes((modeAtEntry == 1 && !camera) || missileFlown,
@@ -180,15 +210,16 @@ public sealed class Es1PlayerInputReader {
 
 		// A Custom profile's stick is steering, throttle, twist and pitch in that order, and its source buttons the trigger
 		// alone.
-		var custom = playing ? null : Custom?.Invoke();
 		int[] stick = custom is { } read ? [read.Steering, read.Throttle, read.Twist, read.Pitch] : live.StickAxes;
 		byte[] sourceButtons = playing ? tapeSources!
 			: custom is { } held ? [held.Fire ? (byte)1 : (byte)0, 0, 0, 0]
 			: live.StickButtons;
 
-		// The expansion's buffered keys, masked where they stand.
-		for (int i = 0; i < _keyCount; i++) {
-			_keyBuffer[i] &= SimCommandMask;
+		// The expansion's buffered keys, masked where they stand, each to the command handler.
+		var buffer = _keyboard.AxisKeys.Buffer;
+		for (int i = 0; i < buffer.Count; i++) {
+			buffer.Keys[i] &= SimCommandMask;
+			RunBufferedKey?.Invoke(buffer.Keys[i]);
 		}
 
 		// 4. The frame's mouse events on the cockpit's widgets, which step 8 records; none with no cockpit.
@@ -199,6 +230,10 @@ public sealed class Es1PlayerInputReader {
 			mode = Controls.ToggleStickMode();
 			_toggleHeld = true;
 		}
+
+		// The steps below test the two flags as the buffered keys and the mouse events left them.
+		camera = Controls.InputDrivesCamera;
+		missileFlown = Controls.MissileFlown;
 
 		// 5. The missile arm.
 		var latches = Controls.Latches;
@@ -253,6 +288,10 @@ public sealed class Es1PlayerInputReader {
 			kb[3] = -kb[3];
 		}
 
+		if (_keyjoy.PedalsReversed && _preferences.ThirdAxis && custom == null) {
+			stick[2] = -stick[2];
+		}
+
 		bool throttleKeys = _preferences.ThrottleKeys && !missileFlown;
 
 		// 7. Live, the configuration's sources, the latches, then the pointer, mouse, buttons 4-7 and command word. In
@@ -271,7 +310,7 @@ public sealed class Es1PlayerInputReader {
 			var (axes, buttons) = custom != null
 				? ChooseCustom(kb, stick, keyButtons, sourceButtons[0], throttleKeys, leverAxis)
 				: Es1StickConfigurations.Choose(_preferences.StickConfiguration, mode, _preferences.ThirdAxis, throttleKeys,
-					new Es1InputSources(kb, stick, keyButtons, live.StickButtons[..4]));
+					new Es1InputSources(kb, stick, keyButtons, live.StickButtons[..4]), _expansion);
 			if (!throttleKeys && leverThrottle is { } leverAt) {
 				// The steering's sign by the direction of travel, and Backturn by the lever's direction, rather than by the
 				// lever's rate (Custom).
@@ -297,9 +336,9 @@ public sealed class Es1PlayerInputReader {
 
 		// 8. Recording: the block as it stands, before the camera's axes and Backturn, with the source buttons step 4 read
 		// and the mouse events it handled, in playback as live.
-		Recording?.Append(block, sourceButtons, mouseEvents, _keyBuffer.AsSpan(0, _keyCount));
+		Recording?.Append(block, sourceButtons, mouseEvents, buffer.Keys.AsSpan(0, buffer.Count));
 
-		// 9. The camera's axes, and option 10's throttle step.
+		// 9. The camera's axes, and option 10's throttle step, or the expansion's throttle setting and VIRTUAL PILOT PRO.
 		if (!camera && !missileFlown) {
 			int first = mode == 2 ? Es1PlayerInputBlock.Twist : Es1PlayerInputBlock.Steering;
 			if (latches.FirstHeld) {
@@ -309,7 +348,11 @@ public sealed class Es1PlayerInputReader {
 
 			block.CameraAxes = mode == 2 ? Es1CameraAxes.Turret : Es1CameraAxes.Movement;
 			if (throttleKeys) {
-				block.Axes[Es1PlayerInputBlock.Throttle] = _keyboard.AxisKeys.ThrottleStep;
+				block.Axes[Es1PlayerInputBlock.Throttle] = _expansion
+					? AxisToSetting(_keyboard.AxisKeys.ThrottleSetting, SettingAxisLimit)
+					: _keyboard.AxisKeys.ThrottleStep;
+			} else if (proStick) {
+				ApplyVirtualPilotPro(block);
 			}
 
 			_keyboard.AxisKeys.ThrottleStep = 0;
@@ -322,9 +365,45 @@ public sealed class Es1PlayerInputReader {
 			block.Axes[Es1PlayerInputBlock.Steering] = (short)-block.Axes[Es1PlayerInputBlock.Steering];
 		}
 
-		_keyCount = 0;
+		buffer.Count = 0;
 		PlayerInputBlock = block;
 		return block;
+	}
+
+	/// <summary>
+	/// The expansion's step 9 for its <c>VIRTUAL PILOT PRO</c>, with the camera not driven, no round flown and option 10 off
+	/// (docs/es1/simulation/input.md#the-expansions-read): the throttle axis is a setting the throttle is taken to; button 1
+	/// is the trigger; button 3 centers the turret; and the hat's four buttons, the first extra ones, nudge the pitch and
+	/// the twist.
+	/// </summary>
+	/// <param name="block">The read's block.</param>
+	private void ApplyVirtualPilotPro(Es1PlayerInputBlock block) {
+		block.Axes[Es1PlayerInputBlock.Throttle] = AxisToSetting(block.ThrottleAxis, LeverAxisLimit);
+		if (block.Buttons[1] != 0) {
+			block.Buttons[0] = 1;
+			block.Buttons[1] = 0;
+		}
+
+		if (block.Buttons[3] != 0) {
+			CenterTurret?.Invoke();
+			block.Buttons[3] = 0;
+		}
+
+		byte[] hat = block.ExtraButtons;
+		block.Axes[Es1PlayerInputBlock.Pitch] += hat[0] != 0 ? HatStep : hat[1] != 0 ? (short)-HatStep : (short)0;
+		block.Axes[Es1PlayerInputBlock.Twist] += hat[2] != 0 ? HatStep : hat[3] != 0 ? (short)-HatStep : (short)0;
+	}
+
+	/// <summary>
+	/// The expansion's throttle axis that takes the player's throttle to −4 times a setting: the difference over the
+	/// throttle's rate, or the limit once the difference is past what the limit moves.
+	/// </summary>
+	/// <param name="setting">The setting, −256, full ahead, to 256.</param>
+	/// <param name="limit">The largest axis.</param>
+	private short AxisToSetting(int setting, int limit) {
+		int difference = -0x100 * (PlayerThrottle?.Invoke() ?? 0) - setting * 0x400;
+		int band = Engine.Numerics.SimMath.Q8MultiplyRounded(limit, ThrottleRate) * 0x100;
+		return (short)(difference >= band ? -limit : difference <= -band ? limit : -difference / ThrottleRate);
 	}
 
 	/// <summary>
@@ -381,13 +460,14 @@ public sealed class Es1PlayerInputReader {
 
 		var frame = tape.Read();
 		var axisKeys = _keyboard.AxisKeys;
+		var buffer = axisKeys.Buffer;
 		if (axisKeys.DemoMode && live.CommandWord != 0) {
 			axisKeys.DemoAbort = true;
 		}
 
 		if (frame != null) {
 			// A count past the buffer, which retail reads over what follows it, is cut to it: an engine guard.
-			_keyCount = Math.Min(frame.Keys.Count, _keyBuffer.Length);
+			buffer.Count = Math.Min(frame.Keys.Count, Es1KeyBuffer.Capacity);
 		}
 
 		// Sim_HandleWindowKey (00059dec) gets the live word and answers 0 for every code.
@@ -410,7 +490,7 @@ public sealed class Es1PlayerInputReader {
 			tape.CursorPos = (mouse.X, mouse.Y);
 		}
 
-		frame.Keys.CopyTo(0, _keyBuffer, 0, _keyCount);
+		frame.Keys.CopyTo(0, buffer.Keys, 0, buffer.Count);
 		block.CommandWord = (ushort)frame.CommandWord;
 		Array.Copy(frame.Axes, block.Axes, block.Axes.Length);
 		int bits = (ushort)frame.Buttons;

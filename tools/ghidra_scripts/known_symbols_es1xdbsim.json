@@ -7684,7 +7684,7 @@
       "type": "function",
       "confidence": "high",
       "name": "AlertPanel_Enter",
-      "description": "(panel) in stack order: ES1DBSIM's AlertPanel_Enter (00045f00) with 0x31 bytes of the input block kept, the vptr at +0x31a, and first, while AlertPanel_OpenCount (0009be66) is 0, the byte 0009cb3c cleared, which turns the keyboard subscriber 00051c80 off.",
+      "description": "(panel) in stack order: ES1DBSIM's AlertPanel_Enter (00045f00) with 0x31 bytes of the input block kept, the vptr at +0x31a, and first, while AlertPanel_OpenCount (0009be66) is 0, the byte 0009cb3c cleared, which turns the keyboard subscriber Input_BufferKey (00051c80) off.",
       "source": "Herculan/docs/es1/simulation/alert-panels.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
       "verified": {
         "bytes": "0004a568+456",
@@ -8672,6 +8672,21 @@
       }
     },
     {
+      "address": "0004fb50",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Input_SetThrottleLeverMode",
+      "description": "(value), callee-cleaned: a bare RET 4, so preferences option 10 leaves ThrottleLeverMode (0009853e) alone. ES1DBSIM's Input_SetThrottleLeverMode (0004ad94) stores it.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-expansions-read",
+      "verified": {
+        "bytes": "0004fb50+3",
+        "sha1": "6d2a7422bc83",
+        "scope": "body",
+        "via": "raw"
+      }
+    },
+    {
       "address": "0004fbb0",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -8737,7 +8752,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Prefs_Init",
-      "description": "ES1DBSIM's Prefs_Init (0004afe8) in the expansion: 000b8ef8 = 1 while it runs; the handlers 0004fac8 for option 0, 0004fab8 for 1, 0004faec for 2, Prefs_ApplyMouseOption (0004fb10) for 0xb, 0004fb44 for 8, 0004fb50 for 10, 0004fb54 for 6; Prefs_Load(1), or with DemoMode (000bd634) set Prefs_Load(1) with DemoMode cleared for it, then Prefs_Load(0) and the revert of the seven options the list 0009c9cc names; VoiceArchivePresent (0009c983) from Voice_ArchiveExists (0004fc7c) and option 2 set to 0 when that is 0; Input_CreateJoystickDevices (0004fcec); 0009c982 = 0xf0.",
+      "description": "ES1DBSIM's Prefs_Init (0004afe8) in the expansion: 000b8ef8 = 1 while it runs; the handlers 0004fac8 for option 0, 0004fab8 for 1, 0004faec for 2, Prefs_ApplyMouseOption (0004fb10) for 0xb, 0004fb44 for 8, Input_SetThrottleLeverMode (0004fb50) for 10, 0004fb54 for 6; Prefs_Load(1), or with DemoMode (000bd634) set Prefs_Load(1) with DemoMode cleared for it, then Prefs_Load(0) and the revert of the seven options the list 0009c9cc names; VoiceArchivePresent (0009c983) from Voice_ArchiveExists (0004fc7c) and option 2 set to 0 when that is 0; Input_CreateJoystickDevices (0004fcec); 0009c982 = 0xf0.",
       "source": "Herculan/docs/es1/simulation/projectiles.md#the-expansions-gun-rounds",
       "verified": {
         "bytes": "0004fdd4+204",
@@ -9427,7 +9442,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Input_ReadKeyboardCommand",
-      "description": "(kind, out) in stack order, its arguments removed by this function: for kind 1, takes Input_DeviceSlot (000500bc)(1) less 4 (0 for a 0 slot), returns 0 when InputDevice_IsEnabled (000500ac) on its +4 answers 0, and otherwise stores Input_ReadDeviceEvent (00050334)'s word at out. Returns 1 otherwise, any other kind writing nothing. es2_xref finds calls from Input_PollDeviceBlock (000516ec), 00051f84 and 00053084, the first entering at 000518a7, the 0x90 byte before it. The code of ES1DBSIM's Input_ReadKeyboardCommand (0004c458), relocated operands aside.",
+      "description": "(kind, out) in stack order, its arguments removed by this function: for kind 1, takes Input_DeviceSlot (000500bc)(1) less 4 (0 for a 0 slot), returns 0 when InputDevice_IsEnabled (000500ac) on its +4 answers 0, and otherwise stores Input_ReadDeviceEvent (00050334)'s word at out. Returns 1 otherwise, any other kind writing nothing. es2_xref finds calls from Input_PollDeviceBlock (000516ec), Input_ReadPlayerInput (00051f84) and Input_ReadMaskedKeyboardCommand (00053084), the first entering at 000518a7, the 0x90 byte before it. The code of ES1DBSIM's Input_ReadKeyboardCommand (0004c458), relocated operands aside.",
       "source": "Herculan/docs/es1/simulation/input.md#the-command-word",
       "verified": {
         "bytes": "000518a8+81",
@@ -9527,6 +9542,174 @@
       }
     },
     {
+      "address": "00051b10",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "TSPartBase_DtorAppInputCopy",
+      "description": "(part, flags), callee-cleaned: slot +0x1c of the vtable 00096956 (entered at its padding 00051b0d): byte for byte the code of TSPartBase_Dtor (0006518c), relocated operands aside, storing 00096956 where that stores 0009eb5e. The code of ES1DBSIM's TSPartBase_DtorAppInputCopy (0004c6c0), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/input.md#where-the-object-file-starts-and-ends; ES1DBSIM disassembly at 0004c6c0",
+      "verified": {
+        "bytes": "00051b10+42",
+        "sha1": "a48601208687",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00051b3c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Input_KeyjoyAxisKey",
+      "description": "(code), callee-cleaned: the keyboard subscriber SimInput_SetEnabled (000530b8) registers against KeyjoyWantedCodes (0009cb94). Under DemoMode sets DemoAbort and returns 1. With SimInput_Enabled (0009cb3d) set it folds the code's index in the 28-byte list into 0-13 and, for one found, a press sets Input_KeyHeld (000b9240)[i] and clears 000b9250[i], a release sets 000b9250[i] while 000b9260[i] is clear and otherwise clears all three; stores the Alt bit in Input_KeyAltHeld (000b929c); returns 1 except for Enter (0x1c). Returns 2 otherwise. ES1DBSIM's Input_KeyjoyAxisKey (0004c6ec) without its test of option 10.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-expansions-keys",
+      "verified": {
+        "bytes": "00051b3c+233",
+        "sha1": "5a08b05e93ae",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00051c28",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Input_ThrottleDigitKey",
+      "description": "(code), callee-cleaned: the keyboard subscriber SimInput_SetEnabled (000530b8) registers against ThrottleDigitCodes (0009cbb4). With Ctrl (0x400) and without Alt (0x200) stores Input_ThrottleSetting (0009cbd2) = (code - 6) * 64 for a code below 7 and (code - 7) * 64 from 7 up, and returns 1; otherwise returns 2. It tests neither option 10 nor SimInput_Enabled (0009cb3d).",
+      "source": "Herculan/docs/es1/simulation/input.md#the-expansions-keys"
+    },
+    {
+      "address": "00051c80",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Input_BufferKey",
+      "description": "(code), callee-cleaned: the keyboard subscriber SimInput_SetEnabled (000530b8) registers against BufferedKeyCodes (0009cbc0). While AlertPanel_NoneOpen (0009cb3c) is set stores the code at Input_KeyBuffer (000b8fa0)[Input_KeyBufferCount (0009cb38)], adds 1 to the count with no bound, and returns 1; otherwise returns 2.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-expansions-keys"
+    },
+    {
+      "address": "00051cb4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Input_BuildKeyboardAxes",
+      "description": "(slow, out) in stack order, callee-cleaned: zeroes out's four dwords and bytes +0x10/+0x11; for keys 0-11 held, sets the seen byte 000b9260[i] and adds the KeyboardAxisDeltas (000b9270) pair shifted left 6, or 8 while Input_KeyAltHeld is set or for keys 0-7 when slow is 0: keys 0-7 into out+0/+4, a diagonal KeyboardAxisDiagonalFlags (0009cbc8) first zeroing the pair and ending the group, and the first held of keys 8-11 into out+8/+0xc, ending the loop. Then out+0x10 = key 12 (Space) held, out+0x11 = key 13 (Enter) held, +0x12/+0x13 zeroed, and keys both held and release-pending have their held and seen bytes cleared. The code of ES1DBSIM's Input_BuildKeyboardAxes (0004c818), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-keyboard-axes--input_buildkeyboardaxes-0004c818; ES1DBSIM decompile at 0004c818",
+      "verified": {
+        "bytes": "00051cb4+321",
+        "sha1": "828a350b1806",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00051df8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Input_BuildSourceTable",
+      "description": "No arguments: InputDevice_Enable on KeyboardInputDevice_Ctor(0, 0x10000)+4; Keyboard_AddSubscriberCodes (00076990)(KeyQueue_Subscriber (00076cc0), KeyQueueWantedCodes (0009cb44)); SimInput_SetEnabled (000530b8)(1); InputDevice_Enable on MouseInputDevice_Ctor(0)+0x3a; Prefs_ClearHandlersAndInit; Input_LiveBlockPtr (000b923c) = Input_PollDeviceBlock(). Fills the source table 000b91dc-000b9238 with the addresses of the block's axes and buttons, the keyboard's and the live block's. Clears Input_ButtonLatch (000c51f8-000c51fb) and calls Keyjoy_LoadConfig (00053218). ES1DBSIM's Input_BuildSourceTable (0004c95c) without its call of MouseDriver_SetBounds, which Mouse_FitBoundsToDisplay (000531cc) makes.",
+      "source": "Herculan/docs/es1/simulation/input.md#setting-up--input_buildsourcetable-0004c95c",
+      "verified": {
+        "bytes": "00051df8+396",
+        "sha1": "1df1988907e5",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00051f84",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Input_ReadPlayerInput",
+      "description": "No arguments: the per-tick input read into PlayerInputBlock (000b91a0, 0x31 bytes), which it returns: ES1DBSIM's Input_ReadPlayerInput (0004cb14), changed. The stick mode at entry is 1 with option 7 (000c510d) at 6. The tape's frame has 16 bytes, two counts, the mouse events and the buffered keys. After the keyboard axes it masks each of the Input_KeyBufferCount (0009cb38) keys of Input_KeyBuffer (000b8fa0) with SimCommandMask and passes it to 00060108, and clears the count at its end. With option 9 (000c510f) on and Keyjoy_PedalsReversed (0009cb34) set it negates the stick's third axis. Option 10 (000c5110) no longer drops the stick's Y or fourth axis from the throttle, and gives the pitch Y in configurations 1, 3, 4 and 5 outside mode 2; configuration 6 is new; the live block's +0x29-+0x2e go to +0x2b-+0x30. With the camera not driven and no missile flown, option 10 makes the throttle axis the one that takes LocalPlayerMech's +0x226 to -4 times Input_ThrottleSetting (0009cbd2), within 128; else with option 7 at 6 the axis itself is the setting, within 256, button 1 becomes button 0, button 3 sets g_CenterTurretMode (000bd608), and +0x2b-+0x2e add or take 16 on the pitch and the twist.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-expansions-read",
+      "verified": {
+        "bytes": "00051f84+4350",
+        "sha1": "5a9c8c3d494d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00053084",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Input_ReadMaskedKeyboardCommand",
+      "description": "(out), callee-cleaned: Input_ReadKeyboardCommand (000518a8)(1, out), repeated while it returns non-zero with *out non-zero and its low byte zero; then *out &= the word at 0009cb40 (0x47ff). The code of ES1DBSIM's Input_ReadMaskedKeyboardCommand (0004d7f8), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/input.md#small-functions; ES1DBSIM decompile at 0004d7f8",
+      "verified": {
+        "bytes": "00053084+51",
+        "sha1": "bd2023a3a9c8",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000530b8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "SimInput_SetEnabled",
+      "description": "(enabled), callee-cleaned: when enabled differs from the flag SimInput_Enabled (0009cb3d), returns 0 when Input_GetKeyboardDevice_Thunk (00051a7c) returns 0; turning input on, unless 0009cbd0 is set, registers with Keyboard_AddSubscriber (00076897) Input_KeyjoyAxisKey (00051b3c) against KeyjoyWantedCodes (0009cb94), Input_ThrottleDigitKey (00051c28) against ThrottleDigitCodes (0009cbb4) and Input_BufferKey (00051c80) against BufferedKeyCodes (0009cbc0), and returns the last answer; flips the flag; turning it off clears the three 14-byte blocks at Input_KeyHeld (000b9240), 000b9250 and 000b9260 with memset. Returns 1 otherwise. ES1DBSIM's SimInput_SetEnabled (0004d82c) registers the first alone.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-expansions-keys",
+      "verified": {
+        "bytes": "000530b8+196",
+        "sha1": "48f11ce81822",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "0005317c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Input_LatchButton",
+      "description": "(state, button) in stack order, callee-cleaned: Input_ButtonLatch (000c51f8)[button - 1] = 1 and Input_ButtonLatchState (000c51fc)[button - 1] = state. The code of ES1DBSIM's Input_LatchButton (0004d8c8), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/input.md#small-functions; ES1DBSIM decompile at 0004d8c8",
+      "verified": {
+        "bytes": "0005317c+25",
+        "sha1": "91e6a6611f6c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00053195",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Input_ToggleStickMode",
+      "description": "Frameless, no arguments, Ghidra's function starting on the three 0x90 bytes before its first instruction at 00053198: while the preferences byte 000c510e is set, Input_StickMode (0009cb3e) becomes 2 when it is 1 and 1 otherwise; returns the mode in AL. The code of ES1DBSIM's Input_ToggleStickMode (0004d8e1), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-stick-mode; ES1DBSIM disassembly at 0004d8e1",
+      "verified": {
+        "bytes": "00053195+44",
+        "sha1": "d6722fb9732f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000531c4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Input_GetCursorPos",
+      "description": "Frameless, no arguments: returns the address of Input_CursorPos (000b91d4). The code of ES1DBSIM's Input_GetCursorPos (0004d910), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/cockpit-panel.md#callees-of-other-modules",
+      "verified": {
+        "bytes": "000531c4+6",
+        "sha1": "a4921ef67179",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "000531cc",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -9537,6 +9720,21 @@
       "verified": {
         "bytes": "000531cc+75",
         "sha1": "f6554a1f6aba",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00053218",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Keyjoy_LoadConfig",
+      "description": "No arguments: ES1DBSIM's Keyjoy_LoadConfig (0004d918) with eight words, at 0009cc68: PEDALS chooses a fourth key, whose REVERSE sets Keyjoy_PedalsReversed (0009cb34). The other flags are Keyjoy_TiltReversed (0009cb28), Keyjoy_BackturnReversed (0009cb2c) and Keyjoy_MissileReversed (0009cb30).",
+      "source": "Herculan/docs/es1/simulation/input.md#keyjoycfg--keyjoy_loadconfig-0004d918",
+      "verified": {
+        "bytes": "00053218+381",
+        "sha1": "c84325541fb9",
         "scope": "body",
         "via": "decompile"
       }
@@ -10084,7 +10282,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Sim_MainTick",
-      "description": "(): the expansion's twin of ES1DBSIM's Sim_MainTick (00059700). Unless 000bd5f6 is set, five pools are walked from the start with Pool_Prev, an element whose tick answers non-zero destroyed through slot +0xc with 3: 000b6308 by FUN_000067c4, g_SmokeBallPool (000b63e8) by FUN_00007394, 000b6454 by FUN_00007580, 000b6378 by FUN_00006f10, and the drop pods (000b6534) by Meteor_Tick (00007cd0); then 000bd62a is cleared, 000b65a4's elements run slot +0x18 with the same destroy, g_BasePool (000b61ec)'s run slot +0x1c, and each group of 000c3fbe (count 000c3fc2, 0x28 bytes each) runs FUN_0001f590 with no action at +0x16, otherwise Group_DeploymentCheck (0001f1f8). Then 000bd600, when set, is cleared and sets 000bd5f6; Sim_PollPlayerInput(FUN_00051f84's block) answering non-zero answers true; otherwise FUN_00021f10(LocalPlayerMech (000bd5ea)) and ViewChain_Apply, and unless 000bd5f6 is set FUN_0000fc8c and Mech_PerTickSystemsUpdate on each element of 000b6b7c whose group's +0x16 is 0 and whose +0x93 is clear; then Mission_PollStatus(LocalPlayerMech): negative answers false; 2 runs Sim_DeathFlash and answers true; any other builds StatusAlertPanel_Ctor(0, 0, 1, the status, 0x12 for 3 when FUN_0001fb00 on the player's group leaves +0x93 set), runs its slot +0xc and answers whether that equals the status's int16 of 0009e538.",
+      "description": "(): the expansion's twin of ES1DBSIM's Sim_MainTick (00059700). Unless 000bd5f6 is set, five pools are walked from the start with Pool_Prev, an element whose tick answers non-zero destroyed through slot +0xc with 3: 000b6308 by FUN_000067c4, g_SmokeBallPool (000b63e8) by FUN_00007394, 000b6454 by FUN_00007580, 000b6378 by FUN_00006f10, and the drop pods (000b6534) by Meteor_Tick (00007cd0); then 000bd62a is cleared, 000b65a4's elements run slot +0x18 with the same destroy, g_BasePool (000b61ec)'s run slot +0x1c, and each group of 000c3fbe (count 000c3fc2, 0x28 bytes each) runs FUN_0001f590 with no action at +0x16, otherwise Group_DeploymentCheck (0001f1f8). Then 000bd600, when set, is cleared and sets 000bd5f6; Sim_PollPlayerInput(Input_ReadPlayerInput's block) answering non-zero answers true; otherwise FUN_00021f10(LocalPlayerMech (000bd5ea)) and ViewChain_Apply, and unless 000bd5f6 is set FUN_0000fc8c and Mech_PerTickSystemsUpdate on each element of 000b6b7c whose group's +0x16 is 0 and whose +0x93 is clear; then Mission_PollStatus(LocalPlayerMech): negative answers false; 2 runs Sim_DeathFlash and answers true; any other builds StatusAlertPanel_Ctor(0, 0, 1, the status, 0x12 for 3 when FUN_0001fb00 on the player's group leaves +0x93 set), runs its slot +0xc and answers whether that equals the status's int16 of 0009e538.",
       "source": "Herculan/docs/es1/simulation/mission-groups.md#the-expansions-arrivals; ES1XDBSIM decompile at 0005f950",
       "verified": {
         "bytes": "0005f950+990",
@@ -10117,7 +10315,7 @@
       "type": "function",
       "confidence": "high",
       "name": "SimInput_PushDisable",
-      "description": "Frameless, no arguments, no Ghidra function: the code of ES1DBSIM's SimInput_PushDisable (0005a5b4), relocated operands aside (byte 0009cb3d saved at 000bd8d0[the byte 0009e668], that byte raised, 000530b8(0)). Sim_StartMission (00061020) stores it in the alert panel's enter hook 0009be6c after the display's creation.",
+      "description": "Frameless, no arguments, no Ghidra function: the code of ES1DBSIM's SimInput_PushDisable (0005a5b4), relocated operands aside (byte SimInput_Enabled (0009cb3d) saved at 000bd8d0[the byte 0009e668], that byte raised, SimInput_SetEnabled (000530b8)(0)). Sim_StartMission (00061020) stores it in the alert panel's enter hook 0009be6c after the display's creation.",
       "source": "Herculan/docs/es1/simulation/main-loop.md#the-expansions-mission-start"
     },
     {
@@ -10126,7 +10324,7 @@
       "type": "function",
       "confidence": "high",
       "name": "SimInput_PopEnable",
-      "description": "Frameless, no arguments, no Ghidra function: the code of ES1DBSIM's SimInput_PopEnable (0005a5d8), relocated operands aside (the byte 0009e668 lowered, 000530b8(000bd8d0[that byte])). Sim_StartMission (00061020) stores it in the alert panel's leave hook 0009be70 after the display's creation.",
+      "description": "Frameless, no arguments, no Ghidra function: the code of ES1DBSIM's SimInput_PopEnable (0005a5d8), relocated operands aside (the byte 0009e668 lowered, SimInput_SetEnabled (000530b8)(000bd8d0[that byte])). Sim_StartMission (00061020) stores it in the alert panel's leave hook 0009be70 after the display's creation.",
       "source": "Herculan/docs/es1/simulation/main-loop.md#the-expansions-mission-start"
     },
     {
@@ -11762,6 +11960,15 @@
       "source": "Herculan/docs/es1/simulation/damage-readouts.md#globals; ES1DBSIM image bytes at 00091910"
     },
     {
+      "address": "0009853e",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "ThrottleLeverMode",
+      "description": "int16, 0 in the image, which the throttle step (00013708) reads as ES1DBSIM's ThrottleLeverMode (000919ce): 0 leaves the throttle both directions. es2_xref --decode finds two reads and no write.",
+      "source": "Herculan/docs/es1/simulation/mech-locomotion.md#the-throttle--mech_applythrottleinput-00011afc"
+    },
+    {
       "address": "00098662",
       "binary": "ES1XDBSIM",
       "type": "data",
@@ -12823,12 +13030,48 @@
       "source": "Herculan/docs/es1/simulation/joystick.md#the-expansions-stick"
     },
     {
+      "address": "0009cb28",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Keyjoy_TiltReversed",
+      "description": "dword: keyjoy.cfg's TILT = REVERSE, set by Keyjoy_LoadConfig (00053218): the input read negates the keyboard's pitch.",
+      "source": "Herculan/docs/es1/simulation/input.md#keyjoycfg--keyjoy_loadconfig-0004d918"
+    },
+    {
+      "address": "0009cb2c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Keyjoy_BackturnReversed",
+      "description": "dword: keyjoy.cfg's BACKTURN = REVERSE, set by Keyjoy_LoadConfig (00053218): the input read negates the steering while the throttle axis is positive.",
+      "source": "Herculan/docs/es1/simulation/input.md#keyjoycfg--keyjoy_loadconfig-0004d918"
+    },
+    {
+      "address": "0009cb30",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Keyjoy_MissileReversed",
+      "description": "dword: keyjoy.cfg's MISSILE = REVERSE, set by Keyjoy_LoadConfig (00053218): the input read does not negate the keyboard's pitch while a missile is flown.",
+      "source": "Herculan/docs/es1/simulation/input.md#keyjoycfg--keyjoy_loadconfig-0004d918"
+    },
+    {
+      "address": "0009cb34",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Keyjoy_PedalsReversed",
+      "description": "dword: keyjoy.cfg's PEDALS = REVERSE, set by Keyjoy_LoadConfig (00053218): the input read negates the stick's third axis while option 9 is on. ES1DBSIM has none.",
+      "source": "Herculan/docs/es1/simulation/input.md#keyjoycfg--keyjoy_loadconfig-0004d918"
+    },
+    {
       "address": "0009cb38",
       "binary": "ES1XDBSIM",
       "type": "data",
       "confidence": "high",
       "name": "Input_KeyBufferCount",
-      "description": "dword: how many keys Input_KeyBuffer (000b8fa0) holds. The input read (00051f84) takes it from the tape's frame in playback and clears it at its end. The base game has none.",
+      "description": "dword: how many keys Input_KeyBuffer (000b8fa0) holds. The input read (Input_ReadPlayerInput (00051f84)) takes it from the tape's frame in playback and clears it at its end. The base game has none.",
       "source": "Herculan/docs/es1/simulation/input.md#the-expansions-tapes; ES1XDBSIM decompile at 00051f84"
     },
     {
@@ -12837,8 +13080,26 @@
       "type": "data",
       "confidence": "high",
       "name": "AlertPanel_NoneOpen",
-      "description": "Byte, 1 in the image: cleared by AlertPanel_Enter (0004a568) while no panel is up and set by AlertPanel_Leave (0004a730) as the last one closes. The keyboard subscriber 00051c80 takes a key only while it is set.",
+      "description": "Byte, 1 in the image: cleared by AlertPanel_Enter (0004a568) while no panel is up and set by AlertPanel_Leave (0004a730) as the last one closes. The keyboard subscriber Input_BufferKey (00051c80) takes a key only while it is set.",
       "source": "Herculan/docs/es1/simulation/alert-panels.md#the-expansions-panels"
+    },
+    {
+      "address": "0009cb3d",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "SimInput_Enabled",
+      "description": "byte: the axis keys are held rather than passed on; SimInput_SetEnabled (000530b8) flips it.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-expansions-keys"
+    },
+    {
+      "address": "0009cb3e",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Input_StickMode",
+      "description": "byte: the stick mode, 0, 1 (movement) or 2 (turret), which Input_ToggleStickMode (00053195) swaps.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-stick-mode"
     },
     {
       "address": "0009cb40",
@@ -12846,8 +13107,35 @@
       "type": "data",
       "confidence": "high",
       "name": "SimCommandMask",
-      "description": "word 0x47ff, which the input read (00051f84) ANDs the command word and each buffered key with. ES1DBSIM's SimCommandMask is at 000958b8.",
+      "description": "word 0x47ff, which the input read (Input_ReadPlayerInput (00051f84)) ANDs the command word and each buffered key with. ES1DBSIM's SimCommandMask is at 000958b8.",
       "source": "Herculan/docs/es1/simulation/input.md#the-expansions-tapes; ES1XDBSIM decompile at 00051f84"
+    },
+    {
+      "address": "0009cb94",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "KeyjoyWantedCodes",
+      "description": "The 28 codes Input_KeyjoyAxisKey (00051b3c) is registered against, NUL-terminated: ES1DBSIM's KeyjoyWantedCodes (0009586c).",
+      "source": "Herculan/docs/es1/simulation/input.md#the-expansions-keys"
+    },
+    {
+      "address": "0009cbb4",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "ThrottleDigitCodes",
+      "description": "The ten digits' codes, 0b and 02 to 0a, NUL-terminated, which Input_ThrottleDigitKey (00051c28) is registered against.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-expansions-keys"
+    },
+    {
+      "address": "0009cbc0",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "BufferedKeyCodes",
+      "description": "The codes 0f 0c 0d 1a 1b 4e 4a, NUL-terminated, which Input_BufferKey (00051c80) is registered against.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-expansions-keys"
     },
     {
       "address": "0009cbc8",
@@ -12857,6 +13145,15 @@
       "name": "KeyboardAxisDiagonalFlags",
       "description": "8 bytes, 1 for keypad 7, 9, 1 and 3. ES2's KeyboardAxisDiagonalFlags. ES1DBSIM's KeyboardAxisDiagonalFlags is at 0009588c.",
       "source": "Herculan/docs/es1/simulation/input.md#globals; ES1DBSIM disassembly"
+    },
+    {
+      "address": "0009cbd2",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Input_ThrottleSetting",
+      "description": "int16, 0 in the image, -256 to 256: the throttle setting Input_ThrottleDigitKey (00051c28) stores, which the input read's option 10 takes the throttle to -4 times.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-expansions-keys"
     },
     {
       "address": "0009cbd6",
@@ -14024,7 +14321,7 @@
       "type": "data",
       "confidence": "high",
       "name": "Input_KeyBuffer",
-      "description": "The buffered keys, an int16 each, Input_KeyBufferCount (0009cb38) of them, in the 0x200 bytes below PlayerInputBlock (000b91a0): the input read (00051f84) fills it from the tape's frame in playback, masks each with SimCommandMask (0009cb40), hands each to 00060108 and appends them to the frame it records. The base game has none.",
+      "description": "The buffered keys, an int16 each, Input_KeyBufferCount (0009cb38) of them, in the 0x200 bytes below PlayerInputBlock (000b91a0): the input read (Input_ReadPlayerInput (00051f84)) fills it from the tape's frame in playback, masks each with SimCommandMask (0009cb40), hands each to 00060108 and appends them to the frame it records. The base game has none.",
       "source": "Herculan/docs/es1/simulation/input.md#the-expansions-tapes; ES1XDBSIM decompile at 00051f84"
     },
     {
@@ -14033,7 +14330,7 @@
       "type": "data",
       "confidence": "high",
       "name": "PlayerInputBlock",
-      "description": "The 0x31-byte input block the input read (00051f84) fills and returns: ES1DBSIM's PlayerInputBlock (000b17ac) with six more button bytes at +0x2b to +0x30, which the tape's second button word records.",
+      "description": "The 0x31-byte input block the input read (Input_ReadPlayerInput (00051f84)) fills and returns: ES1DBSIM's PlayerInputBlock (000b17ac) with six more button bytes at +0x2b to +0x30, which the tape's second button word records.",
       "source": "Herculan/docs/es1/simulation/input.md#the-expansions-tapes; ES1XDBSIM decompile at 00051f84"
     },
     {
@@ -14044,6 +14341,24 @@
       "name": "Input_CursorPos",
       "description": "The point Input_GetCursorPos (000531c4) returns, which Cockpit_PickEdgeCursor (000313a4) reads while the dword TapePlayback (000bd5da) is set. ES2's Input_CursorPos. ES1DBSIM's Input_CursorPos is at 000b17d8.",
       "source": "Herculan/docs/es1/simulation/cockpit-panel.md#callees-of-other-modules"
+    },
+    {
+      "address": "000b923c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Input_LiveBlockPtr",
+      "description": "dword: Input_PollDeviceBlock's answer, the live block.",
+      "source": "Herculan/docs/es1/simulation/input.md#setting-up--input_buildsourcetable-0004c95c"
+    },
+    {
+      "address": "000b9240",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Input_KeyHeld",
+      "description": "14 bytes: the axis keys held, ES1DBSIM's Input_KeyHeld (000b1844); the release-pending bytes are at 000b9250 and the seen bytes at 000b9260.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-expansions-keys"
     },
     {
       "address": "000b9270",
@@ -14141,7 +14456,7 @@
       "type": "data",
       "confidence": "high",
       "name": "TapePlayback",
-      "description": "int16: 1 while a tape plays (-p, -D); the input read (00051f84) reads the tape while it is set and clears it at the tape's end. ES1DBSIM's TapePlayback is at 000b5b76.",
+      "description": "int16: 1 while a tape plays (-p, -D); the input read (Input_ReadPlayerInput (00051f84)) reads the tape while it is set and clears it at the tape's end. ES1DBSIM's TapePlayback is at 000b5b76.",
       "source": "Herculan/docs/es1/simulation/input.md#the-expansions-tapes; ES1XDBSIM decompile at 00051f84"
     },
     {
@@ -14150,7 +14465,7 @@
       "type": "data",
       "confidence": "high",
       "name": "TapeRecording",
-      "description": "int16: 1 after -r packed the tape; the input read (00051f84) appends a frame on each call while it is set. ES1DBSIM's TapeRecording is at 000b5b78.",
+      "description": "int16: 1 after -r packed the tape; the input read (Input_ReadPlayerInput (00051f84)) appends a frame on each call while it is set. ES1DBSIM's TapeRecording is at 000b5b78.",
       "source": "Herculan/docs/es1/simulation/input.md#the-expansions-tapes; ES1XDBSIM decompile at 00051f84"
     },
     {
@@ -14177,7 +14492,7 @@
       "type": "data",
       "confidence": "high",
       "name": "TapeFile",
-      "description": "FILE *: the tape -p or -D opens for reading, which the input read (00051f84) closes at the tape's end without clearing it. ES1DBSIM's TapeFile is at 000b5b82.",
+      "description": "FILE *: the tape -p or -D opens for reading, which the input read (Input_ReadPlayerInput (00051f84)) closes at the tape's end without clearing it. ES1DBSIM's TapeFile is at 000b5b82.",
       "source": "Herculan/docs/es1/simulation/input.md#the-expansions-tapes; ES1XDBSIM decompile at 00051f84"
     },
     {
@@ -14197,6 +14512,15 @@
       "name": "ViewObjectPtr",
       "description": "ES1DBSIM's ViewObjectPtr (000b5b8a), the main camera, 4 bytes after LocalPlayerMech (000bd5ea) as in the base game. Meteor_Tick (00007cd0) passes it as the point of Sound_PlayAt, and a TSContext holds its position at +0, so both pod sounds play at the camera, as in ES2.",
       "source": "ES1XDBSIM disassembly at 00007e6c and 00007ea3; docs/es1/formats/compiler.md#object-layout"
+    },
+    {
+      "address": "000bd608",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "g_CenterTurretMode",
+      "description": "ES1DBSIM's g_CenterTurretMode (000b5ba4): the turret centers instead of following the twist and pitch. The input read sets it for the VIRTUAL PILOT PRO's button 3.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-expansions-read"
     },
     {
       "address": "000bd61c",
@@ -14222,7 +14546,7 @@
       "type": "data",
       "confidence": "high",
       "name": "DemoAbort",
-      "description": "int16: ends Sim_Main's loop. The input read (00051f84) sets it for a live command under DemoMode (000bd634), and at the tape's end or Ctrl+E (0x412) only under DemoMode, where ES1DBSIM's DemoAbort (000b5bd2) is set then whatever DemoMode holds.",
+      "description": "int16: ends Sim_Main's loop. The input read (Input_ReadPlayerInput (00051f84)) sets it for a live command under DemoMode (000bd634), and at the tape's end or Ctrl+E (0x412) only under DemoMode, where ES1DBSIM's DemoAbort (000b5bd2) is set then whatever DemoMode holds.",
       "source": "Herculan/docs/es1/simulation/input.md#the-expansions-tapes; ES1XDBSIM decompile at 00051f84"
     },
     {
@@ -15070,6 +15394,24 @@
       "name": "Input_DeviceEnabled",
       "description": "Bytes by input device kind: 1 while that kind's device is enabled. InputDevice_Enable (0004ffac) sets one, InputDevice_Register (0004fea0), InputDevice_Disable (00050090) and the keyboard's and the mouse's destructors clear it. ES1DBSIM's Input_DeviceEnabled is at 000bd600.",
       "source": "Herculan/docs/es1/simulation/input.md#the-input-devices"
+    },
+    {
+      "address": "000c51f8",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Input_ButtonLatch",
+      "description": "4 bytes: the press-once latches of buttons 0-3, which Input_LatchButton (0005317c) sets and the input read drops.",
+      "source": "Herculan/docs/es1/simulation/input.md#small-functions"
+    },
+    {
+      "address": "000c51fc",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Input_ButtonLatchState",
+      "description": "4 bytes: the state each latch of Input_ButtonLatch (000c51f8) was set with.",
+      "source": "Herculan/docs/es1/simulation/input.md#small-functions"
     },
     {
       "address": "000c5200",

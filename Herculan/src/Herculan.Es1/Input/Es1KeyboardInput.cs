@@ -23,10 +23,11 @@ public sealed class Es1KeyboardInput {
 	/// the axis keys first.
 	/// </summary>
 	/// <param name="biosShiftFlags">The host's lock and shift state, <see cref="Es1HostKeyboard.ReadBiosShiftFlags"/>.</param>
-	public Es1KeyboardInput(byte biosShiftFlags) {
+	/// <param name="build">The simulator the install runs, the base game's when null.</param>
+	public Es1KeyboardInput(byte biosShiftFlags, Install.Es1Build? build = null) {
 		Keyboard = new Es1Keyboard(biosShiftFlags);
 		Keyboard.AddSubscriberCodes(Keyboard.QueueSubscriber, KeyQueueWantedCodes);
-		AxisKeys = new Es1AxisKeys(Keyboard);
+		AxisKeys = new Es1AxisKeys(Keyboard, build?.IsExpansion == true);
 		AxisKeys.SetEnabled(true);
 	}
 

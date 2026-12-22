@@ -65,6 +65,8 @@ public sealed class Es1Simulation {
 		Input = input;
 		input.PlayerThrottle = () => localPlayer.Throttle;
 		input.Clock = globals.Clock;
+		input.RunBufferedKey = RunBufferedKey;
+		input.CenterTurret = () => globals.CenterTurretMode = true;
 		// The electro-optical hold's two globals, which the player's weapon manager reads and writes.
 		if (localPlayer.Mounts != null) {
 			localPlayer.Mounts.ChainHold = input.Controls;
@@ -279,14 +281,24 @@ public sealed class Es1Simulation {
 		(uint)status < (uint)EndingAnswers.Length && answer == EndingAnswers[status];
 
 	/// <summary>
-	/// <c>Sim_DispatchCommand</c>(<paramref name="block"/>): the command word to the cockpit, then the window keys, then
+	/// A key the expansion's input read buffered, through <see cref="DispatchCommand"/> with its answer dropped. None of the
+	/// seven keys the read buffers raises a panel.
+	/// </summary>
+	/// <param name="code">The key's code, masked.</param>
+	/// <exception cref="InvalidOperationException">The key raised a panel, which only a tape's own could.</exception>
+	private void RunBufferedKey(ushort code) {
+		foreach (var _ in DispatchCommand(code, new StrongBox<short>())) {
+			throw new InvalidOperationException($"The buffered key {code:x4} raised a panel.");
+		}
+	}
+
+	/// <summary>
+	/// <c>Sim_DispatchCommand</c>: the command word <paramref name="code"/> to the cockpit, then the window keys, then
 	/// the fifteen cases at <c>00097180</c>, and any other code to <see cref="Viewed"/>'s <c>Mech_HandleCommand</c>,
 	/// whose answer it gives in <paramref name="answer"/>. A case answers 1 plus its panel's term, so 2 ends the mission.
 	/// A panel's case, the cockpit's <c>F11</c> among them, yields a wait at each pass of the panel's loop.
 	/// </summary>
-	internal IEnumerable<Es1Wait> DispatchCommand(Es1PlayerInputBlock block, StrongBox<short> answer) {
-		ushort code = block.CommandWord;
-
+	internal IEnumerable<Es1Wait> DispatchCommand(ushort code, StrongBox<short> answer) {
 		// With no cockpit loaded retail would read through a null CockpitViewInstance; here the cockpit takes nothing.
 		var cockpitTook = new StrongBox<short>();
 		if (Cockpit is { } cockpit) {
@@ -436,7 +448,7 @@ public sealed class Es1Simulation {
 	/// </summary>
 	internal IEnumerable<Es1Wait> PollPlayerInput(Es1PlayerInputBlock block, StrongBox<bool> ended) {
 		var answer = new StrongBox<short>();
-		foreach (var wait in DispatchCommand(block, answer)) {
+		foreach (var wait in DispatchCommand(block.CommandWord, answer)) {
 			yield return wait;
 		}
 

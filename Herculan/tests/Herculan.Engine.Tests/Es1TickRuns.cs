@@ -21,7 +21,7 @@ internal static class Es1TickRuns {
 	/// <summary><c>Sim_DispatchCommand</c> run through; its answer.</summary>
 	public static short Dispatch(this Es1Simulation simulation, Es1PlayerInputBlock block) {
 		var answer = new StrongBox<short>();
-		RunThrough(simulation.DispatchCommand(block, answer));
+		RunThrough(simulation.DispatchCommand(block.CommandWord, answer));
 		return answer.Value;
 	}
 

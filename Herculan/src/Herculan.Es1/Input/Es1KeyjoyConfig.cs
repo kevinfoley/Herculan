@@ -6,7 +6,8 @@ namespace Herculan.Es1.Input;
 /// <summary>
 /// <c>Keyjoy_LoadConfig</c> (<c>ES1DBSIM 0004d918</c>): the three switches of <c>data\keyjoy.cfg</c>, each set by its
 /// key reading <c>REVERSE</c> (docs/es1/simulation/input.md#keyjoycfg--keyjoy_loadconfig-0004d918; what each inverts,
-/// ES2's docs/retail/simulation/joystick-input.md#the-keyjoy-switches).
+/// ES2's docs/retail/simulation/joystick-input.md#the-keyjoy-switches). The expansion's (<c>ES1XDBSIM 00053218</c>) has
+/// a fourth, <see cref="PedalsReversed"/>.
 /// </summary>
 public sealed class Es1KeyjoyConfig {
 	/// <summary>The file, which <c>Config_BuildPath</c> (<c>00059300</c>) puts in <c>data\</c>, or <c>tapes\</c> while a tape plays.</summary>
@@ -15,7 +16,11 @@ public sealed class Es1KeyjoyConfig {
 	/// <summary>The words of the table at <c>00095948</c>, in its order; a word matching none is index 7, which does nothing.</summary>
 	private static readonly string[] Words = ["=", "#", "TILT", "BACKTURN", "DEFAULT", "REVERSE", "MISSILE"];
 
-	private const int ArmWord = 0, CommentWord = 1, TiltWord = 2, BackturnWord = 3, DefaultWord = 4, ReverseWord = 5, MissileWord = 6;
+	/// <summary>The expansion's table, <c>ES1XDBSIM 0009cc68</c>: the same and an eighth word.</summary>
+	private static readonly string[] ExpansionWords = [.. Words, "PEDALS"];
+
+	private const int ArmWord = 0, CommentWord = 1, TiltWord = 2, BackturnWord = 3, DefaultWord = 4, ReverseWord = 5, MissileWord = 6,
+		PedalsWord = 7;
 
 	/// <summary><c>Str_CompareNoCaseN</c>'s length, 255.</summary>
 	private const int CompareLength = 0xff;
@@ -29,18 +34,22 @@ public sealed class Es1KeyjoyConfig {
 	/// <summary><c>Keyjoy_MissileReversed</c> (<c>00095814</c>): a flown round's pitch is not negated.</summary>
 	public bool MissileReversed { get; private set; }
 
+	/// <summary>The expansion's <c>Keyjoy_PedalsReversed</c> (<c>ES1XDBSIM 0009cb34</c>): the stick's third axis is negated while option 9 is on.</summary>
+	public bool PedalsReversed { get; private set; }
+
 	/// <summary>
 	/// <c>Config_BuildPath</c>(<c>keyjoy.cfg</c>) of the install, opened in mode <c>rt</c>: <c>data\keyjoy.cfg</c>, or
-	/// with a tape's playback (<c>TapePlayback</c>) the tape's <c>tapes\keyjoy.cfg</c>; all three switches
+	/// with a tape's playback (<c>TapePlayback</c>) the tape's <c>tapes\keyjoy.cfg</c>; every switch
 	/// clear when it does not open.
 	/// </summary>
 	/// <param name="installRoot">The install folder.</param>
 	/// <param name="tapePlayback">Whether a tape is played back.</param>
-	public static Es1KeyjoyConfig Load(string installRoot, bool tapePlayback = false) {
+	/// <param name="expansion">Whether the simulator is the expansion's.</param>
+	public static Es1KeyjoyConfig Load(string installRoot, bool tapePlayback = false, bool expansion = false) {
 		string path = tapePlayback
 			? HercWorks.Core.Io.CaseInsensitivePath.Combine(installRoot, Es1TapePlayback.TapesFolder, FileName)
 			: Es1MissionFiles.DataPath(installRoot, FileName);
-		return File.Exists(path) ? Parse(File.ReadAllText(path, Encoding.Latin1)) : new Es1KeyjoyConfig();
+		return File.Exists(path) ? Parse(File.ReadAllText(path, Encoding.Latin1), expansion) : new Es1KeyjoyConfig();
 	}
 
 	/// <summary>
@@ -49,14 +58,17 @@ public sealed class Es1KeyjoyConfig {
 	/// end among it, so a <c>#</c> that ends its line takes the next one); <c>TILT</c>, <c>BACKTURN</c> and
 	/// <c>MISSILE</c> choose the key; <c>DEFAULT</c> with a value armed disarms it, and <c>REVERSE</c> with a value armed
 	/// sets the key's switch and disarms it. <c>DEFAULT</c> or <c>REVERSE</c> with no value armed, and <c>REVERSE</c>
-	/// with no key chosen, stop the read.
+	/// with no key chosen, stop the read. The expansion's <c>PEDALS</c> chooses a fourth key.
 	/// </summary>
-	public static Es1KeyjoyConfig Parse(string text) {
+	/// <param name="text">The file's text.</param>
+	/// <param name="expansion">Whether the simulator is the expansion's.</param>
+	public static Es1KeyjoyConfig Parse(string text, bool expansion = false) {
 		var config = new Es1KeyjoyConfig();
+		string[] words = expansion ? ExpansionWords : Words;
 		int position = 0, key = 0;
 		bool armed = false;
 		while (ReadWord(text, ref position) is { } word) {
-			switch (Array.FindIndex(Words, candidate => SameIgnoringCase(word, candidate))) {
+			switch (Array.FindIndex(words, candidate => SameIgnoringCase(word, candidate))) {
 				case ArmWord:
 					armed = true;
 					break;
@@ -75,6 +87,9 @@ public sealed class Es1KeyjoyConfig {
 					break;
 				case MissileWord:
 					key = 3;
+					break;
+				case PedalsWord:
+					key = 4;
 					break;
 				case DefaultWord:
 					if (!armed) {
@@ -97,6 +112,9 @@ public sealed class Es1KeyjoyConfig {
 							break;
 						case 3:
 							config.MissileReversed = true;
+							break;
+						case 4:
+							config.PedalsReversed = true;
 							break;
 						default:
 							return config;

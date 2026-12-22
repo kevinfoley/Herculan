@@ -12,15 +12,20 @@ public sealed class Es1ControlsState {
 	/// <summary>
 	/// Options 8's and 10's handlers registered with the preferences, as <c>Prefs_Init</c> registers them,
 	/// and run with the options as loaded, as <c>Prefs_Load</c> runs them: <see cref="SetStickMode"/> and
-	/// <see cref="SetThrottleLeverMode"/>.
+	/// <see cref="SetThrottleLeverMode"/>. The expansion's handler of option 10 (<c>ES1XDBSIM 0004fb50</c>) does
+	/// nothing, so there <see cref="ThrottleLeverMode"/> stays 0 and the throttle has both directions
+	/// (docs/es1/simulation/input.md#the-expansions-read).
 	/// </summary>
 	/// <param name="preferences">The options.</param>
-	public Es1ControlsState(Es1Preferences preferences) {
+	/// <param name="build">The simulator the install runs, the base game's when null.</param>
+	public Es1ControlsState(Es1Preferences preferences, Install.Es1Build? build = null) {
 		_preferences = preferences;
 		preferences.SetHandler(Es1Preferences.StickModeOption, SetStickMode);
-		preferences.SetHandler(Es1Preferences.ThrottleKeysOption, SetThrottleLeverMode);
 		SetStickMode(preferences.StickMode);
-		SetThrottleLeverMode(preferences[Es1Preferences.ThrottleKeysOption]);
+		if (build?.IsExpansion != true) {
+			preferences.SetHandler(Es1Preferences.ThrottleKeysOption, SetThrottleLeverMode);
+			SetThrottleLeverMode(preferences[Es1Preferences.ThrottleKeysOption]);
+		}
 	}
 
 	/// <summary>

@@ -206,9 +206,34 @@ The expansion's input read (`ES1XDBSIM 00051f84`) plays and records [its longer 
 - **The end**, which any of the three reads coming up short raises, sets `DemoAbort` only under `DemoMode`. So a tape played with `-p` leaves the mission running when it ends, with the player at the controls, as ES2's does, and one played with `-D` ends it.
 - **Recording** asserts on `appinput.cpp` line `0x300` when the tape does not open.
 
+### The expansion's keys
+
+The expansion's `SimInput_SetEnabled` (`ES1XDBSIM 000530b8`) registers three subscribers each time it turns the keys on, in this order, so the last is offered a key first, and answers for the last:
+
+- **`Input_KeyjoyAxisKey` (`ES1XDBSIM 00051b3c`)** against the same 28 codes. It is the base game's without its test of option 10, so `Ctrl+I` and `Ctrl+M` are the axis keys `I` and `M`.
+- **`Input_ThrottleDigitKey` (`ES1XDBSIM 00051c28`)** against the digits, `0b` and `02`–`0a` (`0009cbb4`). A digit with `Ctrl` and without `Alt` stores the throttle setting `Input_ThrottleSetting` (`0009cbd2`, `int16`) and is claimed; any other passes on. `Ctrl+1` to `Ctrl+4` store −256, −192, −128 and −64, `Ctrl+5` and `Ctrl+6` 0, and `Ctrl+7` to `Ctrl+0` 64, 128, 192 and 256. It tests neither option 10 nor `SimInput_Enabled`, so the setting is kept with option 10 off too, and `Ctrl+1` never reaches the command queue.
+- **`Input_BufferKey` (`ES1XDBSIM 00051c80`)** against `Tab`, `-`, `=`, `[`, `]`, keypad `+` and keypad `-` (`0f 0c 0d 1a 1b 4e 4a`, `0009cbc0`). While no panel is up (`AlertPanel_NoneOpen`, `0009cb3c`) it appends the code to `Input_KeyBuffer` (`000b8fa0`), counts it in `Input_KeyBufferCount` (`0009cb38`) and claims it; otherwise it passes it on to the queue. It does not test the count against the buffer's 256 words, below which the input block lies.
+
+So those seven keys run as commands on the read after they are pressed, all of them, where the queue gives up one word a tick: a held `]` steps at the keyboard's rate and does not hold other commands back.
+
+### The expansion's read
+
+`Input_ReadPlayerInput` (`ES1XDBSIM 00051f84`) against [the base game's steps](#reading-the-players-input--input_readplayerinput-0004cb14); option 7 is `000c510d`, 9 `000c510f` and 10 `000c5110`:
+
+- **At entry**, with option 7 at 6 (`VIRTUAL PILOT PRO`) the stick mode the read works in is 1 whatever `Input_StickMode` holds, until step 4's toggle.
+- **Before step 4** it runs [the buffered keys](#the-expansions-tapes).
+- **Step 6** ends with a further switch: with option 9 on and `Pedals` reversed in [`keyjoy.cfg`](#keyjoycfg--keyjoy_loadconfig-0004d918), the stick's third axis is negated.
+- **Step 7, option 10.** No configuration holds the stick's throttle axis back while option 10 is on, since step 9 replaces the throttle. Configurations 1, 3, 4 and 5 outside mode 2 take the pitch from the stick's Y while option 10 is on, no round is flown and Y is not 0.
+- **Step 7, configuration 6**, the same in every mode: steering from stick X or kb; throttle from the fourth axis or kb; twist from the third axis with option 9, or kb; pitch from stick Y, with no keyboard source; buttons 0–3 from the stick or kb.
+- **Step 7, the six further buttons** `+0x2b`–`+0x30` come from the live block's `+0x29`–`+0x2e` ([the stick](joystick.md#the-expansions-stick)).
+- **Step 9 with option 10 on**, the camera not driven and no round flown: the throttle axis is what takes the player's throttle (`LocalPlayerMech`'s `+0x226`) to −4 times `Input_ThrottleSetting`, so `Ctrl+1` is full ahead and `Ctrl+0` full reverse. With *d* = −256 × throttle − 1024 × setting and *band* = 256 × `Math_Q8Multiply`(`0x80`, `0x91`), which rounds to `0x49`, the axis is −128 for *d* ≥ *band*, 128 for *d* ≤ −*band* and otherwise −*d* / `0x91`, `0x91` being the rate the throttle moves at ([the throttle](mech-locomotion.md#the-throttle--mech_applythrottleinput-00011afc)).
+- **Step 9 with option 10 off and option 7 at 6**, under the same two conditions: the same with the throttle axis itself as the setting, `0x100` in place of `0x80` and ±256 as the limits, so the stick's lever is a position. Then button 1, when set, is cleared and sets button 0, the trigger; button 3, when set, is cleared and sets `g_CenterTurretMode` (`000bd608`); `+0x2b` adds 16 to the pitch, or else `+0x2c` takes 16 from it; and `+0x2d` adds 16 to the twist, or else `+0x2e` takes 16 from it.
+
+A recording holds the axes and buttons as step 7 left them, and a playback runs step 9 on them with the options as they stand.
+
 ## `keyjoy.cfg` — `Keyjoy_LoadConfig` (`0004d918`)
 
-Opens `Config_BuildPath`(`keyjoy.cfg`) in mode `rt`, so `tapes\keyjoy.cfg` during playback, and reads it a word at a time (`fscanf` `" %s"`), comparing each with `Str_CompareNoCaseN` against the seven words of `0009591c`–`0009593e`: `=` arms a value; `#` skips the rest of the line (`" %[^\n]"`); `TILT`, `BACKTURN` and `MISSILE` choose the key; `DEFAULT` with a value armed disarms it, and `REVERSE` with a value armed sets the key's flag, `Keyjoy_TiltReversed` (`0009580c`), `Keyjoy_BackturnReversed` (`00095810`) or `Keyjoy_MissileReversed` (`00095814`). `DEFAULT` or `REVERSE` with no value armed, or `REVERSE` with no key, stops the read. ES2's reads four keys, `Rudder` among them, through `GetPrivateProfileStringA` from `data\` ([the keyjoy switches](../../retail/simulation/joystick-input.md#the-keyjoy-switches)).
+Opens `Config_BuildPath`(`keyjoy.cfg`) in mode `rt`, so `tapes\keyjoy.cfg` during playback, and reads it a word at a time (`fscanf` `" %s"`), comparing each with `Str_CompareNoCaseN` against the seven words of `0009591c`–`0009593e`: `=` arms a value; `#` skips the rest of the line (`" %[^\n]"`); `TILT`, `BACKTURN` and `MISSILE` choose the key; `DEFAULT` with a value armed disarms it, and `REVERSE` with a value armed sets the key's flag, `Keyjoy_TiltReversed` (`0009580c`), `Keyjoy_BackturnReversed` (`00095810`) or `Keyjoy_MissileReversed` (`00095814`). `DEFAULT` or `REVERSE` with no value armed, or `REVERSE` with no key, stops the read. ES2's reads four keys, `Rudder` among them, through `GetPrivateProfileStringA` from `data\` ([the keyjoy switches](../../retail/simulation/joystick-input.md#the-keyjoy-switches)). The expansion's (`ES1XDBSIM 00053218`) has an eighth word, `PEDALS` (`0009cc5e`), a fourth key whose flag is `Keyjoy_PedalsReversed` (`0009cb34`); to the base game's it is a word it skips, so a `= REVERSE` after it goes to the key before.
 
 ## The mouse driver
 
@@ -322,8 +347,7 @@ Ghidra's thunks `0004b2a2`, `0004c3cb`, `0004c455`, `0004c4a9` and `0006c6aa` ar
 
 ## Open
 
-- **Unported:** what fills the expansion's key buffer in live play, and the command handler's run of the buffered keys, a tape's included ([the expansion's tapes](#the-expansions-tapes)).
-- **Unported:** the expansion's stick configuration 6, `VIRTUAL PILOT PRO`, in the input read, and what the read and the poll do with the input block's `+0x2b`–`+0x30`, which [that stick](joystick.md#the-expansions-stick) fills.
+- **Unported:** what the expansion's poll does with the input block's `+0x2f` and `+0x30`, which [the `VIRTUAL PILOT PRO`](joystick.md#the-expansions-stick) fills.
 - **Open:** `es2_xref.py` finds no call to `Keyboard_PostCode`, `Keyboard_RemoveSubscriber`, `Keyboard_RemoveSubscriberCodes`, `Keyboard_SetTranslateTable` or `KeyboardInputDevice_SetMode`, and one read of `00095894` (`SimInput_SetEnabled`'s) with no write.
 - **Open:** the keyboard's repeat delay and rate in ES1: the disassembly's one `INT 16h` is function 2, and a grep of it finds no `OUT` to port `0x60`, so the simulator is not seen setting them. A retail check: hold `]` and time the shield-balance gauge's steps, one a repeat ([the cockpit](mech.md#the-cockpit)).
 - **Open:** a retail check of the gunsight drag, which ES2's never arms because its mouse record clears `+0x0b` before the pointer moves ([the gunsight drag](../../retail/simulation/gunsight-drag.md)). ES1's `+0xb` is the right mouse button, held from one mouse event to the next ([the live block](#the-live-block--input_polldeviceblock-0004c2d0)), so the drag arms while it is held over the gunsight: hold the right button over the gunsight and drag; the turret follows.
