@@ -353,7 +353,7 @@ public static class Es1MissionHost {
 		world.Globals.DemoMode = tape?.DemoMode == true;
 		var sound = world.Globals.Sound;
 		sound.Init(devices, preferences.LowMemory, world.Globals.VoiceLines, content.Read, audio, world.Globals.Clock,
-			volumes: AudioVolumes.Current);
+			volumes: AudioVolumes.Current, language: content.Language);
 		world.Globals.VoiceLines.MissionInit(world.Globals.Clock);
 		if (sound.Manager == null) {
 			for (int option = Es1Preferences.MusicOption; option <= Es1Preferences.RadioOption; option++) {

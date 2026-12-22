@@ -74,7 +74,7 @@ The arrays lie in registration order from `000bd228` to `000bd4f3`, except group
 | Caller | Table |
 |---|---|
 | `ColorSchemePanels_LoadAll` (`0002e3fc`) | `strings0` |
-| `SystemMessages_Index` (`000328c8`) | `system`, or `pilot` and the pilot's digit |
+| `SystemMessages_Index` (`000328c8`) | `system`, `commandr`, or `pilot` and the pilot's digit |
 | `StatusAlertPanel_Ctor` (`0004b578`) | `gnl_alrt` |
 | `PreferencesPanel_Ctor` (`0004bd9c`) | `prf_alrt` |
 | `0004ce20`, which pairs with no base function | `ctl_alrt` |
@@ -83,6 +83,21 @@ The arrays lie in registration order from `000bd228` to `000bd4f3`, except group
 | `SoundCatalog_Load` (`00053c34`) | `sounds` |
 
 So the simulator reads 11 of the 12 tables `SIMLANG.VOL` holds under each of `stf\` and `stg\`: `CAL_ALRT`, `CTL_ALRT`, `GNL_ALRT`, `OBJ_ALRT`, `PRF_ALRT`, `PILOT1`, `PILOT2`, `PILOT4`, `SOUNDS`, `STRINGS0` and `SYSTEM`. The twelfth, `MAPLABEL`, is the shell's ([the expansion's languages](bst-battle-sets.md#the-expansions-languages)). The simulator opens one table through `ResourcePath_BuildFolderName` (`00068210`) still, `str\pilots.str` (`00061095`), which is English in every language. The squadmates' voices take the language from the same byte ([which files](sound-samples.md#which-files)).
+
+### What the French and German tables lack
+
+**`SIMLANG.VOL`'s tables are the base game's translated, so in French and German the simulator finds none of what the expansion's English tables add.** Each table the simulator reads has as many groups and entries in `stf\` and `stg\` as in English but for these, the same in both languages:
+
+| Table | English | French and German | Missing, and what reads it |
+|---|---|---|---|
+| `SOUNDS` | 49 named rows | 47 | row 47, `podin2`, and row 48, `podland`, the drop pod's fall and landing ([the drop pod's sounds](../simulation/sound-catalog.md#the-expansions-french-and-german-sounds)) |
+| `GNL_ALRT` | 20 titles, 40 captions, 80 lines | 19, 38, 76 | status `0x13`'s, the target neither found nor protected ([the expansion's panels](../simulation/status-and-objectives-panels.md#the-expansions-panels)) |
+| `STRINGS0` group 20 | 11 structure type names | 9 | `BUNKER` and `LANDING CRAFT`, whose pointers stay 0, the image's value, so the status screen's paint takes the name from a null pointer |
+| `COMMANDR` | 8 lines, `str\` alone | no file | the lines of a squadmate who leads its group |
+
+No English table stands in for any of them. The missing `COMMANDR` does no harm: `VolRStream_CtorFromPath` leaves a stream whose status is not 0, from which `VolRStream_Read` reads nothing, so `CommandStringTable` keeps the length 0 and `StringTable_ReadNext` answers 0 at once, and the command index stays empty.
+
+The attribute bytes of `STRINGS0`'s group 0, the place of each squad order's red letter in its text, follow the translated text.
 
 ## Functions
 

@@ -3,6 +3,7 @@ using HercWorks.Core.Io;
 using HercWorks.Core.Io.Read;
 using HercWorks.Core.Io.Transform.Common;
 using Herculan.Engine.Audio;
+using Herculan.Engine.Content;
 using Herculan.Engine.Numerics;
 using Herculan.Engine.Settings;
 using Herculan.Es1.Settings;
@@ -199,9 +200,11 @@ public sealed class Es1Sound {
 	/// <param name="timer">The simulator's PC timer, which the manager's drivers put the songs' tick on.</param>
 	/// <param name="fmChip">The chip the FM driver writes to; none makes one (<see cref="Midi.Es1MidiDrivers.FmChip"/>).</param>
 	/// <param name="volumes">The player's volumes the driver lays over its voices (<see cref="Es1DigitalDriver.Volumes"/>); none for full volume.</param>
+	/// <param name="language">The simulator's language, whose catalog and voices are read; English on a base install.</param>
 	public void Init(Es1SoundDevices devices, bool lowMemory, Es1VoiceLines voiceLines, Func<string, string, byte[]?> read,
-			IAudioBackend backend, Es1SimClock timer, Engine.Audio.Opl.IOplChip? fmChip = null, AudioVolumes? volumes = null) {
-		voiceLines.InitSlots(lowMemory, this);
+			IAudioBackend backend, Es1SimClock timer, Engine.Audio.Opl.IOplChip? fmChip = null, AudioVolumes? volumes = null,
+			GameLanguage language = GameLanguage.English) {
+		voiceLines.InitSlots(lowMemory, this, language);
 		if (devices.DigitalDevice != 0) {
 			var manager = new Es1SoundManager(read, new Es1DigitalDriver(backend, volumes), fmChip, timer) { Devices = devices };
 			Manager = manager;
@@ -210,7 +213,7 @@ public sealed class Es1Sound {
 			manager.MayUnloadToFit = lowMemory;
 			manager.SetHearingRange(HearingRange);
 			CatalogCount = 0;
-			LoadCatalog(read, voiceLines);
+			LoadCatalog(read, voiceLines, language);
 		}
 
 		ListenerCountdown = ListenerFrames;
@@ -223,15 +226,22 @@ public sealed class Es1Sound {
 	/// (−1, −1, attribute byte 0), its volume attribute byte 1, and its sample loaded with attribute byte 2 set; then for
 	/// each voice-line slot the next index past the rows and a digital sound on it (<see cref="Es1SpeechSlot.SoundIndex"/>,
 	/// <see cref="Es1SpeechSlot.Sound"/>). Each row's offered distance (<see cref="OfferPosition"/>) is cleared with it.
+	/// The expansion's (<c>ES1XDBSIM 00053c34</c>) reads the table of its language, whose French and German files lack the
+	/// drop pod's rows 47 and 48; <see cref="Es1LanguageStrings.SoundRows"/> takes those from the English one.
 	///
 	/// <para>Engine guards: a table that does not read gives no rows, where retail reads a name through a null pointer; the
 	/// rows stop at the table's end or at <see cref="CatalogCapacity"/>, where retail reads on past the names it stored; and
 	/// a row no object is made for is passed over, where retail calls through a null object.</para>
 	/// </summary>
-	private void LoadCatalog(Func<string, string, byte[]?> read, Es1VoiceLines voiceLines) {
+	private void LoadCatalog(Func<string, string, byte[]?> read, Es1VoiceLines voiceLines, GameLanguage language) {
 		var manager = Manager!;
-		var rows = read("str", "SOUNDS.STR") is { } bytes ? new StringFileTransformer().Parse(bytes)?.Group(0) : null;
+		var rows = read(SimStrings.LanguageFolder(language), "SOUNDS.STR") is { } bytes ? new StringFileTransformer().Parse(bytes)?.Group(0) : null;
 		rows ??= [];
+		if (language != GameLanguage.English && read(SimStrings.ResourceFolder, "SOUNDS.STR") is { } englishBytes
+				&& SimStrings.Parse(englishBytes) is { } english) {
+			rows = Es1LanguageStrings.SoundRows(rows, english.Group(0));
+		}
+
 		_names = rows.Select(row => row.Text).ToArray();
 		manager.SetSampleNames(_names);
 		CatalogCount = 0;

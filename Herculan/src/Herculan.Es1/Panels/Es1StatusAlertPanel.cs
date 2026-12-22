@@ -66,7 +66,7 @@ public sealed class Es1StatusAlertPanel : Es1AlertPanel {
 		bool expansion = globals.Build.IsExpansion;
 		// str\gnl_alrt, through ResourcePath_BuildFolderName, or the expansion's Language_StringFilePath, into the base's
 		// string table; base ES1's content is English.
-		Strings = content != null ? SimStrings.Load(content, "GNL_ALRT.STR") : null;
+		Strings = content != null ? Es1LanguageStrings.Load(content, "GNL_ALRT.STR") : null;
 
 		int[] columns = ButtonColumns(status, expansion);
 		Plate = content != null

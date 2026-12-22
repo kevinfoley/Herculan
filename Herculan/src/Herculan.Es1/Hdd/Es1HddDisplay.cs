@@ -179,7 +179,7 @@ public sealed class Es1HddDisplay {
 		HighlightMode = (short)block.HighlightMode;
 		LastDark = Dropout.Dark;
 		RefreshDeadline = cockpit.Globals.Clock.Clock + RefreshCounts;
-		PilotNames = cockpit.MessageTables.Load("pilots");
+		PilotNames = resources?.Invoke(SimStrings.ResourceFolder, "PILOTS.STR") is { } names ? SimStrings.Parse(names) : null;
 		_subjects[PlayerSubject] = cockpit.Machine;
 		_subjectNames[PlayerSubject] = Text(YouGroup, 0);
 		for (int i = PlayerSubject + 1; i < TargetSubject; i++) {
@@ -290,7 +290,7 @@ public sealed class Es1HddDisplay {
 	/// <summary><c>HddStaticBank</c> (<c>000944d0</c>), a global: the frames of <c>dba\static</c>, the comm boxes' static; none when the file is missing.</summary>
 	public IReadOnlyList<DynamixBitmap>? StaticBank { get; }
 
-	/// <summary><c>HddPilotNameTable</c> (<c>000944d4</c>), a global: <c>str\pilots</c>, the pilots' names; none when the file is missing.</summary>
+	/// <summary><c>HddPilotNameTable</c> (<c>000944d4</c>), a global: <c>str\pilots</c>, the pilots' names, English in every language (docs/es1/formats/str-strings.md#the-expansions-language); none when the file is missing.</summary>
 	public StringFile? PilotNames { get; }
 
 	/// <summary>

@@ -35,8 +35,8 @@ public sealed class Es1SpeechSlot {
 	public int Cursor { get; internal set; }
 
 	/// <summary>
-	/// <c>+0x0e</c>: the voice's path, <c>simvoice\&lt;voice name&gt;.sfx</c>, which <see cref="Es1VoiceLines.LoadLine"/>
-	/// builds with a sound manager and speech on; none before.
+	/// <c>+0x0e</c>: the voice's path, the voice's name and <c>.sfx</c> in <see cref="Es1VoiceLines.VoiceFolder"/>, which
+	/// <see cref="Es1VoiceLines.LoadLine"/> builds with a sound manager and speech on; none before.
 	/// </summary>
 	public string? VoicePath { get; internal set; }
 

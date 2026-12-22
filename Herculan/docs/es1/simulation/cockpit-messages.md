@@ -82,7 +82,7 @@ It then rolls and queues as ES2's posts do: with a count byte (`+4`) of 2 or mor
 
 ### The string files
 
-**`SystemMessages_Index` (`0002f1ec`)**, (port, digit, which), loads one file from `str\` (`ResourcePath_BuildFolderName`(`str`, name)) with `StringTable_LoadFromFile` and indexes it as ES2's does ([posting](../../retail/simulation/cockpit-message-port.md#posting)):
+**`SystemMessages_Index` (`0002f1ec`)**, (port, digit, which), loads one file from `str\` (`ResourcePath_BuildFolderName`(`str`, name)) with `StringTable_LoadFromFile` and indexes it as ES2's does ([posting](../../retail/simulation/cockpit-message-port.md#posting)). The expansion's (`ES1XDBSIM 000328c8`) differs in the folder alone, `stf\` or `stg\` in French or German, which hold no `commandr` ([the expansion's language](../formats/str-strings.md#the-expansions-language)):
 
 | *which* | File | Table | Index |
 |---|---|---|---|

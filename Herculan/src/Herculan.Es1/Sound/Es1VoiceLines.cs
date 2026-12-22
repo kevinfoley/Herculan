@@ -1,4 +1,5 @@
 using HercWorks.Core.Io.Transform.Dbsim;
+using Herculan.Engine.Content;
 using Herculan.Es1.Sim;
 
 namespace Herculan.Es1.Sound;
@@ -40,6 +41,7 @@ public sealed class Es1VoiceLines {
 	private Es1SpeechSlot[] _slots = [];
 	private byte[][] _buffers = [];
 	private Es1Sound? _sound;
+	private string _voiceFolder = VoiceFolder(GameLanguage.English);
 	private readonly (uint Due, Es1SpeechSlot? Slot)[] _entries = new (uint, Es1SpeechSlot?)[QueueCapacity];
 
 	/// <summary><c>SncQueue_Order</c>: indices into the entries, −1 for a pointer never written, which is 0 in the image.</summary>
@@ -60,9 +62,12 @@ public sealed class Es1VoiceLines {
 	/// set, each built by <c>VoiceSlot_ElementCtor</c>, and <see cref="ScriptBytes"/> bytes of script for each. Retail
 	/// makes them whether or not it makes the sound manager.
 	/// </summary>
+	/// <param name="lowMemory">Whether the low-memory mode is on.</param>
 	/// <param name="sound">The sound file whose manager and speech flag the lines read.</param>
-	public void InitSlots(bool lowMemory, Es1Sound sound) {
+	/// <param name="language">The simulator's language, whose voices <see cref="LoadLine"/> names.</param>
+	public void InitSlots(bool lowMemory, Es1Sound sound, GameLanguage language = GameLanguage.English) {
 		_sound = sound;
+		_voiceFolder = VoiceFolder(language);
 		int count = lowMemory ? LowMemorySlotCount : SlotCount;
 		_slots = Enumerable.Range(0, count).Select(i => new Es1SpeechSlot(i)).ToArray();
 		_buffers = Enumerable.Range(0, count).Select(_ => new byte[ScriptBytes]).ToArray();
@@ -81,10 +86,23 @@ public sealed class Es1VoiceLines {
 	}
 
 	/// <summary>
+	/// The voices' folder, and the name of the archive that holds it: base ES1's <c>simvoice</c>, and the expansion's
+	/// <c>Voice_ArchiveName</c> (<c>ES1XDBSIM 0005f530</c>), <c>simvoice</c> with its eighth byte replaced by
+	/// <c>Sim_Language</c> unless that is <c>r</c> (docs/es1/formats/sound-samples.md#the-expansions-voices).
+	/// </summary>
+	/// <param name="language">The simulator's language; English on a base install.</param>
+	public static string VoiceFolder(GameLanguage language) => language switch {
+		GameLanguage.French => "simvoicf",
+		GameLanguage.German => "simvoicg",
+		_ => "simvoice",
+	};
+
+	/// <summary>
 	/// <c>SpeechLine_Load</c> (<c>0004e0f0</c>) (docs/es1/simulation/sound-catalog.md#voice-lines): the slot whose key is <see cref="VoiceKey"/> of the voice's name;
 	/// with none, a slot from <see cref="EvictLru"/>, none when it gives none, which takes the key and is marked taken.
 	/// On that slot, with a sound manager and <see cref="Es1Sound.SpeechEnabled"/> set, the voice's path
-	/// <c>simvoice\&lt;voice name&gt;.sfx</c> is named as the slot's index (<see cref="Es1SoundManager.SetSampleName"/>,
+	/// <c>simvoice\&lt;voice name&gt;.sfx</c>, in the expansion under its language's <see cref="VoiceFolder"/>
+	/// (<c>Voice_FilePath</c>, <c>ES1XDBSIM 0005f54c</c>), is named as the slot's index (<see cref="Es1SoundManager.SetSampleName"/>,
 	/// its answer not read) and the slot's sound loaded (<see cref="Es1SoundObject.LoadSample"/>), answering none when
 	/// that fails, with the key and the taken mark kept and no script loaded; then the script is loaded with the slot's
 	/// sound (<see cref="Load"/>). Either way the slot's last use becomes <paramref name="now"/>, the clock
@@ -108,7 +126,7 @@ public sealed class Es1VoiceLines {
 			slot.Taken = true;
 			if (_sound is { Manager: { } manager, SpeechEnabled: true }) {
 				// SoundManager_SetSampleName lower-cases the slot's own string in place.
-				slot.VoicePath = ("simvoice\\" + voiceName + ".sfx").ToLowerInvariant();
+				slot.VoicePath = (_voiceFolder + "\\" + voiceName + ".sfx").ToLowerInvariant();
 				manager.SetSampleName(slot.SoundIndex, slot.VoicePath);
 				// A slot with no sound, which retail loads through as a null object, fails here, an engine guard.
 				if (slot.Sound?.LoadSample() != true) {

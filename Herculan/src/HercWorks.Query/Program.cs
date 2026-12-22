@@ -74,7 +74,7 @@ internal static class Program {
 		                                   the chassis (default all)
 		  strings [--name <file>] [--group <n>]
 		                                   the install's STRINGS0.STR, or with --name another table of
-		                                   the simulator's str folder (PILOTS): its groups and their entry counts;
+		                                   the simulator's str folder (PILOTS), or folder\name (stf\SOUNDS): its groups and their entry counts;
 		                                   with --group, that group's entries, each with its text's
 		                                   length and its attribute bytes
 		  flag <n> [<n>...]                every record testing or writing each campaign flag named.

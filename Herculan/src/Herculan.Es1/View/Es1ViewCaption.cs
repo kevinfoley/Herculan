@@ -46,10 +46,14 @@ public sealed class Es1ViewCaption {
 	/// <summary><c>000bd3e0</c>, <c>YOU</c>, the name for the player.</summary>
 	public string YouText { get; }
 
-	/// <summary>The font and the strings from <paramref name="content"/>, or null when any is missing, so nothing is drawn.</summary>
+	/// <summary>
+	/// The font, and the strings in the content's language, from <paramref name="content"/>, or null when any is missing, so
+	/// nothing is drawn.
+	/// </summary>
+	/// <param name="content">The install's files.</param>
 	public static Es1ViewCaption? Load(GameContent content) {
 		if (HudFont.Load(content, "GREEN6X8", "dfn") is not { } font
-				|| SimStrings.LoadUntranslated(content, SimStrings.SimulatorStrings) is not { } strings
+				|| Es1LanguageStrings.Load(content) is not { } strings
 				|| strings.Text(CaptionGroup, 0) is not { } view
 				|| strings.Text(CaptionGroup, 1) is not { } control
 				|| strings.Text(CaptionGroup, 2) is not { } camera

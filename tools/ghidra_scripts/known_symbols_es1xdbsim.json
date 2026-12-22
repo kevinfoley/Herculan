@@ -4358,6 +4358,21 @@
       }
     },
     {
+      "address": "000328c8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "SystemMessages_Index",
+      "description": "(port, digit, which) in stack order: ES1DBSIM's SystemMessages_Index (0002f1ec) with the path from Language_StringFilePath (0005f4d4)(str, name), so stf\\ or stg\\ in French or German. which -1: system into SystemStringTable (000b8770), index SystemMessageIndex (000c4c38); -2: commandr into CommandStringTable (000b8760), index CommandMessageIndex (000c4bf8); a slot 0-2: first itself with which -2 when g_SquadmateMachines (000c4762)[slot] is entry 0 of its group's (+0x3f) member array +0xe, then pilot<digit> into 000b8730 + slot * 0x10, index PilotMessageIndex (000c476e) + slot * 0x183. Each entry StringTable_ReadNext (00049590) gives goes to the 9-byte slot at attribute byte 0 * 9, {text, attributes at +5} while its count byte +4 is 0, and the count goes up by 1.",
+      "source": "Herculan/docs/es1/simulation/cockpit-messages.md#the-string-files",
+      "verified": {
+        "bytes": "000328c8+303",
+        "sha1": "d0c1972ba493",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "000330dc",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -7634,7 +7649,13 @@
       "confidence": "high",
       "name": "StringTable_LoadFromFile",
       "description": "(table, path) in stack order, callee-cleaned: opens path with VolRStream_CtorFromPath, runs StringTable_Load(table, stream), destroys the stream and returns StringTable_Load's result. The code of ES1DBSIM's StringTable_LoadFromFile (00044f78), relocated operands aside.",
-      "source": "ES1XDBSIM decompile at 00049504"
+      "source": "ES1XDBSIM decompile at 00049504",
+      "verified": {
+        "bytes": "00049504+53",
+        "sha1": "b53c27a80163",
+        "scope": "body",
+        "via": "decompile"
+      }
     },
     {
       "address": "0004953c",
@@ -10100,6 +10121,36 @@
       }
     },
     {
+      "address": "00053ad8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Sound_Init",
+      "description": "ES1DBSIM's Sound_Init (0004db14), the same statements: 10 voice-line slots, or 1 in the low-memory mode, and 100 script bytes each; with a digital device, the sound manager, its drivers, memory limit and hearing distance, and SoundCatalog_Load (00053c34).",
+      "source": "Herculan/docs/es1/sound/sound-drivers.md#the-driver",
+      "verified": {
+        "bytes": "00053ad8+298",
+        "sha1": "12396e31806b",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00053c34",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "SoundCatalog_Load",
+      "description": "ES1DBSIM's SoundCatalog_Load (0004dc70) with the path from Language_StringFilePath (0005f4d4)(str, sounds), so stf\\ or stg\\ in French or German: the rows' names into SoundCatalog_Names (000b9308) and attributes into SoundCatalog_Attributes (000b93f8), the names to SoundManager_SetSampleNames (000558d4), then per row up to the first empty name SoundCatalog_Objects (000c5200)[row] = SoundManager_CreateObject (00055534)(manager, 2, attribute byte 3, row), its slots +0x28 and +0x2c, SoundObject_LoadSample (00056238) when attribute byte 2 is set, and SoundCatalog_OfferedDistance (000b94e8)[row] = 0, the count in SoundCatalog_Count (000c52f0); then per voice-line slot the next index at +0x34 and a digital sound on it at +0x36.",
+      "source": "Herculan/docs/es1/simulation/sound-catalog.md#the-expansions-french-and-german-sounds",
+      "verified": {
+        "bytes": "00053c34+365",
+        "sha1": "f0f28d89db41",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00053e48",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -10110,6 +10161,21 @@
       "verified": {
         "bytes": "00053e48+50",
         "sha1": "61da45ee2eaf",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00053e7c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Sound_PlayAt",
+      "description": "(point, id) in stack order, callee-cleaned: unless the sound manager Sound_Manager (0009cd50) is null, SoundObject_SetPosition(SoundCatalog_Objects (000c5200)[id], point), then Sound_Play(id). The code of ES1DBSIM's Sound_PlayAt (0004deb8), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 00053e7c",
+      "verified": {
+        "bytes": "00053e7c+42",
+        "sha1": "3c8d47e888e6",
         "scope": "body",
         "via": "decompile"
       }
@@ -10233,6 +10299,48 @@
         "scope": "body",
         "via": "decompile"
       }
+    },
+    {
+      "address": "00055534",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "SoundManager_CreateObject",
+      "description": "(manager, kind, priority, index) in stack order: returns 0 when index, compared as a signed int16, is above the highest name index byte +0x502, so a negative one reads before the name table, or SoundManager_FindFreeSlot (000554fc) gives 0xffff. Looks up the index's name in the table +0x508: with none, kind 2 returns 0 and any other kind goes on with no name; with one, Str_FindBoyerMoore over Str_ToLowerInPlace (00079efc)'s result for it sets the kind to 1 when it holds .hmp, then to 0 when it holds .sfx or .raw. Kind 1 builds MidiSound_Ctor (00056528)(0, slot, index, name, manager), any other DigiSound_Ctor (00056814) with the same arguments; stores the object in the slot, calls its slot +0x2c with its byte +0x31, stores the priority at +0x34 and returns it. The code of ES1DBSIM's SoundManager_CreateObject (0004f4e8), relocated operands aside.",
+      "source": "Herculan/docs/es1/sound/sound-manager.md#sound-objects"
+    },
+    {
+      "address": "000558d4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "SoundManager_SetSampleNames",
+      "description": "(manager, names): keeps the null-terminated array of name pointers at +0x508. For each name, an empty one gets size 0; any other is opened through the volume stream +0x504 and its VolRStream_GetSize stored at +0x262[i], and the function returns at once when it fails to open. Each name's data far pointer +0x38e[i] and reference count byte +0x352[i] are cleared. After the last it sets the highest name index +0x502 to the count less one. The code of ES1DBSIM's SoundManager_SetSampleNames (0004f888), relocated operands aside.",
+      "source": "Herculan/docs/es1/sound/sound-manager.md#naming-and-loading"
+    },
+    {
+      "address": "0005616c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "SoundObject_SetPosition",
+      "description": "(object, point) in stack order, callee-cleaned: sets the positional byte +0x15, copies the point's three ints to +0x25, +0x29 and +0x2d, and calls SoundObject_UpdatePlacement (00055e24)(the manager +0x11, the channel byte +8). The code of ES1DBSIM's SoundObject_SetPosition (00050120), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 0005616c",
+      "verified": {
+        "bytes": "0005616c+45",
+        "sha1": "6e96a9deb132",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00056238",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "SoundObject_LoadSample",
+      "description": "(object), callee-cleaned: brings a sound object's sample into memory. Returns 0 unless bit 1 of the flags +0xd is set, and 1 at once when bit 0 (loaded) is. When the manager's (+0x11) bytes in use +0x4f6 plus the sample's size (manager +0x262 indexed by the object's +9) would pass the limit +0x4fe, it returns 0 unless the manager's byte +0x503 is set, and otherwise unloads (SoundObject_Unload (000561b0)), one at a time until the sample fits, the loaded object among the manager's 0x3c at +0x14c whose non-zero priority byte +0x34 is highest and at least this object's own, ties going to the larger size (the manager's +0x262 at the candidate's slot, not its name index; the first wins a full tie), and for which its vtable +0x30 returns 0; it returns 0 when none qualifies. It then allocates the size, reads the sample through the manager's volume stream +0x504 (VolRStream_Open with the object's name at +0, the stream's vtable +0x1c), stores the block's far pointer in the manager's 6-byte slot +0x38e, counts a reference in the byte +0x352 (adding the size to +0x4f6 on the first and raising the high-water mark +0x4fa), sets bit 0 of +0xd and returns 1. The code of ES1DBSIM's SoundObject_LoadSample (000501ec), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 00056238"
     },
     {
       "address": "00059e24",

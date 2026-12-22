@@ -241,12 +241,17 @@ internal sealed class RetailData {
 			bases, es1Bases, mechs, flyers, strings, chassis, cockpitLayouts);
 	}
 
-	/// <summary>A string table of the simulator's <c>str</c> folder, from the archive of highest precedence that holds it, or null when none does.</summary>
+	/// <summary>A string table of the simulator's archives, from the one of highest precedence that holds it, or null when none does.</summary>
 	/// <param name="installRoot">The install.</param>
-	/// <param name="name">The table's file name; <c>.STR</c> is added when it has no extension.</param>
+	/// <param name="name">
+	/// The table's file name in the <c>str</c> folder, or <c>folder\name</c>; <c>.STR</c> is added when it has no extension.
+	/// </param>
 	public static StringFile? LoadSimStrings(string installRoot, string name) {
-		string file = Path.HasExtension(name) ? name : name + ".STR";
-		return VolumeGroup.Mount(Voln.DbsimProgram, installRoot, DiscDirectory(installRoot)).Find("STR", file) is { RawBytes: { } bytes }
+		int slash = name.LastIndexOf('\\');
+		string folder = slash < 0 ? "STR" : name[..slash];
+		string file = name[(slash + 1)..];
+		file = Path.HasExtension(file) ? file : file + ".STR";
+		return VolumeGroup.Mount(Voln.DbsimProgram, installRoot, DiscDirectory(installRoot)).Find(folder, file) is { RawBytes: { } bytes }
 			? new StringFileTransformer().Parse(bytes)
 			: null;
 	}

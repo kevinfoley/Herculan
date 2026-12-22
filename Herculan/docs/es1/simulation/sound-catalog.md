@@ -41,6 +41,16 @@ Each voice-line slot then gets `SoundManager_CreateObject`(manager, 0, 0, index)
 
 **In battle set 1 the expansion's simulator plays `BATTLE4A` to `BATTLE6B` where battle set 0 plays `BATTLE1A` to `BATTLE3B`.** The expansion's `SOUNDS.STR` (`SIMPATCH.VOL`) names the same ten songs in rows 0–9 as the base's, and `SIMPATCH.VOL` holds `hmi\battle4a.hmp` to `battle6b.hmp`. The expansion's `Sim_StartMission` (`ES1XDBSIM 00061020`), with a sound manager, right after the sound's start, calls `SoundCatalog_ShiftSongNames` (`ES1XDBSIM 0005435c`)(10, option 17 × 3), option 17 the battle set ([the expansion's options](preferences.md#the-expansions-options)). (position, delta) in stack order, it adds delta to the byte at position of each of rows 0–9's names in place, through the expansion's `SoundCatalog_Names` (`ES1XDBSIM 000b9308`), and gives each name to its row again with `SoundManager_SetSampleName` ([naming and loading](../sound/sound-manager.md#naming-and-loading)), its answer unread. Byte 10 of `hmi\battle1a.hmp` is the `1`, so battle set 1 moves each song's number up by 3.
 
+### The expansion's French and German sounds
+
+**In French and German the expansion plays its sounds at half the English volumes, and has no sound of its own for the drop pod or for rows 32 and 35.** Its `SoundCatalog_Load` (`ES1XDBSIM 00053c34`) is the base's but for the table's folder, `stf\` or `stg\` ([the expansion's language](../formats/str-strings.md#the-expansions-language)), and the two folders' `SOUNDS.STR` hold the same rows:
+
+- Every volume, attribute byte 1, is half the English table's: 50 for a song where it is 100, 49 for a laser where it is 98.
+- Rows 32 and 35 are `tur1a`, at volume 10, where the English table has `plasmcn` and `plsmahit` at 98.
+- Rows 47 and 48 have no name, so the catalog ends at 47 rows and the voice-line slots take indices 47 to 56, where in English they take 49 to 58.
+
+`Meteor_Tick` (`ES1XDBSIM 00007cd0`), the falling drop pod, plays rows `0x2f` and `0x30` with no test of the count: `Sound_PlayAt` (`ES1XDBSIM 00053e7c`) hands `SoundCatalog_Objects`' null entry to `SoundObject_SetPosition` (`ES1XDBSIM 0005616c`), which writes the position through it, at addresses `0x15` and `0x25` to `0x30`, and passes the dword at `0x11` on as the manager; `Sound_Play` then tests and calls through the same null object. What lies there is the image's own first bytes, so what follows is undefined ([Open](#open)).
+
 ## Playing a row
 
 `Sound_Play` (`0004de84`), `Sound_Stop` (`0004df70`), `Sound_IsPlaying` (`0004e05c`) and `Sound_Preload` (`0004dde0`) each take a row, their argument removed by the function, and do nothing without a sound manager, answering 0:
@@ -75,4 +85,5 @@ So the key is the voice bank and the five digits of the id and attribute byte ([
 
 ## Open
 
+- **Open:** what a player of the retail expansion in French or German sees and hears when a drop pod falls, whose two sounds are null objects ([the expansion's French and German sounds](#the-expansions-french-and-german-sounds)): to test in retail with `-F`, in a mission with drop pods, `B1_C0_0A` for one.
 - **Open:** what a voice-line slot's sound object `+0x36` holds when `Sound_Init` makes no manager ([voice lines](#voice-lines)): whether the block `__vec_new` gives comes back zeroed, and so whether `Snc_Load` clears a byte `+0x16` of a stray address.

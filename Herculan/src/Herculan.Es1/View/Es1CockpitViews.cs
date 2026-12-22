@@ -65,12 +65,13 @@ public sealed class Es1CockpitViews {
 	/// <param name="statusFlyers">The frames of <c>dba\flyers</c>; none when null.</param>
 	/// <param name="scannerRadar">The frames of <c>dba\radar</c>; none when null.</param>
 	/// <param name="statusBases">The frames of <c>dba\bases</c>; none when null.</param>
+	/// <param name="language">The simulator's language, whose message files <see cref="MessageStrings"/> reads.</param>
 	internal Es1CockpitViews(string name, Vue.Entry[] records, Es1ClipBlock[] clips, DynamixBitmap?[] canopies,
 			DynamixPalette? palette, Es1GauFile? layout = null, Es1CursorImage?[]? cursors = null, HudFont?[]? fonts = null,
 			Es1GunsightBanks? gunsightBanks = null, IReadOnlyList<DynamixBitmap>? pushButtons = null,
 			IReadOnlyList<DynamixBitmap>? throttleLights = null, Func<string, string, byte[]?>? resources = null, StringFile? simulatorStrings = null,
 			IReadOnlyList<DynamixBitmap>? statusFlyers = null, IReadOnlyList<DynamixBitmap>? scannerRadar = null,
-			IReadOnlyList<DynamixBitmap>? statusBases = null) {
+			IReadOnlyList<DynamixBitmap>? statusBases = null, GameLanguage language = GameLanguage.English) {
 		Name = name;
 		_records = records;
 		_clips = clips;
@@ -87,6 +88,7 @@ public sealed class Es1CockpitViews {
 		StatusFlyers = statusFlyers;
 		StatusBases = statusBases;
 		ScannerRadar = scannerRadar;
+		_language = language;
 	}
 
 	/// <summary>
@@ -118,18 +120,22 @@ public sealed class Es1CockpitViews {
 	public const int CpBlue = 0, CpGreen = 1, CpRed = 2, CpYellow = 3, CpOn = 4, CpPress = 5, CpOff = 6, CpBlack = 8;
 
 	/// <summary>
-	/// <c>str\&lt;name&gt;.str</c> from the untranslated folder through <see cref="Resources"/>, as
-	/// <c>SystemMessages_Index</c> loads the message boxes' files (docs/es1/simulation/cockpit-messages.md#the-string-files):
-	/// <c>system</c>, the computer's lines, <c>commandr</c> and <c>pilot&lt;v&gt;</c>; null when it is missing or does not
-	/// parse, or with no reader.
+	/// <c>str\&lt;name&gt;.str</c> through <see cref="Resources"/>, as <c>SystemMessages_Index</c> loads the message boxes'
+	/// files (docs/es1/simulation/cockpit-messages.md#the-string-files): <c>system</c>, the computer's lines,
+	/// <c>commandr</c> and <c>pilot&lt;v&gt;</c>; null when it is missing or does not parse, or with no reader. The
+	/// expansion's (<c>ES1XDBSIM 000328c8</c>) reads the folder of its language, where French and German have no
+	/// <c>commandr</c> (docs/es1/formats/str-strings.md#what-the-french-and-german-tables-lack).
 	/// </summary>
+	/// <param name="name">The file's name, without its extension.</param>
 	public StringFile? MessageStrings(string name) =>
-		Resources?.Invoke(SimStrings.ResourceFolder, name.ToUpperInvariant() + ".STR") is { } bytes ? SimStrings.Parse(bytes) : null;
+		Resources?.Invoke(SimStrings.LanguageFolder(_language), name.ToUpperInvariant() + ".STR") is { } bytes ? SimStrings.Parse(bytes) : null;
+
+	private readonly GameLanguage _language;
 
 	/// <summary>
 	/// <c>str\strings0.str</c>, the cockpit's captions and labels, which <c>ColorSchemePanels_LoadAll</c> hands
-	/// <c>SimStrings_LoadAll</c> from the untranslated folder (docs/es1/formats/str-strings.md#the-groups); null when it
-	/// is missing or does not parse.
+	/// <c>SimStrings_LoadAll</c> (docs/es1/formats/str-strings.md#the-groups), from the expansion's language's folder; null
+	/// when it is missing or does not parse.
 	/// </summary>
 	public StringFile? SimulatorStrings { get; }
 
@@ -240,8 +246,8 @@ public sealed class Es1CockpitViews {
 			: null;
 		return new Es1CockpitViews(name, records, clips, canopies, palette, loaded, cursors, fonts,
 			Es1GunsightBanks.Load(content), Es1WidgetResources.LoadFrames(content, PushButtonBankName(loaded, expansion)), lights, content.Read,
-			SimStrings.LoadUntranslated(content, SimStrings.SimulatorStrings), Es1WidgetResources.LoadFrames(content, "FLYERS"),
-			Es1WidgetResources.LoadFrames(content, "RADAR"), Es1WidgetResources.LoadFrames(content, "BASES"));
+			Es1LanguageStrings.Load(content), Es1WidgetResources.LoadFrames(content, "FLYERS"),
+			Es1WidgetResources.LoadFrames(content, "RADAR"), Es1WidgetResources.LoadFrames(content, "BASES"), content.Language);
 	}
 
 	/// <summary>The expansion's push-button banks (<c>ES1XDBSIM 00099f7c</c>), by <see cref="Es1GauClockBlock.PushButtonBank"/>.</summary>

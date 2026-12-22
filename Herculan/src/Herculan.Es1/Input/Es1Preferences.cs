@@ -223,16 +223,12 @@ public sealed class Es1Preferences {
 	}
 
 	/// <summary>
-	/// <c>vol\</c>, <c>Voice_ArchiveName</c>'s answer and <c>.vol</c>: <c>simvoice</c> with its eighth byte replaced by
-	/// <c>Sim_Language</c> unless that is <c>r</c>, so <c>vol\simvoice.vol</c>, <c>vol\simvoicf.vol</c> or
-	/// <c>vol\simvoicg.vol</c>.
+	/// <c>vol\</c>, <see cref="Sound.Es1VoiceLines.VoiceFolder"/>'s answer and <c>.vol</c>, so <c>vol\simvoice.vol</c>,
+	/// <c>vol\simvoicf.vol</c> or <c>vol\simvoicg.vol</c>.
 	/// </summary>
 	/// <param name="language">The simulator's language.</param>
-	public static string ExpansionVoiceArchivePath(GameLanguage language) => language switch {
-		GameLanguage.French => @"vol\simvoicf.vol",
-		GameLanguage.German => @"vol\simvoicg.vol",
-		_ => VoiceArchivePath,
-	};
+	public static string ExpansionVoiceArchivePath(GameLanguage language) =>
+		@"vol\" + Herculan.Es1.Sound.Es1VoiceLines.VoiceFolder(language) + ".vol";
 
 	/// <summary><c>data\prefs.cfg</c> in the install, which <see cref="SaveSelectedOptions"/> reads and writes and <see cref="ShellSave"/> writes; none saves nothing.</summary>
 	public string? FilePath { get; }
