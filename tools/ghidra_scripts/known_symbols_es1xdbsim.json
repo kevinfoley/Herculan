@@ -2465,6 +2465,21 @@
       }
     },
     {
+      "address": "0001f5e8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Route_WaypointAt",
+      "description": "(cursor, index), callee-cleaned: 0 when the cursor's waypoint group is null or the index is not below its count, otherwise the point pointer at that index. ES2's Route_WaypointAt (DBSIM 00423b0c), statement for statement. es2_xref finds 14 calls. The code of ES1DBSIM's Route_WaypointAt (0001cfb8), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/mission-groups.md#the-groups-target",
+      "verified": {
+        "bytes": "0001f5e8+57",
+        "sha1": "ef0600714e3f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0001f8f8",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -3368,6 +3383,36 @@
       }
     },
     {
+      "address": "0002e518",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Cockpit_PushCanvasContext",
+      "description": "(), returning the canvas context: ES1DBSIM's Cockpit_PushCanvasContext (0002b00c), the same statements: saves the installed render context 000c57a2 on the stack at 000b8710, its index the byte 000999fd raised first, installs the cockpit's +4 and returns it.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0002e518+47",
+        "sha1": "b7f5e1a81e05",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0002e548",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Cockpit_PopRenderContext",
+      "description": "Reinstalls the render context Cockpit_PushCanvasContext saved at CockpitContextStack (000b8710)[CockpitContextStackIndex (000999fd)] with Raster_InstallRenderContext and decrements the index byte CockpitContextStackIndex (000999fd). The code of ES1DBSIM's Cockpit_PopRenderContext (0002b03c), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 0002e548",
+      "verified": {
+        "bytes": "0002e548+26",
+        "sha1": "8f3bac4c3f40",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0002e564",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -3508,7 +3553,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Gau_EnergyMeterWidget",
-      "description": "(cockpit, record): ES1DBSIM's Gau_EnergyMeterWidget (0002cd3c), first calling Gau_EnergyMeterBlockNoOp (0003dc90)(record + 0x224); the constructor is 0003d8e4.",
+      "description": "(cockpit, record): ES1DBSIM's Gau_EnergyMeterWidget (0002cd3c), first calling Gau_EnergyMeterBlockNoOp (0003dc90)(record + 0x224); the constructor is EnergyPoolGauge_Ctor (0003d8e4).",
       "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
       "verified": {
         "bytes": "0003030c+62",
@@ -3523,7 +3568,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Gau_ShieldDisplayWidget",
-      "description": "(cockpit, record): ES1DBSIM's Gau_ShieldDisplayWidget (0002cd74), first calling Gau_ShieldBlockNoOp (0003d838)(record + 0x268); the constructor is 0003ccd8.",
+      "description": "(cockpit, record): ES1DBSIM's Gau_ShieldDisplayWidget (0002cd74), first calling Gau_ShieldBlockNoOp (0003d838)(record + 0x268); the constructor is ShieldsGauge_Ctor (0003ccd8).",
       "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
       "verified": {
         "bytes": "0003034c+62",
@@ -3605,6 +3650,21 @@
         "sha1": "86c1cfa734a4",
         "scope": "body",
         "via": "decompile"
+      }
+    },
+    {
+      "address": "000304d8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CockpitWidgets_TranslateForView",
+      "description": "(cockpit, delta): ES1DBSIM's CockpitWidgets_TranslateForView (0002ced0), the root widget's move and the canvas context's origin change skipped while the byte 000bd63c, set by -v 2, is 2; CockpitView_FlipScrollTriggers (000311cc) runs either way.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff) and disassembly",
+      "verified": {
+        "bytes": "000304d8+99",
+        "sha1": "b8df1eb44c5e",
+        "scope": "body",
+        "via": "both"
       }
     },
     {
@@ -3698,6 +3758,21 @@
       }
     },
     {
+      "address": "0003197c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Hud_WorldUnitsToMetres",
+      "description": "(units), frameless, callee-cleaned (RET 4): (units / 1000) * 6, the IDIV truncating. es2_xref finds three calls, from Hud_UpdateWaypointIndicator (00038134) and twice from the scanner's paint at 00038fb4. The code of ES1DBSIM's Hud_WorldUnitsToMetres (0002e2a0), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/cockpit-panel.md#squadmate-and-pilot-helpers",
+      "verified": {
+        "bytes": "0003197c+20",
+        "sha1": "5c6614fce72e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00031a10",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -3710,6 +3785,21 @@
         "sha1": "de01cdb71485",
         "scope": "body",
         "via": "decompile"
+      }
+    },
+    {
+      "address": "000330dc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "MessageTicker_Paint",
+      "description": "(port): ES1DBSIM's MessageTicker_Paint (0002fa00), drawing nothing unless CockpitView_RectCornerVisible (0002e720) passes the box's rect +0x43f.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "000330dc+195",
+        "sha1": "720e2cd05d07",
+        "scope": "body",
+        "via": "both"
       }
     },
     {
@@ -3818,6 +3908,36 @@
       }
     },
     {
+      "address": "00034a7c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Label_SetText_Thunk",
+      "description": "(label, text) in stack order, callee-cleaned: Label_SetText(label, text). The code of ES1DBSIM's Label_SetText_Thunk (00031280), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/cockpit-widgets.md#labels",
+      "verified": {
+        "bytes": "00034a7c+18",
+        "sha1": "f8b7c59f9b1b",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00034a90",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Label_SetTextWithHotkey",
+      "description": "(label, index, text): ES1DBSIM's Label_SetTextWithHotkey (00031294), moving the pen and drawing the hotkey's character only when index is at most the text's length, where the base game's does so for any index.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff) and disassembly",
+      "verified": {
+        "bytes": "00034a90+118",
+        "sha1": "b0fb59cbbbbe",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
       "address": "00034ba8",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -3872,6 +3992,51 @@
       "source": "ES1XDBSIM capstone disassembly"
     },
     {
+      "address": "00034fcc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "BarGraph_GetRect",
+      "description": "(bar), callee-cleaned, frameless: MOV EAX,[ESP+4] and RET 4, returning the bar, whose rect is at +0. ES2's BarGraph_GetRect (DBSIM 004390b8) returns bar + 4. es2_xref finds ten calls, one each from 0003db04 and 0003db98, the energy meter's paint and update, and four each from ThrottleSlider_PaintV (0003f988) and ThrottleSlider_FlushPaintH (0004009c). The code of ES1DBSIM's BarGraph_GetRect (00031738), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/cockpit-widgets.md#bar-graphs",
+      "verified": {
+        "bytes": "00034fcc+7",
+        "sha1": "37cf7a00a08e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000356bc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "LedBarGraph_Ctor",
+      "description": "(bar, range, rect) in stack order, callee-cleaned: allocates 0x34 bytes with Mem_New when bar is null (returning null when that fails), runs BarGraphH_Ctor (00034fd4)(bar, range, rect) and stores LEDBarGraphHVtable (0009a20e) at +0x28. It sets neither shade (+0x2c, +0x30) nor the unlit color +0x20. ES2's LedBarGraph_Ctor (DBSIM 004395c4). es2_xref finds calls from 0003c521, 0003da9e, 0004b283 and 0004c30c. The code of ES1DBSIM's LedBarGraph_Ctor (00031e28), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/cockpit-widgets.md#led-bar-graphs; es2_naming.py diff ES1DBSIM 00031e28 DBSIM 004395c4",
+      "verified": {
+        "bytes": "000356bc+50",
+        "sha1": "c0aaea7d8049",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00035a00",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "LEDBarGraphV_Ctor",
+      "description": "(bar, range, rect) in stack order, callee-cleaned: allocates 0x3c bytes with Mem_New when bar is null (returning null when that fails), runs BarGraphV_Ctor (00035340)(bar, range, rect) and stores LEDBarGraphVVtable (0009a226) at +0x28; it sets no color. ES2's LEDBarGraphV_Ctor (DBSIM 00439834). es2_xref finds one call, from 0003dacd. The code of ES1DBSIM's LEDBarGraphV_Ctor (0003216c), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/cockpit-widgets.md#led-bar-graphs; ES1DBSIM decompile at 0003216c",
+      "verified": {
+        "bytes": "00035a00+50",
+        "sha1": "721fd72dfdfd",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00036808",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -3899,6 +4064,111 @@
         "sha1": "9c128278c3a8",
         "scope": "body",
         "via": "decompile"
+      }
+    },
+    {
+      "address": "00037234",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HudRotationIndicator_Ctor",
+      "description": "(bar, rect) in stack order, callee-cleaned: allocates 0x3c bytes with Mem_New when bar is null (returning null when that fails), runs HudSlideBar_CtorBase (00037128), stores HFixRotationGaugeVtable (0009a47a) at +0x10, loads hudhslid from the folder at 0009f7b0 into HudHSlidBank (0009a444) while that is 0, and runs HudRotationIndicator_Recompute (000372a8) by its padding. ES2's HudRotationIndicator_Ctor (DBSIM 0043b438) draws from the HUD bank. es2_xref finds calls from 00037520, 00038063 and 000385ff. The code of ES1DBSIM's HudRotationIndicator_Ctor (00033968), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/cockpit-gunsight-hud.md#the-slide-bars; ES1DBSIM decompile at 00033968",
+      "verified": {
+        "bytes": "00037234+89",
+        "sha1": "67430f401dfd",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000372e0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HudRotationIndicator_Paint",
+      "description": "(bar): ES1DBSIM's HudRotationIndicator_Paint (00033a04), the same statements in the same order but for the order of a few moves.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "000372e0+195",
+        "sha1": "057a27e83f05",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00037448",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HudSlideBarV_Paint",
+      "description": "(bar): ES1DBSIM's HudSlideBarV_Paint (00033b60), the bar's y being y0 + ((value - min) & 0xffff) * height / range - 7 for every value: the disassembly adds 1 and then -8 with no test, where the base game's adds 1 only to a negative value and then -7.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff) and disassembly",
+      "verified": {
+        "bytes": "00037448+188",
+        "sha1": "6842a3cedee2",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "00037e84",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Point_DefaultCtorGunsightCopy",
+      "description": "(point), callee-cleaned: allocates 8 bytes with Mem_New when point is null and returns point as it then is. Hud_UpdateWaypointIndicator (00038134) passes it to __vec_ctor as the element constructor of its triangle's points. The code of ES1DBSIM's Point_DefaultCtorGunsightCopy (000345a0), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/cockpit-gunsight-hud.md#functions; es2_naming.py diff ES1DBSIM 000345a0 ES1DBSIM 0007ca28",
+      "verified": {
+        "bytes": "00037e84+27",
+        "sha1": "987bb2613f1a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00038040",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HudWaypointIndicator_Ctor",
+      "description": "(indicator, rect): ES1DBSIM's HudWaypointIndicator_Ctor (0003475c), then storing the marker's sizes in the eight dwords from HudWaypoint_MarkerSizes (000b88ac).",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00038040+194",
+        "sha1": "8d9865686cc0",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00038134",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Hud_UpdateWaypointIndicator",
+      "description": "(indicator): ES1DBSIM's Hud_UpdateWaypointIndicator (00034800), taking its triangle's sizes from HudWaypoint_MarkerSizes (000b88ac). With the constructor's values the marker on the tape is the base game's, and each end marker lies 2 further from the tape: with +0x49 (x0-2, y0+6), (x0-2, y0+10), (x0-4, y0+8); with +0x4a (x1+2, y0+6), (x1+4, y0+8), (x1+2, y0+10).",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff) and disassembly",
+      "verified": {
+        "bytes": "00038134+815",
+        "sha1": "35627a479bc8",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "0003883c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Gunsight_Paint",
+      "description": "(gunsight): ES1DBSIM's Gunsight_Paint (00034ec4), drawing neither the children nor the ATT label unless CockpitView_RectCornerVisible (0002e720) passes child 0's rect.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003883c+133",
+        "sha1": "8abd1a3f3bd2",
+        "scope": "body",
+        "via": "both"
       }
     },
     {
@@ -4811,6 +5081,51 @@
       "source": "ES1XDBSIM disassembly; es2_xref"
     },
     {
+      "address": "0003ccd8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ShieldsGauge_Ctor",
+      "description": "(gauge, cockpit, block): ES1DBSIM's ShieldsGauge_Ctor (00038f34), the base color stored at ShieldRingBaseEntry (000b8b0c) being the three bytes of ShieldRingColors (0009ad1e); it runs ShieldsGauge_UpdateRingPalette (0003d0f4) last.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003ccd8+585",
+        "sha1": "a3df680aed40",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003d0f4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ShieldsGauge_UpdateRingPalette",
+      "description": "(gauge): for the front reading v at +0x7e and then the rear at +0x82, builds three palette dwords, each channel Math_Q10Multiply(b, the ShieldRingColors (0009ad1e) byte), 0 when below 1, red in the low byte, then green and blue, and 1 on top. b is, for the first, 0 for v below 0x180, (v - 0x180) * 4 to 0x280 and 0x400 above; for the second, 0 for v below 0x100, (v - 0x100) * 2 to 0x300 and 0x400 above; for the third, v. Installs the six, the front's three first, with Palette_InstallRange(colors, 6, 0x50), entries 80 to 85. It has the role of ES1DBSIM's ShieldsGauge_UpdateRingPalette (00039340), whose dimming subtracts.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003d0f4+1401",
+        "sha1": "6f15fc2ec3fd",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003d6f4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ShieldsGauge_FacingCtor",
+      "description": "(facing, gauge, rect) in stack order, its arguments removed by this function: a shield button. Allocates 0x3c bytes with Mem_New (000015a4) when given none, returning 0 when that fails; runs Widget_CtorRect (00047e88) on the rect, storing CTLButtonControlVtableShieldsGaugeCopy (0009ad42) at +0x1c and 0 at the drag flag +0x19; then the mixin table 0009ad6a at +0x24, the gauge at +0x20, PanelSelectGadget's table 0009ad82 at +0x1c, 0 at +0x28 and the state +0x17 0; then ShieldsSelectGadget_PanelGadgetVtable (0009adaa) at +0x24 and ShieldsSelectGadgetVtable (0009adc2) at +0x1c. ShieldsGauge_Ctor (0003ccd8) gives it its three pictures at +0x30, +0x34 and +0x38. The code of ES1DBSIM's ShieldsGauge_FacingCtor (000396ac), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/cockpit-energy-shields.md#the-facings--shieldsgauge_facingctor-000396ac; ES1DBSIM decompile at 000396ac, against ES2's ShieldsGauge_FacingCtor",
+      "verified": {
+        "bytes": "0003d6f4+137",
+        "sha1": "d328f509b9d2",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0003d838",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -4821,6 +5136,21 @@
       "verified": {
         "bytes": "0003d838+15",
         "sha1": "0dc1cf120d3b",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003d8e4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "EnergyPoolGauge_Ctor",
+      "description": "(gauge, cockpit, block): ES1DBSIM's EnergyPoolGauge_Ctor (00039818), loading the clip file with the expansion's CockpitClipRegions_Load, whose first argument is whether the byte 000bd63c, set by -v 2, is 2.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003d8e4+533",
+        "sha1": "28af7dfcda92",
         "scope": "body",
         "via": "decompile"
       }
@@ -4871,6 +5201,66 @@
       }
     },
     {
+      "address": "0003f814",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ThrottleSlider_DrawKnobV",
+      "description": "(slider): ES1DBSIM's ThrottleSlider_DrawKnobV (0003b690), the same statements in the same order but for the order of a few moves.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003f814+371",
+        "sha1": "4e2a0fb53c22",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003f988",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ThrottleSlider_PaintV",
+      "description": "(slider): ES1DBSIM's ThrottleSlider_PaintV (0003b804), the same statements in the same order but for the order of a few moves.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003f988+623",
+        "sha1": "7bb28c17236c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003ff2c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ThrottleSlider_PaintH",
+      "description": "(slider): ES1DBSIM's ThrottleSlider_PaintH (0003bda8), the same statements in the same order but for the order of a few moves.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003ff2c+368",
+        "sha1": "529af61d77aa",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004009c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ThrottleSlider_FlushPaintH",
+      "description": "(slider): ES1DBSIM's ThrottleSlider_FlushPaintH (0003bf18), the same statements in the same order but for the order of a few moves.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004009c+625",
+        "sha1": "a6412d58fb04",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00040310",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -4911,6 +5301,21 @@
       "verified": {
         "bytes": "00047938+481",
         "sha1": "85967bf90977",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00047bd0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CockpitClock_Advance",
+      "description": "(clock): ES1DBSIM's CockpitClock_Advance (00043658), the hours running from 00 to 99, the minute after 99:59 setting all four digits to 0, where the base game's run to 24.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00047bd0+224",
+        "sha1": "850991b07723",
         "scope": "body",
         "via": "decompile"
       }
@@ -4971,6 +5376,21 @@
       "verified": {
         "bytes": "000480d8+52",
         "sha1": "9687ec036a29",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000488c8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Widget_TranslateRootForView_Thunk",
+      "description": "(dx, dy, root) in stack order, its arguments removed by this function (RET 0xc): calls Widget_TranslateRootForView (00048328)(root, the address of dx), the two words making the delta. ES2's Widget_TranslateRootForView_Thunk (DBSIM 00452bc4). es2_xref finds one call, from CockpitWidgets_TranslateForView (000304d8). The code of ES1DBSIM's Widget_TranslateRootForView_Thunk (0004433c), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/cockpit-mouse.md#the-root-widget--ctlwindow_ctor-00043cac",
+      "verified": {
+        "bytes": "000488c8+19",
+        "sha1": "864bc8a7978d",
         "scope": "body",
         "via": "decompile"
       }
@@ -5603,6 +6023,51 @@
       }
     },
     {
+      "address": "00061e84",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HudFont_MeasureString",
+      "description": "(font, text): ES1DBSIM's HudFont_MeasureString (00069d0c), the same statements: the sum of each character's glyph width.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00061e84+47",
+        "sha1": "8c2a5f154289",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00061edc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HudFont_DrawGlyph",
+      "description": "(font, c, pen): ES1DBSIM's HudFont_DrawGlyph (00069d64), first formatting c with the string 0009e80c, 'GLFont::render (Character %d is n...', into a stack buffer it does not read again; the glyph's draw and underline are the base game's.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00061edc+234",
+        "sha1": "a16328a63a23",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00061fc8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HudFont_DrawString",
+      "description": "(font, text, pen): ES1DBSIM's HudFont_DrawString (00069e38), the same statements, the render context being 000c57a2.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00061fc8+172",
+        "sha1": "5bec8c5cef34",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "000624b0",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -6038,12 +6503,27 @@
       }
     },
     {
+      "address": "0006b708",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Math_Atan2Guarded",
+      "description": "(x, y) in source order (y at [ebp+8], x at [ebp+0xc]), callee-cleaned: sets x to 1 when x and y are both 0, then returns Math_Atan2Bam(x, y), its EAX passed through. The code of ES1DBSIM's Math_Atan2Guarded (00063ca0), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/fixed-point-math.md#helpers-that-match",
+      "verified": {
+        "bytes": "0006b708+39",
+        "sha1": "f0fdd9d14067",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0006b730",
       "binary": "ES1XDBSIM",
       "type": "function",
       "confidence": "high",
       "name": "Math_HeadingToward",
-      "description": "(from, to): FUN_0006b708(to.y - from.y, to.x - from.x) - 0x4000, the ground bearing from one point to the other less a quarter turn, as ES1DBSIM's Math_HeadingToward (00063cc8).",
+      "description": "(from, to): Math_Atan2Guarded(to.y - from.y, to.x - from.x) - 0x4000, the ground bearing from one point to the other less a quarter turn, as ES1DBSIM's Math_HeadingToward (00063cc8).",
       "source": "ES1XDBSIM decompile at 0006b730",
       "verified": {
         "bytes": "0006b730+38",
@@ -6191,6 +6671,21 @@
         "sha1": "80255b89bc15",
         "scope": "body",
         "via": "both"
+      }
+    },
+    {
+      "address": "0006c120",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Vec2_DistanceBetween",
+      "description": "(a, b) in stack order, callee-cleaned (RET 8): returns Math_FastMagnitude2D (0006ac9c)(b.x - a.x, b.y - a.y), the two int32 points' approximate distance. The code of ES1DBSIM's Vec2_DistanceBetween (000645c8), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/cockpit-gunsight-hud.md#functions; ES1DBSIM disassembly at 000645c8",
+      "verified": {
+        "bytes": "0006c120+58",
+        "sha1": "74543e34097c",
+        "scope": "body",
+        "via": "decompile"
       }
     },
     {
@@ -6501,6 +6996,36 @@
       "verified": {
         "bytes": "000729ec+1000",
         "sha1": "5839c68c1c3f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000730dc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Ttm_Open",
+      "description": "(manager, a, b, name) in stack order: returns 0xff when the count byte +4 is 0 or every handle of the table +5 holds a script; otherwise makes a script with TtmScript_Ctor (00082524)(0) in the first empty handle and loads it with TtmScript_Load (000832c4)(script, a, b, name), destroying it with TtmScript_Dtor (00082744)(script, 3), emptying the handle and returning 0xff on a nonzero result; returns the handle's index. ES1GO's Ttm_Open keeps its table in globals and passes a third argument. es2_xref finds one call, from CockpitClock_Ctor (00047938). The code of ES1DBSIM's Ttm_Open (00069848), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/cockpit-ttm-scripts.md",
+      "verified": {
+        "bytes": "000730dc+186",
+        "sha1": "2519340b222c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000738ac",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLViewport_Ctor",
+      "description": "(viewport) in stack order, callee-cleaned: allocates 0x239 bytes with Mem_New when viewport is null; stores 000a2b6a, 000a2b8e and 000a2bb6 in turn at +0, runs the inlined constructor of the rect at +0x210, copies 0x8b dwords from the viewport the GL display's (000c58f0) +0x40 points at to +4, and clears the byte +0x230 and the dwords +0x231 and +0x235. The code of ES1DBSIM's GLViewport_Ctor (00069a84), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/mfd-missile-camera.md#the-viewport-and-the-camera; ES1DBSIM decompile at 00069a84; es2_naming.py diff against DBSIM 00480b28",
+      "verified": {
+        "bytes": "000738ac+270",
+        "sha1": "6a8ff60f08fe",
         "scope": "body",
         "via": "decompile"
       }
@@ -7127,6 +7652,15 @@
       "source": "Herculan/docs/es1/simulation/cockpit-messages.md#the-ticker"
     },
     {
+      "address": "00099f40",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "EnergyMeter_ClipFileNames",
+      "description": "Name pointers, indexed by the energy block's int32 9, of the edg clip files EnergyPoolGauge_Ctor (0003d8e4) loads. ES1DBSIM's EnergyMeter_ClipFileNames is at 000932c8.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)"
+    },
+    {
       "address": "00099f7c",
       "binary": "ES1XDBSIM",
       "type": "data",
@@ -7170,6 +7704,24 @@
       "name": "LEDBarGraphVVtable",
       "description": "LEDBarGraphV's vtable, which LEDBarGraphV_Ctor (00035a00) stores at a bar's +0x28: a zero dword, then LedBarGraphV_PaintToValue (00035a34), LedBarGraphV_Repaint (00035b88) and BarGraphV_ResetToEmpty (000353a4). ES1DBSIM's LEDBarGraphVVtable is at 000934aa.",
       "source": "ES1XDBSIM disassembly at 0009a226"
+    },
+    {
+      "address": "0009a444",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "HudHSlidBank",
+      "description": "The bitmap bank hudhslid, which HudRotationIndicator_Ctor (00037234) loads while this is 0: frame 0 the track, frame 2 the bar near center and frame 1 the bar elsewhere, as HudRotationIndicator_Paint (000372e0) draws them. ES1DBSIM's HudHSlidBank is at 000936c8.",
+      "source": "ES1XDBSIM decompile at 0009a444"
+    },
+    {
+      "address": "0009a448",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "HudVSlidBank",
+      "description": "The bitmap bank hudvslid, from whose frames HudSlideBarV_Paint (00037448) draws. ES1DBSIM's HudVSlidBank is at 000936cc.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)"
     },
     {
       "address": "0009a44c",
@@ -7233,6 +7785,24 @@
       "name": "HUDRovingGunsightVtable",
       "description": "HUDRovingGunsight's vtable, which Gunsight_ClickSurface_Ctor (00037ea0) stores at +0x10: a zero dword, then Gunsight_ClickSurface_Paint (00037f88) and Gunsight_ClickSurface_Repaint (00037f44). ES1DBSIM's HUDRovingGunsightVtable is at 0009379e.",
       "source": "ES1XDBSIM disassembly at 0009a51a"
+    },
+    {
+      "address": "0009a592",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "HNavGaugeVtable",
+      "description": "The waypoint indicator's vtable, which HudWaypointIndicator_Ctor (00038040) stores at +0x10. ES1DBSIM's HNavGaugeVtable is at 00093816.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)"
+    },
+    {
+      "address": "0009a5ae",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "HudWaypoint_CaptionPrefix",
+      "description": "The four bytes Hud_UpdateWaypointIndicator (00038134) starts the waypoint caption with. ES1DBSIM's HudWaypoint_CaptionPrefix is at 00093832.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)"
     },
     {
       "address": "0009a6c6",
@@ -7358,6 +7928,33 @@
       "name": "WeaponRangeSelectGadgetVtable",
       "description": "ES1DBSIM's WeaponRangeSelectGadgetVtable (00093db6).",
       "source": "ES1XDBSIM decompile and image"
+    },
+    {
+      "address": "0009ad1e",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "ShieldRingColors",
+      "description": "Three bytes, 25, 59 and 23, red, green and blue: the shield rings' base color, which ShieldsGauge_UpdateRingPalette (0003d0f4) scales. ES1DBSIM's ShieldRingColors (00093e04) is three int32 of the same values.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)"
+    },
+    {
+      "address": "0009ad26",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "ShieldsGaugeVtable",
+      "description": "The shield display's vtable, which ShieldsGauge_Ctor (0003ccd8) stores at +0x76. ES1DBSIM's ShieldsGaugeVtable is at 00093e12.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)"
+    },
+    {
+      "address": "0009ae52",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "EnergyPoolGaugeVtable",
+      "description": "The energy meter's vtable, which EnergyPoolGauge_Ctor (0003d8e4) stores at +0x76. ES1DBSIM's EnergyPoolGaugeVtable is at 00093ed6.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)"
     },
     {
       "address": "0009aed6",
@@ -8548,6 +9145,33 @@
       "source": "Herculan/docs/es1/simulation/cockpit-messages.md#the-pilot-channel"
     },
     {
+      "address": "000b87d0",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "MessagePort_TextBuffer",
+      "description": "The ticker's line, which MessageTicker_Paint (000330dc) draws. ES1DBSIM's MessagePort_TextBuffer is at 000b0eb4.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)"
+    },
+    {
+      "address": "000b8894",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Label_Pen",
+      "description": "The labels' pen, whose x Label_SetTextWithHotkey (00034a90) moves to the hotkey's character. ES1DBSIM's Label_Pen is at 000b11bc.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)"
+    },
+    {
+      "address": "000b88ac",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "HudWaypoint_MarkerSizes",
+      "description": "Eight dwords HudWaypointIndicator_Ctor (00038040) stores, the waypoint marker's sizes for Hud_UpdateWaypointIndicator (00038134): the marker on the tape's width, 5, its height, 3; an end marker's length outward, 2, and its height, 4; the tape marker's point from the place on the tape, 0 across and 8 down; and an end marker's base from the tape's end, 2 outward and 6 down.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)"
+    },
+    {
       "address": "000b8af0",
       "binary": "ES1XDBSIM",
       "type": "data",
@@ -8599,6 +9223,33 @@
       "confidence": "low",
       "description": "int32, 6 by WeaponGauge_StaticInit (0003cc04). es2_xref finds no other reference.",
       "source": "ES1XDBSIM decompile and image"
+    },
+    {
+      "address": "000b8b0c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "ShieldRingBaseEntry",
+      "description": "The palette dword {25, 59, 23, 1} ShieldsGauge_Ctor (0003ccd8) stores from ShieldRingColors (0009ad1e). ES1DBSIM's ShieldRingBaseEntry is at 000b13ec.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)"
+    },
+    {
+      "address": "000b8b10",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "EnergyMeter_ClipContext",
+      "description": "The energy meter's render context, which EnergyPoolGauge_Ctor (0003d8e4) builds. ES1DBSIM's EnergyMeter_ClipContext is at 000b13f0.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)"
+    },
+    {
+      "address": "000b8b14",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "EnergyMeter_ClipRegions",
+      "description": "The energy meter's clip region list, an int32 count and region pointers, which EnergyPoolGauge_Ctor (0003d8e4) loads. ES1DBSIM's EnergyMeter_ClipRegions is at 000b13f4.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)"
     },
     {
       "address": "000b8d18",

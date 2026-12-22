@@ -16,6 +16,9 @@ public sealed class Es1HudWaypointIndicator : Es1HudRotationIndicator {
 	/// <summary>The errors that put the marker off the tape: <see cref="OffRight"/> from the first to <c>0x7fff</c>, <see cref="OffLeft"/> from <c>0x8000</c> to the second.</summary>
 	public const int RightFrom = 0xe39, LeftTo = 0xf1c7;
 
+	/// <summary>How far past the tape's end the expansion's marker stands for a waypoint off it, <c>ES1XDBSIM 000b88c4</c>; the base game's stands at the end.</summary>
+	public const int ExpansionEndGap = 2;
+
 	/// <summary>The marker's brush colour.</summary>
 	public const byte MarkerColor = 1;
 
@@ -60,15 +63,19 @@ public sealed class Es1HudWaypointIndicator : Es1HudRotationIndicator {
 	/// <i>x1</i> − <see cref="Es1HudSlideBar.Map"/>(bearing), (<i>x</i>, <i>y0</i> + 8), (<i>x</i> − 2, <i>y0</i> + 5),
 	/// (<i>x</i> + 2, <i>y0</i> + 5); off to the left (<i>x0</i>, <i>y0</i> + 6), (<i>x0</i>, <i>y0</i> + 10), (<i>x0</i>
 	/// − 2, <i>y0</i> + 8); off to the right (<i>x1</i>, <i>y0</i> + 6), (<i>x1</i> + 2, <i>y0</i> + 8), (<i>x1</i>,
-	/// <i>y0</i> + 10).
+	/// <i>y0</i> + 10). The expansion's two end markers stand <see cref="ExpansionEndGap"/> further out
+	/// (docs/es1/simulation/cockpit-gunsight-hud.md#the-expansions-gunsight).
 	/// </summary>
 	public (int X, int Y)[] Marker() {
+		int gap = Cockpit.Globals.Build.IsExpansion ? ExpansionEndGap : 0;
 		if (OffLeft) {
-			return [(Rect.X0, Rect.Y0 + 6), (Rect.X0, Rect.Y0 + 10), (Rect.X0 - 2, Rect.Y0 + 8)];
+			int left = Rect.X0 - gap;
+			return [(left, Rect.Y0 + 6), (left, Rect.Y0 + 10), (left - 2, Rect.Y0 + 8)];
 		}
 
 		if (OffRight) {
-			return [(Rect.X1, Rect.Y0 + 6), (Rect.X1 + 2, Rect.Y0 + 8), (Rect.X1, Rect.Y0 + 10)];
+			int right = Rect.X1 + gap;
+			return [(right, Rect.Y0 + 6), (right + 2, Rect.Y0 + 8), (right, Rect.Y0 + 10)];
 		}
 
 		int x = Rect.X1 - Map(Value);

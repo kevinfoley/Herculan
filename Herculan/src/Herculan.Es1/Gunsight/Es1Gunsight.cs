@@ -184,10 +184,11 @@ public sealed class Es1Gunsight {
 
 	/// <summary>
 	/// <c>Gunsight_Paint</c> (<c>00034ec4</c>), slot <c>+8</c>, which <c>CockpitView_InvalidateWidgets</c> runs: unless the
-	/// display is dark, each child's paint, then the <c>ATT</c> legend.
+	/// display is dark, each child's paint, then the <c>ATT</c> legend. The expansion's (<c>ES1XDBSIM 0003883c</c>) also
+	/// draws nothing unless <c>CockpitView_RectCornerVisible</c> passes child 0's rect, as the update does.
 	/// </summary>
 	public void Paint() {
-		if (Dark) {
+		if (Dark || (_cockpit.Globals.Build.IsExpansion && !_cockpit.RectCornerVisible(ClickSurface.Rect))) {
 			return;
 		}
 

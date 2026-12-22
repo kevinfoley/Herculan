@@ -1,6 +1,7 @@
 using HercWorks.Core.Data.File.Dyn;
 using HercWorks.Core.Data.File.Gau;
 using Herculan.Engine.Content;
+using Herculan.Engine.Numerics;
 using Herculan.Es1.Panels;
 using Herculan.Es1.View;
 
@@ -201,11 +202,23 @@ public sealed class Es1ShieldDisplay {
 	/// <see cref="RingBase"/> less a dimming <i>d</i>, each channel at least 0 and kept as a byte: the first
 	/// <i>d</i> 0 above 125, 125 − <i>f</i> from 25 and 50 below; the second 0 above 150, (150 − <i>f</i>) &gt;&gt; 1 from
 	/// 50 and 50 below; the third (200 − <i>f</i>) &gt;&gt; 2. The six installed from <see cref="FirstRingEntry"/>.
+	///
+	/// <para>The expansion's (<c>ES1XDBSIM 0003d0f4</c>) scales <see cref="RingBase"/> instead, each channel its
+	/// <c>Math_Q10Multiply</c> by a brightness <i>b</i>, Q10: the first 0 below <c>0x180</c>, (<i>v</i> − <c>0x180</c>)
+	/// × 4 to <c>0x280</c> and <c>0x400</c> above; the second 0 below <c>0x100</c>, (<i>v</i> − <c>0x100</c>) × 2 to
+	/// <c>0x300</c> and <c>0x400</c> above; the third <i>v</i>
+	/// (docs/es1/simulation/cockpit-energy-shields.md#the-expansions-ring-colors).</para>
 	/// </summary>
 	public void UpdateRingPalette() {
 		var entries = new uint[RingEntries];
-		Rings(State.FrontReading, entries, 0);
-		Rings(State.RearReading, entries, 3);
+		if (Cockpit.Globals.Build.IsExpansion) {
+			ExpansionRings(State.FrontReading, entries, 0);
+			ExpansionRings(State.RearReading, entries, 3);
+		} else {
+			Rings(State.FrontReading, entries, 0);
+			Rings(State.RearReading, entries, 3);
+		}
+
 		InstallPaletteRange?.Invoke(FirstRingEntry, entries);
 
 		static void Rings(int reading, uint[] entries, int at) {
@@ -215,8 +228,21 @@ public sealed class Es1ShieldDisplay {
 			entries[at + 2] = Ring((200 - f) >> 2);
 		}
 
-		static uint Ring(int d) =>
-			(uint)Channel(RingBase.R - d) | (uint)Channel(RingBase.G - d) << 8 | (uint)Channel(RingBase.B - d) << 16 | 0x01000000u;
+		static void ExpansionRings(int v, uint[] entries, int at) {
+			entries[at] = Scaled(v > 0x280 ? 0x400 : v < 0x180 ? 0 : (v - 0x180) * 4);
+			entries[at + 1] = Scaled(v > 0x300 ? 0x400 : v < 0x100 ? 0 : (v - 0x100) * 2);
+			entries[at + 2] = Scaled(v);
+		}
+
+		static uint Ring(int d) => Entry(RingBase.R - d, RingBase.G - d, RingBase.B - d);
+
+		static uint Scaled(int brightness) => Entry(
+			SimMath.Q10MultiplyRounded(brightness, (short)RingBase.R),
+			SimMath.Q10MultiplyRounded(brightness, (short)RingBase.G),
+			SimMath.Q10MultiplyRounded(brightness, (short)RingBase.B));
+
+		static uint Entry(int r, int g, int b) =>
+			(uint)Channel(r) | (uint)Channel(g) << 8 | (uint)Channel(b) << 16 | 0x01000000u;
 
 		static byte Channel(int value) => (byte)Math.Max(value, 0);
 	}

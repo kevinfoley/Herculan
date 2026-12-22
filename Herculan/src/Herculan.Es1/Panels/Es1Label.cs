@@ -111,8 +111,9 @@ public sealed class Es1Label {
 	/// <c>Label_SetTextWithHotkey</c> (<c>00031294</c>)(label, index, text)
 	/// (docs/es1/simulation/cockpit-widgets.md#labels): <see cref="SetText"/>, then character index
 	/// drawn again in <see cref="HotkeyFont"/> with the pen moved right by the width of the characters before it. For an
-	/// index at the text's length retail draws the terminating NUL, which no font has a glyph for, and past it a character
-	/// and width from two stack locals it never wrote; nothing is drawn here for either, an engine guard.
+	/// index at the text's length retail draws the terminating NUL, which no font has a glyph for, and past it the base
+	/// game draws a character and width from two stack locals it never wrote, where the expansion (<c>ES1XDBSIM
+	/// 00034a90</c>) draws nothing; nothing is drawn here for either, an engine guard.
 	/// </summary>
 	/// <param name="canvas">The surface written on.</param>
 	/// <param name="index">The hotkey character's index.</param>

@@ -188,6 +188,14 @@ ES2's (`0043d6dc`) also runs in view 4 while the view manager's byte `+0x1c` is 
 
 **`Gunsight_ShiftChildRects` (`0003518c`)**, (gunsight, delta), subtracts the delta's x from *x0* and *x1* and its y from *y0* and *y1* of the rects of children 1, 2, 3, 4 and 7, as ES2's (`0043db98`). `es2_xref.py` finds no reference to it or its padding ([Open](#open)).
 
+### The expansion's gunsight
+
+**In the expansion the triangle for a waypoint off the compass stands 2 pixels clear of the compass's end, the vertical bar sits a pixel higher while its value is negative, and a view change draws the gunsight only when its view shows it.** Addresses here are `ES1XDBSIM`'s.
+
+- **`Hud_UpdateWaypointIndicator` (`00038134`)** takes its triangle's sizes from eight dwords at `000b88ac`, which `HudWaypointIndicator_Ctor` (`00038040`) stores each time it runs. With those values the triangle on the tape is the base game's. Off to the left it is (*x0* − 2, *y0* + 6), (*x0* − 2, *y0* + 10), (*x0* − 4, *y0* + 8), and off to the right (*x1* + 2, *y0* + 6), (*x1* + 4, *y0* + 8), (*x1* + 2, *y0* + 10).
+- **`HudSlideBarV_Paint` (`00037448`)** puts the bar at *y0* + *t* − 7 with no 1 added to *t* for a negative value. `HudRotationIndicator_Paint` (`000372e0`) still adds it.
+- **`Gunsight_Paint` (`0003883c`)** draws neither the children nor the `ATT` legend unless `CockpitView_RectCornerVisible` ([the expansion's](cockpit-panel.md#the-expansions-visibility-test)) passes child 0's rect, the test the update makes in both games.
+
 ## Functions
 
 | ES1 | Address | ES2 |

@@ -182,13 +182,15 @@ public sealed class Es1HudSlideBarV : Es1HudSlideBar {
 	/// <summary>
 	/// <c>HudSlideBarV_Paint</c> (<c>00033b60</c>), in the canvas push: frame 0 at the track's point, then the bar at
 	/// (<i>x0</i>, <i>y0</i> + <i>t</i> − 7), frame 2 while the value lies strictly within ±<see cref="CentreBand"/> and
-	/// frame 1 otherwise.
+	/// frame 1 otherwise. The expansion's (<c>ES1XDBSIM 00037448</c>) leaves out the 1 a negative value adds to <i>t</i>
+	/// (docs/es1/simulation/cockpit-gunsight-hud.md#the-expansions-gunsight).
 	/// </summary>
 	public override void Paint() {
 		var canvas = Cockpit.PushCanvasContext();
 		canvas.Blit(Es1GunsightBanks.Frame(_banks.VSlid, 0), TrackPoint.X, TrackPoint.Y);
 		int frame = Value < CentreBand && Value > -CentreBand ? 2 : 1;
-		canvas.Blit(Es1GunsightBanks.Frame(_banks.VSlid, frame), Rect.X0, BarPosition(Rect.Y0) - 7);
+		int position = Cockpit.Globals.Build.IsExpansion ? Rect.Y0 + Map(Value) : BarPosition(Rect.Y0);
+		canvas.Blit(Es1GunsightBanks.Frame(_banks.VSlid, frame), Rect.X0, position - 7);
 	}
 
 	/// <summary>The travel the rect's height and the track's point (<i>x0</i>, <i>y0</i>).</summary>

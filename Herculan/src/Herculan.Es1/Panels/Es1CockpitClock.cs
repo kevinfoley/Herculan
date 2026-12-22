@@ -7,7 +7,7 @@ namespace Herculan.Es1.Panels;
 
 /// <summary>
 /// The cockpit clock, the cockpit's <c>+0x1f9</c>, <c>CockpitClock_Ctor</c> (<c>ES1DBSIM 000433cc</c>)'s <c>0x8a</c>
-/// bytes on the <c>.GAU</c> block at 1604 (docs/es1/simulation/cockpit-clock.md): a 24-hour display that
+/// bytes on the <c>.GAU</c> block at 1604 (docs/es1/simulation/cockpit-clock.md): a display of hours and minutes that
 /// starts at 00:00 and gains a minute a second, its colon lit every other half second, and the slots of its vtable
 /// <c>00094b5a</c> that the cockpit calls. Making it opens the HERC's <c>.TTM</c> script.
 ///
@@ -125,7 +125,8 @@ public sealed class Es1CockpitClock {
 
 	/// <summary>
 	/// <c>CockpitClock_Advance</c> (<c>00043658</c>): <see cref="ColonLit"/> toggled, and when it comes on a minute
-	/// added, 00 to 59, the hour then going on from 00 to 24, and the minute after 24:59 making 00:00; then, when
+	/// added, 00 to 59, the hour then going on from 00 to 24, and the minute after 24:59 making 00:00, or in the expansion
+	/// (<c>ES1XDBSIM 00047bd0</c>) from 00 to 99 and after 99:59; then, when
 	/// <c>CockpitView_RectCornerVisible</c> passes the hour label's rect, inside the canvas push the hour's and the
 	/// minute's text drawn (<c>Label_SetText</c>), the hour's fill clearing the rect first, and the colon's while lit.
 	/// </summary>
@@ -136,7 +137,8 @@ public sealed class Es1CockpitClock {
 			if (++_minutes[0] > '5') {
 				_minutes[0] = '0';
 				++_hours[1];
-				if (_hours[1] < '5' || _hours[0] != '2') {
+				var (tens, pastOnes) = _cockpit.Globals.Build.IsExpansion ? ('9', (char)('9' + 1)) : ('2', '5');
+				if (_hours[1] < pastOnes || _hours[0] != tens) {
 					if (_hours[1] > '9') {
 						_hours[1] = '0';
 						_hours[0]++;

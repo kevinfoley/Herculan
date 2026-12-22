@@ -101,6 +101,18 @@ The shifts are arithmetic. It installs the six with `Palette_InstallRange`(color
 
 **The six rings are painted into the front canopy art as a column of horizontal bands, the front facing's above and the rear's below.** Each of the eight `db0\<chassis>.DB0` pictures holds pixels of entries 80 to 85, 126 to 348 of them, and a census of every bitmap bank's raw frames in `SIMVOL0.VOL` and `ZONES.VOL` found them in no other. From the top the rings run 82, 81, 80, then a gap, then 83, 84, 85: the front facing's three with entry 80 innermost, the rear's mirrored with 83 innermost. `ROADRUNN`'s column is an hourglass at rows 162–179 whose bands narrow toward the gap, 27 pixels wide at each end; `RAPTOR`'s is 7 pixels wide at columns 267–273, three rows a ring; `COLOSSUS`'s sits at the top of the picture, from row 4. So the ring a facing goes black on is the one beside the gap, while its reading is between an eighth and a third of the whole capacity (*f* 25 to 66).
 
+### The expansion's ring colors
+
+**In the expansion a facing's rings go out one after another as its charge falls, the one beside the gap first, and an empty facing's are all black.** Its `ShieldsGauge_UpdateRingPalette` (`ES1XDBSIM 0003d0f4`) multiplies the base color by a brightness instead of subtracting from it: each channel is `Math_Q10Multiply`(*b*, the channel), which rounds, a product below 1 stored as 0, with *v* the facing's reading and *b* from 0 to `0x400`:
+
+| Entry, front and rear | *b* |
+|---|---|
+| 82, 85 | *v* |
+| 81, 84 | 0 below `0x100`; (*v* − `0x100`) × 2 from `0x100` to `0x300`; `0x400` above |
+| 80, 83 | 0 below `0x180`; (*v* − `0x180`) × 4 from `0x180` to `0x280`; `0x400` above |
+
+The six are installed as the base game's are. With full shields at an even balance, *v* is `0x200` on each facing and all six are {13, 30, 12}, where the base game's are {0, 34, 0}. The base color is the same, held as three bytes at `ES1XDBSIM 0009ad1e`. The rest of the display is the base game's, as is [the energy meter](#the-energy-meter) with `-v` off; with `-v 2` its constructor (`ES1XDBSIM 0003d8e4`) loads the clip file with the doubling the views' clip regions get ([the expansion's views](cockpit-views.md#the-expansions-views)).
+
 ### The readouts — `ShieldsGauge_UpdateReadouts` (`00039628`)
 
 ES2's ([the readouts](../../retail/simulation/cockpit-hud-widgets.md#readouts--shieldsgauge_updatereadouts-00444a68)): when the front label's rect passes `CockpitView_RectCornerVisible`, *n* = the balance `+0x86` × 200 >> 10 goes to the front label and 200 − *n* to the rear, written with `ltoa` in base 10 and `Label_SetText`, which fills each label's rect with `0x3f` first ([labels](cockpit-widgets.md#labels)).

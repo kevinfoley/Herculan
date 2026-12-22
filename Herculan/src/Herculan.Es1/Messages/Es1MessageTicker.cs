@@ -141,9 +141,14 @@ public sealed class Es1MessageTicker : Es1MessagePort {
 	/// {0, <see cref="FillColor"/>}; then, while a line is up and the blink latch is clear or the clock's
 	/// <see cref="BlinkBit"/> is set, <see cref="TextBuffer"/> drawn in <c>cpred</c> from <i>x</i> = <i>x0</i> +
 	/// ((<i>x1</i> − <i>x0</i>) &gt;&gt; 1) − (width &gt;&gt; 1), <i>y</i> = <i>y1</i> − 1, its width
-	/// <c>HudFont_MeasureString</c>'s.
+	/// <c>HudFont_MeasureString</c>'s. The expansion's (<c>ES1XDBSIM 000330dc</c>) draws nothing unless
+	/// <c>CockpitView_RectCornerVisible</c> passes the box.
 	/// </summary>
 	public override void Paint() {
+		if (Cockpit.Globals.Build.IsExpansion && !Cockpit.RectCornerVisible(Box)) {
+			return;
+		}
+
 		var canvas = Cockpit.PushCanvasContext();
 		int width = _font?.Measure(TextBuffer) ?? 0;
 		int x = Box.X0 + ((Box.X1 - Box.X0) >> 1) - (width >> 1);
