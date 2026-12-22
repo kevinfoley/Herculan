@@ -37,7 +37,8 @@ internal static class Es1DeathFlash {
 	/// <c>Sim_DeathFlash</c> on <paramref name="simulation"/>, in its order:
 	/// <list type="number">
 	/// <item>the three palettes loaded (<c>Palette_LoadDpl</c>, <c>00063584</c>);</item>
-	/// <item>the digital sounds stopped (<see cref="Sound.Es1Sound.StopDigitalSounds"/>);</item>
+	/// <item>the digital sounds stopped (<see cref="Sound.Es1Sound.StopDigitalSounds"/>), and on an expansion install
+	/// (<c>ES1XDBSIM 0005e4d0</c>) a shake still running put back (<see cref="Es1ViewManager.ClearShake"/>);</item>
 	/// <item>the shake's end at the clock + <see cref="ShakeLength"/>, <c>CockpitView_SetShakeBand</c>(<see cref="ShakeBand"/>)
 	/// (<see cref="Es1ViewManager.SetShakeBand"/>) and <see cref="DeathSound"/>;</item>
 	/// <item><c>death1</c>'s first <see cref="InstalledColors"/> colors installed from entry 0 and a fade to <c>death2</c>
@@ -77,6 +78,9 @@ internal static class Es1DeathFlash {
 
 		// 2.
 		globals.Sound.StopDigitalSounds();
+		if (globals.Build.IsExpansion) {
+			views.ClearShake();
+		}
 
 		// 3.
 		uint shakeEnd = clock.Clock + ShakeLength;

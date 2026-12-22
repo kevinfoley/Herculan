@@ -81,6 +81,21 @@ public static class Es1MissionStatus {
 	public static readonly short[] StatusBySelector = [12, 11, 11, 15, 13, 14, 16, 14, 16, 16];
 
 	/// <summary>
+	/// What the expansion's table (<c>ES1XDBSIM 00098298</c>) holds for selector 5, <c>0x13</c>, whose lines say the target
+	/// is not found and protected; its other nine entries are <see cref="StatusBySelector"/>'s.
+	/// </summary>
+	public const short TargetNotProtected = 0x13;
+
+	/// <summary>The status the expansion gives, whatever the selector, for a test unmet and clear under header word 4 at <see cref="PlainHeaderWord4"/>.</summary>
+	public const short NotComplete = 5;
+
+	/// <summary>Header word 4's value (<see cref="Es1SimGlobals.HeaderWord4"/>) that brings in <see cref="NotComplete"/>.</summary>
+	public const short PlainHeaderWord4 = 8;
+
+	/// <summary>The selector whose test and status the expansion changes.</summary>
+	private const short ProtectSelector = 5;
+
+	/// <summary>
 	/// <c>Mission_StatusWorthRaising</c> (<c>00091700</c>), 20 <c>int16</c>: non-zero for the statuses the poll passes on,
 	/// 2, 3, 6, 7, 8, 9 and <c>0x12</c>.
 	/// </summary>
@@ -94,7 +109,10 @@ public static class Es1MissionStatus {
 	/// <see cref="AtRisk"/> otherwise; unless quiet, <see cref="AreaLeft"/> past <see cref="FarMargin"/> and
 	/// <see cref="NearingEdge"/> past <see cref="NearMargin"/>; otherwise by the selector's test (<see cref="SelectorHolds"/>),
 	/// <see cref="Complete"/> or <see cref="CompleteAtRisk"/> when it holds, and when it does not
-	/// <see cref="StatusBySelector"/>[selector] when clear and <see cref="AtRisk"/> otherwise.
+	/// <see cref="StatusBySelector"/>[selector] when clear and <see cref="AtRisk"/> otherwise. On an expansion install
+	/// (<c>ES1XDBSIM 00010f34</c>, docs/es1/simulation/mission-status.md#the-expansions-status), clear with the test unmet is
+	/// <see cref="NotComplete"/> with header word 4 at <see cref="PlainHeaderWord4"/>, and otherwise
+	/// <see cref="TargetNotProtected"/> for selector 5.
 	/// <para>A selector outside 0–9 holds nothing, and retail reads its clear status past the table's ten words, from the
 	/// jump table after it; no retail mission carries one (docs/es1/simulation/mission-status.md#the-status--mission_status-0000f4e8),
 	/// and here it answers −1, no status, an engine guard. Retail reads the machine's group unchecked; with none, the
@@ -130,6 +148,16 @@ public static class Es1MissionStatus {
 			return AtRisk;
 		}
 
+		if (globals.Build.IsExpansion) {
+			if (globals.HeaderWord4 == PlainHeaderWord4) {
+				return NotComplete;
+			}
+
+			if (selector == ProtectSelector) {
+				return TargetNotProtected;
+			}
+		}
+
 		return (uint)selector < (uint)StatusBySelector.Length ? StatusBySelector[selector] : (short)-1;
 	}
 
@@ -138,13 +166,17 @@ public static class Es1MissionStatus {
 	/// <c>+0x99</c> (<see cref="Es1Mech.ObjectiveReached"/>); 1 and 2, no waypoint after the group's route cursor; 3, its
 	/// <c>+0x9a</c> (<see cref="Es1Mech.DataLinkComplete"/>); 4 and 5, <see cref="Es1MissionGroup.TargetArrivedAndClear"/>;
 	/// 6, 8 and 9, a target condition of 4; 7, <see cref="Es1MissionGroup.TargetRouteExhausted"/> and then
-	/// <see cref="Es1MissionGroup.TargetArrivedAndClear"/>; any other selector, nothing.
+	/// <see cref="Es1MissionGroup.TargetArrivedAndClear"/>; any other selector, nothing. The expansion's selector 5 also asks
+	/// for a member that has sighted the objective (<see cref="Es1MissionGroup.AnyMemberObjectiveSighted"/>) and a target
+	/// condition other than 4.
 	/// </summary>
 	private static bool SelectorHolds(Es1Mech machine, Es1MissionGroup? group, short selector, Es1SimGlobals globals) =>
 		selector switch {
 			0 => machine.ObjectiveReached,
 			1 or 2 => group != null && group.WaypointAt(group.RouteCursor + 1) == null,
 			3 => machine.DataLinkComplete,
+			ProtectSelector when globals.Build.IsExpansion => group != null && group.TargetArrivedAndClear(globals)
+				&& group.AnyMemberObjectiveSighted() && group.TargetCondition() != Es1MissionGroup.ConditionLost,
 			4 or 5 => group != null && group.TargetArrivedAndClear(globals),
 			6 or 8 or 9 => group != null && group.TargetCondition() == Es1MissionGroup.ConditionLost,
 			7 => group != null && group.TargetRouteExhausted() && group.TargetArrivedAndClear(globals),

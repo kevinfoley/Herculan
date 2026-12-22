@@ -166,7 +166,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Base_DirectFireHitTest",
-      "description": "(structure, shot), slot +0x24 of the structure table 00096d9e: answers the hit distance + 1, 0 for a miss. When +0x1be is 0 and the structure is destroyed (+0x93), or its type (+0x188) has no collision model (+0x4a), it tests the ray against the shape with FUN_00022f58(1, &structure, ray, result), and on a hit with the shot's armour (+4) and shield (+6) both 0 takes the armour from the stash 000b6282 of Bullet_StashDirectFireDamage (00004094). Otherwise it rejects when Math_DistanceBetweenPoints (0006b688) from the structure to the ray's start exceeds the ray's length + slack + slot +0x14's radius, and asks FUN_0000a6d4(collision model, +0x19c, the ray in the structure's frame, ray, structure) for the hit distance and component. On a hit, unless destroyed, the armour is tripled within the type's +0x32 of its +0x2c point (in the structure's frame) and goes to slot +0x78, Base_ApplyDamage (00003f2c), with (structure, the shot's owner +0xe, armour, component, -1 on the shape path); then FUN_00006540 makes an impact effect from the shot's effects (+0xa) and FUN_00006a08 throws the debris group at 000c3c96 + 10, group 1. The shield figure is read but passed to nothing; there is no difficulty scale.",
+      "description": "(structure, shot), slot +0x24 of the structure table 00096d9e: answers the hit distance + 1, 0 for a miss. When +0x1be is 0 and the structure is destroyed (+0x93), or its type (+0x188) has no collision model (+0x4a), it tests the ray against the shape with FUN_00022f58(1, &structure, ray, result), and on a hit with the shot's armour (+4) and shield (+6) both 0 takes the armour from the stash 000b6282 of Bullet_StashDirectFireDamage (00004094). Otherwise it rejects when Math_DistanceBetweenPoints (0006b688) from the structure to the ray's start exceeds the ray's length + slack + slot +0x14's radius, and asks FUN_0000a6d4(collision model, +0x19c, the ray in the structure's frame, ray, structure) for the hit distance and component. On a hit, unless destroyed, the armour is tripled within the type's +0x32 of its +0x2c point (in the structure's frame) and goes to slot +0x78, Base_ApplyDamage (00003f2c), with (structure, the shot's owner +0xe, armour, component, -1 on the shape path); then FUN_00006540 makes an impact effect from the shot's effects (+0xa) and Debris_ThrowGroup throws the debris group at 000c3c96 + 10, group 1. The shield figure is read but passed to nothing; there is no difficulty scale.",
       "source": "ES1XDBSIM decompile at 000040b0",
       "verified": {
         "bytes": "000040b0+568",
@@ -276,6 +276,21 @@
       "verified": {
         "bytes": "00006920+231",
         "sha1": "368803466bc8",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00006a08",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Debris_ThrowGroup",
+      "description": "(group, point, roots) in stack order: ES1DBSIM's Debris_ThrowGroup (00005fb8), throwing a piece only when its construction answers one.",
+      "source": "Herculan/docs/es1/simulation/destruction-effects.md; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00006a08+203",
+        "sha1": "b3feba1e4aa6",
         "scope": "body",
         "via": "decompile"
       }
@@ -396,6 +411,36 @@
       "verified": {
         "bytes": "00007f1c+84",
         "sha1": "2b92af3ec8b1",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00007fdc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Projectile_DrawUnshaded",
+      "description": "(projectile) in stack order, its argument removed by this function: with 0009e840, the count of texture shade tables, at 0, 00001854(projectile) and slot +0x20 of the shape instance +0x2e; then the count back from 0009e844. es1_naming.py vtables lists it in the tables the missiles', gun rounds' and beam tracers' constructors store.",
+      "source": "Herculan/docs/es1/rendering/polygon-shading.md#the-expansions-textured-faces; ES1XDBSIM decompile",
+      "verified": {
+        "bytes": "00007fdc+51",
+        "sha1": "66309696a99c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000083e4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Rocket_TickUpdate",
+      "description": "(missile) in stack order: ES1DBSIM's Rocket_TickUpdate (00007198), but a subtype-3 missile that ends latches the trigger and clears its byte only when the byte +0x9d of its firing machine (+0x44), the player's machine, is set.",
+      "source": "Herculan/docs/es1/simulation/rockets.md#flight--rocket_tickupdate-00007198; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "000083e4+584",
+        "sha1": "e55433287347",
         "scope": "body",
         "via": "decompile"
       }
@@ -1292,6 +1337,96 @@
       }
     },
     {
+      "address": "0001070c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Group_ConditionTier",
+      "description": "(group), callee-cleaned: the group's 0-4 condition tier. With lost the members immobilised (+0x9e) or destroyed (+0x93) and mean the average over every member of its slot +0x44 overall damage: 4 when all are lost; else 3 when (lost << 10) / count reaches 500 or mean reaches 0xc1; else 2 at 0xfa or 0x81; else 1 when mean reaches 0x33; else 0. Both divisions are by the count +0x12, untested (IDIV at 000107b8 and 000107cd), so a group with no members faults. The code of ES1DBSIM's Group_ConditionTier (0000ecc0), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/mission-status.md#the-groups-target-and-its-condition; ES1DBSIM decompile at 0000ecc0",
+      "verified": {
+        "bytes": "0001070c+279",
+        "sha1": "6a84331fa0f1",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00010864",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Group_AnyMemberEngaged",
+      "description": "(group), callee-cleaned: 1 when any member (array +0xe, count +0x12) has its engaged byte +0x98 set, otherwise 0. The code of ES1DBSIM's Group_AnyMemberEngaged (0000ee18), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/mission-status.md#the-groups-target-and-its-condition; ES1DBSIM decompile at 0000ee18",
+      "verified": {
+        "bytes": "00010864+108",
+        "sha1": "e7a69ba42091",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000108d0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Group_OrderSubjectCondition",
+      "description": "(group), callee-cleaned: the 0-4 condition of the group's target. Kind +0x1a 0: Group_ConditionTier (0001070c) of Group_OrderSubjectGroup (00010660). Otherwise, with the object Group_OrderSubjectObject (00010650): 4 when it is destroyed (+0x93) or collapsed (+0xae), else its slot +0x44 overall damage banded below 0x32, 0x80 and 0xc0 as 0, 1, 2, else 3. The code of ES1DBSIM's Group_OrderSubjectCondition (0000ee84), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/mission-status.md#the-groups-target-and-its-condition; ES1DBSIM decompile at 0000ee84",
+      "verified": {
+        "bytes": "000108d0+166",
+        "sha1": "166db08ee4f4",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00010978",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Group_NoRivalOrderOnSubject",
+      "description": "(group), callee-cleaned: walks the MissionGroups_Count 0x28-byte records at MissionGroups (000c3fbe) and returns 0 at the first other group whose side byte +0x14 differs, whose target +0x1c is the same pointer, and that Group_IsWipedOut (00010670) does not answer 1 for; otherwise 1. ES2's Group_NoRivalOrderOnSubject (DBSIM 00412e74) compares the current orders' subjects. es2_xref finds no branch or stored pointer to it. The code of ES1DBSIM's Group_NoRivalOrderOnSubject (0000ef2c), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/mission-status.md#the-groups-target-and-its-condition; ES1DBSIM decompile at 0000ef2c",
+      "verified": {
+        "bytes": "00010978+127",
+        "sha1": "022bbcab498b",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000109f8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Group_AnyMemberObjectiveSighted",
+      "description": "(group), callee-cleaned: 1 when any member (array +0xe, count +0x12) has its byte +0x99 set, otherwise 0. The code of ES1DBSIM's Group_AnyMemberObjectiveSighted (0000efac), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/mission-status.md#the-groups-target-and-its-condition; ES1DBSIM decompile at 0000efac",
+      "verified": {
+        "bytes": "000109f8+108",
+        "sha1": "79be2c427456",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00010a64",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Group_AnyMemberDataLinked",
+      "description": "(group), callee-cleaned: 1 when any member (array +0xe, count +0x12) has its byte +0x9a set, otherwise 0. The code of ES1DBSIM's Group_AnyMemberDataLinked (0000f018), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/mission-status.md#the-groups-target-and-its-condition; ES1DBSIM decompile at 0000f018",
+      "verified": {
+        "bytes": "00010a64+108",
+        "sha1": "41d349dc3d86",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00010ad0",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -1322,6 +1457,171 @@
       }
     },
     {
+      "address": "00010e88",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mission_StatusForAlert",
+      "description": "(quiet, machine) in stack order: ES1DBSIM's Mission_StatusForAlert (0000f43c), on header word 3 (000c3fea).",
+      "source": "Herculan/docs/es1/simulation/mission-status.md#the-expansions-status; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00010e88+24",
+        "sha1": "89404688a801",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00010ea0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mission_PollStatus",
+      "description": "(machine), callee-cleaned: Math_CountdownTimerTick on MissionAlertTimer (000b6dd0), then on MissionPollTimer (000b6dcc); unless the second returns 0 it returns -1. Otherwise s = Mission_StatusForAlert (00010e88)(0, machine); when Mission_StatusWorthRaising (00098270)[s] is non-zero and s differs from Mission_StatusRaised (000c3fe2): MissionAlertArmed (000c3ff8) is set and MissionAlertTimer_Count (000b6dd1) loaded with 10000 if it was clear, and when that counter is 0 or s is 2, s is stored in Mission_StatusRaised and returned. Otherwise MissionPollTimer_Count (000b6dcd) is loaded with 10000 and -1 returned. ES2's Mission_PollStatus (DBSIM 004131ac), which also evaluates every tick outside the mission box. es2_xref finds one call, from Sim_MainTick (0005f950), which pushes LocalPlayerMech (000bd5ea). The code of ES1DBSIM's Mission_PollStatus (0000f454), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/mission-status.md#the-poll--mission_pollstatus-0000f454; ES1DBSIM decompile at 0000f454",
+      "verified": {
+        "bytes": "00010ea0+147",
+        "sha1": "2c35bf3adc85",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00010f34",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mission_Status",
+      "description": "(machine, quiet, selector) in stack order: ES1DBSIM's Mission_Status (0000f4e8) with two changes. Selector 5 holds when Group_OrderSubjectArrivedAndClear (00011438) and Group_AnyMemberObjectiveSighted (000109f8) of the group both answer non-zero and Group_OrderSubjectCondition (000108d0) is not 4, where the base game's asks the first alone. A test that does not hold with the machine clear of threats gives 5 when header word 4 (000c3fec) is 8, and otherwise Mission_StatusBySelector (00098298)[selector].",
+      "source": "Herculan/docs/es1/simulation/mission-status.md#the-expansions-status; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00010f34+542",
+        "sha1": "95fb1ac439df",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00011154",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mission_IsOutsideBox",
+      "description": "(margin, point) in stack order, callee-cleaned: 0 when the point's int32 X and Y lie strictly inside Mission_Box (000b6dd4: least X, least Y, greatest X, greatest Y) widened by the margin on every side, otherwise 1. The code of ES1DBSIM's Mission_IsOutsideBox (0000f6b8), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/mission-status.md#the-mission-box; ES1DBSIM decompile at 0000f6b8",
+      "verified": {
+        "bytes": "00011154+75",
+        "sha1": "0e7531c1bd9d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000111a0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "SimObject_IsFarOutsideMissionBox",
+      "description": "(object), callee-cleaned: Mission_IsOutsideBox (00011154)(170000, object +0x20). The code of ES1DBSIM's SimObject_IsFarOutsideMissionBox (0000f704), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/mission-status.md#the-mission-box; ES1DBSIM decompile at 0000f704",
+      "verified": {
+        "bytes": "000111a0+31",
+        "sha1": "a51de662d947",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000111c0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "SimObject_IsOutsideMissionBox",
+      "description": "(object) in stack order: ES1DBSIM's SimObject_IsOutsideMissionBox (0000f724), the same code: Mission_IsOutsideBox (00011154)(60000, the object's +0x20).",
+      "source": "Herculan/docs/es1/simulation/mission-status.md#the-expansions-status; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "000111c0+31",
+        "sha1": "cb5b475542ae",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000111e0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mission_IsClearOfThreats",
+      "description": "(subject), callee-cleaned: walks LiveObjectList (000c3efa) up to LiveObjectList_Count (000c3f00) or a null entry, returning 1 at the end. It skips an object whose group's (+0x3f) action +0x16 is set, whose group's side byte +0x14 is the subject's group's, or that is disarmed (+0x9f), immobilised (+0x9e) or destroyed (+0x93). With k = Ai_KnowsObject (0000f1c8)(object, subject): when the subject's group is not the group of LocalPlayerMech (000bd5ea) and Group_IsOrderTarget (0001f46c)(the object's group, subject) answers non-zero, it returns 0 if Route_WaypointAt (0001f5e8) finds a waypoint after that group's route cursor (+6) or if k; and it returns 0 when k and Math_DistanceBetweenPoints of the two +0x20 is below 100000 when the object's +0x15e is the subject, 80000 otherwise. The code of ES1DBSIM's Mission_IsClearOfThreats (0000f744), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/mission-status.md#clear-of-threats; ES1DBSIM decompile at 0000f744",
+      "verified": {
+        "bytes": "000111e0+365",
+        "sha1": "e619837672c2",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00011350",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Group_AllMembersClearOfThreats",
+      "description": "(group), callee-cleaned: 0 at the first member (array +0xe, count +0x12) that is not destroyed (+0x93) and that Mission_IsClearOfThreats (000111e0) answers 0 for, otherwise 1. The code of ES1DBSIM's Group_AllMembersClearOfThreats (0000f8b4), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/mission-status.md#clear-of-threats; ES1DBSIM decompile at 0000f8b4",
+      "verified": {
+        "bytes": "00011350+124",
+        "sha1": "18cc8d77bda2",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000113cc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Group_OrderSubjectRouteExhausted",
+      "description": "(group), callee-cleaned: whether Route_WaypointAt (0001f5e8) finds no waypoint after the route cursor (+6) of the target group (by Group_OrderSubjectGroup (00010660)) when the target kind +0x1a is 0, otherwise of the target object's (by Group_OrderSubjectObject (00010650)) group (+0x3f). The code of ES1DBSIM's Group_OrderSubjectRouteExhausted (0000f930), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/mission-status.md#clear-of-threats; ES1DBSIM decompile at 0000f930",
+      "verified": {
+        "bytes": "000113cc+106",
+        "sha1": "82c966920e3f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00011438",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Group_OrderSubjectArrivedAndClear",
+      "description": "(group), callee-cleaned: target kind +0x1a 0: 1 when the target group's (by Group_OrderSubjectGroup (00010660)) action +0x16 is clear and Group_AllMembersClearOfThreats (00011350) answers non-zero; otherwise 1 when the target object's (by Group_OrderSubjectObject (00010650)) group's action is clear and Mission_IsClearOfThreats (000111e0) answers non-zero; else 0. The code of ES1DBSIM's Group_OrderSubjectArrivedAndClear (0000f99c), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/mission-status.md#clear-of-threats; ES1DBSIM decompile at 0000f99c",
+      "verified": {
+        "bytes": "00011438+129",
+        "sha1": "e17c655d5736",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000115c8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Shield_RechargeTick",
+      "description": "(block, request) in stack order: ES1DBSIM's Shield_RechargeTick (0000fb2c) granting at most 5, a request above 4 becoming 5, where the base game's grants 4.",
+      "source": "Herculan/docs/es1/simulation/shields-and-behaviour-states.md#the-shields; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "000115c8+136",
+        "sha1": "e26be55693ce",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00011708",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -1344,6 +1644,21 @@
       "name": "Behaviour_SetState",
       "description": "(block, descriptor) in stack order, callee-cleaned: installs a behaviour state in the block a machine carries at +0x47. Stores the descriptor at +0, zeroes the int +9, adds 0xd to the int16 Behaviour_DwellJitter (000c3f0a) and seeds the countdown +5 to descriptor +4 plus that word's low four bits, clears the 0x10 bytes at +0x35, sets +0x36 to 1 and clears the 0x28 bytes at +0xd. The code of ES1DBSIM's Behaviour_SetState (0000fdfc), relocated operands aside.",
       "source": "ES1XDBSIM decompile at 000118c0"
+    },
+    {
+      "address": "000119a8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Behaviour_BuildStateTable",
+      "description": "No arguments: ES1DBSIM's Behaviour_BuildStateTable (0000fee4) with the mask of skirting 3 where the base game's is 1.",
+      "source": "Herculan/docs/es1/simulation/shields-and-behaviour-states.md#the-hercs-state-table; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "000119a8+1686",
+        "sha1": "1685ab9a9a00",
+        "scope": "body",
+        "via": "decompile"
+      }
     },
     {
       "address": "000129f4",
@@ -2674,7 +2989,7 @@
       "type": "function",
       "confidence": "high",
       "name": "ObjList_DrawFrameObjects",
-      "description": "(blend, eye) in stack order: ES1DBSIM's ObjList_DrawFrameObjects (00021008) with one difference: the word 0009e840, the textured polygons' fade TSTexture4Poly_Render (0005a194) reads, is 0 while the ground shapes are drawn and takes 0009e844 before the objects are.",
+      "description": "(blend, eye) in stack order: ES1DBSIM's ObjList_DrawFrameObjects (00021008) with one difference: 0009e840, the count of texture shade tables TSTexture4Poly_Render (0005a194) reads, is 0 while the ground shapes are drawn and takes its kept copy 0009e844 before the objects are.",
       "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
       "verified": {
         "bytes": "00023704+613",
@@ -2814,6 +3129,21 @@
       "verified": {
         "bytes": "000271e8+62",
         "sha1": "e61800bf5885",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000275a4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CockpitView_ClearShake",
+      "description": "No arguments: ES1DBSIM's CockpitView_ClearShake (00024750), the same statements.",
+      "source": "Herculan/docs/es1/simulation/cockpit-views.md#the-view-shake; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "000275a4+643",
+        "sha1": "687f216d9327",
         "scope": "body",
         "via": "decompile"
       }
@@ -7001,6 +7331,195 @@
       }
     },
     {
+      "address": "00048e0c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WidgetStyles_Load",
+      "description": "(path), callee-cleaned: opens path (VolRStream_CtorFromPath), reads the int16 count to 000c50e0 and, when it is not 0, __vec_new builds that many 64-byte records with WidgetStyle_ElementCtor (00048e9c) at 0009bd54 and reads them one at a time; destroys the stream. Checks neither the stream status nor the length, and frees no earlier table. The code of ES1DBSIM's WidgetStyles_Load (00044880), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/styles-dat.md#the-loads"
+    },
+    {
+      "address": "00048e9c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WidgetStyle_ElementCtor",
+      "description": "(this) callee-cleaned: the __vec_new element constructor WidgetStyles_Load (00048e0c) passes (by way of the padding entry 00048e9b) for the 64-byte STYLES.DAT records. Allocates 0x40 bytes when this is null; writes nothing and returns this. The code of ES1DBSIM's WidgetStyle_ElementCtor (00044910), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/styles-dat.md#the-loads"
+    },
+    {
+      "address": "00048ee0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CornerFrame_Draw",
+      "description": "(style, rect by value) in stack order, its arguments removed by this function: draws a bevelled frame from a 64-byte STYLES.DAT record. Fills (x0+3, y0+3)-(x1-3, y1-3), ordered, with Raster_FillRect under the brush {0, style dword +0} at +0x22c of the render context the display's (000c58f0) +0x44 less 4 points at, then puts the brush back; then CornerFrame_DrawEdgeRing (00049068) with (first, grow, inset) (1, 0, 0), (5, -2, 1) and (9, -4, 2), and CornerFrame_DrawCorners (000491f0), each given the rect by value through Rect_CopyCtor (00049038). ES2's CornerFrame_Draw (DBSIM 00453240). es2_xref finds one call, from PanelButton_Paint (0004af44). The code of ES1DBSIM's CornerFrame_Draw (00044954), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#drawing-a-frame-from-a-style",
+      "verified": {
+        "bytes": "00048ee0+343",
+        "sha1": "b6a4bdb10b99",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00049038",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Rect_CopyCtor",
+      "description": "(copy, rect) in stack order, its arguments removed by this function, also entered at its padding 00049037: copies the four int32 of the rect into the copy, allocating 0x10 bytes with Mem_New when the copy is null and returning 0 when that fails; returns the copy. CornerFrame_Draw (00048ee0) passes its rect by value through it. The code of ES1DBSIM's Rect_CopyCtor (00044aac), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#drawing-a-frame-from-a-style"
+    },
+    {
+      "address": "00049068",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CornerFrame_DrawEdgeRing",
+      "description": "(style, first, grow, inset, rect by value) in stack order, its arguments removed by this function, also entered at its padding 00049066: one ring of four one-pixel edges with Raster_DrawLine, each under the pen {0, colour} at the render context's +0x228 (restored after) and skipped when that colour dword is 0. With left = x0 + inset, top = y0 + inset, w = x1 - x0 + grow and h = y1 - y0 + grow: dword style[first] the left edge (left, top+1)-(left, top+h-1), style[first+1] the top edge (left+1, top)-(left+w-1, top), style[first+2] the right edge (left+w, top+1)-(left+w, top+h-1), style[first+3] the bottom edge (left+1, top+h)-(left+w-1, top+h). ES2's CornerFrame_DrawEdgeRing (DBSIM 004533a4). es2_xref finds three calls, from CornerFrame_Draw (00048ee0). The code of ES1DBSIM's CornerFrame_DrawEdgeRing (00044adc), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#drawing-a-frame-from-a-style"
+    },
+    {
+      "address": "000491f0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CornerFrame_DrawCorners",
+      "description": "(style, rect by value) in stack order, its arguments removed by this function: Bitmap_Blit with flags 0 of four frames of the dba\\corners bank WidgetCorners (000c50e2): frame int16 +0x34 at (x0, y0), +0x36 at (x1 - w, y0), +0x38 at (x0, y1 - h), +0x3a at (x1 - w, y1 - h), w and h being the style's int16 +0x3c and +0x3e. ES2's CornerFrame_DrawCorners (DBSIM 00453518). es2_xref finds one call, from CornerFrame_Draw (00048ee0). The code of ES1DBSIM's CornerFrame_DrawCorners (00044c64), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#drawing-a-frame-from-a-style"
+    },
+    {
+      "address": "000492dc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CockpitFont_Load",
+      "description": "(path, slot) in stack order: ES1DBSIM's CockpitFont_Load (00044d50), the same code.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "000492dc+53",
+        "sha1": "556e91b6874a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00049314",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CockpitCorners_Load",
+      "description": "(path, slot) in stack order: ES1DBSIM's CockpitCorners_Load (00044d88), the same code.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00049314+53",
+        "sha1": "6dbe096d3c42",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004934c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CockpitResource_Load",
+      "description": "(path, slot) in stack order, its arguments removed by this function: CockpitFont_Load (000492dc)'s body with VolRStream_Close before the stream's destructor. ES2's CockpitResource_Load (DBSIM 00453694). No caller, stored pointer or vtable slot found by es2_xref. The code of ES1DBSIM's CockpitResource_Load (00044dc0), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-resource-loaders-and-the-color-helpers"
+    },
+    {
+      "address": "0004938c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Raster_FrameRectColour",
+      "description": "(colour, rect by value) in stack order, its arguments removed by this function, the colour an int16: installs the brush {4, colour} at the render context's (000c57a2) +0x22c, which makes Raster_FillRect draw the rect's four edges, fills the rect and puts the brush back. ES2's Raster_FrameRectColour (DBSIM 004536f4). No caller, stored pointer or vtable slot found by es2_xref. The code of ES1DBSIM's Raster_FrameRectColour (00044e00), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-resource-loaders-and-the-color-helpers",
+      "verified": {
+        "bytes": "0004938c+77",
+        "sha1": "b0063a4b9bca",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000493dc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Raster_FillFrameRectColours",
+      "description": "(frame colour, fill colour, rect by value) in stack order, its arguments removed by this function, the colours int16: Raster_FillRect on the rect under the brush {0, fill colour} and then under {4, frame colour}, the outline, at the render context's (000c57a2) +0x22c, then puts the brush back. ES2's Raster_FillFrameRectColours (DBSIM 00453738). No caller, stored pointer or vtable slot found by es2_xref. The code of ES1DBSIM's Raster_FillFrameRectColours (00044e50), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-resource-loaders-and-the-color-helpers",
+      "verified": {
+        "bytes": "000493dc+112",
+        "sha1": "a593445d0052",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004944c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Raster_DrawLineColour",
+      "description": "(colour, end, start) in stack order, each point two int32 by value, its arguments removed by this function, the colour an int16: Raster_DrawLine(start, end) under the pen {0, colour} at the render context's (000c57a2) +0x228, then puts the pen back. ES2's Raster_DrawLineColour (DBSIM 00453798). es2_xref finds four calls, from AlertPanel_SetTitleText (0004a86c). The code of ES1DBSIM's Raster_DrawLineColour (00044ec0), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-resource-loaders-and-the-color-helpers",
+      "verified": {
+        "bytes": "0004944c+81",
+        "sha1": "7c231257313c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000494a0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "StringTable_Ctor",
+      "description": "(table), callee-cleaned: allocates 0x10 bytes when given none (returning 0 when that fails), clears the buffer +0, cursor +4, length +8 and the int16 counters +0xc and +0xe, and returns the table. The code of ES1DBSIM's StringTable_Ctor (00044f14), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/cockpit-messages.md#callees-of-other-modules"
+    },
+    {
+      "address": "000494d4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "OwnedArray_Dtor",
+      "description": "(holder, flags) in stack order, callee-cleaned: with the holder non-null, Mem_Delete (000015f8) of the block at +0 when that is non-null, then of the holder when bit 0 of flags is set. The code of ES1DBSIM's OwnedArray_Dtor (00044f48), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/cockpit-messages.md#callees-of-other-modules"
+    },
+    {
+      "address": "00049504",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "StringTable_LoadFromFile",
+      "description": "(table, path) in stack order, callee-cleaned: opens path with VolRStream_CtorFromPath, runs StringTable_Load(table, stream), destroys the stream and returns StringTable_Load's result. The code of ES1DBSIM's StringTable_LoadFromFile (00044f78), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 00049504"
+    },
+    {
+      "address": "0004953c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "StringTable_Load",
+      "description": "(table, stream) in stack order, callee-cleaned: reads the table's byte size (4 bytes) into +8 through the stream's vtable +0x1c, allocates that many bytes at +0, reads them, sets the cursor +4 to the buffer and returns 1. StringTable_ReadNext and StringTable_LoadGroup read the table it fills. The code of ES1DBSIM's StringTable_Load (00044fb0), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 0004953c"
+    },
+    {
+      "address": "00049590",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "StringTable_ReadNext",
+      "description": "(table, &attributes, &text) in stack order, callee-cleaned: reads the next string of a loaded .STR table {buffer +0, cursor +4, length +8, group count +0xc, index +0xe}. Returns 0 at the end of the buffer. At a group's start (+0xc is 0) it reads the group's int16 count from the cursor and zeroes the index. While the index is below the count it stores the address past the string's int16 length in *text, steps over the string to its attribute-count byte, and when attributes is non-null stores the address after that byte in *attributes and steps over the attributes; with a null attributes it leaves the cursor on the first attribute byte. It then counts the string and returns 1. At the group's end it zeroes the count and the index and returns 0. The code of ES1DBSIM's StringTable_ReadNext (00045004), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 00049590"
+    },
+    {
       "address": "0004963c",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -7046,6 +7565,963 @@
       }
     },
     {
+      "address": "00049720",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "StrTable_GetAttributes",
+      "description": "(table, string) in stack order, callee-cleaned: the entry's attribute bytes, the byte after the count byte at string + its int16 length prefix, or 0 when the count is 0 or string lies past the buffer. The code of ES1DBSIM's StrTable_GetAttributes (00045194), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/cockpit-messages.md#callees-of-other-modules"
+    },
+    {
+      "address": "00049fb0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "AlertPanel_CtorBase",
+      "description": "(panel, rect, keepsScreen) in stack order: ES1DBSIM's AlertPanel_CtorBase (00045988) with room for an input block of 0x31 bytes where the base game's is 0x2b, so the byte that puts the cursor back is +0x319 and the vptr, AlertVtable (0009bf12), +0x31a.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00049fb0+770",
+        "sha1": "6337113b4048",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004a2b4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLBase_DtorAlertCopy",
+      "description": "(object, flags) in stack order: ES1DBSIM's GLBase_DtorAlertCopy (00045c8c) on the table 0009be9a.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004a2b4+34",
+        "sha1": "82481f67542c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004a2d8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLRegion_DtorAlertCopy",
+      "description": "(region, flags) in stack order, its arguments removed by this function, also entered at its padding: for a region that is set, stores 0009bec2 and then 0009be9a at +0 and frees the region with Mem_Delete when bit 0 of the flags is set. Slot +0x1c of the vtable 0009bec2, the GLRegion table AlertPanel_CtorBase (00049fb0) stores; alert.cpp's copy of GLRegion's destructor. The code of ES1DBSIM's GLRegion_DtorAlertCopy (00045cb0), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#destroying-a-panel--alert_dtor-00045d0c",
+      "verified": {
+        "bytes": "0004a2d8+40",
+        "sha1": "e85698e9e3d2",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004a300",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLRectangleRegion_DtorAlertCopy",
+      "description": "(region, flags) in stack order: ES1DBSIM's GLRectangleRegion_DtorAlertCopy (00045cd8) on the tables 0009beea, 0009bec2 and 0009be9a.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004a300+46",
+        "sha1": "fcdee2581a8c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004a334",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Alert_Dtor",
+      "description": "(panel, flags) in stack order: ES1DBSIM's Alert_Dtor (00045d0c), the vptr at +0x31a.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004a334+220",
+        "sha1": "78638a6d745a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004a410",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLViewport_DtorAlertCopy",
+      "description": "(viewport, flags) in stack order: ES1DBSIM's GLViewport_DtorAlertCopy (00045de8), the same code.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004a410+40",
+        "sha1": "84c25128ea94",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004a438",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Widget_LoadStylesAndFonts",
+      "description": "No arguments: ES1DBSIM's Widget_LoadStylesAndFonts (00045e10), then AlertPanel_ScreenRect (000b8e30) = {0, 0, the display's width, its height}, each from 00073730 on the display 000c58f0 (0 its +8, 1 its +0xc), and 4 in each of 000b8e48 and 000b8e4c, the title bar's corners' width and height, which AlertPanel_SetTitleText (0004a86c) subtracts.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004a438+304",
+        "sha1": "639a88ff9bd1",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004a568",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "AlertPanel_Enter",
+      "description": "(panel) in stack order: ES1DBSIM's AlertPanel_Enter (00045f00) with 0x31 bytes of the input block kept, the vptr at +0x31a, and first, while AlertPanel_OpenCount (0009be66) is 0, the byte 0009cb3c cleared, which turns the keyboard subscriber 00051c80 off.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004a568+456",
+        "sha1": "4457f8b5fbd6",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004a730",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "AlertPanel_Leave",
+      "description": "(panel) in stack order: ES1DBSIM's AlertPanel_Leave (000460b8) with 0x31 bytes of the input block put back, and last, when AlertPanel_OpenCount (0009be66) has come down to 0, the byte 0009cb3c set to 1.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004a730+314",
+        "sha1": "1059a716457e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004a86c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "AlertPanel_SetTitleText",
+      "description": "(panel, text) in stack order: ES1DBSIM's AlertPanel_SetTitleText (000461ec), its four corners built first in an array and the corner frames' inset read from 000b8e48 and 000b8e4c, 4 each, so it draws the same.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004a86c+410",
+        "sha1": "37384fd8070d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004aa24",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "AlertPanel_LoadCursor",
+      "description": "(panel, cursor) in stack order: ES1DBSIM's AlertPanel_LoadCursor (000463c0), the same code.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004aa24+104",
+        "sha1": "ed7dbd5f2bbd",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004aa8c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "AlertPanel_RestoreCursorImage",
+      "description": "(panel) in stack order: ES1DBSIM's AlertPanel_RestoreCursorImage (00046428), its byte at +0x319.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004aa8c+70",
+        "sha1": "1015c2910e66",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004aad4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "AlertPanel_SetFocus",
+      "description": "(panel, index) in stack order, its arguments removed by this function, also entered at its padding 0004aad2: for index -1, with a mouse device (Input_GetMouseDevice_Thunk), runs Input_ReadPlayerInput (00051f84) and takes the first of the +0x2b5 widgets at +0x28d whose rect holds the block's pointer (+2, +6), edges included, else -1: the pointer in screen pixels against the widgets' panel-local rects, without the panel's corner; for another index, puts the pointer on the widget's centre plus the panel's origin (x0 + ((x1 - x0) >> 1) + panel x0, likewise y) with Mouse_SetPosition when there is a mouse device and Cursor_SyncPosition either way. Stores the index at +0x2df. The code of ES1DBSIM's AlertPanel_SetFocus (00046470), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#focus"
+    },
+    {
+      "address": "0004abe8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "AlertPanel_FocusChild",
+      "description": "(panel, widget) in stack order, its arguments removed by this function: finds the widget in the +0x28d list (count +0x2b5) and focuses its index with AlertPanel_SetFocus (0004aad4); does nothing for a widget not in the list. ES2's AlertPanel_FocusChild (DBSIM 00454d48). es2_xref finds one call, from PanelButton_OnClick (0004b010). The code of ES1DBSIM's AlertPanel_FocusChild (00046584), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#focus",
+      "verified": {
+        "bytes": "0004abe8+83",
+        "sha1": "6e5b81b948c1",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004ac3c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "AlertPanel_FocusNext",
+      "description": "(panel) in stack order, its argument removed by this function: AlertPanel_SetFocus (0004aad4) with +0x2df plus 1, or 0 when that reaches the count +0x2b5. The code of ES1DBSIM's AlertPanel_FocusNext (000465d8), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#focus"
+    },
+    {
+      "address": "0004ac64",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "AlertPanel_FocusPrevious",
+      "description": "(panel) in stack order, its argument removed by this function: AlertPanel_SetFocus (0004aad4) with +0x2df less 1 (-1 stays -1), or the count +0x2b5 less 1 when that is below 0. The code of ES1DBSIM's AlertPanel_FocusPrevious (00046600), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#focus"
+    },
+    {
+      "address": "0004ac90",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "AlertPanel_PressWidget",
+      "description": "(panel, flags, index) in stack order, its arguments removed by this function: unless the widget at that index of +0x28d is in state 2 or 3 (int16 +0x17), calls its click slot +0xc (vtable at +0x1c) with the flags. It makes no other call: ES2's AlertPanel_PressWidget (DBSIM 00454dcc), which refuses state 2 alone, also flashes the widget on the panel's root. The code of ES1DBSIM's AlertPanel_PressWidget (0004662c), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#keys--alertpanel_handleevent-00046670"
+    },
+    {
+      "address": "0004acd4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "AlertPanel_HandleEvent",
+      "description": "(panel, block) in stack order: ES1DBSIM's AlertPanel_HandleEvent (00046670), the same code.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004acd4+224",
+        "sha1": "d9713d016149",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004adc0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "AlertPanel_SetRect",
+      "description": "(height, width, y, x) in stack order, its arguments removed by this function: writes (x, y, x + width, y + height) to AlertPanel_RectScratch (000b8e54), setting its first-use byte 000b8e50, and returns its address. The code of ES1DBSIM's AlertPanel_SetRect (0004675c), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-panel-object--alertpanel_ctorbase-00045988",
+      "verified": {
+        "bytes": "0004adc0+61",
+        "sha1": "914bce6ba24b",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004ae00",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "AlertPanel_CenterRect",
+      "description": "(height, width) in stack order, its arguments removed by this function: ES1DBSIM's AlertPanel_CenterRect (0004679c), the same code, on the expansion's AlertPanel_ScreenRect (000b8e30), so x = (320 - width) >> 1 and y = (200 - height) >> 1.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-expansions-panels",
+      "verified": {
+        "bytes": "0004ae00+44",
+        "sha1": "4b1ee19fed09",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004ae2c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "PanelButton_Ctor",
+      "description": "(button, index, owner, rect) in stack order, its arguments removed by this function: an in-mission panel's button. Allocates 0x54 bytes when given none, returning 0 when that fails; Widget_CtorRect (00047e88) on the rect with 0009c002 at +0x1c and the drag flag +0x19 = 0; the mixin's table 0009c02a at +0x24, the owner at +0x20, 0009c042 at +0x1c, the index at +0x28, state +0x17 = 0; then AlertSelectGadget_PanelGadgetVtable (0009c06a) at +0x24 and AlertSelectGadgetVtable (0009c082) at +0x1c; style records 0, 1 and 2 of the table at 0009bd54 at +0x3c, +0x40 and +0x44, and the fonts WidgetFont_Active (000c50ee), WidgetFont_Pushed (000c50f2) and WidgetFont_Inactive (000c50f6) (active, pushed, inactive) at +0x48, +0x4c and +0x50. The code of ES1DBSIM's PanelButton_Ctor (000467c8), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-panels-buttons"
+    },
+    {
+      "address": "0004af1c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Widget_InvalidateDeferredAlertCopy",
+      "description": "(widget) in stack order: ES1DBSIM's Widget_InvalidateDeferredAlertCopy (000468b8), the same code: +0x1b = 2.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004af1c+16",
+        "sha1": "9e51e63401e5",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004af44",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "PanelButton_Paint",
+      "description": "(button) in stack order: ES1DBSIM's PanelButton_Paint (000468e0), the owner's vptr read at +0x31a.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004af44+121",
+        "sha1": "e2f80924df46",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004afc0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Rect_CopyCtorAlertCopy",
+      "description": "(copy, rect) in stack order: ES1DBSIM's Rect_CopyCtorAlertCopy (0004695c), the same code.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004afc0+46",
+        "sha1": "47044c263c77",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004aff0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "PanelButton_Tick",
+      "description": "(button) in stack order, its argument removed by this function, slot +0x10 of AlertSelectGadgetVtable (0009c082), also entered at its padding 0004afee: when the paint counter byte +0x1b is set, calls the paint slot +4 once and takes 1 from it. The code of ES1DBSIM's PanelButton_Tick (0004698c), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-panels-buttons"
+    },
+    {
+      "address": "0004b010",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "PanelButton_OnClick",
+      "description": "(button, flags) in stack order: ES1DBSIM's PanelButton_OnClick (000469ac), the owner's vptr read at +0x31a.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004b010+61",
+        "sha1": "40200d1c88e9",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004b050",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "AlertSliderGadget_Ctor",
+      "description": "(slider, owner, rect) in stack order: ES1DBSIM's AlertSliderGadget_Ctor (000469ec), the same code.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004b050+643",
+        "sha1": "d1eac3a4b4f5",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004b2dc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HSliderGadget_InvalidateDeferred",
+      "description": "(slider) in stack order, its argument removed by this function, also entered at its padding 0004b2db: +0x1b = 2. Slot +8 of 0009c0f2 and of AlertSliderGadgetVtable (0009c136). The code of ES1DBSIM's HSliderGadget_InvalidateDeferred (00046c78), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-slider",
+      "verified": {
+        "bytes": "0004b2dc+16",
+        "sha1": "9e51e63401e5",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004b304",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "AlertSliderGadget_OnClick",
+      "description": "(slider, value) in stack order: ES1DBSIM's AlertSliderGadget_OnClick (00046ca0), the owner's vptr read at +0x31a.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004b304+40",
+        "sha1": "382f620e7a76",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004b32c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "AlertSliderGadget_Paint",
+      "description": "(slider) in stack order, its argument removed by this function, slot +4 of AlertSliderGadgetVtable (0009c136): when the knob's x +0x2e differs from the position +0x28, Region_Restore of the region +0x5a at +0x6e from the buffer +0x52; the bar graph's (+0x46, vtable at +0x28) slots +0xc and +4, the second with +0x7a, and +0x4a = +0x7a; the knob's rect +0x2e/+0x36 from the position and the length +0x2c; the display's source page set to its draw page; the region's rect +0x5e to +0x6a set to the knob's and moved by the render context's +0x210/+0x214 for Region_Save into +0x52; Bitmap_Blit of the knob +0x4e with flags 0 at +0x2e; +0x6e and +0x72 = the knob's x0 and y0; the same statements as ES1DBSIM's AlertSliderGadget_Paint (00046cc8) in different code.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-slider",
+      "verified": {
+        "bytes": "0004b32c+413",
+        "sha1": "52a952af0612",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004b578",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "StatusAlertPanel_Ctor",
+      "description": "(panel, rect, keepsScreen, status) in stack order: ES1DBSIM's StatusAlertPanel_Ctor (00046efc) with these changes: 0x56a bytes, the panel's fields past +0x312 six bytes further on; str\\gnl_alrt through Language_StringFilePath (0005f4d4), its groups 20 titles at +0x33a, 40 captions at +0x38a and 80 body lines at +0x42a; status 0x13 two buttons, as status 1; and the numbers read from the int16 000b8e64 to 000b8e86, which the first call fills behind the byte 0009c1ce, the base game's but for the title's margin, -10 where that is -11, and the captions', -1 where that is -3.",
+      "source": "Herculan/docs/es1/simulation/status-and-objectives-panels.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004b578+1147",
+        "sha1": "e6d7e48a6f40",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004b9f4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "GauRect_ElementCtorStatusAlertPanelCopy",
+      "description": "(rect) in stack order: ES1DBSIM's GauRect_ElementCtorStatusAlertPanelCopy (0004726c), the same code.",
+      "source": "Herculan/docs/es1/simulation/status-and-objectives-panels.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004b9f4+66",
+        "sha1": "3871ea75daf6",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004ba38",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "GeneralAlert_Dtor",
+      "description": "(panel, flags) in stack order: ES1DBSIM's GeneralAlert_Dtor (000472b0), the panel's fields past +0x312 six bytes further on.",
+      "source": "Herculan/docs/es1/simulation/status-and-objectives-panels.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004ba38+89",
+        "sha1": "37f6665b779a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004ba94",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "StatusAlertPanel_RunModal",
+      "description": "(panel) in stack order: ES1DBSIM's StatusAlertPanel_RunModal (0004730c), the vptr read at +0x31a.",
+      "source": "Herculan/docs/es1/simulation/status-and-objectives-panels.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004ba94+184",
+        "sha1": "d828e62da5f4",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004bb4c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "StatusAlertPanel_Paint",
+      "description": "(panel) in stack order: ES1DBSIM's StatusAlertPanel_Paint (000473c4), the panel's fields past +0x312 six bytes further on.",
+      "source": "Herculan/docs/es1/simulation/status-and-objectives-panels.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004bb4c+286",
+        "sha1": "4a6af2eef201",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004bc6c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "StatusAlertPanel_OnChildClick",
+      "description": "(panel, flags, child) in stack order, its arguments removed by this function: the status panel's slot +0x10, entered at its padding 0004bc6a. Sets the close byte +0x2b9 to 2 when child is widget 0 and to 3 when it is widget 1 of the +0x2b5 widgets at +0x28d, so StatusAlertPanel_RunModal (0004ba94) answers 0 for the left button and 1 for the right. The code of ES1DBSIM's StatusAlertPanel_OnChildClick (000474e4), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/status-and-objectives-panels.md#the-status-panel--statusalertpanel_ctor-00046efc",
+      "verified": {
+        "bytes": "0004bc6c+119",
+        "sha1": "229d7edf913a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004bce4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "StatusAlertPanel_GetButtonCaption",
+      "description": "(panel, index) in stack order: ES1DBSIM's StatusAlertPanel_GetButtonCaption (0004755c), the captions at +0x322.",
+      "source": "Herculan/docs/es1/simulation/status-and-objectives-panels.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004bce4+28",
+        "sha1": "c05b24aedf3e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004bd9c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "PreferencesPanel_Ctor",
+      "description": "(panel, keepsScreen) in stack order: ES1DBSIM's PreferencesPanel_Ctor (00047578) with these changes: 0x395 bytes, the panel's fields past +0x312 six bytes further on; str\\prf_alrt through Language_StringFilePath (0005f4d4); and the title's and the readouts' numbers read from the int16 000b8e88 to 000b8ea0, which the first call fills behind the byte 0009c35a, the base game's but for the title's margin, -10 where that is -11. The rect tables 0009c2cc to 0009c354 hold the base game's values.",
+      "source": "Herculan/docs/es1/simulation/preferences.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004bd9c+1524",
+        "sha1": "b0fa86fb2603",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004c390",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "PreferencesPanel_Dtor",
+      "description": "(panel, flags) in stack order: ES1DBSIM's PreferencesPanel_Dtor (00047a14), the panel's fields past +0x312 six bytes further on.",
+      "source": "Herculan/docs/es1/simulation/preferences.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004c390+116",
+        "sha1": "3547e8495eb7",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004c404",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "PreferencesPanel_Run",
+      "description": "(panel) in stack order: ES1DBSIM's PreferencesPanel_Run (00047a88), the panel's fields past +0x312 six bytes further on.",
+      "source": "Herculan/docs/es1/simulation/preferences.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004c404+1029",
+        "sha1": "b6085ad0da85",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004c80c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "PreferencesPanel_Paint",
+      "description": "(panel) in stack order: ES1DBSIM's PreferencesPanel_Paint (00047e90), the panel's fields past +0x312 six bytes further on.",
+      "source": "Herculan/docs/es1/simulation/preferences.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004c80c+132",
+        "sha1": "ed934d7b7a9d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004c890",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "PreferencesPanel_Tick",
+      "description": "(panel) in stack order: ES1DBSIM's PreferencesPanel_Tick (00047f14), the repaint counters at +0x38e.",
+      "source": "Herculan/docs/es1/simulation/preferences.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004c890+110",
+        "sha1": "a34b92d50e34",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004c900",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "PreferencesPanel_RefreshRow",
+      "description": "(panel, row) in stack order: ES1DBSIM's PreferencesPanel_RefreshRow (00047f84), the panel's fields past +0x312 six bytes further on.",
+      "source": "Herculan/docs/es1/simulation/preferences.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004c900+242",
+        "sha1": "f65e18ff8e92",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004c9f4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "PreferencesPanel_HandleEvent",
+      "description": "(panel, block), slot +0x14 of PrefsAlertVtable (0009c36e): AlertPanel_HandleEvent (0004acd4) first, answering 1 when it acts; otherwise looks the block's command word up in the four dwords at 0009c3e4, 0x0d and 0x4e (= and keypad +) and 0x0c and 0x4a (- and keypad -), the targets four dwords on. The first two press the focused widget +0x2df with AlertPanel_PressWidget (0004ac90)(panel, 1, index), the other two with flags 2, when it is 4, 5 or 6; any of the four answers 1, any other code 0. ES2's preferences panel uses AlertPanel_HandleEvent alone. The code of ES1DBSIM's PreferencesPanel_HandleEvent (00048078), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/preferences.md#the-loop--preferencespanel_run-00047a88",
+      "verified": {
+        "bytes": "0004c9f4+122",
+        "sha1": "d4f2b0f2a2b2",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004ca70",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "PreferencesPanel_OnClick",
+      "description": "(panel, flags, child) in stack order: ES1DBSIM's PreferencesPanel_OnClick (000480f4), the action at +0x346.",
+      "source": "Herculan/docs/es1/simulation/preferences.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004ca70+114",
+        "sha1": "d1b43e96aa3d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004cae4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "PreferencesPanel_GetButtonCaption",
+      "description": "(panel, index) in stack order: ES1DBSIM's PreferencesPanel_GetButtonCaption (00048168), the captions at +0x352.",
+      "source": "Herculan/docs/es1/simulation/preferences.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004cae4+24",
+        "sha1": "1eebaa50350f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004cafc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "PreferencesPanel_SetDrawHook",
+      "description": "(panel, hook) in stack order: ES1DBSIM's PreferencesPanel_SetDrawHook (00048180), the hook at +0x38a.",
+      "source": "Herculan/docs/es1/simulation/preferences.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004cafc+21",
+        "sha1": "8e87754f041f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004cb14",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "PreferencesPanel_CallDrawHook",
+      "description": "(panel) in stack order: ES1DBSIM's PreferencesPanel_CallDrawHook (00048198), the hook at +0x38a.",
+      "source": "Herculan/docs/es1/simulation/preferences.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004cb14+517",
+        "sha1": "59b59a3045d7",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004cd1c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "PreferencesPanel_Save",
+      "description": "(panel), its argument removed by this function and not read: when any of the seven options PreferencesPanel_SaveList (0009c35c) names, 0 to 6, differs from its load-time copy (Prefs_OptionChanged (0004f9e8)), writes those seven to data\\prefs.cfg with Prefs_SaveSelectedOptions (0004f92c)(the list, 7). Entered by its padding 0004cd19 from PreferencesPanel_Run (0004c404). The code of ES1DBSIM's PreferencesPanel_Save (000483a0), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/preferences.md#saving",
+      "verified": {
+        "bytes": "0004cd1c+52",
+        "sha1": "6c4594c4c595",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004cd50",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "PreferencesPanel_Revert",
+      "description": "(panel), its argument removed by this function and not read: when any of the seven options PreferencesPanel_SaveList (0009c35c) names differs from its load-time copy (Prefs_OptionChanged (0004f9e8)), copies those seven back from it with Prefs_RevertSelectedOptions (0004f8b0)(the list, 7). No reference found by es2_xref. The code of ES1DBSIM's PreferencesPanel_Revert (000483d4), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/preferences.md#saving"
+    },
+    {
+      "address": "0004ce20",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ControlsPanel_Ctor",
+      "description": "(panel, rect, keepsScreen) in stack order: ES1DBSIM's ControlsPanel_Ctor (00048408) with these changes: 0x3ac bytes, the panel's fields past +0x312 six bytes further on; str\\ctl_alrt through Language_StringFilePath (0005f4d4); and the title's and the readouts' numbers read from the int16 000b8ea4 to 000b8eb2, which the first call fills behind the byte 0009c4ea, the base game's but for the title's margin, -10 where that is -11, and the readouts' (2, -1) where that is (2, -2). The captions' margins at 0009c4ac are -1 where the base game's are -2; the rect tables 0009c46c to 0009c4e0 hold the base game's values.",
+      "source": "Herculan/docs/es1/simulation/preferences.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004ce20+1124",
+        "sha1": "bacc4eeb959a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004d284",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ControlsPanel_Dtor",
+      "description": "(panel, flags) in stack order: ES1DBSIM's ControlsPanel_Dtor (000487b4), the panel's fields past +0x312 six bytes further on.",
+      "source": "Herculan/docs/es1/simulation/preferences.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004d284+89",
+        "sha1": "e058db39c014",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004d2e0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ControlsPanel_Run",
+      "description": "(panel) in stack order: ES1DBSIM's ControlsPanel_Run (00048810), the panel's fields past +0x312 six bytes further on, with JOYSTICK stepping option 7 over 7 models where the base game's steps over 6.",
+      "source": "Herculan/docs/es1/simulation/preferences.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004d2e0+1094",
+        "sha1": "b6639e60a975",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004d728",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ControlsPanel_Paint",
+      "description": "(panel) in stack order: ES1DBSIM's ControlsPanel_Paint (00048c58), the panel's fields past +0x312 six bytes further on.",
+      "source": "Herculan/docs/es1/simulation/preferences.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004d728+138",
+        "sha1": "a79b6adc54b7",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004d7b4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ControlsPanel_RefreshRow",
+      "description": "(panel, row) in stack order: ES1DBSIM's ControlsPanel_RefreshRow (00048ce4), the panel's fields past +0x312 six bytes further on.",
+      "source": "Herculan/docs/es1/simulation/preferences.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004d7b4+201",
+        "sha1": "edeccef8d5e6",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004d880",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ControlsPanel_OnClick",
+      "description": "(panel, flags, child) in stack order: ES1DBSIM's ControlsPanel_OnClick (00048db0), the action at +0x39e.",
+      "source": "Herculan/docs/es1/simulation/preferences.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004d880+205",
+        "sha1": "1e1c9f8829bf",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004d950",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ControlsPanel_GetButtonCaption",
+      "description": "(panel, index) in stack order: ES1DBSIM's ControlsPanel_GetButtonCaption (00048e80), the captions at +0x322.",
+      "source": "Herculan/docs/es1/simulation/preferences.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004d950+24",
+        "sha1": "24149e1a7527",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004d968",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ControlsPanel_ApplyDevices",
+      "description": "(panel) in stack order: ES1DBSIM's ControlsPanel_ApplyDevices (00048e98), the panel's fields past +0x312 six bytes further on, with two additions: option 7 at 6 builds the first device with 00051108(0, 1), and Mouse_FitBoundsToDisplay (000531cc) runs after the mouse device is enabled.",
+      "source": "Herculan/docs/es1/simulation/preferences.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004d968+436",
+        "sha1": "d41cf38683e5",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004db1c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ControlsPanel_Revert",
+      "description": "(panel) in stack order: ES1DBSIM's ControlsPanel_Revert (0004903c), the panel's fields past +0x312 six bytes further on.",
+      "source": "Herculan/docs/es1/simulation/preferences.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004db1c+123",
+        "sha1": "fd140912daa2",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004ee7c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ObjectivesPanel_Ctor",
+      "description": "(panel, rect, keepsScreen) in stack order: ES1DBSIM's ObjectivesPanel_Ctor (0004a1b4) in 0x3a4 bytes, the panel's fields past +0x312 six bytes further on, str\\obj_alrt through Language_StringFilePath (0005f4d4), and the numbers read from the int16 000b8ed4 to 000b8ef4, which the first call fills behind the byte 0009c896 with the base game's.",
+      "source": "Herculan/docs/es1/simulation/status-and-objectives-panels.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004ee7c+964",
+        "sha1": "d749e0789b74",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004f240",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ObjectivesPanel_Dtor",
+      "description": "(panel, flags) in stack order: ES1DBSIM's ObjectivesPanel_Dtor (0004a480), the panel's fields past +0x312 six bytes further on.",
+      "source": "Herculan/docs/es1/simulation/status-and-objectives-panels.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004f240+105",
+        "sha1": "2da8dfbd9d5b",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004f2ac",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ObjectivesPanel_RunModal",
+      "description": "(panel) in stack order: ES1DBSIM's ObjectivesPanel_RunModal (0004a4ec), the vptr read at +0x31a.",
+      "source": "Herculan/docs/es1/simulation/status-and-objectives-panels.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004f2ac+184",
+        "sha1": "f19f356b907c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004f364",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ObjectivesPanel_Paint",
+      "description": "(panel) in stack order: ES1DBSIM's ObjectivesPanel_Paint (0004a5a4), the panel's fields past +0x312 six bytes further on.",
+      "source": "Herculan/docs/es1/simulation/status-and-objectives-panels.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004f364+249",
+        "sha1": "bca720209095",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004f460",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ObjectivesPanel_OnChildClick",
+      "description": "(panel, flags, child) in stack order, its arguments removed by this function: the objectives panel's slot +0x10, entered at its padding 0004f45d. Sets the close byte +0x2b9 to 1 when child is widget 0 of the +0x2b5 widgets at +0x28d, so ObjectivesPanel_RunModal (0004f2ac) answers 1. The code of ES1DBSIM's ObjectivesPanel_OnChildClick (0004a6a0), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/status-and-objectives-panels.md#the-objectives-panel--objectivespanel_ctor-0004a1b4",
+      "verified": {
+        "bytes": "0004f460+109",
+        "sha1": "349b021108cb",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004f4d0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ObjectivesPanel_GetButtonCaption",
+      "description": "(panel, index) in stack order: ES1DBSIM's ObjectivesPanel_GetButtonCaption (0004a710), the caption at +0x332.",
+      "source": "Herculan/docs/es1/simulation/status-and-objectives-panels.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004f4d0+18",
+        "sha1": "6a7f3c17337d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004f4e4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Prefs_ClearHandlersAndInit",
+      "description": "No arguments: ES1DBSIM's Prefs_ClearHandlersAndInit (0004a724) over the 22 handlers at 000c5148.",
+      "source": "Herculan/docs/es1/simulation/preferences.md#the-expansions-options; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004f4e4+30",
+        "sha1": "a1c77475f3ff",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0004f504",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -7061,6 +8537,93 @@
       }
     },
     {
+      "address": "0004f5fc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Prefs_CommitOptions",
+      "description": "(apply) in stack order: ES1DBSIM's Prefs_CommitOptions (0004a83c) over 22 options.",
+      "source": "Herculan/docs/es1/simulation/preferences.md#the-expansions-options; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0004f5fc+106",
+        "sha1": "74a365e1495d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004f6d4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Prefs_SetOption",
+      "description": "(apply, value, index) in stack order, callee-cleaned: writes one option: saves the old byte at Prefs_PreviousOptions (000c5132)[index], stores value at Prefs_Options (000c5106)[index], and when apply is non-zero and the handler Prefs_HandlerTable (000c5148)[index] is set calls it with value. The code of ES1DBSIM's Prefs_SetOption (0004a914), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 0004f6d4"
+    },
+    {
+      "address": "0004f70c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Prefs_ToggleOption",
+      "description": "(apply, index) in stack order, callee-cleaned: saves Prefs_Options (000c5106)[index] at Prefs_PreviousOptions (000c5132)[index], then Prefs_SetOption(apply, value ^ 1, index); returns the new value. The code of ES1DBSIM's Prefs_ToggleOption (0004a94c), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 0004f70c"
+    },
+    {
+      "address": "0004f748",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Prefs_StepOption",
+      "description": "(apply, modulus, index) in stack order, callee-cleaned: saves Prefs_Options (000c5106)[index] at Prefs_PreviousOptions (000c5132)[index], steps it forward, wrapping to 0 when it reaches modulus, and hands it to Prefs_SetOption(apply, value, index); returns the new value. The code of ES1DBSIM's Prefs_StepOption (0004a988), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 0004f748"
+    },
+    {
+      "address": "0004f790",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Prefs_StepOptionBack",
+      "description": "(apply, modulus, index) in stack order, its arguments removed by this function: saves Prefs_Options (000c5106)[index] at Prefs_PreviousOptions (000c5132)[index], takes 1 from it, giving modulus - 1 below 0, and hands it to Prefs_SetOption (0004f6d4)(apply, value, index). The code of ES1DBSIM's Prefs_StepOptionBack (0004a9d0), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/preferences.md#the-option-array"
+    },
+    {
+      "address": "0004f7d8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Prefs_IncreaseOption",
+      "description": "(apply, amount, index) in stack order, its arguments removed by this function: saves Prefs_Options (000c5106)[index] at Prefs_PreviousOptions (000c5132)[index]; the new value is 0 when it is 0xff, 0xff when adding amount would pass 0xff, and the value plus amount otherwise; Prefs_SetOption (0004f6d4)(apply, that, index). The code of ES1DBSIM's Prefs_IncreaseOption (0004aa18), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/preferences.md#the-option-array"
+    },
+    {
+      "address": "0004f838",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Prefs_DecreaseOption",
+      "description": "(apply, amount, index) in stack order, its arguments removed by this function: saves Prefs_Options (000c5106)[index] at Prefs_PreviousOptions (000c5132)[index]; the new value is 0xff when it is 0, 0 when it is below amount, and the value less amount otherwise; Prefs_SetOption (0004f6d4)(apply, that, index). The code of ES1DBSIM's Prefs_DecreaseOption (0004aa78), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/preferences.md#the-option-array"
+    },
+    {
+      "address": "0004f88c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Prefs_RevertOption",
+      "description": "(apply, index) in stack order, callee-cleaned: Prefs_SetOption(apply, Prefs_LoadedOptions (000c511c)[index], index), the shadow value, and returns it. The code of ES1DBSIM's Prefs_RevertOption (0004aacc), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 0004f88c"
+    },
+    {
+      "address": "0004f8b0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Prefs_RevertSelectedOptions",
+      "description": "(indices, count) in stack order, its arguments removed by this function: for each of count int16 indices, copies Prefs_LoadedOptions (000c511c)[index] over Prefs_Options (000c5106)[index], calling no handler. es2_xref finds calls from Prefs_Init (0004fdd4) and PreferencesPanel_Revert (0004cd50). The code of ES1DBSIM's Prefs_RevertSelectedOptions (0004aaf0), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/preferences.md#saving"
+    },
+    {
       "address": "0004f92c",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -7074,6 +8637,24 @@
         "scope": "body",
         "via": "decompile"
       }
+    },
+    {
+      "address": "0004f9e8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Prefs_OptionChanged",
+      "description": "(index): whether Prefs_Options (000c5106)[index] differs from the load-time copy Prefs_LoadedOptions (000c511c)[index]. The code of ES1DBSIM's Prefs_OptionChanged (0004ac2c), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/preferences.md#saving"
+    },
+    {
+      "address": "0004fa08",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Prefs_SetHandler",
+      "description": "(handler, option) in stack order, frameless, its arguments removed by this function: stores the handler in the table Prefs_HandlerTable (000c5148) at the option's index, the handler Prefs_SetOption (0004f6d4) and Prefs_Load (0004f504) call with the option's value. The code of ES1DBSIM's Prefs_SetHandler (0004ac4c), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/mech-locomotion.md#the-throttle--mech_applythrottleinput-00011afc; ES1DBSIM disassembly at 0004ac4c"
     },
     {
       "address": "0004fc7c",
@@ -7376,6 +8957,21 @@
       }
     },
     {
+      "address": "0005a194",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "TSTexture4Poly_Render",
+      "description": "(poly) in stack order: ES1DBSIM's TSTexture4Poly_Render (0005410c) with the corners' texture points (3, 3), (columns - 3, 3), (columns - 3, rows - 3) and (3, rows - 3), where the base game's are (0, 0) to (columns - 1, rows - 1). It reads the shade table count at 0009e840, the base game's 000973f4, and the tables' array at 0009e83c.",
+      "source": "Herculan/docs/es1/rendering/polygon-shading.md#the-expansions-textured-faces; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0005a194+708",
+        "sha1": "edf791545f87",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0005b388",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -7526,6 +9122,51 @@
       }
     },
     {
+      "address": "0005d8c8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "PreferencesPanel_Raise",
+      "description": "No arguments: ES1DBSIM's PreferencesPanel_Raise (00057820), the outside view's rect and projection made from the display's width (00073730 on 000c58f0, 0) less 1 and the panel's y0 less 1, which are the base game's 319 and 110 on a 320-wide display.",
+      "source": "Herculan/docs/es1/simulation/preferences.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0005d8c8+695",
+        "sha1": "00a3bb06ba3f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0005e4d0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Sim_DeathFlash",
+      "description": "No arguments: ES1DBSIM's Sim_DeathFlash (00058414) with CockpitView_ClearShake (000275a4) after the digital sounds are stopped and before the shake band is set.",
+      "source": "Herculan/docs/es1/simulation/main-loop.md#the-death-flash--sim_deathflash-00058414; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0005e4d0+355",
+        "sha1": "c5bc3890e4d0",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0005e69c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Music_Tick",
+      "description": "No arguments: ES1DBSIM's Music_Tick (000585dc), the first song being 0007fc50's count of seconds, the DOS date and time, modulo 3 where the base game's is Math_RandomBelow of 3.",
+      "source": "Herculan/docs/es1/simulation/main-loop.md#the-music--music_tick-000585dc; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0005e69c+890",
+        "sha1": "9a187d6cf6e1",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0005ea18",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -7663,7 +9304,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Sim_MainTick",
-      "description": "(): the expansion's twin of ES1DBSIM's Sim_MainTick (00059700). Unless 000bd5f6 is set, five pools are walked from the start with Pool_Prev, an element whose tick answers non-zero destroyed through slot +0xc with 3: 000b6308 by FUN_000067c4, g_SmokeBallPool (000b63e8) by FUN_00007394, 000b6454 by FUN_00007580, 000b6378 by FUN_00006f10, and the drop pods (000b6534) by Meteor_Tick (00007cd0); then 000bd62a is cleared, 000b65a4's elements run slot +0x18 with the same destroy, g_BasePool (000b61ec)'s run slot +0x1c, and each group of 000c3fbe (count 000c3fc2, 0x28 bytes each) runs FUN_0001f590 with no action at +0x16, otherwise Group_DeploymentCheck (0001f1f8). Then 000bd600, when set, is cleared and sets 000bd5f6; Sim_PollPlayerInput(FUN_00051f84's block) answering non-zero answers true; otherwise FUN_00021f10(LocalPlayerMech (000bd5ea)) and ViewChain_Apply, and unless 000bd5f6 is set FUN_0000fc8c and Mech_PerTickSystemsUpdate on each element of 000b6b7c whose group's +0x16 is 0 and whose +0x93 is clear; then FUN_00010ea0(LocalPlayerMech): negative answers false; 2 runs FUN_0005e4d0 and answers true; any other builds FUN_0004b578(0, 0, 1, the status, 0x12 for 3 when FUN_0001fb00 on the player's group leaves +0x93 set), runs its slot +0xc and answers whether that equals the status's int16 of 0009e538.",
+      "description": "(): the expansion's twin of ES1DBSIM's Sim_MainTick (00059700). Unless 000bd5f6 is set, five pools are walked from the start with Pool_Prev, an element whose tick answers non-zero destroyed through slot +0xc with 3: 000b6308 by FUN_000067c4, g_SmokeBallPool (000b63e8) by FUN_00007394, 000b6454 by FUN_00007580, 000b6378 by FUN_00006f10, and the drop pods (000b6534) by Meteor_Tick (00007cd0); then 000bd62a is cleared, 000b65a4's elements run slot +0x18 with the same destroy, g_BasePool (000b61ec)'s run slot +0x1c, and each group of 000c3fbe (count 000c3fc2, 0x28 bytes each) runs FUN_0001f590 with no action at +0x16, otherwise Group_DeploymentCheck (0001f1f8). Then 000bd600, when set, is cleared and sets 000bd5f6; Sim_PollPlayerInput(FUN_00051f84's block) answering non-zero answers true; otherwise FUN_00021f10(LocalPlayerMech (000bd5ea)) and ViewChain_Apply, and unless 000bd5f6 is set FUN_0000fc8c and Mech_PerTickSystemsUpdate on each element of 000b6b7c whose group's +0x16 is 0 and whose +0x93 is clear; then Mission_PollStatus(LocalPlayerMech): negative answers false; 2 runs Sim_DeathFlash and answers true; any other builds StatusAlertPanel_Ctor(0, 0, 1, the status, 0x12 for 3 when FUN_0001fb00 on the player's group leaves +0x93 set), runs its slot +0xc and answers whether that equals the status's int16 of 0009e538.",
       "source": "Herculan/docs/es1/simulation/mission-groups.md#the-expansions-arrivals; ES1XDBSIM decompile at 0005f950",
       "verified": {
         "bytes": "0005f950+990",
@@ -9314,6 +10955,15 @@
       "source": "Herculan/docs/es1/simulation/mission-status.md#the-poll--mission_pollstatus-0000f454; ES1DBSIM image bytes at 00091700"
     },
     {
+      "address": "00098298",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Mission_StatusBySelector",
+      "description": "10 int16 indexed by the mission's selector, ES1DBSIM's Mission_StatusBySelector (00091728) with 0x13 for selector 5 where that has 14: 12, 11, 11, 15, 13, 19, 16, 14, 16, 16.",
+      "source": "Herculan/docs/es1/simulation/mission-status.md#the-expansions-status"
+    },
+    {
       "address": "00098458",
       "binary": "ES1XDBSIM",
       "type": "data",
@@ -10231,6 +11881,24 @@
       "source": "Herculan/docs/es1/simulation/cockpit-mouse.md#the-callback-and-the-queue"
     },
     {
+      "address": "0009be66",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "AlertPanel_OpenCount",
+      "description": "int16: the panels up, ES1DBSIM's AlertPanel_OpenCount (00094d78).",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-expansions-panels"
+    },
+    {
+      "address": "0009bf12",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "AlertVtable",
+      "description": "The in-mission panels' base table, ES1DBSIM's AlertVtable (00094e26).",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-expansions-panels"
+    },
+    {
       "address": "0009c0a8",
       "binary": "ES1XDBSIM",
       "type": "data",
@@ -10240,6 +11908,15 @@
       "source": "Herculan/docs/es1/simulation/alert-panels.md#the-slider"
     },
     {
+      "address": "0009c1d2",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "GeneralAlertVtable",
+      "description": "The status panel's table, ES1DBSIM's GeneralAlertVtable (0009507e).",
+      "source": "Herculan/docs/es1/simulation/status-and-objectives-panels.md#the-expansions-panels"
+    },
+    {
       "address": "0009c35c",
       "binary": "ES1XDBSIM",
       "type": "data",
@@ -10247,6 +11924,33 @@
       "name": "PreferencesPanel_SaveList",
       "description": "Seven int16 option indices, 0 to 6, which PreferencesPanel_Save (0004cd1c) and PreferencesPanel_Revert (0004cd50) test and pass on. ES1DBSIM's PreferencesPanel_SaveList is at 0009519c.",
       "source": "Herculan/docs/es1/simulation/preferences.md#saving"
+    },
+    {
+      "address": "0009c36e",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "PrefsAlertVtable",
+      "description": "The preferences panel's table, ES1DBSIM's PrefsAlertVtable (000951ae).",
+      "source": "Herculan/docs/es1/simulation/preferences.md#the-expansions-panels"
+    },
+    {
+      "address": "0009c4ee",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "ControlsAlertVtable",
+      "description": "The controls panel's table, ES1DBSIM's ControlsAlertVtable (000952c6).",
+      "source": "Herculan/docs/es1/simulation/preferences.md#the-expansions-panels"
+    },
+    {
+      "address": "0009c89a",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "ObjectiveAlertVtable",
+      "description": "The objectives panel's table, ES1DBSIM's ObjectiveAlertVtable (000955d6).",
+      "source": "Herculan/docs/es1/simulation/status-and-objectives-panels.md#the-expansions-panels"
     },
     {
       "address": "0009c983",
@@ -10319,6 +12023,15 @@
       "name": "IMFlightstickProVtable",
       "description": "The vtable IMFlightstickPro_Ctor (0005103c) stores at +0x87: IMFlightstickPro_ReadState (0005108c) through its padding at +4. ES1DBSIM's IMFlightstickProVtable is at 00095796.",
       "source": "Herculan/docs/es1/simulation/joystick.md#the-classes"
+    },
+    {
+      "address": "0009cb3c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "AlertPanel_NoneOpen",
+      "description": "Byte, 1 in the image: cleared by AlertPanel_Enter (0004a568) while no panel is up and set by AlertPanel_Leave (0004a730) as the last one closes. The keyboard subscriber 00051c80 takes a key only while it is set.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-expansions-panels"
     },
     {
       "address": "0009cbc8",
@@ -10652,6 +12365,24 @@
       "name": "Mem_PeakUse",
       "description": "dword: the heap's highest use, which Mem_TrackPeakUse (0005f40c) raises each frame. ES1DBSIM's Mem_PeakUse is at 00096f08.",
       "source": "Herculan/docs/es1/simulation/main-loop.md#globals; ES1DBSIM disassembly"
+    },
+    {
+      "address": "0009e840",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "TextureShade_TableCount",
+      "description": "int32: the count of texture shade tables TSTexture4Poly_Render (0005a194) picks by a face's light, ES1DBSIM's 000973f4; 0 draws the bitmap with no table.",
+      "source": "Herculan/docs/es1/rendering/polygon-shading.md#the-expansions-textured-faces"
+    },
+    {
+      "address": "0009e844",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "TextureShade_KeptTableCount",
+      "description": "int32: the copy of TextureShade_TableCount (0009e840) the drawers that set that to 0 put it back from, ES1DBSIM's 000973f8.",
+      "source": "Herculan/docs/es1/rendering/polygon-shading.md#the-expansions-textured-faces"
     },
     {
       "address": "0009e8a4",
@@ -11407,6 +13138,15 @@
       "name": "CockpitMouse_CanvasPoint",
       "description": "Two int32: the last record's point less the active root's viewport origin (+0x227, +0x22b), which CockpitMouse_ProcessQueue (00048a5c) stores on a move, a left press and a release. es2_xref finds its address pushed by Gunsight_ClickGadget_OnClick (000370a8), MFDListGadget_OnClick (0003f174) and HDDListGadget_OnClick (000465c4). ES1DBSIM's CockpitMouse_CanvasPoint is at 000b16d4.",
       "source": "Herculan/docs/es1/simulation/cockpit-mouse.md#the-frames-mouse-events--cockpitmouse_processqueue-000444d0"
+    },
+    {
+      "address": "000b8e30",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "AlertPanel_ScreenRect",
+      "description": "Four int32, ES1DBSIM's AlertPanel_ScreenRect (000b1708), which Widget_LoadStylesAndFonts (0004a438) sets to {0, 0, 320, 200} from the display's width and height, where the base game's is {0, 0, 319, 199}.",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-expansions-panels"
     },
     {
       "address": "000b8e54",
@@ -12316,6 +14056,78 @@
       "name": "CockpitMouse_LastButtons",
       "description": "The buttons of the last mouse event CockpitMouse_OnEvent (000489f0) took; a change of them is always queued. ES1DBSIM's CockpitMouse_LastButtons is at 000bd538.",
       "source": "Herculan/docs/es1/simulation/cockpit-mouse.md#the-callback-and-the-queue"
+    },
+    {
+      "address": "000c50e2",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "WidgetCorners",
+      "description": "The dba\\corners bank, ES1DBSIM's WidgetCorners (000bd53e).",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-expansions-panels"
+    },
+    {
+      "address": "000c50e6",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "WidgetFont_Title",
+      "description": "The font title, ES1DBSIM's WidgetFont_Title (000bd542).",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-expansions-panels"
+    },
+    {
+      "address": "000c50ea",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "WidgetFont_Cpylw",
+      "description": "The font cpylw, ES1DBSIM's WidgetFont_Cpylw (000bd546).",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-expansions-panels"
+    },
+    {
+      "address": "000c50ee",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "WidgetFont_Active",
+      "description": "The font active, ES1DBSIM's WidgetFont_Active (000bd54a).",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-expansions-panels"
+    },
+    {
+      "address": "000c50f2",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "WidgetFont_Pushed",
+      "description": "The font pushed, ES1DBSIM's WidgetFont_Pushed (000bd54e).",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-expansions-panels"
+    },
+    {
+      "address": "000c50f6",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "WidgetFont_Inactive",
+      "description": "The font inactive, ES1DBSIM's WidgetFont_Inactive (000bd552).",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-expansions-panels"
+    },
+    {
+      "address": "000c50fa",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "WidgetFont_Green6x8",
+      "description": "The font green6x8, ES1DBSIM's WidgetFont_Green6x8 (000bd556).",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-expansions-panels"
+    },
+    {
+      "address": "000c50fe",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "WidgetFont_Red6x8",
+      "description": "The font red6x8, ES1DBSIM's WidgetFont_Red6x8 (000bd55a).",
+      "source": "Herculan/docs/es1/simulation/alert-panels.md#the-expansions-panels"
     },
     {
       "address": "000c5106",

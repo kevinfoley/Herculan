@@ -40,7 +40,7 @@ public static class Es1Skirting {
 
 		var block = mech.Behaviour;
 		var stashed = block.Descriptor;
-		block.SetState(Es1MechBehaviour.States[Es1MechBehaviour.Skirting], globals.DwellJitter);
+		block.SetState(Es1MechBehaviour.SkirtingState(globals.Build), globals.DwellJitter);
 		block.Stashed = stashed;
 		// Retail reads the target unchecked, and the combat thinks run this gate before their own test for one; with none
 		// the range is 0 here, an engine guard.

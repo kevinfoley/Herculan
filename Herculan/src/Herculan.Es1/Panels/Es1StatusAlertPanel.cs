@@ -11,12 +11,16 @@ namespace Herculan.Es1.Panels;
 /// prompt (status 0), the quit prompt (status 1) and every mission alert, a title, up to four lines of text and one or
 /// two buttons, all picked by the status from <c>str\GNL_ALRT.STR</c>, on a plate from <c>dba\gnl2alrt</c> for
 /// statuses 0 and 1 and <c>dba\gnl_alrt</c> for the rest. Its loop answers 0 for the left button and 1 for the right.
+///
+/// <para>On an expansion install it is the expansion's (<c>ES1XDBSIM 0004b578</c>;
+/// docs/es1/simulation/status-and-objectives-panels.md#the-expansions-panels): status <c>0x13</c>, a row of its own in the
+/// expansion's table, with two buttons, and the captions and the title lower on their rects.</para>
 /// </summary>
 public sealed class Es1StatusAlertPanel : Es1AlertPanel {
 	/// <summary>The panel's size, 222 × 109 on the 320 × 200 screen.</summary>
 	public const int Width = 222, Height = 109;
 
-	/// <summary>The rows of <c>str\GNL_ALRT.STR</c>, one a status: 19 titles, then two captions and four body lines each.</summary>
+	/// <summary>The rows of the base game's <c>str\GNL_ALRT.STR</c>, one a status: 19 titles, then two captions and four body lines each.</summary>
 	public const int StatusCount = 19;
 
 	/// <summary><c>P</c>'s status, <c>PAUSE</c>, and <c>Ctrl+Q</c>'s and <c>Ctrl+Esc</c>'s, <c>QUIT TO DOS?</c>.</summary>
@@ -33,6 +37,9 @@ public sealed class Es1StatusAlertPanel : Es1AlertPanel {
 
 	/// <summary>The captions' and the title's vertical margins.</summary>
 	private const int CaptionMarginY = -3, TitleMarginY = -11;
+
+	/// <summary>The expansion's captions' and title's vertical margins (<c>ES1XDBSIM 000b8e7c</c>, <c>000b8e6a</c>).</summary>
+	private const int ExpansionCaptionMarginY = -1, ExpansionTitleMarginY = -10;
 
 	/// <summary>The string table's three groups.</summary>
 	private const int TitleGroup = 0, CaptionGroup = 1, BodyGroup = 2;
@@ -52,14 +59,16 @@ public sealed class Es1StatusAlertPanel : Es1AlertPanel {
 	/// <param name="rect">The panel's rectangle, or null to center it.</param>
 	/// <param name="keepsScreen">Whether a buffer keeps the screen under the panel.</param>
 	public Es1StatusAlertPanel(Es1AlertGlobals globals, int status, Es1Rect? rect = null, bool keepsScreen = true)
-		: base(globals, rect is { } at ? SetRect(Height, Width, at.Y0, at.X0) : CenterRect(Height, Width), keepsScreen) {
+		: base(globals, rect is { } at ? SetRect(Height, Width, at.Y0, at.X0) : CenterRect(globals.Build, Height, Width), keepsScreen) {
 		Status = status;
 		var content = globals.Content;
 		var widgets = globals.Widgets;
-		// str\gnl_alrt, through ResourcePath_BuildFolderName, into the base's string table.
-		Strings = content != null ? SimStrings.LoadUntranslated(content, "GNL_ALRT.STR") : null;
+		bool expansion = globals.Build.IsExpansion;
+		// str\gnl_alrt, through ResourcePath_BuildFolderName, or the expansion's Language_StringFilePath, into the base's
+		// string table; base ES1's content is English.
+		Strings = content != null ? SimStrings.Load(content, "GNL_ALRT.STR") : null;
 
-		int[] columns = ButtonColumns(status);
+		int[] columns = ButtonColumns(status, expansion);
 		Plate = content != null
 			? Es1WidgetResources.LoadFrames(content, status is PauseStatus or QuitStatus ? "GNL2ALRT" : "GNL_ALRT")?.FirstOrDefault()
 			: null;
@@ -67,7 +76,7 @@ public sealed class Es1StatusAlertPanel : Es1AlertPanel {
 			var buttonRect = new Es1Rect(columns[index], ButtonTop, columns[index] + ButtonWidth, ButtonBottom);
 			var button = new Es1PanelButton(index, this, buttonRect);
 			var caption = new Es1Label(widgets.Cpylw);
-			caption.SetRect(Es1Label.Centered, buttonRect, 0, CaptionMarginY);
+			caption.SetRect(Es1Label.Centered, buttonRect, 0, expansion ? ExpansionCaptionMarginY : CaptionMarginY);
 			button.Caption = caption;
 			Root.RegisterClickable(button);
 			AddWidget(button);
@@ -78,7 +87,7 @@ public sealed class Es1StatusAlertPanel : Es1AlertPanel {
 		int titleWidth = widgets.Title?.Measure(Title ?? "") ?? 0;
 		int barLeft = (Region.X1 - Region.X0 - titleWidth - TitleBarMargin) >> 1;
 		TitleBar = new Es1Rect(barLeft, TitleTop, barLeft + titleWidth + TitleBarMargin, TitleTop + TitleBarHeight);
-		TitleLabel.SetRect(Es1Label.Centered, TitleBar, 0, TitleMarginY);
+		TitleLabel.SetRect(Es1Label.Centered, TitleBar, 0, expansion ? ExpansionTitleMarginY : TitleMarginY);
 
 		for (int line = 0; line < BodyLines; line++) {
 			_body[line] = new Es1Label(widgets.Green6x8);
@@ -104,12 +113,14 @@ public sealed class Es1StatusAlertPanel : Es1AlertPanel {
 	/// <summary>
 	/// The buttons' left columns for the status, the jump table <c>000950c0</c> behind an unsigned bound
 	/// against <c>0x12</c>: one at <i>x</i> 71 for 0, 2, 3, 7, 8, <c>0x11</c> and <c>0x12</c>; two at 22 and 120 for 1, 4
-	/// to 6, 9, 10 and <c>0xb</c> to <c>0x10</c>; none for any other.
+	/// to 6, 9, 10 and <c>0xb</c> to <c>0x10</c>, and in the expansion for <c>0x13</c>; none for any other.
 	/// </summary>
 	/// <param name="status">The status.</param>
-	public static int[] ButtonColumns(int status) => (uint)status switch {
+	/// <param name="expansion">Whether the simulator is the expansion's.</param>
+	public static int[] ButtonColumns(int status, bool expansion) => (uint)status switch {
 		0 or 2 or 3 or 7 or 8 or 0x11 or 0x12 => [71],
 		1 or 4 or 5 or 6 or 9 or 10 or (>= 0xb and <= 0x10) => [22, 120],
+		0x13 when expansion => [22, 120],
 		_ => [],
 	};
 

@@ -27,6 +27,18 @@ public static class Es1MechBehaviour {
 	public static IReadOnlyList<Es1BehaviourDescriptor> States { get; } = BuildStateTable();
 
 	/// <summary>
+	/// The expansion's <c>skirting</c> descriptor, the one its <c>Behaviour_BuildStateTable</c> (<c>ES1XDBSIM 000119a8</c>)
+	/// fills otherwise: the mask is 3, ES2's, so flag 1 is set
+	/// (docs/es1/simulation/shields-and-behaviour-states.md#the-hercs-state-table).
+	/// </summary>
+	private static readonly Es1BehaviourDescriptor ExpansionSkirting =
+		new("skirting", 10, 3, Ai.Es1Skirting.SkirtThink, Es1MechMovement.MovementTick, Ai.Es1StateChoice.SelectBehaviour, 0);
+
+	/// <summary>The build's <c>skirting</c> descriptor: <see cref="States"/>' or the expansion's.</summary>
+	/// <param name="build">The simulator's build.</param>
+	public static Es1BehaviourDescriptor SkirtingState(Install.Es1Build build) => build.IsExpansion ? ExpansionSkirting : States[Skirting];
+
+	/// <summary>
 	/// <c>Mech_AiTick</c> (<c>0000d8e8</c>): with a descriptor, the reassess when the countdown is 0; the countdown run
 	/// unless the (new) descriptor's flag 0 is set; the move; the think, its non-zero answer zeroing the countdown, unless
 	/// <c>+0xa9</c> is set, which is cleared instead; then <c>Behaviour_CountTick</c>.

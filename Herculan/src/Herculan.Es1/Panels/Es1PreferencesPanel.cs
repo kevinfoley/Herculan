@@ -71,6 +71,9 @@ public sealed class Es1PreferencesPanel : Es1AlertPanel {
 	/// <summary>The title bar: from <i>y</i> 4 to 21, 20 wider than the title; the title's margin.</summary>
 	private const int TitleTop = 4, TitleBottom = 21, TitleBarMargin = 20, TitleMarginY = -11;
 
+	/// <summary>The expansion's title's margin (<c>ES1XDBSIM 000b8e96</c>; docs/es1/simulation/preferences.md#the-expansions-panels).</summary>
+	private const int ExpansionTitleMarginY = -10;
+
 	/// <summary><c>str\prf_alrt</c>'s four groups.</summary>
 	private const int TitleGroup = 0, CaptionGroup = 1, OffOnGroup = 2, RadioGroup = 3;
 
@@ -83,7 +86,7 @@ public sealed class Es1PreferencesPanel : Es1AlertPanel {
 	/// rect; the plate; the string table's four groups; the nine buttons, each with its caption label in <c>cpylw</c>
 	/// centered with the margin (0, −1), registered with the panel's root and added to the list, CONTROLS and DONE after
 	/// the other seven; the title label in <c>title</c> on a bar 20 wider than the title, centered with the margin
-	/// (0, −11); the four readouts in <c>green6x8</c>, left-aligned with the margin (2, −1) on a fill of <c>0x3f</c>; the
+	/// (0, −11), or the expansion's (0, −10); the four readouts in <c>green6x8</c>, left-aligned with the margin (2, −1) on a fill of <c>0x3f</c>; the
 	/// three LED bars of range 255, unlit <c>0x3f</c> and shades 50 and 49; DONE the cancel widget; no draw hook and the
 	/// repaint counters clear.
 	/// </summary>
@@ -92,8 +95,9 @@ public sealed class Es1PreferencesPanel : Es1AlertPanel {
 		var content = globals.Content;
 		var widgets = globals.Widgets;
 		Plate = content != null ? Es1WidgetResources.LoadFrames(content, "PRF_ALRT")?.FirstOrDefault() : null;
-		// str\prf_alrt, through ResourcePath_BuildFolderName, into the base's string table.
-		Strings = content != null ? SimStrings.LoadUntranslated(content, "PRF_ALRT.STR") : null;
+		// str\prf_alrt, through ResourcePath_BuildFolderName, or the expansion's Language_StringFilePath, into the base's
+		// string table; base ES1's content is English.
+		Strings = content != null ? SimStrings.Load(content, "PRF_ALRT.STR") : null;
 		Title = Strings?.Text(TitleGroup, 0);
 
 		foreach (var (button, rect) in Buttons) {
@@ -109,7 +113,7 @@ public sealed class Es1PreferencesPanel : Es1AlertPanel {
 		int titleWidth = widgets.Title?.Measure(Title ?? "") ?? 0;
 		int barLeft = (Region.X1 - Region.X0 - titleWidth - TitleBarMargin) >> 1;
 		TitleBar = new Es1Rect(barLeft, TitleTop, barLeft + titleWidth + TitleBarMargin, TitleBottom);
-		TitleLabel.SetRect(Es1Label.Centered, TitleBar, 0, TitleMarginY);
+		TitleLabel.SetRect(Es1Label.Centered, TitleBar, 0, globals.Build.IsExpansion ? ExpansionTitleMarginY : TitleMarginY);
 
 		for (int i = 0; i < _readouts.Length; i++) {
 			_readouts[i] = new Es1Label(widgets.Green6x8) { FillColor = ReadoutFill };

@@ -105,6 +105,7 @@ public sealed class Es1World {
 		}
 
 		world.Globals.HeaderWord3 = script.Header[3];
+		world.Globals.HeaderWord4 = script.Header[4];
 		world.Globals.MissionBox = script.Box;
 		world.Globals.MissionModeFlag = script.Header[2];
 		world.Globals.UnlimitedAmmoFlag = script.Header[5];

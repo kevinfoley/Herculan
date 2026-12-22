@@ -244,7 +244,7 @@ public class Es1AlertPanelTests {
 			display.Plot(x, 50, 1);
 		}
 
-		var rect = Es1AlertPanel.CenterRect(Es1ObjectivesPanel.Height, Es1ObjectivesPanel.Width);
+		var rect = Es1AlertPanel.CenterRect(rig.Panels.Build, Es1ObjectivesPanel.Height, Es1ObjectivesPanel.Width);
 		new Es1PanelCanvas(display, rect).DrawLine(-2, 5, 400, 5, 9);
 
 		var page = Page(display, shown);

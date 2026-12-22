@@ -186,6 +186,18 @@ The region's and render context's copies, each (object, flags), storing its tabl
 
 The status panel (`P`, `Q`, `Ctrl+Q` and the mission's alerts), `StatusAlertPanel_Ctor` (`00046efc`), and the objectives panel (`F11`), `ObjectivesPanel_Ctor` (`0004a1b4`), are written up in [`status-and-objectives-panels.md`](status-and-objectives-panels.md). `F12`'s and `Alt+P`'s preferences panel, `PreferencesPanel_Ctor` (`00047578`), and the controls panel its CONTROLS raises, `ControlsPanel_Ctor` (`00048408`), are members on this base, written up in [`preferences.md`](preferences.md).
 
+## The expansion's panels
+
+**The expansion's panels work as the base game's; each is centered on the whole 320 × 200 screen, so one of an even width stands a column further right, and its text comes in the game's language.** Addresses in this section are `ES1XDBSIM`'s.
+
+- **Centering.** `Widget_LoadStylesAndFonts` (`0004a438`) ends by setting `AlertPanel_ScreenRect` (`000b8e30`) to {0, 0, the display's width, its height}, {0, 0, 320, 200}, where the base game's `Alert_StaticInit` gives {0, 0, 319, 199}. `AlertPanel_CenterRect` (`0004ae00`) is the base game's code, so *x* = (320 − *width*) >> 1 and *y* = (200 − *height*) >> 1: the status and controls panels, 222 × 109, stand at (49, 45) where the base game's stand at (48, 45), and the objectives panel, 315 × 109, at (2, 45) as there.
+- **The panel object.** The input block is `0x31` bytes where the base game's is `0x2b`, so `AlertPanel_CtorBase` (`00049fb0`) makes room for 6 more from `+0x2e8`: the byte that puts the cursor back is `+0x319`, the vptr `+0x31a`, and each member's own fields stand 6 bytes further on.
+- **The keyboard subscriber.** `AlertPanel_Enter` (`0004a568`) clears the byte `AlertPanel_NoneOpen` (`0009cb3c`), 1 in the image, while `AlertPanel_OpenCount` (`0009be66`) is 0, and `AlertPanel_Leave` (`0004a730`) sets it when the count comes back to 0. The expansion's `SimInput_SetEnabled` (`000530b8`) registers a subscriber the base game lacks, `00051c80`, which takes a key into the buffer at `000b8fa0` while the byte is set and passes it on while it is clear, so with a panel up its keys go where the base game's do.
+- **The title bar.** `AlertPanel_SetTitleText` (`0004a86c`) reads the corners' inset from `000b8e48` and `000b8e4c`, 4 each, and draws what the base game's does.
+- **The text.** Each member loads its table with `Language_StringFilePath` (`0005f4d4`) ([the expansion's language](../formats/str-strings.md#the-expansions-language)).
+
+What each member changes is in [the status and objectives panels](status-and-objectives-panels.md#the-expansions-panels) and [the preferences and controls panels](preferences.md#the-expansions-panels).
+
 ## Functions
 
 | ES1 | Address | ES2 |

@@ -65,6 +65,13 @@ public sealed class Es1AlertGlobals {
 
 	public Es1WidgetResources Widgets { get; }
 
+	/// <summary>
+	/// The simulator's build, by which the panels take the expansion's layout
+	/// (docs/es1/simulation/alert-panels.md#the-expansions-panels). The shell's copy leaves it the base game's: its one
+	/// panel is placed by a rect and laid out by <c>CTL_ALRT.BND</c>.
+	/// </summary>
+	public Install.Es1Build Build { get; init; } = Install.Es1Build.Base;
+
 	public GameContent? Content { get; }
 
 	/// <summary>

@@ -228,6 +228,15 @@ Each first copies the option to `Prefs_PreviousOptions` and writes through `Pref
 
 The expansion's `Prefs_Init` (`ES1XDBSIM 0004fdd4`) registers the base's seven handlers and none for options 12 to 21. `es2_xref.py` finds two references to option 17's byte, `000c5117`: `Bullet_TickUpdate`, which applies the gun rounds' damage falloff when it or `DemoMode` is set ([Open](#open)), and the expansion's `Sim_StartMission`, which moves the songs' names by it ([the expansion's songs](sound-catalog.md#the-expansions-songs)). Options 18 to 21 have no reader found ([Open](#open)).
 
+## The expansion's panels
+
+**The expansion's controls panel offers a seventh stick, `VIRTUAL PILOT PRO`; the two panels are otherwise the base game's, their text a row or so lower in places.** Addresses in this section are `ES1XDBSIM`'s; what every panel of the expansion shares is [the family's](alert-panels.md#the-expansions-panels).
+
+- **`JOYSTICK`** steps option 7 over 7 models where the base game's steps over 6 (`ControlsPanel_Run`, `0004d2e0`, `Prefs_StepOption`(1, 7, 7)), and the seventh name in `str\CTL_ALRT.STR`'s stick models is `VIRTUAL PILOT PRO`. `ControlsPanel_ApplyDevices` (`0004d968`) builds its device as the mission start does ([the expansion's stick](joystick.md#the-expansions-stick)). The expansion's shell still steps over 6 (`ES1XGO 00009c3c`, `Prefs_StepOption`, called with 6): with option 7 at 6, chosen in a mission, a left click there gives 7, 8 and on, since the step turns to 0 only when it reaches 6, and a right click gives 5.
+- **The mouse.** `ControlsPanel_ApplyDevices` also calls `Mouse_FitBoundsToDisplay` (`000531cc`) after enabling the mouse device, as [the expansion's mission start](main-loop.md#the-expansions-mission-start) does.
+- **The margins.** The title's is (0, −10) on both panels where the base game's is (0, −11). On the controls panel the captions' are (0, −1) where they are (0, −2), and the readouts' (2, −1) where they are (2, −2). The preferences panel's captions and readouts, and every rect of both panels, are the base game's.
+- **`PreferencesPanel_Raise` (`0005d8c8`)** takes the outside view's rect from the display's width and the panel's top, (0, 0)–(319, 110) as the base game's.
+
 ## Functions
 
 | ES1 | Address | ES2 |

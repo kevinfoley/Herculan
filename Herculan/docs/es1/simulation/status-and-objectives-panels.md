@@ -102,6 +102,17 @@ The status's row of `str\GNL_ALRT.STR`, which has one row for each status from 0
 
 Of the 72 retail `.ENG` files with an `OBJ:` block, `B0_C6_3A.ENG` holds 8 objectives and `B0_C7_2A.ENG` 10, so `F11` shows the first seven of each.
 
+## The expansion's panels
+
+**The expansion's status panel has one more alert, for a target neither found nor protected, and its title stands a row lower and its button captions two rows lower.** Addresses in this section are `ES1XDBSIM`'s; what every panel of the expansion shares is [the family's](alert-panels.md#the-expansions-panels).
+
+`StatusAlertPanel_Ctor` (`0004b578`) is the base game's but for:
+
+- **Status `0x13`.** The expansion's `str\GNL_ALRT.STR` holds 20 titles, 40 captions and 80 body lines, a row for each status from 0 to `0x13`, and its other 19 rows are the base game's. Status `0x13` has two buttons, as status 1 has: `MISSION ALERT`, `CONTINUE` and `QUIT ANYWAY`, and the lines `YOUR MISSION IS NOT COMPLETE.`, `YOU HAVE NOT FOUND YOUR TARGET` and `AND PROTECTED IT.` It comes from [the expansion's status](mission-status.md#the-expansions-status), which also gives the 5 no base-game status does.
+- **The margins.** The title's is (0, −10) where the base game's is (0, −11), and the captions' (0, −1) where they are (0, −3).
+
+The layout's numbers are in a block the first call fills, `int16` at `000b8e64` to `000b8e86`, as ES2's are ([against ES2's](#against-es2s)); the rest hold the base game's values. The objectives panel, `ObjectivesPanel_Ctor` (`0004ee7c`), fills a block of its own (`000b8ed4`–`000b8ef4`) with the base game's values throughout.
+
 ## Functions
 
 | ES1 | Address | ES2 |

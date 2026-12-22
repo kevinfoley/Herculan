@@ -30,7 +30,7 @@ Addresses are `ES1DBSIM` image addresses ([the X-32 executable](../formats/x32-e
 | `+0x44` | velocity, three `int16`, per tick |
 | `+0x4a` | the detail bias `Debris_Draw` (`000065c4`) sets around the draw |
 
-Neither caller tests for a null piece: `Debris_ThrowGroup` passes the answer to `Debris_ThrowRandomBearing` and `WeaponMount_Destroy` stores the bias and launches it, so with all 150 pieces in flight a throw writes through a null pointer.
+Neither caller tests for a null piece: `Debris_ThrowGroup` passes the answer to `Debris_ThrowRandomBearing` and `WeaponMount_Destroy` stores the bias and launches it, so with all 150 pieces in flight a throw writes through a null pointer. The expansion's `Debris_ThrowGroup` (`ES1XDBSIM 00006a08`) throws a piece only when it got one.
 
 ### The launch — `Debris_Launch` (`00006378`)
 

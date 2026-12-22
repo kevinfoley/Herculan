@@ -29,6 +29,12 @@ public abstract class Es1AlertPanel {
 	/// <summary><c>AlertPanel_ScreenRect</c> (<c>000b1708</c>), which <c>Alert_StaticInit</c> sets: the 320 × 200 screen.</summary>
 	public static readonly Es1Rect ScreenRect = new(0, 0, 319, 199);
 
+	/// <summary>
+	/// The expansion's <c>AlertPanel_ScreenRect</c> (<c>ES1XDBSIM 000b8e30</c>), which <c>Widget_LoadStylesAndFonts</c>
+	/// (<c>0004a438</c>) sets to the display's size, its <i>x1</i> and <i>y1</i> one past the last column and row.
+	/// </summary>
+	public static readonly Es1Rect ExpansionScreenRect = new(0, 0, 320, 200);
+
 	/// <summary>The title bar's frame colors: the top and left edges, the right edge, the bottom edge.</summary>
 	private const byte TitleLightEdge = 0x10, TitleRightEdge = 0x1b, TitleBottomEdge = 0x1c;
 
@@ -139,14 +145,18 @@ public abstract class Es1AlertPanel {
 	public static Es1Rect SetRect(int height, int width, int y, int x) => new(x, y, x + width, y + height);
 
 	/// <summary>
-	/// <c>AlertPanel_CenterRect</c> (<c>0004679c</c>):
-	/// <see cref="SetRect"/> at ((319 − width) &gt;&gt; 1, (199 − height) &gt;&gt; 1), the corner of
-	/// <see cref="ScreenRect"/>'s <i>x1</i> and <i>y1</i> less the size, halved.
+	/// <c>AlertPanel_CenterRect</c> (<c>0004679c</c>; <c>ES1XDBSIM 0004ae00</c>):
+	/// <see cref="SetRect"/> at the screen rect's <i>x1</i> and <i>y1</i> less the size, halved: <see cref="ScreenRect"/>'s,
+	/// or on an expansion install <see cref="ExpansionScreenRect"/>'s, which puts a panel of an even width a column further
+	/// right and one of an even height a row lower.
 	/// </summary>
+	/// <param name="build">The simulator's build.</param>
 	/// <param name="height">The rect's height.</param>
 	/// <param name="width">The rect's width.</param>
-	public static Es1Rect CenterRect(int height, int width) =>
-		SetRect(height, width, (ScreenRect.Y1 - height) >> 1, (ScreenRect.X1 - width) >> 1);
+	public static Es1Rect CenterRect(Install.Es1Build build, int height, int width) {
+		var screen = build.IsExpansion ? ExpansionScreenRect : ScreenRect;
+		return SetRect(height, width, (screen.Y1 - height) >> 1, (screen.X1 - width) >> 1);
+	}
 
 	/// <summary>Slot <c>+4</c>, the paint, which <see cref="Enter"/> calls; the base's is 0.</summary>
 	protected abstract void Paint();

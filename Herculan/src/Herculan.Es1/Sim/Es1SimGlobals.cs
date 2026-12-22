@@ -106,6 +106,12 @@ public sealed class Es1SimGlobals {
 	public short HeaderWord3 { get; set; }
 
 	/// <summary>
+	/// Script.dat header word 4 (<c>ES1XDBSIM 000c3fec</c>), which the expansion's status reads
+	/// (docs/es1/simulation/mission-status.md#the-expansions-status); the base game's status does not.
+	/// </summary>
+	public short HeaderWord4 { get; set; }
+
+	/// <summary>
 	/// <c>MissionModeFlag</c> (<c>000bc4a0</c>), script.dat header word 2, the load's mode
 	/// (docs/es1/formats/script-dat.md#the-header), which <see cref="FreeShots"/> tests for 0.
 	/// </summary>

@@ -61,13 +61,14 @@ public sealed class Es1ObjectivesPanel : Es1AlertPanel {
 	/// <param name="rect">The panel's rectangle, or null to center it.</param>
 	/// <param name="keepsScreen">Whether a buffer keeps the screen under the panel.</param>
 	public Es1ObjectivesPanel(Es1AlertGlobals globals, Es1Rect? rect = null, bool keepsScreen = true)
-		: base(globals, rect is { } at ? SetRect(Height, Width, at.Y0, at.X0) : CenterRect(Height, Width), keepsScreen) {
+		: base(globals, rect is { } at ? SetRect(Height, Width, at.Y0, at.X0) : CenterRect(globals.Build, Height, Width), keepsScreen) {
 		var content = globals.Content;
 		var widgets = globals.Widgets;
 		Plate = content != null ? Es1WidgetResources.LoadFrames(content, "HST_ALRT")?.FirstOrDefault() : null;
 
-		// str\obj_alrt, through ResourcePath_BuildFolderName, into the base's string table.
-		Strings = content != null ? SimStrings.LoadUntranslated(content, "OBJ_ALRT.STR") : null;
+		// str\obj_alrt, through ResourcePath_BuildFolderName, or the expansion's Language_StringFilePath, into the base's
+		// string table; base ES1's content is English.
+		Strings = content != null ? SimStrings.Load(content, "OBJ_ALRT.STR") : null;
 		Title = Strings?.Text(TitleGroup, 0);
 		Caption = Strings?.Text(CaptionGroup, 0);
 		Objectives = ReadObjectives(globals.InstallRoot);

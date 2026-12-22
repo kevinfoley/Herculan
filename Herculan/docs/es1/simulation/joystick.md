@@ -201,6 +201,10 @@ With option 9 (`000bd56b`) set and option 7 at 2, it clears option 9 (`Prefs_Set
 
 `ES1GO`'s `Input_CreateJoystickDevices` (`000087ff`), the last step of the shell's `Prefs_Init` ([the devices](../shell/startup.md#the-devices), step 9), has the same statements, with the two files named by the shell's `Shell_FileNames` lines 1 and 2.
 
+### The expansion's stick
+
+The expansion's `Input_CreateJoystickDevices` (`ES1XDBSIM 0004fcec`) is the base game's with one more model: option 7 at 6, [`VIRTUAL PILOT PRO`](preferences.md#the-expansions-panels), builds the first device with `ES1XDBSIM 00051108`, which runs the expansion's `IMFlightstickPro` constructor (`0005103c`) and then stores the vtable `0009ca66` and class number 5 at `+0x81`. Its second device is `IMThrustmasterRCS` with option 9.
+
 ### The record
 
 **`Joystick_ReadWithResponse` (`0004b828`)**, slot `+4` of `IMJoystickVtable`, (device), fills `JoystickRecord` (`000b1738`, 0x1c bytes) and returns it:
@@ -330,6 +334,7 @@ Globals: `JoystickClaimedAxes` and `JoystickClaimedAxisCount`, bytes, `0009571c`
 
 ## Open
 
+- **Unported:** the expansion's `VIRTUAL PILOT PRO` device ([the expansion's stick](#the-expansions-stick)): its read slot in the vtable `ES1XDBSIM 0009ca66`, and its wheel and throttle, which the expansion's `str\CAL_ALRT.STR` calibrates with prompts of their own.
 - **Open:** `es2_xref.py` finds no reference to `DVJoystick_DetectOnStack`, the four tracking functions, `DVJoystick_WaitForFlag`, `DVJoystick_WaitForFlagClear` or `DVJoystick_ReadFlag`, in `ES1DBSIM` or `ES1GO`, nor to `JoystickDevice_TrackRange` (`0004ba80`, `ES1GO 00026187`).
 - **Open:** the calibration panel ([`preferences.md`'s Open](preferences.md#open)), `00049a7c`, `00049bbc`, `00049f30` and `0004a0e8` by `es2_xref.py`'s callers of the device tracking functions, the save and `DVJoystick_SetRanges`/`GetRanges`. `ES1GO`'s callers of its device functions, `ControlsPanel_ApplyDevices` (`00006bed`), `Input_CreateJoystickDevices` (`000087ff`) and `00007956`, are the shell's counterpart.
 - **Open:** a retail check of the default calibration under DOSBox-X with a stick and option 7 at 1: with `data\joy1.cal` renamed away, the HERC turns one way at most, whichever side the stick is pushed to, where with a calibrated `joy1.cal` it turns both ways.

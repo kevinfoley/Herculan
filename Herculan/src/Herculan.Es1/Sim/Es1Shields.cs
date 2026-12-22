@@ -17,6 +17,9 @@ public sealed class Es1Shields {
 	/// <summary>The most <c>Shield_RechargeTick</c> grants a tick.</summary>
 	public const short MaximumGrant = 4;
 
+	/// <summary>The most the expansion's <c>Shield_RechargeTick</c> (<c>ES1XDBSIM 000115c8</c>) grants a tick, ES2's.</summary>
+	public const short ExpansionMaximumGrant = 5;
+
 	/// <summary>The step by which <c>Shield_RechargeTick</c> moves the front toward its share.</summary>
 	public const short FrontSlew = 0x41;
 
@@ -53,7 +56,7 @@ public sealed class Es1Shields {
 
 	/// <summary>
 	/// <c>Shield_RechargeTick</c> (<c>0000fb2c</c>)(block, <paramref name="request"/>), the shields' share of the systems
-	/// tick's pool: the grant is the request held to at most <see cref="MaximumGrant"/> and to the capacity less the
+	/// tick's pool: the grant is the request held to at most <see cref="MaximumGrant"/>, or <see cref="ExpansionMaximumGrant"/>, and to the capacity less the
 	/// charge, so a request below 0 would take charge back out of the shields, though the systems tick never passes one,
 	/// its pool never falling under the reserve (docs/es1/simulation/mech-systems.md#the-systems-tick--mech_perticksystemsupdate-00014ee0); the front moves by
 	/// <see cref="FrontSlew"/> toward its share, the charge plus the grant Q10 times the balance, and the rear holds the
@@ -62,9 +65,10 @@ public sealed class Es1Shields {
 	/// </summary>
 	/// <param name="request">What the pool offers the shields.</param>
 	/// <param name="clock">The simulation clock.</param>
-	public short RechargeTick(short request, Es1SimClock clock) {
+	/// <param name="expansion">Whether the simulator is the expansion's.</param>
+	public short RechargeTick(short request, Es1SimClock clock, bool expansion) {
 		short deficit = (short)(Capacity - (Front + Rear));
-		short most = Es1GameplayRate.Step(MaximumGrant, clock);
+		short most = Es1GameplayRate.Step(expansion ? ExpansionMaximumGrant : MaximumGrant, clock);
 		short granted = request > most - 1 ? most : request;
 		if (deficit < granted) {
 			granted = deficit;

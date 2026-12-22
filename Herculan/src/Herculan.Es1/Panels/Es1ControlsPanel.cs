@@ -31,6 +31,12 @@ public sealed class Es1ControlsPanel : Es1AlertPanel {
 	/// <summary>The stick models option 7 steps over, <c>NONE</c> to <c>FLIGHTSTICK PRO</c>.</summary>
 	public const int StickModels = 6;
 
+	/// <summary>
+	/// The stick models the expansion's simulator steps over, <c>VIRTUAL PILOT PRO</c> the seventh
+	/// (docs/es1/simulation/preferences.md#the-expansions-panels). The expansion's shell steps over <see cref="StickModels"/>.
+	/// </summary>
+	public const int ExpansionStickModels = 7;
+
 	/// <summary>Option 7's <c>2 STANDARD JOYSTICKS</c>, which the RCS row exchanges with <c>1 STANDARD JOYSTICK</c>.</summary>
 	public const byte TwoSticks = 2, OneStick = 1;
 
@@ -51,6 +57,7 @@ public sealed class Es1ControlsPanel : Es1AlertPanel {
 		StickControlGroup = 5;
 
 	private readonly Es1Label[] _readouts;
+	private readonly int _stickModels;
 
 	/// <summary>
 	/// <c>ControlsPanel_Ctor</c>(panel, rect, keepsScreen): the variant's size,
@@ -64,10 +71,11 @@ public sealed class Es1ControlsPanel : Es1AlertPanel {
 	/// <param name="globals">The alert globals.</param>
 	/// <param name="rect">The panel's rectangle, or null for the variant's.</param>
 	/// <param name="keepsScreen">Whether a buffer keeps the screen under the panel.</param>
-	/// <param name="variant">The binary's numbers and readouts; none is the simulator's (<see cref="Es1ControlsVariant.Simulator"/>).</param>
+	/// <param name="variant">The binary's numbers and readouts; none is the simulator's (<see cref="Es1ControlsVariant.OfSimulator"/>).</param>
 	public Es1ControlsPanel(Es1AlertGlobals globals, Es1Rect? rect = null, bool keepsScreen = true, Es1ControlsVariant? variant = null)
-		: base(globals, PanelRect(rect, variant ?? Es1ControlsVariant.Simulator), keepsScreen) {
-		var look = variant ?? Es1ControlsVariant.Simulator;
+		: base(globals, PanelRect(globals.Build, rect, variant ?? Es1ControlsVariant.OfSimulator(globals.Build)), keepsScreen) {
+		var look = variant ?? Es1ControlsVariant.OfSimulator(globals.Build);
+		_stickModels = look.StickModels;
 		var content = globals.Content;
 		var widgets = globals.Widgets;
 		Plate = content != null ? Es1WidgetResources.LoadFrames(content, "CTL_ALRT")?.FirstOrDefault() : null;
@@ -103,8 +111,8 @@ public sealed class Es1ControlsPanel : Es1AlertPanel {
 	}
 
 	/// <summary>The panel's rect: <c>AlertPanel_CenterRect</c> of the variant's size with no rect, <c>AlertPanel_SetRect</c> at the rect's corner with one.</summary>
-	private static Es1Rect PanelRect(Es1Rect? rect, Es1ControlsVariant look) =>
-		rect is { } at ? SetRect(look.Height, look.Width, at.Y0, at.X0) : CenterRect(look.Height, look.Width);
+	private static Es1Rect PanelRect(Install.Es1Build build, Es1Rect? rect, Es1ControlsVariant look) =>
+		rect is { } at ? SetRect(look.Height, look.Width, at.Y0, at.X0) : CenterRect(build, look.Height, look.Width);
 
 	/// <summary><c>+0x318</c>: the title, <c>CONTROLS</c> in the retail table.</summary>
 	public string? Title { get; }
@@ -375,7 +383,7 @@ public sealed class Es1ControlsPanel : Es1AlertPanel {
 	}
 
 	/// <summary>
-	/// Action 1, JOYSTICK: option 7 stepped over the six models, forward or with the right button back, and forward once
+	/// Action 1, JOYSTICK: option 7 stepped over the variant's models, forward or with the right button back, and forward once
 	/// more when that gives <c>NONE</c> while the pass's trigger (the block's button 0) is held; row 1 refreshed.
 	/// With <c>NONE</c> and a stick control set, the control put aside in <see cref="KeptStickControl"/> and option 8
 	/// set to 0; with a stick model and no stick control, option 8 set back from <see cref="KeptStickControl"/>; either
@@ -385,10 +393,10 @@ public sealed class Es1ControlsPanel : Es1AlertPanel {
 	/// </summary>
 	private void StepStickModel(Es1AlertInput input, Es1PlayerInputBlock block) {
 		StickModel = RightButton
-			? input.StepOptionBack(StickModels, Es1Preferences.StickConfigurationOption)
-			: input.StepOption(StickModels, Es1Preferences.StickConfigurationOption);
+			? input.StepOptionBack(_stickModels, Es1Preferences.StickConfigurationOption)
+			: input.StepOption(_stickModels, Es1Preferences.StickConfigurationOption);
 		if (StickModel == 0 && block.Buttons[0] != 0) {
-			StickModel = input.StepOption(StickModels, Es1Preferences.StickConfigurationOption);
+			StickModel = input.StepOption(_stickModels, Es1Preferences.StickConfigurationOption);
 		}
 
 		RefreshRow(1);
@@ -451,9 +459,10 @@ public sealed class Es1ControlsPanel : Es1AlertPanel {
 /// readouts' font and fill (docs/es1/shell/options.md#the-panel--controlspanel_ctor-00006050).
 /// </summary>
 /// <param name="ReadoutFont">The readouts' font; none is the widgets' <c>green6x8</c>.</param>
+/// <param name="StickModels">How many stick models JOYSTICK steps option 7 over.</param>
 public sealed record Es1ControlsVariant(int Width, int Height, int TitleBarMargin, int TitleTop, int TitleHeight, int TitleMarginY,
 		IReadOnlyList<Es1Rect> ButtonRects, IReadOnlyList<int> CaptionMarginY, IReadOnlyList<Es1Rect> ReadoutRects, int ReadoutMarginX,
-		int ReadoutMarginY, byte ReadoutFill, HudFont? ReadoutFont) {
+		int ReadoutMarginY, byte ReadoutFill, HudFont? ReadoutFont, int StickModels = Es1ControlsPanel.StickModels) {
 	/// <summary>
 	/// The simulator's: 222 × 109; the title bar 20 wider than the title from <i>y</i> 4 to 21, the title's margin −11; the
 	/// seven buttons from the tables <c>00095244</c> (<i>x</i>), <c>00095254</c> (<i>y</i>), <c>00095264</c> (width, 60)
@@ -469,6 +478,20 @@ public sealed record Es1ControlsVariant(int Width, int Height, int TitleBarMargi
 		[-2, -2, -2, -2, -2, -2, -2],
 		[new(84, 29, 200, 39), new(84, 43, 200, 53), new(84, 60, 106, 70), new(84, 74, 106, 84), new(177, 60, 200, 70)],
 		2, -2, 0x3f, null);
+
+	/// <summary>
+	/// The expansion's simulator's (<c>ES1XDBSIM 0004ce20</c>): <see cref="Simulator"/>'s rects, with the title's margin
+	/// −10, each caption's −1 (<c>0009c4ac</c>), the readouts' (2, −1), and a seventh stick model
+	/// (docs/es1/simulation/preferences.md#the-expansions-panels).
+	/// </summary>
+	public static Es1ControlsVariant ExpansionSimulator { get; } = Simulator with {
+		TitleMarginY = -10, CaptionMarginY = [-1, -1, -1, -1, -1, -1, -1], ReadoutMarginY = -1,
+		StickModels = Es1ControlsPanel.ExpansionStickModels,
+	};
+
+	/// <summary>The simulator's numbers for the build it runs.</summary>
+	/// <param name="build">The simulator's build.</param>
+	public static Es1ControlsVariant OfSimulator(Install.Es1Build build) => build.IsExpansion ? ExpansionSimulator : Simulator;
 
 	/// <summary>The shell's readouts' fill, <c>0x1f</c>.</summary>
 	public const byte ShellReadoutFill = 0x1f;

@@ -141,7 +141,8 @@ public sealed class Es1Rocket : Es1Projectile {
 	/// held to the projectile record's speed; the player's steer and <c>maybe_WeaponChain_EoHold</c> for the player's
 	/// subtype-3 missile, the homing otherwise; then the sweep over the step, slack <c>+6</c>, of the record's armor,
 	/// shield, splash factor and effects, unscaled, with the subtype as kind. A subtype-3 missile that ends latches the
-	/// trigger, <c>Input_LatchButton</c>(1, 1), and clears its byte, whoever fired it.
+	/// trigger, <c>Input_LatchButton</c>(1, 1), and clears its byte, whoever fired it; the expansion's
+	/// (<c>ES1XDBSIM 000083e4</c>) does so for the player's alone.
 	/// </summary>
 	public override short Tick(Es1ProjectileTick tick) {
 		var globals = tick.Globals;
@@ -192,7 +193,7 @@ public sealed class Es1Rocket : Es1Projectile {
 			}
 		}
 
-		if (ended != 0 && Subtype == ElectroOpticalSubtype) {
+		if (ended != 0 && Subtype == ElectroOpticalSubtype && (Owner!.IsPlayer || !globals.Build.IsExpansion)) {
 			tick.Controls?.Latches.Latch(1, 1);
 			if (tick.Block is { } block) {
 				block.Buttons[0] = 0;
