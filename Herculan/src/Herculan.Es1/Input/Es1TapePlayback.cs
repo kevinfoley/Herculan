@@ -2,6 +2,7 @@ using HercWorks.Core.Data.File.Dbsim;
 using HercWorks.Core.Io;
 using HercWorks.Core.Io.Transform.Common;
 using HercWorks.Core.Io.Transform.Dbsim;
+using Herculan.Es1.Install;
 
 namespace Herculan.Es1.Input;
 
@@ -19,6 +20,9 @@ namespace Herculan.Es1.Input;
 /// takes the next record; running past the last is retail's short read. Core's reader ends the frames at a negative
 /// mouse-event count and drops a last record whose events run short, where retail plays both records, the first with
 /// no events, and reads on; no retail tape holds either.</para>
+///
+/// <para>On an expansion install the tape is the expansion's (docs/es1/formats/tap-input-tape.md#the-expansions-frames),
+/// and one <c>-p</c> plays goes on live when it ends (<see cref="EndsMission"/>).</para>
 /// </summary>
 public sealed class Es1TapePlayback {
 	/// <summary>The install's folder of tapes, <c>Config_BuildPath</c>'s <c>tapes\</c> while a tape plays.</summary>
@@ -48,10 +52,13 @@ public sealed class Es1TapePlayback {
 		["data", "restore.dat"], ["data", "object.str"], [TapesFolder, "keyjoy.cfg"],
 	];
 
-	private Es1TapePlayback(Es1InputTape tape, string path, bool demoMode) {
+	private readonly Es1Build _build;
+
+	private Es1TapePlayback(Es1InputTape tape, string path, bool demoMode, Es1Build build) {
 		Tape = tape;
 		FilePath = path;
 		DemoMode = demoMode;
+		_build = build;
 	}
 
 	/// <summary>The tape as read.</summary>
@@ -65,6 +72,13 @@ public sealed class Es1TapePlayback {
 	/// (<see cref="Es1AxisKeys.DemoMode"/>), which the simulation's start copies from this.
 	/// </summary>
 	public bool DemoMode { get; }
+
+	/// <summary>
+	/// Whether the tape's end sets <c>DemoAbort</c>, which ends the mission: always in the base game, and in the expansion
+	/// only under <c>DemoMode</c> (docs/es1/simulation/input.md#the-expansions-tapes).
+	/// </summary>
+	/// <param name="demoMode"><c>DemoMode</c> as it stands.</param>
+	public bool EndsMission(bool demoMode) => demoMode || !_build.IsExpansion;
 
 	/// <summary><c>TapePlayback</c> (<c>000b5b76</c>): set from the open until the input read ends the tape.</summary>
 	public bool Playing { get; private set; } = true;
@@ -120,11 +134,12 @@ public sealed class Es1TapePlayback {
 	/// unpacks whatever a short tape's reads leave.
 	/// </summary>
 	/// <param name="installRoot">The install folder.</param>
+	/// <param name="build">The build the install runs, which says how the tape's frames are laid out.</param>
 	/// <param name="stem">The tape's name, or null.</param>
 	/// <param name="demo">Whether the run is a demo.</param>
 	/// <param name="tape">The tape found, or null.</param>
 	/// <param name="error">The reason a tape was not found or read, or null.</param>
-	public static bool FromCommandLine(string installRoot, string? stem, bool demo, out Es1TapePlayback? tape, out string? error) {
+	public static bool FromCommandLine(string installRoot, Es1Build build, string? stem, bool demo, out Es1TapePlayback? tape, out string? error) {
 		tape = null;
 		error = null;
 		string? path;
@@ -145,12 +160,12 @@ public sealed class Es1TapePlayback {
 			return false;
 		}
 
-		if (new Es1InputTapeTransformer().Parse(File.ReadAllBytes(path)) is not { } read) {
+		if (new Es1InputTapeTransformer(build.IsExpansion).Parse(File.ReadAllBytes(path)) is not { } read) {
 			error = $"{path} is not an input tape: its bundle runs past the file's end.";
 			return false;
 		}
 
-		tape = new Es1TapePlayback(read, path, demo);
+		tape = new Es1TapePlayback(read, path, demo, build);
 		tape.Unpack(installRoot);
 		return true;
 	}

@@ -197,6 +197,15 @@ In playback the block's pointer (`+2`, `+6`) and mouse bytes (`+0xa`–`+0xc`) s
 
 Every caller of the read records a frame. `es2_xref.py` finds seven: `Sim_MainTick` and six panels' loops, `AlertPanel_SetFocus`, `StatusAlertPanel_RunModal`, `PreferencesPanel_Run`, `ControlsPanel_Run`, `000496f0` and `ObjectivesPanel_RunModal`. `es2_xref.py --decode` finds `SimTickDelta` written only by `Time_InitSimClock`, `Time_BeginSimTick` and `Sim_MainTick`'s playback store, and `Time_BeginSimTick` called once, from `Sim_Main`, so a frame built in a panel's loop records the `SimTickDelta` of the tick that raised the panel, as ES2's does ([ES2's](../../retail/formats/tap-input-tape.md#where-it-runs)), and in playback no panel's pass sets it.
 
+### The expansion's tapes
+
+The expansion's input read (`ES1XDBSIM 00051f84`) plays and records [its longer frame](../formats/tap-input-tape.md#the-expansions-frames). Where it differs from the base game's:
+
+- **The keys.** It holds a buffer of keys, `Input_KeyBuffer` (`000b8fa0`), an `int16` each, with their count in `Input_KeyBufferCount` (`0009cb38`). Before it drains the cockpit's mouse queue it masks each buffered key in place with `SimCommandMask` and hands it to the command handler (`00060108`), whose answer it drops. The recording writes the masked keys, and the read's end clears the count but not the buffer.
+- **Playback** reads the 16 bytes, the mouse-event count and the key count before it tests for the end, the key count straight into `Input_KeyBufferCount`, and the keys after the events. So a frame that `Ctrl+E` cuts off hands the command handler that many of the keys left in the buffer, not its own. The second button word fills the input block's `+0x2b`–`+0x30`.
+- **The end**, which any of the three reads coming up short raises, sets `DemoAbort` only under `DemoMode`. So a tape played with `-p` leaves the mission running when it ends, with the player at the controls, as ES2's does, and one played with `-D` ends it.
+- **Recording** asserts on `appinput.cpp` line `0x300` when the tape does not open.
+
 ## `keyjoy.cfg` — `Keyjoy_LoadConfig` (`0004d918`)
 
 Opens `Config_BuildPath`(`keyjoy.cfg`) in mode `rt`, so `tapes\keyjoy.cfg` during playback, and reads it a word at a time (`fscanf` `" %s"`), comparing each with `Str_CompareNoCaseN` against the seven words of `0009591c`–`0009593e`: `=` arms a value; `#` skips the rest of the line (`" %[^\n]"`); `TILT`, `BACKTURN` and `MISSILE` choose the key; `DEFAULT` with a value armed disarms it, and `REVERSE` with a value armed sets the key's flag, `Keyjoy_TiltReversed` (`0009580c`), `Keyjoy_BackturnReversed` (`00095810`) or `Keyjoy_MissileReversed` (`00095814`). `DEFAULT` or `REVERSE` with no value armed, or `REVERSE` with no key, stops the read. ES2's reads four keys, `Rudder` among them, through `GetPrivateProfileStringA` from `data\` ([the keyjoy switches](../../retail/simulation/joystick-input.md#the-keyjoy-switches)).
@@ -313,6 +322,7 @@ Ghidra's thunks `0004b2a2`, `0004c3cb`, `0004c455`, `0004c4a9` and `0006c6aa` ar
 
 ## Open
 
+- **Unported:** what fills the expansion's key buffer and the input block's `+0x2b`–`+0x30` in live play, and the command handler's run of the buffered keys, a tape's included ([the expansion's tapes](#the-expansions-tapes)).
 - **Open:** `es2_xref.py` finds no call to `Keyboard_PostCode`, `Keyboard_RemoveSubscriber`, `Keyboard_RemoveSubscriberCodes`, `Keyboard_SetTranslateTable` or `KeyboardInputDevice_SetMode`, and one read of `00095894` (`SimInput_SetEnabled`'s) with no write.
 - **Open:** the keyboard's repeat delay and rate in ES1: the disassembly's one `INT 16h` is function 2, and a grep of it finds no `OUT` to port `0x60`, so the simulator is not seen setting them. A retail check: hold `]` and time the shield-balance gauge's steps, one a repeat ([the cockpit](mech.md#the-cockpit)).
 - **Open:** a retail check of the gunsight drag, which ES2's never arms because its mouse record clears `+0x0b` before the pointer moves ([the gunsight drag](../../retail/simulation/gunsight-drag.md)). ES1's `+0xb` is the right mouse button, held from one mouse event to the next ([the live block](#the-live-block--input_polldeviceblock-0004c2d0)), so the drag arms while it is held over the gunsight: hold the right button over the gunsight and drag; the turret follows.

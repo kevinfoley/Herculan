@@ -11,7 +11,8 @@ public enum Es1CameraAxes {
 
 /// <summary>
 /// <c>PlayerInputBlock</c> (<c>ES1DBSIM 000b17ac</c>, <c>0x2b</c> bytes), what <c>Input_ReadPlayerInput</c> returns
-/// each tick (docs/es1/simulation/input.md#the-input-block).
+/// each tick (docs/es1/simulation/input.md#the-input-block). The expansion's (<c>ES1XDBSIM 000b91a0</c>, <c>0x31</c>
+/// bytes) has six more buttons, <see cref="ExtraButtons"/>.
 /// </summary>
 public sealed class Es1PlayerInputBlock {
 	/// <summary>The axes' indices in <see cref="Axes"/>.</summary>
@@ -33,6 +34,9 @@ public sealed class Es1PlayerInputBlock {
 
 	/// <summary><c>+0x15</c>–<c>+0x1c</c>: eight buttons; button 0 is the trigger.</summary>
 	public byte[] Buttons { get; } = new byte[8];
+
+	/// <summary>The expansion's <c>+0x2b</c>–<c>+0x30</c>: six more buttons, 0 on a base install.</summary>
+	public byte[] ExtraButtons { get; } = new byte[6];
 
 	/// <summary><c>+0x1d</c>, <c>+0x21</c>: the pair of <see cref="Axes"/> the camera's two pointers address.</summary>
 	public Es1CameraAxes CameraAxes { get; set; }

@@ -8,6 +8,9 @@ namespace HercWorks.Core.Data.File.Dbsim;
 /// <c>Input_ReadPlayerInput</c> (<c>0004cb14</c>) for the frames. See docs/es1/formats/tap-input-tape.md#the-bundle and
 /// docs/es1/formats/tap-input-tape.md#the-frames for what each field is and how the simulator consumes it. The bundle is
 /// ES2's (<see cref="InputTape"/>); what follows it differs.</para>
+///
+/// <para>The expansion's frames carry a second button word and a list of keys besides
+/// (docs/es1/formats/tap-input-tape.md#the-expansions-frames).</para>
 /// </summary>
 public class Es1InputTape {
 	/// <inheritdoc cref="InputTape.Bundle"/>
@@ -16,7 +19,10 @@ public class Es1InputTape {
 	/// <summary>One record per input read, in the order they were written.</summary>
 	public List<Frame> Frames { get; set; } = new();
 
-	/// <summary>One input read — an 18-byte fixed part and its mouse events.</summary>
+	/// <summary>
+	/// One input read — an 18-byte fixed part and its mouse events; the expansion's, a 24-byte fixed part, its mouse
+	/// events and its keys.
+	/// </summary>
 	public class Frame {
 		/// <summary>
 		/// The command word at the head of <c>PlayerInputBlock</c> (<c>000b17ac</c>): the one key event the read took
@@ -38,8 +44,17 @@ public class Es1InputTape {
 		/// <summary>The button word, a raw 16-bit word whose bits <see cref="Button"/> names.</summary>
 		public Button Buttons { get; set; }
 
+		/// <summary>The expansion's second button word, whose bits <see cref="ExtraButton"/> names; not on the base game's tapes.</summary>
+		public ExtraButton ExtraButtons { get; set; }
+
 		/// <summary>The cockpit mouse queue's records for this build.</summary>
 		public List<TapeMouseEvent> MouseEvents { get; set; } = new();
+
+		/// <summary>
+		/// The expansion's buffered keys for this read (<c>ES1XDBSIM 000b8fa0</c>), command words masked as
+		/// <see cref="CommandWord"/> is; not on the base game's tapes.
+		/// </summary>
+		public List<ushort> Keys { get; set; } = new();
 	}
 
 	/// <summary>
@@ -70,5 +85,21 @@ public class Es1InputTape {
 		Source1 = 1 << 9,
 		Source2 = 1 << 10,
 		Source3 = 1 << 11,
+	}
+
+	/// <summary>
+	/// The bits of <see cref="Frame.ExtraButtons"/>, by the offset in the expansion's input block
+	/// (<c>ES1XDBSIM 000b91a0</c>) of the button each records. The other bits have no source and are zero in what the
+	/// recording writes.
+	/// </summary>
+	[Flags]
+	public enum ExtraButton : ushort {
+		None = 0,
+		Block2F = 1 << 0,
+		Block30 = 1 << 1,
+		Block2B = 1 << 4,
+		Block2C = 1 << 5,
+		Block2D = 1 << 6,
+		Block2E = 1 << 7,
 	}
 }

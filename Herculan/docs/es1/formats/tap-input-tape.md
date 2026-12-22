@@ -46,6 +46,21 @@ Where ES2's differs ([ES2's stream](../../retail/formats/tap-input-tape.md#the-s
 
 **The pointer and the mouse bytes are not recorded**, as in ES2 ([ES2's stream](../../retail/formats/tap-input-tape.md#the-stream)): the input block's `+2`–`+0xc` are on no record, and playback leaves them 0, the read copying them from the live block only in its live step ([recording and playback](../simulation/input.md#recording-and-playback)). [The gunsight drag](../simulation/main-loop.md#the-players-controls--sim_pollplayerinput-0005a0c0) reads them, so a replay never arms it. The mouse events replay through the cockpit's queue.
 
+### The expansion's frames
+
+The expansion's simulator, `ES1XDBSIM`, writes the same bundle, with its own `Tape_PackFile` (`0005d548`) and `Tape_UnpackFile` (`0005d614`), and a longer frame, which its input read (`00051f84`) writes and reads:
+
+| Offset | Type | Field |
+|---|---|---|
+| `+0x00` | `int16` × 7 | the base game's first 14 bytes |
+| `+0x0e` | `uint16` | a second button word, of the input block's six more buttons: bits 0 and 1 set when `+0x2f` and `+0x30` are not 0, bits 4–7 the same for `+0x2b`–`+0x2e`; the other bits 0 |
+| `+0x10` | `int32` | the mouse-event count *n* |
+| `+0x14` | `int32` | the key count *k* |
+| `+0x18` | 14 × *n* | the mouse events |
+| `+0x18` + 14 × *n* | `int16` × *k* | the buffered keys, each masked as the command word is |
+
+Nothing in a tape tells the two layouts apart, so neither simulator can play the other's tapes. What the read does with the keys and with the tape's end is [`input.md`](../simulation/input.md#the-expansions-tapes)'s.
+
 ### The page parity
 
 **A tape replays the views as they were recorded only when its first frame finds the same page on the screen as the recording's did.** The view command's page gate holds a glance, or the return from one, until the display's `+0x88` is its page ([the view command](../simulation/cockpit-views.md#cockpitview_processviewcommand-000226f0)), and `Sim_EndFrame` swaps `+0x88` and `+0x8c` every frame, so the frame on which a recorded view change lands depends on the pages' parity, which the tape does not carry. `Sim_StartMission` leaves `+0x88` at 0 ([the mission start](../simulation/main-loop.md#the-mission-start--sim_startmission-0005a9dc)), and a mission that opens with the lift has swapped the pair 115 times more before the first frame, an odd count ([the ride](../simulation/lift-start.md#the-ride--liftstart_rise-00057ffc)), so the lift is part of what a tape replays. `CockpitViewManager_QueueViewCommand` (`00022634`) latches a command whenever none is pending, so a hat held across a glance's return queues the opposite glance one frame after the return lands, unless the gate held the return a frame. Traced through those rules, `DEMO2`–`DEMO4`'s hat buttons take each view change once from the parity the lift leaves, the gate holding each return a frame, and bounce into the opposite glance at each return from the other parity ([Open](#open)). For `DEMO2`, run frame by frame after the ride: from the lift's parity the right glance lands at frame 37 and its return at 53, the pan down to the Heads-Down Display at 58 and back up at 626, the left glance at 1588 and its return at 1618; from the other parity frames 53–55 go into the left glance, the pan down at 57–58 never happens, and frames 1617–1620 go back into the right glance.
@@ -61,6 +76,21 @@ The install's `TAPES` folder holds four, read through `HercWorks.Core`:
 | `object.str`, bytes | 38 | 38 | 290 | 201 |
 
 In each, `script.dat` is 4558 bytes, `player.mec` 241, `mission.var` 200, `prefs.cfg` 17, `restore.dat` 42 and `keyjoy.cfg` 0, and `SimTickDelta` runs from 64 to 450, 25 to 176 ms.
+
+The expansion's `TAPES` folder holds four of its own under the same names, each parsing to its last byte in [the expansion's layout](#the-expansions-frames):
+
+| | `DEMO1` | `DEMO2` | `DEMO3` | `DEMO4` |
+|---|---|---|---|---|
+| Frames | 2274 | 1588 | 3605 | 3954 |
+| Mouse events | 55 | 64 | 365 | 361 |
+| Keys | 7 | 10 | 95 | 99 |
+| `script.dat`, bytes | 5842 | 5842 | 5554 | 5554 |
+| `player.mec`, bytes | 460 | 468 | 252 | 476 |
+| `prefs.cfg`, bytes | 22 | 22 | 18 | 18 |
+| `object.str`, bytes | 158 | 109 | 278 | 40 |
+| `keyjoy.cfg`, bytes | 0 | 0 | 522 | 522 |
+
+In each, `mission.var` is 200 bytes and `restore.dat` 42, and the second button word is 0 in every frame. The keys are `Tab`, `=`, `[` and `]` (`0f`, `0d`, `1a`, `1b`).
 
 ## The demo tape
 
@@ -98,6 +128,8 @@ The bundle's two functions are in a file of their own, `000574a0`–`0005767f`, 
 | `Tape_PackFile`, `Tape_UnpackFile` | `000574a0`, `0005756c` | `0045cc88`, `0045cd40` |
 | `DemoTape_PickRandom` | `0005771c` | `0045ce9c` |
 | the runtime's `fseek`, `ftell`, `time` | `0007566d`, `000756ef`, `000757a0` | |
+
+The expansion's `DemoTape_PickRandom` is `ES1XDBSIM 0005d7c4`, the same code, and its `TAPES\DEMOLIST.STR` is the base game's file byte for byte.
 
 The class tag has no Ghidra function. `time` reads DOS's date and time (`INT 21h` functions `0x2a` and `0x2c`) and adds 25,200 seconds, seven hours, to the count from 1970 they give.
 

@@ -9107,6 +9107,36 @@
       }
     },
     {
+      "address": "0005d548",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Tape_PackFile",
+      "description": "(path, tape) in stack order, its arguments removed by this function: ES2's Tape_PackFile (DBSIM 0045cc88). Opens the path rb with fopen (00068150); when it opens, takes its size with fseek (0007fb1d)(file, 0, 2) and ftell (0007fb9f), seeks back to 0 and clears the stream's error flag 0x20 (+0xc), where ES2's calls rewind; otherwise the size is 0. Writes the size as a uint32 to the tape, then copies the file in chunks of at most 500 bytes through a 500-byte stack buffer (fread, fwrite), and calls fclose on the source, null when it did not open. es2_xref finds seven calls, all from Sim_ParseCommandLine. The code of ES1DBSIM's Tape_PackFile (000574a0), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/tap-input-tape.md#the-bundle; ES1DBSIM decompile and disassembly at 000574a0",
+      "verified": {
+        "bytes": "0005d548+203",
+        "sha1": "3c43c5b3e4b2",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "0005d614",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Tape_UnpackFile",
+      "description": "(path or null, tape) in stack order, its arguments removed by this function: ES2's Tape_UnpackFile (DBSIM 0045cd40). Opens the path wb with fopen (00068150) unless it is null, reads the uint32 size from the tape, then reads the size's bytes in chunks of at most 500 through a 500-byte stack buffer, writing each to the destination when it is open, and calls fclose on the destination, null when there is none. No read's count is checked. es2_xref finds seven calls, all from Sim_ParseCommandLine. The code of ES1DBSIM's Tape_UnpackFile (0005756c), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/tap-input-tape.md#the-bundle; ES1DBSIM decompile and disassembly at 0005756c",
+      "verified": {
+        "bytes": "0005d614+160",
+        "sha1": "51e54bd6d3df",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
       "address": "0005d6b4",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -9119,6 +9149,21 @@
         "sha1": "f35764c3d339",
         "scope": "body",
         "via": "decompile"
+      }
+    },
+    {
+      "address": "0005d7c4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "DemoTape_PickRandom",
+      "description": "No arguments: ES2's DemoTape_PickRandom (DBSIM 0045ce9c), with a repeat test. Builds DemoTape_NameTable (000bd758) with StringTable_Ctor (000494a0) on the first call (guard DemoTape_NameTableBuilt (000bd754)). Until DemoTape_ListLoaded (0009dfe4) is set, opens Path_ApplyAltDrive (0005f428)(tapes\\demolist.str) as a FileRStream and, when the stream's status is 0, loads it (StringTable_Load (0004953c)) and its first group into DemoTape_Names (000bd76c) with StringTable_LoadGroup (0004963c)(table, 0, 0x14, names), the count into DemoTape_NameCount (000bd768), setting the loaded flag when the count is above 0; then FileRStream_Dtor (0006d15c)(stream, 2). Returns 0 while the flag is clear. Otherwise it draws time (0007fc50) % count again while the draw equals DemoTape_LastPick (0009dfe6) and the count is above 1, stores the draw there and returns that name. ES2's draws once and takes entry 0 for a count of 1. The code of ES1DBSIM's DemoTape_PickRandom (0005771c), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/tap-input-tape.md#the-demo-tape; ES1DBSIM decompile and disassembly at 0005771c",
+      "verified": {
+        "bytes": "0005d7c4+217",
+        "sha1": "fc48433205a6",
+        "scope": "body",
+        "via": "both"
       }
     },
     {
@@ -12025,6 +12070,15 @@
       "source": "Herculan/docs/es1/simulation/joystick.md#the-classes"
     },
     {
+      "address": "0009cb38",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Input_KeyBufferCount",
+      "description": "dword: how many keys Input_KeyBuffer (000b8fa0) holds. The input read (00051f84) takes it from the tape's frame in playback and clears it at its end. The base game has none.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-expansions-tapes; ES1XDBSIM decompile at 00051f84"
+    },
+    {
       "address": "0009cb3c",
       "binary": "ES1XDBSIM",
       "type": "data",
@@ -12034,6 +12088,15 @@
       "source": "Herculan/docs/es1/simulation/alert-panels.md#the-expansions-panels"
     },
     {
+      "address": "0009cb40",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "SimCommandMask",
+      "description": "word 0x47ff, which the input read (00051f84) ANDs the command word and each buffered key with. ES1DBSIM's SimCommandMask is at 000958b8.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-expansions-tapes; ES1XDBSIM decompile at 00051f84"
+    },
+    {
       "address": "0009cbc8",
       "binary": "ES1XDBSIM",
       "type": "data",
@@ -12041,6 +12104,15 @@
       "name": "KeyboardAxisDiagonalFlags",
       "description": "8 bytes, 1 for keypad 7, 9, 1 and 3. ES2's KeyboardAxisDiagonalFlags. ES1DBSIM's KeyboardAxisDiagonalFlags is at 0009588c.",
       "source": "Herculan/docs/es1/simulation/input.md#globals; ES1DBSIM disassembly"
+    },
+    {
+      "address": "0009cbd6",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Input_PlaybackCursorPending",
+      "description": "byte, 1 in the image: while it is set, the input read's playback reads the cursor's position into Input_CursorPos (000b91d4) and clears it. ES1DBSIM's Input_PlaybackCursorPending is at 000958be.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-expansions-tapes; ES1XDBSIM decompile at 00051f84"
     },
     {
       "address": "0009cd5c",
@@ -13176,6 +13248,24 @@
       "source": "Herculan/docs/es1/simulation/input.md#the-live-block--input_polldeviceblock-0004c2d0"
     },
     {
+      "address": "000b8fa0",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Input_KeyBuffer",
+      "description": "The buffered keys, an int16 each, Input_KeyBufferCount (0009cb38) of them, in the 0x200 bytes below PlayerInputBlock (000b91a0): the input read (00051f84) fills it from the tape's frame in playback, masks each with SimCommandMask (0009cb40), hands each to 00060108 and appends them to the frame it records. The base game has none.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-expansions-tapes; ES1XDBSIM decompile at 00051f84"
+    },
+    {
+      "address": "000b91a0",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "PlayerInputBlock",
+      "description": "The 0x31-byte input block the input read (00051f84) fills and returns: ES1DBSIM's PlayerInputBlock (000b17ac) with six more button bytes at +0x2b to +0x30, which the tape's second button word records.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-expansions-tapes; ES1XDBSIM decompile at 00051f84"
+    },
+    {
       "address": "000b91d4",
       "binary": "ES1XDBSIM",
       "type": "data",
@@ -13275,6 +13365,24 @@
       "source": "ES1XDBSIM disassembly at 000bd540"
     },
     {
+      "address": "000bd5da",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "TapePlayback",
+      "description": "int16: 1 while a tape plays (-p, -D); the input read (00051f84) reads the tape while it is set and clears it at the tape's end. ES1DBSIM's TapePlayback is at 000b5b76.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-expansions-tapes; ES1XDBSIM decompile at 00051f84"
+    },
+    {
+      "address": "000bd5dc",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "TapeRecording",
+      "description": "int16: 1 after -r packed the tape; the input read (00051f84) appends a frame on each call while it is set. ES1DBSIM's TapeRecording is at 000b5b78.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-expansions-tapes; ES1XDBSIM decompile at 00051f84"
+    },
+    {
       "address": "000bd5de",
       "binary": "ES1XDBSIM",
       "type": "data",
@@ -13291,6 +13399,15 @@
       "name": "DmpFile",
       "description": "FILE *: the .dmp file -d opens. ES1DBSIM's DmpFile is at 000b5b7e.",
       "source": "Herculan/docs/es1/simulation/main-loop.md#globals; ES1DBSIM disassembly"
+    },
+    {
+      "address": "000bd5e6",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "TapeFile",
+      "description": "FILE *: the tape -p or -D opens for reading, which the input read (00051f84) closes at the tape's end without clearing it. ES1DBSIM's TapeFile is at 000b5b82.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-expansions-tapes; ES1XDBSIM decompile at 00051f84"
     },
     {
       "address": "000bd5ea",
@@ -13329,6 +13446,15 @@
       "source": "Herculan/docs/es1/simulation/projectiles.md#the-expansions-gun-rounds"
     },
     {
+      "address": "000bd636",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "DemoAbort",
+      "description": "int16: ends Sim_Main's loop. The input read (00051f84) sets it for a live command under DemoMode (000bd634), and at the tape's end or Ctrl+E (0x412) only under DemoMode, where ES1DBSIM's DemoAbort (000b5bd2) is set then whatever DemoMode holds.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-expansions-tapes; ES1XDBSIM decompile at 00051f84"
+    },
+    {
       "address": "000bd63a",
       "binary": "ES1XDBSIM",
       "type": "data",
@@ -13336,6 +13462,24 @@
       "name": "Sim_Language",
       "description": "byte: the language letter, 'r' from the static initialiser (0005d50d), 'f' or 'g' from the -F and -G switches of Sim_ParseCommandLine (0005ef90); Language_StringFilePath (0005f4d4) and Voice_ArchiveName (0005f530) patch it into their literals. ES2's language letter (DBSIM 004d25ba).",
       "source": "Herculan/docs/es1/simulation/main-loop.md"
+    },
+    {
+      "address": "000bd754",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "DemoTape_NameTableBuilt",
+      "description": "byte: set once DemoTape_PickRandom (0005d7c4) has built DemoTape_NameTable (000bd758). ES1DBSIM's DemoTape_NameTableBuilt is at 000b5cbc.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-expansions-tapes; ES1XDBSIM decompile at 00051f84"
+    },
+    {
+      "address": "000bd758",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "DemoTape_NameTable",
+      "description": "The 0x10-byte string table tapes\\demolist.str loads into, built by DemoTape_PickRandom (0005d7c4). ES1DBSIM's DemoTape_NameTable is at 000b5cc0.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-expansions-tapes; ES1XDBSIM decompile at 00051f84"
     },
     {
       "address": "000bd768",

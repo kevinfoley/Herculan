@@ -158,7 +158,7 @@ public static class Es1MissionHost {
 
 		Es1TapePlayback? tape = null;
 		if (playTape != null || demo) {
-			if (!Es1TapePlayback.FromCommandLine(installRoot, playTape, demo, out tape, out string? tapeError)) {
+			if (!Es1TapePlayback.FromCommandLine(installRoot, build, playTape, demo, out tape, out string? tapeError)) {
 				Console.Error.WriteLine(tapeError);
 				return 1;
 			}
@@ -187,7 +187,7 @@ public static class Es1MissionHost {
 
 		Es1TapeRecording? recording = null;
 		if (recordTape != null) {
-			recording = Es1TapeRecording.Start(installRoot, recordTape, out string? recordError);
+			recording = Es1TapeRecording.Start(installRoot, build, recordTape, out string? recordError);
 			if (recording == null) {
 				Console.Error.WriteLine(recordError);
 				return 1;

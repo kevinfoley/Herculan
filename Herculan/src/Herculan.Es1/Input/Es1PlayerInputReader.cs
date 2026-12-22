@@ -135,6 +135,11 @@ public sealed class Es1PlayerInputReader {
 	/// <summary>The tape <c>-r</c> started, to which step 8 appends every frame; none with no recording.</summary>
 	public Es1TapeRecording? Recording { get; init; }
 
+	// The expansion's key buffer (ES1XDBSIM 000b8fa0, 256 words up to the input block) and its count (0009cb38), empty on a
+	// base install. Only the count is cleared after a read, so the words stay until they are overwritten.
+	private readonly ushort[] _keyBuffer = new ushort[0x100];
+	private int _keyCount;
+
 	/// <summary><c>TapeRecording</c> (<c>000b5b78</c>): <c>-r</c>'s tape was started; never cleared.</summary>
 	public bool TapeRecording => Recording != null;
 
@@ -179,6 +184,11 @@ public sealed class Es1PlayerInputReader {
 		byte[] sourceButtons = playing ? tapeSources!
 			: custom is { } held ? [held.Fire ? (byte)1 : (byte)0, 0, 0, 0]
 			: live.StickButtons;
+
+		// The expansion's buffered keys, masked where they stand.
+		for (int i = 0; i < _keyCount; i++) {
+			_keyBuffer[i] &= SimCommandMask;
+		}
 
 		// 4. The frame's mouse events on the cockpit's widgets, which step 8 records; none with no cockpit.
 		var mouseEvents = CockpitMouse?.ProcessQueue() ?? [];
@@ -282,7 +292,7 @@ public sealed class Es1PlayerInputReader {
 
 		// 8. Recording: the block as it stands, before the camera's axes and Backturn, with the source buttons step 4 read
 		// and the mouse events it handled, in playback as live.
-		Recording?.Append(block, sourceButtons, mouseEvents);
+		Recording?.Append(block, sourceButtons, mouseEvents, _keyBuffer.AsSpan(0, _keyCount));
 
 		// 9. The camera's axes, and option 10's throttle step.
 		if (!camera && !missileFlown) {
@@ -307,6 +317,7 @@ public sealed class Es1PlayerInputReader {
 			block.Axes[Es1PlayerInputBlock.Steering] = (short)-block.Axes[Es1PlayerInputBlock.Steering];
 		}
 
+		_keyCount = 0;
 		PlayerInputBlock = block;
 		return block;
 	}
@@ -342,11 +353,14 @@ public sealed class Es1PlayerInputReader {
 	/// Step 2, playback, while <see cref="TapePlayback"/> (docs/es1/simulation/input.md#recording-and-playback): on the
 	/// first frame the cursor's position into <see cref="Es1TapePlayback.CursorPos"/> (<c>Cursor_GetPosition</c>, latch
 	/// <c>000958be</c>); the frame read; under <c>DemoMode</c> a live command word sets <c>DemoAbort</c>. A short read, or
-	/// the live command <see cref="Es1TapePlayback.StopCommand"/>, under <c>-p</c> as under <c>-D</c>, sets
-	/// <c>DemoAbort</c>, closes the tape, sets <c>CockpitMouseLive</c> and zeroes the live word, and the caller builds the
+	/// the live command <see cref="Es1TapePlayback.StopCommand"/>, sets <c>DemoAbort</c> where the tape's end ends the
+	/// mission (<see cref="Es1TapePlayback.EndsMission"/>), closes the tape, sets <c>CockpitMouseLive</c> and zeroes the live word, and the caller builds the
 	/// frame live. Otherwise each mouse event goes onto the cockpit's queue with its recorded time
 	/// (<c>CockpitMouseQueue_Push</c>) and its point becomes <c>Input_CursorPos</c>, and the record fills the block's
-	/// command word, axes, buttons 0–7 from bits 0–7 and <c>+0x29</c>. Returns the four source buttons, bits 8–11, while
+	/// command word, axes, buttons 0–7 from bits 0–7 and <c>+0x29</c>, and in the expansion the extra buttons and the key
+	/// buffer. The expansion reads the key count before it tests for the stop command and the keys after, so a frame
+	/// that command cuts off runs that many of the keys already in the buffer
+	/// (docs/es1/simulation/input.md#the-expansions-tapes). Returns the four source buttons, bits 8–11, while
 	/// the tape plays, and none otherwise.
 	/// </summary>
 	private byte[]? PlayFrame(Es1LiveBlock live, Es1PlayerInputBlock block) {
@@ -366,9 +380,17 @@ public sealed class Es1PlayerInputReader {
 			axisKeys.DemoAbort = true;
 		}
 
+		if (frame != null) {
+			// A count past the buffer, which retail reads over what follows it, is cut to it: an engine guard.
+			_keyCount = Math.Min(frame.Keys.Count, _keyBuffer.Length);
+		}
+
 		// Sim_HandleWindowKey (00059dec) gets the live word and answers 0 for every code.
 		if (frame == null || live.CommandWord == Es1TapePlayback.StopCommand) {
-			axisKeys.DemoAbort = true;
+			if (tape.EndsMission(axisKeys.DemoMode)) {
+				axisKeys.DemoAbort = true;
+			}
+
 			tape.Close();
 			if (CockpitMouse != null) {
 				CockpitMouse.Live = true;
@@ -383,11 +405,17 @@ public sealed class Es1PlayerInputReader {
 			tape.CursorPos = (mouse.X, mouse.Y);
 		}
 
+		frame.Keys.CopyTo(0, _keyBuffer, 0, _keyCount);
 		block.CommandWord = (ushort)frame.CommandWord;
 		Array.Copy(frame.Axes, block.Axes, block.Axes.Length);
 		int bits = (ushort)frame.Buttons;
 		for (int i = 0; i < block.Buttons.Length; i++) {
 			block.Buttons[i] = (byte)((bits >> i) & 1);
+		}
+
+		int extraBits = (ushort)frame.ExtraButtons;
+		for (int i = 0; i < block.ExtraButtons.Length; i++) {
+			block.ExtraButtons[i] = (byte)((extraBits >> Es1TapeRecording.ExtraButtonBit(i)) & 1);
 		}
 
 		block.ReplayTickDelta = frame.TickDelta;

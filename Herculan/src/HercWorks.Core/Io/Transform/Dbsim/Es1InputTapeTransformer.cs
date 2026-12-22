@@ -12,10 +12,22 @@ namespace HercWorks.Core.Io.Transform.Dbsim;
 /// <see cref="InputTapeTransformer"/> drops one, and the reader also stops at a negative mouse-event count. Both are this
 /// reader's own rules, so that what it reads writes back byte for byte: retail plays a record whose 18 fixed bytes are
 /// whole however its events end, and treats a count below 1 as no events.</para>
+///
+/// <para>The expansion's record, from <c>ES1XDBSIM 00051f84</c>
+/// (docs/es1/formats/tap-input-tape.md#the-expansions-frames), has the second button word before the mouse-event count,
+/// a key count after it, and the keys after the events; the same rules hold for its keys and their count. Nothing in a
+/// tape says which it is, so the caller does.</para>
 /// </summary>
-public class Es1InputTapeTransformer : InputTapeTransformerBase<Es1InputTape> {
-	/// <summary>The fixed part of a frame record: the 14 bytes read as one, then the <c>int32</c> mouse-event count.</summary>
+/// <param name="expansion">Whether the tapes are the expansion's.</param>
+public class Es1InputTapeTransformer(bool expansion = false) : InputTapeTransformerBase<Es1InputTape> {
+	/// <summary>The fixed part of a base-game frame record: the 14 bytes read as one, then the <c>int32</c> mouse-event count.</summary>
 	public const int FrameFixedSize = 18;
+
+	/// <summary>The fixed part of an expansion frame record: the 16 bytes read as one, then the two <c>int32</c> counts.</summary>
+	public const int ExpansionFrameFixedSize = 24;
+
+	/// <summary>One of the expansion's keys.</summary>
+	public const int KeySize = 2;
 
 	public override Es1InputTape? Parse(byte[]? inputArray) {
 		if (inputArray == null) {
@@ -28,7 +40,8 @@ public class Es1InputTapeTransformer : InputTapeTransformerBase<Es1InputTape> {
 		}
 
 		var tape = new Es1InputTape { Bundle = bundle };
-		while (Index + FrameFixedSize <= inputArray.Length) {
+		int fixedSize = expansion ? ExpansionFrameFixedSize : FrameFixedSize;
+		while (Index + fixedSize <= inputArray.Length) {
 			var frame = new Es1InputTape.Frame {
 				CommandWord = IndexShortLE(),
 				Axes = IndexShortLEArray(4),
@@ -36,13 +49,23 @@ public class Es1InputTapeTransformer : InputTapeTransformerBase<Es1InputTape> {
 				Buttons = (Es1InputTape.Button)(ushort)IndexShortLE(),
 			};
 
+			if (expansion) {
+				frame.ExtraButtons = (Es1InputTape.ExtraButton)(ushort)IndexShortLE();
+			}
+
 			int mouseCount = IndexIntLE();
-			if (mouseCount < 0 || Index + (long)mouseCount * MouseEventSize > inputArray.Length) {
+			int keyCount = expansion ? IndexIntLE() : 0;
+			if (mouseCount < 0 || keyCount < 0
+					|| Index + (long)mouseCount * MouseEventSize + (long)keyCount * KeySize > inputArray.Length) {
 				break;
 			}
 
 			for (int m = 0; m < mouseCount; m++) {
 				frame.MouseEvents.Add(IndexMouseEvent());
+			}
+
+			for (int k = 0; k < keyCount; k++) {
+				frame.Keys.Add((ushort)IndexShortLE());
 			}
 
 			tape.Frames.Add(frame);
@@ -67,7 +90,7 @@ public class Es1InputTapeTransformer : InputTapeTransformerBase<Es1InputTape> {
 
 	/// <summary>
 	/// One frame record: the command word, the four axes, the tick delta, the button word, the mouse-event count and the
-	/// events. A recorder writes <see cref="InputTapeTransformerBase{T}.WriteBundle"/>, then this once per frame.
+	/// events, with the expansion's second button word, key count and keys in their places. A recorder writes <see cref="InputTapeTransformerBase{T}.WriteBundle"/>, then this once per frame.
 	/// </summary>
 	public byte[] WriteFrame(Es1InputTape.Frame frame) {
 		using var outStream = new MemoryStream();
@@ -75,9 +98,23 @@ public class Es1InputTapeTransformer : InputTapeTransformerBase<Es1InputTape> {
 		Emit(outStream, WriteShortLESegment(frame.Axes));
 		Emit(outStream, WriteShortLE(frame.TickDelta));
 		Emit(outStream, WriteShortLE((short)frame.Buttons));
+		if (expansion) {
+			Emit(outStream, WriteShortLE((short)frame.ExtraButtons));
+		}
+
 		Emit(outStream, WriteIntLE(frame.MouseEvents.Count));
+		if (expansion) {
+			Emit(outStream, WriteIntLE(frame.Keys.Count));
+		}
+
 		foreach (var mouse in frame.MouseEvents) {
 			EmitMouseEvent(outStream, mouse);
+		}
+
+		if (expansion) {
+			foreach (ushort key in frame.Keys) {
+				Emit(outStream, WriteShortLE((short)key));
+			}
 		}
 
 		return outStream.ToArray();
