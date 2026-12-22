@@ -26,4 +26,16 @@ The missions below are complete files in the archive, with briefings and debrief
 
 ## Miscellaneous features
 
-- **Hover tank**. It is classified as a flyer, but very incomplete. There are only two files for this, `HOVTANK.COL` (a collider) and `HOVTANK.DMG` (an armor/health configuration file, in a different format than other DMG files).
+- **Flying a squadmate's aircraft**. The base game and the expansion both contain unfinished code for the player to take the controls of a flyer in their own squad.
+	- The base game has only the steering: the player's controls would bank and pitch the flyer ([the player at a flyer's controls](simulation/flyers.md#the-player-at-a-flyers-controls)).
+	- The expansion adds a first-person view from the flyer, and lets the player aim and fire from its position with their own HERC's weapons. The player would select the flyer in the outside view with `N`, then switch to its cockpit.
+
+	It cannot be used in either version, for two reasons:
+	- No key switches to a squadmate's cockpit, and in the outside view of a squadmate the controls only move the camera. The expansion has the code to show that cockpit, but no key that uses it ([the expansion's views](simulation/external-views.md#the-expansions-views)).
+	- No retail mission puts a flyer in the player's squad.
+
+- **Hover tank**. The game lists `HOVTANK` as its second flyer type, after the Skimmer, and has the name `HOVERTANK` for the target display. No mission in the base game or the expansion places one, and neither has a 3D model for it.
+	- The base game has two files for it. `HOVTANK.DMG` (armor and health), dated 1994-04-12, is in a different format than the other DMG files ([`HOVTANK.DMG`](formats/dmg-damage-file.md#hovtankdmg)). `HOVTANK.COL` (a collider), dated 1994-05-27, is an exact copy of the Skimmer's.
+	- The expansion adds `HOVTANK.DAT` (flight data), dated 1994-11-09. It is not a copy of the Skimmer's: the hover tank has half the top speed of the expansion's Skimmer, and pitches and rolls more slowly ([the expansion's flyer files](formats/bullets-skimmer-dat.md#the-expansions-copies)).
+
+- **Dropship**. The expansion adds a third flyer type, `DROPSHIP`, which no mission places. It has three files, `DROPSHIP.DAT`, `DROPSHIP.DMG` and `DROPSHIP.COL`, all dated 1994-11-29. They are copies of the base game's Skimmer files with only the name changed. It has no 3D model.
