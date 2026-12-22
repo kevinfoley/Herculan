@@ -2065,8 +2065,14 @@
       "type": "function",
       "confidence": "high",
       "name": "Mech_RegisterSubsystem",
-      "description": "No arguments, frameless, no Ghidra function: the mech file's static initializer. Calls 00000ac4 (the base game's RegisterSubsystemLoader address)(2, 000128d8) and (5, 000128c4) in stack order, zeroes the int16 000b6be4 and g_MechPool (000b6b7c), then __vec_ctor (00068b33)(00017eb1, 0x28, 8, PlayerFiringLine (000b6be8)): 40 elements of 8 bytes, through FiringLinePoint_ElementCtor's padding entry. ES1DBSIM's Mech_RegisterSubsystem (00015dfc) with ES2's line-of-fire array (DBSIM 0041bc5c).",
-      "source": "Herculan/docs/es1/simulation/mech-locomotion.md#the-expansions-avoidance; capstone disassembly of ES1XDBSIM 00017e5c"
+      "description": "No arguments, frameless: the mech file's static initializer. Calls 00000ac4 (the base game's RegisterSubsystemLoader address)(2, 000128d8) and (5, 000128c4) in stack order, zeroes the int16 000b6be4 and g_MechPool (000b6b7c), then __vec_ctor (00068b33)(00017eb1, 0x28, 8, PlayerFiringLine (000b6be8)): 40 elements of 8 bytes, through FiringLinePoint_ElementCtor's padding entry. ES1DBSIM's Mech_RegisterSubsystem (00015dfc) with ES2's line-of-fire array (DBSIM 0041bc5c).",
+      "source": "Herculan/docs/es1/simulation/mech-locomotion.md#the-expansions-avoidance; capstone disassembly of ES1XDBSIM 00017e5c",
+      "verified": {
+        "bytes": "00017e5c+63",
+        "sha1": "2350a8dff525",
+        "scope": "body",
+        "via": "disasm"
+      }
     },
     {
       "address": "00017e9c",
@@ -2074,8 +2080,14 @@
       "type": "function",
       "confidence": "high",
       "name": "Mech_StaticDtor",
-      "description": "No arguments, frameless, no Ghidra function: ES1DBSIM's Mech_StaticDtor (00015e28): Mem_Delete (000015f8) (the base game's Mem_Delete address)(g_MechPool (000b6b7c)) when it is not 0.",
-      "source": "capstone disassembly of ES1XDBSIM 00017e9c"
+      "description": "No arguments, frameless: ES1DBSIM's Mech_StaticDtor (00015e28): Mem_Delete (000015f8) (the base game's Mem_Delete address)(g_MechPool (000b6b7c)) when it is not 0.",
+      "source": "capstone disassembly of ES1XDBSIM 00017e9c",
+      "verified": {
+        "bytes": "00017e9c+21",
+        "sha1": "623153e06d7f",
+        "scope": "body",
+        "via": "disasm"
+      }
     },
     {
       "address": "00017eb4",
@@ -5692,8 +5704,14 @@
       "type": "function",
       "confidence": "high",
       "name": "WeaponGauge_StaticInit",
-      "description": "Frameless, no Ghidra function: stores 9 at WeaponSelectGadget_Width (000b8af0), 8 at WeaponSelectGadget_Height (000b8af4), 3 at WeaponSelectGadget_BoxWidth (000b8af8), 8 at WeaponSelectGadget_BoxHeight (000b8afc), 1 at WeaponSliderGadget_KnobLength (000b8b00) and 6 at 000b8b04. The static constructor table's entry 000b50b8 holds it. No base twin.",
-      "source": "ES1XDBSIM disassembly; es2_xref"
+      "description": "Frameless: stores 9 at WeaponSelectGadget_Width (000b8af0), 8 at WeaponSelectGadget_Height (000b8af4), 3 at WeaponSelectGadget_BoxWidth (000b8af8), 8 at WeaponSelectGadget_BoxHeight (000b8afc), 1 at WeaponSliderGadget_KnobLength (000b8b00) and 6 at 000b8b04. The static constructor table's entry 000b50b8 holds it. No base twin.",
+      "source": "ES1XDBSIM disassembly; es2_xref",
+      "verified": {
+        "bytes": "0003cc04+56",
+        "sha1": "ba8bb1908874",
+        "scope": "body",
+        "via": "disasm"
+      }
     },
     {
       "address": "0003ccd8",
@@ -9884,7 +9902,13 @@
       "confidence": "high",
       "name": "Input_ThrottleDigitKey",
       "description": "(code), callee-cleaned: the keyboard subscriber SimInput_SetEnabled (000530b8) registers against ThrottleDigitCodes (0009cbb4). With Ctrl (0x400) and without Alt (0x200) stores Input_ThrottleSetting (0009cbd2) = (code - 6) * 64 for a code below 7 and (code - 7) * 64 from 7 up, and returns 1; otherwise returns 2. It tests neither option 10 nor SimInput_Enabled (0009cb3d).",
-      "source": "Herculan/docs/es1/simulation/input.md#the-expansions-keys"
+      "source": "Herculan/docs/es1/simulation/input.md#the-expansions-keys",
+      "verified": {
+        "bytes": "00051c28+88",
+        "sha1": "ec64ce995af7",
+        "scope": "body",
+        "via": "disasm"
+      }
     },
     {
       "address": "00051c80",
@@ -9893,7 +9917,13 @@
       "confidence": "high",
       "name": "Input_BufferKey",
       "description": "(code), callee-cleaned: the keyboard subscriber SimInput_SetEnabled (000530b8) registers against BufferedKeyCodes (0009cbc0). While AlertPanel_NoneOpen (0009cb3c) is set stores the code at Input_KeyBuffer (000b8fa0)[Input_KeyBufferCount (0009cb38)], adds 1 to the count with no bound, and returns 1; otherwise returns 2.",
-      "source": "Herculan/docs/es1/simulation/input.md#the-expansions-keys"
+      "source": "Herculan/docs/es1/simulation/input.md#the-expansions-keys",
+      "verified": {
+        "bytes": "00051c80+50",
+        "sha1": "7b9ff69373fd",
+        "scope": "body",
+        "via": "disasm"
+      }
     },
     {
       "address": "00051cb4",
@@ -10789,8 +10819,14 @@
       "type": "function",
       "confidence": "high",
       "name": "ViewChain_ToggleCameraControl",
-      "description": "Frameless, no arguments, no Ghidra function: flips the word ViewChain_CameraControlPreferred (000bd61c) between 0 and 1, and sets ViewChain_CaptionFrames (000bd624) to 2 when the +0x32 of ViewObjectPtr (000bd5ee) is LocalPlayerMech (000bd5ea). The code of ES1DBSIM's ViewChain_ToggleCameraControl (00059dbc), relocated operands aside.",
-      "source": "Herculan/docs/es1/simulation/main-loop.md#commands--sim_dispatchcommand-00059df8; ES1XDBSIM capstone disassembly at 000600cc"
+      "description": "Frameless, no arguments: flips the word ViewChain_CameraControlPreferred (000bd61c) between 0 and 1, and sets ViewChain_CaptionFrames (000bd624) to 2 when the +0x32 of ViewObjectPtr (000bd5ee) is LocalPlayerMech (000bd5ea). The code of ES1DBSIM's ViewChain_ToggleCameraControl (00059dbc), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/main-loop.md#commands--sim_dispatchcommand-00059df8; ES1XDBSIM capstone disassembly at 000600cc",
+      "verified": {
+        "bytes": "000600cc+47",
+        "sha1": "59ae5706a98b",
+        "scope": "body",
+        "via": "disasm"
+      }
     },
     {
       "address": "000600fc",
@@ -10843,8 +10879,14 @@
       "type": "function",
       "confidence": "high",
       "name": "SimInput_PushDisable",
-      "description": "Frameless, no arguments, no Ghidra function: the code of ES1DBSIM's SimInput_PushDisable (0005a5b4), relocated operands aside (byte SimInput_Enabled (0009cb3d) saved at 000bd8d0[the byte 0009e668], that byte raised, SimInput_SetEnabled (000530b8)(0)). Sim_StartMission (00061020) stores it in the alert panel's enter hook 0009be6c after the display's creation.",
-      "source": "Herculan/docs/es1/simulation/main-loop.md#the-expansions-mission-start"
+      "description": "Frameless, no arguments: the code of ES1DBSIM's SimInput_PushDisable (0005a5b4), relocated operands aside (byte SimInput_Enabled (0009cb3d) saved at 000bd8d0[the byte 0009e668], that byte raised, SimInput_SetEnabled (000530b8)(0)). Sim_StartMission (00061020) stores it in the alert panel's enter hook 0009be6c after the display's creation.",
+      "source": "Herculan/docs/es1/simulation/main-loop.md#the-expansions-mission-start",
+      "verified": {
+        "bytes": "0006097c+34",
+        "sha1": "b1651aa506b9",
+        "scope": "body",
+        "via": "disasm"
+      }
     },
     {
       "address": "000609a0",
@@ -10852,8 +10894,14 @@
       "type": "function",
       "confidence": "high",
       "name": "SimInput_PopEnable",
-      "description": "Frameless, no arguments, no Ghidra function: the code of ES1DBSIM's SimInput_PopEnable (0005a5d8), relocated operands aside (the byte 0009e668 lowered, SimInput_SetEnabled (000530b8)(000bd8d0[that byte])). Sim_StartMission (00061020) stores it in the alert panel's leave hook 0009be70 after the display's creation.",
-      "source": "Herculan/docs/es1/simulation/main-loop.md#the-expansions-mission-start"
+      "description": "Frameless, no arguments: the code of ES1DBSIM's SimInput_PopEnable (0005a5d8), relocated operands aside (the byte 0009e668 lowered, SimInput_SetEnabled (000530b8)(000bd8d0[that byte])). Sim_StartMission (00061020) stores it in the alert panel's leave hook 0009be70 after the display's creation.",
+      "source": "Herculan/docs/es1/simulation/main-loop.md#the-expansions-mission-start",
+      "verified": {
+        "bytes": "000609a0+27",
+        "sha1": "03d2bfd59104",
+        "scope": "body",
+        "via": "disasm"
+      }
     },
     {
       "address": "000609bc",

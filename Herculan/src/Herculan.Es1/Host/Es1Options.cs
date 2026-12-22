@@ -103,7 +103,7 @@ public sealed class Es1Options {
 		Earthsiege 2's options)
 		  --sim                       the simulator on the DATA files the install holds, without the shell
 		  -A  -C  -M  -S  -X          ESCD.EXE's command line, handed on to its shell and simulator
-		  --theater <0-3>             header word 0: desert, temper, ice, urban, over DATA\script.dat's
+		  --theater <0-5>             header word 0: desert, temper, ice, urban, waste, ruins, over DATA\script.dat's
 		  --world <0-2> <0-1>         header words 9 and 8, the palette and world file, over DATA\script.dat's
 		""";
 }

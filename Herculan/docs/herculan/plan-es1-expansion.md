@@ -80,7 +80,7 @@ The pairing files and the scripts that made them are in `tools/analysis_out/expa
      - **G5. The input.** The joystick devices and reads (`0004fcec` to `00051df8`), the `VIRTUAL PILOT PRO`'s device among them (`00051108`, [the expansion's stick](../es1/simulation/joystick.md#the-expansions-stick)), `Input_ReadPlayerInput` (`00051f84`), `SimInput_SetEnabled` (`000530b8`), `Keyjoy_LoadConfig` (`00053218`), the rest of `Sim_PollPlayerInput` (`00060450`), with a Custom profile's three throttle actions adapted to the expansion's keys ([a throttle read as a lever](joystick-config.md)). The spectator flag `0009ded8` and the player-steered flyer are left out, the user's choice, as no retail mission reaches them ([weapon-mount-classes.md](../es1/simulation/weapon-mount-classes.md#open)). Not run in the app.
      - **G6. The serial-port code** (`00053430` to `00053ad6`, `00051218` to `000516ea`), a class-6 joystick on COM1 and a second serial driver. Left out, the user's choice: no preference builds the stick, and `es2_xref.py` finds no reference to either constructor ([joystick.md](../es1/simulation/joystick.md#the-expansions-serial-stick)).
    - **H. French and German.** The simulator's `stf\` and `stg\` strings and the squadmates' voices (`Voice_FilePath` `0005f54c`, `Sim_Language`). Ported: the cockpit's strings, the message boxes' files, the view caption, the sound catalog and the voices by language, the pilots' names in English as retail reads them; what the two languages' tables lack is taken from the English ones, the user's choice ([what they lack](../es1/formats/str-strings.md#what-the-french-and-german-tables-lack)). Checked headless on both languages; not run in the app.
-   - **I. The doc batch and the retail check**, with `E:\DOS\Play-ES1X.cmd`.
+   - **I. The doc batch and the retail check**, with `E:\DOS\Play-ES1X.cmd`. The doc batch is done. Not done: the retail check, and a run of parts A to H in the app, in English, French and German.
 
 ## Working notes
 
@@ -90,7 +90,7 @@ The pairing files and the scripts that made them are in `tools/analysis_out/expa
 
 ## Open
 
-- **Unported:** the expansion's simulator, and in its shell the linked-in flic player, which plays battle set 1's opening film and a won career's `flic\mechvic3.dfl` ([modules](#modules)).
+- **Unported:** the flic player linked into the expansion's shell, which plays battle set 1's opening film and a won career's `flic\mechvic3.dfl` ([modules](#modules)).
 - **Open:** what the expansion's shell and simulator do with a base install's career files and player files (decision 6). Its `data\prefs.cfg` is [the shell's options](../es1/shell/single-mission.md#the-expansions-options) and [the simulator's](../es1/simulation/preferences.md#the-expansions-options).
 - **Open:** which other ES1 tweaks the expansion's programs make unnecessary (decision 5). Each module checks the ES1 tweaks (`Es1TweakSettingDefinitions`) its code touches against the expansion's functions.
 - **Open:** a retail check for the expansion: `ES1Expansion\` under DOSBox-X, as `Play-ES1.cmd` runs the base install.

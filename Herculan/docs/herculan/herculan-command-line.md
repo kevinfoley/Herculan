@@ -47,7 +47,7 @@ These run the simulator or override header words of `DATA\script.dat` as it is r
 | Flag | Effect |
 |---|---|
 | `--sim` | The simulator on the install's `DATA\` files, without the shell, as `DBSIM.EXE` runs on what the shell left there. |
-| `--theater <0-3>` | Header word 0: desert, temper, ice or urban, in the simulator's order. A single mission's load draws it. |
+| `--theater <0-5>` | Header word 0: desert, temper, ice, urban, waste or ruins, in the simulator's order; the last two are the expansion's. A single mission's load draws it. |
 | `--world <0-2> <0-1>` | Header words 9 and 8, which pick the palette `dpl\world<6t+2v>` and the world file `wld\world<6t+2v+d>` ([`../es1/formats/wld-world.md`](../es1/formats/wld-world.md#which-file)). A single mission's load takes them from TIME OF DAY and VISIBILITY. |
 
 ## Front end

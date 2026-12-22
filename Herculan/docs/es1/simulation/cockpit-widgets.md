@@ -68,7 +68,7 @@ The three compares of the clock are unsigned (`JBE`); the burst's end is `+0x6c`
 
 **In the expansion every damaged display is dark between bursts, and none stays dark without flickering.** Its `PanelGauge_TickDropout` (`ES1XDBSIM 00034c90`) is the base game's with the two tests moved down: condition 0, not 3, sets dark and returns, and after a burst the state is dark for condition 1 or more, shown below. Its three callers store `Player_DependentCondition` (`00031a10`) at `+0x68` and run the tick only when it is not 0, as the base game's do, on the same scale (`Damage_ToConditionState`, `0003460c`, is the base game's), so the first test never passes, and conditions 1 to 4 all flicker in bursts with the display dark between them. In the base game condition 1 shows between bursts and 3 stays dark.
 
-The expansion's click sound, `Sound_Play`(`0x11`) and `RET 4`, is at `ES1XDBSIM 00034d34`, a stub with no Ghidra function. The address order pairs the base game's `Widget_ClickSound` with `00034d30` before it, a bare `RET 4` that the `.GAU` blocks' empty hooks call ([the expansion's instruments](cockpit-panel.md#the-expansions-instruments)).
+The expansion's click sound, `Sound_Play`(`0x11`) and `RET 4`, is the stub at `ES1XDBSIM 00034d34`. The address order pairs the base game's `Widget_ClickSound` with `00034d30` before it, a bare `RET 4` that the `.GAU` blocks' empty hooks call ([the expansion's instruments](cockpit-panel.md#the-expansions-instruments)).
 
 ## The gadget bases
 
