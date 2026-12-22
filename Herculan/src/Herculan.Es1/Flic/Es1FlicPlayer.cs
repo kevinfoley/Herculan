@@ -10,12 +10,12 @@ namespace Herculan.Es1.Flic;
 ///
 /// <para>Retail loops until the flic ends; here the loop is run as far as the clock and the sound have reached each time
 /// the host's frame hands it time (<see cref="Advance"/>), so a late frame is decoded at once, as retail decodes it. The
-/// clock counts the host's time in the 8253's ticks from the start of the flic.</para>
+/// clock counts the host's time in the timing's ticks (<see cref="Es1FlicTiming"/>) from the start of the flic.</para>
+///
+/// <para>The expansion's shell links the same player in, on its own clock and with a sound's position counting down
+/// (<see cref="Es1FlicTiming.Shell"/>, docs/es1/formats/dfl-flic.md#the-player-in-the-expansions-shell).</para>
 /// </summary>
 public sealed class Es1FlicPlayer {
-	/// <summary>The 8253 timer's ticks a second, <c>Clock_Open</c> (<c>00001c1c</c>)'s rate.</summary>
-	public const int ClockRate = 1_193_180;
-
 	/// <summary><c>Flic_WaitFrame</c>'s answer when a key ends the flic, which <c>Flic_Main</c> reports nothing for.</summary>
 	public const int KeyEnded = -10;
 
@@ -35,6 +35,8 @@ public sealed class Es1FlicPlayer {
 	private readonly Es1Flic _flic;
 	private readonly Es1FlicSound _sound;
 	private readonly Es1FlicSwitches _switches;
+	private readonly Es1FlicTiming _timing;
+	private readonly Func<bool> _readKey;
 	private readonly uint _speed;
 
 	private enum Phase { Next, Decoding, SyncWait, Waiting }
@@ -53,7 +55,6 @@ public sealed class Es1FlicPlayer {
 	private double _cursor;
 	private IEnumerator<Es1FlicStep>? _decoding;
 	private (Es1FlicFadeAtOnce Fade, double Start)? _fade;
-	private bool _keyWaiting;
 
 	/// <summary>
 	/// A player for the flic with the switches, its sounds in the sound list: at
@@ -64,8 +65,15 @@ public sealed class Es1FlicPlayer {
 	/// <param name="flic">The flic.</param>
 	/// <param name="switches">The playback switches.</param>
 	/// <param name="sound">The flic's sounds.</param>
-	public Es1FlicPlayer(Es1Flic flic, Es1FlicSwitches switches, Es1FlicSound sound) {
+	/// <param name="timing">The clock and the sound position of the program the player is linked into.</param>
+	/// <param name="readKey">
+	/// <c>Key_Poll</c> (<c>00001ca4</c>) and <c>Key_Read</c> (<c>00001ce8</c>): whether a key was waiting, which is then
+	/// read. A frame's wait calls it, where a key ends the flic, and the sync chunk's wait, where it ends only that wait.
+	/// </param>
+	public Es1FlicPlayer(Es1Flic flic, Es1FlicSwitches switches, Es1FlicSound sound, Es1FlicTiming timing, Func<bool> readKey) {
 		_flic = flic;
+		_timing = timing;
+		_readKey = readKey;
 		_switches = switches;
 		_sound = sound;
 		_speed = flic.Magic == Es1Flic.FliMagic ? flic.Speed * 1000 / 70 : flic.Speed;
@@ -84,12 +92,6 @@ public sealed class Es1FlicPlayer {
 
 	/// <summary><c>Flic_Play</c>'s answer once <see cref="Ended"/>: 0, <see cref="KeyEnded"/> or <see cref="BadFrame"/>.</summary>
 	public int Result { get; private set; }
-
-	/// <summary>
-	/// A key the BIOS buffers was pressed: <c>Key_Poll</c> (<c>00001ca4</c>) finds it at the next wait, which reads it and
-	/// ends the flic, or ends only the sync chunk's wait.
-	/// </summary>
-	public void KeyPressed() => _keyWaiting = true;
 
 	/// <summary>The clock moved on by a number of seconds, and the loop run as far as it and the sound have reached.</summary>
 	/// <param name="seconds">The seconds to move on by.</param>
@@ -155,8 +157,7 @@ public sealed class Es1FlicPlayer {
 					break;
 				case Phase.SyncWait:
 					// Flic_DecodeSync's wait for the new start: a key is read and ends this wait alone.
-					if (_keyWaiting) {
-						_keyWaiting = false;
+					if (_readKey()) {
 						_phase = Phase.Decoding;
 						break;
 					}
@@ -170,13 +171,12 @@ public sealed class Es1FlicPlayer {
 				case Phase.Waiting:
 					// 4. Flic_WaitFrame (00003440): a key first, then the clock or the sound against the due time, unsigned. On a
 					// sound of no number in the list, no wait and no key read.
-					if (_sync != ClockSync && _sound.Position(_soundNumber) == null) {
+					if (_sync != ClockSync && SoundPosition(_soundNumber) == null) {
 						Passed();
 						break;
 					}
 
-					if (_keyWaiting) {
-						_keyWaiting = false;
+					if (_readKey()) {
 						End(KeyEnded);
 						break;
 					}
@@ -191,11 +191,20 @@ public sealed class Es1FlicPlayer {
 		}
 	}
 
-	/// <summary>The clock now, in the 8253's ticks.</summary>
-	private uint Clock(double seconds) => unchecked((uint)(long)(seconds * ClockRate));
+	/// <summary>The clock at a time, in the timing's ticks.</summary>
+	/// <param name="seconds">The time.</param>
+	private uint Clock(double seconds) => unchecked((uint)(long)(seconds * _timing.ClockRate));
 
 	/// <summary>
-	/// Whether the clock, or the sound the sync is on, has reached the time, unsigned; with it reached, the
+	/// The position of the first sound of a number, or null with none: the bytes heard, or with
+	/// <see cref="Es1FlicTiming.CountsDown"/> the bytes left.
+	/// </summary>
+	/// <param name="number">The sound's number.</param>
+	private uint? SoundPosition(int number) => _timing.CountsDown ? _sound.BytesLeft(number) : _sound.Position(number);
+
+	/// <summary>
+	/// Whether the clock, or the sound the sync is on, has reached the time, unsigned, a position that counts down once it
+	/// is at or below it; with it reached, the
 	/// loop's time moved on to the moment it was, as near as the host frame tells.
 	/// </summary>
 	/// <param name="time">The time, in the clock's units.</param>
@@ -205,16 +214,17 @@ public sealed class Es1FlicPlayer {
 				return false;
 			}
 
-			_cursor = Math.Max(_cursor, (double)time / ClockRate);
+			_cursor = Math.Max(_cursor, (double)time / _timing.ClockRate);
 			return true;
 		}
 
-		uint position = _sound.Position(_soundNumber) ?? time;
-		if (position < time) {
+		uint position = SoundPosition(_soundNumber) ?? time;
+		if (_timing.CountsDown ? position > time : position < time) {
 			return false;
 		}
 
-		_cursor = Math.Max(_cursor, _seconds - (double)(position - time) / Es1FlicSound.Rate);
+		uint past = _timing.CountsDown ? time - position : position - time;
+		_cursor = Math.Max(_cursor, _seconds - (double)past / Es1FlicSound.Rate);
 		return true;
 	}
 
@@ -229,14 +239,17 @@ public sealed class Es1FlicPlayer {
 	}
 
 	/// <summary>
-	/// <c>Flic_FrameDue</c> (<c>000033a8</c>): (speed × rate) / 1000, unsigned, times the frame count, plus the start; the
-	/// rate is the clock's on the clock and <see cref="Es1FlicSound.Rate"/> on a sound. Its first call on a sound also keeps
+	/// <c>Flic_FrameDue</c> (<c>000033a8</c>): (speed × rate) / 1000, unsigned, times the frame count, plus the start, or
+	/// taken off it on a sound whose position counts down; the
+	/// rate is the timing's for the clock or for a sound. Its first call on a sound also keeps
 	/// values at <c>00015c34</c>, <c>000248f8</c> and <c>000248fc</c> that no reader is found for (dfl-flic.md#open), which
 	/// are not kept here.
 	/// </summary>
 	private uint FrameDue() {
-		uint rate = _sync == ClockSync ? (uint)ClockRate : Es1FlicSound.Rate;
-		return unchecked(_speed * rate / 1000 * _count + _start);
+		bool onClock = _sync == ClockSync;
+		uint rate = (uint)(onClock ? _timing.ClockRate : _timing.SoundRate);
+		uint elapsed = unchecked(_speed * rate / 1000 * _count);
+		return unchecked(!onClock && _timing.CountsDown ? _start - elapsed : _start + elapsed);
 	}
 
 	/// <summary>
@@ -260,24 +273,25 @@ public sealed class Es1FlicPlayer {
 			}
 
 			_soundNumber = number;
-			_start = _sound.Position(number) ?? 0;
+			_start = SoundPosition(number) ?? 0;
 		}
 
-		// The zero adjust: an IMUL and an unsigned DIV; -Z's: the same on the clock, a signed IDIV on a sound.
+		// The zero adjust: an IMUL and an unsigned DIV; -Z's: the same on the clock, a signed IDIV on a sound. It is added to
+		// a position that counts down too, so the wait below is over at once there.
 		unchecked {
 			if (flag != 0) {
-				_start += sync == ClockSync ? (uint)(adjust * ClockRate) / 1000 : (uint)(adjust * Es1FlicSound.Rate) / 1000;
+				_start += (uint)(adjust * (sync == ClockSync ? _timing.ClockRate : _timing.SoundRate)) / 1000;
 			}
 
 			int extra = _switches.ZeroAdjust;
 			if (extra != 0) {
-				_start += sync == ClockSync ? (uint)(extra * ClockRate) / 1000 : (uint)(extra * Es1FlicSound.Rate / 1000);
+				_start += sync == ClockSync ? (uint)(extra * _timing.ClockRate) / 1000 : (uint)(extra * _timing.SoundRate / 1000);
 			}
 		}
 
 		_sync = sync;
 		_count = 1;
-		return flag != 0 && (sync == ClockSync || _sound.Position(_soundNumber) != null);
+		return flag != 0 && (sync == ClockSync || SoundPosition(_soundNumber) != null);
 	}
 
 	private void End(int result) {
@@ -294,3 +308,21 @@ public sealed class Es1FlicPlayer {
 /// which clears <c>000155f4</c>.
 /// </summary>
 public readonly record struct Es1FlicSwitches(int Speed, int ZeroAdjust, bool Quiet);
+
+/// <summary>
+/// What a flic's frames are timed against, which differs between the two programs that link the player in
+/// (docs/es1/formats/dfl-flic.md#the-player-in-the-expansions-shell).
+/// </summary>
+/// <param name="ClockRate">The clock's ticks a second, <c>Clock_Open</c>'s rate.</param>
+/// <param name="SoundRate">The bytes a second a frame's period on a sound is counted at.</param>
+/// <param name="CountsDown">Whether a sound's position is the bytes left of it rather than the bytes heard.</param>
+public readonly record struct Es1FlicTiming(int ClockRate, int SoundRate, bool CountsDown) {
+	/// <summary><c>PLAYFLIC.EXE</c>'s: the 8253's ticks (<c>00001c1c</c>), and the bytes a sound has played.</summary>
+	public static readonly Es1FlicTiming PlayFlic = new(1_193_180, Es1FlicSound.Rate, false);
+
+	/// <summary>
+	/// The expansion's shell's: its timer's interrupts, whose rate <c>Clock_Open</c> (<c>ES1XGO 00000dd4</c>) gives as 120,
+	/// and the bytes left of a sound (<c>DigiSound_BytesLeft</c>, <c>0003fd04</c>), counted at 11,050 a second.
+	/// </summary>
+	public static readonly Es1FlicTiming Shell = new(120, 11_050, true);
+}

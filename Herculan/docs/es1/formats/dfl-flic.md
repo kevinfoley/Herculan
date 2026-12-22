@@ -159,6 +159,40 @@ So each flic's screen stays as it was, black, until its sound has played the zer
 
 `Machine_Open` reads `[SoundFX]` `Driver#` (hexadecimal), `DMA`, `IRQ` and `PortAddress`, `[Music]` `Driver#` and `PortAddress`, and `[SoundSet]` `pathDrivers`. With a `[SoundFX]` `Driver#` of 0 or none it detects the card in the drivers' path (`SoundSys_SetDriverPath`, `ES1PLAYFLIC 000061b8`; `SoundSys_Detect`, `000062a8`; `SoundSys_EndDetect`, `0000620c`); with another it takes the device and the three values as the card (`SoundSys_ForceCard`, `ES1PLAYFLIC 0000639c`). With a card, `SoundSys_Open` (`ES1PLAYFLIC 00005f08`) opens the drivers as the simulator's `SoundManager_LoadDrivers` does ([the driver](../sound/sound-drivers.md#the-driver)), its init block (`00005c48`) a `0x1000`-byte buffer the driver allocates and the rate 11,025: the `[Music]` device, `0xa002` and port `0x388` when 0, with `HmiMidi_InitDriver` into `+0xb9`, then device `0xa005` into `+0xbd`, then `00005db4`, its state `+0xb8` set to 1 when all three succeed. A failure closes the handles that opened and answers 0; `+0xb9` is −1 when the first open failed, and keeps its handle otherwise. `SoundSys_Close` undoes an open whose state is 1 and does nothing otherwise. With no card found, the zeroed machine leaves `+0xb9` and `+0xb8` at 0.
 
+## The player in the expansion's shell
+
+**The expansion's `GO.EXE` links the same player in and plays two films with it on the shell's own timer, sound manager and keyboard: battle set 1's opening, `flic\mi_int1.dfl` ([the opening](bst-battle-sets.md#the-expansion)), and a won career's `flic\mechvic3.dfl` ([the ending](../shell/menus.md#the-expansions-first-screen)).** Addresses in this section are `ES1XGO`'s. The decoding is `PLAYFLIC.EXE`'s, function for function: the header, the frames, the palette chunks and fades, `BLACK` and the picture chunk.
+
+`Shell_PlayFlic` (`0000033c`)(speed, preload, path), given 67 (`0x43`) milliseconds a frame and 2,750,000 (`0x29f630`) by both callers:
+
+1. Builds the file's name: the string at `0007658a`, which `-C` followed by a letter sets to that letter, and `:` when it is not empty, then the path. The launcher passes `-c` and the CD's drive letter ([the expansion's launcher](../shell/launcher.md#the-expansions-launcher)), so the film is `D:flic\mi_int1.dfl`, in that drive's current folder; with `-c` alone it is `flic\mi_int1.dfl`, in the program's.
+2. Returns 0, for the caller to play its script, when the file does not open or when the heap's largest free block is smaller than 2,750,000 bytes.
+3. Otherwise plays the film with `Flic_PlayFile` (`000027a8`), its sound on when the shell has a sound manager; makes the display again with `Shell_CreateDisplay` (`00040ee8`); polls the input once into `Shell_InputBlock`; and returns 1, whether the film played to its end, a key ended it or it was no flic at all.
+
+`Flic_PlayFile` is `Flic_Main` without the switches: mode `0x13`, the flic opened and centered, 67 ms over the header's speed, `Flic_Play`, and the saved mode back. It prints no error. The preload it is given goes to the chunk load a frame, `-C`'s variable, so the buffer keeps its 2,000,000 bytes.
+
+It differs from `PLAYFLIC.EXE` in its clock, its sound and its key:
+
+- **The clock** is the count at `00080394` that the shell's timer interrupt adds 1 to, 120.05 a second ([the devices](../shell/startup.md#the-devices)), and `Clock_Open` (`00000dd4`) gives its rate as 120. A frame's period is therefore ⌊67 × 120 / 1000⌋ = 8 interrupts, 66.6 ms, and a sync's zero adjust on the clock is ⌊adjust × 120 / 1000⌋.
+- **A sound's position counts down.** `DigiSound_BytesLeft` (`0003fd04`) answers the voice record's `+0x1c`, which `HmiDigi_StartSample` sets to the sound's length and the mixer takes the bytes it mixes off. So on a sound a frame is due at *start* − ⌊67 × 11,050 / 1000⌋ × *count*, 740 bytes a frame, and a wait ends once the position is at or below its time, unsigned. The sync's zero adjust is still added to the start, so a sync on a sound never waits; both films' adjusts are 0.
+- **The sound chunk** goes through the shell's sound manager. A load reads `[FlicPlayer]` `pathFlic` from the `RESOURCE.CFG` that `Path_ApplyAltDrive` names, gives `pathFlic` + the name to the manager as sample 14, and makes and loads a sound object at volume 100, which the manager's master volume scales. A stop unloads and deletes the object. The film's end, by its last frame, a key or an error, unloads and deletes every sound it loaded, and `Machine_Close` (`00001020`) then stops every other sound the manager plays.
+- **The key** is DOS's (`Dos_KeyAvailable`, `Dos_ReadKeyNoEcho`), so only a key that no keyboard subscriber claims ends a film ([the keyboard subscribers](../shell/startup.md#the-keyboard-subscribers)). The opening takes the shell's subscribers off first, so any key ends `mi_int1.dfl`; the ending leaves them on, and `Tab`, `Enter` and the key queue's codes, `Esc` among them, do not end `mechvic3.dfl`. The mouse ends neither.
+
+With the sound's volume at 0, `DigiSound_Play` starts no voice and leaves the object's voice at −1, and `DigiSound_BytesLeft` reads through the six bytes before the driver's voice pointers: undefined behavior.
+
+The films are on the expansion's disc alone, in `ESMD`'s `FLIC\`, with their sounds:
+
+| | `MI_INT1.DFL` | `MECHVIC3.DFL` |
+|---|---|---|
+| Bytes | 6,458,696 | 3,022,717 |
+| Frames | 516 | 215 |
+| Header's milliseconds a frame | 71 | 57 |
+| Sound | `xpintrob.raw`, 434,098 bytes, loaded in frame 0 and started in frame 14 | `victory.raw`, 190,825 bytes, loaded and started in frame 0 |
+| Syncs (`0x18`) | frame 14 to the sound; frames 434 and 505 back to the clock | frame 0 to the sound |
+| Fades (`0x16`) | frame 0: 6, 9, 10 steps; frame 515: 7, 8, 1,000 steps | frame 214: 7, 8, 500 steps |
+
+Both hold only `0x04`, `0x12`, `0x14`, `0x15`, `0x16` and `0x18` chunks. Neither sound ends while the frames wait on it: `mi_int1.dfl` waits for 310,800 of its bytes and `mechvic3.dfl` for 159,100.
+
 ## Open
 
 - **Open:** the fields of `0x17`, which `Flic_DecodeFrame` passes to `ES1PLAYFLIC`'s `FUN_00002b64`; neither file holds one.

@@ -16,6 +16,11 @@ namespace Herculan.Es1.Flic;
 /// <para>With no stream, under the host's <c>--no-sound</c> or with no audio device, a started sound's position is
 /// counted on the clock from its start at <see cref="Rate"/> bytes a second, as a sound card plays it, and nothing is
 /// heard: an engine choice, so that the frames keep the timing a card gives them.</para>
+///
+/// <para>The player in the expansion's shell plays its sounds through the shell's sound manager instead
+/// (docs/es1/formats/dfl-flic.md#the-player-in-the-expansions-shell): at a level, the manager's master volume, and with a
+/// stop that unloads the sound. Engine guard: at level 0 a sound plays unheard and its position moves on, where retail
+/// starts no voice and then reads the position through memory before the driver's voices, which is undefined.</para>
 /// </summary>
 public sealed class Es1FlicSound : IDisposable {
 	/// <summary>The digital driver's rate, <c>SoundSys_Open</c>'s init block (<c>00005c48</c>), and the bytes a second the sync counts.</summary>
@@ -33,6 +38,8 @@ public sealed class Es1FlicSound : IDisposable {
 	private readonly List<Sound> _list = [];
 	private readonly short[] _block = new short[BlockFrames];
 	private readonly AudioVolumes? _volumes;
+	private readonly float _level;
+	private readonly bool _stopUnloads;
 	private double _seconds;
 
 	// The effects volume the sounds' streams are at.
@@ -43,11 +50,16 @@ public sealed class Es1FlicSound : IDisposable {
 	/// <param name="read">The bytes of the file a DOS path names, or null when it does not open.</param>
 	/// <param name="volumes">This engine's own: the player's volumes, whose effects volume every sound is heard at, a change
 	/// to it reaching the sounds playing at the next <see cref="Update"/>; none for full volume.</param>
-	public Es1FlicSound(IAudioBackend backend, string pathFlic, Func<string, byte[]?> read, AudioVolumes? volumes = null) {
+	/// <param name="level">The share of full volume the sounds play at, 0 to 1.</param>
+	/// <param name="stopUnloads">Whether a stop also takes the sound off the list, as the shell's does.</param>
+	public Es1FlicSound(IAudioBackend backend, string pathFlic, Func<string, byte[]?> read, AudioVolumes? volumes = null,
+			float level = 1f, bool stopUnloads = false) {
 		_backend = backend;
 		_pathFlic = pathFlic;
 		_read = read;
 		_volumes = volumes;
+		_level = level;
+		_stopUnloads = stopUnloads;
 		_effectsVolume = volumes?.Effects ?? 1f;
 	}
 
@@ -82,8 +94,11 @@ public sealed class Es1FlicSound : IDisposable {
 
 				break;
 			case StopOp:
-				if (Find(number) is { Voice: { } voice }) {
-					voice.Stop();
+				if (Find(number) is { } stop) {
+					stop.Voice?.Stop();
+					if (_stopUnloads) {
+						_list.Remove(stop);
+					}
 				}
 
 				break;
@@ -103,6 +118,13 @@ public sealed class Es1FlicSound : IDisposable {
 	/// <param name="number">The sound's number.</param>
 	public uint? Position(int number) => Find(number) is { } sound ? sound.Voice?.Position(_seconds, sound.Data.Length) ?? 0 : null;
 
+	/// <summary>
+	/// <c>DigiSound_BytesLeft</c> (<c>ES1XGO 0003fd04</c>) of the first sound of a number in the list: its length less
+	/// <see cref="Position"/>; null with no sound of that number.
+	/// </summary>
+	/// <param name="number">The sound's number.</param>
+	public uint? BytesLeft(int number) => Find(number) is { } sound ? (uint)sound.Data.Length - Position(number) : null;
+
 	/// <summary>The clock moved on to the new time, and every playing stream kept fed and at the effects volume.</summary>
 	/// <param name="seconds">The new time, in seconds.</param>
 	public void Update(double seconds) {
@@ -115,7 +137,7 @@ public sealed class Es1FlicSound : IDisposable {
 		foreach (var sound in _list) {
 			foreach (var voice in sound.Voices) {
 				if (volumeChanged) {
-					voice.SetGain(_effectsVolume);
+					voice.SetGain(_effectsVolume * _level);
 				}
 
 				voice.Feed(sound.Data, _block);
@@ -142,7 +164,7 @@ public sealed class Es1FlicSound : IDisposable {
 	/// </summary>
 	private void Start(Sound sound) {
 		var stream = _backend.IsAvailable ? _backend.OpenStream(Rate, 1) : null;
-		stream?.SetGain(_effectsVolume);
+		stream?.SetGain(_effectsVolume * _level);
 		var voice = new Voice(stream, _seconds);
 		sound.Voices.Add(voice);
 		voice.Feed(sound.Data, _block);

@@ -111,8 +111,15 @@ public static class Es1FlicHost {
 
 		using var sound = new Es1FlicSound(audio, ReadPathFlic(installRoot), dosPath => ReadSound(dosPath, installRoot, readOnCd),
 			AudioVolumes.Current);
-		var player = new Es1FlicPlayer(flic, parsed, sound);
-		Play(player, window);
+
+		// The BIOS's buffer as far as the player looks at it: whether a key is waiting.
+		bool keyWaiting = false;
+		var player = new Es1FlicPlayer(flic, parsed, sound, Es1FlicTiming.PlayFlic, () => {
+			bool read = keyWaiting;
+			keyWaiting = false;
+			return read;
+		});
+		Play(player, () => keyWaiting = true, window);
 		window.Hold(null);
 		if (player.Result is < 0 and not Es1FlicPlayer.KeyEnded) {
 			Console.Error.WriteLine($"READFLIC had troubles with {path}.{Environment.NewLine}Bad frame in flic.");
@@ -157,7 +164,7 @@ public static class Es1FlicHost {
 	/// (docs/es1/formats/dfl-flic.md#the-sound). Retail reads the file again for each load; it is read once here, as
 	/// nothing writes it while a flic plays.
 	/// </summary>
-	private static string ReadPathFlic(string installRoot) {
+	internal static string ReadPathFlic(string installRoot) {
 		byte[]? bytes = null;
 		try {
 			string path = CaseInsensitivePath.Combine(installRoot, Es1ResourceCfg.FileName);
@@ -179,7 +186,7 @@ public static class Es1FlicHost {
 	/// <param name="dosPath">The sound's DOS path.</param>
 	/// <param name="installRoot">The install folder.</param>
 	/// <param name="readOnCd">Reads a file on the CD, or null for none.</param>
-	private static byte[]? ReadSound(string dosPath, string installRoot, Func<string, byte[]?>? readOnCd) {
+	internal static byte[]? ReadSound(string dosPath, string installRoot, Func<string, byte[]?>? readOnCd) {
 		bool onDrive = dosPath.Length > 1 && dosPath[1] == ':';
 		string[] names = (onDrive ? dosPath[2..] : dosPath).Split('\\', '/').Where(n => n is not ("" or ".")).ToArray();
 		if (names.Length == 0) {
@@ -192,7 +199,7 @@ public static class Es1FlicHost {
 
 	/// <summary>The file at a path, or null when it is not there or does not open.</summary>
 	/// <param name="path">The file's path.</param>
-	private static byte[]? ReadFile(string path) {
+	internal static byte[]? ReadFile(string path) {
 		try {
 			return File.Exists(path) ? File.ReadAllBytes(path) : null;
 		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
@@ -203,7 +210,7 @@ public static class Es1FlicHost {
 	/// <summary>A file on a disc, or null when it is not there, too long or does not read.</summary>
 	/// <param name="disc">The disc.</param>
 	/// <param name="relative">The file's path on the disc.</param>
-	private static byte[]? ReadDiscFile(GameDisc disc, string relative) {
+	internal static byte[]? ReadDiscFile(GameDisc disc, string relative) {
 		try {
 			return disc.ReadAllBytes(relative, MaxFileBytes);
 		} catch (Exception ex) when (ex is IOException or DiscFormatException) {
@@ -231,7 +238,7 @@ public static class Es1FlicHost {
 		return sign * value;
 	}
 
-	private static void Play(Es1FlicPlayer player, HostWindow host) {
+	private static void Play(Es1FlicPlayer player, Action keyPressed, HostWindow host) {
 		using var window = new EngineWindow(host, Es1ShellHost.Title);
 		var display = new Es1VideoMemory(Es1VideoMemory.ShellWidth);
 		var cells = new ushort[Es1FlicDecoder.ScreenWidth * Es1FlicDecoder.ScreenHeight];
@@ -245,7 +252,7 @@ public static class Es1FlicHost {
 			foreach (var keyboard in input.Keyboards) {
 				keyboard.KeyDown += (device, key, _) => {
 					if (!fullScreenKey.KeyDown(key, device.IsKeyPressed) && BiosBuffers(key)) {
-						player.KeyPressed();
+						keyPressed();
 					}
 				};
 				keyboard.KeyUp += (_, key, _) => fullScreenKey.KeyUp(key);
@@ -301,7 +308,7 @@ public static class Es1FlicHost {
 		or Key.ScrollLock or Key.Pause or Key.PrintScreen or Key.SuperLeft or Key.SuperRight or Key.Menu);
 
 	/// <summary>The DAC's 6-bit channels as a palette, each times 4, as the ES1 palettes this engine shows are scaled.</summary>
-	private static DynamixPalette Palette(byte[] dac) {
+	internal static DynamixPalette Palette(byte[] dac) {
 		const int scale = 4;
 		var palette = new DynamixPalette { ColorCount = 256, Scalar = scale };
 		for (int index = 0; index < 256; index++) {

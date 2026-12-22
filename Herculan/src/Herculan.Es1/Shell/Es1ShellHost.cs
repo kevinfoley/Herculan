@@ -3,6 +3,7 @@ using Herculan.Engine.Audio;
 using Herculan.Engine.Content;
 using Herculan.Engine.Input;
 using Herculan.Engine.Platform;
+using Herculan.Es1.Flic;
 using Herculan.Es1.Input;
 using Herculan.Es1.Install;
 using Herculan.Es1.Shell.Menus;
@@ -68,8 +69,8 @@ public static class Es1ShellHost {
 		var switches = Es1ShellSwitches.Parse(arguments, build);
 
 		// 3. The drive prefix, ALT_DRIVE under -C and PREFER_ALT, before every path: this engine's install paths stand in
-		// for it, so -C changes no path; it decides only whether step 5 mounts the disc. Assert_SetLogDir: this engine keeps
-		// no assert log.
+		// for it, so -C changes none of them; it decides whether step 5 mounts the disc and where the films are read
+		// (CreateFilm). Assert_SetLogDir: this engine keeps no assert log.
 
 		// 4. data\exit.cfg: the code read, 0 written and the code put back, so a run that ends before the shutdown leaves 0.
 		if (Es1ExitCfg.Read(installRoot) is not { } exitCode) {
@@ -105,7 +106,8 @@ public static class Es1ShellHost {
 				: $"Audio unavailable ({audioFailure}) — the front end runs silent.");
 		}
 
-		return new Session(installRoot, build, content, tuning, switches, exitCode, audio, Es1Disc.AsCurrentFolder(installRoot, disc))
+		return new Session(installRoot, build, content, tuning, switches, exitCode, audio, Es1Disc.AsCurrentFolder(installRoot, disc),
+				switches.AltDriveAllowed ? disc : null)
 			.Run(imguiFontPath, imguiItalicFontPath, menus, screenshotPath, window);
 	}
 
@@ -145,7 +147,7 @@ public static class Es1ShellHost {
 		private readonly Es1Build _build;
 
 		public Session(string installRoot, Es1Build build, GameContent content, Es1ShellTuning tuning, Es1ShellSwitches switches,
-				short exitCode, IAudioBackend audio, GameDisc? currentFolder) {
+				short exitCode, IAudioBackend audio, GameDisc? currentFolder, GameDisc? cd) {
 			_installRoot = installRoot;
 			_build = build;
 			_currentFolder = currentFolder;
@@ -161,7 +163,28 @@ public static class Es1ShellHost {
 			_frame = new Es1ShellFrame(_devices, _backdrop, _dirty, _screens, _time, switches.DebugMode);
 			_screens.PollInput = _frame.PollInput;
 			_screens.LatchButton = _frame.LatchButton;
+			_screens.Film = CreateFilm(cd);
 			_shellMouse = new Es1ShellMouse(_globals);
+		}
+
+		/// <summary>
+		/// <c>Shell_PlayFlic</c>'s films, their files looked for where this engine keeps what retail's drive holds: on the disc
+		/// under <c>-C</c>, or with none on the drive <c>-C</c> names, a drive-relative path as retail's is; then in
+		/// the install folder, retail's current folder when <c>-C</c> names no drive. The sounds' paths go through
+		/// <see cref="Es1FlicHost.ReadSound"/> with the same disc or drive. The choice of places is this engine's.
+		/// </summary>
+		/// <param name="cd">The disc standing in for the CD drive under <c>-C</c>, or null for none.</param>
+		private Es1ShellFilm CreateFilm(GameDisc? cd) {
+			char? drive = cd == null ? _switches.CdDrive : null;
+			Func<string, byte[]?>? readOnCd = cd != null ? path => Es1FlicHost.ReadDiscFile(cd, path)
+				: drive != null ? path => Es1FlicHost.ReadFile($@"{drive}:\{path}")
+				: null;
+			return new Es1ShellFilm(_devices, _frame) {
+				ReadFilm = path => (cd != null ? readOnCd!(path) : drive != null ? Es1FlicHost.ReadFile($"{drive}:{path}") : null)
+					?? Es1FlicHost.ReadFile(CaseInsensitivePath.Combine(_installRoot, path)),
+				ReadSound = dosPath => Es1FlicHost.ReadSound(dosPath, _installRoot, readOnCd),
+				ReadPathFlic = () => Es1FlicHost.ReadPathFlic(_installRoot),
+			};
 		}
 
 		public int Run(string imguiFontPath, string imguiItalicFontPath, IFrontEndMenus menus, string? screenshotPath,

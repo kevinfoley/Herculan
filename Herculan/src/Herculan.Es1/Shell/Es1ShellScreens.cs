@@ -113,6 +113,12 @@ public sealed class Es1ShellScreens {
 	/// <summary><c>Palette_UploadWhole</c>: the palette made the live one, the presenter's.</summary>
 	public Action<HercWorks.Core.Data.File.Dyn.DynamixPalette>? UploadPalette { get; set; }
 
+	/// <summary>The expansion's linked-in flic player, which the host sets; with none every film's script plays (<see cref="PlayFilm"/>).</summary>
+	public Es1ShellFilm? Film { get; set; }
+
+	/// <summary><c>Shell_PlayIntro</c>, as <see cref="OpenFirstScreen"/> was given it.</summary>
+	private bool _playIntro = true;
+
 	/// <summary><c>Shell_CurrentScreen</c> (<c>000817c0</c>), −1 in the image.</summary>
 	public short CurrentScreen { get; private set; } = -1;
 
@@ -323,6 +329,7 @@ public sealed class Es1ShellScreens {
 	public IEnumerable<Es1ShellWait> OpenFirstScreen(short exitCode, bool playIntro, Es1ShellData data, Es1ShellMission mission,
 			Func<IEnumerable<Es1ShellWait>> presentFrame, Func<Es1LiveBlock> pollDeviceBlock) {
 		// The devices load the options before the first screen; options of no file stand in when they did not, an engine guard.
+		_playIntro = playIntro;
 		_menuContext = new Es1MenuContext(_devices.Display, _content, data, Globals, _dirty, this, mission,
 			_devices.Preferences ?? Es1Preferences.Default);
 		// DirtyList_CreateContext is the dirty list's (Es1DirtyList). Then the scripts. The shared data's generator exists from
@@ -473,6 +480,9 @@ public sealed class Es1ShellScreens {
 	/// </summary>
 	private const string ExpansionWonScript = "f_vict.ttm";
 
+	/// <summary>The film the expansion's won career plays in place of <see cref="ExpansionWonScript"/> under <c>-A</c>.</summary>
+	private const string ExpansionWonFilm = @"flic\mechvic3.dfl";
+
 	/// <summary>The music track the expansion's won career plays after <see cref="ExpansionWonScript"/>.</summary>
 	private const short ExpansionWonTrack = 8;
 
@@ -510,14 +520,10 @@ public sealed class Es1ShellScreens {
 	/// its word <c>+7</c>) (<see cref="Es1CareerRoster.Save"/>). The message box exists from the first screen on; the test
 	/// for it, and for the hangar the repair walks, are engine guards.
 	/// <para>The expansion's (<c>ES1XGO 00038458</c>, docs/es1/shell/menus.md#the-expansions-first-screen) plays <see cref="LostScript"/> and
-	/// <see cref="FailedScripts"/> in <see cref="Language"/>, and for a won career <see cref="ExpansionWonScript"/>, then
+	/// <see cref="FailedScripts"/> in <see cref="Language"/>, and for a won career <see cref="ExpansionWonFilm"/> or
+	/// <see cref="ExpansionWonScript"/> (<see cref="PlayFilm"/>), then
 	/// <see cref="ExpansionWonTrack"/>, then <see cref="ExpansionWonTextScript"/> as the ending's script, with no
 	/// <see cref="WonScripts"/>.</para>
-	/// <para>PLACEHOLDER: with <c>Shell_PlayIntro</c> (<c>00077c42</c>) and the low-memory byte <c>00077c41</c> both clear,
-	/// the expansion plays <c>flic\mechvic3.dfl</c> through its linked-in flic player (<c>0000033c</c>(<c>0x43</c>,
-	/// <c>0x29f630</c>, the name)) and <see cref="ExpansionWonScript"/> only when that answers 0; that player is unported
-	/// (docs/herculan/plan-es1-expansion.md#modules), so <see cref="ExpansionWonScript"/> plays here, as for
-	/// <see cref="PlayBattleSetOpening"/>.</para>
 	/// </summary>
 	/// <param name="mission">The mission.</param>
 	/// <param name="data">The shell's data.</param>
@@ -542,7 +548,7 @@ public sealed class Es1ShellScreens {
 		} else {
 			switch (roster.PeekNextCampaign(roster.CurrentRecord) & 0xff) {
 				case CareerWon when data.Build.IsExpansion:
-					foreach (var wait in PlayTtm(ExpansionWonScript, presentFrame, pollDeviceBlock)) {
+					foreach (var wait in PlayFilm(ExpansionWonFilm, ExpansionWonScript, presentFrame, pollDeviceBlock)) {
 						yield return wait;
 					}
 
@@ -717,6 +723,20 @@ public sealed class Es1ShellScreens {
 			display.ClearPage(display.DrawPage, 0);
 		}
 	}
+
+	/// <summary>
+	/// One of the expansion's two films, or the script that stands in for it: the film while <c>Shell_PlayIntro</c>
+	/// (<c>ES1XGO 00077c42</c>) and the low-memory byte <c>00077c41</c> are both clear, that is under <c>-A</c>, and the
+	/// script (<see cref="PlayTtm"/>) otherwise or when the film does not open (<see cref="Es1ShellFilm.Play"/>). The
+	/// low-memory byte is set when the heap is below 3,700,000 bytes, which this engine's never is.
+	/// </summary>
+	/// <param name="film">The film's path, from the CD's root.</param>
+	/// <param name="script">The script's name.</param>
+	/// <param name="presentFrame"><c>Shell_PresentFrame</c>, for the script.</param>
+	/// <param name="pollDeviceBlock"><c>Input_PollDeviceBlock</c>, for the script.</param>
+	private IEnumerable<Es1ShellWait> PlayFilm(string film, string script, Func<IEnumerable<Es1ShellWait>> presentFrame,
+			Func<Es1LiveBlock> pollDeviceBlock) =>
+		(_playIntro ? null : Film?.Play(film)) ?? PlayTtm(script, presentFrame, pollDeviceBlock);
 
 	/// <summary>
 	/// <c>Shell_DrawScreen</c> (<c>0003c1b7</c>) (docs/es1/shell/menus.md#drawing-a-screen), while
@@ -1006,6 +1026,9 @@ public sealed class Es1ShellScreens {
 	/// <summary>The music name battle set 1's opening renames, and the track it plays: <c>res32\text.hmp</c>.</summary>
 	private const short OpeningTrack = 14;
 
+	/// <summary>The film battle set 1's opening ends on under <c>-A</c>.</summary>
+	private const string OpeningFilm = @"flic\mi_int1.dfl";
+
 	/// <summary>The colour battle set 1's opening fills the screen with before its <c>.ANM</c>.</summary>
 	private const byte OpeningFill = 0x1f;
 
@@ -1026,17 +1049,11 @@ public sealed class Es1ShellScreens {
 	/// <c>ShellMusic_Play</c>(14);</item>
 	/// <item>by <see cref="Language"/>, <c>intro1</c>–<c>3.ttm</c>, <c>fr_itxt1</c>–<c>3.ttm</c> or <c>gr_itxt1</c>–<c>3.ttm</c>
 	/// (<see cref="PlayTtm"/>), in the prefix the main menu left, <c>res32\</c>; <c>ShellMusic_Stop</c>;</item>
-	/// <item><c>fmi_int.ttm</c>;</item>
+	/// <item><see cref="OpeningFilm"/> or <c>fmi_int.ttm</c> (<see cref="PlayFilm"/>);</item>
 	/// <item><c>Shell_ScanKeySubscriber</c> and <c>Shell_NavKeySubscriber</c> added for their codes and the queue's codes
 	/// given back; and <see cref="Es1MenuGlobals.RestoresBackground"/> cleared, so the alert's <c>Menu_Close</c> does not
 	/// put its background back over the last frame.</item>
 	/// </list>
-	/// Retail plays <c>fmi_int.ttm</c> at step 7 when <c>Shell_PlayIntro</c> (<c>00077c42</c>) or the low-memory byte
-	/// <c>00077c41</c> (set when the heap is below 3,700,000 bytes, which this engine's never is) is set.
-	/// <para>PLACEHOLDER: with <c>Shell_PlayIntro</c> clear (<c>-A</c>) retail plays <c>flic\mi_int1.dfl</c> through its
-	/// linked-in flic player (<c>0000033c</c>(<c>0x43</c>, <c>0x29f630</c>, the name)) and <c>fmi_int.ttm</c> only when
-	/// that answers 0; that player is unported (docs/herculan/plan-es1-expansion.md#modules), so <c>fmi_int.ttm</c> plays
-	/// here.</para>
 	/// <para>Retail runs it inside the handler, whose frame and poll are <see cref="HandleMessage"/>'s; outside a handler's
 	/// run there are none, and nothing plays, an engine guard.</para>
 	/// </summary>
@@ -1084,7 +1101,7 @@ public sealed class Es1ShellScreens {
 			yield return wait;
 		}
 
-		foreach (var wait in PlayTtm("fmi_int.ttm", presentFrame, pollDeviceBlock)) {
+		foreach (var wait in PlayFilm(OpeningFilm, "fmi_int.ttm", presentFrame, pollDeviceBlock)) {
 			yield return wait;
 		}
 

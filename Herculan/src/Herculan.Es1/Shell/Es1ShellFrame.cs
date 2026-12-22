@@ -100,6 +100,12 @@ public sealed class Es1ShellFrame {
 	/// <summary><c>Shell_InputBlock</c> (<c>0007e73c</c>), the block the last pass read.</summary>
 	public Es1LiveBlock? InputBlock { get; private set; }
 
+	/// <summary>
+	/// The host time the current <see cref="AdvanceHostFrame"/> was given, which work that stands at
+	/// <see cref="Es1ShellWait.NextHostFrame"/> moves its own clock on by.
+	/// </summary>
+	public TimeSpan HostFrameElapsed { get; private set; }
+
 	/// <summary>Whether the shell's work has run to its end, the frame loop left.</summary>
 	public bool Ended => _work == null;
 
@@ -119,6 +125,7 @@ public sealed class Es1ShellFrame {
 	/// <param name="elapsed">The host time elapsed.</param>
 	public void AdvanceHostFrame(TimeSpan elapsed) {
 		long end = _hostTime + Math.Max(0, elapsed.Ticks);
+		HostFrameElapsed = elapsed;
 		var timer = _devices.Timer;
 		if (_nextHostFrame && _work != null) {
 			Resume();
@@ -319,6 +326,9 @@ public sealed class Es1ShellFrame {
 		block.CommandWord = (ushort)(block.CommandWord & ~LockBits);
 		return block;
 	}
+
+	/// <summary><see cref="PollInput"/> into <see cref="InputBlock"/>, as the film player does once a film has played.</summary>
+	public void RepollInputBlock() => InputBlock = PollInput();
 
 	/// <summary>
 	/// <c>Input_PollDeviceBlock</c> (<c>000277d8</c>) on the shell's devices, which <see cref="PollInput"/> calls and

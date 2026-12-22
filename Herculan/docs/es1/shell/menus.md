@@ -199,7 +199,7 @@ Addresses in this section are `ES1XGO`'s, the expansion's `GO.EXE`.
 
 **A won career ends on the expansion's own victory scripts, `f_vict.ttm` and then the victory text in the game's language, where the base game's plays `end_win1.ttm` to `end_win3.ttm`; under `-A` the film `flic\mechvic3.dfl` takes `f_vict.ttm`'s place.** The expansion's `Shell_OpenFirstScreen` (`00038458`) is [the base game's](#the-first-screen--shell_openfirstscreen-0003ba47) on the career record `0008dc0f` + `0x219` × the word `0008dbf3`, with each script of the intro and the endings chosen by `Shell_Language` (`00077c44`) ([the expansion's languages](../formats/bst-battle-sets.md#the-expansions-languages)); for a language other than 0, 1 and 2 none of those scripts plays. When the next campaign is 99, the case at `000386f6`:
 
-1. with `Shell_LowMemory` (`00077c41`) and `Shell_PlayIntro` (`00077c42`) both 0, that is under `-A` with a heap of 3,700,000 bytes or more, calls the linked-in flic player `0000033c`(`0x43`, `0x29f630`, `flic\mechvic3.dfl`) and plays `f_vict.ttm` only when it answers 0; with either byte set it plays `f_vict.ttm`;
+1. with `Shell_LowMemory` (`00077c41`) and `Shell_PlayIntro` (`00077c42`) both 0, that is under `-A` with a heap of 3,700,000 bytes or more, calls the linked-in flic player, `Shell_PlayFlic` (`0000033c`)(`0x43`, `0x29f630`, `flic\mechvic3.dfl`) ([the player](../formats/dfl-flic.md#the-player-in-the-expansions-shell)), and plays `f_vict.ttm` only when it answers 0; with either byte set it plays `f_vict.ttm`;
 2. starts music 8 with `000201d0`, where the base game's starts 13;
 3. plays `fe_vict.ttm`, `ff_vict.ttm` or `fg_vict.ttm`;
 4. plays `intro\earth.ttm` and opens the home menu, as the base game's does.

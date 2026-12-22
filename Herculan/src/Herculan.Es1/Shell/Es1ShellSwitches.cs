@@ -26,6 +26,13 @@ public sealed class Es1ShellSwitches {
 	/// <summary><c>Shell_AltDriveAllowed</c> (<c>0007fd0b</c>), which <c>-C</c> sets, so that <c>ALT_DRIVE</c> is honored.</summary>
 	public bool AltDriveAllowed { get; private set; }
 
+	/// <summary>
+	/// The expansion's drive letter, the string at <c>ES1XGO 0007658a</c>, which <c>-C</c> sets to what follows it, the
+	/// letter its launcher appends; null while that is empty, as it always is in the base game's shell. The film player's
+	/// alone (<see cref="Es1ShellFilm"/>).
+	/// </summary>
+	public char? CdDrive { get; private set; }
+
 	/// <summary><c>Shell_MSwitchGiven</c> (<c>0007fd04</c>), which <c>-M</c> sets; startup.md's Open has no reader of it.</summary>
 	public bool MSwitchGiven { get; private set; }
 
@@ -73,6 +80,12 @@ public sealed class Es1ShellSwitches {
 					break;
 				case 'C':
 					switches.AltDriveAllowed = true;
+					if (build.IsExpansion) {
+						// A later -C on the line is read first, and an earlier one's copy, empty or not, replaces it. The buffer
+						// holds one character, all the launcher sends; what a longer argument overruns is not reproduced.
+						switches.CdDrive = argument.Length > 2 ? argument[2] : null;
+					}
+
 					break;
 				case 'M':
 					switches.MSwitchGiven = true;

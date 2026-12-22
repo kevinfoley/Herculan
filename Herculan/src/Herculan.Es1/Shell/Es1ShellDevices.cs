@@ -267,7 +267,7 @@ public sealed class Es1ShellDevices {
 	/// retrace wait of every page shown, is <c>Shell_PresentFrame</c>'s (<see cref="Es1ShellFrame"/>); the render context
 	/// <c>00082754</c> clips nothing a ported step draws.
 	/// </summary>
-	private void CreateDisplay() {
+	internal void CreateDisplay() {
 		PairA = 0;
 		PairB = 1;
 		Display.DrawPage = 1;

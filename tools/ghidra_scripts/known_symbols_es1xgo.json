@@ -8,6 +8,591 @@
   ],
   "entries": [
     {
+      "address": "0000033c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Shell_PlayFlic",
+      "description": "(speed, preload, path) in stack order, callee-cleaned: plays a flic through the player linked into the shell. Builds the file's name in a 0x20-byte local: the string at 0007658a, which -C's argument leaves its drive letter in, and a colon when that string is not empty, then path. Returns 0 when a FileRStream does not open it, or when the largest free heap block Heap_LargestFree (0000351c) gives is under preload bytes. Otherwise runs Flic_PlayFile (000027a8) with sound 1 when the shell's sound manager 0007a5e4 is set and 0 when not, makes the display again with Shell_CreateDisplay (00040ee8) through its thunk 00040edc, stores Shell_PollInput's block in Shell_InputBlock (00076584) and returns 1, whatever the flic did.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md#the-player-in-the-expansions-shell; ES1XGO disassembly at 0000033c",
+      "verified": {
+        "bytes": "0000033c+242",
+        "sha1": "8c6591ae79d3",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "00000430",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Preload_Open",
+      "description": "(chunk, size, flic): ES1PLAYFLIC's Preload_Open (00000554) with a temporary frame buffer of 0x10000 bytes for its 0x7fff.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md#the-player-in-the-expansions-shell; ES1XGO decompile at 00000430",
+      "verified": {
+        "bytes": "00000430+257",
+        "sha1": "f019664ec4d1",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00000534",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Preload_Close",
+      "description": "(preload): frees the buffers at +4 and +8, zeroes its fields and frees it.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md#the-player-in-the-expansions-shell; ES1XGO decompile at 00000534",
+      "verified": {
+        "bytes": "00000534+64",
+        "sha1": "a1700a1d754e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000009b0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Bios_SetVideoMode",
+      "description": "(mode): INT 10h function 0 with AL the mode, through 000488da. Returns 1. The code of ES1PLAYFLIC's Bios_SetVideoMode (000017f8), relocated operands aside.",
+      "source": "ES1XGO decompile at 000009b0",
+      "verified": {
+        "bytes": "000009b0+42",
+        "sha1": "2f4c70370ec5",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000009dc",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Bios_GetVideoMode",
+      "description": "(): INT 10h function 0x0f; returns AL, the current video mode. The code of ES1PLAYFLIC's Bios_GetVideoMode (00001824), relocated operands aside.",
+      "source": "ES1XGO decompile at 000009dc",
+      "verified": {
+        "bytes": "000009dc+32",
+        "sha1": "e749b0b44334",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000009fc",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Screen_OpenMode13",
+      "description": "(screen): zeroes the 0x14-byte screen record, saves Bios_GetVideoMode (000009dc) at +0xc, sets mode 0x13 with Bios_SetVideoMode (000009b0) and, when the mode then reads back as 0x13, sets +0x10 = 1 (open), +4 = 320, +8 = 200 and +0 the pixels' address for 0xa0000; returns 0. Otherwise sets the saved mode back and returns -7. The code of ES1PLAYFLIC's Screen_OpenMode13 (00001844), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md#playing-a-flic; ES1PLAYFLIC decompile at 00001844",
+      "verified": {
+        "bytes": "000009fc+114",
+        "sha1": "c0a4cd004a40",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00000a70",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Screen_Close",
+      "description": "(screen): when open (+0x10), sets the saved video mode (+0xc) back with Bios_SetVideoMode (000009b0) and zeroes the 0x14-byte record. The code of ES1PLAYFLIC's Screen_Close (000018b8), relocated operands aside.",
+      "source": "ES1XGO decompile at 00000a70",
+      "verified": {
+        "bytes": "00000a70+40",
+        "sha1": "743ad774d22c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00000a98",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Screen_Width",
+      "description": "(screen): returns +4, the width. The code of ES1PLAYFLIC's Screen_Width (000018e0), relocated operands aside.",
+      "source": "ES1XGO decompile at 00000a98",
+      "verified": {
+        "bytes": "00000a98+15",
+        "sha1": "f5fddb593629",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00000aa8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Screen_Height",
+      "description": "(screen): returns +8, the height. The code of ES1PLAYFLIC's Screen_Height (000018f0), relocated operands aside.",
+      "source": "ES1XGO decompile at 00000aa8",
+      "verified": {
+        "bytes": "00000aa8+15",
+        "sha1": "37681eabfd82",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00000ca8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Vga_SetDac8",
+      "description": "(count, rgb, first): sends count entries from first to the VGA DAC (port 3c8 the index, 3c9 the channels), each 8-bit channel shifted right by 2, and copies the 8-bit bytes into the DAC copy at 0009ce96. The code of ES1PLAYFLIC's Vga_SetDac8 (00001af0), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md#the-palette-chunks; ES1PLAYFLIC decompile at 00001af0",
+      "verified": {
+        "bytes": "00000ca8+119",
+        "sha1": "a3cc60bf0ce1",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00000d20",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Vga_SetDac6",
+      "description": "(count, rgb, first): as Vga_SetDac8 (00000ca8) with the channels sent as they are, 6-bit. The code of ES1PLAYFLIC's Vga_SetDac6 (00001b68), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md#the-palette-chunks; ES1PLAYFLIC decompile at 00001b68",
+      "verified": {
+        "bytes": "00000d20+101",
+        "sha1": "3820c2067b37",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00000dd4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Clock_Open",
+      "description": "(clock): sets the rate to 0x78, 120 ticks a second, where ES1PLAYFLIC's Clock_Open (00001c1c) has the 8253's 1,193,180; returns 0.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md#the-player-in-the-expansions-shell; ES1XGO decompile at 00000dd4",
+      "verified": {
+        "bytes": "00000dd4+30",
+        "sha1": "53344f1c7f32",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00000dfc",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Clock_Read",
+      "description": "(clock): returns the dword 00080394, which the shell's timer interrupt adds 1 to.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md#the-player-in-the-expansions-shell; ES1XGO decompile at 00000dfc",
+      "verified": {
+        "bytes": "00000dfc+12",
+        "sha1": "a96d458c536d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00000e1c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Key_Poll",
+      "description": "(key): Bios_Keyboard (00048458)(1); with no key waiting returns 0, otherwise stores the word at key +0 and +1 and returns 1. The key stays in the buffer. The code of ES1PLAYFLIC's Key_Poll (00001ca4), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md#playing-a-flic; ES1PLAYFLIC decompile at 00001ca4",
+      "verified": {
+        "bytes": "00000e1c+65",
+        "sha1": "fc9a47bcce11",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00000e60",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Key_Read",
+      "description": "(key): Bios_Keyboard (00048458)(0), which takes the key out of the buffer; stores it at key +0 and +1 and returns its low byte. The code of ES1PLAYFLIC's Key_Read (00001ce8), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md#playing-a-flic; ES1PLAYFLIC decompile at 00001ce8",
+      "verified": {
+        "bytes": "00000e60+48",
+        "sha1": "6beed91720f2",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00000f98",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Machine_Open",
+      "description": "(machine): zeroes its 0x44 bytes, opens the clock (00000dd4) and mode 0x13 with Screen_OpenMode13 (000009fc); 1, or the failed open's error. ES1PLAYFLIC's Machine_Open (00001e20) without the sound drivers.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md#the-player-in-the-expansions-shell; ES1XGO decompile at 00000f98",
+      "verified": {
+        "bytes": "00000f98+135",
+        "sha1": "32d663c6088a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00001020",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Machine_Close",
+      "description": "(machine): Screen_Close (00000a70), then SoundManager_StopAll (0003fd30) on the shell's sound manager 0007a5e4 when it is set.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md#the-player-in-the-expansions-shell; ES1XGO decompile at 00001020",
+      "verified": {
+        "bytes": "00001020+60",
+        "sha1": "35f1ecc609c6",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000107c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flic_DecodeCopyDelta",
+      "description": "(dest, data, stride), ending in a plain RET: decodes a 0x14 picture chunk in place onto dest. Reads the dword command count, then each command's opcode, the low 3 bits of its first byte, through the jump table 0000105c: 0 skip (word >> 3 pixels), 1 literal (word >> 3 bytes after the word), and 2-7 copies from dest itself at a signed offset (2: byte >> 3, n byte 1; 3: byte 1, n byte >> 3; 4 and 5: byte >> 3 less or plus stride, n byte 1; 6: word >> 3, n word 2; 7: word 2, n word >> 3), each copy as REP MOVSW of n / 2 words, then one MOVSB when n is odd. The loop counts the low 16 bits of the count; the same statements as ES1PLAYFLIC's Flic_DecodeCopyDelta (00003e19) in different code.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md#the-picture-chunk; ES1PLAYFLIC disassembly at 00003e19",
+      "verified": {
+        "bytes": "0000107c+262",
+        "sha1": "b1d23e8d9165",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000011d0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flic_DecodeSync",
+      "description": "(machine, sync, data): chunk type 0x18: ES1PLAYFLIC's Flic_DecodeSync (0000213c) with DigiSound_BytesLeft (0003fd04) as the sound's position, which counts down, 0x2b2a (11,050) bytes a second, and the DOS key calls. The wait for a sound ends once the position is at or below the start; the zero adjust is still added.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md#the-player-in-the-expansions-shell; ES1XGO both at 000011d0",
+      "verified": {
+        "bytes": "000011d0+650",
+        "sha1": "9ec7e913e6aa",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "0000145c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flic_DecodeSound",
+      "description": "(sounds, flic, data): chunk type 0x15: ES1PLAYFLIC's Flic_DecodeSound (000023ec) through the shell's sound manager 0007a5e4; does nothing while 00074f4c is 0. Operation 0 reads [FlicPlayer] pathFlic from resource.cfg through Path_ApplyAltDrive, names the manager's sample 14 pathFlic + the name, makes a sound object on it, loads it, sets its volume to 100 and puts a 12-byte node at the head of the list 00074d48; 1 plays the number's object (slot +0x10); 2 unloads and deletes it, leaving the node's object null. 3 to 5 are the same for a song on sample 0 in the list 00074d4c, 3 reading [FlicPlay].",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md#the-player-in-the-expansions-shell; ES1XGO decompile at 0000145c",
+      "verified": {
+        "bytes": "0000145c+886",
+        "sha1": "6b373682d931",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000017d4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flic_FadeStep",
+      "description": "(screen): a step of a kind-9 palette fade. The remaining count 0009d8a8 goes down by 1; k = that count, or with the direction 0009d8ac = 7, the steps 0009d8a4 less it. Each channel of the 256 entries is P + (C - P) * k / steps, P the palette copy at 0009d29c, C the color at 0009d8ae, signed and truncated, into 0009d5a0, which Vga_SetDac8 (00000ca8) sends whole. The code of ES1PLAYFLIC's Flic_FadeStep (000027a8), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md#the-palette-fades; ES1PLAYFLIC decompile at 000027a8",
+      "verified": {
+        "bytes": "000017d4+195",
+        "sha1": "2456435b80f7",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00001898",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flic_DecodeFade",
+      "description": "(screen, flic, data): chunk type 0x16's handler. Data: the direction (6 from the color, 7 to it), the kind (8 at once, 9 a step a frame), the steps n (0 as 1) and the color 0x0RGB, each nibble shifted up by 4. Kind 8 sends P + (C - P) * k / n for k = n down to 1 then P (6), or k = 1 up to n (7), back to back with Vga_SetDac8 (00000ca8), and zeroes 0009d8a4 and 0009d8a8. Kind 9 stores the color at 0009d8ae, the direction at 0009d8ac, n at 0009d8a4 and 0009d8a8, runs Flic_FadeStep (000017d4) and adds 1 back to 0009d8a8. Another direction or kind does nothing. The code of ES1PLAYFLIC's Flic_DecodeFade (0000286c), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md#the-palette-fades; ES1PLAYFLIC decompile at 0000286c",
+      "verified": {
+        "bytes": "00001898+760",
+        "sha1": "b4c3f57fd9d5",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00001c48",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flic_DecodeChunk14",
+      "description": "(screen, flic, data): chunk type 0x14's handler. Calls Flic_DecodeCopyDelta (0000107c)(screen's pixels (+0) + flic +0x90 * screen's stride (+4) + flic +0x8c, data, the stride): the frame's origin, the y offset at flic +0x90 and the x offset at +0x8c, on the screen buffer. The code of ES1PLAYFLIC's Flic_DecodeChunk14 (00002c1c), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md#the-picture-chunk; ES1PLAYFLIC decompile at 00002c1c",
+      "verified": {
+        "bytes": "00001c48+54",
+        "sha1": "d053a272e036",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00001c80",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flic_DecodeColorPackets",
+      "description": "(setter, screen, flic, data): a uint16 packet count, then each packet a byte of entries to skip, a count byte (0 for 256) and three bytes an entry. While no fade runs (0009d8a8 = 0) calls setter(count, rgb, first, screen); always copies the packet into the palette copy 0009d29c at its first entry. The code of ES1PLAYFLIC's Flic_DecodeColorPackets (00002c54), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md#the-palette-chunks; ES1PLAYFLIC decompile at 00002c54",
+      "verified": {
+        "bytes": "00001c80+169",
+        "sha1": "797b4ec052ce",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "00001d2c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flic_DecodeColor256",
+      "description": "(screen, flic, data): chunk type 4: Flic_DecodeColorPackets (00001c80) with Vga_SetDac8 (00000ca8), as ES1PLAYFLIC's Flic_DecodeColor256 (00002d00).",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md#the-player-in-the-expansions-shell; ES1XGO decompile at 00001d2c",
+      "verified": {
+        "bytes": "00001d2c+26",
+        "sha1": "9bd11e6d4ad2",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00001d48",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flic_DecodeColor64",
+      "description": "(screen, flic, data): chunk type 0xb: Flic_DecodeColorPackets (00001c80) with Vga_SetDac6 (00000d20), as ES1PLAYFLIC's Flic_DecodeColor64 (00002d1c).",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md#the-player-in-the-expansions-shell; ES1XGO decompile at 00001d48",
+      "verified": {
+        "bytes": "00001d48+26",
+        "sha1": "fce26b56e1f5",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00002024",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flic_DecodeBlack",
+      "description": "(screen, flic): chunk type 0xd, BLACK: for each of the header's rows from the origin (+0x8c, +0x90), width / 2 words of 0 with 00000c3c and, for an odd width, the last pixel 0 with 00000ab8. The code of ES1PLAYFLIC's Flic_DecodeBlack (00002ff8), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md#the-frames; ES1PLAYFLIC decompile at 00002ff8",
+      "verified": {
+        "bytes": "00002024+154",
+        "sha1": "219c3818a97f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000211c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flic_Open",
+      "description": "(name, flic): zeroes the 0x98-byte flic record, opens the file into +0x80 (error -5) and reads the 128-byte header into +0 (-6 when short); +0x88 = the name. Magic 0xaf12 (.FLC): seeks to frame 1 (+0x50), returns 0. Magic 0xaf11 (.FLI): +0x50 = 0x80 and the speed +0x10 = +0x10 * 1000 / 70, returns 0. Another magic closes the file and returns -3. The code of ES1PLAYFLIC's Flic_Open (000030f0), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md#playing-a-flic; ES1PLAYFLIC decompile at 000030f0",
+      "verified": {
+        "bytes": "0000211c+178",
+        "sha1": "68fc1143385c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000021d0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flic_Close",
+      "description": "(flic): closes the file at +0x80 and zeroes the 0x98-byte record. The code of ES1PLAYFLIC's Flic_Close (000031a4), relocated operands aside.",
+      "source": "ES1XGO decompile at 000021d0",
+      "verified": {
+        "bytes": "000021d0+42",
+        "sha1": "166bc37058a5",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000021fc",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flic_DecodeFrame",
+      "description": "(screen, frame, flic): walks a frame's subchunks and dispatches each by type, the same statements as ES1PLAYFLIC's Flic_DecodeFrame (000031d0).",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md#the-player-in-the-expansions-shell; ES1XGO decompile at 000021fc",
+      "verified": {
+        "bytes": "000021fc+373",
+        "sha1": "e3014ab6031b",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00002374",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flic_NextFrame",
+      "description": "(screen, flic): reads the next chunk with FUN_000007c0(local, flic); with none returns -4. A chunk of type 0xf1fa whose +0 size is not 4 goes to Flic_DecodeFrame (000021fc)(screen, chunk, flic), whose answer it returns; a frame of size 4 returns EBX as it stood; any other type returns -4. Calls FUN_00000690(flic) before returning on every path but the first. The code of ES1PLAYFLIC's Flic_NextFrame (00003348), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md#the-frames; ES1PLAYFLIC decompile at 00003348",
+      "verified": {
+        "bytes": "00002374+93",
+        "sha1": "67973e60b062",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000023d4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flic_FrameDue",
+      "description": "(clock, speed, sync): on the clock (sync 0xd) speed * rate / 1000 * count + start, as ES1PLAYFLIC's Flic_FrameDue (000033a8); on a sound, start - speed * 0x2b2a / 1000 * count, each division unsigned.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md#the-player-in-the-expansions-shell; ES1XGO disassembly at 000023d4",
+      "verified": {
+        "bytes": "000023d4+160",
+        "sha1": "28a7877922f6",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "00002474",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flic_WaitFrame",
+      "description": "(machine, due, sync): ES1PLAYFLIC's Flic_WaitFrame (00003440) with Dos_KeyAvailable (00049b28) and Dos_ReadKeyNoEcho (00049b34) for the key, and on a sound the wait over once DigiSound_BytesLeft (0003fd04) is at or below due, unsigned. -10 for a key, else 0.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md#the-player-in-the-expansions-shell; ES1XGO disassembly at 00002474",
+      "verified": {
+        "bytes": "00002474+134",
+        "sha1": "5da5c6730462",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "000024fc",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flic_FindFrame2",
+      "description": "(flic): seeks the file to frame 1 (+0x50) and reads the 16-byte frame header; +0x54 = frame 1's offset plus its size. Returns the read's error, or 0. The code of ES1PLAYFLIC's Flic_FindFrame2 (000034e0), relocated operands aside.",
+      "source": "ES1XGO decompile at 000024fc",
+      "verified": {
+        "bytes": "000024fc+79",
+        "sha1": "c7a09163f3de",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000254c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flic_Play",
+      "description": "(machine, flic): ES1PLAYFLIC's Flic_Play (00003530), and after the last frame, a key or an error it unloads and deletes every sound and song object of the lists 00074d48 and 00074d4c and frees their nodes.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md#the-player-in-the-expansions-shell; ES1XGO decompile at 0000254c",
+      "verified": {
+        "bytes": "0000254c+524",
+        "sha1": "8b72713061e3",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00002758",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flic_ErrorText",
+      "description": "(error): Success for 0 and above; for -5 and -6 00049aa9's text for 0007bc1b; -1 to -10 from the table 00074d24; any other Unknown error. The code of ES1PLAYFLIC's Flic_ErrorText (000036a8), relocated operands aside.",
+      "source": "ES1XGO decompile at 00002758",
+      "verified": {
+        "bytes": "00002758+79",
+        "sha1": "3786a58f0698",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000027a8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flic_PlayFile",
+      "description": "(sound, speed, preload, name), callee-cleaned: ES1PLAYFLIC's Flic_Main (00000310) without the switches. Stores sound at 00074f4c and preload at 00074f58, the chunk load a frame, so the preload buffer 00074f54 keeps its 2,000,000. Opens the machine 0009d8c2 (Machine_Open, 00000f98), then the flic; a speed not 0 replaces the header's milliseconds a frame; Flic_CenterOnScreen, Flic_Play (0000254c), Flic_Close, Machine_Close (00001020). Returns nothing and prints no error.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md#the-player-in-the-expansions-shell; ES1XGO disassembly at 000027a8",
+      "verified": {
+        "bytes": "000027a8+196",
+        "sha1": "4f87fb2e15d3",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "0000286c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flic_CenterOnScreen",
+      "description": "(screen, flic): the flic's x origin +0x8c = (Screen_Width (00000a98) - the header's width +8) / 2 and y origin +0x90 = (Screen_Height (00000aa8) - the header's height +0xa) / 2, signed division. The code of ES1PLAYFLIC's Flic_CenterOnScreen (00000510), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md#playing-a-flic; ES1PLAYFLIC decompile at 00000510",
+      "verified": {
+        "bytes": "0000286c+68",
+        "sha1": "76eccaf6e30b",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000351c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Heap_LargestFree",
+      "description": "(heap), callee-cleaned: walks the list of blocks from heap +8 and returns the largest block's size word +4 less 8.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md#the-player-in-the-expansions-shell; ES1XGO decompile at 0000351c",
+      "verified": {
+        "bytes": "0000351c+53",
+        "sha1": "3f9fec5c246c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00003c04",
       "binary": "ES1XGO",
       "type": "function",
@@ -3753,6 +4338,36 @@
       "source": "Herculan/docs/es1/sound/sound-manager.md#the-expansions-shell-copy; es2_naming.py diff ES1GO 000446ab ES1XGO 0003f9b0"
     },
     {
+      "address": "0003fd04",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "DigiSound_BytesLeft",
+      "description": "(object), callee-cleaned: the dword +0x1c of the object's voice record, the bytes the mixer has left to mix, through the far pointer at 000822ac + driver 0009e9c2 * 0xc0 + voice (+0x19) * 6. It does not test the voice, so with none (-1) it reads through the six bytes before the driver's pointers.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md#the-player-in-the-expansions-shell; ES1XGO disassembly at 0003fd04",
+      "verified": {
+        "bytes": "0003fd04+44",
+        "sha1": "da626e023584",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "0003fd30",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "SoundManager_StopAll",
+      "description": "(manager), callee-cleaned: calls slot +0x14, the stop, of each of the 60 objects at +0x14c that is set.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md#the-player-in-the-expansions-shell; ES1XGO decompile at 0003fd30",
+      "verified": {
+        "bytes": "0003fd30+63",
+        "sha1": "9b4d6df41c7f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0003fe76",
       "binary": "ES1XGO",
       "type": "function",
@@ -3823,6 +4438,21 @@
       "verified": {
         "bytes": "00040db8+116",
         "sha1": "c2d9d99a9e5f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00040ee8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Shell_CreateDisplay",
+      "description": "(): ES1GO's Shell_CreateDisplay (00045b25) that first deletes the display 0007a5cc and the render context 0007a5d0 when they are set, so it can run again.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md#the-player-in-the-expansions-shell; ES1XGO decompile at 00040ee8",
+      "verified": {
+        "bytes": "00040ee8+489",
+        "sha1": "79e0d7209a85",
         "scope": "body",
         "via": "decompile"
       }
@@ -4068,6 +4698,21 @@
       }
     },
     {
+      "address": "000478fa",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Shell_PollInput",
+      "description": "(): calls CockpitMouse_ProcessQueue (00011048), then Input_PollDeviceBlock (000265ac); for each of the block's four buttons +0x1d to +0x20 whose latch byte at 0007bbe0 is set, inverts the button when it equals the latched value at 00093930 and clears the latch otherwise; clears bits 0x30 of the block's +1; returns the block. The code of ES1GO's Shell_PollInput (0004de3a), relocated operands aside.",
+      "source": "Herculan/docs/es1/shell/startup.md#the-input; ES1GO decompile at 0004de3a",
+      "verified": {
+        "bytes": "000478fa+118",
+        "sha1": "ae013fb704d2",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00047b14",
       "binary": "ES1XGO",
       "type": "function",
@@ -4147,6 +4792,36 @@
       "verified": {
         "bytes": "00048370+30",
         "sha1": "dc3f2f274a23",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00049b28",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Dos_KeyAvailable",
+      "description": "No arguments: INT 21h function 0x0b (standard input status), its AL sign-extended and negated, so 1 when a key waits and 0 otherwise. The code of ES1DBSIM's Dos_KeyAvailable (0006c52c), relocated operands aside. The code of ES1GO's Dos_KeyAvailable (0005d4e8), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-command-word",
+      "verified": {
+        "bytes": "00049b28+12",
+        "sha1": "5f6482a7a129",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00049b34",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Dos_ReadKeyNoEcho",
+      "description": "Calls 0005f7f0, then INT 21h function 8, DOS's unechoed character read, and returns AL zero-extended to AX. The code of ES1DBSIM's Dos_ReadKeyNoEcho (0006c538), relocated operands aside. The code of ES1GO's Dos_ReadKeyNoEcho (0005d4f4), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-command-word",
+      "verified": {
+        "bytes": "00049b34+21",
+        "sha1": "da958113609f",
         "scope": "body",
         "via": "decompile"
       }
