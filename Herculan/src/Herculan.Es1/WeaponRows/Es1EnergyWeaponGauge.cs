@@ -22,17 +22,19 @@ public sealed class Es1EnergyWeaponGauge : Es1WeaponRowGauge {
 	/// number button on the block's rect at <c>+0x10</c> moved by it and registered on the cockpit's root; the name's
 	/// first 12 bytes; child 1 the charge bar on the block's rect at <c>+0x20</c> moved by it, given the block's dword
 	/// <c>+0x3c</c>, and registered; and the state block cleared.
+	/// The expansion's (<c>ES1XDBSIM 0003aa80</c>) mirrors the parts of a row the block's mask names
+	/// (docs/es1/simulation/cockpit-weapon-gauges.md#the-expansions-rows).
 	/// </summary>
 	internal Es1EnergyWeaponGauge(Es1Cockpit cockpit, Es1WeaponMount mount, string? name, short row, Es1Rect rect,
 			Es1GauEnergyRowBlock block, IReadOnlyList<HudFont?> fonts, IReadOnlyList<DynamixBitmap>? pushButtons,
 			string? offline)
 		: base(cockpit, mount, row, rect) {
-		SelectButton = new Es1ChainedWeaponSelectButton(this, row, Es1Rect.From(block.SelectButton).Offset(rect.X0, rect.Y0),
+		bool mirrored = IsMirrored(cockpit, block.MirroredRows, row);
+		SelectButton = new Es1ChainedWeaponSelectButton(this, mirrored, row, PlacePart(block.SelectButton, rect, mirrored),
 			fonts, pushButtons, offline);
 		cockpit.Root.RegisterClickable(SelectButton);
 		Name = Truncate(name);
-		ChargeBar = new Es1ChargeBar(block.ChargeBarArgument, this, Es1Rect.From(block.ChargeBar).Offset(rect.X0, rect.Y0),
-			pushButtons);
+		ChargeBar = new Es1ChargeBar(block.ChargeBarArgument, this, PlacePart(block.ChargeBar, rect, mirrored), pushButtons);
 		cockpit.Root.RegisterClickable(ChargeBar);
 	}
 

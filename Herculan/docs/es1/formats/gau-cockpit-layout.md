@@ -186,18 +186,18 @@ So the screen is 230 columns by 101 rows in seven files and 229 by 101 in `COLOS
 
 ## The expansion's layouts
 
-**The expansion's simulator reads the same 1,700 bytes, and its builders read three fields the base game's leaves unread.** Its `SIMPATCH.VOL` adds `GAU\APOCA.GAU`, `GAU\RAPTOR.GAU`, which replaces the base game's, and `GAU\TEST.GAU` and `GAU\TEST1.GAU`, which no chassis names. Addresses here are `ES1XDBSIM`'s.
+**The expansion's simulator reads the same 1,700 bytes, and its builders read four fields the base game's leave unread.** Its `SIMPATCH.VOL` adds `GAU\APOCA.GAU`, `GAU\RAPTOR.GAU`, which replaces the base game's, and `GAU\TEST.GAU` and `GAU\TEST1.GAU`, which no chassis names. Addresses here are `ES1XDBSIM`'s.
 
 | Offset | Holds | Retail values |
 |---|---|---|
-| 212 | a byte, a mask of the ammunition rows whose gauges the constructor (`0003ae60`) mirrors, bit *n* for row *n* ([Open](#open)) | 15 in `APOCA`, 0 in the other chassis' files |
-| 308 | the same for the energy rows (`0003aa80`) | 15 in `APOCA`, 0 in the other chassis' files |
+| 212 | a byte, a mask of the rows mirrored when they hold an ammunition weapon, bit *n* for row *n*, which `AmmoWeaponGauge_Ctor` (`0003ae60`) reads ([the expansion's rows](../simulation/cockpit-weapon-gauges.md#the-expansions-rows)) | 15 in `APOCA`, its four left-hand rows, and 0 in the other chassis' files |
+| 308 | the same for an energy weapon (`EnergyWeaponGauge_Ctor`, `0003aa80`) | the same |
+| 420 | the same for the ECM (`PodGauge_Ctor`, `0003b320`) | the same |
 | 1664 | the push-button bank `Cockpit_LoadPanel` (`0002ff04`) loads, the last `int32` of the clock's block ([the expansion's instruments](../simulation/cockpit-panel.md#the-expansions-instruments)) | 1 in `APOCA`, 0 in the other chassis' files |
 
 `Gau_Load` (`0002eaf0`) is the base game's but for its assert line, `0x196`, and the size of the clock block's inlined constructor's fallback allocation, `0x3c` bytes where the base game's is `0x40`: the clock block's class ends 4 bytes sooner, leaving 1664 to the bank. The allocation runs only when the block's address is null, which a member of the struct never is.
 
 ## Open
 
-- **Unported:** the expansion's mirrored weapon rows, the masks at 212 and 308 ([the expansion's layouts](#the-expansions-layouts)), which the energy and ammunition gauges' constructors and the number button read.
 - **Open:** what the energy block's `int32` at 292 and 296 hold, 2 and 9 in all eight files: the energy row's constructor reads neither.
 - **Open:** what the gunsight block's `int32` 2 and 3 (1112, 1116) and its bytes from 1180 to 1211 hold: the builder reads neither, and `Gau_Load` adds the origin to `int32` 2 and 3.

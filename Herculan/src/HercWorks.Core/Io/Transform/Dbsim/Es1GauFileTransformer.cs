@@ -31,7 +31,8 @@ public class Es1GauFileTransformer : ByteTransformer<Es1GauFile> {
 				Scratch = ReadRect(),
 				SelectButton = ReadRect(),
 				RoundCount = ReadRect(),
-				Bytes212 = IndexSegment(32),
+				MirroredRows = IndexIntLE(),
+				Bytes216 = IndexSegment(28),
 			},
 			EnergyRow = new Es1GauEnergyRowBlock {
 				Scratch = ReadRect(),
@@ -39,11 +40,17 @@ public class Es1GauFileTransformer : ByteTransformer<Es1GauFile> {
 				ChargeBar = ReadRect(),
 				Bytes292 = IndexSegment(12),
 				ChargeBarArgument = IndexIntLE(),
-				Bytes308 = IndexSegment(32),
+				MirroredRows = IndexIntLE(),
+				Bytes312 = IndexSegment(28),
 			},
-			PodRow = new Es1GauPodRowBlock { Scratch = ReadRect(), SelectButton = ReadRect(), Label = ReadRect() },
-			Rects388 = ReadRects(2),
-			Bytes420 = IndexSegment(32),
+			PodRow = new Es1GauPodRowBlock {
+				Scratch = ReadRect(),
+				SelectButton = ReadRect(),
+				Label = ReadRect(),
+				Rects388 = ReadRects(2),
+				MirroredRows = IndexIntLE(),
+				Bytes424 = IndexSegment(28),
+			},
 			ConsoleButtons = new Es1GauConsoleButtonsBlock { Header = ReadRect(), Buttons = ReadRects(Es1GauFile.ConsoleButtonCount) },
 			EnergyMeterBlock = new Es1GauEnergyMeterBlock {
 				Origin = ReadPoint(),
@@ -151,21 +158,23 @@ public class Es1GauFileTransformer : ByteTransformer<Es1GauFile> {
 		Rect(source.AmmunitionRow.Scratch);
 		Rect(source.AmmunitionRow.SelectButton);
 		Rect(source.AmmunitionRow.RoundCount);
-		w.Write(source.AmmunitionRow.Bytes212);
+		w.Write(source.AmmunitionRow.MirroredRows);
+		w.Write(source.AmmunitionRow.Bytes216);
 
 		Rect(source.EnergyRow.Scratch);
 		Rect(source.EnergyRow.SelectButton);
 		Rect(source.EnergyRow.ChargeBar);
 		w.Write(source.EnergyRow.Bytes292);
 		w.Write(source.EnergyRow.ChargeBarArgument);
-		w.Write(source.EnergyRow.Bytes308);
+		w.Write(source.EnergyRow.MirroredRows);
+		w.Write(source.EnergyRow.Bytes312);
 
 		Rect(source.PodRow.Scratch);
 		Rect(source.PodRow.SelectButton);
 		Rect(source.PodRow.Label);
-
-		Rects(source.Rects388);
-		w.Write(source.Bytes420);
+		Rects(source.PodRow.Rects388);
+		w.Write(source.PodRow.MirroredRows);
+		w.Write(source.PodRow.Bytes424);
 
 		Rect(source.ConsoleButtons.Header);
 		Rects(source.ConsoleButtons.Buttons);

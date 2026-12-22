@@ -16,8 +16,15 @@ public class Es1GauAmmunitionRowBlock {
 	/// <summary>Offset 196: the round count's rect.</summary>
 	public Es1GauRect RoundCount { get; set; }
 
-	/// <summary>Offsets 212-243, which the doc does not name.</summary>
-	public byte[] Bytes212 { get; set; } = new byte[32];
+	/// <summary>
+	/// Offset 212, the block + <c>0x30</c>: the rows whose ammunition gauge the expansion's constructor
+	/// (<c>ES1XDBSIM 0003ae60</c>) mirrors, bit <i>n</i> for row <i>n</i> of its low byte, the only one read
+	/// (docs/es1/formats/gau-cockpit-layout.md#the-expansions-layouts). The base game reads none of it.
+	/// </summary>
+	public int MirroredRows { get; set; }
+
+	/// <summary>Offsets 216-243, which the doc does not name.</summary>
+	public byte[] Bytes216 { get; set; } = new byte[28];
 }
 
 /// <summary>
@@ -42,8 +49,14 @@ public class Es1GauEnergyRowBlock {
 	/// </summary>
 	public int ChargeBarArgument { get; set; }
 
-	/// <summary>Offsets 308-339, which the doc does not name.</summary>
-	public byte[] Bytes308 { get; set; } = new byte[32];
+	/// <summary>
+	/// Offset 308, the block + <c>0x40</c>: <see cref="Es1GauAmmunitionRowBlock.MirroredRows"/>' mask for the energy
+	/// gauges (<c>ES1XDBSIM 0003aa80</c>).
+	/// </summary>
+	public int MirroredRows { get; set; }
+
+	/// <summary>Offsets 312-339, which the doc does not name.</summary>
+	public byte[] Bytes312 { get; set; } = new byte[28];
 }
 
 /// <summary>The pod row's block at 340 of <see cref="Es1GauFile"/> (docs/es1/formats/gau-cockpit-layout.md#differences-from-es2).</summary>
@@ -56,6 +69,18 @@ public class Es1GauPodRowBlock {
 
 	/// <summary>Offset 372: the label's rect, the first of the three <c>Gau_Load</c> constructs from 372.</summary>
 	public Es1GauRect Label { get; set; }
+
+	/// <summary>Offset 388: two rects, the last two of the three <c>Gau_Load</c> constructs from 372.</summary>
+	public Es1GauRect[] Rects388 { get; set; } = new Es1GauRect[2];
+
+	/// <summary>
+	/// Offset 420, the block + <c>0x50</c>: <see cref="Es1GauAmmunitionRowBlock.MirroredRows"/>' mask for the pod gauge
+	/// (<c>ES1XDBSIM 0003b320</c>).
+	/// </summary>
+	public int MirroredRows { get; set; }
+
+	/// <summary>Offsets 424-451, which the doc does not name.</summary>
+	public byte[] Bytes424 { get; set; } = new byte[28];
 }
 
 /// <summary>The console buttons' block at 452 of <see cref="Es1GauFile"/> (docs/es1/formats/gau-cockpit-layout.md#differences-from-es2).</summary>

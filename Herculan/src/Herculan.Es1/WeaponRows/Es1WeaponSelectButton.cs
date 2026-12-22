@@ -12,8 +12,14 @@ namespace Herculan.Es1.WeaponRows;
 /// Its slots are <c>WeaponSelectGadgetVtable</c> (<c>00093bbe</c>)'s.
 /// </summary>
 public class Es1WeaponSelectButton : Es1ButtonWidget {
-	/// <summary>The columns the digit's label spans from the given rect's <i>x0</i>, and the columns the button keeps.</summary>
-	private const int DigitWidth = 9, ButtonWidth = 8;
+	/// <summary>
+	/// The distance from the button's <i>x0</i> to its <i>x1</i>, and to the digit's label's in the base game. The
+	/// expansion's label ends at the button's <i>x1</i>.
+	/// </summary>
+	private const int ButtonWidth = 8, BaseDigitWidth = 9;
+
+	/// <summary>The rows the expansion's button spans past its <i>y0</i> (<c>ES1XDBSIM 000b8af4</c>).</summary>
+	private const int ExpansionButtonHeight = 8;
 
 	private readonly IReadOnlyList<HudFont?> _fonts;
 
@@ -21,21 +27,28 @@ public class Es1WeaponSelectButton : Es1ButtonWidget {
 	/// <c>WeaponSelectGadget_Ctor</c> (<c>000380fc</c>)(0, <paramref name="row"/>, <paramref name="gauge"/>,
 	/// <paramref name="rect"/>): the state 0; the digit's label in <c>cpon</c> centered over {<i>x0</i>, <i>y0</i>,
 	/// <i>x0</i> + 9, <i>y1</i>}; the digit the row + <c>'1'</c>; and last the rect cut to {<i>x0</i>, <i>y0</i>,
-	/// <i>x0</i> + 8, <i>y0</i> + the rows of <c>pbuttons</c>' frame 0}.
+	/// <i>x0</i> + 8, <i>y0</i> + the rows of <c>pbuttons</c>' frame 0}. The expansion's (<c>ES1XDBSIM 0003bc64</c>)
+	/// takes both widths as 8 and the button's rows as 8, and places the button and its digit at the rect's <i>x1</i> end
+	/// when mirrored (docs/es1/simulation/cockpit-weapon-gauges.md#the-expansions-rows).
 	/// </summary>
+	/// <param name="mirrored">The expansion's flag that the row is mirrored; false on a base install.</param>
 	/// <param name="fonts"><c>ColorSchemePanels</c>.</param>
 	/// <param name="pushButtons"><c>CockpitPButtonsBank</c>, the frames of <c>dba\pbuttons</c>; none when null.</param>
-	internal Es1WeaponSelectButton(Es1WeaponGauge gauge, short row, Es1Rect rect, IReadOnlyList<HudFont?> fonts,
+	internal Es1WeaponSelectButton(Es1WeaponGauge gauge, bool mirrored, short row, Es1Rect rect, IReadOnlyList<HudFont?> fonts,
 			IReadOnlyList<DynamixBitmap>? pushButtons) {
 		Gauge = gauge;
 		Row = row;
 		_fonts = fonts;
 		PushButtons = pushButtons;
 		DigitLabel = new Es1Label(Es1WeaponGauge.Font(fonts, Es1CockpitViews.CpOn));
-		DigitLabel.SetRect(Es1Label.Centered, new Es1Rect(rect.X0, rect.Y0, rect.X0 + DigitWidth, rect.Y1));
 		Digit = ((char)(row + '1')).ToString();
-		// The rows of frame 0, its int16 +4; with no frame, which a missing dba\pbuttons leaves, 0, an engine guard.
-		Rect = new Es1Rect(rect.X0, rect.Y0, rect.X0 + ButtonWidth, rect.Y0 + (Frame(0)?.Rows ?? 0));
+		bool expansion = gauge.Cockpit.Globals.Build.IsExpansion;
+		int x0 = mirrored ? rect.X1 - ButtonWidth : rect.X0;
+		DigitLabel.SetRect(Es1Label.Centered,
+			new Es1Rect(x0, rect.Y0, x0 + (expansion ? ButtonWidth : BaseDigitWidth), rect.Y1));
+		// The base game's rows are frame 0's, its int16 +4; with no frame, which a missing dba\pbuttons leaves, 0, an engine guard.
+		int rows = expansion ? ExpansionButtonHeight : Frame(0)?.Rows ?? 0;
+		Rect = new Es1Rect(x0, rect.Y0, x0 + ButtonWidth, rect.Y0 + rows);
 	}
 
 	/// <summary><c>+0x20</c>, the owning gauge.</summary>
@@ -128,6 +141,7 @@ public sealed class Es1ChainedWeaponSelectButton : Es1WeaponSelectButton {
 	private const int BoxWidth = 2, BoxHeight = 7;
 
 	private readonly Es1WeaponRowGauge _row;
+	private readonly bool _mirrored;
 	private readonly IReadOnlyList<HudFont?> _fonts;
 	private readonly string? _offline;
 
@@ -136,19 +150,29 @@ public sealed class Es1ChainedWeaponSelectButton : Es1WeaponSelectButton {
 	/// <paramref name="rect"/>): the plain button, then, with {<i>x0</i>, <i>y0</i>, <i>x1</i>, <i>y1</i>} the rect given,
 	/// the state box's top-left at the digit label's <i>x1</i> + 2 and <i>y0</i>; the name's label in <c>cpylw</c>
 	/// placed left-aligned one column in over {<i>x0</i> + 15, <i>y0</i>, <i>x1</i>, <i>y1</i>}; and the second rect
-	/// {<i>x0</i> + 11, <i>y0</i>, <i>x1</i>, <i>y1</i>}.
+	/// {<i>x0</i> + 11, <i>y0</i>, <i>x1</i>, <i>y1</i>}. The expansion's (<c>ES1XDBSIM 0003becc</c>), whose digit label
+	/// is a column narrower, has the three a column further left, and when mirrored sets the box left of the digit, its
+	/// <i>x1</i> 2 columns short of it, and the name left of the box (docs/es1/simulation/cockpit-weapon-gauges.md#the-expansions-rows).
 	/// </summary>
+	/// <param name="mirrored">The expansion's flag that the row is mirrored, kept at its <c>+0x5a</c>; false on a base install.</param>
 	/// <param name="offline"><c>STRINGS0.STR</c> group 2's <c>OFFLINE</c> (<c>000bd2c4</c>).</param>
-	internal Es1ChainedWeaponSelectButton(Es1WeaponRowGauge gauge, short row, Es1Rect rect, IReadOnlyList<HudFont?> fonts,
-			IReadOnlyList<DynamixBitmap>? pushButtons, string? offline)
-		: base(gauge, row, rect, fonts, pushButtons) {
+	internal Es1ChainedWeaponSelectButton(Es1WeaponRowGauge gauge, bool mirrored, short row, Es1Rect rect,
+			IReadOnlyList<HudFont?> fonts, IReadOnlyList<DynamixBitmap>? pushButtons, string? offline)
+		: base(gauge, mirrored, row, rect, fonts, pushButtons) {
 		_row = gauge;
+		_mirrored = mirrored;
 		_fonts = fonts;
 		_offline = offline;
-		Box = (DigitLabel.Rect.X1 + 2, rect.Y0);
 		NameLabel = new Es1Label(Es1WeaponGauge.Font(fonts, Es1CockpitViews.CpYellow));
-		NameLabel.SetRect(1, new Es1Rect(rect.X0 + 15, rect.Y0, rect.X1, rect.Y1), 1);
-		SecondRect = new Es1Rect(rect.X0 + 11, rect.Y0, rect.X1, rect.Y1);
+		if (mirrored) {
+			Box = (DigitLabel.Rect.X0 - 2 - BoxWidth, rect.Y0);
+			NameLabel.SetRect(1, rect with { X1 = Box.X - 2 }, 1);
+			SecondRect = rect with { X1 = Box.X + BoxWidth };
+		} else {
+			Box = (DigitLabel.Rect.X1 + 2, rect.Y0);
+			NameLabel.SetRect(1, rect with { X0 = Box.X + BoxWidth + 2 }, 1);
+			SecondRect = rect with { X0 = Box.X };
+		}
 	}
 
 	/// <summary><c>+0x2c</c>, the name's label.</summary>
@@ -158,7 +182,7 @@ public sealed class Es1ChainedWeaponSelectButton : Es1WeaponSelectButton {
 	public (int X, int Y) Box { get; }
 
 	/// <summary><c>+0x4a</c>–<c>+0x56</c>, the rect from the box to the name's end, which the flush copies with the button's.</summary>
-	public Es1Rect SecondRect { get; }
+	public Es1Rect SecondRect { get; private set; }
 
 	/// <summary>
 	/// Slot <c>+4</c>, <c>WeaponSelectGadget_Paint</c> (<c>00038464</c>): when <c>CockpitView_RectCornerVisible</c> passes
@@ -168,7 +192,8 @@ public sealed class Es1ChainedWeaponSelectButton : Es1WeaponSelectButton {
 	/// <see cref="ReadyFrame"/> when ready and <see cref="NotReadyFrame"/> when not, blitted at the box's top-left,
 	/// otherwise the box filled in <see cref="Es1WeaponGauge.DarkPlate"/>. With the destroyed byte set, the button's rect
 	/// widened to the row's <i>x1</i> and <i>y1</i> and left so, the label centered over it showing <c>OFFLINE</c> in
-	/// <c>cpylw</c> on <see cref="Es1WeaponGauge.DarkPlate"/>, and the box <see cref="DestroyedFrame"/>.
+	/// <c>cpylw</c> on <see cref="Es1WeaponGauge.DarkPlate"/>, and the box <see cref="DestroyedFrame"/>. The expansion's
+	/// (<c>ES1XDBSIM 0003c050</c>) leaves the button's rect and widens the label instead (<see cref="WidenLabel"/>).
 	/// </summary>
 	public override void Paint() {
 		var cockpit = Gauge.Cockpit;
@@ -192,8 +217,13 @@ public sealed class Es1ChainedWeaponSelectButton : Es1WeaponSelectButton {
 		} else {
 			font = Es1WeaponGauge.Font(_fonts, Es1CockpitViews.CpYellow);
 			box = Frame(DestroyedFrame);
-			Rect = Rect with { X1 = _row.Rect.X1, Y1 = _row.Rect.Y1 };
-			NameLabel.SetRect(Es1Label.Centered, Rect);
+			if (cockpit.Globals.Build.IsExpansion) {
+				WidenLabel();
+			} else {
+				Rect = Rect with { X1 = _row.Rect.X1, Y1 = _row.Rect.Y1 };
+				NameLabel.SetRect(Es1Label.Centered, Rect);
+			}
+
 			plate = Es1WeaponGauge.DarkPlate;
 			text = _offline;
 		}
@@ -206,6 +236,25 @@ public sealed class Es1ChainedWeaponSelectButton : Es1WeaponSelectButton {
 			canvas.FillRect(Box.X, Box.Y, Box.X + BoxWidth, Box.Y + BoxHeight, Es1WeaponGauge.DarkPlate);
 		} else {
 			canvas.Blit(box, Box.X, Box.Y);
+		}
+	}
+
+	/// <summary>
+	/// The expansion's label for a destroyed weapon (<c>ES1XDBSIM 0003c050</c>): centered from its own near corner, on the
+	/// digit's side, to the row's far one, past the charge bar or round count; and <see cref="SecondRect"/> the same with
+	/// the box added, so the flush copies the whole.
+	/// </summary>
+	private void WidenLabel() {
+		var label = NameLabel.Rect;
+		var row = _row.Rect;
+		if (_mirrored) {
+			var wide = new Es1Rect(row.X0, row.Y0, label.X1, label.Y1);
+			NameLabel.SetRect(Es1Label.Centered, wide);
+			SecondRect = wide with { X1 = Box.X + BoxWidth + 1, Y1 = Box.Y + BoxHeight + 1 };
+		} else {
+			var wide = new Es1Rect(label.X0, label.Y0, row.X1, row.Y1);
+			NameLabel.SetRect(Es1Label.Centered, wide);
+			SecondRect = wide with { X0 = Box.X, Y0 = Box.Y };
 		}
 	}
 

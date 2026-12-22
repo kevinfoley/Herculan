@@ -1,3 +1,4 @@
+using HercWorks.Core.Data.File.Gau;
 using Herculan.Engine.Content;
 using Herculan.Es1.Sim;
 using Herculan.Es1.View;
@@ -80,6 +81,23 @@ public abstract class Es1WeaponGauge {
 		_ = code;
 		return 0;
 	}
+
+	/// <summary>
+	/// Whether the row's parts are mirrored: on an expansion install, bit <paramref name="row"/> of the low byte of the
+	/// layout block's <paramref name="mask"/>, so never for row 8 (docs/es1/simulation/cockpit-weapon-gauges.md#the-expansions-rows).
+	/// The base game reads no mask.
+	/// </summary>
+	protected static bool IsMirrored(Es1Cockpit cockpit, int mask, short row) =>
+		cockpit.Globals.Build.IsExpansion && (mask & (byte)(1 << row)) != 0;
+
+	/// <summary>
+	/// A part's rect <paramref name="part"/>, relative to its row, placed in the row <paramref name="row"/>: moved by the
+	/// row's top-left, or, <paramref name="mirrored"/>, as far left of the row's <i>x1</i> as it lay right of its <i>x0</i>.
+	/// </summary>
+	protected static Es1Rect PlacePart(Es1GauRect part, Es1Rect row, bool mirrored) =>
+		mirrored
+			? new Es1Rect(row.X1 - part.X1, row.Y0 + part.Y0, row.X1 - part.X0, row.Y0 + part.Y1)
+			: Es1Rect.From(part).Offset(row.X0, row.Y0);
 
 	/// <summary><c>strncpy</c>(<c>+0x7a</c>, <paramref name="name"/>, 12), as a string.</summary>
 	protected static string Truncate(string? name) =>

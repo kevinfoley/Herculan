@@ -56,6 +56,21 @@
       }
     },
     {
+      "address": "00002598",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HeapBlockOwner_Dtor",
+      "description": "ES1DBSIM's HeapBlockOwner_Dtor (00002598), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00002598+41",
+        "sha1": "e3e6f1597df8",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00003760",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -1182,6 +1197,36 @@
       "verified": {
         "bytes": "0000eb9c+347",
         "sha1": "ce852ffa8ef3",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000ed0c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WeaponMounts_ToggleLink",
+      "description": "ES1DBSIM's WeaponMounts_ToggleLink (0000d41c), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0000ed0c+149",
+        "sha1": "467f574c25e4",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000eed4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WeaponMounts_ToggleChainMember",
+      "description": "ES1DBSIM's WeaponMounts_ToggleChainMember (0000d5e4), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0000eed4+151",
+        "sha1": "11d41d50a312",
         "scope": "body",
         "via": "decompile"
       }
@@ -2744,6 +2789,21 @@
       }
     },
     {
+      "address": "00027828",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CockpitView_GetShakeOffset",
+      "description": "ES1DBSIM's CockpitView_GetShakeOffset (000249d4), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00027828+43",
+        "sha1": "9d0cf3b1549e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0002796c",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -3308,12 +3368,27 @@
       }
     },
     {
+      "address": "0002e564",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Widget_DrawToCockpit",
+      "description": "ES1DBSIM's Widget_DrawToCockpit (0002b058), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0002e564+318",
+        "sha1": "6697df7b0142",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0002e720",
       "binary": "ES1XDBSIM",
       "type": "function",
       "confidence": "high",
       "name": "CockpitView_RectCornerVisible",
-      "description": "(rect), callee-cleaned (RET 4): ES1DBSIM's CockpitView_RectCornerVisible (0002b214), the cockpit at 0009999c, with its rows' bottom bound changed: with oy the canvas context's +0x214 + +0x224, the bound is 400 when (000bd63b == 1) + oy is not 0 and 200 otherwise, where the base game's is oy + 200. So with -v off it is 200 at oy 0 and 400 at any other oy; the columns' bounds, ox to ox + 0x13f, are the base game's.",
+      "description": "(rect), callee-cleaned (RET 4): ES1DBSIM's CockpitView_RectCornerVisible (0002b214), the cockpit at CockpitViewInstance (0009999c), with its rows' bottom bound changed: with oy the canvas context's +0x214 + +0x224, the bound is 400 when (000bd63b == 1) + oy is not 0 and 200 otherwise, where the base game's is oy + 200. So with -v off it is 200 at oy 0 and 400 at any other oy; the columns' bounds, ox to ox + 0x13f, are the base game's.",
       "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
       "verified": {
         "bytes": "0002e720+219",
@@ -3343,11 +3418,71 @@
       "type": "function",
       "confidence": "high",
       "name": "Cockpit_LoadPanel",
-      "description": "(cockpit, name): ES1DBSIM's Cockpit_LoadPanel (0002c9d8), its .GAU record at 000999bc, with two differences. After the canvas context it loads the button bank named by the record's +0x680, an index into the names at ExpansionPButtonsNames (00099f7c) (PBUTTONS, PBUTTONA, PBUTTONB, PBUTTONC), from the folder 0009f7ac with ClassItem_LoadFromFile (0005d6b4), keeping it at CockpitPButtonsBank (000999e8), and builds the window through 00048238 from the record. After the widgets it calls Gau_EnergyRowBlockNoOp (0003cbac)(record + 0xf4), Gau_AmmoRowBlockNoOp (0003cb9c)(record + 0xa4) and Gau_PodRowBlockNoOp (0003cbbc)(record + 0x154), and runs an empty loop over the record's +0x10, before 00072e74 on the TTM manager 000999f0.",
+      "description": "(cockpit, name): ES1DBSIM's Cockpit_LoadPanel (0002c9d8), its .GAU record at CockpitGauRecord (000999bc), with two differences. After the canvas context it loads the button bank named by the record's +0x680, an index into the names at ExpansionPButtonsNames (00099f7c) (PBUTTONS, PBUTTONA, PBUTTONB, PBUTTONC), from the folder 0009f7ac with ClassItem_LoadFromFile (0005d6b4), keeping it at CockpitPButtonsBank (000999e8), and builds the window through 00048238 from the record. After the widgets it calls Gau_EnergyRowBlockNoOp (0003cbac)(record + 0xf4), Gau_AmmoRowBlockNoOp (0003cb9c)(record + 0xa4) and Gau_PodRowBlockNoOp (0003cbbc)(record + 0x154), and runs an empty loop over the record's +0x10, before 00072e74 on the TTM manager 000999f0.",
       "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
       "verified": {
         "bytes": "0002ff04+518",
         "sha1": "b4091f0b4332",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003011c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CockpitView_RegisterWeaponGauge",
+      "description": "ES1DBSIM's CockpitView_RegisterWeaponGauge (0002cb54), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003011c+103",
+        "sha1": "deb3e75cbb9b",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00030184",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CockpitView_CreateEnergyWeaponGauge",
+      "description": "ES1DBSIM's CockpitView_CreateEnergyWeaponGauge (0002cbbc), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00030184+92",
+        "sha1": "1bc66124d6f4",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000301e0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CockpitView_CreateAmmoWeaponGauge",
+      "description": "ES1DBSIM's CockpitView_CreateAmmoWeaponGauge (0002cc18), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "000301e0+92",
+        "sha1": "441ea056165f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003023c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CockpitView_CreatePodGauge",
+      "description": "ES1DBSIM's CockpitView_CreatePodGauge (0002cc74), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003023c+98",
+        "sha1": "6d36388affe3",
         "scope": "body",
         "via": "decompile"
       }
@@ -3358,7 +3493,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Gau_WeaponButtonsWidget",
-      "description": "(cockpit, record): ES1DBSIM's Gau_WeaponButtonsWidget (0002ccd8), first calling Gau_ConsoleBlockNoOp (0003cbe0)(record + 0x1c4); the console's constructor is 0003b738 and its chain-number setter 0003b84c, given 2.",
+      "description": "(cockpit, record): ES1DBSIM's Gau_WeaponButtonsWidget (0002ccd8), first calling Gau_ConsoleBlockNoOp (0003cbe0)(record + 0x1c4); the console's constructor is ConsoleButtons_Ctor (0003b738) and its chain-number setter ConsoleButtons_SetChainNumber (0003b84c), given 2.",
       "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
       "verified": {
         "bytes": "000302a0+105",
@@ -3473,6 +3608,21 @@
       }
     },
     {
+      "address": "000306ac",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CockpitView_ArmWeaponByGauge",
+      "description": "ES1DBSIM's CockpitView_ArmWeaponByGauge (0002d098), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "000306ac+65",
+        "sha1": "c0003ed8409c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00030860",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -3553,7 +3703,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Player_DependentCondition",
-      "description": "(n): ES1DBSIM's Player_DependentCondition (0002e334): Damage_ToConditionState (0003460c) of Mech_ReadEntryDamage (000178c8)(the machine +0x1ff of the cockpit at 0009999c, n, 0).",
+      "description": "(n): ES1DBSIM's Player_DependentCondition (0002e334): Damage_ToConditionState (0003460c) of Mech_ReadEntryDamage (000178c8)(the machine +0x1ff of the cockpit at CockpitViewInstance (0009999c), n, 0).",
       "source": "ES1XDBSIM decompile",
       "verified": {
         "bytes": "00031a10+44",
@@ -3653,6 +3803,36 @@
       }
     },
     {
+      "address": "00034928",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Label_SetText",
+      "description": "(label, text): ES1DBSIM's Label_SetText (0003114c), filling a copy of the label's rect.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00034928+245",
+        "sha1": "8a6cc1263ca0",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00034ba8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "PanelGauge_Ctor",
+      "description": "ES1DBSIM's PanelGauge_Ctor (00031318), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00034ba8+125",
+        "sha1": "87cfd0afd494",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00034c90",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -3737,6 +3917,816 @@
       }
     },
     {
+      "address": "0003a918",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HeapPtr_DtorWeaponGaugeCopy",
+      "description": "ES1DBSIM's HeapPtr_DtorWeaponGaugeCopy (00036eb4), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003a918+40",
+        "sha1": "147829d79a24",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003a940",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ConfigPart_DtorWeaponGaugeCopy",
+      "description": "ES1DBSIM's ConfigPart_DtorWeaponGaugeCopy (00036edc), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003a940+63",
+        "sha1": "e42c67d3e52a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003a988",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "TSPartBase_DtorWeaponGaugeCopy",
+      "description": "ES1DBSIM's TSPartBase_DtorWeaponGaugeCopy (00036f24), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003a988+42",
+        "sha1": "e190f5bcc9ad",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003a9b4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WeaponGauge_Ctor",
+      "description": "(gauge, mount, cockpit, rect): ES1DBSIM's WeaponGauge_Ctor (00036f50), also clearing the byte 0009a91e: XOR EAX,EAX stores 0 and jumps over a store of 1.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003a9b4+69",
+        "sha1": "7885a9dcbb2f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003aa0c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WeaponGauge_MountProjectileType",
+      "description": "ES1DBSIM's WeaponGauge_MountProjectileType (00036f98), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003aa0c+56",
+        "sha1": "8a10d6f90c67",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003aa44",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WeaponGauge_MountProjectileSubtype",
+      "description": "ES1DBSIM's WeaponGauge_MountProjectileSubtype (00036fd0), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003aa44+57",
+        "sha1": "7ee99733c28d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003aa80",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "EnergyWeaponGauge_Ctor",
+      "description": "(gauge, mount, name, row, cockpit, block): ES1DBSIM's EnergyWeaponGauge_Ctor (0003700c), but for the parts' places. The flag is (1 << row, in 8 bits, so 0 for row 8) & the block's byte +0x40 (layout offset 308). With it clear, the block's rects +0x10 (the number button's) and +0x20 (the charge bar's) move by the row's top-left, as in the base game; with it set a rect {x0, x1} becomes {the row's x1 - x1, the row's x1 - x0}, its rows moved alike. ChainedWeaponSelectGadget_Ctor (0003becc) takes the flag as its second argument; WeaponSliderGadget_Ctor (0003c314) takes the bar's rect alone.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003aa80+384",
+        "sha1": "b17182b5be4a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003ac00",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "EnergyWeaponGauge_Paint",
+      "description": "ES1DBSIM's EnergyWeaponGauge_Paint (00037144), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003ac00+38",
+        "sha1": "aec541f445c5",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003ac28",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "EnergyWeaponGauge_Update",
+      "description": "ES1DBSIM's EnergyWeaponGauge_Update (0003716c), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003ac28+38",
+        "sha1": "575168734521",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003ac50",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "EnergyWeaponGauge_SetState",
+      "description": "ES1DBSIM's EnergyWeaponGauge_SetState (00037194), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003ac50+321",
+        "sha1": "f4c79c82e174",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003ad94",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "EnergyWeaponGauge_GetState",
+      "description": "ES1DBSIM's EnergyWeaponGauge_GetState (000372d8), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003ad94+12",
+        "sha1": "b88b073ae180",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003ada0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "EnergyWeaponGauge_OnChildClick",
+      "description": "ES1DBSIM's EnergyWeaponGauge_OnChildClick (000372e4), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003ada0+191",
+        "sha1": "7dc1ded2fbc1",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003ae60",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "AmmoWeaponGauge_Ctor",
+      "description": "(gauge, mount, name, row, cockpit, block): ES1DBSIM's AmmoWeaponGauge_Ctor (000373a4), mirroring the number button's rect and the value rect +0xa8 as EnergyWeaponGauge_Ctor (0003aa80) does its parts, by the block's byte +0x30 (layout offset 212). The label stays left-aligned over the mirrored rect.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003ae60+498",
+        "sha1": "d28fdf366727",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003b054",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "AmmoWeaponGauge_Paint",
+      "description": "ES1DBSIM's AmmoWeaponGauge_Paint (00037544), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003b054+159",
+        "sha1": "312c5525eda0",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003b0f4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "AmmoWeaponGauge_Update",
+      "description": "ES1DBSIM's AmmoWeaponGauge_Update (000375e4), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003b0f4+205",
+        "sha1": "10acef1d8807",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003b1c4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "AmmoWeaponGauge_SetState",
+      "description": "ES1DBSIM's AmmoWeaponGauge_SetState (000376b4), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003b1c4+194",
+        "sha1": "a986c29c6363",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003b288",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "AmmoWeaponGauge_GetState",
+      "description": "ES1DBSIM's AmmoWeaponGauge_GetState (00037778), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003b288+12",
+        "sha1": "b88b073ae180",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003b294",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "AmmoWeaponGauge_OnChildClick",
+      "description": "ES1DBSIM's AmmoWeaponGauge_OnChildClick (00037784), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003b294+137",
+        "sha1": "48fb45ce8dfb",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003b320",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "PodGauge_Ctor",
+      "description": "(gauge, mount, row, cockpit, block): ES1DBSIM's PodGauge_Ctor (00037810), mirroring the number button's rect and the label's rect +0x91 as EnergyWeaponGauge_Ctor (0003aa80) does its parts, by the block's byte +0x50 (layout offset 420), and handing the flag to WeaponSelectGadget_Ctor (0003bc64) as its second argument.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003b320+482",
+        "sha1": "4e03211a3ce9",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003b504",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "PodGauge_Paint",
+      "description": "ES1DBSIM's PodGauge_Paint (0003799c), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003b504+288",
+        "sha1": "30ac4706be0a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003b624",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "PodGauge_Update",
+      "description": "ES1DBSIM's PodGauge_Update (00037abc), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003b624+86",
+        "sha1": "f2b287117ac1",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003b67c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "PodGauge_SetStateBlock",
+      "description": "ES1DBSIM's PodGauge_SetStateBlock (00037b14), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003b67c+58",
+        "sha1": "7c02ee2fdcef",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003b6b8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "PodGauge_GetStateBlock",
+      "description": "ES1DBSIM's PodGauge_GetStateBlock (00037b50), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003b6b8+12",
+        "sha1": "b88b073ae180",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003b6c4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "PodGauge_OnChildClick",
+      "description": "ES1DBSIM's PodGauge_OnChildClick (00037b5c), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003b6c4+115",
+        "sha1": "c0f2c359cd34",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003b738",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ConsoleButtons_Ctor",
+      "description": "ES1DBSIM's ConsoleButtons_Ctor (00037bd0), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003b738+273",
+        "sha1": "169c6e3354bf",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003b84c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ConsoleButtons_SetChainNumber",
+      "description": "ES1DBSIM's ConsoleButtons_SetChainNumber (00037ce4), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003b84c+274",
+        "sha1": "580b6a2a29c7",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003b960",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ConsoleButtons_ToggleAutoTrack",
+      "description": "ES1DBSIM's ConsoleButtons_ToggleAutoTrack (00037df8), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003b960+17",
+        "sha1": "4f861a1df276",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003b974",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ConsoleButtons_SetLinkLatch",
+      "description": "ES1DBSIM's ConsoleButtons_SetLinkLatch (00037e0c), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003b974+18",
+        "sha1": "8dad2656cd15",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003b988",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ConsoleButtons_Paint",
+      "description": "ES1DBSIM's ConsoleButtons_Paint (00037e20), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003b988+41",
+        "sha1": "1e80cacd04cf",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003b9b4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ConsoleButtons_Update",
+      "description": "ES1DBSIM's ConsoleButtons_Update (00037e4c), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003b9b4+41",
+        "sha1": "d6abe0adef5b",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003b9e0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ConsoleButtons_SetStateBlock",
+      "description": "ES1DBSIM's ConsoleButtons_SetStateBlock (00037e78), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003b9e0+92",
+        "sha1": "dee004b1defa",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003ba3c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ConsoleButtons_GetStateBlock",
+      "description": "ES1DBSIM's ConsoleButtons_GetStateBlock (00037ed4), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003ba3c+43",
+        "sha1": "4d46bbf455fa",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003ba68",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ConsoleButtons_OnChildClick",
+      "description": "ES1DBSIM's ConsoleButtons_OnChildClick (00037f00), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003ba68+308",
+        "sha1": "518ed81c5cec",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003bb9c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ConsoleButtons_HandleCommand",
+      "description": "(console, code): ES1DBSIM's ConsoleButtons_HandleCommand (00038034): the four codes and their handlers are at ConsoleButtons_CommandCodes (0009a9d0).",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003bb9c+188",
+        "sha1": "42a6400071d2",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "0003bc64",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WeaponSelectGadget_Ctor",
+      "description": "(gadget, mirrored, row, gauge, rect): ES1DBSIM's WeaponSelectGadget_Ctor (000380fc), with the flag new and the sizes from globals. With W = WeaponSelectGadget_Width (000b8af0), 9, and H = WeaponSelectGadget_Height (000b8af4), 8: clear, the digit's label is {x0, y0, x0 + W - 1, y1}, one column narrower than the base game's, and the gadget's x1 becomes x0 + W - 1; set, the label is {x1 - W + 1, y0, x1, y1} and the gadget's x0 becomes x1 - W + 1. Its y1 becomes y0 + H, where the base game adds the rows of pbuttons' frame 0.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003bc64+320",
+        "sha1": "8404d89cce5a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003bdc8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Widget_InvalidateDeferredWeaponGaugeCopy",
+      "description": "ES1DBSIM's Widget_InvalidateDeferredWeaponGaugeCopy (00038234), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003bdc8+16",
+        "sha1": "9e51e63401e5",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003bdf0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WeaponSelectGadget_PaintUnderlay",
+      "description": "ES1DBSIM's WeaponSelectGadget_PaintUnderlay (0003825c), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003bdf0+112",
+        "sha1": "07d40f1351c8",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003be60",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WeaponSelectGadget_FlushDeferredPaint",
+      "description": "ES1DBSIM's WeaponSelectGadget_FlushDeferredPaint (000382cc), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003be60+55",
+        "sha1": "a6dac3c08b57",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003be98",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WeaponSelectGadget_OnClick",
+      "description": "ES1DBSIM's WeaponSelectGadget_OnClick (00038304), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003be98+49",
+        "sha1": "bbed4e3a8b7c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003becc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ChainedWeaponSelectGadget_Ctor",
+      "description": "(gadget, mirrored, row, gauge, rect): ES1DBSIM's ChainedWeaponSelectGadget_Ctor (00038338), allocating 0x5b bytes and keeping the flag at +0x5a. With B = WeaponSelectGadget_BoxWidth (000b8af8), 3: clear, the state box's x is the digit label's x1 + 2, the name's label starts B + 1 columns past it and the second rect +0x4a at the box; set, the box's x is the digit label's x0 - 1 - B, the name's label runs from the rect's x0 to the box's x - 2, and the second rect from x0 to the box's x + B - 1. The name is left-aligned one column in, either way.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003becc+362",
+        "sha1": "a4de61959580",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003c050",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WeaponSelectGadget_Paint",
+      "description": "(gadget): ES1DBSIM's WeaponSelectGadget_Paint (00038464), but for a destroyed weapon and the empty box, whose far corner is B - 1 and 7 past its near one (B = WeaponSelectGadget_BoxWidth (000b8af8), 3, and WeaponSelectGadget_BoxHeight (000b8afc), 8), as the base game's. Destroyed, the gadget's rect stays as it is, where the base game widens it to the row's, and OFFLINE is centered over {the name label's x0, y0, the row's x1, y1}, or with the mirrored flag +0x5a set {the row's x0, y0, the label's x1, y1}; the second rect +0x4a is that rect with its near corner put at the box's, or mirrored its far corner at the box's + (B, 8).",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003c050+575",
+        "sha1": "4e0b52b33ba8",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003c290",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ChainedWeaponSelectGadget_FlushDeferredPaint",
+      "description": "ES1DBSIM's ChainedWeaponSelectGadget_FlushDeferredPaint (0003861c), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003c290+80",
+        "sha1": "05ca60c76dd6",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003c2e0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ChainedWeaponSelectGadget_OnClick",
+      "description": "ES1DBSIM's ChainedWeaponSelectGadget_OnClick (0003866c), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003c2e0+49",
+        "sha1": "bbed4e3a8b7c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003c314",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WeaponSliderGadget_Ctor",
+      "description": "(bar, colors, gauge, rect): ES1DBSIM's WeaponSliderGadget_Ctor (000386a0), the knob's length read from WeaponSliderGadget_KnobLength (000b8b00), 1.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003c314+620",
+        "sha1": "210e04b29bc8",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003c588",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLBase_DtorWeaponGaugeCopy",
+      "description": "ES1DBSIM's GLBase_DtorWeaponGaugeCopy (00038908), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003c588+34",
+        "sha1": "fa0f10a91385",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003c5ac",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLRegion_DtorWeaponGaugeCopy",
+      "description": "ES1DBSIM's GLRegion_DtorWeaponGaugeCopy (0003892c), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003c5ac+40",
+        "sha1": "0a29c1eb2ca1",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003c5d4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLRectangleRegion_DtorWeaponGaugeCopy",
+      "description": "ES1DBSIM's GLRectangleRegion_DtorWeaponGaugeCopy (00038954), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003c5d4+46",
+        "sha1": "e78a4df768df",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003c604",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HSliderGadget_InvalidateDeferredWeaponGaugeCopy",
+      "description": "ES1DBSIM's HSliderGadget_InvalidateDeferredWeaponGaugeCopy (00038984), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003c604+16",
+        "sha1": "9e51e63401e5",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003c62c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WeaponSliderGadget_Paint",
+      "description": "ES1DBSIM's WeaponSliderGadget_Paint (000389ac), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003c62c+385",
+        "sha1": "74b991b9fc29",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003c7b0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WeaponSliderGadget_FlushDeferredPaint",
+      "description": "ES1DBSIM's WeaponSliderGadget_FlushDeferredPaint (00038b30), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003c7b0+436",
+        "sha1": "83ad97102686",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003c964",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WeaponRangeSelectGadget_Ctor",
+      "description": "ES1DBSIM's WeaponRangeSelectGadget_Ctor (00038ce4), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003c964+148",
+        "sha1": "aefea4a255a9",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003ca10",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ConsoleButton_Paint",
+      "description": "ES1DBSIM's ConsoleButton_Paint (00038d90), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003ca10+245",
+        "sha1": "a5a3389f13e8",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003cb08",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WeaponRangeSelectGadget_FlushDeferredPaint",
+      "description": "ES1DBSIM's WeaponRangeSelectGadget_FlushDeferredPaint (00038e88), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003cb08+55",
+        "sha1": "f3c3caa50097",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003cb40",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WeaponRangeSelectGadget_OnClick",
+      "description": "ES1DBSIM's WeaponRangeSelectGadget_OnClick (00038ec0), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003cb40+73",
+        "sha1": "04400fc13d4e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0003cb8c",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -3812,6 +4802,15 @@
       }
     },
     {
+      "address": "0003cc04",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WeaponGauge_StaticInit",
+      "description": "Frameless, no Ghidra function: stores 9 at WeaponSelectGadget_Width (000b8af0), 8 at WeaponSelectGadget_Height (000b8af4), 3 at WeaponSelectGadget_BoxWidth (000b8af8), 8 at WeaponSelectGadget_BoxHeight (000b8afc), 1 at WeaponSliderGadget_KnobLength (000b8b00) and 6 at 000b8b04. The static constructor table's entry 000b50b8 holds it. No base twin.",
+      "source": "ES1XDBSIM disassembly; es2_xref"
+    },
+    {
       "address": "0003d838",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -3847,7 +4846,7 @@
       "type": "function",
       "confidence": "high",
       "name": "MfdDisplay_SetMode",
-      "description": "(display, mode): ES1DBSIM's MfdDisplay_SetMode (0003a9ec), the same statements, also entered at its padding 0003ead7; the cockpit is read from 0009999c.",
+      "description": "(display, mode): ES1DBSIM's MfdDisplay_SetMode (0003a9ec), the same statements, also entered at its padding 0003ead7; the cockpit is read from CockpitViewInstance (0009999c).",
       "source": "ES1XDBSIM decompile against ES1DBSIM's",
       "verified": {
         "bytes": "0003ead8+284",
@@ -3927,6 +4926,66 @@
       "verified": {
         "bytes": "00047d00+15",
         "sha1": "d6c9f65b4338",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00047e88",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Widget_CtorRect",
+      "description": "ES1DBSIM's Widget_CtorRect (000438fc), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00047e88+178",
+        "sha1": "15381eca857b",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00047f60",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "SliderWidget_CtorBase",
+      "description": "ES1DBSIM's SliderWidget_CtorBase (000439d4), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00047f60+138",
+        "sha1": "e84835301f2d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000480d8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "SliderWidget_RecomputeScaleH",
+      "description": "ES1DBSIM's SliderWidget_RecomputeScaleH (00043b4c), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "000480d8+52",
+        "sha1": "9687ec036a29",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00048960",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Widget_RegisterClickable",
+      "description": "ES1DBSIM's Widget_RegisterClickable (000443d4), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00048960+45",
+        "sha1": "b65e2213340c",
         "scope": "body",
         "via": "decompile"
       }
@@ -4122,6 +5181,21 @@
       "verified": {
         "bytes": "000531cc+75",
         "sha1": "f6554a1f6aba",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00053e48",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Sound_Play",
+      "description": "ES1DBSIM's Sound_Play (0004de84), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00053e48+50",
+        "sha1": "61da45ee2eaf",
         "scope": "body",
         "via": "decompile"
       }
@@ -5252,6 +6326,36 @@
       }
     },
     {
+      "address": "0006df6b",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Region_Restore",
+      "description": "ES1DBSIM's Region_Restore (0006641f), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0006df6b+57",
+        "sha1": "3d724cddc431",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0006e122",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Region_Save",
+      "description": "ES1DBSIM's Region_Save (000665d6), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0006e122+51",
+        "sha1": "7af587f74081",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0006e155",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -5951,6 +7055,24 @@
       "source": "Herculan/docs/es1/rendering/palette.md#globals"
     },
     {
+      "address": "0009999c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "CockpitViewInstance",
+      "description": "ES1DBSIM's CockpitViewInstance (00092d1c).",
+      "source": "ES1XDBSIM decompile and image"
+    },
+    {
+      "address": "000999bc",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "CockpitGauRecord",
+      "description": "ES1DBSIM's CockpitGauRecord (00092d3c).",
+      "source": "ES1XDBSIM decompile and image"
+    },
+    {
       "address": "000999e8",
       "binary": "ES1XDBSIM",
       "type": "data",
@@ -6138,6 +7260,104 @@
       "name": "MFDNavMapVtable",
       "description": "MFDNavMap's vtable, which MfdMapScreen_Ctor (0003a57c) stores at a screen's +8: a zero dword, then MfdMapScreen_PaintNoOp (00034d30) and MfdMapScreen_Paint by its padding 0003a68f. ES2's MFDNavMapVtable. ES1DBSIM's MFDNavMapVtable is at 000939f2.",
       "source": "ES1XDBSIM disassembly at 0009a8a6"
+    },
+    {
+      "address": "0009a91e",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "low",
+      "description": "Byte WeaponGauge_Ctor (0003a9b4) clears. es2_xref finds that function's two stores and no other reference.",
+      "source": "ES1XDBSIM decompile and image"
+    },
+    {
+      "address": "0009a922",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "WeaponGaugeVtable",
+      "description": "ES1DBSIM's WeaponGaugeVtable (00093a6e).",
+      "source": "ES1XDBSIM decompile and image"
+    },
+    {
+      "address": "0009a942",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "EnergyWeaponGaugeVtable",
+      "description": "ES1DBSIM's EnergyWeaponGaugeVtable (00093a8e).",
+      "source": "ES1XDBSIM decompile and image"
+    },
+    {
+      "address": "0009a962",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "ProjectileWeaponGaugeVtable",
+      "description": "ES1DBSIM's ProjectileWeaponGaugeVtable (00093aae).",
+      "source": "ES1XDBSIM decompile and image"
+    },
+    {
+      "address": "0009a982",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "PodGaugeVtable",
+      "description": "ES1DBSIM's PodGaugeVtable (00093ace).",
+      "source": "ES1XDBSIM decompile and image"
+    },
+    {
+      "address": "0009a9a2",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "WeaponRangeGaugeVtable",
+      "description": "ES1DBSIM's WeaponRangeGaugeVtable (00093aee).",
+      "source": "ES1XDBSIM decompile and image"
+    },
+    {
+      "address": "0009a9d0",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "ConsoleButtons_CommandCodes",
+      "description": "ES1DBSIM's ConsoleButtons_CommandCodes (00093b1c): the codes 0x29, 0x229, 0x214 and 0x26, then their handlers 0003bbc3, 0003bbe2, 0003bc00 and 0003bc2c.",
+      "source": "ES1XDBSIM decompile and image"
+    },
+    {
+      "address": "0009aa72",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "WeaponSelectGadgetVtable",
+      "description": "ES1DBSIM's WeaponSelectGadgetVtable (00093bbe).",
+      "source": "ES1XDBSIM decompile and image"
+    },
+    {
+      "address": "0009aab2",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "ChainedWeaponSelectGadgetVtable",
+      "description": "ES1DBSIM's ChainedWeaponSelectGadgetVtable (00093bfe).",
+      "source": "ES1XDBSIM decompile and image"
+    },
+    {
+      "address": "0009abfe",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "WeaponSliderGadgetVtable",
+      "description": "ES1DBSIM's WeaponSliderGadgetVtable (00093d4a).",
+      "source": "ES1XDBSIM decompile and image"
+    },
+    {
+      "address": "0009ac6a",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "WeaponRangeSelectGadgetVtable",
+      "description": "ES1DBSIM's WeaponRangeSelectGadgetVtable (00093db6).",
+      "source": "ES1XDBSIM decompile and image"
     },
     {
       "address": "0009aed6",
@@ -7326,6 +8546,59 @@
       "name": "PilotMessagePort_LineBuffer",
       "description": "The pilot channel's composed line, speaker, \": \" and text, built by PilotMessagePort_ComposeLine (00032b30). ES1DBSIM's PilotMessagePort_LineBuffer is at 000b0e64.",
       "source": "Herculan/docs/es1/simulation/cockpit-messages.md#the-pilot-channel"
+    },
+    {
+      "address": "000b8af0",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "WeaponSelectGadget_Width",
+      "description": "int32, 9 by WeaponGauge_StaticInit (0003cc04): the columns of a weapon row's number button and of its digit's label.",
+      "source": "ES1XDBSIM decompile and image"
+    },
+    {
+      "address": "000b8af4",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "WeaponSelectGadget_Height",
+      "description": "int32, 8 by WeaponGauge_StaticInit (0003cc04): the rows a weapon row's number button runs past its y0.",
+      "source": "ES1XDBSIM decompile and image"
+    },
+    {
+      "address": "000b8af8",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "WeaponSelectGadget_BoxWidth",
+      "description": "int32, 3 by WeaponGauge_StaticInit (0003cc04): the columns of a weapon row's state box.",
+      "source": "ES1XDBSIM decompile and image"
+    },
+    {
+      "address": "000b8afc",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "WeaponSelectGadget_BoxHeight",
+      "description": "int32, 8 by WeaponGauge_StaticInit (0003cc04): the rows of a weapon row's state box.",
+      "source": "ES1XDBSIM decompile and image"
+    },
+    {
+      "address": "000b8b00",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "WeaponSliderGadget_KnobLength",
+      "description": "int32, 1 by WeaponGauge_StaticInit (0003cc04): the columns of the charge bar's knob, of which WeaponSliderGadget_Ctor (0003c314) reads the low word.",
+      "source": "ES1XDBSIM decompile and image"
+    },
+    {
+      "address": "000b8b04",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "low",
+      "description": "int32, 6 by WeaponGauge_StaticInit (0003cc04). es2_xref finds no other reference.",
+      "source": "ES1XDBSIM decompile and image"
     },
     {
       "address": "000b8d18",

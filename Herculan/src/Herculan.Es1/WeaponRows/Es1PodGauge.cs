@@ -27,6 +27,8 @@ public sealed class Es1PodGauge : Es1WeaponGauge {
 	/// <paramref name="ecm"/>, whatever the mount; the label's rect the block's rect at <c>+0x20</c> moved by it, and the
 	/// label in <c>cpred</c> centered over it with the fill color <see cref="Es1WeaponGauge.DarkPlate"/>; and the state
 	/// block cleared.
+	/// The expansion's (<c>ES1XDBSIM 0003b320</c>) mirrors the parts of a row the block's mask names
+	/// (docs/es1/simulation/cockpit-weapon-gauges.md#the-expansions-rows).
 	/// </summary>
 	/// <param name="ecm"><c>STRINGS0.STR</c> group 3's one string, <c>ECM</c> (<c>000bd2c8</c>).</param>
 	/// <param name="offline"><c>STRINGS0.STR</c> group 2's <c>OFFLINE</c> (<c>000bd2c4</c>).</param>
@@ -35,12 +37,13 @@ public sealed class Es1PodGauge : Es1WeaponGauge {
 		: base(cockpit, mount, rect) {
 		_fonts = fonts;
 		_offline = offline;
-		SelectButton = new Es1WeaponSelectButton(this, row, Es1Rect.From(block.SelectButton).Offset(rect.X0, rect.Y0), fonts,
+		bool mirrored = IsMirrored(cockpit, block.MirroredRows, row);
+		SelectButton = new Es1WeaponSelectButton(this, mirrored, row, PlacePart(block.SelectButton, rect, mirrored), fonts,
 			pushButtons);
 		cockpit.Root.RegisterClickable(SelectButton);
 		Name = Truncate(ecm);
 		NameLabel = new Es1Label(Font(fonts, Es1CockpitViews.CpRed)) { FillColor = DarkPlate };
-		NameLabel.SetRect(Es1Label.Centered, Es1Rect.From(block.Label).Offset(rect.X0, rect.Y0));
+		NameLabel.SetRect(Es1Label.Centered, PlacePart(block.Label, rect, mirrored));
 	}
 
 	/// <summary><c>+0x14</c>, child 0, the number button.</summary>

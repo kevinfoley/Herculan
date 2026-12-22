@@ -50,12 +50,6 @@ public class Es1GauFile {
 	/// <summary>Offset 340.</summary>
 	public Es1GauPodRowBlock PodRow { get; set; } = new();
 
-	/// <summary>Offset 388: two rects, the last two of the three <c>Gau_Load</c> constructs from 372.</summary>
-	public Es1GauRect[] Rects388 { get; set; } = new Es1GauRect[2];
-
-	/// <summary>Offsets 420-451, which the doc does not name.</summary>
-	public byte[] Bytes420 { get; set; } = new byte[32];
-
 	/// <summary>Offset 452.</summary>
 	public Es1GauConsoleButtonsBlock ConsoleButtons { get; set; } = new();
 

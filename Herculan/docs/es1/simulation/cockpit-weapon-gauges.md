@@ -304,6 +304,28 @@ The mixin table `00093d32` holds `WeaponSliderGadget_PaintThunk` (`00038994`) an
 
 The lamps of LINK and TRACK are written by the constructor alone among the functions this batch read, so those two draw `cpon`, and the tracking latch shows as the gunsight's `ATT` rather than on its button. The mixin table `00093d9e` holds `WeaponRangeSelectGadget_PaintThunk` (`00038d78`) and `WeaponRangeSelectGadget_FlushDeferredPaintThunk` (`00038d84`), the same thunks with `-0x20`, and `Widget_ClickSound`, as ES2's (`004433b3`, `004433a9`).
 
+## The expansion's rows
+
+**The expansion can mirror a weapon row, with the number at the row's right end and the charge bar or round count at its left, and the `APOCALYPSE`'s four left-hand rows are mirrored. In every other row the state box and the name sit one column further left than in the base game.** Addresses here are `ES1XDBSIM`'s. The module is `0003a918`–`0003cc3b`, and every function not named below is the base game's code.
+
+**The mirror flag.** Each row's constructor takes bit *row* of a byte in its layout block: `EnergyWeaponGauge_Ctor` (`0003aa80`) the block's `+0x40`, `AmmoWeaponGauge_Ctor` (`0003ae60`) `+0x30` and `PodGauge_Ctor` (`0003b320`) `+0x50` ([the expansion's layouts](../formats/gau-cockpit-layout.md#the-expansions-layouts)). The bit is shifted in 8 bits, so row 8 is never mirrored. With the flag clear, the row's parts move by its top-left as in the base game; with it set, a part {*x0*, *x1*} of the block becomes {*X* − *x1*, *X* − *x0*}, *X* the row's right edge, and only its rows move by the row's top. The parts are the number button's rect and the charge bar's, the round count's or the pod's label's. The bar and the labels are otherwise unchanged: the bar still fills from the left, and the round count is still left-aligned.
+
+**The sizes** are globals that the static initializer `WeaponGauge_StaticInit` (`0003cc04`) fills: the number button 9 columns (`000b8af0`) and 8 rows (`000b8af4`), the state box 3 columns (`000b8af8`) and 8 rows (`000b8afc`), and the charge bar's knob 1 column (`000b8b00`). It also stores 6 at `000b8b04` ([Open](#open)).
+
+**`WeaponSelectGadget_Ctor` (`0003bc64`)** and **`ChainedWeaponSelectGadget_Ctor` (`0003becc`)** take the flag as a new second argument, and the chained one keeps it at `+0x5a`. With {*x0*, *y0*, *x1*, *y1*} the rect given:
+
+| Part | Base game | Expansion | Mirrored |
+|---|---|---|---|
+| the button's rect | *x0* to *x0* + 8, *y0* to *y0* + the rows of `pbuttons`' frame 0 | *x0* to *x0* + 8, *y0* to *y0* + 8 | *x1* − 8 to *x1*, *y0* to *y0* + 8 |
+| the digit's label | *x0* to *x0* + 9 | *x0* to *x0* + 8 | *x1* − 8 to *x1* |
+| the state box's left column | *x0* + 11 | *x0* + 10 | *x1* − 12 |
+| the name's label | *x0* + 15 to *x1* | *x0* + 14 to *x1* | *x0* to *x1* − 14 |
+| the second rect `+0x4a` | *x0* + 11 to *x1* | *x0* + 10 to *x1* | *x0* to *x1* − 10 |
+
+**`WeaponSelectGadget_Paint` (`0003c050`)** differs for a destroyed weapon alone. The number button's rect stays as it is, where the base game widens it to the row's, so the number alone takes clicks. `OFFLINE` is centered from the name's label's *x0* and *y0* to the row's *x1* and *y1*, or mirrored from the row's *x0* and *y0* to the label's *x1* and *y1*. The second rect becomes that rect with its top-left at the state box's, or mirrored its bottom-right at the box's + (3, 8), so the per-frame copy covers the whole row.
+
+`WeaponGauge_Ctor` (`0003a9b4`) also clears the byte `0009a91e` ([Open](#open)).
+
 ## The module's tables
 
 `00093b3e`, which the three button constructors store first, is the module's copy of the button base table ([`panel.cpp`'s copy](cockpit-panel.md#the-screen-edges-and-the-cursors)); `00093c26`, which the charge bar's stores first, of the slider base's ([the slider base](cockpit-mouse.md#the-slider-base)). Their slot functions are frameless, after `WeaponSelectGadget_Ctor`'s `RET 0x10` and after `WeaponSliderGadget_Ctor`'s, with no Ghidra function:
@@ -360,5 +382,6 @@ The other tables reuse these: the derived ones enter the slots at their first by
 
 - **Open:** a write of the pod row's destroyed byte `+0x8c` other than the two above: `es2_xref.py` finds `PodGauge_GetStateBlock` called from `CockpitWidgets_HandleCommand` and `EcmMount_PushGaugeState`, which write nothing through the block it returns, and a store through the gauge's base would not show in that search. Retail check: with the ECM's hardpoint destroyed, the ECM's row still reads `ECM` and still switches.
 - **Open:** whether a press on an energy row's charge bar reaches it in retail. The number button's rect ends 8 columns into the row and the bar starts 40 in, in the eight retail files, and the instruments `Cockpit_LoadPanel` registers before the rows, whose constructors are unread, could cover a row. Retail check: dragging the knob along an energy weapon's charge bar moves it and stays where it is let go, and the weapon then charges to a different level.
+- **Open:** what the expansion's byte `0009a91e` and dword `000b8b04` are for: `es2_xref.py` finds `WeaponGauge_Ctor`'s two stores to the first, of which it runs the 0, and `WeaponGauge_StaticInit`'s store of 6 to the second, and no other reference.
 - **Open:** the sizes of `dba\pbuttons`' frames 0 (the number button's rows), 6 and 7 (LINK and TRACK), 26 (the knob) and 55–57 (the state box), for the port.
 - **Open:** a positive control in the running game for the done checklist ([when a module is done](../../herculan/plan-es1-support.md#when-a-module-is-done)). Proposed: with an ammunition weapon on the player's HERC, `BP <CS>:000375e4` fires each frame, and the row's count is drawn in yellow on a plate and changes as the weapon fires. For the console: pressing `` ` `` moves the lit chain button from `I` to `II`, and `Alt+T` puts `ATT` on the gunsight; whether a message comes up on the computer's channel as it does is the check on whether code outside the console posts one.

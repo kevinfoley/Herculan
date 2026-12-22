@@ -22,16 +22,19 @@ public sealed class Es1AmmoWeaponGauge : Es1WeaponRowGauge {
 	/// name's first 12 bytes; the value rect, the block's rect at <c>+0x20</c> moved by it; the round count's label in
 	/// <c>cpylw</c> placed left-aligned over it with zero margins and the fill color <see cref="Es1WeaponGauge.DarkPlate"/>;
 	/// and the state block cleared.
+	/// The expansion's (<c>ES1XDBSIM 0003ae60</c>) mirrors the parts of a row the block's mask names
+	/// (docs/es1/simulation/cockpit-weapon-gauges.md#the-expansions-rows).
 	/// </summary>
 	internal Es1AmmoWeaponGauge(Es1Cockpit cockpit, Es1WeaponMount mount, string? name, short row, Es1Rect rect,
 			Es1GauAmmunitionRowBlock block, IReadOnlyList<HudFont?> fonts, IReadOnlyList<DynamixBitmap>? pushButtons,
 			string? offline)
 		: base(cockpit, mount, row, rect) {
-		SelectButton = new Es1ChainedWeaponSelectButton(this, row, Es1Rect.From(block.SelectButton).Offset(rect.X0, rect.Y0),
+		bool mirrored = IsMirrored(cockpit, block.MirroredRows, row);
+		SelectButton = new Es1ChainedWeaponSelectButton(this, mirrored, row, PlacePart(block.SelectButton, rect, mirrored),
 			fonts, pushButtons, offline);
 		cockpit.Root.RegisterClickable(SelectButton);
 		Name = Truncate(name);
-		ValueRect = Es1Rect.From(block.RoundCount).Offset(rect.X0, rect.Y0);
+		ValueRect = PlacePart(block.RoundCount, rect, mirrored);
 		CountLabel = new Es1Label(Font(fonts, Es1CockpitViews.CpYellow)) { FillColor = DarkPlate };
 		CountLabel.SetRect(1, ValueRect);
 	}
