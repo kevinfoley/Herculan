@@ -101,7 +101,7 @@ public sealed class Es1HddCommBox {
 	/// <summary><c>+0x18</c>, the pilot's bank, <c>dba\pilot&lt;p&gt;</c> or the low-memory <c>pilot&lt;p&gt;s</c>; none when it is missing.</summary>
 	public IReadOnlyList<DynamixBitmap>? Bank { get; private set; }
 
-	/// <summary><c>+0x1d</c>, the video rect: the box's button's rect inset by one pixel, which the display's repaint sets.</summary>
+	/// <summary><c>+0x1d</c>, the video rect: the box's button's rect, inset by one pixel in the base game, which the display's repaint sets.</summary>
 	public Es1Rect VideoRect { get; set; }
 
 	/// <summary><c>+0x2d</c>, the marker rect, the <c>.GAU</c>'s, which the box's button paints in highlight mode 1.</summary>
@@ -125,7 +125,7 @@ public sealed class Es1HddCommBox {
 	/// <summary><c>+0x135</c>, the portrait number, the pilot index / 3.</summary>
 	public short Portrait { get; private set; }
 
-	/// <summary><c>+0x137</c>, the pilot's name, none until <see cref="Load"/> sets it, and none for a portrait past the names.</summary>
+	/// <summary><c>+0x137</c>, the pilot's name, none until <see cref="Load"/> sets it, and none for an entry past the names.</summary>
 	public string? Name { get; set; }
 
 	/// <summary><c>+0x13b</c>, the state, <see cref="Idle"/> to <see cref="StaticAfter"/>.</summary>
@@ -147,7 +147,8 @@ public sealed class Es1HddCommBox {
 	/// <c>HddGauge_LoadPilotFrames</c> (<c>0003dab4</c>)'s gauge, on the pilot, the pilot after the first
 	/// box's override (docs/es1/simulation/hdd-comm-boxes.md#who-is-in-it--hddgauge_loadpilotframes-0003dab4): the
 	/// portrait <i>p</i> (<see cref="Es1Cockpit.PilotPortraitOf"/>) and the name, entry <i>p</i> of
-	/// <see cref="Es1HddDisplay.PilotNames"/>; the pilot channel's table for the slot,
+	/// <see cref="Es1HddDisplay.PilotNames"/>, on an expansion install the entry of the pilot's own number (<c>ES1XDBSIM
+	/// 00041b80</c>; docs/es1/simulation/hdd-comm-boxes.md#the-expansions-names); the pilot channel's table for the slot,
 	/// <see cref="Messages.Es1MessagePort.SystemMessagesIndex"/> with the voice bank of <i>p</i>
 	/// (<see cref="Es1Cockpit.PilotVoiceBankOf"/>); the 27 entries of <c>ofs\pilot&lt;p&gt;</c>, each an index <i>k</i>
 	/// and the pair for <see cref="Offsets"/>[<i>k</i>]; the bank <c>dba\pilot&lt;p&gt;</c> with <see cref="FullBank"/>
@@ -161,7 +162,7 @@ public sealed class Es1HddCommBox {
 	///
 	/// <para>A missing <c>ofs\</c> file leaves the pairs at (0, 0) and a missing bank leaves none, as a missing
 	/// <c>dba\pbuttons</c> blits nothing, where retail asserts on each; an entry's index outside the 30 pairs, which
-	/// retail writes past them, is not taken, an engine guard. A portrait past the names' first group gives no name,
+	/// retail writes past them, is not taken, an engine guard. An entry past the names' first group gives no name,
 	/// where retail's walk goes on into the next group's header (docs/es1/simulation/cockpit-messages.md#the-string-files).</para>
 	/// </summary>
 	/// <param name="pilot">The pilot.</param>
@@ -170,7 +171,8 @@ public sealed class Es1HddCommBox {
 		short portrait = (short)Es1Cockpit.PilotPortraitOf(pilot);
 		Portrait = portrait;
 		var names = Display.PilotNames?.Group(0);
-		Name = names != null && portrait >= 0 && portrait < names.Count ? names[portrait].Text : null;
+		int nameEntry = cockpit.Globals.Build.IsExpansion ? pilot : portrait;
+		Name = names != null && nameEntry >= 0 && nameEntry < names.Count ? names[nameEntry].Text : null;
 		cockpit.PilotChannel.SystemMessagesIndex((byte)Es1Cockpit.PilotVoiceBankOf(portrait), (sbyte)Slot);
 
 		string file = "PILOT" + portrait;
@@ -428,10 +430,10 @@ public sealed class Es1HddCommBox {
 		var channel = cockpit.PilotChannel;
 		short frame;
 		if (PreviousState == State) {
-			frame = SpeechSlot?.Frame ?? -1;
+			frame = SpeechSlot is { } playing ? FrameOf(playing) : (short)-1;
 		} else {
 			channel.Ready = true;
-			frame = SpeechSlot is { } slot && cockpit.Globals.VoiceLines.Start(slot) ? slot.Frame : (short)-1;
+			frame = SpeechSlot is { } slot && cockpit.Globals.VoiceLines.Start(slot) ? FrameOf(slot) : (short)-1;
 			if (MessageId == ScreamMessage) {
 				Deadline = now + ScreamFirstCounts;
 			}
@@ -461,6 +463,11 @@ public sealed class Es1HddCommBox {
 			PaintPilotFrame(frame);
 		}
 	}
+
+	/// <summary>The slot's frame, on an expansion install <see cref="Es1SpeechSlot.ShownFrame"/>, so the face stays up until the recording ends.</summary>
+	/// <param name="slot">The speech slot.</param>
+	private short FrameOf(Es1SpeechSlot slot) =>
+		Display.Cockpit.Globals.Build.IsExpansion ? slot.ShownFrame() : slot.Frame;
 
 	/// <summary>A frame of the bank at an offset pair in a clip, or nothing past either.</summary>
 	/// <param name="clip">The clip to blit in.</param>

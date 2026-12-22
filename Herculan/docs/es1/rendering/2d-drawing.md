@@ -30,6 +30,8 @@ Because *f_x* keeps its new value, a row cut at its left, *L* + *l* not 0, start
 | `Raster_DrawEllipse`, `Raster_FillSpanList` | `000831f4`, `0008f68c` | the scratch list `00098de5` points to |
 | `Bitmap_BlitScaled`, `Bitmap_BlitScaledClipDispatch` | `00067178`, `00076884` | none; `VGA_8`'s slot 29 differs, below |
 
+The expansion's simulator draws its command screen's rings with a `Raster_DrawEllipse` (`ES1XDBSIM 00064950`) that has no bound to the display's rows: its span lists hold every row from −*b* to *b* − 1 of the centre, as ES2's do.
+
 **The simulator's scaled blit leaves palette index 0 unwritten, as the shell's does, so a scaled bitmap's 0 bytes are transparent, but it steps through the bitmap differently.** `VGA8_BlitBitmapScaled` (`ES1DBSIM 0008c744`), `VGA_8`'s slot 29, C convention, with its row block `VGA8_BlitScaledRow` (`0008c8d0`) and `VGA8_ScaleStepSetup` (`0008cb75`), clips as [the shell's](#ellipses-outlines-and-scaled-bitmaps) does (its step 1) and draws each row in the same pieces, regions and plane order (its step 4), testing each byte and writing only the non-zero ones whatever the header's flags. Against the shell's:
 
 - **The steps.** *sx* = columns · 65536 / *w*, truncated toward zero, then 1 added away from zero, the columns negated with flag 2; *sy* the same of the rows over *h*, negated with flag 1; a size of 0 gives a step of 0.

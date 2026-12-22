@@ -91,7 +91,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Structure_GatherWalkCandidates",
-      "description": "(radius, point), callee-cleaned: ES1DBSIM's Structure_GatherWalkCandidates (0000375c) with the type's collision flag at +0x4a for +0x3a: walks 000b61ec from its last node back with FUN_0006b488, gathers each structure whose type (+0x188) has +0x4a 0 into a stack array, and answers FUN_00022e20(count, array, radius, point). es2_xref finds two calls, from Mech_CollisionTest (00016080) and Deployment_PickPointNearPlayer (0001f068).",
+      "description": "(radius, point), callee-cleaned: ES1DBSIM's Structure_GatherWalkCandidates (0000375c) with the type's collision flag at +0x4a for +0x3a: walks g_BasePool (000b61ec) from its last node back with Pool_Prev, gathers each structure whose type (+0x188) has +0x4a 0 into a stack array, and answers FUN_00022e20(count, array, radius, point). es2_xref finds two calls, from Mech_CollisionTest (00016080) and Deployment_PickPointNearPlayer (0001f068).",
       "source": "ES1XDBSIM decompile at 00003d10; es2_naming.py diff against ES1DBSIM 0000375c",
       "verified": {
         "bytes": "00003d10+129",
@@ -346,7 +346,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Meteor_Render",
-      "description": "(pod): ES2's Meteor_Render (DBSIM 00409cd0). While the landed flag +0x45 is clear, FUN_00001854(pod) and slot +0x20 of the shape instance +0x2e; once landed, FUN_00062b98 with the pod's transform (Context_GetTransform(pod +6)) and slot +0x20 of the opening instance +0x3b.",
+      "description": "(pod): ES2's Meteor_Render (DBSIM 00409cd0). While the landed flag +0x45 is clear, FUN_00001854(pod) and slot +0x20 of the shape instance +0x2e; once landed, Raster_SetModelTransform with the pod's transform (Context_GetTransform(pod +6)) and slot +0x20 of the opening instance +0x3b.",
       "source": "Herculan/docs/es1/simulation/mission-groups.md#the-expansions-arrivals; ES1XDBSIM decompile at 00007c8c",
       "verified": {
         "bytes": "00007c8c+67",
@@ -1635,6 +1635,21 @@
       "verified": {
         "bytes": "00017abc+786",
         "sha1": "6f3a3c997db0",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00017dd0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_SquadOrderLineIndex",
+      "description": "(machine), callee-cleaned: the int16 +0x24 of the behaviour descriptor at +0x47; when the machine is neither immobilised (+0x9e) nor destroyed (+0x93), that is not 5 and the descriptor's +9 is 0, the standing order +0x1d2 overrides it: 1 gives 1, 2 gives 2, 3 or 6 gives 4. The code of ES1DBSIM's Mech_SquadOrderLineIndex (00015d70), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/mech.md#small-functions; ES1DBSIM decompile at 00015d70",
+      "verified": {
+        "bytes": "00017dd0+140",
+        "sha1": "b29837e47c20",
         "scope": "body",
         "via": "decompile"
       }
@@ -3263,6 +3278,21 @@
       }
     },
     {
+      "address": "0002b384",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Palette_SetRampsToRange",
+      "description": "(range, count, first) in stack order, callee-cleaned: ES2's Palette_SetRampsToRange (DBSIM 00430518): for count records of the array at g_ShadeRamps (000998b4) from first, writes range's consecutive indices start .. start + length - 1 into the record's entries and its length, the range read without advancing; then Raster_SetColourRamps (00070d9c)(first, count, records, 0). The code of ES1DBSIM's Palette_SetRampsToRange (00028044), relocated operands aside.",
+      "source": "Herculan/docs/es1/rendering/polygon-shading.md#the-distance-bands",
+      "verified": {
+        "bytes": "0002b384+159",
+        "sha1": "c8baefc08221",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0002b50c",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -3628,7 +3658,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Gau_PilotRosterWidget",
-      "description": "(cockpit, record): ES1DBSIM's Gau_PilotRosterWidget (0002ce60), first calling Gau_HddBlockNoOp (00042edc)(record + 0x4bc); the Heads-Down Display's constructor is 000403ec.",
+      "description": "(cockpit, record): ES1DBSIM's Gau_PilotRosterWidget (0002ce60), first calling Gau_HddBlockNoOp (00042edc)(record + 0x4bc); the Heads-Down Display's constructor is HddDisplay_Ctor (000403ec).",
       "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
       "verified": {
         "bytes": "00030458+62",
@@ -3698,6 +3728,36 @@
       }
     },
     {
+      "address": "00030c24",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Squad_IndexOf",
+      "description": "(object), callee-cleaned: the index 0-2 of object in g_SquadmateMachines (000c4762), or -1 for a null object or one absent from it. The code of ES1DBSIM's Squad_IndexOf (0002d5dc), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/cockpit-panel.md#squadmate-and-pilot-helpers",
+      "verified": {
+        "bytes": "00030c24+53",
+        "sha1": "968699c8e3e0",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00030c5c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CockpitView_GetSquadMessagePort",
+      "description": "Returns the dword at CockpitViewInstance (0009999c) + 0x203, the message port the cockpit view's constructor builds from the .GAU's rect at offset 0x684 (1668), the offset ES2's Gau_BuildCockpitWidgets reads its pilot and squad port from; the port from 0x694 goes to +0x207. The code of ES1DBSIM's CockpitView_GetSquadMessagePort (0002d614), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 00030c5c",
+      "verified": {
+        "bytes": "00030c5c+15",
+        "sha1": "f4a01b0e862e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00030c6c",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -3763,11 +3823,56 @@
       "type": "function",
       "confidence": "high",
       "name": "Hud_WorldUnitsToMetres",
-      "description": "(units), frameless, callee-cleaned (RET 4): (units / 1000) * 6, the IDIV truncating. es2_xref finds three calls, from Hud_UpdateWaypointIndicator (00038134) and twice from the scanner's paint at 00038fb4. The code of ES1DBSIM's Hud_WorldUnitsToMetres (0002e2a0), relocated operands aside.",
+      "description": "(units), frameless, callee-cleaned (RET 4): (units / 1000) * 6, the IDIV truncating. es2_xref finds three calls, from Hud_UpdateWaypointIndicator (00038134) and twice from the scanner's paint at MfdRadarScreen_Paint (00038fb4). The code of ES1DBSIM's Hud_WorldUnitsToMetres (0002e2a0), relocated operands aside.",
       "source": "Herculan/docs/es1/simulation/cockpit-panel.md#squadmate-and-pilot-helpers",
       "verified": {
         "bytes": "0003197c+20",
         "sha1": "5c6614fce72e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00031990",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Pilot_PortraitOf",
+      "description": "(pilot), frameless, callee-cleaned (RET 4): pilot / 3, the IDIV truncating. The code of ES1DBSIM's Pilot_PortraitOf (0002e2b4), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/cockpit-panel.md#squadmate-and-pilot-helpers",
+      "verified": {
+        "bytes": "00031990+15",
+        "sha1": "1670b4df228a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000319a0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Pilot_VoiceBankOf",
+      "description": "(portrait), callee-cleaned (RET 4): portrait / 4 + 1, the IDIV truncating, with 3 made 4. The code of ES1DBSIM's Pilot_VoiceBankOf (0002e2c4), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/cockpit-panel.md#squadmate-and-pilot-helpers",
+      "verified": {
+        "bytes": "000319a0+32",
+        "sha1": "67b1a6af2d75",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000319c0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HudColorTable_Get",
+      "description": "(i), frameless, callee-cleaned (RET 4): the int16 entry i of SquadSlotColors (00099994), sign-extended. The code of ES1DBSIM's HudColorTable_Get (0002e2e4), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/cockpit-panel.md#squadmate-and-pilot-helpers",
+      "verified": {
+        "bytes": "000319c0+16",
+        "sha1": "7f99e290690e",
         "scope": "body",
         "via": "decompile"
       }
@@ -3908,6 +4013,21 @@
       }
     },
     {
+      "address": "00034a4c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Label_CtorWithAltFont",
+      "description": "(label, font) in stack order, callee-cleaned: allocates 0x24 bytes with Mem_New when label is null (returning null when that fails), runs Label_Ctor(label, font) and stores font again at +0x20, the hotkey font Label_SetTextWithHotkey draws its one character in. ES2's Label_CtorWithAltFont (DBSIM 00438a70), whose label has the hotkey font at +0x21. The code of ES1DBSIM's Label_CtorWithAltFont (00031250), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/cockpit-widgets.md#labels",
+      "verified": {
+        "bytes": "00034a4c+46",
+        "sha1": "cf7692c93b57",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00034a7c",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -3958,7 +4078,7 @@
       "type": "function",
       "confidence": "high",
       "name": "PanelGauge_TickDropout",
-      "description": "(gauge): ES1DBSIM's PanelGauge_TickDropout (00031400) with both condition tests one or three lower: condition 0 sets dark and returns where the base game's tests 3, and after a burst the state is dark for condition 1 or more where the base game's needs 2. es2_naming.py callers finds three calls, at 000388c4, 0003e394 and 00040ebc, each after storing Player_DependentCondition (00031a10)(4) at +0x68 and only when that is not 0, so every condition ticked is dark between bursts.",
+      "description": "(gauge): ES1DBSIM's PanelGauge_TickDropout (00031400) with both condition tests one or three lower: condition 0 sets dark and returns where the base game's tests 3, and after a burst the state is dark for condition 1 or more where the base game's needs 2. es2_naming.py callers finds three calls, at 000388c4, 0003e394 and HddDisplay_Update (00040ebc), each after storing Player_DependentCondition (00031a10)(4) at +0x68 and only when that is not 0, so every condition ticked is dark between bursts.",
       "source": "ES1XDBSIM decompile against ES1DBSIM's",
       "verified": {
         "bytes": "00034c90+158",
@@ -4182,6 +4302,21 @@
       "verified": {
         "bytes": "00038bf8+15",
         "sha1": "f250f2c0f6a5",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00038fb4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "MfdRadarScreen_Paint",
+      "description": "(screen): ES1DBSIM's MfdRadarScreen_Paint (000355a4) with one change in the plot: a contact inside the range has its offset (dx, dy) from the machine turned by Math_Rotate2DPoint (0006b89c)(offset, *Raster_ViewTransformPtr (000c5712), out), the leading 2x2 of the installed view transform, and its pixel is out.x / +0x24 + +0x18, -out.y / +0x24 + +0x1c, each division truncated, where the base game's takes an arcsine and the view object's heading. The distance stays positive. It still calls View_GetActiveObject (0005f404) first, and does not use the answer.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00038fb4+1443",
+        "sha1": "f1aad5e79a39",
         "scope": "body",
         "via": "decompile"
       }
@@ -5276,6 +5411,501 @@
       }
     },
     {
+      "address": "000403bc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HDDisplay_Ctor",
+      "description": "(screen, a, b) in stack order, callee-cleaned: the Heads-Down Display pages' base: stores b at +0, a at +4 and HDDisplayVtable (0009b4e2) at +0xc. es2_xref finds calls from HddCommandScreen_Ctor (00042fc4) and HddDamageScreen_Ctor (0004669c), the command screen's and the damage screen's constructors. The code of ES1DBSIM's HDDisplay_Ctor (0003c228), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/heads-down-display.md#the-display-object--hdddisplay_ctor-0003c258; ES1DBSIM decompile at 0003c228",
+      "verified": {
+        "bytes": "000403bc+32",
+        "sha1": "4b38bb20f3e5",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000403ec",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddDisplay_Ctor",
+      "description": "(display, cockpit, block) in stack order, callee-cleaned: the Heads-Down Display, 0x51f bytes, from the .GAU block at 1212. PanelGauge_Ctor (00034ba8); the three comm-box gauges at +0xf6 (0x14a bytes, CommBox_ElementCtor (00040c4c)); HDDGaugeVtable (0009b502) at +0x76; the clip context CommBox_ClipContext (000b8d18) from GLViewport_Ctor; dba\\static into HddStaticBank (0009b4b4) the first time; the screen rect +0x8a, damage column +0x9a, order column +0xaa from int32 4-7, 12-15, 8-11 plus the origin int32 0-1; +0xd2 = -1; the pages HddCommandScreen_Ctor (00042fc4)(0, display, order column, screen) at +0xca and HddDamageScreen_Ctor (0004669c)(0, display, damage column, screen) at +0xce; the fifteen buttons HddButton_Ctor (00042b4c)(0, i, display, int32 0x14+4i.. plus origin) at +0x14 + 4i with dba\\pbuttons frames (22-25, the arrows from int32 0x5c with Widget_SetHitShape (00047d10)(button, 1) when that is 0x23, 51-54), each registered with Widget_RegisterClickable on the cockpit's root; XMIT's, CANCEL's and the title's (+0x4d8, on button 9's rect) labels in cpred, centered, fill 0x3f; +0x64 = 15; the title indicator +0xba from int32 16-19; each gauge's marker rect +0x2d from int32 0x50+4i and name +0x137 = 0; +0x4e8 = +0x4d4 = -1; HddDisplay_SetPage(display, 0); CommBox_OnMessageBegin and CommBox_OnMessageEnd added to CockpitView_GetSquadMessagePort's port; HddDisplayInstance (0009b4b0) = display; +0x4e5 = 0xff; the highlight mode +0x4e6 from int32 0x5e; str\\pilots into HddPilotNameTable (0009b4b8) the first time; the five subjects and names (YOU, three empty, TARGET), +0x4dc = 1, +0x51b = NO TARGET SELECTED. The code of ES1DBSIM's HddDisplay_Ctor (0003c258), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/heads-down-display.md#the-display-object--hdddisplay_ctor-0003c258; ES1DBSIM decompile at 0003c258",
+      "verified": {
+        "bytes": "000403ec+2144",
+        "sha1": "db9c65d2b346",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00040c4c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CommBox_ElementCtor",
+      "description": "(gauge) callee-cleaned: one comm-box gauge's element constructor for __vec_ctor: allocates 0x14a bytes when given none, returning 0 when that fails, runs the inlined rect constructors of +0x1d and +0x2d and __vec_ctor over the 30 eight-byte offset pairs at +0x3d with Point_DefaultCtorHddCopy (00040d08) by its padding. The code of ES1DBSIM's CommBox_ElementCtor (0003cab8), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-comm-boxes.md#the-gauge; ES1DBSIM decompile at 0003cab8",
+      "verified": {
+        "bytes": "00040c4c+185",
+        "sha1": "da20e8efeb47",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00040d08",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Point_DefaultCtorHddCopy",
+      "description": "(p) callee-cleaned: allocates 8 bytes when p is null and returns p; the element constructor of a comm-box gauge's offset pairs, which CommBox_ElementCtor (00040c4c) passes by its padding 00040d05. The code of Point_DefaultCtorGunsightCopy (00037e84). The code of ES1DBSIM's Point_DefaultCtorHddCopy (0003cb74), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-comm-boxes.md#the-gauge; ES1DBSIM decompile at 0003cb74",
+      "verified": {
+        "bytes": "00040d08+27",
+        "sha1": "5eef8ff108b4",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00040d24",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddDisplay_Repaint",
+      "description": "(display): ES1DBSIM's HddDisplay_Repaint (0003cb90) but for the comm boxes' video rect: each gauge's +0x1d takes its button's whole rect, and only the fill of a box with no name (0x3f) is inset by one pixel a side, where the base game's insets the video rect itself.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00040d24+406",
+        "sha1": "13cf6a66bcdd",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00040ebc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddDisplay_Update",
+      "description": "(display) callee-cleaned, slot +0xc (per frame) of HDDGaugeVtable: the cockpit's selection +0x20c as subject slot 4 (+0x501), with +0x51b NO TARGET SELECTED when null and NO INFO AVAILABLE (and the subject null) for a class +0x162 other than 0; on a change, the subject +0x4e1 when the selector is 4, HddDisplay_LastTarget (0009b550) and page 1's update flag +0xd9; HddDisplay_HandleWidgetPress; comms-out latches (gauge +0x147) for destroyed (+0x93) squadmates on a frame the view manager's +0x18 is set in view 4, and state 1 for every destroyed and latched box; HddDisplay_ServiceCommBoxes; outside view 4 the sensor dropout on Player_DependentCondition(4) (PanelGauge_TickDropout), a full repaint of the page when +0x74 changes, and while the screen rect is visible each button's slot +0x10, page 1's half-second refresh (+0x4ed, 0x1e counts) and the two-frame paint stages on +0x75 through the page's +4 and +8 slots, the copy of stage 1 lifting the pilot channel's line (its slots +0x14 and +0x18) while one is up, the GL display 000c58f0's draw page +0x3c set to its +0x88 first and left there. The code of ES1DBSIM's HddDisplay_Update (0003cd28), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/heads-down-display.md#drawing-it; ES1DBSIM decompile at 0003cd28",
+      "verified": {
+        "bytes": "00040ebc+1014",
+        "sha1": "bec960db707d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000412c0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddDisplay_KeyDispatch",
+      "description": "(display, code): ES1DBSIM's HddDisplay_KeyDispatch (0003d12c) on the 14 codes of HddDisplay_KeyCodes (0009b554), without the base game's three Ctrl+Alt codes that post a message id; the other cases and the current page's slot +0x14 for any other code are the base game's.",
+      "source": "ES1XDBSIM decompile at 000412c0, its cases read from the image with capstone",
+      "verified": {
+        "bytes": "000412c0+560",
+        "sha1": "556bbb4bcf9d",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "000414fc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddDisplay_OnChildClick",
+      "description": "(display, value, button) in stack order, callee-cleaned, slot +4 of HDDGaugeVtable: stores the button's index among the +0x64 buttons from +0x14 in the byte +0x4e5. The code of ES1DBSIM's HddDisplay_OnChildClick (0003d430), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/heads-down-display.md#presses; ES1DBSIM decompile at 0003d430",
+      "verified": {
+        "bytes": "000414fc+90",
+        "sha1": "5f3f93148ec9",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00041558",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddDisplay_HandleWidgetPress",
+      "description": "(display) callee-cleaned: switched on the pressed index +0x4e5, which it puts back to 0xff; returns at once at 0xff, and while the display is dark (+0x74) returns for a button above 1 leaving the index. 0/1 HddDisplay_SetPage; 2-7 on page 0 the command screen's HddMap_PanUp (00043f18), HddMap_PanDown (00043f44), HddMap_PanLeft (00043ec0), HddMap_PanRight (00043eec), HddMap_ZoomOut (00043e54), HddMap_ZoomIn (00043e8c) with page 0's update flag +0xd8 and the stage +0x75 = 2; 2/3 and 9 on page 1 the damage screen's HddDamageScreen_NextView (000469a4) or HddDamageScreen_PrevView (000469cc) with +0xd7; 4/5 on page 1 HddDisplay_PrevSubject/NextSubject into +0x4e1 and the title indicator from the subject's +0x9d, a null subject as clear (0x3b set, 0x39 clear, copied with Widget_DrawToCockpit); 10-12 (page 1 switching to 0 first, nothing on another page) HddDisplay_SelectPilot for a slot not selected whose machine is set and not destroyed (+0x93), then Cockpit_SetOffForwardCursor(2) while the command screen's +0x103 is set; 13 XMIT on page 0: HddCommandScreen_SetMessageRow (00044a08)(screen, 1, 0) with +0x104 clear, else HddCommandScreen_CommitPick (00044930), and with a pilot selected the word +0x5d into HddOrderRecord (000b86f8), HddCommandScreen_FillOrderRecord (000448e0), Squad_SendOrderToSlot(cockpit +0x10, slot, record), Cockpit_SetOffForwardCursor(0), HddCommandScreen_CancelTransmission (000449a8), HddDisplay_SelectPilot(-1); 14 CANCEL: HddCommandScreen_CancelTransmission (000449a8), Cockpit_SetOffForwardCursor(0), HddDisplay_SelectPilot(-1). The code of ES1DBSIM's HddDisplay_HandleWidgetPress (0003d48c), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/heads-down-display.md#presses; ES1DBSIM decompile at 0003d48c",
+      "verified": {
+        "bytes": "00041558+1062",
+        "sha1": "6d8996244de5",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00041980",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddDisplay_SetPage",
+      "description": "(display, page) in stack order, callee-cleaned: when the page differs from +0xd2, the old page's hide (slot +0xc of its +0xc table) unless +0xd2 is -1, +0xd2 = page, the new page's show (+0x10), and HddPageWidgetVisibility (0009b4c0) row page applied to the buttons, a 1 moving state 2 to 0 and a 0 moving state 0 to 2, each invalidated (slot +8); then, either way, the page's full-repaint flag +0xd6+page and the stage +0x75 = 2. The code of ES1DBSIM's HddDisplay_SetPage (0003d8b4), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/heads-down-display.md#pages-and-visibility; ES1DBSIM decompile at 0003d8b4",
+      "verified": {
+        "bytes": "00041980+257",
+        "sha1": "1056502dde9d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00041a84",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddDisplay_SetTitle",
+      "description": "(display) callee-cleaned: Label_SetText on the title label +0x4d8 with MAP (000c4e9c, STRINGS0 group 10) on page 0, or entry +0x74 of the damage screen (+0xce) of 000c4ea4 (group 11) on page 1; nothing on another page. The code of ES1DBSIM's HddDisplay_SetTitle (0003d9b8), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/heads-down-display.md#pages-and-visibility; ES1DBSIM decompile at 0003d9b8",
+      "verified": {
+        "bytes": "00041a84+77",
+        "sha1": "e0b2c16941b5",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00041ad4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddDisplay_SelectPilot",
+      "description": "(display, slot) in stack order, callee-cleaned: with a slot selected (+0x4d4 not -1) clears that comm box's (button 10+slot) lamp +0x3c and invalidates it when it was set; +0x4e8 = +0x4d4, +0x4d4 = slot; for a slot other than -1, sets its box's lamp and invalidates it when it was clear, and posts {0x22, g_SquadmateMachines[slot]} to CockpitView_GetSquadMessagePort's port with MessagePort_Post; last HddCommandScreen_SelectPilot (00044838)(command screen +0xca, +0x4d4). The code of ES1DBSIM's HddDisplay_SelectPilot (0003da08), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/heads-down-display.md#presses; ES1DBSIM decompile at 0003da08",
+      "verified": {
+        "bytes": "00041ad4+172",
+        "sha1": "796c6c1ab7be",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00041b80",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddGauge_LoadPilotFrames",
+      "description": "(display, pilot, slot): ES1DBSIM's HddGauge_LoadPilotFrames (0003dab4) with one change: the name at the gauge's +0x137 is the string of HddPilotNameTable (0009b4b8) reached by pilot steps of StrTable_NextString (000496c8), the pilot's own number, where the base game's takes portrait steps. The files pilot<n>, the voice bank and the portrait +0x135 are still by the portrait, pilot / 3.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00041b80+1047",
+        "sha1": "ee6bd8b798f0",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00041f98",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddGauge_ConditionIndex",
+      "description": "(display, machine) in stack order, callee-cleaned: Mech_ReadDamageReadouts (0001789c) into a stack buffer of 42 int16 (84 bytes), which it fills whole; then the mean of entries 1-19 as (0x100 - mean) * 100 >> 8, bucketed at 90, 74, 51 and 1 into 0-4. The code of ES1DBSIM's HddGauge_ConditionIndex (0003ded8), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-comm-boxes.md#the-three-paints; ES1DBSIM decompile at 0003ded8",
+      "verified": {
+        "bytes": "00041f98+133",
+        "sha1": "6c4d64caa7ae",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00042020",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddGauge_PaintIdle",
+      "description": "(display, slot): ES1DBSIM's HddGauge_PaintIdle (0003df60), the same statements, filling a stack copy of the video rect.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00042020+279",
+        "sha1": "18a26e9362f6",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00042138",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CommBox_BeginMessage",
+      "description": "(display, gauge, record) in stack order, callee-cleaned: the record's id +0 into the gauge's byte +0x12d; the suffix '_' (0009b681) + ltoa of the id, a word read unsigned, after a '0' below 10, + ltoa of the record's byte +0x16, zero-extended (MOVZX at 0004223b), after '00' below 10 and '0' below 100; SpeechLine_Load(script name, voice name) with the script 'P' (0009b67f) + the byte 'A' + the portrait +0x135 + suffix and the voice 'P' (0009b67d) + ltoa(Pilot_VoiceBankOf(portrait)) + suffix; the slot into +0x12f; returns whether it is set. The code of ES1DBSIM's CommBox_BeginMessage (0003e060), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-comm-boxes.md#starting-a-line; ES1DBSIM decompile at 0003e060",
+      "verified": {
+        "bytes": "00042138+364",
+        "sha1": "69e68c724178",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000422a4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddGauge_PaintPilotFrame",
+      "description": "(display, frame, gauge) in stack order: ES1DBSIM's HddGauge_PaintPilotFrame (0003e1cc), the same statements, filling a stack copy of the video rect.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "000422a4+400",
+        "sha1": "502d11879d51",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00042434",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddGauge_PaintScream",
+      "description": "(display, gauge) in stack order, callee-cleaned: while the screen rect +0x8a is visible: at phase +0x148 0 HddGauge_PaintPilotFrame(display, 0x1b, gauge), and once the clock 0009f87c is past the deadline +0x143 the phase 1; at phase 1 HddGauge_PaintStatic, back to 0 past the deadline; on a phase change the deadline = the clock + max(5, Math_RandomBelow(000bd6e0, 0x14)), compared unsigned; the clock is read once, after the visibility test, and both deadline tests are strict; +0x149 = the phase. The code of ES1DBSIM's HddGauge_PaintScream (0003e348), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-comm-boxes.md#the-three-paints; ES1DBSIM decompile at 0003e348",
+      "verified": {
+        "bytes": "00042434+181",
+        "sha1": "29f69a039e70",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000424ec",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddGauge_PaintStatic",
+      "description": "(display, gauge) in stack order, callee-cleaned: while the screen rect +0x8a is visible: CommBox_PushVideoClip; Bitmap_Blit with flags 0 of frame +0x12e of HddStaticBank (0009b4b4), the dword at that index of the bank's +8 array, unchecked against the bank's count, at HddStaticFramePos (000b8d1c); the frame stepped on, 5 wrapping to 0; CommBox_PopVideoClip; the name label again inside a canvas push and pop. The code of ES1DBSIM's HddGauge_PaintStatic (0003e400), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-comm-boxes.md#the-three-paints; ES1DBSIM decompile at 0003e400",
+      "verified": {
+        "bytes": "000424ec+133",
+        "sha1": "89039fe426b2",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00042574",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CommBox_OnMessageBegin",
+      "description": "(record) callee-cleaned: the pilot channel's begin callback. For a subject (+2) in a squadmate slot (Squad_IndexOf), CommBox_BeginMessage(HddDisplayInstance, that gauge, record); when it fails, the channel's ready +0x462 and cancelled +0x463 latches; when it succeeds, the deadline +0x143 = the clock + 0x14, state +0x13b = 1, Sound_Play(0x1c) unless Sound_IsPlaying(0x1c), and HddDisplay_ServiceCommBoxes while the display's screen rect is visible. The code of ES1DBSIM's CommBox_OnMessageBegin (0003e488), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-comm-boxes.md#starting-a-line; ES1DBSIM decompile at 0003e488",
+      "verified": {
+        "bytes": "00042574+178",
+        "sha1": "6114d0d77389",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00042628",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CommBox_OnMessageEnd",
+      "description": "(record) callee-cleaned: the pilot channel's end callback: for a subject (+2) in a squadmate slot (Squad_IndexOf), clears the byte +0x1c of that slot's gauge. The code of ES1DBSIM's CommBox_OnMessageEnd (0003e53c), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-comm-boxes.md#starting-a-line; ES1DBSIM decompile at 0003e53c",
+      "verified": {
+        "bytes": "00042628+55",
+        "sha1": "fc991a3e7cb1",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00042660",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddDisplay_ServiceCommBoxes",
+      "description": "(display): ES1DBSIM's HddDisplay_ServiceCommBoxes (0003e574), reading the slot's frame through Snc_ShownFrame (000546c4) where the base game's reads the slot's int16 +8.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00042660+542",
+        "sha1": "a0dd2aff09bb",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00042880",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CommBox_PushVideoClip",
+      "description": "(gauge) callee-cleaned: Cockpit_PushCanvasContext; keeps the installed render context in CommBox_SavedContext (000c50a4); sets the rect +0x210-+0x21c of CommBox_ClipContext (000b8d18) to the gauge's video rect +0x1d less that context's origin +0x220/+0x224; Raster_InstallRenderContext(CommBox_ClipContext). The code of ES1DBSIM's CommBox_PushVideoClip (0003e790), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-comm-boxes.md#the-three-paints; ES1DBSIM decompile at 0003e790",
+      "verified": {
+        "bytes": "00042880+152",
+        "sha1": "2ac89fe6ee58",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00042918",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CommBox_PopVideoClip",
+      "description": "No arguments: Cockpit_PopRenderContext. Identical after normalization to ES2's CommBox_PopVideoClip (DBSIM 0044b8f8). The code of ES1DBSIM's CommBox_PopVideoClip (0003e828), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-comm-boxes.md#the-three-paints; ES1DBSIM decompile at 0003e828",
+      "verified": {
+        "bytes": "00042918+6",
+        "sha1": "2bbbaa827fb5",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00042920",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddGauge_Name",
+      "description": "(roster, slot) in stack order, callee-cleaned (RET 8): the dword +0x137 of gauge slot, the gauges 0x14a bytes apart from 0xf6 past the pointer at HddDisplayInstance (0009b4b0); the roster argument is ignored. The code of ES1DBSIM's HddGauge_Name (0003e830), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/cockpit-panel.md#callees-of-other-modules",
+      "verified": {
+        "bytes": "00042920+36",
+        "sha1": "78836ae47bea",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000429c4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddDisplay_NextSubject",
+      "description": "(display) callee-cleaned: the int16 selector +0x519 plus 1, 5 wrapping to 0; an empty slot of +0x4f1 other than 4 is skipped by recursing; returns the slot's machine. The code of ES1DBSIM's HddDisplay_NextSubject (0003e8d4), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/heads-down-display.md#subject-stepping; ES1DBSIM decompile at 0003e8d4",
+      "verified": {
+        "bytes": "000429c4+121",
+        "sha1": "a4395fef3284",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00042a40",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddDisplay_PrevSubject",
+      "description": "(display) callee-cleaned: the int16 selector +0x519 less 1, below 0 wrapping to 4 untested; otherwise an empty slot of +0x4f1 is skipped by recursing; returns the slot's machine. The code of ES1DBSIM's HddDisplay_PrevSubject (0003e950), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/heads-down-display.md#subject-stepping; ES1DBSIM decompile at 0003e950",
+      "verified": {
+        "bytes": "00042a40+101",
+        "sha1": "b18af036dc69",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00042aa8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddDamageScreen_SetSubjectCaption",
+      "description": "(display, label) in stack order, callee-cleaned: by the selector +0x519, the label's font +0 and fill +0x1c: cpylw (ColorSchemePanels[3]) on 0x32 for 0, cpred on 0x3b for 4, cpred on HudColorTable_Get(selector - 1) otherwise; then Label_SetText with the name +0x505 + 4 * selector. es2_xref finds one call, from HddDamageScreen_Update (00046a30). The code of ES1DBSIM's HddDamageScreen_SetSubjectCaption (0003e9b8), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/heads-down-display.md#subject-stepping; ES1DBSIM decompile at 0003e9b8",
+      "verified": {
+        "bytes": "00042aa8+151",
+        "sha1": "e3a0aece647d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00042b4c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddButton_Ctor",
+      "description": "(button, index, display, rect) in stack order, callee-cleaned: allocates 0x3d bytes when given none, returning 0 when that fails; Widget_CtorRect with the button base's copy 0009b696 and the drag flag 0; the mixin's copy 0009b6be at +0x24, the display at +0x20, 0009b6d6 at +0x1c, the index at +0x28, the state +0x17 = 0; 0009b6fe and the lamp +0x3c = 0; HddButton_MixinVtable (0009b726) at +0x24 and HDDSelectGadgetVtable (0009b73e) at +0x1c. The code of ES1DBSIM's HddButton_Ctor (0003ea5c), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/heads-down-display.md#the-buttons; ES1DBSIM decompile at 0003ea5c",
+      "verified": {
+        "bytes": "00042b4c+147",
+        "sha1": "66ab9f494356",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00042c2c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddButton_Paint",
+      "description": "(button): ES1DBSIM's HddButton_Paint (0003eb3c), the same statements, filling a stack copy of each rect.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00042c2c+457",
+        "sha1": "7c35abe723dc",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00042df8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddButton_FlushDeferredPaint",
+      "description": "(button) callee-cleaned, slot +0x10 of HDDSelectGadgetVtable: while CockpitView_RectCornerVisible passes its rect, at paint counter +0x1b 2 its paint slot, at 1 the paint again for a comm box (index 10-12) and Widget_DrawToCockpit(0, rect, 0) for any other, either way the counter less 1. The code of ES1DBSIM's HddButton_FlushDeferredPaint (0003ecc8), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/heads-down-display.md#painting-a-button; ES1DBSIM decompile at 0003ecc8",
+      "verified": {
+        "bytes": "00042df8+100",
+        "sha1": "d94b61ffbef3",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00042e5c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddButton_OnClick",
+      "description": "(button, value) in stack order, callee-cleaned, slot +0xc of HDDSelectGadgetVtable: slot +4 of the owning display's (+0x20) table at its +0x76 with (display, value, button); the button's invalidate (slot +8); the mixin's (+0x24) slot +0xc, the click sound, on +0x20. It changes nothing on the button and passes the value on untested. The code of ES1DBSIM's HddButton_OnClick (0003ed2c), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/heads-down-display.md#the-buttons; ES1DBSIM decompile at 0003ed2c",
+      "verified": {
+        "bytes": "00042e5c+49",
+        "sha1": "bbed4e3a8b7c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00042e90",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HDDisplayGadget_Ctor",
+      "description": "(gadget, owner, rect) in stack order, callee-cleaned: given no object, allocates the base's 0x20 bytes for Widget_CtorRect and writes the rest through the null pointer; Widget_CtorRect with the button base's copy 0009b696 and the drag flag 0, then HDDisplayGadgetVtable (0009b7a2) at +0x1c, the owner at +0x20 and the state +0x17 = 0. es2_xref finds one call, from HddMarker_Ctor (00045f6c). The code of ES1DBSIM's HDDisplayGadget_Ctor (0003ed60), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/heads-down-display.md#the-buttons; ES1DBSIM decompile at 0003ed60",
+      "verified": {
+        "bytes": "00042e90+76",
+        "sha1": "0afa0760fbd1",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00042edc",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -5286,6 +5916,951 @@
       "verified": {
         "bytes": "00042edc+57",
         "sha1": "d0b13be80bf0",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00042fc4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddCommandScreen_Ctor",
+      "description": "(screen, display, order column, screen rect) in stack order: ES1DBSIM's HddCommandScreen_Ctor (0003ee58) with these changes: the full zoom-out scale +0x20 is computed with a shift of 8 where 7 and kept at HddMap_FullScale (000b8d2c); HddMap_ZoomStep (000b8d30) is (that - 50000) / 25, at least 5000; the camera has near plane 0x100 and focal shift 8 where 0x80 and 7; and 85 markers are built where 75.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00042fc4+1507",
+        "sha1": "6473e88200f4",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00043620",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddCommandScreen_Repaint",
+      "description": "(screen), slot +4 of HDDMapVtable: fills the screen rect (+0) with the brush {0, 0x3f}; HddCommandScreen_RefreshOrders (00044b1c)(screen); with an order armed (+0x5d), the bar rect +0x61 from the armed row label's y0 + 3 to its y1, filled 0x3b; the paint slots of the display's buttons +0x48 and +0x4c (XMIT, CANCEL); HddCommandScreen_BuildMapMarkers (00044c14)(screen) while +0x109 is clear; HddCommandScreen_DrawMap (00044f78)(screen); and Label_SetText of the message row +0x13a with +0x140 while +0x13e is non-zero and +0x144 clear. The code of ES1DBSIM's HddCommandScreen_Repaint (0003f490), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#drawing-it; ES1DBSIM decompile at 0003f490, against ES2's HddCommandScreen_Repaint",
+      "verified": {
+        "bytes": "00043620+230",
+        "sha1": "3a8cdb859d03",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00043708",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddCommandScreen_Update",
+      "description": "(screen): ES1DBSIM's HddCommandScreen_Update (0003f578) with two changes: before the blink tick, each time bit 0x10 of the clock 0009f87c comes on, HddMarker_RingPhase (0009b83c) steps on by 1 modulo 4, HddCommandScreen_RingPhaseLatch (0009b86e) holding the bit; and with the saved kind +0xa7 1 the held bytes are cleared when the saved unit +0x9d with +0xa5 set, or the current unit +0xa1 with +0xa6 set, is destroyed, where the base game's tests the saved unit for either.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00043708+1043",
+        "sha1": "8c0508146376",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00043d9c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddCommandScreen_Show",
+      "description": "(screen), slot +0x10 of HDDMapVtable: the int16 state +0x17 of the order column's region +0x35 and of the display's buttons +0x48 and +0x4c (XMIT, CANCEL), the display through HddCommandScreenInstance (0009b834)'s +4, to 0; with +0x17c set, Cockpit_SetOffForwardCursor(2). The code of ES1DBSIM's HddCommandScreen_Show (0003fbb8), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#drawing-it; ES1DBSIM decompile at 0003fbb8, against ES2's HddCommandScreen_Show",
+      "verified": {
+        "bytes": "00043d9c+89",
+        "sha1": "d60c596a634b",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00043df8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddCommandScreen_Hide",
+      "description": "(screen), slot +0xc of HDDMapVtable: the int16 state +0x17 of the order column's region +0x35 and of the display's buttons +0x48 and +0x4c to 2; with +0x17c set, Cockpit_SetOffForwardCursor(0). The code of ES1DBSIM's HddCommandScreen_Hide (0003fc14), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#drawing-it; ES1DBSIM decompile at 0003fc14, against ES2's HddCommandScreen_Hide",
+      "verified": {
+        "bytes": "00043df8+91",
+        "sha1": "f41c191b5979",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00043e54",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddMap_ZoomOut",
+      "description": "(screen): ES1DBSIM's HddMap_ZoomOut (0003fc70) with the step HddMap_ZoomStep (000b8d30) and the limit HddMap_FullScale (000b8d2c) where 50000 and 1000000.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00043e54+53",
+        "sha1": "631bec9a16ec",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00043e8c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddMap_ZoomIn",
+      "description": "(screen): ES1DBSIM's HddMap_ZoomIn (0003fca4) with the step HddMap_ZoomStep (000b8d30) where 50000; the floor is the base game's 50000.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00043e8c+52",
+        "sha1": "86264dfb26a4",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00043ec0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddMap_PanLeft",
+      "description": "(screen): when the center x +0x18 less the pan step +0x145 is at least -5000000, takes the step off the pan offset +0x114 and sets HddCommandScreen_MapDirty (0009b830); otherwise nothing. The code of ES1DBSIM's HddMap_PanLeft (0003fcd4), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#the-map; ES1DBSIM decompile at 0003fcd4, against ES2's HddMap_PanLeft",
+      "verified": {
+        "bytes": "00043ec0+43",
+        "sha1": "6633a55316bb",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00043eec",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddMap_PanRight",
+      "description": "(screen): when the center x +0x18 plus the pan step +0x145 is at most 5000000, adds the step to the pan offset +0x114 and sets HddCommandScreen_MapDirty (0009b830); otherwise nothing. The code of ES1DBSIM's HddMap_PanRight (0003fd00), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#the-map; ES1DBSIM decompile at 0003fd00, against ES2's HddMap_PanRight",
+      "verified": {
+        "bytes": "00043eec+43",
+        "sha1": "6eb95dbbe421",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00043f18",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddMap_PanUp",
+      "description": "(screen): when the center y +0x1c plus the pan step +0x145 is at most 5000000, adds the step to the pan offset +0x118 and sets HddCommandScreen_MapDirty (0009b830); otherwise nothing. The code of ES1DBSIM's HddMap_PanUp (0003fd2c), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#the-map; ES1DBSIM decompile at 0003fd2c, against ES2's HddMap_PanUp",
+      "verified": {
+        "bytes": "00043f18+43",
+        "sha1": "a9656cdfc196",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00043f44",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddMap_PanDown",
+      "description": "(screen): when the center y +0x1c less the pan step +0x145 is at least -5000000, takes the step off the pan offset +0x118 and sets HddCommandScreen_MapDirty (0009b830); otherwise nothing. The code of ES1DBSIM's HddMap_PanDown (0003fd58), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#the-map; ES1DBSIM decompile at 0003fd58, against ES2's HddMap_PanDown",
+      "verified": {
+        "bytes": "00043f44+43",
+        "sha1": "a500c25d69ea",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00043f70",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddMap_ToViewport",
+      "description": "(screen, out, in) in stack order, its arguments removed by this function: out = in plus the map viewport's corner +0x71/+0x75 and its half-extent. The code of ES1DBSIM's HddMap_ToViewport (0003fd84), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#the-map; ES1DBSIM decompile at 0003fd84, against ES2's HddMap_ToViewport",
+      "verified": {
+        "bytes": "00043f70+64",
+        "sha1": "1157d917981c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00043fb0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddMap_FromViewport",
+      "description": "(screen, out, in) in stack order, its arguments removed by this function: out = in less the map viewport's corner +0x71/+0x75 and its half-extent. The code of ES1DBSIM's HddMap_FromViewport (0003fdc4), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#the-map; ES1DBSIM decompile at 0003fdc4, against ES2's HddMap_FromViewport",
+      "verified": {
+        "bytes": "00043fb0+64",
+        "sha1": "842e50563886",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00043ff0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddCommandScreen_InstallMapContext",
+      "description": "(screen): sets the rect +0x210-+0x21c of the screen's render context +0x10 to the map viewport +0x71-+0x7d less the installed context's (000c57a2) origin +0x220/+0x224, installs it with Raster_InstallRenderContext and returns it. The code of ES1DBSIM's HddCommandScreen_InstallMapContext (0003fe04), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#the-map; ES1DBSIM decompile and disassembly at 0003fe04, against ES2's HddCommandScreen_InstallMapContext",
+      "verified": {
+        "bytes": "00043ff0+127",
+        "sha1": "a06067015481",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004406f",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddCommandScreen_BlinkTick",
+      "description": "(screen), entered at a NOP, with no frame, RET 4 with its argument unread: through HddCommandScreenInstance (0009b834), sets HddCommandScreen_MarkerRepaintPending (0009b82e) and HddCommandScreen_MapDirty (0009b830), flips HddCommandScreen_BlinkPhase (0009b82f), sets the display's (+4) +0xd8 and its +0x75 to 2, and counts +0x13e down when non-zero, setting +0x144 when it reaches 0. HddCommandScreen_Update calls it every 0x1e counts of the clock 0009f87c. The code of ES1DBSIM's HddCommandScreen_BlinkTick (0003fe83), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#drawing-it; ES1DBSIM disassembly at 0003fe83, against ES2's HddCommandScreen_BlinkTick",
+      "verified": {
+        "bytes": "0004406f+82",
+        "sha1": "0ce70bd517f0",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000440c4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddCommandScreen_QueueListClick",
+      "description": "(screen, point, region) in stack order, its arguments removed by this function: +0x14d = 1, +0x15b = CockpitMouse_DoubleClick (0009bce4), +0x14e = region, +0x152/+0x156 = the point, and the display's +0xd8 = 1 and +0x75 = 2. es2_xref finds it called from HddCommandScreen_SynthesizeListClick (00044300) and HDDListGadget_OnClick (000465c4). The code of ES1DBSIM's HddCommandScreen_QueueListClick (0003fed8), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#clicks-and-keys; ES1DBSIM decompile at 0003fed8, against ES2's HddCommandScreen_QueueListClick",
+      "verified": {
+        "bytes": "000440c4+91",
+        "sha1": "b67759325cea",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00044120",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddCommandScreen_HandleListClick",
+      "description": "(screen): for the order column region +0x35, the first row label whose rect strictly contains the point: with no pilot (+0x105 -1) HddCommandScreen_SetMessageRow (00044a08)(screen, 1, SELECT PILOT); on the armed row with +0x15b and +0x104 set, the click slot +0xc of the display's +0x48 button (XMIT) with (button, 1) unless its state is 2 or 3; on another row HddCommandScreen_SelectOrder (00044780)(screen, row + 10); after either of those two, with +0x15a set Cursor_SyncPosition to the map viewport's center in screen coordinates, and then +0x15a cleared, so a row hit with no pilot leaves +0x15a set. For the map region +0x39, the point into +0x11d/+0x121, +0x11c = 1 and the display's +0xd8 and +0x75 = 2. Then +0x14d = 0. The code of ES1DBSIM's HddCommandScreen_HandleListClick (0003ff34), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#clicks-and-keys; ES1DBSIM decompile at 0003ff34, against ES2's HddCommandScreen_HandleListClick",
+      "verified": {
+        "bytes": "00044120+477",
+        "sha1": "6058e0196d77",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00044300",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddCommandScreen_SynthesizeListClick",
+      "description": "(screen, pick, region) in stack order, its arguments removed by this function: +0x15a = 1; for the order column region +0x35, the row label pick - 10's top-left plus (1, 1); for the map region +0x39, pick 0 Cursor_GetPosition less the canvas context's +0x210/+0x214 plus its +0x220/+0x224, pick 1 the chosen unit +0x15c's +0x20 through the map camera (Raster_InstallViewProjection, Raster_SetModelTransform(0), Raster_ModelToView, Raster_PerspectiveDivide, y negated) and HddMap_ToViewport (00043f70); each to HddCommandScreen_QueueListClick (000440c4). The code of ES1DBSIM's HddCommandScreen_SynthesizeListClick (00040114), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#clicks-and-keys; ES1DBSIM decompile at 00040114, against ES2's HddCommandScreen_SynthesizeListClick",
+      "verified": {
+        "bytes": "00044300+319",
+        "sha1": "cc47db885e48",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00044440",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddCommandScreen_PickTarget",
+      "description": "(screen): ES1DBSIM's HddCommandScreen_PickTarget (00040254) with three changes: a unit is taken with no MfdDisplay_InScannerRange test, it is stored as the chosen unit +0x15c too, and order 12 takes the map cursor's point whenever no unit was taken, whatever the ready byte +0x104.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00044440+313",
+        "sha1": "deceb111d3cc",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004457c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddCommandScreen_PickPilot",
+      "description": "(screen): HddCommandScreen_HitTestMarker (000445e4) on the map click +0x11d; an object whose +0x93 is clear and that Squad_IndexOf places in a slot goes to HddDisplay_SelectPilot (00041ad4)(the display, HddCommandScreenInstance's +4, slot); then +0x11c = 0 and HddCommandScreen_MapDirty (0009b830). The code of ES1DBSIM's HddCommandScreen_PickPilot (000403a8), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#picks; ES1DBSIM decompile at 000403a8, against ES2's HddCommandScreen_PickPilot",
+      "verified": {
+        "bytes": "0004457c+104",
+        "sha1": "969c1a60d20d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000445e4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddCommandScreen_HitTestMarker",
+      "description": "(screen, point): HddCommandScreen_InstallMapContext (00043ff0); the camera +0x14's position from +0x18/+0x1c/+0x20, Raster_InstallViewProjection and Raster_SetModelTransform(0); HddMap_FromViewport (00043fb0) of the point, y negated; (x * scale >> k, y * scale >> k, scale), k the camera's +0x1a, through Transform_ApplyToPoint with g_ViewToModel into the map cursor +0x170; the render context it found installed again; the same for (x - 5, y - 5), h = the cursor's x less that point's. Returns the first object of LiveObjectList whose +0x20 and +0x24 lie strictly within h of the cursor's x and y, or 0. The code of ES1DBSIM's HddCommandScreen_HitTestMarker (00040410), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#the-map; ES1DBSIM decompile at 00040410, against ES2's HddCommandScreen_HitTestMarker",
+      "verified": {
+        "bytes": "000445e4+409",
+        "sha1": "96c2c9a7379f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00044780",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddCommandScreen_SelectOrder",
+      "description": "(screen, order): for 11-14, Cockpit_SetOffForwardCursor(2), HddCommandScreen_SetMessageRow (00044a08)(screen, 0, entry 3 of 000c500c for 11 or entry 2), +0x103 and +0x17c = 1 and +0x104 = 0; for any other order, Cockpit_SetOffForwardCursor(0), +0x103 = 0, +0x104 = 1, +0x17c = 0 and HddCommandScreen_ClearMessageRow (00044ab0)(screen). When the order differs from +0x5d: +0x81 = +0x5d, +0x5d = order, and the display's +0xd8 = 1 and +0x75 = 2. The code of ES1DBSIM's HddCommandScreen_SelectOrder (000405ac), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#orders-and-picks; ES1DBSIM decompile at 000405ac, against ES2's HddCommandScreen_SelectOrder",
+      "verified": {
+        "bytes": "00044780+183",
+        "sha1": "fc78a390db10",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00044838",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddCommandScreen_SelectPilot",
+      "description": "(screen, slot): with +0x105 set, HddCommandScreen_TogglePilotButton (00045b94)(screen, +0x105) and, with an order armed, HddCommandScreen_SelectOrder (00044780)(screen, -1), that pilot's +0xa6, +0x104, +0x17d, +0x15c and +0x103 cleared and +0x144 set; +0x105 = slot; for -1 HddCommandScreen_DisableOrders (00045be8)(screen), else HddCommandScreen_TogglePilotButton (00045b94)(screen, slot), HddCommandScreen_EnableOrders (00045bbc)(screen) and +0x17d = 1; the display's +0xd8 = 1 and +0x75 = 2. The code of ES1DBSIM's HddCommandScreen_SelectPilot (00040664), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#orders-and-picks; ES1DBSIM decompile at 00040664, against ES2's HddCommandScreen_SelectPilot",
+      "verified": {
+        "bytes": "00044838+168",
+        "sha1": "f3f49930ba24",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000448e0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddCommandScreen_FillOrderRecord",
+      "description": "(screen, record): with a pilot selected (+0x105), from its pick record: for saved kind +0xa7 1 the saved unit +0x9d into the record's +0x12, for 0 the saved point +0x85-+0x8d into +6-+0xe. The code of ES1DBSIM's HddCommandScreen_FillOrderRecord (0004070c), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#orders-and-picks; ES1DBSIM decompile at 0004070c, against ES2's HddCommandScreen_FillOrderRecord",
+      "verified": {
+        "bytes": "000448e0+80",
+        "sha1": "010f99f995fa",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00044930",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddCommandScreen_CommitPick",
+      "description": "(screen): on the selected pilot's pick record (+0x85 + +0x105 * 0x2a): with +0x103 clear, +0xa5 = 0; with it set, the current pick's point +0x91-+0x99 to +0x85-+0x8d for kind +0xab 0 or its unit +0xa1 to +0x9d for 1, +0xa6 = 0, +0xa7 = +0xab and +0xa5 = 1. Then +0x104 = 0. The code of ES1DBSIM's HddCommandScreen_CommitPick (0004075c), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#orders-and-picks; ES1DBSIM decompile at 0004075c, against ES2's HddCommandScreen_CommitPick",
+      "verified": {
+        "bytes": "00044930+120",
+        "sha1": "29ceefb7cc4b",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000449a8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddCommandScreen_CancelTransmission",
+      "description": "(screen): HddCommandScreen_SelectOrder (00044780)(screen, -1), the selected pilot's +0xa6 cleared, HddCommandScreen_SelectPilot (00044838)(screen, -1), then +0x104, +0x17d, +0x15c and +0x103 cleared and +0x144 set. The code of ES1DBSIM's HddCommandScreen_CancelTransmission (000407d4), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#orders-and-picks; ES1DBSIM decompile at 000407d4, against ES2's HddCommandScreen_CancelTransmission",
+      "verified": {
+        "bytes": "000449a8+95",
+        "sha1": "3a50dca13cca",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00044a08",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddCommandScreen_SetMessageRow",
+      "description": "(screen, flag, text) in stack order, its arguments removed by this function: given no text, an entry of 000c500c (STRINGS0 group 28): with +0x103 clear 0 SELECT PILOT with no pilot (+0x105 -1) or 1 SELECT COMMAND, with it set 3 DESIGNATE TARGET for order 11 or 2 DESIGNATE LOCATION for 12-14; HddCommandScreen_ClearMessageRow (00044ab0)(screen); +0x140 = the text; inside Cockpit_PushCanvasContext and Cockpit_PopRenderContext, Label_SetText on +0x13a and Widget_DrawToCockpit(0, its rect, 1); a flag of 1 sets +0x13e to 6. The code of ES1DBSIM's HddCommandScreen_SetMessageRow (00040834), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#orders-and-picks; ES1DBSIM decompile at 00040834, against ES2's HddCommandScreen_SetMessageRow",
+      "verified": {
+        "bytes": "00044a08+168",
+        "sha1": "04553a897d29",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00044ab0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddCommandScreen_ClearMessageRow",
+      "description": "(screen), its arguments removed by this function: inside Cockpit_PushCanvasContext and Cockpit_PopRenderContext, fills the message row's rect (the label +0x13a's +4) with the brush {0, 0x3f} through the canvas context's +0x22c and Raster_FillRect, copies it with Widget_DrawToCockpit(0, rect, 1) and clears +0x144. The code of ES1DBSIM's HddCommandScreen_ClearMessageRow (000408dc), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#the-order-list; ES1DBSIM decompile at 000408dc",
+      "verified": {
+        "bytes": "00044ab0+108",
+        "sha1": "ccb55a158b7f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00044b1c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddCommandScreen_RefreshOrders",
+      "description": "(screen), its arguments removed by this function: for each of the eight order rows (labels from +0x3d), the font +0 and hotkey font +0x20: ColorSchemePanels (000999c0)[0] for both when the order's availability byte (+0x131 + row) is clear or the display (HddCommandScreenInstance +4) is dark (+0x74); else [3] cpylw for the armed order (+0x5d = row + 10) and [1] cpgreen for another, each with hotkey font [2] cpred; then Label_SetTextWithHotkey(label, the order's SquadOrderAttributes byte, its SquadOrderStrings text). Clears +0x139. Draws nothing. The code of ES1DBSIM's HddCommandScreen_RefreshOrders (00040948), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#the-order-list; ES1DBSIM decompile at 00040948",
+      "verified": {
+        "bytes": "00044b1c+247",
+        "sha1": "559804e8984a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00044c14",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddCommandScreen_BuildMapMarkers",
+      "description": "(screen): calls HddCommandScreen_AddObjectMarker (00044dd8)(screen, object) for each object of g_BasePool (000b61ec), then g_MechPool (000b6b7c), then g_FlyerPool (000b6d5c), each walked from 0 with Pool_Prev (0006b488); then builds the route's markers as ES1DBSIM's HddCommandScreen_BuildMapMarkers (00040a40) does, which builds them first and walks LiveObjectList; then sets +0x109 and frees the markers from the count to 84.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00044c14+451",
+        "sha1": "fb7d5f1bb0db",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00044dd8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddCommandScreen_AddObjectMarker",
+      "description": "(screen, object) in stack order, callee-cleaned: the marker ES1DBSIM's HddCommandScreen_BuildMapMarkers (00040a40) builds inline for one object, with structure type 10 taking the icons of types 5, 6 and 8, and the color +0x51 1 on side 0 and, on another side, 7 for those four types and 0x35 for any other.",
+      "source": "ES1XDBSIM disassembly at 00044dd8",
+      "verified": {
+        "bytes": "00044dd8+416",
+        "sha1": "dfd578725a5d",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00044f78",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddCommandScreen_DrawMap",
+      "description": "(screen): ES1DBSIM's HddCommandScreen_DrawMap (00040d4c) with three changes: the grid's span is projected from (3200000, 3200000, 0) where 800000; the link line to a current unit on side 1 is drawn to its position only while its +0x8f is set, else to +0x164 with height 0 while +0xa1 is clear, else not at all; and the chosen unit's frame runs from the center of its marker's rect less the drawn half-size +0x4a less 2 to the center plus it plus 1.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00044f78+3097",
+        "sha1": "2490bbd21073",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00045b94",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddCommandScreen_TogglePilotButton",
+      "description": "(screen, slot), its arguments removed by this function: flips the byte +0x36 of the marker at (+0x31)[slot] and calls the marker's slot +8 (HddMarker_Invalidate). The code of ES1DBSIM's HddCommandScreen_TogglePilotButton (00041884), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#orders-and-picks; ES1DBSIM decompile at 00041884",
+      "verified": {
+        "bytes": "00045b94+39",
+        "sha1": "94b7df564295",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00045bbc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddCommandScreen_EnableOrders",
+      "description": "(screen), its arguments removed by this function: sets the eight availability bytes +0x131 to 1 and +0x139 to 1. The code of ES1DBSIM's HddCommandScreen_EnableOrders (000418ac), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#orders-and-picks; ES1DBSIM decompile at 000418ac",
+      "verified": {
+        "bytes": "00045bbc+42",
+        "sha1": "0cab69a5ced5",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00045be8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddCommandScreen_DisableOrders",
+      "description": "(screen), its arguments removed by this function: sets the eight availability bytes +0x131 to 0 and +0x139 to 1. The code of ES1DBSIM's HddCommandScreen_DisableOrders (000418d8), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#orders-and-picks; ES1DBSIM decompile at 000418d8",
+      "verified": {
+        "bytes": "00045be8+42",
+        "sha1": "ee0aa75247ae",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00045c14",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddCommandScreen_NextOrder",
+      "description": "(screen), its arguments removed by this function: with an order armed (+0x5d not -1), HddCommandScreen_SelectOrder(screen, the next order, 17 wrapping to 10) and the display's (HddCommandScreenInstance +4) page 0 update flag +0xd8 = 1 and stage +0x75 = 2. The code of ES1DBSIM's HddCommandScreen_NextOrder (00041904), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#orders-and-picks; ES1DBSIM decompile at 00041904",
+      "verified": {
+        "bytes": "00045c14+70",
+        "sha1": "acf5450ef4c2",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00045c5c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddCommandScreen_PreviousOrder",
+      "description": "(screen), its arguments removed by this function: with an order armed (+0x5d not -1), HddCommandScreen_SelectOrder(screen, the previous order, 10 wrapping to 17) and the display's (HddCommandScreenInstance +4) page 0 update flag +0xd8 = 1 and stage +0x75 = 2. The code of ES1DBSIM's HddCommandScreen_PreviousOrder (0004194c), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#orders-and-picks; ES1DBSIM decompile at 0004194c",
+      "verified": {
+        "bytes": "00045c5c+72",
+        "sha1": "db3c15da330e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00045ca4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddMap_RecomputePanStep",
+      "description": "(screen): the pan step +0x145 = (((+0x20 - 50000) >> 8) * 95000 / (HddMap_FullScale (000b8d2c) - 50000)) * 256 + 5000, the IDIV truncating. It has the role of ES1DBSIM's HddMap_RecomputePanStep (00041994).",
+      "source": "ES1XDBSIM disassembly at 00045ca4",
+      "verified": {
+        "bytes": "00045ca4+65",
+        "sha1": "427d12f0aba1",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00045ce8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddCommandScreen_CycleHostileUnit",
+      "description": "(screen), its arguments removed by this function: calls HddCommandScreen_CycleUnit (00045d10)(screen, 1) by its padding entry 00045d0d and returns its answer. The code of ES1DBSIM's HddCommandScreen_CycleHostileUnit (000419cc), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#tabs-step; ES1DBSIM decompile at 000419cc",
+      "verified": {
+        "bytes": "00045ce8+17",
+        "sha1": "29e2eb17525f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00045cfc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddCommandScreen_CycleFriendlyUnit",
+      "description": "(screen), its arguments removed by this function: calls HddCommandScreen_CycleUnit (00045d10)(screen, 0) by its padding entry 00045d0d and returns its answer. The code of ES1DBSIM's HddCommandScreen_CycleFriendlyUnit (000419e0), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#tabs-step; ES1DBSIM decompile at 000419e0",
+      "verified": {
+        "bytes": "00045cfc+17",
+        "sha1": "569fd11bb82d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00045d10",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddCommandScreen_CycleUnit",
+      "description": "(screen, side), its arguments removed by this function: walks LiveObjectList, starting after the chosen unit +0x15c when it is set and its group's (+0x3f) side byte +0x14 is the side, else at the list's head, wrapping, and returns the first object HddCommandScreen_IsEligibleUnit (00045e38)(screen, side, object) passes, or 0 after a full lap. It writes nothing. The code of ES1DBSIM's HddCommandScreen_CycleUnit (000419f4), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#tabs-step; ES1DBSIM decompile at 000419f4",
+      "verified": {
+        "bytes": "00045d10+293",
+        "sha1": "b6139393c582",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00045e38",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddCommandScreen_IsEligibleUnit",
+      "description": "(screen, side, object) in stack order, its arguments removed by this function: 1 when the object's group's (+0x3f) side byte +0x14, sign-extended, equals the int16 side, its destroyed byte +0x93 is clear, HddCommandScreen_IsOnMap (00045ed4) (called through its padding entry 00045ed1)(screen, the object's position +0x20) answers a non-zero AL, its byte +0x92 is set, and, for a side other than 0, Ai_KnowsObject (0000f1c8)(the cockpit's machine CockpitViewInstance +0x1ff, object) answers non-zero; otherwise 0. It reads the flag bytes through the object + 0x8c (+0x93 at +7, +0x92 at +6). The code of ES1DBSIM's HddCommandScreen_IsEligibleUnit (00041b1c), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/sim-object-base.md#the-live-object-list; ES1DBSIM decompile and disassembly of 00041b1c; es2_naming.py diff against DBSIM 0044f014 (0.93)",
+      "verified": {
+        "bytes": "00045e38+153",
+        "sha1": "924078a28a23",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00045ed4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddCommandScreen_IsOnMap",
+      "description": "(screen, point), its arguments removed by this function: sets the camera +0x14's position (+0, +4, +8) to +0x18, +0x1c and +0x20, Raster_InstallViewProjection(camera) and Raster_SetModelTransform(0), projects the point with Raster_ModelToView and Raster_PerspectiveDivide, y negated, through HddMap_ToViewport, and returns 1 when it lies in the map viewport +0x71-+0x7d, edges included, else 0. The code of ES1DBSIM's HddCommandScreen_IsOnMap (00041bb8), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#tabs-step; ES1DBSIM decompile at 00041bb8",
+      "verified": {
+        "bytes": "00045ed4+150",
+        "sha1": "bb1873aa442c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00045f6c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddMarker_Ctor",
+      "description": "(marker, screen, rect), its arguments removed by this function: allocates 0x5b bytes with Mem_New when given none, returning 0 when that fails; HDDisplayGadget_Ctor (00042e90)(marker, screen, rect); the inlined constructors of the points +0x26, +0x2e and +0x3c; HddMarkerVtable (0009b942) at +0x1c; when HddMarker_Icons (0009b838) is 0, loads it with ClassItem_LoadFromFile(ResourcePath_BuildFolderName(dba (0009f7b0), icons (0009b966))); clears +0x36; returns the marker. The code of ES1DBSIM's HddMarker_Ctor (00041c50), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#the-markers; ES1DBSIM decompile and disassembly at 00041c50",
+      "verified": {
+        "bytes": "00045f6c+159",
+        "sha1": "b46dd9e59b64",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00046020",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddMarker_Paint",
+      "description": "(marker): ES1DBSIM's HddMarker_Paint (00041d04) with these changes: a HERC's or flyer's point moves by HddMarker_OctantNudgeX (0009b840) on x and HddMarker_OctantNudgeY (0009b848) on y; a distance +0x53 of 0 is made 1; a ranged marker whose apparent size a is below the icon's rows is a rect, a >> 1 either side of the point plus the half-size, filled 0x1d and then framed in the color +0x51, where the base game's scales the icon; the drawn half-size +0x4a of a whole icon is +0x4d >> 1; and last, for a class-1 object whose +0x90 is set and +0x93 clear while HddMarker_RingPhase (0009b83c), n, is above 0, Raster_DrawEllipse (00064950) under the brush {4, +0x51} of radius (n + 1) * s + h round that center, h the drawn half-size and s its double / 3, a 0 s taken as 1 with the radius one less.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00046020+937",
+        "sha1": "09f69ec559ff",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00046448",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddMarker_Invalidate",
+      "description": "(marker), its arguments removed by this function: slot +8 of HddMarkerVtable (0009b942), by its padding. The paint counter +0x1b = 2, and the display's (HddCommandScreenInstance +4) page 0 update flag +0xd8 = 1 and stage +0x75 = 2. The code of ES1DBSIM's HddMarker_Invalidate (00041f10), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#the-markers; ES1DBSIM decompile at 00041f10",
+      "verified": {
+        "bytes": "00046448+38",
+        "sha1": "9f6c92de3445",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00046470",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddMarker_FlushDeferredPaint",
+      "description": "(marker), its arguments removed by this function: slot +0x10 of HddMarkerVtable (0009b942), by its padding. While CockpitView_RectCornerVisible(marker) answers non-zero and +0x1b is 2: +0x37 = 1, the paint slot +4, +0x37 = 0, Widget_DrawToCockpit(0, marker, 1), +0x1b = 0. The code of ES1DBSIM's HddMarker_FlushDeferredPaint (00041f38), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#the-markers; ES1DBSIM decompile at 00041f38",
+      "verified": {
+        "bytes": "00046470+64",
+        "sha1": "63a4258f7bda",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000464b0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddMarker_OnClick",
+      "description": "(marker, flags), its arguments removed by this function: slot +0xc of HddMarkerVtable (0009b942). With bit 0 of flags set, clears +0x37. The code of ES1DBSIM's HddMarker_OnClick (00041f78), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#the-markers; ES1DBSIM decompile at 00041f78",
+      "verified": {
+        "bytes": "000464b0+22",
+        "sha1": "463b71ecb361",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000464c8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Widget_PaintUnlessByte37",
+      "description": "(widget), its arguments removed by this function: calls the paint slot +4 of the vtable at +0x1c unless the byte +0x37 is set. es2_xref finds one call, from HddCommandScreen_Update (00043708), on the marker at the selected squadmate's slot. The code of ES1DBSIM's Widget_PaintUnlessByte37 (00041f90), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#the-markers; ES1DBSIM decompile at 00041f90",
+      "verified": {
+        "bytes": "000464c8+27",
+        "sha1": "896f2d3ca167",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000464e4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddMarker_SetSize",
+      "description": "(marker, size), its arguments removed by this function: x1 +8 and y1 +0xc = size, the half-size +0x26 and +0x2a = size >> 1. The code of ES1DBSIM's HddMarker_SetSize (00041fac), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#the-markers; ES1DBSIM decompile at 00041fac",
+      "verified": {
+        "bytes": "000464e4+31",
+        "sha1": "50ad8a89bf00",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00046504",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HDDListGadget_Ctor",
+      "description": "(gadget, screen, rect), its arguments removed by this function (RET 0xc): allocates 0x2c bytes with Mem_New when given none, returning 0 when that fails; Widget_CtorRect (00047e88) on the rect with CTLButtonControlVtableHddCommandCopy (0009ba12) at +0x1c and 0 at +0x19; PanelGadgetVtableHddCommandCopy (0009ba3a) at +0x24 and 0 at +0x20, then HDDListGadget_PanelGadgetVtable (0009ba52) at +0x24, PanelListGadgetVtableHddCommandCopy (0009ba6a) at +0x1c, 0 at the int16 state +0x17, HDDListGadgetVtable (0009ba92) at +0x1c and the screen at +0x28; returns the gadget. es2_xref finds two calls, from HddCommandScreen_Ctor (00042fc4). The code of ES1DBSIM's HDDListGadget_Ctor (00041fcc), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#the-click-regions-class; ES1DBSIM decompile and disassembly at 00041fcc",
+      "verified": {
+        "bytes": "00046504+137",
+        "sha1": "232dab9d199b",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000465c4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HDDListGadget_OnClick",
+      "description": "(gadget, flags), its arguments removed by this function: slot +0xc of HDDListGadgetVtable (0009ba92), by its padding 000465c3. With bit 0 of flags set, HddCommandScreen_QueueListClick (000440c4)(the screen +0x28, CockpitMouse_CanvasPoint (000b8dfc), gadget). The code of ES1DBSIM's HDDListGadget_OnClick (0004208c), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-command-screen.md#the-click-regions-class; ES1DBSIM decompile at 0004208c",
+      "verified": {
+        "bytes": "000465c4+34",
+        "sha1": "e24613f13c1b",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004669c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddDamageScreen_Ctor",
+      "description": "(screen, display, damage column, screen rect): allocates 0xec bytes with Mem_New (000015a4) when given none, returning 0 when that fails; HDDisplay_Ctor (000403bc)(screen, display, screen rect); HDDDamageVtable (0009bb32) at +0xc. Twelve rows down the damage column, each a name label at +0x10 + 4i and a value label at +0x40 + 4i, Label_Ctor (00034720)(0, cpgreen, ColorSchemePanels[1]) placed by Label_SetRect (0003485c) with flags 1 and margin (0, -1), 4 pixels tall at a pitch of cpgreen's cell height (its int16 +10), the name from the column's x0 + 12 to x1 less HudFont_MeasureString (00061e84)(cpgreen, the string 100 at 0009bb4e) and the value from there to x1, each filled 0x3f; the caption label +0x70 in cpgreen over the screen rect's x0 + 0x14 to x0 + 0x3c, its bottom 2 above the rect's, flags 2. Then HddDamageScreen_SetView (00046910)(screen, 0); +0x78 = -1; +0xe0 and +0xe4 = the display's subject +0x4e1; the int16 +0x8e, +0xb4 and +0xcc = 1; and the no-subject label +0xe8 in cpred over 40 pixels either side of the screen rect's middle x and from its middle y to that + 10, flags 2, filled 0x3b. The code of ES1DBSIM's HddDamageScreen_Ctor (00042164), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-damage-screen.md#building-it--hdddamagescreen_ctor-00042164; ES1DBSIM decompile at 00042164",
+      "verified": {
+        "bytes": "0004669c+565",
+        "sha1": "ca11481c35c0",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000468e0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddDamageScreen_Repaint",
+      "description": "(screen): the view drawn +0x78 = -1, so the update redraws the whole page, then HddDamageScreen_Update (00046a30)(screen, 0). Slot +4, the repaint, of HDDDamageVtable (0009bb32), by its padding 000468dd. The code of ES1DBSIM's HddDamageScreen_Repaint (000423a8), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-damage-screen.md#views; ES1DBSIM decompile at 000423a8",
+      "verified": {
+        "bytes": "000468e0+27",
+        "sha1": "104bea396a49",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000468fc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddDamageScreen_Tick",
+      "description": "(screen): HddDamageScreen_Update (00046a30)(screen, 1). Slot +8, the update, of HDDDamageVtable (0009bb32), by its padding 000468fb. The code of ES1DBSIM's HddDamageScreen_Tick (000423c4), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-damage-screen.md#views; ES1DBSIM decompile at 000423c4",
+      "verified": {
+        "bytes": "000468fc+17",
+        "sha1": "445d967651bc",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00046910",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddDamageScreen_SetView",
+      "description": "(screen, view): the view +0x74 = view, the row offset +0x7c = 0 and the offset drawn +0x80 = -1; then for view 0 the name list +0x84 = STRINGS0 group 12 (000c4eb0) and the row count +0x88 = 0x13, for view 1 group 13 (000c4efc) and 0xc, and for view 2 HddDamage_WeaponNames (000b8d34) and the int16 count +4 of the subject's (+0xe4) weapon manager +0x198, 0 with no subject. The code of ES1DBSIM's HddDamageScreen_SetView (000423d8), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-damage-screen.md#views; ES1DBSIM decompile at 000423d8",
+      "verified": {
+        "bytes": "00046910+147",
+        "sha1": "54d49986885d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000469a4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddDamageScreen_NextView",
+      "description": "(screen): HddDamageScreen_SetView (00046910)(screen, the view +0x74 plus 1, or 0 from 2). The code of ES1DBSIM's HddDamageScreen_NextView (0004246c), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-damage-screen.md#views; ES1DBSIM decompile at 0004246c",
+      "verified": {
+        "bytes": "000469a4+37",
+        "sha1": "fff357a8120c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000469cc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddDamageScreen_PrevView",
+      "description": "(screen): HddDamageScreen_SetView (00046910)(screen, the view +0x74 less 1, or 2 from 0). The code of ES1DBSIM's HddDamageScreen_PrevView (00042494), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-damage-screen.md#views; ES1DBSIM decompile at 00042494",
+      "verified": {
+        "bytes": "000469cc+40",
+        "sha1": "3abc71369eff",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000469f4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddDamageScreen_PageDown",
+      "description": "(screen): the row offset +0x7c plus 12 when that is below the row count +0x88. ES2's HddDamageScreen_PageDown (DBSIM 00450c18), which steps 13. es2_xref finds no branch, stored pointer or vtable slot reaching it. The code of ES1DBSIM's HddDamageScreen_PageDown (000424bc), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-damage-screen.md#views; ES1DBSIM decompile at 000424bc",
+      "verified": {
+        "bytes": "000469f4+32",
+        "sha1": "31e182bbcbbd",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00046a14",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddDamageScreen_PageUp",
+      "description": "(screen): the row offset +0x7c less 12 when that is not negative. ES2's HddDamageScreen_PageUp (DBSIM 00450c38), which steps 13. es2_xref finds no branch, stored pointer or vtable slot reaching it. The code of ES1DBSIM's HddDamageScreen_PageUp (000424dc), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-damage-screen.md#views; ES1DBSIM decompile at 000424dc",
+      "verified": {
+        "bytes": "00046a14+26",
+        "sha1": "f4f5a984206f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00046a30",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddDamageScreen_Update",
+      "description": "(screen, full) in stack order: ES1DBSIM's HddDamageScreen_Update (000424f8), the same statements, filling a stack copy of the screen rect.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00046a30+3530",
+        "sha1": "fec342bc8da3",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000477fc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddDamageScreen_Show",
+      "description": "(screen): HddDamageScreen_SetView (00046910)(screen, the view +0x74), then the view drawn +0x78 = -1. Slot +0x10, the show, of HDDDamageVtable (0009bb32). The code of ES1DBSIM's HddDamageScreen_Show (00043294), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-damage-screen.md#views; ES1DBSIM decompile at 00043294",
+      "verified": {
+        "bytes": "000477fc+28",
+        "sha1": "e66e4635745c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00047818",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HddDamageScreen_BlitWeaponIcons",
+      "description": "ES1DBSIM's HddDamageScreen_BlitWeaponIcons (000432b0), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00047818+132",
+        "sha1": "25ecc804c4fe",
         "scope": "body",
         "via": "decompile"
       }
@@ -5331,6 +6906,21 @@
       "verified": {
         "bytes": "00047d00+15",
         "sha1": "d6c9f65b4338",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00047e30",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Widget_MoveTo",
+      "description": "(rect, point), its arguments removed by this function: moves the rect so its top-left (+0, +4) is the point, keeping its width and height (+8, +0xc moved by the same amounts). The code of ES1DBSIM's Widget_MoveTo (000438a4), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/cockpit-mouse.md#hit-testing; ES1DBSIM decompile at 000438a4",
+      "verified": {
+        "bytes": "00047e30+86",
+        "sha1": "3faa3e0a07be",
         "scope": "body",
         "via": "decompile"
       }
@@ -5421,6 +7011,36 @@
       "verified": {
         "bytes": "0004963c+97",
         "sha1": "d31323c8f3d0",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000496a0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "StrTable_FirstString",
+      "description": "(table), callee-cleaned: the loaded buffer (*table) + 4, the first entry's text, or 0 when nothing is loaded. Identical after normalization to ES2's StrTable_FirstString (DBSIM 004539b0). The code of ES1DBSIM's StrTable_FirstString (00045114), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/cockpit-messages.md#callees-of-other-modules",
+      "verified": {
+        "bytes": "000496a0+39",
+        "sha1": "eb86350495cc",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000496c8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "StrTable_NextString",
+      "description": "(table, string) in stack order, callee-cleaned: while string lies inside the buffer (*table + length table[2]), the string after it: string + its int16 length prefix (string - 2) is the attribute count byte, and the next text starts that count + 3 bytes on; else 0. Identical after normalization to ES2's StrTable_NextString (DBSIM 004539cc). The code of ES1DBSIM's StrTable_NextString (0004513c), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/cockpit-messages.md#callees-of-other-modules",
+      "verified": {
+        "bytes": "000496c8+88",
+        "sha1": "c811117f8ab2",
         "scope": "body",
         "via": "decompile"
       }
@@ -5621,6 +7241,21 @@
       }
     },
     {
+      "address": "00054020",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Sound_IsPlaying",
+      "description": "(id), its argument removed by this function: 0 when the sound manager Sound_Manager (0009cd50) is null, else the answer of slot +0x30 of the sound object SoundCatalog_Objects (000c5200)[id] (the vtable at its +0x3b). The code of ES1DBSIM's Sound_IsPlaying (0004e05c), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/main-loop.md#the-frames-sounds--sim_framesoundtick-00058574",
+      "verified": {
+        "bytes": "00054020+47",
+        "sha1": "844ef6c6036a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "000540b4",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -5648,6 +7283,81 @@
         "sha1": "900ef665549a",
         "scope": "body",
         "via": "both"
+      }
+    },
+    {
+      "address": "0005452c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Snc_Start",
+      "description": "(slot) callee-cleaned: copies the script pointer +0x27 to the cursor +0xa, stores Snc_ReadFrame (000545b0)'s answer as the int16 frame +8 and Snc_ReadDueTime (000545d8)'s at +4, and calls Snc_Enqueue (00054638)(slot, that); then, when the slot's object +0 is set, Sound_SpeechEnabled (0009cd7c) is set and the frame is not 0, returns in AL slot +0x10 of the table at the object's +0x3b, else 1. The code of ES1DBSIM's Snc_Start (0004e518), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/hdd-comm-boxes.md#the-state-machine--hdddisplay_servicecommboxes-0003e574; ES1DBSIM disassembly at 0004e518",
+      "verified": {
+        "bytes": "0005452c+94",
+        "sha1": "142eeeacdb55",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000545b0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Snc_ReadFrame",
+      "description": "(slot), its argument removed by this function: reads the byte at the cursor +0xa and moves the cursor on by one; returns 0xffff in AX for 0xff, otherwise the byte zero-extended. es2_xref finds calls from Snc_Start (0005452c), through its padding 000545ae, and from Snc_Step (0005460c). The code of ES1DBSIM's Snc_ReadFrame (0004e59c), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/snc-lip-sync.md#playing-a-line; ES1DBSIM disassembly at 0004e59c",
+      "verified": {
+        "bytes": "000545b0+40",
+        "sha1": "6af671eadf6d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000545d8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Snc_ReadDueTime",
+      "description": "(slot), its argument removed by this function: reads the byte at the cursor +0xa and moves the cursor on by one; returns -1 for 0xff, otherwise the byte zero-extended plus Snc_Clock (0009cd74). es2_xref finds calls from Snc_Start (0005452c) and Snc_Step (0005460c). The code of ES1DBSIM's Snc_ReadDueTime (0004e5c4), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/snc-lip-sync.md#playing-a-line; ES1DBSIM disassembly at 0004e5c4",
+      "verified": {
+        "bytes": "000545d8+50",
+        "sha1": "8b652e4fe175",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00054638",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Snc_Enqueue",
+      "description": "(slot, due) in stack order, its arguments removed by this function: when the int16 SncQueue_Count (0009cd7a) is above 0 and the due count of the entry SncQueue_Order (000b9908)[0] points at is above due (unsigned), takes 1 off the count and moves the pointers after the first down one place, as many as the new count; then stores due and slot in the 8-byte entry SncQueue_Entries (000b98b8)[count], points SncQueue_Order[0] at it and adds 1 to the count. es2_xref finds calls from Snc_Start (0005452c) and Snc_Step (0005460c). The queuing that ends ES2's Snc_Advance (DBSIM 004633ac), which compares the pair's delta with the entry's time. The code of ES1DBSIM's Snc_Enqueue (0004e624), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/snc-lip-sync.md#playing-a-line; ES1DBSIM disassembly at 0004e624",
+      "verified": {
+        "bytes": "00054638+138",
+        "sha1": "f1c8ec3cffb1",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000546c4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Snc_ShownFrame",
+      "description": "(slot), callee-cleaned: the slot's int16 frame +8, sign-extended; when that is -1, 0 while the slot's sound object +0 is set and slot +0x30 of the table at the object's +0x3b answers non-zero, else -1. So a line whose script has ended still shows frame 0 while its recording plays. No base twin.",
+      "source": "ES1XDBSIM decompile at 000546c4",
+      "verified": {
+        "bytes": "000546c4+53",
+        "sha1": "a419a3e47799",
+        "scope": "body",
+        "via": "decompile"
       }
     },
     {
@@ -5870,6 +7580,21 @@
       }
     },
     {
+      "address": "0005f404",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "View_GetActiveObject",
+      "description": "Frameless, no arguments: returns the dword at ViewObjectPtr (000bd5ee). The code of ES1DBSIM's View_GetActiveObject (00059280), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/cockpit-views.md#callees-of-other-modules",
+      "verified": {
+        "bytes": "0005f404+6",
+        "sha1": "fd746a7155d8",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0005f428",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -5938,7 +7663,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Sim_MainTick",
-      "description": "(): the expansion's twin of ES1DBSIM's Sim_MainTick (00059700). Unless 000bd5f6 is set, five pools are walked from the start with FUN_0006b488, an element whose tick answers non-zero destroyed through slot +0xc with 3: 000b6308 by FUN_000067c4, g_SmokeBallPool (000b63e8) by FUN_00007394, 000b6454 by FUN_00007580, 000b6378 by FUN_00006f10, and the drop pods (000b6534) by Meteor_Tick (00007cd0); then 000bd62a is cleared, 000b65a4's elements run slot +0x18 with the same destroy, 000b61ec's run slot +0x1c, and each group of 000c3fbe (count 000c3fc2, 0x28 bytes each) runs FUN_0001f590 with no action at +0x16, otherwise Group_DeploymentCheck (0001f1f8). Then 000bd600, when set, is cleared and sets 000bd5f6; Sim_PollPlayerInput(FUN_00051f84's block) answering non-zero answers true; otherwise FUN_00021f10(LocalPlayerMech (000bd5ea)) and ViewChain_Apply, and unless 000bd5f6 is set FUN_0000fc8c and Mech_PerTickSystemsUpdate on each element of 000b6b7c whose group's +0x16 is 0 and whose +0x93 is clear; then FUN_00010ea0(LocalPlayerMech): negative answers false; 2 runs FUN_0005e4d0 and answers true; any other builds FUN_0004b578(0, 0, 1, the status, 0x12 for 3 when FUN_0001fb00 on the player's group leaves +0x93 set), runs its slot +0xc and answers whether that equals the status's int16 of 0009e538.",
+      "description": "(): the expansion's twin of ES1DBSIM's Sim_MainTick (00059700). Unless 000bd5f6 is set, five pools are walked from the start with Pool_Prev, an element whose tick answers non-zero destroyed through slot +0xc with 3: 000b6308 by FUN_000067c4, g_SmokeBallPool (000b63e8) by FUN_00007394, 000b6454 by FUN_00007580, 000b6378 by FUN_00006f10, and the drop pods (000b6534) by Meteor_Tick (00007cd0); then 000bd62a is cleared, 000b65a4's elements run slot +0x18 with the same destroy, g_BasePool (000b61ec)'s run slot +0x1c, and each group of 000c3fbe (count 000c3fc2, 0x28 bytes each) runs FUN_0001f590 with no action at +0x16, otherwise Group_DeploymentCheck (0001f1f8). Then 000bd600, when set, is cleared and sets 000bd5f6; Sim_PollPlayerInput(FUN_00051f84's block) answering non-zero answers true; otherwise FUN_00021f10(LocalPlayerMech (000bd5ea)) and ViewChain_Apply, and unless 000bd5f6 is set FUN_0000fc8c and Mech_PerTickSystemsUpdate on each element of 000b6b7c whose group's +0x16 is 0 and whose +0x93 is clear; then FUN_00010ea0(LocalPlayerMech): negative answers false; 2 runs FUN_0005e4d0 and answers true; any other builds FUN_0004b578(0, 0, 1, the status, 0x12 for 3 when FUN_0001fb00 on the player's group leaves +0x93 set), runs its slot +0xc and answers whether that equals the status's int16 of 0009e538.",
       "source": "Herculan/docs/es1/simulation/mission-groups.md#the-expansions-arrivals; ES1XDBSIM decompile at 0005f950",
       "verified": {
         "bytes": "0005f950+990",
@@ -6038,6 +7763,21 @@
       }
     },
     {
+      "address": "00061eb4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "HudFont_CellHeight",
+      "description": "(font, c), callee-cleaned: returns the int16 at font + 0xa, the glyph cell height, sign-extended; c is not read. Label_SetRect passes '0'. The code of ES1DBSIM's HudFont_CellHeight (00069d3c), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 00061eb4",
+      "verified": {
+        "bytes": "00061eb4+17",
+        "sha1": "c8c8caffeea4",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00061edc",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -6068,6 +7808,21 @@
       }
     },
     {
+      "address": "000623f4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "TSCamera_Ctor",
+      "description": "(camera, orientation, position, c, b, a) in stack order, callee-cleaned: allocates 0x22 bytes when camera is null, runs TSContext_CtorWithFrame(camera, orientation, position), installs the vtable 0009e85a and stores a at +0x16, b at +0x1a and c at +0x1e. VSHELL's TSCamera_Ctor (0045db04). The code of ES1DBSIM's TSCamera_Ctor (0005b99c), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 000623f4",
+      "verified": {
+        "bytes": "000623f4+68",
+        "sha1": "31f91cf19493",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "000624b0",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -6078,6 +7833,81 @@
       "verified": {
         "bytes": "000624b0+39",
         "sha1": "602931cc1d2f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000629c0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Raster_InstallViewProjection",
+      "description": "(camera), callee-cleaned: ES2's Raster_InstallViewProjection (DBSIM 0048c1d8). Stores the focal shift +0x1a, near plane +0x1e and, with a shift of 0, the orthographic divisor +0x22; copies the render context's (+0x16) rect +0x210..+0x21c to Raster_ViewClipRect and sets Raster_ProjectionCentre to its top-left less the context's +0x220 pair; builds Raster_WorldToView inline, the inverse of BuildEulerRotationMatrixQ14(+0xc) with the position +0, where ES2 calls View_BuildTransform and Transform_InvertRigid, and installs it with Raster_SetViewTransform. The code of ES1DBSIM's Raster_InstallViewProjection (0005bf68), relocated operands aside.",
+      "source": "Herculan/docs/es1/rendering/view-transform-and-projection.md",
+      "verified": {
+        "bytes": "000629c0+271",
+        "sha1": "67d1bb2a599d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00062ad0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Raster_SetViewTransform",
+      "description": "(transform), callee-cleaned: ES2's Raster_SetViewTransform (DBSIM 0048c2a4): stores transform (Transform_Identity for null) at Raster_ViewTransformPtr, sets g_ModelToView = Transform_Concat(*g_ModelTransformPtr, transform), g_ViewToModel its inverse, built inline (copy, Transform_TransposeRotation, negated translation through Transform_RotatePoint) where ES2 calls Transform_InvertRigid, and g_EyeInModelSpace the origin through it. The code of ES1DBSIM's Raster_SetViewTransform (0005c078), relocated operands aside.",
+      "source": "Herculan/docs/es1/rendering/view-transform-and-projection.md",
+      "verified": {
+        "bytes": "00062ad0+200",
+        "sha1": "f7439c9b5299",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00062b98",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Raster_SetModelTransform",
+      "description": "(transform), callee-cleaned: installs a transform as the renderer's model transform (null means the identity at Transform_Identity (000bd99c)), storing the pointer in g_ModelTransformPtr. Builds g_ModelToView = Transform_Concat(model, *Raster_ViewTransformPtr (000c5712)), its inverse g_ViewToModel (copy, Transform_TransposeRotation, negate the translation, Transform_RotatePoint it), and g_EyeInModelSpace, the origin through that inverse. When the byte Light_ModelSpaceEnabled (000c5796) is set it inverts the model transform the same way and moves each light on the list Light_ActiveList (000c576e) (count Light_ActiveCount (000c576a)) into the model's space with Light_TransformToModelSpace. The code of ES1DBSIM's Raster_SetModelTransform (0005c140), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 00062b98",
+      "verified": {
+        "bytes": "00062b98+333",
+        "sha1": "f8d77adcadbc",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00062ce8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Raster_ModelToView",
+      "description": "(out, point) in stack order, callee-cleaned: Transform_ApplyToPoint(point, g_ModelToView, out). The code of ES1DBSIM's Raster_ModelToView (0005c290), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 00062ce8",
+      "verified": {
+        "bytes": "00062ce8+26",
+        "sha1": "860d4426ebde",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00062d70",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Raster_PerspectiveDivide",
+      "description": "(out, view) in stack order: ES1DBSIM's Raster_PerspectiveDivide (0005c318) with VideoMode_YCoordShift added to the focal shift of the vertical coordinate, so with that 0 it is the base game's.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00062d70+105",
+        "sha1": "f538636d17f9",
         "scope": "body",
         "via": "decompile"
       }
@@ -6116,6 +7946,36 @@
       "source": "Herculan/docs/es1/rendering/view-transform-and-projection.md"
     },
     {
+      "address": "00063e64",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Raster_SaveState",
+      "description": "(slot), callee-cleaned: ES2's Raster_SaveState (DBSIM 0048d60c): g_ModelToView at +0, g_ModelTransformPtr +0x20, Raster_ViewTransformPtr +0x24, g_EyeInModelSpace +0x28, and when Light_ModelSpaceEnabled is set a TSContext_Assign of 0x16 bytes per registered light from +0x34, each read from list entry 0's +0x1e (the address in Light_ActiveList's first dword) whatever the light. The code of ES1DBSIM's Raster_SaveState (0005d3d0), relocated operands aside.",
+      "source": "Herculan/docs/es1/rendering/view-transform-and-projection.md",
+      "verified": {
+        "bytes": "00063e64+120",
+        "sha1": "370eb06d60d2",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00063f04",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Raster_RestoreState",
+      "description": "(slot), callee-cleaned: ES2's Raster_RestoreState (DBSIM 0048d6e0): puts back the pointers and g_ModelToView, rebuilds g_ViewToModel inline, restores g_EyeInModelSpace and, when Light_ModelSpaceEnabled is set, assigns each saved light block to list entry 0's +0x1e, as Raster_SaveState reads it. The code of ES1DBSIM's Raster_RestoreState (0005d470), relocated operands aside.",
+      "source": "Herculan/docs/es1/rendering/view-transform-and-projection.md",
+      "verified": {
+        "bytes": "00063f04+242",
+        "sha1": "eac281cf6e11",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00064145",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -6141,6 +8001,21 @@
       "verified": {
         "bytes": "000648bc+148",
         "sha1": "56e55a0f0790",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00064950",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Raster_DrawEllipse",
+      "description": "(rect), C convention: ES1DBSIM's Raster_DrawEllipse (000831f4) without its bound to the display's rows: the span lists hold every row from -b to b - 1 of the center, as ES2's Raster_DrawEllipse (DBSIM 00488070) does.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00064950+1729",
+        "sha1": "37b47c9a91ca",
         "scope": "body",
         "via": "decompile"
       }
@@ -6353,6 +8228,36 @@
       }
     },
     {
+      "address": "0006ac9c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Math_FastMagnitude2D",
+      "description": "(dx, dy), C convention: max(|dx|, |dy|) + min(|dx|, |dy|) / 2. The code of ES1DBSIM's Math_FastMagnitude2D (00063234), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 0006ac9c",
+      "verified": {
+        "bytes": "0006ac9c+38",
+        "sha1": "dbb2156ee2bc",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0006acc2",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Math_FastMagnitude3D",
+      "description": "(a, b, c), C convention: the square-root-free magnitude L + M*0.34375 + S*0.25 over the sorted absolute values (S >> 2, M >> 2 + M >> 4 + M >> 5). Its 72 bytes are ES2's Math_FastMagnitude3D (DBSIM 0047dd66) byte for byte. The code of ES1DBSIM's Math_FastMagnitude3D (0006325a), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/fixed-point-math.md#the-assembly-library",
+      "verified": {
+        "bytes": "0006acc2+72",
+        "sha1": "72c0349bcd11",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0006af18",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -6423,6 +8328,21 @@
       "verified": {
         "bytes": "0006b330+130",
         "sha1": "f16bdef886b9",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0006b488",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Pool_Prev",
+      "description": "(pool, node), callee-cleaned: the in-use node before node (the link at node - 4), returned as node + 8 or 0; with a null node, walks Pool_Next from the start to the last in-use node. The code of ES1DBSIM's Pool_Prev (00063a20), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 0006b488",
+      "verified": {
+        "bytes": "0006b488+85",
+        "sha1": "ad3ddc7ef966",
         "scope": "body",
         "via": "decompile"
       }
@@ -7031,6 +8951,36 @@
       }
     },
     {
+      "address": "00073a08",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Raster_InstallRenderContext",
+      "description": "(ctx), callee-cleaned: stores ctx at 000c57a2, the installed render context, and its clip block ctx + 4 (0 for a null ctx) at the GL display's (000c58f0) +0x44; passes the block to Raster_SetClipBlock (0007fe4c) when 000c58f0, read again, still holds that display, and passes it to Raster_SetClipBlock (0007fe4c) again. The code of ES1DBSIM's Raster_InstallRenderContext (00069be0), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 00073a08",
+      "verified": {
+        "bytes": "00073a08+97",
+        "sha1": "1e1572ff6fde",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00073ab4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Raster_DrawLine",
+      "description": "(from, to), C convention: draws a line between two {x, y} points with the pen at the installed clip block's +0x224 (the block 000a041c points at): pen mode 0 a flat colour, mode 2 a span remap through g_RasterRoutines slot 1 (000a5540), any other mode nothing; a colour whose top byte is 4 is read from the colour ramps at 000a1dad. The points move by the block's translation, (+0x20c - +0x21c, +0x210 - +0x220), when +0x208 is set. Clip mode 0 draws the whole line and mode 1 the line cut to the rect at +0x20c by Line_ClipToRect (00085d10), nothing when that answers 0: a flat colour through slot 34 (000a55c4), a remap as the span list Line_ScanConvertToSpanRegion (00085bc4) makes of it in the list 000a0499 points at. Any other clip mode takes the regions of the list at +0 from the last to the first: a rect region (type 0) cuts a copy of the line to its rect with Line_ClipToRect and draws the piece's span list; at the first span region (type 2) the line itself is cut to the rect at +0x20c, the function returning when nothing of it is left, and made once into a span list in the list 000a049d points at, which SpanRegion_Intersect (0007e02c) intersects with each span region; other region types are passed over. In those modes each piece goes to the pen's span routine, slot 0 for a flat colour. The code of ES1DBSIM's Raster_DrawLine (0006a064), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 00073ab4",
+      "verified": {
+        "bytes": "00073ab4+614",
+        "sha1": "2f0647b170bf",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00073d1c",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -7580,6 +9530,15 @@
       "source": "Herculan/docs/es1/rendering/palette.md#globals"
     },
     {
+      "address": "00099994",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "SquadSlotColors",
+      "description": "Four int16, 56, 59, 49 and 0, the base game's: HudColorTable_Get (000319c0) returns entry i. ES1DBSIM's SquadSlotColors is at 00092d14.",
+      "source": "es2_peek.py ES1XDBSIM 00099994 4 --words"
+    },
+    {
       "address": "0009999c",
       "binary": "ES1XDBSIM",
       "type": "data",
@@ -8020,6 +9979,15 @@
       "source": "Herculan/docs/es1/simulation/mfd-display.md#the-click-surface; ES1DBSIM image at 000941de"
     },
     {
+      "address": "0009b478",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "HddLowMemFrameMap",
+      "description": "28 int16, the base game's values: the low-memory pilot bank's frame for each portrait frame. ES1DBSIM's HddLowMemFrameMap is at 00094494.",
+      "source": "es2_peek.py ES1XDBSIM 0009b478 28 --words"
+    },
+    {
       "address": "0009b4b4",
       "binary": "ES1XDBSIM",
       "type": "data",
@@ -8027,6 +9995,24 @@
       "name": "HddStaticBank",
       "description": "Dword: the dba\\static bank, five frames HddGauge_PaintStatic (000424ec) cycles; HddDisplay_Ctor (000403ec) loads it the first time. ES2's HddStaticBank. ES1DBSIM's HddStaticBank is at 000944d0.",
       "source": "Herculan/docs/es1/simulation/hdd-comm-boxes.md#globals"
+    },
+    {
+      "address": "0009b4b8",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "HddPilotNameTable",
+      "description": "Dword: the str\\pilots string table, which HddGauge_LoadPilotFrames (00041b80) walks to the pilot's own number; 36 names in SIMPATCH.VOL. ES1DBSIM's HddPilotNameTable is at 000944d4.",
+      "source": "ES1XDBSIM decompile at 00041b80; HercWorks.Query strings --name PILOTS"
+    },
+    {
+      "address": "0009b4bc",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "CommBox0PilotOverride",
+      "description": "Int, -1 in the image: comm box 0's pilot when not negative. ES1DBSIM's CommBox0PilotOverride is at 000944d8.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)"
     },
     {
       "address": "0009b4c0",
@@ -8047,6 +10033,24 @@
       "source": "Herculan/docs/es1/simulation/heads-down-display.md#drawing-it"
     },
     {
+      "address": "0009b554",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "HddDisplay_KeyCodes",
+      "description": "14 dwords of key codes and then their 14 handler addresses in HddDisplay_KeyDispatch (000412c0): 0x48, 0x50, 0x4b, 0x4d, 2, 3, 4, 0xd, 0x4e, 0xc, 0x4a, 0x1f, 0x17, 0x11. ES1DBSIM's HddDisplay_KeyCodes (00094574) has three more first.",
+      "source": "es2_peek.py ES1XDBSIM 0009b554 28"
+    },
+    {
+      "address": "0009b683",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "CommBox_IdleRepaintPending",
+      "description": "Byte: set by HddDisplay_ServiceCommBoxes (00042660) when an idle box's copy to the screen page did nothing. ES1DBSIM's CommBox_IdleRepaintPending is at 000946bb.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)"
+    },
+    {
       "address": "0009b73e",
       "binary": "ES1XDBSIM",
       "type": "data",
@@ -8063,6 +10067,96 @@
       "name": "HDDisplayGadgetVtable",
       "description": "The pages' click regions' base table, which HDDisplayGadget_Ctor (00042e90) stores: paint, invalidate and click 0, then the button base's per-frame, value, set-value and drag copies. ES1DBSIM's HDDisplayGadgetVtable is at 000947da.",
       "source": "Herculan/docs/es1/simulation/heads-down-display.md#the-buttons"
+    },
+    {
+      "address": "0009b82e",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "HddCommandScreen_MarkerRepaintPending",
+      "description": "Byte: makes HddCommandScreen_Update (00043708) repaint the selected squadmate's marker. ES1DBSIM's HddCommandScreen_MarkerRepaintPending is at 00094866.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)"
+    },
+    {
+      "address": "0009b82f",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "HddCommandScreen_BlinkPhase",
+      "description": "Byte: while set, HddCommandScreen_DrawMap (00044f78) leaves the selected squadmate's marker out. ES1DBSIM's HddCommandScreen_BlinkPhase is at 00094867.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)"
+    },
+    {
+      "address": "0009b830",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "HddCommandScreen_MapDirty",
+      "description": "Byte: makes HddCommandScreen_Update (00043708) redraw the map. ES1DBSIM's HddCommandScreen_MapDirty is at 00094868.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)"
+    },
+    {
+      "address": "0009b834",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "HddCommandScreenInstance",
+      "description": "The command screen, which HddCommandScreen_Ctor (00042fc4) stores. ES1DBSIM's HddCommandScreenInstance is at 0009486c.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)"
+    },
+    {
+      "address": "0009b838",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "HddMarker_Icons",
+      "description": "The map markers' icons, DBA\\ICONS.DBA. ES1DBSIM's HddMarker_Icons is at 00094870.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)"
+    },
+    {
+      "address": "0009b83c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "HddMarker_RingPhase",
+      "description": "Int16, 0 in the image: 0 to 3, stepped by HddCommandScreen_Update (00043708) and read by HddMarker_Paint (00046020) for the ring round a structure whose radar is on, none at 0. No base twin.",
+      "source": "es2_xref.py --binary ES1XDBSIM 0009b83c"
+    },
+    {
+      "address": "0009b840",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "HddMarker_OctantNudgeX",
+      "description": "Eight signed bytes, 0, 0, 0, 0, 0, -2, -4, -2: what HddMarker_Paint (00046020) adds to a HERC's or flyer's x by its octant. ES1DBSIM's one table for both axes, HddMarker_OctantNudge (00094874), holds the same.",
+      "source": "es2_peek.py ES1XDBSIM 0009b82c 36 --bytes"
+    },
+    {
+      "address": "0009b848",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "HddMarker_OctantNudgeY",
+      "description": "Eight signed bytes, -4, -2, 0, 0, 0, 0, 0, -2: what HddMarker_Paint (00046020) adds to its y.",
+      "source": "es2_peek.py ES1XDBSIM 0009b82c 36 --bytes"
+    },
+    {
+      "address": "0009b852",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "HDDMapVtable",
+      "description": "The command screen's vtable, which HddCommandScreen_Ctor (00042fc4) stores at +0xc. ES1DBSIM's HDDMapVtable is at 00094886.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)"
+    },
+    {
+      "address": "0009b86e",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "HddCommandScreen_RingPhaseLatch",
+      "description": "Byte: whether HddCommandScreen_Update (00043708) last saw bit 0x10 of the clock 0009f87c set. No base twin.",
+      "source": "ES1XDBSIM decompile at 00043708"
     },
     {
       "address": "0009b870",
@@ -8884,6 +10978,15 @@
       "source": "Herculan/docs/es1/simulation/object-classes.md#saving-and-restoring-the-transform; ES1DBSIM image at 000ae824"
     },
     {
+      "address": "000b61ec",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "g_BasePool",
+      "description": "Pointer to the structures' pool, which Structure_InitPool (00004ec8) makes. ES1DBSIM's g_BasePool is at 000aed70.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)"
+    },
+    {
       "address": "000b630c",
       "binary": "ES1XDBSIM",
       "type": "data",
@@ -9044,6 +11147,15 @@
       "name": "TargetAngles_Residual",
       "description": "int16[3], the residual Euler angles Cockpit_TargetAnglesFromCameraBone (0001ac40) writes and returns, pitch at +0 and yaw at +4, as ES1DBSIM's TargetAngles_Residual (000af714). Ai_FireAtPoint (0001b1dc) tests both against 1000.",
       "source": "Herculan/docs/es1/simulation/ai-weapons.md#the-expansions-fire-decision"
+    },
+    {
+      "address": "000b6d5c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "g_FlyerPool",
+      "description": "Pointer to the flyers' pool, which HddCommandScreen_BuildMapMarkers (00044c14) walks last of the three. ES1DBSIM's g_FlyerPool is at 000af72c.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)"
     },
     {
       "address": "000b6dcc",
@@ -9259,6 +11371,24 @@
       "name": "CommBox_ClipContext",
       "description": "Dword: the GLViewport HddDisplay_Ctor (000403ec) makes, origin 0, translation and clip mode 1, which CommBox_PushVideoClip (00042880) clips to a comm box's video rect and installs. ES1DBSIM's CommBox_ClipContext is at 000b15f8.",
       "source": "Herculan/docs/es1/simulation/hdd-comm-boxes.md#the-three-paints"
+    },
+    {
+      "address": "000b8d2c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "HddMap_FullScale",
+      "description": "Int: the command screen's map's full zoom-out scale, which HddCommandScreen_Ctor (00042fc4) stores and HddMap_ZoomOut (00043e54) and HddMap_RecomputePanStep (00045ca4) read. No base twin.",
+      "source": "es2_xref.py --binary ES1XDBSIM 000b8d2c"
+    },
+    {
+      "address": "000b8d30",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "HddMap_ZoomStep",
+      "description": "Int: the magnifiers' step, (HddMap_FullScale (000b8d2c) - 50000) / 25 and at least 5000, which HddCommandScreen_Ctor (00042fc4) stores and HddMap_ZoomOut (00043e54) and HddMap_ZoomIn (00043e8c) read. No base twin.",
+      "source": "es2_xref.py --binary ES1XDBSIM 000b8d30"
     },
     {
       "address": "000b8de8",
@@ -10051,6 +12181,15 @@
       "name": "PaletteFade_Mode",
       "description": "int16: 0 to fade in from black, 1 to fade out to black, 2 between two palettes; set by Palette_BeginCrossFade (0002b868), read by Palette_StepCrossFade (0002bae8). ES1DBSIM's PaletteFade_Mode is at 000bcc14.",
       "source": "Herculan/docs/es1/rendering/palette.md#globals"
+    },
+    {
+      "address": "000c4762",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "g_SquadmateMachines",
+      "description": "Three machine pointers, the player's squadmates by slot. ES1DBSIM's g_SquadmateMachines is at 000bcc16.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)"
     },
     {
       "address": "000c476e",

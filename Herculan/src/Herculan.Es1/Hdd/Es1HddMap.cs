@@ -10,17 +10,20 @@ namespace Herculan.Es1.Hdd;
 
 /// <summary>
 /// The command screen's map (docs/es1/simulation/hdd-command-screen.md#the-map): the camera looking straight down and
-/// its projection, the view's center, scale, grid and pans, the 75 markers, and the paint of the grid, the border, the
+/// its projection, the view's center, scale, grid and pans, the markers, and the paint of the grid, the border, the
 /// ground and the markers. Retail keeps all of it in the command screen's own object, whose offsets the members cite;
 /// this engine holds it apart from <see cref="Es1HddCommandScreen"/>'s order column, message row and picks, which it
 /// reads through <see cref="Screen"/>.
 /// </summary>
 public sealed class Es1HddMap {
-	/// <summary>The markers the constructor builds, 75.</summary>
-	public const int MarkerCount = 75;
+	/// <summary>The markers the constructor builds, 75, and the expansion's 85.</summary>
+	public const int BaseMarkerCount = 75, ExpansionMarkerCount = 85;
 
-	/// <summary>The magnifiers' step and the scale's two limits.</summary>
-	public const int ZoomStep = 50000, MaxScale = 1000000, MinScale = 50000;
+	/// <summary>The magnifiers' step and the scale's upper limit in the base game, and the lower limit of both builds.</summary>
+	public const int BaseZoomStep = 50000, BaseMaxScale = 1000000, MinScale = 50000;
+
+	/// <summary>The steps the expansion splits the zoom's range into, and the least its step may be.</summary>
+	public const int ExpansionZoomSteps = 25, ExpansionLeastZoomStep = 5000;
 
 	/// <summary>How far the map's center may be panned from the origin on each axis.</summary>
 	public const int PanLimit = 5000000;
@@ -28,11 +31,14 @@ public sealed class Es1HddMap {
 	/// <summary>What the constructor grows the mission box by on every edge.</summary>
 	public const int BoxMargin = 60000;
 
-	/// <summary>The world span whose screen span the grid's lines are a sixteenth of: squares of 50000 units.</summary>
-	public const int GridWorldSpan = 800000;
+	/// <summary>
+	/// The world span whose screen span the grid's lines are a sixteenth of: squares of 50000 units, and in the expansion
+	/// of 200000.
+	/// </summary>
+	public const int BaseGridWorldSpan = 800000, ExpansionGridWorldSpan = 3200000;
 
-	/// <summary><c>TSCamera_Ctor</c>'s near plane and perspective shift for the map's camera: a focal length of 2⁷ = 128 pixels.</summary>
-	public const int NearPlane = 0x80, FocalShift = 7;
+	/// <summary><c>TSCamera_Ctor</c>'s perspective shift for the map's camera: a focal length of 2⁷ = 128 pixels, and the expansion's 2⁸.</summary>
+	public const int BaseFocalShift = 7, ExpansionFocalShift = 8;
 
 	/// <summary>
 	/// The first <c>int16</c> of <c>HddMapView_Angles</c> (<c>000b1604</c>), which <c>HddCommandScreen_StaticInit</c>
@@ -46,7 +52,8 @@ public sealed class Es1HddMap {
 	/// <summary>The one palette entry the map's ground takes, <c>Palette_SetRampsToRange</c>({<c>0x38</c>, 1}, 1, 14).</summary>
 	public const byte GroundEntry = 0x38;
 
-	private readonly Es1HddMarker[] _markers = new Es1HddMarker[MarkerCount];
+	private readonly bool _expansion;
+	private readonly Es1HddMarker[] _markers;
 	private readonly IReadOnlyList<DynamixBitmap>? _icons;
 	private Transform3 _cameraFrame, _worldToView;
 
@@ -59,12 +66,19 @@ public sealed class Es1HddMap {
 	/// <see cref="RecomputePanStep"/>; and, which retail does after the screen's click regions and order rows, the 75
 	/// markers, nothing built and the grid dirty. A viewport under two pixels wide or tall, where retail divides by zero,
 	/// takes a width of 1, an engine guard.
+	/// <para>The expansion's (<c>ES1XDBSIM 00042fc4</c>; docs/es1/simulation/hdd-command-screen.md#the-expansions-map) takes
+	/// the focal length 2⁸, keeps the full zoom-out scale as <see cref="MaxScale"/>, makes the magnifiers' step a
+	/// <see cref="ExpansionZoomSteps"/>th of its range, at least <see cref="ExpansionLeastZoomStep"/>, and builds 85
+	/// markers.</para>
 	/// </summary>
 	/// <param name="screen">The command screen the map belongs to.</param>
 	/// <param name="viewport">The map viewport.</param>
 	internal Es1HddMap(Es1HddCommandScreen screen, Es1Rect viewport) {
 		Screen = screen;
 		var display = screen.Display;
+		_expansion = display.Cockpit.Globals.Build.IsExpansion;
+		_markers = new Es1HddMarker[_expansion ? ExpansionMarkerCount : BaseMarkerCount];
+		FocalShift = _expansion ? ExpansionFocalShift : BaseFocalShift;
 		MapViewport = viewport;
 		MapOrigin = (-((MapViewport.X1 - MapViewport.X0) >> 1), -((MapViewport.Y1 - MapViewport.Y0) >> 1));
 		var box = display.Cockpit.Globals.MissionBox;
@@ -72,12 +86,15 @@ public sealed class Es1HddMap {
 		int byWidth = (((GrownBox.MaxX - GrownBox.MinX) >> 1) << FocalShift) / Math.Max(MapOrigin.X * -2, 1);
 		int byHeight = (((GrownBox.MaxY - GrownBox.MinY) >> 1) << FocalShift) / Math.Max(MapOrigin.Y * -2, 1);
 		Scale = Math.Max(byWidth, byHeight) << 1;
+		(MaxScale, ZoomStep) = _expansion
+			? (Scale, Math.Max((Scale - MinScale) / ExpansionZoomSteps, ExpansionLeastZoomStep))
+			: (BaseMaxScale, BaseZoomStep);
 		RecomputePanStep();
 
 		_icons = display.Resources?.Invoke("dba", "ICONS.DBA") is { } iconBytes
 			? new DynamixBitmapArrayTransformer().Parse(iconBytes)?.Images
 			: null;
-		for (int i = 0; i < MarkerCount; i++) {
+		for (int i = 0; i < _markers.Length; i++) {
 			_markers[i] = new Es1HddMarker(screen);
 		}
 
@@ -93,8 +110,17 @@ public sealed class Es1HddMap {
 	/// <inheritdoc cref="CenterX"/>
 	public int CenterY { get; private set; }
 
-	/// <summary><c>+0x20</c>, the scale, the camera's height: a scale <i>s</i> draws <i>s</i> / 128 world units to a pixel.</summary>
+	/// <summary><c>+0x20</c>, the scale, the camera's height: a scale <i>s</i> draws <i>s</i> / 2^<see cref="FocalShift"/> world units to a pixel.</summary>
 	public int Scale { get; private set; }
+
+	/// <summary>The camera's perspective shift, <see cref="BaseFocalShift"/> or <see cref="ExpansionFocalShift"/>; its near plane is 2^shift.</summary>
+	public int FocalShift { get; }
+
+	/// <summary>The scale the zoom out stops at: <see cref="BaseMaxScale"/>, or the expansion's <c>HddMap_FullScale</c> (<c>ES1XDBSIM 000b8d2c</c>), the scale the map opens at.</summary>
+	public int MaxScale { get; }
+
+	/// <summary>The magnifiers' step: <see cref="BaseZoomStep"/>, or the expansion's <c>HddMap_ZoomStep</c> (<c>ES1XDBSIM 000b8d30</c>).</summary>
+	public int ZoomStep { get; }
 
 	/// <summary><c>+0x24</c>/<c>+0x28</c>, the world origin's point in the map's context, and <c>+0x2c</c>, the screen span of <see cref="GridWorldSpan"/>.</summary>
 	public (int X, int Y) GridOrigin { get; private set; }
@@ -102,10 +128,13 @@ public sealed class Es1HddMap {
 	/// <inheritdoc cref="GridOrigin"/>
 	public int GridSpan { get; private set; }
 
+	/// <summary><see cref="BaseGridWorldSpan"/> or <see cref="ExpansionGridWorldSpan"/>.</summary>
+	private int GridWorldSpan => _expansion ? ExpansionGridWorldSpan : BaseGridWorldSpan;
+
 	/// <summary><c>+0x30</c>, the grid wants recomputing.</summary>
 	public bool GridDirty { get; private set; }
 
-	/// <summary><c>+0x31</c>, the 75 markers; <see cref="MarkerTotal"/> of them built.</summary>
+	/// <summary><c>+0x31</c>, the markers, <see cref="BaseMarkerCount"/> or <see cref="ExpansionMarkerCount"/>; <see cref="MarkerTotal"/> of them built.</summary>
 	public IReadOnlyList<Es1HddMarker> Markers => _markers;
 
 	/// <summary><c>+0x71</c>, the map viewport, in the canvas's coordinates.</summary>
@@ -152,7 +181,7 @@ public sealed class Es1HddMap {
 	// ---- The view.
 
 	/// <summary>
-	/// <c>HddMap_ZoomOut</c> (<c>0003fc70</c>) (docs/es1/simulation/hdd-command-screen.md#the-map): while the scale plus
+	/// <c>HddMap_ZoomOut</c> (<c>0003fc70</c>, <c>ES1XDBSIM 00043e54</c>) (docs/es1/simulation/hdd-command-screen.md#the-map): while the scale plus
 	/// <see cref="ZoomStep"/> is at most <see cref="MaxScale"/>, the step added, <see cref="RecomputePanStep"/>, the grid
 	/// dirty and the map dirty.
 	/// </summary>
@@ -162,7 +191,7 @@ public sealed class Es1HddMap {
 		}
 	}
 
-	/// <summary><c>HddMap_ZoomIn</c> (<c>0003fca4</c>): while the scale less <see cref="ZoomStep"/> is at least <see cref="MinScale"/>, the step taken off, as <see cref="ZoomOut"/>.</summary>
+	/// <summary><c>HddMap_ZoomIn</c> (<c>0003fca4</c>, <c>ES1XDBSIM 00043e8c</c>): while the scale less <see cref="ZoomStep"/> is at least <see cref="MinScale"/>, the step taken off, as <see cref="ZoomOut"/>.</summary>
 	public void ZoomIn() {
 		if (Scale - ZoomStep >= MinScale) {
 			Zoom(-ZoomStep);
@@ -206,9 +235,19 @@ public sealed class Es1HddMap {
 
 	/// <summary>
 	/// <c>HddMap_RecomputePanStep</c> (<c>00041994</c>): the pan step (((scale − <see cref="MinScale"/>) &gt;&gt; 3) ×
-	/// 11875 / 118750) × 8 + 5000, the product a 32-bit one that wraps as retail's does.
+	/// 11875 / 118750) × 8 + 5000, the product a 32-bit one that wraps as retail's does. The expansion's (<c>ES1XDBSIM
+	/// 00045ca4</c>) is (((scale − <see cref="MinScale"/>) &gt;&gt; 8) × 95000 / (<see cref="MaxScale"/> −
+	/// <see cref="MinScale"/>)) × 256 + 5000; a full scale of <see cref="MinScale"/>, where it divides by zero, takes a
+	/// range of 1, an engine guard.
 	/// </summary>
-	public void RecomputePanStep() => PanStep = unchecked(((Scale - MinScale) >> 3) * 11875) / 118750 * 8 + 5000;
+	public void RecomputePanStep() {
+		if (_expansion) {
+			int range = MaxScale - MinScale;
+			PanStep = unchecked(((Scale - MinScale) >> 8) * 95000) / (range == 0 ? 1 : range) * 256 + 5000;
+		} else {
+			PanStep = unchecked(((Scale - MinScale) >> 3) * 11875) / 118750 * 8 + 5000;
+		}
+	}
 
 	/// <summary><c>HddMap_ToViewport</c> (<c>0003fd84</c>)(screen, out, point): the point plus the viewport's corner and its half-extent.</summary>
 	/// <param name="point">The point.</param>
@@ -238,8 +277,8 @@ public sealed class Es1HddMap {
 	/// <summary>
 	/// <c>HddCommandScreen_HitTestMarker</c> (<c>00040410</c>)(screen, point)
 	/// (docs/es1/simulation/hdd-command-screen.md#the-map): the camera installed (<see cref="InstallCamera"/>); the point
-	/// back through <see cref="FromViewport"/> with <i>y</i> negated, (<i>x</i> × scale &gt;&gt; 7, scale, <i>y</i> ×
-	/// scale &gt;&gt; 7) put through the camera's frame into <see cref="MapCursor"/>; the same for (<i>x</i> − 5,
+	/// back through <see cref="FromViewport"/> with <i>y</i> negated, (<i>x</i> × scale &gt;&gt; <i>k</i>, scale, <i>y</i> ×
+	/// scale &gt;&gt; <i>k</i>), <i>k</i> <see cref="FocalShift"/>, put through the camera's frame into <see cref="MapCursor"/>; the same for (<i>x</i> − 5,
 	/// <i>y</i> − 5), and <i>h</i> the cursor's <i>x</i> less that point's. Answers the first object of the live object
 	/// list whose <i>x</i> and <i>y</i> both lie strictly within <i>h</i> of the cursor's, or none.
 	/// </summary>
@@ -285,25 +324,53 @@ public sealed class Es1HddMap {
 	/// another, size 7, and of any other type <c>0x4a</c> or <c>0x48</c>, size 13, each ranged with that size, the pixel
 	/// color <c>0x32</c> on side 0 and <c>0x35</c> on another and <see cref="Es1HddMarker.ApparentReferenceSize"/>; an
 	/// object of another class none. Then the markers built. Retail counts past the 75 markers and writes through the
-	/// pointer after the array (docs/es1/simulation/hdd-command-screen.md#open); this engine stops at 75, and skips an
+	/// pointer after the array (docs/es1/simulation/hdd-command-screen.md#open); this engine stops at the markers there are, and skips an
 	/// object with no group or a class-1 object that is not a structure, through which retail reads, engine guards. The
 	/// markers past the count, which retail frees and leaves in the array, stay here unbuilt.
+	/// <para>The expansion's (<c>ES1XDBSIM 00044c14</c>;
+	/// docs/es1/simulation/hdd-command-screen.md#the-expansions-markers) walks the pools rather than the live object list,
+	/// the structures, the HERCs and the flyers, each oldest first, and then adds the route.</para>
 	/// </summary>
 	public void BuildMapMarkers() {
-		var machine = Cockpit.Machine;
-		if (machine?.Group?.Route is { } route) {
-			int count = Math.Min(route.Length - 1, 9);
-			for (int i = 0; i < count && MarkerTotal < MarkerCount; i++) {
-				var marker = _markers[MarkerTotal++];
-				marker.Frame = (short)i;
-				marker.RoutePoint = route[i + 1];
-				marker.SetSize(9);
-			}
+		var globals = Cockpit.Globals;
+		if (_expansion) {
+			AddObjectMarkers(globals.Structures.Live);
+			AddObjectMarkers(globals.MechPool);
+			AddObjectMarkers(globals.Flyers.Live);
+			AddRouteMarkers();
+		} else {
+			AddRouteMarkers();
+			AddObjectMarkers(globals.LiveObjects);
 		}
 
-		foreach (var simObject in Cockpit.Globals.LiveObjects) {
-			if (MarkerTotal >= MarkerCount) {
-				break;
+		MarkersBuilt = true;
+	}
+
+	/// <summary><see cref="BuildMapMarkers"/>'s route markers.</summary>
+	private void AddRouteMarkers() {
+		if (Cockpit.Machine?.Group?.Route is not { } route) {
+			return;
+		}
+
+		int count = Math.Min(route.Length - 1, 9);
+		for (int i = 0; i < count && MarkerTotal < _markers.Length; i++) {
+			var marker = _markers[MarkerTotal++];
+			marker.Frame = (short)i;
+			marker.RoutePoint = route[i + 1];
+			marker.SetSize(9);
+		}
+	}
+
+	/// <summary>
+	/// <see cref="BuildMapMarkers"/>'s markers of a list of objects, each what the expansion's
+	/// <c>HddCommandScreen_AddObjectMarker</c> (<c>ES1XDBSIM 00044dd8</c>) does and the base game does inline.
+	/// </summary>
+	/// <param name="objects">The objects, in the order their markers are painted.</param>
+	private void AddObjectMarkers(IEnumerable<IEs1SimObject> objects) {
+		var machine = Cockpit.Machine;
+		foreach (var simObject in objects) {
+			if (MarkerTotal >= _markers.Length) {
+				return;
 			}
 
 			if (MarkerFor(simObject, machine) is not { } kind) {
@@ -323,8 +390,6 @@ public sealed class Es1HddMap {
 				marker.ApparentReference = Es1HddMarker.ApparentReferenceSize;
 			}
 		}
-
-		MarkersBuilt = true;
 	}
 
 	/// <summary>
@@ -346,6 +411,9 @@ public sealed class Es1HddMap {
 	/// by its <see cref="Es1HddMarker.DrawnHalfSize"/> on every side less a pixel at the right and the bottom, framed in
 	/// <see cref="ChosenFrameColor"/>. With no machine, where retail reads through a null pointer, the center stays where
 	/// it was, and a grid span of 0 or less, whose loops would never end in retail, draws no grid, engine guards.
+	/// <para>The expansion's (<c>ES1XDBSIM 00044f78</c>) frames the chosen unit from the center of its marker's rect, 2
+	/// pixels past the drawn half-size at the left and top and 1 at the right and bottom, so a HERC's frame, whose drawn
+	/// half-size is 0, is 4 pixels square.</para>
 	/// </summary>
 	public void DrawMap() {
 		var canvas = Cockpit.PushCanvasContext();
@@ -376,7 +444,7 @@ public sealed class Es1HddMap {
 		var low = Project(new Vec3i(GrownBox.MinX, GrownBox.MinY, 0));
 		var high = Project(new Vec3i(GrownBox.MaxX, GrownBox.MaxY, 0));
 		map.OutlineRect(low.X, low.Y, high.X, high.Y, BorderColor);
-		canvas.Display.DrawWorldView(map.Rect, new Es1RectView(new Vec3i(CenterX, CenterY, Scale), (Pitch, 0, 0), NearPlane,
+		canvas.Display.DrawWorldView(map.Rect, new Es1RectView(new Vec3i(CenterX, CenterY, Scale), (Pitch, 0, 0), 1 << FocalShift,
 			FocalShift, (-MapOrigin.X, -MapOrigin.Y), map.Rect.X0, Es1RectScene.HddMapZoneShapes));
 
 		Es1HddMarker? chosen = null;
@@ -390,7 +458,13 @@ public sealed class Es1HddMap {
 			var (x0, y0) = FromViewport((chosen.Rect.X0, chosen.Rect.Y0));
 			var (x1, y1) = FromViewport((chosen.Rect.X1, chosen.Rect.Y1));
 			int grow = chosen.DrawnHalfSize;
-			map.OutlineRect(x0 - grow, y0 - grow, x1 + grow - 1, y1 + grow - 1, ChosenFrameColor);
+			if (_expansion) {
+				var (halfX, halfY) = chosen.HalfSize;
+				map.OutlineRect(x0 + halfX - grow - 2, y0 + halfY - grow - 2, x1 - halfX + grow + 1, y1 - halfY + grow + 1,
+					ChosenFrameColor);
+			} else {
+				map.OutlineRect(x0 - grow, y0 - grow, x1 + grow - 1, y1 + grow - 1, ChosenFrameColor);
+			}
 		}
 	}
 
@@ -399,7 +473,7 @@ public sealed class Es1HddMap {
 	/// <summary>The marker at an index, unless retail has freed it: past the count once the markers are built.</summary>
 	/// <param name="index">The marker's index.</param>
 	internal Es1HddMarker? LiveMarker(int index) =>
-		index >= 0 && index < MarkerCount && (!MarkersBuilt || index < MarkerTotal) ? _markers[index] : null;
+		index >= 0 && index < _markers.Length && (!MarkersBuilt || index < MarkerTotal) ? _markers[index] : null;
 
 	/// <summary>
 	/// The camera's position (its <c>+0</c>–<c>+8</c>) the center and the scale, <c>Raster_InstallViewProjection</c> of it
@@ -536,6 +610,9 @@ public sealed class Es1HddMap {
 	/// <see cref="PlaceMarker"/>. The pick is the current one while it is held, in <c>HudColorTable_Get</c>(slot); else
 	/// the saved one while it is held, in that color less 1; else nothing is drawn. The line ends at the pick's point, or
 	/// at its unit's position, projected at its own height. A color of 0 draws nothing.
+	/// <para>The expansion draws no line to a current unit on side 1 that is not radar-visible. As in
+	/// <see cref="PlaceMarker"/>, retail's one more case, the unit's last-known point while its byte <c>+0xa1</c> is 0, does
+	/// not run and is left out.</para>
 	/// <para>Engine guard: a pick whose kind is neither a point nor a unit, or whose unit is missing, draws nothing, where
 	/// retail draws to a stale point or reads through a null pointer.</para>
 	/// </summary>
@@ -550,6 +627,10 @@ public sealed class Es1HddMap {
 			color = Es1Cockpit.SquadSlotColor(slot);
 			end = pick.CurrentKind == Es1HddPickRecord.PointKind ? pick.CurrentPoint
 				: pick.CurrentKind == Es1HddPickRecord.UnitKind ? pick.CurrentUnit?.Position : null;
+			if (_expansion && pick.CurrentKind == Es1HddPickRecord.UnitKind
+					&& pick.CurrentUnit is { RadarVisible: false, Group: { } group } && (sbyte)group.Side == 1) {
+				return;
+			}
 		} else if (pick.SavedHeld) {
 			color = Es1Cockpit.SquadSlotColor(slot) - 1;
 			end = pick.SavedKind == Es1HddPickRecord.PointKind ? pick.SavedPoint
@@ -569,7 +650,8 @@ public sealed class Es1HddMap {
 
 	/// <summary>
 	/// What <see cref="BuildMapMarkers"/> gives the object: its frame, size, whether it is ranged and the
-	/// ranged pixel's color, or none.
+	/// ranged pixel's color, or none. The expansion's landing craft, structure type 10, takes types 5, 6 and 8's frames, and
+	/// its colors are 1 on side 0 and, on another, 7 for those four types and <c>0x35</c> for the rest.
 	/// </summary>
 	/// <param name="simObject">The object.</param>
 	/// <param name="machine">The cockpit's machine, or null.</param>
@@ -598,8 +680,12 @@ public sealed class Es1HddMap {
 				}
 
 				bool friendly = baseGroup.Side == 0;
-				short color = friendly ? (short)0x32 : (short)0x35;
-				return structure.Type.Index is Es1Base.FirstRadarType or Es1Base.LastRadarType or Es1Base.ArmedType
+				bool armed = structure.Type.Index is Es1Base.FirstRadarType or Es1Base.LastRadarType or Es1Base.ArmedType
+					|| _expansion && structure.Type.Index == Es1Base.LandingCraftType;
+				short color = _expansion
+					? friendly ? (short)1 : armed ? (short)7 : (short)0x35
+					: friendly ? (short)0x32 : (short)0x35;
+				return armed
 					? (friendly ? (short)0x4b : (short)0x49, 7, true, color)
 					: (friendly ? (short)0x4a : (short)0x48, 13, true, color);
 			default:
@@ -608,7 +694,7 @@ public sealed class Es1HddMap {
 	}
 
 	/// <summary>
-	/// (x × scale &gt;&gt; 7, scale, y × scale &gt;&gt; 7) through
+	/// (x × scale &gt;&gt; <i>k</i>, scale, y × scale &gt;&gt; <i>k</i>), <i>k</i> <see cref="FocalShift"/>, through
 	/// <c>Transform_ApplyToPoint</c> with <c>g_ViewToModel</c>, the camera's frame: a point of the map's context on the
 	/// ground.
 	/// </summary>

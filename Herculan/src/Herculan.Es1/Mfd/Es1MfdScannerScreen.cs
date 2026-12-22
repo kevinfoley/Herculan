@@ -160,7 +160,8 @@ public sealed class Es1MfdScannerScreen : Es1MfdScreen {
 	/// <c>Math_AsinBam</c>((<i>dx</i> &lt;&lt; 14) / <i>d</i>) + the heading, and the pixel at the
 	/// center plus <c>Math_Q14Multiply</c>(<i>d</i>, <c>Math_CosBam</c>(<i>a</i>)) and (<i>d</i>,
 	/// <c>Math_CosBam</c>(<i>a</i> − <c>0x4000</c>)), each over <see cref="Scale"/>, truncated; its pen
-	/// <see cref="FriendColor"/> for side 0, else by its class. Answers the pixel and the signed <i>d</i>, or null. An
+	/// <see cref="FriendColor"/> for side 0, else by its class. On an expansion install the offset is instead turned
+	/// through the installed view (<see cref="PlotThroughView"/>). Answers the pixel and the signed <i>d</i>, or null. An
 	/// object with no group, through which retail reads, is not plotted, an engine guard.
 	/// </summary>
 	/// <param name="canvas">The canvas drawn on.</param>
@@ -188,13 +189,19 @@ public sealed class Es1MfdScannerScreen : Es1MfdScreen {
 			return null;
 		}
 
-		if (dy > 0) {
-			d = -d;
+		int x, y;
+		if (Cockpit.Globals.Build.IsExpansion) {
+			(x, y) = PlotThroughView(dx, dy);
+		} else {
+			if (dy > 0) {
+				d = -d;
+			}
+
+			short a = unchecked((short)(0x4000 - SimTrig.Asin((short)((dx << 14) / d)) + heading));
+			x = SimMath.Q14MultiplyRounded(d, SimTrig.Cos(a)) / Scale + Center.X;
+			y = SimMath.Q14MultiplyRounded(d, SimTrig.Cos(unchecked((short)(a - 0x4000)))) / Scale + Center.Y;
 		}
 
-		short a = unchecked((short)(0x4000 - SimTrig.Asin((short)((dx << 14) / d)) + heading));
-		int x = SimMath.Q14MultiplyRounded(d, SimTrig.Cos(a)) / Scale + Center.X;
-		int y = SimMath.Q14MultiplyRounded(d, SimTrig.Cos(unchecked((short)(a - 0x4000)))) / Scale + Center.Y;
 		byte color = side == 0 ? FriendColor : other.TargetClass switch {
 			Es1MfdStatusScreen.HercClass => HercColor,
 			Es1MfdStatusScreen.StructureClass => StructureColor,
@@ -203,6 +210,19 @@ public sealed class Es1MfdScannerScreen : Es1MfdScreen {
 		};
 		canvas.Plot(x, y, color);
 		return (x, y, d);
+	}
+
+	/// <summary>
+	/// The expansion's plot (<c>MfdRadarScreen_Paint</c>, <c>ES1XDBSIM 00038fb4</c>;
+	/// docs/es1/simulation/mfd-scanner.md#the-expansions-plot): the offset turned through the installed view transform
+	/// (<see cref="Es1ViewProjection.RotateGroundOffset"/>), <i>x</i> and −<i>y</i> each over <see cref="Scale"/>,
+	/// truncated, from the center. Before the first 3D pass the installed transform is the identity, as retail starts it.
+	/// </summary>
+	/// <param name="dx">The contact's x less the machine's.</param>
+	/// <param name="dy">Its y less the machine's.</param>
+	private (int X, int Y) PlotThroughView(int dx, int dy) {
+		var (across, ahead) = Cockpit.Projection?.RotateGroundOffset(dx, dy) ?? (dx, dy);
+		return (across / Scale + Center.X, -ahead / Scale + Center.Y);
 	}
 
 	/// <summary><c>ltoa</c> in base 10, right-aligned and zero-padded in <see cref="FieldWidth"/> characters.</summary>

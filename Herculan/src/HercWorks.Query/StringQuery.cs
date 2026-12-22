@@ -2,14 +2,14 @@ using HercWorks.Core.Data.File;
 
 namespace HercWorks.Query;
 
-/// <summary>One <c>STRINGS0.STR</c> group: its index and how many entries it holds.</summary>
+/// <summary>One string-table group: its index and how many entries it holds.</summary>
 internal sealed record StringGroup(int Group, int Entries);
 
 /// <summary>One entry of a group: its text, the text's length without the NUL, and its attribute bytes.</summary>
 internal sealed record StringEntry(int Index, string Text, int Length, byte[] Attributes);
 
 /// <summary>
-/// <c>strings</c>: the install's <c>STRINGS0.STR</c> as <see cref="StringFile"/> reads it
+/// <c>strings</c>: the install's <c>STRINGS0.STR</c>, or the table <c>--name</c> names, as <see cref="StringFile"/> reads it
 /// (docs/retail/formats/str-strings.md, docs/es1/formats/str-strings.md#the-groups): its groups, or one group's
 /// entries with their attribute bytes.
 /// </summary>

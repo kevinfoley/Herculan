@@ -241,6 +241,16 @@ internal sealed class RetailData {
 			bases, es1Bases, mechs, flyers, strings, chassis, cockpitLayouts);
 	}
 
+	/// <summary>A string table of the simulator's <c>str</c> folder, from the archive of highest precedence that holds it, or null when none does.</summary>
+	/// <param name="installRoot">The install.</param>
+	/// <param name="name">The table's file name; <c>.STR</c> is added when it has no extension.</param>
+	public static StringFile? LoadSimStrings(string installRoot, string name) {
+		string file = Path.HasExtension(name) ? name : name + ".STR";
+		return VolumeGroup.Mount(Voln.DbsimProgram, installRoot, DiscDirectory(installRoot)).Find("STR", file) is { RawBytes: { } bytes }
+			? new StringFileTransformer().Parse(bytes)
+			: null;
+	}
+
 	/// <summary>
 	/// The name a structure type's MFD readout gives it. ES2's: <c>STRINGS0.STR</c> group 23 or 24, picked
 	/// by its texture selector, at its silhouette index (docs/retail/simulation/mfd.md#viewport-and-condition-per-class).

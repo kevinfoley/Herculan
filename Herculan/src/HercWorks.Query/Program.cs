@@ -1,6 +1,7 @@
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using HercWorks.Core.Data.File;
 using HercWorks.Core.Io.Transform;
 
 namespace HercWorks.Query;
@@ -71,7 +72,9 @@ internal static class Program {
 		                                   and hex; without, the record's fields with their offsets and
 		                                   types. ES2's records are 216 bytes, ES1's 192. --type picks
 		                                   the chassis (default all)
-		  strings [--group <n>]            the install's STRINGS0.STR: its groups and their entry counts;
+		  strings [--name <file>] [--group <n>]
+		                                   the install's STRINGS0.STR, or with --name another table of
+		                                   the simulator's str folder (PILOTS): its groups and their entry counts;
 		                                   with --group, that group's entries, each with its text's
 		                                   length and its attribute bytes
 		  flag <n> [<n>...]                every record testing or writing each campaign flag named.
@@ -425,7 +428,7 @@ internal static class Program {
 		}
 
 		if (command == "strings") {
-			return Strings(output, data, group, json);
+			return Strings(output, name == null ? data.SimStrings : RetailData.LoadSimStrings(install, name), name ?? "STRINGS0", group, json);
 		}
 
 		if (command == "menu") {
@@ -828,9 +831,9 @@ internal static class Program {
 		return 0;
 	}
 
-	private static int Strings(TextWriter output, RetailData data, string? spec, bool json) {
-		if (data.SimStrings is not { } strings) {
-			return Fail($"No STRINGS0.STR in the simulator's archives.");
+	private static int Strings(TextWriter output, StringFile? table, string file, string? spec, bool json) {
+		if (table is not { } strings) {
+			return Fail($"No {file} string table in the simulator's archives.");
 		}
 
 		if (spec == null) {

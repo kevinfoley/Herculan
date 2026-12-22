@@ -49,6 +49,9 @@ public sealed class Es1HddCommandScreen : Es1HddPage {
 	private readonly bool[] _available = new bool[RowCount];
 	private readonly Es1Label _message;
 
+	/// <summary><c>HddCommandScreen_RingPhaseLatch</c> (<c>ES1XDBSIM 0009b86e</c>), a global: the clock's bit <c>0x10</c> as the last update saw it.</summary>
+	private bool _ringPhaseLatch;
+
 	/// <summary>
 	/// <c>HddCommandScreen_Ctor</c> (<c>ES1DBSIM 0003ee58</c>)(0, display, orderColumn,
 	/// screen) (docs/es1/simulation/hdd-command-screen.md#building-it--hddcommandscreen_ctor-0003ee58):
@@ -169,7 +172,7 @@ public sealed class Es1HddCommandScreen : Es1HddPage {
 	/// <summary><c>+0x15a</c>, the queued click came from a key.</summary>
 	public bool KeyClick { get; private set; }
 
-	/// <summary><c>+0x15c</c>, the chosen unit, which <c>Tab</c> sets and <c>Enter</c> picks.</summary>
+	/// <summary><c>+0x15c</c>, the chosen unit, which <c>Tab</c> sets, on an expansion install a map pick too, and <c>Enter</c> picks.</summary>
 	public IEs1SimObject? ChosenUnit { get; private set; }
 
 	/// <summary><c>+0x17c</c>, the pick cursor is up.</summary>
@@ -187,10 +190,18 @@ public sealed class Es1HddCommandScreen : Es1HddPage {
 	/// <summary><c>HddCommandScreen_BlinkPhase</c> (<c>00094867</c>), a global: while set, the selected squadmate's marker is not painted.</summary>
 	public bool BlinkPhase { get; private set; }
 
+	/// <summary>
+	/// <c>HddMarker_RingPhase</c> (<c>ES1XDBSIM 0009b83c</c>), an <c>int16</c> global the expansion alone has: 0 to 3, the
+	/// ring <see cref="Es1HddMarker.Paint"/> draws round a structure whose radar is on, none at 0; kept with the screen.
+	/// </summary>
+	public short RingPhase { get; private set; }
+
 	/// <summary><c>HddCommandScreen_MapDirty</c> (<c>00094868</c>), a global: the update redraws the map.</summary>
 	public bool MapDirty { get; internal set; }
 
 	private Es1Cockpit Cockpit => Display.Cockpit;
+
+	private bool IsExpansion => Cockpit.Globals.Build.IsExpansion;
 
 	// ---- The slots.
 
@@ -238,6 +249,10 @@ public sealed class Es1HddCommandScreen : Es1HddPage {
 	/// slot <c>+0x18</c>, the viewport copied to the page on the screen and the channel's slot <c>+0x14</c>, the stage 0
 	/// and the map clean. Every copy is <see cref="Es1Cockpit.DrawToCockpit"/> with 1. A saved unit pick with no unit,
 	/// which retail reads through, is left as it is, an engine guard.
+	/// <para>The expansion's (<c>ES1XDBSIM 00043708</c>; docs/es1/simulation/hdd-command-screen.md#the-expansions-screen)
+	/// also steps <see cref="RingPhase"/> on 0 to 3 each time the clock's bit <c>0x10</c> comes on, before the blink tick,
+	/// and drops the picks when the saved unit with the saved pick held, or the current unit with the current one held, is
+	/// destroyed.</para>
 	/// </summary>
 	public override void Update() {
 		if (ListClickWaiting) {
@@ -245,6 +260,15 @@ public sealed class Es1HddCommandScreen : Es1HddPage {
 		}
 
 		uint now = Cockpit.Globals.Clock.Clock;
+		if (IsExpansion) {
+			bool high = (now & 0x10) != 0;
+			if (high && !_ringPhaseLatch) {
+				RingPhase = (short)((RingPhase + 1) % 4);
+			}
+
+			_ringPhaseLatch = high;
+		}
+
 		if (BlinkDeadline < now) {
 			BlinkDeadline = now + BlinkCounts;
 			BlinkTick();
@@ -258,8 +282,9 @@ public sealed class Es1HddCommandScreen : Es1HddPage {
 			}
 		}
 
-		if (SelectedPick is { } pick && (pick.SavedHeld || pick.CurrentHeld) && pick.SavedKind == Es1HddPickRecord.UnitKind
-				&& pick.SavedUnit is { Destroyed: true }) {
+		if (SelectedPick is { } pick && pick.SavedKind == Es1HddPickRecord.UnitKind && (IsExpansion
+				? pick.SavedHeld && pick.SavedUnit is { Destroyed: true } || pick.CurrentHeld && pick.CurrentUnit is { Destroyed: true }
+				: (pick.SavedHeld || pick.CurrentHeld) && pick.SavedUnit is { Destroyed: true })) {
 			pick.SavedHeld = false;
 			pick.CurrentHeld = false;
 		}
@@ -757,20 +782,28 @@ public sealed class Es1HddCommandScreen : Es1HddPage {
 	/// then for 11, or once ready, it is done. For 12 not ready, 13 and 14, <see cref="Es1HddMap.MapCursor"/> becomes the current
 	/// pick, a point, the same way. Then, for any order, the click done and the map dirty. An object with no group, through
 	/// which retail reads, is not taken, an engine guard.
+	/// <para>The expansion's (<c>ES1XDBSIM 00044440</c>) takes the unit at any range, makes it the chosen unit too, and for
+	/// 12 takes the map cursor whenever no unit was taken, ready or not.</para>
 	/// </summary>
 	public void PickTarget() {
 		var found = Map.HitTestMarker(MapClickPoint);
 		var pick = SelectedPick;
 		switch (ArmedOrder) {
 			case AttackOrder or DefendOrder:
-				if (found is { Group: { } group } && Cockpit.Mfd.InScannerRange(found)) {
+				bool taken = false;
+				if (found is { Group: { } group } && (IsExpansion || Cockpit.Mfd.InScannerRange(found))) {
 					var side = (sbyte)group.Side;
 					if (ArmedOrder == DefendOrder && side == 0 || ArmedOrder == AttackOrder && side == 1) {
+						if (IsExpansion) {
+							ChosenUnit = found;
+						}
+
 						TakePick(pick, found);
+						taken = true;
 					}
 				}
 
-				if (ArmedOrder == AttackOrder || ReadyToSend) {
+				if (ArmedOrder == AttackOrder || (IsExpansion ? taken : ReadyToSend)) {
 					break;
 				}
 

@@ -201,6 +201,15 @@ The three squad comm boxes, buttons 10–12, are [their own doc](hdd-comm-boxes.
 
 The callers of the squad and pilot helpers in this file are `CommBox_OnMessageBegin` and `CommBox_OnMessageEnd` (`Squad_IndexOf`), `HddGauge_LoadPilotFrames` (`Pilot_PortraitOf`, `Pilot_VoiceBankOf`, `HudColorTable_Get`), `CommBox_BeginMessage` (`Pilot_VoiceBankOf`), `HddDamageScreen_SetSubjectCaption` (`HudColorTable_Get`) and `HddDisplay_Update` (`Player_DependentCondition`)..
 
+## The expansion's display
+
+**The expansion's display is the base game's without the three developer keys, and with comm boxes whose picture fills the box to its edges.** Addresses here are `ES1XDBSIM`'s.
+
+- `HddDisplay_KeyDispatch` (`000412c0`) looks a code up among 14, `HddDisplay_KeyCodes` (`0009b554`): the base game's [list](#keys) without `0x64b`, `0x64d` and `0x62b`, which go to the current page like any other code, and neither page lists them.
+- `HddDisplay_Repaint` (`00040d24`) stores a comm box's whole rect as the gauge's video rect `+0x1d` and insets only its own fill of a box with no name. The static and the face are clipped to the video rect and placed from its corner, and the idle fill and the copies to the screen take it whole, so all of them reach one pixel further on every side than the base game's, and the static and the face stand one pixel up and left.
+
+`HddButton_Paint` (`00042c2c`) and the rest of the display are the base game's statements. The comm boxes' names and talking face change too ([the comm boxes](hdd-comm-boxes.md#the-expansions-names)), and so does [the command screen](hdd-command-screen.md#the-expansions-screen); the damage screen, `HddDamageScreen_Update` (`00046a30`), does not.
+
 ## Callees of other modules
 
 Read for this file and named with it:

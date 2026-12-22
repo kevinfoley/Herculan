@@ -226,6 +226,43 @@ The cases from `0003f982` are undefined bytes in `ES1Recon`, read here as the im
 
 ES2's (`0044d6b8`) takes a unit on its side alone, stores it as the chosen unit `+0x15c` too, and takes the gridpoint for 12 whenever no unit was taken. So in ES1 `+0x104`, which any earlier pick of the armed order has set, keeps `DEFEND POSITION` from moving its gridpoint until the order is sent, re-armed or dropped; and of the file's functions only `Tab`'s case sets the chosen unit, so `Enter` with `ATTACK ENEMY` after a mouse pick and no `Tab` queues no click ([Open](#open)).
 
+## The expansion's screen
+
+**The expansion's command screen moves halfway to ES2's ([command display](../../retail/simulation/heads-down-display.md#command-display--page-0)): twice the focal length, a zoom fitted to the mission area, picks at any range, boxes for distant structures and a pulsing ring round a running radar.** Addresses from here to [Functions](#functions) are `ES1XDBSIM`'s. What a player would see differently from the base game:
+
+- the magnifiers step between the closest view and the whole mission area, in about 25 steps, and the map opens at the far end of that range;
+- the grid's squares are 200,000 units (1200 m), as ES2's are;
+- `ATTACK ENEMY` and `DEFEND POSITION` take a unit at any distance, a unit picked on the map becomes the chosen unit, which gets its frame and which `Enter` picks again, and a click on open ground always moves `DEFEND POSITION`'s point;
+- a structure too far for its icon is a box in its side's color, where the base game shrinks the icon;
+- no line is drawn to a hostile pick that is not on radar.
+
+The functions that change:
+
+- **`HddCommandScreen_Update` (`00043708`)** also steps `HddMarker_RingPhase` (`0009b83c`) round 0 to 3 each time bit `0x10` of the clock comes on, about twice a second, for [the rings](#the-expansions-markers). It drops both held picks, with the saved kind 1, when the saved unit is destroyed with `+0xa5` set or the current unit with `+0xa6` set, ES2's test.
+- **`HddCommandScreen_PickTarget` (`00044440`)** is ES2's: it takes a unit on its side alone, with no scanner range test, stores it as the chosen unit `+0x15c` too, and for order 12 takes the map cursor's point whenever no unit was taken, whatever `+0x104` holds.
+
+`HddCommandScreen_FillOrderRecord` (`000448e0`) is the base game's code. It writes the order record's subject `+0x12` for a unit pick and its point for a point pick, and leaves the other as it was. `HddOrderRecord` (`000b86f8`) is one record for every order, and `es2_xref.py` finds no other write of its subject. In the base game nothing comes of that, but the expansion's `DEFEND POSITION` guards the record's subject whenever it is set ([the expansion's orders](ai-squadmates.md#the-expansions-orders)): once a unit has gone out with any order, a squadmate sent to defend a gridpoint goes to that unit instead.
+
+### The expansion's map
+
+`HddCommandScreen_Ctor` (`00042fc4`) builds the camera with near plane `0x100` and a focal length of 2⁸, so a scale *s* draws *s* / 256 world units to a pixel, computes the full zoom-out scale with a shift of 8 to match, and keeps two dwords the zooms read: `HddMap_FullScale` (`000b8d2c`), that scale, and `HddMap_ZoomStep` (`000b8d30`), a 25th of it less 50000, at least 5000. It builds 85 markers.
+
+- `HddMap_ZoomOut` (`00043e54`) and `HddMap_ZoomIn` (`00043e8c`) move the scale by `HddMap_ZoomStep`, up to `HddMap_FullScale` and down to 50000, 195 units (1.2 m) a pixel.
+- `HddMap_RecomputePanStep` (`00045ca4`): (((scale − 50000) ≫ 8) × 95000 / (`HddMap_FullScale` − 50000)) × 256 + 5000, so from 5000 units (30 m) at the closest zoom to about 100,000 units (600 m) at the whole mission area. A full scale of 50000 divides by zero.
+- `HddCommandScreen_DrawMap` (`00044f78`) projects (3,200,000, 3,200,000) for the grid. Its link line to a current unit on side 1 follows the markers' rule: the unit's position while it is radar-visible, else its last-known point while `+0xa1` is clear, which it never is, else no line; the saved pick's line has no such test. The chosen unit's frame runs from the center of its marker's rect, less the drawn half-size `+0x4a` less 2, to the center plus it plus 1.
+
+### The expansion's markers
+
+**`HddCommandScreen_BuildMapMarkers` (`00044c14`)** walks the three pools rather than the live object list, the structures (`g_BasePool`, `000b61ec`), the HERCs (`g_MechPool`, `000b6b7c`) and the flyers (`g_FlyerPool`, `000b6d5c`), each oldest first with `Pool_Prev`, and builds the route's markers last, so HERCs are drawn over structures and the route over everything. **`HddCommandScreen_AddObjectMarker` (`00044dd8`)**, (screen, object), is the base game's inline build of one marker ([building the markers](#building-the-markers)) with two changes: the landing craft, structure type 10, takes the frames and size of types 5, 6 and 8, and the color `+0x51` is 1 on side 0 and, on another side, 7 for those four types and `0x35` for the rest.
+
+**`HddMarker_Paint` (`00046020`)** draws what the base game's does ([the markers](#the-markers)) with these changes, *c* the point plus the half-size:
+
+- the octant moves *x* by `HddMarker_OctantNudgeX` (`0009b840`), the base game's values, and *y* by `HddMarker_OctantNudgeY` (`0009b848`): −4, −2, 0, 0, 0, 0, 0, −2;
+- a distance `+0x53` of 0 is made 1;
+- a ranged marker whose apparent size *a* is below the icon's rows is the rect from *c* − (*a* ≫ 1) to *c* + (*a* ≫ 1), filled `0x1d` and then framed in `+0x51`;
+- the drawn half-size `+0x4a` of a whole icon is `+0x4d` ≫ 1. The builder sets `+0x4d` for structures alone, and `Mem_New` zero-fills the marker ([the heap](memory.md#the-heap)), so a HERC's, a flyer's and a route marker's is 0, and a chosen HERC's frame is 4 pixels square on it;
+- last, a structure whose radar `+0x90` is on and which is not destroyed gets a one-pixel ring round *c* in `+0x51` while `HddMarker_RingPhase` *n* is above 0. With *h* the drawn half-size and *s* = 2*h* / 3, truncated, its radius is (*n* + 1) *s* + *h*, or *n* + *h* when *s* is 0. The ring so grows in three steps and goes out for the fourth. ES2's is one steady ring at the radar's range.
+
 ## Functions
 
 | ES1 | Address | ES2 |
@@ -272,7 +309,7 @@ The key slot's `Enter` table and `HddCommandScreen_PickTarget`'s and `HddCommand
 ## Open
 
 - **Open:** the file's source path: `es1_boilerplate.py bounds` finds no assert source path in `0003edbc`–`000420c7`.
-- **Open:** whether a retail mission has more HERCs, flyers and structures than the 75 markers less its player's route markers hold: `HddCommandScreen_BuildMapMarkers` counts on past 75 and reads the pointer after the array. Proposed check: one pass over the missions with `HercWorks.Query`, counting each mission's objects of those three classes and its player group's route points.
+- **Open:** whether a retail mission has more HERCs, flyers and structures than the 75 markers, the expansion's 85, less its player's route markers hold: `HddCommandScreen_BuildMapMarkers` counts on past them and reads the pointer after the array. Proposed check: one pass over the missions with `HercWorks.Query`, counting each mission's objects of those three classes and its player group's route points.
 - **Open:** what reads a marker's `+0x2e`/`+0x32`, `+0x36`, `+0x4d` and `+0x51`, which this file writes and `HddMarker_Paint` does not read, `+0x51` aside on a branch whose guard is never true.
 - **Open:** a retail check of the map's look, by eye in `F7`: with the zoom-in magnifier pressed until the map stops changing, neighboring grid lines 128 pixels apart; the border frame clear of the outermost structures and the route's points; the ground as flat-shaded shapes rather than contour bands; and the selected squadmate's marker blinking in its place while the others stay lit.
 - **Open:** whether `+0x103` and `+0x104` start at 0: the constructor writes neither, and the screen comes from `Mem_New` (`000015a4`) with 0 for the screen.

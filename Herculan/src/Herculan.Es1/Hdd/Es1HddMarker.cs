@@ -1,5 +1,6 @@
 using HercWorks.Core.Data.File.Dyn;
 using Herculan.Engine.Numerics;
+using Herculan.Es1.Panels;
 using Herculan.Es1.Sim;
 using Herculan.Es1.View;
 
@@ -20,6 +21,15 @@ public sealed class Es1HddMarker : Es1ButtonWidget {
 	/// on both axes, by its heading's octant.
 	/// </summary>
 	private static readonly sbyte[] OctantNudge = [0, 0, 0, 0, 0, -2, -4, -2];
+
+	/// <summary>
+	/// The expansion's move on <i>y</i>, <c>HddMarker_OctantNudgeY</c> (<c>ES1XDBSIM 0009b848</c>); its move on <i>x</i>,
+	/// <c>0009b840</c>, holds <see cref="OctantNudge"/>'s values.
+	/// </summary>
+	private static readonly sbyte[] ExpansionOctantNudgeY = [-4, -2, 0, 0, 0, 0, 0, -2];
+
+	/// <summary>The fill of the box the expansion draws for a structure's marker smaller than its icon.</summary>
+	private const byte BoxFill = 0x1d;
 
 	/// <summary>
 	/// <c>HddMarker_Ctor</c> (<c>ES1DBSIM 00041c50</c>)(0, screen, the rect (0, 0, 0, 0)): the
@@ -72,13 +82,17 @@ public sealed class Es1HddMarker : Es1ButtonWidget {
 	/// <summary><c>+0x4c</c>, a structure's marker, whose icon shrinks with its distance.</summary>
 	public bool Ranged { get; set; }
 
-	/// <summary><c>+0x4d</c>, the builder's size of a ranged marker, which <see cref="Paint"/> does not read (docs/es1/simulation/hdd-command-screen.md#open).</summary>
+	/// <summary>
+	/// <c>+0x4d</c>, the builder's size of a ranged marker, 0 for any other. The base game's <see cref="Paint"/> does not
+	/// read it (docs/es1/simulation/hdd-command-screen.md#open); half of it is what the expansion's leaves as
+	/// <see cref="DrawnHalfSize"/> for a whole icon.
+	/// </summary>
 	public short RangedSize { get; set; }
 
 	/// <summary><c>+0x4f</c>, the apparent size below which a ranged marker is a pixel; the builder's 0.</summary>
 	public short MinimumApparentSize { get; set; }
 
-	/// <summary><c>+0x51</c>, the pixel's color: 0x32 on side 0, 0x35 on another.</summary>
+	/// <summary><c>+0x51</c>, the pixel's color: 0x32 on side 0, 0x35 on another; in the expansion the box's and the ring's (<see cref="Es1HddMap"/>).</summary>
 	public short PixelColor { get; set; }
 
 	/// <summary><c>+0x53</c>, the map's paint's <c>Math_FastMagnitude3D</c> of the marker's point from the camera.</summary>
@@ -118,21 +132,28 @@ public sealed class Es1HddMarker : Es1ButtonWidget {
 	/// the frame stretched over <i>a</i> × <i>a</i> from the point plus the half-size less <i>a</i> &gt;&gt; 1 and
 	/// <i>a</i> &gt;&gt; 1 drawn; otherwise blitted whole as a marker that is not ranged. A distance of 0, where
 	/// retail divides by it, and a frame the file lacks, which retail reads past the array, draw nothing, engine guards.
+	/// The expansion moves <i>y</i> by its own table and draws the frame through <see cref="PaintExpansion"/>.
 	/// </summary>
 	public override void Paint() {
 		var map = Map.InstallMapContext(Screen.Display.Cockpit.PushCanvasContext());
 		var (x, y) = Map.FromViewport((Rect.X0, Rect.Y0));
 		DynamixBitmap? frame;
+		bool expansion = Screen.Display.Cockpit.Globals.Build.IsExpansion;
 		if (Object is not { } subject) {
 			frame = Map.Icon(Frame);
 		} else if (subject.TargetClass is Mfd.Es1MfdStatusScreen.HercClass or Mfd.Es1MfdStatusScreen.FlyerClass) {
 			int octant = Octant(unchecked((ushort)subject.Heading));
 			x += OctantNudge[octant];
-			y += OctantNudge[octant];
+			y += (expansion ? ExpansionOctantNudgeY : OctantNudge)[octant];
 			frame = Map.Icon(subject.Destroyed ? Frame : Frame + octant + 1);
 		} else if (subject.TargetClass == Mfd.Es1MfdStatusScreen.StructureClass) {
 			frame = Map.Icon(Frame);
 		} else {
+			return;
+		}
+
+		if (expansion) {
+			PaintExpansion(map, frame, x, y);
 			return;
 		}
 
@@ -158,6 +179,74 @@ public sealed class Es1HddMarker : Es1ButtonWidget {
 			map.Blit(frame, x, y);
 			DrawnHalfSize = (short)HalfSize.Y;
 		}
+	}
+
+	/// <summary>
+	/// The expansion's draw of the frame (<c>HddMarker_Paint</c>, <c>ES1XDBSIM 00046020</c>;
+	/// docs/es1/simulation/hdd-command-screen.md#the-expansions-markers), about the marker's center <i>c</i>, the point plus
+	/// the half-size. A marker that is not ranged, or whose apparent size <i>a</i> is the frame's height or more: the frame
+	/// blitted at the point and half of <see cref="RangedSize"/> drawn. Below <see cref="MinimumApparentSize"/>: a pixel at
+	/// <i>c</i> less <i>a</i> &gt;&gt; 1 and 0 drawn. Otherwise a box, <i>a</i> &gt;&gt; 1 either side of <i>c</i>, filled
+	/// <see cref="BoxFill"/> and framed in <see cref="PixelColor"/>, and <i>a</i> &gt;&gt; 1 drawn. A distance of 0 is made 1.
+	/// Then <see cref="PaintRadarRing"/> with the half-size <i>h</i> just drawn, or for the pixel its <i>a</i> &gt;&gt; 1.
+	/// </summary>
+	/// <param name="map">The map's canvas.</param>
+	/// <param name="frame">The icon, or null.</param>
+	/// <param name="x">The point's x.</param>
+	/// <param name="y">The point's y.</param>
+	private void PaintExpansion(Es1PanelCanvas map, DynamixBitmap? frame, int x, int y) {
+		int centerX = x + HalfSize.X, centerY = y + HalfSize.Y;
+		int half = RangedSize >> 1;
+		if (Ranged) {
+			if (Distance == 0) {
+				Distance = 1;
+			}
+
+			int apparent = unchecked(ApparentReference << 7) / Distance;
+			if (apparent < MinimumApparentSize) {
+				half = apparent >> 1;
+				centerX -= half;
+				centerY -= half;
+				map.Plot(centerX, centerY, (byte)PixelColor);
+				DrawnHalfSize = 0;
+				PaintRadarRing(map, centerX, centerY, half);
+				return;
+			}
+
+			if (frame != null && apparent < frame.Rows) {
+				half = apparent >> 1;
+				map.FillRect(centerX - half, centerY - half, centerX + half, centerY + half, BoxFill);
+				map.OutlineRect(centerX - half, centerY - half, centerX + half, centerY + half, (byte)PixelColor);
+				DrawnHalfSize = (short)half;
+				PaintRadarRing(map, centerX, centerY, half);
+				return;
+			}
+		}
+
+		map.Blit(frame, x, y);
+		DrawnHalfSize = (short)half;
+		PaintRadarRing(map, centerX, centerY, half);
+	}
+
+	/// <summary>
+	/// The expansion's ring round a structure whose radar <c>+0x90</c> is on and which is not destroyed, while
+	/// <see cref="Es1HddCommandScreen.RingPhase"/> <i>n</i> is above 0: a one-pixel ring in <see cref="PixelColor"/> of
+	/// radius (<i>n</i> + 1) × <i>s</i> + <i>h</i> round the center, <i>s</i> two thirds of <i>h</i>, truncated; for an
+	/// <i>s</i> of 0, <i>s</i> 1 and a radius one less. So the ring grows in three steps and goes out for the fourth.
+	/// </summary>
+	/// <param name="map">The map's canvas.</param>
+	/// <param name="centerX">The center's x.</param>
+	/// <param name="centerY">The center's y.</param>
+	/// <param name="half">The half-size <i>h</i>.</param>
+	private void PaintRadarRing(Es1PanelCanvas map, int centerX, int centerY, int half) {
+		if (Object is not { TargetClass: Mfd.Es1MfdStatusScreen.StructureClass, RadarOn: true, Destroyed: false } || Screen.RingPhase <= 0) {
+			return;
+		}
+
+		int step = (half << 1) / 3;
+		int radius = step == 0 ? Screen.RingPhase + half : (Screen.RingPhase + 1) * step + half;
+		map.DrawEllipse(new Es1Rect(centerX - radius, centerY - radius, centerX + radius, centerY + radius), (byte)PixelColor,
+			outline: true, displayRowsOnly: false);
 	}
 
 	/// <summary>

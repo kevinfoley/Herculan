@@ -53,6 +53,17 @@ public sealed class Es1ViewProjection {
 	public Vec3i ModelToView(Vec3i point) => WorldToView.TransformPoint(point.X, point.Y, point.Z);
 
 	/// <summary>
+	/// <c>Math_Rotate2DPoint</c> (<c>ES1XDBSIM 0006b89c</c>) of a ground offset through the leading 2×2 of the installed view
+	/// transform, <c>Raster_ViewTransformPtr</c> (<c>ES1XDBSIM 000c5712</c>): <i>x</i> across the view and <i>y</i> into it,
+	/// each rounded from Q14, with nothing of the view's height axis.
+	/// </summary>
+	/// <param name="x">The offset's world x.</param>
+	/// <param name="y">The offset's world y.</param>
+	public (int X, int Y) RotateGroundOffset(int x, int y) => (
+		(int)(((long)x * WorldToView.M[0] + (long)y * WorldToView.M[2] + 0x2000) >> 14),
+		(int)(((long)x * WorldToView.M[1] + (long)y * WorldToView.M[3] + 0x2000) >> 14));
+
+	/// <summary>
 	/// <c>Raster_PerspectiveDivide</c> (<c>0005c318</c>): {(<i>x</i> &lt;&lt; 8) / <i>y</i>, (<i>z</i> &lt;&lt; 8) /
 	/// <i>y</i>}, 32-bit, the division truncating.
 	/// </summary>

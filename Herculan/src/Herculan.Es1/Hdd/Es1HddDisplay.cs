@@ -58,7 +58,8 @@ public sealed class Es1HddDisplay {
 	/// <summary>
 	/// <c>HddDisplay_KeyCodes</c> (<c>00094574</c>), the 17 codes <see cref="KeyDispatch"/> takes: [Ctrl]+[Alt] with
 	/// keypad 4, keypad 6 and <c>\</c>; keypad 8, 2, 4 and 6; <c>1</c> to <c>3</c>; <c>=</c>, keypad <c>+</c>,
-	/// <c>-</c>, keypad <c>-</c>; <c>S</c>, <c>I</c> and <c>W</c>.
+	/// <c>-</c>, keypad <c>-</c>; <c>S</c>, <c>I</c> and <c>W</c>. The expansion's list (<c>ES1XDBSIM 0009b554</c>) is the
+	/// 14 after the first three.
 	/// </summary>
 	public static readonly ushort[] KeyCodes =
 		[0x64b, 0x64d, 0x62b, 0x48, 0x50, 0x4b, 0x4d, 0x02, 0x03, 0x04, 0x0d, 0x4e, 0x0c, 0x4a, 0x1f, 0x17, 0x11];
@@ -398,7 +399,9 @@ public sealed class Es1HddDisplay {
 	/// rect, each button's paint; the current page's show and repaint; the title indicator filled
 	/// <see cref="IndicatorLit"/> or <see cref="IndicatorUnlit"/> by its flag; <see cref="SetTitle"/>; and each comm
 	/// box's video rect set to its button's rect inset by a pixel on every side, then filled <see cref="LabelFill"/> while
-	/// the box has no name and painted by <see cref="Es1HddCommBox.PaintIdle"/> while it has.
+	/// the box has no name and painted by <see cref="Es1HddCommBox.PaintIdle"/> while it has. The expansion's
+	/// (<c>ES1XDBSIM 00040d24</c>) keeps the button's whole rect as the video rect and insets only this fill
+	/// (docs/es1/simulation/heads-down-display.md#the-expansions-display).
 	/// </summary>
 	public void Repaint() {
 		if (!Cockpit.RectCornerVisible(ScreenRect)) {
@@ -420,9 +423,10 @@ public sealed class Es1HddDisplay {
 		for (int i = 0; i < _commBoxes.Length; i++) {
 			var box = _commBoxes[i];
 			var rect = _buttons[FirstCommBoxButton + i].Rect;
-			box.VideoRect = new Es1Rect(rect.X0 + 1, rect.Y0 + 1, rect.X1 - 1, rect.Y1 - 1);
+			var inset = new Es1Rect(rect.X0 + 1, rect.Y0 + 1, rect.X1 - 1, rect.Y1 - 1);
+			box.VideoRect = Cockpit.Globals.Build.IsExpansion ? rect : inset;
 			if (box.Name == null) {
-				canvas.FillRect(box.VideoRect.X0, box.VideoRect.Y0, box.VideoRect.X1, box.VideoRect.Y1, LabelFill);
+				canvas.FillRect(inset.X0, inset.Y0, inset.X1, inset.Y1, LabelFill);
 			} else {
 				box.PaintIdle();
 			}
@@ -699,18 +703,19 @@ public sealed class Es1HddDisplay {
 	/// press buttons 2 to 5, <c>1</c> to <c>3</c> buttons 10 to 12, <c>-</c> and keypad <c>-</c> button 6, <c>=</c> and
 	/// keypad <c>+</c> button 7 (<see cref="PressButton"/>); <c>S</c>, <c>I</c> and <c>W</c> <see cref="SetPage"/> 1 and
 	/// the damage screen's <see cref="Es1HddDamageScreen.SetView"/> with 0, 1 and 2; [Ctrl]+[Alt] with keypad 4, keypad 6 and <c>\</c> <see cref="PostDebugMessage"/>. Any
-	/// other code goes to the current page's key slot, whose answer it returns.
+	/// other code goes to the current page's key slot, whose answer it returns. The expansion's (<c>ES1XDBSIM 000412c0</c>)
+	/// does not list the three [Ctrl]+[Alt] codes, so they go to the page too.
 	/// </summary>
 	/// <param name="code">The key code.</param>
 	public short KeyDispatch(ushort code) {
 		switch (code) {
-			case 0x64b:
+			case 0x64b when !Cockpit.Globals.Build.IsExpansion:
 				PostDebugMessage(-1);
 				break;
-			case 0x64d:
+			case 0x64d when !Cockpit.Globals.Build.IsExpansion:
 				PostDebugMessage(1);
 				break;
-			case 0x62b:
+			case 0x62b when !Cockpit.Globals.Build.IsExpansion:
 				PostDebugMessage(0);
 				break;
 			case 0x48:

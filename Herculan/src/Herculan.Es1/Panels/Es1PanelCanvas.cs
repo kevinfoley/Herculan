@@ -296,12 +296,14 @@ public sealed class Es1PanelCanvas : IEs1LabelSurface {
 	/// min(<i>b</i>, 199 − <i>cy</i>) about the centre, <i>cy</i> before the translation
 	/// (docs/es1/rendering/2d-drawing.md#ellipses-outlines-and-scaled-bitmaps); each list filled at the centre,
 	/// translated and cut to <see cref="ClipRect"/> as <c>Raster_FillSpanList</c> (<c>0008f68c</c>) does in clip mode 1.
-	/// outline draws the one-pixel ring, mode 4.
+	/// outline draws the one-pixel ring, mode 4. The expansion's (<c>ES1XDBSIM 00064950</c>) keeps every row from
+	/// −<i>b</i> to before <i>b</i>, as ES2's does.
 	/// </summary>
 	/// <param name="rect">The ellipse's bounding rectangle.</param>
 	/// <param name="color">The color.</param>
 	/// <param name="outline">Whether to draw the one-pixel ring rather than fill.</param>
-	public void DrawEllipse(Es1Rect rect, byte color, bool outline) {
+	/// <param name="displayRowsOnly">Whether the span list holds the display's rows alone; false for the expansion's.</param>
+	public void DrawEllipse(Es1Rect rect, byte color, bool outline, bool displayRowsOnly = true) {
 		int cx = (rect.X0 + rect.X1) >> 1, cy = (rect.Y0 + rect.Y1) >> 1;
 		int a = Math.Abs(rect.X1 - rect.X0) >> 1, b = Math.Abs(rect.Y1 - rect.Y0) >> 1;
 		if (a == 0 || b == 0) {
@@ -313,7 +315,8 @@ public sealed class Es1PanelCanvas : IEs1LabelSurface {
 			return;
 		}
 
-		int low = -Math.Min(b, cy), high = Math.Min(b, Es1CockpitViews.ScreenHeight - 1 - cy);
+		int low = displayRowsOnly ? -Math.Min(b, cy) : -b;
+		int high = displayRowsOnly ? Math.Min(b, Es1CockpitViews.ScreenHeight - 1 - cy) : b;
 		if (outline) {
 			FillSpans(Walk(a, b, (x, s) => (-x, -s)));
 			FillSpans(Walk(a, b, (x, s) => (s, x)));

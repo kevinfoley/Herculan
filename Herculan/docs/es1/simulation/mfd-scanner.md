@@ -86,6 +86,18 @@ The class is the object's `int16` `+0x162`. ES2's draws a 2 × 2 block in a `COL
 
 When the object is the cockpit's selection (`+0x20c`), the paint keeps its pixel for step 6 and its distance, `Hud_WorldUnitsToMetres`(|*d*|), for `+0x38`. The distance starts at 0 on every paint, so it reads `0000` while the selection is not plotted.
 
+## The expansion's plot
+
+**The expansion turns the contacts with the whole view, not its heading alone, so the plot narrows while the view is pitched or rolled.** Addresses here are `ES1XDBSIM`'s. Its `MfdRadarScreen_Paint` (`00038fb4`) is the base game's but for the pixel of a contact inside the range:
+
+```
+(rx, ry) = Math_Rotate2DPoint((dx, dy), Raster_ViewTransformPtr)
+x =  rx / +0x24 + center.x
+y = -ry / +0x24 + center.y                                           -- each division truncated
+```
+
+`Math_Rotate2DPoint` (`0006b89c`) takes four Q14 `int16`s, and `Raster_ViewTransformPtr` (`000c5712`) points to the installed view's world-to-view transform, whose first four are the rotation's part in *x* and *y* ([the transform](../rendering/view-transform-and-projection.md#globals)): *rx* is the offset across the view and *ry* the offset into it. With a level view that is the base game's plot. With the view pitched, a contact ahead is drawn nearer the center by the cosine of the pitch, and `DST:` still reads its whole distance. The installed view is the one `Raster_InstallViewProjection` (`000629c0`) last installed, in the forward view the camera of the frame's 3D pass ([the target box](cockpit-gunsight-hud.md#what-the-box-is-drawn-through) is drawn through the same one).
+
 ## Functions
 
 | ES1 | Address | ES2 |

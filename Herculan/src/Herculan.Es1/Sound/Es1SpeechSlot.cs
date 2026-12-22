@@ -24,6 +24,13 @@ public sealed class Es1SpeechSlot {
 	/// <summary><c>+0x08</c>, <c>int16</c>, the frame on show; −1 once the script has ended.</summary>
 	public short Frame { get; internal set; }
 
+	/// <summary>
+	/// <c>Snc_ShownFrame</c> (<c>ES1XDBSIM 000546c4</c>), the frame the expansion's comm box shows
+	/// (docs/es1/simulation/hdd-comm-boxes.md#the-expansions-talking-face): <see cref="Frame"/>, but 0 once the script has
+	/// ended while <see cref="LineSound"/> still plays.
+	/// </summary>
+	public short ShownFrame() => Frame == -1 && LineSound?.IsPlaying() == true ? (short)0 : Frame;
+
 	/// <summary><c>+0x0a</c>, the cursor into <see cref="Script"/>, as an index.</summary>
 	public int Cursor { get; internal set; }
 
