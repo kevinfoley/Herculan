@@ -4,7 +4,7 @@ namespace Herculan.Es1.Input;
 /// <c>IMFlightstickPro</c>: <c>IMFlightstickPro_Ctor</c> (<c>ES1DBSIM 0004c114</c>) builds on <c>IMFlightstick</c>'s,
 /// then class 3, buttons 0–3 and a hat read from the buttons (docs/es1/simulation/joystick.md#the-classes).
 /// </summary>
-public sealed class Es1FlightstickProDevice : Es1FlightstickDevice {
+public class Es1FlightstickProDevice : Es1FlightstickDevice {
 	public Es1FlightstickProDevice(int mode, IEs1GamePort port, Es1JoystickGlobals globals)
 		: base(mode, port, globals) {
 		ClassNumber = 3;

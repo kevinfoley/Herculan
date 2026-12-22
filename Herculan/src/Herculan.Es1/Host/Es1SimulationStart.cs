@@ -151,6 +151,7 @@ public sealed class Es1SimulationStart : IDisposable {
 			3 => "IMThrustmasterFCS",
 			4 => "IMFlightstick",
 			5 => "IMFlightstickPro",
+			6 when Runner?.Simulation.Input.Joysticks.First is Es1VirtualPilotProDevice => "VIRTUAL PILOT PRO",
 			_ => "no stick",
 		};
 

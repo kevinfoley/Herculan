@@ -35,7 +35,10 @@ public sealed class Es1PlayerInputBlock {
 	/// <summary><c>+0x15</c>–<c>+0x1c</c>: eight buttons; button 0 is the trigger.</summary>
 	public byte[] Buttons { get; } = new byte[8];
 
-	/// <summary>The expansion's <c>+0x2b</c>–<c>+0x30</c>: six more buttons, 0 on a base install.</summary>
+	/// <summary>
+	/// The expansion's <c>+0x2b</c>–<c>+0x30</c>: six more buttons, which its <c>VIRTUAL PILOT PRO</c> alone sends
+	/// (docs/es1/simulation/joystick.md#the-expansions-stick); 0 on a base install.
+	/// </summary>
 	public byte[] ExtraButtons { get; } = new byte[6];
 
 	/// <summary><c>+0x1d</c>, <c>+0x21</c>: the pair of <see cref="Axes"/> the camera's two pointers address.</summary>

@@ -55,7 +55,7 @@ public class Es1JoystickDevice {
 	/// <summary><c>+0x7d</c>: the response mode, 0 linear, 1 squared, 2 digital.</summary>
 	public int Mode { get; }
 
-	/// <summary><c>+0x81</c>: the class's number, 0 to 4 (docs/es1/simulation/joystick.md#the-classes).</summary>
+	/// <summary><c>+0x81</c>: the class's number, 0 to 4, or 5 for the expansion's stick (docs/es1/simulation/joystick.md#the-classes).</summary>
 	public int ClassNumber { get; protected set; }
 
 	/// <summary><c>+0x85</c>: the buttons the device reports, bits 0–3.</summary>
@@ -88,7 +88,8 @@ public class Es1JoystickDevice {
 	/// fills the shared record from the shared axis buffer (docs/es1/simulation/joystick.md#the-record). Mode 0 or 1
 	/// normalises the axes into the buffer and mode 2 reads their signs; while the joystick object is disabled neither
 	/// writes, and the buffer keeps what the last device's read left, as retail does. Each axis in the mask is then
-	/// rescaled in the buffer past a band of 25, and mode 1 squares it into the record.
+	/// rescaled in the buffer past a band of 25, and mode 1 squares it into the record. The expansion's copy
+	/// (<c>ES1XDBSIM 00050730</c>) also clears the record's <see cref="Es1JoystickRecord.ExtraButtons"/>.
 	/// </summary>
 	protected Es1JoystickRecord ReadWithResponse() {
 		var buffer = _globals.AxisBuffer;
@@ -141,6 +142,7 @@ public class Es1JoystickDevice {
 		}
 
 		Array.Clear(record.Buttons, 4, 4);
+		Array.Clear(record.ExtraButtons);
 		record.AxisMask = (byte)Joystick.AxisMask;
 		record.ButtonMask = ButtonMask;
 		record.ReadsHat = ReadsHat;

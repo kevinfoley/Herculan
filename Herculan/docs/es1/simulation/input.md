@@ -322,7 +322,8 @@ Ghidra's thunks `0004b2a2`, `0004c3cb`, `0004c455`, `0004c4a9` and `0006c6aa` ar
 
 ## Open
 
-- **Unported:** what fills the expansion's key buffer and the input block's `+0x2b`–`+0x30` in live play, and the command handler's run of the buffered keys, a tape's included ([the expansion's tapes](#the-expansions-tapes)).
+- **Unported:** what fills the expansion's key buffer in live play, and the command handler's run of the buffered keys, a tape's included ([the expansion's tapes](#the-expansions-tapes)).
+- **Unported:** the expansion's stick configuration 6, `VIRTUAL PILOT PRO`, in the input read, and what the read and the poll do with the input block's `+0x2b`–`+0x30`, which [that stick](joystick.md#the-expansions-stick) fills.
 - **Open:** `es2_xref.py` finds no call to `Keyboard_PostCode`, `Keyboard_RemoveSubscriber`, `Keyboard_RemoveSubscriberCodes`, `Keyboard_SetTranslateTable` or `KeyboardInputDevice_SetMode`, and one read of `00095894` (`SimInput_SetEnabled`'s) with no write.
 - **Open:** the keyboard's repeat delay and rate in ES1: the disassembly's one `INT 16h` is function 2, and a grep of it finds no `OUT` to port `0x60`, so the simulator is not seen setting them. A retail check: hold `]` and time the shield-balance gauge's steps, one a repeat ([the cockpit](mech.md#the-cockpit)).
 - **Open:** a retail check of the gunsight drag, which ES2's never arms because its mouse record clears `+0x0b` before the pointer moves ([the gunsight drag](../../retail/simulation/gunsight-drag.md)). ES1's `+0xb` is the right mouse button, held from one mouse event to the next ([the live block](#the-live-block--input_polldeviceblock-0004c2d0)), so the drag arms while it is held over the gunsight: hold the right button over the gunsight and drag; the turret follows.

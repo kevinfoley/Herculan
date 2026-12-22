@@ -3,7 +3,8 @@ namespace Herculan.Es1.Input;
 /// <summary>
 /// <c>Input_LiveBlock</c> (<c>ES1DBSIM 000b1774</c>, <c>0x29</c> bytes), what the devices gave this tick
 /// (docs/es1/simulation/input.md#the-live-block--input_polldeviceblock-0004c2d0). The input read stores the masked
-/// command word back and zeroes stick axes it takes, so the block is mutable.
+/// command word back and zeroes stick axes it takes, so the block is mutable. The expansion's (<c>0x2f</c> bytes) has
+/// six more button bytes, <see cref="StickExtraButtons"/>.
 /// </summary>
 public sealed class Es1LiveBlock {
 	/// <summary><c>+0</c>: one word from the keyboard, <c>0x1000</c> and <c>0x2000</c> cleared.</summary>
@@ -23,6 +24,12 @@ public sealed class Es1LiveBlock {
 	/// <summary><c>+0x1d</c>–<c>+0x24</c>: the joysticks' eight button bytes; the first four are the source table's <c>000b1830</c>–<c>000b183c</c>.</summary>
 	public byte[] StickButtons { get; } = new byte[8];
 
+	/// <summary>
+	/// The expansion's <c>+0x29</c>–<c>+0x2e</c>: the joysticks' <see cref="Es1JoystickRecord.ExtraButtons"/>
+	/// (docs/es1/simulation/joystick.md#the-expansions-stick).
+	/// </summary>
+	public byte[] StickExtraButtons { get; } = new byte[6];
+
 	/// <summary><c>+0x25</c>: <c>Input_ReadKeyboardCommand</c>'s answer, the keyboard device enabled.</summary>
 	public bool KeyboardEnabled { get; init; }
 
@@ -36,8 +43,10 @@ public sealed class Es1LiveBlock {
 	/// <c>Input_MergeJoystickRecord</c> (<c>0004c3cc</c>)(record): ors the record's four axis dwords into <c>+0xd</c>,
 	/// <c>+0x11</c>, <c>+0x15</c> and <c>+0x19</c>, its eight button bytes into <c>+0x1d</c>–<c>+0x24</c>, and its masks
 	/// <c>+0x18</c> and <c>+0x19</c> into <c>+0x26</c> and <c>+0x27</c>, bitwise as retail does
-	/// (docs/es1/simulation/joystick.md#what-each-configuration-reads).
+	/// (docs/es1/simulation/joystick.md#what-each-configuration-reads). The expansion's copy (<c>ES1XDBSIM 000517e8</c>)
+	/// also ors its six more button bytes into <c>+0x29</c>–<c>+0x2e</c>.
 	/// </summary>
+	/// <param name="record">The device's record.</param>
 	public void MergeJoystickRecord(Es1JoystickRecord record) {
 		for (int i = 0; i < StickAxes.Length; i++) {
 			StickAxes[i] |= record.Axes[i];
@@ -45,6 +54,10 @@ public sealed class Es1LiveBlock {
 
 		for (int i = 0; i < StickButtons.Length; i++) {
 			StickButtons[i] |= record.Buttons[i];
+		}
+
+		for (int i = 0; i < StickExtraButtons.Length; i++) {
+			StickExtraButtons[i] |= record.ExtraButtons[i];
 		}
 
 		StickExtra[0] |= record.AxisMask;

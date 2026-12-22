@@ -7,7 +7,7 @@
 - Behaviour is ported from what the binary shows. Nothing is invented to reach a playable build sooner; where the slice lacks a retail feature, the code does nothing in its place, tagged `// PLACEHOLDER:` and listed under [what the slice leaves out](#what-the-slice-leaves-out) until its step lands.
 - No shortcut that a later step has to undo: a structure retail builds (the weapon mounts, the view's window) is built as retail builds it, even when the step that uses it fully comes later.
 - The ES1 docs describe ES1; the port's types and departures go in doc comments on the C#, citing the doc section.
-- Each module is split into parts with the user before it starts and taken to [done](plan-es1-support.md#when-a-module-is-done) before the next: RE batches, each an [ES1 batch](handoff-es1-data-formats.md#how-the-batches-were-run) limited to what the next port part needs and written up in the ES1 docs before the port reads them, then the port parts, one doc batch over their details, and the user's check against retail where retail can be seen. A module's positive control is the retail check in the Open of the docs it wrote.
+- Each module is split into parts with the user before it starts and taken to [done](plan-es1-support.md#when-a-module-is-done) before the next: RE batches, each an ES1 batch limited to what the next port part needs and written up in the ES1 docs before the port reads them, then the port parts, one doc batch over their details, and the user's check against retail where retail can be seen. A module's positive control is the retail check in the Open of the docs it wrote.
 
 ## What the slice leaves out
 

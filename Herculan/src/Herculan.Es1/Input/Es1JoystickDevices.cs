@@ -16,9 +16,11 @@ public sealed class Es1JoystickDevices {
 	private const ushort CalibratedShift = 7;
 
 	private readonly IEs1GamePort _port;
+	private readonly bool _expansionSimulator;
 
-	private Es1JoystickDevices(IEs1GamePort port) {
+	private Es1JoystickDevices(IEs1GamePort port, bool expansionSimulator) {
 		_port = port;
+		_expansionSimulator = expansionSimulator;
 	}
 
 	/// <summary>The device recorded for kind 3, the stick option 7 names; null for none.</summary>
@@ -36,8 +38,12 @@ public sealed class Es1JoystickDevices {
 	/// </summary>
 	/// <param name="preferences">The options.</param>
 	/// <param name="port">The game port.</param>
-	public static Es1JoystickDevices Create(Es1Preferences preferences, IEs1GamePort port) {
-		var devices = new Es1JoystickDevices(port);
+	/// <param name="expansionSimulator">
+	/// The expansion's simulator, whose copy (<c>ES1XDBSIM 0004fcec</c>) alone builds the seventh model; its shell's
+	/// (<c>ES1XGO 0000a030</c>) builds the base game's.
+	/// </param>
+	public static Es1JoystickDevices Create(Es1Preferences preferences, IEs1GamePort port, bool expansionSimulator = false) {
+		var devices = new Es1JoystickDevices(port, expansionSimulator);
 		devices.Build(preferences);
 		return devices;
 	}
@@ -81,6 +87,7 @@ public sealed class Es1JoystickDevices {
 			3 => new Es1ThrustmasterFcsDevice(SquaredResponse, port, globals),
 			4 => new Es1FlightstickDevice(SquaredResponse, port, globals),
 			5 => new Es1FlightstickProDevice(SquaredResponse, port, globals),
+			6 when _expansionSimulator => new Es1VirtualPilotProDevice(SquaredResponse, port, globals),
 			_ => null,
 		};
 

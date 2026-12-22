@@ -17,14 +17,17 @@ namespace Herculan.Es1.Input;
 ///
 /// <para>The map's hat arrives as the stick option 7 names (<see cref="Wire"/>) sent its own
 /// (docs/es1/simulation/joystick.md#the-hat-on-the-port): under the Thrustmaster FCS, on axis 3 in place of the throttle
-/// role, which then answers detection whenever the map is known; under the Flightstick Pro, on buttons 0–3, in place of
-/// the buttons while it is pushed; under any other stick, on no line. Those sticks sent one direction at a time, so a
+/// role, which then answers detection whenever the map is known; under the Flightstick Pro and the expansion's Virtual
+/// Pilot Pro, on buttons 0–3, in place of the buttons while it is pushed; under any other stick, on no line. Those sticks sent one direction at a time, so a
 /// diagonal reads centred, as Earthsiege 2 reads one, whatever the map's <see cref="JoystickDeviceMap.HatDiagonals"/>
 /// says.</para>
 /// </summary>
 public sealed class Es1ControllerPort : IEs1GamePort {
-	/// <summary>Option 7's Thrustmaster FCS and CH Flightstick Pro (docs/es1/simulation/joystick.md#building-the-devices).</summary>
-	private const byte ThrustmasterFcs = 3, FlightstickPro = 5;
+	/// <summary>
+	/// Option 7's Thrustmaster FCS and CH Flightstick Pro (docs/es1/simulation/joystick.md#building-the-devices), and the
+	/// expansion's Virtual Pilot Pro (docs/es1/simulation/joystick.md#the-expansions-stick).
+	/// </summary>
+	private const byte ThrustmasterFcs = 3, FlightstickPro = 5, VirtualPilotPro = 6;
 
 	/// <summary>
 	/// The FCS's hat on axis 3 for up, right, down and left: the line's travel, from up's end to the rest at the other,
@@ -35,7 +38,8 @@ public sealed class Es1ControllerPort : IEs1GamePort {
 
 	/// <summary>
 	/// The Flightstick Pro's hat on buttons 0–3 for up, down, right and left: buttons 0 and 1 with both of 2 and 3, 2
-	/// alone, 3 alone or neither (docs/es1/simulation/joystick.md#the-hat-on-the-port).
+	/// alone, 3 alone or neither (docs/es1/simulation/joystick.md#the-hat-on-the-port). The Virtual Pilot Pro's read takes
+	/// the same four for its hat.
 	/// </summary>
 	private const byte ProHatUp = 0xf, ProHatDown = 0x7, ProHatRight = 0xb, ProHatLeft = 0x3;
 
@@ -210,7 +214,7 @@ public sealed class Es1ControllerPort : IEs1GamePort {
 				return 0;
 			}
 
-			if (_stickConfiguration != FlightstickPro) {
+			if (_stickConfiguration is not (FlightstickPro or VirtualPilotPro)) {
 				return positions.Buttons;
 			}
 

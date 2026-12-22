@@ -38,14 +38,15 @@ public sealed class Es1PlayerInputReader {
 	/// <param name="keyjoy">The keyjoy configuration.</param>
 	/// <param name="controls">The controls state.</param>
 	/// <param name="port">The game port.</param>
+	/// <param name="build">The simulator the install runs, the base game's when null.</param>
 	public Es1PlayerInputReader(Es1KeyboardInput keyboard, Es1HostMouse mouse, Es1Preferences preferences,
-		Es1KeyjoyConfig keyjoy, Es1ControlsState controls, IEs1GamePort port) {
+		Es1KeyjoyConfig keyjoy, Es1ControlsState controls, IEs1GamePort port, Install.Es1Build? build = null) {
 		_keyboard = keyboard;
 		Mouse = mouse;
 		_preferences = preferences;
 		preferences.SetHandler(Es1Preferences.MouseOption, ApplyMouseOption);
 		ApplyMouseOption(preferences[Es1Preferences.MouseOption]);
-		Joysticks = Es1JoystickDevices.Create(preferences, port);
+		Joysticks = Es1JoystickDevices.Create(preferences, port, build?.IsExpansion == true);
 		_poll = new Es1DevicePoll(keyboard, mouse, Joysticks);
 		_keyjoy = keyjoy;
 		Controls = controls;
@@ -287,6 +288,10 @@ public sealed class Es1PlayerInputReader {
 			block.PointerY = live.PointerY;
 			Array.Copy(live.MouseButtons, block.MouseButtons, 3);
 			Array.Copy(custom?.Views ?? live.StickButtons[4..8], 0, block.Buttons, 4, 4);
+			if (custom == null) {
+				Array.Copy(live.StickExtraButtons, block.ExtraButtons, block.ExtraButtons.Length);
+			}
+
 			block.CommandWord = live.CommandWord;
 		}
 

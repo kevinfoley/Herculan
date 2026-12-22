@@ -68,7 +68,8 @@ public sealed class Es1SimulationRunner : IEs1FramePacer, IDisposable {
 
 		keyboardInput.AxisKeys.DemoMode = tape?.DemoMode == true;
 		var input = new Es1PlayerInputReader(keyboardInput, mouse ?? new Es1HostMouse(), preferences,
-			Es1KeyjoyConfig.Load(installRoot, tape?.Playing == true), new Es1ControlsState(preferences), port) {
+			Es1KeyjoyConfig.Load(installRoot, tape?.Playing == true), new Es1ControlsState(preferences), port,
+			world.Globals.Build) {
 			CockpitMouse = viewChain?.Manager?.Mouse,
 			Tape = tape,
 			Recording = recording,

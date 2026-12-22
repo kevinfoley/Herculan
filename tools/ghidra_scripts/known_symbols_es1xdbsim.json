@@ -8392,7 +8392,7 @@
       "type": "function",
       "confidence": "high",
       "name": "ControlsPanel_ApplyDevices",
-      "description": "(panel) in stack order: ES1DBSIM's ControlsPanel_ApplyDevices (00048e98), the panel's fields past +0x312 six bytes further on, with two additions: option 7 at 6 builds the first device with 00051108(0, 1), and Mouse_FitBoundsToDisplay (000531cc) runs after the mouse device is enabled.",
+      "description": "(panel) in stack order: ES1DBSIM's ControlsPanel_ApplyDevices (00048e98), the panel's fields past +0x312 six bytes further on, with two additions: option 7 at 6 builds the first device with VirtualPilotPro_Ctor (00051108)(0, 1), and Mouse_FitBoundsToDisplay (000531cc) runs after the mouse device is enabled.",
       "source": "Herculan/docs/es1/simulation/preferences.md#the-expansions-panels; ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
       "verified": {
         "bytes": "0004d968+436",
@@ -8657,6 +8657,51 @@
       "source": "Herculan/docs/es1/simulation/mech-locomotion.md#the-throttle--mech_applythrottleinput-00011afc; ES1DBSIM disassembly at 0004ac4c"
     },
     {
+      "address": "0004fb10",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Prefs_ApplyMouseOption",
+      "description": "(value), the handler Prefs_Init (0004fdd4) registers for option 11: when the value differs from Prefs_MouseOptionApplied (0009c984), stores it there and, when Input_GetMouseDevice_Thunk (00051a84) answers a device, calls Mouse_EnableDriver (0005bb20) for a value that is not 0 and Mouse_DisableDriver (0005bb06) for 0. The code of ES1DBSIM's Prefs_ApplyMouseOption (0004ad54), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/preferences.md#the-option-array",
+      "verified": {
+        "bytes": "0004fb10+51",
+        "sha1": "11b6c82e0db3",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004fbb0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Joystick_LoadCalibration",
+      "description": "(path, device) in stack order, its arguments removed by this function: fopens path with mode rb; when it opens, freads 0x40 bytes into a stack block and fcloses it, the fread's count unchecked; otherwise fills the block with min 0, max 0x50, center band low edge 0x28 and high edge 0x50 for each of the four axes. Then DVJoystick_SetRanges (00074e00)(device, block) and the word +0x66, the normalisation's shift, = 7. es2_xref finds calls from Input_CreateJoystickDevices (0004fcec) and ControlsPanel_ApplyDevices (0004d968). The code of ES1DBSIM's Joystick_LoadCalibration (0004ae0c), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-calibration-file",
+      "verified": {
+        "bytes": "0004fbb0+130",
+        "sha1": "d8193da654c7",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "0004fc34",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Joystick_SaveCalibration",
+      "description": "(path, device) in stack order, its arguments removed by this function: DVJoystick_GetRanges (00074e28)(device, block) into a 0x40-byte stack block, fopen(path, wb), fwrite of the block, fclose; the fopen's answer is passed on untested, and the block is left as the stack held it when the device is disabled. es2_xref finds one call, from 0004eb84. The code of ES1DBSIM's Joystick_SaveCalibration (0004ae90), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-calibration-file",
+      "verified": {
+        "bytes": "0004fc34+70",
+        "sha1": "f97f524ee466",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
       "address": "0004fc7c",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -8672,16 +8717,76 @@
       }
     },
     {
+      "address": "0004fcec",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Input_CreateJoystickDevices",
+      "description": "No arguments: ES1DBSIM's Input_CreateJoystickDevices (ES1DBSIM 0004af0c) with a sixth model. Builds the joystick devices preferences option 7 (000c510d) names, each with mode 1: 1 IMJoystick1_Ctor (00050d58); 2 that and IMJoystick2_Ctor (00050dbc); 3 IMThrustmasterFCS_Ctor (00050e20); 4 IMFlightstick_Ctor (00050f7c); 5 IMFlightstickPro_Ctor (0005103c); 6 VirtualPilotPro_Ctor (00051108); any other value none. With option 9 (000c510f) set, option 7 of 2 clears option 9 through Prefs_SetOption (0004f6d4)(1, 0, 9), and any other value builds IMThrustmasterRCS_Ctor (00050f08) as the second device. For each device built, Joystick_LoadCalibration (0004fbb0)(Path_ApplyAltDrive (0005f428)(data\\joy1.cal or data\\joy2.cal), device), then InputDevice_Enable (0004ffac) on its +0x78.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-expansions-stick; ES1XDBSIM decompile at 0004fcec",
+      "verified": {
+        "bytes": "0004fcec+232",
+        "sha1": "a73961bc549e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0004fdd4",
       "binary": "ES1XDBSIM",
       "type": "function",
       "confidence": "high",
       "name": "Prefs_Init",
-      "description": "ES1DBSIM's Prefs_Init (0004afe8) in the expansion: 000b8ef8 = 1 while it runs; the handlers 0004fac8 for option 0, 0004fab8 for 1, 0004faec for 2, 0004fb10 for 0xb, 0004fb44 for 8, 0004fb50 for 10, 0004fb54 for 6; Prefs_Load(1), or with DemoMode (000bd634) set Prefs_Load(1) with DemoMode cleared for it, then Prefs_Load(0) and the revert of the seven options the list 0009c9cc names; VoiceArchivePresent (0009c983) from Voice_ArchiveExists (0004fc7c) and option 2 set to 0 when that is 0; 0004fcec; 0009c982 = 0xf0.",
+      "description": "ES1DBSIM's Prefs_Init (0004afe8) in the expansion: 000b8ef8 = 1 while it runs; the handlers 0004fac8 for option 0, 0004fab8 for 1, 0004faec for 2, Prefs_ApplyMouseOption (0004fb10) for 0xb, 0004fb44 for 8, 0004fb50 for 10, 0004fb54 for 6; Prefs_Load(1), or with DemoMode (000bd634) set Prefs_Load(1) with DemoMode cleared for it, then Prefs_Load(0) and the revert of the seven options the list 0009c9cc names; VoiceArchivePresent (0009c983) from Voice_ArchiveExists (0004fc7c) and option 2 set to 0 when that is 0; Input_CreateJoystickDevices (0004fcec); 0009c982 = 0xf0.",
       "source": "Herculan/docs/es1/simulation/projectiles.md#the-expansions-gun-rounds",
       "verified": {
         "bytes": "0004fdd4+204",
         "sha1": "a3b89ef4386d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004fea0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "InputDevice_Register",
+      "description": "(device, owner, kind) in stack order, its arguments removed by this function: allocates 5 bytes for a null device; stores kind at device+1, owner in Input_DeviceTable (000c51a0)[kind] and 0 in Input_DeviceEnabled (000c51c4)[kind], and records the kind: kind 0 at 000c51ce, 1 at 000c51d2, 2 at 000c51d6, 3 or 5 at 000c51da, 4 or 6 at 000c51de, for kinds 2 to 6 first disabling (InputDevice_Disable (00050090)) the device already recorded there. Returns the device. The code of ES1DBSIM's InputDevice_Register (0004b0b4), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-input-devices",
+      "verified": {
+        "bytes": "0004fea0+268",
+        "sha1": "16323abc6862",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004ffac",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "InputDevice_Enable",
+      "description": "(device), its argument removed by this function: for the kinds (device+1) 2 to 6, when a device is recorded for the kind (000c51d6, 000c51da, 000c51de), disables it with InputDevice_Disable (00050090) and records this one; then sets device+0 and Input_DeviceEnabled (000c51c4)[kind] to 1 and returns 1. The code of ES1DBSIM's InputDevice_Enable (0004b1c0), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-input-devices",
+      "verified": {
+        "bytes": "0004ffac+226",
+        "sha1": "be2e6c4669fa",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00050090",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "InputDevice_Disable",
+      "description": "(device), its argument removed by this function: clears device+0 and Input_DeviceEnabled (000c51c4)[kind], the kind at device+1. es2_xref finds calls entering it at 0005008e and at 00050090. The code of ES1DBSIM's InputDevice_Disable (0004b2a4), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-input-devices",
+      "verified": {
+        "bytes": "00050090+25",
+        "sha1": "05b82b802a86",
         "scope": "body",
         "via": "decompile"
       }
@@ -8717,6 +8822,36 @@
       }
     },
     {
+      "address": "000500fc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Input_GetKeyboardDevice",
+      "description": "No arguments: 0 when the keyboard's recorded kind 000c51d2 is 0; otherwise Input_DeviceSlot (000500bc)(kind) less 4, or 0 when that is 0. The code of ES1DBSIM's Input_GetKeyboardDevice (0004b310), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-input-devices",
+      "verified": {
+        "bytes": "000500fc+46",
+        "sha1": "d53dac7a17a3",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0005012c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Input_GetMouseDevice",
+      "description": "No arguments: 0 when the dword 000c51d6 is 0; otherwise Input_DeviceSlot (000500bc)(000c51d6), less 0x3a when that is non-zero and 0 when it is 0. The code of ES1DBSIM's Input_GetMouseDevice (0004b340), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/cockpit-gunsight-hud.md#functions; es2_naming.py diff ES1DBSIM 0004b340 DBSIM 0045bf4c",
+      "verified": {
+        "bytes": "0005012c+46",
+        "sha1": "92558fbb77ad",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0005015c",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -8727,6 +8862,21 @@
       "verified": {
         "bytes": "0005015c+46",
         "sha1": "37a7afd621bc",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0005018c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Input_GetJoystick2Device",
+      "description": "No arguments: 0 when the second joystick's recorded kind 000c51de is 0; otherwise Input_DeviceSlot (000500bc)(kind) less 0x78, or 0 when that is 0. The code of ES1DBSIM's Input_GetJoystick2Device (0004b3a0), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-input-devices",
+      "verified": {
+        "bytes": "0005018c+46",
+        "sha1": "b8cfa32a46ff",
         "scope": "body",
         "via": "decompile"
       }
@@ -8747,6 +8897,141 @@
       }
     },
     {
+      "address": "00050258",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "medium",
+      "name": "maybe_Kind0InputDevice_Ctor",
+      "description": "(this, divisor) in stack order, its arguments removed by this function: allocates 11 bytes for a null this, returning 0 when that fails; DVTimer_Ctor (00076cd4)(this, divisor), then InputDevice_Register (0004fea0)(this + 6, this + 6, 0). ES2's Kind0InputDevice_Ctor (DBSIM 0045bfcc), which passes its +6 to InputDevice_Register as kind 0. No reference found by es2_xref. The code of ES1DBSIM's maybe_Kind0InputDevice_Ctor (0004b440), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/timer.md#the-timer-object--dvtimer; ES1DBSIM decompile at 0004b440",
+      "verified": {
+        "bytes": "00050258+67",
+        "sha1": "6a416f207f50",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0005029c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "KeyboardInputDevice_Ctor",
+      "description": "(this, mode) in stack order, its arguments removed by this function: allocates 14 bytes for a null this, returning 0 when that fails; Keyboard_Ctor (00076bdc)(this, mode), InputDevice_Register (0004fea0)(this+4, this+4, 1); stores mode at +9 and 0 in the drain flag +0xd; returns this. es2_xref finds a call from Input_BuildSourceTable, which passes (0, 0x10000). The code of ES1DBSIM's KeyboardInputDevice_Ctor (0004b484), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/input.md#installing--keyboard_ctor-0006c600",
+      "verified": {
+        "bytes": "0005029c+77",
+        "sha1": "46982b99172f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000502ec",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "IMKeyboard_Dtor",
+      "description": "(this, flags) in stack order, its arguments removed by this function: for a non-null this, clears Input_DeviceEnabled (000c51c4)[1], clears the keyboard's recorded kind 000c51d2 when it is this+5, runs Keyboard_Dtor (00076c4c)(this, 0) and frees this when flags bit 0 is set. The code of ES1DBSIM's IMKeyboard_Dtor (0004b4d4), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-input-devices",
+      "verified": {
+        "bytes": "000502ec+70",
+        "sha1": "9669635ac003",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00050334",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Input_ReadDeviceEvent",
+      "description": "(device), its argument removed by this function: the keyboard's next word by the mode at device+9. 0x10000: KeyQueue_Pop (000767d4) while bit 2 of the status dword device+0 is set, else 0. 0x20000: the same, and when the status bit is clear Dos_KeyAvailable (00076b08) and Dos_ReadKeyNoEcho (00076b14), a 0 read again with 0x8000 set, the result with 0x4000 set, or 0 when no key waits. 0x40000: DOS only. With the drain flag +0xd set it then empties the queue and, in the DOS modes, DOS's keys. Any other mode returns what EDI held. The code of ES1DBSIM's Input_ReadDeviceEvent (0004b51c), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-command-word",
+      "verified": {
+        "bytes": "00050334+300",
+        "sha1": "b1c16f3ab454",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00050460",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "KeyboardInputDevice_SetMode",
+      "description": "(device, mode) in stack order, its arguments removed by this function: Keyboard_SetMode (000766c4)(mode), stores mode at device+9 and returns 1. The code of ES1DBSIM's KeyboardInputDevice_SetMode (0004b648), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/input.md#a-key--keyboard_int9handler-0007dde4-and-keyboard_dispatch-0007de20",
+      "verified": {
+        "bytes": "00050460+34",
+        "sha1": "ddfb8979b4de",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00050484",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "KeyboardInputDevice_GetMode",
+      "description": "(device), its argument removed by this function: returns the dword at device+9, the mode KeyboardInputDevice_SetMode (00050460) stores. ES2's KeyboardInputDevice_GetReadMode (DBSIM 0045c16c), the same statements. No reference found by es2_xref. The code of ES1DBSIM's KeyboardInputDevice_GetMode (0004b66c), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#functions",
+      "verified": {
+        "bytes": "00050484+15",
+        "sha1": "a406aaa0b02b",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "000504d8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "MouseInputDevice_Ctor",
+      "description": "(this), its argument removed by this function: allocates 0x3f bytes for a null this, returning 0 when that fails; DVMouse_Ctor (000763b4)(this), then InputDevice_Register (0004fea0)(this+0x3a, this+0x3a, 2); returns this. The code of ES1DBSIM's MouseInputDevice_Ctor (0004c1e0), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/input.md#setting-up--input_buildsourcetable-0004c95c",
+      "verified": {
+        "bytes": "000504d8+64",
+        "sha1": "a17de0087152",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00050518",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "MouseInputDevice_Dtor",
+      "description": "(this, flags) in stack order, its arguments removed by this function: for a non-null this, clears Input_DeviceEnabled (000c51c4)[kind at this+0x3b], clears the mouse's recorded kind 000c51d6 when it is that kind, runs DVMouse_Dtor (000764c0)(this, 0) and frees this when flags bit 0 is set. The code of ES1DBSIM's MouseInputDevice_Dtor (0004c220), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-input-devices",
+      "verified": {
+        "bytes": "00050518+73",
+        "sha1": "d13df773b5cc",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00050564",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "MouseInputDevice_ReadNewState",
+      "description": "(device), its argument removed by this function: Mouse_ReadState (0005bc16)'s answer when bit 1 of the status byte device+0 is set, and 0 otherwise. es2_xref finds a call from Input_ReadMouseState (0005196c). The code of ES1DBSIM's MouseInputDevice_ReadNewState (0004c26c), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-live-block--input_polldeviceblock-0004c2d0",
+      "verified": {
+        "bytes": "00050564+30",
+        "sha1": "892bd55d685f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00050584",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -8759,6 +9044,321 @@
         "sha1": "e75138b5362d",
         "scope": "body",
         "via": "decompile"
+      }
+    },
+    {
+      "address": "000505c8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "JoystickDevice_Ctor",
+      "description": "(this, mode, mask, port, kind) in stack order, its arguments removed by this function: allocates 0x8b bytes through Mem_New (000015a4) for a null this, returning 0 when that fails. DVJoystick_Ctor (000749c4)(this, mask, port, kind); InputDevice_Register (0004fea0)(this+0x78, this+0x78, kind); vtable IMJoystickVtable (0009ca16) at +0x87, mode at +0x7d, 0 at +0x81 and +0x73. For each axis bit in the low byte of mask that DVJoystick_Init left in +0x6f and that JoystickClaimedAxes (0009c9dc) lacks, sets it there, counts it into +0x73 and adds 1 to JoystickClaimedAxisCount (0009c9dd). Then +0x6f = the low byte of mask, +0x85 and +0x86 = 0; returns this. ES2's JoystickDevice_Ctor (DBSIM 0045c27c) takes the mode last and claims no axes. es2_xref finds calls from IMJoystick1_Ctor (00050d58), IMJoystick2_Ctor (00050dbc), IMThrustmasterFCS_Ctor (00050e20), IMThrustmasterRCS_Ctor (00050f08), IMFlightstick_Ctor (00050f7c) and 00051218. The code of ES1DBSIM's JoystickDevice_Ctor (0004b6c0), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-device-object",
+      "verified": {
+        "bytes": "000505c8+231",
+        "sha1": "b2c6fbe550c6",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "000506b0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "JoystickDevice_Dtor",
+      "description": "(this, flags), its arguments removed by this function: returns for a null this; stores the vtable IMJoystickVtable (0009ca16) at +0x87, clears Input_DeviceEnabled (000c51c4)[the kind at +0x79], clears 000c51da and 000c51de where either holds that kind, clears the bits of the byte +0x6f in JoystickClaimedAxes (0009c9dc) and subtracts the byte +0x73 from JoystickClaimedAxisCount (0009c9dd); DVJoystick_Dtor (00074a08)(this, 0), and Mem_Delete (000015f8) for flags bit 0. ES2's JoystickDevice_Dtor (DBSIM 0045c2c4), which clears one recorded kind and releases no axes. es2_xref finds three calls, two from ControlsPanel_ApplyDevices (0004d968) and one from 000512f8. The code of ES1DBSIM's JoystickDevice_Dtor (0004b7a8), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-device-object",
+      "verified": {
+        "bytes": "000506b0+125",
+        "sha1": "20d2973bd111",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00050730",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Joystick_ReadWithResponse",
+      "description": "Slot +4 of IMJoystickVtable (0009ca16), (device), its argument removed by this function: ES1DBSIM's Joystick_ReadWithResponse (ES1DBSIM 0004b828) that also clears the record's bytes +0x1c to +0x21. Mode +0x7d 0 or 1 reads DVJoystick_ReadAxes (00074bd0), 2 DVJoystick_ReadAxesDigital (00074d54), into JoystickAxisBuffer (000b8f20). With s the word +0x66 and k = (1 << (s + 8)) / ((1 << s) - 0x19), for each axis in the mask +0x6f: when k is non-zero, 0x19 is taken off the value's size (0 within +/-0x19) and the value becomes (k * v) >> 8, stored back into the buffer; mode 1 then gives (int16 v)^2 >> (s - 1) with v's sign, 0 when under 0x19 in size, modes 0 and 2 the value as it stands. An axis outside the mask gives 0. These are JoystickRecord (000b8efc)'s dwords +0 to +0xc. Its bytes +0x10 to +0x13 are 1 for each button that is in the mask +0x85 and set in the buffer's button byte (000b8f30); +0x14 to +0x17 are cleared; +0x18, +0x19 and +0x1a take the bytes +0x6f, +0x85 and +0x86. Returns the record.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-expansions-stick; ES1XDBSIM decompile at 00050730",
+      "verified": {
+        "bytes": "00050730+517",
+        "sha1": "9e6146b0d06d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00050938",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Input_GetDevice",
+      "description": "(kind), its argument removed by this function: Input_DeviceSlot (000500bc)(kind) less 0x78, the joystick device's offset to its object base, or 0 when the slot is 0. ES2's Input_GetDevice (DBSIM 0045c508), which takes off 0x1f. No reference found by es2_xref. The code of ES1DBSIM's Input_GetDevice (0004ba10), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#functions",
+      "verified": {
+        "bytes": "00050938+32",
+        "sha1": "c55ee3fbb563",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000509a8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "JoystickDevice_TrackRange",
+      "description": "(device, axes) in stack order, its arguments removed by this function: while bit 0 of +0 is set, DVJoystick_ReadRaw (000761c7), then for each axis bit in the byte axes lowers the axis's min +0x26 to its raw count +4 when the count is below it and raises its max +0x36 when the count is above it. DVJoystick_TrackRange (00074e50) with an axis mask. No reference found by es2_xref. The code of ES1DBSIM's JoystickDevice_TrackRange (0004ba80), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#calibration-steps",
+      "verified": {
+        "bytes": "000509a8+231",
+        "sha1": "9f7097da04b5",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00050a90",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "JoystickDevice_TrackMax",
+      "description": "(device, axes) in stack order, its arguments removed by this function: JoystickDevice_TrackRange (000509a8) for the max +0x36 alone. es2_xref finds one call, from 0004e68c. The code of ES1DBSIM's JoystickDevice_TrackMax (0004bb68), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#calibration-steps",
+      "verified": {
+        "bytes": "00050a90+147",
+        "sha1": "34c4fb8ae986",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00050b24",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "JoystickDevice_TrackMin",
+      "description": "(device, axes) in stack order, its arguments removed by this function: JoystickDevice_TrackRange (000509a8) for the min +0x26 alone. es2_xref finds one call, from 0004e68c. The code of ES1DBSIM's JoystickDevice_TrackMin (0004bbfc), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#calibration-steps",
+      "verified": {
+        "bytes": "00050b24+147",
+        "sha1": "65002d2e393a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00050bb8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "JoystickDevice_TrackCenterBand",
+      "description": "(device, axes) in stack order, its arguments removed by this function: while bit 0 of +0 is set, DVJoystick_ReadRaw (000761c7), then for each axis bit in the byte axes lowers the center band's low edge +0x46 to the raw count +4 when the count is below it, adding 1 when the edge then stands 1 below the min +0x26, and raises the high edge +0x56 to the count when the count is above it, adding 1 when the edge then stands 1 above the max +0x36. DVJoystick_TrackRange2 (00075000) with an axis mask and those two adjustments. es2_xref finds one call, from 0004e68c. The code of ES1DBSIM's JoystickDevice_TrackCenterBand (0004bc90), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#calibration-steps",
+      "verified": {
+        "bytes": "00050bb8+254",
+        "sha1": "21d1f40d443b",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00050cb8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Input_PollJoysticks",
+      "description": "No arguments: takes Input_GetJoystickDevice (0005015c) and Input_GetJoystick2Device (0005018c), the second as the first when the first is 0. With one device, DVJoystick_Poll (00074bac)(device). With two, sets the first's dwords +0x6f and +0x73 from the bytes JoystickClaimedAxes (0009c9dc) and JoystickClaimedAxisCount (0009c9dd), calls DVJoystick_Poll (00074bac)(first), stores the saved low bytes back into those dwords, and copies the first's dwords +4, +8, +0xc, +0x10 and byte +0x14 to the second's, the byte also to the second's +0x25. es2_xref finds a call from Input_PollDeviceBlock (000516ec). The code of ES1DBSIM's Input_PollJoysticks (0004bd90), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-live-block--input_polldeviceblock-0004c2d0",
+      "verified": {
+        "bytes": "00050cb8+157",
+        "sha1": "6eedb1632eb1",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00050d58",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "IMJoystick1_Ctor",
+      "description": "(this, mode), its arguments removed by this function: allocates 0x8b bytes through Mem_New (000015a4) for a null this, returning 0 when that fails; JoystickDevice_Ctor (000505c8)(this, mode, 3, 0x201, 3); vtable IMJoystickVtable (0009ca16) at +0x87 and buttons 3 at +0x85; returns this. Class name from GO.EXE's vtable. es2_xref finds calls from Input_CreateJoystickDevices (0004fcec) and ControlsPanel_ApplyDevices (0004d968). The code of ES1DBSIM's IMJoystick1_Ctor (0004be30), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-classes",
+      "verified": {
+        "bytes": "00050d58+70",
+        "sha1": "8a9cbd342890",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00050dbc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "IMJoystick2_Ctor",
+      "description": "(this, mode), its arguments removed by this function: as IMJoystick1_Ctor (00050d58) with JoystickDevice_Ctor (000505c8)(this, mode, 0xc, 0x201, 4) and buttons 0xc at +0x85. Class name from GO.EXE's vtable. es2_xref finds calls from Input_CreateJoystickDevices (0004fcec) and ControlsPanel_ApplyDevices (0004d968). The code of ES1DBSIM's IMJoystick2_Ctor (0004be94), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-classes",
+      "verified": {
+        "bytes": "00050dbc+70",
+        "sha1": "c63a3f283ac4",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00050e20",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "IMThrustmasterFCS_Ctor",
+      "description": "(this, mode), its arguments removed by this function: as IMJoystick1_Ctor (00050d58) with JoystickDevice_Ctor (000505c8)(this, mode, 0xb, 0x201, 3), then vtable IMThrustmasterFCSVtable (0009ca26) at +0x87, 1 at +0x81, buttons 0xf at +0x85 and 1 at +0x86. Class name from GO.EXE's vtable. es2_xref finds calls from Input_CreateJoystickDevices (0004fcec) and ControlsPanel_ApplyDevices (0004d968). The code of ES1DBSIM's IMThrustmasterFCS_Ctor (0004bef8), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-classes",
+      "verified": {
+        "bytes": "00050e20+86",
+        "sha1": "765f00db623d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00050e78",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "IMThrustmasterFCS_ReadState",
+      "description": "Slot +4 of IMThrustmasterFCSVtable (0009ca26), (device), its argument removed by this function: Joystick_ReadWithResponse (00050730), then reads axis 3's normalised value +0x21 and clears JoystickRecord (000b8efc)'s +0xc. A non-zero value v sets one hat byte: with t = -1 << s (s the word +0x66) and q = t >> 2, below t - (t >> 3) +0x14, below 1q more +0x16, 2q more +0x15, 3q more +0x17 (-112, -80, -48 and -16 for s = 7). Returns the record. The code of ES1DBSIM's IMThrustmasterFCS_ReadState (0004bf50), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#hats-and-throttles",
+      "verified": {
+        "bytes": "00050e78+142",
+        "sha1": "5b3773420831",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00050f08",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "IMThrustmasterRCS_Ctor",
+      "description": "(this, mode), its arguments removed by this function: as IMJoystick1_Ctor (00050d58) with JoystickDevice_Ctor (000505c8)(this, mode, 4, 0x201, 4), then vtable IMThrustmasterRCSVtable (0009ca36) at +0x87, 4 at +0x81 and buttons 0 at +0x85. Class name from GO.EXE's vtable. es2_xref finds calls from Input_CreateJoystickDevices (0004fcec) and ControlsPanel_ApplyDevices (0004d968). The code of ES1DBSIM's IMThrustmasterRCS_Ctor (0004bfe0), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-classes",
+      "verified": {
+        "bytes": "00050f08+82",
+        "sha1": "be2defe595df",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00050f5c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "IMThrustmasterRCS_ReadState",
+      "description": "Slot +4 of IMThrustmasterRCSVtable (0009ca36), (device), its argument removed by this function: Joystick_ReadWithResponse (00050730), then negates JoystickRecord (000b8efc)'s +8, the third axis, and returns the record. The code of ES1DBSIM's IMThrustmasterRCS_ReadState (0004c034), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#hats-and-throttles",
+      "verified": {
+        "bytes": "00050f5c+32",
+        "sha1": "4087a2cd358c",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00050f7c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "IMFlightstick_Ctor",
+      "description": "(this, mode), its arguments removed by this function: as IMJoystick1_Ctor (00050d58) with JoystickDevice_Ctor (000505c8)(this, mode, 0xb, 0x201, 3), then vtable IMFlightstickVtable (0009ca46) at +0x87, 2 at +0x81 and buttons 3 at +0x85. Class name from GO.EXE's vtable. es2_xref finds calls from Input_CreateJoystickDevices (0004fcec), ControlsPanel_ApplyDevices (0004d968) and IMFlightstickPro_Ctor (0005103c). The code of ES1DBSIM's IMFlightstick_Ctor (0004c054), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-classes",
+      "verified": {
+        "bytes": "00050f7c+79",
+        "sha1": "57aa58c54faf",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00050fcc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "IMFlightstick_ReadState",
+      "description": "Slot +4 of IMFlightstickVtable (0009ca46), (device), its argument removed by this function: Joystick_ReadWithResponse (00050730); then from the low word of axis 3's normalised value +0x21, t = int16(2 * value + (1 << s)) with s the word +0x66; JoystickRecord (000b8efc)'s +0xc = (t * t) >> (s - 1) with t's sign, 0 when under 0x40 in size. Returns the record. The code of ES1DBSIM's IMFlightstick_ReadState (0004c0a4), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#hats-and-throttles",
+      "verified": {
+        "bytes": "00050fcc+109",
+        "sha1": "d53f1adb2661",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "0005103c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "IMFlightstickPro_Ctor",
+      "description": "(this, mode), its arguments removed by this function: allocates 0x8b bytes through Mem_New (000015a4) for a null this, returning 0 when that fails; IMFlightstick_Ctor (00050f7c)(this, mode); then vtable IMFlightstickProVtable (0009ca56) at +0x87, 3 at +0x81, buttons 0xf at +0x85 and 1 at +0x86; returns this. Class name from GO.EXE's vtable. es2_xref finds calls from Input_CreateJoystickDevices (0004fcec), ControlsPanel_ApplyDevices (0004d968) and VirtualPilotPro_Ctor (00051108). The code of ES1DBSIM's IMFlightstickPro_Ctor (0004c114), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-classes",
+      "verified": {
+        "bytes": "0005103c+77",
+        "sha1": "d2b1024c8577",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0005108c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "IMFlightstickPro_ReadState",
+      "description": "Slot +4 of IMFlightstickProVtable (0009ca56), (device), its argument removed by this function: IMFlightstick_ReadState (00050fcc); then, when JoystickRecord (000b8efc)'s button bytes +0x10 and +0x11 are both set, sets one hat byte from +0x12 and +0x13 (both +0x14, +0x12 alone +0x15, +0x13 alone +0x16, neither +0x17) and clears +0x10 to +0x13. Returns the record. The code of ES1DBSIM's IMFlightstickPro_ReadState (0004c164), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#hats-and-throttles",
+      "verified": {
+        "bytes": "0005108c+121",
+        "sha1": "186169facc0f",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00051108",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "VirtualPilotPro_Ctor",
+      "description": "(this, mode): allocates 0x8b bytes through Mem_New (000015a4) for a null this, returning 0 when that fails; IMFlightstickPro_Ctor (0005103c)(this, mode); then vtable VirtualPilotProVtable (0009ca66) at +0x87 and 5 at +0x81; returns this. The device of preferences option 7 at 6, VIRTUAL PILOT PRO in str\\CTL_ALRT.STR; the class name is this project's: a search of ES1XGO's strings finds none for it.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-expansions-stick; ES1XDBSIM decompile at 00051108",
+      "verified": {
+        "bytes": "00051108+63",
+        "sha1": "a43b8c5ae9a8",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00051148",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "VirtualPilotPro_ReadState",
+      "description": "Slot +4 of VirtualPilotProVtable (0009ca66), (device), its argument removed by this function: Joystick_ReadWithResponse (00050730), then with n the record's button bytes +0x10 to +0x13 as bits 0 to 3: n of 1, 2, 4 or 8 returns the record as it stands. Any other n sets one byte to 1, 0xf +0x14, 7 +0x15, 0xb +0x16, 3 +0x17, 0xe +0x1c, 6 +0x1d, 0xa +0x1e, 0xc +0x1f, 5 +0x20 and 9 +0x21, 0 and 0xd none, and clears +0x10 to +0x13. Returns JoystickRecord (000b8efc).",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-expansions-stick; ES1XDBSIM decompile and disassembly at 00051148",
+      "verified": {
+        "bytes": "00051148+205",
+        "sha1": "ed5c591f3df1",
+        "scope": "body",
+        "via": "both"
       }
     },
     {
@@ -8789,6 +9389,141 @@
         "sha1": "b03cb1586425",
         "scope": "body",
         "via": "decompile"
+      }
+    },
+    {
+      "address": "000516ec",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Input_PollDeviceBlock",
+      "description": "No arguments: ES1DBSIM's Input_PollDeviceBlock (ES1DBSIM 0004c2d0) over a longer block and record. Zeroes Input_LiveBlock (000b8f64, 0x2f bytes) and refills it, returning it. With the keyboard's kind recorded (000c51d2), Input_ReadKeyboardCommand (000518a8)(kind, block+0), then clears bits 0x1000 and 0x2000 of the word; +0x25 = that answer (0 otherwise). Input_PollJoysticks (00050cb8). For each joystick kind recorded (000c51da, 000c51de), Input_ReadJoystickState (000518fc)(kind, record) and, when it answers non-zero, Input_MergeJoystickRecord (000517e8)(record). With the mouse's kind recorded (000c51d6), +0x28 = Input_ReadMouseState (0005196c)(kind, record), and when it is non-zero the record's two dwords go to +2 and +6 and its button bits 0, 1 and 2 set +0xa, +0xb and +0xc to 1.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-expansions-stick; Herculan/docs/es1/simulation/input.md#the-live-block--input_polldeviceblock-0004c2d0; ES1XDBSIM decompile at 000516ec",
+      "verified": {
+        "bytes": "000516ec+251",
+        "sha1": "a6f35d291843",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000517e8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Input_MergeJoystickRecord",
+      "description": "(record), its argument removed by this function: ES1DBSIM's Input_MergeJoystickRecord (ES1DBSIM 0004c3cc) with six more bytes. Ors the record's four dwords +0 to +0xc into Input_LiveBlock (000b8f64)'s +0xd, +0x11, +0x15 and +0x19, its bytes +0x10 to +0x17 into +0x1d to +0x24, its bytes +0x1c to +0x21 into +0x29 to +0x2e, and its bytes +0x18 and +0x19 into +0x26 and +0x27. Input_PollDeviceBlock (000516ec) enters it at 000517e7, the 0x90 byte before it.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-expansions-stick; ES1XDBSIM decompile at 000517e8",
+      "verified": {
+        "bytes": "000517e8+191",
+        "sha1": "b882956fbe95",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000518a8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Input_ReadKeyboardCommand",
+      "description": "(kind, out) in stack order, its arguments removed by this function: for kind 1, takes Input_DeviceSlot (000500bc)(1) less 4 (0 for a 0 slot), returns 0 when InputDevice_IsEnabled (000500ac) on its +4 answers 0, and otherwise stores Input_ReadDeviceEvent (00050334)'s word at out. Returns 1 otherwise, any other kind writing nothing. es2_xref finds calls from Input_PollDeviceBlock (000516ec), 00051f84 and 00053084, the first entering at 000518a7, the 0x90 byte before it. The code of ES1DBSIM's Input_ReadKeyboardCommand (0004c458), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-command-word",
+      "verified": {
+        "bytes": "000518a8+81",
+        "sha1": "420f3d995e10",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000518fc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Input_ReadJoystickState",
+      "description": "(kind, record) in stack order, its arguments removed by this function: ES1DBSIM's Input_ReadJoystickState (ES1DBSIM 0004c4ac) with a longer copy. For kind 3 or 4, takes Input_DeviceSlot (000500bc)(kind) less 0x78; returns 0 when InputDevice_IsEnabled (000500ac) on its +0x78 answers 0 or slot +4 of the vtable at its +0x87 returns 0, and otherwise copies 0x22 bytes of what that slot returns to record. Returns 1 otherwise, any other kind writing nothing. Input_PollDeviceBlock (000516ec) enters it at 000518f9, the 0x90 byte before it.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-expansions-stick; ES1XDBSIM decompile at 000518fc",
+      "verified": {
+        "bytes": "000518fc+112",
+        "sha1": "1958bfefb83c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0005196c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Input_ReadMouseState",
+      "description": "(kind, record) in stack order, its arguments removed by this function: sets the byte 000b8f93 to 1; for kind 2, takes Input_DeviceSlot (000500bc)(2) less 0x3a and returns 0 when InputDevice_IsEnabled (000500ac) on its +0x3a answers 0; otherwise copies 10 bytes (two dwords and the bytes +8 and +9) from MouseInputDevice_ReadNewState (00050564)'s record into record and into Input_LastMouseRecord (000b8f94), or from Input_LastMouseRecord when that answers 0. Returns 1 otherwise. The code of ES1DBSIM's Input_ReadMouseState (0004c51c), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-live-block--input_polldeviceblock-0004c2d0",
+      "verified": {
+        "bytes": "0005196c+149",
+        "sha1": "03f373f9f6dc",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00051a7c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Input_GetKeyboardDevice_Thunk",
+      "description": "Calls Input_GetKeyboardDevice (000500fc) and leaves its answer in EAX. es2_xref finds a call from SimInput_SetEnabled. The code of ES1DBSIM's Input_GetKeyboardDevice_Thunk (0004c62c), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/input.md#the-input-devices",
+      "verified": {
+        "bytes": "00051a7c+6",
+        "sha1": "71847d78978e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00051a84",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Input_GetMouseDevice_Thunk",
+      "description": "Frameless, no arguments: calls Input_GetMouseDevice (0005012c) and returns its result. The code of ES1DBSIM's Input_GetMouseDevice_Thunk (0004c634), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/cockpit-gunsight-hud.md#functions; ES1DBSIM disassembly at 0004c634",
+      "verified": {
+        "bytes": "00051a84+6",
+        "sha1": "115fb3d69981",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "00051a8c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Input_GetJoystickDevice_Thunk",
+      "description": "Frameless, no arguments: calls Input_GetJoystickDevice (0005015c) and returns its result. The code of ES1DBSIM's Input_GetJoystickDevice_Thunk (0004c63c), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/preferences.md#rebuilding-the-joystick-devices--controlspanel_applydevices-00048e98",
+      "verified": {
+        "bytes": "00051a8c+6",
+        "sha1": "289aefc4798c",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "00051a94",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Input_GetJoystick2Device_Thunk",
+      "description": "Frameless, no arguments: calls Input_GetJoystick2Device (0005018c) and returns its result. The code of ES1DBSIM's Input_GetJoystick2Device_Thunk (0004c644), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/preferences.md#rebuilding-the-joystick-devices--controlspanel_applydevices-00048e98",
+      "verified": {
+        "bytes": "00051a94+6",
+        "sha1": "ded23de1112b",
+        "scope": "body",
+        "via": "both"
       }
     },
     {
@@ -12034,6 +12769,15 @@
       "source": "Herculan/docs/es1/simulation/joystick.md#the-device-object"
     },
     {
+      "address": "0009ca16",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "IMJoystickVtable",
+      "description": "The vtable of IMJoystick, IMJoystick1 and IMJoystick2: Joystick_ReadWithResponse (00050730) through its padding at +4. ES1DBSIM's is at 00095756.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-classes"
+    },
+    {
       "address": "0009ca26",
       "binary": "ES1XDBSIM",
       "type": "data",
@@ -12068,6 +12812,15 @@
       "name": "IMFlightstickProVtable",
       "description": "The vtable IMFlightstickPro_Ctor (0005103c) stores at +0x87: IMFlightstickPro_ReadState (0005108c) through its padding at +4. ES1DBSIM's IMFlightstickProVtable is at 00095796.",
       "source": "Herculan/docs/es1/simulation/joystick.md#the-classes"
+    },
+    {
+      "address": "0009ca66",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "VirtualPilotProVtable",
+      "description": "The vtable VirtualPilotPro_Ctor (00051108) stores at +0x87: VirtualPilotPro_ReadState (00051148) through its padding at +4. The base game has none.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-expansions-stick"
     },
     {
       "address": "0009cb38",
@@ -13235,8 +13988,26 @@
       "type": "data",
       "confidence": "high",
       "name": "JoystickRecord",
-      "description": "0x1c bytes: the record every joystick device's read slot returns: four axis dwords, eight button bytes from +0x10, and at +0x18 to +0x1a the device's axis mask, button mask and +0x86. ES1DBSIM's JoystickRecord is at 000b1738.",
+      "description": "0x22 bytes: the record every joystick device's read slot returns: four axis dwords, eight button bytes from +0x10, at +0x18 to +0x1a the device's axis mask, button mask and +0x86, and from +0x1c six more button bytes, which VirtualPilotPro_ReadState (00051148) sets. ES1DBSIM's JoystickRecord, 0x1c bytes, is at 000b1738.",
       "source": "Herculan/docs/es1/simulation/joystick.md#the-record"
+    },
+    {
+      "address": "000b8f20",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "JoystickAxisBuffer",
+      "description": "Four axis dwords and a button byte at +0x10, which every joystick device's read fills. ES1DBSIM's is at 000b1754.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-record"
+    },
+    {
+      "address": "000b8f64",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "Input_LiveBlock",
+      "description": "0x2f bytes: what the devices gave this tick, ES1DBSIM's Input_LiveBlock (ES1DBSIM 000b1774) with six more button bytes at +0x29 to +0x2e, the record's +0x1c to +0x21.",
+      "source": "Herculan/docs/es1/simulation/joystick.md#the-expansions-stick"
     },
     {
       "address": "000b8f94",

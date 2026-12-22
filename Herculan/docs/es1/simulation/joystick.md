@@ -203,7 +203,28 @@ With option 9 (`000bd56b`) set and option 7 at 2, it clears option 9 (`Prefs_Set
 
 ### The expansion's stick
 
-The expansion's `Input_CreateJoystickDevices` (`ES1XDBSIM 0004fcec`) is the base game's with one more model: option 7 at 6, [`VIRTUAL PILOT PRO`](preferences.md#the-expansions-panels), builds the first device with `ES1XDBSIM 00051108`, which runs the expansion's `IMFlightstickPro` constructor (`0005103c`) and then stores the vtable `0009ca66` and class number 5 at `+0x81`. Its second device is `IMThrustmasterRCS` with option 9.
+The expansion's `Input_CreateJoystickDevices` (`ES1XDBSIM 0004fcec`) is the base game's with one more model: option 7 at 6, [`VIRTUAL PILOT PRO`](preferences.md#the-expansions-panels), builds the first device with `VirtualPilotPro_Ctor` (`ES1XDBSIM 00051108`), which runs the expansion's `IMFlightstickPro` constructor (`0005103c`) and then stores the vtable `0009ca66` and class number 5 at `+0x81`. Its second device is `IMThrustmasterRCS` with option 9. The expansion's shell (`ES1XGO 0000a030`) builds no first device for 6.
+
+**The stick sends ten more controls than its four buttons, each as a set of buttons held together: a hat's four directions, as the Flightstick Pro sends them, and six more buttons.** The device's read, `VirtualPilotPro_ReadState` (`ES1XDBSIM 00051148`), runs `Joystick_ReadWithResponse` itself, not the Flightstick's read, so its fourth axis is a plain axis with [the record's](#the-record) response, 0 at the center, where the Flightstick's is [a throttle](#hats-and-throttles). Then, by the buttons held:
+
+| Buttons held | Record byte | Input block byte | |
+|---|---|---|---|
+| one alone | its own, `+0x10`–`+0x13` | `+0x15`–`+0x18` | the button |
+| 0, 1, 2, 3 | `+0x14` | `+0x19` | the hat up |
+| 0, 1, 2 | `+0x15` | `+0x1a` | the hat down |
+| 0, 1, 3 | `+0x16` | `+0x1b` | the hat right |
+| 0, 1 | `+0x17` | `+0x1c` | the hat left |
+| 1, 2, 3 | `+0x1c` | `+0x2b` | the first of the six |
+| 1, 2 | `+0x1d` | `+0x2c` | the second |
+| 1, 3 | `+0x1e` | `+0x2d` | the third |
+| 2, 3 | `+0x1f` | `+0x2e` | the fourth |
+| 0, 2 | `+0x20` | `+0x2f` | the fifth |
+| 0, 3 | `+0x21` | `+0x30` | the sixth |
+| 0, 2, 3, or none | none | | |
+
+Every row but the first clears the four button bytes, so two of the four buttons are never held at once.
+
+The six need longer structures, which every device of the expansion's simulator shares: the record (`ES1XDBSIM 000b8efc`) is `0x22` bytes, the six at `+0x1c`–`+0x21`, which its `Joystick_ReadWithResponse` (`00050730`) clears with the hat's; the live block is `0x2f` bytes, the six at `+0x29`–`+0x2e`, ored in by its `Input_MergeJoystickRecord` (`000517e8`); and the input block (`000b91a0`) is `0x31` bytes.
 
 ### The record
 
@@ -334,9 +355,8 @@ Globals: `JoystickClaimedAxes` and `JoystickClaimedAxisCount`, bytes, `0009571c`
 
 ## Open
 
-- **Unported:** the expansion's `VIRTUAL PILOT PRO` device ([the expansion's stick](#the-expansions-stick)): its read slot in the vtable `ES1XDBSIM 0009ca66`, and its wheel and throttle, which the expansion's `str\CAL_ALRT.STR` calibrates with prompts of their own.
 - **Open:** `es2_xref.py` finds no reference to `DVJoystick_DetectOnStack`, the four tracking functions, `DVJoystick_WaitForFlag`, `DVJoystick_WaitForFlagClear` or `DVJoystick_ReadFlag`, in `ES1DBSIM` or `ES1GO`, nor to `JoystickDevice_TrackRange` (`0004ba80`, `ES1GO 00026187`).
-- **Open:** the calibration panel ([`preferences.md`'s Open](preferences.md#open)), `00049a7c`, `00049bbc`, `00049f30` and `0004a0e8` by `es2_xref.py`'s callers of the device tracking functions, the save and `DVJoystick_SetRanges`/`GetRanges`. `ES1GO`'s callers of its device functions, `ControlsPanel_ApplyDevices` (`00006bed`), `Input_CreateJoystickDevices` (`000087ff`) and `00007956`, are the shell's counterpart.
+- **Open:** the calibration panel ([`preferences.md`'s Open](preferences.md#open)), `00049a7c`, `00049bbc`, `00049f30` and `0004a0e8` by `es2_xref.py`'s callers of the device tracking functions, the save and `DVJoystick_SetRanges`/`GetRanges`. `ES1GO`'s callers of its device functions, `ControlsPanel_ApplyDevices` (`00006bed`), `Input_CreateJoystickDevices` (`000087ff`) and `00007956`, are the shell's counterpart. The expansion's `str\CAL_ALRT.STR` has prompts for a wheel and a throttle, its [`VIRTUAL PILOT PRO`](#the-expansions-stick)'s.
 - **Open:** a retail check of the default calibration under DOSBox-X with a stick and option 7 at 1: with `data\joy1.cal` renamed away, the HERC turns one way at most, whichever side the stick is pushed to, where with a calibrated `joy1.cal` it turns both ways.
 - **Open:** under options 4 and 5, [the configurations](input.md#the-joystick-configurations) name no source for the fourth axis, where the Flightstick classes put their throttle. A retail check under `joysticktype=ch` with option 7 at 4: move the throttle wheel and watch the throttle gauge.
 - **Open:** `es2_fieldscan.py` over `00048000`–`0004c300` finds the constructors' writes of the class number `+0x81` and no read (the same scan finds `Joystick_ReadWithResponse`'s read of `+0x86` at `0004b9f6`); the record's `+0x1a`, which holds `+0x86`, is past the bytes `Input_MergeJoystickRecord` merges.
