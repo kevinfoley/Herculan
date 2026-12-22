@@ -61,7 +61,6 @@ public sealed class Es1SimulationRunner : IEs1FramePacer, IDisposable {
 			Es1FullScreenKey? fullScreenKey = null) {
 		var keyboardInput = new Es1KeyboardInput(Es1HostKeyboard.ReadBiosShiftFlags(keyboard), world.Globals.Build);
 		_hostKeyboard = new Es1HostKeyboard(keyboardInput.Keyboard) { FullScreenKey = fullScreenKey };
-		_customKeys = new Es1CustomKeys(_hostKeyboard);
 		if (keyboard != null) {
 			_hostKeyboard.Attach(keyboard);
 		}
@@ -74,6 +73,9 @@ public sealed class Es1SimulationRunner : IEs1FramePacer, IDisposable {
 			Tape = tape,
 			Recording = recording,
 		};
+		_customKeys = new Es1CustomKeys(_hostKeyboard, world.Globals.Build.IsExpansion
+			? new Es1ExpansionThrottle(keyboardInput.AxisKeys, input.Controls, preferences)
+			: null);
 		if (recording != null) {
 			var clock = world.Globals.Clock;
 			recording.TickDelta = () => clock.TickDelta;

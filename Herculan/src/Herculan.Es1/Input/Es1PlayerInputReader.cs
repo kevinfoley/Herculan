@@ -300,10 +300,12 @@ public sealed class Es1PlayerInputReader {
 			byte[] keyButtons = [live7.Button(0), live7.Button(1), live7.Button(2), live7.Button(3)];
 			// A lever waits while the camera has the controls or a missile is flown, as step 6 zeroes a stick's throttle.
 			int? lever = camera || missileFlown || PlayerThrottle == null || Clock == null ? null : custom?.LeverTarget;
-			// An end-to-end lever runs the way ThrottleLeverMode says, reverse under Ctrl+1's −1; a bipolar lever's own sign
-			// is its direction, which the mode's range then cuts.
+			// An end-to-end lever runs the way ThrottleLeverMode says, reverse under Ctrl+1's −1, or on the expansion the way
+			// ExpansionLeverReversed does; a bipolar lever's own sign is its direction, which the mode's range then cuts.
 			short leverMode = Controls.ThrottleLeverMode;
-			int? leverThrottle = lever is { } target ? leverMode < 0 && !custom!.BipolarLever ? -target : target : null;
+			int? leverThrottle = lever is { } target
+				? (leverMode < 0 || Controls.ExpansionLeverReversed) && !custom!.BipolarLever ? -target : target
+				: null;
 			short? leverAxis = leverThrottle is { } wanted
 				? Sim.Es1Locomotion.LeverAxis(PlayerThrottle!(), wanted, leverMode, Clock!)
 				: null;

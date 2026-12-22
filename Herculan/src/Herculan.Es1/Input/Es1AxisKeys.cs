@@ -33,7 +33,7 @@ public sealed class Es1AxisKeys {
 
 	// The two scancodes the throttle step's table at 00095898 acts on: I subtracts the step, M adds it.
 	private const byte ThrottleUpScancode = 0x17, ThrottleDownScancode = 0x32;
-	private const short ThrottleStepSize = 0x40;
+	internal const short ThrottleStepSize = 0x40;
 
 	private readonly Es1Keyboard _keyboard;
 	private readonly Es1KeySubscriber _subscriber;

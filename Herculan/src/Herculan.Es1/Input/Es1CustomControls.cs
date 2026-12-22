@@ -75,7 +75,8 @@ public sealed class Es1CustomControls {
 	/// The key ES1 gives the action, its first where it has several, or null for an action ES1 sends no key
 	/// for: one Earthsiege 2 alone has, and <see cref="KeyAction.MfdNextScreen"/>, the MFD's title button, which has no
 	/// key and goes in as the next screen's (<see cref="NextScreenChord"/>). Most are Earthsiege 2's
-	/// (docs/es1/simulation/main-loop.md#commands--sim_dispatchcommand-00059df8); these differ.
+	/// (docs/es1/simulation/main-loop.md#commands--sim_dispatchcommand-00059df8); these differ. On an expansion install
+	/// <see cref="Es1ExpansionThrottle"/> takes the throttle's three in place of theirs here.
 	/// </summary>
 	/// <param name="action">The action.</param>
 	public static KeyChord? ChordOf(KeyAction action) => action switch {

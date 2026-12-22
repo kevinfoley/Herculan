@@ -47,6 +47,14 @@ public sealed class Es1ControlsState {
 	public short ThrottleLeverMode { get; set; }
 
 	/// <summary>
+	/// <b>This engine's own:</b> whether a Custom profile's end-to-end lever runs in reverse on an expansion install, which
+	/// Reverse the throttle lever turns over (<see cref="Es1ExpansionThrottle"/>). It turns the lever alone, before a
+	/// recording takes its rate, where <see cref="ThrottleLeverMode"/> would narrow every throttle control and a tape
+	/// would not hold the change.
+	/// </summary>
+	public bool ExpansionLeverReversed { get; set; }
+
+	/// <summary>
 	/// <c>InputDrivesCamera</c> (<c>000b5b90</c>): the camera has the controls. Clear at the start; the chain of views
 	/// sets it (<see cref="View.Es1ViewChain"/>).
 	/// </summary>
