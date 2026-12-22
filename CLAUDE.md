@@ -8,8 +8,9 @@ Reimplementation of Earthsiege 2 (1996) in C#, reverse-engineered from the retai
 - `Herculan/docs/retail/simulation/` — simulation behaviour (DBSIM)
 - `Herculan/docs/retail/rendering/` — rendering behaviour (DBSIM): terrain, shapes, lighting, fog and sky, polygon fill
 - `Herculan/docs/retail/shell/` — shell behaviour (VSHELL): campaign, career, armory, front end
+- `Herculan/docs/es1/` — ES1's file formats and its simulation, rendering, shell and sound behaviour
 - `Herculan/docs/herculan/planning.md` — architecture decisions and their rationale
-- `Herculan/KNOWN_ISSUES_ES2.md` — retail bugs, and where this engine diverges from retail
+- `Herculan/KNOWN_ISSUES_ES2.md`, `Herculan/KNOWN_ISSUES_ES1.md` — each game's retail bugs, and where this engine diverges from retail
 
 Build: `dotnet build Herculan/HerculanEngine.sln` (engine) and `Herculan/HercWorksMDK.sln` (toolkit).
 Tests: `dotnet test Herculan/HerculanEngine.sln`. Keep both at 0 warnings.
@@ -18,7 +19,9 @@ Questions about what the retail mission, chassis and cockpit-layout files contai
 
 ## Reading files
 
-Read whole files with the Read tool, never `cat`/`head -n <big>`/`sed -n 'A,Bp'` — it paginates, numbers lines, and is not re-sent when the same file is read again, whereas a Bash dump that overflows the output limit returns a useless preview and gets re-read in overlapping ranges at several times the cost. Bash is for greps, `find`, and short ranges of a file already read. `tools/scripts/big_file_read_guard.py` enforces this as a `PreToolUse` hook when it is wired into `.claude/settings.json`. `tools/scripts/truncated_enumeration_guard.py` is its sibling for completeness: it denies a grep/rg/Select-String over `tools/analysis_out/`, `known_symbols_*.json`, `Herculan/docs/` or `Herculan/src/` whose output is cut by `head`/`tail`, because a truncated search cannot back an "all callers"/"only reader" claim — count with `| wc -l` first, or append `# sample-ok` when a sample is genuinely all you need.
+Read whole files with the Read tool, never `cat`/`head -n <big>`/`sed -n 'A,Bp'`. Bash is for greps, `find`, and short ranges of a file already read. The `tools/scripts/big_file_read_guard.py` hook enforces this.
+
+Never cut a search over `tools/analysis_out/`, `known_symbols_*.json`, `Herculan/docs/` or `Herculan/src/` with `head`/`tail`: a truncated search cannot back an "all callers"/"only reader" claim. Count with `| wc -l` first, or append `# sample-ok` when a sample is genuinely all you need. The `tools/scripts/truncated_enumeration_guard.py` hook enforces this.
 
 ## Documentation rules
 
@@ -61,22 +64,14 @@ The docs state what is true now. How the project got there belongs in `git log`.
    departures from retail go in doc comments on the C# that implements them, citing the doc
    section, so an engine change never has to hunt for prose to update (rule 5 decides which is
    which). A retail doc may link to an engine doc, but it does not name C# types. The engine docs are
-   `docs/herculan/`, `KNOWN_ISSUES_ES2.md` and `ROADMAP.md`.
+   `docs/herculan/`, `KNOWN_ISSUES_ES2.md`, `KNOWN_ISSUES_ES1.md` and `ROADMAP.md`.
    
 10. **Code comments never reference planning document steps.** Such references are not helpful for
 understanding the code.
 
-`tools/scripts/doc_lint.py` enforces 1, 4, 6 and 8, warns on a doc over 70 KB (`doc-too-long`:
-split it by topic), and runs automatically after any edit under
-`Herculan/docs/` or to a `known_*.json`. `/doc-lint` runs it over the whole set. It cannot catch 2,
-3, 5 or 7. It catches 9 by explicit markers ("HERCULAN", "this engine", `Herculan.*` namespaces,
-"Engine port" headings) and by C# names (`csharp-name`): a backticked token declared as a type or
-public member in `HercWorks.Core`, `Herculan.Engine` or `Herculan.Es2` that is not also a retail name. Single-word
-names (`Height`) pass, as does anything a `known_*.json` names, the class prefix of such a name, or
-an identifier in the retail EXEs. Both checks also run over the `known_*.json` descriptions. A full
-run shows its findings as a per-file count (`--engine` lists each one), and the edit hook flags only
-the lines an edit wrote. "The engine" also matches a HERC's own engine component; mark such a line
-`<!-- doc-lint: ok -->`.
+`tools/scripts/doc_lint.py` enforces 1, 4, 6, 8 and part of 9, warns on a doc over 70 KB (split it by
+topic), and runs automatically after any edit under `Herculan/docs/` or to a `known_*.json`. `/doc-lint`
+runs it over the whole set and says how to fix each finding. It cannot catch 2, 3, 5 or 7.
 
 `tools/scripts/doc_links.py` resolves every cross-reference — that the file exists and that a
 `#fragment` still names a heading. **A heading owns its anchor**, so retitling one breaks inbound
@@ -86,7 +81,7 @@ whole set. `--code` adds the doc paths named in C# doc comments.
 Handoff docs (`docs/herculan/handoff-*.md`) are exempt: ephemeral scratchpads, never authoritative for
 status. Drain them into topic docs and delete what you moved.
 
-**NEVER INCLUDE HANDOFF FILES IN COMMITS.** They stay untracked; stage by name and check `git diff --cached --name-only` for `handoff-` before every commit.
+Handoff docs are never committed. `.gitignore` covers them; never force-add one.
 
 ## Doc comments
 
@@ -102,7 +97,11 @@ a <param> tag for each param, rather than describing params inline in the summar
   (`tools/scripts/es2_unnamed_callees.py --caller <Name>` lists them). Don't read further down to do
   it: a callee you can describe from its own body gets a name for what it does; one you can't gets no
   entry and stays in the backlog.
-- **Stamp what you settle, and trust stamps.** When a task reads a function's whole body, check its `known_symbols` description against it, correct it, and stamp it with `tools/scripts/es2_stamp.py` (what a stamp covers: `tools/ghidra_scripts/README.md`, "Verification stamps"). Only Opus and Fable agents create stamps; an agent on any other model corrects the description and leaves it unstamped. Every agent reads and trusts stamps. A stamped description is the answer, and `Check-Symbol.ps1` shows it; it is not re-derived. An unstamped description, and doc prose, is a lead, re-read only when the current task depends on it, so the stamped set grows with the work rather than through an audit. A stamp never carries a search result: whatever its positive control, a sweep that found nothing is written as what was searched and found nothing ("no caller found by `es2_xref`"), an Open item, in the description and the doc alike. Run `es2_stamp.py check` after regenerating `tools/analysis_out/`. Before reporting a task, every function the task's doc lines, descriptions and code comments describe is one you read this session or one that is stamped; the doc-lint hook names the unstamped ones in each doc edit, which it sees only when the edit goes through Edit or Write, so a scripted doc edit is followed by a `doc_lint.py` run. When a body you read contradicts something you wrote earlier in the task, correct it then.
+- **Stamp what you settle, and trust stamps.** What a stamp covers, and what may never go in one, is in `tools/ghidra_scripts/README.md`, "Verification stamps".
+  - When a task reads a function's whole body, check its `known_symbols` description against it, correct it, and stamp it with `tools/scripts/es2_stamp.py`. Only Opus and Fable agents create stamps; an agent on any other model corrects the description and leaves it unstamped.
+  - A stamped description is the answer, and `Check-Symbol.ps1` shows it; it is not re-derived. An unstamped description, and doc prose, is a lead, re-read only when the current task depends on it.
+  - Before reporting a task, every function the task's doc lines, descriptions and code comments describe is one you read this session or one that is stamped. The doc-lint hook names the unstamped ones, but only for edits made through Edit or Write, so a scripted doc edit is followed by a `doc_lint.py` run. When a body you read contradicts something you wrote earlier in the task, correct it then.
+  - Run `es2_stamp.py check` after regenerating `tools/analysis_out/`.
 - How hard to chase a negative claim is a judgement on what overturning it would change. One a port rests on gets the sweep and positive control below; one the data already settles (a field that is -1 in every retail file) needs nothing more; one that turns up while reading for another reason is recorded when it does.
 - Say plainly when something is this engine's invention rather than read from the binary, so it is
   not later mistaken for vanilla behaviour.
@@ -110,8 +109,7 @@ a <param> tag for each param, rather than describing params inline in the summar
   text search of the dumps misses references through data tables, and misses field accesses through
   the compilers' `LEA`/`ADD`-rebase, stack-spill and inlined-copy idioms. Two tools settle these, and
   both print their own caveats. Both take `--binary` (default `DBSIM`) from
-  `tools/scripts/retail_binaries.py`, which registers ES2's `DBSIM` and `VSHELL` and ES1's `ES1DBSIM`
-  and `ES1GO`:
+  `tools/scripts/retail_binaries.py`, which registers every retail binary the tools can read:
   - `tools/scripts/es2_xref.py ADDR|SymbolName` — every rel32 branch, stored pointer and vtable slot
     holding an address, over the whole image; for ES1, through the function's padding entries too. A clean sweep is what "unreachable" has to mean.
   - `tools/scripts/es2_fieldscan.py OFFSET [--range LO-HI]` — every access to a struct field,

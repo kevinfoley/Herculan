@@ -37,6 +37,9 @@ rule below rather than deleting the matched words in place.
   paints-ground flag, `0x06`") and let the C# doc comment that cites the section carry the name. If
   the token is really a retail name that only coincides with one, record it in `known_symbols_<binary>.json`
   or `known_structs.json` where it belongs; otherwise append `<!-- doc-lint: ok -->`.
+- **engine-heading** / **engine-mention** — A retail doc describing this engine. Move what it says to a
+  doc comment on the C# it describes, citing the section, and delete it here. "The engine" also matches
+  a HERC's own engine component; append `<!-- doc-lint: ok -->` to such a line.
 - **self-disclaimer** ("not re-verified", "may be out of date") — A section that disclaims its own
   accuracy should be fixed or deleted. If it cannot be verified now, say what is unknown and why,
   specifically.

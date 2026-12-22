@@ -29,7 +29,8 @@ dxwnd/
 # ImGui writes this beside the working directory when the debug panel is used.
 imgui.ini
 MusicRip/
-Herculan/docs/retail/shell/handoff-vshell-re.md
+# Handoff docs are scratchpads and are never committed.
+Herculan/docs/**/handoff-*.md
 .vs/
 tools/ghidra_scripts/known_symbols.json.bak
 tools/ghidra_scripts/known_structs.json.bak
