@@ -64,6 +64,12 @@ The three compares of the clock are unsigned (`JBE`); the burst's end is `+0x6c`
 
 **`PanelGauge_ScheduleDropout` (`000313a4`)**, (gauge): `+0x6c` and `+0x70` = the clock + (*r* mod 6 + 2) × 60, and `+0x6a` = *r'* mod 240 + 1. A gauge from the zero-filled heap ([the heap](memory.md#the-heap)) has these at 0, so its first tick schedules a burst. A condition of 4 flickers as 2 does, dark between bursts, rather than staying dark as 3 does.
 
+### The expansion's dropout
+
+**In the expansion every damaged display is dark between bursts, and none stays dark without flickering.** Its `PanelGauge_TickDropout` (`ES1XDBSIM 00034c90`) is the base game's with the two tests moved down: condition 0, not 3, sets dark and returns, and after a burst the state is dark for condition 1 or more, shown below. Its three callers store `Player_DependentCondition` (`00031a10`) at `+0x68` and run the tick only when it is not 0, as the base game's do, on the same scale (`Damage_ToConditionState`, `0003460c`, is the base game's), so the first test never passes, and conditions 1 to 4 all flicker in bursts with the display dark between them. In the base game condition 1 shows between bursts and 3 stays dark.
+
+The expansion's click sound, `Sound_Play`(`0x11`) and `RET 4`, is at `ES1XDBSIM 00034d34`, a stub with no Ghidra function. The address order pairs the base game's `Widget_ClickSound` with `00034d30` before it, a bare `RET 4` that the `.GAU` blocks' empty hooks call ([the expansion's instruments](cockpit-panel.md#the-expansions-instruments)).
+
 ## The gadget bases
 
 **ES1's buttons and sliders are ES2's [gadget family](../../retail/simulation/cockpit-input.md#the-cockpits-own-gadget-classes), with each subobject's vptr after its data:** a gadget's primary vptr at `+0x1c`, the `PanelGadget` mixin's data, the owning gauge, at `+0x20` and its vptr at `+0x24`, for a slider the mixin at `+0x3e` and `+0x42`. A primary table has ES2's [leaf-widget slots](../../retail/simulation/cockpit-input.md#the-leaf-widget-vtable) one slot further on; the mixin's table holds the click sound at `+0xc`.

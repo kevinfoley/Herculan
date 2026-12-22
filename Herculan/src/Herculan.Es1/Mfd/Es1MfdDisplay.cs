@@ -343,7 +343,7 @@ public sealed class Es1MfdDisplay {
 
 		Dropout.Condition = Cockpit.DependentCondition(4);
 		if (Dropout.Condition != 0) {
-			Dropout.Tick(Cockpit.Globals.Clock.Clock, Cockpit.Globals.PresentationRandom, Cockpit.Globals.Sound);
+			Dropout.Tick(Cockpit.Globals);
 		}
 
 		if (!Cockpit.RectCornerVisible(ScreenRect)) {

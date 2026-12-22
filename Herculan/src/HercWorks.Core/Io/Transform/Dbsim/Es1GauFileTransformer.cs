@@ -108,7 +108,8 @@ public class Es1GauFileTransformer : ByteTransformer<Es1GauFile> {
 			ClockBlock = new Es1GauClockBlock {
 				Bytes1604 = IndexSegment(16),
 				Rect = ReadRect(),
-				Bytes1636 = IndexSegment(32),
+				Bytes1636 = IndexSegment(28),
+				PushButtonBank = IndexIntLE(),
 			},
 			PilotChannelBox = ReadRect(),
 			TickerBox = ReadRect(),
@@ -233,6 +234,7 @@ public class Es1GauFileTransformer : ByteTransformer<Es1GauFile> {
 		w.Write(clock.Bytes1604);
 		Rect(clock.Rect);
 		w.Write(clock.Bytes1636);
+		w.Write(clock.PushButtonBank);
 		Rect(source.PilotChannelBox);
 		Rect(source.TickerBox);
 

@@ -812,7 +812,8 @@ public sealed class Es1Cockpit {
 	/// <c>str\system.str</c>, and the ticker <c>+0x207</c> on the record + 1684; then, of the instruments
 	/// in retail's order, the console buttons <c>+0x1dd</c> on the block at 452, the energy meter <c>+0x1e1</c> on the
 	/// block at 548, the shield display <c>+0x1e5</c> on the block at 616, the MFD <c>+0x1e9</c> on the block at 728,
-	/// put on its STATUS screen (<see cref="Es1MfdDisplay.SetMode"/> with 0), the throttle gauge <c>+0x1ed</c> on the
+	/// put on its STATUS screen (<see cref="Es1MfdDisplay.SetMode"/> with 0), or on an expansion install on its scanner
+	/// (docs/es1/simulation/cockpit-panel.md#the-expansions-instruments), the throttle gauge <c>+0x1ed</c> on the
 	/// block at 1000, the gunsight <c>+0x1f1</c> on the block at 1104, the Heads-Down Display <c>+0x1f5</c> on the block
 	/// at 1212 and the clock <c>+0x1f9</c> on the block at 1604, which opens the HERC's script; and last
 	/// <c>Ttm_RunAll</c>. The console's buttons, the shield display's two buttons, the MFD's 13 buttons and its click
@@ -846,7 +847,7 @@ public sealed class Es1Cockpit {
 		Shields = new Es1ShieldDisplay(this, layout.ShieldDisplayBlock, files.Fonts, files.PushButtons);
 		Mfd = new Es1MfdDisplay(this, layout.MfdPanelBlock, files.Fonts, files.PushButtons, files.SimulatorStrings,
 			files.StatusFlyers, files.ScannerRadar, files.StatusBases);
-		Mfd.SetMode(Es1MfdDisplay.Status);
+		Mfd.SetMode(Globals.Build.IsExpansion ? Es1MfdDisplay.Scanner : Es1MfdDisplay.Status);
 		Throttle = new Es1ThrottleGauge(this, layout.ThrottleBlock, files.ThrottleLights, files.PushButtons);
 		Gunsight = new Es1Gunsight(this, layout.Gunsight, files.GunsightBanks, files.Fonts, _mouse,
 			files.SimulatorStrings?.Text(Es1Gunsight.AttGroup, 0));

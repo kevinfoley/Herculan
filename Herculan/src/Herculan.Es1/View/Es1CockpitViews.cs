@@ -199,9 +199,14 @@ public sealed class Es1CockpitViews {
 	/// the throttle's light file; <c>dba\flyers</c>; <c>dba\radar</c>; and <c>str\strings0.str</c> from the untranslated folder, as
 	/// <c>ResourcePath_BuildFolderName</c> names it. Null when the
 	/// <c>.VUE</c> is missing, or the <c>.GAU</c>,
-	/// whose absence <c>Gau_Load</c> asserts on.
+	/// whose absence <c>Gau_Load</c> asserts on. On an expansion install the push buttons are the bank the layout's
+	/// <see cref="Es1GauClockBlock.PushButtonBank"/> names, <c>PBUTTONS</c> to <c>PBUTTONC</c>, as the expansion's
+	/// <c>Cockpit_LoadPanel</c> (<c>ES1XDBSIM 0002ff04</c>) loads them (docs/es1/simulation/cockpit-panel.md#the-expansions-instruments).
 	/// </summary>
-	public static Es1CockpitViews? Load(GameContent content, string name) {
+	/// <param name="content">The install's files.</param>
+	/// <param name="name">The chassis' cockpit name.</param>
+	/// <param name="expansion">Whether the install runs the expansion.</param>
+	public static Es1CockpitViews? Load(GameContent content, string name, bool expansion) {
 		if (content.Read("vue", name + ".VUE") is not { } vueBytes || new VueTransformer().Parse(vueBytes) is not { Entries: { } records }) {
 			return null;
 		}
@@ -234,8 +239,21 @@ public sealed class Es1CockpitViews {
 			? Es1WidgetResources.LoadFrames(content, light)
 			: null;
 		return new Es1CockpitViews(name, records, clips, canopies, palette, loaded, cursors, fonts,
-			Es1GunsightBanks.Load(content), Es1WidgetResources.LoadFrames(content, "PBUTTONS"), lights, content.Read,
+			Es1GunsightBanks.Load(content), Es1WidgetResources.LoadFrames(content, PushButtonBankName(loaded, expansion)), lights, content.Read,
 			SimStrings.LoadUntranslated(content, SimStrings.SimulatorStrings), Es1WidgetResources.LoadFrames(content, "FLYERS"),
 			Es1WidgetResources.LoadFrames(content, "RADAR"), Es1WidgetResources.LoadFrames(content, "BASES"));
 	}
+
+	/// <summary>The expansion's push-button banks (<c>ES1XDBSIM 00099f7c</c>), by <see cref="Es1GauClockBlock.PushButtonBank"/>.</summary>
+	private static readonly string[] ExpansionPushButtonBanks = ["PBUTTONS", "PBUTTONA", "PBUTTONB", "PBUTTONC"];
+
+	/// <summary>
+	/// The push-button bank's name: <c>PBUTTONS</c>, which the base game's <c>ColorSchemePanels_LoadAll</c> loads; on an
+	/// expansion install the entry of <see cref="ExpansionPushButtonBanks"/> the layout names, read unchecked by retail,
+	/// so an index past the table's four is this engine's <c>PBUTTONS</c> (docs/es1/simulation/cockpit-panel.md#the-expansions-instruments).
+	/// </summary>
+	private static string PushButtonBankName(Es1GauFile layout, bool expansion) =>
+		expansion && (uint)layout.ClockBlock.PushButtonBank < ExpansionPushButtonBanks.Length
+			? ExpansionPushButtonBanks[layout.ClockBlock.PushButtonBank]
+			: "PBUTTONS";
 }

@@ -61,6 +61,10 @@ The retail `STRINGS0.STR` walks to its declared content length of 2,133 bytes in
 
 The arrays lie in registration order from `000bd228` to `000bd4f3`, except group 33's, which fills the dword between group 29's and group 30's. ES1's file has no group for ES2's `HQ` (8), the flyers' component lists (14, 16), the vehicle type names (24) or the gunsight's `TIME:` and `SPEED:` (38, 39); ES2's group 4 holds an unused entry, `LINK` and `TRACK` and takes the chain button's numerals from a table in its data, where ES1's group 4 holds the numerals.
 
+## The expansion's groups
+
+**The expansion's `STRINGS0.STR` (`SIMPATCH.VOL`) has the base game's 35 groups, group 20 holding 11 structure type names, `BUNKER` and `LANDING CRAFT` added.** Its `SimStrings_LoadAll` (`ES1XDBSIM 0003356c`) is the base game's with two counts raised, 21 for group 20 and 15 for group 31; since `StringTable_LoadGroup` writes the group's own count, the arrays take the file's 11 and 5.
+
 ## The expansion's language
 
 **The expansion pack's simulator reads its string tables from `stf\` in French and `stg\` in German, and its English ones from `str\` as the base does.** The folder's third letter is `Sim_Language` (`ES1XDBSIM 000bd63a`): `r`, or `f` or `g` from the `-F` and `-G` switches ([the expansion's switches](../simulation/main-loop.md#the-expansions-switches)). Addresses in this section are `ES1XDBSIM` image addresses.

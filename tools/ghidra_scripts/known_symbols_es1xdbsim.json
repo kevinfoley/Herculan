@@ -286,7 +286,7 @@
       "type": "function",
       "confidence": "high",
       "name": "FlatObj_LoadResources",
-      "description": "(selector), callee-cleaned: the expansion's form of ES1DBSIM's FlatObj_LoadResources (00006cf8): Shape_LoadAllRoots (0006b010)(0, 0x140008, dts\\flat for a selector of 0 and dts\\flat2 otherwise) into 000c3cae, the root count to 000c3cb2; then, which the base game's does not, loads dba\\ of the same name with ClassItem_LoadFromFile's twin 0005d6b4 and stores the bank at every root's +0x26; then Pool_Init (0006b2e0)(0, 0x3b, 0x96) into 000b64c4.",
+      "description": "(selector), callee-cleaned: the expansion's form of ES1DBSIM's FlatObj_LoadResources (00006cf8): Shape_LoadAllRoots (0006b010)(0, 0x140008, dts\\flat for a selector of 0 and dts\\flat2 otherwise) into 000c3cae, the root count to 000c3cb2; then, which the base game's does not, loads dba\\ of the same name with ClassItem_LoadFromFile's twin ClassItem_LoadFromFile (0005d6b4) and stores the bank at every root's +0x26; then Pool_Init (0006b2e0)(0, 0x3b, 0x96) into 000b64c4.",
       "source": "Herculan/docs/es1/formats/wld-world.md#the-expansions-ground-shapes",
       "verified": {
         "bytes": "00007750+164",
@@ -301,7 +301,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Meteor_LoadResources",
-      "description": "(): ES2's Meteor_LoadResources (DBSIM 00409a34). The drop pod pool 000b6534 = Pool_Init(0, 0x53, 10); Shape_LoadAllRoots(0, 0x140008, the folder name of 'meteor', 000c3cb4) answers the root count; the 'impact' bank from FUN_0005d6b4 is stored at 000c3cb8 and in each root's +0x26.",
+      "description": "(): ES2's Meteor_LoadResources (DBSIM 00409a34). The drop pod pool 000b6534 = Pool_Init(0, 0x53, 10); Shape_LoadAllRoots(0, 0x140008, the folder name of 'meteor', 000c3cb4) answers the root count; the 'impact' bank from ClassItem_LoadFromFile is stored at 000c3cb8 and in each root's +0x26.",
       "source": "Herculan/docs/es1/simulation/mission-groups.md#the-expansions-arrivals; ES1XDBSIM decompile at 000078f0",
       "verified": {
         "bytes": "000078f0+131",
@@ -1562,6 +1562,21 @@
         "sha1": "11fa87b2ce76",
         "scope": "body",
         "via": "disasm"
+      }
+    },
+    {
+      "address": "000178c8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mech_ReadEntryDamage",
+      "description": "ES1DBSIM's Mech_ReadEntryDamage (00015868), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's",
+      "verified": {
+        "bytes": "000178c8+27",
+        "sha1": "b24d327c2b2a",
+        "scope": "body",
+        "via": "decompile"
       }
     },
     {
@@ -3283,7 +3298,7 @@
       "type": "function",
       "confidence": "high",
       "name": "ColorSchemePanels_LoadAll",
-      "description": "(cockpit): ES1DBSIM's ColorSchemePanels_LoadAll (0002aecc) with two differences: it opens strings0 through Language_StringFilePath (0005f4d4) and hands it to 0003356c, and it loads no dba\\pbuttons bank, which Cockpit_LoadPanel (0002ff04) loads in the expansion.",
+      "description": "(cockpit): ES1DBSIM's ColorSchemePanels_LoadAll (0002aecc) with two differences: it opens strings0 through Language_StringFilePath (0005f4d4) and hands it to SimStrings_LoadAll (0003356c), and it loads no dba\\pbuttons bank, which Cockpit_LoadPanel (0002ff04) loads in the expansion.",
       "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
       "verified": {
         "bytes": "0002e3fc+282",
@@ -3308,18 +3323,198 @@
       }
     },
     {
+      "address": "0002eaf0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Gau_Load",
+      "description": "(path): ES1DBSIM's Gau_Load (0002b5c4) with its assert line 0x196 and the clock block's inlined constructor's fallback allocation 0x3c bytes where the base game's is 0x40, a branch taken only for a null block address; it reads and offsets the same 0x6a4 bytes.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's",
+      "verified": {
+        "bytes": "0002eaf0+4981",
+        "sha1": "ebb1a796ec24",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0002ff04",
       "binary": "ES1XDBSIM",
       "type": "function",
       "confidence": "high",
       "name": "Cockpit_LoadPanel",
-      "description": "(cockpit, name): ES1DBSIM's Cockpit_LoadPanel (0002c9d8), its .GAU record at 000999bc, with two differences. After the canvas context it loads the button bank named by the record's +0x680, an index into the names at 00099f7c (PBUTTONS, PBUTTONA, PBUTTONB, PBUTTONC), from the folder 0009f7ac with 0005d6b4, keeping it at 000999e8, and builds the window through 00048238 from the record. After the widgets it calls 0003cbac(record + 0xf4), 0003cb9c(record + 0xa4) and 0003cbbc(record + 0x154), and runs an empty loop over the record's +0x10, before 00072e74 on the TTM manager 000999f0.",
+      "description": "(cockpit, name): ES1DBSIM's Cockpit_LoadPanel (0002c9d8), its .GAU record at 000999bc, with two differences. After the canvas context it loads the button bank named by the record's +0x680, an index into the names at ExpansionPButtonsNames (00099f7c) (PBUTTONS, PBUTTONA, PBUTTONB, PBUTTONC), from the folder 0009f7ac with ClassItem_LoadFromFile (0005d6b4), keeping it at CockpitPButtonsBank (000999e8), and builds the window through 00048238 from the record. After the widgets it calls Gau_EnergyRowBlockNoOp (0003cbac)(record + 0xf4), Gau_AmmoRowBlockNoOp (0003cb9c)(record + 0xa4) and Gau_PodRowBlockNoOp (0003cbbc)(record + 0x154), and runs an empty loop over the record's +0x10, before 00072e74 on the TTM manager 000999f0.",
       "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
       "verified": {
         "bytes": "0002ff04+518",
         "sha1": "b4091f0b4332",
         "scope": "body",
         "via": "decompile"
+      }
+    },
+    {
+      "address": "000302a0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Gau_WeaponButtonsWidget",
+      "description": "(cockpit, record): ES1DBSIM's Gau_WeaponButtonsWidget (0002ccd8), first calling Gau_ConsoleBlockNoOp (0003cbe0)(record + 0x1c4); the console's constructor is 0003b738 and its chain-number setter 0003b84c, given 2.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "000302a0+105",
+        "sha1": "ea65cbef60f1",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003030c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Gau_EnergyMeterWidget",
+      "description": "(cockpit, record): ES1DBSIM's Gau_EnergyMeterWidget (0002cd3c), first calling Gau_EnergyMeterBlockNoOp (0003dc90)(record + 0x224); the constructor is 0003d8e4.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003030c+62",
+        "sha1": "2ae860e93ee6",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003034c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Gau_ShieldDisplayWidget",
+      "description": "(cockpit, record): ES1DBSIM's Gau_ShieldDisplayWidget (0002cd74), first calling Gau_ShieldBlockNoOp (0003d838)(record + 0x268); the constructor is 0003ccd8.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003034c+62",
+        "sha1": "9ea29a4deef4",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003038c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Gau_MfdPanelWidget",
+      "description": "(cockpit, record): ES1DBSIM's Gau_MfdPanelWidget (0002cdac), first calling Gau_MfdBlockNoOp (0003f198)(record + 0x2d8), the constructor 0003dd50, and ending with MfdDisplay_SetMode (0003ead8)(display, 3), the scanner, where the base game's passes 0.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "0003038c+73",
+        "sha1": "4a4a939c7bc1",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000303d8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Gau_ThrottleWidget",
+      "description": "(cockpit, record): ES1DBSIM's Gau_ThrottleWidget (0002cdf0), first calling Gau_ThrottleBlockNoOp (00040310)(record + 1000); the constructor is 0003f258.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "000303d8+62",
+        "sha1": "ec57148029df",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00030418",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Gau_RovingGunsightWrapper",
+      "description": "(cockpit, record): ES1DBSIM's Gau_RovingGunsightWrapper (0002ce28), first calling Gau_GunsightBlockNoOp (00038bf8)(record + 0x450); the gunsight's constructor is 00038464.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00030418+62",
+        "sha1": "d3fa45b0cb14",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00030458",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Gau_PilotRosterWidget",
+      "description": "(cockpit, record): ES1DBSIM's Gau_PilotRosterWidget (0002ce60), first calling Gau_HddBlockNoOp (00042edc)(record + 0x4bc); the Heads-Down Display's constructor is 000403ec.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00030458+62",
+        "sha1": "7192ce96be6e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00030498",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CockpitClock_Create",
+      "description": "(cockpit, record): ES1DBSIM's CockpitClock_Create (0002ce98), first calling Gau_ClockBlockNoOp (00047d00)(record + 0x644).",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's (es2_naming.py diff)",
+      "verified": {
+        "bytes": "00030498+62",
+        "sha1": "86c1cfa734a4",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00030860",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "CockpitWidgets_HandleCommand",
+      "description": "(cockpit, code): ES1DBSIM's CockpitWidgets_HandleCommand (0002d24c), with its 24 codes and their handlers at CockpitWidgets_CommandCodes (00099bac), the view-command jump tables at 00099c6c and 00099c80, and two differences, both when -v's byte 000bd63c is 1: F7 and F8 (codes 0x41, 0x42) press the Heads-Down Display's button and queue no view command, and a code the MFD and the instruments refuse goes last to the key slot of the Heads-Down Display +0x1f5, where the base game's returns 0. With 000bd63c not 1 it is the base game's.",
+      "source": "ES1XDBSIM decompile and capstone disassembly of the jump-table cases, against ES1DBSIM's",
+      "verified": {
+        "bytes": "00030860+962",
+        "sha1": "d1576885735f",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "00030c6c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "TargetSelect_CanTarget",
+      "description": "(cockpit, object): ES1DBSIM's TargetSelect_CanTarget (0002d624), measuring from the watched object 000c565e in place of the cockpit's machine +0x1ff while the spectator flag 0009ded8 is set: its point for the distance, its group's side byte and its contact bytes +0xbc. As ES2's TargetSelect_CanTarget (DBSIM 00433174).",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's",
+      "verified": {
+        "bytes": "00030c6c+239",
+        "sha1": "3873565ecb2b",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00030d5c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "TargetSelect_InForwardCone",
+      "description": "(cockpit, object): ES1DBSIM's TargetSelect_InForwardCone (0002d71c), but while the spectator flag 0009ded8 is set the angle is Math_HeadingToward from the watched object 000c565e's point +0x20 to the object's, less the watched object's int16 +0xa, without the term from slot +0x40 of the machine's vtable. As ES2's (DBSIM 00433250).",
+      "source": "ES1XDBSIM decompile and disassembly against ES1DBSIM's",
+      "verified": {
+        "bytes": "00030d5c+177",
+        "sha1": "f7b0c43a83b5",
+        "scope": "body",
+        "via": "both"
       }
     },
     {
@@ -3348,6 +3543,81 @@
       "verified": {
         "bytes": "000311cc+316",
         "sha1": "3f9856690473",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00031a10",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Player_DependentCondition",
+      "description": "(n): ES1DBSIM's Player_DependentCondition (0002e334): Damage_ToConditionState (0003460c) of Mech_ReadEntryDamage (000178c8)(the machine +0x1ff of the cockpit at 0009999c, n, 0).",
+      "source": "ES1XDBSIM decompile",
+      "verified": {
+        "bytes": "00031a10+44",
+        "sha1": "de01cdb71485",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003356c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "SimStrings_LoadAll",
+      "description": "(path): ES1DBSIM's SimStrings_LoadAll (0002fe84) with two capacities raised, group 20's 9 to 21 and group 31's 5 to 15, which StringTable_LoadGroup (0004963c) ignores.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's",
+      "verified": {
+        "bytes": "0003356c+839",
+        "sha1": "cede2a69a600",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003396c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "PaperDoll_InitTables",
+      "description": "ES1DBSIM's PaperDoll_InitTables (00030288) with an empty loop over the icon sizes after their read.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's",
+      "verified": {
+        "bytes": "0003396c+171",
+        "sha1": "8fda7901c451",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00033a8c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "PaperDoll_Load",
+      "description": "(slot, name): ES1DBSIM's PaperDoll_Load (00030388) with empty loops over each view's regions and over the closing entries; it reads and stores the same.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's",
+      "verified": {
+        "bytes": "00033a8c+422",
+        "sha1": "791a345bd1d1",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003460c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Damage_ToConditionState",
+      "description": "ES1DBSIM's Damage_ToConditionState (00030eb8), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's",
+      "verified": {
+        "bytes": "0003460c+70",
+        "sha1": "369d7698f896",
         "scope": "body",
         "via": "decompile"
       }
@@ -3383,6 +3653,45 @@
       }
     },
     {
+      "address": "00034c90",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "PanelGauge_TickDropout",
+      "description": "(gauge): ES1DBSIM's PanelGauge_TickDropout (00031400) with both condition tests one or three lower: condition 0 sets dark and returns where the base game's tests 3, and after a burst the state is dark for condition 1 or more where the base game's needs 2. es2_naming.py callers finds three calls, at 000388c4, 0003e394 and 00040ebc, each after storing Player_DependentCondition (00031a10)(4) at +0x68 and only when that is not 0, so every condition ticked is dark between bursts.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's",
+      "verified": {
+        "bytes": "00034c90+158",
+        "sha1": "ffce6a17e2db",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00034d30",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Gau_BlockNoOpStub",
+      "description": "(block): RET 4 and nothing else, the end of every .GAU block hook (Gau_RowBlockNoOp (0003cb8c) and the instruments' hooks). Followed by Widget_ClickSound (00034d34), which has no Ghidra function. The address order pairs ES1DBSIM's Widget_ClickSound (000314a0) with this stub.",
+      "source": "ES1XDBSIM disassembly",
+      "verified": {
+        "bytes": "00034d30+3",
+        "sha1": "6d2a7422bc83",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00034d34",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Widget_ClickSound",
+      "description": "Frameless, no Ghidra function: push 0x11, call Sound_Play (00053e48), RET 4. ES1DBSIM's Widget_ClickSound (000314a0), the mixin tables' click slot +0xc (es1_naming.py vtables finds it in 0009aa5a and 0009aa9a, among nine tables).",
+      "source": "ES1XDBSIM capstone disassembly"
+    },
+    {
       "address": "00036808",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -3413,6 +3722,186 @@
       }
     },
     {
+      "address": "00038bf8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Gau_GunsightBlockNoOp",
+      "description": "(block): Gau_BlockNoOpStub (00034d30)(block) and nothing else. Called by Gau_RovingGunsightWrapper (00030418). No base twin.",
+      "source": "ES1XDBSIM decompile",
+      "verified": {
+        "bytes": "00038bf8+15",
+        "sha1": "f250f2c0f6a5",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003cb8c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Gau_RowBlockNoOp",
+      "description": "(block): Gau_BlockNoOpStub (00034d30)(block) and nothing else. No base twin.",
+      "source": "ES1XDBSIM decompile",
+      "verified": {
+        "bytes": "0003cb8c+15",
+        "sha1": "0cdcd6db5021",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003cb9c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Gau_AmmoRowBlockNoOp",
+      "description": "(block): Gau_RowBlockNoOp (0003cb8c)(block) and nothing else. Cockpit_LoadPanel (0002ff04) calls it on the record + 0xa4, the ammunition rows' block. No base twin.",
+      "source": "ES1XDBSIM decompile",
+      "verified": {
+        "bytes": "0003cb9c+15",
+        "sha1": "26147c2ffb5e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003cbac",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Gau_EnergyRowBlockNoOp",
+      "description": "(block): Gau_RowBlockNoOp (0003cb8c)(block) and nothing else. Cockpit_LoadPanel (0002ff04) calls it on the record + 0xf4, the energy rows' block. No base twin.",
+      "source": "ES1XDBSIM decompile",
+      "verified": {
+        "bytes": "0003cbac+15",
+        "sha1": "9fdd1d8f1225",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003cbbc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Gau_PodRowBlockNoOp",
+      "description": "(block): Gau_RowBlockNoOp (0003cb8c)(block), then an empty loop of 3 steps; writes nothing. Cockpit_LoadPanel (0002ff04) calls it on the record + 0x154, the pod row's block. No base twin.",
+      "source": "ES1XDBSIM decompile",
+      "verified": {
+        "bytes": "0003cbbc+36",
+        "sha1": "24746e74a0c2",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003cbe0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Gau_ConsoleBlockNoOp",
+      "description": "(block): Gau_BlockNoOpStub (00034d30)(block), then a loop of 5 steps that only advances a pointer by 16 bytes a step; writes nothing. Called by Gau_WeaponButtonsWidget (000302a0) on the console's .GAU block. No base twin.",
+      "source": "ES1XDBSIM decompile and disassembly",
+      "verified": {
+        "bytes": "0003cbe0+36",
+        "sha1": "0853fe193c41",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "0003d838",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Gau_ShieldBlockNoOp",
+      "description": "(block): Gau_BlockNoOpStub (00034d30)(block) and nothing else. Called by Gau_ShieldDisplayWidget (0003034c). No base twin.",
+      "source": "ES1XDBSIM decompile",
+      "verified": {
+        "bytes": "0003d838+15",
+        "sha1": "0dc1cf120d3b",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003dc90",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Gau_EnergyMeterBlockNoOp",
+      "description": "(block): Gau_BlockNoOpStub (00034d30)(block) and nothing else. Called by Gau_EnergyMeterWidget (0003030c). No base twin.",
+      "source": "ES1XDBSIM decompile",
+      "verified": {
+        "bytes": "0003dc90+15",
+        "sha1": "90a552780af3",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003ead8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "MfdDisplay_SetMode",
+      "description": "(display, mode): ES1DBSIM's MfdDisplay_SetMode (0003a9ec), the same statements, also entered at its padding 0003ead7; the cockpit is read from 0009999c.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's",
+      "verified": {
+        "bytes": "0003ead8+284",
+        "sha1": "5b69a21c31e2",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003f198",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Gau_MfdBlockNoOp",
+      "description": "(block): Gau_BlockNoOpStub (00034d30)(block), then an empty loop of 13 steps; writes nothing. Called by Gau_MfdPanelWidget (0003038c). No base twin.",
+      "source": "ES1XDBSIM decompile",
+      "verified": {
+        "bytes": "0003f198+36",
+        "sha1": "5bed3a5fc744",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00040310",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Gau_ThrottleBlockNoOp",
+      "description": "(block): Gau_BlockNoOpStub (00034d30)(block) and nothing else. Called by Gau_ThrottleWidget (000303d8). No base twin.",
+      "source": "ES1XDBSIM decompile",
+      "verified": {
+        "bytes": "00040310+15",
+        "sha1": "261e05ce07ba",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00042edc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Gau_HddBlockNoOp",
+      "description": "(block): Gau_BlockNoOpStub (00034d30)(block), then empty loops of 15 and 3 steps; writes nothing. Called by Gau_PilotRosterWidget (00030458). No base twin.",
+      "source": "ES1XDBSIM decompile",
+      "verified": {
+        "bytes": "00042edc+57",
+        "sha1": "d0b13be80bf0",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00047938",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -3423,6 +3912,36 @@
       "verified": {
         "bytes": "00047938+481",
         "sha1": "85967bf90977",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00047d00",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Gau_ClockBlockNoOp",
+      "description": "(block): Gau_BlockNoOpStub (00034d30)(block) and nothing else. Called by CockpitClock_Create (00030498). No base twin.",
+      "source": "ES1XDBSIM decompile",
+      "verified": {
+        "bytes": "00047d00+15",
+        "sha1": "d6c9f65b4338",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004963c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "StringTable_LoadGroup",
+      "description": "ES1DBSIM's StringTable_LoadGroup (000450b0), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's",
+      "verified": {
+        "bytes": "0004963c+97",
+        "sha1": "d31323c8f3d0",
         "scope": "body",
         "via": "decompile"
       }
@@ -3783,6 +4302,21 @@
       "verified": {
         "bytes": "0005d328+116",
         "sha1": "935ad12ef5d6",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0005d6b4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ClassItem_LoadFromFile",
+      "description": "ES1DBSIM's ClassItem_LoadFromFile (0005760c), the same statements.",
+      "source": "ES1XDBSIM decompile against ES1DBSIM's",
+      "verified": {
+        "bytes": "0005d6b4+52",
+        "sha1": "f35764c3d339",
         "scope": "body",
         "via": "decompile"
       }
@@ -5417,6 +5951,15 @@
       "source": "Herculan/docs/es1/rendering/palette.md#globals"
     },
     {
+      "address": "000999e8",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "CockpitPButtonsBank",
+      "description": "ES1DBSIM's CockpitPButtonsBank (00092d68): the push-button bank, which Cockpit_LoadPanel (0002ff04) loads each time it runs, by the name ExpansionPButtonsNames (00099f7c) gives for the .GAU record's +0x680.",
+      "source": "ES1XDBSIM disassembly of Cockpit_LoadPanel"
+    },
+    {
       "address": "000999f4",
       "binary": "ES1XDBSIM",
       "type": "data",
@@ -5444,6 +5987,15 @@
       "source": "ES1XDBSIM disassembly at 000999fd"
     },
     {
+      "address": "00099bac",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "CockpitWidgets_CommandCodes",
+      "description": "ES1DBSIM's CockpitWidgets_CommandCodes (00092f34): the same 24 codes, then at 00099c0c their 24 handler addresses inside CockpitWidgets_HandleCommand (00030860).",
+      "source": "es2_peek.py"
+    },
+    {
       "address": "00099e5c",
       "binary": "ES1XDBSIM",
       "type": "data",
@@ -5451,6 +6003,15 @@
       "name": "MessagePort_ToneTable",
       "description": "34 jump targets, for ids 0 to 0x21, of MessagePort_Show (00033048)'s tone switch. ES1DBSIM's MessagePort_ToneTable is at 000931e4.",
       "source": "Herculan/docs/es1/simulation/cockpit-messages.md#the-ticker"
+    },
+    {
+      "address": "00099f7c",
+      "binary": "ES1XDBSIM",
+      "type": "data",
+      "confidence": "high",
+      "name": "ExpansionPButtonsNames",
+      "description": "Four pointers to PBUTTONS, PBUTTONA, PBUTTONB and PBUTTONC, then a 0 dword; Cockpit_LoadPanel (0002ff04) indexes it unchecked by the .GAU record's int32 at +0x680.",
+      "source": "es2_peek.py"
     },
     {
       "address": "0009a1de",

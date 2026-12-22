@@ -1,4 +1,5 @@
 using Herculan.Engine.Numerics;
+using Herculan.Es1.Sim;
 
 namespace Herculan.Es1.Panels;
 
@@ -13,6 +14,9 @@ public sealed class Es1GaugeDropout {
 
 	/// <summary>The condition that holds the display dark with no burst.</summary>
 	public const short DarkCondition = 3;
+
+	/// <summary>The expansion's condition that holds the display dark with no burst, one its callers never tick.</summary>
+	public const short ExpansionDarkCondition = 0;
 
 	/// <summary>The repaint byte's value at each change: painted on one frame, copied to the screen on the next.</summary>
 	public const byte RepaintPasses = 2;
@@ -41,17 +45,21 @@ public sealed class Es1GaugeDropout {
 	/// short of its end, each time it passes <see cref="NextFlip"/> the state flipped, the repaint byte set and the next
 	/// flip 1 to 30 counts on, and on going dark <see cref="Sound.Es1Sound.StaticRow"/> played; once the clock reaches the end the next burst scheduled
 	/// (<see cref="ScheduleDropout"/>), dark for a condition of 2 or more and shown below, and the repaint byte set. The
-	/// comparisons are unsigned, as retail's.
+	/// comparisons are unsigned, as retail's. On an expansion install it is the expansion's <c>PanelGauge_TickDropout</c>
+	/// (<c>ES1XDBSIM 00034c90</c>), which tests <see cref="ExpansionDarkCondition"/> and 1 where the base game's tests
+	/// <see cref="DarkCondition"/> and 2 (docs/es1/simulation/cockpit-widgets.md#the-expansions-dropout).
 	/// </summary>
-	/// <param name="now">The clock count now.</param>
-	/// <param name="random"><c>Math_RandomNext</c>'s state at <c>000b5c48</c>, of which the low word is read.</param>
-	/// <param name="sound">The simulator's sound file.</param>
-	public void Tick(uint now, SimRandom random, Sound.Es1Sound sound) {
-		if (Condition == DarkCondition) {
+	/// <param name="globals">The simulator's globals: the clock <c>000981c4</c>, <c>Math_RandomNext</c>'s state at
+	/// <c>000b5c48</c>, of which the low word is read, the sound file and the build.</param>
+	public void Tick(Es1SimGlobals globals) {
+		uint now = globals.Clock.Clock;
+		bool expansion = globals.Build.IsExpansion;
+		if (Condition == (expansion ? ExpansionDarkCondition : DarkCondition)) {
 			Dark = true;
 			return;
 		}
 
+		SimRandom random = globals.PresentationRandom;
 		if (BurstStart >= now) {
 			return;
 		}
@@ -62,7 +70,7 @@ public sealed class Es1GaugeDropout {
 				Dark = !Dark;
 				Repaint = RepaintPasses;
 				if (Dark) {
-					sound.Play(Sound.Es1Sound.StaticRow);
+					globals.Sound.Play(Sound.Es1Sound.StaticRow);
 				}
 			}
 
@@ -70,7 +78,7 @@ public sealed class Es1GaugeDropout {
 		}
 
 		ScheduleDropout(now, random);
-		Dark = Condition >= 2;
+		Dark = Condition >= (expansion ? 1 : 2);
 		Repaint = RepaintPasses;
 	}
 

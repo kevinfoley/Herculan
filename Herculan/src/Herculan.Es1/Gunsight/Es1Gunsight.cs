@@ -213,7 +213,7 @@ public sealed class Es1Gunsight {
 
 		Dropout.Condition = _cockpit.DependentCondition(DropoutDependent);
 		if (Dropout.Condition != 0) {
-			Dropout.Tick(_cockpit.Globals.Clock.Clock, _cockpit.Globals.PresentationRandom, _cockpit.Globals.Sound);
+			Dropout.Tick(_cockpit.Globals);
 		}
 
 		if (Dark || !_cockpit.RectCornerVisible(ClickSurface.Rect)) {

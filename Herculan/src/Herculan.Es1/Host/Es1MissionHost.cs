@@ -243,7 +243,7 @@ public static class Es1MissionHost {
 			world = Es1World.Spawn(script, content, formations, flyerFormations);
 			world.Globals.Sound = sound;
 			world.Globals.Build = build;
-			views = world.LocalPlayer is { } machine ? Es1CockpitViews.Load(content, machine.Type.CockpitName) : null;
+			views = world.LocalPlayer is { } machine ? Es1CockpitViews.Load(content, machine.Type.CockpitName, build.IsExpansion) : null;
 			var scheme = views?.CockpitPalette is { } cockpit
 				? new Es1CockpitScheme(cockpit, world.LocalPlayer!.Type.Type, build.IsExpansion)
 				: (Es1CockpitScheme?)null;

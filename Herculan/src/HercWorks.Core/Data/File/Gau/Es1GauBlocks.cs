@@ -212,8 +212,15 @@ public class Es1GauClockBlock {
 	/// <summary>Offset 1620: the clock's rect, the block + <c>0x10</c>.</summary>
 	public Es1GauRect Rect { get; set; }
 
-	/// <summary>Offsets 1636-1667, which the clock does not read.</summary>
-	public byte[] Bytes1636 { get; set; } = new byte[32];
+	/// <summary>Offsets 1636-1663, which the clock does not read.</summary>
+	public byte[] Bytes1636 { get; set; } = new byte[28];
+
+	/// <summary>
+	/// Offset 1664, the block + <c>0x3c</c>: which push-button bank the expansion's <c>Cockpit_LoadPanel</c>
+	/// (<c>ES1XDBSIM 0002ff04</c>) loads, 0 <c>PBUTTONS</c> to 3 <c>PBUTTONC</c>, 1 in <c>APOCA.GAU</c> and 0 in every other
+	/// retail file (docs/es1/simulation/cockpit-panel.md#the-expansions-instruments). The base game reads none of it.
+	/// </summary>
+	public int PushButtonBank { get; set; }
 }
 
 /// <summary>
