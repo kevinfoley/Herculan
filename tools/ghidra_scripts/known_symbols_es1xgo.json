@@ -1702,7 +1702,7 @@
       "type": "function",
       "confidence": "high",
       "name": "BattleSet_ReadFile",
-      "description": "(set, name) in stack order: ES1GO's BattleSet_ReadFile (00013fad) with campaign i's word +0 taken from the table the pointer BattleSet_CampaignWords (0009e01e) names (BattleSet_SelectCampaignWords (00014280)) in place of the fixed table 0007ea94. Callees: BattleSet_FreeCampaigns (00014364), sprintf (00049c88) with bst\\%s (00076949), VolRStream_CtorFromPath (00046b24), VolRStream_Read (00047196), 0004c040 with the constructor 00014454, 0001464e for each campaign's read.",
+      "description": "(set, name) in stack order: ES1GO's BattleSet_ReadFile (00013fad) with campaign i's word +0 taken from the table the pointer BattleSet_CampaignWords (0009e01e) names (BattleSet_SelectCampaignWords (00014280)) in place of the fixed table 0007ea94. Callees: BattleSet_FreeCampaigns (00014364), sprintf (00049c88) with bst\\%s (00076949), VolRStream_CtorFromPath (00046b24), VolRStream_Read (00047196), __vec_new (0004c040) with the constructor 00014454, 0001464e for each campaign's read.",
       "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion; es2_naming.py diff ES1GO 00013fad ES1XGO 00014390",
       "verified": {
         "bytes": "00014390+196",
@@ -3128,7 +3128,7 @@
       "type": "function",
       "confidence": "high",
       "name": "HercArt_LoadAllBanks",
-      "description": "(): ES1GO's HercArt_LoadAllBanks (0002280f) for each cfg\\herc_res.dat index below HercResources_ChassisCount (00077ee8): the WEP1 bank into [00077ef0] from the path [00077f08], OUTL into [00077ef4] from [00077f10], DMG1 into [00077ef8] from [00077f14], WEPD into [00077efc] from [00077f0c], and, for an index above 1 (the base tests the chassis), BILD into [00077f00] from [00077f18], each with 000459ac.",
+      "description": "(): ES1GO's HercArt_LoadAllBanks (0002280f) for each cfg\\herc_res.dat index below HercResources_ChassisCount (00077ee8): the WEP1 bank into [00077ef0] from the path [00077f08], OUTL into [00077ef4] from [00077f10], DMG1 into [00077ef8] from [00077f14], WEPD into [00077efc] from [00077f0c], and, for an index above 1 (the base tests the chassis), BILD into [00077f00] from [00077f18], each with Resource_LoadBitmapArray (000459ac).",
       "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
       "verified": {
         "bytes": "00021f7c+197",
@@ -3143,7 +3143,7 @@
       "type": "function",
       "confidence": "high",
       "name": "HercArt_FreeChassisBanks",
-      "description": "(index): ES1GO's HercArt_FreeChassisBanks (000228aa) over the cfg\\herc_res.dat index's entries of the five bank arrays [00077ef0] to [00077f00]: each loaded one destroyed (0004ecec with 3) and nulled.",
+      "description": "(index): ES1GO's HercArt_FreeChassisBanks (000228aa) over the cfg\\herc_res.dat index's entries of the five bank arrays [00077ef0] to [00077f00]: each loaded one destroyed (GLBitmapArray_Dtor (0004ecec) with 3) and nulled.",
       "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
       "verified": {
         "bytes": "00022044+240",
@@ -3833,7 +3833,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Inventory_Ctor",
-      "description": "(stock, n): ES1GO's Inventory_Ctor (00027d0d) for the expansion's 8-byte stock: n stored at the int16 stack count +2, and the battle set's 17 or 22 at the slots in use +0 by Inventory_SetBattleSetCount (00026b0c)(stock); when n is not 0 the dword +4 set to 0004c040(00026b6a, n, 6, 0), the call shape of the base's __vec_new of n 6-byte stacks. es2_xref finds one call, from Inventory_AllocAll (00026a4c), which passes 0x16, so every stock has 22 stacks whatever the battle set.",
+      "description": "(stock, n): ES1GO's Inventory_Ctor (00027d0d) for the expansion's 8-byte stock: n stored at the int16 stack count +2, and the battle set's 17 or 22 at the slots in use +0 by Inventory_SetBattleSetCount (00026b0c)(stock); when n is not 0 the dword +4 set to __vec_new (0004c040)(00026b6a, n, 6, 0), the call shape of the base's __vec_new of n 6-byte stacks. es2_xref finds one call, from Inventory_AllocAll (00026a4c), which passes 0x16, so every stock has 22 stacks whatever the battle set.",
       "source": "ES1XGO decompile at 00026b34",
       "verified": {
         "bytes": "00026b34+54",
@@ -4991,7 +4991,7 @@
       "type": "function",
       "confidence": "high",
       "name": "ShellBackdrop_LoadPalette",
-      "description": "(backdrop, group): ES1GO's ShellBackdrop_LoadPalette (0003950a) with group 3000's word read through the campaign word table pointer BattleSet_CampaignWords (0009e01e) (BattleSet_SelectCampaignWords (00014280)) in place of the fixed table 0007ea94, indexed by CareerRecord_Current's twin 00015330's +6; Resource_LoadPalette's twin 000458ec.",
+      "description": "(backdrop, group): ES1GO's ShellBackdrop_LoadPalette (0003950a) with group 3000's word read through the campaign word table pointer BattleSet_CampaignWords (0009e01e) (BattleSet_SelectCampaignWords (00014280)) in place of the fixed table 0007ea94, indexed by CareerRecord_Current's twin 00015330's +6; Resource_LoadPalette (000458ec).",
       "source": "Herculan/docs/es1/shell/menus.md#the-backdrop; es2_naming.py diff ES1GO 0003950a ES1XGO 00036718",
       "verified": {
         "bytes": "00036718+146",
@@ -5146,6 +5146,36 @@
       "verified": {
         "bytes": "0003c784+42",
         "sha1": "51a5dd3e63a8",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003c964",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "DirtyBox_Add",
+      "description": "(delay, height, width, y, x) in stack order, callee-cleaned, the four int16: records a box to be restored from the background. Returns when the box misses the display 0009eaf0 (GLDisplay_GetAttribute (00056014) items 0 and 1, W and H): x > W-1, x+width < 0, y > H-1 or y+height < 0. Adds a negative x to width and zeroes it, y likewise; widens to whole groups of four columns (width += x mod 4, rounded up to a multiple of 4; x -= x mod 4); cuts width to W-1-x and height to H-1-y when they pass those; with both non-zero takes a record from DirtyBox_Alloc (0003c8bc), untested, and stores x +0, y +2, width +4, height +6, width*height +8, the delay byte +0xa and 0 at +0xf, and passes it to DirtyList_Insert (0003cc09). The code of ES1GO's DirtyBox_Add (00040f00), relocated operands aside.",
+      "source": "Herculan/docs/es1/rendering/screen-pages.md#dirty-boxes",
+      "verified": {
+        "bytes": "0003c964+354",
+        "sha1": "d63cd34296bb",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003cac6",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "DirtyBox_AddRect",
+      "description": "(delay, x0, y0, x1, y1) in stack order, callee-cleaned, an inclusive rect by value: DirtyBox_Add (0003c964)(delay, y1-y0+1, x1-x0+1, y0, x0). The code of ES1GO's DirtyBox_AddRect (00041062), relocated operands aside.",
+      "source": "Herculan/docs/es1/rendering/screen-pages.md#dirty-boxes",
+      "verified": {
+        "bytes": "0003cac6+58",
+        "sha1": "e040116f9674",
         "scope": "body",
         "via": "decompile"
       }
@@ -5583,13 +5613,124 @@
       }
     },
     {
+      "address": "000422bc",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "TtmScript_BuildPath",
+      "description": "(script, name): upper-cases name in place, rewrites the first .SCR to .DBM, .BMP to .DBA, .PAL to .DPL and .RAW to .RAW (Str_FindBoyerMoore, strncpy of 4), and returns the buffer 00093760 holding the prefix 0007a9fc, when there is one, followed by the name; the same statements as ES1GO's TtmScript_BuildPath (00047138) in different code.",
+      "source": "Herculan/docs/es1/formats/ttm-scripts.md#loading",
+      "verified": {
+        "bytes": "000422bc+347",
+        "sha1": "c9b39a39f558",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00042418",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "TtmScript_FixRect",
+      "description": "(script, rect): calls Display_CopyRectToPage (00045f54)(the word 0007a9f8, +0x38 of the display object 0007a9f0, rect); the same statements as ES1GO's TtmScript_FixRect (000472a2) in different code.",
+      "source": "Herculan/docs/es1/formats/ttm-scripts.md#the-commands",
+      "verified": {
+        "bytes": "00042418+32",
+        "sha1": "b301089bdb0f",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "0004259c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "TtmScript_FindLabel",
+      "description": "(script, label): the first page, in page order, whose first command is 0x1101 or 0x1111 with label as its argument; otherwise formats \"File: %s Can't find label %d\" into a stack buffer and returns 0; the same statements as ES1GO's TtmScript_FindLabel (0004741a) in different code.",
+      "source": "Herculan/docs/es1/formats/ttm-scripts.md#running-a-script",
+      "verified": {
+        "bytes": "0004259c+144",
+        "sha1": "e008cd4bb266",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000426c4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "TtmScript_SkipString",
+      "description": "(script, string): returns the address past the string's NUL, plus one more byte when the string's length is even, so the next opcode word starts on an even offset; the same statements as ES1GO's TtmScript_SkipString (00047571) in different code.",
+      "source": "Herculan/docs/es1/formats/ttm-scripts.md#pages",
+      "verified": {
+        "bytes": "000426c4+44",
+        "sha1": "b27395a78a98",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000426f0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "TtmScript_CopyArgBytes",
+      "description": "(script, source, count): copies count bytes from source, or with a count of 0 the bytes up to its NUL, at most 100 either way, into the buffer 00093788, adds a NUL and returns the buffer; the same statements as ES1GO's TtmScript_CopyArgBytes (0004759d) in different code.",
+      "source": "Herculan/docs/es1/formats/ttm-scripts.md#the-commands",
+      "verified": {
+        "bytes": "000426f0+115",
+        "sha1": "bd02f583d882",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0004316c",
       "binary": "ES1XGO",
       "type": "function",
       "confidence": "high",
       "name": "TtmScript_RunPage",
-      "description": "(script, page): ES1GO's TtmScript_RunPage (00048218): the same 30 opcodes, in the table at 0007b7dc (targets at 0007b854), and the same four of the call offsets' table, at 0007b7bc.",
-      "source": "Herculan/docs/es1/formats/ttm-scripts.md#the-commands; ES1XGO decompile at 0004316c and disassembly of six cases, the other cases compared with the base game's by calls, offsets and constants"
+      "description": "(script, page) in stack order, callee-cleaned, returning 1 at the page's 0x0ff0 and 0 when a sound or drawing command returns 0: ES1GO's TtmScript_RunPage (00048218) in different code, every case doing the same. The 30 opcodes are in the table at 0007b7dc (targets at 0007b854), the call offsets' four at 0007b7bc (targets at 0007b7cc) and the 0x5005 case's five targets at 0007b8cc; the five sums and the flag it starts with are the data at 0007b7b0. It works out the fades' step, 6 less the speed, once before each loop. Its opcodes 0xc000-0xcfff go to TtmScript_RunSoundCommand (00044954), and 0xa000-0xafff to TtmScript_RunDrawCommand (00044a9c).",
+      "source": "Herculan/docs/es1/formats/ttm-scripts.md#the-commands; ES1XGO disassembly of 0004316c-0004488e from the image, the cases Ghidra's body leaves out included",
+      "verified": {
+        "bytes": "0004316c+5922",
+        "sha1": "b7a0be5b8ec2",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00044890",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLPalette_CopyCtor",
+      "description": "(palette, source): allocates 0x14 bytes when given none; stores the vtables 0007aa0c and 0007aa36, copies the words +4, +6, +0xc, +0xe and the dwords +8 (the colours) and +0x10 from source, stores the vtable 0007b8ec and returns the palette; the same statements as ES1GO's GLPalette_CopyCtor (00049fee) in different code.",
+      "source": "Herculan/docs/es1/formats/ttm-scripts.md#the-commands",
+      "verified": {
+        "bytes": "00044890+129",
+        "sha1": "fadbc97092e5",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00044914",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLPalette_Assign",
+      "description": "(palette, source): copies the words +4, +6, +0xc, +0xe and the dwords +8 (the colours) and +0x10 from source, leaving the vtable; the same statements as ES1GO's GLPalette_Assign (0004a08c) in different code.",
+      "source": "Herculan/docs/es1/formats/ttm-scripts.md#the-commands",
+      "verified": {
+        "bytes": "00044914+63",
+        "sha1": "87c35f2bf2f2",
+        "scope": "body",
+        "via": "decompile"
+      }
     },
     {
       "address": "00044954",
@@ -5612,8 +5753,104 @@
       "type": "function",
       "confidence": "high",
       "name": "TtmScript_RunDrawCommand",
-      "description": "(script, string, seven arguments, opcode): ES1GO's TtmScript_RunDrawCommand (0004a213): the same 22 opcodes, in the table at 0007b914 (targets at 0007b96c).",
-      "source": "Herculan/docs/es1/formats/ttm-scripts.md#the-commands; ES1XGO disassembly of the 0xa601 case, the other cases compared with the base game's by calls, offsets and constants"
+      "description": "(script, string, words 7 to 1, opcode) in stack order, callee-cleaned, returning 1 for every opcode: ES1GO's TtmScript_RunDrawCommand (0004a213) in different code, every case doing the same. The 22 opcodes are in the table at 0007b914 (targets at 0007b96c); the 0xa504 to 0xa536 opcodes and 0xa5a7 share one target, 000450f4.",
+      "source": "Herculan/docs/es1/formats/ttm-scripts.md#the-commands; ES1XGO disassembly of 00044a9c-00045482 from the image, the cases Ghidra's body leaves out included",
+      "verified": {
+        "bytes": "00044a9c+2534",
+        "sha1": "063f2436685f",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "00045484",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Point_DefaultCtor",
+      "description": "(point), callee-cleaned: allocates 8 bytes when given none and returns the point as it was. es2_xref finds its address stored at 00044eef, the element constructor the polygon commands pass to __vec_new. The code of ES1GO's Point_DefaultCtor (0004b37d), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/ttm-scripts.md#the-commands",
+      "verified": {
+        "bytes": "00045484+27",
+        "sha1": "a3dd094c9a0c",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "000454a0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Rect_CopyCtor",
+      "description": "(rect, source): allocates 0x10 bytes when given none, copies the four dwords of source and returns the rect; the same statements as ES1GO's Rect_CopyCtor (0004b398) in different code.",
+      "source": "Herculan/docs/es1/formats/ttm-scripts.md#the-commands",
+      "verified": {
+        "bytes": "000454a0+46",
+        "sha1": "21a55a6f9914",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004564c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Palette_BlendRange",
+      "description": "(ignored, colour, percent, count, first, from, to) in stack order, callee-cleaned, percent, count and first taken as bytes (percent signed): with k = (percent << 8) / 100, for each index from first to first + count inclusive, stores in to's colours (+8) from's colour at that index blended toward colour, each of the three channels colour's + ((k * (channel - colour's)) shifted right 8 as unsigned), the three ORed together at bits 0, 8 and 16, masked to 24 bits and ORed with 0x1000000. A channel below colour's makes a negative product, whose unsigned shift sets bits above its own channel; the same statements as ES1GO's Palette_BlendRange (0004b532) in different code.",
+      "source": "Herculan/docs/es1/formats/ttm-scripts.md#the-commands",
+      "verified": {
+        "bytes": "0004564c+304",
+        "sha1": "885f4625f911",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "000458ec",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Resource_LoadPalette",
+      "description": "(path), callee-cleaned: Resource_LoadPath's code: opens path with VolRStream_CtorFromPath, loads one class item with ClassItem_LoadResource(0, stream), closes and destroys the stream and returns the item; the same statements as ES1GO's Resource_LoadPalette (0004b713) in different code.",
+      "source": "Herculan/docs/es1/formats/ttm-scripts.md#the-commands",
+      "verified": {
+        "bytes": "000458ec+61",
+        "sha1": "3d593686296a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004596c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Resource_LoadBitmap",
+      "description": "(path), callee-cleaned: Resource_LoadPath's code: opens path with VolRStream_CtorFromPath, loads one class item with ClassItem_LoadResource(0, stream), closes and destroys the stream and returns the item; the same statements as ES1GO's Resource_LoadBitmap (0004b79b) in different code.",
+      "source": "Herculan/docs/es1/formats/ttm-scripts.md#the-commands",
+      "verified": {
+        "bytes": "0004596c+61",
+        "sha1": "810e770e01ff",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000459ac",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Resource_LoadBitmapArray",
+      "description": "(path), callee-cleaned: Resource_LoadPath's code: opens path with VolRStream_CtorFromPath, loads one class item with ClassItem_LoadResource(0, stream), closes and destroys the stream and returns the item; the same statements as ES1GO's Resource_LoadBitmapArray (0004b7df) in different code.",
+      "source": "Herculan/docs/es1/formats/ttm-scripts.md#the-commands",
+      "verified": {
+        "bytes": "000459ac+61",
+        "sha1": "31144b6a77cb",
+        "scope": "body",
+        "via": "decompile"
+      }
     },
     {
       "address": "00045a7c",
@@ -5621,7 +5858,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Raster_FillFrameRectColours",
-      "description": "(frame, fill, rect by value), its arguments removed by this function (RET 0x18): ES1GO's Raster_FillFrameRectColours (0004b8d8) on the render context 0009eaec, without the base's inlined test of the brushes' addresses: Raster_FillRect's twin 0004dc30 on the rect under the brush {0, fill} and then under {4, frame}, each put at the context's +0x22c, and the brush put back.",
+      "description": "(frame, fill, rect by value), its arguments removed by this function (RET 0x18): ES1GO's Raster_FillFrameRectColours (0004b8d8) on the render context 0009eaec, without the base's inlined test of the brushes' addresses: Raster_FillRect (0004dc30) on the rect under the brush {0, fill} and then under {4, frame}, each put at the context's +0x22c, and the brush put back.",
       "source": "es2_naming.py diff ES1GO 0004b8d8 ES1XGO 00045a7c",
       "verified": {
         "bytes": "00045a7c+112",
@@ -6270,6 +6507,21 @@
       }
     },
     {
+      "address": "0004c040",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "__vec_new",
+      "description": "Symantec C++ runtime `__vec_new`, from `vecnew.cpp`: (ctor, count, size, p) in stack order, callee-cleaned; 6.1's library declares it (p, size, count, ctor). When p is null it allocates count * size + 4 bytes with Mem_New and returns null when that fails. Stores count in the first dword, calls ctor (when non-null) on each element from the next dword at size intervals, and returns the address after the count. The code of ES1DBSIM's __vec_new (00061038), relocated operands aside. The code of ES1GO's __vec_new (0005542c), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/compiler.md#constructors-and-destructors",
+      "verified": {
+        "bytes": "0004c040+80",
+        "sha1": "28ae92a09a8d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0004c090",
       "binary": "ES1XGO",
       "type": "function",
@@ -6280,6 +6532,96 @@
       "verified": {
         "bytes": "0004c090+67",
         "sha1": "8cde6de1a178",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004c350",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Bitmap_Blit",
+      "description": "(bitmap, flags, point) in stack order, callee-cleaned: draws a bitmap object's data (+4) at point with Raster_BlitDispatch (0004b784)(data, point, flags). A packed bitmap (+0x12 non-zero) is first unpacked by Bitmap_UnpackToScratch (0004c5d4) into Bitmap_UnpackScratch (0009eaf8), which stands in for the data pointer +0xe, with the unpacked size in +0xa, during the draw; afterwards both fields are put back and the scratch buffer is deleted unless Bitmap_UseCallerScratch (0009eaf4) is set. The code of ES1DBSIM's Bitmap_Blit (00067048), relocated operands aside. The code of ES1GO's Bitmap_Blit (000502c0), relocated operands aside.",
+      "source": "ES1XGO decompile at 0004c350",
+      "verified": {
+        "bytes": "0004c350+147",
+        "sha1": "7a6cfe76b286",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004c480",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Bitmap_BlitScaled",
+      "description": "(bitmap, size, flags, point) in stack order, callee-cleaned: Bitmap_Blit (0004c350) with Bitmap_BlitScaledClipDispatch (00060948)(header +4, point, flags, size) in place of Raster_BlitDispatch: a packed bitmap (+0x12 non-zero) is unpacked by Bitmap_UnpackToScratch (0004c5d4) into Bitmap_UnpackScratch for the call. The code of ES1GO's Bitmap_BlitScaled (000503f0), relocated operands aside.",
+      "source": "Herculan/docs/es1/rendering/2d-drawing.md#ellipses-outlines-and-scaled-bitmaps",
+      "verified": {
+        "bytes": "0004c480+153",
+        "sha1": "a9f01ad72379",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004c51c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Bitmap_BlitRotatedUnpacked",
+      "description": "(bitmap, angle, size, flip, position) in stack order, callee-cleaned: The code of ES1DBSIM's Bitmap_BlitRotatedUnpacked (00067214), relocated operands aside. The code of ES1GO's Bitmap_BlitRotatedUnpacked (0005048c), relocated operands aside.",
+      "source": "Herculan/docs/es1/rendering/ground-and-sky.md#the-textured-ground",
+      "verified": {
+        "bytes": "0004c51c+159",
+        "sha1": "5e74cb38f8f3",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004c84e",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Region_Save",
+      "description": "(region, buffer), C convention: copies the screen pixels a region covers into buffer: Region_SaveRect for a type-0 region, Region_SaveSpans for a type-2 one (the region layout is under Region_Restore). The code of ES1DBSIM's Region_Save (000665d6), relocated operands aside. The code of ES1GO's Region_Save (000507be), relocated operands aside.",
+      "source": "ES1XGO decompile at 0004c84e",
+      "verified": {
+        "bytes": "0004c84e+51",
+        "sha1": "7af587f74081",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004c881",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Region_PixelCount",
+      "description": "(region), C convention: Rect_PixelCount of the rect at +4 for a type-0 region, SpanRegion_PixelCount of the span list +4 points to for type 2, else EAX as the type left it. The code of ES1DBSIM's Region_PixelCount (00066609), relocated operands aside. The code of ES1GO's Region_PixelCount (000507f1), relocated operands aside.",
+      "source": "ES1XGO decompile at 0004c881",
+      "verified": {
+        "bytes": "0004c881+51",
+        "sha1": "617ef46337fd",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004c97f",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Region_Restore",
+      "description": "(region, point, buffer), C convention: puts saved pixels back: Region_RestoreRect for a type-0 region, Region_RestoreSpans for a type-2 one. A region is {int type; ...}: type 0 carries a rect {x0, y0, x1, y1} at +4, type 2 a pointer to a span list ({int16 top row, int16 row count, {x0, x1} per row}) at +4. The code of ES1DBSIM's Region_Restore (0006641f), relocated operands aside. The code of ES1GO's Region_Restore (000508ef), relocated operands aside.",
+      "source": "ES1XGO decompile at 0004c97f",
+      "verified": {
+        "bytes": "0004c97f+57",
+        "sha1": "3d724cddc431",
         "scope": "body",
         "via": "decompile"
       }
@@ -6297,6 +6639,36 @@
         "sha1": "2d76516fa66a",
         "scope": "body",
         "via": "both"
+      }
+    },
+    {
+      "address": "0004dbfc",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Region_CopyBetweenPages",
+      "description": "(region, offset), C convention: copies what a region covers from the raster source page to the draw page: Region_CopyRectBetweenPages (0004d978) for type 0, Region_CopySpansBetweenPages (0004daa9) for type 2, nothing for another type. The region is {int type; ...}, as Region_Restore's. The code of ES1GO's Region_CopyBetweenPages (00051c40), relocated operands aside.",
+      "source": "Herculan/docs/es1/rendering/screen-pages.md#copying-between-pages",
+      "verified": {
+        "bytes": "0004dbfc+51",
+        "sha1": "26886d07a714",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004dc30",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Raster_FillRect",
+      "description": "(rect), C convention: ES1DBSIM's Raster_FillRect (00053d9c) but for one step: for a span region of the clip list it converts the rect to spans without first intersecting it with the block's rect at +0x20c, where ES1DBSIM's returns when that intersection is empty. The code of ES1GO's Raster_FillRect (00051c74), relocated operands aside.",
+      "source": "ES1XGO decompile at 0004dc30",
+      "verified": {
+        "bytes": "0004dc30+624",
+        "sha1": "7b74a2701ff5",
+        "scope": "body",
+        "via": "decompile"
       }
     },
     {
@@ -6340,6 +6712,81 @@
       "verified": {
         "bytes": "0004e7c8+71",
         "sha1": "9ad64029e73d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004ecec",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLBitmapArray_Dtor",
+      "description": "(array, flags): returns for none; otherwise stores GLBitmapArray's vtable 0007f0ea, destroys each of the count +4 bitmaps of the table +8 that is not 0 through its +0x1c slot with 3, frees the table, and deletes the array when bit 0 of flags is set. The code of ES1GO's GLBitmapArray_Dtor (0005343c), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/ttm-scripts.md#the-commands",
+      "verified": {
+        "bytes": "0004ecec+145",
+        "sha1": "4f1e8a32013a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00050bec",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Math_BuildRotation2D",
+      "description": "(angle, out), C convention: ES1DBSIM's Math_BuildRotation2D (000694b8), out = {cos a, sin a, -sin a, cos a} in Q14 from the cosine table, but the table index is the angle shifted right by 4 with its sign removed, truncated where ES1DBSIM's rounds, as GO.EXE's BuildEulerRotationMatrixQ14 truncates. The code of ES1GO's Math_BuildRotation2D (0005533c), relocated operands aside.",
+      "source": "ES1XGO decompile at 00050bec",
+      "verified": {
+        "bytes": "00050bec+128",
+        "sha1": "7661af78072b",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00051134",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Raster_DrawPolygonEitherWinding",
+      "description": "(count, points), C convention: ES2's Raster_DrawPolygonEitherWinding (DBSIM 004841af): for three or more points sums the signed area in 64 bits and hands a sum of zero or less to Raster_DrawPolygonReversed; anything else, and rings of one or two points, to Raster_DrawPolygonDispatch. Nothing for a count of 0. The code of ES1DBSIM's Raster_DrawPolygonEitherWinding (00068fdc), relocated operands aside. The code of ES1GO's Raster_DrawPolygonEitherWinding (00055980), relocated operands aside.",
+      "source": "Herculan/docs/retail/rendering/polygon-fill.md",
+      "verified": {
+        "bytes": "00051134+122",
+        "sha1": "b1c002e193aa",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00051264",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Gfx_PlotPixel",
+      "description": "(point), C convention: ES2's Gfx_PlotPixel (DBSIM 004894e0), the same statements after normalisation. Reads the brush through the canvas 0007c4f8's +0x224: mode 0 resolves the colour by its top byte (0 the value, 4 ramp entry (bits 16-23 * length) >> 8 of g_RasterColourRamps, else nothing) and plots through 0007e6a0; mode 2 hands brush + 4 to 0007e6a4; other modes plot nothing. Adds the canvas origin when +0x208 is set and clips by +0x204: 0 none, 1 the rect +0x20c-+0x218, otherwise the canvas's list of rects and span lists. The code of ES1DBSIM's Gfx_PlotPixel (00069058), relocated operands aside. The code of ES1GO's Gfx_PlotPixel (000559fc), relocated operands aside.",
+      "source": "ES1XGO decompile at 00051264",
+      "verified": {
+        "bytes": "00051264+413",
+        "sha1": "d33cee4f1535",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00051404",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Raster_DrawEllipse",
+      "description": "(rect), C convention: ES2's Raster_DrawEllipse (DBSIM 00488070) with the span list's rows kept on the display: from -min(b, cy) up to before min(b, H - 1 - cy) relative to the centre row cy, H the dword 0007c53e, drawing nothing when no row is left. It draws in brush modes 0 and 4 and returns in any other; a zero half-extent draws a line through Raster_DrawLine under a temporary pen of the brush's colour whose mode dword is the uninitialised stack word; the list is the one 0007c575 points to, filled by Raster_FillSpanList (00064580) at the centre, mode 4 as two passes with the brush's mode set to 0 and then back to 4. The code of ES1GO's Raster_DrawEllipse (00055b9c), relocated operands aside.",
+      "source": "Herculan/docs/es1/rendering/2d-drawing.md#ellipses-outlines-and-scaled-bitmaps",
+      "verified": {
+        "bytes": "00051404+1773",
+        "sha1": "2ee36ff499e5",
         "scope": "body",
         "via": "decompile"
       }
@@ -6465,6 +6912,21 @@
       }
     },
     {
+      "address": "00056558",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Str_FindBoyerMoore",
+      "description": "(text, pattern), C convention: a Boyer-Moore search for pattern in text, comparing from the pattern's end with a 256-entry skip table filled by __memintset; returns the match's address, text itself for an empty pattern, and 0 when there is no match or the pattern is longer than the text. The code of ES1DBSIM's Str_FindBoyerMoore (0006f844), relocated operands aside. The code of ES1GO's Str_FindBoyerMoore (0005b0e4), relocated operands aside.",
+      "source": "ES1XGO decompile at 00056558",
+      "verified": {
+        "bytes": "00056558+259",
+        "sha1": "f3ad3a0a7644",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00056a4c",
       "binary": "ES1XGO",
       "type": "function",
@@ -6495,6 +6957,24 @@
       }
     },
     {
+      "address": "00057c64",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "strncpy",
+      "description": "Symantec C++ runtime `strncpy`, from `strings.ASM`: Symantec C++ 6.1's library code for it matches here whole, relocated operands masked, and the search over the image finds it at this address only. The match covers 84 bytes from here. The code of ES1GO's strncpy (0005d87c), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/compiler.md#identification"
+    },
+    {
+      "address": "00057cb8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "labs",
+      "description": "Symantec C++ runtime `labs`, from `atoi.ASM`: Symantec C++ 6.1's library code for it matches here whole, relocated operands masked, and the search over the image finds it at this address only. The match covers 12 bytes from here. The code of ES1GO's labs (0005d8d0), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/compiler.md#identification"
+    },
+    {
       "address": "00058082",
       "binary": "ES1XGO",
       "type": "function",
@@ -6520,6 +7000,21 @@
       "verified": {
         "bytes": "0005dcb1+34",
         "sha1": "e8fb1b5c8ed2",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0005e7d0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Transform2D_ApplyToPoint",
+      "description": "(point, xform, out), C convention: out = the {int x, int y} point through the 2x2 int16 matrix (x * m0 + y * m2, x * m1 + y * m3, each + 0x2000 >> 14 in 64 bits) plus the int32 translation at +8/+0xc. The code of ES1DBSIM's Transform2D_ApplyToPoint (00069448), relocated operands aside. The code of ES1GO's Transform2D_ApplyToPoint (000643f0), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/fixed-point-math.md#the-assembly-library",
+      "verified": {
+        "bytes": "0005e7d0+109",
+        "sha1": "04c39a39dd72",
         "scope": "body",
         "via": "decompile"
       }

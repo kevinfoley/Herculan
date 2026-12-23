@@ -204,7 +204,7 @@ Some commands act only on a page's first run, while `+0x42` is 0 ("first run"), 
 
 ### The expansion's sounds
 
-**In the expansion a script sets its sound's volume itself, where the base game picks one at random as the sound plays.** `ES1XGO`'s `TtmScript_RunSoundCommand` (`00044954`) has the base's guards and differs in three commands:
+**In the expansion a script sets its sound's volume itself, where the base game picks one at random as the sound plays.** The other commands are the base game's: `ES1XGO`'s `TtmScript_RunPage` (`0004316c`) and `TtmScript_RunDrawCommand` (`00044a9c`) have the same 30 and 22 opcodes and do the same in each case. `ES1XGO`'s `TtmScript_RunSoundCommand` (`00044954`) has the base's guards and differs in three commands:
 
 - `0xc102`, with a sound object: calls its `+0x2c` slot with `Math_RandomBelow`(`Shell_RandomState`, the command's second word) + 10, as a byte. The first word is not read.
 - `0xc21f`: unloads the old sound's data with `SoundObject_Unload`(sound, 1) before destroying it, and makes the new one with priority 1 where the base passes 0.
