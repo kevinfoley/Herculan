@@ -243,6 +243,7 @@ public static class Es1MissionHost {
 			world = Es1World.Spawn(script, content, formations, flyerFormations);
 			world.Globals.Sound = sound;
 			world.Globals.Build = build;
+			world.Globals.NamedMissionBattleSet = missionName != null ? Es1SingleMission.BattleSetOf(missionName, build) : null;
 			views = world.LocalPlayer is { } machine ? Es1CockpitViews.Load(content, machine.Type.CockpitName, build.IsExpansion) : null;
 			var scheme = views?.CockpitPalette is { } cockpit
 				? new Es1CockpitScheme(cockpit, world.LocalPlayer!.Type.Type, build.IsExpansion)
@@ -347,7 +348,7 @@ public static class Es1MissionHost {
 		world.Globals.LocalPlayerMech = player;
 		// Step 3's Sound_Init, which reads from the volumes the simulator mounts, then Snc_MissionInit, which puts the lip-sync player
 		// on the PC timer. With no sound manager, Prefs_SetOption(1, 0, i) then runs for options 0, 1 and 2. With one, the
-		// expansion's (ES1XDBSIM 00061020) moves the songs' names by the battle set, option 17
+		// expansion's (ES1XDBSIM 00061020) moves the songs' names by the battle set
 		// (docs/es1/simulation/sound-catalog.md#the-expansions-songs).
 		world.Globals.Preferences = preferences;
 		world.Globals.DemoMode = tape?.DemoMode == true;
@@ -360,7 +361,7 @@ public static class Es1MissionHost {
 				preferences.SetOption(true, 0, option);
 			}
 		} else if (world.Globals.Build.IsExpansion) {
-			sound.ShiftSongNames(Es1Sound.SongNameDigit, (byte)(preferences[Es1Preferences.BattleSetOption] * 3));
+			sound.ShiftSongNames(Es1Sound.SongNameDigit, (byte)(world.Globals.BattleSet * 3));
 		}
 
 		Console.WriteLine(sound.Manager != null

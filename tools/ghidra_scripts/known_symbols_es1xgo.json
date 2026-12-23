@@ -3981,6 +3981,21 @@
       }
     },
     {
+      "address": "00032c30",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "MsnGen_LoadMission",
+      "description": "(path): ES1GO's MsnGen_LoadMission (00035873) with these differences. The career records are 0x219 bytes apart, and the call that sets up the single mission's record 0008d994 (00015c68) takes a third argument, 0. The asserts are mg.cpp lines 0x4e4 (data\\script.dat) and 0x527 (data\\mission.var). In mode 1 (Shell_Mode 0009e5a4) header word 7 is the word of 00076a58 the roster's byte 0008dbe8 indexes, and word 0 the word the career record's campaign indexes in 000789e0 in battle set 0 and in 000789f0 in any other (BattleSet_Selected 0009e5b8). In mode 0 sm_init.dat is loaded from, and entry 10 of the file-name table saved to, the folder BattleSet_CareerFolders (00076a44)[BattleSet_Selected]; member 0's slot +8 is HercResources_ChassisIndex (000225cc) of its mech record's type +0x30, not the type itself, with no test that the slot holds a HERC; a later member's mount count is the word of the array [00077f28] at HercResources_ChassisIndex of its type, with no test for -1.",
+      "source": "ES1XGO decompile at 00032c30, against its ES1GO twin",
+      "verified": {
+        "bytes": "00032c30+1968",
+        "sha1": "5baa96ae9d26",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00033754",
       "binary": "ES1XGO",
       "type": "function",

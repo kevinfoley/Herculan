@@ -27,10 +27,23 @@ public sealed class Es1SimGlobals {
 	public bool DemoMode { get; set; }
 
 	/// <summary>
-	/// The expansion's gun-round falloff gate, option 17, the battle set, not 0 or <see cref="DemoMode"/>
+	/// The battle set of the mission the command line names (<see cref="Shell.Es1SingleMission.BattleSetOf"/>), which
+	/// <see cref="BattleSet"/> gives in place of option 17; null without one. <b>This engine's own:</b> it is kept apart
+	/// from <see cref="Preferences"/> so that saving them never stores it as the picker's choice.
+	/// </summary>
+	public short? NamedMissionBattleSet { get; set; }
+
+	/// <summary>
+	/// The battle set the expansion's simulator runs in: option 17, which the shell's picker sets, unless
+	/// <see cref="NamedMissionBattleSet"/> holds one.
+	/// </summary>
+	public byte BattleSet => (byte?)NamedMissionBattleSet ?? Preferences?[Input.Es1Preferences.BattleSetOption] ?? 0;
+
+	/// <summary>
+	/// The expansion's gun-round falloff gate, <see cref="BattleSet"/> not 0 or <see cref="DemoMode"/>
 	/// (docs/es1/simulation/projectiles.md#the-expansions-gun-rounds).
 	/// </summary>
-	public bool GunRoundFalloff => (Preferences?[Input.Es1Preferences.BattleSetOption] ?? 0) != 0 || DemoMode;
+	public bool GunRoundFalloff => BattleSet != 0 || DemoMode;
 
 	/// <summary>
 	/// The armour and shield <c>Bullet_StashDirectFireDamage</c> (<c>ES1XDBSIM 00004094</c>) stores at <c>000b6282</c> and

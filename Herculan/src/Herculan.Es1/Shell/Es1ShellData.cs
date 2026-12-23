@@ -33,7 +33,7 @@ public sealed class Es1ShellData {
 	/// The expansion's folders of each battle set's career files, <c>ES1XGO 00076a44</c>: <c>car\</c> and <c>bar\</c>, which
 	/// <c>00020100</c> puts before a file's name (docs/es1/formats/career-log-and-player-mec.md#the-expansions-careers-logs).
 	/// </summary>
-	private static readonly string[] CareerFolders = ["car", "bar"];
+	internal static readonly string[] CareerFolders = ["car", "bar"];
 
 	/// <summary>
 	/// The folder of the battle set's career and single-mission files: <c>car</c> in the base game, whose paths name it;
