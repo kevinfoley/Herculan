@@ -10,8 +10,8 @@ namespace Herculan.Es1.View;
 /// <summary>
 /// The host window's view of <see cref="Es1VideoMemory"/>: the 320 × 200 window at the start address the display last showed,
 /// shown at 4:3 as a CRT showed it (docs/herculan/plan-es1-first-mission.md, decision 7), each cell's palette index
-/// through the live palette and each world cell from the world layer under it (<see cref="IndexedWorldSurface"/>). It
-/// holds the display's world layer: the 3D pass is drawn into it where <see cref="Es1VideoMemory.DrawWorld"/> marks the
+/// through the live palette and each world cell from the world layer under it (<see cref="IndexedWorldSurface"/>).
+/// Built on a mission's views it holds the display's world layer: the 3D pass is drawn into it where <see cref="Es1VideoMemory.DrawWorld"/> marks the
 /// cells, and a camera's view into a cockpit rect where <see cref="Es1VideoMemory.DrawWorldView"/> does, at the whole
 /// scale <i>k</i> <see cref="Fit"/> picks, so the projection computed in the screen's own pixels keeps its shape.
 ///
@@ -24,7 +24,7 @@ public sealed class Es1ScreenPresenter : IDisposable {
 	internal static readonly Vector2D<int> DisplayFrame = new(4000, 3000);
 
 	private readonly IndexedWorldSurface _surface;
-	private readonly SurfaceLayer _layer;
+	private readonly SurfaceLayer? _layer;
 	private readonly Es1ViewManager? _views;
 	private readonly IndexedWorldSurface? _canvasSurface;
 	private readonly SurfaceLayer? _canvasLayer;
@@ -33,15 +33,21 @@ public sealed class Es1ScreenPresenter : IDisposable {
 	private Es1CursorImage? _cursorImage;
 
 	/// <summary>
-	/// Holds <paramref name="display"/>'s world layer, and with <paramref name="views"/> that has a canvas, the canvas's,
-	/// whose layout follows the screen's canvas point.
+	/// Shows <paramref name="display"/>. With <paramref name="views"/>, a mission's, it holds the display's world layer, and
+	/// when they have a canvas, the canvas's, whose layout follows the screen's canvas point. Without, for the shell and the
+	/// films, which draw no 3D pass, the display is given no layer, so its page copies move cells alone: each run
+	/// of a layer copied is a GL blit of its own, which together would cost the GPU milliseconds a frame for pixels never shown.
 	/// </summary>
 	public Es1ScreenPresenter(GL gl, Es1VideoMemory display, Es1ViewManager? views = null) {
 		_surface = new IndexedWorldSurface(gl, display.ScreenWidth, display.StoreRows);
 		Display = display;
+		if (views == null) {
+			return;
+		}
+
 		_layer = new SurfaceLayer(this, _surface, display);
 		display.Layer = _layer;
-		if (views?.Canvas is { } canvas) {
+		if (views.Canvas is { } canvas) {
 			_views = views;
 			var memory = canvas.Memory;
 			_canvasSurface = new IndexedWorldSurface(gl, memory.ScreenWidth, memory.StoreRows);
@@ -201,10 +207,15 @@ public sealed class Es1ScreenPresenter : IDisposable {
 	/// is below that rect's height, when it is that height over 200 rounded down, at least 1. At the game's own 200 rows
 	/// that is 1, the world in the 320 × 200 screen's own pixels as retail rasterizes it. Every world pass takes the
 	/// layer's scale, the NAV MAP's, the missile camera's and the Heads-Down Display map's (plan decisions 17 and 19) as
-	/// well as view 0's. Read on every <see cref="Present"/>, so the tweak takes effect on the frame it is set.
+	/// well as view 0's. Read on every <see cref="Present"/>, so the tweak takes effect on the frame it is set. Does
+	/// nothing without a world layer, whose surface stays at scale 1.
 	/// </summary>
 	/// <param name="windowSize">The window's framebuffer size.</param>
 	public void Fit(Vector2D<int> windowSize) {
+		if (_layer == null) {
+			return;
+		}
+
 		var (_, _, _, height) = new FrameFit(DisplayFrame, windowSize).Placement;
 		int scale = TweakSettingDefinitions.HeightLimit(Settings.Es1TweakSettingDefinitions.MaximumHeight) is { } limit && limit < height
 			? limit / Es1VideoMemory.PageHeight
@@ -355,7 +366,7 @@ public sealed class Es1ScreenPresenter : IDisposable {
 			: Pointer(framebufferSize, clientSize);
 
 	public void Dispose() {
-		if (ReferenceEquals(Display.Layer, _layer)) {
+		if (_layer != null && ReferenceEquals(Display.Layer, _layer)) {
 			Display.Layer = null;
 		}
 
