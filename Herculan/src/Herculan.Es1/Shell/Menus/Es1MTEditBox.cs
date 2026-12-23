@@ -115,7 +115,7 @@ public sealed class Es1MTEditBox : Es1DUIControl {
 		}
 	}
 
-	/// <summary><c>HudFont_GlyphWidth</c> (<c>00051f80</c>) in <see cref="Font"/>; a byte the font has no glyph for is 0 wide here, where retail reads before its width table.</summary>
+	/// <summary><c>HudFont_GlyphWidth</c> (<c>00051f80</c>) in <see cref="Font"/>; a byte the font has no glyph for is 0 wide here, as the expansion's caret passes over a zero byte (<c>ES1XGO 0001f080</c>); the base game reads before its width table.</summary>
 	private int GlyphWidth(byte c) => Font?.Width((char)c) ?? 0;
 
 	/// <summary>

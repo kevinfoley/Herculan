@@ -516,6 +516,16 @@ public sealed class Es1ArmingMenu : Es1Menu {
 	];
 
 	/// <summary>
+	/// The expansion's <see cref="PicturePoints"/> (<c>ES1XGO 00093398</c>), which the static initializer
+	/// <c>ES1XGO 0002ecf4</c> fills: a weapon's point, 0 to 21, and a missile type's, 22 to 25.
+	/// </summary>
+	private static readonly (int X, int Y)[] ExpansionPicturePoints = [
+		(37, 72), (29, 69), (23, 72), (19, 66), (21, 63), (0, 0), (34, 72), (26, 72), (18, 70), (36, 67), (32, 66), (32, 60),
+		(17, 71), (42, 71), (0, 0), (0, 0), (0, 0), (0, 0), (19, 66), (21, 63), (17, 71), (17, 71), (28, 75), (17, 74), (25, 74),
+		(29, 69),
+	];
+
+	/// <summary>
 	/// The handler <c>Menu_BuildFromDlg</c> gives hotspot 1803, <c>Arming_DrawWeaponInfo</c> (<c>0002d5bf</c>).
 	/// </summary>
 	/// <param name="context">The menus' shared context.</param>
@@ -598,7 +608,7 @@ public sealed class Es1ArmingMenu : Es1Menu {
 		short range = weapon is >= FirstRack and <= LastRack ? (short)(lines.MissileRangeLines + type) : (short)(lines.WeaponRangeLines + weapon);
 		render.DrawString(yellow, Line(data, range), x + (expansion ? 5 : 0), y);
 		if (Es1ArmingGlobals.LowMemory) {
-			DrawPicture(render, arming.LowMemPictures, weapon);
+			DrawPicture(data, render, arming.LowMemPictures, weapon);
 		}
 	}
 
@@ -612,8 +622,8 @@ public sealed class Es1ArmingMenu : Es1Menu {
 	/// The expansion's twin (<c>ES1XGO 0002c2a0</c>) reads its lines at the expansion's numbers
 	/// (<see cref="Es1ShellLines.MissileTypeNames"/>, <see cref="Es1ShellLines.MissileRangeLines"/>), draws the range at
 	/// (<i>l</i> + 35, <i>t</i> + 15), and while memory is low takes frame <i>m</i> + 22 at the point
-	/// <c>ES1XGO 00093448</c> + 8 × <i>m</i>; that table is unported, so that frame draws nothing here, and memory is never
-	/// low here (<see cref="Es1ArmingGlobals.LowMemory"/>).
+	/// <c>ES1XGO 00093448</c> + 8 × <i>m</i>, <see cref="ExpansionPicturePoints"/>[<i>m</i> + 22]. Memory is never low here
+	/// (<see cref="Es1ArmingGlobals.LowMemory"/>).
 	/// </summary>
 	/// <param name="context">The menu context.</param>
 	/// <param name="render">The render context drawn through.</param>
@@ -644,7 +654,7 @@ public sealed class Es1ArmingMenu : Es1Menu {
 		y += 9;
 		render.DrawString(yellow, Line(data, (short)(lines.MissileRangeLines + type)), x + (data.Build.IsExpansion ? 5 : 0), y);
 		if (Es1ArmingGlobals.LowMemory) {
-			DrawPicture(render, arming.LowMemPictures, (short)(type + FirstMissileScript(data)));
+			DrawPicture(data, render, arming.LowMemPictures, (short)(type + FirstMissileScript(data)));
 		}
 	}
 
@@ -660,18 +670,20 @@ public sealed class Es1ArmingMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// <c>Bitmap_Blit</c>(the frame, 0, its point in <see cref="PicturePoints"/>). Retail reads the frame and the point
-	/// unchecked; an index outside either draws nothing here, an engine guard.
+	/// <c>Bitmap_Blit</c>(the frame, 0, its point in <see cref="PicturePoints"/>, or on the expansion in
+	/// <see cref="ExpansionPicturePoints"/>). Retail reads the frame and the point unchecked; an index outside either draws nothing here, an engine guard.
 	/// </summary>
+	/// <param name="data">The shell's data, whose build picks the points.</param>
 	/// <param name="render">What it draws into.</param>
 	/// <param name="pictures">The frames to draw from.</param>
-	/// <param name="index">The frame, and the point in <see cref="PicturePoints"/>.</param>
-	private static void DrawPicture(Es1ShellRenderContext render, IReadOnlyList<DynamixBitmap>? pictures, short index) {
-		if (index < 0 || index >= PicturePoints.Length || pictures == null || index >= pictures.Count) {
+	/// <param name="index">The frame, and the index of its point.</param>
+	private static void DrawPicture(Es1ShellData data, Es1ShellRenderContext render, IReadOnlyList<DynamixBitmap>? pictures, short index) {
+		var points = data.Build.IsExpansion ? ExpansionPicturePoints : PicturePoints;
+		if (index < 0 || index >= points.Length || pictures == null || index >= pictures.Count) {
 			return;
 		}
 
-		render.Blit(pictures[index], PicturePoints[index].X, PicturePoints[index].Y);
+		render.Blit(pictures[index], points[index].X, points[index].Y);
 	}
 
 	/// <summary>

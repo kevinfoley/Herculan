@@ -9760,7 +9760,7 @@
       "type": "function",
       "confidence": "high",
       "name": "SerialJoystick_SendCommandB0",
-      "description": "(device, a, b, c) in stack order: fills the six bytes at +0x8b with 0xb0, the high and low bytes of Math_Q16Multiply (00076144)(c, 0x2c), the high and low bytes of Math_Q16Multiply(b, 0x58) and the low byte of Math_Q16Multiply(a, 0x7f), and sends them with SerialJoystick_WriteBytes (00051354)(device, 6). es2_xref finds two calls: Mech_DirectFireHitTest (000159b0) with (0x1964, the hit's bearing) and Sim_PollPlayerInput (00060450) with (0x1964, 0x8000, 0x8000).",
+      "description": "(device, a, b, c) in stack order: fills the six bytes at +0x8b with 0xb0, the high and low bytes of Math_Q16Multiply2 (00076144)(c, 0x2c), the high and low bytes of Math_Q16Multiply2(b, 0x58) and the low byte of Math_Q16Multiply2(a, 0x7f), and sends them with SerialJoystick_WriteBytes (00051354)(device, 6). es2_xref finds two calls: Mech_DirectFireHitTest (000159b0) with (0x1964, the hit's bearing) and Sim_PollPlayerInput (00060450) with (0x1964, 0x8000, 0x8000).",
       "source": "Herculan/docs/es1/simulation/joystick.md#the-expansions-serial-stick; ES1XDBSIM decompile at 00051668",
       "verified": {
         "bytes": "00051668+131",
@@ -11171,6 +11171,21 @@
       "source": "Herculan/docs/es1/rendering/view-transform-and-projection.md"
     },
     {
+      "address": "0006303c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Poly_ProjectShapeVertices",
+      "description": "No arguments: with Raster_FocalShift 0 projects each unseen vertex of the current polygon from the int16 points at Poly_ShortPoints (Transform_ApplyToShortPoint by g_ModelToView, then over Raster_OrthoDivisor), copies a cached one, sets the ring's count and returns 0; otherwise returns Poly_ProjectShapeVerticesPerspective (00063ff8). ES1DBSIM's Poly_ProjectShapeVertices (0005c5d4), the same statements.",
+      "source": "es2_naming.py diff ES1XDBSIM 0006303c ES1DBSIM 0005c5d4",
+      "verified": {
+        "bytes": "0006303c+333",
+        "sha1": "870a0ea6b519",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0006318c",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -11225,6 +11240,21 @@
       }
     },
     {
+      "address": "00063ff8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Poly_ProjectShapeVerticesPerspective",
+      "description": "No arguments: ES1DBSIM's Poly_ProjectShapeVerticesPerspective (00075a28), relocated operands aside, with one difference: it shifts a point's view y by Raster_FocalShift + VideoMode_YCoordShift (0009e8a4) before the divide, as Poly_ProjectIndexedVertices (0006318c) does, where the base game's shifts it by Raster_FocalShift. Returns 0 for an empty polygon or a focal shift of 0; otherwise sets the ring's count to the vertex count and projects each unseen int16 vertex deeper than Raster_NearPlane (marked 2), marks any other 1, copies cached ones, and returns 1 when a vertex is behind.",
+      "source": "Herculan/docs/es1/rendering/view-transform-and-projection.md",
+      "verified": {
+        "bytes": "00063ff8+320",
+        "sha1": "690acc039c1c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00064145",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -11237,6 +11267,66 @@
         "sha1": "2069b851281e",
         "scope": "body",
         "via": "both"
+      }
+    },
+    {
+      "address": "000641dc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "BMP8_SpanBitmapRow",
+      "description": "(edgeA, edgeB, header, table), C convention: one row (000c5682) of BMP8_FillBitmapPolygon (00064584) from edgeA's x +0x1c to edgeB's, both included: ES1DBSIM's BMP8_SpanBitmapRow (0008fcec) with a colour table. The sampling, the clamp to the installed clip block's (000a041c) columns +0x20c..+0x214 in clip modes other than 2 and the walk of its region list in mode 2 are the base game's. It writes the bitmap at the far pointer *000a045a plus its row offset, one byte a pixel. With table 0 a texel of 0 is not written; otherwise every texel is written as table[texel], by a second loop that keeps its end address and steps at 0009e8a8..0009e8b4.",
+      "source": "Herculan/docs/es1/rendering/polygon-shading.md",
+      "verified": {
+        "bytes": "000641dc+935",
+        "sha1": "7cc540953316",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00064584",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "BMP8_FillBitmapPolygon",
+      "description": "(count, points), C convention: the BMP_8 driver's bitmap polygon fill, at +0x84 (000af0e8) of the driver table 000af064: ES1DBSIM's BMP8_FillBitmapPolygon (0008e22c) with one difference: for brush mode 7 it passes BMP8_SpanBitmapRow (000641dc) the brush's colour table +0x10, and 0 for any other mode, where the base game's passes no table. Reads the brush at the clip block's (000a041c) +0x228 and walks rows in every clip mode, edge A backward and B forward from the first topmost vertex, y in 000c5682.",
+      "source": "Herculan/docs/es1/rendering/polygon-shading.md",
+      "verified": {
+        "bytes": "00064584+348",
+        "sha1": "6075ec3243b1",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000646e0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "BMP8_BitmapEdgeStepRows",
+      "description": "(edge), callee-cleaned: steps an edge of BMP8_FillBitmapPolygon (00064584) one row: decrements +4 and at 0 starts the next edge from vertex +8 with BMP8_BitmapEdgeSetupRows (00064738), returning 0 when that fails; otherwise adds +0x14 to u +0xc, +0x18 to v +0x10, +0x20 to x +0x1c, +0x2c to the error +0x28 and, when the error is positive, +0x24 (+-1) to x and subtracts +0x30. Returns 1. The code of ES1DBSIM's VGA8_BitmapEdgeStepRows (000539e4), relocated operands aside.",
+      "source": "Herculan/docs/es1/rendering/polygon-shading.md",
+      "verified": {
+        "bytes": "000646e0+85",
+        "sha1": "5fea2db8eeca",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00064738",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "BMP8_BitmapEdgeSetupRows",
+      "description": "(vertex, edge), callee-cleaned: starts an edge of BMP8_FillBitmapPolygon (00064584) from vertex: steps the index by the edge's +0 (+-1, wrapping round the count 000bd900) past vertices with the same y, and returns 0 on reaching the far vertex 000bd8fc. Otherwise stores the row count dy at +4, the next vertex at +8, u and v (texture point << 16) at +0xc/+0x10 and their steps Math_Q16Divide(du << 16, dy << 16) at +0x14/+0x18, x at +0x1c, its whole step dx / dy at +0x20, the +-1 carry at +0x24, the error at +0x28 (0, or 1 - dy for a leftward edge), the remainder |dx| % dy at +0x2c and dy at +0x30; returns 1. The code of ES1DBSIM's VGA8_BitmapEdgeSetupRows (00053a94), relocated operands aside.",
+      "source": "Herculan/docs/es1/rendering/polygon-shading.md",
+      "verified": {
+        "bytes": "00064738+385",
+        "sha1": "67464ed6bebe",
+        "scope": "body",
+        "via": "decompile"
       }
     },
     {
@@ -12290,12 +12380,42 @@
       }
     },
     {
-      "address": "00076144",
+      "address": "000760ec",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Math_Q16Divide",
+      "description": "(a, b), C convention: Q16 divide rounded to nearest: (|a| << 16) / |b| by DIV, plus 1 when the remainder is at least half of |b| rounded up, then negated when the signs differ. The code of ES1DBSIM's Math_Q16Divide (00073534), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 000760ec",
+      "verified": {
+        "bytes": "000760ec+64",
+        "sha1": "581dc5cbca0d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0007612c",
       "binary": "ES1XDBSIM",
       "type": "function",
       "confidence": "high",
       "name": "Math_Q16Multiply",
-      "description": "(a, b), C convention: Q16 multiply rounded to nearest: (int64)a * b + 0x8000, shifted right 16. ES1DBSIM's Math_Q16Multiply (00073574).",
+      "description": "(a, b), C convention: Q16 multiply rounded to nearest: (int64)a * b + 0x8000, shifted right 16. es2_xref finds 20 calls. The code of ES1DBSIM's Math_Q16Multiply (00073574), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 0007612c",
+      "verified": {
+        "bytes": "0007612c+24",
+        "sha1": "108d371cb4a6",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00076144",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Math_Q16Multiply2",
+      "description": "(a, b), C convention: Math_Q16Multiply (0007612c)'s body. es2_xref finds six calls, three from Math_NormalizeVec3ToLength (0006b5c4) and three from SerialJoystick_SendCommandB0 (00051668). The code of ES1DBSIM's Math_Q16Multiply2 (0007358c), relocated operands aside.",
       "source": "Herculan/docs/es1/simulation/mech-damage.md#the-expansions-hits; ES1XDBSIM decompile at 00076144",
       "verified": {
         "bytes": "00076144+24",
@@ -12360,6 +12480,51 @@
       "verified": {
         "bytes": "000765dc+40",
         "sha1": "94965aede276",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000800d8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLFont_WriteToStream",
+      "description": "(font, unused, stream), callee-cleaned, slot +0x14 of the vtables 000a61de and 0009e792 (the first through the padding entry 000800d5): writes through the stream's write slot +0x18 what GLFont_ReadFromStream (000802c4) reads, in its order: the eleven words +4 to +0x18 and the pool length +0x1a, the word +0x18 x 16 bytes from +0x1e, the pool +0x22, the glyph count +4 x 4 bytes from +0x26, the glyph count's bytes from +0x2a when the word +0xc is -1, and the word +6 x 2 bytes from +0x2e when the word +8 is -1. The code of ES1GO's GLFont_WriteToStream (0006678c), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dfn-hfn-dci.md#fonts",
+      "verified": {
+        "bytes": "000800d8+492",
+        "sha1": "13c866fa8309",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000802c4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLFont_ReadFromStream",
+      "description": "(font, unused, stream), callee-cleaned, slot +0x10 of the vtables 000a61de and 0009e792: reads eleven int16 into +4 to +0x18 and the int32 pool length into +0x1a through the stream's read slot +0x1c; then each array from Arena_Alloc (0005b388) on 000c5518, or 0 when its count is 0: the word +0x18 x 16 bytes into a block of the word +0x18 x 4 at +0x1e, the pool at +0x22, the glyph count +4 x 4 bytes of offsets at +0x26; when the word +0xc is -1, the glyph count's width bytes at +0x2a, else 0; when the word +8 is -1, the word +6 x 2 bytes at +0x2e, else 0. ES2's GLFont_ReadFromStream reads the same fields in the same order. The code of ES1GO's GLFont_ReadFromStream (00066978), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dfn-hfn-dci.md#fonts",
+      "verified": {
+        "bytes": "000802c4+629",
+        "sha1": "18e35459de89",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0008053c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Raster_FillSpanList",
+      "description": "(spans, origin), C convention. The code of ES1DBSIM's Raster_FillSpanList (0008f68c), relocated operands aside. The code of ES1GO's Raster_FillSpanList (0006a1ac), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 0008053c",
+      "verified": {
+        "bytes": "0008053c+458",
+        "sha1": "9cfceafc8c19",
         "scope": "body",
         "via": "decompile"
       }

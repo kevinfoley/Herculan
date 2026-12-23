@@ -237,7 +237,7 @@ The six need longer structures, which every device of the expansion's simulator 
 | `0x80`, `0xf0`, `0xf3` | `SerialJoystick_Send80` (`0005148c`), `SerialJoystick_SendF0` (`00051470`), `SerialJoystick_SendF3` (`00051454`) | none |
 | `0xa0` | `SerialJoystick_SendCommandA0` (`000514a8`)(device, *a*, *b*, *c*, *d*) | *d* × `0x2c`, *c* × `0xc`, the high and low bytes of *b* × 20000, *a* × `0x7f` |
 | `0xa1` | `SerialJoystick_SendCommandA1` (`00051530`)(device, *a*, *b*, *c*, *d*) | *d* × `0x58`, *c* × `0x18`, the high and low bytes of *b* × 20000, *a* × `0x7f` |
-| `0xb0` | `SerialJoystick_SendCommandB0` (`00051668`)(device, *a*, *b*, *c*) | the high and low bytes of *c* × `0x2c`, those of *b* × `0x58`, *a* × `0x7f`, each product `Math_Q16Multiply`'s (`00076144`) |
+| `0xb0` | `SerialJoystick_SendCommandB0` (`00051668`)(device, *a*, *b*, *c*) | the high and low bytes of *c* × `0x2c`, those of *b* × `0x58`, *a* × `0x7f`, each product `Math_Q16Multiply2`'s (`00076144`) |
 
 The constructor sends `0xa0` and `0xa1` with (1, 0, 0, 1), the destructor with (1, 0, 0, 0). `0xb0` is sent for [a hit that moves a component's damage band](mech-damage.md#the-expansions-hits), on any HERC and not the player's alone, and for [the `P` key](main-loop.md#the-expansions-controls).
 

@@ -121,7 +121,7 @@ public sealed class Es1MTWindow : Es1DUIWindow {
 
 	/// <summary>
 	/// The plate: <i>y0</i> 4 on backdrops 4000 and 2000 and 5 on the others, <i>y1</i> = <i>y0</i> + 17; the margin 20
-	/// on backdrop 4000 and 40 on the others; <i>x0</i> = ((<c>int16</c>) width − the title's width − margin) / 2,
+	/// on backdrop 4000 and 40 on the others; <i>x0</i> = (<see cref="PlateSpan"/> − the title's width − margin) / 2,
 	/// truncating, and <i>x1</i> = the title's width + <i>x0</i> + margin. Four lines through <c>0004ba84</c>, ES1GO's
 	/// <c>Raster_DrawLineColour</c>: the top and the left edge in <c>0x10</c>, the right in <c>0x1b</c>, the bottom in
 	/// <c>0x1c</c>; frames 0 to 3 of <c>res32\corners.dba</c> at (<i>x0</i>, <i>y0</i>), (<i>x1</i> − 4, <i>y0</i>),
@@ -133,7 +133,7 @@ public sealed class Es1MTWindow : Es1DUIWindow {
 		int y0 = backdrop is 4000 or 2000 ? 4 : 5;
 		int margin = backdrop == 4000 ? 20 : 40;
 		int titleWidth = TitleFont?.Measure(Title) ?? 0;
-		int x0 = ((short)(Rect.X1 - Rect.X0) - titleWidth - margin) / 2;
+		int x0 = (PlateSpan(backdrop) - titleWidth - margin) / 2;
 		int x1 = titleWidth + x0 + margin;
 		int y1 = y0 + 0x11;
 		context.Alignment = 2;
@@ -153,6 +153,17 @@ public sealed class Es1MTWindow : Es1DUIWindow {
 
 		context.DrawString(TitleFont, Title, x0, (y1 - y0) / 2 + y0 - 1);
 	}
+
+	/// <summary>
+	/// The width the plate is centered in, an <c>int16</c>: the window's right − left, and on the expansion's backdrop
+	/// 1000 (<c>ES1XGO 00033e1c</c>) the width of the window's first bitmap less 8. Retail reads that bitmap unchecked; a
+	/// window with none takes its own width here, an engine guard.
+	/// </summary>
+	/// <param name="backdrop">The backdrop shown.</param>
+	private short PlateSpan(short backdrop) =>
+		backdrop == Es1ShellScreens.MainMenuScreen && _context.Data.Build.IsExpansion && Bitmaps is { Count: > 0 } bitmaps
+			? (short)(bitmaps[0].Cols - 8)
+			: (short)(Rect.X1 - Rect.X0);
 
 	/// <summary>
 	/// <c>MTWindow_Dtor</c> (<c>00036a09</c>)(window, flags): each label's text freed, the bitmap array destroyed with

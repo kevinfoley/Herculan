@@ -46085,6 +46085,51 @@
       "source": "ES1DBSIM disassembly at 0008d700 (the case blocks and copy loops)"
     },
     {
+      "address": "0008e22c",
+      "binary": "ES1DBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "BMP8_FillBitmapPolygon",
+      "description": "(count, points), C convention: the BMP_8 driver's bitmap polygon fill, at +0x84 of the driver table 000a7c00. Reads the brush at the clip block's (00098d64) +0x228: +8 the int32 {u, v} texture points and +0xc the bitmap header, neither the mode nor a colour table. Nothing for fewer than 3 points or a polygon with no height. Walks rows in every clip mode from the first topmost vertex, edge A backward and B forward (BMP8_BitmapEdgeSetupRows, BMP8_BitmapEdgeStepRows), y in 000bdd34, calling BMP8_SpanBitmapRow (0008fcec) for each row from the clip rect's top on, with no cut at the top; stops when either edge ends at the far vertex, past the rect's bottom, or when A's x exceeds B's, so the far vertex's row is never drawn.",
+      "source": "Herculan/docs/es1/rendering/polygon-shading.md",
+      "verified": {
+        "bytes": "0008e22c+332",
+        "sha1": "651ba18a9334",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0008e378",
+      "binary": "ES1DBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "BMP8_BitmapEdgeStepRows",
+      "description": "(edge), callee-cleaned: steps an edge of BMP8_FillBitmapPolygon (0008e22c) one row, starting the next with BMP8_BitmapEdgeSetupRows (0008e3d0). The code of VGA8_BitmapEdgeStepRows (000539e4), relocated operands aside.",
+      "source": "Herculan/docs/es1/rendering/polygon-shading.md",
+      "verified": {
+        "bytes": "0008e378+85",
+        "sha1": "5fea2db8eeca",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0008e3d0",
+      "binary": "ES1DBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "BMP8_BitmapEdgeSetupRows",
+      "description": "(vertex, edge), callee-cleaned: starts an edge of BMP8_FillBitmapPolygon (0008e22c) from vertex, its count at 000bbc9c and its far vertex at 000bbc98. The code of VGA8_BitmapEdgeSetupRows (00053a94), relocated operands aside.",
+      "source": "Herculan/docs/es1/rendering/polygon-shading.md",
+      "verified": {
+        "bytes": "0008e3d0+385",
+        "sha1": "85ef8eb70c33",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0008f68c",
       "binary": "ES1DBSIM",
       "type": "function",
@@ -46121,6 +46166,21 @@
         "sha1": "1e19bdf79bee",
         "scope": "body",
         "via": "both"
+      }
+    },
+    {
+      "address": "0008fcec",
+      "binary": "ES1DBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "BMP8_SpanBitmapRow",
+      "description": "(edgeA, edgeB, header), C convention: one row (000bdd34) of BMP8_FillBitmapPolygon (0008e22c) from edgeA's x +0x1c to edgeB's, both included, n pixels. du = Math_Q16Divide(uB - uA, n << 16), dv likewise; pixel i samples u = uA + (du >> 1) + i * du, v likewise, texel at header +0xa + round(v) * header +2 + round(u). Clip mode +0x204 other than 2 clamps to the rect's columns +0x20c..+0x214, the skipped pixels advancing u and v by Math_Q16Multiply; mode 2 walks the clip block's region list from the last entry, drawing the row's part in every type-0 rect or type-2 span region holding it, and returns at any other type. Writes the bitmap at the far pointer *00098da2 plus its row offset, one byte a pixel. A texel of 0 is not written.",
+      "source": "Herculan/docs/es1/rendering/polygon-shading.md",
+      "verified": {
+        "bytes": "0008fcec+822",
+        "sha1": "1021c6fbd527",
+        "scope": "body",
+        "via": "decompile"
       }
     },
     {

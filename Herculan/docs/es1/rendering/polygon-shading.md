@@ -60,7 +60,9 @@ So with `VGA_8`:
 - the [clouds](ground-and-sky.md#the-clouds) (`TexPoly_Render`), the [rolled ground](ground-and-sky.md#the-textured-ground) and the [rolled skyline](ground-and-sky.md#the-horizon-skyline) (`Bitmap_BlitRotatedScaled`) draw through mode 5 and leave each bitmap's index-0 texels unpainted;
 - a [textured shape face](#the-four-poly-types) draws through mode 7 every texel as its entry in the [texture colour table](#the-texture-colour-tables) its light picks, index 0 included, and as mode 5 while `000973f4` is 0, before the first palette load builds the tables.
 
-`BMP_8`'s routine (`0008e22c`) walks rows like ES2's and reads only the brush's `+8` and `+0xc`, passing its span no colour table ([Open](#open)).
+**`BMP_8`'s routine draws mode 7 as mode 5 in the base game.** `BMP8_FillBitmapPolygon` (`0008e22c`) reads only the brush's `+8` and `+0xc`, not its mode, and its span `BMP8_SpanBitmapRow` (`0008fcec`) takes no colour table, so every fill leaves the texels of 0 unpainted and writes the rest as they are. It walks rows in every clip mode, cuts nothing at the top and has no test for a polygon with no width; its edges, its sampling and its clip are `VGA8_FillBitmapPolygon`'s by rows, and it writes one byte a pixel into the bitmap.
+
+**The expansion's `BMP_8` routine paints mode 7 through the colour table.** `BMP8_FillBitmapPolygon` (`ES1XDBSIM 00064584`) passes the brush's `+0x10` for mode 7 and 0 for any other, and `BMP8_SpanBitmapRow` (`ES1XDBSIM 000641dc`) stores by step 6's rule. The expansion's simulator draws through this driver under `-b` ([the expansion's switches](../simulation/main-loop.md#the-expansions-switches)).
 
 ## The four poly types
 
@@ -312,6 +314,7 @@ In the missile camera's view, which `MfdMissileViewScreen_Paint` (`000364f8`) dr
 | `Raster_InstallViewport`, `Raster_SetClipBlock`, `ClipBlock_Init` | `00075980`, `0007599c`, `000759b0` | ES2's (DBSIM `004893c0`, `0048944c`, `00489464`) |
 | `GL_ClaimGlobal`, `GL_SetGlobal` | `0007d5bc`, `0007d5f8` | the GL object slots at `000bdd0c`; slot 7, `000bdd28`, is the current display |
 | `VGA8_BlitBitmap`, `BMP8_BlitBitmap` | `0008b9a8`, `0008d700` | |
+| `BMP8_FillBitmapPolygon`, `BMP8_BitmapEdgeStepRows`, `BMP8_BitmapEdgeSetupRows`, `BMP8_SpanBitmapRow` | `0008e22c`, `0008e378`, `0008e3d0`, `0008fcec` | the edge pair is the code of `VGA8_BitmapEdgeStepRows` and `VGA8_BitmapEdgeSetupRows`; `ES1XDBSIM` `00064584`, `000646e0`, `00064738`, `000641dc` |
 | `VGA8_BlitBitmapClipped`, `VGA8_BlitClippedRow` | `0008c27c`, `0008c41a` | `VGA8_BlitClippedRow` is a near-called block sharing the clipped blit's frame |
 | `RotateVectorByMatrixQ14` | `0007586c` | |
 | `Raster_FillContourTriangle`, `Raster_FillContourPolygon` | `00078ccc`, `0007965c` | brush mode 1's fill; `ES1GO` `000696cc`, `0006a05c` |
@@ -321,7 +324,7 @@ In the missile camera's view, which `MfdMissileViewScreen_Paint` (`000364f8`) dr
 ## Open
 
 - **Open:** what a `TSShadedPoly` with a flag of 0, whose fill reaches the span routine as a palette index with the light in bits 16–23, draws, and which flags the shapes outside the base game's theater libraries (`dts\`, `dgs\` other than the four, the expansion's `WASTE.DGS` and `RUINS.DGS` among them) carry on their shaded, solid, Gouraud and textured faces.
-- **Open:** the bitmap fills of `VGA_4` (`0008ab80`) and `BMP_8` (`0008e22c`, its edge functions `0008e3d0` and `0008e378`), what their spans do with index 0, and what `BMP_8`'s does with a mode-7 brush, whose table it does not pass; the simulator draws with neither ([the display drivers](#the-display-drivers)).
+- **Open:** what the span `0008f978` of `VGA_4`'s bitmap fill does with index 0; the fill, `0008ab80`, is `BMP8_FillBitmapPolygon`'s statements with its own callees, and the simulator does not draw with `VGA_4` ([the display drivers](#the-display-drivers)).
 - **Open:** no reference found by `es2_xref.py` to `Raster_InstallDriverTable`'s other caller `00073285`, to `GLDisplay_CtorAndOpen`'s other caller `00069a68`, or to `GLDisplay_Ctor` (`0006a3a8`), so no other path to a display driver is known.
 - **Open:** what `Sim_CreateDisplay`'s display field `+0x68` selects.
 - **Open:** which entries carry kind 1.

@@ -67,7 +67,9 @@ Every top-level chunk is a frame (`0xf1fa`), 16 bytes of header (a `uint32` size
 | `0x16` | not Animator Pro's: a palette fade ([below](#the-palette-fades)) | 8, 176 | — |
 | `0x18` | not Animator Pro's: the sync ([below](#the-sync-chunk)) | 1, 22 | 1, 22 |
 
-`0x14` carries the picture: 99% of `INTRO3.DFL`'s bytes, in 578 of its 1,074 frames. The other frames hold no `0x14`, so their picture does not change. Animator Pro's own picture chunks (`DELTA_FLC` 7, `DELTA_FLI` 12, `BYTE_RUN` 15, `FLI_COPY` 16) are in neither file, and neither holds a `0x17`.
+`0x14` carries the picture: 99% of `INTRO3.DFL`'s bytes, in 578 of its 1,074 frames. The other frames hold no `0x14`, so their picture does not change. Animator Pro's own picture chunks (`DELTA_FLC` 7, `DELTA_FLI` 12, `BYTE_RUN` 15, `FLI_COPY` 16) are in neither file. Their decoders are `Flic_DecodeDeltaFlc` (`ES1PLAYFLIC 00002ecc`), `Flic_DecodeDeltaFli` (`00002df4`), `Flic_DecodeByteRun` (`00002d38`) and `Flic_DecodeCopy` (`00003094`), and follow Animator Pro's layouts but for one call: `DELTA_FLC`'s last pixel of an odd width passes `Screen_PutPixel` (`00001900`) the row, the column and the color where it takes the color, the row and the column, so the pixel lands elsewhere.
+
+**A `0x17` chunk, in neither file, tops up the read-ahead buffer.** `Flic_DecodePreload` (`ES1PLAYFLIC 00002b64`) reads a `uint32` operation and an `int32` amount and calls `Flic_FillBuffer` (`ES1PLAYFLIC 00000690`), which reads one chunk load (`-C`) a call: operation `0xa` until the buffer is full or the file read, `0xb` until the chunk sizes come to the amount, `0xc` for the amount in chunks. The last two stop early at a read shorter than a chunk.
 
 `BLACK` (`Flic_DecodeBlack`, `ES1PLAYFLIC 00002ff8`) writes index 0 over the flic's rect at its origin, a row at a time.
 
@@ -195,7 +197,6 @@ Both hold only `0x04`, `0x12`, `0x14`, `0x15`, `0x16` and `0x18` chunks. Neither
 
 ## Open
 
-- **Open:** the fields of `0x17`, which `Flic_DecodeFrame` passes to `ES1PLAYFLIC`'s `FUN_00002b64`; neither file holds one.
 - **Open:** what the player does when the sound drivers do not open, by a card not found or a forced one that fails: the `0x15` load still reads the file, and the start and the position run on driver number `+0xb9`, 0 or −1, through driver tables the open did not fill. `HmiDigi_StartSample` loads the far pointers of driver 0's voice table at `000165ac`, which are zero in the image, and reads through them; which of the 26 references `es2_xref` finds to the table fill it is not read. A retail run with the card's open failing would show what the flics do.
 - **Open:** what the position answers once a sound has played to its end, which turns on whether the driver's mixer clears bit `0x8000` of the voice's word at the end, as `HmiDigi_StopSample` does at a stop ([sound-samples.md](../sound/sound-manager.md#open)). `INTRO3.DFL`'s last wait is for 984,363 bytes plus the position at its sync: 323 bytes, 29 ms, short of `INTROB3.RAW`'s 984,686 when that position is 0. The DMA term alone can make the position larger than 323, which puts the wait past the sound's end, so whether the intro ends by itself or holds its last frame until a key turns on this.
 - **Open:** the `.RAW` files' sample rate and channels. The driver's init block gives 11,025, as the simulator's does, with the same Open about the rate the driver plays at ([sound-samples.md's Open](../sound/sound-drivers.md#open)). At 11,025 samples a second, mono, `INTROB3.RAW` lasts 89.3 s, and 1,074 frames at 83 ms last 89.1 s; `Flic_FrameDue` and `Flic_DecodeSync` count a sound's position at 11,025 bytes a second.

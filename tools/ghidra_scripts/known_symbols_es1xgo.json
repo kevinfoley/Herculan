@@ -53,6 +53,36 @@
       }
     },
     {
+      "address": "00000574",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flic_FillBuffer",
+      "description": "(flic): with the read-ahead buffer +0x94 (size +0, data +4, read position +0xc, write position +0x10, end +0x14, bytes read +0x18, chunk +0x1c), returns 6 once +0x18 is within 0x80 of the size; otherwise reads into the free space, at most the chunk +0x1c and one byte short of the free space when that is less, in two parts when it wraps at the end, with Flic_ReadBlock (00000f1c) from the file +0x80, moves the write position and adds to +0x18. Returns 4 for a whole chunk, 5 for less, 3 when there is no room. The code of ES1PLAYFLIC 00000690.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md; ES1XGO decompile at 00000574",
+      "verified": {
+        "bytes": "00000574+304",
+        "sha1": "3e31fce0ca70",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000006a4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flic_ReadFrame",
+      "description": "(status, flic): the next frame in the read-ahead buffer +0x94, its first dword the frame length; calls Flic_FillBuffer (00000574) until the 0x10-byte header and then the whole frame are in, and joins a frame that wraps at the buffer end in the scratch buffer +8. Moves the read position +0xc past it and returns its address, or 0 with *status 6 when the fill returns 6; *status is 1 after a fill and 2 with none.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md; ES1XGO decompile at 000006a4",
+      "verified": {
+        "bytes": "000006a4+738",
+        "sha1": "d7667a08cd1e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "000009b0",
       "binary": "ES1XGO",
       "type": "function",
@@ -138,6 +168,81 @@
       "verified": {
         "bytes": "00000aa8+15",
         "sha1": "37681eabfd82",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00000ab8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Screen_PutPixel",
+      "description": "(color, y, x, screen): writes one pixel of the screen {pixels +0, width +4, height +8} at (x, y), and nothing outside it. The code of ES1PLAYFLIC's Screen_PutPixel (00001900), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md",
+      "verified": {
+        "bytes": "00000ab8+61",
+        "sha1": "f1b32759ab51",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00000af8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Screen_ClipRun",
+      "description": "(&count, &y, &x, screen): clips a run of count pixels from (x, y) to the screen {pixels +0, width +4, height +8}: 0 for a row off it, a run ending at a negative x or starting past the right edge; otherwise takes the pixels left of 0 off the count and sets x to 0, takes those past the width off the count, and returns 1 for a count of 0 or more. The code of ES1PLAYFLIC's Screen_ClipRun (00001940), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md",
+      "verified": {
+        "bytes": "00000af8+144",
+        "sha1": "5da267cb6cfb",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00000b88",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Screen_CopyRun",
+      "description": "(count, source, y, x, screen): copies count bytes to the screen at (x, y), clipped by Screen_ClipRun (00000af8), the source moved on by the pixels cut at the left. The code of ES1PLAYFLIC's Screen_CopyRun (000019d0), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md",
+      "verified": {
+        "bytes": "00000b88+97",
+        "sha1": "e8dbde91aca8",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00000bec",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Screen_FillRun",
+      "description": "(count, color, y, x, screen): fills count pixels at (x, y) with one color, clipped by Screen_ClipRun (00000af8). The code of ES1PLAYFLIC's Screen_FillRun (00001a34), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md",
+      "verified": {
+        "bytes": "00000bec+77",
+        "sha1": "1bdcedb2072e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00000c3c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Screen_FillWordRun",
+      "description": "(words, word, y, x, screen): fills words * 2 pixels at (x, y) with a two-pixel word, clipped by Screen_ClipRun (00000af8); an odd clipped count ends on the word's low byte. The code of ES1PLAYFLIC's Screen_FillWordRun (00001a84), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md",
+      "verified": {
+        "bytes": "00000c3c+105",
+        "sha1": "2faf7b0b75de",
         "scope": "body",
         "via": "decompile"
       }
@@ -278,6 +383,36 @@
       }
     },
     {
+      "address": "00001184",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Bios_SaveVideoMode",
+      "description": "(): the BIOS equipment byte at 0x410, read through the selector 00074b62, into 00074c91, and INT 0x10 function 0x0f's video mode into 00074c90.",
+      "source": "Herculan/docs/es1/shell/startup.md#the-shutdown; ES1XGO disassembly at 00001184",
+      "verified": {
+        "bytes": "00001184+35",
+        "sha1": "279b56a7631c",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "000011a7",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Bios_RestoreVideoMode",
+      "description": "(): INT 0x10 with mode 3, the byte 00074c91 back to the BIOS equipment byte 0x410, and INT 0x10 with the mode 00074c90 that Bios_SaveVideoMode (00001184) read.",
+      "source": "Herculan/docs/es1/shell/startup.md#the-shutdown; ES1XGO disassembly at 000011a7",
+      "verified": {
+        "bytes": "000011a7+41",
+        "sha1": "507950ad9d76",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
       "address": "000011d0",
       "binary": "ES1XGO",
       "type": "function",
@@ -333,6 +468,21 @@
       "verified": {
         "bytes": "00001898+760",
         "sha1": "b4c3f57fd9d5",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00001b90",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flic_DecodePreload",
+      "description": "(screen, flic, data): chunk type 0x17's handler: reads ahead with Flic_FillBuffer (00000574) by the dword operation +0: 0xa until the buffer has no room (3) or the file is read (6); 0xb until the chunk sizes read come to the dword +4, and 0xc for as many chunks as the dword +4, both ending at an answer other than 4, a whole chunk. An amount of 0 or less, or another operation, reads nothing. The code of ES1PLAYFLIC's Flic_DecodePreload (00002b64), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md",
+      "verified": {
+        "bytes": "00001b90+182",
+        "sha1": "271b349a494a",
         "scope": "body",
         "via": "decompile"
       }
@@ -398,16 +548,76 @@
       }
     },
     {
+      "address": "00001d64",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flic_DecodeByteRun",
+      "description": "(screen, flic, data): chunk type 0xf, BYTE_RUN: for each of the header's rows from the origin (+0x8c, +0x90), passes over the row's packet-count byte and reads packets until the row's width is filled: a negative count byte copies that many bytes with Screen_CopyRun (00000b88), a positive one repeats the next byte with Screen_FillRun (00000bec). The code of ES1PLAYFLIC's Flic_DecodeByteRun (00002d38), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md",
+      "verified": {
+        "bytes": "00001d64+185",
+        "sha1": "631c4d714435",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00001e20",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flic_DecodeDeltaFli",
+      "description": "(screen, flic, data): chunk type 0xc, DELTA_FLI: a first line and a line count (int16), then for each line a packet-count byte and its packets: a byte of pixels to skip and a signed count, positive for that many bytes copied with Screen_CopyRun (00000b88), negative for the next byte repeated with Screen_FillRun (00000bec). The code of ES1PLAYFLIC's Flic_DecodeDeltaFli (00002df4), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md",
+      "verified": {
+        "bytes": "00001e20+215",
+        "sha1": "ca49638f3fce",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00001ef8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flic_DecodeDeltaFlc",
+      "description": "(screen, flic, data): chunk type 7, DELTA_FLC: an int16 line count, then for each line its words: one with bits 15 and 14 set moves down by its negation in lines, one with bit 15 alone is DELTA_FLC's last pixel of an odd width, for which it calls Screen_PutPixel (00000ab8) with (y, x, low byte), so with the row as the color, the column as the row and the color as the column, and is followed by the packet count, and any other is the packet count. A packet is a byte of pixels to skip and a signed count of words, positive for that many copied with Screen_CopyRun (00000b88), negative for the next word repeated with Screen_FillWordRun (00000c3c). The code of ES1PLAYFLIC's Flic_DecodeDeltaFlc (00002ecc), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md",
+      "verified": {
+        "bytes": "00001ef8+300",
+        "sha1": "84c21bcb4d05",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00002024",
       "binary": "ES1XGO",
       "type": "function",
       "confidence": "high",
       "name": "Flic_DecodeBlack",
-      "description": "(screen, flic): chunk type 0xd, BLACK: for each of the header's rows from the origin (+0x8c, +0x90), width / 2 words of 0 with 00000c3c and, for an odd width, the last pixel 0 with 00000ab8. The code of ES1PLAYFLIC's Flic_DecodeBlack (00002ff8), relocated operands aside.",
+      "description": "(screen, flic): chunk type 0xd, BLACK: for each of the header's rows from the origin (+0x8c, +0x90), width / 2 words of 0 with Screen_FillWordRun (00000c3c) and, for an odd width, the last pixel 0 with Screen_PutPixel (00000ab8). The code of ES1PLAYFLIC's Flic_DecodeBlack (00002ff8), relocated operands aside.",
       "source": "Herculan/docs/es1/formats/dfl-flic.md#the-frames; ES1PLAYFLIC decompile at 00002ff8",
       "verified": {
         "bytes": "00002024+154",
         "sha1": "219c3818a97f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000020c0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flic_DecodeCopy",
+      "description": "(screen, flic, data): chunk type 0x10, FLI_COPY: copies the header's height rows of its width in bytes to the origin (+0x8c, +0x90) with Screen_CopyRun (00000b88). The code of ES1PLAYFLIC's Flic_DecodeCopy (00003094), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md",
+      "verified": {
+        "bytes": "000020c0+92",
+        "sha1": "6cd4d23c3954",
         "scope": "body",
         "via": "decompile"
       }
@@ -463,7 +673,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Flic_NextFrame",
-      "description": "(screen, flic): reads the next chunk with FUN_000007c0(local, flic); with none returns -4. A chunk of type 0xf1fa whose +0 size is not 4 goes to Flic_DecodeFrame (000021fc)(screen, chunk, flic), whose answer it returns; a frame of size 4 returns EBX as it stood; any other type returns -4. Calls FUN_00000690(flic) before returning on every path but the first. The code of ES1PLAYFLIC's Flic_NextFrame (00003348), relocated operands aside.",
+      "description": "(screen, flic): reads the next chunk with Flic_ReadFrame (000006a4)(local, flic); with none returns -4. A chunk of type 0xf1fa whose +0 size is not 4 goes to Flic_DecodeFrame (000021fc)(screen, chunk, flic), whose answer it returns; a frame of size 4 returns EBX as it stood; any other type returns -4. Calls Flic_FillBuffer (00000574)(flic) before returning on every path but the first. The code of ES1PLAYFLIC's Flic_NextFrame (00003348), relocated operands aside.",
       "source": "Herculan/docs/es1/formats/dfl-flic.md#the-frames; ES1PLAYFLIC decompile at 00003348",
       "verified": {
         "bytes": "00002374+93",
@@ -578,6 +788,21 @@
       }
     },
     {
+      "address": "00002d60",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Arena_Alloc",
+      "description": "(arena, size): bump-allocates from an arena {base +0, limit +4, cursor +8}: returns base + cursor and adds size to the cursor, or Mem_New(size) when the arena is null or cursor + size passes the limit. ES1GO's Arena_Alloc (000007f0), the same behaviour in different code.",
+      "source": "ES1XGO decompile at 00002d60",
+      "verified": {
+        "bytes": "00002d60+65",
+        "sha1": "3e6e530c3729",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
       "address": "0000351c",
       "binary": "ES1XGO",
       "type": "function",
@@ -618,6 +843,81 @@
       "verified": {
         "bytes": "00003c54+29",
         "sha1": "994ba8b0ab60",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00003d44",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Raster_DrawLine",
+      "description": "(from, to), C convention: draws a line between two {x, y} points with the pen at the installed clip block's +0x224 (the block 0007c4f8 points at): pen mode 0 a flat colour, mode 2 a span remap through g_RasterRoutines slot 1 (0007e690), any other mode nothing; a colour whose top byte is 4 is read from the colour ramps at 0007de85. The points move by the block's translation, (+0x20c - +0x21c, +0x210 - +0x220), when +0x208 is set. Clip mode 0 draws the whole line and mode 1 the line cut to the rect at +0x20c by Line_ClipToRect (0004b494), nothing when that answers 0: a flat colour through slot 34 (0007e714), a remap as the span list Line_ScanConvertToSpanRegion (0004b348) makes of it in the list 0007c571 points at. Any other clip mode takes the regions of the list at +0 from the last to the first: a rect region (type 0) cuts a copy of the line to its rect with Line_ClipToRect and draws the piece's span list; at the first span region (type 2) the line itself is cut to the rect at +0x20c, the function returning when nothing of it is left, and made once into a span list in the list 0007c575 points at, which SpanRegion_Intersect (0004b138) intersects with each span region; other region types are passed over. In those modes each piece goes to the pen's span routine, slot 0 for a flat colour. The code of ES1DBSIM's Raster_DrawLine (0006a064), relocated operands aside. The code of ES1GO's Raster_DrawLine (00001b6c), relocated operands aside.",
+      "source": "ES1XGO decompile at 00003d44",
+      "verified": {
+        "bytes": "00003d44+614",
+        "sha1": "8c7188a0a491",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "00004048",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HudFont_GlyphWidth",
+      "description": "(font, character), the character an unsigned byte: ES1GO's HudFont_GlyphWidth (00051f80), where that takes a signed word, after a sprintf of a debug text into a stack buffer.",
+      "source": "Herculan/docs/es1/shell/career.md#the-name-box; ES1XGO decompile at 00004048",
+      "verified": {
+        "bytes": "00004048+80",
+        "sha1": "09e70e6793fd",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000040c8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HudFont_CellHeight",
+      "description": "(font, c), callee-cleaned: returns the int16 at font + 0xa, the glyph cell height, sign-extended; c is not read. The code of ES1DBSIM's HudFont_CellHeight (00069d3c), relocated operands aside. The code of ES1GO's HudFont_CellHeight (00051fdc), relocated operands aside.",
+      "source": "ES1XGO decompile at 000040c8",
+      "verified": {
+        "bytes": "000040c8+17",
+        "sha1": "c8c8caffeea4",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000040f0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HudFont_DrawGlyph",
+      "description": "(font, c, pen): ES1XDBSIM's HudFont_DrawGlyph (00061edc), the same statements: formats c with the string 00075488, 'GLFont::render (Character %d is n...', into a stack buffer it does not read again, then builds a bitmap header of HudFont_CellHeight by HudFont_GlyphWidth on the glyph's pixels (font +0x22 plus the offset table +0x26's entry c - +8), draws it at the pen, raised by font +0x16, through Raster_BlitDispatch (0004b784) with flags 0, and, when the installed context's (0009eaec) +0x230 is set, draws a line under it with Raster_DrawLine (00003d44).",
+      "source": "es2_naming.py diff ES1XDBSIM 00061edc ES1XGO 000040f0",
+      "verified": {
+        "bytes": "000040f0+234",
+        "sha1": "01fb881d390a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00004480",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Tech_Copy",
+      "description": "(dest, src): copies the equipment state, a career's or the shell's: the two list counts (int16) +0x9f and +0xa1, and their 5-byte records from +4 and +0x31, then calls Tech_AfterChangeNoOp (000048dc)(dest).",
+      "source": "ES1XGO decompile at 00004480",
+      "verified": {
+        "bytes": "00004480+249",
+        "sha1": "818976913b75",
         "scope": "body",
         "via": "decompile"
       }
@@ -698,6 +998,21 @@
       }
     },
     {
+      "address": "000048dc",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Tech_AfterChangeNoOp",
+      "description": "(state): an empty function, callee-cleaned. Tech_Copy (00004480) and 000049c4 call it on the state they have changed (es2_xref).",
+      "source": "ES1XGO decompile at 000048dc",
+      "verified": {
+        "bytes": "000048dc+7",
+        "sha1": "066f9edb7e69",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "000048e4",
       "binary": "ES1XGO",
       "type": "function",
@@ -718,7 +1033,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Tech_Unlock",
-      "description": "(state, missions): ES1GO's Tech_Unlock (00001f78) for the expansion's state. Text_GetString (0001916b)(0008d928, 0x2e) is copied into 000754b4 with 00049c88(buffer, \"%s\" (00075504), text). The grade test passes unless Shell_Mode (0009e5a4) is 1 and missions is not 0, when it is 00033ae4(the word 0009e5a6, the word 0009e5ac) below 2. Each chassis entry below the count +0x9f whose available byte is clear and whose two counts are not -1 is made available: when BattleSet_Selected (0009e5b8) is 0, when its first count is at or below missions and the grade test passes, or its second is; in any other battle set when either count equals missions and the grade test passes. A chassis made available sets its byte, +0 to 0 and +2 to its index, 0x10 for entry 8, and copies line 0x1b + that word (+2) into 000754b4. Each weapon entry below the count +0xa1, byte clear and counts not -1, is made available when its first count equals missions and the grade test passes, or its second equals missions and, outside battle set 0, the grade test passes; it sets its byte, copies line 0xe3 + its index into 000754b4, and sets +0 to 1 and +2 to its index. Last, 000048dc(state), an empty function.",
+      "description": "(state, missions): ES1GO's Tech_Unlock (00001f78) for the expansion's state. Text_GetString (0001916b)(0008d928, 0x2e) is copied into 000754b4 with sprintf (00049c88)(buffer, \"%s\" (00075504), text). The grade test passes unless Shell_Mode (0009e5a4) is 1 and missions is not 0, when it is 00033ae4(the word 0009e5a6, the word 0009e5ac) below 2. Each chassis entry below the count +0x9f whose available byte is clear and whose two counts are not -1 is made available: when BattleSet_Selected (0009e5b8) is 0, when its first count is at or below missions and the grade test passes, or its second is; in any other battle set when either count equals missions and the grade test passes. A chassis made available sets its byte, +0 to 0 and +2 to its index, 0x10 for entry 8, and copies line 0x1b + that word (+2) into 000754b4. Each weapon entry below the count +0xa1, byte clear and counts not -1, is made available when its first count equals missions and the grade test passes, or its second equals missions and, outside battle set 0, the grade test passes; it sets its byte, copies line 0xe3 + its index into 000754b4, and sets +0 to 1 and +2 to its index. Last, Tech_AfterChangeNoOp (000048dc)(state), an empty function.",
       "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansions-equipment; ES1XGO decompile at 000049c4",
       "verified": {
         "bytes": "000049c4+735",
@@ -733,13 +1048,28 @@
       "type": "function",
       "confidence": "high",
       "name": "Tech_FormatLockedName",
-      "description": "(state, index, kind): ES1GO's Tech_FormatLockedName for the expansion's state. For kind 0 an index of 0x10 is taken as 8, and when that chassis entry's available byte (+8 + 5 x index) is clear, Text_GetString (0001916b)(0008d928, 0x1b + index) is copied into 000754dc with 00049c88(buffer, \"%s\" (00075510), text). For kind 1, when the weapon entry's byte (+0x35 + 5 x index) is clear, line 0xe3 + index is copied the same way (\"%s\", 00075513). Any other kind does nothing. No rel32 branch to it and no stored pointer found by es2_xref.",
+      "description": "(state, index, kind): ES1GO's Tech_FormatLockedName for the expansion's state. For kind 0 an index of 0x10 is taken as 8, and when that chassis entry's available byte (+8 + 5 x index) is clear, Text_GetString (0001916b)(0008d928, 0x1b + index) is copied into 000754dc with sprintf (00049c88)(buffer, \"%s\" (00075510), text). For kind 1, when the weapon entry's byte (+0x35 + 5 x index) is clear, line 0xe3 + index is copied the same way (\"%s\", 00075513). Any other kind does nothing. No rel32 branch to it and no stored pointer found by es2_xref.",
       "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansions-equipment; ES1XGO decompile at 00004ca4",
       "verified": {
         "bytes": "00004ca4+145",
         "sha1": "a4b515132f1c",
         "scope": "body",
         "via": "decompile"
+      }
+    },
+    {
+      "address": "000050d0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Alert_Dtor",
+      "description": "(panel, flags): ES1GO's Alert_Dtor (0000266b) in the optimised build, with the vtable 000755f0 stored at +0x311: frees the +0x2b5 child blocks listed from +0x28d and the block +0x28, destroys the object +0x2c through its slot +0x1c with 3, frees +0x40, zeroes +0x2ce, destroys the cursor +0x2ca with GLCursor_Dtor (0004d578)(cursor, 2) and the holder +0x30 with OwnedArray_Dtor (00010919)(holder, 2), and stores the base vtables at +0x44 and +0x10; it does not test the subobjects' addresses for null as the base game's does, and does not read flags. es2_xref finds calls from ControlsPanel_Dtor (000080d0) and 00008f0c.",
+      "source": "Herculan/docs/es1/shell/options.md#the-panel-base--alertpanel_ctorbase-0000222d; es2_naming.py diff ES1GO 0000266b ES1XGO 000050d0",
+      "verified": {
+        "bytes": "000050d0+220",
+        "sha1": "c67ddbdd099b",
+        "scope": "body",
+        "via": "both"
       }
     },
     {
@@ -770,6 +1100,21 @@
         "sha1": "76ab33692b21",
         "scope": "body",
         "via": "decompile"
+      }
+    },
+    {
+      "address": "000080d0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "ControlsPanel_Dtor",
+      "description": "(panel, flags): nothing for a null panel; stores the vtable 00075b20 at +0x311, frees the five readouts from +0x381, calls Alert_Dtor (000050d0)(panel, 0) and frees the panel when flags bit 0 is set. ES1GO's ControlsPanel_Dtor (00006455) frees as many readouts as CTL_ALRT.BND's count.",
+      "source": "Herculan/docs/es1/shell/options.md; ES1XGO decompile at 000080d0",
+      "verified": {
+        "bytes": "000080d0+89",
+        "sha1": "ca82deb25653",
+        "scope": "body",
+        "via": "both"
       }
     },
     {
@@ -1067,6 +1412,21 @@
       }
     },
     {
+      "address": "0000c434",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "ShellMap_PaintPath",
+      "description": "(map): the statements of ES1GO's ShellMap_PaintPath (0000b4ec), with the pen radius at 0008ce1c.",
+      "source": "Herculan/docs/es1/shell/map.md#a-paint; ES1XGO decompile at 0000c434",
+      "verified": {
+        "bytes": "0000c434+508",
+        "sha1": "a33bc8ba149e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0000c630",
       "binary": "ES1XGO",
       "type": "function",
@@ -1112,6 +1472,21 @@
       }
     },
     {
+      "address": "0000d90c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "ShellMap_FitFullView",
+      "description": "(map): the statements of ES1GO's ShellMap_FitFullView (0000ce8a), with the margin at 0008ce14.",
+      "source": "Herculan/docs/es1/shell/map.md#the-camera-views; ES1XGO decompile at 0000d90c",
+      "verified": {
+        "bytes": "0000d90c+491",
+        "sha1": "4ce0fd179720",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0000df48",
       "binary": "ES1XGO",
       "type": "function",
@@ -1139,6 +1514,21 @@
         "sha1": "66f7347e6edc",
         "scope": "body",
         "via": "decompile"
+      }
+    },
+    {
+      "address": "00010919",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "OwnedArray_Dtor",
+      "description": "(holder, flags) in stack order, callee-cleaned: ES1DBSIM's OwnedArray_Dtor (00044f48): with holder non-null, Mem_Delete of the block +0 when set, then of holder for flags bit 0. The code of ES1GO's OwnedArray_Dtor (00010231), relocated operands aside.",
+      "source": "ES1XGO decompile at 00010919",
+      "verified": {
+        "bytes": "00010919+57",
+        "sha1": "7a2f419662f8",
+        "scope": "body",
+        "via": "both"
       }
     },
     {
@@ -1312,7 +1702,7 @@
       "type": "function",
       "confidence": "high",
       "name": "BattleSet_ReadFile",
-      "description": "(set, name) in stack order: ES1GO's BattleSet_ReadFile (00013fad) with campaign i's word +0 taken from the table the pointer BattleSet_CampaignWords (0009e01e) names (BattleSet_SelectCampaignWords (00014280)) in place of the fixed table 0007ea94. Callees: BattleSet_FreeCampaigns (00014364), 00049c88 with bst\\%s (00076949), VolRStream_CtorFromPath (00046b24), VolRStream_Read (00047196), 0004c040 with the constructor 00014454, 0001464e for each campaign's read.",
+      "description": "(set, name) in stack order: ES1GO's BattleSet_ReadFile (00013fad) with campaign i's word +0 taken from the table the pointer BattleSet_CampaignWords (0009e01e) names (BattleSet_SelectCampaignWords (00014280)) in place of the fixed table 0007ea94. Callees: BattleSet_FreeCampaigns (00014364), sprintf (00049c88) with bst\\%s (00076949), VolRStream_CtorFromPath (00046b24), VolRStream_Read (00047196), 0004c040 with the constructor 00014454, 0001464e for each campaign's read.",
       "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion; es2_naming.py diff ES1GO 00013fad ES1XGO 00014390",
       "verified": {
         "bytes": "00014390+196",
@@ -1486,7 +1876,7 @@
       "type": "function",
       "confidence": "high",
       "name": "CareerRecord_WriteWeaponFlags",
-      "description": "(record, stream), its arguments removed by this function (RET 8): ES1GO's CareerRecord_WriteWeaponFlags (000160ac): Tech_WriteWeaponFlags (00004744)(record + 0xa8, stream). es2_xref finds one call, from 000221cc, after its loop over the pilot entries, so the expansion's data\\player.mec ends with the state's weapon count and that many available bytes.",
+      "description": "(record, stream), its arguments removed by this function (RET 8): ES1GO's CareerRecord_WriteWeaponFlags (000160ac): Tech_WriteWeaponFlags (00004744)(record + 0xa8, stream). es2_xref finds one call, from PlayerMec_WriteEntries (000221cc), after its loop over the pilot entries, so the expansion's data\\player.mec ends with the state's weapon count and that many available bytes.",
       "source": "ES1XGO decompile and disassembly at 0001643c; es2_xref.py --binary ES1XGO 0001643c",
       "verified": {
         "bytes": "0001643c+24",
@@ -1531,7 +1921,7 @@
       "type": "function",
       "confidence": "high",
       "name": "CareerRecord_Read",
-      "description": "(record, stream): the expansion's career record read field by field, where the base game reads its bytes whole: +0 and +1 one byte each, the words +2 to +0x12 two bytes each, the four 0x25-byte pilot entries from +0x14, each one after the first in a record whose +0 is set tested with 000457f0(0xc, 0, its first dword) and, when that returns 0, reported through 00049c88 with \"reading career %s, game %d, crew ...\", the byte 0008dbe9 and the word 0008d7e0; then the equipment state by Tech_ReadState (000047c8)(record + 0xa8, stream), the dword +0x14b, 200 bytes of flags at +0x14f and the word +0x217 (the stream's vtable slot +0x1c).",
+      "description": "(record, stream): the expansion's career record read field by field, where the base game reads its bytes whole: +0 and +1 one byte each, the words +2 to +0x12 two bytes each, the four 0x25-byte pilot entries from +0x14, each one after the first in a record whose +0 is set tested with 000457f0(0xc, 0, its first dword) and, when that returns 0, reported through sprintf (00049c88) with \"reading career %s, game %d, crew ...\", the byte 0008dbe9 and the word 0008d7e0; then the equipment state by Tech_ReadState (000047c8)(record + 0xa8, stream), the dword +0x14b, 200 bytes of flags at +0x14f and the word +0x217 (the stream's vtable slot +0x1c).",
       "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansions-equipment; ES1XGO decompile at 0001667c",
       "verified": {
         "bytes": "0001667c+501",
@@ -1561,7 +1951,7 @@
       "type": "function",
       "confidence": "high",
       "name": "CareerRecord_Copy",
-      "description": "(dest, src): copies a 0x219-byte career record field by field: the bytes +0 and +1, the words +2 to +0x12, the four pilot entries of 0x25 bytes from +0x14 each through 000158a8(dest entry, src entry), the equipment state at +0xa8 through 00004480(dest, src), the dword +0x14b, the 200 bytes from +0x14f through 00047e78(dest, src, 200) and the word +0x217. Career_Save (00017408) and Roster_ActivateRecord (0001784c) call it where their ES1GO twins memmove 0x1f7 bytes.",
+      "description": "(dest, src): copies a 0x219-byte career record field by field: the bytes +0 and +1, the words +2 to +0x12, the four pilot entries of 0x25 bytes from +0x14 each through 000158a8(dest entry, src entry), the equipment state at +0xa8 through Tech_Copy (00004480)(dest, src), the dword +0x14b, the 200 bytes from +0x14f through 00047e78(dest, src, 200) and the word +0x217. Career_Save (00017408) and Roster_ActivateRecord (0001784c) call it where their ES1GO twins memmove 0x1f7 bytes.",
       "source": "ES1XGO decompile at 00016a98",
       "verified": {
         "bytes": "00016a98+235",
@@ -1741,7 +2131,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Roster_BackupListLines",
-      "description": "(roster), its argument removed by this function (RET 4): ES1GO's Roster_BackupListLines (000183bd) on the expansion's roster (records of 0x219 bytes from +0x27, counted by 00017abc), with the tables chosen by the battle set word BattleSet_Selected (0009e5b8): it points 0008d7dc (the numbers) and 0008d7d8 (the starts) at 00076a6c and 00076a84 for 0 and at 00076a7c and 00076a94 otherwise, and the format by Shell_Language (00077c44): CAMPAIGN %1d: MISSION %1d (00076c67) for 0, CAMPAGNE (00076c81) for 1 and FELDZUG (00076c9b) for 2, written by 00049c88 into 0009e022 + 0x19n; for any other language the line is left as it was and its pointer still stored.",
+      "description": "(roster), its argument removed by this function (RET 4): ES1GO's Roster_BackupListLines (000183bd) on the expansion's roster (records of 0x219 bytes from +0x27, counted by 00017abc), with the tables chosen by the battle set word BattleSet_Selected (0009e5b8): it points 0008d7dc (the numbers) and 0008d7d8 (the starts) at 00076a6c and 00076a84 for 0 and at 00076a7c and 00076a94 otherwise, and the format by Shell_Language (00077c44): CAMPAIGN %1d: MISSION %1d (00076c67) for 0, CAMPAGNE (00076c81) for 1 and FELDZUG (00076c9b) for 2, written by sprintf (00049c88) into 0009e022 + 0x19n; for any other language the line is left as it was and its pointer still stored.",
       "source": "Herculan/docs/es1/shell/career.md#the-backup-list; ES1XGO disassembly at 00017b1c",
       "verified": {
         "bytes": "00017b1c+534",
@@ -1816,7 +2206,7 @@
       "type": "function",
       "confidence": "high",
       "name": "CareerLog_Load",
-      "description": "(log, path) in stack order, its arguments removed by this function (RET 8): ES1GO's CareerLog_Load (00017e7f) on the expansion's careers log, the path an argument: CareerLog_FreeEntries (000188f4), then 00049c88 formats the path with %s (00076cf4) into the log's +0, and Path_ApplyAltDrive (000200a4) of +0 is opened as a FileRStream (00047b14); the count is at +0x15, the entries at +0x11 (count x 100 + 100 bytes from Mem_New (00003c04), read by FileRStream_Read (00047d90)), the current entry at +0x17 (-1 with no entries), and the added byte +0x19 is cleared.",
+      "description": "(log, path) in stack order, its arguments removed by this function (RET 8): ES1GO's CareerLog_Load (00017e7f) on the expansion's careers log, the path an argument: CareerLog_FreeEntries (000188f4), then sprintf (00049c88) formats the path with %s (00076cf4) into the log's +0, and Path_ApplyAltDrive (000200a4) of +0 is opened as a FileRStream (00047b14); the count is at +0x15, the entries at +0x11 (count x 100 + 100 bytes from Mem_New (00003c04), read by FileRStream_Read (00047d90)), the current entry at +0x17 (-1 with no entries), and the added byte +0x19 is cleared.",
       "source": "Herculan/docs/es1/formats/career-log-and-player-mec.md#the-expansions-careers-logs; es2_naming.py diff ES1GO 00017e7f ES1XGO 0001891c",
       "verified": {
         "bytes": "0001891c+201",
@@ -1846,7 +2236,7 @@
       "type": "function",
       "confidence": "high",
       "name": "CareerLog_FindOrAdd",
-      "description": "(log, name) in stack order, its arguments removed by this function (RET 8): ES1GO's CareerLog_FindOrAdd (00018099) on the expansion's careers log (entries +0x11, count +0x15, current +0x17, added byte +0x19) without the word: an entry matches by name alone (stricmp (00056a4c)), a filled or reused entry's +0x40 is set to 0, and the index goes to the word Career_SelectedEntries (0009e5b4) + 2 x the battle set word BattleSet_Selected (0009e5b8) in place of Career_SelectedEntry. Its files are Path_InFolder (00020100) of the name in the folder BattleSet_CareerFolders (00076a44)[battle set]: CAR_0.CAR (00076d06) and CAR_0.MEC (00076d10) for the first entry; for a new entry past the first, the least n from the entry's index up for which the folder's CAR_%d.CAR (00076d1a, through 00049c88) matches no entry's +0x42 by a byte compare that keeps case, and CAR_%d.MEC (00076d25) of the same n. Each path that fills or reuses an entry then writes the log (CareerLog_Write (000189e8)(log, -1)), reloads it (CareerLog_Load (0001891c)(log, log), its own path) and returns the current entry; a match returns without writing.",
+      "description": "(log, name) in stack order, its arguments removed by this function (RET 8): ES1GO's CareerLog_FindOrAdd (00018099) on the expansion's careers log (entries +0x11, count +0x15, current +0x17, added byte +0x19) without the word: an entry matches by name alone (stricmp (00056a4c)), a filled or reused entry's +0x40 is set to 0, and the index goes to the word Career_SelectedEntries (0009e5b4) + 2 x the battle set word BattleSet_Selected (0009e5b8) in place of Career_SelectedEntry. Its files are Path_InFolder (00020100) of the name in the folder BattleSet_CareerFolders (00076a44)[battle set]: CAR_0.CAR (00076d06) and CAR_0.MEC (00076d10) for the first entry; for a new entry past the first, the least n from the entry's index up for which the folder's CAR_%d.CAR (00076d1a, through sprintf (00049c88)) matches no entry's +0x42 by a byte compare that keeps case, and CAR_%d.MEC (00076d25) of the same n. Each path that fills or reuses an entry then writes the log (CareerLog_Write (000189e8)(log, -1)), reloads it (CareerLog_Load (0001891c)(log, log), its own path) and returns the current entry; a match returns without writing.",
       "source": "Herculan/docs/es1/formats/career-log-and-player-mec.md#the-expansions-careers-logs; es2_naming.py diff ES1GO 00018099 ES1XGO 00018afc",
       "verified": {
         "bytes": "00018afc+911",
@@ -1876,7 +2266,7 @@
       "type": "function",
       "confidence": "high",
       "name": "CareerLog_CurrentNameArray",
-      "description": "(log), its argument removed by this function (RET 4): ES1GO's CareerLog_CurrentNameArray (000182f8) on the expansion's 0x1c-byte log object, the current entry the int16 +0x17 and the entries at +0x11: a 4-byte array holding null when the current entry is -1, otherwise an 8-byte array holding the 64-byte buffer 00076a30, allocated on first use, and null, the buffer formatted by 00049c88 with %s (00076d30) from the current entry's name. The test compares the word itself with -1, so the base's dependence on EAX's upper half is gone.",
+      "description": "(log), its argument removed by this function (RET 4): ES1GO's CareerLog_CurrentNameArray (000182f8) on the expansion's 0x1c-byte log object, the current entry the int16 +0x17 and the entries at +0x11: a 4-byte array holding null when the current entry is -1, otherwise an 8-byte array holding the 64-byte buffer 00076a30, allocated on first use, and null, the buffer formatted by sprintf (00049c88) with %s (00076d30) from the current entry's name. The test compares the word itself with -1, so the base's dependence on EAX's upper half is gone.",
       "source": "Herculan/docs/es1/formats/career-log-and-player-mec.md#the-expansions-careers-logs; ES1XGO disassembly at 00018ef0",
       "verified": {
         "bytes": "00018ef0+124",
@@ -1891,7 +2281,7 @@
       "type": "function",
       "confidence": "high",
       "name": "CareerLog_NameArray",
-      "description": "(log), its argument removed by this function (RET 4): every entry's name in the expansion's 0x1c-byte log object (count the int16 +0x15, entries at +0x11, 100 bytes each). Frees the previous names array 00076d34, each string and then the array (Mem_Delete (00003c54)), allocates a new one of count + 1 pointers and a returned array of the same size (Mem_New (00003c04)), and for each entry a new 64-byte buffer formatted by 00049c88 with %s (00076d38) from the entry's name, stored in both; both arrays end with null. Only 00076d34 is freed here, at the next call, strings included; the returned array is not.",
+      "description": "(log), its argument removed by this function (RET 4): every entry's name in the expansion's 0x1c-byte log object (count the int16 +0x15, entries at +0x11, 100 bytes each). Frees the previous names array 00076d34, each string and then the array (Mem_Delete (00003c54)), allocates a new one of count + 1 pointers and a returned array of the same size (Mem_New (00003c04)), and for each entry a new 64-byte buffer formatted by sprintf (00049c88) with %s (00076d38) from the entry's name, stored in both; both arrays end with null. Only 00076d34 is freed here, at the next call, strings included; the returned array is not.",
       "source": "Herculan/docs/es1/formats/career-log-and-player-mec.md#the-expansions-careers-logs; ES1XGO disassembly at 00018f6c",
       "verified": {
         "bytes": "00018f6c+293",
@@ -1971,6 +2361,21 @@
       "verified": {
         "bytes": "0001a084+387",
         "sha1": "269891b4778f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001a41c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Dialog_StaticInit",
+      "description": "(): ES1GO's Dialog_StaticInit (00019c2a), the same five rects, from 0008d7e4: (8, 7)-(284, 29), (3, 4)-(287, 32), (69, 150)-(267, 184), (17, 31)-(143, 85) and (108, 160)-(299, 195).",
+      "source": "Herculan/docs/es1/shell/message-box.md; ES1XGO decompile at 0001a41c",
+      "verified": {
+        "bytes": "0001a41c+631",
+        "sha1": "3b18f478e069",
         "scope": "body",
         "via": "decompile"
       }
@@ -2393,7 +2798,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Shell_LoadData",
-      "description": "(): ES1GO's Shell_LoadData (00020630) over the expansion's globals, with these differences. Option 17 of Prefs_Options (0009daa5) goes into the battle set word BattleSet_Selected (0009e5b8). eng\\watext.bin, fre\\ or ger\\ by Shell_Language (00077c44) (VolRStream_Ctor (00046a44), VolRStream_Open (00046cd8); with any other language no file is opened before the load) goes into the text table 0008d928, and its line 0x2e is formatted by 00049c88 with the format 00077d52 into 000754dc. HercResources_Load (00020dc0) comes before the four loads 0002135c, 00021a70, LoadDamageDat_Shell (00035b98) and 00021d60, and the art banks (00021f7c) are loaded unless Shell_LowMemory (00077c41) is set. Two careers logs are loaded, CareerLog_Load (0001891c)(Career_Log0 (0008dbb0), file-name entry 0xd) and (Career_Log1 (0008dbcc), entry 0xe), and their current entries (+0x17) go into the words Career_SelectedEntries (0009e5b4) and 0009e5b6, 0 when negative. Then Inventory_AllocAll (00026a4c), Shell_SelectBattleSetTables (00020084), BattleSet_Load (000142ec)(g_BattleSet (00093210), the battle set word pushed as a dword) and ShellMusic_LoadBattleSetSongs (000416b8). The 14 font handles from 0004592c are 0009e514 to 0009e548, 0009e530 a copy of 0009e528.",
+      "description": "(): ES1GO's Shell_LoadData (00020630) over the expansion's globals, with these differences. Option 17 of Prefs_Options (0009daa5) goes into the battle set word BattleSet_Selected (0009e5b8). eng\\watext.bin, fre\\ or ger\\ by Shell_Language (00077c44) (VolRStream_Ctor (00046a44), VolRStream_Open (00046cd8); with any other language no file is opened before the load) goes into the text table 0008d928, and its line 0x2e is formatted by sprintf (00049c88) with the format 00077d52 into 000754dc. HercResources_Load (00020dc0) comes before the four loads 0002135c, 00021a70, LoadDamageDat_Shell (00035b98) and 00021d60, and the art banks (00021f7c) are loaded unless Shell_LowMemory (00077c41) is set. Two careers logs are loaded, CareerLog_Load (0001891c)(Career_Log0 (0008dbb0), file-name entry 0xd) and (Career_Log1 (0008dbcc), entry 0xe), and their current entries (+0x17) go into the words Career_SelectedEntries (0009e5b4) and 0009e5b6, 0 when negative. Then Inventory_AllocAll (00026a4c), Shell_SelectBattleSetTables (00020084), BattleSet_Load (000142ec)(g_BattleSet (00093210), the battle set word pushed as a dword) and ShellMusic_LoadBattleSetSongs (000416b8). The 14 font handles from 0004592c are 0009e514 to 0009e548, 0009e530 a copy of 0009e528.",
       "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion; ES1XGO disassembly at 0001fd00",
       "verified": {
         "bytes": "0001fd00+800",
@@ -2460,6 +2865,21 @@
         "sha1": "d49f7bd537eb",
         "scope": "body",
         "via": "both"
+      }
+    },
+    {
+      "address": "000202bc",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "ShellData_StaticInit",
+      "description": "(): ES1GO's ShellData_StaticInit (00020b68) with more objects: seeds the two generators Shell_RandomState (0008d840) and 0008d8b4, constructs the text tables 0008d928 and Shell_FileNames, clears the fields from 0008d948, sets the pointer 0008d970, 0008d974 to (1, 1), gives Shell_MessageBox the kind -1, constructs 0x25 objects of 4 bytes at 0008d9a8 and 0x29 of 0x219 bytes at 0008dc0f, the equipment state 0008da3c, two records at 0008dbc1 and 0008dbdd, g_BattleSet 0, and the rect (14, 11)-(282, 142) at 00093218.",
+      "source": "Herculan/docs/es1/shell/startup.md#the-shared-data; ES1XGO decompile at 000202bc",
+      "verified": {
+        "bytes": "000202bc+515",
+        "sha1": "e29b5c2a912c",
+        "scope": "body",
+        "via": "decompile"
       }
     },
     {
@@ -2728,6 +3148,21 @@
       "verified": {
         "bytes": "00022044+240",
         "sha1": "6b88cd03e236",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000221cc",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "PlayerMec_WriteEntries",
+      "description": "(stream): the statements of ES1GO's PlayerMec_WriteEntries (00022a05), its last calls the expansion's CareerRecord_WriteWeaponFlags (0001643c), which writes a count first, and CareerRecord_SelectPilot.",
+      "source": "Herculan/docs/es1/formats/career-log-and-player-mec.md#the-player-file; ES1XGO decompile at 000221cc",
+      "verified": {
+        "bytes": "000221cc+431",
+        "sha1": "9f3bb8b8d746",
         "scope": "body",
         "via": "decompile"
       }
@@ -3498,6 +3933,21 @@
       }
     },
     {
+      "address": "00026e08",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Inventory_CopyStream",
+      "description": "(stock, destination, source): the statements of ES1GO's Inventory_CopyStream (0002800c). The stock argument is not read.",
+      "source": "Herculan/docs/es1/formats/car-hercs-and-stock.md#the-weapon-stock; ES1XGO decompile at 00026e08",
+      "verified": {
+        "bytes": "00026e08+296",
+        "sha1": "befc3cce0d10",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00026fb0",
       "binary": "ES1XGO",
       "type": "function",
@@ -3518,7 +3968,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Inventory_FormatCounts",
-      "description": "(stock, lines) in stack order, its arguments removed by this function: ES1GO's Inventory_FormatCounts (00028242) for the expansion's stock: returns at once when the shell mode word Shell_Mode (0009e5a4) is 0; otherwise, for each line of the zero-ended array whose first character is '[', takes the weapon Arming_WeaponAtListPosition (00034278)(the line's index) and writes the first two characters 00049c88 formats with 00078235 from that weapon's stack count (the word at the pointer +4 + 6 x weapon, whatever the slots in use +0) over the line's characters 1 and 2; then Inventory_TraceSlots (00026fb0)(stock).",
+      "description": "(stock, lines) in stack order, its arguments removed by this function: ES1GO's Inventory_FormatCounts (00028242) for the expansion's stock: returns at once when the shell mode word Shell_Mode (0009e5a4) is 0; otherwise, for each line of the zero-ended array whose first character is '[', takes the weapon Arming_WeaponAtListPosition (00034278)(the line's index) and writes the first two characters sprintf (00049c88) formats with 00078235 from that weapon's stack count (the word at the pointer +4 + 6 x weapon, whatever the slots in use +0) over the line's characters 1 and 2; then Inventory_TraceSlots (00026fb0)(stock).",
       "source": "ES1XGO decompile at 00027054",
       "verified": {
         "bytes": "00027054+170",
@@ -3773,7 +4223,7 @@
       "type": "function",
       "confidence": "high",
       "name": "TransferHercsAlert_OnMessage",
-      "description": "(menu, message), its arguments removed by this function: screen 1350's handler, slot +8 of TransferHercsAlert's vtable 00079ab2. For a target +6 of 0x547 (1351, TRANSFER HERCS) Career_Transfer (00016c38)(the roster Career_Roster (0008dbe8), 0x501, whose low byte 1 keeps the HERCs), for 0x548 (1352, NEW HERCS) Career_Transfer(roster, 0); then in either case Career_StartMission (00017964)(roster, 0), 000292f4, the target 0x5d2 (1490), anm\\esiege3.anm formatted by 00049c88 into 0009e54c, the byte 00077c13 1 and BattleSet_PlayOpening (000290bc).",
+      "description": "(menu, message), its arguments removed by this function: screen 1350's handler, slot +8 of TransferHercsAlert's vtable 00079ab2. For a target +6 of 0x547 (1351, TRANSFER HERCS) Career_Transfer (00016c38)(the roster Career_Roster (0008dbe8), 0x501, whose low byte 1 keeps the HERCs), for 0x548 (1352, NEW HERCS) Career_Transfer(roster, 0); then in either case Career_StartMission (00017964)(roster, 0), 000292f4, the target 0x5d2 (1490), anm\\esiege3.anm formatted by sprintf (00049c88) into 0009e54c, the byte 00077c13 1 and BattleSet_PlayOpening (000290bc).",
       "source": "ES1XGO decompile at 000294b0",
       "verified": {
         "bytes": "000294b0+173",
@@ -3818,7 +4268,7 @@
       "type": "function",
       "confidence": "high",
       "name": "NewCareerAlert_OnMessage",
-      "description": "(menu, message), its arguments removed by this function (RET 8): ES1GO's NewCareerAlert_OnMessage (0002aeec) with a second case and the opening in place of the message-box kind. For a target +6 of 0x459: the byte Career_Roster (0008dbe8) becomes (the byte + 1) mod 4, and control 0x45e (DUIWindow_FindEnabledControlById (0001bd38)) gets the word of Career_DifficultyLines (00076a58) at it through its slot +0x24. For 100: control 103's text (slot +0x30), Career_New (00016f0c)(the roster Career_Roster (0008dbe8), text), Career_StartMission (00017964)(the roster, 0), Shell_PrepareMission's twin 000292f4, the target 0x5d2 (1490), anm\\esiege3.anm formatted by 00049c88 into 0009e54c, the byte 00077c13 = 1, then BattleSet_PlayOpening (000290bc) and no MessageBox_SetKind.",
+      "description": "(menu, message), its arguments removed by this function (RET 8): ES1GO's NewCareerAlert_OnMessage (0002aeec) with a second case and the opening in place of the message-box kind. For a target +6 of 0x459: the byte Career_Roster (0008dbe8) becomes (the byte + 1) mod 4, and control 0x45e (DUIWindow_FindEnabledControlById (0001bd38)) gets the word of Career_DifficultyLines (00076a58) at it through its slot +0x24. For 100: control 103's text (slot +0x30), Career_New (00016f0c)(the roster Career_Roster (0008dbe8), text), Career_StartMission (00017964)(the roster, 0), Shell_PrepareMission's twin 000292f4, the target 0x5d2 (1490), anm\\esiege3.anm formatted by sprintf (00049c88) into 0009e54c, the byte 00077c13 = 1, then BattleSet_PlayOpening (000290bc) and no MessageBox_SetKind.",
       "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion; ES1XGO disassembly at 00029d60",
       "verified": {
         "bytes": "00029d60+242",
@@ -4046,7 +4496,7 @@
       "type": "function",
       "confidence": "high",
       "name": "FabricationMenu_OnMessage",
-      "description": "(menu, message), its arguments removed by this function: slot +8 of the vtable 0007899a, screen 2000: ES1GO's FabricationMenu_OnMessage (000309d7) with HercResources_ChassisCount (00077ee8) in place of 8 and the text lines 0xe further on. Takes 00015330 (CareerRecord_Current's place), then looks the target up among the four ids of FabricationMenu_CaseTable (000789c0), two of the cases in bytes Ghidra left undefined (0002eb08 to 0002ec87): 2003 and 2004 step Fabrication_Chassis (00078274) down, below 0 to the count less 1, or up modulo the count, until Tech_IsAvailableMenuHandlersCopy (0002ec94)(record + 0xa8, chassis, 0) answers non-zero, make control 2001 inactive (+0x19 2) when Chassis_PriceTable (0007828c)[chassis] x 1000 is above Career_Salvage (00077c28), compared unsigned, and active (0) otherwise, and set hotspot 2005's pressed byte (DUIWindow_FindHotspotById (0001be0c), the window's +0x19f + 0x38 x index); 2001, when 00028e1c answers non-zero, calls 00028bec and 00045cd4(8, the dword 0009eaf0's +0x30 and +0x38, 1), sets 2001's text to line 0xdc through its slot +0x3c and 2003 and 2004 active, and otherwise calls Hangar_BuildIntoSelected (00028928)(Fabrication_Chassis), sets line 0xdb and 2003 and 2004 inactive, then sets the hotspot's byte; 1710 calls 00015358. es2_xref finds it only as that vtable slot.",
+      "description": "(menu, message), its arguments removed by this function: slot +8 of the vtable 0007899a, screen 2000: ES1GO's FabricationMenu_OnMessage (000309d7) with HercResources_ChassisCount (00077ee8) in place of 8 and the text lines 0xe further on. Takes 00015330 (CareerRecord_Current's place), then looks the target up among the four ids of FabricationMenu_CaseTable (000789c0), two of the cases in bytes Ghidra left undefined (0002eb08 to 0002ec87): 2003 and 2004 step Fabrication_Chassis (00078274) down, below 0 to the count less 1, or up modulo the count, until Tech_IsAvailableMenuHandlersCopy (0002ec94)(record + 0xa8, chassis, 0) answers non-zero, make control 2001 inactive (+0x19 2) when Chassis_PriceTable (0007828c)[chassis] x 1000 is above Career_Salvage (00077c28), compared unsigned, and active (0) otherwise, and set hotspot 2005's pressed byte (DUIWindow_FindHotspotById (0001be0c), the window's +0x19f + 0x38 x index); 2001, when 00028e1c answers non-zero, calls 00028bec and Screen_BlindsCopy (00045cd4)(8, the dword 0009eaf0's +0x30 and +0x38, 1), sets 2001's text to line 0xdc through its slot +0x3c and 2003 and 2004 active, and otherwise calls Hangar_BuildIntoSelected (00028928)(Fabrication_Chassis), sets line 0xdb and 2003 and 2004 inactive, then sets the hotspot's byte; 1710 calls 00015358. es2_xref finds it only as that vtable slot.",
       "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file; ES1XGO disassembly at 0002e934, capstone from 0002eb08",
       "verified": {
         "bytes": "0002e934+861",
@@ -4066,6 +4516,21 @@
       "verified": {
         "bytes": "0002ec94+73",
         "sha1": "f721069a6693",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0002ecf4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "MenuHandlers_StaticInit",
+      "description": "(): ES1GO's MenuHandlers_StaticInit (00030ee9) with 26 points for its 18, stored at Arming_PicturePoints (00093398): entries 0 to 13 the base game's, (0, 0) for 14 to 17, (19, 66), (21, 63), (17, 71), (17, 71) for 18 to 21, and the base game's 14 to 17 at 22 to 25.",
+      "source": "Herculan/docs/es1/shell/arming.md#the-expansions-arming; ES1XGO decompile at 0002ecf4",
+      "verified": {
+        "bytes": "0002ecf4+459",
+        "sha1": "7d724b88d9af",
         "scope": "body",
         "via": "decompile"
       }
@@ -4128,6 +4593,21 @@
         "sha1": "db0b6ef4d84a",
         "scope": "body",
         "via": "decompile"
+      }
+    },
+    {
+      "address": "00033e1c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "MTWindow_Draw",
+      "description": "(window): ES1GO's MTWindow_Draw (00036b4c), but on Shell_BackdropId (0007942a) 1000 the width the title and its plate are centered in is the first bitmap of +0x5a3's width +6 less 8, not the window's right - left.",
+      "source": "Herculan/docs/es1/shell/menu-controls.md#the-menu-windows-drawing--mtwindow_draw-00036b4c; ES1XGO decompile at 00033e1c, disassembly of the backdrop test",
+      "verified": {
+        "bytes": "00033e1c+978",
+        "sha1": "879b1ec41769",
+        "scope": "body",
+        "via": "both"
       }
     },
     {
@@ -4211,7 +4691,7 @@
       "type": "function",
       "confidence": "high",
       "name": "WaText_NumberLine",
-      "description": "(value, line) in stack order, its arguments removed by this function (RET 8): a new two-dword array (Mem_New (00003c04) of 8) whose first is 0001916b(0008d928, line), the expansion's eng\\watext.bin line's own buffer, into which 00049c88 prints value with %ld (00078dc6), and whose second is 0; the same statements as ES1GO's WaText_NumberLine (00037468) in different code.",
+      "description": "(value, line) in stack order, its arguments removed by this function (RET 8): a new two-dword array (Mem_New (00003c04) of 8) whose first is 0001916b(0008d928, line), the expansion's eng\\watext.bin line's own buffer, into which sprintf (00049c88) prints value with %ld (00078dc6), and whose second is 0; the same statements as ES1GO's WaText_NumberLine (00037468) in different code.",
       "source": "Herculan/docs/es1/shell/repair-and-build.md#repair--screen-1900; ES1XGO disassembly at 000345e0",
       "verified": {
         "bytes": "000345e0+59",
@@ -4346,7 +4826,7 @@
       "type": "function",
       "confidence": "high",
       "name": "DigitalDialog_ShowMessage",
-      "description": "(message), its argument removed by this function (RET 4): ES1GO's DigitalDialog_ShowMessage (00037edd) on the expansion's globals (records of 0x219 bytes, the current record 0008dbf3, the battle set g_BattleSet (00093210), the line word MessageBox_Line (0009e5aa), the dialog 0008d948), with these differences. Each file name is formatted as %s<name> with the folder eng\\, fre\\ or ger\\ (0007917e, 00079183, 00079188) by Shell_Language (00077c44), none for any other language. Kind 2's file is %sG%d_text.bin (0007918d) of the battle set word BattleSet_Selected (0009e5b8); its line is read from MessageBox_OpeningLines0 (00078fe8) (0x16 bytes a campaign) for battle set 0 and from MessageBox_OpeningLines1 (00079098) (0x2e) otherwise, at the line counter 00078fe6; its track is the campaign's word of MessageBox_OpeningTracks0 (00078fd0) for battle set 0 and of MessageBox_OpeningTracks1 (00078fe0) otherwise, with no 0xf added, compared with and stored into the track word 000795b0, setting the byte 00077c11. Callees: RenderContext_GetFullScreen's twin 000462a4, Ttm_SetDefaultContext's twin 00041a90, 00049c88, MessageBox_PickT1Line (00034da4), Ttm_SetMode (00041bd4), Mission_OutcomeGrade's twin 00033ae4, Math_RandomBelow (00035b38), Dialog_LoadFromFile's twin 00019580.",
+      "description": "(message), its argument removed by this function (RET 4): ES1GO's DigitalDialog_ShowMessage (00037edd) on the expansion's globals (records of 0x219 bytes, the current record 0008dbf3, the battle set g_BattleSet (00093210), the line word MessageBox_Line (0009e5aa), the dialog 0008d948), with these differences. Each file name is formatted as %s<name> with the folder eng\\, fre\\ or ger\\ (0007917e, 00079183, 00079188) by Shell_Language (00077c44), none for any other language. Kind 2's file is %sG%d_text.bin (0007918d) of the battle set word BattleSet_Selected (0009e5b8); its line is read from MessageBox_OpeningLines0 (00078fe8) (0x16 bytes a campaign) for battle set 0 and from MessageBox_OpeningLines1 (00079098) (0x2e) otherwise, at the line counter 00078fe6; its track is the campaign's word of MessageBox_OpeningTracks0 (00078fd0) for battle set 0 and of MessageBox_OpeningTracks1 (00078fe0) otherwise, with no 0xf added, compared with and stored into the track word 000795b0, setting the byte 00077c11. Callees: RenderContext_GetFullScreen's twin 000462a4, Ttm_SetDefaultContext's twin 00041a90, sprintf (00049c88), MessageBox_PickT1Line (00034da4), Ttm_SetMode (00041bd4), Mission_OutcomeGrade's twin 00033ae4, Math_RandomBelow (00035b38), Dialog_LoadFromFile's twin 00019580.",
       "source": "Herculan/docs/es1/shell/message-box.md#the-kinds; es2_naming.py diff ES1GO 00037edd ES1XGO 00035080",
       "verified": {
         "bytes": "00035080+1135",
@@ -4551,6 +5031,21 @@
       }
     },
     {
+      "address": "00037db8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Menu_Close",
+      "description": "(menu): ES1GO's Menu_Close (0003b138), but it puts the saved background back and adds the dirty box only while the byte 0007838f is set too, and sets that byte after.",
+      "source": "Herculan/docs/es1/shell/menus.md#closing-a-menu--menu_close-0003b138; ES1XGO decompile at 00037db8",
+      "verified": {
+        "bytes": "00037db8+461",
+        "sha1": "d88ac3476436",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00038458",
       "binary": "ES1XGO",
       "type": "function",
@@ -4656,12 +5151,27 @@
       }
     },
     {
+      "address": "0003d588",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "SoundManager_PrintMono",
+      "description": "(manager, count, first): ES1DBSIM's SoundManager_PrintMono (0004e858) in different code: the sound objects' table on the monochrome debug screen.",
+      "source": "Herculan/docs/es1/sound/sound-manager.md; ES1XGO decompile at 0003d588",
+      "verified": {
+        "bytes": "0003d588+844",
+        "sha1": "c3cd24bf6c4c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0003dd6c",
       "binary": "ES1XGO",
       "type": "function",
       "confidence": "high",
       "name": "SoundManager_LoadDrivers",
-      "description": "(manager, path): ES1GO's SoundManager_LoadDrivers (0004240a) over the expansion's globals (SoundManager_DriversLoaded 0009e9c6, the MIDI handles 0009e9ba and 0009e9be, the digital driver handle 0009e9c2, the error 0009e9ca, the defaults block 0007a124 to 0007a147, which holds the base's values), with these differences. The path goes to SoundManager_LoadBanks (0003e4d0)(manager, path) and to each of the three HMI start calls (0005ab0f twice, 0005bbe6) where the base passes its own string sos\\. A failure to open the [Music] device formats SoundManager::loadDrivers: driver x%04X port x%03X %s (0007a292) with the device 0007a144, the port 0007a140 and the error's text. With the device 0xa008 the melodic and drum banks (+0x13a, +0x146) are not loaded into it. Callees paired with the base's by call order, bodies unread: 00058095, 00055be8, 00051d71 (registering 0003d43c), 0005bd88, 00059df9, 00049c88, 0005ab7c, 0005bd72, 00058162, 0005cf95, 0005c15d, 0005cf72. es2_xref finds one call, from ShellSound_Init (00041490), whose path is sos\\ (0007a87b).",
+      "description": "(manager, path): ES1GO's SoundManager_LoadDrivers (0004240a) over the expansion's globals (SoundManager_DriversLoaded 0009e9c6, the MIDI handles 0009e9ba and 0009e9be, the digital driver handle 0009e9c2, the error 0009e9ca, the defaults block 0007a124 to 0007a147, which holds the base's values), with these differences. The path goes to SoundManager_LoadBanks (0003e4d0)(manager, path) and to each of the three HMI start calls (0005ab0f twice, 0005bbe6) where the base passes its own string sos\\. A failure to open the [Music] device formats SoundManager::loadDrivers: driver x%04X port x%03X %s (0007a292) with the device 0007a144, the port 0007a140 and the error's text. With the device 0xa008 the melodic and drum banks (+0x13a, +0x146) are not loaded into it. Callees paired with the base's by call order, bodies unread: 00058095, 00055be8, 00051d71 (registering 0003d43c), 0005bd88, 00059df9, sprintf (00049c88), 0005ab7c, 0005bd72, 00058162, 0005cf95, 0005c15d, 0005cf72. es2_xref finds one call, from ShellSound_Init (00041490), whose path is sos\\ (0007a87b).",
       "source": "Herculan/docs/es1/shell/sound.md#the-expansions-manager; ES1XGO decompile at 0003dd6c, diffed against ES1GO 0004240a",
       "verified": {
         "bytes": "0003dd6c+1125",
@@ -4938,6 +5448,36 @@
       }
     },
     {
+      "address": "000410f0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Shell_InitDevices",
+      "description": "(): ES1GO's Shell_InitDevices (00045d24), with Bios_SaveVideoMode (00001184) first and its two bytes copied to 00093716 and 00093717.",
+      "source": "Herculan/docs/es1/shell/startup.md#the-devices; ES1XGO decompile at 000410f0",
+      "verified": {
+        "bytes": "000410f0+552",
+        "sha1": "5f97aca517cf",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00041318",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Shell_ShutdownDevices",
+      "description": "(): ES1GO's Shell_ShutdownDevices (00046094), but it unloads the button sound with SoundObject_Unload(sound, 1) before destroying it, and with Shell_ExitCode 0 ends by copying 00093716 and 00093717 to 00074c90 and 00074c91 and calling Bios_RestoreVideoMode (000011a7).",
+      "source": "Herculan/docs/es1/shell/startup.md#the-shutdown; ES1XGO decompile at 00041318",
+      "verified": {
+        "bytes": "00041318+375",
+        "sha1": "6e3855a518ef",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00041490",
       "binary": "ES1XGO",
       "type": "function",
@@ -5043,6 +5583,15 @@
       }
     },
     {
+      "address": "0004316c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "TtmScript_RunPage",
+      "description": "(script, page): ES1GO's TtmScript_RunPage (00048218): the same 30 opcodes, in the table at 0007b7dc (targets at 0007b854), and the same four of the call offsets' table, at 0007b7bc.",
+      "source": "Herculan/docs/es1/formats/ttm-scripts.md#the-commands; ES1XGO decompile at 0004316c and disassembly of six cases, the other cases compared with the base game's by calls, offsets and constants"
+    },
+    {
       "address": "00044954",
       "binary": "ES1XGO",
       "type": "function",
@@ -5056,6 +5605,15 @@
         "scope": "body",
         "via": "decompile"
       }
+    },
+    {
+      "address": "00044a9c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "TtmScript_RunDrawCommand",
+      "description": "(script, string, seven arguments, opcode): ES1GO's TtmScript_RunDrawCommand (0004a213): the same 22 opcodes, in the table at 0007b914 (targets at 0007b96c).",
+      "source": "Herculan/docs/es1/formats/ttm-scripts.md#the-commands; ES1XGO disassembly of the 0xa601 case, the other cases compared with the base game's by calls, offsets and constants"
     },
     {
       "address": "00045a7c",
@@ -5085,6 +5643,51 @@
         "sha1": "3876dd2e0b4e",
         "scope": "body",
         "via": "both"
+      }
+    },
+    {
+      "address": "00045cd4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Screen_BlindsCopy",
+      "description": "(n, to, from, flag): the statements of ES1GO's Screen_BlindsCopy (0004bc0d). flag is not read.",
+      "source": "Herculan/docs/es1/shell/repair-and-build.md#the-hangars-selection; ES1XGO decompile at 00045cd4",
+      "verified": {
+        "bytes": "00045cd4+341",
+        "sha1": "5e3449138d13",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00045ea8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Screen_BlindsClear",
+      "description": "(n, color, flag): the statements of ES1GO's Screen_BlindsClear (0004c053).",
+      "source": "Herculan/docs/es1/shell/repair-and-build.md#the-hangars-selection; ES1XGO decompile at 00045ea8",
+      "verified": {
+        "bytes": "00045ea8+172",
+        "sha1": "f7593e57116b",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00045f54",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Display_CopyRectToPage",
+      "description": "(page, sourcePage, rect): the statements of ES1GO's Display_CopyRectToPage (0004c17c).",
+      "source": "Herculan/docs/es1/rendering/screen-pages.md#fixing-a-rect; ES1XGO decompile at 00045f54",
+      "verified": {
+        "bytes": "00045f54+296",
+        "sha1": "d4842ea3712d",
+        "scope": "body",
+        "via": "decompile"
       }
     },
     {
@@ -5277,6 +5880,111 @@
       }
     },
     {
+      "address": "00047e44",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "memset",
+      "description": "Symantec C++ runtime `memset`, from `strings.ASM`: Symantec C++ 6.1's library code for it matches here whole, relocated operands masked, and the search over the image finds it at this address only. The match covers 49 bytes from here. The code of ES1GO's memset (0004f3d0), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/compiler.md#identification",
+      "verified": {
+        "bytes": "00047e44+49",
+        "sha1": "f13bee353f01",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "00048074",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Mono_PrintScreen",
+      "description": "(printer): while the bytes 00093934 and 00093935 share a set bit, opens LPT<printer digit> and writes the monochrome screen's 2000 cells to it: before each character one 5-byte string, 0007bc7d for attribute 7 or 0007bc83 otherwise, a NUL printed as a space, the 2 bytes at 0007bc74 after every 80; each cell shows 0x0fdb while it is written and is put back with a NUL turned into a space. No reference found by es2_xref. ES1GO's Mono_PrintScreen (0004f95c), the same statements.",
+      "source": "es2_naming.py diff ES1GO 0004f95c ES1XGO 00048074",
+      "verified": {
+        "bytes": "00048074+306",
+        "sha1": "fa4836032d85",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "000481dc",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "read",
+      "description": "The runtime's read (handle, buffer, count), C convention: MOV AH,3Fh, falling into Dos_ReadWrite (000481de). The code of ES1GO's read (0004ed3c), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/compiler.md#identification",
+      "verified": {
+        "bytes": "000481dc+2",
+        "sha1": "83f2865ad296",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "000481de",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Dos_ReadWrite",
+      "description": "The body read and write share, C convention (handle, buffer, count), entered with the DOS function already in AH: INT 21h with the handle in EBX, the buffer in EDX and the count in ECX. Returns the count transferred; on carry stores the DOS error in errno (0007bc1b) and returns -1, in the error exit at 000481ee that open also jumps to. The copy of ES1DBSIM's Dos_ReadWrite (00074912). The code of ES1GO's Dos_ReadWrite (0004ed3e), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/compiler.md#identification",
+      "verified": {
+        "bytes": "000481de+34",
+        "sha1": "0593fdc6b283",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "00048200",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "write",
+      "description": "The runtime's write (handle, buffer, count), C convention: MOV AH,40h and a jump into Dos_ReadWrite (000481de). The code of ES1GO's write (0004ed60), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/compiler.md#identification",
+      "verified": {
+        "bytes": "00048200+4",
+        "sha1": "f44eeb69886c",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "00048213",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "open",
+      "description": "The runtime's open (path, flags, mode), C convention: the copy of ES1DBSIM's open (00074947), errno at errno (0007bc1b) and the error exit at 000481ee. The code of ES1GO's open (0004ed73), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/compiler.md#identification",
+      "verified": {
+        "bytes": "00048213+214",
+        "sha1": "1a0c8c4c2ac7",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "0004834e",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "close",
+      "description": "The runtime's close (handle), C convention: INT 21h AH=3Eh on the handle, then the shared exit at 0004837c. The copy of ES1DBSIM's close (00074a82). The code of ES1GO's close (0004eeae), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/compiler.md#identification",
+      "verified": {
+        "bytes": "0004834e+14",
+        "sha1": "2bc68c159738",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
       "address": "00048370",
       "binary": "ES1XGO",
       "type": "function",
@@ -5287,6 +5995,81 @@
       "verified": {
         "bytes": "00048370+30",
         "sha1": "dc3f2f274a23",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000484dc",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "RealMode_Malloc",
+      "description": "(size): allocates conventional memory as a real-mode segment:offset pointer, 0 for a size of 0 or when DOS has none. Walks the free list 0007bc8c, whose blocks start with {next, size}: a block of exactly the size is unlinked, one of at least size + 8 gives up its end; the pointer returned is 8 past the block's header. With none, takes size + 8 rounded up to 4096 from Dos_AllocParagraphs (0005f7b8), puts it at the list's end and starts over. The code of ES1PLAYFLIC's RealMode_Malloc (00006fc0), relocated operands aside.",
+      "source": "ES1XGO decompile at 000484dc",
+      "verified": {
+        "bytes": "000484dc+427",
+        "sha1": "53f16ef9af7d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00048687",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "RealMode_Advance",
+      "description": "(pointer, delta): adds delta to a real-mode pointer's offset and brings the offset back into 0..0xffff by moving 16 bytes at a time into the segment. The code of ES1PLAYFLIC's RealMode_Advance (0000716b), relocated operands aside.",
+      "source": "ES1XGO decompile at 00048687",
+      "verified": {
+        "bytes": "00048687+65",
+        "sha1": "86bbe2ce9ad6",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000486c8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "RealMode_ToPhysical",
+      "description": "(pointer): segment * 16 + offset of a real-mode segment:offset pointer. The code of ES1PLAYFLIC's RealMode_ToPhysical (000071ac), relocated operands aside.",
+      "source": "ES1XGO decompile at 000486c8",
+      "verified": {
+        "bytes": "000486c8+23",
+        "sha1": "050569f07036",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000486df",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "RealMode_Free",
+      "description": "(pointer): puts a block of RealMode_Malloc (000484dc) back at the free list's end, then joins every pair of free blocks where one ends at the other's start. No reference found by es2_xref. The code of ES1PLAYFLIC's RealMode_Free (000071c3), relocated operands aside.",
+      "source": "ES1XGO decompile at 000486df",
+      "verified": {
+        "bytes": "000486df+358",
+        "sha1": "adadc6a0ab9a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004885f",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "RealMode_ToLinear",
+      "description": "(pointer): the program's address of a real-mode segment:offset pointer: segment * 16 + offset plus the dword 00074b64. The code of ES1PLAYFLIC's RealMode_ToLinear (00007343), relocated operands aside.",
+      "source": "ES1XGO decompile at 0004885f",
+      "verified": {
+        "bytes": "0004885f+37",
+        "sha1": "b57c8a8d623d",
         "scope": "body",
         "via": "decompile"
       }
@@ -5322,6 +6105,66 @@
       }
     },
     {
+      "address": "00049c6d",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Printf_StoreChar",
+      "description": "(c, &cursor), C convention: the output routine vsprintf hands the formatter: stores c at *cursor, advances the cursor and returns c as an unsigned byte. printf.c's static helper between vprintf and sprintf; the library gives it no public name. The code of ES1DBSIM's Printf_StoreChar (0005f761), relocated operands aside. The code of ES1GO's Printf_StoreChar (0004e1c1), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/compiler.md#identification",
+      "verified": {
+        "bytes": "00049c6d+27",
+        "sha1": "9e4c2aa141ee",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "00049c88",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "sprintf",
+      "description": "Symantec C++ runtime `sprintf`, from `printf.c`: (buffer, format, ...), C convention: returns vsprintf(buffer, format, the address of the arguments after format). Symantec C++ 6.1's code for it is also fprintf's; the call to vsprintf (00049c9f) settles it. The code of ES1DBSIM's sprintf (0005f77c), relocated operands aside. The code of ES1GO's sprintf (0004e1dc), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/compiler.md#identification",
+      "verified": {
+        "bytes": "00049c88+23",
+        "sha1": "e7296922c645",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "00049c9f",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "vsprintf",
+      "description": "Symantec C++ runtime `vsprintf`, from `printf.c`: (buffer, format, args), C convention: formats through _pformat (00049cd6) with Printf_StoreChar and a cursor on buffer, then stores a NUL at buffer plus the formatter's result, or at buffer itself when the result is negative. The code of ES1DBSIM's vsprintf (0005f793), relocated operands aside. The code of ES1GO's vsprintf (0004e1f3), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/compiler.md#identification",
+      "verified": {
+        "bytes": "00049c9f+55",
+        "sha1": "7784acc74dfb",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "00049cd6",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "_pformat",
+      "description": "Symantec C++ runtime `_pformat`, from `printf.c`: (output, stream, format, args), C convention: the formatter vprintf, vfprintf and vsprintf share. The same statements as ES1DBSIM's _pformat (0005f7ca) in different code. The code of ES1GO's _pformat (0004e22a), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/compiler.md#identification",
+      "verified": {
+        "bytes": "00049cd6+2373",
+        "sha1": "5bf68e1ad819",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
       "address": "0004ad7c",
       "binary": "ES1XGO",
       "type": "function",
@@ -5332,6 +6175,96 @@
       "verified": {
         "bytes": "0004ad7c+105",
         "sha1": "e6a771316f18",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004b594",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLPalette_Dtor",
+      "description": "(palette, flags): ES1GO's GLPalette_Dtor (0005a824): frees the colours +8 while the count +4 is not 0, and while the ramp count +0xc is not 0 each ramp record's table and the records +0x10; frees the palette when bit 0 of flags is set.",
+      "source": "Herculan/docs/es1/rendering/polygon-shading.md#the-colour-ramps; ES1XGO decompile at 0004b594",
+      "verified": {
+        "bytes": "0004b594+159",
+        "sha1": "595a6cd3408f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004b658",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Palette_UploadWhole",
+      "description": "(palette): the statements of ES1GO's Palette_UploadWhole (0005a8e8), through the routine at 0007e6c0 and 00051b5c.",
+      "source": "Herculan/docs/es1/rendering/polygon-shading.md#the-colour-ramps; ES1XGO decompile at 0004b658",
+      "verified": {
+        "bytes": "0004b658+102",
+        "sha1": "fe09ccf97fbc",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004b784",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Raster_BlitDispatch",
+      "description": "(header, point, flags) in stack order: draws a bitmap at point on the canvas 0007c4f8, the point moved by the canvas's +0x20c/+0x210 less +0x21c/+0x220 when its +0x208 is 1. A bitmap of type 1 (low four bits of header byte +5) goes to Bitmap_BlitTransparent (000600fc); otherwise, by the canvas's +0x204: 0 the driver blit at 0007e6fc(header, point, 0, flags), 1, or 2 with a positive canvas +0, the driver's clipped blit at 0007e6fc(header, point, canvas + 0x20c, flags). The code of ES1DBSIM's Raster_BlitDispatch (0006a8e0), relocated operands aside.",
+      "source": "ES1XGO decompile at 0004b784",
+      "verified": {
+        "bytes": "0004b784+246",
+        "sha1": "9b4ffeb3fdde",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "0004b914",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Bitmap_GrabClipDispatch",
+      "description": "(header, point, flags), C convention: reads the screen into a bitmap. Clears the low four bits of the header's flags byte +5; sets its format byte +4 to 8 when the display depth 0007c546 is 8 or 4 and the byte differs from it; zeroes its pixels (+0xa, size +6) with memset; moves the point by the clip block's (the one 0007c4f8 points at) +0x20c/+0x210 less +0x21c/+0x220 when its +0x208 is 1; and by its clip mode +0x204 calls the driver routine at 0007e6f8, slot 27, with (header, point, clip, flags): clip 0 for mode 0, the block's rect +0x20c for mode 1, and for mode 2 once for each entry of the block's list (count +0) whose region type is 0, with that region's rect. ES2's Bitmap_GrabClipDispatch (DBSIM 00488868), the same statements. es2_xref finds three calls, from 00013a04, 00014ed7 and 0004c6e8. The code of ES1DBSIM's Bitmap_GrabClipDispatch (0006aa70), relocated operands aside.",
+      "source": "ES1XGO decompile at 0004b914",
+      "verified": {
+        "bytes": "0004b914+315",
+        "sha1": "fbdfe4cd96b6",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
+      "address": "0004bbdc",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLFont_WriteToStream",
+      "description": "(font, unused, stream), callee-cleaned, slot +0x14 of the vtables 0007e7da and 00075406 (the first through the padding entry 0004bbd9): writes through the stream's write slot +0x18 what GLFont_ReadFromStream (0004bdc8) reads, in its order: the eleven words +4 to +0x18 and the pool length +0x1a, the word +0x18 x 16 bytes from +0x1e, the pool +0x22, the glyph count +4 x 4 bytes from +0x26, the glyph count's bytes from +0x2a when the word +0xc is -1, and the word +6 x 2 bytes from +0x2e when the word +8 is -1. The code of ES1GO's GLFont_WriteToStream (0006678c), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dfn-hfn-dci.md#fonts",
+      "verified": {
+        "bytes": "0004bbdc+492",
+        "sha1": "13c866fa8309",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0004bdc8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLFont_ReadFromStream",
+      "description": "(font, unused, stream), callee-cleaned, slot +0x10 of the vtables 0007e7da and 00075406: reads eleven int16 into +4 to +0x18 and the int32 pool length into +0x1a through the stream's read slot +0x1c; then each array from Arena_Alloc (00002d60) on 0009d956, or 0 when its count is 0: the word +0x18 x 16 bytes into a block of the word +0x18 x 4 at +0x1e, the pool at +0x22, the glyph count +4 x 4 bytes of offsets at +0x26; when the word +0xc is -1, the glyph count's width bytes at +0x2a, else 0; when the word +8 is -1, the word +6 x 2 bytes at +0x2e, else 0. ES2's GLFont_ReadFromStream reads the same fields in the same order. The code of ES1GO's GLFont_ReadFromStream (00066978), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/dfn-hfn-dci.md#fonts",
+      "verified": {
+        "bytes": "0004bdc8+629",
+        "sha1": "f1ac5d3ea4c2",
         "scope": "body",
         "via": "decompile"
       }
@@ -5349,6 +6282,21 @@
         "sha1": "8cde6de1a178",
         "scope": "body",
         "via": "decompile"
+      }
+    },
+    {
+      "address": "0004d578",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "GLCursor_Dtor",
+      "description": "(cursor, flags) in stack order, callee-cleaned: slot +0x1c of the GLCursor vtable 0007efea, entered through the padding at 0004d576. Returns for a null cursor; stores the vtable 0007efea, destroys a non-null bitmap +4 through its slot +0x1c with 3, stores the base vtable 0007efc2, and frees the cursor when flags bit 0 is set. The code of ES1DBSIM's GLCursor_Dtor (0006b3cc), relocated operands aside. The code of ES1GO's GLCursor_Dtor (000514e4), relocated operands aside.",
+      "source": "ES1XGO decompile at 0004d578",
+      "verified": {
+        "bytes": "0004d578+69",
+        "sha1": "2d76516fa66a",
+        "scope": "body",
+        "via": "both"
       }
     },
     {
@@ -5572,6 +6520,36 @@
       "verified": {
         "bytes": "0005dcb1+34",
         "sha1": "e8fb1b5c8ed2",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0005f7b8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Dos_AllocParagraphs",
+      "description": "(paragraphs): DOS's allocate memory, INT 21h AH=48h with BX the count; returns the segment, or 0 on carry. The code of ES1PLAYFLIC's Dos_AllocParagraphs (0000d1f0), relocated operands aside.",
+      "source": "ES1XGO decompile at 0005f7b8",
+      "verified": {
+        "bytes": "0005f7b8+32",
+        "sha1": "09c5f51b249a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000600fc",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Bitmap_BlitTransparent",
+      "description": "(bitmap, point, flags), callee-cleaned: the draw of a type-1 bitmap for Raster_BlitDispatch (0004b784), its int16 rows +0 and columns +2 and its data +0xa, a 16-byte colour table followed by a code stream. Returns when the bitmap misses the clip block's (0007c4f8) rect +0x20c to +0x218; flags bit 0 draws it upside down (rows from the bottom up) and bit 1 mirrored (columns from the right). Codes: bit 7 set is a run of code & 0x3f pixels, cut to the rect's columns and drawn only while its row is within the rect's rows: with bit 6 clear one colour, the colour-table entry the following byte names, through slot 24 (0007e6ec) or, in clip mode +0x204 2, slot 25 (0007e6f0); with bit 6 set (count + 1) / 2 bytes of 4-bit colour-table indices, high nibble first, through slot 22 (0007e6e4) or 23 (0007e6e8). 0x40 ends the bitmap; 0x41 to 0x7f skip that many transparent pixels; 0x01 to 0x3f end a row, taking x back by the code, or by 64 times the following byte plus the code when that byte is 0x01 to 0x3f. Saves the pen's +4 (+0x224) and puts it back. The code of ES1DBSIM's Bitmap_BlitTransparent (0007d66c), relocated operands aside.",
+      "source": "ES1XGO decompile at 000600fc",
+      "verified": {
+        "bytes": "000600fc+1529",
+        "sha1": "1b32b7367ff8",
         "scope": "body",
         "via": "decompile"
       }
@@ -6187,6 +7165,15 @@
       "name": "g_BattleSet",
       "description": "ES1GO's g_BattleSet (000a02cc), the loaded battle set.",
       "source": "ES1XGO image at 00093210, operands paired with ES1GO's twins"
+    },
+    {
+      "address": "00093398",
+      "binary": "ES1XGO",
+      "type": "data",
+      "confidence": "high",
+      "name": "Arming_PicturePoints",
+      "description": "26 int32 (x, y) points, filled by MenuHandlers_StaticInit (0002ecf4): where ARMING draws a weapon's still picture (index 0-21) or a missile type's (22 + type) while memory is low. ES1GO's Arming_PicturePoints (000a04dc) has 18.",
+      "source": "Herculan/docs/es1/shell/arming.md#the-expansions-arming; ES1XGO decompile at 0002ecf4"
     },
     {
       "address": "00093468",

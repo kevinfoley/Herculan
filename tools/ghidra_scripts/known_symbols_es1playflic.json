@@ -68,6 +68,21 @@
       }
     },
     {
+      "address": "00000690",
+      "binary": "ES1PLAYFLIC",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flic_FillBuffer",
+      "description": "(flic): with the read-ahead buffer +0x94 (size +0, data +4, read position +0xc, write position +0x10, end +0x14, bytes read +0x18, chunk +0x1c), returns 6 once +0x18 is within 0x80 of the size; otherwise reads into the free space, at most the chunk +0x1c and one byte short of the free space when that is less, in two parts when it wraps at the end, from the file +0x80, moves the write position and adds to +0x18. Returns 4 for a whole chunk, 5 for less, 3 when there is no room.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md",
+      "verified": {
+        "bytes": "00000690+304",
+        "sha1": "abf3e988162e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00000acc",
       "binary": "ES1PLAYFLIC",
       "type": "function",
@@ -198,6 +213,81 @@
       "verified": {
         "bytes": "000018f0+15",
         "sha1": "37681eabfd82",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00001900",
+      "binary": "ES1PLAYFLIC",
+      "type": "function",
+      "confidence": "high",
+      "name": "Screen_PutPixel",
+      "description": "(color, y, x, screen): writes one pixel of the screen {pixels +0, width +4, height +8} at (x, y), and nothing outside it.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md",
+      "verified": {
+        "bytes": "00001900+61",
+        "sha1": "f1b32759ab51",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00001940",
+      "binary": "ES1PLAYFLIC",
+      "type": "function",
+      "confidence": "high",
+      "name": "Screen_ClipRun",
+      "description": "(&count, &y, &x, screen): clips a run of count pixels from (x, y) to the screen {pixels +0, width +4, height +8}: 0 for a row off it, a run ending at a negative x or starting past the right edge; otherwise takes the pixels left of 0 off the count and sets x to 0, takes those past the width off the count, and returns 1 for a count of 0 or more.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md",
+      "verified": {
+        "bytes": "00001940+144",
+        "sha1": "5da267cb6cfb",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000019d0",
+      "binary": "ES1PLAYFLIC",
+      "type": "function",
+      "confidence": "high",
+      "name": "Screen_CopyRun",
+      "description": "(count, source, y, x, screen): copies count bytes to the screen at (x, y), clipped by Screen_ClipRun (00001940), the source moved on by the pixels cut at the left.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md",
+      "verified": {
+        "bytes": "000019d0+97",
+        "sha1": "e8dbde91aca8",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00001a34",
+      "binary": "ES1PLAYFLIC",
+      "type": "function",
+      "confidence": "high",
+      "name": "Screen_FillRun",
+      "description": "(count, color, y, x, screen): fills count pixels at (x, y) with one color, clipped by Screen_ClipRun (00001940).",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md",
+      "verified": {
+        "bytes": "00001a34+77",
+        "sha1": "1bdcedb2072e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00001a84",
+      "binary": "ES1PLAYFLIC",
+      "type": "function",
+      "confidence": "high",
+      "name": "Screen_FillWordRun",
+      "description": "(words, word, y, x, screen): fills words * 2 pixels at (x, y) with a two-pixel word, clipped by Screen_ClipRun (00001940); an odd clipped count ends on the word's low byte.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md",
+      "verified": {
+        "bytes": "00001a84+105",
+        "sha1": "2faf7b0b75de",
         "scope": "body",
         "via": "decompile"
       }
@@ -383,6 +473,21 @@
       }
     },
     {
+      "address": "00002b64",
+      "binary": "ES1PLAYFLIC",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flic_DecodePreload",
+      "description": "(screen, flic, data): chunk type 0x17's handler: reads ahead with Flic_FillBuffer (00000690) by the dword operation +0: 0xa until the buffer has no room (3) or the file is read (6); 0xb until the chunk sizes read come to the dword +4, and 0xc for as many chunks as the dword +4, both ending at an answer other than 4, a whole chunk. An amount of 0 or less, or another operation, reads nothing.",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md",
+      "verified": {
+        "bytes": "00002b64+182",
+        "sha1": "a7525b9be674",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00002c1c",
       "binary": "ES1PLAYFLIC",
       "type": "function",
@@ -443,16 +548,76 @@
       }
     },
     {
+      "address": "00002d38",
+      "binary": "ES1PLAYFLIC",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flic_DecodeByteRun",
+      "description": "(screen, flic, data): chunk type 0xf, BYTE_RUN: for each of the header's rows from the origin (+0x8c, +0x90), passes over the row's packet-count byte and reads packets until the row's width is filled: a negative count byte copies that many bytes with Screen_CopyRun (000019d0), a positive one repeats the next byte with Screen_FillRun (00001a34).",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md",
+      "verified": {
+        "bytes": "00002d38+185",
+        "sha1": "36d126240adc",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00002df4",
+      "binary": "ES1PLAYFLIC",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flic_DecodeDeltaFli",
+      "description": "(screen, flic, data): chunk type 0xc, DELTA_FLI: a first line and a line count (int16), then for each line a packet-count byte and its packets: a byte of pixels to skip and a signed count, positive for that many bytes copied with Screen_CopyRun (000019d0), negative for the next byte repeated with Screen_FillRun (00001a34).",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md",
+      "verified": {
+        "bytes": "00002df4+215",
+        "sha1": "715d487c791f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00002ecc",
+      "binary": "ES1PLAYFLIC",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flic_DecodeDeltaFlc",
+      "description": "(screen, flic, data): chunk type 7, DELTA_FLC: an int16 line count, then for each line its words: one with bits 15 and 14 set moves down by its negation in lines, one with bit 15 alone is DELTA_FLC's last pixel of an odd width, for which it calls Screen_PutPixel (00001900) with (y, x, low byte), so with the row as the color, the column as the row and the color as the column, and is followed by the packet count, and any other is the packet count. A packet is a byte of pixels to skip and a signed count of words, positive for that many copied with Screen_CopyRun (000019d0), negative for the next word repeated with Screen_FillWordRun (00001a84).",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md",
+      "verified": {
+        "bytes": "00002ecc+300",
+        "sha1": "887e577cdc10",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00002ff8",
       "binary": "ES1PLAYFLIC",
       "type": "function",
       "confidence": "high",
       "name": "Flic_DecodeBlack",
-      "description": "(screen, flic): chunk type 0xd, BLACK: for each of the header's rows from the origin (+0x8c, +0x90), width / 2 words of 0 with 00001a84 and, for an odd width, the last pixel 0 with 00001900.",
+      "description": "(screen, flic): chunk type 0xd, BLACK: for each of the header's rows from the origin (+0x8c, +0x90), width / 2 words of 0 with Screen_FillWordRun (00001a84) and, for an odd width, the last pixel 0 with Screen_PutPixel (00001900).",
       "source": "Herculan/docs/es1/formats/dfl-flic.md#the-frames; ES1PLAYFLIC decompile at 00002ff8",
       "verified": {
         "bytes": "00002ff8+154",
         "sha1": "d2225080c247",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00003094",
+      "binary": "ES1PLAYFLIC",
+      "type": "function",
+      "confidence": "high",
+      "name": "Flic_DecodeCopy",
+      "description": "(screen, flic, data): chunk type 0x10, FLI_COPY: copies the header's height rows of its width in bytes to the origin (+0x8c, +0x90) with Screen_CopyRun (000019d0).",
+      "source": "Herculan/docs/es1/formats/dfl-flic.md",
+      "verified": {
+        "bytes": "00003094+92",
+        "sha1": "5e0760ee26a4",
         "scope": "body",
         "via": "decompile"
       }
@@ -493,7 +658,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Flic_DecodeFrame",
-      "description": "(screen, frame, flic): walks the frame chunk's subchunks, as many as its +6 word, the first at +0x10, each advanced by its own +0 dword size, and dispatches each by its +4 type word on (screen, flic, the subchunk's data at +6): 4 Flic_DecodeColor256, 7 FUN_00002ecc, 0xb Flic_DecodeColor64, 0xc FUN_00002df4, 0xd Flic_DecodeBlack, 0xf FUN_00002d38, 0x10 FUN_00003094, 0x14 Flic_DecodeChunk14 (00002c1c), 0x15 Flic_DecodeSound (on screen + 0x1a5 rather than the screen), 0x16 Flic_DecodeFade, 0x17 FUN_00002b64, 0x18 Flic_DecodeSync (on 0002566c rather than the flic); any other type is passed over. Returns 0.",
+      "description": "(screen, frame, flic): walks the frame chunk's subchunks, as many as its +6 word, the first at +0x10, each advanced by its own +0 dword size, and dispatches each by its +4 type word on (screen, flic, the subchunk's data at +6): 4 Flic_DecodeColor256, 7 Flic_DecodeDeltaFlc, 0xb Flic_DecodeColor64, 0xc Flic_DecodeDeltaFli, 0xd Flic_DecodeBlack, 0xf Flic_DecodeByteRun, 0x10 Flic_DecodeCopy, 0x14 Flic_DecodeChunk14 (00002c1c), 0x15 Flic_DecodeSound (on screen + 0x1a5 rather than the screen), 0x16 Flic_DecodeFade, 0x17 Flic_DecodePreload, 0x18 Flic_DecodeSync (on 0002566c rather than the flic); any other type is passed over. Returns 0.",
       "source": "Herculan/docs/es1/formats/dfl-flic.md#the-frames; ES1PLAYFLIC decompile at 000031d0",
       "verified": {
         "bytes": "000031d0+375",
@@ -508,7 +673,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Flic_NextFrame",
-      "description": "(screen, flic): reads the next chunk with FUN_000007c0(local, flic); with none returns -4. A chunk of type 0xf1fa whose +0 size is not 4 goes to Flic_DecodeFrame (000031d0)(screen, chunk, flic), whose answer it returns; a frame of size 4 returns EBX as it stood; any other type returns -4. Calls FUN_00000690(flic) before returning on every path but the first.",
+      "description": "(screen, flic): reads the next chunk with FUN_000007c0(local, flic); with none returns -4. A chunk of type 0xf1fa whose +0 size is not 4 goes to Flic_DecodeFrame (000031d0)(screen, chunk, flic), whose answer it returns; a frame of size 4 returns EBX as it stood; any other type returns -4. Calls Flic_FillBuffer(flic) before returning on every path but the first.",
       "source": "Herculan/docs/es1/formats/dfl-flic.md#the-frames; ES1PLAYFLIC decompile at 00003348",
       "verified": {
         "bytes": "00003348+93",
@@ -743,6 +908,81 @@
       }
     },
     {
+      "address": "00006fc0",
+      "binary": "ES1PLAYFLIC",
+      "type": "function",
+      "confidence": "high",
+      "name": "RealMode_Malloc",
+      "description": "(size): allocates conventional memory as a real-mode segment:offset pointer, 0 for a size of 0 or when DOS has none. Walks the free list 000172a4, whose blocks start with {next, size}: a block of exactly the size is unlinked, one of at least size + 8 gives up its end; the pointer returned is 8 past the block's header. With none, takes size + 8 rounded up to 4096 from Dos_AllocParagraphs (0000d1f0), puts it at the list's end and starts over.",
+      "source": "ES1PLAYFLIC decompile at 00006fc0",
+      "verified": {
+        "bytes": "00006fc0+427",
+        "sha1": "6e734d1937f6",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000716b",
+      "binary": "ES1PLAYFLIC",
+      "type": "function",
+      "confidence": "high",
+      "name": "RealMode_Advance",
+      "description": "(pointer, delta): adds delta to a real-mode pointer's offset and brings the offset back into 0..0xffff by moving 16 bytes at a time into the segment.",
+      "source": "ES1PLAYFLIC decompile at 0000716b",
+      "verified": {
+        "bytes": "0000716b+65",
+        "sha1": "86bbe2ce9ad6",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000071ac",
+      "binary": "ES1PLAYFLIC",
+      "type": "function",
+      "confidence": "high",
+      "name": "RealMode_ToPhysical",
+      "description": "(pointer): segment * 16 + offset of a real-mode segment:offset pointer.",
+      "source": "ES1PLAYFLIC decompile at 000071ac",
+      "verified": {
+        "bytes": "000071ac+23",
+        "sha1": "050569f07036",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000071c3",
+      "binary": "ES1PLAYFLIC",
+      "type": "function",
+      "confidence": "high",
+      "name": "RealMode_Free",
+      "description": "(pointer): puts a block of RealMode_Malloc (00006fc0) back at the free list's end, then joins every pair of free blocks where one ends at the other's start. No reference found by es2_xref.",
+      "source": "ES1PLAYFLIC decompile at 000071c3",
+      "verified": {
+        "bytes": "000071c3+358",
+        "sha1": "a3f8e7d7242d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00007343",
+      "binary": "ES1PLAYFLIC",
+      "type": "function",
+      "confidence": "high",
+      "name": "RealMode_ToLinear",
+      "description": "(pointer): the program's address of a real-mode segment:offset pointer: segment * 16 + offset plus the dword 00015578.",
+      "source": "ES1PLAYFLIC decompile at 00007343",
+      "verified": {
+        "bytes": "00007343+37",
+        "sha1": "24291569b647",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0000860c",
       "binary": "ES1PLAYFLIC",
       "type": "function",
@@ -897,6 +1137,21 @@
       "verified": {
         "bytes": "0000c3f8+156",
         "sha1": "a97f196ea685",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0000d1f0",
+      "binary": "ES1PLAYFLIC",
+      "type": "function",
+      "confidence": "high",
+      "name": "Dos_AllocParagraphs",
+      "description": "(paragraphs): DOS's allocate memory, INT 21h AH=48h with BX the count; returns the segment, or 0 on carry.",
+      "source": "ES1PLAYFLIC decompile at 0000d1f0",
+      "verified": {
+        "bytes": "0000d1f0+32",
+        "sha1": "09c5f51b249a",
         "scope": "body",
         "via": "decompile"
       }
