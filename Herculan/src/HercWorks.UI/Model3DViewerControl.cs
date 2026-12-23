@@ -269,7 +269,7 @@ public sealed class Model3DViewerControl : Control {
 	/// edge-function rasterizer, testing every candidate pixel's interpolated 1/w against the
 	/// buffer instead of relying on a whole-triangle draw order.
 	/// </summary>
-	private static void RasterizeTriangle(DtsTriangle tri, Vector3 eye, Matrix4x4 view, Matrix4x4 proj, Vector3 lightDir,
+	private static void RasterizeTriangle(in DtsTriangle tri, Vector3 eye, Matrix4x4 view, Matrix4x4 proj, Vector3 lightDir,
 			float near, int[] pixels, float[] depthBuffer, int width, int height) {
 		bool facingEye = Vector3.Dot(tri.FaceNormal, eye - tri.FacingPoint) >= 0f;
 		DtsFace face = facingEye ? tri.Front : tri.Back;
@@ -393,7 +393,7 @@ public sealed class Model3DViewerControl : Control {
 	/// through a face in front of it. The original's second pass is the same edge loop over the
 	/// filled polygon.
 	/// </summary>
-	private static void RasterizeLine(DtsLine line, Vector3 eye, Matrix4x4 view, Matrix4x4 proj, float near,
+	private static void RasterizeLine(in DtsLine line, Vector3 eye, Matrix4x4 view, Matrix4x4 proj, float near,
 			int[] pixels, float[] depthBuffer, int width, int height) {
 		bool facingEye = Vector3.Dot(line.FaceNormal, eye - line.A) >= 0f;
 		if ((facingEye ? line.Front : line.Back) is not { } color) {

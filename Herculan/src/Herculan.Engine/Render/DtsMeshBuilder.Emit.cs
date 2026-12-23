@@ -219,7 +219,7 @@ public static partial class DtsMeshBuilder {
 		var layers = PaintLayers.Assign(kept.Where(triangle => !triangle.Ground).Select(triangle =>
 			new PaintLayers.Face(triangle.PolyId, triangle.Leaf, triangle.TransformId, triangle.Gate,
 				triangle.Side, triangle.Dependency,
-				triangle.FaceNormal ?? Vector3.Cross(triangle.C - triangle.A, triangle.B - triangle.A),
+				triangle.Face.Normal ?? Vector3.Cross(triangle.C - triangle.A, triangle.B - triangle.A),
 				triangle.A, triangle.B, triangle.C)));
 		BspLeaf? whole = layers.Layered(null) ? new BspLeaf(BspTree.Whole(), 0) : null;
 
@@ -319,7 +319,7 @@ public static partial class DtsMeshBuilder {
 		// A flat poly is insensitive to the choice — its corner normal is this same vector, so the
 		// sign cancels — which is why the mistake was invisible until Gouraud shading went in.
 		Vector3 winding = Vector3.Cross(c - a, b - a);
-		Vector3 normal = triangle.FaceNormal
+		Vector3 normal = triangle.Face.Normal
 			?? (winding.LengthSquared() > 1e-12f ? Vector3.Normalize(winding) : Vector3.UnitY);
 
 		// A Gouraud poly carries the shape's own normal per corner, and interpolating between them is
@@ -423,7 +423,7 @@ public static partial class DtsMeshBuilder {
 				(int)MathF.Round(centroid.X * 40f), (int)MathF.Round(centroid.Y * 40f), (int)MathF.Round(centroid.Z * 40f),
 				(int)MathF.Round(MathF.Abs(normal.X) * 100f), (int)MathF.Round(MathF.Abs(normal.Y) * 100f),
 				(int)MathF.Round(MathF.Abs(normal.Z) * 100f)),
-				Vector3.Dot(triangle.FaceNormal ?? -normal, axis) >= 0f ? 1 : -1);
+				Vector3.Dot(triangle.Face.Normal ?? -normal, axis) >= 0f ? 1 : -1);
 
 			foreach (int side in SidesOf(triangle.Side)) {
 				var key = (keys[i].Surface, triangle.Gate, leavesApart ? triangle.Leaf : null,

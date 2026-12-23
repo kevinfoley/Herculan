@@ -259,18 +259,14 @@ public static partial class DtsMeshBuilder {
 		/// <summary>
 		/// The shape's own per-corner normals, for a <see cref="TSGouraudPoly"/> — see
 		/// <see cref="ResolveVertexNormals"/>. Null for every other poly, whose three corners share
-		/// <see cref="FaceNormal"/>.
+		/// <see cref="Face"/>'s normal.
 		/// </summary>
 		public (Vector3 A, Vector3 B, Vector3 C)? VertexNormals { get; }
 
 		/// <summary>
-		/// The source poly's own stored normal — see <see cref="ResolveFaceNormal"/>. Null when the
-		/// poly's normal index does not resolve, and <see cref="EmitTriangle"/> falls back to the
-		/// winding.
+		/// The source poly's stored normal and centre. When the normal is null,
+		/// <see cref="EmitTriangle"/> falls back to the winding.
 		/// </summary>
-		public Vector3? FaceNormal { get; }
-
-		/// <summary>The face's front/back decision point, both spaces — see <see cref="MeshVertex.FaceCenter"/>.</summary>
 		public PolyFace Face { get; }
 
 		/// <summary>Which side of the poly this copy draws — see <see cref="MeshVertex.Side"/>.</summary>
@@ -297,7 +293,6 @@ public static partial class DtsMeshBuilder {
 				Vector2 uvA = default, Vector2 uvB = default, Vector2 uvC = default,
 				bool unlit = false, int shadeRamp = -1,
 				(Vector3 A, Vector3 B, Vector3 C)? vertexNormals = null,
-				Vector3? faceNormal = null,
 				(float A, float B, float C) uvWeights = default,
 				int solidPaletteIndex = -1) {
 			Face = face;
@@ -307,7 +302,6 @@ public static partial class DtsMeshBuilder {
 			ShadeRamp = shadeRamp;
 			SolidPaletteIndex = solidPaletteIndex;
 			VertexNormals = vertexNormals;
-			FaceNormal = faceNormal;
 			PolyId = polyId;
 			A = a;
 			B = b;

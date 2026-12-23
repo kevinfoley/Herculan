@@ -204,7 +204,7 @@ public sealed class ObjectDrawTable {
 	/// <param name="region">This view's visible region.</param>
 	/// <param name="reachesView">Tests whether a shape's sphere reaches into the view; null is retail.</param>
 	public void File(HeightGrid grid, TerrainVisibleRegion region, Vec3i viewer, TerrainPaintOrder order,
-			ViewSphereTest? reachesView = null) {
+			in ViewSphereTest? reachesView = null) {
 		_grid = grid;
 		_region = region;
 		_viewer = viewer;

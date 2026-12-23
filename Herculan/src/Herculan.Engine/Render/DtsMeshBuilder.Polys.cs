@@ -434,7 +434,6 @@ public static partial class DtsMeshBuilder {
 					UvAt(frame, frameCorner[0]) * weights.Item1,
 					UvAt(frame, frameCorner[i + 1]) * weights.Item2,
 					UvAt(frame, frameCorner[i + 2]) * weights.Item3,
-					faceNormal: face.Normal,
 					uvWeights: quadWeights == null ? default : weights) {
 					Leaf = sink.Leaf, Ground = ground, Dependency = borrowed?.Gate ?? FacingGate.None, Walk = walk
 				});
@@ -451,7 +450,6 @@ public static partial class DtsMeshBuilder {
 					localFirst, localPoints[i1], localPoints[i2], group.Transform, sink.Gate,
 					face, side, look.LitAsBack,
 					unlit: solid.HasValue, shadeRamp: look.ShadeRamp, vertexNormals: corners,
-					faceNormal: face.Normal,
 					solidPaletteIndex: solid?.FillIndex ?? -1) {
 					Leaf = sink.Leaf, Ground = ground, Dependency = borrowed?.Gate ?? FacingGate.None
 				});
