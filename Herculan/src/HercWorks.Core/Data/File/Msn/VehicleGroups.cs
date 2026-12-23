@@ -94,18 +94,37 @@ public static class VehicleGroups {
 	}
 
 	/// <summary>
+	/// The record edits of a new convoy of one vehicle the document already holds, as <see cref="Create"/> makes one, inside the
+	/// caller's <see cref="MissionDocument.Change"/>. Answers the group's row-16 GUID.
+	/// </summary>
+	/// <param name="document">The mission document.</param>
+	/// <param name="vehicle">The vehicle's row-14 GUID.</param>
+	/// <param name="side">The side: 0 human, 1 Cybrid.</param>
+	/// <param name="x">The waypoint's X.</param>
+	/// <param name="y">The waypoint's Y.</param>
+	internal static short AppendConvoy(MissionDocument document, short vehicle, short side, int x, int y) =>
+		NewGroups.AppendOnRoute(document, vehicle, BaseRoster, side, (x, y, 0), Travel, -1, -1, PaintsGround);
+
+	/// <summary>
 	/// Whether a row-16 group is a convoy: a structure group whose base's first member a record carries
 	/// is, in its own base, of a type the predicate answers true for.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="group">The group's GUID.</param>
 	/// <param name="isGroundVehicle">Whether a type is a ground vehicle's.</param>
-	public static bool IsConvoy(MissionDocument document, short group, Func<int, bool> isGroundVehicle) {
-		if (document.Layout.Entry<MissionGroup164>(group)?.Fields is not { MemberKind: BaseRoster } record) {
+	public static bool IsConvoy(MissionDocument document, short group, Func<int, bool> isGroundVehicle) =>
+		IsConvoy(document.Layout, group, isGroundVehicle);
+
+	/// <inheritdoc cref="IsConvoy(MissionDocument, short, Func{int, bool})"/>
+	/// <param name="layout">The mission layout.</param>
+	/// <param name="group">The group's GUID.</param>
+	/// <param name="isGroundVehicle">Whether a type is a ground vehicle's.</param>
+	public static bool IsConvoy(MissionLayout layout, short group, Func<int, bool> isGroundVehicle) {
+		if (layout.Entry<MissionGroup164>(group)?.Fields is not { MemberKind: BaseRoster } record) {
 			return false;
 		}
 
-		var first = record.MemberRefs.Select(member => document.Layout.Entry<BaseRosterEntry62>(member)).FirstOrDefault(entry => entry != null);
+		var first = record.MemberRefs.Select(member => layout.Entry<BaseRosterEntry62>(member)).FirstOrDefault(entry => entry != null);
 		return first != null && isGroundVehicle(first.Fields.TypeIndex);
 	}
 

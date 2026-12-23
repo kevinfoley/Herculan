@@ -14,7 +14,7 @@ namespace Herculan.Es2.Editor;
 /// <summary>
 /// The Properties panel's view of a herc, flyer, structure or ground vehicle, read from
 /// the <c>.MSN</c>'s layout and <see cref="MissionIndex"/> by the roster record the object stands for, every record included,
-/// one the mission as opened leaves out too: its name, its group with a choice that moves it into another
+/// one the mission as opened leaves out too: its name, its group with a choice that moves it into another or a new one
 /// (<see cref="MemberMover"/>) and its group's orders, its Present when, with what it does to a group it would leave empty
 /// (<see cref="PresentWhenView.DrawGroupLeftEmpty"/>), and for a machine of the squad the random table it picks from; its
 /// team; outside the squad its loadout or type, fixed or random (<see cref="LoadoutView"/>); its position as fields that move it,
@@ -136,11 +136,24 @@ internal sealed class ObjectView {
 		DrawAdvanced(sel, planned);
 	}
 
-	// A choice of the groups it can move into, of its own roster, the reason each other one is refused on hover.
+	// A choice of a new group, unless it is alone in its own, and the groups it can move into, of its own roster, the reason
+	// each refused one is refused on hover.
 	private void DrawMoveTo(SceneObject sel, PlannedObject planned, PlannedGroup group) {
 		ImGui.SetNextItemWidth(-1f);
 		if (EditorText.BeginCombo("##moveTo", "Move to another group...")) {
 			bool any = false;
+			if (!_members.IsAlone(sel)) {
+				any = true;
+				string? whyNoNew = _members.WhyNoNewGroup(sel);
+				if (ImGui.Selectable("New group", false, whyNoNew != null ? ImGuiSelectableFlags.Disabled : ImGuiSelectableFlags.None)) {
+					_members.RequestNewGroup(sel);
+				}
+
+				if (whyNoNew != null && ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled)) {
+					ImGui.SetTooltip(whyNoNew);
+				}
+			}
+
 			foreach (var other in _index.Groups) {
 				if (other.Guid == group.Guid || other.IsSquad || other.Kind != planned.Kind) {
 					continue;

@@ -116,6 +116,14 @@ public enum MissionCheckKind {
 	/// waiting on it never comes true. About the squad's group; the value is the handling.
 	/// </summary>
 	DataLinkNoTarget,
+
+	/// <summary>
+	/// A convoy (<see cref="VehicleGroups.IsConvoy(MissionLayout, short, Func{int, bool})"/>) with an armed ground vehicle in
+	/// it, which crashes DBSIM: each vehicle of a group whose first member is one runs the armed tick, whose turret seek reads
+	/// animation threads no vehicle has (docs/retail/simulation/ground-vehicles.md#how-a-vehicle-fires). Checked only when the
+	/// caller says which types are ground vehicles and which are armed. The value is the first such vehicle's GUID.
+	/// </summary>
+	ArmedVehicleInConvoy,
 }
 
 /// <summary>One problem <see cref="MissionCheck"/> found, and the <c>.MSN</c> record it is about.</summary>
@@ -180,7 +188,10 @@ public static class MissionCheck {
 	/// <param name="layout">The mission layout.</param>
 	/// <param name="file">The mission file.</param>
 	/// <param name="isInvulnerable">Answers which <c>BASES.DAT</c> types are invulnerable, for <see cref="MissionCheckKind.NeverWrittenOff"/>, which is not checked without it.</param>
-	public static List<MissionCheckFinding> Run(MissionLayout layout, MissionFile file, Func<int, bool>? isInvulnerable = null) {
+	/// <param name="isGroundVehicle">Answers which <c>BASES.DAT</c> types are ground vehicles, for <see cref="MissionCheckKind.ArmedVehicleInConvoy"/>, which is not checked without it.</param>
+	/// <param name="isArmed">Answers which <c>BASES.DAT</c> types are armed, for the same check, which is not made without it.</param>
+	public static List<MissionCheckFinding> Run(MissionLayout layout, MissionFile file, Func<int, bool>? isInvulnerable = null,
+			Func<int, bool>? isGroundVehicle = null, Func<int, bool>? isArmed = null) {
 		var check = new Checker(layout, file, isInvulnerable);
 		for (int row = PointRow; row <= GroupRow; row++) {
 			foreach (var entry in layout.Entries(row)) {
@@ -195,8 +206,12 @@ public static class MissionCheck {
 		check.DataLinkTarget();
 		check.Lines();
 
-		// The four limits retail alone has; a mission meant for HERCULAN alone is held to none of them.
+		// The four limits and the crash retail alone has; a mission meant for HERCULAN alone is held to none of them.
 		if (!layout.HerculanOnly) {
+			if (isGroundVehicle != null && isArmed != null) {
+				check.ArmedVehicles(isGroundVehicle, isArmed);
+			}
+
 			check.Rosters();
 			check.SkippedBlocks();
 			check.MapMarkers();
@@ -513,6 +528,24 @@ public static class MissionCheck {
 				Add(MissionCheckKind.PodCarriesLeaderOnly, GroupRow, guid,
 					$"DeploymentActionRef {group.DeploymentActionRef} arrives by drop pod (Verb {action.Verb}), which puts down the "
 					+ $"leader alone, and MemberRefs names {members} members.", members);
+			}
+		}
+
+		// Each convoy outside the squad with an armed ground vehicle among its members.
+		public void ArmedVehicles(Func<int, bool> isGroundVehicle, Func<int, bool> isArmed) {
+			foreach (var entry in layout.Entries(GroupRow)) {
+				if (entry.Guid == _squad || entry.Fields is not MissionGroup164 group
+						|| !VehicleGroups.IsConvoy(layout, entry.Guid, isGroundVehicle)) {
+					continue;
+				}
+
+				int slot = Array.FindIndex(group.MemberRefs, member => layout.Entry<BaseRosterEntry62>(member)?.Fields is { } vehicle
+					&& isGroundVehicle(vehicle.TypeIndex) && isArmed(vehicle.TypeIndex));
+				if (slot >= 0) {
+					Add(MissionCheckKind.ArmedVehicleInConvoy, GroupRow, entry.Guid,
+						$"MemberRefs[{slot}] {group.MemberRefs[slot]} is an armed ground vehicle in a group led by a ground vehicle.",
+						group.MemberRefs[slot]);
+				}
 			}
 		}
 

@@ -1,8 +1,9 @@
 namespace HercWorks.Core.Data.File.Msn;
 
 /// <summary>
-/// The record edits <see cref="HercGroups"/>, <see cref="FlyerGroups"/> and <see cref="VehicleGroups"/> share: a new group
-/// of one member standing on a route of one waypoint and given one order on it, and a member joining a group. Each new
+/// The record edits <see cref="HercGroups"/>, <see cref="FlyerGroups"/>, <see cref="VehicleGroups"/> and
+/// <see cref="MemberMoves"/> share: a new group of one member standing on a route of one waypoint and given one order on it,
+/// a new group of one structure, and a member joining a group. Each new
 /// record is unconditioned, picks from no random table and takes a new GUID; the group's fields take the value most retail groups of
 /// each kind carry, counted with <c>HercWorks.Query</c> over the raw <c>.MSN</c> files with no condition applied: the 433
 /// row-16 records of herc groups outside the squad naming a member, the 76 of flyer groups naming a member
@@ -105,14 +106,58 @@ internal static class NewGroups {
 			int y, short verb, short subjectKind, short subject, short paintsGround, out short memberGuid, out short groupGuid) {
 		short added = -1, made = -1;
 		var change = document.Change(() => {
-			short route = RouteEditing.Append(document, [(x, y)], closed: false);
-			document.Append(OrderRow, HercGroups.Order(verb, route, subjectKind, subject), out short order);
 			document.Append(row, member, out added);
-			document.Append(GroupRow, Group(memberKind, added, route, order, side, paintsGround), out made);
+			made = AppendOnRoute(document, added, memberKind, side, (x, y, 0), verb, subjectKind, subject, paintsGround);
 		});
 		memberGuid = added;
 		groupGuid = made;
 		return change;
+	}
+
+	/// <summary>
+	/// The record edits of a new group of one member the document already holds, standing on a route of one waypoint and given
+	/// an order on it, made inside the caller's <see cref="MissionDocument.Change"/>. Answers the group's GUID.
+	/// </summary>
+	/// <param name="document">The mission document.</param>
+	/// <param name="member">The member's GUID.</param>
+	/// <param name="memberKind">The group's kind.</param>
+	/// <param name="side">The group's side.</param>
+	/// <param name="at">The waypoint's position; its Z is a flight's starting altitude, 0 for DBSIM's own.</param>
+	/// <param name="verb">The order's verb.</param>
+	/// <param name="subjectKind">The kind of the order's subject, <c>-1</c> for none.</param>
+	/// <param name="subject">The order's subject.</param>
+	/// <param name="paintsGround">The group's paints-ground flag.</param>
+	internal static short AppendOnRoute(MissionDocument document, short member, short memberKind, short side,
+			(int X, int Y, int Z) at, short verb, short subjectKind, short subject, short paintsGround) {
+		short route = RouteEditing.Append(document, [(at.X, at.Y)], closed: false);
+		if (at.Z != 0) {
+			document.SetPoint(document.Waypoints(route)[0], at.X, at.Y, at.Z);
+		}
+
+		document.Append(OrderRow, HercGroups.Order(verb, route, subjectKind, subject), out short order);
+		document.Append(GroupRow, Group(memberKind, member, route, order, side, paintsGround), out short group);
+		return group;
+	}
+
+	/// <summary>
+	/// The record edits of a new group of one structure the document already holds, made inside the caller's
+	/// <see cref="MissionDocument.Change"/>: on a point and a heading of its own, with no route and no orders and not painting
+	/// its ground, the shape the editor's <c>StructurePlacer</c> gives a lone structure and counts in the retail files.
+	/// Answers the group's GUID.
+	/// </summary>
+	/// <param name="document">The mission document.</param>
+	/// <param name="member">The structure's row-14 GUID.</param>
+	/// <param name="memberKind">The group's kind.</param>
+	/// <param name="side">The group's side.</param>
+	/// <param name="point">The group's row-6 point.</param>
+	/// <param name="heading">The group's row-7 heading.</param>
+	internal static short AppendStanding(MissionDocument document, short member, short memberKind, short side, short point,
+			short heading) {
+		var record = Group(memberKind, member, route: -1, order: -1, side, paintsGround: 0);
+		record.PositionRef = point;
+		record.HeadingRef = heading;
+		document.Append(GroupRow, record, out short group);
+		return group;
 	}
 
 	/// <summary>
@@ -195,7 +240,7 @@ internal static class NewGroups {
 	/// <param name="count">How many words.</param>
 	internal static short[] Unset(int count) => Enumerable.Repeat((short)-1, count).ToArray();
 
-	// The new group: the member in slot 0 and the order in slot 0, on <side>. It names no point and no heading (402 and 405
+	// The new group on a route: the member in slot 0 and the order in slot 0, on <side>. It names no point and no heading (402 and 405
 	// of the 433 herc group records name none, 73 and 75 of the 76 flyer group records, 12 and 12 of the 12 vehicle group
 	// records) and walks its order's route; its own route field names that route too, as 377 of the 433, 69 of the 76 and
 	// 12 of the 12 do (the flyer and vehicle counts against slot 0's first record). No deployment action, so it is in the

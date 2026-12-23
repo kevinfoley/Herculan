@@ -183,10 +183,23 @@ public sealed class ScaledImGui : IDisposable {
 	/// it, so a window whose host never sets one would draw ImGui into the viewport the context was created with, at
 	/// the window's size before <see cref="EngineWindow"/> scaled it or the player resized it, while the pointer still
 	/// hits the layout across the whole window.
+	///
+	/// <para>A frame with no ImGui window on it skips Silk's controller, which reads back some twenty pieces of GL state
+	/// before it looks at whether there is anything to draw. Under NVIDIA's threaded optimization the driver's worker
+	/// thread waits for the vertical blank, and a read-back spins the calling thread until the worker is through, at up to
+	/// a whole core. With no read-back the frame sleeps in the buffer swap instead.</para>
 	/// </summary>
 	public void Render() {
 		var framebuffer = _window.FramebufferSize;
 		_gl.Viewport(0, 0, (uint)Math.Max(framebuffer.X, 1), (uint)Math.Max(framebuffer.Y, 1));
+
+		// Ends the ImGui frame and gathers its draw lists, leaving out empty ones. The controller's own Render, or its next
+		// Update when this one is skipped, calls it again for the same frame, which ImGui allows.
+		ImGui.Render();
+		if (ImGui.GetDrawData().CmdListsCount == 0) {
+			return;
+		}
+
 		_controller.Render();
 	}
 

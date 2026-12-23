@@ -94,6 +94,10 @@ internal static class ProblemText {
 				$"{who} has no order with a target, and \"Squad target handling\" is "
 				+ $"\"{SquadTargetHandlingEditor.Label((short)found.Value)}\", so the player can never complete a data link: give "
 				+ "one of its orders a target under \"Target\", or choose another squad target handling.",
+			MissionCheckKind.ArmedVehicleInConvoy =>
+				$"{who} is led by a ground vehicle and has a {names.TypeName(new ObjectKey(BaseRow, (short)found.Value))} in it, so in "
+				+ "retail the mission crashes: move that vehicle into a group led by a building, or set \"Playable in\" to "
+				+ "\"HERCULAN only\" in Mission Settings > General.",
 			_ => found.Message,
 		};
 	}
