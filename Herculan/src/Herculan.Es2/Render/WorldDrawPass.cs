@@ -110,7 +110,6 @@ public sealed class WorldDrawPass : IDisposable {
 		Release();
 		var order = _ground.BeginPainted(camera, ground, viewportX, viewportY, viewportWidth, viewportHeight);
 		var projection = _scene.PassProjection;
-		_scene.DrawItem(ground.Terrain);
 		ClearDepth(viewportX, viewportY, viewportWidth, viewportHeight);
 
 		Collect(camera, items, ground, sprites, beamSpans, order);

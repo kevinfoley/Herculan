@@ -57,8 +57,9 @@ public sealed class TerrainPaintRankBuffer : IDisposable {
 	/// Leaves the caller's framebuffer bound again, and the viewport as given.
 	/// </summary>
 	/// <param name="terrain">The terrain item.</param>
+	/// <param name="rows">The run of the terrain's vertices to draw, the one the scene pass draws.</param>
 	/// <param name="order">The walk's paint order.</param>
-	public void Draw(SceneItem terrain, HeightGrid grid, TerrainPaintOrder order,
+	public void Draw(SceneItem terrain, (int FirstVertex, int VertexCount) rows, HeightGrid grid, TerrainPaintOrder order,
 			Matrix4x4 view, Matrix4x4 projection,
 			int viewportX, int viewportY, int viewportWidth, int viewportHeight) {
 		UploadCellRanks(grid, order);
@@ -81,7 +82,7 @@ public sealed class TerrainPaintRankBuffer : IDisposable {
 		_program.SetMatrix("uProjection", projection);
 		_program.SetFloat("uCellSize", grid.CellSize / WorldScale.WorldUnitsPerMeter);
 		_program.SetSamplerTexture("uCellRanks", _cellRankTexture, 0);
-		terrain.Mesh.Draw();
+		terrain.Mesh.DrawTriangles(rows.FirstVertex, rows.VertexCount);
 
 		_gl.BindFramebuffer(FramebufferTarget.Framebuffer, (uint)previousFramebuffer);
 	}

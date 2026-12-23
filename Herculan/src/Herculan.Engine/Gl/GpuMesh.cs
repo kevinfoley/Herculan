@@ -223,6 +223,21 @@ public sealed class GpuMesh : IDisposable {
 		_gl.BindVertexArray(0);
 	}
 
+	/// <summary>Draws a run of the triangle range alone, clamped to it; nothing when the run is empty.</summary>
+	/// <param name="firstVertex">The run's first vertex, the first corner of a triangle.</param>
+	/// <param name="vertexCount">How many vertices the run holds, three to a triangle.</param>
+	public void DrawTriangles(int firstVertex, int vertexCount) {
+		int first = Math.Clamp(firstVertex, 0, TriangleVertexCount);
+		int count = Math.Min(vertexCount, TriangleVertexCount - first);
+		if (count <= 0) {
+			return;
+		}
+
+		_gl.BindVertexArray(_vertexArray);
+		_gl.DrawArrays(PrimitiveType.Triangles, first, (uint)count);
+		_gl.BindVertexArray(0);
+	}
+
 	/// <summary>The line polys from a first vertex, once at each offset of a square of pixels.</summary>
 	/// <param name="first">The first vertex.</param>
 	/// <param name="pixelScale">The side of the square of offsets, in pixels.</param>

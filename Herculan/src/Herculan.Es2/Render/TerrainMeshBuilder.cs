@@ -31,10 +31,8 @@ namespace Herculan.Es2.Render;
 /// </summary>
 public static class TerrainMeshBuilder {
 	/// <summary>
-	/// Builds the whole zone as a single mesh. A retail 128x128 zone comes to about 32k triangles,
-	/// which is small enough that chunking, culling and LOD are all premature — the original's own
-	/// LOD parameter (<see cref="HeightGrid.DetailLod"/>) is carried on the grid for whenever they
-	/// stop being premature.
+	/// Builds the whole zone as a single mesh: about 32k triangles for a 128x128 zone, 130k for a 256x256 one. A view
+	/// draws only the rows it can reach (<see cref="RowsInView"/>).
 	///
 	/// <para>With a texture bank, each cell gets the atlas rect its material selects; any
 	/// cell whose material or frame does not resolve keeps the untextured ramp colour, which is why
@@ -111,8 +109,51 @@ public static class TerrainMeshBuilder {
 			}
 		}
 
-		return (minCellY * quadsX * VerticesPerCell, (maxCellY - minCellY + 1) * quadsX * VerticesPerCell);
+		return RowVertices(quadsX, minCellY, maxCellY);
 	}
+
+	/// <summary>
+	/// The run of a mesh <see cref="Build"/> made that holds every cell a view can show, as whole rows. This engine's own
+	/// saving, not the original's cell walk: the rows run from the lowest to the highest that the eye and the four corners
+	/// of the camera's far plane stand over, since everything drawn lies between those five points, and one more
+	/// each way, which covers the rounding of the matrices the GPU clips with. Empty when the view is wholly off the grid.
+	/// </summary>
+	/// <param name="grid">The grid the mesh was built from.</param>
+	/// <param name="camera">The view's camera.</param>
+	/// <param name="aspectRatio">The aspect ratio the view's projection is built for (<see cref="Camera.ProjectionMatrix"/>).</param>
+	public static (int FirstVertex, int VertexCount) RowsInView(HeightGrid grid, Camera camera, float aspectRatio) {
+		var eye = WorldScale.ToRender(camera.Position);
+		var forward = camera.Forward;
+		var right = Vector3.Normalize(Vector3.Cross(forward, camera.Up));
+		var up = Vector3.Cross(right, forward);
+		var edges = camera.EdgeSlopes(aspectRatio);
+
+		// Rows count up along simulation Y, which is render -Z.
+		float rowsPerMeter = WorldScale.WorldUnitsPerMeter / grid.CellSize;
+		float eyeRow = -eye.Z * rowsPerMeter;
+		float lowest = eyeRow;
+		float highest = eyeRow;
+		Include(-edges.Left, edges.Top);
+		Include(edges.Right, edges.Top);
+		Include(-edges.Left, -edges.Bottom);
+		Include(edges.Right, -edges.Bottom);
+
+		int rows = grid.Height - 1;
+		int firstRow = (int)Math.Clamp(MathF.Floor(lowest) - 1f, 0f, rows);
+		int lastRow = (int)Math.Clamp(MathF.Floor(highest) + 1f, -1f, rows - 1);
+		return firstRow > lastRow ? (0, 0) : RowVertices(grid.Width - 1, firstRow, lastRow);
+
+		// Takes in the far-plane corner at these slopes across and up from the view axis.
+		void Include(float across, float above) {
+			float row = eyeRow - (forward.Z + right.Z * across + up.Z * above) * camera.FarPlane * rowsPerMeter;
+			lowest = MathF.Min(lowest, row);
+			highest = MathF.Max(highest, row);
+		}
+	}
+
+	// The run of vertices holding whole rows of cells, first to last inclusive.
+	private static (int FirstVertex, int VertexCount) RowVertices(int cellsPerRow, int firstRow, int lastRow) =>
+		(firstRow * cellsPerRow * VerticesPerCell, (lastRow - firstRow + 1) * cellsPerRow * VerticesPerCell);
 
 	// Two triangles a cell, in row-major cell order, so a cell's vertices are found from its coordinates.
 	private const int VerticesPerCell = 6;

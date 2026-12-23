@@ -1023,9 +1023,18 @@ public sealed class SceneRenderer : IDisposable {
 	/// <param name="item">The item.</param>
 	public void DrawItem(SceneItem item) => DrawItem(item, null);
 
+	/// <summary>
+	/// Draws a run of an item's triangles (<see cref="GpuMesh.DrawTriangles"/>) as <see cref="DrawItem(SceneItem)"/> draws
+	/// the whole item, for a mesh whose caller knows which part of it the view reaches.
+	/// </summary>
+	/// <param name="item">The item.</param>
+	/// <param name="triangles">The run of the mesh's vertices to draw.</param>
+	public void DrawItem(SceneItem item, (int FirstVertex, int VertexCount) triangles) => DrawItem(item, null, triangles);
+
 	// `lightRetarget` moves the effect lights into the frame the original shades this item's faces
-	// against them in — see PrepareBspGroup.
-	private void DrawItem(SceneItem item, Matrix4x4? lightRetarget) {
+	// against them in — see PrepareBspGroup. `triangles` draws that run of the mesh instead of all of it.
+	private void DrawItem(SceneItem item, Matrix4x4? lightRetarget,
+			(int FirstVertex, int VertexCount)? triangles = null) {
 		if (!IsDrawn(item)) {
 			return;
 		}
@@ -1113,7 +1122,11 @@ public sealed class SceneRenderer : IDisposable {
 			_shader.SetInt("uTextureWalk", _walking ? 1 : 0);
 		}
 
-		item.Mesh.Draw(LinePolyPixels, _setPixelOffset ??= SetPixelOffset);
+		if (triangles is { } run) {
+			item.Mesh.DrawTriangles(run.FirstVertex, run.VertexCount);
+		} else {
+			item.Mesh.Draw(LinePolyPixels, _setPixelOffset ??= SetPixelOffset);
+		}
 	}
 
 	// SetPixelOffset as a delegate made once, so a draw allocates none.

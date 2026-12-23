@@ -70,15 +70,16 @@ public sealed class GroundLayerPass : IDisposable {
 		float aspect = (float)viewportWidth / System.Math.Max(viewportHeight, 1);
 		var projection = camera.ProjectionMatrix(aspect);
 		var order = FileObjects(camera, aspect, ground);
+		var rows = TerrainMeshBuilder.RowsInView(ground.Grid, camera, aspect);
 
 		// Before anything is drawn into the frame, because it draws into a target of its own.
 		var groundShapes = ground is { Shapes.Count: > 0 } or { ObjectGround.Count: > 0 }
-			? RankGroundShapes(camera, projection, ground, order,
+			? RankGroundShapes(camera, projection, ground, rows, order,
 				viewportX, viewportY, viewportWidth, viewportHeight)
 			: null;
 
 		Scene.BeginPass(camera, projection, viewportX, viewportY, viewportWidth, viewportHeight);
-		Scene.DrawItem(ground.Terrain);
+		Scene.DrawItem(ground.Terrain, rows);
 
 		if (groundShapes != null) {
 			BindPaintRanks();
@@ -96,8 +97,8 @@ public sealed class GroundLayerPass : IDisposable {
 	/// <summary>
 	/// The start of a <see cref="WorldDrawPass"/> pass in the original's painter's order: files the ground layer's
 	/// objects for this view as <see cref="Draw"/> does, draws the terrain's paint ranks (<see cref="TerrainPaintRankBuffer"/>)
-	/// for every entry to test against, and starts the renderer's pass (<see cref="SceneRenderer.BeginPass"/>). Returns
-	/// the walk's order.
+	/// for every entry to test against, starts the renderer's pass (<see cref="SceneRenderer.BeginPass"/>) and draws the
+	/// terrain, depth-tested against itself. Returns the walk's order.
 	/// </summary>
 	/// <param name="ground">The ground layer: the terrain and its ground shapes.</param>
 	public TerrainPaintOrder BeginPainted(Camera camera, GroundShapeLayer ground,
@@ -105,13 +106,15 @@ public sealed class GroundLayerPass : IDisposable {
 		float aspect = (float)viewportWidth / System.Math.Max(viewportHeight, 1);
 		var projection = camera.ProjectionMatrix(aspect);
 		var order = FileObjects(camera, aspect, ground);
+		var rows = TerrainMeshBuilder.RowsInView(ground.Grid, camera, aspect);
 
 		// Before anything is drawn into the frame, because it draws into a target of its own.
 		_paintRanks ??= new TerrainPaintRankBuffer(_gl);
-		_paintRanks.Draw(ground.Terrain, ground.Grid, order, camera.ViewMatrix, projection,
+		_paintRanks.Draw(ground.Terrain, rows, ground.Grid, order, camera.ViewMatrix, projection,
 			viewportX, viewportY, viewportWidth, viewportHeight);
 
 		Scene.BeginPass(camera, projection, viewportX, viewportY, viewportWidth, viewportHeight);
+		Scene.DrawItem(ground.Terrain, rows);
 		return order;
 	}
 
@@ -147,7 +150,7 @@ public sealed class GroundLayerPass : IDisposable {
 	/// filed under. Returns everything in the order to draw it.
 	/// </summary>
 	private List<(SceneItem Item, uint Rank)> RankGroundShapes(Camera camera, Matrix4x4 projection,
-			GroundShapeLayer ground, TerrainPaintOrder order,
+			GroundShapeLayer ground, (int FirstVertex, int VertexCount) rows, TerrainPaintOrder order,
 			int viewportX, int viewportY, int viewportWidth, int viewportHeight) {
 		var grid = ground.Grid;
 		var viewer = camera.Position;
@@ -182,7 +185,7 @@ public sealed class GroundLayerPass : IDisposable {
 			.Select(entry => (entry.Item, entry.Rank)).ToList();
 
 		_paintRanks ??= new TerrainPaintRankBuffer(_gl);
-		_paintRanks.Draw(ground.Terrain, grid, order, camera.ViewMatrix, projection,
+		_paintRanks.Draw(ground.Terrain, rows, grid, order, camera.ViewMatrix, projection,
 			viewportX, viewportY, viewportWidth, viewportHeight);
 
 		return result;
