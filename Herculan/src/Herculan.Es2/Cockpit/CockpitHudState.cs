@@ -158,7 +158,7 @@ namespace Herculan.Es2.Cockpit;
 /// The rows' slots in the order to draw them, the most recently repainted last — see
 /// <see cref="WeaponRowRepaintOrder"/>. Null draws them in slot order.
 /// </param>
-public readonly record struct CockpitHudState(
+public sealed record CockpitHudState(
 	IReadOnlyList<WeaponRowState> Weapons,
 	int ShieldFront,
 	int ShieldRear,

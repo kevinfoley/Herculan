@@ -245,7 +245,7 @@ public sealed class EditorHost {
 		OpenFirst(launch.Mission);
 
 		Console.WriteLine("RMB + mouse to look, WASD/arrows to move, Q/E down/up, Shift boosts, click to select, "
-			+ "double-click to frame, V toggles top-down, drag a selected object's, waypoint's, group's or trigger area's arrows to move it (Alt detaches a waypoint, group or area corner from what shares its point), drag a HERC, a flyer, a ground vehicle or a structure from the Toolbox onto the ground to add it, New route then clicks on the ground place a route (Enter finishes, Esc cancels), New box or New circle then a drag on the ground places a trigger area (Esc cancels), while the Toolbox's Sculpt Terrain tab is shown a drag on the ground raises, lowers, smooths or sets its height (Shift raises or lowers the other way, or with Set height takes the elevation clicked, the mouse wheel or [ and ] set the brush's radius), Delete deletes the selected object, route, trigger area, trigger, countdown, objective or condition or removes the selected waypoint, Ctrl+Z/Ctrl+Y undo/redo, Ctrl+S saves, "
+			+ "double-click to frame, V toggles top-down, where the mouse wheel zooms, drag a selected object's, waypoint's, group's or trigger area's arrows to move it (Alt detaches a waypoint, group or area corner from what shares its point), drag a HERC, a flyer, a ground vehicle or a structure from the Toolbox onto the ground to add it, New route then clicks on the ground place a route (Enter finishes, Esc cancels), New box or New circle then a drag on the ground places a trigger area (Esc cancels), while the Toolbox's Sculpt Terrain tab is shown a drag on the ground raises, lowers, smooths or sets its height (Shift raises or lowers the other way, or with Set height takes the elevation clicked, the mouse wheel or [ and ] set the brush's radius), Delete deletes the selected object, route, trigger area, trigger, countdown, objective or condition or removes the selected waypoint, Ctrl+Z/Ctrl+Y undo/redo, Ctrl+S saves, "
 			+ (launch.FromGame ? "Esc returns to the game." : "Esc quits."));
 
 		_window = launch.Window is { } window
@@ -508,6 +508,9 @@ public sealed class EditorHost {
 			_lastMousePos = pos;
 		}
 
+		// Before the camera moves, while _camera is still the view the pointer was aimed in.
+		ZoomTopDown();
+
 		bool acceptKeyboard = (_imgui == null || !ImGui.GetIO().WantCaptureKeyboard) && !control;
 		_editorCamera.Update(deltaSeconds, _keyboard, lookDelta, _looking, acceptKeyboard);
 		_editorCamera.ApplyTo(_camera);
@@ -698,11 +701,35 @@ public sealed class EditorHost {
 		}
 
 		var terrain = _mission.Scene.World.Terrain;
+		_editorCamera.EnterTopDown(new Vector3(terrain.WorldWidth / 2f, terrain.WorldHeight / 2f, 0f), WholeZoneHeight(terrain));
+	}
+
+	// The height, in world units, the top-down view shows the whole of <terrain> from in a window of this shape.
+	private float WholeZoneHeight(HeightGrid terrain) {
 		var size = _window.FramebufferSize;
 		float aspect = (float)size.X / MathF.Max(size.Y, 1);
 		float tanHalfHeight = MathF.Tan(_camera.FieldOfView / 2f);
-		float height = MathF.Max(terrain.WorldHeight / 2f / tanHalfHeight, terrain.WorldWidth / 2f / (tanHalfHeight * aspect));
-		_editorCamera.EnterTopDown(new Vector3(terrain.WorldWidth / 2f, terrain.WorldHeight / 2f, 0f), height * TopDownMargin);
+		return TopDownMargin
+			* MathF.Max(terrain.WorldHeight / 2f / tanHalfHeight, terrain.WorldWidth / 2f / (tanHalfHeight * aspect));
+	}
+
+	// The mouse wheel over the top-down view zooms it about the ground under the pointer, out as far as the whole zone.
+	// Not while looking, when the pointer is grabbed, nor while sculpting, whose brush the wheel sizes (Sculpt).
+	private void ZoomTopDown() {
+		if (_mission == null || _imgui == null || _mouse == null || _looking || !_editorCamera.TopDown
+				|| _mission.Sculptor.Active) {
+			return;
+		}
+
+		var io = ImGui.GetIO();
+		if (io.WantCaptureMouse || io.MouseWheel == 0f) {
+			return;
+		}
+
+		if (_mission.Picker.GroundAt(_camera, _padPointer.PositionOf(_mouse), Viewport) is { } ground) {
+			_editorCamera.ZoomTopDown(new Vector3(ground.X, ground.Y, ground.Z), io.MouseWheel,
+				WholeZoneHeight(_mission.Scene.World.Terrain));
+		}
 	}
 
 	// The free camera's clip planes, or in the top-down view ones reaching twice its height: past the corners of the

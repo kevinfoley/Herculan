@@ -45,8 +45,8 @@ public sealed class EditorCamera {
 	private (Vector3 Position, float Yaw, float Pitch)? _beforeTopDown;
 
 	/// <summary>
-	/// Whether the camera is in its top-down view. Looking then turns it about the vertical alone, and moving keeps
-	/// to the horizontal plane, forward being up the screen.
+	/// Whether the camera is in its top-down view. Looking then turns it about the vertical alone, and moving forward
+	/// goes up the screen at the same height; only the up and down keys and <see cref="ZoomTopDown"/> change the height.
 	/// </summary>
 	public bool TopDown => _beforeTopDown != null;
 
@@ -75,6 +75,29 @@ public sealed class EditorCamera {
 		WorldPosition = ground - Forward * (height / MathF.Sin(PitchLimit));
 	}
 
+	/// <summary>What one notch of <see cref="ZoomTopDown"/> multiplies the height by going in.</summary>
+	public float ZoomPerNotch { get; set; } = 0.8f;
+
+	/// <summary>
+	/// Zooms the top-down view in or out by moving the eye along its line to a point, which so stays where it is on
+	/// screen. Goes no nearer to the point's height than <see cref="MinFrameDistanceMeters"/> and no farther than a
+	/// maximum; an eye already past either stays where it is rather than being pulled back. Does nothing outside the
+	/// top-down view, or with the eye below the point.
+	/// </summary>
+	/// <param name="target">The point zoomed about, in world units.</param>
+	/// <param name="notches">How many wheel notches: positive zooms in, negative out.</param>
+	/// <param name="maxHeight">The greatest height above the point zooming out reaches, in world units.</param>
+	public void ZoomTopDown(Vector3 target, float notches, float maxHeight) {
+		float height = WorldPosition.Z - target.Z;
+		if (!TopDown || height <= 0f) {
+			return;
+		}
+
+		float nearest = MathF.Min(MinFrameDistanceMeters * WorldScale.WorldUnitsPerMeter, height);
+		float zoomed = Math.Clamp(height * MathF.Pow(ZoomPerNotch, notches), nearest, MathF.Max(maxHeight, height));
+		WorldPosition = target + (WorldPosition - target) * (zoomed / height);
+	}
+
 	/// <summary>Moves the camera by an offset in world units, and the pose the top-down view returns to with it.</summary>
 	/// <param name="offset">The offset in world units.</param>
 	public void Shift(Vector3 offset) {
@@ -97,7 +120,7 @@ public sealed class EditorCamera {
 	/// <summary>The least angle below level <see cref="Frame"/> looks down at what it frames, in radians (20 degrees).</summary>
 	public float FramePitch { get; set; } = 20f * MathF.PI / 180f;
 
-	/// <summary>The nearest <see cref="Frame"/> stands to what it frames, in meters.</summary>
+	/// <summary>The nearest <see cref="Frame"/> stands to what it frames, and <see cref="ZoomTopDown"/> to the ground, in meters.</summary>
 	public float MinFrameDistanceMeters { get; set; } = 25f;
 
 	/// <summary>
