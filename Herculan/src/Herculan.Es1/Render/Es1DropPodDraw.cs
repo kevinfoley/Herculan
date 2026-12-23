@@ -14,13 +14,9 @@ namespace Herculan.Es1.Render;
 /// and a landed one's opening root 1 at the cell its tick set, both from <c>dba\impact</c>, lit by the effect lights its
 /// position and its shape's radius pick. Each opened pod's mark, root 3 of the flat set, is drawn with the shadows within
 /// <see cref="Es1WorldDraw.ShadowRange"/> of the camera, its Z set to 0 (<c>FlatObj_DrawMeteorCopy</c>, <c>00007eec</c>).
-///
-/// <para>Which type tag the pod carries is not read: <c>Meteor_Construct</c> writes none at <c>+0</c>
-/// (docs/es1/simulation/mission-groups.md#open). Until it is, this engine culls a pod only by a negative Z and shades it in
-/// <see cref="PodTag"/>'s bands, a placeholder.</para>
 /// </summary>
 public sealed class Es1DropPodDraw : IDisposable {
-	/// <summary>The placeholder type tag a pod is shaded by, the zone shapes'.</summary>
+	/// <summary>The type tag a pod is culled and shaded by, 0, the zone shapes' (docs/es1/simulation/mission-groups.md#the-expansions-arrivals).</summary>
 	public const byte PodTag = Es1Shading.ZoneShapeTag;
 
 	private readonly GL _gl;
@@ -115,6 +111,10 @@ public sealed class Es1DropPodDraw : IDisposable {
 			}
 
 			int distance = camera.Position.ApproxDistanceTo(pod.Position);
+			if (shading.IsBeyondLastBand(PodTag, distance)) {
+				continue;
+			}
+
 			_items.Add(new SceneItem(mesh, WorldScale.ToRenderMatrix(pod.Frame), _texture) {
 				RepointedRamps = flatRamps ? shading.FlatRamps : shading.RampsFor(PodTag, distance),
 				LightAnchor = (pod.Position, (_pool.Shapes[root] as TSBasePart)?.Radius ?? 0),

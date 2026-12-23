@@ -341,6 +341,15 @@
       }
     },
     {
+      "address": "000078dc",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Meteor_FlushDeletes",
+      "description": "(), no Ghidra function: ObjectPool_FlushDeleteQueue (0006b1ec)(the drop pods' delete queue 000b6538, their pool 000b6534). The file's phase setup at 00007f70 registers it for subsystem phase 5. ES1DBSIM's SmokeBall_FlushDeletes (00006638) for the drop pods.",
+      "source": "Herculan/docs/es1/simulation/mission-groups.md#the-expansions-arrivals; ES1XDBSIM disassembly at 000078dc"
+    },
+    {
       "address": "000078f0",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -368,6 +377,21 @@
         "sha1": "59a6c2dc3d6c",
         "scope": "body",
         "via": "decompile"
+      }
+    },
+    {
+      "address": "00007b24",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Meteor_Dtor",
+      "description": "(pod, flags), callee-cleaned: slot +0xc of the drop pod's vtable 000973e6. With the pod non-null stores 000973e6 and 00097406 at +2, destroys the shape instance +0x2e through its slot +0x1c with 3 when set, stores 00097426 and 00097446, and on flags bit 0 queues the pod on 000b6538 with ObjectPool_QueueForDelete (0006b1c8).",
+      "source": "Herculan/docs/es1/simulation/mission-groups.md#the-expansions-arrivals; ES1XDBSIM disassembly at 00007b24",
+      "verified": {
+        "bytes": "00007b24+84",
+        "sha1": "d4d6adebf1e4",
+        "scope": "body",
+        "via": "disasm"
       }
     },
     {
@@ -3353,6 +3377,21 @@
         "sha1": "076ea10e6ba0",
         "scope": "body",
         "via": "decompile"
+      }
+    },
+    {
+      "address": "00028cc8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "WorldShades_IsBeyondLastBand",
+      "description": "(distance, obj) in stack order, callee-cleaned: ES1DBSIM's WorldShades_IsBeyondLastBand (00025f38): the table 000b740c with its count 000c4102 for tag 0, 000b7408 with 000c4100 otherwise, tag 8 adding 000c410e's first offset and tag 5 entry [radius >= 5000], clamped at 0; answers whether the table's last threshold is below distance, unsigned.",
+      "source": "Herculan/docs/es1/rendering/polygon-shading.md#the-distance-bands; ES1XDBSIM disassembly at 00028cc8",
+      "verified": {
+        "bytes": "00028cc8+169",
+        "sha1": "aaa1a4bab7a0",
+        "scope": "body",
+        "via": "disasm"
       }
     },
     {
@@ -11513,6 +11552,36 @@
       }
     },
     {
+      "address": "0006b1c8",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ObjectPool_QueueForDelete",
+      "description": "(queue, object) in stack order, callee-cleaned: stores object in the queue's inline pointer array at index int16 +0x50 and increments it, without a capacity test. ES1DBSIM's ObjectPool_QueueForDelete (00063760).",
+      "source": "ES1XDBSIM disassembly at 0006b1c8",
+      "verified": {
+        "bytes": "0006b1c8+35",
+        "sha1": "3dbb56a43aaa",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "0006b1ec",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "ObjectPool_FlushDeleteQueue",
+      "description": "(queue, pool) in stack order, callee-cleaned: for each queued object calls vtable +0xc of the vptr at its +2 with flags 2 and returns it to pool with Pool_Free (0006b3f4), then zeroes the count +0x50. ES1DBSIM's ObjectPool_FlushDeleteQueue (00063784).",
+      "source": "ES1XDBSIM disassembly at 0006b1ec",
+      "verified": {
+        "bytes": "0006b1ec+96",
+        "sha1": "0507e7d95386",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
       "address": "0006b2e0",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -11540,6 +11609,21 @@
         "sha1": "f16bdef886b9",
         "scope": "body",
         "via": "decompile"
+      }
+    },
+    {
+      "address": "0006b3f4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Pool_Free",
+      "description": "(pool, element) in stack order, callee-cleaned: returns element - 8 to the pool: decrements the in-use count, increments the free count, unlinks the node from the in-use list, pushes it on the free list and clears its previous link. The element's own bytes are left as they were. ES1DBSIM's Pool_Free (0006398c).",
+      "source": "ES1XDBSIM disassembly at 0006b3f4",
+      "verified": {
+        "bytes": "0006b3f4+95",
+        "sha1": "3a8e3bcb22a3",
+        "scope": "body",
+        "via": "disasm"
       }
     },
     {

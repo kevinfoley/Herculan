@@ -46,7 +46,7 @@ public sealed class Es1DropPod {
 	/// (<c>Math_Rotate2DPoint</c>) and added to the target's X and Y, its Z the launch height (<i>n</i>² &gt;&gt; 1) ×
 	/// <see cref="Gravity"/> for <i>n</i> = run-in / <see cref="HorizontalSpeed"/>, where ES2's adds the target's Z; the
 	/// velocity (0, <see cref="HorizontalSpeed"/>) turned by the heading into <c>int16</c>s (<c>Math_Rotate2DPointShort</c>,
-	/// <c>0006c34c</c>) and its Z −height / <i>n</i>. <c>TSObj_Ctor</c> leaves the angles 0.
+	/// <c>ES1XDBSIM 0006c34c</c>) and its Z −height / <i>n</i>. <c>TSObj_Ctor</c> leaves the angles 0.
 	/// </summary>
 	/// <param name="target">The point the pod is aimed at.</param>
 	/// <param name="group">The group it carries.</param>
@@ -224,8 +224,9 @@ public sealed class Es1DropPodPool {
 
 	/// <summary>
 	/// <c>Sim_MainTick</c>'s walk: each pod, oldest first, through <see cref="Es1DropPod.Tick"/>, and one that answers
-	/// true destroyed. This engine gives its place back at once; whether the pool has a delete queue that holds it to the
-	/// frame's end is docs/es1/simulation/mission-groups.md#open, and with at most a few pods in flight no mission can tell.
+	/// true destroyed. This engine gives its place back at once, where retail holds it until the frame's draw
+	/// (docs/es1/simulation/mission-groups.md#the-expansions-arrivals): a group brought in on the tick a pod finishes gets a
+	/// pod here with <see cref="Capacity"/> in the pool, where retail launches none.
 	/// </summary>
 	/// <param name="globals">The simulation's globals.</param>
 	/// <param name="camera">The camera's position, where the pods' sounds play.</param>
