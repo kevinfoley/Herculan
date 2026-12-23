@@ -1466,6 +1466,21 @@
       }
     },
     {
+      "address": "000161d8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "CareerRecord_ReplaceLostPilots",
+      "description": "ES1GO's CareerRecord_ReplaceLostPilots (00015e0b), the same statements in different code.",
+      "source": "Herculan/docs/es1/shell/between-missions.md#lost-squadmates; es2_naming.py body ES1GO 00015e0b, ES1XGO 000161d8",
+      "verified": {
+        "bytes": "000161d8+305",
+        "sha1": "94401e755959",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0001643c",
       "binary": "ES1XGO",
       "type": "function",
@@ -1946,6 +1961,21 @@
       }
     },
     {
+      "address": "0001a084",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "DialogBox_Layout",
+      "description": "(box): ES1GO's DialogBox_Layout (000198a6), the line height the font's cell height less 3 where ES1GO's takes 2 off.",
+      "source": "Herculan/docs/es1/shell/message-box.md#the-expansions-message-box; ES1XGO decompile at 0001a084",
+      "verified": {
+        "bytes": "0001a084+387",
+        "sha1": "269891b4778f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0001a704",
       "binary": "ES1XGO",
       "type": "function",
@@ -2070,6 +2100,21 @@
             "how": "a 9-word array's block is 32 bytes (00003554 sizes (size + 15) & ~7, the size at header +4), so the high word is 0; the heap is on from 000135b0's first call (00003b80), before Shell_LoadData"
           }
         ]
+      }
+    },
+    {
+      "address": "0001c988",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "ShellMouse_OnLeftRelease",
+      "description": "(point): ES1GO's ShellMouse_OnLeftRelease (0001caaa) with two differences: the tracking branch also needs DUIWindow_PressedIndex not to be -1, and a release outside the window sets a pressed control's +0x19 to 0 and +0x1f to 1 and calls its slot +0xc before DUIWindow_PressedIndex goes to -1.",
+      "source": "Herculan/docs/es1/shell/menu-input.md#the-expansions-release; ES1XGO decompile at 0001c988",
+      "verified": {
+        "bytes": "0001c988+477",
+        "sha1": "176df78f861e",
+        "scope": "body",
+        "via": "decompile"
       }
     },
     {
@@ -2203,6 +2248,36 @@
       "verified": {
         "bytes": "0001eb88+20",
         "sha1": "8103b0ba7e63",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001eed0",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "MTEditBox_PlaceCursor",
+      "description": "(box), callee-cleaned: ES1GO's MTEditBox_PlaceCursor (0001f85f) inside a guard of its own: nothing while the byte 00077518 is 0, which it clears on entry and sets to 1 on each way out.",
+      "source": "Herculan/docs/es1/shell/career.md; ES1XGO decompile at 0001eed0",
+      "verified": {
+        "bytes": "0001eed0+430",
+        "sha1": "13354c46097d",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001f080",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "MTEditBox_UpdateCaret",
+      "description": "(box), callee-cleaned: ES1GO's MTEditBox_UpdateCaret (0001f9a0), but a zero byte adds no width, where ES1GO's takes the glyph width of every byte.",
+      "source": "Herculan/docs/es1/shell/career.md; ES1XGO decompile at 0001f080",
+      "verified": {
+        "bytes": "0001f080+144",
+        "sha1": "a29c28475264",
         "scope": "body",
         "via": "decompile"
       }
@@ -3723,6 +3798,21 @@
       }
     },
     {
+      "address": "00029610",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "UnArmedAlert_OnMessage",
+      "description": "(menu, message): for target 100, with Shell_Mode 1 and Shell_BackdropId 4000 the target 1700 and MessageBox_SetKind(6), otherwise 9999 and Dialog_DeleteBox; then PlayerMec_Write (00022160), 000292bc, which deletes the mission map, and the bytes 0007838c and 00079421 cleared.",
+      "source": "Herculan/docs/es1/shell/war-map.md#the-expansions-unarmed-alert; ES1XGO decompile at 00029610",
+      "verified": {
+        "bytes": "00029610+103",
+        "sha1": "b34fe6310967",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00029d60",
       "binary": "ES1XGO",
       "type": "function",
@@ -4581,6 +4671,36 @@
       }
     },
     {
+      "address": "0003e2ac",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "SoundManager_FindFreeSlot",
+      "description": "ES1GO's SoundManager_FindFreeSlot (00042985), the same statements in different code.",
+      "source": "Herculan/docs/es1/sound/sound-manager.md; ES1XGO decompile at 0003e2ac",
+      "verified": {
+        "bytes": "0003e2ac+55",
+        "sha1": "270e9d984c3f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0003e2e4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "SoundManager_CreateObject",
+      "description": "ES1GO's SoundManager_CreateObject (000429db), the same statements in different code.",
+      "source": "Herculan/docs/es1/sound/sound-manager.md; ES1XGO decompile at 0003e2e4",
+      "verified": {
+        "bytes": "0003e2e4+373",
+        "sha1": "066dc3ccf35a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0003e4d0",
       "binary": "ES1XGO",
       "type": "function",
@@ -4758,6 +4878,36 @@
       }
     },
     {
+      "address": "00040c7c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "ShellSnc_Advance",
+      "description": "(player + 3): nothing with no records or while the clock 0007a470 is below the current record's end; otherwise the index +0xa stepped past each record whose end the clock has reached, and at the count +8 the byte 0008d96e, the player's +0x1a, set to 1.",
+      "source": "Herculan/docs/es1/shell/message-box.md#playing-it; ES1XGO decompile at 00040c7c",
+      "verified": {
+        "bytes": "00040c7c+160",
+        "sha1": "71d08729cdb0",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00040d1c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "ShellSnc_Release",
+      "description": "(player + 3): ES1GO's ShellSnc_Release (00045a04) with two additions, both with a sound: while the byte 0008d96e was set on entry it first calls the sound's slot +0x30 until that answers 0, and after the slot +0x14 it calls SoundObject_Unload(sound, 1).",
+      "source": "Herculan/docs/es1/shell/message-box.md#the-expansions-message-box; ES1XGO decompile at 00040d1c",
+      "verified": {
+        "bytes": "00040d1c+112",
+        "sha1": "be0539227bca",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00040db8",
       "binary": "ES1XGO",
       "type": "function",
@@ -4888,6 +5038,21 @@
       "verified": {
         "bytes": "00041c34+92",
         "sha1": "c1ba1ad024fd",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00044954",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "TtmScript_RunSoundCommand",
+      "description": "(script, string, words 7 to 1, opcode), returning 1: ES1GO's TtmScript_RunSoundCommand (0004a0e0) with three differences: 0xc102, with a sound, calls its slot +0x2c with Math_RandomBelow(Shell_RandomState, word 2) + 10; 0xc21f calls SoundObject_Unload(sound, 1) before destroying the old sound and passes 1, not 0, as SoundManager_CreateObject's third argument; 0xc220 plays without setting a volume.",
+      "source": "Herculan/docs/es1/formats/ttm-scripts.md#the-expansions-sounds; ES1XGO disassembly at 00044954 and 000434d5",
+      "verified": {
+        "bytes": "00044954+327",
+        "sha1": "db3630ed407e",
         "scope": "body",
         "via": "decompile"
       }

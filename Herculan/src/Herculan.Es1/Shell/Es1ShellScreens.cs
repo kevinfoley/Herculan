@@ -194,7 +194,7 @@ public sealed class Es1ShellScreens {
 	/// <see cref="HandleMessage"/> sets it for the alerts 3000 and 3333 over the war map, and <see cref="OpenQuitAlert"/>
 	/// for the quit question; while it is not 0 the war map's destructor keeps the briefing.
 	/// </summary>
-	public byte MapDrawCount { get; private set; }
+	public byte MapDrawCount { get; internal set; }
 
 	/// <summary>
 	/// <c>WarMap_BriefingPage</c> (<c>000809b2</c>), an <c>int16</c>, 0 in the image: the war map's <c>PgDn</c> presses less
@@ -1658,7 +1658,7 @@ public sealed class Es1ShellScreens {
 	private const short QuitAlertMainMenu = 888;
 
 	/// <summary>The backdrop group whose palette the quit question loads again, the service bay's.</summary>
-	private const short ServiceBayBackdrop = 4000;
+	internal const short ServiceBayBackdrop = 4000;
 
 	/// <summary>
 	/// <c>Shell_OpenQuitAlert</c> (<c>000408cc</c>), the frame loop's step 6 after a quit key

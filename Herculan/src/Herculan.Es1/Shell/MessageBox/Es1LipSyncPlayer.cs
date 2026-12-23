@@ -395,6 +395,8 @@ public sealed class Es1LipSyncPlayer {
 	/// <c>0x1e</c>, or to 1 when the script has no such page, and run once, then the script closed and the handle emptied;
 	/// the line released (<see cref="Release"/>); and <see cref="Playing"/>, <see cref="StopRequested"/> and the message
 	/// box's <i>up</i> (<c>0009b013</c>) cleared.
+	/// <para>In the expansion a line that ran out, <see cref="StopRequested"/> set, is released only once its sound has
+	/// ended (docs/es1/shell/message-box.md#the-expansions-message-box); the base game cuts the sound there.</para>
 	/// </summary>
 	public IEnumerable<Es1ShellWait> Stop() {
 		if (Handle != Es1TtmManager.NoHandle) {
@@ -409,6 +411,14 @@ public sealed class Es1LipSyncPlayer {
 			}
 
 			Handle = Es1TtmManager.NoHandle;
+		}
+
+		// The expansion's release (ES1XGO 00040d1c) of a line whose records ran out waits for its sound to end.
+		if (StopRequested && Data is { Build.IsExpansion: true } && LineSound is { } ending) {
+			while (ending.IsPlaying()) {
+				Sound?.Manager?.Driver.Update();
+				yield return Es1ShellWait.NextHostFrame;
+			}
 		}
 
 		Release();

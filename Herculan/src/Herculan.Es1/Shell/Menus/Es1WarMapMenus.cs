@@ -262,6 +262,11 @@ public sealed class Es1UnArmedAlert : Es1Menu {
 	/// (docs/es1/shell/between-missions.md#starting-the-mission-from-the-bay); in any other mode the target 9999; then the
 	/// mission map deleted and <see cref="Es1ShellScreens.MapRefresh"/> cleared. It writes no <c>data\player.mec</c>: the
 	/// load's stands.
+	/// <para>The expansion's (<c>ES1XGO 00029610</c>, docs/es1/shell/war-map.md#the-expansions-unarmed-alert) asks for the
+	/// service bay only when the backdrop is the bay's too; otherwise it also deletes the briefing's box. Either way it
+	/// writes <c>data\player.mec</c> (<see cref="Es1ShellMission.WritePlayerMec"/>) and clears
+	/// <see cref="Es1ShellScreens.MapDrawCount"/>. The box's destructor waits for nothing here, so its deletion is run
+	/// through.</para>
 	/// </summary>
 	public override void OnMessage(ref Es1MenuMessage message) {
 		if (message.Target != Proceed) {
@@ -269,11 +274,21 @@ public sealed class Es1UnArmedAlert : Es1Menu {
 		}
 
 		var screens = Context.Screens;
-		if (Context.Mission.Mode == 1) {
+		bool expansion = Context.Data.Build.IsExpansion;
+		if (Context.Mission.Mode == 1 && (!expansion || screens.BackdropId == Es1ShellScreens.ServiceBayBackdrop)) {
 			message = message with { Target = Es1ServiceBayMenu.Screen };
 			Context.Globals.MessageBox.SetKind(Es1ServiceBayMenu.LaunchKind);
 		} else {
 			message = message with { Target = Es1ShellScreens.LoadingScreen };
+			if (expansion && screens.Dialog is { } dialog) {
+				foreach (var _ in dialog.DeleteBox()) {
+				}
+			}
+		}
+
+		if (expansion) {
+			Context.Mission.WritePlayerMec();
+			screens.MapDrawCount = 0;
 		}
 
 		screens.DeleteMissionMap();

@@ -52,6 +52,14 @@ public sealed class Es1ShellSound {
 	/// and 1 in the expansion's.</summary>
 	private const byte ButtonPriority = 0, ExpansionButtonPriority = 1;
 
+	/// <summary>Whether the expansion's shell runs, as <see cref="Init"/> was told.</summary>
+	public bool IsExpansion { get; private set; }
+
+	/// <summary>The priority the shell gives a song, an animation's sound and a script's sound: 0 in the base game and 1 in
+	/// the expansion (<c>ShellMusic_Play</c>, <c>ES1XGO 000201d0</c>; <c>Anm_Play</c>, <c>00013a04</c>;
+	/// <c>TtmScript_RunSoundCommand</c>, <c>00044954</c>), where no unload to make room runs to read it.</summary>
+	public byte ObjectPriority => IsExpansion ? (byte)1 : (byte)0;
+
 	/// <summary>The click's name index, <c>res32\button.sfx</c>.</summary>
 	public const short ButtonIndex = 9;
 
@@ -109,6 +117,7 @@ public sealed class Es1ShellSound {
 	/// <exception cref="Es1FatalAssertException"><c>resource.cfg</c> does not open.</exception>
 	public void Init(string installRoot, bool debugMode, Func<string, string, byte[]?> read, IAudioBackend backend,
 			Es1SimClock timer, bool expansion, AudioVolumes? volumes = null) {
+		IsExpansion = expansion;
 		if (debugMode) {
 			return;
 		}
@@ -167,8 +176,8 @@ public sealed class Es1ShellSound {
 
 	/// <summary>
 	/// <c>ShellMusic_Play</c> (<c>00020a70</c>): nothing with no manager; otherwise
-	/// <see cref="StopMusic"/>, then <see cref="MusicObject"/> made with <see cref="Es1SoundManager.CreateObject"/>(2, 0,
-	/// track), loaded, its slot <c>+0x28</c> called with (−1, −1, <c>0xffff</c>), the endless repeat, and played through
+	/// <see cref="StopMusic"/>, then <see cref="MusicObject"/> made with <see cref="Es1SoundManager.CreateObject"/>(2,
+	/// <see cref="ObjectPriority"/>, track), loaded (the expansion leaves that to the play), its slot <c>+0x28</c> called with (−1, −1, <c>0xffff</c>), the endless repeat, and played through
 	/// slot <c>+0x10</c> while <see cref="MusicOption"/> is set. The object is made and loaded with the option off, so
 	/// that the MUSIC box (<see cref="SetMusicPlaying"/>) has one to play. An object not made is not loaded or played, an
 	/// engine guard where retail calls through a null object.
@@ -194,7 +203,7 @@ public sealed class Es1ShellSound {
 
 	/// <summary><see cref="PlayMusic"/>'s steps after <see cref="StopMusic"/>: <see cref="MusicObject"/> made, loaded, repeated and played.</summary>
 	private void CreateMusic(Es1SoundManager manager, short track) {
-		MusicObject = manager.CreateObject(2, 0, track);
+		MusicObject = manager.CreateObject(2, ObjectPriority, track);
 		if (MusicObject is not { } music) {
 			return;
 		}

@@ -202,6 +202,14 @@ Some commands act only on a page's first run, while `+0x42` is 0 ("first run"), 
 
 `TtmScript_FixRect` (`000472a2`), given a script and a rect, calls `Display_CopyRectToPage` (`0004c17c`)(`Ttm_Configure`'s *a*, the display's draw page `+0x38`, rect), which copies the rect into the background page and queues it for the other page ([fixing a rect](../rendering/screen-pages.md#fixing-a-rect)).
 
+### The expansion's sounds
+
+**In the expansion a script sets its sound's volume itself, where the base game picks one at random as the sound plays.** `ES1XGO`'s `TtmScript_RunSoundCommand` (`00044954`) has the base's guards and differs in three commands:
+
+- `0xc102`, with a sound object: calls its `+0x2c` slot with `Math_RandomBelow`(`Shell_RandomState`, the command's second word) + 10, as a byte. The first word is not read.
+- `0xc21f`: unloads the old sound's data with `SoundObject_Unload`(sound, 1) before destroying it, and makes the new one with priority 1 where the base passes 0.
+- `0xc220`: plays the sound at the volume it has, with no draw.
+
 ### The random choice
 
 `TtmScript_RunPage` keeps five words and a flag on its stack, each call starting them as the data at `00083854`–`0008385d` with the flag cleared. A `0x5005` with the flag clear, or with `+0x1ae` not −1, stores the running sums of its five arguments, 16-bit, and sets the flag. A later `0x5005` in the same call, with `+0x1ae` still −1, draws *r* = `Math_RandomBelow`(`0009aec0`, the fifth sum), takes the first of the five sums above *r*, compared signed, and sets the next page `+0x1ae` to the page labelled by its own argument in that place; with none above *r* it takes its first argument. `C0_BRD.TTM`'s first page loads `c0_brd.BMP`, then gives a first `0x5005` the weights 20, 20, 20, 0, 0 and a second the labels 1, 2, 3, −1, −1: the script goes on to page 1, 2 or 3, a third of the time each, and each of those draws two frames, fixes a rect and ends with `0x0110`.

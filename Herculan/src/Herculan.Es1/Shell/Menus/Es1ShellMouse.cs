@@ -22,8 +22,14 @@ public sealed class Es1ShellMouse {
 	// The callback slots, the words 0007f0c8, 0007f0ca and 0007f0cc.
 	private int _moveSlot, _pressSlot, _releaseSlot;
 
-	public Es1ShellMouse(Es1MenuGlobals globals) {
+	// The expansion's release differs (OnLeftRelease).
+	private readonly bool _isExpansion;
+
+	/// <param name="globals">The menus' shared state.</param>
+	/// <param name="isExpansion">Whether the expansion's shell runs.</param>
+	public Es1ShellMouse(Es1MenuGlobals globals, bool isExpansion) {
 		_globals = globals;
+		_isExpansion = isExpansion;
 	}
 
 	/// <summary>
@@ -145,6 +151,10 @@ public sealed class Es1ShellMouse {
 	/// <see cref="Es1MenuGlobals.PressedIndex"/> −1. Otherwise, with the point in the window,
 	/// <see cref="Es1DUIWindow.OnRelease"/>, and outside it <see cref="Es1MenuGlobals.PressedIndex"/> −1. A pressed index
 	/// past the controls posts nothing, an engine guard.
+	/// <para>The expansion's (<c>ES1XGO 0001c988</c>, docs/es1/shell/menu-input.md#the-expansions-release) takes the
+	/// tracking branch only with a control pressed, and on a release outside the window puts a pressed control up, marks
+	/// it changed and calls its slot <c>+0xc</c> (<see cref="Es1DUIControl.Invalidate"/>) before
+	/// <see cref="Es1MenuGlobals.PressedIndex"/> is −1, where the base game leaves the control drawn as pressed.</para>
 	/// </summary>
 	/// <param name="record">The mouse record.</param>
 	private void OnLeftRelease(Es1MouseRecord record) {
@@ -156,7 +166,7 @@ public sealed class Es1ShellMouse {
 		globals.InputReady = false;
 		if (globals.Active is not { } window) {
 			globals.PressedIndex = -1;
-		} else if (globals.Tracking) {
+		} else if (globals.Tracking && (!_isExpansion || globals.PressedIndex != -1)) {
 			if (window.HasControl(globals.PressedIndex)) {
 				var control = window.Controls[globals.PressedIndex];
 				control.State = Es1DUIControl.Up;
@@ -169,6 +179,13 @@ public sealed class Es1ShellMouse {
 		} else if (window.Holds(record.X, record.Y)) {
 			window.OnRelease(globals, record.X, record.Y);
 		} else {
+			if (_isExpansion && window.HasControl(globals.PressedIndex)) {
+				var control = window.Controls[globals.PressedIndex];
+				control.State = Es1DUIControl.Up;
+				control.Changed = true;
+				control.Invalidate();
+			}
+
 			globals.PressedIndex = -1;
 		}
 

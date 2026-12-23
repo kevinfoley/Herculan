@@ -594,7 +594,7 @@ public sealed class Es1TtmPlayer {
 				case 0xc000:
 					// The simulator steps over these opcodes.
 					if (_shell) {
-						RunSoundCommand(opcode, text);
+						RunSoundCommand(opcode, text, a2);
 					}
 
 					continue;
@@ -833,10 +833,15 @@ public sealed class Es1TtmPlayer {
 	/// gives its slot <c>+0x2c</c> the volume <c>Math_RandomBelow</c>(<c>Shell_RandomState</c>, 25) + 10 as a byte,
 	/// plays it through its slot <c>+0x10</c> and sets <see cref="SoundPlayed"/>. Every other opcode does nothing. A
 	/// <c>0xc21f</c> with no string makes no sound here, an engine guard.
+	/// <para>The expansion's (<c>ES1XGO 00044954</c>, docs/es1/formats/ttm-scripts.md#the-expansions-sounds) acts on
+	/// <c>0xc102</c> too, giving <see cref="Sound"/> the volume <c>Math_RandomBelow</c>(<c>Shell_RandomState</c>, its
+	/// second word) + 10, and its <c>0xc220</c> plays at the volume the sound has.</para>
 	/// </summary>
 	/// <param name="opcode">The command's opcode.</param>
 	/// <param name="name">The command's string, or null.</param>
-	private void RunSoundCommand(ushort opcode, string? name) {
+	/// <param name="a2">The command's second word.</param>
+	private void RunSoundCommand(ushort opcode, string? name, short a2) {
+		bool expansion = _manager.Sound?.IsExpansion ?? false;
 		if ((_manager.SoundOption?.Invoke() ?? 0) == 0 || SoundPlayed) {
 			return;
 		}
@@ -845,17 +850,29 @@ public sealed class Es1TtmPlayer {
 			case 0xc21f:
 				DestroySound();
 				if (name != null && _manager.Sound?.Manager is { } sounds && sounds.SetSampleName(SoundIndex, _manager.BuildPath(name))) {
-					Sound = sounds.CreateObject(2, 0, SoundIndex);
+					Sound = sounds.CreateObject(2, _manager.Sound.ObjectPriority, SoundIndex);
 				}
 
 				break;
+			case 0xc102 when expansion && Sound is { } sound:
+				SetRandomVolume(sound, a2);
+				break;
 			case 0xc220 when Sound is { } sound:
-				sound.SetVolume(unchecked((sbyte)(byte)((_manager.RandomBelow?.Invoke(25) ?? 0) + 10)));
+				if (!expansion) {
+					SetRandomVolume(sound, 25);
+				}
+
 				sound.Play();
 				SoundPlayed = true;
 				break;
 		}
 	}
+
+	/// <summary>A sound's slot <c>+0x2c</c> called with a draw below a bound, plus 10, as a byte.</summary>
+	/// <param name="sound">The sound.</param>
+	/// <param name="bound">The bound the draw stays below.</param>
+	private void SetRandomVolume(Es1SoundObject sound, short bound) =>
+		sound.SetVolume(unchecked((sbyte)(byte)((_manager.RandomBelow?.Invoke(bound) ?? 0) + 10)));
 
 	/// <summary>The name index <c>0xc21f</c> renames, <c>res32\xxxxxxxx.raw</c> in the shell's names.</summary>
 	private const short SoundIndex = 0xe;

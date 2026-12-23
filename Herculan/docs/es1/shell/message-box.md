@@ -283,6 +283,8 @@ It sets no page and adds no dirty box: it draws on the display's current draw pa
 
 **The loop and the answer.** The expansion's `MessageBox_Run` (`00035510`) runs the base's loop and answer, and then tests the block the loop ended on: when its key word `+0` or first button byte `+0xa` is set, it reads the input with `Input_PollDeviceBlock` (`000265ac`) until one read holds neither, with no frame between reads, so the key or click that answered the box is let go before the frame loop goes on. Its `MessageBox_Answer` (`000355a8`) path for the kinds that post the next screen shows no cursor, where the base's calls the raster slot `00086628`.
 
+**The text and the voice.** `DialogBox_Layout` (`0001a084`) spaces the lines at the font's cell height less 3, where the base takes 2 off ([laying out the text](#laying-out-the-text)). `ShellSnc_Release` (`00040d1c`) starts with the player's byte `+0x1a` (`0008d96e`), which `ShellSnc_Advance` (`00040c7c`) sets when a line's records run out: while it is set the release waits, through the sound's slot `+0x30`, until the sound has ended, so a voice longer than its records is heard to its end. A line stopped before its records run out is cut, as in the base.
+
 ## Open
 
 - **Open:** a caller of `DialogBox_SetFont` (`00018e40`): `es2_xref.py` finds no branch to it and no stored pointer.

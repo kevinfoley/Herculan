@@ -128,6 +128,10 @@ Each of 108, 109 and 1503 to 1506, while `Shell_MissionMap` is set, calls a slot
 
 What the extender does with that fault is [Open](#open), as is whether any single mission reaches the path ([Open](#open)). In a career PROCEED goes to 1700 with message box kind 6 instead (the career's). ES2's shell has no counterpart to compare: its briefing is a view of its mission screen ([the mission screen](../../retail/shell/mission-screen.md)), and `es2_naming.py match` of `Shell_DrawScreen`'s range against `VSHELL` finds no candidate.
 
+### The expansion's unarmed alert
+
+**In the expansion PROCEED takes a career's player to the service bay only from the bay itself; over the war map it goes to the loading screen.** `ES1XGO`'s `UnArmedAlert_OnMessage` (`00029610`) makes the target 1700 with the message box's kind 6 only when `Shell_Mode` is 1 and `Shell_BackdropId` is 4000, the bay's group. Otherwise the target is 9999, and the briefing's box is deleted with `Dialog_DeleteBox` (`000196b8`). In both cases it writes `data\player.mec` with `PlayerMec_Write` (`00022160`), which the base's does not, deletes the map, and clears the refresh byte `0007838c` and the draw count `00079421`.
+
 ## Functions
 
 | ES1 | Address |

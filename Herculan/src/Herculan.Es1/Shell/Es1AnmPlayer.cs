@@ -59,7 +59,7 @@ public sealed class Es1AnmPlayer {
 
 		if (soundIndex != -1 && _sound.Manager is { } manager) {
 			Sound?.Destroy();
-			Sound = manager.CreateObject(2, 0, soundIndex);
+			Sound = manager.CreateObject(2, _sound.ObjectPriority, soundIndex);
 			if (soundOption != 0 && Sound is { } sound) {
 				if (_sound.MusicObject is { } music) {
 					foreach (var wait in _sound.FadeOut(music)) {

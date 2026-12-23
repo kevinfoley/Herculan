@@ -94,7 +94,7 @@ public abstract class Es1DialogBox {
 
 	/// <summary>
 	/// <c>DialogBox_Layout</c> (<c>000198a6</c>) (docs/es1/shell/message-box.md#laying-out-the-text): with <i>h</i> the font's
-	/// cell height less 2 (<c>HudFont_CellHeight2</c>), the slot count the text's width over the box's width plus 2, the
+	/// cell height less 2, or less 3 in the expansion (<c>ES1XGO 0001a084</c>) (<c>HudFont_CellHeight2</c>), the slot count the text's width over the box's width plus 2, the
 	/// lines a page holds the box's height over <i>h</i>, the page count the slot count over that plus 1 when the two
 	/// differ, the page 0; the slots cleared; line <i>i</i>'s point (left, top + (<i>i</i> + 1)<i>h</i>); and the text cut
 	/// into lines (<see cref="Wrap"/>), its count dropped. A box with no font, a width or line height of 0 or less, or no
@@ -108,7 +108,7 @@ public abstract class Es1DialogBox {
 			return;
 		}
 
-		short lineHeight = (short)(font.CellHeight - 2);
+		short lineHeight = (short)(font.CellHeight - (Dialog.Player.Data is { Build.IsExpansion: true } ? 3 : 2));
 		if (width <= 0 || lineHeight <= 0 || (rect.Y1 - rect.Y0) / lineHeight is not (> 0 and var perPage)) {
 			return;
 		}

@@ -164,7 +164,7 @@ public static class Es1ShellHost {
 			_screens.PollInput = _frame.PollInput;
 			_screens.LatchButton = _frame.LatchButton;
 			_screens.Film = CreateFilm(cd);
-			_shellMouse = new Es1ShellMouse(_globals);
+			_shellMouse = new Es1ShellMouse(_globals, build.IsExpansion);
 		}
 
 		/// <summary>
