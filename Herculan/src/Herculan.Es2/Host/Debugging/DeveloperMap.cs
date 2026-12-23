@@ -20,6 +20,10 @@ namespace Herculan.Es2.Host.Debugging;
 /// both sides, the wrecks faded. A line runs from each ordered squad's leader to where its order sends it
 /// (<see cref="DrawOrderLines"/>). This engine's own, not retail's.
 ///
+/// <para>Under the units are the mission's trigger areas (<see cref="DrawTriggerAreas"/>) and the routes its groups walk
+/// (<see cref="DrawRoutes"/>), in the mission editor's colours, each with a checkbox in the toolbar that hides it. A legend of the areas' colours
+/// shows with them (<see cref="DrawTriggerLegend"/>).</para>
+///
 /// <para>The mouse wheel zooms about the pointer, from the whole zone in to <see cref="ClosestUnitsPerPixel"/>. Zoomed in,
 /// the map pans by dragging it or by holding the pointer against an edge of the window. Hovering over a unit shows its
 /// name, condition and order. The upper right shows the simulated time since the mission started, and "Timescale" runs the simulation paused or faster than real time
@@ -47,6 +51,25 @@ sealed class DeveloperMap : IMenuBarPanel, IDisposable {
 	// The hover's pick radius at least, in pixels on a 100% display.
 	private const float PickRadius = 8f;
 
+	// The mission editor's colours (MissionOverlay): an area by who trips it, the player's route apart from the others.
+	private static readonly Vector3 PlayerTriggerColor = new(1f, 0.62f, 0.1f);
+	private static readonly Vector3 GroupTriggerColor = new(0.95f, 0.3f, 0.3f);
+	private static readonly Vector3 TargetTriggerColor = new(0.85f, 0.45f, 1f);
+	private static readonly Vector3 RouteColor = new(0.3f, 0.85f, 1f);
+	private static readonly Vector3 PlayerRouteColor = new(0.4f, 1f, 0.45f);
+
+	// An activated trigger's area, against one still waiting.
+	private const float ActivatedAlpha = 0.35f;
+
+	// The legend's rows: the colour, how strongly it is drawn, and what it means. The three colours are the trigger
+	// subjects' (MissionAction.Type): 0-1, 2-6 and 7-10.
+	private static readonly (Vector3 Color, float Alpha, string Text)[] TriggerLegend = [
+		(PlayerTriggerColor, 1f, "The player or their squad"),
+		(GroupTriggerColor, 1f, "Any group of one side or type"),
+		(TargetTriggerColor, 1f, "One specific unit, structure or group"),
+		(PlayerTriggerColor, ActivatedAlpha, "Faded: already activated"),
+	];
+
 	private static readonly (string Label, double Scale)[] TimeScales = [
 		("Paused", 0), ("1x", 1), ("3x", 3), ("5x", 5), ("10x", 10),
 	];
@@ -60,6 +83,8 @@ sealed class DeveloperMap : IMenuBarPanel, IDisposable {
 	private SimObject? _player;
 	private bool _focus;
 	private int _timeScale = 1;
+	private bool _showTriggerAreas = true;
+	private bool _showRoutes = true;
 
 	// The view: the world point at the canvas's centre, and world units a pixel; NaN until the first frame fits the zone.
 	private double _centreX;
@@ -162,10 +187,22 @@ sealed class DeveloperMap : IMenuBarPanel, IDisposable {
 		var view = Steer(grid, origin, size, hovered, dragging);
 		DrawTerrain(drawList, grid, view);
 		DrawGrid(drawList, grid, view, origin, size);
+		if (_showTriggerAreas) {
+			DrawTriggerAreas(drawList, world, view);
+		}
+
+		if (_showRoutes) {
+			DrawRoutes(drawList, world, view);
+		}
+
 		DrawOrderLines(drawList, world, view);
 		_drawn.Clear();
 		DrawUnits(drawList, world, icons, squad, view);
 		drawList.AddRectFilled(origin, origin + new Vector2(size.X, toolbarHeight), ImGui.GetColorU32(new Vector4(0f, 0f, 0f, 0.6f)));
+		if (_showTriggerAreas) {
+			DrawTriggerLegend(drawList, origin + new Vector2(0f, toolbarHeight));
+		}
+
 		drawList.PopClipRect();
 		drawList.ChannelsMerge();
 
@@ -179,7 +216,7 @@ sealed class DeveloperMap : IMenuBarPanel, IDisposable {
 		}
 	}
 
-	// The title and "Close" at the top left, the mission time and "Timescale" at the top right; the toolbar's height.
+	// "Close", the title and the layers' checkboxes at the top left, the mission time and "Timescale" at the top right; the toolbar's height.
 	private float DrawToolbar(Vector2 origin, Vector2 size, double elapsedMilliseconds) {
 		var style = ImGui.GetStyle();
 		float pad = ScaledImGui.Scaled(8f);
@@ -191,6 +228,10 @@ sealed class DeveloperMap : IMenuBarPanel, IDisposable {
 		ImGui.SameLine();
 		ImGui.AlignTextToFramePadding();
 		ImGui.TextUnformatted("Developer Map");
+		ImGui.SameLine(0f, style.ItemSpacing.X * 3f);
+		ImGui.Checkbox("Trigger areas", ref _showTriggerAreas);
+		ImGui.SameLine(0f, style.ItemSpacing.X * 2f);
+		ImGui.Checkbox("Routes", ref _showRoutes);
 
 		string current = TimeScales[_timeScale].Label;
 		float comboWidth = ScaledImGui.Scaled(90f);
@@ -296,6 +337,124 @@ sealed class DeveloperMap : IMenuBarPanel, IDisposable {
 				drawList.AddLine(new Vector2(top.X, sy), new Vector2(bottom.X, sy), color);
 			}
 		}
+	}
+
+	// Every area a trigger tests, once however many test it, labelled with their numbers in the "Mission Scripting" window
+	// and coloured by who trips the first of them. It fades once all of them have activated, since a trigger activates once
+	// (MissionActionState.Activated). A circle is drawn true, as the editor draws it, though the test's approximate distance
+	// falls up to about a tenth short of it between the axes (MissionTriggerArea.Contains).
+	private static void DrawTriggerAreas(ImDrawListPtr drawList, SimWorld world, View view) {
+		var actions = world.Mission.Actions;
+		var tested = actions.SelectMany((action, index) => action.Record.Areas.Distinct().Select(area => (Area: area, Index: index)));
+		foreach (var triggers in tested.GroupBy(entry => entry.Area, entry => entry.Index)) {
+			var area = triggers.Key;
+			var color = actions[triggers.First()].Record.Type switch {
+				MissionAction.SubjectPlayer or MissionAction.SubjectPlayerGroup => PlayerTriggerColor,
+				>= MissionAction.SubjectTargetMech => TargetTriggerColor,
+				_ => GroupTriggerColor,
+			};
+			float alpha = triggers.All(index => actions[index].Activated) ? ActivatedAlpha : 1f;
+			var (fill, outline) = AreaColors(color, alpha);
+			float thickness = ScaledImGui.Scaled(1.5f);
+			var a = view.ToScreen(area.A.X, area.A.Y);
+			Vector2 top;
+			if (area.Shape == MissionTriggerShape.Circle) {
+				float radius = (float)(area.Radius / view.UnitsPerPixel);
+				drawList.AddCircleFilled(a, radius, fill);
+				drawList.AddCircle(a, radius, outline, 0, thickness);
+				top = a - new Vector2(0f, radius);
+			} else {
+				var b = view.ToScreen(area.B.X, area.B.Y);
+				var min = Vector2.Min(a, b);
+				var max = Vector2.Max(a, b);
+				drawList.AddRectFilled(min, max, fill);
+				drawList.AddRect(min, max, outline, 0f, ImDrawFlags.None, thickness);
+				top = new Vector2((min.X + max.X) / 2f, min.Y);
+			}
+
+			// Inside the top edge, not at the centre, which areas of different sizes often share.
+			string label = $"Trigger {string.Join(", ", triggers.Select(index => index + 1))}";
+			DrawLabel(drawList, top + new Vector2(-ImGui.CalcTextSize(label).X / 2f, ScaledImGui.Scaled(4f)), label, color, alpha);
+		}
+	}
+
+	// An area's fill and outline, which the legend's swatches share.
+	private static (uint Fill, uint Outline) AreaColors(Vector3 color, float alpha) =>
+		(ImGui.GetColorU32(new Vector4(color, 0.12f * alpha)), ImGui.GetColorU32(new Vector4(color, 0.9f * alpha)));
+
+	// What the areas' colours mean, on a dark panel under the toolbar's left end. Only drawn, so the map beneath it still
+	// takes the pointer.
+	private static void DrawTriggerLegend(ImDrawListPtr drawList, Vector2 corner) {
+		const string Title = "Trigger areas are tripped by:";
+		float pad = ScaledImGui.Scaled(8f);
+		float line = ImGui.GetTextLineHeight();
+		float row = line + ScaledImGui.Scaled(4f);
+		float textX = line * 1.5f + pad;
+		float width = MathF.Max(ImGui.CalcTextSize(Title).X, textX + TriggerLegend.Max(entry => ImGui.CalcTextSize(entry.Text).X));
+		var at = corner + new Vector2(pad);
+		uint text = ImGui.GetColorU32(ImGuiCol.Text);
+		drawList.AddRectFilled(at, at + new Vector2(width + pad * 2f, row * TriggerLegend.Length + line + pad * 2f),
+			ImGui.GetColorU32(new Vector4(0f, 0f, 0f, 0.6f)));
+		at += new Vector2(pad);
+		drawList.AddText(at, text, Title);
+		foreach (var (color, alpha, meaning) in TriggerLegend) {
+			at.Y += row;
+			var (fill, outline) = AreaColors(color, alpha);
+			var swatch = at + new Vector2(line * 1.5f, line);
+			drawList.AddRectFilled(at, swatch, fill);
+			drawList.AddRect(at, swatch, outline, 0f, ImDrawFlags.None, ScaledImGui.Scaled(1.5f));
+			drawList.AddText(at + new Vector2(textX, 0f), text, meaning);
+		}
+	}
+
+	// Each route a group walks, its first order's (MissionGroup.Route), once however many walk it, the player's last so that
+	// it is on top. The waypoints are named as the editor marks them, "Start" and then their numbers, except that another
+	// group's start carries the groups' numbers, those of the hover's order line. A closed route's last waypoint is its first,
+	// and a waypoint on the same point as the one before it is not marked again.
+	private static void DrawRoutes(ImDrawListPtr drawList, SimWorld world, View view) {
+		var playerGroup = world.PlayerMech?.Group;
+		var routes = new List<(IReadOnlyList<Vec3i> Points, List<MissionGroup> Groups)>();
+		foreach (var group in world.Groups) {
+			if (group.Route.Count == 0) {
+				continue;
+			}
+
+			int same = routes.FindIndex(route => route.Points.SequenceEqual(group.Route));
+			if (same >= 0) {
+				routes[same].Groups.Add(group);
+			} else {
+				routes.Add((group.Route, [group]));
+			}
+		}
+
+		foreach (var (points, groups) in routes.OrderBy(route => playerGroup != null && route.Groups.Contains(playerGroup))) {
+			bool players = playerGroup != null && groups.Contains(playerGroup);
+			var color = players ? PlayerRouteColor : RouteColor;
+			uint packed = ImGui.GetColorU32(new Vector4(color, 0.9f));
+			for (int i = 1; i < points.Count; i++) {
+				drawList.AddLine(view.ToScreen(points[i - 1].X, points[i - 1].Y), view.ToScreen(points[i].X, points[i].Y),
+					packed, ScaledImGui.Scaled(2f));
+			}
+
+			string start = players ? "Start"
+				: $"{(groups.Count == 1 ? "Group" : "Groups")} {string.Join(", ", groups.Select(group => group.Index))}";
+			int count = points.Count > 1 && points[^1] == points[0] ? points.Count - 1 : points.Count;
+			for (int i = 0; i < count; i++) {
+				if (i > 0 && points[i] == points[i - 1]) {
+					continue;
+				}
+
+				var at = view.ToScreen(points[i].X, points[i].Y);
+				drawList.AddCircleFilled(at, ScaledImGui.Scaled(3.5f), packed);
+				DrawLabel(drawList, at + new Vector2(ScaledImGui.Scaled(6f), 0f), i == 0 ? start : i.ToString(), color, 1f);
+			}
+		}
+	}
+
+	// Text over the terrain, with a dark shadow so that it reads on pale ground.
+	private static void DrawLabel(ImDrawListPtr drawList, Vector2 at, string text, Vector3 color, float alpha) {
+		drawList.AddText(at + Vector2.One, ImGui.GetColorU32(new Vector4(0f, 0f, 0f, 0.8f * alpha)), text);
+		drawList.AddText(at, ImGui.GetColorU32(new Vector4(color, alpha)), text);
 	}
 
 	// A one-pixel line in its side's colour from each ordered squad's leader to where its order sends it, under the icons:
