@@ -43,7 +43,7 @@ public sealed class Es1Music {
 	public bool Switching { get; set; }
 
 	/// <summary>
-	/// <c>Music_Tick</c> (<c>000585dc</c>), with <paramref name="musicOption"/> the preferences' option 0 (<c>000bd562</c>),
+	/// <c>Music_Tick</c> (<c>000585dc</c>), with the preferences' option 0 (<c>000bd562</c>),
 	/// as the doc section lays it out. The clock is <see cref="Es1SimClock.Clock"/>. A seen object is measured from
 	/// <see cref="Es1SimGlobals.LocalPlayerMech"/> with <c>Math_DistanceBetweenPoints</c> (<c>00063c20</c>) before the
 	/// cockpit's two target tests, and a flyer's distance the same way.
@@ -54,6 +54,8 @@ public sealed class Es1Music {
 	/// object, where retail calls through a null one, the switch's volume steps do nothing and
 	/// the fade ends at once.</para>
 	/// </summary>
+	/// <param name="globals">The simulation's globals.</param>
+	/// <param name="musicOption">The preferences' option 0.</param>
 	public void Tick(Es1SimGlobals globals, byte musicOption) {
 		var sound = globals.Sound;
 		if (sound.Manager == null || musicOption == 0) {

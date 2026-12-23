@@ -103,7 +103,11 @@ sealed class Es1DiscInstaller(LocalizationTable localization, bool expansionOnly
 		ImGui.EndDisabled();
 	}
 
-	/// <summary>For the expansion's disc, the layout the script takes for <paramref name="destination"/> and its size, or why it refuses the folder.</summary>
+	/// <summary>
+	/// For the expansion's disc, the layout the script takes for the destination and its size, or why it refuses the
+	/// folder.
+	/// </summary>
+	/// <param name="destination">The destination folder.</param>
 	public void DrawDestination(string destination) {
 		if (_expansion == null || destination.Length == 0) {
 			return;

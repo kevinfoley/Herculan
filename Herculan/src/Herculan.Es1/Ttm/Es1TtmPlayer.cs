@@ -183,21 +183,25 @@ public sealed class Es1TtmPlayer {
 	/// </summary>
 	public Func<Es1PanelCanvas>? Context { get; set; }
 
-	/// <summary>The bitmap array in slot <paramref name="slot"/>, or none.</summary>
+	/// <summary>The bitmap array in a slot, or none.</summary>
+	/// <param name="slot">The slot.</param>
 	public IReadOnlyList<DynamixBitmap>? Bitmaps(int slot) => _bitmaps[slot];
 
 	/// <summary>
-	/// <c>TtmScript_Load</c>(script, <paramref name="mode"/>, <paramref name="loop"/>[, <paramref name="context"/>],
-	/// <paramref name="name"/>) (docs/es1/formats/ttm-scripts.md#loading): in the shell the name kept; the file read through
-	/// <see cref="Es1TtmScriptTransformer"/> from <c>TtmScript_BuildPath</c>'s path, a path that does not open answering
-	/// 3 in the simulator and 1 in the shell, whose only test of the open it is; the simulator's 2 when <c>TT3:</c>'s method
-	/// byte is not 1, which the shell does not read; 1 when the script does not unpack; the page count, the shell's word or
-	/// the simulator's low byte; the slots, saved regions and cycling directions emptied, the loop flag and mode set, the
-	/// once flag, page and palette slot 0, no jump (nor, in the shell, random choice), the shell's render context
-	/// <paramref name="context"/>, the call, wait and cycle words 0, cycling off and the three colours 10; the pages
-	/// indexed as <c>TtmScript_IndexPages</c> (<c>000480d1</c>, <c>ES1DBSIM 0007a940</c>) does, 2 when that fails. Answers
-	/// 0 when loaded.
+	/// <c>TtmScript_Load</c> (docs/es1/formats/ttm-scripts.md#loading): in the shell the name kept; the file read
+	/// through <see cref="Es1TtmScriptTransformer"/> from <c>TtmScript_BuildPath</c>'s path, a path that does not open
+	/// answering 3 in the simulator and 1 in the shell, whose only test of the open it is; the simulator's 2 when
+	/// <c>TT3:</c>'s method byte is not 1, which the shell does not read; 1 when the script does not unpack; the page
+	/// count, the shell's word or the simulator's low byte; the slots, saved regions and cycling directions emptied,
+	/// the loop flag and mode set, the once flag, page and palette slot 0, no jump (nor, in the shell, random choice),
+	/// the shell's render context, the call, wait and cycle words 0, cycling off and the three colours 10; the pages
+	/// indexed as <c>TtmScript_IndexPages</c> (<c>000480d1</c>, <c>ES1DBSIM 0007a940</c>) does, 2 when that fails.
+	/// Answers 0 when loaded.
 	/// </summary>
+	/// <param name="mode">The script's mode.</param>
+	/// <param name="loop">The loop flag.</param>
+	/// <param name="context">The shell's render context, or null.</param>
+	/// <param name="name">The script's name.</param>
 	internal int Load(int mode, int loop, Func<Es1PanelCanvas>? context, string name) {
 		if (_shell) {
 			Name = name;
@@ -258,17 +262,21 @@ public sealed class Es1TtmPlayer {
 		return 0;
 	}
 
-	/// <summary><c>TtmScript_Run</c>(script, <paramref name="ticks"/>) with its waits passed over (<see cref="RunWaiting"/>), as the simulator's run, which has none.</summary>
+	/// <summary>
+	/// <c>TtmScript_Run</c> with its waits passed over (<see cref="RunWaiting"/>), as the simulator's run, which has
+	/// none.
+	/// </summary>
+	/// <param name="ticks">The ticks passed.</param>
 	public void Run(short ticks) {
 		foreach (var _ in RunWaiting(ticks)) {
 		}
 	}
 
 	/// <summary>
-	/// <c>TtmScript_Run</c>(script, <paramref name="ticks"/>), the script's or the default render context installed for the
-	/// run, in the manager's mode: <see cref="RunShell"/> or <see cref="RunSimulator"/>. The retraces are those the shell's
-	/// fades wait for.
+	/// <c>TtmScript_Run</c>, the script's or the default render context installed for the run, in the manager's mode:
+	/// <see cref="RunShell"/> or <see cref="RunSimulator"/>. The retraces are those the shell's fades wait for.
 	/// </summary>
+	/// <param name="ticks">The ticks passed.</param>
 	public IEnumerable<Es1Retrace> RunWaiting(short ticks) {
 		_canvas = (_shell ? Context ?? _manager.DefaultContext : Context)?.Invoke();
 		try {
@@ -445,11 +453,12 @@ public sealed class Es1TtmPlayer {
 	}
 
 	/// <summary>
-	/// <c>TtmScript_SetPage</c>: the shell's (<c>000470e7</c>), below the page count, moves to <paramref name="page"/>,
-	/// reloads the wait, clears the once, sound and page-ran flags and sets the mode to <see cref="Playing"/>; the
-	/// simulator's <c>Ttm_SetPage</c> (<c>ES1DBSIM 00069904</c>) only stores the page. Answers whether the page was below
-	/// the count.
+	/// <c>TtmScript_SetPage</c>: the shell's (<c>000470e7</c>), below the page count, moves to the page, reloads the
+	/// wait, clears the once, sound and page-ran flags and sets the mode to <see cref="Playing"/>; the simulator's
+	/// <c>Ttm_SetPage</c> (<c>ES1DBSIM 00069904</c>) only stores the page. Answers whether the page was below the
+	/// count.
 	/// </summary>
+	/// <param name="page">The page.</param>
 	internal bool SetPage(short page) {
 		if (_shell ? (ushort)page >= PageCount : (byte)page >= (byte)PageCount) {
 			return false;
@@ -498,10 +507,11 @@ public sealed class Es1TtmPlayer {
 	}
 
 	/// <summary>
-	/// <c>TtmScript_FindLabel</c> (<c>0004741a</c>, <c>ES1DBSIM 00079ef4</c>)(script, <paramref name="label"/>): the first
-	/// page whose first command is <c>0x1101</c> or <c>0x1111</c> with the label, the simulator's as a byte; 0 when none
-	/// is, the shell's message formatted into a buffer it does not use.
+	/// <c>TtmScript_FindLabel</c> (<c>0004741a</c>, <c>ES1DBSIM 00079ef4</c>): the first page whose first command is
+	/// <c>0x1101</c> or <c>0x1111</c> with the label, the simulator's as a byte; 0 when none is, the shell's message
+	/// formatted into a buffer it does not use.
 	/// </summary>
+	/// <param name="label">The label.</param>
 	public short FindLabel(short label) {
 		for (int page = 0; page < PageCount && page < _pages.Length; page++) {
 			ushort opcode = Word(_pages[page]);
@@ -517,18 +527,20 @@ public sealed class Es1TtmPlayer {
 	private short PageNumber(int page) => _shell ? (short)page : (byte)page;
 
 	/// <summary>
-	/// <c>TtmScript_RunPage</c>(script, <paramref name="page"/>), the page's commands from its start until <c>0x0ff0</c>
-	/// (docs/es1/formats/ttm-scripts.md#the-interpreter, docs/es1/simulation/cockpit-ttm-scripts.md#the-simulators-commands):
-	/// <c>0x1301</c> and <c>0x1311</c> renumbered to <c>0xc051</c> and <c>0xc061</c>; the seven words after the opcode
-	/// read as <i>a1</i> to <i>a7</i>, whatever its count, and the walk stepped past its arguments by its low four bits,
-	/// past a point list's count and 2<i>n</i> words, <c>TtmScript_CopyArgBytes</c> copying its first (4<i>n</i> &amp;
-	/// <c>0xff</c>) bytes, at most 100, to the buffer, or past a string as <c>TtmScript_SkipString</c> steps; during a
-	/// call, <i>a1</i> and <i>a2</i> of a draw other than <c>0xa601</c>, <c>0xaf1f</c> and <c>0xaf2f</c> moved by the
-	/// call's x and y, and <i>a3</i> and <i>a4</i> too for <c>0xa0a4</c>; then <c>0xc000</c>–<c>0xcfff</c> to the sound
-	/// commands, which the simulator steps over, <c>0xa000</c>–<c>0xafff</c> to <see cref="RunDrawCommand"/>, and any
-	/// other to its case or, with none, stepped over. The random choice's five sums and flag are this call's own. A word
-	/// read past the script's end reads 0 here.
+	/// <c>TtmScript_RunPage</c>, the page's commands from its start until <c>0x0ff0</c>
+	/// (docs/es1/formats/ttm-scripts.md#the-interpreter,
+	/// docs/es1/simulation/cockpit-ttm-scripts.md#the-simulators-commands): <c>0x1301</c> and <c>0x1311</c> renumbered
+	/// to <c>0xc051</c> and <c>0xc061</c>; the seven words after the opcode read as <i>a1</i> to <i>a7</i>, whatever
+	/// its count, and the walk stepped past its arguments by its low four bits, past a point list's count and 2<i>n</i>
+	/// words, <c>TtmScript_CopyArgBytes</c> copying its first (4<i>n</i> &amp; <c>0xff</c>) bytes, at most 100, to the
+	/// buffer, or past a string as <c>TtmScript_SkipString</c> steps; during a call, <i>a1</i> and <i>a2</i> of a draw
+	/// other than <c>0xa601</c>, <c>0xaf1f</c> and <c>0xaf2f</c> moved by the call's x and y, and <i>a3</i> and
+	/// <i>a4</i> too for <c>0xa0a4</c>; then <c>0xc000</c>–<c>0xcfff</c> to the sound commands, which the simulator
+	/// steps over, <c>0xa000</c>–<c>0xafff</c> to <see cref="RunDrawCommand"/>, and any other to its case or, with
+	/// none, stepped over. The random choice's five sums and flag are this call's own. A word read past the script's
+	/// end reads 0 here.
 	/// </summary>
+	/// <param name="page">The page.</param>
 	private IEnumerable<Es1Retrace> RunPage(short page) {
 		if (page < 0 || page >= _pages.Length) {
 			yield break;
@@ -642,11 +654,18 @@ public sealed class Es1TtmPlayer {
 	}
 
 	/// <summary>
-	/// <c>0x5005</c>, the shell's random choice (docs/es1/formats/ttm-scripts.md#the-random-choice): with
-	/// <paramref name="summed"/> clear or a choice already made, the running sums of the five arguments kept and the flag
-	/// set; otherwise <i>r</i> drawn below the fifth sum and the choice made the page labelled by the argument in the place
-	/// of the first sum above <i>r</i>, or by the first argument when none is. The sums are words, compared signed.
+	/// <c>0x5005</c>, the shell's random choice (docs/es1/formats/ttm-scripts.md#the-random-choice): with the flag
+	/// clear or a choice already made, the running sums of the five arguments kept and the flag set; otherwise <i>r</i>
+	/// drawn below the fifth sum and the choice made the page labelled by the argument in the place of the first sum
+	/// above <i>r</i>, or by the first argument when none is. The sums are words, compared signed.
 	/// </summary>
+	/// <param name="sums">The five running sums.</param>
+	/// <param name="summed">Whether the sums have been taken.</param>
+	/// <param name="a1">The first argument.</param>
+	/// <param name="a2">The second argument.</param>
+	/// <param name="a3">The third argument.</param>
+	/// <param name="a4">The fourth argument.</param>
+	/// <param name="a5">The fifth argument.</param>
 	private void ChooseRandomly(short[] sums, ref bool summed, short a1, short a2, short a3, short a4, short a5) {
 		if (!summed || ChoicePage != -1) {
 			sums[0] = a1;
@@ -805,16 +824,18 @@ public sealed class Es1TtmPlayer {
 	}
 
 	/// <summary>
-	/// The shell's <c>TtmScript_RunSoundCommand</c> (<c>0004a0e0</c>) (docs/es1/formats/ttm-scripts.md#the-commands), acting
-	/// while <c>Shell_SoundOption</c> (<see cref="Es1TtmManager.SoundOption"/>) is set and <see cref="SoundPlayed"/> is
-	/// clear: <c>0xc21f</c> destroys <see cref="Sound"/> (<see cref="DestroySound"/>) and, with the shell's manager, puts
-	/// <c>TtmScript_BuildPath</c> of <paramref name="name"/> on name index <c>0xe</c>
+	/// The shell's <c>TtmScript_RunSoundCommand</c> (<c>0004a0e0</c>) (docs/es1/formats/ttm-scripts.md#the-commands),
+	/// acting while <c>Shell_SoundOption</c> (<see cref="Es1TtmManager.SoundOption"/>) is set and
+	/// <see cref="SoundPlayed"/> is clear: <c>0xc21f</c> destroys <see cref="Sound"/> (<see cref="DestroySound"/>) and,
+	/// with the shell's manager, puts <c>TtmScript_BuildPath</c> of the string on name index <c>0xe</c>
 	/// (<see cref="Es1SoundManager.SetSampleName"/>) and when that succeeds makes <see cref="Sound"/> on it
-	/// (<see cref="Es1SoundManager.CreateObject"/>(2, 0, <c>0xe</c>)), loading nothing; <c>0xc220</c>, with a sound, gives
-	/// its slot <c>+0x2c</c> the volume <c>Math_RandomBelow</c>(<c>Shell_RandomState</c>, 25) + 10 as a byte, plays it
-	/// through its slot <c>+0x10</c> and sets <see cref="SoundPlayed"/>. Every other opcode does nothing. A
+	/// (<see cref="Es1SoundManager.CreateObject"/>(2, 0, <c>0xe</c>)), loading nothing; <c>0xc220</c>, with a sound,
+	/// gives its slot <c>+0x2c</c> the volume <c>Math_RandomBelow</c>(<c>Shell_RandomState</c>, 25) + 10 as a byte,
+	/// plays it through its slot <c>+0x10</c> and sets <see cref="SoundPlayed"/>. Every other opcode does nothing. A
 	/// <c>0xc21f</c> with no string makes no sound here, an engine guard.
 	/// </summary>
+	/// <param name="opcode">The command's opcode.</param>
+	/// <param name="name">The command's string, or null.</param>
 	private void RunSoundCommand(ushort opcode, string? name) {
 		if ((_manager.SoundOption?.Invoke() ?? 0) == 0 || SoundPlayed) {
 			return;
@@ -849,10 +870,12 @@ public sealed class Es1TtmPlayer {
 	}
 
 	/// <summary>
-	/// <c>0x2022</c>'s wait from <paramref name="min"/> and <paramref name="max"/>: the shell's <i>min</i> +
-	/// <c>Math_RandomBelow</c>(<c>Shell_RandomState</c>, <i>max</i> − <i>min</i> + 1), which reaches <i>max</i>; the
-	/// simulator's <i>min</i> + |<c>rand</c>() mod (<i>max</i> − <i>min</i>)|, below it.
+	/// <c>0x2022</c>'s wait: the shell's <i>min</i> + <c>Math_RandomBelow</c>(<c>Shell_RandomState</c>, <i>max</i> −
+	/// <i>min</i> + 1), which reaches <i>max</i>; the simulator's <i>min</i> + |<c>rand</c>() mod (<i>max</i> −
+	/// <i>min</i>)|, below it.
 	/// </summary>
+	/// <param name="min">The command's <i>min</i>.</param>
+	/// <param name="max">The command's <i>max</i>.</param>
 	private short RandomWait(short min, short max) {
 		if (_shell) {
 			return (short)(min + (_manager.RandomBelow?.Invoke((short)(max - min + 1)) ?? 0));
@@ -943,19 +966,30 @@ public sealed class Es1TtmPlayer {
 	}
 
 	/// <summary>
-	/// <c>DirtyBox_Add</c>(1, <paramref name="height"/>, <paramref name="width"/>, <paramref name="y"/>,
-	/// <paramref name="x"/>), a drawing command's box, kept in the shell's dirty list only (see the class summary).
+	/// <c>DirtyBox_Add</c> with 1, a drawing command's box, kept in the shell's dirty list only (see the class
+	/// summary).
 	/// </summary>
+	/// <param name="x">The box's x.</param>
+	/// <param name="y">The box's y.</param>
+	/// <param name="width">The box's width.</param>
+	/// <param name="height">The box's height.</param>
 	private void AddDrawnBox(int x, int y, int width, int height) => _manager.Dirty?.Add(x, y, width, height, 1);
 
 	/// <summary>
 	/// The bitmap draws' one case, <c>0004ad68</c> or <c>0007c674</c>: the flags 0, 1 and 2 from bits 4 to 7 of the
-	/// opcode, 3 for any other value; when slot <paramref name="slot"/> holds an array of more than
-	/// <paramref name="frame"/> bitmaps, by the low four bits: 4 <c>Bitmap_Blit</c> at (<i>x</i>, <i>y</i>) plus the
-	/// simulator's origin, its box the bitmap's size; 6 <c>Bitmap_BlitScaled</c> to <paramref name="width"/> ×
-	/// <paramref name="height"/> there, walked as the program's own slot 29 walks it, its box that size; 5 nothing; and 7
-	/// <see cref="DrawRotated"/>.
+	/// opcode, 3 for any other value; when the slot holds an array of more than the frame's number of bitmaps, by the
+	/// low four bits: 4 <c>Bitmap_Blit</c> at (<i>x</i>, <i>y</i>) plus the simulator's origin, its box the bitmap's
+	/// size; 6 <c>Bitmap_BlitScaled</c> to the given size there, walked as the program's own slot 29 walks it, its box
+	/// that size; 5 nothing; and 7 <see cref="DrawRotated"/>.
 	/// </summary>
+	/// <param name="opcode">The command's opcode.</param>
+	/// <param name="x">The draw's x.</param>
+	/// <param name="y">The draw's y.</param>
+	/// <param name="frame">The bitmap's index in the array.</param>
+	/// <param name="slot">The bitmap slot.</param>
+	/// <param name="width">The scaled draw's width.</param>
+	/// <param name="height">The scaled draw's height.</param>
+	/// <param name="angle">The rotated draw's angle.</param>
 	private void DrawBitmap(ushort opcode, short x, short y, short frame, short slot, short width, short height, short angle) {
 		int bits = (opcode & 0xf0) >> 4;
 		int flags = bits <= 2 ? bits : 3;
@@ -984,12 +1018,18 @@ public sealed class Es1TtmPlayer {
 	/// <summary>
 	/// <c>TOKEN_DRAW_ROT_BRUSH</c>'s draw (docs/es1/formats/ttm-scripts.md#the-commands): with <i>p</i> = (−<i>w</i>
 	/// &gt;&gt; 1, −<i>h</i> &gt;&gt; 1), <c>Transform2D_ApplyToPoint</c> of <i>p</i> through
-	/// <c>Math_BuildRotation2D</c>(<paramref name="angle"/>) with the translation <i>p</i>, added to (<i>x</i>, <i>y</i>)
-	/// less <i>p</i>, and the script's origin, gives the corner, so the turned bitmap is centred on (<i>x</i>, <i>y</i>);
-	/// there <c>Bitmap_BlitRotatedUnpacked</c>(bitmap, <paramref name="angle"/>, (<i>w</i>, <i>h</i>), 0, corner), the
-	/// shell's or the simulator's (<see cref="Es1BitmapFill.BlitRotatedScaled"/>). Its box is the square of twice the
-	/// larger of <i>w</i> and <i>h</i> about the corner, in words.
+	/// <c>Math_BuildRotation2D</c> of the angle with the translation <i>p</i>, added to (<i>x</i>, <i>y</i>) less
+	/// <i>p</i>, and the script's origin, gives the corner, so the turned bitmap is centred on (<i>x</i>, <i>y</i>);
+	/// there <c>Bitmap_BlitRotatedUnpacked</c>(bitmap, angle, (<i>w</i>, <i>h</i>), 0, corner), the shell's or the
+	/// simulator's (<see cref="Es1BitmapFill.BlitRotatedScaled"/>). Its box is the square of twice the larger of
+	/// <i>w</i> and <i>h</i> about the corner, in words.
 	/// </summary>
+	/// <param name="bitmap">The bitmap.</param>
+	/// <param name="x">The center's <i>x</i>.</param>
+	/// <param name="y">The center's <i>y</i>.</param>
+	/// <param name="width"><i>w</i>.</param>
+	/// <param name="height"><i>h</i>.</param>
+	/// <param name="angle">The angle.</param>
 	private void DrawRotated(DynamixBitmap bitmap, short x, short y, short width, short height, short angle) {
 		var half = (X: -(width >> 1), Y: -(height >> 1));
 		var turned = Es1BitmapFill.Rotate2DPoint(half, Es1BitmapFill.Rotation2D(angle, _shell));
@@ -1003,12 +1043,14 @@ public sealed class Es1TtmPlayer {
 	}
 
 	/// <summary>
-	/// <c>0xaf1f</c> and <c>0xaf2f</c>: <paramref name="count"/> points from the buffer, the x values and then the y
-	/// values; <c>0xaf2f</c> fills them in the fill's colour first; then the outline's line loop, each through
+	/// <c>0xaf1f</c> and <c>0xaf2f</c>: points from the buffer, the x values and then the y values; <c>0xaf2f</c> fills
+	/// them in the fill's colour first; then the outline's line loop, each through
 	/// <c>Raster_DrawPolygonEitherWinding</c>; the box of the points' least and greatest x and y, the least from
 	/// <c>0x7fff</c> and the greatest from 0. A value past the buffer's 100 bytes reads 0 here, where retail reads on
 	/// past it.
 	/// </summary>
+	/// <param name="opcode">The command's opcode.</param>
+	/// <param name="count">The points in the buffer.</param>
 	private void DrawPolygon(ushort opcode, short count) {
 		var points = new List<(int X, int Y)>();
 		short minX = short.MaxValue, minY = short.MaxValue, maxX = 0, maxY = 0;
@@ -1037,12 +1079,14 @@ public sealed class Es1TtmPlayer {
 	}
 
 	/// <summary>
-	/// <c>TtmScript_FixRect</c>(script, <paramref name="rect"/>), through the script's context. The shell's
-	/// (<c>000472a2</c>) is <c>Display_CopyRectToPage</c>(<see cref="Es1TtmManager.BackgroundPage"/>, the draw page, rect)
+	/// <c>TtmScript_FixRect</c>, through the script's context. The shell's (<c>000472a2</c>) is
+	/// <c>Display_CopyRectToPage</c>(<see cref="Es1TtmManager.BackgroundPage"/>, the draw page, rect)
 	/// (docs/es1/rendering/screen-pages.md#fixing-a-rect): the source page made the draw page and the draw page the
-	/// background, the rect copied at (0, 0), added to the dirty list at a delay of 0, and the pages' low bytes put back.
-	/// The simulator's (<c>ES1DBSIM 00079c38</c>) makes the source page the low byte of the draw page and keeps no box.
+	/// background, the rect copied at (0, 0), added to the dirty list at a delay of 0, and the pages' low bytes put
+	/// back. The simulator's (<c>ES1DBSIM 00079c38</c>) makes the source page the low byte of the draw page and keeps
+	/// no box.
 	/// </summary>
+	/// <param name="rect">The rect.</param>
 	private void FixRect(Es1Rect rect) {
 		var display = _manager.Display;
 		int source = display.SourcePage, draw = display.DrawPage;
@@ -1094,16 +1138,20 @@ public sealed class Es1TtmPlayer {
 	}
 
 	/// <summary>
-	/// The shell's <c>0x4114</c> (<c>00048c35</c>), on the page's first run (docs/es1/formats/ttm-scripts.md#the-fades):
-	/// the fade flag set; a copy of the selected palette; for <i>percent</i> from 100 down to 0 by 6 −
-	/// <paramref name="speed"/>, colours <paramref name="first"/> to <paramref name="first"/> + <paramref name="count"/>
-	/// blended toward the selected palette's colour <paramref name="colour"/> into the copy (<see cref="BlendRange"/>) and
-	/// uploaded; then with the source page the low byte of the draw page and the draw page the visible page, the full
-	/// screen copied through the context, and again with the draw page <see cref="Es1TtmManager.BackgroundPage"/>; the
-	/// pages' low bytes put back, the selected palette uploaded and the flag cleared. Each upload waits for a retrace (see
-	/// the class summary). With no palette selected nothing is done, where retail reads through the empty slot; a step of 0
-	/// or less, which loops for ever in retail, makes one pass here.
+	/// The shell's <c>0x4114</c> (<c>00048c35</c>), on the page's first run
+	/// (docs/es1/formats/ttm-scripts.md#the-fades): the fade flag set; a copy of the selected palette; for
+	/// <i>percent</i> from 100 down to 0 by 6 − <i>speed</i>, the colours from <i>first</i> to <i>first</i> +
+	/// <i>count</i> blended toward the target colour into the copy (<see cref="BlendRange"/>) and uploaded; then with
+	/// the source page the low byte of the draw page and the draw page the visible page, the full screen copied through
+	/// the context, and again with the draw page <see cref="Es1TtmManager.BackgroundPage"/>; the pages' low bytes put
+	/// back, the selected palette uploaded and the flag cleared. Each upload waits for a retrace (see the class
+	/// summary). With no palette selected nothing is done, where retail reads through the empty slot; a step of 0 or
+	/// less, which loops for ever in retail, makes one pass here.
 	/// </summary>
+	/// <param name="first">The first colour blended.</param>
+	/// <param name="count">The range's length past <i>first</i>.</param>
+	/// <param name="colour">The selected palette's colour blended toward.</param>
+	/// <param name="speed">The percent's step is 6 less this.</param>
 	private IEnumerable<Es1Retrace> FadeOutShell(short first, short count, short colour, short speed) {
 		if (SelectedPalette is not { } selected) {
 			yield break;
@@ -1138,10 +1186,14 @@ public sealed class Es1TtmPlayer {
 	/// <summary>
 	/// The shell's <c>0x4124</c> (<c>0004933b</c>), on the page's first run: the fade flag set; a copy of the selected
 	/// palette blended at 0 percent and uploaded; the full screen copied through the context from
-	/// <see cref="Es1TtmManager.BackgroundPage"/> onto the visible page, the pages' low bytes put back; for <i>percent</i>
-	/// from 6 − <paramref name="speed"/> while below 101 by that step, blended and uploaded; the selected palette uploaded
-	/// and the flag cleared. The waits and guards are <see cref="FadeOutShell"/>'s.
+	/// <see cref="Es1TtmManager.BackgroundPage"/> onto the visible page, the pages' low bytes put back; for
+	/// <i>percent</i> from 6 − <i>speed</i> while below 101 by that step, blended and uploaded; the selected palette
+	/// uploaded and the flag cleared. The waits and guards are <see cref="FadeOutShell"/>'s.
 	/// </summary>
+	/// <param name="first">The first colour blended.</param>
+	/// <param name="count">The range's length past <i>first</i>.</param>
+	/// <param name="colour">The selected palette's colour blended toward.</param>
+	/// <param name="speed">The percent's step is 6 less this.</param>
 	private IEnumerable<Es1Retrace> FadeInShell(short first, short count, short colour, short speed) {
 		if (SelectedPalette is not { } selected) {
 			yield break;
@@ -1174,18 +1226,26 @@ public sealed class Es1TtmPlayer {
 		_manager.FadeActive = false;
 	}
 
-	/// <summary>The selected palette's colour <paramref name="index"/>, the fades' target; 0 past the palette here, where retail reads beyond it.</summary>
+	/// <summary>
+	/// A colour of the selected palette, the fades' target; 0 past the palette here, where retail reads beyond it.
+	/// </summary>
+	/// <param name="palette">The selected palette's colours.</param>
+	/// <param name="index">The colour's index.</param>
 	private static uint TargetColour(uint[] palette, short index) => index is >= 0 and < 256 ? palette[index] : 0;
 
 	/// <summary>
-	/// <c>Palette_BlendRange</c> (<c>0004b532</c>)(script, <paramref name="target"/>, <paramref name="percent"/>,
-	/// <paramref name="count"/>, <paramref name="first"/>, <paramref name="from"/>, <paramref name="to"/>): with
-	/// <i>k</i> = (the percent's low byte, signed, &lt;&lt; 8) / 100, each colour from the first's low byte to it plus the
-	/// count's inclusive set in <paramref name="to"/> to <paramref name="from"/>'s with each channel the target's plus
-	/// (<i>k</i> × (channel − target's)) shifted right 8 as unsigned, the three or'd at bits 0, 8 and 16, cut to 24 bits
-	/// and or'd with <c>0x1000000</c>. A channel below the target's sets bits above its own
-	/// (docs/es1/formats/ttm-scripts.md#the-fades). An index past the palette's 256 is passed over here.
+	/// <c>Palette_BlendRange</c> (<c>0004b532</c>): with <i>k</i> = (the percent's low byte, signed, &lt;&lt; 8) / 100,
+	/// each colour from the first's low byte to it plus the count's inclusive blended from the source toward the
+	/// target, each channel the target's plus (<i>k</i> × (channel − target's)) shifted right 8 as unsigned, the three
+	/// or'd at bits 0, 8 and 16, cut to 24 bits and or'd with <c>0x1000000</c>. A channel below the target's sets bits
+	/// above its own (docs/es1/formats/ttm-scripts.md#the-fades). An index past the palette's 256 is passed over here.
 	/// </summary>
+	/// <param name="target">The colour blended toward.</param>
+	/// <param name="percent">How much of the source's colour is kept.</param>
+	/// <param name="count">The range's length past the first.</param>
+	/// <param name="first">The first colour.</param>
+	/// <param name="from">The source colours.</param>
+	/// <param name="to">Receives the blended colours.</param>
 	private static void BlendRange(uint target, short percent, short count, short first, uint[] from, uint[] to) {
 		uint k = (uint)(((sbyte)percent << 8) / 100);
 		uint r0 = target & 0xff, g0 = (target >> 8) & 0xff, b0 = (target >> 16) & 0xff;
@@ -1201,14 +1261,17 @@ public sealed class Es1TtmPlayer {
 
 	/// <summary>
 	/// The simulator's <c>0x4114</c>, <c>0007b348</c>, on every run: a copy of the selected palette
-	/// (<c>GLPalette_Assign</c>, <c>0007bfdc</c>); for <i>percent</i> from 100 down to 0 by 6 − <paramref name="speed"/>,
-	/// colours <paramref name="first"/> to <paramref name="last"/> scaled into the copy (<see cref="ScaleRange"/>) and
-	/// uploaded; then with the source page the low byte of the draw page and the draw page the visible page, the full
-	/// screen (0, 0) to (319, 199) copied through the context, and again with the draw page
-	/// <see cref="Es1TtmManager.BackgroundPage"/>; the two pages' low bytes put back and the selected palette uploaded
-	/// (docs/es1/simulation/cockpit-ttm-scripts.md#the-simulators-fades). With no palette selected nothing is done, where retail reads
-	/// through the empty slot; a step of 0 or less, which loops for ever in retail, makes one pass here.
+	/// (<c>GLPalette_Assign</c>, <c>0007bfdc</c>); for <i>percent</i> from 100 down to 0 by 6 − <i>speed</i>, the range
+	/// scaled into the copy (<see cref="ScaleRange"/>) and uploaded; then with the source page the low byte of the draw
+	/// page and the draw page the visible page, the full screen (0, 0) to (319, 199) copied through the context, and
+	/// again with the draw page <see cref="Es1TtmManager.BackgroundPage"/>; the two pages' low bytes put back and the
+	/// selected palette uploaded (docs/es1/simulation/cockpit-ttm-scripts.md#the-simulators-fades). With no palette
+	/// selected nothing is done, where retail reads through the empty slot; a step of 0 or less, which loops for ever
+	/// in retail, makes one pass here.
 	/// </summary>
+	/// <param name="first">The first colour scaled.</param>
+	/// <param name="last">The last colour scaled.</param>
+	/// <param name="speed">The percent's step is 6 less this.</param>
 	private void FadeOut(short first, short last, short speed) {
 		if (SelectedPalette is not { } selected) {
 			return;
@@ -1237,12 +1300,15 @@ public sealed class Es1TtmPlayer {
 	}
 
 	/// <summary>
-	/// The simulator's <c>0x4124</c>, <c>0007b73a</c>, while the wait is 0 or less: a copy of the selected palette with all
-	/// 256 colours <c>0x01000000</c>, uploaded; the selected colours copied in; the full screen copied through the context
-	/// from <see cref="Es1TtmManager.BackgroundPage"/> onto the visible page, the pages' low bytes put back; for
-	/// <i>percent</i> from 0 up to 100 by 6 − <paramref name="speed"/>, the colours scaled and uploaded; and the selected
+	/// The simulator's <c>0x4124</c>, <c>0007b73a</c>, while the wait is 0 or less: a copy of the selected palette with
+	/// all 256 colours <c>0x01000000</c>, uploaded; the selected colours copied in; the full screen copied through the
+	/// context from <see cref="Es1TtmManager.BackgroundPage"/> onto the visible page, the pages' low bytes put back;
+	/// for <i>percent</i> from 0 up to 100 by 6 − <i>speed</i>, the colours scaled and uploaded; and the selected
 	/// palette uploaded. The guards are <see cref="FadeOut"/>'s.
 	/// </summary>
+	/// <param name="first">The first colour scaled.</param>
+	/// <param name="last">The last colour scaled.</param>
+	/// <param name="speed">The percent's step is 6 less this.</param>
 	private void FadeIn(short first, short last, short speed) {
 		if (SelectedPalette is not { } selected) {
 			return;
@@ -1272,11 +1338,15 @@ public sealed class Es1TtmPlayer {
 	}
 
 	/// <summary>
-	/// <c>Palette_ScaleRange</c> (<c>ES1DBSIM 0007cc24</c>)(script, <paramref name="percent"/>, <paramref name="last"/>,
-	/// <paramref name="first"/>, source, target): each colour from the low byte of <paramref name="first"/> to that of
-	/// <paramref name="last"/> set in the target to the source's with each channel multiplied by
-	/// <c>Math_Q10Multiply</c> by (<i>percent</i> &lt;&lt; 10) / 100, and its fourth byte 1.
+	/// <c>Palette_ScaleRange</c> (<c>ES1DBSIM 0007cc24</c>): each colour from the low byte of <i>first</i> to that of
+	/// <i>last</i> set in the target to the source's with each channel multiplied by <c>Math_Q10Multiply</c> by
+	/// (<i>percent</i> &lt;&lt; 10) / 100, and its fourth byte 1.
 	/// </summary>
+	/// <param name="percent">The scale in percent.</param>
+	/// <param name="last">The last colour, <i>last</i>.</param>
+	/// <param name="first">The first colour, <i>first</i>.</param>
+	/// <param name="source">The source colours.</param>
+	/// <param name="target">Receives the scaled colours.</param>
 	private static void ScaleRange(short percent, short last, short first, uint[] source, uint[] target) {
 		short scale = (short)(((sbyte)percent << 10) / 100);
 		for (int index = (byte)first; index <= (byte)last; index++) {
@@ -1304,21 +1374,35 @@ public sealed class Es1TtmPlayer {
 	/// </summary>
 	private static byte? Colour(int value) => (value >> 24) == 0 ? (byte)value : null;
 
-	/// <summary>The inclusive rect of (<paramref name="x"/>, <paramref name="y"/>) and (<i>x</i> + <paramref name="w"/>, <i>y</i> + <paramref name="h"/>), each axis smaller end first, as the commands build it.</summary>
+	/// <summary>
+	/// The inclusive rect of a corner and the point a width and height past it, each axis smaller end first, as the
+	/// commands build it.
+	/// </summary>
+	/// <param name="x">The corner's x.</param>
+	/// <param name="y">The corner's y.</param>
+	/// <param name="w">The offset to the other corner in x.</param>
+	/// <param name="h">The offset to the other corner in y.</param>
 	private static Es1Rect Normalized(int x, int y, int w, int h) =>
 		new(Math.Min(x, x + w), Math.Min(y, y + h), Math.Max(x, x + w), Math.Max(y, y + h));
 
-	/// <summary><c>Palette_UploadWhole</c> of <paramref name="colours"/>: <see cref="ToPalette"/> sent to <see cref="Es1TtmManager.UploadPalette"/>.</summary>
+	/// <summary>
+	/// <c>Palette_UploadWhole</c>: <see cref="ToPalette"/> sent to <see cref="Es1TtmManager.UploadPalette"/>.
+	/// </summary>
+	/// <param name="colours">The colours.</param>
 	private void Upload(uint[] colours) => _manager.UploadPalette?.Invoke(ToPalette(colours));
 
-	/// <summary>The shell's store of <paramref name="colours"/> at <c>0007fcd0</c> with <c>0007fcd4</c> set, through <see cref="Es1TtmManager.PresentPalette"/>; none for a load that failed.</summary>
+	/// <summary>
+	/// The shell's store at <c>0007fcd0</c> with <c>0007fcd4</c> set, through
+	/// <see cref="Es1TtmManager.PresentPalette"/>.
+	/// </summary>
+	/// <param name="colours">The colours, or null for a load that failed.</param>
 	private void Present(uint[]? colours) => _manager.PresentPalette?.Invoke(colours != null ? ToPalette(colours) : null);
 
 	/// <summary>
-	/// The palette of retail's 256 dwords <paramref name="colours"/>, six-bit red, green and blue from the low byte up,
-	/// shown scaled by the selected slot's palette's <see cref="DynamixPalette.Scalar"/> as the palette reader scales a
-	/// <c>.DPL</c>'s, each channel at most 255.
+	/// The palette of retail's 256 dwords, shown scaled by the selected slot's palette's
+	/// <see cref="DynamixPalette.Scalar"/> as the palette reader scales a <c>.DPL</c>'s, each channel at most 255.
 	/// </summary>
+	/// <param name="colours">The dwords: six-bit red, green and blue from the low byte up.</param>
 	private DynamixPalette ToPalette(uint[] colours) {
 		int scale = _paletteScales[PaletteSlot % SlotCount];
 		var palette = new DynamixPalette { ColorCount = 256, Scalar = scale };
@@ -1341,11 +1425,13 @@ public sealed class Es1TtmPlayer {
 		_manager.Read(_manager.BuildPath(name)) is { } bytes ? new DynamixBitmapArrayTransformer().Parse(bytes)?.Images : null;
 
 	/// <summary>
-	/// <c>0xf05f</c>'s palette, <c>Resource_LoadPalette</c> or the simulator's load in place: the <c>.DPL</c>'s 256 colours,
-	/// red, green and blue as the file holds them and a flag byte, or none; <paramref name="scale"/> the reader's scale for
-	/// showing them, kept when none loads. The reader holds each channel already scaled up, so it is divided back down to
-	/// the file's six bits, as <see cref="Es1PaletteFade.Entries"/> does.
+	/// <c>0xf05f</c>'s palette, <c>Resource_LoadPalette</c> or the simulator's load in place: the <c>.DPL</c>'s 256
+	/// colours, red, green and blue as the file holds them and a flag byte, or none. The reader holds each channel
+	/// already scaled up, so it is divided back down to the file's six bits, as <see cref="Es1PaletteFade.Entries"/>
+	/// does.
 	/// </summary>
+	/// <param name="name">The palette's name.</param>
+	/// <param name="scale">The reader's scale for showing the colours, kept when none loads.</param>
 	private uint[]? LoadPalette(string name, out int scale) {
 		scale = _paletteScales[PaletteSlot % SlotCount];
 		if (_manager.Read(_manager.BuildPath(name)) is not { } bytes || new DynamixPaletteTransformer().Parse(bytes) is not { } palette) {
@@ -1366,14 +1452,14 @@ public sealed class Es1TtmPlayer {
 		return colours;
 	}
 
-	/// <summary>The word at <paramref name="offset"/> of the script, 0 past its end.</summary>
+	/// <summary>A word of the script, 0 past its end.</summary>
+	/// <param name="offset">The word's offset.</param>
 	private ushort Word(int offset) =>
 		offset >= 0 && offset + 1 < _script.Length ? BinaryPrimitives.ReadUInt16LittleEndian(_script.AsSpan(offset)) : (ushort)0;
 
-	/// <summary>
-	/// A string argument at <paramref name="offset"/>, as Latin-1 up to its NUL, and in <paramref name="next"/> the offset
-	/// past it as <c>TtmScript_SkipString</c> steps: past the NUL and one byte more when the string's length is even.
-	/// </summary>
+	/// <summary>A string argument, as Latin-1 up to its NUL.</summary>
+	/// <param name="offset">The string's offset.</param>
+	/// <param name="next">The offset past it as <c>TtmScript_SkipString</c> steps: past the NUL and one byte more when the string's length is even.</param>
 	private string ReadString(int offset, out int next) {
 		int end = offset;
 		while (end < _script.Length && _script[end] != 0) {

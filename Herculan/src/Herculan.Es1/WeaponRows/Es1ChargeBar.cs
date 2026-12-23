@@ -24,15 +24,16 @@ public sealed class Es1ChargeBar : Es1SliderWidget {
 	private readonly Es1EnergyWeaponGauge _gauge;
 
 	/// <summary>
-	/// <c>WeaponSliderGadget_Ctor</c> (<c>000386a0</c>)(0, <paramref name="colors"/>, <paramref name="gauge"/>,
-	/// <paramref name="rect"/>): <c>SliderWidget_CtorBase</c>(bar, 1, 0, <c>0x100</c>, 0, rect) and the scale; the knob,
-	/// <c>pbuttons</c>' frame 26, one column long on {<i>x0</i>, <i>y0</i> − 1, <i>x0</i> + 1, <i>y1</i> + 1}, the saved
-	/// region and its top-left starting there; the bar, <c>LedBarGraph_Ctor</c>(0, <c>0x400</c>, rect), given
-	/// <see cref="EvenShade"/>, <see cref="OddShade"/> and <see cref="UnlitColor"/> when <paramref name="colors"/> is 0
-	/// and no color otherwise; the value and the value last painted 0; the position at <i>x0</i>, the maximum
-	/// <c>0x400</c> and the scale again.
+	/// <c>WeaponSliderGadget_Ctor</c> (<c>000386a0</c>): <c>SliderWidget_CtorBase</c>(bar, 1, 0, <c>0x100</c>, 0, rect)
+	/// and the scale; the knob, <c>pbuttons</c>' frame 26, one column long on {<i>x0</i>, <i>y0</i> − 1, <i>x0</i> + 1,
+	/// <i>y1</i> + 1}, the saved region and its top-left starting there; the bar, <c>LedBarGraph_Ctor</c>(0,
+	/// <c>0x400</c>, rect), given <see cref="EvenShade"/>, <see cref="OddShade"/> and <see cref="UnlitColor"/> when the
+	/// color word is 0 and no color otherwise; the value and the value last painted 0; the position at <i>x0</i>, the
+	/// maximum <c>0x400</c> and the scale again.
 	/// </summary>
 	/// <param name="colors">The energy block's <c>int32</c> at 304, 0 in the eight retail files.</param>
+	/// <param name="gauge">The row's gauge.</param>
+	/// <param name="rect">The bar's rect.</param>
 	/// <param name="pushButtons"><c>CockpitPButtonsBank</c>; no knob is blitted when it or the frame is missing.</param>
 	internal Es1ChargeBar(int colors, Es1EnergyWeaponGauge gauge, Es1Rect rect, IReadOnlyList<DynamixBitmap>? pushButtons)
 		: base(true, 1, 0, 0x100, 0, rect) {
@@ -102,10 +103,11 @@ public sealed class Es1ChargeBar : Es1SliderWidget {
 	public override void Invalidate() => PaintCounter = 2;
 
 	/// <summary>
-	/// Slot <c>+0xc</c>, <c>HSliderGadget_OnClick</c> (<c>0003166c</c>)(bar, <paramref name="value"/>): the gauge's
+	/// Slot <c>+0xc</c>, <c>HSliderGadget_OnClick</c> (<c>0003166c</c>): the gauge's
 	/// <see cref="Es1EnergyWeaponGauge.OnChildClick"/> with the value, the bar invalidated, and the mixin's
 	/// <c>Widget_NoClickSound</c>, which plays nothing.
 	/// </summary>
+	/// <param name="value">The bar's value.</param>
 	public override void OnClick(short value) {
 		_gauge.OnChildClick(value, this);
 		Invalidate();

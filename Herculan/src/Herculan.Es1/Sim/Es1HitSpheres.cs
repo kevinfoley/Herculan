@@ -92,7 +92,8 @@ public static class Es1HitSpheres {
 		return WithBounds(new HercColliderTransformer().ReadNodes(bytes, ref offset));
 	}
 
-	/// <summary><paramref name="nodes"/> as <c>Collision_LoadRecordArray</c> leaves a model: each node's clusters bounded.</summary>
+	/// <summary>Nodes as <c>Collision_LoadRecordArray</c> leaves a model: each node's clusters bounded.</summary>
+	/// <param name="nodes">The model's nodes.</param>
 	public static ColliderNode[] WithBounds(ColliderNode[] nodes) {
 		for (int n = 0; n < nodes.Length; n++) {
 			nodes[n] = WithBounds(nodes[n]);
@@ -101,7 +102,8 @@ public static class Es1HitSpheres {
 		return nodes;
 	}
 
-	/// <summary><c>Collision_ComputeAllBoundingSpheres</c>(<paramref name="node"/>): each cluster's bound, <see cref="BoundOf"/>.</summary>
+	/// <summary><c>Collision_ComputeAllBoundingSpheres</c>: each cluster's bound, <see cref="BoundOf"/>.</summary>
+	/// <param name="node">The node.</param>
 	private static ColliderNode WithBounds(ColliderNode node) =>
 		node with { Clusters = (node.Clusters ?? []).Select(c => c with { Bound = BoundOf(c.Spheres ?? []) }).ToArray() };
 
@@ -132,12 +134,16 @@ public static class Es1HitSpheres {
 	}
 
 	/// <summary>
-	/// <c>Collision_ReplaceClusters</c> (<c>000096e8</c>) with one template: in the first node holding a cluster of
-	/// <paramref name="component"/>, its first such cluster takes <paramref name="spheres"/> with <paramref name="offset"/>
-	/// added to each center as <c>int16</c> (<c>Collision_CopyClusterSpheres</c>, <c>00008eb0</c>), and the node's bounds
-	/// are worked again (docs/es1/formats/dmg-damage-file.md#the-loadouts-join). The model is copied where it changes, so
-	/// a type's shared model is left as it was; one with no such cluster comes back unchanged.
+	/// <c>Collision_ReplaceClusters</c> (<c>000096e8</c>) with one template: in the first node holding a cluster of the
+	/// component, its first such cluster takes the new spheres with the offset added to each center as <c>int16</c>
+	/// (<c>Collision_CopyClusterSpheres</c>, <c>00008eb0</c>), and the node's bounds are worked again
+	/// (docs/es1/formats/dmg-damage-file.md#the-loadouts-join). The model is copied where it changes, so a type's
+	/// shared model is left as it was; one with no such cluster comes back unchanged.
 	/// </summary>
+	/// <param name="model">The collision model.</param>
+	/// <param name="component">The component whose cluster is replaced.</param>
+	/// <param name="spheres">The new spheres.</param>
+	/// <param name="offset">What the spheres are moved by.</param>
 	public static ColliderNode[] ReplaceCluster(ColliderNode[] model, short component, ColliderSphere[] spheres, Vec3i offset) {
 		for (int n = 0; n < model.Length; n++) {
 			var clusters = model[n].Clusters ?? [];
@@ -165,10 +171,12 @@ public static class Es1HitSpheres {
 
 		/// <summary>
 		/// <c>Collision_ClusterTest</c> (<c>00008f54</c>): the bound (<c>Collision_ClusterBoundTest</c>, <c>00008a88</c>,
-		/// <see cref="RaySphereTest"/> of its center without the cut) and, when it passes, each sphere through
-		/// <paramref name="frame"/> with the cut (<c>Collision_ClusterSphereTest</c>, <c>00008ab8</c>); the remaining length
-		/// + 1 when a sphere passed, otherwise 0.
+		/// <see cref="RaySphereTest"/> of its center without the cut) and, when it passes, each sphere through the frame
+		/// with the cut (<c>Collision_ClusterSphereTest</c>, <c>00008ab8</c>); the remaining length + 1 when a sphere
+		/// passed, otherwise 0.
 		/// </summary>
+		/// <param name="cluster">The cluster.</param>
+		/// <param name="frame">The cluster's frame.</param>
 		public int ClusterTest(in ColliderCluster cluster, in Transform3 frame) {
 			var bound = cluster.Bound;
 			if (!RaySphereTest(false, bound.Radius, frame.TransformPoint(bound.X, bound.Y, bound.Z))) {

@@ -42,8 +42,9 @@ public sealed class Es1ImpactPalette {
 
 	/// <summary>
 	/// <c>Palette_ActivateImpact</c>: the impact palette made active, the one it replaces kept for the toggles and the
-	/// restore, and <see cref="Es1PitchGradient.ImpactShowing"/> set in <paramref name="gradient"/>.
+	/// restore, and <see cref="Es1PitchGradient.ImpactShowing"/> set.
 	/// </summary>
+	/// <param name="gradient">The pitch gradient.</param>
 	public void Activate(Es1PitchGradient gradient) {
 		if (_impact == null) {
 			return;
@@ -56,8 +57,9 @@ public sealed class Es1ImpactPalette {
 
 	/// <summary>
 	/// <c>Palette_ToggleImpact</c>: the kept palette made active and the one it replaces kept in its stead, and
-	/// <see cref="Es1PitchGradient.ImpactShowing"/> flipped in <paramref name="gradient"/>.
+	/// <see cref="Es1PitchGradient.ImpactShowing"/> flipped.
 	/// </summary>
+	/// <param name="gradient">The pitch gradient.</param>
 	public void Toggle(Es1PitchGradient gradient) {
 		if (_impact == null) {
 			return;
@@ -69,8 +71,9 @@ public sealed class Es1ImpactPalette {
 
 	/// <summary>
 	/// <c>Palette_RestoreFromImpact</c>: the palette <see cref="Activate"/> replaced made active again, and
-	/// <see cref="Es1PitchGradient.ImpactShowing"/> cleared in <paramref name="gradient"/>.
+	/// <see cref="Es1PitchGradient.ImpactShowing"/> cleared.
 	/// </summary>
+	/// <param name="gradient">The pitch gradient.</param>
 	public void Restore(Es1PitchGradient gradient) {
 		if (_impact == null) {
 			return;
@@ -81,11 +84,12 @@ public sealed class Es1ImpactPalette {
 	}
 
 	/// <summary>
-	/// <c>Palette_SetActive</c>(<paramref name="palette"/>): it made active and the live palette, answering the
-	/// one it replaced, which first takes the live palette's colors. Retail's slots are never null when a switch reads
-	/// them, since <see cref="Toggle"/> and <see cref="Restore"/> follow an <see cref="Activate"/>; a null one, which
-	/// retail would make active as a null palette, sends nothing here, an engine guard.
+	/// <c>Palette_SetActive</c>: a palette made active and the live palette, answering the one it replaced, which first
+	/// takes the live palette's colors. Retail's slots are never null when a switch reads them, since
+	/// <see cref="Toggle"/> and <see cref="Restore"/> follow an <see cref="Activate"/>; a null one, which retail would
+	/// make active as a null palette, sends nothing here, an engine guard.
 	/// </summary>
+	/// <param name="palette">The palette made active.</param>
 	private PaletteObject SetActive(PaletteObject? palette) {
 		var previous = _active ?? new PaletteObject(null);
 		previous.Colors = LivePalette?.Invoke();

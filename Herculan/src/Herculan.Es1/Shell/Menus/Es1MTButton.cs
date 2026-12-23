@@ -21,12 +21,16 @@ public class Es1MTButton : Es1DUIButtonControl {
 	private readonly Es1ShellData _data;
 
 	/// <summary>
-	/// <c>MTButton_Ctor</c> (<c>0001cde8</c>)(button, <paramref name="id"/>, <paramref name="key"/>,
-	/// <paramref name="text"/>, <paramref name="rect"/>): <c>DUIControl_CtorWithKey</c>(button, 1, key, rect), the id,
-	/// the <c>STYLES.DAT</c> records 0, 1 and 2 and the <c>active</c>, <c>pushed</c> and <c>inactive</c> fonts, one per
+	/// <c>MTButton_Ctor</c> (<c>0001cde8</c>): <c>DUIControl_CtorWithKey</c>(button, 1, key, rect), the id, the
+	/// <c>STYLES.DAT</c> records 0, 1 and 2 and the <c>active</c>, <c>pushed</c> and <c>inactive</c> fonts, one per
 	/// state; the text and its three points (<see cref="PlaceText"/>), or none; <see cref="Highlighted"/> and
 	/// <see cref="Es1DUIControl.Changed"/> cleared.
 	/// </summary>
+	/// <param name="data">The shell's shared data.</param>
+	/// <param name="id">The button's id.</param>
+	/// <param name="key">The button's key.</param>
+	/// <param name="text">The button's text, or null for none.</param>
+	/// <param name="rect">The button's rectangle.</param>
 	public Es1MTButton(Es1ShellData data, short id, byte key, string? text, Es1Rect rect) : base(key, rect) {
 		_data = data;
 		Id = id;
@@ -103,7 +107,12 @@ public class Es1MTButton : Es1DUIButtonControl {
 		Changed = false;
 	}
 
-	/// <summary>The text centered in <paramref name="width"/> in the state's font from the state's pen; a state past 2 draws none, an engine guard.</summary>
+	/// <summary>
+	/// The text centered in the width in the state's font from the state's pen; a state past 2 draws none, an engine
+	/// guard.
+	/// </summary>
+	/// <param name="context">What the text is drawn into.</param>
+	/// <param name="width">The width to center in.</param>
 	protected void DrawText(Es1ShellRenderContext context, int width) {
 		if (State is < Up or > Inactive) {
 			return;
@@ -133,11 +142,12 @@ public class Es1MTButton : Es1DUIButtonControl {
 	}
 
 	/// <summary>
-	/// Slot <c>+0x3c</c>, <c>MTButton_SetTextFromTable</c> (<c>0001d393</c>)(button, <paramref name="value"/>): line
-	/// <paramref name="value"/> of <c>eng\watext.bin</c> (<c>0009afa8</c>) copied to the text, the pens placed again and
-	/// <see cref="Es1DUIControl.Changed"/> set. <c>Text_GetString</c> has no bounds test; a line the table lacks gives an
-	/// empty text here, an engine guard.
+	/// Slot <c>+0x3c</c>, <c>MTButton_SetTextFromTable</c> (<c>0001d393</c>): the value's line of
+	/// <c>eng\watext.bin</c> (<c>0009afa8</c>) copied to the text, the pens placed again and
+	/// <see cref="Es1DUIControl.Changed"/> set. <c>Text_GetString</c> has no bounds test; a line the table lacks gives
+	/// an empty text here, an engine guard.
 	/// </summary>
+	/// <param name="value">The line's number.</param>
 	public override void SetTextFromTable(short value) {
 		Text = _data.Text is { } lines && value >= 0 && value < lines.Length ? lines[value] : "";
 		PlaceText();
@@ -151,15 +161,19 @@ public class Es1MTButton : Es1DUIButtonControl {
 /// </summary>
 public sealed class Es1MTBmpButton : Es1MTButton {
 	/// <summary>
-	/// <c>MTBmpButton_Ctor</c> (<c>0001d47d</c>)(button, <paramref name="text"/>, <paramref name="id"/>,
-	/// <paramref name="key"/>, <paramref name="rect"/>): <c>MTButton_Ctor</c>, the rect's corner at <c>+0x95</c>, and by
-	/// the key the frames of <c>res32\corners.dba</c> (<c>000ab4ee</c>): frame <i>a</i> for the up and inactive states,
-	/// <i>b</i> for the pushed one; ids 1503 to 1506 also call <see cref="Es1DUIControl.SetHitShape"/>(1). A key outside
-	/// the table takes frames only for ARMING's POINTS and HERCS arrows (docs/es1/shell/menu-controls.md#buttons), each
-	/// pair drawn as one plate: frame 48 up, 50 or 49 pushed, 51 inactive, the corner moved up 1 and left 1 or 27, and the
-	/// three pens put at the new corner's x, the pushed one on the up one's row, the inactive one the up one's. The state
-	/// and <see cref="Es1DUIControl.Changed"/> cleared.
+	/// <c>MTBmpButton_Ctor</c> (<c>0001d47d</c>): <c>MTButton_Ctor</c>, the rect's corner at <c>+0x95</c>, and by the
+	/// key the frames of <c>res32\corners.dba</c> (<c>000ab4ee</c>): frame <i>a</i> for the up and inactive states,
+	/// <i>b</i> for the pushed one; ids 1503 to 1506 also call <see cref="Es1DUIControl.SetHitShape"/>(1). A key
+	/// outside the table takes frames only for ARMING's POINTS and HERCS arrows
+	/// (docs/es1/shell/menu-controls.md#buttons), each pair drawn as one plate: frame 48 up, 50 or 49 pushed, 51
+	/// inactive, the corner moved up 1 and left 1 or 27, and the three pens put at the new corner's x, the pushed one
+	/// on the up one's row, the inactive one the up one's. The state and <see cref="Es1DUIControl.Changed"/> cleared.
 	/// </summary>
+	/// <param name="data">The shell's shared data.</param>
+	/// <param name="text">The button's text, or null for none.</param>
+	/// <param name="id">The button's id.</param>
+	/// <param name="key">The button's key.</param>
+	/// <param name="rect">The button's rectangle.</param>
 	public Es1MTBmpButton(Es1ShellData data, string? text, short id, byte key, Es1Rect rect)
 			: base(data, id, key, text, rect) {
 		Corner = (rect.X0, rect.Y0);

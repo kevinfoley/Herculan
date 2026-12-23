@@ -16,19 +16,24 @@ public sealed record Es1TriggerArea(short Shape, Vec3i FirstPoint, Vec3i SecondP
 	public const short Box = 0;
 
 	/// <summary>
-	/// <c>TriggerArea_Resolve</c>(area, n, <paramref name="points"/>, record) over a record's three words. Retail points past
-	/// block 1 for a ref outside it; such a point is the origin here, an engine guard.
+	/// <c>TriggerArea_Resolve</c> over a record's three words. Retail points past block 1 for a ref outside it; such a
+	/// point is the origin here, an engine guard.
 	/// </summary>
+	/// <param name="shape">The area's type.</param>
+	/// <param name="pointRef">The first point's ref.</param>
+	/// <param name="third">The record's third word.</param>
+	/// <param name="points">Block 1's points.</param>
 	public static Es1TriggerArea Resolve(short shape, short pointRef, short third, Vec3i[] points) => shape == Box
 		? new(shape, PointAt(points, pointRef), PointAt(points, third), 0)
 		: new(shape, PointAt(points, pointRef), Vec3i.Zero, third * 10);
 
 	/// <summary>
-	/// <c>TriggerArea_ContainsPoint</c> (<c>0001cb94</c>)(area, <paramref name="position"/>): for a <see cref="Box"/>,
-	/// whether the position lies strictly between the two points in X and in Y, either corner order; for any other type,
-	/// whether <c>Math_DistanceBetweenPoints2D</c> from the first point is below <see cref="Radius"/>, both signed
+	/// <c>TriggerArea_ContainsPoint</c> (<c>0001cb94</c>): for a <see cref="Box"/>, whether the position lies strictly
+	/// between the two points in X and in Y, either corner order; for any other type, whether
+	/// <c>Math_DistanceBetweenPoints2D</c> from the first point is below <see cref="Radius"/>, both signed
 	/// (docs/es1/simulation/mission-groups.md#trigger-areas).
 	/// </summary>
+	/// <param name="position">The position tested.</param>
 	public bool ContainsPoint(Vec3i position) {
 		if (Shape != Box) {
 			return Es1PlayerThink.DistanceBetweenPoints2D(FirstPoint, position) < Radius;
@@ -71,11 +76,12 @@ public sealed class Es1Action {
 	public short Operation { get; init; }
 
 	/// <summary>
-	/// <c>Action_Activate</c> (<c>0001cc5c</c>)(action): once only, <see cref="Activated"/> set and, when <see cref="Flag"/>
-	/// is not negative, that flag of <paramref name="vars"/> (<c>MissionVars</c>) up by 1 for <see cref="AddOne"/> or set
-	/// to 0 for <see cref="Clear"/>; any other operation writes nothing. Retail writes a flag past the array unchecked;
-	/// nothing is written for one here.
+	/// <c>Action_Activate</c> (<c>0001cc5c</c>)(action): once only, <see cref="Activated"/> set and, when
+	/// <see cref="Flag"/> is not negative, that mission flag (<c>MissionVars</c>) up by 1 for <see cref="AddOne"/> or
+	/// set to 0 for <see cref="Clear"/>; any other operation writes nothing. Retail writes a flag past the array
+	/// unchecked; nothing is written for one here.
 	/// </summary>
+	/// <param name="vars">The mission's flags (<c>MissionVars</c>).</param>
 	public void Activate(short[] vars) {
 		if (Activated) {
 			return;
@@ -94,10 +100,12 @@ public sealed class Es1Action {
 	}
 
 	/// <summary>
-	/// <c>Action_TestTrigger</c> (<c>0001ccb4</c>)(action, <paramref name="position"/>): true at once when already
-	/// <see cref="Activated"/>; otherwise the position offered to each area in turn, and on the first that contains it the
-	/// action activated and true; false when none does.
+	/// <c>Action_TestTrigger</c> (<c>0001ccb4</c>): true at once when already <see cref="Activated"/>; otherwise the
+	/// position offered to each area in turn, and on the first that contains it the action activated and true; false
+	/// when none does.
 	/// </summary>
+	/// <param name="position">The position tested.</param>
+	/// <param name="vars">The mission's flags.</param>
 	public bool TestTrigger(Vec3i position, short[] vars) {
 		if (Activated) {
 			return true;
@@ -138,14 +146,18 @@ public sealed class Es1Action {
 /// </summary>
 public static class Es1Actions {
 	/// <summary>
-	/// <c>Actions_EvaluateTriggers</c>(<paramref name="subject"/>), over <paramref name="actions"/> (<c>MissionActions</c>,
-	/// <c>000bc496</c>) in order, by type: 0, the subject's position (<see cref="Es1Action.TestTrigger"/>); 1, the
-	/// subject's group (<see cref="Es1Action.TestTriggerForGroup"/>); 2 and 3, each group of <paramref name="groups"/>
-	/// (<c>MissionGroups</c>, <c>000bc476</c>) whose side is 0 or 1, and 4 and 5 each whose members' kind is 0 (mechs) or 1
-	/// (flyers), those four passing over a group that holds an action and stopping at the first group that answers; any
-	/// other type, nothing. An answer activates the action (<see cref="Es1Action.Activate"/>). Retail reads the subject's
-	/// group with no test; a subject with none offers type 1 nothing here, an engine guard.
+	/// <c>Actions_EvaluateTriggers</c>, over the actions (<c>MissionActions</c>, <c>000bc496</c>) in
+	/// order, by type: 0, the subject's position (<see cref="Es1Action.TestTrigger"/>); 1, the subject's group
+	/// (<see cref="Es1Action.TestTriggerForGroup"/>); 2 and 3, each group (<c>MissionGroups</c>, <c>000bc476</c>) whose
+	/// side is 0 or 1, and 4 and 5 each whose members' kind is 0 (mechs) or 1 (flyers), those four passing over a group
+	/// that holds an action and stopping at the first group that answers; any other type, nothing. An answer activates
+	/// the action (<see cref="Es1Action.Activate"/>). Retail reads the subject's group with no test; a subject with
+	/// none offers type 1 nothing here, an engine guard.
 	/// </summary>
+	/// <param name="actions">The mission's actions.</param>
+	/// <param name="groups">The mission's groups.</param>
+	/// <param name="subject">The object the triggers are evaluated for.</param>
+	/// <param name="vars">The mission's flags.</param>
 	public static void EvaluateTriggers(IReadOnlyList<Es1Action> actions, IReadOnlyList<Es1MissionGroup> groups,
 			IEs1SimObject subject, short[] vars) {
 		foreach (var action in actions) {

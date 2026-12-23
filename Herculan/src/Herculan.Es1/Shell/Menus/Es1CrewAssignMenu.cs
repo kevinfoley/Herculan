@@ -99,7 +99,10 @@ public sealed class Es1CrewAssignMenu : Es1Menu {
 
 	private Es1Hangar? Hangar => Context.Mission.Hangar;
 
-	/// <summary><c>Ttm_SetMode</c>(<paramref name="mode"/>, the handle of group script 3); nothing before the bay exists, an engine guard.</summary>
+	/// <summary>
+	/// <c>Ttm_SetMode</c> on group script 3's handle; nothing before the bay exists, an engine guard.
+	/// </summary>
+	/// <param name="mode">The script mode.</param>
 	private void SetScriptMode(int mode) {
 		if (Context.Screens.Bay is { } bay) {
 			Context.Screens.Scripts?.SetMode(mode, bay.Handle(StoppedScript));
@@ -233,15 +236,15 @@ public sealed class Es1CrewAssignMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// <c>CrewAssignMenu_SelectColumn</c> (<c>0002cf16</c>)(menu, <paramref name="id"/>)
-	/// (docs/es1/shell/hangar.md#assigning-a-herc): for <see cref="PickedTile"/> not −1, its tile unframed (slot
-	/// <c>+0x18</c>) and its bay number's and lines' hotspots (id and id + 4) marked for redrawing; with an entry in
-	/// <see cref="SwappedEntry"/>, that entry's tile unframed, its bay number's hotspot marked and the entry −1; NONE, found
-	/// in any state, made inactive (state 2) for tile 1615 and up (0) for any other, <i>changed</i> set; the new tile
-	/// framed in color 4 (slot <c>+0x14</c>), its two hotspots marked, entry id − 1615 made the current pilot
-	/// (<c>CareerRecord_SelectPilot</c>), which selects its slot, the id kept as <see cref="PickedTile"/> and
-	/// <c>Hangar_SelectedSlot</c> as <see cref="PickedSlot"/>.
+	/// <c>CrewAssignMenu_SelectColumn</c> (<c>0002cf16</c>) (docs/es1/shell/hangar.md#assigning-a-herc): for
+	/// <see cref="PickedTile"/> not −1, its tile unframed (slot <c>+0x18</c>) and its bay number's and lines' hotspots
+	/// (id and id + 4) marked for redrawing; with an entry in <see cref="SwappedEntry"/>, that entry's tile unframed,
+	/// its bay number's hotspot marked and the entry −1; NONE, found in any state, made inactive (state 2) for tile
+	/// 1615 and up (0) for any other, <i>changed</i> set; the new tile framed in color 4 (slot <c>+0x14</c>), its two
+	/// hotspots marked, entry id − 1615 made the current pilot (<c>CareerRecord_SelectPilot</c>), which selects its
+	/// slot, the id kept as <see cref="PickedTile"/> and <c>Hangar_SelectedSlot</c> as <see cref="PickedSlot"/>.
 	/// </summary>
+	/// <param name="id">The picked tile's control id.</param>
 	private void SelectColumn(short id) {
 		if (Window is not { } window || _record == null || Hangar is not { } hangar) {
 			return;
@@ -341,24 +344,31 @@ public sealed class Es1CrewAssignMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// The chassis of the HERC in <paramref name="slot"/>, its word <c>+0</c>, −1 for −1 or an empty slot: the frame a tile
-	/// is set to. The expansion's <see cref="AssignSelectedSlot"/> (<c>ES1XGO 0002b6b0</c>) and <see cref="UndoSwap"/>
-	/// (<c>0002b500</c>) set it to the chassis' <c>cfg\herc_res.dat</c> index (<see cref="Es1ShellData.ChassisTableIndex"/>).
+	/// The chassis of the HERC in a slot, its word <c>+0</c>, −1 for −1 or an empty slot: the frame a tile is set to.
+	/// The expansion's <see cref="AssignSelectedSlot"/> (<c>ES1XGO 0002b6b0</c>) and <see cref="UndoSwap"/>
+	/// (<c>0002b500</c>) set it to the chassis' <c>cfg\herc_res.dat</c> index
+	/// (<see cref="Es1ShellData.ChassisTableIndex"/>).
 	/// </summary>
+	/// <param name="hangar">The career's hangar.</param>
+	/// <param name="slot">The bay slot, or -1.</param>
 	private short Chassis(Es1Hangar hangar, short slot) => Context.Data.ChassisTableIndex(hangar.HercIn(slot)?.Chassis ?? -1);
 
 	/// <summary>
-	/// The tile <c>DUIWindow_FindEnabledControlById</c> finds for <paramref name="id"/>, whose slots the functions call.
-	/// Retail calls the slot of whatever control the index −1 reads; here a tile not found is passed over, an engine guard.
+	/// The tile <c>DUIWindow_FindEnabledControlById</c> finds for the id, whose slots the functions call. Retail calls
+	/// the slot of whatever control the index −1 reads; here a tile not found is passed over, an engine guard.
 	/// </summary>
+	/// <param name="window">The menu's window.</param>
+	/// <param name="id">The tile's control id.</param>
 	private static Es1MTGfxListBox? Tile(Es1DUIWindow window, short id) =>
 		window.FindEnabledControlById(id) is var index and >= 0 && window.Controls[index] is Es1MTGfxListBox tile ? tile : null;
 
 	/// <summary>
-	/// The redraw byte <c>+0</c> of the hotspot <c>DUIWindow_FindHotspotById</c> finds for <paramref name="id"/> set, so the
-	/// next update draws it. Retail writes the byte before the hotspots for an id not found; here nothing is written, an
+	/// The redraw byte <c>+0</c> of the hotspot <c>DUIWindow_FindHotspotById</c> finds for the id set, so the next
+	/// update draws it. Retail writes the byte before the hotspots for an id not found; here nothing is written, an
 	/// engine guard.
 	/// </summary>
+	/// <param name="window">The menu's window.</param>
+	/// <param name="id">The hotspot's id.</param>
 	private static void MarkHotspot(Es1DUIWindow window, short id) {
 		short index = window.FindHotspotById(id);
 		if (index >= 0) {
@@ -396,8 +406,9 @@ public sealed class Es1CrewAssignMenu : Es1Menu {
 
 	/// <summary>
 	/// The handler <c>Menu_BuildFromDlg</c> gives the hotspots 1612 to 1614, <c>PilotPortraitHotspot_Draw</c>
-	/// (<c>00017a19</c>), over <paramref name="context"/>'s banks and roster.
+	/// (<c>00017a19</c>), over the banks and roster.
 	/// </summary>
+	/// <param name="context">The menus' shared context.</param>
 	public static Es1HotspotHandler PortraitHandler(Es1MenuContext context) => (render, rect, id) => DrawPortrait(context, render, rect, id);
 
 	/// <summary>The handler the hotspots 1619 to 1622 are given, <c>PilotLinesHotspot_Draw</c> (<c>00017b4a</c>).</summary>
@@ -431,7 +442,9 @@ public sealed class Es1CrewAssignMenu : Es1Menu {
 		}
 	}
 
-	/// <summary>Frame <paramref name="index"/> of <paramref name="bank"/>; none outside it or without it.</summary>
+	/// <summary>A bank's frame; none outside the bank or without one.</summary>
+	/// <param name="bank">The frames.</param>
+	/// <param name="index">The frame's number.</param>
 	private static DynamixBitmap? Frame(IReadOnlyList<DynamixBitmap>? bank, int index) =>
 		bank != null && index >= 0 && index < bank.Count ? bank[index] : null;
 
@@ -540,8 +553,10 @@ public sealed class Es1CrewAssignMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// <c>Text_GetString</c>(<c>0009afa8</c>, <paramref name="number"/>), a line of <c>eng\watext.bin</c>; none, so nothing
-	/// drawn, outside the table or without it, an engine guard for its missing bounds test.
+	/// <c>Text_GetString</c>(<c>0009afa8</c>), a line of <c>eng\watext.bin</c>; none, so nothing drawn, outside the
+	/// table or without it, an engine guard for its missing bounds test.
 	/// </summary>
+	/// <param name="data">The shell's shared data.</param>
+	/// <param name="number">The line's number.</param>
 	private static string? Line(Es1ShellData data, int number) => data.Text is { } text && number >= 0 && number < text.Length ? text[number] : null;
 }

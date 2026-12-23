@@ -32,11 +32,12 @@ public sealed class Es1ViewProjection {
 	public int CentreY { get; }
 
 	/// <summary>
-	/// <c>Raster_InstallViewProjection</c>(<paramref name="camera"/>) through the render context's
-	/// <paramref name="window"/>: the camera's transform, <c>BuildEulerRotationMatrixQ14</c> of its angles <c>+0xc</c> at
-	/// its position, inverted inline (the rotation transposed, the translation negated and rotated through it), and the
-	/// window's projection centre.
+	/// <c>Raster_InstallViewProjection</c> through the render context's window: the camera's transform,
+	/// <c>BuildEulerRotationMatrixQ14</c> of its angles <c>+0xc</c> at its position, inverted inline (the rotation
+	/// transposed, the translation negated and rotated through it), and the window's projection centre.
 	/// </summary>
+	/// <param name="camera">The camera.</param>
+	/// <param name="window">The render context's window.</param>
 	public static Es1ViewProjection Install(Es1Camera camera, Es1ViewWindow window) {
 		var (x, y, z) = camera.View;
 		var frame = Transform3.FromEuler(x, y, z);

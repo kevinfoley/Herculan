@@ -64,7 +64,9 @@ public sealed class Es1ShellLines {
 		WeaponCount = 22,
 	};
 
-	/// <summary>The lines <paramref name="first"/> to <paramref name="last"/> and −1.</summary>
+	/// <summary>A run of consecutive lines and −1.</summary>
+	/// <param name="first">The first line.</param>
+	/// <param name="last">The last line.</param>
 	private static short[] Range(int first, int last) => [.. Enumerable.Range(first, last - first + 1).Select(line => (short)line), -1];
 
 	/// <summary>The SINGLE MISSION menu's mission types, list 1101: the base game's <c>00081264</c>, the expansion's <c>00078d4c</c>.</summary>

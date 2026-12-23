@@ -280,17 +280,25 @@ public static class Es1ShellMapPaint {
 	}
 
 	/// <summary>
-	/// <c>ShellMap_PaintIcon</c> (<c>0000b9cb</c>)(map, <paramref name="bitmap"/>, <paramref name="color"/>,
-	/// <paramref name="below"/>, <paramref name="size"/>, <paramref name="worldSize"/>, <paramref name="point"/>)
-	/// (docs/es1/shell/map.md#the-icons): with <i>p</i> the point's <see cref="Es1ShellMap.Project"/> and <i>z</i> =
-	/// (world size &lt;&lt; <see cref="Es1ShellMap.FocalShift"/>) / the altitude, a <i>z</i> below <paramref name="below"/>
-	/// is one pixel of the color at <i>p</i> through <c>Gfx_PlotPixel</c>; a <i>z</i> below the bitmap's rows draws it
-	/// scaled to <i>z</i> by <i>z</i> (<c>Bitmap_BlitScaled</c>) at <i>p</i> less <i>z</i> &gt;&gt; 1; otherwise it is
-	/// drawn as it is (<c>Bitmap_Blit</c>) at <i>p</i> less <paramref name="size"/> &gt;&gt; 1. The expansion's (<c>ES1XGO
-	/// 0000c7b0</c>) draws no scaled bitmap: a <i>z</i> below the rows is the box from <i>p</i> less <i>z</i> &gt;&gt; 1 to
-	/// that plus <i>z</i>, filled in <see cref="Es1ShellMapBnd.IconBoxFill"/> and then outlined in the color. An altitude of 0, where
-	/// retail divides by 0, is taken as 1, and a missing frame, which retail reads through, draws no bitmap, engine guards.
+	/// <c>ShellMap_PaintIcon</c> (<c>0000b9cb</c>) (docs/es1/shell/map.md#the-icons): with <i>p</i> the point's
+	/// <see cref="Es1ShellMap.Project"/> and <i>z</i> = (world size &lt;&lt; <see cref="Es1ShellMap.FocalShift"/>) /
+	/// the altitude, a <i>z</i> below <paramref name="below"/> is one pixel of the color at <i>p</i> through
+	/// <c>Gfx_PlotPixel</c>; a <i>z</i> below the bitmap's rows draws it scaled to <i>z</i> by <i>z</i>
+	/// (<c>Bitmap_BlitScaled</c>) at <i>p</i> less <i>z</i> &gt;&gt; 1; otherwise it is drawn as it is
+	/// (<c>Bitmap_Blit</c>) at <i>p</i> less the size &gt;&gt; 1. The expansion's (<c>ES1XGO 0000c7b0</c>) draws no
+	/// scaled bitmap: a <i>z</i> below the rows is the box from <i>p</i> less <i>z</i> &gt;&gt; 1 to that plus
+	/// <i>z</i>, filled in <see cref="Es1ShellMapBnd.IconBoxFill"/> and then outlined in the color. An altitude of 0,
+	/// where retail divides by 0, is taken as 1, and a missing frame, which retail reads through, draws no bitmap,
+	/// engine guards.
 	/// </summary>
+	/// <param name="map">The map.</param>
+	/// <param name="canvas">What it draws into.</param>
+	/// <param name="bitmap">The icon's frame, or null.</param>
+	/// <param name="color">The color of the dot, box or outline.</param>
+	/// <param name="below">The <i>z</i> below which it is one pixel.</param>
+	/// <param name="size">The icon's size.</param>
+	/// <param name="worldSize">The icon's size in the world.</param>
+	/// <param name="point">The map point.</param>
 	private static void PaintIcon(Es1ShellMap map, Es1PanelCanvas canvas, DynamixBitmap? bitmap, byte color, short below,
 			short size, int worldSize, Es1MapPoint point) {
 		var at = map.Project(point);
@@ -426,16 +434,20 @@ public static class Es1ShellMapPaint {
 	}
 
 	/// <summary>
-	/// Frame <paramref name="frame"/> of <c>dba\icons</c> (<see cref="Es1ShellMapResources.Icons"/>); none without the array
-	/// or for a frame past it, which retail reads past its array, an engine guard.
+	/// A frame of <c>dba\icons</c> (<see cref="Es1ShellMapResources.Icons"/>); none without the array or for a frame
+	/// past it, which retail reads past its array, an engine guard.
 	/// </summary>
+	/// <param name="map">The map.</param>
+	/// <param name="frame">The frame's number.</param>
 	private static DynamixBitmap? Icon(Es1ShellMap map, int frame) =>
 		map.Resources?.Icons?.Images is { } images && frame >= 0 && frame < images.Length ? images[frame] : null;
 
 	/// <summary>
-	/// A slow-paint wait: until <c>ShellMap_Ticks</c>, an unsigned count, reaches its value now plus
-	/// <paramref name="ticks"/>. Without the map's resources there is no clock and nothing waits.
+	/// A slow-paint wait: until <c>ShellMap_Ticks</c>, an unsigned count, reaches its value now plus the wait's length.
+	/// Without the map's resources there is no clock and nothing waits.
 	/// </summary>
+	/// <param name="map">The map.</param>
+	/// <param name="ticks">The wait's length in ticks.</param>
 	internal static IEnumerable<Es1ShellWait> WaitTicks(Es1ShellMap map, int ticks) {
 		if (map.Resources is not { } clock) {
 			yield break;

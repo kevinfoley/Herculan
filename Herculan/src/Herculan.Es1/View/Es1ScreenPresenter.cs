@@ -33,11 +33,14 @@ public sealed class Es1ScreenPresenter : IDisposable {
 	private Es1CursorImage? _cursorImage;
 
 	/// <summary>
-	/// Shows <paramref name="display"/>. With <paramref name="views"/>, a mission's, it holds the display's world layer, and
-	/// when they have a canvas, the canvas's, whose layout follows the screen's canvas point. Without, for the shell and the
-	/// films, which draw no 3D pass, the display is given no layer, so its page copies move cells alone: each run
-	/// of a layer copied is a GL blit of its own, which together would cost the GPU milliseconds a frame for pixels never shown.
+	/// Shows the display. With a mission's view manager, it holds the display's world layer, and when the views have a
+	/// canvas, the canvas's, whose layout follows the screen's canvas point. Without, for the shell and the films,
+	/// which draw no 3D pass, the display is given no layer, so its page copies move cells alone: each run of a layer
+	/// copied is a GL blit of its own, which together would cost the GPU milliseconds a frame for pixels never shown.
 	/// </summary>
+	/// <param name="gl">The GL context.</param>
+	/// <param name="display">The display shown.</param>
+	/// <param name="views">A mission's view manager, or null.</param>
 	public Es1ScreenPresenter(GL gl, Es1VideoMemory display, Es1ViewManager? views = null) {
 		_surface = new IndexedWorldSurface(gl, display.ScreenWidth, display.StoreRows);
 		Display = display;
@@ -226,10 +229,11 @@ public sealed class Es1ScreenPresenter : IDisposable {
 	}
 
 	/// <summary>
-	/// The canvas's layout in a window of <paramref name="windowSize"/> (<see cref="Es1CanvasLayout"/>) when it shows one:
-	/// under the widescreen aspect ratio (<see cref="TweakSettingDefinitions.AspectRatio"/>), with a canvas, in a window
-	/// wider than 4:3; null otherwise.
+	/// The canvas's layout in a window (<see cref="Es1CanvasLayout"/>) when it shows one: under the widescreen aspect
+	/// ratio (<see cref="TweakSettingDefinitions.AspectRatio"/>), with a canvas, in a window wider than 4:3; null
+	/// otherwise.
 	/// </summary>
+	/// <param name="windowSize">The window's size.</param>
 	private Es1CanvasLayout? CanvasLayout(Vector2D<int> windowSize) {
 		if (_views == null || !TweakSettingDefinitions.Widescreen) {
 			return null;
@@ -241,23 +245,28 @@ public sealed class Es1ScreenPresenter : IDisposable {
 	}
 
 	/// <summary>
-	/// <see cref="Es1ViewManager.GlanceReach"/> in a window of <paramref name="windowSize"/>: the canvas layout's
-	/// <see cref="Es1CanvasLayout.Reach"/> when it shows one, and a whole side panel, retail's slide, otherwise.
+	/// <see cref="Es1ViewManager.GlanceReach"/> in a window: the canvas layout's <see cref="Es1CanvasLayout.Reach"/>
+	/// when it shows one, and a whole side panel, retail's slide, otherwise.
 	/// </summary>
+	/// <param name="windowSize">The window's size.</param>
 	public int GlanceReach(Vector2D<int> windowSize) => CanvasLayout(windowSize)?.Reach ?? Es1VideoMemory.PageWidth;
 
-	/// <summary><see cref="Es1ViewManager.CanvasShown"/> in a window of <paramref name="windowSize"/>: whether there is a canvas layout to show.</summary>
+	/// <summary>
+	/// <see cref="Es1ViewManager.CanvasShown"/> in a window: whether there is a canvas layout to show.
+	/// </summary>
+	/// <param name="windowSize">The window's size.</param>
 	public bool ShowsCanvas(Vector2D<int> windowSize) => CanvasLayout(windowSize) != null;
 
 	/// <summary>
-	/// Shows the 320 × 200 screen in a window of <paramref name="windowSize"/>: the cells written since the last, then the
-	/// window at the start address, and over it the display's cursor while it is shown, its image at the pointer less the
-	/// hotspot, as retail's slot 30 draws it on the visible page (<see cref="Es1Cursor"/>). With a canvas layout
-	/// (<see cref="Es1CanvasLayout"/>), first the heads-down display's edge columns stretched out to the window's edges
-	/// beside view 0's page, as ES2's port stretches its heads-down art, then the canvas's three pages over them at the
-	/// screen's canvas rows, and the screen over those at its place, or in its stead the panels up lifted to the window's
-	/// center (<see cref="LiftedPanels"/>).
+	/// Shows the 320 × 200 screen in a window: the cells written since the last, then the window at the start address,
+	/// and over it the display's cursor while it is shown, its image at the pointer less the hotspot, as retail's slot
+	/// 30 draws it on the visible page (<see cref="Es1Cursor"/>). With a canvas layout (<see cref="Es1CanvasLayout"/>),
+	/// first the heads-down display's edge columns stretched out to the window's edges beside view 0's page, as ES2's
+	/// port stretches its heads-down art, then the canvas's three pages over them at the screen's canvas rows, and the
+	/// screen over those at its place, or in its stead the panels up lifted to the window's center
+	/// (<see cref="LiftedPanels"/>).
 	/// </summary>
+	/// <param name="windowSize">The window's size.</param>
 	public void Present(Vector2D<int> windowSize) {
 		Fit(windowSize);
 		var (firstRow, rowCount) = Display.TakeDirtyRows();
@@ -326,14 +335,15 @@ public sealed class Es1ScreenPresenter : IDisposable {
 
 	/// <summary>
 	/// <b>This engine's own</b> (plan decision 30): the rects of the in-mission panels up
-	/// (<see cref="Panels.Es1AlertGlobals.OpenRects"/>) when <paramref name="layout"/> puts the 320 × 200 screen off the
-	/// window's center, after a glance; none otherwise. Such panels are lifted out of the screen: each one's rect is drawn
-	/// at the window's centered 4:3 placement, where a 4:3 window shows it, with the cursor over that placement and the
-	/// pointer mapped through it (<see cref="CockpitPointer"/>). The screen itself is not drawn, so the canvas's copy of
-	/// the glance's page shows at its place (<see cref="Es1Canvas.TakeDrawnPage"/>), the frame the panels went up over.
-	/// A panel's loop draws nothing else (<see cref="Panels.Es1AlertPanel"/>), so that copy stays the screen's picture
-	/// under the panels.
+	/// (<see cref="Panels.Es1AlertGlobals.OpenRects"/>) when the layout puts the 320 × 200 screen off the window's
+	/// center, after a glance; none otherwise. Such panels are lifted out of the screen: each one's rect is drawn at
+	/// the window's centered 4:3 placement, where a 4:3 window shows it, with the cursor over that placement and the
+	/// pointer mapped through it (<see cref="CockpitPointer"/>). The screen itself is not drawn, so the canvas's copy
+	/// of the glance's page shows at its place (<see cref="Es1Canvas.TakeDrawnPage"/>), the frame the panels went up
+	/// over. A panel's loop draws nothing else (<see cref="Panels.Es1AlertPanel"/>), so that copy stays the screen's
+	/// picture under the panels.
 	/// </summary>
+	/// <param name="layout">The canvas's layout.</param>
 	private IReadOnlyList<Es1Rect>? LiftedPanels(Es1CanvasLayout layout) {
 		if (_views?.Cockpit.Panels is not { OpenRects.Count: > 0 } panels || layout.ScreenColumn == layout.WindowColumn
 				|| _views.PageView(Display.VisiblePage) is not (2 or 3)) {
@@ -343,7 +353,12 @@ public sealed class Es1ScreenPresenter : IDisposable {
 		return panels.OpenRects;
 	}
 
-	/// <summary>Where the screen's columns <paramref name="x0"/> up to <paramref name="x1"/> and rows <paramref name="y0"/> up to <paramref name="y1"/> land in the screen's <paramref name="placement"/>.</summary>
+	/// <summary>Where a rectangle of the screen's pixels lands in the screen's placement.</summary>
+	/// <param name="placement">The screen's placement in the window.</param>
+	/// <param name="x0">The first column.</param>
+	/// <param name="y0">The first row.</param>
+	/// <param name="x1">The column it runs up to.</param>
+	/// <param name="y1">The row it runs up to.</param>
 	private static (int Left, int Top, int Width, int Height) ScreenRect((int Left, int Top, int Width, int Height) placement,
 			int x0, int y0, int x1, int y1) {
 		int X(int column) => placement.Left + (int)MathF.Round(column * placement.Width / (float)Es1VideoMemory.PageWidth);
@@ -351,7 +366,11 @@ public sealed class Es1ScreenPresenter : IDisposable {
 		return (X(x0), Y(y0), X(x1) - X(x0), Y(y1) - Y(y0));
 	}
 
-	/// <summary>The window's mapping between the host's pointer, in client coordinates of <paramref name="clientSize"/>, and the 320 × 200 screen at its 4:3 placement.</summary>
+	/// <summary>
+	/// The window's mapping between the host's pointer and the 320 × 200 screen at its 4:3 placement.
+	/// </summary>
+	/// <param name="framebufferSize">The framebuffer's size.</param>
+	/// <param name="clientSize">The size the pointer's client coordinates are in.</param>
 	public static ScreenPointer Pointer(Vector2D<int> framebufferSize, Vector2D<int> clientSize) =>
 		new(new FrameFit(DisplayFrame, framebufferSize), clientSize, new Vector2D<int>(Es1VideoMemory.PageWidth, Es1VideoMemory.PageHeight));
 

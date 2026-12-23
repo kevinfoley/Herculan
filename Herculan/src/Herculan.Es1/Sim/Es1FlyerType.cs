@@ -169,7 +169,8 @@ public sealed class Es1FlyerTypes(Install.Es1Build build) {
 		}
 	}
 
-	/// <summary>The record of <paramref name="type"/>, or null with none or with its files missing.</summary>
+	/// <summary>A type's record, or null with none or with its files missing.</summary>
+	/// <param name="type">The type's number.</param>
 	public Es1FlyerType? this[short type] =>
 		RecordIndex(type) is var index and not NoRecord ? _records.GetValueOrDefault(index) : null;
 

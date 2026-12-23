@@ -108,11 +108,12 @@ public sealed class Es1SimClock {
 	public short ElapsedInterrupts { get; private set; }
 
 	/// <summary>
-	/// Counts the interrupts in <paramref name="elapsed"/>, the host frame's real time, running the countdown down by
-	/// each and stopping it at 0; and when <see cref="InterruptsPerTick"/> have passed since the last reload, sets both
-	/// deltas from the elapsed interrupts and reloads the countdown, as <c>Time_BeginSimTick</c> does after its wait.
-	/// Returns whether a tick is due; at most one is per call.
+	/// Counts the interrupts in the host frame's real time, running the countdown down by each and stopping it at 0;
+	/// and when <see cref="InterruptsPerTick"/> have passed since the last reload, sets both deltas from the elapsed
+	/// interrupts and reloads the countdown, as <c>Time_BeginSimTick</c> does after its wait. Returns whether a tick is
+	/// due; at most one is per call.
 	/// </summary>
+	/// <param name="elapsed">The host frame's real time.</param>
 	public bool AdvanceHostFrame(TimeSpan elapsed) {
 		Hold(elapsed);
 		if (_countdown > TicksPerSecond - InterruptsPerTick) {
@@ -140,12 +141,14 @@ public sealed class Es1SimClock {
 	}
 
 	/// <summary>
-	/// Counts the interrupts in <paramref name="elapsed"/> as <see cref="AdvanceHostFrame"/> does, running the countdown
-	/// down and stopping it at 0, without asking whether a tick is due: the PC timer runs on while retail's frame stands
-	/// in a routine that waits for the monitor, a view's slide (docs/es1/simulation/cockpit-views.md#cockpitview_stepviewtransition-00022904)
-	/// or the frame's last retrace wait (docs/es1/simulation/cockpit-views.md#cockpitview_processviewcommand-000226f0),
-	/// so the tick after it measures that time.
+	/// Counts the interrupts in the time as <see cref="AdvanceHostFrame"/> does, running the countdown down and
+	/// stopping it at 0, without asking whether a tick is due: the PC timer runs on while retail's frame stands in a
+	/// routine that waits for the monitor, a view's slide
+	/// (docs/es1/simulation/cockpit-views.md#cockpitview_stepviewtransition-00022904) or the frame's last retrace wait
+	/// (docs/es1/simulation/cockpit-views.md#cockpitview_processviewcommand-000226f0), so the tick after it measures
+	/// that time.
 	/// </summary>
+	/// <param name="elapsed">The host frame's real time.</param>
 	public void Hold(TimeSpan elapsed) {
 		ArgumentOutOfRangeException.ThrowIfLessThan(elapsed, TimeSpan.Zero);
 		_phase += elapsed.Ticks * TicksPerSecond;
@@ -231,10 +234,11 @@ public sealed class Es1SimClock {
 	}
 
 	/// <summary>
-	/// <c>Math_IntegrateRateOverTick</c> (<c>00063fa4</c>): <paramref name="rate"/> times <see cref="TickDelta"/> by the
-	/// rounding Q8 multiply, sign-extended from 16 bits, then held to ±<c>0x7fff</c>, so an out-of-range product wraps
+	/// <c>Math_IntegrateRateOverTick</c> (<c>00063fa4</c>): the rate times <see cref="TickDelta"/> by the rounding Q8
+	/// multiply, sign-extended from 16 bits, then held to ±<c>0x7fff</c>, so an out-of-range product wraps
 	/// (docs/es1/simulation/fixed-point-math.md#rate-over-tick).
 	/// </summary>
+	/// <param name="rate">The rate.</param>
 	public short IntegrateRateOverTick(short rate) => WrapToTick(SimMath.Q8MultiplyRounded(rate, TickDelta));
 
 	/// <summary><c>Math_IntegrateRateOverTick2</c> (<c>00063fe0</c>): <see cref="IntegrateRateOverTick"/> with <see cref="TickDelta2"/>.</summary>

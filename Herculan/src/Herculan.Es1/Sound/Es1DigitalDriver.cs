@@ -136,9 +136,10 @@ public sealed class Es1DigitalDriver {
 	}
 
 	/// <summary>
-	/// <c>HmiDigi_StopSample</c> (<c>0006dd7f</c>)(driver, <paramref name="voice"/>): a busy voice made free, its playback
-	/// stopped. A number past the last does nothing.
+	/// <c>HmiDigi_StopSample</c> (<c>0006dd7f</c>): a busy voice made free, its playback stopped. A number past the
+	/// last does nothing.
 	/// </summary>
+	/// <param name="voice">The voice's number.</param>
 	public void StopSample(int voice) {
 		if ((uint)voice >= Voices || !_voices[voice].Busy) {
 			return;
@@ -152,19 +153,21 @@ public sealed class Es1DigitalDriver {
 	}
 
 	/// <summary>
-	/// <c>HmiDigi_IsVoiceDone</c> (<c>0006df9d</c>)(driver, <paramref name="voice"/>): 0 while the voice is busy, 1 once it
-	/// is free, <see cref="BadVoice"/> for a number past the last.
+	/// <c>HmiDigi_IsVoiceDone</c> (<c>0006df9d</c>): 0 while the voice is busy, 1 once it is free,
+	/// <see cref="BadVoice"/> for a number past the last.
 	/// </summary>
+	/// <param name="voice">The voice's number.</param>
 	public int IsVoiceDone(int voice) => (uint)voice >= Voices ? BadVoice : _voices[voice].Busy ? 0 : 1;
 
 	/// <summary><c>HmiDigi_CountBusyVoices</c> (<c>0006e055</c>)(driver): how many of the <see cref="Voices"/> are busy.</summary>
 	public int CountBusyVoices() => _voices.Count(v => v.Busy);
 
 	/// <summary>
-	/// <c>HmiDigi_SetSampleVolume</c> (<c>0006e0b3</c>)(driver, <paramref name="voice"/>, <paramref name="volume"/>): a busy
-	/// voice's volume, answering the one it had; 0 for a voice not busy, and for a number past the last, which retail
-	/// does not test, an engine guard.
+	/// <c>HmiDigi_SetSampleVolume</c> (<c>0006e0b3</c>): a busy voice's volume, answering the one it had; 0 for a voice
+	/// not busy, and for a number past the last, which retail does not test, an engine guard.
 	/// </summary>
+	/// <param name="voice">The voice's number.</param>
+	/// <param name="volume">The volume.</param>
 	public int SetSampleVolume(int voice, ushort volume) {
 		if ((uint)voice >= Voices || !_voices[voice].Busy) {
 			return 0;
@@ -200,11 +203,12 @@ public sealed class Es1DigitalDriver {
 	}
 
 	/// <summary>
-	/// <c>HmiDigi_SetSamplePan</c> (<c>0006e265</c>)(driver, <paramref name="voice"/>, <paramref name="pan"/>): a busy
-	/// voice's pan word <c>+0x54</c>, answering the one it had; 0 for a voice not busy, and for a number past the last,
-	/// which retail does not test, an engine guard. PLACEHOLDER (decision 26): the word is kept and not heard, as the
-	/// block's pan <c>+0x40</c> is not.
+	/// <c>HmiDigi_SetSamplePan</c> (<c>0006e265</c>): a busy voice's pan word <c>+0x54</c>, answering the one it had; 0
+	/// for a voice not busy, and for a number past the last, which retail does not test, an engine guard. PLACEHOLDER
+	/// (decision 26): the word is kept and not heard, as the block's pan <c>+0x40</c> is not.
 	/// </summary>
+	/// <param name="voice">The voice's number.</param>
+	/// <param name="pan">The pan word.</param>
 	public int SetSamplePan(int voice, ushort pan) {
 		if ((uint)voice >= Voices || !_voices[voice].Busy) {
 			return 0;

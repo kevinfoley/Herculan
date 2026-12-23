@@ -24,10 +24,11 @@ public sealed class Es1Shields {
 	public const short FrontSlew = 0x41;
 
 	/// <summary>
-	/// <c>Shield_Init</c> (<c>ES1DBSIM 0000fabc</c>)(block, <paramref name="capacity"/>), from <c>Mech_Constructor</c>'s
-	/// step 6 with the type record's <c>+0xc0</c>: the capacity, the balance <see cref="EvenBalance"/>, and the front and
-	/// the rear each half the capacity.
+	/// <c>Shield_Init</c> (<c>ES1DBSIM 0000fabc</c>), from <c>Mech_Constructor</c>'s step 6 with the type record's
+	/// <c>+0xc0</c>: the capacity, the balance <see cref="EvenBalance"/>, and the front and the rear each half the
+	/// capacity.
 	/// </summary>
+	/// <param name="capacity">The type record's shield capacity.</param>
 	public Es1Shields(short capacity) {
 		Capacity = capacity;
 		Balance = EvenBalance;
@@ -48,9 +49,10 @@ public sealed class Es1Shields {
 	public short Capacity { get; }
 
 	/// <summary>
-	/// <c>Shield_BalanceAdjust</c> (<c>0000fae4</c>)(block, direction): the balance moved <see cref="BalanceStep"/> toward
-	/// the front when <paramref name="towardFront"/>, toward the rear otherwise, held to [0, <see cref="FullBalance"/>].
+	/// <c>Shield_BalanceAdjust</c> (<c>0000fae4</c>)(block, direction): the balance moved <see cref="BalanceStep"/>
+	/// toward the front when asked to, toward the rear otherwise, held to [0, <see cref="FullBalance"/>].
 	/// </summary>
+	/// <param name="towardFront">Whether the balance moves toward the front.</param>
 	public void BalanceAdjust(bool towardFront) =>
 		Balance = (short)Math.Clamp(Balance + (towardFront ? BalanceStep : -BalanceStep), 0, FullBalance);
 
@@ -83,15 +85,19 @@ public sealed class Es1Shields {
 	}
 
 	/// <summary>
-	/// <c>Mech_ShieldAbsorb_DirectFire</c> (<c>0000fca8</c>)(block, <paramref name="damage"/>, <paramref name="length"/>,
-	/// <paramref name="toMuzzle"/>, machine) (docs/es1/simulation/shields-and-behaviour-states.md#the-shields): the point
-	/// (0, 0, <paramref name="centerHeight"/>) through <paramref name="toMuzzle"/>, the machine's frame in the ray's, where
-	/// the ray runs along +Y. Its Y below <paramref name="length"/>, unsigned, and its off-axis
-	/// <c>Math_FastMagnitude2D</c> <i>m</i> plus <paramref name="radius"/> below twice the radius in their low 16 bits,
-	/// unsigned, make a hit: the facing is the front, or the rear when the muzzle in the machine's frame has a Y below 1,
-	/// and min(<paramref name="damage"/>, its charge) comes off both. Answers Y − (radius − <i>m</i>) + 1, or 1 when that
-	/// is not past 1, the entry distance; 0 for a miss.
+	/// <c>Mech_ShieldAbsorb_DirectFire</c> (<c>0000fca8</c>)
+	/// (docs/es1/simulation/shields-and-behaviour-states.md#the-shields): the point (0, 0, the center height) through
+	/// the transform into the machine's frame in the ray's, where the ray runs along +Y. Its Y below the ray's length,
+	/// unsigned, and its off-axis <c>Math_FastMagnitude2D</c> <i>m</i> plus the radius below twice the radius in their
+	/// low 16 bits, unsigned, make a hit: the facing is the front, or the rear when the muzzle in the machine's frame
+	/// has a Y below 1, and min(the damage, its charge) comes off both. Answers Y − (radius − <i>m</i>) + 1, or 1 when
+	/// that is not past 1, the entry distance; 0 for a miss.
 	/// </summary>
+	/// <param name="damage">The damage, reduced by what the shields take.</param>
+	/// <param name="length">The ray's length.</param>
+	/// <param name="toMuzzle">The machine's frame in the ray's.</param>
+	/// <param name="centerHeight">The shield center's height.</param>
+	/// <param name="radius">The shield's radius.</param>
 	public int AbsorbDirectFire(ref short damage, int length, in Transform3 toMuzzle, short centerHeight, short radius) {
 		var center = toMuzzle.TransformPoint(0, 0, centerHeight);
 		if ((uint)center.Y >= (uint)length) {
@@ -148,13 +154,14 @@ public sealed class Es1Shields {
 	}
 
 	/// <summary>
-	/// <c>Shield_BalanceInputRead</c> (<c>0000fbb4</c>)(block), from <c>Player_PerFrameCockpitUpdate</c>, on
-	/// <paramref name="display"/>, the shield display at <c>CockpitViewInstance</c>'s <c>+0x1e5</c>: a copy of its state
-	/// block; a front press moves the balance toward the front (<see cref="BalanceAdjust"/>) and is cleared, or else a rear
-	/// press toward the rear; then the readings (front ≪ 10) / capacity and (rear ≪ 10) / capacity and the balance go
-	/// into the copy, which is handed back (<see cref="Es1ShieldDisplay.SetStateBlock"/>). A capacity of 0, which retail's
-	/// divide would fault on, reads 0, an engine guard.
+	/// <c>Shield_BalanceInputRead</c> (<c>0000fbb4</c>)(block), from <c>Player_PerFrameCockpitUpdate</c>, on the shield
+	/// display at <c>CockpitViewInstance</c>'s <c>+0x1e5</c>: a copy of its state block; a front press moves the
+	/// balance toward the front (<see cref="BalanceAdjust"/>) and is cleared, or else a rear press toward the rear;
+	/// then the readings (front ≪ 10) / capacity and (rear ≪ 10) / capacity and the balance go into the copy, which is
+	/// handed back (<see cref="Es1ShieldDisplay.SetStateBlock"/>). A capacity of 0, which retail's divide would fault
+	/// on, reads 0, an engine guard.
 	/// </summary>
+	/// <param name="display">The shield display.</param>
 	public void BalanceInputRead(Es1ShieldDisplay display) {
 		var block = display.GetStateBlock();
 		if (block.FrontPressed) {

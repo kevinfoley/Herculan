@@ -157,14 +157,17 @@ public sealed class Es1Turret {
 	/// <summary>
 	/// The gun convergence of <c>Mech_TorsoPitchTick</c> (docs/es1/simulation/mech.md#the-turret), ES2's
 	/// <c>Mech_ConvergeGunsOnRange</c> (docs/retail/simulation/weapon-firing.md#gun-convergence--mech_convergegunsonrange-0041a74c)
-	/// with no gates: for each mount, <paramref name="range"/> 0 clears <see cref="Es1WeaponMount.Convergence"/>;
+	/// with no gates: for each mount, the range 0 clears <see cref="Es1WeaponMount.Convergence"/>;
 	/// otherwise <c>Math_EulerToward</c> (<c>00063d2c</c>) from the mount's <c>WeaponMount_MuzzleOffset</c> (<c>0000b918</c>)
-	/// less <paramref name="eyeLift"/>, the record's <c>+0x66</c>, in Z to (0, range, 0) fills it.
+	/// less the eye height, the record's <c>+0x66</c>, in Z to (0, range, 0) fills it.
 	///
 	/// <para><c>00063d2c</c> is ES2's <c>Math_EulerToward</c> (<c>00492884</c>), <see cref="SimTrig.EulerToward"/>, with its
 	/// two points in the reverse order (to, from) on the stack: the same <c>Math_Atan2Guarded</c> and
 	/// <c>Math_FastMagnitude2D</c> over the same tables (docs/es1/simulation/fixed-point-math.md#the-assembly-library).</para>
 	/// </summary>
+	/// <param name="mounts">The mounts.</param>
+	/// <param name="range">The range converged at; 0 clears.</param>
+	/// <param name="eyeLift">The eye's height above the muzzle offsets.</param>
 	public static void ConvergeGuns(IReadOnlyList<Es1WeaponMount?> mounts, int range, short eyeLift) {
 		foreach (var mount in mounts) {
 			if (mount == null) {
@@ -184,14 +187,23 @@ public sealed class Es1Turret {
 	}
 
 	/// <summary>
-	/// One axis' tick (docs/retail/simulation/torso-aim.md#the-tick): the target rate Q8(<paramref name="maxRate"/>,
-	/// <paramref name="axis"/>); while |rate| is under |target| the rate moves toward it by <c>Math_RateLimitedMoveToward</c>
-	/// at the rate over the tick of <paramref name="accel"/>, otherwise it takes it; the angle adds the rate over the tick
-	/// of the rate before and after, summed and shifted right by 1, and is held to <paramref name="lower"/>–<paramref name="upper"/>,
-	/// the upper bound tested first. With a <paramref name="snapTarget"/>, the expansion's snap: an angle that has crossed
-	/// the target, the new angle less it above 0 and the old below 0 or the other way about, both differences taken as
-	/// <c>int16</c>, becomes the target and the rate 0 (docs/es1/simulation/mech.md#the-expansions-turret).
+	/// One axis' tick (docs/retail/simulation/torso-aim.md#the-tick): the target rate Q8(the maximum rate, the axis);
+	/// while |rate| is under |target| the rate moves toward it by <c>Math_RateLimitedMoveToward</c> at the rate over
+	/// the tick of the acceleration, otherwise it takes it; the angle adds the rate over the tick of the rate before
+	/// and after, summed and shifted right by 1, and is held to the lower bound–the upper bound, the upper bound tested
+	/// first. With a snap target, the expansion's snap: an angle that has crossed the target, the new angle less it
+	/// above 0 and the old below 0 or the other way about, both differences taken as <c>int16</c>, becomes the target
+	/// and the rate 0 (docs/es1/simulation/mech.md#the-expansions-turret).
 	/// </summary>
+	/// <param name="clock">The sim clock.</param>
+	/// <param name="rate">The axis's rate.</param>
+	/// <param name="angle">The axis's angle.</param>
+	/// <param name="axis">The input axis.</param>
+	/// <param name="maxRate">The greatest rate.</param>
+	/// <param name="accel">The acceleration.</param>
+	/// <param name="upper">The angle's upper bound.</param>
+	/// <param name="lower">The angle's lower bound.</param>
+	/// <param name="snapTarget">The angle snapped to, or null.</param>
 	private static (short Rate, short Angle) AxisTick(Es1SimClock clock, short rate, short angle, short axis, short maxRate,
 			short accel, int upper, int lower, short? snapTarget) {
 		short target = (short)SimMath.Q8MultiplyRounded(maxRate, axis);
@@ -235,7 +247,8 @@ public sealed class Es1Turret {
 		TweakSettings.Current.GetSettingValue(TweakSettingDefinitions.SmootherTurretMovement)
 			? SeekRounding.KeepRemainder : SeekRounding.RoundToNearest;
 
-	/// <summary>Q10(<see cref="CentringGain"/>, <paramref name="angle"/>) held to ±<see cref="AxisFull"/>.</summary>
+	/// <summary>Q10(<see cref="CentringGain"/>, the angle) held to ±<see cref="AxisFull"/>.</summary>
+	/// <param name="angle">The angle.</param>
 	private static int CentringDemand(short angle) {
 		int demand = SimMath.Q10MultiplyRounded(CentringGain, angle);
 		return demand >= AxisFull ? AxisFull : demand <= -AxisFull ? -AxisFull : demand;
@@ -292,12 +305,14 @@ public sealed class Es1TurretServo {
 	public short LastAngle { get; private set; }
 
 	/// <summary>
-	/// With the latch clear, |<paramref name="axis"/>| over <see cref="Deflection"/> and <paramref name="angle"/> not the
-	/// last angle: when <c>Sound_IsPlaying</c> (<c>0004e05c</c>)(<see cref="Sound"/>) answers 0, <c>Sound_Play</c>
-	/// (<c>0004de84</c>) of it and the latch set. Otherwise, with the latch set and the axis 0 or the angle the last angle:
+	/// With the latch clear, |the axis| over <see cref="Deflection"/> and the angle not the last angle: when
+	/// <c>Sound_IsPlaying</c> (<c>0004e05c</c>)(<see cref="Sound"/>) answers 0, <c>Sound_Play</c> (<c>0004de84</c>) of
+	/// it and the latch set. Otherwise, with the latch set and the axis 0 or the angle the last angle:
 	/// <c>Sound_Stop</c> (<c>0004df70</c>) of it and the latch cleared. The angle is kept as the last either way. The
 	/// magnitude is a 16-bit negation, so an axis of −32768 stays negative.
 	/// </summary>
+	/// <param name="axis">The input axis.</param>
+	/// <param name="angle">The angle.</param>
 	public void Update(short axis, short angle) {
 		short magnitude = axis < 0 ? (short)-axis : axis;
 		var sound = _sound?.Invoke();

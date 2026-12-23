@@ -19,11 +19,13 @@ public static class Es1Footfalls {
 
 	/// <summary>
 	/// <c>Mech_PlaceLegsOnGround</c>: for each shadow, its position the translation of its part's node through the
-	/// machine's frame and its heading the machine's; then, for the player's machine (<c>+0x9d</c>), its entry's footfall
-	/// test, each entry taking the next latch, a planting playing its sound at the machine's position through
-	/// <paramref name="sound"/> (<see cref="Sound.Es1Sound.PlayAt"/>). A part the shape lacks takes the identity's
-	/// translation, where retail reads address <c>0x14</c>.
+	/// machine's frame and its heading the machine's; then, for the player's machine (<c>+0x9d</c>), its entry's
+	/// footfall test, each entry taking the next latch, a planting playing its sound at the machine's position through
+	/// the sound system (<see cref="Sound.Es1Sound.PlayAt"/>). A part the shape lacks takes the identity's translation,
+	/// where retail reads address <c>0x14</c>.
 	/// </summary>
+	/// <param name="mech">The machine.</param>
+	/// <param name="sound">The sound system.</param>
 	public static void PlaceLegsOnGround(Es1Mech mech, Sound.Es1Sound sound) {
 		var chassis = mech.Type.Chassis;
 		var frame = mech.Frame;

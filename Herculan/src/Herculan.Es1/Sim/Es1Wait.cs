@@ -17,10 +17,12 @@ public readonly record struct Es1Wait {
 	/// <summary>A wait that ends with the next host frame.</summary>
 	public static Es1Wait NextHostFrame => default;
 
-	/// <summary>The monitor's wait <paramref name="retrace"/>, which ends on the monitor's retraces.</summary>
+	/// <summary>The monitor's wait retrace, which ends on the monitor's retraces.</summary>
+	/// <param name="retrace">The retrace waited for.</param>
 	public static Es1Wait For(Es1Retrace retrace) => new() { Retrace = retrace };
 
-	/// <summary>A wait of <paramref name="duration"/> of host time, the PC timer running on.</summary>
+	/// <summary>A wait of a span of host time, the PC timer running on.</summary>
+	/// <param name="duration">The host time waited.</param>
 	public static Es1Wait ForTime(TimeSpan duration) => new() { Duration = duration };
 
 	/// <summary>The monitor's wait; null for <see cref="NextHostFrame"/> and a timed wait.</summary>

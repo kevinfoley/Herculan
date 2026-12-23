@@ -51,7 +51,9 @@ public sealed class Es1MechType {
 		HardpointSlots = roots.Select(BindHardpointSlots).ToArray();
 	}
 
-	/// <summary>A record on <paramref name="chassis"/> with no shape roots, posed through <paramref name="animation"/>; for tests.</summary>
+	/// <summary>A record with no shape roots; for tests.</summary>
+	/// <param name="chassis">The chassis record.</param>
+	/// <param name="animation">The animation that poses it.</param>
 	internal Es1MechType(Es1HercSimDat chassis, ShapeAnimation animation) {
 		Name = "";
 		Chassis = chassis;
@@ -103,7 +105,8 @@ public sealed class Es1MechType {
 	/// </summary>
 	public IReadOnlyList<DynamixBitmap>? PaperDollArt { get; private init; }
 
-	/// <summary>View <paramref name="view"/>'s picture, frame <paramref name="view"/> of <see cref="PaperDollArt"/>; null when either is missing.</summary>
+	/// <summary>A view's picture, its frame of <see cref="PaperDollArt"/>; null when either is missing.</summary>
+	/// <param name="view">The view.</param>
 	public DynamixBitmap? PaperDollPicture(int view) =>
 		PaperDollArt is { } art && view >= 0 && view < art.Count ? art[view] : null;
 

@@ -10,13 +10,17 @@ namespace Herculan.Es1.Shell.Map;
 /// </summary>
 public sealed class Es1MapGadget : Es1Widget {
 	/// <summary>
-	/// <c>MapGadget_Ctor</c> (<c>0000da8d</c>)(0, <paramref name="text"/>, <paramref name="size"/>, <paramref name="map"/>,
-	/// <paramref name="position"/>) (docs/es1/shell/map.md#the-gadgets): <c>Widget_CtorRect</c> (<c>00011011</c>) on the
-	/// rect <c>0009a524</c>, which the file's static initialiser <c>0000dcbd</c> zeroes, and the drag flag <c>+0x19</c> 0;
-	/// the fields; the width the text's in <see cref="Es1ShellMapResources.LabelFont"/> plus twice
-	/// <paramref name="textMargin"/>, in 16 bits; then <see cref="Place"/>. Retail measures with no check of the font or the
+	/// <c>MapGadget_Ctor</c> (<c>0000da8d</c>) (docs/es1/shell/map.md#the-gadgets): <c>Widget_CtorRect</c>
+	/// (<c>00011011</c>) on the rect <c>0009a524</c>, which the file's static initialiser <c>0000dcbd</c> zeroes, and
+	/// the drag flag <c>+0x19</c> 0; the fields; the width the text's in <see cref="Es1ShellMapResources.LabelFont"/>
+	/// plus twice the margin, in 16 bits; then <see cref="Place"/>. Retail measures with no check of the font or the
 	/// text; here a missing one measures 0, an engine guard.
 	/// </summary>
+	/// <param name="text">The gadget's label, or null.</param>
+	/// <param name="size">The gadget's size.</param>
+	/// <param name="map">The map the gadget is on.</param>
+	/// <param name="position">The gadget's place on the map.</param>
+	/// <param name="textMargin">The margin each side of the text.</param>
 	public Es1MapGadget(string? text, short size, Es1ShellMap map, Es1MapPoint position, short textMargin) {
 		Map = map;
 		Position = position;

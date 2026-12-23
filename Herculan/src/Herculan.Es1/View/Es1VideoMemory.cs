@@ -9,34 +9,47 @@ namespace Herculan.Es1.View;
 /// and sizes are in the store's cells, rows counted down from its top.
 /// </summary>
 public interface IEs1WorldLayer {
-	/// <summary>
-	/// Draws the world into the rect of <paramref name="width"/> × <paramref name="height"/> cells at (<paramref name="x"/>,
-	/// <paramref name="y"/>), the world pixels of <paramref name="keep"/>'s runs, each <c>Width</c> cells along row
-	/// <c>Y</c> from column <c>X</c>, left as they were.
-	/// </summary>
+	/// <summary>Draws the world into a rect of cells.</summary>
+	/// <param name="x">The rect's left column.</param>
+	/// <param name="y">The rect's top row.</param>
+	/// <param name="width">The rect's width in cells.</param>
+	/// <param name="height">The rect's height in cells.</param>
+	/// <param name="keep">Runs of world pixels left as they were, each <c>Width</c> cells along row <c>Y</c> from column <c>X</c>.</param>
 	void DrawWorld(int x, int y, int width, int height, IReadOnlyList<(int X, int Y, int Width)> keep);
 
 	/// <summary>
-	/// Draws <paramref name="view"/> into the rect of <paramref name="width"/> × <paramref name="height"/> cells at
-	/// (<paramref name="x"/>, <paramref name="y"/>) and answers, row by row from its top-left, which cells it drew
-	/// into; a cell it did not draw into keeps its world pixels.
+	/// Draws a view into a rect of cells and answers, row by row from its top-left, which cells it drew into; a cell it
+	/// did not draw into keeps its world pixels.
 	/// </summary>
+	/// <param name="x">The rect's left column.</param>
+	/// <param name="y">The rect's top row.</param>
+	/// <param name="width">The rect's width in cells.</param>
+	/// <param name="height">The rect's height in cells.</param>
+	/// <param name="view">The view drawn.</param>
 	bool[] DrawWorldView(int x, int y, int width, int height, Es1RectView view);
 
 	/// <summary>Copies the world pixels of one rect of cells onto another; the two never overlap.</summary>
 	void Copy(int sourceX, int sourceY, int targetX, int targetY, int width, int height);
 
 	/// <summary>
-	/// Copies the world pixels of <paramref name="source"/>'s rect of cells at (<paramref name="sourceX"/>,
-	/// <paramref name="sourceY"/>) onto this layer's at (<paramref name="targetX"/>, <paramref name="targetY"/>), for
-	/// <see cref="Es1VideoMemory.CopyPageFrom"/>. A layer that cannot read <paramref name="source"/> copies nothing.
+	/// Copies the world pixels of another layer's rect of cells onto this layer, for
+	/// <see cref="Es1VideoMemory.CopyPageFrom"/>. A layer that cannot read the source copies nothing.
 	/// </summary>
+	/// <param name="source">The layer copied from.</param>
+	/// <param name="sourceX">The source rect's left column.</param>
+	/// <param name="sourceY">The source rect's top row.</param>
+	/// <param name="targetX">The left column copied to.</param>
+	/// <param name="targetY">The top row copied to.</param>
+	/// <param name="width">The rect's width in cells.</param>
+	/// <param name="height">The rect's height in cells.</param>
 	void CopyFrom(IEs1WorldLayer source, int sourceX, int sourceY, int targetX, int targetY, int width, int height) { }
 
 	/// <summary>
-	/// The object the last <see cref="DrawWorld"/> drew at the cell (<paramref name="x"/>, <paramref name="y"/>), read
-	/// back before anything else draws into the layer, or null for none. Asked only of a cell inside that pass's rect.
+	/// The object the last <see cref="DrawWorld"/> drew at a cell, read back before anything else draws into the layer,
+	/// or null for none. Asked only of a cell inside that pass's rect.
 	/// </summary>
+	/// <param name="x">The cell's column.</param>
+	/// <param name="y">The cell's row.</param>
 	object? ObjectAt(int x, int y);
 }
 
@@ -71,10 +84,11 @@ public sealed class Es1VideoMemory {
 	public const int CellCount = 0x40000;
 
 	/// <summary>
-	/// A display of <paramref name="screenWidth"/> pixels a row: <see cref="Width"/>, the simulator's, or
-	/// <see cref="ShellWidth"/>, over <paramref name="addressCount"/> cells, the VGA's <see cref="CellCount"/>, or a store
-	/// of this engine's own (<see cref="Es1Canvas"/>).
+	/// A display: the simulator's or the shell's, over the VGA's cells, or a store of this engine's own
+	/// (<see cref="Es1Canvas"/>).
 	/// </summary>
+	/// <param name="screenWidth">The pixels a row: <see cref="Width"/>, the simulator's, or <see cref="ShellWidth"/>.</param>
+	/// <param name="addressCount">The cells: the VGA's <see cref="CellCount"/>, or the store's.</param>
 	public Es1VideoMemory(int screenWidth = Width, int addressCount = CellCount) {
 		ScreenWidth = screenWidth;
 		AddressCount = addressCount;
@@ -129,10 +143,14 @@ public sealed class Es1VideoMemory {
 	/// <summary>The display library's cursor, which the driver's slots 30 and 31 draw on the visible page.</summary>
 	public Es1Cursor Cursor { get; } = new();
 
-	/// <summary>The display's <c>+0x48</c>, page <paramref name="page"/>'s own origin, which a slide's steps and a view's canvas origin are added to.</summary>
+	/// <summary>
+	/// The display's <c>+0x48</c>, a page's own origin, which a slide's steps and a view's canvas origin are added to.
+	/// </summary>
+	/// <param name="page">The page.</param>
 	public (int X, int Y) PageBase(int page) => _pageBases[page];
 
-	/// <summary>Where page <paramref name="page"/> lies now, the offset and pan <c>VGA8_SetPageOrigin</c> last stored for it.</summary>
+	/// <summary>Where a page lies now, the offset and pan <c>VGA8_SetPageOrigin</c> last stored for it.</summary>
+	/// <param name="page">The page.</param>
 	public (int X, int Y) PageOrigin(int page) => _pageOrigins[page];
 
 	/// <summary><c>+0x88</c>: during a frame, the page on show.</summary>
@@ -162,18 +180,23 @@ public sealed class Es1VideoMemory {
 	/// <summary>The screen's top-left pixel as a column and row of the store.</summary>
 	public (int X, int Y) ShownOrigin => (ShownStart % ScreenWidth, ShownStart / ScreenWidth);
 
-	/// <summary>Sets page <paramref name="page"/>'s own origin, the display's <c>+0x48</c> entry, and puts the page there.</summary>
+	/// <summary>Sets a page's own origin, the display's <c>+0x48</c> entry, and puts the page there.</summary>
+	/// <param name="page">The page.</param>
+	/// <param name="x">The origin's x.</param>
+	/// <param name="y">The origin's y.</param>
 	public void SetPageBase(int page, int x, int y) {
 		_pageBases[page] = (x, y);
 		SetPageOrigin(page, x, y);
 	}
 
 	/// <summary>
-	/// <c>VGA8_SetPageOrigin</c> (<c>ES1DBSIM 0005279d</c>), the driver's slot 15: page <paramref name="page"/> lies at
-	/// (<paramref name="x"/>, <paramref name="y"/>) from now on; the draw and source pages are addressed through their
-	/// origins as each draw runs, and the visible page is shown again (<see cref="ShowPage"/>), which scrolls the
-	/// screen. Returns whether that show waited for a retrace.
+	/// <c>VGA8_SetPageOrigin</c> (<c>ES1DBSIM 0005279d</c>), the driver's slot 15: moves a page from now on; the draw
+	/// and source pages are addressed through their origins as each draw runs, and the visible page is shown again
+	/// (<see cref="ShowPage"/>), which scrolls the screen. Returns whether that show waited for a retrace.
 	/// </summary>
+	/// <param name="page">The page.</param>
+	/// <param name="x">Where the page lies: x.</param>
+	/// <param name="y">Where the page lies: y.</param>
 	public bool SetPageOrigin(int page, int x, int y) {
 		_pageOrigins[page] = (x, y);
 		return page == VisiblePage && ShowPage(page);
@@ -198,9 +221,13 @@ public sealed class Es1VideoMemory {
 	}
 
 	/// <summary>
-	/// <c>Raster_FillRect</c> with the brush {0, <paramref name="color"/>} on the draw page, the inclusive rect
-	/// {<paramref name="x0"/>, <paramref name="y0"/>, <paramref name="x1"/>, <paramref name="y1"/>}.
+	/// <c>Raster_FillRect</c> with the brush {0, color} on the draw page, the inclusive rect filled.
 	/// </summary>
+	/// <param name="x0">The left column.</param>
+	/// <param name="y0">The top row.</param>
+	/// <param name="x1">The right column.</param>
+	/// <param name="y1">The bottom row.</param>
+	/// <param name="color">The brush's color.</param>
 	public void FillRect(int x0, int y0, int x1, int y1, byte color) {
 		for (int y = y0; y <= y1; y++) {
 			for (int x = x0; x <= x1; x++) {
@@ -210,10 +237,11 @@ public sealed class Es1VideoMemory {
 	}
 
 	/// <summary>
-	/// <c>VGA8_ClearPage</c> (<c>ES1DBSIM 0008cd3c</c>), the driver's slot 35, (<paramref name="page"/>,
-	/// <paramref name="color"/>): the whole page filled with the color, the draw page left as it was
-	/// (docs/es1/rendering/2d-drawing.md#lines-and-clipped-bitmaps).
+	/// <c>VGA8_ClearPage</c> (<c>ES1DBSIM 0008cd3c</c>), the driver's slot 35: the whole page filled with the color,
+	/// the draw page left as it was (docs/es1/rendering/2d-drawing.md#lines-and-clipped-bitmaps).
 	/// </summary>
+	/// <param name="page">The page.</param>
+	/// <param name="color">The color.</param>
 	public void ClearPage(int page, byte color) {
 		int kept = DrawPage;
 		DrawPage = page;
@@ -222,9 +250,11 @@ public sealed class Es1VideoMemory {
 	}
 
 	/// <summary>
-	/// <c>Bitmap_Blit</c> of <paramref name="art"/> at (0, 0) on the draw page, flags 2 mirroring it left to right. Every
-	/// pixel is written, as ES2's canopy blit writes every pixel (docs/retail/simulation/cockpit-views.md#the-viewport-cutout).
+	/// <c>Bitmap_Blit</c> at (0, 0) on the draw page. Every pixel is written, as ES2's canopy blit writes every pixel
+	/// (docs/retail/simulation/cockpit-views.md#the-viewport-cutout).
 	/// </summary>
+	/// <param name="art">The bitmap.</param>
+	/// <param name="mirrored">Mirrors it left to right, the blit's flags 2.</param>
 	public void Blit(DynamixBitmap art, bool mirrored) {
 		var pixels = art.ImageData ?? [];
 		for (int y = 0; y < art.Rows; y++) {
@@ -238,10 +268,14 @@ public sealed class Es1VideoMemory {
 	}
 
 	/// <summary>
-	/// A bitmap of <paramref name="width"/> × <paramref name="rows"/> bytes, row by row, blitted with its top-left at
-	/// (<paramref name="x"/>, <paramref name="y"/>) of the draw page, a 0 byte leaving the pixel as it was, as the 8-bit
-	/// drivers' blits do for a bitmap without the opaque bit (docs/es1/rendering/ground-and-sky.md).
+	/// A bitmap of bytes blitted to the draw page, a 0 byte leaving the pixel as it was, as the 8-bit drivers' blits do
+	/// for a bitmap without the opaque bit (docs/es1/rendering/ground-and-sky.md).
 	/// </summary>
+	/// <param name="pixels">The bitmap's bytes, row by row.</param>
+	/// <param name="width">The bitmap's width.</param>
+	/// <param name="rows">The bitmap's height.</param>
+	/// <param name="x">The left column on the draw page.</param>
+	/// <param name="y">The top row on the draw page.</param>
 	public void BlitTransparent(ReadOnlySpan<byte> pixels, int width, int rows, int x, int y) {
 		for (int row = 0; row < rows; row++) {
 			for (int column = 0; column < width; column++) {
@@ -253,15 +287,21 @@ public sealed class Es1VideoMemory {
 		}
 	}
 
-	/// <summary>One cell of the draw page at (<paramref name="x"/>, <paramref name="y"/>) set to <paramref name="value"/>, a palette index or <see cref="WorldCell"/>.</summary>
+	/// <summary>One cell of the draw page set.</summary>
+	/// <param name="x">The cell's column.</param>
+	/// <param name="y">The cell's row.</param>
+	/// <param name="value">A palette index or <see cref="WorldCell"/>.</param>
 	public void Plot(int x, int y, ushort value) => Write(Address(DrawPage, x, y), value);
 
 	/// <summary>
-	/// The cells of the source page's inclusive rect {<paramref name="x0"/>, <paramref name="y0"/>, <paramref name="x1"/>,
-	/// <paramref name="y1"/>}, row by row: what <c>Region_SaveRect</c> (<c>00066470</c>) grabs into a region's buffer
-	/// through the driver. A cell the world was drawn into keeps <see cref="WorldCell"/>, whose pixels the world layer
-	/// holds.
+	/// The cells of the source page's inclusive rect, row by row: what <c>Region_SaveRect</c> (<c>00066470</c>) grabs
+	/// into a region's buffer through the driver. A cell the world was drawn into keeps <see cref="WorldCell"/>, whose
+	/// pixels the world layer holds.
 	/// </summary>
+	/// <param name="x0">The left column.</param>
+	/// <param name="y0">The top row.</param>
+	/// <param name="x1">The right column.</param>
+	/// <param name="y1">The bottom row.</param>
 	public ushort[] ReadRect(int x0, int y0, int x1, int y1) {
 		int width = x1 - x0 + 1, rows = y1 - y0 + 1;
 		var cells = new ushort[Math.Max(0, width) * Math.Max(0, rows)];
@@ -275,10 +315,14 @@ public sealed class Es1VideoMemory {
 	}
 
 	/// <summary>
-	/// <paramref name="cells"/>, as <see cref="ReadRect"/> read them, written to the draw page's inclusive rect
-	/// {<paramref name="x0"/>, <paramref name="y0"/>, <paramref name="x1"/>, <paramref name="y1"/>}, every cell, as
+	/// Cells <see cref="ReadRect"/> read, written to the draw page's inclusive rect, every cell, as
 	/// <c>Region_RestoreRect</c> (<c>00066354</c>) blits a region's buffer with the opaque flag <c>0x10</c>.
 	/// </summary>
+	/// <param name="x0">The left column.</param>
+	/// <param name="y0">The top row.</param>
+	/// <param name="x1">The right column.</param>
+	/// <param name="y1">The bottom row.</param>
+	/// <param name="cells">The cells, row by row.</param>
 	public void WriteRect(int x0, int y0, int x1, int y1, ushort[] cells) {
 		int width = x1 - x0 + 1, rows = y1 - y0 + 1;
 		for (int y = 0; y < rows; y++) {
@@ -292,12 +336,10 @@ public sealed class Es1VideoMemory {
 	}
 
 	/// <summary>
-	/// <c>Region_CopyBetweenPages</c> (<c>00066914</c>) of the type-0 region {<paramref name="x0"/>, <paramref name="y0"/>,
-	/// <paramref name="x1"/>, <paramref name="y1"/>} at the offset (<paramref name="offsetX"/>, <paramref name="offsetY"/>)
+	/// <c>Region_CopyBetweenPages</c> (<c>00066914</c>) of a type-0 region
 	/// in clip mode 0 with no translation, which hands the rect moved by the offset straight to <c>VGA8_CopyRectBetweenPages</c>
 	/// (<c>00051c3c</c>, the driver's slot 20): the source page's rect onto the draw page's rect moved by the offset, rows
 	/// and columns included (docs/es1/rendering/screen-pages.md#copying-between-pages).
-	///
 	/// <para>When the two pages' pans disagree the driver reads each row into a buffer before writing it. When they agree
 	/// it copies through the latches in up to three passes over every row, top to bottom: the partial group of four
 	/// columns at the rect's left, then the whole groups a row at a time, left to right, then the partial group at its
@@ -305,6 +347,12 @@ public sealed class Es1VideoMemory {
 	/// written. A rect within one group of four columns is one pass, which reads source row <i>y</i> + the offset's
 	/// <i>y</i> where the others read <i>y</i> − it.</para>
 	/// </summary>
+	/// <param name="x0">The region's left column.</param>
+	/// <param name="y0">The region's top row.</param>
+	/// <param name="x1">The region's right column.</param>
+	/// <param name="y1">The region's bottom row.</param>
+	/// <param name="offsetX">The offset's x.</param>
+	/// <param name="offsetY">The offset's y.</param>
 	public void CopyRect(int x0, int y0, int x1, int y1, int offsetX, int offsetY) {
 		if (x1 < x0 || y1 < y0) {
 			return;
@@ -343,12 +391,14 @@ public sealed class Es1VideoMemory {
 		CopyColumns(x1 - right + 1, right, y0, y1, offsetX, offsetY, -offsetY);
 	}
 
-	/// <summary>
-	/// One latch pass of <see cref="CopyRect"/>: <paramref name="count"/> columns from source column
-	/// <paramref name="x"/>, onto the draw page moved by the offset, for each target row from <paramref name="y0"/> +
-	/// <paramref name="offsetY"/> to <paramref name="y1"/> + <paramref name="offsetY"/> in turn, reading source row
-	/// <i>y</i> + <paramref name="sourceRowShift"/>.
-	/// </summary>
+	/// <summary>One latch pass of <see cref="CopyRect"/>, onto the draw page moved by the offset.</summary>
+	/// <param name="x">The first source column.</param>
+	/// <param name="count">The columns copied.</param>
+	/// <param name="y0">The rect's top row; the first target row is this plus the offset's y.</param>
+	/// <param name="y1">The rect's bottom row; the last target row is this plus the offset's y.</param>
+	/// <param name="offsetX">The offset's x.</param>
+	/// <param name="offsetY">The offset's y.</param>
+	/// <param name="sourceRowShift">Each target row <i>y</i> reads source row <i>y</i> plus this.</param>
 	private void CopyColumns(int x, int count, int y0, int y1, int offsetX, int offsetY, int sourceRowShift) {
 		if (count <= 0) {
 			return;
@@ -366,11 +416,13 @@ public sealed class Es1VideoMemory {
 	}
 
 	/// <summary>
-	/// The 3D pass of <c>Sim_RenderFrame</c> into the draw page: the world drawn in <paramref name="window"/>'s rect, held
-	/// to the page, of which the pixels inside <paramref name="clip"/>'s regions take it, clip mode 2. The layer's pass
-	/// covers the whole rect, so the world cells it holds outside the regions, which another pass drew
+	/// The 3D pass of <c>Sim_RenderFrame</c> into the draw page: the world drawn in the window's rect, held to the
+	/// page, of which the pixels inside the clip block's regions take it, clip mode 2. The layer's pass covers the
+	/// whole rect, so the world cells it holds outside the regions, which another pass drew
 	/// (<see cref="DrawWorldView"/>), keep their world pixels.
 	/// </summary>
+	/// <param name="window">The view window.</param>
+	/// <param name="clip">The clip block.</param>
 	public void DrawWorld(Es1ViewWindow window, Es1ClipBlock clip) {
 		_worldPass = null;
 		int x1 = Math.Min(window.X1, PageWidth - 1), y1 = Math.Min(window.Y1, PageHeight - 1);
@@ -412,14 +464,16 @@ public sealed class Es1VideoMemory {
 	}
 
 	/// <summary>
-	/// A world pass into the draw page's inclusive rect <paramref name="rect"/>: <paramref name="view"/> drawn into the
-	/// world layer under it, and <see cref="WorldCell"/> written to exactly the cells the pass drew into, every other
-	/// cell left as the 2D drawing wrote it (docs/herculan/plan-es1-first-mission.md#decisions, decision 17, this
-	/// engine's departure: retail rasterizes the view into the rect's palette indices). It is drawn at once, so the rest
-	/// of the frame's 2D drawing goes over it and a copy between pages carries it. It leaves the last
-	/// <see cref="DrawWorld"/>, which <see cref="WorldObjectAt"/> answers for, as it was. With no layer, or a rect that
-	/// does not lie in one piece in the store, nothing is drawn, an engine guard.
+	/// A world pass into the draw page's inclusive rect: the view drawn into the world layer under it, and
+	/// <see cref="WorldCell"/> written to exactly the cells the pass drew into, every other cell left as the 2D drawing
+	/// wrote it (docs/herculan/plan-es1-first-mission.md#decisions, decision 17, this engine's departure: retail
+	/// rasterizes the view into the rect's palette indices). It is drawn at once, so the rest of the frame's 2D drawing
+	/// goes over it and a copy between pages carries it. It leaves the last <see cref="DrawWorld"/>, which
+	/// <see cref="WorldObjectAt"/> answers for, as it was. With no layer, or a rect that does not lie in one piece in
+	/// the store, nothing is drawn, an engine guard.
 	/// </summary>
+	/// <param name="rect">The rect on the draw page.</param>
+	/// <param name="view">The view drawn.</param>
 	public void DrawWorldView(Es1Rect rect, Es1RectView view) {
 		int width = rect.X1 - rect.X0 + 1, rows = rect.Y1 - rect.Y0 + 1;
 		int corner = Address(DrawPage, rect.X0, rect.Y0);
@@ -439,12 +493,14 @@ public sealed class Es1VideoMemory {
 	}
 
 	/// <summary>
-	/// The object the last <see cref="DrawWorld"/> drew at the point (<paramref name="x"/>, <paramref name="y"/>) of the
-	/// page it drew on, read from the world layer under that point's cell (<see cref="IEs1WorldLayer.ObjectAt"/>); null
-	/// where it drew no world pixel, outside its window or where its clip regions leave the cockpit's own pixels, and with
-	/// no layer drawn. Retail's pick reads the point on the display's <c>+0x8c</c>, during a frame the page the 3D pass
-	/// draws on (docs/es1/simulation/terrain.md#the-pixel-pick-and-the-occlusion-probe).
+	/// The object the last <see cref="DrawWorld"/> drew at a point of the page it drew on, read from the world layer
+	/// under that point's cell (<see cref="IEs1WorldLayer.ObjectAt"/>); null where it drew no world pixel, outside its
+	/// window or where its clip regions leave the cockpit's own pixels, and with no layer drawn. Retail's pick reads
+	/// the point on the display's <c>+0x8c</c>, during a frame the page the 3D pass draws on
+	/// (docs/es1/simulation/terrain.md#the-pixel-pick-and-the-occlusion-probe).
 	/// </summary>
+	/// <param name="x">The point's column.</param>
+	/// <param name="y">The point's row.</param>
 	public object? WorldObjectAt(int x, int y) {
 		if (Layer == null || _worldPass is not { } pass || x < pass.X0 || x > pass.X1 || y < pass.Y0 || y > pass.Y1
 				|| !pass.Clip.Contains(x, y)) {
@@ -513,10 +569,18 @@ public sealed class Es1VideoMemory {
 		return rows;
 	}
 
-	/// <summary>The cell at (<paramref name="x"/>, <paramref name="y"/>) of page <paramref name="page"/> as it lies now.</summary>
+	/// <summary>The cell at a place on a page as it lies now.</summary>
+	/// <param name="page">The page.</param>
+	/// <param name="x">The column.</param>
+	/// <param name="y">The row.</param>
 	public ushort Cell(int page, int x, int y) => Cells[Address(page, x, y)];
 
-	/// <summary>The linear address of (<paramref name="x"/>, <paramref name="y"/>) of page <paramref name="page"/>, as the row table and the pan give it, wrapped to the memory.</summary>
+	/// <summary>
+	/// The linear address of a place on a page, as the row table and the pan give it, wrapped to the memory.
+	/// </summary>
+	/// <param name="page">The page.</param>
+	/// <param name="x">The column.</param>
+	/// <param name="y">The row.</param>
 	public int Address(int page, int x, int y) {
 		var origin = _pageOrigins[page];
 		return Wrap((origin.Y + y) * ScreenWidth + origin.X + x);
@@ -534,7 +598,12 @@ public sealed class Es1VideoMemory {
 		_dirtyLast = Math.Max(_dirtyLast, row);
 	}
 
-	/// <summary>The world layer's copy of one row's run of <paramref name="length"/> cells, cut where either end leaves a row of the store or wraps.</summary>
+	/// <summary>
+	/// The world layer's copy of one row's run of cells, cut where either end leaves a row of the store or wraps.
+	/// </summary>
+	/// <param name="source">The run's source address.</param>
+	/// <param name="target">The run's target address.</param>
+	/// <param name="length">The run's length in cells.</param>
 	private void CopyWorldRun(int source, int target, int length) {
 		if (Layer == null) {
 			return;

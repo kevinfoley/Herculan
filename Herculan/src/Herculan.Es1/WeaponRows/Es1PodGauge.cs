@@ -20,16 +20,21 @@ public sealed class Es1PodGauge : Es1WeaponGauge {
 	private readonly string? _offline;
 
 	/// <summary>
-	/// <c>PodGauge_Ctor</c> (<c>00037810</c>)(0, <paramref name="mount"/>, <paramref name="row"/>,
-	/// <paramref name="cockpit"/>, block), the block the pod block at 340 with the row's rect <paramref name="rect"/> in
-	/// its first 16 bytes: with (<i>x</i>, <i>y</i>) the row's top-left, child 0 the plain number button on the block's
-	/// rect at <c>+0x10</c> moved by it and registered on the cockpit's root; the name the first 12 bytes of
-	/// <paramref name="ecm"/>, whatever the mount; the label's rect the block's rect at <c>+0x20</c> moved by it, and the
-	/// label in <c>cpred</c> centered over it with the fill color <see cref="Es1WeaponGauge.DarkPlate"/>; and the state
-	/// block cleared.
-	/// The expansion's (<c>ES1XDBSIM 0003b320</c>) mirrors the parts of a row the block's mask names
+	/// <c>PodGauge_Ctor</c> (<c>00037810</c>), the block the pod block at 340 with the row's rect in its first 16
+	/// bytes: with (<i>x</i>, <i>y</i>) the row's top-left, child 0 the plain number button on the block's rect at
+	/// <c>+0x10</c> moved by it and registered on the cockpit's root; the name the first 12 bytes of the <c>ECM</c>
+	/// string, whatever the mount; the label's rect the block's rect at <c>+0x20</c> moved by it, and the label in
+	/// <c>cpred</c> centered over it with the fill color <see cref="Es1WeaponGauge.DarkPlate"/>; and the state block
+	/// cleared. The expansion's (<c>ES1XDBSIM 0003b320</c>) mirrors the parts of a row the block's mask names
 	/// (docs/es1/simulation/cockpit-weapon-gauges.md#the-expansions-rows).
 	/// </summary>
+	/// <param name="cockpit">The cockpit.</param>
+	/// <param name="mount">The weapon mount.</param>
+	/// <param name="row">The weapon row.</param>
+	/// <param name="rect">The row's rect.</param>
+	/// <param name="block">The pod block.</param>
+	/// <param name="fonts"><c>ColorSchemePanels</c>.</param>
+	/// <param name="pushButtons"><c>CockpitPButtonsBank</c>.</param>
 	/// <param name="ecm"><c>STRINGS0.STR</c> group 3's one string, <c>ECM</c> (<c>000bd2c8</c>).</param>
 	/// <param name="offline"><c>STRINGS0.STR</c> group 2's <c>OFFLINE</c> (<c>000bd2c4</c>).</param>
 	internal Es1PodGauge(Es1Cockpit cockpit, Es1WeaponMount mount, short row, Es1Rect rect, Es1GauPodRowBlock block,
@@ -59,9 +64,10 @@ public sealed class Es1PodGauge : Es1WeaponGauge {
 	public Es1PodRowState GetStateBlock() => State;
 
 	/// <summary>
-	/// <c>PodGauge_SetStateBlock</c> (<c>00037b14</c>)(gauge, <paramref name="block"/>): when either byte differs, both
-	/// copied and the repaint counter set to 2.
+	/// <c>PodGauge_SetStateBlock</c> (<c>00037b14</c>): when either byte differs, both copied and the repaint counter
+	/// set to 2.
 	/// </summary>
+	/// <param name="block">The pod row's state block.</param>
 	public void SetStateBlock(Es1PodRowState block) {
 		if (block != State) {
 			State = block;
@@ -70,9 +76,11 @@ public sealed class Es1PodGauge : Es1WeaponGauge {
 	}
 
 	/// <summary>
-	/// Slot <c>+4</c>, <c>PodGauge_OnChildClick</c> (<c>00037b5c</c>)(gauge, value, <paramref name="child"/>): for the
-	/// number button, whatever the value, the switch flipped and the repaint counter set to 2.
+	/// Slot <c>+4</c>, <c>PodGauge_OnChildClick</c> (<c>00037b5c</c>): for the number button, whatever the value, the
+	/// switch flipped and the repaint counter set to 2.
 	/// </summary>
+	/// <param name="value">The click's value.</param>
+	/// <param name="child">The child clicked.</param>
 	public override void OnChildClick(short value, Es1Widget child) {
 		if (ReferenceEquals(child, SelectButton)) {
 			State = State with { Switch = !State.Switch };

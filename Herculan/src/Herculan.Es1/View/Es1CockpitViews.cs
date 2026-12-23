@@ -20,10 +20,13 @@ namespace Herculan.Es1.View;
 /// <param name="CentreY">The same, in rows.</param>
 public readonly record struct Es1ViewWindow(int X0, int Y0, int X1, int Y1, int CentreX, int CentreY) {
 	/// <summary>
-	/// The window a record's six values install, its pair moved by <paramref name="canvasX"/> and <paramref name="canvasY"/>:
-	/// <c>Raster_InstallViewProjection</c>'s centre is the rect's top-left less the context's pair
+	/// The window a record's six values install, its pair moved: <c>Raster_InstallViewProjection</c>'s centre is the
+	/// rect's top-left less the context's pair
 	/// (docs/retail/simulation/cockpit-views.md#the-projection-centre-is-not-the-middle-of-the-view).
 	/// </summary>
+	/// <param name="record">The view's record.</param>
+	/// <param name="canvasX">Added to the pair's x.</param>
+	/// <param name="canvasY">Added to the pair's y.</param>
 	public static Es1ViewWindow Install(Vue.Entry record, int canvasX, int canvasY) => new(
 		record.ViewportX0, record.ViewportY0, record.ViewportX1, record.ViewportY1,
 		record.ViewportX0 - (record.CenterX + canvasX), record.ViewportY0 - (record.CenterY + canvasY));
@@ -188,13 +191,20 @@ public sealed class Es1CockpitViews {
 	/// <summary>The view count, <c>+0</c>.</summary>
 	public int Count => _records.Length;
 
-	/// <summary>View <paramref name="view"/>'s <c>.VUE</c> record, of <c>CockpitVueRecords</c> (<c>000afaa4</c>).</summary>
+	/// <summary>A view's <c>.VUE</c> record, of <c>CockpitVueRecords</c> (<c>000afaa4</c>).</summary>
+	/// <param name="view">The view.</param>
 	public Vue.Entry Record(int view) => _records[view];
 
-	/// <summary>View <paramref name="view"/>'s clip block, of the four at <c>+0x0c</c>; a block of no region when its file is missing.</summary>
+	/// <summary>
+	/// A view's clip block, of the four at <c>+0x0c</c>; a block of no region when its file is missing.
+	/// </summary>
+	/// <param name="view">The view.</param>
 	public Es1ClipBlock Clip(int view) => _clips[view];
 
-	/// <summary>Frame 0 of view <paramref name="view"/>'s canopy art, of the four at <c>+0x08</c>; null when its file is missing.</summary>
+	/// <summary>
+	/// Frame 0 of a view's canopy art, of the four at <c>+0x08</c>; null when its file is missing.
+	/// </summary>
+	/// <param name="view">The view.</param>
 	public DynamixBitmap? Canopy(int view) => _canopies[view];
 
 	/// <summary>

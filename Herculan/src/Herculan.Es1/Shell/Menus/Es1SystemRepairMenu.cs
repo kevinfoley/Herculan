@@ -98,11 +98,14 @@ public sealed class Es1SystemRepairMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// <c>Menu_Open</c>'s change for 1920, before the focus (<c>000397d6</c>), which <see cref="Refresh"/> repeats: +, found
-	/// in any state (<c>DUIWindow_FindControlById</c>), made inactive when <paramref name="stepCost"/>, sign-extended, is
-	/// above <paramref name="salvage"/> compared unsigned, and active otherwise, <i>changed</i> set either way. Retail
-	/// indexes the controls with the −1 of a missing +; nothing is changed here then, an engine guard.
+	/// <c>Menu_Open</c>'s change for 1920, before the focus (<c>000397d6</c>), which <see cref="Refresh"/> repeats: +,
+	/// found in any state (<c>DUIWindow_FindControlById</c>), made inactive when the step cost, sign-extended, is above
+	/// the salvage, compared unsigned, and active otherwise, <i>changed</i> set either way. Retail indexes the controls
+	/// with the −1 of a missing +; nothing is changed here then, an engine guard.
 	/// </summary>
+	/// <param name="window">The menu's window.</param>
+	/// <param name="stepCost"><c>Repair_StepCost</c>.</param>
+	/// <param name="salvage"><c>Career_Salvage</c>.</param>
 	public static void SetPlusState(Es1DUIWindow window, short stepCost, int salvage) {
 		short index = window.FindControlById(Plus);
 		if (index < 0) {
@@ -218,11 +221,12 @@ public sealed class Es1SystemRepairMenu : Es1Menu {
 	/// The + case (<c>0002fa17</c>) (docs/es1/shell/repair-and-build.md#and), with <i>L</i> the level STATUS shows:
 	/// <see cref="Allocated"/> raised by <see cref="Es1RepairCosts.StepCost"/> and shown; the item set to
 	/// <see cref="Es1RepairCosts.TargetForLevel"/>(<i>L</i>) (<see cref="Es1HercDiagrams.SetStatus"/>); with no
-	/// <see cref="ItemLines"/>, the system's lines fetched into it and given to 1921; <paramref name="line"/>'s line
-	/// rewritten (<see cref="FormatSelectedStatusLine"/>) and 1921, found in any state, marked changed; <i>L</i> − 1 above
-	/// 0 selected in STATUS; the cost taken from <c>Career_Salvage</c> and from the current pilot's share; then
+	/// <see cref="ItemLines"/>, the system's lines fetched into it and given to 1921; the item's line rewritten
+	/// (<see cref="FormatSelectedStatusLine"/>) and 1921, found in any state, marked changed; <i>L</i> − 1 above 0
+	/// selected in STATUS; the cost taken from <c>Career_Salvage</c> and from the current pilot's share; then
 	/// <see cref="Refresh"/>.
 	/// </summary>
+	/// <param name="line">The selected item's line.</param>
 	private void Raise(short line) {
 		var costs = Context.Data.RepairCosts;
 		var status = FindList(StatusList);
@@ -251,15 +255,16 @@ public sealed class Es1SystemRepairMenu : Es1Menu {
 
 	/// <summary>
 	/// The − case (<c>0002fd49</c>) (docs/es1/shell/repair-and-build.md#and), with <i>o</i> the item's condition in
-	/// <see cref="OpenedStatus"/> (<see cref="OpenedCondition"/>) and <i>c</i> its condition on the HERC, 0 for no HERC:
-	/// nothing unless <i>c</i> is above <i>o</i>. Otherwise, with <i>L</i> the level STATUS shows and <i>L</i>ₒ the level of
-	/// <i>o</i>, <see cref="Es1RepairCosts.StepCost"/> the refund: one level up from <i>o</i> when <i>L</i> is <i>L</i>ₒ, or
-	/// <i>L</i> + 1 is <i>L</i>ₒ and <i>c</i> is below 100, and one level down from <i>c</i> otherwise; the refund taken
-	/// from <see cref="Allocated"/> and added to <c>Career_Salvage</c> and the current pilot's share; ALLOCATED shown;
-	/// <i>L</i> + 1 for <i>c</i> below 100 selected in STATUS; the item set to <i>o</i> when <i>L</i> is now <i>L</i>ₒ, and
-	/// to <see cref="Es1RepairCosts.FloorForLevel"/>(<i>L</i>) otherwise; <paramref name="line"/>'s line rewritten and 1921
-	/// marked changed; then <see cref="Refresh"/>.
+	/// <see cref="OpenedStatus"/> (<see cref="OpenedCondition"/>) and <i>c</i> its condition on the HERC, 0 for no
+	/// HERC: nothing unless <i>c</i> is above <i>o</i>. Otherwise, with <i>L</i> the level STATUS shows and <i>L</i>ₒ
+	/// the level of <i>o</i>, <see cref="Es1RepairCosts.StepCost"/> the refund: one level up from <i>o</i> when
+	/// <i>L</i> is <i>L</i>ₒ, or <i>L</i> + 1 is <i>L</i>ₒ and <i>c</i> is below 100, and one level down from <i>c</i>
+	/// otherwise; the refund taken from <see cref="Allocated"/> and added to <c>Career_Salvage</c> and the current
+	/// pilot's share; ALLOCATED shown; <i>L</i> + 1 for <i>c</i> below 100 selected in STATUS; the item set to <i>o</i>
+	/// when <i>L</i> is now <i>L</i>ₒ, and to <see cref="Es1RepairCosts.FloorForLevel"/>(<i>L</i>) otherwise; the
+	/// item's line rewritten and 1921 marked changed; then <see cref="Refresh"/>.
 	/// </summary>
+	/// <param name="line">The selected item's line.</param>
 	private void Lower(short line) {
 		var costs = Context.Data.RepairCosts;
 		short opened = OpenedCondition();
@@ -364,10 +369,11 @@ public sealed class Es1SystemRepairMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// <paramref name="amount"/> added to the pay share <c>+0x21</c> of <c>CareerRecord_Current</c>'s current pilot
-	/// <c>+0x12</c>, the HERC's pilot since <see cref="Es1RepairMenu.RefreshHerc"/> selected it. Retail writes through entry
-	/// −1, over the record's <c>+0x10</c>, when there is no current pilot; nothing is written here then, an engine guard.
+	/// the amount added to the pay share <c>+0x21</c> of <c>CareerRecord_Current</c>'s current pilot <c>+0x12</c>, the
+	/// HERC's pilot since <see cref="Es1RepairMenu.RefreshHerc"/> selected it. Retail writes through entry −1, over the
+	/// record's <c>+0x10</c>, when there is no current pilot; nothing is written here then, an engine guard.
 	/// </summary>
+	/// <param name="amount">The amount to add, which may be negative.</param>
 	private void AddToShare(int amount) {
 		if (Context.Mission.CurrentRecord is { } record && record.CurrentPilot is >= 0 and < Es1CareerRecord.PilotCount) {
 			record.Pilots[record.CurrentPilot].PayShare += amount;

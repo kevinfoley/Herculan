@@ -79,6 +79,10 @@ public static class Es1Deployment {
 	/// formation offset, slot <c>+0x7c</c>, which turns the offset by the leader's new frame. Only the leader is turned.
 	/// Retail reads every member unchecked; a missing one is passed over here.
 	/// </summary>
+	/// <param name="group">The group placed.</param>
+	/// <param name="point">The leader's point.</param>
+	/// <param name="heading">The leader's heading.</param>
+	/// <param name="globals">The simulation's globals.</param>
 	private static void PlaceOnFoot(Es1MissionGroup group, Vec3i point, short heading, Es1SimGlobals globals) {
 		if (group.Members.Count == 0) {
 			return;

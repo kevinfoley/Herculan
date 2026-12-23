@@ -48,8 +48,7 @@ public static class Es1MechDamage {
 	}
 
 	/// <summary>
-	/// <c>Mech_DirectFireHitTest</c> (<c>00013b44</c>), slot <c>+0x24</c>, (<paramref name="machine"/>,
-	/// <paramref name="shot"/>) (docs/es1/simulation/mech-damage.md#the-hit-test--mech_directfirehittest-00013b44):
+	/// <c>Mech_DirectFireHitTest</c> (<c>00013b44</c>), slot <c>+0x24</c>,  (docs/es1/simulation/mech-damage.md#the-hit-test--mech_directfirehittest-00013b44):
 	/// <list type="number">
 	/// <item>0 when the ray's start is farther from the machine than its clearance, its length and the hit radius;</item>
 	/// <item>the shot's shield and armor figures, each through <see cref="ScaleByDifficulty"/> for an owner on side 0;</item>
@@ -74,6 +73,9 @@ public static class Es1MechDamage {
 	/// serial-port device on COM1 a command along the hit's bearing on a changed band, which is not ported
 	/// (docs/es1/simulation/mech-damage.md#the-expansions-hits).
 	/// </summary>
+	/// <param name="machine">The machine tested.</param>
+	/// <param name="shot">The shot.</param>
+	/// <param name="globals">The simulation's globals.</param>
 	public static int HitTest(Es1Mech machine, Es1Shot shot, Es1SimGlobals globals) {
 		var ray = shot.Ray;
 		var chassis = machine.Type.Chassis;

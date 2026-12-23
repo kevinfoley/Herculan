@@ -35,13 +35,15 @@ public sealed class Es1PaletteFade {
 	public bool Armed { get; private set; }
 
 	/// <summary>
-	/// <c>Palette_BeginCrossFade</c>(<paramref name="duration"/>, <paramref name="to"/>, <paramref name="from"/>): the
-	/// from palette and the duration kept and the end disarmed, and per entry of the from palette (of the to palette with
-	/// no from) the three 8.8 deltas, each truncated to an <c>int16</c>: with no from, the to channel × 256 / duration,
-	/// mode 0; with no to, the from channel × 256 / −duration, mode 1; with both, (to − from) × 256 / duration, mode 2.
-	/// With neither retail leaves the mode and the tables as they were and stores an unset count; here the count is 0,
-	/// an engine guard.
+	/// <c>Palette_BeginCrossFade</c>: the from palette and the duration kept and the end disarmed, and per entry of the
+	/// from palette (of the to palette with no from) the three 8.8 deltas, each truncated to an <c>int16</c>: with no
+	/// from, the to channel × 256 / duration, mode 0; with no to, the from channel × 256 / −duration, mode 1; with
+	/// both, (to − from) × 256 / duration, mode 2. With neither retail leaves the mode and the tables as they were and
+	/// stores an unset count; here the count is 0, an engine guard.
 	/// </summary>
+	/// <param name="duration">The fade's length in clock counts.</param>
+	/// <param name="to">The palette faded to, or null.</param>
+	/// <param name="from">The palette faded from, or null.</param>
 	public void Begin(int duration, uint[]? to, uint[]? from) {
 		_from = from;
 		Duration = duration;
@@ -74,13 +76,15 @@ public sealed class Es1PaletteFade {
 		(short)((fromPalette == null ? (int)to * 256 : toPalette == null ? (int)from * 256 : ((int)to - (int)from) * 256) / divisor);
 
 	/// <summary>
-	/// <c>Palette_StepCrossFade</c> at the clock <paramref name="now"/>: the first step after <see cref="Begin"/> arms the
-	/// end at now + the duration. Past the end, the flag cleared and 0, nothing written. Otherwise, with <i>e</i> the
-	/// counts since the start, each entry from <see cref="FirstEntry"/>: mode 0 each channel byte (delta × <i>e</i>) &gt;&gt;
-	/// 8, the delta read unsigned; modes 1 and 2 the from entry with each channel byte plus that, wrapping; the entries
-	/// installed in the live palette through <paramref name="install"/> (<c>Palette_InstallRange</c>'s widening of the
-	/// dirty range is the same); and the counts to the end returned. The compares are unsigned.
+	/// <c>Palette_StepCrossFade</c>: the first step after <see cref="Begin"/> arms the end at now + the duration. Past
+	/// the end, the flag cleared and 0, nothing written. Otherwise, with <i>e</i> the counts since the start, each
+	/// entry from <see cref="FirstEntry"/>: mode 0 each channel byte (delta × <i>e</i>) &gt;&gt; 8, the delta read
+	/// unsigned; modes 1 and 2 the from entry with each channel byte plus that, wrapping; the entries installed in the
+	/// live palette (<c>Palette_InstallRange</c>'s widening of the dirty range is the same); and the counts to the end
+	/// returned. The compares are unsigned.
 	/// </summary>
+	/// <param name="now">The clock.</param>
+	/// <param name="install">Installs entries in the live palette from a first index.</param>
 	public uint Step(uint now, Action<int, IReadOnlyList<uint>>? install) {
 		if (!Armed) {
 			EndTime = now + (uint)Duration;

@@ -113,7 +113,7 @@ public static class Es1BaseLandingCraft {
 	}
 
 	/// <summary>
-	/// One station <paramref name="index"/>:
+	/// One station:
 	/// <list type="number">
 	/// <item>on each expiry of its retarget countdown, its target <see cref="Es1Targets.SelectTargetExpansion"/>(craft,
 	/// <see cref="StationCone"/>, <see cref="TargetMask"/>), off the heading as this station has turned it, and the
@@ -121,8 +121,8 @@ public static class Es1BaseLandingCraft {
 	/// <item>with a target: the range <i>r</i> from the target's position to the craft's; the aim point, the target's
 	/// position plus its slot <c>+0x34</c>'s offset (<see cref="IEs1SimObject.AimOffset"/>); the error,
 	/// <c>Math_EulerToward</c> from the craft's position to it less the craft's angles;</item>
-	/// <item>for each slot <i>s</i>, its component (<i>s</i> ≠ 0) + 2 × <paramref name="index"/> + 1. A component at its
-	/// maximum skips the slot, and for the launcher, <i>s</i> = 0, sets the cell of sequence <paramref name="index"/> + 2,
+	/// <item>for each slot <i>s</i>, its component (<i>s</i> ≠ 0) + 2 × the station's index + 1. A component at its
+	/// maximum skips the slot, and for the launcher, <i>s</i> = 0, sets the cell of sequence the station's index + 2,
 	/// or 1 for station 2, to 1. Otherwise, on each expiry of the slot's window countdown its flag flips and the countdown
 	/// reloads with <see cref="WindowBase"/> + <c>Math_RandomBelow</c>(<see cref="WindowSpread"/>) by the new flag; then the
 	/// refire countdown is stepped, and at 0, with the window open, the yaw error in [−yaw arc, yaw arc), the pitch error in
@@ -134,6 +134,10 @@ public static class Es1BaseLandingCraft {
 	/// <see cref="Es1BasePool.LandingCraftArmament"/>; with none, which retail always has, no slot fires. A cell past the
 	/// shape's sequences, which retail writes past its cell array, is not written, an engine guard.
 	/// </summary>
+	/// <param name="craft">The landing craft.</param>
+	/// <param name="index">The station's index.</param>
+	/// <param name="station">The station's state.</param>
+	/// <param name="globals">The simulation's globals.</param>
 	private static void StationTick(Es1Base craft, int index, Es1LandingCraftStation station, Es1SimGlobals globals) {
 		var clock = globals.Clock;
 		if (clock.CountdownTimerTick(ref station.RetargetCountdown) == 0) {

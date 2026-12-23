@@ -183,7 +183,12 @@ public static class Es1SingleMission {
 		return mission;
 	}
 
-	/// <summary>Writes the load's files into the install's <c>data\</c> and <paramref name="folder"/>, in the load's order.</summary>
+	/// <summary>
+	/// Writes the load's files into the install's <c>data\</c> and the folder, in the load's order.
+	/// </summary>
+	/// <param name="installRoot">The install's root folder.</param>
+	/// <param name="folder">The second folder written to.</param>
+	/// <param name="result">The load whose files are written.</param>
 	public static void Write(string installRoot, string folder, Es1MissionLoadResult result) {
 		WriteDataFiles(installRoot, result);
 
@@ -211,8 +216,12 @@ public static class Es1SingleMission {
 	/// <summary>
 	/// <c>PlayerMec_Write</c> (<c>0002299e</c>)'s files in <c>Shell_Mode</c> 0: <c>data\player.mec</c>
 	/// (<see cref="WritePlayerFile"/>), then <c>CareerRecord_SaveCurrent</c> (<c>00014f28</c>)'s
-	/// <see cref="SaveRecord"/> into <paramref name="folder"/>.
+	/// <see cref="SaveRecord"/> into the folder.
 	/// </summary>
+	/// <param name="installRoot">The install's root folder.</param>
+	/// <param name="folder">The folder the record is saved into.</param>
+	/// <param name="player">The player file's content.</param>
+	/// <param name="record">The career record.</param>
 	public static void WritePlayerMec(string installRoot, string folder, Es1PlayerMec player, Es1CareerRecord record) {
 		WritePlayerFile(installRoot, player);
 		SaveRecord(installRoot, folder, record);

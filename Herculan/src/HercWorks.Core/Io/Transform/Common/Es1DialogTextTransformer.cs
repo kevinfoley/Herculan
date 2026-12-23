@@ -36,7 +36,9 @@ public class Es1DialogTextTransformer : ByteTransformer<Es1DialogText> {
 		return source.Version is { } version ? [.. BitConverter.GetBytes(version), .. table] : table;
 	}
 
-	/// <summary>Whether the table at <paramref name="start"/> ends at the file's last byte: 8 + 2 × its count + its pool.</summary>
+	/// <summary>Whether a table ends at the file's last byte: 8 + 2 × its count + its pool.</summary>
+	/// <param name="bytes">The file.</param>
+	/// <param name="start">The table's offset in <paramref name="bytes"/>.</param>
 	private static bool TableFits(byte[] bytes, int start) {
 		if (bytes.Length < start + 8) {
 			return false;

@@ -111,10 +111,13 @@ public sealed class Es1PrefsMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// <c>Menu_Open</c>'s change for menu 1310: with no sound manager (<paramref name="soundManagerPresent"/>,
-	/// <see cref="Es1ShellDevices.SoundManagerPresent"/>), MUSIC, SOUND and SPEECH, each found in any state with
+	/// <c>Menu_Open</c>'s change for menu 1310: with no sound manager
+	/// (<see cref="Es1ShellDevices.SoundManagerPresent"/>), MUSIC, SOUND and SPEECH, each found in any state with
 	/// <c>DUIWindow_FindControlById</c>, made inactive.
 	/// </summary>
+	/// <param name="window">The menu's window.</param>
+	/// <param name="soundManagerPresent">Whether there is a sound manager.</param>
+	/// <param name="makeInactive">Makes the control with an id inactive.</param>
 	public static void SetOpeningControls(Es1DUIWindow window, bool soundManagerPresent, Action<Es1DUIWindow, short> makeInactive) {
 		if (soundManagerPresent) {
 			return;

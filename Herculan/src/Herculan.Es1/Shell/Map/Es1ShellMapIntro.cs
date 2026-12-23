@@ -22,11 +22,12 @@ public sealed class Es1ShellMapIntro {
 
 	/// <summary>
 	/// One step, by the state <see cref="Es1ShellMap.IntroState"/> (docs/es1/shell/map.md#the-intro); every paint is
-	/// <see cref="Es1ShellMapPaint.Paint"/>, slot <c>+4</c>, on <paramref name="display"/>'s draw page, and every deadline
-	/// test reads <c>ShellMap_Ticks</c> afresh, unsigned. After the step, with the intro over,
-	/// <see cref="Es1ShellMap.RedrawDue"/> is cleared. A move's tick count of 0, where retail divides by 0, gives a step of
-	/// 0, an engine guard.
+	/// <see cref="Es1ShellMapPaint.Paint"/>, slot <c>+4</c>, on the display's draw page, and every deadline test reads
+	/// <c>ShellMap_Ticks</c> afresh, unsigned. After the step, with the intro over, <see cref="Es1ShellMap.RedrawDue"/>
+	/// is cleared. A move's tick count of 0, where retail divides by 0, gives a step of 0, an engine guard.
 	/// </summary>
+	/// <param name="map">The map whose intro it is.</param>
+	/// <param name="display">The video memory painted.</param>
 	public IEnumerable<Es1ShellWait> Step(Es1ShellMap map, Es1VideoMemory display) {
 		var bnd = map.Bnd;
 		var lines = map.ObjectiveLines;
@@ -294,7 +295,10 @@ public sealed class Es1ShellMapIntro {
 
 	private static (int X, int Y, int Z) Camera(Es1ShellMap map) => (map.CameraX, map.CameraY, map.Altitude);
 
-	/// <summary>The move from <paramref name="from"/> to <paramref name="to"/>: the step each axis's difference over <paramref name="ticks"/>, truncated.</summary>
+	/// <summary>Starts a camera move: the step is each axis's difference over the tick count, truncated.</summary>
+	/// <param name="from">The camera's starting place.</param>
+	/// <param name="to">The camera's destination.</param>
+	/// <param name="ticks">The move's length in ticks.</param>
 	private void StartMove((int X, int Y, int Z) from, (int X, int Y, int Z) to, int ticks) {
 		_from = from;
 		_to = to;
@@ -303,7 +307,12 @@ public sealed class Es1ShellMapIntro {
 		static int Divide(int a, int b) => b == 0 ? 0 : a / b;
 	}
 
-	/// <summary>The camera at the move's start plus its step times the ticks gone, <paramref name="ticks"/> less those left before the deadline.</summary>
+	/// <summary>
+	/// The camera at the move's start plus its step times the ticks gone, the move's ticks less those left before the
+	/// deadline.
+	/// </summary>
+	/// <param name="map">The map whose camera moves.</param>
+	/// <param name="ticks">The move's length in ticks.</param>
 	private void MoveCamera(Es1ShellMap map, int ticks) {
 		unchecked {
 			int gone = ticks - (int)((uint)map.IntroDeadline - (uint)Ticks(map));
@@ -313,7 +322,11 @@ public sealed class Es1ShellMapIntro {
 		}
 	}
 
-	/// <summary>A wait: the deadline <paramref name="deadline"/>, the waiting state and the state it goes on to.</summary>
+	/// <summary>A wait: the deadline, the waiting state and the state it goes on to.</summary>
+	/// <param name="map">The map.</param>
+	/// <param name="deadline">The tick the wait ends at.</param>
+	/// <param name="state">The waiting state.</param>
+	/// <param name="resume">The state it goes on to.</param>
 	private static void Wait(Es1ShellMap map, int deadline, short state, short resume) {
 		map.IntroDeadline = deadline;
 		map.IntroResumeState = resume;
@@ -325,14 +338,18 @@ public sealed class Es1ShellMapIntro {
 
 	private static int After(Es1ShellMap map, int ticks) => unchecked(Ticks(map) + ticks);
 
-	/// <summary>Whether <c>ShellMap_Ticks</c> is still below <paramref name="deadline"/>, both unsigned.</summary>
+	/// <summary>Whether <c>ShellMap_Ticks</c> is still below the deadline, both unsigned.</summary>
+	/// <param name="map">The map.</param>
+	/// <param name="deadline">The tick tested against.</param>
 	private static bool Before(Es1ShellMap map, int deadline) => (uint)Ticks(map) < (uint)deadline;
 
 	/// <summary>
-	/// Objective line <paramref name="index"/>, which every caller has tested below the count. State 5 lowers line 0 to −1
-	/// when the nav path has one waypoint or none, and state <c>0x10</c> then reads the dword before the lines'
-	/// array, <c>+0x144</c>, as a string; the expansion's (<c>ES1XGO 0000b390</c>) goes back to state 5, which lowers the
-	/// line again and paints nothing. Here line −1 is empty in both, an engine guard.
+	/// An objective line, which every caller has tested below the count. State 5 lowers line 0 to −1 when the nav path
+	/// has one waypoint or none, and state <c>0x10</c> then reads the dword before the lines' array, <c>+0x144</c>, as
+	/// a string; the expansion's (<c>ES1XGO 0000b390</c>) goes back to state 5, which lowers the line again and paints
+	/// nothing. Here line −1 is empty in both, an engine guard.
 	/// </summary>
+	/// <param name="map">The map.</param>
+	/// <param name="index">The line's index, -1 and up.</param>
 	private static string Line(Es1ShellMap map, int index) => index >= 0 ? map.ObjectiveLines[index] : "";
 }

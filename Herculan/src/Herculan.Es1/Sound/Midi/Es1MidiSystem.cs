@@ -31,12 +31,13 @@ public sealed class Es1MidiSystem {
 	public Es1MidiDrivers Drivers { get; }
 
 	/// <summary>
-	/// <c>HmiMidi_InitSystem</c> (<c>00070ed8</c>)(path): <paramref name="path"/> copied to the drivers'
+	/// <c>HmiMidi_InitSystem</c> (<c>00070ed8</c>): the path copied to the drivers'
 	/// <see cref="Es1MidiDrivers.DriverPath"/>, an empty string for none. The two devices' function tables it fills are
-	/// <see cref="Es1MidiDrivers.DigiMidi"/> and <see cref="Es1MidiDrivers.CallbackMidi"/>, there from the construction;
-	/// the absolute address of the data segment and the memory locks have no counterpart, nor
+	/// <see cref="Es1MidiDrivers.DigiMidi"/> and <see cref="Es1MidiDrivers.CallbackMidi"/>, there from the
+	/// construction; the absolute address of the data segment and the memory locks have no counterpart, nor
 	/// <c>HmiMidi_SystemStarted</c> (<c>000a2570</c>).
 	/// </summary>
+	/// <param name="path">The drivers' path, or null.</param>
 	public void InitSystem(string? path) => Drivers.DriverPath = path ?? "";
 
 	/// <summary>The song slots.</summary>

@@ -46,14 +46,17 @@ public sealed class Es1MTEditBox : Es1DUIControl {
 	private readonly byte[] _text = new byte[BufferLength];
 
 	/// <summary>
-	/// <c>MTEditBox_Ctor</c> (<c>0001f442</c>)(box, <paramref name="id"/>, <paramref name="rect"/>):
-	/// <c>DUIControl_Ctor</c>(box, 0, id, rect), so <c>Tab</c> passes over it; the slider's fields, which leave the press's
-	/// <i>x</i> <c>+0x28</c> 0; unless <c>-X</c> and while <see cref="Es1MenuGlobals.ScanKeysRegistered"/> is clear,
-	/// <c>Shell_ScanKeySubscriber</c> registered for the ten codes at <c>0007e7f4</c> and the byte set; tracking 2; the
-	/// text zeroed; the frame record, the font and the alignment 0; the caret at <i>x</i> left + 3 from top + 3 to
-	/// bottom − 3; the cursor and the first character shown 0, <c>+0x8a</c> 1; and <see cref="Es1DUIControl.Changed"/>
-	/// cleared.
+	/// <c>MTEditBox_Ctor</c> (<c>0001f442</c>): <c>DUIControl_Ctor</c>(box, 0, id, rect), so <c>Tab</c> passes over it;
+	/// the slider's fields, which leave the press's <i>x</i> <c>+0x28</c> 0; unless <c>-X</c> and while
+	/// <see cref="Es1MenuGlobals.ScanKeysRegistered"/> is clear, <c>Shell_ScanKeySubscriber</c> registered for the ten
+	/// codes at <c>0007e7f4</c> and the byte set; tracking 2; the text zeroed; the frame record, the font and the
+	/// alignment 0; the caret at <i>x</i> left + 3 from top + 3 to bottom − 3; the cursor and the first character shown
+	/// 0, <c>+0x8a</c> 1; and <see cref="Es1DUIControl.Changed"/> cleared.
 	/// </summary>
+	/// <param name="data">The shell's shared data.</param>
+	/// <param name="globals">The menus' globals.</param>
+	/// <param name="id">The box's id.</param>
+	/// <param name="rect">The box's rectangle.</param>
 	public Es1MTEditBox(Es1ShellData data, Es1MenuGlobals globals, short id, Es1Rect rect) : base(false, 0, rect) {
 		_data = data;
 		_globals = globals;
@@ -102,7 +105,8 @@ public sealed class Es1MTEditBox : Es1DUIControl {
 	/// <summary><c>+0x8c</c>, the frame record.</summary>
 	public Es1WidgetStyle? Frame { get; }
 
-	/// <summary>The byte at <paramref name="index"/> of <c>+0x46</c>; 0 outside the bytes kept, an engine guard.</summary>
+	/// <summary>A byte of <c>+0x46</c>; 0 outside the bytes kept, an engine guard.</summary>
+	/// <param name="index">The byte's offset in the text.</param>
 	private byte At(int index) => index >= 0 && index < _text.Length ? _text[index] : (byte)0;
 
 	private void Set(int index, byte value) {
@@ -197,7 +201,8 @@ public sealed class Es1MTEditBox : Es1DUIControl {
 		Changed = true;
 	}
 
-	/// <summary>The caret's <i>x</i> <c>+0x2e</c> and <c>+0x36</c> and the word <c>+0x28</c> set to <paramref name="x"/>.</summary>
+	/// <summary>The caret's <i>x</i> <c>+0x2e</c> and <c>+0x36</c> and the word <c>+0x28</c> set.</summary>
+	/// <param name="x">The caret's <i>x</i>.</param>
 	private void SetCaret(int x) {
 		CaretX = x;
 		TrackX = (short)x;
@@ -226,11 +231,12 @@ public sealed class Es1MTEditBox : Es1DUIControl {
 	public override void SetTrackPoint(int x, int y) => TrackX = (short)x;
 
 	/// <summary>
-	/// Slot <c>+0x3c</c>, <c>MTEditBox_TypeChar</c> (<c>0001fa19</c>)(box, <paramref name="value"/>): a character from
-	/// <c>0x20</c> to <c>0x7f</c>, on the expansion (<c>ES1XGO 0001f120</c>) to <c>0xff</c>, with the cursor below 12,
-	/// stored at the cursor over what was there, the cursor and <see cref="End"/> up 1 and <see cref="UpdateCaret"/>; any
-	/// character sets <i>changed</i>.
+	/// Slot <c>+0x3c</c>, <c>MTEditBox_TypeChar</c> (<c>0001fa19</c>): a character from <c>0x20</c> to <c>0x7f</c>, on
+	/// the expansion (<c>ES1XGO 0001f120</c>) to <c>0xff</c>, with the cursor below 12, stored at the cursor over what
+	/// was there, the cursor and <see cref="End"/> up 1 and <see cref="UpdateCaret"/>; any character sets
+	/// <i>changed</i>.
 	/// </summary>
+	/// <param name="value">The character.</param>
 	public override void SetTextFromTable(short value) => TypeChar((ushort)value);
 
 	/// <inheritdoc cref="SetTextFromTable"/>
@@ -246,12 +252,13 @@ public sealed class Es1MTEditBox : Es1DUIControl {
 	}
 
 	/// <summary>
-	/// Slot <c>+0x40</c>, <c>MTEditBox_HandleKey</c> (<c>0001fa7e</c>)(box, <paramref name="code"/>)
-	/// (docs/es1/shell/career.md#the-name-box): nothing while inactive; otherwise by the ten codes of the table at
-	/// <c>0007f5e0</c> (cases at <c>0007f608</c>): <c>Space</c> types a space; <c>Up</c> and <c>Down</c> nothing;
-	/// <c>Left</c>, <c>Right</c>, <c>Backspace</c>, <c>Esc</c>, <c>Home</c>, <c>End</c> and <c>Del</c> edit the text and
-	/// the cursor; every code then sets <i>changed</i>.
+	/// Slot <c>+0x40</c>, <c>MTEditBox_HandleKey</c> (<c>0001fa7e</c>) (docs/es1/shell/career.md#the-name-box): nothing
+	/// while inactive; otherwise by the ten codes of the table at <c>0007f5e0</c> (cases at <c>0007f608</c>):
+	/// <c>Space</c> types a space; <c>Up</c> and <c>Down</c> nothing; <c>Left</c>, <c>Right</c>, <c>Backspace</c>,
+	/// <c>Esc</c>, <c>Home</c>, <c>End</c> and <c>Del</c> edit the text and the cursor; every code then sets
+	/// <i>changed</i>.
 	/// </summary>
+	/// <param name="code">The key code.</param>
 	public override void SendKey(short code) {
 		if (State == Inactive) {
 			return;

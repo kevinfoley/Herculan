@@ -39,13 +39,13 @@ public readonly record struct Es1CockpitScheme(DynamixPalette Cockpit, int Schem
 	private int ExpansionScheme => Scheme > 15 ? Scheme - 8 : Scheme;
 
 	/// <summary>
-	/// The live palette after the install: a copy of <paramref name="live"/> with the scheme's steps applied, the base
-	/// game's or the expansion's by <see cref="Expansion"/>. Its ramps are <paramref name="live"/>'s, which the install
+	/// The live palette after the install: a copy of the one passed with the scheme's steps applied, the base
+	/// game's or the expansion's by <see cref="Expansion"/>. Its ramps are that palette's, which the install
 	/// does not touch.
-	///
 	/// <para>An entry <c>dpl\cockpit</c> lacks is not copied and the live entry keeps its colour: an engine guard for a
 	/// short file, where retail reads past the colours.</para>
 	/// </summary>
+	/// <param name="live">The live palette before the install.</param>
 	public DynamixPalette Install(DynamixPalette live) {
 		var colors = new Dictionary<int, ColorBytes>(live.Colors);
 		int scheme = Expansion ? ExpansionScheme : Scheme;

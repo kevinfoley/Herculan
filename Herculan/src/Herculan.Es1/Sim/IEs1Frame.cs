@@ -17,15 +17,17 @@ public interface IEs1Frame {
 	IEnumerable<Es1Retrace> RenderFrame();
 
 	/// <summary>
-	/// <c>Sim_EndFrame</c> (<c>00059b40</c>) with <c>Sim_Frozen</c> <paramref name="frozen"/>: the view change, the page
-	/// flip and the view command, yielding each wait for the monitor its routines make.
+	/// <c>Sim_EndFrame</c> (<c>00059b40</c>) with <c>Sim_Frozen</c>: the view change, the page flip and the view
+	/// command, yielding each wait for the monitor its routines make.
 	/// </summary>
+	/// <param name="frozen"><c>Sim_Frozen</c>.</param>
 	IEnumerable<Es1Retrace> EndFrame(bool frozen);
 
 	/// <summary>
 	/// <c>Palette_InstallRange</c> (<c>00027e98</c>) on the live palette the frame's end sends to the presenter:
-	/// <paramref name="colors"/>, retail's palette dwords, from entry <paramref name="first"/>
-	/// (docs/es1/rendering/palette.md#installing-colors).
+	/// retail's palette dwords, from a first entry (docs/es1/rendering/palette.md#installing-colors).
 	/// </summary>
+	/// <param name="first">The first entry installed.</param>
+	/// <param name="colors">Retail's palette dwords.</param>
 	void InstallPalette(int first, IReadOnlyList<uint> colors);
 }

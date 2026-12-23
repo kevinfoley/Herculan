@@ -30,16 +30,20 @@ public static class Es1MissionResults {
 	private const int StatusBlockTallies = 3;
 
 	/// <summary>
-	/// <c>Mission_WriteResults</c>(<paramref name="player"/>): with <i>g</i> the player's group and <i>w</i> header word
-	/// 3, <c>data\results.dat</c> in the install opened and written with the outcome, <c>Group_StatusLineIndex</c>(<i>g</i>,
-	/// <i>w</i>), an <c>int16</c>; the award, <c>Math_Q10Multiply</c>(<see cref="TotalSalvage"/>(<i>g</i>),
-	/// <see cref="SalvageScale"/>) + flag 7 × <see cref="SalvageBonusPerFlag"/>, an <c>int32</c>; the count of
-	/// <see cref="Es1SimGlobals.SalvagePairs"/>, an <c>int16</c>, and each pair as two <c>int16</c>, those the total has just
-	/// queued among them; and <see cref="WriteStatusBlocks"/>. Then <c>data\mission.var</c> opened and the 100 flags,
-	/// 200 bytes, written over it. Returns false with the assert named in <paramref name="error"/> when a file does not
-	/// open, where retail asserts at severity 5 (<c>world.cpp</c> line <c>0x58</c> or <c>0x6d</c>), so the second file is
-	/// not written after the first fails.
+	/// <c>Mission_WriteResults</c>: with <i>g</i> the player's group and <i>w</i> header word 3,
+	/// <c>data\results.dat</c> in the install opened and written with the outcome,
+	/// <c>Group_StatusLineIndex</c>(<i>g</i>, <i>w</i>), an <c>int16</c>; the award,
+	/// <c>Math_Q10Multiply</c>(<see cref="TotalSalvage"/>(<i>g</i>), <see cref="SalvageScale"/>) + flag 7 ×
+	/// <see cref="SalvageBonusPerFlag"/>, an <c>int32</c>; the count of <see cref="Es1SimGlobals.SalvagePairs"/>, an
+	/// <c>int16</c>, and each pair as two <c>int16</c>, those the total has just queued among them; and
+	/// <see cref="WriteStatusBlocks"/>. Then <c>data\mission.var</c> opened and the 100 flags, 200 bytes, written over
+	/// it. Returns false with the assert named in the error when a file does not open, where retail asserts at severity
+	/// 5 (<c>world.cpp</c> line <c>0x58</c> or <c>0x6d</c>), so the second file is not written after the first fails.
 	/// </summary>
+	/// <param name="player">The player's machine.</param>
+	/// <param name="globals">The simulation's globals.</param>
+	/// <param name="installRoot">The install's root folder.</param>
+	/// <param name="error">The assert's name when a file does not open, or null.</param>
 	/// <remarks>
 	/// Retail reads the player's group unchecked; with none nothing is written and the answer is true, an engine guard.
 	/// </remarks>
@@ -79,9 +83,12 @@ public static class Es1MissionResults {
 	}
 
 	/// <summary>
-	/// <paramref name="bytes"/> written over the install's <c>data\</c><paramref name="name"/> as <c>FileWStream_Ctor</c>
-	/// opens it and the stream writes it; false when it does not open.
+	/// <paramref name="bytes"/> written over the install's <c>data\</c><paramref name="name"/> under that name as
+	/// <c>FileWStream_Ctor</c> opens it and the stream writes it; false when it does not open.
 	/// </summary>
+	/// <param name="installRoot">The install's root folder.</param>
+	/// <param name="name">The file's name within <c>data\</c>.</param>
+	/// <param name="bytes">The bytes written.</param>
 	internal static bool TryWrite(string installRoot, string name, byte[] bytes) {
 		try {
 			File.WriteAllBytes(Es1MissionFiles.DataPath(installRoot, name), bytes);
@@ -176,6 +183,9 @@ public static class Es1MissionResults {
 		}
 	}
 
-	/// <summary>A reading <paramref name="reading"/> as the condition the results carry, ((<c>0x100</c> − reading) × 100) &gt;&gt; 8.</summary>
+	/// <summary>
+	/// A reading as the condition the results carry, ((<c>0x100</c> − reading) × 100) &gt;&gt; 8.
+	/// </summary>
+	/// <param name="reading">The reading.</param>
 	private static short Condition(short reading) => (short)((uint)((0x100 - reading) * 100) >> 8);
 }

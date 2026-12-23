@@ -69,12 +69,14 @@ public static class Es1ShellTrig {
 	}
 
 	/// <summary>
-	/// <c>000553bc</c>(<paramref name="x"/>, <paramref name="y"/>): atan2 as a binary angle. With <paramref name="y"/> 0
-	/// the angle is 0; otherwise the smaller magnitude shifted left 9 over the larger is an index <i>q</i>, the angle
-	/// <i>q</i> plus entry <i>q</i> of the correction table, or <c>0x400</c> less that when |<paramref name="x"/>| is the
-	/// smaller. A negative <paramref name="x"/> makes it <c>0x800</c> less the angle, then a negative <paramref name="y"/>
-	/// <c>0x1000</c> less it, and the result is shifted left 4, unmasked.
+	/// <c>000553bc</c>: atan2 as a binary angle. With <paramref name="y"/> 0 the angle is 0; otherwise the smaller
+	/// magnitude shifted left 9 over the larger is an index <i>q</i>, the angle <i>q</i> plus entry <i>q</i> of the
+	/// correction table, or <c>0x400</c> less that when |<paramref name="x"/>| is the smaller. A negative
+	/// <paramref name="x"/> makes it <c>0x800</c> less the angle, then a negative <paramref name="y"/> <c>0x1000</c>
+	/// less it, and the result is shifted left 4, unmasked.
 	/// </summary>
+	/// <param name="x">The x component.</param>
+	/// <param name="y">The y component.</param>
 	public static int Atan2(int x, int y) {
 		int absX = (x ^ x >> 31) - (x >> 31), absY = (y ^ y >> 31) - (y >> 31);
 		int angle = 0;

@@ -29,14 +29,19 @@ public sealed class Es1ThrottleSlider : Es1SliderWidget {
 	private readonly Es1ThrottleGauge _gauge;
 
 	/// <summary>
-	/// <c>ThrottleSlider_CtorV</c> (<c>0003b2c8</c>) or <c>ThrottleSlider_CtorFixed</c> (<c>0003ba74</c>)(0,
-	/// <paramref name="block"/>, <paramref name="gauge"/>, <paramref name="track"/>)
+	/// <c>ThrottleSlider_CtorV</c> (<c>0003b2c8</c>) or <c>ThrottleSlider_CtorFixed</c> (<c>0003ba74</c>)
 	/// (docs/es1/simulation/cockpit-throttle-gauge.md#building-it): <c>SliderWidget_CtorBase</c>(slider, 1, 0,
-	/// <c>0x100</c>, 0, track) and the scale; the owner; the bars' pictures; the knob, frame <c>int32</c> <c>0x11</c> of
-	/// <c>dba\pbuttons</c>, placed in the track's middle, the screen's buffer the knob rect's size; the bars on the block's
-	/// rects plus its origin, frame 1 the lit picture and frame 0 (forward) or 2 (reverse) the unlit; and the fractions 0,
-	/// the position on the knob, the range ±<c>0x400</c> and the scale again.
+	/// <c>0x100</c>, 0, track) and the scale; the owner; the bars' pictures; the knob, frame <c>int32</c> <c>0x11</c>
+	/// of <c>dba\pbuttons</c>, placed in the track's middle, the screen's buffer the knob rect's size; the bars on the
+	/// block's rects plus its origin, frame 1 the lit picture and frame 0 (forward) or 2 (reverse) the unlit; and the
+	/// fractions 0, the position on the knob, the range ±<c>0x400</c> and the scale again.
 	/// </summary>
+	/// <param name="gauge">The gauge that owns the slider.</param>
+	/// <param name="block">The throttle's layout block.</param>
+	/// <param name="track">The track's rect.</param>
+	/// <param name="lights">The frames of the lights' <c>dba\</c> file.</param>
+	/// <param name="pushButtons">The frames of <c>dba\pbuttons</c>.</param>
+	/// <param name="horizontal">Whether the slider is horizontal.</param>
 	internal Es1ThrottleSlider(Es1ThrottleGauge gauge, Es1GauThrottleBlock block, Es1Rect track,
 			IReadOnlyList<DynamixBitmap>? lights, IReadOnlyList<DynamixBitmap>? pushButtons, bool horizontal)
 		: base(horizontal, 1, 0, 0x100, 0, track) {
@@ -158,9 +163,10 @@ public sealed class Es1ThrottleSlider : Es1SliderWidget {
 
 	/// <summary>
 	/// Slot <c>+0xc</c>, <c>VSliderGadget_OnClick</c> (<c>000316a0</c>) or <c>HSliderGadget_OnClick</c>
-	/// (<c>0003166c</c>)(slider, <paramref name="value"/>): the owner's <see cref="Es1ThrottleGauge.OnChildValue"/> with
-	/// the value; the slider invalidated; and the mixin's click sound, <c>Widget_NoClickSound</c>, which plays nothing.
+	/// (<c>0003166c</c>): the owner's <see cref="Es1ThrottleGauge.OnChildValue"/> with the value; the slider
+	/// invalidated; and the mixin's click sound, <c>Widget_NoClickSound</c>, which plays nothing.
 	/// </summary>
+	/// <param name="value">The slider's value.</param>
 	public override void OnClick(short value) {
 		_gauge.OnChildValue(value, this);
 		Invalidate();
@@ -226,7 +232,9 @@ public sealed class Es1ThrottleSlider : Es1SliderWidget {
 		DrawnCorner = (KnobRect.X0, KnobRect.Y0);
 	}
 
-	/// <summary>Frame <paramref name="index"/> of <paramref name="bank"/>; null when the bank or the frame is missing.</summary>
+	/// <summary>A frame of a bank; null when the bank or the frame is missing.</summary>
+	/// <param name="bank">The bank.</param>
+	/// <param name="index">The frame's index.</param>
 	private static DynamixBitmap? Frame(IReadOnlyList<DynamixBitmap>? bank, int index) =>
 		bank != null && index >= 0 && index < bank.Count ? bank[index] : null;
 }

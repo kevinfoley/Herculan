@@ -34,11 +34,15 @@ public static class Es1MechCommands {
 	public static IReadOnlyList<short> TurnSteps { get; } = [500, 1000, 1500, 2000, 3000, 4500, 6000, 7500, 9000];
 
 	/// <summary>
-	/// <c>Mech_HandleCommand</c>(<paramref name="machine"/>, <paramref name="code"/>): 1 when
-	/// <c>WeaponMounts_HandleCommand</c> takes the code or it is one of the 19 at <c>000919d0</c>, after its case; 0 for
-	/// any other. The all-stop acts on <paramref name="playerMech"/> (<c>PlayerMech</c>, <c>000bc42a</c>), the moves and
-	/// turns on <paramref name="machine"/>; the outnumbered damage writes through <paramref name="globals"/>.
+	/// <c>Mech_HandleCommand</c>: 1 when <c>WeaponMounts_HandleCommand</c> takes the code or it is one of the 19 at
+	/// <c>000919d0</c>, after its case; 0 for any other. The all-stop acts on the player's machine, the moves and turns
+	/// on the machine; the outnumbered damage writes through the globals.
 	/// </summary>
+	/// <param name="machine">The machine.</param>
+	/// <param name="playerMech">The player's machine (<c>PlayerMech</c>, <c>000bc42a</c>).</param>
+	/// <param name="code">The command code.</param>
+	/// <param name="steps">The developer keys' steps.</param>
+	/// <param name="globals">The simulation's globals.</param>
 	public static short HandleCommand(Es1Mech machine, Es1Mech playerMech, ushort code, Es1DevKeySteps steps,
 			Es1SimGlobals globals) {
 		if (playerMech.Mounts?.HandleCommand(code) == true) {
@@ -85,12 +89,17 @@ public static class Es1MechCommands {
 
 	/// <summary>
 	/// <c>Context_GetTransform</c> (<c>000016e8</c>) of the machine and <c>Transform_ApplyToShortPoint</c>
-	/// (<c>0005e858</c>) of (<paramref name="x"/>, <paramref name="y"/>, 0), stored as the position.
+	/// (<c>0005e858</c>) of the point, stored as the position.
 	/// </summary>
+	/// <param name="machine">The machine.</param>
+	/// <param name="x">The point's x in the machine's frame.</param>
+	/// <param name="y">The point's y in the machine's frame.</param>
 	private static void MoveAlongFrame(Es1Mech machine, short x, short y) =>
 		machine.Position = machine.Frame.TransformPoint(x, y, 0);
 
-	/// <summary>The heading <c>+0xa</c> turned by <paramref name="step"/>, wrapping, and <c>+0x2c</c> cleared.</summary>
+	/// <summary>The heading <c>+0xa</c> turned by the step, wrapping, and <c>+0x2c</c> cleared.</summary>
+	/// <param name="machine">The machine.</param>
+	/// <param name="step">The turn.</param>
 	private static void Turn(Es1Mech machine, short step) {
 		var rotation = machine.Rotation;
 		machine.Rotation = (rotation.X, rotation.Y, (short)(rotation.Z + step));

@@ -13,10 +13,12 @@ public class Es1DUIControl {
 	public const short Up = 0, Pushed = 1, Inactive = 2;
 
 	/// <summary>
-	/// <c>DUIControl_CtorWithKey</c> (<c>0001a7e5</c>)(control, <paramref name="focusable"/>, <paramref name="key"/>,
-	/// <paramref name="rect"/>), and <c>DUIControl_Ctor</c> (<c>0001a716</c>) with the key 0 and the id: the rect set with
-	/// <see cref="SetRect"/>, the hit-shape byte <c>+0x10</c> cleared, the id 0.
+	/// <c>DUIControl_CtorWithKey</c> (<c>0001a7e5</c>), and <c>DUIControl_Ctor</c> (<c>0001a716</c>) with the key 0 and
+	/// the id: the rect set with <see cref="SetRect"/>, the hit-shape byte <c>+0x10</c> cleared, the id 0.
 	/// </summary>
+	/// <param name="focusable">The control's focusable flag.</param>
+	/// <param name="key">The control's key.</param>
+	/// <param name="rect">The control's rectangle.</param>
 	public Es1DUIControl(bool focusable, byte key, Es1Rect rect) {
 		SetRect(rect);
 		Key = key;
@@ -64,10 +66,10 @@ public class Es1DUIControl {
 	}
 
 	/// <summary>
-	/// <c>0001a4f4</c>(control, <paramref name="mode"/>), <c>DUIControl</c>'s: <see cref="HitShape"/> set to the mode, and
-	/// for mode 1 the distance (right − left) &gt;&gt; 1 and the point (left, top) moved by it, the diamond inscribed in
-	/// the rect's top square.
+	/// <c>0001a4f4</c>, <c>DUIControl</c>'s: <see cref="HitShape"/> set to the mode, and for mode 1 the distance (right
+	/// − left) &gt;&gt; 1 and the point (left, top) moved by it, the diamond inscribed in the rect's top square.
 	/// </summary>
+	/// <param name="mode">The hit-shape byte.</param>
 	public void SetHitShape(byte mode) {
 		HitShape = mode;
 		if (mode == 1) {

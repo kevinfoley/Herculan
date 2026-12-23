@@ -53,7 +53,7 @@ public static class Es1ShotSweep {
 	public const short BlockedBearing = 0x2000;
 
 	/// <summary>
-	/// The sweep of <paramref name="shot"/>, which cuts its ray's length to where the shot stops, answering that length + 1
+	/// A shot's sweep, which cuts its ray's length to where the shot stops, answering that length + 1
 	/// after a strike and 0 otherwise. In order:
 	/// <list type="number">
 	/// <item>the ground: with the ray's end below Z 0, the length becomes 0 when the start is below it too, and otherwise,
@@ -74,6 +74,8 @@ public static class Es1ShotSweep {
 	/// <item>with a blocker and the owner's target, the blocked line of fire.</item>
 	/// </list>
 	/// </summary>
+	/// <param name="shot">The shot.</param>
+	/// <param name="globals">The simulation's globals.</param>
 	/// <remarks>
 	/// <c>RaycastShapeMinDistance</c>, which retail stores at <c>000afa1c</c> and <c>000afa18</c>, is not kept: it is 0 after
 	/// each clear (docs/es1/simulation/terrain.md#a-ray--zone_raycastshapeobjects-00020b50) and nothing is known to read the

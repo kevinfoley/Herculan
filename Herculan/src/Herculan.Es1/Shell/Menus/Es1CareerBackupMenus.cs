@@ -209,9 +209,10 @@ public sealed class Es1CareerStatsAlert : Es1Menu {
 	private const short DifficultyLines = 0x17;
 
 	/// <summary>
-	/// The handler <c>Menu_BuildFromDlg</c> gives the hotspot 1231, <c>CareerStatsHotspot_Draw</c> (<c>0001705e</c>), over
-	/// <paramref name="context"/>'s shared data and mission.
+	/// The handler <c>Menu_BuildFromDlg</c> gives the hotspot 1231, <c>CareerStatsHotspot_Draw</c> (<c>0001705e</c>),
+	/// over the shared data and mission.
 	/// </summary>
+	/// <param name="context">The menus' shared context.</param>
 	public static Es1HotspotHandler StatsHandler(Es1MenuContext context) => (render, rect, _) => DrawStats(context, render, rect);
 
 	/// <summary>
@@ -309,9 +310,11 @@ public sealed class Es1CareerStatsAlert : Es1Menu {
 	}
 
 	/// <summary>
-	/// <c>Text_GetString</c>(<c>0009afa8</c>, <paramref name="number"/>), a line of <c>eng\watext.bin</c>; none, so nothing
-	/// drawn, past the table or without it, an engine guard for its missing bounds test.
+	/// <c>Text_GetString</c>(<c>0009afa8</c>), a line of <c>eng\watext.bin</c>; none, so nothing drawn, past the table
+	/// or without it, an engine guard for its missing bounds test.
 	/// </summary>
+	/// <param name="data">The shell's shared data.</param>
+	/// <param name="number">The line's number.</param>
 	private static string? Line(Es1ShellData data, int number) => data.Text is { } text && number < text.Length ? text[number] : null;
 
 	/// <summary><c>sprintf</c>'s <c>%d</c> and <c>%ld</c>: the signed decimal.</summary>

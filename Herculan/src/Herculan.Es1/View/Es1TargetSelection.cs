@@ -36,12 +36,13 @@ public sealed class Es1TargetSelection {
 	private List<IEs1SimObject> Live => _cockpit.Globals.LiveObjects;
 
 	/// <summary>
-	/// <c>TargetSelect_CanTarget</c> (<c>0002d624</c>)(cockpit, <paramref name="target"/>): neither immobilized
-	/// (<c>+0x9e</c>) nor destroyed (<c>+0x93</c>), on another side (its group's <c>+0x14</c>) than the machine's, and
-	/// either radar-visible (<c>+0x8f</c>) within <see cref="RadarRange"/> or the machine's contact
-	/// (<c>+0xbc</c> + its slot) within <c>Detection_ContactScanRange</c>, each distance strictly less, by
-	/// <c>Math_DistanceBetweenPoints</c> from the object to the machine.
+	/// <c>TargetSelect_CanTarget</c> (<c>0002d624</c>): neither immobilized (<c>+0x9e</c>) nor destroyed
+	/// (<c>+0x93</c>), on another side (its group's <c>+0x14</c>) than the machine's, and either radar-visible
+	/// (<c>+0x8f</c>) within <see cref="RadarRange"/> or the machine's contact (<c>+0xbc</c> + its slot) within
+	/// <c>Detection_ContactScanRange</c>, each distance strictly less, by <c>Math_DistanceBetweenPoints</c> from the
+	/// object to the machine.
 	/// </summary>
+	/// <param name="target">The object tested.</param>
 	public bool CanTarget(IEs1SimObject target) {
 		if (_cockpit.Machine is not { } machine || target.Group is not { } group || machine.Group is not { } own) {
 			return false;
@@ -55,10 +56,11 @@ public sealed class Es1TargetSelection {
 	}
 
 	/// <summary>
-	/// <c>TargetSelect_InForwardCone</c> (<c>0002d71c</c>)(cockpit, <paramref name="target"/>): the machine's slot
-	/// <c>+0x40</c>, its turret twist, plus <c>Math_HeadingToward</c> from its point to the object's less its heading, as
-	/// an <c>int16</c>, within ±<see cref="ConeHalfWidth"/>.
+	/// <c>TargetSelect_InForwardCone</c> (<c>0002d71c</c>): the machine's slot <c>+0x40</c>, its turret twist, plus
+	/// <c>Math_HeadingToward</c> from its point to the object's less its heading, as an <c>int16</c>, within
+	/// ±<see cref="ConeHalfWidth"/>.
 	/// </summary>
+	/// <param name="target">The object tested.</param>
 	public bool InForwardCone(IEs1SimObject target) {
 		if (_cockpit.Machine is not { } machine) {
 			return false;
@@ -70,19 +72,18 @@ public sealed class Es1TargetSelection {
 	}
 
 	/// <summary>
-	/// <c>TargetSelect_SetObject</c> (<c>0002d78c</c>)(cockpit, <paramref name="target"/>): <see cref="Cycle"/> when there
+	/// <c>TargetSelect_SetObject</c> (<c>0002d78c</c>): <see cref="Cycle"/> when there
 	/// is no selection; then, from the selection it holds, until the selection is the object and passes both tests, or is
 	/// back at the one it began with, the selection steps to the entry at the cursor, the cursor moving on, and past the
 	/// list's count the selection is null and the cursor back at the list's start. A selection that ends on the object
 	/// goes to the gunsight, and the answer is true. The cursor runs on its own, so the walk can come back to its start
 	/// before it reaches the object, and the next call goes on from where this one stopped.
-	///
 	/// <para>The object can be one the list does not hold, a zone shape the gunsight's pick found
 	/// (<see cref="Es1ObjectPick"/>): the walk then never reaches it and stops back at the selection it began with.</para>
-	///
 	/// <para>A selection that is not in the list, which retail's walk never comes back to, ends the walk after a turn of
 	/// it here, an engine guard; the list grows only at the mission start, so it holds every object the selection takes.</para>
 	/// </summary>
+	/// <param name="target">The object to select.</param>
 	public bool SetObject(object target) {
 		if (Selection == null) {
 			Cycle();

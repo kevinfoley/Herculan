@@ -30,7 +30,9 @@ internal interface IEs1CanvasOverlay {
 	/// <summary>The window a panel's world is drawn in, given the window it would be drawn in without the draw.</summary>
 	Es1ViewWindow Cut(Es1ViewWindow window);
 
-	/// <summary>The draw over the panel's world through <paramref name="canvas"/>, the panel's uncut window being <paramref name="window"/>.</summary>
+	/// <summary>The draw over the panel's world.</summary>
+	/// <param name="canvas">What it draws through.</param>
+	/// <param name="window">The panel's uncut window.</param>
 	void DrawOver(Es1SceneCanvas canvas, Es1ViewWindow window);
 }
 
@@ -65,10 +67,12 @@ public sealed class Es1ViewManager {
 	/// <summary>
 	/// <c>CockpitViewManager_Ctor</c>(0, the player's machine) after <c>CockpitViewManager_LoadViews</c>: no command
 	/// pending, none staged, no cooldown, no border asked for, and view 0 current, the manager being a zero-filled heap
-	/// block (docs/es1/simulation/cockpit-views.md#the-view-manager). <c>ExternalView_Rect</c> takes the default rect and
-	/// <c>ExternalView_ClipBlock</c> its one region; and <c>CockpitViewManager_LoadViews</c>'s cockpit,
+	/// block (docs/es1/simulation/cockpit-views.md#the-view-manager). <c>ExternalView_Rect</c> takes the default rect
+	/// and <c>ExternalView_ClipBlock</c> its one region; and <c>CockpitViewManager_LoadViews</c>'s cockpit,
 	/// <c>CockpitView_Ctor</c>(0, <paramref name="machine"/>), at <c>+0x1b</c>.
 	/// </summary>
+	/// <param name="files">The cockpit views' files.</param>
+	/// <param name="display">The display.</param>
 	/// <param name="machine"><c>+0x25</c>, the player's machine, which the cockpit's <c>R</c> reaches.</param>
 	/// <param name="mouse">
 	/// The cockpit's mouse, <c>CockpitMouse_Init</c> run on it, as <c>Sim_StartMission</c> runs it before the cockpit is
@@ -144,12 +148,13 @@ public sealed class Es1ViewManager {
 	public Es1ClipBlock ExternalViewClip { get; private set; }
 
 	/// <summary>
-	/// <c>ExternalView_SetRect</c> (<c>00024a00</c>)(offset, rect), both in <paramref name="rect"/>
+	/// <c>ExternalView_SetRect</c> (<c>00024a00</c>)(offset, rect), both in the one entry
 	/// (docs/es1/simulation/cockpit-views.md#the-external-view): the rect and the projection pair stored at
 	/// <c>ExternalView_Rect</c>, the rect at <c>ExternalView_ClipRegion</c>'s; and in view 4 the six installed in the
 	/// render context. A clip block holds its regions by pointer (docs/es1/formats/hd-ed-clip-regions.md), so the clip
 	/// block view 4 installed, which points at <c>ExternalView_ClipRegion</c>, clips to the new rect too.
 	/// </summary>
+	/// <param name="rect">The rect and the projection pair.</param>
 	public void SetExternalViewRect(Vue.Entry rect) {
 		ExternalViewRect = rect;
 		ExternalViewClip = Es1ClipBlock.FromRect(rect.ViewportX0, rect.ViewportY0, rect.ViewportX1, rect.ViewportY1);
@@ -188,7 +193,11 @@ public sealed class Es1ViewManager {
 	// The view each page was last drawn for, or carried to it by a copy of a whole page; view 0 in the zero-filled manager.
 	private readonly int[] _pageViews = new int[Es1VideoMemory.PageCount];
 
-	/// <summary><b>This engine's own:</b> the view page <paramref name="page"/> holds: the last frame drawn on it, or the page a whole-page copy brought onto it.</summary>
+	/// <summary>
+	/// <b>This engine's own:</b> the view page a page holds: the last frame drawn on it, or the page a whole-page copy
+	/// brought onto it.
+	/// </summary>
+	/// <param name="page">The page.</param>
 	public int PageView(int page) => _pageViews[page];
 
 	/// <summary>
@@ -325,7 +334,8 @@ public sealed class Es1ViewManager {
 	/// </summary>
 	public Es1ViewProjection? Projection { get; private set; }
 
-	/// <summary><c>Raster_InstallViewProjection</c>(<paramref name="camera"/>) through the render context's <see cref="Window"/>.</summary>
+	/// <summary><c>Raster_InstallViewProjection</c> through the render context's <see cref="Window"/>.</summary>
+	/// <param name="camera">The camera.</param>
 	public void InstallViewProjection(Es1Camera camera) => Projection = Es1ViewProjection.Install(camera, Window);
 
 	/// <summary>The render context <c>000b5b6e</c> as the 2D draws over the scene find it: <see cref="Clip"/> on the display's draw page.</summary>
@@ -887,10 +897,14 @@ public sealed class Es1ViewManager {
 
 	/// <summary>
 	/// One set of the sliding page's origin, <c>VGA8_SetPageOrigin</c> through the driver's slot 15; answers whether it
-	/// waited for a retrace. While the pilot channel's line is <paramref name="lifted"/>, its screen is put back
+	/// waited for a retrace. While the pilot channel's line is lifted, its screen is put back
 	/// (<see cref="Messages.Es1PilotChannel.RestoreBackground"/>) before the set and the box painted again
 	/// (<see cref="Messages.Es1PilotChannel.Paint"/>) after, so the line rides along on the sliding page.
 	/// </summary>
+	/// <param name="lifted">Whether the pilot channel's line is lifted.</param>
+	/// <param name="page">The sliding page.</param>
+	/// <param name="x">The origin's x.</param>
+	/// <param name="y">The origin's y.</param>
 	private bool SlideStep(bool lifted, int page, int x, int y) {
 		var channel = Cockpit.PilotChannel;
 		if (lifted) {
@@ -913,9 +927,11 @@ public sealed class Es1ViewManager {
 		SlideStep(lifted, page, x, y) && (GlanceReach is not { } reach || Math.Abs(ScreenCanvasPoint.Column) <= reach());
 
 	/// <summary>
-	/// A lifted slide's end: the draw page put back to <paramref name="drawn"/>, <c>+0x8c</c>, and the pilot channel's box
-	/// copied back from the page on the screen (<c>MessagePort_CopyBoxBetweenPages</c>, 0).
+	/// A lifted slide's end: the draw page put back to <c>+0x8c</c>, and the pilot channel's box copied back from the
+	/// page on the screen (<c>MessagePort_CopyBoxBetweenPages</c>, 0).
 	/// </summary>
+	/// <param name="lifted">Whether the pilot channel's line is lifted.</param>
+	/// <param name="drawn">The page drawn, <c>+0x8c</c>.</param>
 	private void EndLift(bool lifted, int drawn) {
 		if (lifted) {
 			Display.DrawPage = drawn;
@@ -923,7 +939,9 @@ public sealed class Es1ViewManager {
 		}
 	}
 
-	/// <summary>Record <paramref name="to"/>'s canvas origin less record <paramref name="from"/>'s.</summary>
+	/// <summary>One record's canvas origin less another's.</summary>
+	/// <param name="to">The record subtracted from.</param>
+	/// <param name="from">The record subtracted.</param>
 	private (int X, int Y) OriginDelta(int to, int from) {
 		var a = Files.Record(to);
 		var b = Files.Record(from);
@@ -1021,9 +1039,10 @@ public sealed class Es1ViewManager {
 	}
 
 	/// <summary>
-	/// The pages <c>+0x8c</c> and <c>+0x88</c>, in that order, set at their own origins plus <paramref name="offset"/>
-	/// through the driver's slot 15, a wait for the monitor owed for each set that made one.
+	/// The pages <c>+0x8c</c> and <c>+0x88</c>, in that order, set at their own origins plus an offset through the
+	/// driver's slot 15, a wait for the monitor owed for each set that made one.
 	/// </summary>
+	/// <param name="offset">The offset.</param>
 	private void MovePages((int X, int Y) offset) {
 		foreach (int page in (ReadOnlySpan<int>)[Display.PairDrawn, Display.PairVisible]) {
 			var origin = Display.PageBase(page);
@@ -1045,10 +1064,12 @@ public sealed class Es1ViewManager {
 	}
 
 	/// <summary>
-	/// The projection pair, the render context's <c>+0x220</c>/<c>+0x224</c>, moved by (<paramref name="dx"/>,
-	/// <paramref name="dy"/>): <see cref="Window"/>'s centre, which is its rect's corner less the pair, moved back by it.
-	/// <c>Sim_RenderFrame</c> adds the shake's offset across the frame's draws and takes it out after.
+	/// The projection pair, the render context's <c>+0x220</c>/<c>+0x224</c>, moved: <see cref="Window"/>'s centre,
+	/// which is its rect's corner less the pair, moved back by as much. <c>Sim_RenderFrame</c> adds the shake's offset
+	/// across the frame's draws and takes it out after.
 	/// </summary>
+	/// <param name="dx">Added to the pair's x.</param>
+	/// <param name="dy">Added to the pair's y.</param>
 	internal void MoveProjectionPair(int dx, int dy) =>
 		Window = Window with { CentreX = Window.CentreX - dx, CentreY = Window.CentreY - dy };
 }

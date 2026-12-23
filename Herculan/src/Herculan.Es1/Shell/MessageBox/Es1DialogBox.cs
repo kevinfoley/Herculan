@@ -127,7 +127,8 @@ public abstract class Es1DialogBox {
 		Wrap((short)width);
 	}
 
-	/// <summary>The text from <paramref name="start"/> to its next NUL.</summary>
+	/// <summary>The text from an offset to its next NUL.</summary>
+	/// <param name="start">The text's offset.</param>
 	private string Line(int start) {
 		var text = _text!;
 		int end = Array.IndexOf(text, '\0', start);
@@ -135,15 +136,16 @@ public abstract class Es1DialogBox {
 	}
 
 	/// <summary>
-	/// <c>DialogBox_Wrap</c> (<c>00019a1d</c>)(box, <paramref name="width"/>, text) (docs/es1/shell/message-box.md#laying-out-the-text):
-	/// the text walked in place, slot 0 its start; a newline ends a line there, the break moved to it; at a space the line
-	/// so far measured, and when it is wider than <paramref name="width"/> the line cut at the last break, a space there
-	/// made a NUL, the next slot the break's next character, the break left where it was, otherwise the break moved to the
-	/// space; after the last character the last line measured and, when too wide, cut at the break once more. Returns the
-	/// count of cuts and newlines. Retail writes the starts past the slots' allocation for a text of more lines than
+	/// <c>DialogBox_Wrap</c> (<c>00019a1d</c>) (docs/es1/shell/message-box.md#laying-out-the-text): the text walked in
+	/// place, slot 0 its start; a newline ends a line there, the break moved to it; at a space the line so far
+	/// measured, and when it is wider than the width the line cut at the last break, a space there made a NUL, the next
+	/// slot the break's next character, the break left where it was, otherwise the break moved to the space; after the
+	/// last character the last line measured and, when too wide, cut at the break once more. Returns the count of cuts
+	/// and newlines. Retail writes the starts past the slots' allocation for a text of more lines than
 	/// <see cref="SlotCount"/>; here those starts are kept for the wrap's own reads and dropped from the slots, which
 	/// <see cref="Draw"/> reads only below the count, an engine guard.
 	/// </summary>
+	/// <param name="width">The width a line may not pass.</param>
 	private short Wrap(short width) {
 		var text = _text!;
 		var font = Font!;
@@ -184,14 +186,15 @@ public abstract class Es1DialogBox {
 	}
 
 	/// <summary>
-	/// <c>DialogBox_Draw</c> (<c>00018edd</c>)(box, <paramref name="mode"/>), <paramref name="mode"/> the dialog's version
-	/// word (docs/es1/shell/message-box.md#drawing-a-page), on the display's draw page: with <see cref="TopStrip"/> set,
-	/// unless <c>Shell_RadioOption</c> is <see cref="VoiceOnly"/>, <c>res32\textbox.dba</c>'s first bitmap at (3, 4), the
-	/// array loaded on first use; with it clear, the rect filled in colour <c>0x1f</c>. Then, with a font and slots: unless
-	/// <paramref name="mode"/> is 2 and the option is <see cref="VoiceOnly"/>, the page's lines, each slot below the count
-	/// that is set drawn in the font on the next line point; and the message's line started
+	/// <c>DialogBox_Draw</c> (<c>00018edd</c>), the mode the dialog's version word
+	/// (docs/es1/shell/message-box.md#drawing-a-page), on the display's draw page: with <see cref="TopStrip"/> set,
+	/// unless <c>Shell_RadioOption</c> is <see cref="VoiceOnly"/>, <c>res32\textbox.dba</c>'s first bitmap at (3, 4),
+	/// the array loaded on first use; with it clear, the rect filled in colour <c>0x1f</c>. Then, with a font and
+	/// slots: unless the version word is 2 and the option is <see cref="VoiceOnly"/>, the page's lines, each slot below
+	/// the count that is set drawn in the font on the next line point; and the message's line started
 	/// (<see cref="Es1LipSyncPlayer.StartSound"/>).
 	/// </summary>
+	/// <param name="mode">The dialog's version word.</param>
 	public void Draw(short mode) {
 		var dialog = Dialog;
 		// Retail draws in Shell_CreateDisplay's context 00082754, alignment 0, so each line from its point
@@ -297,11 +300,13 @@ public sealed class Es1DefaultDialogBox : Es1DialogBox {
 public sealed class Es1DigitalDialogBox : Es1DialogBox {
 	/// <summary>
 	/// <c>DigitalDialogBox_Ctor</c> (<c>00019279</c>)(box, <i>a</i>, <i>b</i>, dialog) as far as the talking head: the
-	/// <c>nm_green</c> font, the rect by the backdrop (<see cref="SetRect"/>), line <paramref name="line"/> of
-	/// <paramref name="lines"/> copied as the text, and the text laid out. <c>Text_GetString</c> reads the line with no
-	/// bounds test; a line past the file's is an empty text here, an engine guard. The talking head is
-	/// <see cref="LoadTalkingHead"/>'s, which the constructor calls next.
+	/// <c>nm_green</c> font, the rect by the backdrop (<see cref="SetRect"/>), the line copied as the text, and the
+	/// text laid out. <c>Text_GetString</c> reads the line with no bounds test; a line past the file's is an empty text
+	/// here, an engine guard. The talking head is <see cref="LoadTalkingHead"/>'s, which the constructor calls next.
 	/// </summary>
+	/// <param name="dialog">The dialog the box belongs to.</param>
+	/// <param name="lines">The file's lines.</param>
+	/// <param name="line">The line's number.</param>
 	public Es1DigitalDialogBox(Es1ShellDialog dialog, IReadOnlyList<string> lines, short line) : base(dialog) {
 		Font = dialog.Font();
 		SetRect(dialog.BackdropId());
@@ -310,12 +315,13 @@ public sealed class Es1DigitalDialogBox : Es1DialogBox {
 	}
 
 	/// <summary>
-	/// <c>DigitalDialogBox_SetRect</c> (<c>000193ee</c>) (docs/es1/shell/message-box.md#where-the-box-stands): the backdrop
-	/// <paramref name="backdropId"/> rounded down to a thousand, and looked up in the four groups at <c>0007ef10</c>: 3000,
-	/// 4000 and 5000 put the box in the top strip, 7000 in <see cref="Es1DialogBox.Backdrop7000Rect"/> with
+	/// <c>DigitalDialogBox_SetRect</c> (<c>000193ee</c>) (docs/es1/shell/message-box.md#where-the-box-stands): the
+	/// backdrop's id rounded down to a thousand, and looked up in the four groups at <c>0007ef10</c>: 3000, 4000 and
+	/// 5000 put the box in the top strip, 7000 in <see cref="Es1DialogBox.Backdrop7000Rect"/> with
 	/// <see cref="Es1DialogBox.TopStrip"/> clear, and any other group changes nothing, so the box keeps the rect it was
 	/// allocated with, all 0 here.
 	/// </summary>
+	/// <param name="backdropId">The backdrop's id.</param>
 	private void SetRect(short backdropId) {
 		switch (backdropId / 1000 * 1000) {
 			case 3000:
@@ -332,10 +338,12 @@ public sealed class Es1DigitalDialogBox : Es1DialogBox {
 	}
 
 	/// <summary>
-	/// The rest of <c>DigitalDialogBox_Ctor</c>: <c>maybe_SncList_PlayEntry</c> (<c>000453be</c>)(<c>Shell_LipSyncPlayer</c>,
-	/// <paramref name="a"/>, <paramref name="b"/>), the face and the line's lip-sync script loaded
+	/// The rest of <c>DigitalDialogBox_Ctor</c>: <c>maybe_SncList_PlayEntry</c> (<c>000453be</c>) on
+	/// <c>Shell_LipSyncPlayer</c>, the face and the line's lip-sync script loaded
 	/// (docs/es1/shell/message-box.md#loading-a-line).
 	/// </summary>
+	/// <param name="a">The lip-sync list's <i>a</i>.</param>
+	/// <param name="b">The lip-sync list's <i>b</i>.</param>
 	public IEnumerable<Es1ShellWait> LoadTalkingHead(short a, byte b) => Dialog.Player.PlayEntry(a, b, Dialog.Line());
 
 	/// <summary>
@@ -359,12 +367,16 @@ public sealed class Es1DigitalDialogBox : Es1DialogBox {
 /// </summary>
 public sealed class Es1ConditionalDialogBox : Es1DialogBox {
 	/// <summary>
-	/// <c>ConditionalDialogBox_Ctor</c> (<c>00019453</c>)(box, <paramref name="ordinal"/>, <paramref name="tag"/>, dialog):
-	/// the <c>nm_green</c> font, the rect by the backdrop (<see cref="SetRect"/>), the block of <paramref name="tag"/> of
-	/// that ordinal (<see cref="Es1MissionText.Find"/>) with each choice's text picked by its flag's value
-	/// (<see cref="Es1TextBlock.Compose"/>) as the text, and the text laid out. A file with no block of the tag, where
-	/// retail reads the count from where its search gave up, gives a box with no text, an engine guard.
+	/// <c>ConditionalDialogBox_Ctor</c> (<c>00019453</c>): the <c>nm_green</c> font, the rect by the backdrop
+	/// (<see cref="SetRect"/>), the block of the tag of that ordinal (<see cref="Es1MissionText.Find"/>) with each
+	/// choice's text picked by its flag's value (<see cref="Es1TextBlock.Compose"/>) as the text, and the text laid
+	/// out. A file with no block of the tag, where retail reads the count from where its search gave up, gives a box
+	/// with no text, an engine guard.
 	/// </summary>
+	/// <param name="dialog">The dialog the box belongs to.</param>
+	/// <param name="text">The mission's text file.</param>
+	/// <param name="ordinal">Which block of the tag.</param>
+	/// <param name="tag">The block's tag.</param>
 	/// <param name="flag"><c>MissionVar_ReadFlag</c> (<c>0003628d</c>): a campaign flag's value by its index.</param>
 	public Es1ConditionalDialogBox(Es1ShellDialog dialog, Es1MissionText text, short ordinal, string tag, Func<short, short> flag)
 			: base(dialog) {
@@ -381,11 +393,11 @@ public sealed class Es1ConditionalDialogBox : Es1DialogBox {
 
 	/// <summary>
 	/// <c>ConditionalDialogBox_SetRect</c> (<c>00018e5f</c>) (docs/es1/shell/message-box.md#where-the-box-stands): the
-	/// backdrop <paramref name="backdropId"/> rounded down to a thousand, and looked up in the four groups at
-	/// <c>0007ee44</c>: 6000 puts the box in <see cref="Es1DialogBox.Backdrop6000Rect"/> and 5000 in
-	/// <see cref="Es1DialogBox.Backdrop5000Rect"/>, both with <see cref="Es1DialogBox.TopStrip"/> clear; 3000, 4000 and
-	/// any other group in the top strip.
+	/// backdrop's id rounded down to a thousand, and looked up in the four groups at <c>0007ee44</c>: 6000 puts the box
+	/// in <see cref="Es1DialogBox.Backdrop6000Rect"/> and 5000 in <see cref="Es1DialogBox.Backdrop5000Rect"/>, both
+	/// with <see cref="Es1DialogBox.TopStrip"/> clear; 3000, 4000 and any other group in the top strip.
 	/// </summary>
+	/// <param name="backdropId">The backdrop's id.</param>
 	private void SetRect(short backdropId) {
 		switch (backdropId / 1000 * 1000) {
 			case 6000:

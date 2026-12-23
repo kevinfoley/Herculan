@@ -24,9 +24,10 @@ public sealed class Es1MessageBoxRecord {
 	public bool Up { get; set; }
 
 	/// <summary>
-	/// <c>MessageBox_SetKind</c> (<c>00037eac</c>)(box, <paramref name="kind"/>): the kind stored, and <see cref="ToShow"/>
-	/// and <see cref="Up"/> both cleared for −1 and both set for any other.
+	/// <c>MessageBox_SetKind</c> (<c>00037eac</c>): the kind stored, and <see cref="ToShow"/> and <see cref="Up"/> both
+	/// cleared for −1 and both set for any other.
 	/// </summary>
+	/// <param name="kind">The kind, or -1 for none.</param>
 	public void SetKind(short kind) {
 		Kind = kind;
 		ToShow = Up = kind != NoKind;

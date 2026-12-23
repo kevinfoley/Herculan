@@ -82,13 +82,14 @@ public sealed class Es1ShellDialog {
 	public void ReleaseFrameBitmaps() => _frameBitmaps = null;
 
 	/// <summary>
-	/// <c>Dialog_LoadFromFile</c> (<c>00018c36</c>)(dialog, <paramref name="a"/>, <paramref name="b"/>, <paramref name="path"/>)
-	/// (docs/es1/formats/bin-string-tables.md#the-load): the box deleted (<see cref="DeleteBox"/>), the file opened and its
-	/// version word read; 0 makes an <see cref="Es1DefaultDialogBox"/>, 2 an <see cref="Es1DigitalDialogBox"/> on the file's
-	/// lines with its talking head (<paramref name="a"/>, <paramref name="b"/>), any other no box. A file that does not open
-	/// or read leaves no box and the version as it was, reported, where retail reads from the failed stream, an engine
-	/// guard.
+	/// <c>Dialog_LoadFromFile</c> (<c>00018c36</c>) (docs/es1/formats/bin-string-tables.md#the-load): the box deleted
+	/// (<see cref="DeleteBox"/>), the file opened and its version word read; 0 makes an
+	/// <see cref="Es1DefaultDialogBox"/>, 2 an <see cref="Es1DigitalDialogBox"/> on the file's lines with its talking
+	/// head, any other no box. A file that does not open or read leaves no box and the version as it was, reported,
+	/// where retail reads from the failed stream, an engine guard.
 	/// </summary>
+	/// <param name="a">The lip-sync list's <i>a</i>.</param>
+	/// <param name="b">The lip-sync list's <i>b</i>.</param>
 	/// <param name="path">The path, its folder before the backslash, as <c>DigitalDialog_ShowMessage</c> formats it.</param>
 	public IEnumerable<Es1ShellWait> LoadFromFile(short a, byte b, string path) {
 		foreach (var wait in DeleteBox()) {
@@ -159,14 +160,16 @@ public sealed class Es1ShellDialog {
 	}
 
 	/// <summary>
-	/// <c>Dialog_LoadConditional</c> (<c>00018cdb</c>)(dialog, <paramref name="ordinal"/>, <paramref name="tag"/>,
-	/// <paramref name="path"/>) (docs/es1/formats/eng-mission-text.md#reading-a-block), the loader of a mission's
-	/// <c>.ENG</c> blocks: the box deleted (<see cref="DeleteBox"/>), the file opened and its version word read; 1 makes an
-	/// <see cref="Es1ConditionalDialogBox"/> from the block of <paramref name="tag"/> of that ordinal, any other no box.
-	/// The file is read through <see cref="Es1MissionTextTransformer"/>, which finds a block by the byte counts where retail
-	/// searches for the tag's bytes; in every retail file the two find the same blocks. A file that does not open or read
-	/// leaves no box and the version as it was, reported, where retail reads from the failed stream, an engine guard.
+	/// <c>Dialog_LoadConditional</c> (<c>00018cdb</c>) (docs/es1/formats/eng-mission-text.md#reading-a-block), the
+	/// loader of a mission's <c>.ENG</c> blocks: the box deleted (<see cref="DeleteBox"/>), the file opened and its
+	/// version word read; 1 makes an <see cref="Es1ConditionalDialogBox"/> from the block of the tag of that ordinal,
+	/// any other no box. The file is read through <see cref="Es1MissionTextTransformer"/>, which finds a block by the
+	/// byte counts where retail searches for the tag's bytes; in every retail file the two find the same blocks. A file
+	/// that does not open or read leaves no box and the version as it was, reported, where retail reads from the failed
+	/// stream, an engine guard.
 	/// </summary>
+	/// <param name="ordinal">Which block of the tag.</param>
+	/// <param name="tag">The block's tag.</param>
 	/// <param name="path">The path, its folder before the backslash, as <c>Mission_SetTextPath</c> builds it.</param>
 	/// <param name="flag"><c>MissionVar_ReadFlag</c> (<c>0003628d</c>), which a choice's text is picked by.</param>
 	public IEnumerable<Es1ShellWait> LoadConditional(short ordinal, string tag, string path, Func<short, short> flag) {

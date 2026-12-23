@@ -75,10 +75,11 @@ public sealed class Es1VoiceLines {
 
 	/// <summary>
 	/// <c>Snc_MissionInit</c> (<c>0004e498</c>), from the mission start's step 3 after <c>Sound_Init</c>
-	/// (docs/es1/formats/snc-lip-sync.md#playing-a-line): unless <see cref="SkipTimerInstall"/>, <c>Snc_InstallTimer</c>
-	/// (<c>0004e434</c>), which registers <see cref="TimerTick"/> on <paramref name="timer"/> at <see cref="TimerCount"/>
-	/// and keeps no slot.
+	/// (docs/es1/formats/snc-lip-sync.md#playing-a-line): unless <see cref="SkipTimerInstall"/>,
+	/// <c>Snc_InstallTimer</c> (<c>0004e434</c>), which registers <see cref="TimerTick"/> on the timer at
+	/// <see cref="TimerCount"/> and keeps no slot.
 	/// </summary>
+	/// <param name="timer">The sim clock.</param>
 	public void MissionInit(Es1SimClock timer) {
 		if (!SkipTimerInstall) {
 			timer.AddCallback(TimerCount, TimerTick);

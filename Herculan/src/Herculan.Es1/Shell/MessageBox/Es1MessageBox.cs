@@ -216,10 +216,11 @@ public sealed class Es1MessageBox {
 	}
 
 	/// <summary>
-	/// The music track kind 2 starts for <paramref name="campaign"/>: <see cref="OpeningTracks"/>' word +
+	/// The music track kind 2 starts for a campaign: <see cref="OpeningTracks"/>' word +
 	/// <see cref="OpeningTrackBase"/>, or <see cref="ExpansionOpeningTracks"/>' outside battle set 0. Retail reads past
 	/// either table for a campaign it has no word for; here there is no track then, an engine guard.
 	/// </summary>
+	/// <param name="campaign">The campaign.</param>
 	private short? OpeningTrack(short campaign) {
 		if (BattleSet != 0) {
 			return campaign >= 0 && campaign < ExpansionOpeningTracks.Length ? ExpansionOpeningTracks[campaign] : null;
@@ -229,10 +230,12 @@ public sealed class Es1MessageBox {
 	}
 
 	/// <summary>
-	/// The script played after <paramref name="campaign"/>'s last opening line: <see cref="OpeningScripts"/>' name, or
-	/// <see cref="ExpansionOpeningScripts"/>' outside battle set 0, each in the shell's language (<see cref="Es1ShellData.Language"/>).
-	/// Retail plays a name it never wrote for a campaign with no name; here there is none, an engine guard.
+	/// The script played after a campaign's last opening line: <see cref="OpeningScripts"/>' name, or
+	/// <see cref="ExpansionOpeningScripts"/>' outside battle set 0, each in the shell's language
+	/// (<see cref="Es1ShellData.Language"/>). Retail plays a name it never wrote for a campaign with no name; here
+	/// there is none, an engine guard.
 	/// </summary>
+	/// <param name="campaign">The campaign.</param>
 	private string? OpeningScript(short campaign) {
 		string[] scripts = BattleSet != 0
 			? Es1ShellLanguage.Pick(_data.Language, ExpansionOpeningScripts, FrenchExpansionOpeningScripts, GermanExpansionOpeningScripts)
@@ -436,16 +439,20 @@ public sealed class Es1MessageBox {
 	}
 
 	/// <summary>
-	/// Kind 7's salvage threshold for <paramref name="battleSet"/>: <see cref="SalvageThreshold"/> for 0, the base game's
-	/// one battle set; <see cref="ExpansionSalvageThreshold"/> for 1; none for any other.
+	/// Kind 7's salvage threshold for a battle set: <see cref="SalvageThreshold"/> for 0, the base game's one battle
+	/// set; <see cref="ExpansionSalvageThreshold"/> for 1; none for any other.
 	/// </summary>
+	/// <param name="battleSet">The battle set.</param>
 	private static uint? SalvageThresholdFor(short battleSet) => battleSet switch {
 		0 => SalvageThreshold,
 		1 => ExpansionSalvageThreshold,
 		_ => null,
 	};
 
-	/// <summary><c>Math_RandomBelow</c>(<c>Shell_RandomState</c>, <paramref name="bound"/>); 0 without the generator, an engine guard.</summary>
+	/// <summary>
+	/// <c>Math_RandomBelow</c> on <c>Shell_RandomState</c>; 0 without the generator, an engine guard.
+	/// </summary>
+	/// <param name="bound">The exclusive upper bound.</param>
 	private short Draw(short bound) => (short)(_data.Random?.Below(bound) ?? 0);
 
 	/// <summary>
@@ -464,15 +471,17 @@ public sealed class Es1MessageBox {
 	}
 
 	/// <summary>
-	/// The word of <see cref="_t1Lines"/> at <paramref name="step"/>, the line kind 7 shows at that step. Retail reads past
-	/// the three words; a step past them is −1 here, an engine guard.
+	/// The word of <see cref="_t1Lines"/> at a step, the line kind 7 shows there. Retail reads past the three words; a
+	/// step past them is −1 here, an engine guard.
 	/// </summary>
+	/// <param name="step">The step.</param>
 	private short T1Line(short step) => step >= 0 && step < _t1Lines.Length ? _t1Lines[step] : (short)-1;
 
 	/// <summary>
-	/// The word of <see cref="T1Lists"/> at <paramref name="line"/>, the lip-sync list's <i>a</i>: 0 <c>T0_FILES.DAT</c>, 1
+	/// The word of <see cref="T1Lists"/> at a line, the lip-sync list's <i>a</i>: 0 <c>T0_FILES.DAT</c>, 1
 	/// <c>T1_FILES.DAT</c>. Retail reads past the 41 words; a line past them is 0 here, an engine guard.
 	/// </summary>
+	/// <param name="line">The line's number.</param>
 	private static short T1List(short line) => line >= 0 && line < T1Lists.Length ? T1Lists[line] : (short)0;
 
 	/// <summary>
@@ -555,14 +564,17 @@ public sealed class Es1MessageBox {
 	}
 
 	/// <summary>
-	/// <c>MessageBox_Answer</c> (<c>0003837f</c>)(box, <paramref name="input"/>) (docs/es1/shell/message-box.md#the-answer):
-	/// kind 2 by <see cref="AnswerOpening"/>, kind 7 by <see cref="AnswerAfterMission"/>; for 5, 6 and 8 to 11 the backdrop's
-	/// two scripts first set back to mode 0
-	/// (<see cref="SetBackdropScriptsMode"/>), then as for the kinds 0, 1, 3, 4 and any kind not named below: the pending message's
-	/// code set to 0 and its target to the kind's next screen, the index and value left as
-	/// <see cref="Es1ShellScreens.HandleMessage"/> left them; the box closed (<see cref="Close"/>); and the cursor drawn.
-	/// The expansion's <c>MessageBox_Answer</c> (<c>ES1XGO 000355a8</c>) does not draw the cursor there.
+	/// <c>MessageBox_Answer</c> (<c>0003837f</c>) (docs/es1/shell/message-box.md#the-answer): kind 2 by
+	/// <see cref="AnswerOpening"/>, kind 7 by <see cref="AnswerAfterMission"/>; for 5, 6 and 8 to 11 the backdrop's two
+	/// scripts first set back to mode 0 (<see cref="SetBackdropScriptsMode"/>), then as for the kinds 0, 1, 3, 4 and
+	/// any kind not named below: the pending message's code set to 0 and its target to the kind's next screen, the
+	/// index and value left as <see cref="Es1ShellScreens.HandleMessage"/> left them; the box closed
+	/// (<see cref="Close"/>); and the cursor drawn. The expansion's <c>MessageBox_Answer</c> (<c>ES1XGO 000355a8</c>)
+	/// does not draw the cursor there.
 	/// </summary>
+	/// <param name="input">The live input, or null.</param>
+	/// <param name="presentFrame">Shows a frame.</param>
+	/// <param name="pollDeviceBlock">Reads the input devices.</param>
 	private IEnumerable<Es1ShellWait> Answer(Es1LiveBlock? input, Func<IEnumerable<Es1ShellWait>> presentFrame,
 			Func<Es1LiveBlock> pollDeviceBlock) {
 		short kind = Record.Kind;
@@ -598,14 +610,17 @@ public sealed class Es1MessageBox {
 	}
 
 	/// <summary>
-	/// <c>MessageBox_Answer</c>'s kind 2 (docs/es1/shell/message-box.md#the-answer): <see cref="LineStep"/> up 1, the text
-	/// box marked dirty and the box closed. With no key or first button in <paramref name="input"/> and the campaign's next
-	/// line not −1, a frame shown and that line put up as kind 2 again (<see cref="ShowMessage"/>). Otherwise
-	/// <see cref="LineStep"/> 0, a frame shown, the draw page, the visible page and page 2 cleared to 0 through the raster's
-	/// slot <c>0008663c</c>, the campaign's script played (<see cref="OpeningScript"/>, <see cref="PlayTtmInPlace"/>), and
-	/// the pending message's code set to 0 and its target to entry 2 of <c>MessageBox_NextScreen</c>, 1700, read as a
-	/// constant. The cursor is not drawn.
+	/// <c>MessageBox_Answer</c>'s kind 2 (docs/es1/shell/message-box.md#the-answer): <see cref="LineStep"/> up 1, the
+	/// text box marked dirty and the box closed. With no key or first button in the input and the campaign's next line
+	/// not −1, a frame shown and that line put up as kind 2 again (<see cref="ShowMessage"/>). Otherwise
+	/// <see cref="LineStep"/> 0, a frame shown, the draw page, the visible page and page 2 cleared to 0 through the
+	/// raster's slot <c>0008663c</c>, the campaign's script played (<see cref="OpeningScript"/>,
+	/// <see cref="PlayTtmInPlace"/>), and the pending message's code set to 0 and its target to entry 2 of
+	/// <c>MessageBox_NextScreen</c>, 1700, read as a constant. The cursor is not drawn.
 	/// </summary>
+	/// <param name="input">The live input, or null.</param>
+	/// <param name="presentFrame">Shows a frame.</param>
+	/// <param name="pollDeviceBlock">Reads the input devices.</param>
 	private IEnumerable<Es1ShellWait> AnswerOpening(Es1LiveBlock? input, Func<IEnumerable<Es1ShellWait>> presentFrame,
 			Func<Es1LiveBlock> pollDeviceBlock) {
 		LineStep++;

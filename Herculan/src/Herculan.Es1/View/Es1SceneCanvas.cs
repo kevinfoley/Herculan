@@ -23,11 +23,16 @@ public sealed class Es1SceneCanvas : IEs1LabelSurface {
 	public Es1ClipBlock Clip { get; }
 
 	/// <summary>
-	/// <c>Raster_DrawLine</c> (<c>0006a064</c>) under the pen {0, <paramref name="color"/>}: the line, both end pixels drawn,
-	/// cut to every region, a rect with <c>Line_ClipToRect</c> (<c>0007d4a4</c>) and a span block by its spans. The box's
-	/// corners draw only horizontal and vertical lines, along which the cut keeps exactly the pixels a region holds, so a
+	/// <c>Raster_DrawLine</c> (<c>0006a064</c>) under the pen {0, color}: the line, both end pixels drawn, cut to every
+	/// region, a rect with <c>Line_ClipToRect</c> (<c>0007d4a4</c>) and a span block by its spans. The box's corners
+	/// draw only horizontal and vertical lines, along which the cut keeps exactly the pixels a region holds, so a
 	/// sloped line's walk is not ported.
 	/// </summary>
+	/// <param name="x0">The first end's x.</param>
+	/// <param name="y0">The first end's y.</param>
+	/// <param name="x1">The other end's x.</param>
+	/// <param name="y1">The other end's y.</param>
+	/// <param name="color">The pen's color.</param>
 	/// <exception cref="ArgumentException">The line is neither horizontal nor vertical.</exception>
 	public void DrawLine(int x0, int y0, int x1, int y1, byte color) {
 		if (x0 != x1 && y0 != y1) {
@@ -44,9 +49,14 @@ public sealed class Es1SceneCanvas : IEs1LabelSurface {
 	}
 
 	/// <summary>
-	/// <c>Raster_FillRect</c> under the brush {0, <paramref name="color"/>} in clip mode 2: the inclusive rect filled,
-	/// cut to each region of the list (docs/retail/rendering/polygon-fill.md#rectangles).
+	/// <c>Raster_FillRect</c> under the brush {0, color} in clip mode 2: the inclusive rect filled, cut to each region
+	/// of the list (docs/retail/rendering/polygon-fill.md#rectangles).
 	/// </summary>
+	/// <param name="x0">The left column.</param>
+	/// <param name="y0">The top row.</param>
+	/// <param name="x1">The right column.</param>
+	/// <param name="y1">The bottom row.</param>
+	/// <param name="color">The brush's color.</param>
 	public void FillRect(int x0, int y0, int x1, int y1, byte color) {
 		for (int y = y0; y <= y1; y++) {
 			for (int x = x0; x <= x1; x++) {
@@ -58,11 +68,15 @@ public sealed class Es1SceneCanvas : IEs1LabelSurface {
 	}
 
 	/// <summary>
-	/// <c>HudFont_DrawString</c> (<c>00069e38</c>) from the pen (<paramref name="x"/>, <paramref name="y"/>) in clip mode
-	/// 2: each glyph blitted with its top row at <paramref name="y"/> less the font's ink height, its 0 bytes left unless
-	/// the glyph's flags have bit 4, each row cut to each region of the list
-	/// (docs/es1/rendering/2d-drawing.md#lines-and-clipped-bitmaps), the pen moving right by its width.
+	/// <c>HudFont_DrawString</c> (<c>00069e38</c>) from a pen in clip mode 2: each glyph blitted with its top row at
+	/// the pen's y less the font's ink height, its 0 bytes left unless the glyph's flags have bit 4, each row cut to
+	/// each region of the list (docs/es1/rendering/2d-drawing.md#lines-and-clipped-bitmaps), the pen moving right by
+	/// its width.
 	/// </summary>
+	/// <param name="font">The font.</param>
+	/// <param name="text">The string.</param>
+	/// <param name="x">The pen's x.</param>
+	/// <param name="y">The pen's y.</param>
 	public void DrawString(HudFont? font, string? text, int x, int y) {
 		if (font == null || text == null) {
 			return;
@@ -93,10 +107,13 @@ public sealed class Es1SceneCanvas : IEs1LabelSurface {
 	}
 
 	/// <summary>
-	/// <c>Bitmap_Blit</c> of <paramref name="art"/> with flags 0 at (<paramref name="x"/>, <paramref name="y"/>) in clip
-	/// mode 2: its 0 bytes left unless its flags have bit 4 (docs/es1/rendering/screen-pages.md#the-cursor), each row cut
-	/// to each region of the list (docs/es1/rendering/2d-drawing.md#lines-and-clipped-bitmaps).
+	/// <c>Bitmap_Blit</c> with flags 0 in clip mode 2: its 0 bytes left unless its flags have bit 4
+	/// (docs/es1/rendering/screen-pages.md#the-cursor), each row cut to each region of the list
+	/// (docs/es1/rendering/2d-drawing.md#lines-and-clipped-bitmaps).
 	/// </summary>
+	/// <param name="art">The bitmap.</param>
+	/// <param name="x">Its left column.</param>
+	/// <param name="y">Its top row.</param>
 	public void Blit(DynamixBitmap art, int x, int y) {
 		var pixels = art.ImageData ?? [];
 		bool opaque = (art.Flags & 0x10) != 0;
@@ -111,12 +128,14 @@ public sealed class Es1SceneCanvas : IEs1LabelSurface {
 	}
 
 	/// <summary>
-	/// <c>Raster_DrawPolygonDispatch</c> (<c>00068be0</c>) of three points or more under the brush {0,
-	/// <paramref name="color"/>}, wound clockwise on screen, once for each region: for a rect, the polygon cut to it by
-	/// <c>Poly_ClipToRect</c> (<c>000788e4</c>) and scan-converted, as in clip mode 1 (<see cref="Es1PanelCanvas.FillPolygon"/>);
-	/// for a span block, the polygon scan-converted and each row's span intersected with the block's (<c>00073b7c</c>),
-	/// the block's last column included.
+	/// <c>Raster_DrawPolygonDispatch</c> (<c>00068be0</c>) of three points or more under the brush {0, color}, wound
+	/// clockwise on screen, once for each region: for a rect, the polygon cut to it by <c>Poly_ClipToRect</c>
+	/// (<c>000788e4</c>) and scan-converted, as in clip mode 1 (<see cref="Es1PanelCanvas.FillPolygon"/>); for a span
+	/// block, the polygon scan-converted and each row's span intersected with the block's (<c>00073b7c</c>), the
+	/// block's last column included.
 	/// </summary>
+	/// <param name="points">The polygon's points.</param>
+	/// <param name="color">The brush's color.</param>
 	public void FillPolygon(IReadOnlyList<(int X, int Y)> points, byte color) {
 		if (points.Count < 3) {
 			throw new ArgumentException("A filled polygon has three points or more.", nameof(points));

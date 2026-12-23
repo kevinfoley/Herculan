@@ -32,10 +32,12 @@ public sealed class Es1DamagePiece {
 	public (short X, short Y, short Z)? AnchorPoint { get; set; }
 
 	/// <summary>
-	/// A copy of <paramref name="piece"/>, as <c>HercPiece_ReadRecord</c> reads it and <c>HercPiece_CopyRecord</c>
-	/// (<c>000098e8</c>) copies it, with its parent replaced by <paramref name="parent"/> when one is given. A dependent
-	/// whose index <c>HercWorks.Core</c> does not name reads as internal −1, which no array holds.
+	/// A copy of a piece, as <c>HercPiece_ReadRecord</c> reads it and <c>HercPiece_CopyRecord</c> (<c>000098e8</c>)
+	/// copies it, with its parent replaced by the new one when one is given. A dependent whose index
+	/// <c>HercWorks.Core</c> does not name reads as internal −1, which no array holds.
 	/// </summary>
+	/// <param name="piece">The record copied.</param>
+	/// <param name="parent">The new parent, or null to keep the record's.</param>
 	public static Es1DamagePiece From(HercSimDamage.HercPiece piece, sbyte? parent = null) => new() {
 		Armor = piece.Armor,
 		Sequence = (sbyte)(piece.DebrisFlags >> 8),
@@ -81,12 +83,16 @@ public sealed class Es1DamageHeader {
 	private readonly List<short> _queue = new();
 
 	/// <summary>
-	/// <c>Component_AllocDamageArrays</c> (<c>00009b8c</c>) with <paramref name="internals"/> and
-	/// <paramref name="components"/>, a HERC's <see cref="InternalCount"/> and <see cref="ComponentCount"/> unless given:
-	/// the damage zeroed and every occupancy flag set; then <c>Damage_LoadMechDmgFile</c>'s table,
-	/// <c>Collision_RegisterObject</c>'s model and <c>Component_LinkMaxRefData</c> (<c>00009c28</c>) binding them to
-	/// <paramref name="owner"/>.
+	/// <c>Component_AllocDamageArrays</c> (<c>00009b8c</c>) with the given and the given, a HERC's
+	/// <see cref="InternalCount"/> and <see cref="ComponentCount"/> unless given: the damage zeroed and every occupancy
+	/// flag set; then <c>Damage_LoadMechDmgFile</c>'s table, <c>Collision_RegisterObject</c>'s model and
+	/// <c>Component_LinkMaxRefData</c> (<c>00009c28</c>) binding them to the owner.
 	/// </summary>
+	/// <param name="owner">The object the header belongs to.</param>
+	/// <param name="table">The damage table.</param>
+	/// <param name="model">The collision model.</param>
+	/// <param name="internals">The internal count.</param>
+	/// <param name="components">The component count.</param>
 	/// <remarks>
 	/// The maxima array holds at least <see cref="Internals"/> entries, the file's own beyond, zeros past them: retail's
 	/// holds the file's count and every reader walks the header's count, so on a file with fewer (<c>SPIDER</c>, 12) it
@@ -146,11 +152,13 @@ public sealed class Es1DamageHeader {
 	/// </summary>
 	public bool EffectLatch { get; private set; }
 
-	/// <summary>Component <paramref name="component"/>'s piece, or null past the table, where retail reads past it.</summary>
+	/// <summary>A component's piece, or null past the table, where retail reads past it.</summary>
+	/// <param name="component">The component.</param>
 	public Es1DamagePiece? Piece(int component) =>
 		component >= 0 && component < _pieces.Length ? _pieces[component] : null;
 
-	/// <summary>Internal <paramref name="index"/>'s maximum, the table's <c>+4</c> array; 0 outside it, an engine guard.</summary>
+	/// <summary>An internal's maximum, the table's <c>+4</c> array; 0 outside it, an engine guard.</summary>
+	/// <param name="index">The internal.</param>
 	public short Maximum(int index) => index >= 0 && index < _maxima.Length ? _maxima[index] : (short)0;
 
 	/// <summary>
@@ -247,14 +255,17 @@ public sealed class Es1DamageHeader {
 	}
 
 	/// <summary>
-	/// <c>Component_ApplyDamageAndCascade</c> (<c>00009f7c</c>)(header, <paramref name="damage"/>,
-	/// <paramref name="component"/>) (docs/es1/simulation/component-damage.md#write-and-cascade--component_applydamageandcascade-00009f7c):
-	/// <see cref="AddDamage"/> on the component against its armor, and when that answers destroyed the excess spilt into
-	/// its dependents. A dependent left standing puts the piece's sequence on <see cref="ArmorGoneCell"/>; none left, with
-	/// the flags' bit 0, clears <see cref="EffectLatch"/> and loses the component and then each queued one, last first
-	/// (<see cref="DestroyAndCascade"/>), answering 1. The occupancy flag is not tested. The spill draws on
-	/// <paramref name="globals"/>' generator, and a lost component's explosion goes into its pool.
+	/// <c>Component_ApplyDamageAndCascade</c> (<c>00009f7c</c>)
+	/// (docs/es1/simulation/component-damage.md#write-and-cascade--component_applydamageandcascade-00009f7c):
+	/// <see cref="AddDamage"/> on the component against its armor, and when that answers destroyed the excess spilt
+	/// into its dependents. A dependent left standing puts the piece's sequence on <see cref="ArmorGoneCell"/>; none
+	/// left, with the flags' bit 0, clears <see cref="EffectLatch"/> and loses the component and then each queued one,
+	/// last first (<see cref="DestroyAndCascade"/>), answering 1. The occupancy flag is not tested. The spill draws on
+	/// the' generator, and a lost component's explosion goes into its pool.
 	/// </summary>
+	/// <param name="damage">The damage dealt.</param>
+	/// <param name="component">The component struck.</param>
+	/// <param name="globals">The simulation's globals.</param>
 	public bool ApplyDamageAndCascade(short damage, short component, Es1SimGlobals globals) {
 		var random = globals.Random;
 		if (Piece(component) is not { } piece || component >= Components) {
@@ -291,14 +302,17 @@ public sealed class Es1DamageHeader {
 	}
 
 	/// <summary>
-	/// <c>Component_DestroyAndCascade</c> (<c>00009cd4</c>)(header, <paramref name="component"/>)
-	/// (docs/es1/simulation/component-damage.md#losing-a-component--component_destroyandcascade-00009cd4): nothing for a
-	/// component whose occupancy flag is clear; otherwise its entry <see cref="Destroyed"/>, its flag cleared and
-	/// <see cref="FinishOff"/> spilt into its dependents; a piece with a sequence lights smoke (<see cref="LostSmokeKind"/>)
-	/// for flags bit 1 with the latch clear and shows <see cref="LostCell"/>; the explosion at the anchor with the latch
-	/// clear; <see cref="LostDebrisGroup"/> thrown from the anchor; and each occupied component whose parent it is queued.
-	/// Retail's queue holds 10 and is not bounded; this one is not either.
+	/// <c>Component_DestroyAndCascade</c> (<c>00009cd4</c>)
+	/// (docs/es1/simulation/component-damage.md#losing-a-component--component_destroyandcascade-00009cd4): nothing for
+	/// a component whose occupancy flag is clear; otherwise its entry <see cref="Destroyed"/>, its flag cleared and
+	/// <see cref="FinishOff"/> spilt into its dependents; a piece with a sequence lights smoke
+	/// (<see cref="LostSmokeKind"/>) for flags bit 1 with the latch clear and shows <see cref="LostCell"/>; the
+	/// explosion at the anchor with the latch clear; <see cref="LostDebrisGroup"/> thrown from the anchor; and each
+	/// occupied component whose parent it is queued. Retail's queue holds 10 and is not bounded; this one is not
+	/// either.
 	/// </summary>
+	/// <param name="component">The component lost.</param>
+	/// <param name="globals">The simulation's globals.</param>
 	private void DestroyAndCascade(short component, Es1SimGlobals globals) {
 		var random = globals.Random;
 		var (cluster, part) = Es1HitSpheres.FindClusterForComponent(Model, component);
@@ -417,9 +431,10 @@ public sealed class Es1DamageHeader {
 	}
 
 	/// <summary>
-	/// Internal <paramref name="index"/>'s own reading as <c>Mech_ComponentDamageWrite</c> works it in line: <see cref="Full"/>
-	/// for a negative entry, otherwise the entry over its maximum, Q8. A maximum of 0 reads 0, an engine guard.
+	/// An internal's own reading as <c>Mech_ComponentDamageWrite</c> works it in line: <see cref="Full"/> for a
+	/// negative entry, otherwise the entry over its maximum, Q8. A maximum of 0 reads 0, an engine guard.
 	/// </summary>
+	/// <param name="index">The internal.</param>
 	public short InternalReading(int index) {
 		short entry = Internal(index);
 		short maximum = Maximum(index);
@@ -427,12 +442,13 @@ public sealed class Es1DamageHeader {
 	}
 
 	/// <summary>
-	/// <c>Component_FillDamageReadouts</c> (<c>000109bc</c>)(header, <paramref name="buffer"/>)
-	/// (docs/es1/simulation/damage-readouts.md#the-functions), ES2's: entries 1 to 19 components 0 to 18 against their
-	/// armor; 32 to 41 component 19 + <i>n</i> and internal 12 + <i>n</i> together; 20 to 31 internals 0 to 11, 0 for a
-	/// maximum of 0. A negative entry reads full. Entry 41, component 28 and internal 21, lies past ES1's arrays, which
-	/// retail reads past; it and every division by 0 read 0 here, an engine guard.
+	/// <c>Component_FillDamageReadouts</c> (<c>000109bc</c>) (docs/es1/simulation/damage-readouts.md#the-functions),
+	/// ES2's: entries 1 to 19 components 0 to 18 against their armor; 32 to 41 component 19 + <i>n</i> and internal 12
+	/// + <i>n</i> together; 20 to 31 internals 0 to 11, 0 for a maximum of 0. A negative entry reads full. Entry 41,
+	/// component 28 and internal 21, lies past ES1's arrays, which retail reads past; it and every division by 0 read 0
+	/// here, an engine guard.
 	/// </summary>
+	/// <param name="buffer">The readouts filled.</param>
 	public void FillDamageReadouts(short[] buffer) {
 		for (int i = 0; i < 19; i++) {
 			short armor = Piece(i)?.Armor ?? 0;
@@ -456,11 +472,12 @@ public sealed class Es1DamageHeader {
 	}
 
 	/// <summary>
-	/// <c>Component_ReadEntryDamage</c> (<c>00010b7c</c>)(header, <paramref name="index"/>, <paramref name="kind"/>): kind 0
-	/// internal <paramref name="index"/> against its maximum; 1 component <paramref name="index"/> against its armor; 2
-	/// component <paramref name="index"/> + 19 against component <paramref name="index"/>'s armor. A negative entry or a
-	/// zero maximum reads full. Retail reads through unset pointers for another kind; full here, an engine guard.
+	/// <c>Component_ReadEntryDamage</c> (<c>00010b7c</c>): kind 0 internal the against its maximum; 1 component the
+	/// against its armor; 2 component the + 19 against component the's armor. A negative entry or a zero maximum reads
+	/// full. Retail reads through unset pointers for another kind; full here, an engine guard.
 	/// </summary>
+	/// <param name="index">The entry's index.</param>
+	/// <param name="kind">Which entries are read.</param>
 	public short ReadEntryDamage(int index, int kind) {
 		(short entry, short maximum) = kind switch {
 			0 => (Internal(index), Maximum(index)),
@@ -511,14 +528,16 @@ public sealed class Es1DamageHeader {
 	}
 
 	/// <summary>
-	/// <c>Mech_ApplySquadCondition</c> (<c>000107f0</c>)(header, <paramref name="hardpoints"/>, <paramref name="internals"/>,
-	/// <paramref name="external"/>) (docs/es1/simulation/damage-readouts.md#the-functions), ES2's: each entry written as
-	/// (100 − condition) × maximum / 100: components 0 to 12 from <paramref name="external"/>, 13 to 18 zeroed; internals 0
-	/// to 8 from <paramref name="internals"/> by index, 9 to 11 zeroed; components 19 + <i>n</i> from
-	/// <paramref name="hardpoints"/> against their armor and internal 12 + <i>n</i>'s maximum together, the share past the
-	/// armor going to the internal, each −1 past its maximum. The tenth pair lies past ES1's arrays, where retail writes;
-	/// here it is not written, an engine guard, nor is a condition past its span read (100, intact).
+	/// <c>Mech_ApplySquadCondition</c> (<c>000107f0</c>) (docs/es1/simulation/damage-readouts.md#the-functions), ES2's:
+	/// each entry written as (100 − condition) × maximum / 100: components 0 to 12 from the external ones, 13 to 18
+	/// zeroed; internals 0 to 8 from the internal ones by index, 9 to 11 zeroed; components 19 + <i>n</i> from the
+	/// hardpoint ones against their armor and internal 12 + <i>n</i>'s maximum together, the share past the armor going
+	/// to the internal, each −1 past its maximum. The tenth pair lies past ES1's arrays, where retail writes; here it
+	/// is not written, an engine guard, nor is a condition past its span read (100, intact).
 	/// </summary>
+	/// <param name="hardpoints">Each hardpoint's condition.</param>
+	/// <param name="internals">Each internal's condition.</param>
+	/// <param name="external">Each external component's condition.</param>
 	public void ApplySquadCondition(IReadOnlyList<short> hardpoints, IReadOnlyList<short> internals,
 			IReadOnlyList<short> external) {
 		static short At(IReadOnlyList<short> span, int i) => i < span.Count ? span[i] : (short)100;
@@ -551,14 +570,16 @@ public sealed class Es1DamageHeader {
 	}
 
 	/// <summary>
-	/// The damage half of <c>Mech_ConfigureLoadout</c>'s join for a mount on hardpoint slot <paramref name="slot"/>
-	/// (docs/es1/formats/dmg-damage-file.md#the-loadouts-join): component <paramref name="slot"/> + 19 takes the
-	/// template's piece, its parent kept and its first dependent made internal <paramref name="slot"/> + 12
-	/// (<c>HercPiece_ReplacePieces</c>, <c>00009ad4</c>), whose maximum becomes the template's
-	/// (<c>HercPiece_SetInternalMaxima</c>, <c>000099e4</c>); and the template's spheres, moved by
-	/// <paramref name="offset"/>, replace the first cluster of that component (<c>Collision_ReplaceClusters</c>,
-	/// <c>000096e8</c>, <see cref="Es1HitSpheres.ReplaceCluster"/>).
+	/// The damage half of <c>Mech_ConfigureLoadout</c>'s join for a mount on a hardpoint slot
+	/// (docs/es1/formats/dmg-damage-file.md#the-loadouts-join): component the slot + 19 takes the template's piece, its
+	/// parent kept and its first dependent made internal the slot + 12 (<c>HercPiece_ReplacePieces</c>,
+	/// <c>00009ad4</c>), whose maximum becomes the template's (<c>HercPiece_SetInternalMaxima</c>, <c>000099e4</c>);
+	/// and the template's spheres, moved by the offset, replace the first cluster of that component
+	/// (<c>Collision_ReplaceClusters</c>, <c>000096e8</c>, <see cref="Es1HitSpheres.ReplaceCluster"/>).
 	/// </summary>
+	/// <param name="slot">The hardpoint slot.</param>
+	/// <param name="template">The weapon's mount template.</param>
+	/// <param name="offset">The mount's offset.</param>
 	public void FitWeapon(int slot, Weapons.WeaponMountTemplate template, Vec3i offset) {
 		short component = (short)(slot + 19);
 		short index = (short)(slot + 12);

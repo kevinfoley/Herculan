@@ -46,8 +46,10 @@ public sealed class Es1Simulation {
 	// 000971fc: button 2 has cycled the target and not been let go.
 	private bool _cycleHeld;
 
-	/// <summary>The simulation of <paramref name="world"/>, whose <c>LocalPlayerMech</c> it requires.</summary>
-	/// <param name="viewChain">The views and cameras the mission start built on the player's machine; with none, a chain with no view manager.</param>
+	/// <summary>The simulation of a world, whose <c>LocalPlayerMech</c> it requires.</summary>
+	/// <param name="world">The world.</param>
+	/// <param name="input">The player's input.</param>
+	/// <param name="viewChain">The view chain, or null.</param>
 	/// <exception cref="ArgumentException">The world has no player's machine.</exception>
 	public Es1Simulation(Es1World world, Es1PlayerInputReader input, Es1ViewChain? viewChain = null)
 		: this(world.Globals, world.Groups,
@@ -55,7 +57,12 @@ public sealed class Es1Simulation {
 			world.PlayerMech, input, viewChain, world.MechPool) {
 	}
 
+	/// <param name="globals">The simulation's globals.</param>
+	/// <param name="groups">The mission's groups.</param>
+	/// <param name="localPlayer">The local player's machine.</param>
 	/// <param name="playerMech"><c>PlayerMech</c>, the all-stop's machine; <paramref name="localPlayer"/> when null.</param>
+	/// <param name="input">The player's input.</param>
+	/// <param name="viewChain">The view chain, or null.</param>
 	/// <param name="mechPool"><c>g_MechPool</c>'s machines in build order, which the systems tick walks; none runs no systems tick.</param>
 	internal Es1Simulation(Es1SimGlobals globals, IReadOnlyList<Es1MissionGroup> groups,
 			Es1Mech localPlayer, Es1Mech? playerMech, Es1PlayerInputReader input, Es1ViewChain? viewChain = null,
@@ -149,11 +156,12 @@ public sealed class Es1Simulation {
 
 	/// <summary>
 	/// <c>Sim_MainTick</c>: one tick, in retail's order, yielding a wait at each pass of a panel's loop the commands
-	/// raise, the status panel and the death flash among them, from which the caller goes on (plan decision 11).
-	/// <paramref name="ended"/> is set when the tick ends the mission: a command's panel answered 2 (the quit prompt's
-	/// QUIT, or <c>Q</c>'s panel's ending answer), the death flash ran, or the panel of the status the poll raised gave
-	/// its ending answer (docs/es1/simulation/main-loop.md#which-answer-ends-the-mission).
+	/// raise, the status panel and the death flash among them, from which the caller goes on (plan decision 11). The
+	/// box is set when the tick ends the mission: a command's panel answered 2 (the quit prompt's QUIT, or <c>Q</c>'s
+	/// panel's ending answer), the death flash ran, or the panel of the status the poll raised gave its ending answer
+	/// (docs/es1/simulation/main-loop.md#which-answer-ends-the-mission).
 	/// </summary>
+	/// <param name="ended">Set when the tick ends the mission.</param>
 	public IEnumerable<Es1Wait> MainTick(StrongBox<bool> ended) {
 		ended.Value = false;
 
@@ -454,10 +462,12 @@ public sealed class Es1Simulation {
 	}
 
 	/// <summary>
-	/// A status panel case: <c>StatusAlertPanel_Ctor</c>(0, 0, 1, <paramref name="status"/>), run through its slot
-	/// <c>+0xc</c>, its answer in <paramref name="answer"/>, then destroyed with <c>Alert_Dtor</c>(panel, 3). With no
-	/// <see cref="Panels"/> no panel is raised and the answer is 0.
+	/// A status panel case: <c>StatusAlertPanel_Ctor</c>(0, 0, 1, status), run through its slot <c>+0xc</c>, its answer
+	/// in the box, then destroyed with <c>Alert_Dtor</c>(panel, 3). With no <see cref="Panels"/> no panel is raised and
+	/// the answer is 0.
 	/// </summary>
+	/// <param name="status">The mission status.</param>
+	/// <param name="answer">The panel's answer.</param>
 	private IEnumerable<Es1Wait> RunStatusPanel(int status, StrongBox<int> answer) {
 		answer.Value = 0;
 		if (Panels == null) {

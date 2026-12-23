@@ -56,10 +56,10 @@ public sealed class Es1CanvasLayout {
 	/// <summary>The screen's 4:3 frame at its place in the window, moved off centre by its column less the window's.</summary>
 	public FrameFit ScreenFit { get; }
 
-	/// <summary>
-	/// The window's layout for the screen at canvas column <paramref name="screenColumn"/> and row
-	/// <paramref name="screenRow"/>.
-	/// </summary>
+	/// <summary>The window's layout for the screen at a place on the canvas.</summary>
+	/// <param name="window">The window's size.</param>
+	/// <param name="screenColumn">The screen's canvas column.</param>
+	/// <param name="screenRow">The screen's canvas row.</param>
 	public static Es1CanvasLayout Create(Vector2D<int> window, int screenColumn, int screenRow) {
 		var (left, top, width, height) = new FrameFit(Es1ScreenPresenter.DisplayFrame, window).Placement;
 		int side = Math.Max(0, left);
@@ -67,14 +67,20 @@ public sealed class Es1CanvasLayout {
 		return new Es1CanvasLayout(window, left, top, width, height, columns, screenColumn, screenRow);
 	}
 
-	/// <summary>The window's x of canvas column <paramref name="column"/>'s left edge, counted from the canvas's left, view 3's.</summary>
+	/// <summary>The window's x of a canvas column's left edge, counted from the canvas's left, view 3's.</summary>
+	/// <param name="column">The canvas column.</param>
 	public int CanvasX(int column) =>
 		_left + (int)MathF.Round((column - Es1VideoMemory.PageWidth - WindowColumn) * _width / (float)Es1VideoMemory.PageWidth);
 
-	/// <summary>The window's y of canvas row <paramref name="row"/>'s top edge.</summary>
+	/// <summary>The window's y of a canvas row's top edge.</summary>
+	/// <param name="row">The canvas row.</param>
 	public int CanvasY(int row) => _top + (int)MathF.Round((row - ScreenRow) * _height / (float)Es1VideoMemory.PageHeight);
 
-	/// <summary>Where the canvas's columns <paramref name="column0"/> up to <paramref name="column1"/> and rows <paramref name="row0"/> up to <paramref name="row1"/> land in the window: left, top, width and height.</summary>
+	/// <summary>Where a rectangle of the canvas lands in the window: left, top, width and height.</summary>
+	/// <param name="column0">The first column.</param>
+	/// <param name="row0">The first row.</param>
+	/// <param name="column1">The column it runs up to.</param>
+	/// <param name="row1">The row it runs up to.</param>
 	public (int Left, int Top, int Width, int Height) CanvasRect(int column0, int row0, int column1, int row1) {
 		int x0 = CanvasX(column0), y0 = CanvasY(row0);
 		return (x0, y0, CanvasX(column1) - x0, CanvasY(row1) - y0);

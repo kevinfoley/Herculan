@@ -51,9 +51,11 @@ public sealed class VolumeGroup {
 	public static string ArchiveDirectory(string root) => CaseInsensitivePath.Combine(root, ArchiveFolderName);
 
 	/// <summary>
-	/// The entry the program reads at <paramref name="folder"/>\<paramref name="name"/>: the first in search order, or null
-	/// when no archive holds one. Its <see cref="VolEntry.ArchiveName"/> names the archive that answered.
+	/// The entry the program reads at a folder and name: the first in search order, or null when no archive holds one. Its
+	/// <see cref="VolEntry.ArchiveName"/> names the archive that answered.
 	/// </summary>
+	/// <param name="folder">The folder half of the <c>folder\name</c> the program asks for.</param>
+	/// <param name="name">The entry's file name within <paramref name="folder"/>.</param>
 	public VolEntry? Find(string folder, string name) => _entries.GetValueOrDefault(Key(folder, name));
 
 	/// <summary>
@@ -69,10 +71,10 @@ public sealed class VolumeGroup {
 	}
 
 	/// <summary>
-	/// The archives <paramref name="program"/> — <see cref="Voln.DbsimProgram"/> or <see cref="Voln.VshellProgram"/> — would
-	/// mount out of each of <paramref name="roots"/>' <see cref="ArchiveFolderName"/> folders in turn; a null root, or one
-	/// without the folder, is passed over.
+	/// Mounts the archives a program would mount out of each root's <see cref="ArchiveFolderName"/> folder in turn.
 	/// </summary>
+	/// <param name="program"><see cref="Voln.DbsimProgram"/> or <see cref="Voln.VshellProgram"/>.</param>
+	/// <param name="roots">The roots, in mount order; a null root, or one without the folder, is passed over.</param>
 	/// <exception cref="FileNotFoundException">No root holds an archive for <paramref name="program"/>.</exception>
 	public static VolumeGroup Mount(uint program, params string?[] roots) {
 		var builder = new Builder();
@@ -97,11 +99,12 @@ public sealed class VolumeGroup {
 		public int Count => _loaded.Count;
 
 		/// <summary>
-		/// Whether an archive named <paramref name="name"/> would be added. <c>VolumeGroup_SetGroup</c> skips a file whose
-		/// name an archive already loaded carries. Retail stops before scanning when the group already holds its limit,
-		/// but adding past that during a scan writes beyond its array; this refuses at the limit and says so, naming the
-		/// archive by <paramref name="where"/>.
+		/// Whether an archive would be added. <c>VolumeGroup_SetGroup</c> skips a file whose name an archive already loaded
+		/// carries. Retail stops before scanning when the group already holds its limit, but adding past that during a scan
+		/// writes beyond its array; this refuses at the limit and says so.
 		/// </summary>
+		/// <param name="name">The archive's name.</param>
+		/// <param name="where">What the refusal names the archive by.</param>
 		public bool Admits(string name, string where) {
 			if (_loaded.Any(vol => string.Equals(vol.FileName, name, StringComparison.OrdinalIgnoreCase))) {
 				return false;
@@ -119,12 +122,13 @@ public sealed class VolumeGroup {
 		public void Add(Voln vol) => _loaded.Add(vol);
 
 		/// <summary>
-		/// Adds every archive in <paramref name="directory"/> whose program mask has <paramref name="program"/>, by name; a
-		/// missing directory adds nothing. Name order changes nothing for ES2's retail data: every <c>folder\name</c> two
-		/// equal-precedence archives of one program share has the same content in both, in v1.0 and in v1.10. ES1's
-		/// simulator's <c>SIMVOL0</c> and <c>ZONES</c> differ in <c>ZONE6</c> and <c>ZONE8</c>, and name order is the order
-		/// each of ES1's install layouts loads them in (docs/es1/formats/streams.md#the-volume-group).
+		/// Adds every archive in a directory that a program mounts, by name. Name order changes nothing for ES2's retail data:
+		/// every <c>folder\name</c> two equal-precedence archives of one program share has the same content in both, in v1.0 and
+		/// in v1.10. ES1's simulator's <c>SIMVOL0</c> and <c>ZONES</c> differ in <c>ZONE6</c> and <c>ZONE8</c>, and name order is
+		/// the order each of ES1's install layouts loads them in (docs/es1/formats/streams.md#the-volume-group).
 		/// </summary>
+		/// <param name="directory">The directory to scan; a missing one adds nothing.</param>
+		/// <param name="program">The program bit an archive's program mask must have.</param>
 		public void AddDirectory(string directory, uint program) {
 			if (!Directory.Exists(directory)) {
 				return;

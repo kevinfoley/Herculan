@@ -100,14 +100,18 @@ public sealed class Es1ViewCaption {
 	}
 
 	/// <summary>
-	/// <c>HudFont_DrawString</c>: glyph after glyph from <paramref name="x"/>, each advancing by its width, each blitted
-	/// by <c>HudFont_DrawGlyph</c> (<c>00069d64</c>) with its top row at <paramref name="y"/> less the font's ink height
+	/// <c>HudFont_DrawString</c>: glyph after glyph from the pen, each advancing by its width, each blitted by
+	/// <c>HudFont_DrawGlyph</c> (<c>00069d64</c>) with its top row at the pen's y less the font's ink height
 	/// (docs/es1/simulation/cockpit-widgets.md), its index-0 pixels left as they were. NO EFFECT: the underline
-	/// <c>HudFont_DrawGlyph</c> draws along the pen's row while the installed render context's <c>+0x230</c> is set is not
-	/// drawn. The 3D render context <c>000b5b6e</c> is <c>Sim_StartMission</c>'s <c>GLViewport_Ctor</c>(0) (<c>0005a723</c>),
-	/// which clears <c>+0x230</c>, and <c>es2_fieldscan.py --binary ES1DBSIM 230</c> finds no other write to a render
-	/// context's <c>+0x230</c> but <c>Cockpit_CreateCanvasContext</c>'s 0.
+	/// <c>HudFont_DrawGlyph</c> draws along the pen's row while the installed render context's <c>+0x230</c> is set is
+	/// not drawn. The 3D render context <c>000b5b6e</c> is <c>Sim_StartMission</c>'s <c>GLViewport_Ctor</c>(0)
+	/// (<c>0005a723</c>), which clears <c>+0x230</c>, and <c>es2_fieldscan.py --binary ES1DBSIM 230</c> finds no other
+	/// write to a render context's <c>+0x230</c> but <c>Cockpit_CreateCanvasContext</c>'s 0.
 	/// </summary>
+	/// <param name="display">The display drawn on.</param>
+	/// <param name="text">The string.</param>
+	/// <param name="x">The pen's x.</param>
+	/// <param name="y">The pen's y.</param>
 	private void DrawString(Es1VideoMemory display, string text, int x, int y) {
 		int pen = x;
 		foreach (char c in text) {

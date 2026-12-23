@@ -43,18 +43,22 @@ public sealed class Es1PitchGradient {
 	public bool ImpactShowing { get; set; }
 
 	/// <summary>
-	/// <c>Palette_BlendRangeByPitch</c> for a camera pitched <paramref name="pitch"/> (the camera's <c>+0xc</c>), while
-	/// <see cref="Es1SimGlobals.PitchGradientEnabled"/> is set. The first time, the colors of <see cref="FirstEntry"/>,
-	/// <paramref name="world"/>'s <see cref="Es1WorldData.PitchDownEntry"/> and <see cref="Es1WorldData.PitchUpEntry"/>
-	/// and <see cref="ImpactEntry"/> are read from <paramref name="live"/>, and <see cref="EntryCount"/> colors built from
-	/// the down entry's to the up entry's. Then the step: <see cref="Es1SimGlobals.PitchGradientForcedStep"/> when it is
-	/// not negative, which then becomes −1; otherwise ((pitch + <c>0x2000</c>) &amp; <c>0xffff</c>) &gt;&gt; 10, at most
-	/// <see cref="MaxStep"/>. The end color is <see cref="ImpactEntry"/>'s while <see cref="ImpactShowing"/> is set,
-	/// otherwise built color number step; <see cref="EntryCount"/> colors from <see cref="FirstEntry"/>'s to it are
-	/// installed from <see cref="FirstEntry"/> through <paramref name="install"/>. A forced step is not range-checked, as
-	/// in retail, where only 8 is stored. With no live palette before the first read, which retail always has, nothing is
-	/// done: an engine guard.
+	/// <c>Palette_BlendRangeByPitch</c> for a camera's pitch, while <see cref="Es1SimGlobals.PitchGradientEnabled"/> is
+	/// set. The first time, the colors of <see cref="FirstEntry"/>, the world's
+	/// <see cref="Es1WorldData.PitchDownEntry"/> and <see cref="Es1WorldData.PitchUpEntry"/> and
+	/// <see cref="ImpactEntry"/> are read from the live palette, and <see cref="EntryCount"/> colors built from the
+	/// down entry's to the up entry's. Then the step: <see cref="Es1SimGlobals.PitchGradientForcedStep"/> when it is
+	/// not negative, which then becomes −1; otherwise ((pitch + <c>0x2000</c>) &amp; <c>0xffff</c>) &gt;&gt; 10, at
+	/// most <see cref="MaxStep"/>. The end color is <see cref="ImpactEntry"/>'s while <see cref="ImpactShowing"/> is
+	/// set, otherwise built color number step; <see cref="EntryCount"/> colors from <see cref="FirstEntry"/>'s to it
+	/// are installed from <see cref="FirstEntry"/>. A forced step is not range-checked, as in retail, where only 8 is
+	/// stored. With no live palette before the first read, which retail always has, nothing is done: an engine guard.
 	/// </summary>
+	/// <param name="globals">The simulation's globals.</param>
+	/// <param name="pitch">The camera's pitch (the camera's <c>+0xc</c>).</param>
+	/// <param name="world">The world's data.</param>
+	/// <param name="live">The live palette.</param>
+	/// <param name="install">Installs entries in the live palette from a first index.</param>
 	public void Blend(Es1SimGlobals globals, short pitch, Es1WorldData world, DynamixPalette? live,
 			Action<int, IReadOnlyList<uint>>? install) {
 		if (!globals.PitchGradientEnabled) {
@@ -88,12 +92,14 @@ public sealed class Es1PitchGradient {
 	}
 
 	/// <summary>
-	/// <c>Palette_InterpolateColours</c>(<paramref name="output"/>, its length, 1, <paramref name="to"/>,
-	/// <paramref name="from"/>): the length less one colors from <paramref name="from"/>'s, each channel read as a signed
-	/// byte and stepping in 8.8 by ((to − from) × 256) / (length − 1), truncated to an <c>int16</c>, each written with 1 in
-	/// its top byte; then <paramref name="to"/>'s dword unchanged. Retail's count of color pairs is 1 at both of the
-	/// gradient's calls, so this takes one pair.
+	/// <c>Palette_InterpolateColours</c>(output, its length, 1, to, from): the length less one colors from the from
+	/// color's, each channel read as a signed byte and stepping in 8.8 by ((to − from) × 256) / (length − 1), truncated
+	/// to an <c>int16</c>, each written with 1 in its top byte; then the to color's dword unchanged. Retail's count of
+	/// color pairs is 1 at both of the gradient's calls, so this takes one pair.
 	/// </summary>
+	/// <param name="output">Receives the colors.</param>
+	/// <param name="to">The last color.</param>
+	/// <param name="from">The first color.</param>
 	public static void Interpolate(uint[] output, uint to, uint from) {
 		unchecked {
 			int steps = output.Length - 1;
@@ -113,6 +119,10 @@ public sealed class Es1PitchGradient {
 		}
 	}
 
-	/// <summary><c>Palette_GetEntry</c>: entry <paramref name="index"/>'s dword; an entry past the palette reads 0, an engine guard.</summary>
+	/// <summary>
+	/// <c>Palette_GetEntry</c>: an entry's dword; an entry past the palette reads 0, an engine guard.
+	/// </summary>
+	/// <param name="entries">The palette's dwords.</param>
+	/// <param name="index">The entry's index.</param>
 	private static uint Entry(uint[] entries, int index) => index >= 0 && index < entries.Length ? entries[index] : 0;
 }

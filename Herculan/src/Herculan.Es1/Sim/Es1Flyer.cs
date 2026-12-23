@@ -21,15 +21,18 @@ public sealed class Es1Flyer : IEs1SimObject {
 
 	/// <summary>
 	/// <c>Flyer_Constructor</c>'s steps 2 to 5 on a flyer the pool has given (<see cref="Es1FlyerPool.Construct"/>):
-	/// <c>SimObjectBase_ConstructStatic</c> on the type's shape, a static instance with no LOD table; the base's fields,
-	/// the actions none and the flag number −1 (<see cref="Word174"/>), and <c>ObjectList_Add</c>;
-	/// <c>Component_AllocDamageArrays</c>(<c>+0x196</c>, 1, 1); the class 2, the type record, the velocity (0, the record's
-	/// <c>+4</c>, 0), <c>Component_LinkMaxRefData</c> with the record's collision model and damage table; and
-	/// <c>Behaviour_SetState</c> on <c>deciding</c>, which steps <paramref name="jitter"/>. The base's <c>+0x92</c> and
+	/// <c>SimObjectBase_ConstructStatic</c> on the type's shape, a static instance with no LOD table; the base's
+	/// fields, the actions none and the flag number −1 (<see cref="Word174"/>), and <c>ObjectList_Add</c>;
+	/// <c>Component_AllocDamageArrays</c>(<c>+0x196</c>, 1, 1); the class 2, the type record, the velocity (0, the
+	/// record's <c>+4</c>, 0), <c>Component_LinkMaxRefData</c> with the record's collision model and damage table; and
+	/// <c>Behaviour_SetState</c> on <c>deciding</c>, which steps the dwell jitter. The base's <c>+0x92</c> and
 	/// <c>+0xa1</c> set to 1 are not held: nothing ported reads <c>+0x92</c>, and the scanner takes <c>+0xa1</c> as set
-	/// (<see cref="Mfd.Es1MfdScannerScreen"/>). A type without its table has no damage header, where retail asserts on the
-	/// missing file.
+	/// (<see cref="Mfd.Es1MfdScannerScreen"/>). A type without its table has no damage header, where retail asserts on
+	/// the missing file.
 	/// </summary>
+	/// <param name="type">The flyer's type.</param>
+	/// <param name="jitter">The dwell jitter.</param>
+	/// <param name="globals">The simulation's globals.</param>
 	internal Es1Flyer(Es1FlyerType type, Es1DwellJitter jitter, Es1SimGlobals globals) {
 		Type = type;
 		globals.AddLiveObject(this);
@@ -152,10 +155,11 @@ public sealed class Es1Flyer : IEs1SimObject {
 	public IEs1SimObject? Target { get; private set; }
 
 	/// <summary>
-	/// <paramref name="target"/> installed as the sweeps and <c>Flyer_EngageWithFlight</c> install one
+	/// A target installed as the sweeps and <c>Flyer_EngageWithFlight</c> install one
 	/// (docs/es1/simulation/flyers.md#the-thinks): when it is not <see cref="Target"/>, the old target's holders' count
 	/// down by 1 and the new one's up by 1, and <see cref="TargetChanged"/> set; null installs none.
 	/// </summary>
+	/// <param name="target">The new target, or null.</param>
 	public void InstallTarget(IEs1SimObject? target) {
 		if (ReferenceEquals(target, Target)) {
 			return;

@@ -45,9 +45,11 @@ public static class Es1FlyerFlight {
 	private const int StepTickDelta10 = 1024;
 
 	/// <summary>
-	/// A per-tick step this tick: <paramref name="step"/>, or with <see cref="Es2Speed"/> the step × <c>SimTickDelta</c>
-	/// × 10 / <see cref="StepTickDelta10"/>, rounded away from 0, so a step that is not 0 stays so.
+	/// A per-tick step this tick: the step, or with <see cref="Es2Speed"/> the step × <c>SimTickDelta</c> × 10 /
+	/// <see cref="StepTickDelta10"/>, rounded away from 0, so a step that is not 0 stays so.
 	/// </summary>
+	/// <param name="step">The base step.</param>
+	/// <param name="clock">The sim clock.</param>
 	private static short PerTick(short step, Es1SimClock clock) =>
 		Es2Speed ? (short)Math.Round(step * clock.TickDelta * 10.0 / StepTickDelta10, MidpointRounding.AwayFromZero) : step;
 

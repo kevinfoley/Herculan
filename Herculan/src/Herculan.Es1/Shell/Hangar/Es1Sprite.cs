@@ -44,12 +44,15 @@ public sealed class Es1Sprite {
 	private Es1Rect _drawnRect;
 
 	/// <summary>
-	/// <c>Sprite_Set</c> (<c>000216e0</c>)(sprite, <paramref name="keep"/>, <paramref name="x"/>, <paramref name="y"/>,
-	/// <paramref name="bitmap"/>): the bitmap and <paramref name="keep"/> stored, the rect's corner (<i>x</i>, <i>y</i>), the
-	/// buffer freed; with a bitmap the far corner (<i>x</i> + its width <c>+6</c>, <i>y</i> + its height <c>+4</c>) and, for
-	/// <paramref name="keep"/> 0, a buffer of the region's cells; with none the right edge 0, the bottom left as it was; the
-	/// drawn byte cleared.
+	/// <c>Sprite_Set</c> (<c>000216e0</c>): the bitmap and keep byte stored, the rect's corner (<i>x</i>, <i>y</i>),
+	/// the buffer freed; with a bitmap the far corner (<i>x</i> + its width <c>+6</c>, <i>y</i> + its height <c>+4</c>)
+	/// and, for a keep byte of 0, a buffer of the region's cells; with none the right edge 0, the bottom left as it
+	/// was; the drawn byte cleared.
 	/// </summary>
+	/// <param name="keep">The keep byte; 0 takes a buffer.</param>
+	/// <param name="x">The corner's x.</param>
+	/// <param name="y">The corner's y.</param>
+	/// <param name="bitmap">The sprite's bitmap, or null.</param>
 	public void Set(byte keep, int x, int y, DynamixBitmap? bitmap) {
 		Bitmap = bitmap;
 		Keep = keep;
@@ -66,7 +69,10 @@ public sealed class Es1Sprite {
 		Drawn = false;
 	}
 
-	/// <summary><c>Sprite_SetBitmap</c> (<c>000216c7</c>)(sprite, <paramref name="bitmap"/>): the bitmap stored alone, the rect left, the drawn byte cleared.</summary>
+	/// <summary>
+	/// <c>Sprite_SetBitmap</c> (<c>000216c7</c>): the bitmap stored alone, the rect left, the drawn byte cleared.
+	/// </summary>
+	/// <param name="bitmap">The bitmap, or null.</param>
 	public void SetBitmap(DynamixBitmap? bitmap) {
 		Bitmap = bitmap;
 		Drawn = false;

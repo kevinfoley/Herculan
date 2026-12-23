@@ -139,10 +139,10 @@ public sealed class Es1LipSyncPlayer {
 	public short Clock { get; private set; }
 
 	/// <summary>
-	/// <c>maybe_SncList_Init</c> (<c>00045337</c>), the start-up's step 13 (docs/es1/shell/message-box.md#the-player): the
-	/// face's render context made, and <see cref="TimerTick"/> registered on <paramref name="timer"/>, <c>Shell_Timer</c>, at
-	/// count 2.
+	/// <c>maybe_SncList_Init</c> (<c>00045337</c>), the start-up's step 13 (docs/es1/shell/message-box.md#the-player):
+	/// the face's render context made, and <see cref="TimerTick"/> registered on <c>Shell_Timer</c> at count 2.
 	/// </summary>
+	/// <param name="timer">The shell's timer.</param>
 	public void Init(Es1SimClock timer) {
 		var display = _display;
 		_context = () => new Es1PanelCanvas(display, Es1ShellScreens.FullScreen);
@@ -200,7 +200,8 @@ public sealed class Es1LipSyncPlayer {
 		}
 	}
 
-	/// <summary>Line <paramref name="line"/>'s name list, <c>StrList_Get</c>'s array entry; none past the lines.</summary>
+	/// <summary>A line's name list, <c>StrList_Get</c>'s array entry; none past the lines.</summary>
+	/// <param name="line">The line's number.</param>
 	private Es1NameList? Line(short line) => _lines != null && line >= 0 && line < _lines.Length ? _lines[line] : null;
 
 	/// <summary>
@@ -211,6 +212,7 @@ public sealed class Es1LipSyncPlayer {
 	/// script takes (<c>Ttm_RunScript</c>), and set to 1 once more. A list that does not read changes nothing here, as a
 	/// count of 0 does, an engine guard: retail reads the count from the failed stream.
 	/// </summary>
+	/// <param name="name">The list's file name within <c>SNC\</c>.</param>
 	private IEnumerable<Es1ShellWait> LoadList(string name) {
 		if (_read?.Invoke(Folder, name) is not { } bytes || bytes.Length == 0) {
 			yield break;
@@ -243,12 +245,13 @@ public sealed class Es1LipSyncPlayer {
 	}
 
 	/// <summary>
-	/// <c>ShellSnc_Load</c> (<c>0004589c</c>)(player + 3, <paramref name="name"/>) (docs/es1/shell/message-box.md#loading-a-line):
-	/// <c>SNC\</c><paramref name="name"/>'s records, each delta added to the running total from the second record on, so
-	/// each holds the clock reading it ends at, as an <c>int16</c> sum read unsigned; and the index set to 0. The records
-	/// before are not freed first, as retail's are not. A script that does not read leaves no records here, an engine
-	/// guard: retail reads its length from the failed stream.
+	/// <c>ShellSnc_Load</c> (<c>0004589c</c>) (docs/es1/shell/message-box.md#loading-a-line):
+	/// <c>SNC\</c><paramref name="name"/>'s records, each delta added to the running total from the second record on,
+	/// so each holds the clock reading it ends at, as an <c>int16</c> sum read unsigned; and the index set to 0. The
+	/// records before are not freed first, as retail's are not. A script that does not read leaves no records here, an
+	/// engine guard: retail reads its length from the failed stream.
 	/// </summary>
+	/// <param name="name">The script's file name within <c>SNC\</c>.</param>
 	private void LoadScript(string name) {
 		Es1ShellLipSyncScript? script = _read?.Invoke(Folder, name) is { } bytes
 			? new Es1ShellLipSyncScriptTransformer().Parse(bytes)
@@ -299,16 +302,17 @@ public sealed class Es1LipSyncPlayer {
 	}
 
 	/// <summary>
-	/// <c>ShellSnc_OpenSound</c> (<c>00045801</c>)(player + 3, <paramref name="name"/>)
-	/// (docs/es1/shell/message-box.md#loading-a-line): nothing while <paramref name="radioOption"/> is 0, <c>TEXT ONLY</c>,
-	/// or with no manager, <see cref="LineSound"/> left as it is; otherwise
-	/// a wait while the manager's object slot 0 plays, then <see cref="SoundFolder"/>\<paramref name="name"/> put on name index 0
-	/// (<see cref="Es1SoundManager.SetSampleName"/>) and, when that succeeds, <see cref="LineSound"/> made on it
-	/// (<see cref="Es1SoundManager.CreateObject"/>(2, 0, 0)) and loaded, or else cleared. Retail's wait spins while the
-	/// timer serves the driver; here each pass serves it (<see cref="Es1DigitalDriver.Update"/>), and an empty slot 0, which
-	/// retail calls through, waits for nothing, an engine guard. In the shell slot 0 holds the buttons' click, the first
-	/// object <see cref="Es1ShellSound.Init"/> makes.
+	/// <c>ShellSnc_OpenSound</c> (<c>00045801</c>) (docs/es1/shell/message-box.md#loading-a-line): nothing while the
+	/// radio option is <c>TEXT ONLY</c> (0), or with no manager, <see cref="LineSound"/> left as it is; otherwise a
+	/// wait while the manager's object slot 0 plays, then <see cref="SoundFolder"/>\<paramref name="name"/> put on name
+	/// index 0 (<see cref="Es1SoundManager.SetSampleName"/>) and, when that succeeds, <see cref="LineSound"/> made on
+	/// it (<see cref="Es1SoundManager.CreateObject"/>(2, 0, 0)) and loaded, or else cleared. Retail's wait spins while
+	/// the timer serves the driver; here each pass serves it (<see cref="Es1DigitalDriver.Update"/>), and an empty slot
+	/// 0, which retail calls through, waits for nothing, an engine guard. In the shell slot 0 holds the buttons' click,
+	/// the first object <see cref="Es1ShellSound.Init"/> makes.
 	/// </summary>
+	/// <param name="name">The sound's file name.</param>
+	/// <param name="radioOption"><c>Shell_RadioOption</c>.</param>
 	private void OpenSound(string name, short radioOption) {
 		if (radioOption == 0 || Sound?.Manager is not { } manager) {
 			return;

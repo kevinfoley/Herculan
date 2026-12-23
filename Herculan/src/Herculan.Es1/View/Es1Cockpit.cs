@@ -337,23 +337,25 @@ public sealed class Es1Cockpit {
 	}
 
 	/// <summary>
-	/// <c>Squad_BroadcastOrderFromCockpit</c> (<c>0002b448</c>)(cockpit, <paramref name="order"/>)
-	/// (docs/es1/simulation/cockpit-panel.md#the-squadmates): the machine stored as the order's issuer, and
-	/// <see cref="Es1MissionGroup.BroadcastOrder"/> of <see cref="SquadGroup"/> answered. With no group, where retail
-	/// reads through a null pointer, false, an engine guard.
+	/// <c>Squad_BroadcastOrderFromCockpit</c> (<c>0002b448</c>) (docs/es1/simulation/cockpit-panel.md#the-squadmates):
+	/// the machine stored as the order's issuer, and <see cref="Es1MissionGroup.BroadcastOrder"/> of
+	/// <see cref="SquadGroup"/> answered. With no group, where retail reads through a null pointer, false, an engine
+	/// guard.
 	/// </summary>
+	/// <param name="order">The order.</param>
 	internal bool BroadcastOrder(Es1SquadOrder order) {
 		order.Issuer = Machine;
 		return SquadGroup is { } group && group.BroadcastOrder(order, Globals);
 	}
 
 	/// <summary>
-	/// <c>Squad_SendOrderToSlot</c> (<c>0002b3e8</c>)(cockpit, <paramref name="slot"/>, <paramref name="order"/>)
-	/// (docs/es1/simulation/cockpit-panel.md#the-squadmates): for a squadmate in the slot that is not the machine and is
-	/// not destroyed, the machine stored as the order's issuer and the squadmate's slot <c>+0x2c</c>
-	/// (<see cref="Es1Mech.ReceiveSquadOrder"/>) with the reply 0; either way message
+	/// <c>Squad_SendOrderToSlot</c> (<c>0002b3e8</c>) (docs/es1/simulation/cockpit-panel.md#the-squadmates): for a
+	/// squadmate in the slot that is not the machine and is not destroyed, the machine stored as the order's issuer and
+	/// the squadmate's slot <c>+0x2c</c> (<see cref="Es1Mech.ReceiveSquadOrder"/>) with the reply 0; either way message
 	/// <see cref="Es1HddDisplay.PilotSelectedMessage"/> about the squadmate withdrawn from the pilot channel.
 	/// </summary>
+	/// <param name="slot">The squadmate's slot.</param>
+	/// <param name="order">The order.</param>
 	internal void SendOrderToSlot(int slot, Es1SquadOrder order) {
 		var squadmate = SquadmateMachines[slot];
 		if (squadmate != null && !ReferenceEquals(squadmate, Machine) && !squadmate.Destroyed) {
@@ -506,16 +508,16 @@ public sealed class Es1Cockpit {
 	}
 
 	/// <summary>
-	/// <c>Widget_DrawToCockpit</c> (<c>0002b058</c>)(0, <paramref name="rect"/>, <paramref name="which"/>), a widget's
-	/// rect copied between the display's two pages (docs/es1/simulation/cockpit-panel.md#drawing-it): nothing, answering
-	/// false, unless <see cref="RectCornerVisible"/> passes the rect and no view change is staged; <paramref name="which"/>
-	/// 1 copies from <c>+0x8c</c>, the page drawn, to <c>+0x88</c>, the page on the screen, and answers false while the
-	/// cockpit is being brought up (<see cref="BringUp"/>); any other value copies from <c>+0x88</c> to <c>+0x8c</c>.
-	/// Inside the canvas push the source page is made the display's source page and the other its draw page, the rect
-	/// copied between them as a type-0 region at the offset (0, 0), <c>Cockpit_ZeroOffset</c>, with the cursor taken
-	/// off and drawn again around the copy (the driver's slots 31 and 30), and the draw page put back; the source page
-	/// stays the one it set. So each such copy shows the cursor again when it was hidden.
+	/// <c>Widget_DrawToCockpit</c> (<c>0002b058</c>), a widget's rect copied between the display's two pages
+	/// (docs/es1/simulation/cockpit-panel.md#drawing-it): nothing, answering false, unless
+	/// <see cref="RectCornerVisible"/> passes the rect and no view change is staged. Inside the canvas push the source
+	/// page is made the display's source page and the other its draw page, the rect copied between them as a type-0
+	/// region at the offset (0, 0), <c>Cockpit_ZeroOffset</c>, with the cursor taken off and drawn again around the
+	/// copy (the driver's slots 31 and 30), and the draw page put back; the source page stays the one it set. So each
+	/// such copy shows the cursor again when it was hidden.
 	/// </summary>
+	/// <param name="rect">The widget's rect.</param>
+	/// <param name="which">1 copies from <c>+0x8c</c>, the page drawn, to <c>+0x88</c>, the page on the screen, and answers false while the cockpit is being brought up (<see cref="BringUp"/>); any other value copies from <c>+0x88</c> to <c>+0x8c</c>.</param>
 	internal bool DrawToCockpit(Es1Rect rect, int which = 1) {
 		if (_repaintingForward || !RectCornerVisible(rect) || _views.Staged || (which == 1 && BringUp)) {
 			return false;
@@ -569,19 +571,15 @@ public sealed class Es1Cockpit {
 
 	/// <summary>
 	/// <b>This engine's own</b> (plan decision 30): view 0's instruments repainted during a glance, into the display the
-	/// view manager has put in place (<see cref="Es1ViewManager.DrawCanvasPanels"/>), with the canvas context's origin at
-	/// <paramref name="forwardOrigin"/>, view 0's. It runs the slots of <see cref="InvalidateWidgets"/> that only draw.
+	/// view manager has put in place (<see cref="Es1ViewManager.DrawCanvasPanels"/>). It runs the slots of <see cref="InvalidateWidgets"/> that only draw.
 	/// <see cref="DrawToCockpit"/> copies nothing while it runs, because the target is one page.
-	///
 	/// <para>The paints leave state behind them, such as the throttle knob's saved screen and the bars' painted values.
 	/// That state does not matter: the update slots draw nothing in a glance, and the return to view 0
 	/// (<see cref="Es1ViewManager.SetView"/>) runs <see cref="InvalidateWidgets"/> on the display before they draw again.</para>
-	///
 	/// <para>Two slots are replaced by what the frame's update draws in view 0. The computer's ticker is painted
 	/// (<see cref="Es1MessageTicker.Paint"/>): its update paints it only while a line is up, but its take-down fills the
 	/// box as the paint does with no line. The gunsight draws its update's picture, the cockpit's current selection boxed
 	/// (<see cref="Es1Gunsight.RepaintForward"/>).</para>
-	///
 	/// <para>Left out: the clock's slot, which advances the clock, so its text is drawn without advancing
 	/// (<see cref="Es1CockpitClock.PaintText"/>); <see cref="RunTtmScripts"/>, which steps the scripts, so the <c>.TTM</c>
 	/// areas keep their last picture; and the Heads-Down Display. View 0's page holds only that display's top rows, and
@@ -590,6 +588,7 @@ public sealed class Es1Cockpit {
 	/// (docs/es1/simulation/heads-down-display.md#drawing-it), in the expansion only while the view is not shaking, and its keys and its buttons' clicks reach it only in view
 	/// 1. So the rows the last frame in view 0 left are what view 0 shows.</para>
 	/// </summary>
+	/// <param name="forwardOrigin">View 0's origin, which the canvas context's origin takes.</param>
 	internal void RepaintForward((int X, int Y) forwardOrigin) {
 		if (WidgetsOff) {
 			return;
@@ -685,13 +684,14 @@ public sealed class Es1Cockpit {
 	}
 
 	/// <summary>
-	/// <c>CockpitWidgets_HandleCommand</c>(cockpit, <paramref name="code"/>): 0 while the widgets are off; otherwise the
-	/// case of the 24 codes at <c>CockpitWidgets_CommandCodes</c> (<c>00092f34</c>) by the manager's current view, and any
-	/// other code to the instruments. Answers in <paramref name="answer"/> 1 for a code a case took or an instrument
-	/// accepted, else 0. <c>F11</c>'s case runs the objectives panel's loop inside the tick, yielding a wait at each of its
+	/// <c>CockpitWidgets_HandleCommand</c>: 0 while the widgets are off; otherwise the case of the 24 codes at
+	/// <c>CockpitWidgets_CommandCodes</c> (<c>00092f34</c>) by the manager's current view, and any other code to the
+	/// instruments. <c>F11</c>'s case runs the objectives panel's loop inside the tick, yielding a wait at each of its
 	/// passes (plan decision 11), and answers once the panel is down.
 	/// </summary>
+	/// <param name="code">The command code.</param>
 	/// <param name="panels">The in-mission panels' shared state, from which <c>F11</c> builds its panel; with none it builds none and still answers 1, an engine guard as for <see cref="Es1Simulation.Panels"/>.</param>
+	/// <param name="answer">Receives 1 for a code a case took or an instrument accepted, else 0.</param>
 	public IEnumerable<Es1Wait> HandleCommand(ushort code, Es1AlertGlobals? panels, StrongBox<short> answer) {
 		answer.Value = 0;
 		if (WidgetsOff) {
@@ -758,18 +758,18 @@ public sealed class Es1Cockpit {
 	}
 
 	/// <summary>
-	/// <c>CockpitView_PollViewDevice</c>(cockpit, <paramref name="block"/>), once a tick from <c>Sim_PollPlayerInput</c>:
+	/// <c>CockpitView_PollViewDevice</c>, once a tick from <c>Sim_PollPlayerInput</c>:
 	/// the input block's buttons 4 to 7 (<c>+0x19</c>–<c>+0x1c</c>) queue view commands 1, 0, 4 and 5; the press of the
 	/// mouse's byte <c>+0xb</c>, latched, in view 1 sends <c>Tab</c> to the Heads-Down Display's key slot
 	/// (<see cref="Es1HddDisplay.KeyDispatch"/>). It returns 1,
 	/// which its caller discards.
-	///
 	/// <para>Retail's two stick models that make buttons 4–7 make them from a hat: option 3's from port axis 3 and
 	/// option 5's from buttons 0–3 held together (docs/es1/simulation/joystick.md#hats-and-throttles). A modern
 	/// controller's own hat is not read (docs/herculan/plan-es1-first-mission.md, "What the slice leaves out"), so on one
 	/// these buttons come only from those two models: option 5's from its buttons, and option 3's from whatever the
 	/// throttle role puts on axis 3.</para>
 	/// </summary>
+	/// <param name="block">The input block.</param>
 	public void PollViewDevice(Es1PlayerInputBlock block) {
 		if (StripsBuilt) {
 			PickEdgeCursor(block.PointerX, block.PointerY);
@@ -803,25 +803,25 @@ public sealed class Es1Cockpit {
 	}
 
 	/// <summary>
-	/// <c>Cockpit_LoadPanel</c> (<c>0002c9d8</c>) on <paramref name="files"/>' <c>.GAU</c> layout, as far as this engine
-	/// builds it: over the record's first 16 bytes the canvas context's rect (<c>Cockpit_CreateCanvasContext</c>) and the
-	/// root widget (<c>CTLWindow_Ctor</c>), made the root the mouse's events go to (<c>Widget_ClearPressed</c>); the
+	/// <c>Cockpit_LoadPanel</c> (<c>0002c9d8</c>) on the files' <c>.GAU</c> layout, as far as this engine builds it:
+	/// over the record's first 16 bytes the canvas context's rect (<c>Cockpit_CreateCanvasContext</c>) and the root
+	/// widget (<c>CTLWindow_Ctor</c>), made the root the mouse's events go to (<c>Widget_ClearPressed</c>); the
 	/// <c>.TTM</c> manager, <c>Ttm_ManagerCtor</c>(0, 0, the installed render context, 10), its prefix <c>ttm\</c> and
 	/// <c>Ttm_AllocHandles</c> with a timer count of 2, every second interrupt of the PC timer
 	/// (docs/es1/simulation/timer.md#the-rate); the pilot channel <c>+0x203</c> on the record + 1668, whose build loads
-	/// <c>str\system.str</c>, and the ticker <c>+0x207</c> on the record + 1684; then, of the instruments
-	/// in retail's order, the console buttons <c>+0x1dd</c> on the block at 452, the energy meter <c>+0x1e1</c> on the
-	/// block at 548, the shield display <c>+0x1e5</c> on the block at 616, the MFD <c>+0x1e9</c> on the block at 728,
-	/// put on its STATUS screen (<see cref="Es1MfdDisplay.SetMode"/> with 0), or on an expansion install on its scanner
-	/// (docs/es1/simulation/cockpit-panel.md#the-expansions-instruments), the throttle gauge <c>+0x1ed</c> on the
-	/// block at 1000, the gunsight <c>+0x1f1</c> on the block at 1104, the Heads-Down Display <c>+0x1f5</c> on the block
-	/// at 1212 and the clock <c>+0x1f9</c> on the block at 1604, which opens the HERC's script; and last
+	/// <c>str\system.str</c>, and the ticker <c>+0x207</c> on the record + 1684; then, of the instruments in retail's
+	/// order, the console buttons <c>+0x1dd</c> on the block at 452, the energy meter <c>+0x1e1</c> on the block at
+	/// 548, the shield display <c>+0x1e5</c> on the block at 616, the MFD <c>+0x1e9</c> on the block at 728, put on its
+	/// STATUS screen (<see cref="Es1MfdDisplay.SetMode"/> with 0), or on an expansion install on its scanner
+	/// (docs/es1/simulation/cockpit-panel.md#the-expansions-instruments), the throttle gauge <c>+0x1ed</c> on the block
+	/// at 1000, the gunsight <c>+0x1f1</c> on the block at 1104, the Heads-Down Display <c>+0x1f5</c> on the block at
+	/// 1212 and the clock <c>+0x1f9</c> on the block at 1604, which opens the HERC's script; and last
 	/// <c>Ttm_RunAll</c>. The console's buttons, the shield display's two buttons, the MFD's 13 buttons and its click
-	/// surface, the throttle's slider, the gunsight and the Heads-Down Display's 15 buttons register their gadgets on the
-	/// root in that order, all before the
-	/// weapon rows <c>Sim_StartMission</c> builds and the strips the first frame builds, so each wins where a later one
-	/// overlaps it.
+	/// surface, the throttle's slider, the gunsight and the Heads-Down Display's 15 buttons register their gadgets on
+	/// the root in that order, all before the weapon rows <c>Sim_StartMission</c> builds and the strips the first frame
+	/// builds, so each wins where a later one overlaps it.
 	/// </summary>
+	/// <param name="files">The cockpit view's files.</param>
 	[MemberNotNull(nameof(Root), nameof(PilotChannel), nameof(Ticker), nameof(ConsoleButtons), nameof(EnergyMeter), nameof(Shields), nameof(Mfd),
 		nameof(Throttle), nameof(Gunsight), nameof(Hdd), nameof(Clock), nameof(Scripts))]
 	private void LoadPanel(Es1CockpitViews files) {
@@ -915,8 +915,9 @@ public sealed class Es1Cockpit {
 	/// <summary>
 	/// <c>F11</c>'s case: <c>ObjectivesPanel_Ctor</c>(0, 0, 1), run through its slot <c>+0xc</c>, whose answer the case
 	/// does not read, then destroyed with <c>Alert_Dtor</c>(panel, 3)
-	/// (docs/es1/simulation/cockpit-panel.md#keys-and-the-view-device). With no <paramref name="panels"/> nothing is raised.
+	/// (docs/es1/simulation/cockpit-panel.md#keys-and-the-view-device).
 	/// </summary>
+	/// <param name="panels">The in-mission panels' shared state; with none nothing is raised.</param>
 	private static IEnumerable<Es1Wait> RunObjectivesPanel(Es1AlertGlobals? panels) {
 		if (panels == null) {
 			yield break;
@@ -930,7 +931,8 @@ public sealed class Es1Cockpit {
 		panel.Destroy();
 	}
 
-	/// <summary><c>CockpitViewManager_QueueViewCommand</c> with <paramref name="command"/>, or nothing for −1.</summary>
+	/// <summary><c>CockpitViewManager_QueueViewCommand</c>.</summary>
+	/// <param name="command">The view command, or −1 for nothing.</param>
 	private void Queue(int command) {
 		if (command != -1) {
 			_views.QueueViewCommand(command);
@@ -966,11 +968,12 @@ public sealed class Es1Cockpit {
 	}
 
 	/// <summary>
-	/// The number keys' case for row <paramref name="row"/>, outside view 1: the pod row's
-	/// (<see cref="PodRowIndex"/>) switch flipped in a copy of its block (<see cref="Es1PodGauge.GetStateBlock"/>) handed
-	/// back to <see cref="Es1PodGauge.SetStateBlock"/>; another row's gauge, when set, armed through
+	/// The number keys' case for a row, outside view 1: the pod row's (<see cref="PodRowIndex"/>) switch flipped in a
+	/// copy of its block (<see cref="Es1PodGauge.GetStateBlock"/>) handed back to
+	/// <see cref="Es1PodGauge.SetStateBlock"/>; another row's gauge, when set, armed through
 	/// <see cref="ArmWeaponByGauge"/>.
 	/// </summary>
+	/// <param name="row">The weapon row.</param>
 	private void SelectRow(short row) {
 		if (PodRowIndex == row) {
 			if (PodRow != null) {
@@ -987,10 +990,10 @@ public sealed class Es1Cockpit {
 	}
 
 	/// <summary>
-	/// <c>CockpitView_ArmWeaponByGauge</c> (<c>0002d098</c>)(cockpit, <paramref name="gauge"/>):
-	/// <see cref="Es1WeaponMounts.SelectByGauge"/> on the machine's weapon manager; when that arms a mount,
-	/// <see cref="Sound.Es1Sound.ActivateRow"/> played and true.
+	/// <c>CockpitView_ArmWeaponByGauge</c> (<c>0002d098</c>): <see cref="Es1WeaponMounts.SelectByGauge"/> on the
+	/// machine's weapon manager; when that arms a mount, <see cref="Sound.Es1Sound.ActivateRow"/> played and true.
 	/// </summary>
+	/// <param name="gauge">The row's gauge.</param>
 	public bool ArmWeaponByGauge(Es1WeaponGauge gauge) {
 		if (Machine?.Mounts?.SelectByGauge(gauge) != true) {
 			return false;
@@ -1001,12 +1004,15 @@ public sealed class Es1Cockpit {
 	}
 
 	/// <summary>
-	/// <c>CockpitView_CreateEnergyWeaponGauge</c> (<c>0002cbbc</c>)(cockpit, <paramref name="mount"/>,
-	/// <paramref name="name"/>, <paramref name="row"/>) (docs/es1/simulation/cockpit-panel.md#the-weapon-rows): the row's
-	/// rect, the <c>.GAU</c>'s rect at 20 + 16 × row, copied into the energy block at 244, the gauge built on that block
-	/// and registered (<see cref="RegisterWeaponGauge"/>). A row outside the nine, whose rect retail reads from the bytes
-	/// before or after the rects, builds nothing, an engine guard; no retail <c>.GL</c> holds one.
+	/// <c>CockpitView_CreateEnergyWeaponGauge</c> (<c>0002cbbc</c>)
+	/// (docs/es1/simulation/cockpit-panel.md#the-weapon-rows): the row's rect, the <c>.GAU</c>'s rect at 20 + 16 × row,
+	/// copied into the energy block at 244, the gauge built on that block and registered
+	/// (<see cref="RegisterWeaponGauge"/>). A row outside the nine, whose rect retail reads from the bytes before or
+	/// after the rects, builds nothing, an engine guard; no retail <c>.GL</c> holds one.
 	/// </summary>
+	/// <param name="mount">The weapon mount.</param>
+	/// <param name="name">The gauge's name.</param>
+	/// <param name="row">The weapon row.</param>
 	public Es1EnergyWeaponGauge? CreateEnergyWeaponGauge(Es1WeaponMount mount, string? name, short row) {
 		if (RowRect(row) is not { } rect) {
 			return null;
@@ -1036,11 +1042,13 @@ public sealed class Es1Cockpit {
 	}
 
 	/// <summary>
-	/// <c>CockpitView_CreatePodGauge</c> (<c>0002cc74</c>)(cockpit, <paramref name="mount"/>, <paramref name="row"/>): the
-	/// row's rect copied into the pod block at 340, the gauge built on it, kept at <c>+0x1d8</c> and its row at
-	/// <c>+0x23b</c>. Retail also adds 1 to the widget list's count without storing the gauge in the list, which this
-	/// engine does not keep. A row outside the nine builds nothing, as for <see cref="CreateEnergyWeaponGauge"/>.
+	/// <c>CockpitView_CreatePodGauge</c> (<c>0002cc74</c>): the row's rect copied into the pod block at 340, the gauge
+	/// built on it, kept at <c>+0x1d8</c> and its row at <c>+0x23b</c>. Retail also adds 1 to the widget list's count
+	/// without storing the gauge in the list, which this engine does not keep. A row outside the nine builds nothing,
+	/// as for <see cref="CreateEnergyWeaponGauge"/>.
 	/// </summary>
+	/// <param name="mount">The weapon mount.</param>
+	/// <param name="row">The weapon row.</param>
 	public Es1PodGauge? CreatePodGauge(Es1WeaponMount mount, short row) {
 		if (RowRect(row) is not { } rect) {
 			return null;
@@ -1055,18 +1063,21 @@ public sealed class Es1Cockpit {
 	}
 
 	/// <summary>
-	/// <c>CockpitView_RegisterWeaponGauge</c> (<c>0002cb54</c>)(cockpit, <paramref name="row"/>, <paramref name="gauge"/>):
-	/// the gauge kept as <see cref="FirstWeaponRow"/> while that is empty and in its row's slot, and the count raised.
-	/// Retail also appends it to the widget list, which this engine does not keep, and takes the first empty slot for a
-	/// row of −1, which the factories' guard leaves no caller of.
+	/// <c>CockpitView_RegisterWeaponGauge</c> (<c>0002cb54</c>): the gauge kept as <see cref="FirstWeaponRow"/> while
+	/// that is empty and in its row's slot, and the count raised. Retail also appends it to the widget list, which this
+	/// engine does not keep, and takes the first empty slot for a row of −1, which the factories' guard leaves no
+	/// caller of.
 	/// </summary>
+	/// <param name="row">The weapon row.</param>
+	/// <param name="gauge">The row's gauge.</param>
 	private void RegisterWeaponGauge(short row, Es1WeaponRowGauge gauge) {
 		FirstWeaponRow ??= gauge;
 		_weaponRows[row] = gauge;
 		WeaponRowCount++;
 	}
 
-	/// <summary>The <c>.GAU</c>'s weapon-row rect <paramref name="row"/>, or null for a row outside the nine.</summary>
+	/// <summary>The <c>.GAU</c>'s weapon-row rect, or null for a row outside the nine.</summary>
+	/// <param name="row">The weapon row.</param>
 	private Es1Rect? RowRect(short row) =>
 		row >= 0 && row < Es1GauFile.WeaponRowSlots ? Es1Rect.From(_views.Files.Layout.WeaponRows[row]) : null;
 }

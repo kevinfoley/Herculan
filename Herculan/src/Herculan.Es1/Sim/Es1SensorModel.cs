@@ -26,12 +26,20 @@ public sealed class Es1SensorTables {
 	public short DecayCountdown;
 
 	/// <summary>
-	/// A row of <paramref name="table"/>. Retail does not bound the slot, so a slot past the 80 rows reads the next
-	/// table's bytes; here it reads 0, an engine guard.
+	/// A table's row. Retail does not bound the slot, so a slot past the 80 rows reads the next table's bytes; here it
+	/// reads 0, an engine guard.
 	/// </summary>
+	/// <param name="table">The contact table.</param>
+	/// <param name="slot">The row.</param>
 	public static bool Get(byte[] table, short slot) => slot >= 0 && slot < Rows && table[slot] != 0;
 
-	/// <summary>A row of <paramref name="table"/> set or cleared; past the 80 rows, where retail writes the next table's bytes, nothing, an engine guard.</summary>
+	/// <summary>
+	/// A table's row set or cleared; past the 80 rows, where retail writes the next table's bytes, nothing, an engine
+	/// guard.
+	/// </summary>
+	/// <param name="table">The contact table.</param>
+	/// <param name="slot">The row.</param>
+	/// <param name="value">Whether the row is set.</param>
 	public static void Set(byte[] table, short slot, bool value) {
 		if (slot >= 0 && slot < Rows) {
 			table[slot] = value ? (byte)1 : (byte)0;
@@ -313,10 +321,12 @@ public static class Es1SensorModel {
 	}
 
 	/// <summary>
-	/// <c>SimObject_BearingInSensorArc</c> (<c>0000d738</c>): whether <paramref name="bearing"/> lies within
-	/// ±<see cref="SensorArcHalfWidth"/> of <paramref name="heading"/>, the two sign-extended to 32 bits, so the sum does
-	/// not wrap (docs/es1/simulation/sim-object-base.md#the-sensor-arc).
+	/// <c>SimObject_BearingInSensorArc</c> (<c>0000d738</c>): whether the bearing lies within
+	/// ±<see cref="SensorArcHalfWidth"/> of the heading, the two sign-extended to 32 bits, so the sum does not wrap
+	/// (docs/es1/simulation/sim-object-base.md#the-sensor-arc).
 	/// </summary>
+	/// <param name="heading">The heading.</param>
+	/// <param name="bearing">The bearing tested.</param>
 	public static bool BearingInSensorArc(short heading, short bearing) =>
 		(uint)(bearing - heading + SensorArcHalfWidth) < SensorArcHalfWidth * 2;
 

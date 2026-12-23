@@ -122,15 +122,18 @@ public sealed class Es1CareerMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// PROCEED (<c>0002aa54</c>) (docs/es1/shell/career.md#proceed): when the list's line differs from
-	/// <paramref name="current"/>, the log's current entry as the handler began, or no career is loaded, the line made the
-	/// current entry and loaded (<see cref="LoadSelected"/>); then <see cref="Es1CareerRoster.PeekNextCampaign"/>'s low byte
-	/// <c>0xff</c> or <c>0x63</c>, the career lost or won, ends the case with the target 1260 and
-	/// <see cref="Es1ShellScreens.ReturnScreen"/> 1000; otherwise the target is the record's word <c>+4</c>, the career's
-	/// mission is loaded unless that is 1710 or the player's pilot is lost, and <see cref="MarkLoaded"/>. Then, with the
-	/// player's pilot lost, the target 1250 and the return screen 1200; otherwise the target the record's <c>+4</c>, 5555
-	/// for 1710 when the record's word <c>+0xa8</c> is not −1, and <c>anm\esiege3.anm</c> to play after the next screen.
+	/// PROCEED (<c>0002aa54</c>) (docs/es1/shell/career.md#proceed): when the list's line differs from the log's
+	/// current entry as the handler began, or no career is loaded, the line made the current entry and loaded
+	/// (<see cref="LoadSelected"/>); then <see cref="Es1CareerRoster.PeekNextCampaign"/>'s low byte <c>0xff</c> or
+	/// <c>0x63</c>, the career lost or won, ends the case with the target 1260 and
+	/// <see cref="Es1ShellScreens.ReturnScreen"/> 1000; otherwise the target is the record's word <c>+4</c>, the
+	/// career's mission is loaded unless that is 1710 or the player's pilot is lost, and <see cref="MarkLoaded"/>.
+	/// Then, with the player's pilot lost, the target 1250 and the return screen 1200; otherwise the target the
+	/// record's <c>+4</c>, 5555 for 1710 when the record's word <c>+0xa8</c> is not −1, and <c>anm\esiege3.anm</c> to
+	/// play after the next screen.
 	/// </summary>
+	/// <param name="message">The menu message, whose target the case sets.</param>
+	/// <param name="current">The log's current entry as the handler began.</param>
 	private void ProceedCase(ref Es1MenuMessage message, short current) {
 		var roster = Context.Mission.Roster;
 		var screens = Context.Screens;

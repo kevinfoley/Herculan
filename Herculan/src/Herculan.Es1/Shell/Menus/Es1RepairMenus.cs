@@ -186,10 +186,11 @@ public sealed class Es1RepairPrefsAlert : Es1Menu {
 	}
 
 	/// <summary>
-	/// The word <c>Menu_BuildFromDlg</c> gives tile <paramref name="id"/> (<c>0003ad45</c>, <c>0003ad65</c>,
-	/// <c>0003ad87</c>, for 1914 to 1916): 1 when <paramref name="mode"/>, <c>Career_AutoRepairMode</c> (<c>0007fcf8</c>),
-	/// is the tile's mode, and 0 otherwise.
+	/// The word <c>Menu_BuildFromDlg</c> gives a tile (<c>0003ad45</c>, <c>0003ad65</c>, <c>0003ad87</c>, for 1914 to
+	/// 1916): 1 when <c>Career_AutoRepairMode</c> (<c>0007fcf8</c>), is the tile's mode, and 0 otherwise.
 	/// </summary>
+	/// <param name="id">The tile's id.</param>
+	/// <param name="mode"><c>Career_AutoRepairMode</c>.</param>
 	public static short TileWord(short id, short mode) => mode == id - FirstTile ? (short)1 : (short)0;
 
 	/// <summary>

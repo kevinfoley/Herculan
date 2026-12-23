@@ -35,12 +35,16 @@ public sealed class Es1MTWindow : Es1DUIWindow {
 	private readonly Es1MenuContext _context;
 
 	/// <summary>
-	/// <c>MTWindow_Ctor</c> (<c>00036874</c>)(window, <paramref name="id"/>, <paramref name="title"/>,
-	/// <paramref name="rect"/>): <c>DUIWindow_Ctor</c> over the rect; <c>res32\menu&lt;id&gt;.dba</c> loaded, id 9999's
-	/// number drawn with <c>Math_RandomBelow</c>(5) (<see cref="Es1ShellRandom.Below"/>); the title font; the label font,
-	/// <c>nm_green</c> for the windows 999, 1240 and 4444, <c>cstats_2</c> for 1610 and 1800, <c>active</c> for 1920 (the six
-	/// ids at <c>00081174</c>) and <c>gray</c> for any other; the title copied, empty for none; no labels and no hotspots.
+	/// <c>MTWindow_Ctor</c> (<c>00036874</c>): <c>DUIWindow_Ctor</c> over the rect; <c>res32\menu&lt;id&gt;.dba</c>
+	/// loaded, id 9999's number drawn with <c>Math_RandomBelow</c>(5) (<see cref="Es1ShellRandom.Below"/>); the title
+	/// font; the label font, <c>nm_green</c> for the windows 999, 1240 and 4444, <c>cstats_2</c> for 1610 and 1800,
+	/// <c>active</c> for 1920 (the six ids at <c>00081174</c>) and <c>gray</c> for any other; the title copied, empty
+	/// for none; no labels and no hotspots.
 	/// </summary>
+	/// <param name="context">The menus' shared context.</param>
+	/// <param name="id">The window's id.</param>
+	/// <param name="title">The title, or null for none.</param>
+	/// <param name="rect">The window's rectangle.</param>
 	public Es1MTWindow(Es1MenuContext context, short id, string? title, Es1Rect rect) : base(context.Display, rect) {
 		_context = context;
 		Id = id;
@@ -82,10 +86,14 @@ public sealed class Es1MTWindow : Es1DUIWindow {
 	public List<Es1MenuLabel> Labels { get; } = [];
 
 	/// <summary>
-	/// Slot <c>+4</c>, <c>MTWindow_AddLabel</c> (<c>00036a93</c>)(window, <paramref name="mode"/>,
-	/// <paramref name="width"/>, <paramref name="x"/>, <paramref name="y"/>, size, <paramref name="text"/>): under six
-	/// labels, a copy of the text kept with the point, the width and the mode; the rest dropped.
+	/// Slot <c>+4</c>, <c>MTWindow_AddLabel</c> (<c>00036a93</c>): under six labels, a copy of the text kept with the
+	/// point, the width and the mode; the rest dropped.
 	/// </summary>
+	/// <param name="mode">The label's mode.</param>
+	/// <param name="width">The label's width.</param>
+	/// <param name="x">The point's x.</param>
+	/// <param name="y">The point's y.</param>
+	/// <param name="text">The label's text.</param>
 	public override void AddLabel(int mode, int width, int x, int y, string text) {
 		if (Labels.Count < MaxLabels) {
 			Labels.Add(new Es1MenuLabel(text, x, y, (short)width, mode));

@@ -95,7 +95,7 @@ public static class Es1BaseTower {
 	}
 
 	/// <summary>
-	/// <see cref="ArmedThinkTick"/> with a target <paramref name="target"/> at range <paramref name="range"/>:
+	/// <see cref="ArmedThinkTick"/> with a target:
 	/// <list type="number">
 	/// <item>the aim point, the target's position plus its slot <c>+0x34</c>'s offset (<see cref="IEs1SimObject.AimOffset"/>);
 	/// inside <see cref="FireRange"/>, with record <see cref="GunRecord"/>'s speed <i>v</i> positive and the target's speed
@@ -111,6 +111,10 @@ public static class Es1BaseTower {
 	/// Both countdowns run only on ticks with a target. Retail reads record 2 unchecked; an install short of it takes no
 	/// lead here, an engine guard.
 	/// </summary>
+	/// <param name="tower">The tower.</param>
+	/// <param name="target">Its target.</param>
+	/// <param name="range">The range to the target.</param>
+	/// <param name="globals">The simulation's globals.</param>
 	private static void Engage(Es1Base tower, IEs1SimObject target, int range, Es1SimGlobals globals) {
 		var point = target.Position + target.AimOffset;
 		if (range < FireRange) {

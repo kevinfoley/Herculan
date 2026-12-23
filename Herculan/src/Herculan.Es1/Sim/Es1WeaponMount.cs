@@ -232,19 +232,22 @@ public sealed class Es1WeaponMount {
 
 	/// <summary>
 	/// <c>WeaponMount_Destroy</c> (<c>0000b968</c>)(mount, <paramref name="throwGun"/>, <paramref name="machine"/>)
-	/// (docs/es1/simulation/weapon-mount-classes.md#losing-a-mount): for a mount not yet destroyed, the model cleared, so
-	/// the hardpoint draws nothing, and <see cref="Destroyed"/> set; the mount point, <see cref="MountPointOffset"/>
-	/// through the hardpoint bone's posed node and the machine's frame. With <paramref name="throwGun"/> on a visible
-	/// hardpoint the gun is thrown (docs/es1/simulation/destruction-effects.md#where-pieces-are-thrown): a debris piece
-	/// at the mount point on root <see cref="ThrownGunRootTail"/> of <see cref="Effects.Es1DebrisPool.GunShapes"/>, given
-	/// <see cref="Es1SimGlobals.MountDetailBias"/>, launched (<see cref="Effects.Es1Debris.Launch"/>) with the third angle of
-	/// <c>Math_EulerToward</c> from the machine's aim node (slot <c>+0x28</c>'s translation through its frame) to the mount
-	/// point as its heading and the hardpoint's <see cref="GunLayout.HardpointEntry.DebrisPitch"/> as its pitch, then
-	/// turned to the angles of the node and frame's rotation. With the debris pool full the base game writes through the
-	/// null piece, an engine guard here, and the expansion's (<c>ES1XDBSIM 0000d11c</c>) throws no gun, as here. A bone or
-	/// aim node the shape lacks, which retail reads through a null, is the identity here, as is a root past the shapes a
-	/// piece with no shape.
+	/// (docs/es1/simulation/weapon-mount-classes.md#losing-a-mount): for a mount not yet destroyed, the model cleared,
+	/// so the hardpoint draws nothing, and <see cref="Destroyed"/> set; the mount point, <see cref="MountPointOffset"/>
+	/// through the hardpoint bone's posed node and the machine's frame. When the gun is thrown, on a visible hardpoint
+	/// the gun is thrown (docs/es1/simulation/destruction-effects.md#where-pieces-are-thrown): a debris piece at the
+	/// mount point on root <see cref="ThrownGunRootTail"/> of <see cref="Effects.Es1DebrisPool.GunShapes"/>, given
+	/// <see cref="Es1SimGlobals.MountDetailBias"/>, launched (<see cref="Effects.Es1Debris.Launch"/>) with the third
+	/// angle of <c>Math_EulerToward</c> from the machine's aim node (slot <c>+0x28</c>'s translation through its frame)
+	/// to the mount point as its heading and the hardpoint's <see cref="GunLayout.HardpointEntry.DebrisPitch"/> as its
+	/// pitch, then turned to the angles of the node and frame's rotation. With the debris pool full the base game
+	/// writes through the null piece, an engine guard here, and the expansion's (<c>ES1XDBSIM 0000d11c</c>) throws no
+	/// gun, as here. A bone or aim node the shape lacks, which retail reads through a null, is the identity here, as is
+	/// a root past the shapes a piece with no shape.
 	/// </summary>
+	/// <param name="throwGun">Whether the gun is thrown.</param>
+	/// <param name="machine">The machine that carries the mount.</param>
+	/// <param name="globals">The simulation's globals.</param>
 	public void Destroy(bool throwGun, Es1Mech machine, Es1SimGlobals globals) {
 		if (Destroyed) {
 			return;
@@ -301,7 +304,8 @@ public sealed class Es1WeaponMount {
 	/// <summary><c>+0x77</c>, the mount's cockpit row, which its gauge factory builds; null before <see cref="CreateGauge"/>.</summary>
 	public Es1WeaponGauge? Gauge { get; private set; }
 
-	/// <summary>The cell frame of the model's sequence <paramref name="sequence"/>; 0 past the frames.</summary>
+	/// <summary>The cell frame of the model's at an index; 0 past the frames.</summary>
+	/// <param name="sequence">The model's cell sequence.</param>
 	public short CellFrame(int sequence) => sequence >= 0 && sequence < CellFrames.Length ? CellFrames[sequence] : (short)0;
 
 	/// <summary>
@@ -322,19 +326,21 @@ public sealed class Es1WeaponMount {
 
 	/// <summary>
 	/// Slot <c>+0x5c</c>, the gauge match: <c>WeaponMount_EnergyMatchGauge</c> (<c>0000a4f8</c>) and
-	/// <c>WeaponMount_AmmoMatchGauge</c> (<c>0000a514</c>) answer whether <paramref name="gauge"/> is the mount's row;
-	/// the ECM's, <c>WeaponMount_MatchGaugeNever</c> (<c>0000a4f0</c>), never.
+	/// <c>WeaponMount_AmmoMatchGauge</c> (<c>0000a514</c>) answer whether the gauge is the mount's row; the ECM's,
+	/// <c>WeaponMount_MatchGaugeNever</c> (<c>0000a4f0</c>), never.
 	/// </summary>
+	/// <param name="gauge">The gauge.</param>
 	public bool MatchesGauge(Es1WeaponGauge gauge) => Kind != Es1MountKind.Ecm && ReferenceEquals(gauge, Gauge);
 
 	/// <summary>
-	/// Slot <c>+0x64</c>, the ammunition subtype (docs/es1/simulation/weapon-mount-classes.md#the-slots): an ammunition or
-	/// grenade mount's <c>WeaponMount_GetAmmoType</c> (<c>0000ac70</c>), for a rocket record (its type 0) the record's
-	/// subtype with the rounds <see cref="ChargeTarget"/> in <paramref name="rounds"/>; any other mount's, and an
+	/// Slot <c>+0x64</c>, the ammunition subtype (docs/es1/simulation/weapon-mount-classes.md#the-slots): an ammunition
+	/// or grenade mount's <c>WeaponMount_GetAmmoType</c> (<c>0000ac70</c>), for a rocket record (its type 0) the
+	/// record's subtype with the rounds <see cref="ChargeTarget"/> as the round count; any other mount's, and an
 	/// ammunition mount's without a rocket record, <c>WeaponMount_GetEnergyAmmoType</c> (<c>0000ac54</c>),
 	/// <see cref="NotALauncher"/> with 0. A mount with no record, where retail reads one through its pointer, takes the
 	/// second, an engine guard.
 	/// </summary>
+	/// <param name="rounds">The rounds.</param>
 	public short AmmunitionSubtype(out short rounds) {
 		if (Kind is Es1MountKind.Ammunition or Es1MountKind.Grenade && Projectile is { Type.Val: 0 } rocket) {
 			rounds = ChargeTarget;
@@ -391,11 +397,12 @@ public sealed class Es1WeaponMount {
 	public const short PowerStep = 0x50;
 
 	/// <summary>
-	/// Slot <c>+0x3c</c>, the power level: an energy or ELF mount's <c>WeaponMount_AdjustPowerLevel</c> (<c>0000b820</c>),
-	/// the charge target moved by <see cref="PowerStep"/>, up when <paramref name="up"/> is set and down when not, held
-	/// to 0..<see cref="FullCharge"/>, and the power hand-off and its twin set, so the gauge push sends it out to the
+	/// Slot <c>+0x3c</c>, the power level: an energy or ELF mount's <c>WeaponMount_AdjustPowerLevel</c>
+	/// (<c>0000b820</c>), the charge target moved by <see cref="PowerStep"/>, up or down, held to
+	/// 0..<see cref="FullCharge"/>, and the power hand-off and its twin set, so the gauge push sends it out to the
 	/// charge bar; every other class's <c>WeaponMount_AdjustPowerLevelNoOp</c> (<c>0000c6ed</c>).
 	/// </summary>
+	/// <param name="up">Whether the target moves up.</param>
 	public void AdjustPowerLevel(bool up) {
 		if (Kind is not (Es1MountKind.Energy or Es1MountKind.Elf)) {
 			return;
@@ -407,9 +414,10 @@ public sealed class Es1WeaponMount {
 	}
 
 	/// <summary>
-	/// <c>WeaponMount_RangeAllows</c> (<c>0000ac14</c>)(mount, <paramref name="range"/>): the template's minimum range &lt;
-	/// <paramref name="range"/> &lt; its range, both bounds exclusive (docs/es1/simulation/weapon-mounts.md#readiness).
+	/// <c>WeaponMount_RangeAllows</c> (<c>0000ac14</c>): the template's minimum range &lt; <paramref name="range"/>
+	/// &lt; its range, both bounds exclusive (docs/es1/simulation/weapon-mounts.md#readiness).
 	/// </summary>
+	/// <param name="range">The range.</param>
 	public bool RangeAllows(int range) => Template.MinimumRange < range && range < Template.Range;
 
 	/// <summary>
@@ -518,10 +526,13 @@ public sealed class Es1WeaponMount {
 	}
 
 	/// <summary>
-	/// Slot <c>+0x2c</c>, fire (docs/es1/simulation/weapon-mount-classes.md#firing), with the free-shot flag
-	/// <paramref name="freeShot"/>: the class's dispatch, each opening with <see cref="PrepareShot"/>; the ECM's
-	/// <c>EcmMount_FireNoOp</c> (<c>0000af3c</c>) does nothing.
+	/// Slot <c>+0x2c</c>, fire (docs/es1/simulation/weapon-mount-classes.md#firing), with the free-shot flag: the
+	/// class's dispatch, each opening with <see cref="PrepareShot"/>; the ECM's <c>EcmMount_FireNoOp</c>
+	/// (<c>0000af3c</c>) does nothing.
 	/// </summary>
+	/// <param name="freeShot">The free-shot flag.</param>
+	/// <param name="machine">The machine that fires.</param>
+	/// <param name="globals">The simulation's globals.</param>
 	public void Fire(bool freeShot, Es1Mech machine, Es1SimGlobals globals) {
 		switch (Kind) {
 			case Es1MountKind.Energy:
@@ -598,6 +609,10 @@ public sealed class Es1WeaponMount {
 	}
 
 	/// <summary>A barrel's world point: the triple (<paramref name="x"/>, <paramref name="y"/>, <paramref name="z"/>) plus <see cref="MountPointOffset"/>, as 16-bit sums, through the shot transform.</summary>
+	/// <param name="shot">The shot.</param>
+	/// <param name="x">The muzzle point's x.</param>
+	/// <param name="y">The muzzle point's y.</param>
+	/// <param name="z">The muzzle point's z.</param>
 	private Vec3i BarrelMuzzle(Es1MountShot shot, short x, short y, short z) {
 		var mountPoint = MountPointOffset;
 		return shot.Transform.TransformPoint((short)(x + mountPoint.X), (short)(y + mountPoint.Y), (short)(z + mountPoint.Z));

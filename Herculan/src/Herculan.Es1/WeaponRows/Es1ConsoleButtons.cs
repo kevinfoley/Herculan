@@ -37,12 +37,15 @@ public sealed class Es1ConsoleButtons {
 	private readonly Es1ConsoleButton[] _buttons = new Es1ConsoleButton[ButtonCount];
 
 	/// <summary>
-	/// <c>ConsoleButtons_Ctor</c>(0, <paramref name="cockpit"/>, <paramref name="block"/>): <c>PanelGauge_Ctor</c>'s rect,
-	/// the block's first 16 bytes; with (<i>x</i>, <i>y</i>) its first two <c>int32</c>, each button <i>i</i> on the
-	/// block's rect at <c>+0x10</c> + 16<i>i</i> moved by them, registered on the cockpit's root and given its index and a
-	/// caption label in <c>cpgreen</c> centered over the rect; the tracking latch cleared. The chain and the link request
-	/// are not written: 0 from the zero-filled heap.
+	/// <c>ConsoleButtons_Ctor</c>: <c>PanelGauge_Ctor</c>'s rect, the block's first 16 bytes; with (<i>x</i>, <i>y</i>)
+	/// its first two <c>int32</c>, each button <i>i</i> on the block's rect at <c>+0x10</c> + 16<i>i</i> moved by them,
+	/// registered on the cockpit's root and given its index and a caption label in <c>cpgreen</c> centered over the
+	/// rect; the tracking latch cleared. The chain and the link request are not written: 0 from the zero-filled heap.
 	/// </summary>
+	/// <param name="cockpit">The cockpit.</param>
+	/// <param name="block">The console buttons' layout block.</param>
+	/// <param name="fonts"><c>ColorSchemePanels</c>.</param>
+	/// <param name="pushButtons"><c>CockpitPButtonsBank</c>.</param>
 	/// <param name="strings"><c>STRINGS0.STR</c>, whose group 4 the captions are; none when null.</param>
 	internal Es1ConsoleButtons(Es1Cockpit cockpit, Es1GauConsoleButtonsBlock block, IReadOnlyList<HudFont?> fonts,
 			IReadOnlyList<DynamixBitmap>? pushButtons, StringFile? strings) {
@@ -75,9 +78,10 @@ public sealed class Es1ConsoleButtons {
 	public bool LinkRequest { get; private set; }
 
 	/// <summary>
-	/// <c>ConsoleButtons_SetChainNumber</c> (<c>00037ce4</c>)(console, <paramref name="chain"/>): the chain stored; for 0, 1
-	/// or 2 that chain's button lit and the other two put out, each invalidated only when its lamp changes.
+	/// <c>ConsoleButtons_SetChainNumber</c> (<c>00037ce4</c>): the chain stored; for 0, 1 or 2 that chain's button lit
+	/// and the other two put out, each invalidated only when its lamp changes.
 	/// </summary>
+	/// <param name="chain">The chain number.</param>
 	public void SetChainNumber(short chain) {
 		Chain = chain;
 		if (chain is < 0 or > 2) {
@@ -96,17 +100,19 @@ public sealed class Es1ConsoleButtons {
 	/// <summary><c>ConsoleButtons_ToggleAutoTrack</c> (<c>00037df8</c>): the tracking latch flipped, nothing else.</summary>
 	public void ToggleAutoTrack() => Tracking = !Tracking;
 
-	/// <summary><c>ConsoleButtons_SetLinkLatch</c> (<c>00037e0c</c>)(console, <paramref name="value"/>): the link request stored.</summary>
+	/// <summary><c>ConsoleButtons_SetLinkLatch</c> (<c>00037e0c</c>): the link request stored.</summary>
+	/// <param name="value">The link request.</param>
 	public void SetLinkLatch(bool value) => LinkRequest = value;
 
 	/// <summary><c>ConsoleButtons_GetStateBlock</c> (<c>00037ed4</c>): the chain, the tracking latch and the link request.</summary>
 	public Es1ConsoleState GetStateBlock() => new(Chain, Tracking, LinkRequest);
 
 	/// <summary>
-	/// <c>ConsoleButtons_SetStateBlock</c> (<c>00037e78</c>)(console, <paramref name="block"/>): a chain other than the
-	/// console's stored and handed to <see cref="SetChainNumber"/>; a tracking byte other than the latch flips it; a link
-	/// byte other than the request stored.
+	/// <c>ConsoleButtons_SetStateBlock</c> (<c>00037e78</c>): a chain other than the console's stored and handed to
+	/// <see cref="SetChainNumber"/>; a tracking byte other than the latch flips it; a link byte other than the request
+	/// stored.
 	/// </summary>
+	/// <param name="block">The console's state block.</param>
 	public void SetStateBlock(Es1ConsoleState block) {
 		if (block.Chain != Chain) {
 			Chain = block.Chain;
@@ -123,10 +129,11 @@ public sealed class Es1ConsoleButtons {
 	}
 
 	/// <summary>
-	/// Slot <c>+4</c>, <c>ConsoleButtons_OnChildClick</c> (<c>00037f00</c>)(console, flags, <paramref name="button"/>):
-	/// for a chain button, the other two chains' lamps put out, each that was lit invalidated, and its index the chain;
-	/// for <c>LINK</c>, the link request set; for <c>TRACK</c>, <see cref="ToggleAutoTrack"/>.
+	/// Slot <c>+4</c>, <c>ConsoleButtons_OnChildClick</c> (<c>00037f00</c>): for a chain button, the other two chains'
+	/// lamps put out, each that was lit invalidated, and its index the chain; for <c>LINK</c>, the link request set;
+	/// for <c>TRACK</c>, <see cref="ToggleAutoTrack"/>.
 	/// </summary>
+	/// <param name="button">The button clicked.</param>
 	public void OnChildClick(Es1ConsoleButton button) {
 		switch (button.Index) {
 			case <= 2:
@@ -163,12 +170,13 @@ public sealed class Es1ConsoleButtons {
 	}
 
 	/// <summary>
-	/// Slot <c>+0x10</c>, <c>ConsoleButtons_HandleCommand</c> (<c>00038034</c>)(console, <paramref name="code"/>), the
-	/// cockpit's key chain reaching it: <c>`</c> the next chain, 2 wrapping to 0, and <c>Alt</c>+<c>`</c> the previous, 0
-	/// wrapping to 2, through <see cref="SetChainNumber"/>; <c>Alt+T</c> presses <c>TRACK</c>, its click with the left
-	/// button unless its state is 2 or 3; <c>L</c> <c>WeaponMounts_ToggleLink</c> (<c>0000d41c</c>) on the manager of
+	/// Slot <c>+0x10</c>, <c>ConsoleButtons_HandleCommand</c> (<c>00038034</c>), the cockpit's key chain reaching it:
+	/// <c>`</c> the next chain, 2 wrapping to 0, and <c>Alt</c>+<c>`</c> the previous, 0 wrapping to 2, through
+	/// <see cref="SetChainNumber"/>; <c>Alt+T</c> presses <c>TRACK</c>, its click with the left button unless its state
+	/// is 2 or 3; <c>L</c> <c>WeaponMounts_ToggleLink</c> (<c>0000d41c</c>) on the manager of
 	/// <c>CockpitViewInstance</c>'s machine at once. Answers 1 for these codes and 0 for any other.
 	/// </summary>
+	/// <param name="code">The command code.</param>
 	public short HandleCommand(ushort code) {
 		switch (code) {
 			case NextChainKey:
@@ -211,10 +219,14 @@ public sealed class Es1ConsoleButton : Es1ButtonWidget {
 	private readonly IReadOnlyList<DynamixBitmap>? _pushButtons;
 
 	/// <summary>
-	/// <c>WeaponRangeSelectGadget_Ctor</c> (<c>00038ce4</c>)(0, <paramref name="console"/>, <paramref name="rect"/>) with
-	/// what <c>ConsoleButtons_Ctor</c> gives it after: the state 0, the lamp out, the caption's label in <c>cpgreen</c>
-	/// centered over the rect, and the index.
+	/// <c>WeaponRangeSelectGadget_Ctor</c> (<c>00038ce4</c>) with what <c>ConsoleButtons_Ctor</c> gives it after: the
+	/// state 0, the lamp out, the caption's label in <c>cpgreen</c> centered over the rect, and the index.
 	/// </summary>
+	/// <param name="console">The console buttons.</param>
+	/// <param name="index">The button's index.</param>
+	/// <param name="rect">The button's rect.</param>
+	/// <param name="fonts"><c>ColorSchemePanels</c>.</param>
+	/// <param name="pushButtons"><c>CockpitPButtonsBank</c>.</param>
 	/// <param name="caption"><c>STRINGS0.STR</c> group 4's entry <paramref name="index"/>.</param>
 	internal Es1ConsoleButton(Es1ConsoleButtons console, int index, Es1Rect rect, IReadOnlyList<HudFont?> fonts,
 			IReadOnlyList<DynamixBitmap>? pushButtons, string? caption) {
@@ -272,10 +284,11 @@ public sealed class Es1ConsoleButton : Es1ButtonWidget {
 	public override void Invalidate() => PaintCounter = 2;
 
 	/// <summary>
-	/// Slot <c>+0xc</c>, <c>WeaponRangeSelectGadget_OnClick</c> (<c>00038ec0</c>)(button, <paramref name="value"/>): with
-	/// bit 0 set (the left button), a chain button's lamp lit, the mixin's click sound, and the console's
+	/// Slot <c>+0xc</c>, <c>WeaponRangeSelectGadget_OnClick</c> (<c>00038ec0</c>): with bit 0 set (the left button), a
+	/// chain button's lamp lit, the mixin's click sound, and the console's
 	/// <see cref="Es1ConsoleButtons.OnChildClick"/>.
 	/// </summary>
+	/// <param name="value">The click's button bits.</param>
 	public override void OnClick(short value) {
 		if ((value & 1) == 0) {
 			return;

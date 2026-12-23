@@ -56,10 +56,12 @@ public interface IDiscInstaller {
 	/// </summary>
 	bool InstallsOver => false;
 
-	/// <summary>When <see cref="InstallsOver"/>: why <paramref name="destination"/> cannot be gone over, as a message, or null when it can.</summary>
+	/// <summary>When <see cref="InstallsOver"/>: why a destination cannot be gone over, as a message, or null when it can.</summary>
+	/// <param name="destination">The folder to be installed into.</param>
 	string? OverRefusal(string destination) => null;
 
-	/// <summary>Draws what the game makes of <paramref name="destination"/>, the field's text, under the field; nothing by default.</summary>
+	/// <summary>Draws what the game makes of the destination field's text, under the field; nothing by default.</summary>
+	/// <param name="destination">The field's text.</param>
 	void DrawDestination(string destination) {
 	}
 }

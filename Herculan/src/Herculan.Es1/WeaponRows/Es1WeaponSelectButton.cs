@@ -24,14 +24,17 @@ public class Es1WeaponSelectButton : Es1ButtonWidget {
 	private readonly IReadOnlyList<HudFont?> _fonts;
 
 	/// <summary>
-	/// <c>WeaponSelectGadget_Ctor</c> (<c>000380fc</c>)(0, <paramref name="row"/>, <paramref name="gauge"/>,
-	/// <paramref name="rect"/>): the state 0; the digit's label in <c>cpon</c> centered over {<i>x0</i>, <i>y0</i>,
-	/// <i>x0</i> + 9, <i>y1</i>}; the digit the row + <c>'1'</c>; and last the rect cut to {<i>x0</i>, <i>y0</i>,
-	/// <i>x0</i> + 8, <i>y0</i> + the rows of <c>pbuttons</c>' frame 0}. The expansion's (<c>ES1XDBSIM 0003bc64</c>)
-	/// takes both widths as 8 and the button's rows as 8, and places the button and its digit at the rect's <i>x1</i> end
-	/// when mirrored (docs/es1/simulation/cockpit-weapon-gauges.md#the-expansions-rows).
+	/// <c>WeaponSelectGadget_Ctor</c> (<c>000380fc</c>): the state 0; the digit's label in <c>cpon</c> centered over
+	/// {<i>x0</i>, <i>y0</i>, <i>x0</i> + 9, <i>y1</i>}; the digit the row + <c>'1'</c>; and last the rect cut to
+	/// {<i>x0</i>, <i>y0</i>, <i>x0</i> + 8, <i>y0</i> + the rows of <c>pbuttons</c>' frame 0}. The expansion's
+	/// (<c>ES1XDBSIM 0003bc64</c>) takes both widths as 8 and the button's rows as 8, and places the button and its
+	/// digit at the rect's <i>x1</i> end when mirrored
+	/// (docs/es1/simulation/cockpit-weapon-gauges.md#the-expansions-rows).
 	/// </summary>
+	/// <param name="gauge">The row's gauge.</param>
 	/// <param name="mirrored">The expansion's flag that the row is mirrored; false on a base install.</param>
+	/// <param name="row">The weapon row.</param>
+	/// <param name="rect">The button's rect.</param>
 	/// <param name="fonts"><c>ColorSchemePanels</c>.</param>
 	/// <param name="pushButtons"><c>CockpitPButtonsBank</c>, the frames of <c>dba\pbuttons</c>; none when null.</param>
 	internal Es1WeaponSelectButton(Es1WeaponGauge gauge, bool mirrored, short row, Es1Rect rect, IReadOnlyList<HudFont?> fonts,
@@ -76,10 +79,10 @@ public class Es1WeaponSelectButton : Es1ButtonWidget {
 	public override void Invalidate() => PaintCounter = 2;
 
 	/// <summary>
-	/// Slot <c>+0xc</c>, <c>WeaponSelectGadget_OnClick</c> (<c>00038304</c>)(gadget, <paramref name="value"/>): whatever
-	/// the mouse buttons, the gauge's <see cref="Es1WeaponGauge.OnChildClick"/>, then the button invalidated and the
-	/// mixin's click sound.
+	/// Slot <c>+0xc</c>, <c>WeaponSelectGadget_OnClick</c> (<c>00038304</c>): whatever the mouse buttons, the gauge's
+	/// <see cref="Es1WeaponGauge.OnChildClick"/>, then the button invalidated and the mixin's click sound.
 	/// </summary>
+	/// <param name="value">The click's button bits.</param>
 	public override void OnClick(short value) {
 		Gauge.OnChildClick(value, this);
 		Invalidate();
@@ -119,7 +122,8 @@ public class Es1WeaponSelectButton : Es1ButtonWidget {
 		DigitLabel.SetText(canvas, Digit);
 	}
 
-	/// <summary>Frame <paramref name="index"/> of <c>dba\pbuttons</c>; null when the bank or the frame is missing.</summary>
+	/// <summary>A frame of <c>dba\pbuttons</c>; null when the bank or the frame is missing.</summary>
+	/// <param name="index">The frame's index.</param>
 	protected DynamixBitmap? Frame(int index) =>
 		PushButtons != null && index >= 0 && index < PushButtons.Count ? PushButtons[index] : null;
 }
@@ -146,15 +150,20 @@ public sealed class Es1ChainedWeaponSelectButton : Es1WeaponSelectButton {
 	private readonly string? _offline;
 
 	/// <summary>
-	/// <c>ChainedWeaponSelectGadget_Ctor</c> (<c>00038338</c>)(0, <paramref name="row"/>, <paramref name="gauge"/>,
-	/// <paramref name="rect"/>): the plain button, then, with {<i>x0</i>, <i>y0</i>, <i>x1</i>, <i>y1</i>} the rect given,
-	/// the state box's top-left at the digit label's <i>x1</i> + 2 and <i>y0</i>; the name's label in <c>cpylw</c>
-	/// placed left-aligned one column in over {<i>x0</i> + 15, <i>y0</i>, <i>x1</i>, <i>y1</i>}; and the second rect
-	/// {<i>x0</i> + 11, <i>y0</i>, <i>x1</i>, <i>y1</i>}. The expansion's (<c>ES1XDBSIM 0003becc</c>), whose digit label
-	/// is a column narrower, has the three a column further left, and when mirrored sets the box left of the digit, its
-	/// <i>x1</i> 2 columns short of it, and the name left of the box (docs/es1/simulation/cockpit-weapon-gauges.md#the-expansions-rows).
+	/// <c>ChainedWeaponSelectGadget_Ctor</c> (<c>00038338</c>): the plain button, then, with {<i>x0</i>, <i>y0</i>,
+	/// <i>x1</i>, <i>y1</i>} the rect given, the state box's top-left at the digit label's <i>x1</i> + 2 and <i>y0</i>;
+	/// the name's label in <c>cpylw</c> placed left-aligned one column in over {<i>x0</i> + 15, <i>y0</i>, <i>x1</i>,
+	/// <i>y1</i>}; and the second rect {<i>x0</i> + 11, <i>y0</i>, <i>x1</i>, <i>y1</i>}. The expansion's
+	/// (<c>ES1XDBSIM 0003becc</c>), whose digit label is a column narrower, has the three a column further left, and
+	/// when mirrored sets the box left of the digit, its <i>x1</i> 2 columns short of it, and the name left of the box
+	/// (docs/es1/simulation/cockpit-weapon-gauges.md#the-expansions-rows).
 	/// </summary>
+	/// <param name="gauge">The row's gauge.</param>
 	/// <param name="mirrored">The expansion's flag that the row is mirrored, kept at its <c>+0x5a</c>; false on a base install.</param>
+	/// <param name="row">The weapon row.</param>
+	/// <param name="rect">The button's rect.</param>
+	/// <param name="fonts"><c>ColorSchemePanels</c>.</param>
+	/// <param name="pushButtons"><c>CockpitPButtonsBank</c>.</param>
 	/// <param name="offline"><c>STRINGS0.STR</c> group 2's <c>OFFLINE</c> (<c>000bd2c4</c>).</param>
 	internal Es1ChainedWeaponSelectButton(Es1WeaponRowGauge gauge, bool mirrored, short row, Es1Rect rect,
 			IReadOnlyList<HudFont?> fonts, IReadOnlyList<DynamixBitmap>? pushButtons, string? offline)

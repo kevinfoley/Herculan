@@ -47,10 +47,11 @@ public class Es1DUIWindow {
 	private const short HoldingControlId = 103;
 
 	/// <summary>
-	/// <c>DUIWindow_Ctor</c> (<c>0001abcf</c>)(window, <paramref name="rect"/>): the 15 hotspots, the render context
-	/// over the rect with the origin (0, 0) and clip mode 1, the rect, no controls, the word <c>+0x1d</c> <c>0xffff</c>
-	/// and the key list zeroed.
+	/// <c>DUIWindow_Ctor</c> (<c>0001abcf</c>): the 15 hotspots, the render context over the rect with the origin (0,
+	/// 0) and clip mode 1, the rect, no controls, the word <c>+0x1d</c> <c>0xffff</c> and the key list zeroed.
 	/// </summary>
+	/// <param name="display">The video memory the window draws into.</param>
+	/// <param name="rect">The window's rectangle.</param>
 	public Es1DUIWindow(Es1VideoMemory display, Es1Rect rect) {
 		Rect = rect;
 		RenderContext = new Es1ShellRenderContext(display, rect);
@@ -89,10 +90,11 @@ public class Es1DUIWindow {
 	}
 
 	/// <summary>
-	/// <c>DUIWindow_AddControl</c> (<c>0001b207</c>)(window, <paramref name="control"/>): the control appended, and a
-	/// non-zero key passed to <see cref="AddKey"/> and again with bit 7 set, its release. Retail does not bound the 64
-	/// slots; the list here has none to overrun.
+	/// <c>DUIWindow_AddControl</c> (<c>0001b207</c>): the control appended, and a non-zero key passed to
+	/// <see cref="AddKey"/> and again with bit 7 set, its release. Retail does not bound the 64 slots; the list here
+	/// has none to overrun.
 	/// </summary>
+	/// <param name="control">The control to add.</param>
 	public void AddControl(Es1DUIControl control) {
 		Controls.Add(control);
 		if (control.Key != 0) {
@@ -101,7 +103,8 @@ public class Es1DUIWindow {
 		}
 	}
 
-	/// <summary><c>DUIWindow_AddKey</c> (<c>0001b296</c>)(window, <paramref name="key"/>): the key appended unless the list holds it.</summary>
+	/// <summary><c>DUIWindow_AddKey</c> (<c>0001b296</c>): the key appended unless the list holds it.</summary>
+	/// <param name="key">The key code.</param>
 	public void AddKey(byte key) {
 		if (!Keys.Contains(key)) {
 			Keys.Add(key);
@@ -109,10 +112,13 @@ public class Es1DUIWindow {
 	}
 
 	/// <summary>
-	/// <c>DUIWindow_AddHotspot</c> (<c>0001b2de</c>)(window, <paramref name="excluded"/>, <paramref name="id"/>,
-	/// <paramref name="handler"/>, <paramref name="rect"/>): under 15 hotspots, one filled: used, the rect twice, the
-	/// excluded rect, the id and the handler.
+	/// <c>DUIWindow_AddHotspot</c> (<c>0001b2de</c>): under 15 hotspots, one filled: used, the rect twice, the excluded
+	/// rect, the id and the handler.
 	/// </summary>
+	/// <param name="excluded">A rectangle inside the hotspot that does not count as it, or null.</param>
+	/// <param name="id">The hotspot's id.</param>
+	/// <param name="handler">The hotspot's handler.</param>
+	/// <param name="rect">The hotspot's rectangle.</param>
 	public void AddHotspot(Es1Rect? excluded, short id, Es1HotspotHandler handler, Es1Rect rect) {
 		if (Hotspots.Count < MaxHotspots) {
 			Hotspots.Add(new Es1WindowHotspot { Used = true, Rect = rect, RectCopy = rect, Excluded = excluded, Id = id, Handler = handler });
@@ -190,20 +196,23 @@ public class Es1DUIWindow {
 	}
 
 	/// <summary>
-	/// <c>DUIWindow_PointAtControl</c> (<c>0001c3ec</c>)(window, <paramref name="index"/>): the pointer
-	/// (<see cref="Es1MenuGlobals.Pointer"/>) put on the control's center on the screen, (<c>int16</c>) (right − left) / 2
-	/// + left and likewise for y, truncating, plus the window's corner.
+	/// <c>DUIWindow_PointAtControl</c> (<c>0001c3ec</c>): the pointer (<see cref="Es1MenuGlobals.Pointer"/>) put on the
+	/// control's center on the screen, (<c>int16</c>) (right − left) / 2 + left and likewise for y, truncating, plus
+	/// the window's corner.
 	/// </summary>
+	/// <param name="globals">The menus' globals, which hold the pointer.</param>
+	/// <param name="index">The control's index.</param>
 	public void PointAtControl(Es1MenuGlobals globals, short index) {
 		var rect = Controls[index].Rect;
 		globals.Pointer = ((short)(rect.X1 - rect.X0) / 2 + Rect.X0 + rect.X0, (short)(rect.Y1 - rect.Y0) / 2 + Rect.Y0 + rect.Y0);
 	}
 
 	/// <summary>
-	/// <c>DUIWindow_HitControl</c> (<c>0001bc11</c>)(window, <paramref name="x"/>, <paramref name="y"/>): the first
-	/// control in the order added that is not inactive and holds the point, relative to the window, by its hit shape; −1
-	/// for none.
+	/// <c>DUIWindow_HitControl</c> (<c>0001bc11</c>): the first control in the order added that is not inactive and
+	/// holds the point, relative to the window, by its hit shape; −1 for none.
 	/// </summary>
+	/// <param name="x">The point's x, relative to the window.</param>
+	/// <param name="y">The point's y, relative to the window.</param>
 	public short HitControl(int x, int y) {
 		for (short i = 0; i < Controls.Count; i++) {
 			if (Controls[i].State != Es1DUIControl.Inactive && Controls[i].Holds(x, y)) {
@@ -214,7 +223,11 @@ public class Es1DUIWindow {
 		return -1;
 	}
 
-	/// <summary><c>DUIWindow_FindControlByKey</c> (<c>0001bd41</c>)(window, <paramref name="key"/>): the first control not inactive whose key is the key; −1 for none.</summary>
+	/// <summary>
+	/// <c>DUIWindow_FindControlByKey</c> (<c>0001bd41</c>): the first control not inactive whose key is the key; −1 for
+	/// none.
+	/// </summary>
+	/// <param name="key">The key code.</param>
 	public short FindControlByKey(byte key) {
 		for (short i = 0; i < Controls.Count; i++) {
 			if (Controls[i].State != Es1DUIControl.Inactive && Controls[i].Key == key) {
@@ -225,7 +238,11 @@ public class Es1DUIWindow {
 		return -1;
 	}
 
-	/// <summary><c>DUIWindow_FindEnabledControlById</c> (<c>0001bda4</c>)(window, <paramref name="id"/>): the first control not inactive with the id; −1 for none.</summary>
+	/// <summary>
+	/// <c>DUIWindow_FindEnabledControlById</c> (<c>0001bda4</c>): the first control not inactive with the id; −1 for
+	/// none.
+	/// </summary>
+	/// <param name="id">The control's id.</param>
 	public short FindEnabledControlById(short id) {
 		for (short i = 0; i < Controls.Count; i++) {
 			if (Controls[i].State != Es1DUIControl.Inactive && Controls[i].Id == id) {
@@ -236,7 +253,11 @@ public class Es1DUIWindow {
 		return -1;
 	}
 
-	/// <summary><c>DUIWindow_FindControlById</c> (<c>0001be16</c>)(window, <paramref name="id"/>): the first control with the id, whatever its state; −1 for none.</summary>
+	/// <summary>
+	/// <c>DUIWindow_FindControlById</c> (<c>0001be16</c>): the first control with the id, whatever its state; −1 for
+	/// none.
+	/// </summary>
+	/// <param name="id">The control's id.</param>
 	public short FindControlById(short id) {
 		for (short i = 0; i < Controls.Count; i++) {
 			if (Controls[i].Id == id) {
@@ -247,7 +268,10 @@ public class Es1DUIWindow {
 		return -1;
 	}
 
-	/// <summary><c>DUIWindow_FindHotspotById</c> (<c>0001be6f</c>)(window, <paramref name="id"/>): the first hotspot with the id; −1 for none.</summary>
+	/// <summary>
+	/// <c>DUIWindow_FindHotspotById</c> (<c>0001be6f</c>): the first hotspot with the id; −1 for none.
+	/// </summary>
+	/// <param name="id">The hotspot's id.</param>
 	public short FindHotspotById(short id) {
 		for (short i = 0; i < Hotspots.Count; i++) {
 			if (Hotspots[i].Id == id) {
@@ -259,9 +283,11 @@ public class Es1DUIWindow {
 	}
 
 	/// <summary>
-	/// <c>DUIWindow_HitHotspot</c> (<c>0001beca</c>)(window, <paramref name="x"/>, <paramref name="y"/>): the first
-	/// hotspot whose rect holds the point, relative to the window, unless its excluded rect holds it too; −1 for none.
+	/// <c>DUIWindow_HitHotspot</c> (<c>0001beca</c>): the first hotspot whose rect holds the point, relative to the
+	/// window, unless its excluded rect holds it too; −1 for none.
 	/// </summary>
+	/// <param name="x">The point's x, relative to the window.</param>
+	/// <param name="y">The point's y, relative to the window.</param>
 	public short HitHotspot(int x, int y) {
 		for (short i = 0; i < Hotspots.Count; i++) {
 			var hotspot = Hotspots[i];
@@ -335,10 +361,11 @@ public class Es1DUIWindow {
 	}
 
 	/// <summary>
-	/// Whether <paramref name="index"/> names one of the controls. Retail indexes the array whatever the index is, reading
-	/// past it for −1 (<c>DUIWindow_Tracking</c> outlives the pressed index that <c>Tab</c>, a key and a new window clear);
-	/// the input's engine guards skip such an index.
+	/// Whether an index names one of the controls. Retail indexes the array whatever the index is, reading past it for
+	/// −1 (<c>DUIWindow_Tracking</c> outlives the pressed index that <c>Tab</c>, a key and a new window clear); the
+	/// input's engine guards skip such an index.
 	/// </summary>
+	/// <param name="index">The control's index.</param>
 	public bool HasControl(short index) => index >= 0 && index < Controls.Count;
 
 	/// <summary>
@@ -367,13 +394,16 @@ public class Es1DUIWindow {
 	}
 
 	/// <summary>
-	/// <c>DUIWindow_OnPress</c> (<c>0001b436</c>)(window, <paramref name="x"/>, <paramref name="y"/>)
-	/// (docs/es1/shell/menu-input.md#the-mouse), the point on the screen: the holding control let go of;
-	/// <see cref="Es1MenuGlobals.PressedIndex"/> the control under the point; one found made pushed and changed, given the
-	/// point relative to the window through its slot <c>+0x38</c> and <see cref="Es1MenuGlobals.Tracking"/> set when it
-	/// follows the pointer (tracking 1), or given the point and made the holding control when it holds the input (2), and
-	/// its slot <c>+0xc</c> called; the hotspot under the point marked pressed.
+	/// <c>DUIWindow_OnPress</c> (<c>0001b436</c>) (docs/es1/shell/menu-input.md#the-mouse), the point on the screen:
+	/// the holding control let go of; <see cref="Es1MenuGlobals.PressedIndex"/> the control under the point; one found
+	/// made pushed and changed, given the point relative to the window through its slot <c>+0x38</c> and
+	/// <see cref="Es1MenuGlobals.Tracking"/> set when it follows the pointer (tracking 1), or given the point and made
+	/// the holding control when it holds the input (2), and its slot <c>+0xc</c> called; the hotspot under the point
+	/// marked pressed.
 	/// </summary>
+	/// <param name="globals">The menus' globals.</param>
+	/// <param name="x">The point's x, on the screen.</param>
+	/// <param name="y">The point's y, on the screen.</param>
 	public void OnPress(Es1MenuGlobals globals, int x, int y) {
 		x -= Rect.X0;
 		y -= Rect.Y0;
@@ -399,11 +429,14 @@ public class Es1DUIWindow {
 	}
 
 	/// <summary>
-	/// <c>DUIWindow_OnRelease</c> (<c>0001b683</c>)(window, <paramref name="x"/>, <paramref name="y"/>), the point on the
-	/// screen: <see cref="Es1MenuGlobals.PressedIndex"/> becomes the control under the point; one found posts its message
-	/// when it is the control pressed before, is put up and changed with its slot <c>+0xc</c> unless it holds the input, and
+	/// <c>DUIWindow_OnRelease</c> (<c>0001b683</c>), the point on the screen: <see cref="Es1MenuGlobals.PressedIndex"/>
+	/// becomes the control under the point; one found posts its message when it is the control pressed before, is put
+	/// up and changed with its slot <c>+0xc</c> unless it holds the input, and
 	/// <see cref="Es1MenuGlobals.PressedIndex"/> becomes −1; the hotspot under the point marked pressed.
 	/// </summary>
+	/// <param name="globals">The menus' globals.</param>
+	/// <param name="x">The point's x, on the screen.</param>
+	/// <param name="y">The point's y, on the screen.</param>
 	public void OnRelease(Es1MenuGlobals globals, int x, int y) {
 		x -= Rect.X0;
 		y -= Rect.Y0;
@@ -428,12 +461,15 @@ public class Es1DUIWindow {
 	}
 
 	/// <summary>
-	/// <c>DUIWindow_OnDrag</c> (<c>0001b8fc</c>)(window, <paramref name="x"/>, <paramref name="y"/>), the point on the
-	/// screen: <see cref="Es1MenuGlobals.FocusIndex"/> becomes the control under the point; with none pressed nothing more.
-	/// The pressed control, when it is the one under the point or holds the input, is made pushed from up, and otherwise up
-	/// from pushed, each change changed and followed by its slot <c>+0xc</c>; the hotspot under the point marked pressed.
-	/// A pressed index past the controls is taken as none, an engine guard.
+	/// <c>DUIWindow_OnDrag</c> (<c>0001b8fc</c>), the point on the screen: <see cref="Es1MenuGlobals.FocusIndex"/>
+	/// becomes the control under the point; with none pressed nothing more. The pressed control, when it is the one
+	/// under the point or holds the input, is made pushed from up, and otherwise up from pushed, each change changed
+	/// and followed by its slot <c>+0xc</c>; the hotspot under the point marked pressed. A pressed index past the
+	/// controls is taken as none, an engine guard.
 	/// </summary>
+	/// <param name="globals">The menus' globals.</param>
+	/// <param name="x">The point's x, on the screen.</param>
+	/// <param name="y">The point's y, on the screen.</param>
 	public void OnDrag(Es1MenuGlobals globals, int x, int y) {
 		x -= Rect.X0;
 		y -= Rect.Y0;
@@ -467,11 +503,13 @@ public class Es1DUIWindow {
 	}
 
 	/// <summary>
-	/// <c>DUIWindow_PressControl</c> (<c>0001b5bb</c>)(window, <paramref name="index"/>) (docs/es1/shell/menu-input.md#the-keys):
-	/// for an index of 0 or more whose control is not inactive, the holding control let go of, the control made
-	/// <see cref="Es1MenuGlobals.PressedIndex"/>, pushed and changed, and its slot <c>+0xc</c> called. An index past the
-	/// controls does nothing, an engine guard.
+	/// <c>DUIWindow_PressControl</c> (<c>0001b5bb</c>) (docs/es1/shell/menu-input.md#the-keys): for an index of 0 or
+	/// more whose control is not inactive, the holding control let go of, the control made
+	/// <see cref="Es1MenuGlobals.PressedIndex"/>, pushed and changed, and its slot <c>+0xc</c> called. An index past
+	/// the controls does nothing, an engine guard.
 	/// </summary>
+	/// <param name="globals">The menus' globals.</param>
+	/// <param name="index">The control's index.</param>
 	public void PressControl(Es1MenuGlobals globals, short index) {
 		if (!HasControl(index) || Controls[index].State == Es1DUIControl.Inactive) {
 			return;
@@ -486,11 +524,13 @@ public class Es1DUIWindow {
 	}
 
 	/// <summary>
-	/// <c>DUIWindow_ReleaseControl</c> (<c>0001b7d5</c>)(window, <paramref name="index"/>): for an index of 0 or more whose
-	/// control is not inactive, the control's message posted when it was <see cref="Es1MenuGlobals.PressedIndex"/>, the
-	/// control put up and changed with its slot <c>+0xc</c> unless it holds the input, and
-	/// <see cref="Es1MenuGlobals.PressedIndex"/> −1. An index past the controls does nothing, an engine guard.
+	/// <c>DUIWindow_ReleaseControl</c> (<c>0001b7d5</c>): for an index of 0 or more whose control is not inactive, the
+	/// control's message posted when it was <see cref="Es1MenuGlobals.PressedIndex"/>, the control put up and changed
+	/// with its slot <c>+0xc</c> unless it holds the input, and <see cref="Es1MenuGlobals.PressedIndex"/> −1. An index
+	/// past the controls does nothing, an engine guard.
 	/// </summary>
+	/// <param name="globals">The menus' globals.</param>
+	/// <param name="index">The control's index.</param>
 	public void ReleaseControl(Es1MenuGlobals globals, short index) {
 		if (!HasControl(index) || Controls[index].State == Es1DUIControl.Inactive) {
 			return;
@@ -513,9 +553,11 @@ public class Es1DUIWindow {
 	}
 
 	/// <summary>
-	/// <c>DUIWindow_SendChar</c> (<c>0001bb85</c>)(window, <paramref name="word"/>): while a control holds the input, a
-	/// word with <c>0x4000</c> and without <c>0x8000</c>, a typed character, goes to its slot <c>+0x3c</c> as its low byte.
+	/// <c>DUIWindow_SendChar</c> (<c>0001bb85</c>): while a control holds the input, a word with <c>0x4000</c> and
+	/// without <c>0x8000</c>, a typed character, goes to its slot <c>+0x3c</c> as its low byte.
 	/// </summary>
+	/// <param name="globals">The menus' globals.</param>
+	/// <param name="word">The key word.</param>
 	public void SendChar(Es1MenuGlobals globals, ushort word) {
 		if (globals.Holding && (word & 0x4000) != 0 && (word & 0x8000) == 0 && HasControl(globals.HeldIndex)) {
 			Controls[globals.HeldIndex].SetTextFromTable((short)(word & 0xff));
@@ -523,9 +565,11 @@ public class Es1DUIWindow {
 	}
 
 	/// <summary>
-	/// <c>DUIWindow_SendKey</c> (<c>0001bbd2</c>)(window, <paramref name="word"/>): while a control holds the input, the
-	/// word's low seven bits (<c>AND DI,0x7f</c>) go to its slot <c>+0x40</c>.
+	/// <c>DUIWindow_SendKey</c> (<c>0001bbd2</c>): while a control holds the input, the word's low seven bits
+	/// (<c>AND DI,0x7f</c>) go to its slot <c>+0x40</c>.
 	/// </summary>
+	/// <param name="globals">The menus' globals.</param>
+	/// <param name="word">The key word.</param>
 	public void SendKey(Es1MenuGlobals globals, ushort word) {
 		if (globals.Holding && HasControl(globals.HeldIndex)) {
 			Controls[globals.HeldIndex].SendKey((short)(word & 0x7f));

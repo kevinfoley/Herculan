@@ -48,6 +48,7 @@ public sealed partial class HeightGrid {
 	/// The formation's <c>dat\mat0</c> index. Its <c>BlockShift</c> is
 	/// <paramref name="blockShift"/> and its <c>Index</c> is the bank frame that gets drawn.
 	/// </param>
+	/// <param name="blockShift">The formation's <c>dat\mat0</c> <c>BlockShift</c>.</param>
 	/// <param name="dimension">The layout map's side, 8 or 16 in retail data.</param>
 	/// <param name="map">
 	/// <paramref name="dimension"/> rows of <paramref name="dimension"/> 0/1 bytes, row 0 first.

@@ -95,13 +95,15 @@ public static class Es1MenuBuild {
 	private static readonly short[] DefaultLineNumbers = [-1];
 
 	/// <summary>
-	/// <c>Menu_BuildFromDlg</c>(<paramref name="menu"/>, <paramref name="number"/>): the text table
-	/// <c>eng\menu&lt;n&gt;.bin</c> (empty when it does not open), then each record of <c>dlg\menu&lt;n&gt;.dlg</c> by its
-	/// kind (docs/es1/formats/dlg-menu-dialogs.md#the-kinds), its text the table's line of the record's position
-	/// (docs/es1/formats/dlg-menu-dialogs.md#the-text). Retail reads a <c>.DLG</c> that does not open as whatever the stream
-	/// gives; here it builds nothing, an engine guard. The expansion's (<c>ES1XGO 00037104</c>) reads the table from
-	/// <c>fre\</c> or <c>ger\</c> in French or German (<see cref="Es1ShellLanguage.TextFolder"/>).
+	/// <c>Menu_BuildFromDlg</c>: the text table <c>eng\menu&lt;n&gt;.bin</c> (empty when it does not open), then each
+	/// record of <c>dlg\menu&lt;n&gt;.dlg</c> by its kind (docs/es1/formats/dlg-menu-dialogs.md#the-kinds), its text
+	/// the table's line of the record's position (docs/es1/formats/dlg-menu-dialogs.md#the-text). Retail reads a
+	/// <c>.DLG</c> that does not open as whatever the stream gives; here it builds nothing, an engine guard. The
+	/// expansion's (<c>ES1XGO 00037104</c>) reads the table from <c>fre\</c> or <c>ger\</c> in French or German
+	/// (<see cref="Es1ShellLanguage.TextFolder"/>).
 	/// </summary>
+	/// <param name="menu">The menu whose window is built.</param>
+	/// <param name="number">The menu's number.</param>
 	public static void BuildFromDlg(Es1Menu menu, short number) {
 		var context = menu.Context;
 		var content = context.Content;
@@ -196,7 +198,12 @@ public static class Es1MenuBuild {
 		}
 	}
 
-	/// <summary>Line <paramref name="index"/> of <paramref name="table"/>; <c>Text_GetString</c> has no bounds test, and a line past the table is none here, an engine guard.</summary>
+	/// <summary>
+	/// A table's line; <c>Text_GetString</c> has no bounds test, and a line past the table is none here, an engine
+	/// guard.
+	/// </summary>
+	/// <param name="table">The text table.</param>
+	/// <param name="index">The line's number.</param>
 	private static string? Line(string[] table, int index) => index >= 0 && index < table.Length ? table[index] : null;
 
 	/// <summary>The TECH RELEASE labels' ids among <see cref="CareerTextIds"/>: the opening line, the line with its article, and the item's name.</summary>
@@ -280,29 +287,34 @@ public static class Es1MenuBuild {
 
 	/// <summary>
 	/// Kind 15: the lines (<see cref="ListLines"/>), then a list box, <c>MTStrListBox_Ctor</c>(0, <c>0x100</c>, 0,
-	/// alignment, selection, style, id, lines, rect), added to the window: the alignment 0 and the selection 0, or for the
-	/// 23 ids at <c>00081a00</c> what their case sets: PREFERENCES' boxes their setting, 1314 (<c>0003a973</c>)
+	/// alignment, selection, style, id, lines, rect), added to the window: the alignment 0 and the selection 0, or for
+	/// the 23 ids at <c>00081a00</c> what their case sets: PREFERENCES' boxes their setting, 1314 (<c>0003a973</c>)
 	/// <see cref="Es1ShellData.MusicOption"/>, 1315 (<c>0003a986</c>) <see cref="Es1ShellData.SoundOption"/>, 1316
 	/// (<c>0003a999</c>) <see cref="Es1ShellData.DetailOption"/> with the alignment 2, and 1318 (<c>0003a9b5</c>)
 	/// <see cref="Es1ShellData.RadioOption"/>; MISSION PARAMS' lists 1116 to 1120 their word of
-	/// <see cref="Es1ShellData.MissionParams"/>, but for the expansion's 1118 outside <c>Shell_Mode</c> 0, REGISTRATION's
-	/// difficulty list there, whose case sets the roster's <see cref="Es1CareerRoster.Byte0"/> to 1 and selects its line
-	/// (<c>ES1XGO 00037755</c>); the expansion's TRANSFER CAREER list 1341 battle set 0's selected career
-	/// (<see cref="Es1ShellData.SelectedEntryOf"/>, <c>ES1XGO 000378a1</c>); the career list 1202 <see cref="Es1ShellData.SelectedEntry"/>
-	/// (<c>0003ab5f</c>); the backup list 1223 <c>Career_BackupLine</c> (<see cref="Es1CareerRoster.BackupLine"/>,
-	/// <c>0003abf0</c>); HERC's readout 1903 (<c>0003aa57</c>) the chassis of <c>Hangar_SelectedSlot</c>'s HERC, −1 for
-	/// none, in the expansion (<c>ES1XGO 000377be</c>) its <c>cfg\herc_res.dat</c> index
-	/// (<see cref="Es1ShellData.ChassisTableIndex"/>), and PILOT's 1904 (<c>0003aac4</c>) <see cref="Es1ArmingMenu.PilotLine"/>(<c>CareerRecord_Current</c>, its
-	/// current pilot <c>+0x12</c>), each with the alignment 2 unless <paramref name="number"/> is 1800 or 1820; REPAIR's
-	/// CONDITION 1905 (<c>0003ab09</c>) <see cref="Es1RepairCosts.LevelForCondition"/> of the selected HERC's overall
-	/// condition, of 0 for none, and the number lists 1907, 1923, 1906 and 1927 (<c>0003ab50</c>, where 1905's case goes
-	/// on) the selection 0, each with the alignment 2; SYSTEM REPAIR's STATUS 1922 (<c>0003ab71</c>)
-	/// <see cref="Es1RepairCosts.LevelForCondition"/> of internal 0's condition (<see cref="Es1HercDiagrams.GetStatus"/>),
-	/// of 0 for no HERC, with the alignment 2; and the weapon list 1808 (<c>0003abdd</c>) its counts written
-	/// (<see cref="Es1ArmingGlobals.FormatCounts"/>). The other three of the 23, 1325 to 1327, are in none of the 39
-	/// <c>.DLG</c> files of <c>SHELL0.VOL</c> (docs/es1/shell/options.md#opening-it), so their cases are not ported and
-	/// such a list takes the selection 0 here.
+	/// <see cref="Es1ShellData.MissionParams"/>, but for the expansion's 1118 outside <c>Shell_Mode</c> 0,
+	/// REGISTRATION's difficulty list there, whose case sets the roster's <see cref="Es1CareerRoster.Byte0"/> to 1 and
+	/// selects its line (<c>ES1XGO 00037755</c>); the expansion's TRANSFER CAREER list 1341 battle set 0's selected
+	/// career (<see cref="Es1ShellData.SelectedEntryOf"/>, <c>ES1XGO 000378a1</c>); the career list 1202
+	/// <see cref="Es1ShellData.SelectedEntry"/> (<c>0003ab5f</c>); the backup list 1223 <c>Career_BackupLine</c>
+	/// (<see cref="Es1CareerRoster.BackupLine"/>, <c>0003abf0</c>); HERC's readout 1903 (<c>0003aa57</c>) the chassis
+	/// of <c>Hangar_SelectedSlot</c>'s HERC, −1 for none, in the expansion (<c>ES1XGO 000377be</c>) its
+	/// <c>cfg\herc_res.dat</c> index (<see cref="Es1ShellData.ChassisTableIndex"/>), and PILOT's 1904 (<c>0003aac4</c>)
+	/// <see cref="Es1ArmingMenu.PilotLine"/>(<c>CareerRecord_Current</c>, its current pilot <c>+0x12</c>), each with
+	/// the alignment 2 unless the menu's number is 1800 or 1820; REPAIR's CONDITION 1905 (<c>0003ab09</c>)
+	/// <see cref="Es1RepairCosts.LevelForCondition"/> of the selected HERC's overall condition, of 0 for none, and the
+	/// number lists 1907, 1923, 1906 and 1927 (<c>0003ab50</c>, where 1905's case goes on) the selection 0, each with
+	/// the alignment 2; SYSTEM REPAIR's STATUS 1922 (<c>0003ab71</c>) <see cref="Es1RepairCosts.LevelForCondition"/> of
+	/// internal 0's condition (<see cref="Es1HercDiagrams.GetStatus"/>), of 0 for no HERC, with the alignment 2; and
+	/// the weapon list 1808 (<c>0003abdd</c>) its counts written (<see cref="Es1ArmingGlobals.FormatCounts"/>). The
+	/// other three of the 23, 1325 to 1327, are in none of the 39 <c>.DLG</c> files of <c>SHELL0.VOL</c>
+	/// (docs/es1/shell/options.md#opening-it), so their cases are not ported and such a list takes the selection 0
+	/// here.
 	/// </summary>
+	/// <param name="menu">The menu whose window the list is added to.</param>
+	/// <param name="number">The menu's number.</param>
+	/// <param name="record">The list's <c>.DLG</c> record.</param>
+	/// <param name="rect">The list's rectangle.</param>
 	private static void BuildList(Es1Menu menu, short number, Es1MenuControl record, Es1Rect rect) {
 		var context = menu.Context;
 		var lines = ListLines(context, record.Id);

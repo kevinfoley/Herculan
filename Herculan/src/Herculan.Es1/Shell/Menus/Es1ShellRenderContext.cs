@@ -65,6 +65,9 @@ public sealed class Es1ShellRenderContext {
 		Canvas.DrawString(font, text, x, y);
 	}
 
-	/// <summary><c>Bitmap_Blit</c>(<paramref name="bitmap"/>, 0, point) (<see cref="Es1PanelCanvas.Blit"/>).</summary>
+	/// <summary><c>Bitmap_Blit</c> (<see cref="Es1PanelCanvas.Blit"/>).</summary>
+	/// <param name="bitmap">The frame to draw, or null.</param>
+	/// <param name="x">The point's x.</param>
+	/// <param name="y">The point's y.</param>
 	public void Blit(DynamixBitmap? bitmap, int x, int y) => Canvas.Blit(bitmap, x, y);
 }

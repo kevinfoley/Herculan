@@ -14,12 +14,13 @@ namespace Herculan.Es1.Throttle;
 /// </summary>
 public sealed class Es1ThrottleGauge {
 	/// <summary>
-	/// <c>ThrottleGauge_Ctor</c>(0, <paramref name="cockpit"/>, <paramref name="block"/>): <c>PanelGauge_Ctor</c>'s rect,
-	/// the block's first 16 bytes; the track, the block's track plus its origin; with the block's <c>int32</c>
-	/// <c>0x10</c> equal to 1 the vertical slider and <c>+0x8a</c> 0, otherwise the horizontal one and 1; the slider
-	/// registered on the cockpit's root (<c>Widget_RegisterClickable</c>), so the root's hit test reaches it; one child;
-	/// and the pair 0.
+	/// <c>ThrottleGauge_Ctor</c>: <c>PanelGauge_Ctor</c>'s rect, the block's first 16 bytes; the track, the block's
+	/// track plus its origin; with the block's <c>int32</c> <c>0x10</c> equal to 1 the vertical slider and <c>+0x8a</c>
+	/// 0, otherwise the horizontal one and 1; the slider registered on the cockpit's root
+	/// (<c>Widget_RegisterClickable</c>), so the root's hit test reaches it; one child; and the pair 0.
 	/// </summary>
+	/// <param name="cockpit">The cockpit.</param>
+	/// <param name="block">The throttle's layout block.</param>
 	/// <param name="lights">The frames of the <c>dba\</c> file the block's light name names (<see cref="Es1ThrottleSlider.LightName"/>); none when null.</param>
 	/// <param name="pushButtons"><c>CockpitPButtonsBank</c> (<c>00092d68</c>), the frames of <c>dba\pbuttons</c>; none when null.</param>
 	internal Es1ThrottleGauge(Es1Cockpit cockpit, Es1GauThrottleBlock block, IReadOnlyList<DynamixBitmap>? lights,
@@ -73,10 +74,12 @@ public sealed class Es1ThrottleGauge {
 	}
 
 	/// <summary>
-	/// Slot <c>+4</c>, <c>ThrottleGauge_OnChildValue</c> (<c>0003b25c</c>)(gauge, <paramref name="value"/>,
-	/// <paramref name="child"/>), which the slider's click calls: for the first child, the value at <c>+0x7e</c>,
-	/// negated for the vertical slider, so up and right are forward; for another child, nothing.
+	/// Slot <c>+4</c>, <c>ThrottleGauge_OnChildValue</c> (<c>0003b25c</c>), which the slider's click calls: for the
+	/// first child, the value at <c>+0x7e</c>, negated for the vertical slider, so up and right are forward; for
+	/// another child, nothing.
 	/// </summary>
+	/// <param name="value">The slider's value.</param>
+	/// <param name="child">The child.</param>
 	public void OnChildValue(short value, Es1Widget child) {
 		if (ReferenceEquals(child, Slider)) {
 			Throttle = Horizontal ? value : -value;

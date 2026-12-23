@@ -24,8 +24,7 @@ public static class Es1FlyerDamage {
 	public const int DeathDepth = Es1MechOutOfAction.LimboDepth;
 
 	/// <summary>
-	/// <c>Flyer_DirectFireHitTest</c> (<c>ES1DBSIM 0001b370</c>), slot <c>+0x24</c>, (<paramref name="flyer"/>,
-	/// <paramref name="shot"/>):
+	/// <c>Flyer_DirectFireHitTest</c> (<c>ES1DBSIM 0001b370</c>), slot <c>+0x24</c>, :
 	/// <list type="number">
 	/// <item>0 when the ray's start is farther from the flyer (<c>Math_DistanceBetweenPoints</c>) than its radius (slot
 	/// <c>+0x14</c>) plus the ray's length and clearance;</item>
@@ -47,6 +46,9 @@ public static class Es1FlyerDamage {
 	/// 0 for the object the spectator flag <c>0009ded8</c> watches (<c>000c565e</c>), ES2's test of the viewed object; the
 	/// flag's one writer, the expansion's input poll, is not ported, so the test never passes here.
 	/// </summary>
+	/// <param name="flyer">The flyer tested.</param>
+	/// <param name="shot">The shot.</param>
+	/// <param name="globals">The simulation's globals.</param>
 	public static int HitTest(Es1Flyer flyer, Es1Shot shot, Es1SimGlobals globals) {
 		var ray = shot.Ray;
 		if (flyer.Position.ApproxDistanceTo(ray.Start) > ray.Clearance + ray.Length + flyer.ShapeRadius) {

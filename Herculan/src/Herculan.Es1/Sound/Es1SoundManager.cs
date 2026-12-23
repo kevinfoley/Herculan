@@ -166,19 +166,24 @@ public sealed class Es1SoundManager {
 	/// <summary><c>+0x503</c>, 1 from the constructor: loading past the limit may unload other sounds to make room.</summary>
 	public bool MayUnloadToFit { get; set; } = true;
 
-	/// <summary><c>+0x508</c>: the name at <paramref name="index"/>, none for an index out of the table.</summary>
+	/// <summary><c>+0x508</c>: the name at the index, none for an index out of the table.</summary>
+	/// <param name="index">The table index.</param>
 	public string? Name(int index) => (uint)index < ObjectSlots ? _names[index] : null;
 
-	/// <summary><c>+0x262</c>: the size recorded for <paramref name="index"/>.</summary>
+	/// <summary><c>+0x262</c>: the size recorded for the index.</summary>
+	/// <param name="index">The table index.</param>
 	public uint Size(int index) => _sizes[index];
 
-	/// <summary><c>+0x352</c>: the objects that hold <paramref name="index"/>'s data loaded.</summary>
+	/// <summary><c>+0x352</c>: the objects that hold the index's data loaded.</summary>
+	/// <param name="index">The table index.</param>
 	public byte References(int index) => _references[index];
 
-	/// <summary><c>+0x38e</c>: <paramref name="index"/>'s loaded data, none while it is not loaded.</summary>
+	/// <summary><c>+0x38e</c>: the index's loaded data, none while it is not loaded.</summary>
+	/// <param name="index">The table index.</param>
 	public byte[]? Data(int index) => _data[index];
 
-	/// <summary><c>SoundManager_GetObject</c> (<c>0004f660</c>)(manager, <paramref name="slot"/>): the slot's object.</summary>
+	/// <summary><c>SoundManager_GetObject</c> (<c>0004f660</c>): the slot's object.</summary>
+	/// <param name="slot">The slot.</param>
 	public Es1SoundObject? GetObject(int slot) => _objects[slot];
 
 	/// <summary>
@@ -191,16 +196,18 @@ public sealed class Es1SoundManager {
 	}
 
 	/// <summary>
-	/// <c>SoundManager_CreateObject</c> (<c>0004f4e8</c>)(manager, <paramref name="kind"/>, <paramref name="priority"/>,
-	/// <paramref name="index"/>) (docs/es1/sound/sound-manager.md#sound-objects): none for an index above
-	/// <see cref="HighestIndex"/> or with no slot free. The index's name, lower-cased in the table, decides the kind: one
-	/// holding <c>.hmp</c> is a song, and one holding <c>.sfx</c> or <c>.raw</c> a digital sound, tested in that order;
-	/// with no name, <paramref name="kind"/> 2 gives none. A song is an <see cref="Es1MidiSound"/>, any other kind an
-	/// <see cref="Es1DigiSound"/>, in the free slot; its volume slot is called with its own volume and the priority stored.
-	/// A negative index, which retail's signed test passes and reads before the table with, and one past
-	/// <see cref="ObjectSlots"/>, which an empty table's <see cref="HighestIndex"/> of 255 lets through, give none, engine
-	/// guards.
+	/// <c>SoundManager_CreateObject</c> (<c>0004f4e8</c>) (docs/es1/sound/sound-manager.md#sound-objects): none for an
+	/// index above <see cref="HighestIndex"/> or with no slot free. The index's name, lower-cased in the table, decides
+	/// the kind: one holding <c>.hmp</c> is a song, and one holding <c>.sfx</c> or <c>.raw</c> a digital sound, tested
+	/// in that order; with no name, the kind 2 gives none. A song is an <see cref="Es1MidiSound"/>, any other kind an
+	/// <see cref="Es1DigiSound"/>, in the free slot; its volume slot is called with its own volume and the priority
+	/// stored. A negative index, which retail's signed test passes and reads before the table with, and one past
+	/// <see cref="ObjectSlots"/>, which an empty table's <see cref="HighestIndex"/> of 255 lets through, give none,
+	/// engine guards.
 	/// </summary>
+	/// <param name="kind">The object's kind.</param>
+	/// <param name="priority">The object's priority.</param>
+	/// <param name="index">The name's table index.</param>
 	public Es1SoundObject? CreateObject(int kind, byte priority, short index) {
 		if (index < 0 || index > HighestIndex || index >= ObjectSlots) {
 			return null;
@@ -237,14 +244,14 @@ public sealed class Es1SoundManager {
 	}
 
 	/// <summary>
-	/// <c>SoundManager_SetSampleNames</c> (<c>0004f888</c>)(manager, <paramref name="names"/>)
-	/// (docs/es1/sound/sound-manager.md#naming-and-loading): the table, each name's index its position. For each, the
-	/// size the reader gives, 0 for an empty name, and its data and reference count cleared; then
-	/// <see cref="HighestIndex"/> the count less one. A name that does not open ends it there, leaving
-	/// <see cref="HighestIndex"/> as it was. Retail clears the data pointers without freeing them or changing
-	/// <see cref="BytesLoaded"/>; here the data is dropped. Names past <see cref="ObjectSlots"/>, which retail writes past
-	/// its arrays, are not taken, an engine guard.
+	/// <c>SoundManager_SetSampleNames</c> (<c>0004f888</c>) (docs/es1/sound/sound-manager.md#naming-and-loading): the
+	/// table, each name's index its position. For each, the size the reader gives, 0 for an empty name, and its data
+	/// and reference count cleared; then <see cref="HighestIndex"/> the count less one. A name that does not open ends
+	/// it there, leaving <see cref="HighestIndex"/> as it was. Retail clears the data pointers without freeing them or
+	/// changing <see cref="BytesLoaded"/>; here the data is dropped. Names past <see cref="ObjectSlots"/>, which retail
+	/// writes past its arrays, are not taken, an engine guard.
 	/// </summary>
+	/// <param name="names">The names.</param>
 	public void SetSampleNames(IReadOnlyList<string> names) {
 		Array.Clear(_names);
 		int count = Math.Min(names.Count, ObjectSlots);
@@ -266,15 +273,16 @@ public sealed class Es1SoundManager {
 	}
 
 	/// <summary>
-	/// <c>SoundManager_SetSampleName</c> (<c>0004f99c</c>)(manager, <paramref name="index"/>, <paramref name="name"/>)
-	/// (docs/es1/sound/sound-manager.md#naming-and-loading): false for no name, an index above
-	/// <see cref="HighestIndex"/>, or a name, lower-cased, holding none of <c>.sfx</c>, <c>.raw</c> and <c>.hmp</c>, tested
-	/// in that order so that <c>.hmp</c> wins. Each object on the index is stopped, unloaded, marked to load and given the
-	/// name; one of another kind ends it with false, the objects before it already renamed. Then the name goes into the
-	/// table and its size is recorded, true; false when it does not open, with the table and the objects already changed.
-	/// A negative index, which retail's signed test passes, and one past <see cref="ObjectSlots"/> give false, engine
-	/// guards.
+	/// <c>SoundManager_SetSampleName</c> (<c>0004f99c</c>) (docs/es1/sound/sound-manager.md#naming-and-loading): false
+	/// for no name, an index above <see cref="HighestIndex"/>, or a name, lower-cased, holding none of <c>.sfx</c>,
+	/// <c>.raw</c> and <c>.hmp</c>, tested in that order so that <c>.hmp</c> wins. Each object on the index is stopped,
+	/// unloaded, marked to load and given the name; one of another kind ends it with false, the objects before it
+	/// already renamed. Then the name goes into the table and its size is recorded, true; false when it does not open,
+	/// with the table and the objects already changed. A negative index, which retail's signed test passes, and one
+	/// past <see cref="ObjectSlots"/> give false, engine guards.
 	/// </summary>
+	/// <param name="index">The table index.</param>
+	/// <param name="name">The name, or null.</param>
 	public bool SetSampleName(int index, string? name) {
 		if (name == null || index < 0 || index > HighestIndex || index >= ObjectSlots) {
 			return false;
@@ -320,9 +328,10 @@ public sealed class Es1SoundManager {
 	}
 
 	/// <summary>
-	/// <c>SoundManager_SetMasterVolume</c> (<c>0004fae8</c>)(manager, <paramref name="volume"/>): the volume held to
-	/// 0–100, then each object's volume slot given its own volume, so that live voices take the new scale.
+	/// <c>SoundManager_SetMasterVolume</c> (<c>0004fae8</c>): the volume held to 0–100, then each object's volume slot
+	/// given its own volume, so that live voices take the new scale.
 	/// </summary>
+	/// <param name="volume">The master volume.</param>
 	public void SetMasterVolume(sbyte volume) {
 		MasterVolume = (byte)Math.Clamp(volume, (sbyte)0, (sbyte)100);
 		foreach (var sound in _objects) {
@@ -331,15 +340,17 @@ public sealed class Es1SoundManager {
 	}
 
 	/// <summary>
-	/// <c>SoundManager_SetHearingRange</c> (<c>0004ffe0</c>)(manager, <paramref name="range"/>): held to
-	/// <see cref="HearingRangeLimit"/>.
+	/// <c>SoundManager_SetHearingRange</c> (<c>0004ffe0</c>): held to <see cref="HearingRangeLimit"/>.
 	/// </summary>
+	/// <param name="range">The hearing range.</param>
 	public void SetHearingRange(uint range) => HearingRange = Math.Min(range, HearingRangeLimit);
 
-	/// <summary><c>SoundManager_SetDistanceShift</c> (<c>0004fb48</c>)(manager, <paramref name="shift"/>).</summary>
+	/// <summary><c>SoundManager_SetDistanceShift</c> (<c>0004fb48</c>).</summary>
+	/// <param name="shift">The distance shift.</param>
 	public void SetDistanceShift(byte shift) => DistanceShift = shift;
 
-	/// <summary><c>SoundManager_SetMemoryLimit</c> (<c>00050008</c>)(manager, <paramref name="limit"/>).</summary>
+	/// <summary><c>SoundManager_SetMemoryLimit</c> (<c>00050008</c>).</summary>
+	/// <param name="limit">The memory limit.</param>
 	public void SetMemoryLimit(uint limit) => MemoryLimit = limit;
 
 	/// <summary>
@@ -349,10 +360,11 @@ public sealed class Es1SoundManager {
 	public Transform3 ListenerFrame { get; private set; }
 
 	/// <summary>
-	/// <c>SoundManager_UpdateListener</c> (<c>0004fb60</c>)(manager, <paramref name="frame"/>)
-	/// (docs/es1/sound/sound-manager.md#placed-sounds): the frame kept, then each of the <see cref="ObjectSlots"/> placed
-	/// as <see cref="UpdatePlacement"/> places one, whose steps its loop repeats inline.
+	/// <c>SoundManager_UpdateListener</c> (<c>0004fb60</c>) (docs/es1/sound/sound-manager.md#placed-sounds): the frame
+	/// kept, then each of the <see cref="ObjectSlots"/> placed as <see cref="UpdatePlacement"/> places one, whose steps
+	/// its loop repeats inline.
 	/// </summary>
+	/// <param name="frame">The listener's frame.</param>
 	public void UpdateListener(Transform3 frame) {
 		ListenerFrame = frame;
 		for (int slot = 0; slot < ObjectSlots; slot++) {
@@ -361,12 +373,13 @@ public sealed class Es1SoundManager {
 	}
 
 	/// <summary>
-	/// <c>SoundObject_UpdatePlacement</c> (<c>0004fdd8</c>)(manager, <paramref name="slot"/>)
-	/// (docs/es1/sound/sound-manager.md#placed-sounds): a placed object in the slot faded by its distance from
-	/// <see cref="ListenerFrame"/>'s position, to silence at <see cref="HearingRange"/>, both shifted right by
-	/// <see cref="DistanceShift"/> when the range is above <c>0xffff</c>; and within the range panned by its direction's
-	/// dot product with the frame's rotation of (<c>0xfff</c>, 0, 0), <c>0xffff</c> − 8 × (<i>p</i> + <c>0xfff</c>).
+	/// <c>SoundObject_UpdatePlacement</c> (<c>0004fdd8</c>) (docs/es1/sound/sound-manager.md#placed-sounds): a placed
+	/// object in the slot faded by its distance from <see cref="ListenerFrame"/>'s position, to silence at
+	/// <see cref="HearingRange"/>, both shifted right by <see cref="DistanceShift"/> when the range is above
+	/// <c>0xffff</c>; and within the range panned by its direction's dot product with the frame's rotation of
+	/// (<c>0xfff</c>, 0, 0), <c>0xffff</c> − 8 × (<i>p</i> + <c>0xfff</c>).
 	/// </summary>
+	/// <param name="slot">The object's slot.</param>
 	internal void UpdatePlacement(int slot) {
 		int range = (int)HearingRange;
 		int shift = 0;
@@ -412,10 +425,12 @@ public sealed class Es1SoundManager {
 	public Transform3 StereoListener { get; private set; } = Transform3.Identity;
 
 	/// <summary>
-	/// <see cref="Es1Sound.Stereo"/>'s listener, from the camera every frame: the frame of <paramref name="view"/>'s
-	/// angles at <paramref name="position"/>, then each placed object panned against it (<see cref="PanStereo"/>), a voice
-	/// already playing among them. Not retail's, which is broken: this is the stereo tweak's.
+	/// <see cref="Es1Sound.Stereo"/>'s listener, from the camera every frame: the frame of the view's angles at the
+	/// camera, then each placed object panned against it (<see cref="PanStereo"/>), a voice already playing among them.
+	/// Not retail's, which is broken: this is the stereo tweak's.
 	/// </summary>
+	/// <param name="position">The camera's position.</param>
+	/// <param name="view">The view's angles.</param>
 	public void UpdateStereoListener(Vec3i position, (short X, short Y, short Z) view) {
 		var frame = Transform3.FromEuler(view.X, view.Y, view.Z);
 		frame.X = position.X;
@@ -430,13 +445,14 @@ public sealed class Es1SoundManager {
 	}
 
 	/// <summary>
-	/// <see cref="Es1Sound.Stereo"/>'s pan of a placed <paramref name="sound"/>: the cosine of the angle between its
-	/// offset from <see cref="StereoListener"/>'s position and the listener's x axis, the view's right, so that a sound
-	/// straight to the right is 1, one straight to the left −1, and one ahead, behind, above, below or at the listener 0;
-	/// given to the sound's voice when it plays (<see cref="Es1DigitalDriver.SetPan"/>). The offset is taken unshifted, so
-	/// that a sound by the camera, the player's own guns and footfalls, keeps its true side where retail's placement rounds
+	/// <see cref="Es1Sound.Stereo"/>'s pan of a placed sound: the cosine of the angle between its offset from
+	/// <see cref="StereoListener"/>'s position and the listener's x axis, the view's right, so that a sound straight to
+	/// the right is 1, one straight to the left −1, and one ahead, behind, above, below or at the listener 0; given to
+	/// the sound's voice when it plays (<see cref="Es1DigitalDriver.SetPan"/>). The offset is taken unshifted, so that
+	/// a sound by the camera, the player's own guns and footfalls, keeps its true side where retail's placement rounds
 	/// it to a whole axis. Not retail's, which is broken; this is the stereo tweak's.
 	/// </summary>
+	/// <param name="sound">The placed sound.</param>
 	internal void PanStereo(Es1SoundObject sound) {
 		var frame = StereoListener;
 		double x = (double)sound.Position.X - frame.X;
@@ -661,10 +677,12 @@ public sealed class Es1SoundManager {
 	}
 
 	/// <summary>
-	/// <c>DigiSound_DoneCallback</c> (<c>0004e7fc</c>)(<i>a</i>, <i>b</i>, <paramref name="code"/>, <paramref name="voice"/>),
-	/// the start block's callback: with event 2, the first digital object whose voice is <paramref name="voice"/> left
-	/// with none.
+	/// <c>DigiSound_DoneCallback</c> (<c>0004e7fc</c>)(<i>a</i>, <i>b</i>, <paramref name="code"/>,
+	/// <paramref name="voice"/>), the start block's callback: with event 2, the first digital object whose voice is the
+	/// voice left with none.
 	/// </summary>
+	/// <param name="code">The callback's event code.</param>
+	/// <param name="voice">The voice.</param>
 	internal void DigiDoneCallback(int code, int voice) {
 		if (code != 2) {
 			return;
@@ -683,11 +701,12 @@ public sealed class Es1SoundManager {
 	internal void ClearSlot(int slot) => _objects[slot] = null;
 
 	/// <summary>
-	/// <c>SoundObject_LoadSample</c>'s read (docs/es1/sound/sound-manager.md#naming-and-loading): the object's
-	/// <paramref name="name"/>, which retail reads rather than the table's, as <paramref name="index"/>'s data, one
-	/// reference counted, <see cref="BytesLoaded"/> raised by the index's size on the first and
-	/// <see cref="MostBytesLoaded"/> after it.
+	/// <c>SoundObject_LoadSample</c>'s read (docs/es1/sound/sound-manager.md#naming-and-loading): the object's name,
+	/// which retail reads rather than the table's, as the index's data, one reference counted,
+	/// <see cref="BytesLoaded"/> raised by the index's size on the first and <see cref="MostBytesLoaded"/> after it.
 	/// </summary>
+	/// <param name="index">The table index.</param>
+	/// <param name="name">The sound's name.</param>
 	internal bool Load(int index, string name) {
 		if (Open(name) is not { } file) {
 			return false;
@@ -703,9 +722,10 @@ public sealed class Es1SoundManager {
 	}
 
 	/// <summary>
-	/// <c>SoundObject_Unload</c>'s count (docs/es1/sound/sound-manager.md#sound-objects): one reference off
-	/// <paramref name="index"/>, and at none its data freed and its size off <see cref="BytesLoaded"/>.
+	/// <c>SoundObject_Unload</c>'s count (docs/es1/sound/sound-manager.md#sound-objects): one reference off the index,
+	/// and at none its data freed and its size off <see cref="BytesLoaded"/>.
 	/// </summary>
+	/// <param name="index">The table index.</param>
 	internal void Release(int index) {
 		if (--_references[index] == 0) {
 			_data[index] = null;
@@ -714,11 +734,12 @@ public sealed class Es1SoundManager {
 	}
 
 	/// <summary>
-	/// <c>SoundObject_LoadSample</c>'s choice of a sound to unload: the loaded object whose priority is not 0 and is the
-	/// highest, at least <paramref name="priority"/>, and that does not play, ties going to the larger size. Retail reads
-	/// that size as the size table's entry at the object's <i>slot</i>, not its name index; the two agree for the catalog's
+	/// <c>SoundObject_LoadSample</c>'s choice of a sound to unload: the loaded object whose priority is not 0 and is
+	/// the highest, at least the given one, and that does not play, ties going to the larger size. Retail reads that
+	/// size as the size table's entry at the object's <i>slot</i>, not its name index; the two agree for the catalog's
 	/// objects, which take the slots in their rows' order. None when no object qualifies.
 	/// </summary>
+	/// <param name="priority">The least priority to unload.</param>
 	internal Es1SoundObject? ChooseToUnload(byte priority) {
 		Es1SoundObject? chosen = null;
 		uint size = 0;
@@ -738,7 +759,10 @@ public sealed class Es1SoundManager {
 		return chosen;
 	}
 
-	/// <summary><paramref name="name"/>'s bytes through the reader, split at the last backslash; none when it does not open.</summary>
+	/// <summary>
+	/// A name's bytes through the reader, split at the last backslash; none when it does not open.
+	/// </summary>
+	/// <param name="name">The file's name.</param>
 	private byte[]? Open(string name) {
 		int cut = name.LastIndexOf('\\');
 		return cut < 0 ? _read?.Invoke("", name) : _read?.Invoke(name[..cut], name[(cut + 1)..]);

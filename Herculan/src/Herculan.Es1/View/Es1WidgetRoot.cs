@@ -14,7 +14,11 @@ public sealed class Es1WidgetRoot {
 
 	private readonly List<Es1Widget> _clickables = new(Capacity);
 
-	/// <summary><c>CTLWindow_Ctor</c> (<c>ES1DBSIM 00043cac</c>)(0, <paramref name="rect"/>): the rect copied to <c>+0</c> and to the viewport's rect, and the list empty.</summary>
+	/// <summary>
+	/// <c>CTLWindow_Ctor</c> (<c>ES1DBSIM 00043cac</c>): the rect copied to <c>+0</c> and to the viewport's rect, and
+	/// the list empty.
+	/// </summary>
+	/// <param name="rect">The rect.</param>
 	public Es1WidgetRoot(Es1Rect rect) {
 		Rect = rect;
 		ViewportRect = rect;

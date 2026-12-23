@@ -132,7 +132,10 @@ public sealed class Es1Sound {
 	/// <summary><c>Sound_Listener</c> (<c>000bd730</c>): the camera <see cref="UpdateListener"/> last kept, none until then.</summary>
 	public Es1Camera? Listener { get; private set; }
 
-	/// <summary><c>000bd63c</c>[<paramref name="row"/>]: the row's sound object, none past the catalog or with no manager.</summary>
+	/// <summary>
+	/// <c>000bd63c</c>[row]: the row's sound object, none past the catalog or with no manager.
+	/// </summary>
+	/// <param name="row">The catalog row.</param>
 	public Es1SoundObject? Catalog(int row) => (uint)row < CatalogCapacity ? _catalog[row] : null;
 
 	/// <summary>

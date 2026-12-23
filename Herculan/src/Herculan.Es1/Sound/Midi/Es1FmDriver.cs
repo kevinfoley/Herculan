@@ -202,12 +202,13 @@ public sealed class Es1FmDriver : IEs1MidiDriver {
 	}
 
 	/// <summary>
-	/// <c>FmMidi_SetBank</c> (<c>00000bc8</c>) (docs/es1/sound/fm-driver.md#the-banks): <paramref name="bank"/> packed in
-	/// place (<see cref="PackBank"/>), then taken by the flag at <c>0x25a8</c>, which each call flips. With the flag clear the
-	/// bank is the melodic one: its instrument count is kept at <c>0x2448</c>, its name and instrument records found from
-	/// its own header, <c>0x2462</c> set, and channels 0–8 given program 0. With it set the bank is the drum one, whose two
-	/// record offsets are the melodic bank's, and <c>0x2478</c> is set.
+	/// <c>FmMidi_SetBank</c> (<c>00000bc8</c>) (docs/es1/sound/fm-driver.md#the-banks): the bank packed in place
+	/// (<see cref="PackBank"/>), then taken by the flag at <c>0x25a8</c>, which each call flips. With the flag clear
+	/// the bank is the melodic one: its instrument count is kept at <c>0x2448</c>, its name and instrument records
+	/// found from its own header, <c>0x2462</c> set, and channels 0–8 given program 0. With it set the bank is the drum
+	/// one, whose two record offsets are the melodic bank's, and <c>0x2478</c> is set.
 	/// </summary>
+	/// <param name="bank">The bank's bytes.</param>
 	private void SetBank(byte[] bank) {
 		PackBank(bank);
 		if (Dword(BankFlip) == 0) {
@@ -288,7 +289,11 @@ public sealed class Es1FmDriver : IEs1MidiDriver {
 		}
 	}
 
-	/// <summary><c>FmMidi_ProgramChange</c> (<c>000016fd</c>): <paramref name="program"/> kept as the channel's; no write.</summary>
+	/// <summary>
+	/// <c>FmMidi_ProgramChange</c> (<c>000016fd</c>): the program kept as the channel's; no write.
+	/// </summary>
+	/// <param name="program">The program.</param>
+	/// <param name="channel">The channel.</param>
 	private void ProgramChange(int program, int channel) => SetDword(Programs + channel * 4, program);
 
 	/// <summary>
@@ -338,11 +343,13 @@ public sealed class Es1FmDriver : IEs1MidiDriver {
 	}
 
 	/// <summary>
-	/// The level of <paramref name="voice"/>'s note (docs/es1/sound/fm-driver.md#the-level), as <c>FmMidi_NoteOn</c> and
-	/// <c>FmMidi_SetChannelVolume</c> work it out: the attenuation from the voice's kept velocity, the channel's
-	/// <paramref name="volume"/>, the curve at <c>0x2d9c</c> and the low six bits of the carrier's kept <c>0x40</c> byte.
-	/// The caller joins it with the top two bits of the operator's own byte.
+	/// The level of a voice's note (docs/es1/sound/fm-driver.md#the-level), as <c>FmMidi_NoteOn</c> and
+	/// <c>FmMidi_SetChannelVolume</c> work it out: the attenuation from the voice's kept velocity, the channel's the
+	/// channel's, the curve at <c>0x2d9c</c> and the low six bits of the carrier's kept <c>0x40</c> byte. The caller
+	/// joins it with the top two bits of the operator's own byte.
 	/// </summary>
+	/// <param name="voice">The voice.</param>
+	/// <param name="volume">The volume.</param>
 	private int Level(int voice, int volume) {
 		int scaled = Dword(Velocities + voice * 4) * ((volume << 7) / 0x7f) >> 7 & 0xff;
 		int curve = Byte(LevelCurve + (scaled >> 1));
@@ -386,6 +393,9 @@ public sealed class Es1FmDriver : IEs1MidiDriver {
 	/// <c>0x66</c> the bend range kept; <c>0x79</c> <see cref="ResetControllers"/>; <c>0x7b</c> <see cref="AllNotesOff"/>.
 	/// Any other controller does nothing.
 	/// </summary>
+	/// <param name="channel">The channel.</param>
+	/// <param name="controller">The controller's number.</param>
+	/// <param name="value">The controller's value.</param>
 	private void Controller(int channel, byte controller, byte value) {
 		switch (controller) {
 			case 0x07:
@@ -418,11 +428,13 @@ public sealed class Es1FmDriver : IEs1MidiDriver {
 	}
 
 	/// <summary>
-	/// <c>FmMidi_SetChannelVolume</c> (<c>00002286</c>), for a channel below 16: <paramref name="volume"/> kept as the
-	/// channel's, <c>0x2610</c> set, and <see cref="Level"/> written again for each playing voice of the channel from its kept
-	/// velocity, to the carrier and, first, to the modulator when the packed <c>+0x0e</c> of the channel's program in the
-	/// melodic bank is 0. That test reads the melodic bank for a drum voice too.
+	/// <c>FmMidi_SetChannelVolume</c> (<c>00002286</c>), for a channel below 16: the volume kept as the channel's,
+	/// <c>0x2610</c> set, and <see cref="Level"/> written again for each playing voice of the channel from its kept
+	/// velocity, to the carrier and, first, to the modulator when the packed <c>+0x0e</c> of the channel's program in
+	/// the melodic bank is 0. That test reads the melodic bank for a drum voice too.
 	/// </summary>
+	/// <param name="channel">The channel.</param>
+	/// <param name="volume">The volume.</param>
 	private void SetChannelVolume(int channel, byte volume) {
 		if (channel >= 16) {
 			return;
@@ -488,10 +500,12 @@ public sealed class Es1FmDriver : IEs1MidiDriver {
 	}
 
 	/// <summary>
-	/// <c>FmMidi_PitchBend</c> (<c>000018bf</c>) (docs/es1/sound/fm-driver.md#pitch-bend), for a channel below 16 other than
-	/// <see cref="DrumChannel"/>: <paramref name="bend"/> kept as the channel's, the channel marked as having had a bend,
-	/// and each playing voice of the channel given its note's bent frequency (<see cref="BendFrequency"/>).
+	/// <c>FmMidi_PitchBend</c> (<c>000018bf</c>) (docs/es1/sound/fm-driver.md#pitch-bend), for a channel below 16 other
+	/// than <see cref="DrumChannel"/>: the bend kept as the channel's, the channel marked as having had a bend, and
+	/// each playing voice of the channel given its note's bent frequency (<see cref="BendFrequency"/>).
 	/// </summary>
+	/// <param name="channel">The channel.</param>
+	/// <param name="bend">The bend byte.</param>
 	private void PitchBend(int channel, byte bend) {
 		if (channel >= 16 || channel == DrumChannel) {
 			return;
@@ -536,7 +550,8 @@ public sealed class Es1FmDriver : IEs1MidiDriver {
 		return (int)(frequency + step * ((bend - 0x40) * 1000 >> 6) / 1000);
 	}
 
-	/// <summary>The dword of the frequency table at <paramref name="index"/>, an unsigned index with no bound.</summary>
+	/// <summary>The dword of the frequency table at an index, an unsigned index with no bound.</summary>
+	/// <param name="index">The table index.</param>
 	private uint FrequencyAt(uint index) => (uint)Dword(Frequencies + (int)(index * 4));
 
 	/// <summary>
@@ -544,6 +559,7 @@ public sealed class Es1FmDriver : IEs1MidiDriver {
 	/// all playing, for each channel from 0 that has had no pitch bend, the lowest voice that last played for it; failing
 	/// both, the voice numbered as <paramref name="channel"/>, less 9 above 8.
 	/// </summary>
+	/// <param name="channel">The channel the note is on.</param>
 	private int AllocVoice(int channel) {
 		for (int voice = 0; voice < Voices; voice++) {
 			if (Byte(VoiceNotes + voice) == 0) {
@@ -634,10 +650,12 @@ public sealed class Es1FmDriver : IEs1MidiDriver {
 		Write(0xb0 + voice, Byte(FrequencyHigh + voice));
 	}
 
-	/// <summary>The modulator's operator offset of <paramref name="voice"/>, from the pairs at <c>0x2d81</c>.</summary>
+	/// <summary>The modulator's operator offset of a voice, from the pairs at <c>0x2d81</c>.</summary>
+	/// <param name="voice">The voice.</param>
 	private int Modulator(int voice) => Byte(OperatorOffsets + voice * 2);
 
-	/// <summary>The carrier's operator offset of <paramref name="voice"/>, from the pairs at <c>0x2d81</c>.</summary>
+	/// <summary>The carrier's operator offset of a voice, from the pairs at <c>0x2d81</c>.</summary>
+	/// <param name="voice">The voice.</param>
 	private int Carrier(int voice) => Byte(OperatorOffsets + voice * 2 + 1);
 
 	/// <summary><c>Opl_Write</c> (<c>00001c64</c>)(register, value): the register a byte, as retail's.</summary>

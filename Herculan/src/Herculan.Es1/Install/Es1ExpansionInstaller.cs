@@ -59,7 +59,10 @@ public sealed class Es1ExpansionInstaller {
 		_source = source;
 	}
 
-	/// <summary>An installer for <paramref name="source"/>, or null when it holds no <see cref="ScriptPath"/> or no <c>VOL\PZONES1.VOL</c>.</summary>
+	/// <summary>
+	/// An installer for a disc, or null when it holds no <see cref="ScriptPath"/> or no <c>VOL\PZONES1.VOL</c>.
+	/// </summary>
+	/// <param name="source">The disc.</param>
 	public static Es1ExpansionInstaller? Identify(GameDisc source) =>
 		source.FileExists(ScriptPath) && source.FileExists(ExpansionArchivePath) ? new Es1ExpansionInstaller(source) : null;
 
@@ -201,10 +204,11 @@ public sealed class Es1ExpansionInstaller {
 	private static bool Has(string installRoot, string relativePath) => File.Exists(CaseInsensitivePath.Combine(installRoot, relativePath));
 
 	/// <summary>
-	/// Whether <paramref name="name"/> matches the DOS wildcard <paramref name="pattern"/>: the name and the extension
-	/// matched apart, <c>?</c> one character and <c>*</c> any run, ignoring case, so <c>*.*</c> takes a file with no
-	/// extension too (<c>STUFF\M1</c>).
+	/// Whether a name matches a DOS wildcard: the name and the extension matched apart, <c>?</c> one character and
+	/// <c>*</c> any run, ignoring case, so <c>*.*</c> takes a file with no extension too (<c>STUFF\M1</c>).
 	/// </summary>
+	/// <param name="name">The file's name.</param>
+	/// <param name="pattern">The wildcard.</param>
 	private static bool DosMatch(string name, string pattern) {
 		static (string Stem, string Extension) Split(string s) {
 			int dot = s.LastIndexOf('.');

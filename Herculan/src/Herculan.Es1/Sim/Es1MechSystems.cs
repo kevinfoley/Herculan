@@ -114,9 +114,11 @@ public static class Es1MechSystems {
 	private static readonly int[] RadarLockedSubtypes = [0, 4];
 
 	/// <summary>
-	/// The systems tick on <paramref name="machine"/>. Retail's machine always holds a manager; one with none, before
+	/// The systems tick on one machine. Retail's machine always holds a manager; one with none, before
 	/// <c>Mech_ConfigureLoadout</c> has run, gives its weapons nothing and holds no lock.
 	/// </summary>
+	/// <param name="machine">The machine.</param>
+	/// <param name="globals">The simulation's globals.</param>
 	public static void PerTickSystemsUpdate(Es1Mech machine, Es1SimGlobals globals) {
 		var clock = globals.Clock;
 		var mounts = machine.Mounts;

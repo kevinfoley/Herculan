@@ -51,12 +51,16 @@ public sealed class Es1TtmManager {
 	private uint _randomState;
 
 	/// <summary>
-	/// <c>Ttm_ManagerCtor</c>(0, <paramref name="backgroundPage"/>, <i>b</i>, <paramref name="count"/>): a
-	/// <see cref="Es1TtmMode.Simulator"/> manager with the count, the page <i>a</i>, the display <c>000bdd28</c>, the
-	/// prefix cleared, and <c>rand</c>'s state seeded with <c>srand(clock())</c>. <c>clock()</c> counts the program's run
-	/// in ticks; this engine seeds with the host's millisecond count, which changes only which draws a random wait makes.
+	/// <c>Ttm_ManagerCtor</c>: a <see cref="Es1TtmMode.Simulator"/> manager with the count, the page <i>a</i>, the
+	/// display <c>000bdd28</c>, the prefix cleared, and <c>rand</c>'s state seeded with <c>srand(clock())</c>.
+	/// <c>clock()</c> counts the program's run in ticks; this engine seeds with the host's millisecond count, which
+	/// changes only which draws a random wait makes.
 	/// </summary>
+	/// <param name="display">The display.</param>
+	/// <param name="backgroundPage">The background page.</param>
+	/// <param name="count">The count.</param>
 	/// <param name="read">The resource reader, (folder, name) to the file's bytes or null; with none every load fails.</param>
+	/// <param name="seed">The seed; with none, the host's millisecond count.</param>
 	public Es1TtmManager(Es1VideoMemory display, int backgroundPage, byte count, Func<string, string, byte[]?>? read,
 			uint? seed = null) {
 		Mode = Es1TtmMode.Simulator;
@@ -76,11 +80,11 @@ public sealed class Es1TtmManager {
 		RandomBelow = randomBelow;
 	}
 
-	/// <summary>
-	/// The shell's globals as the image holds them, before <see cref="Configure"/>: no handles. The display is the shell's
-	/// <c>000ab616</c>, the dirty list the one <c>Shell_PresentFrame</c> flushes, and <paramref name="randomBelow"/>
-	/// <c>Math_RandomBelow</c> on <c>Shell_RandomState</c> (<c>0009aec0</c>).
-	/// </summary>
+	/// <summary>The shell's globals as the image holds them, before <see cref="Configure"/>: no handles.</summary>
+	/// <param name="display">The shell's display, <c>000ab616</c>.</param>
+	/// <param name="read">The resource reader, (folder, name) to the file's bytes or null; with none every load fails.</param>
+	/// <param name="dirty">The dirty list <c>Shell_PresentFrame</c> flushes.</param>
+	/// <param name="randomBelow"><c>Math_RandomBelow</c> on <c>Shell_RandomState</c> (<c>0009aec0</c>).</param>
 	public static Es1TtmManager ForShell(Es1VideoMemory display, Func<string, string, byte[]?>? read, Es1DirtyList dirty,
 			Func<short, int> randomBelow) => new(display, read, dirty, randomBelow);
 
@@ -149,7 +153,8 @@ public sealed class Es1TtmManager {
 	/// <summary><c>Shell_SoundOption</c> (<c>0007fcb9</c>), PREFERENCES' SOUND, while which the sound commands act; none reads 0.</summary>
 	public Func<byte>? SoundOption { get; set; }
 
-	/// <summary>Handle <paramref name="handle"/>'s script, or none.</summary>
+	/// <summary>A handle's script, or none.</summary>
+	/// <param name="handle">The handle.</param>
 	public Es1TtmPlayer? Script(int handle) => handle >= 0 && handle < _handles.Length ? _handles[handle] : null;
 
 	/// <summary>
@@ -194,7 +199,10 @@ public sealed class Es1TtmManager {
 		PendingTicks++;
 	}
 
-	/// <summary><c>Ttm_Open</c>(manager, <paramref name="mode"/>, <paramref name="loop"/>, <paramref name="name"/>), the simulator's, which takes no render context.</summary>
+	/// <summary><c>Ttm_Open</c>, the simulator's, which takes no render context.</summary>
+	/// <param name="mode">The script's mode.</param>
+	/// <param name="loop">The loop flag.</param>
+	/// <param name="name">The script's name.</param>
 	public byte Open(int mode, int loop, string name) => Open(mode, loop, null, name);
 
 	/// <summary>
@@ -260,11 +268,13 @@ public sealed class Es1TtmManager {
 	}
 
 	/// <summary>
-	/// <c>Ttm_SetPage</c>(<paramref name="page"/>, <paramref name="handle"/>): the shell's (<c>000468fc</c>) answers
-	/// <c>TtmScript_SetPage</c> (<c>000470e7</c>) for the handle's script, which below the page count moves to the page,
-	/// reloads the wait, clears the once, sound and page-ran flags and sets the mode to playing; the simulator's
-	/// (<c>ES1DBSIM 00069904</c>) only stores the page below the count. 0 for an empty handle.
+	/// <c>Ttm_SetPage</c>: the shell's (<c>000468fc</c>) answers <c>TtmScript_SetPage</c> (<c>000470e7</c>) for the
+	/// handle's script, which below the page count moves to the page, reloads the wait, clears the once, sound and
+	/// page-ran flags and sets the mode to playing; the simulator's (<c>ES1DBSIM 00069904</c>) only stores the page
+	/// below the count. 0 for an empty handle.
 	/// </summary>
+	/// <param name="page">The page.</param>
+	/// <param name="handle">The script's handle.</param>
 	public bool SetPage(short page, byte handle) => Script(handle) is { } script && script.SetPage(page);
 
 	/// <summary><c>Ttm_SetMode</c> (<c>00046948</c>): the script's mode set, 1; 0 for an empty handle.</summary>
@@ -394,11 +404,12 @@ public sealed class Es1TtmManager {
 	}
 
 	/// <summary>
-	/// <c>TtmScript_BuildPath</c>(script, <paramref name="name"/>), the prefix put before the name with its first
-	/// <c>.SCR</c>, <c>.BMP</c> and <c>.PAL</c> rewritten to <c>.DBM</c>, <c>.DBA</c> and <c>.DPL</c>: the shell's
-	/// (<c>00047138</c>) upper-cases the name first (and rewrites <c>.RAW</c> to itself); the simulator's
-	/// (<c>ES1DBSIM 00079b54</c>) matches the name as written.
+	/// <c>TtmScript_BuildPath</c>, the prefix put before the name with its first <c>.SCR</c>, <c>.BMP</c> and
+	/// <c>.PAL</c> rewritten to <c>.DBM</c>, <c>.DBA</c> and <c>.DPL</c>: the shell's (<c>00047138</c>) upper-cases the
+	/// name first (and rewrites <c>.RAW</c> to itself); the simulator's (<c>ES1DBSIM 00079b54</c>) matches the name as
+	/// written.
 	/// </summary>
+	/// <param name="name">The file's name.</param>
 	internal string BuildPath(string name) {
 		if (Mode == Es1TtmMode.Shell) {
 			name = name.ToUpperInvariant();
@@ -413,7 +424,11 @@ public sealed class Es1TtmManager {
 		}
 	}
 
-	/// <summary><c>VolRStream_CtorFromPath</c>'s open of <paramref name="path"/>, its folder before the last backslash: the bytes, or null when it fails.</summary>
+	/// <summary>
+	/// <c>VolRStream_CtorFromPath</c>'s open of a path, its folder before the last backslash: the bytes, or null when
+	/// it fails.
+	/// </summary>
+	/// <param name="path">The path.</param>
 	internal byte[]? Read(string path) {
 		int slash = path.LastIndexOf('\\');
 		return _read?.Invoke(slash < 0 ? "" : path[..slash], path[(slash + 1)..]);

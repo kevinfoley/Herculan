@@ -14,15 +14,18 @@ public static class Es1PlayerCockpitUpdate {
 	public const int FullEnergy = 10000;
 
 	/// <summary>
-	/// The update on <paramref name="machine"/> through <paramref name="cockpit"/>, <c>CockpitViewInstance</c>: step 1's
-	/// energy meter value (<see cref="Es1EnergyMeter.SetValue"/>), the shields' exchange with the shield display
-	/// (<see cref="Es1Shields.BalanceInputRead"/>) and the weapon manager's per-frame pass (<see cref="Es1WeaponMounts.PerFrameUpdate"/>); step 2's
-	/// exchange with the throttle gauge; then a copy of the gunsight's block takes the pitch, and unless the machine is immobilized
-	/// (<c>+0x9e</c>) the heading and the twist; when its selection at offset 6 is not the machine's target, the lamp is
-	/// cleared, the holders' counts moved, the selection made the target with <see cref="Es1Mech.TargetChanged"/> set, and
-	/// with no target and TRACK's latch set <c>g_CenterTurretMode</c> set; then the lamp at offset <c>0x25</c> and the copy
-	/// to <c>Gunsight_SetValues</c>.
+	/// The update on the machine through <c>CockpitViewInstance</c>: step 1's energy meter value
+	/// (<see cref="Es1EnergyMeter.SetValue"/>), the shields' exchange with the shield display
+	/// (<see cref="Es1Shields.BalanceInputRead"/>) and the weapon manager's per-frame pass
+	/// (<see cref="Es1WeaponMounts.PerFrameUpdate"/>); step 2's exchange with the throttle gauge; then a copy of the
+	/// gunsight's block takes the pitch, and unless the machine is immobilized (<c>+0x9e</c>) the heading and the
+	/// twist; when its selection at offset 6 is not the machine's target, the lamp is cleared, the holders' counts
+	/// moved, the selection made the target with <see cref="Es1Mech.TargetChanged"/> set, and with no target and
+	/// TRACK's latch set <c>g_CenterTurretMode</c> set; then the lamp at offset <c>0x25</c> and the copy to
+	/// <c>Gunsight_SetValues</c>.
 	/// </summary>
+	/// <param name="machine">The machine.</param>
+	/// <param name="cockpit">The cockpit, <c>CockpitViewInstance</c>.</param>
 	public static void Run(Es1Mech machine, Es1Cockpit cockpit) {
 		var globals = cockpit.Globals;
 

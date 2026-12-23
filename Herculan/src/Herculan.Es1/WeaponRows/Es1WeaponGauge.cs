@@ -83,27 +83,36 @@ public abstract class Es1WeaponGauge {
 	}
 
 	/// <summary>
-	/// Whether the row's parts are mirrored: on an expansion install, bit <paramref name="row"/> of the low byte of the
-	/// layout block's <paramref name="mask"/>, so never for row 8 (docs/es1/simulation/cockpit-weapon-gauges.md#the-expansions-rows).
-	/// The base game reads no mask.
+	/// Whether the row's parts are mirrored: on an expansion install, the row's bit of the low byte of the layout
+	/// block's mask, so never for row 8 (docs/es1/simulation/cockpit-weapon-gauges.md#the-expansions-rows). The base
+	/// game reads no mask.
 	/// </summary>
+	/// <param name="cockpit">The cockpit.</param>
+	/// <param name="mask">The layout block's mask.</param>
+	/// <param name="row">The weapon row.</param>
 	protected static bool IsMirrored(Es1Cockpit cockpit, int mask, short row) =>
 		cockpit.Globals.Build.IsExpansion && (mask & (byte)(1 << row)) != 0;
 
 	/// <summary>
-	/// A part's rect <paramref name="part"/>, relative to its row, placed in the row <paramref name="row"/>: moved by the
-	/// row's top-left, or, <paramref name="mirrored"/>, as far left of the row's <i>x1</i> as it lay right of its <i>x0</i>.
+	/// A part's rect, relative to its row, placed in the row: moved by the row's top-left, or, mirrored, as far left of
+	/// the row's <i>x1</i> as it lay right of its <i>x0</i>.
 	/// </summary>
+	/// <param name="part">The part's rect.</param>
+	/// <param name="row">The row's rect.</param>
+	/// <param name="mirrored">Whether the row is mirrored.</param>
 	protected static Es1Rect PlacePart(Es1GauRect part, Es1Rect row, bool mirrored) =>
 		mirrored
 			? new Es1Rect(row.X1 - part.X1, row.Y0 + part.Y0, row.X1 - part.X0, row.Y0 + part.Y1)
 			: Es1Rect.From(part).Offset(row.X0, row.Y0);
 
-	/// <summary><c>strncpy</c>(<c>+0x7a</c>, <paramref name="name"/>, 12), as a string.</summary>
+	/// <summary><c>strncpy</c>(<c>+0x7a</c>, name, 12), as a string.</summary>
+	/// <param name="name">The name.</param>
 	protected static string Truncate(string? name) =>
 		name == null ? "" : name.Length > NameLength ? name[..NameLength] : name;
 
-	/// <summary>Font <paramref name="index"/> of <c>ColorSchemePanels</c>; null when it is missing.</summary>
+	/// <summary>A font of <c>ColorSchemePanels</c>; null when it is missing.</summary>
+	/// <param name="fonts"><c>ColorSchemePanels</c>.</param>
+	/// <param name="index">The font's index.</param>
 	internal static HudFont? Font(IReadOnlyList<HudFont?> fonts, int index) =>
 		index >= 0 && index < fonts.Count ? fonts[index] : null;
 }
@@ -133,10 +142,11 @@ public abstract class Es1WeaponRowGauge : Es1WeaponGauge {
 	public abstract void SetState(Es1WeaponRowState block);
 
 	/// <summary>
-	/// Child 0's click, the two rows' shared case: with bit 1 of <paramref name="value"/> set (the right button),
-	/// <c>WeaponMounts_ToggleChainMember</c> (<c>0000d5e4</c>)(the weapon manager of <c>CockpitViewInstance</c>'s machine,
-	/// the row); otherwise <c>CockpitView_ArmWeaponByGauge</c> (<c>0002d098</c>)(cockpit, gauge).
+	/// Child 0's click, the two rows' shared case: with bit 1 of the value set (the right button),
+	/// <c>WeaponMounts_ToggleChainMember</c> (<c>0000d5e4</c>)(the weapon manager of <c>CockpitViewInstance</c>'s
+	/// machine, the row); otherwise <c>CockpitView_ArmWeaponByGauge</c> (<c>0002d098</c>)(cockpit, gauge).
 	/// </summary>
+	/// <param name="value">The click's button bits.</param>
 	protected void OnSelectClick(short value) {
 		if ((value & 2) != 0) {
 			Cockpit.Machine?.Mounts?.ToggleChainMember(Row);

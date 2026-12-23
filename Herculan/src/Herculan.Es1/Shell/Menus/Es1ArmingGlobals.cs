@@ -61,7 +61,12 @@ public sealed class Es1ArmingGlobals(Es1ShellLines lines) {
 	/// <summary>The table <see cref="WeaponListPosition"/> and the others read: the single mission's in <c>Shell_Mode</c> 0, the career's in any other.</summary>
 	private short[] Table(short mode) => mode == 0 ? lines.SingleWeaponLines : lines.CareerWeaponLines;
 
-	/// <summary>The table's word for <paramref name="weapon"/>, the word before it for −1; retail reads further outside unchecked, which reads 0 here, an engine guard.</summary>
+	/// <summary>
+	/// The table's word for a weapon, the word before it for −1; retail reads further outside unchecked, which reads 0
+	/// here, an engine guard.
+	/// </summary>
+	/// <param name="mode">The list mode whose table is read.</param>
+	/// <param name="weapon">The weapon, -1 and up.</param>
 	private short LineOf(short mode, short weapon) {
 		if (weapon == -1) {
 			return mode == 0 ? SingleLineBefore : CareerLineBefore;
@@ -167,11 +172,14 @@ public sealed class Es1ArmingGlobals(Es1ShellLines lines) {
 		context.Screens.Bay is { } bay && bay.SelectedHerc is { } herc ? bay.Diagrams.CurrentMountWeapon(herc) : (short)-1;
 
 	/// <summary>
-	/// <c>Inventory_FormatCounts</c> (<c>00028242</c>)(the stock <c>[000aad62]</c>, <paramref name="lines"/>)
-	/// (<see cref="Es1WeaponStock.FormatCounts"/>), each line's weapon <see cref="WeaponAtListPosition"/>. Retail's lines
-	/// are the text table's own, so a count stays written in <c>eng\watext.bin</c>'s line until the next; here each
-	/// changed line is written back to <see cref="Es1ShellData.Text"/> at the number <see cref="ListLines"/> gives it.
+	/// <c>Inventory_FormatCounts</c> (<c>00028242</c>) on the stock <c>[000aad62]</c>
+	/// (<see cref="Es1WeaponStock.FormatCounts"/>), each line's weapon <see cref="WeaponAtListPosition"/>. Retail's
+	/// lines are the text table's own, so a count stays written in <c>eng\watext.bin</c>'s line until the next; here
+	/// each changed line is written back to <see cref="Es1ShellData.Text"/> at the number <see cref="ListLines"/> gives
+	/// it.
 	/// </summary>
+	/// <param name="context">The menus' shared context.</param>
+	/// <param name="lines">The list's lines, whose counts are written.</param>
 	public void FormatCounts(Es1MenuContext context, string?[] lines) {
 		short mode = context.Mission.Mode;
 		context.Mission.Roster.Stocks[0].FormatCounts(mode, lines, position => WeaponAtListPosition(mode, position));

@@ -54,17 +54,19 @@ public sealed class Es1MenuBanks {
 	/// <c>Resource_LoadBitmapArray</c> (<c>0004b7df</c>) of <c>res32\</c><paramref name="name"/>: the file's frames. A file
 	/// that does not read gives none here; what retail's load returns then is dlg-menu-dialogs.md's Open.
 	/// </summary>
+	/// <param name="name">The file's name within <c>res32\</c>.</param>
 	public IReadOnlyList<DynamixBitmap>? Load(string name) =>
 		_content.Read("res32", name) is { } bytes ? new DynamixBitmapArrayTransformer().Parse(bytes)?.Images : null;
 
 	/// <summary>
-	/// <c>00037827</c>(<paramref name="id"/>), the bank <c>Menu_BuildFromDlg</c> hands a kind-16 control and ARMING's case
-	/// takes while memory is low: the id looked up among the eleven at <c>0008144c</c> (targets at <c>00081478</c>); 1611
+	/// <c>00037827</c>, the bank <c>Menu_BuildFromDlg</c> hands a kind-16 control and ARMING's case takes while memory
+	/// is low: the id looked up among the eleven at <c>0008144c</c> (targets at <c>00081478</c>); 1611
 	/// (<c>0003784a</c>) <c>res32\insignia.dba</c>, 1803 (<c>000378d6</c>) <c>res32\allweap.dba</c> and 1914 to 1916
 	/// (<c>000378f9</c>) <c>res32\check.dba</c> into <see cref="SharedBank"/>, 1615 to 1618 (<c>0003786d</c>)
-	/// <see cref="Mechs"/>, each loaded when its dword is empty and then the dword returned as it stands; any id outside the
-	/// eleven none, the <c>XOR EAX,EAX</c> at <c>0003791c</c>.
+	/// <see cref="Mechs"/>, each loaded when its dword is empty and then the dword returned as it stands; any id
+	/// outside the eleven none, the <c>XOR EAX,EAX</c> at <c>0003791c</c>.
 	/// </summary>
+	/// <param name="id">The id looked up.</param>
 	public IReadOnlyList<DynamixBitmap>? ForControl(short id) {
 		if (id == InsigniaTile) {
 			return SharedBank ??= Load("INSIGNIA.DBA");
@@ -89,7 +91,10 @@ public sealed class Es1MenuBanks {
 		return null;
 	}
 
-	/// <summary>Whether <see cref="ForControl"/> gives a bank of its own for <paramref name="id"/>, the ids whose cases are ported.</summary>
+	/// <summary>
+	/// Whether <see cref="ForControl"/> gives a bank of its own for an id, the ids whose cases are ported.
+	/// </summary>
+	/// <param name="id">The id looked up.</param>
 	public static bool HasBankFor(short id) =>
 		id is InsigniaTile or ArmingAnimation || id is >= FirstHercTile and <= LastHercTile || id is >= FirstCheckTile and <= LastCheckTile;
 

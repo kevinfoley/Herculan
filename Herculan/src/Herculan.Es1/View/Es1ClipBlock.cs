@@ -36,10 +36,11 @@ public sealed class Es1ClipBlock {
 		regions.Blocks.ToArray());
 
 	/// <summary>
-	/// Every region moved down by <paramref name="dy"/> rows in place, as the view shake moves the current view's
+	/// Every region moved down in place, as the view shake moves the current view's
 	/// (docs/es1/simulation/cockpit-views.md#the-view-shake): a rect's two rows, a span block's first row as an
 	/// <c>int16</c>. A block holds its regions by pointer, so the render context's copy of it moves with it.
 	/// </summary>
+	/// <param name="dy">The rows moved.</param>
 	public void MoveRows(int dy) {
 		for (int i = 0; i < _rects.Length; i++) {
 			var rect = _rects[i];
@@ -52,20 +53,27 @@ public sealed class Es1ClipBlock {
 	}
 
 	/// <summary>
-	/// The energy meter's shift of its <c>edg\ENG_CLP</c> regions (docs/es1/formats/hd-ed-clip-regions.md#which-files): each
-	/// span block's first row moved down by <paramref name="dy"/> and each of its spans' two columns right by
-	/// <paramref name="dx"/>, as <c>int16</c>. Retail reads every region's data as a span block's; a rect region, which no
-	/// retail <c>ENG_CLP</c> file holds, is kept as loaded here, an engine guard.
+	/// The energy meter's shift of its <c>edg\ENG_CLP</c> regions (docs/es1/formats/hd-ed-clip-regions.md#which-files):
+	/// each span block's first row and its spans' two columns moved, as <c>int16</c>. Retail reads every region's data
+	/// as a span block's; a rect region, which no retail <c>ENG_CLP</c> file holds, is kept as loaded here, an engine
+	/// guard.
 	/// </summary>
+	/// <param name="dx">Added to each span's columns, rightward.</param>
+	/// <param name="dy">Added to each block's first row, downward.</param>
 	public Es1ClipBlock Shifted(int dx, int dy) => new(_rects, _spans.Select(block => new Es1ClipSpanBlock {
 		FirstRow = (short)(block.FirstRow + dy),
 		Rows = block.Rows.Select(span => new Es1ClipSpan { Start = (short)(span.Start + dx), End = (short)(span.End + dx) }).ToArray(),
 	}).ToArray());
 
-	/// <summary>A block of the one rect region {<paramref name="x0"/>, <paramref name="y0"/>, <paramref name="x1"/>, <paramref name="y1"/>}, its bounds included.</summary>
+	/// <summary>A block of one rect region, its bounds included.</summary>
+	/// <param name="x0">The left column.</param>
+	/// <param name="y0">The top row.</param>
+	/// <param name="x1">The right column.</param>
+	/// <param name="y1">The bottom row.</param>
 	public static Es1ClipBlock FromRect(int x0, int y0, int x1, int y1) => new([(x0, y0, x1, y1)], []);
 
-	/// <summary>A block of the rect regions <paramref name="rects"/>, in order, their bounds included.</summary>
+	/// <summary>A block of rect regions, their bounds included.</summary>
+	/// <param name="rects">The regions, in order.</param>
 	public static Es1ClipBlock FromRects(params (int X0, int Y0, int X1, int Y1)[] rects) => new(rects.ToArray(), []);
 
 	/// <summary>

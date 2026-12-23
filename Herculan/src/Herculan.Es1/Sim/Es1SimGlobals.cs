@@ -465,19 +465,23 @@ public interface IEs1SimObject : IEs1Placed {
 	short TorsoTwistAngle => 0;
 
 	/// <summary>
-	/// Slot <c>+0x38</c>, the shield facing <paramref name="bearing"/>, which the AI's weapon choice weighs: the base's
+	/// Slot <c>+0x38</c>, the shield facing a bearing, which the AI's weapon choice weighs: the base's
 	/// <c>SimObject_GetShieldByHeadingZero</c> (<c>0000d6c0</c>) answers 0.
 	/// </summary>
+	/// <param name="bearing">The bearing.</param>
 	short GetShieldByHeading(short bearing) => 0;
 
 	/// <summary>Slot <c>+0x3c</c>, the speed the AI's shot leads by: the base's <c>SimObject_GetSpeedZero</c> (<c>0000d6c8</c>) answers 0.</summary>
 	short GetSpeed() => 0;
 
 	/// <summary>
-	/// Slot <c>+0x50</c>, how <paramref name="candidate"/>'s combat rating compares with the object's, 0 to 2, which
-	/// <see cref="Ai.Es1Targets.SelectTarget"/> indexes its weights by: the base's <c>SimObject_CompareCombatRatingStub</c>
-	/// (<c>0000d730</c>) answers 1 (docs/es1/simulation/sim-object-base.md#the-base-classs-own-functions).
+	/// Slot <c>+0x50</c>, how a candidate's combat rating compares with the object's, 0 to 2, which
+	/// <see cref="Ai.Es1Targets.SelectTarget"/> indexes its weights by: the base's
+	/// <c>SimObject_CompareCombatRatingStub</c> (<c>0000d730</c>) answers 1
+	/// (docs/es1/simulation/sim-object-base.md#the-base-classs-own-functions).
 	/// </summary>
+	/// <param name="candidate">The object compared.</param>
+	/// <param name="globals">The simulation's globals.</param>
 	short CompareCombatRating(IEs1SimObject candidate, Es1SimGlobals globals) => 1;
 
 	/// <summary>
@@ -490,28 +494,35 @@ public interface IEs1SimObject : IEs1Placed {
 	bool BearingInSensorArc(short bearing) => Es1SensorModel.BearingInSensorArc(Heading, bearing);
 
 	/// <summary>
-	/// Slot <c>+0x4c</c>, the enemy-sighted callout, with the globals it reads and <c>PlayerMech</c>
-	/// (<paramref name="playerMech"/>): the base's <c>SimObject_AiEnemySightedNoOp</c> (<c>0000e75c</c>) does nothing.
+	/// Slot <c>+0x4c</c>, the enemy-sighted callout, with the globals it reads and <c>PlayerMech</c>: the base's
+	/// <c>SimObject_AiEnemySightedNoOp</c> (<c>0000e75c</c>) does nothing.
 	/// </summary>
+	/// <param name="sighted">The enemy sighted.</param>
+	/// <param name="globals">The simulation's globals.</param>
+	/// <param name="playerMech">The player's machine.</param>
 	void AiEnemySighted(IEs1SimObject sighted, Es1SimGlobals globals, Es1Mech playerMech) {
 	}
 
 	/// <summary>
-	/// Slot <c>+0x54</c>, taking fire, (object, <paramref name="damage"/>, <paramref name="attacker"/>), which the shot sweep
-	/// calls on an object a shot strikes: the base's <c>Mech_ShareContact</c> (<c>0000d760</c>), which leaves the damage
-	/// unread and shares the attacker as a contact (<see cref="Es1SensorModel.ShareContact"/>,
+	/// Slot <c>+0x54</c>, taking fire, , which the shot sweep calls on an object a shot strikes: the base's
+	/// <c>Mech_ShareContact</c> (<c>0000d760</c>), which leaves the damage unread and shares the attacker as a contact
+	/// (<see cref="Es1SensorModel.ShareContact"/>,
 	/// docs/es1/simulation/sim-object-base.md#the-base-classs-own-functions).
 	/// </summary>
+	/// <param name="damage">The damage.</param>
+	/// <param name="attacker">The attacker.</param>
+	/// <param name="globals">The simulation's globals.</param>
 	void AiOnTakingFire(short damage, IEs1SimObject attacker, Es1SimGlobals globals) =>
 		Es1SensorModel.ShareContact(this, attacker, globals);
 
 	/// <summary>
-	/// Slot <c>+0x68</c>, (object, <paramref name="blocker"/>), which the shot sweep calls on a shot's owner when a zone
-	/// shape or an object on its own side stops the shot short of its target
-	/// (docs/es1/simulation/world.md#shots-against-objects--sim_raycastobjectlist-0001f1d0):
-	/// the base's <c>SimObject_AiOnLineOfFireBlockedNoOp</c> (<c>0000d778</c>) does nothing
+	/// Slot <c>+0x68</c>, , which the shot sweep calls on a shot's owner when a zone shape or an object on its own side
+	/// stops the shot short of its target
+	/// (docs/es1/simulation/world.md#shots-against-objects--sim_raycastobjectlist-0001f1d0): the base's
+	/// <c>SimObject_AiOnLineOfFireBlockedNoOp</c> (<c>0000d778</c>) does nothing
 	/// (docs/es1/simulation/sim-object-base.md#the-base-classs-own-functions).
 	/// </summary>
+	/// <param name="blocker">What blocks the line of fire.</param>
 	void AiOnLineOfFireBlocked(IEs1Placed blocker) {
 	}
 
@@ -528,9 +539,12 @@ public interface IEs1SimObject : IEs1Placed {
 	void RunInto();
 
 	/// <summary>
-	/// Slot <c>+0x64</c>, what the damage write tells the attacker that put <paramref name="victim"/> out of the fight:
-	/// the base's <c>SimObject_CreditNeutralisedTargetNoOp</c> (<c>0000d774</c>) does nothing.
+	/// Slot <c>+0x64</c>, what the damage write tells the attacker that put the victim out of the fight: the base's
+	/// <c>SimObject_CreditNeutralisedTargetNoOp</c> (<c>0000d774</c>) does nothing.
 	/// </summary>
+	/// <param name="alreadyImmobilized">Whether the victim was already immobilized.</param>
+	/// <param name="victim">The object put out of the fight.</param>
+	/// <param name="globals">The simulation's globals.</param>
 	void CreditNeutralisedTarget(bool alreadyImmobilized, IEs1SimObject victim, Es1SimGlobals globals) {
 	}
 
@@ -552,7 +566,11 @@ public interface IEs1SimObject : IEs1Placed {
 	/// <summary><c>Context_GetTransform</c> of <c>+6</c>: the rotation from its angles, at its position.</summary>
 	Transform3 Frame { get; }
 
-	/// <summary>Slot <c>+0x24</c>, the hit test: the distance along <paramref name="shot"/>'s ray at which it is struck, 0 for a miss.</summary>
+	/// <summary>
+	/// Slot <c>+0x24</c>, the hit test: the distance along the shot's ray at which it is struck, 0 for a miss.
+	/// </summary>
+	/// <param name="shot">The shot.</param>
+	/// <param name="globals">The simulation's globals.</param>
 	int HitTest(Es1Shot shot, Es1SimGlobals globals);
 
 	/// <summary>
@@ -603,17 +621,24 @@ public interface IEs1SimObject : IEs1Placed {
 	Transform3? AimNodeTransform();
 
 	/// <summary>
-	/// The posed node, in the object's own frame, of part <paramref name="partId"/>, found through slot <c>+0x24</c> of the
-	/// shape its instance holds; null for none, and for an object whose parts nothing reads by id.
+	/// The posed node, in the object's own frame, of a part, found through slot <c>+0x24</c> of the shape its instance
+	/// holds; null for none, and for an object whose parts nothing reads by id.
 	/// </summary>
+	/// <param name="partId">The part's id.</param>
 	Transform3? PartNodeTransform(int partId) => null;
 
-	/// <summary>Slot <c>+0x58</c>: the component a missile fired with <paramref name="angles"/> from <paramref name="from"/> steers at, or −1.</summary>
+	/// <summary>
+	/// Slot <c>+0x58</c>: the component a missile fired from a point at given angles steers at, or −1.
+	/// </summary>
+	/// <param name="from">The point the missile fires from.</param>
+	/// <param name="angles">The angles it fires at.</param>
 	short ComponentNearestAim(Vec3i from, (short Pitch, short Roll, short Heading) angles);
 
-	/// <summary>Slot <c>+0x5c</c>: where <paramref name="component"/> stands in the world.</summary>
+	/// <summary>Slot <c>+0x5c</c>: where a component stands in the world.</summary>
+	/// <param name="component">The component.</param>
 	Vec3i ComponentPosition(short component);
 
-	/// <summary>Slot <c>+0x70</c>: whether a missile of <paramref name="subtype"/> it fires has lock, so takes its target.</summary>
+	/// <summary>Slot <c>+0x70</c>: whether a missile of a subtype it fires has lock, so takes its target.</summary>
+	/// <param name="subtype">The missile subtype.</param>
 	bool MissileLockState(short subtype);
 }

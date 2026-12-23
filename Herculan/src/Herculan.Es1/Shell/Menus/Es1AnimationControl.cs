@@ -51,14 +51,19 @@ public sealed class Es1AnimationControl : Es1DUIControl {
 	private readonly Func<Es1TtmManager?> _scripts;
 
 	/// <summary>
-	/// <c>0001eff6</c>(control, <paramref name="max"/>, <paramref name="min"/>, <paramref name="tracked"/>,
-	/// <paramref name="id"/>, <paramref name="handles"/>, <paramref name="rect"/>): <c>DUIControl_Ctor</c>(control, 0,
-	/// id, rect), so <c>Tab</c> passes over it; the slider's minimum, maximum and tracked point (twice), <c>+0x2c</c> 1 and
-	/// tracking 1; then the handles, the maximum again, script 0 the one shown, the frame record, and
-	/// <see cref="Es1DUIControl.Changed"/> cleared. <see cref="Framed"/> is not set by the constructor and starts clear
-	/// here.
+	/// <c>0001eff6</c>: <c>DUIControl_Ctor</c>(control, 0, id, rect), so <c>Tab</c> passes over it; the slider's
+	/// minimum, maximum and tracked point (twice), <c>+0x2c</c> 1 and tracking 1; then the handles, the maximum again,
+	/// script 0 the one shown, the frame record, and <see cref="Es1DUIControl.Changed"/> cleared. <see cref="Framed"/>
+	/// is not set by the constructor and starts clear here.
 	/// </summary>
+	/// <param name="data">The shell's shared data.</param>
 	/// <param name="scripts">The shell's scripts (<see cref="Es1ShellScreens.Scripts"/>), which the slots set playing, hidden and to a page.</param>
+	/// <param name="max">The slider's maximum.</param>
+	/// <param name="min">The slider's minimum.</param>
+	/// <param name="tracked">The slider's tracked point.</param>
+	/// <param name="id">The control's id.</param>
+	/// <param name="handles">The script handles.</param>
+	/// <param name="rect">The control's rectangle.</param>
 	public Es1AnimationControl(Es1ShellData data, Func<Es1TtmManager?> scripts, short max, short min, short tracked, short id,
 			byte[] handles, Es1Rect rect) : base(false, 0, rect) {
 		_data = data;
@@ -104,10 +109,11 @@ public sealed class Es1AnimationControl : Es1DUIControl {
 	public bool Framed { get; private set; }
 
 	/// <summary>
-	/// Handle <paramref name="index"/> of <see cref="Handles"/>. Retail reads the byte before them for −1 and, in the base
-	/// game, the byte after them for 18, which <see cref="SelectPrev"/> and <see cref="SelectNext"/> can reach; either is
-	/// no handle here, an engine guard.
+	/// One handle of <see cref="Handles"/>. Retail reads the byte before them for −1 and, in the base game, the byte
+	/// after them for 18, which <see cref="SelectPrev"/> and <see cref="SelectNext"/> can reach; either is no handle
+	/// here, an engine guard.
 	/// </summary>
+	/// <param name="index">The handle's position, -1 and up.</param>
 	private byte Handle(int index) => Handles is { } handles && index >= 0 && index < handles.Length ? handles[index] : Es1TtmManager.NoHandle;
 
 	/// <summary>
@@ -202,10 +208,11 @@ public sealed class Es1AnimationControl : Es1DUIControl {
 	}
 
 	/// <summary>
-	/// Slot <c>+0x24</c>, <c>0001f359</c>(control, <paramref name="index"/>), the one ARMING calls: while
-	/// <see cref="Shown"/> is 0 or more its script hidden; the index stored; for an index of 0 or more that script moved to
-	/// page 1 and set playing, so it starts again; <see cref="Es1DUIControl.Changed"/> set. −1 shows none.
+	/// Slot <c>+0x24</c>, <c>0001f359</c>, the one ARMING calls: while <see cref="Shown"/> is 0 or more its script
+	/// hidden; the index stored; for an index of 0 or more that script moved to page 1 and set playing, so it starts
+	/// again; <see cref="Es1DUIControl.Changed"/> set. −1 shows none.
 	/// </summary>
+	/// <param name="index">The script to show, an index into <see cref="Handles"/>.</param>
 	public void Select(short index) {
 		var scripts = _scripts();
 		if (Shown >= 0) {

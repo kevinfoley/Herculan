@@ -55,15 +55,21 @@ public sealed class Es1Base : IEs1SimObject {
 	private readonly AnimationThread?[] _threads = new AnimationThread?[MaxThreads];
 
 	/// <summary>
-	/// <c>Base_Construct</c>'s steps on a structure the pool has given (<see cref="Es1BasePool.Construct"/>), in its order:
-	/// <c>SimObjectBase_ConstructStatic</c> on <paramref name="shape"/> for the plain class, <c>SimObjectBase_ConstructAnimated</c>
-	/// for the other two, so only theirs is an animated instance; the base's fields, the actions none and the flag number
-	/// −1 (<see cref="Word174"/>), and <c>ObjectList_Add</c>; the class's table, with the radar <c>+0x90</c> set for a radar
-	/// mast; the threads; the starting condition <paramref name="condition"/>; then the cell countdown, the type record and
-	/// the record's <c>0x06</c> and <c>0x08</c>. The base's <c>+0x92</c> and <c>+0xa1</c> set to 1 are not held: nothing ported
-	/// reads <c>+0x92</c>, and the scanner takes <c>+0xa1</c> as set (<see cref="Mfd.Es1MfdScannerScreen"/>). The behaviour
-	/// block <c>+0x47</c> is not built (<see cref="BehaviourDescriptor"/>).
+	/// <c>Base_Construct</c>'s steps on a structure the pool has given (<see cref="Es1BasePool.Construct"/>), in its
+	/// order: <c>SimObjectBase_ConstructStatic</c> on the shape for the plain class,
+	/// <c>SimObjectBase_ConstructAnimated</c> for the other two, so only theirs is an animated instance; the base's
+	/// fields, the actions none and the flag number −1 (<see cref="Word174"/>), and <c>ObjectList_Add</c>; the class's
+	/// table, with the radar <c>+0x90</c> set for a radar mast; the threads; the starting condition; then the cell countdown, the type record and the record's <c>0x06</c> and
+	/// <c>0x08</c>. The base's <c>+0x92</c> and <c>+0xa1</c> set to 1 are not held: nothing ported reads <c>+0x92</c>,
+	/// and the scanner takes <c>+0xa1</c> as set (<see cref="Mfd.Es1MfdScannerScreen"/>). The behaviour block
+	/// <c>+0x47</c> is not built (<see cref="BehaviourDescriptor"/>).
 	/// </summary>
+	/// <param name="type">The base's type.</param>
+	/// <param name="baseClass">The base's class.</param>
+	/// <param name="shape">The standing shape.</param>
+	/// <param name="hulk">The wreck's shape, or null.</param>
+	/// <param name="record">The mission's record for the structure.</param>
+	/// <param name="globals">The simulation's globals.</param>
 	internal Es1Base(Es1BaseType type, Es1BaseClass baseClass, Es1BaseShape shape, Es1BaseShape? hulk, Es1ScriptBase record,
 			Es1SimGlobals globals) {
 		Type = type;
@@ -143,7 +149,8 @@ public sealed class Es1Base : IEs1SimObject {
 	/// <summary>The instance's cell array <c>+8</c>, a cell per sequence of <see cref="StandingShape"/>.</summary>
 	public short[] CellFrames { get; }
 
-	/// <summary>The cell of <paramref name="sequence"/>, 0 past the array.</summary>
+	/// <summary>A sequence's cell, 0 past the array.</summary>
+	/// <param name="sequence">The cell sequence.</param>
 	public short CellFrame(int sequence) => sequence >= 0 && sequence < CellFrames.Length ? CellFrames[sequence] : (short)0;
 
 	/// <summary><c>+0x195</c> and <c>+0x199</c>, the two animation threads, null where none was built.</summary>
@@ -388,10 +395,11 @@ public sealed class Es1Base : IEs1SimObject {
 		Es1BaseDamage.ApplyDamageExpansion(this, attacker, damage, component, globals);
 
 	/// <summary>
-	/// The posed node of part <paramref name="partId"/>, found through slot <c>+0x24</c> of the shape the instance
-	/// <c>+0x2e</c> holds and the instance's node array <c>+0x16</c>; null for a static instance or a shape with no such
-	/// part. Its callers ask it only of a standing structure; once the wreck is in it answers null.
+	/// The posed node of a part, found through slot <c>+0x24</c> of the shape the instance <c>+0x2e</c> holds and the
+	/// instance's node array <c>+0x16</c>; null for a static instance or a shape with no such part. Its callers ask it
+	/// only of a standing structure; once the wreck is in it answers null.
 	/// </summary>
+	/// <param name="partId">The part's id.</param>
 	public Transform3? PartNodeTransform(int partId) {
 		if (Instance == null || !ReferenceEquals(Shape, StandingShape)) {
 			return null;
@@ -499,10 +507,11 @@ public sealed class Es1Base : IEs1SimObject {
 
 	/// <summary>
 	/// <c>SimObject_ApplyRootMotionIfEnabled</c> (<c>0000215c</c>) with the instance animated: the root seeded with the
-	/// identity, the animation stepped by <paramref name="time"/>, the root's translation put through the rotation and added
-	/// to the position and its angles to the object's, the rotation word cleared
+	/// identity, the animation stepped by the time, the root's translation put through the rotation and added to the
+	/// position and its angles to the object's, the rotation word cleared
 	/// (docs/es1/simulation/object-classes.md#animation-threads-and-root-motion). The root is the first thread's.
 	/// </summary>
+	/// <param name="time">The time stepped.</param>
 	internal void ApplyRootMotionIfEnabled(short time) {
 		if (Instance == null) {
 			return;
@@ -609,12 +618,15 @@ public sealed class Es1BasePool {
 /// </summary>
 public static class Es1BaseGroups {
 	/// <summary>
-	/// <c>Base_AttachToGroup</c>(<paramref name="structure"/>, <paramref name="slot"/>, <paramref name="group"/>): the group
-	/// and slot stored; a rotation whose first angle holds the sentinel becomes (0, 0, the group's heading) with
-	/// <c>+0x2c</c> cleared; a position whose Z is negative becomes the group's point, or the route's waypoint at the
-	/// cursor, spread by the formation, with no height added. A group with neither point nor waypoint leaves the position,
-	/// where the original reads the waypoint of no route, an engine guard.
+	/// <c>Base_AttachToGroup</c>: the group and slot stored; a rotation whose first angle holds the sentinel becomes
+	/// (0, 0, the group's heading) with <c>+0x2c</c> cleared; a position whose Z is negative becomes the group's point,
+	/// or the route's waypoint at the cursor, spread by the formation, with no height added. A group with neither point
+	/// nor waypoint leaves the position, where the original reads the waypoint of no route, an engine guard.
 	/// </summary>
+	/// <param name="structure">The structure.</param>
+	/// <param name="slot">The member slot.</param>
+	/// <param name="group">The group joined.</param>
+	/// <param name="formations">The base formations.</param>
 	public static void Attach(Es1Base structure, int slot, Es1MissionGroup group, HercWorks.Core.Data.File.Dat.Sim.Es1BaseFormations formations) {
 		structure.Group = group;
 		structure.MemberSlot = slot;
@@ -629,12 +641,15 @@ public static class Es1BaseGroups {
 	}
 
 	/// <summary>
-	/// <c>Base_ApplyFormationOffset</c>(<paramref name="structure"/>, <paramref name="position"/>): nothing for member slot
-	/// 0; otherwise <c>BaseFormation_GetSlotOffset</c> (<c>0000441c</c>)(structure, slot, the group's formation), the two
-	/// <c>int32</c> at <c>000bc190</c> + formation × <c>0x38</c> + slot × 8 − 8 with a Z of 0, through
-	/// <see cref="Es1Formation.RotateAndAddOffset"/>. Neither number is checked, so a slot counts on through the table; an
-	/// index outside it, which retail reads past the array, takes no offset here, an engine guard.
+	/// <c>Base_ApplyFormationOffset</c>: nothing for member slot 0; otherwise <c>BaseFormation_GetSlotOffset</c>
+	/// (<c>0000441c</c>)(structure, slot, the group's formation), the two <c>int32</c> at <c>000bc190</c> + formation ×
+	/// <c>0x38</c> + slot × 8 − 8 with a Z of 0, through <see cref="Es1Formation.RotateAndAddOffset"/>. Neither number
+	/// is checked, so a slot counts on through the table; an index outside it, which retail reads past the array, takes
+	/// no offset here, an engine guard.
 	/// </summary>
+	/// <param name="structure">The structure.</param>
+	/// <param name="position">The position offset.</param>
+	/// <param name="formations">The base formations.</param>
 	public static Vec3i ApplyOffset(Es1Base structure, Vec3i position, HercWorks.Core.Data.File.Dat.Sim.Es1BaseFormations formations) {
 		if (structure.MemberSlot == 0 || structure.Group is not { } group) {
 			return position;

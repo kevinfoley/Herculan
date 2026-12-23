@@ -11,10 +11,6 @@ namespace Herculan.Es2.Cockpit;
 /// One entry per <c>.GAU</c> weapon row, in row order — see <see cref="WeaponRowState"/>. A row no
 /// mount claims is not drawn.
 /// </param>
-/// <param name="WeaponPaintOrder">
-/// The rows' slots in the order to draw them, the most recently repainted last — see
-/// <see cref="WeaponRowRepaintOrder"/>. Null draws them in slot order.
-/// </param>
 /// <param name="ShieldFront">
 /// Front shield readout, 0-200. This is the shield <i>balance</i>, not the charge — the original
 /// prints <c>balance * 200 &gt;&gt; 10</c> here and its complement below, so the pair always sums to 200 even
@@ -81,6 +77,11 @@ namespace Herculan.Es2.Cockpit;
 /// And what F5's did: the selection. Same screen class, same record, different subject -
 /// see <see cref="MfdStatusSubject"/>.
 /// </param>
+/// <param name="Scanner">
+/// What F4's scanner plots — its contacts, its display range and the radar mode it mirrors from the
+/// machine. See <see cref="MfdScannerState"/>.
+/// </param>
+/// <param name="Message">The message port's ticker.</param>
 /// <param name="Command">
 /// What the Heads-Down Display's command display draws that the herc's <c>.GAU</c> does not supply —
 /// the map camera and its markers, the three comm boxes, and which pilot and order are selected. See
@@ -94,14 +95,6 @@ namespace Herculan.Es2.Cockpit;
 /// What a squadmate's video box is showing this frame, or null when nobody is transmitting. Drawn
 /// over whichever MFD screen is up, because the original's update draws it before the screen's own
 /// paint slot ever runs — see <see cref="SquadCommChannel"/>.
-/// </param>
-/// <param name="Scanner">
-/// What F4's scanner plots — its contacts, its display range and the radar mode it mirrors from the
-/// machine. See <see cref="MfdScannerState"/>.
-/// </param>
-/// <param name="NavMap">
-/// Where F3's NAV MAP is centred and which way it is turned — the piloted machine — and the
-/// terrain raster it draws. See <see cref="MfdNavMapState"/>.
 /// </param>
 /// <param name="PilotVideos">
 /// What each of the Heads-Down Display's three comm boxes is showing, or a null entry for a box on
@@ -120,6 +113,10 @@ namespace Herculan.Es2.Cockpit;
 /// <param name="NavMarker">
 /// The same for the marker the player drops on themselves, which wears its own colour and prints no
 /// line. Null while none is down — see <see cref="NavMarker"/>.
+/// </param>
+/// <param name="NavMap">
+/// Where F3's NAV MAP is centred and which way it is turned — the piloted machine — and the
+/// terrain raster it draws. See <see cref="MfdNavMapState"/>.
 /// </param>
 /// <param name="TrainingMessage">
 /// What the training port is showing in place of <paramref name="PilotMessage"/> — a training
@@ -156,6 +153,10 @@ namespace Herculan.Es2.Cockpit;
 /// <param name="FlashingWidgets">
 /// The buttons a key or another press made for the player is holding down for a moment —
 /// <see cref="Input.PressFlashes{TId}.Lit"/>. Null for none. Read it through <see cref="ShowsPressed"/>.
+/// </param>
+/// <param name="WeaponPaintOrder">
+/// The rows' slots in the order to draw them, the most recently repainted last — see
+/// <see cref="WeaponRowRepaintOrder"/>. Null draws them in slot order.
 /// </param>
 public readonly record struct CockpitHudState(
 	IReadOnlyList<WeaponRowState> Weapons,

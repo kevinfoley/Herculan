@@ -34,7 +34,7 @@ internal static class Es1DeathFlash {
 	private const int DeathSound = 0x26;
 
 	/// <summary>
-	/// <c>Sim_DeathFlash</c> on <paramref name="simulation"/>, in its order:
+	/// <c>Sim_DeathFlash</c> , in its order:
 	/// <list type="number">
 	/// <item>the three palettes loaded (<c>Palette_LoadDpl</c>, <c>00063584</c>);</item>
 	/// <item>the digital sounds stopped (<see cref="Sound.Es1Sound.StopDigitalSounds"/>), and on an expansion install
@@ -64,6 +64,7 @@ internal static class Es1DeathFlash {
 	/// pages. No frame is drawn after it, so the canvas would otherwise keep the fade's last frame beside the cleared
 	/// screen, and its cockpit art would show through <c>world0</c>'s colors.</para>
 	/// </summary>
+	/// <param name="simulation">The simulation.</param>
 	public static IEnumerable<Es1Wait> Run(Es1Simulation simulation) {
 		if (simulation.Frame is not { } frame || simulation.ViewChain.Manager is not { } views || simulation.Panels is not { } panels) {
 			yield break;
@@ -143,10 +144,12 @@ internal static class Es1DeathFlash {
 	}
 
 	/// <summary>
-	/// <c>Palette_LoadDpl</c> of <c>dpl\</c><paramref name="name"/>, through <c>ResourcePath_BuildFolderName</c> with the
-	/// folder name <c>000980d0</c> points at, as its entries (<see cref="Es1PaletteFade.Entries"/>); none when the file
-	/// is missing or does not read.
+	/// <c>Palette_LoadDpl</c> of a <c>dpl\</c> file, through <c>ResourcePath_BuildFolderName</c> with the folder name
+	/// <c>000980d0</c> points at, as its entries (<see cref="Es1PaletteFade.Entries"/>); none when the file is missing
+	/// or does not read.
 	/// </summary>
+	/// <param name="content">The game content, or null.</param>
+	/// <param name="name">The palette's file name within <c>dpl\</c>.</param>
 	private static uint[]? LoadDpl(GameContent? content, string name) =>
 		content?.Read("dpl", name + ".DPL") is { } bytes && new DynamixPaletteTransformer().Parse(bytes) is { } palette
 			? Es1PaletteFade.Entries(palette)

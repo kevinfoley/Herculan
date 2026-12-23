@@ -52,7 +52,11 @@ public sealed class Es1CursorImage {
 			(bitmap.Flags & OpaqueFlag) != 0);
 	}
 
-	/// <summary>A cursor of <paramref name="width"/> × <paramref name="rows"/> pixels, for a test.</summary>
+	/// <summary>A cursor, for a test.</summary>
+	/// <param name="width">The width in pixels.</param>
+	/// <param name="rows">The height in pixels.</param>
+	/// <param name="hotspotX">The hotspot's x.</param>
+	/// <param name="hotspotY">The hotspot's y.</param>
 	internal static Es1CursorImage Of(int width, int rows, int hotspotX, int hotspotY) =>
 		new(width, rows, new byte[width * rows], hotspotX, hotspotY, false);
 

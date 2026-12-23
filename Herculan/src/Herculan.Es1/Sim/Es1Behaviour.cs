@@ -95,17 +95,23 @@ public sealed class Es1BehaviourBlock {
 	/// <summary>The machine offset of <see cref="Scratch"/>'s first byte: the block's <c>+0x0d</c> on the block at <c>+0x47</c>.</summary>
 	public const int ScratchOffset = 0x54;
 
-	/// <summary>The <c>int16</c> of <see cref="Scratch"/> at machine offset <paramref name="offset"/>.</summary>
+	/// <summary>The <c>int16</c> of <see cref="Scratch"/> at a machine offset.</summary>
+	/// <param name="offset">The machine offset.</param>
 	public short ScratchInt16(int offset) => BinaryPrimitives.ReadInt16LittleEndian(Scratch.AsSpan(offset - ScratchOffset));
 
-	/// <summary>The <c>int16</c> of <see cref="Scratch"/> at machine offset <paramref name="offset"/> written.</summary>
+	/// <summary>The <c>int16</c> of <see cref="Scratch"/> at a machine offset written.</summary>
+	/// <param name="offset">The machine offset.</param>
+	/// <param name="value">The value written.</param>
 	public void SetScratchInt16(int offset, short value) =>
 		BinaryPrimitives.WriteInt16LittleEndian(Scratch.AsSpan(offset - ScratchOffset), value);
 
-	/// <summary>The <c>int32</c> of <see cref="Scratch"/> at machine offset <paramref name="offset"/>.</summary>
+	/// <summary>The <c>int32</c> of <see cref="Scratch"/> at a machine offset.</summary>
+	/// <param name="offset">The machine offset.</param>
 	public int ScratchInt32(int offset) => BinaryPrimitives.ReadInt32LittleEndian(Scratch.AsSpan(offset - ScratchOffset));
 
-	/// <summary>The <c>int32</c> of <see cref="Scratch"/> at machine offset <paramref name="offset"/> written.</summary>
+	/// <summary>The <c>int32</c> of <see cref="Scratch"/> at a machine offset written.</summary>
+	/// <param name="offset">The machine offset.</param>
+	/// <param name="value">The value written.</param>
 	public void SetScratchInt32(int offset, int value) =>
 		BinaryPrimitives.WriteInt32LittleEndian(Scratch.AsSpan(offset - ScratchOffset), value);
 

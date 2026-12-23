@@ -70,7 +70,11 @@ public sealed class Es1CockpitCursors {
 		_cursor.SetImage(Edge);
 	}
 
-	/// <summary><c>Cockpit_SetForwardCursor</c> (<c>0002df04</c>)(index): cursor <paramref name="index"/> in the forward slot, passed on when that slot is active.</summary>
+	/// <summary>
+	/// <c>Cockpit_SetForwardCursor</c> (<c>0002df04</c>): the cursor put in the forward slot, passed on when that slot
+	/// is active.
+	/// </summary>
+	/// <param name="index">The cursor's index.</param>
 	public void SetForwardCursor(int index) {
 		Forward = Image(index);
 		if (Active == Es1CursorSlot.Forward) {
@@ -78,7 +82,11 @@ public sealed class Es1CockpitCursors {
 		}
 	}
 
-	/// <summary><c>Cockpit_SetOffForwardCursor</c> (<c>0002df6c</c>)(index): cursor <paramref name="index"/> in the other views' slot, passed on when that slot is active.</summary>
+	/// <summary>
+	/// <c>Cockpit_SetOffForwardCursor</c> (<c>0002df6c</c>): the cursor put in the other views' slot, passed on when
+	/// that slot is active.
+	/// </summary>
+	/// <param name="index">The cursor's index.</param>
 	public void SetOffForwardCursor(int index) {
 		OffForward = Image(index);
 		if (Active == Es1CursorSlot.OffForward) {
@@ -93,9 +101,10 @@ public sealed class Es1CockpitCursors {
 	public void UseOffForwardCursor() => Use(Es1CursorSlot.OffForward);
 
 	/// <summary>
-	/// <paramref name="slot"/> the active slot and its cursor passed on; while the edge slot is active, the slot it goes
-	/// back to instead.
+	/// A slot made the active slot and its cursor passed on; while the edge slot is active, it becomes the slot that
+	/// goes back to instead.
 	/// </summary>
+	/// <param name="slot">The slot.</param>
 	private void Use(Es1CursorSlot slot) {
 		if (Active == Es1CursorSlot.Edge) {
 			Saved = slot;

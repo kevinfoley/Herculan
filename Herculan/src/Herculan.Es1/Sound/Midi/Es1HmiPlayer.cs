@@ -78,10 +78,13 @@ public sealed class Es1HmiPlayer(Es1MidiDrivers drivers, Es1HmiSongs songs) {
 	}
 
 	/// <summary>
-	/// <c>HmiMidi_SendEvent</c> (docs/es1/sound/song-player.md#the-tick): <paramref name="midiEvent"/> to the driver in
-	/// <paramref name="driverSlot"/> as the file holds it, except a controller 7, whose value is kept per slot and channel and
-	/// sent as ((value × the song volume) >> 7) × the master volume >> 7, or 0 while the song is muted.
+	/// <c>HmiMidi_SendEvent</c> (docs/es1/sound/song-player.md#the-tick): An event to a slot's driver as the file holds
+	/// it, except a controller 7, whose value is kept per slot and channel and sent as ((value × the song volume) >> 7)
+	/// × the master volume >> 7, or 0 while the song is muted.
 	/// </summary>
+	/// <param name="song">The song.</param>
+	/// <param name="midiEvent">The event's bytes.</param>
+	/// <param name="driverSlot">The driver slot.</param>
 	public void SendEvent(Es1HmiSong song, ReadOnlySpan<byte> midiEvent, int driverSlot) {
 		if (drivers.Driver(driverSlot) is not { } driver) {
 			return;
@@ -156,9 +159,12 @@ public sealed class Es1HmiPlayer(Es1MidiDrivers drivers, Es1HmiSongs songs) {
 	}
 
 	/// <summary>
-	/// Handles the event at the track's place: answers the bytes to move on by, or −1 when the song ended.
-	/// <paramref name="advance"/> is cleared when a branch has read the next delta already.
+	/// Handles the event at the track's place: answers the bytes to move on by, or −1 when the song ended. The advance
+	/// flag is cleared when a branch has read the next delta already.
 	/// </summary>
+	/// <param name="song">The song.</param>
+	/// <param name="t">The track's number.</param>
+	/// <param name="advance">Cleared when the position has already moved.</param>
 	private int HandleEvent(Es1HmiSong song, int t, ref bool advance) {
 		var track = song.Tracks[t];
 		var events = track.Events;
@@ -247,7 +253,9 @@ public sealed class Es1HmiPlayer(Es1MidiDrivers drivers, Es1HmiSongs songs) {
 		}
 	}
 
-	/// <summary>The entry of the track's list with <paramref name="id"/>, the first of them; null for none.</summary>
+	/// <summary>The entry of the track's list with an id, the first of them; null for none.</summary>
+	/// <param name="track">The track.</param>
+	/// <param name="id">The entry's id.</param>
 	private static Es1SongBranch? Find(Es1HmiTrack track, byte id) => track.Branches.FirstOrDefault(b => b.Id == id);
 
 	/// <summary>
@@ -269,11 +277,14 @@ public sealed class Es1HmiPlayer(Es1MidiDrivers drivers, Es1HmiSongs songs) {
 	}
 
 	/// <summary>
-	/// The branch of a whole song: each track from 1 that has events moves to its entry of <paramref name="id"/> (one
-	/// without that entry stays), reads the delta there, zeroes its ticks, sends a program change with the entry's program
-	/// on the channel of the event it lands on, then each pair of the entry's data as a controller on that channel.
-	/// <paramref name="advance"/> is cleared once a track has been moved.
+	/// The branch of a whole song: each track from 1 that has events moves to its entry of the id (one without that
+	/// entry stays), reads the delta there, zeroes its ticks, sends a program change with the entry's program on the
+	/// channel of the event it lands on, then each pair of the entry's data as a controller on that channel. The
+	/// advance flag is cleared once a track has been moved.
 	/// </summary>
+	/// <param name="song">The song.</param>
+	/// <param name="id">The entry's id.</param>
+	/// <param name="advance">Cleared once a track has been moved.</param>
 	private void BranchSong(Es1HmiSong song, byte id, ref bool advance) {
 		for (int t = 1; t < song.TrackCount; t++) {
 			var track = song.Tracks[t];

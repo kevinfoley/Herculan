@@ -93,10 +93,13 @@ public sealed class Es1Locomotion {
 	}
 
 	/// <summary>
-	/// <c>Mech_ApplyThrottleInput</c>'s step 3 for a step that is not 0: the throttle moved by <paramref name="step"/> and
-	/// clamped to the lever mode's range, or 0 when it is not 0 and would change sign, so a sign change waits a tick at
-	/// zero. The zero test is retail's, of the throttle's low 12 bits.
+	/// <c>Mech_ApplyThrottleInput</c>'s step 3 for a step that is not 0: the throttle moved by the step and clamped to
+	/// the lever mode's range, or 0 when it is not 0 and would change sign, so a sign change waits a tick at zero. The
+	/// zero test is retail's, of the throttle's low 12 bits.
 	/// </summary>
+	/// <param name="throttle">The throttle.</param>
+	/// <param name="step">The step, not 0.</param>
+	/// <param name="throttleLeverMode">The throttle lever mode.</param>
 	public static short MoveThrottle(short throttle, short step, short throttleLeverMode) {
 		short next = (short)(throttle + step);
 		if ((throttle & 0xfff) != 0 && next < 0 != throttle < 0) {
@@ -148,6 +151,9 @@ public sealed class Es1Locomotion {
 	/// decides it, and within it the throttle's. A lever's axis (<see cref="LeverAxis"/>) has its steering negated in advance
 	/// where this answers true, so a lever's steering always takes its sign from the direction of travel.
 	/// </summary>
+	/// <param name="throttle">The throttle.</param>
+	/// <param name="throttleAxis">The throttle axis.</param>
+	/// <param name="throttleLeverMode">The throttle lever mode.</param>
 	public static bool SteerSignFromAxis(short throttle, short throttleAxis, short throttleLeverMode) {
 		short axis = throttleLeverMode < 0 ? (short)-throttleAxis : throttleAxis;
 		return Magnitude(axis) > SteerByThrottleDeflection && axis < 1 != throttle >= 0;
@@ -223,6 +229,10 @@ public sealed class Es1Locomotion {
 	/// to <paramref name="forwardTopSpeed"/>, and falling to half of it at the top speed, in retail's integer arithmetic
 	/// (docs/es1/simulation/mech-locomotion.md#turning).
 	/// </summary>
+	/// <param name="speed">The speed.</param>
+	/// <param name="forwardTopSpeed">The forward top speed.</param>
+	/// <param name="topTurnRate">The greatest turn rate.</param>
+	/// <param name="heldTurn">Whether the gait machine holds the turn.</param>
 	public static short TurnTent(short speed, short forwardTopSpeed, short topTurnRate, bool heldTurn) {
 		int magnitude = Magnitude(speed);
 		if (heldTurn || magnitude < MinimumTurningSpeed) {

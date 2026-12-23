@@ -15,16 +15,23 @@ namespace Herculan.Es1.WeaponRows;
 /// </summary>
 public sealed class Es1AmmoWeaponGauge : Es1WeaponRowGauge {
 	/// <summary>
-	/// <c>AmmoWeaponGauge_Ctor</c> (<c>000373a4</c>)(0, <paramref name="mount"/>, <paramref name="name"/>,
-	/// <paramref name="row"/>, <paramref name="cockpit"/>, block), the block the ammunition block at 164 with the row's
-	/// rect <paramref name="rect"/> in its first 16 bytes: with (<i>x</i>, <i>y</i>) the row's top-left, child 0 the
-	/// chained number button on the block's rect at <c>+0x10</c> moved by it and registered on the cockpit's root; the
-	/// name's first 12 bytes; the value rect, the block's rect at <c>+0x20</c> moved by it; the round count's label in
-	/// <c>cpylw</c> placed left-aligned over it with zero margins and the fill color <see cref="Es1WeaponGauge.DarkPlate"/>;
-	/// and the state block cleared.
-	/// The expansion's (<c>ES1XDBSIM 0003ae60</c>) mirrors the parts of a row the block's mask names
+	/// <c>AmmoWeaponGauge_Ctor</c> (<c>000373a4</c>), the block the ammunition block at 164 with the row's rect in its
+	/// first 16 bytes: with (<i>x</i>, <i>y</i>) the row's top-left, child 0 the chained number button on the block's
+	/// rect at <c>+0x10</c> moved by it and registered on the cockpit's root; the name's first 12 bytes; the value
+	/// rect, the block's rect at <c>+0x20</c> moved by it; the round count's label in <c>cpylw</c> placed left-aligned
+	/// over it with zero margins and the fill color <see cref="Es1WeaponGauge.DarkPlate"/>; and the state block
+	/// cleared. The expansion's (<c>ES1XDBSIM 0003ae60</c>) mirrors the parts of a row the block's mask names
 	/// (docs/es1/simulation/cockpit-weapon-gauges.md#the-expansions-rows).
 	/// </summary>
+	/// <param name="cockpit">The cockpit.</param>
+	/// <param name="mount">The weapon mount.</param>
+	/// <param name="name">The weapon's name.</param>
+	/// <param name="row">The weapon row.</param>
+	/// <param name="rect">The row's rect.</param>
+	/// <param name="block">The ammunition block.</param>
+	/// <param name="fonts"><c>ColorSchemePanels</c>.</param>
+	/// <param name="pushButtons"><c>CockpitPButtonsBank</c>.</param>
+	/// <param name="offline"><c>STRINGS0.STR</c> group 2's <c>OFFLINE</c>.</param>
 	internal Es1AmmoWeaponGauge(Es1Cockpit cockpit, Es1WeaponMount mount, string? name, short row, Es1Rect rect,
 			Es1GauAmmunitionRowBlock block, IReadOnlyList<HudFont?> fonts, IReadOnlyList<DynamixBitmap>? pushButtons,
 			string? offline)
@@ -90,10 +97,11 @@ public sealed class Es1AmmoWeaponGauge : Es1WeaponRowGauge {
 	}
 
 	/// <summary>
-	/// Slot <c>+0x14</c>, <c>AmmoWeaponGauge_SetState</c> (<c>000376b4</c>)(gauge, <paramref name="block"/>): a new round
-	/// count stored and the repaint counter set to 2; a new destroyed byte stored with the number button's state 2 for
-	/// set and 0 for clear; the three flags stored; the number button invalidated when a byte changed.
+	/// Slot <c>+0x14</c>, <c>AmmoWeaponGauge_SetState</c> (<c>000376b4</c>): a new round count stored and the repaint
+	/// counter set to 2; a new destroyed byte stored with the number button's state 2 for set and 0 for clear; the
+	/// three flags stored; the number button invalidated when a byte changed.
 	/// </summary>
+	/// <param name="block">The row's state block.</param>
 	public override void SetState(Es1WeaponRowState block) {
 		bool bytes = false;
 		if (block.Value != State.Value) {

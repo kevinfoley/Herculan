@@ -43,7 +43,11 @@ public sealed class Es1Canvas {
 	// The canvas memory's page that holds view `view`'s, numbered by column: view 3's 0, view 0's 1 and view 2's 2.
 	private static int Page(int view) => PageColumn(view)!.Value / Es1VideoMemory.PageWidth;
 
-	/// <summary>The canvas column view <paramref name="view"/>'s page starts at, view 0's at 320; none for views 1 and 4, which are not on the image plane.</summary>
+	/// <summary>
+	/// The canvas column a view's page starts at, view 0's at 320; none for views 1 and 4, which are not on the image
+	/// plane.
+	/// </summary>
+	/// <param name="view">The view.</param>
 	public static int? PageColumn(int view) => view switch {
 		3 => 0,
 		0 => Es1VideoMemory.PageWidth,
@@ -51,16 +55,21 @@ public sealed class Es1Canvas {
 		_ => null,
 	};
 
-	/// <summary>The rows view <paramref name="view"/>'s page shows: <see cref="Rows"/> for view 0 and <see cref="SideRows"/> for a side view.</summary>
+	/// <summary>
+	/// The rows a view's page shows: <see cref="Rows"/> for view 0 and <see cref="SideRows"/> for a side view.
+	/// </summary>
+	/// <param name="view">The view.</param>
 	public static int PageRows(int view) => view == 0 ? Rows : SideRows;
 
 	/// <summary>
-	/// <paramref name="display"/>'s draw page, drawn in view <paramref name="view"/>'s window, copied into that view's page
-	/// (<see cref="Es1VideoMemory.CopyPageFrom"/>) from the page's own origin, its base, not from where the view shake has
-	/// moved it: the shake's draws are moved against the page so that the picture stays put in the store, and the window
-	/// showing the canvas follows the screen's shaken row (<see cref="Es1ViewManager.ScreenCanvasPoint"/>). Nothing for a
-	/// view with no page.
+	/// The display's draw page, drawn in a view's window, copied into that view's page
+	/// (<see cref="Es1VideoMemory.CopyPageFrom"/>) from the page's own origin, its base, not from where the view shake
+	/// has moved it: the shake's draws are moved against the page so that the picture stays put in the store, and the
+	/// window showing the canvas follows the screen's shaken row (<see cref="Es1ViewManager.ScreenCanvasPoint"/>).
+	/// Nothing for a view with no page.
 	/// </summary>
+	/// <param name="display">The display whose draw page is copied.</param>
+	/// <param name="view">The view.</param>
 	public void TakeDrawnPage(Es1VideoMemory display, int view) {
 		if (PageColumn(view) is { } column) {
 			int page = display.DrawPage;

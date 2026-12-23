@@ -23,15 +23,21 @@ public sealed class Es1MTGfxListBox : Es1DUIControl {
 	private readonly Es1MenuBanks _banks;
 
 	/// <summary>
-	/// <c>0001eaef</c>(tile, <paramref name="max"/>, <paramref name="min"/>, <paramref name="word"/>, <paramref name="id"/>,
-	/// <paramref name="bank"/>, <paramref name="rect"/>): <c>DUIControl_Ctor</c>(tile, 0, id, rect), so <c>Tab</c> passes
-	/// over it; the slider's minimum, maximum and tracked point (the word, twice), <c>+0x2c</c> 1 and tracking 1; then the
-	/// bank, its frame count over the slider's maximum, the frame the word modulo the count (the remainder keeps the word's
-	/// sign, so −1 stays −1), the frame record, the frame color 10, not framed, and <see cref="Es1DUIControl.Changed"/>
-	/// cleared. A bank of none counts 0 frames here and keeps the word as the frame, an engine guard where retail reads the
-	/// count through a null pointer and divides by it.
+	/// <c>0001eaef</c>: <c>DUIControl_Ctor</c>(tile, 0, id, rect), so <c>Tab</c> passes over it; the slider's minimum,
+	/// maximum and tracked point (the word, twice), <c>+0x2c</c> 1 and tracking 1; then the bank, its frame count over
+	/// the slider's maximum, the frame the word modulo the count (the remainder keeps the word's sign, so −1 stays −1),
+	/// the frame record, the frame color 10, not framed, and <see cref="Es1DUIControl.Changed"/> cleared. A bank of
+	/// none counts 0 frames here and keeps the word as the frame, an engine guard where retail reads the count through
+	/// a null pointer and divides by it.
 	/// </summary>
+	/// <param name="data">The shell's shared data.</param>
 	/// <param name="banks">The banks <see cref="Dtor"/> hands <paramref name="bank"/> back to, retail's statics.</param>
+	/// <param name="max">The slider's maximum, before the bank's frame count replaces it.</param>
+	/// <param name="min">The slider's minimum.</param>
+	/// <param name="word">The word the frame is taken from.</param>
+	/// <param name="id">The tile's control id.</param>
+	/// <param name="bank">The tile's frames, or null.</param>
+	/// <param name="rect">The tile's rectangle.</param>
 	public Es1MTGfxListBox(Es1ShellData data, Es1MenuBanks banks, short max, short min, short word, short id,
 			IReadOnlyList<DynamixBitmap>? bank, Es1Rect rect) : base(false, 0, rect) {
 		_data = data;
@@ -130,7 +136,10 @@ public sealed class Es1MTGfxListBox : Es1DUIControl {
 		Changed = true;
 	}
 
-	/// <summary>Slot <c>+0x14</c>, <c>0001efbd</c>(tile, <paramref name="color"/>): the color stored, then slot <c>+0x10</c> (<see cref="Highlight"/>).</summary>
+	/// <summary>
+	/// Slot <c>+0x14</c>, <c>0001efbd</c>: the color stored, then slot <c>+0x10</c> (<see cref="Highlight"/>).
+	/// </summary>
+	/// <param name="color">The frame color.</param>
 	public void HighlightIn(short color) {
 		FrameColor = color;
 		Highlight();
@@ -167,7 +176,10 @@ public sealed class Es1MTGfxListBox : Es1DUIControl {
 		return (short)(next / Count);
 	}
 
-	/// <summary>Slot <c>+0x24</c>, <c>0001ef3f</c>(tile, <paramref name="frame"/>): the frame stored as given, <see cref="Es1DUIControl.Changed"/> set.</summary>
+	/// <summary>
+	/// Slot <c>+0x24</c>, <c>0001ef3f</c>: the frame stored as given, <see cref="Es1DUIControl.Changed"/> set.
+	/// </summary>
+	/// <param name="frame">The frame.</param>
 	public void SetFrame(short frame) {
 		Frame = frame;
 		Changed = true;

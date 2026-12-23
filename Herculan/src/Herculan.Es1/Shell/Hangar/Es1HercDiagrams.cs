@@ -83,13 +83,16 @@ public sealed class Es1HercDiagrams {
 	public bool ColossusTopShown { get; set; }
 
 	/// <summary>
-	/// The diagram of <paramref name="herc"/>, the HERC in <paramref name="hangar"/>'s <paramref name="slot"/>. Retail's
-	/// <c>Hangar_Read</c> (<c>00028c50</c>) builds each HERC's diagram as <c>Herc_Read</c> (<c>00023501</c>) reads it,
-	/// with the marked slot's word <see cref="Es1Hangar.MarkedSlotWord"/> for the HERC in the marked slot when the word
-	/// is not 0 and 0 otherwise; the hangar reads here are <c>HercWorks.Core</c>'s, which keep no diagrams, so the first
-	/// call for a HERC makes that build from the HERC and the hangar as they then stand, an engine reading that matches
-	/// retail's while nothing changes them between the read and the first draw.
+	/// The diagram of the HERC in a bay slot. Retail's <c>Hangar_Read</c> (<c>00028c50</c>) builds each HERC's diagram
+	/// as <c>Herc_Read</c> (<c>00023501</c>) reads it, with the marked slot's word
+	/// <see cref="Es1Hangar.MarkedSlotWord"/> for the HERC in the marked slot when the word is not 0 and 0 otherwise;
+	/// the hangar reads here are <c>HercWorks.Core</c>'s, which keep no diagrams, so the first call for a HERC makes
+	/// that build from the HERC and the hangar as they then stand, an engine reading that matches retail's while
+	/// nothing changes them between the read and the first draw.
 	/// </summary>
+	/// <param name="hangar">The career's hangar.</param>
+	/// <param name="slot">The bay slot.</param>
+	/// <param name="herc">The HERC in the slot.</param>
 	public Es1HercDiagram Of(Es1Hangar hangar, short slot, Es1HercRecord herc) {
 		var diagram = _diagrams.GetValue(herc, _ => new Es1HercDiagram());
 		if (!diagram.Built) {
@@ -99,7 +102,10 @@ public sealed class Es1HercDiagrams {
 		return diagram;
 	}
 
-	/// <summary>The diagram kept for <paramref name="herc"/>, made when there is none (<c>Herc_Ctor</c>'s fields), with no build.</summary>
+	/// <summary>
+	/// The diagram kept for the HERC, made when there is none (<c>Herc_Ctor</c>'s fields), with no build.
+	/// </summary>
+	/// <param name="herc">The HERC.</param>
 	private Es1HercDiagram State(Es1HercRecord herc) => _diagrams.GetValue(herc, _ => new Es1HercDiagram());
 
 	/// <summary>
@@ -286,7 +292,8 @@ public sealed class Es1HercDiagrams {
 		}
 	}
 
-	/// <summary>The body point of <paramref name="entry"/>; (0, 0) for one shorter than two words, an engine guard.</summary>
+	/// <summary>The entry's body point; (0, 0) for one shorter than two words, an engine guard.</summary>
+	/// <param name="entry">The <c>herc_res</c> entry.</param>
 	private static (int X, int Y) BodyPoint(Es1HercResourceRecord entry) => entry.BodyPoint is [var x, var y, ..] ? (x, y) : (0, 0);
 
 	/// <summary>
@@ -362,7 +369,12 @@ public sealed class Es1HercDiagrams {
 	public static bool FixExpansionMountCondition =>
 		Engine.Settings.TweakSettings.Current.GetSettingValue(Settings.Es1TweakSettingDefinitions.FixExpansionMountCondition);
 
-	/// <summary>Element <paramref name="index"/> of <paramref name="array"/>, which retail reads with no bounds test; null for no array or an index outside it, an engine guard.</summary>
+	/// <summary>
+	/// An array element, which retail reads with no bounds test; null for no array or an index outside it, an engine
+	/// guard.
+	/// </summary>
+	/// <param name="array">The array, or null.</param>
+	/// <param name="index">The element's index.</param>
 	private static T? Element<T>(T[]? array, int index) where T : class =>
 		array != null && index >= 0 && index < array.Length ? array[index] : null;
 
@@ -392,11 +404,13 @@ public sealed class Es1HercDiagrams {
 	}
 
 	/// <summary>
-	/// The mount the chassis' entry's drawing order (<c>Herc_MountDrawOrder</c>, the expansion's <c>[ES1XGO 00077f2c]</c>)
-	/// names at place <paramref name="place"/>. The base game's rows are nine words, so a place past the chassis' mounts
-	/// reads the row's 0; the expansion's arrays hold the mount count's words and retail reads past them; that place reads
-	/// 0 here, and a chassis with no entry −1, engine guards.
+	/// The mount the chassis' entry's drawing order (<c>Herc_MountDrawOrder</c>, the expansion's
+	/// <c>[ES1XGO 00077f2c]</c>) names at a place. The base game's rows are nine words, so a place past the chassis'
+	/// mounts reads the row's 0; the expansion's arrays hold the mount count's words and retail reads past them; that
+	/// place reads 0 here, and a chassis with no entry −1, engine guards.
 	/// </summary>
+	/// <param name="chassis">The chassis.</param>
+	/// <param name="place">The place in the drawing order.</param>
 	private short OrderedMount(short chassis, int place) {
 		if (Art.Entry(chassis) is not { } entry) {
 			return -1;
@@ -567,7 +581,8 @@ public sealed class Es1HercDiagrams {
 		DrawMounts(herc, surface);
 	}
 
-	/// <summary><c>+0x70</c> of <paramref name="herc"/>, the current mount, −1 for none.</summary>
+	/// <summary><c>+0x70</c> of the HERC, the current mount, −1 for none.</summary>
+	/// <param name="herc">The HERC.</param>
 	public short CurrentMount(Es1HercRecord herc) => State(herc).CurrentMount;
 
 	/// <summary>

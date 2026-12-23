@@ -100,11 +100,12 @@ public sealed class Es1WeaponMounts {
 	public int ArmedIndex => (sbyte)Armed;
 
 	/// <summary>
-	/// <c>WeaponMounts_RoundsByMissileType</c> (<c>0000be6c</c>)(manager, <paramref name="rounds"/>): the five counts
-	/// zeroed, then each mount's rounds (<see cref="Es1WeaponMount.AmmunitionSubtype"/>) added to its subtype's count
-	/// unless the subtype is <see cref="Es1WeaponMount.NotALauncher"/>. A subtype past the counts, which no retail record
-	/// has, adds nothing, an engine guard.
+	/// <c>WeaponMounts_RoundsByMissileType</c> (<c>0000be6c</c>): the five counts zeroed, then each mount's rounds
+	/// (<see cref="Es1WeaponMount.AmmunitionSubtype"/>) added to its subtype's count unless the subtype is
+	/// <see cref="Es1WeaponMount.NotALauncher"/>. A subtype past the counts, which no retail record has, adds nothing,
+	/// an engine guard.
 	/// </summary>
+	/// <param name="rounds">The counts filled.</param>
 	public void RoundsByMissileType(short[] rounds) {
 		Array.Clear(rounds);
 		foreach (var mount in Mounts) {
@@ -127,8 +128,9 @@ public sealed class Es1WeaponMounts {
 
 	/// <summary>
 	/// <c>WeaponMounts_BuildGauges</c> (<c>0000c9b0</c>)(manager), from <c>Sim_StartMission</c>'s step 13: each mount's
-	/// gauge factory (<see cref="Es1WeaponMount.CreateGauge"/>) on <paramref name="cockpit"/>, <c>CockpitViewInstance</c>.
+	/// gauge factory (<see cref="Es1WeaponMount.CreateGauge"/>) on <c>CockpitViewInstance</c>.
 	/// </summary>
+	/// <param name="cockpit">The cockpit, <c>CockpitViewInstance</c>.</param>
 	public void BuildGauges(Es1Cockpit cockpit) {
 		foreach (var mount in Mounts) {
 			mount?.CreateGauge(cockpit);
@@ -136,10 +138,11 @@ public sealed class Es1WeaponMounts {
 	}
 
 	/// <summary>
-	/// <c>WeaponMounts_SelectByGauge</c> (<c>0000ca70</c>)(manager, <paramref name="gauge"/>): the first mount whose gauge
-	/// match passes; false when none does or it cannot be armed (<see cref="Es1WeaponMount.Selectable"/> clear);
-	/// otherwise it is armed (<see cref="SetSelection"/>), single fire set, and true.
+	/// <c>WeaponMounts_SelectByGauge</c> (<c>0000ca70</c>): the first mount whose gauge match passes; false when none
+	/// does or it cannot be armed (<see cref="Es1WeaponMount.Selectable"/> clear); otherwise it is armed
+	/// (<see cref="SetSelection"/>), single fire set, and true.
 	/// </summary>
+	/// <param name="gauge">The gauge.</param>
 	public bool SelectByGauge(Es1WeaponGauge gauge) {
 		for (int i = 0; i < Mounts.Count; i++) {
 			if (Mounts[i] is { } mount && mount.MatchesGauge(gauge)) {
@@ -157,10 +160,11 @@ public sealed class Es1WeaponMounts {
 	}
 
 	/// <summary>
-	/// <c>WeaponMounts_SetSelection</c> (<c>0000cb00</c>)(manager, <paramref name="index"/>): when the index is not the
-	/// armed one, a linked mount whose hardpoint's partner offset is negative hands it to its partner, it is stored, and
-	/// the electro-optical launch's pending step (<see cref="Es1ControlsState.MissileStepPending"/>) is cleared.
+	/// <c>WeaponMounts_SetSelection</c> (<c>0000cb00</c>): when the index is not the armed one, a linked mount whose
+	/// hardpoint's partner offset is negative hands it to its partner, it is stored, and the electro-optical launch's
+	/// pending step (<see cref="Es1ControlsState.MissileStepPending"/>) is cleared.
 	/// </summary>
+	/// <param name="index">The mount's index.</param>
 	public void SetSelection(int index) {
 		if (index == ArmedIndex) {
 			return;
@@ -177,11 +181,12 @@ public sealed class Es1WeaponMounts {
 	}
 
 	/// <summary>
-	/// <c>WeaponMounts_StepSelection</c> (<c>0000cb54</c>)(manager, <paramref name="step"/>): with a mount armed, from it by
-	/// the step, wrapping below 0 to the last mount and past the last to 0, to the first mount that can be armed, is
-	/// unlinked or the first half of a pair (a positive partner offset), and is in the current chain, or back to the armed
-	/// one; then <see cref="SetSelection"/>.
+	/// <c>WeaponMounts_StepSelection</c> (<c>0000cb54</c>): with a mount armed, from it by the step, wrapping below 0
+	/// to the last mount and past the last to 0, to the first mount that can be armed, is unlinked or the first half of
+	/// a pair (a positive partner offset), and is in the current chain, or back to the armed one; then
+	/// <see cref="SetSelection"/>.
 	/// </summary>
+	/// <param name="step">The step.</param>
 	public void StepSelection(int step) {
 		int start = ArmedIndex;
 		if (start < 0) {
@@ -207,10 +212,12 @@ public sealed class Es1WeaponMounts {
 	}
 
 	/// <summary>
-	/// <c>WeaponMounts_SetChain</c> (<c>0000cf10</c>)(manager, <paramref name="chain"/>): when the chain is not the current
-	/// one, it is stored, the selection stepped when the armed mount is not in it, and the chain handed to the console
-	/// <paramref name="console"/>, <c>CockpitViewInstance</c>'s <c>+0x1dd</c> (<see cref="Es1ConsoleButtons.SetChainNumber"/>).
+	/// <c>WeaponMounts_SetChain</c> (<c>0000cf10</c>): when the chain is not the current one, it is stored, the
+	/// selection stepped when the armed mount is not in it, and the chain handed to <c>CockpitViewInstance</c>'s
+	/// console at <c>+0x1dd</c> (<see cref="Es1ConsoleButtons.SetChainNumber"/>).
 	/// </summary>
+	/// <param name="chain">The chain.</param>
+	/// <param name="console">The console's buttons, or null.</param>
 	public void SetChain(short chain, Es1ConsoleButtons? console) {
 		if (chain == CurrentChain) {
 			return;
@@ -224,14 +231,18 @@ public sealed class Es1WeaponMounts {
 		console?.SetChainNumber(chain);
 	}
 
-	/// <summary><c>WeaponMounts_XorChainBit</c> (<c>0000d180</c>)(manager, <paramref name="index"/>): the mount's entry in the current chain flipped.</summary>
+	/// <summary>
+	/// <c>WeaponMounts_XorChainBit</c> (<c>0000d180</c>): the mount's entry in the current chain flipped.
+	/// </summary>
+	/// <param name="index">The mount's index.</param>
 	public void XorChainBit(int index) => Chains[CurrentChain][index] = !Chains[CurrentChain][index];
 
 	/// <summary>
-	/// <c>WeaponMounts_ToggleChainMember</c> (<c>0000d5e4</c>)(manager, <paramref name="row"/>): the first mount whose
-	/// hardpoint's row (signed byte <c>+7</c>) is the row and whose template's <c>int32</c> <c>+0x30</c> is above 0 has its
-	/// chain entry flipped and, when its energy priority is 0, its wake slot called; true, or false when none matches.
+	/// <c>WeaponMounts_ToggleChainMember</c> (<c>0000d5e4</c>): the first mount whose hardpoint's row (signed byte
+	/// <c>+7</c>) is the row and whose template's <c>int32</c> <c>+0x30</c> is above 0 has its chain entry flipped and,
+	/// when its energy priority is 0, its wake slot called; true, or false when none matches.
 	/// </summary>
+	/// <param name="row">The hardpoint's row.</param>
 	public bool ToggleChainMember(short row) {
 		for (int i = 0; i < Mounts.Count; i++) {
 			if (Mounts[i] is { } mount && (sbyte)mount.Hardpoint.FireChainNumber == row && mount.Template.Range > 0) {
@@ -289,15 +300,16 @@ public sealed class Es1WeaponMounts {
 	public const ushort FirstRowToggleKey = 0x202, LastRowToggleKey = 0x20a;
 
 	/// <summary>
-	/// <c>WeaponMounts_HandleCommand</c> (<c>0000d4b4</c>)(manager, <paramref name="code"/>)
+	/// <c>WeaponMounts_HandleCommand</c> (<c>0000d4b4</c>)
 	/// (docs/es1/simulation/weapon-mounts.md#arming-chaining-and-linking): <see cref="IdleKey"/> runs
 	/// <see cref="IdleAllCapacitors"/>; <see cref="NextChainKey"/> steps the current chain, 0 past 2, and sets the
-	/// chain-changed byte; <see cref="NextWeaponKey"/> and <see cref="PreviousWeaponKey"/> step the selection by +1 and −1
-	/// and clear single fire; the power-level codes, with a mount armed, adjust its power level
-	/// (<see cref="Es1WeaponMount.AdjustPowerLevel"/>), up on <see cref="PowerUpKey"/> and <see cref="KeypadPowerUpKey"/>;
-	/// <see cref="FirstRowToggleKey"/> to <see cref="LastRowToggleKey"/> run <see cref="ToggleChainMember"/> with the row.
-	/// True for those codes whatever they did, false for any other.
+	/// chain-changed byte; <see cref="NextWeaponKey"/> and <see cref="PreviousWeaponKey"/> step the selection by +1 and
+	/// −1 and clear single fire; the power-level codes, with a mount armed, adjust its power level
+	/// (<see cref="Es1WeaponMount.AdjustPowerLevel"/>), up on <see cref="PowerUpKey"/> and
+	/// <see cref="KeypadPowerUpKey"/>; <see cref="FirstRowToggleKey"/> to <see cref="LastRowToggleKey"/> run
+	/// <see cref="ToggleChainMember"/> with the row. True for those codes whatever they did, false for any other.
 	/// </summary>
+	/// <param name="code">The command code.</param>
 	public bool HandleCommand(ushort code) {
 		// Retail runs it on the player's local manager alone; a base manager has no chains, an engine guard.
 		if (!IsLocal) {
@@ -336,20 +348,22 @@ public sealed class Es1WeaponMounts {
 	}
 
 	/// <summary>
-	/// <c>WeaponMounts_PerFrameUpdate</c> (<c>0000cf78</c>)(manager, <paramref name="range"/>), from
-	/// <c>Player_PerFrameCockpitUpdate</c> (docs/es1/simulation/weapon-mounts.md#the-per-frame-pass--weaponmounts_perframeupdate-0000cf78):
-	/// with the electro-optical launch's step pending and its missile no longer flown, the selection stepped on and single
-	/// fire cleared; the range stored and <see cref="AdvanceToReady"/>; then the console's block (<see cref="Es1ConsoleButtons.GetStateBlock"/>): with the chain-changed
-	/// byte set it is cleared and the manager's chain put in the block, otherwise <see cref="SetChain"/> takes the
-	/// block's; the block's tracking byte sets <see cref="TrackLatch"/> or clears it; its link byte runs
-	/// <see cref="ToggleLink"/>; the link byte cleared and the block written back
-	/// (<see cref="Es1ConsoleButtons.SetStateBlock"/>). Then for each mount, armed when it is the armed one, or when it is
-	/// linked, neither destroyed nor unselectable, and its partner is the armed one; a linked mount that is destroyed or
-	/// unselectable has its and its partner's link flipped and hands the selection to its partner; then its gauge push
-	/// (<see cref="Es1WeaponMount.PushGaugeState"/>) with whether it is ready (<see cref="MountIsReady"/>), in the current
-	/// chain and armed.
+	/// <c>WeaponMounts_PerFrameUpdate</c> (<c>0000cf78</c>), from <c>Player_PerFrameCockpitUpdate</c>
+	/// (docs/es1/simulation/weapon-mounts.md#the-per-frame-pass--weaponmounts_perframeupdate-0000cf78): with the
+	/// electro-optical launch's step pending and its missile no longer flown, the selection stepped on and single fire
+	/// cleared; the range stored and <see cref="AdvanceToReady"/>; then the console's block
+	/// (<see cref="Es1ConsoleButtons.GetStateBlock"/>): with the chain-changed byte set it is cleared and the manager's
+	/// chain put in the block, otherwise <see cref="SetChain"/> takes the block's; the block's tracking byte sets
+	/// <see cref="TrackLatch"/> or clears it; its link byte runs <see cref="ToggleLink"/>; the link byte cleared and
+	/// the block written back (<see cref="Es1ConsoleButtons.SetStateBlock"/>). Then for each mount, armed when it is
+	/// the armed one, or when it is linked, neither destroyed nor unselectable, and its partner is the armed one; a
+	/// linked mount that is destroyed or unselectable has its and its partner's link flipped and hands the selection to
+	/// its partner; then its gauge push (<see cref="Es1WeaponMount.PushGaugeState"/>) with whether it is ready
+	/// (<see cref="MountIsReady"/>), in the current chain and armed.
 	/// </summary>
+	/// <param name="range">The range to the target.</param>
 	/// <param name="console"><c>CockpitViewInstance</c>'s <c>+0x1dd</c>; with none, which retail always has, the block's part is skipped.</param>
+	/// <param name="clock">The sim clock.</param>
 	public void PerFrameUpdate(int range, Es1ConsoleButtons? console, Es1SimClock clock) {
 		// Retail calls it on the player's local manager alone; a base manager has no chains, an engine guard.
 		if (!IsLocal) {
@@ -537,13 +551,16 @@ public sealed class Es1WeaponMounts {
 	}
 
 	/// <summary>
-	/// The manager's energy slot, (manager, <paramref name="budget"/>), the weapons' share of the systems tick's pool
+	/// The manager's energy slot, the weapons' share of the systems tick's pool
 	/// (docs/es1/simulation/weapon-mounts.md#the-manager): the local manager's
 	/// <c>WeaponMounts_ArbitrateEnergyWithSelection</c> (<c>0000c994</c>) serves the armed mount first, the base's
 	/// <c>WeaponMounts_ArbitrateEnergyNoSelection</c> (<c>0000c5bc</c>) none, through <see cref="ArbitrateEnergy"/>.
-	/// Answers the budget left. The expansion's two (<c>ES1XDBSIM 0000e1b8</c>, <c>0000dddc</c>) also take
-	/// <paramref name="machine"/>, which they hand on.
+	/// Answers the budget left. The expansion's two (<c>ES1XDBSIM 0000e1b8</c>, <c>0000dddc</c>) also take the machine,
+	/// which they hand on.
 	/// </summary>
+	/// <param name="budget">The weapons' share of the pool.</param>
+	/// <param name="machine">The machine.</param>
+	/// <param name="globals">The simulation's globals.</param>
 	public short EnergyTurn(short budget, Es1Mech machine, Es1SimGlobals globals) =>
 		ArbitrateEnergy(IsLocal ? ArmedIndex : -1, budget, machine, globals);
 

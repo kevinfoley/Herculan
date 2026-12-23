@@ -127,7 +127,7 @@ public sealed class Es1DigiMidiDriver : IEs1MidiDriver {
 
 	/// <summary>
 	/// <c>HmiDigiMidi_Open</c> (<c>00081b08</c>)(block, <paramref name="slot"/>, <i>x</i>): the slot given the digital driver
-	/// <paramref name="block"/> names, with its timer event, then the block's velocity switch, its voices cleared with the
+	/// the block names, with its timer event, then the block's velocity switch, its voices cleared with the
 	/// block's limit, and bit <c>0x80</c> of every slot's pan set; answers 0.
 	///
 	/// <para>Retail first looks for an open digital driver of the block's device among the library's five and takes it,
@@ -137,6 +137,8 @@ public sealed class Es1DigiMidiDriver : IEs1MidiDriver {
 	/// <see cref="Es1DigitalDriver"/> is open from its construction and serviced by the host's frame, so the open takes the
 	/// path that opens a driver, as driver 0 with no error, and neither call is made.</para>
 	/// </summary>
+	/// <param name="block">The digital driver block.</param>
+	/// <param name="slot">The driver slot.</param>
 	public int Open(in Es1DigitalDriverBlock block, int slot) {
 		const int driver = 0;
 		_digiDriver[slot] = driver;
@@ -152,20 +154,21 @@ public sealed class Es1DigiMidiDriver : IEs1MidiDriver {
 	}
 
 	/// <summary>
-	/// <c>HmiDigiMidi_Close</c> (<c>00081c4b</c>): the slot's timer flag cleared, and with it set and the driver its own,
-	/// the driver closed and the timer event removed; answers 0. It reads its slot from its third argument, which
-	/// <c>HmiMidi_CloseDriver</c> passes as <see cref="Es1MidiDrivers.DriverArg"/>, so it works on slot 0 whatever
-	/// <paramref name="slot"/> it is called for (docs/es1/sound/drum-device.md#closing-and-resetting).
-	/// PLACEHOLDER (module E): the stand-in has no close, and the timer event no registration, so the close clears the
-	/// flag and does nothing more; retail's open takes no driver of its own when it finds one open, which here it never does.
+	/// <c>HmiDigiMidi_Close</c> (<c>00081c4b</c>): the slot's timer flag cleared, and with it set and the driver its
+	/// own, the driver closed and the timer event removed; answers 0. It reads its slot from its third argument, which
+	/// <c>HmiMidi_CloseDriver</c> passes as <see cref="Es1MidiDrivers.DriverArg"/>, so it works on slot 0 whatever the
+	/// slot it is called for (docs/es1/sound/drum-device.md#closing-and-resetting). PLACEHOLDER (module E): the
+	/// stand-in has no close, and the timer event no registration, so the close clears the flag and does nothing more;
+	/// retail's open takes no driver of its own when it finds one open, which here it never does.
 	/// </summary>
+	/// <param name="slot">The driver slot.</param>
 	public void Close(int slot) => _timerAdded[Es1MidiDrivers.DriverArg] = false;
 
 	/// <summary><c>HmiDigiMidi_Reset</c> (<c>00081cb0</c>): the slot's recorded voices forgotten, their limit kept, none stopped.</summary>
 	public void Reset(int slot) => ClearVoices(slot, _limit[slot]);
 
 	/// <summary>
-	/// <c>HmiDigiMidi_LoadBank</c> (<c>00081cd3</c>) (docs/es1/sound/drum-device.md#the-bank): <paramref name="bank"/> kept
+	/// <c>HmiDigiMidi_LoadBank</c> (<c>00081cd3</c>) (docs/es1/sound/drum-device.md#the-bank): the bank kept
 	/// as the slot's and its 128 notes cleared; <see cref="BadBank"/> unless it opens with <c>HMIDIGIP</c>; then each entry
 	/// from <see cref="FirstEntry"/>, while its offset is below the bank's dword <c>+0x24</c>, given to the note its block's
 	/// <c>+0x18</c> names, the next entry starting the block's <c>+0x08</c> + <see cref="BlockSize"/> on; answers 0.
@@ -175,6 +178,8 @@ public sealed class Es1DigiMidiDriver : IEs1MidiDriver {
 	/// the start block <see cref="SampleCallback"/>. A note past 127, which retail writes past the slot's table with, and an
 	/// entry that runs past the bank's end, end the walk or are skipped, engine guards.</para>
 	/// </summary>
+	/// <param name="bank">The bank's bytes.</param>
+	/// <param name="slot">The driver slot.</param>
 	public int LoadBank(byte[] bank, int slot) {
 		_banks[slot] = bank;
 		for (int note = 0; note < 128; note++) {
@@ -304,7 +309,11 @@ public sealed class Es1DigiMidiDriver : IEs1MidiDriver {
 		}
 	}
 
-	/// <summary>The start block at <paramref name="block"/> in <paramref name="bank"/>, as the stand-in takes it.</summary>
+	/// <summary>The start block at an offset in a bank, as the stand-in takes it.</summary>
+	/// <param name="slot">The driver slot.</param>
+	/// <param name="note">The note.</param>
+	/// <param name="bank">The bank's bytes.</param>
+	/// <param name="block">The start block's offset.</param>
 	private Es1SampleStart Start(int slot, int note, byte[] bank, int block) {
 		int driver = _digiDriver[slot];
 		return new Es1SampleStart(
@@ -360,10 +369,12 @@ public sealed class Es1DigiMidiDriver : IEs1MidiDriver {
 
 	/// <summary>
 	/// The three takes' shared steps: −1 with no voice recorded; otherwise the first of the 32 entries, by place in the
-	/// array, that <paramref name="match"/> accepts, −1 with none. The entries from it back to the oldest move up one
-	/// place, wrapping at 32, the oldest place is freed, the oldest index moves on and the count drops; the found entry's
-	/// voice is the answer.
+	/// array, that the test accepts, −1 with none. The entries from it back to the oldest move up one place, wrapping
+	/// at 32, the oldest place is freed, the oldest index moves on and the count drops; the found entry's voice is the
+	/// answer.
 	/// </summary>
+	/// <param name="slot">The driver slot.</param>
+	/// <param name="match">The test an entry must pass.</param>
 	private int Take(int slot, Func<int, bool> match) {
 		if (_count[slot] == 0) {
 			return -1;

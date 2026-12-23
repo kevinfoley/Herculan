@@ -101,10 +101,12 @@ public sealed class Es1BaseType {
 	/// <summary>Whether <c>+0x3a</c> is not 0, the test the structures' gathers and the body radius make.</summary>
 	public bool HasCollisionModel => CollisionModel != null;
 
-	/// <summary>The <c>int16</c> at <paramref name="offset"/>, one of <c>+0x08</c> to <c>+0x34</c>.</summary>
+	/// <summary>The <c>int16</c> at an offset, one of <c>+0x08</c> to <c>+0x34</c>.</summary>
+	/// <param name="offset">The record offset.</param>
 	public short Word(int offset) => Record.Fields08[(offset - 0x08) / 2];
 
-	/// <summary>The three <c>int16</c> from <paramref name="offset"/>.</summary>
+	/// <summary>The three <c>int16</c> from an offset.</summary>
+	/// <param name="offset">The record offset.</param>
 	private (short X, short Y, short Z) Triple(int offset) => (Word(offset), Word(offset + 2), Word(offset + 4));
 }
 
@@ -147,7 +149,8 @@ public sealed class Es1BaseShape {
 	/// <summary><c>+0x26</c>, the bank its textured faces take; null for none.</summary>
 	public DynamixBitmapArray? TextureBank { get; }
 
-	/// <summary>The frame count of cell sequence <paramref name="sequence"/>, the shape's <c>+0x20</c> entry; 0 past the array.</summary>
+	/// <summary>The frame count of a cell sequence, the shape's <c>+0x20</c> entry; 0 past the array.</summary>
+	/// <param name="sequence">The cell sequence.</param>
 	public int FrameCount(int sequence) =>
 		Sequences != null && sequence >= 0 && sequence < Sequences.Length ? (ushort)Sequences[sequence] : 0;
 
@@ -197,10 +200,12 @@ public sealed class Es1BaseTypes {
 	/// </summary>
 	public DynamixBitmapArray? Texture { get; private init; }
 
-	/// <summary>The record of <paramref name="type"/>, or null outside the table.</summary>
+	/// <summary>A type's record, or null outside the table.</summary>
+	/// <param name="type">The type's number.</param>
 	public Es1BaseType? this[short type] => type >= 0 && type < Types.Count ? Types[type] : null;
 
-	/// <summary>The wreck <paramref name="index"/> of <see cref="Hulks"/>, or null outside them.</summary>
+	/// <summary>A wreck of <see cref="Hulks"/>, or null outside them.</summary>
+	/// <param name="index">The wreck's number.</param>
 	public Es1BaseShape? Hulk(short index) => index >= 0 && index < Hulks.Count ? Hulks[index] : null;
 
 	/// <summary>
@@ -262,7 +267,12 @@ public sealed class Es1BaseTypes {
 		_tables[key] = ResolveShape(key.Item1, record.ShapeIndex);
 	}
 
-	/// <summary>The entry <c>+0x02</c> of the table <paramref name="side"/> picks for <paramref name="type"/>, as <see cref="LoadShape"/> filled it; null when empty.</summary>
+	/// <summary>
+	/// The entry <c>+0x02</c> of the table the side picks for the type, as <see cref="LoadShape"/> filled it; null when
+	/// empty.
+	/// </summary>
+	/// <param name="type">The base's type.</param>
+	/// <param name="side">The side.</param>
 	public Es1BaseShape? ShapeFor(Es1BaseType type, short side) =>
 		_tables.GetValueOrDefault((SetFor(type, side), type.ShapeIndex));
 
@@ -270,7 +280,9 @@ public sealed class Es1BaseTypes {
 		? side == 0 ? StaticSet : StaticEnemySet
 		: side == 0 ? AnimatedSet : AnimatedEnemySet;
 
-	/// <summary><c>BaseType_ResolveShape</c>(tag, <paramref name="index"/>, the set's path): the set's chunk <paramref name="index"/>.</summary>
+	/// <summary><c>BaseType_ResolveShape</c>: the set's chunk at the index.</summary>
+	/// <param name="set">The set's path.</param>
+	/// <param name="index">The chunk's index.</param>
 	private Es1BaseShape? ResolveShape(string set, short index) {
 		string key = $"{set}#{index}";
 		if (set is StaticSet or StaticEnemySet) {

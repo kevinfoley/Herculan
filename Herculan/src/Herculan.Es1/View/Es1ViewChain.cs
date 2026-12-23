@@ -139,12 +139,14 @@ public sealed class Es1ViewChain {
 	}
 
 	/// <summary>
-	/// <c>ViewChain_ViewObject</c> (<c>00058a44</c>): the first squad camera already on <paramref name="target"/> becomes the
-	/// camera, in mode 1; or the first with no object is copied from the camera, becomes it and is attached to the
-	/// target; with neither, the spare, built on the first call, the same way. Then <paramref name="target"/> is
-	/// <see cref="Viewed"/>, and the camera has the controls for any object but the player, and as preferred for the
-	/// player; under <see cref="MouseOrbit"/>, for none.
+	/// <c>ViewChain_ViewObject</c> (<c>00058a44</c>): the first squad camera already on the target becomes the camera,
+	/// in mode 1; or the first with no object is copied from the camera, becomes it and is attached to the target; with
+	/// neither, the spare, built on the first call, the same way. Then the target is <see cref="Viewed"/>, and the
+	/// camera has the controls for any object but the player, and as preferred for the player; under
+	/// <see cref="MouseOrbit"/>, for none.
 	/// </summary>
+	/// <param name="target">The machine viewed.</param>
+	/// <param name="controls">The controls' state.</param>
 	public void ViewObject(Es1Mech target, Es1ControlsState controls) {
 		bool placed = false;
 		foreach (var camera in _squadCameras) {

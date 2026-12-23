@@ -43,7 +43,10 @@ public sealed class Es1ShellLights {
 
 	public IReadOnlyList<Es1ShellLight> Active => _active;
 
-	/// <summary><c>Light_Register</c> (<c>00053800</c>): appends <paramref name="light"/> unless the list is full or holds it; whether it did.</summary>
+	/// <summary>
+	/// <c>Light_Register</c> (<c>00053800</c>): appends the light unless the list is full or holds it; whether it did.
+	/// </summary>
+	/// <param name="light">The light.</param>
 	public bool Register(Es1ShellLight light) {
 		if (_active.Count >= Capacity || _active.Contains(light)) {
 			return false;
@@ -53,7 +56,11 @@ public sealed class Es1ShellLights {
 		return true;
 	}
 
-	/// <summary><c>Light_Unregister</c> (<c>00053850</c>): the list's last light moved into <paramref name="light"/>'s place; whether it was there.</summary>
+	/// <summary>
+	/// <c>Light_Unregister</c> (<c>00053850</c>): the list's last light moved into the light's place; whether it was
+	/// there.
+	/// </summary>
+	/// <param name="light">The light.</param>
 	public bool Unregister(Es1ShellLight light) {
 		int index = _active.IndexOf(light);
 		if (index < 0) {
@@ -123,10 +130,12 @@ public sealed class Es1ShellShapes {
 	private readonly List<(int X, int Y)> _ring = [];
 
 	/// <summary>
-	/// The renderer for one paint of <paramref name="map"/>, under the camera <see cref="Es1ShellMap.InstallCamera"/>
-	/// installed: the projection centre the viewport's rect's top-left less its centre, the clip rect the viewport's,
-	/// clip mode 1 and the translation flag clear, so points are the screen's.
+	/// The renderer for one paint of the map, under the camera <see cref="Es1ShellMap.InstallCamera"/> installed: the
+	/// projection centre the viewport's rect's top-left less its centre, the clip rect the viewport's, clip mode 1 and
+	/// the translation flag clear, so points are the screen's.
 	/// </summary>
+	/// <param name="map">The map painted.</param>
+	/// <param name="display">The video memory.</param>
 	public Es1ShellShapes(Es1ShellMap map, Es1VideoMemory display) {
 		_lights = map.Lights;
 		_worldToView = map.WorldToView;
@@ -140,16 +149,21 @@ public sealed class Es1ShellShapes {
 	/// <summary>The viewport's rect, the clip rect <c>Raster_ViewClipRect</c> and the bounds test's box.</summary>
 	private Es1Rect Rect { get; }
 
-	/// <summary><c>Raster_SetColourRamps</c>(<paramref name="ramp"/>, 1, {<paramref name="entries"/>}): one ramp of the raster's table.</summary>
+	/// <summary><c>Raster_SetColourRamps</c>: one ramp of the raster's table.</summary>
+	/// <param name="ramp">The ramp's index.</param>
+	/// <param name="entries">The ramp's entries.</param>
 	public void SetColourRamp(int ramp, short[] entries) => _ramps[ramp] = entries;
 
 	/// <summary>
-	/// <c>TSObj_Render</c> (<c>0000e7c9</c>) of a zone object: <c>SimObject_InstallModelTransform</c> (<c>0000e116</c>),
-	/// <see cref="SetModelTransform"/> of the object's rotation (<see cref="Es1ShellTrig.Rotation"/> of its angles at
-	/// <c>+4</c>, which <c>Context_GetTransform</c> (<c>0000ddc8</c>) builds once and keeps) at its position, then its
-	/// instance's slot <c>+0x20</c>, <c>TSShapeInstance_Render</c> (<c>000588f8</c>), with the instance's cell frames
-	/// <paramref name="frames"/>.
+	/// <c>TSObj_Render</c> (<c>0000e7c9</c>) of a zone object: <c>SimObject_InstallModelTransform</c>
+	/// (<c>0000e116</c>), <see cref="SetModelTransform"/> of the object's rotation (<see cref="Es1ShellTrig.Rotation"/>
+	/// of its angles at <c>+4</c>, which <c>Context_GetTransform</c> (<c>0000ddc8</c>) builds once and keeps) at its
+	/// position, then its instance's slot <c>+0x20</c>, <c>TSShapeInstance_Render</c> (<c>000588f8</c>), with the
+	/// instance's cell frames.
 	/// </summary>
+	/// <param name="shape">The object's shape.</param>
+	/// <param name="obj">The zone object.</param>
+	/// <param name="frames">The instance's cell frames.</param>
 	public void RenderObject(GridShape shape, Es1MapObject obj, short[] frames) {
 		var model = Es1ShellTrig.Rotation(obj.Angles.A, obj.Angles.B, obj.Angles.C);
 		model.X = obj.Position.X;
@@ -434,10 +448,11 @@ public sealed class Es1ShellShapes {
 		normal.X * (_eye.X - center.X) + normal.Y * (_eye.Y - center.Y) + normal.Z * (_eye.Z - center.Z));
 
 	/// <summary>
-	/// Surface entry <paramref name="index"/> of the group, the file's <c>{int16 value, int16 flag}</c> read as one
-	/// <c>int32</c>; four entries a record (front fill, front line, back fill, back line). One past the group's surfaces,
-	/// which retail reads past its array, is hidden here, an engine guard.
+	/// A surface entry of the group, the file's <c>{int16 value, int16 flag}</c> read as one <c>int32</c>; four entries
+	/// a record (front fill, front line, back fill, back line). One past the group's surfaces, which retail reads past
+	/// its array, is hidden here, an engine guard.
 	/// </summary>
+	/// <param name="index">The entry's index.</param>
 	private int SurfaceEntry(int index) {
 		var surfaces = _group.Surfaces ?? [];
 		if (index >> 2 >= surfaces.Length) {
@@ -542,6 +557,9 @@ public sealed class Es1ShellShapes {
 	/// first (<c>Raster_DrawPolygonReversed</c>, <c>000558e7</c>, which reverses a ring of three points or more); then,
 	/// when <paramref name="line"/> differs from <paramref name="fill"/>, again under the brush {4, line}.
 	/// </summary>
+	/// <param name="fill">The fill colour.</param>
+	/// <param name="line">The outline colour.</param>
+	/// <param name="reversed">Whether the ring is drawn reversed.</param>
 	private void FillThenOutline(int fill, int line, bool reversed) {
 		if (_ring.Count == 0) {
 			return;
@@ -565,6 +583,8 @@ public sealed class Es1ShellShapes {
 	/// <i>s</i> bits 16–23, anything else nothing) and the ring filled, cut to the viewport in clip mode 1 and not in clip
 	/// mode 0. In clip mode 0 the pixels, lines and fills are cut to the screen here, an engine guard.
 	/// </summary>
+	/// <param name="mode">The brush mode.</param>
+	/// <param name="colour">The brush colour.</param>
 	private void DrawPolygon(int mode, int colour) {
 		var canvas = _clipMode == 0 ? _whole : _clipped;
 		if (_ring.Count < 3 || mode == OutlineMode) {

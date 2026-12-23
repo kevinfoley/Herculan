@@ -182,7 +182,8 @@ public sealed class Es1World {
 			}
 		}
 
-		/// <summary>A fresh read of chunk <paramref name="index"/>, or null past the chunks.</summary>
+		/// <summary>A fresh read of a chunk, or null past the chunks.</summary>
+		/// <param name="index">The chunk's index.</param>
 		public TSObject? Read(int index) {
 			if (index < 0 || index >= _starts.Count) {
 				return null;
@@ -365,9 +366,12 @@ public sealed class Es1World {
 		index >= 0 && index < Script.Actions.Length ? Script.Actions[index] : null;
 
 	/// <summary>
-	/// <c>DBSim_BuildGroupRecord</c> (<c>0001cff4</c>) for block-9 record <paramref name="index"/>, and each member attached
+	/// <c>DBSim_BuildGroupRecord</c> (<c>0001cff4</c>) for one block-9 record, and each member attached
 	/// (docs/es1/simulation/mission-groups.md#the-group-record).
 	/// </summary>
+	/// <param name="index">The block-9 record's index.</param>
+	/// <param name="record">The record.</param>
+	/// <param name="formations">The mech formations.</param>
 	private Es1MissionGroup BuildGroupRecord(int index, Es1ScriptGroup record, Es1MechFormations formations) {
 		var routeRefs = record.WaypointGroupRef >= 0 && record.WaypointGroupRef < Script.Routes.Length
 			? Script.Routes[record.WaypointGroupRef]

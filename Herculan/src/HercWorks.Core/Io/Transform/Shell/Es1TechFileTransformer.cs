@@ -53,7 +53,8 @@ public class Es1TechFileTransformer : Es1CountedTableTransformer<Es1TechFile, Es
 		return o.ToArray();
 	}
 
-	/// <summary>The first list's count when <paramref name="bytes"/> is two lists, else null.</summary>
+	/// <summary>The first list's count when the file is two lists, else null.</summary>
+	/// <param name="bytes">The file.</param>
 	private int? TwoListSplit(byte[] bytes) {
 		int first = BitConverter.ToInt16(bytes, 0);
 		int second = 2 + first * RecordLength;

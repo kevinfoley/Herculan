@@ -11,11 +11,15 @@ namespace Herculan.Es1.View;
 /// </summary>
 public abstract class Es1SliderWidget : Es1Widget {
 	/// <summary>
-	/// <c>SliderWidget_CtorBase</c> (<c>ES1DBSIM 000439d4</c>)(slider, <paramref name="knobLength"/>,
-	/// <paramref name="position"/>, <paramref name="maximum"/>, <paramref name="minimum"/>, <paramref name="rect"/>): the
-	/// widget on the rect, the scale 0, the range, the position and the previous position, the knob's length, and the
-	/// drag flag 1. <paramref name="horizontal"/> is the table the subclass installs.
+	/// <c>SliderWidget_CtorBase</c> (<c>ES1DBSIM 000439d4</c>): the widget on the rect, the scale 0, the range, the
+	/// position and the previous position, the knob's length, and the drag flag 1.
 	/// </summary>
+	/// <param name="horizontal">The table the subclass installs.</param>
+	/// <param name="knobLength">The knob's length.</param>
+	/// <param name="position">The position.</param>
+	/// <param name="maximum">The range's maximum.</param>
+	/// <param name="minimum">The range's minimum.</param>
+	/// <param name="rect">The widget's rect.</param>
 	protected Es1SliderWidget(bool horizontal, short knobLength, short position, short maximum, short minimum, Es1Rect rect) {
 		Horizontal = horizontal;
 		Rect = rect;
@@ -85,10 +89,10 @@ public abstract class Es1SliderWidget : Es1Widget {
 
 	/// <summary>
 	/// Slot <c>+0x18</c>, <c>SliderWidget_SetValueH</c> (<c>00043ae4</c>) or <c>SliderWidget_SetValueV</c>
-	/// (<c>00043c08</c>), (slider, <paramref name="value"/>): the value held to the range; the position at <i>x0</i> +
-	/// ((value − minimum) × scale ≫ 16), or <i>y1</i> less that, the product shifted arithmetically (<c>SAR</c>); and the
-	/// click slot with the held value.
+	/// (<c>00043c08</c>): the value held to the range; the position at <i>x0</i> + ((value − minimum) × scale ≫ 16), or
+	/// <i>y1</i> less that, the product shifted arithmetically (<c>SAR</c>); and the click slot with the held value.
 	/// </summary>
+	/// <param name="value">The value.</param>
 	public void SetValue(short value) {
 		short held = value < Minimum ? Minimum : value > Maximum ? Maximum : value;
 		short along = (short)(((held - Minimum) * Scale) >> 16);

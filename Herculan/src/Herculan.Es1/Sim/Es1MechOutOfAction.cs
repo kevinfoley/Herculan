@@ -37,16 +37,19 @@ public static class Es1MechOutOfAction {
 	public const int PlayerKillCallRange = 30000;
 
 	/// <summary>
-	/// Step 5, the legs, on <paramref name="machine"/>'s <paramref name="header"/> after a write by
-	/// <paramref name="attacker"/>: the readings of <see cref="LeftLegInternal"/> and <see cref="RightLegInternal"/>, and
-	/// of <see cref="RearLeftLegInternal"/> and <see cref="RearRightLegInternal"/> for a record whose <c>+0x4a</c> is above
-	/// 2; for each leg up to that count reading full, its shadow destroyed and its slot emptied. Then, while not
-	/// immobilized and with legs: half the legs or more reading full immobilizes the machine, through
-	/// <see cref="Disable"/>; otherwise the two sides, each averaged with its rear leg on four legs, set
-	/// <see cref="Es1Mech.LegsCrippled"/> when either is <see cref="LegsCrippledReading"/> or more, and otherwise
-	/// <see cref="Es1Mech.LegsDamaged"/> when either is past <see cref="LegsDamagedReading"/>. Past four legs retail reads
-	/// readings it never wrote; those read 0 here, an engine guard.
+	/// Step 5, the legs, on the damage header after a write: the readings of <see cref="LeftLegInternal"/> and
+	/// <see cref="RightLegInternal"/>, and of <see cref="RearLeftLegInternal"/> and <see cref="RearRightLegInternal"/>
+	/// for a record whose <c>+0x4a</c> is above 2; for each leg up to that count reading full, its shadow destroyed and
+	/// its slot emptied. Then, while not immobilized and with legs: half the legs or more reading full immobilizes the
+	/// machine, through <see cref="Disable"/>; otherwise the two sides, each averaged with its rear leg on four legs,
+	/// set <see cref="Es1Mech.LegsCrippled"/> when either is <see cref="LegsCrippledReading"/> or more, and otherwise
+	/// <see cref="Es1Mech.LegsDamaged"/> when either is past <see cref="LegsDamagedReading"/>. Past four legs retail
+	/// reads readings it never wrote; those read 0 here, an engine guard.
 	/// </summary>
+	/// <param name="machine">The machine.</param>
+	/// <param name="attacker">Who wrote the damage, or null.</param>
+	/// <param name="header">The machine's damage header.</param>
+	/// <param name="globals">The simulation's globals.</param>
 	public static void Legs(Es1Mech machine, IEs1SimObject? attacker, Es1DamageHeader header, Es1SimGlobals globals) {
 		int legs = machine.Type.Chassis.LegCount;
 		var readings = new short[Math.Max(legs, FourLegs)];
@@ -182,15 +185,17 @@ public static class Es1MechOutOfAction {
 	}
 
 	/// <summary>
-	/// Steps 6's and 8's test: <paramref name="attacker"/> is <c>LocalPlayerMech</c> and that machine's target
-	/// <c>+0x15e</c> is <paramref name="machine"/>. Retail reads <c>LocalPlayerMech</c> unchecked; with none, never.
+	/// Steps 6's and 8's test: the attacker is <c>LocalPlayerMech</c> and that machine's target <c>+0x15e</c> is the
+	/// machine. Retail reads <c>LocalPlayerMech</c> unchecked; with none, never.
 	/// </summary>
+	/// <param name="machine">The machine.</param>
+	/// <param name="attacker">The attacker.</param>
+	/// <param name="globals">The simulation's globals.</param>
 	private static bool TargetedByLocalPlayer(Es1Mech machine, IEs1SimObject attacker, Es1SimGlobals globals) =>
 		globals.LocalPlayerMech is { } local && ReferenceEquals(attacker, local) && ReferenceEquals(local.Target, machine);
 
 	/// <summary>
-	/// <c>Mech_CreditNeutralisedTarget</c> (<c>00010f2c</c>), slot <c>+0x64</c>, (<paramref name="attacker"/>,
-	/// <paramref name="alreadyImmobilized"/>, <paramref name="victim"/>) (docs/es1/simulation/mech-damage.md#the-damage-write--mech_componentdamagewrite-00013250):
+	/// <c>Mech_CreditNeutralisedTarget</c> (<c>00010f2c</c>), slot <c>+0x64</c>,  (docs/es1/simulation/mech-damage.md#the-damage-write--mech_componentdamagewrite-00013250):
 	/// <list type="number">
 	/// <item>for a victim not already immobilized, on a side other than the attacker's group's: when the attacker is in
 	/// <c>PlayerMech</c>'s group, for <c>PlayerMech</c> itself the nearest live squadmate
@@ -205,6 +210,10 @@ public static class Es1MechOutOfAction {
 	/// Retail reads <c>PlayerMech</c> and the two groups unchecked; with no <c>PlayerMech</c> nothing is posted here, and
 	/// a machine with no group is on no side.
 	/// </summary>
+	/// <param name="attacker">The attacker.</param>
+	/// <param name="alreadyImmobilized">Whether the victim was already immobilized.</param>
+	/// <param name="victim">The victim.</param>
+	/// <param name="globals">The simulation's globals.</param>
 	public static void CreditNeutralisedTarget(Es1Mech attacker, bool alreadyImmobilized, IEs1SimObject victim,
 			Es1SimGlobals globals) {
 		var player = globals.PlayerMech;

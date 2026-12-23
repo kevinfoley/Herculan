@@ -108,10 +108,12 @@ public abstract class Es1SoundObject {
 	}
 
 	/// <summary>
-	/// Slot <c>+0x28</c>, (<paramref name="start"/>, <paramref name="end"/>, <paramref name="count"/>):
-	/// <c>SoundObject_SetRepeatCount</c> (<c>00050470</c>), the count to <see cref="PlayingRepeatCount"/> while the sound
-	/// plays, else to <see cref="RepeatCount"/>.
+	/// Slot <c>+0x28</c>, : <c>SoundObject_SetRepeatCount</c> (<c>00050470</c>), the count to
+	/// <see cref="PlayingRepeatCount"/> while the sound plays, else to <see cref="RepeatCount"/>.
 	/// </summary>
+	/// <param name="start">The repeat's start.</param>
+	/// <param name="end">The repeat's end.</param>
+	/// <param name="count">The repeat count.</param>
 	public virtual void SetRepeats(int start, int end, short count) {
 		if (IsPlaying()) {
 			PlayingRepeatCount = count;
@@ -128,11 +130,12 @@ public abstract class Es1SoundObject {
 	public virtual bool IsPlaying() => false;
 
 	/// <summary>
-	/// <c>SoundObject_SetPosition</c> (<c>00050120</c>)(object, <paramref name="point"/>)
-	/// (docs/es1/sound/sound-manager.md#placed-sounds): <see cref="Placed"/> set, the point kept, and the object placed
-	/// against the manager's listener (<see cref="Es1SoundManager.UpdatePlacement"/>); with <see cref="Es1Sound.Stereo"/>,
-	/// then panned against the tweak's listener (<see cref="Es1SoundManager.PanStereo"/>).
+	/// <c>SoundObject_SetPosition</c> (<c>00050120</c>) (docs/es1/sound/sound-manager.md#placed-sounds):
+	/// <see cref="Placed"/> set, the point kept, and the object placed against the manager's listener
+	/// (<see cref="Es1SoundManager.UpdatePlacement"/>); with <see cref="Es1Sound.Stereo"/>, then panned against the
+	/// tweak's listener (<see cref="Es1SoundManager.PanStereo"/>).
 	/// </summary>
+	/// <param name="point">The sound's place.</param>
 	public void SetPosition(Vec3i point) {
 		Placed = true;
 		Position = point;
@@ -142,7 +145,8 @@ public abstract class Es1SoundObject {
 		}
 	}
 
-	/// <summary><c>SoundObject_SetPan</c> (<c>00050150</c>)(object, <paramref name="pan"/>): <see cref="Pan"/>.</summary>
+	/// <summary><c>SoundObject_SetPan</c> (<c>00050150</c>): <see cref="Pan"/>.</summary>
+	/// <param name="pan">The pan.</param>
 	internal void SetPan(ushort pan) => Pan = pan;
 
 	/// <summary>
@@ -246,9 +250,10 @@ public sealed class Es1DigiSound : Es1SoundObject {
 	public int LoopStart { get; internal set; } = -1;
 
 	/// <summary>
-	/// Slot <c>+0x04</c>, <c>DigiSound_SetPlacedVolume</c> (<c>00050954</c>): <see cref="Es1SoundObject.PlacedVolume"/> =
-	/// <paramref name="volume"/> × <c>0x7fff</c> × the master volume / 10,000, signed, given to a live voice.
+	/// Slot <c>+0x04</c>, <c>DigiSound_SetPlacedVolume</c> (<c>00050954</c>): <see cref="Es1SoundObject.PlacedVolume"/>
+	/// = the volume × <c>0x7fff</c> × the master volume / 10,000, signed, given to a live voice.
 	/// </summary>
+	/// <param name="volume">The volume.</param>
 	public override void SetPlacedVolume(sbyte volume) {
 		int value = volume * 0x7fff * Manager.MasterVolume / 10000;
 		PlacedVolume = (short)value;

@@ -77,21 +77,24 @@ public sealed class Es1MidiDrivers(Func<string, byte[]?>? open = null, IOplChip?
 	public Es1CallbackMidiDriver CallbackMidi { get; } = new();
 
 	/// <summary>
-	/// Whether <paramref name="slot"/> is in use (<c>000a12e4</c>): set by <see cref="LoadDriverImage"/>, whether or not it
-	/// finds an image, and by a driver's open; cleared by <see cref="FreeDriverImage"/> and <see cref="Close"/>.
+	/// Whether a slot is in use (<c>000a12e4</c>): set by <see cref="LoadDriverImage"/>, whether or not it finds an
+	/// image, and by a driver's open; cleared by <see cref="FreeDriverImage"/> and <see cref="Close"/>.
 	/// </summary>
+	/// <param name="slot">The driver slot.</param>
 	public bool InUse(int slot) => _inUse[slot];
 
 	/// <summary>
-	/// The device id <see cref="LoadDriverImage"/> left for <paramref name="slot"/> (<c>000a12f8</c>): that of the last entry
-	/// header it read, the matching entry's or, with none matching, the container's last.
+	/// The device id <see cref="LoadDriverImage"/> left for a slot (<c>000a12f8</c>): that of the last entry header it
+	/// read, the matching entry's or, with none matching, the container's last.
 	/// </summary>
+	/// <param name="slot">The driver slot.</param>
 	public int ImageDeviceId(int slot) => _imageIds[slot];
 
 	/// <summary>
-	/// The image the driver in <paramref name="slot"/> was loaded from, null for none. It stands for retail's copy of the image
-	/// and the two selectors over it (<c>000a127c</c>, <c>000a129c</c>, <c>000a12bc</c>, <c>000a12d0</c>).
+	/// The image the driver in a slot was loaded from, null for none. It stands for retail's copy of the image and the
+	/// two selectors over it (<c>000a127c</c>, <c>000a129c</c>, <c>000a12bc</c>, <c>000a12d0</c>).
 	/// </summary>
+	/// <param name="slot">The driver slot.</param>
 	public byte[]? Image(int slot) => _images[slot];
 
 	/// <summary>
@@ -107,24 +110,29 @@ public sealed class Es1MidiDrivers(Func<string, byte[]?>? open = null, IOplChip?
 	};
 
 	/// <summary>
-	/// Whether the master volume reaches <paramref name="channel"/> of the driver in <paramref name="slot"/>, from the
-	/// table its device had when it was added (<c>000a5688</c>); channel 9 is reached whatever the table says
-	/// (<see cref="Es1HmiPlayer.SetMasterVolume"/>).
+	/// Whether the master volume reaches a channel of a slot's driver, from the table its device had when it was added
+	/// (<c>000a5688</c>); channel 9 is reached whatever the table says (<see cref="Es1HmiPlayer.SetMasterVolume"/>).
 	/// </summary>
+	/// <param name="slot">The driver slot.</param>
+	/// <param name="channel">The channel.</param>
 	public bool ReachesChannel(int slot, int channel) => _channels[slot, channel];
 
-	/// <summary>The device id in <paramref name="slot"/>, 0 when the slot is free.</summary>
+	/// <summary>The device id in a slot, 0 when the slot is free.</summary>
+	/// <param name="slot">The driver slot.</param>
 	public int DeviceId(int slot) => _ids[slot];
 
-	/// <summary>The driver in <paramref name="slot"/>, null when the slot is free.</summary>
+	/// <summary>The driver in a slot, null when the slot is free.</summary>
+	/// <param name="slot">The driver slot.</param>
 	public IEs1MidiDriver? Driver(int slot) => _drivers[slot];
 
 	/// <summary>
-	/// <c>HmiMidi_InitDriver</c> (<c>00071076</c>)'s choice of a slot: <paramref name="driver"/>, which has opened as
-	/// <paramref name="deviceId"/>, takes the first free slot, answered in <paramref name="slot"/>, and marks it in use. False,
-	/// retail's error <c>0xb</c>, when all five are taken. Retail keeps the id of a slot whose open then fails; here the
-	/// caller adds a driver once it has opened.
+	/// <c>HmiMidi_InitDriver</c> (<c>00071076</c>)'s choice of a slot: an opened driver takes the first free slot,
+	/// which is given back, and marks it in use. False, retail's error <c>0xb</c>, when all five are taken. Retail
+	/// keeps the id of a slot whose open then fails; here the caller adds a driver once it has opened.
 	/// </summary>
+	/// <param name="deviceId">The device id the driver opened as.</param>
+	/// <param name="driver">The driver.</param>
+	/// <param name="slot">The slot taken.</param>
 	public bool TryAdd(int deviceId, IEs1MidiDriver driver, out int slot) {
 		if (!Claim(deviceId, out slot)) {
 			return false;
@@ -198,22 +206,29 @@ public sealed class Es1MidiDrivers(Func<string, byte[]?>? open = null, IOplChip?
 
 	/// <summary>
 	/// The driver for an image, made with what its open function takes: the FM driver for <c>0xa002</c>, which runs in
-	/// <paramref name="image"/>, and none for any other device.
+	/// the image, and none for any other device.
 	/// </summary>
+	/// <param name="deviceId">The device id.</param>
+	/// <param name="image">The driver's image.</param>
+	/// <param name="portBlock">The port block.</param>
 	private IEs1MidiDriver? DriverFor(int deviceId, byte[] image, int[] portBlock) =>
 		deviceId == 0xa002 ? new Es1FmDriver(image, FmChip, portBlock) : null;
 
 	/// <summary>
-	/// <c>HmiMidi_LoadBank</c> (<c>00072275</c>)(slot, bank, <i>x</i>): <paramref name="bank"/> given to the bank function of
-	/// the driver in <paramref name="slot"/>, answering what it answers. Retail calls the slot's entry whatever it holds;
+	/// <c>HmiMidi_LoadBank</c> (<c>00072275</c>)(slot, bank, <i>x</i>): <paramref name="bank"/> given to the bank
+	/// function of the driver in the slot, answering what it answers. Retail calls the slot's entry whatever it holds;
 	/// a slot with no driver answers 0 here, an engine guard.
 	/// </summary>
+	/// <param name="slot">The driver slot.</param>
+	/// <param name="bank">The bank's bytes.</param>
 	public int LoadBank(int slot, byte[] bank) => _drivers[slot]?.LoadBank(bank, slot) ?? 0;
 
 	/// <summary>
-	/// <c>HmiMidi_InitDriver</c>'s choice of a slot: the first whose device id is 0, given <paramref name="deviceId"/> and
-	/// that device's channel table (<c>000a55d8</c> to <c>000a5688</c>); false when all are taken.
+	/// <c>HmiMidi_InitDriver</c>'s choice of a slot: the first whose device id is 0, given the device id and that
+	/// device's channel table (<c>000a55d8</c> to <c>000a5688</c>); false when all are taken.
 	/// </summary>
+	/// <param name="deviceId">The device id.</param>
+	/// <param name="slot">The slot claimed.</param>
 	private bool Claim(int deviceId, out int slot) {
 		for (slot = 0; slot < Slots; slot++) {
 			if (_ids[slot] == 0) {
@@ -232,11 +247,10 @@ public sealed class Es1MidiDrivers(Func<string, byte[]?>? open = null, IOplChip?
 
 	/// <summary>
 	/// <c>HmiMidi_LoadDriverImage</c> (<c>00081365</c>) (docs/es1/formats/hmi-driver-container.md#loading-an-image): the
-	/// image for <paramref name="deviceId"/> read out of <see cref="ContainerName"/> under <see cref="DriverPath"/> into
-	/// <paramref name="image"/>, answering 0. <see cref="BadSlot"/> for a slot past the table, <see cref="SlotHoldsImage"/> for
+	/// image for the device read out of <see cref="ContainerName"/> under <see cref="DriverPath"/> into the image, answering 0. <see cref="BadSlot"/> for a slot past the table, <see cref="SlotHoldsImage"/> for
 	/// a slot in use, <see cref="DeviceOutOfRange"/> for a device outside <c>0xa000</c>–<c>0xa200</c> and
 	/// <see cref="NoContainer"/> when the container does not open, each with nothing changed. Otherwise the entries are read
-	/// in turn up to the first whose device is <paramref name="deviceId"/>, the slot is marked in use and given the last entry's
+	/// in turn up to the first whose device is the device id, the slot is marked in use and given the last entry's
 	/// device as its <see cref="ImageDeviceId"/>, and the answer is <see cref="NoImage"/> when no entry matched.
 	///
 	/// <para>Retail answers 10 for a slot above 5, so slot 5, past the five-slot table, passes the test and reads its flag
@@ -246,6 +260,9 @@ public sealed class Es1MidiDrivers(Func<string, byte[]?>? open = null, IOplChip?
 	/// an engine guard: retail reads whatever the file holds. Retail's error 5, for an allocation that fails, has no
 	/// counterpart.</para>
 	/// </summary>
+	/// <param name="deviceId">The device id.</param>
+	/// <param name="slot">The driver slot.</param>
+	/// <param name="image">The image read, or null.</param>
 	public int LoadDriverImage(int deviceId, int slot, out byte[]? image) {
 		image = null;
 		if (slot is < 0 or >= Slots) {
@@ -300,12 +317,14 @@ public sealed class Es1MidiDrivers(Func<string, byte[]?>? open = null, IOplChip?
 	}
 
 	/// <summary>
-	/// <c>HmiMidi_CloseDriver</c> (<c>0007144b</c>): for a slot in use, the driver's close called, with
-	/// <paramref name="freeImage"/> its image freed unless its device is <c>0xa003</c> or <c>0xa005</c>, whose code is the
-	/// program's, then the slot freed and no longer in use. False, retail's answer 1, for a slot not in use. A slot with no
-	/// driver functions has no close to call; retail calls the slot's entry whatever it holds. Retail also removes device
-	/// <c>0xa00a</c>'s timer event, which no open here registers.
+	/// <c>HmiMidi_CloseDriver</c> (<c>0007144b</c>): for a slot in use, the driver's close called, when asked to, its
+	/// image freed unless its device is <c>0xa003</c> or <c>0xa005</c>, whose code is the program's, then the slot
+	/// freed and no longer in use. False, retail's answer 1, for a slot not in use. A slot with no driver functions has
+	/// no close to call; retail calls the slot's entry whatever it holds. Retail also removes device <c>0xa00a</c>'s
+	/// timer event, which no open here registers.
 	/// </summary>
+	/// <param name="slot">The driver slot.</param>
+	/// <param name="freeImage">Whether the image is freed.</param>
 	public bool Close(int slot, bool freeImage) {
 		if (!_inUse[slot]) {
 			return false;
@@ -346,10 +365,12 @@ public sealed class Es1MidiDrivers(Func<string, byte[]?>? open = null, IOplChip?
 	}
 
 	/// <summary>
-	/// Whether an open driver of id <paramref name="driverId"/> plays what a track lists as <paramref name="trackId"/>:
-	/// <c>0xa000</c> is answered by <c>0xa000</c>, <c>0xa001</c> or <c>0xa008</c>, <c>0xa002</c> by <c>0xa002</c> or
-	/// <c>0xa009</c>, and any other id by itself.
+	/// Whether an open driver of one id plays what a track lists as another: <c>0xa000</c> is answered by
+	/// <c>0xa000</c>, <c>0xa001</c> or <c>0xa008</c>, <c>0xa002</c> by <c>0xa002</c> or <c>0xa009</c>, and any other id
+	/// by itself.
 	/// </summary>
+	/// <param name="driverId">The driver's id.</param>
+	/// <param name="trackId">The id the track lists.</param>
 	public static bool Answers(int driverId, int trackId) => trackId switch {
 		0xa000 => driverId is 0xa000 or 0xa001 or 0xa008,
 		0xa002 => driverId is 0xa002 or 0xa009,
@@ -357,11 +378,12 @@ public sealed class Es1MidiDrivers(Func<string, byte[]?>? open = null, IOplChip?
 	};
 
 	/// <summary>
-	/// The slot <c>HmiMidi_InitSong</c> (<c>0006e4c1</c>) routes a track to (docs/es1/sound/song-player.md#loading, step 6):
-	/// 0 for a track whose first id is 0; otherwise, of <paramref name="trackDevices"/> in order up to a 0, the first id
+	/// The slot <c>HmiMidi_InitSong</c> (<c>0006e4c1</c>) routes a track to (docs/es1/sound/song-player.md#loading,
+	/// step 6): 0 for a track whose first id is 0; otherwise, of the listed devices in order up to a 0, the first id
 	/// that an open driver answers, and the first slot of those that do. −1 when no open driver answers any, the track
 	/// that is then dropped.
 	/// </summary>
+	/// <param name="trackDevices">The ids the track lists.</param>
 	public int Route(ReadOnlySpan<int> trackDevices) {
 		if (trackDevices.Length == 0 || trackDevices[0] == 0) {
 			return 0;

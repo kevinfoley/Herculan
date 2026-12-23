@@ -8,11 +8,12 @@ namespace Herculan.Es1.Sim;
 /// </summary>
 public readonly record struct Es1MissionBox(int MinX, int MinY, int MaxX, int MaxY) {
 	/// <summary>
-	/// The box <c>DBSim_LoadScriptDat</c> (<c>0001d850</c>) leaves from block 1's <paramref name="points"/>, in their order:
-	/// each point's X and Y widen it where they lie past it (<c>0001dc99</c>–<c>0001dcda</c>). The box lies past the image's
-	/// file bytes, so it starts at {0, 0, 0, 0}, and the load's four stores are the only ones a search of the disassembly
-	/// by the box's addresses finds, so the box always holds the origin.
+	/// The box <c>DBSim_LoadScriptDat</c> (<c>0001d850</c>) leaves from block 1's points, in their order: each point's
+	/// X and Y widen it where they lie past it (<c>0001dc99</c>–<c>0001dcda</c>). The box lies past the image's file
+	/// bytes, so it starts at {0, 0, 0, 0}, and the load's four stores are the only ones a search of the disassembly by
+	/// the box's addresses finds, so the box always holds the origin.
 	/// </summary>
+	/// <param name="points">Block 1's points.</param>
 	public static Es1MissionBox Of(IEnumerable<Vec3i> points) {
 		int minX = 0, minY = 0, maxX = 0, maxY = 0;
 		foreach (var point in points) {
@@ -102,7 +103,7 @@ public static class Es1MissionStatus {
 	public static readonly short[] StatusWorthRaising = [0, 0, 1, 1, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0];
 
 	/// <summary>
-	/// <c>Mission_Status</c>(<paramref name="machine"/>, <paramref name="quiet"/>, <paramref name="selector"/>): 2 when
+	/// <c>Mission_Status</c>: 2 when
 	/// the machine is destroyed; 3 when immobilized; when its group's order is <see cref="GuardOrder"/> and the group's
 	/// target's condition (<see cref="Es1MissionGroup.TargetCondition"/>) is <see cref="BadlyDamaged"/> or worse,
 	/// <see cref="Failed"/> when the machine is clear of threats (<see cref="Es1MechDamage.IsClearOfThreats"/>) and
@@ -118,6 +119,10 @@ public static class Es1MissionStatus {
 	/// and here it answers −1, no status, an engine guard. Retail reads the machine's group unchecked; with none, the
 	/// group-word arm and the selector tests that read the group do not hold here, an engine guard.</para>
 	/// </summary>
+	/// <param name="machine">The machine.</param>
+	/// <param name="quiet">The quiet flag.</param>
+	/// <param name="selector">The selector.</param>
+	/// <param name="globals">The simulation's globals.</param>
 	public static short Status(Es1Mech machine, bool quiet, short selector, Es1SimGlobals globals) {
 		if (machine.Destroyed) {
 			return Destroyed;
@@ -184,27 +189,36 @@ public static class Es1MissionStatus {
 		};
 
 	/// <summary>
-	/// <c>Mission_StatusForAlert</c>(<paramref name="quiet"/>, <paramref name="machine"/>): <see cref="Status"/> with header
-	/// word 3 (<see cref="Es1SimGlobals.HeaderWord3"/>) as the selector.
+	/// <c>Mission_StatusForAlert</c>: <see cref="Status"/> with header word 3 (<see cref="Es1SimGlobals.HeaderWord3"/>)
+	/// as the selector.
 	/// </summary>
+	/// <param name="quiet">The quiet flag.</param>
+	/// <param name="machine">The machine.</param>
+	/// <param name="globals">The simulation's globals.</param>
 	public static short StatusForAlert(bool quiet, Es1Mech machine, Es1SimGlobals globals) =>
 		Status(machine, quiet, globals.HeaderWord3, globals);
 
-	/// <summary>Whether <see cref="StatusWorthRaising"/> marks <paramref name="status"/>; retail indexes it unchecked, and a status outside it is not here.</summary>
+	/// <summary>
+	/// Whether <see cref="StatusWorthRaising"/> marks a status; retail indexes it unchecked, and a status outside it is
+	/// not here.
+	/// </summary>
+	/// <param name="status">The mission status.</param>
 	public static bool WorthRaising(short status) =>
 		(uint)status < (uint)StatusWorthRaising.Length && StatusWorthRaising[status] != 0;
 
 	/// <summary>
-	/// <c>Mission_PollStatus</c>(<paramref name="machine"/>): <c>Math_CountdownTimerTick</c> on the alert delay's counter
+	/// <c>Mission_PollStatus</c>: <c>Math_CountdownTimerTick</c> on the alert delay's counter
 	/// (<see cref="Es1SimGlobals.MissionAlertCountdown"/>) and then on the poll interval's
 	/// (<see cref="Es1SimGlobals.MissionPollCountdown"/>); unless the interval has run out, −1. Otherwise the status
 	/// <see cref="StatusForAlert"/>(false, machine): when it is worth raising (<see cref="WorthRaising"/>) and is not
-	/// <see cref="Es1SimGlobals.MissionStatusRaised"/>, the alert delay armed when <see cref="Es1SimGlobals.MissionAlertArmed"/>
-	/// is clear (the flag set and the delay's counter loaded with <see cref="AlertDelay"/>), and the status returned and
-	/// recorded as raised when the delay's counter is 0 or the status is <see cref="Destroyed"/>. Otherwise the interval's
-	/// counter is loaded with <see cref="PollInterval"/> and −1 returned. A status returned leaves the interval run out, so
-	/// the next tick asks again.
+	/// <see cref="Es1SimGlobals.MissionStatusRaised"/>, the alert delay armed when
+	/// <see cref="Es1SimGlobals.MissionAlertArmed"/> is clear (the flag set and the delay's counter loaded with
+	/// <see cref="AlertDelay"/>), and the status returned and recorded as raised when the delay's counter is 0 or the
+	/// status is <see cref="Destroyed"/>. Otherwise the interval's counter is loaded with <see cref="PollInterval"/>
+	/// and −1 returned. A status returned leaves the interval run out, so the next tick asks again.
 	/// </summary>
+	/// <param name="machine">The machine.</param>
+	/// <param name="globals">The simulation's globals.</param>
 	public static short Poll(Es1Mech machine, Es1SimGlobals globals) {
 		var clock = globals.Clock;
 		clock.CountdownTimerTick(ref globals.MissionAlertCountdown);

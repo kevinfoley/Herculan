@@ -8,8 +8,8 @@ namespace Herculan.Es1.Sim;
 /// <summary>
 /// A HERC's shadow, a <c>FlatObj</c> of the flat shape set drawn flat at height 0 (docs/es1/simulation/mech.md#the-shadows).
 /// </summary>
-/// <param name="Root">The flat set's root the chassis list's byte names: 0 under a foot, 2 under the body.</param>
-/// <param name="PartId">The part it follows, the byte five on in the list (file offset 117 on).</param>
+/// <param name="root">The flat set's root the chassis list's byte names: 0 under a foot, 2 under the body.</param>
+/// <param name="partId">The part it follows, the byte five on in the list (file offset 117 on).</param>
 /// <param name="pool">The pool whose place it holds until destroyed and flushed; none counts no place.</param>
 public sealed class Es1Shadow(int root, int partId, Effects.Es1FlatObjPool? pool = null) {
 	/// <summary>The depth it is built at, out of the draw's range until it is first placed.</summary>
@@ -70,11 +70,12 @@ public sealed class Es1Mech : IEs1SimObject {
 	public const int FootfallLatchCount = 5;
 
 	/// <summary>
-	/// <c>Mech_Constructor</c>: steps 1, 5, 7, 8, 9 and 11, with the others' call sites kept. <paramref name="type"/> is the
-	/// chassis' type record; <paramref name="jitter"/> is <c>Behaviour_DwellJitter</c>, which step 9 steps;
-	/// <paramref name="flatObjects"/> is <c>g_FlatObjPool</c>, which step 8's shadows take their places from, none counting
-	/// none.
+	/// <c>Mech_Constructor</c>: steps 1, 5, 7, 8, 9 and 11, with the others' call sites kept. Step 9 steps the dwell
+	/// jitter, and step 8's shadows take their places from, none counting none.
 	/// </summary>
+	/// <param name="type">The chassis' type record.</param>
+	/// <param name="jitter"><c>Behaviour_DwellJitter</c>.</param>
+	/// <param name="flatObjects"><c>g_FlatObjPool</c>, or null.</param>
 	public Es1Mech(Es1MechType type, Es1DwellJitter jitter, Effects.Es1FlatObjPool? flatObjects = null) {
 		Type = type;
 
@@ -380,10 +381,15 @@ public sealed class Es1Mech : IEs1SimObject {
 	/// </summary>
 	public short[] CellFrames { get; }
 
-	/// <summary>The cell <paramref name="sequence"/> shows; 0 past the array.</summary>
+	/// <summary>The cell a sequence shows; 0 past the array.</summary>
+	/// <param name="sequence">The cell sequence.</param>
 	public short CellFrame(int sequence) => sequence >= 0 && sequence < CellFrames.Length ? CellFrames[sequence] : (short)0;
 
-	/// <summary>Sequence <paramref name="sequence"/> put on <paramref name="cell"/>; retail writes past the array unchecked, here nothing, an engine guard.</summary>
+	/// <summary>
+	/// A sequence put on a cell; retail writes past the array unchecked, here nothing, an engine guard.
+	/// </summary>
+	/// <param name="sequence">The cell sequence.</param>
+	/// <param name="cell">The cell.</param>
 	public void SetCellFrame(int sequence, short cell) {
 		if (sequence >= 0 && sequence < CellFrames.Length) {
 			CellFrames[sequence] = cell;
@@ -446,9 +452,11 @@ public sealed class Es1Mech : IEs1SimObject {
 	public Es1WeaponMount? LatchedMount { get; set; }
 
 	/// <summary>
-	/// Slot <c>+0x38</c>, <c>Mech_GetShieldByHeading</c> (<c>00010e6c</c>, docs/es1/simulation/mech.md#small-functions): the
-	/// front charge for a <paramref name="bearing"/> within ±<c>0x4000</c>, the rear otherwise.
+	/// Slot <c>+0x38</c>, <c>Mech_GetShieldByHeading</c> (<c>00010e6c</c>,
+	/// docs/es1/simulation/mech.md#small-functions): the front charge for a bearing within ±<c>0x4000</c>, the rear
+	/// otherwise.
 	/// </summary>
+	/// <param name="bearing">The bearing.</param>
 	public short GetShieldByHeading(short bearing) => (uint)(bearing + 0x4000) < 0x8000 ? Shields.Front : Shields.Rear;
 
 	/// <summary>Slot <c>+0x3c</c>, <c>Mech_GetSpeed</c> (<c>00010e48</c>, docs/es1/simulation/mech.md#small-functions): Q10(2000, <see cref="Speed"/>).</summary>
@@ -484,23 +492,26 @@ public sealed class Es1Mech : IEs1SimObject {
 	public Transform3? AimNodeTransform() => PartNodeTransform(Type.Chassis.CameraPartId);
 
 	/// <summary>
-	/// The posed node of part <paramref name="partId"/>, found through slot <c>+0x24</c> of the shape of the instance
-	/// <c>+0x2e</c>, as <see cref="AimNodeTransform"/> and <c>WeaponMount_PrepareShot</c> find theirs; null when the shape
-	/// has no such part.
+	/// The posed node of a part, found through slot <c>+0x24</c> of the shape of the instance <c>+0x2e</c>, as
+	/// <see cref="AimNodeTransform"/> and <c>WeaponMount_PrepareShot</c> find theirs; null when the shape has no such
+	/// part.
 	/// </summary>
+	/// <param name="partId">The part's id.</param>
 	public Transform3? PartNodeTransform(int partId) {
 		int transformId = Type.Animation?.TransformIdOfPart(partId) ?? -1;
 		return transformId >= 0 && Shape != null ? Shape.NodeTransform(transformId) : null;
 	}
 
 	/// <summary>
-	/// Slot <c>+0x58</c>, <c>Mech_ComponentNearestAim</c> (<c>00015884</c>, docs/es1/simulation/mech.md#small-functions):
-	/// of the components whose occupancy flag is set, each placed by <see cref="ComponentPosition"/>, the first whose
-	/// <c>Math_EulerToward</c> from <paramref name="from"/> differs least from <paramref name="angles"/>, or −1. The
-	/// difference is the sum of two absolutes, −32768 counted as 32767: element 0's against the pitch and element 1's,
-	/// which <c>Math_EulerToward</c> always answers 0, against the roll, so the bearing's heading is not weighed. No header
-	/// answers −1.
+	/// Slot <c>+0x58</c>, <c>Mech_ComponentNearestAim</c> (<c>00015884</c>,
+	/// docs/es1/simulation/mech.md#small-functions): of the components whose occupancy flag is set, each placed by
+	/// <see cref="ComponentPosition"/>, the first whose <c>Math_EulerToward</c> from the point aimed from differs least
+	/// from the aim angles, or −1. The difference is the sum of two absolutes, −32768 counted as 32767: element 0's
+	/// against the pitch and element 1's, which <c>Math_EulerToward</c> always answers 0, against the roll, so the
+	/// bearing's heading is not weighed. No header answers −1.
 	/// </summary>
+	/// <param name="from">The point aimed from.</param>
+	/// <param name="angles">The aim angles.</param>
 	public short ComponentNearestAim(Vec3i from, (short Pitch, short Roll, short Heading) angles) {
 		static int Abs(short angle) => angle == short.MinValue ? short.MaxValue : Math.Abs(angle);
 
@@ -616,9 +627,10 @@ public sealed class Es1Mech : IEs1SimObject {
 	}
 
 	/// <summary>
-	/// <c>Mech_ReadEntryDamage</c> (<c>00015868</c>)(machine, <paramref name="index"/>, <paramref name="kind"/>):
-	/// <see cref="Es1DamageHeader.ReadEntryDamage"/>; 0 with no header.
+	/// <c>Mech_ReadEntryDamage</c> (<c>00015868</c>): <see cref="Es1DamageHeader.ReadEntryDamage"/>; 0 with no header.
 	/// </summary>
+	/// <param name="index">The entry's index.</param>
+	/// <param name="kind">Which entries are read.</param>
 	public short ReadEntryDamage(int index, int kind) => Damage?.ReadEntryDamage(index, kind) ?? 0;
 
 	/// <summary>
@@ -676,9 +688,10 @@ public sealed class Es1Mech : IEs1SimObject {
 	}
 
 	/// <summary>
-	/// <paramref name="target"/> installed as the AI's thinks install one: when it is not <see cref="Target"/>, the old
-	/// target's holders' count down by 1 and the new one's up by 1, and <see cref="TargetChanged"/> set; null installs none.
+	/// A target installed as the AI's thinks install one: when it is not <see cref="Target"/>, the old target's
+	/// holders' count down by 1 and the new one's up by 1, and <see cref="TargetChanged"/> set; null installs none.
 	/// </summary>
+	/// <param name="target">The new target, or null.</param>
 	public void InstallTarget(IEs1SimObject? target) {
 		if (ReferenceEquals(target, Target)) {
 			return;
@@ -831,10 +844,12 @@ public sealed class Es1Mech : IEs1SimObject {
 
 	/// <summary>
 	/// <c>SimObject_ApplyRootMotionIfEnabled</c> (<c>0000215c</c>) with the instance animated: the root seeded with the
-	/// identity, the animation stepped by <paramref name="time"/>, the root's translation put through the rotation and added
-	/// to the position and its angles to the object's (docs/es1/simulation/object-classes.md#animation-threads-and-root-motion).
-	/// The root is the locomotion thread's, the first registered.
+	/// identity, the animation stepped by the time, the root's translation put through the rotation and added to the
+	/// position and its angles to the object's
+	/// (docs/es1/simulation/object-classes.md#animation-threads-and-root-motion). The root is the locomotion thread's,
+	/// the first registered.
 	/// </summary>
+	/// <param name="time">The time stepped.</param>
 	public void ApplyRootMotionIfEnabled(short time) {
 		if (Shape == null || LocomotionThread == null) {
 			return;

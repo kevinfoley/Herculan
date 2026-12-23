@@ -20,9 +20,11 @@ public interface IEs1MidiDriver {
 	void Close(int slot);
 
 	/// <summary>
-	/// Entry <c>+0x18</c>: takes <paramref name="bank"/>, the caller's copy of a bank file, which the driver may rewrite in
-	/// place, as <see cref="Es1MidiDrivers.LoadBank"/> passes it; answers 0, or the library's error. The fourth argument
-	/// retail passes, 1 from every call, is not passed: the FM image does not read it.
+	/// Entry <c>+0x18</c>: takes a bank, the caller's copy of a bank file, which the driver may rewrite in place, as
+	/// <see cref="Es1MidiDrivers.LoadBank"/> passes it; answers 0, or the library's error. The fourth argument retail
+	/// passes, 1 from every call, is not passed: the FM image does not read it.
 	/// </summary>
+	/// <param name="bank">The caller's copy of the bank file.</param>
+	/// <param name="slot">The driver slot.</param>
 	int LoadBank(byte[] bank, int slot);
 }

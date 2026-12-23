@@ -72,8 +72,11 @@ public sealed class Es1Ray(Transform3 frame, int length, short clearance) {
 	/// <summary>
 	/// <c>Sim_RaycastShapes</c>' record: the rotation <c>BuildEulerRotationMatrixQ14</c> builds from
 	/// <c>Math_EulerToward</c> (<c>00063d2c</c>) of <paramref name="to"/> less <paramref name="from"/>, at
-	/// <paramref name="from"/>, the length <c>Math_DistanceBetweenPoints</c>(<paramref name="from"/>, <paramref name="to"/>).
+	/// <paramref name="from"/>, the length <c>Math_DistanceBetweenPoints</c>.
 	/// </summary>
+	/// <param name="clearance">The clearance above the terrain.</param>
+	/// <param name="to">The ray's end.</param>
+	/// <param name="from">The ray's start.</param>
 	public static Es1Ray Between(short clearance, Vec3i to, Vec3i from) {
 		var (x, y, z) = SimTrig.EulerToward(to, from);
 		var frame = Transform3.FromEuler(x, y, z);
@@ -91,11 +94,13 @@ public readonly record struct Es1RayHit(int Distance, Es1ShapeObject Shape);
 public static class Es1ShapeTests {
 	/// <summary>
 	/// <c>Structure_WalkCollisionTest</c> (<c>0002075c</c>): for each object whose <c>Math_DistanceBetweenPoints2D</c>
-	/// from its position to <paramref name="point"/> is less than its shape's radius, the point less the position rotated
-	/// by the transposed XY block of its rotation, and the first non-zero <c>GridShape_HeightAt</c>(shape, 0, that point)
-	/// answered; 0 when none answers (docs/es1/simulation/terrain.md#a-point--zone_walkcollisiontest-00020860). The point's
-	/// Z is not read.
+	/// from its position to the point is less than its shape's radius, the point less the position rotated by the
+	/// transposed XY block of its rotation, and the first non-zero <c>GridShape_HeightAt</c>(shape, 0, that point)
+	/// answered; 0 when none answers (docs/es1/simulation/terrain.md#a-point--zone_walkcollisiontest-00020860). The
+	/// point's Z is not read.
 	/// </summary>
+	/// <param name="objects">The shape objects.</param>
+	/// <param name="point">The point tested.</param>
 	public static int WalkCollisionTest(IReadOnlyList<Es1ShapeObject> objects, Vec3i point) {
 		foreach (var shape in objects) {
 			var frame = shape.Frame;
@@ -164,13 +169,17 @@ public static class Es1ShapeTests {
 	/// <summary>
 	/// <c>Sim_RaycastShapeVolume</c> (<c>00020894</c>), ES2's march over a list of objects
 	/// (docs/es1/simulation/terrain.md#a-ray--zone_raycastshapeobjects-00020b50). For each, with <i>r</i> its shape's
-	/// radius plus the clearance: when its distance from the ray's start is no more than <i>r</i> plus the length and its
-	/// position through the world-to-ray transform has |<i>x</i>| &lt; <i>r</i> and −<i>r</i> &lt; <i>y</i> &lt;
+	/// radius plus the clearance: when its distance from the ray's start is no more than <i>r</i> plus the length and
+	/// its position through the world-to-ray transform has |<i>x</i>| &lt; <i>r</i> and −<i>r</i> &lt; <i>y</i> &lt;
 	/// <i>r</i> + the length, the ray's start and end are taken into the shape's frame and marched
-	/// (<see cref="Es1GridShape.Raycast"/>). A hit shortens the ray to the distance from the start to the hit point, which
-	/// <paramref name="hit"/> takes with the shape, and one nearer than <see cref="NearHit"/> ends the walk. Answers whether
-	/// anything was struck. An object with no volume, whose grid is empty, is not marched, as the march answers 0 for it.
+	/// (<see cref="Es1GridShape.Raycast"/>). A hit shortens the ray to the distance from the start to the hit point,
+	/// which the hit takes with the shape, and one nearer than <see cref="NearHit"/> ends the walk. Answers whether
+	/// anything was struck. An object with no volume, whose grid is empty, is not marched, as the march answers 0 for
+	/// it.
 	/// </summary>
+	/// <param name="objects">The shape objects.</param>
+	/// <param name="ray">The ray.</param>
+	/// <param name="hit">The hit found.</param>
 	/// <remarks>
 	/// <c>RaycastShapeMinDistance</c> (<c>000afa40</c>), which the walk lowers to each distance and zeroes at each object
 	/// within reach, is not kept: its one reader, the shot sweep, stores it where nothing is known to read it

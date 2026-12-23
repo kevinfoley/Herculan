@@ -600,12 +600,13 @@ public sealed class Es1ShellData {
 		content.Read(folder, "CORNERS.DBA") is { } bytes ? new DynamixBitmapArrayTransformer().Parse(bytes)?.Images : null;
 
 	/// <summary>
-	/// <c>CareerLog_Load</c> (<c>00017e7f</c>) of log <paramref name="index"/>'s path, or the expansion's twin
-	/// (<c>ES1XGO 0001891c</c>), which reads the same: a file that does not open gives no careers and the current entry −1
-	/// (docs/es1/formats/career-log-and-player-mec.md#loading), and the added byte is cleared. A file that does not read
-	/// whole is reported and leaves no log, which <see cref="WriteCareersLog(int, short)"/> then does not write, an engine
-	/// guard: retail reads whatever the bytes give and writes it back.
+	/// <c>CareerLog_Load</c> (<c>00017e7f</c>) of the log's path, or the expansion's twin (<c>ES1XGO 0001891c</c>),
+	/// which reads the same: a file that does not open gives no careers and the current entry −1
+	/// (docs/es1/formats/career-log-and-player-mec.md#loading), and the added byte is cleared. A file that does not
+	/// read whole is reported and leaves no log, which <see cref="WriteCareersLog(int, short)"/> then does not write,
+	/// an engine guard: retail reads whatever the bytes give and writes it back.
 	/// </summary>
+	/// <param name="index">The career log's index.</param>
 	private void LoadCareersLog(int index) {
 		_careerAdded[index] = false;
 		if (_careerLogPaths[index] is not { } path) {

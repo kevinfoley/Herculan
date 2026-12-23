@@ -55,6 +55,8 @@ public static class Es1GameplayRate {
 	}
 
 	/// <summary><paramref name="value"/> / <paramref name="divisor"/> rounded toward −∞, for a divisor above 0.</summary>
+	/// <param name="value">The dividend.</param>
+	/// <param name="divisor">The divisor, above 0.</param>
 	private static long FloorDivide(long value, long divisor) =>
 		value >= 0 ? value / divisor : -((-value + divisor - 1) / divisor);
 }

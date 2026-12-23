@@ -69,10 +69,11 @@ public class Es1Menu {
 
 	/// <summary>
 	/// Slot <c>+8</c> for a case that waits. Retail's handlers run inside <c>Shell_HandleMessage</c> and spin there in
-	/// their waits, such as a wipe's <c>Shell_WaitTicks</c>; here <see cref="Es1ShellScreens.HandleMessage"/> stands at each
-	/// wait this returns, with the message in <paramref name="message"/>, which the handler may change. The default runs
+	/// their waits, such as a wipe's <c>Shell_WaitTicks</c>; here <see cref="Es1ShellScreens.HandleMessage"/> stands at
+	/// each wait this returns, with the message in the box, which the handler may change. The default runs
 	/// <see cref="OnMessage"/> at once, with no waits.
 	/// </summary>
+	/// <param name="message">The message, which the handler may change.</param>
 	public virtual IEnumerable<Es1ShellWait> OnMessageWaiting(StrongBox<Es1MenuMessage> message) {
 		var value = message.Value;
 		OnMessage(ref value);
@@ -85,14 +86,21 @@ public class Es1Menu {
 	}
 
 	/// <summary>
-	/// <c>Menu_Open</c> (<c>0003969e</c>)(menu, <paramref name="number"/>)
-	/// (docs/es1/shell/menus.md#opening-a-menu--menu_open-0003969e): the number kept, <see cref="Es1MenuGlobals.SyncPointer"/>
-	/// set and the window built (<see cref="Es1MenuBuild.BuildFromDlg"/>); the window made the active one; the number's
-	/// control changes (1310's <see cref="Es1PrefsMenu.SetOpeningControls"/>, the expansion's 1330's
-	/// <see cref="Es1BattlesetAlert.SetTransferState"/>, 1100's, 1000's, 1200's, 1610's <see cref="Es1CrewAssignMenu.SetOpeningControls"/>, 1800's and 1820's <see cref="Es1ArmingMenu.SetOpeningControls"/>, in <c>Shell_Mode</c> 1, 1700's <see cref="Es1ServiceBayMenu.SetButtons"/>, and 1920's <see cref="Es1SystemRepairMenu.SetPlusState"/> of <c>Repair_StepCost</c> against <c>Career_Salvage</c>, and 2000's <see cref="Es1FabricationMenu.SetOpeningControls"/>); unless the number is 9999, the focus and the pointer on the first control whose key is <c>Space</c>,
-	/// or on control 0; 1900's change after the focus (<see cref="Es1RepairMenu.SetOpeningControls"/>); the saved
-	/// background allocated, zeroed; and <see cref="Es1MenuGlobals.InputReady"/> set.
+	/// <c>Menu_Open</c> (<c>0003969e</c>) (docs/es1/shell/menus.md#opening-a-menu--menu_open-0003969e): the number
+	/// kept, <see cref="Es1MenuGlobals.SyncPointer"/> set and the window built
+	/// (<see cref="Es1MenuBuild.BuildFromDlg"/>); the window made the active one; the number's control changes (1310's
+	/// <see cref="Es1PrefsMenu.SetOpeningControls"/>, the expansion's 1330's
+	/// <see cref="Es1BattlesetAlert.SetTransferState"/>, 1100's, 1000's, 1200's, 1610's
+	/// <see cref="Es1CrewAssignMenu.SetOpeningControls"/>, 1800's and 1820's
+	/// <see cref="Es1ArmingMenu.SetOpeningControls"/>, in <c>Shell_Mode</c> 1, 1700's
+	/// <see cref="Es1ServiceBayMenu.SetButtons"/>, and 1920's <see cref="Es1SystemRepairMenu.SetPlusState"/> of
+	/// <c>Repair_StepCost</c> against <c>Career_Salvage</c>, and 2000's
+	/// <see cref="Es1FabricationMenu.SetOpeningControls"/>); unless the number is 9999, the focus and the pointer on
+	/// the first control whose key is <c>Space</c>, or on control 0; 1900's change after the focus
+	/// (<see cref="Es1RepairMenu.SetOpeningControls"/>); the saved background allocated, zeroed; and
+	/// <see cref="Es1MenuGlobals.InputReady"/> set.
 	/// </summary>
+	/// <param name="number">The menu's number.</param>
 	public void Open(short number) {
 		var globals = Context.Globals;
 		Number = number;
@@ -187,11 +195,11 @@ public class Es1Menu {
 	}
 
 	/// <summary>
-	/// <c>DUIWindow_FindEnabledControlById</c> (<c>0001bda4</c>)(the window <c>+6</c>, <paramref name="id"/>) and the
-	/// control at the index it gives, whose list-box slots the handlers then call. Retail indexes the controls with the −1
-	/// of an id it does not find and calls the slot of whatever control the index holds; here neither gives a list and the
-	/// call is skipped, an engine guard.
+	/// <c>DUIWindow_FindEnabledControlById</c> (<c>0001bda4</c>) and the control at the index it gives, whose list-box
+	/// slots the handlers then call. Retail indexes the controls with the −1 of an id it does not find and calls the
+	/// slot of whatever control the index holds; here neither gives a list and the call is skipped, an engine guard.
 	/// </summary>
+	/// <param name="id">The list box's control id.</param>
 	protected Es1MTStrListBox? FindList(short id) =>
 		Window is { } window && window.FindEnabledControlById(id) is var index and >= 0 && window.Controls[index] is Es1MTStrListBox list
 			? list

@@ -81,7 +81,8 @@ public sealed class Es1Camera {
 	/// </summary>
 	public Es1Mech? MountedObject => Mode == Attached ? Object : null;
 
-	/// <summary><c>Camera_IsMountedOn</c> (<c>000003ac</c>): in mode 2 on <paramref name="target"/>.</summary>
+	/// <summary><c>Camera_IsMountedOn</c> (<c>000003ac</c>): in mode 2 on the machine.</summary>
+	/// <param name="target">The machine asked about.</param>
 	public bool IsMountedOn(Es1Mech target) => Mode == Attached && ReferenceEquals(Object, target);
 
 	/// <summary>
@@ -126,9 +127,10 @@ public sealed class Es1Camera {
 	}
 
 	/// <summary>
-	/// <c>TSCamera_CopyFrom</c> (<c>00057af8</c>)(this, <paramref name="from"/>): every field this type keeps, the
-	/// position and view through <c>00057bb4</c> and <c>00057be0</c>, then <c>+0x22</c> to <c>+0x49</c> one by one.
+	/// <c>TSCamera_CopyFrom</c> (<c>00057af8</c>): every field this type keeps, the position and view through
+	/// <c>00057bb4</c> and <c>00057be0</c>, then <c>+0x22</c> to <c>+0x49</c> one by one.
 	/// </summary>
+	/// <param name="from">The camera copied.</param>
 	public void CopyFrom(Es1Camera from) {
 		Position = from.Position;
 		View = from.View;
@@ -164,11 +166,14 @@ public sealed class Es1Camera {
 	}
 
 	/// <summary>
-	/// <c>Cam_Steer</c> (<c>00000a04</c>)(camera, <paramref name="trigger"/>, <paramref name="throttle"/>,
-	/// <paramref name="steer"/>), ES2's table for modes 0 and 1 with no lock test
-	/// (docs/retail/simulation/external-views.md#steering-the-camera--cam_steer): the heading rate follows the steering, and
-	/// the throttle the zoom (or speed) with the trigger held and the pitch rate without it. Nothing in mode 2.
+	/// <c>Cam_Steer</c> (<c>00000a04</c>), ES2's table for modes 0 and 1 with no lock test
+	/// (docs/retail/simulation/external-views.md#steering-the-camera--cam_steer): the heading rate follows the
+	/// steering, and the throttle the zoom (or speed) with the trigger held and the pitch rate without it. Nothing in
+	/// mode 2.
 	/// </summary>
+	/// <param name="trigger">The trigger.</param>
+	/// <param name="throttle">The throttle.</param>
+	/// <param name="steer">The steering.</param>
 	public void Steer(byte trigger, short throttle, short steer) {
 		if (Mode == Free) {
 			ApproachRate((short)-steer, ref _headingRate);
@@ -190,10 +195,12 @@ public sealed class Es1Camera {
 		SimMath.RateLimitedMoveToward(ref rate, (short)SimMath.Q8Multiply(0x400, axis), 0x50);
 
 	/// <summary>
-	/// Puts the camera's position and view on <paramref name="camera"/> with the projection the view window gives: the
-	/// focal length <see cref="FocalPixels"/> in the screen's pixels over the window's rows, its axis on the window's
+	/// Puts the camera's position and view on a renderer camera with the projection the view window gives: the focal
+	/// length <see cref="FocalPixels"/> in the screen's pixels over the window's rows, its axis on the window's
 	/// projection centre.
 	/// </summary>
+	/// <param name="camera">The camera written.</param>
+	/// <param name="window">The view window.</param>
 	public void ApplyTo(Camera camera, Es1ViewWindow window) {
 		camera.Position = Position;
 		camera.Pitch = View.X;
@@ -202,7 +209,11 @@ public sealed class Es1Camera {
 		ApplyProjection(camera, window);
 	}
 
-	/// <summary>The window's projection on <paramref name="camera"/>, for a viewport the window's own size in the screen's pixels.</summary>
+	/// <summary>
+	/// The window's projection on a camera, for a viewport the window's own size in the screen's pixels.
+	/// </summary>
+	/// <param name="camera">The camera written.</param>
+	/// <param name="window">The view window.</param>
 	public static void ApplyProjection(Camera camera, Es1ViewWindow window) {
 		var (width, height) = Size(window);
 		ApplyProjection(camera, width, height, (window.CentreX - window.X0, window.CentreY - window.Y0), NearPlane,
@@ -210,10 +221,13 @@ public sealed class Es1Camera {
 	}
 
 	/// <summary>
-	/// <paramref name="view"/>'s camera put on <paramref name="camera"/>, as <see cref="ApplyTo(Camera, Es1ViewWindow)"/>
-	/// puts this one's, with the view's own projection for a rect of <paramref name="width"/> × <paramref name="height"/>
-	/// screen pixels.
+	/// A view's camera put on a renderer camera, as <see cref="ApplyTo(Camera, Es1ViewWindow)"/> puts this one's, with
+	/// the view's own projection for a rect of screen pixels.
 	/// </summary>
+	/// <param name="camera">The camera written.</param>
+	/// <param name="view">The view whose camera is put.</param>
+	/// <param name="width">The rect's width in screen pixels.</param>
+	/// <param name="height">The rect's height in screen pixels.</param>
 	public static void ApplyTo(Camera camera, Es1RectView view, int width, int height) {
 		camera.Position = view.Position;
 		camera.Pitch = view.Angles.Pitch;
@@ -222,11 +236,13 @@ public sealed class Es1Camera {
 		ApplyProjection(camera, Math.Max(width, 1), Math.Max(height, 1), view.Centre, view.NearPlane, 1 << view.FocalShift);
 	}
 
-	/// <summary>
-	/// A projection of <paramref name="focalPixels"/> in the screen's pixels on <paramref name="camera"/>, for a viewport
-	/// of <paramref name="width"/> × <paramref name="height"/> of them with its axis at <paramref name="centre"/> from
-	/// the top-left, and the near plane <paramref name="nearPlane"/> in world units.
-	/// </summary>
+	/// <summary>A projection on a camera, for a viewport of the screen's pixels.</summary>
+	/// <param name="camera">The camera written.</param>
+	/// <param name="width">The viewport's width in screen pixels.</param>
+	/// <param name="height">The viewport's height in screen pixels.</param>
+	/// <param name="centre">The axis, from the viewport's top-left.</param>
+	/// <param name="nearPlane">The near plane in world units.</param>
+	/// <param name="focalPixels">The focal length in screen pixels.</param>
 	private static void ApplyProjection(Camera camera, int width, int height, (int X, int Y) centre, int nearPlane,
 			int focalPixels) {
 		camera.FieldOfView = 2f * MathF.Atan(height / 2f / focalPixels);
@@ -299,12 +315,13 @@ public sealed class Es1Camera {
 	}
 
 	/// <summary>
-	/// <b>This engine's own</b>, the mouse outside view's turn (<see cref="Es1MouseOrbit"/>): in mode 1, the orbit's heading
-	/// turned by <paramref name="heading"/> and its pitch by <paramref name="pitch"/>, held to ±<see cref="PitchLimit"/>.
-	/// A pitch that would put the eye below <see cref="Floor"/> is not taken unless it raises the eye, since with no zoom
-	/// rate <see cref="Update"/> would hold the camera where it stood until the drag came back up. A positive pitch lowers
-	/// the eye.
+	/// <b>This engine's own</b>, the mouse outside view's turn (<see cref="Es1MouseOrbit"/>): in mode 1, the orbit's
+	/// heading and pitch turned, the pitch held to ±<see cref="PitchLimit"/>. A pitch that would put the eye below
+	/// <see cref="Floor"/> is not taken unless it raises the eye, since with no zoom rate <see cref="Update"/> would
+	/// hold the camera where it stood until the drag came back up. A positive pitch lowers the eye.
 	/// </summary>
+	/// <param name="heading">The turn added to the orbit's heading.</param>
+	/// <param name="pitch">The turn added to the orbit's pitch.</param>
 	public void TurnOrbit(short heading, short pitch) {
 		if (Mode != Orbit || Object is not { } target) {
 			return;

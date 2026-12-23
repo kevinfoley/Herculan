@@ -7,10 +7,14 @@ public readonly record struct Es1Rect(int X0, int Y0, int X1, int Y1) {
 	/// <summary>A <c>.GAU</c> rect as the file holds it.</summary>
 	public static Es1Rect From(Es1GauRect rect) => new(rect.X0, rect.Y0, rect.X1, rect.Y1);
 
-	/// <summary>Whether (<paramref name="x"/>, <paramref name="y"/>) lies in the rect, edges included.</summary>
+	/// <summary>Whether a point lies in the rect, edges included.</summary>
+	/// <param name="x">The point's x.</param>
+	/// <param name="y">The point's y.</param>
 	public bool Contains(int x, int y) => X0 <= x && x <= X1 && Y0 <= y && y <= Y1;
 
-	/// <summary><c>Widget_OffsetRect</c> (<c>ES1DBSIM 0004387c</c>): <paramref name="dx"/> added to <i>x0</i> and <i>x1</i>, <paramref name="dy"/> to <i>y0</i> and <i>y1</i>.</summary>
+	/// <summary><c>Widget_OffsetRect</c> (<c>ES1DBSIM 0004387c</c>): the rect moved.</summary>
+	/// <param name="dx">Added to <i>x0</i> and <i>x1</i>.</param>
+	/// <param name="dy">Added to <i>y0</i> and <i>y1</i>.</param>
 	public Es1Rect Offset(int dx, int dy) => new(X0 + dx, Y0 + dy, X1 + dx, Y1 + dy);
 }
 
@@ -43,10 +47,11 @@ public abstract class Es1Widget {
 	private short _centerX, _centerY, _radius;
 
 	/// <summary>
-	/// <c>Widget_SetHitShape</c> (<c>00043784</c>)(widget, <paramref name="shape"/>)
-	/// (docs/es1/simulation/cockpit-mouse.md#hit-testing): the hit-shape byte set; for 1 the radius (<i>x1</i> −
-	/// <i>x0</i>) ≫ 1 and the center (<i>x0</i> + radius, <i>y0</i> + radius), from the rect as it stands.
+	/// <c>Widget_SetHitShape</c> (<c>00043784</c>) (docs/es1/simulation/cockpit-mouse.md#hit-testing): the hit-shape
+	/// byte set; for 1 the radius (<i>x1</i> − <i>x0</i>) ≫ 1 and the center (<i>x0</i> + radius, <i>y0</i> + radius),
+	/// from the rect as it stands.
 	/// </summary>
+	/// <param name="shape">The hit shape.</param>
 	public void SetHitShape(byte shape) {
 		_isDiamond = shape != 0;
 		if (shape == 1) {
@@ -130,7 +135,10 @@ public sealed class Es1WidgetGlobals {
 	/// <summary><c>Widget_DragCapture</c> (<c>00094c5a</c>): the pressed widget has the drag.</summary>
 	public bool DragCapture { get; set; }
 
-	/// <summary><c>Widget_ClearPressed</c> (<c>00044310</c>)(root): <paramref name="root"/> the active root, nothing pressed.</summary>
+	/// <summary>
+	/// <c>Widget_ClearPressed</c> (<c>00044310</c>): the root made the active root, nothing pressed.
+	/// </summary>
+	/// <param name="root">The widget root.</param>
 	public void ClearPressed(Es1WidgetRoot root) {
 		ActiveRoot = root;
 		PressedIndex = -1;

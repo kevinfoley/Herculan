@@ -23,15 +23,22 @@ public sealed class Es1MTStrListBox : Es1DUIControl {
 	private readonly Es1ShellData _data;
 
 	/// <summary>
-	/// <c>MTStrListBox_Ctor</c> (<c>0001e11a</c>)(list, <paramref name="max"/>, <paramref name="min"/>,
-	/// <paramref name="alignment"/>, <paramref name="selected"/>, <paramref name="style"/>, <paramref name="id"/>,
-	/// <paramref name="lines"/>, <paramref name="rect"/>): <c>DUIControl_Ctor</c>(list, 0, id, rect), so <c>Tab</c>
-	/// passes over it; the slider's range and selection with tracking 1; the lines, counted into <see cref="Count"/> over
-	/// the slider's max; the frame record, the two fonts and the alignment; the line height, the font's cell height less 1,
-	/// or the rect's (<c>int16</c>) height less 1 when the height is below that; the lines shown, the height over the line
-	/// height, 1 when that is 0, at most the count; the selected line; the first line shown, 0 or so that the selected
-	/// line is the last shown; and <see cref="Es1DUIControl.Changed"/> cleared.
+	/// <c>MTStrListBox_Ctor</c> (<c>0001e11a</c>): <c>DUIControl_Ctor</c>(list, 0, id, rect), so <c>Tab</c> passes over
+	/// it; the slider's range and selection with tracking 1; the lines, counted into <see cref="Count"/> over the
+	/// slider's max; the frame record, the two fonts and the alignment; the line height, the font's cell height less 1,
+	/// or the rect's (<c>int16</c>) height less 1 when the height is below that; the lines shown, the height over the
+	/// line height, 1 when that is 0, at most the count; the selected line; the first line shown, 0 or so that the
+	/// selected line is the last shown; and <see cref="Es1DUIControl.Changed"/> cleared.
 	/// </summary>
+	/// <param name="data">The shell's shared data.</param>
+	/// <param name="max">The slider's maximum.</param>
+	/// <param name="min">The slider's minimum.</param>
+	/// <param name="alignment">The text's alignment.</param>
+	/// <param name="selected">The selected line.</param>
+	/// <param name="style">The style the fonts are taken from.</param>
+	/// <param name="id">The list's control id.</param>
+	/// <param name="lines">The lines, ending at the first null entry.</param>
+	/// <param name="rect">The list's rectangle.</param>
 	public Es1MTStrListBox(Es1ShellData data, short max, short min, int alignment, short selected, short style, short id,
 			string?[] lines, Es1Rect rect) : base(false, 0, rect) {
 		_data = data;
@@ -110,7 +117,8 @@ public sealed class Es1MTStrListBox : Es1DUIControl {
 	/// <summary><c>+0x58</c>, how many lines are shown.</summary>
 	public short Shown { get; private set; }
 
-	/// <summary><c>MTStrListBox_CountLines</c> (<c>0001eac5</c>)(list, <paramref name="lines"/>): the entries before the first null one.</summary>
+	/// <summary><c>MTStrListBox_CountLines</c> (<c>0001eac5</c>): the entries before the first null one.</summary>
+	/// <param name="lines">The lines.</param>
 	public static short CountLines(string?[] lines) {
 		short count = 0;
 		while (count < lines.Length && lines[count] != null) {
@@ -120,7 +128,8 @@ public sealed class Es1MTStrListBox : Es1DUIControl {
 		return count;
 	}
 
-	/// <summary>The line <paramref name="index"/>, none past the array, where retail reads past it.</summary>
+	/// <summary>A line, none past the array, where retail reads past it.</summary>
+	/// <param name="index">The line's index.</param>
 	private string? Line(int index) => index >= 0 && index < Lines.Length ? Lines[index] : null;
 
 	/// <summary>
@@ -244,10 +253,11 @@ public sealed class Es1MTStrListBox : Es1DUIControl {
 	}
 
 	/// <summary>
-	/// Slot <c>+0x24</c>, <c>MTStrListBox_SelectLine</c> (<c>0001ea4f</c>)(list, <paramref name="line"/>): a line of 0
-	/// or more selected, the last when past the count; the first line shown set to the selection while that is below the
-	/// count less the lines shown, else to that difference; <see cref="Es1DUIControl.Changed"/> set.
+	/// Slot <c>+0x24</c>, <c>MTStrListBox_SelectLine</c> (<c>0001ea4f</c>): a line of 0 or more selected, the last when
+	/// past the count; the first line shown set to the selection while that is below the count less the lines shown,
+	/// else to that difference; <see cref="Es1DUIControl.Changed"/> set.
 	/// </summary>
+	/// <param name="line">The line to select.</param>
 	public void SelectLine(short line) {
 		if (line >= 0) {
 			Selected = line < Count ? line : (short)(Count - 1);
@@ -267,10 +277,10 @@ public sealed class Es1MTStrListBox : Es1DUIControl {
 	public override void SetTrackPoint(int x, int y) => TrackY = (short)y;
 
 	/// <summary>
-	/// Slot <c>+0x44</c>, <c>MTStrListBox_SetLines</c> (<c>0001e50a</c>)(list, <paramref name="lines"/>): the lines taken
-	/// and counted, the first line shown 0, and the lines shown the rect's (<c>int16</c>) height over the line height, at
-	/// most the count.
+	/// Slot <c>+0x44</c>, <c>MTStrListBox_SetLines</c> (<c>0001e50a</c>): the lines taken and counted, the first line
+	/// shown 0, and the lines shown the rect's (<c>int16</c>) height over the line height, at most the count.
 	/// </summary>
+	/// <param name="lines">The lines.</param>
 	public void SetLines(string?[] lines) {
 		Lines = lines;
 		Count = CountLines(lines);

@@ -87,10 +87,11 @@ public static class TweakSettingDefinitions {
 		TweakSettings.Current.GetChoiceValue(maximumHeight) is var rows and not MaximumHeightMonitor ? rows : null;
 
 	/// <summary>
-	/// The entries a <see cref="MaximumHeight"/> of a game whose own height is <paramref name="vanillaHeight"/> offers, in
-	/// order of height: the monitor's height, when known, labelled as the monitor's, the game's labelled as its own, and the
-	/// standard heights; the monitor's entry goes last when its height is not known.
+	/// The entries a <see cref="MaximumHeight"/> offers, in order of height: the monitor's height, when known, labelled as
+	/// the monitor's, the game's own labelled as its own, and the standard heights; the monitor's entry goes last when its
+	/// height is not known.
 	/// </summary>
+	/// <param name="vanillaHeight">The game's own height.</param>
 	private static List<TweakChoice> Heights(int vanillaHeight) {
 		int? monitor = MonitorHeight;
 		var heights = new SortedSet<int>(StandardHeights) { vanillaHeight };

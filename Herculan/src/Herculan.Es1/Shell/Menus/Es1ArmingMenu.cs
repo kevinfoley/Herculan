@@ -98,7 +98,10 @@ public sealed class Es1ArmingMenu : Es1Menu {
 			? animation
 			: null;
 
-	/// <summary>The animation's slot <c>+0x24</c> with <paramref name="index"/>, unless <see cref="Es1ArmingGlobals.LowMemory"/> is set.</summary>
+	/// <summary>
+	/// The animation's slot <c>+0x24</c> with the script, unless <see cref="Es1ArmingGlobals.LowMemory"/> is set.
+	/// </summary>
+	/// <param name="index">The animation's script index.</param>
 	private void Animate(short index) {
 		if (!Es1ArmingGlobals.LowMemory) {
 			Animation(Window)?.Select(index);
@@ -106,17 +109,22 @@ public sealed class Es1ArmingMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// The redraw byte <c>+0</c> of the hotspot <c>DUIWindow_FindHotspotById</c> finds for <paramref name="id"/> set, so the
-	/// next update draws it. Retail writes the byte before the hotspots for an id not found; here nothing is written, an
+	/// The redraw byte <c>+0</c> of the hotspot <c>DUIWindow_FindHotspotById</c> finds for the id set, so the next
+	/// update draws it. Retail writes the byte before the hotspots for an id not found; here nothing is written, an
 	/// engine guard.
 	/// </summary>
+	/// <param name="id">The hotspot's id.</param>
 	private void MarkHotspot(short id) {
 		if (Window is { } window && window.FindHotspotById(id) is var index and >= 0) {
 			window.Hotspots[index].Pressed = true;
 		}
 	}
 
-	/// <summary>MISSILE TYPE, found with <c>DUIWindow_FindControlById</c>, given state <paramref name="state"/> and <i>changed</i>; a missing button is passed over, an engine guard.</summary>
+	/// <summary>
+	/// MISSILE TYPE, found with <c>DUIWindow_FindControlById</c>, given the state and <i>changed</i>; a missing button
+	/// is passed over, an engine guard.
+	/// </summary>
+	/// <param name="state">The button's state.</param>
 	private void SetMissileTypeState(short state) {
 		if (Window is { } window && window.FindControlById(MissileType) is var index and >= 0) {
 			window.Controls[index].State = state;
@@ -124,14 +132,16 @@ public sealed class Es1ArmingMenu : Es1Menu {
 		}
 	}
 
-	/// <summary>MISSILE TYPE's slot <c>+0x3c</c>, <c>MTButton_SetTextFromTable</c>, with <paramref name="line"/>.</summary>
+	/// <summary>MISSILE TYPE's slot <c>+0x3c</c>, <c>MTButton_SetTextFromTable</c>, with a line.</summary>
+	/// <param name="line">The text table line.</param>
 	private void SetMissileTypeText(short line) {
 		if (Window is { } window && window.FindControlById(MissileType) is var index and >= 0) {
 			window.Controls[index].SetTextFromTable(line);
 		}
 	}
 
-	/// <summary>The state MISSILE TYPE takes for <paramref name="weapon"/>: up for a missile rack, inactive for any other.</summary>
+	/// <summary>The state MISSILE TYPE takes for a weapon: up for a missile rack, inactive for any other.</summary>
+	/// <param name="weapon">The weapon.</param>
 	private static short MissileTypeState(short weapon) => weapon is >= FirstRack and <= LastRack ? Es1DUIControl.Up : Es1DUIControl.Inactive;
 
 	/// <summary>
@@ -270,11 +280,13 @@ public sealed class Es1ArmingMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// PILOT's line for <paramref name="entry"/> of <paramref name="record"/>: <c>PilotEntry_NameIndex</c> (<c>00015f50</c>)
-	/// + 1, so 0 for entry 0, 37 for entry −1, a HERC no pilot has, whose index is 36 with no entry read (UNASSIGNED, line
-	/// <c>0x7a</c>), and 1 + 3 × the name group + the name otherwise. Retail reads any other entry outside the four before
-	/// or past the record's entries; such an entry gives line 0 here, as does one of the four with no record, an engine guard.
+	/// PILOT's line for a record's entry: <c>PilotEntry_NameIndex</c> (<c>00015f50</c>) + 1, so 0 for entry 0, 37 for
+	/// entry −1, a HERC no pilot has, whose index is 36 with no entry read (UNASSIGNED, line <c>0x7a</c>), and 1 + 3 ×
+	/// the name group + the name otherwise. Retail reads any other entry outside the four before or past the record's
+	/// entries; such an entry gives line 0 here, as does one of the four with no record, an engine guard.
 	/// </summary>
+	/// <param name="record">The career record.</param>
+	/// <param name="entry">The pilot entry, or -1 for none.</param>
 	public static short PilotLine(Es1CareerRecord? record, short entry) => entry switch {
 		UnassignedEntry => UnassignedLine,
 		>= 0 and < Es1CareerRecord.PilotCount when record != null => (short)(record.Pilots[entry].NameIndex(entry) + 1),
@@ -343,9 +355,10 @@ public sealed class Es1ArmingMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// <c>Arming_SelectListLine</c> (<c>0002e126</c>)(menu, <paramref name="line"/>): <see cref="SelectMissileType"/> while
-	/// <see cref="ListMode"/> is 1, <see cref="SelectWeapon"/> otherwise.
+	/// <c>Arming_SelectListLine</c> (<c>0002e126</c>): <see cref="SelectMissileType"/> while <see cref="ListMode"/> is
+	/// 1, <see cref="SelectWeapon"/> otherwise.
 	/// </summary>
+	/// <param name="line">The list line.</param>
 	private void SelectListLine(short line) {
 		if (ListMode == MissileTypesMode) {
 			SelectMissileType(line);
@@ -355,16 +368,18 @@ public sealed class Es1ArmingMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// <c>Arming_SelectWeapon</c> (<c>0002e157</c>)(menu, <paramref name="line"/>) (docs/es1/shell/arming.md#picking-a-line):
-	/// <i>w</i> = <see cref="Es1ArmingGlobals.WeaponAtListPosition"/>(line) into <see cref="Es1ArmingGlobals.ShownWeapon"/>.
-	/// When <i>w</i> differs from <see cref="Es1ArmingGlobals.AnimatedWeapon"/>: the animation given <i>w</i>, −1 for 17;
+	/// <c>Arming_SelectWeapon</c> (<c>0002e157</c>) (docs/es1/shell/arming.md#picking-a-line): <i>w</i> =
+	/// <see cref="Es1ArmingGlobals.WeaponAtListPosition"/>(line) into <see cref="Es1ArmingGlobals.ShownWeapon"/>. When
+	/// <i>w</i> differs from <see cref="Es1ArmingGlobals.AnimatedWeapon"/>: the animation given <i>w</i>, −1 for 17;
 	/// hotspot 1803 redrawn; with a mount selected, <i>w</i> fitted (<see cref="Es1HangarBay.FitWeapon"/>), the list's
 	/// lines (<see cref="BuildLines"/>) kept in <see cref="Es1ArmingGlobals.WeaponLines"/>, their counts written
-	/// (<see cref="Es1ArmingGlobals.FormatCounts"/>), given to the list (slot <c>+0x44</c>) and <i>w</i>'s line selected
-	/// (<see cref="Es1ArmingGlobals.WeaponListPosition"/>, slot <c>+0x24</c>); and <see cref="Es1ArmingGlobals.AnimatedWeapon"/>
-	/// set to <i>w</i>. For a missile rack, <see cref="Es1ArmingGlobals.ShownMissileType"/> the current mount's type and
-	/// hotspot 1803 redrawn. With a mount selected, MISSILE TYPE up for a missile rack and inactive otherwise.
+	/// (<see cref="Es1ArmingGlobals.FormatCounts"/>), given to the list (slot <c>+0x44</c>) and <i>w</i>'s line
+	/// selected (<see cref="Es1ArmingGlobals.WeaponListPosition"/>, slot <c>+0x24</c>); and
+	/// <see cref="Es1ArmingGlobals.AnimatedWeapon"/> set to <i>w</i>. For a missile rack,
+	/// <see cref="Es1ArmingGlobals.ShownMissileType"/> the current mount's type and hotspot 1803 redrawn. With a mount
+	/// selected, MISSILE TYPE up for a missile rack and inactive otherwise.
 	/// </summary>
+	/// <param name="line">The list line.</param>
 	private void SelectWeapon(short line) {
 		var arming = Arming;
 		short mode = Context.Mission.Mode;
@@ -398,11 +413,12 @@ public sealed class Es1ArmingMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// <c>Arming_SelectMissileType</c> (<c>0002e47f</c>)(menu, <paramref name="type"/>)
-	/// (docs/es1/shell/arming.md#missile-type): <see cref="Es1ArmingGlobals.ShownMissileType"/> the type; with a HERC in the
-	/// selected slot, <c>Herc_SetCurrentMountAmmo</c> (<see cref="Es1HercDiagrams.SetCurrentMountAmmo"/>) of it; the
-	/// animation given <see cref="FirstMissileScript"/> + the type; hotspot 1811 redrawn.
+	/// <c>Arming_SelectMissileType</c> (<c>0002e47f</c>) (docs/es1/shell/arming.md#missile-type):
+	/// <see cref="Es1ArmingGlobals.ShownMissileType"/> the type; with a HERC in the selected slot,
+	/// <c>Herc_SetCurrentMountAmmo</c> (<see cref="Es1HercDiagrams.SetCurrentMountAmmo"/>) of it; the animation given
+	/// <see cref="FirstMissileScript"/> + the type; hotspot 1811 redrawn.
 	/// </summary>
+	/// <param name="type">The missile type.</param>
 	private void SelectMissileType(short type) {
 		Arming.ShownMissileType = type;
 		if (Bay is { } bay && SelectedHerc is { } herc) {
@@ -499,10 +515,16 @@ public sealed class Es1ArmingMenu : Es1Menu {
 		(17, 71), (42, 71), (28, 75), (17, 74), (25, 74), (29, 69),
 	];
 
-	/// <summary>The handler <c>Menu_BuildFromDlg</c> gives hotspot 1803, <c>Arming_DrawWeaponInfo</c> (<c>0002d5bf</c>), over <paramref name="context"/>.</summary>
+	/// <summary>
+	/// The handler <c>Menu_BuildFromDlg</c> gives hotspot 1803, <c>Arming_DrawWeaponInfo</c> (<c>0002d5bf</c>).
+	/// </summary>
+	/// <param name="context">The menus' shared context.</param>
 	public static Es1HotspotHandler WeaponInfoHandler(Es1MenuContext context) => (render, rect, id) => DrawWeaponInfo(context, render, rect);
 
-	/// <summary>The handler <c>Menu_BuildFromDlg</c> gives hotspot 1811, <c>Arming_DrawMissileInfo</c> (<c>0002dacf</c>), over <paramref name="context"/>.</summary>
+	/// <summary>
+	/// The handler <c>Menu_BuildFromDlg</c> gives hotspot 1811, <c>Arming_DrawMissileInfo</c> (<c>0002dacf</c>).
+	/// </summary>
+	/// <param name="context">The menus' shared context.</param>
 	public static Es1HotspotHandler MissileInfoHandler(Es1MenuContext context) => (render, rect, id) => DrawMissileInfo(context, render, rect);
 
 	/// <summary>
@@ -638,9 +660,12 @@ public sealed class Es1ArmingMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// <c>Bitmap_Blit</c>(frame <paramref name="index"/> of <paramref name="pictures"/>, 0, <see cref="PicturePoints"/>[index]).
-	/// Retail reads the frame and the point unchecked; an index outside either draws nothing here, an engine guard.
+	/// <c>Bitmap_Blit</c>(the frame, 0, its point in <see cref="PicturePoints"/>). Retail reads the frame and the point
+	/// unchecked; an index outside either draws nothing here, an engine guard.
 	/// </summary>
+	/// <param name="render">What it draws into.</param>
+	/// <param name="pictures">The frames to draw from.</param>
+	/// <param name="index">The frame, and the point in <see cref="PicturePoints"/>.</param>
 	private static void DrawPicture(Es1ShellRenderContext render, IReadOnlyList<DynamixBitmap>? pictures, short index) {
 		if (index < 0 || index >= PicturePoints.Length || pictures == null || index >= pictures.Count) {
 			return;
@@ -650,8 +675,10 @@ public sealed class Es1ArmingMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// <c>Text_GetString</c>(<c>0009afa8</c>, <paramref name="number"/>), a line of <c>eng\watext.bin</c>; none, so nothing
-	/// drawn, outside the table or without it, an engine guard for its missing bounds test (arming.md's Open).
+	/// <c>Text_GetString</c>(<c>0009afa8</c>), a line of <c>eng\watext.bin</c>; none, so nothing drawn, outside the
+	/// table or without it, an engine guard for its missing bounds test (arming.md's Open).
 	/// </summary>
+	/// <param name="data">The shell's shared data.</param>
+	/// <param name="number">The line's number.</param>
 	private static string? Line(Es1ShellData data, short number) => data.Text is { } text && number >= 0 && number < text.Length ? text[number] : null;
 }

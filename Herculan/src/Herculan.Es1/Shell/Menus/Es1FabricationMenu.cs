@@ -52,14 +52,21 @@ public sealed class Es1FabricationMenu : Es1Menu {
 	private Es1HangarBay? Bay => Context.Screens.Bay;
 
 	/// <summary>
-	/// <c>Menu_Open</c>'s change for 2000, before the focus (docs/es1/shell/repair-and-build.md#build--screen-2000): with no
-	/// marked HERC (<see cref="Es1Hangar.HasMarkedHerc"/>), BUILD made inactive when <paramref name="salvage"/>
-	/// (<c>Career_Salvage</c>) is below the price × 1000 (<see cref="Es1ChassisTables.Prices"/>) of
-	/// <paramref name="chassis"/> (<c>Fabrication_Chassis</c>, the expansion's <c>ES1XGO 00078274</c>), compared unsigned; with one, BUILD given line <c>0xcd</c>, SCRAP (slot <c>+0x3c</c>,
-	/// <see cref="Es1DUIControl.SetTextFromTable"/>), and both arrows made inactive. BUILD and the arrows are found in any
-	/// state (<c>DUIWindow_FindControlById</c>). The chassis is not tested against what the career has made available.
-	/// With no hangar there is no marked HERC here, an engine guard.
+	/// <c>Menu_Open</c>'s change for 2000, before the focus (docs/es1/shell/repair-and-build.md#build--screen-2000):
+	/// with no marked HERC (<see cref="Es1Hangar.HasMarkedHerc"/>), BUILD made inactive when <c>Career_Salvage</c> is
+	/// below the price × 1000 (<see cref="Es1ChassisTables.Prices"/>) of <c>Fabrication_Chassis</c> (the expansion's
+	/// <c>ES1XGO 00078274</c>), compared unsigned; with one, BUILD given line <c>0xcd</c>, SCRAP (slot <c>+0x3c</c>,
+	/// <see cref="Es1DUIControl.SetTextFromTable"/>), and both arrows made inactive. BUILD and the arrows are found in
+	/// any state (<c>DUIWindow_FindControlById</c>). The chassis is not tested against what the career has made
+	/// available. With no hangar there is no marked HERC here, an engine guard.
 	/// </summary>
+	/// <param name="window">The menu's window.</param>
+	/// <param name="hangar">The career's hangar, or null.</param>
+	/// <param name="salvage"><c>Career_Salvage</c>.</param>
+	/// <param name="chassis"><c>Fabrication_Chassis</c>.</param>
+	/// <param name="tables">The chassis tables, which hold the prices.</param>
+	/// <param name="lines">The shell's text lines.</param>
+	/// <param name="makeInactive">Makes the control with an id inactive.</param>
 	public static void SetOpeningControls(Es1DUIWindow window, Es1Hangar? hangar, int salvage, short chassis, Es1ChassisTables tables,
 			Es1ShellLines lines, Action<Es1DUIWindow, short> makeInactive) {
 		if (hangar?.HasMarkedHerc() != true) {
@@ -129,6 +136,7 @@ public sealed class Es1FabricationMenu : Es1Menu {
 	/// APOCALYPSE's entry. Retail walks for ever when no chassis is available, and divides by a count of 0; here the walk
 	/// stops after a round, with no choices the shown one stays, and with no record none is available, engine guards.
 	/// </summary>
+	/// <param name="forward">Whether the walk steps up.</param>
 	private void StepChassis(bool forward) {
 		var globals = Context.Globals;
 		var equipment = Context.Mission.CurrentRecord?.Equipment;
@@ -190,7 +198,12 @@ public sealed class Es1FabricationMenu : Es1Menu {
 		SetState(NextChassis, Es1DUIControl.Up);
 	}
 
-	/// <summary>The control <c>DUIWindow_FindControlById</c> finds for <paramref name="id"/> given state <paramref name="state"/> and <i>changed</i>; a missing control is passed over, an engine guard.</summary>
+	/// <summary>
+	/// The control <c>DUIWindow_FindControlById</c> finds for the id, given the state and <i>changed</i>; a missing
+	/// control is passed over, an engine guard.
+	/// </summary>
+	/// <param name="id">The control's id.</param>
+	/// <param name="state">The control's state.</param>
 	private void SetState(short id, short state) {
 		if (Window is { } window && window.FindControlById(id) is var index and >= 0) {
 			window.Controls[index].State = state;
@@ -198,7 +211,12 @@ public sealed class Es1FabricationMenu : Es1Menu {
 		}
 	}
 
-	/// <summary>The control's slot <c>+0x3c</c>, <c>MTButton_SetTextFromTable</c>, with <paramref name="line"/>; a missing control is passed over, an engine guard.</summary>
+	/// <summary>
+	/// The control's slot <c>+0x3c</c>, <c>MTButton_SetTextFromTable</c>, with a line; a missing control is passed
+	/// over, an engine guard.
+	/// </summary>
+	/// <param name="id">The control's id.</param>
+	/// <param name="line">The text table line.</param>
 	private void SetText(short id, short line) {
 		if (Window is { } window && window.FindControlById(id) is var index and >= 0) {
 			window.Controls[index].SetTextFromTable(line);
@@ -244,7 +262,10 @@ public sealed class Es1FabricationMenu : Es1Menu {
 	/// <summary>The progress box's corners and the field UNDER CONSTRUCTION is centered in.</summary>
 	private const int ProgressLeft = 16, ProgressTop = 111, ProgressRight = 118, ProgressBottom = 117, ProgressFieldWidth = 0x66;
 
-	/// <summary>The handler <c>Menu_BuildFromDlg</c> gives hotspot 2005, <c>FabricationMenu_DrawPanel</c> (<c>0002845c</c>), over <paramref name="context"/>.</summary>
+	/// <summary>
+	/// The handler <c>Menu_BuildFromDlg</c> gives hotspot 2005, <c>FabricationMenu_DrawPanel</c> (<c>0002845c</c>).
+	/// </summary>
+	/// <param name="context">The menus' shared context.</param>
 	public static Es1HotspotHandler PanelHandler(Es1MenuContext context) => (render, rect, id) => DrawPanel(context, render, rect);
 
 	/// <summary>
@@ -329,13 +350,17 @@ public sealed class Es1FabricationMenu : Es1Menu {
 	/// <summary>A value formatted as <c>sprintf</c> formats it, with the invariant culture.</summary>
 	private static string Format(string format, params object[] values) => string.Format(CultureInfo.InvariantCulture, format, values);
 
-	/// <summary>Frame <paramref name="index"/> of <paramref name="bank"/>; none outside it or without it.</summary>
+	/// <summary>A bank's frame; none outside the bank or without one.</summary>
+	/// <param name="bank">The frames.</param>
+	/// <param name="index">The frame's number.</param>
 	private static DynamixBitmap? Frame(IReadOnlyList<DynamixBitmap>? bank, int index) =>
 		bank != null && index >= 0 && index < bank.Count ? bank[index] : null;
 
 	/// <summary>
-	/// <c>Text_GetString</c>(<c>0009afa8</c>, <paramref name="number"/>), a line of <c>eng\watext.bin</c>; none, so nothing
-	/// drawn, outside the table or without it, an engine guard.
+	/// <c>Text_GetString</c>(<c>0009afa8</c>), a line of <c>eng\watext.bin</c>; none, so nothing drawn, outside the
+	/// table or without it, an engine guard.
 	/// </summary>
+	/// <param name="data">The shell's shared data.</param>
+	/// <param name="number">The line's number.</param>
 	private static string? Line(Es1ShellData data, short number) => data.Text is { } text && number >= 0 && number < text.Length ? text[number] : null;
 }

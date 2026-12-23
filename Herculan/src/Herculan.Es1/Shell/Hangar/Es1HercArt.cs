@@ -159,7 +159,12 @@ public sealed class Es1HercArt {
 		return art;
 	}
 
-	/// <summary>The content's file at <paramref name="path"/>, a folder, a backslash and a name; the whole path a name in no folder when it has no backslash.</summary>
+	/// <summary>
+	/// A content file by its path, a folder, a backslash and a name; the whole path a name in no folder when it has no
+	/// backslash.
+	/// </summary>
+	/// <param name="content">The game content.</param>
+	/// <param name="path">The file's path.</param>
 	private static byte[]? ReadPath(GameContent content, string path) {
 		int slash = path.LastIndexOf('\\');
 		return content.Read(slash < 0 ? "" : path[..slash], path[(slash + 1)..]);
@@ -292,9 +297,11 @@ public sealed class Es1HercArt {
 	}
 
 	/// <summary>
-	/// Frame <paramref name="frame"/> of <paramref name="bank"/>, the bank's frame pointers at its <c>+8</c> read with no
-	/// bounds test in retail; null here for no bank or a frame outside it, an engine guard.
+	/// A bank's frame, the frame pointers at its <c>+8</c> read with no bounds test in retail; null here for no bank or
+	/// a frame outside it, an engine guard.
 	/// </summary>
+	/// <param name="bank">The frames, or null.</param>
+	/// <param name="frame">The frame's number.</param>
 	public static DynamixBitmap? Frame(IReadOnlyList<DynamixBitmap>? bank, int frame) =>
 		bank != null && frame >= 0 && frame < bank.Count ? bank[frame] : null;
 
@@ -347,10 +354,12 @@ public sealed class Es1HercArt {
 	public static readonly (short Weapon, short X, short Y)[] RhinoTopMountDamagedPoints = [(4, 93, 22)];
 
 	/// <summary>
-	/// The point the damaged picture of <paramref name="record"/>, the record <see cref="Find"/> gave for
-	/// <paramref name="mount"/> of <paramref name="chassis"/>, is drawn at: its first point, retail's, or with
+	/// The point a mount's damaged picture is drawn at: the record's first point, retail's, or with
 	/// <see cref="FixRhinoTopMount"/> a point of <see cref="RhinoTopMountDamagedPoints"/>.
 	/// </summary>
+	/// <param name="record">The record <see cref="Find"/> gave.</param>
+	/// <param name="mount">The mount the record was found for.</param>
+	/// <param name="chassis">The chassis.</param>
 	public static (int X, int Y) DamagedPicturePoint(Es1HercLayoutItem record, short mount, short chassis) {
 		if (chassis == RhinoChassis && mount == RhinoTopMount && FixRhinoTopMount
 				&& Array.FindIndex(RhinoTopMountDamagedPoints, fix => fix.Weapon == record.Weapon) is >= 0 and var index) {

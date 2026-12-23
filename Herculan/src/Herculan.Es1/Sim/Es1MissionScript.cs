@@ -27,7 +27,8 @@ public sealed class Es1Roster {
 	/// <summary>How many slots are live, the size the pool is made to.</summary>
 	public int LiveCount { get; private set; }
 
-	/// <summary>Marks <paramref name="slot"/> live; past the array, which the original writes unchecked, it throws.</summary>
+	/// <summary>Marks a slot live; past the array, which the original writes unchecked, it throws.</summary>
+	/// <param name="slot">The slot.</param>
 	/// <exception cref="InvalidDataException">The slot is outside the array.</exception>
 	public void MarkLive(int slot) {
 		if (slot < 0 || slot >= Live.Length) {
@@ -37,7 +38,8 @@ public sealed class Es1Roster {
 		Live[slot] = true;
 	}
 
-	/// <summary>Numbers the live slots below <paramref name="count"/> from <see cref="LiveCount"/> on, in slot order.</summary>
+	/// <summary>Numbers the live slots below the count from <see cref="LiveCount"/> on, in slot order.</summary>
+	/// <param name="count">The number of slots numbered.</param>
 	public void Number(int count) {
 		for (int slot = 0; slot < count && slot < Live.Length; slot++) {
 			if (Live[slot]) {
@@ -135,10 +137,12 @@ public sealed class Es1MissionScript {
 	/// </summary>
 	public Es1FlyerTypes FlyerTypes { get; }
 
-	/// <summary>The binary angle a stored heading <paramref name="value"/> reads as: (<i>h</i> mod 4) quarter turns.</summary>
+	/// <summary>The binary angle a stored heading value reads as: (<i>h</i> mod 4) quarter turns.</summary>
+	/// <param name="value">The stored heading.</param>
 	public static short DecodeHeading(short value) => unchecked((short)(value << HeadingShift));
 
-	/// <summary>Runs the first pass over <paramref name="files"/>.</summary>
+	/// <summary>Runs the first pass over the files.</summary>
+	/// <param name="files">The mission's files.</param>
 	/// <exception cref="InvalidDataException">A slot falls past its array, which the original writes past unchecked.</exception>
 	public static Es1MissionScript Read(Es1MissionFiles files) {
 		var script = new Es1MissionScript(files);

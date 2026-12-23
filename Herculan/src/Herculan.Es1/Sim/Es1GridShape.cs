@@ -17,15 +17,19 @@ public sealed class Es1GridShape(GridShapeCollision grid) {
 		grid.IsSolid ? HeightAround(x + OriginOffsetX, y + OriginOffsetY, radius) : 0;
 
 	/// <summary>
-	/// <c>GridShape_Raycast</c> (<c>0001fccc</c>)(shape, <paramref name="clearance"/>, the segment, out): ES2's march
-	/// (docs/retail/simulation/hit-detection.md#the-collision-volume--the-dgs-records-height-field) but for the three things
-	/// docs/es1/simulation/world.md#the-collision-volume--gridshape names. A grid with no columns, a segment whose ends are
-	/// both at or above the ceiling, and one whose ends both have a negative Z miss. Both ends are shifted by the origin; the
-	/// direction is rescaled to a step of <c>(1 &lt;&lt; shift) + clearance</c> (<see cref="RescaleToLength"/>); and for
-	/// <c>Math_FastMagnitude3D</c>(start − end) / step steps from the start, the first point under which
-	/// <see cref="HeightAround"/> with the clearance is greater than its Z is the hit, given less the origin's shift in
-	/// <paramref name="hit"/>, out's <c>+4</c>.
+	/// <c>GridShape_Raycast</c> (<c>0001fccc</c>): ES2's march
+	/// (docs/retail/simulation/hit-detection.md#the-collision-volume--the-dgs-records-height-field) but for the three
+	/// things docs/es1/simulation/world.md#the-collision-volume--gridshape names. A grid with no columns, a segment
+	/// whose ends are both at or above the ceiling, and one whose ends both have a negative Z miss. Both ends are
+	/// shifted by the origin; the direction is rescaled to a step of <c>(1 &lt;&lt; shift) + clearance</c>
+	/// (<see cref="RescaleToLength"/>); and for <c>Math_FastMagnitude3D</c>(start − end) / step steps from the start,
+	/// the first point under which <see cref="HeightAround"/> with the clearance is greater than its Z is the hit,
+	/// given less the origin's shift in the hit point, out's <c>+4</c>.
 	/// </summary>
+	/// <param name="clearance">The clearance above the terrain.</param>
+	/// <param name="start">The segment's start.</param>
+	/// <param name="end">The segment's end.</param>
+	/// <param name="hit">The hit point.</param>
 	/// <remarks>Retail divides by a step of 0 and faults; here a step of 0 misses, an engine guard.</remarks>
 	public bool Raycast(short clearance, Vec3i start, Vec3i end, out Vec3i hit) {
 		hit = default;
@@ -86,10 +90,13 @@ public sealed class Es1GridShape(GridShapeCollision grid) {
 	private int OriginOffsetY => (short)(grid.OriginRow << grid.CellSizeShift);
 
 	/// <summary>
-	/// <c>GridShape_HeightAround</c> (<c>0001fa9c</c>), ES2's: the tallest cell within <paramref name="radius"/> of a point
-	/// already shifted by the origin when half a cell is less than the radius, otherwise the one cell under it; 0 off the
-	/// grid (docs/retail/simulation/hit-detection.md#the-collision-volume--the-dgs-records-height-field).
+	/// <c>GridShape_HeightAround</c> (<c>0001fa9c</c>), ES2's: the tallest cell within the radius of a point already
+	/// shifted by the origin when half a cell is less than the radius, otherwise the one cell under it; 0 off the grid
+	/// (docs/retail/simulation/hit-detection.md#the-collision-volume--the-dgs-records-height-field).
 	/// </summary>
+	/// <param name="x">The point's x, shifted by the origin.</param>
+	/// <param name="y">The point's y, shifted by the origin.</param>
+	/// <param name="radius">The radius searched.</param>
 	private int HeightAround(int x, int y, int radius) {
 		int shift = grid.CellSizeShift;
 		if (shift < 1 || (1 << (shift - 1)) >= radius) {

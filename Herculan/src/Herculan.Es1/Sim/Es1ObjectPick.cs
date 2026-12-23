@@ -40,10 +40,11 @@ public sealed class Es1ObjectPick {
 	public object? GetObject() => Object;
 
 	/// <summary>
-	/// <c>ObjList_DrawFrameObjects</c>' part (<c>00021008</c>), run by the 3D pass after its objects are drawn: with the
-	/// pick pending, <see cref="Object"/> becomes what <paramref name="objectAt"/> answers for the point, null where the
-	/// pass drew no object there, and the pick goes idle. Not pending, nothing changes.
+	/// <c>ObjList_DrawFrameObjects</c>' part (<c>00021008</c>), run by the 3D pass after its objects are drawn: with
+	/// the pick pending, <see cref="Object"/> becomes what the pass drew there for the point, null where the pass drew
+	/// no object there, and the pick goes idle. Not pending, nothing changes.
 	/// </summary>
+	/// <param name="objectAt">What the pass drew at a point.</param>
 	public void Resolve(Func<int, int, object?> objectAt) {
 		if (!Pending) {
 			return;
