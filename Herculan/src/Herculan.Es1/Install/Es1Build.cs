@@ -5,8 +5,8 @@ namespace Herculan.Es1.Install;
 
 /// <summary>
 /// Which retail build of Metaltech: Earthsiege an install runs: the base game, or the expansion pack, Earthsiege
-/// Battleset 1, whose programs an install with the expansion runs for every battle set
-/// (docs/herculan/plan-es1-expansion.md, decisions 2, 3 and 17). <see cref="Of"/> tells it once, when the install is
+/// Battleset 1, whose programs an install with the expansion runs for every battle set.
+/// <see cref="Of"/> tells it once, when the install is
 /// started, and the launcher, the shell and the simulator are handed it: they take its numbers where the expansion's
 /// programs differ from the base's by a bound, and branch on <see cref="IsExpansion"/> where their code differs.
 ///
@@ -39,7 +39,7 @@ public sealed class Es1Build {
 	}
 
 	/// <summary>
-	/// How many theaters the simulator's table names, the first of <see cref="World.Es1Theater.Names"/>, and the shell's
+	/// How many theaters the simulator's table lists, the first of <see cref="World.Es1Theater.Names"/>, and the shell's
 	/// map's: 4 in the base game's (<c>ES1DBSIM 000924a0</c>, <c>ES1GO 0007e228</c>) and 6 in the expansion's
 	/// (<c>ES1XDBSIM 000990bc</c>, <c>ES1XGO 00075fb4</c>), which add <c>waste</c> and <c>ruins</c> (docs/es1/formats/zone-terrain.md#which-zone-and-which-theater).
 	/// </summary>

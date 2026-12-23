@@ -12,7 +12,7 @@ namespace Herculan.Es1.Host;
 
 /// <summary>
 /// Metaltech: Earthsiege's Settings window (<see cref="SettingsWindowBase"/>): where the install is, "Install the
-/// expansion" over it (docs/herculan/plan-es1-expansion.md, decision 10), the disc the game's movies are played from
+/// expansion" over it, the disc the game's movies are played from
 /// (<see cref="Es1Disc"/>), the game language, the interface language, Display (<see cref="SettingsWindowBase.DisplayRows"/>)
 /// and Audio (<see cref="SettingsWindowBase.AudioRows"/>).
 /// Retail's installer wrote <c>ES.BAT</c>, and nothing changed it after. Unlike Earthsiege 2's, it has no Install from a
@@ -20,11 +20,11 @@ namespace Herculan.Es1.Host;
 ///
 /// <para>The game language is the expansion's <c>data\language.cfg</c> (<see cref="Language"/>), which the launcher
 /// reads (<see cref="Es1Launcher"/>) and no file of the expansion's disc writes, so this row is this engine's way to set
-/// it (decision 12): English deletes the file, French writes <c>F</c> and German <c>G</c>, and any other first byte the
-/// file holds, which the launcher passes as a switch, shows as its letter (decision 21). Choosing one switches the
-/// interface language to the same one as Earthsiege 2's row does (decision 22) and starts the launcher again, which reads
+/// it: English deletes the file, French writes <c>F</c> and German <c>G</c>, and any other first byte the
+/// file holds, which the launcher passes as a switch, shows as its letter. Choosing one switches the
+/// interface language to the same one as Earthsiege 2's row does and starts the launcher again, which reads
 /// the file as <c>ESCD.EXE</c> starts. The row is greyed on an install that runs the base game, whose programs read no
-/// language file (decision 19), and in a mission.</para>
+/// language file, and in a mission.</para>
 ///
 /// <para>The launcher reads the install and the disc once, as <c>ESCD.EXE</c> starts, so changing either ends the shell's
 /// turn and starts the launcher again on them (<see cref="GameSwitch"/>), as typing <c>ES</c> again would. The install is
@@ -140,7 +140,7 @@ sealed class Es1SettingsWindow : SettingsWindowBase, IDisposable {
 			_languageLetter = Language.ReadLetter(_installRoot);
 		}
 
-		// The launcher reads no file, an empty one and a 0 byte as English, and f and g as F and G (decision 20).
+		// The launcher reads no file, an empty one and a 0 byte as English, and f and g as F and G.
 		int current = _languageLetter switch {
 			null or 0 => 0,
 			(byte)'F' or (byte)'f' => 1,

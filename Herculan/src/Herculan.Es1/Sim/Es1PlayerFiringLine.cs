@@ -33,14 +33,14 @@ public sealed class Es1PlayerFiringLine {
 	public int Count { get; private set; }
 
 	/// <summary>
-	/// <c>Mech_PlayerFireTick</c> (<c>ES1XDBSIM 000129f4</c>), (machine, input), from the expansion's
-	/// <c>Sim_PollPlayerInput</c> (<c>00060450</c>) with the camera not driven, the hand-off of the base game's call of
-	/// <c>WeaponMounts_FireTrigger</c> (docs/es1/simulation/mech-locomotion.md#the-expansions-avoidance): the trigger
-	/// (<see cref="Es1WeaponMounts.FireTrigger"/>), then a line cleared when it fired nothing, otherwise laid with a count
-	/// of the range to the target <c>+0x15e</c> (<c>Math_DistanceBetweenPoints</c>) shifted right by <see cref="RangeShift"/>
-	/// and held to 1–<see cref="MaxPoints"/>, or <see cref="DefaultPoints"/> with none, each point <see cref="Spacing"/>
-	/// on from the last, the first from the machine's position, along the heading less the twist (slot <c>+0x40</c>,
-	/// <c>Mech_GetTorsoTwistAngle</c>) turned by <c>Math_BuildRotation2D</c> and <c>Math_Rotate2DPoint</c>.
+	/// <c>Mech_PlayerFireTick</c> (<c>ES1XDBSIM 000129f4</c>): the player's trigger
+	/// (<see cref="Es1WeaponMounts.FireTrigger"/>), then the line. A trigger that fires nothing clears the line. One that
+	/// fires lays it from the machine along its turret, a point every <see cref="Spacing"/>: as many as reach the target,
+	/// from 1 to <see cref="MaxPoints"/>, or <see cref="DefaultPoints"/> with no target.
+	///
+	/// <para>The expansion's <c>Sim_PollPlayerInput</c> (<c>ES1XDBSIM 00060450</c>) calls it while the camera is not driven,
+	/// where the base game's calls <c>WeaponMounts_FireTrigger</c> itself
+	/// (docs/es1/simulation/mech-locomotion.md#the-expansions-avoidance).</para>
 	/// </summary>
 	/// <param name="machine">The player's machine.</param>
 	/// <param name="input">The player's input block.</param>

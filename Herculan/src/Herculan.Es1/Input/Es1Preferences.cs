@@ -211,7 +211,7 @@ public sealed class Es1Preferences {
 	///
 	/// <para><b>This engine's own:</b> in the minimum and medium layouts, where the disc is the current folder, the archive
 	/// is also looked for in the disc's <c>VOL\</c>, the folder the mount takes it from, since the expansion's installer
-	/// leaves it there (docs/herculan/plan-es1-expansion.md, decision 18; KNOWN_ISSUES_ES1.md). Retail's looks on the hard
+	/// leaves it there (KNOWN_ISSUES_ES1.md). Retail's looks on the hard
 	/// drive alone, so its French and German missions start with RADIO at TEXT ONLY.</para>
 	/// </summary>
 	/// <param name="installRoot">The install's root folder.</param>

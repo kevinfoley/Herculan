@@ -84,12 +84,12 @@ public static class Es1BaseLandingCraft {
 	public const short RetargetInterval = 10000;
 
 	/// <summary>
-	/// The firing window's reload by the flag it has just taken, shut then open, the pair at <c>00096d0c</c>, each plus
-	/// <c>Math_RandomBelow</c> of the pair at <c>00096d10</c>: 5000 to 9999 counts, about 2 to 3.9 s.
+	/// The firing window's reload by the flag it has just taken, shut then open, the pair at <c>ES1XDBSIM 00096d0c</c>, each
+	/// plus <c>Math_RandomBelow</c> of the pair at <c>ES1XDBSIM 00096d10</c>: 5000 to 9999 counts, about 2 to 3.9 s.
 	/// </summary>
 	public static readonly short[] WindowBase = [5000, 5000], WindowSpread = [5000, 5000];
 
-	/// <summary>The rocket subtype the launcher slot fires, the <c>EO</c> round, and the beam subtype the other two fire.</summary>
+	/// <summary>The rocket subtype the launcher slot fires, the <c>EO</c> missile, and the beam subtype the other two fire.</summary>
 	public const short MissileSubtype = 3, BeamSubtype = 3;
 
 	/// <summary>
@@ -113,26 +113,12 @@ public static class Es1BaseLandingCraft {
 	}
 
 	/// <summary>
-	/// One station:
-	/// <list type="number">
-	/// <item>on each expiry of its retarget countdown, its target <see cref="Es1Targets.SelectTargetExpansion"/>(craft,
-	/// <see cref="StationCone"/>, <see cref="TargetMask"/>), off the heading as this station has turned it, and the
-	/// countdown reloaded with <see cref="RetargetInterval"/>;</item>
-	/// <item>with a target: the range <i>r</i> from the target's position to the craft's; the aim point, the target's
-	/// position plus its slot <c>+0x34</c>'s offset (<see cref="IEs1SimObject.AimOffset"/>); the error,
-	/// <c>Math_EulerToward</c> from the craft's position to it less the craft's angles;</item>
-	/// <item>for each slot <i>s</i>, its component (<i>s</i> ≠ 0) + 2 × the station's index + 1. A component at its
-	/// maximum skips the slot, and for the launcher, <i>s</i> = 0, sets the cell of sequence the station's index + 2,
-	/// or 1 for station 2, to 1. Otherwise, on each expiry of the slot's window countdown its flag flips and the countdown
-	/// reloads with <see cref="WindowBase"/> + <c>Math_RandomBelow</c>(<see cref="WindowSpread"/>) by the new flag; then the
-	/// refire countdown is stepped, and at 0, with the window open, the yaw error in [−yaw arc, yaw arc), the pitch error in
-	/// [−pitch arc, pitch arc) and <i>r</i> below the slot's range, the slot fires from its muzzle, its offset's X and Y
-	/// turned by the heading (<c>Math_BuildRotation2D</c>, <c>Math_Rotate2DPoint</c>) and its Z as it stands, and the
-	/// refire countdown reloads with the record's delay.</item>
-	/// </list>
-	/// The launcher (<see cref="FireLauncher"/>) and the beams (<see cref="FireBeam"/>) fire by the slot records of
-	/// <see cref="Es1BasePool.LandingCraftArmament"/>; with none, which retail always has, no slot fires. A cell past the
-	/// shape's sequences, which retail writes past its cell array, is not written, an engine guard.
+	/// One station's tick (docs/es1/simulation/structures.md#the-landing-craft--base_landingcraftthinktick-00003760): the
+	/// retarget, then, with a target, each slot's component, firing window, refire countdown and shot
+	/// (<see cref="FireLauncher"/>, <see cref="FireBeam"/>).
+	///
+	/// <para>Engine guards: no slot fires without <see cref="Es1BasePool.LandingCraftArmament"/>, which retail's load always
+	/// supplies, and a cell past the shape's sequences, which retail writes past its cell array, is not written.</para>
 	/// </summary>
 	/// <param name="craft">The landing craft.</param>
 	/// <param name="index">The station's index.</param>
@@ -201,8 +187,8 @@ public static class Es1BaseLandingCraft {
 	/// <summary>
 	/// The launcher slot: the station's target installed as the craft's <see cref="Es1Base.Target"/>, with the holder
 	/// counts and <c>+0x97</c> as a HERC's install keeps them; <c>Rocket_Fire</c>(0, craft, the craft's angles, muzzle,
-	/// <see cref="MissileSubtype"/>), which hands a subtype-3 round from a machine not the player's the machine's target;
-	/// then the target uninstalled. The round leaves along the station's facing, and its lock brings it round.
+	/// <see cref="MissileSubtype"/>), which gives a subtype-3 missile the target of the machine that fired it, unless that is the player's;
+	/// then the target uninstalled. The missile leaves along the station's facing, and its lock turns it toward the target.
 	/// </summary>
 	private static void FireLauncher(Es1Base craft, IEs1SimObject target, Vec3i muzzle, Es1SimGlobals globals) {
 		craft.InstallTarget(target);

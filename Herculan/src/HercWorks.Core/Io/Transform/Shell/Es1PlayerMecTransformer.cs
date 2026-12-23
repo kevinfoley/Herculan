@@ -10,8 +10,7 @@ namespace HercWorks.Core.Io.Transform.Shell;
 ///
 /// <para>The expansion's shell ends the file with a weapon count before the bytes (<see cref="Es1PlayerMec.WeaponCountWord"/>).
 /// A tail of 17 bytes is read as the base game's, any other as a count and that many bytes; the expansion writes 17 or 22,
-/// so its tails are 19 or 24 bytes and never 17. What the expansion's simulator reads of the tail is
-/// docs/herculan/plan-es1-expansion.md's module 3.</para>
+/// so its tails are 19 or 24 bytes and never 17.</para>
 /// </summary>
 public class Es1PlayerMecTransformer : Es1WalkedFileTransformer<Es1PlayerMec> {
 	protected override Es1PlayerMec ReadFile() {

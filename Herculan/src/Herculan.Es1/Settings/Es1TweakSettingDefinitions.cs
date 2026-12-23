@@ -23,7 +23,7 @@ public static class Es1TweakSettingDefinitions {
 	/// <summary>
 	/// The test of a tweak the expansion's programs make unnecessary: whether the running install runs the expansion
 	/// (<see cref="Host.Es1GameModule.RunningBuild"/>). Such a tweak is disabled there and its code takes the expansion's
-	/// retail path whatever its value (docs/herculan/plan-es1-expansion.md, decision 5).
+	/// retail path whatever its value.
 	/// </summary>
 	private static bool ExpansionMakesUnnecessary() => Host.Es1GameModule.RunningBuild?.IsExpansion == true;
 

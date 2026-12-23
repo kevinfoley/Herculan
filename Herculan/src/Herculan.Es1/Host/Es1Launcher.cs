@@ -452,7 +452,7 @@ public static class Es1Launcher {
 	///
 	/// <para><b>This engine's own:</b> <c>f</c> and <c>g</c> are read as <c>F</c> and <c>G</c>, so that both programs and
 	/// the flics take French or German, where retail's shell takes the language and its simulator and flics stay English
-	/// (docs/herculan/plan-es1-expansion.md, decision 20; KNOWN_ISSUES_ES1.md).</para>
+	/// (KNOWN_ISSUES_ES1.md).</para>
 	/// </summary>
 	/// <param name="prefixes">The prefixes, whose preferred one the file is read through.</param>
 	/// <returns><c>Launcher_Language</c>.</returns>

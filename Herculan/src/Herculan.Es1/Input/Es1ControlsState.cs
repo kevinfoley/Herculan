@@ -48,7 +48,7 @@ public sealed class Es1ControlsState {
 
 	/// <summary>
 	/// <b>This engine's own:</b> whether a Custom profile's end-to-end lever runs in reverse on an expansion install, which
-	/// Reverse the throttle lever turns over (<see cref="Es1ExpansionThrottle"/>). It turns the lever alone, before a
+	/// "Reverse the throttle lever" turns over (<see cref="Es1ExpansionThrottle"/>). It turns the lever alone, before a
 	/// recording takes its rate, where <see cref="ThrottleLeverMode"/> would narrow every throttle control and a tape
 	/// would not hold the change.
 	/// </summary>

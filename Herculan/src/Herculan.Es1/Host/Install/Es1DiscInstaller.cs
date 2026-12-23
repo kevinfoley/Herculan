@@ -8,8 +8,8 @@ using ImGuiNET;
 namespace Herculan.Es1.Host.Install;
 
 /// <summary>
-/// Metaltech: Earthsiege's side of the <see cref="InstallPanel"/>, which takes either of its discs
-/// (docs/herculan/plan-es1-expansion.md, decision 10). The base game's disc is told by its <c>INSTALL.SCR</c> and
+/// Metaltech: Earthsiege's side of the <see cref="InstallPanel"/>, which takes either of its discs.
+/// The base game's disc is told by its <c>INSTALL.SCR</c> and
 /// <c>GO.EXE</c> (<see cref="Es1Installer"/>), and the one choice is the size, the full install first chosen. The
 /// expansion's disc is told by its <c>INSTALL\ENGLISH\INSTALL.SCR</c> and <c>VOL\PZONES1.VOL</c>
 /// (<see cref="Es1ExpansionInstaller"/>), and it goes over the Metaltech: Earthsiege install the destination names, in

@@ -41,7 +41,7 @@ public sealed class Es1ShellFilm(Es1ShellDevices devices, Es1ShellFrame frame) {
 	public IEnumerable<Es1ShellWait>? Play(string path) => ReadFilm(path) is { } bytes ? Play(path, bytes) : null;
 
 	/// <summary>
-	/// <c>Flic_PlayFile</c> (<c>000027a8</c>), then <c>Shell_CreateDisplay</c> and the input polled into
+	/// <c>Flic_PlayFile</c> (<c>ES1XGO 000027a8</c>), then <c>Shell_CreateDisplay</c> and the input polled into
 	/// <c>Shell_InputBlock</c>. Mode <c>0x13</c>'s set and the display made again each leave video memory cleared, here the
 	/// four pages, and black in the palette's entry 0, here the whole palette until the next upload.
 	/// </summary>
@@ -88,7 +88,7 @@ public sealed class Es1ShellFilm(Es1ShellDevices devices, Es1ShellFrame frame) {
 			}
 		}
 
-		// Machine_Close (00001020) stops every other sound the manager plays; the film's own ended with its list above.
+		// Machine_Close (ES1XGO 00001020) stops every other sound the manager plays; the film's own ended with its list above.
 		if (devices.Sound.Manager is { } manager) {
 			for (int slot = 0; slot < Sound.Es1SoundManager.ObjectSlots; slot++) {
 				manager.GetObject(slot)?.Stop();
@@ -111,8 +111,8 @@ public sealed class Es1ShellFilm(Es1ShellDevices devices, Es1ShellFrame frame) {
 
 	/// <summary>
 	/// The film's sounds, on the sound manager's device and at its master volume; with no manager the film is quiet, and the
-	/// list stays empty. Retail names each sound the manager's sample 14, which this list, having no part in the manager's
-	/// names, does not: the one track played under that name renames it first (<see cref="Es1ShellScreens.PlayBattleSetOpening"/>).
+	/// list stays empty. Retail loads each sound as the manager's sample 14. This list leaves that sample alone, and the
+	/// one track played as sample 14 has its file set just before it plays (<see cref="Es1ShellScreens.PlayBattleSetOpening"/>).
 	/// </summary>
 	private Es1FlicSound OpenSound() {
 		var manager = devices.Sound.Manager;

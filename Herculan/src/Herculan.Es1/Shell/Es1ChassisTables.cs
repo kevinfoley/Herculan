@@ -30,17 +30,17 @@ public sealed class Es1ChassisTables {
 		BuildNumbers = buildNumbers;
 	}
 
-	/// <summary><c>Chassis_MassTable</c> (<c>000808a8</c>, the expansion's <c>ES1XGO 00078278</c>): each entry's mass in tons.</summary>
+	/// <summary><c>Chassis_MassTable</c> (<c>ES1GO 000808a8</c>, the expansion's <c>ES1XGO 00078278</c>): each entry's mass in tons.</summary>
 	public IReadOnlyList<short> Mass { get; }
 
-	/// <summary><c>Chassis_SpeedTable</c> (<c>000808c8</c>, the expansion's <c>ES1XGO 000782a0</c>): each entry's speed in KPH.</summary>
+	/// <summary><c>Chassis_SpeedTable</c> (<c>ES1GO 000808c8</c>, the expansion's <c>ES1XGO 000782a0</c>): each entry's speed in KPH.</summary>
 	public IReadOnlyList<short> Speed { get; }
 
-	/// <summary><c>Chassis_PriceTable</c> (<c>000808b8</c>, the expansion's <c>ES1XGO 0007828c</c>): each entry's price in tons.</summary>
+	/// <summary><c>Chassis_PriceTable</c> (<c>ES1GO 000808b8</c>, the expansion's <c>ES1XGO 0007828c</c>): each entry's price in tons.</summary>
 	public IReadOnlyList<short> Prices { get; }
 
 	/// <summary>
-	/// <c>Chassis_BuildMissions</c> (<c>000808d8</c>, the expansion's <c>ES1XGO 000782b4</c>): the career missions a marked
+	/// <c>Chassis_BuildMissions</c> (<c>ES1GO 000808d8</c>, the expansion's <c>ES1XGO 000782b4</c>): the career missions a marked
 	/// HERC of each entry takes to finish.
 	/// </summary>
 	public IReadOnlyList<short> BuildMissions { get; }

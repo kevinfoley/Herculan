@@ -8,8 +8,8 @@ namespace Herculan.Es1.Input;
 /// <b>This engine's own:</b> a Custom profile's three throttle actions on an expansion install, whose simulator takes
 /// neither <c>Ctrl+I</c> nor <c>Ctrl+M</c> as a throttle step and has no reverse lever mode, setting the throttle with
 /// <c>Ctrl</c> and a digit instead (docs/es1/simulation/input.md#the-expansions-keys). A step presses the digit one
-/// setting ahead of or behind the current one, and Reverse the throttle lever the digit of the same setting the other
-/// way, or with preferences option 10 off turns an end-to-end lever over
+/// setting ahead of or behind the current one, and "Reverse the throttle lever" presses the digit of the same setting
+/// the other way. With preferences option 10 off, "Reverse the throttle lever" turns an end-to-end lever over instead
 /// (<see cref="Es1ControlsState.ExpansionLeverReversed"/>).
 /// </summary>
 /// <param name="axisKeys">The keyboard's axis keys, which hold the setting.</param>

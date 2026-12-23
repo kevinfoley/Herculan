@@ -14,7 +14,7 @@ namespace Herculan.Es1.Install;
 /// (docs/es1/shell/launcher.md#the-expansions-installer). Nothing on the disc is run, and the script is not parsed:
 /// <see cref="Plan"/> is this engine's encoding of it.
 ///
-/// <para>This engine's choices (docs/herculan/plan-es1-expansion.md, decisions 9, 11, 15, 16 and 18): the
+/// <para>This engine's choices: the
 /// <c>maxInst</c> branch for an install without <c>data\addr.bat</c>, which retail takes for a floppy one, is left out;
 /// the full layout also copies the six French and German archives retail's leaves on the disc
 /// (<see cref="LanguageArchives"/>), where the minimum and medium layouts read them from the disc; <c>INSTALL.BAT</c>'s
@@ -80,22 +80,9 @@ public sealed class Es1ExpansionInstaller {
 
 	/// <summary>
 	/// What the script does to <paramref name="installRoot"/>, in its layout (<see cref="LayoutOf"/>), as paths on the
-	/// disc and under the install:
-	/// <list type="bullet">
-	/// <item>in the minimum and medium layouts, for an install with <c>vol\simpatch.vol</c>, which the script takes for a
-	/// patched one: <c>vol\simpatch.vol</c>, <c>vol\pshell1.vol</c>, <c>dbsim.exe</c>, <c>escd.exe</c> and
-	/// <c>go.exe</c> deleted where they are, and <c>ES.BAT</c> written as the base installer's minimum and medium sizes
-	/// write it (<see cref="Es1Installer.EsBat"/>); in the maximum layout, <c>ES.BAT</c> written as the base's full size
-	/// writes it;</item>
-	/// <item>every file of the disc's <c>BAR</c> and <c>DATA</c>, <c>SOS\DRUM32.DIG</c> and <c>TAPES\DEMO?.TAP</c>;</item>
-	/// <item>in the medium and maximum layouts <c>VOL\SIMLANG.VOL</c> and <c>VOL\SIMPATCH.VOL</c>, and in the maximum
-	/// <c>PSHELL0</c>–<c>2</c>, <c>PZONES</c>, <c>PZONES1</c> and <c>PSPEECH</c>; then <c>vol\t.vol</c> deleted; then in
-	/// the maximum <c>SIMVOICE.VOL</c> and <c>SPEECH.VOL</c> where the install lacks them, and the
-	/// <see cref="LanguageArchives"/>;</item>
-	/// <item>the files of <c>INSTALL\ENGLISH</c> into <c>INSTALL</c> and of <c>STUFF</c> into the root, <c>M1</c> among
-	/// them;</item>
-	/// <item>in the maximum layout the four programs.</item>
-	/// </list>
+	/// disc and under the install (docs/es1/shell/launcher.md#the-expansions-installer), with the
+	/// <see cref="LanguageArchives"/> added to the maximum layout's copies. <c>ES.BAT</c>, where the layout writes one, is
+	/// <see cref="Es1Installer.EsBat"/>'s for the matching size.
 	/// A later copy to the same name replaces the earlier, as DOS's <c>copy</c> does, and a delete of a file the plan then
 	/// copies is a replacement.
 	/// </summary>
@@ -126,7 +113,7 @@ public sealed class Es1ExpansionInstaller {
 
 		string esBat;
 		if (layout == Layout.Maximum) {
-			// :maxInst. With data\addr.bat it goes on at once to ES.BAT; without it, the floppy upgrade is left out (decision 9).
+			// :maxInst. With data\addr.bat it goes on at once to ES.BAT; without it, the floppy upgrade is left out.
 			esBat = Es1Installer.EsBat(Es1Installer.Size.Full);
 		} else if (Has(installRoot, $@"{ArchivePath}\SIMPATCH.VOL")) {
 			// "Patch detected".
@@ -196,7 +183,7 @@ public sealed class Es1ExpansionInstaller {
 	/// <param name="installRoot">The Metaltech: Earthsiege install the expansion goes over.</param>
 	/// <param name="progress">Told how far the copy has got.</param>
 	/// <param name="cancellation">Stops the copy before anything in the install has changed.</param>
-	/// <exception cref="InvalidOperationException">The folder has no <see cref="GameArchivePath"/>, a file the plan names
+	/// <exception cref="InvalidOperationException">The folder has no <see cref="GameArchivePath"/>, a file the plan lists
 	/// is not on the disc, or there is not room for it.</exception>
 	public void Install(string installRoot, IProgress<InstallProgress>? progress = null, CancellationToken cancellation = default) =>
 		DiscCopy.CopyOver(_source, installRoot, Plan(installRoot), progress, cancellation);

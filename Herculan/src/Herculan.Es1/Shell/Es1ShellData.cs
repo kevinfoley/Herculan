@@ -744,7 +744,7 @@ public sealed class Es1ShellData {
 	/// log, as after a file that did not read or a word outside 0 and 1, a new one is started for an index of 0 or 1 and
 	/// an entry with no file is returned for any other, engine guards.
 	/// <para>This makes the "Fix career saves" tweak (<see cref="FixCareerSaves"/>) unnecessary, which is disabled on an
-	/// expansion install (docs/herculan/plan-es1-expansion.md, decision 5).</para>
+	/// expansion install.</para>
 	/// </summary>
 	/// <param name="name">The career's name, <c>UNTITLED</c> for an empty one.</param>
 	/// <returns>The entry the career's files are named by.</returns>

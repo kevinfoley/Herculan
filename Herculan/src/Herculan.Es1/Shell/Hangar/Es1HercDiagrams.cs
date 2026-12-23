@@ -362,8 +362,8 @@ public sealed class Es1HercDiagrams {
 
 	/// <summary>
 	/// Whether the expansion's <see cref="DrawMounts"/> chooses each mount's damaged or whole picture by that mount's own
-	/// status word. Off, retail's: by the word of the mount whose number is the drawing place
-	/// (docs/herculan/plan-es1-expansion.md#decisions, decision 23). <b>This engine's own</b>, from
+	/// status word. Off, retail's: by the word of the mount whose number is the drawing place.
+	/// <b>This engine's own</b>, from
 	/// <see cref="Settings.Es1TweakSettingDefinitions.FixExpansionMountCondition"/>.
 	/// </summary>
 	public static bool FixExpansionMountCondition =>

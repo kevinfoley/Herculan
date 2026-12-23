@@ -35,8 +35,7 @@ public static class Es1Deployment {
 	/// pod clears when it opens (<see cref="Effects.Es1DropPod.Tick"/>). Verbs <see cref="WalkBehindVerb"/> and
 	/// <see cref="WalkAheadVerb"/> put the group down at a point clear of the live objects (<see cref="PlaceOnFoot"/>).
 	/// Every verb but the pods' then clears the action, so any other verb releases the group where it stands. The draws are
-	/// the simulation's generator's, <c>000bd66c</c>, which lies <c>0x74</c> below the expansion's second generator as the
-	/// base game's <c>000b5bd4</c> lies below its <c>000b5c48</c>.
+	/// the simulation's generator's.
 	/// </summary>
 	/// <param name="group">The waiting group.</param>
 	/// <param name="globals">The simulation's globals.</param>
@@ -152,8 +151,8 @@ public static class Es1Deployment {
 	/// <see cref="Clearance"/>; then by <c>Structure_GatherWalkCandidates</c>; then by <c>Zone_WalkCollisionTest</c>.
 	///
 	/// <para>Retail's loop has no bound, and none is needed: each test refuses only points within a finite reach of a
-	/// finite set of objects and shapes, so the search ends once it is past them all. With no player's machine, which
-	/// retail always has, the search runs from the origin, an engine guard; a live object with no group is taken as
+	/// finite set of objects and shapes, so the search ends once it is past them all. Retail always has a
+	/// player's machine; with none here the search runs from the origin, an engine guard; a live object with no group is taken as
 	/// holding no action, as the blast sweep takes it.</para>
 	/// </summary>
 	/// <param name="avoidLive">Whether the live objects are tested: set for the walk-on verbs, clear for a pod.</param>
