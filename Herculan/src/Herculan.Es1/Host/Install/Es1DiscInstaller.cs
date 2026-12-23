@@ -38,6 +38,8 @@ sealed class Es1DiscInstaller(LocalizationTable localization, bool expansionOnly
 
 	public string KeyPrefix => "es1_install";
 
+	public string MessageKey => (expansionOnly ? ExpansionKeyPrefix : KeyPrefix) + ".message";
+
 	public string GameName => _expansion != null ? "the Metaltech: Earthsiege expansion" : "Metaltech: Earthsiege";
 
 	public string DiscKeyPrefix => _expansion != null ? ExpansionKeyPrefix : KeyPrefix;

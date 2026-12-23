@@ -13,10 +13,13 @@ namespace Herculan.Engine.Install;
 /// </summary>
 public interface IDiscInstaller {
 	/// <summary>
-	/// The prefix of the panel's strings that differ by game: <c>.message</c>, <c>.picker_folder_title</c> and
-	/// <c>.picker_image_title</c>, and those of <see cref="DiscKeyPrefix"/> by default.
+	/// The prefix of the panel's strings that differ by game: <c>.picker_folder_title</c> and
+	/// <c>.picker_image_title</c>, and those of <see cref="MessageKey"/> and <see cref="DiscKeyPrefix"/> by default.
 	/// </summary>
 	string KeyPrefix { get; }
+
+	/// <summary>The key of the text at the top of the panel: <see cref="KeyPrefix"/>'s <c>.message</c> by default.</summary>
+	string MessageKey => KeyPrefix + ".message";
 
 	/// <summary>The game's name, in the log.</summary>
 	string GameName { get; }
@@ -127,7 +130,7 @@ public sealed class InstallPanel : IDisposable {
 		TakeInstall();
 
 		string prefix = _installer.KeyPrefix;
-		ImGui.TextWrapped(_localization.GetStringOrKey(prefix + ".message"));
+		ImGui.TextWrapped(_localization.GetStringOrKey(_installer.MessageKey));
 		ImGui.Spacing();
 
 		bool locked = Busy || _picking != null || _done != null;
