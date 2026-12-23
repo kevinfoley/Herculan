@@ -104,13 +104,23 @@ public static class OwnHeadings {
 				return;
 			}
 
-			short shared = document.ShareableHeading(turned);
-			if (shared == -1) {
-				document.Append(HeadingRow, new Heading10 { ConditionRef = -1, RandomTableKey = -1, Unk06 = -1, Degrees = turned }, out shared);
-			}
-
-			document.SetField(field, guid, shared);
+			document.SetField(field, guid, Shared(document, turned));
 		});
+	}
+
+	/// <summary>
+	/// The GUID of a shareable row-7 heading of a number of degrees (<see cref="MissionDocument.ShareableHeading"/>), appended
+	/// when there is none, inside the caller's <see cref="MissionDocument.Change"/>.
+	/// </summary>
+	/// <param name="document">The mission document.</param>
+	/// <param name="degrees">The heading in degrees, 0 to 359.</param>
+	internal static short Shared(MissionDocument document, short degrees) {
+		short shared = document.ShareableHeading(degrees);
+		if (shared == -1) {
+			document.Append(HeadingRow, new Heading10 { ConditionRef = -1, RandomTableKey = -1, Unk06 = -1, Degrees = degrees }, out shared);
+		}
+
+		return shared;
 	}
 
 	/// <summary>

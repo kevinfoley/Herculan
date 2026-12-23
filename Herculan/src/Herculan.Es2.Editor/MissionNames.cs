@@ -76,6 +76,10 @@ internal sealed class RosterTypeNames {
 	/// </summary>
 	/// <param name="type">The <c>BASES.DAT</c> type.</param>
 	public bool IsInvulnerable(int type) => _bases?[type]?.Invulnerable == true;
+
+	/// <summary>Whether a <c>BASES.DAT</c> type is armed (<see cref="BaseType.Armament"/>).</summary>
+	/// <param name="type">The <c>BASES.DAT</c> type.</param>
+	public bool IsArmed(int type) => _bases?[type] is { } record && record.Armament != BaseArmament.None;
 }
 
 /// <summary>

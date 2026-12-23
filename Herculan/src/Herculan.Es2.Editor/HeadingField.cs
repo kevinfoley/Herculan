@@ -166,7 +166,8 @@ internal sealed class HeadingField {
 	private static float ChoiceWidth(string[] sources) =>
 		sources.Max(label => ImGui.CalcTextSize(label).X) + ImGui.GetStyle().FramePadding.X * 2 + ImGui.GetFrameHeight();
 
-	// A binary angle in whole degrees, 0 to 359, as a heading record holds them.
-	private static short DegreesOf(int binaryAngle) =>
+	/// <summary>A binary angle in whole degrees, 0 to 359, as a heading record holds them.</summary>
+	/// <param name="binaryAngle">The binary angle.</param>
+	internal static short DegreesOf(int binaryAngle) =>
 		(short)(((int)Math.Round((binaryAngle & 0xFFFF) * 360.0 / 65536.0)) % 360);
 }

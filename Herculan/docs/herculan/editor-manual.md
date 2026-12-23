@@ -106,7 +106,7 @@ In retail, a mission that needs more markers than the limit crashes as it starts
 
 ### Playable in HERCULAN only
 
-Mission Settings > General > "Playable in" chooses between "Vanilla and HERCULAN", the default, and "HERCULAN only". A mission playable only in HERCULAN is held to none of the limits above. Retail ignores the setting and still loads the mission, but if any vanilla limits are exceeded, the game will crash.
+Mission Settings > General > "Playable in" chooses between "Vanilla and HERCULAN", the default, and "HERCULAN only". A mission playable only in HERCULAN is held to none of the limits above, and Problems does not list a MOBILE MISSILE in a group led by a ground vehicle, which crashes retail alone. Retail ignores the setting and still loads the mission, but if any vanilla limits are exceeded, the game will crash.
 
 Switching back to "Retail and HERCULAN" deletes nothing. Problems lists each limit the mission is over, and the editor adds no more units of a kind that is over its limit.
 
