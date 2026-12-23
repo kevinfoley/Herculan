@@ -157,7 +157,7 @@ namespace Herculan.Es2.Cockpit;
 /// The buttons a key or another press made for the player is holding down for a moment —
 /// <see cref="Input.PressFlashes{TId}.Lit"/>. Null for none. Read it through <see cref="ShowsPressed"/>.
 /// </param>
-public readonly record struct CockpitHudState(
+public sealed record CockpitHudState(
 	IReadOnlyList<WeaponRowState> Weapons,
 	int ShieldFront,
 	int ShieldRear,
