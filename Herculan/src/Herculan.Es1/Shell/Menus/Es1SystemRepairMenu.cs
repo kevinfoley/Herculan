@@ -37,16 +37,12 @@ public sealed class Es1SystemRepairMenu : Es1Menu {
 	public static bool ProceedKeepsLevels => TweakSettings.Current.GetSettingValue(Es1TweakSettingDefinitions.ProceedKeepsLevels);
 
 	/// <summary>
-	/// <c>SystemRepairMenu_Ctor</c> (<c>0002f1aa</c>)(0) (docs/es1/shell/repair-and-build.md#system-repair--screen-1920):
-	/// the block made with <c>HercStatus_Ctor</c> (<c>0001a29c</c>), every word 100 but internal word 9, which keeps what
-	/// the allocation left, 0 here; <see cref="ItemLines"/> none; <see cref="OpenedSalvage"/> <c>Career_Salvage</c>; the
-	/// system internal and the item 0; the selected HERC's block copied over the window's
-	/// (<see cref="CopySelectedStatus"/>); <see cref="Es1RepairCosts.StepCost"/>
-	/// <see cref="Es1RepairCosts.UnitValueCost"/>(up, the item's condition, 0 for no HERC, the item, the system, the
-	/// chassis, −1 for no HERC); and <see cref="Allocated"/> 0. The expansion's (<c>ES1XGO 0002d590</c>), its
-	/// <c>SystemRepairMenu_Refresh</c> (<c>0002d99c</c>) and its − case (<c>0002df2a</c>) price at the chassis'
-	/// <c>cfg\herc_res.dat</c> index (<see cref="Es1ShellData.ChassisTableIndex"/>) in its place.
+	/// <c>SystemRepairMenu_Ctor</c> (<c>0002f1aa</c>)(0) (docs/es1/shell/repair-and-build.md#system-repair--screen-1920).
+	/// Internal word 9 of its block, which keeps what the allocation left, is 0 here. The expansion prices at the chassis'
+	/// <c>cfg\herc_res.dat</c> index (<see cref="Es1ShellData.ChassisTableIndex"/>;
+	/// docs/es1/formats/herc-diagrams.md#the-expansions-resource-file).
 	/// </summary>
+	/// <param name="context">The menu context.</param>
 	public Es1SystemRepairMenu(Es1MenuContext context) : base(context) {
 		for (int word = 0; word < OpenedStatus.Length; word++) {
 			OpenedStatus[word] = word == Es1HercRecord.PilotConditionWord ? (short)0 : Es1HercRecord.FullStatus;
@@ -87,9 +83,10 @@ public sealed class Es1SystemRepairMenu : Es1Menu {
 	private Es1HangarBay? Bay => Context.Screens.Bay;
 
 	/// <summary>
-	/// <c>Hangar_CopySelectedStatus</c> (<c>0002f3e9</c>) as the constructor uses it: the selected HERC's block copied over
-	/// <see cref="OpenedStatus"/>. With no HERC retail copies 66 bytes from the address its answer, the slot number, names
-	/// (repair-and-build.md's Open); nothing is copied here and the block stays <c>HercStatus_Ctor</c>'s, an engine guard.
+	/// <c>Hangar_CopySelectedStatus</c> (<c>0002f3e9</c>) as the constructor uses it: the selected HERC's block copied
+	/// over <see cref="OpenedStatus"/>. With no HERC retail copies 66 bytes from the address that its answer, the slot
+	/// number, gives (repair-and-build.md's Open); nothing is copied here and the block stays <c>HercStatus_Ctor</c>'s,
+	/// an engine guard.
 	/// </summary>
 	private void CopySelectedStatus() {
 		if (SelectedHerc is { } herc) {
@@ -98,10 +95,9 @@ public sealed class Es1SystemRepairMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// <c>Menu_Open</c>'s change for 1920, before the focus (<c>000397d6</c>), which <see cref="Refresh"/> repeats: +,
-	/// found in any state (<c>DUIWindow_FindControlById</c>), made inactive when the step cost, sign-extended, is above
-	/// the salvage, compared unsigned, and active otherwise, <i>changed</i> set either way. Retail indexes the controls
-	/// with the −1 of a missing +; nothing is changed here then, an engine guard.
+	/// <c>Menu_Open</c>'s change for 1920, which <see cref="Refresh"/> repeats: + inactive when the step cost is above the
+	/// salvage and active otherwise (docs/es1/shell/repair-and-build.md#system-repair--screen-1920). Retail indexes the
+	/// controls with the −1 of a missing +; nothing is changed here then, an engine guard.
 	/// </summary>
 	/// <param name="window">The menu's window.</param>
 	/// <param name="stepCost"><c>Repair_StepCost</c>.</param>
@@ -133,15 +129,11 @@ public sealed class Es1SystemRepairMenu : Es1Menu {
 
 	/// <summary>
 	/// Slot <c>+8</c>, <c>SystemRepairMenu_OnMessage</c> (<c>0002f8d4</c>)
-	/// (docs/es1/shell/repair-and-build.md#system-repair--screen-1920): 1921's selected line read first, then the target
-	/// looked up among the ten ids of <c>SystemRepairMenu_CaseTable</c> (<c>00080e6c</c>): 1921 (<c>0002f94b</c>)
-	/// <see cref="SelectItem"/>; 1924 to 1926 (<c>0002f958</c>) the system the id, <see cref="ItemLines"/>
-	/// <see cref="Es1MenuBuild.ListLines"/>(the id) given to 1921 with line 0 selected, then <see cref="SelectItem"/>; 106
-	/// and 107 <see cref="Raise"/> and <see cref="Lower"/>; 101 and 102 (<c>00030224</c>, <c>00030270</c>) 1921's previous
-	/// or next line, then <see cref="SelectItem"/>; 1900 <see cref="Proceed"/>; 99 <see cref="CancelChanges"/>. Retail
-	/// reads a missing list's slot through the −1 index; a missing list is skipped here, and the line read first is the
-	/// item, engine guards. 1900's case, which waits, is <see cref="OnMessageWaiting"/>'s.
+	/// (docs/es1/shell/repair-and-build.md#system-repair--screen-1920). Retail reads a missing list's slot through the −1
+	/// index; a missing list is skipped here, and the line read first is the item, engine guards. 1900's case, which waits,
+	/// is <see cref="OnMessageWaiting"/>'s.
 	/// </summary>
+	/// <param name="message">The message.</param>
 	public override void OnMessage(ref Es1MenuMessage message) {
 		var items = FindList(ItemList);
 		short line = items?.GetValue() ?? Item;
@@ -179,10 +171,8 @@ public sealed class Es1SystemRepairMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// <c>SystemRepairMenu_SelectItem</c> (<c>0002f517</c>)(menu): the item 1921's selected line; STATUS selects
-	/// <see cref="Es1RepairCosts.LevelForCondition"/> of the item's condition, 0 for no HERC; ALLOCATED's lines
-	/// <see cref="Es1MenuBuild.NumberLines"/>(<see cref="Allocated"/>, 1923) with line 0 selected; then
-	/// <see cref="Refresh"/>. With no 1921 the item stays, an engine guard.
+	/// <c>SystemRepairMenu_SelectItem</c> (<c>0002f517</c>)(menu)
+	/// (docs/es1/shell/repair-and-build.md#system-repair--screen-1920). With no 1921 the item stays, an engine guard.
 	/// </summary>
 	private void SelectItem() {
 		if (FindList(ItemList) is { } items) {
@@ -195,11 +185,8 @@ public sealed class Es1SystemRepairMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// <c>SystemRepairMenu_Refresh</c> (<c>0002f680</c>)(menu): 1907's lines <see cref="Es1MenuBuild.NumberLines"/>(<c>Career_Salvage</c>,
-	/// 1907) with line 0 selected; <see cref="Es1RepairCosts.StepCost"/> the cost of one level up of the item
-	/// (<see cref="Es1RepairCosts.UnitValueCost"/>, as the constructor prices it); 1927's lines that cost with line 0
-	/// selected; and + set by <see cref="SetPlusState"/>. Retail keeps 1907's array at <c>00080e18</c> and 1927's at
-	/// <c>00080e1c</c>; here the lists hold them.
+	/// <c>SystemRepairMenu_Refresh</c> (<c>0002f680</c>)(menu)
+	/// (docs/es1/shell/repair-and-build.md#system-repair--screen-1920).
 	/// </summary>
 	private void Refresh() {
 		var data = Context.Data;
@@ -217,15 +204,7 @@ public sealed class Es1SystemRepairMenu : Es1Menu {
 		}
 	}
 
-	/// <summary>
-	/// The + case (<c>0002fa17</c>) (docs/es1/shell/repair-and-build.md#and), with <i>L</i> the level STATUS shows:
-	/// <see cref="Allocated"/> raised by <see cref="Es1RepairCosts.StepCost"/> and shown; the item set to
-	/// <see cref="Es1RepairCosts.TargetForLevel"/>(<i>L</i>) (<see cref="Es1HercDiagrams.SetStatus"/>); with no
-	/// <see cref="ItemLines"/>, the system's lines fetched into it and given to 1921; the item's line rewritten
-	/// (<see cref="FormatSelectedStatusLine"/>) and 1921, found in any state, marked changed; <i>L</i> − 1 above 0
-	/// selected in STATUS; the cost taken from <c>Career_Salvage</c> and from the current pilot's share; then
-	/// <see cref="Refresh"/>.
-	/// </summary>
+	/// <summary>The + case (<c>0002fa17</c>) (docs/es1/shell/repair-and-build.md#and).</summary>
 	/// <param name="line">The selected item's line.</param>
 	private void Raise(short line) {
 		var costs = Context.Data.RepairCosts;
@@ -253,17 +232,7 @@ public sealed class Es1SystemRepairMenu : Es1Menu {
 		Refresh();
 	}
 
-	/// <summary>
-	/// The − case (<c>0002fd49</c>) (docs/es1/shell/repair-and-build.md#and), with <i>o</i> the item's condition in
-	/// <see cref="OpenedStatus"/> (<see cref="OpenedCondition"/>) and <i>c</i> its condition on the HERC, 0 for no
-	/// HERC: nothing unless <i>c</i> is above <i>o</i>. Otherwise, with <i>L</i> the level STATUS shows and <i>L</i>ₒ
-	/// the level of <i>o</i>, <see cref="Es1RepairCosts.StepCost"/> the refund: one level up from <i>o</i> when
-	/// <i>L</i> is <i>L</i>ₒ, or <i>L</i> + 1 is <i>L</i>ₒ and <i>c</i> is below 100, and one level down from <i>c</i>
-	/// otherwise; the refund taken from <see cref="Allocated"/> and added to <c>Career_Salvage</c> and the current
-	/// pilot's share; ALLOCATED shown; <i>L</i> + 1 for <i>c</i> below 100 selected in STATUS; the item set to <i>o</i>
-	/// when <i>L</i> is now <i>L</i>ₒ, and to <see cref="Es1RepairCosts.FloorForLevel"/>(<i>L</i>) otherwise; the
-	/// item's line rewritten and 1921 marked changed; then <see cref="Refresh"/>.
-	/// </summary>
+	/// <summary>The − case (<c>0002fd49</c>) (docs/es1/shell/repair-and-build.md#and).</summary>
 	/// <param name="line">The selected item's line.</param>
 	private void Lower(short line) {
 		var costs = Context.Data.RepairCosts;
@@ -298,12 +267,9 @@ public sealed class Es1SystemRepairMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// PROCEED's case (<c>000302bc</c>) (docs/es1/shell/repair-and-build.md#cancel-and-proceed): nothing when
-	/// <c>Career_Salvage</c> equals <see cref="OpenedSalvage"/>; otherwise the item set to
-	/// <see cref="Es1RepairCosts.TargetForLevel"/> of the level STATUS shows, unless <see cref="ProceedKeepsLevels"/> is
-	/// set, and the bay shown again (<see cref="Es1HangarBay.ShowSlot"/>(<c>Hangar_SelectedSlot</c>)), whose waits are its
-	/// scripts'. The target stays 1900, REPAIR. With no STATUS no status is set, and with no bay or hangar nothing is
-	/// shown, engine guards.
+	/// PROCEED's case (<c>000302bc</c>) (docs/es1/shell/repair-and-build.md#cancel-and-proceed), which sets no status when
+	/// <see cref="ProceedKeepsLevels"/> is set. With no STATUS no status is set, and with no bay or hangar nothing is shown,
+	/// engine guards.
 	/// </summary>
 	private IEnumerable<Es1ShellWait> Proceed() {
 		var mission = Context.Mission;
@@ -323,15 +289,12 @@ public sealed class Es1SystemRepairMenu : Es1Menu {
 	}
 
 	/// <summary>1900's case, <see cref="Proceed"/>, which waits; any other <see cref="OnMessage"/>.</summary>
+	/// <param name="message">The message.</param>
 	public override IEnumerable<Es1ShellWait> OnMessageWaiting(StrongBox<Es1MenuMessage> message) =>
 		message.Value.Target == Es1RepairMenu.Screen ? Proceed() : base.OnMessageWaiting(message);
 
-	/// <summary>
-	/// CANCEL's case (<c>00030377</c>) (docs/es1/shell/repair-and-build.md#cancel-and-proceed): the current pilot's share
-	/// raised by <see cref="OpenedSalvage"/> − <c>Career_Salvage</c>, <c>Career_Salvage</c> put back to
-	/// <see cref="OpenedSalvage"/>, <see cref="OpenedStatus"/> copied over the selected HERC's block, and the target 1900,
-	/// back to REPAIR.
-	/// </summary>
+	/// <summary>CANCEL's case (<c>00030377</c>) (docs/es1/shell/repair-and-build.md#cancel-and-proceed).</summary>
+	/// <param name="message">The message, whose target becomes REPAIR.</param>
 	private void CancelChanges(ref Es1MenuMessage message) {
 		var roster = Context.Mission.Roster;
 		AddToShare(OpenedSalvage - roster.Salvage);
@@ -344,11 +307,10 @@ public sealed class Es1SystemRepairMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// <c>Hangar_FormatSelectedStatusLine</c> (<c>00030478</c>), taking <paramref name="line"/>, <see cref="ItemLines"/>[line] and
-	/// the system: for a selected HERC, <see cref="Es1HercDiagrams.FormatStatusLine"/> of the line, which retail writes in
-	/// the line's own buffer; the new line is stored in <see cref="ItemLines"/>, which 1921 holds, and 1921, found in any
-	/// state (<c>DUIWindow_FindControlById</c>), is marked changed. Retail reads <see cref="ItemLines"/> with no test, even
-	/// when the − case finds it 0, and the line past its end; such a line is left here, an engine guard.
+	/// <c>Hangar_FormatSelectedStatusLine</c> (<c>00030478</c>)
+	/// (docs/es1/shell/repair-and-build.md#system-repair--screen-1920), the new line stored in <see cref="ItemLines"/> and
+	/// 1921 marked changed. Retail reads <see cref="ItemLines"/> with no test, even when the − case finds it 0, and the line
+	/// past its end; such a line is left here, an engine guard.
 	/// </summary>
 	/// <param name="line">The line's index.</param>
 	private void FormatSelectedStatusLine(short line) {
@@ -361,7 +323,7 @@ public sealed class Es1SystemRepairMenu : Es1Menu {
 		}
 	}
 
-	/// <summary>ALLOCATED's lines <see cref="Es1MenuBuild.NumberLines"/>(<see cref="Allocated"/>, 1923) with line 0 selected; retail keeps the array at <c>00080e14</c>.</summary>
+	/// <summary>ALLOCATED's lines, <see cref="Allocated"/>'s number lines, with line 0 selected.</summary>
 	private void ShowAllocatedLines() {
 		var allocated = FindList(AllocatedList);
 		allocated?.SetLines(Es1MenuBuild.NumberLines(Context.Data, Allocated, AllocatedList));
@@ -369,9 +331,9 @@ public sealed class Es1SystemRepairMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// the amount added to the pay share <c>+0x21</c> of <c>CareerRecord_Current</c>'s current pilot <c>+0x12</c>, the
-	/// HERC's pilot since <see cref="Es1RepairMenu.RefreshHerc"/> selected it. Retail writes through entry −1, over the
-	/// record's <c>+0x10</c>, when there is no current pilot; nothing is written here then, an engine guard.
+	/// The amount added to the current pilot's pay share (docs/es1/shell/repair-and-build.md#and), the HERC's pilot since
+	/// <see cref="Es1RepairMenu.RefreshHerc"/> selected it. Retail writes through entry −1 when there is no current pilot;
+	/// nothing is written here then, an engine guard.
 	/// </summary>
 	/// <param name="amount">The amount to add, which may be negative.</param>
 	private void AddToShare(int amount) {

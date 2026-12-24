@@ -4,11 +4,10 @@ using Herculan.Es1.Sim;
 namespace Herculan.Es1.Hdd;
 
 /// <summary>
-/// One squadmate's pick record, <c>0x2a</c> bytes of the command screen's <c>+0x85</c>
-/// (docs/es1/simulation/hdd-command-screen.md#the-screen-object, the layout ES2's,
-/// docs/retail/simulation/heads-down-display.md#the-link-line): the pick being made, the current one, and the one the
-/// last <c>XMIT</c> sent, the saved one. <c>HddPilotPick_ElementCtor</c> (<c>ES1DBSIM 0003f418</c>) builds the two
-/// points; the command screen's constructor clears the two held bytes.
+/// One squadmate's pick record on the command screen (docs/es1/simulation/hdd-command-screen.md#the-screen-object), with
+/// ES2's layout (docs/retail/simulation/heads-down-display.md#the-link-line): the current pick, which is being made, and
+/// the saved one, which the last <c>XMIT</c> sent. Retail's element constructor is <c>HddPilotPick_ElementCtor</c>
+/// (<c>ES1DBSIM 0003f418</c>).
 /// </summary>
 public sealed class Es1HddPickRecord {
 	/// <summary>The kinds: a point on the map, a unit.</summary>

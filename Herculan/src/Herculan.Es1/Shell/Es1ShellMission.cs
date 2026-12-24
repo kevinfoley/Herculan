@@ -46,7 +46,7 @@ public sealed class Es1ShellMission {
 
 	/// <summary>
 	/// <c>CareerRecord_Current</c> (<c>00014ef4</c>) (docs/es1/formats/bst-battle-sets.md#the-career-record): in
-	/// <see cref="Mode"/> 0 <see cref="Record"/>, otherwise the roster's record its word <c>+7</c> names
+	/// <see cref="Mode"/> 0 <see cref="Record"/>, otherwise the roster's record its word <c>+7</c> selects
 	/// (<see cref="Es1CareerRoster.CurrentRecord"/>).
 	/// </summary>
 	public Es1CareerRecord? CurrentRecord => Mode == 0 ? Record : Roster.CurrentRecord;
@@ -145,15 +145,12 @@ public sealed class Es1ShellMission {
 	public Es1Hangar? Hangar { get; set; }
 
 	/// <summary>
-	/// <c>SingleMission_Start</c> (<c>00036807</c>) (docs/es1/shell/single-mission.md#starting-the-mission): the weapon
-	/// stock loaded from <c>car\s_armory.dat</c> (<see cref="Es1CareerRoster.LoadStock"/>); the path built
-	/// from <see cref="MissionKind"/>; the mission loaded in the mode-0 load, which writes <c>data\script.dat</c>,
-	/// <c>data\mission.var</c> and <c>data\player.mec</c> (<see cref="Es1SingleMission"/>); and the paths saved with
-	/// <see cref="WriteRestore"/>. The expansion's (<c>ES1XGO 00033aa0</c>) loads <c>s_armory.dat</c> from the battle
-	/// set's folder (<see cref="Es1ShellData.CareerFolder"/>), and its load reads <c>sm_init.dat</c> from that folder and
-	/// writes <c>sm_play.mec</c> and <c>sm_play.gam</c> to it. A load that fails is reported and the restore still written, as retail writes it after
-	/// a mission that does not parse; a path that is not built (no lists, or a list of no names, where retail reads past
-	/// its arrays) loads nothing, an engine guard.
+	/// <c>SingleMission_Start</c> (<c>00036807</c>, <c>ES1XGO 00033aa0</c>)
+	/// (docs/es1/shell/single-mission.md#starting-the-mission). The expansion reads and writes the single mission's files
+	/// in the battle set's folder (<see cref="Es1ShellData.CareerFolder"/>,
+	/// docs/es1/formats/bst-battle-sets.md#the-expansions-equipment). A load that fails is reported and the restore still
+	/// written, as retail writes it after a mission that does not parse; a path that is not built (no lists, or a list of
+	/// no names, where retail reads past its arrays) loads nothing, an engine guard.
 	/// </summary>
 	public void StartSingleMission() {
 		Roster.LoadStock(_data.CareerFolder, "S_ARMORY.DAT");
@@ -178,11 +175,9 @@ public sealed class Es1ShellMission {
 	}
 
 	/// <summary>
-	/// <c>SingleMission_BuildPath</c> (<c>00036649</c>): the list the index of
-	/// <see cref="Es1ShellData.SingleMissions"/>, or for −1 the list <c>Math_RandomBelow</c>(the count) draws; a name drawn
-	/// from it (<see cref="Es1ShellRandom.PickRandom"/>) as <c>msn\%s</c> into <see cref="Path"/>; and
-	/// <see cref="TextPath"/> set. Returns the name, or null when there is no list or name to take, where retail reads past
-	/// its arrays, an engine guard that leaves both paths as they were.
+	/// <c>SingleMission_BuildPath</c> (<c>00036649</c>) (docs/es1/shell/single-mission.md#starting-the-mission): a mission
+	/// drawn from the list into <see cref="Path"/>, and <see cref="TextPath"/> set. Returns the name, or null when there is
+	/// no list or name to take, where retail reads past its arrays, an engine guard that leaves both paths as they were.
 	/// </summary>
 	/// <param name="index">The list index, or −1 for a random list.</param>
 	public string? BuildSingleMissionPath(short index) {
@@ -222,6 +217,7 @@ public sealed class Es1ShellMission {
 	/// word 4 <see cref="HeaderWord4"/> (<c>000ab222</c>); the flags it seeded in <see cref="Flags"/>; and
 	/// <see cref="SquadMemberCount"/>.
 	/// </summary>
+	/// <param name="result">What the load left.</param>
 	private void KeepLoad(Es1MissionLoadResult result) {
 		MissionKind = result.Script.Header[3];
 		HeaderWord4 = result.Script.Header[4];
@@ -232,16 +228,10 @@ public sealed class Es1ShellMission {
 
 	/// <summary>
 	/// <c>MsnGen_LoadMission</c> (<c>00035873</c>)(<see cref="Path"/>) in <see cref="Mode"/> 1, a career's
-	/// (docs/es1/formats/msn-mission-file.md#loading-a-mission): the mission name read from <c>msn\</c>
-	/// and loaded on the record, the roster's current record, and <see cref="Hangar"/>, the career's
-	/// (<see cref="Es1MissionLoad.LoadCareer"/>), with <see cref="Flags"/> as they stand, TIME OF DAY from
-	/// <see cref="Es1ShellData.MissionParams"/> and the roster's careers-log entry's word <c>+0x40</c>;
-	/// <c>data\mission.var</c> and <c>data\script.dat</c> written (<see cref="Es1SingleMission.WriteDataFiles"/>); the load's
-	/// globals kept (<see cref="KeepLoad"/>); and <c>PlayerMec_Write</c>'s files, <c>data\player.mec</c> and the career's
-	/// <c>Career_Save</c> (<see cref="WriteCareerPlayerFiles"/>). No <c>car\sm_play.*</c> file is written. Retail reads
-	/// through a null careers-log entry, asserts when <c>data\script.dat</c> does not open and reads what a missing mission
-	/// gives; here a missing entry's word reads 0, and a mission that is missing or does not load, no generator or no
-	/// hangar is reported and loads nothing, engine guards.
+	/// (docs/es1/formats/msn-mission-file.md#loading-a-mission), on <see cref="Hangar"/>, the career's; then
+	/// <c>PlayerMec_Write</c>'s files. Retail reads through a null careers-log entry, asserts when <c>data\script.dat</c>
+	/// does not open and reads what a missing mission gives; here a missing entry's word reads 0, and a mission that is
+	/// missing or does not load, no generator or no hangar is reported and loads nothing, engine guards.
 	/// </summary>
 	/// <param name="name">The mission's name.</param>
 	/// <param name="record">The roster's current record.</param>
@@ -281,6 +271,7 @@ public sealed class Es1ShellMission {
 	/// <c>Career_Save</c>(roster, its word <c>+7</c>) (<see cref="Es1CareerRoster.Save"/>). A player file that does not
 	/// open is reported and the save still made, an engine guard.
 	/// </summary>
+	/// <param name="player">The player file's entries.</param>
 	private void WriteCareerPlayerFiles(Es1PlayerMec player) {
 		try {
 			Es1SingleMission.WritePlayerFile(_installRoot, player);
@@ -315,10 +306,9 @@ public sealed class Es1ShellMission {
 	}
 
 	/// <summary>
-	/// <c>Mission_SetTextPath</c> (<c>000364be</c>) (docs/es1/formats/eng-mission-text.md#which-file): <see cref="Path"/>
-	/// cut at its first <c>.</c> with <c>.eng</c> after it. Retail writes through a null pointer for a path with no
-	/// <c>.</c>; here <c>.eng</c> goes after the whole path, an engine guard. The expansion's (<c>ES1XGO 00033754</c>)
-	/// appends <c>.fre</c> or <c>.ger</c> in French or German (<see cref="Es1ShellLanguage.TextFolder"/>).
+	/// <c>Mission_SetTextPath</c> (<c>000364be</c>, <c>ES1XGO 00033754</c>) (docs/es1/formats/eng-mission-text.md#which-file),
+	/// the expansion's extension by <see cref="Es1ShellLanguage.TextFolder"/>. Retail writes through a null pointer for a
+	/// path with no <c>.</c>; here <c>.eng</c> goes after the whole path, an engine guard.
 	/// </summary>
 	private void SetTextPath() {
 		int dot = Path.IndexOf('.');
@@ -326,11 +316,9 @@ public sealed class Es1ShellMission {
 	}
 
 	/// <summary>
-	/// <c>Mission_WriteRestore</c> (<c>0003634b</c>) (docs/es1/formats/eng-mission-text.md#which-file): <c>data\restore.dat</c>
-	/// written with <see cref="Mode"/>, <see cref="MissionKind"/> and the two paths, each an <c>int16</c> length
-	/// counting the NUL and the path with its NUL, through the <c>FileRWStream</c> that does not truncate, so a shorter file
-	/// leaves a longer one's tail. Retail asserts at severity 5 at <c>mission.cpp</c> line <c>0x55</c> when the file does
-	/// not open; here that is reported, an engine guard.
+	/// <c>Mission_WriteRestore</c> (<c>0003634b</c>) (docs/es1/formats/eng-mission-text.md#which-file):
+	/// <c>data\restore.dat</c>, not truncated. Retail asserts when the file does not open; here that is reported, an engine
+	/// guard.
 	/// </summary>
 	public void WriteRestore() {
 		using var bytes = new MemoryStream();
@@ -356,12 +344,10 @@ public sealed class Es1ShellMission {
 	}
 
 	/// <summary>
-	/// <c>Mission_ReadRestore</c> (<c>00036512</c>) (docs/es1/formats/eng-mission-text.md#which-file): <c>data\restore.dat</c>
-	/// read as <see cref="WriteRestore"/> writes it: a word into <see cref="Mode"/>, a word into
-	/// <see cref="RestoredMissionKind"/>, then each path as an <c>int16</c> length and that many bytes into
-	/// <see cref="Path"/> and <see cref="TextPath"/>, each taken up to its NUL. Retail asserts at severity 5 at
-	/// <c>mission.cpp</c> line <c>0x75</c> when the file does not open, and reads what the stream gives past its end; here a
-	/// file that does not open is reported and changes nothing, and a field past its end reads as 0 or empty, engine guards.
+	/// <c>Mission_ReadRestore</c> (<c>00036512</c>) (docs/es1/formats/eng-mission-text.md#which-file): the kind goes to
+	/// <see cref="RestoredMissionKind"/>, not <see cref="MissionKind"/>. Retail asserts when <c>data\restore.dat</c> does
+	/// not open and reads what the stream gives past its end; here a file that does not open is reported and changes
+	/// nothing, and a field past its end reads as 0 or empty, engine guards.
 	/// </summary>
 	public void ReadRestore() {
 		byte[] bytes;
@@ -386,6 +372,7 @@ public sealed class Es1ShellMission {
 	public void ProcessResults() => Results.Process(this, _installRoot, _data);
 
 	/// <summary>One of <see cref="ReadRestore"/>'s paths: its length, then that many bytes, the text up to the first NUL.</summary>
+	/// <param name="reader">The file's cursor.</param>
 	private static string ReadPath(Es1ShellResults.Cursor reader) {
 		byte[] text = reader.Bytes(reader.Int16());
 		int nul = Array.IndexOf(text, (byte)0);
@@ -394,11 +381,9 @@ public sealed class Es1ShellMission {
 
 	/// <summary>
 	/// <c>Shell_PrepareMission</c> (<c>0002a523</c>) (docs/es1/shell/main-menu.md#the-buttons), after every mission load
-	/// the shell's menus make: the mission map deleted (<see cref="Es1ShellScreens.DeleteMissionMap"/>), the objectives
-	/// written (<see cref="WriteObjectives"/>), the mouse queue started (<see cref="Es1ShellMouseQueue.Start"/>) and its
-	/// follow byte cleared, and the mission map made again with <c>ShellMap_Constructor</c> (<see cref="Es1ShellMap.Build"/>)
-	/// on <see cref="SquadMemberCount"/>.
+	/// the shell's menus make.
 	/// </summary>
+	/// <param name="screens">The shell's screens, whose map is replaced.</param>
 	public void Prepare(Es1ShellScreens screens) {
 		screens.DeleteMissionMap();
 		WriteObjectives();
@@ -408,10 +393,9 @@ public sealed class Es1ShellMission {
 	}
 
 	/// <summary>
-	/// <c>MissionVar_ReadFlag</c> (<c>0003628d</c>) (docs/es1/formats/eng-mission-text.md#reading-a-block):
-	/// the <c>int16</c> at twice the index in <c>data\mission.var</c>, which it opens for each read. Retail asserts at
-	/// <c>mission.cpp</c> line <c>0x4b</c> when the file does not open and reads past its end as the stream gives; here
-	/// either reads 0, reported for a file that does not open, an engine guard.
+	/// <c>MissionVar_ReadFlag</c> (<c>0003628d</c>) (docs/es1/formats/eng-mission-text.md#reading-a-block). Retail asserts
+	/// when <c>data\mission.var</c> does not open and reads past its end as the stream gives; here either reads 0,
+	/// reported for a file that does not open, an engine guard.
 	/// </summary>
 	/// <param name="index">The flag's index.</param>
 	public short ReadFlag(short index) {
@@ -458,12 +442,8 @@ public sealed class Es1ShellMission {
 	/// <summary>
 	/// <c>PlayerMec_Write</c> (<c>0002299e</c>), BEGIN MISSION >'s
 	/// (docs/es1/formats/career-log-and-player-mec.md#the-player-file), on <see cref="CurrentRecord"/> and
-	/// <see cref="Hangar"/>. In <see cref="Mode"/> 0 <c>data\player.mec</c> is written again with the load's writer
-	/// (<see cref="Es1MissionLoad.WritePlayerMec"/>), the player's first word drawn again on <c>Shell_RandomState</c>, and
-	/// <c>car\sm_play.gam</c> after it (<see cref="Es1SingleMission.WritePlayerMec"/>); in mode 1 with the career's writer
-	/// (<see cref="Es1MissionLoad.WriteCareerPlayerMec"/>), then <c>Career_Save</c> (<see cref="WriteCareerPlayerFiles"/>).
-	/// Nothing is written with no <see cref="Hangar"/>, a draw with no generator is 0, and a missing careers-log entry's
-	/// word reads 0, engine guards.
+	/// <see cref="Hangar"/>. Nothing is written with no <see cref="Hangar"/>, a draw with no generator is 0, and a missing
+	/// careers-log entry's word reads 0, engine guards.
 	/// </summary>
 	public void WritePlayerMec() {
 		if (CurrentRecord is not { } record || Hangar is not { } hangar) {
@@ -485,13 +465,10 @@ public sealed class Es1ShellMission {
 	}
 
 	/// <summary>
-	/// <c>Mission_WriteObjectives</c> (<c>00018824</c>)(<see cref="TextPath"/>)
-	/// (docs/es1/formats/eng-mission-text.md#the-objectives): the text's first <c>OBJ:</c> block written to
-	/// <c>data\object.str</c> as a string table of one group, one entry per piece with no attributes; with no such block
-	/// nothing is written and the old file stays. Retail reads every piece as a literal, and the retail blocks hold only
-	/// literals; a choice is passed over here. A text that is missing or does not read is reported and writes nothing,
-	/// and a file that does not open, where retail asserts at <c>dialog.cpp</c> line <c>0x56</c>, is reported; both engine
-	/// guards.
+	/// <c>Mission_WriteObjectives</c> (<c>00018824</c>) (docs/es1/formats/eng-mission-text.md#the-objectives), from
+	/// <see cref="TextPath"/>. Retail reads every piece as a literal; a choice is passed over here. A text that is missing
+	/// or does not read is reported and writes nothing, and a file that does not open, where retail asserts, is reported;
+	/// both engine guards.
 	/// </summary>
 	public void WriteObjectives() {
 		int slash = TextPath.LastIndexOf('\\');

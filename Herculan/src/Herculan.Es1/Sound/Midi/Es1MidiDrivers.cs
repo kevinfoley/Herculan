@@ -155,9 +155,9 @@ public sealed class Es1MidiDrivers(Func<string, byte[]?>? open = null, IOplChip?
 	/// but not its code far pointer, which the load's path stores. Retail then has the image answer request 1 with its five
 	/// functions (<c>HmiDriver_GetFunctions</c>, <c>00081687</c>) and calls the open function with the port block; here the
 	/// driver's constructor stands for both (<see cref="IEs1MidiDriver"/>). Its call of <c>HmiMidi_IsDriverSlotFree</c>,
-	/// whose answer it does not read, has no counterpart. Device <c>0xa00a</c>'s timer function, which retail asks the image
-	/// for and registers at 120 calls a second, is not ported: the sound manager opens <c>0xa002</c> for every MIDI device
-	/// (decision 25 of docs/herculan/plan-es1-first-mission.md).</para>
+	/// whose answer it does not read, has no counterpart. Device <c>0xa00a</c>'s timer function, which retail asks the
+	/// image for and registers at 120 calls a second, is not ported: the sound manager opens <c>0xa002</c> for every
+	/// MIDI device.</para>
 	///
 	/// <para>The image of <c>0xa002</c> opens as an <see cref="Es1FmDriver"/> on <see cref="FmChip"/>; any other image opens
 	/// with no functions, its events dropped, since the sound manager opens no other.</para>

@@ -21,7 +21,7 @@ public sealed class Es1EnergyWeaponGauge : Es1WeaponRowGauge {
 	/// rect at <c>+0x10</c> moved by it and registered on the cockpit's root; the name's first 12 bytes; child 1 the
 	/// charge bar on the block's rect at <c>+0x20</c> moved by it, given the block's dword <c>+0x3c</c>, and
 	/// registered; and the state block cleared. The expansion's (<c>ES1XDBSIM 0003aa80</c>) mirrors the parts of a row
-	/// the block's mask names (docs/es1/simulation/cockpit-weapon-gauges.md#the-expansions-rows).
+	/// the block's mask selects (docs/es1/simulation/cockpit-weapon-gauges.md#the-expansions-rows).
 	/// </summary>
 	/// <param name="cockpit">The cockpit.</param>
 	/// <param name="mount">The weapon mount.</param>

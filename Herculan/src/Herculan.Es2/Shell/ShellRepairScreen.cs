@@ -422,6 +422,8 @@ public sealed class ShellRepairScreen {
 	/// backdrop shows through it — the builder leaves <c>+0x59</c> at the constructor's 1.
 	/// </summary>
 	/// <param name="surface">The surface to draw into.</param>
+	/// <param name="text">The shell's text painter.</param>
+	/// <param name="sprites">The screen's sprite art.</param>
 	/// <param name="lit">The widget a press has lit.</param>
 	public void Paint(ShellSurface surface, ShellText? text, HudSpriteSheet? sprites, ShellWidget? lit) {
 		var font = sprites?.Font(ShellArt.ScreenFont);

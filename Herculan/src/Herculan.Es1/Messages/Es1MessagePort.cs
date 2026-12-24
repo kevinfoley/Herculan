@@ -4,13 +4,11 @@ using Herculan.Es1.View;
 namespace Herculan.Es1.Messages;
 
 /// <summary>
-/// <c>MsgPort</c>, the base of the cockpit's two message boxes (docs/es1/simulation/cockpit-messages.md#the-port-object):
-/// the queue <c>+0</c>, the current message <c>+0x432</c>, a line is up <c>+0x436</c>, the box's rect <c>+0x43f</c>, the
-/// begin and end callbacks, and the due, ready and cancelled latches <c>+0x461</c>–<c>+0x463</c>; with the post, the
-/// lifecycle <c>MessagePort_Tick</c>, the withdraw and <c>MessagePort_CopyBoxBetweenPages</c>. The slots of
-/// <c>MsgPort</c>'s table <c>00093172</c> are the virtual members; its show, text and take-down slots hold 0, so they
-/// are abstract here. The message log at <c>+0x1ec</c> has no reader (docs/es1/simulation/cockpit-messages.md#open)
-/// and is not ported.
+/// <c>MsgPort</c> (table <c>00093172</c>), the base of the cockpit's two message boxes
+/// (docs/es1/simulation/cockpit-messages.md#the-port-object): a queue of messages and the life of the current one, from
+/// posting until it is taken down. The virtual members are the slots of <c>MsgPort</c>'s table; the ones it leaves
+/// empty are abstract here. The message log is left out: no reference to its append was found
+/// (docs/es1/simulation/cockpit-messages.md#open).
 /// </summary>
 public abstract class Es1MessagePort {
 	/// <summary>A begin or end callback's slots, two of each.</summary>
@@ -26,10 +24,9 @@ public abstract class Es1MessagePort {
 	public const byte CommandIdBase = 0x32;
 
 	/// <summary>
-	/// <c>MessagePort_CtorBase</c> (<c>ES1DBSIM 0002eb80</c>)(port, rect)
-	/// (docs/es1/simulation/cockpit-messages.md#building-the-two-ports): the queue built, the box a type-0 rectangle region
-	/// holding the rect, and the current message, the line, the callback counts and the latches clear; then, while
-	/// the tables' system table is empty, <see cref="SystemMessagesIndex"/>(0, <see cref="SystemFile"/>).
+	/// <c>MessagePort_CtorBase</c> (<c>ES1DBSIM 0002eb80</c>)
+	/// (docs/es1/simulation/cockpit-messages.md#building-the-two-ports). The first port built also loads
+	/// <c>system.str</c>.
 	/// </summary>
 	/// <param name="cockpit">The cockpit.</param>
 	/// <param name="rect">The port's rectangle.</param>
@@ -58,7 +55,7 @@ public abstract class Es1MessagePort {
 	/// <summary><c>+0x436</c>, a line is up.</summary>
 	public bool LineUp { get; protected set; }
 
-	/// <summary><c>+0x43f</c>–<c>+0x44b</c>, the box's rect, the region <c>+0x437</c>'s.</summary>
+	/// <summary><c>+0x43f</c>, the box's rect.</summary>
 	public Es1Rect Box { get; protected set; }
 
 	/// <summary><c>+0x461</c>, due: the message's least wait has passed and it waits to go up.</summary>
@@ -77,15 +74,11 @@ public abstract class Es1MessagePort {
 	protected uint Now => Cockpit.Globals.Clock.Clock;
 
 	/// <summary>
-	/// <c>MessagePort_Post</c> (<c>0002ed94</c>)(port, {id, subject})
-	/// (docs/es1/simulation/cockpit-messages.md#posting): with no subject the id's slot in the system index. With one, the
-	/// squadmate slot <see cref="Es1Cockpit.SquadIndexOf"/> as a byte, and above 3 the first squadmate
-	/// (<see cref="Es1Cockpit.SquadmateMachines"/>) as the subject and the slot 0; then, for an id below
-	/// <see cref="CommandIdBase"/> or a subject that does not lead its group (<see cref="LeadsGroup"/>), the id's slot in
-	/// that squadmate slot's pilot index, otherwise slot <c>id − CommandIdBase</c> of the command index. A count of 2 or
-	/// more rolls the variant as <c>Math_RandomNext</c>(<c>000b5c48</c>)'s low word, unsigned, modulo the count; a variant
-	/// other than 0 goes through <see cref="Es1MessageTable.StepToVariant"/>; and a slot with a text and attributes is
-	/// queued (<see cref="Es1MessageQueue.Enqueue"/>) at now with the subject.
+	/// <c>MessagePort_Post</c> (<c>0002ed94</c>) (docs/es1/simulation/cockpit-messages.md#posting): queues a line for a
+	/// message id. With no subject it comes from <c>system.str</c>; otherwise from the pilot file of the subject's
+	/// squadmate slot, or from <c>commandr.str</c> for an id from <see cref="CommandIdBase"/> on whose subject leads
+	/// its group. A subject in no squadmate slot is replaced with the first squadmate. An id with several strings rolls
+	/// one of the variants.
 	/// </summary>
 	/// <param name="id">The message id.</param>
 	/// <param name="subject">The message's subject, or null.</param>
@@ -122,17 +115,12 @@ public abstract class Es1MessagePort {
 	}
 
 	/// <summary>
-	/// <c>SystemMessages_Index</c> (<c>0002f1ec</c>)(port, digit, which)
-	/// (docs/es1/simulation/cockpit-messages.md#the-string-files): <see cref="SystemFile"/> loads <c>system</c> into the
-	/// system table, <see cref="CommandFile"/> <c>commandr</c> into the command table, and a squadmate slot 0 to 2 first,
-	/// when that slot's squadmate leads its group (<see cref="LeadsGroup"/>), <c>commandr</c> with
-	/// <see cref="CommandFile"/>, then <c>pilot&lt;digit&gt;</c> into the slot's pilot table; each indexed by
-	/// <see cref="Es1MessageTable.Index"/>. The Heads-Down Display's <c>HddGauge_LoadPilotFrames</c> (<c>0003dab4</c>,
-	/// <see cref="Hdd.Es1HddCommBox.Load"/>) calls it for each squadmate with <c>Pilot_VoiceBankOf</c> of the portrait. Retail is never handed another which; one indexes nothing here, an
-	/// engine guard.
+	/// <c>SystemMessages_Index</c> (<c>0002f1ec</c>) (docs/es1/simulation/cockpit-messages.md#the-string-files): loads
+	/// and indexes the file for one table. For a squadmate slot whose squadmate leads its group, <c>commandr.str</c> is
+	/// loaded first. Retail is never handed a selector outside these; one indexes nothing here, an engine guard.
 	/// </summary>
-	/// <param name="digit">The digit.</param>
-	/// <param name="which">The table selector.</param>
+	/// <param name="digit">The digit of a squadmate slot's <c>pilot</c> file name.</param>
+	/// <param name="which"><see cref="SystemFile"/>, <see cref="CommandFile"/> or a squadmate slot.</param>
 	public void SystemMessagesIndex(byte digit, sbyte which) {
 		Es1MessageTable table;
 		string name;
@@ -158,28 +146,32 @@ public abstract class Es1MessagePort {
 	}
 
 	/// <summary>
-	/// Whether the machine is entry 0 of its group's (<c>+0x3f</c>) member array <c>+0xe</c>, the test
-	/// <see cref="Post"/> and <see cref="SystemMessagesIndex"/> make. Retail reads through a null machine or group; none
-	/// leads here, an engine guard.
+	/// Whether the machine is the first member of its group, the test <see cref="Post"/> and
+	/// <see cref="SystemMessagesIndex"/> make. Retail reads through a null machine or group; neither leads here, an
+	/// engine guard.
 	/// </summary>
 	/// <param name="machine">The machine, or null.</param>
 	public static bool LeadsGroup(IEs1SimObject? machine) =>
 		machine?.Group is { Members: [var first, ..] } && ReferenceEquals(first, machine);
 
 	/// <summary>
-	/// <c>MessagePort_ShiftRect</c> (<c>0002eea0</c>)(port, delta), which the view changes call on the pilot channel with
-	/// the cockpit's own move (docs/es1/simulation/cockpit-views.md#cockpitview_applyviewstate-000222c0): the box moved by −delta.
+	/// <c>MessagePort_ShiftRect</c> (<c>0002eea0</c>): moves the box against the cockpit's own move, as the view
+	/// changes do for the pilot channel (docs/es1/simulation/cockpit-views.md#cockpitview_applyviewstate-000222c0).
 	/// </summary>
+	/// <param name="dx">The cockpit's move along x, subtracted from the box.</param>
+	/// <param name="dy">The cockpit's move along y, subtracted from the box.</param>
 	public void ShiftRect(int dx, int dy) => Box = Box.Offset(-dx, -dy);
 
 	/// <summary>
-	/// <c>MessagePort_AddBeginCallback</c> (<c>0002eed8</c>)(port, callback): the callback in the
-	/// next of two slots, answering true; false when both are taken.
+	/// <c>MessagePort_AddBeginCallback</c> (<c>0002eed8</c>): adds a callback to run as a message becomes due; false
+	/// when both slots are taken.
 	/// </summary>
 	/// <param name="callback">The callback.</param>
 	public bool AddBeginCallback(Action<Es1QueuedMessage> callback) => Add(_beginCallbacks, callback);
 
-	/// <summary><c>MessagePort_AddEndCallback</c> (<c>0002ef18</c>)(port, callback): as <see cref="AddBeginCallback"/>.</summary>
+	/// <summary>
+	/// <c>MessagePort_AddEndCallback</c> (<c>0002ef18</c>): as <see cref="AddBeginCallback"/>, for the take-down.
+	/// </summary>
 	/// <param name="callback">The callback.</param>
 	public bool AddEndCallback(Action<Es1QueuedMessage> callback) => Add(_endCallbacks, callback);
 
@@ -187,9 +179,8 @@ public abstract class Es1MessagePort {
 	protected IReadOnlyList<Action<Es1QueuedMessage>> EndCallbacks => _endCallbacks;
 
 	/// <summary>
-	/// <c>MessagePort_Withdraw</c> (<c>0002f370</c>)(port, id, subject): when the
-	/// current message has both, the cancelled latch set and true, unless it is due, which is left and answers false;
-	/// otherwise <see cref="Es1MessageQueue.RemoveMatch"/>.
+	/// <c>MessagePort_Withdraw</c> (<c>0002f370</c>): cancels the current message when it matches, unless it is already
+	/// due; otherwise removes the first queued match. Answers whether it did either.
 	/// </summary>
 	/// <param name="id">The message id.</param>
 	/// <param name="subject">The message's subject, or null.</param>
@@ -207,20 +198,12 @@ public abstract class Es1MessagePort {
 	}
 
 	/// <summary>
-	/// <c>MessagePort_Tick</c> (<c>0002ef58</c>), <c>MsgPort</c>'s slot <c>+0x10</c>
-	/// (docs/es1/simulation/cockpit-messages.md#the-lifecycle): the queue expired; the front taken as current when there
-	/// is none, and nothing more with none. Ready or cancelled: a due message not cancelled is shown (<see cref="Show"/>)
-	/// while <see cref="Input.Es1Preferences.MessagePortShowEnabled"/> is set, stopping when that answers false, and its
-	/// two display times become deadlines and the due latch clears, shown or not; otherwise, cancelled, past its most
-	/// time, or past its least with two or more queued, it is taken down (<see cref="Erase"/>) and, when that answers
-	/// true, removed, with the current message, the cancelled and the ready latch cleared. Neither: past its most wait it
-	/// is removed unshown, with the current message, the line and both latches cleared; past its least wait and not yet
-	/// due, it becomes due, ready clears and each begin callback runs with it.
+	/// <c>MessagePort_Tick</c> (<c>0002ef58</c>) (docs/es1/simulation/cockpit-messages.md#the-lifecycle): expires the
+	/// queue, makes its front the current message, and makes that one due, shows it or takes it down as the latches and
+	/// its times say.
 	///
-	/// <para>Only the show clears the due latch, so a due message taken down or removed before it was shown leaves it set,
-	/// and no later message becomes due: on the pilot channel no comm box begins a line again, and every squadmate's
-	/// line goes by unshown for the rest of the mission (docs/es1/simulation/cockpit-messages.md#the-lifecycle). With
-	/// <see cref="ClearDueOnRemoval"/> both removals clear it too.</para>
+	/// <para>Only the show clears the due latch, so a due message that leaves unshown silences the port for the rest of
+	/// the mission. <see cref="ClearDueOnRemoval"/> fixes that.</para>
 	/// </summary>
 	public void Tick() {
 		uint now = Now;
@@ -309,14 +292,12 @@ public abstract class Es1MessagePort {
 	}
 
 	/// <summary>
-	/// <c>MessagePort_CopyBoxBetweenPages</c> (<c>0002fcd4</c>)(port, direction), while a line is up:
-	/// inside the canvas push, the display's <c>+0x88</c> made its source page and <c>+0x8c</c> its draw page for
-	/// direction 0, the other way for 1; the box copied between them as a type-0 region at the offset (0, 0) with the
-	/// cursor taken off; the cursor drawn again unless the current view is 4 and no panel is up
-	/// (<c>AlertPanel_OpenCount</c>, <c>00094d78</c>), the test the decompile at <c>0002fcd4</c> reads; and the draw page
-	/// put back. The source page stays the one it set. The view changes call it on the pilot channel after a slide.
+	/// <c>MessagePort_CopyBoxBetweenPages</c> (<c>0002fcd4</c>)
+	/// (docs/es1/simulation/cockpit-messages.md#the-pilot-channel): while a line is up, copies the box between the
+	/// display's two pages and shows the cursor again, except in the external view with no panel up. It leaves the
+	/// display's source page changed.
 	/// </summary>
-	/// <param name="direction">The direction of the copy.</param>
+	/// <param name="direction">1 copies from the page drawn to the page on the screen; 0 copies the other way.</param>
 	internal void CopyBoxBetweenPages(int direction) {
 		if (!LineUp) {
 			return;

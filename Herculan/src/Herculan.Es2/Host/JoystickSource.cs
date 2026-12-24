@@ -12,7 +12,7 @@ namespace Herculan.Es2.Host;
 /// hands the result to <see cref="JoystickDeviceMap"/>, which flattens it into the abstract
 /// four-axis, one-hat, eight-button shape the retail bindings are written against.
 ///
-/// <para>This is where <c>joyGetDevCapsA</c>/<c>joyGetPosEx</c> used to be — <c>Joystick_Enumerate</c>
+/// <para>This stands where retail has <c>joyGetDevCapsA</c>/<c>joyGetPosEx</c> — <c>Joystick_Enumerate</c>
 /// (<c>00477568</c>) and <c>Joystick_Poll</c> (<c>00477614</c>). Nothing above this class knows the
 /// difference: the capability block it produces has the same five fields the original's does, and the
 /// bindings that consume it are the same twelve bytes of <c>prefs.cfg</c>.</para>

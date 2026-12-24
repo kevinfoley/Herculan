@@ -716,6 +716,8 @@ public sealed partial class MechObject {
 	/// finish-off, with its condition taken from <see cref="MountSalvageScale"/> of the reading: a gun
 	/// knocked off a half-wrecked mount comes home in better shape than the mount reads.</para>
 	/// </summary>
+	/// <param name="world">The running simulation.</param>
+	/// <param name="componentIndex">The component hit.</param>
 	/// <param name="damagePercent">The component's reading <i>after</i> the write, 0 pristine and 256 gone.</param>
 	private void RollWeaponMountDestruction(SimWorld world, short componentIndex, int damagePercent) {
 		if (_damage == null || damagePercent == FullyDamaged

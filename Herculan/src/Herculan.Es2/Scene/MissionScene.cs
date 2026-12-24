@@ -54,14 +54,12 @@ public sealed record SceneObject(SimObject Object, SceneModel? Model, MissionPla
 
 /// <summary>
 /// Assembles a playable scene from a real mission: the zone and theater the mission names, its
-/// terrain, and one simulation object per unit the mission places — see
-/// docs/herculan/planning.md, "Milestone 4".
+/// terrain, and one simulation object per unit the mission places.
 ///
 /// <para>Nothing here is configured by hand. The zone, the theater and its variant come out of
 /// <c>script.dat</c>'s header; the units, their types, positions and headings come out of its
 /// rosters and activation records (see <see cref="MissionPlacementRules"/> for the rule and the RE behind
-/// it); the player's own squad comes out of <c>player.mec</c>. The previous milestone's single
-/// hardcoded mech at the middle of the zone is gone.</para>
+/// it); the player's own squad comes out of <c>player.mec</c>.</para>
 ///
 /// <para>Everything is CPU-side on purpose. It loads files, builds a <see cref="SimWorld"/> and
 /// produces vertex arrays, but touches no GL, so a host uploads the meshes once it has a context and
@@ -152,6 +150,7 @@ public sealed class MissionScene {
 	/// <summary>
 	/// Loads a mission and everything it needs.
 	/// </summary>
+	/// <param name="content">The mounted game archives.</param>
 	/// <param name="scriptPath">The path of the mission's script.</param>
 	/// <param name="dataDirectory">Where the simulator's settings are, when not beside the script.</param>
 	/// <param name="script">The script already read from <paramref name="scriptPath"/>, or null to read it here.</param>
@@ -292,6 +291,7 @@ public sealed class MissionScene {
 	/// (<see cref="Settle"/>). It draws from the session's generator what <see cref="Load"/> draws before its first object:
 	/// the zone's roll.
 	/// </summary>
+	/// <param name="content">The mounted game archives.</param>
 	/// <param name="mission">The mission.</param>
 	/// <param name="dataDirectory">Where the simulator's settings are, when not beside <paramref name="mission"/>'s script.</param>
 	public static MissionScene LoadWorld(GameContent content, Mission mission, string? dataDirectory = null) {

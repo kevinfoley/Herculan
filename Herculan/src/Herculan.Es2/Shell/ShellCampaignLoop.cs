@@ -189,6 +189,7 @@ public sealed class ShellCampaignLoop {
 	/// autosave writes as slot 11 with the handoff's three working files. Returns the launch, or null when it could not
 	/// be written.
 	/// </summary>
+	/// <param name="label">The autosave's label.</param>
 	/// <param name="missionPath">The mission path typed in the dialog, or null for the career's current mission.</param>
 	public ShellLaunch? LaunchTraining(string label, string? missionPath = null) {
 		if (_game.LoadedGame is not { } game) {

@@ -150,11 +150,7 @@ sealed class DebugPanel(DebugOptions options, DebugProbes probes) : IMenuBarPane
 		ImGui.Text($"Ground clearance: "
 			+ $"{(position.Z - context.Terrain.HeightAtWorld(position.X, position.Y)) / WorldScale.WorldUnitsPerMeter:F2} m");
 
-		// Reactor and Master Energy Pool. Nothing spends the pool yet except the shields — weapons
-		// are a later milestone — so a machine standing still sits at a full 10000 and the cockpit's
-		// energy bar stays hard right, which is correct rather than unwired. [Drain shields] is the
-		// test seam that makes the trickle visible: watch the pool dip below full while the array
-		// rebuilds at its 5-a-tick cap, then climb back once the deficit closes.
+		// Reactor and Master Energy Pool.
 		var pods = pilotMech.Pods;
 		var shields = pilotMech.Shields;
 		ImGui.Separator();
@@ -172,8 +168,7 @@ sealed class DebugPanel(DebugOptions options, DebugProbes probes) : IMenuBarPane
 		ImGui.Text($"Balance: {shields.Balance} / {ShieldCharge.BalanceMax}"
 			+ $"  — prints {retailFront} / {retailRear} (tweak {roundedFront} / {roundedRear})   [ and ] move it");
 
-		// Both are test seams, not mechanics — see their own summaries. They are the only way to
-		// watch either system refill until weapons and incoming fire exist to empty them for real.
+		// Both are test seams, not mechanics, for watching either system refill on demand — see their own summaries.
 		if (ImGui.Button("Drain shields")) {
 			shields.Empty();
 		}
@@ -183,9 +178,7 @@ sealed class DebugPanel(DebugOptions options, DebugProbes probes) : IMenuBarPane
 			pilotMech.DrainEnergyPoolForTest();
 		}
 
-		// Target selection. Nothing is drawn for it yet — the HUD target box hangs off a gunsight
-		// child that has not been traced — so this is the only place the selection is visible, and
-		// the only way to see why something is not selectable: a candidate has to be known through
+		// Target selection, with why something is not selectable: a candidate has to be known through
 		// one of the two sensor routes before it can be picked at all (see Detection).
 		ImGui.Separator();
 		if (context.Targeting is { } targeting) {
@@ -252,9 +245,9 @@ sealed class DebugPanel(DebugOptions options, DebugProbes probes) : IMenuBarPane
 			ImGui.Text("Target: no selection (mission fields no player machine)");
 		}
 
-		// The armed weapon and what it does when [Space] is held. A beam is resolved and gone inside
-		// the tick that fired it, so the tally is the only evidence one happened until the tracer
-		// exists; the mount's own three numbers are what gate the next shot.
+		// The armed weapon and what it does when [Space] is held. A beam is resolved inside the tick that
+		// fired it, so its reach and what it struck show only in the tally; the mount's own three numbers
+		// are what gate the next shot.
 		ImGui.Separator();
 		var mounts = pilotMech.Weapons;
 		if (mounts.Slots.ElementAtOrDefault(mounts.Selected) is { } armed) {
@@ -307,9 +300,8 @@ sealed class DebugPanel(DebugOptions options, DebugProbes probes) : IMenuBarPane
 				+ $"   {(pilotMech.Destroyed ? "DEAD" : "alive")}");
 		}
 
-		// The bob itself. A retail stride is supposed to swing the eye 0.24-0.42 m (see
-		// MechObject.EyePosition), so a swing far outside that band is the measurement that turns the
-		// complaint into a lead.
+		// The bob itself. A retail stride swings the eye 0.24-0.42 m (see MechObject.EyePosition), so a
+		// swing far outside that band is a fault.
 		ImGui.Separator();
 		ImGui.Text($"Eye rise: {probes.EyeRiseMeters:F3} m");
 		if (probes.EyeRiseMin <= probes.EyeRiseMax) {

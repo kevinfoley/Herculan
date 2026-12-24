@@ -37,6 +37,10 @@ public static class ShellGrid {
 	/// at paint time, and by rect rather than by mask, so a recoloured part also recolours the matching
 	/// pixels of any earlier part it overlaps.
 	/// </summary>
+	/// <param name="surface">The surface painted on.</param>
+	/// <param name="rect">The panel's rect.</param>
+	/// <param name="gridLines">Whether the grid lines are drawn.</param>
+	/// <param name="parts">The parts, in slot order.</param>
 	/// <param name="borderColor">The widget's <c>+0x4d</c>, which a builder may overwrite.</param>
 	/// <param name="lineColor">And its <c>+0x6e6</c>.</param>
 	public static void Paint(ShellSurface surface, ShellRect rect, bool gridLines, ShellGridPart?[] parts,

@@ -7,7 +7,7 @@ namespace Herculan.Es2.Input;
 
 /// <summary>
 /// A Custom profile (<see cref="ControllerProfile"/>) as Earthsiege 2 reads it, for the machine the mission pilots.
-/// <b>This engine's own</b> (docs/herculan/plan-controller-profiles.md, step 2.4). The profile reaches the retail input
+/// <b>This engine's own</b> (docs/herculan/planning.md#vanilla-by-default). The profile reaches the retail input
 /// build through fixed CONTROLS settings that stand in for <c>prefs.cfg</c>'s, so the control law, the press-once
 /// dispatch, the views and a recording all take it as they take a stick:
 ///

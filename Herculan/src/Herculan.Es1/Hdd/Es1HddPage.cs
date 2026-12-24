@@ -4,17 +4,11 @@ namespace Herculan.Es1.Hdd;
 
 /// <summary>
 /// One of the Heads-Down Display's two pages, on the pages' base <c>HDDisplay_Ctor</c> (<c>ES1DBSIM 0003c228</c>)
-/// (docs/es1/simulation/heads-down-display.md#the-display-object--hdddisplay_ctor-0003c258): the paint stage
-/// <see cref="Stage"/> at <c>+8</c> and the slots of its table at <c>+0xc</c>, <c>HDDisplayVtable</c>
-/// (<c>000944fe</c>), which the display calls. The base's repaint and update are 0, its hide and show do nothing and
-/// its key slot answers 0; a page's own table is its object file's.
+/// (docs/es1/simulation/heads-down-display.md#the-display-object--hdddisplay_ctor-0003c258). The display calls the
+/// virtual members here, the slots of <c>HDDisplayVtable</c> (<c>000944fe</c>), which do nothing in the base's table.
 /// </summary>
 public abstract class Es1HddPage {
-	/// <summary>
-	/// The page's constructor (display, column, screen) as the display calls it,
-	/// with what it is handed kept. What the constructor passes on to <c>HDDisplay_Ctor</c> is
-	/// docs/es1/simulation/heads-down-display.md#open.
-	/// </summary>
+	/// <summary>A page, built by the display with its two rects.</summary>
 	/// <param name="display">The display the page belongs to.</param>
 	/// <param name="column">The page's column rectangle.</param>
 	/// <param name="screen">The page's screen rectangle.</param>

@@ -7,7 +7,7 @@ namespace Herculan.Es1.Sound.Midi;
 /// The sound manager's digital driver block, its first bytes, which device <c>0xa005</c>'s open reads through the far
 /// pointer at the MIDI block's <c>+0x18</c> (docs/es1/sound/drum-device.md#opening). <c>SoundManager_LoadDrivers</c>
 /// (<c>0004ef8c</c>) fills it before the open. The init and hardware blocks at <c>+0x14</c> and <c>+0x1c</c> are the
-/// digital driver's open's, module E's (docs/herculan/plan-es1-sound.md), and are not here.
+/// digital driver's open's and are not here (<see cref="Es1DigitalDriver"/>).
 /// </summary>
 /// <param name="Device"><c>+0x00</c>: the digital device to open, the <c>[SoundFX]</c> device.</param>
 /// <param name="TimerRate"><c>+0x04</c>: the calls a second of the digital driver's timer event.</param>
@@ -21,8 +21,8 @@ public readonly record struct Es1DigitalDriverBlock(int Device, int TimerRate, i
 /// globals, one entry for each of the <see cref="Es1MidiDrivers.Slots"/> driver slots, so one object serves every slot the
 /// device opens in.
 ///
-/// <para>The digital driver is this engine's stand-in, <see cref="Es1DigitalDriver"/>, while module E is deferred
-/// (docs/herculan/plan-es1-sound.md); it is the program's one digital driver, number 0.</para>
+/// <para>The digital driver is this engine's stand-in, <see cref="Es1DigitalDriver"/>; it is the program's one digital
+/// driver, number 0.</para>
 /// </summary>
 public sealed class Es1DigiMidiDriver : IEs1MidiDriver {
 	/// <summary>The voices the device records for a slot: the size of its ring.</summary>
@@ -109,9 +109,9 @@ public sealed class Es1DigiMidiDriver : IEs1MidiDriver {
 
 	/// <summary>
 	/// The FM driver's output, whose timeline a note on's sample waits on: it starts once the output is heard at the frame
-	/// the note fell on, so that a drum sounds beside the FM notes of its tick rather than the output's lag ahead of them.
-	/// None, or an output that is not audible, starts it at once. Not retail's: the engine's, for the output's lag
-	/// (docs/herculan/plan-es1-sound.md, module D part 9).
+	/// the note fell on, so that a drum sounds beside the FM notes of its tick rather than the output's lag ahead of
+	/// them. None, or an output that is not audible, starts it at once. Not retail's: the engine's, for the output's
+	/// lag.
 	/// </summary>
 	public OplStream? Timeline { get; set; }
 
@@ -126,16 +126,16 @@ public sealed class Es1DigiMidiDriver : IEs1MidiDriver {
 	}
 
 	/// <summary>
-	/// <c>HmiDigiMidi_Open</c> (<c>00081b08</c>)(block, <paramref name="slot"/>, <i>x</i>): the slot given the digital driver
-	/// the block names, with its timer event, then the block's velocity switch, its voices cleared with the
+	/// <c>HmiDigiMidi_Open</c> (<c>00081b08</c>)(block, <paramref name="slot"/>, <i>x</i>): the slot given the digital
+	/// driver the block selects, with its timer event, then the block's velocity switch, its voices cleared with the
 	/// block's limit, and bit <c>0x80</c> of every slot's pan set; answers 0.
 	///
 	/// <para>Retail first looks for an open digital driver of the block's device among the library's five and takes it,
 	/// owning none; otherwise it opens the device as the first free driver with <c>HmiDigi_InitDriver</c> (<c>0006fe3a</c>),
-	/// which this open is the one caller of, and registers the driver's timer handler with <c>HmiTimer_AddEvent</c> at the
-	/// block's rate, answering either call's error. PLACEHOLDER (module E, docs/herculan/plan-es1-sound.md): the stand-in
-	/// <see cref="Es1DigitalDriver"/> is open from its construction and serviced by the host's frame, so the open takes the
-	/// path that opens a driver, as driver 0 with no error, and neither call is made.</para>
+	/// which this open is the one caller of, and registers the driver's timer handler with <c>HmiTimer_AddEvent</c> at
+	/// the block's rate, answering either call's error. PLACEHOLDER: the stand-in <see cref="Es1DigitalDriver"/> is
+	/// open from its construction and serviced by the host's frame, so the open takes the path that opens a driver, as
+	/// driver 0 with no error, and neither call is made.</para>
 	/// </summary>
 	/// <param name="block">The digital driver block.</param>
 	/// <param name="slot">The driver slot.</param>
@@ -157,9 +157,9 @@ public sealed class Es1DigiMidiDriver : IEs1MidiDriver {
 	/// <c>HmiDigiMidi_Close</c> (<c>00081c4b</c>): the slot's timer flag cleared, and with it set and the driver its
 	/// own, the driver closed and the timer event removed; answers 0. It reads its slot from its third argument, which
 	/// <c>HmiMidi_CloseDriver</c> passes as <see cref="Es1MidiDrivers.DriverArg"/>, so it works on slot 0 whatever the
-	/// slot it is called for (docs/es1/sound/drum-device.md#closing-and-resetting). PLACEHOLDER (module E): the
-	/// stand-in has no close, and the timer event no registration, so the close clears the flag and does nothing more;
-	/// retail's open takes no driver of its own when it finds one open, which here it never does.
+	/// slot it is called for (docs/es1/sound/drum-device.md#closing-and-resetting). PLACEHOLDER: the stand-in has no
+	/// close, and the timer event no registration, so the close clears the flag and does nothing more; retail's open
+	/// takes no driver of its own when it finds one open, which here it never does.
 	/// </summary>
 	/// <param name="slot">The driver slot.</param>
 	public void Close(int slot) => _timerAdded[Es1MidiDrivers.DriverArg] = false;
@@ -170,8 +170,9 @@ public sealed class Es1DigiMidiDriver : IEs1MidiDriver {
 	/// <summary>
 	/// <c>HmiDigiMidi_LoadBank</c> (<c>00081cd3</c>) (docs/es1/sound/drum-device.md#the-bank): the bank kept
 	/// as the slot's and its 128 notes cleared; <see cref="BadBank"/> unless it opens with <c>HMIDIGIP</c>; then each entry
-	/// from <see cref="FirstEntry"/>, while its offset is below the bank's dword <c>+0x24</c>, given to the note its block's
-	/// <c>+0x18</c> names, the next entry starting the block's <c>+0x08</c> + <see cref="BlockSize"/> on; answers 0.
+	/// from <see cref="FirstEntry"/>, while its offset is below the bank's dword <c>+0x24</c>, given to the note its
+	/// block's <c>+0x18</c> selects, the next entry starting the block's <c>+0x08</c> + <see cref="BlockSize"/> on;
+	/// answers 0.
 	///
 	/// <para>Retail writes the far pointer to the entry's data into the block's <c>+0x00</c> and the far callback
 	/// <c>HmiDigiMidi_SampleCallback</c> into its <c>+0x1c</c>; here the note keeps a copy of its data, and a note on gives

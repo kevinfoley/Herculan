@@ -118,6 +118,9 @@ public sealed class ShellMissionNameDialog {
 	/// Draws the dialog, in the builder's order. The root's backdrop is what the renderer draws beneath an empty
 	/// content, so the caller clears the surface and paints nothing else.
 	/// </summary>
+	/// <param name="surface">The surface painted on.</param>
+	/// <param name="text">The shell's text painter.</param>
+	/// <param name="sprites">The screen's sprite art.</param>
 	/// <param name="focused">Whether the field has the pointer's focus, whose caret shows while the blink phase is on.</param>
 	/// <param name="lit">The widget a press has lit.</param>
 	public void Paint(ShellSurface surface, ShellText? text, HudSpriteSheet? sprites, bool focused, ShellWidget? lit) {

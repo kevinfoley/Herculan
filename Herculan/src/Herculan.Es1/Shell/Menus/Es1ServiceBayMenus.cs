@@ -41,13 +41,9 @@ public sealed class Es1ServiceBayMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// <c>Menu_Open</c>'s case for 1700 in <c>Shell_Mode</c> 1 (disassembly <c>0003969e</c>, after 1820's): with the record's
-	/// byte <c>+1</c> 0, the briefing not yet seen from the war map, BEGIN MISSION > (100) takes line <c>0xc0</c> and BRIEFING
-	/// (1500) line <c>0xc3</c> through their slot <c>+0x3c</c> (<see cref="Es1DUIControl.SetTextFromTable"/>), BEGIN
-	/// MISSION > is made inactive and the byte is set to 0 again; otherwise BEGIN MISSION > takes line <c>0xc1</c> and
-	/// BRIEFING line <c>0xc2</c>. <paramref name="record"/> is the roster's record its word <c>+7</c> names. Each control
-	/// is found with <c>DUIWindow_FindControlById</c>; a missing one is passed over, an engine guard. The line numbers are
-	/// the base game's; the build's are <see cref="Es1ShellLines.BeginLine"/> and the three after it.
+	/// <c>Menu_Open</c>'s case for 1700 in <c>Shell_Mode</c> 1 (<c>0003969e</c>)
+	/// (docs/es1/shell/between-missions.md#the-service-bays-bar). A missing control is passed over, an engine guard. The lines
+	/// are the build's (<see cref="Es1ShellLines.BeginLine"/> and the three after it).
 	/// </summary>
 	/// <param name="window">The menu's window.</param>
 	/// <param name="record">The roster's current record.</param>
@@ -71,6 +67,7 @@ public sealed class Es1ServiceBayMenu : Es1Menu {
 	/// by the message's target, the case of the table at <c>00080d28</c> (cases at <c>00080d44</c>); nothing for any other
 	/// id, CREW (1610) and REPAIR (1900) among them. Both bars share it.
 	/// </summary>
+	/// <param name="message">The menu message.</param>
 	public override void OnMessage(ref Es1MenuMessage message) {
 		var screens = Context.Screens;
 		var mission = Context.Mission;
@@ -123,12 +120,7 @@ public sealed class Es1ServiceBayMenu : Es1Menu {
 
 	/// <summary>
 	/// NEXT MISSION >'s step 3 (docs/es1/shell/between-missions.md#next-mission), which <see cref="Es1AnyDisabledAlert"/>'s
-	/// PROCEED also runs (<c>0002d3f5</c>, <c>AnyDisabledAlert_OnMessage</c> (<c>0002a581</c>)):
-	/// <see cref="Es1ShellScreens.ReturnScreen"/> 1200; the word <c>+4</c> of the roster's record its word <c>+7</c> names
-	/// 1700; <c>Roster_AdvanceCareer</c>(roster, the dword <c>000aad58</c>, which it does not read)
-	/// (<see cref="Es1CareerRoster.AdvanceCareer"/>); <c>Career_StartMission</c>(roster, 0); <c>Career_Save</c>(roster, the
-	/// roster's dword <c>+7</c>); <c>Shell_PrepareMission</c>; and when the record its word <c>+7</c> then names stands at
-	/// position <c>+8</c> 0, the first of a new campaign, the message box's kind 5 and the target 1710.
+	/// PROCEED also runs (<c>0002d3f5</c>, <c>AnyDisabledAlert_OnMessage</c> (<c>0002a581</c>)).
 	/// <para>With <see cref="CareerOverStops"/>, a career at its end goes to CAREER OVER instead and stays as it is.</para>
 	/// </summary>
 	/// <param name="context">The menus' shared state.</param>
@@ -165,11 +157,12 @@ public sealed class Es1ServiceBayMenu : Es1Menu {
 		Engine.Settings.TweakSettings.Current.GetSettingValue(Settings.Es1TweakSettingDefinitions.CareerOverStops);
 
 	/// <summary>
-	/// BRIEFING, <c>0002d4a6</c> (docs/es1/shell/between-missions.md#briefing): the word <c>+4</c> of the roster's record its
-	/// word <c>+7</c> names 1700 and <c>Career_Save</c>(roster, the roster's dword <c>+7</c>); then, while that record's byte
-	/// <c>+1</c> is 0, the message box's kind 1 and the target 1499, whose case puts kind 1 up again; otherwise the target
-	/// stays 1500, the war map.
+	/// BRIEFING, <c>0002d4a6</c> (docs/es1/shell/between-missions.md#briefing): the word <c>+4</c> of the roster's
+	/// record its word <c>+7</c> selects set to 1700 and <c>Career_Save</c>(roster, the roster's dword <c>+7</c>);
+	/// then, while that record's byte <c>+1</c> is 0, the message box's kind 1 and the target 1499, whose case puts
+	/// kind 1 up again; otherwise the target stays 1500, the war map.
 	/// </summary>
+	/// <param name="message">The menu message.</param>
 	private void BriefingPressed(ref Es1MenuMessage message) {
 		var roster = Context.Mission.Roster;
 		roster.CurrentRecord.Word4 = Screen;
@@ -187,6 +180,7 @@ public sealed class Es1ServiceBayMenu : Es1Menu {
 	/// written (<see cref="Es1ShellMission.WritePlayerMec"/>), the target 1700, the message box's kind 6, whose answer posts
 	/// the mission, 9999, the mission map deleted and <see cref="Es1ShellScreens.MapRefresh"/> cleared.
 	/// </summary>
+	/// <param name="message">The menu message.</param>
 	private void BeginMissionPressed(ref Es1MenuMessage message) {
 		var screens = Context.Screens;
 		var mission = Context.Mission;
@@ -227,6 +221,7 @@ public sealed class Es1AnyDisabledAlert : Es1Menu {
 	/// Slot <c>+8</c>, <c>AnyDisabledAlert_OnMessage</c> (<c>0002a581</c>): for PROCEED, NEXT MISSION >'s step 3
 	/// (<see cref="Es1ServiceBayMenu.MoveToNextMission"/>), so the squad goes on with the disabled HERC.
 	/// </summary>
+	/// <param name="message">The menu message.</param>
 	public override void OnMessage(ref Es1MenuMessage message) {
 		if (message.Target == Proceed) {
 			Es1ServiceBayMenu.MoveToNextMission(Context, ref message);

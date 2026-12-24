@@ -26,16 +26,15 @@ public interface IEs1LabelSurface {
 
 /// <summary>
 /// The simulator's label, <c>Label_Ctor</c> (<c>ES1DBSIM 00030f44</c>), placed by <c>Label_SetRect</c>
-/// (<c>00031080</c>) and drawn by <c>Label_SetText</c> (<c>0003114c</c>) (docs/es1/simulation/cockpit-widgets.md#labels):
-/// its font <c>+0</c>, rect <c>+4</c>, anchor <c>+0x14</c>/<c>+0x16</c>, flags <c>+0x18</c> and fill color
-/// <c>+0x1c</c>, 0 from the constructor. The flags' bit 1 (2) centers the text on the anchor and bit 2 (4) ends it
-/// there; any other value starts it there.
+/// (<c>00031080</c>) and drawn by <c>Label_SetText</c> (<c>0003114c</c>)
+/// (docs/es1/simulation/cockpit-widgets.md#labels). The flags' bit 1 (2) centers the text on the anchor and bit 2 (4)
+/// ends it there; any other value starts it there.
 /// </summary>
 public sealed class Es1Label {
 	/// <summary>The flags that center and right-align.</summary>
 	public const int Centered = 2, RightAligned = 4;
 
-	/// <summary><c>Label_Ctor</c>(0, font).</summary>
+	/// <summary><c>Label_Ctor</c>.</summary>
 	/// <param name="font">The font, or null.</param>
 	public Es1Label(HudFont? font) {
 		Font = font;
@@ -50,7 +49,7 @@ public sealed class Es1Label {
 	/// <summary><c>+0x14</c>, <c>+0x16</c>, the anchor, <c>int16</c> each.</summary>
 	public (short X, short Y) Anchor { get; private set; }
 
-	/// <summary><c>+0x18</c>.</summary>
+	/// <summary><c>+0x18</c>, the alignment flags.</summary>
 	public int Flags { get; private set; }
 
 	/// <summary><c>+0x1c</c>, the fill color; 0 fills nothing.</summary>
@@ -63,12 +62,8 @@ public sealed class Es1Label {
 	public HudFont? HotkeyFont { get; set; }
 
 	/// <summary>
-	/// <c>Label_SetRect</c>(label, flags, rect, margin): the rect kept; the
-	/// anchor's x at the rect's middle, ((<i>x1</i> − <i>x0</i>) &gt;&gt; 1) + <i>x0</i> + marginX,
-	/// for flags 2, at <i>x1</i> − marginX + 1 for flags 4, and at <i>x0</i> +
-	/// marginX otherwise; its y at ((<i>y1</i> − <i>y0</i> + the font's cell height) &gt;&gt; 1) +
-	/// <i>y0</i> + marginY; the flags kept. The margin is a point, of which the function reads the
-	/// low words of x and y; the font's cell height is <c>HudFont_CellHeight</c>(font, <c>'0'</c>).
+	/// <c>Label_SetRect</c>: keeps the rect and flags and computes the anchor, x from the flags and y centering the
+	/// font's cell height, each moved by the margin.
 	/// </summary>
 	/// <param name="flags">The alignment flags.</param>
 	/// <param name="rect">The label's rectangle.</param>
@@ -88,10 +83,8 @@ public sealed class Es1Label {
 	}
 
 	/// <summary>
-	/// <c>Label_SetText</c>(label, text) on the canvas: the pen at the anchor, moved
-	/// left by (<i>w</i> − 1) &gt;&gt; 1 for flags 2 and by <i>w</i> − 1 for flags 4, <i>w</i> the text's width
-	/// (<c>HudFont_MeasureString</c>); the rect filled in the fill color when it is not 0; then the text drawn from the
-	/// pen. With no font nothing is drawn.
+	/// <c>Label_SetText</c>: fills the rect when <see cref="FillColor"/> is not 0, then draws the text aligned on the
+	/// anchor. With no font nothing is drawn.
 	/// </summary>
 	/// <param name="canvas">The surface written on.</param>
 	/// <param name="text">The text, or null.</param>
@@ -108,12 +101,10 @@ public sealed class Es1Label {
 	}
 
 	/// <summary>
-	/// <c>Label_SetTextWithHotkey</c> (<c>00031294</c>)(label, index, text)
-	/// (docs/es1/simulation/cockpit-widgets.md#labels): <see cref="SetText"/>, then character index
-	/// drawn again in <see cref="HotkeyFont"/> with the pen moved right by the width of the characters before it. For an
-	/// index at the text's length retail draws the terminating NUL, which no font has a glyph for, and past it the base
-	/// game draws a character and width from two stack locals it never wrote, where the expansion (<c>ES1XDBSIM
-	/// 00034a90</c>) draws nothing; nothing is drawn here for either, an engine guard.
+	/// <c>Label_SetTextWithHotkey</c> (<c>00031294</c>): <see cref="SetText"/>, then the character at the index drawn
+	/// again in <see cref="HotkeyFont"/>. For an index at or past the text's length the base game draws a stray or
+	/// empty glyph and the expansion (<c>ES1XDBSIM 00034a90</c>) may draw nothing; nothing is drawn here, an engine
+	/// guard (docs/es1/simulation/cockpit-widgets.md#labels).
 	/// </summary>
 	/// <param name="canvas">The surface written on.</param>
 	/// <param name="index">The hotkey character's index.</param>
@@ -128,6 +119,9 @@ public sealed class Es1Label {
 	}
 
 	/// <summary>The pen's x <see cref="SetText"/> starts the text at.</summary>
+	/// <param name="font">The label's font.</param>
+	/// <param name="text">The text.</param>
+	/// <returns>The x coordinate.</returns>
 	private int Pen(HudFont font, string text) =>
 		(Flags & Centered) != 0
 			? Anchor.X - ((font.Measure(text) - 1) >> 1)

@@ -32,6 +32,11 @@ public sealed class Es1ShellScreens {
 	private readonly GameContent _content;
 	private readonly Es1LipSyncPlayer _lipSync;
 
+	/// <param name="devices">The shell's devices.</param>
+	/// <param name="backdrop">The screens' backdrop.</param>
+	/// <param name="dirty">The list of screen rects to bring up to date.</param>
+	/// <param name="content">The volumes the screens' files are read from.</param>
+	/// <param name="globals">The window globals.</param>
 	/// <param name="lipSync"><c>Shell_LipSyncPlayer</c> (<c>0009afd4</c>), which a message's box loads its talking head into.</param>
 	public Es1ShellScreens(Es1ShellDevices devices, Es1ShellBackdrop backdrop, Es1DirtyList dirty, GameContent content,
 			Es1MenuGlobals globals, Es1LipSyncPlayer lipSync) {
@@ -133,9 +138,9 @@ public sealed class Es1ShellScreens {
 
 	/// <summary>
 	/// <c>Shell_ReturnScreen</c> (<c>0007fce8</c>), 1000 in the image: the screen the options menu's RETURN button goes
-	/// back to, which names that button, and the screen the KIA warnings' DONE goes to
-	/// (docs/es1/shell/main-menu.md#the-return-screen). The main menu's, the career menu's and the debriefing's buttons set
-	/// it.
+	/// back to, which identifies that button, and the screen the KIA warnings' DONE goes to
+	/// (docs/es1/shell/main-menu.md#the-return-screen). The main menu's, the career menu's and the debriefing's buttons
+	/// set it.
 	/// </summary>
 	public short ReturnScreen { get; set; } = MainMenuScreen;
 
@@ -273,10 +278,10 @@ public sealed class Es1ShellScreens {
 	private Es1Rect? _windowContextRect;
 
 	/// <summary>
-	/// <c>0007fcdc</c>, the render context the animations' scripts are opened on (<see cref="Es1AnimationControl.OpenScripts"/>):
-	/// clip mode 1 to the rect <see cref="DrawMenu"/> last set, origin (0, 0), translation flag 0, so a script draws in
-	/// the screen's coordinates cut to the window; none (0) before the first draw with a menu, which leaves a script on
-	/// the default context. The canvas's origin is the rect's corner, which cancels its translation, as
+	/// <c>0007fcdc</c>, the render context the animations' scripts are opened on
+	/// (<see cref="Es1AnimationControl.OpenScripts"/>; docs/es1/shell/menus.md#drawing-a-screen): clipped to the rect
+	/// <see cref="DrawMenu"/> last set, in the screen's coordinates; none (0) before the first draw with a menu, which
+	/// leaves a script on the default context. The canvas's origin is the rect's corner, which cancels its translation, as
 	/// <see cref="Es1ShellRenderContext.Canvas"/> does with <see cref="Es1ShellRenderContext.Translate"/> clear. Retail's
 	/// scripts hold the one object, so a later draw's rect also moves what they draw through; the context is made afresh
 	/// for each use from the rect as it then stands, to the same effect.
@@ -306,19 +311,10 @@ public sealed class Es1ShellScreens {
 	private const string ScriptFolder = "res32\\", IntroFolder = "intro\\";
 
 	/// <summary>
-	/// <c>Shell_OpenFirstScreen</c> (<c>0003ba47</c>), the start-up's step 15
-	/// (docs/es1/shell/menus.md#the-first-screen--shell_openfirstscreen-0003ba47): the scripts set up
-	/// (<c>Ttm_Configure</c>(page 2, the full-screen context, <c>0x32</c>), <c>Ttm_AllocHandles</c>(2) on
-	/// <c>Shell_Timer</c>, the prefix <c>res32\</c> and <c>TtmLists_Load</c>), then by the code: for 3 and 4, back from a
-	/// mission, <see cref="Es1ShellMission.ReadRestore"/>, <c>Shell_ProcessMissionResults</c>
-	/// (<see cref="Es1ShellMission.ProcessResults"/>), <see cref="PreviousScreen"/> 999, and in mode 0
-	/// <see cref="OpenAfterSingleMission"/>, in mode 1 <see cref="OpenAfterCareerMission"/>; for any
-	/// other, the intro and then the main menu over the backdrop 1000: a <see cref="Es1MainMenu"/> made the current menu
-	/// and opened as 1000. The intro, any code but 3, 4 and 6 while playIntro is set, plays <c>intro\dynamix.ttm</c>,
-	/// <c>intro\lead_in.ttm</c> unless the first was cut short, <c>intro\iintro.ttm</c> and <c>intro\earth_w.ttm</c>
-	/// (<see cref="PlayTtm"/>); the prefix goes back to <c>res32\</c> as the main menu's case begins. The expansion's
-	/// (<c>ES1XGO 00038458</c>) plays <c>fra_lead.ttm</c> and <c>fra_int.ttm</c> in French and <c>ger_lead.ttm</c> and
-	/// <c>ger_int.ttm</c> in German for the second and third (<see cref="Language"/>).
+	/// <c>Shell_OpenFirstScreen</c> (<c>0003ba47</c>), the start-up's step 15, and the expansion's
+	/// (<c>ES1XGO 00038458</c>): the scripts set up, then by the exit code, a return from a mission to its screens and any
+	/// other the intro and the main menu (docs/es1/shell/menus.md#the-first-screen--shell_openfirstscreen-0003ba47,
+	/// docs/es1/shell/startup.md#the-start-up, docs/es1/shell/menus.md#the-expansions-first-screen).
 	/// </summary>
 	/// <param name="exitCode">The exit code the simulator left, which chooses the screen.</param>
 	/// <param name="playIntro"><c>Shell_PlayIntro</c>, which <c>-A</c> clears.</param>
@@ -440,13 +436,11 @@ public sealed class Es1ShellScreens {
 
 	/// <summary>
 	/// <see cref="OpenFirstScreen"/>'s codes 3 and 4 in <c>Shell_Mode</c> 0, after the results' read
-	/// (docs/es1/shell/menus.md#the-first-screen--shell_openfirstscreen-0003ba47): when the player's pilot is lost
-	/// (<c>PilotEntry_Condition</c> (<c>0001618d</c>) of the record's player entry <c>+0xe</c> 0), backdrop 1000 and the
-	/// SINGLE MISSION menu (<see cref="Es1MissionMenu"/>) made the current menu and opened as 1100, the current screen 1100,
-	/// the previous 999 and the backdrop group 1000; otherwise the message box's kind 3, the debriefing's talking head
-	/// (<see cref="Es1MessageBox"/>, whose answer posts 1510), with the backdrop group 5000 shown and no menu. Retail reads
-	/// the player's entry with no bounds test; an entry past the four reads as lost here, an engine guard.
+	/// (docs/es1/shell/menus.md#the-first-screen--shell_openfirstscreen-0003ba47): the SINGLE MISSION menu for a lost
+	/// pilot, else the debriefing's talking head. Retail reads the player's pilot entry with no bounds test; an entry past
+	/// the four reads as lost here, an engine guard.
 	/// </summary>
+	/// <param name="mission">The mission.</param>
 	private void OpenAfterSingleMission(Es1ShellMission mission) {
 		var record = mission.Record!;
 		bool lost = record.PlayerEntry is < 0 or >= Es1CareerRecord.PilotCount || record.Pilots[record.PlayerEntry].Condition == 0;
@@ -505,25 +499,11 @@ public sealed class Es1ShellScreens {
 	private const int CareerWon = 0x63, CareerLost = 0xff;
 
 	/// <summary>
-	/// <see cref="OpenFirstScreen"/>'s codes 3 and 4 in <c>Shell_Mode</c> 1, after the results' read
-	/// (docs/es1/shell/between-missions.md#back-at-the-shell, disassembly <c>0003bc6f</c>–<c>0003bdd5</c>), on the roster's
-	/// record its word <c>+7</c> names, <c>CareerRecord_Current</c>'s in mode 1: with the player's pilot lost
-	/// (<see cref="Es1CareerRoster.PlayerCondition"/> 0), <see cref="LostScript"/> while playIntro is set,
-	/// then the home menu (<see cref="OpenHomeMenu"/>). Otherwise by <c>Career_PeekNextCampaign</c>'s low byte, compared
-	/// sign-extended: 99, the career won, <see cref="WonScripts"/>, and −1, the career lost, <see cref="FailedScripts"/>, each
-	/// played whatever playIntro, then <see cref="EarthScript"/> with the prefix <c>intro\</c> and the
-	/// prefix back to <c>res32\</c>, then the home menu; any other, the message box's kind 7, the lines after the mission
-	/// (<see cref="Es1MessageBox"/>, whose answer posts 1520), <c>MessageBox_Line</c> set to
-	/// <see cref="Es1MessageBox.PickT1Line"/>(7) after the kind, the backdrop group 4000 shown and no menu. The scripts play
-	/// through <see cref="PlayTtm"/>. Then on every path <c>CareerRecord_AutoRepairSquad</c> on the same record
-	/// (<see cref="Es1CareerAfterMission.AutoRepairSquad"/>), <c>Roster_ForEachPilotNoOp</c> and <c>Career_Save</c>(roster,
-	/// its word <c>+7</c>) (<see cref="Es1CareerRoster.Save"/>). The message box exists from the first screen on; the test
-	/// for it, and for the hangar the repair walks, are engine guards.
-	/// <para>The expansion's (<c>ES1XGO 00038458</c>, docs/es1/shell/menus.md#the-expansions-first-screen) plays <see cref="LostScript"/> and
-	/// <see cref="FailedScripts"/> in <see cref="Language"/>, and for a won career <see cref="ExpansionWonFilm"/> or
-	/// <see cref="ExpansionWonScript"/> (<see cref="PlayFilm"/>), then
-	/// <see cref="ExpansionWonTrack"/>, then <see cref="ExpansionWonTextScript"/> as the ending's script, with no
-	/// <see cref="WonScripts"/>.</para>
+	/// <see cref="OpenFirstScreen"/>'s codes 3 and 4 in <c>Shell_Mode</c> 1, after the results' read, disassembly
+	/// <c>0003bc6f</c>–<c>0003bdd5</c> (docs/es1/shell/between-missions.md#back-at-the-shell,
+	/// docs/es1/shell/menus.md#the-first-screen--shell_openfirstscreen-0003ba47; the expansion's won career,
+	/// docs/es1/shell/menus.md#the-expansions-first-screen). The message box exists from the first screen on; the test for
+	/// it, and for the hangar the repair walks, are engine guards.
 	/// </summary>
 	/// <param name="mission">The mission.</param>
 	/// <param name="data">The shell's data.</param>
@@ -633,6 +613,7 @@ public sealed class Es1ShellScreens {
 	/// <c>Shell_Mode</c> 0 a <see cref="Es1MainMenu"/> opened as 1000, in any other a <see cref="Es1CareerMenu"/> as 1200,
 	/// <see cref="CurrentScreen"/> and <see cref="ReturnScreen"/> taking the number.
 	/// </summary>
+	/// <param name="mission">The mission the menus load.</param>
 	private void OpenHomeMenu(Es1ShellMission mission) {
 		AnmName = "anm\\esiege2.anm";
 		AnmMode = 2;
@@ -660,14 +641,8 @@ public sealed class Es1ShellScreens {
 
 	/// <summary>
 	/// <c>Shell_PlayTtm</c> (<c>0003b8df</c>) (docs/es1/shell/menus.md#the-first-screen--shell_openfirstscreen-0003ba47):
-	/// the draw page and page 2 cleared to colour 0 with <c>VGA8_ClearPage</c>, the raster's slot 35 (<c>0008663c</c>,
-	/// docs/es1/rendering/2d-drawing.md#lines-and-clipped-bitmaps), a frame shown and the new draw page cleared; the
-	/// full-screen render context made the scripts' default; the script opened playing, not looping, on that default
-	/// (<c>Ttm_Open</c>(0, 0, 0, name)); then, a frame each, the script run (<c>Ttm_RunScript</c>), the input read
-	/// (<c>Input_PollDeviceBlock</c>) and a frame shown, until the script's mode is not playing, the input's keyboard word
-	/// is not 0 or its first mouse button is down. A script still playing, so cut short, has the pages cleared again with
-	/// a frame between; a key or the button sets <see cref="IntroCutShort"/>. Then the script closed and the palette
-	/// <c>0007fcd0</c> cleared. A script that does not open counts as ended after one frame here (see
+	/// one script played over cleared pages until it ends or a key or the first button cuts it short, which sets
+	/// <see cref="IntroCutShort"/>. A script that does not open counts as ended after one frame here (see
 	/// <see cref="Es1TtmManager.GetMode"/>), where retail reads the slot before the handle table.
 	/// </summary>
 	/// <param name="name">The script's name.</param>
@@ -725,10 +700,10 @@ public sealed class Es1ShellScreens {
 	}
 
 	/// <summary>
-	/// One of the expansion's two films, or the script that stands in for it: the film while <c>Shell_PlayIntro</c>
-	/// (<c>ES1XGO 00077c42</c>) and the low-memory byte <c>00077c41</c> are both clear, that is under <c>-A</c>, and the
-	/// script (<see cref="PlayTtm"/>) otherwise or when the film does not open (<see cref="Es1ShellFilm.Play"/>). The
-	/// low-memory byte is set when the heap is below 3,700,000 bytes, which this engine's never is.
+	/// One of the expansion's two films, or the script that stands in for it
+	/// (docs/es1/shell/menus.md#the-expansions-first-screen): the film under <c>-A</c>, and the script
+	/// (<see cref="PlayTtm"/>) otherwise or when the film does not open (<see cref="Es1ShellFilm.Play(string)"/>). Retail
+	/// also takes the script with a heap below 3,700,000 bytes, which this engine's never is.
 	/// </summary>
 	/// <param name="film">The film's path, from the CD's root.</param>
 	/// <param name="script">The script's name.</param>
@@ -740,21 +715,8 @@ public sealed class Es1ShellScreens {
 
 	/// <summary>
 	/// <c>Shell_DrawScreen</c> (<c>0003c1b7</c>) (docs/es1/shell/menus.md#drawing-a-screen), while
-	/// <see cref="PageShown"/> is set: <see cref="Es1MenuGlobals.InputReady"/> cleared and the cursor taken off; with
-	/// <see cref="DrawsBackdrop"/> set, the draw and visible pages cleared to color 0 when <see cref="AnmMode"/> is 0 and
-	/// the screen is not 1000, the <c>.ANM</c> when <see cref="AnmMode"/> is 2, then the backdrop copied onto the
-	/// draw page (<see cref="Es1ShellBackdrop.Draw"/>) and, on backdrop 4000, the group's scripts played and the player's
-	/// bay shown (<see cref="Es1HangarBay.ShowPlayerBay"/>), on any other the scripts run (<see cref="Es1HangarBay.RunScripts"/>);
-	/// with it clear, on screens 1700 and 1710, the player's bay shown; with a current menu, the source and draw pages set to page 2, the
-	/// background under the window saved, the window drawn on page 2 unless the message box is up, the draw page put back,
-	/// and then, still unless the message box is up, on backdrop 1000 (screen 9999 aside) the whole screen added as dirty
-	/// with delay 1, otherwise the window drawn again on the draw page, and <see cref="WaitAfterDraw"/> set; with none, the
-	/// draw page put back; then the source page put back, the whole screen added as dirty with delay 0, the cursor drawn
-	/// unless the screen is 9999, and <see cref="Es1MenuGlobals.InputReady"/> set. Between the backdrop and the menu, step 3:
-	/// the message box's line loaded while it is to be shown (<see cref="Es1MessageBox.ShowMessage"/>) and the scripts run
-	/// (<c>Ttm_RunAll</c>, <see cref="Es1TtmManager.RunAllAfterTick"/>). The waits are the scripts' tick's and their
-	/// fades'. The message box and the scripts exist from the first screen on, before its first draw; the tests for them
-	/// are engine guards.
+	/// <see cref="PageShown"/> is set. The waits are the scripts' tick's and their fades'. The message box and the scripts
+	/// exist from the first screen on, before its first draw; the tests for them are engine guards.
 	/// </summary>
 	public IEnumerable<Es1ShellWait> DrawScreen() {
 		if (!PageShown) {
@@ -840,17 +802,12 @@ public sealed class Es1ShellScreens {
 	}
 
 	/// <summary>
-	/// <c>Shell_DrawScreen</c>'s step 4 with a current menu: the render context <c>0007fcdc</c> (<c>RenderContext_GetForRect</c>,
-	/// <c>0004c88a</c>) set to the window's rect (<see cref="WindowContext"/>), and <c>0007fcd8</c>
-	/// (<see cref="GetFullScreenAround"/>) made the scripts' default; the source and draw pages set to page 2
-	/// and the background saved (<see cref="Es1Menu.SaveBackground"/>); unless the message box is up, the war map's
-	/// briefing while <see cref="MapDrawCount"/> is not 0 (<see cref="DrawBriefingUnder"/>) and the window drawn on page
-	/// 2; the draw page put back; and unless the message box is up, the whole screen dirty with delay 1 on backdrop 1000
-	/// (screen 9999 aside) or the window drawn again on the draw page and, while <see cref="MapRefresh"/> is set,
-	/// <see cref="MapDrawCount"/> cleared, or with it 0 the mission map's view reset and cleared
-	/// (<see cref="Es1ShellMapPaint.ResetViewAndClear"/>), and <see cref="MapRefresh"/> set to 3; and
-	/// <see cref="WaitAfterDraw"/> set. The waits are the mission map's slow paint's.
+	/// <c>Shell_DrawScreen</c>'s step 4 with a current menu (docs/es1/shell/menus.md#drawing-a-screen): the window drawn
+	/// over its saved background, the war map's briefing under it while <see cref="MapDrawCount"/> is not 0. The waits are
+	/// the mission map's slow paint's.
 	/// </summary>
+	/// <param name="menu">The current menu.</param>
+	/// <param name="keptDraw">The draw page the screen's draw found.</param>
 	private IEnumerable<Es1ShellWait> DrawMenu(Es1Menu menu, int keptDraw) {
 		var display = _devices.Display;
 		_windowContextRect = menu.Region;
@@ -915,11 +872,10 @@ public sealed class Es1ShellScreens {
 	}
 
 	/// <summary>
-	/// <c>Shell_DrawScreen</c>'s step 4 while <see cref="MapDrawCount"/> is not 0 (docs/es1/shell/menus.md#drawing-a-screen):
-	/// the war map's briefing kept behind the next screen. With page 2 the draw page, the mission map's slot <c>+4</c> and
-	/// the text box drawn (<see cref="Es1ShellDialog.Draw"/>); then the same on the kept draw page, the draw page
-	/// the screen's draw found; the draw page set back to page 2 and the count lowered by 1. Retail calls the slot with no
-	/// test that the map is set; with none here the map draws nothing, an engine guard.
+	/// <c>Shell_DrawScreen</c>'s step 4 while <see cref="MapDrawCount"/> is not 0
+	/// (docs/es1/shell/war-map.md#leaving-it): the war map's briefing drawn on page 2 and on the kept draw page, behind
+	/// the next screen, and the count lowered. Retail calls the map's slot with no test that the map is set; with none here
+	/// the map draws nothing, an engine guard.
 	/// </summary>
 	/// <param name="keptDraw">The draw page the screen's draw found.</param>
 	private IEnumerable<Es1ShellWait> DrawBriefingUnder(int keptDraw) {
@@ -1033,29 +989,10 @@ public sealed class Es1ShellScreens {
 	private const byte OpeningFill = 0x1f;
 
 	/// <summary>
-	/// The expansion's <c>000290bc</c> (docs/es1/formats/bst-battle-sets.md#the-expansion), battle set 1's opening, which the
-	/// expansion's new-career ACCEPT runs after setting <see cref="AnmName"/> and <see cref="AnmMode"/> 1
-	/// (<see cref="Es1NewCareerAlert"/>). Nothing for battle set 0. Otherwise:
-	/// <list type="number">
-	/// <item>the cursor taken off (the raster slot <c>0007e708</c>, the base game's <c>0008662c</c>);</item>
-	/// <item>with a keyboard, <c>Shell_NavKeySubscriber</c> and <c>Shell_ScanKeySubscriber</c> removed and the queue's
-	/// codes (<c>0007a7b4</c>, <see cref="Es1ShellDevices.QueueCodes"/>) taken from <c>KeyQueue_Subscriber</c>;</item>
-	/// <item>the full-screen rect <c>0008d980</c>, which the expansion's <c>Shell_LoadData</c> sets to the display's, filled
-	/// and outlined in colour <c>0x1f</c>, on the draw page with <c>00045a7c</c> and on page 2 (the word <c>00077c08</c>)
-	/// with <c>00045aec</c>, which sets the display's draw page for the call and puts it back;</item>
-	/// <item><c>Anm_Play</c>(1, <c>0xb</c>, <see cref="AnmName"/>), and <see cref="AnmMode"/> 0, so screen 1490 does not
-	/// play it again;</item>
-	/// <item>with a sound manager, its name 14 renamed <c>res32\text.hmp</c> (<c>SoundManager_SetSampleName</c>), and
-	/// <c>ShellMusic_Play</c>(14);</item>
-	/// <item>by <see cref="Language"/>, <c>intro1</c>–<c>3.ttm</c>, <c>fr_itxt1</c>–<c>3.ttm</c> or <c>gr_itxt1</c>–<c>3.ttm</c>
-	/// (<see cref="PlayTtm"/>), in the prefix the main menu left, <c>res32\</c>; <c>ShellMusic_Stop</c>;</item>
-	/// <item><see cref="OpeningFilm"/> or <c>fmi_int.ttm</c> (<see cref="PlayFilm"/>);</item>
-	/// <item><c>Shell_ScanKeySubscriber</c> and <c>Shell_NavKeySubscriber</c> added for their codes and the queue's codes
-	/// given back; and <see cref="Es1MenuGlobals.RestoresBackground"/> cleared, so the alert's <c>Menu_Close</c> does not
-	/// put its background back over the last frame.</item>
-	/// </list>
-	/// <para>Retail runs it inside the handler, whose frame and poll are <see cref="HandleMessage"/>'s; outside a handler's
-	/// run there are none, and nothing plays, an engine guard.</para>
+	/// The expansion's <c>BattleSet_PlayOpening</c> (<c>000290bc</c>), battle set 1's opening, which the expansion's
+	/// new-career ACCEPT runs (<see cref="Es1NewCareerAlert"/>); nothing for battle set 0
+	/// (docs/es1/formats/bst-battle-sets.md#the-expansion). Retail runs it inside the handler, whose frame and poll are
+	/// <see cref="HandleMessage"/>'s; outside a handler's run there are none, and nothing plays, an engine guard.
 	/// </summary>
 	/// <param name="battleSet">The battle-set word <c>0009e5b8</c> (<see cref="Es1ShellData.SelectedBattleSet"/>).</param>
 	public IEnumerable<Es1ShellWait> PlayBattleSetOpening(short battleSet) {
@@ -1117,7 +1054,7 @@ public sealed class Es1ShellScreens {
 	/// <summary>The screen that puts up a mission's opening message, 1499, which INSTANT ACTION > and SINGLE MISSION's BRIEFING > post.</summary>
 	private const short MessageScreen = 1499;
 
-	/// <summary>The target a <i>back</i> message names, 99.</summary>
+	/// <summary>The target of a <i>back</i> message, 99.</summary>
 	private const short BackTarget = 99;
 
 	/// <summary>
@@ -1138,12 +1075,8 @@ public sealed class Es1ShellScreens {
 
 	/// <summary>
 	/// <c>Shell_HandleMessage</c> (<c>0003c7d8</c>), the frame loop's step 4
-	/// (docs/es1/shell/menus.md#changing-screens--shell_handlemessage-0003c7d8): the pending message reset; nothing more
-	/// for the code −1; the current menu's handler given the message, which it may change; a <i>back</i> target resolved;
-	/// nothing more for a target not in <c>Shell_ScreenIds</c>; otherwise the current menu closed and destroyed, the
-	/// scripts <see cref="ScriptsToPlay"/> names, a new backdrop when the target's group differs (after a frame of its own
-	/// when the old one was 1000, presentFrame), the target's case, the new menu opened, the screens
-	/// moved on and the screen drawn. The answer is <see cref="MessageChangedScreen"/>.
+	/// (docs/es1/shell/menus.md#changing-screens--shell_handlemessage-0003c7d8). The answer is
+	/// <see cref="MessageChangedScreen"/>.
 	/// </summary>
 	/// <param name="message">The message handled.</param>
 	/// <param name="presentFrame"><c>Shell_PresentFrame</c>, which shows the frame after the old backdrop 1000.</param>
@@ -1253,16 +1186,12 @@ public sealed class Es1ShellScreens {
 	}
 
 	/// <summary>
-	/// <c>Shell_HandleMessage</c>'s step 9, the case of the table at <c>00082060</c> (targets at <c>00082104</c>) for
-	/// The target: most make the screen's object the current menu (docs/es1/shell/menus.md#the-screens).
-	/// The main menu's, SINGLE MISSION's, MISSION PARAMS', the war map's, its two alerts', the debriefing's in either mode, the
-	/// career menu's and its REGISTRATION, backups, stats and overwrite warning, the KIA warnings', TECH RELEASE's, the delete
-	/// warning's, the disk-space warning's, the options menu's and its battle-set picker's, the service bay's, its three
-	/// warnings', CREW's, ARMING's, REPAIR's, PREFERENCES' and SYSTEM REPAIR's, and the quit question's are ported, 1490's, 1499's and 1520's
-	/// message boxes, the loading screen, 9999, and CONTROLS' panel (<see cref="Es1ShellControls"/>), which leaves the target
-	/// 1300; with any other the screen becomes current with no menu, as retail's does for the cases that make none, its
-	/// backdrop shown with no window. The waits are the war map's and the debriefing's, whose constructors delete the box
-	/// the text box held, ARMING's and REPAIR's step to a HERC, and CONTROLS' page swap and panel loop.
+	/// <c>Shell_HandleMessage</c>'s step 9, the target's case of the table at <c>00082060</c> (targets at
+	/// <c>00082104</c>) (docs/es1/shell/menus.md#the-screens): most make the screen's object the current menu. A target
+	/// with no case here becomes the current screen with no menu, as retail's does for the cases that make none, its
+	/// backdrop shown with no window. CONTROLS' panel (<see cref="Es1ShellControls"/>) leaves the target 1300. The waits
+	/// are the war map's and the debriefing's, whose constructors delete the box the text box held, ARMING's and REPAIR's
+	/// step to a HERC, and CONTROLS' page swap and panel loop.
 	/// </summary>
 	/// <param name="target">The target screen.</param>
 	private IEnumerable<Es1ShellWait> OpenScreenCase(short target) {
@@ -1620,12 +1549,8 @@ public sealed class Es1ShellScreens {
 
 	/// <summary>
 	/// <c>Shell_TickScreen</c> (<c>0003c115</c>), the frame loop's step 5 (docs/es1/shell/menus.md#drawing-a-screen,
-	/// docs/es1/shell/map.md#the-tick): unless the message box is up, the current menu's window updated
-	/// (<see cref="Es1DUIWindow.Update"/>); then with a mission map, <see cref="MapRefresh"/> above 1 and no palette due
-	/// (<see cref="Es1ShellBackdrop.PaletteDue"/>, the byte <c>0007fcd4</c>), one intro step (<see cref="Es1ShellMapIntro.Step"/>)
-	/// and the count lowered; at 1 it goes back to 2 while the intro has not ended and to 3 while the map's redraw byte is
-	/// set. Retail reads the map's two bytes at 1 with no test that the map is set; with none here the count stays, an
-	/// engine guard. The waits are the map's slow paint's.
+	/// docs/es1/shell/map.md#the-tick). Retail reads the mission map's two bytes with no test that the map is set; with
+	/// none here the count stays, an engine guard. The waits are the map's slow paint's.
 	/// </summary>
 	public IEnumerable<Es1ShellWait> TickScreen() {
 		if (CurrentMenu?.Window is { } window && !Globals.MessageBox.Up) {
@@ -1662,12 +1587,7 @@ public sealed class Es1ShellScreens {
 
 	/// <summary>
 	/// <c>Shell_OpenQuitAlert</c> (<c>000408cc</c>), the frame loop's step 6 after a quit key
-	/// (docs/es1/shell/main-menu.md#the-quit-question): <see cref="MapDrawCount"/> 3 while <see cref="MapRefresh"/> is set
-	/// and 0 otherwise; then, unless the current screen is 999 already: with a current menu,
-	/// <see cref="PreviousScreen"/> kept in <see cref="ResumeScreen"/> and the menu closed and destroyed;
-	/// <see cref="DrawsBackdrop"/> cleared; an <see cref="Es1QuitAlert"/> made the current menu and opened as menu 888 on
-	/// backdrop 1000, as 999 after backdrop 4000's palette is loaded again on backdrop 4000, and as 999 on any other; the
-	/// screens moved on to 999; and the screen drawn, whose waits these are. The backdrop and the music stay.
+	/// (docs/es1/shell/main-menu.md#the-quit-question). The backdrop and the music stay. The waits are the screen's draw's.
 	/// </summary>
 	public IEnumerable<Es1ShellWait> OpenQuitAlert() {
 		MapDrawCount = (byte)(MapRefresh != 0 ? 3 : 0);

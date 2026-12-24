@@ -34,7 +34,7 @@ public sealed class Es1DamagePiece {
 	/// <summary>
 	/// A copy of a piece, as <c>HercPiece_ReadRecord</c> reads it and <c>HercPiece_CopyRecord</c> (<c>000098e8</c>)
 	/// copies it, with its parent replaced by the new one when one is given. A dependent whose index
-	/// <c>HercWorks.Core</c> does not name reads as internal −1, which no array holds.
+	/// <c>HercWorks.Core</c> has no name for reads as internal −1, which no array holds.
 	/// </summary>
 	/// <param name="piece">The record copied.</param>
 	/// <param name="parent">The new parent, or null to keep the record's.</param>
@@ -83,10 +83,9 @@ public sealed class Es1DamageHeader {
 	private readonly List<short> _queue = new();
 
 	/// <summary>
-	/// <c>Component_AllocDamageArrays</c> (<c>00009b8c</c>) with the given and the given, a HERC's
-	/// <see cref="InternalCount"/> and <see cref="ComponentCount"/> unless given: the damage zeroed and every occupancy
-	/// flag set; then <c>Damage_LoadMechDmgFile</c>'s table, <c>Collision_RegisterObject</c>'s model and
-	/// <c>Component_LinkMaxRefData</c> (<c>00009c28</c>) binding them to the owner.
+	/// <c>Component_AllocDamageArrays</c> (<c>00009b8c</c>) and <c>Component_LinkMaxRefData</c> (<c>00009c28</c>)
+	/// (docs/es1/formats/dmg-damage-file.md#the-damage-header): the damage zeroed, every occupancy flag set, and the
+	/// table and model bound to the owner.
 	/// </summary>
 	/// <param name="owner">The object the header belongs to.</param>
 	/// <param name="table">The damage table.</param>
@@ -94,9 +93,9 @@ public sealed class Es1DamageHeader {
 	/// <param name="internals">The internal count.</param>
 	/// <param name="components">The component count.</param>
 	/// <remarks>
-	/// The maxima array holds at least <see cref="Internals"/> entries, the file's own beyond, zeros past them: retail's
-	/// holds the file's count and every reader walks the header's count, so on a file with fewer (<c>SPIDER</c>, 12) it
-	/// reads, and the loadout's join writes, past the array; here those land in the zeros, an engine guard.
+	/// Engine guard: retail's maxima array holds only the file's entries, so on a file with fewer than
+	/// <paramref name="internals"/> (<c>SPIDER</c>) it reads and writes past it
+	/// (docs/es1/simulation/damage-readouts.md#the-tenth-mount-pair). This one is padded with zeros to take both.
 	/// </remarks>
 	public Es1DamageHeader(IEs1SimObject owner, HercSimDamage table, ColliderNode[] model, int internals = InternalCount,
 			int components = ComponentCount) {
@@ -136,12 +135,9 @@ public sealed class Es1DamageHeader {
 	public IEs1SimObject Owner { get; }
 
 	/// <summary>
-	/// <see cref="Owner"/> as a HERC, which the cascade's cell frames, smoke and part nodes are read on. On a flyer's
-	/// header retail reaches them only through a piece whose sequence byte is not negative or a cluster on a part id that
-	/// is not negative; <c>SKIMMER.DMG</c>'s one piece has sequence −1 and <c>SKIMMER.COL</c>'s one node part −1, so the
-	/// cascade on a skimmer writes no cell, lights no smoke and reads no node, and its explosion and debris come from the
-	/// cluster's center through the flyer's frame. A flyer type with either, which no retail file has, reaches none of
-	/// them here, an engine guard.
+	/// <see cref="Owner"/> as a HERC, which the cascade's cell frames, smoke and part nodes are read on. A flyer's
+	/// cascade reaches none of them on <c>SKIMMER</c> (docs/es1/simulation/flyers.md#hits-and-death); a flyer type
+	/// that would, which no retail file has, still reaches none here, an engine guard.
 	/// </summary>
 	private Es1Mech? Machine => Owner as Es1Mech;
 
@@ -176,13 +172,11 @@ public sealed class Es1DamageHeader {
 	private short Component(int index) => index >= 0 && index < Components ? ComponentDamage[index] : (short)0;
 
 	/// <summary>
-	/// <c>Component_AddDamage</c> (<c>00009c88</c>): an entry not already negative takes the damage as an <c>int16</c> sum, and one that
-	/// reaches the maximum writes the excess back through <paramref name="damage"/> and becomes <see cref="Destroyed"/>;
-	/// answers whether the entry is negative. A sum past 32767 wraps negative with neither written
-	/// (docs/es1/formats/dmg-damage-file.md#the-damage-header). The expansion's, <c>ES1XDBSIM 0000b2f8</c>, compares the
-	/// sum in 32 bits and writes back the entry less the maximum, without the damage
-	/// (docs/es1/simulation/component-damage.md#the-expansions-damage-add); with <paramref name="fixSpill"/> it writes
-	/// back the sum less the maximum, as ES2's <c>Component_AddDamage</c> (<c>0040d3ec</c>) does.
+	/// <c>Component_AddDamage</c> (<c>00009c88</c>) (docs/es1/formats/dmg-damage-file.md#the-damage-header): adds
+	/// damage to an entry not already destroyed; one that reaches the maximum becomes <see cref="Destroyed"/> and passes
+	/// the excess back. Answers whether the entry is negative. The expansion's, <c>ES1XDBSIM 0000b2f8</c>, passes back a
+	/// spill that is never positive (docs/es1/simulation/component-damage.md#the-expansions-damage-add), unless
+	/// <paramref name="fixSpill"/>.
 	/// </summary>
 	/// <param name="damage">The damage added; receives the excess when the entry reaches the maximum.</param>
 	/// <param name="maximum">The entry's maximum.</param>
@@ -211,10 +205,9 @@ public sealed class Es1DamageHeader {
 	}
 
 	/// <summary>
-	/// <c>Component_SpillIntoDependents</c> (<c>0000979c</c>): the weights of the dependents not yet negative summed as an <c>int16</c>, the one
-	/// <c>Math_RandomBelow</c> of the sum falls on given the damage (<see cref="AddDamage"/>), and the draw repeated with
-	/// the excess while that destroys it; answers whether no dependent was left standing. <paramref name="random"/> is the
-	/// simulation's generator, <c>000b5bd4</c>.
+	/// <c>Component_SpillIntoDependents</c> (<c>0000979c</c>) (docs/es1/formats/dmg-damage-file.md#the-damage-header):
+	/// gives the damage to a weighted draw among the dependents still standing, drawing again with the excess while that
+	/// destroys one; answers whether none was left standing.
 	/// </summary>
 	/// <param name="piece">The damaged piece.</param>
 	/// <param name="damage">The damage spilled.</param>
@@ -257,11 +250,9 @@ public sealed class Es1DamageHeader {
 	/// <summary>
 	/// <c>Component_ApplyDamageAndCascade</c> (<c>00009f7c</c>)
 	/// (docs/es1/simulation/component-damage.md#write-and-cascade--component_applydamageandcascade-00009f7c):
-	/// <see cref="AddDamage"/> on the component against its armor, and when that answers destroyed the excess spilt
-	/// into its dependents. A dependent left standing puts the piece's sequence on <see cref="ArmorGoneCell"/>; none
-	/// left, with the flags' bit 0, clears <see cref="EffectLatch"/> and loses the component and then each queued one,
-	/// last first (<see cref="DestroyAndCascade"/>), answering 1. The occupancy flag is not tested. The spill draws on
-	/// the' generator, and a lost component's explosion goes into its pool.
+	/// damages the component against its armor, and once that is gone spills the excess into its dependents. While one
+	/// stands the component shows its armor-gone cell; when none does, flags bit 0 loses the component and everything
+	/// hanging off it, answering true. The occupancy flag is not tested.
 	/// </summary>
 	/// <param name="damage">The damage dealt.</param>
 	/// <param name="component">The component struck.</param>
@@ -303,13 +294,9 @@ public sealed class Es1DamageHeader {
 
 	/// <summary>
 	/// <c>Component_DestroyAndCascade</c> (<c>00009cd4</c>)
-	/// (docs/es1/simulation/component-damage.md#losing-a-component--component_destroyandcascade-00009cd4): nothing for
-	/// a component whose occupancy flag is clear; otherwise its entry <see cref="Destroyed"/>, its flag cleared and
-	/// <see cref="FinishOff"/> spilt into its dependents; a piece with a sequence lights smoke
-	/// (<see cref="LostSmokeKind"/>) for flags bit 1 with the latch clear and shows <see cref="LostCell"/>; the
-	/// explosion at the anchor with the latch clear; <see cref="LostDebrisGroup"/> thrown from the anchor; and each
-	/// occupied component whose parent it is queued. Retail's queue holds 10 and is not bounded; this one is not
-	/// either.
+	/// (docs/es1/simulation/component-damage.md#losing-a-component--component_destroyandcascade-00009cd4): destroys an
+	/// occupied component and its dependents, shows its lost cell, smokes, explodes and throws debris at its anchor, and
+	/// queues the components hanging off it. Retail's queue of 10 has no bounds check; this list grows.
 	/// </summary>
 	/// <param name="component">The component lost.</param>
 	/// <param name="globals">The simulation's globals.</param>
@@ -329,8 +316,7 @@ public sealed class Es1DamageHeader {
 		var center = cluster?.Bound ?? default;
 		if (piece.Sequence >= 0) {
 			if (!EffectLatch && (piece.Flags & 2) != 0 && Machine is { } machine) {
-				// Smoke_Construct (000069ec)(null, kind 0, the bound center, the part id, the machine), its first shape drawn
-				// on the generator 000b5c48.
+				// Smoke_Construct (000069ec)
 				globals.Smoke.Construct(LostSmokeKind, (center.X, center.Y, center.Z), part, machine, globals.PresentationRandom);
 			}
 
@@ -352,7 +338,7 @@ public sealed class Es1DamageHeader {
 				type = BigExplosion;
 			}
 
-			// Explosion_Construct (00005af0)(null, anchor, type).
+			// Explosion_Construct (00005af0)
 			globals.Explosions.Construct(anchor, type, globals.Random, globals.Sound);
 		}
 
@@ -373,9 +359,9 @@ public sealed class Es1DamageHeader {
 		Component(component) < 0 && Piece(component) is { } piece && piece.Dependents.All(d => Internal(d.Internal) < 0);
 
 	/// <summary>
-	/// <c>Component_ReadOverallDamage</c> (<c>0000a07c</c>, docs/es1/simulation/component-damage.md#the-readings): every
-	/// component's damage, a negative one at its armor, and every internal's, a negative one at its maximum, over the sum of
-	/// the armors and maxima, Q8. A sum of 0, which retail divides by, reads 0, an engine guard.
+	/// <c>Component_ReadOverallDamage</c> (<c>0000a07c</c>, docs/es1/simulation/component-damage.md#the-readings): the
+	/// damage of every component and internal over the sum of the armors and maxima, Q8, a destroyed entry counting in
+	/// full. A sum of 0, which retail divides by, reads 0, an engine guard.
 	/// </summary>
 	public short ReadOverallDamage() {
 		int damage = 0, maximum = 0;
@@ -394,9 +380,9 @@ public sealed class Es1DamageHeader {
 	}
 
 	/// <summary>
-	/// <c>Component_ReadDamagePercent</c> (<c>0000a16c</c>): the component's damage and its dependents', each −1 at its
-	/// maximum, over its armor and their maxima, Q8. Only −1 itself is replaced, so another negative entry is added as it
-	/// stands (docs/es1/simulation/component-damage.md#the-readings). A total of 0 reads 0, an engine guard.
+	/// <c>Component_ReadDamagePercent</c> (<c>0000a16c</c>): the component and its dependents together, Q8. Only −1
+	/// counts in full; another negative entry is added as it stands
+	/// (docs/es1/simulation/component-damage.md#the-readings). A total of 0 reads 0, an engine guard.
 	/// </summary>
 	public short ReadDamagePercent(int component) {
 		if (Piece(component) is not { } piece) {
@@ -442,11 +428,10 @@ public sealed class Es1DamageHeader {
 	}
 
 	/// <summary>
-	/// <c>Component_FillDamageReadouts</c> (<c>000109bc</c>) (docs/es1/simulation/damage-readouts.md#the-functions),
-	/// ES2's: entries 1 to 19 components 0 to 18 against their armor; 32 to 41 component 19 + <i>n</i> and internal 12
-	/// + <i>n</i> together; 20 to 31 internals 0 to 11, 0 for a maximum of 0. A negative entry reads full. Entry 41,
-	/// component 28 and internal 21, lies past ES1's arrays, which retail reads past; it and every division by 0 read 0
-	/// here, an engine guard.
+	/// <c>Component_FillDamageReadouts</c> (<c>000109bc</c>) (docs/es1/simulation/damage-readouts.md#the-functions):
+	/// every component, internal and mount pair as a Q8 damage fraction, a destroyed entry reading full. Entry 41, the
+	/// tenth mount pair, lies past ES1's arrays (docs/es1/simulation/damage-readouts.md#the-tenth-mount-pair); it and
+	/// every division by 0 read 0 here, an engine guard.
 	/// </summary>
 	/// <param name="buffer">The readouts filled.</param>
 	public void FillDamageReadouts(short[] buffer) {
@@ -472,8 +457,8 @@ public sealed class Es1DamageHeader {
 	}
 
 	/// <summary>
-	/// <c>Component_ReadEntryDamage</c> (<c>00010b7c</c>): kind 0 internal the against its maximum; 1 component the
-	/// against its armor; 2 component the + 19 against component the's armor. A negative entry or a zero maximum reads
+	/// <c>Component_ReadEntryDamage</c> (<c>00010b7c</c>): kind 0 internal <paramref name="index"/> against its maximum; 1 component <paramref name="index"/>
+	/// against its armor; 2 component <paramref name="index"/> + 19 against component <paramref name="index"/>'s armor. A negative entry or a zero maximum reads
 	/// full. Retail reads through unset pointers for another kind; full here, an engine guard.
 	/// </summary>
 	/// <param name="index">The entry's index.</param>
@@ -499,11 +484,9 @@ public sealed class Es1DamageHeader {
 	public const short SalvageDamageLimit = 0x96;
 
 	/// <summary>
-	/// <c>Mech_WeightedArmorRemaining</c> (<c>00010c38</c>)(header) (docs/es1/simulation/damage-readouts.md#the-functions):
-	/// the sum of (maximum − damage) × weight / maximum, a 32-bit truncating division, over components 0 to 18 whose
-	/// occupancy flag is set, against their armor and <see cref="SalvageComponentWeights"/>, and over internals 0 to 11
-	/// whose maximum is not 0, against <see cref="SalvageInternalWeights"/>; an entry below 0 or at
-	/// <see cref="SalvageDamageLimit"/> or more adds nothing. Retail divides by a component's armor unchecked; an armor
+	/// <c>Mech_WeightedArmorRemaining</c> (<c>00010c38</c>) (docs/es1/simulation/damage-readouts.md#the-functions): what
+	/// survives of each component and internal, times its salvage weight, a destroyed entry or one at
+	/// <see cref="SalvageDamageLimit"/> or more adding nothing. Retail divides by a component's armor unchecked; an armor
 	/// of 0 adds nothing here, an engine guard.
 	/// </summary>
 	public int WeightedArmorRemaining() {
@@ -528,12 +511,10 @@ public sealed class Es1DamageHeader {
 	}
 
 	/// <summary>
-	/// <c>Mech_ApplySquadCondition</c> (<c>000107f0</c>) (docs/es1/simulation/damage-readouts.md#the-functions), ES2's:
-	/// each entry written as (100 − condition) × maximum / 100: components 0 to 12 from the external ones, 13 to 18
-	/// zeroed; internals 0 to 8 from the internal ones by index, 9 to 11 zeroed; components 19 + <i>n</i> from the
-	/// hardpoint ones against their armor and internal 12 + <i>n</i>'s maximum together, the share past the armor going
-	/// to the internal, each −1 past its maximum. The tenth pair lies past ES1's arrays, where retail writes; here it
-	/// is not written, an engine guard, nor is a condition past its span read (100, intact).
+	/// <c>Mech_ApplySquadCondition</c> (<c>000107f0</c>) (docs/es1/simulation/damage-readouts.md#the-functions): writes a
+	/// squad HERC's career condition into its damage arrays, the share of a mount past its armor going to the internal
+	/// behind it. Engine guards: the tenth mount pair, past ES1's arrays, is not written, and a condition past the end of
+	/// its span reads 100, intact.
 	/// </summary>
 	/// <param name="hardpoints">Each hardpoint's condition.</param>
 	/// <param name="internals">Each internal's condition.</param>
@@ -571,11 +552,8 @@ public sealed class Es1DamageHeader {
 
 	/// <summary>
 	/// The damage half of <c>Mech_ConfigureLoadout</c>'s join for a mount on a hardpoint slot
-	/// (docs/es1/formats/dmg-damage-file.md#the-loadouts-join): component the slot + 19 takes the template's piece, its
-	/// parent kept and its first dependent made internal the slot + 12 (<c>HercPiece_ReplacePieces</c>,
-	/// <c>00009ad4</c>), whose maximum becomes the template's (<c>HercPiece_SetInternalMaxima</c>, <c>000099e4</c>);
-	/// and the template's spheres, moved by the offset, replace the first cluster of that component
-	/// (<c>Collision_ReplaceClusters</c>, <c>000096e8</c>, <see cref="Es1HitSpheres.ReplaceCluster"/>).
+	/// (docs/es1/formats/dmg-damage-file.md#the-loadouts-join): the slot's component takes the template's piece and its
+	/// internal the template's maximum, and the template's spheres replace the component's cluster.
 	/// </summary>
 	/// <param name="slot">The hardpoint slot.</param>
 	/// <param name="template">The weapon's mount template.</param>

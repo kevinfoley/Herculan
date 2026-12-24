@@ -94,15 +94,9 @@ public sealed class Es1RepairCosts {
 	private readonly short[] _prices;
 
 	/// <summary>
-	/// <c>LoadDamageDat_Shell</c> (<c>000387a8</c>), from <c>Shell_LoadData</c>: <c>cfg\damage.dat</c> from
-	/// the content, and for each chassis <i>s</i>, its price <see cref="ChassisPrices"/>[<i>s</i>] × 1000,
-	/// the six external words and the ten internal words from word 13 of row <i>s</i> each
-	/// <c>Math_Q10Multiply</c>(<c>Math_Q10Multiply</c>(price, percentage), chassis scale), and each weapon value
-	/// <c>Math_Q10Multiply</c>(value, weapon scale). Retail reads what a missing file's stream gives; here a file that is
-	/// missing or does not read is reported and leaves the tables zero, an engine guard.
-	/// <para>The expansion's (<c>ES1XGO 00035b98</c>) reads 22 weapon values, <c>0x2c</c> bytes, and fills 9 rows from
-	/// <see cref="ExpansionChassisPrices"/>. A weapon value past a shorter file, the base game's 18 read by the
-	/// expansion, is 0 here, an engine guard.</para>
+	/// <c>LoadDamageDat_Shell</c> (<c>000387a8</c>) (docs/es1/formats/herc-catalogs.md#the-load), and the expansion's
+	/// (<c>ES1XGO 00035b98</c>). Engine guards: a file that is missing or does not read is reported and leaves the tables
+	/// zero, and a weapon value past a shorter file, as the base game's read by the expansion, is 0.
 	/// </summary>
 	/// <param name="content">The game's content.</param>
 	/// <param name="expansion">Whether the expansion's load runs.</param>
@@ -200,13 +194,8 @@ public sealed class Es1RepairCosts {
 	};
 
 	/// <summary>
-	/// <c>Repair_LevelStepCost</c> (<c>00038a72</c>) (docs/es1/shell/repair-and-build.md#system-repair--screen-1920), with <i>L</i>
-	/// <see cref="LevelForCondition"/>(condition): 0 for <i>L</i> below 0 or above 4; up, (100 − condition) × value / 100 at
-	/// level 0 and (<see cref="FloorForLevel"/>(<i>L</i> − 1) − condition) × value / 100 at any other; down, (100 −
-	/// <see cref="FloorForLevel"/>(<i>L</i>)) × value / 100 for a condition of 100 and (condition −
-	/// <see cref="FloorForLevel"/>(<i>L</i> + 1)) × value / 100 for any other. Each product is 32-bit and each division
-	/// truncates toward zero. ES1's port of the function ES2's shell ports in its own repair costs, as
-	/// docs/herculan/planning.md#how-the-two-games-share-code has each game's shell ported apart.
+	/// <c>Repair_LevelStepCost</c> (<c>00038a72</c>) (docs/es1/shell/repair-and-build.md#system-repair--screen-1920), ported
+	/// apart from ES2's (docs/herculan/planning.md#how-the-two-games-share-code).
 	/// </summary>
 	/// <param name="up">Whether the step is up a level, otherwise down.</param>
 	/// <param name="condition">The condition, 0 to 100.</param>
@@ -226,12 +215,7 @@ public sealed class Es1RepairCosts {
 		return level == 0 ? (RepairTargets[0] - condition) * value / 100 : (FloorForLevel(level - 1) - condition) * value / 100;
 	}
 
-	/// <summary>
-	/// <c>Repair_UnitValueCost</c> (<c>00038bb9</c>) (docs/es1/shell/repair-and-build.md#system-repair--screen-1920): <see cref="LevelStepCost"/> priced with the
-	/// chassis row's internal word index for <c>0x784</c>, its word index for
-	/// <c>0x785</c>, and <see cref="WeaponValue"/>(index) for <c>0x786</c>, so a weapon is priced by its
-	/// mount's number, not by the weapon it carries; any other kind answers the kind.
-	/// </summary>
+	/// <summary><c>Repair_UnitValueCost</c> (<c>00038bb9</c>) (docs/es1/shell/repair-and-build.md#system-repair--screen-1920).</summary>
 	/// <param name="up">Whether the step is up a level, otherwise down.</param>
 	/// <param name="condition">The condition, 0 to 100.</param>
 	/// <param name="index">The unit's index, which is also the mount number for a weapon.</param>
@@ -286,10 +270,8 @@ public sealed class Es1RepairCosts {
 	}
 
 	/// <summary>
-	/// <c>00038d6c</c>(herc), what the HERC's frame is worth: over the six external areas, the row's word ×
-	/// the area's average (<see cref="Es1HercRecord.ExternalAverage"/>) / 100, and over internal words 0 to 8, the row's word
-	/// from 13 × the internal word / 100, each term truncated; the mounts are not counted. <c>Herc_ScrapToSalvage</c> adds it
-	/// to <c>Career_Salvage</c> when it is given no value, and <c>Hangar_FormatScrapValue</c> (<see cref="Menus.Es1ScrapAlert.FormatValue"/>) prints it in tons.
+	/// <c>Herc_FrameValue</c> (<c>00038d6c</c>), what the HERC's frame is worth
+	/// (docs/es1/shell/between-missions.md#lost-squadmates).
 	/// </summary>
 	/// <param name="herc">The HERC.</param>
 	public int ScrapValue(Es1HercRecord herc) {

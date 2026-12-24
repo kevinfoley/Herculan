@@ -23,6 +23,7 @@ sealed class ShellMenus : IFrontEndMenus {
 	private readonly ControllerWindow _controller;
 	private readonly LocalizationTable _localization;
 
+	/// <param name="session">The host's session.</param>
 	/// <param name="dataDirectory">The folder the Controller window loads and saves the controller map in.</param>
 	/// <param name="restartRequested">
 	/// The Settings menu's restart, run as it is asked for; the window then closes once the frame is drawn.

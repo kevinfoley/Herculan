@@ -7,11 +7,9 @@ using Herculan.Engine.Content;
 namespace Herculan.Es1.Panels;
 
 /// <summary>
-/// What <c>Widget_LoadStylesAndFonts</c> (<c>ES1DBSIM 00045e10</c>) loads at the mission start, <c>Sim_StartMission</c>'s
-/// step 4 (docs/es1/formats/styles-dat.md#the-loads): the style table <c>dat\styles</c>, the seven <c>dfn\</c> fonts
-/// <c>WidgetFont_Title</c> to <c>WidgetFont_Red6x8</c> (<c>000bd542</c>–<c>000bd55a</c>) and <c>dba\corners</c>,
-/// <c>WidgetCorners</c> (<c>000bd53e</c>). A missing file leaves its member null, and what would draw with it draws
-/// nothing.
+/// The style table, fonts and corner pictures <c>Widget_LoadStylesAndFonts</c> (<c>ES1DBSIM 00045e10</c>) loads at the
+/// mission start (docs/es1/formats/styles-dat.md#the-loads). A missing file leaves its member null, and what would draw
+/// with it draws nothing.
 /// </summary>
 public sealed class Es1WidgetResources {
 	/// <summary>The style table <c>00094ccc</c>.</summary>
@@ -38,16 +36,18 @@ public sealed class Es1WidgetResources {
 	/// <summary><c>WidgetFont_Red6x8</c> (<c>000bd55a</c>), <c>dfn\red6x8</c>.</summary>
 	public HudFont? Red6x8 { get; init; }
 
-	/// <summary><c>WidgetCorners</c>, the frames of <c>dba\corners</c>.</summary>
+	/// <summary><c>WidgetCorners</c> (<c>000bd53e</c>), the frames of <c>dba\corners</c>.</summary>
 	public IReadOnlyList<DynamixBitmap>? Corners { get; init; }
 
 	/// <summary>A style record by index; none when the table or the record is missing.</summary>
 	/// <param name="index">The record's index.</param>
+	/// <returns>The record.</returns>
 	public Es1WidgetStyle? Style(int index) =>
 		Styles?.Styles is { } styles && index >= 0 && index < styles.Length ? styles[index] : null;
 
 	/// <summary><c>Widget_LoadStylesAndFonts</c> from the content.</summary>
 	/// <param name="content">The game's content.</param>
+	/// <returns>The resources.</returns>
 	public static Es1WidgetResources Load(GameContent content) => new() {
 		Styles = content.Read("dat", "STYLES.DAT") is { } styles ? new Es1WidgetStylesTransformer().Parse(styles) : null,
 		Title = HudFont.Load(content, "TITLE", "dfn"),
@@ -60,7 +60,10 @@ public sealed class Es1WidgetResources {
 		Corners = LoadFrames(content, "CORNERS"),
 	};
 
-	/// <summary>The frames of <c>dba\&lt;name&gt;</c>; null when the file is missing or does not parse.</summary>
+	/// <summary>The frames of <c>dba\&lt;name&gt;</c>.</summary>
+	/// <param name="content">The game's content.</param>
+	/// <param name="name">The file's name without its extension.</param>
+	/// <returns>The frames, or null when the file is missing or does not parse.</returns>
 	internal static IReadOnlyList<DynamixBitmap>? LoadFrames(GameContent content, string name) =>
 		content.Read("dba", name + ".DBA") is { } bytes ? new DynamixBitmapArrayTransformer().Parse(bytes)?.Images : null;
 }

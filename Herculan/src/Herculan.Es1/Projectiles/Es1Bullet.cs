@@ -5,17 +5,16 @@ using Herculan.Es1.Sim;
 namespace Herculan.Es1.Projectiles;
 
 /// <summary>
-/// A gun round, <c>bullet.cpp</c>'s class (docs/es1/simulation/projectiles.md#gun-rounds--bulletcpp): <c>BulletVtable</c>
-/// (<c>ES1DBSIM 00090c56</c>), built by <c>Bullet_Construct</c> (<c>00007d08</c>) and fired by <c>Bullet_Fire</c>
-/// (<c>00008134</c>) and <c>Bullet_FirePowered</c> (<c>000081d4</c>); it flies straight at its weapon's speed for its
-/// lifetime in ticks. The expansion's (docs/es1/simulation/projectiles.md#the-expansions-gun-rounds) scatters at the fire,
-/// ages in time, homes on a target, falls off with age and, as subtype 9, bursts.
+/// A gun round (<c>BulletVtable</c>, <c>ES1DBSIM 00090c56</c>)
+/// (docs/es1/simulation/projectiles.md#gun-rounds--bulletcpp): it flies straight at its weapon's speed for its lifetime
+/// in ticks. The expansion's (docs/es1/simulation/projectiles.md#the-expansions-gun-rounds) scatters at the fire, ages
+/// in time, homes on a target, falls off with age and, as subtype 9, bursts.
 /// </summary>
 public sealed class Es1Bullet : Es1Projectile {
 	/// <summary>The projectile record type a gun round looks up.</summary>
 	public const short RecordType = 2;
 
-	/// <summary>The kind word <c>+0x12</c> of a gun round's shot.</summary>
+	/// <summary>The kind of a gun round's shot.</summary>
 	public const short ShotKind = 5;
 
 	/// <summary>The expansion's subtype that homes from <see cref="FirePowered"/> and bursts.</summary>
@@ -65,8 +64,8 @@ public sealed class Es1Bullet : Es1Projectile {
 	public short FalloffRate { get; private set; }
 
 	/// <summary>
-	/// <c>Bullet_Construct</c>'s shape: the root <c>+0</c> of the type record of the subtype. A subtype past
-	/// the table, or a root past the shapes, where retail reads past them, builds none.
+	/// <c>Bullet_Construct</c>'s shape, by the subtype's type record. A subtype past the table, or a root past the
+	/// shapes, where retail reads past them, builds none.
 	/// </summary>
 	/// <param name="pool">The projectile pool.</param>
 	/// <param name="subtype">The projectile subtype.</param>
@@ -76,21 +75,22 @@ public sealed class Es1Bullet : Es1Projectile {
 			? pool.BulletShapes[root]
 			: null;
 
-	/// <summary><c>Bullet_GetTypeRecord</c> (<c>00007b94</c>): the type record by the subtype byte; null past the table, an engine guard.</summary>
+	/// <summary>
+	/// <c>Bullet_GetTypeRecord</c> (<c>00007b94</c>): the type record by the subtype byte; null past the table, an
+	/// engine guard.
+	/// </summary>
+	/// <param name="pool">The projectile pool.</param>
 	private BulletType? TypeRecord(Es1ProjectilePool pool) => Subtype < pool.BulletTypes.Count ? pool.BulletTypes[Subtype] : null;
 
 	/// <summary>
-	/// <c>Bullet_Fire</c>(machine, angles, muzzle,
-	/// subtype) (docs/es1/simulation/projectiles.md#firing--bullet_fire-00008134): <c>Bullet_Construct</c>
-	/// from the pool; the position, the angles, the frame word 0, the owner, the power and the age 0, and the speed the
-	/// projectile record's <c>+0xa</c>; then the type record's sound <c>+8</c> + 10 at the muzzle
-	/// (<see cref="Sound.Es1Sound.PlayAt"/>). The expansion's (<c>ES1XDBSIM 0000967c</c>) first moves the pitch and then
-	/// the heading each by (<c>Math_RandomNext</c> &amp; (scatter × 2)) − scatter, the type record's
-	/// <see cref="BulletType.Scatter"/>, and stores no target, the falloff <see cref="FullFalloff"/> and, with the type
-	/// record's <see cref="BulletType.LifetimeRateFlag"/> set, the falloff's rate <see cref="FullFalloff"/> / the lifetime.
-	/// Answers the round, or null with the pool full, where retail writes its fields through the null pointer; with no
-	/// round no draw is made and no sound plays, and with no type record no sound plays and the scatter is 0, engine
-	/// guards, as is a falloff's rate left 0 for a lifetime of 0, which retail's divide would fault on.
+	/// <c>Bullet_Fire</c> (<c>00008134</c>) (docs/es1/simulation/projectiles.md#firing--bullet_fire-00008134): builds a
+	/// round at the muzzle, flying at its projectile record's speed, and plays its sound. The expansion's (<c>ES1XDBSIM
+	/// 0000967c</c>) also scatters the angles and arms the falloff
+	/// (docs/es1/simulation/projectiles.md#the-expansions-gun-rounds).
+	///
+	/// <para>Answers the round, or null with the pool full, where retail writes through the null pointer; no random
+	/// draw is made and no sound plays then. With no type record the scatter is 0 and no sound plays, and a lifetime of
+	/// 0, which retail's divide would fault on, leaves the falloff's rate 0: engine guards.</para>
 	/// </summary>
 	/// <param name="globals">The simulation's globals.</param>
 	/// <param name="machine">The firing machine.</param>
@@ -136,9 +136,8 @@ public sealed class Es1Bullet : Es1Projectile {
 	}
 
 	/// <summary>
-	/// <c>Bullet_FirePowered</c>(power, machine, angles,
-	/// muzzle, subtype): <see cref="Fire"/> with the power stored after it. The expansion's (<c>ES1XDBSIM 0000979c</c>)
-	/// also gives <see cref="BurstSubtype"/> the machine's target (<see cref="IEs1SimObject.Target"/>).
+	/// <c>Bullet_FirePowered</c> (<c>000081d4</c>): <see cref="Fire"/> with a power. The expansion's (<c>ES1XDBSIM
+	/// 0000979c</c>) also gives <see cref="BurstSubtype"/> the machine's target.
 	/// </summary>
 	/// <param name="globals">The simulation's globals.</param>
 	/// <param name="power">The shot's power.</param>
@@ -160,9 +159,8 @@ public sealed class Es1Bullet : Es1Projectile {
 	}
 
 	/// <summary>
-	/// <c>Bullet_Construct</c>(0, subtype) (docs/es1/formats/bullets-skimmer-dat.md#the-load): an element
-	/// of the pool, none when it is full; the shape, the subtype byte, the record <c>Proj_LookupRecord</c>(
-	/// subtype, 2) and the frame countdown at the type record's interval <c>+6</c>.
+	/// <c>Bullet_Construct</c> (<c>00007d08</c>) (docs/es1/formats/bullets-skimmer-dat.md#the-load): a round from the
+	/// pool, or none when it is full.
 	/// </summary>
 	/// <param name="pool">The projectile pool.</param>
 	/// <param name="subtype">The projectile subtype.</param>
@@ -177,18 +175,15 @@ public sealed class Es1Bullet : Es1Projectile {
 	}
 
 	/// <summary>
-	/// <c>Bullet_TickUpdate</c> (<c>00007f84</c>) (docs/es1/simulation/projectiles.md#flight--bullet_tickupdate-00007f84):
-	/// the first cell frame's step every interval <c>+6</c>; the age, ending past the lifetime <c>+2</c>, or in time under a
-	/// pin of the weapon range setting and in the expansion's build (<see cref="Es1WeaponRange.Step"/>); then the sweep
-	/// over the step <c>Math_IntegrateRateOverTick</c>(speed), slack <c>+4</c>, of the record's armor and shield, each
-	/// <c>Math_Q10Multiply</c>'d by the power when it is not 0, its splash factor and effects, with
-	/// <see cref="ShotKind"/>. The expansion's (<c>ES1XDBSIM 00009360</c>,
-	/// docs/es1/simulation/projectiles.md#the-expansions-gun-rounds) steers toward a target after the age
-	/// (<see cref="HomingSteer"/>); under <see cref="Es1SimGlobals.GunRoundFalloff"/>, for a type record with its
-	/// <see cref="BulletType.LifetimeRateFlag"/> set, ends the round when the falloff is below 1 and otherwise scales both
-	/// figures by it and takes <c>Math_IntegrateRateOverTick</c>(its rate) off it; and bursts <see cref="BurstSubtype"/>
-	/// (<see cref="BurstTick"/>).
+	/// <c>Bullet_TickUpdate</c> (<c>00007f84</c>)
+	/// (docs/es1/simulation/projectiles.md#flight--bullet_tickupdate-00007f84): steps the cell frame and the age
+	/// (<see cref="Es1WeaponRange.Step"/>), then sweeps the round over its step.
+	///
+	/// <para>The expansion's (<c>ES1XDBSIM 00009360</c>, docs/es1/simulation/projectiles.md#the-expansions-gun-rounds)
+	/// also homes on a target, takes the falloff off the damage under <see cref="Es1SimGlobals.GunRoundFalloff"/> and
+	/// bursts <see cref="BurstSubtype"/>.</para>
 	/// </summary>
+	/// <param name="tick">The tick.</param>
 	public override short Tick(Es1ProjectileTick tick) {
 		var globals = tick.Globals;
 		var clock = globals.Clock;
@@ -242,14 +237,9 @@ public sealed class Es1Bullet : Es1Projectile {
 
 	/// <summary>
 	/// The expansion's subtype-9 arm of <c>Bullet_TickUpdate</c> (<c>ES1XDBSIM 00009360</c>)
-	/// (docs/es1/simulation/projectiles.md#the-expansions-gun-rounds): with a target, a heading error past
-	/// <see cref="BurstHeadingError"/>, made absolute with <c>-0x8000</c> as <c>0x7fff</c>, within <see cref="BurstRange"/>
-	/// of it (<c>Math_DistanceBetweenPoints</c>) bursts the round; the figures go to
-	/// <see cref="Es1SimGlobals.DirectFireStash"/> and the shot is swept with no armor, shield or splash; the armor,
-	/// through <see cref="Es1MechDamage.ScaleByDifficulty"/> for an owner on side 0, is the blast's damage. A burst, or a
-	/// strike the sweep reports, runs <see cref="Es1MechDamage.ExplosiveBlastSweepExpansion"/>(owner, damage,
-	/// <see cref="BurstRadius"/>, the round's position) and ends the round; otherwise it moves to the step's end. Retail
-	/// reads the owner's group unchecked; an owner with none is not scaled here.
+	/// (docs/es1/simulation/projectiles.md#the-expansions-gun-rounds): the round bursts on a strike, or near a target
+	/// it has turned away from, as a blast that carries the shot's armor. Retail reads the owner's group unchecked; an
+	/// owner with none is not scaled here.
 	/// </summary>
 	/// <param name="globals">The simulation's globals.</param>
 	/// <param name="step">The step.</param>
@@ -289,10 +279,8 @@ public sealed class Es1Bullet : Es1Projectile {
 
 	/// <summary>
 	/// The expansion's <c>Bullet_HomingSteer</c> (<c>ES1XDBSIM 0000924c</c>)
-	/// (docs/es1/simulation/projectiles.md#the-expansions-gun-rounds): the aim point is the translation of the node the
-	/// target's slot <c>+0x28</c> gives carried by the target's frame, or with none the target's position; the pitch and
-	/// heading errors of the bearing to it (<c>Math_EulerToward</c>), each held to ±<see cref="HomingTurnRate"/>, are added
-	/// to their angles over the tick, and the frame word cleared.
+	/// (docs/es1/simulation/projectiles.md#the-expansions-gun-rounds): turns the round toward the target's aim point,
+	/// at most <see cref="HomingTurnRate"/>.
 	/// </summary>
 	/// <param name="target">The target.</param>
 	/// <param name="clock">The simulation clock.</param>

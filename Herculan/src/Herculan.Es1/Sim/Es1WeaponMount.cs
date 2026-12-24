@@ -103,7 +103,7 @@ public sealed class Es1WeaponMount {
 	private short _cellTimer;
 
 	/// <summary>
-	/// <c>WeaponMount_CtorBase</c> (<c>0000a530</c>) and the class constructor <paramref name="kind"/> names.
+	/// <c>WeaponMount_CtorBase</c> (<c>0000a530</c>) and the class constructor <paramref name="kind"/> selects.
 	/// </summary>
 	/// <param name="kind">The class.</param>
 	/// <param name="weaponId">The weapon id, the template's index.</param>
@@ -123,14 +123,14 @@ public sealed class Es1WeaponMount {
 		Template = template;
 		Projectile = projectile;
 		Model = model;
-		// +0x14, the model's private cell frames (ShapeInstance_CtorCellFrames), one per sequence, each at 0.
+		// +0x14, the model's private cell frames, one per sequence.
 		CellFrames = new short[(model as TSShape)?.SequenceList?.Length ?? 0];
 
-		// +0x5b and +0x5f: a thread on the machine for each of the hardpoint's two convergence nodes that is not negative.
+		// A thread on the machine for each of the hardpoint's convergence nodes.
 		PitchThread = hardpoint.ConvergencePitchNode >= 0 ? addThread(hardpoint.ConvergencePitchNode) : null;
 		YawThread = hardpoint.ConvergenceYawNode >= 0 ? addThread(hardpoint.ConvergenceYawNode) : null;
 
-		// Step 4: the model moved to the mount point, once, in this mount's own copy.
+		// The model is moved to the mount point once, in this mount's own copy.
 		if (model != null) {
 			var offset = MountPointOffset;
 			TranslatePointLists(model, (short)offset.X, (short)offset.Y, (short)offset.Z);
@@ -231,19 +231,13 @@ public sealed class Es1WeaponMount {
 	public const int ThrownGunRootTail = 0x26 - 0x22;
 
 	/// <summary>
-	/// <c>WeaponMount_Destroy</c> (<c>0000b968</c>)(mount, <paramref name="throwGun"/>, <paramref name="machine"/>)
-	/// (docs/es1/simulation/weapon-mount-classes.md#losing-a-mount): for a mount not yet destroyed, the model cleared,
-	/// so the hardpoint draws nothing, and <see cref="Destroyed"/> set; the mount point, <see cref="MountPointOffset"/>
-	/// through the hardpoint bone's posed node and the machine's frame. When the gun is thrown, on a visible hardpoint
-	/// the gun is thrown (docs/es1/simulation/destruction-effects.md#where-pieces-are-thrown): a debris piece at the
-	/// mount point on root <see cref="ThrownGunRootTail"/> of <see cref="Effects.Es1DebrisPool.GunShapes"/>, given
-	/// <see cref="Es1SimGlobals.MountDetailBias"/>, launched (<see cref="Effects.Es1Debris.Launch"/>) with the third
-	/// angle of <c>Math_EulerToward</c> from the machine's aim node (slot <c>+0x28</c>'s translation through its frame)
-	/// to the mount point as its heading and the hardpoint's <see cref="GunLayout.HardpointEntry.DebrisPitch"/> as its
-	/// pitch, then turned to the angles of the node and frame's rotation. With the debris pool full the base game
-	/// writes through the null piece, an engine guard here, and the expansion's (<c>ES1XDBSIM 0000d11c</c>) throws no
-	/// gun, as here. A bone or aim node the shape lacks, which retail reads through a null, is the identity here, as is
-	/// a root past the shapes a piece with no shape.
+	/// <c>WeaponMount_Destroy</c> (<c>0000b968</c>) (docs/es1/simulation/weapon-mount-classes.md#losing-a-mount): once,
+	/// clears the model, so the hardpoint draws nothing, marks the mount destroyed and, when asked, throws a visible gun
+	/// as a debris piece (docs/es1/simulation/destruction-effects.md#where-pieces-are-thrown).
+	///
+	/// <para>Engine guards: a full debris pool throws nothing, as the expansion's (<c>ES1XDBSIM 0000d11c</c>) does where
+	/// the base game writes through the null piece; a bone or aim node the shape lacks is the identity; a root past the
+	/// gun shapes is a piece with no shape.</para>
 	/// </summary>
 	/// <param name="throwGun">Whether the gun is thrown.</param>
 	/// <param name="machine">The machine that carries the mount.</param>
@@ -333,12 +327,10 @@ public sealed class Es1WeaponMount {
 	public bool MatchesGauge(Es1WeaponGauge gauge) => Kind != Es1MountKind.Ecm && ReferenceEquals(gauge, Gauge);
 
 	/// <summary>
-	/// Slot <c>+0x64</c>, the ammunition subtype (docs/es1/simulation/weapon-mount-classes.md#the-slots): an ammunition
-	/// or grenade mount's <c>WeaponMount_GetAmmoType</c> (<c>0000ac70</c>), for a rocket record (its type 0) the
-	/// record's subtype with the rounds <see cref="ChargeTarget"/> as the round count; any other mount's, and an
-	/// ammunition mount's without a rocket record, <c>WeaponMount_GetEnergyAmmoType</c> (<c>0000ac54</c>),
-	/// <see cref="NotALauncher"/> with 0. A mount with no record, where retail reads one through its pointer, takes the
-	/// second, an engine guard.
+	/// Slot <c>+0x64</c>, the ammunition subtype (docs/es1/simulation/weapon-mount-classes.md#the-slots),
+	/// <c>WeaponMount_GetAmmoType</c> (<c>0000ac70</c>) and <c>WeaponMount_GetEnergyAmmoType</c> (<c>0000ac54</c>): a
+	/// launcher's rocket subtype and rounds; <see cref="NotALauncher"/> with 0 for any other mount, and, an engine guard,
+	/// for one with no record.
 	/// </summary>
 	/// <param name="rounds">The rounds.</param>
 	public short AmmunitionSubtype(out short rounds) {
@@ -352,10 +344,8 @@ public sealed class Es1WeaponMount {
 	}
 
 	/// <summary>
-	/// Slot <c>+0x60</c>, spent (docs/es1/simulation/weapon-mount-classes.md#the-slots): an energy or ELF mount's
-	/// <c>WeaponMount_EnergyIsSpent</c> (<c>0000b300</c>), destroyed; an ammunition or grenade mount's
-	/// <c>WeaponMount_AmmoIsSpent</c> (<c>0000b314</c>), destroyed or no rounds <see cref="ChargeTarget"/> left; the ECM's
-	/// <c>WeaponMount_IsSpent_Always</c> (<c>0000c7b3</c>).
+	/// Slot <c>+0x60</c>, spent (docs/es1/simulation/weapon-mount-classes.md#the-slots): destroyed, or for an ammunition
+	/// or grenade mount out of rounds; the ECM always.
 	/// </summary>
 	public bool IsSpent => Kind switch {
 		Es1MountKind.Energy or Es1MountKind.Elf => Destroyed,
@@ -421,13 +411,9 @@ public sealed class Es1WeaponMount {
 	public bool RangeAllows(int range) => Template.MinimumRange < range && range < Template.Range;
 
 	/// <summary>
-	/// Slot <c>+0x30</c>, ready (docs/es1/simulation/weapon-mount-classes.md#the-slots): an energy mount's
-	/// <c>WeaponMount_EnergyCanFire</c> (<c>0000b278</c>), not destroyed, the refire countdown at 0 and the capacitor at
-	/// least max(the template's low threshold, the charge target) when the low threshold is below the cost, or the cost
-	/// otherwise; the ELF's <c>ElfMount_CanFire</c> (<c>0000b384</c>), not destroyed and the capacitor at least max(the low
-	/// threshold, the charge target), or at least the cost while it fired on the last pool turn; an ammunition or grenade
-	/// mount's <c>WeaponMount_AmmoCanFire</c> (<c>0000b340</c>), not destroyed, the countdown at 0 and rounds left; the
-	/// ECM's <c>EcmMount_CanFireNever</c> (<c>0000b270</c>).
+	/// Slot <c>+0x30</c>, ready (docs/es1/simulation/weapon-mount-classes.md#the-slots): ES2's readiness tests
+	/// (docs/retail/simulation/weapon-mounts.md#energy), <c>WeaponMount_EnergyCanFire</c> (<c>0000b278</c>),
+	/// <c>ElfMount_CanFire</c> (<c>0000b384</c>) and <c>WeaponMount_AmmoCanFire</c> (<c>0000b340</c>); the ECM never.
 	/// </summary>
 	public bool CanFire() {
 		short low = Template.EnergyThresholdLow, cost = Template.ShotCost, charge = (short)Capacitor;
@@ -451,6 +437,7 @@ public sealed class Es1WeaponMount {
 	/// the ELF's <c>ElfMount_TriggerHeld</c> (<c>0000acb4</c>) and the grenade launcher's <c>GrenadeMount_TriggerHeld</c>
 	/// (<c>0000ad54</c>), below; the ECM's <c>EcmMount_TriggerHeldNever</c> (<c>0000acab</c>).
 	/// </summary>
+	/// <param name="input">The frame's input block.</param>
 	/// <param name="latches">The press-once latches the grenade launcher's throw latches the trigger on; with none it latches nothing.</param>
 	public bool TriggerHeld(Es1PlayerInputBlock input, Es1ButtonLatches? latches) {
 		byte trigger = input.Buttons[0];
@@ -463,11 +450,10 @@ public sealed class Es1WeaponMount {
 	}
 
 	/// <summary>
-	/// <c>ElfMount_TriggerHeld</c>, the spin-up: before the latch, a press starts it with the cell timer at 0 and a release
-	/// stops it, the first cell frame back at 0, and neither fires; once latched, the trigger byte, a release rewinding the
-	/// first cell frame and dropping the latch. The expansion's (<c>ES1XDBSIM 0000c334</c>) first sets the spin-up and the
-	/// latch for <see cref="Elf2Weapon"/>, so <c>ELF2</c> fires from the press. Retail writes the cell frame through the
-	/// model's frames without testing for a model; a mount with none writes nothing, an engine guard.
+	/// <c>ElfMount_TriggerHeld</c> (docs/es1/simulation/weapon-mount-classes.md#triggers), the spin-up: a press starts it,
+	/// a release before it latches cancels it, and once latched the trigger fires until released. The expansion's
+	/// (<c>ES1XDBSIM 0000c334</c>) latches <see cref="Elf2Weapon"/> from the press. Retail writes the model's cell frame
+	/// without testing for a model; a mount with none writes nothing, an engine guard.
 	/// </summary>
 	private bool ElfTriggerHeld(byte trigger) {
 		if (Expansion && WeaponId == Elf2Weapon) {
@@ -498,10 +484,8 @@ public sealed class Es1WeaponMount {
 	}
 
 	/// <summary>
-	/// <c>GrenadeMount_TriggerHeld</c>, the hold-to-throw: a press starts the throw at <see cref="ThrowStart"/> and does not
-	/// fire; held, the distance grows <see cref="ThrowGrowth"/> a call and does not fire until it passes
-	/// <see cref="ThrowLimit"/>; a release, or passing the limit, fires, and still held latches the trigger,
-	/// <c>Input_LatchButton</c> (<c>0004d8c8</c>)(1, 1), so the next read takes it released.
+	/// <c>GrenadeMount_TriggerHeld</c> (docs/es1/simulation/weapon-mount-classes.md#triggers), the hold-to-throw: the
+	/// throw distance grows while held, and a release, or passing <see cref="ThrowLimit"/>, fires.
 	/// </summary>
 	private bool GrenadeTriggerHeld(byte trigger, Es1ButtonLatches? latches) {
 		if (!Charging) {
@@ -560,15 +544,10 @@ public sealed class Es1WeaponMount {
 	private bool VisibleHardpoint => (sbyte)Hardpoint.MountingCode < Es1MechType.InvisibleMounting;
 
 	/// <summary>
-	/// <c>WeaponMount_FireDispatch_GunBeam</c> (<c>0000b024</c>), the energy mount's: the muzzle flash on a visible
-	/// hardpoint; for a beam record (type 4), the shot transform's translation moved to the muzzle and
-	/// <see cref="Es1BeamTracer.FireBurst"/> at min(cost, capacitor) over the template's range, the power taken off the
-	/// capacitor; otherwise, with the capacitor below the cost, <see cref="Es1Bullet.FirePowered"/> at the capacitor, two more
-	/// for <see cref="ThreeBarrels"/> barrels from the muzzle triple with its X at 0 and negated, and the capacitor emptied;
-	/// with it at or above the cost, the cost taken off and <see cref="Es1Bullet.Fire"/>. The expansion's
-	/// (<c>ES1XDBSIM 0000c748</c>) keeps the capacitor after an <see cref="BurstProjectileIndex"/> charge-up shot that
-	/// <see cref="Bursting"/> did not follow, sets <see cref="Bursting"/> and the refire countdown to a quarter of the delay,
-	/// and clears <see cref="Bursting"/> with the capacitor otherwise.
+	/// <c>WeaponMount_FireDispatch_GunBeam</c> (<c>0000b024</c>) (docs/es1/simulation/weapon-mount-classes.md#firing), the
+	/// energy mount's: a beam, a charge-up shot that empties a capacitor below the shot's cost, or a fixed-cost shot. The
+	/// expansion's (<c>ES1XDBSIM 0000c748</c>, docs/es1/simulation/weapon-mount-classes.md#the-expansions-mounts) keeps
+	/// the capacitor after an <c>EMP2</c> charge-up shot for a second volley.
 	/// </summary>
 	private void FireGunBeam(Es1Mech machine, Es1SimGlobals globals) {
 		var shot = PrepareShot(machine);
@@ -619,9 +598,8 @@ public sealed class Es1WeaponMount {
 	}
 
 	/// <summary>
-	/// <c>ElfMount_FireDispatch</c> (<c>0000b218</c>): the cost taken off the capacitor however little it holds, the shot
-	/// transform's translation moved to the muzzle, and <see cref="Es1BeamTracer.FireBurst"/> at <see cref="FullCharge"/>
-	/// over the template's range. It raises no muzzle flash: the spin-up drives the model's cells.
+	/// <c>ElfMount_FireDispatch</c> (<c>0000b218</c>) (docs/es1/simulation/weapon-mount-classes.md#firing): a beam at
+	/// <see cref="FullCharge"/>, the cost taken off however little the capacitor holds, and no muzzle flash.
 	/// </summary>
 	private void FireElf(Es1Mech machine, Es1SimGlobals globals) {
 		var shot = PrepareShot(machine);
@@ -634,11 +612,10 @@ public sealed class Es1WeaponMount {
 	}
 
 	/// <summary>
-	/// <c>WeaponMount_FireDispatch_Missile</c> (<c>0000af40</c>), the ammunition mount's: unless the shot is free, the cost
-	/// taken off the rounds, which at 0 or below are cleared with <see cref="Selectable"/>; for a rocket record (type 0)
-	/// <see cref="Es1Rocket.Fire"/> at speed 0; otherwise <see cref="Es1Bullet.Fire"/> and the muzzle flash on a visible
-	/// hardpoint. The expansion's (<c>ES1XDBSIM 0000c638</c>) gives the player's rocket the watched flyer's speed while the
-	/// player steers one, which this engine does not port yet.
+	/// <c>WeaponMount_FireDispatch_Missile</c> (<c>0000af40</c>) (docs/es1/simulation/weapon-mount-classes.md#firing), the
+	/// ammunition mount's: spends the rounds unless the shot is free, then fires a rocket or a bullet. The expansion's
+	/// (<c>ES1XDBSIM 0000c638</c>) gives the player's rocket the watched flyer's speed while the player steers one, which
+	/// this engine does not port yet.
 	/// </summary>
 	private void FireMissile(bool freeShot, Es1Mech machine, Es1SimGlobals globals) {
 		var shot = PrepareShot(machine);
@@ -676,16 +653,12 @@ public sealed class Es1WeaponMount {
 
 	/// <summary>
 	/// <c>WeaponMount_PrepareShot</c> (<c>0000add4</c>), the base fire slot and every dispatch's prologue
-	/// (docs/es1/simulation/weapon-mount-classes.md#firing): the node of the hardpoint's bone (<c>.GL +0</c>) in the
-	/// machine's shape; when either convergence thread is missing, the rotation of (<see cref="Convergence"/>'s pitch with
-	/// no pitch thread, 0, its yaw with no yaw thread) composed with it, the node's translation kept (<c>000647f4</c>, the
-	/// rotations' product); that composed with the machine's frame is the shot transform; the template's muzzle triple
-	/// plus <see cref="MountPointOffset"/>, as 16-bit sums, through it is the muzzle, and its rotation's angles are the
-	/// firing angles. The refire countdown takes the template's refire delay and byte 0 of both flag blocks is set.
-	/// Retail uses a null frame for a bone the shape lacks, which no retail chassis has; here the node is the identity,
-	/// an engine guard. The expansion's (<c>ES1XDBSIM 0000c474</c>) fires the player's shots from the watched flyer while
-	/// the player steers one, which this engine does not port yet
-	/// (docs/es1/simulation/weapon-mount-classes.md#the-expansions-mounts).
+	/// (docs/es1/simulation/weapon-mount-classes.md#firing): works out the shot transform, muzzle point and firing angles
+	/// from the hardpoint's bone and convergence, and starts the refire countdown.
+	///
+	/// <para>A bone the shape lacks, which no retail chassis has, is the identity here, an engine guard. The expansion's
+	/// (<c>ES1XDBSIM 0000c474</c>, docs/es1/simulation/weapon-mount-classes.md#the-expansions-mounts) fires the player's
+	/// shots from the watched flyer while the player steers one, which this engine does not port yet.</para>
 	/// </summary>
 	public Es1MountShot PrepareShot(Es1Mech machine) {
 		var node = machine.PartNodeTransform(Hardpoint.BoneId) ?? Transform3.Identity;
@@ -719,11 +692,9 @@ public sealed class Es1WeaponMount {
 	};
 
 	/// <summary>
-	/// <c>WeaponMount_RefireTick</c> (<c>0000b408</c>): unless destroyed, each byte of the <c>+0x33</c> block ANDed with
-	/// its twin in <c>+0x3b</c> (<c>WeaponMount_AndFlagBlocks</c>, <c>0000b4a8</c>) and the twins cleared; the refire
-	/// countdown counted down; a playing muzzle flash stepped one cell, stopping when it wraps to 0. Answers the budget.
-	/// Retail divides by the model's first sequence's frame count without testing for a model; with none, or a count of 0,
-	/// the flash stands, an engine guard.
+	/// <c>WeaponMount_RefireTick</c> (<c>0000b408</c>) (docs/es1/simulation/weapon-mount-classes.md#charging): ages the
+	/// fired and hand-off flags, the refire countdown and the muzzle flash. Answers the budget. With no model, or a first
+	/// sequence of no frames, which retail divides by unchecked, the flash stands, an engine guard.
 	/// </summary>
 	private short RefireTick(short budget, Es1SimClock clock) {
 		if (Destroyed) {
@@ -746,12 +717,9 @@ public sealed class Es1WeaponMount {
 	}
 
 	/// <summary>
-	/// <c>WeaponMount_ChargeCapacitor</c> (<c>0000b4d4</c>): unless destroyed, <see cref="RefireTick"/>; the deficit is the
-	/// charge target, or 0 once a mount served before it was mid-charge, less the capacitor; a deficit of 0 or less clears
-	/// <see cref="MidCharge"/> and gives back up to <see cref="GiveBack"/>; otherwise it draws min(<see cref="ChargeRate"/>,
-	/// or <see cref="MidChargeRate"/> while mid-charge, the budget, the deficit). The draw goes into the capacitor and
-	/// comes off the budget. The expansion's (<c>ES1XDBSIM 0000cc68</c>) doubles <see cref="PlasWeapon"/>'s deficit and
-	/// takes half its draw back off the capacitor, so <c>PLAS</c> pays the budget twice what it stores. Under the
+	/// <c>WeaponMount_ChargeCapacitor</c> (<c>0000b4d4</c>) (docs/es1/simulation/weapon-mount-classes.md#charging):
+	/// <see cref="RefireTick"/>, then draws toward the charge target from the budget, or toward 0 behind a mid-charge
+	/// mount. The expansion's (<c>ES1XDBSIM 0000cc68</c>) charges <c>PLAS</c> at half efficiency. Under the
 	/// "Framerate-independent gameplay" setting the two rates and the give-back are scaled by the tick
 	/// (<see cref="Es1GameplayRate.Step"/>).
 	/// </summary>
@@ -784,10 +752,9 @@ public sealed class Es1WeaponMount {
 	}
 
 	/// <summary>
-	/// <c>ElfMount_SpinUpAndChargeTick</c> (<c>0000b748</c>): unless destroyed, while spinning up the cell timer counted
-	/// down, and at 0 either, on the model's last cell of its first sequence, the spin-up latched and stopped, or the first
-	/// cell frame stepped and the timer zeroed; then <see cref="ChargeCapacitor"/>. Retail reads the model without testing
-	/// for one; with none, or no sequence, the spin-up latches at once, as ES2's does, an engine guard.
+	/// <c>ElfMount_SpinUpAndChargeTick</c> (<c>0000b748</c>) (docs/es1/simulation/weapon-mount-classes.md#charging): steps
+	/// the spin-up's flipbook, latching at its last cell, then <see cref="ChargeCapacitor"/>. With no model or sequence,
+	/// which retail does not test for, the spin-up latches at once, as ES2's does, an engine guard.
 	/// </summary>
 	private short SpinUpAndChargeTick(bool midChargeSeen, short budget, Es1SimClock clock) {
 		if (Destroyed) {
@@ -819,12 +786,9 @@ public sealed class Es1WeaponMount {
 	}
 
 	/// <summary>
-	/// Slot <c>+0x68</c>, the gauge factory, kept at <c>+0x77</c> (docs/es1/simulation/weapon-mount-classes.md#gauges):
-	/// an energy or ELF mount's <c>WeaponMount_CreateEnergyGauge</c> (<c>0000a97c</c>), the row through
-	/// <see cref="Es1Cockpit.CreateEnergyWeaponGauge"/> and one set-state with the raw charge target as the power; an
-	/// ammunition or grenade mount's <c>WeaponMount_CreateAmmoGauge</c> (<c>0000ab20</c>); the ECM's
-	/// <c>EcmMount_CreateGauge</c> (<c>0000abec</c>), through <see cref="Es1Cockpit.CreatePodGauge"/>. The name is
-	/// <see cref="DisplayName"/> and the row the hardpoint's signed byte <c>+7</c>.
+	/// Slot <c>+0x68</c>, the gauge factory (docs/es1/simulation/weapon-mount-classes.md#gauges):
+	/// <c>WeaponMount_CreateEnergyGauge</c> (<c>0000a97c</c>), <c>WeaponMount_CreateAmmoGauge</c> (<c>0000ab20</c>) or
+	/// <c>EcmMount_CreateGauge</c> (<c>0000abec</c>), the row kept in <see cref="Gauge"/>.
 	/// </summary>
 	public void CreateGauge(Es1Cockpit cockpit) {
 		short row = (sbyte)Hardpoint.FireChainNumber;
@@ -870,10 +834,8 @@ public sealed class Es1WeaponMount {
 	}
 
 	/// <summary>
-	/// <c>WeaponMount_PushEnergyGaugeState</c> (<c>0000b5b8</c>): a copy of the gauge's block; with
-	/// <see cref="PowerHandOff"/> clear the block's power comes back as the charge target, power × 1200 ≫ 10, and with it
-	/// set the charge target goes out as the power, (target ≪ 10) / 1200; the value (capacitor ≪ 10) / 1200; the
-	/// destroyed and mid-charge bytes and the three flags; then the gauge's set-state.
+	/// <c>WeaponMount_PushEnergyGaugeState</c> (<c>0000b5b8</c>) (docs/es1/simulation/weapon-mount-classes.md#gauges):
+	/// exchanges the charge target with the charge bar and pushes the capacitor and flags to the row.
 	/// </summary>
 	private void PushEnergyGaugeState(Es1EnergyWeaponGauge gauge, bool ready, bool inChain, bool armed) {
 		var block = gauge.GetState();
@@ -893,10 +855,8 @@ public sealed class Es1WeaponMount {
 	}
 
 	/// <summary>
-	/// <c>WeaponMount_PushAmmoGaugeState</c> (<c>0000b67c</c>): a copy of the gauge's block; the rounds in 256ths, while
-	/// above the rounds × 256, fall by <c>Math_IntegrateRateOverTick</c>(<see cref="RoundsRollRate"/>), and are raised to
-	/// the rounds × 256 when below it; the value the 256ths ≫ 8; the destroyed byte and the three flags; then the gauge's
-	/// set-state.
+	/// <c>WeaponMount_PushAmmoGaugeState</c> (<c>0000b67c</c>) (docs/es1/simulation/weapon-mount-classes.md#gauges): rolls
+	/// the row's count down to the rounds and pushes it and the flags.
 	/// </summary>
 	private void PushAmmoGaugeState(Es1AmmoWeaponGauge gauge, bool ready, bool inChain, bool armed, Es1SimClock clock) {
 		var block = gauge.GetState();
@@ -951,10 +911,9 @@ public sealed class Es1WeaponMount {
 	/// <summary>
 	/// <c>Shape_TranslatePointLists</c> (<c>0000a308</c>,
 	/// docs/es1/simulation/weapon-mount-classes.md#moving-the-model-to-its-mount-point--shape_translatepointlists-0000a308):
-	/// a part list, shape, cell-animation, detail or BSP part passes the offset to each child; a group or BSP group adds it,
-	/// as 16-bit sums, to each point a <c>TSPoly</c>-class poly uses, its centre and its corners; any other part is left.
-	/// The core's reader keeps no alias poly, so a point only an alias poly uses is not moved, as in retail. Indices past
-	/// the group's lists are skipped, where retail reads past them; no retail model holds one.
+	/// adds the offset to the points the model's polys use. The core's reader keeps no alias poly, so a point only an
+	/// alias poly uses is not moved, as in retail. Engine guard: indices past a group's lists, which no retail model
+	/// holds, are skipped.
 	/// </summary>
 	public static void TranslatePointLists(TSObject? part, short x, short y, short z) {
 		switch (part) {

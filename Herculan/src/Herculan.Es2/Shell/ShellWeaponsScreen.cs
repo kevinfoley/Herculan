@@ -171,7 +171,10 @@ public sealed class ShellWeaponsScreen {
 	/// Builds the screen and enters it with a bay selected, the bay the previous tab
 	/// left in <c>SelectedBaySlot</c> (<c>00482ae5</c>).
 	/// </summary>
+	/// <param name="hangar">The game's hangar, or null for none.</param>
 	/// <param name="bay">The selected bay.</param>
+	/// <param name="art">The weapons screen's art, or null.</param>
+	/// <param name="pictures">The bay pictures, or null.</param>
 	public ShellWeaponsScreen(ShellHangar? hangar = null, int bay = -1, ShellWeaponsArt? art = null,
 			ShellBayPictures? pictures = null) {
 		_hangar = hangar ?? ShellHangar.From(null);
@@ -489,6 +492,8 @@ public sealed class ShellWeaponsScreen {
 	/// Draws the whole screen into a surface, the squad panel included. The caller clears it first.
 	/// </summary>
 	/// <param name="surface">The surface to draw into.</param>
+	/// <param name="text">The shell's text painter.</param>
+	/// <param name="sprites">The screen's sprite art.</param>
 	/// <param name="lit">The widget a press has lit.</param>
 	public void Paint(ShellSurface surface, ShellText? text, HudSpriteSheet? sprites, ShellWidget? lit) {
 		var font = sprites?.Font(ShellArt.ScreenFont);
@@ -581,7 +586,12 @@ public sealed class ShellWeaponsScreen {
 	}
 
 	/// <summary>One button: its double-bordered box in a border colour and its caption in <c>0x29</c>.</summary>
+	/// <param name="surface">The surface painted on.</param>
+	/// <param name="font">The caption's font.</param>
+	/// <param name="button">The button.</param>
+	/// <param name="caption">The caption, or null for none.</param>
 	/// <param name="border">The box's border colour.</param>
+	/// <param name="lit">The widget drawn pressed, or null.</param>
 	private static void PaintButton(ShellSurface surface, HudFont? font, ShellWeaponsButton button, string? caption,
 			byte border, ShellWidget? lit) =>
 		ShellChrome.PaintButton(surface, ButtonRect(button), border, font, caption, ShellChrome.FontInkColor,

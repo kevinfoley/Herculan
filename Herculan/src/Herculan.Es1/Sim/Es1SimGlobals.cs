@@ -27,9 +27,9 @@ public sealed class Es1SimGlobals {
 	public bool DemoMode { get; set; }
 
 	/// <summary>
-	/// The battle set of the mission the command line names (<see cref="Shell.Es1SingleMission.BattleSetOf"/>), which
-	/// <see cref="BattleSet"/> gives in place of option 17; null without one. <b>This engine's own:</b> it is kept apart
-	/// from <see cref="Preferences"/> so that saving them never stores it as the picker's choice.
+	/// The battle set of the mission on the command line (<see cref="Shell.Es1SingleMission.BattleSetOf"/>), which
+	/// <see cref="BattleSet"/> gives in place of option 17; null without one. <b>This engine's own:</b> it is kept
+	/// apart from <see cref="Preferences"/> so that saving them never stores it as the picker's choice.
 	/// </summary>
 	public short? NamedMissionBattleSet { get; set; }
 
@@ -576,9 +576,8 @@ public interface IEs1SimObject : IEs1Placed {
 	/// <summary>
 	/// Slot <c>+0x74</c> of the expansion's tables, the blast its <c>Damage_ExplosiveBlastSweep</c> hands each object in
 	/// range (docs/es1/simulation/world.md#the-expansions-blasts). The default, <c>SimObject_ApplyExplosiveDamage</c>
-	/// (<c>ES1XDBSIM 0000f0e0</c>): <see cref="DamageWrite"/>(<paramref name="attacker"/>, (radius − (distance − body
-	/// radius)) × damage / radius, component 0), the distance <c>Math_DistanceBetweenPoints</c> from the position to the
-	/// point, the figure an <c>int16</c> as the write takes it.
+	/// (<c>ES1XDBSIM 0000f0e0</c>), writes the damage, falling off with distance, to component 0 through
+	/// <see cref="DamageWrite"/>.
 	/// </summary>
 	/// <param name="attacker">The object that set the blast off, or null.</param>
 	/// <param name="radius">The blast's radius.</param>

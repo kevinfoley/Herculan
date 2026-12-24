@@ -7,52 +7,42 @@ using Herculan.Es1.View;
 namespace Herculan.Es1.Shell.Menus;
 
 /// <summary>
-/// The name box, class <c>MTEditBox</c> (vtable <c>0007f590</c>, <c>0x90</c> bytes) over <c>0007f356</c>'s and
-/// <c>DUISliderControl</c>'s (<c>0007f2f8</c>) vtables (docs/es1/shell/career.md#the-name-box): a framed line of up to 12
-/// typed characters after a blinking caret, the <c>.DLG</c>'s kind-2 record, which holds the input (tracking 2).
+/// The name box, class <c>MTEditBox</c> (docs/es1/shell/career.md#the-name-box): a framed line of up to 12 typed
+/// characters after a blinking caret, the <c>.DLG</c>'s kind-2 record.
 /// </summary>
 public sealed class Es1MTEditBox : Es1DUIControl {
-	/// <summary>The text's bytes at <c>+0x46</c>, which the constructor zeroes and <c>Esc</c> clears.</summary>
+	/// <summary>The bytes of the text, which the constructor zeroes and <c>Esc</c> clears.</summary>
 	public const int TextLength = 13;
 
-	/// <summary>The cursor <see cref="TypeChar"/> stores below: up to 12 characters.</summary>
+	/// <summary>A character is stored only while the cursor is below this.</summary>
 	private const short MaxCursor = 12;
 
 	/// <summary>
-	/// The bytes from <c>+0x46</c> to the cursor word <c>+0x86</c>, which the box's indexes reach: its slots read and write
-	/// up to index <c>+0x8a</c>, which typing after a <c>Left</c> raises past the text. Past the 13 the constructor zeroes,
-	/// retail reads whatever <c>Mem_New</c> left; they are zero here, and an index past the 64 reads 0 and writes nothing,
-	/// engine guards.
+	/// The bytes the box's indexes reach (docs/es1/shell/career.md#past-the-end). Past <see cref="TextLength"/> retail reads
+	/// whatever the allocation left; they are zero here, and an index past them reads 0 and writes nothing, engine guards.
 	/// </summary>
 	private const int BufferLength = 0x86 - 0x46;
 
 	/// <summary>The caret's inset from the rect's left, top and bottom, and the text's from its left and bottom.</summary>
 	private const int Inset = 3;
 
-	/// <summary>The caret's color, <c>Raster_DrawLineColour</c>(<c>0x17</c>, line).</summary>
+	/// <summary>The caret's color.</summary>
 	private const byte CaretColor = 0x17;
 
-	/// <summary>The font slot of <c>000aace2</c>, the second <c>nm_green</c> handle of the 14 at <c>Shell_Fonts</c>.</summary>
+	/// <summary>The box's <c>Shell_Fonts</c> entry, the second <c>nm_green</c>.</summary>
 	private const int FontSlot = 7;
 
-	/// <summary>The <c>STYLES.DAT</c> record the box is framed with: <c>00082654</c> + <c>0xc0</c>, the table's fourth.</summary>
+	/// <summary>The <c>STYLES.DAT</c> record the box is framed with.</summary>
 	private const int FrameStyle = 3;
 
-	/// <summary>The cursor at which <see cref="PlaceCursor"/>'s third path stops moving the first character shown.</summary>
+	/// <summary>The cursor at which <see cref="Invalidate"/>'s third path stops moving the first character shown.</summary>
 	private const short PlaceCursorBound = 13;
 
 	private readonly Es1ShellData _data;
 	private readonly Es1MenuGlobals _globals;
 	private readonly byte[] _text = new byte[BufferLength];
 
-	/// <summary>
-	/// <c>MTEditBox_Ctor</c> (<c>0001f442</c>): <c>DUIControl_Ctor</c>(box, 0, id, rect), so <c>Tab</c> passes over it;
-	/// the slider's fields, which leave the press's <i>x</i> <c>+0x28</c> 0; unless <c>-X</c> and while
-	/// <see cref="Es1MenuGlobals.ScanKeysRegistered"/> is clear, <c>Shell_ScanKeySubscriber</c> registered for the ten
-	/// codes at <c>0007e7f4</c> and the byte set; tracking 2; the text zeroed; the frame record, the font and the
-	/// alignment 0; the caret at <i>x</i> left + 3 from top + 3 to bottom − 3; the cursor and the first character shown
-	/// 0, <c>+0x8a</c> 1; and <see cref="Es1DUIControl.Changed"/> cleared.
-	/// </summary>
+	/// <summary><c>MTEditBox_Ctor</c> (<c>0001f442</c>) (docs/es1/shell/career.md#the-name-box).</summary>
 	/// <param name="data">The shell's shared data.</param>
 	/// <param name="globals">The menus' globals.</param>
 	/// <param name="id">The box's id.</param>
@@ -78,34 +68,34 @@ public sealed class Es1MTEditBox : Es1DUIControl {
 		Changed = false;
 	}
 
-	/// <summary>The codes <c>Shell_ScanKeySubscriber</c> is registered for, the NUL-terminated bytes at <c>0007e7f4</c>.</summary>
+	/// <summary>The codes <c>Shell_ScanKeySubscriber</c> is registered for.</summary>
 	internal static readonly byte[] ScanKeyCodes =[0x39, 0x4b, 0x4d, 0x48, 0x50, 0x0e, 0x47, 0x4f, 0x01, 0x53];
 
-	/// <summary><c>+0x28</c>, <c>int16</c>: the <i>x</i> of the last press, and the caret's <i>x</i> once placed.</summary>
+	/// <summary><c>+0x28</c>: the <i>x</i> of the last press, and the caret's <i>x</i> once placed.</summary>
 	public short TrackX { get; private set; }
 
-	/// <summary><c>+0x2e</c> and <c>+0x36</c>, the caret line's <i>x</i>; its <i>y</i> run from top + 3 to bottom − 3.</summary>
+	/// <summary>The caret line's <i>x</i>.</summary>
 	public int CaretX { get; private set; }
 
-	/// <summary><c>+0x3e</c>, the font, <c>nm_green</c>.</summary>
+	/// <summary>The font, <c>nm_green</c>.</summary>
 	public HudFont? Font { get; }
 
-	/// <summary><c>+0x42</c>, the alignment the draw sets on the render context.</summary>
+	/// <summary>The alignment the draw sets on the render context.</summary>
 	public int Alignment { get; }
 
-	/// <summary><c>+0x86</c>, <c>int16</c>: the index the next character goes to.</summary>
+	/// <summary>The index the next character goes to.</summary>
 	public short Cursor { get; private set; }
 
-	/// <summary><c>+0x88</c>, <c>int16</c>: the first character shown.</summary>
+	/// <summary>The first character shown.</summary>
 	public short FirstShown { get; private set; }
 
-	/// <summary><c>+0x8a</c>, <c>int16</c>: the text's length + 1, as the slots keep it.</summary>
+	/// <summary>The text's length + 1 as the slots keep it, which is not always the length (docs/es1/shell/career.md#past-the-end).</summary>
 	public short End { get; private set; }
 
-	/// <summary><c>+0x8c</c>, the frame record.</summary>
+	/// <summary>The frame record.</summary>
 	public Es1WidgetStyle? Frame { get; }
 
-	/// <summary>A byte of <c>+0x46</c>; 0 outside the bytes kept, an engine guard.</summary>
+	/// <summary>A byte of the text; 0 outside the bytes kept, an engine guard.</summary>
 	/// <param name="index">The byte's offset in the text.</param>
 	private byte At(int index) => index >= 0 && index < _text.Length ? _text[index] : (byte)0;
 
@@ -115,13 +105,13 @@ public sealed class Es1MTEditBox : Es1DUIControl {
 		}
 	}
 
-	/// <summary><c>HudFont_GlyphWidth</c> (<c>00051f80</c>) in <see cref="Font"/>; a byte the font has no glyph for is 0 wide here, as the expansion's caret passes over a zero byte (<c>ES1XGO 0001f080</c>); the base game reads before its width table.</summary>
+	/// <summary>
+	/// The byte's width in <see cref="Font"/>. A byte the font has no glyph for is 0 wide here; the base game reads before
+	/// its width table.
+	/// </summary>
 	private int GlyphWidth(byte c) => Font?.Width((char)c) ?? 0;
 
-	/// <summary>
-	/// Slot <c>+4</c>, <c>MTEditBox_Dtor</c> (<c>0001f66f</c>): while <see cref="Es1MenuGlobals.ScanKeysRegistered"/> is
-	/// set, <c>Shell_ScanKeySubscriber</c> removed and the byte cleared; the base vtables stored back and the box freed.
-	/// </summary>
+	/// <summary>Slot <c>+4</c>, <c>MTEditBox_Dtor</c> (<c>0001f66f</c>).</summary>
 	public override void Dtor() {
 		if (_globals.ScanKeysRegistered) {
 			_globals.Keyboard?.RemoveSubscriber(_globals.ScanKeySubscriber);
@@ -130,11 +120,8 @@ public sealed class Es1MTEditBox : Es1DUIControl {
 	}
 
 	/// <summary>
-	/// Slot <c>+8</c>, <c>MTEditBox_Draw</c> (<c>0001f738</c>): the render context's alignment set to <see cref="Alignment"/>;
-	/// the frame drawn over the rect (<c>CornerFrame_Draw</c>); while pushed and <c>Shell_BlinkOn</c> is 1, the caret line
-	/// in <c>0x17</c>; each non-zero byte from <see cref="FirstShown"/> to <see cref="End"/>, that one included, drawn with
-	/// <c>HudFont_DrawGlyph</c> from <i>x</i> left + 3 at <i>y</i> bottom − 3, <i>x</i> advancing by its width; and
-	/// <see cref="Es1DUIControl.Changed"/> cleared.
+	/// Slot <c>+8</c>, <c>MTEditBox_Draw</c> (<c>0001f738</c>): the frame, the caret while pushed and blinking on, and the
+	/// non-zero bytes from <see cref="FirstShown"/> to <see cref="End"/>, that one included.
 	/// </summary>
 	public override void Draw(Es1ShellRenderContext context) {
 		context.Alignment = Alignment;
@@ -157,13 +144,9 @@ public sealed class Es1MTEditBox : Es1DUIControl {
 	}
 
 	/// <summary>
-	/// Slot <c>+0xc</c>, <c>MTEditBox_PlaceCursor</c> (<c>0001f85f</c>), by <see cref="TrackX"/>: left of left + 3, while
-	/// <see cref="FirstShown"/> is above 0, it and the cursor less 1 and the caret at left + 3, <i>changed</i>; up to
-	/// right − 3, for each index from <see cref="FirstShown"/> to <see cref="End"/>, a 0 byte 1 wide, the cursor put on the
-	/// one under <see cref="TrackX"/> with <see cref="UpdateCaret"/> and <i>changed</i>; right of it, while the caret's
-	/// <i>x</i> lies right of right − 3, <see cref="FirstShown"/> up 1 with <see cref="UpdateCaret"/> while the cursor is
-	/// below 13, then <i>changed</i>. With the cursor at 13 or more that loop never ends in retail; here it stops, an engine
-	/// guard.
+	/// Slot <c>+0xc</c>, <c>MTEditBox_PlaceCursor</c> (<c>0001f85f</c>): the cursor moved by <see cref="TrackX"/>
+	/// (docs/es1/shell/career.md#the-name-box). With the cursor at 13 or more retail's loop never ends; here it stops, an
+	/// engine guard.
 	/// </summary>
 	public override void Invalidate() {
 		if (TrackX < Rect.X0 + Inset) {
@@ -201,7 +184,7 @@ public sealed class Es1MTEditBox : Es1DUIControl {
 		Changed = true;
 	}
 
-	/// <summary>The caret's <i>x</i> <c>+0x2e</c> and <c>+0x36</c> and the word <c>+0x28</c> set.</summary>
+	/// <summary>The caret's <i>x</i> and <see cref="TrackX"/> set.</summary>
 	/// <param name="x">The caret's <i>x</i>.</param>
 	private void SetCaret(int x) {
 		CaretX = x;
@@ -209,8 +192,8 @@ public sealed class Es1MTEditBox : Es1DUIControl {
 	}
 
 	/// <summary>
-	/// <c>MTEditBox_UpdateCaret</c> (<c>0001f9a0</c>): the caret at left + 3 plus the widths of the bytes from
-	/// <see cref="FirstShown"/> up to the cursor, as an <c>int16</c>.
+	/// <c>MTEditBox_UpdateCaret</c> (<c>0001f9a0</c>): the caret after the bytes from <see cref="FirstShown"/> up to the
+	/// cursor.
 	/// </summary>
 	private void UpdateCaret() {
 		short x = (short)(Rect.X0 + Inset);
@@ -221,20 +204,20 @@ public sealed class Es1MTEditBox : Es1DUIControl {
 		SetCaret(x);
 	}
 
-	/// <summary>Slot <c>+0x30</c>, <c>MTEditBox_GetText</c> (<c>0001f647</c>): the text at <c>+0x46</c>, read up to its first 0 byte.</summary>
+	/// <summary>Slot <c>+0x30</c>, <c>MTEditBox_GetText</c> (<c>0001f647</c>): the text up to its first 0 byte.</summary>
 	public string GetText() {
 		int end = Array.IndexOf(_text, (byte)0);
 		return Encoding.Latin1.GetString(_text, 0, end < 0 ? _text.Length : end);
 	}
 
-	/// <summary>Slot <c>+0x38</c>, <c>MTEditBox_SetTrackPoint</c> (<c>0001f656</c>)(box, point): the point's <i>x</i> kept as <see cref="TrackX"/>.</summary>
+	/// <summary>Slot <c>+0x38</c>, <c>MTEditBox_SetTrackPoint</c> (<c>0001f656</c>).</summary>
+	/// <param name="x">The point's column.</param>
+	/// <param name="y">The point's row, which the box does not keep.</param>
 	public override void SetTrackPoint(int x, int y) => TrackX = (short)x;
 
 	/// <summary>
-	/// Slot <c>+0x3c</c>, <c>MTEditBox_TypeChar</c> (<c>0001fa19</c>): a character from <c>0x20</c> to <c>0x7f</c>, on
-	/// the expansion (<c>ES1XGO 0001f120</c>) to <c>0xff</c>, with the cursor below 12, stored at the cursor over what
-	/// was there, the cursor and <see cref="End"/> up 1 and <see cref="UpdateCaret"/>; any character sets
-	/// <i>changed</i>.
+	/// Slot <c>+0x3c</c>, <c>MTEditBox_TypeChar</c> (<c>0001fa19</c>): a printable character stored at the cursor, the
+	/// expansion taking codes to <c>0xff</c>.
 	/// </summary>
 	/// <param name="value">The character.</param>
 	public override void SetTextFromTable(short value) => TypeChar((ushort)value);
@@ -252,11 +235,8 @@ public sealed class Es1MTEditBox : Es1DUIControl {
 	}
 
 	/// <summary>
-	/// Slot <c>+0x40</c>, <c>MTEditBox_HandleKey</c> (<c>0001fa7e</c>) (docs/es1/shell/career.md#the-name-box): nothing
-	/// while inactive; otherwise by the ten codes of the table at <c>0007f5e0</c> (cases at <c>0007f608</c>):
-	/// <c>Space</c> types a space; <c>Up</c> and <c>Down</c> nothing; <c>Left</c>, <c>Right</c>, <c>Backspace</c>,
-	/// <c>Esc</c>, <c>Home</c>, <c>End</c> and <c>Del</c> edit the text and the cursor; every code then sets
-	/// <i>changed</i>.
+	/// Slot <c>+0x40</c>, <c>MTEditBox_HandleKey</c> (<c>0001fa7e</c>): the ten editing keys
+	/// (docs/es1/shell/career.md#the-name-box). Nothing while inactive.
 	/// </summary>
 	/// <param name="code">The key code.</param>
 	public override void SendKey(short code) {
@@ -310,11 +290,7 @@ public sealed class Es1MTEditBox : Es1DUIControl {
 		Changed = true;
 	}
 
-	/// <summary>
-	/// <c>Backspace</c>: with the cursor at 0 the cursor and <see cref="FirstShown"/> 0 and <see cref="End"/> 1, the text
-	/// left as it is; with the cursor at <see cref="End"/> − 1, both less 1 and the byte at the cursor 0; elsewhere the
-	/// cursor less 1 and the byte there a space.
-	/// </summary>
+	/// <summary><c>Backspace</c> (docs/es1/shell/career.md#the-name-box).</summary>
 	private void Backspace() {
 		if (Cursor == 0) {
 			Cursor = 0;
@@ -330,10 +306,7 @@ public sealed class Es1MTEditBox : Es1DUIControl {
 		}
 	}
 
-	/// <summary>
-	/// <c>Del</c>: with the cursor before <see cref="End"/> − 1, the bytes after it moved one to the left, the one at
-	/// <see cref="End"/> − 1 cleared to 0, and <see cref="End"/> less 1.
-	/// </summary>
+	/// <summary><c>Del</c>: the bytes after the cursor moved one to the left.</summary>
 	private void Delete() {
 		if (Cursor >= End - 1) {
 			return;

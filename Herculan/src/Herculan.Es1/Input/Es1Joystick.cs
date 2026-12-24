@@ -44,9 +44,9 @@ public sealed class Es1Joystick {
 	/// <summary>
 	/// <c>DVJoystick_Init</c> (<c>ES1DBSIM 0006b4bc</c>)(mask, port), as <c>DVJoystick_Ctor</c> (<c>0006b42c</c>) runs it
 	/// once <c>GL_ClaimGlobal</c> has put the object in the empty GL slot of the device's kind; the slot itself is not
-	/// modelled (docs/es1/simulation/joystick.md#construction-and-detection). A mask of <c>0xf</c> takes the axes detected; any
-	/// other enables the object only when every axis it names answers. Detection that finds no axis leaves the object
-	/// disabled with no axes. Returns whether it enabled the object.
+	/// modelled (docs/es1/simulation/joystick.md#construction-and-detection). A mask of <c>0xf</c> takes the axes
+	/// detected; any other enables the object only when every axis it lists answers. Detection that finds no axis
+	/// leaves the object disabled with no axes. Returns whether it enabled the object.
 	/// </summary>
 	public bool Init(int mask, IEs1GamePort port) {
 		Port = port;

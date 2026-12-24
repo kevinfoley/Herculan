@@ -153,6 +153,8 @@ What the build does beyond [the kinds' table](../formats/dlg-menu-dialogs.md#the
 2. frees the saved background, and clears the active window with `DUIWindow_ClearActive` (`0001c57c`);
 3. destroys the window: for menus 1501, 1500, 1700, 1710, 1510 and 1520 (the six numbers at `00081b90`) with `DUIWindow_Dtor` (`0001afa1`), for any other with `MTWindow_Dtor` (`00036a09`), flags 3; clears `+6`; and makes the full-screen render context `0007fcd8` again with `RenderContext_GetFullScreen`. That function and `RenderContext_GetFullScreenAround` set the one object `00083bc4`, so the scripts' default context, which [the draw](#drawing-a-screen) points at it, is back to the whole screen, clip mode 1 and no regions, with no `Ttm_SetDefaultContext` call.
 
+The expansion's `Menu_Close` (`ES1XGO 00037db8`) does step 1's restore and dirty rect only while the byte `0007838f` is set too, and sets it after; battle set 1's opening clears it, so the screen's background does not go back over the film's last frame ([the expansion](../formats/bst-battle-sets.md#the-expansion)).
+
 `MTWindow_Dtor`(window, flags) frees each label's text, destroys the bitmap array `+0x5a3` with `GLBitmapArray_Dtor`, and runs `DUIWindow_Dtor`(window, 0). `DUIWindow_Dtor` destroys each control through its slot `+4` with 3, frees each hotspot's `+0x34`, destroys the render context `+0x17` through its slot `+0x1c` with 3, and the hotspots with `__vec_dtor` of `WindowHotspot_Dtor` (`0001b06f`).
 
 ### Changing screens — `Shell_HandleMessage` (`0003c7d8`)

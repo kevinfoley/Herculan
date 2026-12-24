@@ -5,15 +5,12 @@ using Herculan.Es1.View;
 namespace Herculan.Es1.Shell.Hangar;
 
 /// <summary>
-/// The "Correct HERC Bay aspect ratio" tweak (<see cref="Settings.Es1TweakSettingDefinitions.SquashBayHercs"/>):
-/// <b>this engine's own</b>. The HERCs' diagram art (docs/es1/formats/herc-diagrams.md) is drawn for 320 × 200 pixels
-/// shown square, where the bay's other art is drawn for the 4:3 screen that shows each pixel 1.2 times taller than wide,
-/// so a HERC stands a fifth too tall beside its 3D model and the studio's maquette. With the tweak on, every picture of
-/// the diagram, the body, the damage marks, the mounts, their outlines and the Colossus' shoulder piece, is drawn at 5/6
-/// of its height about the chassis' foot line (<see cref="Es1HercDiagrams.FootLine"/>), so the feet stay where they
-/// stand. Every picture samples the same screen rows (<see cref="SourceRow"/>), so they stay aligned with one another,
-/// and a press on the HERC is tested at the row it shows. Every picture is also drawn <see cref="ShiftX"/> columns to the
-/// right, and a press tested that far to the left. The bay's scripts are left as they are.
+/// The "Correct HERC Bay aspect ratio" tweak (<see cref="Settings.Es1TweakSettingDefinitions.SquashBayHercs"/>),
+/// <b>this engine's own</b>. The HERCs' diagram art (docs/es1/formats/herc-diagrams.md) is drawn for pixels shown square
+/// and the bay's other art for a 4:3 screen, so a HERC stands a fifth too tall. With the tweak on, every picture of the
+/// diagram is drawn at 5/6 of its height about the chassis' foot line (<see cref="Es1HercDiagrams.FootLine"/>) and
+/// <see cref="ShiftX"/> columns to the right, and a press is tested at the point it shows. All sample the same screen rows
+/// (<see cref="SourceRow"/>), so they stay aligned. The bay's scripts are left as they are.
 /// </summary>
 public static class Es1HercSquash {
 	/// <summary>Whether the tweak is on.</summary>
@@ -55,9 +52,8 @@ public static class Es1HercSquash {
 	}
 
 	/// <summary>
-	/// <paramref name="rect"/> squashed: its top and bottom moved to the rows <see cref="Rows"/> gives for them, so a
-	/// sprite's rect, whose bottom is its corner's row plus the bitmap's height, keeps that form, and its sides moved
-	/// <see cref="ShiftX"/> to the right.
+	/// <paramref name="rect"/> squashed: top and bottom moved to the rows <see cref="Rows"/> gives, so a sprite's rect keeps
+	/// its form, and the sides moved <see cref="ShiftX"/> to the right.
 	/// </summary>
 	/// <param name="rect">The unsquashed rect.</param>
 	/// <param name="foot">The foot line.</param>
@@ -67,8 +63,8 @@ public static class Es1HercSquash {
 	}
 
 	/// <summary>
-	/// <paramref name="bitmap"/> with its top-left at (<paramref name="x"/>, <paramref name="y"/>) blitted squashed: each
-	/// screen row of <see cref="Rows"/> takes the bitmap's row that <see cref="SourceRow"/> names, as
+	/// <paramref name="bitmap"/> with its top-left at (<paramref name="x"/>, <paramref name="y"/>) blitted squashed:
+	/// each screen row of <see cref="Rows"/> takes the bitmap's row that <see cref="SourceRow"/> gives, as
 	/// <see cref="Es1PanelCanvas.BlitRow"/> draws it, <see cref="ShiftX"/> to the right of <paramref name="x"/>.
 	/// </summary>
 	/// <param name="canvas">The canvas drawn on.</param>

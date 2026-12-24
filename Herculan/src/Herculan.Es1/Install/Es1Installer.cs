@@ -15,9 +15,9 @@ namespace Herculan.Es1.Install;
 /// after it leave in <c>RESOURCE.CFG</c>. Nothing on the disc is run, and the disc's script is not parsed:
 /// <see cref="Plan"/> is this engine's encoding of it.
 ///
-/// <para>This engine's choices, where retail asks the player or names a DOS drive: the sound set-up is the one
-/// <see cref="SoundSettings"/> lists, which <c>SOUNDSET.EXE</c> writes for a Sound Blaster 16 with FM music; the CD drive
-/// the script's <c>%2</c> stands for is <see cref="CdDrive"/>, in <c>ES.BAT</c>, <c>data\addr.bat</c> and
+/// <para>This engine's choices, where retail asks the player or writes in a DOS drive: the sound set-up is the one
+/// <see cref="SoundSettings"/> lists, which <c>SOUNDSET.EXE</c> writes for a Sound Blaster 16 with FM music; the CD
+/// drive the script's <c>%2</c> stands for is <see cref="CdDrive"/>, in <c>ES.BAT</c>, <c>data\addr.bat</c> and
 /// <c>pathFlic</c>; and the hard drive its <c>%1</c> stands for is <see cref="HardDrive"/>, in the minimum and medium
 /// sizes' <c>ES.BAT</c>.</para>
 /// </summary>
@@ -138,8 +138,8 @@ public sealed class Es1Installer {
 	/// <param name="size">The size chosen.</param>
 	/// <param name="progress">Told how far the copy has got.</param>
 	/// <param name="cancellation">Stops the copy, which then removes what it wrote.</param>
-	/// <exception cref="InvalidOperationException">The destination is refused, a file the plan names is not on the disc,
-	/// or there is not room for it.</exception>
+	/// <exception cref="InvalidOperationException">The destination is refused, a file the plan lists is not on the
+	/// disc, or there is not room for it.</exception>
 	public void Install(string destination, Size size, IProgress<InstallProgress>? progress = null, CancellationToken cancellation = default) =>
 		DiscCopy.Copy(_source, destination, Plan(size), (root, written) => WriteConfiguration(root, size, written), progress, cancellation);
 

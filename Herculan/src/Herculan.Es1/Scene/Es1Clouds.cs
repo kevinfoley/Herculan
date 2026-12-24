@@ -71,7 +71,7 @@ public sealed class Es1Clouds {
 	/// <summary>The frame every panel shows from above, surface entry <c>+0x65</c>, drawn once from 0 to 2.</summary>
 	public int FrameAbove { get; private set; }
 
-	/// <summary>The world file's clouds, or null when it names no bank or holds none.</summary>
+	/// <summary>The world file's clouds, or null when it lists no bank or holds none.</summary>
 	/// <param name="world">The world file.</param>
 	/// <param name="bank">The cloud bank, or null.</param>
 	/// <param name="expansion">Whether the expansion's clouds are built, <c>Clouds_Ctor</c> (<c>ES1XDBSIM 0002ad68</c>) and its slots.</param>

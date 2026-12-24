@@ -27,7 +27,7 @@ public static class Es1MechOutOfAction {
 	/// <summary>The computer messages for a machine the player disabled and for one the player destroyed.</summary>
 	public const short DisabledMessage = 7, DestroyedMessage = 3;
 
-	/// <summary>Where a machine whose record's <c>+0x4c</c> is set goes on its death, out of the world.</summary>
+	/// <summary>Where a chassis that vanishes on death goes, out of the world.</summary>
 	public const int LimboDepth = -100000;
 
 	/// <summary>The squad messages of a squadmate's kill, of the player's kill, and of a squadmate disabled and destroyed.</summary>
@@ -37,14 +37,9 @@ public static class Es1MechOutOfAction {
 	public const int PlayerKillCallRange = 30000;
 
 	/// <summary>
-	/// Step 5, the legs, on the damage header after a write: the readings of <see cref="LeftLegInternal"/> and
-	/// <see cref="RightLegInternal"/>, and of <see cref="RearLeftLegInternal"/> and <see cref="RearRightLegInternal"/>
-	/// for a record whose <c>+0x4a</c> is above 2; for each leg up to that count reading full, its shadow destroyed and
-	/// its slot emptied. Then, while not immobilized and with legs: half the legs or more reading full immobilizes the
-	/// machine, through <see cref="Disable"/>; otherwise the two sides, each averaged with its rear leg on four legs,
-	/// set <see cref="Es1Mech.LegsCrippled"/> when either is <see cref="LegsCrippledReading"/> or more, and otherwise
-	/// <see cref="Es1Mech.LegsDamaged"/> when either is past <see cref="LegsDamagedReading"/>. Past four legs retail
-	/// reads readings it never wrote; those read 0 here, an engine guard.
+	/// The damage write's leg step, after a write: a leg reading full loses its shadow; half the legs or more reading
+	/// full immobilizes the machine (<see cref="Disable"/>), and otherwise the two sides' readings set the damaged or
+	/// crippled grade. Past four legs retail reads readings it never wrote; those read 0 here, an engine guard.
 	/// </summary>
 	/// <param name="machine">The machine.</param>
 	/// <param name="attacker">Who wrote the damage, or null.</param>
@@ -94,12 +89,9 @@ public static class Es1MechOutOfAction {
 	}
 
 	/// <summary>
-	/// Step 5's immobilizing branch and steps 6 and 7: while not destroyed, the attacker told
-	/// (<see cref="IEs1SimObject.CreditNeutralisedTarget"/>, not already immobilized), the report
-	/// (<see cref="Es1Mech.ReportOutOfAction"/>), the machine's <c>+0x170</c> action activated when it has one
-	/// (<see cref="Es1Action.Activate"/>) and <c>disabled</c> installed; then <see cref="Es1Mech.Immobilized"/> set;
-	/// <see cref="DisabledMessage"/> posted when the attacker is <c>LocalPlayerMech</c> and the machine its target; and
-	/// for <c>LocalPlayerMech</c> itself, <see cref="TurnToCamera"/>.
+	/// The leg step's immobilizing branch: unless already destroyed, credits the attacker, reports the machine, activates
+	/// its action and disables it; then the message for the player's kill, and the player's own machine turns to where
+	/// its turret pointed.
 	/// </summary>
 	private static void Disable(Es1Mech machine, IEs1SimObject? attacker, Es1SimGlobals globals) {
 		if (!machine.Destroyed) {
@@ -120,12 +112,8 @@ public static class Es1MechOutOfAction {
 	}
 
 	/// <summary>
-	/// Step 7, the player's machine disabled: its heading made the yaw of the camera node (the record's <c>+0xc</c> part,
-	/// <see cref="Es1Mech.AimNodeTransform"/>) composed with the machine's frame (<c>Rotation_Concat</c>,
-	/// <c>00064fe4</c>, then <c>Transform_RotationToEuler</c>); <see cref="Es1Mech.RotationWord"/> and the twist cleared;
-	/// the twist thread seeked to position 0; and root motion run for 1 (<see cref="Es1Mech.ApplyRootMotionIfEnabled"/>).
-	/// So the body turns to where the turret pointed and the turret centers. Retail composes a missing node through a null
-	/// pointer; the frame alone is taken here, an engine guard.
+	/// The player's machine disabled: the body turns to where the turret pointed and the turret centers. Retail composes
+	/// a missing node through a null pointer; the frame alone is taken here, an engine guard.
 	/// </summary>
 	private static void TurnToCamera(Es1Mech machine) {
 		var node = machine.AimNodeTransform() ?? Transform3.Identity;
@@ -138,13 +126,8 @@ public static class Es1MechOutOfAction {
 	}
 
 	/// <summary>
-	/// Step 8, death, while not destroyed: when component <see cref="CockpitComponent0"/> or
-	/// <see cref="CockpitComponent1"/> is fully destroyed (<see cref="Es1DamageHeader.IsFullyDestroyed"/>) or
-	/// <see cref="PilotInternal"/> reads full. <see cref="Es1Mech.Destroyed"/> set; the attacker told with whether the
-	/// machine was already immobilized; the report and the <c>+0x170</c> action when it was not; the radar off; <see cref="DestroyedMessage"/> on step
-	/// 6's test; then <c>dead</c> installed, or for a record whose <c>+0x4c</c> is set <see cref="Es1Mech.Byte32Set"/>
-	/// set, the machine sunk to <see cref="LimboDepth"/>, <c>in limbo</c> installed and every shadow destroyed with the
-	/// count zeroed.
+	/// The damage write's death step: a fully destroyed cockpit component or the pilot's full reading destroys the
+	/// machine, which dies in place or, for a chassis that vanishes, is sunk out of the world.
 	/// </summary>
 	public static void Death(Es1Mech machine, IEs1SimObject? attacker, Es1DamageHeader header, Es1SimGlobals globals) {
 		if (machine.Destroyed) {
@@ -185,8 +168,8 @@ public static class Es1MechOutOfAction {
 	}
 
 	/// <summary>
-	/// Steps 6's and 8's test: the attacker is <c>LocalPlayerMech</c> and that machine's target <c>+0x15e</c> is the
-	/// machine. Retail reads <c>LocalPlayerMech</c> unchecked; with none, never.
+	/// Whether the attacker is <c>LocalPlayerMech</c> and is targeting the machine. Retail reads <c>LocalPlayerMech</c>
+	/// unchecked; with none, never.
 	/// </summary>
 	/// <param name="machine">The machine.</param>
 	/// <param name="attacker">The attacker.</param>
@@ -195,20 +178,14 @@ public static class Es1MechOutOfAction {
 		globals.LocalPlayerMech is { } local && ReferenceEquals(attacker, local) && ReferenceEquals(local.Target, machine);
 
 	/// <summary>
-	/// <c>Mech_CreditNeutralisedTarget</c> (<c>00010f2c</c>), slot <c>+0x64</c>,  (docs/es1/simulation/mech-damage.md#the-damage-write--mech_componentdamagewrite-00013250):
-	/// <list type="number">
-	/// <item>for a victim not already immobilized, on a side other than the attacker's group's: when the attacker is in
-	/// <c>PlayerMech</c>'s group, for <c>PlayerMech</c> itself the nearest live squadmate
-	/// (<see cref="Es1MissionGroup.NearestLiveMember"/>) within <see cref="PlayerKillCallRange"/> of it posts
-	/// <see cref="PlayerKillCall"/>, and any other attacker posts <see cref="SquadmateKillCall"/>, each on the pilot
-	/// channel (<see cref="Es1PilotChannel.PostSquadMessage"/>, not forced); and the attacker's
-	/// <see cref="Es1Mech.KillTallies"/> entry for the victim's class goes up by 1, and on an expansion install
-	/// (<c>ES1XDBSIM 00012b2c</c>) its <see cref="Es1Mech.ScoredAKill"/> is set;</item>
-	/// <item>a victim in <c>PlayerMech</c>'s group other than <c>PlayerMech</c> cries out, forced:
-	/// <see cref="DestroyedCry"/> when destroyed, <see cref="DisabledCry"/> otherwise.</item>
-	/// </list>
-	/// Retail reads <c>PlayerMech</c> and the two groups unchecked; with no <c>PlayerMech</c> nothing is posted here, and
-	/// a machine with no group is on no side.
+	/// <c>Mech_CreditNeutralisedTarget</c> (<c>00010f2c</c>), slot <c>+0x64</c>
+	/// (docs/es1/simulation/mech-damage.md#what-the-attacker-is-told--mech_creditneutralisedtarget-00010f2c): an opposing
+	/// victim not already immobilized adds to the attacker's kill tally and, in the player's group, is called out; a
+	/// victim of that group other than the player cries out. The expansion's (<c>ES1XDBSIM 00012b2c</c>,
+	/// docs/es1/simulation/mech-damage.md#the-expansions-hits) also marks the attacker as having scored a kill.
+	///
+	/// <para>Retail reads <c>PlayerMech</c> and the two groups unchecked; with no <c>PlayerMech</c> nothing is posted
+	/// here, and a machine with no group is on no side.</para>
 	/// </summary>
 	/// <param name="attacker">The attacker.</param>
 	/// <param name="alreadyImmobilized">Whether the victim was already immobilized.</param>

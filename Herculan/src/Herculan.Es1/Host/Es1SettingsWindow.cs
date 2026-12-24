@@ -53,6 +53,7 @@ sealed class Es1SettingsWindow : SettingsWindowBase, IDisposable {
 	private Es1Build? _build;
 	private byte? _languageLetter;
 
+	/// <param name="localization">The host's strings.</param>
 	/// <param name="installRoot">The install the turn runs on.</param>
 	/// <param name="restart">Ends the shell's turn and starts the launcher again on the install it is given; null in a
 	/// mission. It is called between this window's <c>Begin</c> and <c>End</c>, so it must not tear down the ImGui context

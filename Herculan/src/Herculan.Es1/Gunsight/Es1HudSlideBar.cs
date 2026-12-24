@@ -3,12 +3,11 @@ using Herculan.Es1.View;
 namespace Herculan.Es1.Gunsight;
 
 /// <summary>
-/// A child of the gunsight, <c>GunsightChild_CtorBase</c> (<c>ES1DBSIM 000337fc</c>)'s rect holder with its table at
-/// <c>+0x10</c>: slot <c>+4</c> its paint and slot <c>+8</c> its repaint, which calls the paint in every class
-/// (docs/es1/simulation/cockpit-gunsight-hud.md#building-the-gunsight).
+/// A child of the gunsight, <c>GunsightChild_CtorBase</c> (<c>ES1DBSIM 000337fc</c>): a rect with a paint and a repaint,
+/// which calls the paint in every class (docs/es1/simulation/cockpit-gunsight-hud.md#building-the-gunsight).
 /// </summary>
 public abstract class Es1GunsightChild {
-	/// <summary><c>GunsightChild_CtorBase</c>(child, rect): the rect copied to <c>+0</c>.</summary>
+	/// <summary><c>GunsightChild_CtorBase</c>: keeps the rect.</summary>
 	/// <param name="cockpit">The cockpit.</param>
 	/// <param name="rect">The child's rectangle.</param>
 	protected Es1GunsightChild(Es1Cockpit cockpit, Es1Rect rect) {
@@ -30,16 +29,11 @@ public abstract class Es1GunsightChild {
 }
 
 /// <summary>
-/// The gunsight's sliding bars, ES2's rotation gauges on <c>RotationGaugeVtable</c> (<c>000936de</c>)
-/// (docs/es1/simulation/cockpit-gunsight-hud.md#the-slide-bars): the limits <c>+0x24</c>/<c>+0x26</c>, the travel
-/// <c>+0x28</c>, the range <c>+0x2c</c>, the track's point <c>+0x2e</c>/<c>+0x32</c> and the value <c>+0x3a</c>, with
-/// the table's slots from <c>+0xc</c>: the recompute, the add-delta and the set-limits.
+/// The gunsight's sliding bars, ES2's rotation gauges: a value held between two limits and drawn at its place along the
+/// bar's travel (docs/es1/simulation/cockpit-gunsight-hud.md#the-slide-bars).
 /// </summary>
 public abstract class Es1HudSlideBar : Es1GunsightChild {
-	/// <summary>
-	/// <c>HudSlideBar_CtorBase</c> (<c>0003385c</c>)(bar, rect): the limits −<c>0x4800</c> and
-	/// <c>0x4800</c>, the range their difference and the value their middle (<see cref="SetLimitsOnly"/>).
-	/// </summary>
+	/// <summary><c>HudSlideBar_CtorBase</c> (<c>0003385c</c>): starts with the limits ±<c>0x4800</c>.</summary>
 	/// <param name="cockpit">The cockpit.</param>
 	/// <param name="rect">The bar's rectangle.</param>
 	protected Es1HudSlideBar(Es1Cockpit cockpit, Es1Rect rect) : base(cockpit, rect) {
@@ -68,8 +62,8 @@ public abstract class Es1HudSlideBar : Es1GunsightChild {
 	public abstract void Recompute();
 
 	/// <summary>
-	/// Slot <c>+0x10</c>, <c>HudSlideBar_AddDelta</c> (<c>00033910</c>)(bar, delta): the value less the
-	/// delta, held to the limits, so the bar tracks an angle <c>Gunsight_SetValues</c> hands it old − new.
+	/// <c>HudSlideBar_AddDelta</c> (<c>00033910</c>): the value less the delta, held to the limits, so the bar tracks an
+	/// angle <c>Gunsight_SetValues</c> hands it old − new.
 	/// </summary>
 	/// <param name="delta">The delta.</param>
 	public virtual void AddDelta(short delta) {
@@ -77,10 +71,7 @@ public abstract class Es1HudSlideBar : Es1GunsightChild {
 		Value = value < Min ? Min : value > Max ? Max : value;
 	}
 
-	/// <summary>
-	/// Slot <c>+0x14</c>, <c>HudSlideBar_SetLimits</c> (<c>000338cc</c>)(bar, max, min):
-	/// the limits, range and value of <see cref="SetLimitsOnly"/>, then the recompute.
-	/// </summary>
+	/// <summary><c>HudSlideBar_SetLimits</c> (<c>000338cc</c>): new limits, range and value, then the recompute.</summary>
 	/// <param name="max">The upper limit.</param>
 	/// <param name="min">The lower limit.</param>
 	public virtual void SetLimits(short max, short min) {
@@ -96,21 +87,27 @@ public abstract class Es1HudSlideBar : Es1GunsightChild {
 	}
 
 	/// <summary>
-	/// The place along the travel that the angle maps to: ((the angle − <see cref="Min"/>)
-	/// &amp; <c>0xffff</c>) × <see cref="Travel"/> / <see cref="Range"/>, unsigned, as the paints compute it.
+	/// The angle's place along the travel, measured from <see cref="Min"/> in unsigned arithmetic, as the paints do.
 	/// </summary>
 	/// <param name="angle">The angle.</param>
+	/// <returns>The place, in pixels.</returns>
 	protected int Map(short angle) =>
 		(int)((uint)(((ushort)angle - (ushort)Min) & 0xffff) * (uint)Travel / (ushort)Range);
 
 	/// <summary>
-	/// <see cref="Map"/> of the value from the start, plus 1 when the value is negative: the bar's place
-	/// before its own offset (docs/es1/simulation/cockpit-gunsight-hud.md#the-slide-bars).
+	/// The bar's place before its own offset: <see cref="Map"/> of the value from the start, plus 1 when the value is
+	/// negative (docs/es1/simulation/cockpit-gunsight-hud.md#the-slide-bars).
 	/// </summary>
 	/// <param name="start">The place the bar starts from.</param>
+	/// <returns>The bar's place.</returns>
 	protected int BarPosition(int start) => start + Map(Value) + (Value < 0 ? 1 : 0);
 
-	/// <summary>The limits stored, the range their difference and the value their middle, <c>int16</c> sum shifted right as unsigned.</summary>
+	/// <summary>
+	/// Stores the limits, their difference as the range and their middle as the value, the <c>int16</c> sum shifted
+	/// right as unsigned.
+	/// </summary>
+	/// <param name="max">The upper limit.</param>
+	/// <param name="min">The lower limit.</param>
 	private void SetLimitsOnly(short max, short min) {
 		Min = min;
 		Max = max;
@@ -120,15 +117,17 @@ public abstract class Es1HudSlideBar : Es1GunsightChild {
 }
 
 /// <summary>
-/// The horizontal bar, the rotation indicator: <c>HudRotationIndicator_Ctor</c> (<c>00033968</c>), a <c>0x3c</c>-byte
-/// bar on <c>HFixRotationGaugeVtable</c> (<c>000936fe</c>) drawn from <see cref="Es1GunsightBanks.HSlid"/>
-/// (docs/es1/simulation/cockpit-gunsight-hud.md#the-slide-bars).
+/// The horizontal bar, the rotation indicator, <c>HudRotationIndicator_Ctor</c> (<c>00033968</c>), drawn from
+/// <see cref="Es1GunsightBanks.HSlid"/> (docs/es1/simulation/cockpit-gunsight-hud.md#the-slide-bars).
 /// </summary>
 public class Es1HudRotationIndicator : Es1HudSlideBar {
 	/// <summary>The value's band, strictly within which the bar shows frame 2.</summary>
 	public const short CentreBand = 300;
 
-	/// <summary>The constructor: the bar base and <c>HudRotationIndicator_Recompute</c> directly.</summary>
+	/// <summary>The bar base, then this class's recompute.</summary>
+	/// <param name="cockpit">The cockpit.</param>
+	/// <param name="banks">The gunsight's bitmap banks.</param>
+	/// <param name="rect">The bar's rectangle.</param>
 	public Es1HudRotationIndicator(Es1Cockpit cockpit, Es1GunsightBanks banks, Es1Rect rect) : base(cockpit, rect) {
 		Banks = banks;
 		RecomputeRotation();
@@ -141,9 +140,8 @@ public class Es1HudRotationIndicator : Es1HudSlideBar {
 	public override void Recompute() => RecomputeRotation();
 
 	/// <summary>
-	/// <c>HudRotationIndicator_Paint</c> (<c>00033a04</c>), in the canvas push: frame 0 at the track's point, then the
-	/// bar at (<i>x0</i> + <i>t</i> − 15, <i>y0</i>), frame 2 while the value lies strictly within ±<see cref="CentreBand"/>
-	/// and frame 1 otherwise.
+	/// <c>HudRotationIndicator_Paint</c> (<c>00033a04</c>), in the canvas push: the track, then the bar at the value's
+	/// place, frame 2 near the middle (<see cref="CentreBand"/>) and frame 1 elsewhere.
 	/// </summary>
 	public override void Paint() {
 		var canvas = Cockpit.PushCanvasContext();
@@ -160,8 +158,7 @@ public class Es1HudRotationIndicator : Es1HudSlideBar {
 }
 
 /// <summary>
-/// The vertical bar: <c>HudSlideBarV_Ctor</c> (<c>00033ac4</c>), a <c>0x3c</c>-byte bar on
-/// <c>VFixRotationGaugeVtable</c> (<c>00093726</c>) drawn from <see cref="Es1GunsightBanks.VSlid"/>
+/// The vertical bar, <c>HudSlideBarV_Ctor</c> (<c>00033ac4</c>), drawn from <see cref="Es1GunsightBanks.VSlid"/>
 /// (docs/es1/simulation/cockpit-gunsight-hud.md#the-slide-bars).
 /// </summary>
 public sealed class Es1HudSlideBarV : Es1HudSlideBar {
@@ -170,7 +167,10 @@ public sealed class Es1HudSlideBarV : Es1HudSlideBar {
 
 	private readonly Es1GunsightBanks _banks;
 
-	/// <summary>The constructor: the bar base and <c>HudSlideBarV_Recompute</c> directly.</summary>
+	/// <summary>The bar base, then this class's recompute.</summary>
+	/// <param name="cockpit">The cockpit.</param>
+	/// <param name="banks">The gunsight's bitmap banks.</param>
+	/// <param name="rect">The bar's rectangle.</param>
 	public Es1HudSlideBarV(Es1Cockpit cockpit, Es1GunsightBanks banks, Es1Rect rect) : base(cockpit, rect) {
 		_banks = banks;
 		RecomputeVertical();
@@ -180,9 +180,9 @@ public sealed class Es1HudSlideBarV : Es1HudSlideBar {
 	public override void Recompute() => RecomputeVertical();
 
 	/// <summary>
-	/// <c>HudSlideBarV_Paint</c> (<c>00033b60</c>), in the canvas push: frame 0 at the track's point, then the bar at
-	/// (<i>x0</i>, <i>y0</i> + <i>t</i> − 7), frame 2 while the value lies strictly within ±<see cref="CentreBand"/> and
-	/// frame 1 otherwise. The expansion's (<c>ES1XDBSIM 00037448</c>) leaves out the 1 a negative value adds to <i>t</i>
+	/// <c>HudSlideBarV_Paint</c> (<c>00033b60</c>), in the canvas push: the track, then the bar at the value's place,
+	/// frame 2 near the middle (<see cref="CentreBand"/>) and frame 1 elsewhere. The expansion's
+	/// (<c>ES1XDBSIM 00037448</c>) does not add 1 to the place for a negative value
 	/// (docs/es1/simulation/cockpit-gunsight-hud.md#the-expansions-gunsight).
 	/// </summary>
 	public override void Paint() {

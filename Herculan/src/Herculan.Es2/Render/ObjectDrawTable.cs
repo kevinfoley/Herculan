@@ -200,8 +200,10 @@ public sealed class ObjectDrawTable {
 	/// whole while part of it is on screen (docs/retail/rendering/terrain-drawing.md, "The visible region" and "What is
 	/// filed where"). Null is retail.</para>
 	/// </summary>
+	/// <param name="grid">The heightmap.</param>
 	/// <param name="viewer">The view's position.</param>
 	/// <param name="region">This view's visible region.</param>
+	/// <param name="order">This pass's paint order.</param>
 	/// <param name="reachesView">Tests whether a shape's sphere reaches into the view; null is retail.</param>
 	public void File(HeightGrid grid, TerrainVisibleRegion region, Vec3i viewer, TerrainPaintOrder order,
 			in ViewSphereTest? reachesView = null) {
@@ -375,6 +377,9 @@ public sealed class ObjectDrawTable {
 	/// Marks the cells this pass's walk visits. <c>Terrain_DrawVisibleCells</c> does nothing while the
 	/// region flag (<c>grid+0x11c</c>) is clear, and then neither the walk nor the viewer's cell draws.
 	/// </summary>
+	/// <param name="grid">The heightmap.</param>
+	/// <param name="region">This view's visible region.</param>
+	/// <param name="order">The paint order the visited cells are marked in.</param>
 	private void Walk(HeightGrid grid, TerrainVisibleRegion region, TerrainPaintOrder order) {
 		_pass++;
 		_walked = region.Visible;

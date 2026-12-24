@@ -9,7 +9,7 @@ namespace Herculan.Es1.EnergyShields;
 /// The energy meter, the cockpit's instrument <c>+0x1e1</c>, <c>EnergyPoolGauge</c>
 /// (docs/es1/simulation/cockpit-energy-shields.md#the-energy-meter): a striped LED bar graph <c>+0x7e</c> that fills with
 /// the energy pool <c>+0x7a</c>, across or up the panel by its <c>.GAU</c> block, drawn through the clip shape
-/// <c>+0x88</c> where the block names one. Its slots are <c>EnergyPoolGaugeVtable</c> (<c>00093ed6</c>)'s; the child
+/// <c>+0x88</c> where the block lists one. Its slots are <c>EnergyPoolGaugeVtable</c> (<c>00093ed6</c>)'s; the child
 /// click slot, <c>PanelGauge_OnChildClickNoOpEnergyGaugeCopy</c>, does nothing and nothing calls it, so it is left out.
 /// </summary>
 public sealed class Es1EnergyMeter {
@@ -23,8 +23,8 @@ public sealed class Es1EnergyMeter {
 	public const byte UnlitColor = 0x3f;
 
 	/// <summary>
-	/// <c>EnergyMeter_ClipFileNames</c> (<c>000932c8</c>): the <c>edg\</c> names <see cref="Es1GauEnergyMeterBlock.ClipFile"/>
-	/// indexes, the first empty.
+	/// <c>EnergyMeter_ClipFileNames</c> (<c>000932c8</c>): the <c>edg\</c> names
+	/// <see cref="Es1GauEnergyMeterBlock.ClipFile"/> indexes, the first empty.
 	/// </summary>
 	public static readonly IReadOnlyList<string> ClipFileNames = ["", "ENG_CLP1", "ENG_CLP2", "ENG_CLP3", "ENG_CLP4"];
 
@@ -39,7 +39,7 @@ public sealed class Es1EnergyMeter {
 	/// <para>The <c>GLViewport</c> retail makes for the clip shape whether or not it loads one, <c>EnergyMeter_ClipContext</c>
 	/// (<c>000b13f0</c>), is made at each draw here from the canvas context it copies (<see cref="Canvas"/>). A clip file
 	/// past the table's four, or one missing or not a clip file, gives no clip shape, an engine guard; no retail
-	/// <c>.GAU</c> names one.</para>
+	/// <c>.GAU</c> lists one.</para>
 	/// </summary>
 	/// <param name="cockpit">The cockpit.</param>
 	/// <param name="block">The meter's <c>.GAU</c> block.</param>
@@ -67,7 +67,7 @@ public sealed class Es1EnergyMeter {
 	/// <summary><c>+0</c>–<c>+0xc</c>, the bar's rect, which is the gauge's own.</summary>
 	public Es1Rect Rect { get; }
 
-	/// <summary><c>+0x7e</c>, the bar, null when the block names neither orientation.</summary>
+	/// <summary><c>+0x7e</c>, the bar, null when the block selects neither orientation.</summary>
 	public IEs1LedBarGraph? Bar { get; }
 
 	/// <summary><c>+0x88</c>'s region list, the clip shape the bar is drawn through, or null for none.</summary>

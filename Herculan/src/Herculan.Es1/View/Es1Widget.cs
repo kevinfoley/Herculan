@@ -71,6 +71,8 @@ public abstract class Es1Widget {
 	/// <c>Widget_HitTest</c> (<c>000437d0</c>): with the hit-shape byte 0, whether the point lies in the rect, edges
 	/// included; otherwise whether |<i>x</i> − <i>cx</i>| + |<i>y</i> − <i>cy</i>| ≤ <i>r</i>.
 	/// </summary>
+	/// <param name="x">The point's column.</param>
+	/// <param name="y">The point's row.</param>
 	public bool HitTest(int x, int y) =>
 		!IsDiamond ? Rect.Contains(x, y) : Math.Abs(x - CenterX) + Math.Abs(y - CenterY) <= Radius;
 

@@ -20,15 +20,9 @@ public sealed class Es1Flyer : IEs1SimObject {
 	public const int DefaultAltitude = 5000;
 
 	/// <summary>
-	/// <c>Flyer_Constructor</c>'s steps 2 to 5 on a flyer the pool has given (<see cref="Es1FlyerPool.Construct"/>):
-	/// <c>SimObjectBase_ConstructStatic</c> on the type's shape, a static instance with no LOD table; the base's
-	/// fields, the actions none and the flag number −1 (<see cref="Word174"/>), and <c>ObjectList_Add</c>;
-	/// <c>Component_AllocDamageArrays</c>(<c>+0x196</c>, 1, 1); the class 2, the type record, the velocity (0, the
-	/// record's <c>+4</c>, 0), <c>Component_LinkMaxRefData</c> with the record's collision model and damage table; and
-	/// <c>Behaviour_SetState</c> on <c>deciding</c>, which steps the dwell jitter. The base's <c>+0x92</c> and
-	/// <c>+0xa1</c> set to 1 are not held: nothing ported reads <c>+0x92</c>, and the scanner takes <c>+0xa1</c> as set
-	/// (<see cref="Mfd.Es1MfdScannerScreen"/>). A type without its table has no damage header, where retail asserts on
-	/// the missing file.
+	/// <c>Flyer_Constructor</c>'s work on a flyer the pool has given (<see cref="Es1FlyerPool.Construct"/>), starting it in
+	/// <c>deciding</c> (docs/es1/simulation/flyers.md#construction--flyer_constructor-0001ac58). A type without its table has
+	/// no damage header, where retail asserts on the missing file.
 	/// </summary>
 	/// <param name="type">The flyer's type.</param>
 	/// <param name="jitter">The dwell jitter.</param>
@@ -155,11 +149,10 @@ public sealed class Es1Flyer : IEs1SimObject {
 	public IEs1SimObject? Target { get; private set; }
 
 	/// <summary>
-	/// A target installed as the sweeps and <c>Flyer_EngageWithFlight</c> install one
-	/// (docs/es1/simulation/flyers.md#the-thinks): when it is not <see cref="Target"/>, the old target's holders' count
-	/// down by 1 and the new one's up by 1, and <see cref="TargetChanged"/> set; null installs none.
+	/// Installs a target as the sweeps and <c>Flyer_EngageWithFlight</c> do, moving the holders' counts and setting
+	/// <see cref="TargetChanged"/> (docs/es1/simulation/flyers.md#the-thinks).
 	/// </summary>
-	/// <param name="target">The new target, or null.</param>
+	/// <param name="target">The new target, or null for none.</param>
 	public void InstallTarget(IEs1SimObject? target) {
 		if (ReferenceEquals(target, Target)) {
 			return;
@@ -264,8 +257,8 @@ public sealed class Es1Flyer : IEs1SimObject {
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// <c>0001d4ee</c>, two <c>NOP</c>s into the expansion's <c>Flyer_ComponentDamageWrite</c> (<c>ES1XDBSIM 0001d4f0</c>),
-	/// the base game's (<see cref="Es1FlyerDamage.ComponentDamageWrite"/>) answering nothing.
+	/// The expansion's slot <c>+0x78</c>, <c>Flyer_ComponentDamageWrite</c>
+	/// (docs/es1/simulation/world.md#the-expansions-blasts).
 	/// </remarks>
 	public void DamageWrite(IEs1SimObject? attacker, short damage, short component, Es1SimGlobals globals) =>
 		Es1FlyerDamage.ComponentDamageWrite(this, attacker, damage, component, globals);
@@ -290,9 +283,8 @@ public sealed class Es1Flyer : IEs1SimObject {
 	public bool MissileLockState(short subtype) => true;
 
 	/// <summary>
-	/// <c>Mech_ReportOutOfAction</c> (<c>0000d77c</c>)(flyer)
-	/// (docs/es1/simulation/sim-object-base.md#the-out-of-action-report--mech_reportoutofaction-0000d77c): with a group,
-	/// its report; then, with the flag number of <see cref="Word174"/> not negative, that flag written by its operation.
+	/// <c>Mech_ReportOutOfAction</c> (<c>0000d77c</c>): the group's report, then the flyer's own mission flag
+	/// (docs/es1/simulation/sim-object-base.md#the-out-of-action-report--mech_reportoutofaction-0000d77c).
 	/// </summary>
 	public void ReportOutOfAction(Es1SimGlobals globals) {
 		Group?.ReportIfAllOutOfAction(this, globals);
@@ -334,12 +326,12 @@ public sealed class Es1FlyerPool {
 	/// <summary>
 	/// <c>Pool_Nth</c> (<c>00063a78</c>) on the pool: the <i>n</i>-th flyer built, or null when the walk ends first.
 	/// </summary>
+	/// <param name="n">The index, counted from 0.</param>
 	public Es1Flyer? Nth(int n) => n >= 0 && n < _live.Count ? _live[n] : null;
 
 	/// <summary>
-	/// Slot <c>+0xc</c> with flag bit 0, <c>Flyer_Dtor</c> (<c>0001af3c</c>): the flyer queued on
-	/// <c>g_FlyerDeleteQueue</c> (<c>ObjectPool_QueueForDelete</c>), as the effects' pools queue theirs. It stays in
-	/// <c>LiveObjectList</c>: ES1's destructor does not take it out, where ES2's does. No ported code destroys a flyer.
+	/// <c>Flyer_Dtor</c> (<c>0001af3c</c>): the flyer queued for deletion. It stays in <c>LiveObjectList</c>
+	/// (docs/es1/simulation/flyers.md#construction--flyer_constructor-0001ac58). No ported code destroys a flyer.
 	/// </summary>
 	public void Destroy(Es1Flyer flyer) {
 		if (_live.Remove(flyer)) {

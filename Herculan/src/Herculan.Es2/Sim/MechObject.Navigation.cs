@@ -5,7 +5,7 @@ using Herculan.Es2.World;
 namespace Herculan.Es2.Sim;
 
 /// <summary>
-/// The AI navigation slice: the four movement primitives every walking state is built out of, the
+/// AI navigation: the four movement primitives every walking state is built out of, the
 /// obstacle avoidance the control law folds into them, and the five behaviour thinks that are
 /// navigation rather than combat. The derivation is docs/retail/simulation/ai-navigation.md.
 ///
@@ -221,6 +221,9 @@ public partial class MechObject {
 	/// the speed override, sit behind a flag the function itself sets to zero
 	/// (docs/retail/simulation/ai-navigation.md#rejected-readings); neither is carried here.</para>
 	/// </summary>
+	/// <param name="world">The running simulation.</param>
+	/// <param name="turn">The steering decision, amended in place.</param>
+	/// <param name="desired">The speed decision, amended in place.</param>
 	/// <param name="ignoreObstacles">
 	/// Bit 0 of the original's fourth argument: skip the two probes and the machine sweep, leaving
 	/// only the player's line of fire. <c>Mech_BehaviourRamThink</c> is the one caller that sets it,

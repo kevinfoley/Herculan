@@ -48,19 +48,15 @@ public sealed class Es1WarMapMenu : Es1Menu {
 	/// <c>WarMapMenu_Ctor</c> (<c>0002bbbd</c>)(0)'s step 1, the screen object built over <c>Menu</c>; the rest is
 	/// <see cref="Load"/>'s, which screen 1500's and 1501's case runs next.
 	/// </summary>
+	/// <param name="context">What the shell's menus are built with.</param>
 	/// <param name="dialog"><c>Shell_Dialog</c> (<c>0009afc8</c>), which the briefing is loaded into.</param>
 	public Es1WarMapMenu(Es1MenuContext context, Es1ShellDialog dialog) : base(context) {
 		_dialog = dialog;
 	}
 
 	/// <summary>
-	/// <c>WarMapMenu_Ctor</c>'s steps 2 to 5 (docs/es1/shell/war-map.md#opening-it): the briefing, block 0 of <c>BRF:</c>
-	/// of <see cref="Es1ShellMission.TextPath"/>, loaded into the text box (<see cref="Es1ShellDialog.LoadConditional"/>)
-	/// and its page turned on as many times as <see cref="Es1ShellScreens.BriefingPage"/>, compared signed;
-	/// <see cref="Es1ShellScreens.MapRefresh"/> set to 3; unless <c>Shell_DebugMode</c>, with a keyboard, its mode kept in
-	/// <see cref="Es1ShellScreens.SavedKeyboardMode"/>, the mode <c>0x20000</c> set and <see cref="MapKeys"/> given to
-	/// <c>KeyQueue_Subscriber</c>; and <see cref="Es1ShellScreens.MapMouseFlag"/> set. The waits are those of the box the
-	/// load deletes.
+	/// <c>WarMapMenu_Ctor</c>'s steps 2 to 5 (docs/es1/shell/war-map.md#opening-it). The waits are those of the box the load
+	/// deletes.
 	/// </summary>
 	public IEnumerable<Es1ShellWait> Load() {
 		var screens = Context.Screens;
@@ -89,6 +85,7 @@ public sealed class Es1WarMapMenu : Es1Menu {
 	/// message's target, the case of the table at <c>00080bdc</c> (cases at <c>00080c0c</c>); nothing for any other id,
 	/// 1502 among them.
 	/// </summary>
+	/// <param name="message">The menu message.</param>
 	public override void OnMessage(ref Es1MenuMessage message) {
 		var screens = Context.Screens;
 		var mission = Context.Mission;
@@ -162,9 +159,9 @@ public sealed class Es1WarMapMenu : Es1Menu {
 				break;
 			case ServiceBay:
 				// 0002c382: ShellMap_SkipIntro (Es1ShellMap.SkipIntro) of Shell_MissionMap, with no test that the map is set,
-				// where retail writes through a null map and this engine skips nothing, an engine guard. Then in Shell_Mode 1
-				// the byte +1 of the roster's record its word +7 names set to 1, the briefing seen, which makes the bay's
-				// BEGIN MISSION > active (Es1ServiceBayMenu.SetButtons). The target stays 1700.
+				// where retail writes through a null map and this engine skips nothing, an engine guard. Then in
+				// Shell_Mode 1 the byte +1 of the roster's record its word +7 selects set to 1, the briefing seen,
+				// which makes the bay's BEGIN MISSION > active (Es1ServiceBayMenu.SetButtons). The target stays 1700.
 				screens.MissionMap?.SkipIntro();
 				if (mission.Mode == 1) {
 					mission.Roster.CurrentRecord.Byte1 = 1;
@@ -177,14 +174,8 @@ public sealed class Es1WarMapMenu : Es1Menu {
 		}
 	}
 
-	/// <summary>
-	/// BEGIN MISSION >, <c>0002c3c9</c> (docs/es1/shell/war-map.md#begin-mission), on <c>CareerRecord_Current</c>, the
-	/// single mission's record or the roster's current one: 3333 when the player has no HERC
-	/// (<see cref="Es1ShellMission.PlayerHasNoHerc"/>), else 3000 when any pilot's HERC is unarmed
-	/// (<see cref="Es1ShellMission.AnyPilotUnarmed"/>), else <c>data\player.mec</c> written again
-	/// (<see cref="Es1ShellMission.WritePlayerMec"/>), 9999, the mission map deleted and
-	/// <see cref="Es1ShellScreens.MapRefresh"/> cleared.
-	/// </summary>
+	/// <summary>BEGIN MISSION >, <c>0002c3c9</c> (docs/es1/shell/war-map.md#begin-mission).</summary>
+	/// <param name="message">The menu message.</param>
 	private void BeginMissionPressed(ref Es1MenuMessage message) {
 		var screens = Context.Screens;
 		var mission = Context.Mission;
@@ -213,13 +204,8 @@ public sealed class Es1WarMapMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// Slot <c>+4</c>, <c>WarMapMenu_Dtor</c> (<c>0002bf15</c>) (docs/es1/shell/war-map.md#leaving-it): while
-	/// <see cref="Es1ShellScreens.MapDrawCount"/> is 0, the briefing's box deleted and
-	/// <see cref="Es1ShellScreens.BriefingPage"/> set to 0; <see cref="Es1ShellScreens.MapRefresh"/> cleared; unless
-	/// <c>Shell_DebugMode</c>, with a keyboard, <see cref="MapKeys"/> taken back from <c>KeyQueue_Subscriber</c> and the
-	/// mode put back from <see cref="Es1ShellScreens.SavedKeyboardMode"/>; and <see cref="Es1ShellScreens.MapMouseFlag"/>
-	/// cleared. The box the text box holds is the briefing's, whose destructor waits for nothing, so its deletion is run
-	/// through here.
+	/// Slot <c>+4</c>, <c>WarMapMenu_Dtor</c> (<c>0002bf15</c>) (docs/es1/shell/war-map.md#leaving-it). The box's deletion is
+	/// run through here: the box is the briefing's, whose destructor waits for nothing.
 	/// </summary>
 	public override void Dtor() {
 		var screens = Context.Screens;
@@ -257,17 +243,11 @@ public sealed class Es1UnArmedAlert : Es1Menu {
 	}
 
 	/// <summary>
-	/// Slot <c>+8</c>, <c>UnArmedAlert_OnMessage</c> (<c>0002a650</c>): for PROCEED, in <c>Shell_Mode</c> 1 the target
-	/// 1700, the service bay, and the message box's kind 6, whose answer posts the mission, 9999
-	/// (docs/es1/shell/between-missions.md#starting-the-mission-from-the-bay); in any other mode the target 9999; then the
-	/// mission map deleted and <see cref="Es1ShellScreens.MapRefresh"/> cleared. It writes no <c>data\player.mec</c>: the
-	/// load's stands.
-	/// <para>The expansion's (<c>ES1XGO 00029610</c>, docs/es1/shell/war-map.md#the-expansions-unarmed-alert) asks for the
-	/// service bay only when the backdrop is the bay's too; otherwise it also deletes the briefing's box. Either way it
-	/// writes <c>data\player.mec</c> (<see cref="Es1ShellMission.WritePlayerMec"/>) and clears
-	/// <see cref="Es1ShellScreens.MapDrawCount"/>. The box's destructor waits for nothing here, so its deletion is run
-	/// through.</para>
+	/// Slot <c>+8</c>, <c>UnArmedAlert_OnMessage</c> (<c>0002a650</c>) (docs/es1/shell/war-map.md#begin-mission), and the
+	/// expansion's (<c>ES1XGO 00029610</c>, docs/es1/shell/war-map.md#the-expansions-unarmed-alert), whose box deletion is run
+	/// through here as in <see cref="Es1WarMapMenu.Dtor"/>.
 	/// </summary>
+	/// <param name="message">The menu message.</param>
 	public override void OnMessage(ref Es1MenuMessage message) {
 		if (message.Target != Proceed) {
 			return;
@@ -302,11 +282,9 @@ public sealed class Es1UnArmedAlert : Es1Menu {
 
 /// <summary>
 /// The no-HERC alert's screen object, class <c>UnAssignedAlert</c> (vtable <c>00081dc2</c>)
-/// (docs/es1/shell/war-map.md#begin-mission): screen 3333, over the war map's or the bay's backdrop, WARNING! with OKAY
-/// (99), which passes to <see cref="Es1ShellScreens.HandleMessage"/>'s <i>back</i>, to the screen it came from; also
-/// the disk-space warning 6666, whose OKAY is 1200, and the bay's warnings 7770 and 7772, whose OKAY is 99
-/// (docs/es1/shell/between-missions.md#the-bars-buttons). Its slot <c>+8</c>,
-/// <c>UnAssignedAlert_OnMessage</c> (<c>0003fae8</c>), is <c>Menu_OnMessage</c>'s code, nothing.
+/// (docs/es1/shell/war-map.md#begin-mission): screen 3333, and also the warnings 6666
+/// (docs/es1/shell/career.md#the-buttons), 7770 and 7772 (docs/es1/shell/between-missions.md#the-bars-buttons). Its slot
+/// <c>+8</c>, <c>UnAssignedAlert_OnMessage</c> (<c>0003fae8</c>), is <c>Menu_OnMessage</c>'s code, nothing.
 /// </summary>
 public sealed class Es1UnAssignedAlert : Es1Menu {
 	/// <summary>The screen and the menu, <c>dlg\menu3333.dlg</c>.</summary>

@@ -514,6 +514,7 @@ public sealed class ControlsPanel {
 	/// it; DONE's flash holds the panel up one more frame, see <see cref="Present"/>. The focus walk lands on a
 	/// greyed row as on any other. The handler's stick half is <see cref="PressButtonRow"/>.
 	/// </summary>
+	/// <param name="key">The key.</param>
 	/// <param name="nowTicks"><c>Time_GetCoarseTicks</c>, on a clock that runs while the panel is up.</param>
 	/// <returns>True when the key was the panel's to answer.</returns>
 	public bool HandleKey(AlertPanelKey key, long nowTicks) =>
@@ -582,6 +583,8 @@ public sealed class ControlsPanel {
 	/// A mouse release, in the same space: the <see cref="Click"/> of the button, when press and release both
 	/// landed on it.
 	/// </summary>
+	/// <param name="panelX">The pointer's x in the panel's space.</param>
+	/// <param name="panelY">The pointer's y in the panel's space.</param>
 	/// <param name="rightButton">
 	/// Whether the release was of the right button — <c>panel+0x2ff</c>. Every row on this panel steps
 	/// backwards on it, unlike two of the preferences panel's.

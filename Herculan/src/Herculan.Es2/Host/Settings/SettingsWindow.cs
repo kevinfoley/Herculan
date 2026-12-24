@@ -51,6 +51,7 @@ sealed class SettingsWindow : SettingsWindowBase, IDisposable {
 	// The game languages the row offers, found as the window opens; finding them reads the disc.
 	private IReadOnlyList<RetailInstaller.Language>? _gameLanguages;
 
+	/// <param name="session">The host's session.</param>
 	/// <param name="restartShell">Brings the shell back up on the new folders; null in a mission. It is called
 	/// between this window's <c>Begin</c> and <c>End</c>, so it must not tear down the ImGui context there.</param>
 	public SettingsWindow(HostSession session, Action? restartShell)

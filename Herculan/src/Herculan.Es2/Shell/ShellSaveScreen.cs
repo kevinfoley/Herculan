@@ -157,6 +157,7 @@ public sealed class ShellSaveScreen {
 	/// (<see cref="RowLabel"/>) rather than empty, for the player to accept or edit.</para>
 	/// </summary>
 	/// <param name="name">The name the row starts with, or null for an empty row.</param>
+	/// <param name="font">The row's font, or null.</param>
 	public void BeginRename(string? name = null, HudFont? font = null) {
 		_caretEnabled[_selected] = true;
 		_caretOn[_selected] = true;
@@ -172,6 +173,7 @@ public sealed class ShellSaveScreen {
 	/// </summary>
 	/// <param name="row">The row.</param>
 	/// <param name="name">The name.</param>
+	/// <param name="font">The row's font, or null.</param>
 	public string RowLabel(int row, string name, HudFont? font) {
 		string prefix = $"{row + 1,2}. ";
 		string text = prefix;
@@ -197,6 +199,7 @@ public sealed class ShellSaveScreen {
 	/// training career's 0, has no sector word.
 	/// </summary>
 	/// <param name="summary">The save's summary.</param>
+	/// <param name="text">The shell's text, or null.</param>
 	/// <param name="format">The format string.</param>
 	public static string AutoName(ShellSaveSummary summary, ShellText? text, string format) {
 		string sector = summary.Sector is >= 1 and <= SectorCount ? text?.Text(FirstSectorWord + summary.Sector) ?? string.Empty
@@ -259,8 +262,10 @@ public sealed class ShellSaveScreen {
 	}
 
 	/// <summary><c>ESDialog_TypeChar</c>'s length and fit tests for a character going on the end of a text.</summary>
+	/// <param name="row">The slot row.</param>
 	/// <param name="text">The text so far.</param>
 	/// <param name="c">The character.</param>
+	/// <param name="font">The row's font, or null.</param>
 	private bool Fits(int row, string text, char c, HudFont? font) {
 		var rect = RowRect(row);
 		return text.Length + 1 < MaxLength
@@ -440,6 +445,8 @@ public sealed class ShellSaveScreen {
 	/// body relies on.
 	/// </summary>
 	/// <param name="surface">The surface to draw into.</param>
+	/// <param name="text">The shell's text painter.</param>
+	/// <param name="sprites">The screen's sprite art.</param>
 	/// <param name="focusedRow">The row that has the pointer's focus, whose caret shows while its blink phase is on.</param>
 	/// <param name="lit">The widget a press has lit.</param>
 	public void Paint(ShellSurface surface, ShellText? text, HudSpriteSheet? sprites, int? focusedRow = null,

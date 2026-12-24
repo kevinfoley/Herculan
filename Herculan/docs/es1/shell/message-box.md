@@ -169,7 +169,7 @@ The load runs pages 0, 25 and 1, so `C0`'s shoulders are drawn once and fixed in
 
 ### The dialog record
 
-The shell keeps one text box at a time, in the dialog record `Shell_Dialog` (`0009afc8`): `+0` the stream it was loaded from, `+4` the file's version word, `+6` the box. Two loaders fill it, `Dialog_LoadFromFile` (`00018c36`) for a message ([the load](../formats/bin-string-tables.md#the-load)) and `Dialog_LoadConditional` (`00018cdb`) for an `.ENG` block ([reading a block](../formats/eng-mission-text.md#reading-a-block)); each first deletes the box it held with `Dialog_DeleteBox` (`00018d93`), which calls the box's destructor (slot `+4` of its vtable) with 3 and sets `+6` to 0. The version word picks the class: 0 a `DefaultDialogBox`, 2 a `DigitalDialogBox` (a message), 1 a `ConditionalDialogBox` (an `.ENG` block).
+The shell keeps one text box at a time, in the dialog record `Shell_Dialog` (`0009afc8`): `+0` the stream it was loaded from, `+4` the file's version word, `+6` the box; `ShellData_StaticInit` (`00020b68`) zeroes all three. Two loaders fill it, `Dialog_LoadFromFile` (`00018c36`) for a message ([the load](../formats/bin-string-tables.md#the-load)) and `Dialog_LoadConditional` (`00018cdb`) for an `.ENG` block ([reading a block](../formats/eng-mission-text.md#reading-a-block)); each first deletes the box it held with `Dialog_DeleteBox` (`00018d93`), which calls the box's destructor (slot `+4` of its vtable) with 3 and sets `+6` to 0. The version word picks the class: 0 a `DefaultDialogBox`, 2 a `DigitalDialogBox` (a message), 1 a `ConditionalDialogBox` (an `.ENG` block).
 
 The record's other functions do nothing without a box:
 

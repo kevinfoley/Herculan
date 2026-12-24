@@ -35,6 +35,11 @@ public sealed partial class MechObject : SimObject {
 	/// <summary>This machine's own hit-sphere model, with every fitted weapon's spheres in its mount's cluster — see <see cref="FitWeaponsToModels"/>.</summary>
 	internal IReadOnlyList<ColliderNode> Collision => _collision;
 
+	/// <param name="name">The type's name.</param>
+	/// <param name="simData">The type's simulator record.</param>
+	/// <param name="shapeRadius">The shape's radius.</param>
+	/// <param name="loadout">The machine's loadout.</param>
+	/// <param name="animation">The shape's animation, or null when it cannot walk.</param>
 	/// <param name="hardpoints">
 	/// The chassis' own <c>gl\&lt;HERC&gt;.GL</c> hardpoint list — where each weapon physically sits,
 	/// which cockpit row it owns, and which slot of <paramref name="loadout"/> it draws from. Without
@@ -516,6 +521,7 @@ public sealed partial class MechObject : SimObject {
 	/// integrated last tick's settings, so the controls reach the machine's next move. See
 	/// docs/retail/simulation/main-loop.md#the-tick.
 	/// </summary>
+	/// <param name="world">The running simulation.</param>
 	/// <param name="frozen">
 	/// The developer keys' <c>Alt+S</c> freeze, under which <c>Sim_MainTick</c> still runs the poll but the
 	/// poll skips a flyer's flight input. With the move and the systems pass stopped as well, a frozen

@@ -134,6 +134,7 @@ public sealed class Es1CockpitMouse {
 	/// <i>t</i> is past <see cref="LastEventTime"/>; changed buttons are stored and the record queued. Either way <i>t</i>
 	/// becomes <see cref="LastEventTime"/>.
 	/// </summary>
+	/// <param name="record">The mouse driver's event.</param>
 	public void OnEvent(Es1MouseRecord record) {
 		uint now = Now();
 		if (!Live) {

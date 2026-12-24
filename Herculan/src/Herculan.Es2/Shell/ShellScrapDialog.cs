@@ -97,6 +97,8 @@ public sealed class ShellScrapDialog {
 	/// <c>0x10</c> rather than filled, so the screen shows through it at half strength.
 	/// </summary>
 	/// <param name="surface">The surface to draw over.</param>
+	/// <param name="text">The shell's text painter.</param>
+	/// <param name="sprites">The screen's sprite art.</param>
 	/// <param name="lit">The widget a press has lit.</param>
 	public void Paint(ShellSurface surface, ShellText? text, HudSpriteSheet? sprites, ShellWidget? lit) {
 		if (!IsOpen) {

@@ -52,6 +52,11 @@ public static class PaperDollDamage {
 	/// device pixels relative to the view's origin, <see cref="X"/>/<see cref="Y"/> being where the
 	/// frame is blitted. The recolour walks <c>X..X+Width</c> and <c>Y..Y+Height</c> inclusive.
 	/// </summary>
+	/// <param name="Frame">The icon's frame in the <c>WeaponIconBank</c>.</param>
+	/// <param name="X">Left edge, where the frame is blitted.</param>
+	/// <param name="Y">Top edge, where the frame is blitted.</param>
+	/// <param name="Width">The rect's width.</param>
+	/// <param name="Height">The rect's height.</param>
 	public readonly record struct WeaponIcon(int Frame, int X, int Y, int Width, int Height);
 
 	/// <summary>

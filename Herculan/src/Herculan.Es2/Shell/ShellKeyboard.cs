@@ -100,6 +100,11 @@ public static class ShellKeyboard {
 	/// sends no command for those (docs/retail/shell/main-menu.md#open). Ctrl+Q posts an event of its own
 	/// rather than a character, which no widget ported here takes, so it sends nothing.</para>
 	/// </summary>
+	/// <param name="index">The key's index.</param>
+	/// <param name="released">Whether this is the key's release.</param>
+	/// <param name="shift">Whether Shift is down.</param>
+	/// <param name="ctrl">Whether Ctrl is down.</param>
+	/// <param name="alt">Whether Alt is down.</param>
 	public static ShellKey? Event(int index, bool released, bool shift, bool ctrl, bool alt) {
 		if (IsCommandKey(index)) {
 			if (shift || ctrl || alt) {

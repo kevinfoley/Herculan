@@ -6,14 +6,12 @@ using Herculan.Es1.View;
 namespace Herculan.Es1.Panels;
 
 /// <summary>
-/// The cockpit clock, the cockpit's <c>+0x1f9</c>, <c>CockpitClock_Ctor</c> (<c>ES1DBSIM 000433cc</c>)'s <c>0x8a</c>
-/// bytes on the <c>.GAU</c> block at 1604 (docs/es1/simulation/cockpit-clock.md): a display of hours and minutes that
-/// starts at 00:00 and gains a minute a second, its colon lit every other half second, and the slots of its vtable
-/// <c>00094b5a</c> that the cockpit calls. Making it opens the HERC's <c>.TTM</c> script.
+/// The cockpit clock, <c>CockpitClock_Ctor</c> (<c>ES1DBSIM 000433cc</c>) (docs/es1/simulation/cockpit-clock.md): a
+/// display of hours and minutes that starts at 00:00 and gains a minute a second, its colon lit every other half
+/// second. Making it opens the HERC's <c>.TTM</c> script.
 ///
-/// <para>The digits <c>000bd504</c>, <c>000bd508</c> and <c>000bd50c</c> and the colon's toggle <c>00094b56</c> are
-/// globals in retail, which the constructor sets but for the toggle; a mission builds one clock, so they are its own
-/// here, the toggle clear as in the image.</para>
+/// <para>The digits and the colon's toggle are globals in retail. A mission builds one clock, so they are its own
+/// here.</para>
 /// </summary>
 public sealed class Es1CockpitClock {
 	/// <summary>The counts of the clock <c>000981c4</c>, 60 a second, between two advances: half a second.</summary>
@@ -27,24 +25,18 @@ public sealed class Es1CockpitClock {
 	private readonly char[] _minutes = ['0', '0'];
 
 	/// <summary>
-	/// <c>CockpitClock_Ctor</c>(0, cockpit, block): the gauge base's rect, the
-	/// block's rect at 1620 (<c>PanelGauge_Ctor</c>, <c>00031318</c>); <c>ttm\</c> and the first eight characters of
-	/// the chassis' cockpit name, the type record <c>+0x58</c> of <c>CockpitViewInstance</c>'s machine, with <c>.ttm</c>
-	/// opened with <c>Ttm_Open</c>(manager, 0, 0, path), playing and not looping, and <c>CockpitViewInstance</c>'s
-	/// canvas context stored as the script's render context <c>+0x1bd</c>; the digits 00, 00
-	/// and the colon; the hour, minute and colon labels <c>+0x7a</c>, <c>+0x7e</c> and <c>+0x82</c> in
-	/// font on the rect, the hour's left-aligned with the margin (1, 0) and filled in <c>0x3f</c>, the
-	/// minute's right-aligned with (1, 0) and the colon's centred, neither filled; and the next advance
-	/// <see cref="AdvanceInterval"/> counts from now.
+	/// <c>CockpitClock_Ctor</c>: opens the script named for the machine's cockpit, playing and not looping, on the
+	/// cockpit's canvas context, and places the hour, minute and colon labels on the block's rect.
 	///
-	/// <para>A failed open leaves no script. Retail then reads the dword before the handle table as the script and stores
-	/// the context through it when it is not 0 (docs/es1/simulation/cockpit-clock.md); here nothing is stored.</para>
+	/// <para>A failed open leaves no script. Retail then reads the dword before the handle table as the script and
+	/// stores the context through it when it is not 0 (docs/es1/simulation/cockpit-clock.md); here nothing is
+	/// stored.</para>
 	/// </summary>
-	/// <param name="cockpit">The cockpit, the gauge base's <c>+0x10</c>; <c>CockpitViewInstance</c> is its globals' cockpit, or it when that is none. A cockpit without a machine opens no script, an engine guard.</param>
+	/// <param name="cockpit">The cockpit. One without a machine opens no script, an engine guard.</param>
 	/// <param name="block">The clock's <c>.GAU</c> block.</param>
 	/// <param name="scripts">The script manager.</param>
 	/// <param name="font"><c>ColorSchemePanels</c>' first font, <c>cpblue</c>.</param>
-	/// <param name="now">The clock <c>000981c4</c>.</param>
+	/// <param name="now">The clock count now.</param>
 	internal Es1CockpitClock(Es1Cockpit cockpit, Es1GauClockBlock block, Es1TtmManager scripts, HudFont? font, uint now) {
 		_cockpit = cockpit;
 		Rect = Es1Rect.From(block.Rect);
@@ -92,15 +84,12 @@ public sealed class Es1CockpitClock {
 	/// <summary><c>00094b56</c>: set on every other advance, when the minute goes on and the colon is drawn.</summary>
 	public bool ColonLit { get; private set; }
 
-	/// <summary>The time shown, the digits <c>000bd504</c> and <c>000bd508</c>, "HH:MM".</summary>
+	/// <summary>The time shown: the hour digits, a colon and the minute digits.</summary>
 	public string Time => $"{new string(_hours)}:{new string(_minutes)}";
 
 	/// <summary>
-	/// Slot <c>+0xc</c>, <c>CockpitClock_Tick</c> (<c>000435c0</c>), from <c>Cockpit_DrawFrame</c> each frame: marked
-	/// while a view change is staged; while marked, the rect from the hour label's first corner to the minute label's
-	/// second copied from the page on the screen to the page drawn (<c>Widget_DrawToCockpit</c>(0, rect, 0)) and the mark
-	/// cleared; and once the clock count has passed <see cref="NextAdvance"/>, <see cref="Advance"/>, the next
-	/// advance <see cref="AdvanceInterval"/> counts on and the mark set.
+	/// <c>CockpitClock_Tick</c> (<c>000435c0</c>), each frame: copies a marked clock to the page being drawn, and
+	/// advances it once <see cref="NextAdvance"/> has passed.
 	/// </summary>
 	/// <param name="now">The clock count now.</param>
 	public void Tick(uint now) {
@@ -124,11 +113,9 @@ public sealed class Es1CockpitClock {
 	public void Update() => Advance();
 
 	/// <summary>
-	/// <c>CockpitClock_Advance</c> (<c>00043658</c>): <see cref="ColonLit"/> toggled, and when it comes on a minute
-	/// added, 00 to 59, the hour then going on from 00 to 24, and the minute after 24:59 making 00:00, or in the expansion
-	/// (<c>ES1XDBSIM 00047bd0</c>) from 00 to 99 and after 99:59; then, when
-	/// <c>CockpitView_RectCornerVisible</c> passes the hour label's rect, inside the canvas push the hour's and the
-	/// minute's text drawn (<c>Label_SetText</c>), the hour's fill clearing the rect first, and the colon's while lit.
+	/// <c>CockpitClock_Advance</c> (<c>00043658</c>): toggles <see cref="ColonLit"/>, adds a minute when it comes on
+	/// and redraws the clock. The time wraps to 00:00 after 24:59, or in the expansion (<c>ES1XDBSIM 00047bd0</c>)
+	/// after 99:59.
 	/// </summary>
 	public void Advance() {
 		ColonLit = !ColonLit;

@@ -6,18 +6,13 @@ using Herculan.Es1.Sim;
 namespace Herculan.Es1.Projectiles;
 
 /// <summary>
-/// The projectile base the four classes share, a <c>TS_OBJ</c> of <c>g_ProjectilePool</c> with ES2's fields 6 lower
-/// (docs/es1/simulation/projectiles.md#the-projectile-classes): the type tag 3, the angles and the frame built from them,
-/// the position, the shape instance, the subtype byte, the owner and the projectile record.
+/// The base the projectile classes share (docs/es1/simulation/projectiles.md#the-projectile-classes).
 /// </summary>
 public abstract class Es1Projectile {
 	/// <summary>The type tag every class stores at <c>+0</c>, which the distance bands' shades list is keyed by.</summary>
 	public const byte TypeTag = 3;
 
-	/// <summary>
-	/// <c>TSObj_Ctor</c> on the shape, none for a beam tracer; the subtype byte <c>+0x3b</c> and the
-	/// projectile record <c>+0x48</c>.
-	/// </summary>
+	/// <summary>The part of the constructors the classes share.</summary>
 	/// <param name="shape">The shape, or null.</param>
 	/// <param name="subtype">The projectile subtype.</param>
 	/// <param name="record">The projectile record, or null.</param>
@@ -31,7 +26,7 @@ public abstract class Es1Projectile {
 	/// <summary>The shape instance's shape, <c>+0x2e</c>'s; null for none.</summary>
 	public TSObject? Shape { get; }
 
-	/// <summary>The shape instance's cell frames, its <c>+8</c>, one per sequence of the shape; each starts at 0.</summary>
+	/// <summary>The shape instance's cell frames, one per sequence of the shape; each starts at 0.</summary>
 	public short[] CellFrames { get; }
 
 	/// <summary><c>+0x3b</c>, the subtype, which picks the type record.</summary>
@@ -52,7 +47,7 @@ public abstract class Es1Projectile {
 	/// <summary><c>+0x2c</c>, the frame-valid word: 0 rebuilds the frame from the angles.</summary>
 	public short RotationWord { get; set; }
 
-	/// <summary><c>Context_GetTransform</c> of <c>+6</c>: the rotation from the angles, at the position.</summary>
+	/// <summary><c>Context_GetTransform</c> of the angles: their rotation, at the position.</summary>
 	public Transform3 Frame {
 		get {
 			var frame = Transform3.FromEuler(Angles.Pitch, Angles.Roll, Angles.Heading);
@@ -67,16 +62,16 @@ public abstract class Es1Projectile {
 	public virtual int DrawnCellFrame => CellFrames.Length > 0 ? CellFrames[0] : 0;
 
 	/// <summary>Slot <c>+0x18</c>, the tick: 1 when the projectile ends.</summary>
+	/// <param name="tick">The tick.</param>
 	public abstract short Tick(Es1ProjectileTick tick);
 
-	/// <summary>Slot <c>+0xc</c> with 3, the class destructor, which queues it for the pool; a class's own part first.</summary>
+	/// <summary>A class's own part of its destructor; the pool queues the projectile for deletion.</summary>
 	public virtual void Destroy() {
 	}
 
 	/// <summary>
-	/// The cell step the missile's and the gun round's ticks share: the cell frame of a sequence one on, modulo
-	/// the shape's frame count for it (its <c>+0x20</c> table). Retail divides by a count of 0, which no retail shape
-	/// holds; here such a sequence stands.
+	/// The cell step the missile's and the gun round's ticks share: the sequence's cell frame one on, wrapping at the
+	/// shape's frame count. Retail divides by a count of 0, which no retail shape holds; here such a sequence stands.
 	/// </summary>
 	/// <param name="sequence">The sequence.</param>
 	protected void StepCellFrame(int sequence) {
@@ -90,10 +85,8 @@ public abstract class Es1Projectile {
 	}
 
 	/// <summary>
-	/// The sweep a missile's and a gun round's ticks run over the step along the frame's Y axis
-	/// (<c>Transform_ApplyToShortPoint</c>), with the type record's slack as the ray's clearance:
-	/// <see cref="Es1ShotSweep.Raycast"/> of the shot the delegate builds on the ray; a strike answers true,
-	/// otherwise the position takes the step's end.
+	/// The sweep a missile's and a gun round's ticks share, over the step along the frame's Y axis: true on a strike,
+	/// otherwise the position moves to the step's end.
 	/// </summary>
 	/// <param name="tick">The tick.</param>
 	/// <param name="step">The step.</param>

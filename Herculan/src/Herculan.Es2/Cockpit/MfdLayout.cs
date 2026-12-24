@@ -218,6 +218,10 @@ public static class MfdLayout {
 
 	/// <summary>A button's rect and the pair of bank frames it draws unlit and lit.</summary>
 	/// <param name="X0">Left edge, GAU, relative to the inset screen origin — negative for the F-key column.</param>
+	/// <param name="Y0">Top edge, in the same space as <paramref name="X0"/>.</param>
+	/// <param name="X1">Right edge.</param>
+	/// <param name="Y1">Bottom edge.</param>
+	/// <param name="UnlitFrame">The bank frame drawn unlit.</param>
 	/// <param name="Caption">Index into <see cref="CaptionGroup"/>, or -1 for the mode buttons, whose caption is "F"+(index+1).</param>
 	public readonly record struct Button(int X0, int Y0, int X1, int Y1, int UnlitFrame, int Caption) {
 		/// <summary>Inclusive width, GAU.</summary>

@@ -195,6 +195,7 @@ public sealed class StatusAlertPanel {
 	/// <summary>
 	/// Raises the panel for a status.
 	/// </summary>
+	/// <param name="status">The mission status the panel reports.</param>
 	/// <param name="failureLines">
 	/// The outstanding objective's own failure text, used in place of the table's body for
 	/// <see cref="MissionStatus.InProgress"/> — the constructor's <c>DAT_004d1f1c</c> substitution.
@@ -295,6 +296,7 @@ public sealed class StatusAlertPanel {
 	/// cancel widget, which the constructor also sets to button 0 — for every two-button status the one that
 	/// carries on. The press flashes the button, so the panel stays up one more frame; see <see cref="Present"/>.
 	/// </summary>
+	/// <param name="key">The key.</param>
 	/// <param name="nowTicks"><c>Time_GetCoarseTicks</c>, on a clock that runs while the panel is up.</param>
 	/// <returns>True when the key was the panel's to answer.</returns>
 	public bool HandleKey(AlertPanelKey key, long nowTicks) =>

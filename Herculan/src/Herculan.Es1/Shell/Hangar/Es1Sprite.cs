@@ -11,27 +11,26 @@ namespace Herculan.Es1.Shell.Hangar;
 public sealed record Es1SpriteSurface(Es1VideoMemory Display, Es1DirtyList Dirty);
 
 /// <summary>
-/// The 34-byte sprite of the sprites' file (docs/es1/formats/herc-diagrams.md#sprites): a bitmap at a point that saves
-/// what is under it when drawn and puts it back when erased. Its <c>GLRectangleRegion</c> at <c>+6</c> holds the rect
-/// <see cref="Rect"/>, both corners inside it, as every region rect the raster copies.
+/// The sprite of the sprites' file (docs/es1/formats/herc-diagrams.md#sprites): a bitmap at a point that saves what is
+/// under it when drawn and puts it back when erased. <see cref="Rect"/> has both corners inside it.
 /// </summary>
 public sealed class Es1Sprite {
-	/// <summary>The page <c>0007fcce</c>, 3 in the image, that a sprite with <see cref="Keep"/> other than 0 keeps its background on.</summary>
+	/// <summary>The page a sprite with <see cref="Keep"/> other than 0 keeps its background on.</summary>
 	public const int KeepPage = 3;
 
 	/// <summary><c>+0</c>, set once drawn.</summary>
 	public bool Drawn { get; private set; }
 
-	/// <summary><c>+1</c>, how the background is kept: 0 in <see cref="Background"/>, any other on <see cref="KeepPage"/>.</summary>
+	/// <summary>How the background is kept: 0 in <see cref="Background"/>, any other on <see cref="KeepPage"/>.</summary>
 	public byte Keep { get; private set; }
 
 	/// <summary><c>+2</c>, the bitmap, or null.</summary>
 	public DynamixBitmap? Bitmap { get; private set; }
 
-	/// <summary>The region's rect, <c>+0xe</c> to <c>+0x1a</c>; <c>Sprite_Ctor</c> (<c>00023f2c</c>) zeroes it.</summary>
+	/// <summary>The region's rect; zero until <see cref="Set"/>.</summary>
 	public Es1Rect Rect { get; private set; }
 
-	/// <summary><c>+0x1e</c>, the saved background, <c>Region_PixelCount</c> cells of the region; null for none.</summary>
+	/// <summary>The saved background, the region's cells; null for none.</summary>
 	public ushort[]? Background { get; private set; }
 
 	/// <summary>
@@ -43,12 +42,7 @@ public sealed class Es1Sprite {
 	/// <summary>The region <see cref="Draw"/> last used, <see cref="Rect"/> or its squash, which <see cref="Erase"/> puts back. <b>This engine's own.</b></summary>
 	private Es1Rect _drawnRect;
 
-	/// <summary>
-	/// <c>Sprite_Set</c> (<c>000216e0</c>): the bitmap and keep byte stored, the rect's corner (<i>x</i>, <i>y</i>),
-	/// the buffer freed; with a bitmap the far corner (<i>x</i> + its width <c>+6</c>, <i>y</i> + its height <c>+4</c>)
-	/// and, for a keep byte of 0, a buffer of the region's cells; with none the right edge 0, the bottom left as it
-	/// was; the drawn byte cleared.
-	/// </summary>
+	/// <summary><c>Sprite_Set</c> (<c>000216e0</c>) (docs/es1/formats/herc-diagrams.md#sprites).</summary>
 	/// <param name="keep">The keep byte; 0 takes a buffer.</param>
 	/// <param name="x">The corner's x.</param>
 	/// <param name="y">The corner's y.</param>
@@ -79,13 +73,8 @@ public sealed class Es1Sprite {
 	}
 
 	/// <summary>
-	/// <c>Sprite_Draw</c> (<c>000217a9</c>)(sprite), with a bitmap: the source page set to page 2; for <see cref="Keep"/> 0
-	/// the region of page 2 saved into <see cref="Background"/> (<c>Region_Save</c>), otherwise copied onto
-	/// <see cref="KeepPage"/>; the bitmap blitted at the corner on page 2; the region copied from page 2 onto the draw page
-	/// the display held; a dirty box of delay 0 of the bitmap's size at the corner; the source page put back and the drawn
-	/// byte set. The raster's routines draw in the full-screen render context, as <see cref="Menus.Es1Menu.SaveBackground"/>
-	/// takes it. With <see cref="Es1HercSquash.On"/> and a <see cref="FootLine"/>, the region, the blit and the dirty box are
-	/// squashed (<see cref="Es1HercSquash"/>).
+	/// <c>Sprite_Draw</c> (<c>000217a9</c>) (docs/es1/formats/herc-diagrams.md#sprites). With <see cref="Es1HercSquash.On"/>
+	/// and a <see cref="FootLine"/>, the region, the blit and the dirty box are squashed.
 	/// </summary>
 	public void Draw(Es1SpriteSurface surface) {
 		if (Bitmap is not { } bitmap) {
@@ -124,11 +113,8 @@ public sealed class Es1Sprite {
 	}
 
 	/// <summary>
-	/// <c>Sprite_Erase</c> (<c>00021a6e</c>)(sprite), with a bitmap and the drawn byte set: the draw page set to page 2 and
-	/// the background put back there, from <see cref="Background"/> with <c>Region_Restore</c> at the corner for
-	/// <see cref="Keep"/> 0, otherwise copied from <see cref="KeepPage"/>; the region copied from page 2 onto the draw page
-	/// the display held; the dirty box <see cref="Draw"/> adds; the source page put back. The drawn byte stays set. The
-	/// region is the one <see cref="Draw"/> used, squashed or not, whatever the tweak now says.
+	/// <c>Sprite_Erase</c> (<c>00021a6e</c>) (docs/es1/formats/herc-diagrams.md#sprites). The region is the one
+	/// <see cref="Draw"/> used, squashed or not, whatever the tweak now says. The drawn byte stays set.
 	/// </summary>
 	public void Erase(Es1SpriteSurface surface) {
 		if (Bitmap is not { } bitmap || !Drawn) {
@@ -156,10 +142,7 @@ public sealed class Es1Sprite {
 		display.SourcePage = keptSource;
 	}
 
-	/// <summary>
-	/// <c>Sprite_Dtor</c> (<c>00021519</c>)(sprite, flags)'s <c>Sprite_FreeBackground</c> (<c>00021698</c>): the buffer
-	/// freed and the drawn byte cleared; the region's destructors and the free are the collector's here.
-	/// </summary>
+	/// <summary><c>Sprite_Dtor</c> (<c>00021519</c>): the buffer freed and the drawn byte cleared.</summary>
 	public void Dtor() {
 		Background = null;
 		Drawn = false;

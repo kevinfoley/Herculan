@@ -6,12 +6,12 @@ using Herculan.Engine.Platform;
 namespace Herculan.Es1.Install;
 
 /// <summary>
-/// Metaltech: Earthsiege's CD as the Settings window names it: a folder, such as the CD drive or a copy of the disc, or a
-/// disc image (<c>.iso</c>, <c>.bin</c> or <c>.cue</c>) read in place. When the host's environment sets no
-/// <c>ALT_DRIVE</c>, it stands in for the CD drive the install's <c>ES.BAT</c> names (<see cref="Es1EsBat"/>,
-/// docs/es1/shell/launcher.md#the-installers-esbat): a full install's <c>ALT_DRIVE</c>, or the drive a minimum or medium
-/// install's runs <c>ESCD.EXE</c> from. The launcher finds the flic player and the flics on it, and the shell and the
-/// simulator mount its <c>vol\</c> after the install's.
+/// Metaltech: Earthsiege's CD as the Settings window accepts it: a folder, such as the CD drive or a copy of the disc,
+/// or a disc image (<c>.iso</c>, <c>.bin</c> or <c>.cue</c>) read in place. When the host's environment sets no
+/// <c>ALT_DRIVE</c>, it stands in for the CD drive in the install's <c>ES.BAT</c> (<see cref="Es1EsBat"/>,
+/// docs/es1/shell/launcher.md#the-installers-esbat): a full install's <c>ALT_DRIVE</c>, or the drive a minimum or
+/// medium install's runs <c>ESCD.EXE</c> from. The launcher finds the flic player and the flics on it, and the shell
+/// and the simulator mount its <c>vol\</c> after the install's.
 ///
 /// <para>This engine's own, kept in <see cref="PathFile"/> rather than in the install: <c>ES.BAT</c> holds a DOS drive
 /// letter, and a host path written there would break the install for DOS, which cannot see it, and overrun the 25-byte
@@ -101,7 +101,7 @@ public static class Es1Disc {
 	public static bool CurrentFolderHas(string installRoot, GameDisc? currentFolder, string relativePath) =>
 		currentFolder?.FileExists(relativePath) ?? File.Exists(CaseInsensitivePath.Combine(installRoot, relativePath));
 
-	/// <summary>Whether the path names a disc image rather than a folder.</summary>
+	/// <summary>Whether the path is a disc image's rather than a folder's.</summary>
 	/// <param name="path">The folder or image.</param>
 	public static bool IsImage(string path) => !Directory.Exists(path) && File.Exists(path);
 

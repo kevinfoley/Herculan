@@ -4,12 +4,9 @@ using Herculan.Es1.View;
 namespace Herculan.Es1.Shell.Map;
 
 /// <summary>
-/// <c>ShellMap_IntroStep</c> (<c>00009cfb</c>)(map) (docs/es1/shell/map.md#the-intro), and the globals it keeps from one
-/// step to the next: the camera move's start <c>ShellMap_IntroFrom</c> (<c>0009a4ec</c>), end <c>ShellMap_IntroTo</c>
-/// (<c>0009a4fc</c>) and step <c>ShellMap_IntroDelta</c> (<c>0009a4dc</c>), the leg's ticks
-/// <c>ShellMap_IntroLegTicks</c> (<c>0009a50c</c>), the waypoint number <c>ShellMap_IntroWaypoint</c> (<c>0009a510</c>),
-/// the ref pointer <c>ShellMap_IntroWaypointRef</c> (<c>0009a508</c>) and the byte <c>ShellMap_IntroLineWait</c>
-/// (<c>0009a512</c>). They are the image's, so they outlive a map: the shell keeps one of these for its run.
+/// <c>ShellMap_IntroStep</c> (<c>00009cfb</c>) and the globals it keeps from one step to the next
+/// (docs/es1/shell/map.md#the-intro). They are the image's, so they outlive a map: the shell keeps one of these for its
+/// run.
 /// </summary>
 public sealed class Es1ShellMapIntro {
 	private (int X, int Y, int Z) _from, _to, _delta;
@@ -21,10 +18,8 @@ public sealed class Es1ShellMapIntro {
 	private int? _waypointRef;
 
 	/// <summary>
-	/// One step, by the state <see cref="Es1ShellMap.IntroState"/> (docs/es1/shell/map.md#the-intro); every paint is
-	/// <see cref="Es1ShellMapPaint.Paint"/>, slot <c>+4</c>, on the display's draw page, and every deadline test reads
-	/// <c>ShellMap_Ticks</c> afresh, unsigned. After the step, with the intro over, <see cref="Es1ShellMap.RedrawDue"/>
-	/// is cleared. A move's tick count of 0, where retail divides by 0, gives a step of 0, an engine guard.
+	/// One step, by the state <see cref="Es1ShellMap.IntroState"/> (docs/es1/shell/map.md#the-intro); the paints go to the
+	/// display's draw page. A move's tick count of 0, where retail divides by 0, gives a step of 0, an engine guard.
 	/// </summary>
 	/// <param name="map">The map whose intro it is.</param>
 	/// <param name="display">The video memory painted.</param>
@@ -307,10 +302,7 @@ public sealed class Es1ShellMapIntro {
 		static int Divide(int a, int b) => b == 0 ? 0 : a / b;
 	}
 
-	/// <summary>
-	/// The camera at the move's start plus its step times the ticks gone, the move's ticks less those left before the
-	/// deadline.
-	/// </summary>
+	/// <summary>The camera at the move's start plus its step times the ticks gone.</summary>
 	/// <param name="map">The map whose camera moves.</param>
 	/// <param name="ticks">The move's length in ticks.</param>
 	private void MoveCamera(Es1ShellMap map, int ticks) {
@@ -344,10 +336,8 @@ public sealed class Es1ShellMapIntro {
 	private static bool Before(Es1ShellMap map, int deadline) => (uint)Ticks(map) < (uint)deadline;
 
 	/// <summary>
-	/// An objective line, which every caller has tested below the count. State 5 lowers line 0 to −1 when the nav path
-	/// has one waypoint or none, and state <c>0x10</c> then reads the dword before the lines' array, <c>+0x144</c>, as
-	/// a string; the expansion's (<c>ES1XGO 0000b390</c>) goes back to state 5, which lowers the line again and paints
-	/// nothing. Here line −1 is empty in both, an engine guard.
+	/// An objective line, which every caller has tested below the count. Retail can lower line 0 to −1 and read outside the
+	/// lines' array (docs/es1/shell/map.md#open); here line −1 is empty, an engine guard.
 	/// </summary>
 	/// <param name="map">The map.</param>
 	/// <param name="index">The line's index, -1 and up.</param>

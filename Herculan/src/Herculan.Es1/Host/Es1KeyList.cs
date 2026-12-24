@@ -10,8 +10,8 @@ namespace Herculan.Es1.Host;
 /// docs/es1/key-bindings.md gives them, then the keys of HERCULAN's own that ES1 takes (<see cref="Input.Es1FullScreenKey"/>,
 /// <see cref="Input.Es1HostKeyboard.MenuBarTakes"/>). A row whose meaning is Earthsiege 2's takes its <c>.lang</c> entry;
 /// the rest are <c>keys.row.es1_*</c>. ES1 reads a key by its place, as the DOS keyboard's scancodes give it
-/// (<see cref="Input.Es1HostKeyboard"/>), so the list names keys by their place (<see cref="KeyNaming.Position"/>).
-/// A key the simulator's handlers read as another is shown as the doc and the manual show it: the grey arrows and
+/// (<see cref="Input.Es1HostKeyboard"/>), so the list shows keys by their place (<see cref="KeyNaming.Position"/>). A
+/// key the simulator's handlers read as another is shown as the doc and the manual show it: the grey arrows and
 /// <c>Insert</c> for the keypad's keys they send.
 /// </summary>
 public static class Es1KeyList {

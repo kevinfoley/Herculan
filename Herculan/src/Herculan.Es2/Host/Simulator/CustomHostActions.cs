@@ -38,8 +38,7 @@ sealed class CustomHostActions(KeyMap keyMap) {
 
 	/// <summary>
 	/// Returns a test for whether the profile's input for a wheel is held on a given device, which is
-	/// what opens that radial. A radial is aimed by a gamepad's stick, so a radial bound on a joystick cannot be opened
-	/// (docs/herculan/plan-controller-profiles.md, "Open").
+	/// what opens that radial. A radial is aimed by a gamepad's stick, so a radial bound on a joystick cannot be opened.
 	/// </summary>
 	/// <param name="joystick">The joystick.</param>
 	/// <param name="wheel">The wheel's action.</param>

@@ -318,6 +318,7 @@ public sealed class PreferencesPanel {
 	/// panel down in the same pass, before the flash has drawn. The focus walk lands on a greyed row as on any
 	/// other, and pressing one does nothing.
 	/// </summary>
+	/// <param name="key">The key.</param>
 	/// <param name="nowTicks"><c>Time_GetCoarseTicks</c>, on a clock that runs while the panel is up.</param>
 	/// <returns>True when the key was the panel's to answer.</returns>
 	public bool HandleKey(AlertPanelKey key, long nowTicks) =>
@@ -410,6 +411,8 @@ public sealed class PreferencesPanel {
 	/// both landed on it. <c>Widget_OnMouseUp</c> re-hit-tests before it calls the click, so a press dragged
 	/// off its button never fires.
 	/// </summary>
+	/// <param name="panelX">The pointer's x in the panel's space.</param>
+	/// <param name="panelY">The pointer's y in the panel's space.</param>
 	/// <param name="rightButton">
 	/// Whether the release was of the right button — <c>panel+0x2ff</c>, which the click handler takes
 	/// from bit 1 of the click value. Two of the nine rows step backwards on it.

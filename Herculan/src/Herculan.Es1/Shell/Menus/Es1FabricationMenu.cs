@@ -8,11 +8,8 @@ using Herculan.Es1.View;
 namespace Herculan.Es1.Shell.Menus;
 
 /// <summary>
-/// BUILD's screen object, class <c>FabricationMenu</c> (vtable <c>00080ece</c>, <c>0x26</c> bytes)
-/// (docs/es1/shell/repair-and-build.md#build--screen-2000): screen 2000, a window down the right of the hangar's picture
-/// with one chassis' picture, type, mass, speed and weapon capacity, the salvage it needs and the salvage available, the
-/// arrows that step through the chassis the career has made available, and BUILD, which starts that HERC in the marked
-/// slot or, while one is being built, reads SCRAP and gives its salvage back.
+/// BUILD's screen object, class <c>FabricationMenu</c> (vtable <c>00080ece</c>, <c>0x26</c> bytes), screen 2000
+/// (docs/es1/shell/repair-and-build.md#build--screen-2000).
 /// </summary>
 public sealed class Es1FabricationMenu : Es1Menu {
 	/// <summary>The screen and the menu, <c>dlg\menu2000.dlg</c>.</summary>
@@ -25,11 +22,9 @@ public sealed class Es1FabricationMenu : Es1Menu {
 	private const short PrevChassis = 2003, NextChassis = 2004, BuildButton = 2001, Done = 1710;
 
 	/// <summary>
-	/// <c>FabricationMenu_Ctor</c> (<c>000307c9</c>)(0): the screen object, and <c>res32\blueherx.dba</c> loaded with
-	/// <c>Resource_LoadBitmapArray</c> into <c>Fabrication_ChassisArt</c> (<see cref="Es1MenuBanks.ChassisArt"/>).
-	/// <para>With <see cref="ShownChassisFollowsCareer"/> and no HERC being built (<see cref="Es1Hangar.HasMarkedHerc"/>),
-	/// a shown chassis the current career has not made available is then stepped forward as 2004 steps it
-	/// (<see cref="StepChassis"/>), before <see cref="SetOpeningControls"/> prices it.</para>
+	/// <c>FabricationMenu_Ctor</c> (<c>000307c9</c>)(0), which loads <see cref="Es1MenuBanks.ChassisArt"/>. With
+	/// <see cref="ShownChassisFollowsCareer"/> and no HERC being built, a shown chassis the current career has not made
+	/// available is then stepped forward (<see cref="StepChassis"/>), before <see cref="SetOpeningControls"/> prices it.
 	/// </summary>
 	/// <param name="context">The menu context.</param>
 	public Es1FabricationMenu(Es1MenuContext context) : base(context) {
@@ -52,13 +47,10 @@ public sealed class Es1FabricationMenu : Es1Menu {
 	private Es1HangarBay? Bay => Context.Screens.Bay;
 
 	/// <summary>
-	/// <c>Menu_Open</c>'s change for 2000, before the focus (docs/es1/shell/repair-and-build.md#build--screen-2000):
-	/// with no marked HERC (<see cref="Es1Hangar.HasMarkedHerc"/>), BUILD made inactive when <c>Career_Salvage</c> is
-	/// below the price × 1000 (<see cref="Es1ChassisTables.Prices"/>) of <c>Fabrication_Chassis</c> (the expansion's
-	/// <c>ES1XGO 00078274</c>), compared unsigned; with one, BUILD given line <c>0xcd</c>, SCRAP (slot <c>+0x3c</c>,
-	/// <see cref="Es1DUIControl.SetTextFromTable"/>), and both arrows made inactive. BUILD and the arrows are found in
-	/// any state (<c>DUIWindow_FindControlById</c>). The chassis is not tested against what the career has made
-	/// available. With no hangar there is no marked HERC here, an engine guard.
+	/// <c>Menu_Open</c>'s change for 2000 (<c>00039c0b</c>), before the focus
+	/// (docs/es1/shell/repair-and-build.md#build--screen-2000): BUILD made inactive when the pool is below the shown
+	/// chassis' price or, with a HERC being built, BUILD reading SCRAP and both arrows inactive. With no hangar there is
+	/// no marked HERC here, an engine guard.
 	/// </summary>
 	/// <param name="window">The menu's window.</param>
 	/// <param name="hangar">The career's hangar, or null.</param>
@@ -86,14 +78,12 @@ public sealed class Es1FabricationMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// Slot <c>+8</c>, <c>FabricationMenu_OnMessage</c> (<c>000309d7</c>) (docs/es1/shell/repair-and-build.md#build--screen-2000):
-	/// the target looked up among the four ids of <c>FabricationMenu_CaseTable</c> (<c>00080ef4</c>): 2003
-	/// (<c>00030a08</c>) and 2004 (<c>00030b55</c>) <see cref="StepChassis"/>, BUILD given
-	/// <see cref="AffordableState"/> and the panel marked; 2001 (<c>00030c86</c>) <see cref="BuildOrScrap"/> and the panel
-	/// marked; 1710 (<c>00030e77</c>), DONE, <c>CareerRecord_SaveCurrent</c> (<see cref="Es1ShellMission.SaveCurrentRecord"/>),
-	/// the target then passing to <see cref="Es1ShellScreens.HandleMessage"/> as a screen. 2001's case, which waits, is
+	/// Slot <c>+8</c>, <c>FabricationMenu_OnMessage</c> (<c>000309d7</c>)
+	/// (docs/es1/shell/repair-and-build.md#build--screen-2000): the arrows and DONE, whose target then passes to
+	/// <see cref="Es1ShellScreens.HandleMessage"/> as a screen. BUILD's case waits, so it is
 	/// <see cref="OnMessageWaiting"/>'s.
 	/// </summary>
+	/// <param name="message">The menu message.</param>
 	public override void OnMessage(ref Es1MenuMessage message) {
 		switch (message.Target) {
 			case PrevChassis:
@@ -109,6 +99,7 @@ public sealed class Es1FabricationMenu : Es1Menu {
 	}
 
 	/// <summary>2001's case (<c>00030c86</c>): <see cref="BuildOrScrap"/>, which waits, and the panel marked; any other <see cref="OnMessage"/>.</summary>
+	/// <param name="message">The menu message.</param>
 	public override IEnumerable<Es1ShellWait> OnMessageWaiting(StrongBox<Es1MenuMessage> message) =>
 		message.Value.Target == BuildButton ? BuildAndMark() : base.OnMessageWaiting(message);
 
@@ -127,14 +118,12 @@ public sealed class Es1FabricationMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// 2003's and 2004's walk: <c>Fabrication_Chassis</c> (<see cref="Es1MenuGlobals.FabricationChassis"/>) less 1, from 0
-	/// to 7, or plus 1 modulo 8 for <paramref name="forward"/>, until <c>Tech_IsAvailableMenuHandlersCopy</c>
-	/// (<c>00030e83</c>, a copy of <c>Tech_IsAvailable</c>, <see cref="Es1EquipmentState.IsAvailable"/>)(the
-	/// <c>CareerRecord_Current</c> record's equipment <c>+0xa8</c>, chassis, 0) answers non-zero. The expansion's
-	/// (<c>ES1XGO 0002e96b</c>, <c>0002ea41</c>) steps through the <see cref="Es1ShellData.FabricationChoices"/>
-	/// <c>cfg\herc_res.dat</c> indexes, from 0 to the last, and its copy (<c>0002ec94</c>) reads index 8 as the
-	/// APOCALYPSE's entry. Retail walks for ever when no chassis is available, and divides by a count of 0; here the walk
-	/// stops after a round, with no choices the shown one stays, and with no record none is available, engine guards.
+	/// 2003's and 2004's walk to a chassis the career has made available
+	/// (docs/es1/shell/repair-and-build.md#build--screen-2000), over <see cref="Es1ShellData.FabricationChoices"/>
+	/// choices: eight, or the expansion's <c>cfg\herc_res.dat</c> indexes
+	/// (docs/es1/formats/herc-diagrams.md#the-expansions-resource-file). Retail walks for ever when no chassis is
+	/// available, and divides by a count of 0; here the walk stops after a round, with no choices the shown one stays,
+	/// and with no record none is available, engine guards.
 	/// </summary>
 	/// <param name="forward">Whether the walk steps up.</param>
 	private void StepChassis(bool forward) {
@@ -165,12 +154,9 @@ public sealed class Es1FabricationMenu : Es1Menu {
 		(uint)(Price(Context.Data, Context.Globals.FabricationChassis) * 1000) <= (uint)Context.Mission.Roster.Salvage ? Es1DUIControl.Up : Es1DUIControl.Inactive;
 
 	/// <summary>
-	/// 2001's case (<c>00030c86</c>): with no marked HERC (<see cref="Es1Hangar.HasMarkedHerc"/>), the shown chassis built
-	/// (<see cref="Es1HangarBay.BuildIntoSelected"/>), BUILD given line <c>0xcd</c>, SCRAP, and both arrows made inactive;
-	/// with one, the selected HERC, the marked one, scrapped (<see cref="Es1HangarBay.ScrapSelectedHerc"/>), the draw page
-	/// wiped onto the visible one (<see cref="Es1ScreenBlinds.Copy"/>(8, the visible page, the draw page)), BUILD given
-	/// line <c>0xce</c>, BUILD, and both arrows made up. The waits are the scrap's and the wipe's. With no bay nothing is
-	/// built, scrapped or wiped, an engine guard.
+	/// 2001's case (<c>00030c86</c>) (docs/es1/shell/repair-and-build.md#build--screen-2000): builds the shown chassis,
+	/// or scraps the HERC being built. The waits are the scrap's and the wipe's. With no bay nothing is built, scrapped
+	/// or wiped, an engine guard.
 	/// </summary>
 	private IEnumerable<Es1ShellWait> BuildOrScrap() {
 		var bay = Bay;
@@ -234,6 +220,8 @@ public sealed class Es1FabricationMenu : Es1Menu {
 	}
 
 	/// <summary>The shown choice's word of <c>Chassis_PriceTable</c> (<see cref="Es1ChassisTables.Prices"/>) in tons.</summary>
+	/// <param name="data">The shell's shared data.</param>
+	/// <param name="chassis">The shown choice.</param>
 	private static int Price(Es1ShellData data, short chassis) => Es1ChassisTables.Word(data.ChassisTables.Prices, chassis);
 
 	/// <summary>The font slots of the panel: <c>nm_green</c> (<c>000aacda</c>), <c>nm_red1</c> (<c>000aacde</c>) and <c>nm_white</c> (<c>000aacee</c>).</summary>
@@ -269,28 +257,12 @@ public sealed class Es1FabricationMenu : Es1Menu {
 	public static Es1HotspotHandler PanelHandler(Es1MenuContext context) => (render, rect, id) => DrawPanel(context, render, rect);
 
 	/// <summary>
-	/// <c>FabricationMenu_DrawPanel</c> (<c>0002845c</c>) (docs/es1/shell/repair-and-build.md#build--screen-2000), in the window's render context, the alignment 0: the rect
-	/// filled and framed in <see cref="PanelColor"/>; with a marked HERC (<see cref="Es1Hangar.HasMarkedHerc"/>),
-	/// <c>Fabrication_Chassis</c> (<see cref="Es1MenuGlobals.FabricationChassis"/>) set to the chassis of the HERC in
-	/// <c>Hangar_SelectedSlot</c> (<see cref="Es1ShellData.ChassisTableIndex"/>), −1 for none; frame <i>chassis</i> of <see cref="Es1MenuBanks.ChassisArt"/> at the
-	/// rect's corner + (1, 1); the labels in <c>nm_green</c> and the values in <c>nm_white</c>: TYPE: at (75, 34) and line
-	/// <c>0x1b</c> + chassis at (79, 43), MASS: at (75, 52) and <see cref="Es1ChassisTables.Mass"/> at (79, 61), SPEED: at
-	/// (75, 70) and <see cref="Es1ChassisTables.Speed"/> at (79, 79), CAPACITY: at (75, 88) and the entry's mount count
-	/// (<see cref="Es1HercArt.MountCountAt"/>) at (79, 97);
-	/// with a marked HERC, the box (16, 111)–(118, 117) filled and framed in <see cref="ProgressColor"/>, UNDER
-	/// CONSTRUCTION in <c>nm_red1</c> at (17, 117) centered (alignment 2) in a field 102 wide, the alignment 0 again, %
-	/// COMPLETE: at (17, 126) and (<i>c</i> − <see cref="Es1Hangar.MarkedSlotWord"/>) × 100 / <i>c</i> as a word at
-	/// (67, 126), <i>c</i> the chassis' word of <c>Chassis_BuildMissions</c> (<see cref="Es1ChassisTables.BuildMissions"/>); SALVAGE ALLOCATED: with a
-	/// marked HERC and SALVAGE REQUIRED: without at (17, 135), SALVAGE AVAILABLE: at (17, 144), then at (87, 135)
-	/// <see cref="Es1Hangar.Dword"/> (<c>Hangar_MarkedValue</c>) or the chassis' price in tons, and at (87, 144)
-	/// <c>Career_Salvage</c> / 1000, unsigned. The field width stays 102. Retail reads the art and the tables at a chassis
-	/// outside the eight unchecked; such a chassis draws no picture and reads 0 from each table here, engine guards.
-	/// <para>The expansion's twin (<c>ES1XGO 000272a0</c>) reads each label <c>0xe</c> further on
-	/// (<see cref="Es1ShellLines.FabricationLines"/>), prints the mass, the speed, the capacity and the two salvage values
-	/// with <c>%d %s</c> or <c>%3d %s</c> and the line TONS, KPH or WEAPONS (<see cref="Es1ShellLines.UnitLines"/>), and
-	/// draws the salvage labels at <i>x</i> 16 and the values at 88 and 85. Its <c>Fabrication_Chassis</c> is a
-	/// <c>cfg\herc_res.dat</c> index, the marked HERC's set with <c>HercResources_ChassisIndex</c> (<c>000225cc</c>), its
-	/// capacity that file's mount count (<c>[00077f28]</c>), and the ninth index draws the APOCALYPSE, line <c>0x23</c>.</para>
+	/// <c>FabricationMenu_DrawPanel</c> (<c>0002845c</c>) and the expansion's twin (<c>ES1XGO 000272a0</c>), told apart by
+	/// <see cref="Es1ShellLines.UnitLines"/> (docs/es1/shell/repair-and-build.md#build--screen-2000,
+	/// docs/es1/formats/herc-diagrams.md#the-expansions-resource-file). With a HERC being built the shown chassis is set
+	/// to the selected HERC's, which outlasts the panel. Retail reads the art and the tables at a chassis outside them
+	/// unchecked; such a chassis draws no picture and reads 0 from each table here, and a chassis that takes no missions
+	/// shows 0 progress, engine guards.
 	/// </summary>
 	/// <param name="context">The menu context.</param>
 	/// <param name="render">The render context drawn through.</param>
@@ -348,6 +320,8 @@ public sealed class Es1FabricationMenu : Es1Menu {
 	}
 
 	/// <summary>A value formatted as <c>sprintf</c> formats it, with the invariant culture.</summary>
+	/// <param name="format">The composite format string.</param>
+	/// <param name="values">The values formatted.</param>
 	private static string Format(string format, params object[] values) => string.Format(CultureInfo.InvariantCulture, format, values);
 
 	/// <summary>A bank's frame; none outside the bank or without one.</summary>

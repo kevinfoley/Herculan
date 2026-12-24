@@ -5,13 +5,16 @@ using Herculan.Es1.View;
 namespace Herculan.Es1.Gunsight;
 
 /// <summary>
-/// The compass, <c>HudHeadingTape_Ctor</c> (<c>ES1DBSIM 00033c20</c>): a <c>0x54</c>-byte rotation indicator on
-/// <c>HRevRotationGaugeVtable</c> (<c>0009374e</c>) that slides two frames of <see cref="Es1GunsightBanks.HTick"/>
-/// through its rect (docs/es1/simulation/cockpit-gunsight-hud.md#the-heading-tape). Its add-delta slot is the set-heading,
-/// which reads the cockpit's machine rather than the delta.
+/// The compass, <c>HudHeadingTape_Ctor</c> (<c>ES1DBSIM 00033c20</c>): a rotation indicator that slides two frames of
+/// <see cref="Es1GunsightBanks.HTick"/> through its rect
+/// (docs/es1/simulation/cockpit-gunsight-hud.md#the-heading-tape). Its add-delta slot is the set-heading, which reads
+/// the cockpit's machine rather than the delta.
 /// </summary>
 public sealed class Es1HudHeadingTape : Es1HudRotationIndicator {
-	/// <summary>The rotation indicator's constructor, then <c>HudHeadingTape_Recompute</c> directly.</summary>
+	/// <summary>The rotation indicator's constructor, then the tape's own recompute.</summary>
+	/// <param name="cockpit">The cockpit.</param>
+	/// <param name="banks">The gunsight's bitmap banks.</param>
+	/// <param name="rect">The tape's rectangle.</param>
 	public Es1HudHeadingTape(Es1Cockpit cockpit, Es1GunsightBanks banks, Es1Rect rect) : base(cockpit, banks, rect) {
 		RecomputeTape();
 	}
@@ -35,9 +38,9 @@ public sealed class Es1HudHeadingTape : Es1HudRotationIndicator {
 	public override void Recompute() => RecomputeTape();
 
 	/// <summary>
-	/// <c>HudHeadingTape_SetLimits</c> (<c>00033eac</c>)(tape, max, min): (max − min) /
-	/// width at <c>+0x40</c>, then the bar's set-limits, whose recompute writes <i>P</i> back. With a width of 0, where
-	/// retail divides by zero, the store is skipped: an engine guard no retail layout reaches.
+	/// <c>HudHeadingTape_SetLimits</c> (<c>00033eac</c>): the bar's set-limits, with <see cref="FramePixels"/> stored first,
+	/// which the recompute then writes over. With a width of 0, where retail divides by zero, the store is skipped: an
+	/// engine guard no retail layout reaches.
 	/// </summary>
 	/// <param name="max">The upper limit.</param>
 	/// <param name="min">The lower limit.</param>
@@ -50,13 +53,9 @@ public sealed class Es1HudHeadingTape : Es1HudRotationIndicator {
 	}
 
 	/// <summary>
-	/// <c>HudHeadingTape_SetHeading</c> (<c>00033d08</c>), the add-delta slot: the delta unread, the strip
-	/// placed for the cockpit's machine's heading <i>h</i> = −<c>+0xa</c> as an unsigned 16-bit value, with <i>W</i> the
-	/// width and <i>F</i> the frame count: <i>q</i> = (<i>h</i> × <i>P</i>) &gt;&gt; 10, the frame <i>q</i> / <i>W</i> and
-	/// the offset <i>q</i> mod <i>W</i> plus ((<i>h</i> &gt;&gt; 8) × ((<i>P</i> × <c>0xe39</c>) &gt;&gt; 10)) &gt;&gt; 8;
-	/// an offset of <i>W</i> or more takes <i>W</i> off and the next frame, wrapped to 0 at <i>F</i>; then the strip at
-	/// <i>x0</i> − the offset, the frame and the one after it, wrapped at <i>F</i>. With no machine, width or bank
-	/// nothing moves, an engine guard.
+	/// <c>HudHeadingTape_SetHeading</c> (<c>00033d08</c>), the add-delta slot: places the strip and picks its two frames for
+	/// the heading of the cockpit's machine (docs/es1/simulation/cockpit-gunsight-hud.md#the-heading-tape). With no machine,
+	/// width or bank nothing moves, an engine guard.
 	/// </summary>
 	/// <param name="delta">The delta, unread.</param>
 	public override void AddDelta(short delta) {
@@ -83,9 +82,8 @@ public sealed class Es1HudHeadingTape : Es1HudRotationIndicator {
 	}
 
 	/// <summary>
-	/// <c>HudHeadingTape_Paint</c> (<c>00033dd4</c>), in the canvas push: the context's columns narrowed to the tape's
-	/// <i>x0</i> and <i>x1</i> less the origin's <i>x</i>, and that <i>x</i> set to the tape's <i>x0</i> less itself; the
-	/// left frame at (<see cref="StripX"/>, <i>y0</i>) and the right frame a width further on; the context put back.
+	/// <c>HudHeadingTape_Paint</c> (<c>00033dd4</c>): the two frames side by side, in the canvas push with its columns
+	/// narrowed to the tape's.
 	/// </summary>
 	public override void Paint() {
 		var canvas = Cockpit.PushCanvasContext();

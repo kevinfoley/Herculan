@@ -43,16 +43,12 @@ public sealed class Es1Music {
 	public bool Switching { get; set; }
 
 	/// <summary>
-	/// <c>Music_Tick</c> (<c>000585dc</c>), with the preferences' option 0 (<c>000bd562</c>),
-	/// as the doc section lays it out. The clock is <see cref="Es1SimClock.Clock"/>. A seen object is measured from
-	/// <see cref="Es1SimGlobals.LocalPlayerMech"/> with <c>Math_DistanceBetweenPoints</c> (<c>00063c20</c>) before the
-	/// cockpit's two target tests, and a flyer's distance the same way.
-	///
-	/// <para>Engine guards: with no player's machine, through which retail reads, no object is close and no flyer far;
-	/// with no cockpit (<see cref="Es1SimGlobals.CockpitViewInstance"/>), which retail passes unchecked, none can be
-	/// targeted; an object with no group, whose action and side retail reads through, is passed over; and with no song
-	/// object, where retail calls through a null one, the switch's volume steps do nothing and
-	/// the fade ends at once.</para>
+	/// <c>Music_Tick</c> (<c>000585dc</c>) (docs/es1/simulation/main-loop.md#the-music--music_tick-000585dc). The clock is
+	/// <see cref="Es1SimClock.Clock"/>.
+	/// <para>Engine guards: with no player's machine, through which retail reads, no object is close and no flyer far; with no
+	/// cockpit (<see cref="Es1SimGlobals.CockpitViewInstance"/>), which retail passes unchecked, none can be targeted; an
+	/// object with no group, whose action and side retail reads through, is passed over; and with no song object, where retail
+	/// calls through a null one, the switch's volume steps do nothing and the fade ends at once.</para>
 	/// </summary>
 	/// <param name="globals">The simulation's globals.</param>
 	/// <param name="musicOption">The preferences' option 0.</param>

@@ -118,6 +118,7 @@ public sealed partial class MechObject {
 	/// path with an absolute one and closes the clamp to one side of zero, since a lever's travel
 	/// only spans one direction.</para>
 	/// </summary>
+	/// <param name="world">The running simulation.</param>
 	/// <param name="turn">
 	/// The steering stick, normally <see cref="MechControls.Turn"/> straight through. Center Body
 	/// (<see cref="CenterBodyTick"/>) substitutes its own, which is why the caller passes it rather
@@ -211,6 +212,9 @@ public sealed partial class MechObject {
 	/// stopping dead. Its obstacle avoidance is skipped with it.</para>
 	///
 	/// </summary>
+	/// <param name="world">The running simulation.</param>
+	/// <param name="turn">The steering input.</param>
+	/// <param name="desired">The desired speed.</param>
 	/// <param name="ignoreObstacles">The original's fourth argument, handed on to <see cref="ObstacleAvoidance"/>; only the ramming think sets it.</param>
 	private void LocomotionTick(SimWorld world, short turn, short desired, bool ignoreObstacles = false) {
 		if (Thread is not { } thread) {

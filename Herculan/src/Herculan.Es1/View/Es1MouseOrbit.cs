@@ -17,6 +17,7 @@ namespace Herculan.Es1.View;
 /// (<see cref="Input.Es1HostMouse.HostTakesLeftButton"/>): retail's cockpit takes clicks in its external view on the
 /// widgets it no longer draws, which a drag would press.</para>
 /// </summary>
+/// <param name="chain">The mission's view chain, whose orbit the drag turns.</param>
 /// <param name="held">Whether something over the mission holds the input, the host's pause menu or its free camera.</param>
 public sealed class Es1MouseOrbit(Es1ViewChain chain, Func<bool> held) {
 	private readonly MouseOrbitDrag _drag = new();

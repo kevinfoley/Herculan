@@ -36,12 +36,14 @@ public sealed class Es1DirtyList {
 	public int Count => _boxes.Count;
 
 	/// <summary>
-	/// <c>DirtyBox_Add</c> (<c>00040f00</c>)(delay, height, width, y, x), stack order: nothing for a box off the display,
-	/// <see cref="Es1VideoMemory.PageWidth"/> × <see cref="Es1VideoMemory.PageHeight"/>; a negative <i>x</i> or <i>y</i>
-	/// added to the width or height and set to 0; the box widened to whole groups of four columns; the width cut to
-	/// <i>W</i> − 1 − <i>x</i> and the height to <i>H</i> − 1 − <i>y</i> when they run past; and with both non-zero a
-	/// record made and given to <see cref="Insert"/>. The arithmetic is retail's on <c>int16</c>s.
+	/// <c>DirtyBox_Add</c> (<c>00040f00</c>) (docs/es1/rendering/screen-pages.md#dirty-boxes). The arithmetic is retail's on
+	/// <c>int16</c>s.
 	/// </summary>
+	/// <param name="x">The box's left column.</param>
+	/// <param name="y">Its top row.</param>
+	/// <param name="width">Its width.</param>
+	/// <param name="height">Its height.</param>
+	/// <param name="delay">The passes of the list that come before the one that copies the box.</param>
 	public void Add(int x, int y, int width, int height, int delay) {
 		int right = Es1VideoMemory.PageWidth - 1, bottom = Es1VideoMemory.PageHeight - 1;
 		short sx = (short)x, sy = (short)y, sw = (short)width, sh = (short)height;
@@ -81,6 +83,11 @@ public sealed class Es1DirtyList {
 	}
 
 	/// <summary><c>DirtyBox_AddRect</c> (<c>00041062</c>)(delay, inclusive rect): <see cref="Add"/> of its box.</summary>
+	/// <param name="x0">The rect's left column.</param>
+	/// <param name="y0">Its top row.</param>
+	/// <param name="x1">Its right column, inclusive.</param>
+	/// <param name="y1">Its bottom row, inclusive.</param>
+	/// <param name="delay">The passes of the list that come before the one that copies the box.</param>
 	public void AddRect(int x0, int y0, int x1, int y1, int delay) => Add(x0, y0, x1 - x0 + 1, y1 - y0 + 1, delay);
 
 	/// <summary>
@@ -89,6 +96,7 @@ public sealed class Es1DirtyList {
 	/// the two areas, <i>U</i> ≤ <i>S</i> and <i>S</i> − <i>U</i> is largest above 0, the first of equals, takes the box
 	/// round both, keeping its area; with none the new record goes in front.
 	/// </summary>
+	/// <param name="added">The new record.</param>
 	private void Insert(Box added) {
 		Box? best = null;
 		int bestSaving = 0;
@@ -120,13 +128,7 @@ public sealed class Es1DirtyList {
 		(best.X, best.Y, best.Width, best.Height) = merged;
 	}
 
-	/// <summary>
-	/// <c>DirtyList_Flush</c> (<c>000413db</c>): the display's
-	/// source and draw pages set; each record of delay 0 copied from the source page to the draw page as the inclusive
-	/// rect {<i>x</i>, <i>y</i>, <i>x</i> + width, <i>y</i> + height}, cut to the flush context's clip rect, so one column
-	/// and one row past the box; every record's delay lowered by 1; the two pages put back; and
-	/// <c>DirtyList_Prune</c> (<c>0004109c</c>), every record whose delay is now below 0 freed.
-	/// </summary>
+	/// <summary><c>DirtyList_Flush</c> (<c>000413db</c>) (docs/es1/rendering/screen-pages.md#dirty-boxes).</summary>
 	/// <param name="drawPage">The page the records are copied to.</param>
 	/// <param name="sourcePage">The page the records are copied from.</param>
 	public void Flush(int drawPage, int sourcePage) {

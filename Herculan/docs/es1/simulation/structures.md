@@ -166,7 +166,7 @@ ES2's also runs a launcher form, rolls the launcher's barrels, and keeps its tar
 ```
 step = Math_Q8Multiply(in, |in|)                       // |-0x8000| taken as 0x7fff
 Math_RateLimitedMoveToward(rateLimit[axis], Math_Q8Multiply(gain[axis], step), &rate[axis])   // +0x1a2
-angle[axis] = clamp(angle[axis] + rate[axis], min[axis], max[axis])                           // +0x1a6
+angle[axis] = clamp(angle[axis] + rate[axis], min[axis], max[axis])                           // +0x1a6, max tested first
 AnimThread_SeekToPosition(thread[axis], (unsigned)angle[axis] >> 2, axis)
 ```
 

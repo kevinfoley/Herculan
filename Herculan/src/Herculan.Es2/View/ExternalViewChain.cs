@@ -337,6 +337,7 @@ public sealed class ExternalViewChain {
 	/// <param name="trigger">The tick's trigger.</param>
 	/// <param name="controlsDriveCamera">Whether the steering, throttle and trigger reach the camera; otherwise it is steered with
 	/// nothing, which lets its rates run down.</param>
+	/// <param name="terrain">The zone's heightmap, or null.</param>
 	/// <param name="deathCamera">Runs <see cref="DeathCameraTick"/>, which <c>Sim_MainTick</c> calls while the player's machine is
 	/// destroyed and the simulation is not frozen.</param>
 	/// <returns>Whether the death camera's countdown has run out: the moment to raise the status alert.</returns>

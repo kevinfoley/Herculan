@@ -4,12 +4,9 @@ using Herculan.Es1.View;
 namespace Herculan.Es1.Shell;
 
 /// <summary>
-/// The shell's mouse queue (docs/es1/shell/map.md#picking-a-gadget), which presses the war map's gadgets: the shell's
-/// copies of the simulator's <c>CockpitMouse_*</c> functions, their statements in other code but for the globals and the
-/// guards below, run on <see cref="Es1CockpitMouse"/>. The shell's queue has its own callback flag, follow byte and
-/// clock, presses the menus' widget globals (<see cref="Menus.Es1MenuGlobals.Widgets"/>), whose active root the map's
-/// gadget window becomes, and replays no tape. The menus' windows take the mouse through their own callbacks
-/// (<see cref="Menus.Es1ShellMouse"/>).
+/// The shell's mouse queue (docs/es1/shell/startup.md#the-mouse-queue), which presses the war map's gadgets: the
+/// simulator's <c>CockpitMouse_*</c> functions on the shell's globals, run on <see cref="Es1CockpitMouse"/>. The menus'
+/// windows take the mouse through their own callbacks (<see cref="Menus.Es1ShellMouse"/>).
 /// </summary>
 public sealed class Es1ShellMouseQueue {
 	private readonly Es1CockpitMouse _queue;
@@ -26,42 +23,32 @@ public sealed class Es1ShellMouseQueue {
 	/// <summary>The queue the shell's functions share with the simulator's.</summary>
 	public Es1CockpitMouse Queue => _queue;
 
-	/// <summary>
-	/// The byte <c>000aa778</c>, 0 in the image, which the war map sets and its destructor clears: the callback
-	/// <c>00010900</c> queues nothing while it is clear (docs/es1/shell/war-map.md#open).
-	/// </summary>
+	/// <summary><c>CockpitMouseLive</c> (<c>000aa778</c>), 0 in the image: the callback queues nothing while it is clear.</summary>
 	public bool Live {
 		get => _queue.Live;
 		set => _queue.Live = value;
 	}
 
 	/// <summary>
-	/// The byte <c>0007e5df</c>, 1 in the image, which <see cref="Es1ShellMission.Prepare"/> clears: while it is set the
-	/// callback moves the drawn cursor to the pointer.
+	/// <c>Cursor_FollowsMouse</c> (<c>0007e5df</c>), 1 in the image, which <see cref="Es1ShellMission.Prepare"/> clears:
+	/// while it is set the callback moves the drawn cursor to the pointer.
 	/// </summary>
 	public bool FollowsMouse {
 		get => _queue.FollowsMouse;
 		set => _queue.FollowsMouse = value;
 	}
 
-	/// <summary>The clock the callback stamps records with, <c>0007e6fc</c> (<see cref="Es1ShellTime.AnmClock"/>); 0 until the host wires it in.</summary>
+	/// <summary>The clock the callback stamps records with (<see cref="Es1ShellTime.AnmClock"/>); 0 until the host wires it in.</summary>
 	public Func<uint> Now {
 		get => _queue.Now;
 		set => _queue.Now = value;
 	}
 
-	/// <summary>
-	/// <c>MouseEventQueue_Start</c> (<c>00010559</c>), <c>CockpitMouse_Init</c>'s statements (<see cref="Es1CockpitMouse.Init"/>):
-	/// the callback <c>00010900</c> registered with the shell's mouse, its slot kept at <c>0007e5d4</c>; the queues of
-	/// queueSize records, one less taken; no active root and nothing pressed.
-	/// </summary>
+	/// <summary><c>MouseEventQueue_Start</c> (<c>00010559</c>).</summary>
 	/// <param name="queueSize"><c>CtlMgr_QueueSize</c>, <see cref="HercWorks.Core.Data.File.Bnd.Es1CtlMgrBnd.QueueSize"/>.</param>
 	public void Start(int queueSize) => _queue.Init(_driver, queueSize);
 
-	/// <summary>
-	/// <c>MouseEventQueue_Stop</c> (<c>000106af</c>): the callback taken off the driver, the slot <c>0007e5d4</c>
-	/// cleared and both queues freed (<see cref="Es1CockpitMouse.RemoveCallback"/>).
-	/// </summary>
+	/// <summary><c>MouseEventQueue_Stop</c> (<c>000106af</c>).</summary>
 	public void Stop() => _queue.RemoveCallback();
 
 	/// <summary>

@@ -15,6 +15,7 @@ public sealed partial class MechObject {
 	/// <c>travelling</c> and <c>following</c> call against whatever they are watching. It picks where
 	/// on the target the shot should go, by the target's own class, and hands the point on.
 	/// </summary>
+	/// <param name="world">The running simulation.</param>
 	/// <param name="subject">The object to shoot at; null takes <see cref="SimObject.Target"/>.</param>
 	/// <param name="aspect">
 	/// How far the target's own aim is from this machine. The original computes it in three places and

@@ -45,6 +45,7 @@ public static class ShellCampaignLaunch {
 	/// the theater.
 	/// </summary>
 	/// <param name="directory">The folder the files are written into.</param>
+	/// <param name="content">The archives the shell reads.</param>
 	/// <param name="stage">The career stage.</param>
 	/// <param name="mission">The mission's position in the stage.</param>
 	/// <param name="skill">The player pilot's skill, the mission's difficulty.</param>
@@ -75,11 +76,19 @@ public static class ShellCampaignLaunch {
 	/// <see cref="Write"/> for a mission already read: its <c>.MSN</c> and its text, or null, named by a path, loaded at a career
 	/// position, which seeds the flags and picks the theater.
 	/// </summary>
+	/// <param name="directory">The folder the files are written into.</param>
+	/// <param name="content">The archives the shell reads.</param>
 	/// <param name="stage">The career stage.</param>
 	/// <param name="mission">The mission's position in the stage.</param>
 	/// <param name="missionPath">The mission's path.</param>
 	/// <param name="msn">The mission's <c>.MSN</c>.</param>
 	/// <param name="text">The mission's text, or null.</param>
+	/// <param name="skill">The career's skill setting.</param>
+	/// <param name="flags">The mission flags, seeded by the career position.</param>
+	/// <param name="clearList">The clear list the load is given.</param>
+	/// <param name="roll">The random draw.</param>
+	/// <param name="failure">The reason for a null result, else null.</param>
+	/// <param name="generating">The mission generation hook, or null.</param>
 	private static ShellCampaignMission? Load(string directory, GameContent content, int stage, int mission, string missionPath,
 			byte[] msn, byte[]? text, short skill, short[] flags, short[] clearList, Func<short, int> roll, out string? failure,
 			MissionGenerating? generating = null) {
@@ -133,7 +142,13 @@ public static class ShellCampaignLaunch {
 	/// which only the startup's and the campaign's <c>LoadHercInfDat</c> put back to the file's, and the
 	/// career block's text, which only a campaign load's <c>Career_SetBriefing</c> (<c>00412ece</c>) writes.</para>
 	/// </summary>
+	/// <param name="content">The archives the shell reads.</param>
+	/// <param name="name">The pilot's name.</param>
+	/// <param name="skill">The skill chosen.</param>
+	/// <param name="mode">Campaign or training.</param>
+	/// <param name="roll">The random draw.</param>
 	/// <param name="held">The game the shell's memory holds, the last one loaded or started, or null for the startup's.</param>
+	/// <param name="failure">The reason for a null result, else null.</param>
 	public static PlayerSave? NewCareer(GameContent content, string name, int skill, ShellCampaignMode mode,
 			Func<short, int> roll, PlayerSave? held, out string? failure) {
 		bool campaign = mode == ShellCampaignMode.Campaign;
@@ -244,8 +259,12 @@ public static class ShellCampaignLaunch {
 	/// docs/retail/shell/campaign-loop.md#loading-the-careers-mission.
 	/// </summary>
 	/// <param name="directory">The folder the files are written into.</param>
+	/// <param name="content">The archives the shell reads.</param>
 	/// <param name="game">The career's game.</param>
 	/// <param name="hangar">The hangar the squad positions in play are set in.</param>
+	/// <param name="clearList">The clear list the load is given.</param>
+	/// <param name="roll">The random draw.</param>
+	/// <param name="failure">The reason for a null result, else null.</param>
 	/// <param name="missionPath">The path of a mission to load in place of the position's, or null.</param>
 	public static ShellCampaignMission? LoadCareerMission(string directory, GameContent content, PlayerSave game,
 			ShellHangar hangar, short[] clearList, Func<short, int> roll, out string? failure, string? missionPath = null) {
@@ -312,6 +331,7 @@ public static class ShellCampaignLaunch {
 	/// The first career position whose <c>missions.bin</c> name has a given file name, or null when <c>gam\career.dat</c> has
 	/// none. The original only ever loads a mission by position; looking one up by name is this engine's.
 	/// </summary>
+	/// <param name="content">The archives the shell reads.</param>
 	/// <param name="name">The file name: a bare <c>C1_03</c>, <c>C1_03.MSN</c> or <c>MSN\C1_03.MSN</c>.</param>
 	public static (int Stage, int Mission)? Find(GameContent content, string name) {
 		if (ShellCareerMissions.CareerStages(content) is not { } stages || ShellText.Load(content, "MISSIONS.BIN") is not { } names) {

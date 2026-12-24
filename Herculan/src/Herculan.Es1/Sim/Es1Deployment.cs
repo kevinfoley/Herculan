@@ -29,13 +29,9 @@ public static class Es1Deployment {
 	public const int Clearance = 5000;
 
 	/// <summary>
-	/// <c>Group_DeploymentCheck</c>(<paramref name="group"/>): nothing until the group's action has fired. Verbs
-	/// <see cref="PodWideVerb"/> and <see cref="PodNarrowVerb"/> launch one drop pod at a point
-	/// <see cref="PodDistance"/> out, latched by <see cref="Es1MissionGroup.PodLaunched"/>, and keep the action, which the
-	/// pod clears when it opens (<see cref="Effects.Es1DropPod.Tick"/>). Verbs <see cref="WalkBehindVerb"/> and
-	/// <see cref="WalkAheadVerb"/> put the group down at a point clear of the live objects (<see cref="PlaceOnFoot"/>).
-	/// Every verb but the pods' then clears the action, so any other verb releases the group where it stands. The draws are
-	/// the simulation's generator's.
+	/// <c>Group_DeploymentCheck</c>: once the group's action has fired, brings the group in by the action's verb, by drop pod,
+	/// on foot near the player, or for any other verb where it stands
+	/// (docs/es1/simulation/mission-groups.md#the-expansions-arrivals).
 	/// </summary>
 	/// <param name="group">The waiting group.</param>
 	/// <param name="globals">The simulation's globals.</param>
@@ -73,10 +69,8 @@ public static class Es1Deployment {
 	}
 
 	/// <summary>
-	/// The walk-on placement: the leader, the first member, at <paramref name="point"/>, its heading
-	/// <paramref name="heading"/> and <c>+0x2c</c> cleared; then each other member at a copy of the point through its
-	/// formation offset, slot <c>+0x7c</c>, which turns the offset by the leader's new frame. Only the leader is turned.
-	/// Retail reads every member unchecked; a missing one is passed over here.
+	/// The walk-on placement (docs/retail/simulation/mission-deployment.md#arrival--group_deploymentcheck-004236c4): the
+	/// leader put at the point, and the others in formation about it. A missing member is passed over here.
 	/// </summary>
 	/// <param name="group">The group placed.</param>
 	/// <param name="point">The leader's point.</param>
@@ -143,17 +137,12 @@ public static class Es1Deployment {
 	}
 
 	/// <summary>
-	/// <c>Deployment_PickPointNearPlayer</c>(<paramref name="avoidLive"/>, <paramref name="bearing"/>,
-	/// <paramref name="distance"/>): (0, distance) turned by <c>LocalPlayerMech</c>'s heading plus the bearing
-	/// (<c>Math_BuildRotation2D</c>, <c>Math_Rotate2DPoint</c>) and added to its position, Z included; each refused point
-	/// steps the distance out by <see cref="SearchStep"/>. A point is refused, in order: with <paramref name="avoidLive"/>,
-	/// for a live object whose group holds no action and whose body radius is not 0 nearer than that radius plus
-	/// <see cref="Clearance"/>; then by <c>Structure_GatherWalkCandidates</c>; then by <c>Zone_WalkCollisionTest</c>.
-	///
+	/// <c>Deployment_PickPointNearPlayer</c>: the first point clear of the tests, searching outward from the player
+	/// (docs/es1/simulation/mission-groups.md#the-expansions-arrivals).
 	/// <para>Retail's loop has no bound, and none is needed: each test refuses only points within a finite reach of a
 	/// finite set of objects and shapes, so the search ends once it is past them all. Retail always has a
-	/// player's machine; with none here the search runs from the origin, an engine guard; a live object with no group is taken as
-	/// holding no action, as the blast sweep takes it.</para>
+	/// player's machine; with none here the search runs from the origin, an engine guard; a live object with no group is
+	/// taken as holding no action, as the blast sweep takes it.</para>
 	/// </summary>
 	/// <param name="avoidLive">Whether the live objects are tested: set for the walk-on verbs, clear for a pod.</param>
 	/// <param name="bearing">The bearing from the player's heading.</param>

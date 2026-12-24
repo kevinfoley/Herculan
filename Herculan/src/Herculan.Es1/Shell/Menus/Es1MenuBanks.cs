@@ -5,12 +5,10 @@ using Herculan.Engine.Content;
 namespace Herculan.Es1.Shell.Menus;
 
 /// <summary>
-/// The bitmap arrays the menus' picture tiles and CREW's hotspots draw from, retail's statics: the build's banks
-/// <c>000813d4</c>, <c>000813d8</c> and <c>000813dc</c>, which <see cref="ForControl"/> loads and <see cref="Free"/>
-/// releases, CREW's <c>CrewAssignMenu_Portraits</c> (<c>0007ebcc</c>) and <c>CrewAssignMenu_Mesh</c>
-/// (<c>0007ebd0</c>) (docs/es1/shell/hangar.md#the-screen), and BUILD's <c>Fabrication_ChassisArt</c> (<c>000ab20e</c>)
-/// (docs/es1/shell/repair-and-build.md#build--screen-2000). The class is this engine's bundle of those globals, one per
-/// menu context; every member is retail's. A bank is a <c>.DBA</c>'s frames, none when the file does not read.
+/// The bitmap arrays the menus' picture tiles, CREW and BUILD draw from, retail's statics
+/// (docs/es1/shell/menu-controls.md#the-picture-tile, docs/es1/shell/hangar.md#the-screen,
+/// docs/es1/shell/repair-and-build.md#build--screen-2000). The class is this engine's bundle of those globals, one per
+/// menu context. A bank is a <c>.DBA</c>'s frames, none when the file does not read.
 /// </summary>
 public sealed class Es1MenuBanks {
 	/// <summary>The kind-16 ids <see cref="ForControl"/> loads <c>res32\insignia.dba</c> for: CREW's insignia tile.</summary>
@@ -32,13 +30,12 @@ public sealed class Es1MenuBanks {
 	}
 
 	/// <summary>
-	/// The dword <c>000813d4</c>, none in the image: the bank the first of <see cref="ForControl"/>'s cases for 1611, 1803
-	/// and 1914 to 1916 loaded, <c>res32\insignia.dba</c>, <c>res32\allweap.dba</c> or <c>res32\check.dba</c>; each of those
-	/// cases loads its file only while the dword is empty and otherwise returns what it holds.
+	/// <c>000813d4</c>, the bank <see cref="ForControl"/> fills for 1611, 1803 and 1914 to 1916; each of those ids loads its
+	/// file only while this is empty and otherwise gets what it holds.
 	/// </summary>
 	public IReadOnlyList<DynamixBitmap>? SharedBank { get; private set; }
 
-	/// <summary>The dword <c>000813dc</c>, <c>res32\mechs.dba</c> once <see cref="ForControl"/> has loaded it; none in the image.</summary>
+	/// <summary><c>000813dc</c>, <c>res32\mechs.dba</c> once <see cref="ForControl"/> has loaded it.</summary>
 	public IReadOnlyList<DynamixBitmap>? Mechs { get; private set; }
 
 	/// <summary><c>CrewAssignMenu_Portraits</c> (<c>0007ebcc</c>), <c>res32\pilots.dba</c> from CREW's opening to its closing (<see cref="Es1CrewAssignMenu"/>).</summary>
@@ -59,12 +56,8 @@ public sealed class Es1MenuBanks {
 		_content.Read("res32", name) is { } bytes ? new DynamixBitmapArrayTransformer().Parse(bytes)?.Images : null;
 
 	/// <summary>
-	/// <c>00037827</c>, the bank <c>Menu_BuildFromDlg</c> hands a kind-16 control and ARMING's case takes while memory
-	/// is low: the id looked up among the eleven at <c>0008144c</c> (targets at <c>00081478</c>); 1611
-	/// (<c>0003784a</c>) <c>res32\insignia.dba</c>, 1803 (<c>000378d6</c>) <c>res32\allweap.dba</c> and 1914 to 1916
-	/// (<c>000378f9</c>) <c>res32\check.dba</c> into <see cref="SharedBank"/>, 1615 to 1618 (<c>0003786d</c>)
-	/// <see cref="Mechs"/>, each loaded when its dword is empty and then the dword returned as it stands; any id
-	/// outside the eleven none, the <c>XOR EAX,EAX</c> at <c>0003791c</c>.
+	/// <c>Menu_LoadControlBitmaps</c> (<c>00037827</c>): the bank of a picture tile's id, also taken by ARMING while memory is
+	/// low (docs/es1/shell/menu-controls.md#the-picture-tile). Null for any other id.
 	/// </summary>
 	/// <param name="id">The id looked up.</param>
 	public IReadOnlyList<DynamixBitmap>? ForControl(short id) {
@@ -86,7 +79,7 @@ public sealed class Es1MenuBanks {
 
 		// The two other ids at 0008144c, 1321 (00037890, res32\controls.dba) and 1316 (000378b3, res32\bluebar.dba), each
 		// load their file into 000813d4 as 1611's case does. Of the 39 .DLG files of SHELL0.VOL none has a kind-16 record
-		// of either (1316 is PREFERENCES' list box, docs/es1/shell/options.md#opening-it), so those cases are not ported and
+		// of either (1316 is PREFERENCES' list box, docs/es1/shell/options.md#opening-it), so those cases are unported and
 		// the ids get none here.
 		return null;
 	}
@@ -99,10 +92,9 @@ public sealed class Es1MenuBanks {
 		id is InsigniaTile or ArmingAnimation || id is >= FirstHercTile and <= LastHercTile || id is >= FirstCheckTile and <= LastCheckTile;
 
 	/// <summary>
-	/// <c>Shell_FreeBitmapArraySlot</c> (<c>00037924</c>): the first of <c>000813d4</c>,
-	/// <c>000813d8</c> and <c>000813dc</c> that holds the bank destroyed (<c>GLBitmapArray_Dtor</c>(bank, 3)) and cleared;
-	/// any other bank left. So the first of the four HERC tiles destroyed frees <see cref="Mechs"/> and the next ones find
-	/// it cleared. None of <see cref="ForControl"/>'s cases loads <c>000813d8</c>, which holds none here.
+	/// <c>Shell_FreeBitmapArraySlot</c> (<c>00037924</c>): whichever bank holds the array is cleared, and any other array
+	/// left. So the first of the four HERC tiles destroyed frees <see cref="Mechs"/>. No id loads <c>000813d8</c>, which has
+	/// no member here.
 	/// </summary>
 	/// <param name="bank">The bitmap bank freed.</param>
 	public void Free(IReadOnlyList<DynamixBitmap>? bank) {

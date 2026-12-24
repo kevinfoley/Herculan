@@ -11,6 +11,8 @@ namespace Herculan.Es1.Shell;
 /// Where the shell's frame stands waiting: until a timer callback sets a flag (<see cref="Until"/>), for the
 /// monitor's retrace (<see cref="Retrace"/>), or, with neither, for the next host frame (<see cref="NextHostFrame"/>).
 /// </summary>
+/// <param name="Until">The flag to wait for, or none.</param>
+/// <param name="Retrace">The retrace to wait for, or none.</param>
 public readonly record struct Es1ShellWait(Func<bool>? Until, Es1Retrace? Retrace) {
 	public static Es1ShellWait For(Func<bool> until) => new(until, null);
 
@@ -18,7 +20,7 @@ public readonly record struct Es1ShellWait(Func<bool>? Until, Es1Retrace? Retrac
 
 	/// <summary>
 	/// The next host frame, which a loop retail runs round with no wait stands at between passes, so that the host's
-	/// input and monitor move on: this engine's, as the simulator's panels' <c>Es1Wait.NextHostFrame</c> (plan decision 11).
+	/// input and monitor move on: this engine's, as the simulator's panels' <c>Es1Wait.NextHostFrame</c>.
 	/// </summary>
 	public static Es1ShellWait NextHostFrame => new(null, null);
 }
@@ -31,10 +33,10 @@ public readonly record struct Es1ShellWait(Func<bool>? Until, Es1Retrace? Retrac
 /// <c>Shell_FrameDue</c>, <c>Shell_WaitTicks</c> until <c>Shell_WaitTick</c> has counted, and <c>VGA8_ShowPage</c> on
 /// the monitor's retrace. Here the shell's work is one piece that stands at each such wait (<see cref="Es1ShellWait"/>)
 /// and goes on from there: <see cref="AdvanceHostFrame"/> runs the PC timer an interrupt at a time
-/// (<see cref="Sim.Es1SimClock.ToNextInterrupt"/>) until a timer wait is met, or to the retrace a retrace wait names, on
-/// the timeline of <see cref="Es1FrameLoop.RetracesPerSecond"/> retraces a second the simulator's frame uses, a retrace's
-/// own length taken as nil. The work between waits takes no host time. So the shell shows at most 60 frames a second,
-/// one each time the timer's frame flag and the monitor allow, as retail does.</para>
+/// (<see cref="Sim.Es1SimClock.ToNextInterrupt"/>) until a timer wait is met, or to the retrace a retrace wait asks
+/// for, on the timeline of <see cref="Es1FrameLoop.RetracesPerSecond"/> retraces a second the simulator's frame uses, a
+/// retrace's own length taken as nil. The work between waits takes no host time. So the shell shows at most 60 frames a
+/// second, one each time the timer's frame flag and the monitor allow, as retail does.</para>
 /// </summary>
 public sealed class Es1ShellFrame {
 	/// <summary>The input block's keyboard-word bits <c>Shell_PollInput</c> clears, Num Lock's and Scroll Lock's.</summary>
@@ -184,13 +186,8 @@ public sealed class Es1ShellFrame {
 	}
 
 	/// <summary>
-	/// <c>Shell_PresentFrame</c> (<c>00012980</c>) (docs/es1/rendering/screen-pages.md#presenting-a-frame): waits for
-	/// <c>Shell_FrameDue</c> and clears it; uploads the palette when one is due; starts the track when one is due, which
-	/// <c>ShellMusic_Play</c> does (<see cref="Es1ShellSound.PlayMusic"/>), fading the last one out first; shows <c>+0x88</c>, which <c>VGA8_ShowPage</c>
-	/// does after waiting out the retrace it finds and before waiting for the next to start, the display's attribute 9
-	/// being 2; draws on <c>+0x84</c> and swaps the two; waits 0.1 s once after a screen drew on backdrop 1000; flushes the
-	/// dirty list onto the new draw page from page 2; and with <see cref="SyncPointer"/> set puts the cursor and the mouse
-	/// on <see cref="Pointer"/>.
+	/// <c>Shell_PresentFrame</c> (<c>00012980</c>) (docs/es1/rendering/screen-pages.md#presenting-a-frame). The track is
+	/// started by <see cref="Es1ShellSound.PlayMusic"/>.
 	/// </summary>
 	public IEnumerable<Es1ShellWait> PresentFrame() {
 		var devices = _devices;
@@ -241,15 +238,11 @@ public sealed class Es1ShellFrame {
 	public IEnumerable<Es1ShellWait> WaitTicks(short count) => _devices.WaitTicks(count);
 
 	/// <summary>
-	/// The frame loop's pass (docs/es1/shell/startup.md#the-frame-loop), in retail's order: a frame shown, the input read
-	/// and handled, the quit flag set on screen 9999, the pending menu message handled, the scripts run with
-	/// <c>Ttm_RunAll</c> when it changed no screen (<see cref="Ttm.Es1TtmManager.RunAllAfterTick"/>, which waits for the
-	/// scripts' tick), the screen's work: <c>Shell_TickScreen</c>, the message box's loop (<c>MessageBox_Run</c>
-	/// (<c>000382f6</c>)(<c>Shell_MessageBox</c>, <see cref="InputBlock"/>), <see cref="MessageBox.Es1MessageBox.Run"/>) and the
-	/// text box drawn (<c>Dialog_Draw</c>(<c>Shell_Dialog</c>)); the quit question, and the frame-time scale. The scripts and
-	/// the message box exist from the first screen on, before the first pass; the tests for them are engine guards. Each
-	/// pass first redraws the bay's HERC when its squash tweak has changed (<see cref="Hangar.Es1HangarBay.RedrawForSquash"/>),
-	/// and the menu's window over it (<see cref="Es1ShellScreens.RedrawMenuWindow"/>), an engine addition.
+	/// The frame loop's pass (docs/es1/shell/startup.md#the-frame-loop), in retail's order. The scripts and the message box
+	/// exist from the first screen on, before the first pass, so the tests for them are engine guards. <b>This engine's
+	/// own:</b> each pass first redraws the bay's HERC when its squash tweak has changed
+	/// (<see cref="Hangar.Es1HangarBay.RedrawForSquash"/>), and the menu's window over it
+	/// (<see cref="Es1ShellScreens.RedrawMenuWindow"/>).
 	/// </summary>
 	public IEnumerable<Es1ShellWait> Pass() {
 		if (_screens.Bay?.RedrawForSquash(_screens.Globals.MessageBox.Up) == true) {
@@ -302,11 +295,9 @@ public sealed class Es1ShellFrame {
 	}
 
 	/// <summary>
-	/// <c>Shell_PollInput</c> (<c>0004de3a</c>): the shell's mouse queue (<see cref="Es1ShellMouseQueue.Process"/>), then
-	/// <c>Input_PollDeviceBlock</c> (<c>000277d8</c>) on the shell's devices, then each of the four buttons
-	/// <c>+0x1d</c>–<c>+0x20</c> with its latch set inverted while it still equals the latched value and the latch dropped
-	/// once it differs, and the keyboard word's Num Lock and Scroll Lock bits cleared. The queue is not the menus' path:
-	/// the driver calls the menus' callbacks itself (<see cref="Menus.Es1ShellMouse"/>).
+	/// <c>Shell_PollInput</c> (<c>0004de3a</c>) (docs/es1/shell/startup.md#the-input). The mouse queue
+	/// (<see cref="Es1ShellMouseQueue.Process"/>) is not the menus' path: the driver calls the menus' callbacks itself
+	/// (<see cref="Menus.Es1ShellMouse"/>).
 	/// </summary>
 	public Es1LiveBlock PollInput() {
 		_screens.MapMouse.Process();
@@ -480,6 +471,7 @@ public sealed class Es1ShellFrame {
 	/// <c>DUIWindow_SendChar</c> (<c>0001bb85</c>) with the current menu <c>Shell_CurrentMenu</c> (<c>000817c8</c>)'s
 	/// window <c>+6</c>, while there is a current menu.
 	/// </summary>
+	/// <param name="word">The keyboard word.</param>
 	private void SendCharToMenu(ushort word) {
 		_screens.CurrentMenu?.Window?.SendChar(_screens.Globals, word);
 	}
@@ -490,6 +482,7 @@ public sealed class Es1ShellFrame {
 	/// <c>0x800</c>, or'd with <c>0x4000</c>, to the current menu. The expansion's (<c>ES1XGO 000132ac</c>) types
 	/// <c>a</c> for <c>Q</c>'s scan code in French (<see cref="Es1ShellScreens.Language"/>), the AZERTY key there.
 	/// </summary>
+	/// <param name="word">The keyboard word.</param>
 	private void HandleLetterKey(ushort word) {
 		int scan = word & 0xff;
 		if (scan is not (0x10 or 0x2d or 0x2e)) {

@@ -5,15 +5,12 @@ using Herculan.Es1.Install;
 namespace Herculan.Es1.Shell;
 
 /// <summary>
-/// The shell's <c>bnd\</c> files, which subsystem phase 1 reads at the start-up's step 5, each whole into its global by
-/// its <c>*_LoadBnd</c> through <c>Ovl_ReadFile</c> (docs/es1/formats/bnd-notes.md#the-shells-files). The base game's
-/// shell reads eight. Kept here are the four whose fields the ported code reads; <c>IMDEVICE</c>, <c>MAIN</c>,
-/// <c>CAL_ALRT</c> and <c>ALERT</c> are read as retail reads them and their bytes let go, since the readers of their
-/// fields are unported or not found (docs/es1/formats/bnd-notes.md#open) and <c>MAIN.BND</c>'s heap sizes are tested
-/// against a heap this engine does not have.
+/// The constants the ported code reads from the shell's <c>bnd\</c> files
+/// (docs/es1/formats/bnd-notes.md#the-shells-files). <c>IMDEVICE</c>, <c>MAIN</c>, <c>CAL_ALRT</c> and <c>ALERT</c> are
+/// read and length-checked as retail does and their bytes let go: the readers of their fields are unported or not found,
+/// and <c>MAIN.BND</c>'s heap sizes are tested against a heap this engine does not have.
 ///
-/// <para>The expansion's shell reads <c>SHELLMAP.BND</c> alone and has the other files' numbers in its code
-/// (docs/es1/formats/bnd-notes.md#the-expansions-shell), so an expansion install needs none of the other seven.</para>
+/// <para>An expansion install needs <c>SHELLMAP.BND</c> alone (docs/es1/formats/bnd-notes.md#the-expansions-shell).</para>
 /// </summary>
 public sealed class Es1ShellTuning {
 	/// <summary>The files in the order the phase reads them, each with the bytes the build's loader reads.</summary>
@@ -25,31 +22,27 @@ public sealed class Es1ShellTuning {
 			("MAP.BND", Es1MapBnd.Length), ("CAL_ALRT.BND", 70), ("CTL_ALRT.BND", Es1CtlAlertBnd.Length), ("ALERT.BND", 6),
 		];
 
-	/// <summary>The expansion's mouse queues' size, an immediate of its <c>MouseEventQueue_Start</c> (<c>ES1XGO 00010c18</c>).</summary>
+	/// <summary>The expansion's mouse queues' size, a constant of its code.</summary>
 	private const int ExpansionMouseQueueSize = 100;
 
 	private Es1ShellTuning() {
 	}
 
-	/// <summary>The war map's base class's constants: <c>BND\MAP.BND</c> at <c>0009a420</c>, or the expansion's.</summary>
+	/// <summary>The war map's base class's constants.</summary>
 	public required Es1MapNumbers MapNumbers { get; init; }
 
-	/// <summary><c>BND\SHELLMAP.BND</c> at <c>0009a44c</c>, the war map's map's constants.</summary>
+	/// <summary>The war map's map's constants, <c>BND\SHELLMAP.BND</c>.</summary>
 	public required Es1ShellMapBnd ShellMapBnd { get; init; }
 
-	/// <summary>
-	/// <c>BND\CTL_ALRT.BND</c> at <c>0009a34c</c>, <c>CtlAlert_Bnd</c>, the controls panel's numbers. Null on the
-	/// expansion, whose panel has its own (<see cref="Panels.Es1ControlsVariant.ExpansionShell"/>).
-	/// </summary>
+	/// <summary>The controls panel's numbers, <c>BND\CTL_ALRT.BND</c>. Null on the expansion (<see cref="Panels.Es1ControlsVariant.ExpansionShell"/>).</summary>
 	public Es1CtlAlertBnd? CtlAlertBnd { get; private init; }
 
 	/// <summary>The size of the shell's mouse queues: <c>BND\CTL_MGR.BND</c>'s (<see cref="Es1CtlMgrBnd.QueueSize"/>), or the expansion's.</summary>
 	public required int MouseQueueSize { get; init; }
 
 	/// <summary>
-	/// Subsystem phase 1 on the content's <c>bnd\</c>. Null when a file does not open or holds fewer bytes
-	/// than its loader reads, where <c>Ovl_ReadFile</c>'s fatal assert ends the program before any assert hook is added;
-	/// the assert is written to the error stream.
+	/// Subsystem phase 1 on the content's <c>bnd\</c>. Null when a file does not open or holds fewer bytes than its loader
+	/// reads, where retail's fatal assert ends the program; the assert is written to the error stream.
 	/// </summary>
 	/// <param name="content">The shell's volumes.</param>
 	/// <param name="installRoot">The install, named in the assert.</param>
@@ -99,11 +92,7 @@ public sealed class Es1ShellTuning {
 /// <param name="StartAltitude">The altitude a map starts at.</param>
 public sealed record Es1MapNumbers(int PanStepHigh, int PanStepLow, int PanLimit, int ZoomStep, int AltitudeLow, int AltitudeHigh,
 		int StartAltitude) {
-	/// <summary>
-	/// The expansion's, immediates of <c>Map_Ctor</c> (<c>ES1XGO 0000a4d4</c>), <c>Map_ZoomOut</c> (<c>0000a7e5</c>),
-	/// <c>Map_ZoomIn</c> (<c>0000a815</c>), the four pans (<c>0000a845</c> to <c>0000a8a5</c>) and <c>Map_PanStepFor</c>
-	/// (<c>0000a8db</c>).
-	/// </summary>
+	/// <summary>The expansion's, constants of its code (docs/es1/formats/bnd-notes.md#the-expansions-shell).</summary>
 	public static Es1MapNumbers Expansion { get; } = new(100_000, 5_000, 5_000_000, 50_000, 50_000, 1_000_000, 200_000);
 
 	/// <summary>The base game's, from the file.</summary>

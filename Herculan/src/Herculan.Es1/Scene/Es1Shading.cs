@@ -17,12 +17,12 @@ namespace Herculan.Es1.Scene;
 /// <para>The table cannot hold runs alone: a palette's ramps are not all runs
 /// (docs/es1/rendering/palette.md#the-palettes-shade-ramps).</para>
 ///
-/// <para>A ramp the tag's list does not name keeps whatever the last object drawn left it at, and an object here reads
-/// the palette's own range for it. That is the original's state for a zone shape's shaded faces, all on ramps
-/// tag 0's list names (docs/es1/rendering/polygon-shading.md#the-theater-shapes-faces), for a HERC's root 0, which
-/// shades only on ramps 0, 2, 4, 6, 8 and 12, which tag 7's list names, and ramp 200, which no list names, for a flyer's
-/// shape (tag 6), which shades on the ramps its tag's list names, and for the impact effects' retail shapes, which hold
-/// bitmap parts and solid faces alone, which no ramp colours.</para>
+/// <para>A ramp the tag's list does not include keeps whatever the last object drawn left it at, and an object here
+/// reads the palette's own range for it. That is the original's state for a zone shape's shaded faces, all on ramps tag
+/// 0's list includes (docs/es1/rendering/polygon-shading.md#the-theater-shapes-faces), for a HERC's root 0, which
+/// shades only on ramps 0, 2, 4, 6, 8 and 12, which tag 7's list includes, and ramp 200, which no list includes, for a
+/// flyer's shape (tag 6), which shades on the ramps its tag's list includes, and for the impact effects' retail shapes,
+/// which hold bitmap parts and solid faces alone, which no ramp colours.</para>
 ///
 /// <para>A shaded face's value is always taken as a ramp: the original draws one with flag 0 as a palette index
 /// (docs/es1/rendering/polygon-shading.md#the-four-poly-types), which no retail shape has.</para>

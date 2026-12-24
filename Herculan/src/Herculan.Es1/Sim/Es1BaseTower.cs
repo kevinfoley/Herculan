@@ -10,7 +10,7 @@ namespace Herculan.Es1.Sim;
 /// turns its turret toward it and fires both barrels inside its range while its firing window is open.
 /// </summary>
 public static class Es1BaseTower {
-	/// <summary>What the retarget countdown <c>+0x1b6</c> reloads with, about 3.9 s.</summary>
+	/// <summary>What the retarget countdown reloads with, about 3.9 s.</summary>
 	public const short RetargetInterval = 10000;
 
 	/// <summary>The mask the retarget hands <see cref="Es1Targets.SelectTarget"/>, <c>0x30</c>: reject the tower's own class, ignore the bearing.</summary>
@@ -19,7 +19,8 @@ public static class Es1BaseTower {
 	/// <summary>The range inside which the aim point takes the lead and the tower may fire, 40000 (240 m).</summary>
 	public const int FireRange = 40000;
 
-	/// <summary>The <c>PROJ.DAT</c> record whose speed <c>+0xa</c> the lead takes, and the gun round subtype the tower fires.</summary>
+	/// <summary>The <c>PROJ.DAT</c> record whose speed the lead takes, and the gun round subtype the tower
+	/// fires.</summary>
 	public const short GunRecord = 2, GunSubtype = 2;
 
 	/// <summary><c>BaseFiringWindow</c> (<c>0009048c</c>), what the window's countdown reloads with by the flag it has just taken: shut, open.</summary>
@@ -31,7 +32,7 @@ public static class Es1BaseTower {
 	/// <summary>The right barrel's muzzle in the turret's frame; the left's is its mirror in X.</summary>
 	public static readonly (short X, short Y, short Z) Muzzle = (300, 400, 0);
 
-	/// <summary>What the refire countdown <c>+0x1aa</c> reloads with after a pair, about 0.59 s.</summary>
+	/// <summary>What the refire countdown reloads with after a pair, about 0.59 s.</summary>
 	public const short RefireInterval = 1500;
 
 	/// <summary>The part whose posed node is the turret's frame.</summary>
@@ -50,21 +51,12 @@ public static class Es1BaseTower {
 	public const int ErrorShift = 3;
 
 	/// <summary>
-	/// <c>Base_ArmedThinkTick</c> (<c>00003364</c>), slot <c>+0x1c</c> of the armed table, for a
-	/// standing tower (<see cref="Es1Base.Tick"/> hands a destroyed one to <c>Base_ThinkTick</c>):
-	/// <list type="number">
-	/// <item>on each expiry of the retarget countdown, <see cref="Es1Base.TowerTarget"/> =
-	/// <see cref="Es1Targets.SelectTarget"/>(tower, <see cref="TargetMask"/>), on the expansion's build
-	/// <see cref="Es1Targets.SelectTargetExpansion"/>(tower, 0, <see cref="TargetMask"/>), and the countdown reloaded with
-	/// <see cref="RetargetInterval"/>;</item>
-	/// <item>the range <i>r</i>, <c>Math_DistanceBetweenPoints</c> from the target to the tower, 0 with none;</item>
-	/// <item>the muzzle flash: while the cell countdown is not 0, on each expiry the cell of sequence <c>+0x2a</c> steps to
-	/// (cell + 1) modulo its frame count, and the countdown reloads from <c>+0x2c</c> only while the cell is not 0, so the
-	/// sequence plays once through;</item>
-	/// <item>with a target, the aim point, the turret, the firing window and the shot (<see cref="Engage"/>).</item>
-	/// </list>
-	/// A sequence the shape gives no frames, which retail divides by, or that lies past the cell array, leaves the cell and
-	/// stops the flash, an engine guard.
+	/// <c>Base_ArmedThinkTick</c> (<c>00003364</c>), slot <c>+0x1c</c> of the armed table, for a standing tower
+	/// (docs/es1/simulation/structures.md#the-gun-tower--base_armedthinktick-00003364): retargets when its countdown
+	/// expires, plays the muzzle flash through once, and engages a target (<see cref="Engage"/>).
+	///
+	/// <para>Engine guard: a sequence with no frames, which retail divides by, or one past the cell array, stops the
+	/// flash.</para>
 	/// </summary>
 	/// <param name="tower">The armed tower.</param>
 	/// <param name="globals">The simulation's globals.</param>
@@ -95,21 +87,11 @@ public static class Es1BaseTower {
 	}
 
 	/// <summary>
-	/// <see cref="ArmedThinkTick"/> with a target:
-	/// <list type="number">
-	/// <item>the aim point, the target's position plus its slot <c>+0x34</c>'s offset (<see cref="IEs1SimObject.AimOffset"/>);
-	/// inside <see cref="FireRange"/>, with record <see cref="GunRecord"/>'s speed <i>v</i> positive and the target's speed
-	/// <i>s</i> (slot <c>+0x3c</c>) not 0, moved along the target's heading by <c>Math_OffsetPointByBearing</c> the lead
-	/// (<c>int16</c>)((<c>int16</c>)(<i>r</i> ≫ 3) × 8<i>s</i> / <i>v</i>);</item>
-	/// <item>the error, <see cref="AimTurret"/>(tower, the point);</item>
-	/// <item>on each expiry of the firing window's countdown the flag flips and the countdown reloads with
-	/// <see cref="FiringWindow"/>[the new flag];</item>
-	/// <item>the refire countdown stepped; at 0, with the window open, the error's X and Z each in
-	/// [−<see cref="AimWindow"/>, <see cref="AimWindow"/>) and <i>r</i> below <see cref="FireRange"/>, the pair
-	/// (<see cref="FirePair"/>).</item>
-	/// </list>
-	/// Both countdowns run only on ticks with a target. Retail reads record 2 unchecked; an install short of it takes no
-	/// lead here, an engine guard.
+	/// <see cref="ArmedThinkTick"/> with a target: aims, leading a moving target inside <see cref="FireRange"/>, turns
+	/// the turret, runs the firing window and fires. The window's and the refire's countdowns run only on ticks with a
+	/// target.
+	///
+	/// <para>Engine guard: an install short of the gun record, which retail reads unchecked, takes no lead.</para>
 	/// </summary>
 	/// <param name="tower">The tower.</param>
 	/// <param name="target">Its target.</param>
@@ -142,12 +124,10 @@ public static class Es1BaseTower {
 	}
 
 	/// <summary>
-	/// The pair: the turret's frame, part <see cref="TurretPart"/>'s posed node concatenated with the tower's frame
-	/// (<c>Transform_Concat</c>); <see cref="Es1Bullet.Fire"/>(tower, that frame's angles, <see cref="Muzzle"/> through it,
-	/// <see cref="GunSubtype"/>) and again from the muzzle's mirror in X; then the refire countdown reloaded with
-	/// <see cref="RefireInterval"/> and the cell countdown set to 1, which starts the muzzle flash. Retail takes a missing
-	/// part's node through a null pointer, from address 0; both retail gun tower shapes, <c>dts\bases_an</c> and
-	/// <c>dts\bases_ae</c> root 2, have part 2, and the tower's frame alone is taken here, an engine guard.
+	/// Fires both barrels from the turret's frame and starts the muzzle flash.
+	///
+	/// <para>Engine guard: a shape with no part <see cref="TurretPart"/> takes the tower's frame alone, where retail
+	/// reads address 0; both retail gun tower shapes have it.</para>
 	/// </summary>
 	private static void FirePair(Es1Base tower, Es1SimGlobals globals) {
 		var frame = Transform3.Concat(tower.PartNodeTransform(TurretPart) ?? Transform3.Identity, tower.Frame);
@@ -159,19 +139,13 @@ public static class Es1BaseTower {
 	}
 
 	/// <summary>
-	/// <c>Base_AimTurret</c> (<c>00003058</c>) (docs/es1/simulation/structures.md#the-turret--base_aimturret-00003058): the point taken into the tower's frame and
-	/// then into part <see cref="TurretPart"/>'s posed node, each inverted; the error, <c>Math_EulerToward</c> from the
-	/// node's origin to it. Axis 0 takes the error's X, axis 1 its Z negated, each shifted right <see cref="ErrorShift"/>
-	/// and held to ±<see cref="Es1Turret.AxisFull"/>; for each, the demand Q8(<see cref="Gain"/>, Q8(<i>a</i>,
-	/// |<i>a</i>|)), the rate <c>Math_RateLimitedMoveToward</c> it by <see cref="RateLimit"/>, the angle plus the rate held
-	/// to <see cref="MinAngle"/>–<see cref="MaxAngle"/>, the upper stop tested first, and the thread of the axis seeked in
-	/// sequence <i>axis</i> to the angle. Then <see cref="Es1Base.ApplyRootMotionIfEnabled"/> with
-	/// <see cref="Es1Base.RootMotionTime"/>, which re-poses the nodes. Answers the error, <c>BaseTurret_AimError</c>
-	/// (<c>000aee00</c>). The rates and their limit are raw per-tick steps, as retail takes them, unless the
-	/// "Framerate-independent gameplay" setting scales the limit, the rate added to the angle and the root-motion time by
-	/// the tick (<see cref="Es1GameplayRate.Step"/>). Retail inverts a missing
-	/// part's node read from address 0; the tower's frame alone is taken here, as in <see cref="FirePair"/>, an engine
-	/// guard. The first-use byte <c>000aedfc</c> it sets, and does not read, is not kept.
+	/// <c>Base_AimTurret</c> (<c>00003058</c>) (docs/es1/simulation/structures.md#the-turret--base_aimturret-00003058):
+	/// moves the turret's elevation (axis 0) and traverse (axis 1) one step toward the point and re-poses the nodes.
+	/// Answers the aim error, measured from part <see cref="TurretPart"/>'s posed node.
+	///
+	/// <para>The rates are per-tick steps, as retail's are, unless the "Framerate-independent gameplay" setting scales
+	/// them and the root-motion time by the tick (<see cref="Es1GameplayRate.Step"/>). Engine guard: a shape with no
+	/// part <see cref="TurretPart"/> takes the tower's frame alone, where retail reads address 0.</para>
 	/// </summary>
 	/// <param name="tower">The armed tower.</param>
 	/// <param name="point">The point aimed at.</param>

@@ -8,12 +8,10 @@ using Herculan.Es1.Ttm;
 namespace Herculan.Es1.Shell.MessageBox;
 
 /// <summary>
-/// The message box's file (docs/es1/shell/message-box.md#the-message-box): on the record <see cref="Es1MessageBoxRecord"/>,
-/// <c>DigitalDialog_ShowMessage</c>, <c>MessageBox_Run</c>, <c>MessageBox_Answer</c> and <c>MessageBox_Close</c>, over the
-/// dialog record <see cref="Es1ShellDialog"/> and the talking head <see cref="Es1LipSyncPlayer"/>: kinds 0 and 3, a single
-/// mission's opening line and its debriefing line, kinds 1 and 4, a career mission's opening line and its debriefing line,
-/// kind 2, a new career's campaign opening lines, and the lines of <c>eng\T1_text.bin</c> kinds 5 to 11 show, kind 7's the
-/// lines after a career's mission.
+/// The message box's file (docs/es1/shell/message-box.md#the-message-box, docs/es1/shell/message-box.md#the-kinds):
+/// <c>DigitalDialog_ShowMessage</c>, <c>MessageBox_Run</c>, <c>MessageBox_Answer</c> and <c>MessageBox_Close</c> on the
+/// record <see cref="Es1MessageBoxRecord"/>, over the dialog record <see cref="Es1ShellDialog"/> and the talking head
+/// <see cref="Es1LipSyncPlayer"/>.
 /// </summary>
 public sealed class Es1MessageBox {
 	/// <summary>
@@ -163,9 +161,11 @@ public sealed class Es1MessageBox {
 	private readonly Func<Func<Es1PanelCanvas>> _getFullScreen;
 
 	/// <param name="globals">The window globals, which hold the record and the pending message.</param>
+	/// <param name="dialog"><c>Shell_Dialog</c> (<c>0009afc8</c>), the dialog the box runs.</param>
 	/// <param name="mission">The mission's globals: <c>MessageBox_Line</c>, the header word kind 0 reads, the words kind 3 grades and the roster kind 2 reads.</param>
 	/// <param name="data">The shared data: <c>Shell_RandomState</c>.</param>
 	/// <param name="backdrop">The backdrop, whose music track kind 2 sets and whose palette <c>0007fcd0</c> its script clears.</param>
+	/// <param name="scripts">The TTM scripts' manager as it stands, or null.</param>
 	/// <param name="getFullScreen"><c>RenderContext_GetFullScreen</c> (<see cref="Es1ShellScreens.GetFullScreen"/>).</param>
 	public Es1MessageBox(Es1MenuGlobals globals, Es1ShellDialog dialog, Es1ShellMission mission, Es1ShellData data,
 			Es1ShellBackdrop backdrop, Func<Es1TtmManager?> scripts, Func<Func<Es1PanelCanvas>> getFullScreen) {
@@ -184,7 +184,8 @@ public sealed class Es1MessageBox {
 	/// </summary>
 	public short LineStep { get; private set; }
 
-	/// <summary>The career record's campaign, the word <c>+6</c> of the roster's record its word <c>+7</c> names.</summary>
+	/// <summary>The career record's campaign, the word <c>+6</c> of the roster's record its word <c>+7</c>
+	/// selects.</summary>
 	private short Campaign => _mission.Roster.CurrentRecord.Campaign;
 
 	/// <summary>
@@ -247,12 +248,8 @@ public sealed class Es1MessageBox {
 	public Es1MessageBoxRecord Record => _globals.MessageBox;
 
 	/// <summary>
-	/// <c>DigitalDialog_ShowMessage</c> (<c>00037edd</c>)(box) (docs/es1/shell/message-box.md#showing-a-message): nothing while
-	/// <i>to show</i> is clear; otherwise the full-screen render context <c>0007fcd8</c> made the scripts' default, and by
-	/// the kind the text file, <c>MessageBox_Line</c> and the lip-sync list's words <i>a</i> and <i>b</i>, then
-	/// <see cref="Es1ShellDialog.LoadFromFile"/>. A kind outside 0 to 11 returns before the load. It never clears <i>to
-	/// show</i>. The expansion's (<c>ES1XGO 00035080</c>) reads each file from <c>fre\</c> or <c>ger\</c> in French or
-	/// German (<see cref="TextFolder"/>).
+	/// <c>DigitalDialog_ShowMessage</c> (<c>00037edd</c>)(box), and the expansion's (<c>ES1XGO 00035080</c>)
+	/// (docs/es1/shell/message-box.md#showing-a-message, docs/es1/shell/message-box.md#the-expansions-message-box).
 	/// </summary>
 	public IEnumerable<Es1ShellWait> ShowMessage() {
 		var record = Record;
@@ -368,25 +365,9 @@ public sealed class Es1MessageBox {
 	private short CampaignFileWord() => _data.CampaignWord(_mission.Roster.CurrentRecord);
 
 	/// <summary>
-	/// <c>MessageBox_PickT1Line</c> (<c>00037bf0</c>) (docs/es1/shell/message-box.md#the-kinds): sets
-	/// the line word <c>0008159c</c>, <see cref="_t1Lines"/>' first, and returns it. Kind 5: line 2, the new campaign's.
-	/// Kind 6: line 3 plus <c>Math_RandomBelow</c>(<c>Shell_RandomState</c>, 4), or below 6 when the current career
-	/// record's missions played <c>+0xa</c> is not 0. Kind 7, after a career's mission: the second line <c>0008159e</c>
-	/// <see cref="NewTechnologyLine"/> + a draw below 1 when the new technology's text <c>0007d808</c>
-	/// (<see cref="Es1ShellData.NewTechnology"/>) differs from <see cref="NoTechnology"/>; then by the condition of the
-	/// squad's HERC (<see cref="SquadHercCondition"/>), the line the band's first plus a draw: 96 and above
-	/// <see cref="UnscratchedLine"/> + a draw below 4, and the second line <see cref="SalvageLine"/> while it is −1 and the
-	/// salvage <c>0007fcf4</c> is above 20000; 71 to 95 <see cref="ScratchedLine"/> + below 4; 51 to 70
-	/// <see cref="DamagedLine"/> + below 3; 1 to 50 <see cref="WreckedLine"/> + below 4, and the second line
-	/// <see cref="LossesLine"/> while it is −1 and the squad's losses <c>0007ebca</c> are above 1; 0 or less leaves the line
-	/// as it was. Any other kind returns the line as it was. A draw without the generator is 0, and no record reads as none
-	/// played, engine guards.
-	/// <para>The expansion's <c>MessageBox_PickT1Line</c> (<c>ES1XGO 00034da4</c>) differs in kind 7 alone: after the new
-	/// technology's test, the second line <see cref="OneLossLine"/> while it is −1 and the squad's losses are exactly 1; and
-	/// the best band's salvage threshold by the battle set, <see cref="SalvageThreshold"/> in battle set 0,
-	/// <see cref="ExpansionSalvageThreshold"/> in battle set 1 and no salvage line in any other. It compares the new
-	/// technology's text with <c>watext.bin</c> line <c>0x2e</c>, where the base compares it with <c>NONE</c>; the
-	/// expansion's <c>Shell_LoadData</c> copies that line into the text, and in English it reads <c>NONE</c>.</para>
+	/// <c>MessageBox_PickT1Line</c> (<c>00037bf0</c>) (docs/es1/shell/message-box.md#the-kinds), and the expansion's
+	/// (<c>ES1XGO 00034da4</c>) (docs/es1/shell/message-box.md#the-expansions-message-box). A draw without the generator is
+	/// 0, and no record reads as none played, engine guards.
 	/// </summary>
 	/// <param name="kind">The message box kind.</param>
 	public short PickT1Line(short kind) {
@@ -458,9 +439,9 @@ public sealed class Es1MessageBox {
 	/// <summary>
 	/// The condition kind 7 picks its band by: <c>Herc_OverallCondition</c> (<c>00024b6a</c>,
 	/// <see cref="Es1HercRecord.OverallCondition"/>) of the hangar slot the word <c>+0x1c</c> of
-	/// <c>CareerRecord_Current</c>'s record names, pilot entry 0's slot <c>+8</c> (its index a local held at 0), not the
-	/// player's entry <c>+0xe</c>; 0 for slot −1 or an empty slot of the array <c>000808a0</c>. Retail reads the array with
-	/// no bounds test; a slot past it, no record or no hangar reads 0 here, engine guards.
+	/// <c>CareerRecord_Current</c>'s record selects, pilot entry 0's slot <c>+8</c> (its index a local held at 0), not
+	/// the player's entry <c>+0xe</c>; 0 for slot −1 or an empty slot of the array <c>000808a0</c>. Retail reads the
+	/// array with no bounds test; a slot past it, no record or no hangar reads 0 here, engine guards.
 	/// </summary>
 	private short SquadHercCondition() {
 		if (_mission.CurrentRecord is not { } record || _mission.Hangar is not { } hangar) {
@@ -505,14 +486,10 @@ public sealed class Es1MessageBox {
 
 	/// <summary>
 	/// <c>MessageBox_Run</c> (<c>000382f6</c>)(box, <paramref name="input"/>), the frame loop's step 5
-	/// (docs/es1/shell/message-box.md#the-loop): nothing while <i>to show</i> is clear; otherwise the cursor taken off, and
-	/// while the input's key word and first button are 0 and <i>up</i> is set: a frame shown, the talking head ticked, the
-	/// scripts run (<c>Ttm_RunAll</c>), the box drawn and the input read again; then the answer. A pass with no input block
-	/// yet reads as no key and no button here, an engine guard.
-	/// <para>The expansion's <c>MessageBox_Run</c> (<c>ES1XGO 00035510</c>) then tests the block the loop ended on, and when
-	/// its key word or first button is set reads the input again until one read holds neither, so the key or click that
-	/// answered the box is let go before the shell goes on. Retail reads with no wait between; the reads here stand at
-	/// a next host frame (<see cref="Es1ShellWait.NextHostFrame"/>) after each read that still holds one.</para>
+	/// (docs/es1/shell/message-box.md#the-loop), and the expansion's (<c>ES1XGO 00035510</c>)
+	/// (docs/es1/shell/message-box.md#the-expansions-message-box). A pass with no input block yet reads as no key and no
+	/// button here, an engine guard. Where the expansion's reads the input until the answering key or click is let go, this
+	/// waits for a next host frame (<see cref="Es1ShellWait.NextHostFrame"/>) after each read that still holds one.
 	/// </summary>
 	/// <param name="input"><c>Shell_InputBlock</c>, which the frame loop's step 2 read.</param>
 	/// <param name="presentFrame"><c>Shell_PresentFrame</c>.</param>
@@ -564,13 +541,8 @@ public sealed class Es1MessageBox {
 	}
 
 	/// <summary>
-	/// <c>MessageBox_Answer</c> (<c>0003837f</c>) (docs/es1/shell/message-box.md#the-answer): kind 2 by
-	/// <see cref="AnswerOpening"/>, kind 7 by <see cref="AnswerAfterMission"/>; for 5, 6 and 8 to 11 the backdrop's two
-	/// scripts first set back to mode 0 (<see cref="SetBackdropScriptsMode"/>), then as for the kinds 0, 1, 3, 4 and
-	/// any kind not named below: the pending message's code set to 0 and its target to the kind's next screen, the
-	/// index and value left as <see cref="Es1ShellScreens.HandleMessage"/> left them; the box closed
-	/// (<see cref="Close"/>); and the cursor drawn. The expansion's <c>MessageBox_Answer</c> (<c>ES1XGO 000355a8</c>)
-	/// does not draw the cursor there.
+	/// <c>MessageBox_Answer</c> (<c>0003837f</c>) (docs/es1/shell/message-box.md#the-answer), and the expansion's
+	/// (<c>ES1XGO 000355a8</c>) (docs/es1/shell/message-box.md#the-expansions-message-box).
 	/// </summary>
 	/// <param name="input">The live input, or null.</param>
 	/// <param name="presentFrame">Shows a frame.</param>
@@ -610,13 +582,9 @@ public sealed class Es1MessageBox {
 	}
 
 	/// <summary>
-	/// <c>MessageBox_Answer</c>'s kind 2 (docs/es1/shell/message-box.md#the-answer): <see cref="LineStep"/> up 1, the
-	/// text box marked dirty and the box closed. With no key or first button in the input and the campaign's next line
-	/// not −1, a frame shown and that line put up as kind 2 again (<see cref="ShowMessage"/>). Otherwise
-	/// <see cref="LineStep"/> 0, a frame shown, the draw page, the visible page and page 2 cleared to 0 through the
-	/// raster's slot <c>0008663c</c>, the campaign's script played (<see cref="OpeningScript"/>,
-	/// <see cref="PlayTtmInPlace"/>), and the pending message's code set to 0 and its target to entry 2 of
-	/// <c>MessageBox_NextScreen</c>, 1700, read as a constant. The cursor is not drawn.
+	/// <c>MessageBox_Answer</c>'s kind 2 (docs/es1/shell/message-box.md#the-answer,
+	/// docs/es1/shell/message-box.md#the-expansions-message-box): the campaign's next opening line, or its scene and the
+	/// screen after.
 	/// </summary>
 	/// <param name="input">The live input, or null.</param>
 	/// <param name="presentFrame">Shows a frame.</param>
@@ -661,15 +629,9 @@ public sealed class Es1MessageBox {
 	}
 
 	/// <summary>
-	/// <c>MessageBox_Answer</c>'s kind 7 (docs/es1/shell/message-box.md#the-answer): <see cref="LineStep"/> up 1, the text
-	/// box marked dirty and the box closed. While the line at the new step (<see cref="T1Line"/>) is not −1, that line put
-	/// up as kind 7 again (<see cref="ShowMessage"/>), whatever the input, with no frame between. At −1 the lines before
-	/// the step set to −1, <see cref="LineStep"/> 0, the pending message's code set to 0 and its target to entry 7 of
-	/// <c>MessageBox_NextScreen</c> (<c>0008169e</c>, read as a constant), 1520, and the backdrop's two scripts set back
-	/// to mode 0. The cursor is not drawn. Retail's store of 1510 in <c>Shell_Mode</c> 0, through the kind word
-	/// <see cref="Close"/> has just set to −1, lands on <c>0008168e</c>, the high word of the last entry of
-	/// <c>DigitalDialog_ShowMessage</c>'s jump table at <c>00081660</c>, kind 11's; no ported state holds that table, and
-	/// no ported path puts kind 7 up in mode 0, so the store is not made here.
+	/// <c>MessageBox_Answer</c>'s kind 7 (docs/es1/shell/message-box.md#the-answer). Retail's store in <c>Shell_Mode</c> 0,
+	/// into <c>DigitalDialog_ShowMessage</c>'s jump table, is not made here: no ported state holds that table, and no ported
+	/// path puts kind 7 up in mode 0.
 	/// </summary>
 	private IEnumerable<Es1ShellWait> AnswerAfterMission() {
 		LineStep++;
@@ -697,12 +659,8 @@ public sealed class Es1MessageBox {
 	}
 
 	/// <summary>
-	/// <c>Shell_PlayTtmInPlace</c> (<c>00037dce</c>) (docs/es1/shell/message-box.md#the-answer):
-	/// the script opened playing on the scripts' default render context (<c>Ttm_Open</c>(0, 0, 0, name)); then a frame
-	/// shown, the script run and the input read, until the script's mode is not playing, the input's key word is not 0 or
-	/// its first button is down. A script still playing, so cut short, has the draw page and page 2 cleared, a frame shown
-	/// and the new draw page cleared. Then the script closed and the palette <c>0007fcd0</c> cleared. No page is cleared
-	/// before, and the default render context is left as it is.
+	/// <c>Shell_PlayTtmInPlace</c> (<c>00037dce</c>) (docs/es1/shell/message-box.md#the-answer): the script played on the
+	/// default render context until it ends or a key or the first button comes in.
 	/// </summary>
 	/// <param name="name">The script's name.</param>
 	/// <param name="presentFrame"><c>Shell_PresentFrame</c>, which shows each frame.</param>
@@ -745,6 +703,7 @@ public sealed class Es1MessageBox {
 	}
 
 	/// <summary>The kind's entry of <see cref="_nextScreen"/>; retail reads with no bounds test, and a kind past it posts 0 here, an engine guard.</summary>
+	/// <param name="kind">The message box kind.</param>
 	private short NextScreen(short kind) => kind >= 0 && kind < _nextScreen.Length ? _nextScreen[kind] : (short)0;
 
 	/// <summary>

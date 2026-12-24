@@ -123,6 +123,7 @@ public static class AiTargeting {
 	/// how many others already hold the candidate. See
 	/// docs/retail/simulation/ai-targeting.md#acquisition--ai_selecttarget-00411fa0.</para>
 	/// </summary>
+	/// <param name="world">The running simulation.</param>
 	/// <param name="self">The object asking. Its group supplies the side, the order verb and the designation.</param>
 	/// <param name="filter">The original's mask argument.</param>
 	/// <param name="coneLimit">
@@ -250,6 +251,7 @@ public static class AiTargeting {
 	/// <para>The original also reloads the guard think's sweep clock here; the engine's guard does
 	/// that itself, at the call — see <c>MechObject.GuardThink</c>.</para>
 	/// </summary>
+	/// <param name="world">The running simulation.</param>
 	/// <param name="self">The defender.</param>
 	/// <param name="post">The place being held — see <c>Mech_AiGoalPosition</c>.</param>
 	public static SimObject? SelectDefenceTarget(SimWorld world, SimObject self, Vec3i post) {

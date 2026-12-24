@@ -63,8 +63,13 @@ public sealed class GroundLayerPass : IDisposable {
 	/// leaves undrawn, and a ground shape filed under a cell the draw does not reach, are skipped. The
 	/// billboards and beams drawn after this call for the same pass read the same answers.</para>
 	/// </summary>
+	/// <param name="camera">The view.</param>
 	/// <param name="items">The items to draw.</param>
 	/// <param name="ground">The ground layer: the terrain and its ground shapes.</param>
+	/// <param name="viewportX">The viewport's left edge.</param>
+	/// <param name="viewportY">The viewport's bottom edge.</param>
+	/// <param name="viewportWidth">The viewport's width.</param>
+	/// <param name="viewportHeight">The viewport's height.</param>
 	public void Draw(Camera camera, IEnumerable<SceneItem> items, GroundShapeLayer ground,
 			int viewportX, int viewportY, int viewportWidth, int viewportHeight) {
 		float aspect = (float)viewportWidth / System.Math.Max(viewportHeight, 1);
@@ -100,7 +105,12 @@ public sealed class GroundLayerPass : IDisposable {
 	/// for every entry to test against, starts the renderer's pass (<see cref="SceneRenderer.BeginPass"/>) and draws the
 	/// terrain, depth-tested against itself. Returns the walk's order.
 	/// </summary>
+	/// <param name="camera">The view.</param>
 	/// <param name="ground">The ground layer: the terrain and its ground shapes.</param>
+	/// <param name="viewportX">The viewport's left edge.</param>
+	/// <param name="viewportY">The viewport's bottom edge.</param>
+	/// <param name="viewportWidth">The viewport's width.</param>
+	/// <param name="viewportHeight">The viewport's height.</param>
 	public TerrainPaintOrder BeginPainted(Camera camera, GroundShapeLayer ground,
 			int viewportX, int viewportY, int viewportWidth, int viewportHeight) {
 		float aspect = (float)viewportWidth / System.Math.Max(viewportHeight, 1);

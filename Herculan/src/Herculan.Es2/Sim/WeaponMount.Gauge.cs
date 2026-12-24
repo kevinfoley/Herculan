@@ -157,6 +157,7 @@ public sealed partial class WeaponMount {
 	/// The charge target a charge-bar position reads back as: clamped to the slider's range as
 	/// <c>EnergyWeaponGauge_OnChildClick</c> clamps it, then <c>position * 1200 &gt;&gt; 10</c>.
 	/// </summary>
+	/// <param name="position">The charge-bar position.</param>
 	internal static short ChargeTargetForBarPosition(int position) =>
 		(short)(Math.Clamp(position, 0, ChargeBarRange) * EnergyChargeScale >> 10);
 }

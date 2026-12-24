@@ -6,10 +6,8 @@ using Herculan.Es1.View;
 namespace Herculan.Es1.Shell.Menus;
 
 /// <summary>
-/// The debriefing's screen object, class <c>DebriefingMenu</c> (vtable <c>00080c4e</c>, <c>0x26</c> bytes)
-/// (docs/es1/shell/debriefing.md): screens 1510, a single mission's, and 1520, a career's, the mission's debriefing in a
-/// box at the window's top, its page arrows, the results panel (<see cref="ResultsHandler"/>) and MAIN MENU with MISSION >
-/// or PROCEED >.
+/// The debriefing's screen object, class <c>DebriefingMenu</c>, screens 1510 and 1520
+/// (docs/es1/shell/debriefing.md).
 /// </summary>
 public sealed class Es1DebriefingMenu : Es1Menu {
 	/// <summary>A single mission's debriefing, <c>dlg\menu1510.dlg</c>.</summary>
@@ -27,25 +25,24 @@ public sealed class Es1DebriefingMenu : Es1Menu {
 	/// <summary>The career menu, which PROCEED > sets <see cref="Es1ShellScreens.ReturnScreen"/> to.</summary>
 	private const short CareerMenu = 1200;
 
-	/// <summary>The <c>.ANM</c> MAIN MENU and MISSION > put into <c>000aacfe</c>, the string at <c>00080994</c>.</summary>
+	/// <summary>The <c>.ANM</c> MAIN MENU and MISSION > leave with.</summary>
 	private const string LeaveAnm = "anm\\esiege2.anm";
 
 	private readonly Es1ShellDialog _dialog;
 
 	/// <summary>
-	/// <c>DebriefingMenu_Ctor</c> (<c>0002c422</c>)(0)'s screen object, built over <c>Menu</c>; its load of the block is
-	/// <see cref="Load"/>'s, which screen 1510's and 1520's case runs next.
+	/// <c>DebriefingMenu_Ctor</c>'s (<c>0002c422</c>) screen object; its load of the block is <see cref="Load"/>'s, which the
+	/// screen's case runs next.
 	/// </summary>
+	/// <param name="context">What the shell's menus are built with.</param>
 	/// <param name="dialog"><c>Shell_Dialog</c> (<c>0009afc8</c>), which the debriefing is loaded into.</param>
 	public Es1DebriefingMenu(Es1MenuContext context, Es1ShellDialog dialog) : base(context) {
 		_dialog = dialog;
 	}
 
 	/// <summary>
-	/// <c>DebriefingMenu_Ctor</c>'s load (docs/es1/shell/debriefing.md#opening-it): the <c>DEB:</c> block (the string
-	/// <c>00080c5e</c>) whose ordinal is <see cref="Es1ShellMission.Outcome"/> (<c>000aad58</c>), of
-	/// <see cref="Es1ShellMission.TextPath"/> (<c>000aad2a</c>), loaded into the text box with
-	/// <see cref="Es1ShellDialog.LoadConditional"/>, on its first page. The waits are those of the box the load deletes.
+	/// <c>DebriefingMenu_Ctor</c>'s load (docs/es1/shell/debriefing.md#opening-it): the mission's <c>DEB:</c> block for its
+	/// outcome, on its first page. The waits are those of the box the load deletes.
 	/// </summary>
 	public IEnumerable<Es1ShellWait> Load() {
 		var mission = Context.Mission;
@@ -55,9 +52,8 @@ public sealed class Es1DebriefingMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// Slot <c>+8</c>, <c>DebriefingMenu_OnMessage</c> (<c>0002c638</c>) (docs/es1/shell/debriefing.md#the-buttons-and-keys):
-	/// by the message's target, the case of the table at <c>00080c64</c> (cases at <c>00080c78</c>); nothing for any other
-	/// id, 1522 among them.
+	/// Slot <c>+8</c>, <c>DebriefingMenu_OnMessage</c> (<c>0002c638</c>)
+	/// (docs/es1/shell/debriefing.md#the-buttons-and-keys).
 	/// </summary>
 	public override void OnMessage(ref Es1MenuMessage message) {
 		var screens = Context.Screens;
@@ -78,8 +74,8 @@ public sealed class Es1DebriefingMenu : Es1Menu {
 				screens.AnmMode = 2;
 				break;
 			case Proceed:
-				// 0002c6c7: the target 5555 when the word +0xa8 of the roster's record its word +7 names is not -1, read from the
-				// roster in either mode, not through CareerRecord_Current.
+				// 0002c6c7: the target 5555 when the word +0xa8 of the roster's record its word +7 selects is not -1,
+				// read from the roster in either mode, not through CareerRecord_Current.
 				if (Context.Mission.Roster.CurrentRecord.Equipment.LastKind != -1) {
 					message = message with { Target = Es1CareerMenu.TechRelease };
 				}
@@ -91,35 +87,26 @@ public sealed class Es1DebriefingMenu : Es1Menu {
 
 	/// <summary>
 	/// Slot <c>+4</c>, <c>DebriefingMenu_Dtor</c> (<c>0002c574</c>) (docs/es1/shell/debriefing.md#leaving-it): the
-	/// debriefing's box deleted (<see cref="Es1ShellDialog.DeleteBox"/>) on every way out, with no test of
-	/// <see cref="Es1ShellScreens.MapDrawCount"/>. The box is the block's, whose destructor waits for nothing, so its
-	/// deletion is run through here.
+	/// debriefing's box deleted on every way out. Its destructor waits for nothing, so the deletion is run through here.
 	/// </summary>
 	public override void Dtor() {
 		foreach (var _ in _dialog.DeleteBox()) {
 		}
 	}
 
-	/// <summary>The font slots of the panel: <c>cstats_2</c> (<c>000aacea</c>) for the labels, <c>cstats_1</c> (<c>000aace6</c>) for the values.</summary>
+	/// <summary>The panel's font slots: <c>cstats_2</c> for the labels, <c>cstats_1</c> for the values.</summary>
 	private const int LabelFontSlot = 9, ValueFontSlot = 8;
 
-	/// <summary>The panel's fill and frame color, <c>Raster_FillFrameRectColours</c>(<c>0x1f</c>, <c>0x1f</c>, rect).</summary>
+	/// <summary>The panel's fill and frame color.</summary>
 	private const byte PanelColor = 0x1f;
 
-	/// <summary>
-	/// The handler <c>Menu_BuildFromDlg</c> gives the hotspot 1522, <c>DebriefingResultsHotspot_Draw</c>
-	/// (<c>000175d7</c>), over the shared data and mission.
-	/// </summary>
+	/// <summary>The handler of the hotspot 1522, <c>DebriefingResultsHotspot_Draw</c>.</summary>
 	/// <param name="context">The menus' shared context.</param>
 	public static Es1HotspotHandler ResultsHandler(Es1MenuContext context) => (render, rect, _) => DrawResults(context, render, rect);
 
 	/// <summary>
-	/// <c>DebriefingResultsHotspot_Draw</c> (<c>000175d7</c>) (docs/es1/shell/debriefing.md#the-results-panel), in the window's render context: the alignment 0, the rect filled
-	/// and framed in <see cref="PanelColor"/>; the ten <c>eng\watext.bin</c> labels in <c>cstats_2</c>; the values, each
-	/// <c>sprintf</c>'s decimal (<c>%ld</c> for the salvage, <c>%d</c> for the rest), in <c>cstats_1</c>; then the
-	/// alignment 2 with the rect's width as the field width and <see cref="Es1ShellData.NewTechnology"/> at (<i>x0</i>, <i>y0</i> + 81),
-	/// the alignment left at 2. The labels count from <see cref="Es1ShellLines.StatsLines"/>, the base game's <c>0xa7</c>;
-	/// the expansion's twin (<c>ES1XGO 000181c8</c>) reads each <c>0xd</c> further on, and draws the same.
+	/// <c>DebriefingResultsHotspot_Draw</c> (<c>000175d7</c>) (docs/es1/shell/debriefing.md#the-results-panel), in the
+	/// window's render context. The labels count from <see cref="Es1ShellLines.StatsLines"/>.
 	/// </summary>
 	/// <param name="context">The menu context.</param>
 	/// <param name="render">The render context drawn through.</param>
@@ -182,14 +169,11 @@ public sealed class Es1DebriefingMenu : Es1Menu {
 		render.DrawString(values, data.NewTechnology, x0, y0 + 81);
 	}
 
-	/// <summary>
-	/// <c>Text_GetString</c>(<c>0009afa8</c>), a line of <c>eng\watext.bin</c>; none, so nothing drawn, past the table
-	/// or without it, an engine guard for its missing bounds test.
-	/// </summary>
+	/// <summary>A line of <c>eng\watext.bin</c>; null past the table or without it, an engine guard.</summary>
 	/// <param name="data">The shell's shared data.</param>
 	/// <param name="number">The line's number.</param>
 	private static string? Line(Es1ShellData data, int number) => data.Text is { } text && number < text.Length ? text[number] : null;
 
-	/// <summary><c>sprintf</c>'s <c>%d</c> and <c>%ld</c>: the signed decimal.</summary>
+	/// <summary>The signed decimal, <c>sprintf</c>'s <c>%d</c> and <c>%ld</c>.</summary>
 	private static string Decimal(int value) => value.ToString(CultureInfo.InvariantCulture);
 }

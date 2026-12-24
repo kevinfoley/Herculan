@@ -8,16 +8,16 @@ using Silk.NET.OpenGL;
 namespace Herculan.Es1.View;
 
 /// <summary>
-/// The host window's view of <see cref="Es1VideoMemory"/>: the 320 × 200 window at the start address the display last showed,
-/// shown at 4:3 as a CRT showed it (docs/herculan/plan-es1-first-mission.md, decision 7), each cell's palette index
-/// through the live palette and each world cell from the world layer under it (<see cref="IndexedWorldSurface"/>).
-/// Built on a mission's views it holds the display's world layer: the 3D pass is drawn into it where <see cref="Es1VideoMemory.DrawWorld"/> marks the
+/// The host window's view of <see cref="Es1VideoMemory"/>: the 320 × 200 window at the start address the display last
+/// showed, shown at 4:3 as a CRT showed it (this engine's own), each cell's palette index through the live palette and
+/// each world cell from the world layer under it (<see cref="IndexedWorldSurface"/>). Built on a mission's views it
+/// holds the display's world layer: the 3D pass is drawn into it where <see cref="Es1VideoMemory.DrawWorld"/> marks the
 /// cells, and a camera's view into a cockpit rect where <see cref="Es1VideoMemory.DrawWorldView"/> does, at the whole
 /// scale <i>k</i> <see cref="Fit"/> picks, so the projection computed in the screen's own pixels keeps its shape.
 ///
 /// <para>Built on a view manager with a canvas (<see cref="Es1ViewManager.Canvas"/>), it holds the canvas's world layer
 /// too, at the same scale, and under the widescreen aspect ratio shows a window wider than 4:3 the canvas around the
-/// screen (plan decision 30, <see cref="Es1CanvasLayout"/>).</para>
+/// screen (<see cref="Es1CanvasLayout"/>).</para>
 /// </summary>
 public sealed class Es1ScreenPresenter : IDisposable {
 	/// <summary>The shape the screen is shown at.</summary>
@@ -209,9 +209,9 @@ public sealed class Es1ScreenPresenter : IDisposable {
 	/// 4:3 rect's height, unless the maximum height tweak (<see cref="Settings.Es1TweakSettingDefinitions.MaximumHeight"/>)
 	/// is below that rect's height, when it is that height over 200 rounded down, at least 1. At the game's own 200 rows
 	/// that is 1, the world in the 320 × 200 screen's own pixels as retail rasterizes it. Every world pass takes the
-	/// layer's scale, the NAV MAP's, the missile camera's and the Heads-Down Display map's (plan decisions 17 and 19) as
-	/// well as view 0's. Read on every <see cref="Present"/>, so the tweak takes effect on the frame it is set. Does
-	/// nothing without a world layer, whose surface stays at scale 1.
+	/// layer's scale, the NAV MAP's, the missile camera's and the Heads-Down Display map's as well as view 0's. Read on
+	/// every <see cref="Present"/>, so the tweak takes effect on the frame it is set. Does nothing without a world
+	/// layer, whose surface stays at scale 1.
 	/// </summary>
 	/// <param name="windowSize">The window's framebuffer size.</param>
 	public void Fit(Vector2D<int> windowSize) {
@@ -334,14 +334,13 @@ public sealed class Es1ScreenPresenter : IDisposable {
 	}
 
 	/// <summary>
-	/// <b>This engine's own</b> (plan decision 30): the rects of the in-mission panels up
-	/// (<see cref="Panels.Es1AlertGlobals.OpenRects"/>) when the layout puts the 320 × 200 screen off the window's
-	/// center, after a glance; none otherwise. Such panels are lifted out of the screen: each one's rect is drawn at
-	/// the window's centered 4:3 placement, where a 4:3 window shows it, with the cursor over that placement and the
-	/// pointer mapped through it (<see cref="CockpitPointer"/>). The screen itself is not drawn, so the canvas's copy
-	/// of the glance's page shows at its place (<see cref="Es1Canvas.TakeDrawnPage"/>), the frame the panels went up
-	/// over. A panel's loop draws nothing else (<see cref="Panels.Es1AlertPanel"/>), so that copy stays the screen's
-	/// picture under the panels.
+	/// <b>This engine's own</b>: the rects of the in-mission panels up (<see cref="Panels.Es1AlertGlobals.OpenRects"/>)
+	/// when the layout puts the 320 × 200 screen off the window's center, after a glance; none otherwise. Such panels
+	/// are lifted out of the screen: each one's rect is drawn at the window's centered 4:3 placement, where a 4:3
+	/// window shows it, with the cursor over that placement and the pointer mapped through it
+	/// (<see cref="CockpitPointer"/>). The screen itself is not drawn, so the canvas's copy of the glance's page shows
+	/// at its place (<see cref="Es1Canvas.TakeDrawnPage"/>), the frame the panels went up over. A panel's loop draws
+	/// nothing else (<see cref="Panels.Es1AlertPanel"/>), so that copy stays the screen's picture under the panels.
 	/// </summary>
 	/// <param name="layout">The canvas's layout.</param>
 	private IReadOnlyList<Es1Rect>? LiftedPanels(Es1CanvasLayout layout) {

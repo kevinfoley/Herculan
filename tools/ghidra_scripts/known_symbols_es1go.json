@@ -9418,14 +9418,8 @@
       "type": "function",
       "confidence": "high",
       "name": "MountPicture_SetBitmap",
-      "description": "(element, value, chassis), its arguments removed by this function: Sprite_SetBitmap (000216c7) of the sprite +4 with no bitmap for the record's weapon 17 (or no record); for a value below 0x33 frame (the record's frame - 1) of the chassis' WEPD bank, loading it into 0007fffc the first time; otherwise, when the chassis' WEP1 bank 0007ff9c is loaded, the record's frame of it. No caller found by es2_xref.",
-      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-hercs-diagram; ES1GO decompile at 00022cb5",
-      "verified": {
-        "bytes": "00022cb5+195",
-        "sha1": "c103816bc2fd",
-        "scope": "body",
-        "via": "decompile"
-      }
+      "description": "(element, value, chassis), its arguments removed by this function: Sprite_SetBitmap (000216c7) of the sprite +4 with no bitmap for the record's weapon 17, a null record at the element's +0 read as weapon 0, not 17; for a value below 0x33 frame (the record's frame - 1) of the chassis' WEPD bank, loading it into 0007fffc the first time; otherwise, when the chassis' WEP1 bank 0007ff9c is loaded, the record's frame of it, the record's frame word +2 read through the pointer with no null test. No caller found by es2_xref.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-mount-pictures; ES1GO disassembly at 00022cb5"
     },
     {
       "address": "00022d78",

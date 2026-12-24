@@ -12,34 +12,31 @@ public interface IEs1LedBarGraph {
 	/// <param name="value">The new value.</param>
 	void PaintToValue(Es1PanelCanvas canvas, short value);
 
-	/// <summary>Slot <c>+8</c>, the repaint, (bar, 0, value), which draws the whole bar.</summary>
+	/// <summary>Slot <c>+8</c>, the repaint, which draws the whole bar.</summary>
 	/// <param name="canvas">The canvas drawn on.</param>
 	/// <param name="value">The value.</param>
 	void Repaint(Es1PanelCanvas canvas, int value);
 
 	/// <summary>
-	/// <c>BarGraph_GetRect</c> (<c>ES1DBSIM 00031738</c>)(bar): the bar's rect as the fills last left it, the rect as built
-	/// with the ends of the last strip drawn on the bar's axis.
+	/// <c>BarGraph_GetRect</c> (<c>ES1DBSIM 00031738</c>): the rect as built, with the ends of the last strip drawn on
+	/// the bar's axis.
 	/// </summary>
+	/// <returns>The rect.</returns>
 	Es1Rect GetRect();
 }
 
 /// <summary>
-/// A horizontal LED bar graph, <c>LEDBarGraphH</c> (docs/es1/simulation/cockpit-widgets.md#led-bar-graphs): a
-/// <c>BarGraphH</c>'s rect, span, start, end and position, its unlit color <c>+0x20</c> and its two shades
-/// <c>+0x2c</c> and <c>+0x30</c>, drawn through the render context installed when it draws: the constructor, the paint
-/// slot <c>+4</c> (<see cref="PaintToValue"/>), the repaint slot <c>+8</c> (<see cref="RepaintToValue"/>) and the reset
-/// slot <c>+0xc</c> (<see cref="Reset"/>). Here the render context is the canvas the caller hands the draws.
+/// A horizontal LED bar graph, <c>LEDBarGraphH</c> (docs/es1/simulation/cockpit-widgets.md#led-bar-graphs): pinstripes
+/// of two shades over the lit part and a flat color over the unlit. Retail draws through the render context installed
+/// at the time; here that is the canvas the caller hands the draws.
 /// </summary>
 public sealed class Es1LedBarGraph : IEs1LedBarGraph {
 	// The rect's x0 and x1 as the last fill wrote them, which GetRect answers.
 	private int _drawnX0, _drawnX1;
 
 	/// <summary>
-	/// <c>LedBarGraph_Ctor</c> (<c>ES1DBSIM 00031e28</c>)(0, range, rect), through
-	/// <c>BarGraphH_Ctor</c> (<c>00031740</c>): the rect; the span (<i>x1</i> − <i>x0</i>) · <c>0x10000</c> / range, a
-	/// 16.16 count of pixels a unit of value; the start <i>x0</i> and the end <i>x1</i>; and the position at the end
-	/// for a span below 1 and at the start otherwise. No color is set.
+	/// <c>LedBarGraph_Ctor</c> (<c>ES1DBSIM 00031e28</c>): empty, the span in 16.16 pixels a unit of value. No color is
+	/// set.
 	/// </summary>
 	/// <param name="range">The range.</param>
 	/// <param name="rect">The bar's rectangle.</param>
@@ -92,12 +89,8 @@ public sealed class Es1LedBarGraph : IEs1LedBarGraph {
 	public void Reset() => Position = Span < 1 ? End : Start;
 
 	/// <summary>
-	/// Slot <c>+4</c>, <c>LedBarGraph_PaintToValue</c> (<c>00031e5c</c>)(bar, value): the new position
-	/// <i>p</i>, start + (value · span &gt;&gt; 16) for a span of 1 or more and end − (value · span &gt;&gt; 16)
-	/// otherwise; nothing when it is the stored <i>q</i>. Otherwise the strip that becomes lit, <i>q</i> to <i>p</i>, drawn
-	/// through <see cref="FillPinstripe"/>, and the strip that becomes unlit filled in <see cref="UnlitColor"/>, from
-	/// <i>p</i> + 1 to <i>q</i> for a bar filling from its start and from <i>q</i> to <i>p</i> for one filling from its
-	/// end; then <i>p</i> stored.
+	/// <c>LedBarGraph_PaintToValue</c> (<c>00031e5c</c>), slot <c>+4</c>: draws the strip that becomes lit or unlit
+	/// between the stored position and the value's, and stores the new one.
 	/// </summary>
 	/// <param name="canvas">The canvas drawn on.</param>
 	/// <param name="value">The new value.</param>
@@ -132,11 +125,8 @@ public sealed class Es1LedBarGraph : IEs1LedBarGraph {
 	}
 
 	/// <summary>
-	/// <c>LedBarGraph_RepaintToValue</c> (<c>00031fac</c>)(bar, a, value), slot <c>+8</c>, its
-	/// <i>a</i> not read: the whole bar for the value, which it does not store. The position <i>p</i> is start +
-	/// (value · span &gt;&gt; 16) for a span of 1 or more and end − (value · span &gt;&gt; 16) otherwise; start to
-	/// <i>p</i> is drawn through <see cref="FillPinstripe"/>, and <i>p</i> + 1 to end filled through the brush
-	/// {0, <see cref="UnlitColor"/>}, both on the rect's rows.
+	/// <c>LedBarGraph_RepaintToValue</c> (<c>00031fac</c>), slot <c>+8</c>: draws the whole bar for the value, which it
+	/// does not store.
 	/// </summary>
 	/// <param name="canvas">The canvas drawn on.</param>
 	/// <param name="value">The value.</param>
@@ -156,11 +146,8 @@ public sealed class Es1LedBarGraph : IEs1LedBarGraph {
 	}
 
 	/// <summary>
-	/// <c>LedBarGraph_FillPinstripe</c> (<c>00032078</c>)(bar, rect) on the columns x0 to
-	/// x1 of the rect's rows, which its callers first write into the rect's <i>x0</i> and <i>x1</i>: a
-	/// line from (<i>x</i>, <i>y0</i>) to (<i>x</i>, <i>y1</i>) at each even column <i>x</i> in <see cref="EvenShade"/>,
-	/// then at each odd one in <see cref="OddShade"/>, the column's parity its own, not its offset from
-	/// x0.
+	/// <c>LedBarGraph_FillPinstripe</c> (<c>00032078</c>): a line down each column from x0 to x1, in the shade for the
+	/// column's own parity, not its offset from x0.
 	/// </summary>
 	/// <param name="canvas">The canvas drawn on.</param>
 	/// <param name="x0">The first column.</param>

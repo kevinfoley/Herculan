@@ -8,17 +8,15 @@ using Herculan.Es1.View;
 namespace Herculan.Es1.Panels;
 
 /// <summary>
-/// The controls panel the preferences panel's CONTROLS raises, <c>ControlsPanel_Ctor</c> (<c>ES1DBSIM 00048408</c>) and
-/// <c>ControlsAlertVtable</c> (<c>000952c6</c>) (docs/es1/simulation/preferences.md#the-controls-panel--controlspanel_ctor-00048408):
-/// 222 × 109 over the middle of the screen on the plate <c>dba\ctl_alrt</c>, the title and captions of
-/// <c>str\CTL_ALRT.STR</c>, JOYSTICK, JOY1 CONTROL, WCS, RCS and MOUSE with their values in words, CALIBRATE and DONE. It
-/// keeps its own copies of options 7, 8, 10, 9 and 11 of <see cref="Es1Preferences"/> (the input read's), changes the
-/// options at each click, and on DONE rebuilds the joystick devices and saves the five. It takes the family's keys alone
-/// and calls no draw hook, so the view behind it stands still.
+/// The controls panel the preferences panel's CONTROLS raises, <c>ControlsPanel_Ctor</c> (<c>ES1DBSIM 00048408</c>)
+/// (docs/es1/simulation/preferences.md#the-controls-panel--controlspanel_ctor-00048408). It keeps its own copies of
+/// options 7, 8, 10, 9 and 11 of <see cref="Es1Preferences"/> (the input read's), changes the options at each click,
+/// and on DONE rebuilds the joystick devices and saves the five. It takes the family's keys alone and calls no draw
+/// hook.
 ///
-/// <para>The shell's OPTIONS > CONTROLS (screen 1320) is the shell's copy, <c>ControlsPanel_Ctor</c> (<c>ES1GO 00006050</c>)
-/// (docs/es1/shell/options.md#the-panel--controlspanel_ctor-00006050), the same statements on the shell's globals: its
-/// numbers and readouts are <see cref="Es1ControlsVariant.Shell"/>'s, its input and options its
+/// <para>The shell's OPTIONS > CONTROLS is the shell's copy, <c>ControlsPanel_Ctor</c> (<c>ES1GO 00006050</c>)
+/// (docs/es1/shell/options.md#the-panel--controlspanel_ctor-00006050), on the shell's globals: its numbers and
+/// readouts are <see cref="Es1ControlsVariant.Shell"/>'s, its input and options its
 /// <see cref="Es1AlertGlobals.Input"/>.</para>
 /// </summary>
 public sealed class Es1ControlsPanel : Es1AlertPanel {
@@ -60,13 +58,9 @@ public sealed class Es1ControlsPanel : Es1AlertPanel {
 	private readonly int _stickModels;
 
 	/// <summary>
-	/// <c>ControlsPanel_Ctor</c>(panel, rect, keepsScreen): the variant's size,
-	/// centered (<c>AlertPanel_CenterRect</c>, at (48, 45)) with no rect given and at the rect's corner with one; the
-	/// plate; the string table's six groups; the buttons, each with its caption label in <c>cpylw</c> centered with the
-	/// margin (0, the button's caption <i>y</i>), registered with the panel's root and added to the list; the title label
-	/// in <c>title</c> on a bar the variant's margin wider than the title, centered with the margin (0, the title's
-	/// <i>y</i>); the readouts left-aligned with the variant's margin on its fill, in its font; the action cleared; the
-	/// last widget, DONE, the cancel widget. The preferences panel builds it with no rect, keeping the screen under itself.
+	/// <c>ControlsPanel_Ctor</c>: a panel of the variant's size, centered with no rect given and at the rect's corner
+	/// with one, with its plate, strings, buttons, title and readouts, and DONE the cancel widget. The preferences panel
+	/// builds it with no rect, keeping the screen under itself.
 	/// </summary>
 	/// <param name="globals">The alert globals.</param>
 	/// <param name="rect">The panel's rectangle, or null for the variant's.</param>
@@ -110,7 +104,11 @@ public sealed class Es1ControlsPanel : Es1AlertPanel {
 		Cancel = Widgets.Count - 1;
 	}
 
-	/// <summary>The panel's rect: <c>AlertPanel_CenterRect</c> of the variant's size with no rect, <c>AlertPanel_SetRect</c> at the rect's corner with one.</summary>
+	/// <summary>The panel's rect: the variant's size, centered with no rect and at the rect's corner with one.</summary>
+	/// <param name="build">The simulator's build.</param>
+	/// <param name="rect">The rect given, or null.</param>
+	/// <param name="look">The variant.</param>
+	/// <returns>The panel's rect.</returns>
 	private static Es1Rect PanelRect(Install.Es1Build build, Es1Rect? rect, Es1ControlsVariant look) =>
 		rect is { } at ? SetRect(look.Height, look.Width, at.Y0, at.X0) : CenterRect(build, look.Height, look.Width);
 
@@ -169,16 +167,12 @@ public sealed class Es1ControlsPanel : Es1AlertPanel {
 	private Es1Preferences Options => Globals.Input.Preferences;
 
 	/// <summary>
-	/// Slot <c>+0xc</c>, <c>ControlsPanel_Run</c> (<c>00048810</c>) (docs/es1/simulation/preferences.md#its-loop--controlspanel_run-00048810):
-	/// options 7, 8, 10, 9 and 11 copied to the panel, with <see cref="RudderSwappedModel"/> 2 for option 7 at 2,
-	/// <see cref="KeptStickControl"/> option 8 or 1 for 0, <see cref="KeptRudder"/> option 9, and the applied pair options
-	/// 7 and 9; <see cref="Es1AlertPanel.Enter"/> and the focus on JOYSTICK. Then until the close byte is set, a pass: the
-	/// input read (the shell's <c>Shell_PollInput</c>), its block to the family's keys
-	/// (<see cref="Es1AlertPanel.HandleEvent"/>), the action's case with each row it changes refreshed, the action cleared,
-	/// and each widget's per-frame call; then <see cref="Es1AlertPanel.Leave"/>, and bit 0 of the close byte the answer.
-	/// Retail's loop goes round with no wait; here a pass that leaves the close byte clear waits for the next host frame,
-	/// the tick standing there (plan decision 11). The loop draws on the page on the screen alone and calls no draw hook.
+	/// <c>ControlsPanel_Run</c> (<c>00048810</c>)
+	/// (docs/es1/simulation/preferences.md#its-loop--controlspanel_run-00048810). Retail's loop goes round with no wait;
+	/// here a pass that leaves the close byte clear waits for the next host frame, the tick standing there.
 	/// </summary>
+	/// <param name="answer">Receives bit 0 of the close byte.</param>
+	/// <returns>The waits.</returns>
 	public override IEnumerable<Es1Wait> Run(StrongBox<int> answer) {
 		var options = Options;
 		StickModel = options[Es1Preferences.StickConfigurationOption];
@@ -220,14 +214,14 @@ public sealed class Es1ControlsPanel : Es1AlertPanel {
 		answer.Value = Close & 1;
 	}
 
-	/// <summary><c>ControlsPanel_GetButtonCaption</c> (<c>00048e80</c>)(panel, index): the caption <c>+0x31c</c>[index].</summary>
+	/// <summary><c>ControlsPanel_GetButtonCaption</c> (<c>00048e80</c>).</summary>
 	/// <param name="index">The button's index.</param>
+	/// <returns>The caption.</returns>
 	public override string? GetButtonCaption(int index) => Strings?.Text(CaptionGroup, index);
 
 	/// <summary>
-	/// Slot <c>+0x10</c>, <c>ControlsPanel_OnClick</c> (<c>00048db0</c>)(panel, flags,
-	/// child): bit 1 of the flags, the right button, kept; the child's index in the widget list plus 1
-	/// made the action, and for DONE the close byte 3.
+	/// <c>ControlsPanel_OnClick</c> (<c>00048db0</c>): keeps whether it was the right button, makes the child's index
+	/// plus 1 the action, and for DONE sets the close byte.
 	/// </summary>
 	/// <param name="flags">The click's button bits.</param>
 	/// <param name="child">The widget clicked.</param>
@@ -244,10 +238,7 @@ public sealed class Es1ControlsPanel : Es1AlertPanel {
 		}
 	}
 
-	/// <summary>
-	/// Slot <c>+4</c>, <c>ControlsPanel_Paint</c> (<c>00048c58</c>): the plate blitted with flags 0 at the panel's corner;
-	/// the title through slot <c>+8</c>; each widget's paint; then rows 1 to 5 refreshed.
-	/// </summary>
+	/// <summary><c>ControlsPanel_Paint</c> (<c>00048c58</c>): the plate, the title, the widgets and the rows.</summary>
 	protected override void Paint() {
 		Canvas.Blit(Plate, Region.X0, Region.Y0);
 		SetTitleText(Title);
@@ -261,15 +252,12 @@ public sealed class Es1ControlsPanel : Es1AlertPanel {
 	}
 
 	/// <summary>
-	/// <c>ControlsPanel_RefreshRow</c> (<c>00048ce4</c>)(panel, row), between the cursor's hide and
-	/// show: row 1 puts the stick model's name by <see cref="StickModel"/> on readout 0, row 2 the stick control by
-	/// <see cref="StickControl"/> on readout 1, rows 3 and 4 <c>NO</c> or <c>YES</c> by <see cref="ThrottleKeys"/> and
-	/// <see cref="Rudder"/> on readouts 2 and 3, and row 5 <c>OFF</c> or <c>ON</c> by <see cref="MouseOn"/> on readout
-	/// 4. A value past its group's words, where retail reads past the table, draws no text, and a readout the variant
-	/// lacks, where retail reads past the panel's five, draws nothing: engine guards. Rows 1, 2 and 4 show no word while
+	/// <c>ControlsPanel_RefreshRow</c> (<c>00048ce4</c>): the row's readout from the panel's copy of its option. A value
+	/// past its words, where retail reads past the table, draws no text, and a readout the variant lacks, where retail
+	/// reads past the panel's five, draws nothing: engine guards. Rows 1, 2 and 4 show no word while
 	/// <see cref="StickRowsLocked"/>.
 	/// </summary>
-	/// <param name="row">The row.</param>
+	/// <param name="row">The row, 1 to 5.</param>
 	public void RefreshRow(int row) {
 		var cursor = Globals.Display.Cursor;
 		cursor.Hide();
@@ -301,14 +289,10 @@ public sealed class Es1ControlsPanel : Es1AlertPanel {
 	}
 
 	/// <summary>
-	/// <c>ControlsPanel_ApplyDevices</c> (<c>00048e98</c>)
-	/// (docs/es1/simulation/preferences.md#rebuilding-the-joystick-devices--controlspanel_applydevices-00048e98): when
-	/// <see cref="StickModel"/> or <see cref="Rudder"/> differs from the pair last applied, the joystick devices rebuilt
-	/// for options 7 and 9 (<see cref="Es1AlertInput.RebuildJoysticks"/>) and the pair stored; when option 11 differs from
-	/// <see cref="MouseOn"/>, the mouse device enabled or disabled by <see cref="MouseOn"/>, though the two never differ
-	/// here, the MOUSE row setting both from one toggle; and options 7, 8, 10, 9 and 11 (<see cref="SaveList"/>) written to
-	/// <c>data\prefs.cfg</c> whether or not they changed. The shell's (<c>00006bed</c>) is the same statements on its own
-	/// devices (docs/es1/shell/options.md#the-panel--controlspanel_ctor-00006050).
+	/// <c>ControlsPanel_ApplyDevices</c> (<c>00048e98</c>; the shell's <c>00006bed</c>)
+	/// (docs/es1/simulation/preferences.md#rebuilding-the-joystick-devices--controlspanel_applydevices-00048e98):
+	/// rebuilds the joystick devices when option 7 or 9 differs from the pair last applied, sets the mouse device and
+	/// saves <see cref="SaveList"/>.
 	/// </summary>
 	public void ApplyDevices() {
 		var input = Globals.Input;
@@ -367,10 +351,8 @@ public sealed class Es1ControlsPanel : Es1AlertPanel {
 				if (Rudder != 0 || StickModel != 0) {
 					ApplyDevices();
 
-					// Engine departure, by design (plan decision 9): retail raises the calibration panel here, built on the
-					// stack with 00049154(that, this panel, 1), run through its loop 000496f0 and destroyed with
-					// 00049678(that, 2) (the shell's 00006f15, 00007631 and 00007561). A modern controller gives calibrated
-					// values, so no panel is raised and CALIBRATE only rebuilds the devices.
+					// Engine departure, by design: retail raises the calibration panel here (00049154; the shell's
+					// 00006f15). A modern controller gives calibrated values, so CALIBRATE only rebuilds the devices.
 					SetFocus(Cancel);
 				}
 
@@ -383,14 +365,11 @@ public sealed class Es1ControlsPanel : Es1AlertPanel {
 	}
 
 	/// <summary>
-	/// Action 1, JOYSTICK: option 7 stepped over the variant's models, forward or with the right button back, and forward once
-	/// more when that gives <c>NONE</c> while the pass's trigger (the block's button 0) is held; row 1 refreshed.
-	/// With <c>NONE</c> and a stick control set, the control put aside in <see cref="KeptStickControl"/> and option 8
-	/// set to 0; with a stick model and no stick control, option 8 set back from <see cref="KeptStickControl"/>; either
-	/// way row 2 refreshed. With a stick model, then: under <c>2 STANDARD JOYSTICKS</c> with the RCS row's byte set, the
-	/// byte put aside in <see cref="KeptRudder"/> and xored with 1; under another model, the byte set from
-	/// <see cref="KeptRudder"/> when that is set; either way row 4 refreshed. Option 9 itself is not written.
+	/// Action 1, JOYSTICK: steps option 7 and brings the stick control and the RCS row's byte into line with the model
+	/// (docs/es1/simulation/preferences.md#its-loop--controlspanel_run-00048810). Option 9 itself is not written.
 	/// </summary>
+	/// <param name="input">The input the options are stepped through.</param>
+	/// <param name="block">The pass's input block.</param>
 	private void StepStickModel(Es1AlertInput input, Es1PlayerInputBlock block) {
 		StickModel = RightButton
 			? input.StepOptionBack(_stickModels, Es1Preferences.StickConfigurationOption)
@@ -430,11 +409,10 @@ public sealed class Es1ControlsPanel : Es1AlertPanel {
 	}
 
 	/// <summary>
-	/// Action 4, RCS: option 9 toggled into the RCS row's byte and <see cref="KeptRudder"/>, row 4 refreshed. Turned on
-	/// under <c>2 STANDARD JOYSTICKS</c>, option 7 set to <c>1 STANDARD JOYSTICK</c> and <see cref="RudderSwappedModel"/>
-	/// to 2; otherwise, turned off with <see cref="RudderSwappedModel"/> at 2, option 7 set back to
-	/// <c>2 STANDARD JOYSTICKS</c> and <see cref="RudderSwappedModel"/> to 0; either way row 1 refreshed.
+	/// Action 4, RCS: toggles option 9, exchanging <c>2 STANDARD JOYSTICKS</c> for <c>1 STANDARD JOYSTICK</c> while it is
+	/// on (docs/es1/simulation/preferences.md#its-loop--controlspanel_run-00048810).
 	/// </summary>
+	/// <param name="input">The input the options are changed through.</param>
 	private void ToggleRudder(Es1AlertInput input) {
 		Rudder = input.ToggleOption(Es1Preferences.ThirdAxisOption);
 		KeptRudder = Rudder;
@@ -454,22 +432,28 @@ public sealed class Es1ControlsPanel : Es1AlertPanel {
 }
 
 /// <summary>
-/// What a binary's copy of the controls panel takes from its own globals: the sizes and places the simulator's
-/// <c>ControlsPanel_Ctor</c> has as immediates and tables and the shell's reads from <c>CTL_ALRT.BND</c>, and the
-/// readouts' font and fill (docs/es1/shell/options.md#the-panel--controlspanel_ctor-00006050).
+/// What a binary's copy of the controls panel takes from its own globals: the sizes and places, which the simulator
+/// has as immediates and tables and the shell reads from <c>CTL_ALRT.BND</c>, and the readouts' font and fill
+/// (docs/es1/shell/options.md#the-panel--controlspanel_ctor-00006050).
 /// </summary>
+/// <param name="Width">The panel's width.</param>
+/// <param name="Height">The panel's height.</param>
+/// <param name="TitleBarMargin">How much wider than the title its bar is.</param>
+/// <param name="TitleTop">The title bar's top.</param>
+/// <param name="TitleHeight">The title bar's height.</param>
+/// <param name="TitleMarginY">The title's vertical margin.</param>
+/// <param name="ButtonRects">The buttons' rects.</param>
+/// <param name="CaptionMarginY">Each button caption's vertical margin.</param>
+/// <param name="ReadoutRects">The readouts' rects.</param>
+/// <param name="ReadoutMarginX">The readouts' horizontal margin.</param>
+/// <param name="ReadoutMarginY">The readouts' vertical margin.</param>
+/// <param name="ReadoutFill">The readouts' fill color.</param>
 /// <param name="ReadoutFont">The readouts' font; none is the widgets' <c>green6x8</c>.</param>
 /// <param name="StickModels">How many stick models JOYSTICK steps option 7 over.</param>
 public sealed record Es1ControlsVariant(int Width, int Height, int TitleBarMargin, int TitleTop, int TitleHeight, int TitleMarginY,
 		IReadOnlyList<Es1Rect> ButtonRects, IReadOnlyList<int> CaptionMarginY, IReadOnlyList<Es1Rect> ReadoutRects, int ReadoutMarginX,
 		int ReadoutMarginY, byte ReadoutFill, HudFont? ReadoutFont, int StickModels = Es1ControlsPanel.StickModels) {
-	/// <summary>
-	/// The simulator's: 222 × 109; the title bar 20 wider than the title from <i>y</i> 4 to 21, the title's margin −11; the
-	/// seven buttons from the tables <c>00095244</c> (<i>x</i>), <c>00095254</c> (<i>y</i>), <c>00095264</c> (width, 60)
-	/// and <c>00095274</c> (height, 10), JOYSTICK, JOY1 CONTROL, WCS, RCS, MOUSE, CALIBRATE, DONE, each caption's margin
-	/// −2 from <c>00095284</c>; the five readouts from <c>00095294</c> to <c>000952b8</c> with the margin (2, −2), in
-	/// <c>green6x8</c> on <c>0x3f</c>.
-	/// </summary>
+	/// <summary>The simulator's: immediates and the tables <c>00095244</c> to <c>000952b8</c>.</summary>
 	public static Es1ControlsVariant Simulator { get; } = new(Es1ControlsPanel.Width, Es1ControlsPanel.Height, 20, 4, 17, -11,
 		[
 			new(20, 29, 80, 39), new(20, 43, 80, 53), new(20, 60, 80, 70), new(20, 74, 80, 84), new(113, 60, 173, 70),
@@ -480,8 +464,8 @@ public sealed record Es1ControlsVariant(int Width, int Height, int TitleBarMargi
 		2, -2, 0x3f, null);
 
 	/// <summary>
-	/// The expansion's simulator's (<c>ES1XDBSIM 0004ce20</c>): <see cref="Simulator"/>'s rects, with the title's margin
-	/// −10, each caption's −1 (<c>0009c4ac</c>), the readouts' (2, −1), and a seventh stick model
+	/// The expansion's simulator's (<c>ES1XDBSIM 0004ce20</c>): <see cref="Simulator"/>'s rects, with other margins for
+	/// the title, the captions (<c>0009c4ac</c>) and the readouts, and a seventh stick model
 	/// (docs/es1/simulation/preferences.md#the-expansions-panels).
 	/// </summary>
 	public static Es1ControlsVariant ExpansionSimulator { get; } = Simulator with {
@@ -491,19 +475,19 @@ public sealed record Es1ControlsVariant(int Width, int Height, int TitleBarMargi
 
 	/// <summary>The simulator's numbers for the build it runs.</summary>
 	/// <param name="build">The simulator's build.</param>
+	/// <returns>The variant.</returns>
 	public static Es1ControlsVariant OfSimulator(Install.Es1Build build) => build.IsExpansion ? ExpansionSimulator : Simulator;
 
 	/// <summary>The shell's readouts' fill, <c>0x1f</c>.</summary>
 	public const byte ShellReadoutFill = 0x1f;
 
 	/// <summary>
-	/// The shell's (<c>ES1GO 00006050</c>): every number from bnd, <c>CtlAlert_Bnd</c>; each rect
-	/// (<i>x</i>, <i>y</i>, <i>x</i> + width, <i>y</i> + height) and the title bar from its top to its top plus its height;
-	/// the readouts in the readout font, <c>Shell_Fonts</c> entry 5, <c>nm_green</c>, on
-	/// <see cref="ShellReadoutFill"/>. Retail's file gives the simulator's numbers.
+	/// The shell's (<c>ES1GO 00006050</c>): every number from <c>CTL_ALRT.BND</c> (<c>CtlAlert_Bnd</c>), and the
+	/// readouts in <c>nm_green</c> on <see cref="ShellReadoutFill"/>. Retail's file gives the simulator's numbers.
 	/// </summary>
 	/// <param name="bnd">The panel's numbers.</param>
 	/// <param name="readoutFont">The readout font, or null.</param>
+	/// <returns>The variant.</returns>
 	public static Es1ControlsVariant Shell(Es1CtlAlertBnd bnd, HudFont? readoutFont) {
 		var buttons = new Es1Rect[bnd.ButtonCount];
 		var captions = new int[buttons.Length];
@@ -525,12 +509,12 @@ public sealed record Es1ControlsVariant(int Width, int Height, int TitleBarMargi
 	}
 
 	/// <summary>
-	/// The expansion's shell's (<c>ES1XGO 00007d24</c>), immediates and the tables <c>00075a90</c> to <c>00075b0c</c>:
-	/// <see cref="Simulator"/>'s sizes, rects and offsets but for the title's margin, −10, with the readouts as
-	/// <see cref="Shell"/> has them. The captions' −2 and the readouts' (2, −2) are not
-	/// <see cref="ExpansionSimulator"/>'s.
+	/// The expansion's shell's (<c>ES1XGO 00007d24</c>) (docs/es1/formats/bnd-notes.md#the-expansions-shell):
+	/// <see cref="Simulator"/>'s numbers but for the title's margin, with the readouts as <see cref="Shell"/> has them.
+	/// Its caption and readout margins are not <see cref="ExpansionSimulator"/>'s.
 	/// </summary>
 	/// <param name="readoutFont">The readout font, or null.</param>
+	/// <returns>The variant.</returns>
 	public static Es1ControlsVariant ExpansionShell(HudFont? readoutFont) => Simulator with {
 		TitleMarginY = -10, ReadoutFill = ShellReadoutFill, ReadoutFont = readoutFont,
 	};

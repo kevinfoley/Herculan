@@ -3,11 +3,10 @@ using HercWorks.Core.Data.File.Dat.Shell;
 namespace Herculan.Es1.Shell;
 
 /// <summary>
-/// What the shell does to a career with a mission's results, past reading them (docs/es1/shell/between-missions.md#after-a-mission):
-/// the stock's additions and resupply, the pilots' shares of the salvage, the lost squadmates' replacements and their
-/// HERCs scrapped, the marked HERC moved on, and the auto repair. Each method is a retail function on the roster
-/// (<see cref="Es1ShellMission.Roster"/>), its weapon stock 0, the one the dword <c>000aad62</c> points to, the hangar
-/// (<see cref="Es1ShellMission.Hangar"/>) and the value tables (<see cref="Es1ShellData.RepairCosts"/>), citing its symbol.
+/// What the shell does to a career with a mission's results, past reading them
+/// (docs/es1/shell/between-missions.md#after-a-mission). Each method is a retail function, citing its symbol, on the
+/// roster (<see cref="Es1ShellMission.Roster"/>), its weapon stock 0, the hangar (<see cref="Es1ShellMission.Hangar"/>)
+/// and the value tables (<see cref="Es1ShellData.RepairCosts"/>).
 /// </summary>
 public sealed class Es1CareerAfterMission {
 	/// <summary>The first of the mission flags <see cref="StockItemsFromFlags"/> reads, flag 8.</summary>
@@ -61,10 +60,10 @@ public sealed class Es1CareerAfterMission {
 	private Es1RepairCosts Costs => _data.RepairCosts;
 
 	/// <summary>
-	/// <c>Shell_StockItemsFromFlags</c> (<c>00038e48</c>): for each of the flags 8 to 14, a 100 pushed onto the stock's
-	/// slot of the weapon <see cref="FlagItems"/> names for it, once per count the flag holds (none for a flag of 0 or
-	/// below), and the flag set to 0. The expansion's (<c>ES1XGO 000361dc</c>) reads 7 flags in battle set 0 and 11, 8 to
-	/// 18, in any other.
+	/// <c>Shell_StockItemsFromFlags</c> (<c>00038e48</c>, <c>ES1XGO 000361dc</c>)
+	/// (docs/es1/shell/between-missions.md#reading-the-results--shell_processmissionresults-00038eb5): each flag from 8
+	/// pushes its <see cref="FlagItems"/> weapon onto the stock once per count, then is cleared. The expansion reads more
+	/// of them past battle set 0 (docs/es1/shell/between-missions.md#the-expansions-results).
 	/// </summary>
 	public void StockItemsFromFlags() {
 		short[] flags = _mission.Flags;
@@ -79,11 +78,9 @@ public sealed class Es1CareerAfterMission {
 	}
 
 	/// <summary>
-	/// <c>Inventory_ResupplyWeapons</c> (<c>00028375</c>) (docs/es1/shell/between-missions.md#resupply):
-	/// the weapons of <see cref="ResupplyList"/> in order, until five pushes are made: a 100 pushed onto the slot of each the
-	/// current career record makes available (<see cref="Es1EquipmentState.IsAvailable"/>(weapon, 1)) and whose slot holds
-	/// fewer than 2 (<see cref="Es1WeaponStock.CountIn"/>). The expansion's (<c>ES1XGO 0002719c</c>) tries
-	/// <see cref="ExpansionResupplyList"/>, its <c>Tech_IsAvailable</c> (<c>00027228</c>) reading the weapon entry by index.
+	/// <c>Inventory_ResupplyWeapons</c> (<c>00028375</c>, <c>ES1XGO 0002719c</c>)
+	/// (docs/es1/shell/between-missions.md#resupply): a push onto each available weapon of <see cref="ResupplyList"/>
+	/// (<see cref="ExpansionResupplyList"/>) that is running low, up to <see cref="ResupplyPushes"/>.
 	/// </summary>
 	/// <param name="stock">The weapon stock pushed onto.</param>
 	public void ResupplyWeapons(Es1WeaponStock stock) {
@@ -99,12 +96,9 @@ public sealed class Es1CareerAfterMission {
 	}
 
 	/// <summary>
-	/// <c>CareerRecord_FinishMission</c> (<c>000160cb</c>) (docs/es1/shell/between-missions.md#lost-squadmates):
-	/// <i>n</i> the entries on strength with a slot (<see cref="Es1CareerRecord.CountPilots"/>) and the share
-	/// <c>Career_Salvage</c> / <i>n</i>, divided unsigned; <i>n</i> times the current pilot stepped
-	/// (<see cref="Es1CareerRecord.NextPilot"/>, which moves the hangar's selected slot) and the share stored as its
-	/// <see cref="Es1PilotEntry.PayShare"/>; then <see cref="ReplaceLostPilots"/> and the missions played up 1. Retail
-	/// divides by 0 with no entry counted; here no share is stored then, an engine guard.
+	/// <c>CareerRecord_FinishMission</c> (<c>000160cb</c>) (docs/es1/shell/between-missions.md#lost-squadmates): each
+	/// pilot's share of the salvage stored, the lost squadmates replaced and the mission counted. Retail divides by 0 with
+	/// no entry counted; here no share is stored then, an engine guard.
 	/// </summary>
 	/// <param name="record">The career record.</param>
 	/// <param name="hangar">The hangar whose selected slot the pilot step moves.</param>
@@ -125,14 +119,9 @@ public sealed class Es1CareerAfterMission {
 	}
 
 	/// <summary>
-	/// <c>CareerRecord_ReplaceLostPilots</c> (<c>00015e0b</c>) (docs/es1/shell/between-missions.md#lost-squadmates): for each entry <i>i</i>, 0 to 3, on strength with a slot and a
-	/// condition of 0, the word <c>0007ebca</c> (<see cref="Es1ShellResults.LostPilots"/>) up 1; and when <i>i</i> is not the
-	/// player's entry, with <i>k</i> its word <c>+4</c> and <i>v</i> its word <c>+6</c>: the HERC in its slot scrapped
-	/// (<see cref="ScrapSlot"/>), the entry set up again (<see cref="Es1PilotEntry.InitRandom"/> on <c>Shell_RandomState</c>,
-	/// which leaves it no slot), its name group the roster's word <c>+0xb</c> + 8(<i>i</i> − 1) + 2<i>k</i>, its name and
-	/// <c>+6</c> <i>v</i>, <c>+4</c> (<i>k</i> + 1) mod 3, and when that is 0, <c>+6</c> (<i>v</i> + 1) mod 3. Retail reads
-	/// before the roster's name groups for an <i>i</i> of 0 that is not the player's; the name group is left as the set-up
-	/// leaves it here then, and a draw with no generator is 0, engine guards.
+	/// <c>CareerRecord_ReplaceLostPilots</c> (<c>00015e0b</c>) (docs/es1/shell/between-missions.md#lost-squadmates).
+	/// Retail reads before the roster's name groups for an <i>i</i> of 0 that is not the player's; the name group is left
+	/// as the set-up leaves it here then, and a draw with no generator is 0, engine guards.
 	/// </summary>
 	/// <param name="record">The career record.</param>
 	/// <param name="hangar">The hangar whose lost pilots' HERCs are scrapped.</param>
@@ -166,10 +155,8 @@ public sealed class Es1CareerAfterMission {
 	}
 
 	/// <summary>
-	/// <c>Hangar_ScrapSlot</c> (<c>0002a20d</c>) (docs/es1/shell/between-missions.md#lost-squadmates):
-	/// for a slot that is not −1 and holds a HERC, the HERC scrapped (<see cref="ScrapToSalvage"/>(HERC, 0)), destroyed
-	/// (<c>Herc_Dtor</c> (<c>000232a4</c>)(HERC, 3), which frees its diagram, <see cref="Hangar.Es1HercDiagrams.Destroy"/>),
-	/// the slot emptied and the HERC count down 1.
+	/// <c>Hangar_ScrapSlot</c> (<c>0002a20d</c>) (docs/es1/shell/between-missions.md#lost-squadmates): the slot's HERC,
+	/// if it holds one, scrapped at its own value, destroyed and removed from the hangar.
 	/// </summary>
 	/// <param name="hangar">The hangar.</param>
 	/// <param name="slot">The slot, or −1 for none.</param>
@@ -185,10 +172,9 @@ public sealed class Es1CareerAfterMission {
 	}
 
 	/// <summary>
-	/// <c>Herc_ScrapToSalvage</c> (<c>00024cec</c>) (docs/es1/shell/between-missions.md#lost-squadmates): for each mount below the mount count whose weapon is not
-	/// empty, with its per-mount word below 80 the weapon's value × the word / 100 added to <c>Career_Salvage</c>, otherwise
-	/// the word pushed onto the stock's slot of the weapon (<see cref="Es1WeaponStock.Add"/>); then value
-	/// added to <c>Career_Salvage</c>, or, when it is 0, the HERC's <see cref="Es1RepairCosts.ScrapValue"/>.
+	/// <c>Herc_ScrapToSalvage</c> (<c>00024cec</c>) (docs/es1/shell/between-missions.md#lost-squadmates): each weapon
+	/// paid into the salvage or, from <see cref="ReturnToStockCondition"/> up, returned to the stock, and the HERC's value
+	/// added.
 	/// </summary>
 	/// <param name="herc">The HERC scrapped.</param>
 	/// <param name="value">The salvage added, or 0 for the HERC's own scrap value.</param>
@@ -211,15 +197,9 @@ public sealed class Es1CareerAfterMission {
 	}
 
 	/// <summary>
-	/// <c>Hangar_AdvanceMarkedHerc</c> (<c>00029e01</c>, the expansion's <c>ES1XGO 000289c0</c>)
-	/// (docs/es1/shell/between-missions.md#the-marked-herc): nothing unless <see cref="Es1Hangar.HasMarkedHerc"/>. While
-	/// <see cref="Es1Hangar.MarkedSlotWord"/> is above 0, it down 1, the HERC's diagram built again, and
-	/// <see cref="Es1Hangar.Dword"/> set to (<i>v</i> × 80 × <i>p</i> / 10000 + (100 − <i>p</i>) × <i>v</i>) / 100, <i>v</i>
-	/// the price (<see cref="Es1ChassisTables.Prices"/>) at the chassis' index (<see cref="Es1ShellData.ChassisTableIndex"/>)
-	/// and <i>p</i> <see cref="MarkedHercProgress"/>. When the word is then below 1, every status word of the HERC 100
-	/// (<see cref="Es1HercRecord.SetAllStatus"/>), its diagram built again, the marked slot −1 and the dword 0. Each build,
-	/// <c>Herc_BuildDiagram</c> (<c>00023883</c>)(HERC, the lowered word) (<see cref="Hangar.Es1HercDiagrams.Build"/>), runs
-	/// unless <c>Shell_LowMemory</c> (<c>0007fd09</c>) is set, which this engine does not set.
+	/// <c>Hangar_AdvanceMarkedHerc</c> (<c>00029e01</c>, <c>ES1XGO 000289c0</c>)
+	/// (docs/es1/shell/between-missions.md#the-marked-herc). Retail skips the diagram builds while <c>Shell_LowMemory</c>
+	/// is set, which this engine does not set.
 	/// </summary>
 	/// <param name="hangar">The career's hangar.</param>
 	/// <param name="data">The shell's data: the tables and the diagrams.</param>
@@ -246,11 +226,10 @@ public sealed class Es1CareerAfterMission {
 	}
 
 	/// <summary>
-	/// <c>Hangar_MarkedHercProgress</c> (<c>00029f93</c>, the expansion's <c>ES1XGO 00028b40</c>): (<i>c</i> −
-	/// <see cref="Es1Hangar.MarkedSlotWord"/>) × 100 / <i>c</i>, <i>c</i> the word of <c>Chassis_BuildMissions</c>
-	/// (<see cref="Es1ChassisTables.BuildMissions"/>) at the marked HERC's chassis' index
-	/// (<see cref="Es1ShellData.ChassisTableIndex"/>). Retail reads the word before the table for a marked slot that holds
-	/// no HERC, and past it for an index past the table; either gives 0 here, an engine guard.
+	/// <c>Hangar_MarkedHercProgress</c> (<c>00029f93</c>, <c>ES1XGO 00028b40</c>)
+	/// (docs/es1/shell/between-missions.md#the-marked-herc): the marked HERC's build, in percent. Retail reads the word
+	/// before the table for a marked slot that holds no HERC, and past it for an index past the table; either gives 0
+	/// here, an engine guard.
 	/// </summary>
 	/// <param name="hangar">The career's hangar.</param>
 	/// <param name="data">The shell's data, whose tables are read.</param>
@@ -264,10 +243,9 @@ public sealed class Es1CareerAfterMission {
 	}
 
 	/// <summary>
-	/// <c>CareerRecord_AutoRepairSquad</c> (<c>0001601b</c>) (docs/es1/shell/between-missions.md#repairs):
-	/// <see cref="AutoRepairFrom"/> from the entry <see cref="AutoRepairFirst"/> gives for the record's word <c>+0x1f5</c>.
-	/// Retail passes on the register <c>EDI</c> as its caller left it for any other word; such a word repairs none here, an
-	/// engine guard.
+	/// <c>CareerRecord_AutoRepairSquad</c> (<c>0001601b</c>) (docs/es1/shell/between-missions.md#repairs). For a repair
+	/// mode past <see cref="AutoRepairFirst"/>, retail passes on the register <c>EDI</c> as its caller left it; such a
+	/// mode repairs none here, an engine guard.
 	/// </summary>
 	/// <param name="record">The career record.</param>
 	/// <param name="hangar">The hangar whose HERCs are repaired.</param>
@@ -278,8 +256,8 @@ public sealed class Es1CareerAfterMission {
 	}
 
 	/// <summary>
-	/// <c>CareerRecord_AutoRepairFrom</c> (<c>0001605c</c>): for each
-	/// entry from first to 3 on strength with a slot, <see cref="RepairAuto"/>(its pay share, its slot).
+	/// <c>CareerRecord_AutoRepairFrom</c> (<c>0001605c</c>): for each entry from <paramref name="first"/> on strength with
+	/// a slot, <see cref="RepairAuto"/> with its pay share.
 	/// </summary>
 	/// <param name="record">The career record.</param>
 	/// <param name="first">The first pilot entry repaired.</param>
@@ -293,16 +271,9 @@ public sealed class Es1CareerAfterMission {
 	}
 
 	/// <summary>
-	/// <c>Repair_Auto</c> (<c>00029bf3</c>) (docs/es1/shell/between-missions.md#repairs): nothing for −1 or a slot holding no HERC. Otherwise ES2's ladder walk
-	/// with ES1's ladder: from level 0, one level down while the cost, <see cref="Es1RepairCosts.HercCost"/> of the level's
-	/// target (<see cref="Es1RepairCosts.RepairTargets"/>), is above the budget, compared unsigned, and the level is below
-	/// the HERC's own, <see cref="Es1RepairCosts.LevelForCondition"/> of <see cref="Es1HercRecord.OverallCondition"/>. The
-	/// walk is ported here and in ES2's shell each, as docs/herculan/planning.md#how-the-two-games-share-code has the
-	/// shared-skeleton modules ported. When the cost is below
-	/// the budget, compared unsigned, every status word set to the level's target (<see cref="Es1HercRecord.SetAllStatus"/>),
-	/// the cost taken from <c>Career_Salvage</c>, and the budget less the cost stored as the pay share of the entry
-	/// <see cref="Es1CareerRecord.FindPilotBySlot"/> finds for the slot in <c>CareerRecord_Current</c>'s record. Retail
-	/// stores through entry −1 when none is found, over the record's <c>+0x10</c>; nothing is stored here then, an engine
+	/// <c>Repair_Auto</c> (<c>00029bf3</c>) (docs/es1/shell/between-missions.md#repairs). The ladder walk is ported here
+	/// and in ES2's shell each, as docs/herculan/planning.md#how-the-two-games-share-code has the shared-skeleton modules
+	/// ported. For a slot no entry holds, retail stores the share through entry −1; nothing is stored here then, an engine
 	/// guard.
 	/// </summary>
 	/// <param name="budget">The amount the repair may spend.</param>

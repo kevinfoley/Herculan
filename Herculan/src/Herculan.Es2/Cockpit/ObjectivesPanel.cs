@@ -77,6 +77,7 @@ public sealed class ObjectivesPanel {
 	/// refs against its text. Returns null when the string table is missing, since a panel with no
 	/// title and no button caption is not worth putting up.
 	/// </summary>
+	/// <param name="content">The mounted game archives.</param>
 	/// <param name="objectiveTextRefs"><see cref="World.Mission.ObjectiveTextRefs"/>.</param>
 	/// <param name="textAt">Resolves one of those indices to its line.</param>
 	public static ObjectivesPanel? Build(GameContent content, IReadOnlyList<int> objectiveTextRefs,
@@ -141,6 +142,7 @@ public sealed class ObjectivesPanel {
 	/// either closes it, and the press flashes it — so the panel stays up one more frame, see
 	/// <see cref="Present"/>. The focus walk, with one widget, lands back on it.
 	/// </summary>
+	/// <param name="key">The key.</param>
 	/// <param name="nowTicks"><c>Time_GetCoarseTicks</c>, on a clock that runs while the panel is up.</param>
 	/// <returns>True when the key was the panel's to answer.</returns>
 	public bool HandleKey(AlertPanelKey key, long nowTicks) =>

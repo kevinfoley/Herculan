@@ -65,6 +65,8 @@ sealed class CustomMissionsWindow : IDrawnMenuBarPanel {
 	private bool _replaceRaised;
 	private bool _aboutRaised;
 
+	/// <param name="localization">The interface's strings.</param>
+	/// <param name="installRoot">The game's install.</param>
 	/// <param name="shellContent">VSHELL's mount of the install, which a mission's load reads through.</param>
 	/// <param name="options">The shell's <c>prefs.cfg</c> array, which holds the practice screen's Mission Difficulty.</param>
 	/// <param name="play">Takes the handoff Play wrote and ends the shell's turn for it once the frame is drawn.</param>

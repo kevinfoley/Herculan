@@ -6,12 +6,11 @@ using Herculan.Es1.View;
 namespace Herculan.Es1.Hdd;
 
 /// <summary>
-/// Page 0 of the Heads-Down Display, the command screen (docs/es1/simulation/hdd-command-screen.md): a map of the
-/// mission area beside a column of eight squad orders under a message row, where the player picks a squadmate, an order
-/// and, for four of the orders, a unit or a gridpoint on the map, then sends it with <c>XMIT</c>. Its slots are
-/// <c>HDDMapVtable</c> (<c>00094886</c>)'s: <see cref="Repaint"/>, <see cref="Update"/>, <see cref="Hide"/>,
-/// <see cref="Show"/> and <see cref="KeyDispatch"/>. The map, its camera, markers and paint, is <see cref="Es1HddMap"/>;
-/// the markers are <see cref="Es1HddMarker"/> and the two click regions <see cref="Es1HddListGadget"/>.
+/// Page 0 of the Heads-Down Display, the command screen (docs/es1/simulation/hdd-command-screen.md): a map of the mission
+/// area beside a column of eight squad orders, where the player picks a squadmate, an order and, for four of the orders, a
+/// unit or a gridpoint on the map, then sends it with <c>XMIT</c>. Its table is <c>HDDMapVtable</c> (<c>00094886</c>). The
+/// map is <see cref="Es1HddMap"/>, its markers <see cref="Es1HddMarker"/> and the two click regions
+/// <see cref="Es1HddListGadget"/>.
 /// </summary>
 public sealed class Es1HddCommandScreen : Es1HddPage {
 	/// <summary>The order rows, the squad orders 10 to 17 of <c>STRINGS0.STR</c> group 0.</summary>
@@ -53,16 +52,9 @@ public sealed class Es1HddCommandScreen : Es1HddPage {
 	private bool _ringPhaseLatch;
 
 	/// <summary>
-	/// <c>HddCommandScreen_Ctor</c> (<c>ES1DBSIM 0003ee58</c>)(0, display, orderColumn,
-	/// screen) (docs/es1/simulation/hdd-command-screen.md#building-it--hddcommandscreen_ctor-0003ee58):
-	/// the page base; the three pick records; the blink deadline the clock + 30; the map (<see cref="Es1HddMap"/>) on the
-	/// map viewport, the screen rect with its <i>x1</i> the order column's <i>x0</i> − 2; the two click regions over the
-	/// order column and the map viewport, registered in that order on the cockpit's root; the message row, a
-	/// <c>cpred</c> label centered over the column's width one <c>cpgreen</c> cell tall, on <see cref="MessageFill"/>; the
-	/// eight order rows, <c>cpgreen</c> labels whose hotkey font is <c>cpred</c>, left-aligned with the margin (5, 0), row
-	/// <i>i</i> from <i>y0</i> + (<i>i</i> + 1) <i>r</i>, <i>r</i> the column's height / 9; <see cref="DisableOrders"/>;
-	/// no order armed; the bar's <i>x</i> from the column's <i>x0</i> + 1 to <i>x0</i> + 3; the map clean and the blink
-	/// phase set; and no squadmate selected.
+	/// <c>HddCommandScreen_Ctor</c> (<c>ES1DBSIM 0003ee58</c>)
+	/// (docs/es1/simulation/hdd-command-screen.md#building-it--hddcommandscreen_ctor-0003ee58): builds the map, the two click
+	/// regions, the message row and the order rows, with no order armed and no squadmate selected.
 	/// </summary>
 	/// <param name="display">The display the screen belongs to.</param>
 	/// <param name="orderColumn">The order column's rectangle.</param>
@@ -206,11 +198,8 @@ public sealed class Es1HddCommandScreen : Es1HddPage {
 	// ---- The slots.
 
 	/// <summary>
-	/// Slot <c>+4</c>, <c>HddCommandScreen_Repaint</c> (<c>0003f490</c>) (docs/es1/simulation/hdd-command-screen.md#drawing-it):
-	/// the screen rect filled <see cref="ScreenFill"/>; <see cref="RefreshOrders"/>; with an order armed, the bar from
-	/// its row's <i>y0</i> + 3 to its <i>y1</i> filled <see cref="BarColor"/>; the paints of <c>XMIT</c> and
-	/// <c>CANCEL</c>; <see cref="Es1HddMap.BuildMapMarkers"/> while the markers are not built; <see cref="Es1HddMap.DrawMap"/>; and the
-	/// message row's text again while its countdown runs and no clear is pending.
+	/// Slot <c>+4</c>, <c>HddCommandScreen_Repaint</c> (<c>0003f490</c>)
+	/// (docs/es1/simulation/hdd-command-screen.md#drawing-it): the full redraw of the page.
 	/// </summary>
 	public override void Repaint() {
 		var canvas = Cockpit.PushCanvasContext();
@@ -234,25 +223,12 @@ public sealed class Es1HddCommandScreen : Es1HddPage {
 	}
 
 	/// <summary>
-	/// Slot <c>+8</c>, <c>HddCommandScreen_Update</c> (<c>0003f578</c>) (docs/es1/simulation/hdd-command-screen.md#drawing-it):
-	/// a queued list click to <see cref="HandleListClick"/>; once the clock passes <see cref="BlinkDeadline"/>, the
-	/// deadline moved on and <see cref="BlinkTick"/>; a waiting map click to <see cref="PickPilot"/> with no pick wanted or
-	/// no squadmate selected, else <see cref="PickTarget"/>; with a squadmate selected whose saved pick is a unit, either
-	/// held byte set and that unit destroyed, both held bytes cleared. Then at stage 1 or 2 alone: the selected
-	/// squadmate's marker painted (<see cref="Es1HddMarker.PaintUnlessPainting"/>) and its counter cleared while a marker
-	/// repaint is pending; with the list clean and the armed order changed, the old row rewritten in <c>cpgreen</c>, or
-	/// wholly in <c>ColorSchemePanels</c>[0] while unavailable, the bar filled <see cref="ScreenFill"/> and the row
-	/// copied, then the new row the same in <c>cpylw</c> with the bar moved to it and filled <see cref="BarColor"/>; with
-	/// it dirty, <see cref="RefreshOrders"/> and the column from the first row to the last copied; a pending clear
-	/// (<see cref="ClearMessageRow"/>); and with the map dirty, the viewport filled <see cref="ScreenFill"/>,
-	/// <see cref="Es1HddMap.DrawMap"/>, the display's source and draw pages both made its <c>+0x8c</c> page, the pilot channel's
-	/// slot <c>+0x18</c>, the viewport copied to the page on the screen and the channel's slot <c>+0x14</c>, the stage 0
-	/// and the map clean. Every copy is <see cref="Es1Cockpit.DrawToCockpit"/> with 1. A saved unit pick with no unit,
-	/// which retail reads through, is left as it is, an engine guard.
+	/// Slot <c>+8</c>, <c>HddCommandScreen_Update</c> (<c>0003f578</c>)
+	/// (docs/es1/simulation/hdd-command-screen.md#drawing-it): acts on queued clicks, runs the blink tick, and at paint stage
+	/// 1 or 2 redraws what changed. A saved unit pick with no unit, which retail reads through, is left as it is, an engine
+	/// guard.
 	/// <para>The expansion's (<c>ES1XDBSIM 00043708</c>; docs/es1/simulation/hdd-command-screen.md#the-expansions-screen)
-	/// also steps <see cref="RingPhase"/> on 0 to 3 each time the clock's bit <c>0x10</c> comes on, before the blink tick,
-	/// and drops the picks when the saved unit with the saved pick held, or the current unit with the current one held, is
-	/// destroyed.</para>
+	/// also steps <see cref="RingPhase"/>, and drops the picks for a destroyed current unit as well as a saved one.</para>
 	/// </summary>
 	public override void Update() {
 		if (ListClickWaiting) {
@@ -365,15 +341,13 @@ public sealed class Es1HddCommandScreen : Es1HddPage {
 	public override void Show() => SetShown(Es1Widget.Up, Es1CockpitCursors.MapPick);
 
 	/// <summary>
-	/// Slot <c>+0x14</c>, <c>HddCommandScreen_KeyDispatch</c> (<c>0003f938</c>)(screen, code)
-	/// (docs/es1/simulation/hdd-command-screen.md#clicks-and-keys): one of <see cref="KeyCodes"/> acts and answers 1, any
-	/// other code 0. <c>D</c>, <c>A</c>, <c>F</c>, <c>T</c>, <c>G</c>, <c>O</c>, <c>C</c> and <c>E</c> click order rows 10
-	/// to 17 (<see cref="SynthesizeListClick"/>); <c>X</c> and Backspace press <c>XMIT</c> and <c>CANCEL</c>
-	/// (<see cref="Es1HddDisplay.PressButton"/>); <c>.</c> and <c>,</c> <see cref="NextOrder"/> and
-	/// <see cref="PreviousOrder"/>; <c>Enter</c> and <c>Tab</c> with a pick wanted, <see cref="PickByEnter"/> and
-	/// <see cref="CycleChosenUnit"/>; keypad 5 the pan offsets 0.
+	/// Slot <c>+0x14</c>, <c>HddCommandScreen_KeyDispatch</c> (<c>0003f938</c>)
+	/// (docs/es1/simulation/hdd-command-screen.md#the-click-regions-class): the letter keys click the order rows, <c>X</c> and
+	/// Backspace press <c>XMIT</c> and <c>CANCEL</c>, <c>.</c> and <c>,</c> step the armed order, <c>Enter</c> and <c>Tab</c>
+	/// make a pick, and keypad 5 centers the map.
 	/// </summary>
 	/// <param name="code">The key code.</param>
+	/// <returns>1 for one of <see cref="KeyCodes"/>, otherwise 0.</returns>
 	public override short KeyDispatch(ushort code) {
 		int key = Array.IndexOf(KeyCodes, code);
 		switch (key) {
@@ -412,10 +386,9 @@ public sealed class Es1HddCommandScreen : Es1HddPage {
 	// ---- Drawing.
 
 	/// <summary>
-	/// <c>HddCommandScreen_RefreshOrders</c> (<c>00040948</c>)(screen) (docs/es1/simulation/hdd-command-screen.md#the-order-list):
-	/// each order row's fonts, wholly <c>ColorSchemePanels</c>[0] while unavailable or while the display is dark, else
-	/// <c>cpylw</c> for the armed order and <c>cpgreen</c> for any other, each with its hotkey in <c>cpred</c>; its order
-	/// written on the canvas; and the list clean. It copies nothing to the page on the screen.
+	/// <c>HddCommandScreen_RefreshOrders</c> (<c>00040948</c>)
+	/// (docs/es1/simulation/hdd-command-screen.md#the-order-list): sets each order row's fonts by whether it is armed or
+	/// available, writes its order and marks the list clean. It copies nothing to the page on the screen.
 	/// </summary>
 	/// <param name="canvas">The canvas the orders are written on.</param>
 	public void RefreshOrders(Es1PanelCanvas canvas) {
@@ -438,9 +411,8 @@ public sealed class Es1HddCommandScreen : Es1HddPage {
 	}
 
 	/// <summary>
-	/// <c>HddCommandScreen_BlinkTick</c> (<c>0003fe83</c>): a marker repaint pending, the map dirty, the blink phase
-	/// flipped, the display's page 0 update flag and paint stage 2, and the message countdown down by one while it runs,
-	/// a clear pending when it reaches 0.
+	/// <c>HddCommandScreen_BlinkTick</c> (<c>0003fe83</c>) (docs/es1/simulation/hdd-command-screen.md#drawing-it): flips the
+	/// selected squadmate's marker, asks for a map redraw and counts the message row down.
 	/// </summary>
 	public void BlinkTick() {
 		MarkerRepaintPending = true;
@@ -453,8 +425,7 @@ public sealed class Es1HddCommandScreen : Es1HddPage {
 	}
 
 	/// <summary>
-	/// <c>HddCommandScreen_ClearMessageRow</c> (<c>000408dc</c>)(screen): inside the canvas push the message row's rect
-	/// filled <see cref="ScreenFill"/> and copied to the page on the screen, and the pending clear cleared.
+	/// <c>HddCommandScreen_ClearMessageRow</c> (<c>000408dc</c>): the message row blanked, on the page on the screen too.
 	/// </summary>
 	public void ClearMessageRow() {
 		var canvas = Cockpit.PushCanvasContext();
@@ -465,16 +436,11 @@ public sealed class Es1HddCommandScreen : Es1HddPage {
 	}
 
 	/// <summary>
-	/// <c>HddCommandScreen_SetMessageRow</c> (<c>00040834</c>)(screen, flag, text)
-	/// (docs/es1/simulation/hdd-command-screen.md#orders-and-picks): given no text, <c>SELECT PILOT</c> or
-	/// <c>SELECT COMMAND</c> while no pick is wanted, by whether a squadmate is selected, and while one is
-	/// <c>DESIGNATE TARGET</c> for <see cref="AttackOrder"/> and <c>DESIGNATE LOCATION</c> for any other;
-	/// <see cref="ClearMessageRow"/>; the text kept, written on the row inside the canvas push and the row copied to the
-	/// page on the screen; and a flag of 1 sets the countdown to <see cref="MessageTicks"/>. A pick is wanted only with
-	/// 11 to 14 armed (<see cref="SelectOrder"/>), so the other orders, for which retail's register is stale, never reach
-	/// the choice.
+	/// <c>HddCommandScreen_SetMessageRow</c> (<c>00040834</c>)
+	/// (docs/es1/simulation/hdd-command-screen.md#orders-and-picks): writes a text on the message row, by default the one for
+	/// what the player has yet to do.
 	/// </summary>
-	/// <param name="flag">1 to set the countdown.</param>
+	/// <param name="flag">1 to clear the row again after <see cref="MessageTicks"/>.</param>
 	/// <param name="text">The text, or null for the default.</param>
 	public void SetMessageRow(int flag, string? text) {
 		text ??= Display.Text(MessageGroup, !WantsPick
@@ -492,9 +458,8 @@ public sealed class Es1HddCommandScreen : Es1HddPage {
 	// ---- Clicks and keys.
 
 	/// <summary>
-	/// <c>HddCommandScreen_QueueListClick</c> (<c>0003fed8</c>)(screen, point, region)
-	/// (docs/es1/simulation/hdd-command-screen.md#clicks-and-keys): the click queued with the mouse's double-click flag,
-	/// the region and the point, and the display's page 0 update flag and paint stage 2.
+	/// <c>HddCommandScreen_QueueListClick</c> (<c>0003fed8</c>)
+	/// (docs/es1/simulation/hdd-command-screen.md#clicks-and-keys): queues a click for the update.
 	/// </summary>
 	/// <param name="point">The click's point.</param>
 	/// <param name="region">The region clicked.</param>
@@ -507,12 +472,9 @@ public sealed class Es1HddCommandScreen : Es1HddPage {
 	}
 
 	/// <summary>
-	/// <c>HddCommandScreen_HandleListClick</c> (<c>0003ff34</c>)(screen): for the order column, the first row whose rect
-	/// holds the point strictly on all four edges: with no squadmate selected, <see cref="SetMessageRow"/>(1,
-	/// <c>SELECT PILOT</c>); otherwise on the armed row, with the double click and <see cref="ReadyToSend"/> set, a press
-	/// of <c>XMIT</c>, on another row <see cref="SelectOrder"/> of its order, and for a click a key made the pointer put
-	/// at the map viewport's center on the screen (<c>Cursor_SyncPosition</c>) and the key flag cleared. For the map, the
-	/// point kept as the waiting map click and the display's page 0 update flag and paint stage 2. Then the queue clear.
+	/// <c>HddCommandScreen_HandleListClick</c> (<c>0003ff34</c>)
+	/// (docs/es1/simulation/hdd-command-screen.md#clicks-and-keys): arms the order clicked, or sends it on a double click on
+	/// the armed row, and keeps a click on the map as the waiting map click.
 	/// </summary>
 	public void HandleListClick() {
 		var region = ListClickRegion;
@@ -558,14 +520,11 @@ public sealed class Es1HddCommandScreen : Es1HddPage {
 	}
 
 	/// <summary>
-	/// <c>HddCommandScreen_SynthesizeListClick</c> (<c>00040114</c>)(screen, pick,
-	/// region), the keys' way in: the key flag set; for the order column, row pick −
-	/// 10's top-left plus (1, 1); for the map, pick 0 the pointer's position on the canvas (<c>Cursor_GetPosition</c>, less
-	/// the canvas context's rect corner, plus its origin) and pick 1 the chosen unit's position projected through the
-	/// camera and <see cref="Es1HddMap.ToViewport"/>; each to <see cref="QueueListClick"/>. Pick 1 with no chosen unit, where retail
-	/// reads through a null pointer, queues nothing, an engine guard.
+	/// <c>HddCommandScreen_SynthesizeListClick</c> (<c>00040114</c>)
+	/// (docs/es1/simulation/hdd-command-screen.md#clicks-and-keys), the keys' way to click. A map pick of the chosen unit with
+	/// none, where retail reads through a null pointer, queues nothing, an engine guard.
 	/// </summary>
-	/// <param name="pick">The pick: the row for the order column, 0 or 1 for the map.</param>
+	/// <param name="pick">The order for the order column; for the map, 0 the pointer's position and 1 the chosen unit's.</param>
 	/// <param name="region">The region clicked.</param>
 	public void SynthesizeListClick(int pick, Es1HddListGadget region) {
 		KeyClick = true;
@@ -587,15 +546,11 @@ public sealed class Es1HddCommandScreen : Es1HddPage {
 	// ---- Orders and picks.
 
 	/// <summary>
-	/// <c>HddCommandScreen_SelectOrder</c> (<c>000405ac</c>)(screen, order)
-	/// (docs/es1/simulation/hdd-command-screen.md#orders-and-picks): for 11 to 14 the map-pick cursor, <c>MCURSOR</c>, in
-	/// the other views' slot, <see cref="SetMessageRow"/>(0, <c>DESIGNATE TARGET</c> for 11 and <c>DESIGNATE LOCATION</c>
-	/// for the rest), a pick wanted, the pick cursor up and not ready to send; for any other order, <see cref="None"/>
-	/// included, the arrow, no pick wanted, ready to send, the pick cursor down and <see cref="ClearMessageRow"/>. A new
-	/// order is armed, the old one kept as <see cref="PreviousArmed"/>, with the display's page 0 update flag and paint
-	/// stage 2.
+	/// <c>HddCommandScreen_SelectOrder</c> (<c>000405ac</c>)
+	/// (docs/es1/simulation/hdd-command-screen.md#orders-and-picks): arms an order. One that wants a pick puts up the map-pick
+	/// cursor, and any other is ready to send at once.
 	/// </summary>
-	/// <param name="order">The order.</param>
+	/// <param name="order">The order, or <see cref="None"/>.</param>
 	public void SelectOrder(int order) {
 		if (order is >= AttackOrder and <= GotoOrder) {
 			Cockpit.Cursors.SetOffForwardCursor(Es1CockpitCursors.MapPick);
@@ -619,12 +574,9 @@ public sealed class Es1HddCommandScreen : Es1HddPage {
 	}
 
 	/// <summary>
-	/// <c>HddCommandScreen_SelectPilot</c> (<c>00040664</c>)(screen, slot), from
-	/// <see cref="Es1HddDisplay.SelectPilot"/> and <see cref="CancelTransmission"/>: with a squadmate selected, its
-	/// <see cref="TogglePilotButton"/>, and with an order armed <see cref="SelectOrder"/>(<see cref="None"/>), its current
-	/// pick dropped, not ready, no squadmate, no chosen unit, no pick wanted and a message clear pending; then the slot
-	/// stored; for <see cref="None"/> <see cref="DisableOrders"/>, otherwise its <see cref="TogglePilotButton"/>,
-	/// <see cref="EnableOrders"/> and a squadmate selected; the display's page 0 update flag and paint stage 2.
+	/// <c>HddCommandScreen_SelectPilot</c> (<c>00040664</c>)
+	/// (docs/es1/simulation/hdd-command-screen.md#orders-and-picks): selects a squadmate, dropping the order and pick in
+	/// progress for the one selected before.
 	/// </summary>
 	/// <param name="slot">The squadmate's slot, or <see cref="None"/>.</param>
 	public void SelectPilot(int slot) {
@@ -654,9 +606,9 @@ public sealed class Es1HddCommandScreen : Es1HddPage {
 	}
 
 	/// <summary>
-	/// <c>HddCommandScreen_FillOrderRecord</c> (<c>0004070c</c>)(screen, order): with a squadmate
-	/// selected, its saved pick into the record, a unit into the subject <c>+0x12</c> and a point into <c>+6</c>; the
-	/// record's other field is left as it was.
+	/// <c>HddCommandScreen_FillOrderRecord</c> (<c>0004070c</c>)
+	/// (docs/es1/simulation/hdd-command-screen.md#orders-and-picks): writes the selected squadmate's saved pick, a unit or a
+	/// point, to the order record, leaving the other field as it was.
 	/// </summary>
 	/// <param name="order">The order record to fill.</param>
 	public void FillOrderRecord(Es1SquadOrder order) {
@@ -672,10 +624,10 @@ public sealed class Es1HddCommandScreen : Es1HddPage {
 	}
 
 	/// <summary>
-	/// <c>HddCommandScreen_CommitPick</c> (<c>0004075c</c>)(screen), <c>XMIT</c>'s first step: on the selected squadmate's
-	/// record, with no pick wanted the saved pick dropped; with one, the current pick's point or unit, by its kind, made
-	/// the saved one, the current dropped and the saved held. Then not ready to send. With no squadmate selected, where
-	/// retail writes before the first record, the records are left, an engine guard.
+	/// <c>HddCommandScreen_CommitPick</c> (<c>0004075c</c>)
+	/// (docs/es1/simulation/hdd-command-screen.md#orders-and-picks), <c>XMIT</c>'s first step: makes the current pick the
+	/// saved one. With no squadmate selected, where retail writes before the first record, the records are left, an engine
+	/// guard.
 	/// </summary>
 	public void CommitPick() {
 		if (SelectedPick is { } pick) {
@@ -698,10 +650,9 @@ public sealed class Es1HddCommandScreen : Es1HddPage {
 	}
 
 	/// <summary>
-	/// <c>HddCommandScreen_CancelTransmission</c> (<c>000407d4</c>)(screen), <c>CANCEL</c>'s and <c>XMIT</c>'s last step:
-	/// <see cref="SelectOrder"/>(<see cref="None"/>), the selected squadmate's current pick dropped,
-	/// <see cref="SelectPilot"/>(<see cref="None"/>), then not ready, no squadmate, no chosen unit, no pick wanted and a
-	/// message clear pending.
+	/// <c>HddCommandScreen_CancelTransmission</c> (<c>000407d4</c>)
+	/// (docs/es1/simulation/hdd-command-screen.md#orders-and-picks), <c>CANCEL</c>'s step and <c>XMIT</c>'s last: drops the
+	/// armed order, the current pick and the selection.
 	/// </summary>
 	public void CancelTransmission() {
 		SelectOrder(None);
@@ -717,16 +668,15 @@ public sealed class Es1HddCommandScreen : Es1HddPage {
 		WantsPick = false;
 	}
 
-	/// <summary><c>HddCommandScreen_EnableOrders</c> (<c>000418ac</c>)(screen): all eight orders available and the list dirty.</summary>
+	/// <summary><c>HddCommandScreen_EnableOrders</c> (<c>000418ac</c>): all eight orders available.</summary>
 	public void EnableOrders() => SetAvailable(true);
 
-	/// <summary><c>HddCommandScreen_DisableOrders</c> (<c>000418d8</c>)(screen): no order available and the list dirty.</summary>
+	/// <summary><c>HddCommandScreen_DisableOrders</c> (<c>000418d8</c>): no order available.</summary>
 	public void DisableOrders() => SetAvailable(false);
 
 	/// <summary>
-	/// <c>HddCommandScreen_TogglePilotButton</c> (<c>00041884</c>)(screen, slot): the marker in that
-	/// place's <see cref="Es1HddMarker.Toggled"/> flipped and its <see cref="Es1HddMarker.Invalidate"/>. A marker past
-	/// the count, which retail has freed, is left, an engine guard.
+	/// <c>HddCommandScreen_TogglePilotButton</c> (<c>00041884</c>): flips the <see cref="Es1HddMarker.Toggled"/> of the marker
+	/// in the slot's place and invalidates it. A marker past the count, which retail has freed, is left, an engine guard.
 	/// </summary>
 	/// <param name="slot">The squadmate's slot.</param>
 	public void TogglePilotButton(int slot) {
@@ -736,10 +686,7 @@ public sealed class Es1HddCommandScreen : Es1HddPage {
 		}
 	}
 
-	/// <summary>
-	/// <c>HddCommandScreen_NextOrder</c> (<c>00041904</c>)(screen), <c>.</c>: with an order armed, <see cref="SelectOrder"/>
-	/// of the next, 17 wrapping to 10, and the display's page 0 update flag and paint stage 2.
-	/// </summary>
+	/// <summary><c>HddCommandScreen_NextOrder</c> (<c>00041904</c>), <c>.</c>: arms the order after the armed one, wrapping.</summary>
 	public void NextOrder() {
 		if (ArmedOrder != None) {
 			int next = ArmedOrder - FirstOrder + 1;
@@ -748,7 +695,7 @@ public sealed class Es1HddCommandScreen : Es1HddPage {
 		}
 	}
 
-	/// <summary><c>HddCommandScreen_PreviousOrder</c> (<c>0004194c</c>)(screen), <c>,</c>: the same with the previous order, 10 wrapping to 17.</summary>
+	/// <summary><c>HddCommandScreen_PreviousOrder</c> (<c>0004194c</c>), <c>,</c>: arms the order before the armed one, wrapping.</summary>
 	public void PreviousOrder() {
 		if (ArmedOrder != None) {
 			int previous = ArmedOrder - FirstOrder - 1;
@@ -758,9 +705,8 @@ public sealed class Es1HddCommandScreen : Es1HddPage {
 	}
 
 	/// <summary>
-	/// <c>HddCommandScreen_PickPilot</c> (<c>000403a8</c>)(screen) (docs/es1/simulation/hdd-command-screen.md#picks):
-	/// <see cref="Es1HddMap.HitTestMarker"/> on the map click; an object not destroyed in a squad slot is selected with
-	/// <see cref="Es1HddDisplay.SelectPilot"/>, whether or not it already is; then the click done and the map dirty.
+	/// <c>HddCommandScreen_PickPilot</c> (<c>000403a8</c>) (docs/es1/simulation/hdd-command-screen.md#picks): a map click on a
+	/// squadmate who is not destroyed selects that squadmate.
 	/// </summary>
 	public void PickPilot() {
 		if (Map.HitTestMarker(MapClickPoint) is { Destroyed: false } found) {
@@ -775,15 +721,11 @@ public sealed class Es1HddCommandScreen : Es1HddPage {
 	}
 
 	/// <summary>
-	/// <c>HddCommandScreen_PickTarget</c> (<c>00040254</c>)(screen) (docs/es1/simulation/hdd-command-screen.md#picks):
-	/// <see cref="Es1HddMap.HitTestMarker"/> on the map click, then by the armed order. For 11 and 12, a found object inside the MFD
-	/// scanner's range (<see cref="Es1MfdDisplay.InScannerRange"/>) whose group's side is 1 for 11 or 0 for 12 becomes the
-	/// selected squadmate's current pick, a unit, with ready to send, the pick's sound and <see cref="ClearMessageRow"/>;
-	/// then for 11, or once ready, it is done. For 12 not ready, 13 and 14, <see cref="Es1HddMap.MapCursor"/> becomes the current
-	/// pick, a point, the same way. Then, for any order, the click done and the map dirty. An object with no group, through
-	/// which retail reads, is not taken, an engine guard.
-	/// <para>The expansion's (<c>ES1XDBSIM 00044440</c>) takes the unit at any range, makes it the chosen unit too, and for
-	/// 12 takes the map cursor whenever no unit was taken, ready or not.</para>
+	/// <c>HddCommandScreen_PickTarget</c> (<c>00040254</c>) (docs/es1/simulation/hdd-command-screen.md#picks): takes the map
+	/// click as the armed order's pick, a unit or a point. An object with no group, which retail reads through, is not taken,
+	/// an engine guard.
+	/// <para>The expansion's (<c>ES1XDBSIM 00044440</c>) takes a unit at any range and makes it the chosen unit
+	/// (docs/es1/simulation/hdd-command-screen.md#the-expansions-screen).</para>
 	/// </summary>
 	public void PickTarget() {
 		var found = Map.HitTestMarker(MapClickPoint);
@@ -819,14 +761,12 @@ public sealed class Es1HddCommandScreen : Es1HddPage {
 	}
 
 	/// <summary>
-	/// <c>HddCommandScreen_CycleUnit</c> (<c>000419f4</c>)(screen, side), through
-	/// <c>HddCommandScreen_CycleHostileUnit</c> (<c>000419cc</c>) for 1 and <c>HddCommandScreen_CycleFriendlyUnit</c>
-	/// (<c>000419e0</c>) for 0 (docs/es1/simulation/hdd-command-screen.md#tabs-step): from after the chosen unit in the
-	/// live object list when it is set and on that side, else from the list's head, which is tried first, wrapping, the
-	/// first object <see cref="IsEligibleUnit"/> passes, or none after a full lap. A chosen unit no longer in the list,
-	/// whose search never ends in retail, starts from the head, an engine guard.
+	/// <c>HddCommandScreen_CycleUnit</c> (<c>000419f4</c>) (docs/es1/simulation/hdd-command-screen.md#tabs-step): the next
+	/// eligible unit of a side after the chosen one, wrapping. A chosen unit no longer in the live object list, whose search
+	/// never ends in retail, starts from the list's head, an engine guard.
 	/// </summary>
 	/// <param name="side">The side: 1 for hostile, 0 for friendly.</param>
+	/// <returns>The unit, or null when none is eligible.</returns>
 	public IEs1SimObject? CycleUnit(int side) {
 		var list = Cockpit.Globals.LiveObjects;
 		int index;
@@ -865,15 +805,14 @@ public sealed class Es1HddCommandScreen : Es1HddPage {
 	}
 
 	/// <summary>
-	/// <c>HddCommandScreen_IsEligibleUnit</c> (<c>00041b1c</c>)(screen, side, simObject)
-	/// (docs/es1/simulation/sim-object-base.md#the-live-object-list): its group's side is the side asked for, it is not
-	/// destroyed, <see cref="Es1HddMap.IsOnMap"/> passes its position, its <c>+0x92</c> is set, and on a side other than 0 the
-	/// cockpit's machine knows it (<see cref="Es1SensorModel.KnowsObject"/>). Every HERC, flyer and structure constructor
-	/// sets <c>+0x92</c>, and no clear of it is known, so it holds for every object here. No object, no group or no
-	/// machine, through which retail reads, answers false, engine guards.
+	/// <c>HddCommandScreen_IsEligibleUnit</c> (<c>00041b1c</c>)
+	/// (docs/es1/simulation/sim-object-base.md#the-live-object-list). Retail also tests a mark that every HERC, flyer and
+	/// structure is built with, so this engine does not. No object, no group or no machine, which retail reads through,
+	/// answers false, engine guards.
 	/// </summary>
 	/// <param name="side">The side asked for.</param>
 	/// <param name="simObject">The object, or null.</param>
+	/// <returns>Whether <c>Tab</c> may step to it.</returns>
 	public bool IsEligibleUnit(int side, IEs1SimObject? simObject) =>
 		simObject is { Group: { } group } && (sbyte)group.Side == side && !simObject.Destroyed && Map.IsOnMap(simObject.Position)
 		&& (side == 0 || Cockpit.Machine is { } machine && Es1SensorModel.KnowsObject(machine, simObject));
@@ -918,9 +857,8 @@ public sealed class Es1HddCommandScreen : Es1HddPage {
 	}
 
 	/// <summary>
-	/// <c>Label_SetTextWithHotkey</c>(the row, the order's <c>SquadOrderAttributes</c> byte, its <c>SquadOrderStrings</c>
-	/// text) on the canvas. An order with no attribute byte, where retail reads one through its pointer,
-	/// draws no hotkey here, an engine guard.
+	/// Writes an order's text on its row, with its hotkey. An order with no attribute byte, where retail reads one through its
+	/// pointer, draws no hotkey here, an engine guard.
 	/// </summary>
 	/// <param name="canvas">The canvas written on.</param>
 	/// <param name="row">The row.</param>
@@ -936,9 +874,8 @@ public sealed class Es1HddCommandScreen : Es1HddPage {
 	}
 
 	/// <summary>
-	/// The key slot's <c>Enter</c>: with a pick wanted, by the armed order through the table <c>0009491c</c>: for 11 and
-	/// 12 with a chosen unit, <see cref="SynthesizeListClick"/>(1, the map); for 11 without, nothing; for 12 without, 13
-	/// and 14, <see cref="SynthesizeListClick"/>(0, the map).
+	/// The key slot's <c>Enter</c>: with a pick wanted, a map click on the chosen unit for an order that takes a unit, or at
+	/// the pointer for one that takes a point.
 	/// </summary>
 	private void PickByEnter() {
 		if (!WantsPick) {
@@ -956,10 +893,8 @@ public sealed class Es1HddCommandScreen : Es1HddPage {
 	}
 
 	/// <summary>
-	/// The key slot's <c>Tab</c>: with a pick wanted, the chosen unit <see cref="CycleUnit"/>(1) for 11 or (0) for 12,
-	/// any other order keeping it; with one, it becomes the selected squadmate's current pick, a unit, with ready to send,
-	/// <see cref="ClearMessageRow"/> and <c>Sound_Play</c>(<c>0x1a</c>); with none, <c>Sound_Play</c>(<c>0x1b</c>).
-	/// With no squadmate selected, where retail writes before the first record, no record is written, an engine guard.
+	/// The key slot's <c>Tab</c>: with a pick wanted, steps the chosen unit and takes it as the selected squadmate's pick. With
+	/// no squadmate selected, where retail writes before the first record, no record is written, an engine guard.
 	/// </summary>
 	private void CycleChosenUnit() {
 		if (!WantsPick) {

@@ -40,8 +40,6 @@ public readonly record struct Es1ViewWindow(int X0, int Y0, int X1, int Y1, int 
 /// (docs/es1/simulation/cockpit-panel.md#building-it), the gunsight's banks, and the throttle's bar pictures, which
 /// its slider's constructor loads (docs/es1/simulation/cockpit-throttle-gauge.md#building-it).
 /// <see cref="Es1ViewManager"/> switches between the views.
-///
-/// <para>Not loaded: the files of the instruments plan step 6c has still to port.</para>
 /// </summary>
 public sealed class Es1CockpitViews {
 	/// <summary>The screen the simulator draws on, 320 by 200 (docs/es1/rendering/polygon-shading.md#the-display-drivers).</summary>
@@ -57,6 +55,11 @@ public sealed class Es1CockpitViews {
 	private readonly Es1ClipBlock[] _clips;
 	private readonly DynamixBitmap?[] _canopies;
 
+	/// <param name="name">The chassis name the files are named after.</param>
+	/// <param name="records">The <c>.VUE</c> records.</param>
+	/// <param name="clips">Each view's clip regions.</param>
+	/// <param name="canopies">Each view's canopy art.</param>
+	/// <param name="palette"><c>dpl\cockpit</c>.</param>
 	/// <param name="layout">The <c>.GAU</c> as <c>Gau_Load</c> returns it; an all-zero layout when null.</param>
 	/// <param name="cursors">The seven cursors in <see cref="CursorNames"/>' order; none when null.</param>
 	/// <param name="fonts">The ten fonts in <see cref="FontNames"/>' order; none when null.</param>
@@ -212,12 +215,12 @@ public sealed class Es1CockpitViews {
 	/// for each view and <c>db&lt;n&gt;\&lt;name&gt;</c> for each canopy, view 3 sharing view 2's
 	/// (<c>CockpitCanopy_LoadViewBitmap</c>, <c>00022184</c>); <c>dpl\cockpit</c>; the seven cursors; and
 	/// <c>gau\&lt;name&gt;</c> (<c>Gau_Load</c>, <c>0002b5c4</c>); the ten fonts; <c>dba\pbuttons</c>; the gunsight's banks;
-	/// the throttle's light file; <c>dba\flyers</c>; <c>dba\radar</c>; and <c>str\strings0.str</c> from the untranslated folder, as
-	/// <c>ResourcePath_BuildFolderName</c> names it. Null when the
-	/// <c>.VUE</c> is missing, or the <c>.GAU</c>,
-	/// whose absence <c>Gau_Load</c> asserts on. On an expansion install the push buttons are the bank the layout's
-	/// <see cref="Es1GauClockBlock.PushButtonBank"/> names, <c>PBUTTONS</c> to <c>PBUTTONC</c>, as the expansion's
-	/// <c>Cockpit_LoadPanel</c> (<c>ES1XDBSIM 0002ff04</c>) loads them (docs/es1/simulation/cockpit-panel.md#the-expansions-instruments).
+	/// the throttle's light file; <c>dba\flyers</c>; <c>dba\radar</c>; and <c>str\strings0.str</c> from the
+	/// untranslated folder, as <c>ResourcePath_BuildFolderName</c> builds its name. Null when the <c>.VUE</c> is
+	/// missing, or the <c>.GAU</c>, whose absence <c>Gau_Load</c> asserts on. On an expansion install the push buttons
+	/// are the bank the layout's <see cref="Es1GauClockBlock.PushButtonBank"/> names, <c>PBUTTONS</c> to
+	/// <c>PBUTTONC</c>, as the expansion's <c>Cockpit_LoadPanel</c> (<c>ES1XDBSIM 0002ff04</c>) loads them
+	/// (docs/es1/simulation/cockpit-panel.md#the-expansions-instruments).
 	/// </summary>
 	/// <param name="content">The install's files.</param>
 	/// <param name="name">The chassis' cockpit name.</param>
@@ -264,9 +267,10 @@ public sealed class Es1CockpitViews {
 	private static readonly string[] ExpansionPushButtonBanks = ["PBUTTONS", "PBUTTONA", "PBUTTONB", "PBUTTONC"];
 
 	/// <summary>
-	/// The push-button bank's name: <c>PBUTTONS</c>, which the base game's <c>ColorSchemePanels_LoadAll</c> loads; on an
-	/// expansion install the entry of <see cref="ExpansionPushButtonBanks"/> the layout names, read unchecked by retail,
-	/// so an index past the table's four is this engine's <c>PBUTTONS</c> (docs/es1/simulation/cockpit-panel.md#the-expansions-instruments).
+	/// The push-button bank's name: <c>PBUTTONS</c>, which the base game's <c>ColorSchemePanels_LoadAll</c> loads; on
+	/// an expansion install the entry of <see cref="ExpansionPushButtonBanks"/> the layout selects, read unchecked by
+	/// retail, so an index past the table's four is this engine's <c>PBUTTONS</c>
+	/// (docs/es1/simulation/cockpit-panel.md#the-expansions-instruments).
 	/// </summary>
 	private static string PushButtonBankName(Es1GauFile layout, bool expansion) =>
 		expansion && (uint)layout.ClockBlock.PushButtonBank < ExpansionPushButtonBanks.Length

@@ -163,6 +163,7 @@ public sealed class ShellRepairCosts {
 	/// <c>Repair_ItemCost</c> (<c>0041392a</c>) — what it costs to lift one component from
 	/// a condition to a target. Nothing, if it is already there.
 	/// </summary>
+	/// <param name="unitValue">The component's value.</param>
 	/// <param name="condition">The component's current condition.</param>
 	/// <param name="target">The condition to lift it to.</param>
 	public static int ItemCost(int unitValue, int condition, int target) =>

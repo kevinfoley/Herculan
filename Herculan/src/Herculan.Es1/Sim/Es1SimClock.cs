@@ -17,10 +17,10 @@ namespace Herculan.Es1.Sim;
 /// reload, where <c>Time_BeginSimTick</c> spins while the countdown is above <see cref="TicksPerSecond"/> − 2, a wait of
 /// two. Retail's floor counts a two-interrupt frame as 25 ms, so on a machine that keeps up it plays at 1.5 times real
 /// time (the frame's retrace wait, ported, ends before the second interrupt there); a wait of at least three, 25 ms,
-/// plays the game in real time as on the hardware of its day. The user's choice,
-/// docs/herculan/plan-es1-first-mission.md#decisions, decision 2; listed in <c>KNOWN_ISSUES_ES1.md</c>. The wait is
-/// 120 / the frame rate the "Frame rate" setting chooses (<see cref="Settings.Es1TweakSettingDefinitions.FrameRate"/>),
-/// so the game runs at that rate, a slower PC's frame of the day, from the next tick after the setting changes.</para>
+/// plays the game in real time as on the hardware of its day. The user's choice, listed in <c>KNOWN_ISSUES_ES1.md</c>.
+/// The wait is 120 / the frame rate the "Frame rate" setting chooses
+/// (<see cref="Settings.Es1TweakSettingDefinitions.FrameRate"/>), so the game runs at that rate, a slower PC's frame of
+/// the day, from the next tick after the setting changes.</para>
 ///
 /// <para><b>Not retail:</b> the host asks for a tick once a host frame, so a tick runs up to a host frame after its wait
 /// ends, where <c>Time_BeginSimTick</c>'s spin ends with the wait. While the host keeps up, such a tick measures the wait
@@ -69,9 +69,9 @@ public sealed class Es1SimClock {
 	private long _interrupts;
 
 	/// <summary>
-	/// <c>Time_InitSimClock</c>: both deltas 1.0 (<c>0x100</c>), <see cref="TicksPerSecond"/> from the divisor
-	/// (<c>1000000 / Math_Q14Multiply(divisor, 0x35a1)</c>, 120), the two units and <see cref="ElapsedInterrupts"/> a
-	/// tenth of it, 12, and the countdown at <see cref="TicksPerSecond"/>.
+	/// <c>Time_InitSimClock</c>: both deltas 1.0, the two units and <see cref="ElapsedInterrupts"/> a tenth of a second's
+	/// interrupts, and the countdown at <see cref="TicksPerSecond"/>
+	/// (docs/es1/simulation/fixed-point-math.md#the-tick-length--time_beginsimtick-00063f40).
 	/// </summary>
 	/// <param name="interruptsPerTick">The interrupts every tick waits for; null to follow <see cref="SettingInterruptsPerTick"/>.</param>
 	public Es1SimClock(int? interruptsPerTick = null) {

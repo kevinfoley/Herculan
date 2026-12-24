@@ -466,11 +466,10 @@ public sealed class Es1VideoMemory {
 	/// <summary>
 	/// A world pass into the draw page's inclusive rect: the view drawn into the world layer under it, and
 	/// <see cref="WorldCell"/> written to exactly the cells the pass drew into, every other cell left as the 2D drawing
-	/// wrote it (docs/herculan/plan-es1-first-mission.md#decisions, decision 17, this engine's departure: retail
-	/// rasterizes the view into the rect's palette indices). It is drawn at once, so the rest of the frame's 2D drawing
-	/// goes over it and a copy between pages carries it. It leaves the last <see cref="DrawWorld"/>, which
-	/// <see cref="WorldObjectAt"/> answers for, as it was. With no layer, or a rect that does not lie in one piece in
-	/// the store, nothing is drawn, an engine guard.
+	/// wrote it (this engine's departure: retail rasterizes the view into the rect's palette indices). It is drawn at
+	/// once, so the rest of the frame's 2D drawing goes over it and a copy between pages carries it. It leaves the last
+	/// <see cref="DrawWorld"/>, which <see cref="WorldObjectAt"/> answers for, as it was. With no layer, or a rect that
+	/// does not lie in one piece in the store, nothing is drawn, an engine guard.
 	/// </summary>
 	/// <param name="rect">The rect on the draw page.</param>
 	/// <param name="view">The view drawn.</param>

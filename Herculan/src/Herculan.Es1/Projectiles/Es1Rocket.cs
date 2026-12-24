@@ -6,9 +6,8 @@ using Herculan.Es1.Sim;
 namespace Herculan.Es1.Projectiles;
 
 /// <summary>
-/// A missile, <c>rocket.cpp</c>'s class (docs/es1/simulation/rockets.md): <c>RocketVtable</c> (<c>ES1DBSIM 00090ad6</c>),
-/// built by <c>Rocket_Construct</c> (<c>000074e4</c>) and launched by <c>Rocket_Fire</c> (<c>00007748</c>); it burns,
-/// homes on its target or is flown from the missile camera, and stops where the shot sweep says.
+/// A missile (<c>RocketVtable</c>, <c>ES1DBSIM 00090ad6</c>) (docs/es1/simulation/rockets.md): it burns, homes on its
+/// target or is flown from the missile camera, and stops where the shot sweep says.
 /// </summary>
 public sealed class Es1Rocket : Es1Projectile {
 	/// <summary>The projectile record type a missile looks up.</summary>
@@ -36,7 +35,7 @@ public sealed class Es1Rocket : Es1Projectile {
 		_flameSequence = TypeRecord(pool) is { } type ? (ushort)type.AnimSequence : 0;
 	}
 
-	/// <summary>The cell frame of the type record's flame sequence <c>+0xa</c>.</summary>
+	/// <summary>The cell frame of the type record's flame sequence.</summary>
 	public override int DrawnCellFrame => _flameSequence < CellFrames.Length ? CellFrames[_flameSequence] : 0;
 
 	/// <summary><c>+0x4c</c>, the speed, a rate <c>Math_IntegrateRateOverTick</c> turns into the tick's step.</summary>
@@ -55,9 +54,11 @@ public sealed class Es1Rocket : Es1Projectile {
 	public short Component { get; private set; }
 
 	/// <summary>
-	/// <c>Rocket_Construct</c>'s shape: <c>g_RocketShapes</c>[the record's root <c>+0</c>]. A subtype past the table, or a
-	/// root past the shapes, where retail reads past them, builds none.
+	/// <c>Rocket_Construct</c>'s shape, by the subtype's type record. A subtype past the table, or a root past the
+	/// shapes, where retail reads past them, builds none.
 	/// </summary>
+	/// <param name="pool">The projectile pool.</param>
+	/// <param name="subtype">The projectile subtype.</param>
 	private static HercWorks.Core.Data.File.Dts.TSObject? Root(Es1ProjectilePool pool, short subtype) =>
 		subtype >= 0 && subtype < pool.RocketTypes.Count && pool.RocketTypes[subtype].ModelId is var root
 			&& root >= 0 && root < pool.RocketShapes.Count
@@ -65,24 +66,22 @@ public sealed class Es1Rocket : Es1Projectile {
 			: null;
 
 	/// <summary>
-	/// <c>Rocket_GetTypeRecord</c> (<c>00006e98</c>): the type record by the subtype byte, which the player's release of a
-	/// flown missile rewrites to 0. Null past the table, an engine guard.
+	/// <c>Rocket_GetTypeRecord</c> (<c>00006e98</c>): the type record by the subtype byte, which the player's release
+	/// of a flown missile rewrites to 0. Null past the table, an engine guard.
 	/// </summary>
+	/// <param name="pool">The projectile pool.</param>
 	private RocketType? TypeRecord(Es1ProjectilePool pool) => Subtype < pool.RocketTypes.Count ? pool.RocketTypes[Subtype] : null;
 
 	/// <summary>
-	/// <c>Rocket_Fire</c>(speed, machine, angles,
-	/// muzzle, subtype) (docs/es1/simulation/rockets.md#launching--rocket_fire-00007748):
-	/// <c>Rocket_Construct</c> from the pool; the position, the angles, the frame word 0, the owner, the speed
-	/// speed + <see cref="LaunchSpeed"/> and the age 0; the target, the machine's own, when a machine
-	/// that is not the player's fires subtype 3 or the machine's slot <c>+0x70</c> answers lock, and with one the
-	/// component its slot <c>+0x58</c> names; the player's machine's missile into <see cref="Es1ProjectilePool.TrackedMissile"/>;
-	/// then the type record's sound <see cref="RocketType.FireSoundId"/> + 10 at the muzzle
-	/// (<see cref="Sound.Es1Sound.PlayAt"/>). Answers the missile, or null with the pool full, where retail writes its
-	/// fields through the null pointer; with no missile or no type record no sound plays, an engine guard.
+	/// <c>Rocket_Fire</c> (<c>00007748</c>) (docs/es1/simulation/rockets.md#launching--rocket_fire-00007748): builds a
+	/// missile at the muzzle, gives it the machine's target when the machine has lock, and plays its sound. A machine
+	/// other than the player's needs no lock for an electro-optical missile.
+	///
+	/// <para>Answers the missile, or null with the pool full, where retail writes through the null pointer. With no
+	/// missile or no type record no sound plays, an engine guard.</para>
 	/// </summary>
 	/// <param name="globals">The simulation's globals.</param>
-	/// <param name="speed">The launch speed added to the machine's.</param>
+	/// <param name="speed">The speed <see cref="LaunchSpeed"/> is added to.</param>
 	/// <param name="machine">The firing machine.</param>
 	/// <param name="angles">The launch angles.</param>
 	/// <param name="muzzle">The muzzle's position.</param>
@@ -117,10 +116,10 @@ public sealed class Es1Rocket : Es1Projectile {
 	}
 
 	/// <summary>
-	/// <c>Rocket_Construct</c>(0, subtype): an element of the pool, none when it is full; the shape, the
-	/// subtype byte, no target and the record <c>Proj_LookupRecord</c>(subtype, 0). The flame's
-	/// countdown <c>+0x56</c> is not written, so it holds what the element last held, or what the allocator's block held
-	/// for an element never used (docs/es1/simulation/rockets.md#launching--rocket_fire-00007748); here it starts at 0.
+	/// <c>Rocket_Construct</c> (<c>000074e4</c>): a missile from the pool, or none when it is full.
+	///
+	/// <para>Retail does not write the flame's countdown, which holds what the pool element last held
+	/// (docs/es1/simulation/rockets.md#launching--rocket_fire-00007748); here it starts at 0.</para>
 	/// </summary>
 	/// <param name="pool">The projectile pool.</param>
 	/// <param name="subtype">The projectile subtype.</param>
@@ -135,15 +134,15 @@ public sealed class Es1Rocket : Es1Projectile {
 	}
 
 	/// <summary>
-	/// <c>Rocket_TickUpdate</c> (<c>00007198</c>) (docs/es1/simulation/rockets.md#flight--rocket_tickupdate-00007198): the
-	/// flame's cell step every interval <c>+8</c> of the type record's sequence <c>+0xa</c>; the age, ending past the
-	/// lifetime <c>+2</c>, or in time under a pin of the weapon range setting (<see cref="Es1WeaponRange.Step"/>); the burn, <c>Math_IntegrateRateOverTick</c>(<c>+4</c>) added, averaged with the opening speed and
-	/// held to the projectile record's speed; the player's steer and <c>maybe_WeaponChain_EoHold</c> for the player's
-	/// subtype-3 missile, the homing otherwise; then the sweep over the step, slack <c>+6</c>, of the record's armor,
-	/// shield, splash factor and effects, unscaled, with the subtype as kind. A subtype-3 missile that ends latches the
-	/// trigger, <c>Input_LatchButton</c>(1, 1), and clears its byte, whoever fired it; the expansion's
-	/// (<c>ES1XDBSIM 000083e4</c>) does so for the player's alone.
+	/// <c>Rocket_TickUpdate</c> (<c>00007198</c>) (docs/es1/simulation/rockets.md#flight--rocket_tickupdate-00007198):
+	/// steps the flame, the age (<see cref="Es1WeaponRange.Step"/>) and the burn, steers the missile (the player's
+	/// electro-optical one by <see cref="PlayerSteer"/>, any other by <see cref="HomingSteer"/>) and sweeps it over its
+	/// step.
+	///
+	/// <para>An electro-optical missile that ends latches the player's trigger, whoever fired it; on the expansion
+	/// (<c>ES1XDBSIM 000083e4</c>) only the player's does.</para>
 	/// </summary>
+	/// <param name="tick">The tick.</param>
 	public override short Tick(Es1ProjectileTick tick) {
 		var globals = tick.Globals;
 		var clock = globals.Clock;
@@ -204,13 +203,12 @@ public sealed class Es1Rocket : Es1Projectile {
 	}
 
 	/// <summary>
-	/// <c>Rocket_HomingSteer</c> (<c>00006eb4</c>) (docs/es1/simulation/rockets.md#homing--rocket_homingsteer-00006eb4): with
-	/// a target that is still the player's selected one when the player fired, and for subtype 2 one whose radar or
-	/// jamming is on, the bearing from the position to the aim point (<see cref="AimPoint"/>), less the pitch and heading;
-	/// subtype 3 sets the owner's <see cref="IEs1SimObject.SkipWeaponChoice"/>, and other subtypes but 2 with the owner's
-	/// ECM spoof push each error in [−<see cref="SpoofWobble"/>, <see cref="SpoofWobble"/> − 1] that far toward the other
-	/// sign; each error, held to ±<see cref="TurnRate"/>, is added to its angle over the tick and the frame word cleared.
+	/// <c>Rocket_HomingSteer</c> (<c>00006eb4</c>)
+	/// (docs/es1/simulation/rockets.md#homing--rocket_homingsteer-00006eb4): turns the missile toward its target's aim
+	/// point, unless the player has since selected another target or an anti-radiation missile's target has gone
+	/// silent.
 	/// </summary>
+	/// <param name="clock">The simulation clock.</param>
 	private void HomingSteer(Es1SimClock clock) {
 		if (Target is not { } target) {
 			return;
@@ -245,9 +243,10 @@ public sealed class Es1Rocket : Es1Projectile {
 	}
 
 	/// <summary>
-	/// The aim point: with a component, the target's slot <c>+0x5c</c> of it; otherwise the translation of the node the
-	/// target's slot <c>+0x28</c> gives carried by the target's frame, or with none the target's position.
+	/// The point homed on: the target's component when one was chosen, otherwise its aim node, or its position without
+	/// one.
 	/// </summary>
+	/// <param name="target">The target.</param>
 	private Vec3i AimPoint(IEs1SimObject target) {
 		if (Component >= 0) {
 			return target.ComponentPosition(Component);
@@ -260,16 +259,18 @@ public sealed class Es1Rocket : Es1Projectile {
 		return target.Frame.TransformPoint(node.X, node.Y, node.Z);
 	}
 
-	/// <summary>The ECM spoof on one error: one in [−<c>0xc00</c>, <c>0xbff</c>], unsigned, moved <c>0xc00</c> toward the other sign.</summary>
+	/// <summary>
+	/// The ECM spoof on one error: a small one is pushed <see cref="SpoofWobble"/> toward the other sign.
+	/// </summary>
+	/// <param name="error">The heading or pitch error.</param>
 	private static short Spoofed(short error) =>
 		(uint)(error + SpoofWobble) < 2 * SpoofWobble ? (short)(error < 0 ? error + SpoofWobble : error - SpoofWobble) : error;
 
 	/// <summary>
-	/// <c>Rocket_PlayerSteer</c> (<c>000070dc</c>)(missile, block)
-	/// (docs/es1/simulation/rockets.md#the-flown-missile--rocket_playersteer-000070dc): with the trigger clear, the target
-	/// dropped and the subtype 0; held, <c>Math_IntegrateRateOverTick</c>(<c>Math_Q8Multiply</c>(<see cref="TurnRate"/>,
-	/// <i>axis</i>)) of the axis <c>+0x1d</c> addresses off the heading and of the axis <c>+0x21</c> addresses onto the
-	/// pitch, the frame word cleared, and the trigger and both axes zeroed.
+	/// <c>Rocket_PlayerSteer</c> (<c>000070dc</c>)
+	/// (docs/es1/simulation/rockets.md#the-flown-missile--rocket_playersteer-000070dc): with the trigger held, the
+	/// camera axes turn the missile, and the trigger and axes are used up. Released, the missile drops its target and
+	/// flies on unguided as subtype 0.
 	/// </summary>
 	/// <param name="block">The input block.</param>
 	/// <param name="clock">The simulation clock.</param>

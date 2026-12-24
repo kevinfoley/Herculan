@@ -5,9 +5,8 @@ namespace Herculan.Es1.Input;
 /// lets have the bytes no subscriber claims (<see cref="Es1Keyboard.Bios"/>) and DOS's functions <c>0x0b</c> and 8 read
 /// for <c>Input_ReadDeviceEvent</c>'s mode <c>0x20000</c> (docs/es1/simulation/input.md#the-input-devices). Retail's BIOS
 /// turns a make byte into a character by its own US table; here the character is the one the host types for the key, so
-/// letters follow the player's keyboard layout, the user's choice (docs/herculan/plan-es1-first-mission.md#decisions,
-/// decision 22). An accented letter is given its code in code page 437, which the games' fonts and text files use and DOS's
-/// national keyboard drivers type.
+/// letters follow the player's keyboard layout, the user's choice. An accented letter is given its code in code page
+/// 437, which the games' fonts and text files use and DOS's national keyboard drivers type.
 ///
 /// <para>Each make byte the keyboard passes on adds an entry, up to the BIOS's 15, past which a key is dropped as the
 /// BIOS drops it; break bytes add none. The character the host types after the key's host key-down

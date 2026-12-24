@@ -140,6 +140,8 @@ public static class Deployment {
 	/// whose gather makes no group-action test: it blocks while it is not drawn. See
 	/// docs/retail/simulation/mission-deployment.md ("The deployment gate") and KNOWN_ISSUES_ES2.md.</para>
 	/// </summary>
+	/// <param name="world">The running simulation.</param>
+	/// <param name="point">The point tested.</param>
 	/// <param name="excluded">
 	/// The gather's third argument, one structure it passes over: a ground vehicle names itself, so it
 	/// is not stopped by its own volume. The other two callers pass none.

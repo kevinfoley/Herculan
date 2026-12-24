@@ -6,17 +6,16 @@ using Herculan.Es1.Sound;
 namespace Herculan.Es1.Input;
 
 /// <summary>
-/// The simulator's preference options (docs/es1/simulation/preferences.md#the-option-array): <c>Prefs_Options</c>
-/// (<c>ES1DBSIM 000bd562</c>) as <c>Prefs_Load</c> (<c>0004a744</c>) reads them from <c>data\prefs.cfg</c>, all 0 when
-/// the file does not open, with its two copies, <c>Prefs_LoadedOptions</c> (<c>000bd574</c>) and
-/// <c>Prefs_PreviousOptions</c> (<c>000bd586</c>); the handler table <c>Prefs_HandlerTable</c> (<c>000bd598</c>); the
-/// writes the panels make through <c>Prefs_SetOption</c>; and the save back to the file. The shell keeps its options
-/// with <c>ES1GO</c>'s own <c>Prefs_*</c> functions, the <c>Shell</c>-prefixed methods where they differ from the
-/// simulator's, its <c>Prefs_Committed</c> held as the load-time copy. How many options each program keeps is the
-/// build's (<see cref="Es1Build.ShellOptionCount"/>, <see cref="Es1Build.SimulatorOptionCount"/>), and is
-/// <see cref="Count"/> here. The options the input read reads are named here; <see cref="Es1ControlsState"/> registers
-/// the handlers of options 8 and 10, <see cref="Es1PlayerInputReader"/> that of option 11, and this type those of
-/// options 0, 1, 2 and 6 (docs/es1/simulation/input.md#the-preferences-start-up).
+/// The preference options of the simulator and the shell (docs/es1/simulation/preferences.md#the-option-array):
+/// <c>Prefs_Options</c> (<c>ES1DBSIM 000bd562</c>) with its two copies, <c>Prefs_LoadedOptions</c> (<c>000bd574</c>) and
+/// <c>Prefs_PreviousOptions</c> (<c>000bd586</c>), the handler table <c>Prefs_HandlerTable</c> (<c>000bd598</c>), the
+/// writes the panels make and the save back to <c>data\prefs.cfg</c>. Where <c>ES1GO</c>'s own <c>Prefs_*</c> functions
+/// differ from the simulator's, they are the <c>Shell</c>-prefixed methods, and the shell's <c>Prefs_Committed</c> is
+/// the load-time copy.
+///
+/// <para>This type registers the handlers of options 0, 1, 2 and 6. In the simulator <see cref="Es1ControlsState"/>
+/// registers those of options 8 and 10, and <see cref="Es1PlayerInputReader"/> that of option 11
+/// (docs/es1/simulation/input.md#the-preferences-start-up).</para>
 /// </summary>
 public sealed class Es1Preferences {
 	/// <summary>The number of option bytes the base game's <c>Prefs_Load</c> reads, in both programs; the expansion's keep more.</summary>
@@ -37,13 +36,13 @@ public sealed class Es1Preferences {
 	/// <summary>Options 4 to 6 (<c>000bd566</c>–<c>000bd568</c>): SKY, GROUND and SHAPES, 0 to 255; option 6 is the detail setting.</summary>
 	public const int SkyOption = 4, GroundOption = 5, DetailOption = 6;
 
-	/// <summary>Option 7 (<c>000bd569</c>): which of the six joystick configurations the input read uses.</summary>
+	/// <summary>Option 7 (<c>000bd569</c>): the joystick configuration the input read uses, of six or the expansion's seven.</summary>
 	public const int StickConfigurationOption = 7;
 
 	/// <summary>Option 8 (<c>000bd56a</c>): the stick mode, and whether <c>Input_ToggleStickMode</c> may change it.</summary>
 	public const int StickModeOption = 8;
 
-	/// <summary>Option 9 (<c>000bd56b</c>): the stick's third axis drives an axis in configurations 0, 1, 3, 4 and 5.</summary>
+	/// <summary>Option 9 (<c>000bd56b</c>): RCS, the rudder pedals, read as the third axis in every configuration but 2.</summary>
 	public const int ThirdAxisOption = 9;
 
 	/// <summary>Option 10 (<c>000bd56c</c>): <c>Ctrl+I</c> and <c>Ctrl+M</c> step the throttle and the stick's Y no longer drives it.</summary>
@@ -67,6 +66,9 @@ public sealed class Es1Preferences {
 	/// <c>Prefs_Load</c>(1)'s copies: the options as read, and both copies made from them. The handlers this type owns are
 	/// registered, as <c>Prefs_Init</c> (<c>0004afe8</c>) registers them before the load.
 	/// </summary>
+	/// <param name="options">The options as read, which this takes as its own.</param>
+	/// <param name="path">The options file, <see cref="FilePath"/>.</param>
+	/// <param name="sound">The simulator's sound, <see cref="Sound"/>.</param>
 	private Es1Preferences(byte[] options, string? path, Es1Sound? sound = null) {
 		_options = options;
 		_loaded = (byte[])options.Clone();
@@ -85,10 +87,10 @@ public sealed class Es1Preferences {
 
 	/// <summary>
 	/// The 17 bytes the launcher writes to a missing <c>data\prefs.cfg</c>, where retail's runs <c>DETECT.EXE</c>
-	/// (docs/es1/shell/launcher.md#starting--launcher_main-000005cc), whose output is not known. <b>This engine's choice,
-	/// the user's:</b> MUSIC and SOUNDS on, RADIO text and voice, HORIZON on, SKY, GROUND and SHAPES at 255 (the shell's
-	/// DETAIL MAX), the mouse on, and the joystick options and the MISSION PARAMS at 0.
+	/// (docs/es1/shell/launcher.md#starting--launcher_main-000005cc), whose output is not known. <b>This engine's
+	/// choice, the user's:</b> every setting on and at its highest, with the joystick options and the MISSION PARAMS at 0.
 	/// </summary>
+	/// <returns>The file's bytes.</returns>
 	public static byte[] FirstRunOptions() {
 		var options = new byte[OptionCount];
 		options[MusicOption] = 1;
@@ -109,13 +111,14 @@ public sealed class Es1Preferences {
 	/// </summary>
 	/// <param name="file">The file's bytes, or null for a file that does not open.</param>
 	/// <param name="path">Where <see cref="SaveSelectedOptions"/> and <see cref="ShellSave"/> write, <c>data\prefs.cfg</c> in the install; none saves nothing.</param>
-	/// <param name="sound">The simulator's sound file, which options 0–2's handlers write (<see cref="Sound"/>).</param>
+	/// <param name="sound">The simulator's sound, which options 0–2's handlers set (<see cref="Sound"/>).</param>
 	/// <param name="count">How many options the program keeps, <see cref="Count"/>.</param>
+	/// <returns>The options.</returns>
 	public static Es1Preferences FromFile(byte[]? file, string? path = null, Es1Sound? sound = null, int count = OptionCount) {
 		var options = new byte[count];
 
-		// What the base game's FileRStream_Read leaves in the bytes past a short file's end is unread, so they read 0
-		// here. The expansion's Prefs_Load zeroes the options before its read, so there a short read leaves them 0
+		// The base game's Prefs_Load does not clear the options before its read, so bytes past a short file's end keep
+		// what Prefs_Options held; this engine reads them as 0. The expansion's clears them first
 		// (docs/es1/shell/single-mission.md#the-expansions-options).
 		if (file != null) {
 			Array.Copy(file, options, Math.Min(file.Length, count));
@@ -134,26 +137,22 @@ public sealed class Es1Preferences {
 	private bool _expansionSave;
 
 	/// <summary>
-	/// <c>Prefs_Init</c>'s steps on the options from the file, as far as this type keeps them
-	/// (docs/es1/simulation/input.md#the-preferences-start-up): <c>PrefsInitInProgress</c> set; <c>Prefs_Load</c>(1),
-	/// which runs each registered handler with its option; <c>VoiceArchivePresent</c> from
-	/// voiceArchivePresent, and option 2 set to 0 (<c>Prefs_SetOption</c>(1, 0, 2)) when it is clear;
-	/// <c>PrefsInitInProgress</c> cleared. The handlers of options 8 and 10 run when <see cref="Es1ControlsState"/>
-	/// registers them, and the joystick devices are built by the input read (<see cref="Es1PlayerInputReader"/>). Under
-	/// demoMode the load runs twice, <c>Prefs_Load</c>(1) and then <c>Prefs_Load</c>(0), and
-	/// <c>Prefs_RevertSelectedOptions</c> (<c>0004aaf0</c>) puts options 0–6, the list at <c>0009570c</c>, back to their
-	/// loaded values. Both loads read <c>data\prefs.cfg</c>, whatever a tape plays, so the second reads the bytes the first
-	/// did.
+	/// <c>Prefs_Init</c> (<c>0004afe8</c>) as far as this type keeps it
+	/// (docs/es1/simulation/input.md#the-preferences-start-up): the options loaded, their handlers run, and RADIO set to
+	/// TEXT ONLY without the voice archive. Under <paramref name="demoMode"/> they are loaded twice and options 0 to 6
+	/// put back to their loaded values. The handlers of options 8 and 10 run when <see cref="Es1ControlsState"/> registers
+	/// them, and the input read builds the joystick devices (<see cref="Es1PlayerInputReader"/>).
 	/// </summary>
 	/// <param name="file">The options file's bytes, or null.</param>
 	/// <param name="path"><c>data\prefs.cfg</c> in the install, which <see cref="SaveSelectedOptions"/> writes.</param>
 	/// <param name="voiceArchivePresent">What <see cref="VoiceArchiveExists"/> answers for the install.</param>
 	/// <param name="demoMode"><c>DemoMode</c> (<c>000b5bd0</c>), which <c>-D</c> sets.</param>
-	/// <param name="sound">The simulator's sound file, which options 0–2's handlers write (<see cref="Sound"/>).</param>
+	/// <param name="sound">The simulator's sound, which options 0–2's handlers set (<see cref="Sound"/>).</param>
 	/// <param name="build">
 	/// The build the install runs, which says how many options the simulator keeps (<see cref="Es1Build.SimulatorOptionCount"/>)
 	/// and which <c>Prefs_SaveSelectedOptions</c> it saves with; null for the base game's.
 	/// </param>
+	/// <returns>The simulator's options.</returns>
 	public static Es1Preferences Load(byte[]? file, string path, bool voiceArchivePresent, bool demoMode = false,
 			Es1Sound? sound = null, Es1Build? build = null) {
 		int count = (build ?? Es1Build.Base).SimulatorOptionCount;
@@ -197,36 +196,39 @@ public sealed class Es1Preferences {
 	/// <param name="installRoot">The install's root folder, the current folder of a full install.</param>
 	/// <param name="currentFolder">The disc, when it is the current folder (<see cref="Es1Disc.AsCurrentFolder"/>); null for the install.</param>
 	/// <param name="build">The build the install runs; the expansion's simulator tests as <see cref="ExpansionVoiceArchiveExists"/> does.</param>
-	/// <param name="language">The expansion's <c>Sim_Language</c>, which names the archive.</param>
+	/// <param name="language">The expansion's <c>Sim_Language</c>, which chooses the archive.</param>
+	/// <returns>Whether the archive is there.</returns>
 	public static bool VoiceArchiveExists(string installRoot, GameDisc? currentFolder, Es1Build build, GameLanguage language) =>
 		build.IsExpansion
 			? ExpansionVoiceArchiveExists(installRoot, currentFolder, language)
 			: Es1Disc.CurrentFolderHas(installRoot, currentFolder, VoiceArchivePath);
 
 	/// <summary>
-	/// The expansion's <c>Voice_ArchiveExists</c> (<c>ES1XDBSIM 0004fc7c</c>): whether <c>vol\</c>, the archive
-	/// <c>Voice_ArchiveName</c> (<c>0005f530</c>) names by <c>Sim_Language</c> and <c>.vol</c> opens through
-	/// <c>Path_ApplyAltDrive</c>, the preferred prefix, which is the install's folder in every layout here
-	/// (docs/es1/formats/sound-samples.md#the-expansions-voices).
+	/// The expansion's <c>Voice_ArchiveExists</c> (<c>ES1XDBSIM 0004fc7c</c>): whether the language's archive
+	/// (<see cref="ExpansionVoiceArchivePath"/>) opens through <c>Path_ApplyAltDrive</c>, the preferred prefix, which is
+	/// the install's folder in every layout here (docs/es1/formats/sound-samples.md#the-expansions-voices).
 	///
 	/// <para><b>This engine's own:</b> in the minimum and medium layouts, where the disc is the current folder, the archive
 	/// is also looked for in the disc's <c>VOL\</c>, the folder the mount takes it from, since the expansion's installer
-	/// leaves it there (KNOWN_ISSUES_ES1.md). Retail's looks on the hard
-	/// drive alone, so its French and German missions start with RADIO at TEXT ONLY.</para>
+	/// leaves it there (KNOWN_ISSUES_ES1.md). Retail's looks on the hard drive alone, so its French and German missions
+	/// start with RADIO at TEXT ONLY.</para>
 	/// </summary>
 	/// <param name="installRoot">The install's root folder.</param>
 	/// <param name="currentFolder">The disc, when it is the current folder (<see cref="Es1Disc.AsCurrentFolder"/>); null for the install.</param>
 	/// <param name="language">The simulator's language.</param>
+	/// <returns>Whether the archive is there.</returns>
 	public static bool ExpansionVoiceArchiveExists(string installRoot, GameDisc? currentFolder, GameLanguage language) {
 		string path = ExpansionVoiceArchivePath(language);
 		return File.Exists(CaseInsensitivePath.Combine(installRoot, path)) || currentFolder?.FileExists(path) == true;
 	}
 
 	/// <summary>
-	/// <c>vol\</c>, <see cref="Sound.Es1VoiceLines.VoiceFolder"/>'s answer and <c>.vol</c>, so <c>vol\simvoice.vol</c>,
-	/// <c>vol\simvoicf.vol</c> or <c>vol\simvoicg.vol</c>.
+	/// The expansion's voice archive for a language, <c>vol\simvoice.vol</c>, <c>vol\simvoicf.vol</c> or
+	/// <c>vol\simvoicg.vol</c>: the name <c>Voice_ArchiveName</c> (<c>ES1XDBSIM 0005f530</c>) gives
+	/// (<see cref="Es1VoiceLines.VoiceFolder"/>).
 	/// </summary>
 	/// <param name="language">The simulator's language.</param>
+	/// <returns>The path from the install's root.</returns>
 	public static string ExpansionVoiceArchivePath(GameLanguage language) =>
 		@"vol\" + Herculan.Es1.Sound.Es1VoiceLines.VoiceFolder(language) + ".vol";
 
@@ -251,6 +253,7 @@ public sealed class Es1Preferences {
 	/// <param name="currentFolder">The disc, when it is the current folder (<see cref="Es1Disc.AsCurrentFolder"/>); null for the install.</param>
 	/// <param name="build">The build the install runs; the expansion's shell opens <see cref="ExpansionSpeechArchivePath"/>.</param>
 	/// <param name="language">The expansion's <c>Shell_Language</c> (<see cref="Shell.Es1ShellSwitches.Language"/>).</param>
+	/// <returns>Whether the archive is there.</returns>
 	public static bool SpeechArchiveExists(string installRoot, GameDisc? currentFolder, Es1Build build, GameLanguage language) =>
 		Es1Disc.CurrentFolderHas(installRoot, currentFolder, build.IsExpansion ? ExpansionSpeechArchivePath(language) : SpeechArchivePath);
 
@@ -260,6 +263,7 @@ public sealed class Es1Preferences {
 	/// base's is (docs/es1/formats/sound-samples.md#the-expansions-voices).
 	/// </summary>
 	/// <param name="language">The shell's language.</param>
+	/// <returns>The path from the current folder.</returns>
 	public static string ExpansionSpeechArchivePath(GameLanguage language) => language switch {
 		GameLanguage.French => @"vol\fspeech.vol",
 		GameLanguage.German => @"vol\gspeech.vol",
@@ -276,9 +280,8 @@ public sealed class Es1Preferences {
 	public bool InitInProgress { get; private set; }
 
 	/// <summary>
-	/// <c>g_LowMemory</c> (<c>000bda98</c>), which retail sets under <c>-l</c> or when its heap is under 3,950,000 bytes
-	/// (docs/es1/formats/chassis-dat.md#low-memory). This engine takes no <c>-l</c> and its memory is never that short,
-	/// so it is clear.
+	/// <c>g_LowMemory</c> (<c>000bda98</c>, docs/es1/formats/chassis-dat.md#low-memory). Always clear here: this engine
+	/// takes no <c>-l</c> and never runs that short of memory.
 	/// </summary>
 	public bool LowMemory => false;
 
@@ -307,9 +310,8 @@ public sealed class Es1Preferences {
 	public bool ThrottleKeys => _options[ThrottleKeysOption] != 0;
 
 	/// <summary>
-	/// <c>Prefs_SetOption</c> (<c>0004a914</c>)(1, 0, 9), <c>Input_CreateJoystickDevices</c>'s clear of option 9 under
-	/// option 7 = 2, in memory only (docs/es1/simulation/joystick.md#building-the-devices). No handler is registered for
-	/// option 9, so none runs.
+	/// <c>Input_CreateJoystickDevices</c>'s clear of option 9 when option 7 is 2, two joysticks, in memory only
+	/// (docs/es1/simulation/joystick.md#building-the-devices).
 	/// </summary>
 	public void ClearThirdAxis() => SetOption(true, 0, ThirdAxisOption);
 
@@ -320,7 +322,7 @@ public sealed class Es1Preferences {
 
 	/// <summary>
 	/// <c>Prefs_SetOption</c> (<c>0004a914</c>): the old value kept in <c>Prefs_PreviousOptions</c>, the new one stored, and with
-	/// apply the option's handler, when it has one, called with it.
+	/// <paramref name="apply"/> the option's handler, when it has one, called with it.
 	/// </summary>
 	/// <param name="apply">Whether the option's handler is called.</param>
 	/// <param name="value">The new value.</param>
@@ -333,9 +335,10 @@ public sealed class Es1Preferences {
 		}
 	}
 
-	/// <summary><c>Prefs_ToggleOption</c> (<c>0004a94c</c>): the value xor 1, through <see cref="SetOption"/>; returns it.</summary>
+	/// <summary><c>Prefs_ToggleOption</c> (<c>0004a94c</c>): the value xor 1, through <see cref="SetOption"/>.</summary>
 	/// <param name="apply">Whether the option's handler is called.</param>
 	/// <param name="index">The option's index.</param>
+	/// <returns>The new value.</returns>
 	public byte ToggleOption(bool apply, int index) {
 		_previous[index] = _options[index];
 		byte value = (byte)(_options[index] ^ 1);
@@ -345,11 +348,12 @@ public sealed class Es1Preferences {
 
 	/// <summary>
 	/// <c>Prefs_StepOption</c> (<c>0004a988</c>): one more, in a byte, and 0 when that equals the modulus; through
-	/// <see cref="SetOption"/>. Returns it.
+	/// <see cref="SetOption"/>.
 	/// </summary>
 	/// <param name="apply">Whether the option's handler is called.</param>
 	/// <param name="modulus">The modulus the value wraps at.</param>
 	/// <param name="index">The option's index.</param>
+	/// <returns>The new value.</returns>
 	public byte StepOption(bool apply, int modulus, int index) {
 		_previous[index] = _options[index];
 		byte value = (byte)(_options[index] + 1);
@@ -363,11 +367,12 @@ public sealed class Es1Preferences {
 
 	/// <summary>
 	/// <c>Prefs_StepOptionBack</c> (<c>0004a9d0</c>): one less, in a byte, and the modulus less 1 when that gives <c>0xff</c>; through
-	/// <see cref="SetOption"/>. Returns it.
+	/// <see cref="SetOption"/>.
 	/// </summary>
 	/// <param name="apply">Whether the option's handler is called.</param>
 	/// <param name="modulus">The modulus the value wraps at.</param>
 	/// <param name="index">The option's index.</param>
+	/// <returns>The new value.</returns>
 	public byte StepOptionBack(bool apply, int modulus, int index) {
 		_previous[index] = _options[index];
 		byte value = (byte)(_options[index] - 1);
@@ -381,7 +386,7 @@ public sealed class Es1Preferences {
 
 	/// <summary>
 	/// <c>Prefs_CommitOptions</c> (<c>0004a83c</c>): for each option that differs from its
-	/// load-time copy, its handler called with it when apply is set and it has one, then the copy made
+	/// load-time copy, its handler called with it when <paramref name="apply"/> is set and it has one, then the copy made
 	/// current; every option copied to <c>Prefs_PreviousOptions</c> (docs/es1/simulation/preferences.md#the-option-array).
 	/// </summary>
 	/// <param name="apply">Whether the option's handler is called.</param>
@@ -401,11 +406,12 @@ public sealed class Es1Preferences {
 
 	/// <summary>
 	/// <c>Prefs_IncreaseOption</c> (<c>0004aa18</c>): 0 from 255, 255 when the amount would pass it, the value plus the amount otherwise;
-	/// through <see cref="SetOption"/>. Returns it.
+	/// through <see cref="SetOption"/>.
 	/// </summary>
 	/// <param name="apply">Whether the option's handler is called.</param>
 	/// <param name="amount">The amount added.</param>
 	/// <param name="index">The option's index.</param>
+	/// <returns>The new value.</returns>
 	public byte IncreaseOption(bool apply, byte amount, int index) {
 		_previous[index] = _options[index];
 		byte old = _options[index];
@@ -416,11 +422,12 @@ public sealed class Es1Preferences {
 
 	/// <summary>
 	/// <c>Prefs_DecreaseOption</c> (<c>0004aa78</c>): 255 from 0, 0 when the value is below the amount, the value less the amount otherwise;
-	/// through <see cref="SetOption"/>. Returns it.
+	/// through <see cref="SetOption"/>.
 	/// </summary>
 	/// <param name="apply">Whether the option's handler is called.</param>
 	/// <param name="amount">The amount subtracted.</param>
 	/// <param name="index">The option's index.</param>
+	/// <returns>The new value.</returns>
 	public byte DecreaseOption(bool apply, byte amount, int index) {
 		_previous[index] = _options[index];
 		byte old = _options[index];
@@ -434,10 +441,10 @@ public sealed class Es1Preferences {
 	public bool OptionChanged(int index) => _options[index] != _loaded[index];
 
 	/// <summary>
-	/// <c>Prefs_SaveSelectedOptions</c> (<c>0004ab6c</c>): the 17 bytes of
-	/// <see cref="FilePath"/> read, the options the index list names copied over them, or all 17 options
-	/// taken when the file does not open; then the 17 written back when the file opens for writing. Bytes past a short
-	/// file's end read 0, as in <see cref="FromFile"/>. With no <see cref="FilePath"/> nothing is saved.
+	/// <c>Prefs_SaveSelectedOptions</c> (<c>0004ab6c</c>): the 17 bytes of <see cref="FilePath"/> read, the options in
+	/// <paramref name="indices"/> copied over them, or all 17 options taken when the file does not open; then the 17
+	/// written back when the file opens for writing. Bytes past a short file's end read 0, where retail writes back what
+	/// its uninitialised buffer held (KNOWN_ISSUES_ES1.md). With no <see cref="FilePath"/> nothing is saved.
 	/// <para>The expansion's (<c>ES1XDBSIM 0004f92c</c>, docs/es1/simulation/preferences.md#the-expansions-options)
 	/// starts from the options and reads the file over them, so the bytes past a short file's end are the options', and
 	/// writes all <see cref="Count"/>.</para>
@@ -474,9 +481,8 @@ public sealed class Es1Preferences {
 	}
 
 	/// <summary>
-	/// The shell's <c>Prefs_SetOption</c> (<c>ES1GO 00008378</c>) (docs/es1/shell/single-mission.md#the-mission-params-menu): <see cref="SetOption"/>
-	/// without the old value kept in <c>Prefs_PreviousOptions</c>, a copy the shell does not have; the value stored and,
-	/// with apply, the option's handler, when it has one, called with it.
+	/// The shell's <c>Prefs_SetOption</c> (<c>ES1GO 00008378</c>, docs/es1/shell/single-mission.md#the-options):
+	/// <see cref="SetOption"/> without <c>Prefs_PreviousOptions</c>, a copy the shell does not have.
 	/// </summary>
 	/// <param name="apply">Whether the option's handler is called.</param>
 	/// <param name="value">The new value.</param>
@@ -490,10 +496,11 @@ public sealed class Es1Preferences {
 
 	/// <summary>
 	/// The shell's <c>Prefs_ToggleOption</c> (<c>ES1GO 000083ac</c>) (docs/es1/shell/options.md#the-panel--controlspanel_ctor-00006050): <see cref="ToggleOption"/> through
-	/// <see cref="ShellSetOption"/>, with no copy into <c>Prefs_PreviousOptions</c>. Returns the value.
+	/// <see cref="ShellSetOption"/>, with no copy into <c>Prefs_PreviousOptions</c>.
 	/// </summary>
 	/// <param name="apply">Whether the option's handler is called.</param>
 	/// <param name="index">The option's index.</param>
+	/// <returns>The new value.</returns>
 	public byte ShellToggleOption(bool apply, int index) {
 		byte value = (byte)(_options[index] ^ 1);
 		ShellSetOption(apply, value, index);
@@ -501,6 +508,10 @@ public sealed class Es1Preferences {
 	}
 
 	/// <summary>The shell's <c>Prefs_StepOption</c> (<c>ES1GO 000083dd</c>): <see cref="StepOption"/> through <see cref="ShellSetOption"/>.</summary>
+	/// <param name="apply">Whether the option's handler is called.</param>
+	/// <param name="modulus">The modulus the value wraps at.</param>
+	/// <param name="index">The option's index.</param>
+	/// <returns>The new value.</returns>
 	public byte ShellStepOption(bool apply, int modulus, int index) {
 		byte value = (byte)(_options[index] + 1);
 		if (value == modulus) {
@@ -512,6 +523,10 @@ public sealed class Es1Preferences {
 	}
 
 	/// <summary>The shell's <c>Prefs_StepOptionBack</c> (<c>ES1GO 00008418</c>): <see cref="StepOptionBack"/> through <see cref="ShellSetOption"/>.</summary>
+	/// <param name="apply">Whether the option's handler is called.</param>
+	/// <param name="modulus">The modulus the value wraps at.</param>
+	/// <param name="index">The option's index.</param>
+	/// <returns>The new value.</returns>
 	public byte ShellStepOptionBack(bool apply, int modulus, int index) {
 		byte value = (byte)(_options[index] - 1);
 		if (value == 0xff) {
@@ -523,10 +538,9 @@ public sealed class Es1Preferences {
 	}
 
 	/// <summary>
-	/// The shell's <c>Prefs_CommitAll</c> (<c>ES1GO 000082b0</c>) (docs/es1/shell/single-mission.md#the-mission-params-menu): <see cref="CommitOptions"/> without the copy of every
-	/// option into <c>Prefs_PreviousOptions</c>. For each option that differs from its committed copy
-	/// <c>Prefs_Committed</c> (<c>000aa260</c>), held as <see cref="Loaded"/>, its handler called with it when
-	/// apply is set and it has one, then the copy made current.
+	/// The shell's <c>Prefs_CommitAll</c> (<c>ES1GO 000082b0</c>, docs/es1/shell/single-mission.md#the-options):
+	/// <see cref="CommitOptions"/> without the copy of every option into <c>Prefs_PreviousOptions</c>. <see cref="Loaded"/>
+	/// is the shell's committed copy, <c>Prefs_Committed</c> (<c>000aa260</c>).
 	/// </summary>
 	/// <param name="apply">Whether the option's handler is called.</param>
 	public void ShellCommitAll(bool apply) {
@@ -542,9 +556,9 @@ public sealed class Es1Preferences {
 	}
 
 	/// <summary>
-	/// The shell's <c>Prefs_RevertAll</c> (<c>ES1GO 00008316</c>) (docs/es1/shell/single-mission.md#the-mission-params-menu), the same statements as the simulator's <c>0004a8a8</c>,
-	/// which this type has no other use for: each option that differs from its committed copy (<see cref="Loaded"/>) set
-	/// back to it, and its handler called with it when apply is set and it has one.
+	/// The shell's <c>Prefs_RevertAll</c> (<c>ES1GO 00008316</c>, docs/es1/shell/single-mission.md#the-options): each
+	/// option that differs from its committed copy (<see cref="Loaded"/>) set back to it, and its handler called with it
+	/// when <paramref name="apply"/> is set and it has one.
 	/// </summary>
 	/// <param name="apply">Whether the option's handler is called.</param>
 	public void ShellRevertAll(bool apply) {
@@ -559,7 +573,7 @@ public sealed class Es1Preferences {
 	}
 
 	/// <summary>
-	/// The shell's <c>Prefs_Save</c> (<c>ES1GO 00008267</c>) (docs/es1/shell/single-mission.md#the-mission-params-menu):
+	/// The shell's <c>Prefs_Save</c> (<c>ES1GO 00008267</c>, docs/es1/shell/single-mission.md#the-options):
 	/// the 17 options written to <see cref="FilePath"/> when it opens for writing, and the expansion's 18 in its
 	/// <c>Prefs_Save</c> (<c>ES1XGO 00009af4</c>), which cuts a simulator's 22-byte file to 18
 	/// (docs/es1/shell/single-mission.md#the-expansions-options). Unlike <see cref="SaveSelectedOptions"/> it does not read
@@ -578,9 +592,9 @@ public sealed class Es1Preferences {
 	}
 
 	/// <summary>
-	/// The simulator's sound file, which the handlers of options 0 and 1 switch (docs/es1/simulation/sound-catalog.md#turning-songs-and-sounds-off)
-	/// and option 2's sets the speech flag of; none for options with no sound, as the shell's and a test's, whose
-	/// handlers then switch nothing.
+	/// The simulator's sound, which the handlers of options 0 and 1 switch on and off
+	/// (docs/es1/simulation/sound-catalog.md#turning-songs-and-sounds-off) and option 2's sets the speech flag in. It is
+	/// null for the shell's options and a test's, whose handlers then switch nothing.
 	/// </summary>
 	public Es1Sound? Sound { get; }
 
@@ -588,6 +602,7 @@ public sealed class Es1Preferences {
 	/// <c>Prefs_ApplyMusicOption</c> (<c>0004ad0c</c>), option 0's handler: <see cref="Es1Sound.SetMusicEnabled"/>(value),
 	/// then <see cref="MusicTick"/> when the value is not 0 and <see cref="InitInProgress"/> is clear.
 	/// </summary>
+	/// <param name="value">Option 0's value.</param>
 	private void ApplyMusicOption(byte value) {
 		Sound?.SetMusicEnabled(value);
 		if (value != 0 && !InitInProgress) {
@@ -596,21 +611,21 @@ public sealed class Es1Preferences {
 	}
 
 	/// <summary>
-	/// <c>Music_Tick</c> (<c>000585dc</c>, <see cref="Sim.Es1Music.Tick"/>) on the running mission, which the simulation
-	/// runner sets while it runs; none before, as for the shell's options and a test's.
+	/// <c>Music_Tick</c> (<c>000585dc</c>, <see cref="Sim.Es1Music.Tick"/>) on the running mission. The simulation runner
+	/// sets it while it runs; it is null otherwise, as for the shell's options and a test's.
 	/// </summary>
 	public Action? MusicTick { get; set; }
 
 	/// <summary>
 	/// <c>Prefs_ApplySoundsOption</c> (<c>0004acfc</c>), option 1's handler: <see cref="Es1Sound.SetEffectsEnabled"/>(value).
 	/// </summary>
+	/// <param name="value">Option 1's value.</param>
 	private void ApplySoundsOption(byte value) => Sound?.SetEffectsEnabled(value);
 
 	/// <summary>
-	/// <c>MessagePort_ShowEnabled</c> (<c>000930d2</c>), the message boxes' file's byte, 1 in the image: while it is
-	/// clear a port's tick counts a due and ready message as shown without showing it
-	/// (docs/es1/simulation/cockpit-messages.md#the-lifecycle). Kept with the options because option 2's handler writes it
-	/// from the options' load on, before any port is built.
+	/// <c>MessagePort_ShowEnabled</c> (<c>000930d2</c>), 1 in the image: while it is clear the message boxes count a
+	/// message as shown without showing it (docs/es1/simulation/cockpit-messages.md#the-lifecycle). It is kept here
+	/// because option 2's handler writes it during the options' load, before any message box is built.
 	/// </summary>
 	public bool MessagePortShowEnabled { get; set; } = true;
 
@@ -619,6 +634,7 @@ public sealed class Es1Preferences {
 	/// (value ≠ 0) and <see cref="MessagePortShowEnabled"/> = (value ≠ 1)
 	/// (docs/es1/simulation/preferences.md#the-option-array). With no <see cref="Sound"/> the first is not kept.
 	/// </summary>
+	/// <param name="value">Option 2's value.</param>
 	private void ApplyRadioOption(byte value) {
 		if (Sound != null) {
 			Sound.SpeechEnabled = value != 0;
@@ -630,10 +646,11 @@ public sealed class Es1Preferences {
 	/// <summary>
 	/// <c>Prefs_LimitDetailInLowMemory</c> (<c>0004adb0</c>), option 6's handler, which reads the option's byte and not
 	/// its argument (docs/es1/simulation/object-classes.md#the-detail-setting--shapedetail_applydetailsetting-00057c08):
-	/// with <see cref="LowMemory"/> set and the option above 160, during <see cref="Load"/> it sets the option to 160
-	/// (<c>Prefs_SetOption</c>(1, 160, 6)), and otherwise it raises the status panel's status <c>0x11</c>. With
-	/// <see cref="LowMemory"/> always clear here, it does nothing.
+	/// with <see cref="LowMemory"/> set and the option above <see cref="LowMemoryDetailLimit"/>, it sets the limit during
+	/// <see cref="Load"/>. Outside the load retail puts the old value back and raises the status panel's status
+	/// <c>0x11</c>, which this engine leaves out, as <see cref="LowMemory"/> is always clear here.
 	/// </summary>
+	/// <param name="value">Option 6's value, which is not read.</param>
 	private void LimitDetailInLowMemory(byte value) {
 		_ = value;
 		if (!LowMemory || _options[DetailOption] <= LowMemoryDetailLimit) {
@@ -642,12 +659,6 @@ public sealed class Es1Preferences {
 
 		if (InitInProgress) {
 			SetOption(true, LowMemoryDetailLimit, DetailOption);
-			return;
 		}
-
-		// Outside the load, Prefs_UndoSetOption (0004a900)(6), which puts option 6 back to its value before
-		// its last write and runs no handler, then StatusAlertPanel_Ctor(0, 0, 1, 0x11) run through its slot +0xc and
-		// destroyed with GeneralAlert_Dtor(panel, 3); never reached while LowMemory is clear, and no plan step ports the
-		// low-memory mode.
 	}
 }

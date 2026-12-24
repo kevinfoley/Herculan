@@ -532,23 +532,24 @@ public sealed class Es1SoundManager {
 	/// for −1. A failed open leaves the slot it took holding the device, as retail's, whose
 	/// <c>HmiMidi_UninitSystem</c> (<c>00071064</c>) clears no slot.</para>
 	///
-	/// <para>The MIDI device opened is <c>0xa002</c>, the FM driver, whatever <see cref="Es1SoundDevices.MidiDevice"/> names:
-	/// retail opens that device and routes the songs' tracks for it (decision 25 of docs/herculan/plan-es1-first-mission.md).
-	/// So the expansion's shell's twin (<c>ES1XGO 0003dd6c</c>, docs/es1/shell/sound.md#the-expansions-manager), which
-	/// loads neither bank into device <c>0xa008</c>, is this method: its folder argument is the <c>sos\</c> used here.
-	/// The port block's dwords <c>+4</c> and <c>+8</c>, the manager's <c>+0xd0</c> and <c>+0xd4</c>, are 0 here; the FM
-	/// image does not read them (docs/es1/sound/fm-driver.md#the-images-interface), and device <c>0xa005</c>'s open reads
-	/// none of the port block.</para>
+	/// <para>The MIDI device opened is <c>0xa002</c>, the FM driver, whatever <see cref="Es1SoundDevices.MidiDevice"/>
+	/// asks for: retail opens that device and routes the songs' tracks for it. So the expansion's shell's twin
+	/// (<c>ES1XGO 0003dd6c</c>, docs/es1/shell/sound.md#the-expansions-manager), which loads neither bank into device
+	/// <c>0xa008</c>, is this method: its folder argument is the <c>sos\</c> used here. The port block's dwords
+	/// <c>+4</c> and <c>+8</c>, the manager's <c>+0xd0</c> and <c>+0xd4</c>, are 0 here; the FM image does not read
+	/// them (docs/es1/sound/fm-driver.md#the-images-interface), and device <c>0xa005</c>'s open reads none of the port
+	/// block.</para>
 	///
 	/// <para>The FM chip's output (<see cref="Es1MidiSystem.OpenOutput"/>) opens on <see cref="Driver"/>'s mixer once the
 	/// MIDI device opens and closes wherever the device closes. Retail's chip makes its own sound.</para>
 	///
-	/// <para>PLACEHOLDER: the HMI calls of the sound plan's module E (docs/herculan/plan-es1-sound.md#module-e-the-digital-driver):
-	/// <c>HmiTimer_Init</c>(0, 1), whose dispatcher <see cref="Es1MidiSystem.Tick"/> stands in for; <c>HmiDigi_InitSystem</c>,
-	/// called before the MIDI half and again before device <c>0xa005</c>'s open; the hardware and init blocks filled from
-	/// <see cref="Devices"/>; and <c>HmiMidi_SetChannelStealing</c>(0). The stand-in <see cref="Driver"/> plays without them.
-	/// Each failure formats its message into a stack buffer and answers false; their <c>HmiDigi_UninitSystem</c>,
-	/// <c>HmiMidi_UninitSystem</c> and <c>HmiTimer_Uninit</c>(0) are not ported. The FM driver answers 0 to both banks.</para>
+	/// <para>PLACEHOLDER: the HMI digital driver's calls (<see cref="Es1DigitalDriver"/>): <c>HmiTimer_Init</c>(0, 1),
+	/// whose dispatcher <see cref="Es1MidiSystem.Tick"/> stands in for; <c>HmiDigi_InitSystem</c>, called before the
+	/// MIDI half and again before device <c>0xa005</c>'s open; the hardware and init blocks filled from
+	/// <see cref="Devices"/>; and <c>HmiMidi_SetChannelStealing</c>(0). The stand-in <see cref="Driver"/> plays without
+	/// them. Each failure formats its message into a stack buffer and answers false; their <c>HmiDigi_UninitSystem</c>,
+	/// <c>HmiMidi_UninitSystem</c> and <c>HmiTimer_Uninit</c>(0) are not ported. The FM driver answers 0 to both
+	/// banks.</para>
 	/// </summary>
 	public bool LoadDrivers() {
 		DriversLoaded = false;
@@ -603,7 +604,7 @@ public sealed class Es1SoundManager {
 		Midi.CloseOutput();
 	}
 
-	/// <summary><see cref="DrumHandle"/> closed with its image freed, when it names a slot.</summary>
+	/// <summary><see cref="DrumHandle"/> closed with its image freed, when it is a slot's.</summary>
 	private void CloseDrums() {
 		if (DrumHandle >= 0) {
 			Midi.Drivers.Close(DrumHandle, true);
@@ -642,9 +643,9 @@ public sealed class Es1SoundManager {
 	/// <see cref="TimerSlot"/> taken off <see cref="Timer"/> (<c>Timer_RemoveCallback</c>), whatever it holds, since
 	/// retail's test of the word against −1 always passes; then <see cref="DriversLoaded"/> cleared. The drums' reset stops
 	/// their voices, with each channel's controller <c>0x7b</c>. PLACEHOLDER: the HMI calls after the timer's,
-	/// <c>HmiMidi_UninitSystem</c> (<c>00071064</c>), <c>HmiDigi_UninitDriver</c> (<c>000705c5</c>)(<see cref="DigitalHandle"/>,
-	/// 1, 1) and <c>HmiDigi_UninitSystem</c> (<c>0006fe28</c>), are the sound plan's module E; the stand-in <see cref="Driver"/>
-	/// stays open.
+	/// <c>HmiMidi_UninitSystem</c> (<c>00071064</c>), <c>HmiDigi_UninitDriver</c>
+	/// (<c>000705c5</c>)(<see cref="DigitalHandle"/>, 1, 1) and <c>HmiDigi_UninitSystem</c> (<c>0006fe28</c>), are the
+	/// HMI digital driver's, which is not ported; the stand-in <see cref="Driver"/> stays open.
 	/// </summary>
 	public void UnloadDrivers() {
 		if (!DriversLoaded) {

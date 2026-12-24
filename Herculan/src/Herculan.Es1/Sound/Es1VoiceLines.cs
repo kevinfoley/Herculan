@@ -64,7 +64,8 @@ public sealed class Es1VoiceLines {
 	/// </summary>
 	/// <param name="lowMemory">Whether the low-memory mode is on.</param>
 	/// <param name="sound">The sound file whose manager and speech flag the lines read.</param>
-	/// <param name="language">The simulator's language, whose voices <see cref="LoadLine"/> names.</param>
+	/// <param name="language">The simulator's language, whose voices <see cref="LoadLine"/> builds the file name
+	/// for.</param>
 	public void InitSlots(bool lowMemory, Es1Sound sound, GameLanguage language = GameLanguage.English) {
 		_sound = sound;
 		_voiceFolder = VoiceFolder(language);

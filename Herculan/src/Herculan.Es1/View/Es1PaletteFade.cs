@@ -13,8 +13,8 @@ namespace Herculan.Es1.View;
 /// </summary>
 public sealed class Es1PaletteFade {
 	/// <summary>
-	/// <c>PaletteFade_FirstEntry</c> (<c>000bc60c</c>), the entry the fade writes from: 0, the address grep of the
-	/// disassembly finding no store to it (docs/es1/rendering/palette.md#open).
+	/// <c>PaletteFade_FirstEntry</c> (<c>000bc60c</c>), the entry the fade writes from: 0, with no store to it found
+	/// (docs/es1/rendering/palette.md#open).
 	/// </summary>
 	public const int FirstEntry = 0;
 

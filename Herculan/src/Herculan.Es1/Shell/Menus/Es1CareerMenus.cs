@@ -36,13 +36,13 @@ public sealed class Es1CareerMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// <c>Menu_Open</c>'s case for 1200 (<c>0003996c</c>) (docs/es1/shell/career.md#the-career-menu): with the careers log's
-	/// count 0, PROCEED takes line <c>0xbe</c> and NEW line <c>0xbd</c> through their slot <c>+0x3c</c>
-	/// (<see cref="Es1DUIControl.SetTextFromTable"/>), and PROCEED, SAVE/RESTORE, STATS and DELETE are made inactive;
-	/// otherwise PROCEED takes line <c>0xbf</c> and NEW line <c>0xbc</c>. Each control is found with
-	/// <c>DUIWindow_FindControlById</c>; with no log, as after a file that did not read, the count is 0. The line numbers
-	/// are the base game's; the build's are <see cref="Es1ShellLines.ProceedLine"/> and the three after it.
+	/// <c>Menu_Open</c>'s case for 1200 (<c>0003996c</c>) (docs/es1/shell/career.md#the-career-menu). With no log, as after a
+	/// file that did not read, the count is 0. The line numbers are the build's (<see cref="Es1ShellLines.ProceedLine"/> and
+	/// the three after it).
 	/// </summary>
+	/// <param name="window">The career window.</param>
+	/// <param name="data">The shell data.</param>
+	/// <param name="makeInactive">Makes the control at an index inactive, as <c>Menu_Open</c> does it.</param>
 	public static void SetButtons(Es1DUIWindow window, Es1ShellData data, Action<Es1DUIWindow, short> makeInactive) {
 		bool none = (data.CareerLog?.Entries.Length ?? 0) == 0;
 		var lines = data.Lines;
@@ -59,6 +59,9 @@ public sealed class Es1CareerMenu : Es1Menu {
 	/// A control's slot <c>+0x3c</c> with a line of <c>eng\watext.bin</c>. Retail indexes the controls with the −1 of an id
 	/// it does not find; here such an id is passed over, an engine guard.
 	/// </summary>
+	/// <param name="window">The window.</param>
+	/// <param name="id">The control's id.</param>
+	/// <param name="line">The line of <c>eng\watext.bin</c>.</param>
 	internal static void SetText(Es1DUIWindow window, short id, short line) {
 		short index = window.FindControlById(id);
 		if (index >= 0) {
@@ -67,12 +70,10 @@ public sealed class Es1CareerMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// Slot <c>+8</c>, <c>CareerMenu_OnMessage</c> (<c>0002aa0e</c>) (docs/es1/shell/career.md#the-buttons): by the message's
-	/// target, the case of the table at <c>000809ec</c> (cases at <c>00080a08</c>); then, for every message,
-	/// <see cref="Es1ShellData.SelectedEntry"/> set to the list's selected line (its slot <c>+0x2c</c>). OPTIONS and MAIN
-	/// MENU only change the screen. The list is found with <c>DUIWindow_FindEnabledControlById</c>
-	/// (<see cref="Es1Menu.FindList"/>); with none, the steps that read it are passed over, an engine guard.
+	/// Slot <c>+8</c>, <c>CareerMenu_OnMessage</c> (<c>0002aa0e</c>) (docs/es1/shell/career.md#the-buttons). With no list
+	/// (<see cref="Es1Menu.FindList"/>), the steps that read it are passed over, an engine guard.
 	/// </summary>
+	/// <param name="message">The menu message.</param>
 	public override void OnMessage(ref Es1MenuMessage message) {
 		var data = Context.Data;
 		short current = data.CareerLog?.Current ?? -1;
@@ -122,15 +123,8 @@ public sealed class Es1CareerMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// PROCEED (<c>0002aa54</c>) (docs/es1/shell/career.md#proceed): when the list's line differs from the log's
-	/// current entry as the handler began, or no career is loaded, the line made the current entry and loaded
-	/// (<see cref="LoadSelected"/>); then <see cref="Es1CareerRoster.PeekNextCampaign"/>'s low byte <c>0xff</c> or
-	/// <c>0x63</c>, the career lost or won, ends the case with the target 1260 and
-	/// <see cref="Es1ShellScreens.ReturnScreen"/> 1000; otherwise the target is the record's word <c>+4</c>, the
-	/// career's mission is loaded unless that is 1710 or the player's pilot is lost, and <see cref="MarkLoaded"/>.
-	/// Then, with the player's pilot lost, the target 1250 and the return screen 1200; otherwise the target the
-	/// record's <c>+4</c>, 5555 for 1710 when the record's word <c>+0xa8</c> is not −1, and <c>anm\esiege3.anm</c> to
-	/// play after the next screen.
+	/// PROCEED (<c>0002aa54</c>) (docs/es1/shell/career.md#proceed): the selected career loaded unless it is loaded already,
+	/// then RESUME's step 2 (docs/es1/shell/main-menu.md#resume).
 	/// </summary>
 	/// <param name="message">The menu message, whose target the case sets.</param>
 	/// <param name="current">The log's current entry as the handler began.</param>
@@ -174,6 +168,7 @@ public sealed class Es1CareerMenu : Es1Menu {
 	}
 
 	/// <summary>The careers log's current entry set to the list's line, and <c>Career_LoadCurrent</c> (<see cref="Es1CareerRoster.LoadCurrent"/>).</summary>
+	/// <param name="list">The careers' list.</param>
 	private void LoadSelected(Es1MTStrListBox list) {
 		if (Context.Data.CareerLog is { } log) {
 			log.Current = list.GetValue();
@@ -236,21 +231,12 @@ public sealed class Es1NewCareerAlert : Es1Menu {
 	}
 
 	/// <summary>
-	/// Slot <c>+8</c>, <c>NewCareerAlert_OnMessage</c> (<c>0002aeec</c>): for ACCEPT, the text of the name box, control
-	/// 103 found with <c>DUIWindow_FindEnabledControlById</c>, through its slot <c>+0x30</c>
-	/// (<see cref="Es1MTEditBox.GetText"/>); <c>Career_New</c>(roster, 0, the text) (<see cref="Es1CareerRoster.New"/>);
-	/// the career's first mission loaded (<see cref="Es1CareerRoster.StartMission"/>) and prepared
-	/// (<see cref="Es1ShellMission.Prepare"/>); the target 1490; <c>anm\esiege3.anm</c> to play after the next screen; and the
-	/// message box's kind 2. CANCEL (99) passes to <see cref="Es1ShellScreens.HandleMessage"/>'s <i>back</i>. Retail reads
-	/// the slot of whatever the index −1 gives when no box is found; here the name is then empty, an engine guard.
-	/// <para>The expansion's (<c>ES1XGO 00029d60</c>) sets no kind there, leaving it to screen 1490's case
-	/// (<c>00039544</c>), which sets kind 2 in both builds, and then plays battle set 1's opening
-	/// (<see cref="OnMessageWaiting"/>). Its second case, DIFFICULTY (1113), sets the roster's
-	/// <see cref="Es1CareerRoster.Byte0"/> to the byte + 1 mod 4 and selects list 1118's line
-	/// <see cref="Es1MissionLoad.CareerDifficultyLines"/>[the byte] through its slot <c>+0x24</c>
-	/// (<see cref="Es1MTStrListBox.SelectLine"/>); with no list, where retail indexes with −1, only the byte changes, an
-	/// engine guard.</para>
+	/// Slot <c>+8</c>, <c>NewCareerAlert_OnMessage</c> (<c>0002aeec</c>) (docs/es1/shell/career.md#starting-a-career), and the
+	/// expansion's (<c>ES1XGO 00029d60</c>, docs/es1/shell/career.md#the-expansions-registration). CANCEL passes to
+	/// <see cref="Es1ShellScreens.HandleMessage"/>'s <i>back</i>. Engine guards, where retail indexes with −1: with no name
+	/// box the name is empty, and with no difficulty list only the byte changes.
 	/// </summary>
+	/// <param name="message">The menu message.</param>
 	public override void OnMessage(ref Es1MenuMessage message) {
 		if (message.Target == Accept) {
 			AcceptCareer(ref message);
@@ -271,6 +257,7 @@ public sealed class Es1NewCareerAlert : Es1Menu {
 	/// <see cref="OnMessage"/>, then for ACCEPT in the expansion battle set 1's opening
 	/// (<see cref="Es1ShellScreens.PlayBattleSetOpening"/>), which waits.
 	/// </summary>
+	/// <param name="message">The menu message.</param>
 	public override IEnumerable<Es1ShellWait> OnMessageWaiting(StrongBox<Es1MenuMessage> message) {
 		if (message.Value.Target != Accept) {
 			var other = message.Value;
@@ -287,6 +274,7 @@ public sealed class Es1NewCareerAlert : Es1Menu {
 	}
 
 	/// <summary>ACCEPT's case, which <see cref="OnMessage"/> describes, up to the expansion's opening.</summary>
+	/// <param name="message">The menu message.</param>
 	private void AcceptCareer(ref Es1MenuMessage message) {
 		string name = Window is { } window && window.FindEnabledControlById(NameBox) is var index and >= 0
 			&& window.Controls[index] is Es1MTEditBox box
@@ -328,6 +316,7 @@ public sealed class Es1DeleteAlert : Es1Menu {
 	/// log's current entry after its load, <c>Career_Loaded</c> cleared and the target the career menu. CANCEL (99) passes
 	/// to <see cref="Es1ShellScreens.HandleMessage"/>'s <i>back</i>. With no log the current entry reads −1, an engine guard.
 	/// </summary>
+	/// <param name="message">The menu message.</param>
 	public override void OnMessage(ref Es1MenuMessage message) {
 		if (message.Target != DeleteButton) {
 			return;
@@ -366,6 +355,7 @@ public sealed class Es1KIAWarningAlert : Es1Menu {
 	/// Slot <c>+8</c>, <c>KIAWarningAlert_OnMessage</c> (<c>0002b34c</c>): DONE's 99 turned into
 	/// <see cref="Es1ShellScreens.ReturnScreen"/>, so DONE goes to the screen the warning's opener set.
 	/// </summary>
+	/// <param name="message">The menu message.</param>
 	public override void OnMessage(ref Es1MenuMessage message) {
 		if (message.Target == Done) {
 			message = message with { Target = Context.Screens.ReturnScreen };
@@ -393,11 +383,12 @@ public sealed class Es1TechReleaseAlert : Es1Menu {
 	}
 
 	/// <summary>
-	/// Slot <c>+8</c>, <c>TechReleaseAlert_OnMessage</c> (<c>0002a6a9</c>): for PROCEED, the target the service bay, 1710;
-	/// the words <c>+0xa8</c> and <c>+0xaa</c> of the roster's record its word <c>+7</c> names set to −1, read from the
-	/// roster, not through <c>CareerRecord_Current</c>; and <c>CareerRecord_SaveCurrent</c>
+	/// Slot <c>+8</c>, <c>TechReleaseAlert_OnMessage</c> (<c>0002a6a9</c>): for PROCEED, the target the service bay,
+	/// 1710; the words <c>+0xa8</c> and <c>+0xaa</c> of the roster's record its word <c>+7</c> selects set to −1, read
+	/// from the roster, not through <c>CareerRecord_Current</c>; and <c>CareerRecord_SaveCurrent</c>
 	/// (<see cref="Es1ShellMission.SaveCurrentRecord"/>).
 	/// </summary>
+	/// <param name="message">The menu message.</param>
 	public override void OnMessage(ref Es1MenuMessage message) {
 		if (message.Target != Proceed) {
 			return;

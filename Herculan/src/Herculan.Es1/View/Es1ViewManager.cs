@@ -23,8 +23,8 @@ public readonly record struct Es1Retrace {
 }
 
 /// <summary>
-/// <b>This engine's own</b> (plan decision 30): a 2D draw over the frame's 3D pass that the canvas's side panels take
-/// too (<see cref="Es1ViewManager.CanvasOverlay"/>).
+/// <b>This engine's own</b>: a 2D draw over the frame's 3D pass that the canvas's side panels take too
+/// (<see cref="Es1ViewManager.CanvasOverlay"/>).
 /// </summary>
 internal interface IEs1CanvasOverlay {
 	/// <summary>The window a panel's world is drawn in, given the window it would be drawn in without the draw.</summary>
@@ -178,8 +178,8 @@ public sealed class Es1ViewManager {
 	public int InstalledView { get; private set; }
 
 	/// <summary>
-	/// <b>This engine's own:</b> the canvas beside the screen (plan decision 30, <see cref="Es1Canvas"/>), which the frame
-	/// fills under the widescreen aspect ratio; none with no host to show it.
+	/// <b>This engine's own:</b> the canvas beside the screen (<see cref="Es1Canvas"/>), which the frame fills under
+	/// the widescreen aspect ratio; none with no host to show it.
 	/// </summary>
 	public Es1Canvas? Canvas { get; set; }
 
@@ -263,11 +263,11 @@ public sealed class Es1ViewManager {
 	/// into the canvas (<see cref="Es1Canvas.DrawSidePanels"/>). This needs the widescreen aspect ratio, a
 	/// canvas, and a window that shows the canvas (<see cref="CanvasShown"/>).
 	///
-	/// <para>In a glance it then repaints view 0's instruments over view 0's page (<see cref="Es1Cockpit.RepaintForward"/>),
-	/// as plan decision 30 keeps view 0 live. For the repaint, view 0's state is put in place: <see cref="Display"/> is the
-	/// canvas's memory on view 0's page, and <see cref="Window"/>, <see cref="Clip"/> and <see cref="Projection"/> are view
-	/// 0's. The cockpit's canvas origin is view 0's: the glance's move and the shake's total are taken back out. Everything
-	/// is put back after.</para>
+	/// <para>In a glance it then repaints view 0's instruments over view 0's page
+	/// (<see cref="Es1Cockpit.RepaintForward"/>), so that view 0 stays live. For the repaint, view 0's state is put in
+	/// place: <see cref="Display"/> is the canvas's memory on view 0's page, and <see cref="Window"/>,
+	/// <see cref="Clip"/> and <see cref="Projection"/> are view 0's. The cockpit's canvas origin is view 0's: the
+	/// glance's move and the shake's total are taken back out. Everything is put back after.</para>
 	/// </summary>
 	/// <param name="beginWorldPass">Readies the host's camera from <see cref="Window"/> for a pass.</param>
 	/// <param name="worldLag">
@@ -787,11 +787,11 @@ public sealed class Es1ViewManager {
 	/// plus the current view's, toward the side it came from. Then the far half's page is shown, the near one drawn on,
 	/// the pair swapped, the slid page put back on its own origin and the far half copied onto it.
 	///
-	/// <para><b>This engine's own</b> (plan decision 30, KNOWN_ISSUES_ES1.md): a step that leaves the screen's canvas column
+	/// <para><b>This engine's own</b> (KNOWN_ISSUES_ES1.md): a step that leaves the screen's canvas column
 	/// (<see cref="ScreenCanvasPoint"/>) further than <see cref="GlanceReach"/> from view 0's does not wait for its
-	/// retrace, so a window that already shows part of the side panel slides only until the panel's outer edge meets the
-	/// window's edge, as ES2's port does, and the steps beyond happen at once. The retrace wait after the slide, the far
-	/// half's show, is kept.</para>
+	/// retrace, so a window that already shows part of the side panel slides only until the panel's outer edge meets
+	/// the window's edge, as ES2's port does, and the steps beyond happen at once. The retrace wait after the slide,
+	/// the far half's show, is kept.</para>
 	/// </summary>
 	private IEnumerable<Es1Retrace> Glance(int command, (int X, int Y) page, bool lifted) {
 		var display = Display;

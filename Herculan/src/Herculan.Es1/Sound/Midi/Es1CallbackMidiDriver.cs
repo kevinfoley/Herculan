@@ -6,8 +6,8 @@ public delegate int Es1MidiCallback(ReadOnlySpan<byte> midiEvent, int slot);
 /// <summary>
 /// MIDI device <c>0xa003</c>, which the HMI library holds in the program (docs/es1/sound/drum-device.md#the-callback-device):
 /// each event of its tracks handed to the function its opener chooses. Its one global serves every slot it opens in.
-/// The sound manager opens it only for a <c>[Music]</c> device that names it, which <c>SOUNDSET.INI</c> does not list and
-/// which decision 25 of docs/herculan/plan-es1-first-mission.md opens as the FM driver.
+/// The sound manager opens it only for a <c>[Music]</c> device that asks for it, which <c>SOUNDSET.INI</c> does not
+/// list and which this engine opens as the FM driver.
 /// </summary>
 public sealed class Es1CallbackMidiDriver : IEs1MidiDriver {
 	/// <summary><c>HmiCallbackMidi_Callback</c> (<c>000a2594</c>): the function each event goes to, none in the image.</summary>

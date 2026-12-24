@@ -33,7 +33,8 @@ public sealed class Es1ImpactPalette {
 
 	/// <summary>
 	/// <c>World_LoadTheater</c>'s store of <c>Palette_LoadDpl</c>'s palette into <c>ImpactPaletteObject</c>
-	/// (docs/es1/formats/wld-world.md#the-load); null, for a world file that names none or one the install lacks, loads none.
+	/// (docs/es1/formats/wld-world.md#the-load); null, for a world file that lists none or one the install lacks, loads
+	/// none.
 	/// </summary>
 	public void Load(DynamixPalette? palette) {
 		_impact = palette != null ? new PaletteObject(palette) : null;

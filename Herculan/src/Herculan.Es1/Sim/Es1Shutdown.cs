@@ -16,19 +16,11 @@ public static class Es1Shutdown {
 	public const int AssertExitStatus = 1;
 
 	/// <summary>
-	/// <c>Sim_Shutdown</c> , in its order: <c>CockpitMouseLive</c> = 0; the tape and the
-	/// <c>.dmp</c> file closed, neither of which this engine holds open; <c>GndTex_Free</c>, which frees the ground
-	/// texture's memory, held here in a GL texture the window's close disposes; <see cref="Es1MissionResults.Write"/> on
-	/// <c>LocalPlayerMech</c>; <see cref="ExitCode"/> written to <c>data\exit.cfg</c> as an <c>int16</c>;
-	/// <c>Sound_Shutdown</c> (<see cref="Sound.Es1Sound.Shutdown"/>); and <c>Sim_ShutdownNoOp1</c> and <c>Sim_ShutdownNoOp2</c>, which do nothing. Returns the
-	/// exit code.
-	///
-	/// <para>A file that does not open asserts at severity 5 in retail (<c>world.cpp</c> lines <c>0x58</c> and
-	/// <c>0x6d</c>, <c>init.cpp</c> line <c>0x1a4</c>): the assert's hook, <c>Sim_AssertCleanupHook</c> (<c>0005a7b8</c>),
-	/// writes an <c>int16</c> 0 to <c>data\exit.cfg</c>, and the program ends with <see cref="AssertExitStatus"/>. Here the
-	/// assert is reported on the console, the hook's write is made, nothing after the failed write runs, and
-	/// <see cref="AssertExitStatus"/> is returned. A second failure in the hook's own write, where retail asserts again
-	/// from inside the hook, is reported and goes no further, an engine guard.</para>
+	/// <c>Sim_Shutdown</c>: the results and the exit code written and the sound shut down; returns the exit code.
+	/// <para>A file that does not open is a fatal assert in retail (docs/es1/simulation/asserts.md#a-fatal-assert-in-a-mission).
+	/// Here the assert is reported on the console, the cleanup hook's write is made, nothing after the failed write runs, and
+	/// <see cref="AssertExitStatus"/> is returned. A second failure in the hook's own write, where retail asserts again from
+	/// inside the hook, is reported and goes no further, an engine guard.</para>
 	/// </summary>
 	/// <param name="simulation">The simulation.</param>
 	/// <param name="installRoot">The install's root folder.</param>
@@ -59,9 +51,7 @@ public static class Es1Shutdown {
 	}
 
 	/// <summary>
-	/// The exit code: <see cref="DemoExitCode"/> in demo mode, <see cref="QuitExitCode"/> with <c>Sim_QuitFlag</c>,
-	/// <see cref="DestroyedExitCode"/> when the player is destroyed (<c>+0x93</c>) and <c>MissionModeFlag</c>
-	/// (<c>000bc4a0</c>) is not 0, and <see cref="DebriefExitCode"/> otherwise.
+	/// The exit code <c>Sim_Shutdown</c> writes (docs/es1/simulation/main-loop.md#the-end--sim_shutdown-0005b568).
 	/// </summary>
 	/// <param name="demoMode">The demo mode flag.</param>
 	/// <param name="quitFlag"><c>Sim_QuitFlag</c>.</param>

@@ -5,7 +5,7 @@ using Herculan.Es2.World;
 namespace Herculan.Es2.Sim;
 
 /// <summary>
-/// The squadmate slice: the standing order a machine in the player's own group carries, and the
+/// Squadmates: the standing order a machine in the player's own group carries, and the
 /// handler that installs one. Derivation is docs/retail/simulation/ai-squadmates.md.
 ///
 /// <para>A standing squad order sits <i>above</i> the mission group's order array — see
@@ -76,6 +76,7 @@ public partial class MechObject {
 	/// when either this is the first recipient or it is the first one to accept — which is what
 	/// keeps a three-machine broadcast from producing three answers.</para>
 	/// </summary>
+	/// <param name="world">The running simulation.</param>
 	/// <param name="message">The order, with its issuer already stamped by the dispatcher.</param>
 	/// <param name="reply">What the recipients before this one answered.</param>
 	/// <returns>Whether this machine took the order.</returns>

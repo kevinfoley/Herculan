@@ -6,33 +6,27 @@ using Herculan.Es1.View;
 namespace Herculan.Es1.Panels;
 
 /// <summary>
-/// A panel's render context, the <c>GLViewport</c> at <c>+0x44</c> that <c>AlertPanel_CtorBase</c> (<c>ES1DBSIM
-/// 00045988</c>) builds and <c>AlertPanel_Enter</c> installs (docs/es1/simulation/alert-panels.md#the-panel-object--alertpanel_ctorbase-00045988):
-/// clip mode 1 and the translation flag set, its rect the panel's on the screen and its origin (0, 0). So a draw's
-/// point is the panel's own, moved by the rect's corner, the translation <c>Region_CopyRectBetweenPages</c> adds
-/// (docs/es1/rendering/screen-pages.md#copying-between-pages), and in clip mode 1 a draw is cut to the rect, both
-/// edges included: <c>Raster_DrawLine</c> (<c>0006a064</c>) cuts the line to the block's rect <c>+0x20c</c> with
-/// <c>0007d4a4</c>, drawing nothing when it misses, and <c>Raster_BlitDispatch</c> hands a bitmap to
-/// <c>VGA8_BlitBitmapClipped</c> (<c>0008c27c</c>), which skips its columns and rows outside the rect
-/// (docs/es1/rendering/ground-and-sky.md#the-horizon-skyline). So a panel draws nothing outside its rect: the
-/// objectives panel's title-bar frame and its plate's columns past 315. <c>GLViewport_Ctor</c> clears its
-/// underline <c>+0x230</c> and field justification <c>+0x231</c>, so a string is drawn neither underlined nor moved.
-/// Everything is drawn on the display's draw page, which <c>AlertPanel_Enter</c> makes the page on the screen.
+/// A panel's render context, the <c>GLViewport</c> <c>AlertPanel_CtorBase</c> (<c>ES1DBSIM 00045988</c>) builds and
+/// <c>AlertPanel_Enter</c> installs
+/// (docs/es1/simulation/alert-panels.md#the-panel-object--alertpanel_ctorbase-00045988): a draw's point is the panel's
+/// own, and in clip mode 1 the draw is cut to the panel's rect, both edges included. Everything is drawn on the
+/// display's draw page.
 ///
-/// <para>The cockpit's canvas context, which <c>Cockpit_CreateCanvasContext</c> (<c>0002ad78</c>) makes the same way
-/// over the <c>.GAU</c> record's first 16 bytes and <c>Cockpit_PushCanvasContext</c> installs
-/// (docs/es1/simulation/cockpit-panel.md#drawing-it), is one too, with the origin <c>+0x220</c>/<c>+0x224</c> the view
-/// changes move: the translation is the rect's corner less the origin, as <c>Raster_DrawLine</c> and
-/// <c>Raster_DrawPolygonDispatch</c> (<c>00068be0</c>) move a point by <c>+0x210</c> − <c>+0x220</c> and
-/// <c>+0x214</c> − <c>+0x224</c> of the context. A panel's origin is (0, 0).</para>
+/// <para>The cockpit's canvas context, which <c>Cockpit_CreateCanvasContext</c> (<c>0002ad78</c>) makes
+/// (docs/es1/simulation/cockpit-panel.md#drawing-it), is one too, with an origin the view changes move. A panel's
+/// origin is (0, 0).</para>
 ///
 /// <para>In this engine the context is passed to what draws rather than installed in <c>000bdbda</c>: no other
-/// drawing runs while a panel is up, and the cockpit's is made afresh at each push from the cockpit's rect and origin.</para>
+/// drawing runs while a panel is up, and the cockpit's is made afresh at each push from the cockpit's rect and
+/// origin.</para>
 /// </summary>
 public sealed class Es1PanelCanvas : IEs1LabelSurface {
 	/// <summary>The bitmap flag that has every byte written; without it a 0 byte leaves the pixel.</summary>
 	private const byte OpaqueFlag = 0x10;
 
+	/// <summary>A context over the rect, in clip mode 1 unless <see cref="Regions"/> is set.</summary>
+	/// <param name="display">The video memory the context draws into.</param>
+	/// <param name="rect">The context's rect, on the screen.</param>
 	/// <param name="origin">The context's origin, <c>+0x220</c>/<c>+0x224</c>; (0, 0) for a panel's.</param>
 	public Es1PanelCanvas(Es1VideoMemory display, Es1Rect rect, (int X, int Y) origin = default) {
 		Display = display;
@@ -63,9 +57,8 @@ public sealed class Es1PanelCanvas : IEs1LabelSurface {
 	/// Clip mode 2's region list, the block at <c>+4</c>, or null for clip mode 1: the energy meter's clip context
 	/// (docs/es1/simulation/cockpit-energy-shields.md#building-it--energypoolgauge_ctor-00039818) and the shell's
 	/// full-screen context around a window (<see cref="Shell.Es1ShellScreens.FullScreenContext"/>). With it a pixel is
-	/// drawn only when it also lies in a region once translated, as <c>Raster_DrawLine</c> (<c>0006a064</c>) cuts a line to
-	/// the rect <c>+0x20c</c> and then to each span region. <see cref="Plot"/>, <see cref="FillRect"/> and
-	/// <see cref="DrawLine"/> read it, the draws the meter's bar makes, and <see cref="CopyRegion"/>, the shell's copies.
+	/// drawn only when it also lies in a region once translated. <see cref="Plot"/>, <see cref="FillRect"/>,
+	/// <see cref="DrawLine"/> and <see cref="CopyRegion"/> read it.
 	/// </summary>
 	public Es1ClipBlock? Regions { get; init; }
 
@@ -81,6 +74,9 @@ public sealed class Es1PanelCanvas : IEs1LabelSurface {
 	}
 
 	/// <summary>A screen pixel already cut to <see cref="ClipRect"/>, drawn unless <see cref="Regions"/> is set and holds it in no region.</summary>
+	/// <param name="x">The screen x.</param>
+	/// <param name="y">The screen y.</param>
+	/// <param name="color">The color.</param>
 	private void PlotInRegions(int x, int y, byte color) {
 		if (Regions == null || Regions.Contains(x, y)) {
 			Display.Plot(x, y, color);
@@ -88,13 +84,10 @@ public sealed class Es1PanelCanvas : IEs1LabelSurface {
 	}
 
 	/// <summary>
-	/// <c>Raster_DrawPolygonDispatch</c> (<c>00068be0</c>) of three points or more under the brush {0,
-	/// color} in clip mode 1, the points wound clockwise on screen as its callers list them: the
-	/// points translated, cut to <see cref="ClipRect"/> by <c>Poly_ClipToRect</c> (<c>000788e4</c>), scan-converted by
-	/// <c>00076f54</c> and each span filled, both ends included, a span whose ends come out reversed skipped. Both
-	/// routines are ES2's (docs/retail/rendering/polygon-fill.md#clipping-to-a-rectangle,
-	/// docs/retail/rendering/polygon-fill.md#scan-conversion): <c>es2_naming.py diff</c> finds the clipper identical
-	/// to DBSIM's <c>0048422c</c> and the scan converter DBSIM's <c>00484614</c> but for its table of unrolled stores.
+	/// <c>Raster_DrawPolygonDispatch</c> (<c>00068be0</c>) of three points or more under the brush {0, color} in clip
+	/// mode 1, wound clockwise on screen as its callers list them: clipped by <c>Poly_ClipToRect</c> (<c>000788e4</c>) and
+	/// scan-converted by <c>Poly_ScanConvertToSpanRegion</c> (<c>00076f54</c>), ES2's two routines
+	/// (docs/es1/rendering/2d-drawing.md#clipped-polygons). A span whose ends come out reversed is skipped.
 	/// </summary>
 	/// <param name="points">The polygon's points.</param>
 	/// <param name="color">The color.</param>
@@ -119,12 +112,12 @@ public sealed class Es1PanelCanvas : IEs1LabelSurface {
 	}
 
 	/// <summary>
-	/// <c>Poly_ClipToRect</c>: Sutherland–Hodgman against the inclusive the rect, every <i>x</i> bound first
-	/// and then every <i>y</i> bound, each crossing computed from the outside end toward the other in 64 bits, the
-	/// division truncating; a single point the <i>x</i> pass leaves is kept only when its <i>y</i> is inside.
+	/// <c>Poly_ClipToRect</c>: the polygon cut to the inclusive rect
+	/// (docs/retail/rendering/polygon-fill.md#clipping-to-a-rectangle).
 	/// </summary>
 	/// <param name="points">The polygon's points.</param>
 	/// <param name="rect">The clip rectangle.</param>
+	/// <returns>The cut polygon.</returns>
 	internal static List<(int X, int Y)> ClipToRect(List<(int X, int Y)> points, Es1Rect rect) {
 		var xs = ClipAxis(points, rect.X0, rect.X1, vertical: true);
 		if (xs.Count == 1) {
@@ -185,11 +178,9 @@ public sealed class Es1PanelCanvas : IEs1LabelSurface {
 	}
 
 	/// <summary>
-	/// <c>Raster_DrawLineColour</c> (<c>00044ec0</c>): <c>Raster_DrawLine</c>
-	/// (<c>0006a064</c>)(start, end) under the pen {0, color}: the two points translated, cut to <see cref="ClipRect"/> by
-	/// <c>Line_ClipToRect</c> (<c>0007d4a4</c>, docs/retail/rendering/polygon-fill.md#clipping-a-line), nothing drawn when
-	/// nothing is left, and the rest walked as the driver's line routine, <c>VGA8_DrawLine</c> (<c>0008cb90</c>, slot 34),
-	/// walks it, both end pixels drawn (docs/es1/rendering/2d-drawing.md#lines-and-clipped-bitmaps).
+	/// <c>Raster_DrawLineColour</c> (<c>00044ec0</c>): the line translated, cut by <c>Line_ClipToRect</c>
+	/// (<c>0007d4a4</c>) and walked as <c>VGA8_DrawLine</c> (<c>0008cb90</c>) walks it
+	/// (docs/es1/rendering/2d-drawing.md#lines-and-clipped-bitmaps).
 	/// </summary>
 	/// <param name="x0">The first end's X.</param>
 	/// <param name="y0">The first end's Y.</param>
@@ -201,7 +192,10 @@ public sealed class Es1PanelCanvas : IEs1LabelSurface {
 		DrawLineTranslated((x0 + dx, y0 + dy), (x1 + dx, y1 + dy), color);
 	}
 
-	/// <summary><see cref="DrawLine"/> of two points already translated, as <c>Raster_DrawPolygonDispatch</c>'s line loop hands them on with the translation flag cleared.</summary>
+	/// <summary><see cref="DrawLine"/> of two points already translated.</summary>
+	/// <param name="a">The first end.</param>
+	/// <param name="b">The second end.</param>
+	/// <param name="color">The palette index.</param>
 	private void DrawLineTranslated((int X, int Y) a, (int X, int Y) b, byte color) {
 		if (!ClipLine(ref a, ref b, ClipRect)) {
 			return;
@@ -232,14 +226,13 @@ public sealed class Es1PanelCanvas : IEs1LabelSurface {
 	}
 
 	/// <summary>
-	/// <c>Line_ClipToRect</c>: the segment cut, in place, to the inclusive the rect, the bounds taken in the
-	/// order <i>y0</i>, <i>x0</i>, <i>y1</i>, <i>x1</i>: both ends beyond one, false; one end beyond, that end moved onto
-	/// it at the crossing computed from it toward the other in 64 bits, truncating. The ends may come back swapped, which
-	/// the walk does not show.
+	/// <c>Line_ClipToRect</c>: the segment cut, in place, to the inclusive rect
+	/// (docs/retail/rendering/polygon-fill.md#clipping-a-line).
 	/// </summary>
 	/// <param name="a">The segment's first end.</param>
 	/// <param name="b">The segment's second end.</param>
 	/// <param name="rect">The clip rectangle.</param>
+	/// <returns>False when nothing is left.</returns>
 	internal static bool ClipLine(ref (int X, int Y) a, ref (int X, int Y) b, Es1Rect rect) {
 		return Cut(ref a, ref b, rect.Y0, vertical: false, below: true)
 			&& Cut(ref a, ref b, rect.X0, vertical: true, below: true)
@@ -272,10 +265,8 @@ public sealed class Es1PanelCanvas : IEs1LabelSurface {
 	}
 
 	/// <summary>
-	/// <c>Raster_FillRect</c> (<c>ES2 DBSIM 004865f8</c>) under the brush {4, the color}: the inclusive rect's
-	/// four edges as lines, (<i>x1</i>, <i>y0</i>) to (<i>x0</i>, <i>y0</i>), (<i>x0</i>, <i>y1</i>) to (<i>x0</i>,
-	/// <i>y0</i>), (<i>x0</i>, <i>y1</i>) to (<i>x1</i>, <i>y1</i>) and (<i>x1</i>, <i>y0</i>) to (<i>x1</i>, <i>y1</i>)
-	/// (docs/retail/rendering/polygon-fill.md#rectangles).
+	/// <c>Raster_FillRect</c> (<c>ES2 DBSIM 004865f8</c>) under the brush {4, color}: the inclusive rect's four edges as
+	/// lines (docs/retail/rendering/polygon-fill.md#rectangles).
 	/// </summary>
 	/// <param name="x0">The left.</param>
 	/// <param name="y0">The top.</param>
@@ -290,14 +281,9 @@ public sealed class Es1PanelCanvas : IEs1LabelSurface {
 	}
 
 	/// <summary>
-	/// <c>Raster_DrawEllipse</c> (<c>000831f4</c>) of rect under the brush {0 or 4,
-	/// color}: ES2's walk (docs/retail/rendering/polygon-fill.md#ellipses) with the simulator's one
-	/// difference, a span list of the rows on the display alone, from row −min(<i>b</i>, <i>cy</i>) to before
-	/// min(<i>b</i>, 199 − <i>cy</i>) about the centre, <i>cy</i> before the translation
-	/// (docs/es1/rendering/2d-drawing.md#ellipses-outlines-and-scaled-bitmaps); each list filled at the centre,
-	/// translated and cut to <see cref="ClipRect"/> as <c>Raster_FillSpanList</c> (<c>0008f68c</c>) does in clip mode 1.
-	/// outline draws the one-pixel ring, mode 4. The expansion's (<c>ES1XDBSIM 00064950</c>) keeps every row from
-	/// −<i>b</i> to before <i>b</i>, as ES2's does.
+	/// <c>Raster_DrawEllipse</c> (<c>000831f4</c>; the expansion's <c>ES1XDBSIM 00064950</c>) of rect under the brush {0
+	/// or 4, color}: ES2's walk (docs/retail/rendering/polygon-fill.md#ellipses), but the base simulator's span list holds
+	/// only rows on the display (docs/es1/rendering/2d-drawing.md#ellipses-outlines-and-scaled-bitmaps).
 	/// </summary>
 	/// <param name="rect">The ellipse's bounding rectangle.</param>
 	/// <param name="color">The color.</param>
@@ -385,12 +371,9 @@ public sealed class Es1PanelCanvas : IEs1LabelSurface {
 	}
 
 	/// <summary>
-	/// <c>Raster_DrawPolygonEitherWinding</c> of points under the brush {0 or 4, color}
-	/// (docs/retail/rendering/polygon-fill.md#filling-a-polygon): an outline of three points or more whose
-	/// <c>x[i]·y[i+1] − x[i+1]·y[i]</c> sum is 0 or less taken in reverse order; then <c>Raster_DrawPolygonDispatch</c>
-	/// (<c>00068be0</c>) on the translated points, the translation flag cleared for the call: one point a pixel, two a line,
-	/// and with outline, mode 4, the line loop round the points, each under the pen {0, color};
-	/// otherwise the fill (<see cref="FillPolygon"/>).
+	/// <c>Raster_DrawPolygonEitherWinding</c> under the brush {0 or 4, color}
+	/// (docs/retail/rendering/polygon-fill.md#filling-a-polygon): one point draws a pixel and two a line; three or more,
+	/// rewound where they need it, draw the line loop with outline and the fill (<see cref="FillPolygon"/>) without.
 	/// </summary>
 	/// <param name="points">The polygon's points.</param>
 	/// <param name="color">The color.</param>
@@ -442,10 +425,9 @@ public sealed class Es1PanelCanvas : IEs1LabelSurface {
 	}
 
 	/// <summary>
-	/// <c>Bitmap_Blit</c>(bitmap, flags, point): the bitmap with its top-left at the
-	/// panel's (x, y), cut to <see cref="ClipRect"/>, a 0 byte leaving the pixel unless
-	/// the bitmap's flags have bit 4 (docs/es1/rendering/screen-pages.md#the-cursor, "Index 0"). Flag 1 runs the rows from
-	/// the bottom and flag 2 the columns from the right, as the blits read them
+	/// <c>Bitmap_Blit</c>: the bitmap with its top-left at the panel's (x, y), cut to <see cref="ClipRect"/>, a 0 byte
+	/// leaving the pixel unless the bitmap's flags have bit 4 (docs/es1/rendering/screen-pages.md#the-cursor). Flag 1
+	/// runs the rows from the bottom and flag 2 the columns from the right
 	/// (docs/es1/rendering/2d-drawing.md#ellipses-outlines-and-scaled-bitmaps).
 	/// </summary>
 	/// <param name="bitmap">The picture, or null.</param>
@@ -494,12 +476,11 @@ public sealed class Es1PanelCanvas : IEs1LabelSurface {
 	}
 
 	/// <summary>
-	/// <c>Bitmap_BlitScaled</c>(bitmap, size, flags, point) in clip mode 1: the point
-	/// translated and the bitmap stretched over width × height pixels from it, cut to
-	/// <see cref="ClipRect"/>, a 0 byte not written. Retail's two programs share the dispatch but not <c>VGA_8</c>'s slot 29:
-	/// with shell the bitmap is walked as the shell's <c>VGA8_BlitBitmapScaled</c> (<c>00074b18</c>)
-	/// walks it (<see cref="WalkShell"/>), otherwise as <c>ES1DBSIM</c>'s (<c>0008c744</c>) does
-	/// (<see cref="WalkSimulator"/>).
+	/// <c>Bitmap_BlitScaled</c> in clip mode 1
+	/// (docs/es1/rendering/2d-drawing.md#ellipses-outlines-and-scaled-bitmaps): the bitmap stretched over width × height
+	/// pixels from the point, cut to <see cref="ClipRect"/>, a 0 byte not written. With shell it is walked as the shell's
+	/// <c>VGA8_BlitBitmapScaled</c> (<c>00074b18</c>) walks it (<see cref="WalkShell"/>), otherwise as
+	/// <c>ES1DBSIM</c>'s (<c>0008c744</c>) does (<see cref="WalkSimulator"/>).
 	/// </summary>
 	/// <param name="bitmap">The picture, or null.</param>
 	/// <param name="width">The stretched width.</param>
@@ -535,11 +516,12 @@ public sealed class Es1PanelCanvas : IEs1LabelSurface {
 		}
 	}
 
-	/// <summary>
-	/// The shell's walk (docs/es1/rendering/2d-drawing.md#ellipses-outlines-and-scaled-bitmaps): the steps
-	/// ((<i>columns</i> − 1) · 65536) / (<i>w</i> − 1) and ((<i>rows</i> − 1) · 65536) / (<i>h</i> − 1), each walk from
-	/// its fraction, the column fraction carried from row to row after a cut at the left.
-	/// </summary>
+	/// <summary>The shell's walk (docs/es1/rendering/2d-drawing.md#ellipses-outlines-and-scaled-bitmaps).</summary>
+	/// <param name="pixels">The bitmap's pixels.</param>
+	/// <param name="columns">The bitmap's width.</param>
+	/// <param name="rows">The bitmap's height.</param>
+	/// <param name="box">The destination box, with what the clip cuts from each side.</param>
+	/// <param name="flags">The blit's flags.</param>
 	private void WalkShell(byte[] pixels, int columns, int rows,
 			(int X, int Y, int Width, int Height, int Left, int Right, int Top, int Bottom) box, int flags) {
 		var (x, y, width, height, left, right, top, bottom) = box;
@@ -588,11 +570,12 @@ public sealed class Es1PanelCanvas : IEs1LabelSurface {
 		}
 	}
 
-	/// <summary>
-	/// The simulator's walk (docs/es1/rendering/screen-pages.md#the-simulator): <c>VGA8_ScaleStepSetup</c>'s steps,
-	/// each row's walk from <i>A</i> = <i>L</i> · <i>sx</i> with no fraction, and row <i>k</i> after the first at the first
-	/// row's offset plus ((<i>f</i> + <i>k</i> · <i>sy</i>) / 65535) rows, the sum never reduced.
-	/// </summary>
+	/// <summary>The simulator's walk (docs/es1/rendering/2d-drawing.md#the-simulators-ellipse-and-scaled-blit).</summary>
+	/// <param name="pixels">The bitmap's pixels.</param>
+	/// <param name="columns">The bitmap's width.</param>
+	/// <param name="rows">The bitmap's height.</param>
+	/// <param name="box">The destination box, with what the clip cuts from each side.</param>
+	/// <param name="flags">The blit's flags.</param>
 	private void WalkSimulator(byte[] pixels, int columns, int rows,
 			(int X, int Y, int Width, int Height, int Left, int Right, int Top, int Bottom) box, int flags) {
 		var (x, y, width, height, left, right, top, bottom) = box;
@@ -638,15 +621,13 @@ public sealed class Es1PanelCanvas : IEs1LabelSurface {
 	}
 
 	/// <summary>
-	/// <c>Region_Save</c> of a type-0 region whose rect is region, in clip mode 1 with the translation
-	/// flag set: <c>Region_SaveRect</c> (<c>00066470</c>) moves the rect by the translation and
-	/// <c>Bitmap_GrabClipDispatch</c> (<c>0006aa70</c>) moves it again (docs/es1/rendering/2d-drawing.md#lines-and-clipped-bitmaps),
-	/// so the grab reads the display's source page under the rect moved twice, cut to <see cref="ClipRect"/>. The cells come
-	/// back row by row over the rect's size. A cell cut off is 0 in its place in the buffer: the dispatch zeroes the
-	/// buffer first, and <c>VGA8_ReadBitmap</c> (<c>0008be88</c>) reads the cut rect into the buffer at the cut's row and
-	/// column.
+	/// <c>Region_Save</c> of a type-0 region in clip mode 1 with the translation flag set: <c>Region_SaveRect</c>
+	/// (<c>00066470</c>) and <c>Bitmap_GrabClipDispatch</c> (<c>0006aa70</c>) each move the rect by the translation, so
+	/// the display's source page is read under the rect moved twice, cut to <see cref="ClipRect"/>
+	/// (docs/es1/rendering/2d-drawing.md#lines-and-clipped-bitmaps).
 	/// </summary>
 	/// <param name="region">The region's rectangle.</param>
+	/// <returns>The cells, row by row over the rect's size, 0 where one is cut off.</returns>
 	public ushort[] SaveRegion(Es1Rect region) {
 		var (dx, dy) = Translation;
 		int width = region.X1 - region.X0 + 1, rows = region.Y1 - region.Y0 + 1;
@@ -665,10 +646,9 @@ public sealed class Es1PanelCanvas : IEs1LabelSurface {
 	}
 
 	/// <summary>
-	/// <c>Region_Restore</c> of a type-0 region whose rect is region at the point (x,
-	/// y): <c>Region_RestoreRect</c> (<c>00066354</c>) blits cells as a bitmap of
-	/// the rect's size with the opaque flag <c>0x10</c> through <c>Raster_BlitDispatch</c>, which moves the point by the
-	/// translation once and cuts the blit to <see cref="ClipRect"/>; every cell is written, on the draw page.
+	/// <c>Region_Restore</c> of a type-0 region at the point (x, y): <c>Region_RestoreRect</c> (<c>00066354</c>) blits
+	/// the cells opaque, on the draw page, the point translated once and the blit cut to <see cref="ClipRect"/>
+	/// (docs/es1/rendering/2d-drawing.md#lines-and-clipped-bitmaps).
 	/// </summary>
 	/// <param name="region">The region's rectangle.</param>
 	/// <param name="x">The point's x.</param>
@@ -688,15 +668,10 @@ public sealed class Es1PanelCanvas : IEs1LabelSurface {
 	}
 
 	/// <summary>
-	/// <c>Region_CopyBetweenPages</c> (<c>00066914</c>) of a type-0 region whose rect is region at the
-	/// offset (offsetX, offsetY): <c>Region_CopyRectBetweenPages</c>
-	/// (<c>00066690</c>) moves the rect by the offset and the translation and hands each part it keeps, with the offset, to
-	/// the driver's slot 20, which copies the source page's rect moved back by the offset onto the draw page's rect
-	/// (docs/es1/rendering/screen-pages.md#copying-between-pages). In clip mode 1 the part is the rect cut to
-	/// <see cref="ClipRect"/>; in clip mode 2 (<see cref="Regions"/> set) it is the rect cut to each rect region in turn,
-	/// from the list's last to its first, and <see cref="ClipRect"/> is not read. Either copies nothing for a part that is empty.
-	/// Retail also cuts a span region's spans to the rect and copies them through slot 19; this engine has no slot 19, and
-	/// passes a span region over. The canvases that hold span regions, the energy meter's, copy nothing.
+	/// <c>Region_CopyBetweenPages</c> (<c>00066914</c>) of a type-0 region at the offset
+	/// (docs/es1/rendering/screen-pages.md#copying-between-pages). Retail also copies a span region's spans, through the
+	/// driver's slot 19; this engine has no slot 19 and passes a span region over, so the canvases that hold span
+	/// regions, the energy meter's, copy nothing.
 	/// </summary>
 	/// <param name="region">The region's rectangle.</param>
 	/// <param name="offsetX">The offset's x.</param>
@@ -715,9 +690,8 @@ public sealed class Es1PanelCanvas : IEs1LabelSurface {
 	}
 
 	/// <summary>
-	/// <c>Rect_Intersect</c> (<c>00073dc4</c>) of the moved rect and the clip, the
-	/// greater of their two left and top edges and the lesser of their right and bottom ones, and the part copied through
-	/// slot 20 unless it is empty.
+	/// <c>Rect_Intersect</c> (<c>00073dc4</c>) of the moved rect and the clip, the part copied through the driver's slot
+	/// 20 unless it is empty.
 	/// </summary>
 	/// <param name="rect">The rectangle to copy.</param>
 	/// <param name="clip">The clip rectangle.</param>
@@ -734,9 +708,8 @@ public sealed class Es1PanelCanvas : IEs1LabelSurface {
 	}
 
 	/// <summary>
-	/// <c>HudFont_DrawString</c> (<c>00069e38</c>) from the pen (x, y): each glyph
-	/// with its top row at y less the font's ink height, its 0 bytes left, the pen moving right by its
-	/// width (docs/es1/simulation/cockpit-widgets.md#labels).
+	/// <c>HudFont_DrawString</c> (<c>00069e38</c>) from the pen (x, y)
+	/// (docs/es1/simulation/cockpit-widgets.md#labels).
 	/// </summary>
 	/// <param name="font">The font, or null.</param>
 	/// <param name="text">The text, or null.</param>

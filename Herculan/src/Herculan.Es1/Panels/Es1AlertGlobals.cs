@@ -49,8 +49,8 @@ public sealed class Es1AlertGlobals {
 	public Es1AlertInput Input { get; }
 
 	/// <summary>
-	/// The page <c>AlertPanel_Enter</c> makes the display's source and draw page, the one on the screen: the simulator's
-	/// <c>+0x88</c> (<see cref="Es1VideoMemory.PairVisible"/>), the shell's <c>+0x84</c> after its case's swap.
+	/// The page <c>AlertPanel_Enter</c> makes the display's source and draw page, the one on the screen: the
+	/// simulator's is <see cref="Es1VideoMemory.PairVisible"/>, the shell's the one after its case's swap.
 	/// </summary>
 	public Func<int> PageOnScreen { get; init; }
 
@@ -82,15 +82,14 @@ public sealed class Es1AlertGlobals {
 	public Sound.Es1Sound? Sound { get; init; }
 
 	/// <summary>
-	/// The shell's click sound, slot <c>+0xc</c> of its buttons' mixin table <c>ES1GO 0007dac2</c>,
-	/// <c>Widget_ClickSoundAlertCopy</c> (<c>00008954</c>); none for the simulator's, whose slot is
-	/// <c>Widget_ClickSound</c> (<see cref="PlayClickSound"/>).
+	/// The shell's click sound, <c>Widget_ClickSoundAlertCopy</c> (<c>ES1GO 00008954</c>); none for the simulator's,
+	/// whose is <c>Widget_ClickSound</c> (<see cref="PlayClickSound"/>).
 	/// </summary>
 	public Action? ClickSound { get; init; }
 
 	/// <summary>
-	/// A button's mixin click sound: <see cref="ClickSound"/> when set, else the simulator's <c>Widget_ClickSound</c>
-	/// (<c>000314a0</c>), <c>Sound_Play</c>(<see cref="Sound.Es1Sound.ClickRow"/>) on <see cref="Sound"/>.
+	/// A button's click sound: <see cref="ClickSound"/> when set, else the simulator's <c>Widget_ClickSound</c>
+	/// (<c>000314a0</c>), <see cref="Sound.Es1Sound.ClickRow"/> on <see cref="Sound"/>.
 	/// </summary>
 	public void PlayClickSound() {
 		if (ClickSound != null) {
@@ -102,9 +101,9 @@ public sealed class Es1AlertGlobals {
 
 	/// <summary>
 	/// The install the simulator runs in, whose <c>data\</c> a panel reads the shell's files from, as
-	/// <c>Path_ApplyAltDrive</c> (<c>000592a4</c>) names them with the empty drive prefix the simulator runs with when
-	/// <c>PREFER_ALT</c> is not set (docs/es1/simulation/main-loop.md#starting--sim_main-00059350, step 3); none reads
-	/// nothing.
+	/// <c>Path_ApplyAltDrive</c> (<c>000592a4</c>) builds their paths with the empty drive prefix the simulator runs
+	/// with when <c>PREFER_ALT</c> is not set (docs/es1/simulation/main-loop.md#starting--sim_main-00059350); none
+	/// reads nothing.
 	/// </summary>
 	public string? InstallRoot { get; init; }
 
@@ -137,6 +136,7 @@ public sealed class Es1AlertGlobals {
 	public IReadOnlyList<Es1Rect> OpenRects => _openRects;
 
 	/// <summary>A panel's rect added to <see cref="OpenRects"/> as it goes up.</summary>
+	/// <param name="rect">The rect.</param>
 	internal void AddOpenRect(Es1Rect rect) => _openRects.Add(rect);
 
 	/// <summary>The last of <see cref="OpenRects"/> equal to the rect taken off as its panel comes down.</summary>
@@ -151,10 +151,8 @@ public sealed class Es1AlertGlobals {
 	/// <summary><c>AlertPanel_CursorImage</c> (<c>00094d7c</c>), <c>dci\alert</c>, once a panel has loaded it.</summary>
 	public Es1CursorImage? CursorImage { get; private set; }
 
-	/// <summary>
-	/// <c>AlertPanel_Enter</c>'s step 7: while <see cref="CursorImage"/> is none, <c>dci\alert</c> loaded into it with
-	/// <c>Cursor_LoadWrapper</c>.
-	/// </summary>
+	/// <summary><c>AlertPanel_Enter</c>'s load of <c>dci\alert</c>, the first time only.</summary>
+	/// <returns><see cref="CursorImage"/>.</returns>
 	public Es1CursorImage? LoadCursorImage() {
 		if (CursorImage == null && Content != null) {
 			CursorImage = Es1CursorImage.Load(Content, "ALERT");

@@ -6,11 +6,9 @@ using Herculan.Es1.View;
 namespace Herculan.Es1.Shell;
 
 /// <summary>
-/// The flic player linked into the expansion's shell, <c>Shell_PlayFlic</c> (<c>ES1XGO 0000033c</c>)
-/// (docs/es1/formats/dfl-flic.md#the-player-in-the-expansions-shell): <c>PLAYFLIC.EXE</c>'s player
-/// (<see cref="Es1FlicPlayer"/>) on the shell's timer, sound manager and keyboard (<see cref="Es1FlicTiming.Shell"/>). The
-/// frames are decoded on host time as the shell's work, which stands at the next host frame between them, and shown on
-/// the shell's visible page, which stands in for mode <c>0x13</c>'s screen.
+/// The expansion shell's <c>Shell_PlayFlic</c> (<c>ES1XGO 0000033c</c>)
+/// (docs/es1/formats/dfl-flic.md#the-player-in-the-expansions-shell). The frames are decoded on host time as the shell's
+/// work, and shown on the shell's visible page, which stands in for mode <c>0x13</c>'s screen.
 ///
 /// <para>Retail also plays no film when the heap's largest free block is below 2,750,000 bytes, which this engine's memory
 /// never is.</para>
@@ -41,9 +39,8 @@ public sealed class Es1ShellFilm(Es1ShellDevices devices, Es1ShellFrame frame) {
 	public IEnumerable<Es1ShellWait>? Play(string path) => ReadFilm(path) is { } bytes ? Play(path, bytes) : null;
 
 	/// <summary>
-	/// <c>Flic_PlayFile</c> (<c>ES1XGO 000027a8</c>), then <c>Shell_CreateDisplay</c> and the input polled into
-	/// <c>Shell_InputBlock</c>. Mode <c>0x13</c>'s set and the display made again each leave video memory cleared, here the
-	/// four pages, and black in the palette's entry 0, here the whole palette until the next upload.
+	/// <c>Flic_PlayFile</c> (<c>ES1XGO 000027a8</c>) and what follows it in <c>Shell_PlayFlic</c>. Where retail's mode set
+	/// and new display leave video memory cleared, the four pages and the whole palette are cleared here.
 	/// </summary>
 	private IEnumerable<Es1ShellWait> Play(string path, byte[] bytes) {
 		var display = devices.Display;
@@ -110,9 +107,9 @@ public sealed class Es1ShellFilm(Es1ShellDevices devices, Es1ShellFrame frame) {
 	}
 
 	/// <summary>
-	/// The film's sounds, on the sound manager's device and at its master volume; with no manager the film is quiet, and the
-	/// list stays empty. Retail loads each sound as the manager's sample 14. This list leaves that sample alone, and the
-	/// one track played as sample 14 has its file set just before it plays (<see cref="Es1ShellScreens.PlayBattleSetOpening"/>).
+	/// The film's sounds, on the sound manager's device and at its master volume; with no manager the film is quiet. Retail
+	/// loads each sound as the manager's sample 14. This list leaves that sample alone, and the one track played as sample 14
+	/// has its file set just before it plays (<see cref="Es1ShellScreens.PlayBattleSetOpening"/>).
 	/// </summary>
 	private Es1FlicSound OpenSound() {
 		var manager = devices.Sound.Manager;

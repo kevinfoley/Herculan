@@ -205,6 +205,8 @@ public sealed partial class MechObject {
 	/// <para>The landing also jolts the cockpit through <see cref="CockpitHits"/>, on any landing past
 	/// the speed threshold.</para>
 	/// </summary>
+	/// <param name="world">The running simulation.</param>
+	/// <param name="slideSpeed">The speed of the slide at its foot.</param>
 	private void SlideLandingDamage(SimWorld world, int slideSpeed) {
 		if (slideSpeed <= SlideDamageMinimumSpeed) {
 			return;

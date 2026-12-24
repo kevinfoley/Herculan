@@ -45,6 +45,7 @@ public sealed class Es1ArmingMenu : Es1Menu {
 	/// expansion's (<c>ES1XGO 0002cad4</c>, the MISSILE TYPE case <c>0002cf2e</c>) as 22 + the type
 	/// (docs/es1/formats/shell-file-lists.md#the-expansions-armament-list).
 	/// </summary>
+	/// <param name="data">The shell's shared data.</param>
 	private static short FirstMissileScript(Es1ShellData data) => data.Build.IsExpansion ? (short)22 : (short)14;
 
 	/// <summary>The missile racks, weapons 9 to 11.</summary>
@@ -59,6 +60,7 @@ public sealed class Es1ArmingMenu : Es1Menu {
 	/// <see cref="Es1ArmingGlobals.LowMemPictures"/> none, or while <see cref="Es1ArmingGlobals.LowMemory"/> is set the bank
 	/// <see cref="Es1MenuBanks.ForControl"/>(1803) gives. <see cref="Es1ShellScreens"/> runs the rest.
 	/// </summary>
+	/// <param name="context">The menu context.</param>
 	public Es1ArmingMenu(Es1MenuContext context) : base(context) {
 		Byte26 = 0xff;
 		ListMode = WeaponsMode;
@@ -85,6 +87,9 @@ public sealed class Es1ArmingMenu : Es1Menu {
 	/// state, made inactive; and for 1800 the animation, found among the enabled controls, given script 0 through its slot
 	/// <c>+0x24</c> (<see cref="Es1AnimationControl.Select"/>). A control missing is passed over, an engine guard.
 	/// </summary>
+	/// <param name="window">ARMING's window.</param>
+	/// <param name="number">The control number.</param>
+	/// <param name="makeInactive">Makes a control inactive.</param>
 	public static void SetOpeningControls(Es1DUIWindow window, short number, Action<Es1DUIWindow, short> makeInactive) {
 		makeInactive(window, window.FindControlById(MissileType));
 		if (number == Screen) {
@@ -93,6 +98,7 @@ public sealed class Es1ArmingMenu : Es1Menu {
 	}
 
 	/// <summary>The animation <c>DUIWindow_FindEnabledControlById</c> finds for 1803; retail calls the slot of whatever control the index −1 reads, which 1820 reaches, and none is called here, an engine guard.</summary>
+	/// <param name="window">ARMING's window, or null.</param>
 	private static Es1AnimationControl? Animation(Es1DUIWindow? window) =>
 		window != null && window.FindEnabledControlById(WeaponPanel) is var index and >= 0 && window.Controls[index] is Es1AnimationControl animation
 			? animation
@@ -179,6 +185,7 @@ public sealed class Es1ArmingMenu : Es1Menu {
 	/// nothing for any other id. The value is the message's word <c>+4</c>. Of the targets only DONE's, which its case
 	/// changes, is a screen. The HERCS cases, which wait, are <see cref="OnMessageWaiting"/>'s.
 	/// </summary>
+	/// <param name="message">The message.</param>
 	public override void OnMessage(ref Es1MenuMessage message) {
 		switch (message.Target) {
 			case WeaponPanel:
@@ -235,21 +242,18 @@ public sealed class Es1ArmingMenu : Es1Menu {
 	}
 
 	/// <summary>The HERCS cases, 2004 (<c>0002e6e1</c>) and 2003 (<c>0002e896</c>), <see cref="StepHerc"/>, which waits in its wipes; any other <see cref="OnMessage"/>.</summary>
+	/// <param name="message">The message.</param>
 	public override IEnumerable<Es1ShellWait> OnMessageWaiting(StrongBox<Es1MenuMessage> message) =>
 		message.Value.Target is NextHerc or PrevHerc ? StepHerc(message.Value.Target == NextHerc) : base.OnMessageWaiting(message);
 
 	/// <summary>
-	/// The HERCS cases (docs/es1/shell/arming.md#hercs): <c>Hangar_SelectNext</c> or <c>Hangar_SelectPrev</c> with 2 in
-	/// <c>Shell_Mode</c> 0 and 0 otherwise, in mode 0 then <c>Hangar_SelectedSlot</c> stored in the slot <c>+8</c> of
-	/// <c>SingleMission_Record</c>'s pilot entry <c>+0x12</c>; the pilot of the slot's HERC made
-	/// <c>CareerRecord_Current</c>'s current pilot (<see cref="Es1CareerRecord.SelectPilot"/> of
-	/// <see cref="Es1CareerRecord.FindPilotBySlot"/>); PILOT selects <see cref="PilotLine"/>(the roster's current record,
-	/// that pilot) and HERC the HERC's chassis, −1 for none (slot <c>+0x24</c>), in the expansion (<c>ES1XGO 0002cc9c</c>,
-	/// <c>0002cdc1</c>) the chassis' <c>cfg\herc_res.dat</c> index (<see cref="Es1ShellData.ChassisTableIndex"/>);
-	/// <c>Herc_MountHighlightShown</c> cleared;
-	/// <see cref="Refresh"/>. The waits are the wipes'. Retail writes the current pilot's entry with no bounds test; one
-	/// outside the four is not written here, and with no hangar the selection is not stepped, engine guards.
+	/// The HERCS cases (docs/es1/shell/arming.md#hercs); the expansion's (<c>ES1XGO 0002cc9c</c>, <c>0002cdc1</c>) select
+	/// line 1903 by the chassis' <c>cfg\herc_res.dat</c> index
+	/// (docs/es1/formats/herc-diagrams.md#the-expansions-resource-file). The waits are the wipes'. Retail writes the current
+	/// pilot's entry with no bounds test; one outside the four is not written here, and with no hangar the selection is not
+	/// stepped, engine guards.
 	/// </summary>
+	/// <param name="next">Whether HERCS &gt; was pressed rather than &lt; HERCS.</param>
 	private IEnumerable<Es1ShellWait> StepHerc(bool next) {
 		var mission = Context.Mission;
 		short mode = mission.Mode == 0 ? (short)2 : (short)0;
@@ -297,13 +301,9 @@ public sealed class Es1ArmingMenu : Es1Menu {
 	private const short UnassignedEntry = -1, UnassignedLine = 37;
 
 	/// <summary>
-	/// DONE's case (docs/es1/shell/arming.md#done): <c>Hangar_ClearSelectedMount</c>, <c>CareerRecord_SaveCurrent</c>
-	/// (<see cref="Es1ShellMission.SaveCurrentRecord"/>), and in <c>Shell_Mode</c> 0 the hangar written to
-	/// <c>car\sm_init.dat</c> (<c>00080da8</c>, through <c>Path_ApplyAltDrive</c>) with <c>Hangar_SaveFile</c>
-	/// (<see cref="Es1SingleMission.SaveHangar"/>) and the target 1501, otherwise the target 1700. Retail asserts at
-	/// <c>mechman.cpp</c> line <c>0x132</c> when the file does not open; here that is reported, and with no hangar nothing
-	/// is written, engine guards. The expansion's (<c>ES1XGO 0002d0fd</c>) writes <c>sm_init.dat</c> in the battle set's
-	/// folder (<see cref="Es1ShellData.CareerFolder"/>).
+	/// DONE's case (docs/es1/shell/arming.md#done), and the expansion's (<c>ES1XGO 0002d0fd</c>), which writes
+	/// <c>sm_init.dat</c> in the battle set's folder (docs/es1/formats/bst-battle-sets.md#the-expansion). Retail asserts
+	/// when the file does not open; here that is reported, and with no hangar nothing is written, engine guards.
 	/// </summary>
 	private short Finish() {
 		var mission = Context.Mission;
@@ -327,13 +327,7 @@ public sealed class Es1ArmingMenu : Es1Menu {
 		return WarMap;
 	}
 
-	/// <summary>
-	/// MISSILE TYPE's case (docs/es1/shell/arming.md#missile-type). With <see cref="ListMode"/> 0:
-	/// <see cref="Es1ArmingGlobals.ShownMissileType"/> the current mount's type (<see cref="SelectedMountAmmo"/>); the list
-	/// given <c>Menu_ListLines</c>(1809) (slot <c>+0x44</c>) and the type's line selected (slot <c>+0x24</c>); the animation
-	/// given <see cref="FirstMissileScript"/> + the type; hotspot 1811 redrawn; the button's text line 1, WEAPON TYPE; the mode 1. With the mode 1: the
-	/// animation given <see cref="Es1ArmingGlobals.ShownWeapon"/> itself; hotspot 1803 redrawn; <see cref="Refresh"/>.
-	/// </summary>
+	/// <summary>MISSILE TYPE's case (docs/es1/shell/arming.md#missile-type).</summary>
 	private void ToggleListMode() {
 		var arming = Arming;
 		if (ListMode == WeaponsMode) {
@@ -367,18 +361,7 @@ public sealed class Es1ArmingMenu : Es1Menu {
 		}
 	}
 
-	/// <summary>
-	/// <c>Arming_SelectWeapon</c> (<c>0002e157</c>) (docs/es1/shell/arming.md#picking-a-line): <i>w</i> =
-	/// <see cref="Es1ArmingGlobals.WeaponAtListPosition"/>(line) into <see cref="Es1ArmingGlobals.ShownWeapon"/>. When
-	/// <i>w</i> differs from <see cref="Es1ArmingGlobals.AnimatedWeapon"/>: the animation given <i>w</i>, −1 for 17;
-	/// hotspot 1803 redrawn; with a mount selected, <i>w</i> fitted (<see cref="Es1HangarBay.FitWeapon"/>), the list's
-	/// lines (<see cref="BuildLines"/>) kept in <see cref="Es1ArmingGlobals.WeaponLines"/>, their counts written
-	/// (<see cref="Es1ArmingGlobals.FormatCounts"/>), given to the list (slot <c>+0x44</c>) and <i>w</i>'s line
-	/// selected (<see cref="Es1ArmingGlobals.WeaponListPosition"/>, slot <c>+0x24</c>); and
-	/// <see cref="Es1ArmingGlobals.AnimatedWeapon"/> set to <i>w</i>. For a missile rack,
-	/// <see cref="Es1ArmingGlobals.ShownMissileType"/> the current mount's type and hotspot 1803 redrawn. With a mount
-	/// selected, MISSILE TYPE up for a missile rack and inactive otherwise.
-	/// </summary>
+	/// <summary><c>Arming_SelectWeapon</c> (<c>0002e157</c>) (docs/es1/shell/arming.md#picking-a-line).</summary>
 	/// <param name="line">The list line.</param>
 	private void SelectWeapon(short line) {
 		var arming = Arming;
@@ -430,17 +413,8 @@ public sealed class Es1ArmingMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// <c>Arming_Refresh</c> (<c>0002dc54</c>)(menu) (docs/es1/shell/arming.md#refreshing):
-	/// <see cref="Es1ArmingGlobals.ShownMissileType"/> the current mount's type; the list's lines (<see cref="BuildLines"/>,
-	/// no counts written) kept in <see cref="Es1ArmingGlobals.WeaponLines"/> and given to the list; the expansion's
-	/// (<c>ES1XGO 0002c404</c>) writes their counts (<see cref="Es1ArmingGlobals.FormatCounts"/>) before. With no mount selected:
-	/// <see cref="Es1ArmingGlobals.ShownWeapon"/> 0 and, when <see cref="Es1ArmingGlobals.AnimatedWeapon"/> is not 0, line
-	/// 0 selected, the animation given 0, hotspot 1803 redrawn and <see cref="Es1ArmingGlobals.AnimatedWeapon"/> 0;
-	/// MISSILE TYPE inactive. With one: <see cref="Es1ArmingGlobals.ShownWeapon"/> the mount's weapon
-	/// (<c>Herc_CurrentMountWeapon</c>, −1 with no HERC) and its line selected; the animation given −1 for 17, or the
-	/// weapon when it differs from <see cref="Es1ArmingGlobals.AnimatedWeapon"/>; hotspot 1803 redrawn;
-	/// <see cref="Es1ArmingGlobals.AnimatedWeapon"/> the weapon; MISSILE TYPE up for a missile rack and inactive
-	/// otherwise. Then MISSILE TYPE's text line 0 and <see cref="ListMode"/> 0.
+	/// <c>Arming_Refresh</c> (<c>0002dc54</c>)(menu) (docs/es1/shell/arming.md#refreshing), and the expansion's
+	/// (<c>ES1XGO 0002c404</c>) (docs/es1/shell/arming.md#the-expansions-arming).
 	/// </summary>
 	private void Refresh() {
 		var arming = Arming;
@@ -538,21 +512,9 @@ public sealed class Es1ArmingMenu : Es1Menu {
 	public static Es1HotspotHandler MissileInfoHandler(Es1MenuContext context) => (render, rect, id) => DrawMissileInfo(context, render, rect);
 
 	/// <summary>
-	/// <c>Arming_DrawWeaponInfo</c> (<c>0002d5bf</c>) (docs/es1/shell/arming.md#the-panel), with
-	/// <i>w</i> <see cref="Es1ArmingGlobals.ShownWeapon"/> and <i>l</i>, <i>t</i> the rect's corner: nothing for 17;
-	/// otherwise the text cleared, the bands from the corner to (122, 59) and from (12, 98) to the far corner, or the whole
-	/// rect while memory is low, each the box their two corners span; the alignment 0; TYPE: and RANGE: at (<i>l</i> + 5,
-	/// <i>t</i> + 6) and (<i>l</i> + 5, <i>t</i> + 15) in <c>nm_white</c>; at (<i>l</i> + 5, <i>t</i> + 59) by <i>w</i>:
-	/// 0 to 2 SIZE: and 25 right <c>0xf8</c> + <i>w</i>, 9 to 11 MISSILES: and 35 right <c>0x10a</c> NONE for type 5 or
-	/// <c>0x106</c> + the type, 5 and 13 nothing, any other POWER: and 30 right <c>0xf8</c> + <i>w</i>, the label in
-	/// <c>nm_white</c> and the value in <c>nm_ylw</c>; in <c>nm_ylw</c> the name <c>0xd5</c> + <i>w</i> at (<i>l</i> + 30,
-	/// <i>t</i> + 6) and the range, <c>0x10b</c> + the type for 9 to 11 and <c>0xea</c> + <i>w</i> otherwise, at
-	/// (<i>l</i> + 30, <i>t</i> + 15); while memory is low, frame <i>w</i> of <see cref="Es1ArmingGlobals.LowMemPictures"/>
-	/// at <see cref="PicturePoints"/>[<i>w</i>]. Each line number is a 16-bit sum. The line numbers are the base game's;
-	/// the build's are <see cref="Es1ShellLines.ArmingLabels"/>' and those after it.
-	/// <para>The expansion's twin (<c>ES1XGO 0002bef8</c>) reads every line at the expansion's number, draws 0 to 2's
-	/// size 30 right as the power is, and the range at (<i>l</i> + 35, <i>t</i> + 15); its weapons 18 to 21 take
-	/// POWER:, and its empty mount is 17.</para>
+	/// <c>Arming_DrawWeaponInfo</c> (<c>0002d5bf</c>) (docs/es1/shell/arming.md#the-panel), and the expansion's
+	/// (<c>ES1XGO 0002bef8</c>) (docs/es1/shell/arming.md#the-expansions-arming). The line numbers are
+	/// <see cref="Es1ShellLines.ArmingLabels"/>' and those after it.
 	/// </summary>
 	/// <param name="context">The menu context.</param>
 	/// <param name="render">The render context drawn through.</param>
@@ -613,16 +575,8 @@ public sealed class Es1ArmingMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// <c>Arming_DrawMissileInfo</c> (<c>0002dacf</c>) (docs/es1/shell/arming.md#the-panel),
-	/// with <i>m</i> <see cref="Es1ArmingGlobals.ShownMissileType"/>: only while a mount is selected
-	/// (<c>Herc_MountHighlightShown</c>) and <i>m</i> is not 5; while memory is low the rect cleared; the alignment 0;
-	/// TYPE: and RANGE: as <see cref="DrawWeaponInfo"/> draws them; in <c>nm_ylw</c> <c>0x106</c> + <i>m</i> at (<i>l</i>
-	/// + 30, <i>t</i> + 6) and <c>0x10b</c> + <i>m</i> at (<i>l</i> + 30, <i>t</i> + 15); while memory is low, frame
-	/// <i>m</i> + 14 of <see cref="Es1ArmingGlobals.LowMemPictures"/> at <see cref="PicturePoints"/>[<i>m</i> + 14].
-	/// The expansion's twin (<c>ES1XGO 0002c2a0</c>) reads its lines at the expansion's numbers
-	/// (<see cref="Es1ShellLines.MissileTypeNames"/>, <see cref="Es1ShellLines.MissileRangeLines"/>), draws the range at
-	/// (<i>l</i> + 35, <i>t</i> + 15), and while memory is low takes frame <i>m</i> + 22 at the point
-	/// <c>ES1XGO 00093448</c> + 8 × <i>m</i>, <see cref="ExpansionPicturePoints"/>[<i>m</i> + 22]. Memory is never low here
+	/// <c>Arming_DrawMissileInfo</c> (<c>0002dacf</c>) (docs/es1/shell/arming.md#the-panel), and the expansion's
+	/// (<c>ES1XGO 0002c2a0</c>) (docs/es1/shell/arming.md#the-expansions-arming). Memory is never low here
 	/// (<see cref="Es1ArmingGlobals.LowMemory"/>).
 	/// </summary>
 	/// <param name="context">The menu context.</param>
@@ -663,6 +617,11 @@ public sealed class Es1ArmingMenu : Es1Menu {
 	/// each coordinate the smaller and the larger of the two: filled under the brush {0, fill}, then its edges under
 	/// {4, frame}.
 	/// </summary>
+	/// <param name="canvas">The canvas filled.</param>
+	/// <param name="xa">One corner's x.</param>
+	/// <param name="ya">One corner's y.</param>
+	/// <param name="xb">The other corner's x.</param>
+	/// <param name="yb">The other corner's y.</param>
 	private static void Clear(Es1PanelCanvas canvas, int xa, int ya, int xb, int yb) {
 		int x0 = Math.Min(xa, xb), y0 = Math.Min(ya, yb), x1 = Math.Max(xa, xb), y1 = Math.Max(ya, yb);
 		canvas.FillRect(x0, y0, x1, y1, ClearColor);

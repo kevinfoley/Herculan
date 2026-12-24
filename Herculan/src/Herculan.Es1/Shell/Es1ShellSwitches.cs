@@ -53,10 +53,8 @@ public sealed class Es1ShellSwitches {
 	public GameLanguage Language { get; private set; } = GameLanguage.English;
 
 	/// <summary>
-	/// <c>Shell_ParseCommandLine</c> on the arguments after the program's path, which retail
-	/// does not look at: from the last to the first, an argument opening with <c>/</c> or <c>-</c> is <c>-eggplant</c> when
-	/// it is that exactly, and is otherwise looked up by its second character, upper-cased, among the five dwords at
-	/// <c>0007e76c</c>; an argument matching none is passed over.
+	/// <c>Shell_ParseCommandLine</c> (docs/es1/shell/startup.md#the-command-line). An argument matching no switch is passed
+	/// over.
 	/// </summary>
 	/// <param name="arguments">The arguments after the program's path.</param>
 	/// <param name="build">The build the install runs, whose shell alone takes <c>-F</c> and <c>-G</c>.</param>

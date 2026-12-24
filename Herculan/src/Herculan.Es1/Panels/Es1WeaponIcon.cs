@@ -4,9 +4,9 @@ using Herculan.Es1.View;
 namespace Herculan.Es1.Panels;
 
 /// <summary>
-/// One of a machine's weapon icons, a <c>0x22</c>-byte entry of the list <c>PaperDoll_BuildWeaponIcons</c>
-/// (<c>ES1DBSIM 0003058c</c>) builds per <c>.PDG</c> hardpoint (docs/es1/simulation/paper-doll.md#the-weapon-icons), which
-/// the Heads-Down Display's damage screen draws over the doll. Positions are relative to the doll's origin.
+/// One of a machine's weapon icons, an entry of the list <c>PaperDoll_BuildWeaponIcons</c> (<c>ES1DBSIM 0003058c</c>)
+/// builds per <c>.PDG</c> hardpoint (docs/es1/simulation/paper-doll.md#the-weapon-icons), which the Heads-Down
+/// Display's damage screen draws over the doll. Positions are relative to the doll's origin.
 /// </summary>
 public sealed class Es1WeaponIcon {
 	/// <summary><c>+0</c>, the icon's frame of <c>dba\weapons</c>; none for a hardpoint with no mount or no icon.</summary>

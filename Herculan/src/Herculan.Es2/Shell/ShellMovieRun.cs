@@ -119,6 +119,10 @@ public sealed class ShellMovieRun : IDisposable {
 	private bool _introSkipped;
 	private long _locationShownAt;
 
+	/// <param name="queue">The movies to play.</param>
+	/// <param name="hooks">What the run asks of the shell.</param>
+	/// <param name="sound">The shell's sounds, or null.</param>
+	/// <param name="audio">The audio backend, or null.</param>
 	/// <param name="volumes">The player's volumes the soundtracks are heard at (<see cref="MoviePlayer.StartAudio"/>); none for full volume.</param>
 	public ShellMovieRun(ShellMovieQueue queue, ShellMovieHooks hooks, ShellSound? sound, IAudioBackend? audio,
 			AudioVolumes? volumes = null) {
@@ -168,6 +172,8 @@ public sealed class ShellMovieRun : IDisposable {
 	/// <summary>
 	/// One step of the run.
 	/// </summary>
+	/// <param name="gl">The GL context.</param>
+	/// <param name="delta">The time since the last step.</param>
 	/// <param name="stopPressed">A mouse button, Esc or Space going down since the last step, which ends the movie on screen.</param>
 	public void Update(GL gl, TimeSpan delta, bool stopPressed) {
 		switch (_stage) {

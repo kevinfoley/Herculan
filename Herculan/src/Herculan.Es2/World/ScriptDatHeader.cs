@@ -97,6 +97,7 @@ public readonly struct ScriptDatHeader {
 	/// <para>The two cheat flags are read as <c>== 1</c> rather than as "nonzero", which is how both
 	/// of their readers spell the test.</para>
 	/// </summary>
+	/// <param name="script">The parsed <c>script.dat</c>.</param>
 	public static ScriptDatHeader From(ScriptDat script) => new(
 		script.TheaterIndex,
 		script.ZoneIndex,

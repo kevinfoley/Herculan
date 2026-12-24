@@ -314,10 +314,13 @@ public sealed partial class MechObject {
 	/// <i>undamaged</i> base, not of the generator-reduced figure, which is the original's own
 	/// arithmetic and means a battered machine still gets the full pod bonus.</para>
 	/// </summary>
+	/// <param name="baseCapacity">The chassis's shield capacity before damage and pods.</param>
 	/// <param name="generatorDamage">
 	/// Dependent sub-piece 4 — the shield generator — as a Q8 fraction, 0 pristine. The original
 	/// spells this reading out inline rather than going through <c>Component_ReadDamagePercent</c>.
 	/// </param>
+	/// <param name="shieldPod">Whether a Shield Pod is fitted.</param>
+	/// <param name="podDamage">The pod's damage.</param>
 	public static short ShieldCapacity(short baseCapacity, short generatorDamage, bool shieldPod,
 			short podDamage) {
 		short capacity = baseCapacity;
@@ -389,10 +392,8 @@ public sealed partial class MechObject {
 	/// <see cref="EnergyPoolReserve"/>, the floor the tick holds back and the lowest a running
 	/// machine settles at. The host's debug panel is the only caller.
 	///
-	/// <para>Nothing in the engine spends the pool hard enough to reach the floor yet — energy
-	/// weapons are a later milestone and the shields alone draw less than the reactor makes — so this
-	/// is how the refill is watched: from 500 the pool climbs back at the reactor's rate, minus
-	/// whatever the shields are still taking.</para>
+	/// <para>It is for watching the refill: from the reserve the pool climbs back at the reactor's rate,
+	/// less whatever the weapons and shields are taking.</para>
 	/// </summary>
 	public void DrainEnergyPoolForTest() => EnergyPool = EnergyPoolReserve;
 

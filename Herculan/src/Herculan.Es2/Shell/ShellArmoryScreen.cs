@@ -374,6 +374,7 @@ public sealed class ShellArmoryScreen {
 	/// <c>row * 5</c>. Returns whether the selection moved; the original runs it again on the lit row
 	/// while weapons are built automatically, which changes nothing.
 	/// </summary>
+	/// <param name="row">The row to select.</param>
 	private bool SelectRow(int row) {
 		if (row == SelectedRow) {
 			return false;
@@ -444,6 +445,8 @@ public sealed class ShellArmoryScreen {
 	/// Draws the whole screen into a surface. The caller clears it first.
 	/// </summary>
 	/// <param name="surface">The surface to draw into.</param>
+	/// <param name="text">The shell's text painter.</param>
+	/// <param name="sprites">The screen's sprite art.</param>
 	/// <param name="lit">The widget a press has lit.</param>
 	public void Paint(ShellSurface surface, ShellText? text, HudSpriteSheet? sprites, ShellWidget? lit) {
 		var font = sprites?.Font(ShellArt.ScreenFont);

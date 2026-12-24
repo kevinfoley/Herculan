@@ -177,13 +177,6 @@ public readonly record struct BaseComponentType(
 /// of zero leaves the thread parked for something else to position it, which is what an armed
 /// structure's turret seek does with both of its; the radar masts state real rates and spin freely.
 /// </param>
-/// <param name="ThreatensAttackers">
-/// <c>+0x2e != 0</c> — the AI treats this type as dangerous. Nonzero on the two armed structures
-/// (gun tower, missile tower), the mobile missile vehicle, the generator and the transport, and it
-/// changes two decisions: a crippled machine flees from one instead of pressing the attack, and an
-/// attacking machine circles one instead of standing off. See
-/// docs/retail/simulation/ai-combat-states.md#basesdat-0x2e.
-/// </param>
 /// <param name="AnimCellSequence">
 /// <c>+0x24</c> — which cell sequence <c>Base_ThinkTick</c> (<c>00403ca8</c>) steps to animate the
 /// standing structure, or negative for a type that does not animate. It is the same per-sequence
@@ -209,8 +202,12 @@ public readonly record struct BaseType(
 	short AnimThreadCount, short[] AnimThreadRates, BaseComponentType[] Components) {
 
 	/// <summary>
-	/// <c>+0x2e != 0</c> — see <see cref="Armament"/>, which is the same field read as the value it
-	/// is.
+	/// <c>+0x2e != 0</c> — the AI treats this type as dangerous. Nonzero on the two armed structures
+	/// (gun tower, missile tower), the mobile missile vehicle, the generator and the transport, and it
+	/// changes two decisions: a crippled machine flees from one instead of pressing the attack, and an
+	/// attacking machine circles one instead of standing off. See
+	/// docs/retail/simulation/ai-combat-states.md#basesdat-0x2e.
+	/// It is <see cref="Armament"/> read as a flag.
 	/// </summary>
 	public bool ThreatensAttackers => Armament != BaseArmament.None;
 }

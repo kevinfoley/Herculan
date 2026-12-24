@@ -230,6 +230,13 @@ internal static class ConsoleGaugePainter {
 	/// colour for this instance is the row background it was built with.</para>
 	/// </summary>
 	/// <param name="meterValue">The bar's value over its own 0-1024 range.</param>
+	/// <param name="left">The bar's left edge.</param>
+	/// <param name="top">The bar's top edge.</param>
+	/// <param name="width">The bar's width.</param>
+	/// <param name="height">The bar's height.</param>
+	/// <param name="fillEven">The colour of the even stripes.</param>
+	/// <param name="fillOdd">The colour of the odd stripes.</param>
+	/// <param name="fillRect">Fills one rectangle with a colour.</param>
 	private static void AddChargeBar(int meterValue, float left, float top, float width, float height,
 			Vector3 fillEven, Vector3 fillOdd, Action<float, float, float, float, Vector3> fillRect) {
 		const int Range = 0x400;

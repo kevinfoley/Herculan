@@ -12,12 +12,13 @@ namespace Herculan.Es1.Host.Install;
 /// The base game's disc is told by its <c>INSTALL.SCR</c> and
 /// <c>GO.EXE</c> (<see cref="Es1Installer"/>), and the one choice is the size, the full install first chosen. The
 /// expansion's disc is told by its <c>INSTALL\ENGLISH\INSTALL.SCR</c> and <c>VOL\PZONES1.VOL</c>
-/// (<see cref="Es1ExpansionInstaller"/>), and it goes over the Metaltech: Earthsiege install the destination names, in
-/// the layout the script takes by that install, as retail's <c>INSTALL.BAT</c> asks for the folder EarthSiege was
-/// installed to. A finished install keeps its source as the disc the movies play from (<see cref="Es1Disc"/>), and a
-/// minimum or medium one its programs and archives, as <c>ES.BAT</c> names the CD it came from. Retail's installers are
-/// the discs' scripts under <c>COPYFILZ.EXE</c>.
+/// (<see cref="Es1ExpansionInstaller"/>), and it goes over the Metaltech: Earthsiege install at the destination, in the
+/// layout the script takes by that install, as retail's <c>INSTALL.BAT</c> asks for the folder EarthSiege was installed
+/// to. A finished install keeps its source as the disc the movies play from (<see cref="Es1Disc"/>), and a minimum or
+/// medium one its programs and archives, as <c>ES.BAT</c> records the CD it came from. Retail's installers are the
+/// discs' scripts under <c>COPYFILZ.EXE</c>.
 /// </summary>
+/// <param name="localization">The host's strings.</param>
 /// <param name="expansionOnly">Whether only the expansion's disc is taken, as Settings' "Install the expansion" takes it.</param>
 sealed class Es1DiscInstaller(LocalizationTable localization, bool expansionOnly = false) : IDiscInstaller {
 	private const string ExpansionKeyPrefix = "es1_expansion_install";

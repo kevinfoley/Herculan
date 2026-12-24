@@ -67,6 +67,8 @@ public abstract class Es1SliderWidget : Es1Widget {
 	/// held to <i>x0</i> … <i>x1</i> − length, or its <i>y</i>, held to <i>y0</i> + length … <i>y1</i>, each as an
 	/// <c>int16</c>.
 	/// </summary>
+	/// <param name="x">The point's column.</param>
+	/// <param name="y">The point's row.</param>
 	public override void DragTo(int x, int y) {
 		PreviousPosition = Position;
 		if (Horizontal) {

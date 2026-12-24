@@ -9,9 +9,8 @@ namespace Herculan.Es1.Flic;
 ///
 /// <para>A start plays the sound as unsigned 8-bit mono at <see cref="Rate"/>, the rate <c>SoundSys_Open</c>
 /// (<c>00005f08</c>) gives the digital driver, through a stream of the host's mixer, whose frame being heard is the
-/// position. PLACEHOLDER (decision 26 of docs/herculan/plan-es1-first-mission.md, as <see cref="Sound.Es1DigitalDriver"/>):
-/// the volume <c>0x7fff</c> <c>Flic_DecodeSound</c> sets reaches the mixer as its share of <c>0x7fff</c>, full, and the
-/// sound plays in the center.</para>
+/// position. PLACEHOLDER (as <see cref="Sound.Es1DigitalDriver"/>): the volume <c>0x7fff</c> <c>Flic_DecodeSound</c>
+/// sets reaches the mixer as its share of <c>0x7fff</c>, full, and the sound plays in the center.</para>
 ///
 /// <para>With no stream, under the host's <c>--no-sound</c> or with no audio device, a started sound's position is
 /// counted on the clock from its start at <see cref="Rate"/> bytes a second, as a sound card plays it, and nothing is
@@ -47,7 +46,7 @@ public sealed class Es1FlicSound : IDisposable {
 
 	/// <param name="backend">The host's mixer; with <see cref="NullAudioBackend"/> no sound is heard.</param>
 	/// <param name="pathFlic"><c>RESOURCE.CFG</c>'s <c>[FlicPlayer]</c> <c>pathFlic</c>, which a sound's name follows.</param>
-	/// <param name="read">The bytes of the file a DOS path names, or null when it does not open.</param>
+	/// <param name="read">The bytes of the file a DOS path refers to, or null when it does not open.</param>
 	/// <param name="volumes">This engine's own: the player's volumes, whose effects volume every sound is heard at, a change
 	/// to it reaching the sounds playing at the next <see cref="Update"/>; none for full volume.</param>
 	/// <param name="level">The share of full volume the sounds play at, 0 to 1.</param>

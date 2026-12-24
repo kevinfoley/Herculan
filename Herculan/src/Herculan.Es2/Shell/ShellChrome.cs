@@ -66,6 +66,9 @@ public static class ShellChrome {
 	/// <para>Nothing is drawn at all when the widget's <c>+0x51</c> is clear, which is how each screen's
 	/// backdrop-textured root draws its bitmap and no chrome.</para>
 	/// </summary>
+	/// <param name="surface">The surface painted on.</param>
+	/// <param name="rect">The widget's rect.</param>
+	/// <param name="borderColor">The border's palette index.</param>
 	/// <param name="fill">The widget's <c>+0x59</c>: whether to clear the interior first.</param>
 	public static void PaintPanel(ShellSurface surface, ShellRect rect, byte borderColor, bool fill) {
 		int w = rect.Width - 1;
@@ -116,6 +119,12 @@ public static class ShellChrome {
 	/// the row a <c>Text</c> picks for itself (<see cref="PaintText"/>), and for half the heights the two differ
 	/// by one.</para>
 	/// </summary>
+	/// <param name="surface">The surface painted on.</param>
+	/// <param name="rect">The button's rect.</param>
+	/// <param name="borderColor">The border's palette index.</param>
+	/// <param name="font">The caption's font.</param>
+	/// <param name="caption">The caption, or null for none.</param>
+	/// <param name="captionColor">The caption's palette index.</param>
 	/// <param name="pressed">
 	/// Whether the button is lit and enabled: <c>WinButton_HandleEvent</c> (<c>004097da</c>) lights an enabled
 	/// button on either button's press and puts it out on the release and on a leave, repainting each time.
@@ -142,7 +151,11 @@ public static class ShellChrome {
 	/// framed panels, so retail's dither there lands the same colour it is dithering over and the box
 	/// reads as flat. The class default is <c>0x25</c>, which does not.</para>
 	/// </summary>
+	/// <param name="surface">The surface painted on.</param>
+	/// <param name="rect">The panel's rect.</param>
+	/// <param name="borderColor">The border's palette index.</param>
 	/// <param name="faceColor">The checkerboard's colour.</param>
+	/// <param name="fill">Whether the interior is cleared.</param>
 	public static void PaintFramedPanel(ShellSurface surface, ShellRect rect, byte borderColor,
 			byte faceColor, bool fill) {
 		int w = rect.Width - 1;
@@ -164,6 +177,10 @@ public static class ShellChrome {
 	/// a diagonal hatch and a clear plate for its title, a divider under it, and a body that is either
 	/// filled or dithered.
 	/// </summary>
+	/// <param name="surface">The surface painted on.</param>
+	/// <param name="rect">The panel's rect.</param>
+	/// <param name="borderColor">The border's palette index.</param>
+	/// <param name="faceColor">The face's palette index.</param>
 	/// <param name="bodyDitherColor">The colour of the body's 50% checkerboard when it is not filled.</param>
 	/// <param name="headerHeight">
 	/// The widget's <c>+0x61</c>, and the constructor's last argument: how tall the header strip is, and
@@ -228,6 +245,9 @@ public static class ShellChrome {
 	/// lines are a solid fill; the class is a line fill because its constructor starts them at the
 	/// bottom edge, drawing none.
 	/// </summary>
+	/// <param name="surface">The surface painted on.</param>
+	/// <param name="rect">The box's rect.</param>
+	/// <param name="borderColor">The border's palette index.</param>
 	/// <param name="lineColor">The widget's <c>+0x59</c>, <c>0x10</c> from the constructor.</param>
 	/// <param name="firstLine">The widget's <c>+0x55</c>, which the constructor sets to the rect's height.</param>
 	/// <param name="innerBorder">The widget's <c>+0x5d</c>, clear from the constructor.</param>
@@ -262,6 +282,12 @@ public static class ShellChrome {
 	/// builds — one bitmap at an offset within the widget (<c>+0x55</c>, <c>+0x59</c>), then the border
 	/// over it with no fill, so an image that reaches the edge loses its outermost pixels to the border.
 	/// </summary>
+	/// <param name="surface">The surface painted on.</param>
+	/// <param name="rect">The panel's rect.</param>
+	/// <param name="image">The bitmap, or null for none.</param>
+	/// <param name="offsetX">The bitmap's x within the widget.</param>
+	/// <param name="offsetY">The bitmap's y within the widget.</param>
+	/// <param name="borderColor">The border's palette index.</param>
 	/// <param name="border">
 	/// The widget's <c>+0x51</c>, which the constructor clears. It gates <c>ESRect_FillAndBorder</c> only:
 	/// the bitmap is blitted either way, so a panel left at the default is a bare picture.
@@ -287,6 +313,12 @@ public static class ShellChrome {
 	/// differs from the edit field's below by a pixel or two — both are reproduced as written rather
 	/// than unified, since which one a widget uses is a property of its class.</para>
 	/// </summary>
+	/// <param name="surface">The surface painted on.</param>
+	/// <param name="rect">The label's rect.</param>
+	/// <param name="font">The font.</param>
+	/// <param name="text">The string, or null for none.</param>
+	/// <param name="align">The horizontal alignment.</param>
+	/// <param name="color">The ink's palette index.</param>
 	/// <param name="backingColor">The widget's <c>+0xc1</c>/<c>+0xc5</c> pair: a value field clears its own rect first so a refresh overwrites cleanly, and a static label does not, so it draws straight over whatever the panel put down. Null is the label case.</param>
 	public static void PaintText(ShellSurface surface, ShellRect rect, HudFont? font, string? text,
 			ShellTextAlign align, byte color, byte? backingColor = null) =>
@@ -297,6 +329,13 @@ public static class ShellChrome {
 	/// centres the string by its own rule, and otherwise the row its owner chose, one below the baseline
 	/// drawn.
 	/// </summary>
+	/// <param name="surface">The surface painted on.</param>
+	/// <param name="rect">The label's rect.</param>
+	/// <param name="font">The font.</param>
+	/// <param name="text">The string, or null for none.</param>
+	/// <param name="align">The horizontal alignment.</param>
+	/// <param name="color">The ink's palette index.</param>
+	/// <param name="backingColor">The palette index behind the string, or null for none.</param>
 	/// <param name="baseline">The row baseline its owner chose, or null for a <c>Text</c> painting itself.</param>
 	private static void PaintString(ShellSurface surface, ShellRect rect, HudFont? font, string? text,
 			ShellTextAlign align, byte color, byte? backingColor, int? baseline) {
@@ -324,6 +363,10 @@ public static class ShellChrome {
 	/// its rect cleared, its string drawn left-aligned one pixel in, an optional caret block, and the
 	/// ink remapped to the field's colour.
 	/// </summary>
+	/// <param name="surface">The surface painted on.</param>
+	/// <param name="rect">The field's rect.</param>
+	/// <param name="font">The font.</param>
+	/// <param name="text">The field's string.</param>
 	/// <param name="color">The colour the ink is remapped to.</param>
 	/// <param name="caret">
 	/// The widget's <c>+0xa7</c> and <c>+0xb3</c> together: whether the field has the focus and whether
@@ -387,7 +430,10 @@ public static class ShellChrome {
 	/// down to the bottom border. The phase flips every row, and the row it
 	/// starts on is the only difference between the two callers.
 	/// </summary>
+	/// <param name="surface">The surface painted on.</param>
+	/// <param name="rect">The panel's rect.</param>
 	/// <param name="firstRow">The first row of the checkerboard.</param>
+	/// <param name="color">The checkerboard's palette index.</param>
 	private static void Dither(ShellSurface surface, ShellRect rect, int firstRow, byte color) {
 		int w = rect.Width - 1;
 		int h = rect.Height - 1;
@@ -416,7 +462,12 @@ public static class ShellChrome {
 	/// <c>Font_DrawString</c> (<c>0045409c</c>) — a run of glyphs, aligned in a field of a given width and
 	/// then advanced glyph by glyph. Each glyph's top row lands <see cref="HudFont.InkHeight"/> above the ink baseline.
 	/// </summary>
+	/// <param name="surface">The surface painted on.</param>
+	/// <param name="font">The font.</param>
+	/// <param name="text">The run of glyphs.</param>
+	/// <param name="left">The field's left edge.</param>
 	/// <param name="baselineY">The ink baseline.</param>
+	/// <param name="align">The alignment within the field.</param>
 	/// <param name="fieldWidth">The width of the field the run is aligned in.</param>
 	private static void DrawString(ShellSurface surface, HudFont font, string text, int left,
 			int baselineY, ShellTextAlign align, int fieldWidth) {

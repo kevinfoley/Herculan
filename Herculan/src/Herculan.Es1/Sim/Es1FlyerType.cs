@@ -32,7 +32,8 @@ public sealed class Es1FlyerType {
 	/// <summary>The record's place in the records, <c>FlyerType_RecordIndex</c>'s answer.</summary>
 	public int RecordIndex { get; }
 
-	/// <summary>The name <c>000bc468</c> holds for the type, which names its <c>dat\</c>, <c>dts\</c>, <c>dmg\</c> and <c>col\</c> files.</summary>
+	/// <summary>The name <c>000bc468</c> holds for the type, which its <c>dat\</c>, <c>dts\</c>, <c>dmg\</c> and
+	/// <c>col\</c> files are named after.</summary>
 	public string Name { get; }
 
 	/// <summary>
@@ -70,14 +71,12 @@ public sealed class Es1FlyerType {
 	public bool IsExpansion { get; private init; }
 
 	/// <summary>
-	/// <c>FlyerType_LoadResources</c>(<paramref name="type"/>): 34 bytes of <c>dat\&lt;name&gt;</c>, or the expansion's
-	/// 46, <c>dts\&lt;name&gt;</c> with <paramref name="bank"/>, <c>dmg\&lt;name&gt;</c> (<c>Damage_LoadMechDmgFile</c>) and
-	/// <c>col\&lt;name&gt;</c> (<c>Collision_RegisterObject</c>). Null when <c>dat\&lt;name&gt;</c> or <c>dts\&lt;name&gt;</c>
-	/// is missing, where <c>Ovl_ReadFile</c> asserts at severity 5; the base game has no <c>HOVTANK</c> <c>dat\</c> file
-	/// (docs/es1/formats/bullets-skimmer-dat.md#open).
+	/// <c>FlyerType_LoadResources</c>(<paramref name="type"/>): the type's files read
+	/// (docs/es1/formats/bullets-skimmer-dat.md#the-load-1). Null when <c>dat\&lt;name&gt;</c> or <c>dts\&lt;name&gt;</c> is
+	/// missing, where <c>Ovl_ReadFile</c> asserts at severity 5.
 	/// </summary>
 	/// <param name="content">The simulator's volumes.</param>
-	/// <param name="name">The type's name, which names its files.</param>
+	/// <param name="name">The type's name, which its files are named after.</param>
 	/// <param name="type">The type number.</param>
 	/// <param name="recordIndex">The record's place in the records.</param>
 	/// <param name="bank">The texture bank the shape takes (<see cref="Es1FlyerTypes.BankName"/>).</param>
@@ -157,10 +156,8 @@ public sealed class Es1FlyerTypes(Install.Es1Build build) {
 	public byte RecordIndex(short type) => type >= 0 && type < TypeCount ? _recordIndex[type] : NoRecord;
 
 	/// <summary>
-	/// <c>FlyerType_Register</c> (<c>0001c688</c>): a type with no record takes the count as its
-	/// record and the count goes up by 1; the <c>.DMG</c> and collision slots it reserves are the type's own fields here.
-	/// Retail writes a type outside the table unchecked, over the base game's name list pointer; such a type registers
-	/// nothing here, an engine guard.
+	/// <c>FlyerType_Register</c> (<c>0001c688</c>): a type with no record takes the next one. Retail writes a type outside the
+	/// table unchecked; such a type registers nothing here, an engine guard.
 	/// </summary>
 	/// <param name="type">The flyer type registered.</param>
 	public void Register(short type) {

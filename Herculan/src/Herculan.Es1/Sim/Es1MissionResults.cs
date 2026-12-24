@@ -30,15 +30,9 @@ public static class Es1MissionResults {
 	private const int StatusBlockTallies = 3;
 
 	/// <summary>
-	/// <c>Mission_WriteResults</c>: with <i>g</i> the player's group and <i>w</i> header word 3,
-	/// <c>data\results.dat</c> in the install opened and written with the outcome,
-	/// <c>Group_StatusLineIndex</c>(<i>g</i>, <i>w</i>), an <c>int16</c>; the award,
-	/// <c>Math_Q10Multiply</c>(<see cref="TotalSalvage"/>(<i>g</i>), <see cref="SalvageScale"/>) + flag 7 ×
-	/// <see cref="SalvageBonusPerFlag"/>, an <c>int32</c>; the count of <see cref="Es1SimGlobals.SalvagePairs"/>, an
-	/// <c>int16</c>, and each pair as two <c>int16</c>, those the total has just queued among them; and
-	/// <see cref="WriteStatusBlocks"/>. Then <c>data\mission.var</c> opened and the 100 flags, 200 bytes, written over
-	/// it. Returns false with the assert named in the error when a file does not open, where retail asserts at severity
-	/// 5 (<c>world.cpp</c> line <c>0x58</c> or <c>0x6d</c>), so the second file is not written after the first fails.
+	/// <c>Mission_WriteResults</c>: <c>data\results.dat</c> written and the mission flags back over <c>data\mission.var</c>
+	/// (docs/es1/simulation/world.md#writing-the-results--mission_writeresults-0001d698). Returns false with the assert named
+	/// in the error when a file does not open, where retail asserts, so the second file is not written after the first fails.
 	/// </summary>
 	/// <param name="player">The player's machine.</param>
 	/// <param name="globals">The simulation's globals.</param>
@@ -99,9 +93,8 @@ public static class Es1MissionResults {
 	}
 
 	/// <summary>
-	/// <c>Mission_TotalSalvage</c> (<c>0001d434</c>), whose second argument it ignores:
-	/// <see cref="SalvageValue"/> summed over every machine of <c>g_MechPool</c>, oldest first, whose group's side byte
-	/// differs from <paramref name="group"/>'s and that is immobilized or destroyed. Retail reads each machine's group
+	/// <c>Mission_TotalSalvage</c> (<c>0001d434</c>): <see cref="SalvageValue"/> summed over the wrecks of the sides other
+	/// than the group's (docs/es1/simulation/mission-groups.md#what-the-results-read). Retail reads each machine's group
 	/// unchecked; a machine with none is passed over here, an engine guard.
 	/// </summary>
 	/// <param name="group">The group whose opponents' salvage is totaled.</param>
@@ -118,13 +111,9 @@ public static class Es1MissionResults {
 	}
 
 	/// <summary>
-	/// <c>Mech_SalvageValue</c> (<c>00014034</c>): 0 when it is worth no salvage
-	/// (<see cref="Es1Mech.WorthNoSalvage"/>); otherwise each mount of its manager whose component, 19 + its hardpoint's
-	/// slot byte (<c>+0x17</c>, signed), reads below <c>0x80</c> (<see cref="Es1DamageHeader.ReadDamagePercent"/>) queued
-	/// for salvage (<see cref="Es1SimGlobals.QueueSalvage"/>) with its weapon id and ((<c>0x100</c> − reading) × 100)
-	/// &gt;&gt; 8; then <c>Math_Q10Multiply</c>(<see cref="Es1DamageHeader.WeightedArmorRemaining"/>, the chassis' salvage
-	/// scale, the type record's <c>+0x54</c>), the scale halved when component 0 reads <c>0x100</c>. Retail reads the
-	/// manager and the damage header unchecked; a machine with neither answers 0 and queues nothing here, an engine guard.
+	/// <c>Mech_SalvageValue</c> (<c>00014034</c>): what a wreck is worth, its sound enough weapons queued for salvage on the
+	/// way (docs/es1/simulation/mission-groups.md#what-the-results-read). Retail reads the manager and the damage header
+	/// unchecked; a machine with neither answers 0 and queues nothing here, an engine guard.
 	/// </summary>
 	/// <param name="machine">The machine.</param>
 	/// <param name="globals">The simulation's globals.</param>
@@ -158,12 +147,9 @@ public static class Es1MissionResults {
 	private const int FirstMountComponent = 0x13;
 
 	/// <summary>
-	/// <c>Group_WriteStatusBlocks</c> (<c>0001d2c8</c>): for each member in order,
-	/// <see cref="Es1Mech.ReadDamageReadouts"/>' entries 1 to 13, 20 to 29 and 32 to 41 each written as an <c>int16</c>
-	/// ((<c>0x100</c> − <i>r</i>) × 100) &gt;&gt; 8, then the first three of its kill tallies
-	/// (<see cref="Es1Mech.KillTallies"/>, the 6 bytes at <c>+0x23a</c>): 72 bytes a member. Retail reads every member as
-	/// a HERC; a member that is none, which no player's group holds, writes the block of a machine whose readings are all
-	/// 0 and whose tallies are 0 here, an engine guard.
+	/// <c>Group_WriteStatusBlocks</c> (<c>0001d2c8</c>): each member's conditions and kill tallies
+	/// (docs/es1/simulation/mission-groups.md#what-the-results-read). Retail reads every member as a HERC; a member that is
+	/// none, which no player's group holds, writes a block of zero readings and tallies here, an engine guard.
 	/// </summary>
 	/// <param name="group">The group written.</param>
 	/// <param name="writer">The stream written to.</param>

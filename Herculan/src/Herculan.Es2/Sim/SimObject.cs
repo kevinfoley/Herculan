@@ -32,7 +32,7 @@ public enum TargetClass : short {
 }
 
 /// <summary>
-/// Base class for everything the simulation ticks — mechs, projectiles, flyers. Traditional OOP
+/// Base class for the simulation's live objects — machines, flyers, structures and the observer camera. Traditional OOP
 /// and virtual dispatch rather than ECS, mirroring the vtable shape of DBSIM's own simulation
 /// objects: see docs/herculan/planning.md, "Simulation object architecture", for the evidence.
 ///
@@ -81,8 +81,8 @@ public abstract class SimObject : Engine.Render.ILightSubject {
 	/// Whose side this object is on. In the original it is not on the object at all — it is
 	/// <c>group[+0x12]</c>, reached through the object's own group pointer at <c>obj+0x45</c>, and
 	/// every "friend or foe" test in the simulation is a byte comparison of two objects' copies.
-	/// Groups are not modelled here, so the placement's own side is copied onto the object at spawn;
-	/// nothing in the original ever changes it mid-mission.
+	/// The placement's own side is copied onto the object at spawn; nothing in the original ever changes it
+	/// mid-mission.
 	/// </summary>
 	public MissionSide Side { get; set; } = MissionSide.Human;
 
@@ -547,7 +547,7 @@ public abstract class SimObject : Engine.Render.ILightSubject {
 	/// <para>The pod is the only caller of this slot or of <see cref="ComponentPresent"/>, and its own
 	/// <see cref="TargetClass"/> fence means only <see cref="MechObject"/>'s override is ever reached.
 	/// A structure's (<c>Base_NextTargetableComponent</c>, <c>00403624</c>, over its type's whole
-	/// component list) is installed in the original and unreachable, and is left unported for that
+	/// component list) is installed in the original and unreachable, and is left out for that
 	/// reason. See docs/retail/simulation/targeting-pod.md.</para>
 	/// </summary>
 	public virtual int NextTargetableComponent(int cursor, out int componentId) {

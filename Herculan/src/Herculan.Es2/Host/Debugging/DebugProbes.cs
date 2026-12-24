@@ -11,9 +11,8 @@ namespace Herculan.Es2.Host.Debugging;
 /// </summary>
 sealed class DebugProbes {
 	// What the panel reports about the walk. The eye's rise above the machine's own origin is the
-	// whole of the cockpit bob (see MechObject.EyePosition), so tracking its swing turns "it feels
-	// wrong" into a number that can be checked against the 0.24-0.42 m a retail stride is supposed
-	// to cover.
+	// whole of the cockpit bob (see MechObject.EyePosition), so its swing can be checked against the
+	// 0.24-0.42 m a retail stride covers.
 	private Vec3i _lastMechPosition;
 	private bool _haveLastPosition;
 
@@ -70,9 +69,8 @@ sealed class DebugProbes {
 	/// rather than once per frame, because that list is cleared at the top of each tick and a frame
 	/// can cover several.
 	///
-	/// <para>This is the only thing that can currently see a shot happen: beams have no visual yet, so
-	/// the tally below is what tells you whether the trigger reached the mounts, whether the ray found
-	/// anything, and how far it got.</para>
+	/// <para>The tally tells you whether the trigger reached the mounts, whether the ray found anything,
+	/// and how far it got.</para>
 	/// </summary>
 	public void SampleBeams(SimWorld world) {
 		foreach (var beam in world.Beams) {

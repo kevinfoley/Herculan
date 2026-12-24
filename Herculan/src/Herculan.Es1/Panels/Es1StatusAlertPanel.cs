@@ -6,15 +6,14 @@ using Herculan.Es1.View;
 namespace Herculan.Es1.Panels;
 
 /// <summary>
-/// The status panel, <c>StatusAlertPanel_Ctor</c> (<c>ES1DBSIM 00046efc</c>) and <c>GeneralAlertVtable</c>
-/// (<c>0009507e</c>) (docs/es1/simulation/status-and-objectives-panels.md#the-status-panel--statusalertpanel_ctor-00046efc): the pause
-/// prompt (status 0), the quit prompt (status 1) and every mission alert, a title, up to four lines of text and one or
-/// two buttons, all picked by the status from <c>str\GNL_ALRT.STR</c>, on a plate from <c>dba\gnl2alrt</c> for
-/// statuses 0 and 1 and <c>dba\gnl_alrt</c> for the rest. Its loop answers 0 for the left button and 1 for the right.
+/// The status panel, <c>StatusAlertPanel_Ctor</c> (<c>ES1DBSIM 00046efc</c>)
+/// (docs/es1/simulation/status-and-objectives-panels.md#the-status-panel--statusalertpanel_ctor-00046efc): the pause
+/// prompt, the quit prompt and every mission alert, a title, up to four lines of text and one or two buttons, all
+/// picked by the status from <c>str\GNL_ALRT.STR</c>. Its loop answers 0 for the left button and 1 for the right.
 ///
 /// <para>On an expansion install it is the expansion's (<c>ES1XDBSIM 0004b578</c>;
-/// docs/es1/simulation/status-and-objectives-panels.md#the-expansions-panels): status <c>0x13</c>, a row of its own in the
-/// expansion's table, with two buttons, and the captions and the title lower on their rects.</para>
+/// docs/es1/simulation/status-and-objectives-panels.md#the-expansions-panels): status <c>0x13</c>, with two buttons,
+/// and the captions and the title lower on their rects.</para>
 /// </summary>
 public sealed class Es1StatusAlertPanel : Es1AlertPanel {
 	/// <summary>The panel's size, 222 × 109 on the 320 × 200 screen.</summary>
@@ -23,7 +22,7 @@ public sealed class Es1StatusAlertPanel : Es1AlertPanel {
 	/// <summary>The rows of the base game's <c>str\GNL_ALRT.STR</c>, one a status: 19 titles, then two captions and four body lines each.</summary>
 	public const int StatusCount = 19;
 
-	/// <summary><c>P</c>'s status, <c>PAUSE</c>, and <c>Ctrl+Q</c>'s and <c>Ctrl+Esc</c>'s, <c>QUIT TO DOS?</c>.</summary>
+	/// <summary>The status of <c>P</c>'s prompt, and of <c>Ctrl+Q</c>'s and <c>Ctrl+Esc</c>'s.</summary>
 	public const int PauseStatus = 0, QuitStatus = 1;
 
 	/// <summary>The buttons' size and rows: 80 × 20, from <i>y</i> 70 to 90.</summary>
@@ -47,12 +46,8 @@ public sealed class Es1StatusAlertPanel : Es1AlertPanel {
 	private readonly Es1Label[] _body = new Es1Label[BodyLines];
 
 	/// <summary>
-	/// <c>StatusAlertPanel_Ctor</c>(panel, rect, keepsScreen,
-	/// status): 222 × 109, centered with no rect given and at the rect's corner with one; the string
-	/// table's three groups; the buttons for the status (<see cref="ButtonColumns"/>), each with its caption label in
-	/// <c>cpylw</c>, centered on it with the margin (0, −3), registered with the panel's root; the plate; the title label
-	/// in <c>title</c> on a bar 20 pixels wider than the title, centered with the margin (0, −11); the four body labels in
-	/// <c>green6x8</c>, centered; widget 0 the cancel widget; and for status 2 the alert cursor left up on leaving.
+	/// <c>StatusAlertPanel_Ctor</c>: the strings, the status's buttons, the plate, the title and the body labels. The
+	/// first button is the cancel widget, and status 2 leaves the alert cursor up on leaving.
 	/// </summary>
 	/// <param name="globals">The alert globals.</param>
 	/// <param name="status">The status.</param>
@@ -104,19 +99,16 @@ public sealed class Es1StatusAlertPanel : Es1AlertPanel {
 	/// <summary>The status the panel shows.</summary>
 	public int Status { get; }
 
-	/// <summary><c>+0x318</c>: the title, <c>+0x334</c>[status].</summary>
+	/// <summary><c>+0x318</c>, the title.</summary>
 	public string? Title { get; }
 
 	/// <summary><c>+0x324</c>: the four body labels.</summary>
 	public IReadOnlyList<Es1Label> BodyLabels => _body;
 
-	/// <summary>
-	/// The buttons' left columns for the status, the jump table <c>000950c0</c> behind an unsigned bound
-	/// against <c>0x12</c>: one at <i>x</i> 71 for 0, 2, 3, 7, 8, <c>0x11</c> and <c>0x12</c>; two at 22 and 120 for 1, 4
-	/// to 6, 9, 10 and <c>0xb</c> to <c>0x10</c>, and in the expansion for <c>0x13</c>; none for any other.
-	/// </summary>
+	/// <summary>The buttons' left columns for the status: one button, two, or none for a status with no row.</summary>
 	/// <param name="status">The status.</param>
 	/// <param name="expansion">Whether the simulator is the expansion's.</param>
+	/// <returns>One column a button.</returns>
 	public static int[] ButtonColumns(int status, bool expansion) => (uint)status switch {
 		0 or 2 or 3 or 7 or 8 or 0x11 or 0x12 => [71],
 		1 or 4 or 5 or 6 or 9 or 10 or (>= 0xb and <= 0x10) => [22, 120],
@@ -125,19 +117,23 @@ public sealed class Es1StatusAlertPanel : Es1AlertPanel {
 	};
 
 	/// <summary>Slot <c>+0xc</c>, <c>StatusAlertPanel_RunModal</c> (<c>0004730c</c>): the base's loop.</summary>
+	/// <param name="answer">Receives the answer.</param>
+	/// <returns>The waits.</returns>
 	public override IEnumerable<Es1Wait> Run(StrongBox<int> answer) => RunModal(answer);
 
-	/// <summary><c>StatusAlertPanel_GetButtonCaption</c> (<c>0004755c</c>)(panel, index): the status's caption index, <c>+0x31c</c>[index].</summary>
+	/// <summary><c>StatusAlertPanel_GetButtonCaption</c> (<c>0004755c</c>): the status's caption for the button.</summary>
 	/// <param name="index">The button's index.</param>
+	/// <returns>The caption.</returns>
 	public override string? GetButtonCaption(int index) => Text(CaptionGroup, 2 * Status + index);
 
-	/// <summary>A line of the status's body, of <c>+0x320</c>.</summary>
+	/// <summary>A line of the status's body.</summary>
 	/// <param name="line">The line's index.</param>
+	/// <returns>The line, or null when the table or the string is missing.</returns>
 	public string? BodyLine(int line) => Text(BodyGroup, BodyLines * Status + line);
 
 	/// <summary>
-	/// <c>StatusAlertPanel_OnChildClick</c> (<c>000474e4</c>)(panel, flags, child): the close byte 2
-	/// for widget 0 and 3 for widget 1, so the loop answers 0 for the left button and 1 for the right.
+	/// <c>StatusAlertPanel_OnChildClick</c> (<c>000474e4</c>): either button closes the panel, so the loop answers 0
+	/// for the left one and 1 for the right.
 	/// </summary>
 	/// <param name="flags">The click's button bits.</param>
 	/// <param name="child">The widget clicked.</param>
@@ -153,10 +149,8 @@ public sealed class Es1StatusAlertPanel : Es1AlertPanel {
 	}
 
 	/// <summary>
-	/// Slot <c>+4</c>, <c>StatusAlertPanel_Paint</c> (<c>000473c4</c>): the plate blitted with flags 0 at the panel's
-	/// corner; the title through slot <c>+8</c>; the body's lines up to the first empty one, at most four, line
-	/// <i>i</i> on label <i>i</i> + 1 when there is one line and on label <i>i</i> otherwise, so a single line stands on
-	/// the second row; then each widget's paint.
+	/// <c>StatusAlertPanel_Paint</c> (<c>000473c4</c>): the plate, the title, the body's lines up to the first empty
+	/// one and each widget. A single line stands on the second row.
 	/// </summary>
 	protected override void Paint() {
 		Canvas.Blit(Plate, Region.X0, Region.Y0);
@@ -179,5 +173,6 @@ public sealed class Es1StatusAlertPanel : Es1AlertPanel {
 	/// <summary>A string of the table's group; none when the table or the string is missing.</summary>
 	/// <param name="group">The group.</param>
 	/// <param name="index">The string's index.</param>
+	/// <returns>The string.</returns>
 	private string? Text(int group, int index) => Strings?.Text(group, index);
 }

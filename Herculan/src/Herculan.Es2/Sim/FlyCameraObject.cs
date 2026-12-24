@@ -29,9 +29,7 @@ public struct CameraInput {
 
 /// <summary>
 /// A free-flying observer camera, implemented as a <see cref="SimObject"/> so it moves through the
-/// ported fixed-point math rather than around it — the explicit goal of the first milestone (see
-/// docs/herculan/planning.md, "First milestone": <i>get a camera moving through it using the actual
-/// ported physics/math</i>).
+/// ported fixed-point math rather than around it.
 ///
 /// <para>Concretely, every part of its motion goes through the toolkit: speeds ramp toward their
 /// target with <see cref="SimMath.RateLimitedMoveToward"/> — the same slew limiter the rocket's
@@ -40,18 +38,12 @@ public struct CameraInput {
 /// (<see cref="SimMath.Q14Multiply"/>) against a binary-angle facing. The one honest caveat is the
 /// trig table itself, which is generated rather than recovered; see <see cref="BinaryAngle"/>.</para>
 ///
-/// <para>This is an observer, not a flight model. It is not pretending to be the flyer physics from
-/// <c>flyersys.cpp</c> — that is a real system with its own terrain-avoidance autopilot and belongs
-/// to a later milestone.</para>
+/// <para>This is an observer, not a flight model: the flyers fly under <see cref="FlyerObject"/>.</para>
 /// </summary>
 public sealed class FlyCameraObject : SimObject {
 	/// <summary>
 	/// Cruise speed, as a rate in the Q8 timestep scale — about 36 m/s at
 	/// <see cref="SimWorld.TicksPerSecond"/> and <see cref="Engine.Render.WorldScale.WorldUnitsPerMeter"/>.
-	///
-	/// <para>These five constants were all multiplied by 3.79 when the simulation timestep was
-	/// corrected to the original's recovered 25 Hz / 81 (see <see cref="SimWorld.TickDelta"/>);
-	/// the observer's real-world speeds are unchanged.</para>
 	/// </summary>
 	public short CruiseSpeed { get; set; } = 759;
 

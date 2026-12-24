@@ -554,6 +554,7 @@ public sealed class WeaponMounts {
 	/// <see cref="Rocket.PlayerFlownSubtype"/>, which never latches a flag. See
 	/// docs/retail/simulation/weapon-mounts.md#readiness--weaponmounts_mountisready-00410970.</para>
 	/// </summary>
+	/// <param name="mountIndex">The mount.</param>
 	/// <param name="followLink">
 	/// The original's fourth argument. Clear on the outer call and set on the recursion into the link
 	/// partner, so a pair is tested once each way round rather than endlessly.

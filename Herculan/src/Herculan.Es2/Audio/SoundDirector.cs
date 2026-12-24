@@ -548,6 +548,7 @@ public sealed class SoundDirector : IDisposable {
 	/// more than one consecutive id, which is how a single impact id picks between
 	/// <c>impacts2</c>, <c>3</c> and <c>5</c>.
 	/// </summary>
+	/// <param name="id">The sound's catalog id before variation.</param>
 	private int RollVariation(int id) {
 		if (Entry(id) is not { VariationCount: > 1 } entry) {
 			return id;

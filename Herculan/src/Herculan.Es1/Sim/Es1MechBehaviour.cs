@@ -39,9 +39,8 @@ public static class Es1MechBehaviour {
 	public static Es1BehaviourDescriptor SkirtingState(Install.Es1Build build) => build.IsExpansion ? ExpansionSkirting : States[Skirting];
 
 	/// <summary>
-	/// <c>Mech_AiTick</c> (<c>0000d8e8</c>): with a descriptor, the reassess when the countdown is 0; the countdown run
-	/// unless the (new) descriptor's flag 0 is set; the move; the think, its non-zero answer zeroing the countdown, unless
-	/// <c>+0xa9</c> is set, which is cleared instead; then <c>Behaviour_CountTick</c>.
+	/// <c>Mech_AiTick</c> (<c>0000d8e8</c>): the reassess, the dwell countdown, the move and the think
+	/// (docs/es1/simulation/mission-groups.md#the-tick).
 	/// </summary>
 	public static void AiTick(Es1Mech mech, Es1SimGlobals globals) {
 		var block = mech.Behaviour;
@@ -84,10 +83,9 @@ public static class Es1MechBehaviour {
 		mech.Behaviour.Descriptor?.Reassess is { } reassess ? reassess(mech, globals) : (short)0;
 
 	/// <summary>
-	/// <c>Mech_BehaviourInertThink</c> (<c>00018308</c>), the think of <c>dead</c> and <c>disabled</c>
-	/// (docs/es1/simulation/mech-ai.md#the-combat-states): the control law with no speed asked for and no steer
-	/// (<see cref="Es1Locomotion.LocomotionTick"/>), so the machine walks its speed off, or falls when immobilized; it
-	/// answers 0.
+	/// <c>Mech_BehaviourInertThink</c> (<c>00018308</c>), the think of <c>dead</c> and <c>disabled</c>: the control law with
+	/// nothing asked for, so the machine walks its speed off, or falls when immobilized
+	/// (docs/es1/simulation/mech-ai.md#the-combat-states).
 	/// </summary>
 	private static short InertThink(Es1Mech mech, Es1SimGlobals globals) {
 		mech.Locomotion.LocomotionTick(globals, 0, 0, 0);

@@ -11,8 +11,8 @@ namespace Herculan.Es1.View;
 /// squad cameras and the spare are each one of these (<see cref="Es1ViewChain"/>).
 ///
 /// <para>Not kept: <c>+0x12</c>–<c>+0x21</c>, the <c>TSContext</c> part and the constructor's arguments
-/// (external-views.md's Open), which every camera of the slice holds alike: the projection is the main camera's
-/// near plane and focal shift (<see cref="NearPlane"/>, <see cref="FocalPixels"/>).</para>
+/// (external-views.md's Open), which every camera here holds alike: the projection is the main camera's near plane and
+/// focal shift (<see cref="NearPlane"/>, <see cref="FocalPixels"/>).</para>
 /// </summary>
 public sealed class Es1Camera {
 	/// <summary>The modes <c>+0x36</c> holds.</summary>

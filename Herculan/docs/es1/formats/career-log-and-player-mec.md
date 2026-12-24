@@ -60,7 +60,7 @@ The expansion's shell keeps a careers log per battle set ([the expansion](bst-ba
 The expansion's `CareerLog_FindOrAdd` (`00018afc`) takes the log and the name, with no word, and differs from [the base one](#adding-a-career) in four ways:
 
 1. The name alone is matched, ignoring case, and an entry it fills gets the word 0.
-2. A new entry's paths are `CAR_`*n*`.CAR` and `CAR_`*n*`.MEC` behind the battle set's folder, the table `00076a44` of `car\` and `bar\`, joined by `00020100`. Entry 0 takes *n* 0. A later entry takes the least *n* from the count whose `.CAR` path is no entry's `+0x42`, compared byte for byte, so a base install's entries, whose paths begin `CAR\`, never equal one the expansion makes in `car\`.
+2. A new entry's paths are `CAR_`*n*`.CAR` and `CAR_`*n*`.MEC` behind the battle set's folder, the table `00076a44` of `car\` and `bar\`, joined by `00020100`. Entry 0 takes *n* 0. A later entry takes the least *n* from the count whose `.CAR` path is no entry's `+0x42`, compared byte for byte, so a base install's entries, whose paths begin `CAR\`, never equal one the expansion makes in `car\`. DOS opens the two as one file, so after a delete has left a gap in the base game's numbers, a new career in battle set 0 can be given a base career's files and overwrite them.
 3. After it fills an entry it writes the log and loads it again, which clears the added byte: every new name gets an entry and files of its own, and the log on disk holds it at once.
 4. The match and the new entry also set `0009e5b4`[word].
 

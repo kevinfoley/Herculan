@@ -11,11 +11,9 @@ using Herculan.Es1.View;
 namespace Herculan.Es1.Hdd;
 
 /// <summary>
-/// The Heads-Down Display, the cockpit's instrument <c>+0x1f5</c> (docs/es1/simulation/heads-down-display.md): the
-/// console below the dashboard, seen by looking down, with two pages, the command screen (<c>F7</c>) and the damage
-/// screen (<c>F8</c>), fifteen buttons, a title with its indicator, and three squad comm boxes. Its slots are
-/// <c>HDDGaugeVtable</c> (<c>0009451e</c>)'s: the child click <see cref="OnChildClick"/>, the paint
-/// <see cref="Repaint"/>, the per-frame <see cref="Update"/> and the key slot <see cref="KeyDispatch"/>.
+/// The Heads-Down Display (docs/es1/simulation/heads-down-display.md): the console below the dashboard, seen by looking
+/// down, with two pages, the command screen (<c>F7</c>) and the damage screen (<c>F8</c>), fifteen buttons, a title with
+/// its indicator, and three squad comm boxes. Its table is <c>HDDGaugeVtable</c> (<c>0009451e</c>).
 /// </summary>
 public sealed class Es1HddDisplay {
 	/// <summary>The pages, by <see cref="Page"/>.</summary>
@@ -89,22 +87,10 @@ public sealed class Es1HddDisplay {
 	private readonly IReadOnlyList<HudFont?> _fonts;
 
 	/// <summary>
-	/// <c>HddDisplay_Ctor</c> (<c>ES1DBSIM 0003c258</c>)(0, cockpit, block)
-	/// (docs/es1/simulation/heads-down-display.md#the-display-object--hdddisplay_ctor-0003c258): the gauge base's rect, the
-	/// block's first 16 bytes; the three comm boxes; with (<i>x</i>, <i>y</i>) its first pair, the screen rect, the damage
-	/// column and the order column moved by it, and the page −1; the command screen and then the damage screen; the
-	/// fifteen buttons, each on its rect moved by (<i>x</i>, <i>y</i>), given its frames, the arrows the diamond hit
-	/// shape when their first frame is <see cref="DiamondArrowFrame"/>, and registered on the cockpit's root; the
-	/// captions of <c>XMIT</c> and <c>CANCEL</c> and the title over button 9's rect, each in <c>cpred</c>, centered, on
-	/// <see cref="LabelFill"/>; the title indicator and each box's marker rect moved by (<i>x</i>, <i>y</i>) and its name
-	/// none; no pilot selected and page 0 set; <see cref="OnMessageBegin"/> and <see cref="OnMessageEnd"/> added to the
-	/// pilot channel (<c>MessagePort_AddBeginCallback</c>, <c>MessagePort_AddEndCallback</c>); the display stored as
-	/// <see cref="Es1SimGlobals.HddDisplayInstance"/>, no press waiting, the highlight mode the block's, the dark byte kept and the damage page's refresh the clock + 30;
-	/// and the five subjects, the player's machine named <c>YOU</c>, three empty and named with an empty string, and the
-	/// target named <c>TARGET</c>, the selector 0 on the player, the indicator's flag set and the no-subject text
-	/// <c>NO TARGET SELECTED</c>. The comm boxes' clip context, <c>GLViewport_Ctor</c>(0) at <c>CommBox_ClipContext</c>
-	/// (<c>000b15f8</c>), is made at each draw here (<see cref="Es1HddCommBox.PushVideoClip"/>); <c>dba\static</c> and
-	/// <c>str\pilots</c>, which retail loads into their globals the first time, are loaded with the display, of which
+	/// <c>HddDisplay_Ctor</c> (<c>ES1DBSIM 0003c258</c>)
+	/// (docs/es1/simulation/heads-down-display.md#the-display-object--hdddisplay_ctor-0003c258): builds the comm boxes, the two
+	/// pages, the buttons and the title, shows page 0, listens on the pilot channel and fills the five subjects. Retail loads
+	/// <c>dba\static</c> and <c>str\pilots</c> into globals the first time; here they are loaded with the display, of which
 	/// the simulator builds one.
 	/// </summary>
 	/// <param name="cockpit">The cockpit.</param>
@@ -200,7 +186,7 @@ public sealed class Es1HddDisplay {
 	/// <summary><c>+0x10</c>, the cockpit, <c>CockpitViewInstance</c>, whose machine and selection the display reads.</summary>
 	public Es1Cockpit Cockpit { get; }
 
-	/// <summary><c>+0</c>–<c>+0xc</c>, the gauge base's rect, which nothing of the display reads after the constructor.</summary>
+	/// <summary><c>+0</c>–<c>+0xc</c>, the gauge base's rect.</summary>
 	public Es1Rect Rect { get; }
 
 	/// <summary><c>+0x14</c>–<c>+0x50</c>, the fifteen buttons in index order; <c>+0x64</c>, their count.</summary>
@@ -257,10 +243,10 @@ public sealed class Es1HddDisplay {
 	/// <summary><c>+0x4e5</c>, the pressed button's index, <see cref="NoPress"/> for none.</summary>
 	public byte PressedButton { get; private set; }
 
-	/// <summary><c>+0x4e6</c>, the comm boxes' highlight mode, the block's <c>int32</c> <c>0x5e</c>.</summary>
+	/// <summary><c>+0x4e6</c>, the comm boxes' highlight mode, from the <c>.GAU</c> block.</summary>
 	public short HighlightMode { get; }
 
-	/// <summary><c>+0x4ec</c>, the dark byte <c>+0x74</c> as the last update saw it.</summary>
+	/// <summary><c>+0x4ec</c>, whether the display was dark at the last update.</summary>
 	public bool LastDark { get; private set; }
 
 	/// <summary><c>+0x4ed</c>, the clock count after which the damage page next refreshes.</summary>
@@ -317,13 +303,11 @@ public sealed class Es1HddDisplay {
 	public string? ButtonCaption(int entry) => Text(CaptionGroup, entry);
 
 	/// <summary>
-	/// <c>HddGauge_LoadPilotFrames</c> (<c>0003dab4</c>)(display, pilot, slot),
-	/// from <see cref="Es1Cockpit.LoadSquadmatePilots"/>
-	/// (docs/es1/simulation/hdd-comm-boxes.md#who-is-in-it--hddgauge_loadpilotframes-0003dab4): for slot 0 the pilot
-	/// <see cref="CommBox0PilotOverride"/> when that is not negative; the slot's box loaded
-	/// (<see cref="Es1HddCommBox.Load"/>); and the slot's squadmate and the box's name put in subject slot 1 + slot.
+	/// The display's share of <c>HddGauge_LoadPilotFrames</c> (<c>0003dab4</c>)
+	/// (docs/es1/simulation/hdd-comm-boxes.md#who-is-in-it--hddgauge_loadpilotframes-0003dab4): loads the slot's comm box and
+	/// puts its squadmate and name among the subjects.
 	/// </summary>
-	/// <param name="pilot">The pilot.</param>
+	/// <param name="pilot">The pilot; slot 0 takes <see cref="CommBox0PilotOverride"/> instead when that is not negative.</param>
 	/// <param name="slot">The squadmate's slot.</param>
 	public void LoadPilotFrames(short pilot, int slot) {
 		var box = _commBoxes[slot];
@@ -333,10 +317,9 @@ public sealed class Es1HddDisplay {
 	}
 
 	/// <summary>
-	/// <c>HddDisplay_ServiceCommBoxes</c> (<c>0003e574</c>)(display), from <see cref="Update"/> each frame and from
-	/// <see cref="OnMessageBegin"/> (docs/es1/simulation/hdd-comm-boxes.md#the-state-machine--hdddisplay_servicecommboxes-0003e574):
-	/// each comm box with a name stepped (<see cref="Es1HddCommBox.Service"/>) on the clock <c>000981c4</c> as it reads
-	/// at the start.
+	/// <c>HddDisplay_ServiceCommBoxes</c> (<c>0003e574</c>)
+	/// (docs/es1/simulation/hdd-comm-boxes.md#the-state-machine--hdddisplay_servicecommboxes-0003e574): steps each comm box
+	/// that has a name.
 	/// </summary>
 	public void ServiceCommBoxes() {
 		uint now = Cockpit.Globals.Clock.Clock;
@@ -348,11 +331,9 @@ public sealed class Es1HddDisplay {
 	}
 
 	/// <summary>
-	/// <c>HddDisplay_SetPage</c> (<c>0003d8b4</c>)(display, page)
-	/// (docs/es1/simulation/heads-down-display.md#pages-and-visibility): for a page other than the current one, the old
-	/// page's hide unless there was none, the page stored, its show, and each button the page shows put from
-	/// <see cref="Es1Widget.Hidden"/> to up and each it does not from up to hidden, either change invalidating it; then,
-	/// either way, the page's full-repaint flag and the paint stage 2.
+	/// <c>HddDisplay_SetPage</c> (<c>0003d8b4</c>)
+	/// (docs/es1/simulation/heads-down-display.md#pages-and-visibility): switches the page and the buttons shown with it, and
+	/// asks for a full repaint, also when the page is already the current one.
 	/// </summary>
 	/// <param name="page">The page.</param>
 	public void SetPage(int page) {
@@ -378,9 +359,8 @@ public sealed class Es1HddDisplay {
 	}
 
 	/// <summary>
-	/// <c>HddDisplay_SetTitle</c> (<c>0003d9b8</c>)(display): the title label written with <c>MAP</c> on page 0 and with
-	/// the entry of group 11 the damage screen's <see cref="Es1HddDamageScreen.View"/> picks on page 1; nothing on
-	/// another page or for a missing entry.
+	/// <c>HddDisplay_SetTitle</c> (<c>0003d9b8</c>) (docs/es1/simulation/heads-down-display.md#pages-and-visibility): writes
+	/// the current page's title.
 	/// </summary>
 	public void SetTitle() {
 		string? text = Page switch {
@@ -394,14 +374,9 @@ public sealed class Es1HddDisplay {
 	}
 
 	/// <summary>
-	/// Slot <c>+8</c>, <c>HddDisplay_Repaint</c> (<c>0003cb90</c>), which <c>CockpitView_InvalidateWidgets</c> runs
-	/// (docs/es1/simulation/heads-down-display.md#drawing-it): when <c>CockpitView_RectCornerVisible</c> passes the screen
-	/// rect, each button's paint; the current page's show and repaint; the title indicator filled
-	/// <see cref="IndicatorLit"/> or <see cref="IndicatorUnlit"/> by its flag; <see cref="SetTitle"/>; and each comm
-	/// box's video rect set to its button's rect inset by a pixel on every side, then filled <see cref="LabelFill"/> while
-	/// the box has no name and painted by <see cref="Es1HddCommBox.PaintIdle"/> while it has. The expansion's
-	/// (<c>ES1XDBSIM 00040d24</c>) keeps the button's whole rect as the video rect and insets only this fill
-	/// (docs/es1/simulation/heads-down-display.md#the-expansions-display).
+	/// Slot <c>+8</c>, <c>HddDisplay_Repaint</c> (<c>0003cb90</c>) (docs/es1/simulation/heads-down-display.md#drawing-it): the
+	/// full redraw of the display, while its screen is visible. The expansion's (<c>ES1XDBSIM 00040d24</c>) keeps each comm
+	/// box's whole rect as its video rect (docs/es1/simulation/heads-down-display.md#the-expansions-display).
 	/// </summary>
 	public void Repaint() {
 		if (!Cockpit.RectCornerVisible(ScreenRect)) {
@@ -434,12 +409,9 @@ public sealed class Es1HddDisplay {
 	}
 
 	/// <summary>
-	/// Slot <c>+0xc</c>, <c>HddDisplay_Update</c> (<c>0003cd28</c>), which <c>Cockpit_DrawFrame</c> runs once a frame,
-	/// with the widgets off as well (docs/es1/simulation/heads-down-display.md#drawing-it): the target step; the press
-	/// waiting (<see cref="HandleWidgetPress"/>); the comms-out latches; the comm boxes' state machine; then outside view
-	/// 4 the sensor dropout on <c>Player_DependentCondition</c>(4), the current page's full repaint when the dark byte
-	/// changed, and, while <c>CockpitView_RectCornerVisible</c> passes the screen rect, each button's flush, the damage
-	/// page's half-second refresh and the paint stages (<see cref="PaintStages"/>).
+	/// Slot <c>+0xc</c>, <c>HddDisplay_Update</c> (<c>0003cd28</c>), the display's work each frame
+	/// (docs/es1/simulation/heads-down-display.md#drawing-it): the target, the button press waiting, the comm boxes and,
+	/// outside the external view, the dropout and the drawing.
 	/// </summary>
 	public void Update() {
 		var target = Cockpit.Selection;
@@ -511,9 +483,9 @@ public sealed class Es1HddDisplay {
 	}
 
 	/// <summary>
-	/// Slot <c>+4</c>, <c>HddDisplay_OnChildClick</c> (<c>0003d430</c>)(display, value, child): the
-	/// child's index among the buttons stored as <see cref="PressedButton"/>, for <see cref="HandleWidgetPress"/> to act
-	/// on; a child not among them leaves it.
+	/// Slot <c>+4</c>, <c>HddDisplay_OnChildClick</c> (<c>0003d430</c>): keeps the clicked button's index as
+	/// <see cref="PressedButton"/> for <see cref="HandleWidgetPress"/> to act on. A widget that is not one of the buttons is
+	/// ignored.
 	/// </summary>
 	/// <param name="child">The button clicked.</param>
 	public void OnChildClick(Es1Widget child) {
@@ -524,21 +496,9 @@ public sealed class Es1HddDisplay {
 	}
 
 	/// <summary>
-	/// <c>HddDisplay_HandleWidgetPress</c> (<c>0003d48c</c>)(display), from the update
-	/// (docs/es1/simulation/heads-down-display.md#presses): nothing with no press waiting, nor while the display is dark
-	/// for a button above 1, whose press then waits. Otherwise, by the button: 0 and 1 <see cref="SetPage"/>; 2 to 7 on
-	/// page 0 the pans and zooms of the command screen's map (<see cref="Es1HddMap.PanUp"/>,
-	/// <see cref="Es1HddMap.PanDown"/>, <see cref="Es1HddMap.PanLeft"/>, <see cref="Es1HddMap.PanRight"/>,
-	/// <see cref="Es1HddMap.ZoomOut"/>, <see cref="Es1HddMap.ZoomIn"/>), each setting page 0's update flag and the
-	/// paint stage 2; 2 and 9 on page 1 the damage screen's <see cref="Es1HddDamageScreen.NextView"/> and 3 its
-	/// <see cref="Es1HddDamageScreen.PrevView"/>, each setting page 1's full-repaint flag and the stage 2; 4 and 5 on page
-	/// 1 <see cref="PreviousSubject"/> and <see cref="NextSubject"/> into the damage page's subject, then
-	/// <see cref="StepIndicator"/>; 10 to 12, page 1 first switching to 0, <see cref="SelectPilot"/> of the box's slot
-	/// when it is not the selected one and its squadmate is set and not destroyed, then the map-pick cursor in the other
-	/// views' slot while the command screen <see cref="Es1HddCommandScreen.WantsPick"/>; 13, <c>XMIT</c>, on page 0, as
-	/// <see cref="Transmit"/>; and 14, <c>CANCEL</c>, on any page, the command screen's
-	/// <see cref="Es1HddCommandScreen.CancelTransmission"/>, the arrow in the other views' slot and no pilot selected.
-	/// The press is then cleared.
+	/// <c>HddDisplay_HandleWidgetPress</c> (<c>0003d48c</c>) (docs/es1/simulation/heads-down-display.md#presses): acts on the
+	/// button press waiting, by the button and the page. While the display is dark, a press of any button but the two page
+	/// buttons waits.
 	/// </summary>
 	public void HandleWidgetPress() {
 		if (PressedButton == NoPress || (Dropout.Dark && PressedButton > DamagePageButton)) {
@@ -636,11 +596,8 @@ public sealed class Es1HddDisplay {
 	}
 
 	/// <summary>
-	/// <c>HddDisplay_SelectPilot</c> (<c>0003da08</c>)(display, slot): the selected box's lamp put out
-	/// and the box invalidated when it was lit; the selection kept as <see cref="PreviousSlot"/> and
-	/// slot stored; for a slot other than −1, its box's lamp lit and the box invalidated when it was
-	/// out, and message <see cref="PilotSelectedMessage"/> posted to the pilot channel about the slot's squadmate; last,
-	/// for any slot, the command screen's <see cref="Es1HddCommandScreen.SelectPilot"/> of the selection.
+	/// <c>HddDisplay_SelectPilot</c> (<c>0003da08</c>) (docs/es1/simulation/heads-down-display.md#presses): moves the lamp to
+	/// the slot's comm box, has the squadmate answer on the pilot channel and tells the command screen.
 	/// </summary>
 	/// <param name="slot">The slot, or −1 for none.</param>
 	public void SelectPilot(int slot) {
@@ -668,9 +625,10 @@ public sealed class Es1HddDisplay {
 	}
 
 	/// <summary>
-	/// <c>HddDisplay_NextSubject</c> (<c>0003e8d4</c>)(display) (docs/es1/simulation/heads-down-display.md#subject-stepping):
-	/// the selector one on, 5 wrapping to 0, past each empty slot but the target's; answers the slot's machine.
+	/// <c>HddDisplay_NextSubject</c> (<c>0003e8d4</c>) (docs/es1/simulation/heads-down-display.md#subject-stepping): steps the
+	/// selector on, past each empty slot but the target's.
 	/// </summary>
+	/// <returns>The new slot's machine.</returns>
 	public IEs1SimObject? NextSubject() {
 		Selector++;
 		if (Selector == SubjectCount) {
@@ -683,9 +641,10 @@ public sealed class Es1HddDisplay {
 	}
 
 	/// <summary>
-	/// <c>HddDisplay_PrevSubject</c> (<c>0003e950</c>)(display): the selector one back, −1 wrapping to the target's slot,
-	/// past each empty slot; answers the slot's machine.
+	/// <c>HddDisplay_PrevSubject</c> (<c>0003e950</c>) (docs/es1/simulation/heads-down-display.md#subject-stepping): steps the
+	/// selector back, past each empty slot.
 	/// </summary>
+	/// <returns>The new slot's machine.</returns>
 	public IEs1SimObject? PreviousSubject() {
 		Selector--;
 		if (Selector < 0) {
@@ -698,15 +657,12 @@ public sealed class Es1HddDisplay {
 	}
 
 	/// <summary>
-	/// Slot <c>+0x10</c>, <c>HddDisplay_KeyDispatch</c> (<c>0003d12c</c>)(display, code)
-	/// (docs/es1/simulation/heads-down-display.md#keys): one of <see cref="KeyCodes"/> acts and answers 1: the arrows
-	/// press buttons 2 to 5, <c>1</c> to <c>3</c> buttons 10 to 12, <c>-</c> and keypad <c>-</c> button 6, <c>=</c> and
-	/// keypad <c>+</c> button 7 (<see cref="PressButton"/>); <c>S</c>, <c>I</c> and <c>W</c> <see cref="SetPage"/> 1 and
-	/// the damage screen's <see cref="Es1HddDamageScreen.SetView"/> with 0, 1 and 2; [Ctrl]+[Alt] with keypad 4, keypad 6 and <c>\</c> <see cref="PostDebugMessage"/>. Any
-	/// other code goes to the current page's key slot, whose answer it returns. The expansion's (<c>ES1XDBSIM 000412c0</c>)
-	/// does not list the three [Ctrl]+[Alt] codes, so they go to the page too.
+	/// Slot <c>+0x10</c>, <c>HddDisplay_KeyDispatch</c> (<c>0003d12c</c>) (docs/es1/simulation/heads-down-display.md#keys): acts
+	/// on one of <see cref="KeyCodes"/> and hands any other code to the current page. The expansion's (<c>ES1XDBSIM 000412c0</c>)
+	/// does not list the three developer keys.
 	/// </summary>
 	/// <param name="code">The key code.</param>
+	/// <returns>1 for a code the display takes, otherwise the page's answer.</returns>
 	public short KeyDispatch(ushort code) {
 		switch (code) {
 			case 0x64b when !Cockpit.Globals.Build.IsExpansion:
@@ -755,9 +711,8 @@ public sealed class Es1HddDisplay {
 	}
 
 	/// <summary>
-	/// A press of a button, as <see cref="KeyDispatch"/> and the cockpit's <c>F7</c> and <c>F8</c>
-	/// make it (docs/es1/simulation/cockpit-panel.md#keys-and-the-view-device): unless its state is
-	/// <see cref="Es1Widget.Hidden"/> or 3, its click with the left button.
+	/// A button press made by a key (docs/es1/simulation/cockpit-panel.md#keys-and-the-view-device): the button's click,
+	/// unless its state is <see cref="Es1Widget.Hidden"/> or 3.
 	/// </summary>
 	/// <param name="index">The button's index.</param>
 	public void PressButton(int index) {
@@ -768,11 +723,10 @@ public sealed class Es1HddDisplay {
 	}
 
 	/// <summary>
-	/// The developer keys' case: <see cref="DebugMessageId"/> made 1 when negative, then less 1 while above 0 for a
-	/// step of −1 or plus 1 while below <see cref="LastDebugMessage"/> for 1, and {that id, the first
-	/// squadmate} posted to the pilot channel, the post reading the id's low byte.
+	/// The developer keys (docs/es1/simulation/heads-down-display.md#keys): steps <see cref="DebugMessageId"/> and has the
+	/// first squadmate say the line of that id.
 	/// </summary>
-	/// <param name="step">−1 or 1.</param>
+	/// <param name="step">−1, 0 or 1.</param>
 	private void PostDebugMessage(int step) {
 		if (DebugMessageId < 0) {
 			DebugMessageId = 1;
@@ -788,14 +742,9 @@ public sealed class Es1HddDisplay {
 	}
 
 	/// <summary>
-	/// <c>XMIT</c>'s press on page 0: with the command screen not <see cref="Es1HddCommandScreen.ReadyToSend"/>, its
-	/// message row (<see cref="Es1HddCommandScreen.SetMessageRow"/>(1, none)); otherwise
-	/// <see cref="Es1HddCommandScreen.CommitPick"/> and, with a pilot selected, the screen's
-	/// <see cref="Es1HddCommandScreen.ArmedOrder"/> as the order record's verb, the screen's pick in the record
-	/// (<see cref="Es1HddCommandScreen.FillOrderRecord"/>), the order sent to the selected slot
-	/// (<see cref="Es1Cockpit.SendOrderToSlot"/>), the arrow in the other views' cursor slot,
-	/// <see cref="Es1HddCommandScreen.CancelTransmission"/> and the selection cleared. The order record is
-	/// <c>HddOrderRecord</c> (<c>000b0ddc</c>), the global the MFD's transmit fills, <see cref="Mfd.Es1MfdDisplay.Order"/>.
+	/// <c>XMIT</c>'s press on page 0 (docs/es1/simulation/heads-down-display.md#presses): sends the armed order to the selected
+	/// squadmate, or says on the message row what is still to do. The order record, <c>HddOrderRecord</c>
+	/// (<c>000b0ddc</c>), is the one the MFD's transmit fills, <see cref="Mfd.Es1MfdDisplay.Order"/>.
 	/// </summary>
 	private void Transmit() {
 		if (!CommandScreen.ReadyToSend) {
@@ -818,11 +767,9 @@ public sealed class Es1HddDisplay {
 	}
 
 	/// <summary>
-	/// <c>HddDamageScreen_SetSubjectCaption</c> (<c>0003e9b8</c>)(display, label)
-	/// (docs/es1/simulation/heads-down-display.md#subject-stepping), from the damage screen's update: by
-	/// <see cref="Selector"/>, the label's font and fill <c>cpylw</c> on <c>0x32</c> for the player, <c>cpred</c> on
-	/// <c>0x3b</c> for the target and <c>cpred</c> on the slot's color (<see cref="Es1Cockpit.SquadSlotColor"/> of
-	/// selector − 1) for a squadmate; then the label written with the subject's name, <see cref="SubjectNames"/>[selector].
+	/// <c>HddDamageScreen_SetSubjectCaption</c> (<c>0003e9b8</c>)
+	/// (docs/es1/simulation/heads-down-display.md#subject-stepping): writes the subject's name in the colors of the player, a
+	/// squadmate or the target.
 	/// </summary>
 	/// <param name="canvas">The canvas written on.</param>
 	/// <param name="label">The caption label.</param>
@@ -836,11 +783,8 @@ public sealed class Es1HddDisplay {
 	}
 
 	/// <summary>
-	/// The subject step's end (docs/es1/simulation/heads-down-display.md#subject-stepping): the indicator's flag follows
-	/// the subject's player byte (<see cref="IEs1SimObject.IsPlayer"/>, none for no subject), and when it changes the
-	/// indicator is filled <see cref="IndicatorLit"/> or <see cref="IndicatorUnlit"/> and copied to the page on the
-	/// screen one column wider (<see cref="Es1Cockpit.DrawToCockpit"/> with 1); either way page 1's update flag and the
-	/// paint stage 2.
+	/// The end of a subject step (docs/es1/simulation/heads-down-display.md#subject-stepping): lights the title indicator for
+	/// the player's machine and schedules the damage page's update.
 	/// </summary>
 	private void StepIndicator() {
 		bool player = DamageSubject is { IsPlayer: true };
@@ -856,15 +800,8 @@ public sealed class Es1HddDisplay {
 	}
 
 	/// <summary>
-	/// The paint stages on the stage <c>+0x75</c> (docs/es1/simulation/heads-down-display.md#drawing-it). At 2: with the
-	/// page's full-repaint flag clear and its update flag set, the page's update with the stage stored; with the flag set,
-	/// the page's repaint and <see cref="SetTitle"/>; either lowering the stage. At 1: the same update with the full-repaint
-	/// flag clear; with it set, the screen rect copied from the page on the screen to the page drawn
-	/// (<see cref="Es1Cockpit.DrawToCockpit"/> with 0), <see cref="SetTitle"/>, the stage lowered and the flag cleared;
-	/// then for page 0 or 1 the update flag set and the stage 2 again. While the pilot channel has a line up the copy
-	/// makes the page on the screen the draw page first and lifts the line off around it
-	/// (<see cref="Messages.Es1PilotChannel.RestoreBackground"/> before, <see cref="Messages.Es1PilotChannel.Paint"/>
-	/// after), and leaves that page the draw page, as retail's code does.
+	/// The display's two-frame refresh (docs/es1/simulation/heads-down-display.md#drawing-it): at stage 2 and again at stage 1
+	/// the current page is repainted or updated, and pages 0 and 1 then start over.
 	/// </summary>
 	private void PaintStages() {
 		var page = _pages[Page];
@@ -914,11 +851,7 @@ public sealed class Es1HddDisplay {
 
 	/// <summary>
 	/// <c>CommBox_OnMessageBegin</c> (<c>0003e488</c>), the pilot channel's begin callback
-	/// (docs/es1/simulation/hdd-comm-boxes.md#starting-a-line): for a subject in a squadmate slot, the box of that
-	/// slot of <see cref="Es1SimGlobals.HddDisplayInstance"/> begins the line (<see cref="Es1HddCommBox.BeginMessage"/>);
-	/// when that fails, the channel's ready and cancelled latches, so the line goes by unshown; when it succeeds, the
-	/// box's deadline the clock + <see cref="Es1HddCommBox.StaticCounts"/>, its state
-	/// <see cref="Es1HddCommBox.StaticBefore"/>, and <see cref="ServiceCommBoxes"/> while the screen rect is visible.
+	/// (docs/es1/simulation/hdd-comm-boxes.md#starting-a-line): starts the line in the speaking squadmate's comm box.
 	/// </summary>
 	/// <param name="record">The queued message.</param>
 	private void OnMessageBegin(Es1QueuedMessage record) {
@@ -946,9 +879,9 @@ public sealed class Es1HddDisplay {
 	}
 
 	/// <summary>
-	/// <c>CommBox_OnMessageEnd</c> (<c>0003e53c</c>), the pilot channel's end callback, which
-	/// runs before the line leaves the screen: for a subject in a squadmate slot, that slot's box's
-	/// <see cref="Es1HddCommBox.Byte1C"/> cleared.
+	/// <c>CommBox_OnMessageEnd</c> (<c>0003e53c</c>), the pilot channel's end callback
+	/// (docs/es1/simulation/hdd-comm-boxes.md#starting-a-line): clears the speaking squadmate's box's
+	/// <see cref="Es1HddCommBox.Byte1C"/>.
 	/// </summary>
 	/// <param name="record">The queued message.</param>
 	private void OnMessageEnd(Es1QueuedMessage record) {
@@ -959,17 +892,20 @@ public sealed class Es1HddDisplay {
 	}
 
 	/// <summary>The title indicator filled by its flag, as the repaint and the subject step fill it.</summary>
+	/// <param name="canvas">The canvas drawn on.</param>
 	private void FillIndicator(Es1PanelCanvas canvas) =>
 		canvas.FillRect(TitleIndicator.X0, TitleIndicator.Y0, TitleIndicator.X1, TitleIndicator.Y1,
 			IndicatorFlag ? IndicatorLit : IndicatorUnlit);
 
-	/// <summary>A page's update flag and the paint stage 2, as a command-screen press and the command screen's own changes set them.</summary>
+	/// <summary>Sets a page's update flag and the paint stage 2.</summary>
+	/// <param name="page">The page.</param>
 	internal void ScheduleUpdate(int page) {
 		_updateFlags[page] = true;
 		Dropout.Repaint = Es1GaugeDropout.RepaintPasses;
 	}
 
-	/// <summary>A damage-screen view step's flags: page 1's full-repaint flag and the paint stage 2.</summary>
+	/// <summary>Sets a page's full-repaint flag and the paint stage 2.</summary>
+	/// <param name="page">The page.</param>
 	private void ScheduleFullRepaint(int page) {
 		_fullRepaint[page] = true;
 		Dropout.Repaint = Es1GaugeDropout.RepaintPasses;
@@ -985,6 +921,7 @@ public sealed class Es1HddDisplay {
 
 	/// <summary><c>ColorSchemePanels</c>[index], or none when its file is missing.</summary>
 	/// <param name="index">The scheme's index.</param>
+	/// <returns>The font.</returns>
 	internal HudFont? Font(int index) => index < _fonts.Count ? _fonts[index] : null;
 
 	private static bool[] Shows(params int[] buttons) {

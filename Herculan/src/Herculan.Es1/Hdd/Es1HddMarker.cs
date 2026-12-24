@@ -8,12 +8,11 @@ namespace Herculan.Es1.Hdd;
 
 /// <summary>
 /// One of the command screen's map markers (docs/es1/simulation/hdd-command-screen.md#the-markers): a frame of
-/// <c>DBA\ICONS.DBA</c> over an object or a route point, placed by the map's paint. Its slots are
-/// <c>HddMarkerVtable</c> (<c>0009495e</c>)'s: <see cref="Paint"/>, <see cref="Invalidate"/>, <see cref="OnClick"/>
-/// and <see cref="Tick"/>, the flush, with the file's copies of the button base's value, set-value and drag.
+/// <c>DBA\ICONS.DBA</c> over an object or a route point, placed by the map's paint. Its table is <c>HddMarkerVtable</c>
+/// (<c>0009495e</c>).
 /// </summary>
 public sealed class Es1HddMarker : Es1ButtonWidget {
-	/// <summary><c>+0x57</c>'s value from the marker builder: the reference a ranged marker's apparent size is scaled from.</summary>
+	/// <summary>The reference a ranged marker's apparent size is scaled from, as the marker builder sets it.</summary>
 	public const int ApparentReferenceSize = 25000;
 
 	/// <summary>
@@ -32,10 +31,9 @@ public sealed class Es1HddMarker : Es1ButtonWidget {
 	private const byte BoxFill = 0x1d;
 
 	/// <summary>
-	/// <c>HddMarker_Ctor</c> (<c>ES1DBSIM 00041c50</c>)(0, screen, the rect (0, 0, 0, 0)): the
-	/// gadget base on the rect with the screen <c>+0x20</c>, and <see cref="Toggled"/> clear. Retail loads
-	/// <c>DBA\ICONS.DBA</c> into <c>HddMarker_Icons</c> (<c>00094870</c>) the first time; this engine loads it with the
-	/// screen's map (<see cref="Es1HddMap.Icons"/>), of which the simulator builds one.
+	/// <c>HddMarker_Ctor</c> (<c>ES1DBSIM 00041c50</c>), on an empty rect. Retail loads <c>DBA\ICONS.DBA</c> the first time a
+	/// marker is built; this engine loads it with the screen's map (<see cref="Es1HddMap.Icons"/>), of which the simulator
+	/// builds one.
 	/// </summary>
 	/// <param name="screen">The command screen the marker belongs to.</param>
 	internal Es1HddMarker(Es1HddCommandScreen screen) {
@@ -102,8 +100,8 @@ public sealed class Es1HddMarker : Es1ButtonWidget {
 	public int ApparentReference { get; set; }
 
 	/// <summary>
-	/// <c>HddMarker_SetSize</c> (<c>00041fac</c>)(marker, size): the rect's <i>x1</i> <c>+8</c> and
-	/// <i>y1</i> <c>+0xc</c> = the size, and <see cref="HalfSize"/> = size &gt;&gt; 1 on both axes.
+	/// <c>HddMarker_SetSize</c> (<c>00041fac</c>): the rect's <i>x1</i> and <i>y1</i> set to the size, and
+	/// <see cref="HalfSize"/> to half of it.
 	/// </summary>
 	/// <param name="size">The size.</param>
 	public void SetSize(int size) {
@@ -112,27 +110,19 @@ public sealed class Es1HddMarker : Es1ButtonWidget {
 	}
 
 	/// <summary>
-	/// <c>Widget_MoveTo</c> (<c>000438a4</c>)(the rect, point) (docs/es1/simulation/cockpit-mouse.md#hit-testing):
-	/// the rect moved so its top-left is the point, its width and height kept.
+	/// <c>Widget_MoveTo</c> (<c>000438a4</c>) (docs/es1/simulation/cockpit-mouse.md#hit-testing): moves the rect's top-left to
+	/// the point, keeping its width and height.
 	/// </summary>
 	/// <param name="point">The new top-left.</param>
 	public void MoveTo((int X, int Y) point) =>
 		Rect = new Es1Rect(point.X, point.Y, point.X + (Rect.X1 - Rect.X0), point.Y + (Rect.Y1 - Rect.Y0));
 
 	/// <summary>
-	/// Slot <c>+4</c>, <c>HddMarker_Paint</c> (<c>00041d04</c>) (docs/es1/simulation/hdd-command-screen.md#the-markers):
-	/// inside the canvas push, the screen's map context (<see cref="Es1HddMap.InstallMapContext"/>) and the
-	/// rect's top-left back through <see cref="Es1HddMap.FromViewport"/> as the point. The frame: a route
-	/// marker's <see cref="Frame"/>; for a HERC or a flyer the point moved on both axes by <see cref="OctantNudge"/> of
-	/// its heading's octant (<see cref="Octant"/>) and <see cref="Frame"/> + octant + 1, or <see cref="Frame"/> while it
-	/// is destroyed; for a structure <see cref="Frame"/>; for any other class nothing is drawn. Not ranged: the frame
-	/// blitted at the point and <see cref="DrawnHalfSize"/> the half-size's <i>y</i>. Ranged: the apparent size <i>a</i>
-	/// = (<see cref="ApparentReference"/> &lt;&lt; 7) / <see cref="Distance"/>; below <see cref="MinimumApparentSize"/>
-	/// the point plotted in <see cref="PixelColor"/> and 0 drawn; below the frame's height, its <c>int16</c> <c>+4</c>,
-	/// the frame stretched over <i>a</i> × <i>a</i> from the point plus the half-size less <i>a</i> &gt;&gt; 1 and
-	/// <i>a</i> &gt;&gt; 1 drawn; otherwise blitted whole as a marker that is not ranged. A distance of 0, where
-	/// retail divides by it, and a frame the file lacks, which retail reads past the array, draw nothing, engine guards.
-	/// The expansion moves <i>y</i> by its own table and draws the frame through <see cref="PaintExpansion"/>.
+	/// Slot <c>+4</c>, <c>HddMarker_Paint</c> (<c>00041d04</c>) (docs/es1/simulation/hdd-command-screen.md#the-markers): draws
+	/// the marker's frame on the map. A HERC's or a flyer's frame and position go by its heading's octant, and a ranged
+	/// marker shrinks with its distance. A distance of 0, where retail divides by it, and a frame the file lacks, which retail
+	/// reads past the array, draw nothing, engine guards. The expansion moves <i>y</i> by its own table and draws the frame
+	/// through <see cref="PaintExpansion"/>.
 	/// </summary>
 	public override void Paint() {
 		var map = Map.InstallMapContext(Screen.Display.Cockpit.PushCanvasContext());
@@ -183,12 +173,8 @@ public sealed class Es1HddMarker : Es1ButtonWidget {
 
 	/// <summary>
 	/// The expansion's draw of the frame (<c>HddMarker_Paint</c>, <c>ES1XDBSIM 00046020</c>;
-	/// docs/es1/simulation/hdd-command-screen.md#the-expansions-markers), about the marker's center <i>c</i>, the point plus
-	/// the half-size. A marker that is not ranged, or whose apparent size <i>a</i> is the frame's height or more: the frame
-	/// blitted at the point and half of <see cref="RangedSize"/> drawn. Below <see cref="MinimumApparentSize"/>: a pixel at
-	/// <i>c</i> less <i>a</i> &gt;&gt; 1 and 0 drawn. Otherwise a box, <i>a</i> &gt;&gt; 1 either side of <i>c</i>, filled
-	/// <see cref="BoxFill"/> and framed in <see cref="PixelColor"/>, and <i>a</i> &gt;&gt; 1 drawn. A distance of 0 is made 1.
-	/// Then <see cref="PaintRadarRing"/> with the half-size <i>h</i> just drawn, or for the pixel its <i>a</i> &gt;&gt; 1.
+	/// docs/es1/simulation/hdd-command-screen.md#the-expansions-markers): a ranged marker too far for its icon is a box
+	/// rather than a shrunken icon, and <see cref="PaintRadarRing"/> follows every draw. A distance of 0 is made 1.
 	/// </summary>
 	/// <param name="map">The map's canvas.</param>
 	/// <param name="frame">The icon, or null.</param>
@@ -229,15 +215,14 @@ public sealed class Es1HddMarker : Es1ButtonWidget {
 	}
 
 	/// <summary>
-	/// The expansion's ring round a structure whose radar <c>+0x90</c> is on and which is not destroyed, while
-	/// <see cref="Es1HddCommandScreen.RingPhase"/> <i>n</i> is above 0: a one-pixel ring in <see cref="PixelColor"/> of
-	/// radius (<i>n</i> + 1) × <i>s</i> + <i>h</i> round the center, <i>s</i> two thirds of <i>h</i>, truncated; for an
-	/// <i>s</i> of 0, <i>s</i> 1 and a radius one less. So the ring grows in three steps and goes out for the fourth.
+	/// The expansion's ring round a structure whose radar is on and which is not destroyed, while
+	/// <see cref="Es1HddCommandScreen.RingPhase"/> is above 0. It grows in three steps and goes out for the fourth
+	/// (docs/es1/simulation/hdd-command-screen.md#the-expansions-markers).
 	/// </summary>
 	/// <param name="map">The map's canvas.</param>
 	/// <param name="centerX">The center's x.</param>
 	/// <param name="centerY">The center's y.</param>
-	/// <param name="half">The half-size <i>h</i>.</param>
+	/// <param name="half">The half-size the marker was just drawn at.</param>
 	private void PaintRadarRing(Es1PanelCanvas map, int centerX, int centerY, int half) {
 		if (Object is not { TargetClass: Mfd.Es1MfdStatusScreen.StructureClass, RadarOn: true, Destroyed: false } || Screen.RingPhase <= 0) {
 			return;
@@ -250,15 +235,15 @@ public sealed class Es1HddMarker : Es1ButtonWidget {
 	}
 
 	/// <summary>
-	/// Slot <c>+8</c>, <c>HddMarker_Invalidate</c> (<c>00041f10</c>): <see cref="PaintCounter"/> 2, and the display's page
-	/// 0 update flag and paint stage 2.
+	/// Slot <c>+8</c>, <c>HddMarker_Invalidate</c> (<c>00041f10</c>): sets <see cref="PaintCounter"/> to 2 and schedules the
+	/// command page's update.
 	/// </summary>
 	public override void Invalidate() {
 		PaintCounter = 2;
 		Screen.Display.ScheduleUpdate(Es1HddDisplay.CommandPage);
 	}
 
-	/// <summary>Slot <c>+0xc</c>, <c>HddMarker_OnClick</c> (<c>00041f78</c>)(marker, value): with bit 0 set, <see cref="Painting"/> cleared.</summary>
+	/// <summary>Slot <c>+0xc</c>, <c>HddMarker_OnClick</c> (<c>00041f78</c>): a left click clears <see cref="Painting"/>.</summary>
 	/// <param name="value">The click's button bits.</param>
 	public override void OnClick(short value) {
 		if ((value & 1) != 0) {
@@ -267,10 +252,8 @@ public sealed class Es1HddMarker : Es1ButtonWidget {
 	}
 
 	/// <summary>
-	/// Slot <c>+0x10</c>, <c>HddMarker_FlushDeferredPaint</c> (<c>00041f38</c>): while <c>CockpitView_RectCornerVisible</c>
-	/// passes the rect and <see cref="PaintCounter"/> is 2, <see cref="Paint"/> with <see cref="Painting"/> set across it,
-	/// the rect copied from the page drawn to the page on the screen (<see cref="Es1Cockpit.DrawToCockpit"/> with 1), and
-	/// the counter cleared. The markers are on no widget list, and no caller of the slot is ported.
+	/// Slot <c>+0x10</c>, <c>HddMarker_FlushDeferredPaint</c> (<c>00041f38</c>): paints a visible marker that is due and copies
+	/// it to the page on the screen. The markers are on no widget list, and no caller of the slot is ported.
 	/// </summary>
 	public override void Tick() {
 		var cockpit = Screen.Display.Cockpit;
@@ -285,17 +268,16 @@ public sealed class Es1HddMarker : Es1ButtonWidget {
 		PaintCounter = 0;
 	}
 
-	/// <summary><c>Widget_PaintUnlessByte37</c> (<c>00041f90</c>)(marker): <see cref="Paint"/> unless <see cref="Painting"/> is set.</summary>
+	/// <summary><c>Widget_PaintUnlessByte37</c> (<c>00041f90</c>): <see cref="Paint"/> unless <see cref="Painting"/> is set.</summary>
 	public void PaintUnlessPainting() {
 		if (!Painting) {
 			Paint();
 		}
 	}
 
-	/// <summary>
-	/// The heading's octant <see cref="Paint"/> reads, as an unsigned word: 0 at or below <c>0x1000</c> and at or above
-	/// <c>0xf000</c>; otherwise 7 through <c>0x3000</c>, one less for each <c>0x2000</c> past it.
-	/// </summary>
+	/// <summary>The octant of a heading, which <see cref="Paint"/> reads for a HERC or a flyer.</summary>
+	/// <param name="heading">The heading as an unsigned word.</param>
+	/// <returns>The octant, 0 to 7.</returns>
 	public static int Octant(ushort heading) {
 		if (heading >= 0xf000 || heading <= 0x1000) {
 			return 0;

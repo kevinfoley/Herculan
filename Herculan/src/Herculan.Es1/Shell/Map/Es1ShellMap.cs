@@ -14,6 +14,9 @@ using Herculan.Es1.View;
 namespace Herculan.Es1.Shell.Map;
 
 /// <summary>A point as the map keeps it: a block-1 point of <c>data\script.dat</c>, or a squad member's position, 12 bytes.</summary>
+/// <param name="X">East.</param>
+/// <param name="Y">North.</param>
+/// <param name="Z">The height.</param>
 public readonly record struct Es1MapPoint(int X, int Y, int Z);
 
 /// <summary>
@@ -27,22 +30,24 @@ public sealed class Es1MapBase {
 	/// <inheritdoc cref="Es1ScriptBase.PointRef"/>
 	public short PointRef { get; init; }
 
-	/// <summary>The side <c>+8</c>: the record's <see cref="Es1ScriptBase.Word10"/>, then the last group that names the base.</summary>
+	/// <summary>The side <c>+8</c>: the record's <see cref="Es1ScriptBase.Word10"/>, then the last group that refers to
+	/// the base.</summary>
 	public short Side { get; set; }
 }
 
 /// <summary>
 /// A zone object, the shell's <c>TS_OBJ</c> as <c>ShellMap_LoadZoneShapes</c> builds it with <c>TSObj_Ctor</c>
-/// (<c>0000e518</c>) (docs/es1/formats/zone-terrain.md#the-shells-load): the root shape it was built with, its angles at
-/// <c>+4</c> and its position at <c>+0x1e</c>.
+/// (<c>0000e518</c>) (docs/es1/formats/zone-terrain.md#the-shells-load).
 /// </summary>
 /// <param name="ShapeIndex">The record's index into <see cref="Es1ShellMap.Shapes"/>, unchecked by retail.</param>
+/// <param name="Position">The position <c>+0x1e</c>.</param>
+/// <param name="Angles">The angles <c>+4</c>.</param>
 public readonly record struct Es1MapObject(short ShapeIndex, Es1MapPoint Position, (short A, short B, short C) Angles);
 
 /// <summary>
 /// <c>Shell_MissionMap</c> (<c>000809a4</c>), the war map's map (docs/es1/shell/map.md): the base class <c>Map</c>'s
 /// camera, altitude and pan (docs/es1/shell/map.md#the-base-class), and what <c>ShellMap_Constructor</c>
-/// (<c>000094d9</c>) loads and fits (docs/es1/shell/map.md#building-it). Each member names its retail field.
+/// (<c>000094d9</c>) loads and fits (docs/es1/shell/map.md#building-it). Each member's comment gives its retail field.
 ///
 /// <para>The paint is <see cref="Es1ShellMapPaint"/>'s, the zone's shapes <see cref="Es1ShellShapes"/>' and the intro
 /// <see cref="Es1ShellMapIntro"/>'s.</para>
@@ -289,8 +294,8 @@ public sealed class Es1ShellMap {
 	public Es1ScriptGroup? Squad { get; private set; }
 
 	/// <summary>
-	/// The nav path <c>+0x6a</c>, a copy of the waypoint group the squad names (<see cref="Es1ScriptGroup.WaypointGroupRef"/>),
-	/// or none for −1.
+	/// The nav path <c>+0x6a</c>, a copy of the waypoint group the squad refers to
+	/// (<see cref="Es1ScriptGroup.WaypointGroupRef"/>), or none for −1.
 	/// </summary>
 	public short[]? NavPath { get; private set; }
 
@@ -323,14 +328,8 @@ public sealed class Es1ShellMap {
 	public (int X, int Y, int Altitude) SquadView { get; private set; }
 
 	/// <summary>
-	/// <c>ShellMap_Constructor</c> (<c>000094d9</c>)(0, <see cref="Area"/>) (docs/es1/shell/map.md#building-it): the
-	/// base class (<see cref="Es1ShellMap(Es1MapNumbers, Es1ShellMapBnd, HudFont, Es1Rect)"/>); the intro's bytes;
-	/// <see cref="DrawShapes"/>; the objective lines and <c>str\maplabel</c>'s two groups; the labels
-	/// (<see cref="BuildLabels"/>); the load (<see cref="LoadScriptDat"/>) and the two views; the intro's state; the
-	/// gadget window made the widgets' active root with <c>Widget_SetActiveRoot</c> (<c>0001070d</c>), which leaves the
-	/// pressed index alone; the gadgets (<see cref="BuildGadgets"/>); the selected gadget −1 and
-	/// <see cref="PlaceCallout"/>; the closing paints and the end byte. Retail's allocation failing returns no map;
-	/// here it cannot.
+	/// <c>ShellMap_Constructor</c> (<c>000094d9</c>)(0, <see cref="Area"/>) (docs/es1/shell/map.md#building-it). Retail's
+	/// allocation failing returns no map; here it cannot.
 	/// </summary>
 	/// <param name="installRoot">The install's root folder.</param>
 	/// <param name="content">The game content.</param>
@@ -374,12 +373,8 @@ public sealed class Es1ShellMap {
 	}
 
 	/// <summary>
-	/// The constructor's step 4 (docs/es1/shell/map.md#building-it): <c>Label_Ctor</c> (<c>0000fd20</c>) in
-	/// <see cref="LabelFont"/> for each, placed with <c>Label_SetRect</c> (<c>0000fe8e</c>) and a zero margin over a row of
-	/// the map's width and <see cref="Es1ShellMapBnd.LineSpacing"/> high: <see cref="TopLabel"/> over the top row, centred;
-	/// the <see cref="ObjectiveLabels"/> with flags 1, the first over the top row and each next a row lower; then
-	/// <see cref="CalloutLabel"/>, unplaced, its fill color <c>0x3f</c>. Both functions are ES1DBSIM's statements in other
-	/// code (docs/es1/simulation/cockpit-widgets.md#labels).
+	/// The constructor's step 4 (docs/es1/shell/map.md#building-it): <see cref="TopLabel"/>, the
+	/// <see cref="ObjectiveLabels"/> and the unplaced <see cref="CalloutLabel"/>.
 	/// </summary>
 	private void BuildLabels() {
 		int spacing = _bnd.LineSpacing;
@@ -400,10 +395,7 @@ public sealed class Es1ShellMap {
 
 	/// <summary>
 	/// <c>ShellMap_InstallCamera</c> (<c>00008fa2</c>) (docs/es1/shell/map.md#a-paint): the camera at the position plus the
-	/// pan, at the altitude, installed with <c>Raster_InstallViewProjection</c> (<c>00053ce4</c>), and
-	/// <c>Raster_SetModelTransform</c>(0): the world-to-view transform the inverse of the camera's frame,
-	/// <c>BuildEulerRotationMatrixQ14</c>(<see cref="CameraPitch"/>, 0, 0) (<see cref="Es1ShellTrig.Rotation"/>) at that
-	/// point.
+	/// pan, at the altitude, looking down with north up.
 	/// </summary>
 	public void InstallCamera() {
 		var frame = Es1ShellTrig.Rotation(CameraPitch, 0, 0);
@@ -425,11 +417,11 @@ public sealed class Es1ShellMap {
 	}
 
 	/// <summary>
-	/// The view point the clear and the grid draw at (docs/es1/shell/map.md#a-paint): <c>Raster_ModelToView</c> through
-	/// the world-to-view transform <see cref="InstallCamera"/> installed and <c>Raster_PerspectiveDivide</c> by the
-	/// camera's <see cref="FocalShift"/>, {(<i>x</i> &lt;&lt; 7) / <i>y</i>, (<i>z</i> &lt;&lt; 7) / <i>y</i>}, its
-	/// <i>y</i> negated. A point at the camera's depth, where retail divides by 0, is taken at depth 1, an engine guard.
+	/// The view point the clear and the grid draw at (docs/es1/shell/map.md#a-paint), under the camera
+	/// <see cref="InstallCamera"/> installed, its <i>y</i> negated. A point at the camera's depth, where retail divides by
+	/// 0, is taken at depth 1, an engine guard.
 	/// </summary>
+	/// <param name="point">The map point.</param>
 	public (int X, int Y) ViewPoint(Es1MapPoint point) {
 		var view = _worldToView.TransformPoint(point.X, point.Y, point.Z);
 		int depth = view.Y == 0 ? 1 : view.Y;
@@ -437,17 +429,10 @@ public sealed class Es1ShellMap {
 	}
 
 	/// <summary>
-	/// <c>ShellMap_BuildGadgets</c> (<c>0000d1bb</c>) (docs/es1/shell/map.md#the-gadgets): the camera at the full view; the
-	/// viewport and the camera installed (<c>Map_PushContext</c> (<c>00008f65</c>), <see cref="InstallCamera"/>); a gadget
-	/// for each squad slot whose member ref is not −1, <see cref="SquadLabels"/>' line 0 for slot 0 and line 1 for the rest,
-	/// of <see cref="Es1ShellMapBnd.SquadGadgetSize"/>, at the slot's position; then one for each base whose side is not
-	/// −1, its type's name in <see cref="BaseTypeNames"/>, of <see cref="Es1ShellMapBnd.SmallBaseGadgetSize"/> for the
-	/// types 5, 6 and 8 and <see cref="Es1ShellMapBnd.BaseGadgetSize"/> for the others, at its point; each appended and
-	/// registered in <see cref="Window"/> with <c>Widget_RegisterClickable</c> (<c>0001084f</c>), ES1DBSIM's; then
-	/// <c>Map_PopContext</c> (<c>00008f86</c>). Retail reads the lines, the type's name and the point unchecked, a base's
-	/// point ref of −1 among them, and writes a 51st gadget over the count; here a line past its group has no text, a point
-	/// ref past the block is (0, 0, 0) and a gadget past <see cref="GadgetCapacity"/> is reported and dropped, engine
-	/// guards.
+	/// <c>ShellMap_BuildGadgets</c> (<c>0000d1bb</c>) (docs/es1/shell/map.md#the-gadgets). Retail reads the lines, the
+	/// type's name and the point unchecked and writes a 51st gadget over the count; here a line past its group has no text,
+	/// a point ref past the block is (0, 0, 0) and a gadget past <see cref="GadgetCapacity"/> is reported and dropped,
+	/// engine guards.
 	/// </summary>
 	private void BuildGadgets() {
 		(CameraX, CameraY, Altitude) = FullView;
@@ -493,11 +478,9 @@ public sealed class Es1ShellMap {
 	}
 
 	/// <summary>
-	/// <c>ShellMap_PlaceCallout</c> (<c>0000d72b</c>) (docs/es1/shell/map.md#the-callout): nothing for the selected gadget
-	/// −1; otherwise the box <see cref="Es1ShellMapBnd.CalloutHeight"/> high beside it and the pointer
-	/// <see cref="CalloutPointer"/>, in screen pixels, and <see cref="CalloutLabel"/> placed over the box, centred with a
-	/// zero margin. The side test sets the gadget's viewport-relative left against the viewport's centre in screen pixels.
-	/// A selected index past the gadgets, which retail reads past its array, places nothing here, an engine guard.
+	/// <c>ShellMap_PlaceCallout</c> (<c>0000d72b</c>) (docs/es1/shell/map.md#the-callout): the box beside the selected
+	/// gadget, its <see cref="CalloutPointer"/> and <see cref="CalloutLabel"/>. A selected index past the gadgets, which
+	/// retail reads past its array, places nothing here, an engine guard.
 	/// </summary>
 	public void PlaceCallout() {
 		if (SelectedGadget == -1) {
@@ -539,10 +522,10 @@ public sealed class Es1ShellMap {
 	}
 
 	/// <summary>
-	/// <c>Map_PanStepFor</c> (<c>0000911c</c>): ((altitude − low <c>&gt;&gt;</c> 3) × (step top − step bottom <c>&gt;&gt;</c>
-	/// 3)) / (high − low <c>&gt;&gt;</c> 3) × 8 + step bottom, with <c>MAP.BND</c>'s altitude and step limits. Retail
-	/// divides by zero when the two altitudes are equal; here that gives the step's bottom, an engine guard.
+	/// <c>Map_PanStepFor</c> (<c>0000911c</c>) (docs/es1/shell/map.md#the-base-class). Retail divides by zero when
+	/// <c>MAP.BND</c>'s two altitudes are equal; here that gives the step's bottom, an engine guard.
 	/// </summary>
+	/// <param name="altitude">The altitude.</param>
 	public int PanStepFor(int altitude) {
 		int range = _mapNumbers.AltitudeHigh - _mapNumbers.AltitudeLow >> 3;
 		return unchecked(range == 0
@@ -571,10 +554,8 @@ public sealed class Es1ShellMap {
 	}
 
 	/// <summary>
-	/// Slot <c>+0xc</c>, <c>ShellMap_ZoomOut</c> (<c>0000d469</c>): once the intro has ended, <c>Map_ZoomOut</c>
-	/// (<c>00009010</c>), the altitude up <see cref="Es1MapNumbers.ZoomStep"/> when it stays at or below
-	/// <see cref="Es1MapNumbers.AltitudeHigh"/>, with the pan step for it; an altitude above the full view's then becomes it,
-	/// with the pan step for it again; then the gadgets and the callout placed again.
+	/// Slot <c>+0xc</c>, <c>ShellMap_ZoomOut</c> (<c>0000d469</c>) (docs/es1/shell/map.md#the-camera-moves): nothing until
+	/// the intro has ended.
 	/// </summary>
 	public void ZoomOut() {
 		if (!IntroEnded) {
@@ -700,12 +681,10 @@ public sealed class Es1ShellMap {
 	}
 
 	/// <summary>
-	/// <c>ShellMap_SelectNextGadget</c> (<c>0000d599</c>), the key <c>.</c>: <see cref="SelectedGadget"/> stepped forward,
-	/// the count wrapping to 0, until a gadget passes <see cref="InsideViewport"/>, which <see cref="PlaceCallout"/> then
-	/// places, or the index comes back to where it started. Nothing is set to redraw: the key's handler sets
-	/// <c>000809a8</c> to 3. Retail reads its array's first slot past the count with no gadget, and from −1 with no gadget
-	/// passing never comes back to its start (docs/es1/shell/map.md#open); here no gadget does nothing and a whole round
-	/// with none passing is reported and stops, engine guards.
+	/// <c>ShellMap_SelectNextGadget</c> (<c>0000d599</c>), the key <c>.</c> (docs/es1/shell/map.md#picking-a-gadget).
+	/// Retail reads its array's first slot past the count with no gadget, and from −1 with no gadget passing never comes
+	/// back to its start; here no gadget does nothing and a whole round with none passing is reported and stops, engine
+	/// guards.
 	/// </summary>
 	public void SelectNextGadget() => StepSelection(1);
 
@@ -760,6 +739,7 @@ public sealed class Es1ShellMap {
 	/// The selection steps' test: a gadget's viewport-relative rect strictly inside the viewport's screen rect
 	/// <see cref="Rect"/>, left and top beyond its left and top and right and bottom short of its right and bottom.
 	/// </summary>
+	/// <param name="rect">The gadget's rect.</param>
 	private bool InsideViewport(Es1Rect rect) =>
 		Rect.X0 < rect.X0 && Rect.Y0 < rect.Y0 && rect.X1 < Rect.X1 && rect.Y1 < Rect.Y1;
 
@@ -793,15 +773,14 @@ public sealed class Es1ShellMap {
 	}
 
 	/// <summary>
-	/// <c>ShellMap_LoadScriptDat</c> (<c>0000c068</c>) (docs/es1/shell/map.md#what-it-reads): <c>data\script.dat</c>'s
-	/// header word 3 into <see cref="HidesSide1Bases"/>; the points, widening the bounds; the margin; the headings, the
-	/// waypoint groups, the mechs and the bases, the trigger areas, actions and flyers skipped; the squad's record and
-	/// the bases' sides from the later groups; then the zone's shapes (<see cref="LoadZoneShapes"/>) by header words 0
-	/// and 1, the nav path, and the squad's positions (<see cref="PlaceSquad"/>). Retail asserts at severity 5
-	/// (<c>src\shellmap.cpp</c> lines <c>0x4c1</c>, <c>0x4c2</c>) when the file does not open, and reads past a short
-	/// one; here a file that is missing or does not read is reported and loads nothing, and with no group there is no
-	/// squad, engine guards.
+	/// <c>ShellMap_LoadScriptDat</c> (<c>0000c068</c>) (docs/es1/shell/map.md#what-it-reads). Retail asserts when
+	/// <c>data\script.dat</c> does not open and reads past a short one; here a file that is missing or does not read is
+	/// reported and loads nothing, and with no group there is no squad, engine guards.
 	/// </summary>
+	/// <param name="installRoot">The install's root folder.</param>
+	/// <param name="content">The game content.</param>
+	/// <param name="data">The shell's shared data.</param>
+	/// <param name="squadMemberCount"><c>Squad_MemberCount</c>.</param>
 	private void LoadScriptDat(string installRoot, GameContent content, Es1ShellData data, short squadMemberCount) {
 		Es1ScriptDat? script = null;
 		if (FileEntry(data, ScriptEntry) is { } name) {
@@ -851,14 +830,10 @@ public sealed class Es1ShellMap {
 	}
 
 	/// <summary>
-	/// <c>ShellMap_LoadZoneShapes</c> (<c>0000c7e3</c>)(map, <paramref name="theater"/>, <paramref name="zone"/>)
-	/// (docs/es1/formats/zone-terrain.md#the-shells-load): for a negative zone none; otherwise <c>dat\zone&lt;n&gt;</c>, the
-	/// theater's root shapes from <c>dgs\&lt;name&gt;</c> by <see cref="TheaterNames"/>
-	/// (<c>ShellMap_LoadShapeRoots</c>, <c>000092b9</c>), <c>dba\tex1</c> (<c>ShellMap_LoadResource</c>,
-	/// <c>0000923c</c>), and an object for each record. Retail asserts at severity 5 (line <c>0x565</c>) when the zone
-	/// file does not open, and indexes the names by an unchecked theater; here either is reported and loads no objects,
-	/// engine guards. <c>ShellMap_LoadShapeRoots</c>'s arena limit, <see cref="Es1ShellMapBnd.ShapeArenaSize"/>, is not
-	/// modelled: the shapes take what memory they need.
+	/// <c>ShellMap_LoadZoneShapes</c> (<c>0000c7e3</c>) (docs/es1/formats/zone-terrain.md#the-shells-load). Retail asserts
+	/// when the zone file does not open and indexes the names by an unchecked theater; here either is reported and loads no
+	/// objects, engine guards. The arena limit <see cref="Es1ShellMapBnd.ShapeArenaSize"/> is not modelled: the shapes
+	/// take what memory they need.
 	/// </summary>
 	/// <param name="content">The shell's volumes.</param>
 	/// <param name="theater">The header's word 0.</param>
@@ -889,15 +864,9 @@ public sealed class Es1ShellMap {
 	}
 
 	/// <summary>
-	/// <c>ShellMap_PlaceSquad</c> (<c>0000cab1</c>) (docs/es1/formats/formations-dat.md): <see cref="SquadSize"/> from
-	/// the member count; the squad's formation, <c>dat\mforms</c>'s record its <see cref="Es1ScriptGroup.Word30"/>
-	/// names; the heading, the squad's heading ref's, or with none the first leg of a nav path of two waypoints or
-	/// more, its <see cref="Es1ShellTrig.Atan2"/> less <c>0x4000</c>, else 0; the start, the squad's point, or with −1
-	/// the path's first waypoint's; then each slot whose member ref is not −1 and below the size at the start, every
-	/// slot after the first moved by its formation offset turned by the heading (<see cref="Es1ShellTrig.Rotation2D"/>,
-	/// <see cref="Es1ShellTrig.Rotate"/>), the height unmoved. Retail asserts at severity 5 (line <c>0x59e</c>) when
-	/// the file does not open and reads a formation, a ref or a path without checking it; here a formation it cannot
-	/// read has no offsets, and a ref past its block or a start with no path places at (0, 0, 0), engine guards.
+	/// <c>ShellMap_PlaceSquad</c> (<c>0000cab1</c>) (docs/es1/formats/formations-dat.md#the-shells-squad). Retail asserts
+	/// when <c>dat\mforms</c> does not open and reads a formation, a ref or a path without checking it; here a formation it
+	/// cannot read has no offsets, and a ref past its block or a start with no path places at (0, 0, 0), engine guards.
 	/// </summary>
 	/// <param name="content">The game content.</param>
 	/// <param name="squadMemberCount"><c>Squad_MemberCount</c>.</param>
@@ -993,6 +962,7 @@ public sealed class Es1ShellMap {
 	}
 
 	/// <summary>Each squad position whose slot's member ref is not −1, below the squad size or not; with no squad, none.</summary>
+	/// <param name="widen">What each position is passed to.</param>
 	private void WidenSquad(Action<Es1MapPoint> widen) {
 		if (Squad is not { } squad) {
 			return;
@@ -1006,9 +976,7 @@ public sealed class Es1ShellMap {
 	}
 
 	/// <summary>
-	/// The views' fit (docs/es1/shell/map.md#the-camera-views): the box widened by the margin on every side, its
-	/// centre, and the altitude the larger of the half width shifted left by <see cref="FocalShift"/> over 160 and the
-	/// half height so over 100, doubled; in 32 bits, as retail's, so an empty box wraps as it does.
+	/// The views' fit (docs/es1/shell/map.md#the-camera-views), in 32 bits, as retail's, so an empty box wraps as it does.
 	/// </summary>
 	/// <param name="minX">The box's least x.</param>
 	/// <param name="minY">The box's least y.</param>
@@ -1047,6 +1015,7 @@ public sealed class Es1ShellMap {
 	}
 
 	/// <summary>A file in the install, or none when it does not open, reported.</summary>
+	/// <param name="path">The file's path.</param>
 	private static byte[]? ReadInstallFile(string path) {
 		try {
 			return File.ReadAllBytes(path);

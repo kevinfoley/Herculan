@@ -4,6 +4,9 @@ using Herculan.Es1.View;
 namespace Herculan.Es1.Shell.Menus;
 
 /// <summary>A hotspot's handler, called with the window's render context, the hotspot's rect <c>+2</c> and its id <c>+0x16</c>.</summary>
+/// <param name="context">The window's render context.</param>
+/// <param name="rect">The hotspot's rect.</param>
+/// <param name="id">The hotspot's id.</param>
 public delegate void Es1HotspotHandler(Es1ShellRenderContext context, Es1Rect rect, short id);
 
 /// <summary>
@@ -79,13 +82,21 @@ public class Es1DUIWindow {
 	public List<Es1WindowHotspot> Hotspots { get; } = [];
 
 	/// <summary>Whether the screen point lies in the window, by its rect while <see cref="HitShape"/> is 0, as the mouse's callbacks test it.</summary>
+	/// <param name="x">The point's x, on the screen.</param>
+	/// <param name="y">The point's y, on the screen.</param>
 	public bool Holds(int x, int y) => Rect.Contains(x, y);
 
 	/// <summary>Slot <c>+4</c>, a label of a kind-1, 4 or 5 record: <c>DUIWindow_AddLabel</c> (<c>0001ae9b</c>), nothing.</summary>
+	/// <param name="mode">The label's mode.</param>
+	/// <param name="width">The label's width.</param>
+	/// <param name="x">The label's x.</param>
+	/// <param name="y">The label's y.</param>
+	/// <param name="text">The label's text.</param>
 	public virtual void AddLabel(int mode, int width, int x, int y, string text) {
 	}
 
 	/// <summary>Slot <c>+8</c>, the window's own drawing: <c>DUIWindow_DrawBackground</c> (<c>0001aeb7</c>), nothing.</summary>
+	/// <param name="context">The render context.</param>
 	public virtual void DrawBackground(Es1ShellRenderContext context) {
 	}
 
@@ -144,12 +155,11 @@ public class Es1DUIWindow {
 	}
 
 	/// <summary>
-	/// <c>DUIWindow_Update</c> (<c>0001c067</c>) (docs/es1/shell/menu-controls.md#updating-a-window--duiwindow_update-0001c067):
-	/// the translation set and <see cref="Es1MenuGlobals.InputReady"/> cleared; each control whose
-	/// <see cref="Es1DUIControl.Changed"/> is set or that holds the input (tracking 2) drawn on page 2 and then on the draw
-	/// page the display held, and its slot <c>+0x48</c> rect, moved by the window's corner, added as dirty with delay 0;
-	/// <see cref="UpdateHotspots"/>; <see cref="Es1MenuGlobals.InputReady"/> set.
+	/// <c>DUIWindow_Update</c> (<c>0001c067</c>)
+	/// (docs/es1/shell/menu-controls.md#updating-a-window--duiwindow_update-0001c067).
 	/// </summary>
+	/// <param name="globals">The menus' globals.</param>
+	/// <param name="dirty">The dirty list the drawn rects join.</param>
 	public void Update(Es1MenuGlobals globals, Es1DirtyList dirty) {
 		var display = RenderContext.Display;
 		int keptDraw = display.DrawPage;
@@ -177,6 +187,7 @@ public class Es1DUIWindow {
 	/// has its handler called on page 2 and then on the draw page the display held, its rect, moved by the window's
 	/// corner, added as dirty with delay 0, and the byte cleared.
 	/// </summary>
+	/// <param name="dirty">The dirty list the drawn rects join.</param>
 	public void UpdateHotspots(Es1DirtyList dirty) {
 		var display = RenderContext.Display;
 		int keptDraw = display.DrawPage;
@@ -314,6 +325,7 @@ public class Es1DUIWindow {
 	/// <c>DUIWindow_SetActive</c> (<c>0001c536</c>)(window) (docs/es1/shell/menu-input.md#the-active-window): the window made
 	/// <see cref="Es1MenuGlobals.Active"/>, <see cref="Activate"/>, and <see cref="Es1MenuGlobals.KeysEnabled"/> set.
 	/// </summary>
+	/// <param name="globals">The menus' globals.</param>
 	public void SetActive(Es1MenuGlobals globals) {
 		globals.Active = this;
 		Activate(globals);
@@ -326,6 +338,7 @@ public class Es1DUIWindow {
 	/// <c>+0xc</c> called; unless <c>-X</c>, the window's key subscriber registered for its key list; and
 	/// <see cref="Es1MenuGlobals.FocusIndex"/> set to the control under the pointer, relative to the window.
 	/// </summary>
+	/// <param name="globals">The menus' globals.</param>
 	private void Activate(Es1MenuGlobals globals) {
 		globals.PressedIndex = FindEnabledControlById(HoldingControlId);
 		if (globals.PressedIndex != -1) {
@@ -351,6 +364,7 @@ public class Es1DUIWindow {
 	/// key subscriber, whatever <c>-X</c> is; then <see cref="Es1MenuGlobals.Active"/> and
 	/// <see cref="Es1MenuGlobals.KeysEnabled"/> cleared.
 	/// </summary>
+	/// <param name="globals">The menus' globals.</param>
 	public static void ClearActive(Es1MenuGlobals globals) {
 		globals.HeldIndex = -1;
 		globals.Holding = false;
@@ -361,8 +375,8 @@ public class Es1DUIWindow {
 	}
 
 	/// <summary>
-	/// Whether an index names one of the controls. Retail indexes the array whatever the index is, reading past it for
-	/// −1 (<c>DUIWindow_Tracking</c> outlives the pressed index that <c>Tab</c>, a key and a new window clear); the
+	/// Whether an index is one of the controls'. Retail indexes the array whatever the index is, reading past it for −1
+	/// (<c>DUIWindow_Tracking</c> outlives the pressed index that <c>Tab</c>, a key and a new window clear); the
 	/// input's engine guards skip such an index.
 	/// </summary>
 	/// <param name="index">The control's index.</param>
@@ -373,6 +387,7 @@ public class Es1DUIWindow {
 	/// <see cref="Es1MenuGlobals.Holding"/> is set: up and changed, with no slot called, <see cref="Es1MenuGlobals.Holding"/>
 	/// cleared and <see cref="Es1MenuGlobals.HeldIndex"/> −1.
 	/// </summary>
+	/// <param name="globals">The menus' globals.</param>
 	private void LetGoOfHeld(Es1MenuGlobals globals) {
 		if (!globals.Holding) {
 			return;
@@ -388,19 +403,14 @@ public class Es1DUIWindow {
 	}
 
 	/// <summary>A control's message posted to <see cref="Es1MenuGlobals.PendingMessage"/>: (0, the index, its slot <c>+0x2c</c>, its id).</summary>
+	/// <param name="globals">The menus' globals.</param>
+	/// <param name="index">The control's index.</param>
 	private void Post(Es1MenuGlobals globals, short index) {
 		var control = Controls[index];
 		globals.PendingMessage = new Es1MenuMessage(0, index, control.GetValue(), control.Id);
 	}
 
-	/// <summary>
-	/// <c>DUIWindow_OnPress</c> (<c>0001b436</c>) (docs/es1/shell/menu-input.md#the-mouse), the point on the screen:
-	/// the holding control let go of; <see cref="Es1MenuGlobals.PressedIndex"/> the control under the point; one found
-	/// made pushed and changed, given the point relative to the window through its slot <c>+0x38</c> and
-	/// <see cref="Es1MenuGlobals.Tracking"/> set when it follows the pointer (tracking 1), or given the point and made
-	/// the holding control when it holds the input (2), and its slot <c>+0xc</c> called; the hotspot under the point
-	/// marked pressed.
-	/// </summary>
+	/// <summary><c>DUIWindow_OnPress</c> (<c>0001b436</c>) (docs/es1/shell/menu-input.md#the-mouse).</summary>
 	/// <param name="globals">The menus' globals.</param>
 	/// <param name="x">The point's x, on the screen.</param>
 	/// <param name="y">The point's y, on the screen.</param>
@@ -428,12 +438,7 @@ public class Es1DUIWindow {
 		MarkHotspot(x, y);
 	}
 
-	/// <summary>
-	/// <c>DUIWindow_OnRelease</c> (<c>0001b683</c>), the point on the screen: <see cref="Es1MenuGlobals.PressedIndex"/>
-	/// becomes the control under the point; one found posts its message when it is the control pressed before, is put
-	/// up and changed with its slot <c>+0xc</c> unless it holds the input, and
-	/// <see cref="Es1MenuGlobals.PressedIndex"/> becomes −1; the hotspot under the point marked pressed.
-	/// </summary>
+	/// <summary><c>DUIWindow_OnRelease</c> (<c>0001b683</c>) (docs/es1/shell/menu-input.md#the-mouse).</summary>
 	/// <param name="globals">The menus' globals.</param>
 	/// <param name="x">The point's x, on the screen.</param>
 	/// <param name="y">The point's y, on the screen.</param>
@@ -461,11 +466,8 @@ public class Es1DUIWindow {
 	}
 
 	/// <summary>
-	/// <c>DUIWindow_OnDrag</c> (<c>0001b8fc</c>), the point on the screen: <see cref="Es1MenuGlobals.FocusIndex"/>
-	/// becomes the control under the point; with none pressed nothing more. The pressed control, when it is the one
-	/// under the point or holds the input, is made pushed from up, and otherwise up from pushed, each change changed
-	/// and followed by its slot <c>+0xc</c>; the hotspot under the point marked pressed. A pressed index past the
-	/// controls is taken as none, an engine guard.
+	/// <c>DUIWindow_OnDrag</c> (<c>0001b8fc</c>) (docs/es1/shell/menu-input.md#the-mouse). A pressed index past the controls
+	/// is taken as none, an engine guard.
 	/// </summary>
 	/// <param name="globals">The menus' globals.</param>
 	/// <param name="x">The point's x, on the screen.</param>
@@ -495,6 +497,8 @@ public class Es1DUIWindow {
 	}
 
 	/// <summary>The hotspot <see cref="HitHotspot"/> finds at the point, relative to the window, marked pressed.</summary>
+	/// <param name="x">The point's x, relative to the window.</param>
+	/// <param name="y">The point's y, relative to the window.</param>
 	private void MarkHotspot(int x, int y) {
 		short hotspot = HitHotspot(x, y);
 		if (hotspot != -1) {
@@ -524,10 +528,8 @@ public class Es1DUIWindow {
 	}
 
 	/// <summary>
-	/// <c>DUIWindow_ReleaseControl</c> (<c>0001b7d5</c>): for an index of 0 or more whose control is not inactive, the
-	/// control's message posted when it was <see cref="Es1MenuGlobals.PressedIndex"/>, the control put up and changed
-	/// with its slot <c>+0xc</c> unless it holds the input, and <see cref="Es1MenuGlobals.PressedIndex"/> −1. An index
-	/// past the controls does nothing, an engine guard.
+	/// <c>DUIWindow_ReleaseControl</c> (<c>0001b7d5</c>) (docs/es1/shell/menu-input.md#the-keys). An index past the controls
+	/// does nothing, an engine guard.
 	/// </summary>
 	/// <param name="globals">The menus' globals.</param>
 	/// <param name="index">The control's index.</param>
@@ -577,19 +579,9 @@ public class Es1DUIWindow {
 	}
 
 	/// <summary>
-	/// <c>DUIWindow_KeySubscriber</c> (<c>0001ba73</c>) (docs/es1/shell/menu-input.md#the-keys), the
-	/// keyboard subscriber <see cref="Activate"/> registers for the window's key list: 1 while
-	/// <see cref="Es1MenuGlobals.KeysEnabled"/> is clear; then the repeat test and the release conversion, below; the
-	/// code kept as <see cref="Es1MenuGlobals.LastKey"/>; 2 for a code with <c>Alt</c>, <c>Ctrl</c> or <c>Shift</c>
-	/// (<c>0xe00</c>); and the scan code looked up among the active window's enabled controls' keys, straight into
-	/// <see cref="Es1MenuGlobals.PressedIndex"/>. Found, the control takes the pointer and the focus and is pressed on a
-	/// press code or released on a release code, and the answer is 1; otherwise 2.
-	///
-	/// <para>The repeat test is <c>(LastKey == 0xff) &amp; code</c> and the release conversion
-	/// <c>(code == 0x7f) &amp; LastKey</c> (disassembly <c>0001ba8e</c>–<c>0001baf2</c>): the source's <c>==</c> binds
-	/// before its <c>&amp;</c>, so the first answers 2 only after the code <c>0xff</c> and for an odd code, and the second
-	/// makes the code the last one's release only for the code <c>0x7f</c> after an odd press. Ported as the binary has
-	/// them; a held key's repeats press its control again, which shows nothing new.</para>
+	/// <c>DUIWindow_KeySubscriber</c> (<c>0001ba73</c>) (docs/es1/shell/menu-input.md#the-keys), the keyboard subscriber
+	/// <see cref="Activate"/> registers for the window's key list, its repeat test and release conversion ported as the
+	/// binary has them.
 	/// </summary>
 	/// <param name="globals">The menu globals.</param>
 	/// <param name="code">The key code.</param>
@@ -634,15 +626,9 @@ public class Es1DUIWindow {
 	}
 
 	/// <summary>
-	/// <c>DUIWindow_HandleNavKey</c> (<c>0001cc86</c>) (docs/es1/shell/menu-input.md#the-keys), the
-	/// dialog's key handler: nothing without an active window; otherwise by the seven codes of the table at
-	/// <c>0007f0e0</c>. <c>Tab</c> puts the pressed control up and changed, with no slot called, and moves the focus to the
-	/// next focusable control, wrapping by the remainder of the count; <c>Shift+Tab</c> and <c>Alt+Tab</c> move it to the
-	/// previous, a focus below 1 taken as the count first; both then put the pointer on it. <c>Enter</c> presses the
-	/// focused control and its release releases it.
-	///
-	/// <para><b>Engine guard:</b> retail divides by the control count and walks until a focusable control turns up, so a
-	/// window with no controls faults and one with no focusable control hangs; here either leaves the focus as it is.</para>
+	/// <c>DUIWindow_HandleNavKey</c> (<c>0001cc86</c>) (docs/es1/shell/menu-input.md#the-keys), the dialog's key handler.
+	/// <para><b>Engine guard:</b> where retail faults on a window with no controls and hangs on one with no focusable
+	/// control, here either leaves the focus as it is.</para>
 	/// </summary>
 	/// <param name="globals">The menu globals.</param>
 	/// <param name="code">The key code.</param>

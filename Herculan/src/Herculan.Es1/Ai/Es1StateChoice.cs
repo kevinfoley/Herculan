@@ -12,7 +12,7 @@ public static class Es1StateChoice {
 
 	/// <summary>
 	/// The reassess: <c>player</c> for the player's machine (<c>+0x9d</c>); any other takes the state its group's order
-	/// (<c>+4</c>) names (<see cref="StateForOrder"/>), installed through <c>Behaviour_SetState</c>. Then the target
+	/// (<c>+4</c>) selects (<see cref="StateForOrder"/>), installed through <c>Behaviour_SetState</c>. Then the target
 	/// released (<see cref="Es1Mech.ReleaseTarget"/>); it returns 1. The second pass sets <c>+0x9d</c> after the
 	/// constructor has installed <c>deciding</c> (docs/es1/formats/script-dat.md#the-second-pass), so this is how the
 	/// player's machine reaches <c>player</c>.

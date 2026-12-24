@@ -308,7 +308,7 @@ public sealed class TargetSelection {
 	/// <summary>
 	/// The copy <c>Player_PerFrameCockpitUpdate</c> makes once a frame: the cockpit's selection
 	/// becomes the machine's <c>+0x1a4</c>. Only the pilot's machine is written, and only when the
-	/// selection has actually changed — see <see cref="MechObject.Target"/> for the bookkeeping that
+	/// selection has actually changed — see <see cref="SimObject.Target"/> for the bookkeeping that
 	/// hangs off the change.
 	/// </summary>
 	public void PushToPilot() {

@@ -3,9 +3,8 @@ using System.Runtime.CompilerServices;
 namespace Herculan.Es1.Shell.Menus;
 
 /// <summary>
-/// The expansion's TRANSFER CAREER screen object, class <c>TransferCareerMenu</c> (<c>ES1XGO</c> vtable <c>00079a8a</c>,
-/// constructor <c>0003bd0c</c>): screen 1340, which the battle-set picker's TRANSFER and its LOAD into battle set 1 open,
-/// with battle set 0's careers in list 1341, its arrows 101 and 102, CANCEL (1330) and PROCEED (1350).
+/// The expansion's TRANSFER CAREER screen object, class <c>TransferCareerMenu</c>, screen 1340
+/// (docs/es1/shell/career.md#transferring-a-career).
 /// </summary>
 public sealed class Es1TransferCareerMenu : Es1Menu {
 	/// <summary>The screen and the menu, <c>dlg\menu1340.dlg</c>.</summary>
@@ -24,17 +23,9 @@ public sealed class Es1TransferCareerMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// Slot <c>+8</c>, <c>TransferCareerMenu_OnMessage</c> (<c>ES1XGO 00029350</c>). The arrows call list 1341's slots
-	/// <c>+0x1c</c> (<see cref="Es1MTStrListBox.SelectPrev"/>) and <c>+0x20</c> (<see cref="Es1MTStrListBox.SelectNext"/>).
-	/// PROCEED: <c>Shell_Mode</c> 1; <see cref="Es1ShellData.SelectedBattleSet"/> 0 and its tables
-	/// (<see cref="Es1ShellData.SelectBattleSetTables"/>); battle set 0's log's current entry set to the list's selected
-	/// line; the career loaded (<see cref="Es1CareerRoster.LoadCurrent"/>); when its player's pilot's condition is 0,
-	/// <see cref="Es1ShellScreens.TransferSavedReturnScreen"/> takes <see cref="Es1ShellScreens.ReturnScreen"/> if it is 0,
-	/// the return screen becomes 1340 and the target the KIA warning, 1250; either way
-	/// <see cref="Es1ShellData.SelectedBattleSet"/> 1 and its tables again, the target otherwise staying 1350, TRANSFER
-	/// HERCS?. CANCEL: a saved return screen put back and the saved one cleared. The list is found with
-	/// <c>DUIWindow_FindEnabledControlById</c>; with none, where retail reads the control the index −1 gives, the log's
-	/// current entry stays, an engine guard.
+	/// Slot <c>+8</c>, <c>TransferCareerMenu_OnMessage</c> (<c>ES1XGO 00029350</c>)
+	/// (docs/es1/shell/career.md#transferring-a-career). With no list, where retail reads the control the index −1 gives, the
+	/// log's current entry stays, an engine guard.
 	/// </summary>
 	public override void OnMessage(ref Es1MenuMessage message) {
 		var screens = Context.Screens;
@@ -84,8 +75,8 @@ public sealed class Es1TransferCareerMenu : Es1Menu {
 }
 
 /// <summary>
-/// The expansion's TRANSFER HERCS? screen object, class <c>TransferHercsAlert</c> (<c>ES1XGO</c> vtable <c>00079ab2</c>,
-/// constructor <c>0003bd50</c>): screen 1350, with TRANSFER HERCS (1351) and NEW HERCS (1352).
+/// The expansion's TRANSFER HERCS? screen object, class <c>TransferHercsAlert</c>, screen 1350
+/// (docs/es1/shell/career.md#transferring-a-career).
 /// </summary>
 public sealed class Es1TransferHercsAlert : Es1Menu {
 	/// <summary>The screen and the menu, <c>dlg\menu1350.dlg</c>.</summary>
@@ -101,11 +92,9 @@ public sealed class Es1TransferHercsAlert : Es1Menu {
 	}
 
 	/// <summary>
-	/// Slot <c>+8</c>, <c>TransferHercsAlert_OnMessage</c> (<c>ES1XGO 000294b0</c>): TRANSFER HERCS transfers the career
-	/// keeping its HERCs (<see cref="Es1CareerRoster.Transfer"/>(true)) and NEW HERCS without them; then, for either, as
-	/// REGISTRATION's ACCEPT goes on: the career's first mission loaded (<see cref="Es1CareerRoster.StartMission"/>) and
-	/// prepared (<see cref="Es1ShellMission.Prepare"/>), the target 1490, <c>anm\esiege3.anm</c> to play after the next
-	/// screen, and battle set 1's opening (<see cref="OnMessageWaiting"/>).
+	/// Slot <c>+8</c>, <c>TransferHercsAlert_OnMessage</c> (<c>ES1XGO 000294b0</c>): either button transfers the career, with
+	/// its HERCs or without (<see cref="Es1CareerRoster.Transfer"/>), and starts the first mission; the battle set's opening
+	/// is <see cref="OnMessageWaiting"/>'s.
 	/// </summary>
 	public override void OnMessage(ref Es1MenuMessage message) {
 		if (message.Target is not (TransferHercs or NewHercs)) {
@@ -135,8 +124,8 @@ public sealed class Es1TransferHercsAlert : Es1Menu {
 }
 
 /// <summary>
-/// The expansion's WARNING! screen object, class <c>TransferWarning</c> (<c>ES1XGO</c> vtable <c>00079ad6</c>, constructor
-/// <c>0003bd94</c>): screen 1360, "This career has already been transferred.", with CANCEL (1340) and OVERWRITE (1350).
+/// The expansion's WARNING! screen object, class <c>TransferWarning</c>, screen 1360
+/// (docs/es1/shell/career.md#transferring-a-career).
 /// </summary>
 public sealed class Es1TransferWarning : Es1Menu {
 	/// <summary>The screen and the menu, <c>dlg\menu1360.dlg</c>.</summary>

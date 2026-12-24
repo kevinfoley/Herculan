@@ -259,7 +259,7 @@ public readonly record struct CockpitWidget(CockpitWidgetId Id, CockpitSurface S
 	/// (<c>00452388</c>), inclusive on all four edges as the original's is.
 	///
 	/// <para>The original's other case, a Manhattan-distance circular test selected by a per-widget
-	/// flag, is not implemented: every cockpit widget constructor clears that flag, and its setter
+	/// flag, is left out: every cockpit widget constructor clears that flag, and its setter
 	/// (<c>Widget_SetHitShape</c>, <c>0045234c</c>) has no caller <c>es2_xref.py</c> finds. See
 	/// docs/retail/simulation/cockpit-input.md §6.</para>
 	/// </summary>

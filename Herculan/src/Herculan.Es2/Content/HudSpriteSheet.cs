@@ -9,10 +9,13 @@ namespace Herculan.Es2.Content;
 /// <summary>
 /// One HUD sprite: where it sits in the shared atlas, and how big it is in cockpit pixels.
 /// </summary>
+/// <param name="Rect">Where the sprite sits in the shared atlas.</param>
+/// <param name="Width">Its width in cockpit pixels.</param>
+/// <param name="Height">Its height in cockpit pixels.</param>
 /// <param name="Scale">
 /// How many cockpit pixels one of the sprite's own pixels covers - 1 for a bank that ships in
 /// <c>hba</c> and 2 for one that only ships in <c>dba</c>. DBSIM does the same doubling, guarded
-/// on <c>VideoMode_PanelMode == 3 && VideoMode_UseHiResBanks == 0</c>, wherever it blits a
+/// on <c>VideoMode_PanelMode == 3 &amp;&amp; VideoMode_UseHiResBanks == 0</c>, wherever it blits a
 /// bank whose hi-res half does not exist.
 /// </param>
 public readonly record struct HudSprite(AtlasRect Rect, int Width, int Height, int Scale = 1);
@@ -129,6 +132,12 @@ public sealed class HudSpriteSheet {
 	/// bitmap of exactly the same shape as a sprite frame, so one bank entry per font — its glyphs in
 	/// character order — makes <see cref="Sprite"/> address glyphs as well.</para>
 	/// </summary>
+	/// <param name="content">The mounted game archives.</param>
+	/// <param name="palette">The palette the art is decoded through.</param>
+	/// <param name="bankNames">The sprite banks to pack.</param>
+	/// <param name="fontNames">The fonts to pack, or null for none.</param>
+	/// <param name="loResBankNames">Banks to pack as low-resolution art, or null for none.</param>
+	/// <param name="indexedBankNames">Banks to pack with their palette indices, or null for none.</param>
 	/// <param name="resourceFolder">
 	/// Folder and extension the banks are read from. Defaults to <see cref="ResourceFolder"/>; the
 	/// shell keeps its own banks in <c>dba\</c> at full canvas scale rather than as a 320-wide half,

@@ -35,6 +35,9 @@ public sealed class Es1RepairMenu : Es1Menu {
 	/// <c>Hangar_HercCount</c> (<c>00080892</c>), less 1 when <see cref="Es1Hangar.HasMarkedHerc"/>, is below 2, the count
 	/// taken as a word. With no hangar the count is 0 here, an engine guard.
 	/// </summary>
+	/// <param name="window">The menu's window.</param>
+	/// <param name="hangar">The hangar, or null.</param>
+	/// <param name="makeInactive">Makes the window's control at an index inactive.</param>
 	public static void SetOpeningControls(Es1DUIWindow window, Es1Hangar? hangar, Action<Es1DUIWindow, short> makeInactive) {
 		short count = hangar?.HercCount ?? 0;
 		if (hangar?.HasMarkedHerc() == true) {
@@ -47,14 +50,11 @@ public sealed class Es1RepairMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// Slot <c>+8</c>, <c>RepairMenu_OnMessage</c> (<c>0002f009</c>) (docs/es1/shell/repair-and-build.md#repair--screen-1900):
-	/// the target looked up among the five ids of <c>RepairMenu_CaseTable</c> (<c>00080e20</c>): 2004 and 2003 (<c>0002f02f</c>)
-	/// <c>Hangar_SelectNext</c>(0) for 2004 and <c>Hangar_SelectPrev</c>(0) otherwise, then <see cref="RefreshHerc"/>;
-	/// 1902 (<c>0002f05b</c>) <see cref="RepairAllSelected"/>; 1901 (<c>0002f0fa</c>) the target 4444; 1710
-	/// (<c>0002f105</c>) <c>CareerRecord_SaveCurrent</c> (<see cref="Es1ShellMission.SaveCurrentRecord"/>). REPAIR (1920)
-	/// and PREFS (1910) pass to <see cref="Es1ShellScreens.HandleMessage"/> as screens. The HERCS cases, which wait, are
-	/// <see cref="OnMessageWaiting"/>'s, as is REPAIR ALL's.
+	/// Slot <c>+8</c>, <c>RepairMenu_OnMessage</c> (<c>0002f009</c>) (docs/es1/shell/repair-and-build.md#repair--screen-1900).
+	/// REPAIR (1920) and PREFS (1910) pass to <see cref="Es1ShellScreens.HandleMessage"/> as screens. The HERCS cases,
+	/// which wait, are <see cref="OnMessageWaiting"/>'s, as is REPAIR ALL's.
 	/// </summary>
+	/// <param name="message">The message.</param>
 	public override void OnMessage(ref Es1MenuMessage message) {
 		switch (message.Target) {
 			case Scrap:
@@ -67,6 +67,7 @@ public sealed class Es1RepairMenu : Es1Menu {
 	}
 
 	/// <summary>The HERCS cases (<c>0002f02f</c>), <see cref="StepHerc"/>, and REPAIR ALL's, <see cref="RepairAllSelected"/>, which wait; any other <see cref="OnMessage"/>.</summary>
+	/// <param name="message">The message.</param>
 	public override IEnumerable<Es1ShellWait> OnMessageWaiting(StrongBox<Es1MenuMessage> message) => message.Value.Target switch {
 		NextHerc or PrevHerc => StepHerc(message.Value.Target == NextHerc),
 		RepairAll => RepairAllSelected(),
@@ -77,6 +78,7 @@ public sealed class Es1RepairMenu : Es1Menu {
 	/// The HERCS cases (<c>0002f02f</c>): <c>Hangar_SelectNext</c>(0) for 2004 and <c>Hangar_SelectPrev</c>(0) otherwise,
 	/// then <see cref="RefreshHerc"/>. The waits are the wipes'. With no bay the selection is not stepped, an engine guard.
 	/// </summary>
+	/// <param name="next">Whether the next HERC is selected, rather than the previous.</param>
 	private IEnumerable<Es1ShellWait> StepHerc(bool next) {
 		if (Bay is { } bay) {
 			foreach (var wait in next ? bay.SelectNext(0) : bay.SelectPrev(0)) {
@@ -88,13 +90,8 @@ public sealed class Es1RepairMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// REPAIR ALL's case (<c>0002f05b</c>) (docs/es1/shell/repair-and-build.md#repair-all): <c>Repair_AutoSelected</c>
-	/// (<c>00029bdd</c>), which is <c>Repair_Auto</c>(<c>Career_Salvage</c>, <c>Hangar_SelectedSlot</c>)
-	/// (<see cref="Es1CareerAfterMission.RepairAuto"/>); <c>Hangar_ShowSlot</c>(<c>Hangar_SelectedSlot</c>)
-	/// (<see cref="Es1HangarBay.ShowSlot"/>), whose waits are its scripts'; CONDITION's line <see cref="Es1RepairCosts.LevelForCondition"/>
-	/// of the HERC's overall condition, 0 for no HERC (slot <c>+0x24</c>); <see cref="RefreshSalvage"/>; and
-	/// <c>Roster_ForEachPilotNoOp</c> (<see cref="Es1CareerRoster.ForEachPilotNoOp"/>). With no hangar nothing is repaired
-	/// or shown, an engine guard.
+	/// REPAIR ALL's case (<c>0002f05b</c>) (docs/es1/shell/repair-and-build.md#repair-all). With no hangar nothing is
+	/// repaired or shown, an engine guard.
 	/// </summary>
 	private IEnumerable<Es1ShellWait> RepairAllSelected() {
 		var mission = Context.Mission;
@@ -113,13 +110,9 @@ public sealed class Es1RepairMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// <c>RepairMenu_RefreshHerc</c> (<c>0002ee70</c>)(menu): the pilot of the selected slot's HERC made
-	/// <c>CareerRecord_Current</c>'s current pilot (<see cref="Es1CareerRecord.SelectPilot"/> of
-	/// <see cref="Es1CareerRecord.FindPilotBySlot"/>); PILOT selects <see cref="Es1ArmingMenu.PilotLine"/>(the roster's
-	/// current record, that entry), HERC TYPE the HERC's chassis, −1 for none, in the expansion's (<c>ES1XGO 0002d2c0</c>)
-	/// its <c>cfg\herc_res.dat</c> index (<see cref="Es1ShellData.ChassisTableIndex"/>), and CONDITION
-	/// <see cref="Es1RepairCosts.LevelForCondition"/> of its overall condition, 0 for none, each with slot <c>+0x24</c>;
-	/// then <see cref="RefreshSalvage"/>. With no record or no hangar the pilot is not selected, engine guards.
+	/// <c>RepairMenu_RefreshHerc</c> (<c>0002ee70</c>)(menu) (docs/es1/shell/repair-and-build.md#repair--screen-1900). In
+	/// the expansion's (<c>ES1XGO 0002d2c0</c>) HERC TYPE selects the chassis' <c>cfg\herc_res.dat</c> index
+	/// (<see cref="Es1ShellData.ChassisTableIndex"/>). With no record or no hangar the pilot is not selected, engine guards.
 	/// </summary>
 	public void RefreshHerc() {
 		var mission = Context.Mission;
@@ -138,11 +131,7 @@ public sealed class Es1RepairMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// <c>RepairMenu_RefreshSalvage</c> (<c>0002ecc0</c>)(menu): SALVAGE AVAILABLE's lines set (slot <c>+0x44</c>) to
-	/// <see cref="Es1MenuBuild.NumberLines"/>(<c>Career_Salvage</c>, 1907) and line 0 selected; SALVAGE REQUIRED's to
-	/// <see cref="Es1MenuBuild.NumberLines"/>(<see cref="Es1RepairCosts.HercCost"/>(100, the HERC), 1906) while the HERC's
-	/// overall condition is below 100, and of 0 otherwise or for no HERC, and line 0 selected. Retail keeps the two arrays
-	/// at <c>00080e18</c> and <c>00080e1c</c>; here the lists hold them.
+	/// <c>RepairMenu_RefreshSalvage</c> (<c>0002ecc0</c>)(menu) (docs/es1/shell/repair-and-build.md#repair--screen-1900).
 	/// </summary>
 	public void RefreshSalvage() {
 		var data = Context.Data;
@@ -194,13 +183,11 @@ public sealed class Es1RepairPrefsAlert : Es1Menu {
 	public static short TileWord(short id, short mode) => mode == id - FirstTile ? (short)1 : (short)0;
 
 	/// <summary>
-	/// Slot <c>+8</c>, <c>RepairPrefsAlert_OnMessage</c> (<c>0003052f</c>): for 1911, 1912 or 1913,
-	/// <c>Career_AutoRepairMode</c> (<see cref="Es1CareerRoster.AutoRepairMode"/>) set to 0, 1 or 2; the tiles 1914, 1915
-	/// and 1916, each found with <c>DUIWindow_FindEnabledControlById</c>, given 1 for the button's and 0 for the others
-	/// with slot <c>+0x24</c> (<see cref="Es1MTGfxListBox.SetFrame"/>); and the target 1900, back to REPAIR. Any other
-	/// target does nothing. Retail calls the slot of whatever control index −1 reads when a tile is missing; here that
-	/// tile is skipped, an engine guard.
+	/// Slot <c>+8</c>, <c>RepairPrefsAlert_OnMessage</c> (<c>0003052f</c>)
+	/// (docs/es1/shell/repair-and-build.md#preferences--screen-1910). Retail calls the slot of whatever control index −1
+	/// reads when a tile is missing; here that tile is skipped, an engine guard.
 	/// </summary>
+	/// <param name="message">The message.</param>
 	public override void OnMessage(ref Es1MenuMessage message) {
 		if (message.Target is < FirstButton or > LastButton) {
 			return;
@@ -244,12 +231,11 @@ public sealed class Es1ScrapAlert : Es1Menu {
 	private Es1HangarBay? Bay => Context.Screens.Bay;
 
 	/// <summary>
-	/// <c>Hangar_FormatScrapValue</c> (<c>0002a1aa</c>), which <c>Menu_BuildFromDlg</c> applies to
-	/// menu 4444's label text holding <c>#</c> (the kind is the build's, <see cref="Es1MenuBuild"/>): <see cref="Es1RepairCosts.ScrapValue"/> (<c>Herc_FrameValue</c>,
-	/// <c>00038d6c</c>) of the selected slot's HERC, divided unsigned by 1000, formatted with <c>%3d</c> (<c>00080940</c>),
-	/// and its first three characters copied over the first <c>#</c> and the two characters after it. Retail reads the
-	/// selected slot's HERC with no test and writes past a text that ends sooner; with no HERC the text is kept here, and a
-	/// shorter text keeps its length, engine guards.
+	/// <c>Hangar_FormatScrapValue</c> (<c>0002a1aa</c>) (docs/es1/shell/repair-and-build.md#scrap--screen-4444), which
+	/// <c>Menu_BuildFromDlg</c> applies to menu 4444's label text holding <c>#</c> (the kind is the build's,
+	/// <see cref="Es1MenuBuild"/>): the frame's value in tons, formatted <c>%3d</c>, copied over the three characters from
+	/// the first <c>#</c>. Retail reads the selected slot's HERC with no test and writes past a text that ends sooner; with
+	/// no HERC the text is kept here, and a shorter text keeps its length, engine guards.
 	/// </summary>
 	/// <param name="text">The text holding the <c>#</c> placeholder.</param>
 	/// <param name="hangar">The hangar, or null.</param>
@@ -270,15 +256,11 @@ public sealed class Es1ScrapAlert : Es1Menu {
 	}
 
 	/// <summary>
-	/// Slot <c>+8</c>, <c>ScrapAlert_OnMessage</c> (<c>0002f111</c>), for 100 only: the selected HERC scrapped
-	/// (<see cref="Es1HangarBay.ScrapSelectedHerc"/>); the slot then selected kept and the pilot
-	/// <see cref="Es1CareerRecord.FindPilotBySlot"/> finds for it; the scripts given their bays
-	/// (<see cref="Es1HangarBay.AssignScripts"/>); the draw page wiped onto the visible one
-	/// (<see cref="Es1ScreenBlinds.Copy"/>(8, the visible page, the draw page)); that pilot made the current pilot
-	/// (<see cref="Es1CareerRecord.SelectPilot"/>), and the kept slot selected again when it is −1; and the target 1900,
-	/// back to REPAIR. The waits are the scrap's and the wipes'. With no bay nothing is scrapped, given its bay or wiped,
-	/// and with no record or hangar no pilot is selected, engine guards.
+	/// Slot <c>+8</c>, <c>ScrapAlert_OnMessage</c> (<c>0002f111</c>)
+	/// (docs/es1/shell/repair-and-build.md#scrap--screen-4444). With no bay nothing is scrapped, given its bay or wiped, and
+	/// with no record or hangar no pilot is selected, engine guards.
 	/// </summary>
+	/// <param name="message">The message.</param>
 	public override IEnumerable<Es1ShellWait> OnMessageWaiting(StrongBox<Es1MenuMessage> message) {
 		if (message.Value.Target != ScrapButton) {
 			yield break;
@@ -333,6 +315,7 @@ public sealed class Es1SalvageAllocAlert : Es1Menu {
 	/// Slot <c>+8</c>, <c>SalvageAllocAlert_OnMessage</c> (<c>00030ed3</c>): it answers the message's target and changes
 	/// nothing, so ACCEPT's 100 and CANCEL's 2000 pass to <see cref="Es1ShellScreens.HandleMessage"/> as they are.
 	/// </summary>
+	/// <param name="message">The message.</param>
 	public override void OnMessage(ref Es1MenuMessage message) {
 	}
 

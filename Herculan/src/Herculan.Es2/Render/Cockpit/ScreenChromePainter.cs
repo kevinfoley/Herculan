@@ -70,6 +70,10 @@ public sealed class ScreenChromePainter {
 	/// state-3 arm puts back the pixels the blit covered, which here is drawing nothing. The caller
 	/// draws this over the cockpit and under any modal panel, as <c>Sim_RenderFrame</c>'s last call.
 	/// </summary>
+	/// <param name="windowWidth">The window's width.</param>
+	/// <param name="windowHeight">The window's height.</param>
+	/// <param name="spriteTexture">The HUD sprite atlas.</param>
+	/// <param name="sprites">Where each sprite sits in the atlas.</param>
 	/// <param name="showing">Which buttons are showing, indexed by <see cref="SystemButton"/>.</param>
 	public void DrawSystemButtons(int windowWidth, int windowHeight, GpuTexture spriteTexture,
 			HudSpriteSheet sprites, ReadOnlySpan<bool> showing) {

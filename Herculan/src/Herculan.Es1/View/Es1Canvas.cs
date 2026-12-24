@@ -1,14 +1,13 @@
 namespace Herculan.Es1.View;
 
 /// <summary>
-/// <b>This engine's own:</b> the cockpit's canvas beside the 320 × 200 screen that a window wider than 4:3 shows under the
-/// widescreen aspect ratio (docs/herculan/plan-es1-first-mission.md#decisions, decision 30). Retail's views 0,
-/// 2 and 3 are three windows on one image plane (docs/es1/simulation/cockpit-views.md#the-views-geometry), and the
-/// skyline and the textured ground are placed in canvas columns (docs/es1/rendering/ground-and-sky.md#the-horizon-skyline),
-/// so one projection continued across the three panels gives what retail draws in each view; this store holds the three
-/// side by side in the canvas's own columns, view 3 at <see cref="PageColumn"/> 0, view 0 at 320 and view 2 at 640, in
-/// <see cref="Width"/> × <see cref="Rows"/> cells outside retail's 256 KB, with a world layer of its own at the screen's
-/// scale.
+/// <b>This engine's own:</b> the cockpit's canvas beside the 320 × 200 screen that a window wider than 4:3 shows under
+/// the widescreen aspect ratio. Retail's views 0, 2 and 3 are three windows on one image plane
+/// (docs/es1/simulation/cockpit-views.md#the-views-geometry), and the skyline and the textured ground are placed in
+/// canvas columns (docs/es1/rendering/ground-and-sky.md#the-horizon-skyline), so one projection continued across the
+/// three panels gives what retail draws in each view; this store holds the three side by side in the canvas's own
+/// columns, view 3 at <see cref="PageColumn"/> 0, view 0 at 320 and view 2 at 640, in <see cref="Width"/> ×
+/// <see cref="Rows"/> cells outside retail's 256 KB, with a world layer of its own at the screen's scale.
 ///
 /// <para>After each <c>Sim_RenderFrame</c> the page retail has just drawn, its cells and world pixels, is copied into the
 /// page of the view whose window it was drawn in (<see cref="TakeDrawnPage"/>). A side page takes the page's first

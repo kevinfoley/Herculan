@@ -8,10 +8,8 @@ namespace Herculan.Es1.Sim;
 /// </summary>
 public readonly record struct Es1MissionBox(int MinX, int MinY, int MaxX, int MaxY) {
 	/// <summary>
-	/// The box <c>DBSim_LoadScriptDat</c> (<c>0001d850</c>) leaves from block 1's points, in their order: each point's
-	/// X and Y widen it where they lie past it (<c>0001dc99</c>–<c>0001dcda</c>). The box lies past the image's file
-	/// bytes, so it starts at {0, 0, 0, 0}, and the load's four stores are the only ones a search of the disassembly by
-	/// the box's addresses finds, so the box always holds the origin.
+	/// The box <c>DBSim_LoadScriptDat</c> (<c>0001d850</c>) leaves from block 1's points. It starts at {0, 0, 0, 0} and is
+	/// never reset, so it always holds the origin.
 	/// </summary>
 	/// <param name="points">Block 1's points.</param>
 	public static Es1MissionBox Of(IEnumerable<Vec3i> points) {
@@ -103,21 +101,13 @@ public static class Es1MissionStatus {
 	public static readonly short[] StatusWorthRaising = [0, 0, 1, 1, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0];
 
 	/// <summary>
-	/// <c>Mission_Status</c>: 2 when
-	/// the machine is destroyed; 3 when immobilized; when its group's order is <see cref="GuardOrder"/> and the group's
-	/// target's condition (<see cref="Es1MissionGroup.TargetCondition"/>) is <see cref="BadlyDamaged"/> or worse,
-	/// <see cref="Failed"/> when the machine is clear of threats (<see cref="Es1MechDamage.IsClearOfThreats"/>) and
-	/// <see cref="AtRisk"/> otherwise; unless quiet, <see cref="AreaLeft"/> past <see cref="FarMargin"/> and
-	/// <see cref="NearingEdge"/> past <see cref="NearMargin"/>; otherwise by the selector's test (<see cref="SelectorHolds"/>),
-	/// <see cref="Complete"/> or <see cref="CompleteAtRisk"/> when it holds, and when it does not
-	/// <see cref="StatusBySelector"/>[selector] when clear and <see cref="AtRisk"/> otherwise. On an expansion install
-	/// (<c>ES1XDBSIM 00010f34</c>, docs/es1/simulation/mission-status.md#the-expansions-status), clear with the test unmet is
-	/// <see cref="NotComplete"/> with header word 4 at <see cref="PlainHeaderWord4"/>, and otherwise
-	/// <see cref="TargetNotProtected"/> for selector 5.
-	/// <para>A selector outside 0–9 holds nothing, and retail reads its clear status past the table's ten words, from the
-	/// jump table after it; no retail mission carries one (docs/es1/simulation/mission-status.md#the-status--mission_status-0000f4e8),
-	/// and here it answers −1, no status, an engine guard. Retail reads the machine's group unchecked; with none, the
-	/// group-word arm and the selector tests that read the group do not hold here, an engine guard.</para>
+	/// <c>Mission_Status</c>: how the mission stands, by the machine's state, the guarded target's condition, the mission
+	/// box unless quiet, and the selector's test (docs/es1/simulation/mission-status.md#the-status--mission_status-0000f4e8).
+	/// An expansion install changes selector 5 and adds header word 4's <see cref="NotComplete"/>
+	/// (<c>ES1XDBSIM 00010f34</c>, docs/es1/simulation/mission-status.md#the-expansions-status).
+	/// <para>A selector outside 0–9 holds nothing, and retail reads its clear status past the table's end; here it answers
+	/// −1, no status, an engine guard. Retail reads the machine's group unchecked; with none, the guard arm and the selector
+	/// tests that read the group do not hold here, an engine guard.</para>
 	/// </summary>
 	/// <param name="machine">The machine.</param>
 	/// <param name="quiet">The quiet flag.</param>
@@ -166,15 +156,7 @@ public static class Es1MissionStatus {
 		return (uint)selector < (uint)StatusBySelector.Length ? StatusBySelector[selector] : (short)-1;
 	}
 
-	/// <summary>
-	/// The selector's test, the jump table <c>0009173c</c> behind an unsigned bound against 9: 0, the machine's
-	/// <c>+0x99</c> (<see cref="Es1Mech.ObjectiveReached"/>); 1 and 2, no waypoint after the group's route cursor; 3, its
-	/// <c>+0x9a</c> (<see cref="Es1Mech.DataLinkComplete"/>); 4 and 5, <see cref="Es1MissionGroup.TargetArrivedAndClear"/>;
-	/// 6, 8 and 9, a target condition of 4; 7, <see cref="Es1MissionGroup.TargetRouteExhausted"/> and then
-	/// <see cref="Es1MissionGroup.TargetArrivedAndClear"/>; any other selector, nothing. The expansion's selector 5 also asks
-	/// for a member that has sighted the objective (<see cref="Es1MissionGroup.AnyMemberObjectiveSighted"/>) and a target
-	/// condition other than 4.
-	/// </summary>
+	/// <summary>Whether the selector's test holds; the expansion's selector 5 asks more.</summary>
 	private static bool SelectorHolds(Es1Mech machine, Es1MissionGroup? group, short selector, Es1SimGlobals globals) =>
 		selector switch {
 			0 => machine.ObjectiveReached,
@@ -207,15 +189,9 @@ public static class Es1MissionStatus {
 		(uint)status < (uint)StatusWorthRaising.Length && StatusWorthRaising[status] != 0;
 
 	/// <summary>
-	/// <c>Mission_PollStatus</c>: <c>Math_CountdownTimerTick</c> on the alert delay's counter
-	/// (<see cref="Es1SimGlobals.MissionAlertCountdown"/>) and then on the poll interval's
-	/// (<see cref="Es1SimGlobals.MissionPollCountdown"/>); unless the interval has run out, −1. Otherwise the status
-	/// <see cref="StatusForAlert"/>(false, machine): when it is worth raising (<see cref="WorthRaising"/>) and is not
-	/// <see cref="Es1SimGlobals.MissionStatusRaised"/>, the alert delay armed when
-	/// <see cref="Es1SimGlobals.MissionAlertArmed"/> is clear (the flag set and the delay's counter loaded with
-	/// <see cref="AlertDelay"/>), and the status returned and recorded as raised when the delay's counter is 0 or the
-	/// status is <see cref="Destroyed"/>. Otherwise the interval's counter is loaded with <see cref="PollInterval"/>
-	/// and −1 returned. A status returned leaves the interval run out, so the next tick asks again.
+	/// <c>Mission_PollStatus</c>: once every <see cref="PollInterval"/>, the status if it is worth raising and has not been,
+	/// otherwise −1; the first raised after the alert is armed waits out <see cref="AlertDelay"/> unless the machine is
+	/// destroyed (docs/es1/simulation/mission-status.md#the-poll--mission_pollstatus-0000f454).
 	/// </summary>
 	/// <param name="machine">The machine.</param>
 	/// <param name="globals">The simulation's globals.</param>

@@ -43,10 +43,12 @@ public sealed class Es1ZoneScene {
 	/// <summary>The textured ground, or null when the world file's ground texture or fade file is missing.</summary>
 	public Es1TexturedGround? Ground { get; private init; }
 
-	/// <summary>The horizon skyline, or null for a world file that names no sky bank, as every one with <i>d</i> 1 does.</summary>
+	/// <summary>The horizon skyline, or null for a world file that lists no sky bank, as every one with <i>d</i> 1
+	/// does.</summary>
 	public Es1Skyline? Skyline { get; private init; }
 
-	/// <summary>The cloud layer, or null without a world file, for one that names no cloud bank, or without the bank.</summary>
+	/// <summary>The cloud layer, or null without a world file, for one that lists no cloud bank, or without the
+	/// bank.</summary>
 	public Es1Clouds? Clouds { get; private init; }
 
 	/// <summary>The scattered points, or null without a world file or for one whose count is 0.</summary>

@@ -7,12 +7,10 @@ using Herculan.Engine.Content;
 namespace Herculan.Es1.Shell;
 
 /// <summary>
-/// The roster <c>Career_Roster</c> (<c>0009b218</c>), the loaded career: its header and 41 career records, record 0 the
-/// career and records 1 to 40 its backups (docs/es1/shell/career.md#the-roster), with the shell's 41 weapon stocks, one
-/// per record (<see cref="Stocks"/>), and the globals of <c>career.cpp</c> the roster's functions keep, <c>Career_Salvage</c>,
-/// the word <c>0007fcf8</c>, <c>Career_Loaded</c> and <c>Career_BackupLine</c>; and those functions, each citing its retail
-/// symbol, over the career's two files in the install's <c>car\</c> (docs/es1/shell/career.md#the-files). The class is
-/// this engine's bundle of those globals; every member is retail's.
+/// The roster <c>Career_Roster</c> (<c>0009b218</c>), the loaded career (docs/es1/shell/career.md#the-roster), with the
+/// shell's weapon stocks, one per record (<see cref="Stocks"/>), the globals of <c>career.cpp</c> the roster's functions
+/// keep, and those functions, over the career's two files (docs/es1/shell/career.md#the-files). The class is this
+/// engine's bundle of those globals; every member is retail's.
 /// </summary>
 public sealed class Es1CareerRoster {
 	/// <summary>The records a roster holds.</summary>
@@ -97,8 +95,8 @@ public sealed class Es1CareerRoster {
 	public short BackupLine { get; set; }
 
 	/// <summary>
-	/// <c>CareerRecord_Current</c> (<c>00014ef4</c>) in <c>Shell_Mode</c> 1: the record <see cref="Current"/> names. Retail
-	/// reads past the roster for a word outside the 41; here that gives record 0, an engine guard.
+	/// <c>CareerRecord_Current</c> (<c>00014ef4</c>) in <c>Shell_Mode</c> 1: the record <see cref="Current"/> selects.
+	/// Retail reads past the roster for a word outside the 41; here that gives record 0, an engine guard.
 	/// </summary>
 	public Es1CareerRecord CurrentRecord => Current is >= 0 and < RecordCount ? Records[Current] : Records[0];
 
@@ -135,9 +133,9 @@ public sealed class Es1CareerRoster {
 	}
 
 	/// <summary>
-	/// The expansion's <c>Roster_HasBackupRoom</c> (<c>ES1XGO 000172c8</c>): whether the record <see cref="Current"/> names
-	/// has room for one more backup, its missions played + 1 below 41 in battle set 0 and below 25 in any other. A
-	/// <see cref="Es1ShellData.SelectedBattleSet"/> test, not the roster's battle set.
+	/// The expansion's <c>Roster_HasBackupRoom</c> (<c>ES1XGO 000172c8</c>): whether the record <see cref="Current"/>
+	/// selects has room for one more backup, its missions played + 1 below 41 in battle set 0 and below 25 in any
+	/// other. A <see cref="Es1ShellData.SelectedBattleSet"/> test, not the roster's battle set.
 	/// </summary>
 	public bool HasBackupRoom() => CurrentRecord.MissionsPlayed + 1 < (_data.SelectedBattleSet == 0 ? RecordCount : 25);
 
@@ -176,16 +174,11 @@ public sealed class Es1CareerRoster {
 	private readonly string[] _backupLines = Enumerable.Repeat("", RecordCount).ToArray();
 
 	/// <summary>
-	/// <c>Roster_BackupListLines</c> (<c>000183bd</c>) (docs/es1/shell/career.md#the-backup-list): for each of records 1 to
-	/// 40 in use, in order, its line written into <c>Roster_BackupLines</c> at the record's number with
-	/// <c>CAMPAIGN %1d: MISSION %1d</c> (<c>0007ede1</c>): <i>k</i> the record's campaign, replaced by the last of 0 to 7
-	/// whose <see cref="CampaignStarts"/> word is its missions played; the number <see cref="CampaignNumbers"/>[<i>k</i>]
-	/// and the mission the missions played − <see cref="CampaignStarts"/>[<i>k</i>] + 1. The lines end with a null. Retail
-	/// reads past the tables for a <i>k</i> outside 0 to 7; here such a <i>k</i> reads 0 from both, an engine guard.
-	/// <para>The expansion's twin (<c>ES1XGO 00017b1c</c>) points <c>0008d7dc</c> and <c>0008d7d8</c> at the two tables by
-	/// <see cref="Es1ShellData.SelectedBattleSet"/> as it starts, battle set 0's for the word 0 and
-	/// <see cref="ExpansionCampaignNumbers"/> and <see cref="ExpansionCampaignStarts"/> for any other, and formats the line
-	/// with <c>CAMPAGNE</c> in French and <c>FELDZUG</c> in German (<see cref="Es1ShellData.Language"/>).</para>
+	/// <c>Roster_BackupListLines</c> (<c>000183bd</c>) (docs/es1/shell/career.md#the-backup-list), and the expansion's twin
+	/// (<c>ES1XGO 00017b1c</c>), with battle set 1's tables and the line in the language's words
+	/// (docs/es1/formats/bst-battle-sets.md#the-expansion,
+	/// docs/es1/formats/bst-battle-sets.md#the-expansions-languages). The lines end with a null. Retail reads past the
+	/// tables for a campaign outside 0 to 7; here such a campaign reads 0 from both, an engine guard.
 	/// </summary>
 	public string?[] BackupListLines() {
 		bool expansionSet = _data.Build.IsExpansion && _data.SelectedBattleSet != 0;
@@ -249,9 +242,10 @@ public sealed class Es1CareerRoster {
 	}
 
 	/// <summary>
-	/// <c>Roster_SaveSlotText</c> (<c>0001838d</c>): <c>Roster_BackupLines</c>' line at the missions played of the record
-	/// <see cref="Current"/> names, plus 1, the line the backup list last wrote for the backup SAVE would replace. Retail
-	/// reads past the lines for a number past 40; here such a number gives an empty line, an engine guard.
+	/// <c>Roster_SaveSlotText</c> (<c>0001838d</c>): <c>Roster_BackupLines</c>' line at the missions played of the
+	/// record <see cref="Current"/> selects, plus 1, the line the backup list last wrote for the backup SAVE would
+	/// replace. Retail reads past the lines for a number past 40; here such a number gives an empty line, an engine
+	/// guard.
 	/// </summary>
 	public string SaveSlotText() {
 		int line = CurrentRecord.MissionsPlayed + 1;
@@ -260,7 +254,7 @@ public sealed class Es1CareerRoster {
 
 	/// <summary>
 	/// <c>Roster_ForEachPilotNoOp</c> (<c>00016fdd</c>): <c>BarGraph_NoOpCareerCopy</c> (<c>0001600d</c>)(the record
-	/// <see cref="Current"/> names, <i>i</i>) for <i>i</i> from 0 to 3, a call that does nothing.
+	/// <see cref="Current"/> selects, <i>i</i>) for <i>i</i> from 0 to 3, a call that does nothing.
 	/// </summary>
 	public static void ForEachPilotNoOp() {
 	}
@@ -298,6 +292,7 @@ public sealed class Es1CareerRoster {
 	/// <see cref="RandomPermutation"/>(4) and then <see cref="NameGroups"/>' word 4<i>r</i> + <i>i</i> set to 4<i>r</i> +
 	/// word <i>i</i>, so each row holds its four groups in a random order.
 	/// </summary>
+	/// <param name="randomBelow">Draws a number below its argument.</param>
 	private void ShuffleNameGroups(Func<short, int> randomBelow) {
 		for (int row = 0; row < 3; row++) {
 			short[] order = RandomPermutation(4, randomBelow);
@@ -308,10 +303,11 @@ public sealed class Es1CareerRoster {
 	}
 
 	/// <summary>
-	/// <c>Roster_InitSquadPilots</c> (<c>000166ed</c>): on the record <see cref="Current"/> names, pilot entry 0's slot set to
-	/// 0 (and <c>BarGraph_NoOpCareerCopy</c>, which does nothing); then on record 0, whatever <see cref="Current"/> holds,
-	/// each squadmate's entry <i>i</i> from 1 to 3: the name group the first of row <i>i</i> − 1 of
-	/// <see cref="NameGroups"/>, the name 0, <c>+4</c> 1, <c>+6</c> 0, the slot <i>i</i> and on strength.
+	/// <c>Roster_InitSquadPilots</c> (<c>000166ed</c>): on the record <see cref="Current"/> selects, pilot entry 0's
+	/// slot set to 0 (and <c>BarGraph_NoOpCareerCopy</c>, which does nothing); then on record 0, whatever
+	/// <see cref="Current"/> holds, each squadmate's entry <i>i</i> from 1 to 3: the name group the first of row
+	/// <i>i</i> − 1 of <see cref="NameGroups"/>, the name 0, <c>+4</c> 1, <c>+6</c> 0, the slot <i>i</i> and on
+	/// strength.
 	/// </summary>
 	private void InitSquadPilots() {
 		CurrentRecord.Pilots[0].Slot = 0;
@@ -327,22 +323,10 @@ public sealed class Es1CareerRoster {
 	}
 
 	/// <summary>
-	/// <c>Career_New</c> (<c>000163ac</c>)(roster, word, name)
-	/// (docs/es1/shell/career.md#career_new): the careers-log entry <see cref="Es1ShellData.FindOrAdd"/> gives; the battle
-	/// set the word <c>0007fcec</c> (<see cref="Es1ShellData.SelectedBattleSet"/>), <see cref="Current"/> and
-	/// <see cref="Word9"/> 0, <see cref="Byte0"/> 1 and <see cref="Salvage"/> 60000; the name groups shuffled; stock 0 loaded
-	/// from <c>car\c_armory.dat</c> and the hangar from <c>car\car_init.dat</c>; then for each of the 41 records,
-	/// <c>CareerRecord_Init</c> in the mode (each zeroing <see cref="Es1ShellMission.Outcome"/>), the record
-	/// <see cref="Current"/> names made the career (in use, <see cref="InitSquadPilots"/>, the salvage, its flags into
-	/// <see cref="Es1ShellMission.Flags"/>, <see cref="AutoRepairMode"/> into it), the record and stock 0 to the career file
-	/// and the hangar (<c>Hangar_Write</c>) to the hangar file; then that record's player entry made its current pilot.
-	/// Both files are written through a <c>FileRWStream</c>, which does not truncate. Retail asserts at severity 5
-	/// (<c>career.cpp</c> lines <c>0x2d1</c> and <c>0x2d8</c>) when a file does not open, and reads what a missing starting
-	/// file's stream gives; here either is reported and the career goes on, a missing stock or hangar left empty, engine
-	/// guards.
-	/// <para>The expansion's twin (<c>ES1XGO 00016f0c</c>) leaves <see cref="Byte0"/>, the career's difficulty there; sets
-	/// <see cref="Salvage"/> to <see cref="ExpansionStartingSalvage"/> in any battle set but 0; and reads both starting
-	/// files from the battle set's folder (<see cref="Es1ShellData.CareerFolder"/>), <c>bar\</c> in battle set 1.</para>
+	/// <c>Career_New</c> (<c>000163ac</c>)(roster, word, name) (docs/es1/shell/career.md#career_new), and the expansion's
+	/// twin (<c>ES1XGO 00016f0c</c>) (docs/es1/shell/career.md#the-expansions-roster). Retail asserts when a file does not
+	/// open, and reads what a missing starting file's stream gives; here either is reported and the career goes on, a
+	/// missing stock or hangar left empty, engine guards.
 	/// </summary>
 	/// <param name="word">The career word.</param>
 	/// <param name="name">The career's name.</param>
@@ -374,22 +358,14 @@ public sealed class Es1CareerRoster {
 
 	/// <summary>
 	/// The dword <c>+5</c> of the expansion's roster (<c>ES1XGO 0008dbe8</c>): the careers-log entry <see cref="Transfer"/>
-	/// last made; nothing else reads it.
+	/// last made.
 	/// </summary>
 	public Es1CareerLogEntry? TransferEntry { get; private set; }
 
 	/// <summary>
 	/// The expansion's <c>Career_Transfer</c> (<c>ES1XGO 00016c38</c>)(roster, keep): a battle-set-1 career started from the
-	/// battle-set-0 career the roster holds, with <see cref="Es1ShellData.SelectedBattleSet"/> already 1. The entry
-	/// <see cref="Es1ShellData.FindOrAdd"/> gives for the old entry's name is kept as <see cref="TransferEntry"/> and the old
-	/// entry's word <c>+0x40</c> set to 1 (battle set 0's log, written as the shell ends); the battle set, <see cref="Current"/>
-	/// and <see cref="Word9"/> as <see cref="New"/> sets them. Only without keep: <see cref="Salvage"/>
-	/// <see cref="ExpansionStartingSalvage"/>, the name groups shuffled, stock 0 and the hangar from the battle set's
-	/// <c>c_armory.dat</c> and <c>car_init.dat</c>; with keep the salvage, stock 0 and the hangar stay as the old career's
-	/// load left them. The new entry's two files are then written as <see cref="New"/> writes them, but each record's init
-	/// keeping the player's kills, and with keep leaving every pilot entry as loaded and the squad's pilots not set up
-	/// (asserts <c>career.cpp</c> lines <c>0x359</c> and <c>0x360</c>); then <see cref="LoadCurrent"/> and the current
-	/// record's player entry made its current pilot again.
+	/// battle-set-0 career the roster holds, with <see cref="Es1ShellData.SelectedBattleSet"/> already 1
+	/// (docs/es1/shell/career.md#transferring-a-career). The new career's entry is kept as <see cref="TransferEntry"/>.
 	/// </summary>
 	/// <param name="keep">Whether the career keeps its HERCs, stock and salvage: TRANSFER HERCS rather than NEW HERCS.</param>
 	public void Transfer(bool keep) {
@@ -423,13 +399,10 @@ public sealed class Es1CareerRoster {
 	private Es1Hangar CurrentHangar() => _mission.Hangar ?? Es1Hangar.Read(new Es1HercList());
 
 	/// <summary>
-	/// <see cref="New"/>'s and <see cref="Transfer"/>'s writes: for each of the 41 records, <c>CareerRecord_Init</c> in the
-	/// mode (each zeroing <see cref="Es1ShellMission.Outcome"/>), the record <see cref="Current"/> names made the career (in
-	/// use, <see cref="InitSquadPilots"/> unless the pilots are skipped, the salvage, its flags into
-	/// <see cref="Es1ShellMission.Flags"/>, <see cref="AutoRepairMode"/> into it), the header, each record and stock 0 to the
-	/// career file and the hangar to the hangar file.
+	/// The part of <see cref="New"/> and <see cref="Transfer"/> that sets up the 41 records and writes the career's two
+	/// files (docs/es1/shell/career.md#career_new).
 	/// </summary>
-	/// <param name="entry">The careers-log entry naming the files.</param>
+	/// <param name="entry">The careers-log entry the files are named after.</param>
 	/// <param name="hangar">The hangar written after each record.</param>
 	/// <param name="below">Draws a number below its argument.</param>
 	/// <param name="keepKills">The expansion's <c>CareerRecord_Init</c>'s second argument.</param>
@@ -518,14 +491,8 @@ public sealed class Es1CareerRoster {
 	}
 
 	/// <summary>
-	/// <c>Roster_ActivateRecord</c> (<c>00016d45</c>)
-	/// (docs/es1/shell/career.md#making-a-record-current--roster_activaterecord-00016d45): on the record <i>r</i>
-	/// <see cref="Current"/> names, <see cref="Salvage"/> from its <c>+0x129</c>, the word <c>000aad5e</c>
-	/// (<see cref="Es1ShellMission.RestoredMissionKind"/>) from its <c>+0xc</c>, <see cref="Word9"/> from its <c>+2</c>, the
-	/// flags from its 100 words and the outcome <c>000aad58</c> from flag 0; with <see cref="Current"/> not 0, <i>r</i> copied
-	/// over record 0 and its stock over stock 0 (<see cref="CopyStock"/>); <see cref="AutoRepairMode"/> from its
-	/// <c>+0x1f5</c>; hangar list <see cref="Current"/> of the hangar file read into the hangar (<see cref="ReadHangar"/>);
-	/// and <i>r</i>'s player entry made its current pilot.
+	/// <c>Roster_ActivateRecord</c> (<c>00016d45</c>): the record <see cref="Current"/> selects made the career the shell
+	/// works on (docs/es1/shell/career.md#making-a-record-current--roster_activaterecord-00016d45).
 	/// </summary>
 	public void ActivateRecord() {
 		var record = CurrentRecord;
@@ -548,16 +515,10 @@ public sealed class Es1CareerRoster {
 	}
 
 	/// <summary>
-	/// <c>Career_Save</c> (<c>000168b0</c>)(roster, slot) (docs/es1/shell/career.md#saving--career_save-000168b0):
-	/// with no careers-log entry, nothing. Otherwise the flags to <c>data\mission.var</c>; the career file deleted and
-	/// written with the header; record 0 updated (in use, <c>+2</c> from <see cref="Word9"/>, the salvage, the flags,
-	/// <see cref="AutoRepairMode"/>) and, for a slot other than 0, copied over record slot with its stock;
-	/// the 41 records and their stocks written; then the hangar file written again through <c>car\temp.mec</c>, list
-	/// slot the hangar as it stands and every other list copied from the old file
-	/// (<c>HercList_Copy</c>, <see cref="CopyHercList"/>), and <c>temp.mec</c> renamed over it. Retail asserts at severity 5
-	/// when a file does not open (lines <c>0x346</c>, <c>0x350</c>) or the rename fails (line <c>0x382</c>), and copies
-	/// whatever an old hangar file that does not open gives; here each is reported and the save goes on, a list the old file
-	/// lacks written as a list of zeros, and a slot outside the records copies nothing, engine guards.
+	/// <c>Career_Save</c> (<c>000168b0</c>)(roster, slot) (docs/es1/shell/career.md#saving--career_save-000168b0). Retail
+	/// asserts when a file does not open or the rename fails, and copies whatever an old hangar file that does not open
+	/// gives; here each is reported and the save goes on, a list the old file lacks written as a list of zeros, and a slot
+	/// outside the records copies nothing, engine guards.
 	/// </summary>
 	/// <param name="slot">The slot.</param>
 	public void Save(short slot) {
@@ -616,9 +577,10 @@ public sealed class Es1CareerRoster {
 	/// <summary>
 	/// <c>Roster_AdvanceCareer</c> (<c>00016f22</c>)
 	/// (docs/es1/shell/career.md#moving-a-career-on--roster_advancecareer-00016f22): <see cref="Byte0"/> and the byte
-	/// <c>+1</c> of the record <see cref="Current"/> names cleared, the record moved on (<see cref="AdvanceCampaign"/>), and
-	/// when its campaign changed its word <c>+2</c> and <see cref="Word9"/> 0 and its 100 words cleared. The expansion's
-	/// twin (<c>ES1XGO 000179e0</c>) leaves <see cref="Byte0"/>, the career's difficulty there.
+	/// <c>+1</c> of the record <see cref="Current"/> selects cleared, the record moved on
+	/// (<see cref="AdvanceCampaign"/>), and when its campaign changed its word <c>+2</c> and <see cref="Word9"/> 0 and
+	/// its 100 words cleared. The expansion's twin (<c>ES1XGO 000179e0</c>) leaves <see cref="Byte0"/>, the career's
+	/// difficulty there.
 	/// </summary>
 	public void AdvanceCareer() {
 		if (!_data.Build.IsExpansion) {
@@ -674,13 +636,8 @@ public sealed class Es1CareerRoster {
 	}
 
 	/// <summary>
-	/// <c>Career_StartMission</c> (<c>00016e93</c>)(roster, b) (docs/es1/shell/career.md#a-careers-next-mission):
-	/// <see cref="Current"/> set to <see cref="NthUsedRecord"/>(b); the battle set <see cref="BattleSet"/>
-	/// loaded again (<see cref="Es1ShellData.LoadBattleSet"/>); the mission's path built from the record <see cref="Current"/>
-	/// names (<see cref="BuildMissionPath"/>); the mission loaded in mode 1 (<see cref="Es1ShellMission.LoadCareerMission"/>);
-	/// the record's pilots marked by <c>Squad_MemberCount</c> (<see cref="Es1CareerRecord.MarkTopPilots"/>); the record's
-	/// <c>+0xc</c> set to <c>Mission_Kind</c>; and the paths saved (<see cref="Es1ShellMission.WriteRestore"/>). A path that
-	/// is not built loads nothing, an engine guard (<see cref="GetMissionName"/>).
+	/// <c>Career_StartMission</c> (<c>00016e93</c>)(roster, b) (docs/es1/shell/career.md#a-careers-next-mission). A path
+	/// that is not built loads nothing, an engine guard (<see cref="GetMissionName"/>).
 	/// </summary>
 	/// <param name="b">The count.</param>
 	public void StartMission(short b) {
@@ -714,16 +671,11 @@ public sealed class Es1CareerRoster {
 	}
 
 	/// <summary>
-	/// <c>BattleSet_GetMissionName</c> (<c>000140a5</c>)(<c>g_BattleSet</c>, outcome,
-	/// position, campaign): the position's name for the outcome,
-	/// <c>Campaign_GetPositionName</c> (<c>000142f6</c>) through <c>StrList_Get</c> (<c>00020254</c>), which takes the
-	/// list's only name when it holds one and name outcome otherwise. A name holding <c>.MSN</c>
-	/// (<c>Str_FindBoyerMoore</c>, case kept) is returned as it is; any other names a list, <c>bst\&lt;name&gt;</c>, read as
-	/// one name list (<c>StrList_Read</c>), and the name <c>StrList_PickRandom</c> (<see cref="Es1ShellRandom.PickRandom"/>)
-	/// draws from it is copied over the position's name and returned. Retail reads past its arrays for a campaign, position
-	/// or name that is not there and reads what a missing list's stream gives; here each is reported and gives null, engine
-	/// guards. A career moved past its end, campaign 99 or −1, takes that path (docs/es1/shell/between-missions.md#moving-on),
-	/// so its mission path stays the last mission's and that mission loads again.
+	/// <c>BattleSet_GetMissionName</c> (<c>000140a5</c>)(<c>g_BattleSet</c>, outcome, position, campaign)
+	/// (docs/es1/formats/bst-battle-sets.md#a-careers-missions). Retail reads past its arrays for a campaign, position or
+	/// name that is not there and reads what a missing list's stream gives; here each is reported and gives null, engine
+	/// guards. A career moved past its end (docs/es1/shell/between-missions.md#moving-on) takes that path, so its mission
+	/// path stays the last mission's and that mission loads again.
 	/// </summary>
 	/// <param name="outcome">The outcome.</param>
 	/// <param name="position">The position.</param>
@@ -775,6 +727,7 @@ public sealed class Es1CareerRoster {
 	private void CopyStock(int from, int to) => Stocks[to].Read(Stocks[from].ToFile());
 
 	/// <summary>A record's <c>memmove</c>: a copy of its <c>0x1f7</c> bytes, the expansion's <c>0x219</c>.</summary>
+	/// <param name="record">The record copied.</param>
 	private static Es1CareerRecord CopyRecord(Es1CareerRecord record) => record.Clone();
 
 	/// <summary>
@@ -793,6 +746,7 @@ public sealed class Es1CareerRoster {
 	/// <c>HercList_Copy</c> (<c>000292da</c>)(dest, src): the header, the count and each HERC's slot as read, each HERC read
 	/// and written again with <c>Herc_Write</c>, which changes its mount words first (<see cref="Es1HercRecord.PrepareWrite"/>).
 	/// </summary>
+	/// <param name="list">The list copied.</param>
 	private static Es1HercList CopyHercList(Es1HercList list) => new() {
 		SlotCount = list.SlotCount, Word1 = list.Word1, MarkedSlot = list.MarkedSlot, MarkedSlotWord = list.MarkedSlotWord, Dword = list.Dword,
 		Hercs = list.Hercs.Select(entry => {
@@ -830,9 +784,11 @@ public sealed class Es1CareerRoster {
 	}
 
 	/// <summary>The career file's path in the install, the log entry's <c>+0x42</c>.</summary>
+	/// <param name="entry">The careers-log entry.</param>
 	private string CareerFilePath(Es1CareerLogEntry entry) => Es1ShellData.InstallPath(_installRoot, Es1CareerLogEntry.Text(entry.CareerFile));
 
 	/// <summary>The hangar file's path in the install, the log entry's <c>+0x53</c>.</summary>
+	/// <param name="entry">The careers-log entry.</param>
 	private string HangarFilePath(Es1CareerLogEntry entry) => Es1ShellData.InstallPath(_installRoot, Es1CareerLogEntry.Text(entry.HangarFile));
 
 	/// <summary>An entry of the file-name table in the install; none, reported, without the table.</summary>
@@ -895,6 +851,7 @@ public sealed class Es1CareerRoster {
 	}
 
 	/// <summary><c>remove</c>: a file that is not there, or will not go, is left, as <c>remove</c>'s failure is ignored.</summary>
+	/// <param name="path">The file deleted.</param>
 	private static void TryDelete(string path) {
 		try {
 			File.Delete(path);

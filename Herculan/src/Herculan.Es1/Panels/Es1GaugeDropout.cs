@@ -4,9 +4,9 @@ using Herculan.Es1.Sim;
 namespace Herculan.Es1.Panels;
 
 /// <summary>
-/// The gauge base's sensor dropout, its <c>+0x68</c>–<c>+0x75</c> (docs/es1/simulation/cockpit-widgets.md#sensor-dropout):
-/// while the feed's condition is not 0 the display goes dark and comes back in bursts. All 0 from the zero-filled heap,
-/// so the first tick schedules a burst.
+/// The gauge base's sensor dropout (docs/es1/simulation/cockpit-widgets.md#sensor-dropout): while the feed's condition
+/// is not 0 the display goes dark and comes back in bursts. All its fields start at 0, so the first tick schedules a
+/// burst.
 /// </summary>
 public sealed class Es1GaugeDropout {
 	/// <summary>The clock counts a second, the unit of the gap before a burst.</summary>
@@ -40,17 +40,13 @@ public sealed class Es1GaugeDropout {
 	public byte Repaint { get; set; }
 
 	/// <summary>
-	/// <c>PanelGauge_TickDropout</c> (<c>ES1DBSIM 00031400</c>)(gauge) at the given clock: at
-	/// <see cref="DarkCondition"/> dark and nothing more; otherwise, while the clock is past <see cref="BurstStart"/> and
-	/// short of its end, each time it passes <see cref="NextFlip"/> the state flipped, the repaint byte set and the next
-	/// flip 1 to 30 counts on, and on going dark <see cref="Sound.Es1Sound.StaticRow"/> played; once the clock reaches the end the next burst scheduled
-	/// (<see cref="ScheduleDropout"/>), dark for a condition of 2 or more and shown below, and the repaint byte set. The
-	/// comparisons are unsigned, as retail's. On an expansion install it is the expansion's <c>PanelGauge_TickDropout</c>
-	/// (<c>ES1XDBSIM 00034c90</c>), which tests <see cref="ExpansionDarkCondition"/> and 1 where the base game's tests
-	/// <see cref="DarkCondition"/> and 2 (docs/es1/simulation/cockpit-widgets.md#the-expansions-dropout).
+	/// <c>PanelGauge_TickDropout</c> (<c>ES1DBSIM 00031400</c>): flips the display during a burst, playing
+	/// <see cref="Sound.Es1Sound.StaticRow"/> on going dark, and schedules the next burst when one ends. At
+	/// <see cref="DarkCondition"/> the display stays dark. The clock comparisons are unsigned, as retail's. On an
+	/// expansion install it is the expansion's (<c>ES1XDBSIM 00034c90</c>), with other condition thresholds
+	/// (docs/es1/simulation/cockpit-widgets.md#the-expansions-dropout).
 	/// </summary>
-	/// <param name="globals">The simulator's globals: the clock <c>000981c4</c>, <c>Math_RandomNext</c>'s state at
-	/// <c>000b5c48</c>, of which the low word is read, the sound file and the build.</param>
+	/// <param name="globals">The simulator's globals: the clock, the random state, the sound file and the build.</param>
 	public void Tick(Es1SimGlobals globals) {
 		uint now = globals.Clock.Clock;
 		bool expansion = globals.Build.IsExpansion;
@@ -83,9 +79,11 @@ public sealed class Es1GaugeDropout {
 	}
 
 	/// <summary>
-	/// <c>PanelGauge_ScheduleDropout</c> (<c>000313a4</c>)(gauge): the burst's start and its first flip at the clock + 2
-	/// to 7 seconds, and its length 1 to 240 counts, from two draws' low words.
+	/// <c>PanelGauge_ScheduleDropout</c> (<c>000313a4</c>): the next burst starts 2 to 7 seconds from now and lasts 1
+	/// to 240 clock counts.
 	/// </summary>
+	/// <param name="now">The clock count.</param>
+	/// <param name="random">The generator, drawn from twice.</param>
 	public void ScheduleDropout(uint now, SimRandom random) {
 		uint start = (uint)(((ushort)random.Next() % 6 + 2) * CountsPerSecond) + now;
 		NextFlip = start;

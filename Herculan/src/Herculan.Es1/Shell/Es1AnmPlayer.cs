@@ -7,9 +7,8 @@ using Herculan.Es1.View;
 namespace Herculan.Es1.Shell;
 
 /// <summary>
-/// The shell's <c>.ANM</c> player, <c>Anm_Play</c> (<c>000132d8</c>) and the player object it runs
-/// (docs/es1/formats/anm-animation.md#the-player): a full-screen animation drawn frame by frame straight onto the
-/// visible page, over a copy of the draw page that shows through color 0, with a sound.
+/// The shell's <c>.ANM</c> player (docs/es1/formats/anm-animation.md#the-player): a full-screen animation drawn onto the
+/// visible page over a copy of the draw page, with a sound.
 /// </summary>
 public sealed class Es1AnmPlayer {
 	/// <summary>The ticks of <c>Shell_WaitTicks</c> in a second, which <see cref="Play"/>'s pacing counts in.</summary>
@@ -32,13 +31,7 @@ public sealed class Es1AnmPlayer {
 	public Es1SoundObject? Sound { get; private set; }
 
 	/// <summary>
-	/// <c>Anm_Play</c> (<c>000132d8</c>) (docs/es1/formats/anm-animation.md#playing): the source page set to the draw page and the draw page to the visible
-	/// one; in a mode other than 0 the source page's screen grabbed as the background; with a sound index other than −1
-	/// and a sound manager, <see cref="Sound"/> destroyed and made anew on the index, and, while
-	/// soundOption (<c>Shell_SoundOption</c>) is set and it was made, the song faded
-	/// (<see cref="Es1ShellSound.FadeOut"/>) and the sound played; the file's frames 0 to its frame count − 2 drawn; the
-	/// source page set to the visible page and the draw page put back, the whole screen copied between them, and the
-	/// source page put back.
+	/// <c>Anm_Play</c> (<c>000132d8</c>) (docs/es1/formats/anm-animation.md#playing).
 	///
 	/// <para>Retail's shell passes mode 1 alone, which draws the frames with no wait between them, each showing for as
 	/// long as the PC took to write it through the VGA's ports. Here a frame's drawing takes no time, so each frame is
@@ -88,10 +81,7 @@ public sealed class Es1AnmPlayer {
 		display.SourcePage = keptSource;
 	}
 
-	/// <summary>
-	/// <c>Anm_Load</c> (<c>00013aa8</c>): the file at the path, a folder and a name, when it opens and
-	/// holds the two ids; none otherwise.
-	/// </summary>
+	/// <summary><c>Anm_Load</c> (<c>00013aa8</c>): the file at the path, or null when it does not open or lacks the two ids.</summary>
 	/// <param name="path">The animation file's folder and name.</param>
 	private Es1DeluxePaintAnimation? Load(string path) {
 		int cut = path.LastIndexOf('\\');
@@ -105,9 +95,8 @@ public sealed class Es1AnmPlayer {
 	}
 
 	/// <summary>
-	/// <c>Anm_FindFrameRecord</c> (<c>00013d9e</c>): the operations of the frame's record, in the last
-	/// page whose table entry holds the frame; none when no page does. A record past the page's own is none, an engine
-	/// guard.
+	/// <c>Anm_FindFrameRecord</c> (<c>00013d9e</c>): the frame's record's operations, or null when no page holds it. A record
+	/// past the page's own is null too, an engine guard.
 	/// </summary>
 	/// <param name="file">The animation file.</param>
 	/// <param name="frame">The frame.</param>
@@ -124,10 +113,9 @@ public sealed class Es1AnmPlayer {
 	}
 
 	/// <summary>
-	/// <c>Anm_DrawFrame</c> (<c>00013c46</c>): the frame's operations run from pixel offset 0 of the draw page
-	/// (docs/es1/formats/anm-animation.md#the-draw-operations), a 0 pixel taking the background's at its
-	/// offset when there is one. The operations stop at the record's end and a pixel past the page is not written,
-	/// engine guards.
+	/// <c>Anm_DrawFrame</c> (<c>00013c46</c>): the frame's operations run over the draw page
+	/// (docs/es1/formats/anm-animation.md#the-draw-operations). The operations stop at the record's end and a pixel past the
+	/// page is not written, engine guards.
 	/// </summary>
 	/// <param name="file">The animation file.</param>
 	/// <param name="frame">The frame.</param>

@@ -71,7 +71,7 @@ public sealed class Es1Horizon {
 
 	/// <summary>
 	/// Builds the horizon from a theater's world file and palette, or returns null when the palette lacks an entry
-	/// either run names or the band fields cannot draw.
+	/// either run refers to or the band fields cannot draw.
 	/// </summary>
 	public static Es1Horizon? From(Es1WorldData world, DynamixPalette? palette) =>
 		From(world.ZenithColor, world.SkyBandHeight, world.SkyBandCount, world.GroundColor, world.GroundBandHeight,
@@ -80,9 +80,9 @@ public sealed class Es1Horizon {
 	/// <summary>
 	/// Builds the horizon from an <c>hzline</c>'s fields: the zenith colour, which <c>Hzline_SetColors</c> turns into the
 	/// horizon colour <c>+0x28</c>; the band height <c>+0x54</c> and count <c>+0x58</c>; the ground colour <c>+0x2c</c>,
-	/// its band height <c>+0x5c</c> and count <c>+0x60</c>; <c>+0x6c</c>, of which <see cref="HorizonGap"/> is half; and
-	/// the line offset <c>+0x30</c>. Returns null when the palette lacks an entry either run names or the band fields
-	/// cannot draw.
+	/// its band height <c>+0x5c</c> and count <c>+0x60</c>; <c>+0x6c</c>, of which <see cref="HorizonGap"/> is half;
+	/// and the line offset <c>+0x30</c>. Returns null when the palette lacks an entry either run refers to or the band
+	/// fields cannot draw.
 	/// </summary>
 	public static Es1Horizon? From(int zenithColor, int skyBandHeight, int skyBandCount, int groundColor, int groundBandHeight,
 			int groundBandCount, int gapField, int lineOffset, DynamixPalette? palette) {

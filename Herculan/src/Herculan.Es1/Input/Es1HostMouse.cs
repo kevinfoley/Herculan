@@ -14,12 +14,12 @@ public readonly record struct Es1MouseRecord(int X, int Y, ushort Buttons);
 /// The host's stand-in for the DOS mouse driver as ES1 drives it (docs/es1/simulation/input.md#the-mouse-driver): the
 /// pointer and the buttons <c>Mouse_EventHandler</c> (<c>ES1DBSIM 00055c6f</c>) keeps in <c>Mouse_X</c>, <c>Mouse_Y</c>
 /// and <c>Mouse_Buttons</c> (<c>000962e8</c>–<c>000962f0</c>), held from one event to the next, and the callbacks
-/// <c>Mouse_AddCallback</c> registers, each run for the events its mask names.
+/// <c>Mouse_AddCallback</c> registers, each run for the events in its mask.
 ///
 /// <para><b>This engine's own:</b> the host's pointer is mapped into the 320 × 200 screen through the screen's 4:3
-/// placement (<see cref="Pointer"/>, <see cref="ScreenPointer"/>, docs/herculan/plan-es1-first-mission.md decision 7)
-/// and held to x 0–319 and y 0–199, the bounds <c>Input_BuildSourceTable</c> gives the driver. A host move is one move
-/// event and a host button change one press or release event, each with the pointer where the host has it.</para>
+/// placement (<see cref="Pointer"/>, <see cref="ScreenPointer"/>) and held to x 0–319 and y 0–199, the bounds
+/// <c>Input_BuildSourceTable</c> gives the driver. A host move is one move event and a host button change one press or
+/// release event, each with the pointer where the host has it.</para>
 /// </summary>
 public sealed class Es1HostMouse {
 	/// <summary>The button word's bits.</summary>
@@ -146,6 +146,7 @@ public sealed class Es1HostMouse {
 	}
 
 	/// <summary><c>Mouse_RemoveCallback</c> (<c>00055c35</c>)(slot): frees slot − 1.</summary>
+	/// <param name="slot">The callback's slot, counted from 1.</param>
 	public void RemoveCallback(int slot) {
 		if (slot >= 1 && slot <= CallbackSlots) {
 			_callbacks[slot - 1] = null;
@@ -160,6 +161,8 @@ public sealed class Es1HostMouse {
 	/// host pointer outside the window moved, since the host reports no moves there and the driver's pointer stays where
 	/// the last one inside left it.
 	/// </summary>
+	/// <param name="x">The screen column.</param>
+	/// <param name="y">The screen row.</param>
 	public void SetPosition(int x, int y) {
 		X = x;
 		Y = y;

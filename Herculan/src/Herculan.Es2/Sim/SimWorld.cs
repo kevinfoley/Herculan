@@ -435,7 +435,7 @@ public sealed class SimWorld {
 	///
 	/// <para>One deliberate deviation goes with that, described in full on
 	/// <see cref="SimClock.ScalePerTickStep"/>: the raw per-tick accel steps are routed through it, so
-	/// changing this constant no longer silently rescales acceleration.</para>
+	/// changing this constant does not silently rescale acceleration.</para>
 	/// </summary>
 	public const int TicksPerSecond = 25;
 
@@ -456,9 +456,8 @@ public sealed class SimWorld {
 	/// the top of each <see cref="Tick"/>.
 	///
 	/// <para><b>Not part of the original.</b> DBSIM resolves a beam and immediately spawns its tracer
-	/// segments from inside <c>Bullet_FireBurst</c>, so the shot never outlives the call. Visuals are
-	/// deliberately the last piece of this milestone, and until they exist this is what lets anything
-	/// outside the simulation see that a shot happened at all.</para>
+	/// segments from inside <c>Bullet_FireBurst</c>, so the shot never outlives the call. This lets code
+	/// outside the simulation see what each shot did.</para>
 	/// </summary>
 	public IReadOnlyList<WeaponShot> Beams => _beams;
 

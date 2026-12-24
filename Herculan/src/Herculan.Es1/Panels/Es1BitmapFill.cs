@@ -8,30 +8,25 @@ namespace Herculan.Es1.Panels;
 /// Brush modes 5 and 7 on <c>VGA_8</c>: <c>VGA8_FillBitmapPolygon</c>, which stretches a bitmap over a polygon, and
 /// <c>Bitmap_BlitRotatedScaled</c>, which fills a turned rect with a whole bitmap through it
 /// (docs/es1/rendering/polygon-shading.md#bitmap-fills-brush-modes-5-and-7). The fill is the simulator's
-/// (<c>ES1DBSIM 000534ac</c>) and the shell's (<c>00074fcc</c>) alike: <c>es2_naming.py diff</c> finds them the same but
-/// for where the top cut's buffers live, and their edge, span and cut routines are the same code. A canvas with
+/// (<c>ES1DBSIM 000534ac</c>) and the shell's (<c>00074fcc</c>) alike. A canvas with
 /// <see cref="Es1PanelCanvas.Regions"/> is clip mode 2 and walks rows; any other is clip mode 1 and walks columns.
 /// </summary>
 public static class Es1BitmapFill {
 	/// <summary>
-	/// <c>Bitmap_BlitRotatedUnpacked</c>(bitmap, angle, size,
-	/// flip, position) and the <c>Bitmap_BlitRotatedScaled</c> it calls
-	/// (docs/es1/shell/map.md#the-shapes): the brush {5, 4, source quad, the bitmap} filled over the destination quad
-	/// (0, 0), (<i>w</i>, 0), (<i>w</i>, <i>h</i>), (0, <i>h</i>), each corner turned by <see cref="Rotation2D"/> through
-	/// <see cref="Rotate2DPoint"/> and moved by the position. The source quad is (0, 0), (<i>c</i>, 0), (<i>c</i>,
-	/// <i>r</i>), (0, <i>r</i>): with shell, the shell's <c>00065ce4</c>, <i>c</i> and <i>r</i> are the
-	/// bitmap's columns and rows; otherwise, <c>ES1DBSIM</c>'s <c>00076630</c>, one less each. Flip bit 2 swaps corners 0
-	/// and 1 and corners 2 and 3 of the source, then bit 1 swaps 0 and 3 and 1 and 2. The bitmap's pixels are those its
-	/// load decoded, where retail unpacks a packed bitmap for the call with <c>Bitmap_UnpackToScratch</c> (the shell's
-	/// <c>00050544</c>, <c>ES1DBSIM</c>'s <c>000672cc</c>).
+	/// <c>Bitmap_BlitRotatedUnpacked</c> (<c>ES1DBSIM 00067214</c>; the shell's <c>0005048c</c>) and the
+	/// <c>Bitmap_BlitRotatedScaled</c> it calls (<c>00076630</c>; <c>00065ce4</c>)
+	/// (docs/es1/rendering/ground-and-sky.md#the-textured-ground, docs/es1/shell/map.md#the-shapes): fills a rect of the
+	/// size, turned about its top-left corner and moved to the position, with the whole bitmap. The shell's source quad
+	/// reaches the bitmap's columns and rows, <c>ES1DBSIM</c>'s stops one short. The bitmap's pixels are those its load
+	/// decoded, where retail unpacks a packed bitmap for the call.
 	/// </summary>
 	/// <param name="canvas">The canvas drawn on.</param>
 	/// <param name="bitmap">The picture, or null.</param>
 	/// <param name="angle">The angle.</param>
 	/// <param name="size">The size.</param>
-	/// <param name="flip">The flip flags.</param>
+	/// <param name="flip">The flip flags: bits 2 and 1 mirror the source quad.</param>
 	/// <param name="position">The position.</param>
-	/// <param name="shell">Whether the shell's trigonometry applies.</param>
+	/// <param name="shell">Whether this is the shell's, with its source quad and trigonometry.</param>
 	public static void BlitRotatedScaled(Es1PanelCanvas canvas, DynamixBitmap? bitmap, short angle, (int W, int H) size,
 			int flip, (int X, int Y) position, bool shell) {
 		if (bitmap == null) {
@@ -60,12 +55,12 @@ public static class Es1BitmapFill {
 	}
 
 	/// <summary>
-	/// <c>Math_BuildRotation2D</c>(angle): with shell the shell's
-	/// (<see cref="Es1ShellTrig.Rotation2D"/>), otherwise <c>ES1DBSIM</c>'s (<c>000694b8</c>), {cos <i>a</i>, sin <i>a</i>,
-	/// −sin <i>a</i>, cos <i>a</i>} through <see cref="SimTrig.Cos"/>.
+	/// <c>Math_BuildRotation2D</c>: the shell's (<see cref="Es1ShellTrig.Rotation2D"/>) or <c>ES1DBSIM</c>'s
+	/// (<c>000694b8</c>).
 	/// </summary>
 	/// <param name="angle">The angle.</param>
 	/// <param name="shell">Whether the shell's trigonometry applies.</param>
+	/// <returns>The Q14 matrix.</returns>
 	public static (short M0, short M1, short M2, short M3) Rotation2D(short angle, bool shell) {
 		if (shell) {
 			return Es1ShellTrig.Rotation2D(angle);
@@ -77,17 +72,18 @@ public static class Es1BitmapFill {
 
 	/// <summary>
 	/// <c>Math_Rotate2DPoint</c> (the shell's <c>0005628c</c>, <c>ES1DBSIM</c>'s <c>00064f7c</c>), and the rotation of
-	/// <c>Transform2D_ApplyToPoint</c>: (<i>x</i>·<i>m0</i> + <i>y</i>·<i>m2</i>, <i>x</i>·<i>m1</i> + <i>y</i>·<i>m3</i>),
-	/// each summed in 64 bits with <c>0x2000</c> and shifted right 14.
+	/// <c>Transform2D_ApplyToPoint</c>.
 	/// </summary>
+	/// <param name="point">The point.</param>
+	/// <param name="m">The Q14 matrix.</param>
+	/// <returns>The turned point.</returns>
 	public static (int X, int Y) Rotate2DPoint((int X, int Y) point, (short M0, short M1, short M2, short M3) m) => (
 		unchecked((int)(((long)point.X * m.M0 + (long)point.Y * m.M2 + 0x2000) >> 14)),
 		unchecked((int)(((long)point.X * m.M1 + (long)point.Y * m.M3 + 0x2000) >> 14)));
 
 	/// <summary>
-	/// <c>Raster_DrawPolygonDispatch</c> of points under a brush of mode 5 (no
-	/// table) or 7, which hands the points, moved by the canvas's translation, to the driver's
-	/// <c>VGA8_FillBitmapPolygon</c> with texture, one texture point in texels for each point
+	/// <c>Raster_DrawPolygonDispatch</c> under a brush of mode 5 (no table) or 7: <c>VGA8_FillBitmapPolygon</c> over the
+	/// points moved by the canvas's translation
 	/// (docs/es1/rendering/polygon-shading.md#bitmap-fills-brush-modes-5-and-7). A texel the walk reads outside the
 	/// bitmap, where retail reads past its pixels, leaves the pixel as it was, an engine guard.
 	/// </summary>
@@ -108,11 +104,7 @@ public static class Es1BitmapFill {
 	}
 
 	/// <summary>
-	/// One edge of the walk, the 13 dwords <c>VGA8_BitmapEdgeSetupColumns</c> and <c>VGA8_BitmapEdgeSetupRows</c> fill:
-	/// the direction round the ring <c>+0</c>, the steps left <c>+4</c>, the vertex it runs to <c>+8</c>, <i>u</i> and
-	/// <i>v</i> in 16.16 <c>+0xc</c>/<c>+0x10</c> and their steps <c>+0x14</c>/<c>+0x18</c>, the other coordinate
-	/// <c>+0x1c</c>, its whole step <c>+0x20</c>, carry <c>+0x24</c>, error <c>+0x28</c>, remainder <c>+0x2c</c> and
-	/// denominator <c>+0x30</c>.
+	/// One edge of the walk, the record <c>VGA8_BitmapEdgeSetupColumns</c> and <c>VGA8_BitmapEdgeSetupRows</c> fill.
 	/// </summary>
 	private sealed class Edge {
 		public int Direction, Count, Next, U, V, DU, DV, S, Whole, Carry, Error, Remainder, Denominator;
@@ -130,10 +122,11 @@ public static class Es1BitmapFill {
 		private int _far;
 
 		/// <summary>
-		/// The body: the extremes, the first smallest and first largest of the walked coordinate giving the start and the
-		/// far vertex; nothing for a polygon with no width or no height or wholly outside the canvas's rect; a polygon whose
-		/// top is above the rect's cut with <see cref="ClipTop"/> and taken again; otherwise the walk.
+		/// <c>VGA8_FillBitmapPolygon</c>'s body: rejects a polygon with nothing to draw, cuts one that reaches above the
+		/// rect with <see cref="ClipTop"/> and takes it again, and walks it.
 		/// </summary>
+		/// <param name="points">The polygon's points, on the screen.</param>
+		/// <param name="texture">The texture points.</param>
 		public void Run((int X, int Y)[] points, (int U, int V)[] texture) {
 			var rect = canvas.Rect;
 			_points = points;
@@ -177,11 +170,7 @@ public static class Es1BitmapFill {
 			}
 		}
 
-		/// <summary>
-		/// The two edges from start, by columns A forward and B backward, by rows A backward and B
-		/// forward; from first, each line not before the rect's near side drawn from A's other coordinate
-		/// to B's, then both edges stepped, until an edge ends, the line passes the rect's far side, or B is before A.
-		/// </summary>
+		/// <summary>Walks the two edges from start, drawing the span between them on each line from first.</summary>
 		/// <param name="start">The vertex the edges start from.</param>
 		/// <param name="first">The first line.</param>
 		private void Walk(int start, int first) {
@@ -212,22 +201,21 @@ public static class Es1BitmapFill {
 
 		/// <summary>The walked coordinate of vertex i: <i>x</i> by columns, <i>y</i> by rows.</summary>
 		/// <param name="i">The vertex's index.</param>
+		/// <returns>The coordinate.</returns>
 		private int Walked(int i) => _byColumns ? _points[i].X : _points[i].Y;
 
 		/// <summary>The other coordinate of vertex i.</summary>
 		/// <param name="i">The vertex's index.</param>
+		/// <returns>The coordinate.</returns>
 		private int Other(int i) => _byColumns ? _points[i].Y : _points[i].X;
 
 		/// <summary>
-		/// <c>VGA8_BitmapEdgeSetupColumns</c> (<c>000757cc</c>) or <c>VGA8_BitmapEdgeSetupRows</c> (<c>00075648</c>): from
-		/// vertex, the next vertex in the edge's direction, wrapping round the ring, past those with the
-		/// same walked coordinate; false on reaching the far vertex. Otherwise the steps are the walked difference,
-		/// <i>u</i> and <i>v</i> start at the vertex's texture point in 16.16 and step by <c>Math_Q16Divide</c> of their
-		/// differences over the steps, and the other coordinate steps by the quotient with a carry when the error turns
-		/// positive, so step <i>k</i> is at its start plus ⌈<i>k</i> · difference / steps⌉.
+		/// <c>VGA8_BitmapEdgeSetupColumns</c> (<c>000757cc</c>) or <c>VGA8_BitmapEdgeSetupRows</c> (<c>00075648</c>): sets the
+		/// edge from the vertex to the next one in its direction with another walked coordinate.
 		/// </summary>
 		/// <param name="vertex">The vertex.</param>
 		/// <param name="edge">The edge.</param>
+		/// <returns>False on reaching the far vertex.</returns>
 		private bool Setup(int vertex, Edge edge) {
 			unchecked {
 				while (vertex != _far) {
@@ -270,6 +258,8 @@ public static class Es1BitmapFill {
 		/// <c>VGA8_BitmapEdgeStepColumns</c> (<c>000755f0</c>) or <c>VGA8_BitmapEdgeStepRows</c> (<c>00075598</c>): one
 		/// step, or at the edge's last step the next edge set up from its vertex.
 		/// </summary>
+		/// <param name="edge">The edge.</param>
+		/// <returns>False when the walk ends.</returns>
 		private bool Step(Edge edge) {
 			if (--edge.Count == 0) {
 				return Setup(edge.Next, edge);
@@ -318,11 +308,9 @@ public static class Es1BitmapFill {
 		}
 
 		/// <summary>
-		/// <c>VGA8_SpanBitmapRow</c> (<c>0007b9c8</c>) in clip mode 2: row y from A's <i>x</i> to B's,
-		/// when that run meets the rect's columns, each pixel drawn when a region of the list holds it. Retail draws the
-		/// run's cut to each region holding the row in turn; a cut to an empty run, as a rect region with no columns gives,
-		/// is a 16-bit count of 0 that its loop takes as 65,536 pixels, which this per-pixel test does not draw, an engine
-		/// guard.
+		/// <c>VGA8_SpanBitmapRow</c> (<c>0007b9c8</c>) in clip mode 2: row y from A's <i>x</i> to B's, each pixel drawn when a
+		/// clip region holds it. Retail cuts the run to each region in turn, and a cut to an empty run draws on for up to
+		/// 65,536 pixels, which this test does not, an engine guard.
 		/// </summary>
 		/// <param name="y">The row.</param>
 		/// <param name="a">The edge A.</param>
@@ -344,10 +332,10 @@ public static class Es1BitmapFill {
 			}
 		}
 
-		/// <summary>
-		/// A span's first sample and steps: over <i>n</i> = B − A + 1 pixels, <i>du</i> = <c>Math_Q16Divide</c>(B's
-		/// <i>u</i> − A's, <i>n</i> &lt;&lt; 16) and <i>v</i> likewise, the first pixel at A's plus half a step.
-		/// </summary>
+		/// <summary>A span's first sample, half a step in from A, and its steps.</summary>
+		/// <param name="a">The edge A.</param>
+		/// <param name="b">The edge B.</param>
+		/// <returns>The first sample and the steps, in 16.16.</returns>
 		private static (int U, int V, int DU, int DV) Steps(Edge a, Edge b) {
 			unchecked {
 				int n = (b.S - a.S + 1) << 16;
@@ -360,6 +348,10 @@ public static class Es1BitmapFill {
 		/// One pixel: the texel ⌊<i>v</i> + ½⌋ · columns + ⌊<i>u</i> + ½⌋, written through the table when there is one,
 		/// otherwise written unless it is 0.
 		/// </summary>
+		/// <param name="x">The pixel's column.</param>
+		/// <param name="y">The pixel's row.</param>
+		/// <param name="u">The texel column.</param>
+		/// <param name="v">The texel row.</param>
 		private void Store(int x, int y, int u, int v) {
 			int index = unchecked(Round(v) * stride + Round(u));
 			if ((uint)index >= (uint)pixels.Length) {
@@ -377,13 +369,12 @@ public static class Es1BitmapFill {
 		}
 
 		/// <summary>
-		/// <c>VGA8_BitmapPolyClipTop</c> (<c>00075434</c>): the ring from vertex 0, each vertex with <i>y</i> at or below
-		/// top kept, and for each edge crossing it the crossing of <i>x</i>, <i>u</i> and <i>v</i> from
-		/// the vertex the edge leaves, each division truncating.
+		/// <c>VGA8_BitmapPolyClipTop</c> (<c>00075434</c>): cuts off the part above top, screen and texture points alike.
 		/// </summary>
 		/// <param name="top">The top row.</param>
 		/// <param name="points">The polygon's points.</param>
 		/// <param name="texture">The texture points.</param>
+		/// <returns>The cut polygon.</returns>
 		private static ((int X, int Y)[] Points, (int U, int V)[] Texture) ClipTop(int top, (int X, int Y)[] points,
 				(int U, int V)[] texture) {
 			var outPoints = new List<(int X, int Y)>();

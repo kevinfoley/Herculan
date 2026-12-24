@@ -46,12 +46,6 @@ public sealed class WeaponShot {
 	/// </summary>
 	public const int MinimumScanDistance = 500;
 
-	/// <param name="muzzle">Where the shot starts and which way it points — see <see cref="Muzzle"/>.</param>
-	/// <param name="range">The firing weapon's range — see <see cref="Range"/>.</param>
-	/// <param name="projectile">The <c>PROJ.DAT</c> record, for its two damage figures and its splash fraction.</param>
-	/// <param name="power">The charge this shot was fired at — see <see cref="WeaponMount.ShotPower"/>.</param>
-	/// <param name="owner">The machine that fired, which the query skips.</param>
-	/// <param name="clearance">The slack the range check allows — see <see cref="Clearance"/>.</param>
 	/// <summary>
 	/// A record built by hand rather than from a fired weapon — the shape <c>Razor_MovementTick</c>
 	/// (<c>004198f4</c>) assembles in the executable's own statics at <c>0049a170</c> for a flyer's
@@ -59,7 +53,14 @@ public sealed class WeaponShot {
 	/// The damage figures are given outright instead of being taken from a <c>PROJ.DAT</c> row and
 	/// scaled by a capacitor charge, because no weapon fired the shot.
 	/// </summary>
+	/// <param name="muzzle">Where the shot starts and which way it points — see <see cref="Muzzle"/>.</param>
+	/// <param name="range">The shot's range — see <see cref="Range"/>.</param>
+	/// <param name="damageArmor">The armor damage.</param>
+	/// <param name="damageShield">The shield damage.</param>
 	/// <param name="effects">Only the three <c>ImpactFX</c> arrays are read off this.</param>
+	/// <param name="owner">The machine that struck, which the query skips.</param>
+	/// <param name="excluded">The object the sweep passes over, or null.</param>
+	/// <param name="clearance">The slack the range check allows — see <see cref="Clearance"/>.</param>
 	internal WeaponShot(in Transform3 muzzle, int range, short damageArmor, short damageShield,
 			ProjectileData.Projectile effects, SimObject? owner, SimObject? excluded,
 			int clearance = MuzzleClearance) {
@@ -77,6 +78,13 @@ public sealed class WeaponShot {
 		Excluded = excluded;
 	}
 
+	/// <summary>A shot fired from a weapon.</summary>
+	/// <param name="muzzle">Where the shot starts and which way it points — see <see cref="Muzzle"/>.</param>
+	/// <param name="range">The firing weapon's range — see <see cref="Range"/>.</param>
+	/// <param name="projectile">The <c>PROJ.DAT</c> record, for its two damage figures and its splash fraction.</param>
+	/// <param name="power">The charge this shot was fired at.</param>
+	/// <param name="owner">The machine that fired, which the query skips.</param>
+	/// <param name="clearance">The slack the range check allows — see <see cref="Clearance"/>.</param>
 	public WeaponShot(in Transform3 muzzle, int range, ProjectileData.Projectile projectile,
 			short power, SimObject? owner, int clearance = MuzzleClearance) {
 		Muzzle = muzzle;
@@ -229,7 +237,7 @@ public sealed class WeaponShot {
 	/// The record's <c>+0x0a</c>: a pointer to the firing <c>PROJ.DAT</c> record's three
 	/// <c>ImpactFX</c> arrays, which is the only reason a hit test can see the record at all. Each
 	/// array holds four effect ids and a struck object picks one at random from whichever array
-	/// matches what the shot did — see <see cref="ImpactFxFor"/>.
+	/// matches what the shot did — see <see cref="ImpactFx"/>.
 	/// </summary>
 	public ProjectileData.Projectile Effects { get; }
 

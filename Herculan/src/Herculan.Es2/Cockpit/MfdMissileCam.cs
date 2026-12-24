@@ -182,6 +182,7 @@ public static class MfdMissileCam {
 	/// <c>CockpitView_SumLauncherCounts</c> (<c>00440348</c>): the ammo left across every weapon row
 	/// whose mount is a launcher.
 	/// </summary>
+	/// <param name="weapons">The player's weapon mounts.</param>
 	/// <param name="rowCount">How many weapon rows the cockpit has — the herc's <c>.GAU</c> row count.</param>
 	public static int LauncherAmmo(WeaponMounts weapons, int rowCount) {
 		int ammo = 0;
@@ -226,6 +227,7 @@ public sealed class MfdMissileCamSwitch {
 	/// armed mount's row, and <c>WeaponGauge_MountProjectileType</c> (<c>00440a14</c>) and
 	/// <c>WeaponGauge_MountProjectileSubtype</c> (<c>00440a3c</c>) read the record's type and subtype.
 	/// </summary>
+	/// <param name="weapons">The player's weapon mounts.</param>
 	/// <param name="rowCount">How many weapon rows the cockpit has.</param>
 	public static bool Condition(WeaponMounts weapons, int rowCount) =>
 		weapons.Slots.ElementAtOrDefault(weapons.Selected) is { } armed

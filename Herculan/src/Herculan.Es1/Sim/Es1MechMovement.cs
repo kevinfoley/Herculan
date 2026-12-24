@@ -18,10 +18,8 @@ public static class Es1MechMovement {
 	private const int ThumpSound = 0x29;
 
 	/// <summary>
-	/// <c>Mech_MovementTick</c>: the transform saved, <c>Mech_IntegrateMotion</c>, and on a refusal the transform restored,
-	/// the unstick or the player's thump, the throttle zeroed with <c>+0x8d</c> set, and the bounce outside a transition
-	/// frame or the cut to the forward stop sequence inside one; then <c>Mech_PlaceLegsOnGround</c>. Returns 1
-	/// (docs/es1/simulation/mech-locomotion.md#the-move, docs/retail/simulation/mech-locomotion.md#what-a-refused-move-does).
+	/// <c>Mech_MovementTick</c>: the move, a refused one undone and bounced or stopped, then the legs placed. Returns 1
+	/// (docs/es1/simulation/mech-locomotion.md#the-move).
 	/// </summary>
 	public static short MovementTick(Es1Mech mech, Es1SimGlobals globals) {
 		var chassis = mech.Type.Chassis;
@@ -41,7 +39,7 @@ public static class Es1MechMovement {
 			mech.Throttle = 0;
 			mech.ThrottleChanged = true;
 			if (mech.LocomotionThread is not { InTransition: true }) {
-				// The bounce: the speed negated and held to the record's +0x6e and +0x06, the rate negated, the step again.
+				// The bounce: the speed negated and held between the two speed limits, the rate negated, the step again.
 				short speed = (short)-mech.Speed;
 				mech.Speed = speed >= chassis.SpeedForward ? chassis.SpeedForward
 					: speed <= chassis.GaitThresholdReverse ? chassis.GaitThresholdReverse

@@ -45,7 +45,12 @@ public sealed class Es1WorldDraw {
 	// The camera and ridden machine of the last Update, which DrawFlatView places the items back for.
 	private (Camera Camera, Es1Mech? Ridden)? _placedFor;
 
+	/// <param name="gl">The window's GL context.</param>
+	/// <param name="scene">The zone's scene.</param>
+	/// <param name="world">The world whose objects are drawn.</param>
+	/// <param name="models">The HERCs' models.</param>
 	/// <param name="detail">The detail setting the HERCs are drawn at, read on every <see cref="Update"/>.</param>
+	/// <param name="owned">Takes each GPU resource built here, for the caller to dispose.</param>
 	/// <param name="projectiles">The projectile pool's draw; with none no projectile is drawn.</param>
 	/// <param name="explosions">The impact effects' draw; with none no effect is drawn.</param>
 	/// <param name="debris">The debris' draw; with none no piece is drawn.</param>
@@ -301,6 +306,10 @@ public sealed class Es1WorldDraw {
 			return item;
 		}
 
+		/// <param name="camera">The camera the frame is drawn from.</param>
+		/// <param name="shading">The zone's shading.</param>
+		/// <param name="ridden">The machine the camera rides in, or null.</param>
+		/// <param name="detail">The detail setting the HERCs are drawn at.</param>
 		/// <param name="focalShift">The installed projection's <c>Raster_FocalShift</c>, which the detail levels are picked under.</param>
 		/// <param name="flat">Whether the ramps are <c>WorldShades_ResetRamps</c>' rather than the distance band's.</param>
 		public void Update(Camera camera, Es1Shading shading, Es1Mech? ridden, Es1DetailSetting detail, int focalShift, bool flat) {

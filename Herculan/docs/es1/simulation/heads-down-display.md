@@ -199,7 +199,7 @@ Each of the last three posts the record {the id as a word, `g_SquadmateMachines`
 
 The three squad comm boxes, buttons 10–12, are [their own doc](hdd-comm-boxes.md): the gauges the constructor builds at `+0xf6`, who is in each, how a line starts, the state machine the update runs and the paints.
 
-The callers of the squad and pilot helpers in this file are `CommBox_OnMessageBegin` and `CommBox_OnMessageEnd` (`Squad_IndexOf`), `HddGauge_LoadPilotFrames` (`Pilot_PortraitOf`, `Pilot_VoiceBankOf`, `HudColorTable_Get`), `CommBox_BeginMessage` (`Pilot_VoiceBankOf`), `HddDamageScreen_SetSubjectCaption` (`HudColorTable_Get`) and `HddDisplay_Update` (`Player_DependentCondition`)..
+The callers of the squad and pilot helpers in this file are `CommBox_OnMessageBegin` and `CommBox_OnMessageEnd` (`Squad_IndexOf`), `HddGauge_LoadPilotFrames` (`Pilot_PortraitOf`, `Pilot_VoiceBankOf`, `HudColorTable_Get`), `CommBox_BeginMessage` (`Pilot_VoiceBankOf`), `HddDamageScreen_SetSubjectCaption` (`HudColorTable_Get`) and `HddDisplay_Update` (`Player_DependentCondition`).
 
 ## The expansion's display
 

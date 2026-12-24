@@ -152,6 +152,8 @@ public sealed class MissionObjectives {
 	/// baseline catches up on the first evaluation after that lockout expires, which is what
 	/// sequences the spoken line ahead of the alert panel.</para>
 	/// </summary>
+	/// <param name="world">The running simulation.</param>
+	/// <param name="player">The player's machine.</param>
 	/// <param name="quiet">
 	/// The original's third argument. Set, it skips the lockout, the mission-box arms and the message
 	/// post, and just answers the question — what <see cref="QueryForPlayer"/>, the [Q] key's path,

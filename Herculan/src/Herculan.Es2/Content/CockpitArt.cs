@@ -382,6 +382,10 @@ public sealed class CockpitArt {
 	/// resource is missing from the mounted archives, in which case the caller should fall back to
 	/// drawing no cockpit overlay rather than a partially-wrong one.
 	/// </summary>
+	/// <param name="content">The mounted game archives.</param>
+	/// <param name="hercName">The herc whose cockpit is loaded.</param>
+	/// <param name="worldPaletteName">The theater's palette, or null.</param>
+	/// <param name="targetHercNames">The hercs the displays may have to show as subjects, or null.</param>
 	/// <param name="extraLoResBankNames">
 	/// Further <c>dba</c>-only banks to pack alongside <see cref="LoResHudBankNames"/>. The squad's
 	/// <c>PILOT&lt;n&gt;</c> portraits go in this way: which three they are is a per-mission fact, and

@@ -69,20 +69,13 @@ public sealed partial class MechObject {
 	private const int FiringLineRangeShift = 12;
 
 	/// <summary>
-	/// <inheritdoc cref="SimObject.Target"/>
-	/// <summary>
-	/// <c>mech+0x1a4</c> — the machine's selected target, and the field the whole of homing hangs
-	/// off: <c>Bullet_FirePowered</c> reads it to give a plasma round something to chase and
-	/// <c>Rocket_Fire</c> reads it to give a missile a lock, so before anything wrote it every guided
-	/// weapon in the game flew straight.
+	/// What a HERC adds to a change of <see cref="SimObject.Target"/>: the ATT idle delay, the restart of the Targeting
+	/// Pod's lock and <see cref="TargetChanged"/>.
 	///
-	/// <para><b>Nothing in the simulation writes it for the player's machine.</b> The selection is
-	/// made in the cockpit and copied here once a frame — see <see cref="TargetSelection"/>, which is
-	/// where the RE for that lives. An AI machine writes it from its own think and from the combat
-	/// reassess.</para>
-	///
-	/// <para>The field and its refcount bookkeeping are <see cref="SimObject.Target"/>'s, because the
-	/// original keeps them on the shared base; what a HERC adds on top of them is here.</para>
+	/// <para>The player's machine takes its selection from the cockpit, copied once a frame (see
+	/// <see cref="TargetSelection"/>, which is where the RE for that lives); an AI machine writes it from its own think
+	/// and from the combat reassess. <c>Bullet_FirePowered</c> reads it to give a plasma round something to chase, and
+	/// <c>Rocket_Fire</c> to give a missile a lock.</para>
 	/// </summary>
 	private protected override void OnTargetChanged(SimObject? previous) {
 		if (Target == null && Weapons.AutoTrack) {
@@ -148,11 +141,10 @@ public sealed partial class MechObject {
 	public const int ComponentAimRange = 30000;
 
 	/// <summary>
-	/// <c>mech+0x9d</c> — raised whenever <see cref="Target"/> changes and never cleared by the write
+	/// <c>mech+0x9d</c> — raised whenever <see cref="SimObject.Target"/> changes and never cleared by the write
 	/// itself. In the original it gates the AI's per-tick weapon arbitration (a machine that has just
 	/// switched target does not shoot on that tick) and it is what tells the cockpit to reset the
-	/// gunsight's lock state. Nothing consumes it yet; it is set because the setter is the only place
-	/// that can, and leaving it out would mean revisiting the setter later.
+	/// gunsight's lock state. The missile lock tick reads it and clears it.
 	/// </summary>
 	public bool TargetChanged { get; set; }
 

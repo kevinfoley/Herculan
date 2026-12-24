@@ -83,12 +83,10 @@ public sealed class Es1HercDiagrams {
 	public bool ColossusTopShown { get; set; }
 
 	/// <summary>
-	/// The diagram of the HERC in a bay slot. Retail's <c>Hangar_Read</c> (<c>00028c50</c>) builds each HERC's diagram
-	/// as <c>Herc_Read</c> (<c>00023501</c>) reads it, with the marked slot's word
-	/// <see cref="Es1Hangar.MarkedSlotWord"/> for the HERC in the marked slot when the word is not 0 and 0 otherwise;
-	/// the hangar reads here are <c>HercWorks.Core</c>'s, which keep no diagrams, so the first call for a HERC makes
-	/// that build from the HERC and the hangar as they then stand, an engine reading that matches retail's while
-	/// nothing changes them between the read and the first draw.
+	/// The diagram of the HERC in a bay slot. Retail builds it as the hangar's HERCs are read
+	/// (docs/es1/formats/car-hercs-and-stock.md#the-herc-lists); the hangar reads here are <c>HercWorks.Core</c>'s, which
+	/// keep no diagrams, so the first call for a HERC makes that build from the HERC and the hangar as they then stand,
+	/// an engine reading that matches retail's while nothing changes them between the read and the first draw.
 	/// </summary>
 	/// <param name="hangar">The career's hangar.</param>
 	/// <param name="slot">The bay slot.</param>
@@ -109,17 +107,10 @@ public sealed class Es1HercDiagrams {
 	private Es1HercDiagram State(Es1HercRecord herc) => _diagrams.GetValue(herc, _ => new Es1HercDiagram());
 
 	/// <summary>
-	/// <c>Herc_BuildDiagram</c> (<c>00023883</c>) (docs/es1/formats/herc-diagrams.md#the-hercs-diagram): the current mount −1 and <see cref="MountHighlightShown"/>
-	/// cleared; the chassis' <c>WEP1</c> and <c>OUTL</c> banks taken, each loaded the first time; the body
-	/// (<see cref="SetBodyPicture"/>); on chassis 7 a new shoulder piece, on the others none; with a mount count other
-	/// than 0 new mount pictures and outlines; then per mount the record's changes
-	/// (<see cref="Es1HercRecord.BuildDiagramMounts"/>, the empty mount and the ammunition word, which each mount takes
-	/// before its pictures and which touch no other mount), the outline (<see cref="Es1HercArt.FindFrame"/> of the
-	/// <c>OUTL</c> bank at <see cref="Es1HercArt.FindSecondPoint"/>), the picture (<see cref="SetMountPicture"/> with the
-	/// mount's status word) and, on chassis 7 with mount 2 or 3 not empty, the shoulder piece at its point and
-	/// <see cref="ColossusTopShown"/> set; last, with a shoulder piece and the byte clear, the piece set to no bitmap at
-	/// (0, 0). Every sprite keeps its background in a buffer of its own. Last, each sprite is given the chassis'
-	/// <see cref="FootLine"/>, which only <see cref="Es1HercSquash"/> reads.
+	/// <c>Herc_BuildDiagram</c> (<c>00023883</c>) (docs/es1/formats/herc-diagrams.md#the-hercs-diagram). The record's
+	/// changes are made for every mount before any picture (<see cref="Es1HercRecord.BuildDiagramMounts"/>), which gives
+	/// retail's result as each touches only its own mount. Each sprite is given the chassis' <see cref="FootLine"/> too,
+	/// this engine's own, which only <see cref="Es1HercSquash"/> reads.
 	/// </summary>
 	/// <param name="herc">The HERC.</param>
 	/// <param name="remaining">The remaining build stage, as <see cref="SetBodyPicture"/> takes it.</param>
@@ -249,14 +240,10 @@ public sealed class Es1HercDiagrams {
 	}
 
 	/// <summary>
-	/// <c>Herc_SetBodyPicture</c> (<c>00023605</c>) (docs/es1/formats/herc-diagrams.md#the-body): the body set by the chassis and <paramref name="remaining"/>: 0, the
-	/// <c>WEP1</c> frame 0 at the chassis' body point; on chassis 2 to 4 for 1, and on 5 to 7 for 1 or 2, the <c>BILD</c>
-	/// frame <paramref name="remaining"/> − 1 at the chassis' building point of that frame, the bank loaded the first time;
-	/// on chassis 0 and 1 for any other, on 2 to 4 for 2 and on 5 to 7 for 3, no bitmap at the body point; any other value,
-	/// or a chassis with no entry, leaves the body as it was. The points are the chassis' entry's. The expansion's
-	/// (<c>ES1XGO 00022c1c</c>) gives chassis 16, the APOCALYPSE, chassis 5 to 7's case
-	/// (docs/es1/formats/herc-diagrams.md#the-expansions-resource-file); a chassis outside its switch leaves the body as it
-	/// was. Retail reads past an entry's building points for a frame it lacks; such a point is (0, 0) here, an engine guard.
+	/// <c>Herc_SetBodyPicture</c> (<c>00023605</c>, the expansion's <c>ES1XGO 00022c1c</c>): the body set by the chassis
+	/// and <paramref name="remaining"/> (docs/es1/formats/herc-diagrams.md#the-body,
+	/// docs/es1/formats/herc-diagrams.md#the-expansions-resource-file). A chassis with no entry leaves the body as it was.
+	/// Retail reads past an entry's building points for a frame it lacks; such a point is (0, 0) here, an engine guard.
 	/// </summary>
 	/// <param name="herc">The HERC.</param>
 	/// <param name="diagram">The HERC's diagram.</param>
@@ -297,14 +284,11 @@ public sealed class Es1HercDiagrams {
 	private static (int X, int Y) BodyPoint(Es1HercResourceRecord entry) => entry.BodyPoint is [var x, var y, ..] ? (x, y) : (0, 0);
 
 	/// <summary>
-	/// <c>MountPicture_Set</c> (<c>00022d78</c>): the record <see cref="Es1HercArt.Find"/>
-	/// gives stored, and the sprite set at the record's first point: for weapon 17 to no bitmap at (0, 0); for a value
-	/// below <c>0x33</c> to frame (the record's frame − 1) of the chassis' <c>WEPD</c> bank, loaded the first time, at
-	/// <see cref="Es1HercArt.DamagedPicturePoint"/>, which is the first point but for a tweak's correction; at
-	/// <c>0x33</c> or more to the record's frame of the <c>WEP1</c> bank, only when that bank is loaded. The expansion's
-	/// (<c>ES1XGO 0002248c</c>) also gives a record whose frame is −1 no bitmap at (0, 0)
-	/// (docs/es1/formats/herc-diagrams.md#the-expansions-resource-file). Retail reads through a null record for a weapon
-	/// the mount's records do not hold; the sprite is left as it was here then, an engine guard.
+	/// <c>MountPicture_Set</c> (<c>00022d78</c>, the expansion's <c>ES1XGO 0002248c</c>)
+	/// (docs/es1/formats/herc-diagrams.md#the-mount-pictures,
+	/// docs/es1/formats/herc-diagrams.md#the-expansions-resource-file). The damaged picture goes at
+	/// <see cref="Es1HercArt.DamagedPicturePoint"/>, the first point but for a tweak's correction. Retail reads through a
+	/// null record for a weapon the mount's records lack; the sprite is left as it was here, an engine guard.
 	/// </summary>
 	/// <param name="picture">The mount's picture, whose sprite is set.</param>
 	/// <param name="value">The mount's status word.</param>
@@ -335,10 +319,8 @@ public sealed class Es1HercDiagrams {
 
 	/// <summary>
 	/// Each mount picture of <paramref name="herc"/>'s diagram set again (<see cref="SetMountPicture"/>) from its weapon and
-	/// its status word as they now stand, so a weapon a repair brought to <c>0x33</c> or more is drawn whole and one a
-	/// mission left below it damaged. Retail sets a mount's picture only in <see cref="Build"/> and
-	/// <c>Herc_SetCurrentMountWeapon</c>, so a repair leaves the picture the last build gave
-	/// (docs/es1/formats/herc-diagrams.md#the-mount-pictures). Nothing for a HERC with no diagram built. <b>This engine's
+	/// its status word as they now stand, so a repair shows, which it does not at once in retail
+	/// (docs/es1/formats/herc-diagrams.md#the-hercs-diagram). Nothing for a HERC with no diagram built. <b>This engine's
 	/// own</b>, run while <see cref="RefreshWeaponArt"/> is on.
 	/// </summary>
 	/// <param name="herc">The HERC.</param>
@@ -379,12 +361,10 @@ public sealed class Es1HercDiagrams {
 		array != null && index >= 0 && index < array.Length ? array[index] : null;
 
 	/// <summary>
-	/// <c>MountPicture_SetBitmap</c> (<c>00022cb5</c>, the expansion's <c>ES1XGO 000223b8</c>): the picture's bitmap chosen
-	/// from the record already stored, the sprite not moved: for the empty mount's record no bitmap; for
-	/// <paramref name="value"/> below <c>0x33</c> frame (the record's frame − 1) of the chassis' <c>WEPD</c> bank, loaded the
-	/// first time; at <c>0x33</c> or more the record's frame of the <c>WEP1</c> bank, only when that bank is loaded. Retail
-	/// reads a null record's weapon as 0 and its frame through null, and a frame outside the bank with no bounds test; a
-	/// null record leaves the sprite as it was here, and a frame outside the bank gives no bitmap, engine guards.
+	/// <c>MountPicture_SetBitmap</c> (<c>00022cb5</c>, the expansion's <c>ES1XGO 000223b8</c>)
+	/// (docs/es1/formats/herc-diagrams.md#the-mount-pictures). Retail reads through a null record, and takes a frame with no
+	/// bounds test; here a null record leaves the sprite as it was and a frame outside the bank gives no bitmap, engine
+	/// guards.
 	/// </summary>
 	/// <param name="picture">The mount's picture, whose sprite's bitmap is set.</param>
 	/// <param name="value">The status word the bitmap is chosen by.</param>
@@ -404,10 +384,10 @@ public sealed class Es1HercDiagrams {
 	}
 
 	/// <summary>
-	/// The mount the chassis' entry's drawing order (<c>Herc_MountDrawOrder</c>, the expansion's
-	/// <c>[ES1XGO 00077f2c]</c>) names at a place. The base game's rows are nine words, so a place past the chassis'
-	/// mounts reads the row's 0; the expansion's arrays hold the mount count's words and retail reads past them; that
-	/// place reads 0 here, and a chassis with no entry −1, engine guards.
+	/// The mount the chassis' entry's drawing order (<c>Herc_MountDrawOrder</c>, the expansion's <c>[ES1XGO
+	/// 00077f2c]</c>) gives for a place. The base game's rows are nine words, so a place past the chassis' mounts reads
+	/// the row's 0; the expansion's arrays hold the mount count's words and retail reads past them; that place reads 0
+	/// here, and a chassis with no entry −1, engine guards.
 	/// </summary>
 	/// <param name="chassis">The chassis.</param>
 	/// <param name="place">The place in the drawing order.</param>
@@ -421,15 +401,10 @@ public sealed class Es1HercDiagrams {
 	}
 
 	/// <summary>
-	/// <c>Herc_DrawMounts</c> (<c>00024670</c>) (docs/es1/formats/herc-diagrams.md#drawing-the-diagram):
-	/// for each place below the mount count, <i>m</i> the mount <c>Herc_MountDrawOrder</c> puts there, the mount picture's
-	/// sprite drawn; then, while <see cref="MountHighlightShown"/> is set and <i>m</i> is the current mount, its outline;
-	/// then, on chassis 7 with <see cref="ColossusTopShown"/> set and <i>m</i> 3, the shoulder piece; each only when its
-	/// array is set.
-	/// <para>The expansion's (<c>ES1XGO 00023b30</c>) first chooses each place's picture's bitmap again
-	/// (<see cref="SetMountBitmap"/>) by the status word of the mount whose number is the place, not of <i>m</i>
+	/// <c>Herc_DrawMounts</c> (<c>00024670</c>) (docs/es1/formats/herc-diagrams.md#drawing-the-diagram), and the expansion's
+	/// (<c>ES1XGO 00023b30</c>), which chooses each place's picture's bitmap again first
 	/// (docs/es1/formats/herc-diagrams.md#the-expansions-resource-file); with <see cref="FixExpansionMountCondition"/> by
-	/// <i>m</i>'s own.</para>
+	/// the condition of the mount drawn.
 	/// </summary>
 	/// <param name="herc">The HERC.</param>
 	/// <param name="surface">The sprite surface drawn to.</param>
@@ -475,15 +450,9 @@ public sealed class Es1HercDiagrams {
 	}
 
 	/// <summary>
-	/// <c>Herc_DrawDamageMarks</c> (<c>00024366</c>) (docs/es1/formats/herc-diagrams.md#the-damage-marks):
-	/// the chassis' <c>DMG1</c> bank loaded the first time; for each group <i>g</i>, 0 to 5, the level
-	/// <see cref="Es1RepairCosts.LevelForCondition"/> gives for external area <i>g</i>'s mean
-	/// (<see cref="Es1HercRecord.ExternalAverage"/>), and for a level of 1 to 3 each mark of the group's list for that
-	/// level blitted at its point twice: with the display's draw page <c>+0x38</c> set to page 2, then with it put back, so
-	/// the marks land on the background and on the draw page. Retail reads before the lists for a negative level, and the
-	/// bank's frames with no bounds test; such a level draws nothing, and a frame outside the bank is not drawn, engine
-	/// guards. With <see cref="Es1HercSquash.On"/> each mark is blitted squashed about the chassis'
-	/// <see cref="FootLine"/>.
+	/// <c>Herc_DrawDamageMarks</c> (<c>00024366</c>) (docs/es1/formats/herc-diagrams.md#the-damage-marks). Retail takes the
+	/// bank's frames with no bounds test; a frame outside the bank is not drawn, an engine guard. With
+	/// <see cref="Es1HercSquash.On"/> each mark is blitted squashed about the chassis' <see cref="FootLine"/>.
 	/// </summary>
 	/// <param name="herc">The HERC.</param>
 	/// <param name="surface">The sprite surface drawn to.</param>
@@ -627,14 +596,9 @@ public sealed class Es1HercDiagrams {
 	}
 
 	/// <summary>
-	/// <c>Herc_SetCurrentMountWeapon</c> (<c>00024788</c>) (docs/es1/formats/herc-diagrams.md#the-mount-highlight): for a current mount, its weapon becomes 17 when its status
-	/// word is 0 and <paramref name="weapon"/> otherwise; its picture (<see cref="SetMountPicture"/> with the current
-	/// mount's status) and its outline set as <see cref="Build"/> sets them, both looked up by <paramref name="weapon"/>.
-	/// When the frame found is not 0: on chassis 7 with mount 2 or 3 current and <see cref="ColossusTopShown"/> clear, the
-	/// shoulder piece set and the byte set; otherwise, with the byte set, chassis 7 and the other of mounts 2 and 3
-	/// holding weapon 0, the piece set to no bitmap at (0, 0) and the byte cleared. Last the mount's word <c>+0x18</c>
-	/// becomes 5 for a weapon outside 9 to 11, or 0 for one of them whose word is 5. Retail reads and writes past the
-	/// mounts for a current mount outside them; nothing is done here then, an engine guard.
+	/// <c>Herc_SetCurrentMountWeapon</c> (<c>00024788</c>): the current mount given <paramref name="weapon"/>, and its
+	/// sprites set (docs/es1/formats/herc-diagrams.md#the-mount-highlight). Retail reads and writes past the mounts for a
+	/// current mount outside them; nothing is done here then, an engine guard.
 	/// </summary>
 	/// <param name="herc">The HERC.</param>
 	/// <param name="weapon">The weapon the mount takes.</param>
@@ -696,11 +660,8 @@ public sealed class Es1HercDiagrams {
 
 	/// <summary>
 	/// <c>Herc_SetStatus</c> (<c>00024c14</c>), <c>HercStatus_Set</c> (<c>0001a492</c>) on the HERC's block
-	/// (docs/es1/shell/repair-and-build.md#and): for <see cref="External"/> every external word of area
-	/// <paramref name="index"/>'s list (<see cref="Es1HercRecord.ExternalAreas"/>) set to the value (<c>0001a42c</c>), for
-	/// <see cref="Internal"/> internal word <paramref name="index"/>, for <see cref="MountKind"/> the mount's word; any other
-	/// kind writes nothing. Retail writes with no bounds test; an index outside the block writes nothing here, an engine
-	/// guard.
+	/// (docs/es1/shell/repair-and-build.md#and). Retail writes with no bounds test; an index outside the block writes
+	/// nothing here, an engine guard.
 	/// </summary>
 	/// <param name="herc">The HERC.</param>
 	/// <param name="value">The status written.</param>
@@ -733,15 +694,9 @@ public sealed class Es1HercDiagrams {
 	}
 
 	/// <summary>
-	/// <c>Herc_BuildStatusLines</c> (<c>00024d99</c>) (docs/es1/formats/herc-diagrams.md#the-status-lines): for <see cref="InternalLines"/> or <see cref="Internal"/>
-	/// <c>eng\watext.bin</c>'s lines <c>0x80</c> to <c>0x88</c>, for <see cref="External"/> lines <c>0x89</c> to
-	/// <c>0x8e</c>, through <c>WaText_LinesFromList</c>, whose lines are the text table's own buffers, so the condition
-	/// <see cref="FormatStatusLines"/> writes over their first three characters stays in <paramref name="text"/>; for
-	/// <see cref="MountKind"/> a new line per mount, a copy of line <c>0xa0</c>, <c>---- NONE</c>, for weapon 17 and of
-	/// line <c>0x8f</c> + the weapon otherwise, in the buffer <c>000a0308</c>; then the conditions written. The lines end
-	/// with null. Retail hands the format whatever its local held for any other kind; such a kind gives no lines here,
-	/// and a line past the table an empty one, engine guards. The line numbers are the base game's; the build's are
-	/// <paramref name="shellLines"/>' (<see cref="Es1ShellLines.InternalLines"/> and the three after it).
+	/// <c>Herc_BuildStatusLines</c> (<c>00024d99</c>): the kind's lines, ending with null, each part's condition written over
+	/// them (docs/es1/formats/herc-diagrams.md#the-status-lines). A kind other than the four gives no lines and a line past
+	/// the table an empty one, engine guards.
 	/// </summary>
 	/// <param name="herc">The HERC.</param>
 	/// <param name="kind">The kind of status lines.</param>
@@ -777,11 +732,8 @@ public sealed class Es1HercDiagrams {
 
 	/// <summary>
 	/// <c>Herc_FormatStatusLine</c> (<c>00024ef4</c>), whose loop over a list is <c>Herc_FormatStatusLines</c>
-	/// (<c>00024f9e</c>): for a line not starting with <c>-</c>, the first three characters of <c>%3d</c> of the status
-	/// (<see cref="GetStatus"/> with <see cref="Internal"/> for <see cref="InternalLines"/> and <see cref="Internal"/>, with
-	/// <see cref="External"/>, or the mount's word for <see cref="MountKind"/>) written over the line's first three. Any
-	/// other kind writes what the buffer held; the line is left here, an engine guard, and a line shorter than three is
-	/// padded with spaces where retail writes past its end.
+	/// (<c>00024f9e</c>) (docs/es1/formats/herc-diagrams.md#the-status-lines). For any other kind the line is left here, and
+	/// a line shorter than three is padded with spaces where retail writes past its end, engine guards.
 	/// </summary>
 	/// <param name="herc">The HERC.</param>
 	/// <param name="index">The line's index.</param>

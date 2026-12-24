@@ -79,6 +79,7 @@ public static class SimClock {
 	/// outright. Below the vanilla tick length that pin is the quantization floor, as there is no
 	/// fractional carry. Off while <see cref="PerTickStepsScaled"/> is false.</para>
 	/// </summary>
+	/// <param name="step">The per-tick constant as the original applies it.</param>
 	public static short ScalePerTickStep(short step) {
 		if (step <= 0 || !PerTickStepsScaled) {
 			return step;

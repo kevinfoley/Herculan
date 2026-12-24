@@ -44,6 +44,9 @@ public sealed class CockpitView {
 	private readonly KeyLatch _viewControlKey = new();
 	private readonly KeyLatch _viewNextKey = new();
 
+	/// <param name="scene">The mission being viewed.</param>
+	/// <param name="art">The player's herc's cockpit art, or null when it could not be loaded.</param>
+	/// <param name="staging">How a staged run starts the view.</param>
 	/// <param name="keyMap">Where the view chain's keys are read from.</param>
 	public CockpitView(MissionScene scene, CockpitArt? art, StagedStart staging, KeyMap keyMap) {
 		_scene = scene;

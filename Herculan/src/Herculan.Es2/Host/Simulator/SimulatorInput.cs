@@ -19,6 +19,9 @@ sealed class SimulatorInput : ISimulatorInput {
 	// Where the last warp put the window's cursor, in window coordinates, while DrawsWarpedPointer; null otherwise.
 	private System.Numerics.Vector2? _warpedTo;
 
+	/// <param name="window">The engine window the input is read from.</param>
+	/// <param name="tape">A replay, whose input stands in for the player's.</param>
+	/// <param name="cockpitInput">The cockpit's pointer and widget input.</param>
 	/// <param name="fit">Where the mission's frame sits in the window this frame, which the pointer is placed in.</param>
 	public SimulatorInput(EngineWindow window, TapePlayback tape, CockpitInput cockpitInput, Func<FrameFit> fit) {
 		_window = window;

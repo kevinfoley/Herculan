@@ -167,6 +167,9 @@ public static class CollisionModel {
 	/// written as is kept because the doubled radius can overflow a signed short, and the original
 	/// relies on the wrap.</para>
 	/// </summary>
+	/// <param name="center">The sphere's centre.</param>
+	/// <param name="radius">The sphere's radius.</param>
+	/// <param name="clearance">The widening of the sphere.</param>
 	/// <param name="distance">The ray's distance, clipped to the entry point on a hit.</param>
 	private static bool SphereStruck(Vec3i center, short radius, int clearance, ref int distance) {
 		if ((uint)center.Y >= (uint)distance) {

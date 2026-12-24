@@ -28,9 +28,7 @@ public sealed record Es1TriggerArea(short Shape, Vec3i FirstPoint, Vec3i SecondP
 		: new(shape, PointAt(points, pointRef), Vec3i.Zero, third * 10);
 
 	/// <summary>
-	/// <c>TriggerArea_ContainsPoint</c> (<c>0001cb94</c>): for a <see cref="Box"/>, whether the position lies strictly
-	/// between the two points in X and in Y, either corner order; for any other type, whether
-	/// <c>Math_DistanceBetweenPoints2D</c> from the first point is below <see cref="Radius"/>, both signed
+	/// <c>TriggerArea_ContainsPoint</c> (<c>0001cb94</c>): whether the position is inside the area
 	/// (docs/es1/simulation/mission-groups.md#trigger-areas).
 	/// </summary>
 	/// <param name="position">The position tested.</param>
@@ -61,8 +59,8 @@ public sealed class Es1Action {
 	public short Verb { get; init; }
 
 	/// <summary>
-	/// <c>+4</c> and <c>+6</c>, the trigger areas the refs before the first negative one name. Retail points past block 4
-	/// for a ref outside it; such a ref names no area here, an engine guard.
+	/// <c>+4</c> and <c>+6</c>, the trigger areas the refs before the first negative one name. Retail points past block
+	/// 4 for a ref outside it; such a ref refers to no area here, an engine guard.
 	/// </summary>
 	public Es1TriggerArea[] Areas { get; init; } = [];
 
@@ -76,10 +74,9 @@ public sealed class Es1Action {
 	public short Operation { get; init; }
 
 	/// <summary>
-	/// <c>Action_Activate</c> (<c>0001cc5c</c>)(action): once only, <see cref="Activated"/> set and, when
-	/// <see cref="Flag"/> is not negative, that mission flag (<c>MissionVars</c>) up by 1 for <see cref="AddOne"/> or
-	/// set to 0 for <see cref="Clear"/>; any other operation writes nothing. Retail writes a flag past the array
-	/// unchecked; nothing is written for one here.
+	/// <c>Action_Activate</c> (<c>0001cc5c</c>): once only, writes the action's mission flag
+	/// (docs/es1/simulation/mission-groups.md#actions). Retail writes a flag past the array unchecked; nothing is written for
+	/// one here.
 	/// </summary>
 	/// <param name="vars">The mission's flags (<c>MissionVars</c>).</param>
 	public void Activate(short[] vars) {
@@ -100,9 +97,8 @@ public sealed class Es1Action {
 	}
 
 	/// <summary>
-	/// <c>Action_TestTrigger</c> (<c>0001ccb4</c>): true at once when already <see cref="Activated"/>; otherwise the
-	/// position offered to each area in turn, and on the first that contains it the action activated and true; false
-	/// when none does.
+	/// <c>Action_TestTrigger</c> (<c>0001ccb4</c>): whether the action has fired, firing it first when an area contains the
+	/// position (docs/es1/simulation/mission-groups.md#actions).
 	/// </summary>
 	/// <param name="position">The position tested.</param>
 	/// <param name="vars">The mission's flags.</param>
@@ -124,8 +120,8 @@ public sealed class Es1Action {
 	/// <summary>
 	/// <c>Action_TestTriggerForGroup</c> (<c>0001cd30</c>): <see cref="TestTrigger"/> with
 	/// each member's position in turn, true at the first that answers; a member the pool had no object for is passed over.
-	/// PLACEHOLDER: with no member retail answers the word its frame leaves at <c>[EBP−0x14]</c>,
-	/// which nothing in the function writes, and it is not known; false here.
+	/// PLACEHOLDER: with no member retail answers an uninitialized stack word, whose value is not known
+	/// (docs/es1/simulation/mission-groups.md#open); false here.
 	/// </summary>
 	/// <param name="group">The group whose members are tested.</param>
 	/// <param name="vars">The mission variable words (<c>MissionVars</c>).</param>
@@ -146,13 +142,9 @@ public sealed class Es1Action {
 /// </summary>
 public static class Es1Actions {
 	/// <summary>
-	/// <c>Actions_EvaluateTriggers</c>, over the actions (<c>MissionActions</c>, <c>000bc496</c>) in
-	/// order, by type: 0, the subject's position (<see cref="Es1Action.TestTrigger"/>); 1, the subject's group
-	/// (<see cref="Es1Action.TestTriggerForGroup"/>); 2 and 3, each group (<c>MissionGroups</c>, <c>000bc476</c>) whose
-	/// side is 0 or 1, and 4 and 5 each whose members' kind is 0 (mechs) or 1 (flyers), those four passing over a group
-	/// that holds an action and stopping at the first group that answers; any other type, nothing. An answer activates
-	/// the action (<see cref="Es1Action.Activate"/>). Retail reads the subject's group with no test; a subject with
-	/// none offers type 1 nothing here, an engine guard.
+	/// <c>Actions_EvaluateTriggers</c>: each action activated when what its type watches answers
+	/// (docs/es1/simulation/world.md#trigger-areas--actions_evaluatetriggers-0001f87c). Retail reads the subject's group with
+	/// no test; a subject with none offers type 1 nothing here, an engine guard.
 	/// </summary>
 	/// <param name="actions">The mission's actions.</param>
 	/// <param name="groups">The mission's groups.</param>

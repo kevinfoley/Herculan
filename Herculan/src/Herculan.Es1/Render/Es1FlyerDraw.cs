@@ -15,10 +15,10 @@ namespace Herculan.Es1.Render;
 /// back to 0 (docs/es1/simulation/object-classes.md#the-detail-setting--shapedetail_applydetailsetting-00057c08). A
 /// flyer's instance is static and has no LOD table, so <c>Shape_DrawAtDetailLevel</c> draws its type's shape whole, every
 /// node at rest, at the flyer's frame, each <c>TSDetailPart</c> at the level <see cref="Es1DetailSetting.ObjectBias"/>
-/// picks; its textured faces take <c>dba\enemy</c> and are filled by the row walk as a HERC's are (plan decision 8). It
-/// is listed as <c>ObjList_RebuildFrame</c> lists the live objects (docs/es1/rendering/polygon-shading.md#the-object-list):
-/// not while its group's action holds it out, nor with its Z negative or past tag 6's last distance band; and it shades
-/// in tag 6's band.
+/// picks; its textured faces take <c>dba\enemy</c> and are filled by the row walk as a HERC's are. It is listed as
+/// <c>ObjList_RebuildFrame</c> lists the live objects (docs/es1/rendering/polygon-shading.md#the-object-list): not
+/// while its group's action holds it out, nor with its Z negative or past tag 6's last distance band; and it shades in
+/// tag 6's band.
 /// </summary>
 public sealed class Es1FlyerDraw : IDisposable {
 	private readonly Es1ZoneScene _scene;

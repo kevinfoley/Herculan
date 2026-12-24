@@ -5,10 +5,10 @@ using Herculan.Engine.Numerics;
 namespace Herculan.Es1.Sim;
 
 /// <summary>
-/// The table <c>Base_Construct</c> installs by the type (docs/es1/simulation/structures.md#the-classes): the plain
-/// buildings' <c>StructureVtable</c> (<c>00090522</c>), the radar masts' <c>StructureRadarVtable</c> (<c>0009059e</c>) and
-/// the gun tower's <c>StructureArmedVtable</c> (<c>0009061a</c>); and the expansion's landing craft's table
-/// (<c>ES1XDBSIM 00096f36</c>), the plain one with its own tick (docs/es1/simulation/structures.md#the-expansions-structures).
+/// Which table <c>Base_Construct</c> gives a structure by its type: <c>StructureVtable</c> (<c>00090522</c>),
+/// <c>StructureRadarVtable</c> (<c>0009059e</c>), <c>StructureArmedVtable</c> (<c>0009061a</c>) or, in the expansion,
+/// the landing craft's (<c>ES1XDBSIM 00096f36</c>) (docs/es1/simulation/structures.md#the-classes,
+/// docs/es1/simulation/structures.md#the-expansions-structures).
 /// </summary>
 public enum Es1BaseClass {
 	Plain,
@@ -18,20 +18,19 @@ public enum Es1BaseClass {
 }
 
 /// <summary>
-/// A structure, the <c>0x1ba</c>-byte object of <c>g_BasePool</c>, as <c>Base_Construct</c> (<c>ES1DBSIM 00003cbc</c>)
-/// builds it (docs/es1/simulation/structures.md#construction--base_construct-00003cbc) and the second pass places it
-/// (docs/es1/formats/script-dat.md#the-second-pass). Its slots are <see cref="Class"/>'s table's; a slot the tables leave
-/// to the object base answers as the base does (<see cref="IEs1SimObject"/>'s defaults). The fields are
-/// docs/es1/simulation/structures.md#the-fields.
+/// A structure, as <c>Base_Construct</c> (<c>ES1DBSIM 00003cbc</c>) builds it
+/// (docs/es1/simulation/structures.md#construction--base_construct-00003cbc) and the second pass places it
+/// (docs/es1/formats/script-dat.md#the-second-pass). A slot its class does not override answers as
+/// <see cref="IEs1SimObject"/>'s default does. The fields are docs/es1/simulation/structures.md#the-fields.
 /// </summary>
 public sealed class Es1Base : IEs1SimObject {
-	/// <summary>The type tag the constructor stores at <c>+0</c>, which the distance bands' shades list is keyed by.</summary>
+	/// <summary>The type tag the distance bands' shades list is keyed by.</summary>
 	public const short TypeTag = 5;
 
-	/// <summary>The target class the constructor stores at <c>+0x162</c>, after the base's −1.</summary>
+	/// <summary>A structure's target class.</summary>
 	public const short BaseClass = 1;
 
-	/// <summary>The animation threads the constructor's loop can build, <c>+0x195</c>.</summary>
+	/// <summary>The animation threads a structure can have.</summary>
 	public const int MaxThreads = 2;
 
 	/// <summary>The thread the constructor seeks, and the Q14 position it seeks it to.</summary>
@@ -40,29 +39,23 @@ public sealed class Es1Base : IEs1SimObject {
 	/// <inheritdoc cref="SeekedThread"/>
 	public const short SeekedPosition = 6000;
 
-	/// <summary>The time <c>Base_ThinkTick</c> hands <c>SimObject_ApplyRootMotionIfEnabled</c>, <c>PUSH 0x64</c> at <c>00003043</c>.</summary>
+	/// <summary>The time <c>Base_ThinkTick</c> hands <c>SimObject_ApplyRootMotionIfEnabled</c>.</summary>
 	public const short RootMotionTime = 100;
 
-	/// <summary>The type numbers of the radar masts' and the gun tower's arms of the constructor's switch (<c>00090694</c>).</summary>
+	/// <summary>The type numbers of the radar masts and the gun tower.</summary>
 	public const short FirstRadarType = 5, LastRadarType = 6, ArmedType = 8;
 
-	/// <summary>The expansion's BUNKER, which its constructor (<c>ES1XDBSIM 00004320</c>) builds in the plain arm.</summary>
+	/// <summary>The expansion's BUNKER, a plain structure.</summary>
 	public const short BunkerType = 9;
 
-	/// <summary>The expansion's LANDING CRAFT, which its constructor builds as a class of its own.</summary>
+	/// <summary>The expansion's LANDING CRAFT, a class of its own.</summary>
 	public const short LandingCraftType = 10;
 
 	private readonly AnimationThread?[] _threads = new AnimationThread?[MaxThreads];
 
 	/// <summary>
-	/// <c>Base_Construct</c>'s steps on a structure the pool has given (<see cref="Es1BasePool.Construct"/>), in its
-	/// order: <c>SimObjectBase_ConstructStatic</c> on the shape for the plain class,
-	/// <c>SimObjectBase_ConstructAnimated</c> for the other two, so only theirs is an animated instance; the base's
-	/// fields, the actions none and the flag number −1 (<see cref="Word174"/>), and <c>ObjectList_Add</c>; the class's
-	/// table, with the radar <c>+0x90</c> set for a radar mast; the threads; the starting condition; then the cell countdown, the type record and the record's <c>0x06</c> and
-	/// <c>0x08</c>. The base's <c>+0x92</c> and <c>+0xa1</c> set to 1 are not held: nothing ported reads <c>+0x92</c>,
-	/// and the scanner takes <c>+0xa1</c> as set (<see cref="Mfd.Es1MfdScannerScreen"/>). The behaviour block
-	/// <c>+0x47</c> is not built (<see cref="BehaviourDescriptor"/>).
+	/// <c>Base_Construct</c>'s steps on a structure the pool has given (<see cref="Es1BasePool.Construct"/>)
+	/// (docs/es1/simulation/structures.md#construction--base_construct-00003cbc).
 	/// </summary>
 	/// <param name="type">The base's type.</param>
 	/// <param name="baseClass">The base's class.</param>
@@ -86,9 +79,8 @@ public sealed class Es1Base : IEs1SimObject {
 		RadarOn = baseClass == Es1BaseClass.Radar;
 		Disarmed = globals.Build.IsExpansion && baseClass is Es1BaseClass.Plain or Es1BaseClass.Radar;
 
-		// The threads: for i of 0 and 1 below +0x06, ShapeInst_AddThread(structure, i), the rate +0x26 + 2i, and thread 1
-		// seeked to 6000, with Es1Turret.Rounding. Retail tests neither the instance nor the sequence; a sequence the shape lacks, or a static
-		// instance, builds no thread here, an engine guard.
+		// The threads. Engine guard: a sequence the shape lacks, or a static instance, builds none; retail tests
+		// neither.
 		for (int i = 0; i < MaxThreads; i++) {
 			if (i >= type.ThreadCount || Instance == null || !Instance.Animation.HasSequence(i)) {
 				continue;
@@ -103,8 +95,8 @@ public sealed class Es1Base : IEs1SimObject {
 			_threads[i] = thread;
 		}
 
-		// The starting condition, the record's 0x0e: negative undamaged; 0 the damage at the hit points, the wreck in the
-		// instance and destroyed, the radar left as the class set it; otherwise (100 − condition) of the hit points.
+		// The starting condition: negative is undamaged, 0 a wreck with the radar left as the class set it, otherwise
+		// the percentage of the hit points left.
 		short condition = record.Word16;
 		if (condition < 0) {
 			Damage = 0;
@@ -135,18 +127,18 @@ public sealed class Es1Base : IEs1SimObject {
 	public Es1BaseShape StandingShape { get; }
 
 	/// <summary>
-	/// The instance's (<c>+0x2e</c>) shape <c>+4</c>: <see cref="StandingShape"/>, or the type's wreck once the starting
-	/// condition or the collapse has put it in; null for a wreck <c>dgs\bhulks</c> lacks, which draws nothing.
+	/// The shape the instance holds: <see cref="StandingShape"/>, or the type's wreck once the starting condition or
+	/// the collapse has put it in; null for a wreck <c>dgs\bhulks</c> lacks, which draws nothing.
 	/// </summary>
 	public Es1BaseShape? Shape { get; internal set; }
 
-	/// <summary>The type's wreck, <c>BaseHulkShapes</c>[the type's <c>+0x04</c>], which the collapse puts in; null for one <c>dgs\bhulks</c> lacks.</summary>
+	/// <summary>The type's wreck, which the collapse puts in; null for one <c>dgs\bhulks</c> lacks.</summary>
 	public Es1BaseShape? Hulk { get; }
 
 	/// <summary>The animated instance's threads and node poses, which the radar masts and the gun tower have; null for a static one.</summary>
 	public ShapeInstance? Instance { get; }
 
-	/// <summary>The instance's cell array <c>+8</c>, a cell per sequence of <see cref="StandingShape"/>.</summary>
+	/// <summary>The instance's cell array, a cell per sequence of <see cref="StandingShape"/>.</summary>
 	public short[] CellFrames { get; }
 
 	/// <summary>A sequence's cell, 0 past the array.</summary>
@@ -209,7 +201,7 @@ public sealed class Es1Base : IEs1SimObject {
 	/// <summary><c>+0x9d</c>: no structure is the player's machine.</summary>
 	public bool IsPlayer => false;
 
-	/// <summary><c>+0x9e</c>, which no structure function writes.</summary>
+	/// <summary><c>+0x9e</c>, immobilized, which no structure function writes.</summary>
 	public bool Immobilized => false;
 
 	/// <summary>
@@ -218,13 +210,13 @@ public sealed class Es1Base : IEs1SimObject {
 	/// </summary>
 	public bool Disarmed { get; set; }
 
-	/// <summary><c>+0x96</c>, which no structure function writes.</summary>
+	/// <summary><c>+0x96</c>, ECM spoofed, which no structure function writes.</summary>
 	public bool EcmSpoofed => false;
 
-	/// <summary><c>+0x9b</c>, which no structure function writes.</summary>
+	/// <summary><c>+0x9b</c>, jamming, which no structure function writes.</summary>
 	public bool Jamming => false;
 
-	/// <summary><c>+0xae</c>, which no structure function writes.</summary>
+	/// <summary><c>+0xae</c>, collapsed, which no structure function writes.</summary>
 	public bool Collapsed => false;
 
 	/// <summary><c>+0xab</c>, something ran into it: set by <see cref="RunInto"/>.</summary>
@@ -240,12 +232,13 @@ public sealed class Es1Base : IEs1SimObject {
 	public short TargetHolders { get; set; }
 
 	/// <summary>
-	/// <c>+0x15e</c>, which only the landing craft's launcher writes, across its launch: the gun tower and the landing craft's
-	/// stations keep their targets apart.
+	/// <c>+0x15e</c>, the target, which only the landing craft's launcher writes, for the length of its launch: the gun
+	/// tower and the landing craft's stations keep their targets apart.
 	/// </summary>
 	public IEs1SimObject? Target { get; private set; }
 
-	/// <summary><c>+0x97</c>, set when <see cref="InstallTarget"/> changes <see cref="Target"/>; no ported code reads a structure's.</summary>
+	/// <summary><c>+0x97</c>, the target changed: set by <see cref="InstallTarget"/>; no ported code reads a
+	/// structure's.</summary>
 	public bool TargetChanged { get; private set; }
 
 	/// <summary><c>+0x162</c>, the target class, <see cref="BaseClass"/>.</summary>
@@ -276,15 +269,15 @@ public sealed class Es1Base : IEs1SimObject {
 	public bool[] ComponentAlive { get; } = new bool[Es1BaseType.ComponentCount];
 
 	/// <summary>
-	/// <c>+0x18e</c> and <c>+0x190</c>, the record's <c>0x06</c> and <c>0x08</c>, the out-of-action pair again, which no
-	/// ported code reads (docs/es1/simulation/structures.md#open).
+	/// <c>+0x18e</c> and <c>+0x190</c>, a second copy of the record's out-of-action pair, which no ported code reads
+	/// (docs/es1/simulation/structures.md#open).
 	/// </summary>
 	public (short First, short Second) OutOfActionCopy { get; }
 
-	/// <summary><c>+0x193</c>, the counter of the cell sequence's countdown record <c>+0x192</c>.</summary>
+	/// <summary><c>+0x193</c>, the cell sequence's countdown.</summary>
 	public short CellCountdown;
 
-	/// <summary><c>+0x19e</c>, the counter of the collapse's countdown record <c>+0x19d</c>.</summary>
+	/// <summary><c>+0x19e</c>, the collapse's countdown.</summary>
 	public short CollapseCountdown;
 
 	/// <summary><c>+0x1a0</c>, the collapse count, which the constructor zeroes and the damage sets.</summary>
@@ -299,26 +292,28 @@ public sealed class Es1Base : IEs1SimObject {
 	/// <summary>The turret's elevation and traverse, <see cref="TurretAngle"/>.</summary>
 	public (short Elevation, short Traverse) TurretAngles => (TurretAngle[0], TurretAngle[1]);
 
-	/// <summary><c>+0x1ab</c>, the counter of the gun tower's refire countdown record <c>+0x1aa</c>.</summary>
+	/// <summary><c>+0x1ab</c>, the gun tower's refire countdown.</summary>
 	public short RefireCountdown;
 
 	/// <summary><c>+0x1ad</c>, the gun tower's target, which it keeps apart from <see cref="Target"/>.</summary>
 	public IEs1SimObject? TowerTarget { get; set; }
 
-	/// <summary><c>+0x1b2</c>, the counter of the gun tower's firing window's countdown record <c>+0x1b1</c>.</summary>
+	/// <summary><c>+0x1b2</c>, the gun tower's firing window countdown.</summary>
 	public short FiringWindowCountdown;
 
-	/// <summary><c>+0x1b4</c>, the gun tower's firing window's flag: set while it may fire.</summary>
+	/// <summary><c>+0x1b4</c>, set while the gun tower may fire.</summary>
 	public bool FiringWindowOpen { get; set; }
 
-	/// <summary><c>+0x1b7</c>, the counter of the gun tower's retarget countdown record <c>+0x1b6</c>.</summary>
+	/// <summary><c>+0x1b7</c>, the gun tower's retarget countdown.</summary>
 	public short RetargetCountdown;
 
 	/// <summary><c>+0x1c0</c>, the expansion's landing craft's three weapon stations; null for any other class.</summary>
 	public Es1LandingCraftStation[]? Stations { get; }
 
 	/// <summary>
-	/// The holder counts and <see cref="TargetChanged"/> as <c>Es1Mech.InstallTarget</c> keeps them: nothing when
+	/// Installs a target, keeping the holder counts and <see cref="TargetChanged"/> as <c>Es1Mech.InstallTarget</c>
+	/// does.
+	/// </summary>
 	/// <paramref name="target"/> is held already; otherwise the old target's holders down by 1, the new one's up by 1.
 	/// </summary>
 	/// <param name="target">The target, or null for none.</param>
@@ -344,26 +339,25 @@ public sealed class Es1Base : IEs1SimObject {
 	public short ShapeRadius => Shape?.Radius ?? 0;
 
 	/// <summary>
-	/// Slot <c>+0x60</c>, <c>Base_GetBodyRadius</c> (<c>00002dd4</c>): the type's <c>+0x30</c> when it has a collision model,
-	/// otherwise 0.
+	/// Slot <c>+0x60</c>, <c>Base_GetBodyRadius</c> (<c>00002dd4</c>): 0 for a type with no collision model.
 	/// </summary>
 	public short BodyRadius => Type.HasCollisionModel ? Type.BodyRadius : (short)0;
 
 	/// <summary>
-	/// Slot <c>+0x34</c>, <c>Base_GetAimPoint</c> (<c>00002d3c</c>): the base's triples cleared, then the offset's Z the
-	/// type's <c>+0x32</c>.
+	/// Slot <c>+0x34</c>, <c>Base_GetAimPoint</c> (<c>00002d3c</c>): straight up by the type's aim height
+	/// (docs/es1/simulation/structures.md#what-a-structure-is-aimed-at).
 	/// </summary>
 	public Vec3i AimOffset => new(0, 0, Type.AimHeight);
 
 	/// <summary>
-	/// Slot <c>+0x40</c>: the gun tower's <c>Base_GetTurretAngle</c> (<c>00002dc0</c>), the traverse <c>+0x1a8</c>; the
-	/// base's zero stub in the other two tables.
+	/// Slot <c>+0x40</c>: the gun tower's <c>Base_GetTurretAngle</c> (<c>00002dc0</c>), the turret's traverse; 0 for
+	/// any other class.
 	/// </summary>
 	public short TorsoTwistAngle => Class == Es1BaseClass.Armed ? TurretAngles.Traverse : (short)0;
 
 	/// <summary>
-	/// Slot <c>+0x44</c>, <c>Base_DamageFraction</c> (<c>00003c84</c>): (<c>+0x18c</c> &lt;&lt; 8) / the hit points, a signed
-	/// divide. A type with 0 hit points, which retail divides by, answers 0 here, an engine guard.
+	/// Slot <c>+0x44</c>, <c>Base_DamageFraction</c> (<c>00003c84</c>): the damage in 256ths of the hit points. Engine
+	/// guard: a type with 0 hit points, which retail divides by, answers 0.
 	/// </summary>
 	public short OverallDamage => Type.HitPoints != 0 ? (short)((Damage << 8) / Type.HitPoints) : (short)0;
 
@@ -395,9 +389,8 @@ public sealed class Es1Base : IEs1SimObject {
 		Es1BaseDamage.ApplyDamageExpansion(this, attacker, damage, component, globals);
 
 	/// <summary>
-	/// The posed node of a part, found through slot <c>+0x24</c> of the shape the instance <c>+0x2e</c> holds and the
-	/// instance's node array <c>+0x16</c>; null for a static instance or a shape with no such part. Its callers ask it
-	/// only of a standing structure; once the wreck is in it answers null.
+	/// The posed node of a part of the standing shape; null for a static instance, a shape with no such part, or once
+	/// the wreck is in.
 	/// </summary>
 	/// <param name="partId">The part's id.</param>
 	public Transform3? PartNodeTransform(int partId) {
@@ -410,9 +403,9 @@ public sealed class Es1Base : IEs1SimObject {
 	}
 
 	/// <summary>
-	/// <c>Mech_ReportOutOfAction</c> (<c>0000d77c</c>)(structure)
-	/// (docs/es1/simulation/sim-object-base.md#the-out-of-action-report--mech_reportoutofaction-0000d77c): with a group,
-	/// its report; then, with the flag number of <see cref="Word174"/> not negative, that flag written by its operation.
+	/// <c>Mech_ReportOutOfAction</c> (<c>0000d77c</c>)
+	/// (docs/es1/simulation/sim-object-base.md#the-out-of-action-report--mech_reportoutofaction-0000d77c): the group's
+	/// report, then the structure's own out-of-action flag, if it has one.
 	/// </summary>
 	public void ReportOutOfAction(Es1SimGlobals globals) {
 		Group?.ReportIfAllOutOfAction(this, globals);
@@ -422,8 +415,8 @@ public sealed class Es1Base : IEs1SimObject {
 	}
 
 	/// <summary>
-	/// Slot <c>+0x28</c>, <c>Base_GetAimNodeTransform</c> (<c>00002d68</c>): a zero transform with its diagonal <c>0x4000</c>
-	/// and its translation's Z the type's <c>+0x32</c>.
+	/// Slot <c>+0x28</c>, <c>Base_GetAimNodeTransform</c> (<c>00002d68</c>): the identity raised by the type's aim
+	/// height.
 	/// </summary>
 	public Transform3? AimNodeTransform() {
 		var transform = Transform3.Identity;
@@ -435,8 +428,8 @@ public sealed class Es1Base : IEs1SimObject {
 	public short ComponentNearestAim(Vec3i from, (short Pitch, short Roll, short Heading) angles) => -1;
 
 	/// <summary>
-	/// Slot <c>+0x5c</c>, the base's <c>SimObject_ComponentPositionNoOp</c>, which writes nothing into its caller's point.
-	/// Its callers ask only for a component slot <c>+0x58</c> or the aim slot gave, which a structure never does; the
+	/// Slot <c>+0x5c</c>, the base's <c>SimObject_ComponentPositionNoOp</c>, which writes nothing. Its callers ask only
+	/// for a component that <see cref="ComponentNearestAim"/> or the aim slot gave, which a structure never gives; the
 	/// position here.
 	/// </summary>
 	public Vec3i ComponentPosition(short component) => Position;
@@ -457,10 +450,9 @@ public sealed class Es1Base : IEs1SimObject {
 	public bool IsWreck => Destroyed && CollapseCount == 0;
 
 	/// <summary>
-	/// Slot <c>+0x1c</c>: <c>Base_ThinkTick</c> for the plain and radar tables, the gun tower's
-	/// <c>Base_ArmedThinkTick</c> (<c>00003364</c>, <see cref="Es1BaseTower.ArmedThinkTick"/>) and the landing craft's
-	/// <c>Base_LandingCraftThinkTick</c> (<c>ES1XDBSIM 00003760</c>, <see cref="Es1BaseLandingCraft.ThinkTick"/>), each of
-	/// which hands a destroyed structure's whole tick to <c>Base_ThinkTick</c>.
+	/// Slot <c>+0x1c</c>: the plain tick, <see cref="Es1BaseTower.ArmedThinkTick"/> or
+	/// <see cref="Es1BaseLandingCraft.ThinkTick"/> by the class; the latter two hand a destroyed structure to the plain
+	/// tick.
 	/// </summary>
 	public void Tick(Es1SimGlobals globals) {
 		if (Class == Es1BaseClass.Armed && !Destroyed) {
@@ -473,14 +465,13 @@ public sealed class Es1Base : IEs1SimObject {
 	}
 
 	/// <summary>
-	/// <c>Base_ThinkTick</c> (<c>00002df8</c>) (docs/es1/simulation/structures.md#the-plain-tick--base_thinktick-00002df8):
-	/// the collapse (<see cref="Es1BaseDamage.CollapseStep"/>) while <see cref="CollapseCount"/> is not 0; then, while
-	/// standing, the cell sequence <c>+0x2a</c> when it
-	/// is not negative, on each expiry of the countdown reloaded from <c>+0x2c</c> and its cell stepped to (cell + 1)
-	/// modulo the sequence's frame count; and the threads when <c>+0x06</c> is not 0
-	/// (<see cref="ApplyRootMotionIfEnabled"/> with <see cref="RootMotionTime"/>, which the "Framerate-independent
-	/// gameplay" setting scales by the tick, <see cref="Es1GameplayRate.Step"/>). A sequence the shape gives no frames,
-	/// which retail divides by, leaves the cell, an engine guard.
+	/// <c>Base_ThinkTick</c> (<c>00002df8</c>)
+	/// (docs/es1/simulation/structures.md#the-plain-tick--base_thinktick-00002df8): the collapse while it runs, then,
+	/// while standing, the cell sequence and the threads.
+	///
+	/// <para>The "Framerate-independent gameplay" setting scales the threads' step by the tick
+	/// (<see cref="Es1GameplayRate.Step"/>). Engine guard: a sequence the shape gives no frames, which retail divides
+	/// by, leaves the cell.</para>
 	/// </summary>
 	private void ThinkTick(Es1SimGlobals globals) {
 		if (CollapseCount != 0) {
@@ -506,10 +497,9 @@ public sealed class Es1Base : IEs1SimObject {
 	}
 
 	/// <summary>
-	/// <c>SimObject_ApplyRootMotionIfEnabled</c> (<c>0000215c</c>) with the instance animated: the root seeded with the
-	/// identity, the animation stepped by the time, the root's translation put through the rotation and added to the
-	/// position and its angles to the object's, the rotation word cleared
-	/// (docs/es1/simulation/object-classes.md#animation-threads-and-root-motion). The root is the first thread's.
+	/// <c>SimObject_ApplyRootMotionIfEnabled</c> (<c>0000215c</c>)
+	/// (docs/es1/simulation/object-classes.md#animation-threads-and-root-motion): steps an animated instance's threads
+	/// and moves the structure by the first thread's root motion.
 	/// </summary>
 	/// <param name="time">The time stepped.</param>
 	internal void ApplyRootMotionIfEnabled(short time) {
@@ -534,8 +524,7 @@ public sealed class Es1Base : IEs1SimObject {
 }
 
 /// <summary>
-/// <c>g_BasePool</c> (<c>ES1DBSIM 000aed70</c>), which <c>Structure_InitPool</c> (<c>00004574</c>) makes to the live base
-/// count, and its delete queue <c>g_BaseDeleteQueue</c> (<c>000aed74</c>)
+/// <c>g_BasePool</c> (<c>ES1DBSIM 000aed70</c>) and its delete queue <c>g_BaseDeleteQueue</c> (<c>000aed74</c>)
 /// (docs/es1/simulation/structures.md#loading-the-shapes--basetype_loadshape-000045a4). <see cref="Live"/> is in
 /// allocation order, the order a <c>Pool_Prev</c> walk from the end visits it.
 /// </summary>
@@ -543,7 +532,8 @@ public sealed class Es1BasePool {
 	private readonly List<Es1Base> _live = new();
 	private readonly List<Es1Base> _deleteQueue = new();
 
-	/// <summary>The structures the pool holds, <c>Structure_InitPool</c>'s count.</summary>
+	/// <summary>The structures the pool holds, the count <c>Structure_InitPool</c> (<c>00004574</c>) is
+	/// given.</summary>
 	public int Capacity { get; set; }
 
 	/// <summary>The structures built, oldest first.</summary>
@@ -556,15 +546,14 @@ public sealed class Es1BasePool {
 	public Es1LandingCraftArmament? LandingCraftArmament { get; set; }
 
 	/// <summary>
-	/// <c>Base_Construct</c> (<c>00003cbc</c>): the type record of the
-	/// record's type; the side's tables, the animated and static ones of side 0 or of the enemy; by the type, plain (0–4
-	/// and 7) from the static table, radar mast (5, 6) or armed (8) from the animated one, its entry <c>+0x02</c>; then
-	/// the structure (<see cref="Es1Base"/>). The expansion's (<c>ES1XDBSIM 00004320</c>) also builds
-	/// <see cref="Es1Base.BunkerType"/> in the plain arm and <see cref="Es1Base.LandingCraftType"/> as
-	/// <see cref="Es1BaseClass.LandingCraft"/> from the static table (docs/es1/simulation/structures.md#the-expansions-structures).
-	/// Null when the pool is full, where retail's radar arm writes its byte through the null; for a type past the switch,
-	/// which retail builds through a pointer it never sets; and for a type whose shape did not load, which retail asserts
-	/// on: engine guards.
+	/// <c>Base_Construct</c> (<c>00003cbc</c>)
+	/// (docs/es1/simulation/structures.md#construction--base_construct-00003cbc): a structure of the record's type and
+	/// side. The expansion's (<c>ES1XDBSIM 00004320</c>) also builds the BUNKER and the LANDING CRAFT
+	/// (docs/es1/simulation/structures.md#the-expansions-structures).
+	///
+	/// <para>Engine guards answer null: a full pool, where retail's radar arm writes through the null; a type past the
+	/// switch, which retail builds through a pointer it never sets; and a type whose shape did not load, which retail
+	/// asserts on.</para>
 	/// </summary>
 	/// <param name="side">The side, 0 or the enemy's.</param>
 	/// <param name="record">The structure's script record.</param>
@@ -593,12 +582,13 @@ public sealed class Es1BasePool {
 	/// <summary>
 	/// <c>Pool_Nth</c> (<c>00063a78</c>) on the pool: the <i>n</i>-th structure built, or null when the walk ends first.
 	/// </summary>
+	/// <param name="n">The index, counted from 0.</param>
 	public Es1Base? Nth(int n) => n >= 0 && n < _live.Count ? _live[n] : null;
 
 	/// <summary>
-	/// Slot <c>+0xc</c> with flag bit 0, <c>Base_Dtor</c>, <c>Base_RadarDtor</c> or <c>Base_ArmedDtor</c>: the structure
-	/// queued on <c>g_BaseDeleteQueue</c> (<c>ObjectPool_QueueForDelete</c>). It stays in <c>LiveObjectList</c>: ES1's
-	/// destructors do not take it out, where ES2's do. No ported code runs a structure's destructor.
+	/// Slot <c>+0xc</c>, <c>Base_Dtor</c>, <c>Base_RadarDtor</c> or <c>Base_ArmedDtor</c>: queues the structure for
+	/// deletion. It stays in <c>LiveObjectList</c>, as ES1's destructors leave it. No ported code runs a structure's
+	/// destructor.
 	/// </summary>
 	public void Destroy(Es1Base structure) {
 		if (_live.Remove(structure)) {
@@ -611,17 +601,17 @@ public sealed class Es1BasePool {
 }
 
 /// <summary>
-/// <c>Base_AttachToGroup</c> (<c>ES1DBSIM 000044a4</c>) and <c>Base_ApplyFormationOffset</c> (<c>00004474</c>): a structure
-/// put on its group's heading and point and spread by its <c>BFORMS.DAT</c> slot
+/// <c>Base_AttachToGroup</c> (<c>ES1DBSIM 000044a4</c>) and <c>Base_ApplyFormationOffset</c> (<c>00004474</c>)
 /// (docs/es1/simulation/structures.md#joining-its-group--base_attachtogroup-000044a4,
 /// docs/es1/formats/formations-dat.md#where-a-member-stands).
 /// </summary>
 public static class Es1BaseGroups {
 	/// <summary>
-	/// <c>Base_AttachToGroup</c>: the group and slot stored; a rotation whose first angle holds the sentinel becomes
-	/// (0, 0, the group's heading) with <c>+0x2c</c> cleared; a position whose Z is negative becomes the group's point,
-	/// or the route's waypoint at the cursor, spread by the formation, with no height added. A group with neither point
-	/// nor waypoint leaves the position, where the original reads the waypoint of no route, an engine guard.
+	/// <c>Base_AttachToGroup</c>: the structure takes its group and slot, and a heading and position from the group
+	/// where the record leaves them open. No height is added.
+	///
+	/// <para>Engine guard: a group with neither point nor waypoint leaves the position, where retail reads the waypoint
+	/// of no route.</para>
 	/// </summary>
 	/// <param name="structure">The structure.</param>
 	/// <param name="slot">The member slot.</param>
@@ -641,11 +631,11 @@ public static class Es1BaseGroups {
 	}
 
 	/// <summary>
-	/// <c>Base_ApplyFormationOffset</c>: nothing for member slot 0; otherwise <c>BaseFormation_GetSlotOffset</c>
-	/// (<c>0000441c</c>)(structure, slot, the group's formation), the two <c>int32</c> at <c>000bc190</c> + formation ×
-	/// <c>0x38</c> + slot × 8 − 8 with a Z of 0, through <see cref="Es1Formation.RotateAndAddOffset"/>. Neither number
-	/// is checked, so a slot counts on through the table; an index outside it, which retail reads past the array, takes
-	/// no offset here, an engine guard.
+	/// <c>Base_ApplyFormationOffset</c>: adds the member's <c>BFORMS.DAT</c> slot offset
+	/// (<see cref="Es1Formation.RotateAndAddOffset"/>); member slot 0 has none. Retail checks neither the formation nor
+	/// the slot, so a slot past a formation's last counts on into the next.
+	///
+	/// <para>Engine guard: an index outside the table, which retail reads past, takes no offset.</para>
 	/// </summary>
 	/// <param name="structure">The structure.</param>
 	/// <param name="position">The position offset.</param>

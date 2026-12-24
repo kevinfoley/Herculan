@@ -82,7 +82,7 @@ public readonly record struct ControllerAxis(int Index, bool Invert = false, int
 /// <summary>
 /// A device's Custom profile (<see cref="ControllerMode.Custom"/>): which device axis drives each game function, and which
 /// action each button, axis end and hat direction sends, one list for a HERC and one for a RAZOR. <b>This engine's own</b>,
-/// for both games (docs/herculan/plan-controller-profiles.md); <i>Metaltech: Earthsiege</i> reads the HERC's half. One
+/// for both games (docs/herculan/joystick-config.md); <i>Metaltech: Earthsiege</i> reads the HERC's half. One
 /// profile is part of one section of <see cref="JoystickMapFile"/>, beside the section's <see cref="JoystickDeviceMap"/>,
 /// which Original mode reads.
 ///

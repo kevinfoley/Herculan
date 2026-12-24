@@ -22,7 +22,7 @@ namespace Herculan.Engine.Input;
 ///
 /// <para>A joystick's section also says which <see cref="ControllerMode"/> it runs in, and may hold its Custom
 /// <see cref="ControllerProfile"/> beside Original's <see cref="JoystickDeviceMap"/>, so switching modes loses neither
-/// (docs/herculan/plan-controller-profiles.md). A gamepad always runs in Custom, so its section holds its Custom profile
+/// (docs/herculan/joystick-config.md). A gamepad always runs in Custom, so its section holds its Custom profile
 /// and no Original map.</para>
 /// </summary>
 public sealed class JoystickMapFile {

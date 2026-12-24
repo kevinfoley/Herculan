@@ -79,6 +79,7 @@ public static class SystemButtons {
 	/// wherever across the screen the pointer is in those rows. A pointer the window does not have
 	/// (NaN) shows neither.
 	/// </summary>
+	/// <param name="button">The button.</param>
 	/// <param name="windowWidth">Framebuffer width.</param>
 	/// <param name="windowHeight">Framebuffer height.</param>
 	/// <param name="pointerY">The pointer's row in framebuffer pixels.</param>

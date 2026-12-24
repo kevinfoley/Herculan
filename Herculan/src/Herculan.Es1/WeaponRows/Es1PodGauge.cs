@@ -25,7 +25,7 @@ public sealed class Es1PodGauge : Es1WeaponGauge {
 	/// <c>+0x10</c> moved by it and registered on the cockpit's root; the name the first 12 bytes of the <c>ECM</c>
 	/// string, whatever the mount; the label's rect the block's rect at <c>+0x20</c> moved by it, and the label in
 	/// <c>cpred</c> centered over it with the fill color <see cref="Es1WeaponGauge.DarkPlate"/>; and the state block
-	/// cleared. The expansion's (<c>ES1XDBSIM 0003b320</c>) mirrors the parts of a row the block's mask names
+	/// cleared. The expansion's (<c>ES1XDBSIM 0003b320</c>) mirrors the parts of a row the block's mask selects
 	/// (docs/es1/simulation/cockpit-weapon-gauges.md#the-expansions-rows).
 	/// </summary>
 	/// <param name="cockpit">The cockpit.</param>

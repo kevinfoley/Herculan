@@ -53,35 +53,17 @@ public static class Es1ShotSweep {
 	public const short BlockedBearing = 0x2000;
 
 	/// <summary>
-	/// A shot's sweep, which cuts its ray's length to where the shot stops, answering that length + 1
-	/// after a strike and 0 otherwise. In order:
-	/// <list type="number">
-	/// <item>the ground: with the ray's end below Z 0, the length becomes 0 when the start is below it too, and otherwise,
-	/// with <i>d</i> the negated <c>Math_ElevationAngle</c> from the start to the end and not 0, (<i>z</i> &lt;&lt; 14) /
-	/// <c>Math_CosBam</c>(<i>d</i> − <c>0x4000</c>), <i>z</i> the start's Z; a strike, but no object struck;</item>
-	/// <item>the zone's shapes (<see cref="Es1ZoneShapes.RaycastShapeObjects"/>), a hit a strike whose shape becomes the
-	/// blocker;</item>
-	/// <item>the live objects in list order but the owner and one whose group holds an action, each through its hit test
-	/// (<see cref="IEs1SimObject.HitTest"/>): a hit on the other side sets the owner's <see cref="IEs1SimObject.Engaged"/>,
-	/// activates the object's engagement action (<see cref="Es1SensorModel.ActivateEngagementAction"/>) and clears the
-	/// blocker, one on the owner's side becomes it; unless the object is destroyed, or on the other side and disarmed or
-	/// immobilized, the friendly-fire complaint (<see cref="Ai.Es1TakingFire.FriendlyFireComplaint"/>) for the player's
-	/// shot on its own side in another group, from the owner's group's nearest live member within
-	/// <see cref="ComplaintRange"/> of it, then the object's slot <c>+0x54</c> (<see cref="IEs1SimObject.AiOnTakingFire"/>);
-	/// the length becomes the hit's and the walk goes on while it is <see cref="NearHit"/> or more;</item>
-	/// <item>after a strike that struck no object, the impact effect at the ray's end, its Z raised to 0, entry
-	/// (<c>Math_RandomNext</c> &amp; 3) of the ground array;</item>
-	/// <item>with a blocker and the owner's target, the blocked line of fire.</item>
-	/// </list>
+	/// A shot's sweep over the ground, the zone's shapes and the live objects, which cuts its ray's length to where the shot
+	/// stops, answering that length + 1 after a strike and 0 otherwise
+	/// (docs/es1/simulation/world.md#shots-against-objects--sim_raycastobjectlist-0001f1d0).
 	/// </summary>
 	/// <param name="shot">The shot.</param>
 	/// <param name="globals">The simulation's globals.</param>
 	/// <remarks>
 	/// <c>RaycastShapeMinDistance</c>, which retail stores at <c>000afa1c</c> and <c>000afa18</c>, is not kept: it is 0 after
 	/// each clear (docs/es1/simulation/terrain.md#a-ray--zone_raycastshapeobjects-00020b50) and nothing is known to read the
-	/// two stores. The expansion's (<c>ES1XDBSIM 0002181c</c>, docs/es1/simulation/world.md#the-expansions-difficulty) first
-	/// scales the shot's shield and armor figures through <see cref="Es1MechDamage.ScaleByDifficulty"/> when the owner's
-	/// group's side is 0, so slot <c>+0x54</c> and every hit test read the scaled figures, and its hit tests scale none.
+	/// two stores. The expansion's (<c>ES1XDBSIM 0002181c</c>) first scales the shot's figures
+	/// (docs/es1/simulation/world.md#the-expansions-difficulty).
 	/// </remarks>
 	public static int Raycast(Es1Shot shot, Es1SimGlobals globals) {
 		var ray = shot.Ray;
@@ -145,16 +127,15 @@ public static class Es1ShotSweep {
 			}
 
 			if (!simObject.Destroyed && (sameSide || (!simObject.Disarmed && !simObject.Immobilized))) {
-				// A player's shot on its own side in another group: the owner's group's nearest live member within
-				// ComplaintRange of the owner complains. Retail reads the owner's group unchecked, and calls the complaint on
-				// whatever member it finds; with no group, or a member that is not a HERC, nothing here.
+				// The friendly-fire complaint. Retail reads the owner's group unchecked, and calls the complaint on whatever
+				// member it finds; with no group, or a member that is not a HERC, nothing here.
 				if (owner.IsPlayer && sameSide && !ReferenceEquals(simObject.Group, owner.Group)
 						&& owner.Group?.NearestLiveMember(owner) is Es1Mech nearest
 						&& owner.Position.ApproxDistanceTo(nearest.Position) < ComplaintRange) {
 					Ai.Es1TakingFire.FriendlyFireComplaint(nearest, globals);
 				}
 
-				// The shot's dword +4, which the slot reads as its int16: the armor figure, scaled only by the expansion's sweep.
+				// The armor figure, scaled only by the expansion's sweep.
 				simObject.AiOnTakingFire(shot.Armor, owner, globals);
 			}
 
@@ -178,8 +159,7 @@ public static class Es1ShotSweep {
 			}
 
 			int k = globals.Random.Next() & 3;
-			// Explosion_Construct (00005af0)(null, point, entry 4 + k of the shot's effect table); a shot with no
-			// effects (Effects) makes none.
+			// A shot with no effects (Effects) makes none.
 			if (shot.Effects?.ImpactFXGround[k] is { } effect) {
 				globals.Explosions.Construct(point, effect, globals.Random, globals.Sound);
 			}

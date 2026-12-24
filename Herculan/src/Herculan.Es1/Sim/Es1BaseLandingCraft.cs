@@ -14,8 +14,8 @@ namespace Herculan.Es1.Sim;
 /// the range and power of the weapon template the beam slots fire by.
 /// </summary>
 /// <param name="Slots">The <c>LC_WPNS.DAT</c> records; slot 0 is the launcher, slots 1 and 2 the beams.</param>
-/// <param name="BeamRange">The template's range <c>+0x30</c>, the ray a beam slot fires.</param>
-/// <param name="BeamPower">The template's <c>+0x38</c>, the power a beam slot fires at.</param>
+/// <param name="BeamRange">The template's range, the ray a beam slot fires.</param>
+/// <param name="BeamPower">The template's power, which a beam slot fires at.</param>
 public sealed record Es1LandingCraftArmament(IReadOnlyList<LcWeaponSlot> Slots, int BeamRange, short BeamPower) {
 	/// <summary>The weapon id whose template the beam slots fire by, <c>WeaponMountTemplate_GetByWeaponId</c>'s literal 6, <c>LAS100</c>.</summary>
 	public const int BeamTemplate = 6;
@@ -39,27 +39,27 @@ public sealed record Es1LandingCraftArmament(IReadOnlyList<LcWeaponSlot> Slots, 
 	}
 }
 
-/// <summary>One of the landing craft's three <c>0x1f</c>-byte station records at <c>+0x1c0</c>.</summary>
+/// <summary>One of the landing craft's three weapon stations.</summary>
 public sealed class Es1LandingCraftStation {
-	/// <summary><c>+0x00</c>, three 8-byte slot records, one a weapon.</summary>
+	/// <summary><c>+0x00</c>, one slot per weapon.</summary>
 	public Es1LandingCraftSlot[] Slots { get; } = [new(), new(), new()];
 
-	/// <summary><c>+0x19</c>, the counter of the retarget countdown record <c>+0x18</c>.</summary>
+	/// <summary><c>+0x19</c>, the retarget countdown.</summary>
 	public short RetargetCountdown;
 
 	/// <summary><c>+0x1b</c>, the station's target.</summary>
 	public IEs1SimObject? Target { get; set; }
 }
 
-/// <summary>One weapon slot's 8-byte record in a station.</summary>
+/// <summary>One weapon slot of a station.</summary>
 public sealed class Es1LandingCraftSlot {
-	/// <summary><c>+0x01</c>, the counter of the refire countdown record <c>+0x00</c>.</summary>
+	/// <summary><c>+0x01</c>, the refire countdown.</summary>
 	public short RefireCountdown;
 
-	/// <summary><c>+0x04</c>, the counter of the firing window's countdown record <c>+0x03</c>.</summary>
+	/// <summary><c>+0x04</c>, the firing window's countdown.</summary>
 	public short WindowCountdown;
 
-	/// <summary><c>+0x06</c>, the firing window's flag: set while the slot may fire.</summary>
+	/// <summary><c>+0x06</c>, set while the slot may fire.</summary>
 	public bool WindowOpen { get; set; }
 }
 
@@ -84,8 +84,8 @@ public static class Es1BaseLandingCraft {
 	public const short RetargetInterval = 10000;
 
 	/// <summary>
-	/// The firing window's reload by the flag it has just taken, shut then open, the pair at <c>ES1XDBSIM 00096d0c</c>, each
-	/// plus <c>Math_RandomBelow</c> of the pair at <c>ES1XDBSIM 00096d10</c>: 5000 to 9999 counts, about 2 to 3.9 s.
+	/// The firing window's reload by the flag it has just taken, shut then open: a base plus a random spread, 5000 to
+	/// 9999 counts, about 2 to 3.9 s.
 	/// </summary>
 	public static readonly short[] WindowBase = [5000, 5000], WindowSpread = [5000, 5000];
 
@@ -93,10 +93,9 @@ public static class Es1BaseLandingCraft {
 	public const short MissileSubtype = 3, BeamSubtype = 3;
 
 	/// <summary>
-	/// <c>Base_LandingCraftThinkTick</c> (<c>ES1XDBSIM 00003760</c>), slot <c>+0x1c</c> of the landing craft's table, for
-	/// a standing craft (<see cref="Es1Base.Tick"/> hands a destroyed one to <c>Base_ThinkTick</c>): the heading turned by
-	/// <see cref="FirstStationBearing"/>; each station's tick (<see cref="StationTick"/>), the heading then turned by
-	/// <see cref="StationSpacing"/>; and the heading restored. Each turn clears the rotation word <c>+0x2c</c>.
+	/// <c>Base_LandingCraftThinkTick</c> (<c>ES1XDBSIM 00003760</c>), slot <c>+0x1c</c> of the landing craft's table,
+	/// for a standing craft (docs/es1/simulation/structures.md#the-landing-craft--base_landingcraftthinktick-00003760):
+	/// turns the craft's heading to each station in turn, runs it, and restores the heading.
 	/// </summary>
 	/// <param name="craft">The landing craft.</param>
 	/// <param name="globals">The simulation's globals.</param>
@@ -185,10 +184,9 @@ public static class Es1BaseLandingCraft {
 	}
 
 	/// <summary>
-	/// The launcher slot: the station's target installed as the craft's <see cref="Es1Base.Target"/>, with the holder
-	/// counts and <c>+0x97</c> as a HERC's install keeps them; <c>Rocket_Fire</c>(0, craft, the craft's angles, muzzle,
-	/// <see cref="MissileSubtype"/>), which gives a subtype-3 missile the target of the machine that fired it, unless that is the player's;
-	/// then the target uninstalled. The missile leaves along the station's facing, and its lock turns it toward the target.
+	/// The launcher slot. <c>Rocket_Fire</c> hands the missile its launcher's target, so the station's is installed on
+	/// the craft for the launch. The missile leaves along the station's facing, and its lock turns it toward the
+	/// target.
 	/// </summary>
 	private static void FireLauncher(Es1Base craft, IEs1SimObject target, Vec3i muzzle, Es1SimGlobals globals) {
 		craft.InstallTarget(target);
@@ -196,10 +194,7 @@ public static class Es1BaseLandingCraft {
 		craft.InstallTarget(null);
 	}
 
-	/// <summary>
-	/// A beam slot: <c>Bullet_FireBurst</c>(the template's power, craft, its range, a frame at the muzzle pointed at the
-	/// aim point by <c>Math_EulerToward</c> and <c>BuildEulerRotationMatrixQ14</c>, <see cref="BeamSubtype"/>).
-	/// </summary>
+	/// <summary>A beam slot: <c>Bullet_FireBurst</c> from the muzzle, pointed at the aim point.</summary>
 	private static void FireBeam(Es1Base craft, Es1LandingCraftArmament armament, Vec3i aim, Vec3i muzzle, Es1SimGlobals globals) {
 		var (pitch, roll, yaw) = SimTrig.EulerToward(aim, muzzle);
 		var frame = Transform3.FromEuler(pitch, roll, yaw);
@@ -209,7 +204,7 @@ public static class Es1BaseLandingCraft {
 		Es1BeamTracer.FireBurst(globals, armament.BeamPower, craft, armament.BeamRange, frame, BeamSubtype);
 	}
 
-	/// <summary>The heading <c>+0xa</c> set and the rotation word <c>+0x2c</c> cleared.</summary>
+	/// <summary>Sets the heading and clears the rotation word.</summary>
 	private static void Turn(Es1Base craft, short heading) {
 		craft.Rotation = (craft.Rotation.X, craft.Rotation.Y, heading);
 		craft.RotationWord = 0;

@@ -14,6 +14,10 @@ namespace Herculan.Es2.Host;
 /// </summary>
 static class Es2OptionParser {
 	/// <summary>Takes the flag at <c>args[i]</c> when it is one of Earthsiege 2's (<see cref="IGameModule.TryParseOption"/>).</summary>
+	/// <param name="options">The options the flag is written into.</param>
+	/// <param name="args">The command line.</param>
+	/// <param name="i">The flag's index, advanced past any value the flag takes.</param>
+	/// <param name="errors">Collects what is wrong with the flag's value.</param>
 	public static bool TryParse(Es2Options options, string[] args, ref int i, List<string> errors) {
 		string flag = args[i];
 		if (!TryParseFlag(options, args, ref i, errors)) {

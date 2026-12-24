@@ -96,7 +96,10 @@ public sealed class ShellCrewScreen {
 	/// Builds the screen and enters it with a bay selected, the way the previous tab
 	/// left <c>SelectedBaySlot</c> (<c>00482ae5</c>); the entry then moves it — see <see cref="SelectedBay"/>.
 	/// </summary>
+	/// <param name="hangar">The game's hangar, or null for none.</param>
 	/// <param name="bay">The selected bay.</param>
+	/// <param name="pictures">The bay pictures, or null.</param>
+	/// <param name="portraits">The crew portraits, or null.</param>
 	public ShellCrewScreen(ShellHangar? hangar = null, int bay = -1, ShellBayPictures? pictures = null,
 			ShellCrewPortraits? portraits = null) {
 		_hangar = hangar ?? ShellHangar.From(null);
@@ -350,6 +353,8 @@ public sealed class ShellCrewScreen {
 	/// clears it first; the content panel's body is filled, as the repair screen's is.
 	/// </summary>
 	/// <param name="surface">The surface to draw into.</param>
+	/// <param name="text">The shell's text painter.</param>
+	/// <param name="sprites">The screen's sprite art.</param>
 	/// <param name="lit">The widget a press has lit.</param>
 	public void Paint(ShellSurface surface, ShellText? text, HudSpriteSheet? sprites, ShellWidget? lit) {
 		var font = sprites?.Font(ShellArt.ScreenFont);

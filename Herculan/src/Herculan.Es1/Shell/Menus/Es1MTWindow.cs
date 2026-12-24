@@ -34,13 +34,7 @@ public sealed class Es1MTWindow : Es1DUIWindow {
 
 	private readonly Es1MenuContext _context;
 
-	/// <summary>
-	/// <c>MTWindow_Ctor</c> (<c>00036874</c>): <c>DUIWindow_Ctor</c> over the rect; <c>res32\menu&lt;id&gt;.dba</c>
-	/// loaded, id 9999's number drawn with <c>Math_RandomBelow</c>(5) (<see cref="Es1ShellRandom.Below"/>); the title
-	/// font; the label font, <c>nm_green</c> for the windows 999, 1240 and 4444, <c>cstats_2</c> for 1610 and 1800,
-	/// <c>active</c> for 1920 (the six ids at <c>00081174</c>) and <c>gray</c> for any other; the title copied, empty
-	/// for none; no labels and no hotspots.
-	/// </summary>
+	/// <summary><c>MTWindow_Ctor</c> (<c>00036874</c>) (docs/es1/shell/menu-controls.md#the-window).</summary>
 	/// <param name="context">The menus' shared context.</param>
 	/// <param name="id">The window's id.</param>
 	/// <param name="title">The title, or null for none.</param>
@@ -108,6 +102,7 @@ public sealed class Es1MTWindow : Es1DUIWindow {
 	/// each label in the label font from (<i>x</i>, <i>y</i> + the font's cell height − 3), its mode as the alignment and
 	/// its width as the field width.
 	/// </summary>
+	/// <param name="context">The render context of the draw.</param>
 	public override void DrawBackground(Es1ShellRenderContext context) {
 		context.Blit(Bitmaps is { Count: > 0 } bitmaps ? bitmaps[0] : null, Rect.X0, Rect.Y0);
 		context.Translate = true;
@@ -120,14 +115,10 @@ public sealed class Es1MTWindow : Es1DUIWindow {
 	}
 
 	/// <summary>
-	/// The plate: <i>y0</i> 4 on backdrops 4000 and 2000 and 5 on the others, <i>y1</i> = <i>y0</i> + 17; the margin 20
-	/// on backdrop 4000 and 40 on the others; <i>x0</i> = (<see cref="PlateSpan"/> − the title's width − margin) / 2,
-	/// truncating, and <i>x1</i> = the title's width + <i>x0</i> + margin. Four lines through <c>0004ba84</c>, ES1GO's
-	/// <c>Raster_DrawLineColour</c>: the top and the left edge in <c>0x10</c>, the right in <c>0x1b</c>, the bottom in
-	/// <c>0x1c</c>; frames 0 to 3 of <c>res32\corners.dba</c> at (<i>x0</i>, <i>y0</i>), (<i>x1</i> − 4, <i>y0</i>),
-	/// (<i>x0</i>, <i>y1</i> − 4) and (<i>x1</i> − 4, <i>y1</i> − 4); the title in the title font, centered between
-	/// <i>x0</i> and <i>x1</i>, from (<i>x0</i>, (<i>y1</i> − <i>y0</i>) / 2 + <i>y0</i> − 1).
+	/// The plate and the title, as <c>MTWindow_Draw</c> draws them
+	/// (docs/es1/shell/menu-controls.md#the-menu-windows-drawing--mtwindow_draw-00036b4c).
 	/// </summary>
+	/// <param name="context">The render context of the draw.</param>
 	private void DrawTitle(Es1ShellRenderContext context) {
 		short backdrop = _context.Screens.BackdropId;
 		int y0 = backdrop is 4000 or 2000 ? 4 : 5;

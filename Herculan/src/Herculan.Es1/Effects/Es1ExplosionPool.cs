@@ -67,8 +67,8 @@ public sealed class Es1ExplosionPool {
 	public IReadOnlyList<TSObject> Shapes { get; private set; } = [];
 
 	/// <summary>
-	/// The bank each root of <see cref="Shapes"/> keeps at its <c>+0x26</c>: for rows 0 to the root count less one,
-	/// row <i>i</i>'s <c>+0x04</c> stored in the root its <c>+0x00</c> names; null for a root no such row names.
+	/// The bank each root of <see cref="Shapes"/> keeps at its <c>+0x26</c>: for rows 0 to the root count less one, row
+	/// <i>i</i>'s <c>+0x04</c> stored in the root its <c>+0x00</c> gives; null for a root no such row gives.
 	/// </summary>
 	public IReadOnlyList<short?> RootBanks { get; private set; } = [];
 

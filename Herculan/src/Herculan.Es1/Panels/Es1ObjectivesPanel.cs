@@ -7,12 +7,11 @@ using Herculan.Es1.View;
 namespace Herculan.Es1.Panels;
 
 /// <summary>
-/// The objectives panel <c>F11</c> puts up, <c>ObjectivesPanel_Ctor</c> (<c>ES1DBSIM 0004a1b4</c>) and
-/// <c>ObjectiveAlertVtable</c> (<c>000955d6</c>) (docs/es1/simulation/status-and-objectives-panels.md#the-objectives-panel--objectivespanel_ctor-0004a1b4):
-/// the title <c>OBJECTIVES</c> and the caption <c>RETURN</c> from <c>str\OBJ_ALRT.STR</c>, as many as seven lines from
-/// the one group of <c>data\object.str</c>, which the shell writes from the mission's <c>.ENG</c> file
-/// (docs/es1/formats/eng-mission-text.md#the-objectives), left-aligned, on the plate <c>dba\hst_alrt</c>, with one
-/// button, <c>RETURN</c>. Its loop answers 1.
+/// The objectives panel <c>F11</c> puts up, <c>ObjectivesPanel_Ctor</c> (<c>ES1DBSIM 0004a1b4</c>)
+/// (docs/es1/simulation/status-and-objectives-panels.md#the-objectives-panel--objectivespanel_ctor-0004a1b4): a title
+/// and one button, both captioned from <c>str\OBJ_ALRT.STR</c>, over the mission's objectives from
+/// <c>data\object.str</c>, which the shell writes from the mission's <c>.ENG</c> file
+/// (docs/es1/formats/eng-mission-text.md#the-objectives). Its loop answers 1.
 /// </summary>
 public sealed class Es1ObjectivesPanel : Es1AlertPanel {
 	/// <summary>The panel's size, 315 × 109 on the 320 × 200 screen.</summary>
@@ -24,7 +23,7 @@ public sealed class Es1ObjectivesPanel : Es1AlertPanel {
 	/// <summary>The shell's objectives file, file-name entry 6, in the install's <c>data\</c>.</summary>
 	public const string ObjectivesName = "object.str";
 
-	/// <summary><c>RETURN</c>'s rect.</summary>
+	/// <summary>The button's rect.</summary>
 	public static readonly Es1Rect ButtonRect = new(127, 93, 187, 103);
 
 	/// <summary>The lines' labels: <i>x</i> 20 to 200, rows 10 high from <i>y</i> 17.</summary>
@@ -48,14 +47,9 @@ public sealed class Es1ObjectivesPanel : Es1AlertPanel {
 	private readonly Es1Label[] _lines = new Es1Label[MaxLines];
 
 	/// <summary>
-	/// <c>ObjectivesPanel_Ctor</c>(panel, rect, keepsScreen): 315 × 109, centered
-	/// with no rect given and at the rect's corner with one; the plate; the title and the caption from
-	/// <c>str\obj_alrt</c>; the objectives from <c>data\object.str</c> (<see cref="Objectives"/>); the title label in
-	/// <c>green6x8</c>, centered with the margin (0, −1) on a rect as wide as the title at <i>y</i> 3 to 13, and the title
-	/// bar's rect −20 in all four words, so the frame <see cref="Es1AlertPanel.SetTitleText"/> draws lies outside the
-	/// panel and the canvas cuts it all away; <c>RETURN</c>, its caption label in <c>cpylw</c> centered with the margin
-	/// (0, −1), registered with the panel's root and made widget 0 and the cancel widget; and the seven line labels in
-	/// <c>cpylw</c>, left-aligned.
+	/// <c>ObjectivesPanel_Ctor</c>: the plate, the strings, the title, the button, which is also the cancel widget, and
+	/// the line labels. The title bar's rect lies outside the panel, so the frame
+	/// <see cref="Es1AlertPanel.SetTitleText"/> draws is cut away.
 	/// </summary>
 	/// <param name="globals">The alert globals.</param>
 	/// <param name="rect">The panel's rectangle, or null to center it.</param>
@@ -94,16 +88,15 @@ public sealed class Es1ObjectivesPanel : Es1AlertPanel {
 		Cancel = 0;
 	}
 
-	/// <summary><c>+0x328</c>: the title, <c>OBJECTIVES</c> in the retail table.</summary>
+	/// <summary><c>+0x328</c>, the title.</summary>
 	public string? Title { get; }
 
-	/// <summary><c>+0x32c</c>: the button's caption, <c>RETURN</c> in the retail table.</summary>
+	/// <summary><c>+0x32c</c>, the button's caption.</summary>
 	public string? Caption { get; }
 
 	/// <summary>
-	/// The second string table <c>+0x318</c>'s group 0, which the pointers from <c>+0x330</c> point into, its count the
-	/// <c>int16</c> at <c>+0x380</c>. Retail's pointers have room for 20 and the load writes as many as the file holds; the
-	/// retail <c>.ENG</c> files' blocks hold 12 at most, and here the list holds the file's count.
+	/// The objectives, the second string table's group 0. Retail has room for 20 and loads as many as the file holds;
+	/// the retail <c>.ENG</c> files' blocks hold 12 at most, and here the list holds the file's count.
 	/// </summary>
 	public IReadOnlyList<string> Objectives { get; }
 
@@ -111,23 +104,25 @@ public sealed class Es1ObjectivesPanel : Es1AlertPanel {
 	public IReadOnlyList<Es1Label> LineLabels => _lines;
 
 	/// <summary>
-	/// What <c>ObjectivesPanel_Paint</c> puts on the line labels, in their order: each of the objectives
-	/// that is not empty, until seven are set, so an empty line leaves no gap and an eighth is not shown.
+	/// What <c>ObjectivesPanel_Paint</c> puts on the line labels, in their order: each of the objectives that is not
+	/// empty, until seven are set, so an empty line leaves no gap and an eighth is not shown.
 	/// </summary>
 	/// <param name="objectives">The mission's objectives.</param>
+	/// <returns>The lines.</returns>
 	public static IReadOnlyList<string> LinesShown(IReadOnlyList<string> objectives) =>
 		objectives.Where(line => line.Length != 0).Take(MaxLines).ToArray();
 
 	/// <summary>Slot <c>+0xc</c>, <c>ObjectivesPanel_RunModal</c> (<c>0004a4ec</c>): the base's loop.</summary>
+	/// <param name="answer">Receives the answer.</param>
+	/// <returns>The waits.</returns>
 	public override IEnumerable<Es1Wait> Run(StrongBox<int> answer) => RunModal(answer);
 
-	/// <summary><c>ObjectivesPanel_GetButtonCaption</c> (<c>0004a710</c>)(panel, index): <see cref="Caption"/>, whatever the index.</summary>
+	/// <summary><c>ObjectivesPanel_GetButtonCaption</c> (<c>0004a710</c>): <see cref="Caption"/>, whatever the index.</summary>
+	/// <param name="index">The button's index.</param>
+	/// <returns>The caption.</returns>
 	public override string? GetButtonCaption(int index) => Caption;
 
-	/// <summary>
-	/// <c>ObjectivesPanel_OnChildClick</c> (<c>0004a6a0</c>)(panel, flags, child): the close byte 1 for
-	/// widget 0, so the loop answers 1.
-	/// </summary>
+	/// <summary><c>ObjectivesPanel_OnChildClick</c> (<c>0004a6a0</c>): widget 0 closes the panel, so the loop answers 1.</summary>
 	/// <param name="flags">The click's button bits.</param>
 	/// <param name="child">The widget clicked.</param>
 	public override void OnChildClick(short flags, Es1Widget child) {
@@ -137,9 +132,8 @@ public sealed class Es1ObjectivesPanel : Es1AlertPanel {
 	}
 
 	/// <summary>
-	/// Slot <c>+4</c>, <c>ObjectivesPanel_Paint</c> (<c>0004a5a4</c>): the plate blitted with flags 0 at the panel's
-	/// corner, its columns past the panel cut away by the canvas; the title through slot <c>+8</c>; the lines
-	/// <see cref="LinesShown"/> gives on the line labels in order; then each widget's paint.
+	/// <c>ObjectivesPanel_Paint</c> (<c>0004a5a4</c>): the plate, the title, the lines <see cref="LinesShown"/> gives
+	/// and each widget.
 	/// </summary>
 	protected override void Paint() {
 		Canvas.Blit(Plate, Region.X0, Region.Y0);
@@ -155,11 +149,12 @@ public sealed class Es1ObjectivesPanel : Es1AlertPanel {
 	}
 
 	/// <summary>
-	/// <c>data\object.str</c> read with <c>StringTable_LoadFromFile</c> as a string table, and its group 0 taken with
-	/// <c>StringTable_LoadGroup</c>. With no install, or with the file missing or not a string table, no
-	/// lines: what retail shows with the file missing is docs/es1/simulation/status-and-objectives-panels.md#open's item on a missing
-	/// <c>data\object.str</c>, and a file that does not parse is not read there.
+	/// Group 0 of <c>data\object.str</c>. With no install, or with the file missing or not a string table, no lines:
+	/// what retail shows with the file missing is an item of docs/es1/simulation/status-and-objectives-panels.md#open,
+	/// and a file that does not parse is not read there.
 	/// </summary>
+	/// <param name="installRoot">The install's folder, or null.</param>
+	/// <returns>The lines.</returns>
 	private static IReadOnlyList<string> ReadObjectives(string? installRoot) {
 		if (installRoot == null) {
 			return [];

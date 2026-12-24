@@ -10,11 +10,10 @@ namespace Herculan.Es1.Shell;
 
 /// <summary>
 /// The shell's devices, <c>Shell_InitDevices</c> (<c>ES1GO 00045d24</c>) and <c>Shell_ShutdownDevices</c>
-/// (<c>00046094</c>) (docs/es1/shell/startup.md#the-devices): the PC timer and its three callbacks, the display and its
-/// four pages, the cursor, the mouse, the keyboard and the joysticks. They are the simulator's libraries, which the shell links too:
-/// the PC timer is <see cref="Es1SimClock"/>'s (its interrupts and callback slots; the shell reads none of its simulation
-/// countdown), the display <see cref="Es1VideoMemory"/> at <see cref="Es1VideoMemory.ShellWidth"/>, the mouse
-/// <see cref="Es1HostMouse"/> and the keyboard <see cref="Es1Keyboard"/> in its <c>INT 15h</c> mode.
+/// (<c>00046094</c>) (docs/es1/shell/startup.md#the-devices). They are the simulator's libraries, which the shell links
+/// too, so they are the simulator's types: <see cref="Es1SimClock"/>'s PC timer (the shell reads none of its simulation
+/// countdown), <see cref="Es1VideoMemory"/> at <see cref="Es1VideoMemory.ShellWidth"/>, <see cref="Es1HostMouse"/> and
+/// <see cref="Es1Keyboard"/> in its <c>INT 15h</c> mode.
 /// </summary>
 public sealed class Es1ShellDevices {
 	/// <summary>The codes <c>KeyQueue_Subscriber</c> is given, the NUL-terminated bytes at <c>00082914</c>: <c>Del</c>, <c>Esc</c>, <c>Q</c>, <c>X</c>, <c>C</c>, <c>Insert</c>, <c>F1</c>–<c>F3</c>.</summary>
@@ -115,7 +114,7 @@ public sealed class Es1ShellDevices {
 	/// <param name="content">The game's content.</param>
 	/// <param name="installRoot">The install folder.</param>
 	/// <param name="debugMode">Whether <c>-X</c> was given.</param>
-	/// <param name="biosShiftFlags">The host's lock and shift state, <see cref="Es1HostKeyboard.ReadBiosShiftFlags"/>.</param>
+	/// <param name="biosShiftFlags">The host's lock and shift state, <see cref="Es1HostKeyboard.ReadBiosShiftFlags(Silk.NET.Input.IKeyboard?)"/>.</param>
 	/// <param name="globals">The menus' globals.</param>
 	/// <param name="audio">The host's audio device the sound manager plays through.</param>
 	/// <param name="currentFolder">The disc, when it is the shell's current folder (<see cref="Install.Es1Disc.AsCurrentFolder"/>); null for the install.</param>
@@ -128,9 +127,9 @@ public sealed class Es1ShellDevices {
 		_globals = globals;
 		globals.DebugMode = debugMode;
 		globals.BlinkOn = () => BlinkOn;
-		// 0005152c (ClassItem_RegisterBucket) and Light_ResetSystem set up the 3D library, which no ported shell screen
-		// draws with; Assert_AddHook(Shell_AssertCleanupHook) adds the fatal assert's hook, and no ported step of the shell
-		// asserts.
+		// 0005152c (ClassItem_RegisterBucket) and Light_ResetSystem set up the 3D library: the war map's shape renderer
+		// (Map.Es1ShellShapes) stands in for it, and its light list starts empty (Es1ShellData.Lights).
+		// Assert_AddHook(Shell_AssertCleanupHook) adds the fatal assert's hook, which the host runs (Es1ShellHost.Guard).
 
 		// The timer: the three callbacks at a count of 2, every second interrupt, 60 times a second.
 		Timer.AddCallback(2, FrameTick);
@@ -219,8 +218,8 @@ public sealed class Es1ShellDevices {
 	/// on the port, for <see cref="Preferences"/>' options 7 and 9; nothing before <see cref="Init"/>.
 	/// <para><b>This engine's departure:</b> retail builds the devices at the end of <c>Prefs_Init</c>, inside
 	/// <see cref="Init"/>. The host builds them once the controller can be detected, a few frames later, as the
-	/// simulator's start does (<see cref="Host.Es1SimulationStart"/>); a device built sooner would find no axis answering
-	/// and read no buttons. The calibration files are not read (plan decision 9).</para>
+	/// simulator's start does (<see cref="Host.Es1SimulationStart"/>); a device built sooner would find no axis
+	/// answering and read no buttons. The calibration files are not read.</para>
 	/// </summary>
 	/// <param name="port">The game port.</param>
 	public void CreateJoysticks(IEs1GamePort port) {
@@ -280,11 +279,9 @@ public sealed class Es1ShellDevices {
 	}
 
 	/// <summary>
-	/// <c>Shell_ShutdownDevices</c> (<c>00046094</c>), as far as this engine holds them: the button sound and the sound
-	/// manager destroyed (<see cref="Es1ShellSound.Shutdown"/>), and the host's keyboard and mouse let go. The rest returns
-	/// DOS what the shell took, which the host does not hold: <c>Shell_NavKeySubscriber</c> and the keyboard and mouse
-	/// devices, the PC timer's divisor <c>0x4da6</c>, its callbacks and <c>Pit_RemoveHandler</c>, the render context, and
-	/// the display, which with <c>Shell_ExitCode</c> not 0 keeps its mode for the simulator.
+	/// <c>Shell_ShutdownDevices</c> (<c>00046094</c>) (docs/es1/shell/startup.md#the-shutdown), as far as this engine holds
+	/// them: the button sound and the sound manager destroyed (<see cref="Es1ShellSound.Shutdown"/>), and the host's keyboard
+	/// and mouse let go. The rest returns DOS what the shell took, which the host does not hold.
 	/// </summary>
 	public void Shutdown() {
 		Sound.Shutdown();
@@ -325,6 +322,7 @@ public sealed class Es1ShellDevices {
 	/// <c>Shell_NavKeySubscriber</c> (<c>00012b4e</c>): the code, Num Lock's bit cleared, to the dialog's key handler, and
 	/// claimed.
 	/// </summary>
+	/// <param name="code">The key's code.</param>
 	private int OnNavKey(ushort code) {
 		if (_globals != null) {
 			Es1DUIWindow.HandleNavKey(_globals, (ushort)(code & ~Es1Keyboard.NumLockBit));
@@ -335,12 +333,11 @@ public sealed class Es1ShellDevices {
 
 	/// <summary>
 	/// <c>Shell_ScanKeySubscriber</c> (<c>00012b69</c>) (docs/es1/shell/startup.md#the-keyboard-subscribers), which the
-	/// name box registers for the ten codes at <c>0007e7f4</c> (<see cref="Es1MTEditBox"/>): <c>Home</c>, <c>Up</c>,
-	/// <c>Left</c>, <c>Right</c>, <c>End</c> and <c>Down</c> with Num Lock's bit passed on; the code <c>0x653</c>,
-	/// <c>Ctrl+Alt+Del</c>, claimed with nothing done; any other code claimed and handed to
-	/// <c>Shell_ForwardKeyToDialog</c> (<c>00012bb7</c>), which gives it to <see cref="Es1DUIWindow.SendKey"/> of the
-	/// active window while there is one.
+	/// name box registers (<see cref="Es1MTEditBox"/>). <c>Shell_ForwardKeyToDialog</c> (<c>00012bb7</c>) is
+	/// <see cref="Es1DUIWindow.SendKey"/> of the active window while there is one.
 	/// </summary>
+	/// <param name="globals">The menus' globals.</param>
+	/// <param name="code">The key's code.</param>
 	public static int ScanKeySubscriber(Es1MenuGlobals globals, ushort code) {
 		if ((code & 0xff) is 0x47 or 0x48 or 0x4b or 0x4d or 0x4f or 0x50 && (code & Es1Keyboard.NumLockBit) != 0) {
 			return Es1Keyboard.PassOn;

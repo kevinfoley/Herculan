@@ -294,6 +294,8 @@ public sealed class CockpitDropouts {
 
 	/// <summary>One frame's ticks.</summary>
 	/// <param name="condition">The sensor array's condition — <see cref="SensorDropout.SensorCondition"/>.</param>
+	/// <param name="coarseTicks">The coarse tick clock.</param>
+	/// <param name="random">The generator the rolls are drawn on.</param>
 	/// <param name="cockpitUp">Whether the cockpit is showing at all, which the external view is not.</param>
 	/// <param name="consoleOnScreen">Whether the forward console's rows are on screen.</param>
 	/// <param name="mfdUpdating">Whether the MFD's update reaches its dropout this frame.</param>

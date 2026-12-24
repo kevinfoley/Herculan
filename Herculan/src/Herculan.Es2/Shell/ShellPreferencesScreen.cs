@@ -151,6 +151,8 @@ public sealed class ShellPreferencesScreen {
 	private readonly Action _toggleFullScreen;
 
 	/// <summary>Builds the screen over the shell's option array and the <see cref="CheckBoxBank"/> frames.</summary>
+	/// <param name="options">The shell's option array.</param>
+	/// <param name="checkBoxFrames">The CheckBoxBank frames, or null.</param>
 	/// <param name="isFullScreen"><c>Display_FullScreen</c> (<c>00481e68</c>), the shell's full-screen flag.</param>
 	/// <param name="toggleFullScreen"><c>Display_ToggleFullScreen</c> (<c>00407085</c>), which takes the shell into full screen or out of it.</param>
 	public ShellPreferencesScreen(SimulatorPreferences options, DynamixBitmap[]? checkBoxFrames,
@@ -326,6 +328,8 @@ public sealed class ShellPreferencesScreen {
 	/// dithered body leaves every other pixel to the backdrop, as the main menu's does.
 	/// </summary>
 	/// <param name="surface">The surface to draw into.</param>
+	/// <param name="text">The shell's text painter.</param>
+	/// <param name="sprites">The screen's sprite art.</param>
 	/// <param name="lit">The widget a press has lit.</param>
 	public void Paint(ShellSurface surface, ShellText? text, HudSpriteSheet? sprites, ShellWidget? lit) {
 		var font = sprites?.Font(ShellArt.ScreenFont);

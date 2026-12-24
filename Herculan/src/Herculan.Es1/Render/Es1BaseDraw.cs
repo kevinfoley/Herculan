@@ -16,8 +16,8 @@ namespace Herculan.Es1.Render;
 /// no LOD table, so <c>Shape_DrawAtDetailLevel</c> draws the shape its instance holds whole, the standing shape or the
 /// wreck, at the structure's frame: a radar mast's or gun tower's nodes posed by its threads, each cell part at the cell
 /// its sequence stands on, each <c>TSDetailPart</c> at the level <see cref="Es1DetailSetting.ObjectBias"/> picks. A
-/// shape's textured faces take its bank, <c>dba\basetex</c> for a standing shape and none for a wreck, and are filled by
-/// the row walk as a HERC's are (plan decision 8). It is listed as <c>ObjList_RebuildFrame</c> lists the live objects
+/// shape's textured faces take its bank, <c>dba\basetex</c> for a standing shape and none for a wreck, and are filled
+/// by the row walk as a HERC's are. It is listed as <c>ObjList_RebuildFrame</c> lists the live objects
 /// (docs/es1/rendering/polygon-shading.md#the-object-list): not while its group's action holds it out, nor with its Z
 /// negative or past tag 5's last distance band; and it shades in tag 5's band, both at the distance its radius offsets
 /// (<see cref="Es1Shading.Band"/>).

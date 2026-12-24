@@ -6,12 +6,11 @@ namespace Herculan.Es1.View;
 /// <summary>
 /// The chassis' colour scheme <c>CockpitViewManager_LoadViews</c> installs into the live palette when the cockpit is
 /// built. The base game's (<c>ES1DBSIM 00021fb0</c>, docs/es1/simulation/cockpit-views.md#the-color-scheme): live
-/// entries <c>0x20</c>–<c>0x2f</c> and <c>0x40</c>–<c>0x4f</c> take <c>dpl\cockpit</c> entries 32<i>s</i> to
-/// 32<i>s</i> + 31, then entry <c>0x40</c> the live colour <c>CockpitScheme_ColorIndices</c> (<c>000925dc</c>) names
-/// for <i>s</i>. The expansion's (<c>ES1XDBSIM 00024728</c>,
-/// docs/es1/simulation/cockpit-views.md#the-expansions-color-scheme): <i>s</i> less 8 above 15, live entries
-/// <c>0x20</c>–<c>0x2f</c> alone take entries 16<i>s</i> to 16<i>s</i> + 15, then entry <c>0x40</c> the live colour
-/// its table <c>00099208</c> names.
+/// entries <c>0x20</c>–<c>0x2f</c> and <c>0x40</c>–<c>0x4f</c> take <c>dpl\cockpit</c> entries 32<i>s</i> to 32<i>s</i>
+/// + 31, then entry <c>0x40</c> the live colour <c>CockpitScheme_ColorIndices</c> (<c>000925dc</c>) gives for <i>s</i>.
+/// The expansion's (<c>ES1XDBSIM 00024728</c>, docs/es1/simulation/cockpit-views.md#the-expansions-color-scheme):
+/// <i>s</i> less 8 above 15, live entries <c>0x20</c>–<c>0x2f</c> alone take entries 16<i>s</i> to 16<i>s</i> + 15,
+/// then entry <c>0x40</c> the live colour its table <c>00099208</c> gives.
 /// </summary>
 /// <param name="Cockpit"><c>CockpitPaletteSingleton</c>, <c>dpl\cockpit</c>.</param>
 /// <param name="Scheme"><i>s</i>, the manager's <c>+0x23</c>: the player chassis' type number.</param>

@@ -6,15 +6,12 @@ using Herculan.Es1.Sound;
 namespace Herculan.Es1.Sim;
 
 /// <summary>
-/// A HERC's turret (docs/es1/simulation/mech.md#the-turret): <c>Mech_TorsoTwistTick</c> (<c>ES1DBSIM 000149ac</c>),
-/// <c>Mech_TorsoPitchTick</c> (<c>00014ba0</c>) with its gun convergence, and <c>Mech_CenterTorsoTick</c>
-/// (<c>000186f8</c>), on the fields of its <see cref="Es1Mech"/>. They are ES2's ticks
-/// (docs/retail/simulation/torso-aim.md#the-tick), each axis' angle selecting a position in its thread's sequence
-/// (docs/retail/simulation/torso-aim.md#angle-to-pose), the base game's without the snap-to-target and the expansion's
-/// with it (docs/es1/simulation/mech.md#the-expansions-turret). The type record's fields are the chassis file's.
-///
+/// A HERC's turret (docs/es1/simulation/mech.md#the-turret): ES2's twist and pitch ticks
+/// (docs/retail/simulation/torso-aim.md#the-tick) on the fields of its <see cref="Es1Mech"/>, the base game's without the
+/// snap-to-target and the expansion's with it (docs/es1/simulation/mech.md#the-expansions-turret), and the centring and
+/// aiming that drive them (docs/es1/simulation/ai-weapons.md).
 /// <para>The multiplies are ES1's rounding ones, the rate-over-tick helpers <see cref="Es1SimClock"/>'s, and the seek
-/// <see cref="Rounding"/>'s (docs/herculan/plan-es1-first-mission.md#decisions, decision 1).</para>
+/// <see cref="Rounding"/>'s.</para>
 /// </summary>
 public sealed class Es1Turret {
 	/// <summary>The Q10 gain <c>Mech_CenterTorsoTick</c> takes of each angle.</summary>
@@ -30,11 +27,9 @@ public sealed class Es1Turret {
 	}
 
 	/// <summary>
-	/// <c>Mech_TorsoTwistTick</c> (<c>000149ac</c>), (machine, axis): the twist rate <c>+0x22a</c> and twist <c>+0x22e</c>
-	/// moved by <paramref name="axis"/> (<see cref="AxisTick"/>) on the record's <c>+0x1e</c> and <c>+0x20</c>, the twist
-	/// held to ± the record's <c>+0x22</c>; the thread <c>+0x1c4</c> seeked in sequence <c>+0x1c</c>; then, for the
-	/// player's machine, <c>Mech_TorsoTwistServoSound</c> (<c>00014afc</c>). The expansion's (<c>ES1XDBSIM 000168c0</c>),
-	/// (machine, snap, target, axis), snaps to <paramref name="snapTarget"/> before the seek.
+	/// <c>Mech_TorsoTwistTick</c> (<c>000149ac</c>; the expansion's, <c>ES1XDBSIM 000168c0</c>, which can snap): the twist
+	/// moved by <paramref name="axis"/> (<see cref="AxisTick"/>), held to the type's limit and posed on its thread; then, for
+	/// the player's machine, the servo sound.
 	/// </summary>
 	/// <param name="clock">The simulation's clock.</param>
 	/// <param name="servos">The servo-sound helpers.</param>
@@ -52,12 +47,8 @@ public sealed class Es1Turret {
 	}
 
 	/// <summary>
-	/// <c>Mech_TorsoPitchTick</c> (<c>00014ba0</c>), (machine, range, axis): <see cref="TwistTick"/>'s steps on the pitch
-	/// rate <c>+0x22c</c> and pitch <c>+0x230</c> with the record's <c>+0x26</c> and <c>+0x28</c>, the pitch held to the
-	/// record's <c>+0x2c</c> below and <c>+0x2a</c> above, the thread <c>+0x1c8</c> seeked in sequence <c>+0x24</c>; then
-	/// <see cref="ConvergeGuns"/> on <paramref name="range"/>; then, for the player's machine,
-	/// <c>Mech_TorsoPitchServoSound</c> (<c>00014dc4</c>). The expansion's (<c>ES1XDBSIM 00016b04</c>), (machine, snap, target,
-	/// range, axis), snaps to <paramref name="snapTarget"/> before the seek.
+	/// <c>Mech_TorsoPitchTick</c> (<c>00014ba0</c>; the expansion's, <c>ES1XDBSIM 00016b04</c>): <see cref="TwistTick"/>'s
+	/// steps for the pitch, with <see cref="ConvergeGuns"/> on <paramref name="range"/> before the servo sound.
 	/// </summary>
 	/// <param name="clock">The simulation's clock.</param>
 	/// <param name="servos">The servo-sound helpers.</param>
@@ -100,11 +91,8 @@ public sealed class Es1Turret {
 		CenterTorsoTick(globals.Clock, globals.TurretServos, range, globals.Build.IsExpansion);
 
 	/// <summary>
-	/// <c>Mech_CenterTorsoTick</c> (<c>000186f8</c>), (machine, range): ES2's centring
-	/// (docs/retail/simulation/torso-aim.md#centring--backspace) without the snap, each axis driven by
-	/// −clamp(Q10(<see cref="CentringGain"/>, angle), ±<see cref="AxisFull"/>), both read before either tick runs, the
-	/// twist's tick first, <paramref name="range"/> passed to the pitch's (docs/es1/simulation/ai-weapons.md). The
-	/// expansion's (<c>ES1XDBSIM 0001a7b0</c>) passes each tick the snap to 0, as ES2's does.
+	/// <c>Mech_CenterTorsoTick</c> (<c>000186f8</c>; the expansion's, <c>ES1XDBSIM 0001a7b0</c>, which snaps to 0): each
+	/// axis driven back toward centre (docs/es1/simulation/ai-weapons.md#centring-the-torso--mech_centertorsotick-000186f8).
 	/// </summary>
 	/// <param name="clock">The simulation's clock.</param>
 	/// <param name="servos">The servo-sound helpers.</param>
@@ -120,16 +108,10 @@ public sealed class Es1Turret {
 	}
 
 	/// <summary>
-	/// <c>Cockpit_TargetAnglesFromCameraBone</c> (<c>00018b78</c>), (machine, <paramref name="point"/>)
-	/// (docs/es1/simulation/ai-weapons.md): the point taken into the machine's frame and then into the frame of the
-	/// eye node the record's <c>+0xc</c> names, each inverted inline, its Z less the record's <c>+0x66</c>;
-	/// <c>Math_EulerToward</c> from the node's origin to it, the residual; the twist axis Q8(<i>a</i>, |<i>a</i>|) with
-	/// <i>a</i> = −clamp(Q10(<see cref="CentringGain"/>, yaw), ±<see cref="AxisFull"/>), the pitch axis likewise from the
-	/// pitch without the negation; then the twist tick, and the pitch tick at the range
-	/// <c>Math_FastMagnitude3D</c> of the point in the node's frame. Returns the residual, <c>TargetAngles_Residual</c>
-	/// (<c>000af714</c>). The once flag <c>TargetAngles_CalledOnce</c> (<c>000af710</c>) it sets is not kept: no reader of it
-	/// is known. The expansion's (<c>ES1XDBSIM 0001ac40</c>) snaps the twist to the twist less the residual's yaw and the
-	/// pitch to the pitch plus its pitch, each read before its tick, as ES2's aim primitive does.
+	/// <c>Cockpit_TargetAnglesFromCameraBone</c> (<c>00018b78</c>; the expansion's, <c>ES1XDBSIM 0001ac40</c>, which snaps
+	/// to the point's angles): the turret driven toward a point, and the angles from the eye to it returned
+	/// (docs/es1/simulation/ai-weapons.md#aiming-the-torso--cockpit_targetanglesfromcamerabone-00018b78). The once flag
+	/// retail sets on the first call is not kept: no reader of it is known.
 	/// </summary>
 	/// <param name="clock">The simulation's clock.</param>
 	/// <param name="servos">The servo-sound helpers.</param>
@@ -155,15 +137,8 @@ public sealed class Es1Turret {
 	}
 
 	/// <summary>
-	/// The gun convergence of <c>Mech_TorsoPitchTick</c> (docs/es1/simulation/mech.md#the-turret), ES2's
-	/// <c>Mech_ConvergeGunsOnRange</c> (docs/retail/simulation/weapon-firing.md#gun-convergence--mech_convergegunsonrange-0041a74c)
-	/// with no gates: for each mount, the range 0 clears <see cref="Es1WeaponMount.Convergence"/>;
-	/// otherwise <c>Math_EulerToward</c> (<c>00063d2c</c>) from the mount's <c>WeaponMount_MuzzleOffset</c> (<c>0000b918</c>)
-	/// less the eye height, the record's <c>+0x66</c>, in Z to (0, range, 0) fills it.
-	///
-	/// <para><c>00063d2c</c> is ES2's <c>Math_EulerToward</c> (<c>00492884</c>), <see cref="SimTrig.EulerToward"/>, with its
-	/// two points in the reverse order (to, from) on the stack: the same <c>Math_Atan2Guarded</c> and
-	/// <c>Math_FastMagnitude2D</c> over the same tables (docs/es1/simulation/fixed-point-math.md#the-assembly-library).</para>
+	/// The gun convergence of <c>Mech_TorsoPitchTick</c> (docs/es1/simulation/mech.md#the-turret): each mount turned toward
+	/// the point at <paramref name="range"/> ahead of the eye, or squared up at range 0.
 	/// </summary>
 	/// <param name="mounts">The mounts.</param>
 	/// <param name="range">The range converged at; 0 clears.</param>
@@ -187,13 +162,9 @@ public sealed class Es1Turret {
 	}
 
 	/// <summary>
-	/// One axis' tick (docs/retail/simulation/torso-aim.md#the-tick): the target rate Q8(the maximum rate, the axis);
-	/// while |rate| is under |target| the rate moves toward it by <c>Math_RateLimitedMoveToward</c> at the rate over
-	/// the tick of the acceleration, otherwise it takes it; the angle adds the rate over the tick of the rate before
-	/// and after, summed and shifted right by 1, and is held to the lower bound–the upper bound, the upper bound tested
-	/// first. With a snap target, the expansion's snap: an angle that has crossed the target, the new angle less it
-	/// above 0 and the old below 0 or the other way about, both differences taken as <c>int16</c>, becomes the target
-	/// and the rate 0 (docs/es1/simulation/mech.md#the-expansions-turret).
+	/// One axis' tick (docs/retail/simulation/torso-aim.md#the-tick): the rate moved toward the axis' share of the maximum,
+	/// and the angle integrated and held to its bounds; with a snap target, the expansion's snap
+	/// (docs/es1/simulation/mech.md#the-expansions-turret).
 	/// </summary>
 	/// <param name="clock">The sim clock.</param>
 	/// <param name="rate">The axis's rate.</param>
@@ -305,10 +276,8 @@ public sealed class Es1TurretServo {
 	public short LastAngle { get; private set; }
 
 	/// <summary>
-	/// With the latch clear, |the axis| over <see cref="Deflection"/> and the angle not the last angle: when
-	/// <c>Sound_IsPlaying</c> (<c>0004e05c</c>)(<see cref="Sound"/>) answers 0, <c>Sound_Play</c> (<c>0004de84</c>) of
-	/// it and the latch set. Otherwise, with the latch set and the axis 0 or the angle the last angle:
-	/// <c>Sound_Stop</c> (<c>0004df70</c>) of it and the latch cleared. The angle is kept as the last either way. The
+	/// Starts <see cref="Sound"/> while the axis is deflected past <see cref="Deflection"/> and the turret is moving, and
+	/// stops it once the axis is released or the turret comes to rest (docs/es1/simulation/mech.md#the-turret). The
 	/// magnitude is a 16-bit negation, so an axis of −32768 stays negative.
 	/// </summary>
 	/// <param name="axis">The input axis.</param>

@@ -12,20 +12,17 @@ using Herculan.Es1.View;
 namespace Herculan.Es1.Hdd;
 
 /// <summary>
-/// One of the Heads-Down Display's three comm-box gauges, its <c>0x14a</c> bytes from the display's <c>+0xf6</c>
-/// (docs/es1/simulation/hdd-comm-boxes.md#the-gauge): the squadmate's pilot, its six labels, bank and frame
-/// offsets, which <see cref="Load"/> sets; the line it speaks (<see cref="BeginMessage"/>) and its step of the state
-/// machine (<see cref="Service"/>); and its four paints, idle (<see cref="PaintIdle"/>), static
-/// (<see cref="PaintStatic"/>), the face (<see cref="PaintPilotFrame"/>) and the death scream
-/// (<see cref="PaintScream"/>).
+/// One of the Heads-Down Display's three comm-box gauges (docs/es1/simulation/hdd-comm-boxes.md#the-gauge): a
+/// squadmate's name, condition and orders while idle (<see cref="PaintIdle"/>), and while the squadmate speaks
+/// (<see cref="BeginMessage"/>, <see cref="Service"/>) static, the talking face or the death scream.
 ///
-/// <para>The display and the slot are kept here, as the paints that take (display, slot) in retail reach them.</para>
+/// <para>Retail hands its paints the display and the slot; here the box keeps both.</para>
 /// </summary>
 public sealed class Es1HddCommBox {
-	/// <summary>The labels, <c>+0x00</c> to <c>+0x14</c>: the name, <c>STATUS:</c>, the condition, <c>OBJECTIVE:</c>, the order line, and a sixth whose text nothing sets.</summary>
+	/// <summary>The labels in the gauge's order: the name, <c>STATUS:</c>, the condition, <c>OBJECTIVE:</c>, the order line, and a sixth whose text the comm boxes' code never sets.</summary>
 	public const int NameLabel = 0, StatusLabel = 1, ConditionLabel = 2, ObjectiveLabel = 3, OrderLabel = 4, LabelCount = 6;
 
-	/// <summary>The offset pairs at <c>+0x3d</c>, and the entries <c>ofs\pilot&lt;p&gt;</c> is read for.</summary>
+	/// <summary>The offset pairs a gauge holds, and the entries <c>ofs\pilot&lt;p&gt;</c> is read for.</summary>
 	public const int OffsetPairs = 30, OffsetEntries = 27;
 
 	/// <summary>The frames of <c>dba\static</c> <see cref="PaintStatic"/> steps through.</summary>
@@ -66,8 +63,8 @@ public sealed class Es1HddCommBox {
 	public const int ConditionGroup = 24, CaptionGroup = 29, OrderGroup = 34;
 
 	/// <summary>
-	/// <c>HddStaticFramePos</c> (<c>000b15fc</c>), the point the static is blitted at in the box's clip, which
-	/// <c>HddDisplay_StaticInit</c> (<c>0003edac</c>) zeroes and nothing else writes.
+	/// <c>HddStaticFramePos</c> (<c>000b15fc</c>), where the static is blitted in the box's clip;
+	/// <c>HddDisplay_StaticInit</c> (<c>0003edac</c>) zeroes it.
 	/// </summary>
 	private static readonly (int X, int Y) StaticFramePos = (0, 0);
 
@@ -77,10 +74,9 @@ public sealed class Es1HddCommBox {
 	private readonly Es1Label?[] _labels = new Es1Label?[LabelCount];
 	private readonly (int X, int Y)[] _offsets = new (int X, int Y)[OffsetPairs];
 
-	/// <summary>
-	/// <c>CommBox_ElementCtor</c> (<c>ES1DBSIM 0003cab8</c>)(gauge), from the display's <c>__vec_ctor</c>; the
-	/// constructor's own work is the rects' and the offset pairs' constructors.
-	/// </summary>
+	/// <summary><c>CommBox_ElementCtor</c> (<c>ES1DBSIM 0003cab8</c>).</summary>
+	/// <param name="display">The display the box is one of.</param>
+	/// <param name="slot">The box's slot, 0 to 2.</param>
 	internal Es1HddCommBox(Es1HddDisplay display, int slot) {
 		Display = display;
 		Slot = slot;
@@ -144,28 +140,17 @@ public sealed class Es1HddCommBox {
 	public (byte Phase, byte Previous) Scream { get; private set; }
 
 	/// <summary>
-	/// <c>HddGauge_LoadPilotFrames</c> (<c>0003dab4</c>)'s gauge, on the pilot, the pilot after the first
-	/// box's override (docs/es1/simulation/hdd-comm-boxes.md#who-is-in-it--hddgauge_loadpilotframes-0003dab4): the
-	/// portrait <i>p</i> (<see cref="Es1Cockpit.PilotPortraitOf"/>) and the name, entry <i>p</i> of
-	/// <see cref="Es1HddDisplay.PilotNames"/>, on an expansion install the entry of the pilot's own number (<c>ES1XDBSIM
-	/// 00041b80</c>; docs/es1/simulation/hdd-comm-boxes.md#the-expansions-names); the pilot channel's table for the slot,
-	/// <see cref="Messages.Es1MessagePort.SystemMessagesIndex"/> with the voice bank of <i>p</i>
-	/// (<see cref="Es1Cockpit.PilotVoiceBankOf"/>); the 27 entries of <c>ofs\pilot&lt;p&gt;</c>, each an index <i>k</i>
-	/// and the pair for <see cref="Offsets"/>[<i>k</i>]; the bank <c>dba\pilot&lt;p&gt;</c> with <see cref="FullBank"/>
-	/// set, or under <see cref="Es1Preferences.LowMemory"/> <c>pilot&lt;p&gt;s</c> with it clear; the six labels on the
-	/// box's button's rect {<i>x0</i>, <i>y0</i>, <i>x1</i>, <i>y1</i>}, centered, <i>h</i> the cell height of
-	/// <c>cpred</c>: the name in <c>cpred</c> on the slot's color (<see cref="Es1Cockpit.SquadSlotColor"/>) over
-	/// <i>x0</i> + 2 to <i>x1</i> − 2 from <i>y0</i> + 4, four over <i>x0</i> to <i>x1</i> from <i>y0</i> + 16, 24, 32
-	/// and 40 in <c>cpblue</c>, <c>cpred</c>, <c>cpblue</c> and <c>cpred</c> with no fill, each <i>h</i> tall, and the
-	/// sixth in <c>cpred</c> on <see cref="CornerFill"/> over <i>x0</i> to <i>x0</i> + 10 and <i>y1</i> − 10 to
-	/// <i>y1</i>; and the states, the static frame, the latch and the scream's phases cleared.
+	/// The box's share of <c>HddGauge_LoadPilotFrames</c> (<c>0003dab4</c>)
+	/// (docs/es1/simulation/hdd-comm-boxes.md#who-is-in-it--hddgauge_loadpilotframes-0003dab4): loads the pilot's name, voice
+	/// lines, offsets and portrait bank, builds the six labels and returns the box to idle. On an expansion install the name
+	/// goes by the pilot's own number rather than the portrait's
+	/// (docs/es1/simulation/hdd-comm-boxes.md#the-expansions-names).
 	///
-	/// <para>A missing <c>ofs\</c> file leaves the pairs at (0, 0) and a missing bank leaves none, as a missing
-	/// <c>dba\pbuttons</c> blits nothing, where retail asserts on each; an entry's index outside the 30 pairs, which
-	/// retail writes past them, is not taken, an engine guard. An entry past the names' first group gives no name,
-	/// where retail's walk goes on into the next group's header (docs/es1/simulation/cockpit-messages.md#the-string-files).</para>
+	/// <para>Engine guards, where retail asserts, writes past the pairs or reads into the next string group: a missing
+	/// <c>ofs\</c> file leaves the pairs at (0, 0), a missing bank leaves none, an offset entry whose index is outside the
+	/// pairs is not taken, and an entry past the names' first group gives no name.</para>
 	/// </summary>
-	/// <param name="pilot">The pilot.</param>
+	/// <param name="pilot">The pilot, after the first box's override.</param>
 	internal void Load(short pilot) {
 		var cockpit = Display.Cockpit;
 		short portrait = (short)Es1Cockpit.PilotPortraitOf(pilot);
@@ -216,12 +201,9 @@ public sealed class Es1HddCommBox {
 	}
 
 	/// <summary>
-	/// <c>HddGauge_PaintIdle</c> (<c>0003df60</c>)(display, slot) (docs/es1/simulation/hdd-comm-boxes.md#the-three-paints):
-	/// while the display's screen rect is visible, for a squadmate not destroyed, the video rect filled
-	/// <see cref="IdleFill"/> and the five labels written: the name, <c>STATUS:</c>, the condition of
-	/// <see cref="ConditionIndex"/>, <c>OBJECTIVE:</c> and the order line of <see cref="Es1Mech.SquadOrderLineIndex"/>;
-	/// for a destroyed one, <see cref="PaintStatic"/>. With no squadmate in the slot, which a box with a name always has,
-	/// nothing, an engine guard.
+	/// <c>HddGauge_PaintIdle</c> (<c>0003df60</c>) (docs/es1/simulation/hdd-comm-boxes.md#the-three-paints): the squadmate's
+	/// name, condition and order, or static for a destroyed squadmate. With no squadmate in the slot, which a box with a name
+	/// always has, nothing is drawn, an engine guard.
 	/// </summary>
 	public void PaintIdle() {
 		var cockpit = Display.Cockpit;
@@ -244,10 +226,9 @@ public sealed class Es1HddCommBox {
 	}
 
 	/// <summary>
-	/// <c>HddGauge_PaintStatic</c> (<c>0003e400</c>)(display, gauge): while the display's screen rect is visible, frame
-	/// <see cref="StaticFrame"/> of <see cref="Es1HddDisplay.StaticBank"/> blitted at <see cref="StaticFramePos"/> in the
-	/// box's clip (<see cref="PushVideoClip"/>), the frame stepped on and wrapped at <see cref="StaticFrames"/>, and the
-	/// name written again. With no bank or frame, which retail reads unchecked, nothing is blitted, an engine guard.
+	/// <c>HddGauge_PaintStatic</c> (<c>0003e400</c>) (docs/es1/simulation/hdd-comm-boxes.md#the-three-paints): the next frame
+	/// of static in the box, and the name over it. With no bank or frame, which retail reads unchecked, no static is blitted,
+	/// an engine guard.
 	/// </summary>
 	public void PaintStatic() {
 		var cockpit = Display.Cockpit;
@@ -267,15 +248,11 @@ public sealed class Es1HddCommBox {
 	}
 
 	/// <summary>
-	/// <c>CommBox_BeginMessage</c> (<c>0003e060</c>)(display, gauge, the record)
-	/// (docs/es1/simulation/hdd-comm-boxes.md#starting-a-line): the id's low byte into <see cref="MessageId"/>; the
-	/// suffix <c>_</c>, the id in decimal with a 0 before it below 10, and the attribute byte 1 in decimal, unsigned,
-	/// with a 0 before it below 100 and another below 10; and <see cref="Es1VoiceLines.LoadLine"/> with the script
-	/// <c>P</c> + (<c>'A'</c> + the portrait) + suffix and the voice <c>P</c> + <see cref="Es1Cockpit.PilotVoiceBankOf"/>
-	/// of the portrait + suffix, so <c>PA_01000</c> and <c>P1_01000</c> for line 1, byte 0, of portrait 0. The slot goes
-	/// to <see cref="SpeechSlot"/>; answers whether there is one.
+	/// <c>CommBox_BeginMessage</c> (<c>0003e060</c>) (docs/es1/simulation/hdd-comm-boxes.md#starting-a-line): loads the
+	/// lip-sync script and the recording of a queued line for this box's portrait.
 	/// </summary>
 	/// <param name="record">The queued message.</param>
+	/// <returns>Whether the line loaded.</returns>
 	internal bool BeginMessage(Es1QueuedMessage record) {
 		ushort id = (ushort)record.Id;
 		MessageId = (byte)id;
@@ -291,30 +268,12 @@ public sealed class Es1HddCommBox {
 	}
 
 	/// <summary>
-	/// The box's step of <c>HddDisplay_ServiceCommBoxes</c> (<c>0003e574</c>) on a clock count
-	/// (docs/es1/simulation/hdd-comm-boxes.md#the-state-machine--hdddisplay_servicecommboxes-0003e574), then
-	/// <see cref="PreviousState"/> = the state:
+	/// The box's step of <c>HddDisplay_ServiceCommBoxes</c> (<c>0003e574</c>)
+	/// (docs/es1/simulation/hdd-comm-boxes.md#the-state-machine--hdddisplay_servicecommboxes-0003e574): idle, static, the
+	/// talking face or the scream, and static again.
 	///
-	/// <list type="bullet">
-	/// <item><see cref="Idle"/>: while the previous state is not idle or <see cref="Es1HddDisplay.IdleRepaintPending"/>
-	/// is set, <see cref="PaintIdle"/> and the video rect copied to the page on the screen
-	/// (<see cref="Es1Cockpit.DrawToCockpit"/> with 1), the flag set when that copied nothing.</item>
-	/// <item><see cref="StaticBefore"/>: <see cref="PaintStatic"/> until that count reaches
-	/// <see cref="Deadline"/> with the comms-out latch clear, then <see cref="Talking"/> at once.</item>
-	/// <item><see cref="Talking"/>: on entry the pilot channel's ready latch and <see cref="Es1VoiceLines.Start"/> of the
-	/// slot, the frame −1 when that answers false and otherwise the slot's, and for <see cref="ScreamMessage"/> the
-	/// deadline that count + <see cref="ScreamFirstCounts"/>; after entry the slot's frame. At −1 the
-	/// channel's cancelled latch; then for the scream the latch and <see cref="StaticBefore"/>, and otherwise
-	/// <see cref="StaticAfter"/> with the deadline that count + <see cref="StaticCounts"/> and the latch
-	/// when the squadmate is destroyed; and <see cref="PaintStatic"/>. Otherwise <see cref="PaintScream"/> for the
-	/// scream and <see cref="PaintPilotFrame"/> of the frame for any other line.</item>
-	/// <item><see cref="StaticAfter"/>: <see cref="PaintStatic"/> until that count reaches the deadline,
-	/// then idle at once.</item>
-	/// </list>
-	///
-	/// <para>The pilot channel is the display's cockpit's, <c>CockpitView_GetSquadMessagePort</c>'s. With no slot, which
-	/// a box only talks with once its load succeeded, or no squadmate in the slot, which retail reads unchecked, the
-	/// frame is −1 and the latch is left, engine guards.</para>
+	/// <para>Engine guards, where retail reads unchecked: with no speech slot, which a talking box always has, the frame is
+	/// −1, and with no squadmate in the slot the comms-out latch is left.</para>
 	/// </summary>
 	/// <param name="now">The clock count.</param>
 	internal void Service(uint now) {
@@ -349,15 +308,10 @@ public sealed class Es1HddCommBox {
 	}
 
 	/// <summary>
-	/// <c>HddGauge_PaintPilotFrame</c> (<c>0003e1cc</c>)(display, frame, gauge)
-	/// (docs/es1/simulation/hdd-comm-boxes.md#the-three-paints): while the display's screen rect is visible, the
-	/// video rect filled <see cref="IdleFill"/>; in the box's clip (<see cref="PushVideoClip"/>), with
-	/// <see cref="FullBank"/> the bank's frame <see cref="FirstHeadFrame"/> + the presentation generator's draw
-	/// (<c>Math_RandomNext</c> on <c>000b5c48</c>), sign-extended and taken modulo <see cref="HeadFrames"/> unsigned, at
-	/// its own offset pair, then the frame at its own pair; without it, the bank's <see cref="LowMemoryHeadFrame"/> at
-	/// pair <see cref="LowMemoryHeadPair"/>, then <see cref="LowMemoryFrameMap"/>[frame] at the frame's pair; and the
-	/// name written again. A frame or pair past the bank, the pairs or the map, which retail reads unchecked, blits
-	/// nothing, an engine guard.
+	/// <c>HddGauge_PaintPilotFrame</c> (<c>0003e1cc</c>) (docs/es1/simulation/hdd-comm-boxes.md#the-three-paints): a head
+	/// chosen at random on each paint with the mouth frame over it, or in low memory the small bank's head and mapped mouth,
+	/// then the name. A frame or pair past the bank, the pairs or the map, which retail reads unchecked, blits nothing, an
+	/// engine guard.
 	/// </summary>
 	/// <param name="frame">The pilot frame.</param>
 	public void PaintPilotFrame(short frame) {
@@ -381,13 +335,8 @@ public sealed class Es1HddCommBox {
 	}
 
 	/// <summary>
-	/// <c>HddGauge_PaintScream</c> (<c>0003e348</c>)(display, gauge), on a clock count
-	/// (docs/es1/simulation/hdd-comm-boxes.md#the-three-paints): while the display's screen rect is visible, at phase
-	/// 0 <see cref="PaintPilotFrame"/> of <see cref="ScreamFrame"/>, the phase 1 once that count is past
-	/// <see cref="Deadline"/>; at phase 1 <see cref="PaintStatic"/>, the phase back to 0 once past it; on a phase change
-	/// the deadline that count + the greater of <see cref="ScreamLeastCounts"/> and the presentation
-	/// generator's draw below <see cref="ScreamCountsBound"/> (<c>Math_RandomBelow</c> on <c>000b5c48</c>); and the phase
-	/// kept as the previous one.
+	/// <c>HddGauge_PaintScream</c> (<c>0003e348</c>) (docs/es1/simulation/hdd-comm-boxes.md#the-three-paints): flips between
+	/// the screaming face and static at random intervals.
 	/// </summary>
 	/// <param name="now">The clock count.</param>
 	public void PaintScream(uint now) {
@@ -425,6 +374,7 @@ public sealed class Es1HddCommBox {
 	}
 
 	/// <summary>The talking state's step (see <see cref="Service"/>).</summary>
+	/// <param name="now">The clock count.</param>
 	private void ServiceTalking(uint now) {
 		var cockpit = Display.Cockpit;
 		var channel = cockpit.PilotChannel;
@@ -480,12 +430,11 @@ public sealed class Es1HddCommBox {
 	}
 
 	/// <summary>
-	/// <c>HddGauge_ConditionIndex</c> (<c>0003ded8</c>)(display, machine): of
-	/// <see cref="Es1Mech.ReadDamageReadouts"/>, the mean <i>m</i> of readings 1 to 19, truncating, and
-	/// (<c>0x100</c> − <i>m</i>) × 100 ≫ 8: 90 or more 0 (<c>OK</c>), 74 or more 1, 51 or more 2, 1 or more 3, else 4
-	/// (<c>DESTROYED</c>), an entry of group 24.
+	/// <c>HddGauge_ConditionIndex</c> (<c>0003ded8</c>) (docs/es1/simulation/hdd-comm-boxes.md#the-three-paints): the
+	/// condition shown for a machine, from the mean of its damage readouts 1 to 19.
 	/// </summary>
 	/// <param name="machine">The machine.</param>
+	/// <returns>The entry of <see cref="ConditionGroup"/>, from 0, <c>OK</c>, to 4, <c>DESTROYED</c>.</returns>
 	public static int ConditionIndex(Es1Mech machine) {
 		var readings = machine.ReadDamageReadouts();
 		int sum = 0;
@@ -498,12 +447,11 @@ public sealed class Es1HddCommBox {
 	}
 
 	/// <summary>
-	/// <c>CommBox_PushVideoClip</c> (<c>0003e790</c>)(gauge): the canvas context pushed, and the clip context
-	/// <c>CommBox_ClipContext</c> (<c>000b15f8</c>) answered with its rect the video rect less the canvas context's
-	/// origin, its own origin (0, 0), clip mode 1 and the translation set, as <c>HddDisplay_Ctor</c> leaves it. Here the
-	/// context is made at each push and handed to what draws, so <c>CommBox_PopVideoClip</c> (<c>0003e828</c>),
-	/// <c>Cockpit_PopRenderContext</c>, has nothing to put back.
+	/// <c>CommBox_PushVideoClip</c> (<c>0003e790</c>): a canvas clipped to <see cref="VideoRect"/>, with its origin at the
+	/// rect's corner. Retail installs a shared clip context, which <c>CommBox_PopVideoClip</c> (<c>0003e828</c>) takes off;
+	/// here one is made at each call, so there is nothing to pop.
 	/// </summary>
+	/// <returns>The clipped canvas.</returns>
 	internal Es1PanelCanvas PushVideoClip() {
 		var canvas = Display.Cockpit.PushCanvasContext();
 		var origin = canvas.Origin;

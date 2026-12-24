@@ -35,6 +35,7 @@ public sealed partial class ShellHangar {
 	/// An empty bay settles nothing: the original writes the overall slot through the empty bay's null record.
 	/// </summary>
 	/// <param name="bay">The bay.</param>
+	/// <param name="costs">The repair cost catalog, or null.</param>
 	public (int Salvage, bool Scrapped) SettleAfterMission(int bay, ShellRepairCosts? costs) {
 		if (Bay(bay) is not { } machine) {
 			return (0, false);
@@ -60,6 +61,7 @@ public sealed partial class ShellHangar {
 	/// </summary>
 	/// <param name="machine">The machine to repair.</param>
 	/// <param name="budget">The budget to repair within.</param>
+	/// <param name="costs">The repair cost catalog.</param>
 	public static uint AutoRepair(ShellBayMachine machine, uint budget, ShellRepairCosts costs) {
 		int level = 0;
 		uint cost = (uint)costs.HercCost(machine, ShellRepairCosts.RepairTarget[level]);
@@ -136,6 +138,7 @@ public sealed partial class ShellHangar {
 	/// holds that pilot's squad position is taken off strength. Returns the salvage credited.
 	/// </summary>
 	/// <param name="bay">The bay.</param>
+	/// <param name="costs">The repair cost catalog, or null.</param>
 	public int Scrap(int bay, ShellRepairCosts? costs) {
 		if (bay < 0 || bay >= BayCount) {
 			return 0;

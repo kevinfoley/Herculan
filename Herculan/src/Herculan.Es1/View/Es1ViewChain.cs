@@ -34,6 +34,7 @@ public sealed class Es1ViewChain {
 	/// put in mode 2. <c>Main_StaticInit</c> leaves both views at 2 and the preference at 1. The chain becomes the
 	/// manager's <see cref="Es1ViewManager.Chain"/>.
 	/// </summary>
+	/// <param name="localPlayer">The player's machine.</param>
 	/// <param name="views">The view manager, <c>CockpitViewManagerInstance</c>; null with no cockpit loaded, when no key queues a view command.</param>
 	/// <param name="caption">The caption's font and strings; null draws no caption.</param>
 	public Es1ViewChain(Es1Mech localPlayer, Es1ViewManager? views, Es1ViewCaption? caption = null) {

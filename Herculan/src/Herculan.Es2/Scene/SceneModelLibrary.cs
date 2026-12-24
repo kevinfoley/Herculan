@@ -447,7 +447,7 @@ public sealed class SceneModelLibrary {
 	/// no bank, so the shape is ramp-coloured geometry, as a flyer with no bank is
 	/// (docs/retail/formats/rockets-dat.md#dtsrocketsdts).
 	///
-	/// <para>It is a list because the shape's <see cref="TSCellAnimPart"/>s hold geometry, not
+	/// <para>It is a list because the shape's <see cref="HercWorks.Core.Data.File.Dts.Part.TSCellAnimPart"/>s hold geometry, not
 	/// billboards: the flipbook is the exhaust flame, so the shape is built once per cell for the
 	/// flame to move. See <see cref="DtsMeshBuilder.CellFrameCount"/>.</para>
 	/// </summary>

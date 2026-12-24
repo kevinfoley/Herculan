@@ -5,8 +5,8 @@ using Herculan.Es1.Panels;
 namespace Herculan.Es1.Gunsight;
 
 /// <summary>
-/// The three bitmap banks the gunsight's slide bars and heading tape load the first time one is built, each from
-/// <c>dba\</c>, the folder the pointer <c>000980f8</c> names (docs/es1/simulation/cockpit-gunsight-hud.md#the-slide-bars,
+/// The three bitmap banks the gunsight's slide bars and heading tape draw from
+/// (docs/es1/simulation/cockpit-gunsight-hud.md#the-slide-bars,
 /// docs/es1/simulation/cockpit-gunsight-hud.md#the-heading-tape). A missing file leaves its bank null, and what would
 /// draw from it draws nothing.
 /// </summary>

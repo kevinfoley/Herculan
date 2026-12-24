@@ -48,7 +48,7 @@ public static class Es1FlyerAi {
 
 	/// <summary>
 	/// <c>Flyer_AiSelectBehaviour</c> (<c>ES1DBSIM 0001c46c</c>), the reassess: the state the group's order (<c>+4</c>)
-	/// names (<see cref="StateForOrder"/>), installed with <c>Behaviour_SetState</c>; answers 1. The expansion's
+	/// selects (<see cref="StateForOrder"/>), installed with <c>Behaviour_SetState</c>; answers 1. The expansion's
 	/// (<c>ES1XDBSIM 0001e718</c>) also sets <see cref="Es1Flyer.Disarmed"/> for <c>sleeping</c> and <c>scouting</c>.
 	/// </summary>
 	public static short SelectBehaviour(Es1Flyer flyer, Es1SimGlobals globals) {
@@ -282,9 +282,9 @@ public static class Es1FlyerAi {
 
 	/// <summary>
 	/// Whether a flight whose first member is destroyed is led by its first member still flying, which then flies the
-	/// route, sweeps and makes the attack run. Off, retail's: the first member leads dead or alive, so a wingman keeps
-	/// station on the wreck's spot, out of the world, and circles it at its turn radius until its target is out of action
-	/// (docs/es1/simulation/flyers.md#the-thinks). <b>This engine's own</b>, from
+	/// route, sweeps and makes the attack run. Off, retail's: the first member leads dead or alive, so a following
+	/// member keeps station on the wreck's spot, out of the world, and circles it at its turn radius until its target
+	/// is out of action (docs/es1/simulation/flyers.md#the-thinks). <b>This engine's own</b>, from
 	/// <see cref="Settings.Es1TweakSettingDefinitions.WingmanTakesLead"/>.
 	/// </summary>
 	public static bool LiveLeader =>

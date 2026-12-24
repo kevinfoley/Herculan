@@ -3,17 +3,14 @@ using Herculan.Es1.Sim;
 namespace Herculan.Es1.Messages;
 
 /// <summary>
-/// A queued message, one of the queue's ten <c>0x2c</c>-byte records (docs/es1/simulation/cockpit-messages.md#the-queue).
-/// The records are fixed and filled in place, so a reference to one is the pointer retail keeps to it.
+/// A queued message, one of the queue's ten records (docs/es1/simulation/cockpit-messages.md#the-queue). The records
+/// are fixed and filled in place, so a reference to one is the pointer retail keeps to it.
 /// </summary>
 public sealed class Es1QueuedMessage {
 	/// <summary><c>+0</c>, the message id, attribute byte 0 of its string.</summary>
 	public short Id { get; internal set; }
 
-	/// <summary>
-	/// <c>+2</c>, the subject, the machine the message is about, none for the computer's own lines. Retail copies the
-	/// poster's record's bytes <c>+2</c>–<c>+0x15</c> here; the posts hold only the subject in them.
-	/// </summary>
+	/// <summary><c>+2</c>, the subject, the machine the message is about; none for the computer's own lines.</summary>
 	public IEs1SimObject? Subject { get; internal set; }
 
 	/// <summary><c>+0x16</c>, attribute byte 1.</summary>
@@ -39,10 +36,8 @@ public sealed class Es1QueuedMessage {
 }
 
 /// <summary>
-/// A port's message queue, <c>MessagePort_QueueInit</c> (<c>ES1DBSIM 0002e4e0</c>)'s <c>0x1ec</c> bytes: ten records,
-/// the order <c>+0x1b8</c>, ten record indices front first, the in-use bytes <c>+0x1e0</c> and the <c>int16</c> count
-/// <c>+0x1ea</c>, with the queue functions (docs/es1/simulation/cockpit-messages.md#the-queue). Now is the clock
-/// <c>000981c4</c> (<see cref="Es1SimClock.Clock"/>).
+/// A port's message queue (<c>MessagePort_QueueInit</c>, <c>ES1DBSIM 0002e4e0</c>;
+/// docs/es1/simulation/cockpit-messages.md#the-queue): ten fixed records and an order of record indices, front first.
 /// </summary>
 public sealed class Es1MessageQueue {
 	/// <summary>The records the queue holds.</summary>
@@ -55,7 +50,7 @@ public sealed class Es1MessageQueue {
 	private readonly int[] _order = new int[Capacity];
 	private readonly bool[] _inUse = new bool[Capacity];
 
-	/// <summary><c>MessagePort_QueueInit</c>: the ten records built, the count and the in-use bytes 0.</summary>
+	/// <summary><c>MessagePort_QueueInit</c>: builds the ten records.</summary>
 	public Es1MessageQueue() {
 		for (int i = 0; i < Capacity; i++) {
 			_records[i] = new Es1QueuedMessage();
@@ -66,19 +61,15 @@ public sealed class Es1MessageQueue {
 	public short Count { get; private set; }
 
 	/// <summary>
-	/// <c>MessagePort_Enqueue</c> (<c>0002e59c</c>)(queue, slot, record): with ten queued,
-	/// <see cref="DropLast"/> first. The first record not in use is marked and filled: subject, the
-	/// slot's text, and from its attribute bytes the id (byte 0), byte 1, the priority (byte 2), bytes 3 and 4 times
-	/// <c>0x3c</c> and bytes 5 and 6 times <c>0x3c</c> plus now. Its index goes into the order
-	/// before the first queued message whose priority is strictly greater, the entries from there to the one before the
-	/// last moving up one, or at the end; and the count goes up by 1. With no record free nothing is queued.
+	/// <c>MessagePort_Enqueue</c> (<c>0002e59c</c>) (docs/es1/simulation/cockpit-messages.md#the-queue): fills a free
+	/// record from the post and puts it ahead of the first queued message of a strictly greater priority, or at the
+	/// end. With ten queued it runs <see cref="DropLast"/> first, and with no record free it queues nothing.
 	///
-	/// <para>The move up is retail's (the disassembly at <c>0002e6e3</c>–<c>0002e726</c>): it starts from the entry before
-	/// the last, so an insert before the end overwrites the last entry and leaves the entry at the new count as it was.
-	/// It is reached only by a post of a lower priority than one queued, and every retail <c>system.str</c> line's is 0.</para>
+	/// <para>Retail's bug, kept: an insert ahead of a queued message overwrites the last order entry and leaves a stale
+	/// one at the new end.</para>
 	///
 	/// <para>An attribute byte past the ones the string carries reads 0 here; retail reads on into the file's next
-	/// bytes. Every retail <c>system.str</c> line carries the seven read.</para>
+	/// bytes.</para>
 	/// </summary>
 	/// <param name="text">The message text, or null.</param>
 	/// <param name="attributes">The attribute bytes.</param>
@@ -123,16 +114,19 @@ public sealed class Es1MessageQueue {
 		byte Attribute(int index) => index < attributes.Length ? attributes[index] : (byte)0;
 	}
 
-	/// <summary><c>MessagePort_QueueFront</c> (<c>0002e768</c>): the record the order's first entry names, or none with none queued.</summary>
+	/// <summary><c>MessagePort_QueueFront</c> (<c>0002e768</c>): the front record, or none with none queued.</summary>
 	public Es1QueuedMessage? Front() => Count == 0 ? null : _records[_order[0]];
 
-	/// <summary><c>MessagePort_QueueAt</c> (<c>0002e790</c>): the record order entry an index names, or none past the count.</summary>
+	/// <summary>
+	/// <c>MessagePort_QueueAt</c> (<c>0002e790</c>): the record that the order entry at an index refers to, or none
+	/// past the count.
+	/// </summary>
 	/// <param name="index">The order entry's index.</param>
 	public Es1QueuedMessage? At(int index) => index < Count ? _records[_order[index]] : null;
 
 	/// <summary>
-	/// <c>MessagePort_RemoveAt</c> (<c>0002e7c8</c>)(queue, index): with any queued, the record order
-	/// entry the index names freed, the later entries moved down one and the count less 1.
+	/// <c>MessagePort_RemoveAt</c> (<c>0002e7c8</c>): with any queued, frees the record at an order entry and moves the
+	/// later entries down one.
 	/// </summary>
 	/// <param name="index">The order entry's index.</param>
 	public void RemoveAt(int index) {
@@ -149,10 +143,11 @@ public sealed class Es1MessageQueue {
 	}
 
 	/// <summary>
-	/// <c>MessagePort_QueueDropLast</c> (<c>0002e85c</c>): the record freed and the count less 1. The record is the one
-	/// the order entry indexed by the tenth entry names, <c>order[order[9]]</c>, as its disassembly reads
-	/// (<c>0002e865</c>–<c>0002e880</c>), not the tenth entry's own: the tenth's record stays in use and the one freed may
-	/// still be queued, so the post that follows can fill it. Reached only with ten messages queued.
+	/// <c>MessagePort_QueueDropLast</c> (<c>0002e85c</c>) (docs/es1/simulation/cockpit-messages.md#the-queue): frees a
+	/// record and takes 1 from the count. Reached only with ten messages queued.
+	///
+	/// <para>Retail's bug, kept: the record freed is the one of <c>order[order[9]]</c>, not of the tenth entry, so it
+	/// may still be queued and the post that follows can fill it.</para>
 	/// </summary>
 	public void DropLast() {
 		_inUse[_order[_order[Capacity - 1]]] = false;
@@ -173,8 +168,8 @@ public sealed class Es1MessageQueue {
 	}
 
 	/// <summary>
-	/// <c>MessagePort_QueueRemoveMatch</c> (<c>0002e908</c>)(queue, id, subject):
-	/// the first queued message with both removed, answering true; false when none has.
+	/// <c>MessagePort_QueueRemoveMatch</c> (<c>0002e908</c>): removes the first queued message with both the id and the
+	/// subject; false when none has them.
 	/// </summary>
 	/// <param name="id">The message id.</param>
 	/// <param name="subject">The message's subject, or null.</param>

@@ -43,10 +43,8 @@ public static class Es1MenuBuild {
 	private const short ScrapMenu = Es1ScrapAlert.Screen;
 
 	/// <summary>
-	/// The 17 kind-14 ids at <c>00081b08</c>, each of whose cases at <c>00081b4c</c> adds a hotspot with
-	/// <c>DUIWindow_AddHotspot</c>, the handler by the id: 1612–1614 <c>00017a19</c>, 1619–1622 <c>00017b4a</c>,
-	/// 1615–1618 <c>00017d9f</c>, 1231 <c>0001705e</c>, 1522 <c>000175d7</c>, 1502 <c>0002bbaf</c> (with <c>a</c> the rect
-	/// <c>000a02d4</c>), 2005 <c>0002845c</c>, 1803 <c>0002d5bf</c> and 1811 <c>0002dacf</c>. Any other id builds nothing.
+	/// The 17 kind-14 ids at <c>00081b08</c>, which add a hotspot
+	/// (docs/es1/shell/menus.md#opening-a-menu--menu_open-0003969e). Any other id builds nothing.
 	/// </summary>
 	private static readonly short[] HotspotIds = [
 		1612, 1613, 1614, 1619, 1620, 1621, 1622, 1615, 1616, 1617, 1618, 1231, 1522, 1502, 2005, 1803, 1811,
@@ -60,17 +58,10 @@ public static class Es1MenuBuild {
 		StepCostList = Es1SystemRepairMenu.StepCostList, AllocatedList = Es1SystemRepairMenu.AllocatedList;
 
 	/// <summary>
-	/// The ids of the 28 at <c>000812f4</c> whose cases give <see cref="LinesFromList"/> of a word list the builds share:
-	/// 1116 to 1120, the MISSION PARAMS
-	/// menu's values (<c>0003765c</c>, <c>0003766d</c>, <c>000376a0</c>, <c>0003767e</c>, <c>0003768f</c>, the lists at
-	/// <c>000811c4</c>, <c>000811cc</c>, <c>00081244</c>, <c>000811d4</c> and <c>000811dc</c>)
-	/// (docs/es1/shell/single-mission.md); 1331, the battle-set picker's list (<c>000376e4</c>, the list at
-	/// <c>000811e4</c>), the one line <c>0x13</c>, which names the retail battle set, and the expansion's
-	/// <see cref="Es1BattlesetAlert.ExpansionLines"/>, its selection <see cref="Es1ShellData.SelectedBattleSet"/>; and PREFERENCES' boxes
-	/// (docs/es1/shell/options.md#opening-it), 1314 and 1315 (<c>000376b1</c>) <see cref="Es1PrefsMenu.OffOnLines"/>,
-	/// 1316 (<c>000376c2</c>) <see cref="Es1PrefsMenu.DetailLines"/> and 1318 (<c>000376d3</c>)
-	/// <see cref="Es1PrefsMenu.SpeechLines"/>. 1101, the SINGLE MISSION menu's mission types (<c>000376f5</c>), takes the
-	/// build's <see cref="Es1ShellLines.KindLines"/>.
+	/// The ids of the 28 at <c>000812f4</c> (<c>Menu_ListLines</c>' table) whose lines are <see cref="LinesFromList"/> of a
+	/// word list both builds share (docs/es1/shell/menus.md#opening-a-menu--menu_open-0003969e): MISSION PARAMS' five,
+	/// PREFERENCES' four and the battle-set picker's. The expansion's picker takes
+	/// <see cref="Es1BattlesetAlert.ExpansionLines"/> instead.
 	/// </summary>
 	private static readonly Dictionary<short, short[]> WaTextLists = new() {
 		[Es1PrefsMenu.MusicList] = Es1PrefsMenu.OffOnLines,
@@ -189,8 +180,8 @@ public static class Es1MenuBuild {
 					break;
 				case Kind18:
 					if (record.Style == 1) {
-						// PLACEHOLDER: 0004c83a(rect) stores the rect in the scripts' clip table 000a0a9c; the shell's script
-						// interpreter is not ported.
+						// PLACEHOLDER: 0004c83a(rect) stores the rect in the scripts' clip table 000a0a9c
+						// (docs/es1/formats/dlg-menu-dialogs.md#the-kinds); the store is unported.
 					}
 
 					break;
@@ -213,15 +204,13 @@ public static class Es1MenuBuild {
 	private const short ChassisNames = 0x1b;
 
 	/// <summary>
-	/// The text of TECH RELEASE's labels (docs/es1/shell/menus.md#opening-a-menu--menu_open-0003969e), from the equipment
-	/// state's item last made available on the roster's record its word <c>+7</c> names: 5556 (<c>0003a5c8</c>) the menu's
-	/// line (the kind <c>+0xa8</c>) + 2, 5557 (<c>0003a60e</c>) the menu's line (the kind) + 4, and 5558
-	/// (<c>0003a654</c>) the line (the index <c>+0xaa</c>) + <see cref="ChassisNames"/> of <c>eng\watext.bin</c> for kind
-	/// 0 and + <see cref="Es1ShellLines.WeaponNames"/> otherwise. Each sum is a 16-bit add.
-	/// <para>The expansion's 5558 (<c>ES1XGO 00037438</c>) reads a chassis index of
-	/// <see cref="Es1EquipmentState.ApocalypseChassis"/> as <see cref="Es1EquipmentState.ApocalypseEntry"/>, so the
-	/// APOCALYPSE's name is line <c>0x23</c>.</para>
+	/// The text of TECH RELEASE's labels, 5556 to 5558, from the item last made available on the current career record
+	/// (docs/es1/shell/menus.md#opening-a-menu--menu_open-0003969e; the expansion's 5558,
+	/// docs/es1/shell/menus.md#the-expansions-build). Each line number is a 16-bit sum.
 	/// </summary>
+	/// <param name="context">The menu context.</param>
+	/// <param name="table">The menu's text table.</param>
+	/// <param name="id">The label's id.</param>
 	private static string? TechReleaseText(Es1MenuContext context, string[] table, short id) {
 		var equipment = context.Mission.Roster.CurrentRecord.Equipment;
 		return id switch {
@@ -233,6 +222,8 @@ public static class Es1MenuBuild {
 	}
 
 	/// <summary>The item's index as 5558 adds it: the expansion's reads chassis 16 as entry 8.</summary>
+	/// <param name="context">The menu context.</param>
+	/// <param name="equipment">The current career record's equipment.</param>
 	private static short ReleaseIndex(Es1MenuContext context, Es1EquipmentState equipment) =>
 		context.Data.Build.IsExpansion && equipment.LastKind == 0 && equipment.LastIndex == Es1EquipmentState.ApocalypseChassis
 			? Es1EquipmentState.ApocalypseEntry
@@ -242,6 +233,10 @@ public static class Es1MenuBuild {
 	/// Kind 0: style 0 a menu window (<c>MTWindow_Ctor</c>) with the text as its title, style 1 a plain one
 	/// (<c>DUIWindow_Ctor</c>), any other style none; the rect copied to the menu's region whatever the style.
 	/// </summary>
+	/// <param name="menu">The menu built.</param>
+	/// <param name="record">The window's <c>.DLG</c> record.</param>
+	/// <param name="text">The window's title.</param>
+	/// <param name="rect">The window's rectangle.</param>
 	private static void BuildWindow(Es1Menu menu, Es1MenuControl record, string? text, Es1Rect rect) {
 		if (record.Style == 0) {
 			menu.Window = new Es1MTWindow(menu.Context, record.Id, text, rect);
@@ -253,12 +248,17 @@ public static class Es1MenuBuild {
 	}
 
 	/// <summary>
-	/// Kind 3: style 1 an icon button (<see cref="Es1MTBmpButton"/>) with the record's line when its key is 0 and no text
-	/// otherwise; any other style a text button (<see cref="Es1MTButton"/>) with the record's line, except menu 1300's
-	/// button 100, whose line <c>Shell_ReturnScreen</c> picks among the four values at <c>000819e0</c>: 1000 the record's
-	/// own, 1100 the next, 1710 and 1200 the one after, and any other value none, the text left as the previous record's.
-	/// Returns the text pointer as the record leaves it.
+	/// Kind 3: an icon button (<see cref="Es1MTBmpButton"/>) for style 1 and a text button (<see cref="Es1MTButton"/>)
+	/// otherwise, menu 1300's RETURN taking its line by <c>Shell_ReturnScreen</c>
+	/// (docs/es1/shell/menus.md#opening-a-menu--menu_open-0003969e). Returns the text pointer as the record leaves it.
 	/// </summary>
+	/// <param name="menu">The menu whose window the button is added to.</param>
+	/// <param name="number">The menu's number.</param>
+	/// <param name="record">The button's <c>.DLG</c> record.</param>
+	/// <param name="table">The menu's text table.</param>
+	/// <param name="index">The record's text line.</param>
+	/// <param name="text">The text pointer the previous record left.</param>
+	/// <param name="rect">The button's rectangle.</param>
 	private static string? BuildButton(Es1Menu menu, short number, Es1MenuControl record, string[] table, short index, string? text, Es1Rect rect) {
 		var data = menu.Context.Data;
 		if (record.Style == 1) {
@@ -286,30 +286,11 @@ public static class Es1MenuBuild {
 	private const int CenteredReadout = 2;
 
 	/// <summary>
-	/// Kind 15: the lines (<see cref="ListLines"/>), then a list box, <c>MTStrListBox_Ctor</c>(0, <c>0x100</c>, 0,
-	/// alignment, selection, style, id, lines, rect), added to the window: the alignment 0 and the selection 0, or for
-	/// the 23 ids at <c>00081a00</c> what their case sets: PREFERENCES' boxes their setting, 1314 (<c>0003a973</c>)
-	/// <see cref="Es1ShellData.MusicOption"/>, 1315 (<c>0003a986</c>) <see cref="Es1ShellData.SoundOption"/>, 1316
-	/// (<c>0003a999</c>) <see cref="Es1ShellData.DetailOption"/> with the alignment 2, and 1318 (<c>0003a9b5</c>)
-	/// <see cref="Es1ShellData.RadioOption"/>; MISSION PARAMS' lists 1116 to 1120 their word of
-	/// <see cref="Es1ShellData.MissionParams"/>, but for the expansion's 1118 outside <c>Shell_Mode</c> 0,
-	/// REGISTRATION's difficulty list there, whose case sets the roster's <see cref="Es1CareerRoster.Byte0"/> to 1 and
-	/// selects its line (<c>ES1XGO 00037755</c>); the expansion's TRANSFER CAREER list 1341 battle set 0's selected
-	/// career (<see cref="Es1ShellData.SelectedEntryOf"/>, <c>ES1XGO 000378a1</c>); the career list 1202
-	/// <see cref="Es1ShellData.SelectedEntry"/> (<c>0003ab5f</c>); the backup list 1223 <c>Career_BackupLine</c>
-	/// (<see cref="Es1CareerRoster.BackupLine"/>, <c>0003abf0</c>); HERC's readout 1903 (<c>0003aa57</c>) the chassis
-	/// of <c>Hangar_SelectedSlot</c>'s HERC, −1 for none, in the expansion (<c>ES1XGO 000377be</c>) its
-	/// <c>cfg\herc_res.dat</c> index (<see cref="Es1ShellData.ChassisTableIndex"/>), and PILOT's 1904 (<c>0003aac4</c>)
-	/// <see cref="Es1ArmingMenu.PilotLine"/>(<c>CareerRecord_Current</c>, its current pilot <c>+0x12</c>), each with
-	/// the alignment 2 unless the menu's number is 1800 or 1820; REPAIR's CONDITION 1905 (<c>0003ab09</c>)
-	/// <see cref="Es1RepairCosts.LevelForCondition"/> of the selected HERC's overall condition, of 0 for none, and the
-	/// number lists 1907, 1923, 1906 and 1927 (<c>0003ab50</c>, where 1905's case goes on) the selection 0, each with
-	/// the alignment 2; SYSTEM REPAIR's STATUS 1922 (<c>0003ab71</c>) <see cref="Es1RepairCosts.LevelForCondition"/> of
-	/// internal 0's condition (<see cref="Es1HercDiagrams.GetStatus"/>), of 0 for no HERC, with the alignment 2; and
-	/// the weapon list 1808 (<c>0003abdd</c>) its counts written (<see cref="Es1ArmingGlobals.FormatCounts"/>). The
-	/// other three of the 23, 1325 to 1327, are in none of the 39 <c>.DLG</c> files of <c>SHELL0.VOL</c>
-	/// (docs/es1/shell/options.md#opening-it), so their cases are not ported and such a list takes the selection 0
-	/// here.
+	/// Kind 15: the lines (<see cref="ListLines"/>), then a list box (<see cref="Es1MTStrListBox"/>) with the selection
+	/// and alignment its id's case sets, both 0 for an id outside the 23 at <c>00081a00</c>
+	/// (docs/es1/shell/menus.md#opening-a-menu--menu_open-0003969e; the expansion's cases,
+	/// docs/es1/shell/menus.md#the-expansions-build). Three of the 23, 1325 to 1327, are in no retail <c>.DLG</c>
+	/// (docs/es1/shell/options.md#opening-it), so their cases are unported and such a list takes the selection 0 here.
 	/// </summary>
 	/// <param name="menu">The menu whose window the list is added to.</param>
 	/// <param name="number">The menu's number.</param>
@@ -378,20 +359,19 @@ public static class Es1MenuBuild {
 		LastHercTile = Es1CrewAssignMenu.LastTile;
 
 	/// <summary>
-	/// Kind 16 (<c>0003ac49</c>): the bank <c>00037827</c>(id) (<see cref="Es1MenuBanks.ForControl"/>), then a picture tile,
-	/// <c>0001eaef</c>(0, <c>0x100</c>, 0, word, id, bank, rect) (<see cref="Es1MTGfxListBox"/>), added to the window. The
-	/// word is −1, or for the ten ids at <c>00081ab8</c> (targets at <c>00081ae0</c>, in bytes Ghidra left undefined) set by
-	/// their own code: 1611 (<c>0003ac98</c>) 0; 1615 to 1618 (<c>0003aca6</c>) the chassis, word <c>+0</c>, of the
-	/// HERC in the slot <c>+8</c> of pilot entry id − 1615 of the roster's record its word <c>+7</c> names, read from the
-	/// roster in either mode, −1 for a slot of −1 or one holding no HERC, in the expansion (<c>ES1XGO 0003799f</c>) its
-	/// <c>cfg\herc_res.dat</c> index (<see cref="Es1ShellData.ChassisTableIndex"/>); and PREFERENCES' 1914 to 1916 (<c>0003ad45</c>,
-	/// <c>0003ad65</c>, <c>0003ad87</c>) <see cref="Es1RepairPrefsAlert.TileWord"/> of <c>Career_AutoRepairMode</c>.
+	/// Kind 16 (<c>0003ac49</c>): the bank for the id (<see cref="Es1MenuBanks.ForControl"/>), then a picture tile
+	/// (<see cref="Es1MTGfxListBox"/>) whose word is −1 unless the id is one of the ten at <c>00081ab8</c>
+	/// (docs/es1/shell/menus.md#opening-a-menu--menu_open-0003969e). The HERC tiles read the pilot's slot from the roster
+	/// in either <c>Shell_Mode</c>.
 	/// </summary>
+	/// <param name="menu">The menu whose window the tile is added to.</param>
+	/// <param name="record">The tile's <c>.DLG</c> record.</param>
+	/// <param name="rect">The tile's rectangle.</param>
 	private static void BuildPictureTile(Es1Menu menu, Es1MenuControl record, Es1Rect rect) {
 		var context = menu.Context;
 		if (!Es1MenuBanks.HasBankFor(record.Id)) {
 			// The other two of the ten, 1316 (0003ac86, the word Shell_DetailOption) and 1321 (0003ac78, the word 0), take
-			// banks from cases of 00037827 that are not ported (Es1MenuBanks.ForControl), since no retail .DLG has a kind-16
+			// banks from cases of 00037827 that are unported (Es1MenuBanks.ForControl), since no retail .DLG has a kind-16
 			// record of either; any id outside the eleven at 0008144c gets no bank. No tile is built for them here.
 			return;
 		}
@@ -411,28 +391,10 @@ public static class Es1MenuBuild {
 	}
 
 	/// <summary>
-	/// <c>Menu_ListLines</c> (<c>0003750d</c>): for 1002, the main menu's list,
-	/// <c>CareerLog_CurrentNameArray</c> (<c>000182f8</c>) of the careers log (docs/es1/shell/main-menu.md#the-list); for
-	/// 1202, the career menu's list, <c>CareerLog_NameLines</c> (<see cref="Es1ShellData.CareerNameLines"/>); for 1223,
-	/// the backup list, <c>Roster_BackupListLines</c> (<see cref="Es1CareerRoster.BackupListLines"/>); for the
-	/// single-mission lists and the battle-set list, <see cref="LinesFromList"/> of their word list (<see cref="WaTextLists"/>);
-	/// for ARMING's, 1903 (<c>00037760</c>) the chassis' names (<see cref="Es1ShellLines.ChassisLines"/>), 1904
-	/// (<c>00037728</c>) PLAYER, the squadmates' names and UNASSIGNED (<see cref="Es1ShellLines.PilotLines"/>), the
-	/// first line replaced in <c>Shell_Mode</c> 1 by the career's name, that of the careers-log entry the roster's dword
-	/// <c>+1</c> points at, 1808 (<c>00037782</c>) <see cref="Es1ArmingGlobals.BuildWeaponList"/>(−1, −1) and 1809
-	/// (<c>0003779a</c>) the missile types (<see cref="Es1ShellLines.MissileTypeLines"/>); for REPAIR's, 1905 and
-	/// SYSTEM REPAIR's 1922 (<c>00037771</c>) the five levels (<see cref="Es1ShellLines.LevelLines"/>), 1907
-	/// (<c>0003753d</c>) <see cref="NumberLine"/>(<c>Career_Salvage</c>, <c>0xb9</c>) and 1906 (<c>00037554</c>)
-	/// <see cref="NumberLine"/>(<see cref="Es1RepairCosts.HercCost"/>(100, the selected HERC), 0 for none, <c>0xba</c>);
-	/// for SYSTEM REPAIR's, 1921 and 1924 to 1926 (<c>0003752e</c>) <see cref="Es1SystemRepairMenu.SelectedComponentLines"/>(the
-	/// id), 1927 (<c>0003759a</c>) <see cref="NumberLine"/>(<see cref="Es1RepairCosts.UnitValueCost"/>(up, internal 0's
-	/// condition, 0 for no HERC, 0, <c>0x784</c>, the chassis, −1 for none, in the expansion (<c>ES1XGO 000346fe</c>) its
-	/// <c>cfg\herc_res.dat</c> index, <see cref="Es1ShellData.ChassisTableIndex"/>), <c>0xba</c>) and 1923 (<c>00037649</c>)
-	/// <see cref="NumberLine"/>(0, <c>0xbb</c>); for any id outside the 28 at <c>000812f4</c>, <see cref="LinesFromList"/> of the list at <c>000811a4</c>, which
-	/// numbers none. The line numbers are the base game's; the build's are <see cref="Es1ShellData.Lines"/>'.
-	/// <para>The expansion's twin (<c>ES1XGO 00034674</c>, 29 ids at <c>00078dec</c>) reads the same lists at the expansion's
-	/// numbers; its 29th id, 1341, TRANSFER CAREER's list, takes the names of battle set 0's careers log
-	/// (<see cref="Es1ShellData.CareerNameLines(int)"/>).</para>
+	/// <c>Menu_ListLines</c> (<c>0003750d</c>), the lines of a kind-15 list box
+	/// (docs/es1/shell/menus.md#opening-a-menu--menu_open-0003969e), and the expansion's twin
+	/// (<c>ES1XGO 00034674</c>, docs/es1/shell/menus.md#the-expansions-menus). The word lists written here by number are
+	/// the base game's; the build's own are <see cref="Es1ShellData.Lines"/>'.
 	/// </summary>
 	/// <param name="context">The menu context.</param>
 	/// <param name="id">The list control's id.</param>
@@ -584,14 +546,12 @@ public static class Es1MenuBuild {
 	private const short MapArea = 1502;
 
 	/// <summary>
-	/// <c>WarMapMenu_MapAreaNoOp</c> (<c>0002bbaf</c>), 1502's handler (docs/es1/shell/war-map.md#where-the-object-file-starts-and-ends):
-	/// it draws nothing. The other handlers of <see cref="HotspotIds"/> are 1522's, the debriefing's results panel
-	/// (<see cref="Es1DebriefingMenu.ResultsHandler"/>), 1231's, the career's stats
-	/// (<see cref="Es1CareerStatsAlert.StatsHandler"/>), CREW's three (<see cref="Es1CrewAssignMenu.PortraitHandler"/>,
-	/// <see cref="Es1CrewAssignMenu.LinesHandler"/>, <see cref="Es1CrewAssignMenu.BayNumberHandler"/>), ARMING's two
-	/// (<see cref="Es1ArmingMenu.WeaponInfoHandler"/>, <see cref="Es1ArmingMenu.MissileInfoHandler"/>) and BUILD's
-	/// (<see cref="Es1FabricationMenu.PanelHandler"/>).
+	/// <c>WarMapMenu_MapAreaNoOp</c> (<c>0002bbaf</c>), 1502's handler, which draws nothing
+	/// (docs/es1/shell/war-map.md#where-the-object-file-starts-and-ends).
 	/// </summary>
+	/// <param name="context">The render context.</param>
+	/// <param name="rect">The hotspot's rectangle.</param>
+	/// <param name="id">The hotspot's id.</param>
 	private static void MapAreaNoOp(Es1ShellRenderContext context, Es1Rect rect, short id) {
 	}
 }

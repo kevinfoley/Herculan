@@ -24,19 +24,16 @@ public static class Es1MechCommands {
 	/// <summary>The two codes of <c>Shield_BalanceAdjust</c> (<see cref="Es1Shields.BalanceAdjust"/>) on <c>PlayerMech</c>: <see cref="ShieldCodeB"/> toward the front, <see cref="ShieldCodeA"/> toward the rear.</summary>
 	public const ushort ShieldCodeA = 0x1a, ShieldCodeB = 0x1b;
 
-	/// <summary>
-	/// The <c>int16</c> move steps at <c>00091990</c>, one per code from <see cref="FirstStepCode"/>, read as
-	/// <c>00090d8c</c> plus twice the code.
-	/// </summary>
+	/// <summary>The developer keys' move steps, one per code from <see cref="FirstStepCode"/>.</summary>
 	public static IReadOnlyList<short> MoveSteps { get; } = [500, 1000, 1500, 2000, 3000, 4500, 6000, 7500, 9000];
 
-	/// <summary>The turn steps at <c>000919a4</c>, read as <c>00090da0</c> plus twice the code; the same values.</summary>
+	/// <summary>The turn steps, likewise; the same values.</summary>
 	public static IReadOnlyList<short> TurnSteps { get; } = [500, 1000, 1500, 2000, 3000, 4500, 6000, 7500, 9000];
 
 	/// <summary>
-	/// <c>Mech_HandleCommand</c>: 1 when <c>WeaponMounts_HandleCommand</c> takes the code or it is one of the 19 at
-	/// <c>000919d0</c>, after its case; 0 for any other. The all-stop acts on the player's machine, the moves and turns
-	/// on the machine; the outnumbered damage writes through the globals.
+	/// <c>Mech_HandleCommand</c>: 1 when the mounts take the code or it is one of the HERC's own, 0 for any other. The
+	/// all-stop, the shield codes and the outnumbered damage act on the player's machine, the moves and turns on
+	/// <paramref name="machine"/>.
 	/// </summary>
 	/// <param name="machine">The machine.</param>
 	/// <param name="playerMech">The player's machine (<c>PlayerMech</c>, <c>000bc42a</c>).</param>
@@ -109,8 +106,8 @@ public static class Es1MechCommands {
 
 /// <summary>
 /// The developer keys' steps, <c>DevKeys_MoveStep</c> (<c>ES1DBSIM 000af6f6</c>) and <c>DevKeys_TurnStep</c>
-/// (<c>000af6f8</c>), which <c>Mech_ResetMissionGlobals</c> (<c>00010e10</c>), subsystem phase 2, loads from the words
-/// <c>00091996</c> and <c>000919aa</c>, the fourth of each table (docs/es1/simulation/mech.md#the-subsystem).
+/// (<c>000af6f8</c>), which <c>Mech_ResetMissionGlobals</c> (<c>00010e10</c>) sets each mission
+/// (docs/es1/simulation/mech.md#the-subsystem).
 /// </summary>
 public sealed class Es1DevKeySteps {
 	/// <summary><c>Mech_ResetMissionGlobals</c>'s values: 2000 each.</summary>

@@ -42,9 +42,8 @@ internal static class Es1LiftStart {
 
 	/// <summary>
 	/// <b>This engine's own:</b> the host time a pass's drawing stands for, a tick's PC timer interrupts at the "Frame rate" setting's rate, after
-	/// which the frame's end waits for the next retrace. Without it each pass's wait would end inside the retrace the last
-	/// one ended on, and every pass would run in one host frame. Plan decision 24
-	/// (docs/herculan/plan-es1-first-mission.md#decisions); listed in <c>KNOWN_ISSUES_ES1.md</c>.
+	/// which the frame's end waits for the next retrace. Without it each pass's wait would end inside the retrace the
+	/// last one ended on, and every pass would run in one host frame. Listed in <c>KNOWN_ISSUES_ES1.md</c>.
 	/// </summary>
 	public static TimeSpan PassDrawTime => TimeSpan.FromSeconds(Es1SimClock.SettingInterruptsPerTick / (double)Es1SimClock.InterruptsPerSecond);
 
@@ -109,12 +108,12 @@ internal static class Es1LiftStart {
 	/// <c>LiftStart_Rise</c> (docs/es1/simulation/lift-start.md#the-ride--liftstart_rise-00057ffc) on
 	/// the loop's frames, the jolt at its top included. Each pass's drawing stands <see cref="PassDrawTime"/>
 	/// before its frame's end. A jolt pass stands at the waits its page moves owe, which <c>Sim_RenderFrame</c> pays
-	/// before it draws, or, with none, until the next host frame (plan decision 11).
-	/// <para><b>This engine's own</b> (plan decision 30): the canvas's side panels draw each pass's cut, art and fills too
+	/// before it draws, or, with none, until the next host frame.
+	/// <para><b>This engine's own</b>: the canvas's side panels draw each pass's cut, art and fills too
 	/// (<see cref="Es1ViewManager.CanvasOverlay"/>). The canvas is held through each pass's drawing time
 	/// (<see cref="Es1ViewManager.CanvasHeld"/>), while the screen still shows the previous pass, and drawn just before
-	/// <c>Sim_EndFrame</c> shows the new one (<see cref="Es1FrameLoop.DrawCanvas"/>); it holds the ride's last frame through
-	/// the jolt.</para>
+	/// <c>Sim_EndFrame</c> shows the new one (<see cref="Es1FrameLoop.DrawCanvas"/>); it holds the ride's last frame
+	/// through the jolt.</para>
 	/// <para><b>This engine's own:</b> under <see cref="Es1A11ySettingDefinitions.DisableLiftJolt"/>, read as the jolt
 	/// starts, its steps are drawn from the generator but not taken, so the screen holds still while the frames, the sound
 	/// and the waits run as retail's.</para>
@@ -241,10 +240,10 @@ internal static class Es1LiftStart {
 	}
 
 	/// <summary>
-	/// <b>This engine's own</b> (plan decision 30): the ride's pass as the canvas's side panels draw it, each panel's
-	/// window cut at the row its own projection gives and the art and fills drawn over it, as the ride draws them in the
-	/// window it runs in. The views share one image plane, so the row lines up across the panels, and the art, one
-	/// screen wide, repeats in each.
+	/// <b>This engine's own</b>: the ride's pass as the canvas's side panels draw it, each panel's window cut at the
+	/// row its own projection gives and the art and fills drawn over it, as the ride draws them in the window it runs
+	/// in. The views share one image plane, so the row lines up across the panels, and the art, one screen wide,
+	/// repeats in each.
 	/// </summary>
 	private sealed class SidePanelRide(DynamixBitmap? art, Es1Camera camera) : IEs1CanvasOverlay {
 		public Es1ViewWindow Cut(Es1ViewWindow window) => Es1LiftStart.Cut(window, RowIn(window));

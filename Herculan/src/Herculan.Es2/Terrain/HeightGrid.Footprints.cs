@@ -190,6 +190,9 @@ public sealed partial class HeightGrid {
 	/// <c>Terrain_WriteFootprintHeight</c> (<c>0047101c</c>) — writes the footprint's average
 	/// height back over the same region.
 	/// </summary>
+	/// <param name="cellX">The footprint region's cell column.</param>
+	/// <param name="cellY">The footprint region's cell row.</param>
+	/// <param name="height">The average height written back.</param>
 	/// <param name="force">Gains the region one sample to the east and north, and so turns it into a flat <i>quad</i> rather than a flat set of corner samples.</param>
 	private void WriteFootprintHeight(int cellX, int cellY, byte height, bool force) {
 		if (cellX < 0 || cellX >= 1 << WidthShift || cellY < 0 || cellY >= 1 << HeightShift) {

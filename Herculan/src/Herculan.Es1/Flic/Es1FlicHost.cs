@@ -55,9 +55,9 @@ public static class Es1FlicHost {
 			string.IsNullOrEmpty(altDrive) ? null : relative => ReadFile(CaseInsensitivePath.Combine(altDrive, relative)), silent);
 
 	/// <summary>
-	/// Plays a flic from a disc, the CD the Settings window names
-	/// (<see cref="Install.Es1Disc"/>), as <see cref="Run(string, IReadOnlyList{string}, HostWindow, string, string?, bool)"/>
-	/// plays one on <c>ALT_DRIVE</c>, a sound's path on a drive taken on the disc.
+	/// Plays a flic from a disc, the CD set in the Settings window (<see cref="Install.Es1Disc"/>), as
+	/// <see cref="Run(string, IReadOnlyList{string}, HostWindow, string, string?, bool)"/> plays one on
+	/// <c>ALT_DRIVE</c>, a sound's path on a drive taken on the disc.
 	/// </summary>
 	/// <param name="disc">The disc.</param>
 	/// <param name="relativePath">The flic's path on the disc.</param>
@@ -177,11 +177,11 @@ public static class Es1FlicHost {
 	}
 
 	/// <summary>
-	/// The file a sound's DOS path names. A path on a drive, as <c>RESOURCE.CFG</c>'s <c>pathFlic</c> names the CD's, is
-	/// taken on the CD by the CD reader, which stands for the CD as <c>ES.BAT</c>'s <c>ALT_DRIVE=D:</c> does,
-	/// and failing that in the install folder, the CD's copy; a path with no drive is taken in the install folder, DOS's
-	/// current folder here. This mapping is the user's choice: retail opens the path as DOS resolves it. Null when no
-	/// candidate opens.
+	/// The file a sound's DOS path refers to. A path on a drive, as <c>RESOURCE.CFG</c>'s <c>pathFlic</c> gives for the
+	/// CD's, is taken on the CD by the CD reader, which stands for the CD as <c>ES.BAT</c>'s <c>ALT_DRIVE=D:</c> does,
+	/// and failing that in the install folder, the CD's copy; a path with no drive is taken in the install folder,
+	/// DOS's current folder here. This mapping is the user's choice: retail opens the path as DOS resolves it. Null
+	/// when no candidate opens.
 	/// </summary>
 	/// <param name="dosPath">The sound's DOS path.</param>
 	/// <param name="installRoot">The install folder.</param>

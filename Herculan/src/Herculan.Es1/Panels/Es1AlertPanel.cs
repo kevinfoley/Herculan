@@ -8,19 +8,15 @@ using Herculan.Es1.View;
 namespace Herculan.Es1.Panels;
 
 /// <summary>
-/// The in-mission panels' base, <c>AlertPanel_CtorBase</c> (<c>ES1DBSIM 00045988</c>) and <c>AlertVtable</c>
-/// (<c>00094e26</c>) (docs/es1/simulation/alert-panels.md#the-panel-object--alertpanel_ctorbase-00045988): a rect on the
-/// screen, a render context on it (<see cref="Canvas"/>), a widget root of its own, up to ten widgets, a close byte the
-/// member's loop runs until, and what <see cref="Enter"/> takes from the simulator and <see cref="Leave"/> puts back.
-/// The table's slots are the virtual members: the paint <c>+4</c> (<see cref="Paint"/>), the title <c>+8</c>
-/// (<see cref="SetTitleText"/>), the run <c>+0xc</c> (<see cref="Run"/>), a child's click <c>+0x10</c>
-/// (<see cref="OnChildClick"/>), the keys <c>+0x14</c> (<see cref="HandleEvent"/>) and a button's caption <c>+0x18</c>
-/// (<see cref="GetButtonCaption"/>).
+/// The in-mission panels' base, <c>AlertPanel_CtorBase</c> (<c>ES1DBSIM 00045988</c>)
+/// (docs/es1/simulation/alert-panels.md#the-panel-object--alertpanel_ctorbase-00045988): a rect on the screen, a render
+/// context on it (<see cref="Canvas"/>), a widget root of its own, up to ten widgets, a close byte the member's loop
+/// runs until, and what <see cref="Enter"/> takes from the simulator and <see cref="Leave"/> puts back. The virtual
+/// members are retail's table slots.
 ///
-/// <para>A member's loop runs inside the tick, which the port suspends at each pass (<see cref="RunModal"/>, plan
-/// decision 11). Retail's fields that hold a render context, the panel's <c>+0x44</c> and the one <see cref="Enter"/>
-/// found at <c>+0x27d</c>, are not kept: the panel's draws take <see cref="Canvas"/>, and nothing else draws while a
-/// panel is up.</para>
+/// <para>A member's loop runs inside the tick, which the port suspends at each pass (<see cref="RunModal"/>). Retail's
+/// two fields that hold a render context are not kept: the panel's draws take <see cref="Canvas"/>, and nothing else
+/// draws while a panel is up.</para>
 /// </summary>
 public abstract class Es1AlertPanel {
 	/// <summary>The widget list's ten pointers, <c>+0x28d</c>.</summary>
@@ -47,10 +43,8 @@ public abstract class Es1AlertPanel {
 	private readonly List<Es1Widget> _widgets = new(MaxWidgets);
 
 	/// <summary>
-	/// <c>AlertPanel_CtorBase</c>(panel, rect, keepsScreen): the rect, the region's
-	/// rect (0, 0, <i>x1</i> − <i>x0</i>, <i>y1</i> − <i>y0</i>), a buffer for the screen under the panel with
-	/// keepsScreen, the root the mouse works on now kept, a root of the panel's own on its rect, the
-	/// display's draw page kept, no cancel widget and the cursor to be put back on leaving.
+	/// <c>AlertPanel_CtorBase</c>: keeps the root and draw page in use, and makes the panel's own canvas and root. It
+	/// has no cancel widget and puts the cursor back on leaving.
 	/// </summary>
 	/// <param name="globals">The alert globals.</param>
 	/// <param name="rect">The panel's rectangle.</param>
@@ -134,25 +128,23 @@ public abstract class Es1AlertPanel {
 	/// <summary><c>+0x313</c>: 1 from the base, to put the cursor back on leaving.</summary>
 	public bool RestoreCursorOnLeave { get; protected set; } = true;
 
-	/// <summary>
-	/// <c>AlertPanel_SetRect</c> (<c>0004675c</c>): the rect (<i>x</i>, <i>y</i>, <i>x</i> + <i>width</i>, <i>y</i> +
-	/// <i>height</i>), which retail returns in <c>AlertPanel_RectScratch</c> (<c>000b1724</c>).
-	/// </summary>
+	/// <summary><c>AlertPanel_SetRect</c> (<c>0004675c</c>): the rect at (x, y) of the given size.</summary>
 	/// <param name="height">The rect's height.</param>
 	/// <param name="width">The rect's width.</param>
 	/// <param name="y">The rect's top.</param>
 	/// <param name="x">The rect's left.</param>
+	/// <returns>The rect.</returns>
 	public static Es1Rect SetRect(int height, int width, int y, int x) => new(x, y, x + width, y + height);
 
 	/// <summary>
-	/// <c>AlertPanel_CenterRect</c> (<c>0004679c</c>; <c>ES1XDBSIM 0004ae00</c>):
-	/// <see cref="SetRect"/> at the screen rect's <i>x1</i> and <i>y1</i> less the size, halved: <see cref="ScreenRect"/>'s,
-	/// or on an expansion install <see cref="ExpansionScreenRect"/>'s, which puts a panel of an even width a column further
-	/// right and one of an even height a row lower.
+	/// <c>AlertPanel_CenterRect</c> (<c>0004679c</c>; <c>ES1XDBSIM 0004ae00</c>): a rect of the size centered on the
+	/// screen rect. The expansion's screen rect (<see cref="ExpansionScreenRect"/>) puts a panel of an even width a
+	/// column further right and one of an even height a row lower.
 	/// </summary>
 	/// <param name="build">The simulator's build.</param>
 	/// <param name="height">The rect's height.</param>
 	/// <param name="width">The rect's width.</param>
+	/// <returns>The rect.</returns>
 	public static Es1Rect CenterRect(Install.Es1Build build, int height, int width) {
 		var screen = build.IsExpansion ? ExpansionScreenRect : ScreenRect;
 		return SetRect(height, width, (screen.Y1 - height) >> 1, (screen.X1 - width) >> 1);
@@ -163,20 +155,23 @@ public abstract class Es1AlertPanel {
 
 	/// <summary>Slot <c>+0xc</c>, the run: the member's loop, its answer in the answer box; the base's is 0.</summary>
 	/// <param name="answer">Receives the answer.</param>
+	/// <returns>The waits.</returns>
 	public abstract IEnumerable<Es1Wait> Run(StrongBox<int> answer);
 
 	/// <summary>Slot <c>+0x18</c>, the caption a button's paint asks its owner for; the base's is 0.</summary>
+	/// <param name="index">The button's index.</param>
+	/// <returns>The caption.</returns>
 	public abstract string? GetButtonCaption(int index);
 
 	/// <summary>Slot <c>+0x10</c>, a child's click: <c>AlertPanel_OnChildClickNoOp</c> (<c>00045d06</c>) does nothing.</summary>
+	/// <param name="flags">The click's button bits.</param>
+	/// <param name="child">The widget clicked.</param>
 	public virtual void OnChildClick(short flags, Es1Widget child) {
 	}
 
 	/// <summary>
-	/// Slot <c>+8</c>, <c>AlertPanel_SetTitleText</c> (<c>000461ec</c>): <see cref="TitleBar"/> framed, its top and left
-	/// edges in <c>0x10</c>, its right edge in <c>0x1b</c> and its bottom edge in <c>0x1c</c>; corner frames 0, 1, 2 and
-	/// 3 of <c>WidgetCorners</c> blitted with flags 0 at (<i>x0</i>, <i>y0</i>), (<i>x1</i> − 4, <i>y0</i>), (<i>x0</i>,
-	/// <i>y1</i> − 4) and (<i>x1</i> − 4, <i>y1</i> − 4); then the text on the title label.
+	/// <c>AlertPanel_SetTitleText</c> (<c>000461ec</c>): frames <see cref="TitleBar"/>, puts a corner picture at each
+	/// of its corners and sets the text on the title label.
 	/// </summary>
 	/// <param name="text">The title text, or null.</param>
 	public virtual void SetTitleText(string? text) {
@@ -194,16 +189,12 @@ public abstract class Es1AlertPanel {
 	}
 
 	/// <summary>
-	/// Slot <c>+0x14</c>, <c>AlertPanel_HandleEvent</c> (<c>00046670</c>)(panel, block)
-	/// (docs/es1/simulation/alert-panels.md#keys--alertpanel_handleevent-00046670): button 0 presses the focused widget,
-	/// or focuses widget 0 with none, and latches the button; button 1 focuses the next and latches it; then the command
-	/// word: [Esc] presses the cancel widget when there is one, [Tab] focuses the next, [Alt+Tab] the previous, [Return]
-	/// acts as button 0 without the latch, keypad 0 focuses the next with preferences option 10 on, and in the shell
-	/// [Ctrl+C] runs <see cref="Es1AlertGlobals.Capture"/>. A press is made with the flags 1. Returns 1 for each of these,
-	/// whether or not it acted, and 0 for any other code. The shell's reads its block's buttons at <c>+0x1d</c> and
-	/// <c>+0x1e</c>, which its input (<see cref="Es1AlertGlobals.Input"/>) hands over as buttons 0 and 1.
+	/// <c>AlertPanel_HandleEvent</c> (<c>00046670</c>)
+	/// (docs/es1/simulation/alert-panels.md#keys--alertpanel_handleevent-00046670): acts on buttons 0 and 1 and on the
+	/// command word, and in the shell on [Ctrl+C] (<see cref="Es1AlertGlobals.Capture"/>).
 	/// </summary>
 	/// <param name="block">The input block.</param>
+	/// <returns>1 for a button or a command it takes, whether or not it acted, and 0 otherwise.</returns>
 	public virtual int HandleEvent(Es1PlayerInputBlock block) {
 		var input = Globals.Input;
 		if (block.Buttons[0] != 0) {
@@ -250,6 +241,7 @@ public abstract class Es1AlertPanel {
 
 	/// <summary>The index of the widget in the list, as the panels' walks over it find it; −1 for one not in it.</summary>
 	/// <param name="widget">The widget.</param>
+	/// <returns>The index.</returns>
 	public int IndexOf(Es1Widget widget) => _widgets.IndexOf(widget);
 
 	/// <summary>Adds the widget to the list, as a member's constructor does after registering it with <see cref="Root"/>.</summary>
@@ -264,14 +256,8 @@ public abstract class Es1AlertPanel {
 
 	/// <summary>
 	/// <c>AlertPanel_Enter</c> (<c>00045f00</c>), puts the panel up
-	/// (docs/es1/simulation/alert-panels.md#putting-a-panel-up-and-taking-it-down): the input's step
-	/// (<see cref="Es1AlertInput.Keep"/>: in the simulator <c>PlayerInputBlock</c> kept and buttons 0–3 latched with state
-	/// 1); the focus from the pointer (<see cref="SetFocus"/>(−1)); the mouse handed to the panel's root; the display's
-	/// source and draw pages made the page on the screen (<see cref="Es1AlertGlobals.PageOnScreen"/>);
-	/// <c>Cursor_FollowsMouse</c> kept and set; the enter hook; <c>dci\alert</c> loaded the first time; the cursor hidden;
-	/// the screen under the panel saved when it keeps it; the paint; the alert cursor made the drawn one and shown; and the
-	/// open count up by 1 where it is counted (<see cref="Es1AlertGlobals.CountsOpen"/>). Then, this engine's own, the rect
-	/// added to <see cref="Es1AlertGlobals.OpenRects"/>.
+	/// (docs/es1/simulation/alert-panels.md#putting-a-panel-up-and-taking-it-down). It also adds the rect to
+	/// <see cref="Es1AlertGlobals.OpenRects"/>, this engine's own.
 	/// </summary>
 	public void Enter() {
 		var globals = Globals;
@@ -304,13 +290,9 @@ public abstract class Es1AlertPanel {
 	}
 
 	/// <summary>
-	/// <c>AlertPanel_Leave</c> (<c>000460b8</c>), takes the panel down: <c>Cursor_FollowsMouse</c> cleared and the cursor
-	/// hidden; the saved screen put back; the cursor that was up put back (<see cref="RestoreCursorImage"/>);
-	/// <c>Cursor_FollowsMouse</c> as it was, and the cursor shown when it is set; the leave hook; the draw page of the
-	/// panel's construction; the mouse handed back to the root it worked on; the input's step
-	/// (<see cref="Es1AlertInput.PutBack"/>: in the simulator <c>PlayerInputBlock</c> put back, and with a mouse device the
-	/// pointer and the drawn cursor moved to its pointer); and the open count down by 1 where it is counted. Then, this
-	/// engine's own, the rect taken off <see cref="Es1AlertGlobals.OpenRects"/>.
+	/// <c>AlertPanel_Leave</c> (<c>000460b8</c>), takes the panel down and puts back what <see cref="Enter"/> took
+	/// (docs/es1/simulation/alert-panels.md#putting-a-panel-up-and-taking-it-down). It also takes the rect off
+	/// <see cref="Es1AlertGlobals.OpenRects"/>, this engine's own.
 	/// </summary>
 	public void Leave() {
 		var globals = Globals;
@@ -343,8 +325,7 @@ public abstract class Es1AlertPanel {
 	}
 
 	/// <summary>
-	/// <c>AlertPanel_LoadCursor</c> (<c>000463c0</c>)(panel, the cursor): the cursor that is up kept, the
-	/// panel's kept, and the cursor made the drawn one (<c>Cursor_SetImage</c>).
+	/// <c>AlertPanel_LoadCursor</c> (<c>000463c0</c>): keeps the cursor that is up and makes this one the drawn one.
 	/// </summary>
 	/// <param name="cursor">The cursor image, or null.</param>
 	public void LoadCursor(Es1CursorImage? cursor) {
@@ -362,12 +343,9 @@ public abstract class Es1AlertPanel {
 	}
 
 	/// <summary>
-	/// <c>AlertPanel_SetFocus</c> (<c>00046470</c>)(panel, index) (docs/es1/simulation/alert-panels.md#focus):
-	/// for −1, with a mouse device, an input read, and the first widget whose rect holds the block's pointer, the
-	/// pointer in the screen's pixels and the rect in the panel's, edges included; −1 when none does or there is no mouse
-	/// device. For any other index the pointer goes to the widget's center plus the panel's corner, the driver's with a
-	/// mouse device and the drawn cursor's either way. The index becomes the focus. An index past the list, where retail
-	/// reads past it, moves nothing, an engine guard.
+	/// <c>AlertPanel_SetFocus</c> (<c>00046470</c>) (docs/es1/simulation/alert-panels.md#focus): for −1, focuses the
+	/// widget under the pointer, if there is a mouse device and one; for an index, moves the pointer to that widget's
+	/// center and focuses it. An index past the list, where retail reads past it, moves nothing, an engine guard.
 	/// </summary>
 	/// <param name="index">The widget's index.</param>
 	public void SetFocus(int index) {
@@ -394,7 +372,7 @@ public abstract class Es1AlertPanel {
 		Focus = index;
 	}
 
-	/// <summary><c>AlertPanel_FocusChild</c> (<c>00046584</c>)(panel, widget): the widget's index focused; nothing for one not in the list.</summary>
+	/// <summary><c>AlertPanel_FocusChild</c> (<c>00046584</c>): focuses the widget; nothing for one not in the list.</summary>
 	/// <param name="widget">The widget.</param>
 	public void FocusChild(Es1Widget widget) {
 		int index = IndexOf(widget);
@@ -416,9 +394,9 @@ public abstract class Es1AlertPanel {
 	}
 
 	/// <summary>
-	/// <c>AlertPanel_PressWidget</c> (<c>0004662c</c>)(panel, flags, index): the
-	/// widget's click with the flags, unless it is in state 2 or 3; its state is not changed, so a key's press shows no
-	/// pressed look. An index past the list, where retail reads past it, presses nothing, an engine guard.
+	/// <c>AlertPanel_PressWidget</c> (<c>0004662c</c>): the widget's click, unless it is in state 2 or 3; its state is
+	/// not changed, so a key's press shows no pressed look. An index past the list, where retail reads past it, presses
+	/// nothing, an engine guard.
 	/// </summary>
 	/// <param name="flags">The click's button bits.</param>
 	/// <param name="index">The widget's index.</param>
@@ -434,12 +412,13 @@ public abstract class Es1AlertPanel {
 	}
 
 	/// <summary>
-	/// <c>StatusAlertPanel_RunModal</c> (<c>0004730c</c>), which <c>ObjectivesPanel_RunModal</c> (<c>0004a4ec</c>) repeats
-	/// (docs/es1/simulation/alert-panels.md#the-loop): <see cref="Enter"/>; the focus on widget 0; until the close byte
-	/// is set, a pass: the input read, its block to <see cref="HandleEvent"/>, and each widget's per-frame call; then
-	/// <see cref="Leave"/>, and the close byte's bit 0 the answer. Retail's loop goes round with no wait; here a pass that
-	/// leaves the close byte clear waits for the next host frame, the tick standing there (plan decision 11).
+	/// <c>StatusAlertPanel_RunModal</c> (<c>0004730c</c>), which <c>ObjectivesPanel_RunModal</c> (<c>0004a4ec</c>)
+	/// repeats (docs/es1/simulation/alert-panels.md#the-loop): the loop between <see cref="Enter"/> and
+	/// <see cref="Leave"/>. Retail's loop goes round with no wait; here a pass that leaves the close byte clear waits
+	/// for the next host frame, the tick standing there.
 	/// </summary>
+	/// <param name="answer">Receives the close byte's bit 0.</param>
+	/// <returns>The waits.</returns>
 	protected IEnumerable<Es1Wait> RunModal(StrongBox<int> answer) {
 		Enter();
 		SetFocus(0);
@@ -460,9 +439,8 @@ public abstract class Es1AlertPanel {
 	}
 
 	/// <summary>
-	/// <c>Alert_Dtor</c> (<c>00045d0c</c>)(panel, 3), with which the tick's callers destroy a panel after its run: the
-	/// widgets, the screen buffer, the title label, the plate, the cursor records and the string table let go. Retail
-	/// frees none of the panel itself, which stays allocated; nothing here keeps it.
+	/// <c>Alert_Dtor</c> (<c>00045d0c</c>), with which the tick's callers destroy a panel after its run: lets go of
+	/// what the panel holds.
 	/// </summary>
 	public void Destroy() {
 		_widgets.Clear();

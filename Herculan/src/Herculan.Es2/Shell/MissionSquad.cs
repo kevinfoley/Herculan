@@ -59,7 +59,10 @@ public sealed class MissionSquad {
 	/// <see cref="ShellTrainingLaunch.NewCareer"/> drew from a generator, copied, and whose build fields every
 	/// squadmate when asked.
 	/// </summary>
+	/// <param name="content">The archives the shell reads.</param>
+	/// <param name="options">The player's preferences.</param>
 	/// <param name="row">The career row.</param>
+	/// <param name="instantAction">Whether the load is Instant Action's.</param>
 	/// <param name="start">The generator the new career draws from, copied.</param>
 	/// <param name="wholeSquad">Whether the build fields every squadmate.</param>
 	internal static MissionSquad Training(GameContent content, SimulatorPreferences options, int row, bool instantAction,

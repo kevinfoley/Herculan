@@ -19,8 +19,8 @@ namespace Herculan.Es2.World;
 /// WORLD8/9 <c>moon</c>. Both indices come from <see cref="ScriptDatHeader"/>.</para>
 ///
 /// <para>The file is parsed by <see cref="WorldData"/> in HercWorks.Core, which carries the layout.
-/// Much of it is still undecoded — two int32 arrays, two colour-ramp tables sized by a row/column
-/// pair, and several loose 16- and 32-bit fields — and is kept raw rather than guessed at; the
+/// Much of it — two int32 arrays, two colour-ramp tables sized by a row/column
+/// pair, and several loose 16- and 32-bit fields — is kept raw rather than guessed at; the
 /// leading shorts that build the sky are named on <see cref="WorldData"/>. What <i>is</i> certain is the structure, because the walk consumes every one of the
 /// ten retail files to its exact last byte, and the strings that fall out of the end are real
 /// resource names (see <see cref="TerrainBankName"/> and <see cref="ImpactPaletteName"/>).</para>

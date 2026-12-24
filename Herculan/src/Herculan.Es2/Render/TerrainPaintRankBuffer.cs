@@ -58,7 +58,14 @@ public sealed class TerrainPaintRankBuffer : IDisposable {
 	/// </summary>
 	/// <param name="terrain">The terrain item.</param>
 	/// <param name="rows">The run of the terrain's vertices to draw, the one the scene pass draws.</param>
+	/// <param name="grid">The heightmap.</param>
 	/// <param name="order">The walk's paint order.</param>
+	/// <param name="view">The view matrix.</param>
+	/// <param name="projection">The projection matrix.</param>
+	/// <param name="viewportX">The viewport's left edge.</param>
+	/// <param name="viewportY">The viewport's bottom edge.</param>
+	/// <param name="viewportWidth">The viewport's width.</param>
+	/// <param name="viewportHeight">The viewport's height.</param>
 	public void Draw(SceneItem terrain, (int FirstVertex, int VertexCount) rows, HeightGrid grid, TerrainPaintOrder order,
 			Matrix4x4 view, Matrix4x4 projection,
 			int viewportX, int viewportY, int viewportWidth, int viewportHeight) {

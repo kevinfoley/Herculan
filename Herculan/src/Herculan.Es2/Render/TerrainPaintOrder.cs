@@ -85,6 +85,8 @@ public readonly struct TerrainPaintOrder : IEquatable<TerrainPaintOrder> {
 	/// in and then the rest from the far end in. The fields, most significant first, are the half,
 	/// the row and the cell's place along it.
 	/// </summary>
+	/// <param name="dx">The cell's column offset from the centre, in the walk's own coordinates.</param>
+	/// <param name="dy">The cell's row offset from the centre, in the walk's own coordinates.</param>
 	private static uint RowWalkRank(int dx, int dy) {
 		dx = System.Math.Clamp(dx, 1 - Half, Half - 1);
 		dy = System.Math.Clamp(dy, 1 - Half, Half - 1);

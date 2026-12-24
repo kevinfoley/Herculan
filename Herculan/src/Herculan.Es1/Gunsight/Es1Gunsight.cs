@@ -8,23 +8,21 @@ using Herculan.Es1.WeaponRows;
 namespace Herculan.Es1.Gunsight;
 
 /// <summary>
-/// The roving gunsight, the cockpit's instrument <c>+0x1f1</c>, as <c>Gau_RovingGunsightWidget</c> (<c>ES1DBSIM
-/// 00034aec</c>) builds it on the <c>.GAU</c> block at 1104 (docs/es1/simulation/cockpit-gunsight-hud.md#building-the-gunsight):
-/// the gauge base's rect and cockpit, its state block <c>+0x7a</c>, its eight children <c>+0xa0</c> and the <c>ATT</c>
-/// label <c>+0xcc</c>, with the slots of <c>HUDVtable</c> (<c>00093842</c>) the cockpit and the frame run: the paint
-/// <c>+8</c> and the per-frame update <c>+0xc</c> (docs/es1/simulation/cockpit-gunsight-hud.md#painting-and-the-per-frame-update).
+/// The roving gunsight, <c>Gau_RovingGunsightWidget</c> (<c>ES1DBSIM 00034aec</c>): a gauge with eight children and the
+/// <c>ATT</c> label, built from the cockpit layout's gunsight block (<see cref="Es1GauGunsightBlock"/>), painted with
+/// the cockpit and updated once a frame (docs/es1/simulation/cockpit-gunsight-hud.md).
 /// </summary>
 public sealed class Es1Gunsight {
-	/// <summary>The child array's slots, <c>+0xa0</c>–<c>+0xc4</c>.</summary>
+	/// <summary>The child array's size.</summary>
 	public const int ChildCapacity = 10;
 
 	/// <summary>The limits each slide bar's set-limits is given, ± these.</summary>
 	public const short HeadingLimit = 0xe38, RotationLimit = 0x38e3, VerticalLimit = 0x1f40;
 
-	/// <summary>The <c>ATT</c> label's fill colour <c>+0x1c</c>.</summary>
+	/// <summary>The <c>ATT</c> label's fill color.</summary>
 	public const int AttFillColor = 0x38;
 
-	/// <summary>The value the update stores at the state block's offset <c>0x20</c> with a selection.</summary>
+	/// <summary>The literal the update stores in the state block with a selection.</summary>
 	public const int SelectionLiteral = 2000;
 
 	/// <summary><c>STRINGS0.STR</c>'s group of <c>ATT</c>, <c>000bd4a8</c>.</summary>
@@ -39,16 +37,14 @@ public sealed class Es1Gunsight {
 	private readonly List<Es1GunsightChild> _children = new(ChildCapacity);
 
 	/// <summary>
-	/// <c>Gau_RovingGunsightWidget</c>(0, cockpit, block): <c>PanelGauge_Ctor</c>'s
-	/// rect, the block's first 16 bytes; the children in order, each rect but the reticle's centre moved by the block's
-	/// origin <i>o</i>, with the pointer put on the reticle's centre <i>p</i> between children 0 and 1; the <c>ATT</c>
-	/// label; and the state block and the condition zeroed.
+	/// <c>Gau_RovingGunsightWidget</c>: builds the children in retail's order, moving the pointer to the reticle's center
+	/// on the way, and the <c>ATT</c> label (docs/es1/simulation/cockpit-gunsight-hud.md#building-the-gunsight).
 	/// </summary>
 	/// <param name="cockpit">The cockpit.</param>
 	/// <param name="block">The gunsight's <c>.GAU</c> block.</param>
 	/// <param name="banks">The gunsight's bitmap banks.</param>
 	/// <param name="fonts"><c>ColorSchemePanels</c> (<c>00092d40</c>), whose <c>cpgreen</c> captions the waypoint and <c>cpblack</c> writes <c>ATT</c>.</param>
-	/// <param name="mouse">The cockpit's mouse, whose cursor and driver the pointer's move reaches.</param>
+	/// <param name="mouse">The cockpit's mouse, whose pointer is moved.</param>
 	/// <param name="attText"><c>STRINGS0.STR</c> group 33's <c>ATT</c>; nothing is written when null.</param>
 	internal Es1Gunsight(Es1Cockpit cockpit, Es1GauGunsightBlock block, Es1GunsightBanks banks, IReadOnlyList<HudFont?> fonts,
 			Es1CockpitMouse mouse, string? attText = null) {
@@ -61,10 +57,9 @@ public sealed class Es1Gunsight {
 		ClickSurface = new Es1GunsightClickSurface(cockpit, Es1Rect.From(block.ClickSurface).Offset(ox, oy), this);
 		AddChild(ClickSurface);
 
-		// Cursor_SyncPosition(p); Mouse_SetPosition(p) when there is a mouse device; and Mouse_PostEvent({2p.x, p.y, 0}, 1),
-		// a move with no button down, which leaves the driver's pointer at p. This engine's driver keeps the screen's
-		// columns undoubled, so the event carries p.x; and the driver is the device, so with none there is no handler
-		// for the event to reach.
+		// Retail moves the pointer to p and posts a move with no button down. This engine's driver keeps the screen's
+		// columns undoubled, so the event carries p.x where retail's carries twice that; and the driver is the mouse
+		// device, so with none there is no handler for the event to reach.
 		mouse.Cursor.SyncPosition(p.X, p.Y);
 		if (mouse.Driver is { } driver) {
 			driver.SetPosition(p.X, p.Y);
@@ -98,7 +93,7 @@ public sealed class Es1Gunsight {
 		AddChild(WaypointIndicator);
 		WaypointIndicator.SetLimits(HeadingLimit, -HeadingLimit);
 
-		// About the heading tape's top-left, child 1's rect.
+		// Placed about the heading tape's top-left corner.
 		var corner = HeadingTape.Rect;
 		AttLabel = new Es1Label(Font(fonts, Es1CockpitViews.CpBlack)) { FillColor = AttFillColor };
 		AttLabel.SetRect(Es1Label.Centered, new Es1Rect(corner.X0 - 3, corner.Y0 + 10, corner.X0 + 12, corner.Y0 + 15));
@@ -153,10 +148,8 @@ public sealed class Es1Gunsight {
 	public Es1GunsightState GetStateBlock() => State;
 
 	/// <summary>
-	/// <c>Gunsight_SetValues</c> (<c>00035090</c>)(gunsight, block): for each of offsets 0, 2 and 4
-	/// that differs from the gunsight's, the new value kept and its delta handed to the add-delta slot <c>+0x10</c>:
-	/// offset 0's new − old to the heading tape and the waypoint indicator, offset 2's old − new to the rotation
-	/// indicator, offset 4's old − new to the vertical bar; then the block copied over the gunsight's.
+	/// <c>Gunsight_SetValues</c> (<c>00035090</c>): hands each changed angle's delta to the children that track it, then
+	/// copies the block over the gunsight's (docs/es1/simulation/cockpit-gunsight-hud.md#the-state-block).
 	/// </summary>
 	/// <param name="block">The new state block.</param>
 	public void SetValues(Es1GunsightState block) {
@@ -183,9 +176,10 @@ public sealed class Es1Gunsight {
 	}
 
 	/// <summary>
-	/// <c>Gunsight_Paint</c> (<c>00034ec4</c>), slot <c>+8</c>, which <c>CockpitView_InvalidateWidgets</c> runs: unless the
-	/// display is dark, each child's paint, then the <c>ATT</c> legend. The expansion's (<c>ES1XDBSIM 0003883c</c>) also
-	/// draws nothing unless <c>CockpitView_RectCornerVisible</c> passes child 0's rect, as the update does.
+	/// <c>Gunsight_Paint</c> (<c>00034ec4</c>), which <c>CockpitView_InvalidateWidgets</c> runs: unless the display is
+	/// dark, each child's paint, then the <c>ATT</c> legend. The expansion's (<c>ES1XDBSIM 0003883c</c>) also draws nothing
+	/// while the gunsight is off screen, the test the update makes
+	/// (docs/es1/simulation/cockpit-gunsight-hud.md#the-expansions-gunsight).
 	/// </summary>
 	public void Paint() {
 		if (Dark || (_cockpit.Globals.Build.IsExpansion && !_cockpit.RectCornerVisible(ClickSurface.Rect))) {
@@ -200,12 +194,9 @@ public sealed class Es1Gunsight {
 	}
 
 	/// <summary>
-	/// <c>Gunsight_UpdateAndPaint</c> (<c>00034f3c</c>), slot <c>+0xc</c>, once a frame after the 3D pass: nothing in view
-	/// 4; the condition <c>Player_DependentCondition</c>(<see cref="DropoutDependent"/>) stored and, when it is not 0, the
-	/// dropout ticked (<see cref="Es1GaugeDropout.Tick"/>, docs/es1/simulation/cockpit-widgets.md#sensor-dropout); then,
-	/// unless the display is dark or <c>CockpitView_RectCornerVisible</c> refuses
-	/// child 0's rect, the pick handed on, the cockpit's selection into the block, each child's repaint and the
-	/// <c>ATT</c> legend.
+	/// <c>Gunsight_UpdateAndPaint</c> (<c>00034f3c</c>), once a frame after the 3D pass: ticks the sensor dropout and then,
+	/// while the display is lit and the gunsight is on screen, takes a finished pick and the cockpit's selection and
+	/// repaints (docs/es1/simulation/cockpit-gunsight-hud.md#painting-and-the-per-frame-update). Nothing in the external view.
 	/// </summary>
 	public void UpdateAndPaint() {
 		if (_cockpit.CurrentView == Es1CockpitViews.ExternalView) {
@@ -221,7 +212,7 @@ public sealed class Es1Gunsight {
 			return;
 		}
 
-		// 1. Once the 3D pass has answered the pick, the object it found, if any, to TargetSelect_SetObject.
+		// Once the 3D pass has answered the pick, the object it found, if any, becomes the target.
 		var pick = _cockpit.Globals.ObjectPick;
 		if (PickArmed && pick.IsIdle) {
 			if (pick.GetObject() is { } picked) {
@@ -231,18 +222,14 @@ public sealed class Es1Gunsight {
 			PickArmed = false;
 		}
 
-		// 2.
 		TakeSelection();
-		// 3.
 		RepaintChildren();
 	}
 
 	/// <summary>
-	/// <b>This engine's own</b> (plan decision 30), for <see cref="Es1Cockpit.RepaintForward"/>: what
-	/// <see cref="UpdateAndPaint"/> draws in view 0, during a glance, where the update stops at the visibility test.
-	/// Unless the display is dark or <c>CockpitView_RectCornerVisible</c> refuses child 0's rect, the cockpit's selection
-	/// is taken into the block as step 2 takes it, each child repainted and the <c>ATT</c> legend written; then the block
-	/// is put back as it was.
+	/// <b>This engine's own</b>, for <see cref="Es1Cockpit.RepaintForward"/>: draws during a glance what
+	/// <see cref="UpdateAndPaint"/> draws in view 0, where the update stops at the visibility test. The selection is taken
+	/// into the block for the repaint and the block is then put back.
 	///
 	/// <para>The dropout's tick and the pick are left out. The frame's update has ticked the dropout already, so
 	/// <see cref="Dark"/> is this frame's. The pick waits, armed, for the update back in view 0, as in retail. The block is
@@ -264,11 +251,12 @@ public sealed class Es1Gunsight {
 	}
 
 	/// <summary>
-	/// <b>This engine's own</b> (plan decision 30), for the canvas's side panels (<see cref="Es1Canvas.DrawSidePanels"/>):
-	/// the target box view 0 draws this frame, through a side panel's clip block and a projection installed for its window,
-	/// so a box past view 0's edge goes on in the panel beside it. The views share one image plane, so the two parts meet.
+	/// <b>This engine's own</b>, for the canvas's side panels (<see cref="Es1Canvas.DrawSidePanels"/>): the target box
+	/// view 0 draws this frame, through a side panel's clip block and a projection installed for its window, so a box
+	/// past view 0's edge goes on in the panel beside it. The views share one image plane, so the two parts meet.
 	/// Nothing in the external view, while the widgets are off or while the display is dark, where view 0 draws no box.
-	/// The cockpit's selection is taken into the block as <see cref="RepaintForward"/> takes it, and the block put back.
+	/// The cockpit's selection is taken into the block as <see cref="RepaintForward"/> takes it, and the block put
+	/// back.
 	/// </summary>
 	/// <param name="scene">The side panel's page and clip block.</param>
 	/// <param name="view">The view projected through, installed for the side panel's window.</param>
@@ -287,8 +275,8 @@ public sealed class Es1Gunsight {
 	}
 
 	/// <summary>
-	/// Step 2 of <see cref="UpdateAndPaint"/>: the cockpit's selection <c>+0x20c</c> at offset 6, and with one its position,
-	/// its shape's radius, 2000 and its heading; with none the block keeps the last selection's.
+	/// Takes the cockpit's selection into the block. With none, the block keeps the last selection's position, radius and
+	/// heading.
 	/// </summary>
 	private void TakeSelection() {
 		State.Selection = _cockpit.Selection;
@@ -300,7 +288,7 @@ public sealed class Es1Gunsight {
 		}
 	}
 
-	/// <summary>Step 3 of <see cref="UpdateAndPaint"/>: each child's repaint, then the <c>ATT</c> legend.</summary>
+	/// <summary>Each child's repaint, then the <c>ATT</c> legend.</summary>
 	private void RepaintChildren() {
 		foreach (var child in _children) {
 			child.Repaint();
@@ -309,10 +297,9 @@ public sealed class Es1Gunsight {
 		PaintAttLegend();
 	}
 
-	/// <summary>
-	/// Slot <c>+0x10</c> of <c>HUDVtable</c>, <c>PanelGauge_KeyDispatchNoneGunsightCopy</c> (<c>00034e8b</c>)(gunsight,
-	/// code): 0, taking no key.
-	/// </summary>
+	/// <summary><c>PanelGauge_KeyDispatchNoneGunsightCopy</c> (<c>00034e8b</c>): the gunsight takes no key.</summary>
+	/// <param name="code">The key's code, unread.</param>
+	/// <returns>0.</returns>
 	public static short KeyDispatch(ushort code) {
 		_ = code;
 		return 0;
@@ -322,9 +309,8 @@ public sealed class Es1Gunsight {
 	private void AddChild(Es1GunsightChild child) => _children.Add(child);
 
 	/// <summary>
-	/// The <c>ATT</c> legend both paints end with: while the console buttons' tracking latch <c>+0x7c</c> (the cockpit's
-	/// <c>+0x1dd</c>, <see cref="Es1ConsoleButtons.Tracking"/>) is set, <c>Label_SetText</c> of <see cref="AttLabel"/>
-	/// with <c>ATT</c> in the render context installed then, the scene's
+	/// The <c>ATT</c> legend both paints end with, written while the console buttons' tracking latch
+	/// (<see cref="Es1ConsoleButtons.Tracking"/>) is set, through the scene's render context
 	/// (docs/es1/simulation/cockpit-gunsight-hud.md#what-the-box-is-drawn-through).
 	/// </summary>
 	private void PaintAttLegend() {

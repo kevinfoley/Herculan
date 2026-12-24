@@ -20,12 +20,7 @@ public class Es1MTButton : Es1DUIButtonControl {
 
 	private readonly Es1ShellData _data;
 
-	/// <summary>
-	/// <c>MTButton_Ctor</c> (<c>0001cde8</c>): <c>DUIControl_CtorWithKey</c>(button, 1, key, rect), the id, the
-	/// <c>STYLES.DAT</c> records 0, 1 and 2 and the <c>active</c>, <c>pushed</c> and <c>inactive</c> fonts, one per
-	/// state; the text and its three points (<see cref="PlaceText"/>), or none; <see cref="Highlighted"/> and
-	/// <see cref="Es1DUIControl.Changed"/> cleared.
-	/// </summary>
+	/// <summary><c>MTButton_Ctor</c> (<c>0001cde8</c>) (docs/es1/shell/menu-controls.md#buttons).</summary>
 	/// <param name="data">The shell's shared data.</param>
 	/// <param name="id">The button's id.</param>
 	/// <param name="key">The button's key.</param>
@@ -88,6 +83,7 @@ public class Es1MTButton : Es1DUIButtonControl {
 	/// with record 2; any other state no frame. Then the text in the state's font from its pen, centered in the
 	/// (<c>int16</c>) width (alignment 2), and <see cref="Es1DUIControl.Changed"/> cleared.
 	/// </summary>
+	/// <param name="context">The render context of the draw.</param>
 	public override void Draw(Es1ShellRenderContext context) {
 		if (State == Pushed) {
 			Click();
@@ -160,15 +156,7 @@ public class Es1MTButton : Es1DUIButtonControl {
 /// (docs/es1/shell/menu-controls.md#buttons): a text button drawn as a picture of <c>res32\corners.dba</c> chosen by its key.
 /// </summary>
 public sealed class Es1MTBmpButton : Es1MTButton {
-	/// <summary>
-	/// <c>MTBmpButton_Ctor</c> (<c>0001d47d</c>): <c>MTButton_Ctor</c>, the rect's corner at <c>+0x95</c>, and by the
-	/// key the frames of <c>res32\corners.dba</c> (<c>000ab4ee</c>): frame <i>a</i> for the up and inactive states,
-	/// <i>b</i> for the pushed one; ids 1503 to 1506 also call <see cref="Es1DUIControl.SetHitShape"/>(1). A key
-	/// outside the table takes frames only for ARMING's POINTS and HERCS arrows
-	/// (docs/es1/shell/menu-controls.md#buttons), each pair drawn as one plate: frame 48 up, 50 or 49 pushed, 51
-	/// inactive, the corner moved up 1 and left 1 or 27, and the three pens put at the new corner's x, the pushed one
-	/// on the up one's row, the inactive one the up one's. The state and <see cref="Es1DUIControl.Changed"/> cleared.
-	/// </summary>
+	/// <summary><c>MTBmpButton_Ctor</c> (<c>0001d47d</c>) (docs/es1/shell/menu-controls.md#buttons).</summary>
 	/// <param name="data">The shell's shared data.</param>
 	/// <param name="text">The button's text, or null for none.</param>
 	/// <param name="id">The button's id.</param>
@@ -234,6 +222,7 @@ public sealed class Es1MTBmpButton : Es1MTButton {
 	/// <c>MTButton_Draw</c>'s; the text centered in the frame's width in the state's font from the state's pen; and
 	/// <see cref="Es1DUIControl.Changed"/> cleared.
 	/// </summary>
+	/// <param name="context">The render context of the draw.</param>
 	public override void Draw(Es1ShellRenderContext context) {
 		var frame = State is >= Up and <= Inactive ? Frames[State] : null;
 		context.Blit(frame, Corner.X, Corner.Y);

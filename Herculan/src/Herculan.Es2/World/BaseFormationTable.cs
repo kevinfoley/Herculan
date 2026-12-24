@@ -8,6 +8,8 @@ namespace Herculan.Es2.World;
 /// One follower slot of a base formation: an unrotated (x, y) spread offset, and how far the
 /// structure standing there is turned relative to the rest of its group.
 /// </summary>
+/// <param name="X">The unrotated x offset.</param>
+/// <param name="Y">The unrotated y offset.</param>
 /// <param name="HeadingNudge">
 /// Binary-angle turn added to the group's heading for this slot — the trailing <c>int16</c> of the
 /// 10-byte slot record. Every nonzero value in the retail table is a clean quarter turn: 8190 (45

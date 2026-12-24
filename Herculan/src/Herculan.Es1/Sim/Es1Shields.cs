@@ -24,9 +24,7 @@ public sealed class Es1Shields {
 	public const short FrontSlew = 0x41;
 
 	/// <summary>
-	/// <c>Shield_Init</c> (<c>ES1DBSIM 0000fabc</c>), from <c>Mech_Constructor</c>'s step 6 with the type record's
-	/// <c>+0xc0</c>: the capacity, the balance <see cref="EvenBalance"/>, and the front and the rear each half the
-	/// capacity.
+	/// <c>Shield_Init</c> (<c>ES1DBSIM 0000fabc</c>): the capacity, an even balance, and the charge split between front and rear.
 	/// </summary>
 	/// <param name="capacity">The type record's shield capacity.</param>
 	public Es1Shields(short capacity) {
@@ -57,13 +55,10 @@ public sealed class Es1Shields {
 		Balance = (short)Math.Clamp(Balance + (towardFront ? BalanceStep : -BalanceStep), 0, FullBalance);
 
 	/// <summary>
-	/// <c>Shield_RechargeTick</c> (<c>0000fb2c</c>)(block, <paramref name="request"/>), the shields' share of the systems
-	/// tick's pool: the grant is the request held to at most <see cref="MaximumGrant"/>, or <see cref="ExpansionMaximumGrant"/>, and to the capacity less the
-	/// charge, so a request below 0 would take charge back out of the shields, though the systems tick never passes one,
-	/// its pool never falling under the reserve (docs/es1/simulation/mech-systems.md#the-systems-tick--mech_perticksystemsupdate-00014ee0); the front moves by
-	/// <see cref="FrontSlew"/> toward its share, the charge plus the grant Q10 times the balance, and the rear holds the
-	/// rest. Answers the request less the grant. Under the "Framerate-independent gameplay" setting the most granted and the
-	/// slew are scaled by the tick (<see cref="Es1GameplayRate.Step"/>).
+	/// <c>Shield_RechargeTick</c> (<c>0000fb2c</c>), the shields' share of the systems tick's pool: a grant added to the
+	/// charge and the front slewed toward its share; answers the request less the grant
+	/// (docs/es1/simulation/shields-and-behaviour-states.md#the-shields). Under the "Framerate-independent gameplay" setting
+	/// the most granted and the slew are scaled by the tick (<see cref="Es1GameplayRate.Step"/>).
 	/// </summary>
 	/// <param name="request">What the pool offers the shields.</param>
 	/// <param name="clock">The simulation clock.</param>
@@ -85,13 +80,9 @@ public sealed class Es1Shields {
 	}
 
 	/// <summary>
-	/// <c>Mech_ShieldAbsorb_DirectFire</c> (<c>0000fca8</c>)
-	/// (docs/es1/simulation/shields-and-behaviour-states.md#the-shields): the point (0, 0, the center height) through
-	/// the transform into the machine's frame in the ray's, where the ray runs along +Y. Its Y below the ray's length,
-	/// unsigned, and its off-axis <c>Math_FastMagnitude2D</c> <i>m</i> plus the radius below twice the radius in their
-	/// low 16 bits, unsigned, make a hit: the facing is the front, or the rear when the muzzle in the machine's frame
-	/// has a Y below 1, and min(the damage, its charge) comes off both. Answers Y − (radius − <i>m</i>) + 1, or 1 when
-	/// that is not past 1, the entry distance; 0 for a miss.
+	/// <c>Mech_ShieldAbsorb_DirectFire</c> (<c>0000fca8</c>): the hit cylinder's test against the ray, and the facing
+	/// shield's share of a hit; answers the entry distance, 0 for a miss
+	/// (docs/es1/simulation/shields-and-behaviour-states.md#the-shields).
 	/// </summary>
 	/// <param name="damage">The damage, reduced by what the shields take.</param>
 	/// <param name="length">The ray's length.</param>
@@ -126,11 +117,9 @@ public sealed class Es1Shields {
 	}
 
 	/// <summary>
-	/// The expansion's <c>Mech_ShieldAbsorb_Explosive</c> (<c>ES1XDBSIM 00011708</c>)(block, <paramref name="damage"/>,
-	/// <paramref name="front"/>) (docs/es1/simulation/world.md#the-expansions-blasts): <c>Math_Q10Multiply</c>(1000,
-	/// damage) off the front charge, or the rear's when <paramref name="front"/> is false; a charge taken below 0 is held
-	/// at 0 and answers its overflow × <c>0x400</c> / 1000, and otherwise the answer is 0. The base game's
-	/// (<c>0000fc6c</c>), which nothing reaches, answers nothing.
+	/// The expansion's <c>Mech_ShieldAbsorb_Explosive</c> (<c>ES1XDBSIM 00011708</c>): the blast taken off one facing
+	/// (docs/es1/simulation/world.md#the-expansions-blasts). The base game's (<c>0000fc6c</c>), with no known caller, answers
+	/// nothing.
 	/// </summary>
 	/// <param name="front">Whether the blast's bearing picked the front.</param>
 	/// <param name="damage">The blast's damage.</param>
@@ -154,11 +143,9 @@ public sealed class Es1Shields {
 	}
 
 	/// <summary>
-	/// <c>Shield_BalanceInputRead</c> (<c>0000fbb4</c>)(block), from <c>Player_PerFrameCockpitUpdate</c>, on the shield
-	/// display at <c>CockpitViewInstance</c>'s <c>+0x1e5</c>: a copy of its state block; a front press moves the
-	/// balance toward the front (<see cref="BalanceAdjust"/>) and is cleared, or else a rear press toward the rear;
-	/// then the readings (front ≪ 10) / capacity and (rear ≪ 10) / capacity and the balance go into the copy, which is
-	/// handed back (<see cref="Es1ShieldDisplay.SetStateBlock"/>). A capacity of 0, which retail's divide would fault
+	/// <c>Shield_BalanceInputRead</c> (<c>0000fbb4</c>): one press of the shield display taken, and the readings written back
+	/// to it (<see cref="Es1ShieldDisplay.SetStateBlock"/>)
+	/// (docs/es1/simulation/shields-and-behaviour-states.md#the-shields). A capacity of 0, which retail's divide would fault
 	/// on, reads 0, an engine guard.
 	/// </summary>
 	/// <param name="display">The shield display.</param>

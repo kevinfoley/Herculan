@@ -13,6 +13,11 @@ namespace Herculan.Es2.Cockpit;
 /// (docs/retail/simulation/cockpit-input.md#how-a-keystroke-becomes-one-of-those-codes): a held key goes on
 /// toggling or stepping at the keyboard's repeat rate.
 /// </summary>
+/// <param name="view">The cockpit view.</param>
+/// <param name="displays">The cockpit displays.</param>
+/// <param name="commands">The commands shared with clicks on the cockpit's widgets.</param>
+/// <param name="scene">The mission being flown.</param>
+/// <param name="audio">The sounds the keys make.</param>
 /// <param name="razorThrottleKeys">Whether keypad <c>-</c> and <c>+</c> are the RAZOR's throttle keys this frame —
 /// <see cref="PilotControls.RazorThrottleKeys"/>.</param>
 /// <param name="keyMap">Where each key is read from.</param>
@@ -108,9 +113,8 @@ public sealed class PilotKeys(CockpitView view, CockpitDisplays displays, Cockpi
 
 		// [R] switches the radar between PASSIVE and ACTIVE. Worth knowing before wondering why
 		// nothing can be targeted: passive, this machine only ever knows about what it can see inside
-		// visual range, and in the original what makes a distant enemy targetable is usually that
-		// *enemy's* radar being on — which is AI behaviour the engine does not have yet. [Alt+R] is
-		// another code, 0x213, the MFD's range key, and no handler gives it the radar.
+		// visual range, and what makes a distant enemy targetable is usually that *enemy's* radar being
+		// on. [Alt+R] is another code, 0x213, the MFD's range key, and no handler gives it the radar.
 		if (_radar.PressOrRepeat(controls, keyMap.KeyOf(KeyAction.RadarMode)) && !view.CockpitWidgetsOff
 				&& !AltHeld(controls)) {
 			pilotMech.ToggleScanner(scene.World);

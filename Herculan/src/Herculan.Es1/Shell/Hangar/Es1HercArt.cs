@@ -8,10 +8,9 @@ using Herculan.Es1.View;
 namespace Herculan.Es1.Shell.Hangar;
 
 /// <summary>
-/// What the HERC diagrams are built from (docs/es1/formats/herc-diagrams.md): the three <c>cfg\</c> table families
-/// <c>Shell_LoadData</c> (<c>00020630</c>) loads, the per-chassis art banks and the lookups and tables the HERC's file
-/// reads them through. Retail keeps them as statics of the HERC's file; here they are one object of the shared data
-/// (<see cref="Es1HercDiagrams.Art"/> of <see cref="Es1ShellData.HercDiagrams"/>), every member retail's.
+/// What the HERC diagrams are built from (docs/es1/formats/herc-diagrams.md). Retail keeps them as statics of the HERC's
+/// file; here they are one object of the shared data (<see cref="Es1HercDiagrams.Art"/> of
+/// <see cref="Es1ShellData.HercDiagrams"/>), every member retail's.
 /// <para>Each chassis' paths, mount drawing order and body and building points are an entry: the base game's image
 /// tables (<see cref="BaseEntries"/>), or the expansion's <c>cfg\HERC_RES.DAT</c>
 /// (docs/es1/formats/herc-diagrams.md#the-expansions-resource-file). The tables loaded from an entry's paths are kept at
@@ -132,13 +131,10 @@ public sealed class Es1HercArt {
 	public Es1Rect[][] Hotspots { get; private set; } = [];
 
 	/// <summary>
-	/// <c>Shell_LoadData</c>'s loads of the HERC diagrams (docs/es1/formats/herc-diagrams.md): <c>HercLayout_Load</c>
-	/// (<c>00021d0c</c>), <c>HercDamageMarks_Load</c> (<c>00022252</c>), <c>HercHotspots_Load</c> (<c>00022404</c>) and
-	/// <c>HercArt_LoadAllBanks</c> (<c>0002280f</c>), in that order; <c>LoadDamageDat_Shell</c> runs between the second and
-	/// the third, in <see cref="Es1RepairCosts.Load"/>. The expansion's <c>Shell_LoadData</c> runs <c>HercResources_Load</c>
-	/// (<c>ES1XGO 00020dc0</c>) first and each of the four twins over its entries. Retail reads whatever a missing file's
-	/// stream gives; such a file is reported and left null here, and an expansion whose <c>cfg\HERC_RES.DAT</c> does not
-	/// read has no entries, engine guards.
+	/// <c>Shell_LoadData</c>'s loads of the HERC diagrams (docs/es1/formats/herc-diagrams.md), the expansion's over its
+	/// entries. <c>LoadDamageDat_Shell</c>, which retail runs among them, is <see cref="Es1RepairCosts.Load"/>. Engine guards:
+	/// a file that is missing or does not read is reported and left null, and an expansion whose <c>cfg\HERC_RES.DAT</c> does
+	/// not read has no entries.
 	/// </summary>
 	/// <param name="content">The game's content.</param>
 	/// <param name="expansion">Whether the build is the expansion's, whose entries are <c>cfg\HERC_RES.DAT</c>'s.</param>
@@ -247,11 +243,9 @@ public sealed class Es1HercArt {
 		Index(chassis) is >= 0 and var index ? _banks[(int)bank][index] : null;
 
 	/// <summary>
-	/// The <paramref name="bank"/> of <paramref name="chassis"/>' entry, loaded with <c>Resource_LoadBitmapArray</c>
-	/// (<c>0004b7df</c>) from the entry's path into its table when the table holds none, as <c>Herc_BuildDiagram</c>,
-	/// <c>Herc_SetBodyPicture</c>, <c>MountPicture_Set</c> and <c>Herc_DrawDamageMarks</c> each do the first time a chassis
-	/// needs one. Retail indexes the tables with no bounds test; a chassis with no entry, or an entry with no path for the
-	/// bank, has none here, an engine guard.
+	/// The <paramref name="bank"/> of <paramref name="chassis"/>' entry, loaded from the entry's path the first time it is
+	/// needed (docs/es1/formats/herc-diagrams.md). Retail indexes the tables with no bounds test; a chassis with no entry, or
+	/// an entry with no path for the bank, has none here, an engine guard.
 	/// </summary>
 	/// <param name="bank">The kind of bank.</param>
 	/// <param name="chassis">The chassis.</param>
@@ -306,14 +300,14 @@ public sealed class Es1HercArt {
 		bank != null && frame >= 0 && frame < bank.Count ? bank[frame] : null;
 
 	/// <summary>
-	/// <c>HercLayout_Find</c> (<c>00022024</c>, the expansion's <c>ES1XGO 000216e8</c>, which takes the index): the first
-	/// of the chassis' mount's records whose weapon is the weapon, or null. Retail tests neither the mount nor the chassis;
-	/// a mount or chassis the tables do not hold has no records here, an engine guard. With <see cref="FixRhinoTopMount"/>,
-	/// a record of <see cref="RhinoTopMountPoints"/> comes back with its points moved.
+	/// <c>HercLayout_Find</c> (<c>00022024</c>, the expansion's <c>ES1XGO 000216e8</c>, which takes the index)
+	/// (docs/es1/formats/herc-diagrams.md#the-mount-pictures). A mount or chassis the tables do not hold has no records here,
+	/// an engine guard. With <see cref="FixRhinoTopMount"/>, a record of <see cref="RhinoTopMountPoints"/> comes back with its
+	/// points moved.
 	/// </summary>
 	/// <param name="weapon">The weapon number.</param>
 	/// <param name="mount">The mount number.</param>
-	/// <param name="chassis">The chassis number.</param>
+	/// <param name="chassis">The chassis.</param>
 	public Es1HercLayoutItem? Find(short weapon, short mount, short chassis) {
 		if (Layout(chassis) is not { } layout || mount < 0 || mount >= layout.Mounts.Length) {
 			return null;
@@ -378,13 +372,19 @@ public sealed class Es1HercArt {
 		Engine.Settings.TweakSettings.Current.GetSettingValue(Settings.Es1TweakSettingDefinitions.FixRhinoTopMount);
 
 	/// <summary><c>HercLayout_FindFrame</c> (<c>00022086</c>): the frame of <see cref="Find"/>'s record, or −1.</summary>
+	/// <param name="weapon">The weapon number.</param>
+	/// <param name="mount">The mount number.</param>
+	/// <param name="chassis">The chassis.</param>
 	public short FindFrame(short weapon, short mount, short chassis) => Find(weapon, mount, chassis)?.Frame ?? -1;
 
 	/// <summary>
 	/// <c>HercLayout_FindSecondPoint</c> (<c>0002219f</c>): the second point of <see cref="Find"/>'s record, which places
 	/// the mount's outline, or (0, 0). <c>HercLayout_FindFirstPoint</c> (<c>000220ec</c>), its sibling for the first point,
-	/// has no caller <c>es2_xref.py</c> finds (herc-diagrams.md's Open) and is not ported.
+	/// has no caller <c>es2_xref.py</c> finds (herc-diagrams.md's Open) and is unported.
 	/// </summary>
+	/// <param name="weapon">The weapon number.</param>
+	/// <param name="mount">The mount number.</param>
+	/// <param name="chassis">The chassis.</param>
 	public (int X, int Y) FindSecondPoint(short weapon, short mount, short chassis) =>
 		Find(weapon, mount, chassis) is { } item ? (item.SecondX, item.SecondY) : (0, 0);
 }

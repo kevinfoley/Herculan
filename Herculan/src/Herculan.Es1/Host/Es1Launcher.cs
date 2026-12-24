@@ -19,12 +19,11 @@ namespace Herculan.Es1.Host;
 /// until that number is 0. The programs' exit statuses are not read, as retail keeps none of <c>spawnv</c>'s answers.
 ///
 /// <para>An install with the expansion runs the expansion's <c>ESCD.EXE</c>, <c>ES1XESCD</c>'s <c>Launcher_Main</c>
-/// (<c>0000060e</c>), which differs where it branches on <see cref="Es1Build.IsExpansion"/>
+/// (<c>0000060e</c>), whose differences are the branches on <see cref="Es1Build.IsExpansion"/>
 /// (docs/es1/shell/launcher.md#the-expansions-launcher).</para>
 ///
 /// <para>Retail spawns each program as a DOS executable; here each is a turn in the one <see cref="HostWindow"/> the host
-/// hands the launcher, which shows black between turns (<see cref="HostWindow.Hold"/>) and stays open after the loop. The
-/// DOS current folder a prefix-less path is relative to is the install folder here.</para>
+/// hands the launcher, which shows black between turns (<see cref="HostWindow.Hold"/>) and stays open after the loop.</para>
 ///
 /// <para><b>Engine guard:</b> a window closed by the player, a termination signal (<see cref="TerminationSignal"/>), or
 /// the "Game" menu's "Switch to" (<see cref="GameSwitch"/>) has no DOS counterpart: it ends the loop after the program it
@@ -38,8 +37,8 @@ public static class Es1Launcher {
 	public const int AssertExitStatus = 1;
 
 	/// <summary>
-	/// The status a minimum or medium install ends with when no disc is kept, where retail's <c>ES.BAT</c> stops at the
-	/// CD drive it changes to.
+	/// This engine's status for a minimum or medium install with no disc kept. Retail's <c>ES.BAT</c> changes to the CD
+	/// drive to run <c>ESCD.EXE</c> there, which fails with no disc in the drive.
 	/// </summary>
 	public const int NoDiscExitStatus = 1;
 
@@ -49,14 +48,17 @@ public static class Es1Launcher {
 	/// <summary>The free bytes <c>Launcher_HasDiskSpace</c> is asked for.</summary>
 	private const long DiskSpaceNeeded = 40_000;
 
-	/// <summary>The environment variable naming the CD drive, which the installer's <c>ES.BAT</c> sets.</summary>
+	/// <summary>
+	/// The environment variable the installer's <c>ES.BAT</c> sets to a drive: the CD's in a full install, the hard drive's
+	/// in a minimum or medium one (docs/es1/shell/launcher.md#the-installers-esbat).
+	/// </summary>
 	internal const string AltDriveVariable = "ALT_DRIVE";
 
 	private const string PreferAltVariable = "PREFER_ALT";
 	private const string ExitPath = @"data\exit.cfg", PrefsPath = @"data\prefs.cfg", DetectProgram = "detect.exe";
 	private const string FlicPlayer = "playflic.exe", IntroFlic = @"flic\intro3.dfl", EndFlic = @"flic\end.dfl";
 
-	/// <summary>The expansion's French and German flics, from the tables at <c>0000717c</c> to <c>000072b0</c>.</summary>
+	/// <summary>The expansion's French and German flics.</summary>
 	private const string FrenchIntroFlic = @"flic\fr_intro.dfl", FrenchEndFlic = @"flic\fr_end.dfl";
 	private const string GermanIntroFlic = @"flic\de_intro.dfl", GermanEndFlic = @"flic\de_end.dfl";
 
@@ -64,10 +66,7 @@ public static class Es1Launcher {
 	private const string LanguagePath = @"data\language.cfg";
 	private static readonly string[] FlicSwitches = ["-B1000000", "-S83"];
 
-	/// <summary>
-	/// The expansion's fifth flic argument without a digital sound driver, the string <c>000070f4</c> points to, which turns
-	/// <c>PLAYFLIC.EXE</c>'s sound off.
-	/// </summary>
+	/// <summary>The expansion's fifth flic argument without a digital sound driver, which turns <c>PLAYFLIC.EXE</c>'s sound off.</summary>
 	private const string QuietFlicSwitch = "-Q";
 
 	/// <summary>The switches <c>Launcher_BuildArgs</c> (<c>00000518</c>, the expansion's <c>000004ec</c>) adds.</summary>
@@ -79,8 +78,8 @@ public static class Es1Launcher {
 	/// <param name="installRoot">The install folder, which stands in for DOS's current folder.</param>
 	/// <param name="build">The build the install runs, the launcher's and both programs'.</param>
 	/// <param name="arguments">The launcher's own command line after the program's path.</param>
-	/// <param name="imguiFontPath">The faces the shell's ImGui draws in (<see cref="Es1ShellHost.Run"/>).</param>
-	/// <param name="imguiItalicFontPath">The italic faces the shell's ImGui draws in (<see cref="Es1ShellHost.Run"/>).</param>
+	/// <param name="imguiFontPath">The faces the shell's and the mission's ImGui draw in (<see cref="Es1ShellHost.Run"/>).</param>
+	/// <param name="imguiItalicFontPath">The italic faces they draw in.</param>
 	/// <param name="menus">
 	/// Builds each shell turn's and each mission's menu bar and its windows (<see cref="Es1ShellHost.Run"/>,
 	/// <see cref="Es1MissionHost.Run"/>), given whether the turn is a mission.
@@ -90,20 +89,20 @@ public static class Es1Launcher {
 	/// <param name="silent">The host's <c>--no-sound</c>: the flics', the shell's and the simulator's turns open no audio device.</param>
 	/// <param name="developer">The host's <c>--developer</c>, handed to each mission (<see cref="Es1MissionHost.Run"/>).</param>
 	/// <returns>
-	/// 0 when the loop ends, as it does when a start-up check refuses (<c>exit</c>(0)); <see cref="AssertExitStatus"/>
-	/// after a fatal assert or the fault of a <c>PREFER_ALT</c> without <c>ALT_DRIVE</c>; <see cref="NoDiscExitStatus"/>
-	/// for a minimum or medium install with no disc kept. Retail's <c>Launcher_Main</c> returns no value.
+	/// 0 when the loop ends or the disk check refuses to start, which is retail's <c>exit</c>(0);
+	/// <see cref="AssertExitStatus"/> after a fatal assert, a <c>data\exit.cfg</c> that does not open, or the fault of a
+	/// <c>PREFER_ALT</c> without <c>ALT_DRIVE</c>; <see cref="NoDiscExitStatus"/> for a minimum or medium install with no
+	/// disc kept.
 	/// </returns>
 	public static int Run(string installRoot, Es1Build build, IReadOnlyList<string> arguments, string imguiFontPath,
 			string imguiItalicFontPath, Func<bool, IFrontEndMenus> menus, string? screenshotPath, HostWindow window,
 			bool silent = false, bool developer = false) {
-		// 1. Mem_New (00001664)(argc * 4 + 8), its answer not kept: no counterpart.
-		// 2. The memory check, X32_LargestFreeBlock (00002e63)() - 25,000 against 3,435,000: the extender's largest free
-		// block has no counterpart, so the check always passes, an engine choice, and its figure is not computed.
+		// Retail's memory check, heap set-up and video mode save and restore have no counterpart here. NO EFFECT:
+		// data\es.got, which holds the memory check's figure, is not written; no reader of it is known
+		// (docs/es1/shell/launcher.md#open).
 
-		// 3. The drive prefixes. With PREFER_ALT set and ALT_DRIVE not, retail's copy reads from address 0 and faults
-		// (docs/es1/shell/launcher.md#starting--launcher_main-000005cc); the fault ends retail's, so it is reported and ends
-		// this one. Assert_SetLogDir (00001814): this engine keeps no assert log.
+		// The drive prefixes. PREFER_ALT without ALT_DRIVE faults retail's launcher, so it ends this one too
+		// (docs/es1/shell/launcher.md#starting--launcher_main-000005cc).
 		string? altDrive = Environment.GetEnvironmentVariable(AltDriveVariable);
 		bool preferAlt = Environment.GetEnvironmentVariable(PreferAltVariable) != null;
 		if (preferAlt && altDrive == null) {
@@ -112,18 +111,16 @@ public static class Es1Launcher {
 		}
 
 		// The expansion's copies overrun on a long ALT_DRIVE; the whole values are kept here (KNOWN_ISSUES_ES1.md). Its -c
-		// carries the other prefix's drive letter, or none when that prefix is empty
+		// carries the other prefix's drive letter when that prefix is not empty
 		// (docs/es1/shell/launcher.md#the-expansions-launcher).
 		var prefixes = new Prefixes(installRoot, preferAlt ? altDrive! : "",
 			preferAlt && altDrive != null ? "" : altDrive ?? "");
 		string cdSwitch = build.IsExpansion && prefixes.Other.Length > 0 ? AltDriveSwitch + prefixes.Other[0] : AltDriveSwitch;
 
-		// With neither variable in the host's environment, the install's own ES.BAT says which layout it has, and the disc
-		// the Settings window names (Es1Disc) stands in for the CD drive, whose letters ES.BAT holds
-		// (docs/es1/shell/launcher.md#the-installers-esbat). A full install's names the CD in ALT_DRIVE, PREFER_ALT cleared;
-		// a minimum or medium install's names the install in ALT_DRIVE, PREFER_ALT set, and runs ESCD.EXE from the CD, so
-		// the empty prefix is the CD's current folder. Either way the data files are the install's and the flic player and
-		// the flics the disc's, so both prefixes stay empty, the empty one standing for the install's folder.
+		// With neither variable in the host's environment, the install's own ES.BAT says which layout it has, and the
+		// disc set in the Settings window (Es1Disc) stands in for the CD drive
+		// (docs/es1/shell/launcher.md#the-installers-esbat). In every layout the data files are the install's and the
+		// flic player and the flics the disc's, so both prefixes stay empty, and an empty prefix means the install folder.
 		var layout = Es1Layout.Full;
 		if (altDrive == null && !preferAlt && Es1EsBat.Read(installRoot) is { } esBat) {
 			if (esBat is { PreferAlt: true, AltDrive: null }) {
@@ -136,12 +133,10 @@ public static class Es1Launcher {
 
 		using var disc = altDrive == null ? Es1Disc.OpenRemembered(installRoot) : null;
 		if (layout == Es1Layout.MinimumOrMedium && disc == null) {
-			// Retail's ES.BAT changes to the CD drive before it runs escd there, which fails with no disc in the drive.
 			Console.Error.WriteLine($"This install leaves the programs on the Metaltech: Earthsiege disc, and no disc is kept: its {Es1EsBat.FileName} changes to the CD drive to run ESCD.EXE there. Choose the disc in Settings.");
 			return NoDiscExitStatus;
 		}
 
-		// 4. The disk check.
 		switch (HasDiskSpace(DiskSpaceNeeded, prefixes, build)) {
 			case null:
 				Console.Error.WriteLine($"{AltDriveVariable}'s drive {prefixes.Preferred} is not a letter (src\\es.cpp line 0x4f asserts here).");
@@ -152,26 +147,15 @@ public static class Es1Launcher {
 				return 0;
 		}
 
-		// The expansion's language, read after Mem_InitHeap and Launcher_SaveVideoMode (steps 6 and 7, which have no
-		// counterpart): one byte of data\language.cfg, 0 when it does not open or is empty.
 		byte language = build.IsExpansion ? ReadLanguage(prefixes) : (byte)0;
 
-		// 5. NO EFFECT: data\es.got, which holds step 2's free-memory figure, is not written: step 2's figure has no
-		// counterpart, and no reader of the file is known (docs/es1/shell/launcher.md#open). The expansion's launcher has no
-		// step 5.
-		// 6. Mem_InitHeap (000015dc)(20,000): this engine has no fixed heap.
-		// 7. Launcher_SaveVideoMode (00000b60), the BIOS's equipment byte and video mode, and at the end
-		// Launcher_RestoreVideoMode (00000b83): this engine sets no DOS video mode, so there is nothing to save or restore.
-
-		// 8. The flics' command lines, only with ALT_DRIVE set or the disc standing in for it; 9. the flic player looked for
-		// (docs/es1/shell/launcher.md#the-flics).
+		// The flics, only with ALT_DRIVE set or the disc standing in for it (docs/es1/shell/launcher.md#the-flics).
 		Flics? flics = altDrive != null ? new Flics(prefixes, altDrive, language)
 			: disc != null ? new Flics(prefixes, disc, language) : null;
 		bool flicPlayerFound = flics?.PlayerFound() == true;
 
-		// The expansion's step 9 also tests resource.cfg for a digital sound driver; without one each flic is given -Q. With
-		// one, retail passes an unfilled fifth argument (docs/es1/shell/launcher.md#the-expansions-launcher); none is given
-		// here (KNOWN_ISSUES_ES1.md).
+		// Without a digital sound driver the expansion gives each flic -Q. With one, retail passes an unfilled fifth argument
+		// (docs/es1/shell/launcher.md#the-expansions-launcher); none is given here (KNOWN_ISSUES_ES1.md).
 		IReadOnlyList<string> flicSwitches = build.IsExpansion && !HasSoundDriver(prefixes)
 			? [.. FlicSwitches, QuietFlicSwitch]
 			: FlicSwitches;
@@ -181,8 +165,8 @@ public static class Es1Launcher {
 		while (state != 0) {
 			switch (state) {
 				case 1:
-					// data\prefs.cfg opened rb to see that it is there. PLACEHOLDER: DETECT.EXE, which retail runs when it is
-					// not, is not ported; Es1Preferences.FirstRunOptions is written in its place.
+					// PLACEHOLDER: DETECT.EXE, which retail runs when data\prefs.cfg does not open, is not ported;
+					// Es1Preferences.FirstRunOptions is written in its place.
 					if (!Opens(prefixes.Path(PrefsPath))) {
 						string detect = flicPlayerFound ? flics!.OtherPath(DetectProgram) : prefixes.Path(DetectProgram);
 						try {
@@ -245,7 +229,6 @@ public static class Es1Launcher {
 			state = next;
 		}
 
-		// The end: Launcher_RestoreVideoMode (step 7) and Mem_HeapOff (00001658).
 		return 0;
 	}
 
@@ -272,13 +255,14 @@ public static class Es1Launcher {
 
 	/// <summary>
 	/// A turn of the simulator on the install's <c>data\</c> files, <c>spawnv</c>(0, <c>dbsim.exe</c>, ...), its status not
-	/// kept: the arguments read as <c>ES1DBSIM</c>'s <c>Sim_ParseCommandLine</c> (<c>00058e74</c>) and
-	/// <c>Sim_PreParseCommandLine</c> (<c>00058e30</c>) read them, and the expansion's parser (<c>ES1XDBSIM</c>
-	/// <c>0005ef90</c>) <c>-F</c> and <c>-G</c> too (docs/es1/simulation/main-loop.md#the-command-line,
-	/// docs/es1/simulation/main-loop.md#the-expansions-switches). <c>-D</c>, <c>-p</c>, <c>-r</c>, <c>-s</c>, the language
-	/// and whether an argument opens with <c>-c</c> are handed to <see cref="Es1MissionHost.Run"/>; <c>-c</c>'s
-	/// <c>ALT_DRIVE</c> is the install's paths and the disc here. <c>-eggplant</c> is what the simulator's step 6 refusal
-	/// tests, which <see cref="Es1MissionHost"/> does not make. The switches the simulator does not take are reported.
+	/// kept. The arguments are read as <c>ES1DBSIM</c>'s <c>Sim_ParseCommandLine</c> (<c>00058e74</c>) and
+	/// <c>Sim_PreParseCommandLine</c> (<c>00058e30</c>) read them, and the expansion's <c>-F</c> and <c>-G</c> as
+	/// <c>ES1XDBSIM</c>'s parser (<c>0005ef90</c>) does (docs/es1/simulation/main-loop.md#the-command-line,
+	/// docs/es1/simulation/main-loop.md#the-expansions-switches).
+	///
+	/// <para>The install's paths and the disc stand in for the <c>ALT_DRIVE</c> that <c>-c</c> allows. The simulator's
+	/// refusal to start without <c>-eggplant</c> (docs/es1/simulation/main-loop.md#starting--sim_main-00059350) is not
+	/// made. A retail switch the simulator does not take yet is reported.</para>
 	/// </summary>
 	/// <param name="installRoot">The install folder.</param>
 	/// <param name="build">The build the install runs.</param>
@@ -348,11 +332,10 @@ public static class Es1Launcher {
 	}
 
 	/// <summary>
-	/// <c>Launcher_BuildArgs</c> (<c>00000518</c>): the launcher's own arguments, then by state <c>-a</c> and <c>-c</c> for
-	/// the shell's states and <c>-c</c> for the simulator's with the flic player found, <c>-D</c> first for state 5, and
-	/// last <c>-eggplant</c>. The expansion's (<c>000004ec</c>) puts <c>-</c> and the language after the launcher's own
-	/// arguments when it is not 0, and gives the shell's states the CD switch before <c>-a</c>. Retail's vector opens with
-	/// the launcher's <c>argv[0]</c>; this one leaves it out, as both hosts take a command line after the program's path.
+	/// <c>Launcher_BuildArgs</c> (<c>00000518</c>, the expansion's <c>000004ec</c>): the launcher's own arguments, then the
+	/// switches for the state's program (docs/es1/shell/launcher.md#a-programs-command-line--launcher_buildargs-00000518,
+	/// docs/es1/shell/launcher.md#the-expansions-launcher). Retail's vector opens with the launcher's <c>argv[0]</c>; this
+	/// one leaves it out, as both hosts take a command line after the program's path.
 	/// </summary>
 	/// <param name="arguments">The launcher's own command line after the program's path.</param>
 	/// <param name="state"><c>Launcher_State</c>, which says the program and its switches.</param>
@@ -392,14 +375,13 @@ public static class Es1Launcher {
 	}
 
 	/// <summary>
-	/// <c>Launcher_HasDiskSpace</c> (<c>000003bc</c>)(bytes, <c>Launcher_PreferredPrefix</c>), and the expansion's
-	/// (<c>000003c3</c>), which has no assert (docs/es1/shell/launcher.md#the-disk-check--launcher_hasdiskspace-000003bc,
-	/// docs/es1/shell/launcher.md#the-expansions-functions). The drive is the install's with an empty prefix, standing in
-	/// for DOS's current drive, and otherwise the prefix's first character's, or in the expansion's the drive its number
-	/// names.
+	/// <c>Launcher_HasDiskSpace</c> (<c>000003bc</c>), and the expansion's (<c>000003c3</c>), which has no assert
+	/// (docs/es1/shell/launcher.md#the-disk-check--launcher_hasdiskspace-000003bc,
+	/// docs/es1/shell/launcher.md#the-expansions-functions). The prefix's first character gives the drive; an empty prefix
+	/// gives the install's, standing in for DOS's current drive.
 	/// </summary>
 	/// <param name="bytes">The free bytes needed.</param>
-	/// <param name="prefixes">The prefixes, whose preferred one names the drive.</param>
+	/// <param name="prefixes">The prefixes, whose preferred one gives the drive.</param>
 	/// <param name="build">The build the install runs, which says whether the assert is there.</param>
 	/// <returns>
 	/// True when the drive has at least <paramref name="bytes"/> free, and for a drive with no free-space answer, which
@@ -437,10 +419,8 @@ public static class Es1Launcher {
 	}
 
 	/// <summary>
-	/// <c>Launcher_ReadExitCfg</c> (<c>00000448</c>): <c>data\exit.cfg</c> opened <c>r+b</c> through
-	/// <c>Launcher_PreferredPrefix</c> and <c>fread</c>(<c>Launcher_State</c>, 4, 1) from it: up to 4 bytes over
-	/// state's low bytes, the bytes past the file's end keeping their value, so the programs' 2-byte
-	/// code lands in the low word (docs/es1/shell/launcher.md#the-loop).
+	/// <c>Launcher_ReadExitCfg</c> (<c>00000448</c>): <see cref="Es1ExitCfg.ReadOver"/> on <c>data\exit.cfg</c> through
+	/// <c>Launcher_PreferredPrefix</c> (docs/es1/shell/launcher.md#the-loop).
 	/// </summary>
 	/// <param name="prefixes">The prefixes, whose preferred one the file is read through.</param>
 	/// <param name="state"><c>Launcher_State</c> as it stands, whose bytes the file's replace.</param>
@@ -475,9 +455,9 @@ public static class Es1Launcher {
 	}
 
 	/// <summary>
-	/// The expansion's <c>Launcher_HasSoundDriver</c> (<c>000005c2</c>), (<c>Launcher_PreferredPrefix</c>): <c>[SoundFX]</c>'s
-	/// <c>Driver#</c> in <c>resource.cfg</c> through the prefix, the empty string when the file, the section or the key is
-	/// missing (docs/es1/shell/launcher.md#the-expansions-launcher).
+	/// The expansion's <c>Launcher_HasSoundDriver</c> (<c>000005c2</c>): whether <c>resource.cfg</c>, through
+	/// <c>Launcher_PreferredPrefix</c>, sets a digital sound driver in <c>[SoundFX]</c>'s <c>Driver#</c>
+	/// (docs/es1/shell/launcher.md#the-expansions-launcher).
 	/// </summary>
 	/// <param name="prefixes">The prefixes, whose preferred one the file is read through.</param>
 	/// <returns>False when the value is empty or starts with <c>0</c>, which the set-up writes for no digital device; true otherwise.</returns>
@@ -487,7 +467,7 @@ public static class Es1Launcher {
 			string path = prefixes.Path(Es1ResourceCfg.FileName);
 			bytes = File.Exists(path) ? File.ReadAllBytes(path) : null;
 		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) {
-			// The file does not open: Profile_Load leaves the list empty, and the default stands.
+			// The file does not open, so the value is the empty default.
 		}
 
 		string value = Es1Profile.Parse(bytes).GetString(Es1ResourceCfg.SoundFx, Es1ResourceCfg.Driver) ?? "";
@@ -553,11 +533,9 @@ public static class Es1Launcher {
 	}
 
 	/// <summary>
-	/// The two flics' command lines <c>Launcher_Main</c> builds with <c>ALT_DRIVE</c> set, and the flic player's probe path
-	/// (docs/es1/shell/launcher.md#the-flics); or, with the disc the Settings window names standing in for
-	/// <c>ALT_DRIVE</c> (<see cref="Es1Disc"/>), the same files on that disc. The expansion's launcher takes the flics by
-	/// <c>Launcher_Language</c>: <c>F</c> the French ones, <c>G</c> the German, and any other byte the base's
-	/// (docs/es1/shell/launcher.md#the-expansions-launcher).
+	/// The two flics' command lines <c>Launcher_Main</c> builds with <c>ALT_DRIVE</c> set, and the flic player's probe
+	/// path (docs/es1/shell/launcher.md#the-flics); or, with the disc set in the Settings window standing in for
+	/// <c>ALT_DRIVE</c> (<see cref="Es1Disc"/>), the same files on that disc.
 	/// </summary>
 	private sealed class Flics {
 		private readonly Prefixes _prefixes;
@@ -565,17 +543,19 @@ public static class Es1Launcher {
 		private readonly string? _altDrive;
 		private readonly GameDisc? _disc;
 
-		/// <summary>The flic drive's paths for <c>PLAYFLIC.EXE</c> and its flic.</summary>
+		/// <summary>The intro's command line: the paths of <c>PLAYFLIC.EXE</c> and of the flic, on the flic drive or the disc.</summary>
 		public (string Program, string File) Intro { get; }
+
+		/// <summary>The end flic's command line, as <see cref="Intro"/>.</summary>
 		public (string Program, string File) End { get; }
 
 		/// <summary><c>Launcher_PrefixPath</c>(<c>Launcher_OtherPrefix</c>, <c>playflic.exe</c>).</summary>
 		public string Probe { get; }
 
 		/// <summary>
-		/// The starting drive is the install's, standing in for <c>dos_getdrive</c>'s, or none off Windows; the flic drive
-		/// the other prefix's first character when the preferred prefix is empty, and the starting drive otherwise. The
-		/// preferred drive is not taken (<see cref="Play"/>).
+		/// The flics on drive letters (docs/es1/shell/launcher.md#the-flics). The install's drive stands in for the one
+		/// <c>dos_getdrive</c> gives, and there is none off Windows. Retail's preferred drive is not worked out, as the
+		/// install folder stands in for it.
 		/// </summary>
 		/// <param name="prefixes">The launcher's prefixes.</param>
 		/// <param name="altDrive"><c>ALT_DRIVE</c>'s value, which the flics' sounds may be read under (<see cref="Es1FlicHost.Run"/>).</param>
@@ -619,6 +599,7 @@ public static class Es1Launcher {
 		};
 
 		/// <summary><c>Launcher_FileReadable</c>(the probe path), the probe taken on the disc when there is one.</summary>
+		/// <returns>Whether the flic player is there.</returns>
 		public bool PlayerFound() => _disc != null ? _disc.FileExists(Probe) : FileReadable(Probe);
 
 		/// <summary><c>Launcher_PrefixPath</c>(<c>Launcher_OtherPrefix</c>, path), or where it is on the disc, for a message.</summary>
@@ -627,12 +608,10 @@ public static class Es1Launcher {
 		public string OtherPath(string path) => _disc != null ? _disc.Describe(path) : _prefixes.OtherPath(path);
 
 		/// <summary>
-		/// A flic played: <c>dos_setdrive</c>(the preferred drive), <c>spawnl</c>(0, program, program, file,
-		/// <paramref name="switches"/>) and <c>dos_setdrive</c>(the starting drive), its status not kept. The program is
-		/// <see cref="Es1FlicHost"/>. The file's path is taken as the host's file system resolves it, a drive-relative one against the process's current
-		/// folder on that drive, as DOS's does, and one with no drive against the current folder; with a disc it is taken
-		/// on the disc. The preferred drive, DOS's current one while the player runs, is where it reads <c>RESOURCE.CFG</c>,
-		/// which the install folder stands in for.
+		/// A flic played by <see cref="Es1FlicHost"/>, which stands in for <c>PLAYFLIC.EXE</c>, its status not kept
+		/// (docs/es1/shell/launcher.md#the-flics). With a disc the file is read from it. Otherwise the host's file system
+		/// resolves the path: a drive-relative one against the process's current folder on that drive, as DOS does, and one
+		/// with no drive against the current folder.
 		/// </summary>
 		/// <param name="flic">The flic's command line, <see cref="Intro"/> or <see cref="End"/>.</param>
 		/// <param name="switches"><c>-B1000000</c> and <c>-S83</c>, and the expansion's <c>-Q</c> without a digital sound driver.</param>

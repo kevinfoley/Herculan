@@ -11,14 +11,9 @@ using Herculan.Es1.View;
 namespace Herculan.Es1.Shell.MessageBox;
 
 /// <summary>
-/// The shell's lip-sync player <c>Shell_LipSyncPlayer</c> (<c>0009afd4</c>), <c>0x1b</c> bytes, which holds one talking head
-/// and one line (docs/es1/shell/message-box.md#the-talking-head): the face's <c>.TTM</c> script, the line's lip-sync
-/// records and its sound, the lip-sync list's lines, and the line's clock <c>ShellSnc_Clock</c> (<c>00082658</c>) on the
-/// shell's timer. Each member starts as <c>ShellData_StaticInit</c> (<c>00020b68</c>) leaves it: the handle <c>0xff</c>, the rest
-/// 0.
-///
-/// <para>The line's voice, its <c>.RAW</c>, is a sound the shell's manager (<see cref="Sound"/>) makes on its name index 0
-/// (<see cref="OpenSound"/>); the line's timing is the lip-sync script's, so a line with no voice still ends on its own.</para>
+/// The shell's lip-sync player <c>Shell_LipSyncPlayer</c> (<c>0009afd4</c>), which holds one talking head and one line
+/// (docs/es1/shell/message-box.md#the-talking-head). Each member starts as <c>ShellData_StaticInit</c>
+/// (<c>00020b68</c>) leaves it.
 /// </summary>
 public sealed class Es1LipSyncPlayer {
 	/// <summary>The name index <c>ShellSnc_OpenSound</c> renames to the line's <c>.RAW</c>, <c>res32\xxxxxxxx.sfx</c> in the shell's names.</summary>
@@ -78,6 +73,7 @@ public sealed class Es1LipSyncPlayer {
 	private readonly Func<string, string, byte[]?>? _read;
 	private readonly Es1MessageBoxRecord _box;
 
+	/// <param name="display">The video memory the talking head is drawn into.</param>
 	/// <param name="read">The shell's resource reader, (folder, name) to the file's bytes or null.</param>
 	/// <param name="box">The message box whose <i>up</i> byte <see cref="Stop"/> clears.</param>
 	public Es1LipSyncPlayer(Es1VideoMemory display, Func<string, string, byte[]?>? read, Es1MessageBoxRecord box) {
@@ -157,16 +153,10 @@ public sealed class Es1LipSyncPlayer {
 	}
 
 	/// <summary>
-	/// <c>maybe_SncList_PlayEntry</c> (<c>000453be</c>), from
-	/// <c>DigitalDialogBox_Ctor</c> (docs/es1/shell/message-box.md#loading-a-line): a line still playing stopped; the list
-	/// <paramref name="a"/> for <paramref name="b"/> 1, <paramref name="a"/> + 8 for 2, 10 for 3 and 0 otherwise loaded
-	/// (<see cref="LoadList"/>); and line <paramref name="line"/>'s first name, its lip-sync script, loaded
-	/// (<see cref="LoadScript"/>). Retail reads the lines without a bounds test; a line the list does not hold, or a list
-	/// index past the table, loads no script here, an engine guard.
-	/// <para>The expansion's <c>000406c4</c> reads <see cref="ExpansionListNames"/>: the list <paramref name="a"/> for
-	/// <paramref name="b"/> 1, <paramref name="a"/> + 10 for 2, for 3 <see cref="ExpansionOpeningList"/> in battle set 0
-	/// (the word <c>0009e5b8</c>), <see cref="GermanOpeningList"/> there in German (<see cref="Es1ShellData.Language"/>), and
-	/// <see cref="ExpansionBattleSetOpeningList"/> in any other, and 0 otherwise.</para>
+	/// <c>maybe_SncList_PlayEntry</c> (<c>000453be</c>, <c>ES1XGO 000406c4</c>), from <c>DigitalDialogBox_Ctor</c>
+	/// (docs/es1/shell/message-box.md#loading-a-line, and for the expansion's lists
+	/// docs/es1/shell/message-box.md#the-expansions-message-box). Retail reads the lines without a bounds test; a line the
+	/// list does not hold, or a list index past the table, loads no script here, an engine guard.
 	/// </summary>
 	/// <param name="a">The base list number.</param>
 	/// <param name="b">The list selector, 1 to 3.</param>
@@ -205,12 +195,9 @@ public sealed class Es1LipSyncPlayer {
 	private Es1NameList? Line(short line) => _lines != null && line >= 0 && line < _lines.Length ? _lines[line] : null;
 
 	/// <summary>
-	/// <c>maybe_SncList_Load</c> (<c>000455dc</c>)(<c>SNC\</c><paramref name="name"/>) (docs/es1/shell/message-box.md#loading-a-line):
-	/// the count byte read into <see cref="LineCount"/>'s low byte; when the count is not 0, the name lists replaced, the
-	/// face's script name read, the script before it closed, the new one opened playing on <see cref="_context"/>
-	/// (<c>Ttm_Open</c>(0, 0, <c>+0x15</c>, name)), its page set to 0, <c>0x19</c> and 1 in turn, run after each page the
-	/// script takes (<c>Ttm_RunScript</c>), and set to 1 once more. A list that does not read changes nothing here, as a
-	/// count of 0 does, an engine guard: retail reads the count from the failed stream.
+	/// <c>maybe_SncList_Load</c> (<c>000455dc</c>)(<c>SNC\</c><paramref name="name"/>)
+	/// (docs/es1/shell/message-box.md#loading-a-line): the lines' names and the face's script. A list that does not read
+	/// changes nothing here, as a count of 0 does, an engine guard: retail reads the count from the failed stream.
 	/// </summary>
 	/// <param name="name">The list's file name within <c>SNC\</c>.</param>
 	private IEnumerable<Es1ShellWait> LoadList(string name) {
@@ -245,11 +232,9 @@ public sealed class Es1LipSyncPlayer {
 	}
 
 	/// <summary>
-	/// <c>ShellSnc_Load</c> (<c>0004589c</c>) (docs/es1/shell/message-box.md#loading-a-line):
-	/// <c>SNC\</c><paramref name="name"/>'s records, each delta added to the running total from the second record on,
-	/// so each holds the clock reading it ends at, as an <c>int16</c> sum read unsigned; and the index set to 0. The
-	/// records before are not freed first, as retail's are not. A script that does not read leaves no records here, an
-	/// engine guard: retail reads its length from the failed stream.
+	/// <c>ShellSnc_Load</c> (<c>0004589c</c>)(<c>SNC\</c><paramref name="name"/>)
+	/// (docs/es1/shell/message-box.md#loading-a-line). The records before are not freed first, as retail's are not. A
+	/// script that does not read leaves no records here, an engine guard: retail reads its length from the failed stream.
 	/// </summary>
 	/// <param name="name">The script's file name within <c>SNC\</c>.</param>
 	private void LoadScript(string name) {
@@ -276,10 +261,7 @@ public sealed class Es1LipSyncPlayer {
 
 	/// <summary>
 	/// <c>maybe_SncList_StartSound</c> (<c>0004544a</c>), from each <c>DialogBox_Draw</c>
-	/// (docs/es1/shell/message-box.md#loading-a-line): with a face and neither <see cref="Playing"/> nor
-	/// <see cref="StopRequested"/> set, <see cref="Playing"/> set, line <paramref name="line"/>'s second name, its
-	/// <c>.RAW</c>, opened with <see cref="OpenSound"/> and started through its slot <c>+0x10</c> (<c>DigiSound_Play</c>)
-	/// while <paramref name="radioOption"/> is above 0, and the clock set to 0. A line the list does not hold, which retail
+	/// (docs/es1/shell/message-box.md#loading-a-line): starts the line, once. A line the list does not hold, which retail
 	/// reads without a bounds test, opens no sound here, an engine guard.
 	/// </summary>
 	/// <param name="line"><c>MessageBox_Line</c> (<c>000aad5c</c>) as it is at the draw.</param>
@@ -302,14 +284,9 @@ public sealed class Es1LipSyncPlayer {
 	}
 
 	/// <summary>
-	/// <c>ShellSnc_OpenSound</c> (<c>00045801</c>) (docs/es1/shell/message-box.md#loading-a-line): nothing while the
-	/// radio option is <c>TEXT ONLY</c> (0), or with no manager, <see cref="LineSound"/> left as it is; otherwise a
-	/// wait while the manager's object slot 0 plays, then <see cref="SoundFolder"/>\<paramref name="name"/> put on name
-	/// index 0 (<see cref="Es1SoundManager.SetSampleName"/>) and, when that succeeds, <see cref="LineSound"/> made on
-	/// it (<see cref="Es1SoundManager.CreateObject"/>(2, 0, 0)) and loaded, or else cleared. Retail's wait spins while
-	/// the timer serves the driver; here each pass serves it (<see cref="Es1DigitalDriver.Update"/>), and an empty slot
-	/// 0, which retail calls through, waits for nothing, an engine guard. In the shell slot 0 holds the buttons' click,
-	/// the first object <see cref="Es1ShellSound.Init"/> makes.
+	/// <c>ShellSnc_OpenSound</c> (<c>00045801</c>) (docs/es1/shell/message-box.md#loading-a-line). Retail's wait spins
+	/// while the timer serves the driver; here each pass serves it (<see cref="Es1DigitalDriver.Update"/>), and an empty
+	/// slot 0, which retail calls through, waits for nothing, an engine guard.
 	/// </summary>
 	/// <param name="name">The sound's file name.</param>
 	/// <param name="radioOption"><c>Shell_RadioOption</c>.</param>
@@ -335,9 +312,7 @@ public sealed class Es1LipSyncPlayer {
 
 	/// <summary>
 	/// <c>maybe_SncList_Tick</c> (<c>000454c4</c>), each pass of <c>MessageBox_Run</c>'s loop
-	/// (docs/es1/shell/message-box.md#playing-it): the line stopped when <see cref="StopRequested"/> is set; then, while
-	/// <see cref="Playing"/> is set, the line advanced (<see cref="Advance"/>), the face's page set to the current record's
-	/// frame, the last record's once the index reaches the count, or −1 with no records, and its mode set to playing.
+	/// (docs/es1/shell/message-box.md#playing-it).
 	/// </summary>
 	public IEnumerable<Es1ShellWait> Tick() {
 		if (StopRequested) {
@@ -391,12 +366,9 @@ public sealed class Es1LipSyncPlayer {
 	}
 
 	/// <summary>
-	/// <c>maybe_SncList_Stop</c> (<c>00045556</c>) (docs/es1/shell/message-box.md#playing-it): with a face, its page set to
-	/// <c>0x1e</c>, or to 1 when the script has no such page, and run once, then the script closed and the handle emptied;
-	/// the line released (<see cref="Release"/>); and <see cref="Playing"/>, <see cref="StopRequested"/> and the message
-	/// box's <i>up</i> (<c>0009b013</c>) cleared.
-	/// <para>In the expansion a line that ran out, <see cref="StopRequested"/> set, is released only once its sound has
-	/// ended (docs/es1/shell/message-box.md#the-expansions-message-box); the base game cuts the sound there.</para>
+	/// <c>maybe_SncList_Stop</c> (<c>00045556</c>) (docs/es1/shell/message-box.md#playing-it). In the expansion a line that
+	/// ran out is released only once its sound has ended
+	/// (docs/es1/shell/message-box.md#the-expansions-message-box).
 	/// </summary>
 	public IEnumerable<Es1ShellWait> Stop() {
 		if (Handle != Es1TtmManager.NoHandle) {

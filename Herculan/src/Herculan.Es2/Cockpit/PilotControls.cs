@@ -109,6 +109,9 @@ public sealed class PilotControls {
 	/// The frame's pilot input: the machine's controls, the camera's axes, the missile's steering, and the observer
 	/// camera's keys — from the player, the tape, or nobody while a modal is up.
 	/// </summary>
+	/// <param name="controls">The keys the machine is flown with, or null.</param>
+	/// <param name="modalPanelOpen">Whether a modal panel is up.</param>
+	/// <param name="freeCameraKeys">The keys the observer camera reads, or null.</param>
 	/// <param name="gunsightPointer">The pointer the gunsight drag reads, in the forward view's art pixels.</param>
 	public void Update(IKeyState? controls, bool modalPanelOpen, IKeyState? freeCameraKeys,
 			GunsightPointer gunsightPointer) {

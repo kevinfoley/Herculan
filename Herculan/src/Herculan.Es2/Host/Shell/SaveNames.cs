@@ -25,6 +25,10 @@ sealed class SaveNames {
 	private readonly LocalizationTable _localization;
 	private readonly Func<bool> _padClicked;
 
+	/// <param name="game">The game in progress.</param>
+	/// <param name="saveScreen">The save tab the names are typed on.</param>
+	/// <param name="canvas">The shell's canvas.</param>
+	/// <param name="localization">The interface's strings.</param>
 	/// <param name="padClicked">Whether the click being handled was made with a gamepad.</param>
 	public SaveNames(GameInProgress game, ShellSaveScreen saveScreen, ShellCanvas canvas, LocalizationTable localization,
 			Func<bool> padClicked) {

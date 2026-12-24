@@ -34,7 +34,20 @@ internal static class PaperDollPainter {
 	/// the icons on top: the caller draws the region tints first, and the structural and internal
 	/// recolour then turns only the icons' own pixels blue, leaving the doll under an icon's rect as it is.</para>
 	/// </summary>
+	/// <param name="hud">The herc's cockpit art and layout.</param>
+	/// <param name="sprites">The HUD sprite atlas.</param>
+	/// <param name="view">The damage screen's category.</param>
+	/// <param name="dollBank">The paper doll's bank.</param>
+	/// <param name="doll">The doll's view entry.</param>
+	/// <param name="dollView">Which view of the doll is up.</param>
+	/// <param name="entries">The doll's hardpoint entries, or null.</param>
+	/// <param name="hardpoints">The subject's hardpoints.</param>
+	/// <param name="readings">The damage readings, or null.</param>
 	/// <param name="iconsOnTop">Whether the icons go on top of the region tints, as the tweak has them.</param>
+	/// <param name="dollLeft">The doll's left edge in device pixels.</param>
+	/// <param name="dollTop">The doll's top edge in device pixels.</param>
+	/// <param name="blit">Blits a bank's frame at a device position.</param>
+	/// <param name="fillRect">Fills one rectangle with a colour.</param>
 	internal static void AddHddWeaponIcons(CockpitArt hud, HudSpriteSheet sprites, HddDamageView view,
 			string dollBank, PaperDollGraphic.ViewEntry doll, int dollView, PaperDollGraphic.HardpointEntry[]? entries,
 			IReadOnlyList<DamageHardpoint?> hardpoints, IReadOnlyList<short>? readings, bool iconsOnTop, float dollLeft,
@@ -137,7 +150,16 @@ internal static class PaperDollPainter {
 	/// (docs/retail/formats/pdg-paper-doll.md#views). Matching pixels go out as merged horizontal runs
 	/// rather than one quad each.</para>
 	/// </summary>
+	/// <param name="hud">The herc's cockpit art and layout.</param>
+	/// <param name="sprites">The HUD sprite atlas.</param>
+	/// <param name="bank">The paper doll's bank.</param>
+	/// <param name="frame">The doll's frame in that bank.</param>
+	/// <param name="region">The region to repaint.</param>
+	/// <param name="reading">The region's damage reading, or null.</param>
 	/// <param name="repaintIntact">Whether to walk the region even when its colour and the tint agree.</param>
+	/// <param name="dollLeft">The doll's left edge in device pixels.</param>
+	/// <param name="dollTop">The doll's top edge in device pixels.</param>
+	/// <param name="fillRect">Fills one rectangle with a colour.</param>
 	internal static void AddPaperDollTint(CockpitArt hud, HudSpriteSheet sprites, string bank, int frame,
 			PaperDollGraphic.ViewRegion region, int? reading, bool repaintIntact, float dollLeft, float dollTop,
 			Action<float, float, float, float, Vector3> fillRect) {

@@ -89,8 +89,9 @@ public static class MissionFileLaunch {
 			out failure);
 
 	/// <summary>
-	/// Writes the handoff for a mission into a directory, as <see cref="Write(GameContent,
-	/// string, string, string, out string?)"/> does, and holds the mission as a <see cref="MissionDocument"/> for the
+	/// Writes the handoff for a mission into a directory, as
+	/// <see cref="Write(GameContent, string, string, string, bool, out string)"/>
+	/// does, and holds the mission as a <see cref="MissionDocument"/> for the
 	/// mission editor: the <c>.MSN</c> and <c>.ENG</c> the load read, generated with the flags and header words the load
 	/// used and draws from VSHELL's generator as it stood when the load began drawing, so the document's every generation
 	/// draws what this handoff's did (docs/herculan/editor-design.md#what-moves-the-random-draws).
@@ -264,9 +265,16 @@ public static class MissionFileLaunch {
 	/// <summary>
 	/// The load of the mission at a career position, read from the archives.
 	/// </summary>
+	/// <param name="shellContent">The archives the shell reads.</param>
+	/// <param name="installRoot">The game's install.</param>
 	/// <param name="stage">The career stage.</param>
 	/// <param name="mission">The mission's position in the stage.</param>
+	/// <param name="directory">The folder the handoff is written into.</param>
+	/// <param name="random">The generator the load draws from.</param>
+	/// <param name="generating">The mission generation hook, or null.</param>
 	/// <param name="ownWorld">Reaches a stage-0 mission's training load alone.</param>
+	/// <param name="squad">The squad the load fielded.</param>
+	/// <param name="failure">The reason the handoff cannot be written, else null.</param>
 	private static string? WriteAt(GameContent shellContent, string installRoot, int stage, int mission, string directory,
 			SimRandom random, MissionGenerating? generating, bool ownWorld, out MissionSquad? squad, out string? failure) {
 		string installData = ShellWorkingFiles.DataDirectory(installRoot);
@@ -353,8 +361,18 @@ public static class MissionFileLaunch {
 	/// The load <see cref="WriteUnlisted"/> makes, of a mission's <c>.MSN</c> and its text, read, with every
 	/// squadmate fielded.
 	/// </summary>
+	/// <param name="shellContent">The archives the shell reads.</param>
+	/// <param name="installData">The install's <c>data\</c> folder.</param>
+	/// <param name="missionPath">The path of the mission's <c>.MSN</c>.</param>
 	/// <param name="msn">The mission's <c>.MSN</c>.</param>
 	/// <param name="text">The mission's text, or null.</param>
+	/// <param name="directory">The folder the handoff is written into.</param>
+	/// <param name="random">The generator the load draws from.</param>
+	/// <param name="clearList">The clear list the load is given.</param>
+	/// <param name="generating">The mission generation hook, or null.</param>
+	/// <param name="ownWorld">Whether the mission's own zone and theater are kept.</param>
+	/// <param name="squad">The squad the load fielded.</param>
+	/// <param name="failure">The reason the handoff cannot be written, else null.</param>
 	private static string? LoadUnlisted(GameContent shellContent, string installData, string missionPath, byte[] msn, byte[]? text,
 			string directory, SimRandom random, short[] clearList, MissionGenerating? generating, bool ownWorld,
 			out MissionSquad? squad, out string? failure) {
@@ -376,10 +394,19 @@ public static class MissionFileLaunch {
 	/// the new career on a row, then the training load of that mission, with
 	/// every squadmate fielded.
 	/// </summary>
+	/// <param name="shellContent">The archives the shell reads.</param>
+	/// <param name="options">The player's preferences.</param>
 	/// <param name="row">The career row.</param>
+	/// <param name="instantAction">Whether the load is Instant Action's.</param>
 	/// <param name="msn">The mission's <c>.MSN</c>.</param>
 	/// <param name="text">The mission's text, or null.</param>
 	/// <param name="missionPath">The mission's path.</param>
+	/// <param name="directory">The folder the handoff is written into.</param>
+	/// <param name="random">The generator the load draws from.</param>
+	/// <param name="clearList">The clear list the load is given.</param>
+	/// <param name="generating">The mission generation hook, or null.</param>
+	/// <param name="ownWorld">Whether the mission's own zone and theater are kept.</param>
+	/// <param name="failure">The reason the handoff cannot be written, else null.</param>
 	private static ShellTrainingHandoff? LoadTraining(GameContent shellContent, SimulatorPreferences options, int row,
 			bool instantAction, string missionPath, byte[] msn, byte[]? text, string directory, SimRandom random, short[] clearList,
 			MissionGenerating? generating, bool ownWorld, out string? failure) {

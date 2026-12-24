@@ -6,12 +6,15 @@ using Herculan.Es1.View;
 
 namespace Herculan.Es1.Shell.Menus;
 
-/// <summary>
-/// What a menu and its window draw and read with: the shell's display, its archives, its shared data, the window
-/// globals, the dirty list, the screen state, the mission the shell loads, the options <c>Prefs_Options</c>
-/// (<c>000aa24e</c>), the picture tiles' and CREW's bitmap arrays, ARMING's statics and the animations' script handles.
-/// This engine's bundle of retail's globals, passed where retail reads them.
-/// </summary>
+/// <summary>What a menu and its window draw and read with: this engine's bundle of retail's globals, passed where retail reads them.</summary>
+/// <param name="Display">The shell's display.</param>
+/// <param name="Content">The shell's archives.</param>
+/// <param name="Data">The shell's shared data.</param>
+/// <param name="Globals">The menus' window globals.</param>
+/// <param name="Dirty">The dirty list.</param>
+/// <param name="Screens">The screen state.</param>
+/// <param name="Mission">The mission the shell loads.</param>
+/// <param name="Preferences">The options <c>Prefs_Options</c> (<c>000aa24e</c>).</param>
 public sealed record Es1MenuContext(Es1VideoMemory Display, GameContent Content, Es1ShellData Data, Es1MenuGlobals Globals,
 	Es1DirtyList Dirty, Es1ShellScreens Screens, Es1ShellMission Mission, Es1Preferences Preferences) {
 	/// <summary>The bitmap arrays the picture tiles and CREW's hotspots draw from, retail's statics.</summary>
@@ -64,6 +67,7 @@ public class Es1Menu {
 	/// Slot <c>+8</c>, the menu's message handler, given the address of <see cref="Es1ShellScreens.HandleMessage"/>'s copy
 	/// of the message, which it may change: <c>Menu_OnMessage</c> (<c>0003b764</c>), nothing.
 	/// </summary>
+	/// <param name="message">The menu message.</param>
 	public virtual void OnMessage(ref Es1MenuMessage message) {
 	}
 
@@ -86,19 +90,8 @@ public class Es1Menu {
 	}
 
 	/// <summary>
-	/// <c>Menu_Open</c> (<c>0003969e</c>) (docs/es1/shell/menus.md#opening-a-menu--menu_open-0003969e): the number
-	/// kept, <see cref="Es1MenuGlobals.SyncPointer"/> set and the window built
-	/// (<see cref="Es1MenuBuild.BuildFromDlg"/>); the window made the active one; the number's control changes (1310's
-	/// <see cref="Es1PrefsMenu.SetOpeningControls"/>, the expansion's 1330's
-	/// <see cref="Es1BattlesetAlert.SetTransferState"/>, 1100's, 1000's, 1200's, 1610's
-	/// <see cref="Es1CrewAssignMenu.SetOpeningControls"/>, 1800's and 1820's
-	/// <see cref="Es1ArmingMenu.SetOpeningControls"/>, in <c>Shell_Mode</c> 1, 1700's
-	/// <see cref="Es1ServiceBayMenu.SetButtons"/>, and 1920's <see cref="Es1SystemRepairMenu.SetPlusState"/> of
-	/// <c>Repair_StepCost</c> against <c>Career_Salvage</c>, and 2000's
-	/// <see cref="Es1FabricationMenu.SetOpeningControls"/>); unless the number is 9999, the focus and the pointer on
-	/// the first control whose key is <c>Space</c>, or on control 0; 1900's change after the focus
-	/// (<see cref="Es1RepairMenu.SetOpeningControls"/>); the saved background allocated, zeroed; and
-	/// <see cref="Es1MenuGlobals.InputReady"/> set.
+	/// <c>Menu_Open</c> (<c>0003969e</c>) (docs/es1/shell/menus.md#opening-a-menu--menu_open-0003969e). The expansion's
+	/// changes to LOAD BATTLESET (1330) and CAREER BACKUPS are made among step 3's.
 	/// </summary>
 	/// <param name="number">The menu's number.</param>
 	public void Open(short number) {
@@ -209,6 +202,8 @@ public class Es1Menu {
 	/// A control made inactive as <c>Menu_Open</c> does it: the state 2 and <i>changed</i> written, no slot called. Retail
 	/// indexes the controls with a −1 it is not given here; an index of −1 changes nothing, an engine guard.
 	/// </summary>
+	/// <param name="window">The window.</param>
+	/// <param name="index">The control's index.</param>
 	private static void MakeInactive(Es1DUIWindow window, short index) {
 		if (index < 0) {
 			return;
@@ -219,14 +214,8 @@ public class Es1Menu {
 	}
 
 	/// <summary>
-	/// <c>Menu_Close</c> (<c>0003b138</c>)(menu) (docs/es1/shell/menus.md#closing-a-menu--menu_close-0003b138):
-	/// <see cref="Es1MenuGlobals.InputReady"/> cleared; while <see cref="Es1ShellScreens.PageShown"/> is set, the saved
-	/// background put back at the window's corner with <c>Region_Restore</c>, first on the draw page the display holds and
-	/// then on page 2, and the window's box (its right − left by its bottom − top) added as dirty with delay 1; the
-	/// background freed; the active window cleared; the window destroyed, with <c>DUIWindow_Dtor</c> for the six menus at
-	/// <c>00081b90</c> and <c>MTWindow_Dtor</c> for the rest; and the full-screen render context made again for the scripts.
-	/// The expansion's (<c>ES1XGO 00037db8</c>) also puts the background back and adds the box only while
-	/// <see cref="Es1MenuGlobals.RestoresBackground"/> is set, and sets it after.
+	/// <c>Menu_Close</c> (<c>0003b138</c>)(menu), and the expansion's (<c>ES1XGO 00037db8</c>)
+	/// (docs/es1/shell/menus.md#closing-a-menu--menu_close-0003b138).
 	/// </summary>
 	public void Close() {
 		var globals = Context.Globals;
@@ -280,6 +269,7 @@ public sealed class Es1MainMenu : Es1Menu {
 	/// message's target, the case of the table at <c>000809b8</c> (cases at <c>000809d0</c>); nothing for any other target.
 	/// Each case but EXIT TO DOS sets <see cref="Es1ShellScreens.ReturnScreen"/>.
 	/// </summary>
+	/// <param name="message">The menu message.</param>
 	public override void OnMessage(ref Es1MenuMessage message) {
 		var screens = Context.Screens;
 		var mission = Context.Mission;
@@ -324,15 +314,9 @@ public sealed class Es1MainMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// RESUME's career part from <c>0002a78e</c> (docs/es1/shell/main-menu.md#resume), on the roster and its current record:
-	/// while no career is loaded, <c>Career_LoadCurrent</c> (<see cref="Es1CareerRoster.LoadCurrent"/>), then
-	/// <see cref="Es1CareerRoster.PeekNextCampaign"/>'s low byte <c>0xff</c> or <c>0x63</c>, the career lost or won, ends the
-	/// case with the target 1260 and <see cref="Es1ShellScreens.ReturnScreen"/> 1000; otherwise the target the record's word
-	/// <c>+4</c>, the career's mission loaded unless that is 1710 or the player's pilot is lost, <c>Career_BackupLine</c>
-	/// the last backup's line and <c>Career_Loaded</c> set. Then, with the player's pilot lost, the target 1250 and the
-	/// return screen 1000; otherwise the target the record's <c>+4</c>, 5555 for 1710 when the record's word <c>+0xa8</c>
-	/// is not −1, and <c>anm\esiege3.anm</c> to play after the next screen.
+	/// RESUME's career part from <c>0002a78e</c> (docs/es1/shell/main-menu.md#resume), on the roster and its current record.
 	/// </summary>
+	/// <param name="message">The menu message.</param>
 	private void ResumeCareer(ref Es1MenuMessage message) {
 		var screens = Context.Screens;
 		var roster = Context.Mission.Roster;
@@ -396,6 +380,7 @@ public sealed class Es1QuitAlert : Es1Menu {
 	/// and <see cref="Es1ShellScreens.QuitFlag"/> set. CANCEL (99) passes to <see cref="Es1ShellScreens.HandleMessage"/>'s
 	/// <i>back</i>.
 	/// </summary>
+	/// <param name="message">The menu message.</param>
 	public override void OnMessage(ref Es1MenuMessage message) {
 		if (message.Target == Proceed) {
 			Context.Screens.ExitCode = 0;

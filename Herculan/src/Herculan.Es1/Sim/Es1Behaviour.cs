@@ -138,8 +138,8 @@ public sealed class Es1BehaviourBlock {
 	public byte[] Latches { get; } = new byte[0x10];
 
 	/// <summary>
-	/// <c>Behaviour_SetState</c> (<c>0000fdfc</c>): the descriptor, the count 0, the countdown its dwell plus the jitter, the
-	/// latches and the scratch zeroed, then <c>+0x36</c> set.
+	/// <c>Behaviour_SetState</c> (<c>0000fdfc</c>): the descriptor installed, and the block's count, countdown, latches and
+	/// scratch reset (docs/es1/simulation/shields-and-behaviour-states.md#the-behaviour-block).
 	/// </summary>
 	public void SetState(Es1BehaviourDescriptor descriptor, Es1DwellJitter jitter) {
 		Descriptor = descriptor;

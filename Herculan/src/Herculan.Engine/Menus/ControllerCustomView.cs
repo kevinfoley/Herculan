@@ -13,7 +13,7 @@ namespace Herculan.Engine.Menus;
 /// each game function, how the throttle axis reads, and which action each button, axis end and hat direction sends, for a
 /// HERC and, in a game with one (<see cref="ControllerRows.HasRazor"/>), a RAZOR. It holds the draft of one device's mode
 /// and <see cref="ControllerProfile"/>, which the window loads and saves through <see cref="JoystickMapFile"/>.
-/// <b>This engine's own</b> (docs/herculan/plan-controller-profiles.md); what the player sees is
+/// <b>This engine's own</b>; what the player sees is
 /// docs/herculan/joystick-config.md, "Setting up a stick".
 ///
 /// <para>A device whose section has no Custom settings shows its default profile (<see cref="ControllerProfile.ForDevice"/>)

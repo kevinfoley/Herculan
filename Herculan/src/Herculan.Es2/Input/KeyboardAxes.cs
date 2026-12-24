@@ -38,6 +38,8 @@ public static class KeyboardAxes {
 	/// The frame's two pairs. Keys 0-7 add up until the first held diagonal, which replaces everything before
 	/// it and ends the group; of keys 8-13 only the first held counts.
 	/// </summary>
+	/// <param name="keys">The keys held.</param>
+	/// <param name="keyMap">Where each key is read from.</param>
 	/// <param name="throttleKeys">
 	/// Keypad <c>-</c> and <c>+</c> are axis keys: a RAZOR's, whose second pair's pitch is its throttle.
 	/// <c>Input_KeyjoyAxisKey</c> passes them on otherwise.

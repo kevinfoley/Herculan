@@ -5,7 +5,7 @@ namespace Herculan.Es1.Sim;
 
 /// <summary>
 /// The globals of the player's think, each an <c>int32</c> past the image's file bytes, so 0 when the simulator starts.
-/// The think is their only reader and writer (<c>es2_xref.py</c> finds no other reference), so retail resets none of them
+/// No reader or writer of them but the think is known, so retail resets none of them
 /// at a mission's start; the simulator runs one mission, and this engine builds them with each simulation.
 /// </summary>
 public sealed class Es1PlayerThinkGlobals {
@@ -46,11 +46,8 @@ public static class Es1PlayerThink {
 	public static readonly int[] DataLinkStepDelays = [5000, 5000, unchecked((int)0xffff9c40), 0];
 
 	/// <summary>
-	/// The think, for the first member of the machine's group alone; it answers 0. The waypoint arm: with a waypoint after
-	/// the cursor (<see cref="Es1MissionGroup.WaypointAt"/>) within <see cref="ArrivalRange"/> by
-	/// <c>Math_DistanceBetweenPoints2D</c> and not closing the route, computer message <see cref="WaypointMessage"/> and the
-	/// cursor stepped. Then by <see cref="Es1SimGlobals.HeaderWord3"/>, read before the waypoint arm: <see cref="TargetArm"/>,
-	/// <see cref="GoalArm"/> or <see cref="DataLinkArm"/>; any other selector runs none.
+	/// The think, for the first member of the machine's group alone; it answers 0. The waypoint arm, then the arm
+	/// <see cref="Es1SimGlobals.HeaderWord3"/> selects.
 	/// </summary>
 	public static short Think(Es1Mech mech, Es1SimGlobals globals) {
 		short selector = globals.HeaderWord3;
@@ -82,11 +79,7 @@ public static class Es1PlayerThink {
 		return 0;
 	}
 
-	/// <summary>
-	/// Selector 0: once, while <see cref="Es1PlayerThinkGlobals.MissionTargetAnnounced"/> is clear, when the machine's
-	/// target <c>+0x15e</c> is one <see cref="Es1MissionGroup.IsOrderTarget"/> passes, the latch set, computer message
-	/// <see cref="TargetMessage"/> and <see cref="Es1Mech.ObjectiveReached"/> set.
-	/// </summary>
+	/// <summary>Selector 0: once, when the machine's target is the order's, the message posted and the objective latched.</summary>
 	private static void TargetArm(Es1Mech mech, Es1MissionGroup group, Es1SimGlobals globals) {
 		var state = globals.PlayerThink;
 		if (state.MissionTargetAnnounced || mech.Target is not { } target || !group.IsOrderTarget(target)) {
@@ -112,14 +105,8 @@ public static class Es1PlayerThink {
 	}
 
 	/// <summary>
-	/// Selector 3, until <see cref="DataLinkSteps"/> lines are posted. The subject is <see cref="Es1MissionGroup.OrderTargetObject"/>.
-	/// It holds the link while it is not destroyed (<c>+0x93</c>), its group holds no action (<c>+0x16</c>), it lies within
-	/// <see cref="ArrivalRange"/> by <c>Math_DistanceBetweenPoints</c>, and the bearing to it (<c>Math_HeadingToward</c>)
-	/// less the heading, as an <c>int16</c>, plus the twist <c>+0x22e</c>, lies in [−<see cref="DataLinkArc"/>,
-	/// <see cref="DataLinkArc"/>), the sum unwrapped. Holding it, once <c>Timer_CountDown</c> has run the timer out: the
-	/// timer loaded from <see cref="DataLinkStepDelays"/> at the step, computer message <see cref="DataLinkMessage"/> + the
-	/// step, the step up by 1, and at <see cref="DataLinkSteps"/> <see cref="Es1Mech.DataLinkComplete"/> set. Otherwise
-	/// <see cref="DataLinkBrokenMessage"/> and the step back to 0 when a line has been posted, and the timer 0.
+	/// Selector 3, the data link: while the order's target holds the link, its lines posted on their delays, the last
+	/// completing it; a broken link starts over.
 	/// </summary>
 	private static void DataLinkArm(Es1Mech mech, Es1MissionGroup group, Es1SimGlobals globals) {
 		var state = globals.PlayerThink;

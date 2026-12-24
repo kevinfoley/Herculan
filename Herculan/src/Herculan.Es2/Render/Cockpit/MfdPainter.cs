@@ -44,6 +44,13 @@ internal sealed class MfdPainter {
 	/// rows. NAV MAP draws the terrain raster turned to the machine's heading, through a writer, and its centre cross;
 	/// MISSILE CAM draws whatever its screen last painted, the world from the missile going through another writer.</para>
 	/// </summary>
+	/// <param name="hud">The herc's cockpit art and layout.</param>
+	/// <param name="state">What the display shows this frame.</param>
+	/// <param name="blitDevice">Blits a bank's frame at a device position.</param>
+	/// <param name="blitDeviceClipped">The same, clipped to a rect.</param>
+	/// <param name="blitRotatedDevice">The same, rotated.</param>
+	/// <param name="drawText">Draws a run of text.</param>
+	/// <param name="fillRect">Fills one rectangle with a colour.</param>
 	/// <param name="drawNavMapTerrain">Draws the terrain raster turned to the machine's heading, or null to leave the screen on its flood.</param>
 	/// <param name="drawMissileView">Draws the world from the missile into the MISSILE CAM screen, or null to leave the screen on its flood.</param>
 	internal static void AddMfd(CockpitArt hud, CockpitHudState state,
@@ -379,7 +386,13 @@ internal sealed class MfdPainter {
 	/// then tinted region by region (see <see cref="PaperDollPainter.AddPaperDollTint"/>), or a flat silhouette from the
 	/// <c>BASES</c>, <c>VEHICLES</c> or <c>FLYERS</c> bank centred in the viewport.</para>
 	/// </summary>
+	/// <param name="hud">The herc's cockpit art and layout.</param>
 	/// <param name="subject">The machine the screen reports on: the squad roster's current entry for F1, the current selection for F5.</param>
+	/// <param name="blitDevice">Blits a bank's frame at a device position.</param>
+	/// <param name="drawLabel">Draws a label.</param>
+	/// <param name="fillRect">Fills one rectangle with a colour.</param>
+	/// <param name="x">Maps a display x to a device x.</param>
+	/// <param name="y">Maps a display y to a device y.</param>
 	private static void AddMfdStatusScreen(CockpitArt hud, MfdStatusSubject subject,
 			Action<string, int, float, float> blitDevice, MfdLabelWriter drawLabel,
 			Action<float, float, float, float, Vector3> fillRect,
@@ -746,6 +759,12 @@ internal sealed class MfdPainter {
 		float clipLeft, float clipTop, float clipRight, float clipBottom);
 
 	/// <summary>One run of glyphs, with the character at <c>hotkeyIndex</c> in an alternate font.</summary>
+	/// <param name="font">The font the run is drawn in.</param>
+	/// <param name="alternateFont">The font the hotkey character is drawn in.</param>
+	/// <param name="text">The run of glyphs.</param>
+	/// <param name="hotkeyIndex">The index of the character drawn in <paramref name="alternateFont"/>.</param>
+	/// <param name="deviceLeft">The run's left edge in device pixels.</param>
+	/// <param name="deviceTop">The run's top edge in device pixels.</param>
 	internal delegate float MfdTextWriter(string font, string alternateFont, string text,
 		int hotkeyIndex, float deviceLeft, float deviceTop);
 }

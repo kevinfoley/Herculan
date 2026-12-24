@@ -161,6 +161,14 @@ internal static class FlightPhysics {
 	/// <summary>
 	/// One step of the model.
 	/// </summary>
+	/// <param name="body">The body being flown.</param>
+	/// <param name="state">The model's state block.</param>
+	/// <param name="flight">The flight model's constants.</param>
+	/// <param name="aileron">The roll input.</param>
+	/// <param name="elevator">The pitch input.</param>
+	/// <param name="rudder">The yaw input.</param>
+	/// <param name="throttleAxis">The throttle input.</param>
+	/// <param name="groundHeight">The terrain height under the body.</param>
 	/// <param name="analogueThrottle">The original's input-preferences test, <see cref="Input.JoystickBindings.FlightThrottleIsLever"/>: when it holds
 	/// the axis is read as a position rather than a rate. It is a global in DBSIM, so it applies to
 	/// <i>every</i> airframe in the mission rather than only to the one the player flies — and an AI

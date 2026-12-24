@@ -70,10 +70,14 @@ public static class ShellDebrief {
 	/// </summary>
 	/// <param name="game">The career's game.</param>
 	/// <param name="hangar">The hangar read from the game.</param>
+	/// <param name="content">The archives the shell reads.</param>
+	/// <param name="missionVar">The bytes of the mission's <c>mission.var</c>.</param>
+	/// <param name="results">The bytes of the results the simulator wrote.</param>
 	/// <param name="campaign"><c>CampaignModeFlag == 1</c>.</param>
 	/// <param name="repairMode"><c>prefs.cfg</c> option 44 (docs/retail/simulation/preferences.md).</param>
 	/// <param name="manualBuild"><c>prefs.cfg</c> option 45 set.</param>
 	/// <param name="roll"><c>ShellRandom_Below</c> (<c>004659ec</c>), which the flown mission's text reload draws from.</param>
+	/// <param name="failure">The reason for a null result, else null.</param>
 	public static ShellDebriefResult? Process(PlayerSave game, ShellHangar hangar, GameContent content, byte[] missionVar,
 			byte[] results, bool campaign, int repairMode, bool manualBuild, Func<short, int> roll, out string? failure) {
 		if (ShellRepairCosts.Load(content) is not { } costs
@@ -192,7 +196,11 @@ public static class ShellDebrief {
 	/// machine was scrapped. An empty bay reads no status block, so the file's block for it is read as
 	/// the pilot's counters, as the original reads it.
 	/// </summary>
+	/// <param name="hangar">The game's hangar.</param>
+	/// <param name="costs">The repair cost catalog.</param>
 	/// <param name="bay">The bay.</param>
+	/// <param name="pilot">The bay's pilot.</param>
+	/// <param name="reader">The results, read up to this machine's block.</param>
 	private static int SettleMachine(ShellHangar hangar, ShellRepairCosts costs, int bay, PilotEntry pilot, Reader reader) {
 		var machine = hangar.Bay(bay);
 		if (machine != null) {

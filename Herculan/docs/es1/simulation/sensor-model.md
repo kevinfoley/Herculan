@@ -95,6 +95,8 @@ Slot `+0x40` is the turret twist and `+0x48` [the sensor arc](sim-object-base.md
 | `EnemySighted_CalloutRateLimit`, a countdown, its counter at `000af269` | `000af268` |
 | `PlayerMech` | `000bc42a` |
 
+All three lie past the image's file bytes, in the span the startup zero-fills ([the image](../formats/x32-executable.md#the-image)), so they start at 0.
+
 ## Open
 
 - **Open:** what calls `HeapPtr_DtorDetectionCopy`, to which `es2_xref.py` finds no branch or stored pointer.

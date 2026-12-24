@@ -124,6 +124,10 @@ public static class ShellSquadPanel {
 	/// the weapons screen's socket outline on it, then the readout for it and the eight
 	/// rows under it.
 	/// </summary>
+	/// <param name="surface">The surface painted on.</param>
+	/// <param name="font">The font.</param>
+	/// <param name="text">The shell's text painter.</param>
+	/// <param name="hangar">The game's hangar.</param>
 	/// <param name="selectedBay">The selected bay.</param>
 	/// <param name="pictures">The bay pictures, or null to draw none.</param>
 	/// <param name="outline">The weapons screen's socket outline, or null.</param>

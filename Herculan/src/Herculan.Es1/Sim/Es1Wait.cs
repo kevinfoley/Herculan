@@ -4,8 +4,8 @@ namespace Herculan.Es1.Sim;
 
 /// <summary>
 /// Where a piece of the frame stands waiting before it goes on, which the frame loop resumes it from
-/// (<see cref="Host.Es1FrameLoop"/>): the tick inside a panel's loop, or the frame's end inside a routine that waits for
-/// the monitor (docs/herculan/plan-es1-first-mission.md#decisions, decisions 2 and 11).
+/// (<see cref="Host.Es1FrameLoop"/>): the tick inside a panel's loop, or the frame's end inside a routine that waits
+/// for the monitor.
 ///
 /// <para>Retail's panel loops run inside <c>Sim_MainTick</c> until the panel closes
 /// (docs/es1/simulation/alert-panels.md#the-loop). The port suspends the tick at each pass of a loop and goes on from

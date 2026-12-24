@@ -110,7 +110,7 @@ public static class Es2TweakSettingDefinitions {
 	/// <summary>
 	/// A second hit on the cockpit inside the damage shake keeps the palette flash going for the rest
 	/// of the shake. Retail stops the flash when the second hit lands while the impact palette is
-	/// showing. See <see cref="CockpitHitShake.FlashSurvivesRestart"/>.
+	/// showing. See <see cref="View.CockpitHitShake.FlashSurvivesRestart"/>.
 	/// </summary>
 	public static readonly TweakSettingDefinition<bool> FlashThroughSecondHit = new("tweak.flash_through_second_hit", TweakCategory.Cosmetic, defaultValue: false, recommendedValue: false);
 

@@ -179,6 +179,9 @@ public sealed class ShellSurface {
 	/// One glyph, or any other indexed bitmap, at a top-left corner. Source index 0 is left alone, so a
 	/// glyph shows only its ink and whatever is under it stays.
 	/// </summary>
+	/// <param name="bitmap">The indexed bitmap.</param>
+	/// <param name="left">The left edge.</param>
+	/// <param name="top">The top edge.</param>
 	/// <param name="flags">
 	/// The blitter's flag word. 2 mirrors left to right, as DBSIM's glance view uses it
 	/// (docs/retail/simulation/cockpit-views.md), and every left/right pair in <c>gam\rpr_*.dat</c> is one frame
@@ -315,6 +318,9 @@ public sealed class ShellSurface {
 	/// <summary>A filled ellipse inside the inclusive box around a centre — <c>Gfx_FillEllipse</c> (<c>0045852c</c>)'s solid path.</summary>
 	/// <param name="cx">The centre's X.</param>
 	/// <param name="cy">The centre's Y.</param>
+	/// <param name="radiusX">The horizontal radius.</param>
+	/// <param name="radiusY">The vertical radius.</param>
+	/// <param name="index">The fill's palette index.</param>
 	public void FillEllipse(int cx, int cy, int radiusX, int radiusY, byte index) {
 		if (radiusX <= 0 || radiusY <= 0) {
 			Fill(cx - radiusX, cy - radiusY, cx + radiusX, cy + radiusY, index);

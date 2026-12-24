@@ -9,12 +9,9 @@ using Herculan.Es1.Sound;
 namespace Herculan.Es1.Shell;
 
 /// <summary>
-/// The shell's sound manager (docs/es1/shell/sound.md): <c>ShellSound_Manager</c>
-/// (<c>ES1GO 00082768</c>), which <see cref="Init"/> makes from <c>resource.cfg</c> at start-up with the 20 names of
-/// <see cref="Names"/> and no catalog, and the one sound it makes, the buttons' click <c>ShellSound_ButtonSound</c>
-/// (<c>0007fd00</c>), which the menus' buttons (<see cref="Menus.Es1MTButton"/>) and the shell's panels
-/// (<see cref="PlayClick"/>) play, and the song of the screen, <c>ShellMusic_Object</c> (<c>0007fcfc</c>)
-/// (docs/es1/shell/menus.md#the-backdrop), which <see cref="PlayMusic"/> makes. The manager is
+/// The shell's sound manager (docs/es1/shell/sound.md), the buttons' click it makes (docs/es1/shell/sound.md#the-click),
+/// which the menus' buttons (<see cref="Menus.Es1MTButton"/>) and the shell's panels (<see cref="PlayClick"/>) play, and
+/// the screen's song, which <see cref="PlayMusic"/> makes (docs/es1/shell/menus.md#the-backdrop). The manager is
 /// <see cref="Es1SoundManager"/>, the simulator's, as the shell's copies hold the simulator's statements.
 /// </summary>
 public sealed class Es1ShellSound {
@@ -66,7 +63,7 @@ public sealed class Es1ShellSound {
 	/// <summary>The row <c>ShellSound_PlayClick</c> plays the click for, the simulator's <see cref="Es1Sound.ClickRow"/>.</summary>
 	public const short ClickRow = Es1Sound.ClickRow;
 
-	/// <summary>The line <c>ShellSound_Init</c>'s assert names in <c>src\system.cpp</c>.</summary>
+	/// <summary>The line <c>ShellSound_Init</c>'s assert reports in <c>src\system.cpp</c>.</summary>
 	private const int SoundsetAssertLine = 0x151;
 
 	/// <summary>
@@ -94,18 +91,11 @@ public sealed class Es1ShellSound {
 	public Es1SoundObject? ButtonSound { get; private set; }
 
 	/// <summary>
-	/// <c>ShellSound_Init</c> (<c>00046235</c>): nothing under debugMode (<c>Shell_DebugMode</c>,
-	/// <c>-X</c>); a fatal assert when the install's <c>resource.cfg</c> does not open; the six values read
-	/// (<see cref="Es1Sound.ReadDevices"/>), and with a digital device 0 no manager. Otherwise the manager over
-	/// backend with the six values stored, <see cref="Es1SoundManager.LoadDrivers"/>, whose answer is
-	/// not read, <see cref="MasterVolume"/>, <see cref="MemoryLimit"/>, <see cref="Names"/>, and the click made with
-	/// <see cref="Es1SoundManager.CreateObject"/>(2, 0, <see cref="ButtonIndex"/>) and loaded. It sets no hearing range.
-	/// A click not made is not loaded, an engine guard where retail loads through a null object.
-	/// <para>The expansion's (<c>ES1XGO 00041490</c>, docs/es1/shell/sound.md#the-expansions-manager) sets
-	/// <see cref="ExpansionMemoryLimit"/>, gives <see cref="ExpansionNames"/>, and makes the click with priority 1 and does
-	/// not load it, so its first play loads it. Its banks' folder argument is <see cref="Es1SoundManager.LoadDrivers"/>'s
-	/// own. The expansion's recompiled manager keeps a name's data loaded after its last object goes, which only an
-	/// unload to make room would act on; with no limit there is none, so the simulator's manager stands in for it.</para>
+	/// <c>ShellSound_Init</c> (<c>00046235</c>) (docs/es1/shell/sound.md#making-the-manager), and the expansion's
+	/// (<c>ES1XGO 00041490</c>, docs/es1/shell/sound.md#the-expansions-manager). A click not made is not loaded, an engine
+	/// guard where retail loads through a null object.
+	/// <para>The expansion's recompiled manager keeps a name's data loaded after its last object goes, which only an unload
+	/// to make room would act on; with no limit there is none, so the simulator's manager stands in for it.</para>
 	/// </summary>
 	/// <param name="installRoot">The install, whose <c>resource.cfg</c> is read.</param>
 	/// <param name="debugMode"><c>Shell_DebugMode</c>, <c>-X</c>.</param>
@@ -175,12 +165,8 @@ public sealed class Es1ShellSound {
 	}
 
 	/// <summary>
-	/// <c>ShellMusic_Play</c> (<c>00020a70</c>): nothing with no manager; otherwise
-	/// <see cref="StopMusic"/>, then <see cref="MusicObject"/> made with <see cref="Es1SoundManager.CreateObject"/>(2,
-	/// <see cref="ObjectPriority"/>, track), loaded (the expansion leaves that to the play), its slot <c>+0x28</c> called with (−1, −1, <c>0xffff</c>), the endless repeat, and played through
-	/// slot <c>+0x10</c> while <see cref="MusicOption"/> is set. The object is made and loaded with the option off, so
-	/// that the MUSIC box (<see cref="SetMusicPlaying"/>) has one to play. An object not made is not loaded or played, an
-	/// engine guard where retail calls through a null object.
+	/// <c>ShellMusic_Play</c> (<c>00020a70</c>) (docs/es1/shell/menus.md#the-backdrop). The expansion leaves the load to the
+	/// play. An object not made is not loaded or played, an engine guard where retail calls through a null object.
 	/// <para>With <see cref="SkipPause"/> nothing is waited for: <see cref="PlayMusicAfterFade"/>.</para>
 	/// </summary>
 	/// <param name="track">The track number.</param>
@@ -202,6 +188,8 @@ public sealed class Es1ShellSound {
 	}
 
 	/// <summary><see cref="PlayMusic"/>'s steps after <see cref="StopMusic"/>: <see cref="MusicObject"/> made, loaded, repeated and played.</summary>
+	/// <param name="manager">The sound manager.</param>
+	/// <param name="track">The track number.</param>
 	private void CreateMusic(Es1SoundManager manager, short track) {
 		MusicObject = manager.CreateObject(2, ObjectPriority, track);
 		if (MusicObject is not { } music) {

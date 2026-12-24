@@ -4,12 +4,11 @@ using Herculan.Es1.View;
 namespace Herculan.Es1.Panels;
 
 /// <summary>
-/// A bitmap bar graph, <c>LEDBMBarGraphH</c> or <c>LEDBMBarGraphV</c> (docs/es1/simulation/cockpit-widgets.md#bitmap-bar-graphs):
-/// a <c>BarGraphH</c>'s or <c>BarGraphV</c>'s rect, span, start, end and fill position (docs/es1/simulation/cockpit-widgets.md#bar-graphs),
-/// whose lit and unlit parts are slices of a full and an empty picture, and whose paint draws only the strip between
-/// its old and new fill. As far as the throttle's slider calls it: the constructors, the paint slot <c>+4</c>, the reset
-/// slot <c>+0xc</c> and <c>BarGraph_GetRect</c>; the repaint slot <c>+8</c> does nothing. The render context it draws
-/// through is the one installed when it draws, which this engine hands it.
+/// A bitmap bar graph, <c>LEDBMBarGraphH</c> or <c>LEDBMBarGraphV</c>
+/// (docs/es1/simulation/cockpit-widgets.md#bitmap-bar-graphs), whose lit and unlit parts are slices of a full and an
+/// empty picture and whose paint draws only the strip between its old and new fill. It has as much as the throttle's
+/// slider calls: the repaint slot does nothing. Retail draws through the render context installed at the time, which
+/// this engine hands it.
 /// </summary>
 public sealed class Es1BitmapBarGraph {
 	private Es1Rect _rect;
@@ -25,29 +24,21 @@ public sealed class Es1BitmapBarGraph {
 		Reset();
 	}
 
-	/// <summary>
-	/// <c>LedBmBarGraphH_Ctor</c> (<c>ES1DBSIM 000324e4</c>)(0, unlit, lit,
-	/// range, rect), through <c>BarGraphH_Ctor</c> (<c>00031740</c>): the span
-	/// (<i>x1</i> − <i>x0</i>) · <c>0x10000</c> / range, start <i>x0</i>, end <i>x1</i>, the position at the end for a
-	/// span below 1 and at the start otherwise; the unlit picture at <c>+0x64</c> and the lit at <c>+0x60</c>.
-	/// </summary>
+	/// <summary><c>LedBmBarGraphH_Ctor</c> (<c>ES1DBSIM 000324e4</c>): an empty horizontal bar.</summary>
 	/// <param name="unlit">The unlit picture, or null.</param>
 	/// <param name="lit">The lit picture, or null.</param>
 	/// <param name="range">The range.</param>
 	/// <param name="rect">The bar's rectangle.</param>
+	/// <returns>The bar.</returns>
 	public static Es1BitmapBarGraph Horizontal(DynamixBitmap? unlit, DynamixBitmap? lit, short range, Es1Rect rect) =>
 		new(false, range, rect, lit, unlit);
 
-	/// <summary>
-	/// <c>LedBmBarGraphV_Ctor</c> (<c>00032a18</c>)(0, lit, unlit,
-	/// range, rect), through <c>BarGraphV_Ctor</c> (<c>00031aac</c>): the same on
-	/// <i>y</i>, the position at the start for a span below 1 and at the end otherwise; the lit picture at <c>+0x64</c>
-	/// and the unlit at <c>+0x60</c>.
-	/// </summary>
+	/// <summary><c>LedBmBarGraphV_Ctor</c> (<c>00032a18</c>): an empty vertical bar.</summary>
 	/// <param name="lit">The lit picture, or null.</param>
 	/// <param name="unlit">The unlit picture, or null.</param>
 	/// <param name="range">The range.</param>
 	/// <param name="rect">The bar's rectangle.</param>
+	/// <returns>The bar.</returns>
 	public static Es1BitmapBarGraph VerticalBar(DynamixBitmap? lit, DynamixBitmap? unlit, short range, Es1Rect rect) =>
 		new(true, range, rect, lit, unlit);
 
@@ -90,12 +81,9 @@ public sealed class Es1BitmapBarGraph {
 	private bool FillsFromStart => (Span < 1) == Vertical;
 
 	/// <summary>
-	/// Slot <c>+4</c>, <c>LedBmBarGraphH_PaintToValue</c> (<c>00032764</c>) or <c>LedBmBarGraphV_PaintToValue</c>
-	/// (<c>00032c1c</c>), (bar, value): the new position <i>p</i>, start + (value · span ≫ 16) for a
-	/// bar filling from its start and end − (value · span ≫ 16) for one filling from its end, held to at most the end and
-	/// then to at least the start; when it differs from the stored <i>q</i>, the strip between them, both ends included,
-	/// is drawn from the lit picture when the bar grows and the unlit one when it shrinks
-	/// (<see cref="DrawBitmapSpan"/>), and <i>p</i> stored.
+	/// <c>LedBmBarGraphH_PaintToValue</c> (<c>00032764</c>) or <c>LedBmBarGraphV_PaintToValue</c> (<c>00032c1c</c>):
+	/// when the value's position differs from the stored one, draws the strip between them from the lit picture as the
+	/// bar grows and the unlit one as it shrinks.
 	/// </summary>
 	/// <param name="canvas">The canvas drawn on.</param>
 	/// <param name="value">The new value.</param>
@@ -124,20 +112,13 @@ public sealed class Es1BitmapBarGraph {
 	}
 
 	/// <summary>
-	/// <c>LedBmBarGraphH_DrawBitmapSpan</c> (<c>00032838</c>) or <c>LedBmBarGraphV_DrawBitmapSpan</c> (<c>00032cf4</c>),
-	/// (bar, bitmap): the strip now in <see cref="Rect"/> takes the same columns (rows) of the picture
-	/// as it covers of the bar. With (<i>ox</i>, <i>oy</i>) the canvas origin: the display's draw page made its source
-	/// page; the screen saved under the region {2<i>ox</i>, 2<i>oy</i>, 2<i>ox</i> + <i>w</i>, 2<i>oy</i> + <i>h</i>},
-	/// <i>w</i> and <i>h</i> the columns and rows of the picture at <c>+0x64</c>; the picture blitted at the origin; the
-	/// strip copied from it, the region {<i>x0</i> − start + <i>ox</i>, <i>oy</i>, <i>x1</i> − start + <i>ox</i>,
-	/// <i>y1</i> − <i>y0</i> + <i>oy</i>} at the offset (start − <i>ox</i>, <i>y0</i> − <i>oy</i>) across, or
-	/// {<i>ox</i>, <i>y0</i> − start + <i>oy</i>, <i>x1</i> − <i>x0</i> + <i>ox</i>, <i>y1</i> − start + <i>oy</i>} at
-	/// (<i>x0</i> − <i>ox</i>, start − <i>oy</i>) down; and the saved screen put back at the origin. Region_Save and the
-	/// blit each move by the canvas's translation, Region_Save twice, so with the cockpit's canvas rect at (0, 0) the
-	/// picture is drawn and taken off again at the canvas's top-left on the screen.
+	/// <c>LedBmBarGraphH_DrawBitmapSpan</c> (<c>00032838</c>) or <c>LedBmBarGraphV_DrawBitmapSpan</c>
+	/// (<c>00032cf4</c>): copies the strip in <see cref="Rect"/> from the same columns or rows of the picture, by
+	/// blitting the whole picture at the canvas origin, copying the strip and putting the screen back
+	/// (docs/es1/simulation/cockpit-widgets.md#bitmap-bar-graphs).
 	///
-	/// <para>With no picture at <c>+0x64</c> or none to draw, which a missing <c>dba\</c> file leaves, nothing is drawn,
-	/// an engine guard: retail's load has no such case.</para>
+	/// <para>With no picture to size the save by or none to draw, which a missing <c>dba\</c> file leaves, nothing is
+	/// drawn, an engine guard: retail's load has no such case.</para>
 	/// </summary>
 	/// <param name="canvas">The canvas drawn on.</param>
 	/// <param name="bitmap">The picture, or null.</param>

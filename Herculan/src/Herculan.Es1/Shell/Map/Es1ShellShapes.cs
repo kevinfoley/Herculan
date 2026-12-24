@@ -75,17 +75,14 @@ public sealed class Es1ShellLights {
 
 /// <summary>
 /// The shell's shape renderer, through which <c>ShellMap_PaintShapes</c> (<c>0000aff0</c>) draws the zone's objects
-/// (docs/es1/shell/map.md#the-shapes): <c>TSObj_Render</c> and the instance, part and poly renders it reaches, rasterized
-/// in palette indices into the display's draw page through the map's viewport, as retail's <c>VGA_8</c> draws them. The
-/// renderer's globals (the model transform, the eye in model space, the polygon scratch block, the ramp table) are this
-/// object's fields, made for each paint.
+/// (docs/es1/shell/map.md#the-shapes): <c>TSObj_Render</c> and the instance, part and poly renders it reaches,
+/// rasterized in palette indices into the display's draw page through the map's viewport. The renderer's globals are
+/// this object's fields, made for each paint.
 ///
-/// <para><c>SHELL0.VOL</c>'s four theater libraries hold only what this renders: detail, part-list, BSP and
-/// cell-animation parts over plain groups of solid, shaded and plain polys, every part's and BSP node's node transform
-/// −1. A detail part with fewer thresholds than levels stops at its last threshold, an engine guard. Unported: the
-/// other part and poly kinds the shell's renderer can draw (bitmap parts, BSP groups, Gouraud and textured polys), a
-/// part or BSP node with a node transform, and a pixel or line whose colour is not a plain palette index; each draws
-/// nothing here and is reported once.</para>
+/// <para>It renders only what <c>SHELL0.VOL</c>'s theater libraries hold. A detail part with fewer thresholds than
+/// levels stops at its last threshold, an engine guard. Unported: the other part and poly kinds the shell's renderer can
+/// draw (bitmap parts, BSP groups, Gouraud and textured polys), a part or BSP node with a node transform, and a pixel
+/// or line whose colour is not a plain palette index; each draws nothing here and is reported once.</para>
 /// </summary>
 public sealed class Es1ShellShapes {
 	/// <summary>The near plane <c>Raster_NearPlane</c>, <c>0x80</c>, which <c>Map_Ctor</c>'s camera passes <c>TSCamera_Ctor</c>.</summary>
@@ -155,11 +152,7 @@ public sealed class Es1ShellShapes {
 	public void SetColourRamp(int ramp, short[] entries) => _ramps[ramp] = entries;
 
 	/// <summary>
-	/// <c>TSObj_Render</c> (<c>0000e7c9</c>) of a zone object: <c>SimObject_InstallModelTransform</c>
-	/// (<c>0000e116</c>), <see cref="SetModelTransform"/> of the object's rotation (<see cref="Es1ShellTrig.Rotation"/>
-	/// of its angles at <c>+4</c>, which <c>Context_GetTransform</c> (<c>0000ddc8</c>) builds once and keeps) at its
-	/// position, then its instance's slot <c>+0x20</c>, <c>TSShapeInstance_Render</c> (<c>000588f8</c>), with the
-	/// instance's cell frames.
+	/// <c>TSObj_Render</c> (<c>0000e7c9</c>) of a zone object (docs/es1/shell/map.md#the-shapes).
 	/// </summary>
 	/// <param name="shape">The object's shape.</param>
 	/// <param name="obj">The zone object.</param>
@@ -194,6 +187,7 @@ public sealed class Es1ShellShapes {
 	/// model's inverse (<c>Light_TransformToModelSpace</c>, <c>00053630</c>, through <c>RotateVectorByMatrixQ14</c>,
 	/// <c>0006780c</c>).
 	/// </summary>
+	/// <param name="model">The model's transform.</param>
 	public void SetModelTransform(Transform3 model) {
 		_modelToView = Transform3.Concat(model, _worldToView);
 		var viewToModel = _modelToView.Inverted();
@@ -208,6 +202,7 @@ public sealed class Es1ShellShapes {
 	}
 
 	/// <summary><c>TSPartList_Render</c> (<c>0005980c</c>) of the shape itself: its one part, the record's child.</summary>
+	/// <param name="shape">The shape.</param>
 	private void RenderShapeParts(GridShape shape) {
 		if (shape.Geometry is { } part) {
 			RenderPart(part);
@@ -215,6 +210,7 @@ public sealed class Es1ShellShapes {
 	}
 
 	/// <summary>A part's or group's slot <c>+0x20</c>.</summary>
+	/// <param name="part">The part or group.</param>
 	private void RenderPart(TSObject part) {
 		if (part is TSBasePart { Transform: >= 0 }) {
 			ReportUnported("a part with a node transform");
@@ -256,6 +252,7 @@ public sealed class Es1ShellShapes {
 	/// (<c>Math_FastMagnitude3D</c>) less the radius, at least 1, and at least 1 again after the scale
 	/// <see cref="DetailSizeScale"/> and the cap; the level the first whose threshold is at least the size, else the last.
 	/// </summary>
+	/// <param name="detail">The detail part.</param>
 	private void RenderDetail(TSDetailPart detail) {
 		var parts = detail.Parts ?? [];
 		if (parts.Length == 0) {
@@ -291,6 +288,8 @@ public sealed class Es1ShellShapes {
 	}
 
 	/// <summary><c>Math_Q10Multiply</c> (<c>0005a298</c>): the product plus <c>0x200</c>, shifted right 10.</summary>
+	/// <param name="value">The value scaled.</param>
+	/// <param name="scale">The Q10 scale.</param>
 	private static int Q10Multiply(int value, short scale) => unchecked((int)(((long)value * scale + 0x200) >> 10));
 
 	/// <summary>
@@ -299,6 +298,8 @@ public sealed class Es1ShellShapes {
 	/// the back one, otherwise the back then the front. A child of −1 is none, one with bit <c>0x4000</c> the part it
 	/// names, any other the node it names.
 	/// </summary>
+	/// <param name="bsp">The BSP part.</param>
+	/// <param name="index">The node's index.</param>
 	private void RenderBspNode(TSBSPPart bsp, int index) {
 		var nodes = bsp.Nodes ?? [];
 		if (index >= nodes.Length) {
@@ -331,9 +332,11 @@ public sealed class Es1ShellShapes {
 	}
 
 	/// <summary>
-	/// <c>TSCellAnimPart_Render</c> (<c>000599c4</c>): the part the instance's frame of the part's sequence names, taken
-	/// modulo the part count, unsigned. A sequence past the instance's frames reads frame 0 here, an engine guard.
+	/// <c>TSCellAnimPart_Render</c> (<c>000599c4</c>): the part the instance's frame of the part's sequence selects,
+	/// taken modulo the part count, unsigned. A sequence past the instance's frames reads frame 0 here, an engine
+	/// guard.
 	/// </summary>
+	/// <param name="cell">The cell-animation part.</param>
 	private void RenderCellAnim(TSCellAnimPart cell) {
 		var parts = cell.Parts ?? [];
 		if (parts.Length == 0) {
@@ -351,6 +354,10 @@ public sealed class Es1ShellShapes {
 	/// centre misses the viewport; 2 when in clip mode 1 the box lies strictly inside it; otherwise 1. The projected
 	/// radius is ((radius &lt;&lt; focal shift) + depth / 2) / depth, its sign removed, a depth of 0 taken as 1.
 	/// </summary>
+	/// <param name="radius">The bounds' radius.</param>
+	/// <param name="x">The centre's x in the model's space.</param>
+	/// <param name="y">The centre's y in the model's space.</param>
+	/// <param name="z">The centre's z in the model's space.</param>
 	private int ScreenVisibility(short radius, short x, short y, short z) {
 		var centre = _modelToView.TransformPoint(x, y, z);
 		if (NearPlane > unchecked(centre.Y + radius)) {
@@ -374,6 +381,9 @@ public sealed class Es1ShellShapes {
 	}
 
 	/// <summary><c>Raster_PerspectiveDivide</c> and <c>Raster_ProjectToScreen</c>: (<i>x</i> &lt;&lt; 7) / <i>y</i> right of the centre, (<i>z</i> &lt;&lt; 7) / <i>y</i> above it.</summary>
+	/// <param name="x">The view x.</param>
+	/// <param name="depth">The view depth.</param>
+	/// <param name="z">The view height.</param>
 	private (int X, int Y) Project(int x, int depth, int z) =>
 		unchecked(((x << Es1ShellMap.FocalShift) / depth + _centre.X, _centre.Y - (z << Es1ShellMap.FocalShift) / depth));
 
@@ -382,6 +392,7 @@ public sealed class Es1ShellShapes {
 	/// translation flag cleared for the group; the group's points, indexes and surfaces bound; the points' state bytes
 	/// cleared; each poly's slot <c>+0x20</c> in file order.
 	/// </summary>
+	/// <param name="group">The group.</param>
 	private void RenderGroup(TSGroup group) {
 		var points = group.Points ?? [];
 		_group = group;
@@ -412,11 +423,11 @@ public sealed class Es1ShellShapes {
 	/// <summary>
 	/// <c>TSSolidPoly_Render</c> (<c>0007c400</c>) and <c>TSShadedPoly_Render</c> (<c>0007c7f8</c>)
 	/// (docs/es1/rendering/polygon-shading.md#the-four-poly-types): the front pair of the poly's surface entries (fill,
-	/// line) when <c>TSPoly_FrontBackVisibilityTest</c> finds it facing the eye, the back pair otherwise; nothing when
-	/// both carry <see cref="Hidden"/> in their top byte. A shaded poly ORs its light into bits 16–23 of both, from its
-	/// normal, negated for a back face. Then the corners projected, cut at the near plane when one lies on or before it,
-	/// and <c>PolyFill_FillThenOutline</c> under brush mode 0, reversed for a back face.
+	/// line) when it faces the eye, the back pair otherwise, drawn reversed; nothing when both carry <see cref="Hidden"/>
+	/// in their top byte. A shaded poly's light comes from its normal, negated for a back face.
 	/// </summary>
+	/// <param name="poly">The poly.</param>
+	/// <param name="shaded">Whether it is a shaded poly, lit by its face.</param>
 	private void RenderSolid(TSSolidPoly poly, bool shaded) {
 		var points = _group.Points!;
 		var center = points[poly.Center];
@@ -444,6 +455,8 @@ public sealed class Es1ShellShapes {
 	/// <c>TSPoly_FrontBackVisibilityTest</c> (<c>000541f8</c>) with the focal shift not 0: the normal dotted with the eye
 	/// less the centre, in 32 bits; the poly faces the eye when it is 1 or more.
 	/// </summary>
+	/// <param name="center">The poly's centre.</param>
+	/// <param name="normal">The poly's normal.</param>
 	private int FacesEye(HercWorks.Core.Data.Struct.Vec3Short center, HercWorks.Core.Data.Struct.Vec3Short normal) => unchecked(
 		normal.X * (_eye.X - center.X) + normal.Y * (_eye.Y - center.Y) + normal.Z * (_eye.Z - center.Z));
 
@@ -474,6 +487,9 @@ public sealed class Es1ShellShapes {
 	/// (docs/es1/rendering/polygon-shading.md#a-faces-light): with <i>v</i> = (normal · model direction −
 	/// <c>0x400000</c>) &gt;&gt; 1 negative, −(intensity · <i>v</i>) &gt;&gt; 22 added; the sum at most 255.
 	/// </summary>
+	/// <param name="x">The normal's x.</param>
+	/// <param name="y">The normal's y.</param>
+	/// <param name="z">The normal's z.</param>
 	private int ShadeForFace(short x, short y, short z) {
 		int shade = 0;
 		foreach (var light in _lights.Active) {
@@ -489,13 +505,12 @@ public sealed class Es1ShellShapes {
 
 	/// <summary>
 	/// <c>Poly_ProjectShapeVerticesPerspective</c> (<c>00067014</c>), and <c>Poly_ClipRingToNearPlane</c>
-	/// (<c>000549c8</c>) when a corner lies on or before the near plane: each corner not yet seen this group taken into
-	/// view space (<c>Transform_ApplyToShortPoint</c>) and, beyond the near plane, projected and kept (state 2), otherwise
-	/// marked (state 1). The clip walks the corners from the last: an edge between two kept corners adds the second's
-	/// screen point; an edge with one kept end adds its crossing of the near plane, (Δ<i>x</i> · (near − <i>y</i>)) /
-	/// Δ<i>y</i> + <i>x</i> from the edge's first end, its height likewise and negated, both in 32 bits and moved by the
-	/// centre, then the second end's screen point when it is the kept one.
+	/// (<c>000549c8</c>) when a corner lies on or before the near plane
+	/// (docs/retail/rendering/view-transform-and-projection.md#clipping-at-the-near-plane). A crossing's product comes
+	/// before its divide, both in 32 bits.
 	/// </summary>
+	/// <param name="first">The first corner's place in the group's indexes.</param>
+	/// <param name="count">The corner count.</param>
 	private void ProjectRing(short first, short count) {
 		var points = _group.Points!;
 		var indexes = _group.Indexes ?? [];
@@ -552,14 +567,14 @@ public sealed class Es1ShellShapes {
 	}
 
 	/// <summary>
-	/// <c>PolyFill_FillThenOutline</c> (<c>0005506c</c>) of the ring: nothing for no points; the ring through
-	/// <c>Raster_DrawPolygonDispatch</c> (<c>00055584</c>) under the brush {0, <paramref name="fill"/>}, or reversed
-	/// first (<c>Raster_DrawPolygonReversed</c>, <c>000558e7</c>, which reverses a ring of three points or more); then,
-	/// when <paramref name="line"/> differs from <paramref name="fill"/>, again under the brush {4, line}.
+	/// <c>PolyFill_FillThenOutline</c> (<c>0005506c</c>) of the ring
+	/// (docs/retail/rendering/view-transform-and-projection.md#filling), the fill under the brush {0,
+	/// <paramref name="fill"/>} and the outline under {4, <paramref name="line"/>}.
 	/// </summary>
 	/// <param name="fill">The fill colour.</param>
 	/// <param name="line">The outline colour.</param>
-	/// <param name="reversed">Whether the ring is drawn reversed.</param>
+	/// <param name="reversed">Whether the ring is drawn reversed (<c>Raster_DrawPolygonReversed</c>, <c>000558e7</c>, which
+	/// reverses a ring of three points or more).</param>
 	private void FillThenOutline(int fill, int line, bool reversed) {
 		if (_ring.Count == 0) {
 			return;
@@ -576,12 +591,10 @@ public sealed class Es1ShellShapes {
 	}
 
 	/// <summary>
-	/// <c>Raster_DrawPolygonDispatch</c> of the ring under the brush {<paramref name="mode"/>, <paramref name="colour"/>}
-	/// (docs/es1/shell/map.md#the-shapes): one point a pixel and two a line, from the second to the first, and in mode 4 the
-	/// line loop round the ring, each under the pen {0, colour}; in mode 0, the colour resolved by its top byte (0 the
-	/// palette index itself, 4 entry (<i>s</i> · length) &gt;&gt; 8 of ramp <i>r</i>, <i>r</i> its low 16 bits and
-	/// <i>s</i> bits 16–23, anything else nothing) and the ring filled, cut to the viewport in clip mode 1 and not in clip
-	/// mode 0. In clip mode 0 the pixels, lines and fills are cut to the screen here, an engine guard.
+	/// <c>Raster_DrawPolygonDispatch</c> (<c>00055584</c>) of the ring under the brush {<paramref name="mode"/>,
+	/// <paramref name="colour"/>} (docs/retail/rendering/polygon-fill.md#the-brush-colour): one point draws a pixel and two
+	/// a line, from the second to the first; mode 4 draws the line loop. In clip mode 0 the pixels, lines and fills are cut
+	/// to the screen here, an engine guard.
 	/// </summary>
 	/// <param name="mode">The brush mode.</param>
 	/// <param name="colour">The brush colour.</param>
@@ -615,6 +628,7 @@ public sealed class Es1ShellShapes {
 	}
 
 	/// <summary>Brush mode 0's colour: the index for top byte 0, the ramp's entry for 4, none for any other. A ramp the table lacks gives none here, an engine guard.</summary>
+	/// <param name="colour">The brush colour.</param>
 	private byte? ResolveColour(int colour) {
 		switch (colour >> 24) {
 			case 0:

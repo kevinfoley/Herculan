@@ -106,7 +106,11 @@ public sealed class ShellBuildScreen {
 	/// Builds the screen and enters it with a bay selected, the bay the previous tab
 	/// left in <c>SelectedBaySlot</c> (<c>00482ae5</c>).
 	/// </summary>
+	/// <param name="hangar">The game's hangar, or null for none.</param>
 	/// <param name="bay">The selected bay.</param>
+	/// <param name="catalog">The <c>herc_inf.dat</c> entries, or null.</param>
+	/// <param name="blueprints">The chassis diagrams, or null.</param>
+	/// <param name="pictures">The bay pictures, or null.</param>
 	public ShellBuildScreen(ShellHangar? hangar = null, int bay = -1, IReadOnlyList<HercInfEntry>? catalog = null,
 			ShellRepairDiagrams? blueprints = null, ShellBayPictures? pictures = null) {
 		_hangar = hangar ?? ShellHangar.From(null);
@@ -289,6 +293,8 @@ public sealed class ShellBuildScreen {
 	/// theirs: the builder writes <c>+0x59</c> to 0 and the dither colour <c>+0x5d</c> to <c>0x25</c>.
 	/// </summary>
 	/// <param name="surface">The surface to draw into.</param>
+	/// <param name="text">The shell's text painter.</param>
+	/// <param name="sprites">The screen's sprite art.</param>
 	/// <param name="lit">The widget a press has lit.</param>
 	public void Paint(ShellSurface surface, ShellText? text, HudSpriteSheet? sprites, ShellWidget? lit) {
 		var font = sprites?.Font(ShellArt.ScreenFont);

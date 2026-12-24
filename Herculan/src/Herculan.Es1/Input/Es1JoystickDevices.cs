@@ -23,7 +23,7 @@ public sealed class Es1JoystickDevices {
 		_expansionSimulator = expansionSimulator;
 	}
 
-	/// <summary>The device recorded for kind 3, the stick option 7 names; null for none.</summary>
+	/// <summary>The device recorded for kind 3, the stick option 7 selects; null for none.</summary>
 	public Es1JoystickDevice? First { get; private set; }
 
 	/// <summary>The device recorded for kind 4: <c>IMJoystick2</c> under option 7 = 2, the rudder pedals with option 9; null for none.</summary>
@@ -53,14 +53,13 @@ public sealed class Es1JoystickDevices {
 	/// (docs/es1/simulation/preferences.md#rebuilding-the-joystick-devices--controlspanel_applydevices-00048e98): the
 	/// first and the second device destroyed (<see cref="Es1JoystickDevice.Destroy"/>), then built again for options 7
 	/// and 9 as the mission start builds them (<see cref="Build"/>), on the port they were detected on. The calibration
-	/// files are not read, as at the mission start (plan decision 9), where retail's rebuild loads <c>data\joy1.cal</c>
-	/// and, from the current directory, <c>joy2.cal</c>.
+	/// files are not read, as at the mission start, where retail's rebuild loads <c>data\joy1.cal</c> and, from the
+	/// current directory, <c>joy2.cal</c>.
 	///
-	/// <para><b>This engine's departure</b> (plan decision 14): a device the rebuild does not build anew is left
-	/// destroyed, so <c>NONE</c> leaves no stick enabled. Retail keeps the destroyed devices' pointers and loads and
-	/// enables them where it builds none in their place, the first for <c>NONE</c> and the second for every model but
-	/// <c>2 STANDARD JOYSTICKS</c> without the rudder, so the freed device is polled again; what it then reads is the
-	/// doc's Open item.</para>
+	/// <para><b>This engine's departure</b>: a device the rebuild does not build anew is left destroyed, so <c>NONE</c>
+	/// leaves no stick enabled. Retail keeps the destroyed devices' pointers and loads and enables them where it builds
+	/// none in their place, the first for <c>NONE</c> and the second for every model but <c>2 STANDARD JOYSTICKS</c>
+	/// without the rudder, so the freed device is polled again; what it then reads is the doc's Open item.</para>
 	/// </summary>
 	public void Rebuild(Es1Preferences preferences) {
 		First?.Destroy();
@@ -71,9 +70,9 @@ public sealed class Es1JoystickDevices {
 	}
 
 	/// <summary>
-	/// The devices <c>Input_CreateJoystickDevices</c> builds: the first device option 7 names, then, with option 9 set,
-	/// <c>IMThrustmasterRCS</c> as the second unless option 7 is 2, where it clears option 9 instead; every device with
-	/// mode 1. Each device's calibration is then loaded and the device enabled, whether or not its axes answered
+	/// The devices <c>Input_CreateJoystickDevices</c> builds: the first device option 7 selects, then, with option 9
+	/// set, <c>IMThrustmasterRCS</c> as the second unless option 7 is 2, where it clears option 9 instead; every device
+	/// with mode 1. Each device's calibration is then loaded and the device enabled, whether or not its axes answered
 	/// (docs/es1/simulation/joystick.md#building-the-devices).
 	/// </summary>
 	private void Build(Es1Preferences preferences) {
@@ -105,9 +104,9 @@ public sealed class Es1JoystickDevices {
 				continue;
 			}
 
-			// Engine departure, by design (plan decision 9): retail's Joystick_LoadCalibration (0004ae0c) loads
-			// data\joy1.cal or data\joy2.cal, which the calibration panel saves, into the joystick object's calibration
-			// block. The port already gives calibrated values, so the files are not read and only the loader's shift 7 is set.
+			// Engine departure, by design: retail's Joystick_LoadCalibration (0004ae0c) loads data\joy1.cal or
+			// data\joy2.cal, which the calibration panel saves, into the joystick object's calibration block. The port
+			// already gives calibrated values, so the files are not read and only the loader's shift 7 is set.
 			device.Joystick.Shift = CalibratedShift;
 			device.Enable();
 		}

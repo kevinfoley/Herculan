@@ -138,6 +138,8 @@ public sealed class ShellRegistrationScreen {
 	/// first; the panel's dithered body leaves the rest to the backdrop.
 	/// </summary>
 	/// <param name="surface">The surface to draw into.</param>
+	/// <param name="text">The shell's text painter.</param>
+	/// <param name="sprites">The screen's sprite art.</param>
 	/// <param name="focused">Whether the field has the pointer's focus, whose caret shows while the blink phase is on.</param>
 	/// <param name="lit">The widget a press has lit.</param>
 	public void Paint(ShellSurface surface, ShellText? text, HudSpriteSheet? sprites, bool focused, ShellWidget? lit) {

@@ -1,3 +1,4 @@
+using HercWorks.Core.Data.File.Bnd;
 using HercWorks.Core.Data.File.Dgs;
 using HercWorks.Core.Data.File.Dyn;
 using Herculan.Es1.Panels;
@@ -8,14 +9,12 @@ namespace Herculan.Es1.Shell.Map;
 /// <summary>
 /// <c>ShellMap_Paint</c> (<c>00009ca7</c>), slot <c>+4</c> of <c>ShellMapVtable</c>, and its steps
 /// (docs/es1/shell/map.md#a-paint), each drawn on the display's draw page. Each draw is cut to the map's rect, both
-/// edges included, as the viewport's clip mode 1 cuts it. The clear and the grid set the viewport's translation flag
-/// <c>+0x20c</c> and draw at view points about its centre (<see cref="Centred"/>); the other steps clear it and draw at
-/// screen points (<see cref="OnScreen"/>). <c>Map_PushContext</c> (<c>00008f65</c>) and <c>Map_PopContext</c>
-/// (<c>00008f86</c>), which install the viewport around a paint and put the kept context back, are these canvases here,
-/// made for each paint.
+/// edges included, as the viewport's clip mode 1 cuts it. The clear and the grid draw at view points about its centre
+/// (<see cref="Centred"/>), the other steps at screen points (<see cref="OnScreen"/>); these canvases, made for each
+/// paint, stand for <c>Map_PushContext</c> (<c>00008f65</c>) and <c>Map_PopContext</c> (<c>00008f86</c>).
 ///
-/// <para>The slow paint's waits (<see cref="Es1ShellMap.SlowPaint"/>) spin on <c>ShellMap_Ticks</c> in retail; here the
-/// shell's work stands at each (<see cref="Es1ShellWait"/>), so what is drawn on the visible page so far shows.</para>
+/// <para>The slow paint's waits (<see cref="Es1ShellMap.SlowPaint"/>) spin in retail; here the shell's work stands at
+/// each (<see cref="Es1ShellWait"/>), so what is drawn on the visible page so far shows.</para>
 /// </summary>
 public static class Es1ShellMapPaint {
 	/// <summary>The clear's color, <c>0x36</c>.</summary>
@@ -47,6 +46,8 @@ public static class Es1ShellMapPaint {
 	/// shapes, the grid and bounds, the nav path, the bases, the nav markers, the squad, the objective lines and the
 	/// callout.
 	/// </summary>
+	/// <param name="map">The map.</param>
+	/// <param name="display">The display it draws on.</param>
 	public static IEnumerable<Es1ShellWait> Paint(Es1ShellMap map, Es1VideoMemory display) {
 		map.InstallCamera();
 		var centred = Centred(map, display);
@@ -72,10 +73,11 @@ public static class Es1ShellMapPaint {
 	}
 
 	/// <summary>
-	/// <c>ShellMap_ResetViewAndClear</c> (<c>00009c64</c>), ES2's, which <c>Shell_DrawScreen</c> runs when it draws the war
-	/// map's window (docs/es1/shell/map.md#the-tick): the camera at the full view, its pan and the gadgets' rects as they
-	/// were; <see cref="Clear"/> in the viewport; and <see cref="Es1ShellMap.RedrawDue"/> set.
+	/// <c>ShellMap_ResetViewAndClear</c> (<c>00009c64</c>) (docs/es1/shell/map.md#the-tick): the camera at the full view,
+	/// its pan and the gadgets' rects as they were; <see cref="Clear"/>; and <see cref="Es1ShellMap.RedrawDue"/> set.
 	/// </summary>
+	/// <param name="map">The map.</param>
+	/// <param name="display">The display it draws on.</param>
 	public static IEnumerable<Es1ShellWait> ResetViewAndClear(Es1ShellMap map, Es1VideoMemory display) {
 		(map.CameraX, map.CameraY, map.Altitude) = map.FullView;
 		foreach (var wait in Clear(map, Centred(map, display))) {
@@ -86,16 +88,21 @@ public static class Es1ShellMapPaint {
 	}
 
 	/// <summary>The viewport with its translation flag set: a point is the view point about its centre, <see cref="Es1ShellMap.ViewportCentre"/> its origin.</summary>
+	/// <param name="map">The map.</param>
+	/// <param name="display">The display it draws on.</param>
 	private static Es1PanelCanvas Centred(Es1ShellMap map, Es1VideoMemory display) => new(display, map.Rect, map.ViewportCentre);
 
 	/// <summary>The viewport with its translation flag clear: a point is the screen's.</summary>
+	/// <param name="map">The map.</param>
+	/// <param name="display">The display it draws on.</param>
 	private static Es1PanelCanvas OnScreen(Es1ShellMap map, Es1VideoMemory display) => new(display, map.Rect, (map.Rect.X0, map.Rect.Y0));
 
 	/// <summary>
-	/// <c>ShellMap_Clear</c> (<c>0000aa3c</c>): <c>Raster_FillRect</c> under the brush {0, <see cref="ClearColor"/>} of the
-	/// rect from the viewport's centre <c>+0x220</c>/<c>+0x224</c> to that plus the width and height, the whole viewport;
-	/// in the slow paint, then <see cref="Es1ShellMapBnd.ClearWait"/> ticks.
+	/// <c>ShellMap_Clear</c> (<c>0000aa3c</c>) (docs/es1/shell/map.md#a-paint): the whole viewport in
+	/// <see cref="ClearColor"/>; in the slow paint, then <see cref="Es1ShellMapBnd.ClearWait"/> ticks.
 	/// </summary>
+	/// <param name="map">The map.</param>
+	/// <param name="canvas">The <see cref="Centred"/> canvas.</param>
 	private static IEnumerable<Es1ShellWait> Clear(Es1ShellMap map, Es1PanelCanvas canvas) {
 		var (left, top) = map.ViewportCentre;
 		canvas.FillRect(left, top, unchecked(left + map.Width), unchecked(top + map.Height), ClearColor);
@@ -107,14 +114,12 @@ public static class Es1ShellMapPaint {
 	}
 
 	/// <summary>
-	/// <c>ShellMap_PaintShapes</c> (<c>0000aff0</c>) (docs/es1/shell/map.md#the-shapes): with
-	/// <see cref="Es1ShellMap.DrawShapes"/>, ramp <see cref="Es1ShellMapBnd.ShapeRamp"/> made the one entry
-	/// <see cref="ShapeRampColor"/>; then each zone object drawn through <see cref="Es1ShellShapes.RenderObject"/>, its
-	/// instance's sequence-0 frame 1 for the draw when its shape's sequence 0 has frames and every frame 0 otherwise; without
-	/// it, each object as <see cref="PaintObjectBitmap"/>; in the slow paint, then <see cref="Es1ShellMapBnd.ShapesWait"/>
-	/// ticks. An object whose shape index is past the theater's shapes, which retail reads past its array, is passed over,
-	/// an engine guard.
+	/// <c>ShellMap_PaintShapes</c> (<c>0000aff0</c>) (docs/es1/shell/map.md#the-shapes); in the slow paint, then
+	/// <see cref="Es1ShellMapBnd.ShapesWait"/> ticks. An object whose shape index is past the theater's shapes, which
+	/// retail reads past its array, is passed over, an engine guard.
 	/// </summary>
+	/// <param name="map">The map.</param>
+	/// <param name="display">The display it draws on.</param>
 	private static IEnumerable<Es1ShellWait> PaintShapes(Es1ShellMap map, Es1VideoMemory display) {
 		var renderer = new Es1ShellShapes(map, display);
 		if (map.DrawShapes) {
@@ -150,13 +155,13 @@ public static class Es1ShellMapPaint {
 
 	/// <summary>
 	/// <c>ShellMap_PaintShapes</c>' branch for <see cref="Es1ShellMap.DrawShapes"/> clear, which retail's
-	/// <c>SHELLMAP.BND</c> never takes (docs/es1/shell/map.md#the-shapes): <c>dba\mapshp</c>'s first bitmap centred on the
-	/// object and turned by its third angle, the yaw <c>+8</c>. With <i>c</i> the object's projected position, <i>r</i> its
-	/// shape's radius × <c>0x5a82</c> &gt;&gt; 14 and <i>d</i> = <i>c</i> less the projection of (<i>x</i> − <i>r</i>,
-	/// <i>y</i> + <i>r</i>, <i>z</i>), <see cref="Es1BitmapFill.BlitRotatedScaled"/> of the shell's code with the size
-	/// 2<i>d</i> at <i>c</i> less <i>d</i> turned. A missing bitmap, which retail reads through, draws nothing, an engine
-	/// guard.
+	/// <c>SHELLMAP.BND</c> never takes (docs/es1/shell/map.md#the-shapes): the object as <c>dba\mapshp</c>'s first bitmap,
+	/// turned by its yaw. A missing bitmap, which retail reads through, draws nothing, an engine guard.
 	/// </summary>
+	/// <param name="map">The map.</param>
+	/// <param name="canvas">The <see cref="OnScreen"/> canvas.</param>
+	/// <param name="obj">The zone object.</param>
+	/// <param name="shape">Its shape, whose radius sizes the bitmap.</param>
 	private static void PaintObjectBitmap(Es1ShellMap map, Es1PanelCanvas canvas, Es1MapObject obj, GridShape shape) {
 		var images = map.Resources?.ObjectBitmaps?.Images;
 		var centre = map.Project(obj.Position);
@@ -170,17 +175,12 @@ public static class Es1ShellMapPaint {
 	}
 
 	/// <summary>
-	/// <c>ShellMap_PaintGrid</c> (<c>0000ab58</c>) (docs/es1/shell/map.md#a-paint), at view points: the spacing
-	/// <see cref="Es1ShellMap.GridStep"/> the absolute <i>x</i> distance between the view points of the world origin and of
-	/// (<see cref="Es1ShellMapBnd.GridSpacing"/>, the same, 0); with <i>o</i> the origin's view point, <i>s</i> the
-	/// spacing and <i>L</i>, <i>T</i> the viewport's centre, the vertical lines in <see cref="GridColor"/> from <i>x</i> =
-	/// <i>o.x</i> − ((<i>o.x</i> − <i>L</i>) / <i>s</i> + 1) × <i>s</i> while below −<i>L</i>, each from (<i>x</i>,
-	/// −<i>T</i>) to (<i>x</i>, <i>T</i>), then the horizontal lines from <i>y</i> = <i>o.y</i> − ((<i>o.y</i> −
-	/// <i>T</i>) / <i>s</i> + 1) × <i>s</i> while below −<i>T</i>, each from (−<i>L</i>, <i>y</i>) to (<i>L</i>,
-	/// <i>y</i>), the slow paint waiting <see cref="Es1ShellMapBnd.GridLineWait"/> ticks after each; outside the slow paint,
-	/// the bounds' outline, <c>Raster_FillRect</c> under the brush {4, <see cref="BoundsColor"/>} on the view points of the
-	/// low and high corners at height 0. With a spacing of 0, where retail divides by 0, no line is drawn, an engine guard.
+	/// <c>ShellMap_PaintGrid</c> (<c>0000ab58</c>) (docs/es1/shell/map.md#a-paint): the grid, its spacing kept in
+	/// <see cref="Es1ShellMap.GridStep"/>, and outside the slow paint the bounds' outline. With a spacing of 0, where
+	/// retail divides by 0, no line is drawn, an engine guard.
 	/// </summary>
+	/// <param name="map">The map.</param>
+	/// <param name="canvas">The <see cref="Centred"/> canvas.</param>
 	private static IEnumerable<Es1ShellWait> PaintGrid(Es1ShellMap map, Es1PanelCanvas canvas) {
 		int spacing = map.Bnd.GridSpacing;
 		var origin = map.ViewPoint(default);
@@ -221,13 +221,12 @@ public static class Es1ShellMapPaint {
 	}
 
 	/// <summary>
-	/// <c>ShellMap_PaintPath</c> (<c>0000b4ec</c>) (docs/es1/shell/map.md#the-path): with a nav path and
-	/// <see cref="Es1ShellMap.RevealedPath"/> not 0, under the pen {0, <see cref="PathColor"/>}: short of the path's
-	/// waypoint count, a line from the last revealed ref's point to the camera's position at height 0, without the pan,
-	/// and a filled ellipse under the brush {0, <see cref="PathColor"/>} on the box <see cref="Es1ShellMapBnd.PenRadius"/>
-	/// pixels each way around that position; otherwise lines through the refs' points in order. A revealed count past the
-	/// path's refs, which retail reads past them, takes the point of ref −1 here, an engine guard.
+	/// <c>ShellMap_PaintPath</c> (<c>0000b4ec</c>) (docs/es1/shell/map.md#the-path): the pen's leg while
+	/// <see cref="Es1ShellMap.RevealedPath"/> is not the waypoint count, then the whole path. A revealed count past the
+	/// path's refs, which retail reads past them, takes the point of ref −1, an engine guard.
 	/// </summary>
+	/// <param name="map">The map.</param>
+	/// <param name="canvas">The <see cref="OnScreen"/> canvas.</param>
 	private static void PaintPath(Es1ShellMap map, Es1PanelCanvas canvas) {
 		if (map.NavPath is not { } path || map.RevealedPath == 0) {
 			return;
@@ -252,13 +251,12 @@ public static class Es1ShellMapPaint {
 	}
 
 	/// <summary>
-	/// <c>ShellMap_PaintBases</c> (<c>0000b840</c>) (docs/es1/shell/map.md#the-icons): each base whose side is not negative,
-	/// and not 1 while <see cref="Es1ShellMap.HidesSide1Bases"/> is set, as <see cref="PaintIcon"/> of the frame its type
-	/// and side pick at its point: the types 5, 6 and 8 the small base's frame, world size, size and pixel threshold, the
-	/// others the base's; side 1 the side-1 frame and <see cref="BoundsColor"/>, any other side the other frame and
-	/// <see cref="IconColor"/>. The expansion's (<c>ES1XGO 0000c630</c>) takes the two colors from its
-	/// <c>SHELLMAP.BND</c>, <see cref="Es1ShellMapBnd.Side1BaseColor"/> and <see cref="Es1ShellMapBnd.BaseColor"/>.
+	/// <c>ShellMap_PaintBases</c> (<c>0000b840</c>, <c>ES1XGO 0000c630</c>) (docs/es1/shell/map.md#the-icons). Side 1's
+	/// bases are left out while <see cref="Es1ShellMap.HidesSide1Bases"/> is set. The expansion takes its two colors from
+	/// <see cref="Es1ShellMapBnd.Side1BaseColor"/> and <see cref="Es1ShellMapBnd.BaseColor"/>.
 	/// </summary>
+	/// <param name="map">The map.</param>
+	/// <param name="canvas">The <see cref="OnScreen"/> canvas.</param>
 	private static void PaintBases(Es1ShellMap map, Es1PanelCanvas canvas) {
 		var bnd = map.Bnd;
 		foreach (var structure in map.Bases) {
@@ -280,16 +278,10 @@ public static class Es1ShellMapPaint {
 	}
 
 	/// <summary>
-	/// <c>ShellMap_PaintIcon</c> (<c>0000b9cb</c>) (docs/es1/shell/map.md#the-icons): with <i>p</i> the point's
-	/// <see cref="Es1ShellMap.Project"/> and <i>z</i> = (world size &lt;&lt; <see cref="Es1ShellMap.FocalShift"/>) /
-	/// the altitude, a <i>z</i> below <paramref name="below"/> is one pixel of the color at <i>p</i> through
-	/// <c>Gfx_PlotPixel</c>; a <i>z</i> below the bitmap's rows draws it scaled to <i>z</i> by <i>z</i>
-	/// (<c>Bitmap_BlitScaled</c>) at <i>p</i> less <i>z</i> &gt;&gt; 1; otherwise it is drawn as it is
-	/// (<c>Bitmap_Blit</c>) at <i>p</i> less the size &gt;&gt; 1. The expansion's (<c>ES1XGO 0000c7b0</c>) draws no
-	/// scaled bitmap: a <i>z</i> below the rows is the box from <i>p</i> less <i>z</i> &gt;&gt; 1 to that plus
-	/// <i>z</i>, filled in <see cref="Es1ShellMapBnd.IconBoxFill"/> and then outlined in the color. An altitude of 0,
-	/// where retail divides by 0, is taken as 1, and a missing frame, which retail reads through, draws no bitmap,
-	/// engine guards.
+	/// <c>ShellMap_PaintIcon</c> (<c>0000b9cb</c>, <c>ES1XGO 0000c7b0</c>) (docs/es1/shell/map.md#the-icons): one pixel,
+	/// a scaled bitmap (the expansion's box) or the bitmap as it is, by the icon's size <i>z</i> at this altitude. An
+	/// altitude of 0, where retail divides by 0, is taken as 1, and a missing frame, which retail reads through, draws no
+	/// bitmap, engine guards.
 	/// </summary>
 	/// <param name="map">The map.</param>
 	/// <param name="canvas">What it draws into.</param>
@@ -323,11 +315,11 @@ public static class Es1ShellMapPaint {
 	}
 
 	/// <summary>
-	/// <c>ShellMap_PaintNavMarkers</c> (<c>0000bb1c</c>): with a nav path and <see cref="Es1ShellMap.RevealedMarkers"/>
-	/// not 0, the path's points after the first, at most the frames from <see cref="Es1ShellMapBnd.FirstMarkerFrame"/> to
-	/// <see cref="Es1ShellMapBnd.LastMarkerFrame"/>, the waypoint count less 1 and the revealed count, each frame in turn
-	/// drawn as it is at its point less half of <see cref="Es1ShellMapBnd.MarkerSize"/>.
+	/// <c>ShellMap_PaintNavMarkers</c> (<c>0000bb1c</c>) (docs/es1/shell/map.md#the-icons): the numbered markers on the
+	/// path's points after the first, <see cref="Es1ShellMap.RevealedMarkers"/> of them.
 	/// </summary>
+	/// <param name="map">The map.</param>
+	/// <param name="canvas">The <see cref="OnScreen"/> canvas.</param>
 	private static void PaintNavMarkers(Es1ShellMap map, Es1PanelCanvas canvas) {
 		if (map.NavPath is not { } path || map.RevealedMarkers == 0) {
 			return;
@@ -343,13 +335,11 @@ public static class Es1ShellMapPaint {
 	}
 
 	/// <summary>
-	/// <c>ShellMap_PaintSquad</c> (<c>0000bc47</c>): with <see cref="Es1ShellMap.RevealedSquad"/> not 0, the squad's slots in
-	/// order while fewer than that many have been drawn, each whose member ref is not −1 as <see cref="PaintIcon"/> of
-	/// <see cref="Es1ShellMapBnd.PlayerFrame"/> for ref 0 and <see cref="Es1ShellMapBnd.SquadmateFrame"/> for any other, in
-	/// <see cref="IconColor"/> with the squad's world size, size and pixel threshold, at the slot's position. The pen
-	/// {0, <see cref="CalloutColor"/>} it installs first draws nothing, and the mech record it addresses for each slot is
-	/// not read.
+	/// <c>ShellMap_PaintSquad</c> (<c>0000bc47</c>) (docs/es1/shell/map.md#the-icons): the first
+	/// <see cref="Es1ShellMap.RevealedSquad"/> slots with a member, ref 0 as the player's icon.
 	/// </summary>
+	/// <param name="map">The map.</param>
+	/// <param name="canvas">The <see cref="OnScreen"/> canvas.</param>
 	private static void PaintSquad(Es1ShellMap map, Es1PanelCanvas canvas) {
 		if (map.RevealedSquad == 0 || map.Squad is not { } squad) {
 			return;
@@ -371,14 +361,11 @@ public static class Es1ShellMapPaint {
 	}
 
 	/// <summary>
-	/// <c>ShellMap_CurrentLine</c> (<c>0000bd83</c>) (docs/es1/shell/map.md#the-lines), by the intro's state through
-	/// <c>ShellMap_CurrentLineCases</c> (<c>0007e334</c>): in 7 and <c>0xd</c> with the line below the count, the top label
-	/// gets the line, kept in <see cref="Es1ShellMap.KeptLine"/>, or for an empty line the kept one or nothing; in
-	/// <c>0xe</c>, nothing for a line below the count that is not empty, otherwise the kept one or nothing; in
-	/// <c>0x13</c>, each line that is not empty into the next of the <see cref="Es1ShellMap.ObjectiveLabels"/>. Retail's
-	/// last loop has no bound at the labels' count and writes past them; here a line past the last label is passed over,
-	/// an engine guard.
+	/// <c>ShellMap_CurrentLine</c> (<c>0000bd83</c>) (docs/es1/shell/map.md#the-lines). Retail's last loop writes past the
+	/// objective labels; here a line past the last label is passed over, an engine guard.
 	/// </summary>
+	/// <param name="map">The map.</param>
+	/// <param name="canvas">The <see cref="OnScreen"/> canvas.</param>
 	private static void CurrentLine(Es1ShellMap map, Es1PanelCanvas canvas) {
 		var lines = map.ObjectiveLines;
 		switch (map.IntroState) {
@@ -412,12 +399,11 @@ public static class Es1ShellMapPaint {
 	}
 
 	/// <summary>
-	/// <c>ShellMap_PaintCallout</c> (<c>0000bf1b</c>) (docs/es1/shell/map.md#picking-a-gadget): in the intro's last state with
-	/// a gadget selected, its text set in <see cref="Es1ShellMap.CalloutLabel"/>, which fills its box first; the label's
-	/// rect framed under the brush {4, <see cref="CalloutColor"/>}; and the pointer <see cref="Es1ShellMap.CalloutPointer"/>
-	/// filled under the brush {0, <see cref="CalloutColor"/>} (<c>Raster_DrawPolygonDispatch</c>(3, pointer)). A selected
-	/// index past the gadgets, which retail reads past its array, draws nothing, an engine guard.
+	/// <c>ShellMap_PaintCallout</c> (<c>0000bf1b</c>) (docs/es1/shell/map.md#picking-a-gadget). A selected index past the
+	/// gadgets, which retail reads past its array, draws nothing, an engine guard.
 	/// </summary>
+	/// <param name="map">The map.</param>
+	/// <param name="canvas">The <see cref="OnScreen"/> canvas.</param>
 	private static void PaintCallout(Es1ShellMap map, Es1PanelCanvas canvas) {
 		if (map.IntroState != LastState || map.SelectedGadget == -1) {
 			return;

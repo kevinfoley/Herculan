@@ -305,9 +305,12 @@ public sealed partial class MechObject : IFlightBody {
 	/// of either kind is reported. The wing's own ray origin is then written into
 	/// that translation for the ray, and left there.</para>
 	/// </summary>
+	/// <param name="world">The running simulation.</param>
 	/// <param name="offset">The wing's offset.</param>
 	/// <param name="rayOrigin">The wing's own point, swept forward as a ray.</param>
+	/// <param name="component">The component the wing damages.</param>
 	/// <param name="shared">The shared probe transform.</param>
+	/// <param name="airSpeed">The flyer's air speed.</param>
 	/// <param name="rollAway">Which way a contact rolls the airframe: -1 for a surface out to starboard.</param>
 	private void WingProbe(SimWorld world, Vec3i offset, Vec3i rayOrigin, int component,
 			ref Transform3 shared, int airSpeed, int rollAway) {
@@ -349,8 +352,12 @@ public sealed partial class MechObject : IFlightBody {
 	/// into the shared transform's translation and left there — and a flat roll kick twice the
 	/// wings'.
 	/// </summary>
+	/// <param name="world">The running simulation.</param>
 	/// <param name="rayOrigin">The nacelle's ray origin.</param>
+	/// <param name="component">The component the nacelle damages.</param>
 	/// <param name="shared">The shared probe transform.</param>
+	/// <param name="airSpeed">The flyer's air speed.</param>
+	/// <param name="rollAway">The roll kick's sign and size, away from the strike.</param>
 	/// <param name="reported">
 	/// Where a contact is reported: the left nacelle's point for both, as in the original, whose
 	/// right-hand branch passes the left point's address (KNOWN_ISSUES_ES2.md).
@@ -490,7 +497,10 @@ public sealed partial class MechObject : IFlightBody {
 	/// its translation along its attitude — the shared probe transform as the last
 	/// <see cref="AimProbeRay"/> left it.
 	/// </summary>
+	/// <param name="world">The running simulation.</param>
 	/// <param name="ray">The probe ray.</param>
+	/// <param name="airSpeed">The flyer's air speed.</param>
+	/// <param name="clearance">The widening of the ray.</param>
 	private bool ProbeStruckObject(SimWorld world, in Transform3 ray, int airSpeed, int clearance) {
 		var probe = new WeaponShot(ray, airSpeed, ContactDamageShield, ContactDamageShield,
 			AirframeContact, owner: null, excluded: this, clearance: clearance);

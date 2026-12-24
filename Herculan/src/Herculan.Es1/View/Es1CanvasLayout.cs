@@ -4,10 +4,9 @@ using Silk.NET.Maths;
 namespace Herculan.Es1.View;
 
 /// <summary>
-/// <b>This engine's own:</b> where the 320 × 200 screen and the cockpit's canvas around it (<see cref="Es1Canvas"/>) land in a
-/// window wider than 4:3 for one frame, under the widescreen aspect ratio
-/// (docs/herculan/plan-es1-first-mission.md#decisions, decision 30). ES2's port lays out its three panels the same way
-/// (its <c>CockpitScreenLayout</c>).
+/// <b>This engine's own:</b> where the 320 × 200 screen and the cockpit's canvas around it (<see cref="Es1Canvas"/>)
+/// land in a window wider than 4:3 for one frame, under the widescreen aspect ratio. ES2's port lays out its three
+/// panels the same way (its <c>CockpitScreenLayout</c>).
 ///
 /// <para>The screen keeps its 4:3 rect's size, fit by height, and the canvas is drawn at the same scale around it: the
 /// window shows <see cref="SideColumns"/> canvas columns on each side of the 4:3 rect, at most a side panel's 320. While

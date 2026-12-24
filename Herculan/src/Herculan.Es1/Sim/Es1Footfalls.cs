@@ -4,8 +4,7 @@ namespace Herculan.Es1.Sim;
 
 /// <summary>
 /// <c>Mech_PlaceLegsOnGround</c> (<c>ES1DBSIM 000144dc</c>): the shadows placed under their parts, and for the player's
-/// machine the footfall tests on the latches <c>+0x24a</c> on
-/// (docs/es1/simulation/mech-locomotion.md#shadows-and-footfalls--mech_placelegsonground-000144dc).
+/// machine the footfall tests (docs/es1/simulation/mech-locomotion.md#shadows-and-footfalls--mech_placelegsonground-000144dc).
 /// </summary>
 public static class Es1Footfalls {
 	/// <summary>The footfall sound and the death arm's.</summary>
@@ -18,11 +17,8 @@ public static class Es1Footfalls {
 	private const int DeathIndex = 3, DeathLatch = 4;
 
 	/// <summary>
-	/// <c>Mech_PlaceLegsOnGround</c>: for each shadow, its position the translation of its part's node through the
-	/// machine's frame and its heading the machine's; then, for the player's machine (<c>+0x9d</c>), its entry's
-	/// footfall test, each entry taking the next latch, a planting playing its sound at the machine's position through
-	/// the sound system (<see cref="Sound.Es1Sound.PlayAt"/>). A part the shape lacks takes the identity's translation,
-	/// where retail reads address <c>0x14</c>.
+	/// <c>Mech_PlaceLegsOnGround</c>. A part the shape lacks takes the identity's translation, where retail reads address
+	/// <c>0x14</c>.
 	/// </summary>
 	/// <param name="mech">The machine.</param>
 	/// <param name="sound">The sound system.</param>
@@ -71,7 +67,7 @@ public static class Es1Footfalls {
 					continue;
 				}
 
-				// The foot's fore-and-aft position in the machine's frame arms its latch past the record's +0xac + 2 × index.
+				// The foot's fore-and-aft position in the machine's frame arms its latch past its arming threshold.
 				value = node.Y;
 				short arm = Arm(chassis, index);
 				if (forward ? arm < value : value < arm) {
@@ -81,7 +77,7 @@ public static class Es1Footfalls {
 				row = FootfallSound;
 			}
 
-			// Planting: past the record's +0x98 + 2 × index the other way.
+			// Planting: past the planting threshold the other way.
 			short plant = Plant(chassis, index);
 			if (row != -1 && Latch(mech, latch) && (forward ? value < plant : plant < value)) {
 				sound.PlayAt(mech.Position, row);
@@ -108,7 +104,7 @@ public static class Es1Footfalls {
 	};
 
 	/// <summary>
-	/// A latch past <c>+0x24e</c> is past the machine's <c>0x24f</c> bytes, which an entry after the body's in the death
+	/// A latch past the body's is past the end of retail's machine record, which an entry after the body's in the death
 	/// sequence would take; every retail biped's body is its last entry. Here such a latch reads clear and keeps no write.
 	/// </summary>
 	private static bool Latch(Es1Mech mech, int latch) => latch < mech.FootfallLatches.Length && mech.FootfallLatches[latch];

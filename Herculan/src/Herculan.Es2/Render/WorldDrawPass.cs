@@ -90,7 +90,11 @@ public sealed class WorldDrawPass : IDisposable {
 	/// scissor the caller has set. The tracers are what the per-pixel depth draw draws the beams from and
 	/// the beam spans what the painter's order does; both are the same shots.
 	/// </summary>
+	/// <param name="mode">Which of the two orders the world is drawn in.</param>
 	/// <param name="camera">The camera to draw from.</param>
+	/// <param name="items">The items to draw.</param>
+	/// <param name="ground">The ground layer: the terrain and its ground shapes.</param>
+	/// <param name="sprites">The billboards.</param>
 	/// <param name="tracers">The shots the per-pixel depth draw draws its beams from.</param>
 	/// <param name="beamSpans">The shots the painter's order draws its beams from.</param>
 	/// <param name="viewportX">The viewport's left edge.</param>

@@ -31,6 +31,7 @@ public sealed class Es1OptionsMenu : Es1Menu {
 	/// again, and <c>anm\esiege2.anm</c> to play before the backdrop; RETURN becomes
 	/// <see cref="Es1ShellScreens.ReturnScreen"/>, or 1200 when that is 1710, the service bay.
 	/// </summary>
+	/// <param name="message">The message.</param>
 	public override void OnMessage(ref Es1MenuMessage message) {
 		var screens = Context.Screens;
 		switch (message.Target) {
@@ -129,15 +130,10 @@ public sealed class Es1PrefsMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// Slot <c>+8</c>, <c>PrefsMenu_OnMessage</c> (<c>0002b82b</c>) (docs/es1/shell/options.md#the-buttons--prefsmenu_onmessage-0002b82b):
-	/// by the message's target, the six ids at <c>00080aac</c>; nothing for any other. A setting's button steps the
-	/// setting, selects its line in its box (<see cref="Es1Menu.FindList"/>, slot <c>+0x24</c>) and stores it as its
-	/// option with the shell's <c>Prefs_SetOption</c>(1, value, option) (<see cref="Es1Preferences.ShellSetOption"/>);
-	/// the window stays. CANCEL puts the four settings back, plays or stops the music as MUSIC does, and runs
-	/// <c>Prefs_RevertAll</c>(1) (<see cref="Es1Preferences.ShellRevertAll"/>), then ACCEPT's code: <c>Prefs_CommitAll</c>(1)
-	/// (<see cref="Es1Preferences.ShellCommitAll"/>), <c>Prefs_Save</c> (<see cref="Es1Preferences.ShellSave"/>) and the
-	/// target 1300, OPTIONS.
+	/// Slot <c>+8</c>, <c>PrefsMenu_OnMessage</c> (<c>0002b82b</c>)
+	/// (docs/es1/shell/options.md#the-buttons--prefsmenu_onmessage-0002b82b).
 	/// </summary>
+	/// <param name="message">The message.</param>
 	public override void OnMessage(ref Es1MenuMessage message) {
 		var data = Context.Data;
 		var preferences = Context.Preferences;
@@ -192,6 +188,7 @@ public sealed class Es1PrefsMenu : Es1Menu {
 	}
 
 	/// <summary>ACCEPT's code: every option committed and the 17 written to <c>data\prefs.cfg</c>, and the target 1300.</summary>
+	/// <param name="message">The message, whose target becomes OPTIONS.</param>
 	private void Save(ref Es1MenuMessage message) {
 		Context.Preferences.ShellCommitAll(true);
 		Context.Preferences.ShellSave();
@@ -202,6 +199,7 @@ public sealed class Es1PrefsMenu : Es1Menu {
 	/// With the backdrop's music <c>ShellMusic_Object</c> (<c>0007fcfc</c>) set, its slot <c>+0x10</c> (play) for a
 	/// setting of 1 and <c>+0x14</c> (stop) for 0, through its vtable at <c>+0x3b</c> (<see cref="Es1ShellSound.SetMusicPlaying"/>).
 	/// </summary>
+	/// <param name="setting">The MUSIC setting.</param>
 	private void PlayOrStopMusic(byte setting) => Context.Data.Sound?.SetMusicPlaying(setting);
 
 	/// <summary>Slot <c>+4</c>, <c>PrefsMenu_Dtor</c> (<c>000402d2</c>): its vtable, then <c>Menu</c>'s, stored and the menu freed.</summary>
@@ -239,14 +237,11 @@ public sealed class Es1BattlesetAlert : Es1Menu {
 	}
 
 	/// <summary>
-	/// Slot <c>+8</c>, <c>BattleSetDialog_OnMessage</c> (<c>0002bb29</c>): for ACCEPT, the list's selected line (its slot
-	/// <c>+0x2c</c>, <see cref="Es1MTStrListBox.GetValue"/>) stored in the roster's battle set (<see cref="Es1CareerRoster.BattleSet"/>,
-	/// its word <c>+5</c>) and in <see cref="Es1ShellData.SelectedBattleSet"/>, the word <c>0007fcec</c> a new career
-	/// takes; that battle set loaded (<see cref="Es1ShellData.LoadBattleSet"/>); and the target 1300, the options menu.
-	/// CANCEL's 1300 changes only the screen. The list is found with <c>DUIWindow_FindEnabledControlById</c>
-	/// (<see cref="Es1Menu.FindList"/>); with none, where retail reads the control the index −1 gives, the selection is
-	/// passed over, an engine guard. The expansion's handler is <see cref="OnMessageExpansion"/>.
+	/// Slot <c>+8</c>, <c>BattleSetDialog_OnMessage</c> (<c>0002bb29</c>) (docs/es1/shell/main-menu.md#load-battleset).
+	/// With no list, where retail reads the control the index −1 gives, the selection is passed over, an engine guard. The
+	/// expansion's handler is <see cref="OnMessageExpansion"/>.
 	/// </summary>
+	/// <param name="message">The message.</param>
 	public override void OnMessage(ref Es1MenuMessage message) {
 		if (Context.Data.Build.IsExpansion) {
 			OnMessageExpansion(ref message);
@@ -268,22 +263,12 @@ public sealed class Es1BattlesetAlert : Es1Menu {
 	}
 
 	/// <summary>
-	/// The expansion's slot <c>+8</c> (<c>ES1XGO 0002a874</c>), by the message's target, the four ids at <c>0007858c</c>.
-	/// LOAD: the list's selected line stored in <see cref="Es1ShellData.SelectedBattleSet"/>, the word <c>0009e5b8</c>;
-	/// that battle set loaded (<see cref="Es1ShellData.LoadBattleSet"/>), which takes the single missions' lists by the
-	/// word and gives its campaigns the words of the campaign word table as it stood; <c>00020084</c>
-	/// (<see cref="Es1ShellData.SelectBattleSetTables"/>), which then points the table at the word's, so until the next load
-	/// a new battle set's campaigns keep the previous one's words. <b>This engine's fix</b>, the user's choice
-	/// (KNOWN_ISSUES_ES1.md): <see cref="Es1ShellData.SelectBattleSetTables"/> runs before the load, so the campaigns take
-	/// their own battle set's words. Then the shell's songs renamed for it (<see cref="Es1ShellData.LoadBattleSetSongs"/>);
-	/// <c>Career_Loaded</c> (<c>0007838e</c>, <see cref="Es1CareerRoster.Loaded"/>) cleared, so the career menu loads the
-	/// new log's career; TRANSFER's state set (<see cref="SetTransferState"/>); option 17 set to the word, every option
-	/// committed and the options saved (<see cref="Es1Preferences.ShellSave"/>); then, with the word not 0, in
-	/// <c>Shell_Mode</c> 1, battle set 1's log empty and battle set 0's not, the target <see cref="TransferButton"/>.
-	/// Otherwise the target stays 100, which names no screen, so the picker stays up. The arrows call the list's slots
-	/// <c>+0x1c</c> (<see cref="Es1MTStrListBox.SelectPrev"/>) and <c>+0x20</c> (<see cref="Es1MTStrListBox.SelectNext"/>);
-	/// DONE's 1300 changes only the screen. The list is found as the base game's handler finds it, with the same guard.
+	/// The expansion's slot <c>+8</c> (<c>ES1XGO 0002a874</c>) (docs/es1/formats/bst-battle-sets.md#the-expansions-picker).
+	/// <b>This engine's fix</b> (KNOWN_ISSUES_ES1.md): <see cref="Es1ShellData.SelectBattleSetTables"/> runs before LOAD
+	/// loads the battle set, so the campaigns take their own battle set's words. The list is found as the base game's
+	/// handler finds it, with the same guard.
 	/// </summary>
+	/// <param name="message">The message.</param>
 	private void OnMessageExpansion(ref Es1MenuMessage message) {
 		switch (message.Target) {
 			case Accept:
@@ -326,6 +311,8 @@ public sealed class Es1BattlesetAlert : Es1Menu {
 	/// (state 2) otherwise, and <i>changed</i> either way. With no such control, where retail indexes with −1, nothing
 	/// changes, an engine guard.
 	/// </summary>
+	/// <param name="window">The window.</param>
+	/// <param name="data">The shell data.</param>
 	public static void SetTransferState(Es1DUIWindow window, Es1ShellData data) {
 		short index = window.FindControlById(TransferButton);
 		if (index < 0) {

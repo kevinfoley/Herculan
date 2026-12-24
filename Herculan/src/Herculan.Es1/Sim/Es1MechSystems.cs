@@ -49,10 +49,10 @@ public sealed class Es1LockTone {
 	public bool PhaseSounded { get; private set; }
 
 	/// <summary>
-	/// <c>Mech_LockTonePlay</c> (<c>0001552c</c>) (docs/es1/simulation/mech-systems.md#the-systems-tick--mech_perticksystemsupdate-00014ee0): with the lock lamp lit,
-	/// <see cref="WasLocked"/> set and <see cref="LockedSound"/> once in each phase <see cref="PhaseBit"/> of the clock is
-	/// set, the phase's latch cleared while it is clear; with it dark, <see cref="LostSound"/> once when a lock was held,
-	/// otherwise <see cref="TargetChangedSound"/> while the target has just changed.
+	/// <c>Mech_LockTonePlay</c> (<c>0001552c</c>,
+	/// docs/es1/simulation/mech-systems.md#the-systems-tick--mech_perticksystemsupdate-00014ee0): the lock's beep while the
+	/// lamp is lit, the lock-lost tone once when it goes out, and otherwise the target-changed tone while the target has just
+	/// changed.
 	/// </summary>
 	/// <param name="machine">The machine.</param>
 	/// <param name="clock">The simulation clock.</param>
@@ -123,8 +123,7 @@ public static class Es1MechSystems {
 		var clock = globals.Clock;
 		var mounts = machine.Mounts;
 
-		// The energy: the reactor's gain, cut while the reactor is damaged; the weapons' share through the manager's energy
-		// slot and the shields' of what they leave, both less the reserve; the pool what is left plus the reserve.
+		// The energy: the reactor's gain, shared between the weapons and then the shields above the reserve.
 		short gain = clock.IntegrateRateOverTick(ReactorRate);
 		if (machine.ReactorCritical) {
 			gain = (short)SimMath.Q10MultiplyRounded(CriticalScale, gain);
@@ -174,12 +173,8 @@ public static class Es1MechSystems {
 	}
 
 	/// <summary>
-	/// The lock: the counts of rounds per rocket subtype (<see cref="Es1WeaponMounts.RoundsByMissileType"/>), the five
-	/// lock flags and the lamp cleared; then with a target, the ECM roll against a jamming HERC, and unless the target has
-	/// just changed or its bearing from the turret's line is outside ±<see cref="LockArc"/>, each subtype carried runs
-	/// its countdown from the reload, the distance ≫ 2 held to <c>0x7fff</c>, and latches its flag at 0; otherwise
-	/// subtypes 0, 1 and 2 take the reload, and the target-changed flag clears at the end. For the player's machine the
-	/// lamp follows the armed mount's subtype and the lock tone plays.
+	/// The missile lock: the flags and the lamp cleared, then with a target the ECM roll and each carried subtype's countdown,
+	/// and for the player's machine the lamp and the lock tone.
 	/// </summary>
 	private static void Lock(Es1Mech machine, Es1WeaponMounts? mounts, Es1SimGlobals globals) {
 		var clock = globals.Clock;
@@ -261,9 +256,7 @@ public static class Es1MechSystems {
 	}
 
 	/// <summary>
-	/// The lamp from the armed mount's subtype (slot <c>+0x64</c>, <see cref="Es1WeaponMount.AmmunitionSubtype"/>), or
-	/// <see cref="Es1WeaponMount.NotALauncher"/> with none armed: a mount that is not a launcher lights it when any flag is
-	/// set, a launcher when its own subtype's is. An armed hole, which retail reads through, counts as no launcher, and a
+	/// The lamp from the armed mount's subtype. An armed hole, which retail reads through, counts as no launcher, and a
 	/// subtype past the five flags lights nothing, engine guards.
 	/// </summary>
 	private static bool LockLampLit(Es1WeaponMounts? mounts, short[] locks) {
@@ -279,10 +272,10 @@ public static class Es1MechSystems {
 	}
 
 	/// <summary>
-	/// <c>Mech_IsEcmSwitchedOn</c> (<c>00014e68</c>)(machine) (docs/es1/simulation/weapon-mount-classes.md#the-ecm): with an
-	/// ECM mount (<see cref="Es1WeaponMounts.FindEcmMount"/>), its <c>+0x7b</c> for the player's machine, which the pod
-	/// row's switch writes, and the radar <c>+0x90</c> for any other; with none, off.
+	/// <c>Mech_IsEcmSwitchedOn</c> (<c>00014e68</c>, docs/es1/simulation/weapon-mount-classes.md#the-ecm): with an ECM mount,
+	/// the pod row's switch for the player's machine and the radar for any other; with none, off.
 	/// </summary>
+	/// <param name="machine">The machine asked about.</param>
 	private static bool IsEcmSwitchedOn(Es1Mech machine) {
 		if (machine.Mounts?.FindEcmMount() is not { } ecm) {
 			return false;
@@ -292,5 +285,6 @@ public static class Es1MechSystems {
 	}
 
 	/// <summary><c>Mech_GetEcmPodSwitch</c> (<c>00014eb4</c>)(machine): the ECM mount's <c>+0x7d</c>, or 0 with none.</summary>
+	/// <param name="machine">The machine asked about.</param>
 	private static int EcmPodSwitch(Es1Mech machine) => machine.Mounts?.FindEcmMount()?.Capacitor ?? 0;
 }

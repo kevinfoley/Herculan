@@ -110,7 +110,8 @@ public sealed class Es1ThrottleSlider : Es1SliderWidget {
 	/// <summary><c>+0x52</c>, the screen saved under the knob.</summary>
 	private ushort[] Screen { get; set; }
 
-	/// <summary>The <c>dba\</c> file the block's <c>int32</c> <c>0x10</c> names the bars' pictures by, or null past the table.</summary>
+	/// <summary>The <c>dba\</c> file the block's <c>int32</c> <c>0x10</c> chooses for the bars' pictures, or null past
+	/// the table.</summary>
 	public static string? LightName(int index) => index >= 0 && index < LightNames.Length ? LightNames[index] : null;
 
 	/// <summary>
@@ -133,8 +134,7 @@ public sealed class Es1ThrottleSlider : Es1SliderWidget {
 			// Retail's ThrottleSlider_PaintH resets the forward bar twice, before each bar's pair of paints, and the reverse
 			// bar never, so the reverse bar is painted full and back from its stored position: a HERC backing up has only the
 			// bar's unlit part drawn, and its lit part comes back strip by strip as the speed changes
-			// (docs/es1/simulation/cockpit-throttle-gauge.md#the-bars). Ported as retail has it, the user's choice; a tweak
-			// that draws the lit part is an Open item of docs/herculan/plan-es1-first-mission.md.
+			// (docs/es1/simulation/cockpit-throttle-gauge.md#the-bars). Ported as retail has it, the user's choice.
 			ForwardBar.Reset();
 			ForwardBar.PaintToValue(canvas, Full);
 			ForwardBar.PaintToValue(canvas, fraction);

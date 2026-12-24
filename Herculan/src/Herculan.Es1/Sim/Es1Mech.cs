@@ -8,7 +8,7 @@ namespace Herculan.Es1.Sim;
 /// <summary>
 /// A HERC's shadow, a <c>FlatObj</c> of the flat shape set drawn flat at height 0 (docs/es1/simulation/mech.md#the-shadows).
 /// </summary>
-/// <param name="root">The flat set's root the chassis list's byte names: 0 under a foot, 2 under the body.</param>
+/// <param name="root">The flat set's root the chassis list's byte selects: 0 under a foot, 2 under the body.</param>
 /// <param name="partId">The part it follows, the byte five on in the list (file offset 117 on).</param>
 /// <param name="pool">The pool whose place it holds until destroyed and flushed; none counts no place.</param>
 public sealed class Es1Shadow(int root, int partId, Effects.Es1FlatObjPool? pool = null) {
@@ -54,7 +54,7 @@ public sealed class Es1Shadow(int root, int partId, Effects.Es1FlatObjPool? pool
 /// <summary>
 /// A HERC, the <c>0x24f</c>-byte machine of <c>g_MechPool</c>, as <c>Mech_Constructor</c> (<c>ES1DBSIM 00011330</c>) builds
 /// it (docs/es1/simulation/mech.md#construction) and the second pass places it (docs/es1/formats/script-dat.md#the-second-pass).
-/// The fields are the ones this step reads and writes; the rest of the object comes with the steps that use it.
+/// The fields are docs/es1/simulation/mech.md#the-fields.
 /// </summary>
 public sealed class Es1Mech : IEs1SimObject {
 	/// <summary>The rotation sentinel's first angle, which <c>Mech_AttachToGroup</c> tests at <c>+6</c>.</summary>
@@ -70,8 +70,9 @@ public sealed class Es1Mech : IEs1SimObject {
 	public const int FootfallLatchCount = 5;
 
 	/// <summary>
-	/// <c>Mech_Constructor</c>: steps 1, 5, 7, 8, 9 and 11, with the others' call sites kept. Step 9 steps the dwell
-	/// jitter, and step 8's shadows take their places from, none counting none.
+	/// <c>Mech_Constructor</c>, its steps numbered as docs/es1/simulation/mech.md#construction numbers them. Step 9
+	/// steps the dwell jitter, and step 8's shadows take their places from <paramref name="flatObjects"/>; null counts
+	/// none.
 	/// </summary>
 	/// <param name="type">The chassis' type record.</param>
 	/// <param name="jitter"><c>Behaviour_DwellJitter</c>.</param>
@@ -91,10 +92,8 @@ public sealed class Es1Mech : IEs1SimObject {
 		// Step 6: Shield_Init on the record's +0xc0 (file offset 190), the shields' capacity.
 		Shields = new Es1Shields(type.Chassis.ShieldMaxTotal);
 
-		// Step 7: the locomotion thread on the record's +0x12 (file offset 16, the forward stop sequence) with no test of
-		// the sequence; the priority (word +6) of the two stop sequences, +0x12 and +0x14, zeroed in the shape's own
-		// sequence table, so for every machine of the shape; the twist and pitch threads for a sequence that is not
-		// negative.
+		// Step 7: the three threads; the two stop sequences' priority is zeroed in the shape's own table, so for every
+		// machine of the shape.
 		if (Shape != null) {
 			LocomotionThread = Shape.AddThread(type.Chassis.AnimId_StopMove);
 			Shape.Animation.Sequences[type.Chassis.AnimId_StopMove].ClearPriority();
@@ -105,18 +104,17 @@ public sealed class Es1Mech : IEs1SimObject {
 
 		WorthNoSalvage = type.Chassis.SalvageScale == 0;
 
-		// Step 8: one shadow per kind byte at +0x72 (file offset 112) up to the first negative one, its part five on. With
-		// the pool full retail writes the shadow's depth through the null it gets; here that shadow is null, an engine guard.
+		// Step 8: the shadows. With the pool full retail writes the shadow's depth through the null it gets; here that
+		// shadow is null, an engine guard.
 		var bytes = type.Chassis.ShadowBytes;
 		for (int i = 0; i < 5 && (sbyte)bytes[i] >= 0; i++) {
 			Shadows.Add(flatObjects?.Alloc() == false ? null : new Es1Shadow((sbyte)bytes[i], (sbyte)bytes[i + 5], flatObjects));
 		}
 
-		// Step 9: deciding, or player when +0x9d is set. The second pass sets +0x9d after the constructor, so every machine
-		// is built deciding, whose reassess installs player for the player's machine (Es1MechBehaviour).
+		// Step 9: always deciding here, the player's machine being flagged after the constructor.
 		Behaviour.SetState(Es1MechBehaviour.States[IsPlayer ? Es1MechBehaviour.Player : Es1MechBehaviour.Deciding], jitter);
-		// Step 10: dmg\<name> and col\<name> bound to the damage header (Damage_LoadMechDmgFile, Collision_RegisterObject,
-		// Component_LinkMaxRefData). Retail asserts on a missing file; a type without its table has no header here.
+		// Step 10: the damage table and collision model. Retail asserts on a missing file; a type without its table has no
+		// header here.
 		if (type.DamageTable is { } table) {
 			Damage = new Es1DamageHeader(this, table, type.CollisionModel);
 		}
@@ -232,8 +230,8 @@ public sealed class Es1Mech : IEs1SimObject {
 	public bool LineOfFireBlocked { get; set; }
 
 	/// <summary>
-	/// <c>+0x246</c>, the object that blocked the line of fire, which <c>skirting</c> walks round; retail stores the
-	/// object's <c>+6</c>, so the think reads its position at <c>+0x1a</c> from it.
+	/// <c>+0x246</c>, the object that blocked the line of fire, which <c>skirting</c> walks round
+	/// (docs/es1/simulation/mech-ai.md#skirting).
 	/// </summary>
 	public IEs1Placed? LineOfFireBlocker { get; set; }
 
@@ -504,11 +502,8 @@ public sealed class Es1Mech : IEs1SimObject {
 
 	/// <summary>
 	/// Slot <c>+0x58</c>, <c>Mech_ComponentNearestAim</c> (<c>00015884</c>,
-	/// docs/es1/simulation/mech.md#small-functions): of the components whose occupancy flag is set, each placed by
-	/// <see cref="ComponentPosition"/>, the first whose <c>Math_EulerToward</c> from the point aimed from differs least
-	/// from the aim angles, or −1. The difference is the sum of two absolutes, −32768 counted as 32767: element 0's
-	/// against the pitch and element 1's, which <c>Math_EulerToward</c> always answers 0, against the roll, so the
-	/// bearing's heading is not weighed. No header answers −1.
+	/// docs/es1/simulation/mech.md#small-functions): the occupied component whose bearing from the point aimed from differs
+	/// least from the aim angles, the heading not weighed; −1 with none, or with no header.
 	/// </summary>
 	/// <param name="from">The point aimed from.</param>
 	/// <param name="angles">The aim angles.</param>
@@ -541,10 +536,9 @@ public sealed class Es1Mech : IEs1SimObject {
 	public const int NoAimDifference = 0x1000000;
 
 	/// <summary>
-	/// Slot <c>+0x5c</c>, <c>Mech_ComponentPosition</c> (<c>00015990</c>, docs/es1/simulation/mech.md#small-functions): the
-	/// piece's anchor point through its part's node when the part id is above 0 and the shape has the part, then through
-	/// the machine's frame; otherwise through the frame alone. Retail reads an unbound point through a null pointer; (0, 0,
-	/// 0) here, an engine guard, and with no header the position.
+	/// Slot <c>+0x5c</c>, <c>Mech_ComponentPosition</c> (<c>00015990</c>, docs/es1/simulation/mech.md#small-functions): where
+	/// a component stands. Retail reads an unbound point through a null pointer; (0, 0, 0) here, an engine guard, and with no
+	/// header the position.
 	/// </summary>
 	public Vec3i ComponentPosition(short component) {
 		if (Damage?.Piece(component) is not { } piece) {
@@ -589,12 +583,9 @@ public sealed class Es1Mech : IEs1SimObject {
 	public short SquadVerb { get; set; }
 
 	/// <summary>
-	/// <c>Mech_SquadOrderLineIndex</c> (<c>00015d70</c>)(machine), a comm box's order line, an entry of
-	/// <c>STRINGS0.STR</c> group 34 (docs/es1/simulation/mech.md#small-functions): the behaviour descriptor's
-	/// <see cref="Es1BehaviourDescriptor.LineIndex"/>; while the machine is neither immobilized nor destroyed, that line is
-	/// not 5 (<c>FLEE</c>) and the descriptor's flag 1 (<c>+9</c>) is clear, the standing order overrides it:
-	/// <see cref="SquadVerb"/> 1 gives 1, 2 gives 2, 3 or 6 gives 4. With no descriptor, which the constructor always
-	/// installs, line 0, an engine guard.
+	/// <c>Mech_SquadOrderLineIndex</c> (<c>00015d70</c>), a comm box's order line, an entry of <c>STRINGS0.STR</c> group 34
+	/// (docs/es1/simulation/mech.md#small-functions): the behaviour's own line, which the standing squad order can override.
+	/// With no descriptor, which the constructor always installs, line 0, an engine guard.
 	/// </summary>
 	public short SquadOrderLineIndex() {
 		var descriptor = Behaviour.Descriptor;
@@ -652,12 +643,9 @@ public sealed class Es1Mech : IEs1SimObject {
 	public IEs1SimObject? SquadSecondObject { get; set; }
 
 	/// <summary>
-	/// <c>Mech_AiGoalPosition</c> (<c>000179a0</c>): the position the machine holds, by <see cref="SquadVerb"/>: 6, the
-	/// order's point; 3, the second object's position; 5, the target's; otherwise its group's
-	/// <see cref="Es1MissionGroup.OrderTargetPosition"/> (docs/es1/simulation/mech-ai.md#navigation). The expansion's
-	/// (<c>ES1XDBSIM 00019a2c</c>) takes for verb 6 the second object's position when it has one
-	/// (docs/es1/simulation/ai-squadmates.md#the-expansions-orders). Retail tests no pointer; where it would read through a
-	/// null one, null here: an engine guard.
+	/// <c>Mech_AiGoalPosition</c> (<c>000179a0</c>, docs/es1/simulation/mech-ai.md#navigation), the expansion's with its own
+	/// verb 6 (docs/es1/simulation/ai-squadmates.md#the-expansions-orders): the position the machine holds under its standing
+	/// squad order. Where retail would read through a null pointer, null here: an engine guard.
 	/// </summary>
 	/// <param name="build">The build, which tells the expansion's verb 6.</param>
 	public Vec3i? AiGoalPosition(Install.Es1Build build) => SquadVerb switch {
@@ -742,9 +730,8 @@ public sealed class Es1Mech : IEs1SimObject {
 		Es1SensorModel.MechAiEnemySighted(this, sighted, globals, playerMech);
 
 	/// <summary>
-	/// <c>Mech_ToggleRadarMode</c> (<c>000157f4</c>): for the player's machine (<c>+0x9d</c>) the radar flipped
-	/// (docs/es1/simulation/mech.md#the-cockpit); then, for any machine, <see cref="Sound.Es1Sound.DeactivateRow"/> with the
-	/// radar off and <see cref="Sound.Es1Sound.ActivateRow"/> with it on.
+	/// <c>Mech_ToggleRadarMode</c> (<c>000157f4</c>, docs/es1/simulation/mech.md#the-cockpit): the player's radar flipped, and
+	/// for any machine the sound of its state played.
 	/// </summary>
 	public void ToggleRadarMode(Sound.Es1Sound sound) {
 		if (IsPlayer) {
@@ -809,11 +796,9 @@ public sealed class Es1Mech : IEs1SimObject {
 	}
 
 	/// <summary>
-	/// <c>Mech_ConfigureLoadout</c> (<c>00012c00</c>): the manager, the local one for the player's machine; root motion
-	/// with time 0; each fitted mount's model stamped with its hardpoint's node and its template joined to the damage
-	/// header (<see cref="Es1DamageHeader.FitWeapon"/>, moved by <see cref="Es1WeaponMount.MountPointOffset"/>,
-	/// <c>WeaponMount_MuzzleOffset</c>); then the anchors bound and the unoccupied components' flags cleared
-	/// (<see cref="Es1DamageHeader.BindAnchorsAndClearUnoccupied"/>).
+	/// <c>Mech_ConfigureLoadout</c> (<c>00012c00</c>, docs/es1/simulation/mech.md#construction): the mounts built, each fitted
+	/// one's model stamped with its hardpoint's node and its template joined to the damage header
+	/// (docs/es1/formats/dmg-damage-file.md#the-loadouts-join).
 	/// </summary>
 	/// <param name="fit">The weapon in each loadout slot.</param>
 	/// <param name="ammunition">The ammunition type in each loadout slot.</param>
@@ -843,11 +828,8 @@ public sealed class Es1Mech : IEs1SimObject {
 	}
 
 	/// <summary>
-	/// <c>SimObject_ApplyRootMotionIfEnabled</c> (<c>0000215c</c>) with the instance animated: the root seeded with the
-	/// identity, the animation stepped by the time, the root's translation put through the rotation and added to the
-	/// position and its angles to the object's
-	/// (docs/es1/simulation/object-classes.md#animation-threads-and-root-motion). The root is the locomotion thread's,
-	/// the first registered.
+	/// <c>SimObject_ApplyRootMotionIfEnabled</c> (<c>0000215c</c>): the animation stepped by the time and the locomotion
+	/// thread's root motion applied to the machine (docs/es1/simulation/object-classes.md#animation-threads-and-root-motion).
 	/// </summary>
 	/// <param name="time">The time stepped.</param>
 	public void ApplyRootMotionIfEnabled(short time) {

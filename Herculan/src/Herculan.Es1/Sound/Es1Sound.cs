@@ -239,9 +239,9 @@ public sealed class Es1Sound {
 	/// The expansion's (<c>ES1XDBSIM 00053c34</c>) reads the table of its language, whose French and German files lack the
 	/// drop pod's rows 47 and 48; <see cref="Es1LanguageStrings.SoundRows"/> takes those from the English one.
 	///
-	/// <para>Engine guards: a table that does not read gives no rows, where retail reads a name through a null pointer; the
-	/// rows stop at the table's end or at <see cref="CatalogCapacity"/>, where retail reads on past the names it stored; and
-	/// a row no object is made for is passed over, where retail calls through a null object.</para>
+	/// <para>Engine guards: a table that does not read gives no rows, where retail reads a name through a null pointer;
+	/// the rows stop at the table's end or at <see cref="CatalogCapacity"/>, where retail reads on past the stored
+	/// names; and a row no object is made for is passed over, where retail calls through a null object.</para>
 	/// </summary>
 	private void LoadCatalog(Func<string, string, byte[]?> read, Es1VoiceLines voiceLines, GameLanguage language) {
 		var manager = Manager!;
@@ -296,9 +296,9 @@ public sealed class Es1Sound {
 	/// <c>SoundCatalog_ShiftSongNames</c> (<c>ES1XDBSIM 0005435c</c>), (position, delta) in stack order
 	/// (docs/es1/simulation/sound-catalog.md#the-expansions-songs): with a manager, for each of rows 0 to 9 the name's
 	/// character at <paramref name="position"/> raised by <paramref name="delta"/> in a byte, and the name given to the row
-	/// again with <see cref="Es1SoundManager.SetSampleName"/>, whose answer is not read. A name too short for the position
-	/// is given again unchanged, and a row past the table's names is passed over, engine guards where retail writes the
-	/// byte whatever the name's length and through a null name.
+	/// again with <see cref="Es1SoundManager.SetSampleName"/>, whose answer is not read. A name too short for the
+	/// position is given again unchanged, and a row past the table's last name is passed over, engine guards where
+	/// retail writes the byte whatever the name's length and through a null name.
 	/// </summary>
 	/// <param name="position">The character raised.</param>
 	/// <param name="delta">What it is raised by.</param>

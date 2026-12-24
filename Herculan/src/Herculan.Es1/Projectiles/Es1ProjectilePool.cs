@@ -10,19 +10,17 @@ using Herculan.Es1.Sim;
 
 namespace Herculan.Es1.Projectiles;
 
-/// <summary>
-/// What a projectile's tick reads beyond itself: the simulation's globals, <c>PlayerInputBlock</c> as the tick's input
-/// build left it, and the controls' state, whose latches and <c>maybe_WeaponChain_EoHold</c> a missile writes.
-/// </summary>
-/// <param name="Block">The tick's input block; null outside a tick, where retail's global still holds the last one.</param>
+/// <summary>What a projectile's tick reads beyond itself.</summary>
+/// <param name="Globals">The simulation's globals.</param>
+/// <param name="Block"><c>PlayerInputBlock</c> as the tick's input build left it; null outside a tick, where retail's
+/// global still holds the last one.</param>
+/// <param name="Controls">The controls' state, whose latches and <c>maybe_WeaponChain_EoHold</c> a missile
+/// writes.</param>
 public sealed record Es1ProjectileTick(Es1SimGlobals Globals, Es1PlayerInputBlock? Block, Es1ControlsState? Controls);
 
 /// <summary>
-/// The projectile pool's file (docs/es1/simulation/projectiles.md#the-projectile-pool): <c>g_ProjectilePool</c>
-/// (<c>ES1DBSIM 000af0b4</c>), <see cref="Capacity"/> elements, with its delete queue <c>g_ProjectileDeleteQueue</c>
-/// (<c>000af0b8</c>), and the type tables the rounds' files load at phase 2: <c>dat\rockets</c> and <c>dts\rockets</c>
-/// (<c>Rocket_LoadResources</c>, <c>000073d0</c>), <c>dat\bullets</c> and <c>dts\bullets</c> (<c>Bullet_LoadResources</c>,
-/// <c>00007bb0</c>), and the projectile records <c>Weapons_LoadResourceTables</c> reads from <c>dat\weapons</c>.
+/// <c>g_ProjectilePool</c> (<c>ES1DBSIM 000af0b4</c>) with its delete queue
+/// (docs/es1/simulation/projectiles.md#the-projectile-pool), and the type tables the projectiles are built from.
 /// </summary>
 public sealed class Es1ProjectilePool {
 	/// <summary><c>Projectile_LoadResources</c>' <c>Pool_Init</c>(0, <c>0x60</c>, <c>0xa0</c>): 160 elements.</summary>
@@ -67,16 +65,17 @@ public sealed class Es1ProjectilePool {
 	public IReadOnlyList<Es1BeamRecord>? BeamRecords { get; private init; }
 
 	/// <summary>
-	/// The phase-2 loads: the projectile records of the weapons, and <c>dat\rockets</c>, <c>dts\rockets</c>,
-	/// <c>dat\bullets</c> and <c>dts\bullets</c> through <c>HercWorks.Core</c>. The expansion's <c>dat\bullets</c> is
-	/// ES2's 14-byte layout (docs/es1/formats/bullets-skimmer-dat.md#the-expansions-copies), whose first five fields are
-	/// the base game's; the base game's records are held in it with the scatter and falloff flag 0, which its gun rounds
-	/// never read. The expansion's <c>Beam_BuildIndexTable</c> (<c>ES1XDBSIM 00009810</c>) also reads <c>dat\beam</c>
-	/// (docs/es1/formats/beam-dat.md#the-load). A missing file, where retail asserts, leaves its table empty.
+	/// The phase-2 loads of the type tables, through <c>HercWorks.Core</c>. A missing file, where retail asserts,
+	/// leaves its table empty.
+	///
+	/// <para>The expansion's <c>dat\bullets</c> has ES2's layout
+	/// (docs/es1/formats/bullets-skimmer-dat.md#the-expansions-copies); the base game's records are held in it with the
+	/// scatter and falloff flag 0. The expansion also reads <c>dat\beam</c>
+	/// (docs/es1/formats/beam-dat.md#the-load).</para>
 	/// </summary>
 	/// <param name="content">The game's content.</param>
 	/// <param name="weapons">The weapons.</param>
-	/// <param name="expansion">Whether the expansion's <c>Bullet_LoadResources</c> (<c>ES1XDBSIM 00008e80</c>) reads the bullets and its beam loader <c>dat\beam</c>.</param>
+	/// <param name="expansion">Whether the running build is the expansion's.</param>
 	public static Es1ProjectilePool Load(GameContent content, Es1Weapons weapons, bool expansion = false) => new() {
 		Records = weapons.Projectiles,
 		RocketTypes = content.Read("dat", "ROCKETS.DAT") is { } rockets
@@ -108,8 +107,7 @@ public sealed class Es1ProjectilePool {
 			: [];
 
 	/// <summary>
-	/// <c>Proj_LookupRecord</c> (<c>0000c2d0</c>): the first of the
-	/// records whose type is type and subtype id subtype, or null
+	/// <c>Proj_LookupRecord</c> (<c>0000c2d0</c>): the first record of a type and subtype id, or null
 	/// (docs/es1/formats/weapons-dat-sim.md#the-projectile-lookups).
 	/// </summary>
 	/// <param name="records">The projectile records searched.</param>
@@ -126,6 +124,7 @@ public sealed class Es1ProjectilePool {
 	internal bool CanAllocate => _live.Count + _deleteQueue.Count < Capacity;
 
 	/// <summary>A constructed projectile taken into the pool, after <see cref="CanAllocate"/>.</summary>
+	/// <param name="projectile">The projectile.</param>
 	internal void Add(Es1Projectile projectile) => _live.Add(projectile);
 
 	/// <summary>Whether the projectile is live, <c>Pool_Prev</c>'s walk for it.</summary>
@@ -133,11 +132,10 @@ public sealed class Es1ProjectilePool {
 	public bool Contains(Es1Projectile? projectile) => projectile != null && _live.Contains(projectile);
 
 	/// <summary>
-	/// <c>Sim_MainTick</c>'s walk (docs/es1/simulation/main-loop.md#the-tick--sim_maintick-00059700): each projectile
-	/// through its tick, slot <c>+0x18</c>, oldest first, as <c>Pool_Prev</c> walks from the end of the in-use list, where
-	/// <c>Pool_Alloc</c> puts the newest at its head; one fired during the walk is reached in it. One that answers non-zero
-	/// is destroyed through slot <c>+0xc</c> with 3, which queues it.
+	/// <c>Sim_MainTick</c>'s walk (docs/es1/simulation/main-loop.md#the-tick--sim_maintick-00059700): ticks each
+	/// projectile, oldest first, reaching any fired during the walk; one that ends is destroyed and queued.
 	/// </summary>
+	/// <param name="tick">The tick.</param>
 	public void Tick(Es1ProjectileTick tick) {
 		for (int i = 0; i < _live.Count;) {
 			var projectile = _live[i];

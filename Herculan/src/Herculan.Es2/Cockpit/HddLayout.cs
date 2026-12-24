@@ -509,7 +509,7 @@ public sealed class HddLayout {
 	}
 
 	/// <summary>
-	/// Reads the block out of a <c>.GAU</c>'s undecoded remainder and re-bases it onto the
+	/// Reads the block out of a <c>.GAU</c>'s raw remainder and re-bases it onto the
 	/// <c>.HB1</c> art.
 	///
 	/// <para>Returns null when the remainder is too short to hold the block, which no retail file is.

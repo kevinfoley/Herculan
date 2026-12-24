@@ -8,10 +8,9 @@ using Herculan.Es1.View;
 namespace Herculan.Es1.Shell;
 
 /// <summary>
-/// Screen 1320's case of <c>Shell_HandleMessage</c> (<c>0003e9ae</c>–<c>0003ec5d</c>), OPTIONS > CONTROLS
-/// (docs/es1/shell/options.md#the-case): the simulator's controls panel (<see cref="Es1ControlsPanel"/>) on the shell's
-/// copy of <c>alert.cpp</c>, run over the backdrop with the keyboard's subscribers changed for it. The case runs on into
-/// screen 1300's.
+/// OPTIONS > CONTROLS, screen 1320's case of <c>Shell_HandleMessage</c> (docs/es1/shell/options.md#the-case): the
+/// simulator's controls panel (<see cref="Es1ControlsPanel"/>) on the shell's copy of <c>alert.cpp</c>. The case runs on
+/// into screen 1300's.
 /// </summary>
 public sealed class Es1ShellControls {
 	/// <summary>The screen, CONTROLS.</summary>
@@ -38,20 +37,12 @@ public sealed class Es1ShellControls {
 	}
 
 	/// <summary>
-	/// The case's steps 2 to 8: the page last drawn shown and the other drawn on, as <c>Shell_PresentFrame</c>'s step 4
-	/// does with its retrace waits, and the pair swapped; the mouse queue started and <see cref="Es1ShellMouseQueue.Live"/>
-	/// set; <c>ControlsPanel_Ctor</c>(0, (49, 50), 1) with the shell's numbers and readouts
-	/// (<see cref="Es1ControlsVariant.Shell"/>, or on the expansion <see cref="Es1ControlsVariant.ExpansionShell"/>); unless <c>Shell_DebugMode</c>, with a keyboard, <c>Shell_NavKeySubscriber</c>
-	/// and <c>Shell_ScanKeySubscriber</c> removed, the keyboard's mode kept and set to <c>0x20000</c>, and
-	/// <see cref="PanelKeys"/> given to <c>KeyQueue_Subscriber</c>; the panel run through its slot <c>+0xc</c> and
-	/// destroyed (<c>ControlsPanel_Dtor</c>(panel, 3)); the mouse queue stopped and <see cref="Es1ShellMouseQueue.Live"/>
-	/// cleared; and with the same two conditions <c>Shell_NavKeySubscriber</c> added for its codes and
-	/// <c>Shell_ScanKeySubscriber</c> for the ten at <c>0007e7f4</c>, <see cref="PanelKeys"/> taken back, and the mode put
-	/// back. So <c>Shell_ScanKeySubscriber</c> stays registered afterwards with no edit box up (options.md's Open). The
-	/// panel's loop stands at a next host frame between passes (<see cref="Es1ShellWait.NextHostFrame"/>).
+	/// The case's steps 2 to 8 (docs/es1/shell/options.md#the-case). As in retail, <c>Shell_ScanKeySubscriber</c> stays
+	/// registered afterwards with no edit box up.
 	/// </summary>
 	/// <param name="data">The shared data: the font slots, the styles, the corners, the panel's numbers and the mouse queue's size.</param>
 	/// <param name="preferences">The shell's options, <c>Prefs_Options</c>.</param>
+	/// <param name="content">The volumes the panel's files are read from.</param>
 	public IEnumerable<Es1ShellWait> Run(Es1ShellData data, Es1Preferences preferences, GameContent content) {
 		var devices = _devices;
 		var display = devices.Display;
@@ -101,10 +92,7 @@ public sealed class Es1ShellControls {
 
 	/// <summary>
 	/// The shell's <c>alert.cpp</c> globals (docs/es1/shell/options.md#the-panel-base--alertpanel_ctorbase-0000222d): the
-	/// display, the shell's mouse queue, the shell's input (<see cref="Es1ShellAlertInput"/>), the widgets'
-	/// <c>Shell_Fonts</c> entries 0 to 4, the styles table <c>00082654</c> and the corners <c>000ab4ee</c>; the page on the
-	/// screen <c>+0x84</c>, no open count, and the [Ctrl+C] entry. The hooks <c>AlertPanel_EnterHook</c> (<c>0007d84c</c>) and <c>AlertPanel_LeaveHook</c> (<c>0007d850</c>) are 0 in
-	/// the image, and <c>es2_xref.py --decode</c> finds only <c>AlertPanel_Enter</c>'s and <c>AlertPanel_Leave</c>'s reads.
+	/// display, mouse queue, input, fonts 0 to 4 of <c>Shell_Fonts</c>, styles and corners. No open count is kept.
 	/// </summary>
 	private Es1AlertGlobals MakeAlertGlobals(Es1ShellData data, Es1Preferences preferences, GameContent content) {
 		var devices = _devices;
@@ -141,9 +129,8 @@ public sealed class Es1ShellControls {
 }
 
 /// <summary>
-/// The shell's input and options for its copy of <c>alert.cpp</c> and the controls panel
-/// (docs/es1/shell/options.md#the-panel-base--alertpanel_ctorbase-0000222d): <c>Shell_PollInput</c>, the shell's
-/// <c>Input_LatchButton</c> and <c>prefs.cpp</c>, and the shell's devices.
+/// The shell's input, options and devices for its copy of <c>alert.cpp</c> and the controls panel
+/// (docs/es1/shell/options.md#the-panel--controlspanel_ctor-00006050).
 /// </summary>
 public sealed class Es1ShellAlertInput : Es1AlertInput {
 	private readonly Func<Es1LiveBlock> _poll;
@@ -153,6 +140,8 @@ public sealed class Es1ShellAlertInput : Es1AlertInput {
 
 	/// <param name="poll"><c>Shell_PollInput</c> (<see cref="Es1ShellFrame.PollInput"/>).</param>
 	/// <param name="latch"><c>Input_LatchButton</c> (<see cref="Es1ShellFrame.LatchButton"/>).</param>
+	/// <param name="preferences">The shell's options.</param>
+	/// <param name="devices">The shell's devices.</param>
 	public Es1ShellAlertInput(Func<Es1LiveBlock> poll, Action<byte, int> latch, Es1Preferences preferences, Es1ShellDevices devices) {
 		_poll = poll;
 		_latch = latch;
@@ -167,11 +156,7 @@ public sealed class Es1ShellAlertInput : Es1AlertInput {
 
 	public override bool StickOptionsOverridden => StickOptionsLocked?.Invoke() == true;
 
-	/// <summary>
-	/// <c>Shell_PollInput</c> (<c>0004de3a</c>), the block the shell's panel reads: its command word, pointer and mouse
-	/// buttons, and its eight buttons from <c>+0x1d</c>, which <c>AlertPanel_HandleEvent</c> and the controls panel's
-	/// JOYSTICK read where the simulator's read <c>+0x15</c>.
-	/// </summary>
+	/// <summary>The block the shell's panel reads, from <c>Shell_PollInput</c> (<c>0004de3a</c>).</summary>
 	public override Es1PlayerInputBlock Read() {
 		var live = _poll();
 		var block = new Es1PlayerInputBlock {
@@ -189,9 +174,8 @@ public sealed class Es1ShellAlertInput : Es1AlertInput {
 	public override void LatchButton(int button) => _latch(1, button);
 
 	/// <summary>
-	/// The 0x29 bytes of <c>PlayerInputBlock</c> (<c>000a0ba4</c>) copied to the panel's <c>+0x2e8</c>, with no button
-	/// latched. <c>PlayerInputBlock_StaticInit</c> (<c>0004deb0</c>) constructs that block, storing nothing, and <c>es2_xref.py</c> finds it held there and in
-	/// <c>AlertPanel_Enter</c> and <c>AlertPanel_Leave</c> alone, so there is nothing to keep it for here.
+	/// Null: retail keeps the shell's <c>PlayerInputBlock</c>, which no shell code was found to fill
+	/// (docs/es1/shell/options.md#the-panel-base--alertpanel_ctorbase-0000222d). No button is latched.
 	/// </summary>
 	public override Es1PlayerInputBlock? Keep() => null;
 
@@ -215,16 +199,12 @@ public sealed class Es1ShellAlertInput : Es1AlertInput {
 	public override void CommitAll() => _preferences.ShellCommitAll(true);
 
 	/// <summary>
-	/// <c>ControlsPanel_ApplyDevices</c>' (<c>00006bed</c>) rebuild: the two joystick devices destroyed
-	/// (<c>JoystickDevice_Dtor</c>(device, 3)) and built again as <c>Input_CreateJoystickDevices</c> (<c>000087ff</c>) builds them
-	/// (<see cref="Es1JoystickDevices.Rebuild"/>, whose doc comment gives this engine's departure for <c>NONE</c>); nothing
-	/// before the host has built them (<see cref="Es1ShellDevices.CreateJoysticks"/>).
+	/// <c>ControlsPanel_ApplyDevices</c>' (<c>00006bed</c>) rebuild of the two joystick devices
+	/// (<see cref="Es1JoystickDevices.Rebuild"/>, which gives this engine's departure for <c>NONE</c>); nothing before the
+	/// host has built them (<see cref="Es1ShellDevices.CreateJoysticks"/>).
 	/// </summary>
 	public override void RebuildJoysticks() => _devices.Joysticks?.Rebuild(_preferences);
 
-	/// <summary>
-	/// <c>InputDevice_Enable</c> or <c>InputDevice_Disable</c> of the shell's mouse device's <c>+0x3a</c>, which the shell
-	/// always builds (<see cref="Es1ShellDevices.MouseDeviceEnabled"/>).
-	/// </summary>
+	/// <summary>Enables or disables the shell's mouse device, which the shell always builds (<see cref="Es1ShellDevices.MouseDeviceEnabled"/>).</summary>
 	public override void SetMouseDeviceEnabled(bool enabled) => _devices.MouseDeviceEnabled = enabled;
 }

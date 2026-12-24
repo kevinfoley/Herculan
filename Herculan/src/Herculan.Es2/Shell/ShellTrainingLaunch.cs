@@ -82,7 +82,17 @@ public static class ShellTrainingLaunch {
 	/// Both steps in one, as the shell takes them without <c>-@</c>: <see cref="NewCareer"/> on the row, then
 	/// <see cref="Load"/> of its mission.
 	/// </summary>
+	/// <param name="directory">The folder the handoff is exported into.</param>
+	/// <param name="content">The archives the shell reads.</param>
+	/// <param name="options">The player's preferences.</param>
+	/// <param name="row">The practice row.</param>
+	/// <param name="instantAction">Whether the load is Instant Action's.</param>
 	/// <param name="random">VSHELL's generator, which both draw from.</param>
+	/// <param name="clearList">The clear list the load is given.</param>
+	/// <param name="held">The game in progress, or null.</param>
+	/// <param name="failure">The reason for a null result, else null.</param>
+	/// <param name="generating">The mission generation hook, or null.</param>
+	/// <param name="ownWorld">Whether the mission is played on its own zone and theater.</param>
 	public static ShellTrainingHandoff? Write(string directory, GameContent content, SimulatorPreferences options,
 			int row, bool instantAction, SimRandom random, short[] clearList, PlayerSave? held, out string? failure,
 			MissionGenerating? generating = null, bool ownWorld = false) {
@@ -99,8 +109,12 @@ public static class ShellTrainingLaunch {
 	/// leaves. The step ends by showing the mission-name dialog, whose button the mission load is (<see cref="Load"/>).
 	/// Null, with the reason, when the install lacks a file the original would open.
 	/// </summary>
+	/// <param name="content">The archives the shell reads.</param>
+	/// <param name="options">The player's preferences.</param>
 	/// <param name="row">The practice screen's row.</param>
+	/// <param name="roll">The random draw.</param>
 	/// <param name="held">The game the shell's memory holds, as <see cref="ShellCampaignLaunch.NewCareer"/> takes it.</param>
+	/// <param name="failure">The reason for a null result, else null.</param>
 	public static (PlayerSave Game, ShellHangar Hangar)? NewCareer(GameContent content, SimulatorPreferences options, int row,
 			Func<short, int> roll, PlayerSave? held, out string? failure) {
 		if (ShellCampaignLaunch.NewCareer(content, TraineeName, options[DifficultyOption], ShellCampaignMode.Training, roll,
@@ -119,11 +133,16 @@ public static class ShellTrainingLaunch {
 	/// a directory. Null, with the reason, when the install lacks a file the original would open.
 	/// </summary>
 	/// <param name="directory">The folder the handoff is exported into.</param>
+	/// <param name="content">The archives the shell reads.</param>
+	/// <param name="options">The player's preferences.</param>
 	/// <param name="row">The practice screen's lit row, <c>PracticeScreen_SelectedRow</c> (<c>00479bb8</c>), which picks the player's machine.</param>
 	/// <param name="missionPath">The career position's mission (<see cref="ShellCareerMissions.MissionPath"/>), as <c>Career_LoadCurrentMission</c> (<c>0044d4cc</c>) loads it, or the DEBUG dialog's typed one.</param>
 	/// <param name="instantAction"><c>InstantAction_Active</c> (<c>0047363c</c>), which <c>INSTANT ACTION</c> sets.</param>
+	/// <param name="roll">The random draw.</param>
 	/// <param name="clearList">The row-2 clear list the shell keeps across loads (<see cref="MissionGenerator.Load"/>).</param>
 	/// <param name="game">The game <see cref="NewCareer"/> started.</param>
+	/// <param name="hangar">The new career's hangar.</param>
+	/// <param name="failure">The reason for a null result, else null.</param>
 	/// <param name="generating">Told what the mission load is handed.</param>
 	/// <param name="ownWorld">Whether to keep the mission's own theater and time of day (<see cref="PracticeHeader"/>).</param>
 	public static ShellTrainingHandoff? Load(string directory, GameContent content, SimulatorPreferences options, int row,
@@ -144,14 +163,25 @@ public static class ShellTrainingLaunch {
 	}
 
 	/// <summary>
-	/// <see cref="Load(string, GameContent, SimulatorPreferences, int, string?, bool, Func{short, int}, short[], PlayerSave,
-	/// ShellHangar, out string?, MissionGenerating?)"/> for a mission already read: its <c>.MSN</c>
+	/// <see cref="Load(string, GameContent, SimulatorPreferences, int, string, bool, Func{short, int}, short[], PlayerSave, ShellHangar, out string, MissionGenerating, bool)"/>
+	/// for a mission already read: its <c>.MSN</c>
 	/// and its text, or null, named by a path. The original reads every mission
 	/// from its archives; this engine's mission editor hands one it holds in memory (<see cref="MissionFileLaunch.OpenNew"/>).
 	/// </summary>
+	/// <param name="directory">The folder the handoff is exported into.</param>
+	/// <param name="content">The archives the shell reads.</param>
+	/// <param name="options">The player's preferences.</param>
+	/// <param name="row">The practice row.</param>
 	/// <param name="missionPath">The mission's name.</param>
 	/// <param name="msn">The mission's <c>.MSN</c>.</param>
 	/// <param name="text">The mission's text, or null.</param>
+	/// <param name="instantAction">Whether the load is Instant Action's.</param>
+	/// <param name="roll">The random draw.</param>
+	/// <param name="clearList">The clear list the load is given.</param>
+	/// <param name="game">The new career.</param>
+	/// <param name="hangar">The new career's hangar.</param>
+	/// <param name="failure">The reason for a null result, else null.</param>
+	/// <param name="generating">The mission generation hook, or null.</param>
 	/// <param name="ownWorld">Keeps the mission's own theater and time of day (<see cref="PracticeHeader"/>).</param>
 	/// <param name="wholeSquad">Fields every squadmate (<see cref="BuildSquad"/>).</param>
 	public static ShellTrainingHandoff? Load(string directory, GameContent content, SimulatorPreferences options, int row,
@@ -205,6 +235,10 @@ public static class ShellTrainingLaunch {
 	/// engine's departure for a mission <c>gam\career.dat</c> does not list, which retail has no path for (the user's
 	/// choice, <c>KNOWN_ISSUES_ES2.md</c>). The practice missions and the demos keep the retail build.</para>
 	/// </summary>
+	/// <param name="content">The archives the shell reads.</param>
+	/// <param name="options">The player's preferences.</param>
+	/// <param name="row">The practice row.</param>
+	/// <param name="instantAction">Whether the load is Instant Action's.</param>
 	/// <param name="mission">The mission whose group 0 gives the positions in play.</param>
 	/// <param name="hangar">The hangar <see cref="NewCareer"/> left.</param>
 	/// <param name="wholeSquad">Whether the last squadmate is put on strength too.</param>
@@ -258,6 +292,7 @@ public static class ShellTrainingLaunch {
 	/// 0 and 9 as the mission sets them, so it plays on its own theater and time of day: this engine's departure for a mission
 	/// played from the mission editor (docs/herculan/editor-design.md#saving-and-playing), which retail has no path for.
 	/// </summary>
+	/// <param name="options">The player's preferences.</param>
 	/// <param name="ownWorld">Whether the mission plays on its own theater and time of day.</param>
 	private static short?[] PracticeHeader(SimulatorPreferences options, bool ownWorld) => [
 		ownWorld ? null : PracticeTheater, null, null, null, null,

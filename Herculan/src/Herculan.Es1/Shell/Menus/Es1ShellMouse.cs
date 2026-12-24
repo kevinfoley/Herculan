@@ -7,8 +7,7 @@ namespace Herculan.Es1.Shell.Menus;
 /// <c>ShellMouse_AddCallbacks</c> registers them with the mouse driver at the start-up's step 13 and
 /// <c>ShellMouse_RemoveCallbacks</c> takes them off at the shutdown's step 4.
 ///
-/// <para>Retail's driver runs them at interrupt time, between any two instructions of the shell, and
-/// <see cref="Es1MenuGlobals.InputReady"/> keeps the move callback out of a window being drawn. Here the host delivers
+/// <para>Retail's driver runs them at interrupt time, between any two instructions of the shell. Here the host delivers
 /// the mouse's events with its other input, between host frames, before <see cref="Es1ShellFrame.AdvanceHostFrame"/>
 /// runs the shell on, so they arrive while the shell's work stands at one of its waits (<see cref="Es1ShellWait"/>): in
 /// <c>Shell_PresentFrame</c>, before the pass reads its input and handles the message they post, or in the frame
@@ -37,6 +36,7 @@ public sealed class Es1ShellMouse {
 	/// dropped; then <see cref="OnMove"/>, <see cref="OnLeftPress"/> and <see cref="OnLeftRelease"/> registered for the
 	/// pointer's moves and the left button's presses and releases, their slots kept.
 	/// </summary>
+	/// <param name="mouse">The host mouse.</param>
 	public void AddCallbacks(Es1HostMouse mouse) {
 		_moveSlot = mouse.AddCallback(OnMove, Es1HostMouse.Moved);
 		_pressSlot = mouse.AddCallback(OnLeftPress, Es1HostMouse.LeftPressed);
@@ -44,6 +44,7 @@ public sealed class Es1ShellMouse {
 	}
 
 	/// <summary><c>ShellMouse_RemoveCallbacks</c> (<c>0001c4de</c>): <c>00027bc9</c>, then the three slots removed.</summary>
+	/// <param name="mouse">The host mouse.</param>
 	public void RemoveCallbacks(Es1HostMouse mouse) {
 		mouse.RemoveCallback(_moveSlot);
 		mouse.RemoveCallback(_pressSlot);
@@ -51,12 +52,8 @@ public sealed class Es1ShellMouse {
 	}
 
 	/// <summary>
-	/// <c>ShellMouse_OnMove</c> (<c>0001c605</c>): nothing unless
-	/// <see cref="Es1MenuGlobals.InputReady"/> is set and a window is active; <see cref="Es1MenuGlobals.InputReady"/>
-	/// cleared for the run; the point stored as <see cref="Es1MenuGlobals.Pointer"/>; while
-	/// <see cref="Es1MenuGlobals.Tracking"/> is set, the pressed control given the point relative to the window through its
-	/// slot <c>+0x38</c> and its slot <c>+0xc</c> called; otherwise, with the point in the window,
-	/// <see cref="Es1DUIWindow.OnDrag"/>. A pressed index past the controls skips the slots, an engine guard.
+	/// <c>ShellMouse_OnMove</c> (<c>0001c605</c>) (docs/es1/shell/menu-input.md#the-mouse). A pressed index past the
+	/// controls skips the tracked control's slots, an engine guard.
 	/// </summary>
 	/// <param name="record">The mouse record.</param>
 	private void OnMove(Es1MouseRecord record) {
@@ -110,20 +107,19 @@ public sealed class Es1ShellMouse {
 	public const short HangarAreaTarget = 1702;
 
 	/// <summary>
-	/// <c>ShellMouse_OnLeftPress</c>'s hangar test (<c>0001c8ef</c>, docs/es1/shell/menu-input.md#the-mouse): with <i>t</i>
-	/// the selected HERC's type (<see cref="Es1MenuGlobals.HangarSelectedType"/>), <see cref="Es1MenuGlobals.HangarArea"/>
-	/// counts through the rects of <see cref="Hangar.Es1HercArt.Hotspots"/> at <i>t</i>'s entry
-	/// (<see cref="Hangar.Es1HercArt.Index"/>, the chassis itself in the base game), as many as the entry's mount count
-	/// (<see cref="Hangar.Es1HercArt.MountCount"/>), to the first holding the point, edges included, and becomes −1 when
-	/// none does; the message (0, −1, that index, 1702) is posted. The expansion's (<c>ES1XGO 0001c6a0</c>) reads the
-	/// count and the areas at the index <c>HercResources_ChassisIndex</c> gives
+	/// <c>ShellMouse_OnLeftPress</c>'s hangar test (<c>0001c8ef</c>, docs/es1/shell/menu-input.md#the-mouse). The
+	/// expansion's (<c>ES1XGO 0001c6a0</c>) reads the count and the areas at the chassis' <c>cfg\herc_res.dat</c> index
 	/// (docs/es1/formats/herc-diagrams.md#the-expansions-resource-file), and for a type with no entry a count of 0, so it
 	/// posts −1. The base game's reads the count and the list outside their tables for such a type, and both read past a
 	/// list shorter than the count; such a type counts no areas and such a list holds no rect here, engine guards on the
-	/// base game, so the press posts −1. With <see cref="Hangar.Es1HercSquash.On"/> the press
-	/// is tested at the row the squashed HERC shows there (<see cref="Hangar.Es1HercSquash.SourceRow"/>) and
+	/// base game, so the press posts −1. With <see cref="Hangar.Es1HercSquash.On"/> the press is tested at the row the
+	/// squashed HERC shows there (<see cref="Hangar.Es1HercSquash.SourceRow"/>) and
 	/// <see cref="Hangar.Es1HercSquash.ShiftX"/> columns to its left.
 	/// </summary>
+	/// <param name="globals">The dialog file's globals.</param>
+	/// <param name="art">The HERCs' art, with their mount areas.</param>
+	/// <param name="x">The press's x.</param>
+	/// <param name="y">The press's y.</param>
 	private static void TestHangarAreas(Es1MenuGlobals globals, Hangar.Es1HercArt art, int x, int y) {
 		short type = globals.HangarSelectedType();
 		if (Hangar.Es1HercSquash.On && globals.HangarFootLine(type) is { } foot) {
@@ -144,17 +140,9 @@ public sealed class Es1ShellMouse {
 	}
 
 	/// <summary>
-	/// <c>ShellMouse_OnLeftRelease</c> (<c>0001caaa</c>): nothing while the message box is up;
-	/// otherwise <see cref="Es1MenuGlobals.InputReady"/> cleared for the run. With no active window,
-	/// <see cref="Es1MenuGlobals.PressedIndex"/> −1. While <see cref="Es1MenuGlobals.Tracking"/> is set, wherever the point
-	/// is: the pressed control put up and changed, with no slot called, the tracking cleared, its message posted and
-	/// <see cref="Es1MenuGlobals.PressedIndex"/> −1. Otherwise, with the point in the window,
-	/// <see cref="Es1DUIWindow.OnRelease"/>, and outside it <see cref="Es1MenuGlobals.PressedIndex"/> −1. A pressed index
-	/// past the controls posts nothing, an engine guard.
-	/// <para>The expansion's (<c>ES1XGO 0001c988</c>, docs/es1/shell/menu-input.md#the-expansions-release) takes the
-	/// tracking branch only with a control pressed, and on a release outside the window puts a pressed control up, marks
-	/// it changed and calls its slot <c>+0xc</c> (<see cref="Es1DUIControl.Invalidate"/>) before
-	/// <see cref="Es1MenuGlobals.PressedIndex"/> is −1, where the base game leaves the control drawn as pressed.</para>
+	/// <c>ShellMouse_OnLeftRelease</c> (<c>0001caaa</c>) (docs/es1/shell/menu-input.md#the-mouse), and the expansion's
+	/// (<c>ES1XGO 0001c988</c>, docs/es1/shell/menu-input.md#the-expansions-release). A pressed index past the controls
+	/// posts nothing, an engine guard.
 	/// </summary>
 	/// <param name="record">The mouse record.</param>
 	private void OnLeftRelease(Es1MouseRecord record) {

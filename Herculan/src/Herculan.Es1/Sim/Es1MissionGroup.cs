@@ -31,9 +31,9 @@ public sealed class Es1MissionGroup {
 	public Vec3i[]? Route { get; init; }
 
 	/// <summary>
-	/// The block-1 point each waypoint of <see cref="Route"/> names. A waypoint group holds a pointer to each of its points
-	/// (docs/es1/formats/script-dat.md), so two waypoints hold the same pointer exactly when they name the same point,
-	/// which is what <see cref="AdvanceCursor"/> and <see cref="NextWaypointClosesRoute"/> compare.
+	/// The block-1 point each waypoint of <see cref="Route"/> refers to. A waypoint group holds a pointer to each of
+	/// its points (docs/es1/formats/script-dat.md), so two waypoints hold the same pointer exactly when they name the
+	/// same point, which is what <see cref="AdvanceCursor"/> and <see cref="NextWaypointClosesRoute"/> compare.
 	/// </summary>
 	public int[]? RoutePointRefs { get; init; }
 
@@ -71,16 +71,15 @@ public sealed class Es1MissionGroup {
 	public Vec3i? WaypointAtCursor => WaypointAt(RouteCursor);
 
 	/// <summary>
-	/// <c>Route_WaypointAt</c> (<c>0001cfb8</c>) (the cursor at <c>+6</c>): null without a route or with the index not
-	/// below its count, otherwise the waypoint's point (docs/es1/simulation/mission-groups.md#the-groups-target). A
-	/// negative index, which no cursor reaches, answers null here: an engine guard.
+	/// <c>Route_WaypointAt</c> (<c>0001cfb8</c>): a waypoint's point, or null without one
+	/// (docs/es1/simulation/mission-groups.md#the-groups-target). A negative index, which no cursor reaches, answers null
+	/// here: an engine guard.
 	/// </summary>
 	/// <param name="index">The waypoint's index.</param>
 	public Vec3i? WaypointAt(int index) => Route is { } route && index >= 0 && index < route.Length ? route[index] : null;
 
 	/// <summary>
-	/// <c>Route_AdvanceCursor</c> (<c>0001c8c0</c>): the cursor's index up by 1, and back to 0 when the route has more than
-	/// one waypoint, the new index is its last, and that waypoint names the first's point
+	/// <c>Route_AdvanceCursor</c> (<c>0001c8c0</c>): on to the next waypoint, a closed route wrapping to its start
 	/// (docs/es1/simulation/mission-groups.md#the-groups-target).
 	/// </summary>
 	public void AdvanceCursor() {
@@ -91,16 +90,16 @@ public sealed class Es1MissionGroup {
 	}
 
 	/// <summary>
-	/// <c>Route_NextWaypointClosesRoute</c> (<c>0001c908</c>): whether the waypoint after the cursor is the route's last and
-	/// names the first's point (docs/es1/simulation/mission-groups.md#the-groups-target).
+	/// <c>Route_NextWaypointClosesRoute</c> (<c>0001c908</c>): whether the waypoint after the cursor is the route's
+	/// last and refers to the first's point (docs/es1/simulation/mission-groups.md#the-groups-target).
 	/// </summary>
 	public bool NextWaypointClosesRoute =>
 		RoutePointRefs is { Length: > 0 } refs && RouteCursor + 1 == refs.Length - 1 && refs[^1] == refs[0];
 
 	/// <summary>
-	/// <c>Group_OrderTargetObject</c> (<c>0001cda0</c>), by <see cref="TargetKind"/>: 0, the target group's first member;
-	/// 1 to 3, the target; otherwise null (docs/es1/simulation/mission-groups.md#the-groups-target). Retail tests no
-	/// pointer; a target group with no first member, or none, answers null here: an engine guard.
+	/// <c>Group_OrderTargetObject</c> (<c>0001cda0</c>): the object the group's target stands for, or null
+	/// (docs/es1/simulation/mission-groups.md#the-groups-target). Retail tests no pointer; a target group with no first
+	/// member, or none, answers null here: an engine guard.
 	/// </summary>
 	public IEs1SimObject? OrderTargetObject() => TargetKind switch {
 		0 => Target is Es1MissionGroup { Members: [IEs1SimObject first, ..] } ? first : null,
@@ -109,8 +108,7 @@ public sealed class Es1MissionGroup {
 	};
 
 	/// <summary>
-	/// <c>Group_OrderTargetPosition</c> (<c>0001cde0</c>), by <see cref="TargetKind"/>: 0, the position of the target group's
-	/// first member; 1 to 3, the target's position; otherwise the point of the route's first waypoint
+	/// <c>Group_OrderTargetPosition</c> (<c>0001cde0</c>): where the group's target is
 	/// (docs/es1/simulation/mission-groups.md#the-groups-target). Retail tests no pointer; where it would read through a
 	/// null one (no target object, no route), null here: an engine guard.
 	/// </summary>
@@ -120,9 +118,8 @@ public sealed class Es1MissionGroup {
 	};
 
 	/// <summary>
-	/// <c>Group_IsOrderTarget</c> (<c>0001ce3c</c>), by <see cref="TargetKind"/>: 0, whether the candidate's group is
-	/// the target; 1 to 3, whether the candidate is the target; otherwise false
-	/// (docs/es1/simulation/mission-groups.md#the-groups-target).
+	/// <c>Group_IsOrderTarget</c> (<c>0001ce3c</c>): whether the candidate is the target, or in it where the target is a
+	/// group (docs/es1/simulation/mission-groups.md#the-groups-target).
 	/// </summary>
 	/// <param name="candidate">The object tested.</param>
 	public bool IsOrderTarget(IEs1SimObject candidate) => TargetKind switch {
@@ -144,14 +141,11 @@ public sealed class Es1MissionGroup {
 	public const short ObjectBandOne = 0x32, ObjectBandTwo = 0x80, ObjectBandThree = 0xc0;
 
 	/// <summary>
-	/// <c>Group_ConditionTier</c> (<c>0000ecc0</c>)(group) (docs/es1/simulation/mission-status.md#the-groups-target-and-its-condition):
-	/// with <i>lost</i> the members immobilized or destroyed and <i>mean</i> the <c>int16</c> sum of every member's overall
-	/// damage (slot <c>+0x44</c>) over the count, <see cref="ConditionLost"/> when every member is lost; 3 when
-	/// (<i>lost</i> &lt;&lt; 10) / count reaches <see cref="TierThreeLost"/> or <i>mean</i> <see cref="TierThreeDamage"/>; 2
-	/// at <see cref="TierTwoLost"/> or <see cref="TierTwoDamage"/>; 1 when <i>mean</i> reaches <see cref="TierOneDamage"/>;
-	/// otherwise 0. Retail reads every member unchecked and divides by the count; a missing member counts as neither lost
-	/// nor damaged here, and a group with no members, where retail divides by 0, answers <see cref="ConditionLost"/>, as
-	/// the all-lost test reads it, engine guards.
+	/// <c>Group_ConditionTier</c> (<c>0000ecc0</c>): how badly off the group is, 0 to <see cref="ConditionLost"/>, from the
+	/// share of its members lost and their mean overall damage
+	/// (docs/es1/simulation/mission-status.md#the-groups-target-and-its-condition). Retail reads every member unchecked and
+	/// divides by the count; a missing member counts as neither lost nor damaged here, and a group with no members, where
+	/// retail divides by 0, answers <see cref="ConditionLost"/>, engine guards.
 	/// </summary>
 	public short ConditionTier() {
 		short lost = 0, damage = 0;
@@ -186,11 +180,9 @@ public sealed class Es1MissionGroup {
 	}
 
 	/// <summary>
-	/// <c>Group_OrderSubjectCondition</c> (<c>0000ee84</c>)(group): for target kind 0 the target group's
-	/// <see cref="ConditionTier"/>; otherwise <see cref="ConditionLost"/> for a target object destroyed or collapsed, and
-	/// its overall damage banded at <see cref="ObjectBandOne"/>, <see cref="ObjectBandTwo"/> and
-	/// <see cref="ObjectBandThree"/> as 0 to 3 (docs/es1/simulation/mission-status.md#the-groups-target-and-its-condition).
-	/// Retail reads the target <c>+0x1c</c> unchecked; with none, or one of the wrong kind, 0 here, an engine guard.
+	/// <c>Group_OrderSubjectCondition</c> (<c>0000ee84</c>): the target's condition, a group's or an object's, on the same
+	/// scale (docs/es1/simulation/mission-status.md#the-groups-target-and-its-condition). Retail reads the target
+	/// unchecked; with none, or one of the wrong kind, 0 here, an engine guard.
 	/// </summary>
 	public short TargetCondition() {
 		if (TargetKind == 0) {
@@ -210,9 +202,9 @@ public sealed class Es1MissionGroup {
 	}
 
 	/// <summary>
-	/// <c>Group_AllMembersClearOfThreats</c> (<c>0000f8b4</c>)(group): false at the first member not destroyed that is not
-	/// clear of threats (<see cref="Es1MechDamage.IsClearOfThreats"/>), otherwise true
-	/// (docs/es1/simulation/mission-status.md#clear-of-threats). A missing member is passed over here.
+	/// <c>Group_AllMembersClearOfThreats</c> (<c>0000f8b4</c>): whether every member not destroyed is clear of threats
+	/// (<see cref="Es1MechDamage.IsClearOfThreats"/>) (docs/es1/simulation/mission-status.md#clear-of-threats). A missing
+	/// member is passed over here.
 	/// </summary>
 	public bool AllMembersClearOfThreats(Es1SimGlobals globals) {
 		foreach (var entry in Members) {
@@ -225,10 +217,9 @@ public sealed class Es1MissionGroup {
 	}
 
 	/// <summary>
-	/// <c>Group_OrderSubjectRouteExhausted</c> (<c>0000f930</c>)(group): whether the route of the target group, for target
-	/// kind 0, or of the target object's group, has no waypoint after its cursor (<see cref="WaypointAt"/>)
-	/// (docs/es1/simulation/mission-status.md#clear-of-threats). Retail reads the target and its group unchecked; with
-	/// either missing, false here, an engine guard.
+	/// <c>Group_OrderSubjectRouteExhausted</c> (<c>0000f930</c>): whether the route of the target's group has no waypoint
+	/// after its cursor (docs/es1/simulation/mission-status.md#clear-of-threats). Retail reads the target and its group
+	/// unchecked; with either missing, false here, an engine guard.
 	/// </summary>
 	public bool TargetRouteExhausted() {
 		var group = TargetKind == 0 ? Target as Es1MissionGroup : (Target as IEs1SimObject)?.Group;
@@ -236,10 +227,9 @@ public sealed class Es1MissionGroup {
 	}
 
 	/// <summary>
-	/// <c>Group_OrderSubjectArrivedAndClear</c> (<c>0000f99c</c>)(group): for target kind 0, the target group holding no
-	/// action (<c>+0x16</c>) and <see cref="AllMembersClearOfThreats"/>; otherwise the target object's group holding no
-	/// action and the object clear of threats (docs/es1/simulation/mission-status.md#clear-of-threats). Retail reads the
-	/// target and its group unchecked; with either missing, false here, an engine guard.
+	/// <c>Group_OrderSubjectArrivedAndClear</c> (<c>0000f99c</c>): whether the target's group is in the mission and the
+	/// target, group or object, is clear of threats (docs/es1/simulation/mission-status.md#clear-of-threats). Retail reads
+	/// the target and its group unchecked; with either missing, false here, an engine guard.
 	/// </summary>
 	public bool TargetArrivedAndClear(Es1SimGlobals globals) {
 		if (TargetKind == 0) {
@@ -250,19 +240,16 @@ public sealed class Es1MissionGroup {
 	}
 
 	/// <summary>
-	/// <c>Group_IsWipedOut</c> (<c>0000ec24</c>)(group): whether every member is disarmed, immobilized or destroyed
-	/// (docs/es1/simulation/mission-status.md#the-groups-target-and-its-condition). Retail reads every member unchecked; a
-	/// missing one is passed over here.
+	/// <c>Group_IsWipedOut</c> (<c>0000ec24</c>): whether every member is disarmed, immobilized or destroyed
+	/// (docs/es1/simulation/mission-status.md#the-groups-target-and-its-condition). A missing member is passed over here.
 	/// </summary>
 	public bool IsWipedOut() =>
 		Members.All(entry => entry is not IEs1SimObject member || member.Disarmed || member.Immobilized || member.Destroyed);
 
 	/// <summary>
-	/// <c>Group_NoRivalOrderOnSubject</c> (<c>0000ef2c</c>)(group): false when another of the mission's groups
-	/// (<c>MissionGroups</c>) has a different side, the same <see cref="Target"/> and is not <see cref="IsWipedOut"/>;
-	/// otherwise true (docs/es1/simulation/mission-status.md#the-groups-target-and-its-condition). The targets are
-	/// compared as pointers whatever their kind, so two groups with none match. This port has no caller, as
-	/// <c>es2_xref.py</c> finds none in retail (docs/es1/simulation/mission-status.md#open).
+	/// <c>Group_NoRivalOrderOnSubject</c> (<c>0000ef2c</c>): false while a group of another side with the same target is
+	/// not wiped out (docs/es1/simulation/mission-status.md#the-groups-target-and-its-condition). This port has no caller,
+	/// and none is known in retail (docs/es1/simulation/mission-status.md#open).
 	/// </summary>
 	/// <param name="groups">The mission's groups.</param>
 	public bool NoRivalOnTarget(IReadOnlyList<Es1MissionGroup> groups) {
@@ -276,34 +263,32 @@ public sealed class Es1MissionGroup {
 	}
 
 	/// <summary>
-	/// <c>Group_OrderSubjectEngaged</c> (<c>0000edd8</c>)(group): for target kind 0 the target group's
-	/// <see cref="AnyMemberEngaged"/>, otherwise the target object's <c>+0x98</c>, engaged
+	/// <c>Group_OrderSubjectEngaged</c> (<c>0000edd8</c>): whether the target, or any member of a target group, is engaged
 	/// (docs/es1/simulation/mission-status.md#the-groups-target-and-its-condition). Retail reads the target unchecked; with
-	/// none, or one of the wrong kind, false here, an engine guard. This port has no caller, as <c>es2_xref.py</c> finds none in
-	/// retail (docs/es1/simulation/mission-status.md#open).
+	/// none, or one of the wrong kind, false here, an engine guard. This port has no caller, and none is known in retail
+	/// (docs/es1/simulation/mission-status.md#open).
 	/// </summary>
 	public bool TargetEngaged() => TargetKind == 0
 		? Target is Es1MissionGroup group && group.AnyMemberEngaged()
 		: Target is IEs1SimObject { Engaged: true };
 
-	/// <summary><c>Group_AnyMemberEngaged</c> (<c>0000ee18</c>): any member's <c>+0x98</c>, engaged.</summary>
+	/// <summary><c>Group_AnyMemberEngaged</c> (<c>0000ee18</c>).</summary>
 	public bool AnyMemberEngaged() => Members.Any(entry => entry is IEs1SimObject { Engaged: true });
 
-	/// <summary><c>Group_AnyMemberObjectiveSighted</c> (<c>0000efac</c>): any member's <c>+0x99</c> (<see cref="Es1Mech.ObjectiveReached"/>).</summary>
+	/// <summary><c>Group_AnyMemberObjectiveSighted</c> (<c>0000efac</c>): any member's <see cref="Es1Mech.ObjectiveReached"/>.</summary>
 	public bool AnyMemberObjectiveSighted() => Members.Any(entry => entry is Es1Mech { ObjectiveReached: true });
 
-	/// <summary><c>Group_AnyMemberDataLinked</c> (<c>0000f018</c>): any member's <c>+0x9a</c> (<see cref="Es1Mech.DataLinkComplete"/>).</summary>
+	/// <summary><c>Group_AnyMemberDataLinked</c> (<c>0000f018</c>): any member's <see cref="Es1Mech.DataLinkComplete"/>.</summary>
 	public bool AnyMemberDataLinked() => Members.Any(entry => entry is Es1Mech { DataLinkComplete: true });
 
-	/// <summary><c>Group_AnyMemberScoredAKill</c> (<c>0000f084</c>): any member's <c>+0xa0</c> (<see cref="IEs1SimObject.ScoredAKill"/>).</summary>
+	/// <summary><c>Group_AnyMemberScoredAKill</c> (<c>0000f084</c>): any member's <see cref="IEs1SimObject.ScoredAKill"/>.</summary>
 	public bool AnyMemberScoredAKill() => Members.Any(entry => entry is IEs1SimObject { ScoredAKill: true });
 
 	/// <summary>
-	/// <c>Group_StatusLineIndex</c> (<c>0000f0f0</c>), the group report, which <c>Mission_WriteResults</c> writes as
-	/// the mission's outcome (docs/es1/simulation/mission-status.md#the-group-report--group_statuslineindex-0000f0f0):
-	/// with <i>tier</i> <see cref="ConditionTier"/> held to at most 3, <i>c</i> <see cref="TargetCondition"/> and
-	/// <i>a</i> <see cref="TargetArrivedAndClear"/>, a line by the verb, less 1; a verb outside 0–9 answers −2. Verb 3
-	/// reads the first member unchecked; with none it takes the arm for a destroyed one here, an engine guard.
+	/// <c>Group_StatusLineIndex</c> (<c>0000f0f0</c>): the group report's line for an order's verb, which
+	/// <c>Mission_WriteResults</c> writes as the mission's outcome
+	/// (docs/es1/simulation/mission-status.md#the-group-report--group_statuslineindex-0000f0f0). Verb 3 reads the first
+	/// member unchecked; with none it takes the arm for a destroyed one here, an engine guard.
 	/// </summary>
 	/// <param name="verb">The order's verb.</param>
 	/// <param name="globals">The simulation's globals.</param>
@@ -382,10 +367,9 @@ public sealed class Es1MissionGroup {
 	}
 
 	/// <summary>
-	/// <c>Group_ApplyOutnumberedDamage</c> (<c>0001d4d0</c>)(group): <c>Mech_ApplyOutnumberedDamage</c>
-	/// (<see cref="Es1MechDamage.ApplyOutnumberedDamage"/>) on each member in order
-	/// (docs/es1/simulation/mission-groups.md#going-out-of-the-fight). Retail takes every member as a machine; one that is
-	/// not a HERC is passed over here.
+	/// <c>Group_ApplyOutnumberedDamage</c> (<c>0001d4d0</c>): <see cref="Es1MechDamage.ApplyOutnumberedDamage"/> on each
+	/// member (docs/es1/simulation/mission-groups.md#going-out-of-the-fight). Retail takes every member as a machine; one
+	/// that is not a HERC is passed over here.
 	/// </summary>
 	public void ApplyOutnumberedDamage(Es1SimGlobals globals) {
 		foreach (var entry in Members) {
@@ -399,10 +383,9 @@ public sealed class Es1MissionGroup {
 	public const int NearestMemberRange = 100000;
 
 	/// <summary>
-	/// <c>Group_NearestLiveMember</c> (<c>0001cea4</c>) (docs/es1/simulation/mission-groups.md#the-groups-target): of
-	/// the members other than the subject that are neither immobilized nor destroyed, the first nearest it
-	/// (<c>Math_DistanceBetweenPoints</c>) under <see cref="NearestMemberRange"/>, or null. Retail reads every member
-	/// unchecked; a missing one is passed over here.
+	/// <c>Group_NearestLiveMember</c> (<c>0001cea4</c>): the member nearest the subject, of the others neither immobilized
+	/// nor destroyed and within <see cref="NearestMemberRange"/>, or null
+	/// (docs/es1/simulation/mission-groups.md#the-groups-target). A missing member is passed over here.
 	/// </summary>
 	/// <param name="subject">The object nearest to.</param>
 	public IEs1SimObject? NearestLiveMember(IEs1SimObject subject) {
@@ -424,11 +407,9 @@ public sealed class Es1MissionGroup {
 	}
 
 	/// <summary>
-	/// <c>Group_ReportIfAllOutOfAction</c> (<c>0001d524</c>)
-	/// (docs/es1/simulation/mission-groups.md#going-out-of-the-fight): nothing while a member other than the subject is
-	/// neither immobilized nor destroyed; otherwise, with the flag number of <see cref="OutOfAction"/> not negative,
-	/// that flag written by its operation (<see cref="ApplyOutOfAction"/>). Retail reads every member unchecked; a
-	/// missing one is passed over here.
+	/// <c>Group_ReportIfAllOutOfAction</c> (<c>0001d524</c>): writes the group's <see cref="OutOfAction"/> flag once no
+	/// member but the subject is still in the fight (docs/es1/simulation/mission-groups.md#going-out-of-the-fight). A
+	/// missing member is passed over here.
 	/// </summary>
 	/// <param name="subject">The object reported to the call.</param>
 	/// <param name="globals">The simulation's globals.</param>
@@ -448,11 +429,9 @@ public sealed class Es1MissionGroup {
 	public const short AddOne = 2, Clear = 1, FirstStore = 0xd, LastStore = 0x10, StoreBase = 0xc;
 
 	/// <summary>
-	/// The write both out-of-action reports make, each looking the up by <c>REPNE SCASD</c>
-	/// (docs/es1/simulation/sim-object-base.md#the-out-of-action-report--mech_reportoutofaction-0000d77c): the mission
-	/// flag (<c>MissionVars</c>) up by 1 for <see cref="AddOne"/>, 0 for <see cref="Clear"/>, the operation less
-	/// <see cref="StoreBase"/> for <see cref="FirstStore"/> to <see cref="LastStore"/>; any other operation writes
-	/// nothing. Retail writes a flag past the array unchecked; nothing is written for one here.
+	/// The write of a mission flag both out-of-action reports make
+	/// (docs/es1/simulation/sim-object-base.md#the-out-of-action-report--mech_reportoutofaction-0000d77c). Retail writes a
+	/// flag past the array unchecked; nothing is written for one here.
 	/// </summary>
 	/// <param name="flag">The flag's index.</param>
 	/// <param name="operation">The operation.</param>
@@ -472,13 +451,10 @@ public sealed class Es1MissionGroup {
 	}
 
 	/// <summary>
-	/// <c>Squad_BroadcastOrder</c> (<c>0001c950</c>) (docs/es1/simulation/mission-groups.md#the-squad-order-broadcast):
-	/// each pass scores the members not yet told, not destroyed and not the issuer (<see cref="OrderScore"/>), keeps
-	/// the highest, a tie going to the nearer to the issuer (<c>Math_DistanceBetweenPoints</c>), and sends it the order
-	/// through its slot <c>+0x2c</c> (<see cref="Es1Mech.ReceiveSquadOrder"/>) with the reply so far: an acceptance
-	/// makes the reply 2, a refusal a reply of 0 into 1. Verbs 0 and 2 stop at a reply of 2, the others once no member
-	/// is left to tell. Answers whether the reply is 2, someone accepted. Retail reads every member as a machine; a
-	/// member that is not a HERC, and an order with no issuer, are passed over here, engine guards.
+	/// <c>Squad_BroadcastOrder</c> (<c>0001c950</c>): the order sent to each squadmate in turn, the best suited
+	/// (<see cref="OrderScore"/>) and nearest the issuer first, answering whether one accepted
+	/// (docs/es1/simulation/mission-groups.md#the-squad-order-broadcast). Retail reads every member as a machine; a member
+	/// that is not a HERC, and an order with no issuer, are passed over here, engine guards.
 	/// </summary>
 	/// <param name="order">The squad order.</param>
 	/// <param name="globals">The simulation's globals, which each receiver posts its reply through.</param>
@@ -532,11 +508,9 @@ public sealed class Es1MissionGroup {
 	}
 
 	/// <summary>
-	/// The broadcast's score of a member for a verb, 1 or 0: for verbs 0, 2 and 5 its behaviour state's flag 1 (the
-	/// descriptor's byte <c>+9</c>) clear, for 1, 8 and <c>0xf</c> set; for 4 its radar <c>+0x90</c> off, for 7 on. Any
-	/// other verb scores 0, telling every member in range order: retail assigns such a verb no score and leaves a stack
-	/// leftover, and 0 gives the outcome ES2's retail game shows for FLASH COMM's <c>JOIN ON ME</c>
-	/// (docs/es1/simulation/mission-groups.md#the-squad-order-broadcast).
+	/// How well a member suits a verb, 1 or 0. Retail assigns a verb with no case no score and leaves a stack leftover;
+	/// such a verb scores 0 here, which tells every member in range order, the outcome ES2's retail game shows for FLASH
+	/// COMM's <c>JOIN ON ME</c> (docs/es1/simulation/mission-groups.md#the-squad-order-broadcast).
 	/// </summary>
 	/// <param name="member">The member scored.</param>
 	/// <param name="verb">The order's verb.</param>
@@ -560,10 +534,7 @@ public sealed class Es1MissionGroup {
 	public static short HeadingToward(Vec3i from, Vec3i to) =>
 		(short)(SimTrig.Atan2Guarded(to.Y - from.Y, to.X - from.X) - BinaryAngle.QuarterTurn);
 
-	/// <summary>
-	/// The heading a block-9 record gives its group: its heading ref's, or with none the bearing of its route's first
-	/// leg at full precision when the route has two waypoints or more, otherwise 0 (docs/es1/formats/script-dat.md#the-second-pass).
-	/// </summary>
+	/// <summary>The heading a block-9 record gives its group (docs/es1/formats/script-dat.md#the-second-pass).</summary>
 	public static short HeadingFor(Es1ScriptGroup record, Es1MissionScript script, Vec3i[]? route) =>
 		record.HeadingRef >= 0 && record.HeadingRef < script.Headings.Length ? script.Headings[record.HeadingRef]
 		: route is { Length: >= 2 } ? HeadingToward(route[0], route[1])
@@ -577,10 +548,9 @@ public sealed class Es1MissionGroup {
 /// </summary>
 public static class Es1Formation {
 	/// <summary>
-	/// <c>Mech_AttachToGroup</c>: the group and slot stored; a rotation holding the sentinel becomes the group's
-	/// heading; a position whose Z is negative becomes the group's point, or the route's waypoint at the cursor, raised
-	/// by the record's ride height and spread by the formation. A group with neither leaves it, where the original
-	/// reads the waypoint of no route.
+	/// <c>Mech_AttachToGroup</c>: the member joins the group and takes from it the heading and place the mission left unset
+	/// (docs/es1/simulation/mech.md#construction). A group with neither point nor waypoint leaves the position, where the
+	/// original reads the waypoint of no route, an engine guard.
 	/// </summary>
 	/// <param name="mech">The machine.</param>
 	/// <param name="slot">The member slot.</param>
@@ -600,10 +570,9 @@ public static class Es1Formation {
 	}
 
 	/// <summary>
-	/// <c>Mech_ApplyFormationOffset</c>: nothing for member slot 0; otherwise the slot's offset in the group's formation,
-	/// rotated by the group's first member's frame and added (<c>Formation_RotateAndAddOffset</c>, <c>0000d9a0</c>). The
-	/// original checks neither the formation nor the slot against the table; a formation outside it takes no offset here,
-	/// which is this port's choice.
+	/// <c>Mech_ApplyFormationOffset</c>: the position moved by the member's formation slot, the first member's left as it
+	/// is. The original checks neither the formation nor the slot against the table; a formation outside it takes no offset
+	/// here, which is this port's choice.
 	/// </summary>
 	public static Vec3i ApplyOffset(Es1Mech mech, Vec3i position, Es1MechFormations formations) {
 		if (mech.MemberSlot == 0 || mech.Group is not { } group) {
@@ -651,11 +620,10 @@ public static class Es1Formation {
 /// </summary>
 public static class Es1FlyerGroups {
 	/// <summary>
-	/// <c>Flyer_AttachToGroup</c>: the group and slot stored; a rotation whose first angle holds the sentinel becomes
-	/// (0, 0, the group's heading) with <c>+0x2c</c> cleared; a position whose Z is negative becomes the group's point,
-	/// or the route's waypoint at the cursor, spread by the formation; then a Z of 0 becomes
-	/// <see cref="Es1Flyer.DefaultAltitude"/>. A group with neither point nor waypoint leaves the position, where the
-	/// original reads the waypoint of no route, an engine guard.
+	/// <c>Flyer_AttachToGroup</c>: the flyer joins the group and takes from it the heading and place the mission left unset,
+	/// at <see cref="Es1Flyer.DefaultAltitude"/> where that leaves a Z of 0
+	/// (docs/es1/simulation/flyers.md#joining-its-group--flyer_attachtogroup-0001b574). A group with neither point nor
+	/// waypoint leaves the position, where the original reads the waypoint of no route, an engine guard.
 	/// </summary>
 	/// <param name="flyer">The flyer.</param>
 	/// <param name="slot">The member slot.</param>
@@ -679,12 +647,10 @@ public static class Es1FlyerGroups {
 	}
 
 	/// <summary>
-	/// <c>Flyer_ApplyFormationOffset</c>: nothing for member slot 0; otherwise <c>FlyerFormation_GetSlotOffset</c>
-	/// (<c>0001c7f0</c>)(slot, the group's formation), its three <c>int16</c> widened, through
-	/// <see cref="Es1Formation.RotateAndAddOffset"/>. Neither number is checked: the slot is the formation's (slot −
-	/// 1)th of three counted on through the table, so a member past the third takes the next formation's first slot, as
-	/// <c>B0_C7_3A</c>'s group 148 does. An index outside the table, which retail reads past the array, takes no offset
-	/// here, an engine guard.
+	/// <c>Flyer_ApplyFormationOffset</c>: <see cref="Es1Formation.ApplyOffset"/> for a flyer, its slots counted on through
+	/// the table, so a member past a formation's last takes the next one's first
+	/// (docs/es1/simulation/flyers.md#joining-its-group--flyer_attachtogroup-0001b574). An index outside the table, which
+	/// retail reads past the array, takes no offset here, an engine guard.
 	/// </summary>
 	/// <param name="flyer">The flyer.</param>
 	/// <param name="position">The position offset.</param>

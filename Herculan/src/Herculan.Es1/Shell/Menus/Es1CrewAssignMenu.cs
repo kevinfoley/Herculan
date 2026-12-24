@@ -11,11 +11,8 @@ using Herculan.Es1.View;
 namespace Herculan.Es1.Shell.Menus;
 
 /// <summary>
-/// CREW ASSIGNMENT's screen object, class <c>CrewAssignMenu</c> (vtable <c>00080c9e</c>, <c>0x40</c> bytes)
-/// (docs/es1/shell/hangar.md#crew): screen 1610, over the service bay, four columns, one per pilot entry, each with its
-/// HERC's picture tile (<see cref="Es1MTGfxListBox"/>); a column is picked, its pilot's HERC changed by stepping through the
-/// hangar's HERCs, and ACCEPT keeps the changes or CANCEL drops them. Its three kinds of hotspot draw through
-/// <see cref="PortraitHandler"/>, <see cref="LinesHandler"/> and <see cref="BayNumberHandler"/>.
+/// CREW ASSIGNMENT's screen object, class <c>CrewAssignMenu</c> (vtable <c>00080c9e</c>)
+/// (docs/es1/shell/hangar.md#crew), screen 1610.
 /// </summary>
 public sealed class Es1CrewAssignMenu : Es1Menu {
 	/// <summary>The screen and the menu, <c>dlg\menu1610.dlg</c>.</summary>
@@ -43,12 +40,10 @@ public sealed class Es1CrewAssignMenu : Es1Menu {
 	private const int StoppedScript = 3;
 
 	/// <summary>
-	/// <c>CrewAssignMenu_Ctor</c> (<c>0002c743</c>)(0) (docs/es1/shell/hangar.md#opening-it): the menu's base, group script
-	/// 3 stopped (<c>Ttm_SetMode</c>(2, its handle)), the fields below set from <c>CareerRecord_Current</c> and
-	/// <c>Hangar_SelectedSlot</c>, and <c>res32\pilots.dba</c> and <c>res32\mesh.dba</c> loaded into
-	/// <see cref="Es1MenuBanks.CrewPortraits"/> and <see cref="Es1MenuBanks.CrewMesh"/>. With no record or no hangar, before
-	/// a load, the fields keep their defaults and the handlers do nothing, engine guards.
+	/// <c>CrewAssignMenu_Ctor</c> (<c>0002c743</c>)(0) (docs/es1/shell/hangar.md#opening-it). With no record or no hangar,
+	/// before a load, the fields keep their defaults and the handlers do nothing, engine guards.
 	/// </summary>
+	/// <param name="context">The menus' shared context.</param>
 	public Es1CrewAssignMenu(Es1MenuContext context) : base(context) {
 		SetScriptMode(Es1TtmPlayer.Hidden);
 		_record = context.Mission.CurrentRecord;
@@ -114,25 +109,26 @@ public sealed class Es1CrewAssignMenu : Es1Menu {
 	/// found with <c>DUIWindow_FindEnabledControlById</c>, framed in color 4 through its slot <c>+0x14</c>, and NONE, found
 	/// in any state, made inactive. A control missing is passed over, an engine guard.
 	/// </summary>
+	/// <param name="window">The menu's window.</param>
+	/// <param name="makeInactive">What makes a control of the window inactive.</param>
 	public static void SetOpeningControls(Es1DUIWindow window, Action<Es1DUIWindow, short> makeInactive) {
 		Tile(window, FirstTile)?.HighlightIn(PickedColor);
 		makeInactive(window, window.FindControlById(NoHerc));
 	}
 
 	/// <summary>
-	/// Slot <c>+8</c>, <c>CrewAssignMenu_OnMessage</c> (<c>0002d19e</c>) (docs/es1/shell/hangar.md#the-buttons): the
-	/// target looked up among the eleven ids at <c>00080cd0</c> (cases at <c>00080cfc</c>); nothing for any other id. Of the
-	/// targets only 1700, which ACCEPT's case also sets, is a screen. ACCEPT's case, which waits, is
-	/// <see cref="OnMessageWaiting"/>'s.
+	/// Slot <c>+8</c>, <c>CrewAssignMenu_OnMessage</c> (<c>0002d19e</c>) (docs/es1/shell/hangar.md#the-buttons). ACCEPT's case,
+	/// which waits, is <see cref="AcceptCrew"/>.
 	/// </summary>
+	/// <param name="message">The message.</param>
 	public override IEnumerable<Es1ShellWait> OnMessageWaiting(StrongBox<Es1MenuMessage> message) =>
 		message.Value.Target == Accept ? AcceptCrew(message) : base.OnMessageWaiting(message);
 
 	/// <summary>
-	/// ACCEPT's case (<c>0002d284</c>): the target 1700; <c>CareerRecord_SaveCurrent</c>; the player's entry made the current
-	/// pilot; <c>HangarBay_AssignScripts</c> (<c>000122e0</c>), whose waits are its scripts'; and the slot the screen opened
-	/// with selected again.
+	/// ACCEPT's case (<c>0002d284</c>) (docs/es1/shell/hangar.md#the-buttons), whose waits are
+	/// <c>HangarBay_AssignScripts</c>' (<c>000122e0</c>).
 	/// </summary>
+	/// <param name="message">The message, whose target becomes 1700.</param>
 	private IEnumerable<Es1ShellWait> AcceptCrew(StrongBox<Es1MenuMessage> message) {
 		var hangar = Hangar;
 		message.Value = message.Value with { Target = Es1ServiceBayMenu.Screen };
@@ -222,6 +218,7 @@ public sealed class Es1CrewAssignMenu : Es1Menu {
 	public static bool CancelRestoresFirst => TweakSettings.Current.GetSettingValue(Es1TweakSettingDefinitions.FixCrewCancelBay);
 
 	/// <summary>Each entry's slot <c>+8</c> back to its word of <see cref="OpenedSlots"/>, CANCEL's loop.</summary>
+	/// <param name="record">The career record.</param>
 	private void RestoreOpenedSlots(Es1CareerRecord record) {
 		for (int i = 0; i < Es1CareerRecord.PilotCount; i++) {
 			record.Pilots[i].Slot = OpenedSlots[i];
@@ -236,13 +233,7 @@ public sealed class Es1CrewAssignMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// <c>CrewAssignMenu_SelectColumn</c> (<c>0002cf16</c>) (docs/es1/shell/hangar.md#assigning-a-herc): for
-	/// <see cref="PickedTile"/> not −1, its tile unframed (slot <c>+0x18</c>) and its bay number's and lines' hotspots
-	/// (id and id + 4) marked for redrawing; with an entry in <see cref="SwappedEntry"/>, that entry's tile unframed,
-	/// its bay number's hotspot marked and the entry −1; NONE, found in any state, made inactive (state 2) for tile
-	/// 1615 and up (0) for any other, <i>changed</i> set; the new tile framed in color 4 (slot <c>+0x14</c>), its two
-	/// hotspots marked, entry id − 1615 made the current pilot (<c>CareerRecord_SelectPilot</c>), which selects its
-	/// slot, the id kept as <see cref="PickedTile"/> and <c>Hangar_SelectedSlot</c> as <see cref="PickedSlot"/>.
+	/// <c>CrewAssignMenu_SelectColumn</c> (<c>0002cf16</c>) (docs/es1/shell/hangar.md#assigning-a-herc).
 	/// </summary>
 	/// <param name="id">The picked tile's control id.</param>
 	private void SelectColumn(short id) {
@@ -277,14 +268,9 @@ public sealed class Es1CrewAssignMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// <c>CrewAssignMenu_AssignSelectedSlot</c> (<c>0002cc21</c>) (docs/es1/shell/hangar.md#assigning-a-herc):
-	/// <c>Hangar_SelectedSlot</c> −1 when it is <see cref="LastSlot"/>; the slot kept as <see cref="LastSlot"/> and the entry
-	/// <c>CareerRecord_FindPilotBySlot</c> finds holding it as <see cref="SwappedEntry"/>; when there is one, that entry given
-	/// <see cref="PickedSlot"/>, its tile framed in color 10 (slot <c>+0x14</c>) and set to the chassis of
-	/// <see cref="PickedSlot"/>'s HERC (slot <c>+0x24</c>, −1 for none), and its lines' and bay number's hotspots marked;
-	/// then the current pilot <c>+0x12</c>'s tile set to the chassis of the selected slot's HERC, that entry given the slot,
-	/// its two hotspots marked, and <c>Roster_ForEachPilotNoOp</c>. Retail writes the entry a current pilot outside the
-	/// four names with no bounds test; such an entry is not written here, an engine guard.
+	/// <c>CrewAssignMenu_AssignSelectedSlot</c> (<c>0002cc21</c>) (docs/es1/shell/hangar.md#assigning-a-herc). Retail
+	/// writes the entry a current pilot outside the four names with no bounds test; such an entry is not written here,
+	/// an engine guard.
 	/// </summary>
 	private void AssignSelectedSlot() {
 		if (Window is not { } window || _record == null || Hangar is not { } hangar) {
@@ -318,11 +304,8 @@ public sealed class Es1CrewAssignMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// <c>CrewAssignMenu_UndoSwap</c> (<c>0002ca5a</c>) (docs/es1/shell/hangar.md#assigning-a-herc): with an entry in
-	/// <see cref="SwappedEntry"/>, its tile unframed (slot <c>+0x18</c>); and when the picked column is the current pilot,
-	/// that entry given back the slot the current pilot now holds, its tile set to that HERC's chassis (slot <c>+0x24</c>,
-	/// −1 for none) and its lines' and bay number's hotspots marked. <see cref="SwappedEntry"/> is left for
-	/// <see cref="AssignSelectedSlot"/> to set. A current pilot outside the four reads slot −1 here, an engine guard.
+	/// <c>CrewAssignMenu_UndoSwap</c> (<c>0002ca5a</c>) (docs/es1/shell/hangar.md#assigning-a-herc). A current pilot outside
+	/// the four reads slot −1 here, an engine guard.
 	/// </summary>
 	private void UndoSwap() {
 		if (SwappedEntry == -1 || Window is not { } window || _record == null || Hangar is not { } hangar) {
@@ -344,10 +327,8 @@ public sealed class Es1CrewAssignMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// The chassis of the HERC in a slot, its word <c>+0</c>, −1 for −1 or an empty slot: the frame a tile is set to.
-	/// The expansion's <see cref="AssignSelectedSlot"/> (<c>ES1XGO 0002b6b0</c>) and <see cref="UndoSwap"/>
-	/// (<c>0002b500</c>) set it to the chassis' <c>cfg\herc_res.dat</c> index
-	/// (<see cref="Es1ShellData.ChassisTableIndex"/>).
+	/// The frame a tile is set to: the chassis of the HERC in a slot, −1 for −1 or an empty slot, or the expansion's
+	/// index for it (docs/es1/formats/herc-diagrams.md#the-expansions-resource-file).
 	/// </summary>
 	/// <param name="hangar">The career's hangar.</param>
 	/// <param name="slot">The bay slot, or -1.</param>
@@ -412,17 +393,16 @@ public sealed class Es1CrewAssignMenu : Es1Menu {
 	public static Es1HotspotHandler PortraitHandler(Es1MenuContext context) => (render, rect, id) => DrawPortrait(context, render, rect, id);
 
 	/// <summary>The handler the hotspots 1619 to 1622 are given, <c>PilotLinesHotspot_Draw</c> (<c>00017b4a</c>).</summary>
+	/// <param name="context">The menus' shared context.</param>
 	public static Es1HotspotHandler LinesHandler(Es1MenuContext context) => (render, rect, id) => DrawLines(context, render, rect, id);
 
 	/// <summary>The handler the hotspots 1615 to 1618 are given, <c>BayNumberHotspot_Draw</c> (<c>00017d9f</c>).</summary>
+	/// <param name="context">The menus' shared context.</param>
 	public static Es1HotspotHandler BayNumberHandler(Es1MenuContext context) => (render, rect, id) => DrawBayNumber(context, render, rect, id);
 
 	/// <summary>
-	/// <c>PilotPortraitHotspot_Draw</c> (<c>00017a19</c>) (docs/es1/shell/hangar.md#the-screen), on the roster's record its word <c>+7</c> names, read from the roster in
-	/// either mode, with <i>n</i> = id − 1611: frame (entry <i>n</i>'s word <c>+0</c>) of
-	/// <see cref="Es1MenuBanks.CrewPortraits"/> blitted at the rect's corner plus (1, 1); then, while the record's byte
-	/// <c>+1</c> is set and the entry's byte <c>+0xa</c> is 0, frame 0 of <see cref="Es1MenuBanks.CrewMesh"/> at the
-	/// corner. Retail reads an entry, and a frame, past their arrays unchecked; either draws nothing here, an engine guard.
+	/// <c>PilotPortraitHotspot_Draw</c> (<c>00017a19</c>) (docs/es1/shell/hangar.md#the-screen). Retail reads an entry, and a
+	/// frame, past their arrays unchecked; either draws nothing here, an engine guard.
 	/// </summary>
 	/// <param name="context">The menu context.</param>
 	/// <param name="render">The render context drawn through.</param>
@@ -449,18 +429,9 @@ public sealed class Es1CrewAssignMenu : Es1Menu {
 		bank != null && index >= 0 && index < bank.Count ? bank[index] : null;
 
 	/// <summary>
-	/// <c>PilotLinesHotspot_Draw</c> (<c>00017b4a</c>) (docs/es1/shell/hangar.md#the-screen), with
-	/// <i>n</i> = id − 1619 and the record <c>CareerRecord_Current</c>'s: the font <c>nm_ylw</c> for the record's current
-	/// pilot <c>+0x12</c> and <c>nm_white</c> otherwise; the alignment 0; the rect filled and framed in
-	/// <see cref="LinesColor"/>; then four lines from (left + 2, top + 7), 8 apart: the name, for the player's entry
-	/// <c>+0xe</c> the career's name, the careers-log entry the roster's <c>+1</c> points at, and otherwise
-	/// <c>PilotEntry_Name</c>(the roster's record its word <c>+7</c> names, <i>n</i>); line <c>0xa1</c> + the entry's rank
-	/// <c>+0xd</c>; for a slot <c>+8</c> of −1 line <c>0xa6</c> and <see cref="NoStatus"/>, otherwise line <c>0x1b</c> + the
-	/// chassis of the slot's HERC (−1 for an empty slot) and <c>%d%%</c> (<c>0007ed69</c>) of its
-	/// <c>Herc_OverallCondition</c>, 0 for an empty slot. Retail reads an entry past the four unchecked, and draws through
-	/// a null name; either draws nothing here, engine guards. The expansion's (<c>ES1XGO 00018688</c>) takes the chassis
-	/// line by the chassis' <c>cfg\herc_res.dat</c> index (<see cref="Es1ShellData.ChassisTableIndex"/>), so line
-	/// <c>0x23</c>, APOCALYPSE, for the APOCALYPSE.
+	/// <c>PilotLinesHotspot_Draw</c> (<c>00017b4a</c>, <c>ES1XGO 00018688</c>) (docs/es1/shell/hangar.md#the-screen, and for
+	/// the expansion's chassis line docs/es1/formats/herc-diagrams.md#the-expansions-resource-file). Retail reads an
+	/// entry past the four unchecked, and draws through a null name; either draws nothing here, engine guards.
 	/// </summary>
 	/// <param name="context">The menu context.</param>
 	/// <param name="render">The render context drawn through.</param>
@@ -502,6 +473,7 @@ public sealed class Es1CrewAssignMenu : Es1Menu {
 	}
 
 	/// <summary>The career's name, the name of the careers-log entry the roster's <c>+1</c> points at; none without one.</summary>
+	/// <param name="roster">The career roster.</param>
 	private static string? CareerName(Es1CareerRoster roster) {
 		if (roster.LogEntry is not { } entry) {
 			return null;
@@ -528,10 +500,8 @@ public sealed class Es1CrewAssignMenu : Es1Menu {
 	}
 
 	/// <summary>
-	/// <c>BayNumberHotspot_Draw</c> (<c>00017d9f</c>) (docs/es1/shell/hangar.md#the-screen), with <i>n</i>
-	/// = id − 1615 and the record <c>CareerRecord_Current</c>'s: for a slot <c>+8</c> of 0 or more, the alignment 0 and
-	/// <c>%d</c> (<c>0007ed72</c>) of the slot + 1 in <c>big_red</c> at the rect's corner plus (3, 8). Nothing is drawn
-	/// under it. An entry past the four draws nothing here, an engine guard.
+	/// <c>BayNumberHotspot_Draw</c> (<c>00017d9f</c>) (docs/es1/shell/hangar.md#the-screen). An entry past the four draws
+	/// nothing here, an engine guard.
 	/// </summary>
 	/// <param name="context">The menu context.</param>
 	/// <param name="render">The render context drawn through.</param>

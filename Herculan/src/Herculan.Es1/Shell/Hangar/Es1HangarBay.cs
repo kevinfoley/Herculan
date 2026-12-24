@@ -7,12 +7,11 @@ namespace Herculan.Es1.Shell.Hangar;
 
 /// <summary>
 /// The service bay's display and the hangar's selection (docs/es1/shell/hangar.md#the-service-bays-display,
-/// docs/es1/shell/repair-and-build.md#the-hangars-selection): the bay's scripts given their bays and run, the selected
-/// bay's HERC drawn into the backdrop and taken out of it, the HERCS arrows' steps with their wipes, and the mount
-/// selectors, on the hangar <see cref="Es1ShellMission.Hangar"/> and <c>CareerRecord_Current</c>
-/// (<see cref="Es1ShellMission.CurrentRecord"/>). The page words <c>000aa7b0</c> and <c>000aa7c0</c> are its own. The class
-/// is this engine's bundle of the scripts' object file and <c>mechman.cpp</c>'s display functions; every member is
-/// retail's. Each method that runs a script answers the waits of the script's fades.
+/// docs/es1/shell/repair-and-build.md#the-hangars-selection), on <see cref="Es1ShellMission.Hangar"/> and
+/// <c>CareerRecord_Current</c> (<see cref="Es1ShellMission.CurrentRecord"/>). The page words <c>000aa7b0</c> and
+/// <c>000aa7c0</c> are its own. The class is this engine's bundle of the scripts' object file and
+/// <c>mechman.cpp</c>'s display functions; every member is retail's. Each method that runs a script answers the waits
+/// of the script's fades.
 /// </summary>
 public sealed class Es1HangarBay {
 	/// <summary>The bay slots the base game's page words have room for, eight words each.</summary>
@@ -25,12 +24,10 @@ public sealed class Es1HangarBay {
 	private static readonly short[] BuildingEntries = [22, 17, 20, 23, 20, 21, 18, 24];
 
 	/// <summary>
-	/// The expansion's words <c>ES1XGO 00076550</c> + 2 × the chassis' <c>cfg\herc_res.dat</c> index: each of
-	/// <see cref="BuildingEntries"/> one higher, as the expansion's <c>cfg\tm_files.dat</c> list 4000 holds a second
-	/// <c>FLIP2.TTM</c> at 17 before the welding scripts. Index −1 reads the word before them, 0; index 8, the APOCALYPSE's,
-	/// reads the low word of the dword after them, <c>00076560</c>, the pointer <c>000124d8</c> stores to the lists it reads
-	/// from <c>cfg\tm_files.dat</c>, an entry that depends on where the allocator put them. Here the APOCALYPSE gets no
-	/// building script, an engine choice (KNOWN_ISSUES_ES1.md).
+	/// The expansion's words <c>ES1XGO 00076550</c>, the welding script's entry by the chassis' <c>cfg\herc_res.dat</c>
+	/// index (docs/es1/formats/herc-diagrams.md#the-expansions-resource-file). Retail reads past them at index 8, the
+	/// APOCALYPSE's, a word of a heap pointer; here the APOCALYPSE gets no building script, an engine choice
+	/// (KNOWN_ISSUES_ES1.md).
 	/// </summary>
 	private static readonly short[] ExpansionBuildingEntries = [23, 18, 21, 24, 21, 22, 19, 25];
 
@@ -48,6 +45,12 @@ public sealed class Es1HangarBay {
 	private readonly Es1ScreenBlinds _blinds;
 	private readonly Func<short> _backdropId;
 
+	/// <param name="backdrop">The screens' backdrop.</param>
+	/// <param name="scripts">The TTM scripts' manager as it stands, or null.</param>
+	/// <param name="mission">The mission's globals.</param>
+	/// <param name="data">The shell's shared data.</param>
+	/// <param name="devices">The shell's devices.</param>
+	/// <param name="dirty">The list of screen rects to bring up to date.</param>
 	/// <param name="backdropId"><c>Shell_BackdropId</c> (<see cref="Es1ShellScreens.BackdropId"/>), which picks how the scripts run.</param>
 	/// <param name="fullScreenContext">The render context <c>0007fcd8</c> as it stands, which the wipes copy through.</param>
 	public Es1HangarBay(Es1ShellBackdrop backdrop, Func<Es1TtmManager?> scripts, Es1ShellMission mission, Es1ShellData data,
@@ -138,21 +141,12 @@ public sealed class Es1HangarBay {
 	}
 
 	/// <summary>
-	/// <c>HangarBay_AssignSlotScripts</c> (<c>000120f9</c>) (docs/es1/shell/repair-and-build.md#the-hangars-selection): the slot given its scripts and its two page words, by
-	/// mode, the draws on <c>Shell_RandomState</c> in this order. 0: entry 6; <see cref="FirstPages"/> a draw below 5,
-	/// <see cref="SecondPages"/> 2. 2: entry slot + 9; the first page 3 plus a draw below 2 for slot 0 and a draw below 5
-	/// for any other, the second a draw below 5 for the slot's chassis below 5 (−1 for none) and below 3 for the others.
-	/// 1: the slot's entries freed; with no marked HERC, or the selected HERC 0% built
-	/// (<see cref="SelectedBuildProgress"/>), entry 8 and the first page 3 plus a draw below 2; otherwise entry 7, while the
-	/// selected HERC is below 51% built the entry <see cref="BuildingEntries"/> names for its chassis, and the first page a
-	/// draw below 3; then the second page a draw below 5. Any other mode does nothing. Retail writes the page words of a
-	/// slot past the eight, or the expansion's nine, unchecked; such a slot's words are not kept here, an engine guard, its
-	/// draws still made.
-	/// <para>The expansion's (<c>ES1XGO 000127b4</c>) tests the chassis' <c>cfg\herc_res.dat</c> index
-	/// (<see cref="Es1ShellData.ChassisTableIndex"/>): mode 0 sets the second page to 2 below index 8 and to 0 from it, after
-	/// the first page's draw; mode 2 draws the second page below 2 from index 8, and below 5 or 3 by the index below it;
-	/// mode 1 takes the entry from <see cref="ExpansionBuildingEntries"/> at the index. Its page words have a ninth slot,
-	/// whose mode 2 entry, 17, is the second <c>FLIP2.TTM</c> of the expansion's <c>cfg\tm_files.dat</c> list 4000.</para>
+	/// <c>HangarBay_AssignSlotScripts</c> (<c>000120f9</c>) and the expansion's (<c>ES1XGO 000127b4</c>): the slot given
+	/// its scripts and its two page words by mode, the draws on <c>Shell_RandomState</c> in retail's order
+	/// (docs/es1/shell/repair-and-build.md#the-hangars-selection,
+	/// docs/es1/formats/herc-diagrams.md#the-expansions-resource-file). Any other mode does nothing. Retail writes the
+	/// page words of a slot past the eight, or the expansion's nine, unchecked; such a slot's words are not kept here, an
+	/// engine guard, its draws still made.
 	/// </summary>
 	/// <param name="slot">The hangar slot.</param>
 	/// <param name="mode">The mode, 0 to 2.</param>
@@ -218,17 +212,12 @@ public sealed class Es1HangarBay {
 	}
 
 	/// <summary>
-	/// <c>HangarBay_AssignScripts</c> (<c>000122e0</c>) (docs/es1/shell/hangar.md#giving-the-scripts-their-bays), which
-	/// <see cref="Es1ShellBackdrop.Show"/> runs for group 4000: every entry freed (<see cref="FreeAll"/>) and the slot of the
-	/// current record's player entry taken; entries 0 to 3 given 99, and entry 4 when <c>Mission_Kind</c> is 4, in
-	/// <c>Shell_Mode</c> 0 at once and in any other only while the roster's current record's byte <c>+1</c> is set; for
-	/// each of the hangar's HERCs the selected slot stepped (<see cref="Es1Hangar.NextHercSlot"/>) and given its scripts,
-	/// mode 0 for the player's slot and 2 for any other; the player's entry made the current pilot
-	/// (<see cref="Es1CareerRecord.SelectPilot"/>), which puts the selection back on its slot; and the scripts run
-	/// (<see cref="RunScripts"/>). Retail reads the player's entry with no bounds test, and the hangar and the record as
-	/// they lie; an entry past the four reads slot −1, and with no record or hangar only the scripts run, engine guards.
-	/// With <see cref="ScrambleLightsFollowCareer"/> a career's entry 4 also needs its own mission loaded
-	/// (<see cref="Es1ShellMission.CareerMissionCurrent"/>).
+	/// <c>HangarBay_AssignScripts</c> (<c>000122e0</c>), which <see cref="Es1ShellBackdrop.Show"/> runs for group 4000:
+	/// each of the hangar's bays given its scripts, and the scripts run
+	/// (docs/es1/shell/hangar.md#giving-the-scripts-their-bays). Retail reads the player's entry with no bounds test, and
+	/// the hangar and the record as they lie; an entry past the four reads slot −1, and with no record or hangar only the
+	/// scripts run, engine guards. With <see cref="ScrambleLightsFollowCareer"/> a career's scramble lights, entry 4,
+	/// also need its own mission loaded (<see cref="Es1ShellMission.CareerMissionCurrent"/>).
 	/// </summary>
 	public IEnumerable<Es1ShellWait> AssignScripts() {
 		FreeAll();
@@ -298,15 +287,10 @@ public sealed class Es1HangarBay {
 	}
 
 	/// <summary>
-	/// <c>ShellBackdrop_RunScripts</c> (<c>00012467</c>, the expansion's <c>ES1XGO 00012bac</c>)
-	/// (docs/es1/shell/hangar.md#running-the-scripts): by the group <c>Shell_BackdropId</c> / 1000 × 1000, each group script
-	/// set playing or stopped (<c>Ttm_SetMode</c>(0 or 2)) and run once: 3000, for <i>k</i> 0 to 3, on the expansion to 4, the pair 2<i>k</i>,
-	/// 2<i>k</i> + 1 both set, then both run, playing when <i>k</i> is the roster's current record's
-	/// <c>CareerRecord_CampaignWord</c> (<see cref="Es1ShellData.CampaignWord"/>) in <c>Shell_Mode</c> 1 and 0 in any other
-	/// mode; 5000, script
-	/// <c>Shell_BackdropId</c> mod 1000 playing; 4000, each script whose slot word is the selected slot or 99 playing; any
-	/// other <see cref="PlayAllScripts"/>. Retail reads past the entries for a group 3000 list shorter than its pairs; such an
-	/// entry has no script here, an engine guard.
+	/// <c>ShellBackdrop_RunScripts</c> (<c>00012467</c>, the expansion's <c>ES1XGO 00012bac</c>): each group script set
+	/// playing or stopped by the group of <c>Shell_BackdropId</c>, and run once
+	/// (docs/es1/shell/hangar.md#running-the-scripts). Retail reads past the entries for a group 3000 list shorter than
+	/// its pairs; such an entry has no script here, an engine guard.
 	/// </summary>
 	public IEnumerable<Es1ShellWait> RunScripts() {
 		var scripts = _scripts();
@@ -362,14 +346,11 @@ public sealed class Es1HangarBay {
 	private IEnumerable<Es1ShellWait> Run(byte handle) => _scripts()?.RunScript(handle) ?? [];
 
 	/// <summary>
-	/// <c>Herc_DrawInBay</c> (<c>000241f9</c>) (docs/es1/shell/hangar.md#drawing-the-herc-into-its-bay): the body drawn, the damage marks
-	/// (<see cref="Es1HercDiagrams.DrawDamageMarks"/>), one run of group script 1, the mounts
-	/// (<see cref="Es1HercDiagrams.DrawMounts"/>), and one run each of scripts 0 and 2. With <c>Shell_LowMemory</c>
-	/// (<c>0007fd09</c>) set it first builds the diagram with remaining; this engine never sets that
-	/// byte, so the diagram drawn is the one the hangar keeps (<see cref="Es1HercDiagrams.Of"/>). With
-	/// <see cref="Es1HercDiagrams.RefreshWeaponArt"/> the base game's mount pictures are set again from the HERC's status
-	/// first (<see cref="Es1HercDiagrams.RefreshMountPictures"/>); the expansion's <see cref="Es1HercDiagrams.DrawMounts"/>
-	/// sets them itself.
+	/// <c>Herc_DrawInBay</c> (<c>000241f9</c>) (docs/es1/shell/hangar.md#drawing-the-herc-into-its-bay). This engine never
+	/// sets <c>Shell_LowMemory</c>, so the diagram drawn is the one the hangar keeps (<see cref="Es1HercDiagrams.Of"/>).
+	/// With <see cref="Es1HercDiagrams.RefreshWeaponArt"/> the base game's mount pictures are set again from the HERC's
+	/// status first (<see cref="Es1HercDiagrams.RefreshMountPictures"/>); the expansion's
+	/// <see cref="Es1HercDiagrams.DrawMounts"/> sets them itself.
 	/// </summary>
 	/// <param name="herc">The HERC.</param>
 	/// <param name="slot">The HERC's slot.</param>
@@ -450,16 +431,12 @@ public sealed class Es1HangarBay {
 	}
 
 	/// <summary>
-	/// <c>Hangar_ShowSelectedHerc</c> (<c>000294d8</c>): for a selected slot other than −1, group scripts 0, 1 and 2 moved
-	/// to the pages <see cref="FirstPages"/>[slot] + 1, <see cref="SecondPages"/>[slot] + 1 and slot mod 8 + 1
-	/// (<c>Ttm_SetPage</c>), and the slot's HERC, when there is one, drawn into the bay (<see cref="DrawInBay"/>) with the
-	/// marked slot's word for the marked slot and 0 for any other; then the scripts run (<see cref="RunScripts"/>). Retail
-	/// reads the page words of a slot past the eight, or the expansion's nine, unchecked; such a slot reads page 1 here, an
-	/// engine guard.
-	/// <para>The expansion's (<c>ES1XGO 00028140</c>) reads its nine page words, and sets script 2's page to the slot mod
-	/// <see cref="Es1Hangar.HercCount"/> + 1 in <c>Shell_Mode</c> 0 and to the slot + 1 in any other, so a career's ninth
-	/// slot shows bay page 9 (docs/es1/formats/herc-diagrams.md#the-expansions-resource-file). Retail divides by a HERC count
-	/// of 0 unchecked, a fault; such a count takes the slot + 1 here, an engine guard.</para>
+	/// <c>Hangar_ShowSelectedHerc</c> (<c>000294d8</c>) and the expansion's (<c>ES1XGO 00028140</c>): the group scripts
+	/// moved to the selected slot's pages, its HERC drawn into the bay and the scripts run
+	/// (docs/es1/shell/hangar.md#showing-a-bay, docs/es1/shell/repair-and-build.md#the-hangars-selection,
+	/// docs/es1/formats/herc-diagrams.md#the-expansions-resource-file). Retail reads the page words of a slot past them
+	/// unchecked; such a slot reads page 1 here. The expansion's divides by a HERC count of 0, a fault; such a count takes
+	/// the slot + 1 here. Both are engine guards.
 	/// </summary>
 	public IEnumerable<Es1ShellWait> ShowSelectedHerc() {
 		if (Hangar is { } hangar && hangar.SelectedSlot != -1) {
@@ -496,18 +473,9 @@ public sealed class Es1HangarBay {
 	}
 
 	/// <summary>
-	/// <c>Hangar_ScrapSelectedHerc</c> (<c>0002a046</c>) (docs/es1/shell/between-missions.md#lost-squadmates): nothing
-	/// unless the selected slot holds a HERC. The marked slot's HERC is scrapped
-	/// (<see cref="Es1CareerAfterMission.ScrapToSalvage"/>) with <see cref="Es1Hangar.Dword"/> × 1000 and any other with
-	/// 0, its frame's value; the HERC is taken out of the bay (<see cref="LeaveSelectedHerc"/>); for any other slot the slot
-	/// of the pilot <see cref="Es1CareerRecord.FindPilotBySlot"/> finds for it is set to −1; the HERC is destroyed
-	/// (<c>Herc_Dtor</c> (<c>000232a4</c>)(HERC, 3), which frees its diagram, <see cref="Es1HercDiagrams.Destroy"/>), the
-	/// slot emptied and the HERC count down 1. Then, for the marked slot, <see cref="Es1Hangar.MarkedSlotWord"/> and
-	/// <see cref="Es1Hangar.Dword"/> are set to 0 and the slot given its scripts (<see cref="AssignSlotScripts"/>(slot, 1)),
-	/// the marked slot keeping its number and the selection staying on it; for any other the selection steps on
-	/// (<see cref="Es1Hangar.NextHercSlot"/>). Both close with the screen wiped to color 0
-	/// (<see cref="Es1ScreenBlinds.Clear"/>(8, 0)) and the selection shown (<see cref="ShowSelectedHerc"/>). Retail reads
-	/// <c>CareerRecord_Current</c> with no test; with no record no pilot is changed here, an engine guard.
+	/// <c>Hangar_ScrapSelectedHerc</c> (<c>0002a046</c>), nothing unless the selected slot holds a HERC
+	/// (docs/es1/shell/between-missions.md#lost-squadmates). Retail reads <c>CareerRecord_Current</c> with no test; with
+	/// no record no pilot is changed here, an engine guard.
 	/// </summary>
 	public IEnumerable<Es1ShellWait> ScrapSelectedHerc() {
 		if (Hangar is not { } hangar || hangar.HercIn(hangar.SelectedSlot) is not { } herc) {
@@ -543,16 +511,10 @@ public sealed class Es1HangarBay {
 	}
 
 	/// <summary>
-	/// <c>Hangar_BuildIntoSelected</c> (<c>00029d68</c>, the expansion's <c>ES1XGO 00028928</c>)
-	/// (docs/es1/shell/repair-and-build.md#build--screen-2000), nothing for a selected slot of −1:
-	/// <see cref="Es1Hangar.MarkedSlotWord"/> set to the choice's word of <c>Chassis_BuildMissions</c>
-	/// (<see cref="Es1ChassisTables.BuildMissions"/>) and <see cref="Es1Hangar.Dword"/> to its price in tons
-	/// (<see cref="Es1ChassisTables.Prices"/>); a HERC of the choice's chassis (<see cref="Es1ChassisTables.BuildNumbers"/>,
-	/// the choice itself in the base game) with every mount empty (<c>Herc_Ctor</c> (<c>00022f5e</c>)(0, chassis),
-	/// <see cref="Es1HercRecord.Create(short, short)"/> with the chassis' entry's mount count) stored in the selected slot
-	/// over whatever it held; the price × 1000 taken from <c>Career_Salvage</c>; its diagram built
-	/// (<see cref="Es1HercDiagrams.Build"/>(HERC, the word)) unless <c>Shell_LowMemory</c> is set, which this engine does
-	/// not set; and the HERC count up 1. Retail reads the tables and stores the slot with no bounds test; a choice outside
+	/// <c>Hangar_BuildIntoSelected</c> (<c>00029d68</c>, the expansion's <c>ES1XGO 00028928</c>), nothing for a selected
+	/// slot of −1 (docs/es1/shell/repair-and-build.md#build--screen-2000,
+	/// docs/es1/formats/herc-diagrams.md#the-expansions-resource-file). This engine does not set <c>Shell_LowMemory</c>,
+	/// so the diagram is always built. Retail reads the tables and stores the slot with no bounds test; a choice outside
 	/// the tables or a slot outside the array builds nothing here, engine guards.
 	/// </summary>
 	/// <param name="choice">BUILD's choice, <c>Fabrication_Chassis</c>.</param>
@@ -578,12 +540,8 @@ public sealed class Es1HangarBay {
 	}
 
 	/// <summary>
-	/// <c>Hangar_ShowSlot</c> (<c>00029651</c>) (docs/es1/shell/hangar.md#showing-a-bay): the
-	/// selected HERC taken out (<see cref="LeaveSelectedHerc"/>); the marked slot −1 when it is the selected slot and that
-	/// holds no HERC; for slot −1 the first empty slot (<see cref="Es1Hangar.FindFreeSlot"/>), and with none the selection
-	/// stepped to a HERC no pilot holds (<see cref="Es1Hangar.NextUnpilotedHercSlot"/>) and taken; the slot selected and
-	/// shown (<see cref="ShowSelectedHerc"/>); then no mount selected (<see cref="SelectMount"/>(−1)). With no hangar
-	/// nothing is shown here, an engine guard.
+	/// <c>Hangar_ShowSlot</c> (<c>00029651</c>): the selected HERC taken out and another bay shown
+	/// (docs/es1/shell/hangar.md#showing-a-bay). With no hangar nothing is shown here, an engine guard.
 	/// </summary>
 	/// <param name="slot">The slot shown, or −1 for the first empty one.</param>
 	public IEnumerable<Es1ShellWait> ShowSlot(short slot) {
@@ -617,13 +575,9 @@ public sealed class Es1HangarBay {
 	}
 
 	/// <summary>
-	/// <c>Shell_DrawScreen</c>'s HERC diagram (docs/es1/shell/menus.md#drawing-a-screen): for a new backdrop 4000
-	/// (newBackdrop), <see cref="PlayAllScripts"/> and the player's slot shown
-	/// (<see cref="ShowSlot"/>); on screens 1700 and 1710 with no new backdrop the same slot shown, between
-	/// <c>Screen_BlindsClear</c>(8, 0, 1) and <c>Screen_BlindsCopy</c>(8, the visible page, the draw page, 1) when the
-	/// record's current pilot <c>+0x12</c> is not its player entry <c>+0xe</c> and the message box is not up
-	/// (messageBoxUp); then, either way, the player's entry made the current pilot
-	/// (<see cref="Es1CareerRecord.SelectPilot"/>). With no record nothing is drawn here, an engine guard.
+	/// <c>Shell_DrawScreen</c>'s step 2 on the service bay: the player's slot shown and the player's entry made the
+	/// current pilot (docs/es1/shell/menus.md#drawing-a-screen, docs/es1/shell/hangar.md#showing-a-bay). With no record
+	/// nothing is drawn here, an engine guard.
 	/// </summary>
 	/// <param name="newBackdrop">Whether the backdrop is new.</param>
 	/// <param name="messageBoxUp">Whether the message box is up.</param>
@@ -662,13 +616,8 @@ public sealed class Es1HangarBay {
 	}
 
 	/// <summary>
-	/// <c>Hangar_SelectNext</c> (<c>0002986f</c>) (docs/es1/shell/repair-and-build.md#the-hangars-selection):
-	/// the selected HERC taken out; by mode, 0 <see cref="Es1Hangar.NextHercSlot"/>, 1 <see cref="Es1CareerRecord.NextPilot"/>
-	/// of the roster's current record, 2 <see cref="Es1Hangar.NextUnpilotedHercSlot"/>, 3
-	/// <see cref="Es1Hangar.SelectMarkedSlot"/> and, with a marked slot then, <see cref="AssignSlotScripts"/>(it, 1); then the
-	/// screen wiped to color 0 (<see cref="Es1ScreenBlinds.Clear"/>(8, 0)), the new HERC shown
-	/// (<see cref="ShowSelectedHerc"/>), no mount selected and the picture wiped in (<see cref="Es1ScreenBlinds.Copy"/>(8,
-	/// the visible page, the draw page)).
+	/// <c>Hangar_SelectNext</c> (<c>0002986f</c>): the selected HERC taken out, the selection moved by mode, and the new
+	/// HERC wiped in (docs/es1/shell/repair-and-build.md#the-hangars-selection).
 	/// </summary>
 	/// <param name="mode">The selection mode: 0 the next HERC, 1 the next pilot, 2 the next unpiloted HERC, 3 the marked slot.</param>
 	public IEnumerable<Es1ShellWait> SelectNext(short mode) {
@@ -790,15 +739,10 @@ public sealed class Es1HangarBay {
 	private const short EmptyMountUnit = 100;
 
 	/// <summary>
-	/// <c>Hangar_FitWeapon</c> (<c>00029abc</c>) (docs/es1/shell/arming.md#fitting-a-weapon), on
-	/// the selected HERC's current mount and the stock <c>[000aad62]</c>, the roster's stock 0: nothing when the mount
-	/// carries the weapon already; the incoming unit 100 for 17 and otherwise <see cref="Es1WeaponStock.Take"/> of the
-	/// weapon's stack, nothing when that is −1; the mounts erased; unless the mount was empty, its condition
-	/// (<see cref="Es1HercDiagrams.CurrentMountStatus"/>) pushed onto the old weapon's stack
-	/// (<see cref="Es1WeaponStock.Add"/>); the mount's condition set to the unit and its weapon to the weapon
-	/// (<see cref="Es1HercDiagrams.SetCurrentMountWeapon"/>, which makes it 17 for a unit of 0); the mounts drawn. Retail
-	/// reads the selected slot's HERC before testing it and pops the unit before it finds the slot empty; with no HERC
-	/// nothing is done here, an engine guard.
+	/// <c>Hangar_FitWeapon</c> (<c>00029abc</c>) (docs/es1/shell/arming.md#fitting-a-weapon), on the selected HERC's
+	/// current mount and the roster's stock 0 (<c>[000aad62]</c>), the mounts erased and drawn again. Retail reads the
+	/// selected slot's HERC before testing it and pops the unit before it finds the slot empty; with no HERC nothing is
+	/// done here, an engine guard.
 	/// </summary>
 	/// <param name="weapon">The weapon fitted.</param>
 	public void FitWeapon(short weapon) {
@@ -827,17 +771,14 @@ public sealed class Es1HangarBay {
 		Diagrams.DrawMounts(herc, _surface);
 	}
 
-	/// <summary>The entry of the file-name table <c>0009afb8</c> that names <c>car\sm_play.mec</c>.</summary>
+	/// <summary>The entry of the file-name table <c>0009afb8</c> that holds <c>car\sm_play.mec</c>.</summary>
 	private const int SavedHangarEntry = 10;
 
 	/// <summary>
-	/// <c>Hangar_ReloadSelectedLoadout</c> (<c>00028ec9</c>) (docs/es1/shell/repair-and-build.md#the-hangars-selection):
-	/// nothing in <c>Shell_Mode</c> 1; otherwise the file-name table's entry 10, <c>car\sm_play.mec</c>, through
-	/// <c>Path_ApplyAltDrive</c>, opened as a <c>FileRStream</c> and read with <see cref="RefitSelectedFrom"/>.
-	/// <c>es2_xref.py</c> finds no caller (repair-and-build.md's Open). Retail reads a file that does not open from the
-	/// failed stream; with no table, no entry or a file that does not read nothing is done here, an engine guard. The
-	/// expansion's (<c>ES1XGO 00027b98</c>) puts the entry in the battle set's folder
-	/// (<see cref="Es1ShellData.BattleSetFileName"/>).
+	/// <c>Hangar_ReloadSelectedLoadout</c> (<c>00028ec9</c>) (docs/es1/shell/repair-and-build.md#the-hangars-selection),
+	/// nothing in <c>Shell_Mode</c> 1. The expansion's (<c>ES1XGO 00027b98</c>) takes its file from the battle set's
+	/// folder (<see cref="Es1ShellData.BattleSetFileName"/>). Retail reads a file that does not open from the failed
+	/// stream; with no table, no entry or a file that does not read nothing is done here, an engine guard.
 	/// </summary>
 	public void ReloadSelectedLoadout() {
 		if (_mission.Mode == 1 || _data.BattleSetFileName(SavedHangarEntry) is not { } name) {
@@ -856,6 +797,7 @@ public sealed class Es1HangarBay {
 	/// its count selected (<see cref="SelectMount"/>) and given that HERC's weapon (<c>Herc_MountWeapon</c>,
 	/// <see cref="FitWeapon"/>); the other HERCs are passed over.
 	/// </summary>
+	/// <param name="list">The HERC list the file holds.</param>
 	public void RefitSelectedFrom(Es1HercList list) {
 		if (Hangar is not { } hangar) {
 			return;

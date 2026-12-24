@@ -73,7 +73,7 @@ public sealed class Es1MissionScript {
 	/// <summary>The flag the first pass zeroes, <c>000bc4c6</c>.</summary>
 	public const int ZeroedFlag = 7;
 
-	/// <summary>How far left the read shifts a stored heading, <c>SHL EAX,0xe</c> at <c>0001dd69</c>.</summary>
+	/// <summary>How far left the read shifts a stored heading.</summary>
 	public const int HeadingShift = 14;
 
 	private Es1MissionScript(Es1MissionFiles files) {

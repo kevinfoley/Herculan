@@ -89,7 +89,7 @@ public sealed partial class HeightGrid {
 	/// <see cref="Engine.Content.ShadeRamp.DepthSliceFor"/>.
 	///
 	/// <para>Retail zones are shift 12 to 15, so at the highest detail setting this runs from 57344
-	/// world units (344 m at <see cref="World.WorldScale.WorldUnitsPerMeter"/>, the one shift-12
+	/// world units (344 m at <see cref="Engine.Render.WorldScale.WorldUnitsPerMeter"/>, the one shift-12
 	/// zone) to 229376 (1376 m, the 26 zones at shift 14). The lowest setting is 6/14ths of that.
 	/// Nothing in the format normalises it: a zone with small cells is simply seen less far
 	/// across.</para>

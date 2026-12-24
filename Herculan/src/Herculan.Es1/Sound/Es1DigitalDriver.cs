@@ -26,20 +26,20 @@ public readonly record struct Es1SampleStart(
 	int LoopEnd, int LoopStart, ushort Pan, float StereoPan);
 
 /// <summary>
-/// <b>This engine's stand-in for HMI's digital driver</b> (docs/es1/sound/digital-mixer.md), whose port, the sound plan's
-/// module E, is deferred (docs/herculan/plan-es1-sound.md#module-e-the-digital-driver): its 32 voices, the calls the sound
-/// objects make on them, and their end, over the host's <see cref="IAudioBackend"/>. A voice is busy from its start to its stop or its end, as retail's bit <c>0x8000</c> of the
-/// voice record's word <c>+0x30</c> is; the five calls below read and write the voice as their retail counterparts read
-/// and write the record.
+/// <b>This engine's stand-in for HMI's digital driver</b> (docs/es1/sound/digital-mixer.md), which is not ported: its
+/// 32 voices, the calls the sound objects make on them, and their end, over the host's <see cref="IAudioBackend"/>. A
+/// voice is busy from its start to its stop or its end, as retail's bit <c>0x8000</c> of the voice record's word
+/// <c>+0x30</c> is; the five calls below read and write the voice as their retail counterparts read and write the
+/// record.
 ///
-/// <para>PLACEHOLDER (decision 26 of docs/herculan/plan-es1-first-mission.md, module E): the volume reaches the mixer as
-/// its share of <c>0x7fff</c>, the data as unsigned 8-bit mono at <see cref="SampleRate"/>, and a repeat count <i>c</i> as
-/// <i>c</i> + 1 plays; the start block's <c>+0x10</c>, its loop range and the voice word <c>+0x30</c>'s bit <c>0x1000</c>
-/// are not read. Every voice plays in the center, as retail's do on the Sound Blaster 16's 8-bit mono device
-/// (<c>e015</c>), where the user heard them: the block's pan <c>+0x40</c>, which retail's stereo mixer applies, is not
-/// read. The volume's share is linear, as the mixer's gain is; the host mixes in floating point, where the mixer adds
-/// 8-bit samples and clips them. <see cref="Es1Sound.Stereo"/> pans a voice by the block's
-/// <see cref="Es1SampleStart.StereoPan"/> and <see cref="SetPan"/> instead.</para>
+/// <para>PLACEHOLDER: the volume reaches the mixer as its share of <c>0x7fff</c>, the data as unsigned 8-bit mono at
+/// <see cref="SampleRate"/>, and a repeat count <i>c</i> as <i>c</i> + 1 plays; the start block's <c>+0x10</c>, its
+/// loop range and the voice word <c>+0x30</c>'s bit <c>0x1000</c> are not read. Every voice plays in the center, as
+/// retail's do on the Sound Blaster 16's 8-bit mono device (<c>e015</c>), where the user heard them: the block's pan
+/// <c>+0x40</c>, which retail's stereo mixer applies, is not read. The volume's share is linear, as the mixer's gain
+/// is; the host mixes in floating point, where the mixer adds 8-bit samples and clips them.
+/// <see cref="Es1Sound.Stereo"/> pans a voice by the block's <see cref="Es1SampleStart.StereoPan"/> and
+/// <see cref="SetPan"/> instead.</para>
 /// </summary>
 public sealed class Es1DigitalDriver {
 	/// <summary>The driver's voices.</summary>
@@ -205,7 +205,7 @@ public sealed class Es1DigitalDriver {
 	/// <summary>
 	/// <c>HmiDigi_SetSamplePan</c> (<c>0006e265</c>): a busy voice's pan word <c>+0x54</c>, answering the one it had; 0
 	/// for a voice not busy, and for a number past the last, which retail does not test, an engine guard. PLACEHOLDER
-	/// (decision 26): the word is kept and not heard, as the block's pan <c>+0x40</c> is not.
+	/// PLACEHOLDER: the word is kept and not heard, as the block's pan <c>+0x40</c> is not.
 	/// </summary>
 	/// <param name="voice">The voice's number.</param>
 	/// <param name="pan">The pan word.</param>

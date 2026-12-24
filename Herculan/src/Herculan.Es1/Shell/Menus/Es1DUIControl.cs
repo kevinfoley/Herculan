@@ -40,7 +40,7 @@ public class Es1DUIControl {
 	/// <summary><c>+0x15</c>, the hit shape's distance, an <c>int16</c>.</summary>
 	public short Distance { get; private set; }
 
-	/// <summary><c>+0x17</c>, the id: the screen a press names.</summary>
+	/// <summary><c>+0x17</c>, the id: the screen a press asks for.</summary>
 	public short Id { get; set; }
 
 	/// <summary><c>+0x19</c>, <see cref="Up"/>, <see cref="Pushed"/> or <see cref="Inactive"/>.</summary>

@@ -19,12 +19,7 @@ public static class Es1FlyerBehaviour {
 	/// <summary><c>FlyerBehaviourStateTable</c> (<c>000af58c</c>), descriptor <i>n</i> at <c>+0x24</c> × <i>n</i>.</summary>
 	public static IReadOnlyList<Es1BehaviourDescriptor> States { get; } = BuildStateTable();
 
-	/// <summary>
-	/// <c>Mech_AiTick</c> on a flyer, through its table's slots: with a descriptor, the reassess (slot <c>+0x20</c>) when
-	/// the countdown is 0; the countdown run unless the (new) descriptor's flag 0 is set; the move (slot <c>+0x18</c>,
-	/// <see cref="DispatchMove"/>); the think (slot <c>+0x1c</c>), its non-zero answer zeroing the countdown, unless
-	/// <c>+0xa9</c> is set, which is cleared instead; then <c>Behaviour_CountTick</c>.
-	/// </summary>
+	/// <summary><c>Mech_AiTick</c> on a flyer (docs/es1/simulation/mission-groups.md#the-tick).</summary>
 	public static void AiTick(Es1Flyer flyer, Es1SimGlobals globals) {
 		var block = flyer.Behaviour;
 		if (block.Descriptor == null) {
@@ -54,11 +49,8 @@ public static class Es1FlyerBehaviour {
 	}
 
 	/// <summary>
-	/// Slot <c>+0x18</c>, <c>Flyer_DispatchMove</c> (<c>0001afa8</c>)
-	/// (docs/es1/simulation/flyers.md#the-move--flyer_movementtick-0001b084): catalog row <see cref="SoundRow"/> at the
-	/// flyer's position while it is not destroyed, <see cref="Sound.Es1Sound.PlayAt"/> when the row is not playing and
-	/// otherwise <see cref="Sound.Es1Sound.OfferPosition"/>, and the row stopped once it is; then the state's move with the
-	/// flyer, or 0 for a state without one.
+	/// Slot <c>+0x18</c>, <c>Flyer_DispatchMove</c> (<c>0001afa8</c>): the flyer's sound kept on it while it lives and stopped
+	/// once it is destroyed, then the state's move (docs/es1/simulation/flyers.md#the-move--flyer_movementtick-0001b084).
 	/// </summary>
 	public static short DispatchMove(Es1Flyer flyer, Es1SimGlobals globals) {
 		var sound = globals.Sound;

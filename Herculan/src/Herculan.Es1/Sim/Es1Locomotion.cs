@@ -4,15 +4,11 @@ using Herculan.Engine.Numerics;
 namespace Herculan.Es1.Sim;
 
 /// <summary>
-/// A HERC's throttle, control law and root-motion step (docs/es1/simulation/mech-locomotion.md): <c>Mech_ApplyThrottleInput</c>
-/// (<c>ES1DBSIM 00011afc</c>), <c>Mech_LocomotionTick</c> (<c>00012038</c>) and <c>Mech_IntegrateMotion</c>
-/// (<c>00014148</c>), on the fields of its <see cref="Es1Mech"/>. The type record's fields are the chassis file's
-/// (docs/es1/simulation/mech-locomotion.md#the-control-law--mech_locomotiontick-00012038).
-///
-/// <para>Every per-tick step, the throttle's, the record's <c>+0x08</c> and <c>+0x0a</c> and the turn, is applied once a
-/// tick unscaled, as retail applies it, unless the "Framerate-independent gameplay" setting scales it
-/// (<see cref="Es1GameplayRate.Step"/>): <see cref="Es1SimClock"/> runs retail's ticks. The multiplies are ES1's rounding
-/// ones.</para>
+/// A HERC's throttle, control law and root-motion step (docs/es1/simulation/mech-locomotion.md), on the fields of its
+/// <see cref="Es1Mech"/>.
+/// <para>Every per-tick step, the throttle's, the record's acceleration steps and the turn, is applied once a tick
+/// unscaled, as retail applies it, unless the "Framerate-independent gameplay" setting scales it
+/// (<see cref="Es1GameplayRate.Step"/>): <see cref="Es1SimClock"/> runs retail's ticks.</para>
 /// </summary>
 public sealed class Es1Locomotion {
 	/// <summary>Full throttle either way.</summary>
@@ -67,6 +63,9 @@ public sealed class Es1Locomotion {
 	/// <c>Mech_ApplyThrottleInput</c> (<c>00011afc</c>): the throttle moved by the axis, a rate, and the control law run
 	/// on the speed it asks for (docs/es1/simulation/mech-locomotion.md#the-throttle--mech_applythrottleinput-00011afc).
 	/// </summary>
+	/// <param name="globals">The simulation's globals.</param>
+	/// <param name="throttleAxis">The throttle axis, a rate.</param>
+	/// <param name="steer">The turn asked for.</param>
 	/// <param name="throttleLeverMode"><c>ThrottleLeverMode</c> (<c>000919ce</c>), which the caller owns.</param>
 	public void ApplyThrottleInput(Es1SimGlobals globals, short throttleAxis, short steer, short throttleLeverMode) {
 		var mech = _mech;
@@ -93,9 +92,8 @@ public sealed class Es1Locomotion {
 	}
 
 	/// <summary>
-	/// <c>Mech_ApplyThrottleInput</c>'s step 3 for a step that is not 0: the throttle moved by the step and clamped to
-	/// the lever mode's range, or 0 when it is not 0 and would change sign, so a sign change waits a tick at zero. The
-	/// zero test is retail's, of the throttle's low 12 bits.
+	/// The throttle moved by a step and clamped to the lever mode's range, a sign change waiting a tick at zero
+	/// (docs/es1/simulation/mech-locomotion.md#the-throttle--mech_applythrottleinput-00011afc).
 	/// </summary>
 	/// <param name="throttle">The throttle.</param>
 	/// <param name="step">The step, not 0.</param>
@@ -164,7 +162,10 @@ public sealed class Es1Locomotion {
 	/// (docs/es1/simulation/mech-locomotion.md#the-control-law--mech_locomotiontick-00012038). The expansion's
 	/// (<c>ES1XDBSIM 00013e4c</c>) also clears the unstick direction once the countdown has run out.
 	/// </summary>
+	/// <param name="globals">The simulation's globals.</param>
 	/// <param name="avoidanceArgument">The flags <c>Mech_AiObstacleAvoidance</c> takes; <see cref="ApplyThrottleInput"/> passes 0.</param>
+	/// <param name="desired">The speed asked for.</param>
+	/// <param name="steer">The turn asked for.</param>
 	public void LocomotionTick(Es1SimGlobals globals, short avoidanceArgument, short desired, short steer) {
 		var mech = _mech;
 		var chassis = mech.Type.Chassis;
@@ -224,10 +225,7 @@ public sealed class Es1Locomotion {
 	}
 
 	/// <summary>
-	/// The turn rate's tent over the speed: 0 when the gait machine <paramref name="heldTurn"/> or |<paramref name="speed"/>|
-	/// is under <see cref="MinimumTurningSpeed"/>; otherwise rising from 0 there to <paramref name="topTurnRate"/> half way
-	/// to <paramref name="forwardTopSpeed"/>, and falling to half of it at the top speed, in retail's integer arithmetic
-	/// (docs/es1/simulation/mech-locomotion.md#turning).
+	/// The turn rate's tent over the speed (docs/es1/simulation/mech-locomotion.md#turning).
 	/// </summary>
 	/// <param name="speed">The speed.</param>
 	/// <param name="forwardTopSpeed">The forward top speed.</param>
@@ -248,10 +246,8 @@ public sealed class Es1Locomotion {
 	}
 
 	/// <summary>
-	/// <c>Mech_LocomotionTick</c>'s gait machine on the locomotion thread: ES2's with ES1's three rows that leave the
-	/// playback rate as it was, and no crawl lift after it
-	/// (docs/es1/simulation/mech-locomotion.md#the-gait-machine, docs/retail/simulation/mech-locomotion.md#the-gait-state-machine).
-	/// Returns whether a row held the turn this tick.
+	/// <c>Mech_LocomotionTick</c>'s gait machine on the locomotion thread
+	/// (docs/es1/simulation/mech-locomotion.md#the-gait-machine). Returns whether a row held the turn this tick.
 	/// </summary>
 	private bool RunGaitMachine(AnimationThread thread, short previous, ref short steer, Es1SimGlobals globals) {
 		var mech = _mech;
@@ -379,10 +375,7 @@ public sealed class Es1Locomotion {
 
 	/// <summary>
 	/// The fall of an immobilized machine that is not turning in place
-	/// (docs/retail/simulation/mech-locomotion.md#going-down): aimed at the death sequence at rate 100, a machine in the
-	/// reverse stop sequence first cut to the forward one, and <see cref="FallSound"/> at its position unless it has
-	/// collapsed; then rate <c>0x78</c>; and once it has played out, <see cref="Es1Mech.Collapsed"/> latched, the landing's
-	/// damage spread and <see cref="LandingSound"/> played at its position (<see cref="Sound.Es1Sound.PlayAt"/>).
+	/// (docs/retail/simulation/mech-locomotion.md#going-down).
 	/// </summary>
 	private void Fall(AnimationThread thread, short death, short stopForward, short stopReverse, Es1SimGlobals globals) {
 		var mech = _mech;
@@ -412,9 +405,8 @@ public sealed class Es1Locomotion {
 	}
 
 	/// <summary>
-	/// <c>Mech_IntegrateMotion</c> (<c>00014148</c>): <c>AnimThread_SetPlaybackRate</c> (<c>000626c8</c>) of the playback
-	/// rate onto the locomotion thread, then root motion over <c>Math_IntegrateRateOverTick</c>(100), the tick's length in
-	/// milliseconds (docs/es1/simulation/mech-locomotion.md#the-move, docs/es1/simulation/mech-locomotion.md#how-fast-it-walks).
+	/// <c>Mech_IntegrateMotion</c> (<c>00014148</c>): the playback rate set on the locomotion thread, then root motion over
+	/// the tick (docs/es1/simulation/mech-locomotion.md#how-fast-it-walks).
 	/// </summary>
 	public void IntegrateMotion(Es1SimClock clock) {
 		var mech = _mech;

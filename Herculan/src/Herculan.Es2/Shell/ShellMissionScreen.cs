@@ -241,6 +241,7 @@ public static class ShellCampaignText {
 	/// stage. The original leaves its result pointer null in that case and hands it to
 	/// <c>TextBox_SetText</c>; what that does with it is not read, and here the box stays empty.
 	/// </summary>
+	/// <param name="content">The archives the shell reads.</param>
 	/// <param name="stage">The campaign stage.</param>
 	public static string? Load(GameContent content, int stage) =>
 		content.Read(Folder(content), ResourceName) is { } bytes && SimStrings.Parse(bytes) is { } table
@@ -531,6 +532,8 @@ public sealed class ShellMissionScreen {
 
 	/// <summary>Draws the view that is up into a surface, with a widget drawn pressed. The caller clears it first.</summary>
 	/// <param name="surface">The surface to draw into.</param>
+	/// <param name="text">The shell's text painter.</param>
+	/// <param name="sprites">The screen's sprite art.</param>
 	/// <param name="lit">The widget drawn pressed.</param>
 	public void Paint(ShellSurface surface, ShellText? text, HudSpriteSheet? sprites, ShellWidget? lit = null) {
 		var font = sprites?.Font(ShellArt.ScreenFont);
@@ -584,6 +587,7 @@ public sealed class ShellMissionScreen {
 	}
 
 	/// <summary>The arrows from a first one on, each in its lit face while it is the lit widget.</summary>
+	/// <param name="surface">The surface painted on.</param>
 	/// <param name="lit">The lit widget.</param>
 	/// <param name="first">The first arrow.</param>
 	private void PaintArrows(ShellSurface surface, ShellWidget? lit, ShellMissionArrow first) {

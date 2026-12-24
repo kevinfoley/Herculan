@@ -46,6 +46,9 @@ public sealed class TerrainTextureBank {
 	/// scene's live palette, <see cref="Scene.SceneModelLibrary.Palette"/>. Returns null when the bank
 	/// is missing or holds no usable frames, in which case terrain draws every cell flat-shaded.
 	/// </summary>
+	/// <param name="content">The mounted game archives.</param>
+	/// <param name="theater">The theater, which names the bank.</param>
+	/// <param name="materials">The terrain material table.</param>
 	/// <param name="palette">The scene's live palette, or null.</param>
 	public static TerrainTextureBank? Load(GameContent content, TheaterDescriptor theater,
 			TerrainMaterialTable materials, DynamixPalette? palette) {

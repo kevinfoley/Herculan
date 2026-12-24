@@ -52,6 +52,11 @@ public sealed class ModalPanels {
 	private double _panelTicks;
 	private long PanelTicks => (long)_panelTicks;
 
+	/// <param name="start">The mission as brought up for this turn.</param>
+	/// <param name="pointer">The host's pointer.</param>
+	/// <param name="view">The cockpit view.</param>
+	/// <param name="hasCockpit">Whether there is cockpit art to draw a panel over.</param>
+	/// <param name="stagedJoystick">The joystick capabilities a staged run presents to the panels.</param>
 	/// <param name="keyMap">Where the panels' keys are read from.</param>
 	public ModalPanels(SimulatorStart start, IPointerDevice pointer, CockpitView view, bool hasCockpit,
 			JoystickCapabilities stagedJoystick, KeyMap keyMap) {

@@ -7,12 +7,11 @@ using Herculan.Es1.View;
 namespace Herculan.Es1.Sim;
 
 /// <summary>
-/// <c>Sim_DeathFlash</c> (<c>ES1DBSIM 00058414</c>), which the tick runs for status 2
-/// (docs/es1/simulation/main-loop.md#the-death-flash--sim_deathflash-00058414): the view shaken, the screen flashed
-/// through <c>dpl\death1</c> and <c>dpl\death2</c> and faded to black on the clock <c>000981c4</c> with frames drawn and
-/// no tick, the pages blacked out, <c>dpl\world0</c> installed and the status-2 panel run. Every frame it draws is the
-/// frame loop's (<see cref="IEs1Frame"/>), and each pass of its two fades ends with the next host frame, as a pass of a
-/// panel's loop does, so the PC timer runs on between passes (plan decision 11).
+/// <c>Sim_DeathFlash</c> (<c>ES1DBSIM 00058414</c>), which the tick runs for status 2: the view shaken, the screen flashed
+/// and faded to black with frames drawn and no tick, then the status-2 panel
+/// (docs/es1/simulation/main-loop.md#the-death-flash--sim_deathflash-00058414). Every frame it draws is the frame loop's
+/// (<see cref="IEs1Frame"/>), and each pass of its two fades ends with the next host frame, as a pass of a panel's loop
+/// does, so the PC timer runs on between passes.
 /// </summary>
 internal static class Es1DeathFlash {
 	/// <summary>How long the shake lasts, in clock counts, half a second.</summary>
@@ -34,35 +33,16 @@ internal static class Es1DeathFlash {
 	private const int DeathSound = 0x26;
 
 	/// <summary>
-	/// <c>Sim_DeathFlash</c> , in its order:
-	/// <list type="number">
-	/// <item>the three palettes loaded (<c>Palette_LoadDpl</c>, <c>00063584</c>);</item>
-	/// <item>the digital sounds stopped (<see cref="Sound.Es1Sound.StopDigitalSounds"/>), and on an expansion install
-	/// (<c>ES1XDBSIM 0005e4d0</c>) a shake still running put back (<see cref="Es1ViewManager.ClearShake"/>);</item>
-	/// <item>the shake's end at the clock + <see cref="ShakeLength"/>, <c>CockpitView_SetShakeBand</c>(<see cref="ShakeBand"/>)
-	/// (<see cref="Es1ViewManager.SetShakeBand"/>) and <see cref="DeathSound"/>;</item>
-	/// <item><c>death1</c>'s first <see cref="InstalledColors"/> colors installed from entry 0 and a fade to <c>death2</c>
-	/// over <see cref="FadeLength"/> (<see cref="Es1PaletteFade"/>), each pass while the fade answers more than
-	/// <see cref="FirstFadeEnd"/>: <c>Sim_EndFrame</c>, while the clock is below the shake's end
-	/// <c>CockpitView_StepShake</c>(<c>Math_RandomBelow</c>(<c>000b5c48</c>, <see cref="ShakeSpread"/>)), and
-	/// <c>Sim_RenderFrame</c>;</item>
-	/// <item>a fade from <c>death2</c> to black over <see cref="FadeLength"/>, each pass while it answers non-zero:
-	/// <c>Sim_EndFrame</c> and <c>Sim_RenderFrame</c>;</item>
-	/// <item>the display's <c>+0x88</c> and <c>+0x8c</c> pages cleared to color 0 (<see cref="Es1VideoMemory.ClearPage"/>),
-	/// <c>world0</c>'s first <see cref="InstalledColors"/> colors installed and <c>Sim_EndFrame</c>;</item>
-	/// <item>the status panel (0, 0, 0, 2), which keeps no copy of the screen, run with its answer unread and destroyed
-	/// (<c>GeneralAlert_Dtor</c>(panel, 3)).</item>
-	/// </list>
-	/// With no frame loop, view manager or panels, which retail always has, nothing is drawn or raised, an engine guard;
-	/// the tick still ends the mission. A palette whose file is missing, which retail's load asserts on, is none here: it
-	/// is not installed, and a fade from or to it fades from or to black.
+	/// <c>Sim_DeathFlash</c>. With no frame loop, view manager or panels, which retail always has, nothing is drawn or raised,
+	/// an engine guard; the tick still ends the mission. A palette whose file is missing, which retail's load asserts on, is
+	/// none here: it is not installed, and a fade from or to it fades from or to black.
 	/// <para>The cockpit and the whole 3D pass flash and fade with the live palette (<see cref="Render.Es1WorldPalette"/>),
 	/// as retail's whole screen does. Under <see cref="Engine.Settings.A11ySettingDefinitions.DisableDamageShake"/>, this
 	/// engine's own, the shake's steps are drawn but not taken (<see cref="Es1HitShake.ShakeHidden"/>); the fades are not
 	/// the damage flash, and run as retail's whatever that setting says.</para>
-	/// <para><b>This engine's own:</b> step 6 clears the cockpit's canvas (<see cref="Es1Canvas.Clear"/>) along with the
-	/// pages. No frame is drawn after it, so the canvas would otherwise keep the fade's last frame beside the cleared
-	/// screen, and its cockpit art would show through <c>world0</c>'s colors.</para>
+	/// <para><b>This engine's own:</b> the cockpit's canvas (<see cref="Es1Canvas.Clear"/>) is cleared along with the pages.
+	/// No frame is drawn after it, so the canvas would otherwise keep the fade's last frame beside the cleared screen, and its
+	/// cockpit art would show through <c>world0</c>'s colors.</para>
 	/// </summary>
 	/// <param name="simulation">The simulation.</param>
 	public static IEnumerable<Es1Wait> Run(Es1Simulation simulation) {

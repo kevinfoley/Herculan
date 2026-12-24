@@ -24,27 +24,10 @@ public static class Es1FlyerDamage {
 	public const int DeathDepth = Es1MechOutOfAction.LimboDepth;
 
 	/// <summary>
-	/// <c>Flyer_DirectFireHitTest</c> (<c>ES1DBSIM 0001b370</c>), slot <c>+0x24</c>, :
-	/// <list type="number">
-	/// <item>0 when the ray's start is farther from the flyer (<c>Math_DistanceBetweenPoints</c>) than its radius (slot
-	/// <c>+0x14</c>) plus the ray's length and clearance;</item>
-	/// <item>the shot's armor figure <c>+4</c> through <see cref="Es1MechDamage.ScaleByDifficulty"/> when the shooter's group's
-	/// side is 0;</item>
-	/// <item>the struck component (<see cref="Es1HitSpheres.SelectStruckComponent"/>) on the type's collision model and the
-	/// occupancy flags, in the flyer's frame through the ray's; a miss is 0;</item>
-	/// <item>a hit draws the generator for the effect, entry <see cref="ArmorEffects"/> + the draw &amp; 3 of the shot's
-	/// effects, and debris group <see cref="HitDebrisGroup"/>; then <see cref="ComponentDamageWrite"/>(flyer, shooter, the
-	/// armor figure, the component), whose 1 makes them <see cref="KillEffect"/> and <see cref="KillDebrisGroup"/>; then the
-	/// effect and the debris at the ray's frame applied to (0, the hit distance + 1, 0).</item>
-	/// </list>
-	/// Answers the hit distance + 1, or 0. Retail also copies and scales the shot's shield figure <c>+6</c>, which it does
-	/// not read again; that is not kept here.
-	/// The expansion's (<c>ES1XDBSIM 0001d5c0</c>, entered at its padding <c>0001d5bd</c>,
-	/// docs/es1/simulation/flyers.md#the-expansions-flyers) scales nothing, the sweep having scaled the shot
-	/// (<see cref="Es1ShotSweep.Raycast"/>); writes through slot <c>+0x78</c>, the same <see cref="ComponentDamageWrite"/>;
-	/// and makes the kill's effect and debris when the flyer is destroyed after the write. Before its range test it answers
-	/// 0 for the object the spectator flag <c>0009ded8</c> watches (<c>000c565e</c>), ES2's test of the viewed object; the
-	/// flag's one writer, the expansion's input poll, is not ported, so the test never passes here.
+	/// <c>Flyer_DirectFireHitTest</c> (<c>ES1DBSIM 0001b370</c>), slot <c>+0x24</c>: on a hit the damage written and the effect
+	/// and debris made; answers the hit distance + 1, or 0 (docs/es1/simulation/flyers.md#hits-and-death). The expansion's
+	/// (<c>ES1XDBSIM 0001d5c0</c>) differs as docs/es1/simulation/flyers.md#the-expansions-flyers says; its test for the
+	/// spectator's watched object never passes here, the flag's one writer not being ported.
 	/// </summary>
 	/// <param name="flyer">The flyer tested.</param>
 	/// <param name="shot">The shot.</param>
@@ -86,31 +69,20 @@ public static class Es1FlyerDamage {
 		}
 
 		var point = ray.Frame.TransformPoint(0, distance, 0);
-		// Explosion_Construct (00005af0)(null, point, effect); a shot with no effects makes none on a hit that does not kill.
+		// Explosion_Construct (00005af0); a shot with no effects makes none on a hit that does not kill.
 		if (effect is { } type) {
 			globals.Explosions.Construct(point, type, globals.Random, globals.Sound);
 		}
 
-		// Debris_ThrowGroup (00005fb8)(group of 000bc1c0, point, 000bc1c6).
+		// Debris_ThrowGroup (00005fb8).
 		globals.Debris.ThrowGroup(debrisGroup, point, globals.Random);
 		return distance;
 	}
 
 	/// <summary>
-	/// <c>Flyer_ComponentDamageWrite</c> (<c>0001b290</c>): <see cref="Es1DamageHeader.ApplyDamageAndCascade"/>, and
-	/// when that answers 1 for component 0:
-	/// <list type="number">
-	/// <item><see cref="KillMessage"/> when the attacker is <c>LocalPlayerMech</c> and the flyer that machine's target;</item>
-	/// <item>the attacker's slot <c>+0x64</c> (<see cref="IEs1SimObject.CreditNeutralisedTarget"/>), not already
-	/// immobilized;</item>
-	/// <item>destroyed, the radar off, <see cref="Es1Flyer.Byte32Set"/>, and the Z <see cref="DeathDepth"/>;</item>
-	/// <item>the report (<see cref="Es1Flyer.ReportOutOfAction"/>) and the <c>+0x170</c> action activated when there is
-	/// one;</item>
-	/// <item><c>dead</c> installed.</item>
-	/// </list>
-	/// Answers whether it did. Retail calls the attacker's slot with no null test. The base game's one caller,
-	/// <see cref="HitTest"/>, passes the shot's owner, never null; the expansion's blast (<see cref="IEs1SimObject.DamageWrite"/>)
-	/// passes none for a drop pod or a ram, where retail calls through address 0, and the credit is skipped here, an engine
+	/// <c>Flyer_ComponentDamageWrite</c> (<c>0001b290</c>): the damage written, and the flyer's death when it takes component
+	/// 0, which the answer says (docs/es1/simulation/flyers.md#hits-and-death). The expansion's blast passes no attacker for
+	/// a drop pod or a ram, where retail calls through address 0 to credit the kill; the credit is skipped here, an engine
 	/// guard (KNOWN_ISSUES_ES1.md).
 	/// </summary>
 	/// <param name="flyer">The flyer.</param>

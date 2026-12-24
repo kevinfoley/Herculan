@@ -1,17 +1,13 @@
 namespace Herculan.Es1.Sim;
 
 /// <summary>
-/// The pixel pick, <c>terrain.cpp</c>'s globals <c>ObjPick_Pending</c> (<c>ES1DBSIM 000afa45</c>), <c>ObjPick_Point</c>
-/// (<c>000afa48</c>) and <c>ObjPick_Object</c> (<c>000afa50</c>), with <c>ObjPick_Arm</c> (<c>00020d28</c>),
-/// <c>ObjPick_IsIdle</c> (<c>00020d50</c>) and <c>ObjPick_GetObject</c> (<c>00020d48</c>)
+/// The pixel pick, <c>terrain.cpp</c>'s <c>ObjPick_Arm</c> (<c>ES1DBSIM 00020d28</c>), <c>ObjPick_IsIdle</c>
+/// (<c>00020d50</c>) and <c>ObjPick_GetObject</c> (<c>00020d48</c>)
 /// (docs/es1/simulation/terrain.md#the-pixel-pick-and-the-occlusion-probe). The gunsight's click arms it, the next 3D
 /// pass of the frame's objects answers it (<see cref="Resolve"/>), and the gunsight's update reads the answer.
-///
-/// <para>Retail answers the pick by writing 1 at the point before the object list's draw and keeping each object whose
-/// draw changes that pixel, so <c>ObjPick_Object</c> ends as the last object painted over it, and puts the pixel back
-/// after. This engine draws the zone's shapes and the HERCs with a depth test, so the pass that answers it reads back
-/// which object the GPU drew at the point instead, the one shown there: this engine's departure, the user's choice
-/// (docs/herculan/plan-es1-first-mission.md, decision 16). Nothing is written into the page, so
+/// <para>Retail answers it from the pixel at the point, as each object is drawn. This engine draws the zone's shapes and
+/// the HERCs with a depth test, so the pass that answers it reads back which object the GPU drew at the point instead,
+/// the one shown there: this engine's departure, the user's choice. Nothing is written into the page, so
 /// <c>ObjPick_SavedPixel</c> (<c>000afa90</c>) has no counterpart.</para>
 /// </summary>
 public sealed class Es1ObjectPick {

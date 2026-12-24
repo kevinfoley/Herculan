@@ -187,7 +187,7 @@ The simulator's routines the path reaches include the solid, shaded and Gouraud 
 
 #### The path
 
-With a nav path and its revealed count `+0x348` not 0, under the pen {0, `0x38`}: while the count is short of the path's waypoint count, a line from the point of the last revealed ref to the camera's position (`+0xe`, `+0x12`, 0) and a filled circle (`Raster_DrawEllipse` under the brush {0, `0x38`}) on the box `ShellMapBnd_PenRadius` (`0009a48a`), 3, pixels each way around that position: the pen the intro draws with. The line through the refs' points in order stops at the revealed count, or at the waypoint count once all are revealed.
+With a nav path and its revealed count `+0x348` not 0, under the pen {0, `0x38`}, `ShellMap_PaintPath` draws one of two things. While the count is not the path's waypoint count, it draws only the leg being flown: a line from the point of the last revealed ref to the camera's position (`+0xe`, `+0x12`, 0) and a filled circle (`Raster_DrawEllipse` under the brush {0, `0x38`}) on the box `ShellMapBnd_PenRadius` (`0009a48a`), 3, pixels each way around that position, the pen the intro draws with. Once the count is the waypoint count, it draws lines through the refs' points in order and no circle.
 
 #### The lines
 

@@ -33,8 +33,7 @@ public enum Es1RectScene {
 /// camera's place, as <c>Raster_InstallViewProjection</c> (<c>ES1DBSIM 0005bf68</c>) installs a <c>TSCamera</c>'s,
 /// its near plane and focal shift, where its axis lands in the rect, where the rect lies on the page, and what is
 /// drawn. Retail draws such a view with its software rasterizer into the rect's pixels; this engine draws it on the GPU
-/// at the window's resolution, as it draws view 0's world (docs/herculan/plan-es1-first-mission.md#decisions, decision
-/// 17, this engine's departure).
+/// at the window's resolution, as it draws view 0's world (this engine's departure).
 /// </summary>
 /// <param name="Position">The camera's position, <c>+0</c>.</param>
 /// <param name="Angles">Its angles <c>+0xc</c>: pitch, roll and heading.</param>

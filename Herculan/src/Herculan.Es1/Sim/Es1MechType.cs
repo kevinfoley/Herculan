@@ -68,7 +68,8 @@ public sealed class Es1MechType {
 	/// <summary>The record's slot, <c>+0</c>.</summary>
 	public short Slot { get; }
 
-	/// <summary><c>g_MechTypeNames</c>' entry, which names the chassis' <c>dat\</c>, <c>dts\</c>, <c>gl\</c>, <c>dmg\</c> and <c>col\</c> files.</summary>
+	/// <summary><c>g_MechTypeNames</c>' entry, which the chassis' <c>dat\</c>, <c>dts\</c>, <c>gl\</c>, <c>dmg\</c> and
+	/// <c>col\</c> files are named after.</summary>
 	public string Name { get; }
 
 	/// <summary>The 192 bytes of <c>dat\&lt;name&gt;</c> at <c>+2</c>.</summary>

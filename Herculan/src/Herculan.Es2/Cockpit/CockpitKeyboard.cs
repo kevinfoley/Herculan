@@ -22,6 +22,11 @@ namespace Herculan.Es2.Cockpit;
 /// read as held state instead — [F1]-[F8], and [S]/[I]/[W] in the heads-down view — are the ones whose command,
 /// repeated, changes nothing.</para>
 /// </summary>
+/// <param name="displays">The cockpit displays the keys work.</param>
+/// <param name="view">The cockpit view, whose glances and heads-down pan the keys command.</param>
+/// <param name="commands">The commands shared with clicks on the cockpit's widgets.</param>
+/// <param name="scene">The mission being flown.</param>
+/// <param name="audio">The sounds the keys make.</param>
 /// <param name="keyMap">Where each key is read from.</param>
 public sealed class CockpitKeyboard(CockpitDisplays displays, CockpitView view, CockpitCommands commands,
 		MissionScene scene, GameAudio audio, KeyMap keyMap) {

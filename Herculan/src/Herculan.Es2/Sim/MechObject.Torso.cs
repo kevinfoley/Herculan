@@ -44,6 +44,7 @@ public sealed partial class MechObject {
 	/// is a trapezoid rule while ramping and a plain step while not, and clamps to ±the type's
 	/// limit.</para>
 	/// </summary>
+	/// <param name="world">The running simulation.</param>
 	/// <param name="axis">The twist stick axis.</param>
 	/// <param name="snapTarget">The angle the torso stops dead on the tick it crosses; only consulted when <c>snapEnable</c> is set.</param>
 	/// <param name="snapEnable">Whether the snap is on, which normal piloting does not: the input path passes it disabled. It is how
@@ -108,6 +109,7 @@ public sealed partial class MechObject {
 	/// takes the torso back. It drives both axes from the angles themselves, so the torso runs home
 	/// fast and eases off as it arrives, and enables the snap so it stops exactly on centre.
 	/// </summary>
+	/// <param name="world">The running simulation.</param>
 	/// <param name="convergeRange">Passed straight through to the pitch tick's convergence pass, so the guns keep toeing in on the selected
 	/// target while the turret comes home. The player's input path is the only caller that has a range to give; every AI caller
 	/// passes zero.</param>
@@ -135,6 +137,7 @@ public sealed partial class MechObject {
 	/// point, so the axis stops exactly there rather than swinging through it.</item>
 	/// </list>
 	/// </summary>
+	/// <param name="world">The running simulation.</param>
 	/// <param name="point">The world point to aim at.</param>
 	/// <returns>The residual aim error: yaw and pitch, in binary angle.</returns>
 	public (short Yaw, short Pitch) TrackWorldPoint(SimWorld world, Vec3i point) {

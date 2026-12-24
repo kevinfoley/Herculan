@@ -12,6 +12,8 @@ public readonly record struct MissionMemberClaim(int Group, int MemberIndex);
 /// <summary>
 /// Where a group member stands and which way it faces, and the formation slot it spread by.
 /// </summary>
+/// <param name="Position">Where the member stands.</param>
+/// <param name="Heading">Which way it faces.</param>
 /// <param name="FormationOffset"><inheritdoc cref="MissionPlacement.FormationOffset"/></param>
 /// <param name="FlyerFormationOffset"><inheritdoc cref="MissionPlacement.FlyerFormationOffset"/></param>
 /// <param name="GroundPoint"><inheritdoc cref="MissionPlacement.GroundPoint"/></param>

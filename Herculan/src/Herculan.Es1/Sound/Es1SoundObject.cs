@@ -88,6 +88,7 @@ public abstract class Es1SoundObject {
 	public byte Priority { get; internal set; } = 0xff;
 
 	/// <summary>Slot <c>+0x04</c>, (volume): a placed sound's volume. The base's stub does nothing.</summary>
+	/// <param name="volume">The volume.</param>
 	public virtual void SetPlacedVolume(sbyte volume) {
 	}
 
@@ -123,6 +124,7 @@ public abstract class Es1SoundObject {
 	}
 
 	/// <summary>Slot <c>+0x2c</c>, (volume). The base's stub does nothing.</summary>
+	/// <param name="volume">The volume.</param>
 	public virtual void SetVolume(sbyte volume) {
 	}
 

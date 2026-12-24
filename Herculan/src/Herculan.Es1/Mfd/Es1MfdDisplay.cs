@@ -10,9 +10,9 @@ namespace Herculan.Es1.Mfd;
 
 /// <summary>
 /// The MFD, the cockpit's instrument <c>+0x1e9</c> (docs/es1/simulation/mfd-display.md): a screen of six pictures
-/// switched by six F-key buttons, a title that names the one up and steps to the next when clicked, the four captioned
-/// buttons and the two row arrows the pictures use, the click surface over the screen, and the switch to the missile
-/// camera while a launcher of electro-optical missiles is armed. Its slots are <c>MfdDisplayVtable</c>
+/// switched by six F-key buttons, a title that shows which one is up and steps to the next when clicked, the four
+/// captioned buttons and the two row arrows the pictures use, the click surface over the screen, and the switch to the
+/// missile camera while a launcher of electro-optical missiles is armed. Its slots are <c>MfdDisplayVtable</c>
 /// (<c>00093fb6</c>)'s: the child click <see cref="OnChildClick"/>, the paint <see cref="Repaint"/>, the per-frame
 /// <see cref="Update"/> and the key slot <see cref="KeyDispatch"/>.
 /// </summary>

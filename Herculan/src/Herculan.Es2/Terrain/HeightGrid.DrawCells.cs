@@ -76,6 +76,9 @@ public sealed partial class HeightGrid {
 	/// <c>Terrain_FaceVisibilityTest</c> (<c>0046bd98</c>) — whether a terrain face is turned toward
 	/// the viewer: <c>normal · (viewer − point) &gt; 0</c>, the dot product in 32 bits.
 	/// </summary>
+	/// <param name="normal">The face's normal.</param>
+	/// <param name="point">A point on the face.</param>
+	/// <param name="viewer">The viewer's position.</param>
 	private static bool FaceTurnsToViewer((short X, short Y, short Z) normal, Vec3i point, Vec3i viewer) =>
 		unchecked(normal.X * (viewer.X - point.X) + normal.Y * (viewer.Y - point.Y)
 			+ normal.Z * (viewer.Z - point.Z)) > 0;

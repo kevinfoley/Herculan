@@ -17,14 +17,8 @@ public sealed class Es1GridShape(GridShapeCollision grid) {
 		grid.IsSolid ? HeightAround(x + OriginOffsetX, y + OriginOffsetY, radius) : 0;
 
 	/// <summary>
-	/// <c>GridShape_Raycast</c> (<c>0001fccc</c>): ES2's march
-	/// (docs/retail/simulation/hit-detection.md#the-collision-volume--the-dgs-records-height-field) but for the three
-	/// things docs/es1/simulation/world.md#the-collision-volume--gridshape names. A grid with no columns, a segment
-	/// whose ends are both at or above the ceiling, and one whose ends both have a negative Z miss. Both ends are
-	/// shifted by the origin; the direction is rescaled to a step of <c>(1 &lt;&lt; shift) + clearance</c>
-	/// (<see cref="RescaleToLength"/>); and for <c>Math_FastMagnitude3D</c>(start − end) / step steps from the start,
-	/// the first point under which <see cref="HeightAround"/> with the clearance is greater than its Z is the hit,
-	/// given less the origin's shift in the hit point, out's <c>+4</c>.
+	/// <c>GridShape_Raycast</c> (<c>0001fccc</c>): ES2's march with ES1's differences
+	/// (docs/es1/simulation/world.md#the-collision-volume--gridshape).
 	/// </summary>
 	/// <param name="clearance">The clearance above the terrain.</param>
 	/// <param name="start">The segment's start.</param>
@@ -63,10 +57,8 @@ public sealed class Es1GridShape(GridShapeCollision grid) {
 	}
 
 	/// <summary>
-	/// <c>Math_NormalizeVec3ToLength</c> (<c>00063b5c</c>) (docs/es1/simulation/fixed-point-math.md#rescaling-a-vector): a vector of <c>Math_FastMagnitude3D</c> 0 becomes 0;
-	/// otherwise the scale <c>(length &lt;&lt; 16) / magnitude</c>, truncated by <c>IDIV</c> and cut to 16 bits, takes each
-	/// component through the rounding <c>Math_Q16Multiply2</c> (<c>0007358c</c>), and each product is cut to 16 bits and
-	/// sign-extended.
+	/// <c>Math_NormalizeVec3ToLength</c> (<c>00063b5c</c>)
+	/// (docs/es1/simulation/fixed-point-math.md#rescaling-a-vector).
 	/// </summary>
 	/// <param name="length">The length the vector is rescaled to.</param>
 	/// <param name="x">The vector's X.</param>

@@ -7,28 +7,25 @@ using Herculan.Es1.Sim;
 namespace Herculan.Es1.Input;
 
 /// <summary>
-/// An input tape recorded: <c>Sim_ParseCommandLine</c>'s <c>-r</c> (<c>ES1DBSIM 00058e74</c>, its case at
-/// <c>000590cb</c>), which opens <c>&lt;TapeStem&gt;.tap</c> (<c>TapeStem</c>, <c>000b5b7a</c>) in mode <c>wb</c>,
-/// packs the bundle with <c>Tape_PackFile</c> (<c>000574a0</c>), closes it and sets <c>TapeRecording</c>
-/// (<c>000b5b78</c>) (docs/es1/simulation/main-loop.md#the-command-line, docs/es1/formats/tap-input-tape.md#the-bundle);
-/// and the input read's step 8, which appends each frame (docs/es1/simulation/input.md#recording-and-playback,
-/// docs/es1/formats/tap-input-tape.md#the-frames). The input read writes the frames (<see cref="Es1PlayerInputReader"/>);
-/// <c>TapeRecording</c> is never cleared once set, so a recording runs to the simulator's end. The bundle and the frames
-/// are written through HercWorks.Core (<see cref="Es1InputTapeTransformer"/>), on an expansion install in the expansion's
-/// layout (docs/es1/formats/tap-input-tape.md#the-expansions-frames).
+/// The recording of an input tape: <c>-r</c>'s bundle (<c>Sim_ParseCommandLine</c>, <c>ES1DBSIM 00058e74</c>, its case at
+/// <c>000590cb</c>; docs/es1/formats/tap-input-tape.md#the-bundle) and the frame the input read's step 8 appends on every
+/// call, a panel's loop included (docs/es1/simulation/input.md#recording-and-playback). <c>TapeRecording</c>
+/// (<c>000b5b78</c>) is never cleared, so a recording runs until the simulator ends. HercWorks.Core writes the bytes
+/// (<see cref="Es1InputTapeTransformer"/>), on an expansion install in the expansion's layout
+/// (docs/es1/formats/tap-input-tape.md#the-expansions-frames).
 /// </summary>
 public sealed class Es1TapeRecording {
 	/// <summary>
-	/// The bundle's seven sources, in bundle order, under the install, as <c>-r</c> names them: six from <c>data\</c>,
-	/// <c>prefs.cfg</c> among them, and <c>keyjoy.cfg</c> with no folder, from the simulator's own folder. Playback
-	/// unpacks the two configuration files into <c>tapes\</c> instead (<see cref="Es1TapePlayback.BundlePaths"/>).
+	/// The bundle's seven sources under the install, in bundle order: six in <c>data\</c>, <c>prefs.cfg</c> among them,
+	/// and <c>keyjoy.cfg</c> in the install folder itself. Playback unpacks the two configuration files into
+	/// <c>tapes\</c> rather than back to these paths (<see cref="Es1TapePlayback.BundlePaths"/>).
 	/// </summary>
 	public static readonly IReadOnlyList<string[]> PackPaths = [
 		["data", "script.dat"], ["data", "player.mec"], ["data", "mission.var"], ["data", "prefs.cfg"],
 		["data", "restore.dat"], ["data", "object.str"], ["keyjoy.cfg"],
 	];
 
-	/// <summary>The assert the input read raises when the tape does not open for appending: <c>appinput.cpp</c> line <c>0x2bd</c>, severity 5.</summary>
+	/// <summary>The <c>appinput.cpp</c> line of the severity-5 assert for a tape that does not open for appending.</summary>
 	public const int AppendAssertLine = 0x2bd;
 
 	/// <summary>The expansion's line for <see cref="AppendAssertLine"/>.</summary>
@@ -43,29 +40,32 @@ public sealed class Es1TapeRecording {
 		_transformer = new Es1InputTapeTransformer(build.IsExpansion);
 	}
 
-	/// <summary>The tape's file, <c>Path_WithExtension</c>(<c>tap</c>, <c>TapeStem</c>).</summary>
+	/// <summary>The tape's file, with the extension <see cref="Start"/> gives it.</summary>
 	public string FilePath { get; }
 
 	/// <summary>How many frames <see cref="Append"/> has written.</summary>
 	public int FrameCount { get; private set; }
 
 	/// <summary>
-	/// <c>SimTickDelta</c> (<c>000bdbd0</c>) as it stands when the input read runs, which each frame records; the runner
-	/// wires it to the tick's clock. 0 with none.
+	/// <c>SimTickDelta</c> (<c>000bdbd0</c>) as it stands when the input read runs, which each frame records. Supplied by
+	/// the runner; while null, frames record 0.
 	/// </summary>
 	public Func<short>? TickDelta { get; set; }
 
 	/// <summary>
-	/// <c>-r</c> on the host's flag: the tape the stem names, with its extension made
-	/// <see cref="Es1TapePlayback.Extension"/>, created and the bundle packed into it from <see cref="PackPaths"/> in
-	/// the install folder, matched ignoring case, each file as <c>Tape_PackFile</c> packs it
-	/// (<see cref="Pack"/>). Answers none, with an error message, when the tape does not open for writing: an
-	/// engine guard, since retail packs into a stream it never checks opened.
+	/// <c>-r</c>: creates the tape and packs the files of <see cref="PackPaths"/> into it, found in the install folder
+	/// ignoring case. The tape's name is <paramref name="stem"/> with the extension
+	/// <see cref="Es1TapePlayback.Extension"/>, which replaces whatever follows the last <c>.</c> of the file name, where
+	/// retail's <c>Path_WithExtension</c> cuts at the first <c>.</c>.
 	/// </summary>
 	/// <param name="installRoot">The install folder.</param>
 	/// <param name="build">The build the install runs, which says how the tape's frames are laid out.</param>
 	/// <param name="stem">The tape's name.</param>
 	/// <param name="error">The reason the tape did not open, or null.</param>
+	/// <returns>
+	/// The recording, or null when the tape does not open for writing: an engine guard, since retail packs into a stream
+	/// it never checks opened.
+	/// </returns>
 	public static Es1TapeRecording? Start(string installRoot, Es1Build build, string stem, out string? error) {
 		error = null;
 		string path = Path.ChangeExtension(stem, Es1TapePlayback.Extension);
@@ -80,10 +80,12 @@ public sealed class Es1TapeRecording {
 		return new Es1TapeRecording(path, build);
 	}
 
-	/// <summary>
-	/// <c>Tape_PackFile</c>'s file: its bytes, or none, packed as size 0, when it does not open (<c>fopen</c> mode
-	/// <c>rb</c> failing). One that opens and then fails to read is also packed as size 0, an engine guard.
-	/// </summary>
+	/// <summary>Reads one bundle source as <c>Tape_PackFile</c> (<c>000574a0</c>) packs it.</summary>
+	/// <param name="path">The source's path.</param>
+	/// <returns>
+	/// The file's bytes, or none, which packs as size 0, when it does not open. A file that opens and then fails to read
+	/// also gives none, an engine guard.
+	/// </returns>
 	public static byte[] Pack(string path) {
 		try {
 			return File.Exists(path) ? File.ReadAllBytes(path) : [];
@@ -93,17 +95,17 @@ public sealed class Es1TapeRecording {
 	}
 
 	/// <summary>
-	/// The input read's step 8: the block's command word and four axes, <see cref="TickDelta"/>, the
-	/// button word (<see cref="ButtonWord"/>), the count of the mouse events, what
-	/// <c>CockpitMouse_ProcessQueue</c> returned, and the events, appended to the tape, which is opened in mode
-	/// <c>ab</c> and closed again; in the expansion's layout also the second button word (<see cref="ExtraButtonWord"/>) and
-	/// the keys. A tape that does not open is retail's severity-5 assert (<see cref="AppendAssertLine"/>), which ends the program (docs/es1/simulation/asserts.md): thrown as <see cref="Es1FatalAssertException"/>, nothing
-	/// after it running.
+	/// The input read's step 8: appends one frame to the tape, opening and closing it
+	/// (docs/es1/formats/tap-input-tape.md#the-frames). A tape that does not open raises retail's severity-5 assert
+	/// (<see cref="AppendAssertLine"/>) as an <see cref="Es1FatalAssertException"/>. This engine takes no <c>-B</c>, under
+	/// which retail's assert returns and the game runs on (docs/es1/simulation/asserts.md#severities).
 	/// </summary>
 	/// <param name="block">The frame's input block.</param>
-	/// <param name="sourceButtons">The four source buttons the read took: the live block's <c>+0x1d</c>–<c>+0x20</c>, or the playing tape's bits 8–11.</param>
+	/// <param name="sourceButtons">
+	/// The four source buttons the read took: the live block's first four stick buttons, or the playing tape's bits 8–11.
+	/// </param>
 	/// <param name="mouseEvents">The frame's mouse events.</param>
-	/// <param name="keys">The frame's buffered keys, masked; none on a base install, whose layout has no place for them.</param>
+	/// <param name="keys">The frame's buffered keys, masked; empty on a base install, whose frame has none.</param>
 	public void Append(Es1PlayerInputBlock block, IReadOnlyList<byte> sourceButtons, IReadOnlyList<Es1MouseEvent> mouseEvents,
 			ReadOnlySpan<ushort> keys) {
 		var frame = new Es1InputTape.Frame {
@@ -131,12 +133,12 @@ public sealed class Es1TapeRecording {
 		FrameCount++;
 	}
 
-	/// <summary>
-	/// The frame's button word as step 8 builds it: bit <i>i</i> for each of the block's buttons 0–7 that is not 0, and
-	/// bits 8–11 for each of the four source buttons that is not 0; bits 12–15 clear.
-	/// </summary>
+	/// <summary>The frame's button word as step 8 builds it.</summary>
 	/// <param name="buttons">The block's buttons.</param>
 	/// <param name="sourceButtons">The four source buttons.</param>
+	/// <returns>
+	/// A bit set for each button that is not 0: bits 0–7 for the block's buttons 0–7 and bits 8–11 for the source buttons.
+	/// </returns>
 	public static Es1InputTape.Button ButtonWord(IReadOnlyList<byte> buttons, IReadOnlyList<byte> sourceButtons) {
 		int word = 0;
 		for (int i = 0; i < 8; i++) {
@@ -154,11 +156,9 @@ public sealed class Es1TapeRecording {
 		return (Es1InputTape.Button)word;
 	}
 
-	/// <summary>
-	/// The expansion frame's second button word: bits 4–7 for each of the block's extra buttons 0–3 that is not 0, and
-	/// bits 0 and 1 for 4 and 5.
-	/// </summary>
+	/// <summary>The expansion frame's second button word.</summary>
 	/// <param name="extraButtons">The block's extra buttons.</param>
+	/// <returns>The bit <see cref="ExtraButtonBit"/> gives, set for each button that is not 0.</returns>
 	public static Es1InputTape.ExtraButton ExtraButtonWord(IReadOnlyList<byte> extraButtons) {
 		int word = 0;
 		for (int i = 0; i < extraButtons.Count; i++) {
@@ -172,5 +172,6 @@ public sealed class Es1TapeRecording {
 
 	/// <summary>The bit of the second button word that records an extra button of the block.</summary>
 	/// <param name="button">The button's index in <see cref="Es1PlayerInputBlock.ExtraButtons"/>.</param>
+	/// <returns>Bits 4–7 for buttons 0–3, and bits 0 and 1 for buttons 4 and 5.</returns>
 	public static int ExtraButtonBit(int button) => button < 4 ? 4 + button : button - 4;
 }

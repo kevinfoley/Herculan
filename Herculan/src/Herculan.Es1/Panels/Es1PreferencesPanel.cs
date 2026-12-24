@@ -7,15 +7,13 @@ using Herculan.Es1.View;
 namespace Herculan.Es1.Panels;
 
 /// <summary>
-/// The preferences panel <c>F12</c> and <c>Alt+P</c> raise, <c>PreferencesPanel_Ctor</c> (<c>ES1DBSIM 00047578</c>) and
-/// <c>PrefsAlertVtable</c> (<c>000951ae</c>) (docs/es1/simulation/preferences.md#the-preferences-panel--preferencespanel_ctor-00047578):
-/// a strip 320 × 89 along the bottom of the screen on the plate <c>dba\prf_alrt</c>, the title and captions of
-/// <c>str\PRF_ALRT.STR</c>, MUSIC, SOUNDS, RADIO and HORIZON with their values in words, SKY, GROUND and SHAPES with LED
-/// bars, and CONTROLS and DONE. Its loop changes options 0 to 6 of <see cref="Es1Preferences"/> (the input read's) and
-/// draws a frame of the outside view through its draw hook each pass (<see cref="Es1PreferencesRaise"/>).
+/// The preferences panel <c>F12</c> and <c>Alt+P</c> raise, <c>PreferencesPanel_Ctor</c> (<c>ES1DBSIM 00047578</c>)
+/// (docs/es1/simulation/preferences.md#the-preferences-panel--preferencespanel_ctor-00047578). Its loop changes
+/// options 0 to 6 of <see cref="Es1Preferences"/> (the input read's) and draws a frame of the outside view through its
+/// draw hook each pass (<see cref="Es1PreferencesRaise"/>).
 /// </summary>
 public sealed class Es1PreferencesPanel : Es1AlertPanel {
-	/// <summary>The panel's rect, <c>AlertPanel_SetRect</c>(89, 319, 111, 0): (0, 111)–(319, 200).</summary>
+	/// <summary>The panel's rect, a strip along the bottom of the screen.</summary>
 	public const int Left = 0, Top = 111, Width = 319, Height = 89;
 
 	/// <summary>The rows, options 0 to 6.</summary>
@@ -34,8 +32,8 @@ public sealed class Es1PreferencesPanel : Es1AlertPanel {
 	public const byte BarStep = 0x20;
 
 	/// <summary>
-	/// The nine buttons in widget order, each its button index (its caption's, of <c>+0x34c</c>) and its rect, from the
-	/// tables <c>0009510c</c> to <c>00095148</c>: MUSIC, SOUNDS, RADIO, HORIZON, SKY, GROUND, SHAPES, CONTROLS, DONE.
+	/// The nine buttons in widget order, each its button index (its caption's) and its rect, from the tables
+	/// <c>0009510c</c> to <c>00095148</c>.
 	/// </summary>
 	private static readonly (int Button, Es1Rect Rect)[] Buttons = [
 		(0, new Es1Rect(21, 32, 81, 42)),
@@ -82,14 +80,10 @@ public sealed class Es1PreferencesPanel : Es1AlertPanel {
 	private readonly byte[] _repaint = new byte[RowCount];
 
 	/// <summary>
-	/// <c>PreferencesPanel_Ctor</c>(0, 0), as <c>PreferencesPanel_Raise</c> builds it, so the panel keeps no screen: the
-	/// rect; the plate; the string table's four groups; the nine buttons, each with its caption label in <c>cpylw</c>
-	/// centered with the margin (0, −1), registered with the panel's root and added to the list, CONTROLS and DONE after
-	/// the other seven; the title label in <c>title</c> on a bar 20 wider than the title, centered with the margin
-	/// (0, −11), or the expansion's (0, −10); the four readouts in <c>green6x8</c>, left-aligned with the margin (2, −1) on a fill of <c>0x3f</c>; the
-	/// three LED bars of range 255, unlit <c>0x3f</c> and shades 50 and 49; DONE the cancel widget; no draw hook and the
-	/// repaint counters clear.
+	/// <c>PreferencesPanel_Ctor</c> as <c>PreferencesPanel_Raise</c> calls it, so the panel keeps no screen: the plate,
+	/// the strings, the nine buttons, the title, the four readouts and the three bars, with DONE the cancel widget.
 	/// </summary>
+	/// <param name="globals">The alert globals.</param>
 	public Es1PreferencesPanel(Es1AlertGlobals globals)
 		: base(globals, SetRect(Height, Width, Top, Left), keepsScreen: false) {
 		var content = globals.Content;
@@ -130,8 +124,9 @@ public sealed class Es1PreferencesPanel : Es1AlertPanel {
 	}
 
 	/// <summary>
-	/// Whether the sound manager (<c>000959ac</c>) exists, which <c>resource.cfg</c> decides (plan decision 25); without
-	/// it <see cref="Run"/> greys MUSIC, SOUNDS and RADIO. With no sound file in the globals, a test's, it counts as present.
+	/// Whether the sound manager (<c>000959ac</c>) exists, which <c>resource.cfg</c> decides; without it
+	/// <see cref="Run"/> greys MUSIC, SOUNDS and RADIO. With no sound file in the globals, a test's, it counts as
+	/// present.
 	/// </summary>
 	public bool SoundManagerPresent => Globals.Sound is not { } sound || sound.Manager != null;
 
@@ -163,16 +158,13 @@ public sealed class Es1PreferencesPanel : Es1AlertPanel {
 	private Es1Preferences Options => Globals.Input.Preferences;
 
 	/// <summary>
-	/// Slot <c>+0xc</c>, <c>PreferencesPanel_Run</c> (<c>00047a88</c>)
-	/// (docs/es1/simulation/preferences.md#the-loop--preferencespanel_run-00047a88): with no sound manager, MUSIC, SOUNDS
-	/// and RADIO greyed; the action cleared; <see cref="Es1AlertPanel.Enter"/> and the focus on MUSIC; the panel copied
-	/// from the page on the screen to the other page, the cursor hidden around it, and the page on the screen drawn on
-	/// again. Then until the close byte is set, a pass: the input read, its block to <see cref="HandleEvent"/>, the
-	/// action's case, and <see cref="CallDrawHook"/>, which yields its wait for the monitor; then
-	/// <see cref="Es1AlertPanel.Leave"/>, and bit 0 of the close byte the answer. A pass that waits for no retrace, with
-	/// no draw hook, ends with the next host frame instead, the tick standing there (plan decision 11). The step after
-	/// the leave with a screen buffer does not run: this panel keeps none.
+	/// <c>PreferencesPanel_Run</c> (<c>00047a88</c>)
+	/// (docs/es1/simulation/preferences.md#the-loop--preferencespanel_run-00047a88). A pass that waits for no retrace,
+	/// with no draw hook, ends with the next host frame instead, the tick standing there. The step after the leave with a
+	/// screen buffer does not run: this panel keeps none.
 	/// </summary>
+	/// <param name="answer">Receives bit 0 of the close byte.</param>
+	/// <returns>The waits.</returns>
 	public override IEnumerable<Es1Wait> Run(StrongBox<int> answer) {
 		if (!SoundManagerPresent) {
 			for (int widget = Music; widget <= Radio; widget++) {
@@ -218,14 +210,14 @@ public sealed class Es1PreferencesPanel : Es1AlertPanel {
 		answer.Value = Close & 1;
 	}
 
-	/// <summary><c>PreferencesPanel_GetButtonCaption</c> (<c>00048168</c>)(panel, index): the caption <c>+0x34c</c>[index].</summary>
+	/// <summary><c>PreferencesPanel_GetButtonCaption</c> (<c>00048168</c>).</summary>
 	/// <param name="index">The button's index.</param>
+	/// <returns>The caption.</returns>
 	public override string? GetButtonCaption(int index) => Strings?.Text(CaptionGroup, index);
 
 	/// <summary>
-	/// Slot <c>+0x10</c>, <c>PreferencesPanel_OnClick</c> (<c>000480f4</c>)(panel, flags,
-	/// child): bit 1 of the flags, the right button, kept; the child's index in the widget list made
-	/// the action, when it is in the list.
+	/// <c>PreferencesPanel_OnClick</c> (<c>000480f4</c>): keeps whether it was the right button, and makes the child's
+	/// index the action.
 	/// </summary>
 	/// <param name="flags">The click's button bits.</param>
 	/// <param name="child">The widget clicked.</param>
@@ -238,12 +230,12 @@ public sealed class Es1PreferencesPanel : Es1AlertPanel {
 	}
 
 	/// <summary>
-	/// Slot <c>+0x14</c>, <c>PreferencesPanel_HandleEvent</c> (<c>00048078</c>)(panel, block): the
-	/// family's keys first (<see cref="Es1AlertPanel.HandleEvent"/>), answering 1 when they act; otherwise [=] and keypad
-	/// [+] press the focused widget with the flags 1, and [-] and keypad [-] with the flags 2, only while the focus is
-	/// SKY, GROUND or SHAPES; any of the four answers 1, any other code 0.
+	/// <c>PreferencesPanel_HandleEvent</c> (<c>00048078</c>): the family's keys first
+	/// (<see cref="Es1AlertPanel.HandleEvent"/>), then [=], [-] and keypad [+] and [-], which press the focused bar's
+	/// button.
 	/// </summary>
 	/// <param name="block">The input block.</param>
+	/// <returns>1 for a button or a command it takes, and 0 otherwise.</returns>
 	public override int HandleEvent(Es1PlayerInputBlock block) {
 		if (base.HandleEvent(block) != 0) {
 			return 1;
@@ -268,10 +260,7 @@ public sealed class Es1PreferencesPanel : Es1AlertPanel {
 		return 1;
 	}
 
-	/// <summary>
-	/// Slot <c>+4</c>, <c>PreferencesPanel_Paint</c> (<c>00047e90</c>): the plate blitted with flags 0 at the panel's
-	/// corner; the title through slot <c>+8</c>; each widget's paint; then rows 0 to 6 refreshed.
-	/// </summary>
+	/// <summary><c>PreferencesPanel_Paint</c> (<c>00047e90</c>): the plate, the title, the widgets and the rows.</summary>
 	protected override void Paint() {
 		Canvas.Blit(Plate, Region.X0, Region.Y0);
 		SetTitleText(Title);
@@ -285,10 +274,8 @@ public sealed class Es1PreferencesPanel : Es1AlertPanel {
 	}
 
 	/// <summary>
-	/// <c>PreferencesPanel_RefreshRow</c> (<c>00047f84</c>)(panel, row): rows 0, 1 and 3 put
-	/// <c>OFF</c> or <c>ON</c> by their option on their readout, row 2 the message word by option 2 on readout 2, and rows
-	/// 4, 5 and 6 hand option 4, 5 or 6 to their bar's slot <c>+8</c>. An option past its words, where retail reads past
-	/// the table, draws no text, an engine guard.
+	/// <c>PreferencesPanel_RefreshRow</c> (<c>00047f84</c>): the row's readout or bar from its option. An option past its
+	/// words, where retail reads past the table, draws no text, an engine guard.
 	/// </summary>
 	/// <param name="row">The row.</param>
 	public void RefreshRow(int row) {
@@ -307,13 +294,10 @@ public sealed class Es1PreferencesPanel : Es1AlertPanel {
 	}
 
 	/// <summary>
-	/// The action's case of <c>PreferencesPanel_Run</c>'s pass: MUSIC, SOUNDS and HORIZON toggle their option; RADIO
-	/// steps option 2 over its three values while <c>VoiceArchivePresent</c> is set; SKY, GROUND and SHAPES raise their
-	/// option by <see cref="BarStep"/>, or lower it after a right-button click; each of these, RADIO only when it steps,
-	/// sets its row's repaint counter to 2. Every write applies the option's handler. DONE as <see cref="Save"/> gives
-	/// it, then setting the close byte 3. CONTROLS, whose controls panel's loop waits, is <see cref="RunControls"/>, which
-	/// <see cref="Run"/> runs in its place.
+	/// The action's case of <c>PreferencesPanel_Run</c>'s pass, but for CONTROLS, whose controls panel's loop waits
+	/// (<see cref="RunControls"/>).
 	/// </summary>
+	/// <param name="action">The widget's index.</param>
 	private void TakeAction(int action) {
 		var options = Options;
 		switch (action) {
@@ -345,11 +329,10 @@ public sealed class Es1PreferencesPanel : Es1AlertPanel {
 	}
 
 	/// <summary>
-	/// Action 7, CONTROLS: CONTROLS painted (slot <c>+4</c> of widget 7); the controls panel built with no rect, keeping
-	/// the screen under itself (<c>ControlsPanel_Ctor</c>(a stack object, 0, 1)), and its loop run, each of its waits
-	/// yielded; this panel painted again through its slot <c>+4</c>; the focus on the cancel widget, DONE; and the
-	/// controls panel destroyed (<c>ControlsPanel_Dtor</c>(that, 2)).
+	/// CONTROLS: runs the controls panel over this one, keeping the screen under it, then repaints this panel and focuses
+	/// DONE.
 	/// </summary>
+	/// <returns>The controls panel's waits.</returns>
 	private IEnumerable<Es1Wait> RunControls() {
 		Widgets[Controls].Paint();
 		var controls = new Es1ControlsPanel(Globals);
@@ -363,23 +346,19 @@ public sealed class Es1PreferencesPanel : Es1AlertPanel {
 	}
 
 	/// <summary>
-	/// <c>PreferencesPanel_Save</c> (<c>000483a0</c>): options 0 to 6, <see cref="SaveList"/>, written to
-	/// <c>data\prefs.cfg</c> with <c>Prefs_SaveSelectedOptions</c>. <b>This engine's fix</b> (plan decision 13): retail
-	/// writes them only when <c>Prefs_OptionChanged</c> finds one of the seven differing from its load-time copy, which
-	/// the controls panel's DONE makes current, so a change made before CONTROLS was opened and closed is lost
+	/// <c>PreferencesPanel_Save</c> (<c>000483a0</c>): writes <see cref="SaveList"/>'s options to <c>data\prefs.cfg</c>.
+	/// <b>This engine's fix</b>: retail writes them only when one differs from its load-time copy, which the controls
+	/// panel's DONE makes current, so it loses a change made before CONTROLS was opened
 	/// (docs/es1/simulation/preferences.md#saving); this one writes them whether or not one changed.
 	/// </summary>
 	private void Save() => Options.SaveSelectedOptions(SaveList);
 
 	/// <summary>
-	/// <c>PreferencesPanel_CallDrawHook</c> (<c>00048198</c>), nothing without a <see cref="DrawHook"/>: the page not on
-	/// the screen, <c>+0x8c</c>, made the draw page and the hook called on it, its waits yielded, under the render context
-	/// <see cref="Es1AlertPanel.Enter"/> found; the page on the screen made the source page; <see cref="Tick"/> on the
-	/// draw page; <c>+0x8c</c> shown, which waits for the next vertical retrace while <c>Display_FlipWithoutPan</c> is
-	/// clear, yielded as a retrace wait; <c>+0x88</c> drawn on, the two swapped, and the new <c>+0x88</c>, the page now
-	/// on the screen, made the source and draw page. The save of the region with a screen buffer does not run: this
-	/// panel keeps none.
+	/// <c>PreferencesPanel_CallDrawHook</c> (<c>00048198</c>): draws the hook's frame and the counted repaints on the page
+	/// not on the screen and shows it; nothing without a <see cref="DrawHook"/>. The save of the region with a screen
+	/// buffer does not run: this panel keeps none.
 	/// </summary>
+	/// <returns>The waits of the hook and of the flip.</returns>
 	private IEnumerable<Es1Wait> CallDrawHook() {
 		if (DrawHook == null) {
 			yield break;
@@ -404,8 +383,7 @@ public sealed class Es1PreferencesPanel : Es1AlertPanel {
 	}
 
 	/// <summary>
-	/// <c>PreferencesPanel_Tick</c> (<c>00047f14</c>): each widget's per-frame call, then the first row whose repaint
-	/// counter is not 0 refreshed and 1 taken off its counter.
+	/// <c>PreferencesPanel_Tick</c> (<c>00047f14</c>): each widget's per-frame call, then one pending row refreshed.
 	/// </summary>
 	private void Tick() {
 		foreach (var widget in Widgets) {

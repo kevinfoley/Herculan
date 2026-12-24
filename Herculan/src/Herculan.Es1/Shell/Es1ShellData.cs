@@ -37,19 +37,16 @@ public sealed class Es1ShellData {
 
 	/// <summary>
 	/// The folder of the battle set's career and single-mission files: <c>car</c> in the base game, whose paths name it;
-	/// in the expansion <see cref="CareerFolders"/>[<see cref="SelectedBattleSet"/>], which the expansion's
-	/// <c>SingleMission_SaveRecord</c> (<c>ES1XGO 00015380</c>), <c>SingleMission_RestoreRecord</c> (<c>00015404</c>),
-	/// <c>Hangar_ReloadSelectedLoadout</c> (<c>00027b98</c>), ARMING's DONE (<c>0002d107</c>), <c>MsnGen_LoadMission</c>
-	/// (<c>00032fc1</c>, <c>000331e1</c>) and <c>SingleMission_Start</c> (<c>00033aa0</c>) put their files in with
-	/// <c>00020100</c> (docs/es1/formats/bst-battle-sets.md#the-expansion). Retail reads past the two-entry table for a word
-	/// outside 0 and 1; here such a word gets <c>car</c>, an engine guard.
+	/// in the expansion <see cref="CareerFolders"/>[<see cref="SelectedBattleSet"/>]
+	/// (docs/es1/formats/bst-battle-sets.md#the-expansion). Retail reads past the two-entry table for a word outside 0 and
+	/// 1; here such a word gets <c>car</c>, an engine guard.
 	/// </summary>
 	public string CareerFolder => CareerFolders[LogIndex ?? 0];
 
 	/// <summary>
-	/// The file-name table's entry <paramref name="entry"/> as the shell opens a battle set's file by it: the base game's
-	/// entry as it stands, which names <c>car\</c>; the expansion's, a bare name, put in <see cref="CareerFolder"/> with
-	/// <c>00020100</c>. None without the table or the entry.
+	/// The file-name table's entry <paramref name="entry"/> as the shell opens a battle set's file by it: the base
+	/// game's entry as it stands, which includes <c>car\</c>; the expansion's, a bare name, put in
+	/// <see cref="CareerFolder"/> with <c>00020100</c>. None without the table or the entry.
 	/// </summary>
 	/// <param name="entry">The entry, 9 <c>sm_play.gam</c> or 10 <c>sm_play.mec</c>.</param>
 	/// <returns>The path relative to the shell's folder, or null.</returns>
@@ -256,12 +253,10 @@ public sealed class Es1ShellData {
 	private readonly short[] _selectedEntries = new short[2];
 
 	/// <summary>
-	/// <c>Career_SelectedEntry</c> (<c>0007fcea</c>), the career menu's selected line, 0 in the image: the log's current
-	/// entry at the load, 0 when that is negative; the career menu's handler stores its list's selection in it after every
-	/// message, and <c>CareerLog_FindOrAdd</c> and DELETE's warning set it (docs/es1/shell/career.md#the-list). In the
-	/// expansion, the word <c>0009e5b4</c>[<see cref="SelectedBattleSet"/>], <see cref="CareerLog"/>'s line. Retail's
-	/// index has no bounds test, and its third word is <see cref="SelectedBattleSet"/> itself; here a word outside 0 and 1
-	/// reads 0 and writes nothing, an engine guard.
+	/// <c>Career_SelectedEntry</c> (<c>0007fcea</c>), the career menu's selected line (docs/es1/shell/career.md#the-list);
+	/// in the expansion the word <c>0009e5b4</c>[<see cref="SelectedBattleSet"/>], <see cref="CareerLog"/>'s line
+	/// (docs/es1/formats/career-log-and-player-mec.md#the-expansions-careers-logs). Retail's index has no bounds test; here
+	/// a word outside 0 and 1 reads 0 and writes nothing, an engine guard.
 	/// </summary>
 	public short SelectedEntry {
 		get => LogIndex is { } index ? _selectedEntries[index] : (short)0;
@@ -294,8 +289,8 @@ public sealed class Es1ShellData {
 	private static readonly short[] ExpansionCampaignWords = [0, 4, 4, 0];
 
 	/// <summary>
-	/// The campaign word table: the base game's <c>0007ea94</c>, which its code names directly; in the expansion the pointer
-	/// <c>ES1XGO 0009e01e</c>, which <see cref="SelectBattleSetTables"/> sets. The backdrop reads it live
+	/// The campaign word table: the base game's <c>0007ea94</c>, which its code addresses directly; in the expansion
+	/// the pointer <c>ES1XGO 0009e01e</c>, which <see cref="SelectBattleSetTables"/> sets. The backdrop reads it live
 	/// (<see cref="Es1ShellBackdrop.CampaignWord"/>), and <see cref="LoadBattleSet"/> copies it into the battle set's
 	/// campaigns (<see cref="CampaignWord"/>).
 	/// </summary>
@@ -309,12 +304,11 @@ public sealed class Es1ShellData {
 	private short[] _loadedCampaignWords = [];
 
 	/// <summary>
-	/// The expansion's <c>00020084</c>, run after every change of <see cref="SelectedBattleSet"/>: the current careers log
-	/// from <c>0002005c</c>, which <see cref="CareerLog"/> reads from the word itself, then <c>00014280</c>, which sets
-	/// <see cref="CampaignWords"/> to <see cref="BaseCampaignWords"/> for the word 0 and to
-	/// <see cref="ExpansionCampaignWords"/> for any other; and <c>Inventory_ResizeAll</c> (<c>00026a78</c>), which sets each
-	/// of the 41 <see cref="Stocks"/>' slots in use for the word (<see cref="Es1WeaponStock.SetBattleSet"/>). The base game
-	/// has none, and its table never changes.
+	/// The expansion's <c>Shell_SelectBattleSetTables</c> (<c>00020084</c>), run after every change of
+	/// <see cref="SelectedBattleSet"/>: <see cref="CampaignWords"/> and each of <see cref="Stocks"/>' slots in use set for
+	/// the word (docs/es1/formats/bst-battle-sets.md#the-expansion,
+	/// docs/es1/formats/car-hercs-and-stock.md#the-expansions-stock). <see cref="CareerLog"/> reads the word itself. The
+	/// base game has no such function, and its table never changes.
 	/// </summary>
 	public void SelectBattleSetTables() {
 		if (Build.IsExpansion) {
@@ -350,10 +344,10 @@ public sealed class Es1ShellData {
 	public short[,] NextCampaignTable => Build.IsExpansion && SelectedBattleSet != 0 ? Es1BattleSet.ExpansionNextCampaignTable : Es1BattleSet.NextCampaignTable;
 
 	/// <summary>
-	/// <c>CareerRecord_CampaignWord</c> (<c>00016138</c>, the expansion's <c>ES1XGO 000164c0</c>)(<paramref name="record"/>):
-	/// the <c>+0</c> word of the campaign the record's <c>+6</c> names in the loaded battle set
-	/// (<see cref="_loadedCampaignWords"/>), or −1 when the set has no campaigns or the campaign is negative or not below
-	/// their count.
+	/// <c>CareerRecord_CampaignWord</c> (<c>00016138</c>, the expansion's <c>ES1XGO
+	/// 000164c0</c>)(<paramref name="record"/>): the <c>+0</c> word of the campaign the record's <c>+6</c> selects in
+	/// the loaded battle set (<see cref="_loadedCampaignWords"/>), or −1 when the set has no campaigns or the campaign
+	/// is negative or not below their count.
 	/// </summary>
 	/// <param name="record">The career record.</param>
 	/// <returns>The campaign's word, or −1.</returns>
@@ -378,24 +372,16 @@ public sealed class Es1ShellData {
 	}
 
 	/// <summary><c>ShellMap_LoadResources</c> (<c>000093b3</c>) into <see cref="MapResources"/> (<see cref="Es1ShellMapResources.Load"/>).</summary>
+	/// <param name="content">The game's content.</param>
+	/// <param name="timer">The timer the map resources are loaded with.</param>
 	public void LoadMapResources(GameContent content, Es1SimClock timer) => MapResources = Es1ShellMapResources.Load(content, timer);
 
 	/// <summary>
-	/// <c>Shell_LoadData</c> (<c>00020630</c>), the start-up's step 11, on preferences, the options as the
-	/// devices left them: options 12–16 into <see cref="MissionParams"/>, 0 and 1 into <see cref="MusicOption"/> and
-	/// <see cref="SoundOption"/>, 2 into <see cref="RadioOption"/>, <see cref="DetailOption"/>; the 14 font slots; the generator seeded with <c>time()</c>
-	/// % 128 draws; <c>eng\watext.bin</c>; the value tables (<see cref="Es1RepairCosts.Load"/>); the careers log, with <see cref="SelectedEntry"/> from it; and
-	/// <c>BattleSet_Load</c> of the roster's battle set (<see cref="LoadBattleSet"/>), the roster's word <c>+5</c>, which is
-	/// 0 in the image and set by nothing before this load; then <c>Inventory_AllocAll</c>, the 41 weapon
-	/// <see cref="Stocks"/>.
-	/// <para>The expansion's <c>Shell_LoadData</c> (<c>ES1XGO 0001fd00</c>) also copies option 17 into
-	/// <see cref="SelectedBattleSet"/>; reads the text from the folder of <see cref="Language"/>
-	/// (<see cref="Es1ShellLanguage.TextFolder"/>); loads both careers logs, <see cref="CareersLogEntry"/> and
-	/// <see cref="BattleSetCareersLogEntry"/>, each log's selected line its current entry, 0 when that is negative; copies
-	/// line <see cref="NoTechnologyLine"/> into <see cref="NewTechnology"/> after the text (a text without the line leaves
-	/// the image's, an engine guard); makes
-	/// the stocks; runs <see cref="SelectBattleSetTables"/>; and loads the battle set <see cref="SelectedBattleSet"/> names,
-	/// then the shell's songs for it (<see cref="LoadBattleSetSongs"/>).</para>
+	/// <c>Shell_LoadData</c> (<c>00020630</c>, the expansion's <c>ES1XGO 0001fd00</c>), the start-up's step 11, on the
+	/// options as the devices left them (docs/es1/shell/startup.md#the-shared-data,
+	/// docs/es1/formats/bst-battle-sets.md#which-battle-set, docs/es1/formats/bst-battle-sets.md#the-expansion). The base
+	/// game's battle set is the roster's word <c>+5</c>, 0 in the image and set by nothing before this load. A text without
+	/// line <see cref="NoTechnologyLine"/> leaves <see cref="NewTechnology"/> as the image has it, an engine guard.
 	/// </summary>
 	/// <param name="content">The game's content.</param>
 	/// <param name="preferences">The options.</param>
@@ -459,12 +445,9 @@ public sealed class Es1ShellData {
 	}
 
 	/// <summary>
-	/// The expansion's <c>000416b8</c>: with a sound manager (<see cref="Es1ShellSound.Manager"/>), the songs of its names
-	/// 3 to 6 and 8 renamed for <see cref="SelectedBattleSet"/> with <c>SoundManager_SetSampleName</c>
-	/// (<see cref="Herculan.Es1.Sound.Es1SoundManager.SetSampleName"/>): battle set 0's <c>res32\shella.hmp</c>, <c>shellb</c>,
-	/// <c>shellc</c>, <c>shella</c> and <c>win2</c>, battle set 1's <c>res32\bshella.hmp</c>, <c>bshellb</c>,
-	/// <c>bshellc</c>, <c>bshella</c> and <c>victory2</c>, and nothing for any other word. Retail also tests
-	/// <c>-X</c> (<c>00077c40</c>), under which the shell makes no manager (<see cref="Es1ShellSound.Init"/>).
+	/// The expansion's <c>ShellMusic_LoadBattleSetSongs</c> (<c>000416b8</c>): the sound manager's songs renamed for
+	/// <see cref="SelectedBattleSet"/> (docs/es1/formats/bst-battle-sets.md#the-expansion). Retail also tests <c>-X</c>
+	/// (<c>00077c40</c>), under which the shell makes no manager (<see cref="Es1ShellSound.Init"/>).
 	/// </summary>
 	public void LoadBattleSetSongs() {
 		if (Sound?.Manager is not { } manager || SelectedBattleSet is not (0 or 1)) {
@@ -497,14 +480,11 @@ public sealed class Es1ShellData {
 	public Es1PilotNames? PilotNames { get; private set; }
 
 	/// <summary>
-	/// <c>BattleSet_Load</c> (<c>00013f01</c>)(<c>g_BattleSet</c>, index)
-	/// (docs/es1/formats/bst-battle-sets.md#battle-sets): <c>bst\batlsets.bin</c>'s entry index names the
-	/// file <c>BattleSet_ReadFile</c> (<c>00013fad</c>) reads from <c>bst\</c> into <see cref="BattleSet"/>; then
-	/// <c>SingleMissions_Load</c> (<see cref="SingleMissions"/>) and <c>PilotNames_Load</c> (<see cref="PilotNames"/>).
-	/// Each campaign read gets <see cref="CampaignWords"/>' word of its index (<see cref="CampaignWord"/>). Retail reads past
-	/// the table for a battle set of more campaigns than it holds; such a campaign's word is −1 here. Retail reads
-	/// whatever a missing name or file gives; here either is reported and leaves no battle set, and a names file that does
-	/// not read leaves the names as they were. All three are engine guards.
+	/// <c>BattleSet_Load</c> (<c>00013f01</c>)(<c>g_BattleSet</c>, index) (docs/es1/formats/bst-battle-sets.md#battle-sets),
+	/// which also loads <see cref="SingleMissions"/> and <see cref="PilotNames"/>. Retail reads past the campaign words'
+	/// table for a battle set of more campaigns than it holds; such a campaign's word is −1 here. Retail reads whatever a
+	/// missing name or file gives; here either is reported and leaves no battle set, and a names file that does not read
+	/// leaves the names as they were. All three are engine guards.
 	/// </summary>
 	/// <param name="content">The game's content.</param>
 	/// <param name="index">The battle set's index.</param>
@@ -550,6 +530,7 @@ public sealed class Es1ShellData {
 	/// <see cref="SelectedBattleSet"/> is not 0 (docs/es1/formats/bst-battle-sets.md#the-expansion). Retail reads whatever a
 	/// missing or short file gives; here such a file is reported and changes nothing, an engine guard.
 	/// </summary>
+	/// <param name="content">The game's content.</param>
 	private void LoadSingleMissions(GameContent content) {
 		string name = Build.IsExpansion && SelectedBattleSet != 0 ? "BING_MSN.DAT" : "SING_MSN.DAT";
 		Es1SingleMissions? file;
@@ -583,6 +564,7 @@ public sealed class Es1ShellData {
 	/// <see cref="Load"/> put there, and loads <c>dba\corners</c>; then <c>Shell_Main</c>'s own loads of
 	/// <c>CFG\styles.dat</c> and <c>res32\corners.dba</c> over those two.
 	/// </summary>
+	/// <param name="content">The game's content.</param>
 	public void LoadStylesAndFonts(GameContent content) {
 		string[] names = ["TITLE", "GRAY", "ACTIVE", "PUSHED", "INACTIVE", "NM_GREEN", "NM_RED1"];
 		for (int i = 0; i < names.Length; i++) {
@@ -634,10 +616,9 @@ public sealed class Es1ShellData {
 	}
 
 	/// <summary>
-	/// <c>CareerLog_Write</c> (<c>00017f5f</c>)(log, skip), or the expansion's twin (<c>ES1XGO 000189e8</c>): the file
-	/// deleted and written with the count, one less when an entry is left out, and when that is not 0 the current entry and
-	/// every entry but skip. Retail asserts at severity 5 (<c>career.cpp</c> line <c>0x51b</c>, the expansion's
-	/// <c>0x633</c>) when it does not open; here that is reported and the caller goes on, an engine guard.
+	/// <c>CareerLog_Write</c> (<c>00017f5f</c>)(log, skip), or the expansion's twin (<c>ES1XGO 000189e8</c>)
+	/// (docs/es1/formats/career-log-and-player-mec.md#writing). Retail asserts when the file does not open; here that is
+	/// reported and the caller goes on, an engine guard.
 	/// </summary>
 	/// <param name="index">The log: the base game's 0; in the expansion, the battle set's, 0 or 1.</param>
 	/// <param name="skip">The entry left out, or −1.</param>
@@ -662,17 +643,12 @@ public sealed class Es1ShellData {
 
 	/// <summary>
 	/// <c>CareerLog_FindOrAdd</c> (<c>00018099</c>)(log, word, name)
-	/// (docs/es1/formats/career-log-and-player-mec.md#adding-a-career): an empty name taken as <c>UNTITLED</c>; with no
-	/// entries, entry 0 filled with the name, the word and <c>CAR\CAR_0.CAR</c> and <c>CAR\CAR_0.MEC</c>; otherwise the first
-	/// entry whose name equals the name, ignoring case, and whose word equals the word; with none and no entry added since
-	/// the load, a new last entry filled the same way with the paths of its index; with none and one added, the name and
-	/// the word copied over the last entry, its paths kept. The entry returned is made the log's current one and
-	/// <see cref="SelectedEntry"/>. The name is copied with its NUL over the entry's buffer, whose bytes past it stay. With
-	/// no log, as after a file that did not read, a new one is started here, an engine guard.
+	/// (docs/es1/formats/career-log-and-player-mec.md#adding-a-career). The expansion's twin is
+	/// <see cref="FindOrAddExpansion"/>. With no log, as after a file that did not read, a new one is started here, an
+	/// engine guard.
 	/// <para>With <see cref="FixCareerSaves"/>, a name with no match always gets a new last entry, numbered by
 	/// <see cref="FreeCareerNumber"/>, and the log is written at once (<see cref="WriteCareersLog()"/>).</para>
 	/// </summary>
-	/// <para>The expansion's twin (<c>ES1XGO 00018afc</c>) is <see cref="FindOrAddExpansion"/>.</para>
 	/// <param name="word">The word <c>+0x40</c> matched with the name; <c>Career_New</c> passes 0.</param>
 	/// <param name="name">The career's name as typed.</param>
 	/// <returns>The entry the career's files are named by.</returns>
@@ -729,22 +705,12 @@ public sealed class Es1ShellData {
 	}
 
 	/// <summary>
-	/// The expansion's <c>CareerLog_FindOrAdd</c> (<c>ES1XGO 00018afc</c>)(<see cref="CareerLog"/>, <paramref name="name"/>)
-	/// (docs/es1/formats/career-log-and-player-mec.md#the-expansions-careers-logs): as the base game's but for four
-	/// differences. The name alone is matched, ignoring case, with no word, and an entry the function fills gets the word
-	/// 0. A new entry's files are <c>CAR_</c><i>n</i><c>.CAR</c> and <c>CAR_</c><i>n</i><c>.MEC</c> in the battle set's
-	/// folder (<see cref="CareerFolders"/>): <i>n</i> 0 for the first entry, and otherwise the least <i>n</i> from the count
-	/// of entries whose <c>.CAR</c> path equals no entry's <c>+0x42</c>. Retail compares the two byte for byte, so an entry
-	/// the base game's shell wrote, <c>CAR\CAR_</c><i>n</i>, never equals the expansion's <c>car\CAR_</c><i>n</i>, which DOS
-	/// opens as the same file: after a delete has left a gap in the base game's numbers, a new career in battle set 0 can
-	/// take and overwrite a base game's career's files. <b>This engine's own:</b> the comparison ignores case, as the file
-	/// system does, the user's choice (KNOWN_ISSUES_ES1.md). After any entry is filled the log is
-	/// written (<see cref="WriteCareersLog(int, short)"/>) and loaded again, which clears its added byte, so the next new
-	/// name gets an entry of its own. The entry returned is the log's current one and <see cref="SelectedEntry"/>. With no
-	/// log, as after a file that did not read or a word outside 0 and 1, a new one is started for an index of 0 or 1 and
-	/// an entry with no file is returned for any other, engine guards.
-	/// <para>This makes the "Fix career saves" tweak (<see cref="FixCareerSaves"/>) unnecessary, which is disabled on an
-	/// expansion install.</para>
+	/// The expansion's <c>CareerLog_FindOrAdd</c> (<c>ES1XGO 00018afc</c>)(<see cref="CareerLog"/>,
+	/// <paramref name="name"/>) (docs/es1/formats/career-log-and-player-mec.md#the-expansions-careers-logs), which makes the
+	/// "Fix career saves" tweak (<see cref="FixCareerSaves"/>) unnecessary. <b>This engine's own:</b> a new entry's number
+	/// is tested against the others' paths ignoring case, as the file system does, so no base game's career is overwritten
+	/// (KNOWN_ISSUES_ES1.md). With no log, as after a file that did not read or a word outside 0 and 1, a new one is started
+	/// for an index of 0 or 1 and an entry with no file is returned for any other, engine guards.
 	/// </summary>
 	/// <param name="name">The career's name, <c>UNTITLED</c> for an empty one.</param>
 	/// <returns>The entry the career's files are named by.</returns>
@@ -803,19 +769,16 @@ public sealed class Es1ShellData {
 	}
 
 	/// <summary>
-	/// Whether a new career gets files of its own and is in <c>car\names.log</c> from the moment it is made. Off, retail's
-	/// <c>CareerLog_FindOrAdd</c> and <c>CareerLog_Write</c> (docs/es1/formats/career-log-and-player-mec.md#adding-a-career):
-	/// a new career's files are numbered by the count of careers, so after a delete they are the last career's; a second
-	/// new career before the shell next loads the log takes the first one's entry and files; and the log is written only
-	/// at the shell's shutdown and by a delete. <b>This engine's own</b>, from
-	/// <see cref="Settings.Es1TweakSettingDefinitions.FixCareerSaves"/>.
+	/// Whether a new career gets files of its own and is in <c>car\names.log</c> from the moment it is made. Off, retail's,
+	/// whose new career can take another's files (docs/es1/formats/career-log-and-player-mec.md#adding-a-career).
+	/// <b>This engine's own</b>, from <see cref="Settings.Es1TweakSettingDefinitions.FixCareerSaves"/>.
 	/// </summary>
 	public static bool FixCareerSaves =>
 		Engine.Settings.TweakSettings.Current.GetSettingValue(Settings.Es1TweakSettingDefinitions.FixCareerSaves);
 
 	/// <summary>
 	/// <b>This engine's own:</b> the least <c>n</c> from 0 whose <c>CAR\CAR_</c><c>n</c><c>.CAR</c> and
-	/// <c>CAR\CAR_</c><c>n</c><c>.MEC</c> no entry of the entries names, ignoring case.
+	/// <c>CAR\CAR_</c><c>n</c><c>.MEC</c> no entry of the entries holds, ignoring case.
 	/// </summary>
 	/// <param name="entries">The log's entries.</param>
 	/// <returns>The number for a new career's files.</returns>
@@ -848,12 +811,9 @@ public sealed class Es1ShellData {
 	}
 
 	/// <summary>
-	/// <c>CareerLog_Delete</c> (<c>0001828e</c>)(log, index)
-	/// (docs/es1/formats/career-log-and-player-mec.md#writing): for an index below the count, the entry's two files deleted
-	/// by their paths as the entry holds them, the current entry less 1 when it is not 0, the log written without the entry
-	/// (<see cref="WriteCareersLog(int, short)"/>) and loaded again. Retail's test is signed, so a negative index reads before the
-	/// entries; here it does nothing, an engine guard. The expansion's twin (<c>ES1XGO 00018e8c</c>) does the same on
-	/// <see cref="CareerLog"/>.
+	/// <c>CareerLog_Delete</c> (<c>0001828e</c>)(log, index), and the expansion's twin (<c>ES1XGO 00018e8c</c>) on
+	/// <see cref="CareerLog"/> (docs/es1/formats/career-log-and-player-mec.md#writing). Retail's test is signed, so a
+	/// negative index reads before the entries; here it does nothing, an engine guard.
 	/// </summary>
 	/// <param name="installRoot">The install folder.</param>
 	/// <param name="index">The entry's index.</param>

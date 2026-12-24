@@ -46,6 +46,13 @@ public sealed class CanopyPanelPainter {
 	/// ratio (never stretched), then, with a HUD, that herc's HUD widgets
 	/// on top, aligned to the same transform.
 	/// </summary>
+	/// <param name="viewportX">The panel's viewport, left edge.</param>
+	/// <param name="viewportY">The panel's viewport, bottom edge.</param>
+	/// <param name="viewportWidth">The panel's viewport width.</param>
+	/// <param name="viewportHeight">The panel's viewport height.</param>
+	/// <param name="cockpitTexture">The panel's cockpit art.</param>
+	/// <param name="cockpitTextureWidth">That art's width in pixels.</param>
+	/// <param name="cockpitTextureHeight">That art's height in pixels.</param>
 	/// <param name="mirrorHorizontally">
 	/// True for the left panel, which reuses the same side (<c>.HB2</c>) texture as the right panel
 	/// with its UVs flipped — see <see cref="CockpitArt"/>'s doc comment; there is no separate
@@ -59,6 +66,7 @@ public sealed class CanopyPanelPainter {
 	/// The texture <paramref name="hud"/>'s sprite atlas was uploaded to. Required alongside the
 	/// atlas: the sheet supplies UVs and pixel sizes, the texture supplies the pixels.
 	/// </param>
+	/// <param name="hudState">What the widgets show this frame.</param>
 	/// <param name="mapTexture">
 	/// The mission's terrain raster (<see cref="HddMapRaster"/>), which the MFD's NAV MAP draws under
 	/// its cross, or null to leave that screen on its flood. The same texture the Heads-Down Display's
@@ -171,8 +179,17 @@ public sealed class CanopyPanelPainter {
 	/// <para>This engine's: the original clips the box to the forward view's canopy cutout
 	/// (<see cref="GunsightPainter.AddTargetBoxLayer"/>), and never shows the glances' windows beside it at rest.</para>
 	/// </summary>
+	/// <param name="viewportX">The wider viewport's left edge.</param>
+	/// <param name="viewportY">The wider viewport's bottom edge.</param>
+	/// <param name="viewportWidth">The wider viewport's width.</param>
+	/// <param name="viewportHeight">The wider viewport's height.</param>
 	/// <param name="panelX">The panel's first viewport column.</param>
 	/// <param name="panelWidth">The panel's width in viewport columns.</param>
+	/// <param name="cockpitTextureWidth">The centre panel art's width in pixels.</param>
+	/// <param name="cockpitTextureHeight">The centre panel art's height in pixels.</param>
+	/// <param name="hud">The herc's cockpit art and layout.</param>
+	/// <param name="spriteTexture">The HUD sprite atlas.</param>
+	/// <param name="hudState">What the widgets show this frame.</param>
 	public void DrawTargetBox(int viewportX, int viewportY, int viewportWidth, int viewportHeight,
 			int panelX, int panelWidth, int cockpitTextureWidth, int cockpitTextureHeight,
 			CockpitArt hud, GpuTexture spriteTexture, CockpitHudState? hudState) {
@@ -217,6 +234,9 @@ public sealed class CanopyPanelPainter {
 	/// <para>Nothing is drawn at <c>ShieldDisplay</c>: that widget is <c>ShieldsGauge</c>, a
 	/// different class with its own nested-box geometry, not an LED bar.</para>
 	/// </summary>
+	/// <param name="hud">The herc's cockpit art and layout.</param>
+	/// <param name="scale">Screen pixels per cockpit art pixel.</param>
+	/// <param name="quadX0">The panel quad's left edge on screen.</param>
 	/// <param name="poolValue">
 	/// The piloted machine's Master Energy Pool over the bar's 0-1024 range — see
 	/// <c>Herculan.Es2.Sim.MechObject.EnergyPoolFraction</c>.

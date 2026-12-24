@@ -195,9 +195,14 @@ public static class ShellSaveSlots {
 	/// <para>The summary is not restaged here: only <c>ACCEPT</c> does that, through
 	/// <c>Stats_StageCurrentGame</c>.</para>
 	/// </summary>
+	/// <param name="installRoot">The game's install.</param>
+	/// <param name="slots">The slot directory.</param>
 	/// <param name="slot">The slot.</param>
 	/// <param name="label">The label a player slot (0-9) takes.</param>
+	/// <param name="training">Whether the game is in training mode.</param>
 	/// <param name="game">The game written.</param>
+	/// <param name="working">The working files saved with the game.</param>
+	/// <param name="failure">The reason for a null result, else null.</param>
 	public static ShellSaveSlot? SaveGame(string installRoot, IReadOnlyList<ShellSaveSlot> slots, int slot, string? label,
 			bool training, PlayerSave game, ShellWorkingFiles working, out string? failure) {
 		if (slot == SaveSlotDirectory.ResumeSlot && training) {

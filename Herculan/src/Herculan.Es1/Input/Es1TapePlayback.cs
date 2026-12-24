@@ -115,8 +115,8 @@ public sealed class Es1TapePlayback {
 	public void Close() => Playing = false;
 
 	/// <summary>
-	/// A frame's hold under plan decision 20: its recorded <c>SimTickDelta</c> in seconds, Q8 with <c>0x100</c> = 100 ms;
-	/// 0 for a delta below 0.
+	/// How long playback holds a frame: its recorded <c>SimTickDelta</c> in seconds, Q8 with <c>0x100</c> = 100 ms; 0
+	/// for a delta below 0.
 	/// </summary>
 	public static double SecondsOf(short tickDelta) => Math.Max(0, (int)tickDelta) * 0.1 / 0x100;
 

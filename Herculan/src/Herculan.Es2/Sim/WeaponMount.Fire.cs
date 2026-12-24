@@ -279,6 +279,8 @@ public sealed partial class WeaponMount {
 	/// <see cref="ProjectileType.Grenade"/> (docs/retail/formats/proj-dat.md#open). See
 	/// docs/retail/simulation/weapon-firing.md#the-fire-dispatch--vtable-0x28.</para>
 	/// </summary>
+	/// <param name="owner">The machine firing.</param>
+	/// <param name="world">The running simulation.</param>
 	/// <param name="freeShot">
 	/// The mission's unlimited-ammunition cheat, <see cref="SimWorld.UnlimitedAmmunition"/>. Only the
 	/// ammunition class reads it.
@@ -415,6 +417,11 @@ public sealed partial class WeaponMount {
 	/// (<see cref="StartMuzzleFlash"/>). See
 	/// docs/retail/simulation/weapon-firing.md#the-ammunition-dispatch.</para>
 	/// </summary>
+	/// <param name="owner">The machine firing.</param>
+	/// <param name="world">The running simulation.</param>
+	/// <param name="projectile">The weapon's <c>PROJ.DAT</c> record.</param>
+	/// <param name="bone">The mount bone's transform.</param>
+	/// <param name="muzzle">The muzzle position.</param>
 	/// <param name="freeShot">Whether the shot is free.</param>
 	private void FireAmmunition(MechObject owner, SimWorld world, ProjectileData.Projectile projectile,
 			in Transform3 bone, Vec3i muzzle, bool freeShot) {

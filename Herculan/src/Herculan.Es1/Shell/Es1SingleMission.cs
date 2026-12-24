@@ -10,18 +10,10 @@ using Herculan.Es1.Sim;
 namespace Herculan.Es1.Shell;
 
 /// <summary>
-/// A named mission started as the shell's SINGLE MISSION starts one: <see cref="Es1MissionLoad"/>, the mode-0 load, on
-/// the mission, the MISSION PARAMS options of the install's <c>data\prefs.cfg</c>, the battle set's <c>sm_init.dat</c> and
-/// <c>bst\tech_sng.dat</c>, writing <c>data\script.dat</c>, <c>data\mission.var</c> and <c>data\player.mec</c> into the
-/// install for the simulator to read (docs/es1/formats/msn-mission-file.md#loading-a-mission), and
-/// <c>sm_play.mec</c> and <c>sm_play.gam</c> in the battle set's folder for the shell to read back after the mission
-/// (docs/es1/formats/msn-mission-file.md#the-squad). The shell's own loads,
-/// <see cref="Es1ShellMission.StartSingleMission"/>'s, go through it with the shell's MISSION PARAMS words.
-///
-/// <para>The files are written as the shell writes them: <c>data\script.dat</c> and <c>car\sm_play.mec</c> through a
-/// stream that does not truncate, so a shorter file leaves the last one's tail (docs/es1/formats/script-dat.md#writing,
-/// <c>Hangar_SaveFile</c>'s <c>FileRWStream</c>); <c>data\mission.var</c> and <c>car\sm_play.gam</c> truncated;
-/// <c>data\player.mec</c> deleted first (docs/es1/formats/career-log-and-player-mec.md#the-player-file).</para>
+/// A named mission started as the shell's SINGLE MISSION starts one: the mode-0 load (<see cref="Es1MissionLoad"/>) and
+/// the files it writes, for the simulator and for the shell to read back after the mission
+/// (docs/es1/formats/msn-mission-file.md#loading-a-mission, docs/es1/formats/msn-mission-file.md#the-squad). The shell's
+/// own loads, <see cref="Es1ShellMission.StartSingleMission"/>'s, go through it with the shell's MISSION PARAMS words.
 /// </summary>
 public static class Es1SingleMission {
 	/// <summary>
@@ -64,9 +56,9 @@ public static class Es1SingleMission {
 
 	/// <summary>
 	/// The battle set a named mission belongs to: in the expansion, 1 for a <c>B1_</c> or <c>S2_</c> mission
-	/// (docs/es1/formats/bst-battle-sets.md#the-expansion); 0 for every other name, a mission of neither battle set
-	/// included, and in the base game. <b>This engine's own:</b> retail's shell takes the battle set from its picker and
-	/// offers only that set's missions. The name decides, not the battle set's lists, as they leave out <c>S2_RCN03</c>.
+	/// (docs/es1/formats/bst-battle-sets.md#the-expansion); 0 for every other name and in the base game. <b>This engine's
+	/// own:</b> retail's shell takes the battle set from its picker and offers only that set's missions. The name decides,
+	/// not the battle set's lists, which leave out <c>S2_RCN03</c>.
 	/// </summary>
 	/// <param name="missionName">The mission's name, with or without <c>.MSN</c>.</param>
 	/// <param name="build">The build the install runs.</param>
@@ -204,9 +196,11 @@ public static class Es1SingleMission {
 	}
 
 	/// <summary>
-	/// The load's step 7 in either mode: <c>data\mission.var</c> through a <c>FileWStream</c>, which truncates, and
-	/// <c>data\script.dat</c> through the <c>FileRWStream</c> the load opened before reading the rows, which does not.
+	/// The load's step 7 in either mode: <c>data\mission.var</c>, truncated, and <c>data\script.dat</c>, written over
+	/// (docs/es1/formats/script-dat.md#writing).
 	/// </summary>
+	/// <param name="installRoot">The install's root folder.</param>
+	/// <param name="result">The load whose files are written.</param>
 	public static void WriteDataFiles(string installRoot, Es1MissionLoadResult result) {
 		Directory.CreateDirectory(CaseInsensitivePath.Combine(installRoot, Es1MissionFiles.DataFolder));
 		File.WriteAllBytes(Es1MissionFiles.DataPath(installRoot, Es1MissionFiles.MissionVarName), result.MissionVarBytes());
@@ -229,9 +223,8 @@ public static class Es1SingleMission {
 
 	/// <summary>
 	/// <c>SingleMission_SaveRecord</c> (<c>00014f54</c>, the expansion's <c>ES1XGO 00015380</c>): the record written to
-	/// <c>sm_play.gam</c> in the career folder through a <c>FileWStream</c>. Retail asserts at <c>career.cpp</c> line
-	/// <c>0x58</c> (the expansion's <c>0x78</c>) when the record's file does not open; here the exception reaches the
-	/// caller.
+	/// <c>sm_play.gam</c> in the career folder (docs/es1/formats/msn-mission-file.md#the-squad). Where retail asserts on a
+	/// file that does not open, here the exception reaches the caller.
 	/// </summary>
 	/// <param name="installRoot">The install folder.</param>
 	/// <param name="folder">The battle set's career folder.</param>
@@ -260,10 +253,9 @@ public static class Es1SingleMission {
 	public const string InitHangarName = "sm_init.dat";
 
 	/// <summary>
-	/// <c>Hangar_SaveFile</c> (<c>0002909c</c>)(folder\name) in <c>Shell_Mode</c> 0: the hangar
-	/// as <c>Hangar_Write</c> writes it (<see cref="Es1Hangar.SingleMissionSave"/>) through a <c>FileRWStream</c>. Retail
-	/// asserts at severity 5 (<c>mechman.cpp</c> line <c>0x132</c>) when the file does not open; here the exception reaches
-	/// the caller.
+	/// <c>Hangar_SaveFile</c> (<c>0002909c</c>)(folder\name) in <c>Shell_Mode</c> 0
+	/// (docs/es1/formats/car-hercs-and-stock.md#the-herc-lists). Where retail asserts on a file that does not open, here the
+	/// exception reaches the caller.
 	/// </summary>
 	/// <param name="installRoot">The install folder.</param>
 	/// <param name="folder">The battle set's career folder.</param>

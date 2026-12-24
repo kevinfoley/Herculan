@@ -175,6 +175,9 @@ public sealed class ShellArt {
 	/// a shell bitmap is a background plate, not a sprite with a cutout, so there is nothing behind it
 	/// for a transparent index to reveal.
 	/// </summary>
+	/// <param name="content">The mounted game archives.</param>
+	/// <param name="folder">The resource folder.</param>
+	/// <param name="name">The bitmap's name.</param>
 	/// <param name="palette">The palette the bitmap is decoded through.</param>
 	private static ShellImage? LoadImage(GameContent content, string folder, string name, DynamixPalette palette) {
 		return content.Read(folder, name) is { } bytes && new DynamixBitmapTransformer().Parse(bytes) is DynamixBitmap image

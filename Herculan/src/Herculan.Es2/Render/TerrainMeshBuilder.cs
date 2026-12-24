@@ -58,6 +58,9 @@ public static class TerrainMeshBuilder {
 	/// vertices holding those cells' whole rows, which is what a caller uploads again.
 	/// </summary>
 	/// <param name="vertices">The mesh to rebuild in place.</param>
+	/// <param name="grid">The heightmap, with its changed heights.</param>
+	/// <param name="bank">The terrain texture bank, as <see cref="Build"/> was given it.</param>
+	/// <param name="shading">The surface shading, as <see cref="Build"/> was given it.</param>
 	/// <param name="minCellX">The rectangle's first column.</param>
 	/// <param name="minCellY">The rectangle's first row.</param>
 	/// <param name="maxCellX">The rectangle's last column.</param>

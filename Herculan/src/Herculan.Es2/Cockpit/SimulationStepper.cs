@@ -60,6 +60,7 @@ public sealed class SimulationStepper {
 	/// so the handlers read its keystrokes and pointer exactly as they would a player's; and a recording's
 	/// keystrokes are read at the same moment the handlers will read them.
 	/// </summary>
+	/// <param name="deltaSeconds">The host time since the last frame.</param>
 	/// <param name="hostTakesEscape">Whether this frame's [Esc] goes to the host's menu rather than the game.</param>
 	public void BeginFrame(double deltaSeconds, bool hostTakesEscape = false) {
 		if (_tape.TakeFrame(deltaSeconds, _panels.AnyOpen, _outcome.Over, MaxAccumulatedSeconds)) {

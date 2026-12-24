@@ -48,6 +48,17 @@ public sealed class SimulatorFrame {
 	private bool _escapeRepeated;
 	private bool _presentationHeld;
 
+	/// <param name="start">The mission as brought up for this turn.</param>
+	/// <param name="art">The player's herc's cockpit art, or null when it could not be loaded.</param>
+	/// <param name="view">The cockpit view.</param>
+	/// <param name="displays">The cockpit displays.</param>
+	/// <param name="panels">The modal panels.</param>
+	/// <param name="tape">The replay half of the input tape.</param>
+	/// <param name="recording">The recording half of the input tape.</param>
+	/// <param name="developerKeys">The Developer mode keys.</param>
+	/// <param name="staging">How a staged run starts.</param>
+	/// <param name="outcome">How the mission ends.</param>
+	/// <param name="input">The host's keyboard and pointer.</param>
 	/// <param name="systemButtons">What the two system buttons reach on the window.</param>
 	/// <param name="escapeMenu">The host's own menu, which [Shift+Esc] raises, if it has one.</param>
 	/// <param name="framebufferSize">The window's framebuffer size, read where each step places something on it.</param>

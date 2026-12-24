@@ -44,6 +44,8 @@ public sealed partial class HeightGrid {
 	/// answers what blocks a machine rather than what a bullet would hit. Its two callers are the AI's
 	/// obstacle probes and its line-of-sight test.
 	/// </summary>
+	/// <param name="start">The ray's start.</param>
+	/// <param name="end">The ray's end.</param>
 	/// <param name="hitPoint">
 	/// Where the segment met the blocking face, its <c>z</c> 0 when the point came from
 	/// <see cref="DiagonalCrossing"/>. Only the obstacle probes read it, and only its <c>x</c> and

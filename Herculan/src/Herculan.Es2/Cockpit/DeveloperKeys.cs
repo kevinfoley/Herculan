@@ -80,10 +80,14 @@ public sealed class DeveloperKeys(bool enabled) {
 	/// One frame of the keys. Every edge is read every frame, whatever the modifiers say, so a key
 	/// already held when <c>Ctrl</c> or <c>Alt</c> goes down does not fire on it.
 	/// </summary>
+	/// <param name="keys">The keys held.</param>
+	/// <param name="world">The running simulation.</param>
+	/// <param name="player">The player's machine.</param>
 	/// <param name="views">
 	/// The chain of views, whose watched object — <c>ViewChain_Viewed</c> (<c>004d2708</c>), the player's machine until the
 	/// camera moves — <c>Ctrl+Alt+D</c> hits and the move keys move.
 	/// </param>
+	/// <param name="tapePlaying">Whether a tape is playing back.</param>
 	public void Read(IKeyState keys, SimWorld world, MechObject player, ExternalViewChain views, bool tapePlaying) {
 		bool ctrl = keys.IsKeyPressed(Key.ControlLeft) || keys.IsKeyPressed(Key.ControlRight);
 		bool alt = keys.IsKeyPressed(Key.AltLeft) || keys.IsKeyPressed(Key.AltRight);

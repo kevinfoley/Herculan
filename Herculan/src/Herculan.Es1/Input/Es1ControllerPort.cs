@@ -15,12 +15,12 @@ namespace Herculan.Es1.Input;
 /// known and the map gives that role an axis. Buttons 0–3 are the map's logical buttons 1–4, a button the device keeps
 /// for the host (<see cref="ControllerDevice.Reserved"/>) reading up.</para>
 ///
-/// <para>The map's hat arrives as the stick option 7 names (<see cref="Wire"/>) sent its own
-/// (docs/es1/simulation/joystick.md#the-hat-on-the-port): under the Thrustmaster FCS, on axis 3 in place of the throttle
-/// role, which then answers detection whenever the map is known; under the Flightstick Pro and the expansion's Virtual
-/// Pilot Pro, on buttons 0–3, in place of the buttons while it is pushed; under any other stick, on no line. Those sticks sent one direction at a time, so a
-/// diagonal reads centred, as Earthsiege 2 reads one, whatever the map's <see cref="JoystickDeviceMap.HatDiagonals"/>
-/// says.</para>
+/// <para>The map's hat arrives as the stick option 7 selects (<see cref="Wire"/>) sent its own
+/// (docs/es1/simulation/joystick.md#the-hat-on-the-port): under the Thrustmaster FCS, on axis 3 in place of the
+/// throttle role, which then answers detection whenever the map is known; under the Flightstick Pro and the expansion's
+/// Virtual Pilot Pro, on buttons 0–3, in place of the buttons while it is pushed; under any other stick, on no line.
+/// Those sticks sent one direction at a time, so a diagonal reads centred, as Earthsiege 2 reads one, whatever the
+/// map's <see cref="JoystickDeviceMap.HatDiagonals"/> says.</para>
 /// </summary>
 public sealed class Es1ControllerPort : IEs1GamePort {
 	/// <summary>

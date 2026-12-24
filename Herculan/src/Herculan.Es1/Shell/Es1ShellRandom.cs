@@ -7,9 +7,9 @@ namespace Herculan.Es1.Shell;
 /// on a state of its own (docs/es1/formats/msn-mission-file.md#the-shells-generator).
 ///
 /// <para><see cref="AtStartup"/> leaves it where the shell's start-up does, seeded and then <c>time()</c> % 128 draws on.
-/// What the menus draw between start-up and a load (backgrounds, scripts, the mission's path when it is drawn) has no
-/// counterpart here, since this engine has no shell: a load made from this state makes the draws a shell makes when it
-/// loads the mission straight after starting. The second count comes from the host's clock rather than the DOS clock
+/// The shell keeps one such state for its run (<see cref="Es1ShellData.Random"/>). A load made outside the shell
+/// starts from a new one, so it makes the draws a shell makes when it loads the mission straight after starting.
+/// The second count comes from the host's clock rather than the DOS clock
 /// and its time zone, which changes nothing but which of the 128 states a run starts at.</para>
 /// </summary>
 public sealed class Es1ShellRandom {

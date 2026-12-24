@@ -8,9 +8,9 @@ namespace Herculan.Es1.Sim;
 /// <summary>
 /// How a flyer flies (docs/es1/simulation/flyers.md#flying): no flight model, a step along the nose at the type's speed
 /// each tick, three turn rates added to the attitude, and the steps below that set the rates and the pitch. The type
-/// record's fields are <see cref="Es1FlyerType.Data"/>, whose names are ES2's; each use says what ES1's code reads the
-/// field as (docs/es1/formats/bullets-skimmer-dat.md#datskimmerdat). Every step is per tick, not scaled by the tick
-/// length, as retail's are, but for the step along the nose under <see cref="Es2Speed"/>.
+/// record's fields (<see cref="Es1FlyerType.Data"/>) carry ES2's names; what ES1 reads each as is
+/// docs/es1/formats/bullets-skimmer-dat.md#datskimmerdat. Every step is per tick, not scaled by the tick length, as
+/// retail's are, but for the step along the nose under <see cref="Es2Speed"/>.
 /// </summary>
 public static class Es1FlyerFlight {
 	/// <summary><c>Flyer_PitchToAltitude</c>'s run against which the height error makes the pitch.</summary>
@@ -63,9 +63,8 @@ public static class Es1FlyerFlight {
 	public const short HeadingRateGain = 1100, LeaderRateGain = 200;
 
 	/// <summary>
-	/// <c>Flyer_PitchCommand</c> (<c>ES1DBSIM 0001b6c0</c>):
-	/// <c>Math_RateLimitedMoveToward</c> moves the pitch <c>+6</c> toward <paramref name="pitch"/> by at most the record's
-	/// <c>+0</c> (<see cref="HercWorks.Core.Data.File.Dat.Sim.Es1FlyerSimData.SpeedTurn"/>), and <c>+0x2c</c> is cleared.
+	/// <c>Flyer_PitchCommand</c> (<c>ES1DBSIM 0001b6c0</c>): the pitch moved toward the commanded one, a tick's step at most
+	/// (docs/es1/simulation/flyers.md#flying).
 	/// </summary>
 	/// <param name="flyer">The flyer.</param>
 	/// <param name="pitch">The pitch commanded.</param>
@@ -79,9 +78,8 @@ public static class Es1FlyerFlight {
 	}
 
 	/// <summary>
-	/// <c>Flyer_PitchToAltitude</c> (<c>0001b708</c>): with the
-	/// ground warning set the altitude is <c>Math_Q8Multiply</c>(<see cref="LookAhead"/>, the warning's figure); then
-	/// <see cref="PitchCommand"/> with <c>Math_Atan2Guarded</c> of the height error over <see cref="AltitudeRun"/>.
+	/// <c>Flyer_PitchToAltitude</c> (<c>0001b708</c>): pitches toward an altitude, which the ground warning overrides
+	/// (docs/es1/simulation/flyers.md#flying).
 	/// </summary>
 	/// <param name="flyer">The flyer.</param>
 	/// <param name="altitude">The altitude commanded.</param>
@@ -95,17 +93,10 @@ public static class Es1FlyerFlight {
 	}
 
 	/// <summary>
-	/// <c>Flyer_ApplyFlightCommand</c> (<c>0001b794</c>): the roll command held to ±<see cref="FullRollCommand"/>; the roll rate
-	/// <c>+0x18c</c> moved toward <c>Math_Q8Multiply</c>(the command, the record's <c>+2</c>,
-	/// <see cref="HercWorks.Core.Data.File.Dat.Sim.Es1FlyerSimData.SpeedReverse"/>) by at most the record's <c>+8</c>
-	/// (<see cref="HercWorks.Core.Data.File.Dat.Sim.Es1FlyerSimData.TurnAccelDecel"/>); the heading rate <c>+0x18e</c> the
-	/// negated roll shifted right by the record's <c>+0xa</c>
-	/// (<see cref="HercWorks.Core.Data.File.Dat.Sim.Es1FlyerSimData.CameraPartId"/>), taken modulo 32 as <c>SAR</c> takes
-	/// it; then <see cref="PitchCommand"/> with the pitch plus 16 × the pitch command, as an <c>int16</c>.
-	/// The expansion's (<c>ES1XDBSIM 0001d9d8</c>, docs/es1/simulation/flyers.md#the-expansions-flyers) differs twice: with
-	/// the roll's magnitude <c>0x4000</c> or more, the heading rate is (the roll + <c>0x8000</c>, an <c>int16</c>) shifted
-	/// the same way; and the pitch command moves the pitch rate <c>+0x18a</c> toward <c>Math_Q8Multiply</c>(the command,
-	/// the record's <c>+0</c>) by at most the record's <c>+8</c>, in place of the pitch.
+	/// <c>Flyer_ApplyFlightCommand</c> (<c>0001b794</c>): rolls toward the roll command, turns by the bank, and pitches by the
+	/// pitch command (docs/es1/simulation/flyers.md#flying). The expansion's (<c>ES1XDBSIM 0001d9d8</c>,
+	/// docs/es1/simulation/flyers.md#the-expansions-flyers) turns differently past a quarter roll and pitches through the
+	/// pitch rate.
 	/// </summary>
 	/// <param name="flyer">The flyer.</param>
 	/// <param name="pitchCommand">The pitch command.</param>
@@ -134,10 +125,7 @@ public static class Es1FlyerFlight {
 		flyer.Rates = (pitchRate, rollRate, headingRate);
 	}
 
-	/// <summary>
-	/// <c>Flyer_CommandRoll</c> (<c>0001b76c</c>):
-	/// <see cref="ApplyFlightCommand"/>(flyer, 0, (roll − the roll <c>+8</c>) &gt;&gt; 4).
-	/// </summary>
+	/// <summary><c>Flyer_CommandRoll</c> (<c>0001b76c</c>): <see cref="ApplyFlightCommand"/> toward a roll angle, the pitch left alone.</summary>
 	/// <param name="flyer">The flyer.</param>
 	/// <param name="roll">The roll commanded.</param>
 	/// <param name="globals">The simulation's globals.</param>
@@ -145,14 +133,9 @@ public static class Es1FlyerFlight {
 		ApplyFlightCommand(flyer, 0, (short)((roll - flyer.Rotation.Y) >> 4), globals);
 
 	/// <summary>
-	/// <c>Flyer_SteerAndFly</c> (<c>0001b8c4</c>): the command −steering &gt;&gt; 4 plus Q10(<see cref="HeadingRateGain"/>, the heading
-	/// rate), the rate first less, with a leader, Q10(<see cref="LeaderRateGain"/>, Q14(the leader's heading rate,
-	/// cos(heading − the leader's heading))), each sum an <c>int16</c>. With the roll at least the bank limit (the record's
-	/// <c>+0xe</c>) less <see cref="BankBand"/> and the command positive, <see cref="CommandRoll"/> to the limit; with the
-	/// roll at most its negation and the command negative, to the negated limit; otherwise
-	/// <see cref="ApplyFlightCommand"/>(flyer, 0, command). The multiplies are ES1's rounding ones. The expansion's
-	/// (<c>ES1XDBSIM 0001db6c</c>) reads the flyer's own rate from <see cref="Es1Flyer.AppliedHeadingRate"/>, the leader's
-	/// still from <c>+0x18e</c>.
+	/// <c>Flyer_SteerAndFly</c> (<c>0001b8c4</c>): banks against the steering error, damped by the turn it already has less a
+	/// share of the leader's, and held at the bank limit (docs/es1/simulation/flyers.md#flying). The expansion's
+	/// (<c>ES1XDBSIM 0001db6c</c>) reads the flyer's own rate from <see cref="Es1Flyer.AppliedHeadingRate"/>.
 	/// </summary>
 	/// <param name="flyer">The flyer.</param>
 	/// <param name="leader">The leader, or null.</param>
@@ -180,26 +163,10 @@ public static class Es1FlyerFlight {
 	}
 
 	/// <summary>
-	/// <c>Flyer_MovementTick</c> (<c>0001b084</c>), the move of the states that have one
-	/// (docs/es1/simulation/flyers.md#the-move--flyer_movementtick-0001b084):
-	/// <list type="number">
-	/// <item>the forward speed <c>+0x1c9</c> reloaded from the record's <c>+4</c>, and the position the flyer's frame
-	/// applied to the velocity (<c>Transform_ApplyToShortPoint</c>), a step along the nose;</item>
-	/// <item>the three rates added to the pitch, roll and heading, and <c>+0x2c</c> cleared;</item>
-	/// <item>the look-ahead: the ray from the position to the point <see cref="LookAhead"/> along the nose of the rebuilt
-	/// frame, both ends lowered by <see cref="GroundClearance"/>, its distance <i>d</i> 0 to start. With the end below 0,
-	/// <i>d</i> is 1 when the start is too, otherwise (the start's Z &lt;&lt; 14) / <c>Math_CosBam</c>(−<i>e</i> −
-	/// <c>0x4000</c>) for <i>e</i> the elevation from start to end, when −<i>e</i> is not 0. A hit by
-	/// <c>Sim_RaycastShapes</c>(0, end, start) or by <see cref="Es1ObstacleAvoidance.StructureRaycastShapes"/>(−1, end,
-	/// start) replaces <i>d</i> when nearer than it;</item>
-	/// <item>the warning: <c>Math_CountdownTimerTick</c> of its countdown; with it at 0 and <i>d</i> 0 the warning cleared;
-	/// otherwise set, and with <i>d</i> not 0 the figure (<see cref="LookAhead"/> − <i>d</i>) × 256 /
-	/// <see cref="LookAhead"/> and the countdown <see cref="GroundWarningHold"/>.</item>
-	/// </list>
-	/// Answers 1. Both ends of the ray the shapes are tested on lie <see cref="GroundClearance"/> below the flyer's path,
-	/// as retail lowers the points in place before it passes them.
-	/// The expansion's (<c>ES1XDBSIM 0001d29c</c>, docs/es1/simulation/flyers.md#the-expansions-flyers) turns the flyer in
-	/// step 2 by <see cref="TurnExpansion"/>.
+	/// <c>Flyer_MovementTick</c> (<c>0001b084</c>), the move of the states that have one: a step along the nose, the turn by
+	/// the three rates, and the look-ahead that sets the ground warning; answers 1
+	/// (docs/es1/simulation/flyers.md#the-move--flyer_movementtick-0001b084). The expansion's (<c>ES1XDBSIM 0001d29c</c>)
+	/// turns by <see cref="TurnExpansion"/>.
 	/// </summary>
 	public static short MovementTick(Es1Flyer flyer, Es1SimGlobals globals) {
 		var velocity = flyer.Velocity;
@@ -263,11 +230,8 @@ public static class Es1FlyerFlight {
 	}
 
 	/// <summary>
-	/// The expansion's turn in its move: the heading rate <c>+0x18e</c> moved to <see cref="Es1Flyer.AppliedHeadingRate"/>
-	/// and cleared; the rotation <c>BuildEulerRotationMatrixQ14</c> makes of the three rates, the heading's now 0, composed
-	/// with the flyer's frame (<c>Rotation_Concat</c>(rates, frame)); the attitude <c>Transform_RotationToEuler</c> of the
-	/// result, the applied heading rate added to its heading. So the pitch and roll rates turn the flyer about its own axes,
-	/// and the heading rate about the vertical.
+	/// The expansion's turn: the pitch and roll rates turn the flyer about its own axes, the heading rate about the vertical
+	/// (docs/es1/simulation/flyers.md#the-expansions-flyers).
 	/// </summary>
 	private static void TurnExpansion(Es1Flyer flyer, Es1SimClock clock) {
 		var rates = flyer.Rates;

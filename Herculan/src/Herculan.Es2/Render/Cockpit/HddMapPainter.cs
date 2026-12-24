@@ -151,6 +151,7 @@ internal sealed class HddMapPainter {
 	}
 
 	/// <summary>The marker belonging to a squad slot, or null.</summary>
+	/// <param name="markers">The map's markers.</param>
 	/// <param name="slot">The squad slot.</param>
 	private static HddMapMarker? PilotMarker(IReadOnlyList<HddMapMarker> markers, int slot) {
 		foreach (var marker in markers) {

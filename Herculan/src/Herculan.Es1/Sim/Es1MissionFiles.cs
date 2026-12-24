@@ -54,7 +54,7 @@ public sealed record Es1MissionFiles(short[] Flags, Es1PlayerMec Player, Es1Scri
 	/// <param name="sound">The simulator's sound file, which the preferences' handlers of options 0 and 1 switch from their load on.</param>
 	/// <param name="installRoot">The install's root folder.</param>
 	/// <param name="build">The build the install runs, whose <c>Voice_ArchiveExists</c> the preferences take (<see cref="Es1Preferences.VoiceArchiveExists"/>).</param>
-	/// <param name="language">The simulator's language, which names the expansion's voice archive.</param>
+	/// <param name="language">The simulator's language, which chooses the expansion's voice archive.</param>
 	/// <param name="error">Why the read failed; null when it did not.</param>
 	/// <param name="currentFolder">
 	/// The disc, when it is the simulator's current folder (<see cref="Install.Es1Disc.AsCurrentFolder"/>), where

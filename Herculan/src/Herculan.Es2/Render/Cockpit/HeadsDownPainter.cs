@@ -36,11 +36,20 @@ public sealed class HeadsDownPainter {
 	/// near-uniform, so the stretch reads as the panel continuing, where the cleared framebuffer would
 	/// read as a hole in the cockpit.</para>
 	/// </summary>
+	/// <param name="viewportX">The viewport's left edge.</param>
+	/// <param name="viewportY">The viewport's bottom edge.</param>
+	/// <param name="viewportWidth">The viewport's width.</param>
+	/// <param name="viewportHeight">The viewport's height.</param>
+	/// <param name="texture">The <c>.HB1</c> art.</param>
+	/// <param name="textureWidth">The art's width in pixels.</param>
+	/// <param name="textureHeight">The art's height in pixels.</param>
 	/// <param name="hud">
 	/// The cockpit whose Heads-Down Display widgets to overlay, or null to draw the <c>.HB1</c> art
 	/// alone. Everything drawn comes from <see cref="CockpitArt.HeadsDownLayout"/>, which is the
 	/// herc's own <c>.GAU</c> block rather than a hardcoded layout — see <see cref="HddLayout"/>.
 	/// </param>
+	/// <param name="spriteTexture">The HUD sprite atlas.</param>
+	/// <param name="hudState">What the widgets show this frame.</param>
 	/// <param name="mapTexture">
 	/// The command display's terrain raster (<see cref="HddMapRaster"/>), or null to leave the map
 	/// viewport empty. Built once per mission, exactly as the original builds its own bitmap.

@@ -5,7 +5,7 @@ using Herculan.Es2.World;
 namespace Herculan.Es2.Sim;
 
 /// <summary>
-/// The machine's half of the AI targeting slice: the behaviour block and its tick, the combat
+/// The machine's half of AI targeting: the behaviour block and its tick, the combat
 /// reassess and the three decisions hanging off it, and the combat rating everything weighs
 /// candidates by. The derivation is docs/retail/simulation/ai-targeting.md and the dispatch model it cites
 /// is docs/retail/simulation/ai-dispatch.md.
@@ -380,6 +380,7 @@ public partial class MechObject {
 	/// <c>Mech_AiOnTakingFire</c> (<c>0041f7b8</c>, mech vtable <c>+0x50</c>) — something hit this
 	/// machine. It applies no damage; what it does is decide whether, and how, to answer.
 	/// </summary>
+	/// <param name="world">The running simulation.</param>
 	/// <param name="attacker">The object whose shot this was.</param>
 	/// <param name="damage">The shot's damage, which only feeds the accumulator below.</param>
 	public override void OnTakingFire(SimWorld world, SimObject attacker, short damage) {

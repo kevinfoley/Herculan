@@ -7,12 +7,12 @@ namespace Herculan.Es1.Install;
 public enum Es1Layout {
 	/// <summary>
 	/// The full install's: the programs and the data files in the install, the current folder, and the flics on the CD
-	/// <c>ALT_DRIVE</c> names, with <c>PREFER_ALT</c> cleared.
+	/// in <c>ALT_DRIVE</c>, with <c>PREFER_ALT</c> cleared.
 	/// </summary>
 	Full,
 
 	/// <summary>
-	/// The minimum and medium installs': the data files in the install, which <c>ALT_DRIVE</c> names with
+	/// The minimum and medium installs': the data files in the install, which <c>ALT_DRIVE</c> holds with
 	/// <c>PREFER_ALT</c> set, and the programs, the flics and the archives the install left behind on the CD, the
 	/// current folder.
 	/// </summary>

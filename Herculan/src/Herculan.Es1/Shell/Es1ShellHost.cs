@@ -17,21 +17,15 @@ namespace Herculan.Es1.Shell;
 
 /// <summary>
 /// ES1's shell, <c>GO.EXE</c>'s <c>Shell_Main</c> (<c>00012ec7</c>), in the core's <see cref="FrontEndWindow"/>
-/// (docs/es1/shell/startup.md): the start-up, the frame loop and the shutdown, as far as the main menu and its input. The
-/// devices are <see cref="Es1ShellDevices"/>, the shared data <see cref="Es1ShellData"/>, the frame and its input
-/// <see cref="Es1ShellFrame"/>, the screens <see cref="Es1ShellScreens"/> over <see cref="Es1ShellBackdrop"/> and
-/// <see cref="Es1DirtyList"/> with the menus' window globals <see cref="Es1MenuGlobals"/>, the mouse's callbacks into the
-/// menus <see cref="Es1ShellMouse"/>, and the frame-time scale <see cref="Es1ShellTime"/>; the presenter is
-/// <see cref="Es1ScreenPresenter"/> on the display.
+/// (docs/es1/shell/startup.md): the start-up, the frame loop and the shutdown.
 ///
 /// <para>The start-up's steps 1 to 6 run before the window opens, so a step that ends the program ends it without one;
 /// steps 7 on and the frame loop run in the window, on host time (<see cref="Es1ShellFrame"/>); the shutdown runs once
 /// the window has closed.</para>
 ///
-/// <para><b>Engine guard:</b> closing the window ends the shell as EXIT TO DOS and the quit question's PROCEED do
-/// through <c>Shell_QuitFlag</c>: the pass in progress is left where it stands, as though the flag had been set, and the
-/// shutdown runs with <c>Shell_ExitCode</c> 0, as theirs do. Keeping the code as it stands would write back the 3 or 4 a
-/// start from a mission read, and every later start would open that mission's results again.</para>
+/// <para><b>Engine guard:</b> closing the window ends the shell as EXIT TO DOS does: the pass in progress is left where
+/// it stands and the shutdown runs with <c>Shell_ExitCode</c> 0. Keeping the code as it stands would write back the 3 or
+/// 4 a start from a mission read, and every later start would open that mission's results again.</para>
 /// </summary>
 public static class Es1ShellHost {
 	/// <summary>The window's title.</summary>
@@ -49,6 +43,7 @@ public static class Es1ShellHost {
 	/// <param name="build">The build the install runs, whose limit the archives are mounted to.</param>
 	/// <param name="arguments"><c>GO.EXE</c>'s own switches.</param>
 	/// <param name="imguiFontPath">The faces the frame's ImGui draws in (<see cref="FrontEndWindow"/>).</param>
+	/// <param name="imguiItalicFontPath">The italic face the frame's ImGui draws in.</param>
 	/// <param name="menus">
 	/// HERCULAN's menu bar and its windows over the shell, which the window disposes once the turn has run. [Shift+Esc]
 	/// raises it, plain [Esc] backs out of it while it is up, and the pointer at the window's top left raises it as over
@@ -168,10 +163,11 @@ public static class Es1ShellHost {
 		}
 
 		/// <summary>
-		/// <c>Shell_PlayFlic</c>'s films, their files looked for where this engine keeps what retail's drive holds: on the disc
-		/// under <c>-C</c>, or with none on the drive <c>-C</c> names, a drive-relative path as retail's is; then in
-		/// the install folder, retail's current folder when <c>-C</c> names no drive. The sounds' paths go through
-		/// <see cref="Es1FlicHost.ReadSound"/> with the same disc or drive. The choice of places is this engine's.
+		/// <c>Shell_PlayFlic</c>'s films, their files looked for where this engine keeps what retail's drive holds: on
+		/// the disc under <c>-C</c>, or with none on the drive <c>-C</c> gives, a drive-relative path as retail's is;
+		/// then in the install folder, retail's current folder when <c>-C</c> gives no drive. The sounds' paths go
+		/// through <see cref="Es1FlicHost.ReadSound"/> with the same disc or drive. The choice of places is this
+		/// engine's.
 		/// </summary>
 		/// <param name="cd">The disc standing in for the CD drive under <c>-C</c>, or null for none.</param>
 		private Es1ShellFilm CreateFilm(GameDisc? cd) {
@@ -312,6 +308,7 @@ public static class Es1ShellHost {
 		/// be detected (<see cref="Host.Es1SimulationStart.CanDetect"/>). The port is muted while HERCULAN's menu bar or one of
 		/// its windows is up, as over a mission.
 		/// </summary>
+		/// <param name="window">The front-end window, whose menu bar mutes the port.</param>
 		private void CreateJoysticksWhenDetectable(FrontEndWindow window) {
 			if (_devices.Joysticks != null || _devices.Preferences == null || _controller is not { } controller
 					|| !Host.Es1SimulationStart.CanDetect(controller, ++_controllerFrames)) {
@@ -329,6 +326,7 @@ public static class Es1ShellHost {
 		/// the shell takes no mouse events and its own pointer stops, and while it is over the bars beside or above the
 		/// screen, where the shell's pointer stands at the screen's edge; hidden over the shell, which draws its own.
 		/// </summary>
+		/// <param name="window">The front-end window.</param>
 		private static void ShowSystemPointer(FrontEndWindow window) {
 			if (window.Mouse is not { } mouse) {
 				return;
@@ -342,6 +340,7 @@ public static class Es1ShellHost {
 		}
 
 		/// <summary><c>Shell_Main</c> from its step 7 on (docs/es1/shell/startup.md#the-start-up), then the frame loop.</summary>
+		/// <param name="biosShiftFlags">The host's lock and shift state as the window loads.</param>
 		private IEnumerable<Es1ShellWait> Main(byte biosShiftFlags) {
 			// 7. FileNames_Load.
 			var data = Es1ShellData.LoadFileNames(_content, _tuning, _build);
@@ -435,6 +434,7 @@ public static class Es1ExitCfg {
 	/// <c>ExitCfg_Read</c> (<c>0001289c</c>): the file's <c>int16</c>, or null when it does not open, where retail asserts
 	/// at severity 5. A file shorter than two bytes gives 0 for the bytes it lacks, an engine guard.
 	/// </summary>
+	/// <param name="installRoot">The install folder.</param>
 	public static short? Read(string installRoot) {
 		string path = Es1MissionFiles.DataPath(installRoot, Es1Shutdown.ExitName);
 		if (!File.Exists(path)) {

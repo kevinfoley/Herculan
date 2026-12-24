@@ -34,6 +34,7 @@ public sealed partial class MechObject {
 	/// (<c>00423b34</c>) builds every member of a group from the one class its discriminator names, so
 	/// the squadmate half never meets a structure or a flyer.</para>
 	/// </summary>
+	/// <param name="world">The running simulation.</param>
 	/// <param name="victim">The machine put out of the fight.</param>
 	/// <param name="wasImmobilised">Whether the victim was already immobilised before this change.</param>
 	internal void CreditNeutralised(SimWorld world, SimObject victim, bool wasImmobilised) {

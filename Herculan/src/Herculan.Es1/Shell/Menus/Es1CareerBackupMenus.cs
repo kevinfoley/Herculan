@@ -35,6 +35,7 @@ public sealed class Es1CareerRecordsMenu : Es1Menu {
 	/// Each case reads the list 1223 found with <c>DUIWindow_FindEnabledControlById</c> (<see cref="Es1Menu.FindList"/>);
 	/// with none, the steps that read it are passed over, an engine guard.
 	/// </summary>
+	/// <param name="message">The menu message.</param>
 	public override void OnMessage(ref Es1MenuMessage message) {
 		var roster = Context.Mission.Roster;
 		switch (message.Target) {
@@ -55,7 +56,7 @@ public sealed class Es1CareerRecordsMenu : Es1Menu {
 				RestoreCase(ref message);
 				break;
 			case Stats:
-				// 0002b22e: the record the stats show, the backup the selected line names.
+				// 0002b22e: the record the stats show, the backup on the selected line.
 				if (FindList(BackupList) is { } list) {
 					roster.Current = roster.NthUsedRecord((short)(list.GetValue() + 1));
 					roster.BackupLine = list.GetValue();
@@ -76,6 +77,7 @@ public sealed class Es1CareerRecordsMenu : Es1Menu {
 	/// <see cref="Es1CareerRoster.CountUsedRecords"/> − 1 selected through its slot <c>+0x24</c>. The target 1221 opens no
 	/// screen.
 	/// </summary>
+	/// <param name="message">The menu message.</param>
 	private void SaveCase(ref Es1MenuMessage message) {
 		var roster = Context.Mission.Roster;
 		if (roster.SaveSlotUsed()) {
@@ -96,6 +98,7 @@ public sealed class Es1CareerRecordsMenu : Es1Menu {
 	/// unless the target is 1710, the career's mission loaded; <c>Career_Save</c>(roster, its dword <c>+7</c>), whose low
 	/// word, <see cref="Es1CareerRoster.Current"/>, is 0; and <c>anm\esiege3.anm</c> to play after the next screen.
 	/// </summary>
+	/// <param name="message">The menu message.</param>
 	private void RestoreCase(ref Es1MenuMessage message) {
 		var roster = Context.Mission.Roster;
 		if (FindList(BackupList) is not { } list) {
@@ -149,6 +152,7 @@ public sealed class Es1SaveWarningAlert : Es1Menu {
 	/// Slot <c>+8</c>, <c>SaveWarningAlert_OnMessage</c> (<c>0002b30a</c>): OVERWRITE makes the backup
 	/// (<see cref="Es1CareerRoster.SaveBackup"/>); both buttons turn the target into the backups, 1220.
 	/// </summary>
+	/// <param name="message">The menu message.</param>
 	public override void OnMessage(ref Es1MenuMessage message) {
 		if (message.Target == Overwrite) {
 			Context.Mission.Roster.SaveBackup();
@@ -185,6 +189,7 @@ public sealed class Es1CareerStatsAlert : Es1Menu {
 	/// set back to <c>Roster_NthUsedRecord</c>(roster, 0), 0; <see cref="Es1ShellScreens.HandleMessage"/>'s <i>back</i>
 	/// then returns to the screen STATS was pressed on.
 	/// </summary>
+	/// <param name="message">The menu message.</param>
 	public override void OnMessage(ref Es1MenuMessage message) {
 		if (message.Target == Done) {
 			var roster = Context.Mission.Roster;
@@ -216,20 +221,10 @@ public sealed class Es1CareerStatsAlert : Es1Menu {
 	public static Es1HotspotHandler StatsHandler(Es1MenuContext context) => (render, rect, _) => DrawStats(context, render, rect);
 
 	/// <summary>
-	/// <c>CareerStatsHotspot_Draw</c> (<c>0001705e</c>) (docs/es1/shell/career.md#the-stats),
-	/// in the window's render context: the alignment 0, the rect filled and framed in <see cref="PanelColor"/>; the ten
-	/// <c>eng\watext.bin</c> labels in <c>cstats_2</c>; the values in <c>cstats_1</c>, each <c>sprintf</c>'d with
-	/// <c>%d</c>, the salvage with <c>%ld KG</c> (<c>0007ed3b</c>). The career's name, the position, the salvage and the
-	/// kills are read from the roster's record its <see cref="Es1CareerRoster.Current"/> names, the missions played and the
-	/// status from <c>CareerRecord_Current</c>'s, the same record in <c>Shell_Mode</c> 1. Retail reads through a null
-	/// careers-log entry and a pilot entry past the four; here such a name, or such a pilot's kills, is not drawn, engine
-	/// guards.
-	/// <para>The expansion's twin, <c>CareerStatsHotspot_Draw</c> (<c>ES1XGO 00017d34</c>), reads each label <c>0xd</c>
-	/// further on (<see cref="Es1ShellLines.StatsLines"/>), moves HERCS: and FLYERS: to <i>x</i> + 56 and their values to
-	/// + 96, STRUCTURES: and MISC: to + 126 and their values to + 171, and the status to + 146, and adds DIFFICULTY:
-	/// (<see cref="Es1ShellLines.DifficultyLabel"/>) at (113, 18) and line <c>0x17</c> + <see cref="Es1MissionLoad.CareerDifficultyLines"/>[the
-	/// roster's <see cref="Es1CareerRoster.Byte0"/>, unsigned] at (136, 27) (disassembly <c>00018134</c>–<c>0001818a</c>).
-	/// Retail reads past the four words for a byte above 3; here such a byte draws no difficulty, an engine guard.</para>
+	/// <c>CareerStatsHotspot_Draw</c> (<c>0001705e</c>) (docs/es1/shell/career.md#the-stats), and the expansion's
+	/// (<c>ES1XGO 00017d34</c>, docs/es1/shell/career.md#the-expansions-career-statistics). Engine guards: where retail reads
+	/// through a null careers-log entry, a pilot entry past the four or a difficulty byte above 3, the name, the kills or the
+	/// difficulty is not drawn.
 	/// </summary>
 	/// <param name="context">The menu context.</param>
 	/// <param name="render">The render context drawn through.</param>
@@ -318,5 +313,6 @@ public sealed class Es1CareerStatsAlert : Es1Menu {
 	private static string? Line(Es1ShellData data, int number) => data.Text is { } text && number < text.Length ? text[number] : null;
 
 	/// <summary><c>sprintf</c>'s <c>%d</c> and <c>%ld</c>: the signed decimal.</summary>
+	/// <param name="value">The number.</param>
 	private static string Decimal(int value) => value.ToString(CultureInfo.InvariantCulture);
 }

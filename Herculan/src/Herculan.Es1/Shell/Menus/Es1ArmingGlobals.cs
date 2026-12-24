@@ -5,14 +5,9 @@ namespace Herculan.Es1.Shell.Menus;
 
 /// <summary>
 /// ARMING's statics, which keep their values from one visit to the next (docs/es1/shell/arming.md#entering-it), and the
-/// weapon list's functions (docs/es1/shell/arming.md#the-weapon-list): <c>Arming_BuildWeaponList</c> and its two helpers,
-/// whose lines <c>Menu_ListLines</c> gives the weapon list. The class is this engine's bundle of those globals, one per
-/// menu context (<see cref="Es1MenuContext.Arming"/>); every member is retail's. The window's other lists' words are
-/// <see cref="Es1ShellLines"/>'.
-/// <para>The expansion's (<c>ES1XGO</c>): <c>Arming_WeaponListPosition</c> (<c>0003421c</c>),
-/// <c>Arming_WeaponAtListPosition</c> (<c>00034278</c>) and <c>Arming_BuildWeaponList</c> (<c>000342d0</c>) read its
-/// tables of 22 weapons (<see cref="Es1ShellLines.CareerWeaponLines"/>), and its availability test is
-/// <c>000344f8</c>, a copy of its <c>Tech_IsAvailable</c>.</para>
+/// weapon list's functions (docs/es1/shell/arming.md#the-weapon-list). This engine's bundle of those globals, one per
+/// menu context (<see cref="Es1MenuContext.Arming"/>). The expansion's functions read its tables of 22 weapons
+/// (<see cref="Es1ShellLines.CareerWeaponLines"/>).
 /// </summary>
 /// <param name="lines">The build's lines, whose weapon tables the list reads.</param>
 public sealed class Es1ArmingGlobals(Es1ShellLines lines) {
@@ -59,6 +54,7 @@ public sealed class Es1ArmingGlobals(Es1ShellLines lines) {
 	public static bool LowMemory => false;
 
 	/// <summary>The table <see cref="WeaponListPosition"/> and the others read: the single mission's in <c>Shell_Mode</c> 0, the career's in any other.</summary>
+	/// <param name="mode"><c>Shell_Mode</c>.</param>
 	private short[] Table(short mode) => mode == 0 ? lines.SingleWeaponLines : lines.CareerWeaponLines;
 
 	/// <summary>
@@ -118,16 +114,10 @@ public sealed class Es1ArmingGlobals(Es1ShellLines lines) {
 	}
 
 	/// <summary>
-	/// <c>Arming_BuildWeaponList</c> (<c>000371ad</c>) (docs/es1/shell/arming.md#the-weapon-list): <see cref="ListLines"/> filled from the mode's table and ended with −1,
-	/// and returned. A weapon is offered when <c>CareerRecord_Current</c>'s equipment state makes it available
-	/// (<c>00037383</c>, a byte-for-byte copy of <c>Tech_IsAvailable</c>, <see cref="Es1EquipmentState.IsAvailable"/>) or
-	/// its stack in the stock <c>[000aad62]</c> is not empty (<see cref="Es1WeaponStock.CountIn"/>). For mount −1 each
-	/// weapon offered below the build's <see cref="Es1ShellLines.WeaponCount"/>, 0 to 16, or in the expansion 0 to 21
-	/// but 17; otherwise 17's line, NONE, then for the chassis' layout records of the mount from the second
-	/// on, the record's weapon when it is offered or is the selected HERC's current mount's weapon (−1 with none). With no
-	/// record nothing is available, a layout the tables lack has no records, and the list stops at its room, engine
-	/// guards. The expansion's (<c>ES1XGO 000342d0</c>) reads the layout at the index its callers give, the chassis'
-	/// <c>HercResources_ChassisIndex</c> (<c>0002c48a</c>), which <see cref="Hangar.Es1HercArt.Layout"/> looks up.
+	/// <c>Arming_BuildWeaponList</c> (<c>000371ad</c>, the expansion's <c>ES1XGO 000342d0</c>)
+	/// (docs/es1/shell/arming.md#the-weapon-list). With no record nothing is available, a layout the tables lack has no
+	/// records, and the list stops at its room, engine guards. The expansion's takes the chassis' index, which
+	/// <see cref="Hangar.Es1HercArt.Layout"/> looks up.
 	/// </summary>
 	/// <param name="context">The menu context.</param>
 	/// <param name="mount">The mount, or −1 for every weapon.</param>
@@ -168,6 +158,7 @@ public sealed class Es1ArmingGlobals(Es1ShellLines lines) {
 	}
 
 	/// <summary><c>Herc_CurrentMountWeapon</c> of the HERC in <c>Hangar_SelectedSlot</c>, −1 with none.</summary>
+	/// <param name="context">The menu context.</param>
 	private static short SelectedMountWeapon(Es1MenuContext context) =>
 		context.Screens.Bay is { } bay && bay.SelectedHerc is { } herc ? bay.Diagrams.CurrentMountWeapon(herc) : (short)-1;
 

@@ -40,7 +40,12 @@ public sealed class Es1SimulationStart : IDisposable {
 	private readonly Es1FullScreenKey? _fullScreenKey;
 	private int _frames;
 
+	/// <param name="world">The mission's world.</param>
+	/// <param name="installRoot">The install the mission runs on.</param>
 	/// <param name="preferences">The install's <c>data\prefs.cfg</c>.</param>
+	/// <param name="input">The window's input, whose controllers are read.</param>
+	/// <param name="keyboard">The host's keyboard; none without one.</param>
+	/// <param name="mouse">The mouse driver, handed to the simulation; none with no host device.</param>
 	/// <param name="viewChain">The views and cameras the mission start built, handed to the simulation.</param>
 	/// <param name="widgets">What <c>Widget_LoadStylesAndFonts</c> loaded at the mission start, handed to the panels.</param>
 	/// <param name="content">The volumes the panels' own files are read from.</param>

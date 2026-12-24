@@ -15,12 +15,10 @@ public static class Es1HitSpheres {
 	public const int MagnitudeLimit = 0x7fff;
 
 	/// <summary>
-	/// <c>Mech_SelectStruckComponent</c> (<c>00009064</c>): the ray's remaining length and
-	/// clearance taken from <paramref name="ray"/>, each node's clusters whose component is occupied tested in turn
-	/// (<c>Mech_ComponentGeometryTest_Candidate</c>, <c>00008f84</c>), each hit kept, so the last, which the cuts make the
-	/// nearest, stands. Answers its distance, the remaining length + 1, and its component; null for a miss.
-	/// <paramref name="partNode"/> gives the object's node transform for a part id, which a node whose part id is not
-	/// negative is composed with.
+	/// <c>Mech_SelectStruckComponent</c> (<c>00009064</c>): the component the ray strikes and its distance, the ray's
+	/// remaining length cut by each hit; null for a miss
+	/// (docs/es1/simulation/component-damage.md#the-struck-component--mech_selectstruckcomponent-00009064).
+	/// <paramref name="partNode"/> gives the object's node transform for a part id.
 	/// </summary>
 	/// <param name="model">The collision model's nodes.</param>
 	/// <param name="occupied">The occupancy flag of each component.</param>
@@ -33,9 +31,8 @@ public static class Es1HitSpheres {
 		int distance = 0;
 		short component = -1;
 		foreach (var node in model) {
-			// Mech_ComponentGeometryTest_Candidate: the node's frame, the object-to-muzzle frame itself for a negative part
-			// id, otherwise the part's node composed with it. Retail passes a null node for a part the shape lacks, which
-			// Transform_Concat reads from address 0; the frame alone here, an engine guard.
+			// Retail passes a null node for a part the shape lacks, which Transform_Concat reads from address 0; the frame
+			// alone here, an engine guard.
 			var frame = node.NodeIndex < 0
 				? toMuzzle
 				: Transform3.Concat(partNode(node.NodeIndex) ?? Transform3.Identity, toMuzzle);
@@ -108,11 +105,8 @@ public static class Es1HitSpheres {
 		node with { Clusters = (node.Clusters ?? []).Select(c => c with { Bound = BoundOf(c.Spheres ?? []) }).ToArray() };
 
 	/// <summary>
-	/// <c>Collision_ComputeBoundingSphere</c> (<c>00008b8c</c>, docs/es1/simulation/component-damage.md#the-bounding-spheres):
-	/// a box from (<see cref="BoundSeed"/>, …) to (−<see cref="BoundSeed"/>, …) widened by each sphere's center ± its radius,
-	/// kept as <c>int16</c>; its middle, each sum an <c>int16</c> halved by an arithmetic shift, as the center, and
-	/// <c>Math_FastMagnitude3D</c> of the greatest corner less the center as the radius. An empty cluster's box stays
-	/// inverted: center 0, radius that of (−10000, −10000, −10000).
+	/// <c>Collision_ComputeBoundingSphere</c> (<c>00008b8c</c>): a cluster's bound
+	/// (docs/es1/simulation/component-damage.md#the-bounding-spheres).
 	/// </summary>
 	public static ColliderSphere BoundOf(ColliderSphere[] spheres) {
 		short minX = BoundSeed, minY = BoundSeed, minZ = BoundSeed;
@@ -170,9 +164,7 @@ public static class Es1HitSpheres {
 		private uint _remaining = remaining;
 
 		/// <summary>
-		/// <c>Collision_ClusterTest</c> (<c>00008f54</c>): the bound (<c>Collision_ClusterBoundTest</c>, <c>00008a88</c>,
-		/// <see cref="RaySphereTest"/> of its center without the cut) and, when it passes, each sphere through the frame
-		/// with the cut (<c>Collision_ClusterSphereTest</c>, <c>00008ab8</c>); the remaining length + 1 when a sphere
+		/// <c>Collision_ClusterTest</c> (<c>00008f54</c>): the bound, then each sphere; the remaining length + 1 when a sphere
 		/// passed, otherwise 0.
 		/// </summary>
 		/// <param name="cluster">The cluster.</param>
@@ -194,11 +186,8 @@ public static class Es1HitSpheres {
 		}
 
 		/// <summary>
-		/// <c>Collision_RaySphereTest</c> (<c>000089d4</c>), the point in muzzle space with the ray along +Y: with <i>r</i> the clearance plus the
-		/// radius as an <c>int16</c> and <i>m</i> <c>Math_FastMagnitude2D</c>(X, Z), a pass needs Y below the remaining
-		/// length, unsigned, <i>m</i> below <see cref="MagnitudeLimit"/>, and the low 16 bits of <i>m</i> + <i>r</i> below
-		/// those of 2<i>r</i>, unsigned. With <paramref name="cut"/> a pass cuts the remaining length to Y − (<i>r</i> −
-		/// <i>m</i>), or 0 when that is not positive.
+		/// <c>Collision_RaySphereTest</c> (<c>000089d4</c>), in muzzle space with the ray along +Y
+		/// (docs/es1/simulation/component-damage.md#the-struck-component--mech_selectstruckcomponent-00009064).
 		/// </summary>
 		/// <param name="cut">Whether a pass cuts the remaining length.</param>
 		/// <param name="radius">The sphere's radius.</param>

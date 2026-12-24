@@ -177,6 +177,9 @@ public sealed class TerrainVisibleRegion {
 	/// when it is positive, so it is met at whichever height passes it more easily. The polygon is
 	/// cut relative to the eye, against left, right, top, bottom, far and near in that order.
 	/// </summary>
+	/// <param name="planes">The view frustum's planes.</param>
+	/// <param name="eye">The viewer's position.</param>
+	/// <param name="polygon">The ground polygon to clip.</param>
 	/// <param name="lowZ">The shift for a component of 0 or less.</param>
 	/// <param name="highZ">The negated shift for a positive component.</param>
 	private static List<Vec3i> ClipGroundPolygon(Plane[] planes, Vec3i eye, List<Vec3i> polygon,

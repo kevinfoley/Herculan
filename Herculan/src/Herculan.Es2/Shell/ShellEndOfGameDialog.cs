@@ -60,6 +60,8 @@ public sealed class ShellEndOfGameDialog {
 	/// under the face and plate the builder writes, and the two lines centred in <c>0x29</c> with no backing.
 	/// </summary>
 	/// <param name="surface">The surface to draw over.</param>
+	/// <param name="text">The shell's text painter.</param>
+	/// <param name="sprites">The screen's sprite art.</param>
 	/// <param name="lit">The widget a press has lit.</param>
 	public void Paint(ShellSurface surface, ShellText? text, HudSpriteSheet? sprites, ShellWidget? lit) {
 		if (!IsOpen) {

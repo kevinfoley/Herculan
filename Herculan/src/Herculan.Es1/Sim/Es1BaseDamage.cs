@@ -9,7 +9,8 @@ namespace Herculan.Es1.Sim;
 /// one damage total, a weak spot that triples a hit, and, once destroyed, eight steps from the kill to a smoking wreck.
 /// </summary>
 public static class Es1BaseDamage {
-	/// <summary><c>BaseHit_Occupancy</c> (<c>000904a0</c>), the hit test's occupancy flags: component 0, the one every retail cluster names.</summary>
+	/// <summary><c>BaseHit_Occupancy</c> (<c>000904a0</c>), the hit test's occupancy flags: component 0, the one every
+	/// retail cluster refers to.</summary>
 	private static readonly bool[] Occupancy = [true];
 
 	/// <summary>What a hit inside the weak spot multiplies the armor figure by.</summary>
@@ -34,25 +35,14 @@ public static class Es1BaseDamage {
 	public const short WreckSmokeKind = 1, WreckSmokePart = -1;
 
 	/// <summary>
-	/// <c>Base_DirectFireHitTest</c> (<c>ES1DBSIM 00003a58</c>), slot
-	/// <c>+0x24</c>:
-	/// <list type="number">
-	/// <item>the shot's armor figure <c>+4</c> through <see cref="Es1MechDamage.ScaleByDifficulty"/> when the side of the
-	/// shot owner's group is 0;</item>
-	/// <item>a wreck (<see cref="Es1Base.IsWreck"/>) or a type with no collision model against the shape its instance
-	/// holds (<see cref="Es1ShapeTests.RaycastShapeVolume"/>), a hit giving its distance + 1; any other 0 when the ray's start
-	/// is farther from it (<c>Math_DistanceBetweenPoints</c>) than the ray's length and clearance plus its radius (slot
-	/// <c>+0x14</c>), and otherwise the struck component (<see cref="Es1HitSpheres.SelectStruckComponent"/>) on the type's
-	/// model and <c>BaseHit_Occupancy</c> in its frame through the ray's, a hit giving its distance + 1;</item>
-	/// <item>on a hit, the point (0, the distance, 0) through the ray's frame; while the structure stands, the armor figure
-	/// times <see cref="WeakSpotFactor"/> (<c>int16</c>) when the point is nearer the weak spot (the type's <c>+0x1e</c>
-	/// through the structure's frame) than its radius <c>+0x24</c>, and <see cref="ApplyDamage"/>(structure, the shot's
-	/// owner, the figure); then, standing or not, the effect of entry 8 + (<c>Math_RandomNext</c> &amp; 3) of the shot's
-	/// effects at the point and debris group <see cref="HitDebrisGroup"/> there.</item>
-	/// </list>
-	/// Answers the distance, or 0. Retail also copies and scales the shield figure <c>+6</c>, which it does not read again;
-	/// that is not kept here. It reads the owner's group unchecked; an owner with no group is not scaled here, an engine
-	/// guard. A shot with no effects makes no effect.
+	/// <c>Base_DirectFireHitTest</c> (<c>ES1DBSIM 00003a58</c>), slot <c>+0x24</c>
+	/// (docs/es1/simulation/structures.md#hits--base_directfirehittest-00003a58): a wreck or a type with no collision
+	/// model is tested against its shape, any other against its sphere model. A hit damages a standing structure, more
+	/// inside the weak spot, then makes an effect and debris. A shot from side 0 takes the difficulty scale. Answers
+	/// the distance + 1, or 0.
+	///
+	/// <para>Retail also scales the shot's shield damage but never uses it, so this does not. Engine guards: an owner
+	/// with no group is not scaled, and a shot with no effects makes none.</para>
 	/// </summary>
 	/// <param name="structure">The structure tested.</param>
 	/// <param name="shot">The shot.</param>
@@ -95,28 +85,23 @@ public static class Es1BaseDamage {
 			ApplyDamage(structure, shot.Owner, armorFigure, globals);
 		}
 
-		// Explosion_Construct (00005af0)(null, point, effect entry 8 + draw & 3).
+		// Explosion_Construct (00005af0)
 		int k = globals.Random.Next() & 3;
 		if (shot.Effects?.ImpactFXArmor[k] is { } effect) {
 			globals.Explosions.Construct(point, effect, globals.Random, globals.Sound);
 		}
 
-		// Debris_ThrowGroup (00005fb8)(group of 000bc1c0, point, 000bc1c6).
+		// Debris_ThrowGroup (00005fb8)
 		globals.Debris.ThrowGroup(HitDebrisGroup, point, globals.Random);
 		return distance;
 	}
 
 	/// <summary>
 	/// The expansion's <c>Base_DirectFireHitTest</c> (<c>ES1XDBSIM 000040b0</c>), slot <c>+0x24</c>
-	/// (docs/es1/simulation/structures.md#the-expansions-structures): <see cref="HitTest"/> with four differences.
-	/// <list type="bullet">
-	/// <item>No difficulty scale: the expansion's sweep has scaled the shot (<see cref="Es1ShotSweep.Raycast"/>).</item>
-	/// <item>On the shape test's path a shot whose armor and shield figures are both 0 takes the armor of
-	/// <see cref="Es1SimGlobals.DirectFireStash"/>.</item>
-	/// <item>The sphere walk's occupancy flags are <see cref="Es1Base.ComponentAlive"/>, and a hit names the struck
-	/// cluster's component; the shape test's names none, −1.</item>
-	/// <item>The damage goes through slot <c>+0x78</c> (<see cref="Es1Base.DamageWrite"/>) with the component.</item>
-	/// </list>
+	/// (docs/es1/simulation/structures.md#the-expansions-structures). Unlike <see cref="HitTest"/> it takes no
+	/// difficulty scale, the expansion's sweep having scaled the shot; on the shape test, a shot whose armor and shield
+	/// damage are both 0 takes the stashed armor damage; a lost component is no longer struck; and the damage goes by
+	/// component.
 	/// </summary>
 	/// <param name="structure">The structure tested.</param>
 	/// <param name="shot">The shot.</param>
@@ -170,15 +155,12 @@ public static class Es1BaseDamage {
 	}
 
 	/// <summary>
-	/// The expansion's <c>Base_ApplyDamage</c> (<c>ES1XDBSIM 00003f2c</c>), slot <c>+0x78</c>, (structure, attacker,
-	/// damage, component) (docs/es1/simulation/structures.md#the-expansions-structures): a component of −1 taken as 0;
-	/// when the component's damage plus <paramref name="damage"/> passes its maximum
-	/// (<see cref="Es1BaseType.ComponentMaximum"/>), the damage set to the maximum and, for component 0, the kill of
-	/// <see cref="ApplyDamage"/> with the attacker's slot <c>+0x64</c> called only when there is one, and for any other its
-	/// alive word cleared; otherwise the damage added. A component at its maximum passes it again on any later damage
-	/// above 0, so a destroyed structure a blast reaches during its collapse is destroyed again
-	/// (docs/es1/simulation/structures.md#the-expansions-structures). A component past the eight, which retail writes past
-	/// the array, takes nothing here, an engine guard.
+	/// The expansion's <c>Base_ApplyDamage</c> (<c>ES1XDBSIM 00003f2c</c>), slot <c>+0x78</c>
+	/// (docs/es1/simulation/structures.md#the-expansions-structures): past its maximum, component 0 destroys the
+	/// structure and any other is lost; a component of −1 is taken as 0. As in retail, a blast during the collapse
+	/// destroys the structure again.
+	///
+	/// <para>Engine guard: a component past the eight takes nothing, where retail writes past the array.</para>
 	/// </summary>
 	/// <param name="structure">The structure damaged.</param>
 	/// <param name="attacker">The object credited, or null.</param>
@@ -221,19 +203,9 @@ public static class Es1BaseDamage {
 	}
 
 	/// <summary>
-	/// <c>Base_ApplyDamage</c> (<c>00003978</c>): the damage added to <see cref="Es1Base.Damage"/> (<c>int16</c>), and when that passes the
-	/// type's hit points <c>+0x08</c>:
-	/// <list type="number">
-	/// <item><see cref="KillMessage"/> when the attacker is <c>LocalPlayerMech</c> and the structure that machine's target;</item>
-	/// <item>the damage set to the hit points, and the attacker's slot <c>+0x64</c>
-	/// (<see cref="IEs1SimObject.CreditNeutralisedTarget"/>)(not already immobilized, the structure);</item>
-	/// <item>destroyed, and the radar off;</item>
-	/// <item>debris group <see cref="KillDebrisGroup"/> thrown at its position;</item>
-	/// <item>the report (<see cref="Es1Base.ReportOutOfAction"/>) and the <c>+0x170</c> action activated when there is one;</item>
-	/// <item>the collapse count set to <see cref="CollapseSteps"/>.</item>
-	/// </list>
-	/// Retail calls the attacker's slot with no null test; its one caller, <see cref="HitTest"/>, passes the shot's owner,
-	/// which is never null here.
+	/// <c>Base_ApplyDamage</c> (<c>00003978</c>) (docs/es1/simulation/structures.md#damage--base_applydamage-00003978):
+	/// adds to the structure's damage total, and once that passes the hit points, destroys the structure and starts the
+	/// collapse.
 	/// </summary>
 	/// <param name="structure">The structure damaged.</param>
 	/// <param name="attacker">The object that fired.</param>
@@ -261,18 +233,10 @@ public static class Es1BaseDamage {
 	}
 
 	/// <summary>
-	/// <c>Base_ThinkTick</c>'s first step, the collapse (docs/es1/simulation/structures.md#the-collapse), while the count is
-	/// not 0: on each expiry of its countdown the count goes down by 1, and then
-	/// <list type="bullet">
-	/// <item>at 7 to 2, an explosion of <see cref="SmallExplosion"/> at a random point of the scatter box through the
-	/// structure's frame, each axis <c>Math_RandomBelow</c>(2<i>e</i>) − <i>e</i> + <i>c</i> with <i>e</i> the type's
-	/// half-extent and <i>c</i> its center, X, then Y, then Z; the countdown reloaded with <see cref="SmallInterval"/>;</item>
-	/// <item>at 1, an explosion of <see cref="LargeExplosion"/> at the type's collapse point <c>+0x0c</c> through the frame;
-	/// the countdown reloaded with <see cref="LargeInterval"/>;</item>
-	/// <item>at 0, the wreck (<see cref="Es1Base.Hulk"/>) in the instance, and <c>Smoke_Construct</c>(null,
-	/// <see cref="WreckSmokeKind"/>, the collapse point, <see cref="WreckSmokePart"/>, the structure).</item>
-	/// </list>
-	/// The countdown, never loaded before the kill, is at 0, so the first step runs on the tick after it.
+	/// <c>Base_ThinkTick</c>'s first step, while the collapse count is not 0
+	/// (docs/es1/simulation/structures.md#the-collapse): each expiry of the countdown takes the count down by 1,
+	/// setting off the small explosions, then the large one, then the wreck and its smoke. The countdown is not loaded
+	/// before the kill, so the first step runs on the next tick.
 	/// </summary>
 	public static void CollapseStep(Es1Base structure, Es1SimGlobals globals) {
 		if (globals.Clock.CountdownTimerTick(ref structure.CollapseCountdown) != 0) {
@@ -283,7 +247,7 @@ public static class Es1BaseDamage {
 		structure.CollapseCount--;
 		if (structure.CollapseCount == 0) {
 			structure.Shape = structure.Hulk;
-			// Smoke_Construct (000069ec), its first shape drawn on the generator 000b5c48.
+			// Smoke_Construct (000069ec), its first shape drawn on the presentation generator.
 			globals.Smoke.Construct(WreckSmokeKind, type.CollapsePoint, WreckSmokePart, structure, globals.PresentationRandom);
 		} else if (structure.CollapseCount == 1) {
 			var at = type.CollapsePoint;

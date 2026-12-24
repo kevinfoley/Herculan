@@ -48,8 +48,7 @@ public sealed class Es1SensorTables {
 }
 
 /// <summary>
-/// The enemy-sighted callout's globals (docs/es1/simulation/sensor-model.md#globals). Each lies past the image's file bytes
-/// (<c>0xadcd8</c> of <c>0xbdd40</c>), so it starts at 0.
+/// The enemy-sighted callout's globals (docs/es1/simulation/sensor-model.md#globals), which start at 0.
 /// </summary>
 public sealed class Es1SensorGlobals {
 	/// <summary>The latch's bytes, the <c>0x64</c> from <c>000af200</c> to <c>000af264</c>.</summary>
@@ -66,12 +65,9 @@ public sealed class Es1SensorGlobals {
 }
 
 /// <summary>
-/// The sensor model: <c>Sim_DetectionTick</c> (<c>ES1DBSIM 0000e240</c>) and its file, <c>Detection_Sweep</c>,
-/// <c>Detection_LineOfSight</c>, <c>Detection_ShareContact</c>, <c>Detection_DecayContacts</c> and the HERC's
-/// <c>Mech_AiEnemySighted</c> (docs/es1/simulation/sensor-model.md). Each walk is over <c>LiveObjectList</c>.
-///
-/// <para>An object with no group, through which retail reads (every walk reads the group's action <c>+0x16</c> and side
-/// <c>+0x14</c>), takes no part in any walk here, an engine guard.</para>
+/// The sensor model: <c>Sim_DetectionTick</c> (<c>ES1DBSIM 0000e240</c>) and its file
+/// (docs/es1/simulation/sensor-model.md). Each walk is over <c>LiveObjectList</c>.
+/// <para>An object with no group, which retail reads through, takes no part in any walk here, an engine guard.</para>
 /// </summary>
 public static class Es1SensorModel {
 	/// <summary><c>SimObject_BearingInSensorArc</c>'s half-width, ±78.75°.</summary>
@@ -105,11 +101,8 @@ public static class Es1SensorModel {
 	public const short EnemySightedMessage = 1;
 
 	/// <summary>
-	/// <c>Sim_DetectionTick</c>, in its three passes over <c>LiveObjectList</c>
-	/// (docs/es1/simulation/sensor-model.md#the-tick--sim_detectiontick-0000e240): the countdowns of each object whose
-	/// group's action is clear, an expired decay countdown reloaded and its contacts decayed; the sweep of each such object
-	/// on side 0 neither immobilized nor destroyed, the player's machine held back to sweep last; and every object's
-	/// <c>+0x9c</c> cleared.
+	/// <c>Sim_DetectionTick</c>'s three passes: countdowns and decay, the sweeps, and the engagement gates cleared
+	/// (docs/es1/simulation/sensor-model.md#the-tick--sim_detectiontick-0000e240).
 	/// </summary>
 	public static void Tick(Es1SimGlobals globals, Es1Mech playerMech) {
 		var live = globals.LiveObjects;
@@ -151,12 +144,8 @@ public static class Es1SensorModel {
 	}
 
 	/// <summary>
-	/// <c>Detection_Sweep</c> (<c>0000e85c</c>), over every object neither immobilized nor
-	/// destroyed whose group's action is clear and whose side is 1 (docs/es1/simulation/sensor-model.md#looking-around--detection_sweep-0000e85c):
-	/// the radar's paint within <see cref="RadarRange"/> when either emits and the two are not both radar-visible; then
-	/// within <see cref="ContactScanRange"/>, unless each knows of the other, each one's look through its sensor arc on the
-	/// bearing between them, the machine's turret twist added and the other's half a turn, or with each knowing of the
-	/// other, the engagement within <see cref="EngagementRange"/>.
+	/// <c>Detection_Sweep</c> (<c>0000e85c</c>): the radar, the looks through the sensor arcs and the engagement
+	/// (docs/es1/simulation/sensor-model.md#looking-around--detection_sweep-0000e85c).
 	/// </summary>
 	/// <param name="machine">The machine sweeping.</param>
 	/// <param name="globals">The simulation's globals.</param>
@@ -207,10 +196,9 @@ public static class Es1SensorModel {
 	}
 
 	/// <summary>
-	/// <c>Detection_LineOfSight</c> (<c>0000e55c</c>): when the
-	/// <i>other's</i> line-of-sight counter is 0, the <i>machine's</i> reloaded with 5000 + a draw below 1000 and the
-	/// machine's cache byte for the other set to whether <c>Sim_RaycastShapes</c>(0, the other's position, the machine's)
-	/// strikes no zone shape; then the cached byte (docs/es1/simulation/sensor-model.md#line-of-sight--detection_lineofsight-0000e55c).
+	/// <c>Detection_LineOfSight</c> (<c>0000e55c</c>): the machine's cached answer for the other, tested against the zone's
+	/// shapes afresh when the <i>other's</i> counter has run out
+	/// (docs/es1/simulation/sensor-model.md#line-of-sight--detection_lineofsight-0000e55c).
 	/// </summary>
 	/// <param name="machine">The machine.</param>
 	/// <param name="other">The other object.</param>
@@ -226,11 +214,8 @@ public static class Es1SensorModel {
 	}
 
 	/// <summary>
-	/// <c>Detection_ShareContact</c> (<c>0000e618</c>): when the two
-	/// are on different sides, each object whose group's action is clear on the spotter's side, the spotter included, within
-	/// <see cref="ShareRange"/> of the contact takes it as a contact, and within <see cref="EngagementRange"/> engages the
-	/// contact and runs its own engagement action (docs/es1/simulation/sensor-model.md#passing-a-contact-on--detection_sharecontact-0000e618).
-	/// <c>Mech_ShareContact</c> (<c>0000d760</c>), the base's slot <c>+0x54</c>, calls it for a hit object with the shooter.
+	/// <c>Detection_ShareContact</c> (<c>0000e618</c>): the contact passed to the spotter's side within
+	/// <see cref="ShareRange"/> (docs/es1/simulation/sensor-model.md#passing-a-contact-on--detection_sharecontact-0000e618).
 	/// </summary>
 	/// <param name="spotter">The object that spotted the contact.</param>
 	/// <param name="contact">The contact.</param>
@@ -258,9 +243,7 @@ public static class Es1SensorModel {
 	}
 
 	/// <summary>
-	/// <c>Detection_DecayContacts</c> (<c>0000e41c</c>): its <c>+0x8f</c> cleared, then each
-	/// object whose group's action is clear, on another side, that it holds as a contact, dropped from both objects'
-	/// contacts unless it lies within <see cref="DecayRange"/> on the ground plane and the line of sight to it is clear
+	/// <c>Detection_DecayContacts</c> (<c>0000e41c</c>): the contacts now out of reach or out of sight dropped
 	/// (docs/es1/simulation/sensor-model.md#decay--detection_decaycontacts-0000e41c).
 	/// </summary>
 	/// <param name="simObject">The object whose contacts decay.</param>
@@ -285,13 +268,8 @@ public static class Es1SensorModel {
 	}
 
 	/// <summary>
-	/// <c>Mech_AiEnemySighted</c> (<c>0000e760</c>), the HERC's slot
-	/// <c>+0x4c</c> (docs/es1/simulation/sensor-model.md#the-enemy-sighted-callout--mech_aienemysighted-0000e760): the byte
-	/// <c>000af264</c> set; for the player's machine the sighted object's latch set; for another machine the rate limit
-	/// ticked, then, when the sighted object's class is not 1, the machine is in <c>PlayerMech</c>'s group, the latch is
-	/// clear, the object is not radar-visible and neither the machine nor <c>PlayerMech</c> knows of it, the latch set and,
-	/// with the rate limit run out, message <see cref="EnemySightedMessage"/> posted on the pilot channel
-	/// (<see cref="Messages.Es1PilotChannel.PostSquadMessage"/>, not forced) and the limit reloaded with 10000.
+	/// <c>Mech_AiEnemySighted</c> (<c>0000e760</c>), the HERC's slot <c>+0x4c</c>: the sighting latched and, for a squadmate,
+	/// perhaps called in (docs/es1/simulation/sensor-model.md#the-enemy-sighted-callout--mech_aienemysighted-0000e760).
 	/// </summary>
 	/// <param name="machine">The machine.</param>
 	/// <param name="sighted">The object sighted.</param>
@@ -321,9 +299,8 @@ public static class Es1SensorModel {
 	}
 
 	/// <summary>
-	/// <c>SimObject_BearingInSensorArc</c> (<c>0000d738</c>): whether the bearing lies within
-	/// ±<see cref="SensorArcHalfWidth"/> of the heading, the two sign-extended to 32 bits, so the sum does not wrap
-	/// (docs/es1/simulation/sim-object-base.md#the-sensor-arc).
+	/// <c>SimObject_BearingInSensorArc</c> (<c>0000d738</c>): whether the bearing lies within the sensor arc about the
+	/// heading; the sum does not wrap (docs/es1/simulation/sim-object-base.md#the-sensor-arc).
 	/// </summary>
 	/// <param name="heading">The heading.</param>
 	/// <param name="bearing">The bearing tested.</param>

@@ -9,11 +9,8 @@ namespace Herculan.Es1.Shell.MessageBox;
 
 /// <summary>
 /// The shell's dialog record <c>Shell_Dialog</c> (<c>0009afc8</c>), which holds the one text box the shell shows at a time
-/// (docs/es1/shell/message-box.md#the-dialog-record): the file's version word <c>+4</c> and the box <c>+6</c>, both 0 from
-/// <c>ShellData_StaticInit</c> (<c>00020b68</c>). Its stream <c>+0</c>, which a loader keeps open only while the box is built, is
-/// not kept here. The record also holds what every box shares: the frame bitmaps <c>DialogBox_FrameBitmaps</c>
-/// (<c>0007ee64</c>), and the shell's globals a box reads, each handed in as its reader. The war map's briefing and the
-/// debriefing load their <c>.ENG</c> blocks into it with <c>Dialog_LoadConditional</c>.
+/// (docs/es1/shell/message-box.md#the-dialog-record). Its stream <c>+0</c> is not kept here. This class also holds what
+/// every box shares: the frame bitmaps, and a reader for each of the shell's globals a box reads.
 /// </summary>
 public sealed class Es1ShellDialog {
 	/// <summary>The version word of a message's file, which makes a <see cref="Es1DigitalDialogBox"/>.</summary>
@@ -24,7 +21,10 @@ public sealed class Es1ShellDialog {
 
 	private readonly Func<string, string, byte[]?>? _read;
 
+	/// <param name="display">The video memory the dialog draws into.</param>
+	/// <param name="dirty">The list of screen rects to bring up to date.</param>
 	/// <param name="read">The shell's resource reader, (folder, name) to the file's bytes or null.</param>
+	/// <param name="player"><c>Shell_LipSyncPlayer</c> (<c>0009afd4</c>).</param>
 	/// <param name="font">The font slot <c>000aacda</c>, the <c>nm_green</c> font.</param>
 	/// <param name="radioOption"><c>Shell_RadioOption</c> (<c>0007fcbc</c>), the shell's copy of the RADIO preference.</param>
 	/// <param name="backdropId"><c>Shell_BackdropId</c> (<c>000817c4</c>).</param>
@@ -82,11 +82,9 @@ public sealed class Es1ShellDialog {
 	public void ReleaseFrameBitmaps() => _frameBitmaps = null;
 
 	/// <summary>
-	/// <c>Dialog_LoadFromFile</c> (<c>00018c36</c>) (docs/es1/formats/bin-string-tables.md#the-load): the box deleted
-	/// (<see cref="DeleteBox"/>), the file opened and its version word read; 0 makes an
-	/// <see cref="Es1DefaultDialogBox"/>, 2 an <see cref="Es1DigitalDialogBox"/> on the file's lines with its talking
-	/// head, any other no box. A file that does not open or read leaves no box and the version as it was, reported,
-	/// where retail reads from the failed stream, an engine guard.
+	/// <c>Dialog_LoadFromFile</c> (<c>00018c36</c>) (docs/es1/formats/bin-string-tables.md#the-load). A file that does not
+	/// open or read leaves no box and the version as it was, reported, where retail reads from the failed stream, an engine
+	/// guard.
 	/// </summary>
 	/// <param name="a">The lip-sync list's <i>a</i>.</param>
 	/// <param name="b">The lip-sync list's <i>b</i>.</param>
@@ -160,13 +158,10 @@ public sealed class Es1ShellDialog {
 	}
 
 	/// <summary>
-	/// <c>Dialog_LoadConditional</c> (<c>00018cdb</c>) (docs/es1/formats/eng-mission-text.md#reading-a-block), the
-	/// loader of a mission's <c>.ENG</c> blocks: the box deleted (<see cref="DeleteBox"/>), the file opened and its
-	/// version word read; 1 makes an <see cref="Es1ConditionalDialogBox"/> from the block of the tag of that ordinal,
-	/// any other no box. The file is read through <see cref="Es1MissionTextTransformer"/>, which finds a block by the
-	/// byte counts where retail searches for the tag's bytes; in every retail file the two find the same blocks. A file
-	/// that does not open or read leaves no box and the version as it was, reported, where retail reads from the failed
-	/// stream, an engine guard.
+	/// <c>Dialog_LoadConditional</c> (<c>00018cdb</c>) (docs/es1/formats/eng-mission-text.md#reading-a-block). The file is
+	/// read through <see cref="Es1MissionTextTransformer"/>, which finds a block by the byte counts where retail searches for
+	/// the tag's bytes; in every retail file the two find the same blocks. A file that does not open or read is guarded as in
+	/// <see cref="LoadFromFile"/>.
 	/// </summary>
 	/// <param name="ordinal">Which block of the tag.</param>
 	/// <param name="tag">The block's tag.</param>

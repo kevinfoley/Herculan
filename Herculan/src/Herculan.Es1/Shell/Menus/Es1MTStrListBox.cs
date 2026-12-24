@@ -22,14 +22,7 @@ public sealed class Es1MTStrListBox : Es1DUIControl {
 
 	private readonly Es1ShellData _data;
 
-	/// <summary>
-	/// <c>MTStrListBox_Ctor</c> (<c>0001e11a</c>): <c>DUIControl_Ctor</c>(list, 0, id, rect), so <c>Tab</c> passes over
-	/// it; the slider's range and selection with tracking 1; the lines, counted into <see cref="Count"/> over the
-	/// slider's max; the frame record, the two fonts and the alignment; the line height, the font's cell height less 1,
-	/// or the rect's (<c>int16</c>) height less 1 when the height is below that; the lines shown, the height over the
-	/// line height, 1 when that is 0, at most the count; the selected line; the first line shown, 0 or so that the
-	/// selected line is the last shown; and <see cref="Es1DUIControl.Changed"/> cleared.
-	/// </summary>
+	/// <summary><c>MTStrListBox_Ctor</c> (<c>0001e11a</c>) (docs/es1/shell/menu-controls.md#the-list-box).</summary>
 	/// <param name="data">The shell's shared data.</param>
 	/// <param name="max">The slider's maximum.</param>
 	/// <param name="min">The slider's minimum.</param>
@@ -145,20 +138,15 @@ public sealed class Es1MTStrListBox : Es1DUIControl {
 	/// Slot <c>+8</c>, <c>MTStrListBox_Draw</c> (<c>0001e584</c>): <c>CornerFrame_Draw</c> with <see cref="Frame"/> over
 	/// the rect, <see cref="DrawLines"/>, and <see cref="Es1DUIControl.Changed"/> cleared.
 	/// </summary>
+	/// <param name="context">The render context of the draw.</param>
 	public override void Draw(Es1ShellRenderContext context) {
 		Es1CornerFrame.Draw(context.Canvas, Frame, Rect, _data.Corners);
 		DrawLines(context);
 		Changed = false;
 	}
 
-	/// <summary>
-	/// <c>MTStrListBox_DrawLines</c> (<c>0001e5b7</c>): the context's alignment set to <see cref="Alignment"/> and its
-	/// field width to the (<c>int16</c>) width less 2; for each row <i>r</i> from 0 while <i>r</i> is below
-	/// <see cref="Shown"/> and line <see cref="FirstShown"/> + <i>r</i> exists, with <i>h</i> the line height: in style 0
-	/// the selected line on a box (<i>x0</i> + 1, <i>y0</i> + <i>r</i><i>h</i> + 1)–(<i>x1</i> − 1, <i>y0</i> +
-	/// <i>r</i><i>h</i> + <i>h</i>) filled in color 4 and framed in 5, in the selected font; every other line in the line
-	/// font; the text from (<i>x0</i> + 3, <i>y0</i> + <i>r</i><i>h</i> + <i>h</i> − 1).
-	/// </summary>
+	/// <summary><c>MTStrListBox_DrawLines</c> (<c>0001e5b7</c>) (docs/es1/shell/menu-controls.md#the-list-box).</summary>
+	/// <param name="context">The render context of the draw.</param>
 	private void DrawLines(Es1ShellRenderContext context) {
 		context.Alignment = Alignment;
 		context.FieldWidth = (short)(Rect.X1 - Rect.X0) - 2;
@@ -274,6 +262,8 @@ public sealed class Es1MTStrListBox : Es1DUIControl {
 	public string? SelectedText() => Line(Selected);
 
 	/// <summary>Slot <c>+0x38</c>, <c>MTStrListBox_SetTrackPoint</c> (<c>0001e404</c>)(list, point): the point's y kept as <see cref="TrackY"/>.</summary>
+	/// <param name="x">The pointer's x.</param>
+	/// <param name="y">The pointer's y.</param>
 	public override void SetTrackPoint(int x, int y) => TrackY = (short)y;
 
 	/// <summary>

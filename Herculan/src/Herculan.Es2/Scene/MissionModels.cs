@@ -184,7 +184,12 @@ public sealed class MissionModels {
 	/// Builds the scene's models once its simulation is set up, binding the shape-derived figures into
 	/// the world as it goes.
 	/// </summary>
+	/// <param name="content">The mounted game archives.</param>
+	/// <param name="theater">The mission's theater.</param>
+	/// <param name="materials">The terrain material table.</param>
+	/// <param name="models">The model library the models are built through.</param>
 	/// <param name="world">The simulation world the shape-derived figures are bound into.</param>
+	/// <param name="objects">The scene's objects.</param>
 	/// <param name="groundShapeModels">The theater's ground-shape set, which the simulation needed before any object joined it.</param>
 	internal static MissionModels Build(GameContent content, TheaterDescriptor theater, TerrainMaterialTable materials,
 			SceneModelLibrary models, SimWorld world, IReadOnlyList<SceneObject> objects,

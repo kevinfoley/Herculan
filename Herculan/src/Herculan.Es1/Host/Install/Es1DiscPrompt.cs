@@ -21,7 +21,7 @@ public static class Es1DiscPrompt {
 	/// </summary>
 	/// <param name="localization">The table the strings are read from.</param>
 	/// <param name="fontPath">The ImGui font.</param>
-	/// <param name="installRoot">The install that needs the disc, which the message names.</param>
+	/// <param name="installRoot">The install that needs the disc, which the message shows.</param>
 	/// <param name="dismissKey">The string of the button that gives up.</param>
 	public static string? Run(LocalizationTable localization, string fontPath, string installRoot, string dismissKey) {
 		var folder = new PathPrompt(localization, "es1_disc_needed", dismissKey, path => Refusal(localization, path, installRoot),

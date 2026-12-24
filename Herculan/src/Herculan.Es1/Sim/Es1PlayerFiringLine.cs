@@ -5,11 +5,10 @@ using Herculan.Es1.Panels;
 namespace Herculan.Es1.Sim;
 
 /// <summary>
-/// The expansion's line of fire, <c>PlayerFiringLine</c> (<c>ES1XDBSIM 000b6be8</c>) and its count
-/// <c>PlayerFiringLineCount</c> (<c>000c3f12</c>): the points <c>Mech_PlayerFireTick</c> (<c>000129f4</c>) lays along
-/// the player's turret on a shot, which the expansion's obstacle avoidance steers the player's squad away from
-/// (docs/es1/simulation/mech-locomotion.md#the-expansions-avoidance). The base game has none. Retail's array starts
-/// empty in each run of the simulator, one mission; the simulation owns one of these.
+/// The expansion's line of fire, <c>PlayerFiringLine</c> (<c>ES1XDBSIM 000b6be8</c>): the points the player's shot lays,
+/// which the expansion's obstacle avoidance steers the player's squad away from
+/// (docs/es1/simulation/mech-locomotion.md#the-expansions-avoidance). The base game has none. Retail's array starts empty
+/// in each run of the simulator, one mission; the simulation owns one of these.
 /// </summary>
 public sealed class Es1PlayerFiringLine {
 	/// <summary>The array's size, 40 elements of 8 bytes, and the ceiling on the count.</summary>
@@ -34,13 +33,8 @@ public sealed class Es1PlayerFiringLine {
 
 	/// <summary>
 	/// <c>Mech_PlayerFireTick</c> (<c>ES1XDBSIM 000129f4</c>): the player's trigger
-	/// (<see cref="Es1WeaponMounts.FireTrigger"/>), then the line. A trigger that fires nothing clears the line. One that
-	/// fires lays it from the machine along its turret, a point every <see cref="Spacing"/>: as many as reach the target,
-	/// from 1 to <see cref="MaxPoints"/>, or <see cref="DefaultPoints"/> with no target.
-	///
-	/// <para>The expansion's <c>Sim_PollPlayerInput</c> (<c>ES1XDBSIM 00060450</c>) calls it while the camera is not driven,
-	/// where the base game's calls <c>WeaponMounts_FireTrigger</c> itself
-	/// (docs/es1/simulation/mech-locomotion.md#the-expansions-avoidance).</para>
+	/// (<see cref="Es1WeaponMounts.FireTrigger"/>), then the line laid or cleared
+	/// (docs/es1/simulation/mech-locomotion.md#the-expansions-avoidance).
 	/// </summary>
 	/// <param name="machine">The player's machine.</param>
 	/// <param name="input">The player's input block.</param>

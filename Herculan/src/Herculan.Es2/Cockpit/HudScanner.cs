@@ -81,5 +81,6 @@ public static class HudScanner {
 		gau.HudScanner is { } point ? (point.Origin.X, point.Origin.Y) : null;
 
 	/// <summary>World units one device pixel of the plot covers — the paint's <c>range / halfSize</c>.</summary>
+	/// <param name="range">The plot's range in world units.</param>
 	public static int WorldUnitsPerPixel(int range) => Math.Max(range / HalfSizeDevice, 1);
 }

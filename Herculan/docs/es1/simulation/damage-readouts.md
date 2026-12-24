@@ -23,7 +23,7 @@ The code is `000107f0`–`00010d5f`. It opens with `Mech_ApplySquadCondition`, a
 - `Component_FillDamageReadouts` reads component 28's entry, internal 21's and their piece and maximum for readout 41, and maxima 0–11 for readouts 20–31.
 - `Component_ReadOverallDamage` ([the readings](component-damage.md#the-readings)) walks the header's internal count, 21, through maxima 0–20.
 
-So on `SPIDER`, whose `.DMG` gives 12 internals ([the files](../formats/dmg-damage-file.md#the-files)), the squad condition reads maxima 12–21, the readouts maxima 12–21 and the overall reading maxima 12–20 past the end of its maxima array.
+So on `SPIDER`, whose `.DMG` gives 12 internals ([the files](../formats/dmg-damage-file.md#the-files)), the squad condition reads maxima 12–21, the readouts maxima 12–21 and the overall reading maxima 12–20 past the end of its maxima array, and [the loadout's join](../formats/dmg-damage-file.md#the-loadouts-join), whose internal is the fit slot + 12, writes a fitted mount's maximum there.
 
 `Component_AllocDamageArrays` takes the two damage arrays from `Mem_New`, 42 and 56 bytes. Through a mission's load the heap rounds a block with its 8-byte header up to a multiple of 8 and zero-fills it ([the heap](memory.md#the-heap)), so internal 21 falls in the 6 bytes the internals' 42 are rounded up by, and component 28 in the 2 bytes after the components' block, which end on a multiple of 8 ([Open](#open)).
 

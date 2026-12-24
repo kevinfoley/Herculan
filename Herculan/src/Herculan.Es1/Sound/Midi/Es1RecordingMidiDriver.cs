@@ -19,8 +19,8 @@ public enum Es1MidiCallKind {
 public readonly record struct Es1MidiCall(Es1MidiCallKind Kind, int Slot, byte[] Bytes);
 
 /// <summary>
-/// A driver that plays nothing and keeps each call, in order. It stands in for a device nothing is written for yet and
-/// is how the song player's output is read without listening: which events reach which slot, and when.
+/// A driver that plays nothing and keeps each call, in order. The song player's output can be read from it without
+/// listening: which events reach which slot, and when.
 /// </summary>
 public sealed class Es1RecordingMidiDriver : IEs1MidiDriver {
 	/// <summary>The calls made so far, oldest first.</summary>

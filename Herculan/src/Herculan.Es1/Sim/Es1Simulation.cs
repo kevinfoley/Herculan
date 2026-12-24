@@ -156,17 +156,16 @@ public sealed class Es1Simulation {
 
 	/// <summary>
 	/// <c>Sim_MainTick</c>: one tick, in retail's order, yielding a wait at each pass of a panel's loop the commands
-	/// raise, the status panel and the death flash among them, from which the caller goes on (plan decision 11). The
-	/// box is set when the tick ends the mission: a command's panel answered 2 (the quit prompt's QUIT, or <c>Q</c>'s
-	/// panel's ending answer), the death flash ran, or the panel of the status the poll raised gave its ending answer
+	/// raise, the status panel and the death flash among them, from which the caller goes on. The box is set when the
+	/// tick ends the mission: a command's panel answered 2 (the quit prompt's QUIT, or <c>Q</c>'s panel's ending
+	/// answer), the death flash ran, or the panel of the status the poll raised gave its ending answer
 	/// (docs/es1/simulation/main-loop.md#which-answer-ends-the-mission).
 	/// </summary>
 	/// <param name="ended">Set when the tick ends the mission.</param>
 	public IEnumerable<Es1Wait> MainTick(StrongBox<bool> ended) {
 		ended.Value = false;
 
-		// 1. The input block; during playback the tick's length is the block's +0x29, the frame's recorded delta. A build
-		// that ends the tape has cleared TapePlayback, and the delta stays the frame before's.
+		// 1. The input block; during playback the tick's length is the frame's recorded delta.
 		var block = Input.Read();
 		if (Input.TapePlayback) {
 			Globals.Clock.SetRecordedTickDelta(block.ReplayTickDelta);
@@ -233,9 +232,7 @@ public sealed class Es1Simulation {
 		if (!Frozen) {
 			Es1SensorModel.Tick(Globals, _playerMech);
 
-			// The systems tick for each machine of g_MechPool, oldest first as Pool_Prev walks it, whose group holds no
-			// action and that is not destroyed. A machine with no group, which retail reads through, is skipped, an engine
-			// guard.
+			// The systems tick. A machine with no group, which retail reads through, is skipped, an engine guard.
 			for (int i = 0; i < _mechPool.Count; i++) {
 				var mech = _mechPool[i];
 				if (mech.Group is { Action: null } && !mech.Destroyed) {
@@ -320,12 +317,11 @@ public sealed class Es1Simulation {
 	}
 
 	/// <summary>
-	/// <c>Sim_DispatchCommand</c>: the command word <paramref name="code"/> to the cockpit, then the window keys, then
-	/// the fifteen cases at <c>00097180</c>, and any other code to <see cref="Viewed"/>'s <c>Mech_HandleCommand</c>,
-	/// whose answer it gives in <paramref name="answer"/>. A case answers 1 plus its panel's term, so 2 ends the mission.
-	/// A panel's case, the cockpit's <c>F11</c> among them, yields a wait at each pass of the panel's loop. The expansion's
-	/// (<c>ES1XDBSIM 00060108</c>) adds <see cref="CtrlAltP"/> and does nothing for <see cref="Ctrl1"/>
-	/// (docs/es1/simulation/main-loop.md#the-expansions-commands).
+	/// <c>Sim_DispatchCommand</c>: the command word <paramref name="code"/> to the cockpit, then its own cases, and any other
+	/// code to <see cref="Viewed"/>'s <c>Mech_HandleCommand</c>, whose answer it gives in <paramref name="answer"/>. A case
+	/// answers 1 plus its panel's term, so 2 ends the mission. A panel's case, the cockpit's <c>F11</c> among them, yields a
+	/// wait at each pass of the panel's loop. The expansion's (<c>ES1XDBSIM 00060108</c>) adds <see cref="CtrlAltP"/> and does
+	/// nothing for <see cref="Ctrl1"/> (docs/es1/simulation/main-loop.md#the-expansions-commands).
 	/// </summary>
 	/// <param name="code">The command word, masked.</param>
 	/// <param name="answer">The answer, set when the walk ends.</param>
@@ -392,9 +388,8 @@ public sealed class Es1Simulation {
 				CenterTurretMode = true;
 				break;
 			case Q: {
-				// Mission_StatusForAlert(1, LocalPlayerMech)'s status in the status panel, as in the tick, with neither the
-				// outnumbered damage nor the death flash; the second term 1 when the answer ends the mission; then
-				// MissionAlertArmed cleared. A status outside the panel's rows raises no panel here, an engine guard.
+				// The status as it stands, without the tick's outnumbered damage or death flash. A status outside the panel's
+				// rows raises no panel here, an engine guard.
 				short status = Es1MissionStatus.StatusForAlert(true, LocalPlayer, Globals);
 				if (Panels != null && (uint)status < (uint)EndingAnswers(Globals.Build).Length) {
 					var term = new StrongBox<int>();
@@ -462,9 +457,8 @@ public sealed class Es1Simulation {
 	}
 
 	/// <summary>
-	/// A status panel case: <c>StatusAlertPanel_Ctor</c>(0, 0, 1, status), run through its slot <c>+0xc</c>, its answer
-	/// in the box, then destroyed with <c>Alert_Dtor</c>(panel, 3). With no <see cref="Panels"/> no panel is raised and
-	/// the answer is 0.
+	/// A status panel case: the panel for the status built, run and destroyed, its answer in the box. With no
+	/// <see cref="Panels"/> none is raised and the answer is 0.
 	/// </summary>
 	/// <param name="status">The mission status.</param>
 	/// <param name="answer">The panel's answer.</param>
@@ -514,16 +508,12 @@ public sealed class Es1Simulation {
 
 		(twist, pitch) = GunsightDrag(block, twist, pitch);
 
-		// Cam_Steer (00000a04)(ViewObjectPtr, trigger, throttle, steer): the axis +0x21 points at as the throttle, +0x1d's as
-		// the steering.
+		// Cam_Steer (00000a04), on the block's two camera axes.
 		ViewChain.Camera.Steer(trigger, cameraY, cameraX);
 
 		if (Viewed.TargetClass == FlyerClass && !cameraDriven) {
-			// Retail's flyer controls, Es1FlyerFlight.ApplyFlightCommand(viewed, throttle, steering) and the viewed object's
-			// +0xa9 set (docs/es1/simulation/flyers.md#the-player-at-a-flyers-controls), are not ported: only N's walk
-			// (NextSquadObject) changes the view's object, over the player's group, and every retail player's group holds
-			// HERCs (HercWorks.Query orders: the 77 player's squads, and every record sharing their group, hold mechs or none), so no
-			// retail mission reaches this branch.
+			// Retail's flyer controls, Es1FlyerFlight.ApplyFlightCommand and the viewed object's +0xa9, are not ported: no
+			// retail mission reaches this branch (docs/es1/simulation/flyers.md#the-player-at-a-flyers-controls).
 		} else if (LocalPlayer.IsAnimated) {
 			TickPlayersMachine(steer, throttle, twist, pitch);
 		}
@@ -571,12 +561,9 @@ public sealed class Es1Simulation {
 	}
 
 	/// <summary>
-	/// The player's machine: <c>Mech_ApplyThrottleInput</c> with <c>ThrottleLeverMode</c>, then the turret, with the range
-	/// to the target <c>+0x15e</c> by <c>Math_DistanceBetweenPoints</c>, 0 with none: disabled it centres; with no twist or
-	/// pitch input, TRACK's latch and a target not destroyed, it tracks the target's position plus its slot <c>+0x34</c>
-	/// offset (<see cref="Es1Turret.TrackPoint"/>) and the centring stops; with input the centring stops; then the centring
-	/// tick, or unless tracking the two axis ticks. TRACK's latch is <see cref="Es1WeaponMounts.TrackLatch"/>, which the
-	/// console's <c>TRACK</c> sets through the weapon manager's per-frame pass.
+	/// The player's machine: the throttle, then the turret, which centres when disabled or told to, tracks the target's aim
+	/// point under TRACK's latch (<see cref="Es1WeaponMounts.TrackLatch"/>) with no twist or pitch input, and otherwise
+	/// follows the axes.
 	/// </summary>
 	private void TickPlayersMachine(short steer, short throttle, short twist, short pitch) {
 		var player = LocalPlayer;
@@ -608,11 +595,10 @@ public sealed class Es1Simulation {
 	}
 
 	/// <summary>
-	/// The gunsight drag on the mouse's bytes <c>+0xb</c> and <c>+0xa</c> (docs/es1/simulation/main-loop.md#the-players-controls--sim_pollplayerinput-0005a0c0):
-	/// <c>+0xb</c> clear disarms it and zeroes what it adds; <c>+0xb</c> with <c>+0xa</c> zeroes the player's twist and
-	/// pitch and disarms it; <c>+0xb</c> alone, once armed, adds −sign(<i>dx</i>)·<i>dx</i>²/64 to the twist and
-	/// sign(<i>dy</i>)·<i>dy</i>²/32 to the pitch, <i>dx</i> and <i>dy</i> the arming point less the pointer. The expansion's
-	/// does not test <c>+0xa</c> (docs/es1/simulation/main-loop.md#the-expansions-controls).
+	/// The gunsight drag on the two mouse buttons
+	/// (docs/es1/simulation/main-loop.md#the-players-controls--sim_pollplayerinput-0005a0c0): while armed, the square of the
+	/// pointer's distance from where it armed is added to the two axes. The expansion's does not test the second button
+	/// (docs/es1/simulation/main-loop.md#the-expansions-controls).
 	/// </summary>
 	/// <param name="block">The tick's input block.</param>
 	/// <param name="twist">The machine's twist axis.</param>
@@ -655,12 +641,9 @@ public sealed class Es1Simulation {
 	}
 
 	/// <summary>
-	/// <c>N</c>'s walk: from <see cref="Viewed"/> on through <c>LiveObjectList</c> with <c>ObjectList_Next</c>
-	/// (<c>0000dba4</c>), which wraps, to the first object whose height (<c>+0x28</c>) is not negative and whose group is
-	/// the player's, the player included. Retail's walk has no end and spins forever when no object passes; this one gives
-	/// up after a full turn of the list and answers null, an engine guard. Only HERCs are taken: a group's members are of
-	/// one kind, and every retail player's group holds mechs (HercWorks.Query orders: the 77 player's squads, and every
-	/// record sharing their group, hold mechs or none), so retail's walk never reaches a flyer
+	/// <c>N</c>'s walk: the next object after <see cref="Viewed"/> in <c>LiveObjectList</c>, wrapping, that is above ground
+	/// and of the player's group, the player included. Retail's walk spins forever when no object passes; this one gives up
+	/// after a full turn and answers null, an engine guard. Only HERCs are taken, since retail's walk never reaches a flyer
 	/// (docs/es1/simulation/flyers.md#the-player-at-a-flyers-controls).
 	/// </summary>
 	private Es1Mech? NextSquadObject() {

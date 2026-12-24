@@ -8,7 +8,7 @@ namespace Herculan.Es1.Settings;
 /// <summary>
 /// Metaltech: Earthsiege's tweak settings, which a host gives <see cref="TweakSettings"/> beside the core's
 /// <see cref="TweakSettingDefinitions"/>, kept in <see cref="FileName"/>. Schema only, as the core's catalog is. Each
-/// is read through the switch its summary names.
+/// is read through the switch its summary links.
 /// </summary>
 public static class Es1TweakSettingDefinitions {
 	/// <summary>
@@ -110,8 +110,7 @@ public static class Es1TweakSettingDefinitions {
 	#region COSMETIC
 	/// <summary>
 	/// Map the textures of the HERCs, flyers and structures with perspective, in place of retail's row walk in screen
-	/// space (plan decision 8, docs/herculan/plan-es1-first-mission.md#decisions). See
-	/// <see cref="Es1MechModels.PerspectiveTextureMapping"/>.
+	/// space. See <see cref="Es1MechModels.PerspectiveTextureMapping"/>.
 	/// </summary>
 	public static readonly TweakSettingDefinition<bool> PerspectiveTextureMapping = new("tweak.es1_perspective_textures", TweakCategory.Cosmetic, defaultValue: false, recommendedValue: true);
 
@@ -123,8 +122,8 @@ public static class Es1TweakSettingDefinitions {
 
 	/// <summary>
 	/// Placed sounds play in stereo, panned by where each lies across the camera's view. This engine's invention.
-	/// <para>Defaults on, an exception to the retail-by-default rule, the user's choice (plan decision 29,
-	/// docs/herculan/plan-es1-first-mission.md#decisions). See <see cref="Es1Sound.Stereo"/>.</para>
+	/// <para>Defaults on, an exception to the retail-by-default rule, the user's choice. See
+	/// <see cref="Es1Sound.Stereo"/>.</para>
 	/// </summary>
 	public static readonly TweakSettingDefinition<bool> Stereo = new("tweak.es1_stereo_sound", TweakCategory.Cosmetic, defaultValue: true, recommendedValue: true);
 

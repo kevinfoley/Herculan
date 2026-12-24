@@ -11,10 +11,9 @@ using Herculan.Engine.Content;
 namespace Herculan.Es1.Sim;
 
 /// <summary>
-/// One structure type's <c>0x3e</c>-byte runtime record at <c>g_BaseTypeTable</c> (<c>ES1DBSIM 000bc18a</c>) + type ×
-/// <c>0x3e</c>: <c>BASES.DAT</c>'s 54 bytes (docs/es1/formats/bases-dat.md#the-type-record) and the collision model slot
-/// <c>+0x3a</c> the load sets (docs/es1/formats/bases-dat.md#the-load). Named here are the fields the structure code reads
-/// (docs/es1/formats/bases-dat.md, "What the structure code reads them as").
+/// One structure type's record in <c>g_BaseTypeTable</c> (<c>ES1DBSIM 000bc18a</c>): <c>BASES.DAT</c>'s fields
+/// (docs/es1/formats/bases-dat.md#the-type-record) and the collision model the load gives it
+/// (docs/es1/formats/bases-dat.md#the-load). Named here are the fields the structure code reads.
 /// </summary>
 public sealed class Es1BaseType {
 	internal Es1BaseType(short type, Es1BaseTypeRecord record, ColliderNode[]? collisionModel) {
@@ -29,7 +28,8 @@ public sealed class Es1BaseType {
 	/// <summary>The file's 54 bytes as <c>HercWorks.Core</c> reads them.</summary>
 	public Es1BaseTypeRecord Record { get; }
 
-	/// <summary><c>+0x00</c>, the type's index, which the status screen draws and names the structure by.</summary>
+	/// <summary><c>+0x00</c>, the type's index, which the status screen draws and looks the structure's name up
+	/// by.</summary>
 	public short Index => Record.TypeIndex;
 
 	/// <summary><c>+0x02</c>, the shape's index in its set.</summary>
@@ -93,12 +93,13 @@ public sealed class Es1BaseType {
 	public short Word34 => Word(0x34);
 
 	/// <summary>
-	/// <c>+0x3a</c>, the type's 6-byte slot of <c>000bc194</c> holding its <c>dat\basecol</c> model, which the load sets
-	/// only for a type whose <see cref="ThreadCount"/> is not 0; null for the others.
+	/// <c>+0x3a</c>, the type's <c>dat\basecol</c> model, which the load gives only a type whose
+	/// <see cref="ThreadCount"/> is not 0, or in the expansion one whose record asks for it; null for the others.
 	/// </summary>
 	public ColliderNode[]? CollisionModel { get; }
 
-	/// <summary>Whether <c>+0x3a</c> is not 0, the test the structures' gathers and the body radius make.</summary>
+	/// <summary>Whether the type has a collision model, the test the structures' gathers and the body radius
+	/// make.</summary>
 	public bool HasCollisionModel => CollisionModel != null;
 
 	/// <summary>The <c>int16</c> at an offset, one of <c>+0x08</c> to <c>+0x34</c>.</summary>
@@ -111,10 +112,10 @@ public sealed class Es1BaseType {
 }
 
 /// <summary>
-/// One shape a structure's instance can hold (its <c>+4</c>): the object <c>BaseType_ResolveShape</c> (<c>000636a4</c>)
-/// loads from a set, or a wreck of <c>dgs\bhulks</c>. A <c>.DGS</c> record is a <c>GridShape</c>, which carries its own
-/// cell sequences and collision volume and wraps its geometry; a <c>dts\bases_an</c> or <c>bases_ae</c> root is a
-/// <c>TSShape</c>, with no volume.
+/// One shape a structure's instance can hold: one <c>BaseType_ResolveShape</c> (<c>000636a4</c>) loads from a set, or a
+/// wreck of <c>dgs\bhulks</c>. A <c>.DGS</c> record is a <c>GridShape</c>, which carries its own cell sequences and
+/// collision volume and wraps its geometry; a <c>dts\bases_an</c> or <c>bases_ae</c> root is a <c>TSShape</c>, with no
+/// volume.
 /// </summary>
 public sealed class Es1BaseShape {
 	private Es1BaseShape(string key, TSObject? geometry, short[]? sequences, Es1GridShape? volume, short radius,
@@ -128,7 +129,7 @@ public sealed class Es1BaseShape {
 		TextureBank = textureBank;
 	}
 
-	/// <summary>The set and index it was loaded from, which names it.</summary>
+	/// <summary>The set and index it was loaded from, which identify it.</summary>
 	public string Key { get; }
 
 	/// <summary>The geometry it is drawn from, or null for a record with none.</summary>
@@ -149,7 +150,7 @@ public sealed class Es1BaseShape {
 	/// <summary><c>+0x26</c>, the bank its textured faces take; null for none.</summary>
 	public DynamixBitmapArray? TextureBank { get; }
 
-	/// <summary>The frame count of a cell sequence, the shape's <c>+0x20</c> entry; 0 past the array.</summary>
+	/// <summary>The frame count of a cell sequence; 0 past the array.</summary>
 	/// <param name="sequence">The cell sequence.</param>
 	public int FrameCount(int sequence) =>
 		Sequences != null && sequence >= 0 && sequence < Sequences.Length ? (ushort)Sequences[sequence] : 0;
@@ -185,10 +186,10 @@ public sealed class Es1BaseTypes {
 		_content = content;
 	}
 
-	/// <summary><c>g_BaseTypeTable</c> (<c>000bc18a</c>), its count <c>000bc188</c>.</summary>
+	/// <summary><c>g_BaseTypeTable</c> (<c>000bc18a</c>).</summary>
 	public IReadOnlyList<Es1BaseType> Types { get; private init; } = [];
 
-	/// <summary><c>dat\bforms</c>' formations, <c>000bc190</c>, its count <c>000bc18e</c>.</summary>
+	/// <summary><c>dat\bforms</c>' formations.</summary>
 	public Es1BaseFormations Formations { get; private init; } = new();
 
 	/// <summary><c>BaseHulkShapes</c> (<c>000bc180</c>), every root of <c>dgs\bhulks</c>, loaded with no bank.</summary>
@@ -209,12 +210,9 @@ public sealed class Es1BaseTypes {
 	public Es1BaseShape? Hulk(short index) => index >= 0 && index < Hulks.Count ? Hulks[index] : null;
 
 	/// <summary>
-	/// <c>Base_LoadResources</c>: <c>dat\bforms</c> and <c>dat\bases</c>, each asserting when it does not open;
-	/// <c>dat\basecol</c>'s models, one a type in type order, installed (<c>+0x3a</c>) on a type whose <c>+0x06</c> is not 0;
-	/// <c>dgs\bhulks</c> through <c>Shape_LoadAllRoots</c> with no skip, which binds no bank; the shape tables empty; and
-	/// <c>dba\basetex</c>. The tables' sizes, the greatest <c>+0x02</c> and <c>+0x04</c> plus one, are not kept: a table
-	/// here holds the entries <see cref="LoadShape"/> fills. The expansion's load, <c>ES1XDBSIM 00005000</c>, reads the
-	/// 70-byte records and installs a model on a type whose <c>+0x44</c> is not 0
+	/// <c>Base_LoadResources</c> (docs/es1/formats/bases-dat.md#the-load): the formations, the types and their
+	/// collision models, the wrecks and the texture bank. The shape tables start empty and hold what
+	/// <see cref="LoadShape"/> fills. The expansion's load (<c>ES1XDBSIM 00005000</c>) reads its longer records
 	/// (docs/es1/formats/bases-dat.md#the-expansions-copy).
 	/// </summary>
 	/// <param name="content">The simulator's volumes.</param>
@@ -244,13 +242,12 @@ public sealed class Es1BaseTypes {
 	}
 
 	/// <summary>
-	/// <c>BaseType_LoadShape</c> (<c>000045a4</c>): with the type's
-	/// <c>+0x06</c> 0 the static table, <c>BaseShapes_Static</c> (<c>000bc176</c>) for side 0 and
-	/// <c>BaseShapes_StaticEnemy</c> (<c>000bc17a</c>) for any other, of <c>dgs\bases</c> or <c>dgs\bases_e</c>; otherwise
-	/// <c>BaseShapes_Animated</c> (<c>000bc16c</c>) or <c>BaseShapes_AnimatedEnemy</c> (<c>000bc170</c>), of <c>dts\bases_an</c>
-	/// or <c>dts\bases_ae</c>. An empty entry <c>+0x02</c> takes chunk <c>+0x02</c> of the set with <see cref="Texture"/> at
-	/// its <c>+0x26</c>; a filled one is left. A type outside the table, which retail reads past it, loads nothing here, an
-	/// engine guard; a chunk the set lacks, where retail asserts, leaves the entry empty.
+	/// <c>BaseType_LoadShape</c> (<c>000045a4</c>)
+	/// (docs/es1/simulation/structures.md#loading-the-shapes--basetype_loadshape-000045a4): loads the type's shape for
+	/// the side, unless it is loaded.
+	///
+	/// <para>Engine guard: a type outside the table, which retail reads past, loads nothing. A chunk the set lacks,
+	/// where retail asserts, leaves the entry empty.</para>
 	/// </summary>
 	/// <param name="side">The side, 0 or the enemy's.</param>
 	/// <param name="type">The structure type.</param>
@@ -267,10 +264,7 @@ public sealed class Es1BaseTypes {
 		_tables[key] = ResolveShape(key.Item1, record.ShapeIndex);
 	}
 
-	/// <summary>
-	/// The entry <c>+0x02</c> of the table the side picks for the type, as <see cref="LoadShape"/> filled it; null when
-	/// empty.
-	/// </summary>
+	/// <summary>The type's shape for the side, as <see cref="LoadShape"/> filled it; null when empty.</summary>
 	/// <param name="type">The base's type.</param>
 	/// <param name="side">The side.</param>
 	public Es1BaseShape? ShapeFor(Es1BaseType type, short side) =>

@@ -3,9 +3,9 @@ using Herculan.Es1.Install;
 namespace Herculan.Es1.World;
 
 /// <summary>
-/// One of the simulator's theaters and the resources it names: the shape library and shape table its zones
-/// place shapes from (docs/es1/formats/zone-terrain.md#which-zone-and-which-theater), and the palette and world file
-/// that header words 8 and 9 pick among its six (docs/es1/formats/wld-world.md#which-file).
+/// One of the simulator's theaters and the resources it uses: the shape library and shape table its zones place shapes
+/// from (docs/es1/formats/zone-terrain.md#which-zone-and-which-theater), and the palette and world file that header
+/// words 8 and 9 pick among its six (docs/es1/formats/wld-world.md#which-file).
 /// </summary>
 /// <param name="Index">Header word 0, an index into <see cref="Names"/>.</param>
 /// <param name="WorldVariant">Header word 9, <i>v</i>.</param>
@@ -24,7 +24,7 @@ public sealed record Es1Theater(int Index, int WorldVariant, int WorldDetail) {
 	/// <summary>How many values <see cref="WorldDetail"/> takes.</summary>
 	public const int WorldDetails = 2;
 
-	/// <summary>The theater's name, which names its shape library <c>dgs\&lt;name&gt;</c>.</summary>
+	/// <summary>The theater's name, which is also its shape library's, <c>dgs\&lt;name&gt;</c>.</summary>
 	public string Name => Names[Index];
 
 	/// <summary>The palette, <c>dpl\world&lt;M&gt;</c>, M = 6<i>t</i> + 2<i>v</i>.</summary>

@@ -66,6 +66,9 @@ public sealed class Es1World {
 	/// The first pass's type registration for the mechs (<c>MechTypeSlot_Allocate</c>, then <c>Mechs_InitAllTypes</c>) and
 	/// the second pass. A type whose files are missing builds no machine; the original asserts.
 	/// </summary>
+	/// <param name="script">The mission's script.</param>
+	/// <param name="content">The volumes the types' files are read from.</param>
+	/// <param name="formations">The HERCs' formations.</param>
 	/// <param name="flyerFormations"><c>dat\FFORMS</c>, which <c>Flyer_LoadResources</c> (<c>0001c558</c>) loads at phase 2.</param>
 	public static Es1World Spawn(Es1MissionScript script, GameContent content, Es1MechFormations formations,
 			Es1FlyerFormations flyerFormations) {
@@ -118,9 +121,8 @@ public sealed class Es1World {
 		world.Globals.FlyerFormations = flyerFormations;
 		// g_FlyerPool, made to the live flyer count by the first pass.
 		world.Globals.Flyers.Capacity = script.Flyers.LiveCount;
-		// Base_LoadResources' phase-2 load (docs/es1/formats/bases-dat.md#the-load); then the first pass's step 6 for the
-		// bases: BaseType_LoadShape with each live slot's kept side byte, sign-extended, in slot order, and g_BasePool made
-		// to the live count through Structure_InitPool (docs/es1/formats/script-dat.md#reading).
+		// Base_LoadResources' phase-2 load (docs/es1/formats/bases-dat.md#the-load), then the first pass's shapes and pool
+		// for the bases (docs/es1/formats/script-dat.md#reading).
 		var baseTypes = Es1BaseTypes.Load(content, build.IsExpansion);
 		world.Globals.Structures.Types = baseTypes;
 		// The expansion's Base_LoadResources also reads dat\lc_wpns, which the landing craft fire by.
@@ -222,9 +224,8 @@ public sealed class Es1World {
 			}
 		}
 
-		// Block 7: each live slot's flyer, from the pool, its point with no height added and its heading, its two actions and
-		// its out-of-action pair. Retail reads a full pool's null unchecked; the pool is made to the live count, so it never
-		// is. A type whose files are missing builds no flyer; the original asserts.
+		// Block 7, the flyers. Retail reads a full pool's null unchecked, which the pool made to the live count never gives.
+		// A type whose files are missing builds no flyer; the original asserts.
 		for (int slot = 0; slot < dat.Flyers.Length && slot < Script.Flyers.Live.Length; slot++) {
 			if (!Script.Flyers.Live[slot] || Script.FlyerTypes[Script.Flyers.Types[slot]] is not { } flyerType
 					|| Globals.Flyers.Construct(flyerType, Globals) is not { } flyer) {
@@ -243,9 +244,8 @@ public sealed class Es1World {
 			flyer.Word174 = (record.Word36, record.Word38);
 		}
 
-		// Block 8: each live slot's structure, Base_Construct with the slot's kept side byte and its record, then its point
-		// with no height added and its heading, its two actions and its out-of-action pair. Retail writes through the answer
-		// with no null test; one the pool or the type's files gave none is passed over here.
+		// Block 8, the structures. Retail writes through Base_Construct's answer with no null test; one the pool or the
+		// type's files gave none is passed over here.
 		for (int slot = 0; slot < dat.Bases.Length && slot < Script.Bases.Live.Length; slot++) {
 			var record = dat.Bases[slot];
 			if (!Script.Bases.Live[slot]
@@ -392,7 +392,7 @@ public sealed class Es1World {
 			OutOfAction = (record.Word54, record.Word56),
 		};
 
-		// The member refs through the slot-to-pool map their kind names; the first record's are the squad's machines.
+		// The member refs through the slot-to-pool map their kind selects; the first record's are the squad's machines.
 		var refs = new int[record.MemberRefs.Length];
 		for (int k = 0; k < refs.Length; k++) {
 			refs[k] = index == 0
@@ -435,6 +435,7 @@ public sealed class Es1World {
 		roster != null && slot >= 0 && slot < roster.Map.Length ? roster.Map[slot] : -1;
 
 	/// <summary><c>Pool_Nth</c> (<c>00063a78</c>) on <c>g_MechPool</c>: the <i>n</i>-th machine built, or null when the walk ends first.</summary>
+	/// <param name="n">The index, counted from 0.</param>
 	private Es1Mech? PoolNth(int n) => n >= 0 && n < MechPool.Count ? MechPool[n] : null;
 
 	private Vec3i PointAt(int index) => index >= 0 && index < Script.Points.Length ? Script.Points[index] : Vec3i.Zero;

@@ -35,7 +35,7 @@ ES1's has nothing in the place of ES2's `+0x4cc`, `+0x4d0` and `+0x4d2`. The tic
 
 ### The queue
 
-ES2's queue ([the queue](../../retail/simulation/cockpit-message-port.md#the-queue)) with ten `0x2c`-byte records, the order at `+0x1b8`, the in-use bytes at `+0x1e0` and the `int16` count at `+0x1ea`. A record holds the id at `+0`, the poster's record's bytes `+2`–`+0x15` at `+2`, attribute byte 1 at `+0x16`, the text pointer at `+0x17`, attribute byte 2, the priority, at `+0x1b`, and the four timings at `+0x1c`–`+0x28` as ES2's; ES1 reads attribute bytes 0 to 6, and the record ends at `+0x2c`, where ES2's holds bytes 7 to 11. Now is the dword `000981c4` throughout the file, where ES2's calls `Time_GetCoarseTicks`.
+ES2's queue ([the queue](../../retail/simulation/cockpit-message-port.md#the-queue)) with ten `0x2c`-byte records, the order at `+0x1b8`, the in-use bytes at `+0x1e0` and the `int16` count at `+0x1ea`. A record holds the id at `+0`, the poster's record's bytes `+2`–`+0x15` at `+2`, attribute byte 1 at `+0x16`, the text pointer at `+0x17`, attribute byte 2, the priority, at `+0x1b`, and the four timings at `+0x1c`–`+0x28` as ES2's; ES1 reads attribute bytes 0 to 6, and the record ends at `+0x2c`, where ES2's holds bytes 7 to 11. Now is the dword `000981c4` throughout the file, where ES2's calls `Time_GetCoarseTicks`. It has ES2's two faults: an insert ahead of a queued message overwrites the last order entry (`0002e6e3`–`0002e726`), and `MessagePort_QueueDropLast` frees the record of `order[order[9]]`, not of the tenth entry (`0002e865`–`0002e880`).
 
 | ES1 | Address | ES2 |
 |---|---|---|

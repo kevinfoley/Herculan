@@ -51,13 +51,13 @@ internal interface IEs1FramePacer {
 /// every retrace (<see cref="Panels.Es1PreferencesRaise"/>), would sink to a few frames a second wherever one draw takes
 /// longer than a retrace, as a world drawn well above the screen's resolution can. A host that keeps up is untouched: a 60 Hz host
 /// still meets all 70 retraces a second.</para>
-/// <para>The tick stands waiting the same way inside a panel's loop, which retail runs within <c>Sim_MainTick</c> (plan
-/// decision 11, <see cref="Es1Wait"/>): a pass of the loop that waits for no retrace ends with the next host frame, and
-/// the tick and the frame after it go on from there. So the frame's work from the tick on, the tick, the camera, the
-/// 3D pass and the frame's end, is one piece the loop holds and resumes, and no other tick starts until it has run. A
-/// routine inside the tick that draws frames of its own, <c>PreferencesPanel_Raise</c>, runs this loop's
-/// <c>Sim_RenderFrame</c> and <c>Sim_EndFrame</c> through <see cref="IEs1Frame"/>, which the loop hands the simulation
-/// when it is wired to the runner; their waits for the monitor stand as the tick's.</para>
+/// <para>The tick stands waiting the same way inside a panel's loop, which retail runs within <c>Sim_MainTick</c>
+/// (<see cref="Es1Wait"/>): a pass of the loop that waits for no retrace ends with the next host frame, and the tick
+/// and the frame after it go on from there. So the frame's work from the tick on, the tick, the camera, the 3D pass and
+/// the frame's end, is one piece the loop holds and resumes, and no other tick starts until it has run. A routine
+/// inside the tick that draws frames of its own, <c>PreferencesPanel_Raise</c>, runs this loop's <c>Sim_RenderFrame</c>
+/// and <c>Sim_EndFrame</c> through <see cref="IEs1Frame"/>, which the loop hands the simulation when it is wired to the
+/// runner; their waits for the monitor stand as the tick's.</para>
 /// </summary>
 public sealed class Es1FrameLoop : IEs1Frame {
 	/// <summary>

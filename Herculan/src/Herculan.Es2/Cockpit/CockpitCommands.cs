@@ -55,30 +55,14 @@ public sealed class CockpitCommands(CockpitDisplays displays, CockpitView view, 
 	/// <summary>
 	/// A completed click, routed to the same state changes the corresponding key already makes.
 	///
-	/// <para>The buttons with nothing behind them yet are deliberately silent rather than stubbed. They still
-	/// hit-test and will still light on press; they simply do nothing on release.</para>
+	/// <para>A button with no case here still hit-tests and lights on press, and does nothing on release.</para>
 	/// </summary>
 	public void ApplyCockpitClick(CockpitClick click) {
-		// The click itself is audible before anything is decided by it. In the original the sound is not
-		// the handler's: it is a one-line virtual (0x438e2c, the only caller of catalog id 0x11 in the
-		// image) sitting in fifteen widget vtables, so a widget clicks because it is that kind of widget,
-		// not because its action did something. That is why a button with nothing behind it still clicks.
-		//
-		// The screen-edge strips are the exception, and for the same structural reason: that virtual
-		// lives in the PanelGadget mixin every gadget carries as a second base, and ScrollTrigger is one
-		// of the four classes that take no mixin at all. It is silent for want of the base, not for want
-		// of an action. See docs/retail/simulation/cockpit-input.md, "The second vtable".
-		//
-		// The system buttons are silent the other way round: SystemGadget carries the mixin, but its own
-		// OnClick (SystemGadget_OnClick, 00434910) goes straight to SystemButtons_OnChildClick and never
-		// calls the mixin's sound slot, which a button reaches only through its class's OnClick.
-		//
-		// The list regions are silent for the same reason: the command display's order column and map
-		// viewport are HDDListGadgets, whose OnClick (HDDListGadget_OnClick, 0044f6ac) only queues the
-		// click for HddCommandScreen_HandleListClick, and the FLASH COMM rows sit under the MFD's
-		// MFDListGadget, whose OnClick (MFDListGadget_OnClick, 00447630) only calls
-		// MfdFlashComm_HandleListClick. See docs/retail/simulation/audio.md, "Sounds a cockpit control makes".
-		if (click.Id.Kind is not (CockpitWidgetKind.ViewEdge or CockpitWidgetKind.SystemButton
+		// The click sound (Widget_ClickSound, 00438e2c) belongs to the widget's class, not to its action, so it
+		// plays before anything is decided and a button with nothing behind it still clicks. The kinds left out
+		// here are those whose retail class does not sound it.
+		// See docs/retail/simulation/audio.md#sounds-a-cockpit-control-makes.
+		if(click.Id.Kind is not (CockpitWidgetKind.ViewEdge or CockpitWidgetKind.SystemButton
 				or CockpitWidgetKind.HddOrderRow or CockpitWidgetKind.HddMapArea
 				or CockpitWidgetKind.MfdFlashCommRow)) {
 			audio.Director?.Play(SoundId.ButtonClick);

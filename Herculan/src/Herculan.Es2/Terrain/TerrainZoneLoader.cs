@@ -52,9 +52,11 @@ public static class TerrainZoneLoader {
 	/// or half of one, is an <see cref="InvalidDataException"/>. Retail reads no zone from its handoff; this lookup is this
 	/// engine's, and the handoff writer is <see cref="Shell.MissionFileLaunch"/>.</para>
 	/// </summary>
+	/// <param name="content">The mounted game archives.</param>
 	/// <param name="zoneIndex">The zone index (e.g. 504 for <c>ZONE504</c>).</param>
 	/// <param name="materials">The shared <c>dat\mat0</c> table.</param>
 	/// <param name="random">Drives the material roll.</param>
+	/// <param name="heightBias">The height bias applied to the heightmap.</param>
 	/// <param name="detailLevel">
 	/// The terrain-detail setting the zone's draw radius comes from — see <see cref="TerrainDetail"/>.
 	/// </param>
@@ -92,6 +94,8 @@ public static class TerrainZoneLoader {
 	/// <param name="zone">The mission's zone files.</param>
 	/// <param name="materials">The shared <c>dat\mat0</c> table.</param>
 	/// <param name="random">The generator the roll is drawn on.</param>
+	/// <param name="heightBias">The height bias applied to the heightmap.</param>
+	/// <param name="detailLevel">The terrain detail level.</param>
 	public static HeightGrid FromZone(ZoneFiles zone, TerrainMaterialTable materials, SimRandom random,
 			byte heightBias = DefaultHeightBias, int detailLevel = TerrainDetail.DefaultLevel) =>
 		PopulateFromBitmap(zone.Heightmap(), zone.CellSizeShift, zone.HeightScale, materials, random, heightBias, detailLevel);

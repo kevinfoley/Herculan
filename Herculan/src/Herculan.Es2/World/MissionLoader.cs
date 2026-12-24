@@ -419,6 +419,8 @@ public static class MissionLoader {
 	}
 
 	/// <summary>A block-11 record reduced to what placement needs.</summary>
+	/// <param name="Index">The group's index.</param>
+	/// <param name="Kind">The kind of unit the group holds.</param>
 	/// <param name="DeploymentAction">
 	/// <b>Which</b> block-5 action the record names (its <c>DeploymentActionRef</c>), or <c>-1</c>. DBSIM
 	/// resolves it into the group record's <c>+0x14</c> action pointer, and that pointer is both the

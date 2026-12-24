@@ -55,6 +55,8 @@ public sealed partial class FlyerObject : SimObject {
 	private readonly ColliderNode[] _collision;
 	private readonly ComponentDamage? _damage;
 
+	/// <param name="name">The type's name.</param>
+	/// <param name="simData">The type's simulator record, or null.</param>
 	/// <param name="collision">
 	/// The type's <c>col\&lt;NAME&gt;.COL</c> hit-sphere model. Empty for two of the three retail
 	/// flyer names — only <c>SKIMMER</c> ships one — and a flyer with no model cannot be struck at

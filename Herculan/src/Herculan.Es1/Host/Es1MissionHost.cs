@@ -28,7 +28,7 @@ using Silk.NET.Input;
 namespace Herculan.Es1.Host;
 
 /// <summary>
-/// The header words that a launch can override as engine aids. Retail has no way to name them: the theater (word 0), the
+/// The header words that a launch can override as engine aids. Retail has no way to set them: the theater (word 0), the
 /// world file's variant (word 9) and its detail (word 8). A null leaves a word as the mission's files set it.
 /// </summary>
 public sealed record Es1HeaderOverrides(int? Theater, int? WorldVariant, int? WorldDetail);
@@ -383,7 +383,7 @@ public static class Es1MissionHost {
 			var cockpitMouse = new Es1CockpitMouse(display.Cursor) { Tape = tape };
 			cockpitMouse.Init(hostMouse);
 			manager = new Es1ViewManager(views, display, player, cockpitMouse, world.Globals, preferences) {
-				// The canvas shown around the screen in a window wider than 4:3 (plan decision 30).
+				// The canvas shown around the screen in a window wider than 4:3.
 				Canvas = new Es1Canvas(),
 			};
 		}
@@ -502,8 +502,8 @@ public static class Es1MissionHost {
 				presenter.Fit(window.FramebufferSize);
 				var worldDraw = draw;
 				var sceneRenderer = renderer;
-				// A cockpit rect's view (the NAV MAP's or the MISSILE CAM's) is drawn from a camera of its own (plan decision 17).
-				// The MISSILE CAM's horizon is its own hzline, with no clouds or scattered points.
+				// A cockpit rect's view (the NAV MAP's or the MISSILE CAM's) is drawn from a camera of its own. The
+				// MISSILE CAM's horizon is its own hzline, with no clouds or scattered points.
 				var rectCamera = new Camera();
 				Es1Backdrop? missileHorizon = null;
 				if (scene.Palette is { } palette && Es1MfdMissileCamScreen.Horizon(palette) is { } horizon) {
@@ -530,7 +530,7 @@ public static class Es1MissionHost {
 					sceneRenderer.LinePolyPixels = livePresenter.PassScale;
 					DrawRectView(gl, sceneRenderer, spriteRenderer, worldDraw, missileHorizon, rectCamera, view, size, viewport);
 				};
-				// The gunsight's pick is answered from what that pass drew (plan decision 16).
+				// The gunsight's pick is answered from what that pass drew.
 				var pick = new Es1WorldPick(gl, sceneRenderer, worldDraw);
 				disposables.Add(pick);
 				presenter.WorldPick = viewport => {

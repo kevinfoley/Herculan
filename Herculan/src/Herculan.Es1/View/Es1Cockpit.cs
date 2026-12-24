@@ -570,9 +570,10 @@ public sealed class Es1Cockpit {
 	private bool _repaintingForward;
 
 	/// <summary>
-	/// <b>This engine's own</b> (plan decision 30): view 0's instruments repainted during a glance, into the display the
-	/// view manager has put in place (<see cref="Es1ViewManager.DrawCanvasPanels"/>). It runs the slots of <see cref="InvalidateWidgets"/> that only draw.
-	/// <see cref="DrawToCockpit"/> copies nothing while it runs, because the target is one page.
+	/// <b>This engine's own</b>: view 0's instruments repainted during a glance, into the display the view manager has
+	/// put in place (<see cref="Es1ViewManager.DrawCanvasPanels"/>). It runs the slots of
+	/// <see cref="InvalidateWidgets"/> that only draw. <see cref="DrawToCockpit"/> copies nothing while it runs,
+	/// because the target is one page.
 	/// <para>The paints leave state behind them, such as the throttle knob's saved screen and the bars' painted values.
 	/// That state does not matter: the update slots draw nothing in a glance, and the return to view 0
 	/// (<see cref="Es1ViewManager.SetView"/>) runs <see cref="InvalidateWidgets"/> on the display before they draw again.</para>
@@ -628,7 +629,7 @@ public sealed class Es1Cockpit {
 	/// <summary>
 	/// <c>CockpitWidgets_TranslateForView</c> (<c>0002ced0</c>)(cockpit, delta), from the view changes: the root widget
 	/// moved by the delta, so a press is tested from the moved origin; the delta taken off the canvas context's origin;
-	/// and once the strips exist, <see cref="FlipScrollTriggers"/>. The instruments' moves are plan step 6c's.
+	/// and once the strips exist, <see cref="FlipScrollTriggers"/>.
 	/// </summary>
 	public void TranslateForView(int dx, int dy) {
 		Root.TranslateForView(dx, dy);
@@ -687,7 +688,7 @@ public sealed class Es1Cockpit {
 	/// <c>CockpitWidgets_HandleCommand</c>: 0 while the widgets are off; otherwise the case of the 24 codes at
 	/// <c>CockpitWidgets_CommandCodes</c> (<c>00092f34</c>) by the manager's current view, and any other code to the
 	/// instruments. <c>F11</c>'s case runs the objectives panel's loop inside the tick, yielding a wait at each of its
-	/// passes (plan decision 11), and answers once the panel is down.
+	/// passes, and answers once the panel is down.
 	/// </summary>
 	/// <param name="code">The command code.</param>
 	/// <param name="panels">The in-mission panels' shared state, from which <c>F11</c> builds its panel; with none it builds none and still answers 1, an engine guard as for <see cref="Es1Simulation.Panels"/>.</param>
@@ -765,9 +766,8 @@ public sealed class Es1Cockpit {
 	/// which its caller discards.
 	/// <para>Retail's two stick models that make buttons 4–7 make them from a hat: option 3's from port axis 3 and
 	/// option 5's from buttons 0–3 held together (docs/es1/simulation/joystick.md#hats-and-throttles). A modern
-	/// controller's own hat is not read (docs/herculan/plan-es1-first-mission.md, "What the slice leaves out"), so on one
-	/// these buttons come only from those two models: option 5's from its buttons, and option 3's from whatever the
-	/// throttle role puts on axis 3.</para>
+	/// controller's own hat is not read, so on one these buttons come only from those two models: option 5's from its
+	/// buttons, and option 3's from whatever the throttle role puts on axis 3.</para>
 	/// </summary>
 	/// <param name="block">The input block.</param>
 	public void PollViewDevice(Es1PlayerInputBlock block) {

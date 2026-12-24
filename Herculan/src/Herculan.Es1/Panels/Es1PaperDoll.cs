@@ -31,21 +31,22 @@ public static class Es1PaperDoll {
 	}
 
 	/// <summary>
-	/// <c>Damage_ToConditionState</c> (<c>ES1DBSIM 00030eb8</c>): with intact = (256 −
-	/// damage) × 100 &gt;&gt; 8, 0 at 90 or more, 1 at 74 or more, 2 at 51 or more, 3 at 1 or more, else 4.
+	/// <c>Damage_ToConditionState</c> (<c>ES1DBSIM 00030eb8</c>): the band of the intact percentage, 0 at 90 or more to
+	/// 4 below 1.
 	/// </summary>
 	/// <param name="damage">The damage reading, out of <c>0x100</c>.</param>
+	/// <returns>The state.</returns>
 	public static short ToConditionState(int damage) => Band((0x100 - damage) * 100 >> 8);
 
 	/// <summary>
-	/// <c>Damage_PickRegionTint</c> (<c>00030dc4</c>)(out, region, damage): the
-	/// state of <see cref="ToConditionState"/>'s bands and the palette index the region is tinted with: for modes 0, 2
-	/// and 3, 54, 57, 92, 51 and 62 by state; for mode 1 the region's <c>colorId</c> for state 0, <c>colorId</c> less the
-	/// state for states 1 and 2 (60 plus the state when <c>colorId</c> is 60), and 48 and 62 for states 3 and 4. A mode
-	/// above 3, where retail writes what two registers held, gives state 0 and the region's <c>colorId</c>, an engine guard.
+	/// <c>Damage_PickRegionTint</c> (<c>00030dc4</c>): the damage state and the palette index the region is tinted
+	/// with, fixed colors by state or, for mode 1, shades of the region's <c>colorId</c>. A mode above 3, where retail
+	/// writes what two registers held, gives state 0 and the <c>colorId</c>, an engine guard
+	/// (docs/es1/simulation/paper-doll.md#tinting).
 	/// </summary>
 	/// <param name="region">The region.</param>
 	/// <param name="damage">The damage reading.</param>
+	/// <returns>The state and the tint.</returns>
 	public static (short State, int Tint) PickRegionTint(PaperDollGraphic.ViewRegion region, int damage) {
 		short state = ToConditionState(damage);
 		switch (region.RecolorMode) {
@@ -65,10 +66,9 @@ public static class Es1PaperDoll {
 	}
 
 	/// <summary>
-	/// <c>PaperDoll_RecolorRect</c> (<c>00030818</c>): the display's draw page made its source page, and the rect moved
-	/// by the canvas's translation walked a row at a time, left to right, each pixel of the draw page read
-	/// and rewritten as <see cref="RecolorMode"/> says, with no clip. A pixel the world was drawn into, which retail
-	/// reads as the world's own index, is left, an engine guard.
+	/// <c>PaperDoll_RecolorRect</c> (<c>00030818</c>): rewrites each pixel of the draw page in the rect as the mode
+	/// says, with no clip. A pixel the world was drawn into, which retail reads as the world's own index, is left, an
+	/// engine guard.
 	/// </summary>
 	/// <param name="canvas">The canvas whose draw page is recolored.</param>
 	/// <param name="mode">The recolor mode (<see cref="RecolorMode"/>).</param>
@@ -105,11 +105,9 @@ public static class Es1PaperDoll {
 	}
 
 	/// <summary>
-	/// <c>PaperDoll_RecolorRectFromArt</c> (<c>00030ab4</c>) (docs/es1/simulation/paper-doll.md#tinting): <see cref="RecolorRect"/>, except that mode 0 tests the art's pixel
-	/// rather than the screen's and walks even when tint = key. The art's pixel for a screen pixel (<i>x</i>,
-	/// <i>y</i>) of the rect is the byte at (<i>y</i> − the origin's <i>y</i>) × the art's width + (<i>x</i> − the
-	/// origin's <i>x</i>), with no bounds, so an offset past the width reads on into the next row; a pixel of
-	/// key to key + 2 writes itself + (tint − key) to the draw page. An offset
+	/// <c>PaperDoll_RecolorRectFromArt</c> (<c>00030ab4</c>) (docs/es1/simulation/paper-doll.md#tinting):
+	/// <see cref="RecolorRect"/>, except that mode 0 tests the art's pixel rather than the screen's and walks even when
+	/// tint = key. The art is read with no bounds, so an offset past its width reads into the next row. An offset
 	/// outside the art's bytes, which retail reads unchecked, writes nothing, an engine guard.
 	/// </summary>
 	/// <param name="canvas">The canvas whose draw page is recolored.</param>
@@ -149,21 +147,19 @@ public static class Es1PaperDoll {
 	}
 
 	/// <summary>
-	/// <c>PaperDoll_BuildWeaponIcons</c> (<c>0003058c</c>) (docs/es1/simulation/paper-doll.md#the-weapon-icons): an icon for each hardpoint <i>n</i> of the chassis' paper
-	/// doll. Its <see cref="Es1WeaponIcon.MountIndex"/> is the first position in the gun layout whose slot byte is
-	/// <i>n</i>, or the layout's count when none is, and its mount the mount array's entry there. With no mount, or a
-	/// template whose damage icon (<c>+0x50</c>) is −1, the icon has no bitmap, and its point, rect and flags, which retail
-	/// leaves as the allocation held and the damage screen's recolor passes then walk, are 0 here, an engine guard. Otherwise its frame is the icon number × 2
-	/// plus the hardpoint's <c>frameOffset</c>, as an <c>int16</c>, its bitmap that frame of the bank and its
-	/// size that entry of the sizes; its point the hardpoint's, moved left by the width (alignment bits 0–2
-	/// = 2) or half of it (4) and up by the height (the other bits = <c>0x10</c>) or half of it (<c>0x20</c>); its rect
-	/// from that point to it plus the size; its blit flags the hardpoint's, and for flags 2 the point moved left again by
-	/// the bitmap's width less the size's. A frame past the bank or the sizes, and a position past the mount array, which
-	/// retail reads unchecked, give no bitmap, a size of 0 or no mount, engine guards.
+	/// <c>PaperDoll_BuildWeaponIcons</c> (<c>0003058c</c>) (docs/es1/simulation/paper-doll.md#the-weapon-icons): an
+	/// icon for each hardpoint of the chassis' paper doll, pictured by the weapon mounted there and placed by the
+	/// hardpoint's alignment.
+	///
+	/// <para>Engine guards: a hardpoint with no mount or no icon gets 0 for the point, rect and flags, which retail
+	/// leaves as the allocation held and the damage screen's recolor passes then walk; and a frame past the bank or the
+	/// sizes, or a position past the mount array, which retail reads unchecked, gives no bitmap, a size of 0 or no
+	/// mount.</para>
 	/// </summary>
 	/// <param name="machine">The machine whose paper doll is built.</param>
 	/// <param name="bank">The icon bitmaps, or null.</param>
 	/// <param name="sizes">The icon sizes, or null.</param>
+	/// <returns>The icons, one a hardpoint.</returns>
 	public static IReadOnlyList<Es1WeaponIcon> BuildWeaponIcons(Es1Mech machine, IReadOnlyList<DynamixBitmap>? bank,
 			WeaponPaperDiagram? sizes) {
 		var hardpoints = machine.Type.PaperDoll?.Hardpoints ?? [];
@@ -221,12 +217,11 @@ public static class Es1PaperDoll {
 	}
 
 	/// <summary>
-	/// <c>Sim_StartMission</c>'s step 13 for the weapon icons (docs/es1/simulation/main-loop.md#the-mission-start--sim_startmission-0005a9dc):
-	/// <see cref="Es1Mech.WeaponIcons"/> = <see cref="BuildWeaponIcons"/> for every machine of the pool. The
-	/// bank, <c>PaperDoll_WeaponIconBank</c> (<c>000b0f14</c>), <c>dba\weapons</c>, and the sizes,
-	/// <c>WeaponIconSizes</c> (<c>000b0f18</c>), <c>pdg\weapons</c>, which retail's <c>PaperDoll_InitTables</c>
-	/// (<c>00030288</c>) loads with the chassis types, are read here through the resources reader, as nothing else
-	/// reads them; a missing file gives none.
+	/// <c>Sim_StartMission</c> 's building of the weapon icons
+	/// (docs/es1/simulation/main-loop.md#the-mission-start--sim_startmission-0005a9dc):
+	/// <see cref="Es1Mech.WeaponIcons"/> for every machine of the pool. The bank <c>dba\weapons</c> and the sizes
+	/// <c>pdg\weapons</c>, which retail's <c>PaperDoll_InitTables</c> (<c>00030288</c>) loads with the chassis types,
+	/// are read here, as nothing else reads them; a missing file gives none.
 	/// </summary>
 	/// <param name="pool">The machines.</param>
 	/// <param name="resources">The volumes' reader, (folder, file name) to a file's bytes; none when null.</param>

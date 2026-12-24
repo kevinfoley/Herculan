@@ -628,14 +628,14 @@ public sealed class ComponentDamage {
 	/// </summary>
 	public const short DestroyedCell = 2;
 
-	/// <summary><see cref="DestructionFlags"/> bit 1 — the whole object goes up, and its other fires go out.</summary>
+	/// <summary><c>DestructionFlags</c> bit 1 — the whole object goes up, and its other fires go out.</summary>
 	public const int DestructionFlagWholeObjectFire = 0x2;
 
-	/// <summary><see cref="DestructionFlags"/> bit 3 — this part alone catches fire.</summary>
+	/// <summary><c>DestructionFlags</c> bit 3 — this part alone catches fire.</summary>
 	public const int DestructionFlagComponentFire = 0x8;
 
 	/// <summary>
-	/// <see cref="DestructionFlags"/> bit 2 — this component's loss is the big explosion, and the one
+	/// <c>DestructionFlags</c> bit 2 — this component's loss is the big explosion, and the one
 	/// that silences the rest of its cascade group.
 	/// </summary>
 	public const int DestructionFlagMajorEffect = 0x4;

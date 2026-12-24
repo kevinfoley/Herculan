@@ -6,20 +6,17 @@ using Herculan.Es1.View;
 namespace Herculan.Es1.Messages;
 
 /// <summary>
-/// The pilot channel, the cockpit's <c>+0x203</c>: <c>MsgPort</c> with the table <c>DialogPortVtable</c>
-/// (<c>000931b6</c>) and two save-under buffers, the screen under the box <c>+0x468</c> and the box as painted
-/// <c>+0x46c</c>, a <c>0x474</c>-byte object (docs/es1/simulation/cockpit-messages.md#the-pilot-channel). A squadmate's
-/// line goes up in a box of the squadmate's color, sized to the line and centered on the 320-wide screen, with the
-/// speaker's name before it. The show plays nothing: the speaker's comm box on the Heads-Down Display speaks the line,
-/// and its begin and end callbacks (<see cref="Hdd.Es1HddDisplay"/>'s, added with
-/// <see cref="Es1MessagePort.AddBeginCallback"/> and <see cref="Es1MessagePort.AddEndCallback"/>) and its writes of the
-/// ready and cancelled latches (<see cref="Hdd.Es1HddCommBox.Service"/>) put a line up as the face begins to talk and
-/// take it down once the script has ended.
+/// The pilot channel (<c>DialogPortVtable</c>, <c>000931b6</c>)
+/// (docs/es1/simulation/cockpit-messages.md#the-pilot-channel). A squadmate's line goes up in a box of the squadmate's
+/// color, sized to the line and centered on the 320-wide screen, with the speaker's name before it. The show plays
+/// nothing: the speaker's comm box on the Heads-Down Display speaks the line. The begin and end callbacks of
+/// <see cref="Hdd.Es1HddDisplay"/> and the latch writes of <see cref="Hdd.Es1HddCommBox.Service"/> put the line up as
+/// the face begins to talk and take it down once the script has ended.
 ///
 /// <para>The box is lifted off the screen and put back around everything that draws under it: the cockpit's frame puts
-/// the screen back (<see cref="RestoreBackground"/>) before the 3D pass and <c>Sim_RenderFrame</c>'s
-/// <see cref="Update"/> saves the new screen under it and paints it again after; the view changes and the Heads-Down
-/// Display's screen copy do the same around their own draws.</para>
+/// the screen back (<see cref="RestoreBackground"/>) before the 3D pass, and <see cref="Update"/> saves the new screen
+/// under it and paints it again after. The view changes and the Heads-Down Display's screen copy do the same around
+/// their own draws.</para>
 /// </summary>
 public sealed class Es1PilotChannel : Es1MessagePort {
 	/// <summary>The characters of the message's text <c>PilotMessagePort_ComposeLine</c> appends, its <c>strncat</c>'s count.</summary>
@@ -43,15 +40,14 @@ public sealed class Es1PilotChannel : Es1MessagePort {
 	private ushort[]? _painted;
 
 	/// <summary>
-	/// <c>DialogPort_Ctor</c> (<c>0002f3d8</c>)(0, rect), the <c>.GAU</c> record + 1668
-	/// (docs/es1/simulation/cockpit-messages.md#building-the-two-ports): <c>MessagePort_CtorBase</c> and the table
-	/// <c>000931b6</c>. Retail's two buffers are <c>Region_PixelCount</c> of the rect each; here each is the size of the
-	/// box it last saved.
+	/// <c>DialogPort_Ctor</c> (<c>0002f3d8</c>) (docs/es1/simulation/cockpit-messages.md#building-the-two-ports).
+	/// Retail's two save buffers are the size of the rect; here each is the size of the box it last saved.
 	/// </summary>
 	/// <param name="cockpit">The cockpit.</param>
 	/// <param name="rect">The channel's rectangle.</param>
 	/// <param name="tables">The message tables.</param>
-	/// <param name="font"><c>ColorSchemePanels</c>[2], <c>cpred</c> (<c>00092d48</c>), the line's font; none draws no text and measures 0.</param>
+	/// <param name="font"><c>ColorSchemePanels</c>[2], <c>cpred</c> (<c>00092d48</c>), the line's font; none draws no
+	/// text and measures 0.</param>
 	internal Es1PilotChannel(Es1Cockpit cockpit, Es1Rect rect, Es1MessageTables tables, HudFont? font)
 		: base(cockpit, rect, tables) {
 		_font = font;
@@ -61,10 +57,9 @@ public sealed class Es1PilotChannel : Es1MessagePort {
 	public string LineBuffer { get; private set; } = string.Empty;
 
 	/// <summary>
-	/// <c>Ai_PostSquadMessage</c> (<c>0001a188</c>) (docs/es1/simulation/cockpit-messages.md#posting): unless the machine is destroyed
-	/// (<see cref="Es1Mech.Destroyed"/>, <c>+0x93</c>) and force is clear, {id, machine} posted to the
-	/// pilot channel of <c>CockpitViewInstance</c> (<c>CockpitView_GetSquadMessagePort</c>, <c>0002d614</c>), the post
-	/// reading the id's low byte. With no cockpit built, which retail always has, nothing.
+	/// <c>Ai_PostSquadMessage</c> (<c>0001a188</c>) (docs/es1/simulation/cockpit-messages.md#posting): posts a line
+	/// about a machine to the pilot channel, unless the machine is destroyed and <paramref name="force"/> is clear.
+	/// With no cockpit built, which retail always has, nothing.
 	/// </summary>
 	/// <param name="globals">The simulation's globals.</param>
 	/// <param name="machine">The machine the message is about.</param>
@@ -79,17 +74,10 @@ public sealed class Es1PilotChannel : Es1MessagePort {
 	}
 
 	/// <summary>
-	/// Slot <c>+4</c>, <c>PilotMessagePort_Show</c> (<c>0002f4f4</c>): false while a view change is staged. Otherwise the
-	/// line composed (<see cref="SetText"/>) and up, and the display's page drawn (<c>+0x8c</c>) made its source page;
-	/// inside the canvas push, with <i>w</i> the line's width in <c>cpred</c> and (<i>ox</i>, <i>oy</i>) the canvas
-	/// origin: the box's <i>x0</i> = <i>ox</i> + <see cref="BoxLeft"/> − <i>w</i> / 2 and <i>x1</i> = <i>x0</i> + <i>w</i>
-	/// + <see cref="BoxPadding"/> on its own rows, each halving an arithmetic shift; the screen under the box moved by the
-	/// origin saved (<c>Region_Save</c>, <c>+0x468</c>); the box filled and framed in the speaker's slot color
-	/// (<see cref="Es1Cockpit.SquadSlotColor"/>) and the one below it, or <see cref="NoSpeakerFill"/> and
-	/// <see cref="NoSpeakerFrame"/> for a subject in no slot; the line drawn from (<i>ox</i> + <see cref="TextCenter"/> −
-	/// <i>w</i> / 2, <i>y1</i> − 1); the box copied to the page on the screen
-	/// (<see cref="Es1MessagePort.CopyBoxBetweenPages"/>, 1); the box as painted saved (<c>+0x46c</c>); the cursor drawn
-	/// again unless the current view is 4; and the page drawn made the draw page. Answers true.
+	/// <c>PilotMessagePort_Show</c> (<c>0002f4f4</c>) (docs/es1/simulation/cockpit-messages.md#the-pilot-channel):
+	/// false while a view change is staged. Otherwise puts the current message up in a box sized to it, keeping the
+	/// screen under the box and the box as painted for the later repaints, and answers true. As retail's, the saves add
+	/// the canvas origin to the box and the restores do not.
 	/// </summary>
 	protected override bool Show() {
 		if (Cockpit.ViewChangeStaged) {
@@ -124,12 +112,10 @@ public sealed class Es1PilotChannel : Es1MessagePort {
 	}
 
 	/// <summary>
-	/// Slot <c>+8</c>, <c>PilotMessagePort_ComposeLine</c> (<c>0002f454</c>)(port, record):
-	/// <see cref="LineBuffer"/> emptied with no record; otherwise the speaker's name, <c>Squad_PilotName</c> of the
-	/// subject's squadmate slot (<see cref="Es1Cockpit.SquadPilotName"/>) or <see cref="NoSpeaker"/> for a subject in no
-	/// slot, a null one included, then <see cref="NameSeparator"/> and the first <see cref="TextLimit"/> characters of the
-	/// record's text; answers it. A slot whose name is not set, which retail's squadmates never are, reads as empty, an
-	/// engine guard.
+	/// <c>PilotMessagePort_ComposeLine</c> (<c>0002f454</c>): composes <see cref="LineBuffer"/> from the speaker's
+	/// name, <see cref="NameSeparator"/> and the record's first <see cref="TextLimit"/> characters, or empties it with
+	/// no record; answers it. A subject in no squadmate slot, a null one included, is signed <see cref="NoSpeaker"/>. A
+	/// slot whose name is not set, which retail's squadmates never are, reads as empty, an engine guard.
 	/// </summary>
 	/// <param name="record">The message, or null.</param>
 	protected override string SetText(Es1QueuedMessage? record) {
@@ -146,9 +132,9 @@ public sealed class Es1PilotChannel : Es1MessagePort {
 	}
 
 	/// <summary>
-	/// Slot <c>+0xc</c>, <c>PilotMessagePort_Erase</c> (<c>0002f7ec</c>): true with no line up; false while a view change
-	/// is staged; otherwise each end callback run with the current message, the screen under the box put back inside the
-	/// canvas push, the box copied to the page on the screen, the line down, and true.
+	/// <c>PilotMessagePort_Erase</c> (<c>0002f7ec</c>) (docs/es1/simulation/cockpit-messages.md#the-pilot-channel), the
+	/// take-down: runs the end callbacks, then puts the screen under the box back. True with the line down, including
+	/// when none was up; false while a view change holds it up.
 	/// </summary>
 	protected override bool Erase() {
 		if (!LineUp) {
@@ -172,10 +158,9 @@ public sealed class Es1PilotChannel : Es1MessagePort {
 	}
 
 	/// <summary>
-	/// Slot <c>+0x10</c>, <c>PilotMessagePort_Update</c> (<c>0002f8c4</c>), once a frame from <c>Sim_RenderFrame</c>
-	/// after the gunsight (docs/es1/simulation/main-loop.md#the-frame): while a line is up and no view change is staged,
-	/// the page drawn made the display's source page and the box painted again (<see cref="Paint"/>); then
-	/// <see cref="Es1MessagePort.Tick"/>. It sets no ready latch.
+	/// <c>PilotMessagePort_Update</c> (<c>0002f8c4</c>), once a frame after the gunsight
+	/// (docs/es1/simulation/main-loop.md#the-frame): repaints a line that is up unless a view change is staged, then
+	/// runs <see cref="Es1MessagePort.Tick"/>. It sets no ready latch.
 	/// </summary>
 	public override void Update() {
 		if (LineUp && !Cockpit.ViewChangeStaged) {
@@ -187,8 +172,8 @@ public sealed class Es1PilotChannel : Es1MessagePort {
 	}
 
 	/// <summary>
-	/// Slot <c>+0x14</c>, <c>PilotMessagePort_RestoreBackground</c> (<c>0002fb74</c>): while a line is up, the screen under
-	/// the box put back inside the canvas push, the box lifted off the draw page.
+	/// <c>PilotMessagePort_RestoreBackground</c> (<c>0002fb74</c>): while a line is up, puts the screen under the box
+	/// back, lifting the box off the draw page.
 	/// </summary>
 	public override void RestoreBackground() {
 		if (LineUp) {
@@ -197,9 +182,8 @@ public sealed class Es1PilotChannel : Es1MessagePort {
 	}
 
 	/// <summary>
-	/// Slot <c>+0x18</c>, <c>PilotMessagePort_RedrawFromSaveUnder</c> (<c>0002fbd0</c>): while a line is up, inside the
-	/// canvas push, the screen under the box moved by the canvas origin saved anew from the source page, and the box as
-	/// painted put back over it. Unlike the show it tests no view change.
+	/// <c>PilotMessagePort_RedrawFromSaveUnder</c> (<c>0002fbd0</c>): while a line is up, saves the screen under the
+	/// box anew and puts the painted box back over it. Unlike the show it tests no view change.
 	/// </summary>
 	public override void Paint() {
 		if (!LineUp) {
@@ -211,7 +195,7 @@ public sealed class Es1PilotChannel : Es1MessagePort {
 		Restore(canvas, _painted);
 	}
 
-	/// <summary><c>Region_Restore</c>(the box's region, its corner, cells): the cells put back at the box's top-left; none puts back nothing.</summary>
+	/// <summary>Puts saved cells back at the box's top-left (<c>Region_Restore</c>); none puts back nothing.</summary>
 	/// <param name="canvas">The canvas drawn on.</param>
 	/// <param name="cells">The saved cells, or null.</param>
 	private void Restore(Es1PanelCanvas canvas, ushort[]? cells) {

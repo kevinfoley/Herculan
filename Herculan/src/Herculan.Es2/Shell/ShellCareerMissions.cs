@@ -50,6 +50,7 @@ internal static class ShellCareerMissions {
 	/// swapping everything from the name's first <c>.</c> for the shell language's extension, or null text when
 	/// there is none. Null when the mission itself is not in the archives.
 	/// </summary>
+	/// <param name="content">The archives the shell reads.</param>
 	/// <param name="missionPath">The mission's path in the archives.</param>
 	internal static (byte[] Msn, byte[]? Text)? ReadMission(GameContent content, string missionPath) {
 		int split = missionPath.LastIndexOf('\\');

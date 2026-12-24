@@ -58,6 +58,9 @@ public sealed class ShellArmingLayouts {
 		Layout(chassisType) is { } layout && FindRecord(layout, weaponId, mount) != null;
 
 	/// <summary><c>RepairLayout_FindWeaponPart</c> (<c>00413ccc</c>) itself: the record in the weapon's group whose id is <c>mount + 2</c>, whatever its frame.</summary>
+	/// <param name="layout">The chassis's arming layout.</param>
+	/// <param name="weaponId">The weapon.</param>
+	/// <param name="mount">The mount.</param>
 	public static UiHardpointGraphic? FindRecord(ArmHerc layout, int weaponId, int mount) =>
 		layout.WeaponHardpoints is { } groups && groups.TryGetValue((short)weaponId, out var sockets)
 			? sockets.FirstOrDefault(socket => socket.Id == FirstWeaponPart + mount) : null;

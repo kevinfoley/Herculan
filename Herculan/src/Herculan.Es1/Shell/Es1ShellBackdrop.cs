@@ -6,35 +6,28 @@ using Herculan.Es1.View;
 namespace Herculan.Es1.Shell;
 
 /// <summary>
-/// The full-screen picture behind every menu, with its own palette and music, one for each group of screens
-/// (docs/es1/shell/menus.md#the-backdrop): the object <c>Shell_Backdrop</c> (<c>000a09a0</c>), its picture
-/// <c>ShellBackdrop_Picture</c> (<c>000aa7ac</c>) and the palette <c>0007fcd0</c>, which the next frame uploads.
+/// <c>Shell_Backdrop</c> (<c>000a09a0</c>), the full-screen picture behind every menu, with its own palette and music,
+/// one for each group of screens (docs/es1/shell/menus.md#the-backdrop).
 /// </summary>
 public sealed class Es1ShellBackdrop {
-	/// <summary>The background page, the word <c>0007fccc</c>, 2 in the image.</summary>
+	/// <summary>The background page, <c>0007fccc</c>.</summary>
 	public const int BackgroundPage = 2;
 
-	/// <summary>The music track of each group, 1000 to 8000: the eight words at <c>000817d0</c>.</summary>
+	/// <summary>The music track of each group, 1000 to 8000.</summary>
 	private static readonly short[] GroupTracks = [1, 1, 3, 4, 3, 3, 1, 0];
 
 	/// <summary>
-	/// <c>CareerRecord_Current</c> (<see cref="Es1ShellMission.CurrentRecord"/>), which the shell's start-up hands the
-	/// backdrop once the mission globals exist; none before, and none in mode 0 before a single mission's record is made,
-	/// which read as retail's zeroed records' campaign 0.
+	/// <c>CareerRecord_Current</c> (<see cref="Es1ShellMission.CurrentRecord"/>), handed over once the mission globals exist.
+	/// With none, and in mode 0 before a single mission's record is made, the campaign reads as retail's zeroed records' 0.
 	/// </summary>
 	public Func<HercWorks.Core.Data.File.Dat.Shell.Es1CareerRecord?>? CurrentRecord { get; set; }
 
-	/// <summary>
-	/// The campaign word table (<see cref="Es1ShellData.CampaignWords"/>), which the shell's start-up hands the backdrop
-	/// with <see cref="CurrentRecord"/>; none before, which reads as 0.
-	/// </summary>
+	/// <summary>The campaign word table (<see cref="Es1ShellData.CampaignWords"/>), handed over with <see cref="CurrentRecord"/>; none reads as 0.</summary>
 	public Func<IReadOnlyList<short>>? CampaignWords { get; set; }
 
 	/// <summary>
-	/// The word of the campaign word table (<see cref="CampaignWords"/>) at <c>CareerRecord_Current</c>'s campaign
-	/// <c>+6</c>, the base game's <c>0007ea94</c> + 2 × campaign and the expansion's through the pointer
-	/// <c>ES1XGO 0009e01e</c> (docs/es1/shell/menus.md#the-backdrop). Retail indexes the table with no bounds test; a
-	/// campaign outside it reads 0 here, an engine guard.
+	/// The campaign word table's word at the current record's campaign (docs/es1/shell/menus.md#the-backdrop). Retail indexes
+	/// the table with no bounds test; a campaign outside it reads 0 here, an engine guard.
 	/// </summary>
 	internal short CampaignWord => CurrentRecord?.Invoke()?.Campaign is { } campaign && CampaignWords?.Invoke() is { } words
 		&& campaign >= 0 && campaign < words.Count
@@ -51,7 +44,7 @@ public sealed class Es1ShellBackdrop {
 		_dirty = dirty;
 	}
 
-	/// <summary>The region's rect at <c>+8</c>–<c>+0x14</c>, inclusive; <c>ShellBackdrop_Ctor</c> (<c>0003918e</c>) zeroes it.</summary>
+	/// <summary>The region's rect, inclusive; zero until a picture is set.</summary>
 	public (int X0, int Y0, int X1, int Y1) Rect { get; private set; }
 
 	/// <summary><c>ShellBackdrop_Picture</c> (<c>000aa7ac</c>).</summary>
@@ -76,12 +69,7 @@ public sealed class Es1ShellBackdrop {
 	/// <summary>The byte <c>0007fcd5</c>: the next frame starts <see cref="MusicTrack"/>.</summary>
 	public bool MusicDue { get; set; }
 
-	/// <summary>
-	/// <c>ShellBackdrop_Show</c> (<c>000395a0</c>)(backdrop, group): the group's track, flagged for the
-	/// next frame when it differs from the last; the previous picture released; the palette <c>res32\regn&lt;group&gt;.dpl</c>
-	/// (<see cref="LoadPalette"/>); the picture <c>res32\regn&lt;group&gt;.dbm</c> drawn at (0, 0) on page 2
-	/// (<see cref="SetPicture"/>).
-	/// </summary>
+	/// <summary><c>ShellBackdrop_Show</c> (<c>000395a0</c>) (docs/es1/shell/menus.md#the-backdrop).</summary>
 	/// <param name="group">The group.</param>
 	public void Show(short group) {
 		MusicTrack = GroupTracks[group / 1000 - 1];
@@ -113,8 +101,8 @@ public sealed class Es1ShellBackdrop {
 	public const short HangarGroup = 4000;
 
 	/// <summary>
-	/// <c>HangarBay_AssignScripts</c> (<c>000122e0</c>), the bay's (<see cref="Hangar.Es1HangarBay.AssignScripts"/>), which
-	/// <see cref="Show"/> runs for <see cref="HangarGroup"/>; set by the screens once the bay exists, none before.
+	/// <c>HangarBay_AssignScripts</c> (<see cref="Hangar.Es1HangarBay.AssignScripts"/>), which <see cref="Show"/> runs for
+	/// <see cref="HangarGroup"/>; set by the screens once the bay exists, none before.
 	/// </summary>
 	public Func<IEnumerable<Es1ShellWait>>? AssignHangarScripts { get; set; }
 
@@ -125,11 +113,9 @@ public sealed class Es1ShellBackdrop {
 	public Func<HercWorks.Core.Data.File.Dat.Shell.Es1NameList[]?>? TtmLists { get; set; }
 
 	/// <summary>
-	/// <c>ShellBackdrop_GroupTtms</c> (<c>0007e718</c>), the array of 3-byte entries of the group's scripts, none in the
-	/// image (docs/es1/shell/menus.md#the-backdrop), its count <c>ShellBackdrop_GroupTtmCount</c> (<c>0007e71c</c>) its
-	/// length. The message box's kinds 5 to 11 set entries 3 and 6 to mode 2 while their line is up
-	/// (<see cref="MessageBox.Es1MessageBox"/>), and the bay gives the entries their slots
-	/// (<see cref="Hangar.Es1HangarBay"/>).
+	/// <c>ShellBackdrop_GroupTtms</c> (<c>0007e718</c>), the entries of the group's scripts
+	/// (docs/es1/shell/menus.md#the-backdrop). The message box hides entries 3 and 6 while some of its kinds are up
+	/// (<see cref="MessageBox.Es1MessageBox"/>), and the bay gives the entries their slots (<see cref="Hangar.Es1HangarBay"/>).
 	/// </summary>
 	public Es1TtmEntry[]? GroupTtms { get; private set; }
 
@@ -137,14 +123,10 @@ public sealed class Es1ShellBackdrop {
 	public short GroupTtmList { get; private set; } = -1;
 
 	/// <summary>
-	/// <c>ShellBackdrop_OpenGroupTtms</c> (<c>00011f19</c>) (docs/es1/shell/menus.md#the-backdrop):
-	/// with entries, each destroyed with <c>TtmEntry_Dtor</c> (<c>00011edd</c>), which closes its script, and the array
-	/// cleared; the list group / 1000 − 1; when the lists' count is not 0, that list's count of entries made with
-	/// <c>TtmEntry_Ctor</c> (<c>0001201b</c>), each with its name opened playing, not looping, on the default render
-	/// context (<c>Ttm_Open</c>(0, 0, 0, name)), its handle in the entry. A list of no names leaves no array. Retail indexes
-	/// the lists with no bounds test; a group past them opens none here, an engine guard.
+	/// <c>ShellBackdrop_OpenGroupTtms</c> (<c>00011f19</c>) (docs/es1/shell/menus.md#the-backdrop). Retail indexes the lists
+	/// with no bounds test; a group past them opens none here, an engine guard.
 	/// </summary>
-	/// <param name="group">The backdrop group, whose list is <c>group / 1000 − 1</c>.</param>
+	/// <param name="group">The backdrop group.</param>
 	private void OpenGroupTtms(short group) {
 		var scripts = Scripts?.Invoke();
 		if (GroupTtms is { } entries) {
@@ -176,10 +158,8 @@ public sealed class Es1ShellBackdrop {
 	}
 
 	/// <summary>
-	/// <c>ShellBackdrop_LoadPalette</c> (<c>0003950a</c>, the expansion's <c>ES1XGO 00036718</c>)(backdrop, group): the
-	/// palette released, then
-	/// <c>res32\regn&lt;group&gt;.dpl</c> loaded into it, group 3000 taking 3000 plus <see cref="CampaignWord"/>, and
-	/// <see cref="PaletteDue"/> set.
+	/// <c>ShellBackdrop_LoadPalette</c> (<c>0003950a</c>, the expansion's <c>ES1XGO 00036718</c>)
+	/// (docs/es1/shell/menus.md#the-backdrop). Group 3000's palette is 3000 plus <see cref="CampaignWord"/>.
 	/// </summary>
 	/// <param name="group">The group.</param>
 	public void LoadPalette(short group) {
@@ -194,9 +174,8 @@ public sealed class Es1ShellBackdrop {
 	}
 
 	/// <summary>
-	/// <c>ShellBackdrop_SetPicture</c> (<c>00021334</c>)(region, x, y,
-	/// bitmap): with a bitmap, drawn at the point on page 2 with the draw page put back after, and the
-	/// rect (<i>x</i>, <i>y</i>)–(<i>x</i> + columns − 1, <i>y</i> + rows − 1); with none, the right edge zeroed.
+	/// <c>ShellBackdrop_SetPicture</c> (<c>00021334</c>): the bitmap drawn on the background page and the rect set to it; with
+	/// none, the rect's right zeroed.
 	/// </summary>
 	/// <param name="x">The picture's x.</param>
 	/// <param name="y">The picture's y.</param>
@@ -216,9 +195,8 @@ public sealed class Es1ShellBackdrop {
 	}
 
 	/// <summary>
-	/// <c>ShellBackdrop_Draw</c> (<c>0002141c</c>)(backdrop): the source page set to page 2, the region's rect copied onto
-	/// the draw page at offset (0, 0), the source page put back, and the box added with delay 0, retail passing the rect's
-	/// right and bottom as its width and height.
+	/// <c>ShellBackdrop_Draw</c> (<c>0002141c</c>): the rect copied from the background page, and a dirty box for it, which
+	/// retail gives the rect's right and bottom as its width and height.
 	/// </summary>
 	public void Draw() {
 		int kept = _display.SourcePage;
@@ -230,9 +208,8 @@ public sealed class Es1ShellBackdrop {
 	}
 
 	/// <summary>
-	/// <c>Shell_BackdropForScreen</c> (<c>00040afa</c>): the group of the screen among the 20 numbers at <c>000821a8</c>,
-	/// 1510 and 1520 taking 5000 plus <see cref="CampaignWord"/>, which the expansion's twin (<c>ES1XGO 0003c58c</c>)
-	/// reads through <c>0009e01e</c>, and the current group for any other.
+	/// <c>Shell_BackdropForScreen</c> (<c>00040afa</c>): the screen's group, and <paramref name="current"/> for a screen not
+	/// listed (docs/es1/shell/menus.md#the-backdrop).
 	/// </summary>
 	/// <param name="current">The current backdrop group.</param>
 	/// <param name="screen">The screen number.</param>
@@ -248,21 +225,19 @@ public sealed class Es1ShellBackdrop {
 }
 
 /// <summary>
-/// A 3-byte entry of <see cref="Es1ShellBackdrop.GroupTtms"/> (docs/es1/shell/menus.md#the-backdrop): the script's handle
-/// byte <c>+0</c> and the word <c>+1</c>, the hangar slot the script stands for, 99 for one that always plays and −99 for
-/// one that shows nothing yet (docs/es1/shell/hangar.md#the-service-bays-display). <c>TtmEntry_Ctor</c> (<c>0001201b</c>)
-/// sets −1 and −99.
+/// An entry of <see cref="Es1ShellBackdrop.GroupTtms"/> (docs/es1/shell/menus.md#the-backdrop): the script's handle and
+/// the hangar slot it stands for (docs/es1/shell/hangar.md#the-service-bays-display).
 /// </summary>
 public sealed class Es1TtmEntry {
-	/// <summary>The word <c>+1</c> of an entry that shows nothing yet, −99.</summary>
+	/// <summary>The slot of an entry that shows nothing yet.</summary>
 	public const short NoSlot = -99;
 
-	/// <summary>The word <c>+1</c> of an entry that always plays, 99.</summary>
+	/// <summary>The slot of an entry that always plays.</summary>
 	public const short Always = 99;
 
-	/// <summary><c>+0</c>, the script's handle, <see cref="Ttm.Es1TtmManager.NoHandle"/> for none.</summary>
+	/// <summary>The script's handle, <see cref="Ttm.Es1TtmManager.NoHandle"/> for none.</summary>
 	public byte Handle { get; set; } = Ttm.Es1TtmManager.NoHandle;
 
-	/// <summary><c>+1</c>, the slot word.</summary>
+	/// <summary>The hangar slot.</summary>
 	public short Slot { get; set; } = NoSlot;
 }
