@@ -179,8 +179,11 @@ public static class Es1TweakSettingDefinitions {
 	/// A HERC drawn into its bay shows each weapon damaged or whole by its condition as it now stands, so a repaired weapon
 	/// no longer keeps its damaged picture. See
 	/// <see cref="Shell.Hangar.Es1HercDiagrams.RefreshWeaponArt"/>.
+	/// <para>Disabled on an install that runs the expansion, which sets each weapon's picture again on every draw
+	/// (<see cref="ExpansionMakesUnnecessary"/>).</para>
 	/// </summary>
-	public static readonly TweakSettingDefinition<bool> RefreshWeaponArt = new("tweak.es1_refresh_weapon_art", TweakCategory.Cosmetic, defaultValue: false, recommendedValue: true);
+	public static readonly TweakSettingDefinition<bool> RefreshWeaponArt = new("tweak.es1_refresh_weapon_art", TweakCategory.Cosmetic, defaultValue: false, recommendedValue: true,
+		disabledWhen: ExpansionMakesUnnecessary, disabledReasonKey: ExpansionReasonKey);
 
 	/// <summary>
 	/// In the expansion, each weapon on the HERC diagrams is drawn damaged or whole by its own mount's condition, where the

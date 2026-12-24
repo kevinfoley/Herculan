@@ -133,6 +133,7 @@ public static class Es1MissionHost {
 	/// the language the archives are mounted in and whose voice archive <c>Voice_ArchiveExists</c> tests. English for the
 	/// base game, and for the simulator run alone, as <c>DBSIM.EXE</c> run alone is given no switch.
 	/// </param>
+	/// <param name="developer">The host's <c>--developer</c>: this engine's own developer keys (<see cref="Es1DeveloperKeys"/>).</param>
 	/// <returns>
 	/// The process's exit code: 1 when <c>data\mem.got</c> or <c>data\exit.cfg</c> does not open for writing, the mission does not
 	/// load, a tape played is not found or does not read, or a tape recorded does not open for writing; otherwise
@@ -142,7 +143,7 @@ public static class Es1MissionHost {
 	public static int Run(string installRoot, Es1Build build, string? missionName, Es1HeaderOverrides overrides, string imguiFontPath,
 			string imguiItalicFontPath, IFrontEndMenus menus, string? playTape = null, bool demo = false,
 			string? recordTape = null, HostWindow? window = null, bool soundOn = true, bool silent = false, GameDisc? disc = null,
-			GameLanguage language = GameLanguage.English) {
+			GameLanguage language = GameLanguage.English, bool developer = false) {
 		// Sim_Main's step 4, which runs before the command line is parsed (docs/es1/simulation/main-loop.md#starting--sim_main-00059350):
 		// the heap's size to data\mem.got, then an int16 0 to data\exit.cfg. A run that ends before Sim_Shutdown therefore leaves
 		// 0, which ends the launcher's loop. Neither failure runs Sim_AssertCleanupHook, which Sim_StartMission adds later.
@@ -275,7 +276,7 @@ public static class Es1MissionHost {
 		string source = tape != null ? Path.GetFileName(tape.FilePath) : missionName ?? "data\\script.dat";
 		return Show(installRoot, files.Preferences, content, scene, world, views, $"HERCULAN — Metaltech: Earthsiege — {source}, zone {header[1]}",
 			tape, recording, window, Es1Sound.MissionStartDevices(installRoot, soundOn, build.IsExpansion), silent,
-			new MenuLayer(imguiFontPath, imguiItalicFontPath, menus));
+			new MenuLayer(imguiFontPath, imguiItalicFontPath, menus), developer);
 	}
 
 	/// <summary>The menu bar's font paths and menus, which <see cref="Show"/> passes to its <see cref="FrontEndWindow"/>.</summary>
@@ -295,6 +296,7 @@ public static class Es1MissionHost {
 	/// <param name="devices">The six values from <c>resource.cfg</c> that <c>Sim_StartMission</c>'s step 3 passes to <c>Sound_Init</c>.</param>
 	/// <param name="silent">No audio device: the sound plays into nothing.</param>
 	/// <param name="menuLayer">The menu bar over the mission (the class summary).</param>
+	/// <param name="developer">Whether developer mode is on.</param>
 	/// <returns>
 	/// The exit code <see cref="Es1Shutdown.Run"/> wrote when the mission ended; after a fatal assert in the tick
 	/// (<see cref="Es1FatalAssertException"/>), <see cref="Es1Shutdown.AssertCleanup"/>'s status; and 0 when the window closed
@@ -302,7 +304,8 @@ public static class Es1MissionHost {
 	/// </returns>
 	private static int Show(string installRoot, Es1Preferences preferences, GameContent content, Es1ZoneScene scene,
 			Es1World world, Es1CockpitViews? views, string title, Es1TapePlayback? tape, Es1TapeRecording? recording,
-			HostWindow? host, Es1SoundDevices devices, bool silent, MenuLayer menuLayer) {
+			HostWindow? host, Es1SoundDevices devices, bool silent, MenuLayer menuLayer,
+			bool developer) {
 		using var owned = host == null ? new HostWindow() : null;
 		using var window = new FrontEndWindow(host ?? owned!, title, screenshotPath: null, menuLayer.FontPath,
 			menuLayer.ItalicFontPath, CaseInsensitivePath.Combine(installRoot, Es1MissionFiles.DataFolder), menuLayer.Menus);
@@ -330,6 +333,8 @@ public static class Es1MissionHost {
 		IKeyboard? keyboard = null;
 		IMouse? mouse = null;
 		Es1SimulationStart? simulation = null;
+
+		var developerKeys = developer ? new Es1DeveloperKeys() : null;
 
 		var camera = new Camera();
 		var cockpitCamera = new Camera();
@@ -644,6 +649,10 @@ public static class Es1MissionHost {
 					&& !pauseMenu.IsOpen && !window.MenuBarUp;
 				radials.Update(inputContext, radialsAllowed);
 			}
+
+			// This engine's own, under --developer alone.
+			developerKeys?.Update(window.HasFocus && !window.ImGuiWantsKeyboard && !pauseMenu.IsOpen ? keyboard : null,
+				runner?.Simulation);
 
 			bool ended;
 			try {

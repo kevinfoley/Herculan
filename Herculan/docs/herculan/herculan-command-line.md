@@ -4,7 +4,7 @@ Every argument `Herculan.Engine.Host` accepts. The host's parser, `HostOptions.P
 
 Flags are this engine's own. Where one stands in for a retail switch, the table says which. Flags are case-sensitive, take `--` only, and can come in any order. `--help` (or `-h`, `-?`) prints a summary and exits. An unknown flag, a missing or out-of-range value, a third positional argument, or flags of both games stop the host with a message naming each problem, before it looks for the install.
 
-Every game takes `--mission`, `--play`, `--record`, `--demo`, `--no-sound`, `--ask-install`, `--save-prtscn` and `--screenshot`. The flags under [Metaltech: Earthsiege](#metaltech-earthsiege) are that game's own, and every other flag on this page is Earthsiege 2's own. An install of one game refuses the other game's own flags, except in a game switched to from the "Game" menu, which runs its front end.
+Every game takes `--mission`, `--play`, `--record`, `--demo`, `--no-sound`, `--developer`, `--ask-install`, `--save-prtscn` and `--screenshot`. The flags under [Metaltech: Earthsiege](#metaltech-earthsiege) are that game's own, and every other flag on this page is Earthsiege 2's own. An install of one game refuses the other game's own flags, except in a game switched to from the "Game" menu, which runs its front end.
 
 ```
 Herculan.Engine.Host [<install>] [<mission>] [flags]
@@ -102,13 +102,13 @@ See [`joystick-config.md`](joystick-config.md).
 
 | Flag | Effect |
 |---|---|
-| `--developer` | The developer keys. Retail's `-SPRUNKNOWN`. See [`herculan-key-bindings.md`](herculan-key-bindings.md#developer-keys). Also puts Debug, Developer Map and Mission Scripting on a mission's [Shift+Esc] menu bar, and gives the front end retail's `-@`: each career's mission load waits on [the DEBUG dialog](../retail/shell/main-menu.md#the-mission-name-dialog), where a mission file can be typed in place of the career's. The mission editor's Play passes it, and its Play in the game's own editor runs the mission with it on whatever the command line says. |
+| `--developer` | In Metaltech: Earthsiege, one key of this engine's own, which starts the hit shake. In Earthsiege 2, the developer keys, retail's `-SPRUNKNOWN`. See [`herculan-key-bindings.md`](herculan-key-bindings.md#developer-keys). In Earthsiege 2 it also puts Debug, Developer Map and Mission Scripting on a mission's [Shift+Esc] menu bar, and gives the front end retail's `-@`: each career's mission load waits on [the DEBUG dialog](../retail/shell/main-menu.md#the-mission-name-dialog), where a mission file can be typed in place of the career's. The mission editor's Play passes it, and its Play in the game's own editor runs the mission with it on whatever the command line says. |
 
 ## Screenshots and staged state
 
 `--save-prtscn` also writes each frame [PrtScn] copies to the clipboard while a window is full screen into the install's `Screenshots` folder, as a PNG named for the moment it was taken. It works in the front end and in a mission, and has nothing to do with `--screenshot`. This engine's own flag. See [`herculan-key-bindings.md`](herculan-key-bindings.md).
 
-`--screenshot <file>` renders 30 frames, captures the window to `<file>` and exits. It works for the front end, `--mission` and `--movie`, and hides the menu bar. A front-end capture opens on the main menu without its startup sequence. A screenshot run sees no keyboard or mouse input, so the flags below put the cockpit into the state to be photographed at power-up; they work in an interactive run too. A cockpit capture needs `--mission`: without it the front end is what is photographed.
+`--screenshot <file>` renders 30 frames, captures the window to `<file>` and exits. It works for the front end, `--mission` and `--movie`, and hides the menu bar. In Metaltech: Earthsiege it works for the front end alone: a mission takes no capture and does not exit by itself. A front-end capture opens on the main menu without its startup sequence. A screenshot run sees no keyboard or mouse input, so the flags below put the cockpit into the state to be photographed at power-up; they work in an interactive run too. A cockpit capture needs `--mission`: without it the front end is what is photographed.
 
 Several of them hold the capture past the 30 frames until what they stage is on screen:
 

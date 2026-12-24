@@ -88,6 +88,7 @@ public static class Es1Launcher {
 	/// <param name="screenshotPath"><c>--screenshot</c>'s file, which the first shell turn captures; none for a play.</param>
 	/// <param name="window">The window every turn runs in, which the host owns.</param>
 	/// <param name="silent">The host's <c>--no-sound</c>: the flics', the shell's and the simulator's turns open no audio device.</param>
+	/// <param name="developer">The host's <c>--developer</c>, handed to each mission (<see cref="Es1MissionHost.Run"/>).</param>
 	/// <returns>
 	/// 0 when the loop ends, as it does when a start-up check refuses (<c>exit</c>(0)); <see cref="AssertExitStatus"/>
 	/// after a fatal assert or the fault of a <c>PREFER_ALT</c> without <c>ALT_DRIVE</c>; <see cref="NoDiscExitStatus"/>
@@ -95,7 +96,7 @@ public static class Es1Launcher {
 	/// </returns>
 	public static int Run(string installRoot, Es1Build build, IReadOnlyList<string> arguments, string imguiFontPath,
 			string imguiItalicFontPath, Func<bool, IFrontEndMenus> menus, string? screenshotPath, HostWindow window,
-			bool silent = false) {
+			bool silent = false, bool developer = false) {
 		// 1. Mem_New (00001664)(argc * 4 + 8), its answer not kept: no counterpart.
 		// 2. The memory check, X32_LargestFreeBlock (00002e63)() - 25,000 against 3,435,000: the extender's largest free
 		// block has no counterpart, so the check always passes, an engine choice, and its figure is not computed.
@@ -218,7 +219,7 @@ public static class Es1Launcher {
 				case 5:
 					flicPlayerFound = flics?.PlayerFound() == true;
 					RunSimulator(installRoot, build, disc, BuildArgs(arguments, state, flicPlayerFound, build, cdSwitch, language), imguiFontPath,
-						imguiItalicFontPath, menus, window, silent);
+						imguiItalicFontPath, menus, window, silent, developer);
 					break;
 				default:
 					// Any other state runs nothing, and the file is read again unchanged, so retail goes on reading it. The
@@ -288,8 +289,9 @@ public static class Es1Launcher {
 	/// <param name="menus">Builds the mission's menu bar and its windows, as a shell turn's.</param>
 	/// <param name="window">The window the turn runs in.</param>
 	/// <param name="silent">Whether the turn opens no audio device.</param>
+	/// <param name="developer">Whether developer mode is on.</param>
 	private static void RunSimulator(string installRoot, Es1Build build, GameDisc? disc, IReadOnlyList<string> arguments, string imguiFontPath,
-			string imguiItalicFontPath, Func<bool, IFrontEndMenus> menus, HostWindow window, bool silent) {
+			string imguiItalicFontPath, Func<bool, IFrontEndMenus> menus, HostWindow window, bool silent, bool developer) {
 		bool demo = false, nameGiven = false, soundOn = true;
 		var language = GameLanguage.English;
 		bool altDriveAllowed = arguments.Any(argument => argument.StartsWith(AltDriveSwitch, StringComparison.Ordinal));
@@ -341,7 +343,7 @@ public static class Es1Launcher {
 		}
 
 		Es1MissionHost.Run(installRoot, build, null, new Es1HeaderOverrides(null, null, null), imguiFontPath, imguiItalicFontPath,
-			menus(true), playTape, demo, recordTape, window, soundOn, silent, altDriveAllowed ? disc : null, language);
+			menus(true), playTape, demo, recordTape, window, soundOn, silent, altDriveAllowed ? disc : null, language, developer);
 		window.Hold(null);
 	}
 

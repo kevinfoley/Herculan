@@ -21,6 +21,9 @@ public sealed class CommonOptions {
 	/// <summary><c>--no-sound</c>: no audio device.</summary>
 	public bool SilentAudio { get; set; }
 
+	/// <summary><c>--developer</c>: developer mode, whose keys and windows are each game's own.</summary>
+	public bool DeveloperMode { get; set; }
+
 	/// <summary><c>--ask-install</c>: the install is asked for at once, and no install is remembered.</summary>
 	public bool AskForInstall { get; set; }
 

@@ -75,6 +75,7 @@ public sealed class Es2GameModule(EditorTurn editor) : IGameModule {
 		_options.MissionPath = common.MissionPath;
 		_options.ScreenshotPath = common.ScreenshotPath;
 		_options.SilentAudio = common.SilentAudio;
+		_options.DeveloperMode = common.DeveloperMode;
 		_options.PlayTape = common.PlayTape;
 		_options.DemoTape = common.DemoTape;
 		_options.RecordTape = common.RecordTape is { } tape ? Path.ChangeExtension(tape, InputTapePlayer.Extension) : null;

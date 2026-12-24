@@ -11393,6 +11393,21 @@
       }
     },
     {
+      "address": "000663b0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Math_Q14Multiply",
+      "description": "(int a, int16 b), C convention: Q14 multiply rounded to nearest. Math_Q8Multiply's body with 0x2000 (0xffffdfff when the product overflows 32 bits) and a shift of 14. The code of ES1DBSIM's Math_Q14Multiply (0005e838), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/fixed-point-math.md#the-primitives",
+      "verified": {
+        "bytes": "000663b0+32",
+        "sha1": "281b0ba17695",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
       "address": "000663d0",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -11564,6 +11579,36 @@
         "sha1": "215e134e2e1e",
         "scope": "body",
         "via": "decompile"
+      }
+    },
+    {
+      "address": "00069a74",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "AnimThread_SetSequence",
+      "description": "(thread, offset, frame, sequence) in stack order, callee-cleaned: cuts to a frame, asking the sequence's vtable +0x24 for the next frame, and forgets any request. The code of ES1DBSIM's AnimThread_SetSequence (0006200c), relocated operands aside.",
+      "source": "Herculan/docs/es1/rendering/dts-node-posing.md",
+      "verified": {
+        "bytes": "00069a74+184",
+        "sha1": "2611a5d3f45b",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00069b2c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "AnimThread_SeekToPosition",
+      "description": "(thread, position, sequence) in stack order, callee-cleaned: Math_Q14Multiply(total ticks - 1, position), then the frame and offset it lands on through AnimThread_SetSequence. The code of ES1DBSIM's AnimThread_SeekToPosition (000620c4), relocated operands aside.",
+      "source": "Herculan/docs/es1/rendering/dts-node-posing.md",
+      "verified": {
+        "bytes": "00069b2c+231",
+        "sha1": "2aaec686a753",
+        "scope": "body",
+        "via": "both"
       }
     },
     {

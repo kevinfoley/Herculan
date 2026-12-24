@@ -313,6 +313,8 @@ The expansion's file is two lists, each an `int16` count and that many of the re
 
 `SIMLANG.VOL`, program mask `0x101`, holds the `stf\` and `stg\` tables both programs read.
 
+The translations are incomplete. `PSHELL2.VOL`'s German shell text has a single space at line `0xe2`, ARMAMENT's `SIZE:` label, and `PSHELL2.VOL`'s French career menu (`menu1200.bin`) and transfer menus (`menu1340.bin` to `menu1360.bin`) are in English.
+
 ## Open
 
 - **Open:** whether the career and single-mission paths can reach the five missions no list names ([the retail battle sets](#the-retail-battle-sets)). A byte search of the seven `VOL` archives and of `GO.EXE` and `DBSIM.EXE` finds `B0_C1_20` and `B0_C1_30` only in `ZONES.VOL`'s directory ([a file in another layout](msn-mission-file.md#a-file-in-another-layout)).

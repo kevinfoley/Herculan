@@ -355,7 +355,7 @@ public sealed class Es1HercDiagrams {
 	/// <summary>
 	/// Whether drawing a HERC into its bay sets its mount pictures again first (<see cref="RefreshMountPictures"/>). Off,
 	/// retail's: a repaired weapon keeps its damaged picture until the HERC's diagram is built again. <b>This engine's
-	/// own</b>, from <see cref="Settings.Es1TweakSettingDefinitions.RefreshWeaponArt"/>.
+	/// own</b>, from <see cref="Settings.Es1TweakSettingDefinitions.RefreshWeaponArt"/>, and not read on an expansion install.
 	/// </summary>
 	public static bool RefreshWeaponArt =>
 		Engine.Settings.TweakSettings.Current.GetSettingValue(Settings.Es1TweakSettingDefinitions.RefreshWeaponArt);

@@ -42,6 +42,7 @@ public sealed class Es2Options {
 	/// <summary><c>--record</c>'s tape, with its extension made <see cref="Input.InputTapePlayer.Extension"/>, as <c>-r</c> forces it.</summary>
 	public string? RecordTape { get; set; }
 
+	/// <summary><c>--developer</c>: <c>DBSIM</c>'s <c>-SPRUNKNOWN</c>, the developer keys (<see cref="Cockpit.DeveloperKeys"/>), and the debugging windows.</summary>
 	public bool DeveloperMode { get; set; }
 
 	/// <summary><c>--movie</c>: one cutscene, by path or AVI folder name, in place of the front end (<see cref="MovieHost"/>).</summary>

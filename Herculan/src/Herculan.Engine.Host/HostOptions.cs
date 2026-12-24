@@ -65,6 +65,10 @@ sealed class HostOptions {
 				// the catalog, the director and the message port all still run, nothing is heard. For a
 				// --screenshot run, an automated run, or anywhere the noise is not what is being looked at.
 				common.SilentAudio = true;
+			} else if (args[i] == "--developer") {
+				// Developer mode. In Earthsiege 2 it is DBSIM's own -SPRUNKNOWN, the developer keys, with this engine's debugging
+				// windows; in Metaltech: Earthsiege it is this engine's own key (Es1DeveloperKeys).
+				common.DeveloperMode = true;
 			} else if (args[i] == "--play") {
 				// The simulators' own -p<name>: replay an input tape — a path, or a stem looked up in the install's
 				// TAPES folder, as -p's own "tapes\demo1" is. The mission comes out of the tape, so it replaces

@@ -33,6 +33,7 @@ static class HostArguments {
 
 			Every game
 			  --no-sound, --silent        no audio device
+			  --developer                 developer mode: the developer keys, and Earthsiege 2's debugging windows
 			  --ask-install               ask for the game's install at once, and remember none
 			  --save-prtscn               also save each full-screen [PrtScn] capture to <install>\Screenshots
 			  --screenshot <file>         capture after 30 frames (or what a game's staging waits for), then exit

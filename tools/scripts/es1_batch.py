@@ -1,7 +1,7 @@
 """Runs an ES1 naming batch's write commands, then applies, regenerates and checks.
 
 A batch subagent cannot touch the known_symbols files, so it lists the writes in a command file
-(handoff-es1-data-formats.md, "How the batches were run"). This runs that file:
+(tools/scripts/es1_batch_brief.md, its write_commands.txt). This runs that file:
 
 1. Each `es2_naming.py insert|relink|edit|fixrefs` line, as a dry run and then with --write. A line
    may be given in either form or both; consecutive duplicates collapse. The doubling of a renamed

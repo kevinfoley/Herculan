@@ -322,10 +322,6 @@ static class Es2OptionParser {
 				// the squadmate AI from the command line; an order that wants a pick takes the map centre.
 				staging.HddTransmit = true;
 				return true;
-			case "--developer":
-				// DBSIM's own -SPRUNKNOWN: the developer keys. See DeveloperKeys and docs/retail/key-bindings.md.
-				options.DeveloperMode = true;
-				return true;
 			case "--install":
 				// Install from a retail disc folder or disc image into a new or empty folder, as the Settings menu's
 				// install window does, then exit. See RetailInstaller.
@@ -385,9 +381,6 @@ static class Es2OptionParser {
 		  --install-size minimum|medium|maximum         default maximum
 		  --install-language english|french|german      default english
 		  --install-disc-files        also copy the movies, instructor clips and manual
-
-		  Developer
-		  --developer                 the developer keys
 
 		  Staged state (with --screenshot, or in an interactive run)
 		  --mfd <0-5>  --hdd [0|1]  --hdd-damage <0-2>  --hdd-subject <0-4>  --external

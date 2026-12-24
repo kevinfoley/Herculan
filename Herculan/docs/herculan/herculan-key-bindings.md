@@ -77,7 +77,9 @@ The input bound to Fire, the right trigger by default, still presses the focused
 
 ## Developer keys
 
-`--developer` turns on retail's [developer keys](../retail/key-bindings.md#developer-keys), with one difference: the move and turn keys only move and turn. Under `Alt` or `Ctrl` the arrows neither steer nor move the throttle, so a sideways move looks like one rather than being hidden in a turn.
+In Earthsiege 2, `--developer` turns on retail's [developer keys](../retail/key-bindings.md#developer-keys), with one difference: the move and turn keys only move and turn. Under `Alt` or `Ctrl` the arrows neither steer nor move the throttle, so a sideways move looks like one rather than being hidden in a turn.
+
+In *Metaltech: Earthsiege*, `--developer` turns on one key, HERCULAN's own and not in retail: `Ctrl+Alt+F` in the cockpit starts the hit shake, the shake and the palette flash of a hit on the HERC, with no damage done. Retail's own [developer keys](../es1/key-bindings.md#developer-keys) in that game do not depend on the flag.
 
 ## Open
 

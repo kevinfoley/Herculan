@@ -93,7 +93,7 @@ public sealed class Es1GameModule : IGameModule {
 			if (context.Switched || !_options.RunsSimulator(common)) {
 				return Es1Launcher.Run(root, build, _options.ShellArguments, context.FontPath, context.ItalicFontPath,
 					inMission => new Es1ShellMenus(context.Localization, root, context.Games, inMission), common.ScreenshotPath,
-					context.Window(), common.SilentAudio);
+					context.Window(), common.SilentAudio, common.DeveloperMode);
 			}
 
 			// The simulator alone has no launcher to pass it -c. On a minimum or medium install, whose archives are partly on
@@ -101,7 +101,7 @@ public sealed class Es1GameModule : IGameModule {
 			using var disc = Es1EsBat.LayoutOf(root) == Es1Layout.MinimumOrMedium ? Es1Disc.OpenRemembered() : null;
 			return Es1MissionHost.Run(root, build, common.MissionPath, _options.ToOverrides(), context.FontPath, context.ItalicFontPath,
 				new Es1ShellMenus(context.Localization, root, context.Games, inMission: true), common.PlayTape, common.DemoTape,
-				common.RecordTape, silent: common.SilentAudio, disc: disc);
+				common.RecordTape, silent: common.SilentAudio, disc: disc, developer: common.DeveloperMode);
 		} finally {
 			_running = null;
 			RunningBuild = null;

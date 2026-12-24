@@ -367,8 +367,9 @@ public sealed class Es1HangarBay {
 	/// (<see cref="Es1HercDiagrams.DrawMounts"/>), and one run each of scripts 0 and 2. With <c>Shell_LowMemory</c>
 	/// (<c>0007fd09</c>) set it first builds the diagram with remaining; this engine never sets that
 	/// byte, so the diagram drawn is the one the hangar keeps (<see cref="Es1HercDiagrams.Of"/>). With
-	/// <see cref="Es1HercDiagrams.RefreshWeaponArt"/> the mount pictures are set again from the HERC's status first
-	/// (<see cref="Es1HercDiagrams.RefreshMountPictures"/>).
+	/// <see cref="Es1HercDiagrams.RefreshWeaponArt"/> the base game's mount pictures are set again from the HERC's status
+	/// first (<see cref="Es1HercDiagrams.RefreshMountPictures"/>); the expansion's <see cref="Es1HercDiagrams.DrawMounts"/>
+	/// sets them itself.
 	/// </summary>
 	/// <param name="herc">The HERC.</param>
 	/// <param name="slot">The HERC's slot.</param>
@@ -376,7 +377,7 @@ public sealed class Es1HangarBay {
 	public IEnumerable<Es1ShellWait> DrawInBay(Es1HercRecord herc, short slot, short remaining) {
 		_ = remaining;
 		var diagram = Hangar is { } hangar ? Diagrams.Of(hangar, slot, herc) : null;
-		if (Es1HercDiagrams.RefreshWeaponArt) {
+		if (Es1HercDiagrams.RefreshWeaponArt && !_data.Build.IsExpansion) {
 			Diagrams.RefreshMountPictures(herc);
 		}
 
