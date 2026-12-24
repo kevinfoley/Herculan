@@ -337,6 +337,8 @@ es1_image_needed.use_folder    Choisir plutôt un dossier
 es1_disc.missing               {0} n'existe pas.
 es1_disc.unreadable            {0} ne peut pas être lu comme une image disque : {1}
 es1_disc.not_es1               {0} n'est pas un disque de Metaltech: Earthsiege : il ne contient pas {1} ou pas {2}.
+es1_disc.expansion_for_base_game {0} est le disque de l'extension, et cette installation est celle du jeu de base. Choisissez le disque du jeu de base.
+es1_disc.base_game_for_expansion {0} est le disque du jeu de base, et cette installation comprend l'extension. Choisissez le disque de l'extension.
 update.title                   Mise à jour disponible
 update.message                 HERCULAN {0} est disponible. Vous avez la version {1}.
 update.view_release            Voir la version

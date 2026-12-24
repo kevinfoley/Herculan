@@ -43,6 +43,9 @@ sealed class Es1SettingsWindow : SettingsWindowBase, IDisposable {
 
 	// The disc kept, read as the window opens (Es1Disc.Remembered), or null for none.
 	private string? _disc;
+
+	// Why the install cannot use the disc kept, or null when it can or none is kept.
+	private string? _discRefusal;
 	private bool _discRead;
 
 	// The build the install runs and data\language.cfg's first byte, read as the window opens; null for no file or an
@@ -205,16 +208,21 @@ sealed class Es1SettingsWindow : SettingsWindowBase, IDisposable {
 		Restart(_installRoot);
 	}
 
-	// The disc's label, what it plays, its folder or image, and the buttons that choose one or take it out.
+	// The disc's label, its folder or image, why the install cannot use it, what it plays, and the buttons that choose one or take it out.
 	private void DiscRows() {
 		if (!_discRead) {
 			_disc = Es1Disc.Remembered();
+			_discRefusal = _disc != null ? DiscRefusal(_disc) : null;
 			_discRead = true;
 		}
 
 		string? disc = _disc;
 		ImGui.TextUnformatted(Localization.GetStringOrKey("es1_settings.disc"));
 		ImGui.TextDisabled(disc ?? Localization.GetStringOrKey("settings.no_disc_image"));
+		if (_discRefusal != null) {
+			ImGui.TextWrapped(_discRefusal);
+		}
+
 		ImGui.TextWrapped(Localization.GetStringOrKey("es1_settings.disc_note"));
 		if (Environment.GetEnvironmentVariable(Es1Launcher.AltDriveVariable) != null) {
 			ImGui.TextDisabled(string.Format(Localization.GetStringOrKey("es1_settings.alt_drive_overrides"), Es1Launcher.AltDriveVariable));
@@ -287,5 +295,5 @@ sealed class Es1SettingsWindow : SettingsWindowBase, IDisposable {
 		_restart?.Invoke(installRoot);
 	}
 
-	private string? DiscRefusal(string path) => Es1DiscPrompt.Refusal(Localization, path);
+	private string? DiscRefusal(string path) => Es1DiscPrompt.Refusal(Localization, path, _installRoot);
 }

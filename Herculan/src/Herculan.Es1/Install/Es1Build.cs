@@ -11,16 +11,21 @@ namespace Herculan.Es1.Install;
 /// programs differ from the base's by a bound, and branch on <see cref="IsExpansion"/> where their code differs.
 ///
 /// <para>The expansion is told by <see cref="ExpansionArchiveName"/>, which holds battle set 1 and which only the
-/// expansion's disc has, in the folder the programs run from. A full install's programs are its own, and of the expansion
-/// disc's installer (<c>INSTALL\ENGLISH\INSTALL.SCR</c>) only the <c>maxInst</c> branch copies the archive and the
-/// programs, so the install's <c>VOL</c> folder says. A minimum or medium install's <c>ES.BAT</c> runs the programs of the
-/// disc in the CD drive (docs/es1/shell/launcher.md#the-expansions-installer), the kept disc here (<see cref="Es1Disc"/>),
-/// so that disc's <c>VOL</c> folder says. <c>SIMPATCH.VOL</c> and <c>PSHELL1.VOL</c> are not used to tell it, since the
+/// expansion's disc has, or by the installer's <c>M1</c> (<see cref="HasExpansion"/>). A full install's programs are its
+/// own, and of the expansion disc's installer (<c>INSTALL\ENGLISH\INSTALL.SCR</c>) only the <c>maxInst</c> branch copies
+/// the archive and the programs, so the install's <c>VOL</c> folder says. A minimum or medium install's <c>ES.BAT</c> runs
+/// the programs of whichever disc is in the CD drive (docs/es1/shell/launcher.md#the-expansions-installer); here the kept
+/// disc has to be the install's own (<see cref="Es1Disc.Check"/>), so the install says. <c>SIMPATCH.VOL</c> and <c>PSHELL1.VOL</c> are not used to tell it, since the
 /// same script takes them for the v1.1 patch's on an install without the expansion.</para>
 /// </summary>
 public sealed class Es1Build {
 	/// <summary>The archive only the expansion's disc, and an install of its full layout, holds.</summary>
 	public const string ExpansionArchiveName = "PZONES1.VOL";
+
+	// The file the expansion's INSTALL.BAT tests for to tell that its script ran. Every layout copies it, the base game's
+	// disc has none, and the game writes none, where a BAR folder appears when the expansion's programs save into a base
+	// install.
+	private const string ExpansionInstalledMark = "M1";
 
 	/// <summary>The base game's programs, <c>ES1GO</c> and <c>ES1DBSIM</c>.</summary>
 	public static Es1Build Base { get; } = new(isExpansion: false, maxArchives: 10, shellOptionCount: 17, simulatorOptionCount: 17,
@@ -70,22 +75,22 @@ public sealed class Es1Build {
 	public int MaxArchives { get; }
 
 	/// <summary>
-	/// The build an install runs: for a full install, <see cref="Expansion"/> when its <c>VOL</c> folder
-	/// holds <see cref="ExpansionArchiveName"/>; for a minimum or medium one (<see cref="Es1EsBat"/>), when the kept disc's
-	/// does (<see cref="Es1Disc.OpenRemembered"/>), and <see cref="Base"/> with no disc kept, which such an install cannot
-	/// run without.
+	/// The build an install runs: <see cref="Expansion"/> when it has the expansion (<see cref="HasExpansion"/>), otherwise
+	/// <see cref="Base"/>.
 	/// </summary>
 	/// <param name="installRoot">The install's root folder.</param>
-	public static Es1Build Of(string installRoot) {
-		if (Es1EsBat.LayoutOf(installRoot) == Es1Layout.MinimumOrMedium) {
-			using var disc = Es1Disc.OpenRemembered();
-			return Of(disc);
-		}
+	public static Es1Build Of(string installRoot) => HasExpansion(installRoot) ? Expansion : Base;
 
-		string archives = VolumeGroup.ArchiveDirectory(installRoot);
-		return Directory.Exists(archives) && Directory.EnumerateFiles(archives, ExpansionArchiveName,
-			new EnumerationOptions { MatchCasing = MatchCasing.CaseInsensitive }).Any() ? Expansion : Base;
-	}
+	/// <summary>
+	/// Whether the expansion is installed over an install, by the install's own files whatever disc is kept: a full
+	/// install's <c>VOL</c> folder holds <see cref="ExpansionArchiveName"/>, and a minimum or medium one, which leaves that
+	/// archive on the disc, has the installer's <c>M1</c> (docs/es1/shell/launcher.md#the-expansions-installer).
+	/// </summary>
+	/// <param name="installRoot">The install's root folder.</param>
+	public static bool HasExpansion(string installRoot) =>
+		File.Exists(CaseInsensitivePath.Combine(installRoot, Es1EsBat.LayoutOf(installRoot) == Es1Layout.MinimumOrMedium
+			? ExpansionInstalledMark
+			: $@"{VolumeGroup.ArchiveFolderName}\{ExpansionArchiveName}"));
 
 	/// <summary>The build whose programs a disc holds: <see cref="Expansion"/> when its <c>VOL</c> folder holds <see cref="ExpansionArchiveName"/>.</summary>
 	/// <param name="disc">The disc, or null for none, which is <see cref="Base"/>.</param>

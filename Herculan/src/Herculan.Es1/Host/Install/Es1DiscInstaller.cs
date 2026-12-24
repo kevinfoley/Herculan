@@ -138,7 +138,7 @@ sealed class Es1DiscInstaller(LocalizationTable localization, bool expansionOnly
 		if (_expansion is { } expansion) {
 			return (progress, cancellation) => {
 				expansion.Install(destination, progress, cancellation);
-				KeepDisc(disc);
+				KeepDisc(disc, destination);
 			};
 		}
 
@@ -146,14 +146,14 @@ sealed class Es1DiscInstaller(LocalizationTable localization, bool expansionOnly
 		var size = _size;
 		return (progress, cancellation) => {
 			installer.Install(destination, size, progress, cancellation);
-			KeepDisc(disc);
+			KeepDisc(disc, destination);
 		};
 	}
 
 	// The disc kept for the movies, and for a minimum or medium install the programs and archives left on it; a failed
 	// write is logged, and the install stands without it, asking for the disc when it next starts.
-	private static void KeepDisc(string disc) {
-		if (Es1Disc.Check(disc, out _) == null) {
+	private static void KeepDisc(string disc, string installRoot) {
+		if (Es1Disc.Check(disc, installRoot, out _) == null) {
 			Es1Disc.Remember(disc);
 		}
 	}

@@ -337,6 +337,8 @@ es1_image_needed.use_folder    Stattdessen einen Ordner wählen
 es1_disc.missing               {0} existiert nicht.
 es1_disc.unreadable            {0} kann nicht als Datenträgerabbild gelesen werden: {1}
 es1_disc.not_es1               {0} ist kein Metaltech: Earthsiege-Datenträger: Er enthält kein {1} oder kein {2}.
+es1_disc.expansion_for_base_game {0} ist der Datenträger der Erweiterung, und diese Installation ist das Grundspiel. Wählen Sie den Datenträger des Grundspiels.
+es1_disc.base_game_for_expansion {0} ist der Datenträger des Grundspiels, und diese Installation enthält die Erweiterung. Wählen Sie den Datenträger der Erweiterung.
 update.title                   Update verfügbar
 update.message                 HERCULAN {0} ist verfügbar. Sie haben Version {1}.
 update.view_release            Version anzeigen

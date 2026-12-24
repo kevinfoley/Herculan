@@ -24,9 +24,9 @@ public static class Es1DiscPrompt {
 	/// <param name="installRoot">The install that needs the disc, which the message names.</param>
 	/// <param name="dismissKey">The string of the button that gives up.</param>
 	public static string? Run(LocalizationTable localization, string fontPath, string installRoot, string dismissKey) {
-		var folder = new PathPrompt(localization, "es1_disc_needed", dismissKey, path => Refusal(localization, path),
+		var folder = new PathPrompt(localization, "es1_disc_needed", dismissKey, path => Refusal(localization, path, installRoot),
 			alternativeKey: "es1_disc_needed.use_image");
-		var image = new PathPrompt(localization, "es1_image_needed", dismissKey, path => Refusal(localization, path),
+		var image = new PathPrompt(localization, "es1_image_needed", dismissKey, path => Refusal(localization, path, installRoot),
 			messageKey: "es1_disc_needed.message",
 			fileFilter: new NativePathPicker.FileFilter(localization.GetStringOrKey("install.image_filter"), ["iso", "bin", "cue"]),
 			alternativeKey: "es1_image_needed.use_folder");
@@ -52,8 +52,11 @@ public static class Es1DiscPrompt {
 	/// <summary>Why the path cannot be the disc, in the player's language, or null when it can.</summary>
 	/// <param name="localization">The table the reason is read from.</param>
 	/// <param name="path">The folder or image chosen.</param>
-	public static string? Refusal(LocalizationTable localization, string path) => Es1Disc.Check(path, out string? detail) switch {
+	/// <param name="installRoot">The root folder of the install the disc is for.</param>
+	public static string? Refusal(LocalizationTable localization, string path, string installRoot) => Es1Disc.Check(path, installRoot, out string? detail) switch {
 		null => null,
+		Es1Disc.Problem.ExpansionForBaseGame => string.Format(localization.GetStringOrKey("es1_disc.expansion_for_base_game"), path),
+		Es1Disc.Problem.BaseGameForExpansion => string.Format(localization.GetStringOrKey("es1_disc.base_game_for_expansion"), path),
 		Es1Disc.Problem.Missing => string.Format(localization.GetStringOrKey("es1_disc.missing"), path),
 		Es1Disc.Problem.Unreadable => string.Format(localization.GetStringOrKey("es1_disc.unreadable"), path, detail),
 		_ => string.Format(localization.GetStringOrKey("es1_disc.not_es1"), path, Es1Disc.FlicPlayer.ToUpperInvariant(),

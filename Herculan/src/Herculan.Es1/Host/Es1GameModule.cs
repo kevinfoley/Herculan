@@ -60,7 +60,7 @@ public sealed class Es1GameModule : IGameModule {
 	/// <inheritdoc/>
 	/// <remarks>
 	/// A minimum or medium install (<see cref="Es1EsBat"/>) leaves the programs and some of the archives on the disc, so
-	/// with neither the host's <c>ALT_DRIVE</c> nor a disc kept (<see cref="Es1Disc"/>) it asks for the disc
+	/// with neither the host's <c>ALT_DRIVE</c> nor a disc kept that it can use (<see cref="Es1Disc.Check"/>) it asks for the disc
 	/// (<see cref="Es1DiscPrompt"/>) and keeps the one chosen. Retail's <c>ES.BAT</c> changes to the CD drive and fails
 	/// there; the prompt is this engine's own.
 	/// </remarks>
@@ -68,7 +68,7 @@ public sealed class Es1GameModule : IGameModule {
 			Action? beforePrompt) {
 		if (Environment.GetEnvironmentVariable(Es1Launcher.AltDriveVariable) != null
 				|| Es1EsBat.LayoutOf(installRoot) != Es1Layout.MinimumOrMedium
-				|| (Es1Disc.Remembered() is { } kept && Es1Disc.Check(kept, out _) == null)) {
+				|| (Es1Disc.Remembered() is { } kept && Es1Disc.Check(kept, installRoot, out _) == null)) {
 			return true;
 		}
 
@@ -98,7 +98,7 @@ public sealed class Es1GameModule : IGameModule {
 
 			// The simulator alone has no launcher to pass it -c. On a minimum or medium install, whose archives are partly on
 			// the disc, it mounts the disc as the launcher's -c has it do; this engine's choice, as running DBSIM.EXE alone is.
-			using var disc = Es1EsBat.LayoutOf(root) == Es1Layout.MinimumOrMedium ? Es1Disc.OpenRemembered() : null;
+			using var disc = Es1EsBat.LayoutOf(root) == Es1Layout.MinimumOrMedium ? Es1Disc.OpenRemembered(root) : null;
 			return Es1MissionHost.Run(root, build, common.MissionPath, _options.ToOverrides(), context.FontPath, context.ItalicFontPath,
 				new Es1ShellMenus(context.Localization, root, context.Games, inMission: true), common.PlayTape, common.DemoTape,
 				common.RecordTape, silent: common.SilentAudio, disc: disc, developer: common.DeveloperMode);

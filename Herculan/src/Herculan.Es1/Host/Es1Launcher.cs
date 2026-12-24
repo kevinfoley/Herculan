@@ -134,7 +134,7 @@ public static class Es1Launcher {
 			layout = esBat.Layout;
 		}
 
-		using var disc = altDrive == null ? Es1Disc.OpenRemembered() : null;
+		using var disc = altDrive == null ? Es1Disc.OpenRemembered(installRoot) : null;
 		if (layout == Es1Layout.MinimumOrMedium && disc == null) {
 			// Retail's ES.BAT changes to the CD drive before it runs escd there, which fails with no disc in the drive.
 			Console.Error.WriteLine($"This install leaves the programs on the Metaltech: Earthsiege disc, and no disc is kept: its {Es1EsBat.FileName} changes to the CD drive to run ESCD.EXE there. Choose the disc in Settings.");

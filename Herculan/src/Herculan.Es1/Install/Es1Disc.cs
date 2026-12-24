@@ -34,6 +34,20 @@ public static class Es1Disc {
 
 		/// <summary>A folder or image without <see cref="FlicPlayer"/> or <see cref="IntroFlic"/>.</summary>
 		NotEs1,
+
+		/// <summary>
+		/// The expansion's disc, for an install without the expansion (<see cref="Es1Build.HasExpansion"/>). Its
+		/// <c>VOL</c> folder holds the expansion's archives and, for a minimum or medium install, its programs, which the
+		/// base game cannot run with. This engine's refusal: retail plays with whichever disc is in the drive.
+		/// </summary>
+		ExpansionForBaseGame,
+
+		/// <summary>
+		/// The base game's disc, for an install with the expansion. It lacks the flics only the expansion's launcher and
+		/// shell play and, for a minimum or medium install, the expansion's programs and archives. This engine's refusal,
+		/// as <see cref="ExpansionForBaseGame"/> is.
+		/// </summary>
+		BaseGameForExpansion,
 	}
 
 	/// <summary>Where the disc is kept: <c>es1-disc-path.txt</c> in <see cref="UserConfig.Folder"/>, one line, the path.</summary>
@@ -92,12 +106,14 @@ public static class Es1Disc {
 	public static bool IsImage(string path) => !Directory.Exists(path) && File.Exists(path);
 
 	/// <summary>
-	/// Why the path cannot be the disc, or null when it can; the detail output is the reader's
-	/// message for <see cref="Problem.Unreadable"/>.
+	/// Why the path cannot be an install's disc, or null when it can; the detail output is the reader's
+	/// message for <see cref="Problem.Unreadable"/>. An install with the expansion
+	/// (<see cref="Es1Build.HasExpansion"/>) takes only the expansion's disc, and one without it only the base game's.
 	/// </summary>
 	/// <param name="path">The folder or image chosen.</param>
+	/// <param name="installRoot">The root folder of the install the disc is for.</param>
 	/// <param name="detail">The reader's message when the problem is <see cref="Problem.Unreadable"/>.</param>
-	public static Problem? Check(string path, out string? detail) {
+	public static Problem? Check(string path, string installRoot, out string? detail) {
 		detail = null;
 		if (!Directory.Exists(path) && !File.Exists(path)) {
 			return Problem.Missing;
@@ -105,7 +121,13 @@ public static class Es1Disc {
 
 		try {
 			using var disc = Open(path);
-			return disc.FileExists(FlicPlayer) && disc.FileExists(IntroFlic) ? null : Problem.NotEs1;
+			if (!disc.FileExists(FlicPlayer) || !disc.FileExists(IntroFlic)) {
+				return Problem.NotEs1;
+			}
+
+			bool expansionInstall = Es1Build.HasExpansion(installRoot);
+			return Es1Build.Of(disc).IsExpansion == expansionInstall ? null
+				: expansionInstall ? Problem.BaseGameForExpansion : Problem.ExpansionForBaseGame;
 		} catch (Exception ex) when (ex is DiscFormatException or IOException or UnauthorizedAccessException) {
 			detail = ex.Message;
 			return Problem.Unreadable;
@@ -113,15 +135,17 @@ public static class Es1Disc {
 	}
 
 	/// <summary>
-	/// The remembered disc opened, or null when none is kept or it no longer passes <see cref="Check"/>, which is
-	/// logged.
+	/// The remembered disc opened, or null when none is kept or it does not pass <see cref="Check"/> for the install,
+	/// which is logged. One disc is kept for every install, so it may be the other game's after a switch between an
+	/// install with the expansion and one without.
 	/// </summary>
-	public static GameDisc? OpenRemembered() {
+	/// <param name="installRoot">The root folder of the install the disc is for.</param>
+	public static GameDisc? OpenRemembered(string installRoot) {
 		if (Remembered() is not { } path) {
 			return null;
 		}
 
-		if (Check(path, out string? detail) is { } problem) {
+		if (Check(path, installRoot, out string? detail) is { } problem) {
 			Console.Error.WriteLine($"The Metaltech: Earthsiege disc {path} is not used: {problem}{(detail != null ? $" ({detail})" : "")}.");
 			return null;
 		}
