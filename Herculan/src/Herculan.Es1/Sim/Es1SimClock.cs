@@ -21,6 +21,13 @@ namespace Herculan.Es1.Sim;
 /// docs/herculan/plan-es1-first-mission.md#decisions, decision 2; listed in <c>KNOWN_ISSUES_ES1.md</c>. The wait is
 /// 120 / the frame rate the "Frame rate" setting chooses (<see cref="Settings.Es1TweakSettingDefinitions.FrameRate"/>),
 /// so the game runs at that rate, a slower PC's frame of the day, from the next tick after the setting changes.</para>
+///
+/// <para><b>Not retail:</b> the host asks for a tick once a host frame, so a tick runs up to a host frame after its wait
+/// ends, where <c>Time_BeginSimTick</c>'s spin ends with the wait. While the host keeps up, such a tick measures the wait
+/// alone, as the spin would, and the interrupts past it count towards the next tick, so the ticks average the setting's
+/// rate at any refresh rate. When the host has not asked for longer than a whole wait, as over a slow frame or a view's
+/// slide, the tick measures all the time passed and none is carried, as retail's reload does, so no run of ticks makes up
+/// the time.</para>
 /// </summary>
 public sealed class Es1SimClock {
 	/// <summary>The divisor <c>Sim_StartMission</c> builds the timer with, <c>DVTimer_Ctor(0, 0x26d3)</c> (docs/es1/simulation/timer.md#the-rate).</summary>
@@ -51,6 +58,9 @@ public sealed class Es1SimClock {
 
 	/// <summary><c>SimClock_Countdown</c> (<c>000bba46</c>).</summary>
 	private short _countdown;
+
+	/// <summary>The interrupts counted since <see cref="AdvanceHostFrame"/> last asked whether a tick is due.</summary>
+	private long _sinceAsked;
 
 	/// <summary>The time past the last whole interrupt, in <see cref="TimeSpan"/> ticks times <see cref="TicksPerSecond"/>.</summary>
 	private long _phase;
@@ -104,26 +114,31 @@ public sealed class Es1SimClock {
 	/// <summary><c>SimTickDelta2</c> (<c>000bdbd2</c>): <see cref="TickDelta"/> over the second unit, equal to it while the two units are.</summary>
 	public short TickDelta2 { get; private set; }
 
-	/// <summary>The interrupts the last tick measured, which <c>Time_BeginSimTick</c> keeps in <c>000bdbd8</c>.</summary>
+	/// <summary>The interrupts the last tick measured, the late ones carried to the next left out, which <c>Time_BeginSimTick</c> keeps in <c>000bdbd8</c>.</summary>
 	public short ElapsedInterrupts { get; private set; }
 
 	/// <summary>
 	/// Counts the interrupts in the host frame's real time, running the countdown down by each and stopping it at 0;
 	/// and when <see cref="InterruptsPerTick"/> have passed since the last reload, sets both deltas from the elapsed
-	/// interrupts and reloads the countdown, as <c>Time_BeginSimTick</c> does after its wait. Returns whether a tick is
-	/// due; at most one is per call.
+	/// interrupts and reloads the countdown, as <c>Time_BeginSimTick</c> does after its wait, less the interrupts a late
+	/// tick carries to the next (see the class summary). Returns whether a tick is due; at most one is per call.
 	/// </summary>
 	/// <param name="elapsed">The host frame's real time.</param>
 	public bool AdvanceHostFrame(TimeSpan elapsed) {
 		Hold(elapsed);
-		if (_countdown > TicksPerSecond - InterruptsPerTick) {
+		int wait = InterruptsPerTick;
+		bool keptUp = _sinceAsked <= wait;
+		_sinceAsked = 0;
+		int passed = TicksPerSecond - _countdown;
+		if (passed < wait) {
 			return false;
 		}
 
-		ElapsedInterrupts = (short)(TicksPerSecond - _countdown);
+		int carried = keptUp ? passed - wait : 0;
+		ElapsedInterrupts = (short)(passed - carried);
 		TickDelta = ElapsedToQ8Clamped(ElapsedInterrupts, _unit);
 		TickDelta2 = ElapsedToQ8Clamped(ElapsedInterrupts, _unit2);
-		_countdown = TicksPerSecond;
+		_countdown = (short)(TicksPerSecond - carried);
 		TickTime += TickDelta;
 		return true;
 	}
@@ -155,6 +170,7 @@ public sealed class Es1SimClock {
 		long interrupts = _phase / TimeSpan.TicksPerSecond;
 		_phase -= interrupts * TimeSpan.TicksPerSecond;
 		_interrupts += interrupts;
+		_sinceAsked += interrupts;
 		_countdown = (short)Math.Max(0L, _countdown - interrupts);
 		for (long i = 0; i < interrupts && _callbacksTaken > 0; i++) {
 			RunCallbacks();
