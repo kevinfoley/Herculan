@@ -22,6 +22,15 @@ namespace Herculan.Es1.Render;
 /// in a pass of their own before the objects, so every object paints over them.</para>
 /// </summary>
 public sealed class Es1WorldDraw {
+	/// <summary>
+	/// Whether the textured faces of the ground shapes and the projectiles draw their bitmaps' own colors with index 0 left
+	/// unpainted: the expansion's <c>ObjList_DrawFrameObjects</c> (<c>ES1XDBSIM 00023704</c>) and
+	/// <c>Projectile_DrawUnshaded</c> (<c>00007fdc</c>) draw them with no shade table
+	/// (docs/es1/rendering/polygon-shading.md#the-expansions-textured-faces). It is set for the base game too, whose
+	/// ground shapes and projectiles have no textured face.
+	/// </summary>
+	public const bool UnshadedTextures = true;
+
 	/// <summary>How far from the camera a shadow is drawn.</summary>
 	public const int ShadowRange = 30000;
 
@@ -106,7 +115,7 @@ public sealed class Es1WorldDraw {
 			_mechs.Add(new MechItems(gl, scene, mech, models));
 			foreach (var shadow in mech.Shadows) {
 				if (shadow is { Root: >= 0 } && shadow.Root < models.ShadowRoots.Count && models.ShadowRoots[shadow.Root] is { } mesh) {
-					_shadowItems.Add((new SceneItem(mesh, Matrix4x4.Identity, models.ShadowTexture), shadow));
+					_shadowItems.Add((new SceneItem(mesh, Matrix4x4.Identity, models.ShadowTexture) { Fullbright = UnshadedTextures }, shadow));
 				}
 			}
 		}

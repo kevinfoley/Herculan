@@ -55,6 +55,10 @@ internal static class Program {
 		                                   (frame:delta) pairs: how many open on frame 0, hold a delta of
 		                                   0 or a 0xff byte, and the frame and delta ranges; the entries
 		                                   the reader refuses, as ES1's shell scripts, listed apart
+		  faces [--name <p>]               every .DTS model and .DGS shape library in the archives: its
+		                                   faces by poly type and the four flags of the surface each names
+		                                   (front fill and line, back fill and line), with the corner counts
+		                                   and the values on each of the four
 		  shades                           every dat\SHADES.DAT in the archives, each type tag's {ramp, column}
 		                                   pairs and how many ramps they name; and every .DPL palette's shade
 		                                   ramps: how many, the empty ones, and each that is not a consecutive
@@ -148,7 +152,7 @@ internal static class Program {
 		                    slot 0's
 		  --with-point      orders, ES2: list only groups with an order that names a row #6 point
 		  --generated       lint: check the script.dat each load writes, not the .MSN
-		  --name <p>        vol, snc: only entries whose name or folder\name matches: a * and ? wildcard
+		  --name <p>        vol, snc, faces: only entries whose name or folder\name matches: a * and ? wildcard
 		                    against the whole, else a substring, ignoring case (--name death,
 		                    --name dpl\*.dpl)
 		  --ids LO-HI       text: list only the records whose id is in this range (--ids 200-204);
@@ -318,6 +322,17 @@ internal static class Program {
 				WriteJson(output, report);
 			} else {
 				SncQuery.Write(output, report);
+			}
+
+			return 0;
+		}
+
+		if (command == "faces") {
+			var report = FacesQuery.Run(Census.Archives(install), name);
+			if (json) {
+				WriteJson(output, report);
+			} else {
+				FacesQuery.Write(output, report);
 			}
 
 			return 0;

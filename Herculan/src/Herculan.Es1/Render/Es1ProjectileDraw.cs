@@ -27,7 +27,7 @@ namespace Herculan.Es1.Render;
 public sealed class Es1ProjectileDraw : IDisposable {
 	private readonly Es1ZoneScene _scene;
 	private readonly Es1ProjectilePool _pool;
-	private readonly Dictionary<TSObject, GpuMesh?[]> _meshes = new(ReferenceEqualityComparer.Instance);
+	private readonly Dictionary<TSObject, (GpuMesh Mesh, GpuTextureWalkTable? Walk)?[]> _meshes = new(ReferenceEqualityComparer.Instance);
 	private readonly List<IDisposable> _owned = new();
 	private readonly List<SceneItem> _items = new();
 	private readonly List<GpuMesh> _beamMeshes = new();
@@ -91,13 +91,13 @@ public sealed class Es1ProjectileDraw : IDisposable {
 		}
 
 		int frames = Math.Max(1, (root as TSShape)?.SequenceList?.Select(count => (int)(ushort)count).DefaultIfEmpty(1).Max() ?? 1);
-		var cells = new GpuMesh?[frames];
+		var cells = new (GpuMesh Mesh, GpuTextureWalkTable? Walk)?[frames];
 		for (int frame = 0; frame < frames; frame++) {
 			var build = DtsMeshBuilder.BuildRoot(root, atlas, _scene.Shading.Surfaces, frame);
 			if (build.Vertices.Length > 0) {
 				var mesh = new GpuMesh(_gl, build);
 				_owned.Add(mesh);
-				cells[frame] = mesh;
+				cells[frame] = (mesh, Es1MechModels.UploadWalk(_gl, build.WalkFaces, _owned));
 			}
 		}
 
@@ -146,8 +146,10 @@ public sealed class Es1ProjectileDraw : IDisposable {
 			int cell = projectile.DrawnCellFrame;
 			var transform = WorldScale.ToRenderMatrix(projectile.Frame);
 			bool bullet = projectile is Es1Bullet;
-			if (cell >= 0 && cell < cells.Length && cells[cell] is { } mesh) {
-				_items.Add(new SceneItem(mesh, transform, bullet ? _bulletBank?.Texture : null) {
+			if (cell >= 0 && cell < cells.Length && cells[cell] is { } drawn) {
+				_items.Add(new SceneItem(drawn.Mesh, transform, bullet ? _bulletBank?.Texture : null) {
+					Fullbright = Es1WorldDraw.UnshadedTextures,
+					TextureWalk = Es1MechModels.PerspectiveTextureMapping ? null : drawn.Walk,
 					RepointedRamps = flatRamps ? shading.FlatRamps : shading.RampsFor(Es1Projectile.TypeTag, distance),
 					// The effect lights are picked by its position and its shape's radius, slot +0x14's.
 					LightAnchor = (projectile.Position, (shape as TSBasePart)?.Radius ?? 0),

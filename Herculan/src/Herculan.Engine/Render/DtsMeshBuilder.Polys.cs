@@ -218,8 +218,9 @@ public static partial class DtsMeshBuilder {
 	/// A <see cref="TSShadedPoly"/>'s line entry as a material ramp, or -1 when it names the fill's own
 	/// ramp and so can never resolve apart from it — see <see cref="MeshVertex.OutlineFillRamp"/>.
 	/// </param>
+	/// <param name="TextureInset">A <see cref="TSTexture4Poly"/>'s <see cref="SurfaceShading.TextureInset"/>.</param>
 	private readonly record struct SideLook(int Frame, SolidColors? Solid, int ShadeRamp, bool LitAsBack,
-		int LineRamp = -1);
+		int LineRamp = -1, int TextureInset = 0);
 
 	/// <summary>
 	/// What one side of a poly draws, or null when that side draws nothing — the original's per-poly
@@ -243,14 +244,15 @@ public static partial class DtsMeshBuilder {
 		}
 
 		if (polyObject is TSTexture4Poly) {
+			int inset = shading?.TextureInset ?? 0;
 			bool frontMissing = surface.FrontColor == -1 && surface.FrontFlag == -1;
 			if (front && !frontMissing) {
-				return new SideLook(surface.FrontColor, null, -1, false);
+				return new SideLook(surface.FrontColor, null, -1, false, TextureInset: inset);
 			}
 
 			return surface.BackColor == -1 && surface.BackFlag == -1
 				? null
-				: new SideLook(surface.BackColor, null, -1, LitAsBack: front);
+				: new SideLook(surface.BackColor, null, -1, LitAsBack: front, TextureInset: inset);
 		}
 
 		var (value, flag, line, lineFlag) = front
@@ -401,8 +403,12 @@ public static partial class DtsMeshBuilder {
 			? QuadUvWeights(points, indexes, listStart)
 			: null;
 
-		WalkRing? walk = rect is { } walkFrame ? WalkRingOf(ring, frameCorner, walkFrame, atlas!.FrameSize(look.Frame),
-			atlas, points, localPoints, look.LitAsBack) : null;
+		var frameSize = rect.HasValue ? atlas!.FrameSize(look.Frame) : default;
+		WalkRing? walk = rect is { } walkFrame ? WalkRingOf(ring, frameCorner, walkFrame, frameSize, look.TextureInset,
+			atlas!, points, localPoints, look.LitAsBack) : null;
+		if (rect is { } whole && look.TextureInset > 0) {
+			rect = InsetRect(whole, frameSize, look.TextureInset);
+		}
 
 		// A triangle fan from the ring's first slot, which is how Raster_FillContourPolygon
 		// (004879c0) splits a Gouraud poly; every other fill covers a convex poly whichever way it is
@@ -574,14 +580,18 @@ public static partial class DtsMeshBuilder {
 	/// <summary>
 	/// A textured face's ring as its fill receives it: the slots' points, and each slot's frame corner as a texture
 	/// point in texels, (0, 0), (columns − 1, 0), (columns − 1, rows − 1) and (0, rows − 1)
-	/// (docs/es1/rendering/polygon-shading.md#the-four-poly-types). Null when a slot's point does not resolve.
+	/// (docs/es1/rendering/polygon-shading.md#the-four-poly-types), or those <see cref="SurfaceShading.TextureInset"/>
+	/// gives. Null when a slot's point does not resolve.
 	/// </summary>
 	private static WalkRing? WalkRingOf(int[] ring, int[] frameCorner, AtlasRect frame, (int Width, int Height) size,
-			TextureAtlas atlas, Vector3[] points, Vector3[] localPoints, bool litAsBack) {
+			int inset, TextureAtlas atlas, Vector3[] points, Vector3[] localPoints, bool litAsBack) {
 		var rest = new Vector3[ring.Length];
 		var local = new Vector3[ring.Length];
 		var texturePoints = new Vector2[ring.Length];
-		var far = new Vector2(size.Width - 1, size.Height - 1);
+		var near = new Vector2(inset);
+		var far = inset > 0
+			? new Vector2(size.Width - inset, size.Height - inset)
+			: new Vector2(size.Width - 1, size.Height - 1);
 		for (int j = 0; j < ring.Length; j++) {
 			if (ring[j] < 0 || ring[j] >= points.Length) {
 				return null;
@@ -589,11 +599,29 @@ public static partial class DtsMeshBuilder {
 
 			rest[j] = points[ring[j]];
 			local[j] = localPoints[ring[j]];
-			texturePoints[j] = QuadCorners[frameCorner[j]] * far;
+			texturePoints[j] = near + QuadCorners[frameCorner[j]] * (far - near);
 		}
 
 		return new WalkRing(rest, local, texturePoints, (int)MathF.Round(frame.U0 * atlas.Width),
 			(int)MathF.Round(frame.V0 * atlas.Height), size.Width, size.Height, litAsBack);
+	}
+
+	/// <summary>
+	/// The part of a frame's rect <see cref="SurfaceShading.TextureInset"/>'s texture points span, for the triangles' own
+	/// mapping: from the centre of texel (inset, inset) to that of (columns − inset, rows − inset), a texture point naming
+	/// a texel's centre in the original's fill.
+	/// </summary>
+	/// <param name="frame">The whole frame's rect.</param>
+	/// <param name="size">The frame's size in texels.</param>
+	/// <param name="inset">The inset.</param>
+	private static AtlasRect InsetRect(AtlasRect frame, (int Width, int Height) size, int inset) {
+		float du = (frame.U1 - frame.U0) / size.Width;
+		float dv = (frame.V1 - frame.V0) / size.Height;
+		return new AtlasRect(
+			frame.U0 + (inset + 0.5f) * du,
+			frame.V0 + (inset + 0.5f) * dv,
+			frame.U0 + (size.Width - inset + 0.5f) * du,
+			frame.V0 + (size.Height - inset + 0.5f) * dv);
 	}
 
 	/// <summary>

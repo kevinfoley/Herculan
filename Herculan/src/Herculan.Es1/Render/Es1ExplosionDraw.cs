@@ -138,7 +138,9 @@ public sealed class Es1ExplosionDraw : IDisposable {
 				// Drawn outside the object list, it picks no lights; the retail sets' root holds solid faces alone, which
 				// no light changes.
 				if (ground.CellFrame < _groundCells.Length && _groundCells[ground.CellFrame] is { } groundMesh) {
-					_groundItems.Add(new SceneItem(groundMesh, WorldScale.ToRenderMatrix(groundFrame), _groundTexture));
+					_groundItems.Add(new SceneItem(groundMesh, WorldScale.ToRenderMatrix(groundFrame), _groundTexture) {
+						Fullbright = Es1WorldDraw.UnshadedTextures,
+					});
 				}
 			}
 

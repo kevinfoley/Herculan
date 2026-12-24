@@ -176,16 +176,25 @@ public sealed class Es1MechModels : IDisposable {
 			var mesh = new GpuMesh(gl, segment);
 			owned.Add(mesh);
 
-			GpuTextureWalkTable? walk = null;
-			if (segment.WalkFaces is { } faces) {
-				walk = new GpuTextureWalkTable(gl, TextureWalkTable.Pack(faces));
-				owned.Add(walk);
-			}
-
-			pieces.Add(new Es1MechPiece(mesh, segment.TransformId, segment.Gate, segment.Leaf, segment.Layer, walk));
+			pieces.Add(new Es1MechPiece(mesh, segment.TransformId, segment.Gate, segment.Leaf, segment.Layer,
+				UploadWalk(gl, segment.WalkFaces, owned)));
 		}
 
 		return pieces;
+	}
+
+	/// <summary>A mesh's walk table, which goes into the owned list, or null for one with no textured face.</summary>
+	/// <param name="gl">The GL context.</param>
+	/// <param name="faces">The face each of the mesh's triangles was fanned out of, or null.</param>
+	/// <param name="owned">Receives the table.</param>
+	internal static GpuTextureWalkTable? UploadWalk(GL gl, TextureWalkFace?[]? faces, ICollection<IDisposable> owned) {
+		if (faces == null) {
+			return null;
+		}
+
+		var walk = new GpuTextureWalkTable(gl, TextureWalkTable.Pack(faces));
+		owned.Add(walk);
+		return walk;
 	}
 
 	/// <summary>

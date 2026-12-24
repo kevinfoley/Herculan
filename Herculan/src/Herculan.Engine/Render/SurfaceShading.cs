@@ -25,6 +25,14 @@ namespace Herculan.Engine.Render;
 /// </list>
 /// </summary>
 public sealed record SurfaceShading(ShadeRamp Ramp, DynamixPalette? Palette) {
+	/// <summary>
+	/// How many texels in from its bitmap's edges a textured face is mapped, or 0 for the whole bitmap: with an inset of
+	/// <i>n</i> the corners' texture points run from <i>n</i> to columns − <i>n</i> and rows − <i>n</i>, with 0 from 0 to
+	/// columns − 1 and rows − 1, as ES1's expansion and base game give them
+	/// (docs/es1/rendering/polygon-shading.md#the-expansions-textured-faces).
+	/// </summary>
+	public int TextureInset { get; init; }
+
 	/// <summary>Whether the theater's palette carries a shade-ramp table at all.</summary>
 	public bool HasShadeRamps => Palette is { ShadeRamps.Count: > 0 };
 

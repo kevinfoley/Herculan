@@ -147,7 +147,7 @@ public sealed class Es1ZoneScene {
 		var shades = content.Read("dat", "SHADES.DAT") is { } shadesBytes
 			? new WorldShadesTransformer().Parse(shadesBytes)
 			: null;
-		var shading = Es1Shading.For(palette, world, shades);
+		var shading = Es1Shading.For(palette, world, shades, expansion);
 		var library = content.Read("dgs", theater.Name + ".DGS") is { } libraryBytes
 			? new BasesDgsTransformer().Parse(libraryBytes)
 			: null;

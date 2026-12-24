@@ -18,11 +18,14 @@ namespace Herculan.Es1.Scene;
 /// (docs/es1/rendering/palette.md#the-palettes-shade-ramps).</para>
 ///
 /// <para>A ramp the tag's list does not name keeps whatever the last object drawn left it at, and an object here reads
-/// the palette's own range for it. That is the original's state for a zone shape's shaded faces, all on ramp 14, which
-/// only tag 0's list names (docs/es1/rendering/polygon-shading.md#the-theater-shapes-faces), for a HERC's root 0, which
+/// the palette's own range for it. That is the original's state for a zone shape's shaded faces, all on ramps
+/// tag 0's list names (docs/es1/rendering/polygon-shading.md#the-theater-shapes-faces), for a HERC's root 0, which
 /// shades only on ramps 0, 2, 4, 6, 8 and 12, which tag 7's list names, and ramp 200, which no list names, for a flyer's
 /// shape (tag 6), which shades on the ramps its tag's list names, and for the impact effects' retail shapes, which hold
 /// bitmap parts and solid faces alone, which no ramp colours.</para>
+///
+/// <para>A shaded face's value is always taken as a ramp: the original draws one with flag 0 as a palette index
+/// (docs/es1/rendering/polygon-shading.md#the-four-poly-types), which no retail shape has.</para>
 /// </summary>
 public sealed class Es1Shading {
 	/// <summary>
@@ -31,6 +34,12 @@ public sealed class Es1Shading {
 	/// <c>TSSolidPoly_Render</c> (<c>0005403c</c>) draws a flag-0 value.
 	/// </summary>
 	private const int IdentityShadeLevels = 32;
+
+	/// <summary>
+	/// The texels the expansion's <c>TSTexture4Poly_Render</c> (<c>ES1XDBSIM 0005a194</c>) maps a textured face in from its
+	/// bitmap's edges (docs/es1/rendering/polygon-shading.md#the-expansions-textured-faces).
+	/// </summary>
+	private const int ExpansionTextureInset = 3;
 
 	/// <summary>The type tag every zone shape object carries (docs/es1/formats/zone-terrain.md#the-zone-shape-object).</summary>
 	public const byte ZoneShapeTag = 0;
@@ -88,13 +97,19 @@ public sealed class Es1Shading {
 	/// Builds the shading from the live palette, world file and <c>dat\shades</c>: the indices from the palette's ramps,
 	/// which the cockpit's scheme does not change.
 	/// </summary>
-	public static Es1Shading For(DynamixPalette? palette, Es1WorldData? world, WorldShades? shades) {
+	/// <param name="palette">The live palette.</param>
+	/// <param name="world">The world file.</param>
+	/// <param name="shades"><c>dat\shades</c>.</param>
+	/// <param name="expansion">Whether the textured faces are mapped as the expansion's simulator maps them.</param>
+	public static Es1Shading For(DynamixPalette? palette, Es1WorldData? world, WorldShades? shades, bool expansion = false) {
 		var rows = new byte[IdentityShadeLevels * ShadeRamp.RowLength];
 		for (int i = 0; i < rows.Length; i++) {
 			rows[i] = (byte)(i % ShadeRamp.RowLength);
 		}
 
-		var surfaces = new SurfaceShading(ShadeRamp.FromRows(IdentityShadeLevels, 1, rows), palette);
+		var surfaces = new SurfaceShading(ShadeRamp.FromRows(IdentityShadeLevels, 1, rows), palette) {
+			TextureInset = expansion ? ExpansionTextureInset : 0,
+		};
 		int[] tag0 = world?.DistanceBandsB ?? [];
 		int[] tagged = world?.DistanceBandsA ?? [];
 		if (palette is not { ShadeRamps.Count: > 0 } || world == null || shades == null || world.RampRows < 1) {

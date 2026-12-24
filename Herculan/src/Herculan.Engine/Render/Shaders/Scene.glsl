@@ -737,8 +737,8 @@ void main() {
 		// girders on a structure. The original's span routine skips that index rather than
 		// writing it, so the hole is a hole and not a black polygon. See
 		// SceneModelLibrary.LoadAtlas. A walked face is brush mode 7, which writes index 0 through
-		// its colour table, so it never skips one.
-		if (walked < 1 && texel.a < 0.5) {
+		// its colour table, so it never skips one, unless the draw is fullbright, which has no table.
+		if ((walked < 1 || uFullbright) && texel.a < 0.5) {
 			discard;
 		}
 

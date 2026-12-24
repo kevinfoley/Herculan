@@ -79,7 +79,7 @@ A group draws its polys as ES2's `TSGroup_RenderPolys` does ([poly order](../../
 
 **`TSSolidPoly_Render`** puts the chosen fill and line entries in the brush (`000b5f04`) and the line colour (`PolyFill_LineColour`) as they are, with brush mode 0, and fills. A value with flag 0 is a palette index; one with flag `0x0400` is entry 0 of the ramp the value names. ES2's passes both through the `.RMP`'s unlit row first.
 
-**`TSShadedPoly_Render`** does the same after ORing the face's light, & `0xff`, into bits 16–23 of both colours. With a flag of `0x0400` the fill resolves to entry (light · length) >> 8 of the ramp the value names, through the raster's table. ES2's looks the light up in the palette's own ramp (`Palette_ShadeRampLookup`) and passes the result through the `.RMP`'s unlit row; ES1's matches VSHELL's `TSShadedPoly_Render` (`00423024`), which ORs the light in the same way. What a flag of 0 draws is [Open](#open); the theater shapes have no such face ([below](#the-theater-shapes-faces)).
+**`TSShadedPoly_Render`** does the same after ORing the face's light, & `0xff`, into bits 16–23 of both colours. With a flag of `0x0400` the fill resolves to entry (light · length) >> 8 of the ramp the value names, through the raster's table. ES2's looks the light up in the palette's own ramp (`Palette_ShadeRampLookup`) and passes the result through the `.RMP`'s unlit row; ES1's matches VSHELL's `TSShadedPoly_Render` (`00423024`), which ORs the light in the same way. **A flag of 0 draws the value as a flat palette index, whatever the light**: `Raster_DrawPolygonDispatch` (`00068be0`) passes a colour whose top byte is 0 on as it is, the light in bits 16–23, and `VGA8_FillSpans` (`0008aef8`) writes its low byte alone (`MOV AH,AL` at `0008af08`, copied to all four bytes). No retail shape has such a face ([below](#the-shape-files-flags)).
 
 **`TSGouraudPoly_Render`** is ES2's ([`TSGouraudPoly`](../../retail/rendering/dts-texture-binding.md#tsgouraudpoly--same-ramp-number-per-vertex-light-no-rmp-row)): one light per corner, brush mode 1, the contour fill through the raster's ramp table.
 
@@ -94,6 +94,23 @@ A group draws its polys as ES2's `TSGroup_RenderPolys` does ([poly order](../../
 3. otherwise the target `Math_Q10Multiply(c's channel, ratio)` per channel, and the palette index, 0 to 255, whose colour is nearest it by `Colour_Distance` (`000644c8`, `Math_FastMagnitude3D` of the difference), the first of equals and only below a distance of 1000.
 
 So table *L* scales every ramp colour by how bright its ramp's step *L*/7 is against the step at 0.63, and re-quantises to the palette; a face's light picks table 0 in the dark up to table 7 at full light.
+
+### The shape files' flags
+
+**Every shaded and Gouraud face of ES1's shape files names a ramp, and every solid face a palette index.** Over the 67 `.DTS` and `.DGS` files of the base game's and the expansion's archives, both programs' copies counted (`HercWorks.Query faces`), the front pair's flags are the same for every face of a type, and the back pair is one of two:
+
+| Type | Front fill, line | Back fill, line | Faces |
+|---|---|---|---|
+| `TSShadedPoly` | `0x0400`, `0x0400` | `0x1400`, `0x1400` (not drawn) | 42135 |
+| | | `0x0400`, `0x0400` | 5092 |
+| `TSGouraudPoly` | `0x0400`, `0x0400` | `0x1400`, `0x1400` (not drawn) | 668 |
+| | | `0x0400`, `0x0400` | 10 |
+| `TSSolidPoly` | 0, 0 | 0, 0 | 3704 |
+| | | `0x1400`, `0x1400` (not drawn) | 1919 |
+| `TSTexture4Poly` | 0, −1 | −1, −1 (not drawn) | 2759 |
+| | | 0, −1 | 36 |
+
+A textured face's line value is −1 with its flag, and the render does not read it.
 
 ### The theater shapes' faces
 
@@ -118,7 +135,10 @@ The expansion's `SIMPATCH.VOL` adds the libraries of its theaters 4 and 5 ([whic
 | `TSTexture4Poly` | 0 | 10 |
 | plain `TSPoly` | 12 | 52 |
 
-Which surface values the two libraries' faces carry is [Open](#open).
+- **`WASTE.DGS`** has every shaded face on ramp 14, five of them with ramp 14 on the back pair too and the rest with no back; its solid faces are palette indices 8, 55 and 56, on both pairs.
+- **`RUINS.DGS`** has its shaded faces on ramps 8 and 14, 100 of the 462 with a ramp on the back pair too; its solid faces are palette indices 55, 56 and 173, 22 of the 176 with no back; its textured faces take frames 1 and 2 of the bank and have no back.
+
+Both ramps are re-pointed for each zone shape: the expansion's `SHADES.DAT` gives tag 0 ramp 8 as well ([the shades file](#the-shades-file)).
 
 ### The expansion's textured faces
 
@@ -126,6 +146,8 @@ Which surface values the two libraries' faces carry is [Open](#open).
 
 - **The inset.** `TSTexture4Poly_Render` (`0005a194`) gives the corners the texture points (3, 3), (columns − 3, 3), (columns − 3, rows − 3) and (3, rows − 3), where the base game's gives (0, 0) to (columns − 1, rows − 1).
 - **The count of shade tables**, `TextureShade_TableCount` (`0009e840`), the base game's `000973f4`, is 0 while `ObjList_DrawFrameObjects` (`00023704`) draws the ground shapes and while `Projectile_DrawUnshaded` (`00007fdc`) draws a projectile, and is put back from `TextureShade_KeptTableCount` (`0009e844`) after each. With a count of 0 the brush has no table, so the fill is a mode-5 one ([the store](#bitmap-fills-brush-modes-5-and-7)).
+
+The expansion's `BULLETS.DTS` has 12 textured faces, and its `FLAT.DTS` and `FLAT2.DTS` one each. The base game's three files have none, nor has either game's `ROCKETS.DTS`.
 
 ## The lights
 
@@ -248,13 +270,16 @@ The load allocates *N* five-byte records `{uint8 count, pointer}` at `WorldShade
 
 Tags 1, 3, 5, 6 and 7 hold ES2's lists ([ES2's `SHADES.DAT`](../../retail/rendering/distance-fog-and-sky.md#distance-colour-bands--worldshades_applyforobject-0042e8e8)); ES2's table has no row for tag 0. Tags 2, 4, 8 and 9 have none.
 
+The expansion's `SIMPATCH.VOL` has a `SHADES.DAT` with the same lists but tag 0's, which is {14, 7}, {8, 4}.
+
 ### The zone shapes
 
 Every zone shape object carries tag 0: neither `TSObj_Ctor` nor `Terrain_LoadZoneShapes` writes `+0`, and `Mem_New` takes the object from the heap, which zero-fills it ([the heap](../simulation/memory.md#the-heap)); `Sim_Main` (`00059350`) turns the heap on before anything else and off only on its way out. So for a zone shape, each frame:
 
 1. the cull and the band use `WorldShades_BandsTag0` and its count, with no distance offset;
-2. `WorldShades_ApplyForObject` re-points ramp 14, and only ramp 14, at band *b*'s range of column 7: entry 7 × 16 + *b* of `WorldShades_LevelRanges`, which runs over the 16 bands from the world file's first column-7 range to its second ([the retail ranges](../formats/wld-world.md#the-distance-colour-ranges));
-3. its shaded faces, all on ramp 14 ([above](#the-theater-shapes-faces)), take entry (light · length) >> 8 of that range, and its solid faces their own palette indices.
+2. `WorldShades_ApplyForObject` re-points ramp 14, and in the base game only ramp 14, at band *b*'s range of column 7: entry 7 × 16 + *b* of `WorldShades_LevelRanges`, which runs over the 16 bands from the world file's first column-7 range to its second ([the retail ranges](../formats/wld-world.md#the-distance-colour-ranges));
+3. in the expansion it re-points ramp 8 at the band's range of column 4 likewise;
+4. its shaded faces, all on those ramps ([above](#the-theater-shapes-faces)), take entry (light · length) >> 8 of that range, and its solid faces their own palette indices.
 
 In `WORLD0`, for one, a near shape's lit faces shade across palette entries 240 to 249, and one in the last band, short of the cull at 271500, is entry 253 whatever its light. Ramp 14 keeps the range of the last object that set it; the lists of tags 1 to 7 leave it alone.
 
@@ -323,7 +348,6 @@ In the missile camera's view, which `MfdMissileViewScreen_Paint` (`000364f8`) dr
 
 ## Open
 
-- **Open:** what a `TSShadedPoly` with a flag of 0, whose fill reaches the span routine as a palette index with the light in bits 16–23, draws, and which flags the shapes outside the base game's theater libraries (`dts\`, `dgs\` other than the four, the expansion's `WASTE.DGS` and `RUINS.DGS` among them) carry on their shaded, solid, Gouraud and textured faces.
 - **Open:** what the span `0008f978` of `VGA_4`'s bitmap fill does with index 0; the fill, `0008ab80`, is `BMP8_FillBitmapPolygon`'s statements with its own callees, and the simulator does not draw with `VGA_4` ([the display drivers](#the-display-drivers)).
 - **Open:** no reference found by `es2_xref.py` to `Raster_InstallDriverTable`'s other caller `00073285`, to `GLDisplay_CtorAndOpen`'s other caller `00069a68`, or to `GLDisplay_Ctor` (`0006a3a8`), so no other path to a display driver is known.
 - **Open:** what `Sim_CreateDisplay`'s display field `+0x68` selects.
@@ -333,4 +357,3 @@ In the missile camera's view, which `MfdMissileViewScreen_Paint` (`000364f8`) dr
 - **Open:** no reference to `Light_RemovePersistent`, `Light_UnregisterPersistent` or `LightManager_SelectLightsUnconditional` found by `es2_xref.py`, and none to `LightManager_SetSlotFalloff` but the dword at `0002116c`.
 - **Open:** whether a textured face is outlined. `PolyFill_FillThenOutline` draws the ring again in `PolyFill_LineColour` for any brush mode but 5 when that colour differs from the brush's `+4`, which for `TSTexture4Poly_Render`'s brush is the point count, and `TSTexture4Poly_Render` does not set the line colour, so it is what the poly drawn before it left. A retail check: a HERC's textured panel seen close, for a one-pixel edge in another colour.
 - **Open:** no reference to `Raster_GetColourRamps` found by `es2_xref.py`.
-- **Unported:** the expansion's texture inset, and its ground shapes' and projectiles' textured faces with no shade table ([the expansion's textured faces](#the-expansions-textured-faces)).

@@ -23,9 +23,9 @@ public sealed class Es1DropPodDraw : IDisposable {
 	private readonly Es1ZoneScene _scene;
 	private readonly Es1DropPodPool _pool;
 	private readonly List<IDisposable> _owned = new();
-	private readonly GpuMesh?[][] _cells;
+	private readonly (GpuMesh Mesh, GpuTextureWalkTable? Walk)?[][] _cells;
 	private readonly uint? _texture;
-	private readonly GpuMesh?[] _markCells = [];
+	private readonly (GpuMesh Mesh, GpuTextureWalkTable? Walk)?[] _markCells = [];
 	private readonly uint? _markTexture;
 	private readonly List<SceneItem> _items = new();
 	private readonly List<SceneItem> _groundItems = new();
@@ -73,15 +73,15 @@ public sealed class Es1DropPodDraw : IDisposable {
 	}
 
 	/// <summary>One mesh per cell frame of a root, as many as its longest sequence holds; null for a cell with no faces.</summary>
-	private GpuMesh?[] UploadCells(TSObject root, TextureAtlas? atlas) {
+	private (GpuMesh Mesh, GpuTextureWalkTable? Walk)?[] UploadCells(TSObject root, TextureAtlas? atlas) {
 		int frames = Math.Max(1, (root as TSShape)?.SequenceList?.Select(count => (int)(ushort)count).DefaultIfEmpty(1).Max() ?? 1);
-		var cells = new GpuMesh?[frames];
+		var cells = new (GpuMesh Mesh, GpuTextureWalkTable? Walk)?[frames];
 		for (int frame = 0; frame < frames; frame++) {
 			var build = DtsMeshBuilder.BuildRoot(root, atlas, _scene.Shading.Surfaces, frame);
 			if (build.Vertices.Length > 0) {
 				var mesh = new GpuMesh(_gl, build);
 				_owned.Add(mesh);
-				cells[frame] = mesh;
+				cells[frame] = (mesh, Es1MechModels.UploadWalk(_gl, build.WalkFaces, _owned));
 			}
 		}
 
@@ -97,16 +97,19 @@ public sealed class Es1DropPodDraw : IDisposable {
 		var shading = _scene.Shading;
 		foreach (var mark in _pool.Marks) {
 			if (camera.Position.ApproxDistanceTo(mark.Position) < Es1WorldDraw.ShadowRange
-					&& mark.CellFrame < _markCells.Length && _markCells[mark.CellFrame] is { } markMesh) {
+					&& mark.CellFrame < _markCells.Length && _markCells[mark.CellFrame] is { } drawnMark) {
 				// Drawn outside the object list, it picks no lights.
-				_groundItems.Add(new SceneItem(markMesh, WorldScale.ToRenderMatrix(mark.PlaceForDraw()), _markTexture));
+				_groundItems.Add(new SceneItem(drawnMark.Mesh, WorldScale.ToRenderMatrix(mark.PlaceForDraw()), _markTexture) {
+					Fullbright = Es1WorldDraw.UnshadedTextures,
+					TextureWalk = Es1MechModels.PerspectiveTextureMapping ? null : drawnMark.Walk,
+				});
 			}
 		}
 
 		foreach (var pod in _pool.Live) {
 			int root = pod.Landed ? Es1DropPodPool.OpeningRoot : Es1DropPodPool.FallingRoot;
 			int cell = pod.Landed ? pod.CellFrame : 0;
-			if (pod.Position.Z < 0 || root >= _cells.Length || cell >= _cells[root].Length || _cells[root][cell] is not { } mesh) {
+			if (pod.Position.Z < 0 || root >= _cells.Length || cell >= _cells[root].Length || _cells[root][cell] is not { } drawn) {
 				continue;
 			}
 
@@ -115,7 +118,8 @@ public sealed class Es1DropPodDraw : IDisposable {
 				continue;
 			}
 
-			_items.Add(new SceneItem(mesh, WorldScale.ToRenderMatrix(pod.Frame), _texture) {
+			_items.Add(new SceneItem(drawn.Mesh, WorldScale.ToRenderMatrix(pod.Frame), _texture) {
+				TextureWalk = Es1MechModels.PerspectiveTextureMapping ? null : drawn.Walk,
 				RepointedRamps = flatRamps ? shading.FlatRamps : shading.RampsFor(PodTag, distance),
 				LightAnchor = (pod.Position, (_pool.Shapes[root] as TSBasePart)?.Radius ?? 0),
 			});
