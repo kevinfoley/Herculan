@@ -3011,6 +3011,21 @@
       }
     },
     {
+      "address": "00020c84",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "DBSim_SpawnMissionObjects",
+      "description": "(): the world load's second pass over the shell's handoff, building the mission's objects, ES2's DBSim_SpawnMissionObjects (DBSIM 004253d8) in role. Sets the word at Mission_StatusRaised (000c3fe2) to 0xffff, reopens data\\script (Path_WithExtension) and reads past the 20-byte header and blocks 1-5 into a 2000-byte stack buffer. Block 6 (98-byte mechs) and then the player.mec entries, between WeaponModels_LoadShapeChunks and WeaponModels_FreeShapeChunks: each live slot (000b6de4) gets Mech_Constructor (00012f3c)(null, type); a record gives the position from its point ref +0x3e, the point's Z plus the type record's (+0x188) int16 +0x16 with no ground query, or the sentinel at 000b701c (0, 0, -1), and the rotation (0, 0, heading) from its heading ref +0x40 or the sentinel at 000b702c (-0x8000, -0x8000, 0), into +0x20 and +6, zeroing the int16 +0x2c; then Mech_ConfigureLoadout(mech, +0x46, +0x2a) in stack order, +0x91 set when +0 is not 0, the action refs +0x5c and +0x5e as 16-byte action pointers into +0x16c and +0x170, +0x42 and +0x44 into +0x174 and +0x176, Mech_ApplyStartingCondition(mech, +0x60), and +2 into +0x1e6 when not negative. A player.mec entry (0x7e bytes from 000b7014) takes both sentinels, Mech_ConfigureLoadout(mech, +0x20, +8), Mech_ApplySquadCondition(mech +0x19c, +0x6a, +0x56, +0x3c) and its +0 into +0x232; the one whose index is the word at 000b7018 is stored at PlayerMech (000c3f0e) with +0x9d set to 1. Block 7 (56-byte flyers), each live slot (000b6f10): Flyer_Constructor(null, +0x2c), point ref +0x28 with no height added, heading ref +0x2a, actions +0x32 and +0x34, pair +0x2e and +0x30. Block 8 (16-byte bases), each live slot (000b6f78): Base_Construct(the slot's byte at 000b6fe0, record), point ref +2, heading ref +4, actions +0xa and +0xc, pair +6 and +8. Block 9: one 82-byte record per element of MissionGroups (000c3fbe): member refs +0x34 remapped through the slot-to-pool map their kind +0x28 names (000b6e48, 000b6f44, 000b6fac), the first record's replaced by the mech map's entries at block-6 count + k for each player.mec entry k and -1 after, and its +0x2c made 8 when 11; the target ref +0x48 remapped for target kinds 1-3; the heading from ref +0x30, or Math_HeadingToward (0006b730) from the route's first waypoint to its second when it has two or more, else 0; then DBSim_BuildGroupRecord (0001f624)(group, the point ref +0x2e's point, MissionGroups, heading, the action ref +0x4a's action, the route ref +0x32's waypoint group, record) in stack order. Closes the file. es2_xref finds one call, from Sim_StartMission (00061020). The code of ES1DBSIM's DBSim_SpawnMissionObjects (0001e638), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/script-dat.md#the-second-pass",
+      "verified": {
+        "bytes": "00020c84+2948",
+        "sha1": "4cafce64f1b5",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0002181c",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -10592,6 +10607,36 @@
       }
     },
     {
+      "address": "0005d4a4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Main_StaticInit",
+      "description": "Frameless static initializer, the static constructor table's entry 000b50e8: ES1DBSIM's Main_StaticInit (00057414) on the expansion's block. First constructs the bitmap object at 000bd643 with 0006e980, which the base's does not; then memset (000685a8) of the 0x8f bytes from SimDisplay (000bd5c0), the base's 0x78, which clears that object's first 12 bytes, the vtable pointer 000a26ca among them. Then the base's stores: the dword 000bd60a = 1, the byte 000bd5cc = 1, the dword 000bd5ce = 0, the words 000bd616, 000bd61a and 000bd618 = -1, ViewChain_CameraControlPreferred (000bd61c) = 1, ViewChain_View (000bd5f2) and ViewChain_PendingView (000bd61e) = 2. In place of the base's four words cleared, which the memset has cleared, it sets Sim_Language (000bd63a) to 'r' and the bytes 000bd63c and 000bd63b to 0. Last Math_RandomSeed (0006b50c) on 000bd66c and on 000bd6e0.",
+      "source": "Herculan/docs/es1/simulation/main-loop.md#the-expansions-switches",
+      "verified": {
+        "bytes": "0005d4a4+145",
+        "sha1": "578664fd0157",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
+      "address": "0005d538",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Main_StaticExit",
+      "description": "Frameless static destructor, the exit table's entry 000b514c: 0006ea6c(the bitmap object 000bd643, 2), which destroys the object Main_StaticInit (0005d4a4) constructs.",
+      "source": "Herculan/docs/es1/simulation/main-loop.md#the-expansions-switches",
+      "verified": {
+        "bytes": "0005d538+13",
+        "sha1": "6811aa4c6f91",
+        "scope": "body",
+        "via": "disasm"
+      }
+    },
+    {
       "address": "0005d548",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -11777,6 +11822,21 @@
       }
     },
     {
+      "address": "0006b50c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Math_RandomSeed",
+      "description": "(state), callee-cleaned: sets the cursors +0x70 to 0x18 and +0x71 to 0x37 and copies the 112-byte seed table 0009f808 over the state's 56 shorts. Calls nothing else, where ES2's Math_RandomSeed (DBSIM 00492d7c) goes on to an empty function. The code of ES1DBSIM's Math_RandomSeed (00063aa4), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/fixed-point-math.md#helpers-that-match",
+      "verified": {
+        "bytes": "0006b50c+36",
+        "sha1": "3a1f0cbcf25e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0006b55c",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -12092,6 +12152,36 @@
       }
     },
     {
+      "address": "0006c898",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Stream_BaseCtor",
+      "description": "StreamIO constructor, callee-cleaned (this): allocates 8 bytes through Mem_New when this is null (0 if that fails), installs the vtable 000a008a at +4 and clears the status at +0. The code of ES1DBSIM's Stream_BaseCtor (00064ce4), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/streams.md#the-base-class",
+      "verified": {
+        "bytes": "0006c898+44",
+        "sha1": "5cb1b2f95b04",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0006c8c4",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Stream_BaseDtor",
+      "description": "StreamIO destructor (this, flags), vtable slot +4: restores the vtable 000a008a, calls StreamIO_Flush directly, through the padding at 0006c91d, and Mem_Delete when bit 0 of the flags is set. The code of ES1DBSIM's Stream_BaseDtor (00064d10), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/streams.md#the-base-class",
+      "verified": {
+        "bytes": "0006c8c4+46",
+        "sha1": "5fdac3f0a1d5",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0006cb30",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -12099,6 +12189,21 @@
       "name": "Rotation_Concat",
       "description": "(a, b, out), C convention: composes two rotations (nine Q14 int16 entries, rank byte +0x12) into out as a times b, each entry rounded (+0x2000 >> 14), with no translation. A rank below 1 on a copies b's 20 bytes, on b copies a's; two rank-1 operands give rank 1 (entries 4 to 7 zeroed, entry 8 0x4000); a rank-1 a with a rank-2 b takes entries 6 to 8 from b, a rank-2 a with a rank-1 b takes entries 4, 5 and 8 from a; every mix but two rank-1 operands gives rank 2. Returns out. es2_naming.py diff finds it identical after normalisation to ES2's Rotation_Concat (DBSIM 0047ef4c). The code of ES1DBSIM's Rotation_Concat (00064fe4), relocated operands aside.",
       "source": "Herculan/docs/es1/simulation/fixed-point-math.md#the-assembly-library; ES1DBSIM disassembly at 00064fe4"
+    },
+    {
+      "address": "0006d11c",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "FileRStream_Ctor",
+      "description": "FileRStream(path) constructor, callee-cleaned: allocates 0xb bytes when this is null, Stream_BaseCtor, the vtable 000a012e, handle -1, +0xa cleared, then FileRStream_Open(path). The code of ES1DBSIM's FileRStream_Ctor (000655d0), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/streams.md#the-file-classes",
+      "verified": {
+        "bytes": "0006d11c+63",
+        "sha1": "7229bbcb6048",
+        "scope": "body",
+        "via": "decompile"
+      }
     },
     {
       "address": "0006d15c",
@@ -12111,6 +12216,36 @@
       "verified": {
         "bytes": "0006d15c+54",
         "sha1": "57f766fed5e9",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0006d208",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "FileRStream_Close",
+      "description": "(stream): closes the handle at +8 when the stream owns it (+0xa) and it is not -1, returning 0 with status 3 when close fails; otherwise sets the handle to -1 and status 5 and returns 1. The code of ES1DBSIM's FileRStream_Close (000656bc), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/streams.md#the-file-classes",
+      "verified": {
+        "bytes": "0006d208+71",
+        "sha1": "ec16b8e1fb75",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0006d250",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "FileRStream_Open",
+      "description": "(stream, path): FileRStream_Close, then open(path, 0) into the handle at +8: status 1 and 0 returned on failure, else status 0, +0xa (owns the handle) set and 1 returned. The code of ES1DBSIM's FileRStream_Open (00065704), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/streams.md#the-file-classes",
+      "verified": {
+        "bytes": "0006d250+65",
+        "sha1": "5dfc71036ff3",
         "scope": "body",
         "via": "decompile"
       }
@@ -15572,7 +15707,7 @@
       "type": "data",
       "confidence": "high",
       "name": "Sim_Language",
-      "description": "byte: the language letter, 'r' from the static initialiser (0005d50d), 'f' or 'g' from the -F and -G switches of Sim_ParseCommandLine (0005ef90); Language_StringFilePath (0005f4d4) and Voice_ArchiveName (0005f530) patch it into their literals. ES2's language letter (DBSIM 004d25ba).",
+      "description": "byte: the language letter, 'r' from Main_StaticInit (0005d4a4), 'f' or 'g' from the -F and -G switches of Sim_ParseCommandLine (0005ef90); Language_StringFilePath (0005f4d4) and Voice_ArchiveName (0005f530) patch it into their literals. ES2's language letter (DBSIM 004d25ba).",
       "source": "Herculan/docs/es1/simulation/main-loop.md"
     },
     {

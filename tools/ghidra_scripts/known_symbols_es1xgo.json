@@ -1742,6 +1742,21 @@
       }
     },
     {
+      "address": "00015358",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "CareerRecord_SaveCurrent",
+      "description": "(): in mode 0 (the word Shell_Mode (0009e5a4)) SingleMission_SaveRecord (00015380); otherwise Career_Save (00017408)(Career_Roster (0008dbe8), the dword 0008dbf3, the roster's current record in its low word). es2_xref finds six calls, PlayerMec_Write (00022160)'s among them; the same statements as ES1GO's CareerRecord_SaveCurrent (00014f28) in different code.",
+      "source": "Herculan/docs/es1/formats/msn-mission-file.md#the-squad",
+      "verified": {
+        "bytes": "00015358+38",
+        "sha1": "9bcab3803d74",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00015380",
       "binary": "ES1XGO",
       "type": "function",
@@ -2316,6 +2331,21 @@
       "verified": {
         "bytes": "0001912f+60",
         "sha1": "ca3a4ca28dea",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001916b",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Text_GetString",
+      "description": "(table, index) in stack order, callee-cleaned: formats \"Text::getString: Index out of bounds\" with the index into a stack buffer that nothing reads, then returns the table's string base (+4) plus the uint16 at index in its offset array (+0); there is no bounds test. The code of ES1GO's Text_GetString (00018717), relocated operands aside.",
+      "source": "Herculan/docs/es1/formats/msn-mission-file.md#loading-a-mission",
+      "verified": {
+        "bytes": "0001916b+62",
+        "sha1": "47b0a77855ab",
         "scope": "body",
         "via": "decompile"
       }
@@ -3153,6 +3183,36 @@
       }
     },
     {
+      "address": "00022134",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HercArt_FreeAllBanks",
+      "description": "(): ES1GO's HercArt_FreeAllBanks (00022981) for the expansion's chassis: HercArt_FreeChassisBanks (00022044) for each cfg\\herc_res.dat index below the count HercResources_ChassisCount (00077ee8), where the base's frees chassis 0 to 7.",
+      "source": "Herculan/docs/es1/formats/herc-diagrams.md#the-expansions-resource-file",
+      "verified": {
+        "bytes": "00022134+41",
+        "sha1": "aa18ccc92e22",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00022160",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "PlayerMec_Write",
+      "description": "(): removes entry 4 of the file-name table Shell_FileNames (0008d938), data\\player.mec, opens it as a FileRWStream with no test that it opened, writes it with PlayerMec_WriteEntries (000221cc), closes it (FileRWStream_Close), calls CareerRecord_SaveCurrent (00015358) and destroys the stream. es2_xref finds four calls: from UnArmedAlert_OnMessage (00029610), 0002ad10, 0002bcc8 and MsnGen_LoadMission (00032c30); the same statements as ES1GO's PlayerMec_Write (0002299e) in different code.",
+      "source": "Herculan/docs/es1/formats/career-log-and-player-mec.md#the-player-file",
+      "verified": {
+        "bytes": "00022160+107",
+        "sha1": "bba64184166b",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "000221cc",
       "binary": "ES1XGO",
       "type": "function",
@@ -3358,6 +3418,51 @@
       "verified": {
         "bytes": "00022990+170",
         "sha1": "e6d9fb2f9a81",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00022a3c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Herc_Write",
+      "description": "(herc, stream) in stack order, callee-cleaned: writes through the stream's slot +0x18 what Herc_ReadFromStream (00022b70) reads: the chassis, the mount count n, the n weapons, then, after setting to 0 the +0x18 word of each mount whose weapon is 9, 10 or 11 and whose word is 5, the n words, the word +0x2c and the 0x42 bytes at +0x2e; the same statements as ES1GO's Herc_Write (000233ce) in different code.",
+      "source": "Herculan/docs/es1/formats/car-hercs-and-stock.md#the-herc-record",
+      "verified": {
+        "bytes": "00022a3c+268",
+        "sha1": "540e816a4ca9",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00022b48",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Herc_Read",
+      "description": "(herc, word, stream) in stack order, callee-cleaned: Herc_ReadFromStream (00022b70)(herc, stream), then, unless the byte Shell_LowMemory (00077c41) is set, Herc_BuildDiagram (00022eb0)(herc, word). es2_xref finds two calls, both from Hangar_Read (0002796c); the same statements as ES1GO's Herc_Read (00023501) in different code.",
+      "source": "Herculan/docs/es1/formats/car-hercs-and-stock.md#the-herc-lists",
+      "verified": {
+        "bytes": "00022b48+38",
+        "sha1": "814447f5e2df",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00022b70",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Herc_ReadFromStream",
+      "description": "(herc, stream) in stack order, callee-cleaned: reads through the stream's slot +0x1c an int16 chassis into +0, an int16 mount count n into +2, n int16 weapons into +4, n int16 words into +0x18, an int16 into +0x2c and 0x42 bytes into +0x2e; the same statements as ES1GO's Herc_ReadFromStream (0002352f) in different code.",
+      "source": "Herculan/docs/es1/formats/car-hercs-and-stock.md#the-herc-record",
+      "verified": {
+        "bytes": "00022b70+172",
+        "sha1": "77e532ac927b",
         "scope": "body",
         "via": "decompile"
       }
@@ -4068,6 +4173,51 @@
       }
     },
     {
+      "address": "000277f8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Hangar_AllocSlots",
+      "description": "(), C convention: when the slot count word Hangar_SlotCount (00078260) is not 0, makes an array of that many null pointers at Hangar_Slots (00078270); the same statements as ES1GO's Hangar_AllocSlots (00028ac9) in different code.",
+      "source": "Herculan/docs/es1/formats/car-hercs-and-stock.md#the-herc-lists",
+      "verified": {
+        "bytes": "000277f8+83",
+        "sha1": "00a978e05131",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0002784c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Hangar_Clear",
+      "description": "(), C convention: when Hangar_Slots (00078270) is set, destroys each HERC in it below the slot count Hangar_SlotCount (00078260) with Herc_Dtor (00022930)(herc, 3), zeroing its pointer, and frees the array; calls HercArt_FreeAllBanks (00022134) when the dword 0008cd98 is below the dword 00076580; sets Hangar_SlotCount (00078260) and Hangar_HercCount (00078262) to 0, Hangar_SelectedSlot (00078264) and Hangar_MarkedSlot (00078266) to -1, and Hangar_MarkedMissionsLeft (00078268) and the dword Hangar_MarkedValue (0007826c) to 0; the same statements as ES1GO's Hangar_Clear (00028b19) in different code.",
+      "source": "Herculan/docs/es1/formats/car-hercs-and-stock.md#the-herc-lists",
+      "verified": {
+        "bytes": "0002784c+167",
+        "sha1": "569b62cc8f9c",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "000278f4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Hangar_ReadFromSave",
+      "description": "(n, path) in stack order, callee-cleaned: opens path with FileRStream_Ctor (00047b14), with no test that it opened, calls HercList_Skip (00027a80)(stream) while a counter from 0 differs from n, reads the hangar with Hangar_Read (0002796c) and destroys the stream with FileRStream_Dtor (00047b54); the same statements as ES1GO's Hangar_ReadFromSave (00028bd6) in different code.",
+      "source": "Herculan/docs/es1/formats/car-hercs-and-stock.md#the-herc-lists",
+      "verified": {
+        "bytes": "000278f4+75",
+        "sha1": "783d17f9a5d0",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00027940",
       "binary": "ES1XGO",
       "type": "function",
@@ -4078,6 +4228,51 @@
       "verified": {
         "bytes": "00027940+44",
         "sha1": "20b4912a9404",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0002796c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Hangar_Read",
+      "description": "(stream), callee-cleaned: Hangar_Clear (0002784c); reads through the stream's slot +0x1c the int16 slot count into Hangar_SlotCount (00078260), then Hangar_AllocSlots (000277f8); the int16s Hangar_SelectedSlot (00078264), Hangar_MarkedSlot (00078266) and Hangar_MarkedMissionsLeft (00078268), the dword Hangar_MarkedValue (0007826c) and the int16 HERC count Hangar_HercCount (00078262); per HERC an int16 slot, a HERC from Herc_Ctor (000226b8)(null, -1) stored in the slot of Hangar_Slots (00078270) with no bounds test, read with Herc_Read (00022b48) given Hangar_MarkedMissionsLeft (00078268) when the slot is Hangar_MarkedSlot (00078266) and Hangar_MarkedMissionsLeft (00078268) is not 0, and 0 otherwise. es2_xref finds calls from Hangar_ReadFromSave (000278f4) and Hangar_LoadFile (00027940); the same statements as ES1GO's Hangar_Read (00028c50) in different code.",
+      "source": "Herculan/docs/es1/formats/car-hercs-and-stock.md#the-herc-lists",
+      "verified": {
+        "bytes": "0002796c+276",
+        "sha1": "7e0449024fb0",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00027a80",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HercList_Skip",
+      "description": "(stream), its argument removed by this function: passes over one hangar list in a read stream. Builds a stack HERC with Herc_Ctor (000226b8)(-1), moves the stream 12 bytes on (its slot +8 position, slot +0xc set), reads the HERC count (slot +0x1c, 2 bytes), and for each HERC moves 2 bytes on and reads a HERC record with Herc_ReadFromStream (00022b70) into the stack HERC; then Herc_Dtor (00022930)(HERC, 2); the same statements as ES1GO's HercList_Skip (00028db6) in different code.",
+      "source": "Herculan/docs/es1/shell/career.md#saving--career_save-000168b0; ES1GO decompile at 00028db6",
+      "verified": {
+        "bytes": "00027a80+163",
+        "sha1": "040ea1bca421",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00027b24",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Hangar_ReadStatusBlock",
+      "description": "(stream, slot) in stack order, its arguments removed by this function: when slot is not -1 and the hangar's slot array Hangar_Slots (00078270) holds a HERC there, Herc_FreeDiagram (00022990)(herc), reads 0x42 bytes into the HERC's status block +0x2e through the stream's vtable (at +4) slot +0x1c (stream, block, 0x42), and Herc_BuildDiagram (00022eb0)(herc, 0), whatever Shell_LowMemory (00077c41) holds. es2_xref finds one call, from 00015b00; the same statements as ES1GO's Hangar_ReadStatusBlock (00028e50) in different code.",
+      "source": "Herculan/docs/es1/formats/car-hercs-and-stock.md#the-herc-record; ES1GO decompile and disassembly at 00028e50",
+      "verified": {
+        "bytes": "00027b24+116",
+        "sha1": "b34c396a2a96",
         "scope": "body",
         "via": "decompile"
       }
@@ -4108,6 +4303,21 @@
       "verified": {
         "bytes": "00027dd4+440",
         "sha1": "3b79db0992a6",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00027f8c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "HercList_Copy",
+      "description": "(dest, src), its arguments removed by this function: copies one hangar list from the stream src to the stream dest. Builds a stack HERC with Herc_Ctor (000226b8)(-1); reads four words, a dword and the HERC count through src's slot +0x1c, writing each through dest's slot +0x18; for each HERC copies its slot word the same way, reads the HERC with Herc_ReadFromStream (00022b70) from src and writes it with Herc_Write (00022a3c) to dest; then Herc_Dtor (00022930)(HERC, 2); the same statements as ES1GO's HercList_Copy (000292da) in different code.",
+      "source": "Herculan/docs/es1/shell/career.md#saving--career_save-000168b0; ES1GO decompile at 000292da",
+      "verified": {
+        "bytes": "00027f8c+436",
+        "sha1": "8594ad739eb0",
         "scope": "body",
         "via": "decompile"
       }
