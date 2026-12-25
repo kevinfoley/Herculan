@@ -13,9 +13,9 @@ namespace Herculan.Es1.Install;
 /// medium install's runs <c>ESCD.EXE</c> from. The launcher finds the flic player and the flics on it, and the shell
 /// and the simulator mount its <c>vol\</c> after the install's.
 ///
-/// <para>This engine's own, kept in <see cref="PathFile"/> rather than in the install: <c>ES.BAT</c> holds a DOS drive
-/// letter, and a host path written there would break the install for DOS, which cannot see it, and overrun the 25-byte
-/// buffers <c>ESCD.EXE</c> copies <c>ALT_DRIVE</c> into (docs/es1/shell/launcher.md#the-flics).</para>
+/// <para>This engine's own, kept for each install in <see cref="PathFile"/> rather than in the install: <c>ES.BAT</c>
+/// holds a DOS drive letter, and a host path written there would break the install for DOS, which cannot see it, and
+/// overrun the 25-byte buffers <c>ESCD.EXE</c> copies <c>ALT_DRIVE</c> into (docs/es1/shell/launcher.md#the-flics).</para>
 /// </summary>
 public static class Es1Disc {
 	/// <summary>The flic player <c>ESCD.EXE</c> looks for on the CD, which a disc must hold.</summary>
@@ -50,34 +50,92 @@ public static class Es1Disc {
 		BaseGameForExpansion,
 	}
 
-	/// <summary>Where the disc is kept: <c>es1-disc-path.txt</c> in <see cref="UserConfig.Folder"/>, one line, the path.</summary>
+	/// <summary>
+	/// Where the discs are kept: <c>es1-disc-path.txt</c> in <see cref="UserConfig.Folder"/>, a line for each install,
+	/// the last one changed first. A line is the install's root folder, a tab and its disc's folder or image, with nothing
+	/// after the tab when the player chose to play that install without a disc. A line with no tab is a disc kept for no
+	/// install in particular, which is all that earlier versions of this engine wrote.
+	/// </summary>
 	public static string PathFile => UserConfig.PathOf("es1-disc-path.txt");
 
-	/// <summary>The disc's folder or image, whether or not it is still there; null for none.</summary>
-	public static string? Remembered() {
+	// A line of PathFile: the install, or null for a disc kept for none in particular, and the disc, or null for playing
+	// without one.
+	private sealed record Kept(string? Install, string? Disc);
+
+	/// <summary>
+	/// An install's disc, whether or not it is still there; null for none. An install with nothing kept for it gets
+	/// another's disc when it can use it (<see cref="Check"/>).
+	/// </summary>
+	/// <param name="installRoot">The install's root folder.</param>
+	public static string? Remembered(string installRoot) {
+		var kept = Read() ?? [];
+		return For(kept, installRoot) is { } own ? own.Disc : Fitting(kept, installRoot);
+	}
+
+	/// <summary>
+	/// Whether an install can start without asking for its disc: it has a disc it can use, or it is a full install that
+	/// the player chose to play without one. An install with nothing kept for it keeps another's disc from here on when
+	/// it can use it.
+	/// </summary>
+	/// <param name="installRoot">The install's root folder.</param>
+	public static bool Settle(string installRoot) {
+		var kept = Read() ?? [];
+		if (For(kept, installRoot) is { } own) {
+			return own.Disc != null
+				? Check(own.Disc, installRoot, out _) == null
+				: Es1EsBat.LayoutOf(installRoot) != Es1Layout.MinimumOrMedium;
+		}
+
+		if (Fitting(kept, installRoot) is not { } fitting) {
+			return false;
+		}
+
+		// A failed write is logged, and the same disc is found again at the next start.
+		Remember(installRoot, fitting);
+		return true;
+	}
+
+	/// <summary>Keeps an install's disc. False when it could not be saved, which has been logged.</summary>
+	/// <param name="installRoot">The install's root folder.</param>
+	/// <param name="path">The disc's folder or image, or null to play the install without a disc.</param>
+	public static bool Remember(string installRoot, string? path) {
+		if (Read() is not { } kept) {
+			return false;
+		}
+
+		string disc = path != null ? Path.GetFullPath(path) : "";
+		var others = kept.Where(each => each.Install != null ? !SamePath(each.Install, installRoot) : !SamePath(each.Disc!, disc));
+		return UserConfig.WriteLines(PathFile, others.Select(each => each.Install != null ? $"{each.Install}\t{each.Disc}" : each.Disc!)
+			.Prepend($"{Path.GetFullPath(installRoot)}\t{disc}"));
+	}
+
+	// PathFile's lines, none when there is no file; null when it could not be read, which has been logged.
+	private static List<Kept>? Read() {
 		string file = PathFile;
 		try {
-			return File.Exists(file) && File.ReadAllText(file).Trim() is { Length: > 0 } path ? path : null;
+			return !File.Exists(file) ? [] : [.. File.ReadAllLines(file).Where(line => line.Trim().Length > 0).Select(line => {
+				int tab = line.IndexOf('\t');
+				string disc = line[(tab + 1)..].Trim();
+				return new Kept(tab > 0 ? line[..tab] : null, disc.Length > 0 ? disc : null);
+			}).Where(each => each.Install != null || each.Disc != null)];
 		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
 			Console.Error.WriteLine($"Could not read {file} ({ex.Message}); playing without the disc.");
 			return null;
 		}
 	}
 
-	/// <summary>Keeps the path as the disc. False when the write failed, which has been logged.</summary>
-	/// <param name="path">The disc's folder or image.</param>
-	public static bool Remember(string path) => UserConfig.Write(PathFile, Path.GetFullPath(path));
+	private static Kept? For(List<Kept> kept, string installRoot) =>
+		kept.Find(each => each.Install != null && SamePath(each.Install, installRoot));
 
-	/// <summary>Forgets the disc. False when the file could not be deleted, which has been logged.</summary>
-	public static bool Forget() {
-		try {
-			File.Delete(PathFile);
-			return true;
-		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
-			Console.Error.WriteLine($"Could not delete {PathFile}: {ex.Message}");
-			return false;
-		}
-	}
+	// The first disc kept that the install can use, or null when it can use none.
+	private static string? Fitting(List<Kept> kept, string installRoot) =>
+		kept.Select(each => each.Disc).FirstOrDefault(disc => disc != null && Check(disc, installRoot, out _) == null);
+
+	private static bool SamePath(string one, string other) => string.Equals(Normalized(one), Normalized(other),
+		OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+
+	private static string Normalized(string path) =>
+		path.Length > 0 ? Path.TrimEndingDirectorySeparator(Path.GetFullPath(path)) : path;
 
 	/// <summary>
 	/// The disc when it stands for the DOS current folder a program's prefix-less path is relative to: a
@@ -135,13 +193,12 @@ public static class Es1Disc {
 	}
 
 	/// <summary>
-	/// The remembered disc opened, or null when none is kept or it does not pass <see cref="Check"/> for the install,
-	/// which is logged. One disc is kept for every install, so it may be the other game's after a switch between an
-	/// install with the expansion and one without.
+	/// An install's disc (<see cref="Remembered"/>) opened, or null when it has none or it does not pass
+	/// <see cref="Check"/>, which is logged.
 	/// </summary>
 	/// <param name="installRoot">The root folder of the install the disc is for.</param>
 	public static GameDisc? OpenRemembered(string installRoot) {
-		if (Remembered() is not { } path) {
+		if (Remembered(installRoot) is not { } path) {
 			return null;
 		}
 

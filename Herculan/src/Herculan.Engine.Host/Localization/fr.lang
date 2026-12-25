@@ -316,6 +316,8 @@ es1_settings.alt_drive_overrides Non utilisé tant que la variable d'environneme
 es1_settings.choose_disc_folder Choisir un dossier...
 es1_settings.choose_disc_image Choisir une image...
 es1_settings.save_failed       Impossible d'enregistrer le disque dans {0}.
+es1_settings.expansion_for_base_game {0} est le disque de l'extension, et cette installation est celle du jeu de base. Pour jouer à l'extension, changez plutôt le "Dossier d'installation". HERCULAN demande ensuite le disque.
+es1_settings.base_game_for_expansion {0} est le disque du jeu de base, et cette installation comprend l'extension. Pour jouer au jeu de base, changez plutôt le "Dossier d'installation". HERCULAN demande ensuite le disque.
 es1_settings.install_expansion Installer l'extension...
 es1_settings.language_letter   Lettre {0}
 es1_settings.language_base_game Les programmes du jeu de base ne lisent aucun fichier de langue. Le français et l'allemand viennent avec l'extension.
@@ -333,14 +335,13 @@ es1_disc_needed.window_title   HERCULAN Engine — Disque de Metaltech: Earthsie
 es1_disc_needed.message        L'installation de Metaltech: Earthsiege dans {0} est minimale ou moyenne : elle laisse les programmes du jeu et une partie de ses archives sur le disque. Choisissez le disque : le lecteur de CD, une copie du disque ou une image disque (.iso, .bin ou .cue). HERCULAN l'enregistre pour le prochain démarrage.
 es1_disc_needed.path_hint      Dossier ou image du disque
 es1_disc_needed.picker_title   Choisissez le dossier du disque de Metaltech: Earthsiege
+es1_disc_needed.image_picker_title Choisissez une image disque de Metaltech: Earthsiege
 es1_disc_needed.accept         Utiliser ce disque
 es1_disc_needed.no_path        Tapez ou collez le chemin du dossier ou de l'image du disque.
-es1_disc_needed.use_image      Choisir plutôt une image
-es1_image_needed.path_hint     Image ou dossier du disque
-es1_image_needed.picker_title  Choisissez une image disque de Metaltech: Earthsiege
-es1_image_needed.accept        Utiliser ce disque
-es1_image_needed.no_path       Tapez ou collez le chemin de l'image ou du dossier du disque.
-es1_image_needed.use_folder    Choisir plutôt un dossier
+es1_disc_change.base_game_message Choisissez le disque du jeu de base pour l'installation dans {0} : le lecteur de CD, une copie du disque ou une image disque (.iso, .bin ou .cue). {1}
+es1_disc_change.expansion_message Choisissez le disque de l'extension pour l'installation dans {0} : le lecteur de CD, une copie du disque ou une image disque (.iso, .bin ou .cue). {1}
+es1_disc_change.required_note  Cette installation laisse les programmes du jeu et une partie de ses archives sur le disque : elle ne peut pas fonctionner sans lui.
+es1_disc_change.play_without   Jouer sans les vidéos
 es1_disc.missing               {0} n'existe pas.
 es1_disc.unreadable            {0} ne peut pas être lu comme une image disque : {1}
 es1_disc.not_es1               {0} n'est pas un disque de Metaltech: Earthsiege : il ne contient pas {1} ou pas {2}.

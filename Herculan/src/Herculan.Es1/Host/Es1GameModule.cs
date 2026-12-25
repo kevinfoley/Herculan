@@ -71,20 +71,20 @@ public sealed class Es1GameModule : IGameModule {
 	/// <inheritdoc/>
 	/// <remarks>
 	/// A minimum or medium install (<see cref="Es1EsBat"/>) leaves the programs and some of the archives on the disc, so
-	/// with neither the host's <c>ALT_DRIVE</c> nor a disc kept that it can use (<see cref="Es1Disc.Check"/>) it asks for the disc
+	/// with neither the host's <c>ALT_DRIVE</c> nor a disc kept that it can use (<see cref="Es1Disc.Settle"/>) it asks for the disc
 	/// (<see cref="Es1DiscPrompt"/>) and keeps the one chosen. Retail's <c>ES.BAT</c> changes to the CD drive and fails
 	/// there; the prompt is this engine's own.
 	/// </remarks>
 	public bool PrepareInstall(LocalizationTable localization, string fontPath, string installRoot, string dismissKey,
 			Action? beforePrompt) {
 		if (Environment.GetEnvironmentVariable(Es1Launcher.AltDriveVariable) != null
-				|| Es1EsBat.LayoutOf(installRoot) != Es1Layout.MinimumOrMedium
-				|| (Es1Disc.Remembered() is { } kept && Es1Disc.Check(kept, installRoot, out _) == null)) {
+				|| Es1Disc.Settle(installRoot)
+				|| Es1EsBat.LayoutOf(installRoot) != Es1Layout.MinimumOrMedium) {
 			return true;
 		}
 
 		beforePrompt?.Invoke();
-		return Es1DiscPrompt.Run(localization, fontPath, installRoot, dismissKey) is { } chosen && Es1Disc.Remember(chosen);
+		return Es1DiscPrompt.Run(localization, fontPath, installRoot, dismissKey) is { } chosen && Es1Disc.Remember(installRoot, chosen);
 	}
 
 	public int Run(GameRunContext context) {

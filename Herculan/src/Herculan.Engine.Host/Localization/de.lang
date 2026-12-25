@@ -316,6 +316,8 @@ es1_settings.alt_drive_overrides Wird nicht verwendet, solange die Umgebungsvari
 es1_settings.choose_disc_folder Ordner wählen...
 es1_settings.choose_disc_image Abbild wählen...
 es1_settings.save_failed       Der Datenträger konnte nicht in {0} gespeichert werden.
+es1_settings.expansion_for_base_game {0} ist der Datenträger der Erweiterung, und diese Installation ist das Grundspiel. Um die Erweiterung zu spielen, ändern Sie stattdessen den "Installationsordner". HERCULAN fragt dann nach dem Datenträger.
+es1_settings.base_game_for_expansion {0} ist der Datenträger des Grundspiels, und diese Installation enthält die Erweiterung. Um das Grundspiel zu spielen, ändern Sie stattdessen den "Installationsordner". HERCULAN fragt dann nach dem Datenträger.
 es1_settings.install_expansion Erweiterung installieren...
 es1_settings.language_letter   Buchstabe {0}
 es1_settings.language_base_game Die Programme des Grundspiels lesen keine Sprachdatei. Französisch und Deutsch kommen mit der Erweiterung.
@@ -333,14 +335,13 @@ es1_disc_needed.window_title   HERCULAN Engine — Metaltech: Earthsiege-Datentr
 es1_disc_needed.message        Die Installation von Metaltech: Earthsiege in {0} ist eine minimale oder mittlere: Sie lässt die Programme des Spiels und einen Teil seiner Archive auf dem Datenträger. Wählen Sie den Datenträger: das CD-Laufwerk, eine Kopie der CD oder ein Datenträgerabbild (.iso, .bin oder .cue). HERCULAN speichert ihn für den nächsten Start.
 es1_disc_needed.path_hint      Datenträgerordner oder -abbild
 es1_disc_needed.picker_title   Ordner des Metaltech: Earthsiege-Datenträgers auswählen
+es1_disc_needed.image_picker_title Metaltech: Earthsiege-Datenträgerabbild auswählen
 es1_disc_needed.accept         Diesen Datenträger verwenden
 es1_disc_needed.no_path        Geben Sie den Pfad zum Datenträgerordner oder -abbild ein oder fügen Sie ihn ein.
-es1_disc_needed.use_image      Stattdessen ein Abbild wählen
-es1_image_needed.path_hint     Datenträgerabbild oder -ordner
-es1_image_needed.picker_title  Metaltech: Earthsiege-Datenträgerabbild auswählen
-es1_image_needed.accept        Diesen Datenträger verwenden
-es1_image_needed.no_path       Geben Sie den Pfad zum Datenträgerabbild oder -ordner ein oder fügen Sie ihn ein.
-es1_image_needed.use_folder    Stattdessen einen Ordner wählen
+es1_disc_change.base_game_message Wählen Sie den Datenträger des Grundspiels für die Installation in {0}: das CD-Laufwerk, eine Kopie der CD oder ein Datenträgerabbild (.iso, .bin oder .cue). {1}
+es1_disc_change.expansion_message Wählen Sie den Datenträger der Erweiterung für die Installation in {0}: das CD-Laufwerk, eine Kopie der CD oder ein Datenträgerabbild (.iso, .bin oder .cue). {1}
+es1_disc_change.required_note  Diese Installation lässt die Programme des Spiels und einen Teil seiner Archive auf dem Datenträger und läuft daher nicht ohne ihn.
+es1_disc_change.play_without   Ohne Videos spielen
 es1_disc.missing               {0} existiert nicht.
 es1_disc.unreadable            {0} kann nicht als Datenträgerabbild gelesen werden: {1}
 es1_disc.not_es1               {0} ist kein Metaltech: Earthsiege-Datenträger: Er enthält kein {1} oder kein {2}.

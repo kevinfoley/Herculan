@@ -318,6 +318,8 @@ es1_settings.alt_drive_overrides Not used while the {0} environment variable is 
 es1_settings.choose_disc_folder Choose Folder...
 es1_settings.choose_disc_image Choose Image...
 es1_settings.save_failed       Could not save the disc in {0}.
+es1_settings.expansion_for_base_game {0} is the Expansion Pack's disc, and this install is the base game. To play the Expansion Pack, change the "Install folder" instead. HERCULAN then asks for the disc.
+es1_settings.base_game_for_expansion {0} is the base game's disc, and this install has the Expansion Pack. To play the base game, change the "Install folder" instead. HERCULAN then asks for the disc.
 es1_settings.install_expansion Install the Expansion...
 es1_settings.language_letter   Letter {0}
 es1_settings.language_base_game The base game's programs read no language file. French and German come with the expansion.
@@ -335,14 +337,13 @@ es1_disc_needed.window_title   HERCULAN Engine — Metaltech: Earthsiege Disc
 es1_disc_needed.message        The Metaltech: Earthsiege install in {0} is a minimum or medium one, which leaves the game's programs and some of its archives on the disc. Choose the disc: the CD drive, a copy of the disc, or a disc image (.iso, .bin or .cue). HERCULAN keeps it for the next start.
 es1_disc_needed.path_hint      Disc folder or image
 es1_disc_needed.picker_title   Choose the Metaltech: Earthsiege disc folder
+es1_disc_needed.image_picker_title Choose a Metaltech: Earthsiege disc image
 es1_disc_needed.accept         Use This Disc
 es1_disc_needed.no_path        Type or paste the path to the disc folder or image.
-es1_disc_needed.use_image      Choose an Image Instead
-es1_image_needed.path_hint     Disc image or folder
-es1_image_needed.picker_title  Choose a Metaltech: Earthsiege disc image
-es1_image_needed.accept        Use This Disc
-es1_image_needed.no_path       Type or paste the path to the disc image or folder.
-es1_image_needed.use_folder    Choose a Folder Instead
+es1_disc_change.base_game_message Choose the base game's disc for the install in {0}: the CD drive, a copy of the disc, or a disc image (.iso, .bin or .cue). {1}
+es1_disc_change.expansion_message Choose the Expansion Pack's disc for the install in {0}: the CD drive, a copy of the disc, or a disc image (.iso, .bin or .cue). {1}
+es1_disc_change.required_note  This install leaves the game's programs and some of its archives on the disc, so it cannot run without it.
+es1_disc_change.play_without   Play Without Movies
 es1_disc.missing               {0} does not exist.
 es1_disc.unreadable            {0} cannot be read as a disc image: {1}
 es1_disc.not_es1               {0} is not a Metaltech: Earthsiege disc: it has no {1} or no {2}.

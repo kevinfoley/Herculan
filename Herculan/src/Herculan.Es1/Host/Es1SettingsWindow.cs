@@ -29,6 +29,8 @@ namespace Herculan.Es1.Host;
 /// <para>The launcher reads the install and the disc once, as <c>ESCD.EXE</c> starts, so changing either ends the shell's
 /// turn and starts the launcher again on them (<see cref="GameSwitch"/>), as typing <c>ES</c> again would. The install is
 /// asked for with the start-up's own prompt (<see cref="InstallPromptWindow"/>), and the disc as a folder or an image.
+/// Each install has its own disc, so an install chosen with none it can use has its disc asked for next
+/// (<see cref="Es1DiscPrompt.ForInstallChange"/>), and nothing changes until that is answered.
 /// A disc is not used while the environment sets <c>ALT_DRIVE</c>, which the window says. The expansion is installed in
 /// the install window (<see cref="InstallPanel"/> with <see cref="Es1DiscInstaller"/> taking the expansion's disc alone),
 /// floating beside Settings with the install as its destination, and a finished install starts the launcher again however
@@ -41,7 +43,7 @@ sealed class Es1SettingsWindow : SettingsWindowBase, IDisposable {
 	private readonly Action<string>? _restart;
 	private InstallPanel? _install;
 
-	// The disc kept, read as the window opens (Es1Disc.Remembered), or null for none.
+	// The install's disc, read as the window opens (Es1Disc.Remembered), or null for none.
 	private string? _disc;
 
 	// Why the install cannot use the disc kept, or null when it can or none is kept.
@@ -102,7 +104,7 @@ sealed class Es1SettingsWindow : SettingsWindowBase, IDisposable {
 		ImGui.BeginDisabled(InMission);
 		if (ImGui.Button(Localization.GetStringOrKey("settings.change") + "##change_install")) {
 			RaisePrompt(InstallPromptWindow.Create(Localization, Es1GameModule.Identity, "general.cancel", _installRoot,
-				"es1_settings.install_message"), Restart, InstallPromptWindow.MessageArguments);
+				"es1_settings.install_message"), ChangeInstall, InstallPromptWindow.MessageArguments);
 		}
 
 		InMissionTooltip();
@@ -214,7 +216,7 @@ sealed class Es1SettingsWindow : SettingsWindowBase, IDisposable {
 	// The disc's label, its folder or image, why the install cannot use it, what it plays, and the buttons that choose one or take it out.
 	private void DiscRows() {
 		if (!_discRead) {
-			_disc = Es1Disc.Remembered();
+			_disc = Es1Disc.Remembered(_installRoot);
 			_discRefusal = _disc != null ? DiscRefusal(_disc) : null;
 			_discRead = true;
 		}
@@ -233,14 +235,14 @@ sealed class Es1SettingsWindow : SettingsWindowBase, IDisposable {
 
 		ImGui.BeginDisabled(InMission);
 		if (ImGui.Button(Localization.GetStringOrKey("es1_settings.choose_disc_folder"))) {
-			RaisePrompt(new PathPrompt(Localization, "es1_disc_prompt", "general.cancel", DiscRefusal,
+			RaisePrompt(new PathPrompt(Localization, "es1_disc_prompt", "general.cancel", NewDiscRefusal,
 				disc != null && !Es1Disc.IsImage(disc) ? disc : ""), ApplyDisc);
 		}
 
 		InMissionTooltip();
 		ImGui.SameLine();
 		if (ImGui.Button(Localization.GetStringOrKey("es1_settings.choose_disc_image"))) {
-			RaisePrompt(new PathPrompt(Localization, "es1_image_prompt", "general.cancel", DiscRefusal,
+			RaisePrompt(new PathPrompt(Localization, "es1_image_prompt", "general.cancel", NewDiscRefusal,
 				disc != null && Es1Disc.IsImage(disc) ? disc : "",
 				fileFilter: new NativePathPicker.FileFilter(Localization.GetStringOrKey("install.image_filter"), ["iso", "bin", "cue"])),
 				ApplyDisc);
@@ -250,11 +252,7 @@ sealed class Es1SettingsWindow : SettingsWindowBase, IDisposable {
 		if (disc != null) {
 			ImGui.SameLine();
 			if (ImGui.Button(Localization.GetStringOrKey("settings.remove") + "##remove_disc")) {
-				if (Es1Disc.Forget()) {
-					Restart(_installRoot);
-				} else {
-					Error = string.Format(Localization.GetStringOrKey("es1_settings.save_failed"), Es1Disc.PathFile);
-				}
+				ApplyDisc(_installRoot, null);
 			}
 
 			InMissionTooltip();
@@ -263,14 +261,26 @@ sealed class Es1SettingsWindow : SettingsWindowBase, IDisposable {
 		ImGui.EndDisabled();
 	}
 
-	// The disc kept for the launcher, which starts again on it.
-	private void ApplyDisc(string path) {
-		if (!Es1Disc.Remember(path)) {
+	private void ApplyDisc(string path) => ApplyDisc(_installRoot, path);
+
+	// Keeps an install's disc, or none, for the launcher, which starts again on the install.
+	private void ApplyDisc(string installRoot, string? path) {
+		if (!Es1Disc.Remember(installRoot, path)) {
 			Error = string.Format(Localization.GetStringOrKey("es1_settings.save_failed"), Es1Disc.PathFile);
 			return;
 		}
 
-		Restart(_installRoot);
+		Restart(installRoot);
+	}
+
+	// Starts the launcher again on the install chosen, once its disc is known.
+	private void ChangeInstall(string installRoot) {
+		if (Environment.GetEnvironmentVariable(Es1Launcher.AltDriveVariable) != null || Es1Disc.Settle(installRoot)) {
+			Restart(installRoot);
+		} else {
+			var (prompt, messageArguments) = Es1DiscPrompt.ForInstallChange(Localization, installRoot);
+			RaisePrompt(prompt, path => ApplyDisc(installRoot, path), skipped: () => ApplyDisc(installRoot, null), messageArguments);
+		}
 	}
 
 	// The install window, floating beside Settings; a finished install starts the launcher again on the install.
@@ -305,4 +315,7 @@ sealed class Es1SettingsWindow : SettingsWindowBase, IDisposable {
 	}
 
 	private string? DiscRefusal(string path) => Es1DiscPrompt.Refusal(Localization, path, _installRoot);
+
+	// The refusal of a disc chosen for the install the turn runs on.
+	private string? NewDiscRefusal(string path) => Es1DiscPrompt.Refusal(Localization, path, _installRoot, suggestInstallChange: true);
 }

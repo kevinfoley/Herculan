@@ -18,16 +18,19 @@ namespace Herculan.Engine.Menus;
 public abstract class SettingsWindowBase : IDrawnMenuBarPanel {
 	// In pixels on a 100% display (ScaledImGui.Scaled).
 	private const float PanelWidth = 520f;
-	// The size of the start-up's own prompt.
-	private static readonly Vector2 PromptSize = new(640f, 240f);
+	// Room for the longest message with a refusal under it, in every language.
+	private static readonly Vector2 PromptSize = new(640f, 280f);
 
 	private readonly string _id;
 	private readonly string _promptId;
 	private readonly UpdateCheckRows _updates;
 	private PathPrompt? _prompt;
 	private Action<string>? _apply;
+	private Action? _skipped;
 	private object[] _promptArguments = [];
 	private bool _promptRaised;
+	// Counts the prompts raised, so that one raised in another's place shares none of its ImGui state.
+	private int _promptCount;
 	private bool _open;
 
 	/// <param name="id">The window's ImGui ID, and its prompt's stem.</param>
@@ -128,11 +131,24 @@ public abstract class SettingsWindowBase : IDrawnMenuBarPanel {
 	/// <param name="prompt">The prompt.</param>
 	/// <param name="apply">Receives the path chosen.</param>
 	/// <param name="messageArguments">Fill the prompt's message.</param>
-	protected void RaisePrompt(PathPrompt prompt, Action<string> apply, params object[] messageArguments) {
+	protected void RaisePrompt(PathPrompt prompt, Action<string> apply, params object[] messageArguments) =>
+		RaisePrompt(prompt, apply, skipped: null, messageArguments);
+
+	/// <summary>
+	/// Raises a prompt over the window as a modal; accepting it passes the path chosen to the apply callback. Either
+	/// callback may raise another prompt, which takes this one's place in the same modal.
+	/// </summary>
+	/// <param name="prompt">The prompt.</param>
+	/// <param name="apply">Receives the path chosen.</param>
+	/// <param name="skipped">Runs on the button that goes on without a path (<see cref="PathPrompt.Outcome.Skipped"/>).</param>
+	/// <param name="messageArguments">Fill the prompt's message.</param>
+	protected void RaisePrompt(PathPrompt prompt, Action<string> apply, Action? skipped, object[] messageArguments) {
 		_prompt = prompt;
 		_apply = apply;
+		_skipped = skipped;
 		_promptArguments = messageArguments;
 		_promptRaised = false;
+		_promptCount++;
 		Error = null;
 	}
 
@@ -199,7 +215,11 @@ public abstract class SettingsWindowBase : IDrawnMenuBarPanel {
 		}
 
 		if (!_promptRaised) {
-			ImGui.OpenPopup(_promptId);
+			// Already open when this prompt takes the place of another.
+			if (!ImGui.IsPopupOpen(_promptId)) {
+				ImGui.OpenPopup(_promptId);
+			}
+
 			_promptRaised = true;
 		}
 
@@ -209,18 +229,24 @@ public abstract class SettingsWindowBase : IDrawnMenuBarPanel {
 			return;
 		}
 
-		var outcome = _prompt.Draw(owner, _promptArguments);
+		var prompt = _prompt;
+		ImGui.PushID(_promptCount);
+		var outcome = prompt.Draw(owner, _promptArguments);
+		ImGui.PopID();
 		if (outcome != PathPrompt.Outcome.Open) {
-			ImGui.CloseCurrentPopup();
+			_prompt = null;
+			if (outcome == PathPrompt.Outcome.Accepted) {
+				_apply?.Invoke(prompt.Chosen!);
+			} else if (outcome == PathPrompt.Outcome.Skipped) {
+				_skipped?.Invoke();
+			}
+
+			// A prompt raised by the callback is drawn in this modal from the next frame.
+			if (_prompt == null) {
+				ImGui.CloseCurrentPopup();
+			}
 		}
 
 		ImGui.EndPopup();
-
-		if (outcome == PathPrompt.Outcome.Accepted && _prompt.Chosen is { } chosen) {
-			_prompt = null;
-			_apply?.Invoke(chosen);
-		} else if (outcome == PathPrompt.Outcome.Dismissed) {
-			_prompt = null;
-		}
 	}
 }

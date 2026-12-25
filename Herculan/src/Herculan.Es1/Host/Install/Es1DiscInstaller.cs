@@ -155,7 +155,7 @@ sealed class Es1DiscInstaller(LocalizationTable localization, bool expansionOnly
 	// write is logged, and the install stands without it, asking for the disc when it next starts.
 	private static void KeepDisc(string disc, string installRoot) {
 		if (Es1Disc.Check(disc, installRoot, out _) == null) {
-			Es1Disc.Remember(disc);
+			Es1Disc.Remember(installRoot, disc);
 		}
 	}
 

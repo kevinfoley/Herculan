@@ -21,7 +21,20 @@ public sealed class PathPrompt {
 
 		/// <summary>The optional third button, which leaves the path unchosen.</summary>
 		Alternative,
+
+		/// <summary>The optional button that goes on without a path.</summary>
+		Skipped,
 	}
+
+	/// <summary>
+	/// For a prompt that takes a folder or a file: the two buttons under the path field, one opening the folder picker and
+	/// one the file picker, in place of the Browse button beside it.
+	/// </summary>
+	/// <param name="FolderKey">The folder button's string.</param>
+	/// <param name="FileKey">The file button's string.</param>
+	/// <param name="FileTitleKey">The file picker's title; the folder picker's is the prefix's <c>picker_title</c>.</param>
+	/// <param name="Filter">The files the file picker offers.</param>
+	public sealed record FolderOrFile(string FolderKey, string FileKey, string FileTitleKey, NativePathPicker.FileFilter Filter);
 
 	private readonly LocalizationTable _localization;
 	private readonly string _keyPrefix;
@@ -30,6 +43,8 @@ public sealed class PathPrompt {
 	private readonly string _messageKey;
 	private readonly NativePathPicker.FileFilter? _fileFilter;
 	private readonly string? _alternativeKey;
+	private readonly string? _skipKey;
+	private readonly FolderOrFile? _folderOrFile;
 	private string _path;
 	private string? _error;
 	// The path field as it stood when Accept refused it, while the refusal stands: accept is greyed until the field
@@ -48,9 +63,12 @@ public sealed class PathPrompt {
 	/// <param name="messageKey">The message's string, in place of the prefix's own <c>message</c>.</param>
 	/// <param name="fileFilter">The files the picker offers; null picks a folder.</param>
 	/// <param name="alternativeKey">The string of a third button at the foot, between the two, or null for none.</param>
+	/// <param name="skipKey">The string of a button at the foot, before the dismiss button, that goes on without a path, or null for none.</param>
+	/// <param name="folderOrFile">The buttons of a prompt that takes either a folder or a file, or null for one that takes only one of them.</param>
 	public PathPrompt(LocalizationTable localization, string keyPrefix, string dismissKey,
 			Func<string, string?> refusal, string initialPath = "", string? messageKey = null,
-			NativePathPicker.FileFilter? fileFilter = null, string? alternativeKey = null) {
+			NativePathPicker.FileFilter? fileFilter = null, string? alternativeKey = null, string? skipKey = null,
+			FolderOrFile? folderOrFile = null) {
 		_localization = localization;
 		_keyPrefix = keyPrefix;
 		_dismissKey = dismissKey;
@@ -59,6 +77,8 @@ public sealed class PathPrompt {
 		_messageKey = messageKey ?? keyPrefix + ".message";
 		_fileFilter = fileFilter;
 		_alternativeKey = alternativeKey;
+		_skipKey = skipKey;
+		_folderOrFile = folderOrFile;
 	}
 
 	/// <summary>The path accepted, in full; set once <see cref="Draw"/> has returned <see cref="Outcome.Accepted"/>.</summary>
@@ -92,7 +112,7 @@ public sealed class PathPrompt {
 
 		string browseLabel = _localization.GetStringOrKey("install_prompt.browse");
 		float spacing = ImGui.GetStyle().ItemSpacing.X;
-		bool canBrowse = NativePathPicker.IsAvailable;
+		bool canBrowse = NativePathPicker.IsAvailable && _folderOrFile == null;
 		float browseWidth = canBrowse
 			? ImGui.CalcTextSize(browseLabel).X + ImGui.GetStyle().FramePadding.X * 2
 			: 0f;
@@ -112,9 +132,19 @@ public sealed class PathPrompt {
 		if (canBrowse) {
 			ImGui.SameLine();
 			if (ImGui.Button(browseLabel)) {
-				_refusedPath = null;
-				_error = null;
-				_picking = NativePathPicker.PickAsync(_localization.GetStringOrKey(_keyPrefix + ".picker_title"), _path, owner, _fileFilter);
+				Pick(_keyPrefix + ".picker_title", owner, _fileFilter);
+			}
+		}
+
+		if (_folderOrFile is { } either && NativePathPicker.IsAvailable) {
+			string folderLabel = _localization.GetStringOrKey(either.FolderKey);
+			string fileLabel = _localization.GetStringOrKey(either.FileKey);
+			var pickers = new ButtonRow([ButtonRow.LabelWidth(folderLabel), ButtonRow.LabelWidth(fileLabel)]);
+			if (pickers.Button(folderLabel)) {
+				Pick(_keyPrefix + ".picker_title", owner, filter: null);
+			}
+			if (pickers.Button(fileLabel)) {
+				Pick(either.FileTitleKey, owner, either.Filter);
 			}
 		}
 
@@ -129,12 +159,16 @@ public sealed class PathPrompt {
 		// The buttons sit at the foot of the window, sharing its width, or under the content when that runs past the foot.
 		string acceptLabel = _localization.GetStringOrKey(_keyPrefix + ".accept");
 		string? alternativeLabel = _alternativeKey == null ? null : _localization.GetStringOrKey(_alternativeKey);
+		string? skipLabel = _skipKey == null ? null : _localization.GetStringOrKey(_skipKey);
 		string dismissLabel = _localization.GetStringOrKey(_dismissKey);
-		Span<float> widths = stackalloc float[alternativeLabel == null ? 2 : 3];
+		Span<float> widths = stackalloc float[2 + (alternativeLabel == null ? 0 : 1) + (skipLabel == null ? 0 : 1)];
 		widths[0] = ButtonRow.LabelWidth(acceptLabel);
 		widths[^1] = ButtonRow.LabelWidth(dismissLabel);
 		if (alternativeLabel != null) {
 			widths[1] = ButtonRow.LabelWidth(alternativeLabel);
+		}
+		if (skipLabel != null) {
+			widths[^2] = ButtonRow.LabelWidth(skipLabel);
 		}
 
 		var row = new ButtonRow(widths);
@@ -150,12 +184,22 @@ public sealed class PathPrompt {
 		if (alternativeLabel != null && row.Button(alternativeLabel)) {
 			outcome = Outcome.Alternative;
 		}
+		if (skipLabel != null && row.Button(skipLabel)) {
+			outcome = Outcome.Skipped;
+		}
 		if (row.Button(dismissLabel)) {
 			outcome = Outcome.Dismissed;
 		}
 
 		ImGui.EndDisabled();
 		return outcome;
+	}
+
+	// Opens the platform's picker, for a folder without a filter, and takes down a refusal, as what is picked replaces it.
+	private void Pick(string titleKey, nint owner, NativePathPicker.FileFilter? filter) {
+		_refusedPath = null;
+		_error = null;
+		_picking = NativePathPicker.PickAsync(_localization.GetStringOrKey(titleKey), _path, owner, filter);
 	}
 
 	/// <summary>
