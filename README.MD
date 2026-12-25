@@ -116,11 +116,14 @@ If you have the _Metaltech: Earthsiege_ base game installed and would like to up
 If you do not have a prior install of ES1, install the base game first, then follow the steps above. You will need both discs or disc images.
 
 ##### Things to know about the ES1 Expansion Pack
+
+Other than the Tweak mentioned in the last bullet, these are all vanilla behaviors of the Expansion Pack, preserved as-is.
+
 - The entire original campaign can be played in an Expansion Pack install, though the game balance has changed a bit.
 - The Expansion Pack introduces difficulty settings for campaigns, but you can only set the difficulty at the start of a new campaign.
-- You can transfer your career from the base game to the expansion's campaign ("Battleset 2"), which gives you the option to import your HERCs from the original career. Your difficulty is imported as-is and cannot be changed. For a career created in the base game with no Expansion Pack, the difficulty is always BRUTAL (unless you transfer a career still on the very first mission, in which case the difficulty is TRAINING).
-- The Expansion Pack introduces a new bug, where any damage that penetrates armor will always destroy all internal components in that body part. You can fix this with a Tweak.
+- You can transfer your career from the original campaign to the expansion's campaign ("Battleset 2"), which gives you the option to copy over your HERCs. Your difficulty is imported as-is and cannot be changed. For a career created in the base game with no Expansion Pack, the difficulty is always BRUTAL (unless you transfer a career still on the very first mission, in which case the difficulty is TRAINING).
 - To switch between the original campaign and expansion campaign ("Battleset 2"), go to **Options > Load Battleset**.
+- The Expansion Pack introduces a new bug, where any damage that penetrates armor will always destroy all internal components in that body part. You can fix this with a Tweak.
 
 ### Playing
 
