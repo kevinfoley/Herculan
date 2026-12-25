@@ -205,7 +205,7 @@ Both files hold 25 records, the 8 chassis and the 17 weapons. Each cell gives *f
 
 ## The expansion
 
-The expansion pack, Earthsiege Battleset 1 (disc volume `ESMD`, *EARTHSIEGE MISSION DISK*, 1995-03-21), installs over an ES1 install, brings its own `GO.EXE`, `DBSIM.EXE` and `ESCD.EXE`, and adds archives to the seven. Each added archive has a precedence above the seven's 5, so where it holds a path one of them also holds, its entry answers ([the volume group](streams.md#the-volume-group)). Addresses in this section are image addresses of the expansion's `GO.EXE`, whose image starts at file offset `0x491d` behind a kernel of `0x434` paragraphs ([the X-32 executable](x32-executable.md#the-image)).
+The Metaltech: Earthsiege Expansion Pack (disc volume `ESMD`, *EARTHSIEGE MISSION DISK*, 1995-03-21), installs over an ES1 install, brings its own `GO.EXE`, `DBSIM.EXE` and `ESCD.EXE`, and adds archives to the seven. Each added archive has a precedence above the seven's 5, so where it holds a path one of them also holds, its entry answers ([the volume group](streams.md#the-volume-group)). Addresses in this section are image addresses of the expansion's `GO.EXE`, whose image starts at file offset `0x491d` behind a kernel of `0x434` paragraphs ([the X-32 executable](x32-executable.md#the-image)).
 
 | Archive | Program mask | Precedence | Holds, of this doc's files |
 |---|---|---|---|

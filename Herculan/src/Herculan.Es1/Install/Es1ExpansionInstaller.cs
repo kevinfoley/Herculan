@@ -8,7 +8,7 @@ using Herculan.Engine.Install;
 namespace Herculan.Es1.Install;
 
 /// <summary>
-/// Installs the expansion pack, Earthsiege Battleset 1, from its CD, the <c>ESMD</c> disc, over a Metaltech: Earthsiege
+/// Installs the Metaltech: Earthsiege Expansion Pack from its CD, the <c>ESMD</c> disc, over a Metaltech: Earthsiege
 /// install: what the disc's <c>INSTALL\ENGLISH\INSTALL.SCR</c> copies, deletes and writes in the layout it takes by the
 /// install it finds, its <c>minInst</c>, <c>medInst</c> and <c>maxInst</c> branches
 /// (docs/es1/shell/launcher.md#the-expansions-installer). Nothing on the disc is run, and the script is not parsed:

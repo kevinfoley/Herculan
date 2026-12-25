@@ -4,8 +4,8 @@ using Herculan.Engine.Content;
 namespace Herculan.Es1.Install;
 
 /// <summary>
-/// Which retail build of Metaltech: Earthsiege an install runs: the base game, or the expansion pack, Earthsiege
-/// Battleset 1, whose programs an install with the expansion runs for every battle set.
+/// Which retail build of Metaltech: Earthsiege an install runs: the base game, or the Expansion Pack, whose
+/// programs an install with the expansion runs for every battle set.
 /// <see cref="Of"/> tells it once, when the install is
 /// started, and the launcher, the shell and the simulator are handed it: they take its numbers where the expansion's
 /// programs differ from the base's by a bound, and branch on <see cref="IsExpansion"/> where their code differs.

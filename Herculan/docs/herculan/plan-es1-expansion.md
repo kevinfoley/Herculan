@@ -1,6 +1,6 @@
 # Plan — the ES1 expansion
 
-**Earthsiege Battleset 1, the ES1 expansion pack, playable in HERCULAN: the decisions made with the user, how the engine's ES1 code takes a second retail build, and the port modules.** What retail does is in the ES1 docs, in the sections on the expansion: [the expansion](../es1/formats/bst-battle-sets.md#the-expansion) (its programs, archives, picker, battle set and equipment), [the volume group](../es1/formats/streams.md#the-volume-group) and the format docs' "The expansion's copy" sections. This plan does not restate them. Base ES1's port is [`plan-es1-first-mission.md`](plan-es1-first-mission.md), whose modules this plan's build on.
+**The Metaltech: Earthsiege Expansion Pack, playable in HERCULAN: the decisions made with the user, how the engine's ES1 code takes a second retail build, and the port modules.** What retail does is in the ES1 docs, in the sections on the expansion: [the expansion](../es1/formats/bst-battle-sets.md#the-expansion) (its programs, archives, picker, battle set and equipment), [the volume group](../es1/formats/streams.md#the-volume-group) and the format docs' "The expansion's copy" sections. This plan does not restate them. Base ES1's port is [`plan-es1-first-mission.md`](plan-es1-first-mission.md), whose modules this plan's build on.
 
 ## Working method
 

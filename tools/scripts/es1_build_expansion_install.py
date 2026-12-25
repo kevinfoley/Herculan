@@ -1,4 +1,4 @@
-r"""Builds an Earthsiege Battleset 1 (expansion pack) install from the two ES1 discs.
+r"""Builds a Metaltech: Earthsiege Expansion Pack install from the two ES1 discs.
 
   <out>/   what the base disc's full install leaves, then what the expansion disc's Maximum install copies over it
 
