@@ -101,6 +101,12 @@ public sealed class EngineWindow : IDisposable {
 	/// </summary>
 	public Func<bool>? CloseRequested { get; set; }
 
+	/// <summary>
+	/// Asked before each frame when the game's next simulation step is due, for <see cref="FramePacer"/> to time the frame to
+	/// it under <see cref="Settings.TweakSettingDefinitions.VariableRefreshPacing"/>. It returns null while the game takes no steps, as when paused, and is null itself for a turn that has none.
+	/// </summary>
+	public Func<StepTiming?>? NextStep { get; set; }
+
 	/// <summary>Whether the turn has ended (<see cref="Closing"/>).</summary>
 	internal bool Ended { get; private set; }
 

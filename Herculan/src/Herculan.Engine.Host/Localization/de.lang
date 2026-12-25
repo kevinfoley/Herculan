@@ -11,6 +11,8 @@ tweak.show_accurate_speed.display_name         Genaue Geschwindigkeit anzeigen
 tweak.show_accurate_speed.description          Zeigt die tatsächliche Bewegungsgeschwindigkeit des HERC im HUD an. Das Originalspiel zeigt beim Gehen etwa das Doppelte der tatsächlichen Geschwindigkeit an. Der Wert beim Laufen bleibt unverändert.
 tweak.show_even_shield_balance.display_name    Schildverteilung runden
 tweak.show_even_shield_balance.description     Jeder Druck auf eine Taste der Schildverteilung ändert die angezeigten Zahlen um genau 20, sodass ein Druck nach vorn aus der Mitte 120/80 anzeigt. Das Originalspiel rundet die vordere Zahl ab, und ein Druck verschiebt sie um etwas weniger als 20, sodass derselbe Druck 119/81 anzeigt.
+tweak.variable_refresh_pacing.display_name     Gleichmäßige Bildausgabe (G-Sync/FreeSync)
+tweak.variable_refresh_pacing.description      Stimmt jedes Bild auf die Bildrate des Spiels ab, sodass Bewegungen gleichmäßig ablaufen. Nur einschalten, wenn der Monitor G-Sync, FreeSync oder eine andere variable Bildwiederholrate hat und diese auch für Spiele im Fenstermodus aktiviert ist; auf jedem anderen Monitor werden Bewegungen ungleichmäßiger.
 tweak.fix_nacelle_impact_position.display_name Position des Treffereffekts an den Gondeln korrigieren
 tweak.fix_nacelle_impact_position.description  Zeichnet den Treffereffekt für einen Treffer an der rechten Gondel des Razor auf der richtigen Seite statt immer an der linken Gondel.
 tweak.preserve_sound_position.display_name     Klangposition beibehalten

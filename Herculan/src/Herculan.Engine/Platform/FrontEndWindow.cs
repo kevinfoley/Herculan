@@ -102,6 +102,12 @@ public sealed class FrontEndWindow : IDisposable {
 
 	public Vector2D<int> FramebufferSize => _window.FramebufferSize;
 
+	/// <inheritdoc cref="EngineWindow.NextStep"/>
+	public Func<StepTiming?>? NextStep {
+		get => _window.NextStep;
+		set => _window.NextStep = value;
+	}
+
 	/// <inheritdoc cref="EngineWindow.ClientSize"/>
 	public Vector2D<int> ClientSize => _window.ClientSize;
 

@@ -219,6 +219,7 @@ sealed class SimulatorHost : IDisposable {
 
 		_window.Load += OnLoad;
 		_window.Update += OnUpdate;
+		_window.NextStep = () => _frame.Stepper.NextStep;
 		_window.Render += (_, gl) => OnRender(gl);
 		_window.Closing += OnClosing;
 		_window.FocusChanged += OnFocusChanged;

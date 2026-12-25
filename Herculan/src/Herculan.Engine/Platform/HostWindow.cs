@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using Herculan.Engine.Settings;
 using Silk.NET.GLFW;
 using Silk.NET.Input;
 using Silk.NET.Maths;
@@ -28,6 +30,7 @@ public sealed class HostWindow : IDisposable {
 	private bool _opened;
 	private EngineWindow? _turn;
 	private Action<GL, Vector2D<int>>? _hold;
+	private readonly FramePacer _pacer = new();
 
 	/// <param name="width">The client width on a 100% display, scaled to the display the window opens on.</param>
 	/// <param name="height">The client height on a 100% display, scaled likewise.</param>
@@ -330,6 +333,11 @@ public sealed class HostWindow : IDisposable {
 		}
 
 		while (!turn.Ended) {
+			// Before the events, so the frame has the newest input.
+			if (turn.NextStep is { } nextStep && TweakSettings.Current.GetSettingValue(TweakSettingDefinitions.VariableRefreshPacing)) {
+				_pacer.Wait(nextStep(), RefreshRate());
+			}
+
 			_window.DoEvents();
 			if (_window.IsClosing) {
 				Closed = true;
@@ -340,6 +348,7 @@ public sealed class HostWindow : IDisposable {
 				break;
 			}
 
+			_pacer.MarkUpdate();
 			_window.DoUpdate();
 			if (!turn.Ended && !_window.IsClosing) {
 				_window.DoRender();
@@ -422,6 +431,27 @@ public sealed class HostWindow : IDisposable {
 
 		var mode = glfw.GetVideoMode(monitor);
 		return mode != null ? mode->Height : null;
+	}
+
+	// The refresh rate of the monitor under the window, and when it was read: asking Windows for a display mode every frame
+	// is slow, and the window seldom changes monitor.
+	private double _refreshRate;
+	private long _refreshRateRead;
+
+	/// <summary>The refresh rate of the monitor under the window in Hz, read once a second; 0 on a backend other than GLFW.</summary>
+	private unsafe double RefreshRate() {
+		if (_window.Native?.Glfw is not { } native) {
+			return 0;
+		}
+
+		if (_refreshRateRead == 0 || Stopwatch.GetElapsedTime(_refreshRateRead).TotalSeconds >= 1) {
+			var monitor = MonitorUnderWindow(GlfwApi.Value, (WindowHandle*)native);
+			var mode = monitor != null ? GlfwApi.Value.GetVideoMode(monitor) : null;
+			_refreshRate = mode != null ? mode->RefreshRate : 0;
+			_refreshRateRead = Stopwatch.GetTimestamp();
+		}
+
+		return _refreshRate;
 	}
 
 	/// <summary>The monitor whose area holds the window's centre, or the primary one when none does.</summary>
@@ -607,6 +637,7 @@ public sealed class HostWindow : IDisposable {
 
 	public void Dispose() {
 		EndPrintScreen();
+		_pacer.Dispose();
 		if (_opened) {
 			_window.Reset();
 		}

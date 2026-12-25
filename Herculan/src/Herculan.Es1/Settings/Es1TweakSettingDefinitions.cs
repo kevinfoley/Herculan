@@ -332,14 +332,15 @@ public static class Es1TweakSettingDefinitions {
 	/// The tweaks Metaltech: Earthsiege's Tweaks menu offers on the expansion, those its code reads: of the core's,
 	/// <see cref="TweakSettingDefinitions.RoundShieldBalance"/> (<see cref="EnergyShields.Es1ShieldDisplay.UpdateReadouts"/>),
 	/// <see cref="TweakSettingDefinitions.SmootherTurretMovement"/> (<see cref="Sim.Es1Turret.Rounding"/>),
-	/// <see cref="TweakSettingDefinitions.FasterKeyboardAiming"/> (<see cref="Input.Es1KeyboardAxes.Build"/>) and
-	/// <see cref="TweakSettingDefinitions.MouseOutsideView"/> (<see cref="View.Es1MouseOrbit"/>), then all of its own
+	/// <see cref="TweakSettingDefinitions.FasterKeyboardAiming"/> (<see cref="Input.Es1KeyboardAxes.Build"/>),
+	/// <see cref="TweakSettingDefinitions.MouseOutsideView"/> (<see cref="View.Es1MouseOrbit"/>) and
+	/// <see cref="TweakSettingDefinitions.VariableRefreshPacing"/> (<see cref="Host.Es1SimulationRunner.NextStep"/>), then all of its own
 	/// (docs/herculan/planning.md#how-the-two-games-share-code).
 	/// </summary>
 	public static readonly IReadOnlyList<TweakSettingDefinition<bool>> Offered = new[] {
 		TweakSettingDefinitions.RoundShieldBalance, TweakSettingDefinitions.SmootherTurretMovement,
 		TweakSettingDefinitions.FasterKeyboardAiming, TweakSettingDefinitions.MouseOutsideView,
-		PerspectiveTextureMapping, NearestOfferWins, Stereo, ExtendedDetailRange, FixCockpitEdgeFlicker, FixCrewCancelBay, SkipScreenPause,
+		TweakSettingDefinitions.VariableRefreshPacing, PerspectiveTextureMapping, NearestOfferWins, Stereo, ExtendedDetailRange, FixCockpitEdgeFlicker, FixCrewCancelBay, SkipScreenPause,
 		FixHitShakeGlitches, FixRhinoTopMount, RefreshWeaponArt, FixExpansionMountCondition, FixScrambleLights, FixGlanceCursor, SquashBayHercs, MuteWhilePaused, ProceedKeepsLevels, Es2FlyerSpeed, DropDisabledOrderTarget, WingmanTakesLead, FixUnresponsiveSquadmates, FixCareerSaves, CareerOverStops, ShownChassisFollowsCareer,
 		FixExpansionInternalDamage,
 	};

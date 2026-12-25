@@ -190,6 +190,13 @@ public sealed class Es1SimulationRunner : IEs1FramePacer, IDisposable {
 	/// </summary>
 	public long Ticks { get; private set; }
 
+	/// <summary>
+	/// <b>This engine's own:</b> when the clock's next tick is due (<see cref="Es1SimClock.NextTick"/>); null while the host
+	/// holds the mission or a tape plays, whose recorded deltas time the ticks instead.
+	/// </summary>
+	public Engine.Platform.StepTiming? NextStep =>
+		HostHeld || Simulation.Input.TapePlayback ? null : Simulation.Globals.Clock.NextTick;
+
 	private bool AdvanceClockUnheld(TimeSpan elapsed) {
 		AdvanceKeyboard(elapsed);
 

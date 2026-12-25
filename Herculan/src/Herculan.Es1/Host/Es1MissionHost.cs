@@ -607,6 +607,8 @@ public static class Es1MissionHost {
 			}
 		};
 
+		window.NextStep = () => simulation?.Advance()?.NextStep;
+
 		window.Update += deltaSeconds => {
 			sound.UpdateDriver();
 			audio.Update();

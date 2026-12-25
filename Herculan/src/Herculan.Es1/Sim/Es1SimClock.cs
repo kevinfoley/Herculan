@@ -144,6 +144,18 @@ public sealed class Es1SimClock {
 	}
 
 	/// <summary>
+	/// <b>This engine's own:</b> the length of a tick's wait and the time left of the one under way, for the host to time its
+	/// frames to (<see cref="Engine.Platform.FramePacer"/>).
+	/// </summary>
+	public Engine.Platform.StepTiming NextTick {
+		get {
+			int wait = InterruptsPerTick, passed = TicksPerSecond - _countdown;
+			double interruptsLeft = wait - passed - (double)_phase / TimeSpan.TicksPerSecond;
+			return new((double)wait / TicksPerSecond, interruptsLeft / TicksPerSecond);
+		}
+	}
+
+	/// <summary>
 	/// <c>Sim_MainTick</c>'s store during playback, <c>SimTickDelta</c> = the input block's <c>+0x29</c>, the frame's
 	/// recorded delta (docs/es1/simulation/main-loop.md#the-tick--sim_maintick-00059700). <see cref="TickDelta2"/> is
 	/// not written: <c>Time_BeginSimTick</c>, its one writer after <c>Time_InitSimClock</c>, does not run while a tape plays.

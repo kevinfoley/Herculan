@@ -121,6 +121,12 @@ public static class TweakSettingDefinitions {
 	/// 119/81. Each game's shield display reads it through <see cref="Content.ShieldBalanceReadout.Of(int)"/>.
 	/// </summary>
 	public static readonly TweakSettingDefinition<bool> RoundShieldBalance = new("tweak.show_even_shield_balance", TweakCategory.Cosmetic, defaultValue: false, recommendedValue: true);
+
+	/// <summary>
+	/// Time frames to the game's steps, for a monitor with a variable refresh rate (<see cref="Platform.FramePacer"/>). This
+	/// engine's invention. Each game says when its steps are due through <see cref="Platform.EngineWindow.NextStep"/>.
+	/// </summary>
+	public static readonly TweakSettingDefinition<bool> VariableRefreshPacing = new("tweak.variable_refresh_pacing", TweakCategory.Cosmetic, defaultValue: false, recommendedValue: false);
 	#endregion
 
 	#region FUNCTIONAL
@@ -150,6 +156,6 @@ public static class TweakSettingDefinitions {
 
 	/// <summary>Every core tweak setting, listed before a game's own in the Tweaks menu.</summary>
 	public static readonly IReadOnlyList<TweakSettingDefinition<bool>> All = new[] {
-		RoundShieldBalance, SmootherTurretMovement, FasterKeyboardAiming, MouseOutsideView,
+		RoundShieldBalance, VariableRefreshPacing, SmootherTurretMovement, FasterKeyboardAiming, MouseOutsideView,
 	};
 }

@@ -56,6 +56,16 @@ public sealed class SimulationStepper {
 	public double TimeScale { get; set; } = 1;
 
 	/// <summary>
+	/// When the next tick is due in host time, for the window to time its frames to (<see cref="Engine.Platform.FramePacer"/>).
+	/// Null while nothing ticks on the accumulator: behind a panel, after the mission, in a replay, or held by
+	/// <see cref="TimeScale"/>. This engine's own.
+	/// </summary>
+	public Engine.Platform.StepTiming? NextStep =>
+		_outcome.Over || _panels.AnyOpen || _tape.Playing || _tape.Frame != null || TimeScale <= 0
+			? null
+			: new(SecondsPerTick / TimeScale, (SecondsPerTick - _tickAccumulator) / TimeScale);
+
+	/// <summary>
 	/// The top of a host frame, before any handler reads input: a replay's next frame goes in, when it is due,
 	/// so the handlers read its keystrokes and pointer exactly as they would a player's; and a recording's
 	/// keystrokes are read at the same moment the handlers will read them.

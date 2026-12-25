@@ -11,6 +11,8 @@ tweak.show_accurate_speed.display_name         Show accurate speed
 tweak.show_accurate_speed.description          Show the HERC's true movement speed on the HUD. Retail shows about twice the real speed while walking. Running readings are unchanged.
 tweak.show_even_shield_balance.display_name    Round shield balance readout
 tweak.show_even_shield_balance.description     Each press of [ or ] moves the shield balance numbers by exactly 20, so one press forward from the center reads 120/80. Retail rounds the front number down, and a press moves it slightly less than 20, so the same press reads 119/81.
+tweak.variable_refresh_pacing.display_name     Even frame timing (G-Sync/FreeSync)
+tweak.variable_refresh_pacing.description      Time each frame to the game's own frame rate, so motion is evenly paced. Turn this on only if your monitor has G-Sync, FreeSync or another variable refresh rate and it is enabled for windowed games; on any other monitor motion becomes less even.
 tweak.fix_nacelle_impact_position.display_name Fix nacelle impact effect position
 tweak.fix_nacelle_impact_position.description  Draw the impact effect for a hit on the Razor's right nacelle at the correct side, instead of always at the left nacelle.
 tweak.preserve_sound_position.display_name     Preserve sound position
