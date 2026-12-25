@@ -116,7 +116,7 @@ public sealed class InstallPanel : IDisposable {
 		_destination = fixedDestination ?? "";
 	}
 
-	/// <summary>The install made, in full; set once <see cref="Draw"/> has returned <see cref="Outcome.Installed"/>.</summary>
+	/// <summary>The install made, in full, from the moment its copy finishes, whichever button then closes the panel; null before that.</summary>
 	public string? Installed { get; private set; }
 
 	/// <summary>Whether a copy is running, which closing the panel would leave unfinished.</summary>

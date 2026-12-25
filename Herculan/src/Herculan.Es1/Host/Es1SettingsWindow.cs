@@ -31,8 +31,8 @@ namespace Herculan.Es1.Host;
 /// asked for with the start-up's own prompt (<see cref="InstallPromptWindow"/>), and the disc as a folder or an image.
 /// A disc is not used while the environment sets <c>ALT_DRIVE</c>, which the window says. The expansion is installed in
 /// the install window (<see cref="InstallPanel"/> with <see cref="Es1DiscInstaller"/> taking the expansion's disc alone),
-/// floating beside Settings with the install as its destination, and a finished install starts the launcher again, since
-/// it changes the build (<see cref="Es1Build"/>).</para>
+/// floating beside Settings with the install as its destination, and a finished install starts the launcher again however
+/// that window is closed, since it changes the build (<see cref="Es1Build"/>).</para>
 /// </summary>
 sealed class Es1SettingsWindow : SettingsWindowBase, IDisposable {
 	private static readonly Vector2 InstallSize = new(720f, 600f);
@@ -70,12 +70,14 @@ sealed class Es1SettingsWindow : SettingsWindowBase, IDisposable {
 		set => base.IsOpen = value;
 	}
 
-	/// <summary>Takes the window down, and the prompt over it with nothing changed, and the install window unless a copy is running in it.</summary>
+	/// <summary>
+	/// Takes the window down, and the prompt over it with nothing changed, and the install window unless a copy is running
+	/// in it. An install finished there starts the launcher again.
+	/// </summary>
 	public override void Close() {
 		base.Close();
 		if (_install is { Busy: false }) {
-			_install.Dispose();
-			_install = null;
+			TakeDownInstall();
 		}
 	}
 
@@ -282,12 +284,18 @@ sealed class Es1SettingsWindow : SettingsWindowBase, IDisposable {
 
 		ImGui.End();
 		if (outcome != InstallPanel.Outcome.Open) {
-			bool installed = outcome == InstallPanel.Outcome.Installed;
-			_install!.Dispose();
-			_install = null;
-			if (installed) {
-				Restart(_installRoot);
-			}
+			TakeDownInstall();
+		}
+	}
+
+	// Takes the install window down. The panel's Close and [Esc] leave a finished install in place as much as its "Use This
+	// Install" does, and the turn still runs the build the install had, so each starts the launcher again.
+	private void TakeDownInstall() {
+		bool installed = _install!.Installed != null;
+		_install.Dispose();
+		_install = null;
+		if (installed) {
+			Restart(_installRoot);
 		}
 	}
 
