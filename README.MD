@@ -9,6 +9,8 @@ The project has two major components:
 - **The HERCULAN Engine**, for playing the games on modern computers.
 - **HercWorks CSharp**, a modding toolkit for viewing, and in some cases editing, the games' data files.
 
+The [releases](https://github.com/kevinfoley/Herculan/releases) page of this Github project is the only place to download official builds of the HERCULAN Engine and HercWorks CSharp. Builds obtained from other sources may be infected with malware.
+
 ## The HERCULAN Engine
 
 The HERCULAN Engine is a cross-platform reimplementation of the engine used in _Earthsiege_ and _Earthsiege 2_. It can be used with the original game files to play on current operating systems with modern joysticks and controllers.
