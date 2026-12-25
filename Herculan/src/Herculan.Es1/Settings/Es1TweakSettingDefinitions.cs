@@ -160,6 +160,12 @@ public static class Es1TweakSettingDefinitions {
 	public static readonly TweakSettingDefinition<bool> ExtendedDetailRange = new("tweak.es1_extended_detail_range", TweakCategory.Cosmetic, defaultValue: false, recommendedValue: true);
 
 	/// <summary>
+	/// The skyline on the horizon turns at the world's rate, where retail's slides at a rate of its own in whole pixels of the
+	/// 320-column screen. This engine's invention. See <see cref="Es1Backdrop.WorldRateSkyline"/>.
+	/// </summary>
+	public static readonly TweakSettingDefinition<bool> WorldRateSkyline = new("tweak.es1_world_rate_skyline", TweakCategory.Cosmetic, defaultValue: false, recommendedValue: true);
+
+	/// <summary>
 	/// The return from the external view copies the cockpit's page without retail's column past its edge, which moves the
 	/// other page's left-most column by a row, so that column no longer flickers every frame after.
 	/// <para>Defaults on, an exception to the retail-by-default rule, the user's choice. See
@@ -314,7 +320,7 @@ public static class Es1TweakSettingDefinitions {
 
 	/// <summary>Every Metaltech: Earthsiege tweak setting, listed after the core's in its file.</summary>
 	public static readonly IReadOnlyList<TweakSettingDefinition<bool>> All = new[] {
-		PerspectiveTextureMapping, NearestOfferWins, Stereo, ExtendedDetailRange, FixCockpitEdgeFlicker, FixCrewCancelBay, SkipScreenPause,
+		PerspectiveTextureMapping, NearestOfferWins, Stereo, ExtendedDetailRange, WorldRateSkyline, FixCockpitEdgeFlicker, FixCrewCancelBay, SkipScreenPause,
 		FixHitShakeGlitches, FixRhinoTopMount, RefreshWeaponArt, FixExpansionMountCondition, FixScrambleLights, FixGlanceCursor, SquashBayHercs, MuteWhilePaused, ProceedKeepsLevels, Es2FlyerSpeed, DropDisabledOrderTarget, WingmanTakesLead, FixUnresponsiveSquadmates, FixCareerSaves, CareerOverStops, ShownChassisFollowsCareer,
 		FixExpansionInternalDamage,
 	};
@@ -342,7 +348,7 @@ public static class Es1TweakSettingDefinitions {
 	public static readonly IReadOnlyList<TweakSettingDefinition<bool>> Offered = new[] {
 		TweakSettingDefinitions.RoundShieldBalance, TweakSettingDefinitions.SmootherTurretMovement,
 		TweakSettingDefinitions.FasterKeyboardAiming, TweakSettingDefinitions.MouseOutsideView,
-		TweakSettingDefinitions.VariableRefreshPacing, PerspectiveTextureMapping, NearestOfferWins, Stereo, ExtendedDetailRange, FixCockpitEdgeFlicker, FixCrewCancelBay, SkipScreenPause,
+		TweakSettingDefinitions.VariableRefreshPacing, PerspectiveTextureMapping, NearestOfferWins, Stereo, ExtendedDetailRange, WorldRateSkyline, FixCockpitEdgeFlicker, FixCrewCancelBay, SkipScreenPause,
 		FixHitShakeGlitches, FixRhinoTopMount, RefreshWeaponArt, FixExpansionMountCondition, FixScrambleLights, FixGlanceCursor, SquashBayHercs, MuteWhilePaused, ProceedKeepsLevels, Es2FlyerSpeed, DropDisabledOrderTarget, WingmanTakesLead, FixUnresponsiveSquadmates, FixCareerSaves, CareerOverStops, ShownChassisFollowsCareer,
 		FixExpansionInternalDamage,
 	};

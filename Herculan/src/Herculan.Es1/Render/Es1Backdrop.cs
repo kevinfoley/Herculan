@@ -4,7 +4,9 @@ using HercWorks.Core.Data.File.Dyn;
 using Herculan.Engine.Gl;
 using Herculan.Engine.Numerics;
 using Herculan.Engine.Render;
+using Herculan.Engine.Settings;
 using Herculan.Es1.Scene;
+using Herculan.Es1.Settings;
 using Silk.NET.OpenGL;
 
 namespace Herculan.Es1.Render;
@@ -44,6 +46,7 @@ public sealed class Es1Backdrop : ISceneBackdrop, IDisposable {
 	private readonly GpuTexture? _groundTexture;
 	private readonly GpuTexture? _fadeColours;
 	private readonly GpuTexture? _skylineTexture;
+	private readonly GpuTexture? _filledTexture;
 	private readonly Es1CloudLayer? _clouds;
 	private readonly Es1GroundSpecks? _specks;
 	private readonly Overlay2DRenderer? _overlay;
@@ -90,6 +93,9 @@ public sealed class Es1Backdrop : ISceneBackdrop, IDisposable {
 		if (skyline != null) {
 			_skyline = skyline;
 			_skylineTexture = new GpuTexture(gl, skyline.PixelsIn(palette), skyline.Width, skyline.Height);
+			if (skyline.Filled) {
+				_filledTexture = new GpuTexture(gl, skyline.FilledPixelsIn(palette), Es1Skyline.FilledWidth, skyline.SlotRows);
+			}
 		}
 
 		if (clouds != null) {
@@ -121,6 +127,7 @@ public sealed class Es1Backdrop : ISceneBackdrop, IDisposable {
 
 		if (_skyline != null && _skylineTexture != null) {
 			_skylineTexture.Update(_skyline.PixelsIn(palette), _skyline.Width, _skyline.Height);
+			_filledTexture?.Update(_skyline.FilledPixelsIn(palette), Es1Skyline.FilledWidth, _skyline.SlotRows);
 		}
 
 		_clouds?.ShowIn(palette);
@@ -161,6 +168,17 @@ public sealed class Es1Backdrop : ISceneBackdrop, IDisposable {
 	/// sky reaches farther than that from the last band at its sides keeps what the page held there.
 	/// </summary>
 	public bool Expansion { get; init; }
+
+	/// <summary>
+	/// Whether a skyline turns with the world, while <see cref="Es1TweakSettingDefinitions.WorldRateSkyline"/> is on:
+	/// the art on a strip as long as the turn, its missing length filled by a repeated stretch
+	/// (<see cref="Es1Skyline.Filled"/>), wrapped round the viewer and placed unrounded. Retail slides the panorama by whole 320-column pixels,
+	/// 1280 of them a turn (docs/es1/rendering/ground-and-sky.md#the-horizon-skyline), where the world at the view's
+	/// centre slides <see cref="Es1Skyline.FilledWidth"/>. The art is retail's size there and stretches toward the
+	/// view's sides, as the world does. This engine's invention. Read on each draw, so a change shows mid-mission.
+	/// </summary>
+	public static bool WorldRateSkyline =>
+		TweakSettings.Current.GetSettingValue(Es1TweakSettingDefinitions.WorldRateSkyline);
 
 	public void Draw(Camera camera, int viewportX, int viewportY, int viewportWidth, int viewportHeight) {
 		float scale = camera.FocalPixelsFor(viewportHeight) / FocalPixels;
@@ -214,7 +232,7 @@ public sealed class Es1Backdrop : ISceneBackdrop, IDisposable {
 				viewportWidth, viewportHeight);
 		}
 
-		SetSkyline(heading, rolled, lineRow, lineDown, cosRoll, sinRoll);
+		SetSkyline(pitch, heading, rolled, lineRow, lineDown, cosRoll, sinRoll);
 
 		_gl.Disable(EnableCap.DepthTest);
 		_gl.DepthMask(false);
@@ -358,7 +376,8 @@ public sealed class Es1Backdrop : ISceneBackdrop, IDisposable {
 		_shader.SetFloat("uColumnStep", 1f);
 	}
 
-	private void SetSkyline(short heading, bool rolled, float lineRow, float lineDown, float cosRoll, float sinRoll) {
+	private void SetSkyline(short pitch, short heading, bool rolled, float lineRow, float lineDown, float cosRoll,
+			float sinRoll) {
 		if (_skyline is not { } skyline || !Options.Skyline) {
 			_shader.SetInt("uSkylineFrames", 0);
 			return;
@@ -376,6 +395,17 @@ public sealed class Es1Backdrop : ISceneBackdrop, IDisposable {
 		_shader.SetFloat("uSkylineMidX", -(_horizon.LineDrop + 1) * sinRoll);
 		_shader.SetFloat("uSkylineLine", rolled ? lineDown + cosRoll : lineRow + 1);
 		_shader.SetFloat("uLineOffset", _horizon.LineOffset);
+
+		bool filled = WorldRateSkyline && _filledTexture != null;
+		_shader.SetFloat("uFilledWidth", filled ? Es1Skyline.FilledWidth : 0f);
+		if (filled) {
+			_shader.SetSamplerTexture("uFilledSkyline", _filledTexture!.Handle, 3);
+			_shader.SetFloat("uFilledRows", skyline.SlotRows);
+			_shader.SetFloat("uFocal", FocalPixels);
+			_shader.SetFloat("uCosPitch", SimTrig.Cos(pitch) / Q14);
+			_shader.SetFloat("uSinPitch", SimTrig.Sin(pitch) / Q14);
+			_shader.SetFloat("uFilledCentre", CentreColumn - Es1Skyline.FilledStartFor(heading));
+		}
 	}
 
 	public void Dispose() {
@@ -383,6 +413,7 @@ public sealed class Es1Backdrop : ISceneBackdrop, IDisposable {
 		_groundTexture?.Dispose();
 		_fadeColours?.Dispose();
 		_skylineTexture?.Dispose();
+		_filledTexture?.Dispose();
 		_clouds?.Dispose();
 		_overlay?.Dispose();
 		_blank?.Dispose();

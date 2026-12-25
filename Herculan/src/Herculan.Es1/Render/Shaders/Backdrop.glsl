@@ -79,6 +79,14 @@ uniform float uSkylineMidX;
 uniform float uSkylineLine;
 uniform float uLineOffset;
 
+// The filled skyline (Es1Backdrop.WorldRateSkyline): its strip's column count, 0 while retail's is drawn, its row count,
+// and its column, unrounded, that lies straight ahead. The strip's bottom row stands where a frame's does, and the strip
+// is a cylinder round the viewer: a pixel shows what lies in its own compass direction.
+uniform sampler2D uFilledSkyline;
+uniform float uFilledWidth;
+uniform float uFilledRows;
+uniform float uFilledCentre;
+
 out vec4 FragColor;
 
 vec3 skyColour(vec2 p, vec2 rf) {
@@ -164,8 +172,24 @@ bool skyline(vec2 p, vec2 rf, out vec3 colour) {
 		return false;
 	}
 
-	float along = rf.x - uSkylineMidX - uSkylineStart;
 	float above = uRolled == 0 ? uSkylineLine - floor(p.y) : uSkylineLine - rf.y;
+	if (uFilledWidth > 0.0) {
+		// The pixel's ray, levelled: q1 forward and rf.x sideways. Its rise over the line, brought to the cylinder.
+		float radius = uFilledWidth / 6.28318530718;
+		float q1 = rf.y * uSinPitch + uFocal * uCosPitch;
+		float rise = (uSkylineLine - (uRolled == 0 ? p.y : rf.y)) * uCosPitch * radius / length(vec2(rf.x, q1));
+		float stripRow = floor(uFilledRows - uLineOffset - rise);
+		if (stripRow < 0.0 || stripRow >= uFilledRows) {
+			return false;
+		}
+
+		float stripColumn = mod(floor(uFilledCentre + atan(rf.x, q1) * radius), uFilledWidth);
+		vec4 filled = texelFetch(uFilledSkyline, ivec2(int(stripColumn), int(stripRow)), 0);
+		colour = filled.rgb;
+		return filled.a > 0.5;
+	}
+
+	float along = rf.x - uSkylineMidX - uSkylineStart;
 	float panorama = uSkylineWidth * float(uSkylineFrames);
 	float offset = mod(floor(along), panorama);
 	int frame = int(floor(offset / uSkylineWidth));
