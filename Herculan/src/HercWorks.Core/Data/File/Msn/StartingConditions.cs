@@ -1,13 +1,13 @@
 namespace HercWorks.Core.Data.File.Msn;
 
 /// <summary>
-/// The starting condition of a herc (row 12) or a structure or ground vehicle (row 14) as its GUID's base states it, the
+/// The starting condition of a HERC (row 12) or a structure or ground vehicle (row 14) as its GUID's base states it, the
 /// values records under other conditions set over it, which is how a campaign carries a structure's destruction into a later
 /// mission (docs/retail/campaign-continuity.md), and the edit of the base's value, by <see cref="BaseFieldValues"/>' rules:
 /// 100 is the field's unset value.
 /// </summary>
 public static class StartingConditions {
-	/// <summary>Whether a row's records carry a starting condition: the herc and structure rosters.</summary>
+	/// <summary>Whether a row's records carry a starting condition: the HERC and structure rosters.</summary>
 	/// <param name="row">The row.</param>
 	public static bool Carries(int row) => row is 12 or 14;
 

@@ -11,14 +11,14 @@ public class HercInfEntry {
 	/// <summary><c>+0x00</c>, the chassis type, 0-8.</summary>
 	public short HercId { get; set; }
 
-	/// <summary><c>+0x02</c>, mass in tons. Printed by the Herc Construction screen as "%d TONS".</summary>
+	/// <summary><c>+0x02</c>, mass in tons. Printed by the HERC Construction screen as "%d TONS".</summary>
 	public short Weight { get; set; }
 
 	/// <summary><c>+0x04</c>, top speed in kph, printed as "%d KPH".</summary>
 	public short Speed { get; set; }
 
 	/// <summary>
-	/// <c>+0x06</c>, printed bare by the Herc Construction screen — but <b>not</b> what the game equips. Capacity
+	/// <c>+0x06</c>, printed bare by the HERC Construction screen — but <b>not</b> what the game equips. Capacity
 	/// comes from a nine-entry table in VSHELL's code, and the two disagree for the Raptor II: this
 	/// field says 4 where the delivered machine has 5. Treat it as display text, not as the
 	/// hardpoint count. See <c>docs/retail/formats/herc-catalogs.md#rejected-readings</c>.
@@ -36,8 +36,7 @@ public class HercInfEntry {
 
 	/// <summary>
 	/// <c>+0x0c</c>, missions a newly bought chassis takes to build. <c>Herc_Order</c> copies it into
-	/// the HERC record's missions-left counter (<c>+0x78</c>), which ticks down once per debrief while
-	/// the build percentage climbs.
+	/// the HERC record's missions-left counter, which ticks down once per debrief while the build percentage climbs.
 	/// </summary>
 	public short BuildMissionCount { get; set; }
 

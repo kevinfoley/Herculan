@@ -14,7 +14,7 @@ public class FlyerSimData {
 	public short SpeedTurn { get; set; }
 	public short SpeedReverse { get; set; }
 
-	/// <summary>Offset 4 — the travel speed the flyer's vtable <c>+0x38</c> reads.</summary>
+	/// <summary>Offset 4 — the flyer's travel speed.</summary>
 	public short SpeedForward { get; set; }
 	public short SpeedAccelDecel { get; set; }
 

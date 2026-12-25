@@ -13,7 +13,9 @@ public class StringFile {
 	/// <summary>The groups, in file order.</summary>
 	public Entry[][] Groups { get; set; } = [];
 
-	/// <summary>One string and its attribute bytes (empty when it has none).</summary>
+	/// <summary>One string of the file.</summary>
+	/// <param name="Text">The string.</param>
+	/// <param name="Attributes">Its attribute bytes, empty when it has none.</param>
 	public readonly record struct Entry(string Text, byte[] Attributes);
 
 	/// <summary>How many groups the file held.</summary>

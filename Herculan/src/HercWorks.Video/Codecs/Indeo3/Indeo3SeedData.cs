@@ -1,20 +1,13 @@
 namespace HercWorks.Video.Codecs.Indeo3;
 
 /// <summary>
-/// The Indeo 3 VQ codebook seed area, copied verbatim from <c>.data</c> at <c>1004d26a</c> in
-/// <c>IR32_32.DLL</c> — 5,251 bytes ending at the zero count byte at <c>1004e6ec</c>.
+/// The Indeo 3 VQ codebook seed area, copied verbatim from <c>.data</c> at <c>1004d26a</c> in <c>IR32_32.DLL</c>: 5,251 bytes
+/// ending at the zero count byte at <c>1004e6ec</c>. <see cref="Indeo3Codebooks"/> expands it into the codebooks, which the DLL
+/// does not hold (docs/retail/formats/indeo3.md#codebooks).
 ///
-/// <para>The shipped codec's codebooks themselves are not in the file: the eight 512-byte objects at
-/// <c>10043e4c</c> that have exactly their shape are zero-filled on disk, because codec init expands
-/// this seed area into a staging image in <c>.bss</c>. <see cref="Indeo3Codebooks"/> is that
-/// expansion; this is its only input.</para>
-///
-/// <para>Held as a literal rather than read from the retail DLL at run time, because the DLL lives in
-/// the installer directory and an install need not keep it.
-/// <c>Indeo3CodebookTests.SeedAreaMatchesRetailDll</c> checks the two against each other whenever the
+/// <para>Held as a literal rather than read from the retail DLL at run time, because the DLL lives in the installer directory and
+/// an install need not keep it. <c>Indeo3CodebookTests.SeedAreaMatchesRetailDll</c> checks the two against each other whenever the
 /// file is present.</para>
-///
-/// <para>See <c>docs/retail/formats/indeo3.md</c>, "Codebooks".</para>
 /// </summary>
 internal static class Indeo3SeedData {
 	/// <summary>Virtual address of the seed area in <c>IR32_32.DLL</c>, whose image base is <c>10000000</c>.</summary>

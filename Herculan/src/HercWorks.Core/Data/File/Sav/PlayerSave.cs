@@ -57,8 +57,8 @@ public class PlayerSave {
 	public Dictionary<short, HercBayEntry> HercBay { get; set; } = new();
 
 	/// <summary>
-	/// Block 7, the nine chassis availability flags — <c>herc_inf.dat</c> record <c>+0x0e</c> for each
-	/// chassis type. See <c>docs/retail/formats/herc-catalogs.md#gamherc_infdat--the-chassis-stat-table</c>.
+	/// Block 7, the nine chassis availability flags, one per chassis type of <c>herc_inf.dat</c>. See
+	/// <c>docs/retail/formats/herc-catalogs.md#gamherc_infdat--the-chassis-stat-table</c>.
 	/// </summary>
 	public Dictionary<HercLUT, short> ChassisAvailability { get; set; } = new();
 
@@ -108,6 +108,7 @@ public class PlayerSave {
 	/// The three shorts at <c>00483b48</c>: for each squad member, its record's index among
 	/// the twelve of its pilot pool.
 	/// </summary>
+	/// <param name="member">The squad member, 0 to 2.</param>
 	public short SquadMemberIndex(int member) => SquadTailAndPlayerHead[member];
 
 	/// <summary>Squad positions in play, the player's as position 0 (<c>00482a78</c>).</summary>

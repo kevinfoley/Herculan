@@ -13,10 +13,16 @@ internal sealed record ValueFilter(string Field, bool Equal, string Value) {
 }
 
 /// <summary>The result of <c>values</c>.</summary>
+/// <param name="Row">The row's number.</param>
 /// <param name="RowName">The <see cref="MissionFile"/> property holding the row.</param>
 /// <param name="Field">The field as resolved: its property name, with <c>[i]</c> when one element is asked.</param>
+/// <param name="Kind">The <c>--kind</c> word; null when it was not given.</param>
+/// <param name="NonSquad">Whether the player's squad is left out.</param>
+/// <param name="Where">The <c>--where</c> filters.</param>
 /// <param name="Population">Which of the row's records are counted, in words; empty for all of them.</param>
+/// <param name="MissionsSearched">How many missions were searched.</param>
 /// <param name="Missions">How many of the missions searched hold a counted record.</param>
+/// <param name="Records">How many records were counted.</param>
 /// <param name="Values">By count, most first; a tie by value.</param>
 internal sealed record ValueQueryResult(
 	int Row, string RowName, string Field, string? Kind, bool NonSquad, IReadOnlyList<ValueFilter> Where, string Population,

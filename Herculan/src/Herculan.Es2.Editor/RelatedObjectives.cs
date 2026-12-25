@@ -4,7 +4,7 @@ using ImGuiNET;
 namespace Herculan.Es2.Editor;
 
 /// <summary>
-/// The win and lose conditions about a group or an object, in their views (docs/herculan/editor-design.md#objectives):
+/// The win and lose conditions about a group or an object, in their views:
 /// a link to each, its sentence, and a button that adds a win condition about it (<see cref="ObjectiveEditor"/>).
 /// </summary>
 internal sealed class RelatedObjectives {

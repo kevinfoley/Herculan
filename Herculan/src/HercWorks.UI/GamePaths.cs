@@ -7,10 +7,8 @@ namespace HercWorks.UI;
 /// Resolves paths inside the configured Earthsiege 2 install (see <see cref="AppSettings"/>) and
 /// owns the "where is your game?" prompt.
 ///
-/// <para>Lookups are case-insensitive by enumeration, not by relying on the filesystem: the retail
-/// install mixes cases freely (<c>DATA\script.dat</c>, <c>VOL\ZONES.VOL</c>) and while NTFS ignores
-/// case today, resolving explicitly keeps this correct on a case-sensitive volume or share and
-/// means a caller can name a file in whatever case the docs use.</para>
+/// <para>Lookups ignore case by enumerating the folder rather than relying on the file system, because the retail
+/// install mixes cases.</para>
 /// </summary>
 public static class GamePaths {
 	/// <summary>The file whose presence identifies a folder as an ES2 install.</summary>

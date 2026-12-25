@@ -18,7 +18,7 @@ public class Es1CareerRecord {
 	/// <summary>The pilot entries a record holds.</summary>
 	public const int PilotCount = 4;
 
-	/// <summary>The <c>int16</c> at <c>+0x12d</c>.</summary>
+	/// <summary>The flags a record holds, each an <c>int16</c>, from <c>+0x12d</c>.</summary>
 	public const int FlagCount = 100;
 
 	/// <summary><c>+0x00</c>, nonzero for a record in use.</summary>
@@ -75,13 +75,13 @@ public class Es1CareerRecord {
 	private static Es1PilotEntry[] NewPilots() => Enumerable.Range(0, PilotCount).Select(_ => new Es1PilotEntry()).ToArray();
 
 	/// <summary>
-	/// <c>CareerRecord_Init</c> (<c>000158ff</c>) in <c>Shell_Mode</c> 0, on the record as it stands: bytes <c>+0</c> and
-	/// <c>+1</c> and the words <c>+2</c>, <c>+6</c>, <c>+8</c>, <c>+0xa</c>, <c>+0xe</c> and <c>+0x12</c> zeroed, <c>+4</c>
-	/// <c>0x6a4</c>, the flags zeroed (<c>CareerRecord_ClearWords</c>, <c>000161ae</c>), the equipment state loaded from
-	/// the tech file, <c>bst\tech_sng.dat</c> (<see cref="Es1EquipmentState.LoadSingleMission"/>) and its words
-	/// <c>+0</c> and <c>+2</c> set to −1, the pilot count 4 and every pilot entry set up with
-	/// <see cref="Es1PilotEntry.Init"/>. The init also zeroes the shell's word <c>000aad58</c>, the outcome, which the shell
-	/// holds, not the record. Mode 1's is <see cref="InitCareer"/>.
+	/// <c>CareerRecord_Init</c> (<c>000158ff</c>) in <c>Shell_Mode</c> 0, on the record as it stands: <see cref="InUse"/>,
+	/// <see cref="Byte1"/>, <see cref="Word2"/>, <see cref="Campaign"/>, <see cref="Position"/>, <see
+	/// cref="MissionsPlayed"/>, <see cref="PlayerEntry"/> and <see cref="CurrentPilot"/> zeroed, <see cref="Word4"/>
+	/// <c>0x6a4</c>, the flags zeroed (<c>CareerRecord_ClearWords</c>, <c>000161ae</c>), the equipment state loaded from the
+	/// tech file, <c>bst\tech_sng.dat</c> (<see cref="Es1EquipmentState"/>) and its last kind and index set to −1, the pilot
+	/// count 4 and every pilot entry set up with <see cref="Es1PilotEntry.Init"/>. The init also zeroes the shell's word
+	/// <c>000aad58</c>, the outcome, which the shell holds, not the record. Mode 1's is <see cref="InitCareer"/>.
 	/// </summary>
 	/// <param name="tech">The tech file.</param>
 	public void InitSingleMission(Es1TechFile tech) {
@@ -112,6 +112,7 @@ public class Es1CareerRecord {
 	}
 
 	/// <summary><c>CareerRecord_Init</c>'s fields before its pilot entries, which its two modes share.</summary>
+	/// <param name="tech">The tech file the starting fields come from.</param>
 	private void InitFields(Es1TechFile tech) {
 		InUse = 0;
 		Byte1 = 0;
@@ -229,6 +230,7 @@ public class Es1CareerRecord {
 	/// <see cref="NextPilot"/>, which moves the current pilot and the hangar's selected slot as retail's does; true when any
 	/// test was. An entry past the four tests a slot of −1 here, an engine guard where retail reads past the entries.
 	/// </summary>
+	/// <param name="hangar">The hangar whose slots are tested, and whose selected slot is stepped.</param>
 	public bool AnyPilotUnarmed(Es1Hangar hangar) {
 		bool any = false;
 		int count = CountPilots();
@@ -246,6 +248,7 @@ public class Es1CareerRecord {
 	/// <see cref="Es1Hangar.SlotIsDisabled"/> of the slot of the player's entry <see cref="PlayerEntry"/>. Retail reads the
 	/// entry with no bounds test; an entry past the four tests a slot of −1 here, an engine guard.
 	/// </summary>
+	/// <param name="hangar">The hangar whose slot is tested.</param>
 	public bool PlayerHercDisabled(Es1Hangar hangar) =>
 		hangar.SlotIsDisabled(PlayerEntry is >= 0 and < PilotCount ? Pilots[PlayerEntry].Slot : (short)-1);
 
@@ -254,6 +257,7 @@ public class Es1CareerRecord {
 	/// <see cref="AnyPilotUnarmed"/>, each current pilot's slot tested with <see cref="Es1Hangar.SlotIsDisabled"/>, the current
 	/// pilot and the hangar's selected slot stepped as retail's are; true when any test was.
 	/// </summary>
+	/// <param name="hangar">The hangar whose slots are tested, and whose selected slot is stepped.</param>
 	public bool AnyHercDisabled(Es1Hangar hangar) {
 		bool any = false;
 		int count = CountPilots();
@@ -706,6 +710,7 @@ public class Es1Hangar {
 	/// <c>Hangar_PrevUnpilotedHercSlot</c> (<c>000297cb</c>): <see cref="NextUnpilotedHercSlot"/> stepping with
 	/// <see cref="PrevHercSlot"/>, with the same guard.
 	/// </summary>
+	/// <param name="record">The career record whose pilots hold the slots to step past.</param>
 	public void PrevUnpilotedHercSlot(Es1CareerRecord record) {
 		short start = SelectedSlot;
 		for (int step = 0; step <= SlotCount; step++) {
@@ -732,12 +737,14 @@ public class Es1Hangar {
 	/// <c>Hangar_SlotIsUnarmed</c> (<c>0002a354</c>): false for −1 or a slot holding no HERC, otherwise
 	/// <see cref="Es1HercRecord.IsUnarmed"/>.
 	/// </summary>
+	/// <param name="slot">The hangar slot, or −1 for none.</param>
 	public bool SlotIsUnarmed(short slot) => HercIn(slot) is { } herc && herc.IsUnarmed();
 
 	/// <summary>
 	/// <c>Hangar_SlotIsDisabled</c> (<c>0002a395</c>) (docs/es1/shell/between-missions.md#next-mission): false for −1 or a
 	/// slot holding no HERC, otherwise <see cref="Es1HercRecord.IsDisabled"/>.
 	/// </summary>
+	/// <param name="slot">The hangar slot, or −1 for none.</param>
 	public bool SlotIsDisabled(short slot) => HercIn(slot) is { } herc && herc.IsDisabled();
 
 	/// <summary>

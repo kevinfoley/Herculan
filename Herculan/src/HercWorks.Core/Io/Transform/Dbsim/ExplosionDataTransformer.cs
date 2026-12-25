@@ -3,11 +3,7 @@ using HercWorks.Vol;
 
 namespace HercWorks.Core.Io.Transform.Dbsim;
 
-/// <summary>
-/// Reads and writes <c>dat\EXPLOS.DAT</c> — see <see cref="ExplosionData"/> for the layout and
-/// where it came from. Round-trips byte-exactly: retail's 964 bytes are 2 + 20*4 + 2 + 22*0x28
-/// with nothing left over.
-/// </summary>
+/// <summary>Reads and writes <c>dat\EXPLOS.DAT</c> — see <see cref="ExplosionData"/> for the layout.</summary>
 public class ExplosionDataTransformer : ByteTransformer<ExplosionData> {
 	/// <summary>Bytes one <see cref="ExplosionTypeEntry"/> occupies — <c>Explosion_GetTypeRecord</c> (<c>00407b20</c>)'s stride.</summary>
 	private const int TypeEntryLength = 0x28;

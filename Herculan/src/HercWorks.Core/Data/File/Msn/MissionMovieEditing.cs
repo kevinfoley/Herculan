@@ -49,7 +49,7 @@ public static class MissionMovieEditing {
 	}
 
 	/// <summary>
-	/// Sets the movie under a condition, adding the text package or the debrief record when the mission has none. No movie at
+	/// Sets the movie under a condition, adding the text package or a debrief record with no lines when the mission has none. No movie at
 	/// all, <see cref="None"/> as the base with no conditioned movie beside it, clears the reference, as the retail missions
 	/// without a movie have it. A debrief movie under a new condition is placed by <see cref="DebriefText.Outcomes"/>' order.
 	/// </summary>

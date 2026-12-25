@@ -15,6 +15,8 @@ namespace HercWorks.Query;
 
 /// <summary>One retail mission: its <c>.MSN</c> and the <c>.ENG</c> beside it.</summary>
 /// <param name="Name">The file name without its extension, <c>C4_09</c>.</param>
+/// <param name="File">The parsed <c>.MSN</c>.</param>
+/// <param name="Text">The parsed <c>.ENG</c>.</param>
 /// <param name="MsnBytes">The <c>.MSN</c> as stored, for a query that runs the mission load over it.</param>
 /// <param name="EngBytes">The <c>.ENG</c> as stored, or null when the mission has none.</param>
 internal sealed record Mission(string Name, MissionFile File, MissionStringFile? Text, byte[] MsnBytes, byte[]? EngBytes);
@@ -24,6 +26,7 @@ internal sealed record Mission(string Name, MissionFile File, MissionStringFile?
 /// <c>.ENG</c> beside it by <see cref="Es1MissionTextTransformer"/>.
 /// </summary>
 /// <param name="Name">The file name without its extension, <c>SM_SCR01</c>.</param>
+/// <param name="File">The parsed <c>.MSN</c>.</param>
 /// <param name="Text">The shell's briefing, objectives and debriefings, or null when the mission has no <c>.ENG</c>.</param>
 internal sealed record Es1Mission(string Name, Es1MissionFile File, Es1MissionText? Text) {
 	/// <summary>Whether the file is in the other layout (<see cref="Es1MissionFile.HeaderWords"/> set).</summary>
@@ -31,6 +34,12 @@ internal sealed record Es1Mission(string Name, Es1MissionFile File, Es1MissionTe
 }
 
 /// <summary>One mission's record counts, for <c>missions</c>.</summary>
+/// <param name="Mission">The mission's name.</param>
+/// <param name="Conditions">Its row-1 record count.</param>
+/// <param name="Mechs">Its row #12 record count.</param>
+/// <param name="Flyers">Its row #13 record count.</param>
+/// <param name="Bases">Its row #14 record count.</param>
+/// <param name="Groups">Its row #16 record count.</param>
 /// <param name="TextRecords">The <c>.ENG</c>'s record count, null when the mission has none.</param>
 internal sealed record MissionSummary(string Mission, int Conditions, int Mechs, int Flyers, int Bases, int Groups, int? TextRecords);
 
@@ -39,6 +48,7 @@ internal sealed record Es1MissionSummary(string Mission, bool OtherLayout, IRead
 
 /// <summary>One chassis: a <c>MECHS.NAM</c> entry and the <c>dat\&lt;name&gt;.DAT</c> type record it names.</summary>
 /// <param name="Index">Its position in <c>MECHS.NAM</c>, which is its mech type index.</param>
+/// <param name="Name">The chassis' <c>MECHS.NAM</c> name.</param>
 /// <param name="Record">
 /// The parsed record, of the install's <see cref="ChassisModel"/>: a <see cref="HercSimDat"/> or an
 /// <see cref="Es1HercSimDat"/>. Null when the archive has no such file.
@@ -48,6 +58,7 @@ internal sealed record Chassis(int Index, string Name, object? Record, byte[]? B
 
 /// <summary>One ES1 chassis' cockpit layout: a <c>MECHS.NAM</c> entry and the <c>gau\&lt;name&gt;.GAU</c> it names.</summary>
 /// <param name="Index">Its position in <c>MECHS.NAM</c>, which is its mech type index.</param>
+/// <param name="Name">The chassis' <c>MECHS.NAM</c> name.</param>
 /// <param name="File">The parsed layout, as read; null when the archive has no such file.</param>
 internal sealed record CockpitLayout(int Index, string Name, Es1GauFile? File);
 
@@ -146,6 +157,7 @@ internal sealed class RetailData {
 		return null;
 	}
 
+	/// <param name="installRoot">The install's folder.</param>
 	/// <param name="missionFiles">
 	/// Loose <c>.MSN</c> files read as missions beside the archive's, each named by its file name and
 	/// with the <c>.ENG</c> next to it, if any — a custom mission in the install's <c>MSN</c> folder.

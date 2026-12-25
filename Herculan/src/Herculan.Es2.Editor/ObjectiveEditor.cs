@@ -6,7 +6,7 @@ namespace Herculan.Es2.Editor;
 /// <summary>
 /// Creates, edits and deletes the open mission's objectives, each edit one step of the <see cref="EditHistory">undo
 /// history</see>, through <see cref="ObjectiveEditing"/>'s and <see cref="MissionTextEditing"/>'s record edits on the mission's
-/// <c>.MSN</c> and <c>.ENG</c> (docs/herculan/editor-design.md#objectives). Every edit builds
+/// <c>.MSN</c> and <c>.ENG</c>. Every edit builds
 /// the editor's state again (<see cref="SceneSync"/>): block 12 changes, a create or a delete adds or removes a
 /// record, and a text edit changes <c>mission.str</c>.
 ///

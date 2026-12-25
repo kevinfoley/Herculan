@@ -3,7 +3,7 @@ using HercWorks.Vol;
 
 namespace HercWorks.Core.Io.Transform.Dbsim;
 
-/// <summary>Ported from org.hercworks.core.io.transform.dbsim.VueTransformer.</summary>
+/// <summary>Transforms byte[] data to and from .VUE view records (<see cref="Vue"/>).</summary>
 public class VueTransformer : ByteTransformer<Vue> {
 	public override Vue? Parse(byte[]? inputArray) {
 		if (inputArray == null || inputArray.Length <= 0) {

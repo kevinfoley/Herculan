@@ -4,17 +4,11 @@ using HercWorks.Vol;
 namespace HercWorks.Core.Io.Transform.Dbsim;
 
 /// <summary>
-/// Ported from org.hercworks.core.io.transform.dbsim.FlightModelTransformer.
+/// Transforms byte[] data to and from .FM flight models (<see cref="FlightModel"/>). Reads and writes are both held to
+/// the 54 bytes <c>MechType_InitOne</c> (<c>004201a8</c>) reads.
 ///
-/// <para>Verified against real RAZOR.FM/SKIMMER.FM from a retail install. Both are the standard
-/// VOL-entry-prefixed loose-file shape (9-byte prefix + content + 1 trailing byte), and the
-/// prefix's own declared content-size field reads 54 bytes — which is also the count
-/// <c>MechType_InitOne</c> (<c>004201a8</c>) asks for when it reads the file into the type record,
-/// so read and write are both held to 54 here.</para>
-///
-/// <para>The skipped runs are zero in both retail files, and stay zero on the way out. They are not
-/// all unused, though: bytes 14-17 are the slot the loader computes the ceiling-versus-airspeed
-/// slope into once the file is in memory. See <see cref="FlightModel"/>.</para>
+/// <para>The skipped runs are written as zero, which is what both retail files hold. They are not all padding: see
+/// docs/retail/formats/flight-model-fm.md#bytes-12-17-are-not-padding.</para>
 /// </summary>
 public class FlightModelTransformer : ByteTransformer<FlightModel> {
 	public override FlightModel? Parse(byte[]? inputArray) {

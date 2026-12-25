@@ -8,7 +8,8 @@ namespace Herculan.Es2.Editor;
 ///
 /// <para>Only the characters the game's fonts have glyphs for are kept: every retail <c>.DFN</c> and <c>.HFN</c> starts
 /// at code 32, and the smallest holds 217 glyphs, so codes 32 to 248 draw in all of them
-/// (docs/retail/formats/dfn-hfn-dci.md#layout). Anything else typed is shown as a problem and left out when the field
+/// (docs/retail/formats/dfn-hfn-dci.md#layout). Version 1.0's mission screen shows a letter past 127 as a space
+/// (docs/retail/shell/mission-screen.md#the-summary-text-box). Anything else typed is shown as a problem and left out when the field
 /// lets go.</para>
 /// </summary>
 internal sealed class LineField {

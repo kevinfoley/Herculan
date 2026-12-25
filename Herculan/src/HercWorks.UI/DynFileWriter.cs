@@ -7,14 +7,8 @@ using System.Drawing.Imaging;
 namespace HercWorks.UI;
 
 /// <summary>
-/// Ported from org.hercworks.core.io.write.DynFileWriter. Lives in HercWorks.UI rather than
-/// HercWorks.Core: it dumps parsed .DBM data to real .png/.bmp files on disk for a human to look
-/// at, which is an MDK export feature the future engine port will never call — the engine
-/// consumes DynamixBitmap/DynamixPalette data directly, not files written back to disk. Core's
-/// ColorBytes carries a cross-platform-safe RgbaColor internally (see docs/herculan/planning.md's
-/// "Known technical debt" section), converted to a real System.Drawing.Color here at the UI
-/// boundary, since this project (net8.0-windows, WinForms) is free to use GDI+ directly — same
-/// pattern as DynamixImageRenderer.cs.
+/// Writes parsed .DBM pictures to .png and .bmp files. It lives in HercWorks.UI because it uses System.Drawing, which
+/// HercWorks.Core does not depend on: Core's <c>RgbaColor</c> is converted here.
 /// </summary>
 public static class DynFileWriter {
 	private static Color ToGdiColor(RgbaColor c) => Color.FromArgb(c.A, c.R, c.G, c.B);

@@ -3,9 +3,7 @@ using System.Diagnostics;
 
 namespace HercWorks.Vol.Io;
 
-/// <summary>
-/// Ported from org.hercworks.voln.io.VolFileReader.
-/// </summary>
+/// <summary>Reads .VOL archives (docs/retail/formats/vol-archive.md).</summary>
 public static class VolFileReader {
 	private static readonly byte[] Magic = "VOLN"u8.ToArray();
 
@@ -26,6 +24,7 @@ public static class VolFileReader {
 	/// file is too short or does not start with <c>VOLN</c>. Lets a caller skip an archive meant for the
 	/// other program without reading it whole, as <c>Volume_LoadVolume</c> (<c>0047c9a4</c>) does.
 	/// </summary>
+	/// <param name="volPath">The archive's path.</param>
 	public static uint? ReadProgramMask(string volPath) {
 		using FileStream stream = File.OpenRead(volPath);
 		return ReadProgramMask(stream);
@@ -56,7 +55,7 @@ public static class VolFileReader {
 	/// </summary>
 	/// <param name="fileName">The archive's name.</param>
 	/// <param name="data">The archive's bytes.</param>
-	/// <param name="filePath">Where the archive came from, for <see cref="Voln.FilePath"/>.</param>
+	/// <param name="filePath">Where the archive came from, for <see cref="DataFile.FilePath"/>.</param>
 	public static Voln ParseVolBytes(string fileName, byte[] data, string? filePath = null) {
 		var volFile = new Voln.VolnBuilder()
 			.SetFileName(DataFile.MakeFileName(fileName))
@@ -79,8 +78,6 @@ public static class VolFileReader {
 		int cursor = OffsetDirListStart;
 		cursor = GenerateFolderList(volFile, data, cursor);
 
-		// NOTE: does sorting directory intake really matter if writing a new VOL won't conform
-		// to the read-in VOL's format at all? (carried over from the original Java comment)
 		volFile.ListCount = (ushort)ByteOps.ReadUInt16LE(data, cursor);
 		cursor += 2;
 

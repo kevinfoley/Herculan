@@ -43,9 +43,8 @@ public readonly record struct TextOwner(int Row, int Record, MissionTextList? Li
 /// an edit first gives the edited field its own copy: every <c>.ENG</c> record of the id copied under a new id, conditioned
 /// ones included, and for a failure text all three ids as one block, so the other fields keep their text.</item>
 /// <item>A new id is one past the largest any <c>.ENG</c> record has or any field references (<see cref="NewIds"/>). Ids
-/// are matched by equality alone: <c>Msn_LoadEngText</c> (<c>0041768c</c>) keeps the records in an array sized by their
-/// count and searches it, <c>MissionStr_Write</c> (<c>004179f0</c>) writes it in order, and every field is renumbered to a
-/// line index; no table is indexed by id, and <c>-1</c> is the one id with a meaning (no text).</item>
+/// are matched by equality alone (<c>Msn_LoadEngText</c> (<c>0041768c</c>)), and <c>-1</c> is the one id with a meaning (no
+/// text).</item>
 /// <item>DBSIM reads at most <see cref="LineCap"/> lines of <c>mission.str</c> (<c>DBSim_LoadScriptDat</c>
 /// (<c>00424308</c>)), so an edit that would take the text past that in any version of the mission is refused, every
 /// <c>.ENG</c> id counted (<see cref="Lines"/>).</item>
@@ -62,12 +61,14 @@ public static class MissionTextEditing {
 	public const int FailureLines = 3;
 
 	/// <summary>How many slots each row-4 list has.</summary>
+	/// <param name="list">The row-4 list.</param>
 	public static int Capacity(MissionTextList list) => list == MissionTextList.Objectives ? 10 : 30;
 
 	/// <summary>
 	/// How many lines the mission's text takes in every version of the mission at once: one per <c>.ENG</c> id
 	/// (<see cref="MissionLayout.Lines"/>), each of which places a <c>mission.str</c> line in a version whose records of it survive.
 	/// </summary>
+	/// <param name="document">The mission document.</param>
 	public static int Lines(MissionDocument document) => document.Layout.Lines.Count;
 
 	/// <summary>Why more lines cannot be added to the mission's text, or null when they can.</summary>
@@ -104,6 +105,7 @@ public static class MissionTextEditing {
 	/// Every field of every record of rows 4, 5, 10 and 17 that references text, whatever the record's condition, with each id
 	/// it references: one per field, and a failure text's three.
 	/// </summary>
+	/// <param name="document">The mission document.</param>
 	public static IEnumerable<(TextOwner Owner, short Id)> References(MissionDocument document) {
 		var mission = document.Mission;
 		var texts = mission.Texts ?? [];
@@ -305,6 +307,7 @@ public static class MissionTextEditing {
 	/// is written from whenever its condition holds (every retail one is unconditioned); null for a mission with none, as
 	/// <c>TRAIN1</c> and <c>TRAIN3</c> have none.
 	/// </summary>
+	/// <param name="document">The mission document.</param>
 	public static int? PackageRecord(MissionDocument document) => document.Mission.Texts is { Length: > 0 } ? 0 : null;
 
 	/// <summary>

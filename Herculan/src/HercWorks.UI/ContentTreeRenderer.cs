@@ -4,22 +4,13 @@ using System.Reflection;
 namespace HercWorks.UI;
 
 /// <summary>
-/// Turns any parsed object graph (a DataFile subclass from HercWorks.Core, and everything it
-/// references — nested classes, arrays, dictionaries) into a read-only TreeView, for the VOL
-/// browser's Content panel (below the fixed-height Metadata list in MainForm).
-/// Generic/reflection-based rather than hand-built per file type, since there are ~30 different
-/// parsed shapes and growing. Every node is expanded by default (via TreeView.ExpandAll()) so the
-/// whole parsed structure is visible without manual clicking — can get long for a deeply nested
-/// or large-array file, but that's the tradeoff for not having to expand node-by-node.
+/// Turns any parsed object graph (a DataFile subclass from HercWorks.Core and everything it references) into a read-only
+/// TreeView for the VOL browser's Content panel. It works by reflection, so a new file type needs no code here. Every node
+/// starts expanded.
 ///
-/// Leaf-vs-expand decision: a value is shown as a single leaf line (via its own ToString()) if
-/// it's a primitive/enum/string, a byte[] (shown as a length + hex preview instead of one leaf
-/// per byte), or a type that overrides object.ToString() — this last rule is what makes the
-/// Java-enum-style lookup classes (WeaponLUT, HercLUT, MissileType, etc., most of which override
-/// ToString() to return their display Name) render as a clean single value instead of expanding
-/// into their Id/Name/etc. fields. Everything else (plain data classes that don't override
-/// ToString(), which is every DataFile-derived class and its nested Entry-style structs) gets
-/// expanded into its public instance properties recursively.
+/// <para>A value is one leaf line if it is a primitive, enum or string, a byte[] (shown as a length and a hex preview), or a
+/// type that overrides ToString(), as the lookup classes (WeaponLUT, HercLUT, MissileType) do to return their display name.
+/// Anything else is expanded into its public instance properties, recursively.</para>
 /// </summary>
 public static class ContentTreeRenderer {
 	private const int MaxDepth = 20;
@@ -107,7 +98,7 @@ public static class ContentTreeRenderer {
 
 				// Display the property as a new node on the tree.
 				if (propValue is TimeSpan ts) {
-					// Custom formatting for TimeSpan. Probably doesn't belong here, but good enough for now.
+					// A TimeSpan is shown as minutes, seconds and hundredths rather than in its default format.
 					objNode.Nodes.Add(BuildNode(prop.Name, ts.ToString(@"mm\:ss\.ff"), depth + 1, ancestors));
 				} else {
 					// Anything else.
@@ -134,10 +125,10 @@ public static class ContentTreeRenderer {
 	}
 
 	/// <summary>
-	/// True if this type provides its own ToString() (a Java-enum-style lookup class like
-	/// WeaponLUT, or a struct like System.Drawing.Point/Color) rather than inheriting the
-	/// unhelpful default from object/ValueType.
+	/// Whether a type provides its own ToString() (a lookup class such as WeaponLUT, or a struct such as
+	/// System.Drawing.Point) rather than inheriting the default from object or ValueType.
 	/// </summary>
+	/// <param name="type">The type.</param>
 	private static bool OverridesToString(Type type) {
 		var method = type.GetMethod("ToString", Type.EmptyTypes);
 		return method != null && method.DeclaringType != typeof(object) && method.DeclaringType != typeof(ValueType);

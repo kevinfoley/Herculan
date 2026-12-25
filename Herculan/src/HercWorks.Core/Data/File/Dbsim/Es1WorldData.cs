@@ -45,8 +45,7 @@ public class Es1WorldData {
 	public short HorizonOffset => HeaderShort(7);
 
 	/// <summary>
-	/// Header short 8: the scattered points' palette index, which the load stores at the points object's
-	/// <c>+0x15</c> (docs/es1/formats/wld-world.md#the-scattered-points).
+	/// Header short 8: the scattered points' palette index (docs/es1/formats/wld-world.md#the-scattered-points).
 	/// </summary>
 	public short PointColor => HeaderShort(8);
 

@@ -1,7 +1,10 @@
 namespace HercWorks.Query;
 
 /// <summary>One <c>.ENG</c> record, in file order: a later record with the same id replaces the line when its condition holds.</summary>
+/// <param name="Id">The record's text id.</param>
+/// <param name="ConditionRef">The record's row-1 condition GUID; <c>-1</c> for none.</param>
 /// <param name="Condition">What the record's condition asks, or null for an unconditioned record.</param>
+/// <param name="Text">Its text.</param>
 internal sealed record TextRecord(short Id, short ConditionRef, string? Condition, string Text);
 
 internal sealed record TextQueryMission(string Mission, IReadOnlyList<TextRecord> Records);

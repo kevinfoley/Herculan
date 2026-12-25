@@ -4,7 +4,7 @@ using HercWorks.Vol;
 
 namespace HercWorks.Core.Io.Transform.Dbsim;
 
-/// <summary>Ported from org.hercworks.core.io.transform.dbsim.ProjectileDataTransformer.</summary>
+/// <summary>Transforms byte[] data to and from <c>PROJ.DAT</c> (<see cref="ProjectileData"/>).</summary>
 public class ProjectileDataTransformer : ByteTransformer<ProjectileData> {
 	/// <summary>Bytes one <see cref="ProjectileData.Projectile"/> record occupies.</summary>
 	public const int RecordLength = 0x24;

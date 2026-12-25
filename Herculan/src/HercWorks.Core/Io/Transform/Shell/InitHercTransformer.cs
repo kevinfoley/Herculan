@@ -5,7 +5,7 @@ using HercWorks.Vol;
 
 namespace HercWorks.Core.Io.Transform.Shell;
 
-/// <summary>Ported from org.hercworks.core.io.transform.shell.InitHercTransformer.</summary>
+/// <summary>Transforms byte[] data to and from a chassis' <c>INI_*.DAT</c> stock fit (<see cref="InitHerc"/>).</summary>
 public class InitHercTransformer : ByteTransformer<InitHerc> {
 	public override InitHerc? Parse(byte[]? inputArray) {
 		if (inputArray == null || inputArray.Length <= 0) {

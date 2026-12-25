@@ -7,11 +7,21 @@ namespace HercWorks.Query;
 
 /// <summary>One <c>.DLG</c> record beside its text line.</summary>
 /// <param name="Index">The record's position in the file, which is also the number of the <c>.BIN</c> line it reads.</param>
+/// <param name="Kind">The record's kind.</param>
+/// <param name="Style">Its style word.</param>
+/// <param name="Key">Its key.</param>
+/// <param name="Id">Its id.</param>
+/// <param name="Left">The left edge of its box.</param>
+/// <param name="Top">The top edge.</param>
+/// <param name="Right">The right edge.</param>
+/// <param name="Bottom">The bottom edge.</param>
 /// <param name="Text">That line, or null when the <c>.BIN</c> has none at the position (or there is no <c>.BIN</c>).</param>
 internal sealed record MenuRecordRow(int Index, byte Kind, byte Style, byte Key, short Id, short Left, short Top, short Right, short Bottom,
 	string? Text);
 
 /// <summary>One shell menu: its <c>.DLG</c> records, or null when <c>dlg\</c> has no file for it, and its <c>.BIN</c> line count.</summary>
+/// <param name="Number">The menu's number.</param>
+/// <param name="Records">Its <c>.DLG</c> records; null when <c>dlg\</c> has no file for it.</param>
 /// <param name="Lines">The lines of <c>eng\MENU&lt;n&gt;.BIN</c>, or null when <c>eng\</c> has no file for it.</param>
 internal sealed record MenuQueryMenu(int Number, IReadOnlyList<MenuRecordRow>? Records, IReadOnlyList<string>? Lines);
 

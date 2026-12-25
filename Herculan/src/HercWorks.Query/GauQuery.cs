@@ -6,6 +6,9 @@ using HercWorks.Core.Io.Transform.Dbsim;
 namespace HercWorks.Query;
 
 /// <summary>An <see cref="Es1GauFile"/> member and the file bytes the reader takes it from.</summary>
+/// <param name="Name">The member's name.</param>
+/// <param name="Offset">The offset of its first byte in the file.</param>
+/// <param name="Length">Its length in bytes.</param>
 /// <param name="OriginInts">
 /// How many of its <c>int32</c> <see cref="Es1GauFile.Loaded"/> adds the origin to, in a file with the origin set and every
 /// weapon row in use.
@@ -22,6 +25,7 @@ internal sealed record GauRow(int Index, string Name, IReadOnlyList<int>? Values
 /// <param name="Offsets">Each <c>int32</c>'s file offset.</param>
 /// <param name="Indices">Each <c>int32</c>'s index in the member it falls in, as the doc's tables number them.</param>
 /// <param name="Loaded">Whether the values are the layout after <c>Gau_Load</c>'s origin add rather than the file as read.</param>
+/// <param name="Rows">Each chassis' values.</param>
 internal sealed record GauQueryResult(
 	GauBlock? Block, string? Located, IReadOnlyList<int> Offsets, IReadOnlyList<int> Indices, bool Loaded, IReadOnlyList<GauRow> Rows) {
 	public int Layouts => Rows.Count(r => r.Values != null);

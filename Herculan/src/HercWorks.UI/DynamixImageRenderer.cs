@@ -6,13 +6,8 @@ using HercWorks.Core.Data.Struct;
 namespace HercWorks.UI;
 
 /// <summary>
-/// Renders parsed Dynamix bitmap/palette data (from HercWorks.Core) into real
-/// System.Drawing.Bitmap images, for previewing and PNG export. Kept in the UI project rather
-/// than Core, since producing GDI+ bitmaps is a rendering concern, not a file-format concern —
-/// Core's ColorBytes carries a cross-platform-safe <see cref="RgbaColor"/> internally (Core has
-/// no System.Drawing.Common dependency — see docs/herculan/planning.md's "Known technical debt"
-/// section), converted to a real System.Drawing.Color here at the UI boundary, since this
-/// project (net8.0-windows, WinForms) is free to use GDI+ directly.
+/// Renders parsed Dynamix bitmap and palette data into System.Drawing.Bitmap images, for previewing and PNG export. It lives
+/// in the UI project because HercWorks.Core does not depend on System.Drawing: Core's <see cref="RgbaColor"/> is converted here.
 /// </summary>
 public static class DynamixImageRenderer {
 	private static Color ToGdiColor(RgbaColor c) => Color.FromArgb(c.A, c.R, c.G, c.B);

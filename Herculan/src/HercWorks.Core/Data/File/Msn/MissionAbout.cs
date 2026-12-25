@@ -17,6 +17,10 @@ namespace HercWorks.Core.Data.File.Msn;
 ///
 /// <para>Control characters other than line breaks and tabs are dropped, and tabs read as spaces.</para>
 /// </summary>
+/// <param name="Author">Who made the mission, or null.</param>
+/// <param name="Description">What the mission is, or null.</param>
+/// <param name="Date">When it was made, or null.</param>
+/// <param name="Version">Which version of the mission this is, or null.</param>
 public sealed record MissionAbout(string? Author, string? Description, string? Date, string? Version) {
 	/// <summary>The about file's extension, after its mission's name.</summary>
 	public const string Extension = ".ABT";

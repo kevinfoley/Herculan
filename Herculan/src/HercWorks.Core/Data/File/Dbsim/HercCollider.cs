@@ -9,13 +9,11 @@ namespace HercWorks.Core.Data.File.Dbsim;
 /// its result. Structures use the identical record shape, 65 of them back to back in
 /// <c>dat\BASECOL.DAT</c>, read through
 /// <see cref="Io.Transform.Dbsim.HercColliderTransformer.ReadNodes"/>, which is the same walk with
-/// an offset. The layout, the readers, the evidence that the elements are spheres and the retail
-/// verification are in <c>docs/retail/formats/collision-spheres.md</c>; the 22 retail files round-trip
-/// byte-exact through <c>HercColliderTransformer</c>.</para>
+/// an offset. See docs/retail/formats/collision-spheres.md.</para>
 ///
 /// <para>The node/cluster/sphere types are top-level (see <see cref="ColliderNode"/>) rather than
 /// nested, so that the engine can consume the parsed model without taking a dependency on
-/// <see cref="DataFile"/>.</para>
+/// <see cref="HercWorks.Vol.DataFile"/>.</para>
 /// </summary>
 public class HercCollider {
 	/// <summary>The model's nodes, in file order.</summary>

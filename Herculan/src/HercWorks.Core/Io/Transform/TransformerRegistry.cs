@@ -3,29 +3,21 @@ using HercWorks.Vol;
 namespace HercWorks.Core.Io.Transform;
 
 /// <summary>
-/// Maps a VolEntry (by directory + extension + file name) to the ThreeSpaceByteTransformer that
-/// knows how to parse it, so callers — chiefly the WinForms VOL browser — can show formatted
-/// content for a selected file without needing to know every file-naming convention themselves.
+/// Maps a VolEntry (by directory, extension and file name) to the ThreeSpaceByteTransformer that parses it, so callers, chiefly
+/// the WinForms VOL browser, can show a selected file's content without knowing the file-naming conventions.
 ///
-/// Deliberately conservative: only covers file types this project actually has a real, working
-/// transformer for (see HercWorks.Core.Io.Transform.{Bnd,Common,Dbsim,Shell}). Files that only
-/// ever live loose in the install — data\script.dat, data\player.mec, sav\GAMEFILE.STR, the .TAP
-/// tapes — have readers too, but never appear inside a VOL, so they are not registered here. Plenty of other file
-/// types exist in the game data with a parsed C# data-model class but no ported
-/// ThreeSpaceByteTransformer (e.g. MapInfo, MapLOCS, Theater) — those
-/// intentionally have no registration here and will report "no parser available" rather than
-/// risk a wrong/guessed match.
+/// <para>Only file types with a working transformer are registered; any other reports "no parser available" rather than a guessed
+/// match. Files that only ever live loose in the install (data\script.dat, data\player.mec, sav\GAMEFILE.STR, the .TAP tapes)
+/// have readers but never appear inside a VOL, so they are not registered either.</para>
 ///
-/// HercSimDataTransformer's target ("dat\[herc].dat") can't be distinguished from other .DAT
-/// files by name/path, so it's matched instead by the 4-byte VolEntry.MagicPrefix observed on
-/// real herc data files: 41 20 00 7A or 41 20 01 7A. Those bytes are the source files' MS-DOS
-/// date and time (docs/retail/formats/vol-archive.md), so the match holds only for unmodified retail
-/// archives.
+/// <para>HercSimDataTransformer's target ("dat\[herc].dat") can't be told from other .DAT files by name or path, so it is matched
+/// by the 4-byte VolEntry.MagicPrefix of the retail HERC files: 41 20 00 7A or 41 20 01 7A. Those bytes are the source files'
+/// MS-DOS date and time (docs/retail/formats/vol-archive.md), so the match holds only for unmodified retail archives.</para>
 ///
-/// <para>Each <see cref="RetailGame"/> has its own table. ES1's is ES2's with the readers of the
-/// layouts that differ under the same name and header rebound, and the chassis files, whose timestamps
-/// ES2's match cannot see, matched by name (<see cref="Es1Rebinds"/>), behind ES1's readers for files ES2 has no label for
-/// (<see cref="Es1Additions"/>; docs/herculan/plan-es1-support.md#what-hercworks-reads).</para>
+/// <para>Each <see cref="RetailGame"/> has its own table. ES1's is ES2's with the readers of the layouts that differ under the
+/// same name and header rebound, and the chassis files, whose timestamps ES2's match cannot see, matched by name
+/// (<see cref="Es1Rebinds"/>), behind ES1's readers for files ES2 has no label for (<see cref="Es1Additions"/>;
+/// docs/herculan/plan-es1-support.md#what-hercworks-reads).</para>
 /// </summary>
 public static class TransformerRegistry {
 	private sealed record Registration(string Label, Func<VolEntry, bool> Matches, Func<ThreeSpaceByteTransformer> Create);
@@ -76,9 +68,7 @@ public static class TransformerRegistry {
 		new("Weapon Mount Templates", e => NameIs(e, "WEAPONS.DAT") && DirIs(e, FileType.Dat), () => new Dbsim.WeaponsSimTransformer()),
 		new("Structure Types", e => NameIs(e, "BASES.DAT") && DirIs(e, FileType.Dat), () => new Dbsim.BasesDatTransformer()),
 		new(HercSimDataLabel, e => MagicIs(e, "4120007A") || MagicIs(e, "4120017A"), () => new Dbsim.HercSimDataTransformer()),
-		// Only known sample is SKIMMER.DAT, whose magic prefix doesn't match either Herc value above
-		// (7C1F640E) — matched by exact name for now rather than guessing a magic-based rule from a
-		// single data point. See FlyerSimData's doc comment for the format itself.
+		// Matched by exact name: SKIMMER.DAT is the only file of this format, and its magic prefix is neither HERC value above.
 		new("Flyer Sim Data", e => NameIs(e, "SKIMMER.DAT") && DirIs(e, FileType.Dat), () => new Dbsim.FlyerSimDataTransformer()),
 		new("Pilot Portrait Offsets", e => ExtIs(e, FileType.Ofs), () => new Dbsim.PilotOffsetFileTransformer()),
 		// docs/retail/formats/snc-lip-sync.md: the simulator's portrait scripts, the same layout in ES1's simulator.
@@ -114,21 +104,13 @@ public static class TransformerRegistry {
 		new("Mission Text", e => ExtIs(e, FileType.Eng), () => new Common.MissionStringFileTransformer()),
 		new("Sound", e => ExtIs(e, FileType.Wav), () => new Common.WavInfoTransformer()),
 
-		// .HBA and .HB0/.HB1/.HB2 are byte-identical to the .DBA container format
-		// (same 12-byte "01 00 28 00" + size + count header, same embedded DynamixBitmap-per-entry
-		// layout, same zero-byte pad after each odd-length entry) — confirmed against every real HBA/HB0/HB1/HB2
-		// file in simvol0 by walking the existing DynamixBitmapArrayTransformer's exact algorithm
-		// by hand. HB0/HB1/HB2 always parse to a single 640x480 frame (a full-screen cockpit
-		// background, one per team color); HBA holds several smaller gauge/UI sprites.
+		// .HBA and .HB0/.HB1/.HB2 are .DBA containers. HB0/HB1/HB2 each hold a single 640x480 cockpit picture, one per view
+		// (docs/retail/formats/canopy-art-hb-db.md); HBA holds several smaller gauge sprites.
 		new("Herc Cockpit Bitmap Array", e => ExtIs(e, FileType.Hba), () => new Common.DynamixBitmapArrayTransformer()),
 		new("Herc Cockpit Texture (640x480)", e => ExtIs(e, FileType.Hb0) || ExtIs(e, FileType.Hb1) || ExtIs(e, FileType.Hb2),
 			() => new Common.DynamixBitmapArrayTransformer()),
 
-		// Same DBA-compatible container as HBA/HB0-2 above, confirmed against real data:
-		// .DB0/.DB1/.DB2 always parse to a single 320x240 frame — a smaller/alternate
-		// framing of the same cockpit interior (e.g. DB2 shows a rotated/cropped angle), also
-		// correctly colored under COCKPIT.DPL. Same "COCKPIT TEXTURES.txt" hint file present
-		// alongside HB0/HB1/HB2's real folders is also present in db0/db1/db2.
+		// The same container again: .DB0/.DB1/.DB2 are the 320x240 pictures of the same views.
 		new("Herc Cockpit Texture (320x240)", e => ExtIs(e, FileType.Db0) || ExtIs(e, FileType.Db1) || ExtIs(e, FileType.Db2),
 			() => new Common.DynamixBitmapArrayTransformer()),
 	};

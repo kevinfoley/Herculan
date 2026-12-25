@@ -5,7 +5,7 @@ namespace HercWorks.Core.Data.File.Msn;
 /// <summary>
 /// A read-only view of a <see cref="MissionFile"/> and its <c>.ENG</c> with every record present, conditional ones included:
 /// one entry per thing a designer sees, keyed as the <c>.MSN</c> keys it. Points, headings, routes, trigger areas, actions,
-/// timers, hercs, flyers, structures and ground vehicles, orders and groups are <see cref="LayoutEntry"/>s by row and GUID;
+/// timers, HERCs, flyers, structures and ground vehicles, orders and groups are <see cref="LayoutEntry"/>s by row and GUID;
 /// row 2's header patches are one <see cref="LayoutHeader"/>; objectives are by their index in row 17; conditions by row-1
 /// GUID; text lines by <c>.ENG</c> id. Each field's supplier is the record an edit of it writes. Refs stay GUIDs, for a reader
 /// to resolve through <see cref="Entry(int, short)"/>.
@@ -250,8 +250,10 @@ public sealed class MissionLayout {
 
 	/// <summary>
 	/// Which group places each roster record: the first group, in the order of its first record, whose base names it in a
-	/// member slot of its member kind (0 hercs, 1 flyers, 2 structures), with that group's base condition.
+	/// member slot of its member kind (0 HERCs, 1 flyers, 2 structures), with that group's base condition.
 	/// </summary>
+	/// <param name="groups">The mission's groups, in the order of their first records.</param>
+	/// <param name="codec">The codec that reads a record's words.</param>
 	private static Dictionary<(int Row, short Guid), (short Group, short Condition)> Claims(List<Merged> groups,
 			MissionFileTransformer codec) {
 		var claims = new Dictionary<(int Row, short Guid), (short Group, short Condition)>();
@@ -484,6 +486,7 @@ public sealed class MissionLayout {
 		}
 
 		/// <summary>The words a variation sets over the base: every word of a row that replaces; each overlay word not at its unset value.</summary>
+		/// <param name="words">The variation's words.</param>
 		private IReadOnlyList<int> SetWords(short[] words) =>
 			MergeRules.Replaces(Row)
 				? Enumerable.Range(0, Row == RouteRow ? MergeRules.RouteListWord + 1 : words.Length).ToList()

@@ -3,18 +3,16 @@ using HercWorks.Core.Data.Struct;
 namespace HercWorks.UI;
 
 /// <summary>
-/// One entry of the weapon dropdown used wherever a mission file stores a weapon fit as raw ids
-/// (script.dat's Herc roster). Names come from <see cref="WeaponLUT"/>, whose ids are the same 0-32
-/// catalog ids the loadout arrays carry.
-/// ///
+/// One entry of the weapon dropdown used wherever a mission file stores a weapon fit as raw ids. Names come from
+/// <see cref="WeaponLUT"/>, whose ids are the same 0-32 catalog ids the loadout arrays carry.
+///
 /// <para><b>The two files spell an unused slot differently.</b> script.dat's fixed ten-slot fit uses
-/// <c>-1</c> for the hardpoints a Herc does not have, so its dropdown gets an "(empty)" entry of its
+/// <c>-1</c> for the hardpoints a HERC does not have, so its dropdown gets an "(empty)" entry of its
 /// own; player.mec's list is only as long as the machine's real slot count and uses <c>NONE</c>
-/// (id 0) instead, so <see cref="Build"/> keeps <c>-1</c> off a list where it would
-/// only invite writing a value retail never writes.</para>
-/// ///
-/// <para>Ids a file carries that <see cref="WeaponLUT"/> has no name for are kept as their own
-/// entries, so hand-edited data round-trips instead of being rejected by the combo column.</para>
+/// (id 0) instead, so <see cref="Build"/> keeps <c>-1</c> off that list.</para>
+///
+/// <para>An id a file carries that <see cref="WeaponLUT"/> has no name for is kept as its own entry, so it is written back
+/// unchanged.</para>
 /// </summary>
 internal sealed class WeaponFitOption {
 	/// <summary>What an unused script.dat hardpoint slot carries.</summary>

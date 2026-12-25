@@ -68,12 +68,11 @@ public class Es1HercRecord {
 	/// <summary>
 	/// <c>Herc_Ctor</c> (<c>ES1GO 00022f5e</c>)(0, <i>chassis</i>)'s record fields
 	/// (docs/es1/formats/car-hercs-and-stock.md#the-herc-record): the chassis; for −1 no mounts, otherwise the chassis'
-	/// <see cref="MountCounts"/> mounts, each <see cref="EmptyMount"/> with word 0; the word <c>+0x2c</c> 2; and the status
+	/// <see cref="MountCounts"/> mounts, each <see cref="EmptyMount"/> with word 0; <see cref="Word"/> 2; and the status
 	/// block <c>HercStatus_Ctor</c>'s, every word 100 but internal word 9, which keeps what the allocation held: 0, as the
 	/// shell's heap zero-fills its blocks (docs/es1/simulation/memory.md#the-heap). The constructor's other fields, the
-	/// current mount <c>+0x70</c> and the diagram's from <c>+0x72</c>, are not the record's. Retail reads the mount count
-	/// past the table for a chassis past 7; such a chassis, like any other outside the table, gets no mounts here, an engine
-	/// guard.
+	/// current mount and the diagram's, are not the record's. Retail reads the mount count past the table for a chassis past
+	/// 7; such a chassis, like any other outside the table, gets no mounts here, an engine guard.
 	/// </summary>
 	/// <param name="chassis">The chassis.</param>
 	public static Es1HercRecord Create(short chassis) {
@@ -90,7 +89,7 @@ public class Es1HercRecord {
 		return herc;
 	}
 
-	/// <summary>The word <c>+0x2c</c> <see cref="Create"/> sets.</summary>
+	/// <summary>The value <see cref="Create"/> gives <see cref="Word"/>.</summary>
 	private const short ConstructorWord = 2;
 
 	/// <summary>The status word every write sets in a single mission, and the value of every word <c>HercStatus_Ctor</c> sets.</summary>
@@ -374,6 +373,7 @@ public class Es1WeaponStock {
 	/// <c>WordStack_Clear</c> (<c>00040d19</c>): pops until a pop returns −1, which <c>WordStack_Pop</c> (<c>00040bfd</c>)
 	/// returns for an empty stack, so a stored −1 also ends it and leaves the words under it.
 	/// </summary>
+	/// <param name="stack">The stack to clear, its top at index 0.</param>
 	private static void ClearStack(List<short> stack) {
 		while (stack.Count > 0) {
 			short word = stack[0];
@@ -478,6 +478,7 @@ public class Es1CareerLogEntry {
 	public short Word { get; set; }
 
 	/// <summary>A NUL-terminated buffer's text up to its NUL, or the whole buffer with none.</summary>
+	/// <param name="buffer">The buffer.</param>
 	public static string Text(byte[] buffer) {
 		int end = Array.IndexOf(buffer, (byte)0);
 		return System.Text.Encoding.Latin1.GetString(buffer, 0, end < 0 ? buffer.Length : end);

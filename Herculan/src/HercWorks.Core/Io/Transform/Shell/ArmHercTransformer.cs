@@ -5,19 +5,14 @@ using HercWorks.Vol;
 namespace HercWorks.Core.Io.Transform.Shell;
 
 /// <summary>
-/// Ported from org.hercworks.core.io.transform.shell.ArmHercTransformer.
-/// <c>WriteUiImage</c> pattern-matches on the actual runtime type rather than taking a
-/// <c>UiImageDBA</c>: the top/bottom herc images are <c>UiHardpointGraphic</c> instances carrying
-/// real OutlineX/OutlineY, and a <c>UiImageDBA</c>-typed parameter can only see the base members,
-/// which would put OriginX/OriginY in the slot where OutlineX/OutlineY belongs. (Always
-/// UiHardpointGraphic in practice, since that's the only type this class ever constructs for
-/// these fields) to write the real outline values, without changing ArmHerc.HercTopImg/HercBotImg's
-/// declared UiImageDBA? type.
+/// Transforms byte[] data to and from a chassis' armory layout (<see cref="ArmHerc"/>).
+///
+/// <para><c>WriteUiImage</c> matches on the runtime type because <c>ArmHerc.HercTopImg</c> and <c>HercBotImg</c> are declared
+/// as <see cref="UiImageDBA"/> but hold <see cref="UiHardpointGraphic"/>s, whose outline the base type does not have.</para>
 /// </summary>
 public class ArmHercTransformer : ByteTransformer<ArmHerc> {
 	public override ArmHerc? Parse(byte[]? inputArray) {
 		if (inputArray == null || inputArray.Length == 0) {
-			// TODO - error for empty byte array
 			return null;
 		}
 		SetBytes(inputArray);
@@ -28,8 +23,8 @@ public class ArmHercTransformer : ByteTransformer<ArmHerc> {
 		armData.TopImgPartId = IndexShortLE();
 		topHercImg.OriginX = IndexIntLE();
 		topHercImg.OriginY = IndexIntLE();
-		topHercImg.OutlineX = IndexIntLE(); // note: for some reason these are probably because all UIharpdoint images use the same struct.
-		topHercImg.OutlineY = IndexIntLE(); // note: for some reason these are probably because all UIharpdoint images use the same struct.
+		topHercImg.OutlineX = IndexIntLE();
+		topHercImg.OutlineY = IndexIntLE();
 		topHercImg.FrameId = IndexShortLE();
 		topHercImg.BlitFlags = UiImageDBA.BlitFlag.Get(IndexShortLE());
 		armData.HercTopImg = topHercImg;
@@ -38,8 +33,8 @@ public class ArmHercTransformer : ByteTransformer<ArmHerc> {
 		armData.BottomImgPartId = IndexShortLE();
 		bottomHercImg.OriginX = IndexIntLE();
 		bottomHercImg.OriginY = IndexIntLE();
-		bottomHercImg.OutlineX = IndexIntLE(); // note: for some reason these are probably because all UIharpdoint images use the same struct.
-		bottomHercImg.OutlineY = IndexIntLE(); // note: for some reason these are probably because all UIharpdoint images use the same struct.
+		bottomHercImg.OutlineX = IndexIntLE();
+		bottomHercImg.OutlineY = IndexIntLE();
 		bottomHercImg.FrameId = IndexShortLE();
 		bottomHercImg.BlitFlags = UiImageDBA.BlitFlag.Get(IndexShortLE());
 		armData.HercBotImg = bottomHercImg;

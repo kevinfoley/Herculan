@@ -8,6 +8,8 @@ namespace HercWorks.Query;
 /// them (docs/retail/formats/snc-lip-sync.md#layout).
 /// </summary>
 /// <param name="Archive">The archive's file name, <c>SIMVOL0.VOL</c>.</param>
+/// <param name="Folder">The entry's folder in the archive.</param>
+/// <param name="Name">The entry's file name.</param>
 /// <param name="Length">The file's <c>int32</c> length.</param>
 /// <param name="Pairs">The script's pairs.</param>
 /// <param name="Unread">The bytes after the length's end: an odd length's last byte, and anything past it.</param>

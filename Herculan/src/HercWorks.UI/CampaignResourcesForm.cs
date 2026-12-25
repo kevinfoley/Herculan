@@ -9,7 +9,7 @@ using HercWorks.Vol;
 namespace HercWorks.UI;
 
 /// <summary>
-/// Editor for a player's .sav file. Covers Salvage Total, the 5 Workshop Slots, Herc Unlocks,
+/// Editor for a player's .sav file. Covers Salvage Total, the 5 Workshop Slots, HERC Unlocks,
 /// Squadmates + Player Pilot, Weapon Inventory, and Herc Bay (flat fields directly, per-part
 /// health/equipped-weapons via HercBayEditorForm — too deeply nested for a flat grid row).
 /// Follows the same pattern as HercStatsForm/WeaponStatsForm: works against a loose .sav file.
@@ -308,9 +308,8 @@ public partial class CampaignResourcesForm : Form {
 
 			foreach (var row in _hercBayRows) {
 				row.Entry.ChassisType = row.Herc;
-				// The record stores the type twice (+0x00, and +0x02 through VSHELL's identity map
-				// over 0-8), and the shell takes the name and the stats from +0x02 — so a changed
-				// chassis has to land in both.
+				// The record stores the type twice (ChassisType, and ChassisIndex through VSHELL's identity map over 0-8),
+				// and the shell takes the name and the stats from the second — so a changed chassis has to land in both.
 				if (row.Herc != null) {
 					row.Entry.ChassisIndex = row.Herc.Id;
 				}

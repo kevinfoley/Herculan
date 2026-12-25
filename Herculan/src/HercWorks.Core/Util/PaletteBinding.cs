@@ -1,12 +1,8 @@
 namespace HercWorks.Core.Util;
 
 /// <summary>
-/// WARN: As far as can be tell, the binaries (VSHELL, DBSIM) must have some kind of logic or
-/// lookup table for determining how a DPL palette is bound to any given DBA/DBM. So far there's
-/// no observable external data for how the two file types get matched up.
-///
-/// What follows here is a rough way of making our own bindings with some fuzzy name checking.
-/// Ported from org.hercworks.core.util.PaletteBinding.
+/// Matches a shell picture file to the .DPL palette it is drawn under, by looking for known fragments in its name. This
+/// table is HercWorks' own, not read from retail.
 /// </summary>
 public sealed class PaletteBinding {
 	private static PaletteBinding? _instance;

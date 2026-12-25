@@ -6,15 +6,14 @@ using HercWorks.Vol;
 namespace HercWorks.Core.Io.Transform.Shell;
 
 /// <summary>
-/// Ported from org.hercworks.core.io.transform.shell.HercsStartTransformer.
-/// See KNOWN_ISSUES_ES2.md — the write path looks hardpoints up by the loop index (0..count-1)
-/// rather than by the actual hardpoint ID stored as each dictionary key on read, which assumes
-/// hardpoint IDs are always contiguous and zero-based.
+/// Transforms byte[] data to and from <c>HERCS.DAT</c> (<see cref="Hercs"/>).
+///
+/// <para>The write looks hardpoints up by loop index, not by the hardpoint id each is keyed under, so it is only right for
+/// a HERC whose hardpoint ids are contiguous from zero.</para>
 /// </summary>
 public class HercsStartTransformer : ByteTransformer<Hercs> {
 	public override Hercs? Parse(byte[]? inputArray) {
 		if (inputArray == null || inputArray.Length <= 0) {
-			// TODO - warn empty array
 			return null;
 		}
 		SetBytes(inputArray);

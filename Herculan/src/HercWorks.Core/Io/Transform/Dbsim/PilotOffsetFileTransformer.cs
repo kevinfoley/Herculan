@@ -5,8 +5,7 @@ namespace HercWorks.Core.Io.Transform.Dbsim;
 
 /// <summary>
 /// Transforms byte[] data to and from .OFS pilot-portrait-offset files (see
-/// <see cref="PilotOffsetFile"/> for the format writeup). New: no Java equivalent, not a ported
-/// format — read from DBSIM's own loader.
+/// <see cref="PilotOffsetFile"/> for the format).
 /// </summary>
 public class PilotOffsetFileTransformer : ByteTransformer<PilotOffsetFile> {
 	private const int EntrySize = 12;

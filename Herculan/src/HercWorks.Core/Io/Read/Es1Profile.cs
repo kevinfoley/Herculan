@@ -42,11 +42,10 @@ public sealed class Es1Profile {
 	}
 
 	/// <summary>
-	/// <c>Profile_GetString</c>(file, size, buffer, default, key, section)'s find:
-	/// what follows the first <c>=</c> of the first line beginning <c>key=</c> in the section, which is the first line
-	/// beginning <c>[section]</c> and runs to the next line beginning <c>[</c>; none when the section or the key is missing,
-	/// where retail copies its default instead. Retail's buffer size holds only the section listing a null key asks for,
-	/// which is not ported.
+	/// What follows the first <c>=</c> of the first line beginning <c>key=</c> in a section, as <c>Profile_GetString</c> finds it. The
+	/// section is the first line beginning <c>[section]</c> and runs to the next line beginning <c>[</c>. Null when the section or
+	/// the key is missing, where retail copies its default instead. Retail also lists a section's keys when asked for a null
+	/// key, which this does not do.
 	/// </summary>
 	/// <param name="section">The section's name.</param>
 	/// <param name="key">The key.</param>

@@ -18,13 +18,16 @@ internal sealed record RawRow(int Row, string Name, IReadOnlyList<object?> Recor
 internal sealed record RecordQueryMission(string Mission, IReadOnlyList<RawRow> Rows);
 
 /// <summary>One of the ten header words, by its <c>script.dat</c> header offset.</summary>
+/// <param name="Offset">The word's byte offset in the header.</param>
 /// <param name="Field">The <see cref="ScriptDat"/> property over the offset, null for the two it names none for.</param>
+/// <param name="Value">The word.</param>
 internal sealed record HeaderWord(int Offset, string? Field, short Value);
 
 /// <summary>A row-2 record: <see cref="MissionSettingsPatch.Data"/> split into its condition, header words and clear list.</summary>
 internal sealed record SettingsPatchRecord(short Condition, IReadOnlyList<HeaderWord> Header, short[] ClearList);
 
 /// <summary>A row-5 record, 32 words as <see cref="MissionGenerator.LoadDebriefText"/> reads it.</summary>
+/// <param name="Condition">The record's row-1 condition GUID; <c>-1</c> for none.</param>
 /// <param name="TextRefs">Thirty <c>.ENG</c> ids.</param>
 /// <param name="MovieChoiceRef">A row-3 GUID, the debrief movie.</param>
 internal sealed record DebriefRecord(short Condition, short[] TextRefs, short MovieChoiceRef);

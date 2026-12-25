@@ -215,9 +215,8 @@ public class HercSimDat {
 
 	/// <summary>
 	/// Offsets 112 and 117 read as <b>bytes</b>, one per shadow the machine casts — the entry's kind,
-	/// which is also the index of the flat-set shape laid under it (<c>typeRec+0x72</c>), and the shape
-	/// part id it follows (<c>typeRec+0x77</c>). The first list runs to its first negative byte, and
-	/// that length is the entry count (<c>Mech_Constructor</c>, <c>Mech_PlaceLegsOnGround</c>
+	/// which is also the index of the flat-set shape laid under it, and the shape part id it follows. The first list runs to
+	/// its first negative byte, and that length is the entry count (<c>Mech_Constructor</c>, <c>Mech_PlaceLegsOnGround</c>
 	/// <c>004195c8</c>), so it is not <see cref="LegCount"/>. Retail states kinds 0, 0, 2 on parts
 	/// 14, 15, 12 on every HERC but the PITBULL (four feet, kind 0, on parts 14, 15, 22, 23) and the
 	/// SPIDER (none). See docs/retail/simulation/ground-shapes.md#a-hercs-shadows.
@@ -247,10 +246,9 @@ public class HercSimDat {
 	public short[]? AiRatingSystemPenalty { get; set; }
 
 	/// <summary>
-	/// Offset 148 — which shared texture group DBSIM binds to every sub-shape of this mech:
-	/// <c>MechType_InitOne</c> writes <c>&amp;g_MechTextureGroupSlots + value*8</c> into
-	/// <c>TSShape+0x26</c> of each root shape. <see cref="TextureGroupDbaBaseName"/> names the groups; the
-	/// per-mech roster is in docs/retail/rendering/dts-texture-binding.md#dbsims-mech-to-texture-mapping.
+	/// Offset 148 — which shared texture group DBSIM binds to every sub-shape of this mech. <see
+	/// cref="TextureGroupDbaBaseName"/> names the groups; the per-mech roster is in
+	/// docs/retail/rendering/dts-texture-binding.md#dbsims-mech-to-texture-mapping.
 	/// </summary>
 	public short TextureGroup { get; set; }
 
@@ -258,6 +256,7 @@ public class HercSimDat {
 	/// Maps <see cref="TextureGroup"/> to the simvol0/dba/&lt;name&gt;.DBA basename DBSIM loads for that
 	/// group — the exe's literal 7-entry name table. Null for an out-of-range value.
 	/// </summary>
+	/// <param name="textureGroup">The texture group, 0 to 6.</param>
 	public static string? TextureGroupDbaBaseName(short textureGroup) => textureGroup switch {
 		0 => "LIGHT",
 		1 => "MEDIUM",
@@ -272,8 +271,7 @@ public class HercSimDat {
 	/// <summary>
 	/// Offsets 150, 152, 154 and 156 — the height a leg node's fore/aft position must cross for a
 	/// <b>footfall</b>, one per gait: walking forward, walking backward, running, and the
-	/// falling/landing case. <c>Mech_PlaceLegsOnGround</c> (<c>004195c8</c>) reads them as
-	/// <c>typeRec+0x98 + gait*2</c>.
+	/// falling/landing case. Read by <c>Mech_PlaceLegsOnGround</c> (<c>004195c8</c>).
 	///
 	/// <para>A leg arms when it passes <see cref="FootfallRearmWalk"/> and fires when it comes back
 	/// through this one, which is the instant the foot plants: the original plays sound <c>0x1d</c>
@@ -294,9 +292,8 @@ public class HercSimDat {
 	// 158 - 169 - blank
 
 	/// <summary>
-	/// Offsets 170, 172 and 174 — the arming counterpart of <see cref="FootfallTriggerWalk"/>, in the
-	/// same gait order (<c>typeRec+0xac + gait*2</c>). A leg that has not passed this since its last
-	/// footfall cannot fire another.
+	/// Offsets 170, 172 and 174 — the arming counterpart of <see cref="FootfallTriggerWalk"/>, in the same gait order. A leg
+	/// that has not passed this since its last footfall cannot fire another.
 	///
 	/// <para>The landing gait's entry, at offset 176, is inside the blank run below: it is zero in
 	/// every retail file and is left unparsed.</para>
@@ -318,9 +315,8 @@ public class HercSimDat {
 	public short ShieldMaxTotal { get; set; }
 
 	/// <summary>
-	/// Offset 192 (<c>typeRec+0xc2</c>) — a flyer's HUD speed at its top airspeed, in km/h: 265 on the
-	/// RAZOR. A walker's value is overwritten at load. See
-	/// docs/retail/simulation/razor-flight.md#hud-speed.
+	/// Offset 192 — a flyer's HUD speed at its top airspeed, in km/h: 265 on the RAZOR. A walker's value is overwritten at
+	/// load. See docs/retail/simulation/razor-flight.md#hud-speed.
 	/// </summary>
 	public short HudTopSpeed { get; set; }
 

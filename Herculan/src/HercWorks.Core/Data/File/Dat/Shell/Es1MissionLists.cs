@@ -67,9 +67,11 @@ public class Es1BattleSet {
 	}
 
 	/// <summary>
-	/// <c>Campaign_NextPosition</c> (<c>0001431f</c>)(campaign, position*): 1 added to the position; true when it is at least
+	/// <c>Campaign_NextPosition</c> (<c>0001431f</c>): 1 added to the position; true when it is at least
 	/// 0 and below the campaign's position count.
 	/// </summary>
+	/// <param name="campaign">The campaign's index.</param>
+	/// <param name="position">The position to step.</param>
 	private bool NextPosition(short campaign, ref short position) {
 		position++;
 		int count = campaign >= 0 && campaign < Campaigns.Length ? Campaigns[campaign].Positions.Length : 0;

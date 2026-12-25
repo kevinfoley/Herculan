@@ -14,6 +14,8 @@ internal sealed record RepeatedRecord(int Index, short Condition, string Payload
 /// A GUID that two or more records of one row carry: in rows #3 and #6 to #9 the unconditioned ones, which replace each other;
 /// in rows #10 to #16 every one, conditioned or not, which overlay each other.
 /// </summary>
+/// <param name="Row">The row the records are in.</param>
+/// <param name="Guid">The GUID they carry.</param>
 /// <param name="Records">In file order.</param>
 /// <param name="NoGuidBefore">
 /// ES1 only: how many records with GUID <c>-1</c> precede the first. ES1's load finds the slot it replaces by counting the

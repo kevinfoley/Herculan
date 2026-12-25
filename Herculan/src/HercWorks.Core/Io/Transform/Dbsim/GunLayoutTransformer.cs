@@ -3,7 +3,7 @@ using HercWorks.Vol;
 
 namespace HercWorks.Core.Io.Transform.Dbsim;
 
-/// <summary>Ported from org.hercworks.core.io.transform.dbsim.GunLayoutTransformer.</summary>
+/// <summary>Transforms byte[] data to and from .GL gun layouts (<see cref="GunLayout"/>).</summary>
 public class GunLayoutTransformer : ByteTransformer<GunLayout> {
 	public override GunLayout? Parse(byte[]? inputArray) {
 		if (inputArray == null || inputArray.Length <= 0) {

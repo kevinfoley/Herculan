@@ -7,10 +7,8 @@ namespace HercWorks.UI;
 /// Persistent user settings for the app itself (not for any game file), stored as JSON at
 /// <c>%APPDATA%\HercWorks\settings.json</c>.
 ///
-/// <para>Per-user AppData rather than a file next to the executable: the app is routinely run from
-/// a build output folder that gets wiped, and an install under Program Files isn't writable by a
-/// standard user. JSON rather than INI/registry: it round-trips through System.Text.Json with no
-/// extra dependency and stays readable/hand-editable as more settings are added.</para>
+/// <para>They are per user rather than next to the executable because a build output folder gets wiped and an install under
+/// Program Files isn't writable by a standard user.</para>
 ///
 /// <para>Loaded once on first access to <see cref="Current"/> and written back explicitly by
 /// <see cref="Save"/>; there's no file watching, so a hand edit made while the app is running is

@@ -6,17 +6,19 @@ namespace HercWorks.Core.Data.File.Msn;
 /// How many of DBSIM's per-roster slots a mission's layout takes in every version of the mission at once, and the refusal an
 /// add past them gets: what the adds refuse by (<see cref="HercGroups.WhyNoAdd"/>, <see cref="FlyerGroups.WhyNoAdd"/>,
 /// <see cref="VehicleGroups.WhyNoAdd"/> and the editor's structure and squadmate adds) and what the mission check reports
-/// (<see cref="MissionCheckKind.RosterFull"/>). Every GUID of the roster's row counts, whatever its condition; block 7 also
+/// (<see cref="MissionCheckKind.RosterFull"/>). Every GUID of the roster's row counts, whatever its condition, since the layout does not
+/// resolve which records a load keeps; block 7 also
 /// holds one machine per squad position group 0 gives (<see cref="SquadRoster.Positions"/>), which <c>player.mec</c> brings
 /// (docs/retail/formats/script-dat.md#the-two-pass-read--and-what-it-means-for-dbsim-keeps). The caps are
-/// <see cref="ScriptDatLint.MechSlotCap"/> and its siblings.
+/// <see cref="ScriptDatLint.MechSlotCap"/> and its siblings. Points, routes and areas have no such slots: DBSIM allocates
+/// their blocks from their counts, so a mission may hold more of them than any retail one.
 /// </summary>
 public static class RosterLimits {
 	private const int MechRow = 12;
 	private const int FlyerRow = 13;
 	private const int BaseRow = 14;
 
-	/// <summary>The slots a roster row (12 hercs, 13 flyers, 14 structures and ground vehicles) takes.</summary>
+	/// <summary>The slots a roster row (12 HERCs, 13 flyers, 14 structures and ground vehicles) takes.</summary>
 	/// <param name="layout">The mission layout.</param>
 	/// <param name="row">The roster row.</param>
 	public static int Slots(MissionLayout layout, int row) => row switch {

@@ -1,6 +1,8 @@
 namespace HercWorks.Help;
 
-/// <summary>One macro call: its name and its arguments, quoted strings unquoted.</summary>
+/// <summary>One macro call.</summary>
+/// <param name="Name">The macro's name.</param>
+/// <param name="Arguments">Its arguments, quoted strings unquoted.</param>
 public sealed record HelpMacroCall(string Name, IReadOnlyList<string> Arguments);
 
 /// <summary>

@@ -4,7 +4,7 @@ using HercWorks.Vol;
 
 namespace HercWorks.Core.Io.Transform.Shell;
 
-/// <summary>Ported from org.hercworks.core.io.transform.shell.CareerDataTransformer.</summary>
+/// <summary>Transforms byte[] data to and from <c>CAREER.DAT</c> (<see cref="CareerMissions"/>).</summary>
 public class CareerDataTransformer : ByteTransformer<CareerMissions> {
 	public override CareerMissions? Parse(byte[]? inputArray) {
 		if (inputArray == null || inputArray.Length <= 0) {

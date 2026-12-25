@@ -78,6 +78,7 @@ public sealed class WeaponLUT {
 	/// (rounds vs. a capacitor vs. nothing), what they draw from the Master Energy Pool, and which of
 	/// the weapon-gauge classes the cockpit gives them.
 	/// </summary>
+	/// <param name="weaponId">The weapon id.</param>
 	public static WeaponMountKind MountKindOf(int weaponId) => weaponId switch {
 		// WeaponMount_CtorAmmunition (0040e140) — rounds. The autocannons, the four missile launchers, MISSL and LAEW.
 		// LAEW (26) then has its vtable overwritten with GRENADE_WPN's (GrenadeMountVtable, 00499248), a

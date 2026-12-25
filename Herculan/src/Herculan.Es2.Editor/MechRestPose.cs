@@ -8,6 +8,8 @@ namespace Herculan.Es2.Editor;
 /// A HERC's parts as the editor draws its chassis: at the rest pose, which is the default transforms of the shape's
 /// animation list, and which a shape instance with no threads holds. The simulation's own pose
 /// (<see cref="MechObject.PartTransform"/>) is the one its locomotion thread stands on, which the editor never draws.
+/// The editor's choice, as is drawing every detail part at its finest level (<see cref="MissionDrawables"/>), where DBSIM
+/// picks one by distance.
 /// </summary>
 internal sealed class MechRestPose {
 	private readonly MechObject _mech;

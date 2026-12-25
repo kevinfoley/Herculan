@@ -1,9 +1,8 @@
 namespace HercWorks.Core.Data.File.Msn;
 
-/// <summary>
-/// A record of a GUID under a condition other than its base's that names a heading, and the heading's degrees, or null for a
-/// heading the mission does not have, which resolves to none.
-/// </summary>
+/// <summary>A record of a GUID under a condition other than its base's that names a heading.</summary>
+/// <param name="Condition">The record's condition, a row-1 GUID.</param>
+/// <param name="Degrees">The heading in degrees, or null for a heading the mission does not have, which resolves to none.</param>
 public sealed record HeadingOverride(short Condition, short? Degrees);
 
 /// <summary>
@@ -40,6 +39,9 @@ public static class OwnHeadings {
 	/// Each condition other than the base's under which a record of the GUID names a heading, in file order, with the heading
 	/// the last such record names.
 	/// </summary>
+	/// <param name="document">The mission document.</param>
+	/// <param name="row">The records' row.</param>
+	/// <param name="guid">The GUID.</param>
 	public static IReadOnlyList<HeadingOverride> Overrides(MissionDocument document, int row, short guid) {
 		var field = Field(row);
 		var overrides = new List<HeadingOverride>();

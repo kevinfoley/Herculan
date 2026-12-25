@@ -4,17 +4,12 @@ using HercWorks.Vol;
 namespace HercWorks.Core.Io.Transform.Shell;
 
 /// <summary>
-/// Reads and writes <c>gam\arm_hots.dat</c> and <c>gam\rpr_hots.dat</c>, which share one format —
-/// see <see cref="HardpointOverlayConfig"/> for it and for the evidence. Mirrors
-/// <c>Hotspots_BuildOverlay</c>'s own reader (<c>0043c1a0</c>): a count, then that many groups of a
-/// chassis id, an area count and that many four-int32 rects.
-///
-/// <para>Ported from <c>org.hercworks.core.io.transform.shell.HardpointOverlayTransformer</c>.</para>
+/// Reads and writes <c>gam\arm_hots.dat</c> and <c>gam\rpr_hots.dat</c>, which share one format
+/// (<see cref="HardpointOverlayConfig"/>), as <c>Hotspots_BuildOverlay</c> (<c>0043c1a0</c>) reads it.
 /// </summary>
 public class HardpointOverlayTransformer : ByteTransformer<HardpointOverlayConfig> {
 	public override HardpointOverlayConfig? Parse(byte[]? inputArray) {
 		if (inputArray == null || inputArray.Length <= 0) {
-			// TODO - error for empty byte array
 			return null;
 		}
 		SetBytes(inputArray);

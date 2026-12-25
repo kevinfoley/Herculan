@@ -4,9 +4,9 @@ using ImGuiNET;
 namespace Herculan.Es2.Editor;
 
 /// <summary>
-/// The Mission Settings window's debrief, by outcome (docs/herculan/editor-design.md#the-missions-text): each outcome
+/// The Mission Settings window's debrief, laid out by outcome (the user's choice): each outcome
 /// headed by its clauses, with the text and movie it shows, the lines it replaces and the movie editable and the rest dimmed; then
-/// Otherwise, the unconditioned text and movie; then the loss line, read-only, with its cases (<see cref="DebriefText"/>).
+/// Otherwise, the unconditioned text and movie, which an outcome with no movie of its own plays too; then the loss line, read-only, with its cases (<see cref="DebriefText"/>).
 /// Edits go through <see cref="DebriefEditor"/>. Where the mission screen shows the debrief is
 /// docs/retail/shell/mission-screen.md#the-summary-text-box.
 /// </summary>

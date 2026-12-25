@@ -6,6 +6,11 @@ namespace HercWorks.Vol;
 /// Result of <see cref="VolEntryPrefixCodec.StripIfPresent"/>: the file's content bytes plus
 /// whatever per-entry prefix fields were captured (if any) so they can be preserved on export.
 /// </summary>
+/// <param name="Content">The file's content, with no prefix or trailing byte.</param>
+/// <param name="HadPrefix">Whether the file had the prefix.</param>
+/// <param name="CompressionType">The prefix's compression type.</param>
+/// <param name="MagicPrefix">The prefix's date and time bytes; null when there was no prefix.</param>
+/// <param name="HadTrailingByte">Whether a trailing byte followed the content.</param>
 public readonly record struct VolEntryPrefixResult(
     byte[] Content, bool HadPrefix, byte CompressionType, byte[]? MagicPrefix, bool HadTrailingByte);
 
@@ -29,12 +34,13 @@ public static class VolEntryPrefixCodec {
 	/// clean content either way. If the file doesn't match that shape, it's assumed to already be
 	/// content-only and is returned unchanged.
 	/// </summary>
+	/// <param name="bytes">The file's bytes.</param>
 	public static VolEntryPrefixResult StripIfPresent(byte[] bytes) {
 		if (bytes.Length > PrefixLength) {
 			int declaredContentSize = ByteOps.ReadInt32LE(bytes, 1);
 			long expectedTotal = PrefixLength + declaredContentSize;
 
-			// Allow for the single trailing "unknown EOF byte" VolFileReader also observed.
+			// The archive's trailing byte may be there or not.
 			if (expectedTotal == bytes.Length || expectedTotal + 1 == bytes.Length) {
 				bool hasTrailingByte = expectedTotal + 1 == bytes.Length;
 				byte compressionType = bytes[0];
@@ -54,6 +60,10 @@ public static class VolEntryPrefixCodec {
 	/// trailing byte reproduced the way the retail packer writes it — as a repeat of the last
 	/// content byte.
 	/// </summary>
+	/// <param name="content">The new content.</param>
+	/// <param name="compressionType">The original compression type.</param>
+	/// <param name="magicPrefix">The original date and time bytes.</param>
+	/// <param name="includeTrailingByte">Whether to add the trailing byte.</param>
 	public static byte[] Wrap(byte[] content, byte compressionType, byte[] magicPrefix, bool includeTrailingByte) {
 		using var outStream = new MemoryStream();
 		outStream.WriteByte(compressionType);

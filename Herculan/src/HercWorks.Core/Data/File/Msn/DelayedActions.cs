@@ -1,11 +1,11 @@
 namespace HercWorks.Core.Data.File.Msn;
 
-/// <summary>
-/// What removing a timer with <see cref="DelayedActions.Remove"/> takes with it, by GUID: the row-11 timers deleted, the
-/// one asked for first; the row-10 actions deleted, each one of those timers' own (<see cref="DelayedActions.Of"/>); the row-16
-/// groups that waited on one of those actions and are then in the mission from the start; and the row-15 orders that ended on
-/// one and then end on none. <see cref="Refusal"/> is why it cannot be made, or null.
-/// </summary>
+/// <summary>What removing a timer with <see cref="DelayedActions.Remove"/> takes with it, by GUID.</summary>
+/// <param name="Timers">The row-11 timers deleted, the one asked for first.</param>
+/// <param name="Actions">The row-10 actions deleted, each one of those timers' own (<see cref="DelayedActions.Of"/>).</param>
+/// <param name="Groups">The row-16 groups that waited on one of those actions and are then in the mission from the start.</param>
+/// <param name="Orders">The row-15 orders that ended on one of those actions and then end on none.</param>
+/// <param name="Refusal">Why the removal cannot be made, or null.</param>
 public sealed record TimerRemoval(IReadOnlyList<short> Timers, IReadOnlyList<short> Actions, IReadOnlyList<short> Groups,
 		IReadOnlyList<short> Orders, string? Refusal);
 
@@ -13,8 +13,8 @@ public sealed record TimerRemoval(IReadOnlyList<short> Timers, IReadOnlyList<sho
 /// Edits a <see cref="MissionDocument"/>'s action timers, row 11, together with the row-10 actions they fire, each as one
 /// record edit: a timer made with a new action to fire, a new action added to a timer's fired ones, and a timer removed with
 /// the action that is its own. What a timer does is
-/// docs/retail/simulation/mission-deployment.md#action-timers--actiontimer_tick-004230a4; how the editor presents the pair is
-/// docs/herculan/editor-design.md#triggers-and-countdowns.
+/// docs/retail/simulation/mission-deployment.md#action-timers--actiontimer_tick-004230a4. The editor presents
+/// a timer and its own action as one step, "after this long, do that".
 ///
 /// <list type="bullet">
 /// <item>A timer's own action (<see cref="Of"/>) is the one action it fires when nothing else can fire that action: no area,

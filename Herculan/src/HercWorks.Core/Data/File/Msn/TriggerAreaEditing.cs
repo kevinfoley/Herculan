@@ -12,8 +12,8 @@ namespace HercWorks.Core.Data.File.Msn;
 /// <para>A new area is unconditioned, under a new GUID (<see cref="MissionDocument.Append"/>), with the dead words
 /// <c>0x02</c> and <c>0x04</c> at <c>-1</c> as all 335 retail records have them (<c>HercWorks.Query values --row 9</c>), and
 /// its points are appended at Z 0 (<see cref="RouteEditing.AppendPoint"/>). A box's corners are written in the order they
-/// were placed, the first where the drag began: <c>TriggerArea_ContainsPoint</c> (<c>004233a4</c>) takes the smaller and the
-/// larger of the two on each axis, so either order catches the same ground
+/// were placed, the first where the drag began: <c>TriggerArea_ContainsPoint</c> (<c>004233a4</c>) catches the same ground
+/// in either order
 /// (docs/retail/simulation/mission-deployment.md#the-areas--block-4-resolved-by-triggerarea_resolve-00423358). Every
 /// retail record is reached by the generation whether or not an action names it: the generator exports every surviving
 /// row-9 record with a GUID (<c>MissionGenerator.ReadAreas</c>, <c>WriteBlock</c>), so a new area reaches block 4 before

@@ -189,7 +189,8 @@ public sealed class Es1MissionLoad {
 	/// <param name="timeOfDay"><c>MissionParams_TimeOfDay</c> (<c>000aacc4</c>), flag 3.</param>
 	/// <param name="record">The roster's current record.</param>
 	/// <param name="hangar">The career's hangar.</param>
-	/// <param name="playerNameWord">The careers-log entry's word <c>+0x40</c>.</param>
+	/// <param name="playerNameWord">The careers-log entry's word that <c>CareerLog_FindOrAdd</c> matches with the
+	/// name.</param>
 	/// <param name="roll">The shell's random draw, as <see cref="Load"/> takes it.</param>
 	/// <exception cref="NotSupportedException">The mission is in the other layout, or sets a point's sum flag, as <see cref="Load"/>.</exception>
 	public static Es1MissionLoadResult LoadCareer(Es1MissionFile mission, IReadOnlyList<short> flags, short timeOfDay,
@@ -295,14 +296,14 @@ public sealed class Es1MissionLoad {
 	/// <summary>
 	/// <c>PlayerMec_WriteEntries</c> (<c>00022a05</c>) in <c>Shell_Mode</c> 1, on the roster's current record, for a
 	/// career's load and BEGIN MISSION >'s write: as <see cref="WritePlayerMec"/>, but the player's two words are
-	/// the careers-log entry's word and its rank <c>+0xd</c>
-	/// after <c>CareerRecord_SelectPilot</c> on it; any other entry's are its name index and its rank; and each HERC
-	/// written has only its internal word 9 set, to the condition of the player's entry (<c>PilotEntry_Condition</c>,
+	/// the careers-log entry's word and its rank after <c>CareerRecord_SelectPilot</c> on it; any other entry's are its name
+	/// index and its rank; and each HERC written has only its internal word 9 set, to the condition of the player's entry
+	/// (<c>PilotEntry_Condition</c>,
 	/// <c>0001618d</c>), whichever entry is being written. Nothing is drawn.
 	/// </summary>
 	/// <param name="record">The roster's current record.</param>
 	/// <param name="hangar">The career's hangar.</param>
-	/// <param name="playerNameWord">The word <c>+0x40</c> of the roster's careers-log entry.</param>
+	/// <param name="playerNameWord">The matching word of the roster's careers-log entry.</param>
 	public static Es1PlayerMec WriteCareerPlayerMec(Es1CareerRecord record, Es1Hangar hangar, short playerNameWord) =>
 		WriteEntries(record, hangar, CareerMode, null, playerNameWord);
 
@@ -314,7 +315,7 @@ public sealed class Es1MissionLoad {
 	/// <param name="hangar">The hangar.</param>
 	/// <param name="mode">The <c>Shell_Mode</c>.</param>
 	/// <param name="roll">The shell's random draw, or null when nothing is drawn.</param>
-	/// <param name="playerNameWord">The word <c>+0x40</c> of the roster's careers-log entry, for mode 1.</param>
+	/// <param name="playerNameWord">The matching word of the roster's careers-log entry, for mode 1.</param>
 	private static Es1PlayerMec WriteEntries(Es1CareerRecord record, Es1Hangar hangar, short mode, Func<short, int>? roll,
 			short playerNameWord) {
 		static Es1PilotEntry? Entry(Es1CareerRecord record, short index) =>

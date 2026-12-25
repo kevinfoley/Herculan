@@ -1,10 +1,7 @@
 namespace HercWorks.Vol.Util;
 
 /// <summary>
-/// Small byte-array helpers used in place of the at.favre.lib.bytes 'Bytes' library
-/// that the original Java project depended on. All VOL numeric fields on disk are
-/// little-endian, so these helpers are explicit about that rather than relying on
-/// host endianness (unlike System.BitConverter).
+/// Little-endian byte-array helpers: every numeric field of a VOL is little-endian, whatever the host's byte order is.
 /// </summary>
 public static class ByteOps {
 	/// <summary>Copies a run of bytes out of an array.</summary>

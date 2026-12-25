@@ -7,9 +7,7 @@ using HercWorks.Vol;
 namespace HercWorks.Core.Io.Read;
 
 /// <summary>
-/// Reads various .DAT file types in. .DAT files are wildcards — they could be almost any kind of
-/// data, and are dependent on the file name or folder for contextual determination.
-/// Ported from org.hercworks.core.io.read.DatFileReader.
+/// Reads .DAT files. The extension covers unrelated formats, so the file name or folder decides which one a file holds.
 /// </summary>
 public static class DatFileReader {
 	public static InitHerc ParseIniHercDatStats(byte[]? volByte, DataFile file) {
@@ -39,8 +37,7 @@ public static class DatFileReader {
 		iniStats.Data.BuildMissionsLeft = EndianOps.ToShort(data, cursor, ByteOrder.LittleEndian);
 		cursor += 2;
 
-		// WARN (carried over from Java): this does not sync up to the herc's total hardpoint
-		// count... so we'll have to figure out why.
+		// The stored count can differ from the number of records that follow, so the loop below runs to the end of the file.
 		short activeHardpoints = EndianOps.ToShort(data, cursor, ByteOrder.LittleEndian);
 		cursor += 2;
 
@@ -66,10 +63,7 @@ public static class DatFileReader {
 		return iniStats;
 	}
 
-	/// <summary>
-	/// Replaces a file's content with new data, keeping its existing header prefix.
-	/// The Java original ignored <c>newData</c> and spliced the header onto the file's own bytes; fixed here.
-	/// </summary>
+	/// <summary>Replaces a file's content with new data, keeping its existing header prefix.</summary>
 	/// <param name="newData">The new content.</param>
 	/// <param name="targetFile">The file to replace the content of.</param>
 	public static VolEntry ReplaceDatBytes(byte[] newData, DataFile targetFile) {

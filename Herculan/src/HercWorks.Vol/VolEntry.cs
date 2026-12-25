@@ -18,9 +18,8 @@ namespace HercWorks.Vol;
 ///   Then <c>size</c> content bytes, then one trailing byte that repeats the last content byte.
 ///
 /// The prefix and the trailing byte belong to the archive, not to the file: what the game reads
-/// is the content alone. See docs/retail/formats/vol-archive.md for the evidence.
+/// is the content alone. See docs/retail/formats/vol-archive.md.
 ///
-/// Ported from org.hercworks.voln.VolEntry.
 /// </summary>
 public class VolEntry : DataFile {
 	/// <summary>Raw little-endian offset bytes as read from the VOL file (round-tripped as-is on strict writes).</summary>
@@ -63,6 +62,7 @@ public class VolEntry : DataFile {
 	/// Sometimes in a VOL, the file-list entry has trailing bytes after the filename string.
 	/// This strips the trailing bytes to produce a clean file name.
 	/// </summary>
+	/// <param name="listBytes">The entry's file-name bytes from the file list.</param>
 	public static string NameFromListBytes(byte[] listBytes) {
 		var chars = new System.Text.StringBuilder();
 		foreach (byte b in listBytes) {

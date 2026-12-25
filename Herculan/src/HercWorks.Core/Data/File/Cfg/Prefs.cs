@@ -79,6 +79,7 @@ public class Prefs {
 	public const int ControlsAxisCount = 4;
 
 	/// <summary>Which block the machine being flown reads — the whole of what <c>PilotingRazor</c> (<c>004d25f5</c>) selects.</summary>
+	/// <param name="razor">Whether the machine being flown is a RAZOR.</param>
 	public static int ControlsBase(bool razor) => razor ? RazorControlsBase : HercControlsBase;
 
 	/// <summary>

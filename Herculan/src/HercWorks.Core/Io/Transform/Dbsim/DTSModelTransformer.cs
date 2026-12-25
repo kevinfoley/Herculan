@@ -10,9 +10,7 @@ using HercWorks.Vol;
 namespace HercWorks.Core.Io.Transform.Dbsim;
 
 /// <summary>
-/// Reads/writes the DTS ThreeSpace model tree format. Each node type re-dispatches through
-/// LoadChunkByType/WriteTSObject based on a 4-byte TSObjectHeader magic marker.
-/// Ported from org.hercworks.core.io.transform.dbsim.DTSModelTransformer.
+/// Reads and writes the DTS ThreeSpace model tree. Each node is dispatched on its 4-byte <c>TSObjectHeader</c> marker.
 /// </summary>
 public class DTSModelTransformer : ByteTransformer<DynamixThreeSpaceModel> {
 	/// <summary>Every TSObject is prefixed by a 4-byte type marker plus a 4-byte little-endian payload length.</summary>
@@ -22,7 +20,6 @@ public class DTSModelTransformer : ByteTransformer<DynamixThreeSpaceModel> {
 
 	public override DynamixThreeSpaceModel? Parse(byte[]? inputArray) {
 		if (inputArray == null || inputArray.Length <= 0) {
-			// TODO (carried over from Java): log null
 			return null;
 		}
 		_indexTSGroup = 0;
@@ -45,12 +42,8 @@ public class DTSModelTransformer : ByteTransformer<DynamixThreeSpaceModel> {
 	}
 
 	/// <summary>
-	/// Reads exactly one TSObject chunk within an arbitrary
-	/// buffer, advancing the index past it. Used by
-	/// <see cref="BasesDgsTransformer"/> to parse the DTS subtree a <c>dgs\BASES.DGS</c>/
-	/// <c>BHULKS.DGS</c> structure record wraps — confirmed to be an ordinary TSObjectHeader-family
-	/// chunk, byte-identical in format to a plain <c>.DTS</c> file's own chunks (see
-	/// docs/retail/formats/dgs-hd0-notes.md), so it reuses this same reader rather than a new one.
+	/// Reads one TSObject chunk within an arbitrary buffer, advancing the index past it. <see cref="BasesDgsTransformer"/>
+	/// uses it for the DTS subtree in each structure record.
 	/// </summary>
 	/// <param name="bytes">The buffer.</param>
 	/// <param name="index">The chunk's start in the buffer; advanced past it.</param>
@@ -80,21 +73,10 @@ public class DTSModelTransformer : ByteTransformer<DynamixThreeSpaceModel> {
 	}
 
 	/// <summary>
-	/// Hacked-together analogue for the ChunkTypes[] object in the original python script. DTS
-	/// files are nested objects and object lists, so a tree-loading approach is necessary.
-	///
-	/// <para>Every TSObject on disk is <c>&lt;4-byte marker&gt;&lt;4-byte LE payload length&gt;&lt;payload&gt;</c>,
-	/// so each chunk is self-describing — which lets this method bracket every read: the declared
-	/// payload has to fit the buffer going in, and the per-type reader has to consume it exactly
-	/// going out. A field-layout mistake therefore surfaces <em>here</em>, naming the chunk type and
-	/// its file offset, instead of as a bare IndexOutOfRangeException from some unrelated read much
-	/// further along — which is what it used to look like, since none of the readers below bounds-check
-	/// anything.</para>
-	///
-	/// <para>This validates rather than narrows what the reader accepts: checked against all 55 retail
-	/// DTS models in SIMVOL0.VOL (every mech, debris, effect and weapon model — the only archive that
-	/// ships any), every chunk consumes its declared length exactly, at every nesting depth, with no
-	/// unrecognized markers anywhere.</para>
+	/// Reads one chunk and the chunks nested in it. Every TSObject on disk is
+	/// <c>&lt;4-byte marker&gt;&lt;4-byte LE payload length&gt;&lt;payload&gt;</c>, so the declared payload has to fit the buffer
+	/// going in, and the per-type reader has to consume it exactly going out. A field-layout mistake therefore fails here, naming the
+	/// chunk type and its file offset; the per-type readers do no bounds checks of their own.
 	/// </summary>
 	private TSObject? LoadChunkByType(TSObject? parent) {
 		int chunkStart = Index;
@@ -165,13 +147,8 @@ public class DTSModelTransformer : ByteTransformer<DynamixThreeSpaceModel> {
 		if (marker.SequenceEqual(TSObjectHeader.TSDetailPart.Val())) return ReadTSDetailPart(null, parent);
 		if (marker.SequenceEqual(TSObjectHeader.TSBSPGroup.Val())) return ReadTSBSPGroup(null, parent);
 
-		// TSAliasSolidPoly (0x10) / TSAliasShadedPoly (0x11) / TSAliasGouraudPoly (0x12) reach here.
-		// They are declared in TSObjectHeader but no reader exists, and none is written here on
-		// purpose: no retail DTS contains one (confirmed by a full chunk census over SIMVOL0.VOL), so
-		// there are no real bytes to verify a guessed field layout against, and the Java original this
-		// was ported from likewise declares the three markers without ever reading them. Skipping by
-		// declared length keeps the rest of the tree parseable; inventing a layout would just be a
-		// plausible-looking guess with nothing behind it.
+		// TSAliasSolidPoly (0x10), TSAliasShadedPoly (0x11) and TSAliasGouraudPoly (0x12) reach here. No retail DTS contains one,
+		// so their layouts are unread and the chunk is skipped by its declared length, which keeps the rest of the tree readable.
 		return null;
 	}
 

@@ -4,15 +4,10 @@ using HercWorks.Vol;
 namespace HercWorks.Core.Io.Transform.Dbsim;
 
 /// <summary>
-/// Transforms byte[] data to and from .COL hit-sphere models — see <see cref="HercCollider"/> for
-/// the format and the RE behind it.
+/// Transforms byte[] data to and from .COL hit-sphere models (<see cref="HercCollider"/>). The file has no header.
 ///
-/// <para>Both directions are byte-exact on all 22 retail files: the file has no header, and every
-/// short of it is accounted for.</para>
-///
-/// <para>This is the only parser for the format. <see cref="ReadNodes"/> exposes the walk with a
-/// caller-held offset, which is what lets the engine read one whole <c>.COL</c> and lets
-/// <c>dat\BASECOL.DAT</c>'s 65 back-to-back structure records come out of one stream.</para>
+/// <para><see cref="ReadNodes"/> exposes the walk with a caller-held offset, so <c>dat\BASECOL.DAT</c>'s 65 back-to-back
+/// structure records can be read from one stream.</para>
 /// </summary>
 public class HercColliderTransformer : ByteTransformer<HercCollider> {
 	public override HercCollider? Parse(byte[]? inputArray) {
@@ -86,8 +81,7 @@ public class HercColliderTransformer : ByteTransformer<HercCollider> {
 	private ColliderCluster ParseCluster() {
 		short componentIndex = IndexShortLE();
 
-		// The original tests the count as `value & 0x1fff` but allocates and reads it
-		// unmasked, so the mask is only a zero-test. Reproduced as written.
+		// Retail tests the count as `value & 0x1fff` but reads it unmasked, so the mask is only a zero test.
 		short sphereCount = IndexShortLE();
 		var spheres = new ColliderSphere[
 			(sphereCount & SphereCountMask) != 0 ? NonNegative(sphereCount) : 0];

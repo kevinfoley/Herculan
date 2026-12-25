@@ -6,7 +6,7 @@ namespace Herculan.Es2.Editor;
 /// Edits the open mission's objective, briefing and intelligence lines (row 4), their text and the briefing's movie, each edit one
 /// step of the <see cref="EditHistory">undo history</see>, through <see cref="MissionTextEditing"/>'s and
 /// <see cref="MissionMovieEditing"/>'s record edits on the mission's
-/// <c>.MSN</c> and <c>.ENG</c> (docs/herculan/editor-design.md#the-missions-text). Every
+/// <c>.MSN</c> and <c>.ENG</c>. Every
 /// edit builds the editor's state again (<see cref="SceneSync"/>).
 /// The edits wait for the frame's ImGui to be rendered (<see cref="RunRequest"/>).
 /// </summary>

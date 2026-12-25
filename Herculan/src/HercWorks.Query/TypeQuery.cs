@@ -4,6 +4,7 @@ namespace HercWorks.Query;
 
 /// <summary>A group that names a roster record among its members.</summary>
 /// <param name="Index">The group's position in row #16.</param>
+/// <param name="Guid">The group's GUID.</param>
 /// <param name="Slot">Which of its 20 member slots names the record — its formation slot.</param>
 /// <param name="Side">0 human, 1 Cybrid, <c>-1</c> unset.</param>
 /// <param name="DeploymentActionRef">The row-10 action the group waits for, <c>-1</c> when it starts in the mission.</param>
@@ -11,6 +12,8 @@ namespace HercWorks.Query;
 /// That action's verb, which picks how the group arrives (docs/retail/simulation/mission-deployment.md,
 /// "Arrival"); null when there is no such action.
 /// </param>
+/// <param name="ConditionRef">The record's row-1 condition GUID; <c>-1</c> for none.</param>
+/// <param name="Condition">That condition described; null for none.</param>
 /// <param name="FirstRecord">
 /// Row #16's first record, the player's squad, whose member slots the simulator does not read
 /// (<see cref="MissionGroup164.MemberRefs"/>).
@@ -25,14 +28,22 @@ internal sealed record GroupPlacement(
 internal sealed record SameGuidRecord(int Index, short ConditionRef, string? Condition, short TypeIndex, short? StartingCondition);
 
 /// <summary>A roster GUID of the queried type, read from its first record, and everything that decides whether and how it reaches the mission.</summary>
+/// <param name="Index">The record's position in its row.</param>
+/// <param name="Guid">The record's GUID.</param>
+/// <param name="TypeIndex">The record's type.</param>
+/// <param name="TypeName">The type's name; null when it has none.</param>
+/// <param name="ConditionRef">The record's row-1 condition GUID; <c>-1</c> for none.</param>
+/// <param name="Condition">That condition described; null for none.</param>
 /// <param name="RandomTableKey">The record's own random table key: unless <c>-1</c>, its type and payload are replaced by a picked option's template.</param>
+/// <param name="StartingCondition">The record's starting condition word; null for row #13, which has none.</param>
+/// <param name="PositionRef"><see cref="RosterRecord.PositionRef"/>.</param>
 /// <param name="TemplateKey">
 /// For a GUID <c>-1</c> record conditioned on a type-2 range, the key of the records that pick it;
 /// null otherwise.
 /// </param>
 /// <param name="PickedBy">The GUIDs of the records whose random table key is <see cref="TemplateKey"/>.</param>
 /// <param name="PlacedBy">The groups naming the record, or for a template, the records that pick it.</param>
-/// <param name="PositionRef"><see cref="RosterRecord.PositionRef"/>.</param>
+/// <param name="SameGuid">The later records of the row with the same GUID.</param>
 internal sealed record TypeHit(
 	int Index, short Guid, short TypeIndex, string? TypeName, short ConditionRef, string? Condition,
 	short RandomTableKey, short? StartingCondition, short PositionRef, short? TemplateKey, IReadOnlyList<short> PickedBy,

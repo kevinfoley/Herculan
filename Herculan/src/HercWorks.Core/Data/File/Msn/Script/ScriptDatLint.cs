@@ -22,7 +22,7 @@ public enum ScriptLintKind {
 	/// <summary>A ref past the end of the block it indexes (<see cref="ScriptLintFinding.RefersTo"/>), or below -1; the value is the ref.</summary>
 	BrokenRef,
 
-	/// <summary>An action of type 7 to 10, which tests a particular herc, flyer, structure or group, with no target.</summary>
+	/// <summary>An action of type 7 to 10, which tests a particular HERC, flyer, structure or group, with no target.</summary>
 	NoTarget,
 
 	/// <summary>An action with a message that writes no counter, so DBSIM never posts the message.</summary>
@@ -40,7 +40,7 @@ public enum ScriptLintKind {
 	/// <summary>A group whose roster discriminator has no case; the value is the discriminator.</summary>
 	UnknownRoster,
 
-	/// <summary>A herc group with members and no slot-0 order, whose AI faults on a null behaviour.</summary>
+	/// <summary>A HERC group with members and no slot-0 order, whose AI faults on a null behaviour.</summary>
 	HercGroupNoOrder,
 
 	/// <summary>An objective condition code with no case; the value is the code.</summary>
@@ -345,7 +345,7 @@ public static class ScriptDatLint {
 		bool slotZeroOrder = group.OrderRefs.Length > 0 && group.OrderRefs[0] >= 0 && group.OrderRefs[0] < script.Orders.Length;
 
 		// With no heading of its own, DBSim_SpawnMissionObjects (004253d8) takes the bearing of slot 0's
-		// route and reads that order's +0x08 with no null test (004260f6).
+		// route and reads that order's route ref with no null test (004260f6).
 		if (group.HeadingRef < 0 && !slotZeroOrder) {
 			findings.Add(new(ScriptBlock.Groups, i,
 				$"Group {i} has neither a heading nor a slot-0 order; DBSIM faults loading it.", ScriptLintKind.NoHeadingNoOrder));
@@ -438,9 +438,11 @@ public static class ScriptDatLint {
 	};
 
 	/// <summary>
-	/// What a subject ref of this kind indexes and how many records it can index: 0 group, 1 herc, 2 flyer, 3 base, the
+	/// What a subject ref of this kind indexes and how many records it can index: 0 group, 1 HERC, 2 flyer, 3 base, the
 	/// numbering orders and objectives share. No block and 0 for a kind with none, so any ref is reported.
 	/// </summary>
+	/// <param name="script">The <c>script.dat</c> to count in.</param>
+	/// <param name="kind">The subject kind.</param>
 	private static (int Count, ScriptBlock? Block) SubjectCount(ScriptDat script, short kind) => kind switch {
 		0 => (script.Groups.Length, ScriptBlock.Groups),
 		1 => (script.Mechs.Length, ScriptBlock.Mechs),
@@ -450,10 +452,12 @@ public static class ScriptDatLint {
 	};
 
 	/// <summary>
-	/// What an action's target indexes: types 7/8/9/10 name a herc, flyer, base or group
+	/// What an action's target indexes: types 7/8/9/10 name a HERC, flyer, base or group
 	/// (docs/retail/simulation/mission-deployment.md#trigger-areas--actions_evaluatetriggers-00426b70).
 	/// Null for any other type, whose target DBSIM zeroes, so it goes unchecked.
 	/// </summary>
+	/// <param name="script">The <c>script.dat</c> to count in.</param>
+	/// <param name="type">The action's type.</param>
 	private static (int Count, ScriptBlock Block)? TargetCount(ScriptDat script, short type) => type switch {
 		7 => (script.Mechs.Length, ScriptBlock.Mechs),
 		8 => (script.Flyers.Length, ScriptBlock.Flyers),

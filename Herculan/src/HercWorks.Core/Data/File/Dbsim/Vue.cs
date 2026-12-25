@@ -18,7 +18,7 @@ public class Vue {
 
 	public class Entry {
 		/// <summary>Left edge of this view's 3D viewport rect. View 1 (heads-down) is a zero-size rect
-		/// in every herc but RAZOR, which is why that view shows no 3D scene.</summary>
+		/// in every HERC but RAZOR, which is why that view shows no 3D scene.</summary>
 		public int ViewportX0 { get; set; }
 		public int ViewportY0 { get; set; }
 		public int ViewportX1 { get; set; }
@@ -26,7 +26,7 @@ public class Vue {
 
 		/// <summary>
 		/// Projection centre, stored negated and before the canvas origin is added — the same pair in
-		/// every view of a herc. The centre in a view's own window is the rect's top-left less (this +
+		/// every view of a HERC. The centre in a view's own window is the rect's top-left less (this +
 		/// canvas origin); see docs/retail/simulation/cockpit-views.md, "The projection centre is not the middle of
 		/// the view".
 		/// </summary>

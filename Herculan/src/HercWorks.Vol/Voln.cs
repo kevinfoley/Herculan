@@ -3,7 +3,6 @@ namespace HercWorks.Vol;
 /// <summary>
 /// Library representation of a Dynamix ThreeSpace VOL ('.vol') file.
 /// Use <see cref="VolnBuilder"/> to construct one from scratch.
-/// Ported from org.hercworks.voln.Voln.
 /// </summary>
 public class Voln : DataFile {
 	public const int FileListHeaderLen = 18;

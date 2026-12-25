@@ -4,16 +4,10 @@ using HercWorks.Vol;
 
 namespace HercWorks.Core.Io.Transform.Shell;
 
-/// <summary>
-/// Ported from org.hercworks.core.io.transform.shell.HercInfoTransformer.
-/// <c>TotalHercs</c> and each entry's <c>HercId</c> are little-endian on both sides
-/// (<c>IndexShortLE</c> / <c>WriteShortLE</c>). The read path is validated in practice: the
-/// WinForms Herc Stats editor uses it against real retail HERC_INF.DAT data.
-/// </summary>
+/// <summary>Transforms byte[] data to and from <c>HERC_INF.DAT</c> (<see cref="HercInf"/>).</summary>
 public class HercInfoTransformer : ByteTransformer<HercInf> {
 	public override HercInf? Parse(byte[]? inputArray) {
 		if (inputArray == null || inputArray.Length <= 0) {
-			// TODO - null array error
 			return null;
 		}
 

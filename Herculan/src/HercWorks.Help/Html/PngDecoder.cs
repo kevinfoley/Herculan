@@ -3,7 +3,10 @@ using System.IO.Compression;
 
 namespace HercWorks.Help.Html;
 
-/// <summary>A decoded picture: <see cref="Width"/> by <see cref="Height"/> pixels, rows top-down, four bytes a pixel in R, G, B, A order.</summary>
+/// <summary>A decoded picture.</summary>
+/// <param name="Width">Its width in pixels.</param>
+/// <param name="Height">Its height in pixels.</param>
+/// <param name="Rgba">Its pixels, rows top-down, four bytes each in R, G, B, A order.</param>
 public sealed record PngImage(int Width, int Height, byte[] Rgba);
 
 /// <summary>

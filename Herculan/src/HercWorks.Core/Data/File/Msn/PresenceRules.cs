@@ -88,11 +88,10 @@ public sealed class PresenceRule : IEquatable<PresenceRule> {
 	public override int GetHashCode() => Variables.Aggregate(Chance.GetHashCode(), (hash, clause) => HashCode.Combine(hash, clause));
 }
 
-/// <summary>
-/// A record's Present when as read (<see cref="PresenceRules.Read"/>): its <see cref="Rule"/>, null where the clauses cannot
-/// describe it; <see cref="WhyFixed"/>, why it is not set as clauses, null where it is; and <see cref="Chain"/>, the row-1
-/// GUIDs it is built of, outermost first.
-/// </summary>
+/// <summary>A record's Present when as read (<see cref="PresenceRules.Read"/>).</summary>
+/// <param name="Rule">The rule, or null where the clauses cannot describe it.</param>
+/// <param name="WhyFixed">Why it is not set as clauses, or null where it is.</param>
+/// <param name="Chain">The row-1 GUIDs it is built of, outermost first.</param>
 public sealed record PresenceReading(PresenceRule? Rule, string? WhyFixed, IReadOnlyList<short> Chain) {
 	/// <summary>Whether its clauses can be set.</summary>
 	public bool Settable => Rule != null && WhyFixed == null;
@@ -100,7 +99,7 @@ public sealed record PresenceReading(PresenceRule? Rule, string? WhyFixed, IRead
 
 /// <summary>
 /// A record's Present when as clauses, campaign variable tests and one chance, read from and written to the row-1 chain its
-/// condition field names (docs/herculan/editor-design.md#present-when). Row 1's rules are
+/// condition field names. Row 1's rules are
 /// <see cref="ConditionEditing"/>'s; which records a set writes, and which it refuses, are <see cref="RecordConditions"/>'.
 ///
 /// <list type="bullet">

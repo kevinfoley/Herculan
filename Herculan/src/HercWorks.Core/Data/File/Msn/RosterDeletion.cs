@@ -66,7 +66,8 @@ public sealed record GroupDeleteCheck(bool IsSquad, MsnNamers Namers, int Row,
 /// draw (docs/herculan/editor-design.md#what-moves-the-random-draws).
 ///
 /// <para>A GUID with no record resolves to <c>-1</c> (<c>Msn_ResolveRow6Ref</c> (<c>00415b44</c>) and its siblings),
-/// so the delete is refused while an objective, an action or an order names the object, or names a group the delete
+/// so a reference left behind would silently become no trigger, no target or no subject. The delete is refused rather than
+/// clearing the reference: while an objective, an action or an order names the object, or names a group the delete
 /// would remove, and while the object fires an action of its own when engaged or defeated, which would then never
 /// fire. Every record counts whatever its condition, since one that fails in the generation's state names the object
 /// in another. The player's squad is refused too: a practice load builds the player's machine and squadmates from its

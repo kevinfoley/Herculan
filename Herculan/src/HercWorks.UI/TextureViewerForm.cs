@@ -265,8 +265,7 @@ public partial class TextureViewerForm : Form {
 
 		var searchDirs = new List<string> { dir };
 
-		// Real retail layouts keep DBA and DPL in sibling folders (e.g. simvol0/dba, simvol0/dpl)
-		// rather than the same one, so check for that shape too.
+		// An unpacked archive keeps DBA and DPL in sibling folders (simvol0/dba, simvol0/dpl), so check for that too.
 		string? parent = Path.GetDirectoryName(dir);
 		if (parent != null) {
 			string siblingDpl = Path.Combine(parent, "dpl");
@@ -298,7 +297,7 @@ public partial class TextureViewerForm : Form {
 
 	/// <summary>
 	/// .HB0/.HB1/.HB2/.HBA/.DB0/.DB1/.DB2 textures don't bind a same-name palette (they're named
-	/// after the herc, not a palette) but empirically always look right under COCKPIT.DPL — all of
+	/// after the HERC, not a palette) but empirically always look right under COCKPIT.DPL — all of
 	/// them are cockpit interior backgrounds (at 640x480 or 320x240) or cockpit gauge/HUD sprites.
 	/// Returns null for every other extension, leaving the existing same-basename auto-match as the
 	/// only default.

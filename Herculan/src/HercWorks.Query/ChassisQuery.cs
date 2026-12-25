@@ -6,6 +6,7 @@ using HercWorks.Core.Io.Transform.Dbsim;
 namespace HercWorks.Query;
 
 /// <summary>A <see cref="HercSimDat"/> member and the record bytes the reader takes it from.</summary>
+/// <param name="Name">The member's name.</param>
 /// <param name="Offset">Its first record offset.</param>
 /// <param name="Length">How many bytes it spans; null for a list that runs to its first negative byte.</param>
 /// <param name="Type"><c>short</c>, <c>short[12]</c>, <c>byte[20]</c>, or <c>byte[]</c> for such a list.</param>
@@ -16,6 +17,8 @@ internal sealed record ChassisField(string Name, int Offset, int? Length, string
 }
 
 /// <summary>One chassis' value of the queried field.</summary>
+/// <param name="Index">The chassis' <c>MECHS.NAM</c> index.</param>
+/// <param name="Name">The chassis' name.</param>
 /// <param name="Value">
 /// A number, a list of numbers, or a text field's text; null when the install has no record for the
 /// chassis or the record is too short.
@@ -23,9 +26,13 @@ internal sealed record ChassisField(string Name, int Offset, int? Length, string
 /// <param name="Hex">The same in hex, null for text.</param>
 internal sealed record ChassisValue(int Index, string Name, object? Value, string? Hex);
 
+/// <param name="Offset">The queried offset in the record.</param>
+/// <param name="TypeRecordOffset">The same offset in DBSIM's type record.</param>
+/// <param name="Type">The type the value is read as.</param>
 /// <param name="Field">The member the query names, null for an offset that does not start one.</param>
 /// <param name="Located">Where the offset falls, for an offset that does not start a member: inside which, or in none.</param>
 /// <param name="AlsoStarting">Other members that start at the offset — the overlapping per-entry views.</param>
+/// <param name="Values">Each chassis' value.</param>
 internal sealed record ChassisQueryResult(
 	int Offset, int TypeRecordOffset, string Type, ChassisField? Field, string? Located,
 	IReadOnlyList<string> AlsoStarting, IReadOnlyList<ChassisValue> Values);

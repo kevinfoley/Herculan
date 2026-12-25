@@ -211,7 +211,7 @@ internal sealed class ScriptMechRow : ScriptRow {
 }
 
 /// <summary>
-/// One of the ten hardpoint slots of the Herc selected in the roster grid — the two parallel
+/// One of the ten hardpoint slots of the HERC selected in the roster grid — the two parallel
 /// loadout arrays presented a slot at a time, so each one can be picked by name.
 /// <see cref="AmmoType"/> only means anything on a launcher (see
 /// <see cref="WeaponFitOption.IsLauncher"/>); every other mount ignores it and retail leaves the
@@ -220,7 +220,7 @@ internal sealed class ScriptMechRow : ScriptRow {
 internal sealed class ScriptWeaponSlotRow {
 	public required ScriptMechRecord Source { get; init; }
 
-	/// <summary>Position in both loadout arrays. Slot order is the hardpoint order the Herc's own fit uses.</summary>
+	/// <summary>Position in both loadout arrays. Slot order is the hardpoint order the HERC's own fit uses.</summary>
 	public required int Slot { get; init; }
 
 	public short WeaponId {

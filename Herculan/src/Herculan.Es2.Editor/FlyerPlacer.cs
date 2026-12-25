@@ -9,10 +9,10 @@ namespace Herculan.Es2.Editor;
 /// <summary>
 /// Adds a flyer to the open mission, as one step of the <see cref="EditHistory">undo history</see>, through
 /// <see cref="FlyerGroups"/>'s record edits: in a new group of its own, standing on a route of one waypoint where it was put
-/// and hunting the player's squad, or joining the selected flyer group, or in a chosen member slot of a flyer group from the
+/// with its side's first order, or joining the selected flyer group, or in a chosen member slot of a flyer group from the
 /// group's view (<see cref="RequestJoin"/>). The scene is then synced with the document
 /// (<see cref="SceneSync"/>), which builds the flyer's object for the record, and the flyer is
-/// selected (docs/herculan/editor-design.md#new-units).
+/// selected.
 /// </summary>
 internal sealed class FlyerPlacer {
 	private const int FlyerRow = 13;

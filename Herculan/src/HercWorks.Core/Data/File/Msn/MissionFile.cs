@@ -102,6 +102,9 @@ public class MissionFile {
 	/// carries no condition, which is what the load keeps when every conditioned record of the GUID
 	/// fails. Null for -1, or when every record with the GUID is conditioned.
 	/// </summary>
+	/// <param name="rows">The row's records.</param>
+	/// <param name="guid">The GUID to find, or -1 for none.</param>
+	/// <param name="condition">Reads a record's condition field.</param>
 	private static T? FindReplaced<T>(T[]? rows, short guid, Func<T, short> condition) where T : MapObject =>
 		guid == -1 ? null : rows?.LastOrDefault(r => r.GUID == guid && condition(r) == -1);
 
@@ -110,6 +113,8 @@ public class MissionFile {
 	/// first record with the GUID, which those overlays are not merged into. Null for -1. Each row's refs
 	/// name records of one specific other row, so the search is per row.
 	/// </summary>
+	/// <param name="rows">The row's records.</param>
+	/// <param name="guid">The GUID to find, or -1 for none.</param>
 	private static T? FindByGuid<T>(T[]? rows, short guid) where T : MapObject =>
 		guid == -1 ? null : rows?.FirstOrDefault(r => r.GUID == guid);
 }

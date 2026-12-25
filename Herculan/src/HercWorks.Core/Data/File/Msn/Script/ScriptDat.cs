@@ -1,21 +1,17 @@
 ﻿namespace HercWorks.Core.Data.File.Msn.Script;
 
 /// <summary>
-/// <c>data\script.dat</c> — the mission as VSHELL hands it to DBSIM, and as VSHELL's briefing map
-/// (<c>ShellMap</c>) reads it. Written by the mission load
-/// (<see cref="Io.Transform.Common.MissionGenerator.WriteScriptDat"/>) after it applies the
-/// <c>.MSN</c>'s conditions and random tables: each block is one <see cref="MissionFile"/> row's surviving
-/// records, refs renumbered to block indices, some fields dropped. See docs/retail/formats/script-dat.md.
+/// <c>data\script.dat</c> — the mission as VSHELL hands it to DBSIM, and as VSHELL's briefing map (<c>ShellMap</c>) reads it.
+/// Written by the mission load (<see cref="Io.Transform.Common.MissionGenerator.WriteScriptDat"/>) after it applies the
+/// <c>.MSN</c>'s conditions and random tables: each block is one <see cref="MissionFile"/> row's surviving records, refs
+/// renumbered to block indices, some fields dropped. See docs/retail/formats/script-dat.md.
 ///
-/// <b>DBSIM reads this file twice.</b> <c>DBSim_LoadScriptDat</c> counts live objects and sizes its
-/// pools, keeping little more than each roster record's type field; <c>DBSim_SpawnMissionObjects</c>
-/// then re-opens the file and walks blocks 7-13 again to actually build the world, and that is the
-/// pass that reads positions, headings and loadouts. Judging a block by what the first pass keeps
-/// gives the wrong answer for most of them — see the format doc's "The two-pass read".
+/// <para>DBSIM reads the file twice, and only the second pass reads positions, headings and loadouts, so what the first pass
+/// keeps of a block is not all DBSIM uses of it
+/// (docs/retail/formats/script-dat.md#the-two-pass-read--and-what-it-means-for-dbsim-keeps).</para>
 ///
-/// Bytes past block 13's end are a longer earlier mission's leftovers, since the writer does not
-/// truncate (docs/retail/formats/script-dat.md#fixed-size-file-structure). This model round-trips through
-/// block 13 only.
+/// <para>Bytes past block 13's end are a longer earlier mission's leftovers, since the writer does not truncate
+/// (docs/retail/formats/script-dat.md#fixed-size-file-structure). This model round-trips through block 13 only.</para>
 /// </summary>
 public class ScriptDat {
 	/// <summary>
@@ -318,6 +314,8 @@ public class ScriptMechRecord {
 	/// <see cref="WeaponSecondary"/> hands back a copy, so assigning into what it returns changes
 	/// nothing — this is the only way to edit a slot's ammunition type.
 	/// </summary>
+	/// <param name="slot">The weapon slot.</param>
+	/// <param name="value">The slot's ammunition type.</param>
 	public void SetWeaponSecondary(int slot, short value) {
 		if (slot < 0 || slot >= SlotCount) {
 			throw new ArgumentOutOfRangeException(nameof(slot), slot, $"A loadout has {SlotCount} slots.");
@@ -440,6 +438,8 @@ internal static class ScriptActionRefs {
 	private const int CounterSlots = 10;
 
 	/// <summary>Reads one, answering <c>-1</c> for a tail too short to hold it.</summary>
+	/// <param name="tail">The record's tail bytes.</param>
+	/// <param name="offset">The short's offset in the tail.</param>
 	public static short Read(byte[] tail, int offset) =>
 		tail.Length >= offset + 2 ? BitConverter.ToInt16(tail, offset) : (short)-1;
 
@@ -466,6 +466,9 @@ internal static class ScriptActionRefs {
 	/// Writes a short into a record's raw span — how the named views over <c>HeadBytes</c>/
 	/// <c>TailBytes</c> are edited without giving up the byte-exact round trip.
 	/// </summary>
+	/// <param name="bytes">The raw span to write into.</param>
+	/// <param name="offset">The short's offset in the span.</param>
+	/// <param name="value">The value to write.</param>
 	public static void Write(byte[] bytes, int offset, short value) {
 		if (bytes.Length < offset + 2) {
 			throw new InvalidOperationException("This record's raw span is too short to hold that field.");

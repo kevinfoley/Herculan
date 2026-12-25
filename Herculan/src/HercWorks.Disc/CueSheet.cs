@@ -62,6 +62,7 @@ internal sealed class CueSheet {
 	}
 
 	/// <summary>Decodes a cue sheet's bytes, as UTF-8 when they are valid UTF-8 and as Latin-1 otherwise.</summary>
+	/// <param name="bytes">The cue sheet's bytes.</param>
 	public static CueSheet Parse(byte[] bytes) {
 		if (bytes.Length > MaxBytes) {
 			throw new DiscFormatException($"The cue sheet is {bytes.Length} bytes; the most read is {MaxBytes}.");
@@ -227,6 +228,8 @@ internal sealed class CueSheet {
 	}
 
 	/// <summary>An <c>mm:ss:ff</c> time as a count of sectors, 75 to the second.</summary>
+	/// <param name="token">The time as written.</param>
+	/// <param name="lineNumber">The line it is on, for the error message.</param>
 	private static int ParseMsf(string token, int lineNumber) {
 		string[] parts = token.Split(':');
 		if (parts.Length != 3) {
@@ -240,6 +243,7 @@ internal sealed class CueSheet {
 	}
 
 	/// <summary>Splits a line on whitespace, keeping a double-quoted run (without its quotes) as one token.</summary>
+	/// <param name="line">The line.</param>
 	private static List<string> Tokenize(string line) {
 		var tokens = new List<string>();
 		int i = 0;

@@ -2,6 +2,10 @@ namespace HercWorks.Query;
 
 /// <summary>One ES1 row-11 group and the order it holds itself (docs/es1/formats/msn-mission-file.md#groups).</summary>
 /// <param name="Index">The group's position in row 11; 0 stands for the player's squad.</param>
+/// <param name="Guid">The record's GUID.</param>
+/// <param name="ConditionRef">The record's row-1 condition GUID; <c>-1</c> for none.</param>
+/// <param name="Condition">That condition described; null for none.</param>
+/// <param name="MemberKind">The member kind, <c>0x2e</c>: 0 mechs, 1 flyers, 2 bases.</param>
 /// <param name="Members">How many of the eight member refs are set.</param>
 /// <param name="MemberSlots">
 /// Which of the eight are set. A later record of the group's GUID overlays only these, so the squad's count before its
@@ -10,11 +14,11 @@ namespace HercWorks.Query;
 /// </param>
 /// <param name="Order">The order, <c>0x32</c>.</param>
 /// <param name="Formation">The formation, <c>0x30</c>.</param>
-/// <param name="MemberKind">The member kind, <c>0x2e</c>: 0 mechs, 1 flyers, 2 bases.</param>
 /// <param name="SideWord">The word at <c>0x4a</c>, whose low byte is the side.</param>
 /// <param name="TargetRow">The row <paramref name="TargetRef"/> names, <c>0x4c</c>.</param>
 /// <param name="TargetRef">The target, <c>0x4e</c>.</param>
 /// <param name="ActionRef">The action ref, <c>0x50</c>.</param>
+/// <param name="WaypointGroupRef">The GUID of the order's waypoint group; <c>-1</c> for none.</param>
 internal sealed record Es1GroupOrder(
 	int Index, short Guid, short ConditionRef, string? Condition, short MemberKind, int Members, IReadOnlyList<int> MemberSlots, short Order, short Formation,
 	short SideWord, short TargetRow, short TargetRef, short ActionRef, short WaypointGroupRef) {
@@ -27,7 +31,11 @@ internal sealed record Es1OrderQueryMission(string Mission, bool OtherLayout, IR
 internal sealed record Es1OrderCount(short Order, int Groups, int Missions);
 
 /// <summary>The result of <c>orders</c> over an ES1 install.</summary>
+/// <param name="MissionsSearched">How many missions were searched.</param>
+/// <param name="Groups">How many groups were counted.</param>
 /// <param name="OtherLayoutMissions">The missions searched that are in the other layout; their groups are read and counted as the rest are.</param>
+/// <param name="OrderCensus">How many groups hold each order.</param>
+/// <param name="Missions">The missions with something to report.</param>
 internal sealed record Es1OrderQueryResult(
 	int MissionsSearched, int Groups, IReadOnlyList<string> OtherLayoutMissions, IReadOnlyList<Es1OrderCount> OrderCensus,
 	IReadOnlyList<Es1OrderQueryMission> Missions);

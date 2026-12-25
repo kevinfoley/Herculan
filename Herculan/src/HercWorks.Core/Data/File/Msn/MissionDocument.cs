@@ -503,6 +503,7 @@ public sealed class MissionDocument {
 	/// Marks the mission as meant for HERCULAN alone, or not (<see cref="MissionExtensions.HerculanOnly"/>), keeping whatever
 	/// else its block holds. Throws <see cref="InvalidOperationException"/> when <see cref="WhyNoHerculanOnly"/> says why not.
 	/// </summary>
+	/// <param name="on">Whether the mission is meant for HERCULAN alone.</param>
 	public MsnEdit SetHerculanOnly(bool on) {
 		if (WhyNoHerculanOnly is { } why) {
 			throw new InvalidOperationException(why);

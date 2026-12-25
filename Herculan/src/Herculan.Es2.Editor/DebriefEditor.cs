@@ -5,8 +5,7 @@ namespace Herculan.Es2.Editor;
 /// <summary>
 /// Edits the open mission's debrief, row 5's lines and movie, each edit one step of the <see cref="EditHistory">undo history</see>,
 /// through <see cref="MissionTextEditing.SetLineUnder"/>'s record edits on the mission's <c>.ENG</c> and
-/// <see cref="MissionMovieEditing"/>'s on its <c>.MSN</c>
-/// (docs/herculan/editor-design.md#the-missions-text). Every edit builds the editor's state again
+/// <see cref="MissionMovieEditing"/>'s on its <c>.MSN</c>. Every edit builds the editor's state again
 /// (<see cref="SceneSync"/>). The edits wait for the frame's ImGui to be rendered (<see cref="RunRequest"/>).
 /// </summary>
 internal sealed class DebriefEditor {

@@ -60,26 +60,23 @@ public class Es1GauFile {
 	public Es1GauConsoleButtonsBlock ConsoleButtons { get; set; } = new();
 
 	/// <summary>
-	/// Offset 548, 68 bytes: the block <c>Gau_EnergyMeterWidget</c> (<c>0002cd3c</c>) hands the instrument at the cockpit's
-	/// <c>+0x1e1</c> (docs/es1/simulation/cockpit-panel.md#building-it).
+	/// Offset 548, 68 bytes: the block <c>Gau_EnergyMeterWidget</c> (<c>0002cd3c</c>) hands the energy meter
+	/// (docs/es1/simulation/cockpit-panel.md#building-it).
 	/// </summary>
 	public Es1GauEnergyMeterBlock EnergyMeterBlock { get; set; } = new();
 
 	/// <summary>
-	/// Offset 616, 112 bytes: the block <c>Gau_ShieldDisplayWidget</c> (<c>0002cd74</c>) hands the instrument at the cockpit's
-	/// <c>+0x1e5</c>.
+	/// Offset 616, 112 bytes: the block <c>Gau_ShieldDisplayWidget</c> (<c>0002cd74</c>) hands the shield display.
 	/// </summary>
 	public Es1GauShieldDisplayBlock ShieldDisplayBlock { get; set; } = new();
 
 	/// <summary>
-	/// Offset 728, 272 bytes: the block <c>Gau_MfdPanelWidget</c> (<c>0002cdac</c>) hands the instrument at the cockpit's
-	/// <c>+0x1e9</c>.
+	/// Offset 728, 272 bytes: the block <c>Gau_MfdPanelWidget</c> (<c>0002cdac</c>) hands the MFD panel.
 	/// </summary>
 	public Es1GauMfdPanelBlock MfdPanelBlock { get; set; } = new();
 
 	/// <summary>
-	/// Offset 1000, 104 bytes: the block <c>Gau_ThrottleWidget</c> (<c>0002cdf0</c>) hands the instrument at the cockpit's
-	/// <c>+0x1ed</c>.
+	/// Offset 1000, 104 bytes: the block <c>Gau_ThrottleWidget</c> (<c>0002cdf0</c>) hands the throttle.
 	/// </summary>
 	public Es1GauThrottleBlock ThrottleBlock { get; set; } = new();
 
@@ -87,8 +84,7 @@ public class Es1GauFile {
 	public Es1GauGunsightBlock Gunsight { get; set; } = new();
 
 	/// <summary>
-	/// Offset 1212, 392 bytes: the block <c>Gau_PilotRosterWidget</c> (<c>0002ce60</c>) hands the instrument at the cockpit's
-	/// <c>+0x1f5</c>, the Heads-Down Display.
+	/// Offset 1212, 392 bytes: the block <c>Gau_PilotRosterWidget</c> (<c>0002ce60</c>) hands the Heads-Down Display.
 	/// </summary>
 	public Es1GauHddBlock HddBlock { get; set; } = new();
 

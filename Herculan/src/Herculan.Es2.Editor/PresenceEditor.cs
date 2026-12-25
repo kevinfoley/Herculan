@@ -16,8 +16,7 @@ internal sealed record PresenceLosers(DeleteNamers Names, IReadOnlyList<short> M
 /// <summary>
 /// Sets a record's Present when, which campaign states it is in, each set one step of the <see cref="EditHistory">undo
 /// history</see>: as clauses through <see cref="PresenceRules"/>, or, under Advanced, to one of the mission's conditions through
-/// <see cref="RecordConditions"/>, both record edits on the mission's <c>.MSN</c>
-/// (docs/herculan/editor-design.md#present-when). Every set builds the editor's state again
+/// <see cref="RecordConditions"/>, both record edits on the mission's <c>.MSN</c>. Every set builds the editor's state again
 /// (<see cref="SceneSync"/>), as it conditions the record in or out; the selection stays on the record, whose view still
 /// shows its Present when where the mission as opened leaves it out.
 ///
@@ -27,7 +26,8 @@ internal sealed record PresenceLosers(DeleteNamers Names, IReadOnlyList<short> M
 /// reads group 0's members, and the editor leaves the squad's presence alone as it leaves its wiring (the editor's choice).
 /// The squad's orders have a target that <see cref="RecordConditions.WhyFixed"/> refuses. A route has none: no retail route
 /// a GUID other than <c>-1</c> carries is conditioned (<c>HercWorks.Query values --row 8 --field GUID --where
-/// ConditionRef!=-1</c>), so a route is present in every state (the user's choice).</para>
+/// ConditionRef!=-1</c>), so a route is present in every state (the user's choice). A trigger area, a trigger
+/// and a countdown have none either: no retail record of rows 9 to 11 carries a condition.</para>
 ///
 /// <para>What loses its reference to an absent record is what the delete checks list for its kind: an object's
 /// <see cref="RosterDeletion.Check"/> namers and the groups its member slots are in, a group's

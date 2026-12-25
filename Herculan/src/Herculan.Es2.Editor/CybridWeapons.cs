@@ -8,17 +8,19 @@ using Herculan.Es2.World;
 namespace Herculan.Es2.Editor;
 
 /// <summary>
-/// What a Cybrid herc's hardpoints offer in the editor, by the user's choice
-/// (docs/herculan/editor-design.md#a-cybrids-weapons): its hardpoints are the fit slots its chassis's <c>gl\&lt;NAME&gt;.GL</c>
+/// What a Cybrid herc's hardpoints offer in the editor, by the user's choice. No retail file says which weapons they can
+/// take: the weapons screen fits only the player's chassis, and each mission fits its Cybrids in its own records. Under the
+/// "Cybrid Loadouts" setting's Vanilla, the default, its hardpoints are the fit slots its chassis's <c>gl\&lt;NAME&gt;.GL</c>
 /// hardpoints address (docs/retail/formats/gun-layout-gl.md#record), and each offers the weapons the install's retail
 /// missions fit there on that chassis (<see cref="RetailMountFits"/>), read from the archives as they shipped, not from a
-/// mission saved over one. A weapon chosen takes the ammunition type those records carry with it there most often.
+/// mission saved over one. A hardpoint no retail record fits, such as MIRIMAC's sixth, offers nothing and is read-only. A
+/// weapon chosen takes the ammunition type those records carry with it there most often (<see cref="AmmoFor"/>).
 ///
 /// <para>Built once per editor run, the first time a Cybrid's hardpoints are drawn: every mission the shell's archives hold
 /// (<see cref="ArchivedMissions"/>), and each chassis's hardpoint list from the simulator's. With no mission there, nothing is
 /// offered and the hardpoints are read-only.</para>
 ///
-/// <para>The Cybrid Loadouts setting's Unrestricted (<see cref="EditorSettings.CybridLoadouts"/>, the user's choice) offers
+/// <para>The setting's Unrestricted (<see cref="EditorSettings.CybridLoadouts"/>, the user's choice) offers
 /// any HERC weapon instead (<see cref="Offered"/>).</para>
 /// </summary>
 internal sealed class CybridWeapons {
@@ -119,7 +121,10 @@ internal sealed class CybridWeapons {
 
 	/// <summary>
 	/// The ammunition type retail records carry most often with a weapon in a fit slot
-	/// of a type, the filler 5 for a weapon no retail record fits there.
+	/// of a type, the lowest on a tie (the editor's choice), and the filler 5 for a weapon no retail record fits there. The
+	/// records carry the filler with every weapon that takes no guidance but BMSL, and a missile rack's usual guidance with it:
+	/// DIABLO's MSL10 takes the filler, which DBSIM reads as SARH
+	/// (docs/retail/simulation/weapon-mounts.md#the-join--mechloadout_constructweaponmounts-0040fff8).
 	/// </summary>
 	/// <param name="type">The <c>MECHS.NAM</c> type.</param>
 	/// <param name="slot">The fit slot.</param>

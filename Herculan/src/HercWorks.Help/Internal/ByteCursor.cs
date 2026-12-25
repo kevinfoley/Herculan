@@ -7,6 +7,7 @@ namespace HercWorks.Help.Internal;
 /// assembly: <see cref="HelpFile.Parse"/> and <see cref="HelpFile.TryGetPicture"/> catch it and report
 /// failure instead.
 /// </summary>
+/// <param name="message">What is wrong with the file.</param>
 internal sealed class MalformedHelpException(string message) : Exception(message);
 
 /// <summary>
@@ -117,6 +118,7 @@ internal struct ByteCursor {
 	}
 
 	/// <summary>A NUL-terminated Windows-1252 string, stopping at the window's end if no NUL comes.</summary>
+	/// <param name="maxBytes">The most bytes to read.</param>
 	public string String(int maxBytes) {
 		int start = Position;
 		int limit = Math.Min(_end, start + maxBytes);

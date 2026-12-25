@@ -197,7 +197,7 @@ internal sealed class MissionOutliner {
 
 	/// <summary>
 	/// Every random table, in row-1 order, as its Random table view titles it, with how many records pick from it; selected
-	/// while it or a range over it is (docs/herculan/editor-design.md#random-tables).
+	/// while it or a range over it is.
 	/// </summary>
 	private void DrawTables() {
 		if (Tables is not { } randomTables) {

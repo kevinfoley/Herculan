@@ -1,15 +1,10 @@
 namespace HercWorks.Core.Data.Struct;
 
 /// <summary>
-/// A PROJ.DAT record's <c>Type</c> — the firing-mechanism selector. These are the four literal
-/// categories DBSIM ever hands its PROJ.DAT lookup (<c>Proj_LookupRecord</c>, <c>0040ffc8</c>), and
-/// each builds a different thing: <c>0</c> and <c>3</c> each their own projectile class, <c>2</c> a
-/// travelling round with no guidance, and <c>4</c> a beam that resolves its hit at fire time with
-/// no persisting object (every Beam record has <c>Speed</c> 0).
-///
-/// <para>The C++ class behind each is named by the binary itself — `0` is <c>ROCKET</c>, `2` is
-/// <c>BULLET</c>, `3` is <c>GRENADE</c>, `4` has no class at all. See
-/// docs/retail/simulation/weapon-damage-types.md, "Type — a firing-mechanism selector".</para>
+/// A PROJ.DAT record's <c>Type</c> — the firing-mechanism selector DBSIM hands its PROJ.DAT lookup
+/// (<c>Proj_LookupRecord</c>, <c>0040ffc8</c>). <c>0</c>, <c>2</c> and <c>3</c> each build a projectile class of their own,
+/// <c>ROCKET</c>, <c>BULLET</c> and <c>GRENADE</c>; <c>4</c> is a beam, which resolves its hit at fire time and has no
+/// class. See docs/retail/simulation/weapon-damage-types.md, "Type — a firing-mechanism selector".
 /// </summary>
 public sealed class ProjectileType {
 	public static readonly ProjectileType Rocket = new("ROCKET", 0);

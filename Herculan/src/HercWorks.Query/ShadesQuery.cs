@@ -18,6 +18,8 @@ internal sealed record ShadesPair(byte Ramp, byte Column);
 
 /// <summary>One archive's <c>SHADES.DAT</c>.</summary>
 /// <param name="Archive">The archive's file name.</param>
+/// <param name="Folder">The entry's folder in the archive.</param>
+/// <param name="Name">The entry's file name.</param>
 /// <param name="TagCapacity">The file's first byte: how many tags the load's table has room for.</param>
 /// <param name="Lists">The lists in file order.</param>
 internal sealed record ShadesFile(string Archive, string Folder, string Name, byte TagCapacity, IReadOnlyList<ShadesList> Lists);
@@ -26,6 +28,9 @@ internal sealed record ShadesFile(string Archive, string Folder, string Name, by
 /// One <c>.DPL</c> palette's shade ramps, for <c>shades</c>, as <see cref="DynamixPaletteTransformer"/> reads them: how
 /// many, and each that is not a run, a ramp whose entries are not each one more than the last.
 /// </summary>
+/// <param name="Archive">The archive's name.</param>
+/// <param name="Folder">The entry's folder in the archive.</param>
+/// <param name="Name">The entry's file name.</param>
 /// <param name="Ramps">How many ramps the palette carries.</param>
 /// <param name="Empty">The ramps with no entry.</param>
 /// <param name="NotRuns">Each non-empty ramp whose entries are not a consecutive ascending run: its number and entries.</param>

@@ -9,7 +9,8 @@ namespace Herculan.Es2.Editor;
 /// applies when it lets go, with Up, Down and Remove, and Add after the last (<see cref="MissionTextEditor"/>), and the
 /// briefing's movie under its lines (<see cref="MovieField"/>). Where the game
 /// shows each list is docs/retail/simulation/alert-panels.md's (the objectives panel) and docs/retail/shell/mission-screen.md's
-/// (the summary text box).
+/// (the summary text box). The objective lines are listed apart from the win conditions, since nothing ties one to a win
+/// condition or ticks it off (docs/retail/simulation/mission-objectives.md#the-objectives-panel).
 /// </summary>
 internal sealed class MissionTextView {
 	// The objectives panel builds seven labels and drops an eighth line (ObjectivesPanel_Paint (00457b58)).

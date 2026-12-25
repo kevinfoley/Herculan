@@ -3,15 +3,12 @@ using HercWorks.Vol;
 
 namespace HercWorks.Core.Io.Transform.Dbsim;
 
-/// <summary>
-/// Ported from org.hercworks.core.io.transform.dbsim.WeaponPDGTransformer.
-/// </summary>
+/// <summary>Transforms byte[] data to and from <c>WEAPONS.PDG</c> (<see cref="WeaponPaperDiagram"/>).</summary>
 public class WeaponPDGTransformer : ByteTransformer<WeaponPaperDiagram> {
 	public override WeaponPaperDiagram? Parse(byte[]? inputArray) {
 		Index = 0;
 
 		if (inputArray == null || inputArray.Length <= 0) {
-			// TODO - null input
 			return null;
 		}
 

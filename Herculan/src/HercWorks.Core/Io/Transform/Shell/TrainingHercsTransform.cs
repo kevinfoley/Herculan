@@ -5,11 +5,10 @@ using HercWorks.Vol;
 
 namespace HercWorks.Core.Io.Transform.Shell;
 
-/// <summary>Ported from org.hercworks.core.io.transform.shell.TrainingHercsTransform.</summary>
+/// <summary>Transforms byte[] data to and from <c>TRN_HERC.DAT</c> (<see cref="TrainingHercs"/>).</summary>
 public class TrainingHercsTransform : ByteTransformer<TrainingHercs> {
 	public override TrainingHercs? Parse(byte[]? inputArray) {
 		if (inputArray == null || inputArray.Length <= 0) {
-			// TODO - warn empty array
 			return null;
 		}
 		SetBytes(inputArray);

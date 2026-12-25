@@ -1,9 +1,8 @@
 namespace HercWorks.Core.Data.File.Msn;
 
-/// <summary>
-/// A record of a roster object's GUID under a condition other than its base's that sets a field, and the value it sets when
-/// that condition holds.
-/// </summary>
+/// <summary>A record of a roster object's GUID under a condition other than its base's that sets a field.</summary>
+/// <param name="Condition">The record's condition, a row-1 GUID.</param>
+/// <param name="Value">The value the field takes when that condition holds.</param>
 public sealed record FieldOverride(short Condition, short Value);
 
 /// <summary>

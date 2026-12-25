@@ -10,7 +10,7 @@ namespace Herculan.Es2.Editor;
 
 /// <summary>
 /// Shows in the 3D view where a HERC's hardpoint is while the pointer is over its row in the Properties panel, or while that
-/// row's weapon list is open (<see cref="MachineFitView"/>). It draws a dot at the hardpoint on the HERC in the scene, labelled
+/// row's weapon list is open (<see cref="MachineFitView"/>), the editor's choice. It draws a dot at the hardpoint on the HERC in the scene, labelled
 /// with the hardpoint's number as the panel gives it.
 ///
 /// <para>The point is the <c>.GL</c> record's bone, at the rest pose the editor draws the chassis in, moved by the record's

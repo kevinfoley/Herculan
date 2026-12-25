@@ -8,7 +8,7 @@ using HercWorks.Core.Io.Transform.Shell;
 namespace HercWorks.UI;
 
 /// <summary>
-/// One chassis' gameplay figures for the Compare Hercs screen, read from its three SIMVOL0 files:
+/// One chassis' gameplay figures for the "Compare Hercs" screen, read from its three SIMVOL0 files:
 /// <c>dat\NAME.DAT</c> (<see cref="HercSimDat"/>), <c>dmg\NAME.DMG</c> (<see cref="HercSimDamage"/>)
 /// and <c>gl\NAME.GL</c> (<see cref="GunLayout"/>), and for the nine chassis the shell builds, its
 /// price tables (<see cref="ChassisPrices"/>). A figure is null when its file is missing or does not
@@ -25,7 +25,7 @@ public sealed class HercComparison {
 	public required HercLUT Herc { get; init; }
 
 	/// <summary>
-	/// <c>gam\herc_inf.dat</c>'s price, in tons — what the Herc Construction screen charges
+	/// <c>gam\herc_inf.dat</c>'s price, in tons — what the HERC Construction screen charges
 	/// (docs/retail/formats/herc-catalogs.md#gamherc_infdat--the-chassis-stat-table). Null for a
 	/// chassis the shell does not build.
 	/// </summary>

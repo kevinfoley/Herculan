@@ -4,7 +4,7 @@ using HercWorks.Vol;
 namespace HercWorks.Core.Io.Transform.Common;
 
 /// <summary>
-/// Ported from org.hercworks.core.io.transform.common.DynamixBitmapArrayTransformer.
+/// Transforms byte[] data to and from <see cref="DynamixBitmapArray"/> files.
 ///
 /// <para><b>Trap:</b> <c>IndexSegmentLE</c> is a no-op alias of <c>IndexSegment</c> despite its
 /// name, so <c>FileSize</c> is stored in raw on-disk order. Do not byte-swap it on write.</para>
@@ -12,7 +12,6 @@ namespace HercWorks.Core.Io.Transform.Common;
 public class DynamixBitmapArrayTransformer : ByteTransformer<DynamixBitmapArray> {
 	public override DynamixBitmapArray? Parse(byte[]? inputArray) {
 		if (inputArray == null) {
-			// TODO (carried over from Java): log null
 			return null;
 		}
 

@@ -21,10 +21,9 @@ namespace HercWorks.UI;
 ///
 /// <para>It also opens the two .DGS structure libraries, dgs\BASES.DGS and dgs\BHULKS.DGS, whose
 /// records each wrap one ordinary DTS object (see BasesDgsTransformer). Each record becomes a part,
-/// labelled with its record index, which is the shape index BASES.DAT's +0x02 (or its wreck index
-/// +0x04, for BHULKS) selects. Their default bank is BASETEX, which the simulation binds to every
-/// wreck and to every structure type whose BASES.DAT +0x32 is zero; the ground vehicles' VEHTEX is
-/// in the bank selector.</para>
+/// labelled with its record index, which is what a BASES.DAT record's ShapeIndex (or HulkTypeIndex, for BHULKS) selects.
+/// Their default bank is BASETEX, which the simulation binds to every wreck and to every structure type whose
+/// TextureSelector is zero; the ground vehicles' VEHTEX is in the bank selector.</para>
 /// </summary>
 public partial class Model3DViewerForm : Form {
 	private readonly DTSModelTransformer _dtsTransformer = new();
@@ -203,13 +202,8 @@ public partial class Model3DViewerForm : Form {
 	private List<VolEntry> _paletteCandidates = new();
 
 	/// <summary>
-	/// Lists every .dba entry actually in the loaded VOL (when there is one) directly in the
-	/// combo box — picking an entry loads it immediately. Previously this button opened
-	/// VolEntryPickerForm, a modal dialog that was itself just a dropdown + OK button; putting the
-	/// same dropdown straight on the panel removes that pointless extra step. "Browse..." is
-	/// always the last item and falls back to a filesystem OpenFileDialog, covering both the
-	/// no-source-VOL case (a loose .dts opened via File > Open DTS) and picking a texture bank
-	/// from outside the loaded VOL entirely.
+	/// Lists every .dba entry of the loaded VOL, when there is one, in the combo box; picking one loads it. "Browse..." is
+	/// always the last item and opens a file dialog, for a texture bank outside the VOL or a loose .dts with no VOL.
 	/// </summary>
 	private void PopulateTextureBankSelector() {
 		_textureBankSelector.SelectedIndexChanged -= OnTextureBankSelectionChanged;
