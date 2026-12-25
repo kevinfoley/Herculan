@@ -27,7 +27,7 @@ public static class Es1TweakSettingDefinitions {
 	/// </summary>
 	private static bool ExpansionMakesUnnecessary() => Host.Es1GameModule.RunningBuild?.IsExpansion == true;
 
-	/// <summary>The reason a tweak of the expansion's own missions gives for being disabled (<see cref="NeedsExpansion"/>).</summary>
+	/// <summary>The reason a tweak that does nothing without the expansion gives for being disabled (<see cref="NeedsExpansion"/>).</summary>
 	private const string NeedsExpansionReasonKey = "tweak.es1_needs_expansion";
 
 	/// <summary>The test of a tweak that does nothing without the expansion: whether the running install runs the base game.</summary>
@@ -214,8 +214,10 @@ public static class Es1TweakSettingDefinitions {
 	/// In the expansion, each weapon on the HERC diagrams is drawn damaged or whole by its own mount's condition, where the
 	/// expansion's code reads another mount's. See
 	/// <see cref="Shell.Hangar.Es1HercDiagrams.FixExpansionMountCondition"/>.
+	/// <para>Disabled on an install that runs the base game (<see cref="NeedsExpansion"/>).</para>
 	/// </summary>
-	public static readonly TweakSettingDefinition<bool> FixExpansionMountCondition = new("tweak.es1_fix_expansion_mount_condition", TweakCategory.Cosmetic, defaultValue: false, recommendedValue: true);
+	public static readonly TweakSettingDefinition<bool> FixExpansionMountCondition = new("tweak.es1_fix_expansion_mount_condition", TweakCategory.Cosmetic, defaultValue: false, recommendedValue: true,
+		disabledWhen: NeedsExpansion, disabledReasonKey: NeedsExpansionReasonKey);
 
 	/// <summary>
 	/// A career's service bay lights its scramble lights only for a scramble the career's own next mission is. See
