@@ -53,6 +53,10 @@ public static class DebriefText {
 	/// <param name="slot">The slot.</param>
 	public static int SlotOffset(int record, int slot) => record * RecordLength + (1 + slot) * 2;
 
+	/// <summary>The byte offset of a row-5 record's row-3 ref.</summary>
+	/// <param name="record">The record's index.</param>
+	public static int MovieOffset(int record) => record * RecordLength + MovieWord * 2;
+
 	/// <summary>The row-5 record the debrief reads, by its index in the row; null for a mission with none.</summary>
 	public static int? Record(MissionDocument document) =>
 		(document.Mission.DebriefBytes?.Length ?? 0) >= RecordLength ? 0 : null;
@@ -77,25 +81,7 @@ public static class DebriefText {
 
 	/// <summary>The row-3 GUID the debrief's movie is, <c>-1</c> for none.</summary>
 	public static short MovieRef(MissionDocument document) =>
-		Record(document) is { } record ? BitConverter.ToInt16(document.Mission.DebriefBytes!, record * RecordLength + MovieWord * 2) : (short)-1;
-
-	/// <summary>
-	/// The debrief movie's value under a condition, <c>-1</c> for none: the last row-3 record of the movie's
-	/// GUID carrying it; null when none does.
-	/// </summary>
-	/// <param name="document">The mission document.</param>
-	/// <param name="condition">The condition.</param>
-	public static short? MovieUnder(MissionDocument document, short condition) {
-		short guid = MovieRef(document);
-		var values = document.Mission.MovieChoices ?? [];
-		for (int i = values.Length - 1; guid != -1 && i >= 0; i--) {
-			if (values[i].GUID == guid && values[i].ConditionRef == condition) {
-				return values[i].Value;
-			}
-		}
-
-		return null;
-	}
+		Record(document) is { } record ? BitConverter.ToInt16(document.Mission.DebriefBytes!, MovieOffset(record)) : (short)-1;
 
 	/// <summary>The debrief's loss line, or null when no line carries the standard records (<see cref="LossCases"/>).</summary>
 	public static LossLine? LossLineOf(MissionDocument document) {

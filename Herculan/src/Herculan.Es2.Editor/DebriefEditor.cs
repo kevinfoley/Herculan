@@ -3,8 +3,9 @@ using HercWorks.Core.Data.File.Msn;
 namespace Herculan.Es2.Editor;
 
 /// <summary>
-/// Edits the open mission's debrief text (row 5's lines), each edit one step of the <see cref="EditHistory">undo history</see>,
-/// through <see cref="MissionTextEditing.SetLineUnder"/>'s record edits on the mission's <c>.ENG</c>
+/// Edits the open mission's debrief, row 5's lines and movie, each edit one step of the <see cref="EditHistory">undo history</see>,
+/// through <see cref="MissionTextEditing.SetLineUnder"/>'s record edits on the mission's <c>.ENG</c> and
+/// <see cref="MissionMovieEditing"/>'s on its <c>.MSN</c>
 /// (docs/herculan/editor-design.md#the-missions-text). Every edit builds the editor's state again
 /// (<see cref="SceneSync"/>). The edits wait for the frame's ImGui to be rendered (<see cref="RunRequest"/>).
 /// </summary>
@@ -39,6 +40,14 @@ internal sealed class DebriefEditor {
 		Ask(() => DebriefText.Record(Source) is { } record
 			? Commit(() => MissionTextEditing.SetLineUnder(Source, new TextOwner(5, record, null, line.Slot), 0, condition, text))
 			: "The mission has no debrief.");
+
+	/// <summary>Asks for the debrief to play a movie where a condition holds.</summary>
+	/// <param name="condition">The condition's GUID, <c>-1</c> for the movie played when no outcome holds.</param>
+	/// <param name="movie">The movie id, <see cref="MissionMovieEditing.None"/> for no movie, or null for the condition to have none of its own.</param>
+	public void RequestMovie(short condition, short? movie) =>
+		Ask(() => Commit(() => movie is { } id
+			? MissionMovieEditing.Set(Source, MissionMovie.Debrief, condition, id)
+			: MissionMovieEditing.Remove(Source, MissionMovie.Debrief, condition)));
 
 	/// <summary>Makes the edit asked for since the last call, if any; <see cref="Failure"/> says why one could not be made.</summary>
 	public void RunRequest() {

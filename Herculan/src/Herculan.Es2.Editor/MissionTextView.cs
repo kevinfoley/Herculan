@@ -6,7 +6,8 @@ namespace Herculan.Es2.Editor;
 /// <summary>
 /// The Mission Settings window's text: the objective lines the player is shown (<see cref="Draw"/>), and the briefing and the
 /// intelligence report (row 4) the window lists under "Campaign Only" (<see cref="DrawCampaignOnly"/>), each line a field that
-/// applies when it lets go, with Up, Down and Remove, and Add after the last (<see cref="MissionTextEditor"/>). Where the game
+/// applies when it lets go, with Up, Down and Remove, and Add after the last (<see cref="MissionTextEditor"/>), and the
+/// briefing's movie under its lines (<see cref="MovieField"/>). Where the game
 /// shows each list is docs/retail/simulation/alert-panels.md's (the objectives panel) and docs/retail/shell/mission-screen.md's
 /// (the summary text box).
 /// </summary>
@@ -63,6 +64,29 @@ internal sealed class MissionTextView {
 
 		ImGui.EndDisabled();
 		EditorText.Reason(why);
+		if (list == MissionTextList.Briefing) {
+			DrawMovies();
+		}
+
+		ImGui.PopID();
+	}
+
+	// The briefing's movie, then each one that replaces it where a condition holds.
+	private void DrawMovies() {
+		DrawMovie(-1);
+		foreach (short condition in MissionMovieEditing.Conditions(_editor.Source, MissionMovie.Briefing)) {
+			EditorText.Wrapped($"{DebriefView.When(_editor.Source, condition)}:");
+			DrawMovie(condition);
+		}
+	}
+
+	private void DrawMovie(short condition) {
+		short own = MissionMovieEditing.Under(_editor.Source, MissionMovie.Briefing, condition) ?? MissionMovieEditing.None;
+		ImGui.PushID($"movie{condition}");
+		if (MovieField.Draw(MissionMovie.Briefing, own, MissionMovieEditing.None, canInherit: false, out short? movie) && movie is { } id) {
+			_editor.RequestBriefingMovie(condition, id);
+		}
+
 		ImGui.PopID();
 	}
 

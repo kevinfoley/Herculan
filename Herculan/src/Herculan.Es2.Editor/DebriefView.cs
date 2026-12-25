@@ -5,7 +5,7 @@ namespace Herculan.Es2.Editor;
 
 /// <summary>
 /// The Mission Settings window's debrief, by outcome (docs/herculan/editor-design.md#the-missions-text): each outcome
-/// headed by its clauses, with the text and movie it shows, the lines it replaces editable and the rest dimmed; then
+/// headed by its clauses, with the text and movie it shows, the lines it replaces and the movie editable and the rest dimmed; then
 /// Otherwise, the unconditioned text and movie; then the loss line, read-only, with its cases (<see cref="DebriefText"/>).
 /// Edits go through <see cref="DebriefEditor"/>. Where the mission screen shows the debrief is
 /// docs/retail/shell/mission-screen.md#the-summary-text-box.
@@ -28,7 +28,11 @@ internal sealed class DebriefView {
 			: "Shown after a campaign mission.");
 		var source = _editor.Source;
 		if (DebriefText.Record(source) == null) {
-			EditorText.Note("This mission has no debrief.");
+			EditorText.Note("This mission has no debrief text.");
+			ImGui.PushID("debrief");
+			DrawMovie(source, -1, canInherit: false);
+			EditorText.Reason(_editor.Failure);
+			ImGui.PopID();
 			return;
 		}
 
@@ -44,7 +48,7 @@ internal sealed class DebriefView {
 			DrawOutcome(source, i + 1, outcomes[i], lines);
 		}
 
-		DrawOtherwise(source, outcomes.Count > 0, lines);
+		DrawOtherwise(source, outcomes.Count > 0, lines, loss != null);
 		DrawLosses(source, loss);
 		EditorText.Reason(_editor.Failure);
 		ImGui.PopID();
@@ -75,13 +79,13 @@ internal sealed class DebriefView {
 			EditorText.Note("Dimmed lines read as under Otherwise.");
 		}
 
-		DrawMovie(source, condition);
+		DrawMovie(source, condition, canInherit: lines.Any(line => MissionTextEditing.TextUnder(source, line.Id, condition) != null));
 		ImGui.PopID();
 	}
 
 	// The unconditioned text and movie, headed Otherwise when the debrief has outcomes.
-	private void DrawOtherwise(MissionDocument source, bool outcomes, IReadOnlyList<DebriefLine> lines) {
-		if (!ImGui.CollapsingHeader(outcomes ? "Otherwise###otherwise" : "Text###otherwise", ImGuiTreeNodeFlags.DefaultOpen)) {
+	private void DrawOtherwise(MissionDocument source, bool outcomes, IReadOnlyList<DebriefLine> lines, bool losses) {
+		if (!ImGui.CollapsingHeader(outcomes ? "Otherwise###otherwise" : "Text and movie###otherwise", ImGuiTreeNodeFlags.DefaultOpen)) {
 			return;
 		}
 
@@ -91,7 +95,7 @@ internal sealed class DebriefView {
 		}
 
 		if (lines.Count == 0) {
-			EditorText.Note("No lines besides the losses line.");
+			EditorText.Note(losses ? "No lines besides the losses line." : "No lines.");
 		}
 
 		foreach (var line in lines) {
@@ -105,7 +109,7 @@ internal sealed class DebriefView {
 			ImGui.PopID();
 		}
 
-		DrawMovie(source, -1);
+		DrawMovie(source, -1, canInherit: false);
 		ImGui.PopID();
 	}
 
@@ -156,25 +160,19 @@ internal sealed class DebriefView {
 		ImGui.EndDisabled();
 	}
 
-	// "Movie: 51", dimmed when the outcome under <condition> has none of its own; nothing when the debrief references no movie.
-	private static void DrawMovie(MissionDocument source, short condition) {
-		if (DebriefText.MovieRef(source) == -1) {
-			return;
-		}
-
-		short? own = DebriefText.MovieUnder(source, condition);
-		short? movie = own ?? DebriefText.MovieUnder(source, -1);
-		string shown = movie is null or -1 ? "Movie: none" : $"Movie: {movie}";
-		if (own == null && condition != -1) {
-			ImGui.TextDisabled(shown);
-		} else {
-			ImGui.TextUnformatted(shown);
+	// The movie the debrief plays under <condition>, -1 when no outcome holds. An outcome that is one for its movie alone
+	// keeps one of its own, as the outcome would go with it.
+	private void DrawMovie(MissionDocument source, short condition, bool canInherit) {
+		short otherwise = MissionMovieEditing.Under(source, MissionMovie.Debrief, -1) ?? MissionMovieEditing.None;
+		short? own = condition == -1 ? otherwise : MissionMovieEditing.Under(source, MissionMovie.Debrief, condition);
+		if (MovieField.Draw(MissionMovie.Debrief, own, otherwise, canInherit, out short? movie)) {
+			_editor.RequestMovie(condition, movie);
 		}
 	}
 
 	// "When the mission was won and campaign variable 250 is 1", or the condition as the Conditions list names it where
 	// its clauses cannot be read.
-	private static string When(MissionDocument source, short condition) =>
+	internal static string When(MissionDocument source, short condition) =>
 		PresenceRules.ReadCondition(source, condition).Rule is { } rule
 			? PresenceSentences.When(rule)
 			: $"When condition {condition} holds ({ConditionEditing.Describe(source.Mission, condition) ?? "missing"})";

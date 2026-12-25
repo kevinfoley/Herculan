@@ -684,9 +684,10 @@ public sealed class MissionDocument {
 	/// <summary>
 	/// Puts a record at an index of a row, the records from there on
 	/// moving up one: for a template, a GUID <c>-1</c> record, which a record picks only when it is read before it
-	/// (docs/retail/formats/msn-mission-file.md#random-tables), or a row-1 condition that a later one must be able to require
-	/// (<see cref="PresenceRules"/>). A GUID <c>-1</c> record is never exported or merged, so no <c>script.dat</c> index
-	/// moves; a condition's GUID is the caller's.
+	/// (docs/retail/formats/msn-mission-file.md#random-tables), a row-1 condition that a later one must be able to require
+	/// (<see cref="PresenceRules"/>), or a row-3 movie choice, whose GUID's last surviving record wins
+	/// (<see cref="MissionMovieEditing"/>). A GUID <c>-1</c> record is never exported or merged, so no <c>script.dat</c> index
+	/// moves; a condition's or a movie choice's GUID is the caller's.
 	/// </summary>
 	/// <param name="row">The row.</param>
 	/// <param name="index">The index to put the record at.</param>
@@ -880,6 +881,27 @@ public sealed class MissionDocument {
 
 		var before = Begin(5);
 		BitConverter.TryWriteBytes(Mission.DebriefBytes.AsSpan(DebriefText.SlotOffset(record, slot)), id);
+		return End(before);
+	}
+
+	/// <summary>Points a row-5 debrief record at a row-3 movie GUID, as <see cref="SetDebriefLine"/> points a text slot.</summary>
+	/// <param name="record">The debrief record's index in row 5.</param>
+	/// <param name="guid">The row-3 GUID, <c>-1</c> for none.</param>
+	public MsnEdit SetDebriefMovie(int record, short guid) {
+		var bytes = Mission.DebriefBytes ?? [];
+		if (record < 0 || (record + 1) * DebriefText.RecordLength > bytes.Length) {
+			throw new InvalidOperationException($"The debrief has no record {record}.");
+		}
+
+		var before = Begin(5);
+		BitConverter.TryWriteBytes(Mission.DebriefBytes.AsSpan(DebriefText.MovieOffset(record)), guid);
+		return End(before);
+	}
+
+	/// <summary>Appends a row-5 debrief record with no condition, no line and no movie: every word <c>-1</c>.</summary>
+	public MsnEdit AppendDebrief() {
+		var before = Begin(5);
+		Mission.DebriefBytes = [.. Mission.DebriefBytes ?? [], .. Enumerable.Repeat((byte)0xff, DebriefText.RecordLength)];
 		return End(before);
 	}
 

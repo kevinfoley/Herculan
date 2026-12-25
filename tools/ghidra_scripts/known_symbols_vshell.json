@@ -5536,7 +5536,13 @@
       "confidence": "high",
       "name": "Msn_ResolveRow3Ref",
       "description": "The row-3 member of Msn_ResolveRow6Ref's family.",
-      "source": "docs/retail/formats/msn-mission-file.md"
+      "source": "docs/retail/formats/msn-mission-file.md",
+      "verified": {
+        "bytes": "00415ae3+97",
+        "sha1": "f1cdb22ec1dc",
+        "scope": "body",
+        "via": "decompile"
+      }
     },
     {
       "address": "00415b44",
@@ -6450,8 +6456,14 @@
       "type": "function",
       "confidence": "high",
       "name": "MovieQueue_Contains",
-      "description": "Whether any of the ten MovieQueue_Entries carries the id; Movie_Enqueue adds nothing when it does.",
-      "source": "docs/retail/shell/movies-and-sound.md#the-shells-movies"
+      "description": "Whether any of the ten MovieQueue_Entries carries the id; Movie_Enqueue adds nothing when it does. An empty entry's id is -1, so -1 is found while any entry is empty.",
+      "source": "docs/retail/shell/movies-and-sound.md#the-shells-movies",
+      "verified": {
+        "bytes": "0041e26b+49",
+        "sha1": "9d67e83437fb",
+        "scope": "body",
+        "via": "decompile"
+      }
     },
     {
       "address": "0041e29c",
@@ -6460,7 +6472,13 @@
       "confidence": "high",
       "name": "Movie_Enqueue",
       "description": "Adds a movie to the ten-entry ring at 00485668 at write index MovieQueue_WriteIndex, when movies are on (Shell_MoviesEnabled) and the id is not already queued: the id, a rect, a palette index (0xffff for none), a flag that ends the run on the campaign map's location tab, and a callback run after it. Movie_PlayQueue plays the ring.",
-      "source": "docs/retail/shell/movies-and-sound.md#input-while-a-movie-plays"
+      "source": "docs/retail/shell/movies-and-sound.md#input-while-a-movie-plays",
+      "verified": {
+        "bytes": "0041e29c+204",
+        "sha1": "153334c64b9e",
+        "scope": "body",
+        "via": "decompile"
+      }
     },
     {
       "address": "0041e368",

@@ -307,6 +307,26 @@ public static class MissionTextEditing {
 	/// </summary>
 	public static int? PackageRecord(MissionDocument document) => document.Mission.Texts is { Length: > 0 } ? 0 : null;
 
+	/// <summary>
+	/// The index of the mission's text package (<see cref="PackageRecord"/>), appended when it has none: unconditioned, every
+	/// slot empty and no briefing movie, the shape and values of <c>TRAIN5.MSN</c>'s, as File &gt; New mission writes one
+	/// (<see cref="NewMission"/>). Its condition must be <c>-1</c>, as all 60 retail records' is
+	/// (<c>HercWorks.Query values --row 4 --field ConditionRef</c>): a record whose condition fails still writes block 13 when
+	/// it is the first read, its ids not renumbered (<c>MsnGen_ParseMsnFile</c> (<c>00417b67</c>)). A movie ref of <c>-1</c> is
+	/// left <c>-1</c> by the load, as 8 of the 60 carry it. Made inside the caller's change.
+	/// </summary>
+	/// <param name="document">The mission document.</param>
+	internal static int EnsurePackage(MissionDocument document) {
+		if (PackageRecord(document) is { } record) {
+			return record;
+		}
+
+		document.AppendUnkeyed(4, new MissionText144 {
+			ConditionRef = -1, ObjectiveLines = Unset(10), BriefingLines = Unset(30), IntelligenceLines = Unset(30), MovieRef = -1,
+		});
+		return PackageRecord(document)!.Value;
+	}
+
 	/// <summary>A list's slots in a package, its own array.</summary>
 	/// <param name="package">The text package.</param>
 	/// <param name="list">The list.</param>
@@ -338,11 +358,7 @@ public static class MissionTextEditing {
 
 	/// <summary>
 	/// Adds an empty line to a list after its last filled slot, as a new unconditioned <c>.ENG</c> record with
-	/// a new id, appending the mission's text package first when it has none: unconditioned, every slot empty and no briefing
-	/// movie, the shape and values of <c>TRAIN5.MSN</c>'s, as File &gt; New mission writes one (<see cref="NewMission"/>). Its
-	/// condition must be <c>-1</c>, as all 60 retail records' is (<c>HercWorks.Query values --row 4 --field ConditionRef</c>):
-	/// a record whose condition fails still writes block 13 when it is the first read, its ids not renumbered
-	/// (<c>MsnGen_ParseMsnFile</c> (<c>00417b67</c>)). A movie ref of <c>-1</c> is left <c>-1</c> by the load, as 8 of the 60 carry it.
+	/// a new id, appending the mission's text package first when it has none (<see cref="EnsurePackage"/>).
 	/// Throws <see cref="InvalidOperationException"/> when <see cref="WhyNoAdd"/> refuses it.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
@@ -358,13 +374,7 @@ public static class MissionTextEditing {
 		short added = NewIds(document, 1);
 		int lines = Lines(document);
 		var change = document.Change(() => {
-			if (PackageRecord(document) is not { } record) {
-				document.AppendUnkeyed(4, new MissionText144 {
-					ConditionRef = -1, ObjectiveLines = Unset(10), BriefingLines = Unset(30), IntelligenceLines = Unset(30), MovieRef = -1,
-				});
-				record = PackageRecord(document)!.Value;
-			}
-
+			int record = EnsurePackage(document);
 			document.AppendText([Entry(added, string.Empty)]);
 			document.Rewrite<MissionText144>(4, record, package => LinesOf(package, list)[slot] = added);
 			CheckLines(document, lines);

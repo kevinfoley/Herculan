@@ -134,11 +134,12 @@ public sealed class ShellMovieQueue {
 
 	/// <summary>
 	/// <c>Movie_Enqueue</c> (<c>0041e29c</c>): writes an entry at the write index and moves it on,
-	/// modulo the ring, unless movies are off or an entry anywhere in the ring already carries the id.
+	/// modulo the ring, unless movies are off or an entry anywhere in the ring already carries the id. An empty
+	/// entry's id is -1 (<c>MovieQueue_Contains</c> (<c>0041e26b</c>)), so -1, a mission with no movie, adds nothing.
 	/// Nothing stops the write landing on an entry not yet played.
 	/// </summary>
 	public void Enqueue(int id, ShellMovieRect rect, int? palette = null, bool showsLocation = false) {
-		if (!Enabled || _ring.Any(entry => entry?.Id == id)) {
+		if (!Enabled || id == -1 || _ring.Any(entry => entry?.Id == id)) {
 			return;
 		}
 

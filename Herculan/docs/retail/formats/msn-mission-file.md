@@ -212,7 +212,7 @@ A movie choice: one GUID can carry several records with different conditions and
 | `0x00` | GUID | identity (multiple instances per GUID possible) |
 | `0x02` | condition ref | 86 of 194 real (44%), the highest condition usage of any row (row #1 43.4%, row #12 43.1%) |
 | `0x04` | ? | compound pair: `-1` or `-99`; `-99` correlates 100% with real `0x02` |
-| `0x06` | movie id | 54 distinct values; fetched by rows #4 and #5 |
+| `0x06` | movie id | 54 distinct values; fetched by rows #4 and #5. Every briefing's is below `0x24`, and every debrief's from `0x24` to `0x43` |
 
 
 ## Row #7 field decode — the heading record (`DAT_00470650`, 10 bytes/record)
@@ -252,7 +252,7 @@ A mission timer: an action that arms it, a delay, and the actions fired when the
 | `0x02–0x14` | **objective lines** → `.ENG` ids (10 slots) | 1–4 real slots; mean 2.3. **The objective list as the player is shown it**, and what `script.dat` block 13 is built from ([`script-dat.md`](script-dat.md)). Always a consecutive run |
 | `0x16–0x50` | **briefing lines** → `.ENG` ids (30 slots) | 0–4 real slots; mean 1.8 |
 | `0x52–0x8c` | **intelligence lines** → `.ENG` ids (30 slots) | 0–3 real slots; mode 1 |
-| `0x8e` | ref→row #3 | 87% real; replaced at load by that record's value, **the briefing movie id** |
+| `0x8e` | ref→row #3 | 87% real; replaced at load by that record's value, **the briefing movie id**. `-1` stays `-1`, no movie. For a GUID with no surviving record `Msn_ResolveRow3Ref` (`00415ae3`) answers `-1` and the load reads the word 2 bytes before the row's array, out of bounds; every retail GUID has an unconditioned record |
 
 All three arrays are ids into the mission's own [`.ENG` table](#the-eng-string-table), renumbered at load into `mission.str` lines. A campaign load hands the first record to `Career_SetBriefing` (`00412ece`), which copies the arrays and the movie id into the save's career block, where the mission tab reads them ([`../shell/campaign-loop.md`](../shell/campaign-loop.md#loading-the-careers-mission)).
 
