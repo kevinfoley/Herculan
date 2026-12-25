@@ -27,6 +27,12 @@ public static class Es1TweakSettingDefinitions {
 	/// </summary>
 	private static bool ExpansionMakesUnnecessary() => Host.Es1GameModule.RunningBuild?.IsExpansion == true;
 
+	/// <summary>The reason a tweak of the expansion's own missions gives for being disabled (<see cref="NeedsExpansion"/>).</summary>
+	private const string NeedsExpansionReasonKey = "tweak.es1_needs_expansion";
+
+	/// <summary>The test of a tweak that does nothing without the expansion: whether the running install runs the base game.</summary>
+	private static bool NeedsExpansion() => Host.Es1GameModule.RunningBuild?.IsExpansion != true;
+
 	#region PREFERENCES/BALANCE
 	/// <summary>
 	/// Metaltech: Earthsiege's maximum height, whose own height is the screen's 200 rows
@@ -45,13 +51,13 @@ public static class Es1TweakSettingDefinitions {
 	/// </summary>
 	public static readonly TweakChoiceDefinition FrameRate = new("tweak.es1_frame_rate", defaultValue: 24, recommendedValue: 24, () => FrameRates);
 
-	/// <summary><see cref="WeaponRange"/>'s value for retail's ranges, which follow the frame rate.</summary>
+	/// <summary><see cref="WeaponRange"/>'s value for the base game's retail ranges, which follow the frame rate, on either build.</summary>
 	public const int WeaponRangeFrameRate = 0;
 
-	/// <summary><see cref="WeaponRange"/>'s value for the expansion's: gun rounds fly as at 10 frames a second, missiles follow the frame rate.</summary>
+	/// <summary><see cref="WeaponRange"/>'s and <see cref="ExpansionWeaponRange"/>'s value for the expansion's: gun rounds fly as at 10 frames a second, missiles follow the frame rate.</summary>
 	public const int WeaponRangeExpansion = 1;
 
-	/// <summary>The entries <see cref="WeaponRange"/> offers: retail's, the expansion's, and a pin at each of <see cref="FrameRates"/>.</summary>
+	/// <summary>The entries <see cref="WeaponRange"/> offers: the base game's retail, the expansion's, and a pin at each of <see cref="FrameRates"/>.</summary>
 	private static readonly TweakChoice[] WeaponRanges = [
 		new(WeaponRangeFrameRate, "tweak.es1_weapon_range.frame_rate"),
 		new(WeaponRangeExpansion, "tweak.es1_weapon_range.expansion"),
@@ -59,16 +65,37 @@ public static class Es1TweakSettingDefinitions {
 	];
 
 	/// <summary>
-	/// How far gun rounds and missiles fly: as retail's, by the frame rate; as the expansion's, gun rounds as at 10 frames a
-	/// second; or both as at a frame rate chosen apart from <see cref="FrameRate"/>. This engine's invention but for the
-	/// first. It replaces the "Full cannon range" tweak, whose on reads as the expansion's. See
+	/// How far gun rounds and missiles fly in the original campaign's battle set, on either build: as the base game's, by
+	/// the frame rate; as the expansion's, gun rounds as at 10 frames a second; or both as at a frame rate chosen apart
+	/// from <see cref="FrameRate"/>. The first is the base game's retail and the second the expansion's; the pins are this
+	/// engine's invention. It replaces the "Full cannon range" tweak, whose on reads as the expansion's. See
 	/// <see cref="Projectiles.Es1WeaponRange"/>.
-	/// <para>The explanation's table: each pin's reach for an autocannon, an <c>EMP</c> and a HERC's missile flown straight,
+	/// <para><see cref="RangeTable"/> is the explanation's table: each pin's reach for an autocannon, an <c>EMP</c> and a HERC's missile flown straight,
 	/// worked from docs/es1/simulation/projectiles.md#the-reach and docs/es1/simulation/rockets.md#the-reach.</para>
 	/// </summary>
 	public static readonly TweakChoiceDefinition WeaponRange = new("tweak.es1_weapon_range", defaultValue: 24,
-		recommendedValue: 24, () => WeaponRanges,
-		new TweakExplanationTable(
+		recommendedValue: 24, () => WeaponRanges, RangeTable("tweak.es1_weapon_range.expansion"),
+		legacyId: "tweak.es1_real_time_round_life", fromLegacy: on => on ? WeaponRangeExpansion : WeaponRangeFrameRate);
+
+	/// <summary>The entries <see cref="ExpansionWeaponRange"/> offers: the expansion's, which is its retail, and the pins.</summary>
+	private static readonly TweakChoice[] ExpansionWeaponRanges = [
+		new(WeaponRangeExpansion, "tweak.es1_weapon_range_battleset_2.expansion"),
+		.. FrameRates.Select(f => new TweakChoice(f.Value, "tweak.es1_weapon_range.pinned", f.Value)),
+	];
+
+	/// <summary>
+	/// <see cref="WeaponRange"/> for the expansion's own missions, battle set 1, which the game lists as BATTLESET 2. Its
+	/// autocannon rounds lose damage as they fly (<see cref="Sim.Es1SimGlobals.GunRoundFalloff"/>), so the expansion's
+	/// ranges are the default. A pin shortens the flight and leaves the falloff's rate as it is.
+	/// <para>Disabled on an install that runs the base game (<see cref="NeedsExpansion"/>).</para>
+	/// </summary>
+	public static readonly TweakChoiceDefinition ExpansionWeaponRange = new("tweak.es1_weapon_range_battleset_2",
+		defaultValue: WeaponRangeExpansion, recommendedValue: WeaponRangeExpansion, () => ExpansionWeaponRanges,
+		RangeTable("tweak.es1_weapon_range_battleset_2.expansion"),
+		disabledWhen: NeedsExpansion, disabledReasonKey: NeedsExpansionReasonKey);
+
+	// The weapon range explanations' table, its last row labelled expansionKey.
+	private static TweakExplanationTable RangeTable(string expansionKey) => new(
 			["tweak.es1_weapon_range.table.pinned", "tweak.es1_weapon_range.table.autocannon", "tweak.es1_weapon_range.table.emp",
 				"tweak.es1_weapon_range.table.missile"],
 			[
@@ -77,9 +104,8 @@ public static class Es1TweakSettingDefinitions {
 				["24 FPS", "211 m", "149 m", "518 m"],
 				["30 FPS", "169 m", "120 m", "344 m"],
 				["40 FPS", "128 m", "90 m", "211 m"],
-				["tweak.es1_weapon_range.expansion", "510 m", "360 m", "tweak.es1_weapon_range.table.follows"],
-			]),
-		legacyId: "tweak.es1_real_time_round_life", fromLegacy: on => on ? WeaponRangeExpansion : WeaponRangeFrameRate);
+				[expansionKey, "510 m", "360 m", "tweak.es1_weapon_range.table.follows"],
+			]);
 
 	/// <summary><see cref="GameplayRate"/>'s value for retail's per-tick steps, which follow the frame rate.</summary>
 	public const int GameplayRateFrameRate = 0;
@@ -104,7 +130,7 @@ public static class Es1TweakSettingDefinitions {
 	/// in the order the Tweaks menu's Preferences/Balance section lists them. The aspect ratio decides whether a window
 	/// wider than 4:3 shows the canvas beside the screen (<see cref="View.Es1ScreenPresenter.ShowsCanvas"/>).
 	/// </summary>
-	public static readonly IReadOnlyList<TweakChoiceDefinition> Choices = [TweakSettingDefinitions.AspectRatio, MaximumHeight, FrameRate, WeaponRange, GameplayRate];
+	public static readonly IReadOnlyList<TweakChoiceDefinition> Choices = [TweakSettingDefinitions.AspectRatio, MaximumHeight, FrameRate, WeaponRange, ExpansionWeaponRange, GameplayRate];
 	#endregion
 
 	#region COSMETIC

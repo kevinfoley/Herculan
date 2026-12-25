@@ -22,7 +22,7 @@ namespace Herculan.Engine.Menus;
 /// buttons set those alone. Choice settings (<see cref="TweakChoiceDefinition"/>) go in a "Preferences/Balance" section
 /// above the checkboxes, each a dropdown; Defaults and Recommended set them, and None and All leave them as they are.</para>
 ///
-/// <para>A setting the running game has disabled (<see cref="TweakSettingDefinition{T}.IsDisabled"/>) is drawn greyed,
+/// <para>A setting the running game has disabled (<see cref="SettingDefinition{T}.IsDisabled"/>) is drawn greyed,
 /// its tooltip its reason, and the presets leave its value as it is.</para>
 /// </summary>
 public sealed class TweaksMenu {
@@ -201,6 +201,8 @@ public sealed class TweaksMenu {
 				}
 			}
 
+			bool disabled = definition.IsDisabled;
+			ImGui.BeginDisabled(disabled);
 			if (ImGui.BeginCombo($"##{definition.ID}", preview)) {
 				foreach (var choice in choices) {
 					bool selected = choice.Value == current;
@@ -214,6 +216,11 @@ public sealed class TweaksMenu {
 				}
 
 				ImGui.EndCombo();
+			}
+
+			ImGui.EndDisabled();
+			if (disabled && ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled)) {
+				ScaledImGui.Tooltip(_localization.GetStringOrKey(definition.DisabledReasonKey!));
 			}
 
 			if (definition.Explanation != null) {
@@ -380,7 +387,7 @@ public sealed class TweaksMenu {
 			_settings.SetSettingValue(setting, setting.DefaultValue);
 		}
 
-		foreach (var setting in _offeredChoices) {
+		foreach (var setting in _offeredChoices.Where(d => !d.IsDisabled)) {
 			_settings.SetChoiceValue(setting, setting.DefaultValue);
 		}
 	}
@@ -390,7 +397,7 @@ public sealed class TweaksMenu {
 			_settings.SetSettingValue(setting, setting.RecommendedValue);
 		}
 
-		foreach (var setting in _offeredChoices) {
+		foreach (var setting in _offeredChoices.Where(d => !d.IsDisabled)) {
 			_settings.SetChoiceValue(setting, setting.RecommendedValue);
 		}
 	}

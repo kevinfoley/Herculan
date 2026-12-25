@@ -116,10 +116,11 @@ tweak.es1_mute_sfx_while_paused.description  Earthsiege a plusieurs courts effet
 tweak.es1_no_free_repair_level.display_name  Pas de réparation gratuite
 tweak.es1_no_free_repair_level.description  Sur l'écran SYSTEM REPAIR, PROCEED ne garde que les réparations payées avec + et −. Le jeu original répare l'élément jusqu'au niveau qu'affiche la liste STATUS, qui après un + est un niveau de plus que ce que vous avez payé.
 tweak.es1_unnecessary_with_expansion  Cet ajustement n'est pas nécessaire quand l'extension est installée.
+tweak.es1_needs_expansion  Cet ajustement nécessite l'extension.
 tweak.choice.fps  {0} FPS
 tweak.es1_frame_rate.display_name  Fréquence d'images
 tweak.es1_frame_rate.description  La fréquence d'images à laquelle le jeu tourne. Le jeu original tournait aussi vite que l'ordinateur le permettait, et plusieurs choses y dépendent de la fréquence d'images : la portée des armes, la vitesse à laquelle les HERC tournent et accélèrent, la vitesse de recharge des boucliers et des armes à énergie, et la vitesse à laquelle les tourelles des bases suivent leur cible.
-tweak.es1_weapon_range.display_name  Portée des armes
+tweak.es1_weapon_range.display_name  Portée des armes (campagne de base)
 tweak.es1_weapon_range.description  La distance que parcourent les obus des canons automatiques et des EMP, ainsi que les missiles. Dans le jeu original, cette distance dépend de la fréquence d'images ; l'extension fait voler les obus des canons automatiques et des EMP aussi loin qu'à 10 FPS, quelle que soit la fréquence d'images.
 tweak.es1_weapon_range.frame_rate  Suivre la fréquence d'images (original)
 tweak.es1_weapon_range.expansion  Extension
@@ -130,6 +131,10 @@ tweak.es1_weapon_range.table.autocannon  Canon automatique
 tweak.es1_weapon_range.table.emp  EMP
 tweak.es1_weapon_range.table.missile  Missile
 tweak.es1_weapon_range.table.follows  Suit la fréquence d'images
+tweak.es1_weapon_range_battleset_2.display_name  Portée des armes (Battleset 2)
+tweak.es1_weapon_range_battleset_2.description  La distance que parcourent les obus des canons automatiques et des EMP, ainsi que les missiles, dans la campagne et les missions propres à l'extension, Battleset 2.
+tweak.es1_weapon_range_battleset_2.expansion  Comme dans l'extension
+tweak.es1_weapon_range_battleset_2.explanation  L'extension fait voler les obus des canons automatiques et des EMP à la même distance quelle que soit la fréquence d'images, plus loin que dans le jeu de base au-dessus de 10 FPS. Dans Battleset 2, elle compense en réduisant les dégâts des obus des canons automatiques à mesure qu'ils avancent : environ la moitié à 255 m, et presque rien à 510 m. « Comme dans l'extension » conserve ce comportement, et les missiles suivent la fréquence d'images. Les autres choix font voler toutes ces armes aussi loin que dans le jeu de base à cette fréquence d'images. Les obus des canons automatiques perdent toujours des dégâts avec la distance ; une portée réduite les rend donc plus faibles, dans l'ensemble, que dans les deux jeux originaux.
 tweak.es1_gameplay_rate.display_name  Jeu indépendant de la fréquence d'images
 tweak.es1_gameplay_rate.description  La vitesse à laquelle les HERC mettent les gaz, accélèrent et tournent, à laquelle les boucliers et les armes à énergie se rechargent, et à laquelle tournent les tourelles et les radars des bases. Dans le jeu original, tout cela s'accélère avec la fréquence d'images ; réglé sur une fréquence d'images, cela se déroule comme à cette fréquence, quelle que soit la fréquence d'images. La portée des armes a son propre réglage, et les volants le réglage « Vitesse des volants d'Earthsiege 2 ».
 tweak.es1_gameplay_rate.frame_rate  Suivre la fréquence d'images (original)

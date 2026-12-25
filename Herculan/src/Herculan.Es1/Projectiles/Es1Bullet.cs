@@ -194,7 +194,7 @@ public sealed class Es1Bullet : Es1Projectile {
 		}
 
 		bool expansion = globals.Build.IsExpansion;
-		(Age, bool aged) = Es1WeaponRange.Step(Age, type?.Lifetime ?? 0, clock, missile: false, expansion);
+		(Age, bool aged) = Es1WeaponRange.Step(Age, type?.Lifetime ?? 0, globals, missile: false);
 		if (aged) {
 			return 1;
 		}

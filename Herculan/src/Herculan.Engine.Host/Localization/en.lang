@@ -118,10 +118,11 @@ tweak.es1_mute_sfx_while_paused.description  Earthsiege has several short loopin
 tweak.es1_no_free_repair_level.display_name  No free repair level
 tweak.es1_no_free_repair_level.description  On the SYSTEM REPAIR screen, PROCEED keeps only the repairs you paid for with + and −. Retail repairs the item to the level the STATUS list shows, which after a + is one level more than you paid for.
 tweak.es1_unnecessary_with_expansion  This tweak is not necessary when the expansion is installed.
+tweak.es1_needs_expansion  This tweak needs the Expansion Pack.
 tweak.choice.fps  {0} FPS
 tweak.es1_frame_rate.display_name  Frame rate
 tweak.es1_frame_rate.description  The frame rate the game runs at. The original game ran as fast as the computer allowed, and several things in it depend on the frame rate: how far weapons fire, how fast HERCs turn and accelerate, how fast shields and energy weapons recharge, and how fast base turrets track.
-tweak.es1_weapon_range.display_name  Weapon ranges
+tweak.es1_weapon_range.display_name  Weapon ranges (base campaign)
 tweak.es1_weapon_range.description  How far autocannon rounds, EMP rounds and missiles fly. In the original game the distance depends on the frame rate; the expansion made autocannon and EMP rounds fly as far as they would at 10 FPS, at any frame rate.
 tweak.es1_weapon_range.frame_rate  Follow frame rate (retail)
 tweak.es1_weapon_range.expansion  Expansion
@@ -132,6 +133,10 @@ tweak.es1_weapon_range.table.autocannon  Autocannon
 tweak.es1_weapon_range.table.emp  EMP
 tweak.es1_weapon_range.table.missile  Missile
 tweak.es1_weapon_range.table.follows  Follows frame rate
+tweak.es1_weapon_range_battleset_2.display_name  Weapon ranges (Battleset 2)
+tweak.es1_weapon_range_battleset_2.description  How far autocannon rounds, EMP rounds and missiles fly in the Expansion Pack's own campaign and missions, Battleset 2.
+tweak.es1_weapon_range_battleset_2.expansion  As in the Expansion
+tweak.es1_weapon_range_battleset_2.explanation  The Expansion Pack makes autocannon and EMP rounds fly the same distance at any frame rate, farther than they fly in the base game above 10 FPS. In Battleset 2, it balances this by making autocannon rounds do less damage the farther they fly: about half at 255 m, and almost none at 510 m. "As in the Expansion" keeps this as it was, and missiles follow the frame rate. The other choices make all of these weapons fly as far as they would in the base game at that frame rate. Autocannon rounds still lose damage with distance, so a shorter range makes them weaker overall than either original game.
 tweak.es1_gameplay_rate.display_name  Framerate-independent gameplay
 tweak.es1_gameplay_rate.description  How fast HERCs throttle up, accelerate and turn, how fast shields and energy weapons recharge, and how fast base turrets and radar dishes turn. In the original game these speed up with the frame rate; set to a frame rate, they run as they would at that frame rate, whatever the frame rate is. Weapon ranges have their own setting, and flyers the "Flyer speed matches Earthsiege 2" tweak.
 tweak.es1_gameplay_rate.frame_rate  Follow frame rate (retail)

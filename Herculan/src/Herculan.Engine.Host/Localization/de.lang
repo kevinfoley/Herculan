@@ -116,10 +116,11 @@ tweak.es1_mute_sfx_while_paused.description  Earthsiege hat mehrere kurze, sich 
 tweak.es1_no_free_repair_level.display_name  Keine kostenlose Reparaturstufe
 tweak.es1_no_free_repair_level.description  Im Bildschirm SYSTEM REPAIR behält PROCEED nur die Reparaturen, die Sie mit + und − bezahlt haben. Das Originalspiel repariert das Teil bis zu der Stufe, die die Liste STATUS zeigt, und die ist nach einem + eine Stufe höher als bezahlt.
 tweak.es1_unnecessary_with_expansion  Diese Optimierung ist nicht nötig, wenn die Erweiterung installiert ist.
+tweak.es1_needs_expansion  Diese Optimierung benötigt die Erweiterung.
 tweak.choice.fps  {0} FPS
 tweak.es1_frame_rate.display_name  Bildrate
 tweak.es1_frame_rate.description  Die Bildrate, mit der das Spiel läuft. Das Originalspiel lief so schnell, wie der Computer es zuließ, und einiges darin hängt von der Bildrate ab: wie weit Waffen reichen, wie schnell HERCs wenden und beschleunigen, wie schnell sich Schilde und Energiewaffen aufladen und wie schnell die Geschütztürme von Basen ihr Ziel verfolgen.
-tweak.es1_weapon_range.display_name  Waffenreichweiten
+tweak.es1_weapon_range.display_name  Waffenreichweiten (Grundkampagne)
 tweak.es1_weapon_range.description  Wie weit Geschosse von Maschinenkanonen und EMP sowie Raketen fliegen. Im Originalspiel hängt die Entfernung von der Bildrate ab; die Erweiterung ließ Maschinenkanonen- und EMP-Geschosse bei jeder Bildrate so weit fliegen wie bei 10 FPS.
 tweak.es1_weapon_range.frame_rate  Bildrate folgen (Original)
 tweak.es1_weapon_range.expansion  Erweiterung
@@ -130,6 +131,10 @@ tweak.es1_weapon_range.table.autocannon  Maschinenkanone
 tweak.es1_weapon_range.table.emp  EMP
 tweak.es1_weapon_range.table.missile  Rakete
 tweak.es1_weapon_range.table.follows  Folgt der Bildrate
+tweak.es1_weapon_range_battleset_2.display_name  Waffenreichweiten (Battleset 2)
+tweak.es1_weapon_range_battleset_2.description  Wie weit Geschosse von Maschinenkanonen und EMP sowie Raketen in der eigenen Kampagne und den Missionen der Erweiterung, Battleset 2, fliegen.
+tweak.es1_weapon_range_battleset_2.expansion  Wie in der Erweiterung
+tweak.es1_weapon_range_battleset_2.explanation  Die Erweiterung lässt Maschinenkanonen- und EMP-Geschosse bei jeder Bildrate gleich weit fliegen, weiter als im Grundspiel bei mehr als 10 FPS. In Battleset 2 gleicht sie das aus, indem Maschinenkanonengeschosse mit zunehmender Flugstrecke weniger Schaden anrichten: etwa die Hälfte bei 255 m und fast keinen bei 510 m. „Wie in der Erweiterung“ behält das bei, und Raketen folgen der Bildrate. Die anderen Einstellungen lassen all diese Waffen so weit fliegen, wie sie es im Grundspiel bei dieser Bildrate täten. Maschinenkanonengeschosse verlieren weiterhin mit der Entfernung an Schaden, daher sind sie bei kürzerer Reichweite insgesamt schwächer als in beiden Originalspielen.
 tweak.es1_gameplay_rate.display_name  Bildratenunabhängiges Spielgeschehen
 tweak.es1_gameplay_rate.description  Wie schnell HERCs Schub geben, beschleunigen und wenden, wie schnell sich Schilde und Energiewaffen aufladen und wie schnell sich die Geschütztürme und Radarschüsseln von Basen drehen. Im Originalspiel wird all das mit der Bildrate schneller; auf eine Bildrate eingestellt, läuft es so, wie es bei dieser Bildrate liefe, ganz gleich, wie hoch die Bildrate ist. Die Waffenreichweiten haben eine eigene Einstellung, die Flieger die Optimierung „Fliegertempo wie in Earthsiege 2“.
 tweak.es1_gameplay_rate.frame_rate  Bildrate folgen (Original)

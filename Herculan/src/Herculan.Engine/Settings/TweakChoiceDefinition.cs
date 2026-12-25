@@ -39,9 +39,16 @@ public sealed class TweakChoiceDefinition : SettingDefinition<int> {
 	/// </param>
 	/// <param name="fromLegacy">The value a stored <paramref name="legacyId"/> value stands for.</param>
 	/// <param name="hidden">Whether the menu leaves the setting out.</param>
+	/// <param name="disabledWhen">
+	/// The game's test of whether the setting is disabled, or null for one that never is (<see cref="SettingDefinition{T}.IsDisabled"/>).
+	/// </param>
+	/// <param name="disabledReasonKey">
+	/// The localization key of why it is disabled, shown as the dropdown's tooltip; required with <paramref name="disabledWhen"/>.
+	/// </param>
 	public TweakChoiceDefinition(string id, int defaultValue, int recommendedValue, Func<IReadOnlyList<TweakChoice>> choices,
-			TweakExplanationTable? explanation = null, string? legacyId = null, Func<bool, int>? fromLegacy = null, bool hidden = false)
-		: base(id, defaultValue, recommendedValue, hidden) {
+			TweakExplanationTable? explanation = null, string? legacyId = null, Func<bool, int>? fromLegacy = null, bool hidden = false,
+			Func<bool>? disabledWhen = null, string? disabledReasonKey = null)
+		: base(id, defaultValue, recommendedValue, hidden, disabledWhen, disabledReasonKey) {
 		_choices = choices;
 		Explanation = explanation;
 		ExplanationKey = $"{id}.explanation";

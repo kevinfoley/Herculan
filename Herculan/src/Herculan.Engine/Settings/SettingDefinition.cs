@@ -11,7 +11,27 @@ public interface ISettingDefinition<T> {
 }
 
 public class SettingDefinition<T> : ISettingDefinition<T> {
-	public SettingDefinition(string id, T defaultValue, T recommendedValue, bool hidden = false) {
+	private readonly Func<bool>? _disabledWhen;
+
+	/// <param name="id">The setting's identifier (<see cref="ID"/>).</param>
+	/// <param name="defaultValue">The value it takes with none stored.</param>
+	/// <param name="recommendedValue">The value the "Recommended" preset applies.</param>
+	/// <param name="hidden">Whether the settings UI leaves it out.</param>
+	/// <param name="disabledWhen">
+	/// The game's test of whether the setting is disabled, or null for one that never is (<see cref="IsDisabled"/>).
+	/// </param>
+	/// <param name="disabledReasonKey">
+	/// The localization key of why it is disabled, which the settings UI shows as its tooltip; required with
+	/// <paramref name="disabledWhen"/>.
+	/// </param>
+	public SettingDefinition(string id, T defaultValue, T recommendedValue, bool hidden = false,
+			Func<bool>? disabledWhen = null, string? disabledReasonKey = null) {
+		if ((disabledWhen == null) != (disabledReasonKey == null)) {
+			throw new ArgumentException("A disabled test needs a reason key, and a reason key a test.", nameof(disabledReasonKey));
+		}
+
+		_disabledWhen = disabledWhen;
+		DisabledReasonKey = disabledReasonKey;
 		ID = id;
 		DisplayNameKey = $"{id}.display_name";
 		DescriptionKey = $"{id}.description";
@@ -49,4 +69,14 @@ public class SettingDefinition<T> : ISettingDefinition<T> {
 	/// future settings that have not been implemented in code yet.
 	/// </summary>
 	public bool Hidden { get; }
+
+	/// <summary>
+	/// Whether the setting does nothing in the running game, by the test the game supplied: the Tweaks window greys it and
+	/// leaves it out of its presets, and its stored value is kept. The game's code takes its own path then, whatever the
+	/// value; the test only tells the window.
+	/// </summary>
+	public bool IsDisabled => _disabledWhen?.Invoke() == true;
+
+	/// <summary>The localization key of why <see cref="IsDisabled"/>, or null for a setting that is never disabled.</summary>
+	public string? DisabledReasonKey { get; }
 }

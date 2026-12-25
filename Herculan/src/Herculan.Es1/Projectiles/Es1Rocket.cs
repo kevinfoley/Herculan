@@ -155,7 +155,7 @@ public sealed class Es1Rocket : Es1Projectile {
 			StepCellFrame(_flameSequence);
 		}
 
-		(Age, bool aged) = Es1WeaponRange.Step(Age, type?.Lifetime ?? 0, clock, missile: true, tick.Globals.Build.IsExpansion);
+		(Age, bool aged) = Es1WeaponRange.Step(Age, type?.Lifetime ?? 0, tick.Globals, missile: true);
 		if (aged) {
 			ended = 1;
 		} else {
