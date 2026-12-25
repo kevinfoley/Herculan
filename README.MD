@@ -15,7 +15,7 @@ The HERCULAN Engine is a cross-platform reimplementation of the engine used in _
 
 ### Features
 
-- Play _Earthsiege_ (base game only) and _Earthsiege 2_, at any resolution, with support for widescreen/ultra-widescreen (menus render at 4:3).
+- Play _Earthsiege_ and _Earthsiege 2_, at any resolution, with support for widescreen/ultra-widescreen (menus render at 4:3). The ES1 Expansion Pack is also available, currently in alpha.
 - Supports modern joysticks and gamepads, with customizable bindings (the original keyboard bindings are not currently customizable).
 - Hardware-accelerated rendering that almost perfectly matches the original software renderers.
 - Runs on Windows and Linux, with potential macOS support in the future.
@@ -78,7 +78,8 @@ If you find that the above links are not working, there are mirrors and other we
 
 HERCULAN supports the following versions of the original games:
 
-- _Metaltech: Earthsiege_ version 1.0 (tested with the 1996 CD re-release; the original 1994 release should work as well). The expansion is _not_ currently supported.
+- _Metaltech: Earthsiege_ version 1.0 (tested with the 1996 CD re-release; the original 1994 release should work as well).
+- The _Metaltech: Earthsiege Expansion Pack_ (support is currently in alpha).
 - _Earthsiege 2_ version 1.0 (either the 1996 CD or the Hi-Rez ISO) and version 1.10 (the 1997 "Gold Games 2" release).
 
 HERCULAN can use an existing install already on your computer, an original CD, or a compatible disc image (`.iso`, `.bin`, `.cue`).
@@ -97,6 +98,27 @@ Download the engine for your platform from the [Releases](https://github.com/kev
 After you select which game you want to play, HERCULAN will look for an existing install. If an existing install isn't found, HERCULAN will give you the option of manually locating an existing install, or creating a new install from a CD or disc image.
 
 An install from a disc leaves some files on the disc, such as the movies and _Earthsiege 2_'s music, so keep the CD or disc image where it is after installing.
+
+#### 4. Upgrading from ES1 to the ES1 Expansion Pack
+
+If you have the _Metaltech: Earthsiege_ base game installed and would like to upgrade it to the Expansion Pack, you will need the Expansion Pack CD or a disc image of it (the `Earthsiege.iso` download linked above contains only the base game):
+
+0. Optionally, back up your ES1 install directory, as the upgrade is irreversible.
+1. Start HERCULAN Engine and enter ES1.
+2. From the shell, press Shift+Esc to open the HERCULAN menu bar.
+3. Select "Settings".
+4. Near the top of the Settings window, choose "Install the Expansion".
+5. Choose your Expansion Pack CD or disc image, then select "Install".
+6. When it finishes, select "Use This Install". Keep the CD or disc image where it is, as the game still plays its movies from it.
+
+If you do not have a prior install of ES1, install the base game first, then follow the steps above. You will need both discs or disc images.
+
+##### Things to know about the ES1 Expansion Pack
+- The entire original campaign can be played in an Expansion Pack install, though the game balance has changed a bit.
+- The Expansion Pack introduces difficulty settings for campaigns, but you can only set the difficulty at the start of a new campaign.
+- You can transfer your career from the base game to the expansion's campaign ("Battleset 2"), which gives you the option to import your HERCs from the original career. Your difficulty is imported as-is and cannot be changed. For a career created in the base game with no Expansion Pack, the difficulty is always BRUTAL (unless you transfer a career still on the very first mission, in which case the difficulty is TRAINING).
+- The Expansion Pack introduces a new bug, where any damage that penetrates armor will always destroy all internal components in that body part. You can fix this with a Tweak.
+- To switch between the original campaign and expansion campaign ("Battleset 2"), go to **Options > Load Battleset**.
 
 ### Playing
 
