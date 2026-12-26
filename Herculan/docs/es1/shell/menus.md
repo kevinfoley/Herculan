@@ -206,6 +206,8 @@ Addresses in this section are `ES1XGO`'s, the expansion's `GO.EXE`.
 3. plays `fe_vict.ttm`, `ff_vict.ttm` or `fg_vict.ttm`;
 4. plays `intro\earth.ttm` and opens the home menu, as the base game's does.
 
+The case does not test the battle set `0009e5b8`, so a career won in battle set 0, the base game's campaign, ends on the same scripts and film. `GO.EXE` holds no `end_win` name; the three scripts are still in the install's `SHELL0.VOL`.
+
 `-A` skips the intro scripts and `endfa.ttm` here as in the base game ([the command line](startup.md#the-command-line)), so it is the switch that lets the film play.
 
 ### The expansion's screen switch

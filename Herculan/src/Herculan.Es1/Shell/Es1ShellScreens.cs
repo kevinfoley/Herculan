@@ -495,6 +495,15 @@ public sealed class Es1ShellScreens {
 	/// <summary>The script either ending of a career closes with, in <c>intro\</c>.</summary>
 	private const string EarthScript = "earth.ttm";
 
+	/// <summary>
+	/// Whether the expansion plays the base game's ending, <see cref="WonScripts"/> behind
+	/// <see cref="Es1ShellSound.Intro2Track"/>, for a career won in battle set 0. Off, retail's: the expansion's ending
+	/// whatever the battle set (docs/es1/shell/menus.md#the-expansions-first-screen).
+	/// <b>This engine's own</b>, from <see cref="Settings.Es1TweakSettingDefinitions.OriginalCampaignEnding"/>.
+	/// </summary>
+	public static bool OriginalCampaignEnding =>
+		Engine.Settings.TweakSettings.Current.GetSettingValue(Settings.Es1TweakSettingDefinitions.OriginalCampaignEnding);
+
 	/// <summary><c>Career_PeekNextCampaign</c>'s low byte for a won career, 99 (<c>'c'</c>), and for a lost one, −1.</summary>
 	private const int CareerWon = 0x63, CareerLost = 0xff;
 
@@ -527,7 +536,7 @@ public sealed class Es1ShellScreens {
 			OpenHomeMenu(mission);
 		} else {
 			switch (roster.PeekNextCampaign(roster.CurrentRecord) & 0xff) {
-				case CareerWon when data.Build.IsExpansion:
+				case CareerWon when data.Build.IsExpansion && !(data.SelectedBattleSet == 0 && OriginalCampaignEnding):
 					foreach (var wait in PlayFilm(ExpansionWonFilm, ExpansionWonScript, presentFrame, pollDeviceBlock)) {
 						yield return wait;
 					}
