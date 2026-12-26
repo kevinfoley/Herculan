@@ -58,7 +58,7 @@ Addresses are `ES1GO` image addresses ([the X-32 executable](../formats/x32-exec
 
 **Kind 7's second line**, the word `0008159e`, which the answer shows after the first ([the answer](#the-answer)), is set while it is −1:
 
-- `0x20`, on a new Cybrid technology brought back, plus a draw below 1, always 0, when the text at `0007d808` differs from `NONE` (`REPNE SCASB` measures `000815a2` and `REPE CMPSB` compares five bytes); `Debriefing_NewTechText` (`0007d808`) holds `NONE` on every path found ([the results panel](debriefing.md#the-results-panel)), so this line is not reached;
+- `0x20`, on a new Cybrid technology brought back, plus a draw below 1, always 0, when the text at `0007d808` differs from `NONE` (`REPNE SCASB` measures `000815a2` and `REPE CMPSB` compares five bytes); `Debriefing_NewTechText` (`0007d808`) always holds `NONE` ([the results panel](debriefing.md#the-results-panel)), so this line is not reached;
 - `0x22`, on a lot of salvage brought back, in the band 96 and above, when the mission's salvage `0007fcf4` is above 20000, compared unsigned;
 - `0x1e`, the record for HERCs lost by a single pilot, in the band 1 to 50, when the squad's losses `0007ebca` are above 1, compared signed.
 

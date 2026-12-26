@@ -176,7 +176,7 @@ The file is an `int16` count and that many 8-byte records, nothing after them:
 
 `Mission_OutcomeGrade`, given an ordinal and a kind, returns the ordinal's word of the table at `000810f4`, 0, 0, 1, 1, 1, 2, 2, 3, 3, 0, when the kind is 0, 1, 2 or 6, and of the table at `00081108`, 0, 0, 1, 1, 2, 2, 3, 3, otherwise, with no bounds test. The debriefing's talking head takes its line from the same value ([the kinds](../shell/message-box.md#the-kinds)).
 
-`Tech_WriteWeaponFlags` (`00001f2b`) writes the 17 weapons' available bytes to a stream, one byte each; `CareerRecord_WriteWeaponFlags` (`000160ac`) calls it with the record's state. `Tech_FormatLockedName` (`0000216f`), given the state, an index and a kind, copies the item's name into `Debriefing_NewTechText` (`0007d808`) when it is not yet available ([Open](#open)).
+`Tech_WriteWeaponFlags` (`00001f2b`) writes the 17 weapons' available bytes to a stream, one byte each; `CareerRecord_WriteWeaponFlags` (`000160ac`) calls it with the record's state. `Tech_FormatLockedName` (`0000216f`), given the state, an index and a kind, copies the item's name into `Debriefing_NewTechText` (`0007d808`) when it is not yet available; nothing calls it ([the results panel](../shell/debriefing.md#the-results-panel)).
 
 ### The retail files
 

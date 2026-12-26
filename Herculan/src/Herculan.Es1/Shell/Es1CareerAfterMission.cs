@@ -63,7 +63,8 @@ public sealed class Es1CareerAfterMission {
 	/// <c>Shell_StockItemsFromFlags</c> (<c>00038e48</c>, <c>ES1XGO 000361dc</c>)
 	/// (docs/es1/shell/between-missions.md#reading-the-results--shell_processmissionresults-00038eb5): each flag from 8
 	/// pushes its <see cref="FlagItems"/> weapon onto the stock once per count, then is cleared. The expansion reads more
-	/// of them past battle set 0 (docs/es1/shell/between-missions.md#the-expansions-results).
+	/// of them past battle set 0 (docs/es1/shell/between-missions.md#the-expansions-results). Each stocked weapon also goes
+	/// through <see cref="Es1ShellData.RecoverWeapon"/>, this engine's addition.
 	/// </summary>
 	public void StockItemsFromFlags() {
 		short[] flags = _mission.Flags;
@@ -71,6 +72,7 @@ public sealed class Es1CareerAfterMission {
 		for (int k = 0; k < kinds; k++) {
 			for (short n = 0; n < flags[FirstItemFlag + k]; n++) {
 				Stock.Add(FlagItems[k], Full);
+				_data.RecoverWeapon(Roster.CurrentRecord.Equipment, FlagItems[k]);
 			}
 
 			flags[FirstItemFlag + k] = 0;

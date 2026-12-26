@@ -113,6 +113,8 @@ tweak.es1_fix_expansion_mount_condition.display_name  Corriger l'image des armes
 tweak.es1_fix_expansion_mount_condition.description  Dans l'extension, dans la baie des HERC et sur l'écran d'armement, chaque arme est dessinée endommagée ou intacte selon l'état de son propre point d'ancrage. Dans l'extension originale, une arme est dessinée selon l'état d'un autre point d'ancrage du HERC, si bien qu'une arme endommagée peut paraître intacte et une arme intacte endommagée.
 tweak.es1_original_campaign_ending.display_name  Fin de la campagne originale
 tweak.es1_original_campaign_ending.description  Avec l'extension installée, remporter la campagne originale affiche la fin du jeu original. L'extension originale affiche sa propre fin pour les deux campagnes.
+tweak.es1_show_recovered_technology.display_name  Afficher la technologie récupérée
+tweak.es1_show_recovered_technology.description  Le débriefing affiche comme nouvelle technologie le nom d'une arme récupérée avant que votre carrière ne la débloque. S'il y en a plusieurs, la dernière est affichée. Dans le jeu original, il indique toujours qu'il n'y en a aucune.
 tweak.es1_fix_scramble_lights.display_name  Corriger la fausse alerte de décollage d'urgence
 tweak.es1_fix_scramble_lights.description  Les voyants d'alerte de la baie des HERC ne s'allument que si la prochaine mission de votre carrière est un décollage d'urgence. Dans le jeu original, ils peuvent rester allumés après la reprise ou la restauration d'une carrière dont la prochaine mission n'en est pas un, car le jeu retient la dernière mission chargée plutôt que celle de la carrière.
 tweak.es1_fix_glance_cursor.display_name  Corriger le curseur après une vue latérale

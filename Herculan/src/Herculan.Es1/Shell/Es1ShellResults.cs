@@ -71,6 +71,7 @@ public sealed class Es1ShellResults {
 			Pairs[i] = (results.Int16(), results.Int16());
 			if (mission.Mode == 1) {
 				mission.Roster.Stocks[0].Add(Pairs[i].Slot, data.Build.IsExpansion ? ExpansionPairValue : Pairs[i].Value);
+				data.RecoverWeapon(record.Equipment, Pairs[i].Slot);
 			}
 		}
 

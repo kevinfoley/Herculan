@@ -196,13 +196,39 @@ public sealed class Es1ShellData {
 
 	/// <summary>
 	/// The new technology's text, which the debriefing's results panel draws and the message box's kind 7 tests: the base
-	/// game's <c>0007d808</c> and the expansion's <c>ES1XGO 000754dc</c>, <c>NONE</c> in the image. The one write found
-	/// in the base game, <c>Tech_FormatLockedName</c> (<c>000021b5</c>)'s, is unported, and the shell after a mission
-	/// starts from the image (docs/es1/shell/debriefing.md#open). The expansion's <see cref="Load"/> copies
-	/// <see cref="NoTechnologyLine"/> into it with <c>%s</c>; its <c>Tech_FormatLockedName</c> (<c>00004ca4</c>) is
-	/// unported too.
+	/// game's <c>0007d808</c> and the expansion's <c>ES1XGO 000754dc</c>, <c>NONE</c> in the image, from which the shell
+	/// starts after each mission. The expansion's <see cref="Load"/> copies <see cref="NoTechnologyLine"/> into it with
+	/// <c>%s</c>. Retail never changes it after that (docs/es1/shell/debriefing.md#the-results-panel);
+	/// <see cref="RecoverWeapon"/> does.
 	/// </summary>
 	public string NewTechnology { get; private set; } = "NONE";
+
+	/// <summary>
+	/// Whether a career's recovered weapons go through <see cref="RecoverWeapon"/>, where retail's never do;
+	/// <see cref="Settings.Es1TweakSettingDefinitions.ShowRecoveredTechnology"/>.
+	/// </summary>
+	public static bool ShowRecoveredTechnology =>
+		Engine.Settings.TweakSettings.Current.GetSettingValue(Settings.Es1TweakSettingDefinitions.ShowRecoveredTechnology);
+
+	/// <summary>
+	/// <c>Tech_FormatLockedName</c> (<c>0000216f</c>, <c>ES1XGO 00004ca4</c>)(state, index, 1): the name of a weapon not
+	/// yet available becomes <see cref="NewTechnology"/>, so of several the last stays. Retail never calls it
+	/// (docs/es1/shell/debriefing.md#the-results-panel). Its callers, for each weapon a career mission brings back, are this
+	/// engine's invention, behind <see cref="ShowRecoveredTechnology"/>, as is leaving the text alone for a weapon the text
+	/// file has no name for.
+	/// </summary>
+	/// <param name="equipment">The career's equipment, before the mission's own unlocks.</param>
+	/// <param name="weapon">The weapon's index.</param>
+	public void RecoverWeapon(Es1EquipmentState equipment, short weapon) {
+		if (!ShowRecoveredTechnology || weapon < 0 || weapon >= equipment.Weapons.Length || equipment.IsAvailable(weapon, 1) != 0) {
+			return;
+		}
+
+		int line = Lines.WeaponNames + weapon;
+		if (Text is { } text && line < text.Length && !string.IsNullOrEmpty(text[line])) {
+			NewTechnology = text[line];
+		}
+	}
 
 	/// <summary>The build the install runs, which says whether the shell keeps one careers log or one per battle set.</summary>
 	public Install.Es1Build Build { get; private init; } = Install.Es1Build.Base;
