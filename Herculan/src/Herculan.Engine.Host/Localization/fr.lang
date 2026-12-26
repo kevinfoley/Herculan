@@ -105,6 +105,8 @@ tweak.es1_fix_energy_meter_shake.display_name  Corriger les défauts graphiques 
 tweak.es1_fix_energy_meter_shake.description  Corrige certains éléments graphiques du HUD temporairement corrompus après la secousse de tout l'écran lors de dégâts internes.
 tweak.es1_fix_rhino_top_mount.display_name  Corriger le support supérieur du RHINO
 tweak.es1_fix_rhino_top_mount.description  Sur les écrans d'armement et de la baie des HERC, l'ECM du RHINO est dessiné sur son support central supérieur, là où se placent ses autres armes, et un EMP endommagé y est dessiné à la place d'un EMP intact. Le jeu original dessine l'ECM sur la poitrine du HERC et un EMP endommagé décalé vers la gauche.
+tweak.es1_fix_damage_mark_parts.display_name  Corriger l'image des dégâts du COLOSSUS et de l'APOCALYPSE
+tweak.es1_fix_damage_mark_parts.description  Dans la baie des HERC et sur l'écran d'armement, les dégâts des flancs et du châssis du COLOSSUS et de l'APOCALYPSE sont dessinés sur la partie endommagée. Le jeu original dessine les dégâts du flanc gauche sur le châssis, ceux du flanc droit sur le flanc gauche et ceux du châssis sur le flanc droit.
 tweak.es1_refresh_weapon_art.display_name  Corriger l'image des armes après réparation
 tweak.es1_refresh_weapon_art.description  Dans la baie des HERC et sur l'écran d'armement, chaque arme est dessinée endommagée ou intacte selon son état actuel. Dans le jeu original, une arme garde son image endommagée après sa réparation, jusqu'à ce que la carrière soit rechargée.
 tweak.es1_fix_expansion_mount_condition.display_name  Corriger l'image des armes de l'extension

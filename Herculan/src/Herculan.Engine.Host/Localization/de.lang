@@ -105,6 +105,8 @@ tweak.es1_fix_energy_meter_shake.display_name  Grafikfehler bei Treffern beheben
 tweak.es1_fix_energy_meter_shake.description  Behebt, dass einige HUD-Grafiken nach dem Wackeln des ganzen Bildschirms bei innerem Schaden vorübergehend fehlerhaft dargestellt werden.
 tweak.es1_fix_rhino_top_mount.display_name  Grafik der oberen RHINO-Halterung korrigieren
 tweak.es1_fix_rhino_top_mount.description  In den Bildschirmen zur Bewaffnung und in der HERC-Bucht wird der ECM des RHINO auf seiner oberen mittleren Halterung gezeichnet, wo seine anderen Waffen sitzen, und ein beschädigter EMP dort an der Stelle eines unbeschädigten. Das Originalspiel zeichnet den ECM auf die Brust des HERC und einen beschädigten EMP nach links versetzt.
+tweak.es1_fix_damage_mark_parts.display_name  Schadensgrafik von COLOSSUS und APOCALYPSE korrigieren
+tweak.es1_fix_damage_mark_parts.description  In der HERC-Bucht und im Bildschirm zur Bewaffnung werden Schäden an den Rumpfseiten und am Chassis des COLOSSUS und des APOCALYPSE auf dem beschädigten Teil gezeichnet. Das Originalspiel zeichnet Schäden an der linken Rumpfseite auf das Chassis, Schäden an der rechten Rumpfseite auf die linke und Schäden am Chassis auf die rechte Rumpfseite.
 tweak.es1_refresh_weapon_art.display_name  Waffengrafik nach Reparatur korrigieren
 tweak.es1_refresh_weapon_art.description  In der HERC-Bucht und im Bildschirm zur Bewaffnung wird jede Waffe nach ihrem aktuellen Zustand beschädigt oder unbeschädigt gezeichnet. Im Originalspiel behält eine Waffe nach der Reparatur ihr beschädigtes Bild, bis die Karriere erneut geladen wird.
 tweak.es1_fix_expansion_mount_condition.display_name  Waffengrafik der Erweiterung korrigieren

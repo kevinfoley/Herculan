@@ -450,9 +450,34 @@ public sealed class Es1HercDiagrams {
 	}
 
 	/// <summary>
+	/// The external areas whose parts the Colossus' and the APOCALYPSE's damage-mark groups are drawn on, by group:
+	/// COCKPIT, CHASSIS, LEFT TRUNK, RIGHT TRUNK, LEFT LEG, RIGHT LEG (docs/es1/formats/herc-diagrams.md#the-damage-marks).
+	/// </summary>
+	private static readonly int[] ShiftedMarkAreas = [0, 3, 1, 2, 4, 5];
+
+	/// <summary>
+	/// The external area whose condition chooses a damage-mark group's level: the group's own number, retail's, or with
+	/// <see cref="FixDamageMarkParts"/>, on the Colossus and the APOCALYPSE, the area of <see cref="ShiftedMarkAreas"/>.
+	/// </summary>
+	/// <param name="chassis">The chassis.</param>
+	/// <param name="group">The damage-mark group.</param>
+	private static int MarkedArea(short chassis, int group) =>
+		chassis is Colossus or Es1EquipmentState.ApocalypseChassis && FixDamageMarkParts ? ShiftedMarkAreas[group] : group;
+
+	/// <summary>
+	/// Whether the Colossus' and the APOCALYPSE's trunk and chassis damage marks follow the condition of the part they are
+	/// drawn on. Off, retail's: the condition of the area with the group's number. <b>This engine's own</b>, from
+	/// <see cref="Settings.Es1TweakSettingDefinitions.FixDamageMarkParts"/>.
+	/// </summary>
+	public static bool FixDamageMarkParts =>
+		Engine.Settings.TweakSettings.Current.GetSettingValue(Settings.Es1TweakSettingDefinitions.FixDamageMarkParts);
+
+	/// <summary>
 	/// <c>Herc_DrawDamageMarks</c> (<c>00024366</c>) (docs/es1/formats/herc-diagrams.md#the-damage-marks). Retail takes the
 	/// bank's frames with no bounds test; a frame outside the bank is not drawn, an engine guard. With
-	/// <see cref="Es1HercSquash.On"/> each mark is blitted squashed about the chassis' <see cref="FootLine"/>.
+	/// <see cref="Es1HercSquash.On"/> each mark is blitted squashed about the chassis' <see cref="FootLine"/>, and with
+	/// <see cref="FixDamageMarkParts"/> each group's level is that of the part its marks are drawn on
+	/// (<see cref="MarkedArea"/>).
 	/// </summary>
 	/// <param name="herc">The HERC.</param>
 	/// <param name="surface">The sprite surface drawn to.</param>
@@ -472,7 +497,7 @@ public sealed class Es1HercDiagrams {
 		}
 
 		for (int group = 0; group < Es1HercDamageMarks.GroupCount; group++) {
-			short level = Es1RepairCosts.LevelForCondition(herc.ExternalAverage(group));
+			short level = Es1RepairCosts.LevelForCondition(herc.ExternalAverage(MarkedArea(chassis, group)));
 			if (level is < 1 or > Es1HercDamageMarks.LevelCount || marks == null || group >= marks.Groups.Length) {
 				continue;
 			}
