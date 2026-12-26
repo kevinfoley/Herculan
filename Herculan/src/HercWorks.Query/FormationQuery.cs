@@ -4,7 +4,9 @@ namespace HercWorks.Query;
 
 /// <summary>One set member slot of a structure group, read from the first row #14 record with its GUID.</summary>
 /// <param name="Slot">Its index among the group's 20 member refs, which picks its formation slot.</param>
+/// <param name="Guid">The member's GUID.</param>
 /// <param name="TypeIndex">The record's <c>BASES.DAT</c> type; null when row #14 has no record with the GUID.</param>
+/// <param name="TypeName">The type's name; null when it has none.</param>
 /// <param name="OwnPoint">
 /// Whether the record names a row #6 point the mission has, which wins over its formation slot
 /// (docs/retail/formats/script-dat.md#placement--the-actual-rule, rule 2).
@@ -13,8 +15,13 @@ namespace HercWorks.Query;
 internal sealed record FormationMember(int Slot, short Guid, short? TypeIndex, string? TypeName, bool OwnPoint, bool Picks);
 
 /// <summary>One row #16 structure group record, raw: no condition applied and no repeated GUID merged.</summary>
+/// <param name="Mission">The mission's name.</param>
 /// <param name="Index">The record's position in row #16.</param>
+/// <param name="Guid">The group's GUID.</param>
+/// <param name="Condition">The group's condition described; null for none.</param>
 /// <param name="PaintsGround"><see cref="MissionGroup164.PaintsGround"/> set.</param>
+/// <param name="DeploymentActionRef">The row #10 GUID of the action the group waits on; <c>-1</c> for none.</param>
+/// <param name="Members">Its set member slots.</param>
 internal sealed record FormationGroup(string Mission, int Index, short Guid, string? Condition, bool PaintsGround,
 	short DeploymentActionRef, IReadOnlyList<FormationMember> Members);
 

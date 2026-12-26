@@ -70,8 +70,8 @@ public sealed class WeaponComparison {
 	public int? Magazine { get; init; }
 
 	/// <summary>
-	/// The rounds one shot spends from <see cref="Magazine"/> — the template's <c>+0x38</c>. The shot
-	/// is still one projectile (docs/retail/simulation/weapon-firing.md#the-ammunition-dispatch).
+	/// The rounds one shot spends from <see cref="Magazine"/>. The shot is still one projectile
+	/// (docs/retail/simulation/weapon-firing.md#the-ammunition-dispatch).
 	/// </summary>
 	public int? RoundsPerShot { get; init; }
 
@@ -171,7 +171,7 @@ public sealed class WeaponComparison {
 	/// </summary>
 	private const int SpawnPowerLevel = 960;
 
-	/// <summary>An energy mount's charge rate, <c>+0x7f</c>, a flat 20 a tick.</summary>
+	/// <summary>An energy mount's charge rate, a flat 20 a tick.</summary>
 	private const int ChargeRate = 20;
 
 	/// <summary>The fixed power an ELF fires every shot at (docs/retail/simulation/weapon-mounts.md#elf-and-elf2).</summary>

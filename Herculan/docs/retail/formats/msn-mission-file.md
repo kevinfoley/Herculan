@@ -49,9 +49,9 @@ The draws are VSHELL's generator's, described in [`../shell/campaign-loop.md`](.
 
 ### Random tables
 
-A type-3 row-1 record is a random table: it rolls a number below its `0x0a`, and each type-2 child naming it is one of its options, the span of rolls its range holds. Rows 6, 7, 8, 12, 13, 14 and 15 carry a random table key at `0x04`. A record whose key is `-1` resolves its own refs. Any other key names a random table by its `0x06`, and the record is that table's user: `Msn_PickOption` (`00415fc3`) rolls the first surviving table with the key, stores the roll at its `0x0c`, and picks the option whose range holds it. When no option holds the roll it moves on to the next surviving table with the same key and rolls again, so a second table under the same key is reached only by the rolls the first one leaves uncovered; with none left the pick is `-1`. The user then copies its payload from the option's template, the first record of its own row, loaded before it, whose condition is the option's GUID (`Msn_TemplateRow6` (`00416120`) for row 6, and a sibling per row). The table is rolled again for every user, so two users sharing a key can pick different options.
+A type-3 row-1 record is a random table: it rolls a number below its `0x0a`, and each type-2 child naming it is one of its options, the span of rolls its range holds. Rows 6, 7, 8, 12, 13, 14 and 15 carry a random table key at `0x04`. A record whose key is `-1` resolves its own refs. Any other key names a random table by its `0x06`, and the record is that table's user: `Msn_PickOption` (`00415fc3`) rolls the first surviving table with the key, stores the roll at its `0x0c`, and picks the option whose range holds it. When no option holds the roll it moves on to the next surviving table with the same key and rolls again, so a second table under the same key is reached only by the rolls the first one leaves uncovered (`C1_05`'s conditions 36 and 40 share key 172); with none left the pick is `-1`. The user then copies its payload from the option's template, the first record of its own row, loaded before it, whose condition is the option's GUID (`Msn_TemplateRow6` (`00416120`) for row 6, and a sibling per row). The table is rolled again for every user, so two users sharing a key can pick different options.
 
-Templates are ordinary records whose GUID is `-1` — all 783 retail records conditioned on a type-2 child are — so they are never exported themselves: a mission authors each template once, conditioned on its option, and every record that wants a random pick among them names the key. What each row copies:
+Templates are ordinary records whose GUID is `-1` — all 783 retail records conditioned on a type-2 child are (694 in row 12, 47 in row 8, 30 in row 13 and 12 in row 14) — so they are never exported themselves: a mission authors each template once, conditioned on its option, and every record that wants a random pick among them names the key. What each row copies:
 
 | row | copied from the template |
 |---|---|
@@ -212,7 +212,7 @@ A movie choice: one GUID can carry several records with different conditions and
 | `0x00` | GUID | identity (multiple instances per GUID possible) |
 | `0x02` | condition ref | 86 of 194 real (44%), the highest condition usage of any row (row #1 43.4%, row #12 43.1%) |
 | `0x04` | ? | compound pair: `-1` or `-99`; `-99` correlates 100% with real `0x02` |
-| `0x06` | movie id | 54 distinct values; fetched by rows #4 and #5 |
+| `0x06` | movie id | 54 distinct values; fetched by rows #4 and #5. Every briefing's is below `0x24`, and every debrief's from `0x24` to `0x43` |
 
 
 ## Row #7 field decode — the heading record (`DAT_00470650`, 10 bytes/record)
@@ -252,7 +252,7 @@ A mission timer: an action that arms it, a delay, and the actions fired when the
 | `0x02–0x14` | **objective lines** → `.ENG` ids (10 slots) | 1–4 real slots; mean 2.3. **The objective list as the player is shown it**, and what `script.dat` block 13 is built from ([`script-dat.md`](script-dat.md)). Always a consecutive run |
 | `0x16–0x50` | **briefing lines** → `.ENG` ids (30 slots) | 0–4 real slots; mean 1.8 |
 | `0x52–0x8c` | **intelligence lines** → `.ENG` ids (30 slots) | 0–3 real slots; mode 1 |
-| `0x8e` | ref→row #3 | 87% real; replaced at load by that record's value, **the briefing movie id** |
+| `0x8e` | ref→row #3 | 87% real; replaced at load by that record's value, **the briefing movie id**. `-1` stays `-1`, no movie. For a GUID with no surviving record `Msn_ResolveRow3Ref` (`00415ae3`) answers `-1` and the load reads the word 2 bytes before the row's array, out of bounds; every retail GUID has an unconditioned record |
 
 All three arrays are ids into the mission's own [`.ENG` table](#the-eng-string-table), renumbered at load into `mission.str` lines. A campaign load hands the first record to `Career_SetBriefing` (`00412ece`), which copies the arrays and the movie id into the save's career block, where the mission tab reads them ([`../shell/campaign-loop.md`](../shell/campaign-loop.md#loading-the-careers-mission)).
 

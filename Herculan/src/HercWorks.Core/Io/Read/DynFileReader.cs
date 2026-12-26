@@ -4,7 +4,7 @@ using HercWorks.Vol;
 
 namespace HercWorks.Core.Io.Read;
 
-/// <summary>Ported from org.hercworks.core.io.read.DynFileReader.</summary>
+/// <summary>Reads Dynamix bitmap, bitmap array and palette files.</summary>
 public static class DynFileReader {
 	/// <summary>Loads a DynamixPalette file into memory.</summary>
 	public static DynamixPalette? LoadDPL(string filePath) {
@@ -24,7 +24,6 @@ public static class DynFileReader {
 
 	public static DynamixBitmap? ParseBytesToDBM(byte[] data) {
 		if (data.Length == 0) {
-			// TODO (carried over from Java): log empty file warning.
 			return null;
 		}
 
@@ -34,7 +33,6 @@ public static class DynFileReader {
 
 	public static DynamixBitmapArray? ParseBytesToDBA(byte[] data) {
 		if (data.Length == 0) {
-			// TODO (carried over from Java): log warning about empty file
 			return null;
 		}
 
@@ -65,9 +63,6 @@ public static class DynFileReader {
 			throw new IOException("File not found:" + filePath);
 		}
 
-		// Original tagged this read as byteOrder(LITTLE_ENDIAN), but per the confirmed
-		// Bytes-library semantics that tag has no effect on .array() output — the bytes read
-		// here are unaffected either way.
 		byte[] fileBytes = File.ReadAllBytes(filePath);
 
 		DynamixBitmapArray? newDBA = null;

@@ -46,9 +46,11 @@ public sealed class IsoEntry {
 	public IReadOnlyList<IsoEntry> Children => _children ?? NoChildren;
 
 	/// <summary>A directory's entry of this name, ignoring case; null when there is none, or this is a file.</summary>
+	/// <param name="name">The entry's name.</param>
 	public IsoEntry? Child(string name) => _byName != null && _byName.TryGetValue(name, out var child) ? child : null;
 
 	/// <summary>Adds a child, unless one of that name is already present; returns whether it was added.</summary>
+	/// <param name="child">The entry to add.</param>
 	internal bool TryAdd(IsoEntry child) {
 		if (_byName == null || !_byName.TryAdd(child.Name, child)) {
 			return false;

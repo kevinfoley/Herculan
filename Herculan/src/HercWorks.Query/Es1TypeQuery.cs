@@ -4,17 +4,32 @@ namespace HercWorks.Query;
 
 /// <summary>An ES1 group that names a roster record among its eight member refs (<see cref="Es1Group.MemberRefs"/>).</summary>
 /// <param name="Index">The group's position in row 11.</param>
+/// <param name="Guid">The group's GUID.</param>
 /// <param name="Slot">Which member slot names the record.</param>
+/// <param name="Order">Its order word.</param>
+/// <param name="Formation">Its formation word.</param>
+/// <param name="ConditionRef">The record's row-1 condition GUID; <c>-1</c> for none.</param>
+/// <param name="Condition">That condition described; null for none.</param>
 /// <param name="FirstRecord">Row 11's first record, which stands for the player's squad.</param>
 internal sealed record Es1GroupPlacement(int Index, short Guid, int Slot, short Order, short Formation, short ConditionRef, string? Condition,
 	bool FirstRecord);
 
 /// <summary>A roster GUID of the queried type, read from its first record, as <see cref="TypeHit"/> is for ES2.</summary>
+/// <param name="Index">The record's position in its row.</param>
+/// <param name="Guid">The record's GUID.</param>
+/// <param name="TypeIndex">The record's type.</param>
+/// <param name="TypeName">The type's name; null when it has none.</param>
+/// <param name="ConditionRef">The record's row-1 condition GUID; <c>-1</c> for none.</param>
+/// <param name="Condition">That condition described; null for none.</param>
+/// <param name="RandomTableKey">The record's own random table key; <c>-1</c> for none.</param>
 /// <param name="TemplateKey">For a GUID <c>-1</c> record conditioned on a type-2 range, the key of the records that pick it.</param>
+/// <param name="PickedBy">The GUIDs of the records that pick the template.</param>
 /// <param name="PickedUnder">
 /// The records that pick the template, grouped by their own condition: a GUID can carry one record per condition, each with
 /// its own key, so which template a GUID takes depends on which of its records survives the filter.
 /// </param>
+/// <param name="PlacedBy">The groups naming the record, or for a template, the records that pick it.</param>
+/// <param name="SameGuid">The later records of the row with the same GUID.</param>
 internal sealed record Es1TypeHit(
 	int Index, short Guid, short TypeIndex, string? TypeName, short ConditionRef, string? Condition, short RandomTableKey,
 	short? TemplateKey, IReadOnlyList<short> PickedBy, IReadOnlyList<Es1Pickers> PickedUnder, IReadOnlyList<Es1GroupPlacement> PlacedBy,

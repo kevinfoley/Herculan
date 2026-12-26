@@ -6,7 +6,7 @@ namespace HercWorks.Core.Data.File.Msn;
 /// How many objects a mission's layout puts in DBSIM's simulation, in every version of the mission at once, against the objects
 /// its per-object tables hold (<see cref="ScriptDatLint.ObjectCap"/>): what the editor's readout shows and what the mission check
 /// reports (<see cref="MissionCheckKind.ObjectsFull"/>). <see cref="ScriptDatLint.Objects"/> counts the same objects in one
-/// generated <c>script.dat</c>. Every herc, flyer and structure a group outside the squad places counts, whatever its condition,
+/// generated <c>script.dat</c>. Every HERC, flyer and structure a group outside the squad places counts, whatever its condition,
 /// as <see cref="RosterLimits"/> counts a roster, and the squad as its positions (<see cref="SquadRoster.Positions"/>).
 /// </summary>
 public static class ObjectLimits {

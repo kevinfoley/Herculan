@@ -1,56 +1,35 @@
 namespace HercWorks.Core.Util;
 
-/// <summary>
-/// Ported from org.hercworks.core.util.ByteOps.
-///
-/// The Java original used at.favre.lib.bytes.Bytes with explicit .byteOrder(...) tags. Verified
-/// against that library's actual source (not just its javadoc) before porting this file:
-///   - Bytes.from(int/short/char) produces a big-endian byte representation (MSB first).
-///   - .byteOrder(ByteOrder) only changes how later .toInt()/.toShort()/.toChar() calls
-///     INTERPRET the stored bytes — it does NOT physically reorder the array. .array() always
-///     returns the bytes exactly as stored.
-///   - Only .reverse() physically flips the stored byte order.
-/// That distinction changes the result of a naive re-reading of this code, so the methods below
-/// were re-derived from that confirmed behavior rather than from the Java source's surface reading.
-/// </summary>
+/// <summary>Little-endian byte conversions.</summary>
 public static class ByteOps {
-	/// <summary>
-	/// Original: Bytes.from(i).byteOrder(LE).array()[3].
-	/// Since .array() ignores the byteOrder tag, index 3 of the big-endian 4-byte representation
-	/// of i is simply its least-significant byte — equivalent to a plain narrowing (byte) cast.
-	/// </summary>
+	/// <summary>The value's least significant byte.</summary>
+	/// <param name="i">The value.</param>
 	public static byte Int4ToByteLittleEndian(int i) {
 		return unchecked((byte)i);
 	}
 
-	/// <summary>
-	/// Original: Bytes.from( Bytes.from(i).byteOrder(LE).array()[3] )
-	///              .append( Bytes.from(i).byteOrder(LE).array()[2] )
-	///              .toChar()
-	/// array()[3] is i's least-significant byte (bits 0-7); array()[2] is bits 8-15. Appending
-	/// them in that order and reading as a big-endian char is a byte-swap of i's low 16 bits.
-	/// </summary>
+	/// <summary>The value's low 16 bits with their two bytes swapped.</summary>
+	/// <param name="i">The value.</param>
 	public static char Int4ToCharLittleEndian(int i) {
 		return (char)(((i & 0xFF) << 8) | ((i >> 8) & 0xFF));
 	}
 
-	/// <summary>
-	/// Little-endian, as the name says: <c>array[0]</c> is the low byte. The Java original read it
-	/// big-endian despite the name; nothing in this codebase called it, so it follows its name here.
-	/// </summary>
+	/// <summary>Reads two bytes as a little-endian unsigned value: the first is the low byte.</summary>
+	/// <param name="data">The two bytes.</param>
 	public static int Bytes2LEToInt(byte[] data) {
 		return (data[1] << 8) | data[0];
 	}
 
-	/// <summary>Original: Bytes.from(b).toChar() on a single byte — zero-extends to an int.</summary>
+	/// <summary>Zero-extends a byte to an <c>int</c>.</summary>
+	/// <param name="b">The byte.</param>
 	public static int ByteLEToInt(byte b) {
 		return b & 0xFF;
 	}
 
-	/// <summary>
-	/// Little-endian, as the name says. The Java original wrote big-endian despite the name; its
-	/// only caller (<c>UiWeaponEntry.ToByte()</c>) is itself uncalled, so it follows its name here.
-	/// </summary>
+	/// <summary>Writes a <c>short</c> little-endian.</summary>
+	/// <param name="arr">The array to write into.</param>
+	/// <param name="index">Where in the array the low byte goes.</param>
+	/// <param name="v">The value.</param>
 	public static void ShortLEToByteArr(byte[] arr, int index, short v) {
 		arr[index] = (byte)(v & 0xFF);
 		arr[index + 1] = (byte)((v >> 8) & 0xFF);

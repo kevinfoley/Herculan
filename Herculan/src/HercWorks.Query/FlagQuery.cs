@@ -6,23 +6,35 @@ namespace HercWorks.Query;
 /// <summary>A record whose condition field names a given row-1 GUID.</summary>
 /// <param name="Row">The <c>.MSN</c> row, or <c>ENG</c> for the mission's text.</param>
 /// <param name="Id">The record's GUID, or for the rows without one (2, 4, 5, 17) its index; the text id for <c>ENG</c>.</param>
+/// <param name="Label">What the record is, in words.</param>
 internal sealed record GatedRecord(string Row, short Id, string Label);
 
 /// <summary>A type-0 row-1 record comparing the flag.</summary>
 internal sealed record FlagTest(string Mission, int Index, short ConditionGuid, string Test, string Chain, IReadOnlyList<GatedRecord> Gates);
 
 /// <summary>A record that writes the flag.</summary>
-/// <param name="Subject">What the record is, e.g. <c>base GUID 73, type 0x22 TRANSPORT</c>.</param>
+/// <param name="Mission">The mission's name.</param>
+/// <param name="Row">The row the record is in.</param>
+/// <param name="Index">The record's position in its row.</param>
+/// <param name="Subject">What the record is: its kind, its GUID and its type.</param>
+/// <param name="Op">The operation word it writes the flag with.</param>
+/// <param name="Effect">What that operation does, in words.</param>
+/// <param name="Condition">The record's condition described; null for none.</param>
 internal sealed record FlagWrite(string Mission, int Row, int Index, string Subject, short Op, string Effect, string? Condition);
 
 /// <summary>An ES1 <c>.ENG</c> choice piece picking its text by the flag (docs/es1/formats/eng-mission-text.md#the-layout).</summary>
-/// <param name="Block">The block's tag and its ordinal among that tag's blocks, <c>DEB: 3</c>.</param>
+/// <param name="Mission">The mission's name.</param>
+/// <param name="Block">The block's tag and its ordinal among that tag's blocks.</param>
 /// <param name="Piece">The piece's position in the block.</param>
 /// <param name="Options">Each text's range of the flag's values and the text's opening words.</param>
 internal sealed record FlagTextChoice(string Mission, string Block, int Piece, IReadOnlyList<string> Options);
 
+/// <param name="Flag">The flag's index.</param>
 /// <param name="Es1">Whether the install is ES1's, whose rows are numbered 1 to 11.</param>
+/// <param name="MissionsSearched">How many missions were searched.</param>
+/// <param name="Tests">The row-1 records that test the flag.</param>
 /// <param name="TextChoices">ES1's <c>.ENG</c> choices on the flag; empty for ES2, whose text tests go through row #1.</param>
+/// <param name="Writes">The records that write it.</param>
 internal sealed record FlagQueryResult(short Flag, bool Es1, int MissionsSearched, IReadOnlyList<FlagTest> Tests,
 	IReadOnlyList<FlagTextChoice> TextChoices, IReadOnlyList<FlagWrite> Writes);
 

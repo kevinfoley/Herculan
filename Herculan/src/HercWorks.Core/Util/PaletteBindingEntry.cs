@@ -1,11 +1,7 @@
 namespace HercWorks.Core.Util;
 
 /// <summary>
-/// Solves 2 issues:
-///   1) ES2 executables are coded to know which DPL file is matched to which DBA and DBM files.
-///   2) ES2 executables seem aware of whether the corresponding DBM/DBA needs index 0 of the DPL
-///      file to be an 'alpha transparent pixel'.
-/// Ported from org.hercworks.core.util.PaletteBindingEntry.
+/// One .DPL palette, the file name fragments of the pictures drawn under it, and whether its index 0 is transparent in them.
 /// </summary>
 public class PaletteBindingEntry {
 	public string? FileName { get; set; }

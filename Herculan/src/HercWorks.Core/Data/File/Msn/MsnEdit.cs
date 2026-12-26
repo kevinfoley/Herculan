@@ -84,10 +84,16 @@ public sealed class MsnEdit {
 	}
 }
 
-/// <summary>A <c>.ENG</c>'s records before and after an edit, null on a side where the mission had no <c>.ENG</c>.</summary>
+/// <summary>A <c>.ENG</c>'s records before and after an edit.</summary>
+/// <param name="Before">The records before the edit, null where the mission had no <c>.ENG</c>.</param>
+/// <param name="After">The records after the edit, null where the mission had no <c>.ENG</c>.</param>
 internal sealed record TextSides(MissionStringFile.StringEntry[]? Before, MissionStringFile.StringEntry[]? After);
 
-/// <summary>A mission's <see cref="MissionFile.Extensions"/> before and after an edit; each side is never changed in place.</summary>
+/// <summary>
+/// A mission's <see cref="MissionFile.Extensions"/> before and after an edit; neither side is ever changed in place.
+/// </summary>
+/// <param name="Before">The extensions before the edit.</param>
+/// <param name="After">The extensions after the edit.</param>
 internal sealed record ExtensionSides(MissionExtensions? Before, MissionExtensions? After);
 
 /// <summary>
@@ -289,6 +295,7 @@ public sealed class MsnField {
 	};
 
 	/// <summary>The roster row's type field: <see cref="MechType"/>, <see cref="FlyerType"/> or <see cref="BaseType"/>.</summary>
+	/// <param name="row">The roster row, 12 to 14.</param>
 	public static MsnField RosterType(int row) => row switch {
 		12 => MechType,
 		13 => FlyerType,
@@ -296,7 +303,9 @@ public sealed class MsnField {
 		_ => throw new ArgumentOutOfRangeException(nameof(row), row, "Rows 12 to 14 are the rosters."),
 	};
 
-	/// <summary>The roster row's own-point field:<see cref="MechPosition"/>, <see cref="FlyerPosition"/> or <see cref="BasePosition"/>.</summary>
+	/// <summary>The roster row's own-point field: <see cref="MechPosition"/>, <see cref="FlyerPosition"/> or <see
+	/// cref="BasePosition"/>.</summary>
+	/// <param name="row">The roster row, 12 to 14.</param>
 	public static MsnField RosterPosition(int row) => row switch {
 		12 => MechPosition,
 		13 => FlyerPosition,
@@ -317,9 +326,10 @@ public sealed class MsnField {
 	};
 
 	/// <summary>
-	/// The starting condition of a herc, row 12's <see cref="MechRosterEntry144.StartingCondition"/>, or of a structure or
+	/// The starting condition of a HERC, row 12's <see cref="MechRosterEntry144.StartingCondition"/>, or of a structure or
 	/// ground vehicle, row 14's <see cref="BaseRosterEntry62.StartingCondition"/>. A flyer's record has none.
 	/// </summary>
+	/// <param name="row">The roster row, 12 or 14.</param>
 	public static MsnField StartingCondition(int row) => row switch {
 		12 => new(12, MechRosterEntry144.StartingConditionWord,
 			record => ((MechRosterEntry144)record).StartingCondition,
@@ -398,6 +408,7 @@ internal static class MsnRows {
 	}
 
 	/// <summary>A copy of a <c>.ENG</c>'s records, or null for none.</summary>
+	/// <param name="entries">The <c>.ENG</c>'s records, or null.</param>
 	public static MissionStringFile.StringEntry[]? CopyText(MissionStringFile.StringEntry[]? entries) =>
 		entries == null ? null : Array.ConvertAll(entries, entry => new MissionStringFile.StringEntry {
 			Guid = entry.Guid, ConditionRef = entry.ConditionRef, ParentRef = entry.ParentRef, Len = entry.Len, Val = entry.Val,
@@ -422,6 +433,7 @@ internal static class MsnRows {
 	/// A record's copy: its fields copied, then each <see cref="short"/> array and row 17's
 	/// <see cref="CounterPair"/> array replaced by a copy, the only reference-typed values the record classes hold.
 	/// </summary>
+	/// <param name="record">The record to copy.</param>
 	public static object CopyRecord(object record) {
 		object copy = ShallowCopy.Invoke(record, null)!;
 		foreach (var property in record.GetType().GetProperties()) {
@@ -443,6 +455,8 @@ internal static class MsnRows {
 	/// Whether two records of one type hold the same values, each <see cref="short"/> array and row 17's
 	/// <see cref="CounterPair"/> array compared element by element, as <see cref="CopyRecord"/> copies them.
 	/// </summary>
+	/// <param name="a">The first record.</param>
+	/// <param name="b">The second record.</param>
 	public static bool SameRecord(object a, object b) =>
 		a.GetType() == b.GetType() && a.GetType().GetProperties().Where(property => property.CanWrite).All(property =>
 			(property.GetValue(a), property.GetValue(b)) switch {

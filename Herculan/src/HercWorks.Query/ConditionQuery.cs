@@ -4,7 +4,10 @@ namespace HercWorks.Query;
 
 /// <summary>One row-1 record: what it asks, read through its chain, and every record its GUID gates.</summary>
 /// <param name="Index">The record's position in row 1.</param>
+/// <param name="Guid">The record's GUID.</param>
 /// <param name="Type">0 a flag test, 1 a draw, 2 a range of its parent's draw, 3 a random table.</param>
+/// <param name="Description">What the record asks, in words.</param>
+/// <param name="Gates">The records whose condition field names its GUID.</param>
 internal sealed record ConditionRecord(int Index, short Guid, short Type, string Description, IReadOnlyList<GatedRecord> Gates);
 
 internal sealed record ConditionQueryMission(string Mission, IReadOnlyList<ConditionRecord> Conditions);

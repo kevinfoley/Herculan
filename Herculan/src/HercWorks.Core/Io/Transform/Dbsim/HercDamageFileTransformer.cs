@@ -5,20 +5,15 @@ using HercWorks.Vol;
 namespace HercWorks.Core.Io.Transform.Dbsim;
 
 /// <summary>
-/// Ported from org.hercworks.core.io.transform.dbsim.HercDamageFileTransformer.
+/// Transforms byte[] data to and from .DMG component tables (<see cref="HercSimDamage"/>;
+/// docs/retail/formats/dmg-damage-file.md#layout).
 ///
-/// Three format rules, decoded against real <c>.DMG</c> files from a retail install
-/// (<c>ES2\VOL\simvol0\dmg\{SKIMMER,SPIDER,OUTLAW}.DMG</c>). Each is easy to get wrong by assuming
-/// every machine is shaped like a HERC — SKIMMER is the one that proves otherwise:
+/// <para>Three rules a HERC's file does not show, because every HERC has the same counts and SKIMMER does not:</para>
 /// <list type="number">
-/// <item><b>The component count is variable.</b> Loop the file's own <c>totalComponents</c>. A
-/// normal HERC has 29 (SPIDER, OUTLAW), so a hardcoded 29 looks right until SKIMMER, which has 1
-/// and overruns.</item>
-/// <item><b>So is the internals count, and nothing pads it.</b> Hercs store 22 and SKIMMER 1; the
+/// <item><b>The component count is variable.</b> A HERC has 29 and SKIMMER 1, so loop the file's own count.</item>
+/// <item><b>So is the internals count, and nothing pads it.</b> HERCs store 22 and SKIMMER 1; the
 /// components follow the last stored internal directly.</item>
-/// <item><b><c>SpillWeight</c> is written raw, not scaled.</b> It reads as exactly <c>20</c>
-/// (<c>0x14</c>) for the large majority of components across all three files, so a <c>* 100</c> on
-/// write would not round-trip.</item>
+/// <item><b><c>SpillWeight</c> is written raw, not scaled.</b></item>
 /// </list>
 /// </summary>
 public class HercDamageFileTransformer : ByteTransformer<HercSimDamage> {
@@ -26,7 +21,6 @@ public class HercDamageFileTransformer : ByteTransformer<HercSimDamage> {
 		Index = 0;
 
 		if (inputArray == null || inputArray.Length <= 0) {
-			// TODO (carried over from Java): null input
 			return null;
 		}
 
@@ -38,12 +32,8 @@ public class HercDamageFileTransformer : ByteTransformer<HercSimDamage> {
 		data.InternalsTotal = (short)internals.Length;
 
 		for (int i = 0; i < data.InternalsTotal; i++) {
-			// Every slot is kept, not just the first ten. DBSIM reads this array flat and indexes it
-			// by the dependent index a component's own record names, and two of those indices are
-			// past ten: slots 10 and 11 are the rear leg servos of a four-legged chassis, which
-			// Mech_ComponentDamageWrite reads by literal offset alongside slots 0 and 1. Dropping
-			// them lost PITBULL's rear legs, and left the write path dereferencing nulls for every
-			// 22-slot file it round-tripped.
+			// Keep every slot, not just the first ten: slots 10 and 11 are the rear leg servos of a four-legged chassis, which
+			// Mech_ComponentDamageWrite reads alongside slots 0 and 1.
 			var system = data.NewInternalsHealth();
 			system.Id = (short)i;
 			system.Armor = IndexShortLE();

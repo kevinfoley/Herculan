@@ -4,7 +4,7 @@ namespace HercWorks.UI;
 
 /// <summary>
 /// Editable grid-row shape for one PlayerSave.HercBay entry (keyed by bay id). Flat fields
-/// (BayId, Herc, BuildPercent, BuildStepNum, HardpointMax) are edited directly in the grid;
+/// (BayId, HERC, BuildPercent, BuildStepNum, HardpointMax) are edited directly in the grid;
 /// the mount count is shown read-only (HercBayEntry.MountsOccupied is recounted from the fitted
 /// mounts on save) since it must stay consistent with whatever the detail editor's Weapons grid
 /// ends up holding. Per-part health

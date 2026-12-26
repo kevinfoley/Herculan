@@ -279,6 +279,8 @@ public sealed class IsoFileSystem {
 	}
 
 	/// <summary>The entry one directory record describes, or null when it is left out (and why, in <see cref="Problems"/>).</summary>
+	/// <param name="directory">The directory the record is in.</param>
+	/// <param name="record">The record's bytes.</param>
 	private IsoEntry? ReadRecord(IsoEntry directory, ReadOnlySpan<byte> record) {
 		int nameLength = record[32];
 		if (MinRecordLength + nameLength > record.Length) {
@@ -363,6 +365,7 @@ public sealed class IsoFileSystem {
 		&& descriptor[EscapeSequencesOffset + 2] is (byte)'@' or (byte)'C' or (byte)'E';
 
 	/// <summary>A directory record's 7-byte recording time; null when unset or out of range.</summary>
+	/// <param name="time">The seven bytes.</param>
 	private static DateTimeOffset? ParseTime(ReadOnlySpan<byte> time) {
 		int year = 1900 + time[0], month = time[1], day = time[2], hour = time[3], minute = time[4], second = time[5];
 		int offsetQuarters = (sbyte)time[6];

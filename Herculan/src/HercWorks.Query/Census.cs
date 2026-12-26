@@ -22,10 +22,14 @@ internal enum CensusOutcome {
 	RoundTrips,
 }
 
-/// <param name="Archive">The archive's file name, <c>SIMVOL0.VOL</c>.</param>
+/// <param name="Archive">The archive's file name.</param>
+/// <param name="Folder">The entry's folder in the archive.</param>
+/// <param name="Name">The entry's file name.</param>
 /// <param name="Type">The entry's extension, upper case, or its whole name when it has none.</param>
+/// <param name="Size">The entry's size in bytes.</param>
 /// <param name="Header">The entry's first four bytes in hex: the class tag and version of a persistent-object file.</param>
 /// <param name="Reader">The registry label of the reader tried, null when none is bound.</param>
+/// <param name="Outcome">How reading the entry went.</param>
 /// <param name="Offset">
 /// For <see cref="CensusOutcome.Fails"/>, the reader's cursor when it stopped; for <see cref="CensusOutcome.Parses"/>, the first
 /// byte the written copy gets wrong, or its length when it is a prefix of the entry.

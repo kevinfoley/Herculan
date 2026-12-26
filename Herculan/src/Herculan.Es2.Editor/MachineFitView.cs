@@ -12,7 +12,8 @@ namespace Herculan.Es2.Editor;
 /// A herc's chassis choice and one row per hardpoint, each a weapon choice and, for a launcher, a guidance choice, edited
 /// through <see cref="MachineFitter"/>: the squad's HERCs in <see cref="SquadMachinePanel"/>, and a herc outside the squad
 /// in <see cref="RosterFitView"/>. A hardpoint is a fit slot, numbered from 1 as the shell's repair screen numbers its
-/// mounts (docs/retail/shell/weapons-and-repair.md#a-row-is-four-text-columns); a Human chassis's offer what its arming
+/// mounts (docs/retail/shell/weapons-and-repair.md#a-row-is-four-text-columns), a Cybrid's too by the editor's choice,
+/// since no retail screen shows one; a Human chassis's offer what its arming
 /// layout lets them take, a Cybrid's what retail missions fit on them or, under Unrestricted, any HERC weapon
 /// (<see cref="MachineFitter.WeaponsFor"/>). A hardpoint that offers nothing is drawn disabled with the reason. The chassis's
 /// loadout presets are chosen under the chassis and saved and deleted under the hardpoints (<see cref="LoadoutPresetView"/>).

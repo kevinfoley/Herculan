@@ -1,33 +1,12 @@
 namespace HercWorks.Core.Data.File.Dat.Shell;
 
 /// <summary>
-/// FILE - <c>/SHELL/GAM/ARM_HOTS.DAT</c> and <c>/SHELL/GAM/RPR_HOTS.DAT</c> — the clickable regions
-/// laid over a chassis picture, one group per chassis. <c>ARM_HOTS</c> covers the weapon hardpoints
-/// on the arming screen; <c>RPR_HOTS</c> covers the six damage locations on the repair screen.
+/// FILE - <c>/SHELL/GAM/ARM_HOTS.DAT</c> and <c>/SHELL/GAM/RPR_HOTS.DAT</c> — the clickable regions laid over a chassis picture,
+/// one group per chassis. <c>ARM_HOTS</c> covers the weapon hardpoints on the arming screen; <c>RPR_HOTS</c> covers the six
+/// damage locations on the repair screen. Each area is an inclusive rect of two corners, not a position and a size.
 ///
-/// <code>
-/// int16 groupCount              -- 9, one per chassis; the reader asserts it
-/// per group:
-///   int16 hercId                -- 0-8, sequential in both retail files
-///   int16 areaCount
-///   areaCount x { int32 x0, y0, x1, y1 }
-/// </code>
-///
-/// <para><b>Both retail files parse exactly to EOF.</b> <c>ARM_HOTS</c> carries 60 areas over counts
-/// 3, 5, 5, 8, 9, 9, 10, 4, 7 — a chassis's mount capacity, and the 10 the widest chassis needs is
-/// exactly the length of the arming screen's hotspot handler table. <c>RPR_HOTS</c> carries six for
-/// every chassis, the HERC's damage locations; the Tomahawk's and the Maverick's hold all-zero rects
-/// in areas 1 and 2.
-/// </para>
-///
-/// <para><b>The four int32s are an inclusive rect, not a position and a size.</b>
-/// <c>Hotspots_BuildOverlay</c> (<c>0043c1a0</c>, <c>wsquadi.cpp</c>) hands the 16 bytes straight to
-/// <c>ESRect_Ctor</c> as its rect argument, which everywhere else in the executable is
-/// <c>{x0, y0, x1, y1}</c> with both corners inclusive. The geometry says the same on its own: the
-/// first chassis's first two arming areas are <c>(37, 94, 70, 125)</c> and <c>(157, 94, 191, 125)</c>,
-/// a left and right hardpoint mirrored about x≈114, which is only true read as two corners.</para>
-///
-/// See docs/retail/formats/herc-catalogs.md#gamarm_hotsdat-and-gamrpr_hotsdat--the-clickable-regions.
+/// <para>Layout and contents:
+/// docs/retail/formats/herc-catalogs.md#gamarm_hotsdat-and-gamrpr_hotsdat--the-clickable-regions.</para>
 /// </summary>
 public class HardpointOverlayConfig {
 	public Herc[]? Entries { get; set; }

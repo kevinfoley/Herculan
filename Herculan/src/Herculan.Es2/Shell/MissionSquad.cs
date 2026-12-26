@@ -13,7 +13,10 @@ public enum PlayerMachineSource {
 	/// <summary>A stock fit of the practice screen's Herc Type chassis: practice rows 4 to 7.</summary>
 	HercType,
 
-	/// <summary>The career's squad, from the install's <c>DATA\player.mec</c>: a campaign mission.</summary>
+	/// <summary>
+	/// The career's squad, from the install's <c>DATA\player.mec</c>: a campaign mission, whose own squad records set only
+	/// how many squadmates can go (docs/retail/shell/campaign-loop.md#loading-the-careers-mission).
+	/// </summary>
 	CareerSquad,
 }
 
@@ -41,7 +44,8 @@ public sealed class MissionSquad {
 
 	/// <summary>
 	/// Whether the last squadmate the mission lists stays behind, retail's training squad build: a practice mission or a demo,
-	/// whose build is retail's (<see cref="ShellTrainingLaunch.BuildSquad"/>).
+	/// whose build is retail's (<see cref="ShellTrainingLaunch.BuildSquad"/>). A mission <c>gam\career.dat</c> does not list
+	/// fields every squadmate.
 	/// </summary>
 	public bool LeavesLastSquadmate { get; }
 

@@ -6,11 +6,8 @@ using System.Text;
 namespace HercWorks.Core.Io.Write;
 
 /// <summary>
-/// Attempts to write non-strict Voln objects out to a proper ThreeSpace 2.0 .VOL file — i.e.
-/// compiles a brand-new VOL from scratch (computing fresh offsets/sizes), unlike the "strict"
-/// writer which just round-trips an already-loaded VOL byte-for-byte.
-/// Ported from org.hercworks.core.io.write.VolFileCompiler, which wrote to a hardcoded developer path;
-/// <see cref="Compile"/> takes the output path instead.
+/// Compiles a new .VOL archive from a <see cref="Voln"/>, computing its offsets and sizes.
+/// <see cref="HercWorks.Vol.Io.VolFileWriter"/> instead writes a loaded archive back byte for byte.
 /// </summary>
 public static class VolFileCompiler {
 	/// <summary>Compiles a brand-new VOL file, calculating offsets and sizes, and writes it to a file.</summary>
@@ -124,7 +121,7 @@ public static class VolFileCompiler {
 		volStream.WriteByte(0x00);
 
 		// Search precedence, see Voln.VolOrderNum.
-		volStream.WriteByte(0x0A); // TODO (carried over from Java)
+		volStream.WriteByte(0x0A);
 
 		// Directory count
 		volStream.WriteByte(vol.DirCount);
@@ -204,10 +201,6 @@ public static class VolFileCompiler {
 		seg += 4; // magic UINT32
 		seg += entry.RawBytes!.Length;
 
-		// Original computed this via a hex-string-length/2 round trip (Bytes.from(hexString) —
-		// treating the hex text as literal ASCII bytes, then halving the count). That's
-		// mathematically equivalent to just the tail byte count for any length, since a hex
-		// string is always 2 characters per byte — simplified to the direct form here.
 		seg += entry.Trailer?.Length ?? 0;
 
 		return seg;

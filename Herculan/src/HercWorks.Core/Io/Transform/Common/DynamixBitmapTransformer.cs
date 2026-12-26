@@ -3,14 +3,10 @@ using HercWorks.Vol;
 
 namespace HercWorks.Core.Io.Transform.Common;
 
-/// <summary>
-/// Transforms byte[] data to and from DynamixBitmap game files.
-/// Ported from org.hercworks.core.io.transform.common.DynamixBitmapTransformer.
-/// </summary>
+/// <summary>Transforms byte[] data to and from <see cref="DynamixBitmap"/> files.</summary>
 public class DynamixBitmapTransformer : ByteTransformer<DynamixBitmap> {
 	public override DynamixBitmap? Parse(byte[]? inputArray) {
 		if (inputArray == null || inputArray.Length <= 0) {
-			// TODO (carried over from Java): log null
 			return null;
 		}
 		SetBytes(inputArray);

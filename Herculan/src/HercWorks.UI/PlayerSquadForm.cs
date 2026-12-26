@@ -9,7 +9,7 @@ namespace HercWorks.UI;
 
 /// <summary>
 /// Editor for <c>data\player.mec</c> — the player's own squad: which machine the player pilots, which
-/// wingmen come along, and each one's weapon fit. This is the file DBSIM reads for the player's
+/// squadmates come along, and each one's weapon fit. This is the file DBSIM reads for the player's
 /// loadout; <c>script.dat</c> carries only the point the squad spawns at (its block 11 record 0),
 /// which is why the mech and weapons cannot be edited from MissionScriptForm. Backed by
 /// HercWorks.Core's MecFileTransformer; see MecFile for the format and the RE behind it.
@@ -24,7 +24,7 @@ namespace HercWorks.UI;
 /// <see cref="AmmoTypeOption"/>. Slots are added and removed there too, always to both arrays at
 /// once, since their lengths are what set the record's own length.</para>
 ///
-/// <para>Herc types are named, via <see cref="HercTypeOption"/>'s HercLUT-to-MECHS.NAM
+/// <para>HERC types are named, via <see cref="HercTypeOption"/>'s HercLUT-to-MECHS.NAM
 /// equivalence; weapon names come from <c>WeaponLUT</c>, whose ids are the same ones these arrays
 /// carry.</para>
 ///
@@ -248,10 +248,8 @@ public partial class PlayerSquadForm : Form {
 	}
 
 	/// <summary>
-	/// Greys the ammunition cell of every slot that is not a launcher, so a value that has no effect
-	/// does not read as one that does. The value itself is still shown rather than blanked — it is
-	/// real data in the file, and retail's own filler 5 is what belongs there; it reads (none) here
-	/// rather than the SARH it means on a launcher (AmmoTypeOption.FormatNonLauncherCell).
+	/// Greys the ammunition cell of every slot that is not a launcher, where the value has no effect. The value is still shown,
+	/// as (none) for retail's filler 5 (<see cref="AmmoTypeOption.FormatNonLauncherCell"/>).
 	/// </summary>
 	private void OnLoadoutCellFormatting(object? sender, DataGridViewCellFormattingEventArgs e) {
 		if (e.ColumnIndex != _slotAmmoColumn.Index || SlotAt(e.RowIndex) is not { } row) {
@@ -299,7 +297,7 @@ public partial class PlayerSquadForm : Form {
 	}
 
 	/// <summary>
-	/// Slots is derived from the weapon list's length, so it has to follow the edit. A new Herc type
+	/// Slots is derived from the weapon list's length, so it has to follow the edit. A new HERC type
 	/// brings its own slot count, which VSHELL writes as the bay's mount capacity, so the slots are
 	/// resized to it — keeping the weapons that still fit — for the nine player chassis, whose
 	/// capacity is traced. Any other type keeps its slots for the user to set by hand.
@@ -321,7 +319,7 @@ public partial class PlayerSquadForm : Form {
 		_squadGrid.InvalidateRow(e.RowIndex);
 	}
 
-	/// <summary>Commits a Herc type pick at once, so the slots follow it without leaving the cell.</summary>
+	/// <summary>Commits a HERC type pick at once, so the slots follow it without leaving the cell.</summary>
 	private void OnSquadCellDirtyStateChanged(object? sender, EventArgs e) {
 		if (_squadGrid.IsCurrentCellDirty && _squadGrid.CurrentCell?.ColumnIndex == _hercTypeColumn.Index) {
 			_squadGrid.CommitEdit(DataGridViewDataErrorContexts.Commit);
@@ -341,7 +339,7 @@ public partial class PlayerSquadForm : Form {
 	}
 
 	/// <summary>
-	/// Adds a wingman by cloning the selected entry (or the first one). The three trailing spans are
+	/// Adds a squadmate by cloning the selected entry (or the first one). The three trailing spans are
 	/// the machine's condition arrays (externals, internals with the overall figure, per-hardpoint),
 	/// which this form does not edit — cloning a real entry carries a real set rather than an
 	/// invented one.

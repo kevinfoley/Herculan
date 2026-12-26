@@ -61,7 +61,10 @@ internal static class MissionText {
 		MissionAction.VerbPodWide, MissionAction.VerbPodNarrow, MissionAction.VerbWalkBehind, MissionAction.VerbWalkAhead, 1,
 	];
 
-	/// <summary>An arrival as the Arrives choice names it; every value but 2 to 5 is in place.</summary>
+	/// <summary>
+	/// An arrival as the Arrives choice names it; every value but 2 to 5 is in place, so choosing "In place" over a stored
+	/// value that already reads so writes nothing.
+	/// </summary>
 	public static string ArrivalChoice(short verb) => verb switch {
 		MissionAction.VerbPodWide => "By drop pod, in front of the player",
 		MissionAction.VerbPodNarrow => "By drop pod, straight ahead of the player",

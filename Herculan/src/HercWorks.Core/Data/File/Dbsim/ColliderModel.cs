@@ -4,6 +4,10 @@ namespace HercWorks.Core.Data.File.Dbsim;
 /// One sphere of a collision model, in the frame its node names — four <c>int16</c>s on disk, and
 /// the smallest unit of hit geometry the simulation has. Retail radii run 40-600 world units.
 /// </summary>
+/// <param name="X">The center's X.</param>
+/// <param name="Y">The center's Y.</param>
+/// <param name="Z">The center's Z.</param>
+/// <param name="Radius">The radius, in world units.</param>
 public readonly record struct ColliderSphere(short X, short Y, short Z, short Radius);
 
 /// <summary>One destructible component's hit volume: a group of spheres that all belong to it.</summary>

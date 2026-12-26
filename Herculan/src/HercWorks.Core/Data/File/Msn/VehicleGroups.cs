@@ -12,7 +12,7 @@ namespace HercWorks.Core.Data.File.Msn;
 /// <para>A new convoy takes the shape of the 12 retail structure groups whose every member is a ground vehicle (64 groups
 /// hold one; the other 52 are base groups with no orders), counted with <c>HercWorks.Query records</c> over the raw
 /// <c>.MSN</c> files with no condition applied, crossed with <c>structures --type all</c>. It is built as
-/// <see cref="HercGroups"/> builds a herc's (<see cref="NewGroups"/>): a route of one waypoint at the drop point, a travel
+/// <see cref="HercGroups"/> builds a HERC's (<see cref="NewGroups"/>): a route of one waypoint at the drop point, a travel
 /// order on it naming no subject (verb 5 with no subject and no point in 11 of the 12 slot-0 orders; the other follows), the
 /// vehicle's row-14 record, and a row-16 group of structures with the vehicle in member slot 0 and the order in order slot
 /// 0, naming no point and no heading, so it stands on its route's only waypoint and faces heading 0
@@ -25,6 +25,9 @@ namespace HercWorks.Core.Data.File.Msn;
 /// <para>A vehicle joining a convoy takes the group's first member slot no record of the group's GUID fills in any state
 /// (<see cref="MissionDocument.FreeMemberSlot"/>), up to <see cref="LastJoinSlot"/>, and its side; its record names no point,
 /// so it takes its formation post, as 29 of the 30 retail convoy members past slot 0 do.</para>
+///
+/// <para>An armed vehicle, the MOBILE MISSILE, crashes DBSIM in a convoy (<see cref="MissionCheckKind.ArmedVehicleInConvoy"/>).
+/// The mission check reports it, and no edit is refused for it, since HERCULAN plays the mission.</para>
 ///
 /// <para>Block 9 holds DBSIM's <see cref="ScriptDatLint.BaseSlotCap"/> structure slots, which ground vehicles share
 /// (docs/retail/formats/script-dat.md#the-two-pass-read--and-what-it-means-for-dbsim-keeps): an add that would pass it in
@@ -130,7 +133,7 @@ public static class VehicleGroups {
 
 	/// <summary>
 	/// Why a ground vehicle cannot join a row-16 group of a document as a convoy
-	/// member, or null when it can: a convoy (<see cref="IsConvoy"/>) with a member slot up to <see cref="LastJoinSlot"/>
+	/// member, or null when it can: a convoy (<see cref="IsConvoy(MissionDocument, short, Func{int, bool})"/>) with a member slot up to <see cref="LastJoinSlot"/>
 	/// that no record of it fills.
 	/// </summary>
 	/// <param name="document">The mission document.</param>

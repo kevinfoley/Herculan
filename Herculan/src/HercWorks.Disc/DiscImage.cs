@@ -90,6 +90,7 @@ public sealed class DiscImage : IDisposable {
 	/// that audio has no track boundaries and is returned as one <see cref="DiscTrack.BoundaryUnknown"/>
 	/// track.</para>
 	/// </summary>
+	/// <param name="path">The image or cue sheet file.</param>
 	/// <exception cref="DiscFormatException">The image or cue sheet is malformed or unsupported.</exception>
 	public static DiscImage Open(string path) {
 		string full = System.IO.Path.GetFullPath(path);
@@ -293,6 +294,8 @@ public sealed class DiscImage : IDisposable {
 	/// The single-file sector format whose sector 16 carries an ISO 9660 volume descriptor, trying 2,048,
 	/// then raw 2,352 (mode from the header), then 2,336; null when none does.
 	/// </summary>
+	/// <param name="handle">The image file.</param>
+	/// <param name="length">Its length in bytes.</param>
 	private static TrackFormat? ProbeFormat(SafeFileHandle handle, long length) {
 		Span<byte> probe = stackalloc byte[RawSectorSize];
 
@@ -334,6 +337,9 @@ public sealed class DiscImage : IDisposable {
 	/// volume on, without the CD sync pattern. Every data sector, the track's postgap included, carries
 	/// one; an audio sector is PCM.
 	/// </summary>
+	/// <param name="handle">The image file.</param>
+	/// <param name="format">The data track's format.</param>
+	/// <param name="total">How many sectors the file holds.</param>
 	private static int FindDataTrackEnd(SafeFileHandle handle, TrackFormat format, int total) {
 		Span<byte> descriptor = stackalloc byte[UserDataSize];
 		ReadExactly(handle, descriptor, (long)VolumeDescriptorStart * RawSectorSize + format.UserDataOffset());
@@ -458,6 +464,7 @@ public sealed class DiscImage : IDisposable {
 	/// The last path segment of a cue sheet's <c>FILE</c> name. Tools often write an absolute path, or one
 	/// relative to where they ran, for a file that sits beside the sheet; only the name is kept.
 	/// </summary>
+	/// <param name="name">The name as the sheet gives it.</param>
 	private static string CueFileLeaf(string name) {
 		int separator = name.LastIndexOfAny(new[] { '/', '\\' });
 		return separator < 0 ? name : name[(separator + 1)..];
@@ -470,6 +477,8 @@ public sealed class DiscImage : IDisposable {
 	/// portable file name — a device such as <c>CON</c>, an NTFS stream (<c>a.bin:x</c>), a wildcard — is
 	/// refused.
 	/// </summary>
+	/// <param name="cueDirectory">The folder the sheet is in.</param>
+	/// <param name="name">The name as the sheet gives it.</param>
 	internal static string ResolveCueFile(string cueDirectory, string name) {
 		string leaf = CueFileLeaf(name).TrimEnd(' ', '.');
 		if (leaf.Length is 0 or > 255 || leaf is "." or ".."
@@ -498,6 +507,7 @@ public sealed class DiscImage : IDisposable {
 	}
 
 	/// <summary>Windows device names, which open a device rather than a file whatever the extension.</summary>
+	/// <param name="leaf">The file name.</param>
 	private static bool IsReservedDeviceName(string leaf) {
 		string stem = leaf.Split('.')[0].TrimEnd(' ').ToUpperInvariant();
 		if (stem is "CON" or "PRN" or "AUX" or "NUL" or "CONIN$" or "CONOUT$" or "CLOCK$") {
@@ -520,6 +530,12 @@ public sealed class DiscImage : IDisposable {
 	/// A stretch of consecutive disc addresses stored one way: in one file from <see cref="FileOffset"/>, or
 	/// not at all (<see cref="Handle"/> null) for a gap the cue sheet adds.
 	/// </summary>
+	/// <param name="FirstLba">The first disc address.</param>
+	/// <param name="Count">How many sectors.</param>
+	/// <param name="Handle">The file that holds them; null for a gap the cue sheet adds.</param>
+	/// <param name="FileOffset">Where the first sector starts in the file.</param>
+	/// <param name="Format">How each sector is stored.</param>
+	/// <param name="BigEndian">Whether audio samples are stored high byte first.</param>
 	private sealed record SectorRun(int FirstLba, int Count, SafeFileHandle? Handle, long FileOffset, TrackFormat Format,
 			bool BigEndian) {
 		public int EndLba => FirstLba + Count;

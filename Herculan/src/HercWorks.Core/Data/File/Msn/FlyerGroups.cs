@@ -6,7 +6,7 @@ namespace HercWorks.Core.Data.File.Msn;
 /// Adds flyers to a <see cref="MissionDocument"/>, as record edits: a flyer in a new group of its own, or a flyer joining
 /// an existing flyer group.
 ///
-/// <para>A new group is built as <see cref="HercGroups"/> builds a herc's (<see cref="NewGroups"/>): a route of one
+/// <para>A new group is built as <see cref="HercGroups"/> builds a HERC's (<see cref="NewGroups"/>): a route of one
 /// waypoint at the drop point, an order on it (<see cref="NewGroups.FirstOrder"/>: for a Cybrid group search/destroy on group
 /// 0, the player's squad, for a Human one patrol), the flyer's row-13 record, and a row-16 group of flyers with the flyer in member slot 0 and the order in order slot 0, naming no point
 /// and no heading, so the group stands on its route's only waypoint (docs/retail/formats/script-dat.md#placement--the-actual-rule,

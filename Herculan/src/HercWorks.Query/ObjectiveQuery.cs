@@ -4,9 +4,19 @@ namespace HercWorks.Query;
 
 /// <summary>One row #17 record (<see cref="MissionObjective58"/>), its subject and text resolved.</summary>
 /// <param name="Index">The record's position in row #17.</param>
+/// <param name="ConditionRef">The record's row-1 condition GUID; <c>-1</c> for none.</param>
+/// <param name="Condition">That condition described; null for none.</param>
+/// <param name="Required">The record's required word.</param>
+/// <param name="ConditionCode">What the objective tests of its subject.</param>
+/// <param name="SubjectKind">What kind of thing the subject is.</param>
+/// <param name="SubjectRef">The subject's GUID.</param>
 /// <param name="Subject">What the subject ref names, described; null when its row has no record with the GUID.</param>
+/// <param name="PointRef">The row #6 GUID of its point; <c>-1</c> for none.</param>
+/// <param name="RouteRef">The row #8 GUID of its route; <c>-1</c> for none.</param>
 /// <param name="RouteOrders">For a route ref: the subject group's order slots whose order runs that route.</param>
+/// <param name="TextRef">The <c>.ENG</c> id of its failure text.</param>
 /// <param name="Text">The failure text: the <c>.ENG</c> record with the text ref's id and the two after it.</param>
+/// <param name="Pairs">Its counter writes.</param>
 internal sealed record ObjectiveReport(
 	int Index, short ConditionRef, string? Condition, short Required, short ConditionCode,
 	short SubjectKind, short SubjectRef, string? Subject, short PointRef, short RouteRef,

@@ -9,6 +9,9 @@ namespace HercWorks.Core.Data.File.Msn;
 /// run, and a remove moves every later squadmate up a slot, keeping the run unbroken. A member slot naming a GUID no row-12
 /// record carries counts as unset, as the load resolves it to none.
 ///
+/// <para>DBSIM builds the squad's machines from <c>player.mec</c>, not from their records, so the editor gives the squad no
+/// triggers, no Present when and no choice of random table. None of the 138 retail squad records sets one either.</para>
+///
 /// <para>The squad holds at most <see cref="MaxSquadmates"/>: the player structure points at three squad members, and the
 /// squad build gives a machine to squad member <c>i</c> for slot <c>i + 1</c> only while there is such a member
 /// (docs/retail/shell/squad-and-crew.md#the-rows: the player's row and three squad positions).</para>
@@ -26,6 +29,7 @@ public static class SquadRoster {
 	private const short MechRoster = 0;
 
 	/// <summary>The row-16 GUID of group 0, the player's squad: the layout's first group; <c>-1</c> when it has none.</summary>
+	/// <param name="layout">The mission's layout.</param>
 	public static short Squad(MissionLayout layout) => layout.Entries(GroupRow) is { Count: > 0 } groups ? groups[0].Guid : (short)-1;
 
 	/// <inheritdoc cref="Squad(MissionLayout)"/>
@@ -33,7 +37,7 @@ public static class SquadRoster {
 
 	/// <summary>
 	/// The row-12 GUID a member slot of group 0 names, as its base gives it, or <c>-1</c> when it names
-	/// none, a GUID no row-12 record carries, or the layout has no group 0 of hercs.
+	/// none, a GUID no row-12 record carries, or the layout has no group 0 of HERCs.
 	/// </summary>
 	/// <param name="layout">The mission layout.</param>
 	/// <param name="slot">The member slot.</param>
@@ -51,6 +55,7 @@ public static class SquadRoster {
 	/// slot, as <see cref="Io.Transform.Common.MissionGenerator.SquadPositions"/> counts them. Squadmate <c>k</c>, from 1, is
 	/// member slot <c>k</c>.
 	/// </summary>
+	/// <param name="layout">The mission's layout.</param>
 	public static int Positions(MissionLayout layout) {
 		int slots = Group(layout)?.MemberRefs.Length ?? 0;
 		int positions = 1;
@@ -185,7 +190,7 @@ public static class SquadRoster {
 		EngagementActionRef = -1, DefeatActionRef = -1, StartingCondition = 100,
 	};
 
-	// Group 0's base fields, when it is a group of hercs.
+	// Group 0's base fields, when it is a group of HERCs.
 	private static MissionGroup164? Group(MissionLayout layout) =>
 		layout.Entries(GroupRow) is { Count: > 0 } groups && groups[0].Fields is MissionGroup164 { MemberKind: MechRoster } group
 			? group

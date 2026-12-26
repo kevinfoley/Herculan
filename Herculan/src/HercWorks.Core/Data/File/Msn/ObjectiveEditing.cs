@@ -13,9 +13,10 @@ namespace HercWorks.Core.Data.File.Msn;
 /// (<c>004a9ec4</c>, its count <c>004a9ec0</c>) is referenced only by <c>DBSim_SpawnMissionObjects</c> (<c>004253d8</c>),
 /// which fills it, and <c>Mission_EvaluateObjectives</c> (<c>00413280</c>), which walks it (<c>es2_xref.py</c>). So an edit
 /// writes the record itself, a conditioned one included, and a delete removes it with nothing to renumber.</item>
-/// <item>A record is named here by its index in row 17.</item>
+/// <item>A record is named here by its index in row 17. The order matters: the status alert the player raises shows the
+/// first mandatory objective not yet met (docs/retail/simulation/alert-panels.md#its-text). A new one goes last.</item>
 /// <item>The conditions offered are those <c>Mission_EvaluateObjectives</c> has a case for, 0 to 4 and 6 to 10
-/// (<see cref="Conditions"/>); 5 has none. The subjects offered are a group, a herc and a structure: no retail objective
+/// (<see cref="Conditions"/>); 5 has none. The subjects offered are a group, a HERC and a structure: no retail objective
 /// asks about a flyer (the user's choice). A record already holding either keeps it until it is changed.</item>
 /// <item>The counter writes stay filled from the first pair with the pair count at <c>0x10</c> equal to the filled count,
 /// as in every retail record (docs/retail/formats/msn-mission-file.md#recurring-patterns).</item>
@@ -41,10 +42,11 @@ public static class ObjectiveEditing {
 	/// <summary>The condition codes offered: every code <c>Mission_EvaluateObjectives</c> has a case for.</summary>
 	public static IReadOnlyList<short> Conditions { get; } = [0, 1, 2, 3, 4, 6, 7, 8, 9, 10];
 
-	/// <summary>Conditions 3, 4, 9 and 10, which test the player's data link and not the subject.</summary>
+	/// <summary>Whether a condition tests the subject. Conditions 3, 4, 9 and 10 test the player's data link instead.</summary>
+	/// <param name="code">The objective's condition code.</param>
 	public static bool TestsSubject(short code) => code is not (3 or 4 or 9 or 10);
 
-	/// <summary>Subject kinds: a group (row 16), a herc (row 12), a structure or ground vehicle (row 14).</summary>
+	/// <summary>Subject kinds: a group (row 16), a HERC (row 12), a structure or ground vehicle (row 14).</summary>
 	public const short GroupSubject = 0;
 	public const short HercSubject = 1;
 	public const short FlyerSubject = 2;
@@ -203,7 +205,7 @@ public static class ObjectiveEditing {
 		return document.Layout.Entry(row.Value, subject) == null ? "It is not in the mission." : null;
 	}
 
-	/// <summary>Sets a row-17 record's subject: a group, herc or structure GUID of a kind.</summary>
+	/// <summary>Sets a row-17 record's subject: a group, HERC or structure GUID of a kind.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="record">The record's index in row 17.</param>
 	/// <param name="kind">The subject's kind.</param>
@@ -228,7 +230,7 @@ public static class ObjectiveEditing {
 
 	/// <summary>
 	/// The row-16 GUID of the group whose orders an objective's condition 0 reads, from the layout: its subject
-	/// group, or the first group whose base names its subject herc, flyer or structure as a member
+	/// group, or the first group whose base names its subject HERC, flyer or structure as a member
 	/// (<see cref="LayoutPresence.Group"/>); <c>-1</c> for none.
 	/// </summary>
 	/// <param name="document">The mission document.</param>

@@ -30,8 +30,12 @@ public sealed class ShadesDat {
 	}
 }
 
-/// <summary>One type tag's list: the shade ramps it re-points.</summary>
+/// <summary>One type tag's list of shade ramps to re-point.</summary>
+/// <param name="Tag">The type tag.</param>
+/// <param name="Repoints">The shade ramps it re-points.</param>
 public sealed record ShadeList(byte Tag, ShadeRepoint[] Repoints);
 
-/// <summary>A shade ramp, and the column of the theater's level ranges it is pointed at.</summary>
+/// <summary>A shade ramp and the level range it is pointed at.</summary>
+/// <param name="Ramp">The shade ramp.</param>
+/// <param name="Column">The column of the theater's level ranges.</param>
 public readonly record struct ShadeRepoint(byte Ramp, byte Column);

@@ -1,17 +1,12 @@
 namespace HercWorks.Core.Util;
 
-/// <summary>Mirrors java.nio.ByteOrder for the two orders actually used across the ported code.</summary>
+/// <summary>The byte order a value is stored in.</summary>
 public enum ByteOrder {
 	BigEndian,
 	LittleEndian
 }
 
-/// <summary>
-/// Explicit endianness-aware primitive readers, replacing the Java code's
-/// <c>Bytes.from(arr, off, len).byteOrder(order).toShort()</c> pattern. Unlike the <c>.array()</c>
-/// case documented in HercWorks.Core.Util.ByteOps, byteOrder DOES affect these numeric conversions —
-/// only <c>.array()</c> ignores the tag.
-/// </summary>
+/// <summary>Primitive readers that take the byte order explicitly.</summary>
 public static class EndianOps {
 	public static short ToShort(byte[] data, int offset, ByteOrder order) {
 		return order == ByteOrder.BigEndian

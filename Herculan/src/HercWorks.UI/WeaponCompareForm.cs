@@ -205,7 +205,7 @@ public partial class WeaponCompareForm : Form {
 
 	private void OnGridCellPainting(object? sender, DataGridViewCellPaintingEventArgs e) => GridCellNotes.Paint(_grid, e);
 
-	/// <summary>Rebuilt whole on every toggle, as the Compare Hercs grid is.</summary>
+	/// <summary>Rebuilt whole on every toggle, as the "Compare Hercs" grid is.</summary>
 	private void RebuildGrid() {
 		_grid.SuspendLayout();
 		_grid.Rows.Clear();

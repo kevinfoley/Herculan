@@ -4,15 +4,7 @@ using HercWorks.Vol;
 
 namespace HercWorks.Core.Io.Transform.Common;
 
-/// <summary>
-/// Transforms byte[] data to and from DynamixPalette game files.
-/// Ported from org.hercworks.core.io.transform.common.DynamixPaletteTransformer.
-///
-/// NOTE ON toByte()/byteOrder(): unlike .array() (see the ByteOps notes from earlier rounds),
-/// .toByte() DOES respect the byteOrder tag — for LITTLE_ENDIAN it returns the value's
-/// least-significant byte, i.e. equivalent to a plain narrowing (byte) cast here since every
-/// value written is already guaranteed &lt; 256. Ported as a direct cast below.
-/// </summary>
+/// <summary>Transforms byte[] data to and from <see cref="DynamixPalette"/> files.</summary>
 public class DynamixPaletteTransformer : ByteTransformer<DynamixPalette> {
 	private readonly int _colorScalar = 4;
 
@@ -24,7 +16,6 @@ public class DynamixPaletteTransformer : ByteTransformer<DynamixPalette> {
 
 	public override DynamixPalette? Parse(byte[]? inputArray) {
 		if (inputArray == null || inputArray.Length <= 0) {
-			// TODO (carried over from Java): log null
 			return null;
 		}
 		SetBytes(inputArray);

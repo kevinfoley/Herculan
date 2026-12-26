@@ -5,13 +5,7 @@ using HercWorks.Vol;
 namespace HercWorks.Core.Io.Transform.Dbsim;
 
 /// <summary>
-/// Transforms byte[] data to and from .WLD world/environment files — see <see cref="WorldData"/>
-/// for the format and the RE behind it. New: no Java equivalent existed (WorldData.java was modeled
-/// but never wired to a transformer, and its own TODO "finish" was never completed).
-///
-/// <para>Now writes as well as reads: the earlier version could not, because it kept the middle of
-/// the file as two undecoded blocks. Every field is accounted for by the walk, so both directions
-/// are byte-exact on all ten retail files.</para>
+/// Transforms byte[] data to and from .WLD world files (see <see cref="WorldData"/> for the format).
 /// </summary>
 public class WorldDataTransformer : ByteTransformer<WorldData> {
 	public override WorldData? Parse(byte[]? inputArray) {

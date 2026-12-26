@@ -29,14 +29,16 @@ public enum VariableUse {
 	/// <summary>A row-17 objective names it with an operation other than those four.</summary>
 	ObjectiveNames,
 
-	/// <summary>A herc, flyer, structure or group record writes it when out of the fight, its out-of-action report.</summary>
+	/// <summary>A HERC, flyer, structure or group record writes it when out of the fight, its out-of-action report.</summary>
 	OutOfFight,
 
 	/// <summary>A row-2 header patch clears it as the mission loads.</summary>
 	HeaderClears,
 }
 
-/// <summary>One campaign variable a mission touches, and how many of its records touch it each way.</summary>
+/// <summary>One campaign variable a mission touches.</summary>
+/// <param name="Variable">The campaign variable.</param>
+/// <param name="Counts">How many of the mission's records touch it each way.</param>
 public sealed record CampaignVariableUse(short Variable, IReadOnlyDictionary<VariableUse, int> Counts);
 
 /// <summary>

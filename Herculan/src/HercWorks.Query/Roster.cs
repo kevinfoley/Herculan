@@ -13,8 +13,14 @@ internal enum RosterKind : short {
 /// The fields a query reads from a record of rows #12, #13 or #14, which the three model classes
 /// carry under the same names.
 /// </summary>
+/// <param name="Kind">Which of the three rows the record is in.</param>
 /// <param name="Index">The record's position in its row.</param>
+/// <param name="Guid">The record's GUID.</param>
+/// <param name="ConditionRef">The record's row-1 condition GUID; <c>-1</c> for none.</param>
+/// <param name="RandomTableKey">Its random table key; <c>-1</c> for none.</param>
+/// <param name="TypeIndex">The record's type.</param>
 /// <param name="StartingCondition">Null for row #13, which has none.</param>
+/// <param name="OutOfActionReport">Its (counter ref, operation) pairs, interleaved.</param>
 /// <param name="PositionRef">The record's own row-#6 point, which wins over its group's; <c>-1</c> when it names none.</param>
 internal sealed record RosterRecord(
 	RosterKind Kind, int Index, short Guid, short ConditionRef, short RandomTableKey, short TypeIndex,

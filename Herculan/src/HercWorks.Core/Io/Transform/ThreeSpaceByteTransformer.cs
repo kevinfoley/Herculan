@@ -4,22 +4,11 @@ using HercWorks.Vol;
 namespace HercWorks.Core.Io.Transform;
 
 /// <summary>
-/// Transformer abstract class for all ByteTransformers. Transformers are responsible for
-/// converting between byte[] and types of DataFile — they essentially wrap a byte array with a
-/// custom index cursor and a set of convenience operations for reading/writing chunks of it.
-/// Ported from org.hercworks.core.io.transform.ThreeSpaceByteTransformer.
+/// Base class for the transformers that convert between a file's bytes and its <c>DataFile</c> model. It wraps the byte
+/// array with a cursor and the operations that read and write values at it.
 ///
-/// IMPORTANT — verified against the real at.favre.lib.bytes source before porting (see the notes
-/// in HercWorks.Core.Util.ByteOps): `.byteOrder(...)` only changes how `.toShort()/.toInt()`
-/// INTERPRET stored bytes; it does NOT reorder them, and `.array()` always ignores that tag. Only
-/// `.reverse()` physically flips byte order. That distinction matters a lot here:
-///   - indexShortLE/indexShort/indexIntLE (which call .toShort()/.toInt()) are genuinely correct
-///     little/big-endian reads — the tag does what it says for those.
-///   - indexSegmentLE, however, only calls `.byteOrder(LE).array()` — since .array() ignores the
-///     tag, this is a NO-OP and returns bytes in the exact same order as indexSegment(). Despite
-///     the name, it does NOT reverse anything. Ported literally (bug-compatible) below.
-///   - writeIntLE/writeShortLE call `.reverse()` (not just `.byteOrder()`), so those ARE genuine,
-///     correct little-endian writes.
+/// <para><b>Trap:</b> <see cref="IndexSegmentLE"/> does not reverse the bytes it returns. The numeric LE reads and
+/// writes are little-endian, as their names say.</para>
 /// </summary>
 public abstract class ThreeSpaceByteTransformer {
 	protected byte[]? Bytes;
@@ -96,9 +85,9 @@ public abstract class ThreeSpaceByteTransformer {
 	}
 
 	/// <summary>
-	/// NOTE: despite the name, this is byte-identical to IndexSegment(len) — see the class-level
-	/// doc comment. Kept as a literal, bug-compatible port of the Java original.
+	/// The next bytes in stored order, exactly as <c>IndexSegment</c> returns them: despite the name, nothing is reversed.
 	/// </summary>
+	/// <param name="len">How many bytes to read.</param>
 	protected byte[] IndexSegmentLE(int len) {
 		return IndexSegment(len);
 	}
@@ -157,24 +146,17 @@ public abstract class ThreeSpaceByteTransformer {
 	}
 
 	/// <summary>
-	/// Advances the cursor, ignoring a skip that would run past the end rather than throwing.
-	///
-	/// <para>Landing <em>exactly</em> on the end of the buffer is allowed — a trailing field that
-	/// runs to EOF (a final null terminator, a last padding run) is a normal thing for these formats
-	/// to end on. The bound used to be strict <c>&lt;</c>, which silently no-opped that case and left
-	/// the cursor short, so the caller's <c>Index &lt; Length</c> loop went round again and re-read
-	/// bytes it had already consumed.</para>
+	/// Advances the cursor. A skip that would run past the end is ignored rather than throwing; one that lands exactly on the end
+	/// is allowed, since a trailing field can run to the end of the file.
 	/// </summary>
+	/// <param name="skip">How many bytes to skip.</param>
 	public void Skip(int skip) {
 		if (Index + (long)skip <= Bytes!.Length) {
 			Index += skip;
 		}
 	}
 
-	/// <summary>
-	/// Reads the byte some bytes past the cursor, without advancing it. The Java original
-	/// returned the offset <c>index + at</c> instead of the byte there; fixed here.
-	/// </summary>
+	/// <summary>Reads the byte some bytes past the cursor, without advancing it.</summary>
 	/// <param name="at">How many bytes past the cursor.</param>
 	public int PeekAt(int at) => Bytes![Index + at];
 

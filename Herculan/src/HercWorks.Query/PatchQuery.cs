@@ -4,10 +4,14 @@ namespace HercWorks.Query;
 
 /// <summary>One row-2 header patch.</summary>
 /// <param name="Index">The patch's position in row 2.</param>
+/// <param name="ConditionRef">The record's row-1 condition GUID; <c>-1</c> for none.</param>
+/// <param name="Condition">That condition described; null for none.</param>
 /// <param name="Words">The ten header words, as authored.</param>
 /// <param name="ClearedFlags">ES2's flag indices that are not <c>-1</c>, which the load zeroes; empty for ES1, whose patch has none.</param>
 internal sealed record HeaderPatch(int Index, short ConditionRef, string? Condition, IReadOnlyList<short> Words, IReadOnlyList<short> ClearedFlags);
 
+/// <param name="Mission">The mission's name.</param>
+/// <param name="Patches">Its row-2 patches, in file order.</param>
 /// <param name="FileHeaderWords">
 /// For an ES1 file in the other layout, the ten header words it holds after the revision word in place of a header-patch
 /// row (docs/es1/formats/msn-mission-file.md#a-file-in-another-layout); null otherwise.

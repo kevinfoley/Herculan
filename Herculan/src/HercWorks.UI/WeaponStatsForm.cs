@@ -201,9 +201,7 @@ public partial class WeaponStatsForm : Form {
 		}
 	}
 
-	// Weapon names are stored as raw length-prefixed bytes, one byte per char (matching how
-	// ThreeSpaceByteTransformer.IndexString reads other strings elsewhere in Core) — not a
-	// .NET string encoding. Latin1 gives an exact one-byte-per-char round trip for that shape.
+	// Weapon names are length-prefixed bytes, one byte per character. Latin1 maps every byte to one character and back.
 	private static string DecodeName(byte[]? nameBytes) {
 		if (nameBytes == null) {
 			return string.Empty;

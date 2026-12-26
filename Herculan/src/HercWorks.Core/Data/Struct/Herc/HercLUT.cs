@@ -44,7 +44,7 @@ public sealed class HercLUT {
 	public short Id { get; set; }
 	/// <summary>
 	/// Mount capacity. For the nine player chassis (ids 0-8) this is VSHELL's in-code table that
-	/// <c>Herc_CapacityForType</c> (<c>00410d54</c>) reads, which is what a save's <c>+0x4c</c> holds
+	/// <c>Herc_CapacityForType</c> (<c>00410d54</c>) reads, which is what a save's HERC record holds
 	/// — not <c>herc_inf.dat</c>'s display figure, which says 4 for the Raptor II. See
 	/// <c>docs/retail/formats/herc-catalogs.md#rejected-readings</c>. The figures for ids 9-21 have no
 	/// traced source.

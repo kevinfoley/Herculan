@@ -8,11 +8,15 @@ namespace HercWorks.Core.Data.File.Msn;
 /// <param name="Draws">How many of the table's draws, 0 to its bound less one, take it: those its range holds that no range before it in row 1 holds.</param>
 public sealed record RandomTableOption(short Range, MsnRecordId Template, int Draws);
 
-/// <summary>
-/// A random table, a type-3 row-1 record, as <see cref="RandomTableEditing.Table"/> reads it: its key, its bound, what it
-/// requires, the row its templates are of and each option in its ranges' row-1 order, the other tables under its key,
-/// and why the editor shows it without editing it.
-/// </summary>
+/// <summary>A random table, a type-3 row-1 record, as <see cref="RandomTableEditing.Table"/> reads it.</summary>
+/// <param name="Guid">The record's GUID.</param>
+/// <param name="Key">The table's key.</param>
+/// <param name="Bound">The table's bound.</param>
+/// <param name="Requires">The condition it requires, a row-1 GUID.</param>
+/// <param name="Row">The row its templates are of.</param>
+/// <param name="Options">Its options, in its ranges' row-1 order.</param>
+/// <param name="SameKey">The other tables under its key.</param>
+/// <param name="WhyFixed">Why the editor shows it without editing it, or null when it can be edited.</param>
 public sealed record RandomTable(short Guid, short Key, short Bound, short Requires, int Row,
 		IReadOnlyList<RandomTableOption> Options, IReadOnlyList<short> SameKey, string? WhyFixed) {
 	/// <summary>How many of the table's draws no range holds.</summary>
@@ -24,11 +28,8 @@ public sealed record RandomTable(short Guid, short Key, short Bound, short Requi
 }
 
 /// <summary>
-/// Creates, edits and deletes a <see cref="MissionDocument"/>'s random tables, and sets which table a herc, flyer, structure
-/// or ground vehicle picks from, as record edits. How a record picks is docs/retail/formats/msn-mission-file.md#random-tables:
-/// a record whose random table key is set draws below the bound of the first surviving type-3 record of that key, takes the
-/// first range over it holding the draw, and copies its row's span from that option's template, the first GUID <c>-1</c>
-/// record read before it that the range conditions.
+/// Creates, edits and deletes a <see cref="MissionDocument"/>'s random tables, and sets which table a HERC, flyer, structure
+/// or ground vehicle picks from, as record edits. How a record picks is docs/retail/formats/msn-mission-file.md#random-tables.
 ///
 /// <list type="bullet">
 /// <item>A table is edited when each of its ranges conditions one GUID <c>-1</c> record of row 12, 13 or 14 picking from no
@@ -37,8 +38,7 @@ public sealed record RandomTable(short Guid, short Key, short Bound, short Requi
 /// only.</item>
 /// <item>The chances are percents to one decimal: each edit of them writes the ranges over the table, contiguous from 0 in the
 /// ranges' row-1 order, and the bound <see cref="ChanceBound"/> gives them, 100 when every chance is a whole percent, else
-/// 1000 (<see cref="SetChances"/>). A draw below any bound of 1 or more takes one step of VSHELL's generator,
-/// <c>ShellRandom_Below</c> (<c>004659ec</c>) being <c>(ShellRandom_Next() &amp; 0x7fff) % n</c>
+/// 1000 (<see cref="SetChances"/>). A draw below any bound of 1 or more takes one step of VSHELL's generator
 /// (docs/retail/shell/campaign-loop.md#the-shells-generator), so writing the bound moves no later draw; no retail table's
 /// bound is below 1. A draw no range holds takes no option from this table (the editor's chances leave that as the
 /// leftover).</item>
@@ -81,6 +81,7 @@ public static class RandomTableEditing {
 			: null;
 
 	/// <summary>Every random table of the mission, by GUID in file order.</summary>
+	/// <param name="document">The mission document.</param>
 	public static IReadOnlyList<short> Tables(MissionDocument document) =>
 		ConditionEditing.Records(document).Where(record => record.Type == ConditionEditing.RandomTable && record.GUID != -1)
 			.Select(record => record.GUID).Distinct().ToList();
@@ -621,6 +622,7 @@ public static class RandomTableEditing {
 	}
 
 	/// <summary>A random table key no type-3 record and no record of rows 6 to 8 and 12 to 15 carries: one past the largest of them, at least 0 (the editor's choice).</summary>
+	/// <param name="document">The mission document.</param>
 	public static short NewKey(MissionDocument document) {
 		var keys = ConditionEditing.Records(document).Where(record => record.Type == ConditionEditing.RandomTable)
 			.Select(record => record.FlagIndexOrRangeLower).ToList();
@@ -760,13 +762,14 @@ public static class RandomTableEditing {
 		}
 	}
 
-	// Whether a herc group 0 references picks by <key>: a squad record a table drives, which the editor leaves alone.
+	// Whether a HERC group 0 references picks by <key>: a squad record a table drives, which the editor leaves alone.
 	private static bool PickedBySquad(MissionDocument document, short key) =>
 		SquadRoster.Squad(document) != -1
 		&& Users(document, key).Any(id => id.Row == 12 && document.RecordAt(id) is { GUID: not -1 } herc
 			&& RosterDeletion.Check(document, 12, herc.GUID).InSquad);
 
 	/// <summary>A record's random table key, <c>-1</c> for one that picks from no table or a row that has none.</summary>
+	/// <param name="record">The record.</param>
 	private static short KeyOf(MapObject record) => record switch {
 		MapPoint22 point => point.RandomTableKey,
 		Heading10 heading => heading.RandomTableKey,

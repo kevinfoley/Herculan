@@ -9,6 +9,9 @@ namespace HercWorks.Help.Internal;
 /// else ends the parse with the byte named, so a file that needs more is turned away rather than drawn
 /// half-understood.</para>
 /// </summary>
+/// <param name="limits">The limits the reader stops at.</param>
+/// <param name="format">The record's first data part.</param>
+/// <param name="text">The record's second data part.</param>
 internal sealed class RecordReader(HelpLimits limits, ByteCursor format, ByteCursor text) {
 	private const int SupportedBits = 0x0002 | 0x0004 | 0x0008 | 0x0010 | 0x0020 | 0x0040 | 0x0200 | 0x0400 | 0x0800;
 	private const int MaxTabStops = 64;

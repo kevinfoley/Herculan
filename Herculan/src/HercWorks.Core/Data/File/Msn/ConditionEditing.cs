@@ -2,11 +2,9 @@ using HercWorks.Core.Io.Transform.Common;
 
 namespace HercWorks.Core.Data.File.Msn;
 
-/// <summary>
-/// The records whose condition field references a row-1 GUID, whatever their own condition: <see cref="Records"/> by row and
-/// index, row 1's own <c>0x02</c> (a requirement, or a range's draw) included, row 5's by its 64-byte record's index; and
-/// <see cref="Text"/>, the <c>.ENG</c> records by their index in the file.
-/// </summary>
+/// <summary>The records whose condition field references a row-1 GUID, whatever their own condition.</summary>
+/// <param name="Records">The <c>.MSN</c> records, by row and index. Row 1's own <c>0x02</c> (a requirement, or a range's draw) is included, and row 5's index is that of its 64-byte record.</param>
+/// <param name="Text">The <c>.ENG</c> records, by their index in the file.</param>
 public sealed record ConditionNamers(IReadOnlyList<MsnRecordId> Records, IReadOnlyList<int> Text) {
 	/// <summary>Whether any record references it.</summary>
 	public bool Any => Records.Count > 0 || Text.Count > 0;
@@ -86,6 +84,7 @@ public static class ConditionEditing {
 	// ---- Reading -----------------------------------------------------------------------------------
 
 	/// <summary>Row 1's records, empty for a file with none.</summary>
+	/// <param name="document">The mission document.</param>
 	public static MissionCondition14[] Records(MissionDocument document) => document.Mission.Conditions ?? [];
 
 	/// <summary>The index in row 1 of a GUID's first record, or null when no record carries it.</summary>
@@ -109,6 +108,8 @@ public static class ConditionEditing {
 	/// The record a range is over: the first record before it carrying its <c>0x02</c> GUID, whose draw the load's range test
 	/// reads when it is a draw (<see cref="MissionGenerator"/>'s <c>ParentValue</c>); null for none.
 	/// </summary>
+	/// <param name="document">The mission document.</param>
+	/// <param name="guid">The range's GUID.</param>
 	public static MissionCondition14? ParentOf(MissionDocument document, short guid) {
 		var record = Record(document, guid);
 		int index = IndexOf(document, guid)!.Value;
@@ -130,6 +131,7 @@ public static class ConditionEditing {
 			.Distinct().ToList();
 
 	/// <summary>Every draw (type 1) of the mission, by GUID in file order: what a new range can be over.</summary>
+	/// <param name="document">The mission document.</param>
 	public static IReadOnlyList<short> Draws(MissionDocument document) =>
 		Records(document).Where(record => record.Type == Draw && record.GUID != -1).Select(record => record.GUID).Distinct().ToList();
 
@@ -254,13 +256,19 @@ public static class ConditionEditing {
 
 	// ---- Creating ----------------------------------------------------------------------------------
 
-	/// <summary>Appends a new flag test, <see cref="NewFlag"/> <see cref="NewOperator"/> <see cref="NewValue"/>, requiring nothing, answering its GUID.</summary>
+	/// <summary>
+	/// Appends a new flag test, <see cref="NewFlag"/> <see cref="NewOperator"/> <see cref="NewValue"/>, requiring nothing.
+	/// </summary>
+	/// <param name="document">The mission document.</param>
+	/// <param name="guid">The new record's GUID.</param>
 	public static MsnEdit CreateFlagTest(MissionDocument document, out short guid) => Create(document, AppendFlagTest, out guid);
 
 	/// <summary>
-	/// Appends a new draw below <see cref="NewBound"/>, requiring nothing, answering its GUID; its <c>0x08</c> and <c>0x0A</c> 0,
-	/// as all 32 retail draws.
+	/// Appends a new draw below <see cref="NewBound"/>, requiring nothing; its <c>0x08</c> and <c>0x0A</c> are 0, as in all
+	/// 32 retail draws.
 	/// </summary>
+	/// <param name="document">The mission document.</param>
+	/// <param name="guid">The new record's GUID.</param>
 	public static MsnEdit CreateDraw(MissionDocument document, out short guid) => Create(document, AppendDraw, out guid);
 
 	/// <summary>
@@ -279,6 +287,8 @@ public static class ConditionEditing {
 	}
 
 	/// <summary>The record edit of <see cref="CreateFlagTest"/>, made inside the caller's <see cref="MissionDocument.Change"/>.</summary>
+	/// <param name="document">The mission document.</param>
+	/// <param name="guid">The new record's GUID.</param>
 	private static void AppendFlagTest(MissionDocument document, out short guid) =>
 		Append(document, new MissionCondition14 {
 			ConditionRef = -1, Type = FlagTest, FlagIndexOrRangeLower = NewFlag, OperatorOrRangeUpperOrResult = NewOperator,
@@ -286,10 +296,15 @@ public static class ConditionEditing {
 		}, out guid);
 
 	/// <summary>The record edit of <see cref="CreateDraw"/>, made inside the caller's <see cref="MissionDocument.Change"/>.</summary>
+	/// <param name="document">The mission document.</param>
+	/// <param name="guid">The new record's GUID.</param>
 	private static void AppendDraw(MissionDocument document, out short guid) =>
 		Append(document, new MissionCondition14 { ConditionRef = -1, Type = Draw, FlagIndexOrRangeLower = NewBound }, out guid);
 
 	/// <summary>The record edit of <see cref="CreateRange"/>, made inside the caller's <see cref="MissionDocument.Change"/>.</summary>
+	/// <param name="document">The mission document.</param>
+	/// <param name="draw">The GUID of the draw the range is over.</param>
+	/// <param name="guid">The new record's GUID.</param>
 	private static void AppendRange(MissionDocument document, short draw, out short guid) =>
 		Append(document, new MissionCondition14 {
 			ConditionRef = draw, Type = Range, FlagIndexOrRangeLower = NewLow, OperatorOrRangeUpperOrResult = NewHigh,

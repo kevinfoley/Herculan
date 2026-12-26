@@ -3,30 +3,47 @@ using HercWorks.Core.Data.File.Msn;
 namespace HercWorks.Query;
 
 /// <summary>One trigger area an action tests (<see cref="TriggerArea12"/>), its points resolved.</summary>
+/// <param name="Guid">The area's row #9 GUID.</param>
 /// <param name="Found">False when row #9 has no record with the GUID; the other fields are then unset.</param>
+/// <param name="Shape">The area's shape.</param>
+/// <param name="PointRef">The row #6 GUID of its first point.</param>
 /// <param name="X">The circle's centre or the box's first corner; null when row #6 has no such point.</param>
+/// <param name="Y">The first point's Y; null when it was not found.</param>
 /// <param name="Radius">A circle's radius in world units (the stored value times ten); null for a box.</param>
+/// <param name="SecondPointRef">The row #6 GUID of a box's second point; null for a circle.</param>
 /// <param name="X2">A box's opposite corner; null for a circle, or when row #6 has no such point.</param>
+/// <param name="Y2">The second point's Y; null when there is none.</param>
 internal sealed record ActionArea(
 	short Guid, bool Found, short Shape, short PointRef, int? X, int? Y, int? Radius, short? SecondPointRef, int? X2, int? Y2);
 
 /// <summary>A record that names an action as the one it fires.</summary>
+/// <param name="Row">The row the record is in.</param>
+/// <param name="Guid">The record's GUID.</param>
 /// <param name="What">Which ref names it: <c>defeat</c>, <c>engagement</c> or <c>timer</c>.</param>
 internal sealed record ActionSource(string Row, short Guid, string What);
 
 /// <summary>A group that waits on an action, and the row #6 point it is placed on as authored.</summary>
+/// <param name="Guid">The group's GUID.</param>
 /// <param name="PointRef">
 /// The group's <see cref="MissionGroup164.PositionRef"/>, or when that is unset the first waypoint of
 /// its first order's route; <c>-1</c> when neither is set. Before any paints-ground anchor move.
 /// </param>
+/// <param name="X">The point's X; null when it was not found.</param>
+/// <param name="Y">The point's Y; null when it was not found.</param>
 internal sealed record WaitingGroup(short Guid, short PointRef, int? X, int? Y);
 
 /// <summary>One row #10 action and what decides when it activates.</summary>
 /// <param name="Index">The action's position in row #10.</param>
+/// <param name="Guid">The record's GUID.</param>
+/// <param name="ConditionRef">The record's row-1 condition GUID; <c>-1</c> for none.</param>
+/// <param name="Condition">That condition described; null for none.</param>
+/// <param name="Type">The action's type, which is what triggers it.</param>
+/// <param name="Verb">The action's verb.</param>
 /// <param name="Areas">The areas DBSIM tests: the refs before the first <c>-1</c>.</param>
 /// <param name="TargetRef">For types 7-10 the mech, flyer, base or group the trigger follows; null otherwise.</param>
 /// <param name="FiredBy">The roster records and timers that fire the action without any area.</param>
 /// <param name="DeploysGroups">The groups that wait on the action.</param>
+/// <param name="MessageId">The message the action posts, stored as its id plus one; 0 for none.</param>
 internal sealed record ActionReport(
 	int Index, short Guid, short ConditionRef, string? Condition, short Type, short Verb,
 	IReadOnlyList<ActionArea> Areas, short? TargetRef, IReadOnlyList<ActionSource> FiredBy,

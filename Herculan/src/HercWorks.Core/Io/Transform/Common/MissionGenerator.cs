@@ -9,25 +9,16 @@ namespace HercWorks.Core.Io.Transform.Common;
 /// <c>MsnGen_ParseMsnFile</c> (<c>00417b67</c>) with the <c>.ENG</c> load (<c>Msn_LoadEngText</c> (<c>0041768c</c>)) it makes
 /// between rows 2 and 3, <see cref="WriteScriptDat"/> is <c>WriteScriptDatFile</c> (<c>0041ac54</c>) and
 /// <see cref="WriteMissionText"/> is <c>MissionStr_Write</c> (<c>004179f0</c>). What the rows mean, and the condition,
-/// random table and merge rules, are docs/retail/formats/msn-mission-file.md's.
-///
-/// <para>Loads all 62 retail missions. At the generator state docs/retail/shell/campaign-loop.md, "The
-/// shell's generator", describes, it reproduces two retail training handoffs of TRAIN5 — each a
-/// <c>script11.dat</c> and <c>missn11.str</c> that retail wrote to save slot 11 — byte for byte
-/// through their content.</para>
+/// random table and merge rules, are in docs/retail/formats/msn-mission-file.md.
 ///
 /// <para><b>This is not <see cref="MissionFileTransformer"/>'s job.</b> That transformer round-trips
-/// a file for editing; this is the game's own load, which filters, merges and renumbers as it reads —
-/// a nested waypoint list is resolved against the points loaded so far before its own record's
-/// condition is even tested — so it walks the bytes itself, as the original does. Records are kept as
-/// the original keeps them, as arrays of <c>int16</c> words, and every offset below is the original's
-/// byte offset halved. A field a row's model class names is read through the <c>…Word</c> constant
-/// beside that property; the offsets no model property covers — row 2's, row 5's and row 8's count —
-/// are literals.</para>
+/// a file for editing; this filters, merges and renumbers as it reads, so it walks the bytes itself, as the original does.
+/// Records are kept as arrays of <c>int16</c> words. A field a row's model class has is read through the <c>…Word</c> constant
+/// beside that property; the words no model property covers — row 2's, row 5's and row 8's count — are literals.</para>
 ///
 /// <para>Where the original would read outside an array — an option with no template to copy, a ref to
 /// a row-3 record through an index taken from another space — this leaves the field as it was, which
-/// is this port's choice rather than anything the original does on purpose.</para>
+/// is this port's choice.</para>
 /// </summary>
 public sealed class MissionGenerator {
 	/// <summary><c>MsnGen_ParseMsnFile</c>'s revision assert.</summary>

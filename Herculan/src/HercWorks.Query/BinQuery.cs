@@ -5,6 +5,8 @@ namespace HercWorks.Query;
 
 /// <summary>One <c>.BIN</c> string table found in an archive, for <c>bin</c>.</summary>
 /// <param name="Archive">The archive's file name, <c>SHELL0.VOL</c>.</param>
+/// <param name="Folder">The entry's folder in the archive.</param>
+/// <param name="Name">The table's file name.</param>
 /// <param name="Count">The table's line count.</param>
 /// <param name="Lines">The lines asked for (all when none were), each with its index; a null text is an index past the table's end.</param>
 internal sealed record BinTable(string Archive, string Folder, string Name, int Count, IReadOnlyList<BinLine> Lines);

@@ -270,7 +270,7 @@ public class VideoDecodeTests {
 	}
 
 	/// <summary>
-	/// A stream whose compression is not implemented yields null from <see cref="MoviePlayback.Open"/>
+	/// A stream whose compression is not implemented yields null from <see cref="MoviePlayback.Open(byte[], VideoLimits?)"/>
 	/// rather than a player that shows guessed pixels.
 	/// </summary>
 	[Fact]

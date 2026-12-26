@@ -30,11 +30,9 @@ public class HThrottle : WidgetBase {
 		(BarCorners[2], BarCorners[3]);
 
 	/// <summary>
-	/// The `SLIDE_DIR` int at file offset 1064, decoded out of
-	/// <see cref="GAUFile.RemainderBeforeHeadingTape"/> rather than parsed as its own field, so the
-	/// remainder still round-trips byte-exact. 1 in all 9 real files, selecting the vertical slider
-	/// the gauge constructor builds at <c>00447e24</c>; the 0 branch (<c>004483c0</c>, a fixed 12px
-	/// knob spanning the track's full height) is never exercised by retail data.
+	/// The <c>SLIDE_DIR</c> int, read out of <see cref="GAUFile.RemainderBeforeHeadingTape"/>: 1 for the vertical slider, which
+	/// every retail file has, and 0 for a 12-pixel knob spanning the track's full height
+	/// (docs/retail/formats/gau-cockpit-layout.md#gau-block-at-1000).
 	/// </summary>
 	public int SlideMode { get; set; } = 1;
 

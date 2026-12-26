@@ -114,6 +114,9 @@ public static class NewMission {
 	/// the cheats and difficulty are what the launch writes. No flag is cleared. A practice load writes the theater and
 	/// the time of day over the patch's (docs/retail/formats/script-dat.md#the-training-fields).
 	/// </summary>
+	/// <param name="theater">The theater.</param>
+	/// <param name="zone">The zone.</param>
+	/// <param name="night">Whether the mission takes place at night.</param>
 	private static MissionSettingsPatch Settings(short theater, short zone, bool night) {
 		var data = new short[MissionSettingsPatch.Words];
 		data[0] = -1;
@@ -133,6 +136,8 @@ public static class NewMission {
 	}
 
 	/// <summary><see cref="Train1Points"/>, moved so the box their corners frame is centered on the zone, each at Z 0.</summary>
+	/// <param name="zoneWidth">The zone's width.</param>
+	/// <param name="zoneHeight">The zone's height.</param>
 	private static MapPoint22[] Points(int zoneWidth, int zoneHeight) {
 		var corners = Train1Points[FirstCorner..];
 		int dx = zoneWidth / 2 - (corners.Min(p => p.X) + corners.Max(p => p.X)) / 2;
@@ -147,6 +152,7 @@ public static class NewMission {
 	/// bound is 1, so every load copies the one template, an OUTLAW (type 0) with weapon 8 in slots 0 to 2 and
 	/// ammunition type 5 throughout (<see cref="SquadRoster.Machine"/>). Written whole, as a GUID-only record.
 	/// </summary>
+	/// <param name="guid">The new record's GUID.</param>
 	private static MechRosterEntry144 PlayerMachine(short guid) {
 		var weapons = Unset(10);
 		weapons[0] = weapons[1] = weapons[2] = 8;
@@ -161,6 +167,11 @@ public static class NewMission {
 	/// (docs/retail/shell/main-menu.md#starting-a-practice-mission), the patrol in order slot 0. It names the start point
 	/// and the heading, as <c>TRAIN8.MSN</c>'s squad names its own.
 	/// </summary>
+	/// <param name="guid">The group's GUID.</param>
+	/// <param name="mech">The player's machine, a row-12 GUID.</param>
+	/// <param name="heading">The heading's GUID.</param>
+	/// <param name="route">The route's GUID.</param>
+	/// <param name="order">The patrol order's GUID.</param>
 	private static MissionGroup164 PlayerSquad(short guid, short mech, short heading, short route, short order) {
 		var members = Unset(20);
 		members[0] = mech;
@@ -175,6 +186,8 @@ public static class NewMission {
 	}
 
 	/// <summary>An unconditioned <c>.ENG</c> record, its text NUL-terminated as the files store it.</summary>
+	/// <param name="id">The line's id.</param>
+	/// <param name="text">The line's text, without the NUL.</param>
 	private static MissionStringFile.StringEntry Line(int id, string text) => new() {
 		Guid = (short)id, ConditionRef = -1, ParentRef = -1, Len = (short)(text.Length + 1), Val = text + "\0",
 	};

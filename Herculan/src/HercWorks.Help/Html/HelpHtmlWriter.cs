@@ -385,6 +385,8 @@ public static class HelpHtmlWriter {
 		/// starts a program, opens the readme topic in the main window, or without a readme shows a note
 		/// saying the program is not started.
 		/// </summary>
+		/// <param name="macro">The macro string.</param>
+		/// <param name="inWindow">The number of the window the anchor is written in; null for the main one.</param>
 		private string? MacroAnchor(string macro, int? inWindow) {
 			if (HelpMacro.Parse(macro) is not [var call]) {
 				return null;

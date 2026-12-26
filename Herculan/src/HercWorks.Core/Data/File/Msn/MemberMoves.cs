@@ -1,7 +1,7 @@
 namespace HercWorks.Core.Data.File.Msn;
 
 /// <summary>
-/// Moves a herc, flyer, structure or ground vehicle outside the player's squad from its group into another, or into a new
+/// Moves a HERC, flyer, structure or ground vehicle outside the player's squad from its group into another, or into a new
 /// group of its own (<see cref="MoveToNew"/>), as record edits:
 /// its GUID is cleared from every member slot of its group naming it, in every record of the group's GUID
 /// (<see cref="MissionDocument.ClearMember"/>), and written into the other group's first member slot no record of it fills
@@ -12,7 +12,7 @@ namespace HercWorks.Core.Data.File.Msn;
 /// <item>The group it may move into is one an add of its kind may join: <see cref="HercGroups.WhyNoJoin"/>,
 /// <see cref="FlyerGroups.WhyNoJoin"/>, <see cref="VehicleGroups.WhyNoJoin"/> for a ground vehicle moving into a convoy, and
 /// otherwise any structure group but the squad with a free member slot.</item>
-/// <item>A herc, a flyer, and a ground vehicle moving into a convoy, naming no point of its own, take their formation place
+/// <item>A HERC, a flyer, and a ground vehicle moving into a convoy, naming no point of its own, take their formation place
 /// in the new group, as one joining it does. A structure naming none, or a ground vehicle moving into a group that is not a
 /// convoy, is given a point where it stands, as a structure added to a group is, since the group's formation would move it
 /// (docs/retail/formats/script-dat.md#placement--the-actual-rule, rules 2 and 7).</item>
@@ -21,7 +21,7 @@ namespace HercWorks.Core.Data.File.Msn;
 /// <item>The player's squad is refused, and so is an object more than one group places.</item>
 /// </list>
 ///
-/// <para>A new group is the one an add of the member's kind makes, on the side of the group it leaves: a herc, a flyer and a
+/// <para>A new group is the one an add of the member's kind makes, on the side of the group it leaves: a HERC, a flyer and a
 /// ground vehicle on a route of one waypoint where it stands with its kind's first order on it, facing heading 0 unless it
 /// has a heading of its own, and a structure on a point where it stands, facing as it faces. It takes nothing else of the
 /// group it leaves: not its orders, its condition or the action it waits on. The member stands on the group's position, so a
@@ -45,7 +45,7 @@ public static class MemberMoves {
 			&& emptied.Group == only;
 
 	/// <summary>
-	/// Why a row's GUID (12 a herc, 13 a flyer, 14 a structure or ground
+	/// Why a row's GUID (12 a HERC, 13 a flyer, 14 a structure or ground
 	/// vehicle) cannot move into a row-16 group, or null when it can.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
@@ -123,7 +123,7 @@ public static class MemberMoves {
 	}
 
 	/// <summary>
-	/// Why a row's GUID (12 a herc, 13 a flyer, 14 a structure or ground vehicle) cannot move into a new group of its own, or
+	/// Why a row's GUID (12 a HERC, 13 a flyer, 14 a structure or ground vehicle) cannot move into a new group of its own, or
 	/// null when it can.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
@@ -136,7 +136,7 @@ public static class MemberMoves {
 	/// <summary>
 	/// Moves a row's GUID out of its group into a new group of its own, as one <see cref="MissionDocument.Change"/>, by the
 	/// rules in the class summary; answers the new group's GUID. Throws <see cref="InvalidOperationException"/> when
-	/// <see cref="WhyNoMoveToNew"/> refuses it, or a Cybrid herc or flyer group's mission has no group 0 to hunt.
+	/// <see cref="WhyNoMoveToNew"/> refuses it, or a Cybrid HERC or flyer group's mission has no group 0 to hunt.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="row">The member's row.</param>

@@ -20,20 +20,32 @@ public sealed record HelpTopic(
 	IReadOnlyList<string> EntryMacros, IReadOnlyList<HelpBlock> Blocks, int ScrollingStart);
 
 /// <summary>A paragraph run or a table row, with the topic offset of its first character.</summary>
+/// <param name="Offset">The topic offset of its first character.</param>
 public abstract record HelpBlock(uint Offset);
 
 /// <summary>A <c>0x20</c> record: one paragraph format shared by every paragraph its inlines contain.</summary>
+/// <param name="Offset">The topic offset of its first character.</param>
+/// <param name="Format">The paragraph format.</param>
+/// <param name="Inlines">The text and pictures, in order.</param>
 public sealed record HelpParagraphRun(uint Offset, HelpParagraphFormat Format, IReadOnlyList<HelpInline> Inlines)
 	: HelpBlock(Offset);
 
 /// <summary>A <c>0x23</c> record: one table row (docs/retail/formats/winhelp.md#tables).</summary>
+/// <param name="Offset">The topic offset of its first character.</param>
+/// <param name="Columns">The row's columns.</param>
+/// <param name="Cells">The row's cells.</param>
 public sealed record HelpTableRow(uint Offset, IReadOnlyList<HelpColumn> Columns, IReadOnlyList<HelpCell> Cells)
 	: HelpBlock(Offset);
 
 /// <summary>A table column: its width and the second value stored with it, both in file units.</summary>
+/// <param name="Width">The column's width.</param>
+/// <param name="Second">The second value stored with it.</param>
 public readonly record struct HelpColumn(int Width, int Second);
 
 /// <summary>One cell record. A column may have several, each a paragraph run of its own.</summary>
+/// <param name="Column">Which column the cell is in.</param>
+/// <param name="Format">The paragraph format.</param>
+/// <param name="Inlines">The text and pictures, in order.</param>
 public sealed record HelpCell(int Column, HelpParagraphFormat Format, IReadOnlyList<HelpInline> Inlines);
 
 /// <summary>Horizontal alignment, from paragraph format bits <c>0x0400</c> and <c>0x0800</c>.</summary>
@@ -44,9 +56,17 @@ public enum HelpAlignment {
 }
 
 /// <summary>
-/// A paragraph format. Spacing, indents and tab stops are in the file's own unit, which
-/// docs/retail/formats/winhelp.md#open lists as unresolved; a field the format leaves unset is 0.
+/// A paragraph format. Spacing, indents and tab stops are in the file's own unit
+/// (docs/retail/formats/winhelp.md#open); a field the format leaves unset is 0.
 /// </summary>
+/// <param name="SpaceAbove">The space above each paragraph.</param>
+/// <param name="SpaceBelow">The space below each paragraph.</param>
+/// <param name="LineSpacing">The line spacing.</param>
+/// <param name="LeftIndent">The left indent.</param>
+/// <param name="RightIndent">The right indent.</param>
+/// <param name="FirstLineIndent">The first line's indent.</param>
+/// <param name="TabStops">The tab stops.</param>
+/// <param name="Alignment">How lines are aligned.</param>
 public sealed record HelpParagraphFormat(
 	int SpaceAbove, int SpaceBelow, int LineSpacing, int LeftIndent, int RightIndent, int FirstLineIndent,
 	IReadOnlyList<int> TabStops, HelpAlignment Alignment);
@@ -55,6 +75,7 @@ public sealed record HelpParagraphFormat(
 public abstract record HelpInline;
 
 /// <summary>Text, in the current font.</summary>
+/// <param name="Text">The text.</param>
 public sealed record HelpText(string Text) : HelpInline;
 
 /// <summary><c>0x80</c>: switch to a font descriptor.</summary>
@@ -82,9 +103,12 @@ public enum HelpPicturePlacement {
 public sealed record HelpPictureRef(HelpPicturePlacement Placement, int Number) : HelpInline;
 
 /// <summary>A type 5 picture: a button with a label that runs a macro (docs/retail/formats/winhelp.md#embedded-buttons).</summary>
+/// <param name="Label">The button's label.</param>
+/// <param name="Macro">The macro it runs.</param>
 public sealed record HelpButton(string Label, string Macro) : HelpInline;
 
 /// <summary>The start of a hotspot, which runs to the next <see cref="HelpHotspotEnd"/>.</summary>
+/// <param name="Link">Where the hotspot leads.</param>
 public sealed record HelpHotspotStart(HelpLink Link) : HelpInline;
 
 /// <summary><c>0x89</c>.</summary>

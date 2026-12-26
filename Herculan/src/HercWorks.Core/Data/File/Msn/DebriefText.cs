@@ -2,13 +2,22 @@ using HercWorks.Core.Io.Transform.Common;
 
 namespace HercWorks.Core.Data.File.Msn;
 
-/// <summary>One line of the debrief: its slot in the row-5 record and the <c>.ENG</c> id it references.</summary>
+/// <summary>One line of the debrief.</summary>
+/// <param name="Slot">Its slot in the row-5 record.</param>
+/// <param name="Id">The <c>.ENG</c> id it references.</param>
 public readonly record struct DebriefLine(int Slot, short Id);
 
-/// <summary>A case of the debrief's loss line: its <c>.ENG</c> record, by index, the condition it carries, that condition's clauses and the text.</summary>
+/// <summary>A case of the debrief's loss line.</summary>
+/// <param name="Record">Its <c>.ENG</c> record, by index.</param>
+/// <param name="Condition">The condition the record carries.</param>
+/// <param name="Rule">That condition's clauses.</param>
+/// <param name="Text">The case's text.</param>
 public sealed record LossCase(int Record, short Condition, PresenceRule Rule, string Text);
 
-/// <summary>The debrief's loss line: the debrief line it is, its blank base record, by index, and its ten cases in file order.</summary>
+/// <summary>The debrief's loss line.</summary>
+/// <param name="Line">The debrief line it is.</param>
+/// <param name="Blank">Its blank base record, by index.</param>
+/// <param name="Cases">Its ten cases, in file order.</param>
 public sealed record LossLine(DebriefLine Line, int Blank, IReadOnlyList<LossCase> Cases);
 
 /// <summary>
@@ -20,7 +29,10 @@ public sealed record LossLine(DebriefLine Line, int Blank, IReadOnlyList<LossCas
 /// carries one unconditioned record (54 of the 62; the other 8 carry none).</item>
 /// <item>An <b>outcome</b> is a row-1 condition a replacement of a debrief line or a movie record carries, in the order the
 /// <c>.ENG</c> and then row 3 first use it. A line reads, when the condition holds, as its last record under it, else its
-/// unconditioned text (<see cref="MissionTextEditing.RecordUnder"/>), the movie likewise as row 3 replaces a GUID.</item>
+/// unconditioned text (<see cref="MissionTextEditing.RecordUnder"/>), the movie likewise as row 3 replaces a GUID. A
+/// condition on campaign variable 0, 8, 9 or 10 reads as the mission just played, since the debrief writes them before it
+/// loads the mission's text again
+/// (docs/retail/shell/campaign-loop.md#the-debrief--game_processmissionresults-0040eae7).</item>
 /// <item>The <b>loss line</b> is the line carrying the standard eleven records, a blank and ten cases keyed on campaign flags
 /// 8, 9 and 10 and a draw (docs/retail/formats/msn-mission-file.md#the-debriefs-loss-line); it is matched by its conditions'
 /// clauses alone, the texts left free, and its conditions are not outcomes.</item>
@@ -53,11 +65,17 @@ public static class DebriefText {
 	/// <param name="slot">The slot.</param>
 	public static int SlotOffset(int record, int slot) => record * RecordLength + (1 + slot) * 2;
 
+	/// <summary>The byte offset of a row-5 record's row-3 ref.</summary>
+	/// <param name="record">The record's index.</param>
+	public static int MovieOffset(int record) => record * RecordLength + MovieWord * 2;
+
 	/// <summary>The row-5 record the debrief reads, by its index in the row; null for a mission with none.</summary>
+	/// <param name="document">The mission document.</param>
 	public static int? Record(MissionDocument document) =>
 		(document.Mission.DebriefBytes?.Length ?? 0) >= RecordLength ? 0 : null;
 
 	/// <summary>The debrief's filled slots, in slot order, each with the id it references.</summary>
+	/// <param name="document">The mission document.</param>
 	public static IReadOnlyList<DebriefLine> Lines(MissionDocument document) {
 		if (Record(document) is not { } record) {
 			return [];
@@ -76,28 +94,12 @@ public static class DebriefText {
 	}
 
 	/// <summary>The row-3 GUID the debrief's movie is, <c>-1</c> for none.</summary>
-	public static short MovieRef(MissionDocument document) =>
-		Record(document) is { } record ? BitConverter.ToInt16(document.Mission.DebriefBytes!, record * RecordLength + MovieWord * 2) : (short)-1;
-
-	/// <summary>
-	/// The debrief movie's value under a condition, <c>-1</c> for none: the last row-3 record of the movie's
-	/// GUID carrying it; null when none does.
-	/// </summary>
 	/// <param name="document">The mission document.</param>
-	/// <param name="condition">The condition.</param>
-	public static short? MovieUnder(MissionDocument document, short condition) {
-		short guid = MovieRef(document);
-		var values = document.Mission.MovieChoices ?? [];
-		for (int i = values.Length - 1; guid != -1 && i >= 0; i--) {
-			if (values[i].GUID == guid && values[i].ConditionRef == condition) {
-				return values[i].Value;
-			}
-		}
-
-		return null;
-	}
+	public static short MovieRef(MissionDocument document) =>
+		Record(document) is { } record ? BitConverter.ToInt16(document.Mission.DebriefBytes!, MovieOffset(record)) : (short)-1;
 
 	/// <summary>The debrief's loss line, or null when no line carries the standard records (<see cref="LossCases"/>).</summary>
+	/// <param name="document">The mission document.</param>
 	public static LossLine? LossLineOf(MissionDocument document) {
 		var strings = document.Text?.Strings ?? [];
 		foreach (var line in Lines(document)) {
@@ -128,6 +130,7 @@ public static class DebriefText {
 	/// The debrief's outcomes: each condition a record of a debrief line other than the loss line, or a row-3 record of its
 	/// movie, carries, in the order the <c>.ENG</c> and then row 3 first use it.
 	/// </summary>
+	/// <param name="document">The mission document.</param>
 	public static IReadOnlyList<short> Outcomes(MissionDocument document) {
 		short? loss = LossLineOf(document)?.Line.Id;
 		var ids = Lines(document).Select(line => line.Id).Where(id => id != loss).ToHashSet();

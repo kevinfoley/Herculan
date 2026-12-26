@@ -43,7 +43,7 @@ public class PilotEntry {
 	/// <summary><c>+0x2b</c>, condition: 100 at creation, overwritten at debrief from the HERC's overall condition.</summary>
 	public short Condition { get; set; }
 
-	/// <summary><c>+0x2d</c>, Herc kills this mission.</summary>
+	/// <summary><c>+0x2d</c>, HERC kills this mission.</summary>
 	public short HercKills { get; set; }
 
 	/// <summary><c>+0x2f</c>, Flyer kills this mission.</summary>
@@ -52,7 +52,7 @@ public class PilotEntry {
 	/// <summary><c>+0x31</c>, Base kills this mission.</summary>
 	public short BaseKills { get; set; }
 
-	/// <summary><c>+0x33</c>, Herc kills, career total.</summary>
+	/// <summary><c>+0x33</c>, HERC kills, career total.</summary>
 	public short TotalHercKills { get; set; }
 
 	/// <summary><c>+0x35</c>, Flyer kills, career total.</summary>

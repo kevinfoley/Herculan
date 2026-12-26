@@ -3,19 +3,14 @@ using HercWorks.Core.Data.Struct.Herc;
 namespace HercWorks.UI;
 
 /// <summary>
-/// One entry of the Herc-type dropdown used wherever a mission file stores a Herc type as a raw
-/// index into <c>nam\MECHS.NAM</c> (script.dat's Herc roster, player.mec's squad entries).
+/// One entry of the HERC-type dropdown used wherever a mission file stores a HERC type as a raw
+/// index into <c>nam\MECHS.NAM</c> (script.dat's HERC roster, player.mec's squad entries).
 ///
-/// <para><b>Why HercLUT can stand in for MECHS.NAM:</b> the retail <c>MECHS.NAM</c> holds 21 names
-/// and they match <see cref="HercLUT"/>'s ids 0-20 one-for-one, in order, by
-/// <see cref="HercLUT.AbbrevDat"/> — OUTLAW, RAPTOR2, TOMAHAWK … CERBERUS. That makes the shell-side
-/// LUT a usable name source here without a loaded VOL. <b>HercLUT's id 21 (Skimmer) is excluded:</b>
-/// it has no <c>MECHS.NAM</c> entry at all and is in fact <c>FLYERS.NAM</c> index 0 — a flyer, not a
-/// Herc — so offering it would write a type no Herc list can resolve.</para>
+/// <para>Names come from <see cref="HercLUT"/>, whose ids 0-20 are retail's 21 <c>MECHS.NAM</c> names in order, so no VOL
+/// has to be loaded. HercLUT's id 21 (Skimmer) is excluded: it is a flyer, <c>FLYERS.NAM</c> index 0, and
+/// <c>MECHS.NAM</c> has no entry for it.</para>
 ///
-/// <para>Types a file carries that fall outside the list are kept as their own entries rather than
-/// being dropped, so hand-edited or unrecognized data round-trips instead of being silently
-/// rewritten to something valid.</para>
+/// <para>A type a file carries that is outside the list is kept as its own entry, so it is written back unchanged.</para>
 /// </summary>
 internal sealed class HercTypeOption {
 	/// <summary>Highest type with a <c>MECHS.NAM</c> name — the list's 21 entries are 0-20.</summary>
@@ -27,9 +22,9 @@ internal sealed class HercTypeOption {
 	public override string ToString() => Label;
 
 	/// <summary>
-	/// The named Hercs plus an entry for every type in use that has no name, in type order.
+	/// The named HERCs plus an entry for every type in use that has no name, in type order.
 	/// </summary>
-	/// <param name="typesInUse">The Herc types in use.</param>
+	/// <param name="typesInUse">The HERC types in use.</param>
 	public static List<HercTypeOption> Build(IEnumerable<short> typesInUse) {
 		var options = HercLUT.Values()
 			.Where(herc => herc.Id <= MaxNamedHercType)

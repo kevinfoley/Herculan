@@ -78,6 +78,7 @@ public static class TimerEditing {
 		Fields(document, timer).SequenceRefs.Select(action => ActionGuid(document, action)).ToArray();
 
 	/// <summary>How many fired slots are filled, from slot 0 to the last filled one.</summary>
+	/// <param name="fired">The timer's fired slots.</param>
 	public static int Filled(short[] fired) => Array.FindLastIndex(fired, action => action != -1) + 1;
 
 	/// <summary>Sets the action that starts a timer, a row-10 GUID, or <c>-1</c> for none: it then runs from mission start.</summary>

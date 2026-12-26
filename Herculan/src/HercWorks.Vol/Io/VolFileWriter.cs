@@ -2,18 +2,14 @@ using HercWorks.Vol.Util;
 
 namespace HercWorks.Vol.Io;
 
-/// <summary>
-/// Ported from org.hercworks.voln.io.VolFileWriter.
-///
-/// NOTE ON A FIXED BUG: the original Java used File.pathSeparator (";" on Windows) to join
-/// directory and file names, which produced invalid paths. This port uses Path.Combine instead.
-/// </summary>
+/// <summary>Writes a loaded .VOL archive back, or unpacks it to loose files.</summary>
 public static class VolFileWriter {
 	/// <summary>
-	/// 'Strict' here means DO NOT calculate new dynamic sizes — instead write the VOL directly
-	/// to a file with all data already assembled and counted. Best case is modifying an existing
-	/// VOL and doing simple byte-edit tasks.
+	/// Writes a loaded VOL to a file with its stored offsets and sizes, recalculating none of them. It suits edits that keep
+	/// every file's length.
 	/// </summary>
+	/// <param name="vol">The archive.</param>
+	/// <param name="destPath">The file to write.</param>
 	public static void PackVolToFileStrict(Voln vol, string destPath) {
 		if (!Directory.Exists(destPath)) {
 			Directory.CreateDirectory(destPath);
@@ -84,10 +80,9 @@ public static class VolFileWriter {
 		}
 	}
 
-	/// <summary>
-	/// "Known" here means we've loaded a compiled/existing VOL into memory and want to write it
-	/// back out EXACTLY as it was loaded. Best used for debugging unmodified original ES2 VOL files.
-	/// </summary>
+	/// <summary>Writes the file list exactly as it was loaded.</summary>
+	/// <param name="vol">The archive.</param>
+	/// <param name="fout">The file being written.</param>
 	private static void WriteKnownVolFileList(Voln vol, FileStream fout) {
 		foreach (var entry in vol.FilesSet) {
 			fout.Write(entry.VolListBytes!, 0, entry.VolListBytes!.Length);
@@ -97,10 +92,9 @@ public static class VolFileWriter {
 		}
 	}
 
-	/// <summary>
-	/// "Known" here means we've loaded a compiled/existing VOL into memory and want to write it
-	/// back out EXACTLY as it was loaded. Best used for debugging unmodified original ES2 VOL files.
-	/// </summary>
+	/// <summary>Writes every file's data exactly as it was loaded.</summary>
+	/// <param name="vol">The archive.</param>
+	/// <param name="fout">The file being written.</param>
 	private static void PackKnownVolFiles(Voln vol, FileStream fout) {
 		foreach (var entry in vol.FilesSet) {
 			fout.WriteByte(entry.FileCompressionType);
@@ -143,12 +137,11 @@ public static class VolFileWriter {
 	}
 
 	/// <summary>
-	/// Writes the file in retail-compatible form: the same 9-byte per-entry prefix (compression
-	/// type + file size + magic) and trailing marker byte a packed .VOL carries for this entry,
-	/// not just the bare content. Real loose copies of these files (e.g. as shipped alongside a
-	/// retail install's own .VOL for the external-override mechanism) carry this same prefix, so
-	/// an unpacked file needs it too to be a byte-faithful, drop-in-compatible copy.
+	/// Writes the file with the 9-byte entry prefix and trailing byte the archive holds for it, not just its content
+	/// (docs/retail/formats/vol-archive.md#the-per-entry-prefix--fixed-9-bytes).
 	/// </summary>
+	/// <param name="dirPath">The folder to write into.</param>
+	/// <param name="entry">The entry to write.</param>
 	private static void WriteVolAssetFile(string dirPath, VolEntry entry) {
 		string filePath = Path.Combine(dirPath, entry.FileName!.Trim());
 

@@ -4,7 +4,7 @@ namespace HercWorks.Core.Data.File.Msn;
 
 /// <summary>
 /// One thing of a <see cref="MissionLayout"/> that rows 6 to 16 key by GUID: a point, heading, route, trigger area, action,
-/// timer, herc, flyer, structure or ground vehicle, order or group, with every record of its GUID.
+/// timer, HERC, flyer, structure or ground vehicle, order or group, with every record of its GUID.
 ///
 /// <para>Its <see cref="Fields"/> are its <b>base</b>: the records carrying the same condition as its first record, the one
 /// that creates it, merged in file order by the row's <see cref="MergeRules"/> (a replace takes the later record whole, an
@@ -79,19 +79,22 @@ public sealed class LayoutEntry<T> : LayoutEntry where T : MapObject {
 	public new T Fields => (T)base.Fields;
 }
 
-/// <summary>
-/// A record of an entry's GUID under a condition other than its base's: the condition it carries, its own fields (a copy,
-/// the option it shows copied in when it is keyed) and the words it sets over the base when its condition holds — every word
-/// for a row that replaces, each overlay word not at its unset value for one that overlays.
-/// </summary>
+/// <summary>A record of an entry's GUID under a condition other than its base's.</summary>
+/// <param name="Record">The record.</param>
+/// <param name="Condition">The condition it carries.</param>
+/// <param name="Fields">A copy of its own fields, with the option it shows copied in when it is keyed.</param>
+/// <param name="Words">The words it sets over the base when its condition holds: every word for a row that replaces, each overlay word not at its unset value for one that overlays.</param>
+/// <param name="Pick">The random table option it shows, or null when it picks from none.</param>
 public sealed record LayoutVariation(MsnRecordId Record, short Condition, MapObject Fields, IReadOnlyList<int> Words, LayoutPick? Pick);
 
 /// <summary>
 /// When a thing is present: <see cref="Conditions"/>, the row-1 GUIDs that must all hold, none for always: its base's
-/// condition, then for a herc, flyer or structure its <see cref="Group"/>'s. <see cref="Picks"/> are the picks its keyed base
+/// condition, then for a HERC, flyer or structure its <see cref="Group"/>'s. <see cref="Picks"/> are the picks its keyed base
 /// records make, each naming its table and the option shown.
 /// </summary>
+/// <param name="Conditions">The row-1 GUIDs that must all hold: the base's condition, then for a HERC, flyer or structure its group's. Empty for always.</param>
 /// <param name="Group">The row-16 GUID of the first group, in file order, whose base names the thing as a member, which places it; <c>-1</c> for none or another row.</param>
+/// <param name="Picks">The picks its keyed base records make.</param>
 public sealed record LayoutPresence(IReadOnlyList<short> Conditions, short Group, IReadOnlyList<LayoutPick> Picks) {
 	/// <summary>Whether the thing is present whatever the campaign state.</summary>
 	public bool Always => Conditions.Count == 0;
@@ -104,21 +107,27 @@ public sealed record LayoutPresence(IReadOnlyList<short> Conditions, short Group
 /// <param name="User">The record that picks.</param>
 /// <param name="Key">Its random table key.</param>
 /// <param name="Table">The table's GUID, <c>-1</c> when no type-3 record carries the key.</param>
+/// <param name="Options">The table's options, in row-1 order.</param>
 public sealed record LayoutPick(MsnRecordId User, short Key, short Table, IReadOnlyList<LayoutOption> Options) {
 	/// <summary>The option the layout shows, the first; null when the table has none.</summary>
 	public LayoutOption? Shown => Options.Count > 0 ? Options[0] : null;
 }
 
-/// <summary>
-/// One option of a table, as a record picking from it sees: the type-2 range over the table, and the first record of the
-/// user's row read before it that the range conditions, the template a pick of it copies; null when there is none.
-/// </summary>
+/// <summary>One option of a table, as a record picking from it sees it.</summary>
+/// <param name="Range">The type-2 range over the table.</param>
+/// <param name="Record">The template a pick of it copies: the first record of the user's row read before the user that the range conditions. Null when there is none.</param>
 public sealed record LayoutOption(short Range, MsnRecordId? Record);
 
-/// <summary>A row-17 objective, by its index in the row: its fields (a copy) and when it is present, its own condition.</summary>
+/// <summary>A row-17 objective.</summary>
+/// <param name="Index">Its index in the row.</param>
+/// <param name="Fields">A copy of its fields.</param>
+/// <param name="Presence">When it is present, by its own condition.</param>
 public sealed record LayoutObjective(int Index, MissionObjective58 Fields, LayoutPresence Presence);
 
-/// <summary>A row-1 GUID: every record carrying it, in file order, and the first's fields (a copy).</summary>
+/// <summary>A row-1 GUID.</summary>
+/// <param name="Guid">The GUID.</param>
+/// <param name="Records">Every record carrying it, in file order.</param>
+/// <param name="Fields">A copy of the first record's fields.</param>
 public sealed record LayoutCondition(short Guid, IReadOnlyList<MsnRecordId> Records, MissionCondition14 Fields);
 
 /// <summary>
@@ -126,12 +135,19 @@ public sealed record LayoutCondition(short Guid, IReadOnlyList<MsnRecordId> Reco
 /// condition (a later record of the id replaces the text), which <see cref="Supplier"/> names; each record under another
 /// condition is a variation.
 /// </summary>
+/// <param name="Id">The line's <c>.ENG</c> id.</param>
 /// <param name="Records">Every <c>.ENG</c> record of the id, by index, in file order.</param>
+/// <param name="Text">The text of the last of its base records, those with the first record's condition.</param>
 /// <param name="Supplier">The <c>.ENG</c> record whose text <see cref="Text"/> is.</param>
+/// <param name="Presence">When the line is present.</param>
+/// <param name="Variations">Its records under any other condition.</param>
 public sealed record LayoutLine(short Id, IReadOnlyList<int> Records, string Text, int Supplier, LayoutPresence Presence,
 	IReadOnlyList<LayoutTextVariation> Variations);
 
-/// <summary>A <c>.ENG</c> record of a line's id under a condition other than its base's, and the text it gives the line then.</summary>
+/// <summary>A <c>.ENG</c> record of a line's id under a condition other than its base's.</summary>
+/// <param name="Record">The record's index in the <c>.ENG</c>.</param>
+/// <param name="Condition">The condition it carries.</param>
+/// <param name="Text">The text it gives the line when that condition holds.</param>
 public sealed record LayoutTextVariation(int Record, short Condition, string Text);
 
 /// <summary>
@@ -183,5 +199,8 @@ public sealed class LayoutHeader {
 	}
 }
 
-/// <summary>A row-2 record under a condition other than the header's base's, and the header words it sets then.</summary>
+/// <summary>A row-2 record under a condition other than the header's base's.</summary>
+/// <param name="Record">The record.</param>
+/// <param name="Condition">The condition it carries.</param>
+/// <param name="Words">The header words it sets when that condition holds.</param>
 public sealed record LayoutHeaderVariation(MsnRecordId Record, short Condition, IReadOnlyList<int> Words);

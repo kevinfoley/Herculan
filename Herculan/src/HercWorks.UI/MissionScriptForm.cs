@@ -6,31 +6,24 @@ using HercWorks.Vol;
 namespace HercWorks.UI;
 
 /// <summary>
-/// Editor for <c>data\script.dat</c> — the file VSHELL writes after parsing a mission's <c>.msn</c>
-/// and DBSIM reads to actually build the world, so this is the handoff that decides what a mission
-/// contains and where it stands. Backed by HercWorks.Core's ScriptDatTransformer (byte-exact
-/// round-trip verified against all 10 real sample files); see docs/retail/formats/script-dat.md for the
-/// format itself. Follows the same shape as CampaignResourcesForm: a tab per block, loose-file
-/// Open/Save As, layout in MissionScriptForm.Designer.cs. Save As writes the content-only shape
+/// Editor for <c>data\script.dat</c>, the file VSHELL writes from a mission's <c>.msn</c> and DBSIM builds the world from
+/// (docs/retail/formats/script-dat.md). One tab per block. Save As writes the content-only shape
 /// DBSIM reads; Save As With VOL Prefix keeps the 9-byte entry prefix of a file that was opened with
 /// one (see VolEntryPrefixCodec).
 ///
 /// <para><b>Records are edited in place, not added or removed.</b> Every block past the first two
-/// addresses the others by array index — a group's member list indexes the Herc roster, a roster
+/// addresses the others by array index — a group's member list indexes the HERC roster, a roster
 /// slot's position indexes the point table — so inserting or deleting a record would silently
 /// repoint every ref after it. The one exception is the objective-line block, which nothing
 /// references and which is therefore rebuilt wholesale from its grid.</para>
 ///
-/// <para>The Hercs tab is master-detail rather than one wide grid: the roster on top, and below it
-/// the selected Herc's ten hardpoints one row each, with its weapon and (for launchers only) its
-/// ammunition type picked by name — see <see cref="WeaponFitOption"/> and
-/// <see cref="AmmoTypeOption"/>. Both loadout arrays are edited there; the roster's own fit column
-/// is a read-only summary.</para>
+/// <para>The Hercs tab has the roster on top and the selected HERC's ten hardpoints below it, one row each, with the weapon
+/// and (for launchers only) the ammunition type picked by name: see <see cref="WeaponFitOption"/> and
+/// <see cref="AmmoTypeOption"/>. The roster's own fit column is a read-only summary.</para>
 ///
-/// <para>Herc types are named, via <see cref="HercTypeOption"/>'s HercLUT-to-MECHS.NAM equivalence.
+/// <para>HERC types are named, via <see cref="HercTypeOption"/>.
 /// Flyer and base types stay raw indexes: their names live in <c>nam\FLYERS.NAM</c> and
-/// <c>dat\BASES.DAT</c> inside the game's VOLs, which this form has no loaded VOL to resolve
-/// against, and no equivalent hardcoded LUT exists for them.</para>
+/// <c>dat\BASES.DAT</c> inside the game's VOLs, which this form does not load.</para>
 /// </summary>
 public partial class MissionScriptForm : Form {
 	private readonly ScriptDatTransformer _transformer = new();
@@ -158,9 +151,8 @@ public partial class MissionScriptForm : Form {
 		Refill(_actionRows, script.Actions, (src, i) => new ScriptActionRow { Index = i, Source = src });
 		Refill(_actionTimerRows, script.ActionTimers, (src, i) => new ScriptActionTimerRow { Index = i, Source = src });
 		// A combo column rejects a value it has no item for, so any type or weapon id the file
-		// carries that MECHS.NAM/WeaponLUT has no name for needs an entry in the list first. Order
-		// matters both ways: the rows still bound here are the previously loaded file's, whose
-		// values the new lists may not cover, so they have to go before the swap.
+		// carries that MECHS.NAM/WeaponLUT has no name for needs an entry in the list first. The rows still
+		// bound are the last file's, whose values the new lists may not cover, so clear them before the swap.
 		_mechRows.Clear();
 		_slotRows.Clear();
 		_mechTypeColumn.DataSource = HercTypeOption.Build(script.Mechs.Select(r => r.TypeIndex));
@@ -202,13 +194,13 @@ public partial class MissionScriptForm : Form {
 		_worldValueLabel.Text = $"wld\\world{(int)_theaterInput.Value * 2 + (int)_variantInput.Value}.wld";
 
 	/// <summary>
-	/// The loadout panel edits whichever Herc the roster grid is on, so the slot rows are rebuilt
+	/// The loadout panel edits whichever HERC the roster grid is on, so the slot rows are rebuilt
 	/// on every selection change.
 	/// </summary>
 	private void OnMechSelectionChanged(object? sender, EventArgs e) => BindLoadout();
 
 	/// <summary>
-	/// Points the loadout grid at the selected Herc's ten hardpoints. The panel is disabled rather
+	/// Points the loadout grid at the selected HERC's ten hardpoints. The panel is disabled rather
 	/// than left showing a stale fit when nothing is selected.
 	/// </summary>
 	private void BindLoadout() {
@@ -245,10 +237,8 @@ public partial class MissionScriptForm : Form {
 	}
 
 	/// <summary>
-	/// Greys the ammunition cell of every slot that is not a launcher, so a value that has no effect
-	/// does not read as one that does. The value itself is still shown rather than blanked — it is
-	/// real data in the file, and retail's own filler 5 is what belongs there; it reads (none) here
-	/// rather than the SARH it means on a launcher (AmmoTypeOption.FormatNonLauncherCell).
+	/// Greys the ammunition cell of every slot that is not a launcher, where the value has no effect. The value is still shown,
+	/// as (none) for retail's filler 5 (<see cref="AmmoTypeOption.FormatNonLauncherCell"/>).
 	/// </summary>
 	private void OnLoadoutCellFormatting(object? sender, DataGridViewCellFormattingEventArgs e) {
 		if (e.ColumnIndex != _slotAmmoColumn.Index || SlotAt(e.RowIndex) is not { } row) {

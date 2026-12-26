@@ -5,6 +5,8 @@ namespace HercWorks.Query;
 
 /// <summary>One archive entry, for <c>vol</c>.</summary>
 /// <param name="Archive">The archive's file name, <c>SIMVOL0.VOL</c>.</param>
+/// <param name="Folder">The entry's folder in the archive.</param>
+/// <param name="Name">The entry's file name.</param>
 /// <param name="Size">The entry's length in bytes as stored.</param>
 internal sealed record VolEntryRow(string Archive, string Folder, string Name, int Size);
 

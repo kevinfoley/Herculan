@@ -7,37 +7,14 @@ using System.Media;
 namespace HercWorks.UI;
 
 /// <summary>
-/// Starting shell for the HercWorks MDK WinForms port. Currently supports opening
-/// and browsing a .vol archive, unpacking it to a folder, editing HERC_INF.DAT via
-/// the Herc Stats editor, editing the INI_*.DAT stock fits via the Stock Fits editor, editing WEAPONS.DAT via the Item Stats editor, editing a
-/// player .sav file's salvage/workshop slots via the Campaign Resources editor, and
-/// exporting DBA/DBM/DPL Dynamix bitmap data to PNG via the Tools menu's Image
-/// Export dialog, and viewing .DTS 3D models with an orbit camera via the Tools
-/// menu's 3D Model Viewer, and comparing chassis cost, speed, hardpoints, armour and internals
-/// side by side via the Tools menu's Compare Hercs screen, and weapons' cost, ammunition, fire
-/// rate and damage via its Compare Weapons screen (all built directly on HercWorks.Core — no ES2TransferApi
-/// dependency). The VOL browser's right-hand side is a fixed-height Metadata list
-/// (the raw entry info — offset, size, compression, magic prefix — plus a "File Type"
-/// row with a short human-readable description whenever TransformerRegistry recognizes
-/// the file) stacked above a Content tree that fills the remaining space: when the
-/// selected file's type is recognized by TransformerRegistry, Content shows its actual parsed,
-/// human-readable data (fully expanded) via ContentTreeRenderer; unrecognized types
-/// just show a "no parser available" note there. Below Content, a "View Asset" button
-/// (enabled only for DTS/DBA/DBM/WAV entries) opens the selected file directly in the 3D
-/// Model Viewer or the Texture Viewer (HercWorks.UI.TextureViewerForm — preview
-/// only, best-effort automatic palette matching with a manual dropdown fallback,
-/// since DBA/DBM never embed which palette they use), reading straight from the
-/// loaded VOL rather than requiring an already-extracted loose file. A WAV entry is
-/// instead played directly through System.Media.SoundPlayer — SIMSOUND.VOL's samples
-/// are plain uncompressed RIFF/WAVE, so the entry's bytes need no decoding step of
-/// their own. Mission editing
-/// covers data\script.dat (the VSHELL→DBSIM handoff DBSIM actually simulates) via the
-/// Edit menu's Mission Script editor and data\player.mec (the player's own squad, which
-/// script.dat deliberately does not carry) via its Player Squad editor; the source .msn
-/// files script.dat is generated from are still a stubbed disabled menu entry. The filter box above the VOL tree
-/// narrows it to the files whose name contains the typed text (see RebuildVolTree). Control layout lives in MainForm.Designer.cs so the form can
-/// be opened in the WinForms visual designer; this file holds only state and
-/// event-handler logic.
+/// The HercWorks MDK's main window: a browser over one open <c>.vol</c> archive, and the menus that open the editors, the
+/// comparison screens and the asset viewers.
+///
+/// <para>The filter box narrows the archive's tree to the files whose name contains the typed text (see RebuildVolTree). For the
+/// selected file, the Metadata list shows its entry info, and the Content tree the parsed data of any type
+/// <see cref="TransformerRegistry"/> recognizes, through <see cref="ContentTreeRenderer"/>. "View Asset" opens a model or
+/// texture in its viewer, straight from the loaded archive, and plays a WAV entry, which needs no decoding:
+/// <c>SIMSOUND.VOL</c>'s samples are plain RIFF/WAVE.</para>
 /// </summary>
 public partial class MainForm : Form {
 	private Voln? _currentVol;

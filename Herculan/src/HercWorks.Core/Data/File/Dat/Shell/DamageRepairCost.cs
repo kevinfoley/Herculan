@@ -65,5 +65,7 @@ public class DamageRepairCost {
 	public int WeaponUnitValue(int weaponId) => Q10(WeaponScale, WeaponValue[weaponId]);
 
 	/// <summary><c>FixedMulQ10</c> (<c>00450a84</c>), <c>(a * b) &gt;&gt; 10</c>.</summary>
+	/// <param name="a">The first factor.</param>
+	/// <param name="b">The second factor.</param>
 	private static int Q10(int a, int b) => a * b >> 10;
 }

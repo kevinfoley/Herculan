@@ -4,15 +4,10 @@ namespace HercWorks.Core.Data.File.Sav;
 /// <c>ES2\DATA\player.mec</c> — the player's own squad, written by VSHELL alongside
 /// <c>data\script.dat</c> and read by DBSIM at world init. Where <c>script.dat</c>'s block 7 is the
 /// mission's roster of AI mechs, this is the roster of the ones the player brought: the machine the
-/// player pilots plus any wingmen, each with the loadout configured in the shell's HERC bay.
+/// player pilots plus any squadmates, each with the loadout configured in the shell's HERC bay.
 ///
-/// <para>Decoded from <c>DBSim_LoadScriptDat</c> (<c>00424308</c>), which opens this file
-/// immediately before <c>script.dat</c>, and from <c>DBSim_SpawnMissionObjects</c> (<c>004253d8</c>), DBSIM's world-spawn pass,
-/// which appends these entries to the end of the mission's mech list and hands each one's two
-/// <see cref="MecEntry.WeaponRefs"/>/<see cref="MecEntry.WeaponAmmoTypes"/> arrays to the same
-/// <c>Mech_ConfigureLoadout</c> that <c>script.dat</c>'s own records feed. The squad spawns at the
-/// position carried by <c>script.dat</c> block 11's <b>record 0</b>, which exists purely to place
-/// it — DBSIM overwrites that record's member list with these entries.</para>
+/// <para><c>DBSim_SpawnMissionObjects</c> (<c>004253d8</c>) appends these entries to the end of the mission's mech list. The
+/// squad spawns at the position in <c>script.dat</c> block 11's record 0, whose member list DBSIM overwrites with them.</para>
 ///
 /// <para>VSHELL writes it in <c>Game_ExportMissionHandoff</c> (<c>0040f0d4</c>) and closes it with
 /// <c>PlayerMec_WriteUnlockTable</c> (<c>00412253</c>): <c>int16 33</c> and then 33 bytes, one per
@@ -21,7 +16,7 @@ namespace HercWorks.Core.Data.File.Sav;
 /// </summary>
 public class MecFile {
 	/// <summary>
-	/// Which <see cref="Entries"/> slot the player themself pilots; the rest are wingmen. DBSIM
+	/// Which <see cref="Entries"/> slot the player themself pilots; the rest are squadmates. DBSIM
 	/// compares this against the entry index as it spawns them and flags the match as the camera's
 	/// and the input's owner.
 	/// </summary>
@@ -32,8 +27,8 @@ public class MecFile {
 
 	/// <summary>
 	/// The weapon-unlock table VSHELL writes after the last entry — one byte per weapon catalog id,
-	/// 33 of them in every retail file, each that weapon's <c>weapons.dat</c> <c>+0x16</c> field:
-	/// whether the campaign has unlocked that weapon for purchase.
+	/// 33 of them in every retail file, each that weapon's unlock flag in <c>weapons.dat</c>: whether the campaign has
+	/// unlocked that weapon for purchase.
 	///
 	/// <para>Duplicated state, and nothing traced reads it back: VSHELL reopens this file only in
 	/// its map screen and takes just the two leading shorts, and DBSIM's reader stops at the last
@@ -56,18 +51,18 @@ public class MecFile {
 /// </summary>
 public class MecEntry {
 	/// <summary>
-	/// The pilot's name index — pilot record <c>+0x02</c> on the shell side, into
-	/// <c>esnames.bin</c>. VSHELL's per-entry writer is <c>PlayerMec_WriteEntry</c> (<c>004106b7</c>).
+	/// The pilot's name index, into <c>esnames.bin</c> (<see cref="Struct.Vshell.Sav.PilotEntry"/>). VSHELL's per-entry
+	/// writer is <c>PlayerMec_WriteEntry</c> (<c>004106b7</c>).
 	///
-	/// <para>DBSIM reads it too: <c>DBSim_SpawnMissionObjects</c> (<c>004253d8</c>) stamps it onto the
-	/// spawned machine at <c>mech+0x29c</c>, and <c>Cockpit_LoadSquadmatePilots</c> (<c>00431530</c>) hands it to
-	/// <c>HddGauge_LoadPilotFrames</c> (<c>0044a7c0</c>), which walks <c>str\PILOTS.STR</c> to that
+	/// <para>DBSIM reads it too: <c>DBSim_SpawnMissionObjects</c> (<c>004253d8</c>) stamps it onto the spawned machine, and
+	/// <c>Cockpit_LoadSquadmatePilots</c> (<c>00431530</c>) hands it to <c>HddGauge_LoadPilotFrames</c> (<c>0044a7c0</c>),
+	/// which walks <c>str\PILOTS.STR</c> to that
 	/// index for the comm box's name and divides it by three for the portrait bank that talks in it.
 	/// So the simulator's own 36-name table is indexed by the same number.</para>
 	/// </summary>
 	public short PilotNameIndex { get; set; }
 
-	/// <summary>The pilot's skill tier, 0-3 — pilot record <c>+0x25</c> on the shell side.</summary>
+	/// <summary>The pilot's skill tier, 0-3 (<see cref="Struct.Vshell.Sav.PilotSkill"/>).</summary>
 	public short Skill { get; set; }
 
 	/// <summary>The mech type, an index into <c>nam\MECHS.NAM</c>'s name list — the same numbering
@@ -101,23 +96,21 @@ public class MecEntry {
 	public short Unk3A { get; set; }
 
 	/// <summary>
-	/// 26 bytes copied to the mech record at <c>+0x3c</c> — thirteen <c>int16</c> external facet
-	/// conditions, 0-100, by <see cref="Struct.Herc.HercExternals"/> index. See
-	/// <c>docs/retail/formats/save-games.md#the-66-byte-status-block</c>.
+	/// 26 bytes — thirteen <c>int16</c> external facet conditions, 0-100, by <see cref="Struct.Herc.HercExternals"/> index.
+	/// See <c>docs/retail/formats/save-games.md#the-66-byte-status-block</c>.
 	/// </summary>
 	public byte[] ExternalConditions { get; set; } = new byte[26];
 
 	/// <summary>
-	/// 20 bytes copied to the mech record at <c>+0x56</c> — ten <c>int16</c> conditions, 0-100.
-	/// Indices 0-8 are the nine internal components named by <see cref="Struct.Herc.HercInternals"/>;
-	/// index 9 is the machine's overall condition, which the debrief reads to set its pilot's.
+	/// 20 bytes — ten <c>int16</c> conditions, 0-100. Indices 0-8 are the nine internal components named by <see
+	/// cref="Struct.Herc.HercInternals"/>; index 9 is the machine's overall condition, which the debrief reads to set its
+	/// pilot's.
 	/// </summary>
 	public byte[] InternalConditions { get; set; } = new byte[20];
 
 	/// <summary>
-	/// 20 bytes copied to the mech record at <c>+0x6a</c> — ten <c>int16</c> per-hardpoint
-	/// conditions, one per weapon slot, in the same slot order as <see cref="WeaponRefs"/>. The shell
-	/// destroys a mount whose value reaches 0.
+	/// 20 bytes — ten <c>int16</c> per-hardpoint conditions, one per weapon slot, in the same slot order as <see
+	/// cref="WeaponRefs"/>. The shell destroys a mount whose value reaches 0.
 	/// </summary>
 	public byte[] HardpointConditions { get; set; } = new byte[20];
 }

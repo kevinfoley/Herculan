@@ -6,7 +6,7 @@ namespace HercWorks.Core.Data.File.Msn;
 /// a new group of one structure, and a member joining a group. Each new
 /// record is unconditioned, picks from no random table and takes a new GUID; the group's fields take the value most retail groups of
 /// each kind carry, counted with <c>HercWorks.Query</c> over the raw <c>.MSN</c> files with no condition applied: the 433
-/// row-16 records of herc groups outside the squad naming a member, the 76 of flyer groups naming a member
+/// row-16 records of HERC groups outside the squad naming a member, the 76 of flyer groups naming a member
 /// (<c>values --row 16 --kind flyer</c>), and the 12 of structure groups whose every member is a ground vehicle
 /// (<c>records</c>, crossed with <c>structures --type all</c>). Each count is beside its constant.
 /// </summary>
@@ -15,23 +15,23 @@ internal static class NewGroups {
 	private const int GroupRow = 16;
 
 	/// <summary>
-	/// Formation 0: 283 of the 433 herc group records (3 in 146), 61 of the 76 flyer group records (3 in 13) and 12 of the
-	/// 12 vehicle group records; 421 of the herc groups' 453 orders, 59 of the flyer groups' 81 and 11 of the vehicle
+	/// Formation 0: 283 of the 433 HERC group records (3 in 146), 61 of the 76 flyer group records (3 in 13) and 12 of the
+	/// 12 vehicle group records; 421 of the HERC groups' 453 orders, 59 of the flyer groups' 81 and 11 of the vehicle
 	/// groups' 12 slot-0 orders.
 	/// </summary>
 	internal const short Formation = 0;
 
 	/// <summary>
-	/// The paints-ground flag set, for a herc or flyer group: 416 of the 433 herc group records and 74 of the 76 flyer group
+	/// The paints-ground flag set, for a HERC or flyer group: 416 of the 433 HERC group records and 74 of the 76 flyer group
 	/// records. DBSIM reads it of a structure group alone, which <see cref="VehicleGroups"/> leaves clear.
 	/// </summary>
 	internal const short PaintsGround = 1;
 
-	/// <summary>Map shown unset: 432 of the 433 herc group records, all 76 flyer group records and all 12 vehicle group records.</summary>
+	/// <summary>Map shown unset: 432 of the 433 HERC group records, all 76 flyer group records and all 12 vehicle group records.</summary>
 	private const short MapShown = -1;
 
 	/// <summary>
-	/// Adds a member to a roster row (12 or 13) in a new group of a kind (0 hercs, 1 flyers) on a side, standing on a route of
+	/// Adds a member to a roster row (12 or 13) in a new group of a kind (0 HERCs, 1 flyers) on a side, standing on a route of
 	/// one waypoint at (x, y, Z 0) and given <see cref="FirstOrder"/> on it, as one
 	/// <see cref="MissionDocument.Change"/>; answers the member's and the group's GUIDs. Throws
 	/// <see cref="InvalidOperationException"/> when the group would hunt the squad and the mission has no group 0.
@@ -39,7 +39,7 @@ internal static class NewGroups {
 	/// <param name="document">The mission document.</param>
 	/// <param name="row">The roster row, 12 or 13.</param>
 	/// <param name="member">The member to add.</param>
-	/// <param name="memberKind">The group's kind: 0 hercs, 1 flyers.</param>
+	/// <param name="memberKind">The group's kind: 0 HERCs, 1 flyers.</param>
 	/// <param name="side">The group's side.</param>
 	/// <param name="x">The waypoint's X.</param>
 	/// <param name="y">The waypoint's Y.</param>
@@ -53,15 +53,15 @@ internal static class NewGroups {
 	}
 
 	/// <summary>
-	/// The verb and subject a new herc or flyer group's first order gets on a side, this editor's choice of a
+	/// The verb and subject a new HERC or flyer group's first order gets on a side, this editor's choice of a
 	/// retail shape. A Cybrid group hunts group 0, the player's squad: search/destroy on the squad is the slot-0 order of 299
-	/// of the 410 records of Cybrid herc groups outside the squad and of 62 of the 75 of Cybrid flyer groups
+	/// of the 410 records of Cybrid HERC groups outside the squad and of 62 of the 75 of Cybrid flyer groups
 	/// (<c>HercWorks.Query orders</c>, the squad's GUID left out). A Human group patrols, naming no subject: search/destroy
 	/// fights only its subject (docs/retail/simulation/ai-navigation.md#searchdestroy-12--mech_behavioursearchdestroythink-0041d60c,
 	/// docs/retail/simulation/ai-flyers.md#the-thinks) and the AI never targets its own side
 	/// (docs/retail/simulation/ai-targeting.md#is-it-a-target-at-all--ai_istargetable-00411e80), so on the squad it would
 	/// never fight, while a patrolling leader takes any enemy it finds
-	/// (docs/retail/simulation/ai-targeting.md#acquisition--ai_selecttarget-00411fa0). The 21 records of retail Human herc
+	/// (docs/retail/simulation/ai-targeting.md#acquisition--ai_selecttarget-00411fa0). The 21 records of retail Human HERC
 	/// groups outside the squad have no majority shape (7 guard a group, 6 sleep, 3 patrol naming no subject).
 	/// Throws <see cref="InvalidOperationException"/> for a Cybrid group when the mission has no group 0.
 	/// </summary>
@@ -241,7 +241,7 @@ internal static class NewGroups {
 	internal static short[] Unset(int count) => Enumerable.Repeat((short)-1, count).ToArray();
 
 	// The new group on a route: the member in slot 0 and the order in slot 0, on <side>. It names no point and no heading (402 and 405
-	// of the 433 herc group records name none, 73 and 75 of the 76 flyer group records, 12 and 12 of the 12 vehicle group
+	// of the 433 HERC group records name none, 73 and 75 of the 76 flyer group records, 12 and 12 of the 12 vehicle group
 	// records) and walks its order's route; its own route field names that route too, as 377 of the 433, 69 of the 76 and
 	// 12 of the 12 do (the flyer and vehicle counts against slot 0's first record). No deployment action, so it is in the
 	// mission from the start (41 of the 76 flyer group records, 8 of the 12 vehicle group records), and no out-of-action

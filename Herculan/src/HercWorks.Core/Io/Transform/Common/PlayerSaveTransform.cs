@@ -78,7 +78,7 @@ public class PlayerSaveTransform : ByteTransformer<PlayerSave> {
 		// consumed with SquadTailAndPlayerHead above.
 		save.PlayerPilot = IndexPilot();
 
-		// Herc bay data
+		// HERC bay data
 		short baySlots = IndexShortLE();
 		for (int b = 0; b < baySlots; b++) {
 			short bayId = IndexShortLE();

@@ -4,11 +4,10 @@ using HercWorks.Vol;
 
 namespace HercWorks.Core.Io.Transform.Shell;
 
-/// <summary>Ported from org.hercworks.core.io.transform.shell.RprHercTransform.</summary>
+/// <summary>Transforms byte[] data to and from a chassis' <c>RPR_*.DAT</c> repair-bay layout (<see cref="RprHerc"/>).</summary>
 public class RprHercTransform : ByteTransformer<RprHerc> {
 	public override RprHerc? Parse(byte[]? inputArray) {
 		if (inputArray == null || inputArray.Length == 0) {
-			// TODO - error for empty byte array
 			return null;
 		}
 		SetBytes(inputArray);

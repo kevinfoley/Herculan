@@ -10,7 +10,7 @@ namespace Herculan.Es2.Editor;
 /// "Waypoint 1" on, each with its distance from the one before (<see cref="MissionText.Waypoint"/>), and the edits that make a route (<see cref="RouteEditor"/>, <see cref="RoutePlacing"/>): add waypoints after the last,
 /// insert one after the selected one, remove the selected one, close or open the loop, delete the route; the selected
 /// waypoint's X and Y as typed fields (<see cref="PointFields"/>); and, when its waypoints are an option of a random table,
-/// which one, since an edit changes that option (docs/herculan/editor-design.md#random-tables).
+/// which one, since an edit changes that option.
 /// </summary>
 internal sealed class RouteView {
 	// The heads-down map marks the player's route from its second waypoint and at most nine of them

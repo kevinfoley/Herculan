@@ -77,10 +77,8 @@ public class MissionGroup164 : MapObject {
 	/// <summary>
 	/// 0x7A-0xA1 — the group's out-of-action report: ten interleaved (counter ref, operation) pairs,
 	/// a counter ref of <c>-1</c> for an unused one, written once every member is out of the fight.
-	/// The export separates them into <see cref="Script.ScriptGroup.CounterRefs"/> and
-	/// <see cref="Script.ScriptGroup.CounterOps"/>, and <c>DBSim_BuildGroupRecord</c>
-	/// (<c>00423b34</c>) copies the refs to <c>group+0x1c</c> and the operations to
-	/// <c>group+0x30</c>. See docs/retail/simulation/mission-deployment.md#the-out-of-action-report.
+	/// The export separates them into <see cref="Script.ScriptGroup.CounterRefs"/> and <see
+	/// cref="Script.ScriptGroup.CounterOps"/>. See docs/retail/simulation/mission-deployment.md#the-out-of-action-report.
 	/// </summary>
 	public short[] OutOfActionReport { get; set; } = new short[20];
 	public const int OutOfActionReportWord = 0x7A / 2;

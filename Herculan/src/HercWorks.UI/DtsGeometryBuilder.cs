@@ -120,37 +120,18 @@ public sealed record ShapeRenderContext(
 	DynamixBitmapArray? TextureBank, DynamixPalette? Palette, TerrainRampFile? Ramp, bool TransparentIndex0);
 
 /// <summary>
-/// Extracts renderable geometry from a parsed DTS model tree, coloured the way DBSIM colours it:
-/// docs/retail/rendering/dts-texture-binding.md's "Poly types and their colour mechanisms", through
-/// <see cref="ShapeShading"/>.
+/// Extracts renderable geometry from a parsed DTS model tree, coloured the way DBSIM colours it
+/// (docs/retail/rendering/dts-texture-binding.md#poly-types-and-their-colour-mechanisms-dbsimexe), through
+/// <see cref="ShapeShading"/>. Both sides of every poly are resolved, and a side flagged as culled is not drawn.
 ///
-/// <list type="bullet">
-/// <item>plain <c>TSSolidPoly</c> — a palette index through the <c>.RMP</c> at the fixed unlit
-/// shade, never lit, then outlined in its line colour when that ramps to a different byte; a
-/// two-vertex one is a line and nothing else, a one-vertex one is not drawn;</item>
-/// <item><c>TSShadedPoly</c> — a material ramp at the face's sun shade, then the <c>.RMP</c> at the
-/// fixed row;</item>
-/// <item><c>TSGouraudPoly</c> — the same ramp at each corner's own shade, giving a palette index per
-/// corner, filled in contour bands between them straight through the palette (see
-/// AppendGouraud);</item>
-/// <item><c>TSTexture4Poly</c> — a <c>.DBA</c> frame, lit per texel through the <c>.RMP</c> row the
-/// face's shade picks, a quad mapped projectively.</item>
-/// </list>
+/// <para>Not reproduced: <c>TSBitmapPart</c> billboards (docs/retail/rendering/dts-billboards.md), the <c>TSBSPPart</c> tree walk
+/// (every child is shown, including the few retail children DBSIM never draws:
+/// docs/retail/rendering/dts-texture-binding.md#tsbsppart-child-selection), and distance fog. <c>TSCellAnimPart</c> shows its
+/// first cell.</para>
 ///
-/// <para>Both sides of every poly are resolved: the back pair (<c>BackColor</c>/<c>BackLineColor</c>)
-/// at the negated normal's shade, and a pair whose two values both carry flag <c>0x14xx</c> — the
-/// format's back-face culling — is not drawn. Normals are the stored point-list ones, which oppose
-/// the corner winding.</para>
-///
-/// <para>Not reproduced: <c>TSBitmapPart</c> billboards (<c>docs/retail/rendering/dts-billboards.md</c>), the
-/// <c>TSBSPPart</c> tree walk (every child is shown, including the few retail children no node
-/// reaches and DBSIM never draws — docs/retail/rendering/dts-texture-binding.md's "<c>TSBSPPart</c> child
-/// selection"), and distance fog. <c>TSCellAnimPart</c> shows its first cell.</para>
-///
-/// <para>Multi-part placement is the translation-only transform chain: no retail shape's rest pose
-/// carries a rotation (docs/retail/rendering/dts-node-posing.md). Each root is an independent top-level
-/// object; the real in-file LOD mechanism is <c>TSDetailPart</c>, one level down (see
-/// CollectDetailLevel).</para>
+/// <para>Parts are placed by translation alone, since no retail shape's rest pose carries a rotation
+/// (docs/retail/rendering/dts-node-posing.md). Each root is an independent top-level object; the levels of detail are
+/// <c>TSDetailPart</c>'s, one level down (see CollectDetailLevel).</para>
 /// </summary>
 public static class DtsGeometryBuilder {
 	// TSGroup point/translation shorts are fixed-point tenths (see Vec3Short's FormatFixedPoint).

@@ -5,13 +5,11 @@ namespace HercWorks.Core.Io.Transform.Dbsim;
 
 /// <summary>
 /// Transforms byte[] data to and from simvol0/dat/WEAPONS.DAT (see <see cref="Weapons"/> and
-/// docs/retail/formats/weapons-dat-sim.md for the full field-by-field writeup). No Java equivalent existed
-/// beyond a bare Total field — cracked from DBSIM.EXE disassembly. Records are variable-length:
+/// docs/retail/formats/weapons-dat-sim.md). Records are variable-length:
 /// each opens with a <c>.DMG</c> piece and a <c>.COL</c> cluster, which this reads and writes through
-/// <see cref="HercDamageFileTransformer"/> and <see cref="HercColliderTransformer"/>, the formats'
-/// own walks, exactly as <c>Weapons_LoadResourceTables</c> (<c>0040fc8c</c>) calls
-/// <c>HercPiece_ReadRecord</c> and <c>Collision_ReadCluster</c>. Round-trips byte-exact against the
-/// retail file.
+/// <see cref="HercDamageFileTransformer"/> and <see cref="HercColliderTransformer"/>, as
+/// <c>Weapons_LoadResourceTables</c> (<c>0040fc8c</c>) calls <c>HercPiece_ReadRecord</c> and
+/// <c>Collision_ReadCluster</c>.
 /// </summary>
 public class WeaponsSimTransformer : ByteTransformer<Weapons> {
 	private readonly HercDamageFileTransformer _pieces = new();

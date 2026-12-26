@@ -2,11 +2,11 @@ namespace HercWorks.Core.Data.File.Msn;
 
 /// <summary>What a field of a roster record, an order or a group is to a designer (<see cref="RecordAspects"/>).</summary>
 public enum RecordAspect {
-	/// <summary>A herc's chassis, a flyer's, structure's or ground vehicle's type.</summary>
+	/// <summary>A HERC's chassis, a flyer's, structure's or ground vehicle's type.</summary>
 	Type,
 	Weapons,
 
-	/// <summary>A herc's missile guidance: what each launcher is loaded with (<see cref="MechRosterEntry144.WeaponSecondary"/>).</summary>
+	/// <summary>A HERC's missile guidance: what each launcher is loaded with (<see cref="MechRosterEntry144.WeaponSecondary"/>).</summary>
 	Guidance,
 	Radar,
 	Speed,

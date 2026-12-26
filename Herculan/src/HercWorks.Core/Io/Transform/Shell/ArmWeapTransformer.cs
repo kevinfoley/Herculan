@@ -4,7 +4,7 @@ using HercWorks.Vol;
 
 namespace HercWorks.Core.Io.Transform.Shell;
 
-/// <summary>Ported from org.hercworks.core.io.transform.shell.ArmWeapTransformer.</summary>
+/// <summary>Transforms byte[] data to and from <c>ARM_WEAP.DAT</c> (<see cref="ArmWeap"/>).</summary>
 public class ArmWeapTransformer : ByteTransformer<ArmWeap> {
 	public override ArmWeap? Parse(byte[]? inputArray) {
 		if (inputArray == null || inputArray.Length <= 0) {

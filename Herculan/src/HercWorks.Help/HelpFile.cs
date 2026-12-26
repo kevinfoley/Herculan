@@ -6,6 +6,15 @@ namespace HercWorks.Help;
 /// A window definition from <c>|SYSTEM</c> (docs/retail/formats/winhelp.md#system). Colours are
 /// <c>0xRRGGBB</c>, null when the definition leaves them unset.
 /// </summary>
+/// <param name="Type">The window's type.</param>
+/// <param name="Name">The window's name.</param>
+/// <param name="Caption">Its title bar text.</param>
+/// <param name="X">Its left edge.</param>
+/// <param name="Y">Its top edge.</param>
+/// <param name="Width">Its width.</param>
+/// <param name="Height">Its height.</param>
+/// <param name="Background">Its background color.</param>
+/// <param name="NonScrollingBackground">The background color of its non-scrolling region.</param>
 public sealed record HelpWindow(
 	string Type, string Name, string Caption, int X, int Y, int Width, int Height,
 	int? Background, int? NonScrollingBackground);
@@ -27,6 +36,8 @@ public sealed record HelpFont(byte Attributes, int HalfPoints, byte Family, stri
 }
 
 /// <summary>An index keyword and the topic offsets it names, in <c>|KWDATA</c> order.</summary>
+/// <param name="Keyword">The keyword.</param>
+/// <param name="Targets">The topic offsets it names.</param>
 public sealed record HelpKeyword(string Keyword, IReadOnlyList<uint> Targets);
 
 /// <summary>
@@ -153,6 +164,7 @@ public sealed class HelpFile {
 	}
 
 	/// <summary>The topic and block a context string's hash names; null when <c>|CONTEXT</c> has no such hash.</summary>
+	/// <param name="hash">The context string's hash.</param>
 	public (HelpTopic Topic, int Block)? LocateContext(uint hash) =>
 		Contexts.TryGetValue(hash, out uint offset) ? Locate(offset) : null;
 
@@ -403,6 +415,7 @@ public sealed class HelpFile {
 	/// The topic chain (docs/retail/formats/winhelp.md#topic): joins the blocks into one stream, follows the
 	/// links, and turns each record into a <see cref="HelpTopic"/> header or a block of one.
 	/// </summary>
+	/// <param name="help">The file the topics are in.</param>
 	private sealed class TopicReader(HelpFile help) {
 		private const int BlockPayload = TopicBlockSize - TopicBlockHeader;
 

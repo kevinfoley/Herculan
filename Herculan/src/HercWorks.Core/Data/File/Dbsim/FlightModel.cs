@@ -2,9 +2,8 @@ namespace HercWorks.Core.Data.File.Dbsim;
 
 /// <summary>
 /// FILE - fm\RAZOR.FM and fm\SKIMMER.FM — the flight physics parameters for a chassis whose type
-/// record sets the flyer flag. <c>MechType_InitOne</c> (<c>004201a8</c>) reads the file's 54 bytes
-/// straight into the type record at <c>+0x1dc</c>, and the flight model
-/// (<c>FlightModel_Step</c>, <c>00466a54</c>) is the only thing that reads them.
+/// record sets the flyer flag. <c>MechType_InitOne</c> (<c>004201a8</c>) reads the file's 54 bytes straight into the type
+/// record, and the flight model (<c>FlightModel_Step</c>, <c>00466a54</c>) is the only thing that reads them.
 ///
 /// <para>The names here are the roles that function gives each field. The layout, the roles and the
 /// readings that mislead are in docs/retail/formats/flight-model-fm.md.</para>

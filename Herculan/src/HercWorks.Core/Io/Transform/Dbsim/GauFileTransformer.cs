@@ -4,30 +4,16 @@ using HercWorks.Core.Data.Struct;
 namespace HercWorks.Core.Io.Transform.Dbsim;
 
 /// <summary>
-/// Transforms byte[] data to and from .GAU HUD-layout files (see <see cref="GAUFile"/> for the
-/// format writeup). New: the Java source had a data model with a detailed doc-comment byte layout
-/// but no transformer at all — this implements and verifies that layout against real retail data
-/// for the portion that held up (offset 0-691 plus the confirmed <see cref="HMfdPanel"/> at 952 and
-/// <see cref="HThrottle"/> at 1016), and preserves the rest as raw bytes rather than guessing past
-/// where real bytes stopped lining up with a confirmed layout.
+/// Transforms byte[] data to and from .GAU cockpit layouts (<see cref="GAUFile"/>;
+/// docs/retail/formats/gau-cockpit-layout.md).
 ///
-/// Worth noting for future work: the Java `GAUFile.java` doc comment turned out to already name
-/// both `HMfdPanel`'s offset (`"952- PANEL\MFD"`) and `HThrottle`'s (`"1016- SLIDER\THROTTLE\"`)
-/// exactly — confirmed independently via user screenshot measurements and
-/// `.HB0` cockpit-art overlays before this correlation was checked. The same Java comment also
-/// names offset 1088 (`"PANEL\NAVBAR"`), 1104 (`"INDICATOR\TORSO_TWIST"`), and 1136 (`"RETICLE"`)
-/// as further unverified leads within <see cref="GAUFile.Remainder"/>.
-///
-/// <see cref="Write"/> round-trips byte-exact against all 9 real herc `.GAU` files despite
-/// Remainder being undecoded — decoding isn't required to round-trip it, since it's captured and
-/// written back verbatim.
+/// <para>The rects past the header are surfaced from <see cref="GAUFile.Remainder"/>, which <see cref="Write"/> writes back
+/// verbatim, so the bytes that have no property of their own survive a round trip.</para>
 /// </summary>
 public class GauFileTransformer : ByteTransformer<GAUFile> {
 	private const int WeaponSlotCount = 10;
 	/// <summary>
-	/// Bytes between the end of the ShieldsGauge block (offset 696) and the start of MfdPanel's rect
-	/// (offset 952) — confirmed all-zero for every real file, kept raw rather than hardcoded zero.
-	/// </summary>
+	/// Bytes between the end of the shield display and the start of the MFD panel's rect: zero in every retail file, and kept raw.
 	/// </summary>
 	private const int RemainderBeforeMfdPanelLength = 256;
 
@@ -76,17 +62,17 @@ public class GauFileTransformer : ByteTransformer<GAUFile> {
 
 		Skip(288); // offset 180-467, zero in every retail file; holds the weapon gauge factories' runtime scratch slots — see GAUFile's doc comment.
 
-		Skip(16); // confirmed always (0,0,0,0) container rect at offset 468 — see class doc comment.
+		Skip(16); // the console buttons' record head, zero in every retail file
 
 		gau.ChainButton = ReadRect(() => new HButtonBasic());
 		gau.LinkButton = ReadRect(() => new HButtonBasic());
 		gau.AutoTrackButton = ReadRect(() => new HButtonBasic());
 
-		Skip(32); // 2 more confirmed always-zero "null widget" slots, offset 532/548.
+		Skip(32); // the fourth console button's rect and the energy meter's record head, both zero
 
 		gau.EnergyMeter = ReadRect(() => new HMeter());
 
-		Skip(36); // confirmed always-zero, offset 580-615 (two null widget slots plus 4 trailing bytes).
+		Skip(36); // zero in every retail file
 
 		gau.ShieldDisplay = ReadShieldDisplay();
 
@@ -94,16 +80,14 @@ public class GauFileTransformer : ByteTransformer<GAUFile> {
 
 		gau.MfdPanel = ReadRect(() => new HMfdPanel());
 
-		Skip(48); // 3 more confirmed always-zero "null widget" slots, offset 968/984/1000.
+		Skip(48); // zero in every retail file; the last 16 bytes are the throttle's record head
 
 		gau.Throttle = ReadThrottle();
 
 		gau.RemainderBeforeHeadingTape = IndexSegment(RemainderBeforeHeadingTapeLength);
 
-		// Two of the remainder's ints belong to the throttle — the gauge constructor reads offsets
-		// 1064 and 1072 straight out of the same widget record it reads the track rect from. They are
-		// surfaced on the widget but left in the remainder as well, so ObjectToBytes stays the verbatim
-		// write-back it was and the round-trip is untouched.
+		// The throttle's direction and center tick are in the same record as its track, but past its fill bars. They are surfaced on
+		// the widget and left in the remainder, which is what is written back.
 		gau.Throttle.SlideMode = IntLE(gau.RemainderBeforeHeadingTape, 0);
 		gau.Throttle.TickOffsetX = IntLE(gau.RemainderBeforeHeadingTape, 8);
 
@@ -255,7 +239,7 @@ public class GauFileTransformer : ByteTransformer<GAUFile> {
 		}
 
 		Emit(new byte[288]); // offset 180-467, zero in every retail file.
-		Emit(new byte[16]); // confirmed always (0,0,0,0) container rect at offset 468.
+		Emit(new byte[16]); // the console buttons' record head
 
 		WriteRect(Emit, gau.ChainButton!);
 		WriteRect(Emit, gau.LinkButton!);
@@ -265,7 +249,7 @@ public class GauFileTransformer : ByteTransformer<GAUFile> {
 
 		WriteRect(Emit, gau.EnergyMeter!);
 
-		Emit(new byte[36]); // confirmed always-zero, offset 580-615.
+		Emit(new byte[36]);
 
 		WriteShieldSlot(Emit, gau.ShieldDisplay!.HeaderRaw);
 		WriteShieldSlot(Emit, gau.ShieldDisplay.FrontBoxRaw);

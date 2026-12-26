@@ -2,10 +2,11 @@ using HercWorks.Help.Internal;
 
 namespace HercWorks.Help;
 
-/// <summary>
-/// A decoded <c>|bm</c> picture: 24-bit pixels, top row first, three bytes per pixel in R, G, B order,
-/// and the clickable regions over it.
-/// </summary>
+/// <summary>A decoded <c>|bm</c> picture.</summary>
+/// <param name="Width">Its width in pixels.</param>
+/// <param name="Height">Its height in pixels.</param>
+/// <param name="Rgb">Its pixels, top row first, three bytes each in R, G, B order.</param>
+/// <param name="Hotspots">The clickable regions over it.</param>
 public sealed record HelpPicture(int Width, int Height, byte[] Rgb, IReadOnlyList<HelpHotspot> Hotspots);
 
 /// <summary>

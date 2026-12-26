@@ -3,7 +3,7 @@ using HercWorks.Vol;
 
 namespace HercWorks.Core.Io.Transform.Dbsim;
 
-/// <summary>Ported from org.hercworks.core.io.transform.dbsim.BeamDatFileTransformer.</summary>
+/// <summary>Transforms byte[] data to and from <c>BEAM.DAT</c> (<see cref="BeamData"/>).</summary>
 public class BeamDatFileTransformer : ByteTransformer<BeamData> {
 	public override BeamData? Parse(byte[]? inputArray) {
 		if (inputArray == null || inputArray.Length <= 0) {

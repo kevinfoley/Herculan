@@ -4,7 +4,7 @@ using HercWorks.Vol;
 
 namespace HercWorks.Core.Io.Transform.Dbsim;
 
-/// <summary>Ported from org.hercworks.core.io.transform.dbsim.PaperDiagramGraphTransformer.</summary>
+/// <summary>Transforms byte[] data to and from a chassis' .PDG paper doll (<see cref="PaperDollGraphic"/>).</summary>
 public class PaperDiagramGraphTransformer : ByteTransformer<PaperDollGraphic> {
 	public override PaperDollGraphic? Parse(byte[]? inputArray) {
 		if (inputArray == null || inputArray.Length <= 0) {

@@ -5,11 +5,10 @@ using HercWorks.Vol;
 
 namespace HercWorks.Core.Io.Transform.Shell;
 
-/// <summary>Ported from org.hercworks.core.io.transform.shell.WeaponsDatTransformer.</summary>
+/// <summary>Transforms byte[] data to and from the shell's <c>WEAPONS.DAT</c> (<see cref="WeaponsDat"/>).</summary>
 public class WeaponsDatTransformer : ByteTransformer<WeaponsDat> {
 	public override WeaponsDat? Parse(byte[]? inputArray) {
 		if (inputArray == null || inputArray.Length <= 0) {
-			// TODO - empty array warning
 			return null;
 		}
 

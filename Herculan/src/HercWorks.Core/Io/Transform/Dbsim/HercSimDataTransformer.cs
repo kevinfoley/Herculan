@@ -4,22 +4,19 @@ using HercWorks.Vol;
 namespace HercWorks.Core.Io.Transform.Dbsim;
 
 /// <summary>
-/// Ported from org.hercworks.core.io.transform.dbsim.HercSimDataTransformer.
+/// Transforms byte[] data to and from a chassis' 216-byte sim record (<see cref="HercSimDat"/>).
 ///
-/// Expects the 216-byte record ALONE — i.e. <see cref="HercWorks.Vol.VolEntry.RawBytes"/>, which
-/// VolFileReader has already advanced past the 9-byte VOL entry prefix (1 compression-type byte,
-/// 4 size bytes, 4 magic bytes; see VolEntry's doc comment). Files dumped straight out of a VOL
-/// to disk normally KEEP that prefix, so feeding one of those in unmodified shifts every field by
-/// 9 bytes and yields plausible-looking nonsense rather than an obvious failure. Skip 9 bytes
-/// first if the source is a raw dump. DBSIM reads the same 216 bytes into MECH_TYPE_DATA at
-/// record offset 2, so a field at record offset N here is the exe's typeRecord+N+2.
+/// <para>Expects the record alone, as <see cref="HercWorks.Vol.DataFile.RawBytes"/> holds it. A file dumped straight out of a
+/// VOL usually keeps its 9-byte entry prefix (docs/retail/formats/vol-archive.md#the-per-entry-prefix--fixed-9-bytes):
+/// skip that first, or every field is read 9 bytes off with no error.</para>
+///
+/// <para>DBSIM reads the record into MECH_TYPE_DATA 2 bytes in, so a field at record offset N is at N + 2 there.</para>
 /// </summary>
 public class HercSimDataTransformer : ByteTransformer<HercSimDat> {
 	public override HercSimDat? Parse(byte[]? inputArray) {
 		Index = 0;
 
 		if (inputArray == null || inputArray.Length <= 0) {
-			// TODO (carried over from Java): null input
 			return null;
 		}
 
@@ -143,10 +140,10 @@ public class HercSimDataTransformer : ByteTransformer<HercSimDat> {
 		return data;
 	}
 
-	/// <summary>Record offset of the per-part kind bytes — the exe's <c>typeRec+0x72</c>.</summary>
+	/// <summary>Record offset of the per-part kind bytes.</summary>
 	private const int LegKindsOffset = 112;
 
-	/// <summary>Record offset of the per-part part-id bytes — the exe's <c>typeRec+0x77</c>.</summary>
+	/// <summary>Record offset of the per-part part-id bytes.</summary>
 	private const int LegPartIdsOffset = 117;
 
 	/// <summary>

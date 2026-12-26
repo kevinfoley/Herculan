@@ -30,9 +30,9 @@ public sealed record ActionNamers(IReadOnlyList<MsnRecordId> Timers, IReadOnlyLi
 /// generation neither exports nor merges, equal to how many of its own pairs are filled. The operations offered are the two
 /// <c>Action_Activate</c> (<c>00423430</c>) has a case for, 5 (clear) and 6 (+1).</item>
 /// <item>The message is stored plus one, 0 for none; DBSIM subtracts the one at load.</item>
-/// <item>Types 7 to 10 read the target <c>0x50</c> as a herc, a flyer, a structure or a group; any other type keeps it as
+/// <item>Types 7 to 10 read the target <c>0x50</c> as a HERC, a flyer, a structure or a group; any other type keeps it as
 /// authored, and DBSIM zeroes it. A type change to 7 to 10 gives the action as its target the first entry of that kind's
-/// row in the layout (12 hercs, 13 flyers, 14 structures, 16 groups), in the order of each GUID's first record, whatever its
+/// row in the layout (12 HERCs, 13 flyers, 14 structures, 16 groups), in the order of each GUID's first record, whatever its
 /// condition, and one to 0 to 6 unsets it, as 334 of the 338 retail records leave it (<c>HercWorks.Query values
 /// --row 10 --field TargetRef</c>); both the editor's choice.</item>
 /// <item>An action is deleted only while nothing references it (<see cref="Namers"/>): a ref to a GUID with no record
@@ -133,6 +133,7 @@ public static class ActionEditing {
 			.Select(area => document.Layout.Entry(AreaRow, area) != null ? area : (short)-1).ToArray();
 
 	/// <summary>How many area slots are filled before the first empty one, the areas DBSIM tests.</summary>
+	/// <param name="areas">The action's area slots.</param>
 	public static int FilledAreas(short[] areas) => Array.IndexOf(areas, (short)-1) is >= 0 and var gap ? gap : areas.Length;
 
 	/// <summary>Why a row-9 area cannot be added to an action, or null when it can.</summary>
@@ -203,7 +204,7 @@ public static class ActionEditing {
 	}
 
 	/// <summary>
-	/// The script.dat block a target of a given type indexes: 7 hercs, 8 flyers, 9 structures, 11 groups for
+	/// The script.dat block a target of a given type indexes: 7 HERCs, 8 flyers, 9 structures, 11 groups for
 	/// type 10; null for a type whose target is not read.
 	/// </summary>
 	/// <param name="type">The target type.</param>
@@ -309,6 +310,7 @@ public static class ActionEditing {
 	}
 
 	/// <summary>How many pairs are filled, from the first to the last that sets either word.</summary>
+	/// <param name="pairs">The action's counter and operation pairs.</param>
 	public static int FilledPairs(IReadOnlyList<(short Counter, short Op)> pairs) {
 		for (int slot = pairs.Count - 1; slot >= 0; slot--) {
 			if (pairs[slot].Counter != -1 || pairs[slot].Op != -1) {

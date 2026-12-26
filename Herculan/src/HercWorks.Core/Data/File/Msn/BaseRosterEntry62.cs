@@ -52,16 +52,14 @@ public class BaseRosterEntry62 : MapObject {
 
 	/// <summary>
 	/// 0x38 — ref into row #10 (<see cref="MissionAction82"/>): the action this structure fires when it
-	/// is engaged, <c>-1</c> for none. DBSIM resolves it into the structure's own <c>+0x1b2</c>, where
-	/// a machine's lands (<see cref="MechRosterEntry144.EngagementActionRef"/>).
+	/// is engaged, <c>-1</c> for none, as <see cref="MechRosterEntry144.EngagementActionRef"/> is a machine's.
 	/// </summary>
 	public short EngagementActionRef { get; set; }
 	public const int EngagementActionRefWord = 0x38 / 2;
 
 	/// <summary>
 	/// 0x3A — ref into row #10: the action it fires when its last component goes, <c>-1</c> for none.
-	/// DBSIM resolves it into the structure's own <c>+0x1b6</c>, and <c>Base_ApplyDamage</c>
-	/// (<c>00404d70</c>) fires it.
+	/// <c>Base_ApplyDamage</c> (<c>00404d70</c>) fires it.
 	/// </summary>
 	public short DefeatActionRef { get; set; }
 	public const int DefeatActionRefWord = 0x3A / 2;

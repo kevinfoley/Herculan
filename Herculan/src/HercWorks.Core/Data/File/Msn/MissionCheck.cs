@@ -36,7 +36,7 @@ public enum MissionCheckKind {
 	UnknownRoster,
 
 	/// <summary>
-	/// A herc group with a member the mission has and no first order, unset or naming a GUID no record carries
+	/// A HERC group with a member the mission has and no first order, unset or naming a GUID no record carries
 	/// (<see cref="ScriptLintKind.HercGroupNoOrder"/>).
 	/// </summary>
 	HercGroupNoOrder,
@@ -58,7 +58,7 @@ public enum MissionCheckKind {
 	/// human: the AI never targets its own side (docs/retail/simulation/ai-targeting.md#is-it-a-target-at-all--ai_istargetable-00411e80),
 	/// and search/destroy installs only a target its order names
 	/// (docs/retail/simulation/ai-navigation.md#searchdestroy-12--mech_behavioursearchdestroythink-0041d60c), so the group
-	/// never fights it and takes no other target, a herc group until one shoots at it
+	/// never fights it and takes no other target, a HERC group until one shoots at it
 	/// (docs/retail/simulation/ai-targeting.md#taking-fire--mech_aiontakingfire-0041f7b8-mech-vtable-0x50), a flyer group never
 	/// (docs/retail/simulation/ai-flyers.md#the-thinks). The value is the order slot.
 	/// </summary>
@@ -155,7 +155,7 @@ public sealed record MissionCheckFinding(MissionCheckKind Kind, int Row, int Key
 /// <summary>
 /// Checks a mission's <c>.MSN</c> and <c>.ENG</c>, every version at once, through its <see cref="MissionLayout"/>: refs to
 /// records the mission does not have, records DBSIM never reads, shapes it faults on, rosters past its slots and text past
-/// what it reads. Each finding names the <c>.MSN</c> record it is about (docs/herculan/editor-design.md#mission-check).
+/// what it reads. Each finding names the <c>.MSN</c> record it is about.
 /// Advisory, as <see cref="ScriptDatLint"/> is; the DBSIM reasons for each kind are its (<see cref="ScriptLintKind"/>).
 ///
 /// <para>Each thing of rows 6 to 16 is checked as its base (<see cref="LayoutEntry.Fields"/>), then as each record of its
@@ -281,7 +281,7 @@ public static class MissionCheck {
 
 	/// <summary>
 	/// Whether an order of the player's squad, as the base of its group and of each order has it, names a target
-	/// the layout has: a group, a herc, a flyer or a structure.
+	/// the layout has: a group, a HERC, a flyer or a structure.
 	/// </summary>
 	/// <param name="layout">The mission layout.</param>
 	public static bool SquadHasOrderTarget(MissionLayout layout) =>
@@ -298,7 +298,8 @@ public static class MissionCheck {
 	// Condition 1: the subject destroyed or immobilised, a group written off.
 	private const short WrittenOff = 1;
 
-	/// <summary>The subject an order's or objective's subject kind names: 0 a group, 1 a herc, 2 a flyer, 3 a structure; null for any other.</summary>
+	/// <summary>The subject an order's or objective's subject kind names: 0 a group, 1 a HERC, 2 a flyer, 3 a structure; null for any other.</summary>
+	/// <param name="kind">The subject kind.</param>
 	private static int? SubjectRow(short kind) => kind switch {
 		0 => GroupRow,
 		1 => MechRow,
@@ -560,7 +561,7 @@ public static class MissionCheck {
 			}
 		}
 
-		// The side of an order's subject of <kind>: a group's, or the group's placing a herc, flyer or structure, the squad
+		// The side of an order's subject of <kind>: a group's, or the group's placing a HERC, flyer or structure, the squad
 		// human; null for none.
 		private short? SideOf(short kind, short subject) {
 			short group = kind == 0 ? subject

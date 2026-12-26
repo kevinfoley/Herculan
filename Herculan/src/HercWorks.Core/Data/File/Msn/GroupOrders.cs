@@ -18,8 +18,7 @@ namespace HercWorks.Core.Data.File.Msn;
 /// fields an edit starts from are the base's (<see cref="MissionDocument.Layout"/>), whose records it writes.</item>
 /// <item>Removing an order removes its row-15 records only when no slot of any record of any group names it any more.</item>
 /// <item>The last order of a group is kept when DBSIM would fault without one (<see cref="WhyNoRemove"/>): a group with no
-/// heading of its own takes its heading from slot 0's route with no test that the slot holds an order, and a herc group's
-/// AI installs a null behaviour with none (docs/retail/simulation/ai-goals.md#a-group-with-no-order-at-all). A flyer group
+/// heading of its own, and a HERC group (docs/retail/simulation/ai-goals.md#a-group-with-no-order-at-all). A flyer group
 /// keeps its last order too: every retail flyer group naming a member has one, and what its AI does with none is not
 /// established; this editor's rule.</item>
 /// <item>Two shapes no retail order has, where a fault is plausible, are not made: a first order naming no route in a group
@@ -27,8 +26,8 @@ namespace HercWorks.Core.Data.File.Msn;
 /// (<see cref="NeedsSubject"/>). A third, where the fault is certain, is not made either: guarding, ramming or following in a
 /// flyer group (<see cref="WhyNoVerb"/>).</item>
 /// <item>A group's own route field (<see cref="MissionGroup164.RouteRef"/>) that names its first order's route follows it
-/// when an edit changes which route slot 0 runs (<see cref="FollowFirstRoute"/>), as 377 of the 433 retail herc group
-/// records keep the two the same (<see cref="NewGroups"/>); no view edits the field, so otherwise the route slot 0 ran
+/// when an edit changes which route slot 0 runs (<see cref="FollowFirstRoute"/>), as 377 of the 433 retail HERC group
+/// records keep the two the same (<see cref="NewGroups"/>; the editor's choice); no view edits the field, so otherwise the route slot 0 ran
 /// before could not be deleted while the field still names it.</item>
 /// </list>
 /// </summary>
@@ -76,6 +75,7 @@ public static class GroupOrders {
 	}
 
 	/// <summary>How many order slots are filled, from slot 0 to the last filled one.</summary>
+	/// <param name="orders">The group's order slots.</param>
 	public static int Filled(short[] orders) => Array.FindLastIndex(orders, order => order != -1) + 1;
 
 	/// <summary>
@@ -99,10 +99,10 @@ public static class GroupOrders {
 
 	/// <summary>
 	/// The order a new slot of a group gets, this editor's choice of a retail shape: for the player's squad,
-	/// patrol (<see cref="Patrol"/>) naming no subject; for a convoy (<see cref="VehicleGroups.IsConvoy"/>, by
+	/// patrol (<see cref="Patrol"/>) naming no subject; for a convoy (<see cref="VehicleGroups.IsConvoy(MissionDocument, short, Func{int, bool})"/>, by
 	/// the ground-vehicle test), travel (<see cref="VehicleGroups.Travel"/>) naming no subject, the shape of 11 of
 	/// the 12 retail convoys' slot-0 orders and of a new convoy's first (<see cref="VehicleGroups"/>); for any other group, a new
-	/// herc group's first order on its side (<see cref="NewGroups.FirstOrder"/>): search/destroy on the player's squad for a
+	/// HERC group's first order on its side (<see cref="NewGroups.FirstOrder"/>): search/destroy on the player's squad for a
 	/// Cybrid group, patrol for a Human one. Each on slot 0's route, or none when the group has no order yet.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
@@ -338,7 +338,7 @@ public static class GroupOrders {
 	/// <summary>
 	/// Sets the verb, 0 to <see cref="LastVerb"/>, of the order in a group's slot. A
 	/// verb that <see cref="NeedsSubject"/> on an order naming none takes the player's squad, group 0, as its subject in the
-	/// same change, as a new herc group's first order has it (<see cref="HercGroups"/>). Throws
+	/// same change, as a new HERC group's first order has it (<see cref="HercGroups"/>). Throws
 	/// <see cref="InvalidOperationException"/> when <see cref="WhyNoVerb"/> refuses it.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
@@ -418,7 +418,7 @@ public static class GroupOrders {
 
 	/// <summary>
 	/// Sets the subject of the order in a group's slot: a kind
-	/// <c>-1</c> for none, 0 for a row-16 group, 1 for a row-12 herc or 3 for a row-14 structure. Kind 2,
+	/// <c>-1</c> for none, 0 for a row-16 group, 1 for a row-12 HERC or 3 for a row-14 structure. Kind 2,
 	/// a flyer, is refused: no retail order names one
 	/// (docs/retail/formats/msn-mission-file.md#row-15-field-decode--the-order-record-dat_00470658-22-bytesrecord). None is
 	/// refused for a verb that <see cref="NeedsSubject"/>.

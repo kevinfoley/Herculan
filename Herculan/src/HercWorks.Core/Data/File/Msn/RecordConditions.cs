@@ -51,14 +51,15 @@ public sealed record PresenceTarget {
 	public static PresenceTarget Objective(int index) => new(ObjectiveRow, -1, -1, -1, index);
 }
 
-/// <summary>One record of a <see cref="PresenceTarget"/> and the row-1 GUID its condition field references, <c>-1</c> for none.</summary>
+/// <summary>One record of a <see cref="PresenceTarget"/>.</summary>
+/// <param name="Record">The record.</param>
+/// <param name="Condition">The row-1 GUID its condition field references, <c>-1</c> for none.</param>
 public readonly record struct PresenceRecord(MsnRecordId Record, short Condition);
 
 /// <summary>
 /// Sets which campaign states a record is present in: the condition field (<c>0x02</c>, row 17's <c>0x00</c>) of a roster
 /// object, an order, a group or an objective, to a flag test, a range over a draw, or nothing. How the load gates a
-/// record on its condition is docs/retail/formats/msn-mission-file.md#the-conditions--row-1, and what the editor offers
-/// docs/herculan/editor-design.md#present-when.
+/// record on its condition is docs/retail/formats/msn-mission-file.md#the-conditions--row-1.
 ///
 /// <list type="bullet">
 /// <item>A GUID can be carried by several records, a base and the overlays or replacements that apply in other states
@@ -74,7 +75,7 @@ public readonly record struct PresenceRecord(MsnRecordId Record, short Condition
 /// <item>A row-17 record has no GUID and is written itself (<see cref="MissionDocument.Rewrite{T}"/>).</item>
 /// <item>A group's first order is refused where the group cannot be left without one (<see cref="GroupOrders.WhyNeedsFirstOrder"/>):
 /// where it is absent, slot 0 holds none.</item>
-/// <item>The player's squad, group 0, its orders and the hercs its member slots reference, is refused: the squad build reads group 0's
+/// <item>The player's squad, group 0, its orders and the HERCs its member slots reference, is refused: the squad build reads group 0's
 /// members (docs/retail/shell/main-menu.md#starting-a-practice-mission), and the editor leaves their presence alone, as it
 /// leaves their wiring (the editor's choice).</item>
 /// <item>The conditions offered are flag tests and ranges over a draw (<see cref="Offered"/>). A draw holds whenever it is
@@ -149,6 +150,7 @@ public static class RecordConditions {
 				|| (record.Type == ConditionEditing.Range && ConditionEditing.ParentOf(document, condition)?.Type == ConditionEditing.Draw));
 
 	/// <summary>Every condition <see cref="Offered"/>, by GUID in file order.</summary>
+	/// <param name="document">The mission document.</param>
 	public static IReadOnlyList<short> Choices(MissionDocument document) =>
 		ConditionEditing.Records(document).Select(record => record.GUID).Where(guid => guid != -1).Distinct()
 			.Where(guid => Offered(document, guid)).ToList();
@@ -311,7 +313,7 @@ public static class RecordConditions {
 		}
 	}
 
-	// Group 0, the layout's first group (SquadRoster.Squad), an order in one of its slots, or a herc its member slots reference in any of its
+	// Group 0, the layout's first group (SquadRoster.Squad), an order in one of its slots, or a HERC its member slots reference in any of its
 	// records.
 	private static bool InSquad(MissionDocument document, PresenceTarget target) {
 		short squad = SquadRoster.Squad(document);

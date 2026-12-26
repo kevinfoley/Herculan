@@ -3,7 +3,7 @@ using HercWorks.Core.Data.File.Sav;
 namespace HercWorks.UI;
 
 /// <summary>
-/// One Herc in the player's squad (<c>data\player.mec</c>), wrapping a live <see cref="MecEntry"/>
+/// One HERC in the player's squad (<c>data\player.mec</c>), wrapping a live <see cref="MecEntry"/>
 /// so grid edits write straight through to it.
 ///
 /// <para>The two weapon arrays are variable-length and are what makes the record variable-length, so
@@ -19,7 +19,7 @@ internal sealed class PlayerSquadRow {
 	public int Index { get; set; }
 
 	/// <summary>
-	/// Index into <c>nam\MECHS.NAM</c>, the same numbering script.dat's Herc roster uses. Presented
+	/// Index into <c>nam\MECHS.NAM</c>, the same numbering script.dat's HERC roster uses. Presented
 	/// as a name via <see cref="HercTypeOption"/>; the underlying model field keeps Core's
 	/// <c>MechType</c> name.
 	/// </summary>

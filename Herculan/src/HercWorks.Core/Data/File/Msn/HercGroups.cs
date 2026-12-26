@@ -3,25 +3,25 @@ using HercWorks.Core.Data.File.Msn.Script;
 namespace HercWorks.Core.Data.File.Msn;
 
 /// <summary>
-/// Adds hercs outside the player's squad to a <see cref="MissionDocument"/>, as record edits: a herc in a new group of its
-/// own, or a herc joining an existing herc group.
+/// Adds HERCs outside the player's squad to a <see cref="MissionDocument"/>, as record edits: a HERC in a new group of its
+/// own, or a HERC joining an existing HERC group.
 ///
-/// <para>A new group takes the shape retail gives a herc group most often. Of the 433 records of retail herc groups outside
+/// <para>A new group takes the shape retail gives a HERC group most often. Of the 433 records of retail HERC groups outside
 /// the squad that name a member, 288 have a slot-0 order that is search/destroy on a group with a route, 182 of them on the
 /// player's squad, and 402 name no point of their own, so the group stands on its route's first waypoint
 /// (docs/retail/formats/script-dat.md#placement--the-actual-rule, rule 3). So the add appends, each unconditioned, picking from no random table and under a new GUID: a route of one waypoint at the
 /// drop point (<see cref="RouteEditing"/>), an order on it (docs/retail/simulation/ai-goals.md), search/destroy on group 0,
-/// the player's squad, for a Cybrid group and patrol for a Human one (<see cref="NewGroups.FirstOrder"/>), the herc's row-12
-/// record, and a row-16 group with the herc in member slot 0 and
+/// the player's squad, for a Cybrid group and patrol for a Human one (<see cref="NewGroups.FirstOrder"/>), the HERC's row-12
+/// record, and a row-16 group with the HERC in member slot 0 and
 /// the order in order slot 0, naming no point and no heading. With one waypoint the route has no first leg, so the group
 /// faces heading 0 (rule 4). The other fields take the value most retail records of their kind carry, counted with
-/// <c>HercWorks.Query records</c> over the raw <c>.MSN</c> files with no condition applied: the non-squad herc records (662
+/// <c>HercWorks.Query records</c> over the raw <c>.MSN</c> files with no condition applied: the non-squad HERC records (662
 /// row-12 records picking from no random table, not group 0's, not a template group 0 picks, of a type), the records of
-/// non-squad herc groups naming a member (433 row-16 records), and those groups' orders (453 row-15 records). Each count is
+/// non-squad HERC groups naming a member (433 row-16 records), and those groups' orders (453 row-15 records). Each count is
 /// beside its constant; the group and the order are built as <see cref="FlyerGroups"/> builds a flyer's
 /// (<see cref="NewGroups"/>).</para>
 ///
-/// <para>A herc joining a group takes the group's first member slot no record of the group's GUID fills in any state
+/// <para>A HERC joining a group takes the group's first member slot no record of the group's GUID fills in any state
 /// (<see cref="MissionDocument.FreeMemberSlot"/>), and its side; its record names no point, so it stands in its formation
 /// place. The player's squad is refused: <see cref="SquadRoster"/> adds squadmates.</para>
 ///
@@ -39,8 +39,8 @@ public static class HercGroups {
 	public const int FirstCybridType = 9;
 
 	/// <summary>
-	/// The last member slot a herc joins in: <c>dat\MFORMS.DAT</c>'s formations spread seven followers beside slot 0
-	/// (docs/retail/formats/script-dat.md#placement--the-actual-rule, rule 7), and no retail herc group fills a slot past 3.
+	/// The last member slot a HERC joins in: <c>dat\MFORMS.DAT</c>'s formations spread seven followers beside slot 0
+	/// (docs/retail/formats/script-dat.md#placement--the-actual-rule, rule 7), and no retail HERC group fills a slot past 3.
 	/// What DBSIM's <c>Formation_GetSlotOffset</c> (<c>004205cc</c>) reads for a slot past the table is not established;
 	/// this editor's limit, not the file's.
 	/// </summary>
@@ -50,7 +50,7 @@ public static class HercGroups {
 	private const short MechRoster = 0;
 
 	/// <summary>
-	/// Search/destroy, the verb of 290 of the 433 herc groups' slot-0 orders and of 67 of the flyer groups' 81 orders
+	/// Search/destroy, the verb of 290 of the 433 HERC groups' slot-0 orders and of 67 of the flyer groups' 81 orders
 	/// (docs/retail/simulation/ai-goals.md).
 	/// </summary>
 	public const short SearchDestroy = 0;
@@ -58,7 +58,7 @@ public static class HercGroups {
 	/// <summary>An order's subject kind naming a row-16 group.</summary>
 	public const short GroupSubject = 0;
 
-	/// <summary>Radar active: 662 of the 662 herc records.</summary>
+	/// <summary>Radar active: 662 of the 662 HERC records.</summary>
 	private const short AiRadarActive = 1;
 
 	/// <summary>Cruise speed 0, the AI's own default: 516 of the 662 (220 in 146).</summary>
@@ -72,7 +72,7 @@ public static class HercGroups {
 
 	/// <summary>
 	/// A Cybrid type's weapon fit and ammunition types: the fit the most retail records of that type carry, among the 662
-	/// herc records. A Cybrid is fitted by its own record in every mission, often by a template picked at
+	/// HERC records. A Cybrid is fitted by its own record in every mission, often by a template picked at
 	/// random, and no file holds a stock fit for one. Where two fits are carried equally often, the first in mission
 	/// and record order is taken: this editor's choice.
 	/// </summary>
@@ -116,12 +116,12 @@ public static class HercGroups {
 		CybridFits.TryGetValue(type, out var fit) ? ((short[])fit.Weapons.Clone(), (short[])fit.Ammo.Clone()) : null;
 
 	/// <summary>
-	/// A herc of a type with weapons and ammunition in its ten slots, as
+	/// A HERC of a type with weapons and ammunition in its ten slots, as
 	/// a GUID-only record (<see cref="MissionDocument.Append"/> gives it one), unconditioned and picking from no random table: no point
 	/// or heading of its own, firing no action and writing no counter (no action in any of the 662 records, no counter
 	/// write in 425), and the AI settings, the starting condition and the constant <see cref="HercGroups"/> counts.
 	/// </summary>
-	/// <param name="type">The herc's type.</param>
+	/// <param name="type">The HERC's type.</param>
 	/// <param name="weapons">The ten weapon slots.</param>
 	/// <param name="ammo">The ten ammunition slots.</param>
 	public static MechRosterEntry144 Machine(short type, short[] weapons, short[] ammo) => new() {
@@ -131,14 +131,14 @@ public static class HercGroups {
 		EngagementActionRef = -1, DefeatActionRef = -1, StartingCondition = StartingCondition,
 	};
 
-	/// <summary>Why no herc can be added to a document, or null when one can (<see cref="RosterLimits.WhyNoRoom"/>).</summary>
+	/// <summary>Why no HERC can be added to a document, or null when one can (<see cref="RosterLimits.WhyNoRoom"/>).</summary>
 	/// <param name="document">The mission document.</param>
 	public static string? WhyNoAdd(MissionDocument document) => RosterLimits.WhyNoRoom(document.Layout, MechRow, 1);
 
 	/// <summary>
-	/// Adds a herc in a new group on a side (0 human, 1 Cybrid), standing on a route of
+	/// Adds a HERC in a new group on a side (0 human, 1 Cybrid), standing on a route of
 	/// one waypoint at a position and given its first order there
-	/// (<see cref="NewGroups.FirstOrder"/>), as one <see cref="MissionDocument.Change"/>; answers the herc's row-12 GUID and the
+	/// (<see cref="NewGroups.FirstOrder"/>), as one <see cref="MissionDocument.Change"/>; answers the HERC's row-12 GUID and the
 	/// group's row-16 GUID. Throws <see cref="InvalidOperationException"/> when <see cref="WhyNoAdd"/> refuses it, or a Cybrid
 	/// group's mission has no group 0.
 	/// </summary>
@@ -147,7 +147,7 @@ public static class HercGroups {
 	/// <param name="side">The side: 0 human, 1 Cybrid.</param>
 	/// <param name="x">The waypoint's X.</param>
 	/// <param name="y">The waypoint's Y.</param>
-	/// <param name="mech">Receives the herc's row-12 GUID.</param>
+	/// <param name="mech">Receives the HERC's row-12 GUID.</param>
 	/// <param name="group">Receives the group's row-16 GUID.</param>
 	public static MsnEdit Create(MissionDocument document, MechRosterEntry144 herc, short side, int x, int y,
 			out short mech, out short group) {
@@ -159,8 +159,8 @@ public static class HercGroups {
 	}
 
 	/// <summary>
-	/// Why a herc cannot join a row-16 group of a document, or null when it can: a
-	/// herc group shown in the editor, not the player's squad, with a member slot up to
+	/// Why a HERC cannot join a row-16 group of a document, or null when it can: a
+	/// HERC group shown in the editor, not the player's squad, with a member slot up to
 	/// <see cref="LastJoinSlot"/> that no record of it fills.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
@@ -175,14 +175,14 @@ public static class HercGroups {
 	}
 
 	/// <summary>
-	/// Adds a herc to a herc group in its first free member slot, as one
-	/// <see cref="MissionDocument.Change"/>; answers the herc's row-12 GUID. Throws <see cref="InvalidOperationException"/>
+	/// Adds a HERC to a HERC group in its first free member slot, as one
+	/// <see cref="MissionDocument.Change"/>; answers the HERC's row-12 GUID. Throws <see cref="InvalidOperationException"/>
 	/// when <see cref="WhyNoAdd"/> or <see cref="WhyNoJoin"/> refuses it.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
-	/// <param name="group">The herc group's row-16 GUID.</param>
+	/// <param name="group">The HERC group's row-16 GUID.</param>
 	/// <param name="herc">The herc.</param>
-	/// <param name="mech">Receives the herc's row-12 GUID.</param>
+	/// <param name="mech">Receives the HERC's row-12 GUID.</param>
 	public static MsnEdit Join(MissionDocument document, short group, MechRosterEntry144 herc, out short mech) {
 		if ((WhyNoAdd(document) ?? WhyNoJoin(document, group)) is { } reason) {
 			throw new InvalidOperationException(reason);
@@ -192,8 +192,8 @@ public static class HercGroups {
 	}
 
 	/// <summary>
-	/// Why a herc cannot be put in a member slot of a row-16 group, or null when it
-	/// can: a herc group, not the player's squad, and a slot up to <see cref="LastJoinSlot"/> that no record of it fills.
+	/// Why a HERC cannot be put in a member slot of a row-16 group, or null when it
+	/// can: a HERC group, not the player's squad, and a slot up to <see cref="LastJoinSlot"/> that no record of it fills.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="group">The group's row-16 GUID.</param>
@@ -208,15 +208,15 @@ public static class HercGroups {
 	}
 
 	/// <summary>
-	/// Adds a herc to a herc group in a member slot, as one
-	/// <see cref="MissionDocument.Change"/>; answers the herc's row-12 GUID. Throws <see cref="InvalidOperationException"/>
+	/// Adds a HERC to a HERC group in a member slot, as one
+	/// <see cref="MissionDocument.Change"/>; answers the HERC's row-12 GUID. Throws <see cref="InvalidOperationException"/>
 	/// when <see cref="WhyNoAdd"/> or <see cref="WhyNoJoinSlot"/> refuses it.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
-	/// <param name="group">The herc group's row-16 GUID.</param>
+	/// <param name="group">The HERC group's row-16 GUID.</param>
 	/// <param name="slot">The member slot.</param>
 	/// <param name="herc">The herc.</param>
-	/// <param name="mech">Receives the herc's row-12 GUID.</param>
+	/// <param name="mech">Receives the HERC's row-12 GUID.</param>
 	public static MsnEdit JoinSlot(MissionDocument document, short group, int slot, MechRosterEntry144 herc, out short mech) {
 		if ((WhyNoAdd(document) ?? WhyNoJoinSlot(document, group, slot)) is { } reason) {
 			throw new InvalidOperationException(reason);
@@ -227,7 +227,7 @@ public static class HercGroups {
 
 	/// <summary>
 	/// An order, unconditioned and picking from no random table: a verb on a route, with a subject
-	/// of a kind, in formation 0, naming no point (422 of the herc groups'
+	/// of a kind, in formation 0, naming no point (422 of the HERC groups'
 	/// 453 orders, 80 of the flyer groups' 81) and no action that ends it (445 of 453, 80 of 81).
 	/// </summary>
 	/// <param name="verb">The verb.</param>

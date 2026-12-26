@@ -24,6 +24,7 @@ public enum TrackFormat {
 
 internal static class TrackFormatExtensions {
 	/// <summary>Bytes one sector of this format takes in the image file.</summary>
+	/// <param name="format">The sector format.</param>
 	public static int SectorSize(this TrackFormat format) => format switch {
 		TrackFormat.Mode1Cooked => DiscImage.UserDataSize,
 		TrackFormat.Mode2Xa => 2336,
@@ -31,6 +32,7 @@ internal static class TrackFormatExtensions {
 	};
 
 	/// <summary>Where a sector's 2,048 bytes of user data start within it; 0 for audio, which has none.</summary>
+	/// <param name="format">The sector format.</param>
 	public static int UserDataOffset(this TrackFormat format) => format switch {
 		TrackFormat.Mode1Raw => 16,
 		TrackFormat.Mode2Raw => 24,

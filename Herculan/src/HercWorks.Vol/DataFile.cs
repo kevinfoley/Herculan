@@ -1,9 +1,6 @@
 namespace HercWorks.Vol;
 
-/// <summary>
-/// General abstract base for all VOL-related data files.
-/// Ported from org.hercworks.voln.DataFile.
-/// </summary>
+/// <summary>Base class for every data file model.</summary>
 public abstract class DataFile {
 	/// <summary>The file's first four bytes, fewer for a shorter file; empty for a type that has no header.</summary>
 	public byte[]? Header { get; set; }

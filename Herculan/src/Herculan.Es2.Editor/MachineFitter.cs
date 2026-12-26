@@ -9,7 +9,7 @@ namespace Herculan.Es2.Editor;
 /// Changes the chassis and the weapon fit of a herc: a row-12 record of the <c>.MSN</c>, by its GUID, any the layout has, as
 /// one step of the <see cref="EditHistory">undo history</see> each. For the player's squad the choices are the shell's: the nine
 /// chassis the practice screen's Herc Type steps through, and in each mount the weapons the weapons screen lets the player
-/// fit there (docs/herculan/editor-design.md#the-players-squad). A herc outside the squad is offered every type of
+/// fit there. A herc outside the squad is offered every type of
 /// <c>nam\MECHS.NAM</c> (<see cref="RosterFitView"/>).
 ///
 /// <list type="bullet">
@@ -203,7 +203,7 @@ internal sealed class MachineFitter {
 	/// <summary>
 	/// Asks for each of some slots' weapon and ammunition type in its fit slot of a herc,
 	/// as one change and one step of the history, in the option's template where a template
-	/// supplies them: a loadout preset applied (docs/herculan/editor-design.md#new-units). A slot the view does not
+	/// supplies them: a loadout preset applied. A slot the view does not
 	/// edit (<see cref="WhyNoWeapons"/>) is left as it is.
 	/// </summary>
 	/// <param name="guid">The herc's row-12 GUID.</param>
