@@ -36,7 +36,7 @@ sealed class ShellMenus : IFrontEndMenus {
 	public ShellMenus(HostSession session, string dataDirectory, Action restartRequested, Action editorRequested,
 			CustomMissionsWindow? customMissions = null) {
 		_localization = session.Localization;
-		_controller = new ControllerWindow(session.Localization, () => dataDirectory, Es2ControllerRows.Create());
+		_controller = new ControllerWindow(session.Localization, () => dataDirectory, Es2ControllerRows.Create(dataDirectory));
 		_controller.Saved += file => ControllerSaved?.Invoke(file);
 		_tweaks = new TweaksMenu(TweakSettings.Current, session.Localization);
 		_settings = new SettingsWindow(session, () => RequestClose(restartRequested));

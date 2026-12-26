@@ -417,6 +417,9 @@ controller.up                  Oben
 controller.down                Unten
 controller.left                Links
 controller.right               Rechts
+controller.steering            Lenkung
+controller.backturn            Lenkung beim Rückwärtsfahren umkehren
+controller.backturn_tip        Aus: Beim Rückwärtsfahren dreht Lenken nach rechts den HERC nach links. Ein: Der HERC dreht nach rechts. Gilt für die Tastatur und jeden Controller und ist die Einstellung BACKTURN in data\keyjoy.cfg des Spiels.
 controller.options             Optionen
 controller.deadzone            Totzone in der Mitte
 controller.deadzone_tip        Wie weit sich eine Achse von der Mitte bewegen muss (von 127), bevor das Spiel sie liest. Das Originalspiel verwendet 25.

@@ -58,7 +58,7 @@ public sealed class Es1ShellMenus : IFrontEndMenus {
 		});
 		// The install's copy of the controller map seeds the player's while it is missing, as at a mission start.
 		_controller = new ControllerWindow(localization,
-			() => CaseInsensitivePath.Combine(installRoot, Es1MissionFiles.DataFolder), Es1ControllerRows.Create());
+			() => CaseInsensitivePath.Combine(installRoot, Es1MissionFiles.DataFolder), Es1ControllerRows.Create(installRoot));
 		_controller.Saved += file => ControllerSaved?.Invoke(file);
 		_menuBar = new HostMenuBar(localization, keys: Es1KeyList.All, tweaks: _tweaks, settings: _settings, controller: _controller,
 			accessibilitySettings: Accessibility, game: game);

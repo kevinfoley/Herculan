@@ -1,6 +1,8 @@
 using Herculan.Engine.Input;
 using Herculan.Engine.Menus;
 using Herculan.Es1.Input;
+using Herculan.Es1.Install;
+using Herculan.Es1.Sim;
 
 namespace Herculan.Es1.Host;
 
@@ -17,7 +19,12 @@ static class Es1ControllerRows {
 	/// <summary>The port's buttons, the map's logical buttons 1–4.</summary>
 	private const int PortButtons = 4;
 
-	public static ControllerRows Create() => new() {
+	/// <summary>The window's rows.</summary>
+	/// <param name="installRoot">The install, whose <c>data\keyjoy.cfg</c> has the <c>BACKTURN</c> switch.</param>
+	public static ControllerRows Create(string installRoot) => new() {
+		Backturn = new ControllerBackturn(() => Es1MissionFiles.DataPath(installRoot, Es1KeyjoyConfig.FileName),
+			text => Es1KeyjoyConfig.Parse(text, Es1Build.Of(installRoot).IsExpansion).BackturnReversed,
+			(text, reversed) => Es1KeyjoyConfig.WithBackturn(text, reversed, Es1Build.Of(installRoot).IsExpansion)),
 		AxisLabelKeys = ["controller.stick_x", "controller.stick_y", "controller.throttle", "controller.rudder"],
 		HatLabelKey = "controller.hat_row",
 		HatDiagonalsOption = false,

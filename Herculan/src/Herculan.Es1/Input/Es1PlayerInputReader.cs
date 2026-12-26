@@ -25,7 +25,6 @@ public sealed class Es1PlayerInputReader {
 	private readonly Es1KeyboardInput _keyboard;
 	private readonly Es1DevicePoll _poll;
 	private readonly Es1Preferences _preferences;
-	private readonly Es1KeyjoyConfig _keyjoy;
 
 	// 000958bc: source button 1 has toggled the stick mode and not been let go.
 	private bool _toggleHeld;
@@ -33,6 +32,9 @@ public sealed class Es1PlayerInputReader {
 	// 000958bf: the missile arm, 1 while a missile is flown, 2 once button 0's latch holds with it at 1, 0 when the
 	// latch is clear.
 	private byte _missileArm;
+
+	/// <summary>The keyjoy configuration, which retail reads once; the Controller window's save sets it again.</summary>
+	public Es1KeyjoyConfig Keyjoy { get; set; }
 
 	/// <summary>
 	/// <c>Input_BuildSourceTable</c>'s part from the mouse option on: registers and runs option 11's handler
@@ -58,7 +60,7 @@ public sealed class Es1PlayerInputReader {
 		ApplyMouseOption(preferences[Es1Preferences.MouseOption]);
 		Joysticks = Es1JoystickDevices.Create(preferences, port, _expansion);
 		_poll = new Es1DevicePoll(keyboard, mouse, Joysticks);
-		_keyjoy = keyjoy;
+		Keyjoy = keyjoy;
 		Controls = controls;
 		if (!_expansion) {
 			keyboard.AxisKeys.ThrottleKeysOption = () => preferences.ThrottleKeys;
@@ -257,7 +259,7 @@ public sealed class Es1PlayerInputReader {
 				}
 			}
 		} else {
-			if (missileFlown && !_keyjoy.MissileReversed) {
+			if (missileFlown && !Keyjoy.MissileReversed) {
 				kb[1] = -kb[1];
 			}
 
@@ -275,11 +277,11 @@ public sealed class Es1PlayerInputReader {
 			Array.Clear(stick);
 		}
 
-		if (_keyjoy.TiltReversed) {
+		if (Keyjoy.TiltReversed) {
 			kb[3] = -kb[3];
 		}
 
-		if (_keyjoy.PedalsReversed && _preferences.ThirdAxis && custom == null) {
+		if (Keyjoy.PedalsReversed && _preferences.ThirdAxis && custom == null) {
 			stick[2] = -stick[2];
 		}
 
@@ -308,7 +310,7 @@ public sealed class Es1PlayerInputReader {
 				// The steering's sign by the direction of travel, and Backturn by the lever's direction, rather than by the
 				// lever's rate (Custom).
 				short rate = axes[Es1PlayerInputBlock.Throttle];
-				bool backturn = _keyjoy.BackturnReversed && rate > 0 != leverAt < 0;
+				bool backturn = Keyjoy.BackturnReversed && rate > 0 != leverAt < 0;
 				if (backturn != Sim.Es1Locomotion.SteerSignFromAxis(PlayerThrottle!(), rate, leverMode)) {
 					axes[Es1PlayerInputBlock.Steering] = (short)-axes[Es1PlayerInputBlock.Steering];
 				}
@@ -354,7 +356,7 @@ public sealed class Es1PlayerInputReader {
 		}
 
 		// 10. Backturn.
-		if (_keyjoy.BackturnReversed && block.Axes[Es1PlayerInputBlock.Throttle] > 0) {
+		if (Keyjoy.BackturnReversed && block.Axes[Es1PlayerInputBlock.Throttle] > 0) {
 			block.Axes[Es1PlayerInputBlock.Steering] = (short)-block.Axes[Es1PlayerInputBlock.Steering];
 		}
 

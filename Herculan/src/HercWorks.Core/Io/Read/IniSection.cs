@@ -53,6 +53,52 @@ public static class IniSection {
 		return values;
 	}
 
+	/// <summary>
+	/// A file's text with one key's value changed where <see cref="Read"/> takes it from, and everything else, the comments
+	/// among it, as it was. A key the section lacks is added under the section's heading, and a section the file lacks at
+	/// its end.
+	/// </summary>
+	/// <param name="text">The file's text.</param>
+	/// <param name="section">The section's name.</param>
+	/// <param name="key">The key.</param>
+	/// <param name="value">The value.</param>
+	public static string WithValue(string text, string section, string key, string value) {
+		bool inSection = false;
+		int insertAt = -1;
+		for (int start = 0; start < text.Length;) {
+			int end = text.IndexOf('\n', start);
+			end = end < 0 ? text.Length : end + 1;
+			string line = text[start..end];
+			int comment = line.IndexOf(';');
+			string code = comment < 0 ? line : line[..comment];
+			string trimmed = code.Trim();
+			int equals = code.IndexOf('=');
+			if (trimmed.StartsWith('[')) {
+				int close = trimmed.IndexOf(']');
+				inSection = close > 1 && string.Equals(trimmed[1..close].Trim(), section, StringComparison.OrdinalIgnoreCase);
+				if (inSection && insertAt < 0) {
+					insertAt = end;
+				}
+			} else if (inSection && equals >= 0 && string.Equals(code[..equals].Trim(), key, StringComparison.OrdinalIgnoreCase)) {
+				string old = code[(equals + 1)..];
+				int from = start + equals + 1 + (old.Length - old.TrimStart().Length);
+				// A key with no value: straight after its '='.
+				return old.Trim().Length == 0
+					? text[..(start + equals + 1)] + " " + value + text[(start + equals + 1)..]
+					: text[..from] + value + text[(from + old.Trim().Length)..];
+			}
+
+			start = end;
+		}
+
+		string added = $"{key} = {value}\r\n";
+		if (insertAt < 0) {
+			return text + (text.Length == 0 || text.EndsWith('\n') ? "" : "\r\n") + $"[{section}]\r\n{added}";
+		}
+
+		return text[..insertAt] + (text[insertAt - 1] == '\n' ? "" : "\r\n") + added + text[insertAt..];
+	}
+
 	/// <summary>Every <c>[section]</c>'s name, in the order the file has them, a repeated one listed once.</summary>
 	public static List<string> SectionNames(IEnumerable<string> lines) {
 		var names = new List<string>();

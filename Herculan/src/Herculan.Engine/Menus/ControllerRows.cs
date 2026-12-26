@@ -44,6 +44,9 @@ public sealed record ControllerRows {
 	/// <summary>Options of the game's own, after the deadzone and hat diagonals.</summary>
 	public IReadOnlyList<ControllerOption> Options { get; init; } = [];
 
+	/// <summary>The game's <c>Backturn</c> switch, or null to leave it out of the window.</summary>
+	public ControllerBackturn? Backturn { get; init; }
+
 	/// <summary>
 	/// Which of <see cref="ControllerActions.Offered"/> the game has. A Custom profile can bind any of them, and one the
 	/// running game lacks does nothing in it.

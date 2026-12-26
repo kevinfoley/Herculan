@@ -64,11 +64,92 @@ public sealed class Es1KeyjoyConfig {
 	/// <param name="expansion">Whether the simulator is the expansion's.</param>
 	public static Es1KeyjoyConfig Parse(string text, bool expansion = false) {
 		var config = new Es1KeyjoyConfig();
+		foreach (var (key, reverse, _) in Values(text, expansion)) {
+			if (!reverse) {
+				continue;
+			}
+
+			switch (key) {
+				case TiltWord:
+					config.TiltReversed = true;
+					break;
+				case BackturnWord:
+					config.BackturnReversed = true;
+					break;
+				case MissileWord:
+					config.MissileReversed = true;
+					break;
+				case PedalsWord:
+					config.PedalsReversed = true;
+					break;
+			}
+		}
+
+		return config;
+	}
+
+	/// <summary>Whether a file's text gives <c>PEDALS</c> a value, as the expansion's file does and the base game's does not.</summary>
+	/// <param name="text">The file's text.</param>
+	public static bool HasPedals(string text) => Values(text, expansion: true).Any(value => value.Key == PedalsWord);
+
+	/// <summary>
+	/// The file's text with <c>TILT</c> set, the rest of it as it was (<see cref="WithSwitch"/>).
+	/// </summary>
+	/// <param name="text">The file's text.</param>
+	/// <param name="reversed">Whether the switch is reversed.</param>
+	/// <param name="expansion">Whether the simulator is the expansion's.</param>
+	public static string WithTilt(string text, bool reversed, bool expansion) => WithSwitch(text, TiltWord, reversed, expansion);
+
+	/// <summary>
+	/// The file's text with <c>BACKTURN</c> set, the rest of it as it was (<see cref="WithSwitch"/>).
+	/// </summary>
+	/// <param name="text">The file's text.</param>
+	/// <param name="reversed">Whether the switch is reversed.</param>
+	/// <param name="expansion">Whether the simulator is the expansion's.</param>
+	public static string WithBackturn(string text, bool reversed, bool expansion) => WithSwitch(text, BackturnWord, reversed, expansion);
+
+	/// <summary>
+	/// <b>This engine's own:</b> retail only reads the file. Changes a key's value words and nothing else, so the comments
+	/// stay. A key with no value the read reaches is added as the first line, which the read always reaches.
+	/// </summary>
+	/// <param name="text">The file's text.</param>
+	/// <param name="key">The key's index in <see cref="Words"/>.</param>
+	/// <param name="reversed">Whether the switch is reversed.</param>
+	/// <param name="expansion">Whether the simulator is the expansion's.</param>
+	private static string WithSwitch(string text, int key, bool reversed, bool expansion) {
+		var values = Values(text, expansion).Where(value => value.Key == key).ToList();
+		if (values.Any(value => value.Reverse) == reversed) {
+			return text;
+		}
+
+		if (reversed) {
+			return values.Count > 0 ? Replace(text, values[0].Start, Words[DefaultWord], Words[ReverseWord])
+				: $"{Words[key]} = {Words[ReverseWord]}\r\n{text}";
+		}
+
+		// From the last back, so the earlier positions hold. DEFAULT clears no switch, so every REVERSE has to go.
+		foreach (var value in values.Where(value => value.Reverse).Reverse()) {
+			text = Replace(text, value.Start, Words[ReverseWord], Words[DefaultWord]);
+		}
+
+		return text;
+
+		static string Replace(string text, int start, string old, string word) => text[..start] + word + text[(start + old.Length)..];
+	}
+
+	/// <summary>
+	/// The values <see cref="Parse"/>'s read takes, in order: each one's key, by its index in <see cref="ExpansionWords"/>
+	/// or 0 for a <c>DEFAULT</c> before any key; whether it is <c>REVERSE</c>; and where its word starts in the text.
+	/// </summary>
+	/// <param name="text">The file's text.</param>
+	/// <param name="expansion">Whether the simulator is the expansion's.</param>
+	private static IEnumerable<(int Key, bool Reverse, int Start)> Values(string text, bool expansion) {
 		string[] words = expansion ? ExpansionWords : Words;
 		int position = 0, key = 0;
 		bool armed = false;
 		while (ReadWord(text, ref position) is { } word) {
-			switch (Array.FindIndex(words, candidate => SameIgnoringCase(word, candidate))) {
+			int index = Array.FindIndex(words, candidate => SameIgnoringCase(word, candidate));
+			switch (index) {
 				case ArmWord:
 					armed = true;
 					break;
@@ -79,53 +160,19 @@ public sealed class Es1KeyjoyConfig {
 					}
 
 					break;
-				case TiltWord:
-					key = 1;
+				case TiltWord or BackturnWord or MissileWord or PedalsWord:
+					key = index;
 					break;
-				case BackturnWord:
-					key = 2;
-					break;
-				case MissileWord:
-					key = 3;
-					break;
-				case PedalsWord:
-					key = 4;
-					break;
-				case DefaultWord:
-					if (!armed) {
-						return config;
+				case DefaultWord or ReverseWord:
+					if (!armed || (index == ReverseWord && key == 0)) {
+						yield break;
 					}
 
-					armed = false;
-					break;
-				case ReverseWord:
-					if (!armed) {
-						return config;
-					}
-
-					switch (key) {
-						case 1:
-							config.TiltReversed = true;
-							break;
-						case 2:
-							config.BackturnReversed = true;
-							break;
-						case 3:
-							config.MissileReversed = true;
-							break;
-						case 4:
-							config.PedalsReversed = true;
-							break;
-						default:
-							return config;
-					}
-
+					yield return (key, index == ReverseWord, position - word.Length);
 					armed = false;
 					break;
 			}
 		}
-
-		return config;
 	}
 
 	/// <summary><c>" %s"</c>: skips white space and takes the run of characters up to the next, or null at the end.</summary>

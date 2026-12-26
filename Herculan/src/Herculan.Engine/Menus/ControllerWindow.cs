@@ -17,7 +17,8 @@ namespace Herculan.Engine.Menus;
 /// (<see cref="ControllerCustomView"/>); a gamepad has no "Mode" and always shows Custom. Above the device's own settings, and
 /// only while a gamepad is connected, "Mouse emulation" chooses the stick, its speed and the triggers a gamepad works the
 /// pointer with in the front end, on the Heads-Down Display and in the mission editor (<see cref="JoystickMapFile.Mouse"/>),
-/// which serve every gamepad whichever device is being edited.
+/// which serve every gamepad whichever device is being edited. "Steering" shows whatever is connected
+/// (<see cref="ControllerBackturn"/>).
 ///
 /// <para>What the player sees and does is docs/herculan/joystick-config.md, "Setting up a stick". Save raises
 /// <see cref="Saved"/>, which a mission's stick and the front end read the file through. Cancel, the title-bar close and
@@ -75,6 +76,9 @@ public sealed class ControllerWindow : IDrawnMenuBarPanel {
 	private JoystickDeviceMap _draft = new();
 	private JoystickDeviceMap? _loaded;
 
+	// The Backturn switch as edited, and as the game's file has it.
+	private bool _backturn, _loadedBackturn;
+
 	// The row Detect is listening for, and where the device's axes and buttons stood when it started.
 	private int _detecting = NotDetecting;
 	private float[] _restingAxes = [];
@@ -129,6 +133,7 @@ public sealed class ControllerWindow : IDrawnMenuBarPanel {
 
 		_file = JoystickMapFile.LoadForPlayer(_dataDirectory());
 		Edit(_input == null ? null : ControllerDevice.Pick(_input, _file));
+		_backturn = _loadedBackturn = _rows.Backturn?.Read() ?? false;
 		_error = null;
 		_notice = null;
 		_detecting = NotDetecting;
@@ -190,6 +195,12 @@ public sealed class ControllerWindow : IDrawnMenuBarPanel {
 
 			if (_input != null && ControllerDevice.Connected(_input).Any(connected => connected.IsGamepad)) {
 				MouseEmulation();
+			}
+
+			if (_rows.Backturn != null) {
+				ImGui.SeparatorText(Text("controller.steering"));
+				ImGui.Checkbox(Text("controller.backturn") + "###backturn", ref _backturn);
+				Tooltip("controller.backturn_tip");
 			}
 
 			if (device != null) {
@@ -739,7 +750,7 @@ public sealed class ControllerWindow : IDrawnMenuBarPanel {
 		}
 	}
 
-	// The settings of the mode on screen go back to the device's defaults, and Mouse emulation to its own; the other
+	// The settings of the mode on screen go back to the device's defaults, and Mouse emulation and Steering to their own; the other
 	// mode's settings and the mode itself are kept.
 	private void ApplyDefaults() {
 		_detecting = NotDetecting;
@@ -750,6 +761,7 @@ public sealed class ControllerWindow : IDrawnMenuBarPanel {
 		}
 
 		_file.Mouse = new GamepadMouseSettings();
+		_backturn = false;
 	}
 
 	private void Save() {
@@ -762,6 +774,16 @@ public sealed class ControllerWindow : IDrawnMenuBarPanel {
 		if (!_file.Save(JoystickMapFile.PlayerPath, out string? error)) {
 			_error = string.Format(Text("settings.write_failed"), JoystickMapFile.PlayerPath, error);
 			return;
+		}
+
+		// Before Saved, whose handlers read the switch again.
+		if (_backturn != _loadedBackturn) {
+			if (_rows.Backturn?.Write(_backturn) is { } failure) {
+				_error = string.Format(Text("settings.write_failed"), failure.Path, failure.Error);
+				return;
+			}
+
+			_loadedBackturn = _backturn;
 		}
 
 		Saved?.Invoke(_file);

@@ -1,3 +1,6 @@
+using HercWorks.Core.Data.File.Cfg;
+using HercWorks.Core.Io;
+using HercWorks.Core.Io.Transform.Common;
 using Herculan.Engine.Input;
 using Herculan.Engine.Menus;
 using Herculan.Es2.Sim;
@@ -12,7 +15,12 @@ namespace Herculan.Es2.Host.Settings;
 /// (<see cref="JoystickDeviceMap.InvertRazorPitch"/>). See docs/herculan/joystick-config.md, "Setting up a stick".
 /// </summary>
 static class Es2ControllerRows {
-	public static ControllerRows Create() => new() {
+	/// <summary>The window's rows.</summary>
+	/// <param name="dataDirectory">The install's <c>data</c> folder, whose <c>keyjoy.cfg</c> has the <c>Backturn</c> switch; null for none.</param>
+	public static ControllerRows Create(string? dataDirectory) => new() {
+		Backturn = dataDirectory == null ? null : new ControllerBackturn(() => CaseInsensitivePath.Combine(dataDirectory, Keyjoy.FileName),
+			text => new KeyjoyTransformer().Parse(System.Text.Encoding.Latin1.GetBytes(text))?.ReverseBackturn == true,
+			Keyjoy.WithBackturn),
 		AxisLabelKeys = ["controller.stick_x", "controller.stick_y", "controller.throttle", "controller.rudder"],
 		ThrottleInvertTipKey = "controller.invert_throttle_tip",
 		HatLabelKey = "controller.hat_row",

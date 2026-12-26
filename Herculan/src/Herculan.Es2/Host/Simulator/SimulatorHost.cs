@@ -125,6 +125,11 @@ sealed class SimulatorHost : IDisposable {
 		return host.RunWindow();
 	}
 
+	// Where the Controller window edits keyjoy.cfg. A replay's own data folder is a copy that goes with the replay, so
+	// there it is the install's.
+	private string? KeyjoyDirectory => _start.TapePlayer == null ? _start.DataDirectory
+		: CaseInsensitivePath.Combine(_start.InstallRoot, "DATA");
+
 	private SimulatorHost(HostSession session, HostWindow window, Es2Options options, SimulatorStaging staging,
 			SimulatorStart start, int trackSelect, bool developerMode) {
 		_session = session;
@@ -177,7 +182,7 @@ sealed class SimulatorHost : IDisposable {
 		// to reach its panels and every key from F1 to F12, [Esc] and [Tab] among the rest, is already retail's. A
 		// mission has no shell turn to restart, so Settings shows the folders greyed.
 		_tweaks = new TweaksMenu(TweakSettings.Current, session.Localization);
-		_controller = new ControllerWindow(session.Localization, () => _start.DataDirectory, Es2ControllerRows.Create());
+		_controller = new ControllerWindow(session.Localization, () => _start.DataDirectory, Es2ControllerRows.Create(KeyjoyDirectory));
 		var settings = new SettingsWindow(session, restartShell: null);
 		_developerMap = developerMode ? new DeveloperMap(_art) : null;
 		_menuBar = new HostMenuBar(session.Localization, KeyList.Of(session.Keys), _tweaks, settings,
@@ -367,6 +372,11 @@ sealed class SimulatorHost : IDisposable {
 		_frame.Pilot.Joystick = _joystick;
 		_controller.Attach(input);
 		_controller.Saved += _joystick.Configure;
+		_controller.Saved += _ => {
+			if (KeyjoyDirectory is { } data) {
+				_frame.Pilot.Bindings.Keyjoy = Keyjoy.Load(CaseInsensitivePath.Combine(data, Keyjoy.FileName));
+			}
+		};
 
 		// WinMain's (00465288) toggle, after the pointer is known so it is confined and centred as
 		// Video_ToggleFullscreen's (004666c4) is.

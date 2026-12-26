@@ -123,7 +123,7 @@ public class PanelLayoutTests {
 		// The Accessibility window lists A11ySettings.Current's rows.
 		A11ySettings.Current = new A11ySettings();
 		var bar = new HostMenuBar(localization, KeyList.Of(KeyMap.Default), new TweaksMenu(new TweakSettings(Es2TweakSettingDefinitions.All, Es2TweakSettingDefinitions.FileName), localization), settings,
-			new ControllerWindow(localization, () => null, Es2ControllerRows.Create()));
+			new ControllerWindow(localization, () => null, Es2ControllerRows.Create(InstallRoot)));
 		bar.Show();
 		open(bar, settings);
 		return new Scene(() => bar.Draw(0, fullScreen: false), settings, session);

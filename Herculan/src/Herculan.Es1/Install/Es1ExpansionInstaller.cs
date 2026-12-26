@@ -4,6 +4,7 @@ using HercWorks.Core.Io;
 using HercWorks.Core.Io.Transform;
 using Herculan.Engine.Content;
 using Herculan.Engine.Install;
+using Herculan.Es1.Input;
 
 namespace Herculan.Es1.Install;
 
@@ -18,7 +19,9 @@ namespace Herculan.Es1.Install;
 /// <c>maxInst</c> branch for an install without <c>data\addr.bat</c>, which retail takes for a floppy one, is left out;
 /// the full layout also copies the six French and German archives retail's leaves on the disc
 /// (<see cref="LanguageArchives"/>), where the minimum and medium layouts read them from the disc; <c>INSTALL.BAT</c>'s
-/// <c>soundset</c> is not stood in for, so <c>RESOURCE.CFG</c> stays as the install has it; and the copy is staged
+/// <c>soundset</c> is not stood in for, so <c>RESOURCE.CFG</c> stays as the install has it; the player's
+/// <c>data\keyjoy.cfg</c> settings and battle set 1's careers log are kept (<see cref="KeepPlayerFiles"/>), where retail's
+/// overwrites both; and the copy is staged
 /// (<see cref="DiscCopy.CopyOver"/>), where retail's <c>COPYFILZ</c> overwrites in place. The CD drive the script's
 /// <c>%2</c> stands for is <see cref="Es1Installer.CdDrive"/> and the hard drive its <c>%1</c> stands for
 /// <see cref="Es1Installer.HardDrive"/>, in <c>ES.BAT</c>, as the base installer writes them.</para>
@@ -48,6 +51,8 @@ public sealed class Es1ExpansionInstaller {
 	/// </summary>
 	public static IReadOnlyList<string> LanguageArchives { get; } =
 		["FSPEECH.VOL", "PFSPEECH.VOL", "SIMVOICF.VOL", "GSPEECH.VOL", "PGSPEECH.VOL", "SIMVOICG.VOL"];
+
+	private const string KeyjoyPath = @"DATA\KEYJOY.CFG", CareersLogPath = @"BAR\NAMES.LOG";
 
 	private static readonly string ArchivePath = VolumeGroup.ArchiveFolderName;
 	private static readonly string ExpansionArchivePath = $@"{ArchivePath}\{Es1Build.ExpansionArchiveName}";
@@ -168,8 +173,55 @@ public sealed class Es1ExpansionInstaller {
 			}
 		}
 
+		KeepPlayerFiles(installRoot, copies, writes);
 		deletes.RemoveAll(path => copies.Any(file => file.Destination.Equals(path, StringComparison.OrdinalIgnoreCase)));
 		return new DiscCopy.OverPlan(copies, writes, deletes);
+	}
+
+	/// <summary>
+	/// <b>This engine's own:</b> changes a plan so that it keeps what the player has set or made, which retail's installer
+	/// overwrites. The disc's <c>BAR\NAMES.LOG</c>, a careers log with no careers, is copied only where there is none. The
+	/// disc's <c>DATA\KEYJOY.CFG</c> is not copied over the expansion's own, known by its <c>PEDALS</c>; over the base game's
+	/// it is, with the player's reversed <c>TILT</c> and <c>BACKTURN</c> carried into it. <c>MISSILE</c> is not carried: the
+	/// base game ships it reversed and the expansion does not, so a reversed one is the base game's default, and one the
+	/// player changed is already the expansion's.
+	/// </summary>
+	/// <param name="installRoot">The install the expansion goes over.</param>
+	/// <param name="copies">The plan's copies, changed in place.</param>
+	/// <param name="writes">The plan's writes, changed in place.</param>
+	private void KeepPlayerFiles(string installRoot, List<(string Source, string Destination)> copies, List<(string Destination, byte[] Bytes)> writes) {
+		if (Has(installRoot, CareersLogPath)) {
+			copies.RemoveAll(file => file.Destination.Equals(CareersLogPath, StringComparison.OrdinalIgnoreCase));
+		}
+
+		int keyjoy = copies.FindIndex(file => file.Destination.Equals(KeyjoyPath, StringComparison.OrdinalIgnoreCase));
+		if (keyjoy < 0 || !Has(installRoot, KeyjoyPath)) {
+			return;
+		}
+
+		string players = File.ReadAllText(CaseInsensitivePath.Combine(installRoot, KeyjoyPath), Encoding.Latin1);
+		if (Es1KeyjoyConfig.HasPedals(players)) {
+			copies.RemoveAt(keyjoy);
+			return;
+		}
+
+		var set = Es1KeyjoyConfig.Parse(players);
+		if ((!set.TiltReversed && !set.BackturnReversed) || _source.OpenRead(copies[keyjoy].Source) is not { } stream) {
+			return;
+		}
+
+		using var reader = new StreamReader(stream, Encoding.Latin1);
+		string text = reader.ReadToEnd();
+		if (set.TiltReversed) {
+			text = Es1KeyjoyConfig.WithTilt(text, reversed: true, expansion: true);
+		}
+
+		if (set.BackturnReversed) {
+			text = Es1KeyjoyConfig.WithBackturn(text, reversed: true, expansion: true);
+		}
+
+		writes.Add((copies[keyjoy].Destination, Encoding.Latin1.GetBytes(text)));
+		copies.RemoveAt(keyjoy);
 	}
 
 	/// <summary>The bytes <see cref="Plan"/> copies for <paramref name="installRoot"/> (<see cref="DiscCopy.PlanBytes"/>).</summary>

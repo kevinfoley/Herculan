@@ -417,6 +417,9 @@ controller.up                  Haut
 controller.down                Bas
 controller.left                Gauche
 controller.right               Droite
+controller.steering            Direction
+controller.backturn            Inverser la direction en marche arrière
+controller.backturn_tip        Désactivé : diriger à droite en marche arrière fait tourner le HERC à gauche. Activé : le HERC tourne à droite. Ce réglage s'applique au clavier et à toutes les manettes ; c'est le réglage BACKTURN du fichier data\keyjoy.cfg du jeu.
 controller.options             Options
 controller.deadzone            Zone morte centrale
 controller.deadzone_tip        La distance, sur 127, dont un axe doit s'écarter du centre avant que le jeu le lise. Le jeu original utilise 25.

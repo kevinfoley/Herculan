@@ -31,13 +31,20 @@ public static class UserConfig {
 	/// <param name="path">The file replaced.</param>
 	/// <param name="contents">The text written.</param>
 	/// <param name="error">Says why the write failed; null on success.</param>
-	public static bool TryWrite(string path, string contents, out string? error) {
+	public static bool TryWrite(string path, string contents, out string? error) =>
+		TryWrite(path, Encoding.UTF8.GetBytes(contents), out error);
+
+	/// <summary><see cref="TryWrite(string, string, out string?)"/> with the file's bytes, for one that is not UTF-8.</summary>
+	/// <param name="path">The file replaced.</param>
+	/// <param name="contents">The bytes written.</param>
+	/// <param name="error">Says why the write failed; null on success.</param>
+	public static bool TryWrite(string path, byte[] contents, out string? error) {
 		error = null;
 		string temporary = path + ".tmp";
 		try {
 			Directory.CreateDirectory(Path.GetDirectoryName(path)!);
 			using (var stream = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None)) {
-				stream.Write(Encoding.UTF8.GetBytes(contents));
+				stream.Write(contents);
 				stream.Flush(flushToDisk: true);
 			}
 

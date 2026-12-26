@@ -45,6 +45,14 @@ public class Keyjoy {
 	public bool ReverseRudder { get; set; }
 
 	/// <summary>
+	/// A file's text with <c>Backturn</c> set and the rest of it as it was (<see cref="Io.Read.IniSection.WithValue"/>).
+	/// </summary>
+	/// <param name="text">The file's text.</param>
+	/// <param name="reversed">Whether the switch is reversed.</param>
+	public static string WithBackturn(string text, bool reversed) =>
+		Io.Read.IniSection.WithValue(text, Section, "Backturn", reversed ? ReverseWord : "Default");
+
+	/// <summary>
 	/// Reads a file, or every switch at its shipped setting when it is
 	/// absent or unreadable — which is what the original does too, <c>GetPrivateProfileStringA</c>
 	/// falling back to the default string it is handed rather than failing.

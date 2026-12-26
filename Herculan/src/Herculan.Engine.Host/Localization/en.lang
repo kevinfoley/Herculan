@@ -419,6 +419,9 @@ controller.up                  Up
 controller.down                Down
 controller.left                Left
 controller.right               Right
+controller.steering            Steering
+controller.backturn            Reverse steering when backing up
+controller.backturn_tip        Off: steering right while backing up turns the HERC left. On: it turns the HERC right. This applies to the keyboard and to every controller, and is the BACKTURN setting in the game's data\keyjoy.cfg.
 controller.options             Options
 controller.deadzone            Center deadzone
 controller.deadzone_tip        How far an axis moves from the center, out of 127, before the game reads it. The original game uses 25.

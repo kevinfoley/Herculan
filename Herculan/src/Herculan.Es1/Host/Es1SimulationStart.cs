@@ -121,7 +121,8 @@ public sealed class Es1SimulationStart : IDisposable {
 
 	/// <summary>
 	/// Reads the controller through the file's maps from now on, as the menu bar's Controller window saves
-	/// them (<see cref="Es1ControllerPort.Configure"/>), before the runner is built as after.
+	/// them (<see cref="Es1ControllerPort.Configure"/>), before the runner is built as after, and the install's
+	/// <c>keyjoy.cfg</c>, which the window also edits, again. A tape keeps the <c>keyjoy.cfg</c> it plays with.
 	/// </summary>
 	/// <param name="file">The saved joystick maps.</param>
 	public void Configure(JoystickMapFile file) {
@@ -129,6 +130,10 @@ public sealed class Es1SimulationStart : IDisposable {
 			port.Configure(file);
 		} else {
 			_controller.Reset(file);
+		}
+
+		if (Runner != null && _tape == null) {
+			Runner.Simulation.Input.Keyjoy = Es1KeyjoyConfig.Load(_installRoot, expansion: _world.Globals.Build.IsExpansion);
 		}
 	}
 
