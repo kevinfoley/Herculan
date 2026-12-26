@@ -243,7 +243,6 @@ public static class Es1MissionHost {
 			// silent the same way when the digital sounds are off.
 			world = Es1World.Spawn(script, content, formations, flyerFormations);
 			world.Globals.Sound = sound;
-			world.Globals.Build = build;
 			world.Globals.NamedMissionBattleSet = missionName != null ? Es1SingleMission.BattleSetOf(missionName, build) : null;
 			views = world.LocalPlayer is { } machine ? Es1CockpitViews.Load(content, machine.Type.CockpitName, build.IsExpansion) : null;
 			var scheme = views?.CockpitPalette is { } cockpit

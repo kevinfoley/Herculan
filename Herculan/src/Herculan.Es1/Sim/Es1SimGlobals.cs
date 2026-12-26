@@ -12,7 +12,7 @@ public sealed class Es1SimGlobals {
 	public Es1SimClock Clock { get; } = new();
 
 	/// <summary>
-	/// The build the install runs (<see cref="Install.Es1Build"/>), which the host puts here before the first tick; the base
+	/// The build the install runs (<see cref="Install.Es1Build"/>), which <see cref="Es1World.Spawn"/> puts here before it builds anything; the base
 	/// game's until then.
 	/// </summary>
 	public Install.Es1Build Build { get; set; } = Install.Es1Build.Base;

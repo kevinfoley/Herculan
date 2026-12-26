@@ -93,6 +93,8 @@ public sealed class Es1World {
 			: new WeaponModelChunks([]);
 
 		var world = new Es1World(script, types);
+		// Before anything is built: Es1BasePool.Construct builds the expansion's structure types only on its build.
+		world.Globals.Build = build;
 		// The rounds' phase-2 loads (docs/es1/simulation/projectiles.md#the-projectile-pool).
 		world.Globals.Projectiles = Projectiles.Es1ProjectilePool.Load(content, weapons, build.IsExpansion);
 		// The impact effects' phase-2 load (docs/es1/formats/explos-dat.md#the-load).
