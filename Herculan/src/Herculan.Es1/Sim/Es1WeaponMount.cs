@@ -82,11 +82,12 @@ public sealed class Es1WeaponMount {
 
 	/// <summary>
 	/// The templates' names, the 17-entry table at <c>000911fc</c> the loader stores at each template's <c>+0x52</c>
-	/// (docs/es1/formats/weapons-dat-sim.md#the-load), by weapon id.
+	/// (docs/es1/formats/weapons-dat-sim.md#the-load), by weapon id, and the five the expansion's 22-entry table
+	/// <c>ES1XDBSIM 00097cd8</c> adds after them (docs/es1/formats/weapons-dat-sim.md#the-expansions-load).
 	/// </summary>
 	public static readonly string[] TemplateNames = [
 		"ATC20", "ATC35", "ATC50", "ELF", "EMP", "GREN", "LAS100", "LAS200", "LAS300", "6", "8", "10", "PBEAM", "ECM", "EMP",
-		"PBEAM", "MISSL",
+		"PBEAM", "MISSL", "", "ELF2", "EMP2", "PBW2", "PLAS",
 	];
 
 	/// <summary><c>MissileAmmoNameTable</c> (<c>000910ac</c>), the rocket subtypes' names.</summary>
