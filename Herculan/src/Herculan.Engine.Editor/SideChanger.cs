@@ -1,6 +1,6 @@
 using HercWorks.Core.Data.File.Msn;
 
-namespace Herculan.Es2.Editor;
+namespace Herculan.Engine.Editor;
 
 /// <summary>
 /// Changes which team a group fights on, as one step of the <see cref="EditHistory">undo history</see>. The team is the group's
@@ -13,7 +13,7 @@ namespace Herculan.Es2.Editor;
 /// The player's squad, the layout's first group, is left alone: the editor's choice, as a squad that changed teams
 /// would leave the player fighting their own.</para>
 /// </summary>
-internal sealed class SideChanger {
+public sealed class SideChanger {
 	private readonly MissionDocument _source;
 	private readonly MissionIndex _index;
 	private readonly EditHistory _history;

@@ -1,6 +1,6 @@
 using ImGuiNET;
 
-namespace Herculan.Es2.Editor;
+namespace Herculan.Engine.Editor;
 
 /// <summary>
 /// A group's Team in the group and object views: Human or Cybrid, a choice that
@@ -8,7 +8,7 @@ namespace Herculan.Es2.Editor;
 /// group's, so a member's view shows it fixed, saying why on hover, and the group's view says when other members change with it. The player's
 /// squad's is shown fixed, with no note.
 /// </summary>
-internal sealed class TeamField {
+public sealed class TeamField {
 	private readonly MissionIndex _index;
 	private readonly SideChanger _sides;
 

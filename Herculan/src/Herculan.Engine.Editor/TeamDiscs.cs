@@ -1,14 +1,14 @@
 using System.Numerics;
 using Herculan.Engine.Render;
 
-namespace Herculan.Es2.Editor;
+namespace Herculan.Engine.Editor;
 
 /// <summary>
 /// The disc painted on the ground under each unit the viewport draws, in its team's colour at half strength: red for a
 /// Cybrid, blue for a human. The disc is as wide as <see cref="PlacedObject.DiscRadius"/>, which gives a structure none, and
 /// lies on the terrain under the unit's position, a flyer's too (<see cref="GroundDiscs"/>).
 /// </summary>
-internal static class TeamDiscs {
+public static class TeamDiscs {
 	private static readonly Vector4 CybridColor = new(1f, 0.1f, 0.1f, 0.5f);
 	private static readonly Vector4 HumanColor = new(0.15f, 0.35f, 1f, 0.5f);
 

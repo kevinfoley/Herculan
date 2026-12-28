@@ -4,7 +4,7 @@ using Herculan.Engine.Platform;
 using Herculan.Engine.View;
 using ImGuiNET;
 
-namespace Herculan.Es2.Editor;
+namespace Herculan.Engine.Editor;
 
 /// <summary>
 /// The Toolbox, docked in the bottom half of the left of the window under the Mission panel: what the editor can add to the
@@ -17,7 +17,7 @@ namespace Herculan.Es2.Editor;
 /// dragged, by the check its add refuses by, the choice to join is disabled with the reason under it. While an entry is dragged
 /// over the view, what it would add is drawn where it would stand (<see cref="DropPreview"/>).
 /// </summary>
-internal sealed class EditorToolbox {
+public sealed class EditorToolbox {
 	private readonly IReadOnlyList<ToolboxTab> _tabs;
 	private readonly bool[] _wereBusy;
 	private Team _team = Team.Human;
