@@ -9,9 +9,9 @@ namespace Herculan.Es2.Editor;
 /// </summary>
 internal sealed class RelatedObjectives {
 	private readonly ObjectiveEditor _objectives;
-	private readonly PanelLinks _links;
+	private readonly Es2PanelLinks _links;
 
-	public RelatedObjectives(ObjectiveEditor objectives, PanelLinks links) {
+	public RelatedObjectives(ObjectiveEditor objectives, Es2PanelLinks links) {
 		_objectives = objectives;
 		_links = links;
 	}

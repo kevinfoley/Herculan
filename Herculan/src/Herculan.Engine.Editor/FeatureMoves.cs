@@ -92,6 +92,15 @@ public sealed class FeatureMoves {
 	/// <summary>Why a route the selection names is not edited once the <c>.MSN</c> has no such route.</summary>
 	public const string RouteGone = "Not found.";
 
+	/// <summary>
+	/// A waypoint of a route, from 0, as the route view names it: "Start" for the first, where a group
+	/// stands, then "Waypoint 1" on. That is the cockpit's numbering: the waypoint indicator reads "WAYPOINT n" for the route's
+	/// waypoint <i>n</i> counted from its start, and the heads-down map's first route marker is on waypoint 1
+	/// (docs/retail/simulation/cockpit-gunsight-hud.md#waypoint-indicators, docs/retail/simulation/heads-down-display.md#markers).
+	/// </summary>
+	/// <param name="index">The waypoint's index, from 0.</param>
+	public static string Waypoint(int index) => index == 0 ? "Start" : $"Waypoint {index}";
+
 	/// <summary>A waypoint inside a sentence, by its index from 0: the first is the start, the rest are numbered.</summary>
 	/// <param name="index">The waypoint's index.</param>
 	public static string WaypointInSentence(int index) => index == 0 ? "the start" : $"waypoint {index}";

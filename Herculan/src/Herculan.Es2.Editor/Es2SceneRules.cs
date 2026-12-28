@@ -51,7 +51,7 @@ internal sealed class Es2SceneRules(Es2MissionIndex index) : SceneRules {
 			};
 
 			if (at is { } point) {
-				yield return new GroupSubject($"{MissionText.Ordinal(slot + 1)} order: {MissionText.OrderVerb(order.Verb)}", point);
+				yield return new GroupSubject($"{MeasureText.Ordinal(slot + 1)} order: {MissionText.OrderVerb(order.Verb)}", point);
 			}
 		}
 	}

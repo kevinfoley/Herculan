@@ -6,17 +6,17 @@ namespace Herculan.Es2.Editor;
 
 /// <summary>
 /// The Properties panel's view of a countdown (a row-11 action timer), from the <c>.MSN</c>'s layout by GUID: its name, its
-/// delay and what starts it (<see cref="MissionNames.Countdown"/>), the trigger that starts it (none: the mission's start), its delay in seconds, the triggers it
+/// delay and what starts it (<see cref="Es2MissionNames.Countdown"/>), the trigger that starts it (none: the mission's start), its delay in seconds, the triggers it
 /// fires when it runs out, each a choice that changes it (<see cref="TimerEditor"/>), with links, and a Delete button. What a
 /// countdown does is docs/retail/simulation/mission-deployment.md#action-timers--actiontimer_tick-004230a4.
 /// </summary>
 internal sealed class CountdownView {
 	private readonly Es2MissionIndex _index;
 	private readonly TimerEditor _editor;
-	private readonly PanelLinks _links;
+	private readonly Es2PanelLinks _links;
 	private readonly CountdownDelayField _delay = new();
 
-	public CountdownView(Es2MissionIndex index, TimerEditor editor, PanelLinks links) {
+	public CountdownView(Es2MissionIndex index, TimerEditor editor, Es2PanelLinks links) {
 		_index = index;
 		_editor = editor;
 		_links = links;

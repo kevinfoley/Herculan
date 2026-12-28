@@ -28,14 +28,14 @@ internal sealed class ObjectiveView {
 
 	private readonly Es2MissionIndex _index;
 	private readonly ObjectiveEditor _editor;
-	private readonly PanelLinks _links;
+	private readonly Es2PanelLinks _links;
 	private readonly LineField _lines = GameFonts.NewLineField();
 	private readonly PresentWhenView _presentWhen;
 	private readonly PresenceEditor _presence;
 	private readonly CampaignVariableWrites _writes = new();
 
 	/// <param name="presentWhen">Draws the objective's Present when (<paramref name="presence"/>'s target).</param>
-	public ObjectiveView(Es2MissionIndex index, ObjectiveEditor editor, PanelLinks links, PresentWhenView presentWhen,
+	public ObjectiveView(Es2MissionIndex index, ObjectiveEditor editor, Es2PanelLinks links, PresentWhenView presentWhen,
 			PresenceEditor presence) {
 		_index = index;
 		_editor = editor;
@@ -44,7 +44,7 @@ internal sealed class ObjectiveView {
 		_presence = presence;
 	}
 
-	private MissionNames Names => _links.Names;
+	private Es2MissionNames Names => _links.Names;
 
 	private Es2MissionLayout Layout => _index.Layout;
 
@@ -189,7 +189,7 @@ internal sealed class ObjectiveView {
 
 	// What a condition means in play (docs/retail/simulation/mission-objectives.md#what-each-condition-asks).
 	private static string ObjectiveNote(short code, bool group) =>
-		MissionText.ObjectiveNote(code, group, MissionText.Metres(ClearRange), MissionText.Metres(ClearTargetRange));
+		MissionText.ObjectiveNote(code, group, MeasureText.Metres(ClearRange), MeasureText.Metres(ClearTargetRange));
 
 	// Mission_IsClearOfThreats (004137b4): how near an enemy aware of the subject must be, and how near when the subject is its
 	// selected target, in world units.
@@ -229,7 +229,7 @@ internal sealed class ObjectiveView {
 		ImGui.SameLine();
 		_links.ShortLayoutGroup(group);
 		EditorText.Note(slot >= 0
-			? $"It reads the group's {MissionText.Ordinal(slot + 1)} order, the first on this route."
+			? $"It reads the group's {MeasureText.Ordinal(slot + 1)} order, the first on this route."
 			: choices.Count == 0 ? "None of the group's orders has a route, so this never comes true."
 			: "None of the group's orders is on this route, so this never comes true.");
 	}

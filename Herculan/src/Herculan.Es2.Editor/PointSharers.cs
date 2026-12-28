@@ -19,15 +19,15 @@ internal sealed class PointSharers {
 
 	private readonly Es2MissionDocument _source;
 	private readonly Es2MissionIndex _index;
-	private readonly PanelLinks _links;
+	private readonly Es2PanelLinks _links;
 
-	public PointSharers(Es2MissionDocument source, Es2MissionIndex index, PanelLinks links) {
+	public PointSharers(Es2MissionDocument source, Es2MissionIndex index, Es2PanelLinks links) {
 		_source = source;
 		_index = index;
 		_links = links;
 	}
 
-	private MissionNames Names => _links.Names;
+	private Es2MissionNames Names => _links.Names;
 
 	/// <summary>
 	/// Draws some sharers under a heading, each once by its identity, then, when asked, that Alt+drag moves the
@@ -143,7 +143,7 @@ internal sealed class PointSharers {
 	// A route's waypoint, by the route's name and the waypoint as the route view lists it.
 	private void WaypointLink(short route, int waypoint) {
 		var name = Names.Route(route);
-		string part = waypoint >= 0 ? MissionText.WaypointInSentence(waypoint) : "a waypoint";
+		string part = waypoint >= 0 ? FeatureMoves.WaypointInSentence(waypoint) : "a waypoint";
 		_links.Link(name with { Text = $"{name.Text}: {part}" }, new RouteSelection(route, waypoint));
 	}
 
@@ -158,6 +158,6 @@ internal sealed class PointSharers {
 	// An order by the group slot that runs it: "1st order of Cybrid hercs (group 4)", whose map point it is.
 	private void OrderLink(EndsOrder slot) {
 		var group = Names.GroupBrief(slot.Group);
-		_links.Link(group with { Text = $"{MissionText.Ordinal(slot.Slot + 1)} order of {group.Text}" }, new GroupSelection(slot.Group));
+		_links.Link(group with { Text = $"{MeasureText.Ordinal(slot.Slot + 1)} order of {group.Text}" }, new GroupSelection(slot.Group));
 	}
 }

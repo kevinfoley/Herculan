@@ -64,7 +64,7 @@ internal sealed class UnusedPointRemover : IEditorTool {
 			_raised = true;
 		}
 
-		ImGui.SetNextWindowSize(new Vector2(ScaledImGui.Scaled(PropertiesPanel.PanelWidth), 0f));
+		ImGui.SetNextWindowSize(new Vector2(ScaledImGui.Scaled(EditorPanels.Width), 0f));
 		ImGui.SetNextWindowPos(ImGui.GetMainViewport().GetCenter(), ImGuiCond.Appearing, new Vector2(0.5f, 0.5f));
 		if (!ImGui.BeginPopupModal(PromptTitle, ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove)) {
 			_asking = false;
@@ -127,14 +127,14 @@ internal sealed class UnusedPointRemover : IEditorTool {
 		var now = PlayArea([]);
 		var after = PlayArea(removed);
 		string moves = "the heads-down map's red border, the edge where the player is warned APPROACHING MISSION ZONE BOUNDARY, "
-			+ $"and the line {MissionText.Metres(Es2.Sim.MissionObjectives.RulesOfEngagementMargin)} beyond it where the mission is "
+			+ $"and the line {MeasureText.Metres(Es2.Sim.MissionObjectives.RulesOfEngagementMargin)} beyond it where the mission is "
 			+ "aborted";
 		return after.IsEmpty
 			? $"Removing them leaves the mission with no positions, and so no play area: no {moves}."
 			: $"Removing them shrinks the play area from {Size(now)} to {Size(after)}, which moves {moves}.";
 	}
 
-	private static string Size(MissionBox box) => $"{MissionText.Metres(box.Width)} × {MissionText.Metres(box.Height)}";
+	private static string Size(MissionBox box) => $"{MeasureText.Metres(box.Width)} × {MeasureText.Metres(box.Height)}";
 
 	/// <summary>Removes the unused positions, if asked to since the last call and there are any.</summary>
 	public void RunRequest() {

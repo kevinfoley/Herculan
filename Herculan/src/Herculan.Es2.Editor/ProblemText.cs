@@ -29,7 +29,7 @@ internal static class ProblemText {
 	/// <param name="finding">The finding.</param>
 	/// <param name="names">The mission's names.</param>
 	/// <param name="layout">The layout.</param>
-	public static string Of(EditorFinding finding, MissionNames names, Es2MissionLayout layout) {
+	public static string Of(EditorFinding finding, Es2MissionNames names, Es2MissionLayout layout) {
 		var (found, target) = finding;
 		string named = Who(found, target, names, layout);
 		string who = named + (found.InSomeVersions ? " (in some versions)" : "");
@@ -62,7 +62,7 @@ internal static class ProblemText {
 				$"The mission's text runs to {found.Value} lines, and only the first {MissionTextEditing.LineCap} are read: remove "
 				+ "lines under \"Text\" in Mission Settings > General.",
 			MissionCheckKind.OrderTargetsOwnSide =>
-				$"{who}'s {MissionText.Ordinal(found.Value + 1)} order is \"Search and destroy\" on its own team, which it never "
+				$"{who}'s {MeasureText.Ordinal(found.Value + 1)} order is \"Search and destroy\" on its own team, which it never "
 				+ "attacks, and it goes after no other enemy: choose an enemy under \"Target\", or \"Patrol\" under \"Does\".",
 			MissionCheckKind.EmptyInSomeStates =>
 				$"{who} has no members in the loads where they are absent, which the mission does not handle: a win or lose "
@@ -126,7 +126,7 @@ internal static class ProblemText {
 	}
 
 	// The record a finding names, as a sentence's subject: by the views' names, or by its kind for one the layout has no number for.
-	private static string Who(MissionCheckFinding finding, EditorSelection? target, MissionNames names, Es2MissionLayout layout) {
+	private static string Who(MissionCheckFinding finding, EditorSelection? target, Es2MissionNames names, Es2MissionLayout layout) {
 		short guid = (short)finding.Key;
 		switch (finding.Row) {
 			case ConditionRow:
@@ -138,13 +138,13 @@ internal static class ProblemText {
 			case HeadingRow:
 				return "A heading";
 			case RouteRow:
-				return MissionText.NumberIn(layout, RouteRow, guid) is { } route ? $"Route {route}" : "A route";
+				return RecordName.NumberIn(layout, RouteRow, guid) is { } route ? $"Route {route}" : "A route";
 			case AreaRow:
-				return MissionText.NumberIn(layout, AreaRow, guid) is { } area ? $"Trigger area {area}" : "A trigger area";
+				return RecordName.NumberIn(layout, AreaRow, guid) is { } area ? $"Trigger area {area}" : "A trigger area";
 			case ActionRow:
-				return MissionText.NumberIn(layout, ActionRow, guid) is { } trigger ? $"Trigger {trigger}" : "A trigger";
+				return RecordName.NumberIn(layout, ActionRow, guid) is { } trigger ? $"Trigger {trigger}" : "A trigger";
 			case TimerRow:
-				return MissionText.NumberIn(layout, TimerRow, guid) is { } countdown ? $"Countdown {countdown}" : "A countdown";
+				return RecordName.NumberIn(layout, TimerRow, guid) is { } countdown ? $"Countdown {countdown}" : "A countdown";
 			case >= MechRow and <= BaseRow when finding.Key != -1:
 				return names.Object(new ObjectKey(finding.Row, guid)).Full;
 			case OrderRow:

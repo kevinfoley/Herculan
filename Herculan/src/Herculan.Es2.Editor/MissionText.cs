@@ -5,7 +5,7 @@ using Herculan.Es2.World;
 namespace Herculan.Es2.Editor;
 
 /// <summary>
-/// The editor's wording for what mission records do: arrivals, order verbs, objective conditions, distances and durations.
+/// The editor's wording for what mission records do: arrivals, order verbs and objective conditions.
 /// The meanings are the simulation's — each table cites where its codes are documented — and only the wording is the
 /// editor's. Records themselves are named by <see cref="MissionNames"/>.
 /// </summary>
@@ -93,11 +93,8 @@ internal static class MissionText {
 			_ => Es2.Sim.MissionGroup.PodDistance,
 		};
 
-		return Metres(distance);
+		return MeasureText.Metres(distance);
 	}
-
-	/// <summary>A distance in world units, in whole metres alone: "300 m".</summary>
-	public static string Metres(int worldUnits) => $"{worldUnits / Engine.Render.WorldScale.WorldUnitsPerMeter:F0} m";
 
 	/// <summary>
 	/// Why a group kept out of the scene (<see cref="Es2PlannedGroup.OffScene"/>) is not shown in it, in one sentence with how
@@ -204,15 +201,15 @@ internal static class MissionText {
 				MissionOrder.VerbRam => "Has no effect on whom it rams: the group charges whatever enemy it picks, with no preference "
 					+ "for the target.",
 				MissionOrder.VerbGuard => "Sets where it stands and how far it reaches. With no target, it guards its route's first "
-					+ $"waypoint and attacks any hostile HERC it knows of within {Metres(Es2.Sim.Ai.AiTargeting.OpenDefenceRange)}, holding "
+					+ $"waypoint and attacks any hostile HERC it knows of within {MeasureText.Metres(Es2.Sim.Ai.AiTargeting.OpenDefenceRange)}, holding "
 					+ "until \"Ends when\" fires. With a target, it guards the target's position (a group's first member) and attacks "
-					+ $"within {Metres(Es2.Sim.Ai.AiTargeting.DefenceRange)}; the order also ends once the target is destroyed, or once no "
+					+ $"within {MeasureText.Metres(Es2.Sim.Ai.AiTargeting.DefenceRange)}; the order also ends once the target is destroyed, or once no "
 					+ "enemy group's order names the target.",
 				MissionOrder.VerbPatrol or MissionOrder.VerbTravel => "Doesn't change where it goes or whom it fights. A member "
 					+ $"already fighting the target keeps at it longer. {Holds}",
 				MissionOrder.VerbSleep => "Has no effect: a sleeping group stands still and doesn't fight back.",
 				MissionOrder.VerbFollow => "What it follows (a group's first member). It walks to it and stops "
-					+ $"{Metres(Es2.Sim.MechObject.FollowStandoffRange)} short, keeping up as the target moves. Reaching the target doesn't "
+					+ $"{MeasureText.Metres(Es2.Sim.MechObject.FollowStandoffRange)} short, keeping up as the target moves. Reaching the target doesn't "
 					+ "end the order.",
 				_ => "An order the AI has no case for.",
 			};
@@ -263,7 +260,7 @@ internal static class MissionText {
 			+ "has completed a data link, holding position facing the target of their order. Make sure \"Squad target handling\" is set " 
 			+ "to one of the \"data link\" options, or the mission can't be completed.",
 		MissionObjective.ConditionEngaged => (group ? "True once any member has been engaged: " : "True once it has been engaged: ")
-			+ $"an enemy within {Metres(Es2.Sim.Detection.EngagementRange)} has spotted it, or it has hit the target it is aiming at.",
+			+ $"an enemy within {MeasureText.Metres(Es2.Sim.Detection.EngagementRange)} has spotted it, or it has hit the target it is aiming at.",
 		MissionObjective.ConditionDisarmed => group
 			? "True once every member has no working weapon left. A destroyed member still counts as armed unless it ran out of "
 				+ "weapons first, so a wiped-out group is not disarmed. Use \"Are written off\" for that. A group with no members at "
@@ -276,105 +273,4 @@ internal static class MissionText {
 			+ "player has not completed a data link.",
 		_ => "The mission has no test for this code: it answers as the objective before it does."
 	};
-
-	/// <summary>
-	/// The number the editor shows for a record at a position in its row, from 0: every record number a
-	/// designer sees counts from 1 (docs/herculan/editor-design.md#writing-the-editors-ui). It is the record's place among its row's
-	/// identities, not its index in a file, so nothing is matched against a file through it.
-	/// </summary>
-	/// <param name="position">The record's position in its row, from 0.</param>
-	public static int Number(int position) => RecordName.NumberAt(position);
-
-	/// <summary>
-	/// The number the editor shows for a row's GUID in a layout
-	/// (<see cref="Number"/>); null for <c>-1</c> or a GUID the row has no entry for.
-	/// </summary>
-	/// <param name="layout">The layout.</param>
-	/// <param name="row">The row.</param>
-	/// <param name="guid">The GUID.</param>
-	public static int? NumberIn(Es2MissionLayout layout, int row, short guid) {
-		if (guid == -1) {
-			return null;
-		}
-
-		var entries = layout.Entries(row);
-		for (int i = 0; i < entries.Count; i++) {
-			if (entries[i].Guid == guid) {
-				return Number(i);
-			}
-		}
-
-		return null;
-	}
-
-	/// <summary>
-	/// A waypoint of a route, from 0, as the route view names it: "Start" for the first, where a group
-	/// stands, then "Waypoint 1" on. That is the cockpit's numbering: the waypoint indicator reads "WAYPOINT n" for the route's
-	/// waypoint <i>n</i> counted from its start, and the heads-down map's first route marker is on waypoint 1
-	/// (docs/retail/simulation/cockpit-gunsight-hud.md#waypoint-indicators, docs/retail/simulation/heads-down-display.md#markers).
-	/// </summary>
-	/// <param name="index">The waypoint's index, from 0.</param>
-	public static string Waypoint(int index) => index == 0 ? "Start" : $"Waypoint {index}";
-
-	/// <summary><see cref="Waypoint"/> inside a sentence: "the start", "waypoint 2".</summary>
-	public static string WaypointInSentence(int index) => FeatureMoves.WaypointInSentence(index);
-
-	/// <summary><see cref="Waypoint"/> as a label in the scene: "Start", "2".</summary>
-	public static string WaypointMark(int index) => FeatureMoves.WaypointMark(index);
-
-	/// <summary>
-	/// How far a waypoint of a route lies from the one before it, along the ground:
-	/// "420 m from waypoint 2"; null for the start, which has none before it.
-	/// </summary>
-	/// <param name="points">The route's points.</param>
-	/// <param name="index">The waypoint's index.</param>
-	public static string? LegFromPrevious(IReadOnlyList<Vec3i> points, int index) {
-		if (index <= 0 || index >= points.Count) {
-			return null;
-		}
-
-		var (from, to) = (points[index - 1], points[index]);
-		double dx = to.X - from.X, dy = to.Y - from.Y;
-		return $"{Metres((int)Math.Round(Math.Sqrt(dx * dx + dy * dy)))} from {WaypointInSentence(index - 1)}";
-	}
-
-	/// <summary>A list position from 1 as an ordinal: "1st", "2nd", "3rd", "4th", "11th".</summary>
-	public static string Ordinal(int position) => (position % 100, position % 10) switch {
-		(11 or 12 or 13, _) => $"{position}th",
-		(_, 1) => $"{position}st",
-		(_, 2) => $"{position}nd",
-		(_, 3) => $"{position}rd",
-		_ => $"{position}th",
-	};
-
-	/// <summary>A binary angle as compass degrees.</summary>
-	public static string Heading(int binaryAngle) =>
-		$"{BinaryAngle.ToRadians(binaryAngle) * (180f / MathF.PI):F1} deg";
-
-	/// <summary>A duration in hours, minutes and seconds, leaving out the parts that are 0.</summary>
-	/// <param name="seconds">The duration in seconds.</param>
-	public static string Duration(int seconds) {
-		if (seconds < 60) {
-			return $"{seconds} s";
-		}
-
-		var parts = new List<string>();
-		if (seconds >= 3600) {
-			parts.Add($"{seconds / 3600} h");
-		}
-
-		if (seconds / 60 % 60 != 0) {
-			parts.Add($"{seconds / 60 % 60} min");
-		}
-
-		if (seconds % 60 != 0) {
-			parts.Add($"{seconds % 60} s");
-		}
-
-		return string.Join(" ", parts);
-	}
-
-	/// <summary>A distance in world units, with metres beside it.</summary>
-	public static string Distance(int worldUnits) =>
-		$"{worldUnits} ({worldUnits / Engine.Render.WorldScale.WorldUnitsPerMeter:F0} m)";
 }

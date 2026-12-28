@@ -1,6 +1,5 @@
 using System.Numerics;
 using HercWorks.Core.Data.File.Msn;
-using Herculan.Es2.Scene;
 using ImGuiNET;
 
 namespace Herculan.Es2.Editor;
@@ -9,16 +8,19 @@ namespace Herculan.Es2.Editor;
 /// The Properties panel's links: a clickable label per kind of record that selects it, so a view is also how a mission's
 /// wiring is walked. Each record is named by <see cref="MissionNames"/>, from the layout by its GUID, its text cut to fit the
 /// line and its number dimmed after it (<see cref="NameText"/>). Each label is its own ImGui ID, unique within a view's ID
-/// scope (the views push one per repeated block).
+/// scope (the views push one per repeated block). A game's editor derives its own for the records only its missions have.
 /// </summary>
-internal sealed class PanelLinks {
+internal class PanelLinks {
 	private static readonly Vector4 LinkColor = new(0.55f, 0.78f, 1f, 1f);
 
-	private readonly Es2MissionIndex _scene;
+	private readonly MissionIndex _index;
 	private readonly SelectionState _selection;
 
-	public PanelLinks(Es2MissionIndex scene, MissionNames names, SelectionState selection) {
-		_scene = scene;
+	/// <param name="index">The mission's index.</param>
+	/// <param name="names">What the links name records by.</param>
+	/// <param name="selection">The selection a link sets.</param>
+	public PanelLinks(MissionIndex index, MissionNames names, SelectionState selection) {
+		_index = index;
 		Names = names;
 		_selection = selection;
 	}
@@ -61,19 +63,10 @@ internal sealed class PanelLinks {
 	/// <param name="guid">The trigger's row-10 GUID.</param>
 	/// <param name="reserve">The width kept free after it.</param>
 	public void Trigger(short guid, float reserve = 0f) {
-		if (_scene.Action(guid) != null) {
+		if (_index.Action(guid) != null) {
 			Link(Names.Trigger(guid), new ActionSelection(guid), reserve);
 		} else {
 			EditorText.Note("A trigger not in the mission");
-		}
-	}
-
-	/// <summary>A row-11 countdown, by its delay and what starts it.</summary>
-	/// <param name="guid">The countdown's row-11 GUID.</param>
-	/// <param name="reserve">The width kept free after it.</param>
-	public void Countdown(short guid, float reserve = 0f) {
-		if (_scene.Layout.Entry<ActionTimer30>(guid) != null) {
-			Link(Names.Countdown(guid), new TimerSelection(guid), reserve);
 		}
 	}
 
@@ -81,14 +74,14 @@ internal sealed class PanelLinks {
 	/// <param name="guid">The group's row-16 GUID.</param>
 	/// <param name="reserve">The width kept free after it.</param>
 	public void LayoutGroup(short guid, float reserve = 0f) {
-		if (_scene.Group(guid) != null) {
+		if (_index.Group(guid) != null) {
 			Link(Names.Group(guid), new GroupSelection(guid), reserve);
 		}
 	}
 
 	/// <summary>A group by its team and roster alone, as a reference list or a sentence shows it: "Cybrid hercs (group 5)".</summary>
 	public void ShortLayoutGroup(short guid, float reserve = 0f) {
-		if (_scene.Group(guid) != null) {
+		if (_index.Group(guid) != null) {
 			Link(Names.GroupBrief(guid), new GroupSelection(guid), reserve);
 		}
 	}
@@ -101,7 +94,7 @@ internal sealed class PanelLinks {
 	/// <param name="reserve">The width kept free after it.</param>
 	public void Object(ObjectKey key, float reserve = 0f) {
 		var name = Names.Object(key);
-		if (_scene.ObjectOf(key) != null) {
+		if (_index.ObjectOf(key) != null) {
 			Link(name, new ObjectSelection(key.Row, key.Guid), reserve);
 		} else {
 			NameText.Draw(name, reserve);
@@ -111,8 +104,8 @@ internal sealed class PanelLinks {
 	/// <summary>A scene object, by the record it stands for.</summary>
 	/// <param name="placed">The object.</param>
 	/// <param name="reserve">The width kept free after it.</param>
-	public void Object(Es2PlacedObject placed, float reserve = 0f) {
-		if (_scene.KeyOf(placed) is { } key) {
+	public void Object(PlacedObject placed, float reserve = 0f) {
+		if (_index.KeyOf(placed) is { } key) {
 			Object(key, reserve);
 		}
 	}
@@ -124,64 +117,4 @@ internal sealed class PanelLinks {
 	/// <summary>A row-8 route, by its shape and who walks it.</summary>
 	/// <param name="guid">The route's row-8 GUID.</param>
 	public void LayoutRoute(short guid) => Link(Names.Route(guid), new RouteSelection(guid));
-
-	/// <summary>A row-17 objective, as its sentence.</summary>
-	/// <param name="record">The record's index in row 17.</param>
-	public void Objective(int record) => Link(Names.Objective(record), new ObjectiveSelection(record));
-
-	/// <summary>
-	/// What references something, one short identity line per record:
-	/// each objective and trigger by its link; each trigger a fired list names, those an object fires when engaged or
-	/// defeated, by its link and ": fired by it"; and each group by its link and what of it references, its orders and, for a
-	/// group of an own-route list, its own route field, which no view edits, on its one line. Then the options of
-	/// random tables and the orders no group runs, counted.
-	/// </summary>
-	/// <param name="names">What references it.</param>
-	/// <param name="ownRoute">The groups whose own route field references it, or null for none.</param>
-	/// <param name="fired">The triggers an object fires, or null for none.</param>
-	public void References(DeleteNamers names, IReadOnlyList<short>? ownRoute = null, IReadOnlyList<short>? fired = null) {
-		foreach (int objective in names.Objectives) {
-			ImGui.PushID($"objective{objective}");
-			Objective(objective);
-			ImGui.PopID();
-		}
-
-		foreach (short trigger in names.Triggers) {
-			ImGui.PushID($"target{trigger}");
-			Trigger(trigger);
-			ImGui.PopID();
-		}
-
-		foreach (short trigger in fired ?? []) {
-			const string firedBy = ": fired by it";
-			ImGui.PushID($"fired{trigger}");
-			Trigger(trigger, EditorText.AfterRoom(firedBy));
-			EditorText.After(firedBy);
-			ImGui.PopID();
-		}
-
-		var groups = names.Orders.Select(order => order.Group).Concat(ownRoute ?? []).Distinct().ToList();
-		foreach (short group in groups) {
-			var parts = names.Orders.Where(order => order.Group == group).Select(order => $"{MissionText.Ordinal(order.Slot + 1)} order").ToList();
-			if (ownRoute?.Contains(group) == true) {
-				parts.Add("its own route (not editable yet)");
-			}
-
-			string what = $": {string.Join(", ", parts)}";
-			ImGui.PushID($"group{group}");
-			ShortLayoutGroup(group, EditorText.AfterRoom(what));
-			EditorText.After(what);
-			ImGui.PopID();
-		}
-
-		Counted(names.Templates, "template of a random table", "templates of random tables");
-		Counted(names.UnrunOrders, "order no group runs", "orders no group runs");
-	}
-
-	// "1 template of a random table", "3 templates of random tables"; nothing for none.
-	private static void Counted(int count, string one, string several) {
-		if (count > 0) {
-			ImGui.TextWrapped(count == 1 ? $"1 {one}" : $"{count} {several}");
-		}
-	}
 }

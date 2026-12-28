@@ -17,12 +17,12 @@ namespace Herculan.Es2.Editor;
 internal sealed class TriggerThenList {
 	private readonly Es2MissionIndex _index;
 	private readonly ActionEditor _editor;
-	private readonly PanelLinks _links;
+	private readonly Es2PanelLinks _links;
 	private readonly TriggerMessages _messages;
 	private readonly CampaignVariableWrites _writes = new();
 	private readonly TriggerThenCountdowns _countdowns;
 
-	public TriggerThenList(Es2MissionIndex index, ActionEditor editor, PanelLinks links, TriggerMessages messages) {
+	public TriggerThenList(Es2MissionIndex index, ActionEditor editor, Es2PanelLinks links, TriggerMessages messages) {
 		_index = index;
 		_editor = editor;
 		_links = links;
@@ -34,10 +34,10 @@ internal sealed class TriggerThenList {
 
 	private Es2MissionLayout Layout => _index.Layout;
 
-	private MissionNames Names => _links.Names;
+	private Es2MissionNames Names => _links.Names;
 
 	// The widest a menu entry is drawn, in pixels: the Properties panel's width.
-	private static float MenuWidth => ScaledImGui.Scaled(PropertiesPanel.PanelWidth);
+	private static float MenuWidth => ScaledImGui.Scaled(EditorPanels.Width);
 
 	/// <summary>A row-10 trigger's Then list; every control disabled when locked.</summary>
 	/// <param name="guid">The trigger's row-10 GUID.</param>
@@ -109,7 +109,7 @@ internal sealed class TriggerThenList {
 					break;
 				}
 				case EndsOrder ends: {
-					string movesOn = $" moves on from its {MissionText.Ordinal(ends.Slot + 1)} order";
+					string movesOn = $" moves on from its {MeasureText.Ordinal(ends.Slot + 1)} order";
 					_links.ShortLayoutGroup(ends.Group, EditorText.AfterRoom(movesOn));
 					EditorText.After(movesOn);
 					break;
@@ -407,7 +407,7 @@ internal sealed class TriggerThenList {
 	private string OrderName(short group, int slot) {
 		short order = GroupOrders.Orders(Source, group)[slot];
 		string verb = Layout.Entry<MissionOrder22>(order)?.Fields is { } fields ? MissionText.OrderVerb(fields.Verb) : "missing";
-		return $"{MissionText.Ordinal(slot + 1)} order ({verb})";
+		return $"{MeasureText.Ordinal(slot + 1)} order ({verb})";
 	}
 
 	// The trigger's filled campaign variable writes, as its base sets them.
@@ -424,7 +424,7 @@ internal sealed class TriggerThenList {
 	private static string Times(int count) => count switch { 1 => "once", 2 => "twice", _ => $"{count} times" };
 
 	// Row-10 GUID <guid> by its number alone, for a note that a link already names in full: "trigger 2".
-	private string TriggerNumber(short guid) => MissionText.NumberIn(Layout, 10, guid) is { } number ? $"trigger {number}" : "a trigger";
+	private string TriggerNumber(short guid) => RecordName.NumberIn(Layout, 10, guid) is { } number ? $"trigger {number}" : "a trigger";
 
 	private static string Fit(string text, float width) => NameText.Fit(text, width);
 }

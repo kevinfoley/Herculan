@@ -29,16 +29,16 @@ internal sealed class EditorMission : OpenMission {
 		Ground = new Es2Ground(scene.World);
 		Index = sceneIndex;
 		PlayerSquad = squad;
-		Names = new MissionNames(sceneIndex, RosterTypeNames.Load(content));
+		Names = new Es2MissionNames(sceneIndex, RosterTypeNames.Load(content));
 
 		var drape = new DrapedLines(Ground);
 		Rules = new Es2SceneRules(sceneIndex);
 		Overlay = new MissionOverlay(sceneIndex, Rules, drape);
 		Picker = new ScenePicker(Ground, sceneIndex, Overlay);
 		GroupOverlay = new GroupOverlay(sceneIndex, Rules, drape, Picker);
-		Outliner = new MissionOutliner(source, sceneIndex, Names, Selection);
+		var problems = new ProblemSection(source, sceneIndex, Selection, Names);
 		Sync = new Es2SceneSync(source, scene, tables, sceneIndex, Overlay, Picker, Selection);
-		Sync.Rebuilt += Outliner.Recheck;
+		Sync.Rebuilt += problems.Recheck;
 		Leveller = new TerrainLeveller(scene, sceneIndex, materials, Overlay, Sync.Place);
 		Sync.Previewed += Leveller.Relevel;
 		History = new EditHistory(Leveller.Relevel);
@@ -82,14 +82,22 @@ internal sealed class EditorMission : OpenMission {
 		Pads = new BasePadEditor(source, sceneIndex, tables.Bases, History, Sync);
 		Formations = new FormationEditor(source, sceneIndex, tables, History, Sync);
 		UnusedPoints = new UnusedPointRemover(source, History, Sync);
-		Outliner.Placing = Placing;
-		Outliner.AreaPlacing = AreaPlacing;
-		Outliner.Objectives = Objectives;
-		Outliner.Actions = Actions;
-		Outliner.Timers = Timers;
-		Outliner.Conditions = Conditions;
 		var randomTables = new RandomTables(source, sceneIndex, Names, squad);
-		Outliner.Tables = randomTables;
+		Outliner = new MissionOutliner([
+			problems,
+			new GroupSection(sceneIndex, Selection, Names, "Structures and ground vehicles"),
+			new RecordSection(sceneIndex, Selection, "Trigger areas", "areas", MissionSchema.AreaRow, Names.Area,
+				guid => new AreaSelection(guid), () => AreaPlacing.DrawStartButtons(small: true)),
+			new RecordSection(sceneIndex, Selection, "Triggers", "actions", MissionSchema.ActionRow, Names.Trigger,
+				guid => new ActionSelection(guid), RecordSection.NewButton("New trigger", () => Actions.RequestCreate())),
+			new RecordSection(sceneIndex, Selection, "Countdowns", "timers", Es2MissionSchema.TimerRow, Names.Countdown,
+				guid => new TimerSelection(guid), RecordSection.NewButton("New countdown", Timers.RequestCreate)),
+			new RecordSection(sceneIndex, Selection, "Routes", "routes", MissionSchema.RouteRow, Names.Route,
+				guid => new RouteSelection(guid), Placing.DrawStartButton),
+			new ObjectiveSection(sceneIndex, Selection, Names, Objectives),
+			new RandomTableSection(source, sceneIndex, Selection, randomTables),
+			new ConditionSection(sceneIndex, Selection, Conditions),
+		]);
 		SquadTargetHandling = new SquadTargetHandlingEditor(source, History, Sync);
 		var targetHandling = new SquadTargetHandlingField(SquadTargetHandling);
 		PlayableIn = new PlayableInEditor(source, History, Sync);
@@ -100,12 +108,12 @@ internal sealed class EditorMission : OpenMission {
 			() => Terrain.OwnZone is { } own ? ZoneCatalog.DescribeOwn(Zone, own) : zones.Describe(Zone),
 			new TerrainView(Terrain, new TerrainImageForm("Replace terrain from", pictures), pictures, () => Name));
 		var catalog = new UnitTypeCatalog(content);
-		Properties = new PropertiesPanel(sceneIndex, Selection, source, Mover, Sides, Deleter, Members,
+		Properties = new PropertiesPanel(Selection, Es2SelectionViews.Build(sceneIndex, Selection, source, Mover, Sides, Deleter, Members,
 			new SquadMachinePanel(Fitter, Squad, squad, Presets, Hardpoints),
 			new RosterFitView(Fitter, Types, TableEditor, catalog, Presets, Hardpoints),
 			Routes, Placing, Areas, AreaPlacing, Orders, Objectives, Actions, Timers, Conditions, Presence, TableEditor,
 			StartingConditions, RadarSettings, CruiseSpeeds, Headings, randomTables, new TriggerMessages(content), Names, catalog, tables.Bases, Types, Fitter, Placer, Hercs, Flyers,
-			Pads, Formations, GroupDeleter, targetHandling);
+			Pads, Formations, GroupDeleter, targetHandling));
 		Tools = [
 			new ObjectDeleteTool(Deleter, sceneIndex, Names), GroupDeleter, Members, Fitter, Types, StartingConditions,
 			RadarSettings, CruiseSpeeds, Headings, Pads, Formations, Placer, Hercs, Flyers, Squad, Theater, Terrain,
@@ -136,7 +144,7 @@ internal sealed class EditorMission : OpenMission {
 	public override Es2MissionIndex Index { get; }
 
 	/// <summary>What the panels, the outliner and the Toolbox name the mission's records by.</summary>
-	public MissionNames Names { get; }
+	public Es2MissionNames Names { get; }
 
 	/// <inheritdoc/>
 	public override SceneRules Rules { get; }

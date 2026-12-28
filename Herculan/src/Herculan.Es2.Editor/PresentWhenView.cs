@@ -20,7 +20,7 @@ internal sealed class PresentWhenView {
 	private static readonly string[] Modes = ["Always", "Only when a campaign variable...", "In some loads..."];
 
 	private readonly PresenceEditor _editor;
-	private readonly PanelLinks _links;
+	private readonly Es2PanelLinks _links;
 	private readonly CampaignVariablePicker _picker = new();
 
 	// The target given a variable row not yet filled, by Only when a campaign variable... or And also when....
@@ -30,7 +30,7 @@ internal sealed class PresentWhenView {
 	private uint? _draftFor;
 	private int _draft;
 
-	public PresentWhenView(PresenceEditor editor, PanelLinks links) {
+	public PresentWhenView(PresenceEditor editor, Es2PanelLinks links) {
 		_editor = editor;
 		_links = links;
 	}

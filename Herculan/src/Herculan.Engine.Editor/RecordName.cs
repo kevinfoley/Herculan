@@ -1,3 +1,5 @@
+using HercWorks.Core.Data.File.Msn;
+
 namespace Herculan.Engine.Editor;
 
 /// <summary>
@@ -16,6 +18,28 @@ public readonly record struct RecordName(string Text, string? Number = null) {
 	/// </summary>
 	/// <param name="position">The record's place in its row, from 0.</param>
 	public static int NumberAt(int position) => position + 1;
+
+	/// <summary>
+	/// The number the editor shows for a row's GUID in a layout
+	/// (<see cref="NumberAt"/>); null for <c>-1</c> or a GUID the row has no entry for.
+	/// </summary>
+	/// <param name="layout">The layout.</param>
+	/// <param name="row">The row.</param>
+	/// <param name="guid">The GUID.</param>
+	public static int? NumberIn(MissionLayout layout, int row, short guid) {
+		if (guid == -1) {
+			return null;
+		}
+
+		var entries = layout.Entries(row);
+		for (int i = 0; i < entries.Count; i++) {
+			if (entries[i].Guid == guid) {
+				return NumberAt(i);
+			}
+		}
+
+		return null;
+	}
 
 	public override string ToString() => Full;
 }

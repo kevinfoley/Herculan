@@ -80,7 +80,7 @@ internal sealed class TriggerAreaView {
 		} else {
 			DrawCorner(guid, 0, "Corner 1", area.A, reason != null);
 			DrawCorner(guid, 1, "Corner 2", area.B, reason != null);
-			ImGui.Text($"Size: {MissionText.Distance(Math.Abs(area.B.X - area.A.X))} by {MissionText.Distance(Math.Abs(area.B.Y - area.A.Y))}");
+			ImGui.Text($"Size: {MeasureText.Distance(Math.Abs(area.B.X - area.A.X))} by {MeasureText.Distance(Math.Abs(area.B.Y - area.A.Y))}");
 			EditorText.Note("Height is ignored: the box catches anything over its ground.");
 		}
 
@@ -196,7 +196,7 @@ internal sealed class TriggerAreaView {
 			}
 		}
 
-		EditorText.Note(MissionText.Distance(radius));
+		EditorText.Note(MeasureText.Distance(radius));
 		ImGui.PopID();
 	}
 

@@ -22,14 +22,14 @@ internal sealed class OrderSlotsView {
 
 	private readonly Es2MissionIndex _index;
 	private readonly OrderEditor _editor;
-	private readonly PanelLinks _links;
+	private readonly Es2PanelLinks _links;
 	private readonly PresentWhenView _presentWhen;
 	private readonly PresenceEditor _presence;
 	private readonly SquadTargetHandlingField _targetHandling;
 
 	/// <param name="presentWhen">Draws each slot's Present when (<paramref name="presence"/>'s target).</param>
 	/// <param name="targetHandling">Draws the squad target handling above the player's squad's orders.</param>
-	public OrderSlotsView(Es2MissionIndex index, OrderEditor editor, PanelLinks links, PresentWhenView presentWhen,
+	public OrderSlotsView(Es2MissionIndex index, OrderEditor editor, Es2PanelLinks links, PresentWhenView presentWhen,
 			PresenceEditor presence, SquadTargetHandlingField targetHandling) {
 		_index = index;
 		_editor = editor;
@@ -79,7 +79,7 @@ internal sealed class OrderSlotsView {
 		var order = slot.Order;
 		ImGui.Spacing();
 		ImGui.AlignTextToFramePadding();
-		ImGui.TextUnformatted($"{MissionText.Ordinal(slot.Slot + 1)} order");
+		ImGui.TextUnformatted($"{MeasureText.Ordinal(slot.Slot + 1)} order");
 		ImGui.SameLine();
 		ImGui.BeginDisabled(slot.Slot == 0 || locked);
 		if (SmallButton("Up", slot.Slot == 0 ? null : _editor.WhyNoMove(guid, slot.Slot, slot.Slot - 1))) {

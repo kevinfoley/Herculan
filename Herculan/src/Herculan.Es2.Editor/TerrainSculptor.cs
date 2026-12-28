@@ -415,7 +415,7 @@ internal sealed class TerrainSculptor : IEditorTool {
 		}
 
 		float radius = Radius;
-		string meters = MissionText.Metres(RadiusWorld);
+		string meters = MeasureText.Metres(RadiusWorld);
 		if (ImGui.SliderFloat("Radius", ref radius, MinRadius, MaxRadius, meters,
 				ImGuiSliderFlags.AlwaysClamp | ImGuiSliderFlags.Logarithmic)) {
 			Radius = Snapped(radius);
@@ -426,7 +426,7 @@ internal sealed class TerrainSculptor : IEditorTool {
 		if (Tool == SculptTool.SetHeight) {
 			int elevation = Elevation;
 			if (ImGui.SliderInt("Elevation", ref elevation, 0, byte.MaxValue,
-					MissionText.Metres(Elevation * _world.Terrain.HeightScale), ImGuiSliderFlags.AlwaysClamp)) {
+					MeasureText.Metres(Elevation * _world.Terrain.HeightScale), ImGuiSliderFlags.AlwaysClamp)) {
 				Elevation = elevation;
 			}
 
@@ -460,7 +460,7 @@ internal sealed class TerrainSculptor : IEditorTool {
 		}
 
 		EditorModal.Raise(PromptTitle, ref _raised);
-		ImGui.SetNextWindowSize(new Vector2(ScaledImGui.Scaled(PropertiesPanel.PanelWidth), 0f));
+		ImGui.SetNextWindowSize(new Vector2(ScaledImGui.Scaled(EditorPanels.Width), 0f));
 		ImGui.SetNextWindowPos(ImGui.GetMainViewport().GetCenter(), ImGuiCond.Appearing, new Vector2(0.5f, 0.5f));
 		if (!ImGui.BeginPopupModal(PromptTitle, ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove)) {
 			_raised = false;

@@ -137,8 +137,8 @@ internal sealed class AreaPlacing : IEditorTool, IViewportMode {
 		if (_anchor is { } from && _pointer is { } to
 				&& new ScreenProjection(camera).ToScreen(_drape.OnGround(to.X, to.Y)) is { } at) {
 			string size = Circle
-				? $"radius {MissionText.Distance(Radius(from, to))}"
-				: $"{MissionText.Distance(Math.Abs(to.X - from.X))} by {MissionText.Distance(Math.Abs(to.Y - from.Y))}";
+				? $"radius {MeasureText.Distance(Radius(from, to))}"
+				: $"{MeasureText.Distance(Math.Abs(to.X - from.X))} by {MeasureText.Distance(Math.Abs(to.Y - from.Y))}";
 			OverlayDrawing.Label(drawList, at + new Vector2(ScaledImGui.Scaled(10f), 0f), size, BandColor);
 		}
 

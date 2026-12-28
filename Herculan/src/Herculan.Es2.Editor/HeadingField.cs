@@ -33,12 +33,12 @@ internal sealed class HeadingField {
 	/// <param name="facing">The binary angle the object faces.</param>
 	public void DrawObject(ObjectKey key, int facing) {
 		if (key.Row != StructureRow || _editor.Source.Layout.Entry(key.Row, key.Guid) == null) {
-			ImGui.Text($"Heading: {MissionText.Heading(facing)}");
+			ImGui.Text($"Heading: {MeasureText.Heading(facing)}");
 			return;
 		}
 
 		Draw(StructureRow, key.Guid, facing, ObjectSources,
-			$"Facing {MissionText.Heading(facing)}: its group's heading, turned by its place in the group's formation.");
+			$"Facing {MeasureText.Heading(facing)}: its group's heading, turned by its place in the group's formation.");
 	}
 
 	/// <summary>
@@ -50,13 +50,13 @@ internal sealed class HeadingField {
 	/// <param name="alongRoute">Whether its first order's route has a first leg to face along.</param>
 	public void DrawGroup(short guid, int facing, bool alongRoute) {
 		if (_editor.Source.Layout.Entry(GroupRow, guid) == null) {
-			ImGui.Text($"Heading: {MissionText.Heading(facing)}");
+			ImGui.Text($"Heading: {MeasureText.Heading(facing)}");
 			return;
 		}
 
 		Draw(GroupRow, guid, facing, GroupSources, alongRoute
-			? $"Facing {MissionText.Heading(facing)}: along its route's first leg."
-			: $"Facing {MissionText.Heading(facing)}: its first order has no route of two or more waypoints to face along.",
+			? $"Facing {MeasureText.Heading(facing)}: along its route's first leg."
+			: $"Facing {MeasureText.Heading(facing)}: its first order has no route of two or more waypoints to face along.",
 			"It turns the group's formation, and every member with no heading of its own.");
 	}
 

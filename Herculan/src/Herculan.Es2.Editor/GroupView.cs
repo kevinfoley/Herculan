@@ -18,7 +18,7 @@ namespace Herculan.Es2.Editor;
 /// </summary>
 internal sealed class GroupView {
 	private readonly Es2MissionIndex _index;
-	private readonly PanelLinks _links;
+	private readonly Es2PanelLinks _links;
 	private readonly PointMover _mover;
 	private readonly TeamField _team;
 	private readonly SquadMachinePanel _machine;
@@ -37,7 +37,7 @@ internal sealed class GroupView {
 	// The group's point being typed.
 	private readonly PointFields _point = new();
 
-	public GroupView(Es2MissionIndex index, PanelLinks links, PointMover mover, TeamField team, SquadMachinePanel machine,
+	public GroupView(Es2MissionIndex index, Es2PanelLinks links, PointMover mover, TeamField team, SquadMachinePanel machine,
 			PresentWhenView presentWhen, PresenceEditor presence, ActionEditor actions, RelatedObjectives objectives,
 			OrderSlotsView orders, PointSharers sharers, HeadingField heading, FormationField formation, GroupSlotsView slots,
 			BasePadEditor pads, GroupDeleter deleter) {
@@ -317,7 +317,7 @@ internal sealed class GroupView {
 		if (why != null) {
 			EditorText.Reason(why);
 		} else if (asked && group.Pad is { } pad) {
-			EditorText.Wrapped($"It lays its concrete pad on the ground tile under it, {MissionText.Metres(pad.Layout.TileSize)} square.");
+			EditorText.Wrapped($"It lays its concrete pad on the ground tile under it, {MeasureText.Metres(pad.Layout.TileSize)} square.");
 			EditorText.Note("Its structures stand at a fixed spot in that tile, so a move within the tile changes nothing and a "
 				+ "move into the next one jumps a whole tile. The ground under the pad is levelled.");
 		} else if (asked) {

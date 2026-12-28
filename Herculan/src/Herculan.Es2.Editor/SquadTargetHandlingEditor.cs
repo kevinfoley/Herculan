@@ -118,7 +118,7 @@ internal sealed class SquadTargetHandlingEditor : IEditorTool {
 	public static string Note(short choice) => choice switch {
 		MechObject.SquadTargetHandlingAnnounce => "The first time the player selects the target of their squad's order, the "
 			+ "computer announces that the mission target is detected. This is not an actual objective and has no effect on gameplay.",
-		MechObject.SquadTargetHandlingDataLink => $"The player completes a data link by staying within {MissionText.Metres(MechObject.DataLinkRange)} "
+		MechObject.SquadTargetHandlingDataLink => $"The player completes a data link by staying within {MeasureText.Metres(MechObject.DataLinkRange)} "
 			+ "of the target of their squad's order, aimed at it, for about five seconds; turning away or moving off starts it "
 			+ "over. Objectives can wait on it. Squadmates do not intentionally shoot the target.",
 		MechObject.SquadTargetHandlingDataLinkAlt => "As \"Data link\", but squadmates may shoot the target.",

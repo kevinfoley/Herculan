@@ -21,10 +21,10 @@ internal sealed class TriggerView {
 	private readonly Es2MissionIndex _index;
 	private readonly ActionEditor _editor;
 	private readonly SelectionState _selection;
-	private readonly PanelLinks _links;
+	private readonly Es2PanelLinks _links;
 	private readonly TriggerThenList _then;
 
-	public TriggerView(Es2MissionIndex index, ActionEditor editor, SelectionState selection, PanelLinks links, TriggerMessages messages) {
+	public TriggerView(Es2MissionIndex index, ActionEditor editor, SelectionState selection, Es2PanelLinks links, TriggerMessages messages) {
 		_index = index;
 		_editor = editor;
 		_selection = selection;
@@ -238,7 +238,7 @@ internal sealed class TriggerView {
 			}
 
 			ImGui.PushID($"firing{countdown}");
-			string delay = MissionText.Duration(fields.Delay);
+			string delay = MeasureText.Duration(fields.Delay);
 			short start = TimerEditing.Start(Source, countdown);
 			if (start != -1) {
 				ImGui.TextUnformatted($"{delay} after");
@@ -366,7 +366,7 @@ internal sealed class TriggerView {
 		foreach (var order in blockers.Orders) {
 			ImGui.PushID($"order{order.Group}.{order.Slot}");
 			var group = Names.GroupBrief(order.Group);
-			_links.Link(group with { Text = $"{MissionText.Ordinal(order.Slot + 1)} order of {group.Text}" }, new GroupSelection(order.Group));
+			_links.Link(group with { Text = $"{MeasureText.Ordinal(order.Slot + 1)} order of {group.Text}" }, new GroupSelection(order.Group));
 			ImGui.PopID();
 		}
 

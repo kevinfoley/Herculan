@@ -28,7 +28,7 @@ namespace Herculan.Es2.Editor;
 /// </summary>
 internal sealed class ObjectView {
 	private readonly Es2MissionIndex _index;
-	private readonly PanelLinks _links;
+	private readonly Es2PanelLinks _links;
 	private readonly PointMover _mover;
 	private readonly TeamField _team;
 	private readonly ObjectDeleter _deleter;
@@ -48,7 +48,7 @@ internal sealed class ObjectView {
 	// The object's point being typed.
 	private readonly PointFields _point = new();
 
-	public ObjectView(Es2MissionIndex index, PanelLinks links, PointMover mover, TeamField team, ObjectDeleter deleter,
+	public ObjectView(Es2MissionIndex index, Es2PanelLinks links, PointMover mover, TeamField team, ObjectDeleter deleter,
 			MemberMover members, SquadMachinePanel machine, LoadoutView loadout, PresentWhenView presentWhen, PresenceEditor presence, RandomTableView tables,
 			ActionEditor actions, RelatedObjectives objectives, StartingConditionField condition, RadarSettingField radar,
 			CruiseSpeedField cruise, HeadingField heading) {
@@ -192,7 +192,7 @@ internal sealed class ObjectView {
 				continue;
 			}
 
-			string line = $"{MissionText.Ordinal(slot + 1)} order: {MissionText.OrderVerb(order.Verb)}";
+			string line = $"{MeasureText.Ordinal(slot + 1)} order: {MissionText.OrderVerb(order.Verb)}";
 			if (slot == 0 && order.RouteRef != -1) {
 				line += $", on {names.RouteInSentence(order.RouteRef)}";
 			}
@@ -291,7 +291,7 @@ internal sealed class ObjectView {
 
 		ImGui.Separator();
 		string? why = _actions.WhyNoObjectAction(key);
-		string near = MissionText.Metres(Es2.Sim.Detection.EngagementRange);
+		string near = MeasureText.Metres(Es2.Sim.Detection.EngagementRange);
 		OwnAction("When engaged, activates", key, defeated: false, engaged, why,
 			$"A trigger set here activates when it is engaged: its own side spots an enemy within {near} of it (the player's own "
 				+ $"sightings don't count), it and an enemy within {near} each know the other is there, an enemy within {near} hits "

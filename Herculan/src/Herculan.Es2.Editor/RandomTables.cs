@@ -46,7 +46,7 @@ internal sealed class RandomTables {
 
 	private readonly Es2MissionDocument _source;
 	private readonly Es2MissionIndex _index;
-	private readonly MissionNames _names;
+	private readonly Es2MissionNames _names;
 	private readonly MissionSquad _squad;
 
 	// What has been read of the layout _readFor, cleared once an edit builds another.
@@ -57,7 +57,7 @@ internal sealed class RandomTables {
 
 	/// <param name="names">What the records picking from a table are named by.</param>
 	/// <param name="squad">Which Hercs the mission's squad pilots, which says when a squad HERC's pick has no effect.</param>
-	public RandomTables(Es2MissionDocument source, Es2MissionIndex index, MissionNames names, MissionSquad squad) {
+	public RandomTables(Es2MissionDocument source, Es2MissionIndex index, Es2MissionNames names, MissionSquad squad) {
 		_source = source;
 		_index = index;
 		_names = names;

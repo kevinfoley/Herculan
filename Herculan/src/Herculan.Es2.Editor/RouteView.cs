@@ -7,7 +7,7 @@ namespace Herculan.Es2.Editor;
 /// The Properties panel's view of a route, read from the layout and <see cref="Es2MissionIndex"/> by its row-8 GUID, every route
 /// of the <c>.MSN</c> included: whether it is a loop, which groups walk it,
 /// with a choice that makes it a group's first order's route (<see cref="OrderEditor"/>), its waypoints, "Start" and then
-/// "Waypoint 1" on, each with its distance from the one before (<see cref="MissionText.Waypoint"/>), and the edits that make a route (<see cref="RouteEditor"/>, <see cref="RoutePlacing"/>): add waypoints after the last,
+/// "Waypoint 1" on, each with its distance from the one before (<see cref="FeatureMoves.Waypoint"/>), and the edits that make a route (<see cref="RouteEditor"/>, <see cref="RoutePlacing"/>): add waypoints after the last,
 /// insert one after the selected one, remove the selected one, close or open the loop, delete the route; the selected
 /// waypoint's X and Y as typed fields (<see cref="PointFields"/>); and, when its waypoints are an option of a random table,
 /// which one, since an edit changes that option.
@@ -24,7 +24,7 @@ internal sealed class RouteView {
 	private readonly RouteEditor _editor;
 	private readonly RoutePlacing _placing;
 	private readonly OrderEditor _orders;
-	private readonly PanelLinks _links;
+	private readonly Es2PanelLinks _links;
 	private readonly PointSharers _sharers;
 	private readonly Action<short> _tableLine;
 
@@ -37,7 +37,7 @@ internal sealed class RouteView {
 	/// <param name="tableLine">Draws, for a route GUID whose waypoints are an option of a random table, which one (<see cref="RandomTableView.DrawRouteTable"/>).</param>
 	/// <param name="names">What the title names the route by.</param>
 	public RouteView(Es2MissionIndex index, MissionNames names, SelectionState selection, PointMover mover, RouteEditor editor,
-			RoutePlacing placing, OrderEditor orders, PanelLinks links, PointSharers sharers, Action<short> tableLine) {
+			RoutePlacing placing, OrderEditor orders, Es2PanelLinks links, PointSharers sharers, Action<short> tableLine) {
 		_index = index;
 		_names = names;
 		_selection = selection;
@@ -141,9 +141,9 @@ internal sealed class RouteView {
 		int count = Count(placed);
 		ImGui.Text($"Waypoints: {count}");
 		for (int i = 0; i < count; i++) {
-			string row = MissionText.LegFromPrevious(placed.Points, i) is { } leg
-				? $"{MissionText.Waypoint(i)}: {leg}"
-				: MissionText.Waypoint(i);
+			string row = MeasureText.LegFromPrevious(placed.Points, i) is { } leg
+				? $"{FeatureMoves.Waypoint(i)}: {leg}"
+				: FeatureMoves.Waypoint(i);
 			if (ImGui.Selectable($"{row}##wp{i}", selected.Waypoint == i)) {
 				_selection.Current = selected with { Waypoint = i };
 			}
@@ -188,7 +188,7 @@ internal sealed class RouteView {
 		}
 
 		if (waypoint >= 0) {
-			string which = MissionText.WaypointInSentence(waypoint);
+			string which = FeatureMoves.WaypointInSentence(waypoint);
 			if (Button($"Insert after {which}", _editor.WhyNoInsert(guid, waypoint))) {
 				_editor.RequestInsert(guid, waypoint);
 			}
@@ -215,7 +215,7 @@ internal sealed class RouteView {
 		var target = _mover.TargetOf(selected) as WaypointTarget;
 		var at = placed.Points[selected.Waypoint];
 		ImGui.Separator();
-		ImGui.Text($"{MissionText.Waypoint(selected.Waypoint)}, in world units:");
+		ImGui.Text($"{FeatureMoves.Waypoint(selected.Waypoint)}, in world units:");
 		ImGui.PushID("waypoint");
 		var typed = _point.Draw((selected.Guid, selected.Waypoint), at, withZ: false, enabled: target != null && !_placing.Active);
 		ImGui.PopID();

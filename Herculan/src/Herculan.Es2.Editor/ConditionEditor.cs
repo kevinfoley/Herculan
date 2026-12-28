@@ -25,7 +25,7 @@ internal sealed record ConditionUses(IReadOnlyList<ConditionUse> Shown, int Temp
 internal sealed class ConditionEditor : IEditorTool {
 	private readonly Es2MissionDocument _source;
 	private readonly Es2MissionIndex _index;
-	private readonly MissionNames _names;
+	private readonly Es2MissionNames _names;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
 	private readonly SelectionState _selection;
@@ -33,7 +33,7 @@ internal sealed class ConditionEditor : IEditorTool {
 	private Func<string?>? _requested;
 
 	/// <param name="names">What the Used by list names the records it lists by.</param>
-	public ConditionEditor(Es2MissionDocument source, Es2MissionIndex index, MissionNames names, EditHistory history, SceneSync sync,
+	public ConditionEditor(Es2MissionDocument source, Es2MissionIndex index, Es2MissionNames names, EditHistory history, SceneSync sync,
 			SelectionState selection, ObjectDeleter deleter) {
 		_source = source;
 		_index = index;
@@ -173,7 +173,7 @@ internal sealed class ConditionEditor : IEditorTool {
 		var resolved = _deleter.Resolve(source, new MsnNamers([], [], orders));
 		foreach (var order in resolved.Orders) {
 			var group = _names.GroupBrief(order.Group);
-			shown.Add(new ConditionUse($"{MissionText.Ordinal(order.Slot + 1)} order of {group.Full}", new GroupSelection(order.Group)));
+			shown.Add(new ConditionUse($"{MeasureText.Ordinal(order.Slot + 1)} order of {group.Full}", new GroupSelection(order.Group)));
 		}
 
 		if (resolved.Templates > 0) {

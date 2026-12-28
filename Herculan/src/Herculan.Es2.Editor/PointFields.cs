@@ -80,7 +80,7 @@ internal sealed class PointFields {
 	public static string PlayAreaWarning =>
 		"Outside the mission's play area: the play area grows to include it, and with it the heads-down map's red border, the "
 		+ "edge where the player is warned APPROACHING MISSION ZONE BOUNDARY, and the line "
-		+ $"{MissionText.Metres(Es2.Sim.MissionObjectives.RulesOfEngagementMargin)} beyond, where the mission is aborted.";
+		+ $"{MeasureText.Metres(Es2.Sim.MissionObjectives.RulesOfEngagementMargin)} beyond, where the mission is aborted.";
 
 	private static bool Field(string label, ref int value, ref bool done) {
 		ImGui.SetNextItemWidth(ScaledImGui.Scaled(140f));

@@ -26,14 +26,14 @@ internal sealed class TriggerThenCountdowns {
 
 	private readonly Es2MissionIndex _index;
 	private readonly ActionEditor _editor;
-	private readonly PanelLinks _links;
+	private readonly Es2PanelLinks _links;
 	private readonly Action<short, bool, HashSet<short>> _drawRunsOut;
 	private readonly Action<short, HashSet<short>> _summaryRunsOut;
 	private readonly CountdownDelayField _delay = new();
 
 	/// <param name="drawRunsOut">Draws a countdown's own trigger's Then list under "when it runs out": the trigger, whether locked, and the triggers open up the chain.</param>
 	/// <param name="summaryRunsOut">The same read-only.</param>
-	public TriggerThenCountdowns(Es2MissionIndex index, ActionEditor editor, PanelLinks links,
+	public TriggerThenCountdowns(Es2MissionIndex index, ActionEditor editor, Es2PanelLinks links,
 			Action<short, bool, HashSet<short>> drawRunsOut, Action<short, HashSet<short>> summaryRunsOut) {
 		_index = index;
 		_editor = editor;
@@ -44,7 +44,7 @@ internal sealed class TriggerThenCountdowns {
 
 	private Es2MissionDocument Source => _editor.Source;
 
-	private MissionNames Names => _links.Names;
+	private Es2MissionNames Names => _links.Names;
 
 	/// <summary>
 	/// A row-10 trigger's countdowns; whether there was any.
@@ -111,7 +111,7 @@ internal sealed class TriggerThenCountdowns {
 		ImGui.SameLine();
 
 		// The duration only when it says more than the field: from a minute up.
-		string? duration = seconds >= 60 ? MissionText.Duration(seconds) : null;
+		string? duration = seconds >= 60 ? MeasureText.Duration(seconds) : null;
 		float spacing = ImGui.GetStyle().ItemSpacing.X;
 		float after = ScaledImGui.Scaled(DelayWidth) + spacing + EditorText.TextRoom("s") + spacing
 			+ (duration != null ? EditorText.TextRoom(duration) + spacing : 0f) + EditorText.ButtonRoom("Remove");
@@ -148,7 +148,7 @@ internal sealed class TriggerThenCountdowns {
 		ImGui.SameLine();
 		DrawDelay(guid, countdown, seconds, locked);
 		ImGui.SameLine();
-		ImGui.TextUnformatted(MissionText.Duration(seconds));
+		ImGui.TextUnformatted(MeasureText.Duration(seconds));
 		var fired = TimerEditing.Fired(Source, countdown).Where(trigger => trigger != -1).ToList();
 		ImGui.AlignTextToFramePadding();
 		ImGui.Text(fired.Count > 0 ? "then fires:" : "then fires nothing yet.");
@@ -211,7 +211,7 @@ internal sealed class TriggerThenCountdowns {
 			return;
 		}
 
-		ImGui.SetNextWindowSize(new Vector2(ScaledImGui.Scaled(PropertiesPanel.PanelWidth), 0f));
+		ImGui.SetNextWindowSize(new Vector2(ScaledImGui.Scaled(EditorPanels.Width), 0f));
 		ImGui.SetNextWindowPos(ImGui.GetMainViewport().GetCenter(), ImGuiCond.Appearing, new Vector2(0.5f, 0.5f));
 		if (!ImGui.BeginPopupModal(ConfirmTitle, ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove)) {
 			return;
@@ -273,6 +273,6 @@ internal sealed class TriggerThenCountdowns {
 	// An order slot by its place and group: "2nd order of Cybrid hercs (group 4)".
 	private RecordName OrderName(EndsOrder order) {
 		var group = Names.GroupBrief(order.Group);
-		return group with { Text = $"{MissionText.Ordinal(order.Slot + 1)} order of {group.Text}" };
+		return group with { Text = $"{MeasureText.Ordinal(order.Slot + 1)} order of {group.Text}" };
 	}
 }

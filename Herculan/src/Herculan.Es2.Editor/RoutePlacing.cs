@@ -187,7 +187,7 @@ internal sealed class RoutePlacing : IEditorTool, IViewportMode {
 		for (int i = 0; i < _placed.Count; i++) {
 			if (OnScreen(camera, _placed[i]) is { } at) {
 				drawList.AddCircleFilled(at, ScaledImGui.Scaled(4f), OverlayDrawing.Pack(OverlayDrawing.SelectedColor));
-				OverlayDrawing.Label(drawList, at + new Vector2(ScaledImGui.Scaled(6f), 0f), MissionText.WaypointMark(from + i),
+				OverlayDrawing.Label(drawList, at + new Vector2(ScaledImGui.Scaled(6f), 0f), FeatureMoves.WaypointMark(from + i),
 					OverlayDrawing.SelectedColor);
 			}
 		}
@@ -224,6 +224,16 @@ internal sealed class RoutePlacing : IEditorTool, IViewportMode {
 		}
 
 		EditorText.Reason(Failure);
+	}
+
+	/// <summary>The outliner's New route button.</summary>
+	public void DrawStartButton() {
+		ImGui.BeginDisabled(Active || WhyNoStart != null);
+		if (ImGui.SmallButton("New route")) {
+			BeginNew();
+		}
+
+		ImGui.EndDisabled();
 	}
 
 	bool IViewportMode.Placing => Active;

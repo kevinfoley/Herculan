@@ -47,10 +47,10 @@ internal sealed class RadarSettingField {
 
 		ImGui.EndDisabled();
 		EditorText.Note(on
-			? $"Its radar is on outside a fight too, so an enemy within {MissionText.Metres(Detection.ScannerRange)} with a clear "
+			? $"Its radar is on outside a fight too, so an enemy within {MeasureText.Metres(Detection.ScannerRange)} with a clear "
 				+ "line of sight sees it on radar."
 			: $"Its radar stays off until it fights. Until then it shows on enemy radar only within "
-				+ $"{MissionText.Metres(Detection.PassiveRadarRange)} of an enemy whose own radar is on.");
+				+ $"{MeasureText.Metres(Detection.PassiveRadarRange)} of an enemy whose own radar is on.");
 		EditorText.Reason(why);
 		DrawOverrides(source, key.Guid);
 		EditorText.Reason(_editor.Failure);
