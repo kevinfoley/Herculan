@@ -1,7 +1,6 @@
 using HercWorks.Core.Data.File.Msn;
 using Herculan.Engine.Numerics;
 using Herculan.Engine.Platform;
-using Herculan.Es2.World;
 using ImGuiNET;
 
 namespace Herculan.Es2.Editor;
@@ -75,7 +74,7 @@ internal sealed class TriggerAreaView {
 		DrawShape(guid, area, fixedNow);
 
 		ImGui.BeginDisabled(fixedNow);
-		if (area.Shape == MissionTriggerShape.Circle) {
+		if (area.Circle) {
 			DrawCorner(guid, 0, "Center", area.A, reason != null);
 			DrawRadius(guid, area.Radius, reason != null);
 		} else {
@@ -133,8 +132,8 @@ internal sealed class TriggerAreaView {
 	}
 
 	// Box or Circle, a change switching the area to the other shape.
-	private void DrawShape(short guid, MissionTriggerArea area, bool fixedNow) {
-		bool circle = area.Shape == MissionTriggerShape.Circle;
+	private void DrawShape(short guid, AreaShape area, bool fixedNow) {
+		bool circle = area.Circle;
 		ImGui.AlignTextToFramePadding();
 		ImGui.Text("Shape:");
 		ImGui.BeginDisabled(fixedNow);

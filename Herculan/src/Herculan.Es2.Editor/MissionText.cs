@@ -283,7 +283,7 @@ internal static class MissionText {
 	/// identities, not its index in a file, so nothing is matched against a file through it.
 	/// </summary>
 	/// <param name="position">The record's position in its row, from 0.</param>
-	public static int Number(int position) => position + 1;
+	public static int Number(int position) => RecordName.NumberAt(position);
 
 	/// <summary>
 	/// The number the editor shows for a row's GUID in a layout
@@ -317,7 +317,7 @@ internal static class MissionText {
 	public static string Waypoint(int index) => index == 0 ? "Start" : $"Waypoint {index}";
 
 	/// <summary><see cref="Waypoint"/> inside a sentence: "the start", "waypoint 2".</summary>
-	public static string WaypointInSentence(int index) => index == 0 ? "the start" : $"waypoint {index}";
+	public static string WaypointInSentence(int index) => FeatureMoves.WaypointInSentence(index);
 
 	/// <summary><see cref="Waypoint"/> as a label in the scene: "Start", "2".</summary>
 	public static string WaypointMark(int index) => index == 0 ? "Start" : index.ToString();

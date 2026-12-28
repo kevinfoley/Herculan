@@ -2,18 +2,18 @@ using System.Numerics;
 using Herculan.Engine.Numerics;
 using Herculan.Engine.Render;
 
-namespace Herculan.Es2.Editor;
+namespace Herculan.Engine.Editor;
 
 /// <summary>
 /// The move handles drawn on the selected object, waypoint or group, or on each corner of the selected trigger area
-/// (<see cref="PointMover.TargetsOf"/>): an arrow along world X (red) and world Y (green), a square in the ground plane
-/// between them that moves it both ways at once, and for a flyer or a flyer group an arrow up world Z (blue) — the one
-/// height the mission sets (<see cref="PointMover.HasOwnHeight(MoveTarget)"/>). A circle's radius has a handle of its own,
+/// (<see cref="IPointMover.TargetsOf"/>): an arrow along world X (red) and world Y (green), a square in the ground plane
+/// between them that moves it both ways at once, and an arrow up world Z (blue) for a target whose
+/// height the mission sets (<see cref="IPointMover.HasOwnHeight"/>). A circle's radius has a handle of its own,
 /// a diamond on its edge, dragged in the ground plane.
-/// Dragging one previews the move through <see cref="PointMover.Preview"/> and commits it, as one undo step, on release.
+/// Dragging one previews the move through <see cref="IPointMover.Preview"/> and commits it, as one undo step, on release.
 /// The handles keep one size on screen however far away the target is, and draw through the terrain and other objects.
 /// </summary>
-internal sealed class MoveGizmo : IViewportMode {
+public sealed class MoveGizmo : IViewportMode {
 	private static readonly Vector3 XColor = new(0.95f, 0.3f, 0.3f);
 	private static readonly Vector3 YColor = new(0.35f, 0.9f, 0.35f);
 	private static readonly Vector3 ZColor = new(0.35f, 0.55f, 1f);
@@ -40,7 +40,7 @@ internal sealed class MoveGizmo : IViewportMode {
 	private const float DiamondSize = 0.08f;
 
 	private readonly SelectionState _selection;
-	private readonly PointMover _mover;
+	private readonly IPointMover _mover;
 
 	private Handle _dragging = Handle.None;
 	private MoveTarget? _target;
@@ -50,7 +50,9 @@ internal sealed class MoveGizmo : IViewportMode {
 	private float _grabAlong;
 	private Vec3i _current;
 
-	public MoveGizmo(SelectionState selection, PointMover mover) {
+	/// <param name="selection">What is selected.</param>
+	/// <param name="mover">What moves it.</param>
+	public MoveGizmo(SelectionState selection, IPointMover mover) {
 		_selection = selection;
 		_mover = mover;
 	}

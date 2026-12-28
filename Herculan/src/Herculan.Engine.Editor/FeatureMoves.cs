@@ -1,8 +1,7 @@
 using HercWorks.Core.Data.File.Msn;
 using Herculan.Engine.Numerics;
-using Herculan.Es2.World;
 
-namespace Herculan.Es2.Editor;
+namespace Herculan.Engine.Editor;
 
 /// <summary>
 /// A waypoint of a route, by its index in <see cref="PlannedRoute.Points"/>.
@@ -12,7 +11,7 @@ namespace Herculan.Es2.Editor;
 /// <param name="WithLast">Whether it is a closed route's first waypoint, whose last
 /// waypoint moves with it so the route stays closed (<see cref="PlannedRoute.Closed"/>).</param>
 /// <param name="Detach">Whether the move gives it a point of its own rather than moving the point it names.</param>
-internal sealed record WaypointTarget(short Route, int Index, bool WithLast, bool Detach = false) : MoveTarget;
+public sealed record WaypointTarget(short Route, int Index, bool WithLast, bool Detach = false) : MoveTarget;
 
 /// <summary>
 /// A corner of a trigger area: 0 a box's first corner or a
@@ -21,18 +20,18 @@ internal sealed record WaypointTarget(short Route, int Index, bool WithLast, boo
 /// <param name="Area">The area's row-9 GUID.</param>
 /// <param name="Corner">The corner, 0 or 1.</param>
 /// <param name="Detach">Whether the move gives the corner a point of its own rather than moving the point it names.</param>
-internal sealed record AreaCornerTarget(short Area, int Corner, bool Detach = false) : MoveTarget;
+public sealed record AreaCornerTarget(short Area, int Corner, bool Detach = false) : MoveTarget;
 
 /// <summary>
 /// The radius of a circle trigger area, dragged by a point on its edge: the radius is
 /// that point's ground-plane distance from the centre.
 /// </summary>
 /// <param name="Area">The area's row-9 GUID.</param>
-internal sealed record AreaRadiusTarget(short Area) : MoveTarget;
+public sealed record AreaRadiusTarget(short Area) : MoveTarget;
 
 /// <summary>
-/// <see cref="PointMover"/>'s waypoint, area corner and radius moves, by GUID, over the routes and areas as the layout places
-/// them (<see cref="MissionIndex"/>): what a selection offers to move, what shares a moved point, the overrides a drag's
+/// The waypoint, area corner and radius moves of a game's <see cref="IPointMover"/>, by GUID, over the routes and areas as the layout places
+/// them (<see cref="IPlacedFeatures"/>): what a selection offers to move, what shares a moved point, the overrides a drag's
 /// preview is placed with (<see cref="PlacementOverrides"/>), and what a commit writes into the <c>.MSN</c>
 /// (docs/herculan/editor-design.md#which-record-an-edit-writes).
 ///
@@ -45,19 +44,21 @@ internal sealed record AreaRadiusTarget(short Area) : MoveTarget;
 ///
 /// <para>A trigger area's corner, or a circle's centre, moves as a waypoint does: the point it names moves, and whatever
 /// shares it, or a detached move gives it a point of its own, which its row-9 record then names
-/// (<see cref="Es2MissionDocument.SetArea"/>); its point is written with Z 0, which the area test ignores
+/// (<see cref="MissionDocument.SetArea"/>); its point is written with Z 0, which the area test ignores
 /// (docs/retail/simulation/mission-deployment.md#the-areas--block-4-resolved-by-triggerarea_resolve-00423358). A circle's
 /// radius writes row 9's stored radius (<see cref="TriggerAreaEditing.SetRadius"/>), and its preview shows the radius that
 /// will be stored, in tens of world units.</para>
 /// </summary>
-internal sealed class FeatureMoves {
+public sealed class FeatureMoves {
 	private const int RouteRow = 8;
 	private const int AreaRow = 9;
 
-	private readonly Es2MissionDocument _source;
-	private readonly MissionIndex _index;
+	private readonly MissionDocument _source;
+	private readonly IPlacedFeatures _index;
 
-	public FeatureMoves(Es2MissionDocument source, MissionIndex index) {
+	/// <param name="source">The mission's document.</param>
+	/// <param name="index">Where its routes and areas stand.</param>
+	public FeatureMoves(MissionDocument source, IPlacedFeatures index) {
 		_source = source;
 		_index = index;
 	}
@@ -83,10 +84,17 @@ internal sealed class FeatureMoves {
 			return [];
 		}
 
-		return placed.Area.Shape == MissionTriggerShape.Circle
+		return placed.Area.Circle
 			? [new AreaRadiusTarget(area), new AreaCornerTarget(area, 0)]
 			: [new AreaCornerTarget(area, 0), new AreaCornerTarget(area, 1)];
 	}
+
+	/// <summary>Why a route the selection names is not edited once the <c>.MSN</c> has no such route.</summary>
+	public const string RouteGone = "Not found.";
+
+	/// <summary>A waypoint inside a sentence, by its index from 0: the first is the start, the rest are numbered.</summary>
+	/// <param name="index">The waypoint's index.</param>
+	public static string WaypointInSentence(int index) => index == 0 ? "the start" : $"waypoint {index}";
 
 	/// <summary>Why a trigger area the selection names is not edited once the <c>.MSN</c> has no such area.</summary>
 	public const string AreaGone = "Not found.";
@@ -103,7 +111,7 @@ internal sealed class FeatureMoves {
 	public string? WhyFixed(MoveTarget target) => target switch {
 		WaypointTarget waypoint => _index.Route(waypoint.Route) is { } route && waypoint.Index < route.Points.Count
 			? null
-			: RouteEditor.Gone,
+			: RouteGone,
 		AreaCornerTarget corner => WhyFixedArea(corner.Area),
 		AreaRadiusTarget radius => WhyFixedArea(radius.Area),
 		_ => throw new ArgumentOutOfRangeException(nameof(target))
@@ -191,7 +199,7 @@ internal sealed class FeatureMoves {
 
 	/// <summary>
 	/// Writes a move of a target to a position into the <c>.MSN</c>, inside one
-	/// <see cref="Es2MissionDocument.Change"/>: the points a waypoint or a corner names; a circle's stored radius; or a point of
+	/// <see cref="MissionDocument.Change"/>: the points a waypoint or a corner names; a circle's stored radius; or a point of
 	/// its own for a detached waypoint or corner.
 	/// </summary>
 	/// <param name="target">The target.</param>
@@ -216,7 +224,7 @@ internal sealed class FeatureMoves {
 	/// <summary>What a failed move of a target is called on the console.</summary>
 	/// <param name="target">The target.</param>
 	public string Describe(MoveTarget target) => target switch {
-		WaypointTarget waypoint => $"{MissionText.WaypointInSentence(waypoint.Index)} of route {_index.Route(waypoint.Route)?.Number}",
+		WaypointTarget waypoint => $"{WaypointInSentence(waypoint.Index)} of route {_index.Route(waypoint.Route)?.Number}",
 		AreaCornerTarget corner => $"corner {corner.Corner + 1} of trigger area {_index.Area(corner.Area)?.Number}",
 		AreaRadiusTarget radius => $"the radius of trigger area {_index.Area(radius.Area)?.Number}",
 		_ => target.ToString()
@@ -267,7 +275,7 @@ internal sealed class FeatureMoves {
 	// The entries of the route's list a waypoint stands for: its own, and for a closed route's first waypoint, which is also
 	// its last, the last's too.
 	private IReadOnlyList<int> EntriesOf(WaypointTarget waypoint) {
-		var entries = _index.Route(waypoint.Route)?.Entries ?? throw new InvalidOperationException(RouteEditor.Gone);
+		var entries = _index.Route(waypoint.Route)?.Entries ?? throw new InvalidOperationException(RouteGone);
 		return waypoint.WithLast ? [entries[0], entries[^1]] : [entries[waypoint.Index]];
 	}
 
@@ -275,7 +283,7 @@ internal sealed class FeatureMoves {
 	private short[] PointsOf(MoveTarget target) {
 		switch (target) {
 			case WaypointTarget waypoint:
-				var guids = _index.Route(waypoint.Route)?.PointGuids ?? throw new InvalidOperationException(RouteEditor.Gone);
+				var guids = _index.Route(waypoint.Route)?.PointGuids ?? throw new InvalidOperationException(RouteGone);
 				return waypoint.WithLast ? [guids[0], guids[^1]] : [guids[waypoint.Index]];
 			case AreaCornerTarget corner:
 				var area = _index.Area(corner.Area) ?? throw new InvalidOperationException(AreaGone);

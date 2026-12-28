@@ -249,6 +249,9 @@ public sealed class Es2MissionSchema : MissionSchema {
 	public override int? MemberRow(MapObject group) => RowOfMemberKind(((MissionGroup164)group).MemberKind);
 
 	/// <inheritdoc/>
+	public override MsnField ActionType => Es2Field.ActionType;
+
+	/// <inheritdoc/>
 	public override MsnField ActionArea(int slot) => Es2Field.ActionArea(slot);
 
 	/// <inheritdoc/>

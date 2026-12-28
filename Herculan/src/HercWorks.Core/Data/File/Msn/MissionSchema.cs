@@ -229,6 +229,9 @@ public abstract class MissionSchema {
 	/// <param name="group">The group's record.</param>
 	public abstract int? MemberRow(MapObject group);
 
+	/// <summary>An action's type, which says whose position its areas test.</summary>
+	public abstract MsnField ActionType { get; }
+
 	/// <summary>A trigger area slot of an action, below <see cref="AreasPerAction"/>.</summary>
 	/// <param name="slot">The area slot.</param>
 	public abstract MsnField ActionArea(int slot);

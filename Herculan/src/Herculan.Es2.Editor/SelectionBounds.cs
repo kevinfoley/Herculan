@@ -2,7 +2,6 @@ using System.Numerics;
 using Herculan.Engine.Numerics;
 using Herculan.Engine.Render;
 using Herculan.Es2.Scene;
-using Herculan.Es2.World;
 
 namespace Herculan.Es2.Editor;
 
@@ -84,8 +83,8 @@ internal static class SelectionBounds {
 		into.Add((new Vector3(position.X, position.Y, position.Z), MathF.Max(placed.Object.HitRadius, PointRadius)));
 	}
 
-	private static void AddArea(List<(Vector3, float)> into, EditorMission mission, MissionTriggerArea area) {
-		if (area.Shape == MissionTriggerShape.Circle) {
+	private static void AddArea(List<(Vector3, float)> into, EditorMission mission, AreaShape area) {
+		if (area.Circle) {
 			into.Add((OnGround(mission, area.A), area.Radius));
 			return;
 		}

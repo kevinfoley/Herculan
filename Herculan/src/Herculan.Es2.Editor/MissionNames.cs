@@ -252,7 +252,7 @@ internal sealed class MissionNames {
 		string shape;
 		IReadOnlyList<short> testedBy = [];
 		if (_index.Area(guid) is { } area) {
-			shape = area.Area.Shape == MissionTriggerShape.Circle ? "Circle" : "Box";
+			shape = area.Area.Circle ? "Circle" : "Box";
 			testedBy = area.TestedBy;
 		} else {
 			bool circle = Layout.Entry<TriggerArea12>(guid)?.Fields.Shape is { } stored && stored != 0;

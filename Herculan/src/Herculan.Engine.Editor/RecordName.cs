@@ -10,5 +10,12 @@ public readonly record struct RecordName(string Text, string? Number = null) {
 	/// <summary>The text and the number, as one string.</summary>
 	public string Full => Number is null ? Text : $"{Text} {Number}";
 
+	/// <summary>
+	/// The number the editor shows for a record: its place in the layout's row counted from 1, which nothing is matched
+	/// against a file through.
+	/// </summary>
+	/// <param name="position">The record's place in its row, from 0.</param>
+	public static int NumberAt(int position) => position + 1;
+
 	public override string ToString() => Full;
 }

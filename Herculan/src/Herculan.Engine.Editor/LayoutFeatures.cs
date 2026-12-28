@@ -1,12 +1,11 @@
 using HercWorks.Core.Data.File.Msn;
 using Herculan.Engine.Numerics;
-using Herculan.Es2.World;
 
-namespace Herculan.Es2.Editor;
+namespace Herculan.Engine.Editor;
 
 /// <summary>
 /// One row-8 route as placed: its place in the layout's row 8 (<see cref="Number"/> is
-/// what the editor shows), its waypoints, and the groups whose orders name it.
+/// what the editor shows), its waypoints, and the groups that refer to it.
 /// </summary>
 /// <param name="Guid">The route's row-8 GUID.</param>
 /// <param name="Position">Its place in the layout's row 8, from 0.</param>
@@ -16,18 +15,17 @@ namespace Herculan.Es2.Editor;
 /// <param name="Entries">The entry of the route's list each of <paramref name="Points"/> comes from.</param>
 /// <param name="PointGuids">The row-6 GUID each of <paramref name="Points"/> names.</param>
 /// <param name="WalkedBy">
-/// The row-16 GUIDs of the groups whose order slot 0 names it, in layout order: the only route a group ever walks
-/// (docs/retail/simulation/ai-goals.md#the-route-cursor-is-loaded-once).
+/// The row-16 GUIDs of the groups that walk it, in layout order.
 /// </param>
-/// <param name="NamedBy">The row-16 GUIDs of the groups that name it only in a later order slot, which no group walks.</param>
-internal sealed record PlannedRoute(short Guid, int Position, IReadOnlyList<Vec3i> Points, IReadOnlyList<int> Entries,
+/// <param name="NamedBy">The row-16 GUIDs of the groups that refer to it but never walk it.</param>
+public sealed record PlannedRoute(short Guid, int Position, IReadOnlyList<Vec3i> Points, IReadOnlyList<int> Entries,
 		IReadOnlyList<short> PointGuids, IReadOnlyList<short> WalkedBy, IReadOnlyList<short> NamedBy) {
-	/// <summary>Its number as the editor shows it (<see cref="MissionText.Number"/>).</summary>
-	public int Number => MissionText.Number(Position);
+	/// <summary>Its number as the editor shows it (<see cref="RecordName.NumberAt"/>).</summary>
+	public int Number => RecordName.NumberAt(Position);
 
 	/// <summary>
 	/// Whether the route closes on itself, its last waypoint its first, and so is walked as a loop that never ends. Compared
-	/// by position, as the simulation's route cursor compares it (<see cref="Es2.Sim.MissionGroup.RouteCursor"/>).
+	/// by position, as the simulation's route cursor compares it.
 	/// </summary>
 	public bool Closed => Points.Count > 1 && Points[^1] == Points[0];
 
@@ -42,59 +40,73 @@ internal sealed record PlannedRoute(short Guid, int Position, IReadOnlyList<Vec3
 /// <param name="Guid">The area's row-9 GUID.</param>
 /// <param name="Position">Its place in the layout's row 9, from 0.</param>
 /// <param name="Area">
-/// Its shape and where it stands, resolved as the load resolves a block-4 record (<see cref="MissionLoader.TriggerArea"/>): a
-/// circle's radius its stored one times ten. Its <see cref="MissionTriggerArea.Reference"/> is unset, as the area is named by
-/// its GUID.
+/// Its shape and where it stands, resolved as the load resolves it: a circle's radius is its stored one times ten.
 /// </param>
 /// <param name="PointGuids">The row-6 GUIDs of its first corner or centre and, for a box, its second corner.</param>
 /// <param name="TestedBy">The row-10 GUIDs of the actions that test it (<see cref="PlannedAction.Areas"/>), in layout order.</param>
-internal sealed record PlannedArea(short Guid, int Position, MissionTriggerArea Area, IReadOnlyList<short> PointGuids,
+public sealed record PlannedArea(short Guid, int Position, AreaShape Area, IReadOnlyList<short> PointGuids,
 		IReadOnlyList<short> TestedBy) {
-	/// <summary>Its number as the editor shows it (<see cref="MissionText.Number"/>).</summary>
-	public int Number => MissionText.Number(Position);
+	/// <summary>Its number as the editor shows it (<see cref="RecordName.NumberAt"/>).</summary>
+	public int Number => RecordName.NumberAt(Position);
 }
 
 /// <summary>
 /// One row-10 action as placed: its place in the layout's row 10 (<see cref="Number"/> is
 /// what the editor shows), its type, which says whose position its areas test, and the areas it tests: its area slots up to
 /// the first unset one or the first naming an area the layout has not, which the generation resolves to unset and the load
-/// stops at (<see cref="MissionLoader"/>'s action pass), each area that stands somewhere (<see cref="LayoutPlan.Area"/>).
+/// stops at, each area that stands somewhere.
 /// </summary>
 /// <param name="Guid">The action's row-10 GUID.</param>
 /// <param name="Position">Its place in the layout's row 10, from 0.</param>
 /// <param name="Type">Its type, which says whose position its areas test.</param>
 /// <param name="Areas">The row-9 GUIDs of the areas it tests, in slot order.</param>
-internal sealed record PlannedAction(short Guid, int Position, short Type, IReadOnlyList<short> Areas) {
-	/// <summary>Its number as the editor shows it (<see cref="MissionText.Number"/>).</summary>
-	public int Number => MissionText.Number(Position);
+public sealed record PlannedAction(short Guid, int Position, short Type, IReadOnlyList<short> Areas) {
+	/// <summary>Its number as the editor shows it (<see cref="RecordName.NumberAt"/>).</summary>
+	public int Number => RecordName.NumberAt(Position);
+}
+
+/// <summary>A group's reference to a route.</summary>
+/// <param name="Group">The group's row-16 GUID.</param>
+/// <param name="Route">The route's row-8 GUID.</param>
+/// <param name="Walks">Whether the group walks the route, rather than only referring to it.</param>
+public readonly record struct RouteUse(short Group, short Route, bool Walks);
+
+/// <summary>Where the routes and trigger areas of the open mission stand now, a drag's preview included.</summary>
+public interface IPlacedFeatures {
+	/// <summary>A row-8 route, or null when it has no waypoint that stands somewhere.</summary>
+	/// <param name="guid">The route's row-8 GUID.</param>
+	PlannedRoute? Route(short guid);
+
+	/// <summary>A row-9 trigger area, or null when it stands nowhere.</summary>
+	/// <param name="guid">The area's row-9 GUID.</param>
+	PlannedArea? Area(short guid);
 }
 
 /// <summary>
-/// The routes, trigger areas and actions of a layout, as <see cref="LayoutPlacement.Place"/> places them beside its groups
-/// and roster records: from every record of rows 8 to 10, a conditional one included, each by its base's fields, its points
+/// Places the routes, trigger areas and actions of a layout, beside the groups and units its game's editor places: from every record of rows 8 to 10, a conditional one included, each by its base's fields, its points
 /// read from the layout's row 6 with a drag's overrides in their place (<see cref="PlacementOverrides"/>). A route none of
 /// whose waypoints names a point the layout has, and an area whose corner or centre names none, stand nowhere and are left
 /// out, as the load leaves them out of the generated mission. No condition is tested.
 /// </summary>
-internal static class LayoutFeatures {
-	private const int AreaRow = 9;
-
-	/// <summary>The routes, areas and actions of a layout, whose groups are given.</summary>
+public static class LayoutFeatures {
+	/// <summary>The routes, areas and actions of a layout.</summary>
 	/// <param name="layout">The layout.</param>
-	/// <param name="groups">The layout's groups.</param>
+	/// <param name="uses">Each group's references to routes, in layout order.</param>
 	/// <param name="overrides">The placements read in place of the layout's.</param>
 	public static (IReadOnlyList<PlannedRoute> Routes, IReadOnlyList<PlannedArea> Areas, IReadOnlyList<PlannedAction> Actions)
-			Place(Es2MissionLayout layout, IReadOnlyList<PlannedGroup> groups, PlacementOverrides overrides) {
-		var routes = Routes(layout, groups, overrides);
+			Place(MissionLayout layout, IEnumerable<RouteUse> uses, PlacementOverrides overrides) {
+		var routes = Routes(layout, uses, overrides);
 		var shapes = Shapes(layout, overrides);
 		var actions = new List<PlannedAction>();
 		var tested = new Dictionary<short, List<short>>();
-		var actionEntries = layout.Entries<MissionAction82>();
+		var schema = layout.Schema;
+		var actionEntries = layout.Entries(MissionSchema.ActionRow);
 		for (int number = 0; number < actionEntries.Count; number++) {
 			var entry = actionEntries[number];
 			var areas = new List<short>();
-			foreach (short area in entry.Fields.AreaRefs) {
-				if (area == -1 || layout.Entry(AreaRow, area) == null) {
+			for (int slot = 0; slot < schema.AreasPerAction; slot++) {
+				short area = schema.ActionArea(slot).Get(entry.Fields);
+				if (area == -1 || layout.Entry(MissionSchema.AreaRow, area) == null) {
 					break;
 				}
 
@@ -110,7 +122,7 @@ internal static class LayoutFeatures {
 				}
 			}
 
-			actions.Add(new PlannedAction(entry.Guid, number, entry.Fields.Type, areas));
+			actions.Add(new PlannedAction(entry.Guid, number, schema.ActionType.Get(entry.Fields), areas));
 		}
 
 		var placedAreas = shapes.Values
@@ -121,23 +133,33 @@ internal static class LayoutFeatures {
 		return (routes, placedAreas, actions);
 	}
 
-	private static List<PlannedRoute> Routes(Es2MissionLayout layout, IReadOnlyList<PlannedGroup> groups, PlacementOverrides overrides) {
+	/// <summary>The coordinates of a row-6 point, a drag's in place of its record's, or null when the layout has no such point.</summary>
+	/// <param name="layout">The layout.</param>
+	/// <param name="guid">The point's row-6 GUID.</param>
+	/// <param name="overrides">The drag's placements.</param>
+	public static Vec3i? Point(MissionLayout layout, short guid, PlacementOverrides overrides) {
+		if (guid == -1) {
+			return null;
+		}
+
+		if (overrides.Points.TryGetValue(guid, out var moved)) {
+			return moved;
+		}
+
+		return layout.Entry<MapPoint22>(guid)?.Fields is { } point ? new Vec3i(point.X, point.Y, point.Z) : null;
+	}
+
+	private static List<PlannedRoute> Routes(MissionLayout layout, IEnumerable<RouteUse> uses, PlacementOverrides overrides) {
 		var walkedBy = new Dictionary<short, List<short>>();
 		var namedBy = new Dictionary<short, List<short>>();
-		foreach (var group in groups) {
-			for (int slot = 0; slot < group.Orders.Count; slot++) {
-				if (group.Orders[slot] == -1 || layout.Entry<MissionOrder22>(group.Orders[slot])?.Fields is not { RouteRef: not -1 } order) {
-					continue;
-				}
+		foreach (var use in uses) {
+			var into = use.Walks ? walkedBy : namedBy;
+			if (!into.TryGetValue(use.Route, out var by)) {
+				into[use.Route] = by = new List<short>();
+			}
 
-				var into = slot == 0 ? walkedBy : namedBy;
-				if (!into.TryGetValue(order.RouteRef, out var by)) {
-					into[order.RouteRef] = by = new List<short>();
-				}
-
-				if (!by.Contains(group.Guid)) {
-					by.Add(group.Guid);
-				}
+			if (!by.Contains(use.Group)) {
+				by.Add(use.Group);
 			}
 		}
 
@@ -151,7 +173,7 @@ internal static class LayoutFeatures {
 			var guids = new List<short>();
 			var list = entry.Fields.Waypoints;
 			for (int i = 0; i < list.Length; i++) {
-				if (LayoutPlacement.Point(layout, list[i], overrides) is not { } at) {
+				if (Point(layout, list[i], overrides) is not { } at) {
 					continue;
 				}
 
@@ -173,9 +195,9 @@ internal static class LayoutFeatures {
 	}
 
 	// Every area that stands somewhere, by its GUID: a circle about its first point, a box between its two.
-	private static Dictionary<short, (short Guid, int Position, MissionTriggerArea Area, IReadOnlyList<short> Points)> Shapes(
-			Es2MissionLayout layout, PlacementOverrides overrides) {
-		var shapes = new Dictionary<short, (short, int, MissionTriggerArea, IReadOnlyList<short>)>();
+	private static Dictionary<short, (short Guid, int Position, AreaShape Area, IReadOnlyList<short> Points)> Shapes(
+			MissionLayout layout, PlacementOverrides overrides) {
+		var shapes = new Dictionary<short, (short, int, AreaShape, IReadOnlyList<short>)>();
 		var entries = layout.Entries<TriggerArea12>();
 		for (int number = 0; number < entries.Count; number++) {
 			var entry = entries[number];
@@ -188,10 +210,10 @@ internal static class LayoutFeatures {
 				int radius = overrides.Radius is { } dragged && dragged.Area == entry.Guid
 					? dragged.Radius
 					: TriggerAreaEditing.Radius(fields.SecondPointOrRadius);
-				shapes[entry.Guid] = (entry.Guid, number, new MissionTriggerArea(MissionTriggerShape.Circle, a, a, radius),
+				shapes[entry.Guid] = (entry.Guid, number, new AreaShape(true, a, a, radius),
 					[fields.PointRef]);
 			} else if (Corner(layout, entry.Guid, 1, fields.SecondPointOrRadius, overrides) is { } b) {
-				shapes[entry.Guid] = (entry.Guid, number, new MissionTriggerArea(MissionTriggerShape.Box, a, b, 0),
+				shapes[entry.Guid] = (entry.Guid, number, new AreaShape(false, a, b, 0),
 					[fields.PointRef, fields.SecondPointOrRadius]);
 			}
 		}
@@ -200,8 +222,8 @@ internal static class LayoutFeatures {
 	}
 
 	// Corner <corner> of area <area>, naming row-6 GUID <point>: the drag's when the corner is detached, else the point's.
-	private static Vec3i? Corner(Es2MissionLayout layout, short area, int corner, short point, PlacementOverrides overrides) {
-		var at = LayoutPlacement.Point(layout, point, overrides);
+	private static Vec3i? Corner(MissionLayout layout, short area, int corner, short point, PlacementOverrides overrides) {
+		var at = Point(layout, point, overrides);
 		return at != null && overrides.DetachedCorner is { } moved && moved.Area == area && moved.Corner == corner ? moved.Point : at;
 	}
 }

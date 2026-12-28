@@ -15,7 +15,7 @@ namespace Herculan.Es2.Editor;
 /// <see cref="SceneSync"/> after every edit, undo and redo, and placed again, keeping its objects, for a drag's preview
 /// (<see cref="Replan"/>), which moves nothing the wiring reads.
 /// </summary>
-internal sealed class MissionIndex {
+internal sealed class MissionIndex : IPlacedFeatures {
 	private readonly Dictionary<ObjectKey, SceneObject> _byKey = new();
 	private readonly Dictionary<SceneObject, ObjectKey> _keyOf = new(ReferenceEqualityComparer.Instance);
 	private readonly Dictionary<short, IReadOnlyList<SceneObject>> _members = new();

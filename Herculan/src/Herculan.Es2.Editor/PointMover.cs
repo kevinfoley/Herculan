@@ -9,23 +9,6 @@ using Herculan.Es2.World;
 
 namespace Herculan.Es2.Editor;
 
-/// <summary>What <see cref="PointMover"/> moves and the move handles drag.</summary>
-internal abstract record MoveTarget;
-
-/// <summary>A placed object, by the roster record it stands for, moved through a point of its record's own.</summary>
-internal sealed record ObjectTarget(ObjectKey Key) : MoveTarget;
-
-/// <summary>
-/// A group, moved through the point it stands on: its own, else its slot-0
-/// route's first waypoint.
-/// </summary>
-/// <param name="Guid">The group's row-16 GUID.</param>
-/// <param name="Detach">Whether the move gives it a point of its own rather than moving the
-/// point it stands on.</param>
-/// <param name="Carry">Whether a structure group's members standing on points of their own move by
-/// the same offset (<see cref="PointMover.CarriedMembers"/>).</param>
-internal sealed record GroupTarget(short Guid, bool Detach = false, bool Carry = false) : MoveTarget;
-
 /// <summary>
 /// Moves what stands on a point — a placed object, a route's waypoint, a group or a trigger area's corner. A committed
 /// move writes the mission's <c>.MSN</c> (<see cref="Es2MissionDocument"/>) and syncs the scene with it (<see cref="SceneSync"/>),
@@ -58,7 +41,7 @@ internal sealed record GroupTarget(short Guid, bool Detach = false, bool Carry =
 /// convenience: a member's own point wins over its group's wherever the group stands (rule 2), so without it a group
 /// move leaves those members behind.</para>
 /// </summary>
-internal sealed class PointMover {
+internal sealed class PointMover : IPointMover {
 	private const int PointRow = 6;
 	private const int BaseRow = 14;
 	private const int GroupRow = 16;

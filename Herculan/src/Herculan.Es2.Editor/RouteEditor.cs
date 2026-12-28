@@ -36,7 +36,7 @@ internal sealed class RouteEditor : IEditorTool {
 	private const int RouteRow = 8;
 
 	/// <summary>Why a route the selection names is not edited once the <c>.MSN</c> has no such route.</summary>
-	public const string Gone = "Not found.";
+	public const string Gone = FeatureMoves.RouteGone;
 
 	private readonly Es2MissionDocument _source;
 	private readonly MissionIndex _index;

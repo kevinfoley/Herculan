@@ -103,9 +103,9 @@ internal sealed class MissionOverlay {
 		SetBox(_boxShape);
 	}
 
-	private List<Vector3> AreaLines(MissionTriggerArea area) {
+	private List<Vector3> AreaLines(AreaShape area) {
 		var lines = new List<Vector3>();
-		if (area.Shape == MissionTriggerShape.Circle) {
+		if (area.Circle) {
 			_drape.AddCircle(lines, area.A, area.Radius);
 		} else {
 			_drape.AddRectangle(lines, area.A, area.B);
@@ -141,7 +141,7 @@ internal sealed class MissionOverlay {
 		}
 
 		var a = WorldScale.ToRender(area.A);
-		if (area.Shape == MissionTriggerShape.Circle) {
+		if (area.Circle) {
 			highlight.SetRange(new Vector2(a.X, a.Z), WorldScale.DistanceToRender(area.Radius));
 		} else {
 			var b = WorldScale.ToRender(area.B);
@@ -257,8 +257,8 @@ internal sealed class MissionOverlay {
 		_drape.AddEdge(into, setup.AuthoredPoint, setup.Point);
 	}
 
-	private void AddPosts(List<Vector3> into, MissionTriggerArea area) {
-		if (area.Shape == MissionTriggerShape.Circle) {
+	private void AddPosts(List<Vector3> into, AreaShape area) {
+		if (area.Circle) {
 			_drape.AddPost(into, area.A.X, area.A.Y, DrapedLines.PostHeight);
 			return;
 		}
@@ -282,7 +282,7 @@ internal sealed class MissionOverlay {
 		if (settings.ShowTriggerAreas) {
 			foreach (var (area, _, color) in _areas) {
 				var shape = area.Area;
-				var centre = shape.Shape == MissionTriggerShape.Circle
+				var centre = shape.Circle
 					? shape.A
 					: new Vec3i((shape.A.X + shape.B.X) / 2, (shape.A.Y + shape.B.Y) / 2, 0);
 				if (project.ToScreen(_drape.OnGround(centre.X, centre.Y)) is { } at) {
@@ -366,11 +366,11 @@ internal sealed class MissionOverlay {
 		double bestSize = double.MaxValue;
 		foreach (var (area, _, _) in _areas) {
 			var shape = area.Area;
-			if (!shape.Contains(ground)) {
+			if (!Contains(shape, ground)) {
 				continue;
 			}
 
-			double size = shape.Shape == MissionTriggerShape.Circle
+			double size = shape.Circle
 				? Math.PI * shape.Radius * (double)shape.Radius
 				: Math.Abs((double)(shape.B.X - shape.A.X) * (shape.B.Y - shape.A.Y));
 			if (size < bestSize) {
@@ -381,4 +381,9 @@ internal sealed class MissionOverlay {
 
 		return best is { } hit ? new AreaSelection(hit.Guid) : null;
 	}
+
+	// Whether a point is inside an area, by the simulator's own test.
+	private static bool Contains(AreaShape shape, Vec3i point) =>
+		new MissionTriggerArea(shape.Circle ? MissionTriggerShape.Circle : MissionTriggerShape.Box, shape.A, shape.B, shape.Radius)
+			.Contains(point);
 }

@@ -5,12 +5,6 @@ using Herculan.Es2.World;
 
 namespace Herculan.Es2.Editor;
 
-/// <summary>
-/// The roster record a scene object stands for: its <c>.MSN</c> row (12 a herc, 13 a flyer, 14 a structure or ground
-/// vehicle) and its GUID. A squad herc is a row-12 record too.
-/// </summary>
-internal readonly record struct ObjectKey(int Row, short Guid);
-
 /// <summary>What <see cref="LayoutPlacement"/> reads besides the layout: the three formation tables and the type names.</summary>
 /// <param name="MechNames">The <c>nam\MECHS.NAM</c> names a herc's type resolves through, or null to leave every name unset.</param>
 /// <param name="FlyerNames">The <c>nam\FLYERS.NAM</c> names a flyer's type resolves through, or null.</param>
@@ -20,40 +14,6 @@ internal sealed record PlacementTables(MechFormationTable Mechs, FlyerFormationT
 	public static PlacementTables Load(GameContent content) => new(MechFormationTable.Load(content),
 		FlyerFormationTable.Load(content), BaseFormationTable.Load(content), UnitTypeNames.LoadMechs(content),
 		UnitTypeNames.LoadFlyers(content));
-}
-
-/// <summary>
-/// Where a drag stands what it moves before it lets go, which <see cref="LayoutPlacement.Place"/> reads in place of the
-/// layout's: a point's coordinates, a group standing on a point of its own, an object standing alone, a waypoint or an area
-/// corner on a point of its own, or a circle's radius. Only the commit writes the <c>.MSN</c>.
-/// </summary>
-internal sealed record PlacementOverrides {
-	/// <summary>None: everything where the layout puts it.</summary>
-	public static PlacementOverrides None { get; } = new();
-
-	/// <summary>Row-6 GUIDs at these coordinates, in place of their records'.</summary>
-	public IReadOnlyDictionary<short, Vec3i> Points { get; init; } = new Dictionary<short, Vec3i>();
-
-	/// <summary>A group, by its row-16 GUID, standing on a point of its own at these coordinates.</summary>
-	public (short Group, Vec3i Point)? GroupPoint { get; init; }
-
-	/// <summary>An object standing on a point of its own at these coordinates.</summary>
-	public (ObjectKey Object, Vec3i Point)? ObjectPoint { get; init; }
-
-	/// <summary>
-	/// Entries of a route's list, by its row-8 GUID, standing on a point of their own at these coordinates: a waypoint dragged
-	/// alone, which moves its route's line and nothing else until the commit.
-	/// </summary>
-	public (short Route, IReadOnlyList<int> Entries, Vec3i Point)? DetachedWaypoint { get; init; }
-
-	/// <summary>
-	/// A trigger area's corner (0 a box's first corner or a circle's centre, 1 a box's second), by its row-9 GUID, standing on
-	/// a point of its own at these coordinates: a corner dragged alone.
-	/// </summary>
-	public (short Area, int Corner, Vec3i Point)? DetachedCorner { get; init; }
-
-	/// <summary>A circle trigger area, by its row-9 GUID, of this radius in world units.</summary>
-	public (short Area, int Radius)? Radius { get; init; }
 }
 
 /// <summary>
@@ -232,10 +192,10 @@ internal static class LayoutPlacement {
 			var entry = groupEntries[number];
 			var fields = entry.Fields;
 			var kind = KindOf(fields.MemberKind);
-			short ownPoint = Point(layout, fields.PositionRef, PlacementOverrides.None) != null ? fields.PositionRef : (short)-1;
+			short ownPoint = LayoutFeatures.Point(layout, fields.PositionRef, PlacementOverrides.None) != null ? fields.PositionRef : (short)-1;
 			var own = overrides.GroupPoint is { } detached && detached.Group == entry.Guid
 				? detached.Point
-				: Point(layout, fields.PositionRef, overrides);
+				: LayoutFeatures.Point(layout, fields.PositionRef, overrides);
 			var (route, starts) = Route(layout, fields.OrderRefs.Length > 0 ? fields.OrderRefs[0] : (short)-1, overrides);
 			var setup = MissionPlacementRules.GroupSetup(kind, own, Heading(layout, fields.HeadingRef), route,
 				fields.FormationId, fields.PaintsGround != 0, tables.Bases);
@@ -340,8 +300,20 @@ internal static class LayoutPlacement {
 			groups[number] = group with { Members = claimed[number], Pad = pad };
 		}
 
-		var (routes, areas, actions) = LayoutFeatures.Place(layout, groups, overrides);
+		var (routes, areas, actions) = LayoutFeatures.Place(layout, RouteUses(layout, groups), overrides);
 		return new LayoutPlan(layout, groups, objects, routes, areas, actions);
+	}
+
+	// The route each order of each group refers to. A group walks only its slot-0 order's
+	// (docs/retail/simulation/ai-goals.md#the-route-cursor-is-loaded-once).
+	private static IEnumerable<RouteUse> RouteUses(Es2MissionLayout layout, IReadOnlyList<PlannedGroup> groups) {
+		foreach (var group in groups) {
+			for (int slot = 0; slot < group.Orders.Count; slot++) {
+				if (group.Orders[slot] != -1 && layout.Entry<MissionOrder22>(group.Orders[slot])?.Fields is { RouteRef: not -1 } order) {
+					yield return new RouteUse(group.Guid, order.RouteRef, Walks: slot == 0);
+				}
+			}
+		}
 	}
 
 	private static PlannedObject Herc(ObjectKey key, MechRosterEntry144 herc, PlacementTables tables, PlannedGroup group,
@@ -352,23 +324,7 @@ internal static class LayoutPlacement {
 
 	// A roster record's own point: the drag's when it stands alone, else its PositionRef's.
 	private static Vec3i? OwnPoint(Es2MissionLayout layout, ObjectKey key, short point, PlacementOverrides overrides) =>
-		overrides.ObjectPoint is { } alone && alone.Object == key ? alone.Point : Point(layout, point, overrides);
-
-	/// <summary>The coordinates of a row-6 point, a drag's in place of its record's, or null when the layout has no such point.</summary>
-	/// <param name="layout">The layout.</param>
-	/// <param name="guid">The point's row-6 GUID.</param>
-	/// <param name="overrides">The drag's placements.</param>
-	internal static Vec3i? Point(Es2MissionLayout layout, short guid, PlacementOverrides overrides) {
-		if (guid == -1) {
-			return null;
-		}
-
-		if (overrides.Points.TryGetValue(guid, out var moved)) {
-			return moved;
-		}
-
-		return layout.Entry<MapPoint22>(guid)?.Fields is { } point ? new Vec3i(point.X, point.Y, point.Z) : null;
-	}
+		overrides.ObjectPoint is { } alone && alone.Object == key ? alone.Point : LayoutFeatures.Point(layout, point, overrides);
 
 	// Row-7 GUID <guid>'s heading as a binary angle, or null when the layout has no such heading.
 	private static int? Heading(Es2MissionLayout layout, short guid) =>
@@ -388,7 +344,7 @@ internal static class LayoutPlacement {
 		var points = new List<Vec3i>();
 		var guids = new List<short>();
 		foreach (short waypoint in route.Waypoints) {
-			if (Point(layout, waypoint, overrides) is { } at) {
+			if (LayoutFeatures.Point(layout, waypoint, overrides) is { } at) {
 				points.Add(at);
 				guids.Add(waypoint);
 			}
