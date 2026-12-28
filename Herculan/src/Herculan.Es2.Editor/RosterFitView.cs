@@ -69,7 +69,7 @@ internal sealed class RosterFitView {
 	}
 
 	// A flyer's, structure's or ground vehicle's type, a choice within its kind, under its section's "Type:" label.
-	private void DrawType(int row, short guid, ToolboxKind kind, IEnumerable<int> choices, int current, MsnRecordId? option) {
+	private void DrawType(int row, short guid, UnitKind kind, IEnumerable<int> choices, int current, MsnRecordId? option) {
 		string? why = _types.WhyFixed(row, guid);
 		ImGui.SetNextItemWidth(ScaledImGui.Scaled(TypeWidth));
 		ImGui.BeginDisabled(why != null);

@@ -26,6 +26,7 @@ internal sealed class Es2EditorGame : EditorGame {
 	private readonly Es2EditorSettings _settings = Es2EditorSettings.Load();
 	private readonly Es2MissionSaving _saving;
 	private readonly EditorToolbox _toolbox;
+	private readonly ToolTab _sculptTab;
 	private readonly PlayDifficulty _playDifficulty;
 
 	// A mission opened from the archives is generated as the shell would generate it, into this scratch directory
@@ -58,7 +59,7 @@ internal sealed class Es2EditorGame : EditorGame {
 	private SkyBackdrop? _sky;
 	private GroundLayerPass? _ground;
 	private MissionDrawables? _drawables;
-	private Es2DropPreview? _dropPreview;
+	private DropPreview? _dropPreview;
 
 	/// <param name="launch">What the editor run opens on.</param>
 	public Es2EditorGame(Es2EditorLaunch launch) {
@@ -72,7 +73,8 @@ internal sealed class Es2EditorGame : EditorGame {
 		_pictures = new TerrainPictures((heights, side) => _heightmaps?.Picture(heights, side), heights => _heightmaps?.Forget(heights));
 		NewMission = new Es2NewMissionDialog(_saving, () => _zones.Zones, () => TheaterNames.Labels(launch.SimulatorContent),
 			zone => _heightmaps?.For(zone), new TerrainImageForm("New mission's terrain from", _pictures));
-		_toolbox = new EditorToolbox(launch.SimulatorContent);
+		_sculptTab = new ToolTab("Sculpt Terrain", () => Mission.Sculptor.DrawToolboxEntry());
+		_toolbox = new EditorToolbox(ToolboxTabs(new UnitTypeCatalog(launch.SimulatorContent)));
 		PadPointer = JoystickMapFile.LoadForPlayer(_installData).Mouse;
 	}
 
@@ -215,7 +217,7 @@ internal sealed class Es2EditorGame : EditorGame {
 		mission.Sync.Added += drawables.Add;
 		mission.Sync.Removed += drawables.Remove;
 		mission.Sync.Rebuilt += drawables.RefreshWaiting;
-		_dropPreview = new Es2DropPreview(mission, drawables);
+		_dropPreview = new DropPreview(drawables);
 		return drawables;
 	}
 
@@ -231,7 +233,7 @@ internal sealed class Es2EditorGame : EditorGame {
 	// Listens to <mission> for what the editor does for it: uploading its scene again when its world changes, and moving the
 	// camera with it when its terrain is replaced.
 	private void Follow(EditorMission mission) {
-		mission.Sculpting.Shown = () => _toolbox.SculptShown;
+		mission.Sculpting.Shown = () => _toolbox.Shown == _sculptTab;
 		mission.Theater.WorldChanged += () => ReloadWorld(mission);
 		mission.Terrain.WorldChanged += () => ReloadWorld(mission);
 		mission.Terrain.Replaced += (east, north, before) => FollowTerrain(mission, east, north, before);
@@ -304,7 +306,7 @@ internal sealed class Es2EditorGame : EditorGame {
 			return;
 		}
 
-		RosterCountsOverlay.Draw(mission.Source.Layout, display, ScaledImGui.Scaled(MissionOutliner.PanelWidth));
+		RosterCountsOverlay.Draw(mission.Source.Layout, display, ScaledImGui.Scaled(EditorPanels.OutlinerWidth));
 		mission.Overlay.DrawLabels(input.Camera, _settings, mission.Selection);
 		mission.GroupOverlay.DrawLabels(input.Camera, _settings, mission.Selection);
 	}
@@ -319,68 +321,38 @@ internal sealed class Es2EditorGame : EditorGame {
 		mission.Properties.Draw(display, top);
 		mission.Hardpoints.Draw(input.Camera, mission.Index, drawables.IsShown);
 
-		var joinable = JoinableGroup(mission);
-		string? joinName = joinable is { } joining ? mission.Names.GroupBrief(joining).Full : null;
-		_toolbox.Draw(display, top,
-			enabled: !mission.Dragging && !mission.PlacingAny, joinable, joinName,
-			joinable is { } group ? kind => WhyNotJoin(mission, group, kind) : null,
-			mission.Hercs.WhyNoAdd, mission.Flyers.WhyNoAdd, mission.Vehicles.WhyNoAdd, mission.Placer.WhyNoAdd,
-			mission.Placer.WhyNoBase, mission.Placing, mission.AreaPlacing, mission.Sculptor);
+		_toolbox.Draw(display, top, mission, group => mission.Names.GroupBrief(group).Full);
 		mission.Settings.Draw();
 		mission.TerrainWindow.Draw(owner);
 		mission.UnusedPoints.Draw();
 		mission.Sculptor.DrawPrompt();
 	}
 
-	// The herc, flyer or structure group the selection is, or a member of, which a Toolbox add can join, by its row-16 GUID
-	// in the layout. The player's squad is offered so the Toolbox can say why it takes no herc.
-	private static short? JoinableGroup(EditorMission mission) {
-		var index = mission.Index;
-		var group = mission.Selection.Current switch {
-			GroupSelection selected => index.Group(selected.Guid),
-			ObjectSelection selected => index.Plan.Object(new ObjectKey(selected.Row, selected.Guid)) is { } planned
-				? index.Group(planned.Group)
-				: null,
-			_ => null
-		};
-		return group switch {
-			{ Kind: MissionUnitKind.Base, IsSquad: false } or { Kind: MissionUnitKind.Mech or MissionUnitKind.Flyer } => group.Guid,
-			_ => null
-		};
-	}
+	// The mission the panels show; only read while one is open.
+	private EditorMission Mission => _mission ?? throw new InvalidOperationException("No mission is open.");
 
-	// Why an entry of <kind> cannot join <group>, by its row-16 GUID: the WhyNotJoin of the placer that kind's add goes
-	// through, which its Add refuses by, so the Toolbox's checkbox and the add agree.
-	private static string? WhyNotJoin(EditorMission mission, short group, ToolboxKind kind) => kind switch {
-		ToolboxKind.Herc => mission.Hercs.WhyNotJoin(group),
-		ToolboxKind.Flyer => mission.Flyers.WhyNotJoin(group),
-		ToolboxKind.Vehicle => mission.Vehicles.WhyNotJoin(group),
-		ToolboxKind.Base => "A base starts a group of its own.",
-		_ => mission.Placer.WhyNotJoin(group)
-	};
+	// What the Toolbox offers: the placing tools, the types of <catalog>, the ready-made bases and the sculpting brushes, which
+	// sculpt while their tab is shown.
+	private IReadOnlyList<ToolboxTab> ToolboxTabs(UnitTypeCatalog catalog) => [
+		new ToolTab("Routes", () => Mission.Placing.DrawToolboxEntry(), () => Mission.Placing.Active),
+		new ToolTab("Trigger Areas", () => Mission.AreaPlacing.DrawToolboxEntry(), () => Mission.AreaPlacing.Active),
+		new Es2UnitTab("Hercs", UnitKind.Herc, catalog, () => Mission, mission => mission.Hercs,
+			"A new HERC starts in its own group with default orders."),
+		new Es2UnitTab("Flyers", UnitKind.Flyer, catalog, () => Mission, mission => mission.Flyers,
+			"A new flyer starts in its own group with default orders.", catalog.FlyersLeftOut),
+		new Es2UnitTab("Ground Vehicles", UnitKind.Vehicle, catalog, () => Mission, mission => mission.Vehicles,
+			"A new ground vehicle starts in its own group with default orders.", catalog.VehiclesLeftOut),
+		new Es2UnitTab("Structures", UnitKind.Structure, catalog, () => Mission, mission => mission.Placer),
+		new BaseTab(catalog, () => Mission),
+		_sculptTab,
+	];
 
-	/// <summary>
-	/// Adds what the Toolbox asked for on the ground under the pointer, or at the middle of the view, else under the
-	/// camera when the middle of the view is sky.
-	/// </summary>
+	/// <summary>Adds what the Toolbox asked for (<see cref="EditorToolbox.RunRequest"/>).</summary>
 	/// <param name="input"><inheritdoc cref="EditorGame.RunRequests" path="/param[@name='input']/node()"/></param>
 	public override void RunRequests(ViewportInput input) {
-		if (_toolbox.TakeRequest() is not { } request || _mission is not { } mission || mission.Dragging) {
-			return;
+		if (_mission is { } mission && _view is { } view) {
+			_toolbox.RunRequest(mission, input, view);
 		}
-
-		var ground = request.AtPointer
-			? mission.GroundAt(input.Camera, input.Mouse, input.Size)
-			: mission.GroundAt(input.Camera, input.Size / 2f, input.Size)
-				?? new Engine.Numerics.Vec3i((int)_view!.WorldPosition.X, (int)_view.WorldPosition.Y, 0);
-		_toolbox.Status = ground is not { } at ? "There is no ground under the pointer."
-			: request.Kind switch {
-				ToolboxKind.Herc => mission.Hercs.Add(request.TypeIndex, request.Side, at.X, at.Y, request.Group),
-				ToolboxKind.Flyer => mission.Flyers.Add(request.TypeIndex, request.Side, at.X, at.Y, request.Group),
-				ToolboxKind.Vehicle => mission.Vehicles.Add(request.TypeIndex, request.Side, at.X, at.Y, request.Group),
-				ToolboxKind.Base => mission.Placer.AddBase(BaseTemplates.All[request.TypeIndex], request.Side, at.X, at.Y),
-				_ => mission.Placer.Add(request.TypeIndex, request.Side, at.X, at.Y, request.Group)
-			};
 	}
 
 	/// <inheritdoc/>

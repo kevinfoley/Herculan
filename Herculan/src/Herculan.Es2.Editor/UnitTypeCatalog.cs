@@ -7,6 +7,14 @@ using Herculan.Es2.World;
 
 namespace Herculan.Es2.Editor;
 
+/// <summary>The kinds of unit a type is one of, each offered in a list of its own.</summary>
+internal enum UnitKind {
+	Herc,
+	Flyer,
+	Vehicle,
+	Structure,
+}
+
 /// <summary>
 /// The herc, flyer, ground vehicle and structure types the editor offers, each under the name the MFD prints, as the Toolbox
 /// lists them and an object's type choice offers them (<see cref="RosterFitView"/>): the mech types of <c>nam\MECHS.NAM</c>;
@@ -24,10 +32,10 @@ internal sealed class UnitTypeCatalog {
 	public const string Invulnerable = ", can't be destroyed";
 
 	public UnitTypeCatalog(GameContent content) {
-		var entries = new List<(ToolboxKind, int, string)>();
+		var entries = new List<(UnitKind, int, string)>();
 		var mechs = UnitTypeNames.LoadMechs(content);
 		for (int i = 0; i < mechs.Count; i++) {
-			entries.Add((ToolboxKind.Herc, i, mechs[i] is { Length: > 0 } name ? $"{name.ToUpperInvariant()} ({i})" : $"Type {i}"));
+			entries.Add((UnitKind.Herc, i, mechs[i] is { Length: > 0 } name ? $"{name.ToUpperInvariant()} ({i})" : $"Type {i}"));
 		}
 
 		var flyers = UnitTypeNames.LoadFlyers(content);
@@ -42,7 +50,7 @@ internal sealed class UnitTypeCatalog {
 				continue;
 			}
 
-			entries.Add((ToolboxKind.Flyer, i, $"{MfdStatusSubject.FlyerTypeName(new FlyerSimDataTransformer().Parse(data), flyer)} ({i})"));
+			entries.Add((UnitKind.Flyer, i, $"{MfdStatusSubject.FlyerTypeName(new FlyerSimDataTransformer().Parse(data), flyer)} ({i})"));
 		}
 
 		FlyersLeftOut = leftOut.Count > 0
@@ -57,7 +65,7 @@ internal sealed class UnitTypeCatalog {
 				string? name = MfdStatusSubject.BaseName(vehicle, strings);
 				string label = string.IsNullOrWhiteSpace(name) ? $"Type {i}" : $"{name} ({i})";
 				if (BaseObject.IsGroundVehicle(i)) {
-					entries.Add((ToolboxKind.Vehicle, i, label));
+					entries.Add((UnitKind.Vehicle, i, label));
 				} else {
 					vehiclesLeftOut.Add(label);
 				}
@@ -72,7 +80,7 @@ internal sealed class UnitTypeCatalog {
 			if (types[i] is { IsVehicle: false } type) {
 				string? name = strings?.Text(MfdLayout.StructureNameGroup, type.SilhouetteIndex);
 				string label = string.IsNullOrWhiteSpace(name) ? $"Type {i}" : $"{name} ({i})";
-				entries.Add((ToolboxKind.Structure, i, type.Invulnerable ? label + Invulnerable : label));
+				entries.Add((UnitKind.Structure, i, type.Invulnerable ? label + Invulnerable : label));
 			}
 		}
 
@@ -81,10 +89,10 @@ internal sealed class UnitTypeCatalog {
 
 	/// <summary>A catalog of some entries alone, with nothing left out.</summary>
 	/// <param name="entries">The entries.</param>
-	internal UnitTypeCatalog(IReadOnlyList<(ToolboxKind Kind, int TypeIndex, string Name)> entries) => Entries = entries;
+	internal UnitTypeCatalog(IReadOnlyList<(UnitKind Kind, int TypeIndex, string Name)> entries) => Entries = entries;
 
 	/// <summary>Every type offered, by kind: the hercs, the flyers, the ground vehicles, then the structures, each in type order.</summary>
-	public IReadOnlyList<(ToolboxKind Kind, int TypeIndex, string Name)> Entries { get; }
+	public IReadOnlyList<(UnitKind Kind, int TypeIndex, string Name)> Entries { get; }
 
 	/// <summary>The flyer types not offered, which the install has no data for; null when it has data for each.</summary>
 	public string? FlyersLeftOut { get; }
@@ -94,28 +102,28 @@ internal sealed class UnitTypeCatalog {
 
 	/// <summary>The types of a kind offered, in type order.</summary>
 	/// <param name="kind">The kind.</param>
-	public IEnumerable<int> Of(ToolboxKind kind) => Entries.Where(entry => entry.Kind == kind).Select(entry => entry.TypeIndex);
+	public IEnumerable<int> Of(UnitKind kind) => Entries.Where(entry => entry.Kind == kind).Select(entry => entry.TypeIndex);
 
-	/// <summary>The types of a kind offered for a side, in type order (<see cref="OffersFor"/>).</summary>
+	/// <summary>The types of a kind offered for a team, in type order (<see cref="OffersFor"/>).</summary>
 	/// <param name="kind">The kind.</param>
-	/// <param name="side">The side.</param>
-	public IEnumerable<int> Of(ToolboxKind kind, MissionSide side) => Of(kind).Where(type => OffersFor(kind, type, side));
+	/// <param name="team">The team.</param>
+	public IEnumerable<int> Of(UnitKind kind, Team team) => Of(kind).Where(type => OffersFor(kind, type, team));
 
 	/// <summary>
-	/// Whether a type of a kind is offered for a side: every type
+	/// Whether a type of a kind is offered for a team: every type
 	/// is, but for the Cybrids the hercs leave out the nine chassis the player pilots (<see cref="HercGroups.FirstCybridType"/>)
 	/// and offer the Cybrids' own (the editor's choice).
 	/// </summary>
 	/// <param name="kind">The kind.</param>
 	/// <param name="typeIndex">The type's index.</param>
-	/// <param name="side">The side.</param>
-	public static bool OffersFor(ToolboxKind kind, int typeIndex, MissionSide side) =>
-		kind != ToolboxKind.Herc || side != MissionSide.Cybrid || HercGroups.IsCybrid(typeIndex);
+	/// <param name="team">The team.</param>
+	public static bool OffersFor(UnitKind kind, int typeIndex, Team team) =>
+		kind != UnitKind.Herc || team != Team.Cybrid || HercGroups.IsCybrid(typeIndex);
 
 	/// <summary>The name a type of a kind is offered under, or <c>Type n</c> for one not offered.</summary>
 	/// <param name="kind">The kind.</param>
 	/// <param name="typeIndex">The type's index.</param>
-	public string NameOf(ToolboxKind kind, int typeIndex) =>
+	public string NameOf(UnitKind kind, int typeIndex) =>
 		Entries.FirstOrDefault(entry => entry.Kind == kind && entry.TypeIndex == typeIndex).Name ?? $"Type {typeIndex}";
 
 	/// <summary>The types an object of a kind is offered as its own: those of its <see cref="KindOf"/>.</summary>
@@ -129,9 +137,9 @@ internal sealed class UnitTypeCatalog {
 	/// offered no vehicle type and a ground vehicle no structure type, so a convoy stays a convoy and a building stays a
 	/// building (the editor's choice).
 	/// </summary>
-	public static ToolboxKind KindOf(MissionUnitKind kind, bool isVehicle) => kind switch {
-		MissionUnitKind.Mech => ToolboxKind.Herc,
-		MissionUnitKind.Flyer => ToolboxKind.Flyer,
-		_ => isVehicle ? ToolboxKind.Vehicle : ToolboxKind.Structure,
+	public static UnitKind KindOf(MissionUnitKind kind, bool isVehicle) => kind switch {
+		MissionUnitKind.Mech => UnitKind.Herc,
+		MissionUnitKind.Flyer => UnitKind.Flyer,
+		_ => isVehicle ? UnitKind.Vehicle : UnitKind.Structure,
 	};
 }

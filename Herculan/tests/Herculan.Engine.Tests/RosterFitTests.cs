@@ -68,8 +68,8 @@ public class RosterFitTests {
 	[Fact]
 	public void AStructureIsOfferedNoVehicleType() {
 		var catalog = new UnitTypeCatalog([
-			(ToolboxKind.Herc, 0, "APOC"), (ToolboxKind.Vehicle, 45, "Truck"), (ToolboxKind.Structure, 1, "Tower"),
-			(ToolboxKind.Structure, 2, "Hangar"), (ToolboxKind.Vehicle, 46, "Tank"),
+			(UnitKind.Herc, 0, "APOC"), (UnitKind.Vehicle, 45, "Truck"), (UnitKind.Structure, 1, "Tower"),
+			(UnitKind.Structure, 2, "Hangar"), (UnitKind.Vehicle, 46, "Tank"),
 		]);
 
 		Assert.Equal([1, 2], catalog.ChoicesFor(MissionUnitKind.Base, isVehicle: false));

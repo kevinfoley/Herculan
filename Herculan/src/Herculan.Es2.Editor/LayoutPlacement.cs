@@ -62,7 +62,7 @@ internal sealed record Es2PlannedObject(ObjectKey Key, MissionUnitKind Kind, int
 internal sealed record Es2PlannedGroup(short Guid, int Position, MissionUnitKind Kind, MissionSide Side, short DeploymentAction,
 		bool Waiting, short ArrivalVerb, MissionGroupSetup Setup, short OwnPoint, IReadOnlyList<short> StartPoints,
 		IReadOnlyList<short> Orders, IReadOnlyList<ObjectKey> Members, MissionBasePad? Pad)
-		: PlannedGroup(Guid, Position, LayoutPlacement.RowOf(Kind) ?? -1, DeploymentAction, Waiting, OwnPoint, StartPoints, Members) {
+		: PlannedGroup(Guid, Position, LayoutPlacement.RowOf(Kind) ?? -1, (Team)Side, DeploymentAction, Waiting, OwnPoint, StartPoints, Members) {
 	/// <summary>Where it stands, after a paints-ground group's snap to its tile.</summary>
 	public override Vec3i Point => Setup.Point;
 

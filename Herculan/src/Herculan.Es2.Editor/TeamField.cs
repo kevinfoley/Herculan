@@ -1,4 +1,3 @@
-using Herculan.Es2.World;
 using ImGuiNET;
 
 namespace Herculan.Es2.Editor;
@@ -10,10 +9,10 @@ namespace Herculan.Es2.Editor;
 /// squad's is shown fixed, with no note.
 /// </summary>
 internal sealed class TeamField {
-	private readonly Es2MissionIndex _index;
+	private readonly MissionIndex _index;
 	private readonly SideChanger _sides;
 
-	public TeamField(Es2MissionIndex index, SideChanger sides) {
+	public TeamField(MissionIndex index, SideChanger sides) {
 		_index = index;
 		_sides = sides;
 	}
@@ -32,9 +31,9 @@ internal sealed class TeamField {
 		ImGui.AlignTextToFramePadding();
 		ImGui.Text("Team:");
 		ImGui.BeginDisabled(ofMember || reason != null);
-		foreach (var option in Enum.GetValues<MissionSide>()) {
+		foreach (var option in Enum.GetValues<Team>()) {
 			ImGui.SameLine();
-			if (ImGui.RadioButton(option + "##team", group.Side == option)) {
+			if (ImGui.RadioButton(option + "##team", group.Team == option)) {
 				_sides.Set(guid, option);
 			}
 		}

@@ -17,7 +17,7 @@ namespace Herculan.Es2.Editor;
 /// formation's every one.
 ///
 /// <para>Each row has the member's link and a choice: a member's type within its kind, those offered for the group's side
-/// (<see cref="UnitTypeCatalog.Of(ToolboxKind, MissionSide)"/>), changed in the member's own record, a herc's chassis with the
+/// (<see cref="UnitTypeCatalog.Of(UnitKind, Team)"/>), changed in the member's own record, a herc's chassis with the
 /// fit a new herc of it gets (<see cref="MachineFitter.RequestChassis"/>) and any other's type through
 /// <see cref="RosterTypeEditor"/>; or "Empty", which deletes it as its own Delete does (<see cref="ObjectDeleter"/>), refused as
 /// that is. An empty slot's choice of the kind's types adds one there: a herc (<see cref="HercPlacer.RequestJoin"/>), a flyer
@@ -165,7 +165,7 @@ internal sealed class GroupSlotsView {
 			}
 
 			ImGui.Separator();
-			foreach (int type in _catalog.Of(kind, group.Side)) {
+			foreach (int type in _catalog.Of(kind, group.Team)) {
 				if (Entry(_catalog.NameOf(kind, type), type == member.TypeIndex, drawn) && type != member.TypeIndex) {
 					if (herc) {
 						_fitter.RequestChassis(key.Guid, type);
@@ -232,16 +232,16 @@ internal sealed class GroupSlotsView {
 		if (EditorText.BeginCombo("##type", "Empty")) {
 			switch (group.Kind) {
 				case MissionUnitKind.Mech:
-					foreach (int type in _catalog.Of(ToolboxKind.Herc, group.Side)) {
-						if (Entry(_catalog.NameOf(ToolboxKind.Herc, type), false, null)) {
+					foreach (int type in _catalog.Of(UnitKind.Herc, group.Team)) {
+						if (Entry(_catalog.NameOf(UnitKind.Herc, type), false, null)) {
 							_hercs.RequestJoin(group.Guid, slot, type);
 						}
 					}
 
 					break;
 				case MissionUnitKind.Flyer:
-					foreach (int type in _catalog.Of(ToolboxKind.Flyer)) {
-						if (Entry(_catalog.NameOf(ToolboxKind.Flyer, type), false, null)) {
+					foreach (int type in _catalog.Of(UnitKind.Flyer)) {
+						if (Entry(_catalog.NameOf(UnitKind.Flyer, type), false, null)) {
 							_flyers.RequestJoin(group.Guid, slot, type);
 						}
 					}
@@ -264,16 +264,16 @@ internal sealed class GroupSlotsView {
 	// An empty structure-group slot's choices: the structure types, then the ground vehicle types.
 	private void DrawStructureChoices(Es2PlannedGroup group, int slot) {
 		ImGui.TextDisabled("Structures");
-		foreach (int type in _catalog.Of(ToolboxKind.Structure)) {
-			if (Entry(_catalog.NameOf(ToolboxKind.Structure, type), false, null)) {
+		foreach (int type in _catalog.Of(UnitKind.Structure)) {
+			if (Entry(_catalog.NameOf(UnitKind.Structure, type), false, null)) {
 				_placer.RequestJoin(group.Guid, slot, type);
 			}
 		}
 
 		ImGui.Separator();
 		ImGui.TextDisabled("Ground vehicles");
-		foreach (int type in _catalog.Of(ToolboxKind.Vehicle)) {
-			if (Entry(_catalog.NameOf(ToolboxKind.Vehicle, type), false, _placer.WhyNotJoinSlot(group.Guid, slot, type))) {
+		foreach (int type in _catalog.Of(UnitKind.Vehicle)) {
+			if (Entry(_catalog.NameOf(UnitKind.Vehicle, type), false, _placer.WhyNotJoinSlot(group.Guid, slot, type))) {
 				_placer.RequestJoin(group.Guid, slot, type);
 			}
 		}

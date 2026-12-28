@@ -10,10 +10,22 @@ namespace Herculan.Engine.Editor;
 /// tested against. Each game's editor derives its own over the object its scene draws. It stands for one record for good, and
 /// is kept while an undo or redo may put it back, so it is compared by reference.
 /// </summary>
-/// <param name="key">The roster record it stands for.</param>
+/// <param name="key">The roster record it stands for, or <see cref="NoRecord"/>.</param>
 public abstract class PlacedObject(ObjectKey key) {
+	/// <summary>The key of an object that stands for no record: the ghost of a drag.</summary>
+	public static readonly ObjectKey NoRecord = new(-1, -1);
+
 	/// <summary>The roster record it stands for.</summary>
 	public ObjectKey Key { get; } = key;
+
+	/// <summary>The team it fights on.</summary>
+	public abstract Team Team { get; }
+
+	/// <summary>
+	/// The radius of the disc painted in its team's colour on the ground under it (<see cref="TeamDiscs"/>), in world units;
+	/// 0 for an object that gets none, such as a structure.
+	/// </summary>
+	public abstract int DiscRadius { get; }
 
 	/// <summary>Where it stands, in world units.</summary>
 	public abstract Vec3i Position { get; }

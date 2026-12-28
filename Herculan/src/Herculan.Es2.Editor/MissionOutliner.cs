@@ -21,9 +21,6 @@ namespace Herculan.Es2.Editor;
 /// whose record is not in every version of the mission is marked <see cref="NotAlways"/>.</para>
 /// </summary>
 internal sealed class MissionOutliner {
-	// In pixels on a 100% display (ScaledImGui.Scaled).
-	public const float PanelWidth = EditorPanels.OutlinerWidth;
-
 	private const int RouteRow = 8;
 	private const int AreaRow = 9;
 	private const int ActionRow = 10;
@@ -87,15 +84,9 @@ internal sealed class MissionOutliner {
 	/// <summary>What the Random tables list reads; set once the mission's tools are built.</summary>
 	public RandomTables? Tables { get; set; }
 
-	/// <summary>
-	/// The panel's height: the top half of the left side below the menu bar, the Toolbox (<see cref="EditorToolbox"/>) docked
-	/// in the bottom half.
-	/// </summary>
-	public static float PanelHeight(Vector2 display, float menuBarHeight) => MathF.Floor((display.Y - menuBarHeight) / 2f);
-
 	public void Draw(Vector2 display, float menuBarHeight) {
 		ImGui.SetNextWindowPos(new Vector2(0f, menuBarHeight));
-		ImGui.SetNextWindowSize(new Vector2(ScaledImGui.Scaled(PanelWidth), PanelHeight(display, menuBarHeight)));
+		ImGui.SetNextWindowSize(new Vector2(ScaledImGui.Scaled(EditorPanels.OutlinerWidth), EditorPanels.OutlinerHeight(display, menuBarHeight)));
 		ImGui.Begin("Mission", ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoCollapse);
 
 		DrawProblems();

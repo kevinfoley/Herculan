@@ -16,25 +16,20 @@ namespace Herculan.Es2.Editor;
 /// is selected. A convoy is a structure
 /// group whose first member is of a type <see cref="BaseObject.IsGroundVehicle"/> answers true for.
 /// </summary>
-internal sealed class VehiclePlacer {
+internal sealed class VehiclePlacer : UnitPlacer {
 	private const int BaseRow = 14;
 
 	private readonly Es2MissionDocument _source;
 	private readonly Es2MissionIndex _index;
-	private readonly EditHistory _history;
-	private readonly SceneSync _sync;
-	private readonly SelectionState _selection;
 	private readonly StructurePlacer _structures;
 
 	/// <param name="source">The mission as its <c>.MSN</c>.</param>
 	/// <param name="structures">Adds a vehicle to a structure group that is not a convoy, and builds its ghost.</param>
 	public VehiclePlacer(Es2MissionDocument source, Es2MissionIndex index, EditHistory history,
-			SceneSync sync, SelectionState selection, StructurePlacer structures) {
+			SceneSync sync, SelectionState selection, StructurePlacer structures)
+			: base(index, history, sync, selection) {
 		_source = source;
 		_index = index;
-		_history = history;
-		_sync = sync;
-		_selection = selection;
 		_structures = structures;
 	}
 
@@ -42,18 +37,18 @@ internal sealed class VehiclePlacer {
 	/// Why no ground vehicle can be added, or null when one can: block 9 is full
 	/// (<see cref="VehicleGroups.WhyNoAdd"/>).
 	/// </summary>
-	public string? WhyNoAdd => VehicleGroups.WhyNoAdd(_source);
+	public override string? WhyNoAdd => VehicleGroups.WhyNoAdd(_source);
 
 	/// <summary>
 	/// Adds a ground vehicle at a point, in a convoy of its own or as a
 	/// member of a structure group; and selects it. Answers why it could not, or null when it did.
 	/// </summary>
 	/// <param name="typeIndex">The <c>BASES.DAT</c> type.</param>
-	/// <param name="side">The side.</param>
+	/// <param name="team">The team.</param>
 	/// <param name="x">The X.</param>
 	/// <param name="y">The Y.</param>
 	/// <param name="joinGroup">The row-16 GUID of the structure group it joins, or null for a convoy of its own.</param>
-	public string? Add(int typeIndex, MissionSide side, int x, int y, short? joinGroup = null) {
+	public override string? Add(int typeIndex, Team team, int x, int y, short? joinGroup = null) {
 		if (WhyNoAdd is { } refused) {
 			return refused;
 		}
@@ -67,7 +62,7 @@ internal sealed class VehiclePlacer {
 		short added = -1;
 		if (joinGroup is { } joined) {
 			if (!IsConvoy(joined)) {
-				return _structures.Add(typeIndex, side, x, y, joined);
+				return _structures.Add(typeIndex, team, x, y, joined);
 			}
 
 			if (WhyNotJoin(joined) is { } reason) {
@@ -75,10 +70,10 @@ internal sealed class VehiclePlacer {
 			}
 
 			return Commit(typeIndex, () => VehicleGroups.Join(source, joined, vehicle, BaseObject.IsGroundVehicle, out added),
-				() => added);
+				() => new ObjectKey(BaseRow, added));
 		}
 
-		return Commit(typeIndex, () => VehicleGroups.Create(source, vehicle, (short)side, x, y, out added, out _), () => added);
+		return Commit(typeIndex, () => VehicleGroups.Create(source, vehicle, (short)team, x, y, out added, out _), () => new ObjectKey(BaseRow, added));
 	}
 
 	/// <summary>
@@ -87,39 +82,21 @@ internal sealed class VehiclePlacer {
 	/// (<see cref="StructurePlacer.WhyNotJoin"/>).
 	/// </summary>
 	/// <param name="group">The group's row-16 GUID.</param>
-	public string? WhyNotJoin(short group) =>
+	public override string? WhyNotJoin(short group) =>
 		IsConvoy(group) ? VehicleGroups.WhyNoJoin(_source, group, BaseObject.IsGroundVehicle) : _structures.WhyNotJoin(group);
 
 	/// <summary>
 	/// The vehicle <see cref="Add"/> would add, built as a
-	/// structure's ghost is (<see cref="StructurePlacer.Ghost"/>), for <see cref="Es2DropPreview"/> to draw.
+	/// structure's ghost is (<see cref="StructurePlacer.Ghost"/>), for a drag to draw.
 	/// </summary>
 	/// <param name="typeIndex">The <c>BASES.DAT</c> type.</param>
-	/// <param name="side">The side.</param>
-	public SceneObject? Ghost(int typeIndex, MissionSide side) => _structures.Ghost(typeIndex, side);
+	/// <param name="team">The team.</param>
+	public override PlacedObject? Ghost(int typeIndex, Team team) => _structures.Ghost(typeIndex, team);
 
 	// Whether row-16 group <group> is a convoy.
 	private bool IsConvoy(short group) =>
 		_index.Group(group) != null && VehicleGroups.IsConvoy(_source, group, BaseObject.IsGroundVehicle);
 
-	// Makes an add's change and syncs the scene with it, then records it as one step and selects the object built for
-	// the vehicle's row-14 GUID; or, when none was built, puts the records back and says why.
-	private string? Commit(int typeIndex, Func<MsnEdit> add, Func<short> vehicle) {
-		MsnEdit change;
-		try {
-			change = _sync.Run(add);
-		} catch (InvalidOperationException ex) {
-			return ex.Message;
-		}
-
-		short added = vehicle();
-		if (_index.ObjectOf(new ObjectKey(BaseRow, added)) == null) {
-			_sync.Undo(change);
-			return $"The install has no structure type {typeIndex}.";
-		}
-
-		_history.Record(new RecordsEdit(_sync, change));
-		_selection.Current = new ObjectSelection(BaseRow, added);
-		return null;
-	}
+	/// <inheritdoc/>
+	protected override string NoType(int typeIndex) => $"The install has no structure type {typeIndex}.";
 }

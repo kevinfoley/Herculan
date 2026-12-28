@@ -22,6 +22,7 @@ public abstract record PlannedObject(ObjectKey Key, string? TypeName, short Grou
 /// <param name="Guid">The group's row-16 GUID.</param>
 /// <param name="Position">Its place in the layout's row 16, from 0, the squad's 0.</param>
 /// <param name="MemberRow">The roster row its members are records of (12, 13 or 14), or <c>-1</c> for a kind that is none.</param>
+/// <param name="Team">The team it fights on.</param>
 /// <param name="DeploymentAction">The row-10 GUID it waits on, or <c>-1</c>.</param>
 /// <param name="Waiting">Whether that action is in the layout, so the group is not in the mission until it fires.</param>
 /// <param name="OwnPoint">The row-6 GUID of its own point when the layout has it, else <c>-1</c>.</param>
@@ -30,7 +31,7 @@ public abstract record PlannedObject(ObjectKey Key, string? TypeName, short Grou
 /// point it stands on when it has none of its own; empty for none.
 /// </param>
 /// <param name="Members">The records it places, in roster order, the squad's in slot order.</param>
-public abstract record PlannedGroup(short Guid, int Position, int MemberRow, short DeploymentAction, bool Waiting,
+public abstract record PlannedGroup(short Guid, int Position, int MemberRow, Team Team, short DeploymentAction, bool Waiting,
 		short OwnPoint, IReadOnlyList<short> StartPoints, IReadOnlyList<ObjectKey> Members) {
 	/// <summary>Its number as the editor shows it (<see cref="RecordName.NumberAt"/>).</summary>
 	public int Number => RecordName.NumberAt(Position);

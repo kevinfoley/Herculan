@@ -44,7 +44,7 @@ namespace Herculan.Es2.Editor;
 /// writes over the globals that follow (docs/retail/formats/script-dat.md#the-two-pass-read--and-what-it-means-for-dbsim-keeps):
 /// an add that would pass it in any version of the mission is refused, counted as <see cref="RosterLimits"/> counts it.</para>
 /// </summary>
-internal sealed class StructurePlacer : IEditorTool {
+internal sealed class StructurePlacer : MemberPlacer {
 	// A structure group's roster and formation, as row 16 numbers them.
 	private const short BaseRoster = 2;
 	private const short Formation = 0;
@@ -58,11 +58,7 @@ internal sealed class StructurePlacer : IEditorTool {
 	private readonly MissionScene _scene;
 	private readonly SimWorld _world;
 	private readonly Es2MissionIndex _index;
-	private readonly EditHistory _history;
-	private readonly SceneSync _sync;
-	private readonly SelectionState _selection;
 	private readonly BaseFormationTable _formations;
-	private Func<string?>? _requested;
 
 	// The terrain as it now stands, which replacing the mission's terrain swaps (TerrainChanger).
 	private HeightGrid _terrain => _world.Terrain;
@@ -70,19 +66,17 @@ internal sealed class StructurePlacer : IEditorTool {
 	/// <param name="source">The mission as its <c>.MSN</c>.</param>
 	/// <param name="formations">The structure formations, which place a base's members (<see cref="BasePlaces"/>).</param>
 	public StructurePlacer(Es2MissionDocument source, MissionScene scene, Es2MissionIndex index,
-			EditHistory history, SceneSync sync, SelectionState selection, BaseFormationTable formations) {
+			EditHistory history, SceneSync sync, SelectionState selection, BaseFormationTable formations)
+			: base(index, history, sync, selection) {
 		_source = source;
 		_scene = scene;
 		_world = scene.World;
 		_index = index;
-		_history = history;
-		_sync = sync;
-		_selection = selection;
 		_formations = formations;
 	}
 
 	/// <summary>Why no structure can be added, or null when one can: block 9 is full in some version of the mission.</summary>
-	public string? WhyNoAdd => RosterLimits.WhyNoRoom(_source.Layout, BaseRow, 1);
+	public override string? WhyNoAdd => RosterLimits.WhyNoRoom(_source.Layout, BaseRow, 1);
 
 	/// <summary>
 	/// Adds a structure standing on
@@ -90,11 +84,11 @@ internal sealed class StructurePlacer : IEditorTool {
 	/// null when it did.
 	/// </summary>
 	/// <param name="typeIndex">The <c>BASES.DAT</c> type.</param>
-	/// <param name="side">The side.</param>
+	/// <param name="team">The team.</param>
 	/// <param name="x">The X.</param>
 	/// <param name="y">The Y.</param>
 	/// <param name="joinGroup">The row-16 GUID of the structure group it joins, or null for a group of its own.</param>
-	public string? Add(int typeIndex, MissionSide side, int x, int y, short? joinGroup = null) {
+	public override string? Add(int typeIndex, Team team, int x, int y, short? joinGroup = null) {
 		if (WhyNoAdd is { } refused) {
 			return refused;
 		}
@@ -110,8 +104,8 @@ internal sealed class StructurePlacer : IEditorTool {
 			source.Append(PointRow, Point(position), out short point);
 			short heading = ZeroHeading(source);
 			source.Append(BaseRow, Structure(typeIndex), out structure);
-			source.Append(GroupRow, Group([structure], point, heading, side, Formation, paintsGround: false), out _);
-		}), () => structure);
+			source.Append(GroupRow, Group([structure], point, heading, (MissionSide)team, Formation, paintsGround: false), out _);
+		}), () => new ObjectKey(BaseRow, structure));
 	}
 
 	/// <summary>
@@ -133,10 +127,10 @@ internal sealed class StructurePlacer : IEditorTool {
 	/// <see cref="Add"/> writes it for a lone structure.</para>
 	/// </summary>
 	/// <param name="template">The template.</param>
-	/// <param name="side">The side.</param>
+	/// <param name="team">The team.</param>
 	/// <param name="x">The X.</param>
 	/// <param name="y">The Y.</param>
-	public string? AddBase(BaseTemplate template, MissionSide side, int x, int y) {
+	public string? AddBase(BaseTemplate template, Team team, int x, int y) {
 		if (WhyNoBase(template) is { } refused) {
 			return refused;
 		}
@@ -152,8 +146,8 @@ internal sealed class StructurePlacer : IEditorTool {
 				source.Append(BaseRow, Structure(template.Types[slot]), out structures[slot]);
 			}
 
-			source.Append(GroupRow, Group(structures, point, heading, side, (short)template.FormationId, paintsGround: true), out group);
-		}), () => structures.Select((guid, slot) => (guid, template.Types[slot])).ToArray(), () => new GroupSelection(group));
+			source.Append(GroupRow, Group(structures, point, heading, (MissionSide)team, (short)template.FormationId, paintsGround: true), out group);
+		}), () => structures.Select((guid, slot) => (new ObjectKey(BaseRow, guid), template.Types[slot])).ToArray(), () => new GroupSelection(group));
 	}
 
 	/// <summary>
@@ -178,7 +172,7 @@ internal sealed class StructurePlacer : IEditorTool {
 	/// a structure group of the mission, other than the player's squad, with a member slot no record of it fills in any state.
 	/// </summary>
 	/// <param name="group">The group's row-16 GUID.</param>
-	public string? WhyNotJoin(short group) =>
+	public override string? WhyNotJoin(short group) =>
 		WhyNoAdd is { } full ? full
 			: _index.Group(group) is not { } planned ? PointMover.GroupGone
 			: planned.IsSquad || planned.Kind != MissionUnitKind.Base ? "It is not a group of structures."
@@ -205,11 +199,8 @@ internal sealed class StructurePlacer : IEditorTool {
 			record.PositionRef = point;
 			source.Append(BaseRow, record, out structure);
 			source.SetField(Es2Field.GroupMember(memberSlot), groupGuid, structure);
-		}), () => structure);
+		}), () => new ObjectKey(BaseRow, structure));
 	}
-
-	/// <summary>Why the last slot join run could not be made, or null.</summary>
-	public string? Failure { get; private set; }
 
 	/// <summary>
 	/// Why nothing can be put in a member slot of a group, or null
@@ -218,7 +209,7 @@ internal sealed class StructurePlacer : IEditorTool {
 	/// </summary>
 	/// <param name="group">The group's row-16 GUID.</param>
 	/// <param name="slot">The member slot.</param>
-	public string? WhyNotFillSlot(short group, int slot) =>
+	public override string? WhyNotFillSlot(short group, int slot) =>
 		WhyNoAdd is { } full ? full
 			: _index.Group(group) is not { } planned ? PointMover.GroupGone
 			: planned.IsSquad || planned.Kind != MissionUnitKind.Base ? "It is not a group of structures."
@@ -240,27 +231,10 @@ internal sealed class StructurePlacer : IEditorTool {
 				? $"A convoy takes ground vehicles in its first {VehicleGroups.LastJoinSlot + 1} places, the ones that can lead it."
 			: null;
 
-	/// <summary>
-	/// Asks for a structure or ground vehicle to be added in a member slot
-	/// of a structure group, with no point of its own.
-	/// </summary>
-	/// <param name="group">The group's row-16 GUID.</param>
-	/// <param name="slot">The member slot.</param>
-	/// <param name="typeIndex">The <c>BASES.DAT</c> type.</param>
-	public void RequestJoin(short group, int slot, int typeIndex) => _requested = () => JoinSlot(typeIndex, group, slot);
-
-	/// <summary>Makes the slot join asked for since the last call, if any; <see cref="Failure"/> says why one could not be made.</summary>
-	public void RunRequest() {
-		if (_requested is { } edit) {
-			_requested = null;
-			Failure = edit();
-		}
-	}
-
 	// Adds a record in member slot <slot> of an existing structure group, naming no point or heading of its own, so it stands
 	// on the slot's formation spot and faces the group's heading turned by the slot
 	// (docs/retail/formats/script-dat.md#placement--the-actual-rule, rules 2 and 7).
-	private string? JoinSlot(int typeIndex, short groupGuid, int slot) {
+	protected override string? JoinSlot(int typeIndex, short groupGuid, int slot) {
 		if (WhyNotJoinSlot(groupGuid, slot, typeIndex) is { } reason) {
 			return reason;
 		}
@@ -270,50 +244,22 @@ internal sealed class StructurePlacer : IEditorTool {
 		return Commit(typeIndex, () => source.Change(() => {
 			source.Append(BaseRow, Structure(typeIndex), out structure);
 			source.SetField(Es2Field.GroupMember(slot), groupGuid, structure);
-		}), () => structure, select: false);
+		}), () => new ObjectKey(BaseRow, structure), select: false);
 	}
 
-	// Makes an add of one structure of <typeIndex>, its row-14 GUID <structure>, selecting it when <select>.
-	private string? Commit(int typeIndex, Func<MsnEdit> add, Func<short> structure, bool select = true) =>
-		Commit(add, () => [(structure(), typeIndex)], select ? () => new ObjectSelection(BaseRow, structure()) : null);
-
-	// Makes an add's change and syncs the scene with it, then records it as one step and selects what <selected> answers,
-	// when given; or, when no object was built for one of the <structures> it wrote (row-14 GUID and type), puts the
-	// records back and says which type.
-	private string? Commit(Func<MsnEdit> add, Func<IReadOnlyList<(short Guid, int TypeIndex)>> structures,
-			Func<EditorSelection>? selected) {
-		MsnEdit change;
-		try {
-			change = _sync.Run(add);
-		} catch (InvalidOperationException ex) {
-			return ex.Message;
-		}
-
-		foreach (var (added, typeIndex) in structures()) {
-			if (_index.ObjectOf(new ObjectKey(BaseRow, added)) == null) {
-				_sync.Undo(change);
-				return $"The install has no structure type {typeIndex}.";
-			}
-		}
-
-		_history.Record(new RecordsEdit(_sync, change));
-		if (selected != null) {
-			_selection.Current = selected();
-		}
-
-		return null;
-	}
+	/// <inheritdoc/>
+	protected override string NoType(int typeIndex) => $"The install has no structure type {typeIndex}.";
 
 	/// <summary>
 	/// The structure <see cref="Add"/> would add, built the
-	/// same way but in no roster slot or group and recorded nowhere, for <see cref="Es2DropPreview"/> to draw; null for a
+	/// same way but in no roster slot or group and recorded nowhere, for a drag to draw; null for a
 	/// type the install has nothing for.
 	/// </summary>
 	/// <param name="typeIndex">The <c>BASES.DAT</c> type.</param>
-	/// <param name="side">The side.</param>
-	public SceneObject? Ghost(int typeIndex, MissionSide side) =>
-		_scene.CreateObject(new MissionPlacement(MissionUnitKind.Base, typeIndex, null, -1, -1, Vec3i.Zero, 0,
-			Array.Empty<short>(), Array.Empty<short>(), Side: side, OutOfActionReport: new OutOfActionReport(Unset(10), Unset(10))));
+	/// <param name="team">The team.</param>
+	public override PlacedObject? Ghost(int typeIndex, Team team) =>
+		Es2PlacedObject.Ghost(_scene.CreateObject(new MissionPlacement(MissionUnitKind.Base, typeIndex, null, -1, -1, Vec3i.Zero, 0,
+			Array.Empty<short>(), Array.Empty<short>(), Side: (MissionSide)team, OutOfActionReport: new OutOfActionReport(Unset(10), Unset(10)))));
 
 	// The point a new structure stands on, at the ground's height.
 	private static MapPoint22 Point(Vec3i position) =>
