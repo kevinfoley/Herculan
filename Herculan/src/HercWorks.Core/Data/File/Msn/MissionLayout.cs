@@ -8,7 +8,7 @@ namespace HercWorks.Core.Data.File.Msn;
 /// <see cref="LayoutEntry"/>s by row and GUID; row 2's header patches are one <see cref="LayoutHeader"/>; conditions are by
 /// row-1 GUID. Each field's supplier is the record an edit of it writes. Refs stay GUIDs, for a reader
 /// to resolve through <see cref="Entry(int, short)"/>. Each game's layout adds what only its files hold
-/// (<see cref="Es2MissionLayout"/>).
+/// (<see cref="Es2MissionLayout"/>, <see cref="Es1.Es1MissionLayout"/>).
 ///
 /// <para>It is built in one pass and holds copies, never the file's records. Unlike the game's load, it tests no condition,
 /// picks nothing and renumbers nothing: a GUID's

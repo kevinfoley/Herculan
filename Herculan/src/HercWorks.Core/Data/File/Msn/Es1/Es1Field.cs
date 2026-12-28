@@ -1,0 +1,119 @@
+namespace HercWorks.Core.Data.File.Msn.Es1;
+
+/// <summary>ES1's fields: each GUID-keyed record's words that an edit writes, by what they are. Rows are <see cref="MissionSchema"/>'s.</summary>
+public static class Es1Field {
+	/// <summary>The type of a HERC, flyer or structure.</summary>
+	/// <param name="row">The roster row, 12 to 14.</param>
+	public static MsnField RosterType(int row) => row switch {
+		MissionSchema.MechRow => Mech(Es1Mech.TypeWord, mech => mech.Type, (mech, value) => mech.Type = value),
+		MissionSchema.FlyerRow => Flyer(Es1Flyer.TypeWord, flyer => flyer.Type, (flyer, value) => flyer.Type = value),
+		MissionSchema.StructureRow => Base(Es1Base.TypeWord, structure => structure.Type, (structure, value) => structure.Type = value),
+		_ => throw NotARoster(row),
+	};
+
+	/// <summary>The point a HERC, flyer or structure names.</summary>
+	/// <param name="row">The roster row, 12 to 14.</param>
+	public static MsnField RosterPosition(int row) => row switch {
+		MissionSchema.MechRow => Mech(Es1Mech.PointRefWord, mech => mech.PointRef, (mech, value) => mech.PointRef = value),
+		MissionSchema.FlyerRow => Flyer(Es1Flyer.PointRefWord, flyer => flyer.PointRef, (flyer, value) => flyer.PointRef = value),
+		MissionSchema.StructureRow => Base(Es1Base.PointRefWord, structure => structure.PointRef,
+			(structure, value) => structure.PointRef = value),
+		_ => throw NotARoster(row),
+	};
+
+	/// <summary>The heading a HERC, flyer or structure names.</summary>
+	/// <param name="row">The roster row, 12 to 14.</param>
+	public static MsnField RosterHeading(int row) => row switch {
+		MissionSchema.MechRow => Mech(Es1Mech.HeadingRefWord, mech => mech.HeadingRef, (mech, value) => mech.HeadingRef = value),
+		MissionSchema.FlyerRow => Flyer(Es1Flyer.HeadingRefWord, flyer => flyer.HeadingRef, (flyer, value) => flyer.HeadingRef = value),
+		MissionSchema.StructureRow => Base(Es1Base.HeadingRefWord, structure => structure.HeadingRef,
+			(structure, value) => structure.HeadingRef = value),
+		_ => throw NotARoster(row),
+	};
+
+	/// <summary>
+	/// The action a HERC, flyer or structure fires when engaged, or when defeated
+	/// (docs/es1/formats/msn-mission-file.md#flyers).
+	/// </summary>
+	/// <param name="row">The roster row, 12 to 14.</param>
+	/// <param name="defeated">True for the action fired when defeated, false for when engaged.</param>
+	public static MsnField RosterAction(int row, bool defeated) => (row, defeated) switch {
+		(MissionSchema.MechRow, false) => Mech(Es1Mech.EngagedActionRefWord, mech => mech.ActionRef64, (mech, value) => mech.ActionRef64 = value),
+		(MissionSchema.MechRow, true) => Mech(Es1Mech.DefeatedActionRefWord, mech => mech.ActionRef66, (mech, value) => mech.ActionRef66 = value),
+		(MissionSchema.FlyerRow, false) => Flyer(Es1Flyer.EngagedActionRefWord, flyer => flyer.ActionRef3A,
+			(flyer, value) => flyer.ActionRef3A = value),
+		(MissionSchema.FlyerRow, true) => Flyer(Es1Flyer.DefeatedActionRefWord, flyer => flyer.ActionRef3C,
+			(flyer, value) => flyer.ActionRef3C = value),
+		(MissionSchema.StructureRow, false) => Base(Es1Base.EngagedActionRefWord, structure => structure.ActionRef12,
+			(structure, value) => structure.ActionRef12 = value),
+		(MissionSchema.StructureRow, true) => Base(Es1Base.DefeatedActionRefWord, structure => structure.ActionRef14,
+			(structure, value) => structure.ActionRef14 = value),
+		_ => throw NotARoster(row),
+	};
+
+	/// <summary>The starting condition of a HERC.</summary>
+	public static MsnField MechStartingCondition { get; } = Mech(Es1Mech.StartingConditionWord, mech => mech.Word68,
+		(mech, value) => mech.Word68 = value);
+
+	/// <summary>The starting condition of a structure.</summary>
+	public static MsnField StructureStartingCondition { get; } = Base(Es1Base.StartingConditionWord, structure => structure.Word16,
+		(structure, value) => structure.Word16 = value);
+
+	/// <summary>A group's point.</summary>
+	public static MsnField GroupPosition { get; } = Group(Es1Group.PointRefWord, group => group.PointRef,
+		(group, value) => group.PointRef = value);
+
+	/// <summary>A group's heading.</summary>
+	public static MsnField GroupHeading { get; } = Group(Es1Group.HeadingRefWord, group => group.HeadingRef,
+		(group, value) => group.HeadingRef = value);
+
+	/// <summary>A group's route.</summary>
+	public static MsnField GroupRoute { get; } = Group(Es1Group.RouteRefWord, group => group.WaypointGroupRef,
+		(group, value) => group.WaypointGroupRef = value);
+
+	/// <summary>A group's side.</summary>
+	public static MsnField GroupSide { get; } = Group(Es1Group.SideWord, group => group.Word4A, (group, value) => group.Word4A = value);
+
+	/// <summary>A group's formation.</summary>
+	public static MsnField GroupFormation { get; } = Group(Es1Group.FormationWord, group => group.Word30,
+		(group, value) => group.Word30 = value);
+
+	/// <summary>The action a group waits on (docs/es1/simulation/mission-groups.md#the-group-record).</summary>
+	public static MsnField GroupWaitsOn { get; } = Group(Es1Group.ActionRefWord, group => group.ActionRef,
+		(group, value) => group.ActionRef = value);
+
+	/// <summary>A member slot of a group.</summary>
+	/// <param name="slot">The member slot, below 8.</param>
+	public static MsnField GroupMember(int slot) => Group(Es1Group.MemberRefsWord + slot, group => group.MemberRefs[slot],
+		(group, value) => group.MemberRefs[slot] = value);
+
+	/// <summary>An action's type.</summary>
+	public static MsnField ActionType { get; } = Action(Es1Action.TypeWord, action => action.Type, (action, value) => action.Type = value);
+
+	/// <summary>An action's verb.</summary>
+	public static MsnField ActionVerb { get; } = Action(Es1Action.VerbWord, action => action.Verb, (action, value) => action.Verb = value);
+
+	/// <summary>A trigger area slot of an action.</summary>
+	/// <param name="slot">The area slot, below 8.</param>
+	public static MsnField ActionArea(int slot) => Action(Es1Action.AreaRefsWord + slot, action => action.AreaRefs[slot],
+		(action, value) => action.AreaRefs[slot] = value);
+
+	private static ArgumentOutOfRangeException NotARoster(int row) => new(nameof(row), row, "Rows 12 to 14 are the rosters.");
+
+	private static MsnField Mech(int word, Func<Es1Mech, short> get, Action<Es1Mech, short> set) => Field(MissionSchema.MechRow, word, get, set);
+
+	private static MsnField Flyer(int word, Func<Es1Flyer, short> get, Action<Es1Flyer, short> set) =>
+		Field(MissionSchema.FlyerRow, word, get, set);
+
+	private static MsnField Base(int word, Func<Es1Base, short> get, Action<Es1Base, short> set) =>
+		Field(MissionSchema.StructureRow, word, get, set);
+
+	private static MsnField Group(int word, Func<Es1Group, short> get, Action<Es1Group, short> set) =>
+		Field(MissionSchema.GroupRow, word, get, set);
+
+	private static MsnField Action(int word, Func<Es1Action, short> get, Action<Es1Action, short> set) =>
+		Field(MissionSchema.ActionRow, word, get, set);
+
+	private static MsnField Field<T>(int row, int word, Func<T, short> get, Action<T, short> set) where T : MapObject =>
+		new(Es1MissionSchema.Instance, row, word, record => get((T)record), (record, value) => set((T)record, value));
+}

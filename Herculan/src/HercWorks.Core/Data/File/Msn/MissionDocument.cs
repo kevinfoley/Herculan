@@ -7,7 +7,7 @@ namespace HercWorks.Core.Data.File.Msn;
 /// record the layout names as the field's supplier and builds the layout again; the design is
 /// docs/herculan/editor-design.md#the-msn-is-the-document. This is what both games' missions share: the records, and the edits
 /// that need no more than the game's <see cref="Schema"/>. Each game's document adds the rest of what its mission is
-/// (<see cref="Es2MissionDocument"/>).
+/// (<see cref="Es2MissionDocument"/>, <see cref="Es1.Es1MissionDocument"/>).
 ///
 /// <para>Every edit returns an <see cref="MsnEdit"/> holding the parts it changed, which <see cref="Undo"/> and
 /// <see cref="Redo"/> put back. Several edits made inside one <see cref="Change"/> come back as one, and are all put back

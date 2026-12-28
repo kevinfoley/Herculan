@@ -280,49 +280,109 @@ public class Es1MissionFileTransformer : ByteTransformer<Es1MissionFile> {
 				Words(w, e.HeaderWords);
 			});
 		}
-		WriteRow(w, data.Points, (w, e) => {
-			Words(w, e.GUID, e.ConditionRef, e.RandomTableKey, e.Unk06, e.SumFlag);
-			w.Write(e.X);
-			w.Write(e.Y);
-			w.Write(e.Z);
-		});
-		WriteRow(w, data.Headings, (w, e) => Words(w, e.GUID, e.ConditionRef, e.RandomTableKey, e.Unk06, e.Degrees));
-		WriteRow(w, data.WaypointGroups, (w, e) => {
-			Words(w, e.GUID, e.ConditionRef, e.RandomTableKey, e.Unk06, (short)e.Waypoints.Length);
-			Words(w, e.Waypoints);
-		});
-		WriteRow(w, data.TriggerAreas, (w, e) => Words(w, e.GUID, e.ConditionRef, e.Unk04, e.Shape, e.PointRef, e.SecondPointOrRadius));
-		WriteRow(w, data.Actions, (w, e) => {
-			Words(w, e.GUID, e.ConditionRef, e.Word04, e.Type, e.Verb);
-			Words(w, e.AreaRefs);
-			Words(w, e.Word1A, e.Word1C);
-		});
-		WriteRow(w, data.Mechs, (w, e) => {
-			Words(w, e.GUID, e.ConditionRef, e.RandomTableKey, e.Word06);
-			Words(w, e.Words08);
-			w.Write(e.Type);
-			Words(w, e.Words32);
-			Words(w, e.PointRef, e.HeadingRef, e.Word4A, e.Word4C);
-			Words(w, e.Words4E);
-			Words(w, e.Word62, e.ActionRef64, e.ActionRef66, e.Word68);
-		});
-		WriteRow(w, data.Flyers, (w, e) => {
-			Words(w, e.GUID, e.ConditionRef, e.RandomTableKey, e.Word06);
-			Words(w, e.Words08);
-			Words(w, e.PointRef, e.HeadingRef, e.Type, e.Word36, e.Word38, e.ActionRef3A, e.ActionRef3C, e.Word3E);
-		});
-		WriteRow(w, data.Bases, (w, e) => Words(w, e.GUID, e.ConditionRef, e.RandomTableKey, e.Word06, e.Type, e.PointRef,
-			e.HeadingRef, e.Word0E, e.Word10, e.ActionRef12, e.ActionRef14, e.Word16));
-		WriteRow(w, data.Groups, (w, e) => {
-			Words(w, e.GUID, e.ConditionRef, e.Word04);
-			Words(w, e.Words06);
-			Words(w, e.MemberKind, e.Word30, e.Word32, e.PointRef, e.HeadingRef, e.WaypointGroupRef);
-			Words(w, e.MemberRefs);
-			Words(w, e.Word4A, e.Ref4ERow, e.Ref4E, e.ActionRef, e.Word52, e.Word54, e.Word56);
-		});
+
+		WriteRow(w, data.Points, WriteRecord);
+		WriteRow(w, data.Headings, WriteRecord);
+		WriteRow(w, data.WaypointGroups, WriteRecord);
+		WriteRow(w, data.TriggerAreas, WriteRecord);
+		WriteRow(w, data.Actions, WriteRecord);
+		WriteRow(w, data.Mechs, WriteRecord);
+		WriteRow(w, data.Flyers, WriteRecord);
+		WriteRow(w, data.Bases, WriteRecord);
+		WriteRow(w, data.Groups, WriteRecord);
 
 		w.Flush();
 		return o.ToArray();
+	}
+
+	/// <summary>Writes a record of one of the rows whose records have a GUID.</summary>
+	/// <param name="w">The writer.</param>
+	/// <param name="record">The record.</param>
+	private static void WriteRecord(BinaryWriter w, MapObject record) {
+		switch (record) {
+			case MapPoint22 e:
+				Words(w, e.GUID, e.ConditionRef, e.RandomTableKey, e.Unk06, e.SumFlag);
+				w.Write(e.X);
+				w.Write(e.Y);
+				w.Write(e.Z);
+				break;
+			case Heading10 e:
+				Words(w, e.GUID, e.ConditionRef, e.RandomTableKey, e.Unk06, e.Degrees);
+				break;
+			case WaypointGroup e:
+				Words(w, e.GUID, e.ConditionRef, e.RandomTableKey, e.Unk06, (short)e.Waypoints.Length);
+				Words(w, e.Waypoints);
+				break;
+			case TriggerArea12 e:
+				Words(w, e.GUID, e.ConditionRef, e.Unk04, e.Shape, e.PointRef, e.SecondPointOrRadius);
+				break;
+			case Es1Action e:
+				Words(w, e.GUID, e.ConditionRef, e.Word04, e.Type, e.Verb);
+				Words(w, e.AreaRefs);
+				Words(w, e.Word1A, e.Word1C);
+				break;
+			case Es1Mech e:
+				Words(w, e.GUID, e.ConditionRef, e.RandomTableKey, e.Word06);
+				Words(w, e.Words08);
+				w.Write(e.Type);
+				Words(w, e.Words32);
+				Words(w, e.PointRef, e.HeadingRef, e.Word4A, e.Word4C);
+				Words(w, e.Words4E);
+				Words(w, e.Word62, e.ActionRef64, e.ActionRef66, e.Word68);
+				break;
+			case Es1Flyer e:
+				Words(w, e.GUID, e.ConditionRef, e.RandomTableKey, e.Word06);
+				Words(w, e.Words08);
+				Words(w, e.PointRef, e.HeadingRef, e.Type, e.Word36, e.Word38, e.ActionRef3A, e.ActionRef3C, e.Word3E);
+				break;
+			case Es1Base e:
+				Words(w, e.GUID, e.ConditionRef, e.RandomTableKey, e.Word06, e.Type, e.PointRef, e.HeadingRef, e.Word0E, e.Word10,
+					e.ActionRef12, e.ActionRef14, e.Word16);
+				break;
+			case Es1Group e:
+				Words(w, e.GUID, e.ConditionRef, e.Word04);
+				Words(w, e.Words06);
+				Words(w, e.MemberKind, e.Word30, e.Word32, e.PointRef, e.HeadingRef, e.WaypointGroupRef);
+				Words(w, e.MemberRefs);
+				Words(w, e.Word4A, e.Ref4ERow, e.Ref4E, e.ActionRef, e.Word52, e.Word54, e.Word56);
+				break;
+			default:
+				throw new ArgumentException($"A {record.GetType().Name} is not a record of ES1's rows with a GUID.", nameof(record));
+		}
+	}
+
+	/// <summary>A record of a row with a GUID as the words the file holds.</summary>
+	/// <param name="record">The record.</param>
+	internal static short[] Words(MapObject record) {
+		using var o = new MemoryStream();
+		var w = new BinaryWriter(o);
+		WriteRecord(w, record);
+		w.Flush();
+		byte[] bytes = o.ToArray();
+		var words = new short[bytes.Length / 2];
+		Buffer.BlockCopy(bytes, 0, words, 0, bytes.Length);
+		return words;
+	}
+
+	/// <summary>A record of a row read from words, as <see cref="Words(MapObject)"/> gives them; a mech in the loader's layout.</summary>
+	/// <param name="row">The row, by <see cref="MissionSchema"/>'s number.</param>
+	/// <param name="words">The record's words.</param>
+	internal MapObject Record(int row, short[] words) {
+		var bytes = new byte[words.Length * 2];
+		Buffer.BlockCopy(words, 0, bytes, 0, bytes.Length);
+		SetBytes(bytes);
+		return row switch {
+			MissionSchema.PointRow => ParsePoint(),
+			MissionSchema.HeadingRow => ParseHeading(),
+			MissionSchema.RouteRow => ParseWaypointGroup(),
+			MissionSchema.AreaRow => ParseTriggerArea(),
+			MissionSchema.ActionRow => ParseAction(),
+			MissionSchema.MechRow => ParseMech(10),
+			MissionSchema.FlyerRow => ParseFlyer(),
+			MissionSchema.StructureRow => ParseBase(),
+			MissionSchema.GroupRow => ParseGroup(),
+			_ => throw new ArgumentOutOfRangeException(nameof(row), row, "Not a row of ES1's file whose records have a GUID."),
+		};
 	}
 
 	private static void WriteRow<T>(BinaryWriter w, T[] records, Action<BinaryWriter, T> writeOne) {

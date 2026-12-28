@@ -28,7 +28,7 @@ public readonly record struct ConditionOperator(short Code, string Text);
 /// <summary>
 /// One game's <c>.MSN</c>, as the document code both games share needs it: its rows and their merge rules
 /// (<see cref="MissionRow"/>), which field of which record names which row (<see cref="References"/>), its fields by
-/// meaning, and its limits. <see cref="Es2MissionSchema"/> is ES2's. Rows are numbered as ES2's file numbers them in both
+/// meaning, and its limits. <see cref="Es2MissionSchema"/> is ES2's and <see cref="Es1.Es1MissionSchema"/> ES1's. Rows are numbered as ES2's file numbers them in both
 /// games, so a row that only one game has leaves a gap in the other's list.
 ///
 /// <para>The constants are what the two games' records have in common.</para>
@@ -305,6 +305,19 @@ public abstract class MissionSchema {
 		0 => MechRow,
 		1 => FlyerRow,
 		2 => StructureRow,
+		_ => null,
+	};
+
+	/// <summary>
+	/// The row a subject kind names, or null for a kind that names none: 0 groups, 1 HERCs, 2 flyers, 3 structures, for an ES2
+	/// order's or objective's subject and an ES1 group's target (docs/es1/formats/msn-mission-file.md#groups).
+	/// </summary>
+	/// <param name="kind">The subject kind.</param>
+	internal static int? SubjectRow(short kind) => kind switch {
+		0 => GroupRow,
+		1 => MechRow,
+		2 => FlyerRow,
+		3 => StructureRow,
 		_ => null,
 	};
 }

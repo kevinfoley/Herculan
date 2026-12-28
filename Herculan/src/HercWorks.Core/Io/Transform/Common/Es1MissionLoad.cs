@@ -114,10 +114,10 @@ public sealed class Es1MissionLoad {
 	private const short TheaterDrawBound = 4;
 
 	/// <summary>The four type-0 operator codes (docs/es1/formats/msn-mission-file.md#conditions).</summary>
-	private const short OpEqual = 0x114;
-	private const short OpNotEqual = 0x115;
-	private const short OpLess = 0x116;
-	private const short OpGreater = 0x117;
+	internal const short OpEqual = 0x114;
+	internal const short OpNotEqual = 0x115;
+	internal const short OpLess = 0x116;
+	internal const short OpGreater = 0x117;
 
 	/// <summary>What <c>Msn_ConditionParentValue</c> answers for a type-3 parent, as ES2's: a range test that always passes.</summary>
 	private const int AnyRoll = -99;

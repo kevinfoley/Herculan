@@ -14,16 +14,21 @@ public class Es1Action : MapObject, IConditioned {
 
 	/// <summary>0x06 — the type, exported.</summary>
 	public short Type { get; set; }
+	public const int TypeWord = 0x06 / 2;
 
 	/// <summary>0x08 — the verb, exported.</summary>
 	public short Verb { get; set; }
+	public const int VerbWord = 0x08 / 2;
 
 	/// <summary>0x0A–0x19 — eight trigger-area refs (row 6).</summary>
 	public short[] AreaRefs { get; set; } = new short[8];
+	public const int AreaRefsWord = 0x0A / 2;
 
 	/// <summary>0x1A — the flag the action writes when it activates (docs/es1/formats/msn-mission-file.md#actions); exported, unset <c>-1</c>.</summary>
 	public short Word1A { get; set; }
+	public const int FlagWord = 0x1A / 2;
 
 	/// <summary>0x1C — the operation, with <see cref="Word1A"/>; exported, unset <c>-1</c>.</summary>
 	public short Word1C { get; set; }
+	public const int OperationWord = 0x1C / 2;
 }

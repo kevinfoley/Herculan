@@ -3,7 +3,7 @@ namespace HercWorks.Core.Data.File.Msn;
 /// <summary>
 /// A field of a GUID-keyed <c>.MSN</c> record that an edit writes through <see cref="MissionDocument.SetField"/>: its
 /// row, its word (the model classes' <c>…Word</c> constants), and its unset value. Each game lists its own
-/// (<see cref="Es2Field"/>).
+/// (<see cref="Es2Field"/>, <see cref="Es1.Es1Field"/>).
 /// </summary>
 public sealed class MsnField {
 	private readonly Func<MapObject, short> _get;

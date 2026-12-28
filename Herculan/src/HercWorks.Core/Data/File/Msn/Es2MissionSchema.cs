@@ -151,16 +151,6 @@ public sealed class Es2MissionSchema : MissionSchema {
 	// The subject of an order or objective, of the row its kind names.
 	private static MsnReference[] Subject(short kind, short subject) => SubjectRow(kind) is { } row ? [new(row, subject)] : [];
 
-	/// <summary>The row an order's or objective's subject kind names, or null for a kind that names none.</summary>
-	/// <param name="kind">The subject kind.</param>
-	internal static int? SubjectRow(short kind) => kind switch {
-		0 => GroupRow,
-		1 => MechRow,
-		2 => FlyerRow,
-		3 => StructureRow,
-		_ => null,
-	};
-
 	/// <inheritdoc/>
 	public override string RouteNamers => "an order, an objective or a group";
 
