@@ -19,6 +19,11 @@ public readonly record struct CopySpan(int First, int Count);
 /// <param name="Slot">Which of the naming record's fields for that row it is, from 0: a route's waypoint, or for a trigger area 0 its first corner or center and 1 a box's second corner.</param>
 public readonly record struct MsnReference(int Row, short Guid, int Slot = 0);
 
+/// <summary>An operator of a flag test, a type-0 condition.</summary>
+/// <param name="Code">The code the record holds.</param>
+/// <param name="Text">How it reads, flag on the left: <c>&gt;</c> holds when the flag is greater than the value.</param>
+public readonly record struct ConditionOperator(short Code, string Text);
+
 /// <summary>
 /// One game's <c>.MSN</c>, as the document code both games share needs it: its rows and their merge rules
 /// (<see cref="MissionRow"/>), which field of which record names which row (<see cref="References"/>), its fields by
@@ -128,6 +133,48 @@ public abstract class MissionSchema {
 				break;
 		}
 	}
+
+	/// <summary>
+	/// What names a route, as a refusal to delete one says it: the kinds of record whose route <see cref="References"/> answers.
+	/// </summary>
+	public abstract string RouteNamers { get; }
+
+	// ---- Conditions -------------------------------------------------------------------------------
+
+	/// <summary>
+	/// The condition ref of each of a row's records, in file order, <c>-1</c> for none: every condition the game's load gates
+	/// a record of the row on.
+	/// </summary>
+	/// <param name="row">The row.</param>
+	/// <param name="file">The game's mission file.</param>
+	public virtual IEnumerable<short> ConditionRefs(MissionRow row, MissionRecords file) =>
+		(row.Find(file) as object?[] ?? []).Select(record => record switch {
+			null => (short)-1,
+			IConditioned conditioned => conditioned.ConditionRef,
+			_ => HeaderCondition(record),
+		});
+
+	/// <summary>The operators a flag test can have, in code order.</summary>
+	public abstract IReadOnlyList<ConditionOperator> Operators { get; }
+
+	/// <summary>An operator as a test reads (<see cref="ConditionOperator.Text"/>), or null for a code that always fails.</summary>
+	/// <param name="code">The operator's code.</param>
+	public string? OperatorText(short code) => Operators.FirstOrDefault(op => op.Code == code).Text;
+
+	/// <summary>How many campaign variables a flag test can read, from 0.</summary>
+	public abstract int CampaignVariables { get; }
+
+	/// <summary>What a new flag test tests, the editor's choice from what the game's missions have most.</summary>
+	public abstract VariableClause NewTest { get; }
+
+	/// <summary>A new draw's bound, chosen as <see cref="NewTest"/> is.</summary>
+	public abstract short NewDrawBound { get; }
+
+	/// <summary>
+	/// Whether the mission box starts from the map's origin and so always holds it, where otherwise it is the extent of the
+	/// points alone (docs/es1/simulation/mission-status.md#the-mission-box).
+	/// </summary>
+	public abstract bool MissionBoxHoldsOrigin { get; }
 
 	// ---- The header -------------------------------------------------------------------------------
 

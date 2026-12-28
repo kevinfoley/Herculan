@@ -6,7 +6,7 @@ namespace HercWorks.Core.Data.File.Msn;
 /// the mission. See docs/retail/formats/msn-mission-file.md, "Row #16 field decode", and
 /// docs/retail/formats/script-dat.md#placement--the-actual-rule.
 /// </summary>
-public class MissionGroup164 : MapObject {
+public class MissionGroup164 : MapObject, IConditioned {
 	/// <summary>0x02 — condition ref.</summary>
 	public short ConditionRef { get; set; }
 	public const int ConditionRefWord = 0x02 / 2;

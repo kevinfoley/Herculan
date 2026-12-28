@@ -11,7 +11,7 @@ namespace HercWorks.Core.Data.File.Msn;
 /// <see cref="Io.Transform.Common.MissionGenerator"/>; the rules are
 /// docs/retail/formats/msn-mission-file.md#the-conditions--row-1.
 /// </summary>
-public class MissionCondition14 : MapObject {
+public class MissionCondition14 : MapObject, IConditioned {
 	/// <summary>0x02 — this record's own condition; for type 2, its parent.</summary>
 	public short ConditionRef { get; set; }
 	public const int ConditionRefWord = 0x02 / 2;

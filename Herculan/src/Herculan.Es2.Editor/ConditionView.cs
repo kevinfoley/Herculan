@@ -1,4 +1,5 @@
 using HercWorks.Core.Data.File.Msn;
+using HercWorks.Core.Io.Transform.Common;
 using Herculan.Engine.Platform;
 using ImGuiNET;
 
@@ -46,7 +47,7 @@ internal sealed class ConditionView {
 		ImGui.Text(KindName(source, record));
 		ImGui.Separator();
 		if (ConditionEditing.InRandomTable(source, guid)) {
-			ImGui.TextWrapped(ConditionEditing.Describe(source.Mission, record));
+			ImGui.TextWrapped(ConditionEditing.Describe(source, record));
 			EditorText.Note("Its chance is set in its random table's view.");
 		} else {
 			EditorText.Reason(why);
@@ -88,7 +89,7 @@ internal sealed class ConditionView {
 		short flag = record.FlagIndexOrRangeLower;
 		Label("Flag");
 		ImGui.BeginDisabled(locked);
-		if (_picker.Draw("##flag", flag is >= 0 and < ConditionEditing.Flags ? flag : null, _editor.Source) is { } picked && picked != flag) {
+		if (_picker.Draw("##flag", flag is >= 0 and < MissionGenerator.CampaignFlagCount ? flag : null, _editor.Source) is { } picked && picked != flag) {
 			_editor.RequestFlag(guid, picked);
 		}
 
@@ -96,10 +97,10 @@ internal sealed class ConditionView {
 
 		Label("Test");
 		ImGui.BeginDisabled(locked);
-		string current = ConditionEditing.OperatorText(record.OperatorOrRangeUpperOrResult) ?? $"code {record.OperatorOrRangeUpperOrResult}";
+		string current = _editor.Source.Schema.OperatorText(record.OperatorOrRangeUpperOrResult) ?? $"code {record.OperatorOrRangeUpperOrResult}";
 		if (EditorText.BeginCombo("##operator", $"flag {current} value")) {
-			foreach (short op in ConditionEditing.Operators) {
-				if (ImGui.Selectable($"flag {ConditionEditing.OperatorText(op)} value", op == record.OperatorOrRangeUpperOrResult)
+			foreach (var (op, text) in _editor.Source.Schema.Operators) {
+				if (ImGui.Selectable($"flag {text} value", op == record.OperatorOrRangeUpperOrResult)
 						&& op != record.OperatorOrRangeUpperOrResult) {
 					_editor.RequestOperator(guid, op);
 				}
@@ -113,7 +114,7 @@ internal sealed class ConditionView {
 			_editor.RequestValue(guid, (short)typedValue);
 		}
 
-		EditorText.Note($"Holds while {ConditionEditing.Describe(_editor.Source.Mission, record)}.");
+		EditorText.Note($"Holds while {ConditionEditing.Describe(_editor.Source, record)}.");
 	}
 
 	// The bound and New range over this draw.
@@ -150,7 +151,7 @@ internal sealed class ConditionView {
 			.Where(other => ConditionEditing.Record(source, other).Type == ConditionEditing.Draw).ToList();
 		if (EditorText.BeginCombo("##draw", parent?.Type == ConditionEditing.Draw ? $"Condition {parent.GUID}" : "(none)")) {
 			foreach (short draw in draws) {
-				if (ImGui.Selectable($"Condition {draw}: {ConditionEditing.Describe(source.Mission, draw)}", draw == record.ConditionRef)
+				if (ImGui.Selectable($"Condition {draw}: {ConditionEditing.Describe(source, draw)}", draw == record.ConditionRef)
 						&& draw != record.ConditionRef) {
 					_editor.RequestRequirement(guid, draw);
 				}
@@ -197,7 +198,7 @@ internal sealed class ConditionView {
 			}
 
 			foreach (short earlier in ConditionEditing.Earlier(source, guid)) {
-				if (ImGui.Selectable($"Condition {earlier}: {ConditionEditing.Describe(source.Mission, earlier)}",
+				if (ImGui.Selectable($"Condition {earlier}: {ConditionEditing.Describe(source, earlier)}",
 						earlier == record.ConditionRef) && earlier != record.ConditionRef) {
 					_editor.RequestRequirement(guid, earlier);
 				}

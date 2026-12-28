@@ -175,7 +175,7 @@ internal sealed class DebriefView {
 	internal static string When(Es2MissionDocument source, short condition) =>
 		PresenceRules.ReadCondition(source, condition).Rule is { } rule
 			? PresenceSentences.When(rule)
-			: $"When condition {condition} holds ({ConditionEditing.Describe(source.Mission, condition) ?? "missing"})";
+			: $"When condition {condition} holds ({ConditionEditing.Describe(source, condition) ?? "missing"})";
 
 	// Every text <line> has, under any condition.
 	private static IEnumerable<string> Texts(Es2MissionDocument source, DebriefLine line) =>

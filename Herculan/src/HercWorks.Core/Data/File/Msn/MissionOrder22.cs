@@ -6,7 +6,7 @@ namespace HercWorks.Core.Data.File.Msn;
 /// up to ten and runs them in slot order. See docs/retail/formats/msn-mission-file.md, "Row #15 field
 /// decode", and docs/retail/simulation/ai-goals.md.
 /// </summary>
-public class MissionOrder22 : MapObject {
+public class MissionOrder22 : MapObject, IConditioned, IRandomPicker {
 	/// <summary>0x02 — condition ref.</summary>
 	public short ConditionRef { get; set; }
 	public const int ConditionRefWord = 0x02 / 2;

@@ -7,7 +7,7 @@ namespace HercWorks.Core.Data.File.Msn;
 /// and the engine's <c>MissionPlacement</c> where they are the same datum.
 /// See docs/retail/formats/msn-mission-file.md, "Row #12 field decode".
 /// </summary>
-public class MechRosterEntry144 : MapObject {
+public class MechRosterEntry144 : MapObject, IConditioned, IRandomPicker {
 	/// <summary>0x02 — condition ref.</summary>
 	public short ConditionRef { get; set; }
 	public const int ConditionRefWord = 0x02 / 2;

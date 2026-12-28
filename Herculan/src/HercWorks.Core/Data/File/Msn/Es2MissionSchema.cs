@@ -10,6 +10,7 @@ namespace HercWorks.Core.Data.File.Msn;
 /// <see cref="MissionGenerator"/> merges and copies by them, and so does <see cref="MissionLayout"/>.
 /// </summary>
 public sealed class Es2MissionSchema : MissionSchema {
+	public const int DebriefRow = 5;
 	public const int TimerRow = 11;
 	public const int OrderRow = 15;
 	public const int ObjectiveRow = 17;
@@ -159,6 +160,41 @@ public sealed class Es2MissionSchema : MissionSchema {
 		3 => StructureRow,
 		_ => null,
 	};
+
+	/// <inheritdoc/>
+	public override string RouteNamers => "an order, an objective or a group";
+
+	/// <inheritdoc/>
+	/// <remarks>Row 5 is kept raw: the condition is word 0 of each of its records, as <see cref="MissionGenerator.LoadDebriefText"/> reads them.</remarks>
+	public override IEnumerable<short> ConditionRefs(MissionRow row, MissionRecords file) =>
+		row.Number != DebriefRow ? base.ConditionRefs(row, file)
+		: ((MissionFile)file).DebriefBytes is not { } bytes ? []
+		: Enumerable.Range(0, bytes.Length / DebriefText.RecordLength).Select(i => BitConverter.ToInt16(bytes, i * DebriefText.RecordLength));
+
+	/// <inheritdoc/>
+	/// <remarks>The load's <c>&gt;</c> and <c>&gt;=</c> take the operands the other way round, value on the left (docs/retail/formats/msn-mission-file.md#the-conditions--row-1).</remarks>
+	public override IReadOnlyList<ConditionOperator> Operators { get; } = [
+		new(MissionGenerator.OpEqual, "="), new(MissionGenerator.OpNotEqual, "!="), new(MissionGenerator.OpLess, "<"),
+		new(MissionGenerator.OpLessOrEqual, "<="), new(MissionGenerator.OpGreater, ">"), new(MissionGenerator.OpGreaterOrEqual, ">="),
+	];
+
+	/// <inheritdoc/>
+	public override int CampaignVariables => MissionGenerator.CampaignFlagCount;
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// Flag 8, the first of flags 8, 9 and 10, which tie at 96 of the 1016 retail flag tests; <c>&gt;</c>, 707 of them; and 0,
+	/// 654 of them (<c>HercWorks.Query values --row 1 --field FlagIndexOrRangeLower --where Type=0</c>, <c>--field
+	/// OperatorOrRangeUpperOrResult</c>, <c>--field ComparisonOperand</c>).
+	/// </remarks>
+	public override VariableClause NewTest => new(8, MissionGenerator.OpGreater, 0);
+
+	/// <inheritdoc/>
+	/// <remarks>What all 32 retail draws carry (<c>--field FlagIndexOrRangeLower --where Type=1</c>).</remarks>
+	public override short NewDrawBound => 11;
+
+	/// <inheritdoc/>
+	public override bool MissionBoxHoldsOrigin => false;
 
 	/// <inheritdoc/>
 	public override short HeaderCondition(object patch) => ((MissionSettingsPatch)patch).Data[0];

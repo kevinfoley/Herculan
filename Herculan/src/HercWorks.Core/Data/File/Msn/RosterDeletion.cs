@@ -14,7 +14,7 @@ public sealed record MsnNamers(IReadOnlyList<MsnRecordId> Objectives, IReadOnlyL
 
 /// <summary>What deleting a roster object would take with it, and what refuses it (<see cref="RosterDeletion.Check"/>).</summary>
 /// <param name="InSquad">
-/// It is a member of the player's squad: a row-12 GUID that a record of group 0, the layout's first group (<see cref="SquadRoster.Squad(Es2MissionLayout)"/>), names.
+/// It is a member of the player's squad: a row-12 GUID that a record of group 0, the layout's first group (<see cref="MissionLayout.Squad"/>), names.
 /// </param>
 /// <param name="Namers">The objectives, actions and orders naming it.</param>
 /// <param name="FiredActions">
@@ -118,9 +118,7 @@ public static class RosterDeletion {
 			}
 		}
 
-		short squad = SquadRoster.Squad(document);
-		bool inSquad = row == MechRow && squad != -1 && memberOf.Contains(squad);
-		return new RosterDeleteCheck(inSquad, namers, FiredActions(mission, row, records), memberOf, emptied);
+		return new RosterDeleteCheck(document.InSquad(row, guid), namers, FiredActions(mission, row, records), memberOf, emptied);
 	}
 
 	/// <summary>
@@ -170,7 +168,7 @@ public static class RosterDeletion {
 			}
 		}
 
-		return new GroupDeleteCheck(SquadRoster.Squad(document) == group, GroupNamers(document, group), row, members, kept);
+		return new GroupDeleteCheck(document.Layout.Squad == group, GroupNamers(document, group), row, members, kept);
 	}
 
 	/// <summary>

@@ -58,16 +58,15 @@ internal sealed class SquadTargetHandlingEditor : IEditorTool {
 
 	/// <summary>
 	/// Every row-2 record under another condition than the base's that sets the type, as its condition, that condition
-	/// described (<see cref="ConditionEditing.Describe(MissionFile, short)"/>), and the choice it switches to
+	/// described (<see cref="ConditionEditing.Describe(MissionDocument, short)"/>), and the choice it switches to
 	/// (<see cref="LayoutHeader.Variations"/>), in row order.
 	/// </summary>
 	public IReadOnlyList<(short Condition, string? Described, short Choice)> Variations {
 		get {
-			var mission = _source.Mission;
-			var patches = mission.SettingsPatches ?? [];
+			var patches = _source.Mission.SettingsPatches ?? [];
 			return (_source.Layout.Header?.Variations ?? [])
 				.Where(variation => variation.Words.Contains(HandlingWord))
-				.Select(variation => (variation.Condition, ConditionEditing.Describe(mission, variation.Condition),
+				.Select(variation => (variation.Condition, ConditionEditing.Describe(_source, variation.Condition),
 					Choice(patches[variation.Record.Index].Data[MissionSettingsPatch.HeaderWordsStart + HandlingWord])))
 				.ToList();
 		}

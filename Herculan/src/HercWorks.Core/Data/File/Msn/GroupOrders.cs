@@ -109,7 +109,7 @@ public static class GroupOrders {
 	/// <param name="group">The group's row-16 GUID.</param>
 	/// <param name="isGroundVehicle">Answers which <c>BASES.DAT</c> types are ground vehicles.</param>
 	public static MissionOrder22 NewOrder(Es2MissionDocument document, short group, Func<int, bool> isGroundVehicle) {
-		short squad = SquadRoster.Squad(document);
+		short squad = document.Layout.Squad;
 		short route = RouteOf(document, Orders(document, group)[0]);
 		if (group == squad || squad == -1) {
 			return HercGroups.Order(Patrol, route, -1, -1);
@@ -239,7 +239,7 @@ public static class GroupOrders {
 		var record = entry.Fields;
 		int memberRow = record.MemberKind switch { MechRoster => 12, FlyerRoster => 13, BaseRoster => 14, _ => 0 };
 		bool members = memberRow != 0 && record.MemberRefs.Any(member => document.Layout.Entry(memberRow, member) != null);
-		bool squad = group == SquadRoster.Squad(document);
+		bool squad = group == document.Layout.Squad;
 		return document.Layout.Entry(HeadingRow, record.HeadingRef) == null
 			? "A group with no heading must have at least one order."
 			: record.MemberKind == MechRoster && members && !squad ? "A HERC group must have at least one order."
@@ -355,7 +355,7 @@ public static class GroupOrders {
 		}
 
 		bool noSubject = slot is >= 0 and < Slots && Order(document, Orders(document, group)[slot]) is { SubjectKind: -1 };
-		short squad = SquadRoster.Squad(document);
+		short squad = document.Layout.Squad;
 		if (NeedsSubject(verb) && noSubject && squad == -1) {
 			throw new InvalidOperationException("That order needs a subject, and the mission has no group 0 to give it.");
 		}

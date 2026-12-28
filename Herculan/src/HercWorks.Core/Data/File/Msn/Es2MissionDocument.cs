@@ -54,6 +54,9 @@ public sealed class Es2MissionDocument : MissionDocument {
 	/// <summary>The <c>.ENG</c>, or null when the mission has none; the first text edit of such a mission gives it one.</summary>
 	public MissionStringFile? Text { get; private set; }
 
+	/// <inheritdoc/>
+	internal override IEnumerable<short> TextConditions => (Text?.Strings ?? []).Select(line => line.ConditionRef);
+
 	/// <summary>What every generation hands the generator besides the files: the campaign flags, the draws and the header words the launch writes over.</summary>
 	public MissionGeneration Generation { get; }
 
@@ -174,21 +177,16 @@ public sealed class Es2MissionDocument : MissionDocument {
 	// ---- Rows 4 and 17, and the text --------------------------------------------------------------
 
 	/// <summary>
-	/// Rewrites one record of row 1, 4 or 17, through a delegate.
-	/// Rows 4 and 17 have no GUID, nothing names one of their records and neither repeats or overlays, so the record is the
+	/// Rewrites one record of row 4 or 17, through a delegate.
+	/// They have no GUID, nothing names one of their records and neither repeats or overlays, so the record is the
 	/// one that supplies everything it exports, whatever its condition (docs/retail/formats/msn-mission-file.md#row-17-field-decode--the-objective-record-dat_0047064a-58-bytesrecord).
-	/// A row-1 record is read on its own, a repeated GUID merging nothing (docs/retail/formats/msn-mission-file.md#the-conditions--row-1),
-	/// so it too is the record that decides what it tests.
 	/// </summary>
 	/// <typeparam name="T">The record type of the row.</typeparam>
-	/// <param name="row">The row: 1, 4 or 17.</param>
+	/// <param name="row">The row, 4 or 17.</param>
 	/// <param name="index">The record's index in the row.</param>
 	/// <param name="write">Writes the change into the record.</param>
 	public MsnEdit Rewrite<T>(int row, int index, Action<T> write) where T : class {
-		if (row != 1) {
-			CheckUnkeyed(row);
-		}
-
+		CheckUnkeyed(row);
 		var records = Row(row);
 		if (index < 0 || index >= records.Length || records.GetValue(index) is not T record) {
 			throw new InvalidOperationException($"Row {row} has no record {index}.");

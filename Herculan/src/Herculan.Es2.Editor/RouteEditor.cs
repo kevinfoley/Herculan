@@ -101,8 +101,10 @@ internal sealed class RouteEditor : IEditorTool {
 		}
 
 		var namers = RouteEditing.Namers(source, route);
-		var names = _deleter.Resolve(source, new MsnNamers(namers.Objectives, [], namers.Orders));
-		var groups = namers.Groups.Select(record => source.RecordAt(record)?.GUID ?? -1).Where(group => group != -1).Distinct().ToList();
+		var names = _deleter.Resolve(source, new MsnNamers(
+			namers.Where(record => record.Row == Es2MissionSchema.ObjectiveRow).ToList(), [],
+			namers.Where(record => record.Row == Es2MissionSchema.OrderRow).ToList()));
+		var groups = namers.Where(record => record.Row == MissionSchema.GroupRow).Select(record => source.RecordAt(record)?.GUID ?? -1).Where(group => group != -1).Distinct().ToList();
 		return new RouteDeleteBlockers(null, names, groups);
 	}
 

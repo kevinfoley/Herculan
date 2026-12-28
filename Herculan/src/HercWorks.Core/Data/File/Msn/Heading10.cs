@@ -4,7 +4,7 @@ namespace HercWorks.Core.Data.File.Msn;
 /// Row #7 (10 bytes/record), ES1's fourth row — a heading, <c>script.dat</c> block 2. See
 /// docs/retail/formats/msn-mission-file.md, "Row #7 field decode".
 /// </summary>
-public class Heading10 : MapObject {
+public class Heading10 : MapObject, IConditioned, IRandomPicker {
 	/// <summary>0x02 — condition ref.</summary>
 	public short ConditionRef { get; set; }
 	public const int ConditionRefWord = 0x02 / 2;

@@ -28,13 +28,13 @@ public sealed record RandomTable(short Guid, short Key, short Bound, short Requi
 }
 
 /// <summary>
-/// Creates, edits and deletes a <see cref="Es2MissionDocument"/>'s random tables, and sets which table a HERC, flyer, structure
+/// Creates, edits and deletes a <see cref="MissionDocument"/>'s random tables, and sets which table a HERC, flyer, structure
 /// or ground vehicle picks from, as record edits. How a record picks is docs/retail/formats/msn-mission-file.md#random-tables.
 ///
 /// <list type="bullet">
 /// <item>A table is edited when each of its ranges conditions one GUID <c>-1</c> record of row 12, 13 or 14 picking from no
 /// table itself, all of one row, no other table carries its key, and the player's squad picks nothing from it
-/// (<see cref="Table"/>'s <see cref="RandomTable.WhyFixed"/>). The rest, row 8's waypoint lists among them, are shown
+/// (<see cref="Table"/>'s <see cref="RandomTable.WhyFixed"/>). The rest, row 8's waypoint lists and row 6's positions among them (only ES1's missions have the latter), are shown
 /// only.</item>
 /// <item>The chances are percents to one decimal: each edit of them writes the ranges over the table, contiguous from 0 in the
 /// ranges' row-1 order, and the bound <see cref="ChanceBound"/> gives them, 100 when every chance is a whole percent, else
@@ -68,13 +68,13 @@ public static class RandomTableEditing {
 	/// <summary>Whether a row-1 GUID is a random table.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="guid">The row-1 GUID.</param>
-	public static bool IsTable(Es2MissionDocument document, short guid) =>
+	public static bool IsTable(MissionDocument document, short guid) =>
 		ConditionEditing.IndexOf(document, guid) != null && ConditionEditing.Record(document, guid).Type == ConditionEditing.RandomTable;
 
 	/// <summary>The table a range is over, or null when it is not a range over a table.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="range">The range's row-1 GUID.</param>
-	public static short? TableOfRange(Es2MissionDocument document, short range) =>
+	public static short? TableOfRange(MissionDocument document, short range) =>
 		ConditionEditing.IndexOf(document, range) != null && ConditionEditing.Record(document, range).Type == ConditionEditing.Range
 			&& ConditionEditing.ParentOf(document, range) is { Type: ConditionEditing.RandomTable } table
 			? table.GUID
@@ -82,14 +82,14 @@ public static class RandomTableEditing {
 
 	/// <summary>Every random table of the mission, by GUID in file order.</summary>
 	/// <param name="document">The mission document.</param>
-	public static IReadOnlyList<short> Tables(Es2MissionDocument document) =>
+	public static IReadOnlyList<short> Tables(MissionDocument document) =>
 		ConditionEditing.Records(document).Where(record => record.Type == ConditionEditing.RandomTable && record.GUID != -1)
 			.Select(record => record.GUID).Distinct().ToList();
 
 	/// <summary>A table as the file holds it, or null when it is not a table.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="guid">The table's row-1 GUID.</param>
-	public static RandomTable? Table(Es2MissionDocument document, short guid) {
+	public static RandomTable? Table(MissionDocument document, short guid) {
 		if (!IsTable(document, guid)) {
 			return null;
 		}
@@ -139,8 +139,9 @@ public static class RandomTableEditing {
 	}
 
 	// Why the record a range conditions is not a template the editor edits, given the row of those before it (0 for none).
-	private static string? WhyNoOption(Es2MissionDocument document, MsnRecordId record, int row) =>
+	private static string? WhyNoOption(MissionDocument document, MsnRecordId record, int row) =>
 		record.Row == 8 ? "Its options are routes, so it is shown only; a route's view edits the waypoints of the option it shows."
+		: record.Row == MissionSchema.PointRow ? "Its options are positions, so it is shown only."
 		: record.Row is not (>= 12 and <= 14) || document.RecordAt(record) is not { GUID: -1 } template
 			? "An option of it is not a HERC, flyer, structure or ground vehicle."
 		: KeyOf(template) != -1 ? "An option of it picks from a random table of its own."
@@ -172,14 +173,14 @@ public static class RandomTableEditing {
 		table.Bound > 0 && table.Options.All(option => option.Draws * 1000 % table.Bound == 0);
 
 	/// <summary>
-	/// Every user of a random table key, in any state: those of rows 6 to 8 and 12 to 15 whose random
+	/// Every user of a random table key, in any state: the records of any row whose random
 	/// table key it is, a template's own included, in row and file order.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="key">The random table key.</param>
-	public static IReadOnlyList<MsnRecordId> Users(Es2MissionDocument document, short key) {
+	public static IReadOnlyList<MsnRecordId> Users(MissionDocument document, short key) {
 		var users = new List<MsnRecordId>();
-		foreach (int row in new[] { 6, 7, 8, 12, 13, 14, 15 }) {
+		foreach (int row in PickingRows(document)) {
 			var records = document.Row(row);
 			for (int i = 0; i < records.Length; i++) {
 				if (records.GetValue(i) is MapObject record && KeyOf(record) == key) {
@@ -199,7 +200,7 @@ public static class RandomTableEditing {
 	/// <param name="document">The mission document.</param>
 	/// <param name="row">The roster row.</param>
 	/// <param name="guid">The GUID.</param>
-	public static MsnRecordId? KeyRecord(Es2MissionDocument document, int row, short guid) {
+	public static MsnRecordId? KeyRecord(MissionDocument document, int row, short guid) {
 		var keyed = RecordsOf(document, row, guid).Where(id => KeyOf(document.RecordAt(id)!) != -1).ToList();
 		if (keyed.Count > 0) {
 			return keyed.Count == 1 ? keyed[0] : null;
@@ -212,7 +213,7 @@ public static class RandomTableEditing {
 	/// <param name="document">The mission document.</param>
 	/// <param name="row">The roster row.</param>
 	/// <param name="guid">The GUID.</param>
-	public static short? TableOf(Es2MissionDocument document, int row, short guid) {
+	public static short? TableOf(MissionDocument document, int row, short guid) {
 		if (KeyRecord(document, row, guid) is not { } id) {
 			return null;
 		}
@@ -232,7 +233,7 @@ public static class RandomTableEditing {
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="record">The record.</param>
-	public static LayoutPick? PickOf(Es2MissionDocument document, MsnRecordId record) {
+	public static LayoutPick? PickOf(MissionDocument document, MsnRecordId record) {
 		if (record.Row is < 6 or > 16 || document.RecordAt(record) is not { GUID: not -1 } found
 				|| document.Layout.Entry(record.Row, found.GUID) is not { } entry) {
 			return null;
@@ -248,7 +249,7 @@ public static class RandomTableEditing {
 	/// <param name="document">The mission document.</param>
 	/// <param name="row">The roster row.</param>
 	/// <param name="guid">The GUID.</param>
-	public static string? WhyNoTables(Es2MissionDocument document, int row, short guid) {
+	public static string? WhyNoTables(MissionDocument document, int row, short guid) {
 		if (row is not (>= 12 and <= 14)) {
 			return "Only HERCs, flyers, structures and ground vehicles pick from a random table here.";
 		}
@@ -257,7 +258,7 @@ public static class RandomTableEditing {
 			return "It is not in the mission.";
 		}
 
-		if (RosterDeletion.Check(document, row, guid).InSquad) {
+		if (document.InSquad(row, guid)) {
 			return "A squad HERC's random table is not set here.";
 		}
 
@@ -269,7 +270,7 @@ public static class RandomTableEditing {
 	/// <param name="row">The roster row.</param>
 	/// <param name="guid">The GUID.</param>
 	/// <param name="table">The table.</param>
-	public static string? WhyNoTable(Es2MissionDocument document, int row, short guid, short table) {
+	public static string? WhyNoTable(MissionDocument document, int row, short guid, short table) {
 		if (WhyNoTables(document, row, guid) is { } reason) {
 			return reason;
 		}
@@ -289,7 +290,7 @@ public static class RandomTableEditing {
 	/// <param name="row">The roster row.</param>
 	/// <param name="guid">The GUID.</param>
 	/// <param name="range">The range of the option to keep.</param>
-	public static string? WhyNoFixed(Es2MissionDocument document, int row, short guid, short range) {
+	public static string? WhyNoFixed(MissionDocument document, int row, short guid, short range) {
 		if (WhyNoTables(document, row, guid) is { } reason) {
 			return reason;
 		}
@@ -310,7 +311,7 @@ public static class RandomTableEditing {
 	/// <param name="row">The roster row.</param>
 	/// <param name="guid">The GUID.</param>
 	/// <param name="template">The template.</param>
-	public static string? WhyNoOptionEdit(Es2MissionDocument document, int row, short guid, MsnRecordId template) =>
+	public static string? WhyNoOptionEdit(MissionDocument document, int row, short guid, MsnRecordId template) =>
 		TableOf(document, row, guid) is not { } table || Table(document, table) is not { } read ? "It picks from no random table."
 		: read.WhyFixed is { } reason ? reason
 		: read.Options.All(option => option.Template != template) ? "That record is not an option of its random table."
@@ -323,7 +324,7 @@ public static class RandomTableEditing {
 	/// <param name="document">The mission document.</param>
 	/// <param name="table">The table's row-1 GUID.</param>
 	/// <param name="percents">The percents, one per option.</param>
-	public static string? WhyNoChances(Es2MissionDocument document, short table, IReadOnlyList<decimal> percents) =>
+	public static string? WhyNoChances(MissionDocument document, short table, IReadOnlyList<decimal> percents) =>
 		Table(document, table) is not { } read ? $"Condition {table} is not a random table."
 		: read.WhyFixed is { } reason ? reason
 		: percents.Count != read.Options.Count ? $"It has {read.Options.Count} options."
@@ -335,14 +336,14 @@ public static class RandomTableEditing {
 	/// <summary>Why an option cannot be added to a table, or null when it can.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="table">The table's row-1 GUID.</param>
-	public static string? WhyNoAdd(Es2MissionDocument document, short table) =>
+	public static string? WhyNoAdd(MissionDocument document, short table) =>
 		Table(document, table) is not { } read ? $"Condition {table} is not a random table." : read.WhyFixed;
 
 	/// <summary>Why a range's option cannot be removed from a table, or null when it can.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="table">The table's row-1 GUID.</param>
 	/// <param name="range">The range's row-1 GUID.</param>
-	public static string? WhyNoRemove(Es2MissionDocument document, short table, short range) =>
+	public static string? WhyNoRemove(MissionDocument document, short table, short range) =>
 		Table(document, table) is not { } read ? $"Condition {table} is not a random table."
 		: read.WhyFixed is { } reason ? reason
 		: read.Options.All(option => option.Range != range) ? $"Condition {range} is not one of its options."
@@ -352,7 +353,7 @@ public static class RandomTableEditing {
 	/// <summary>Why a table cannot be deleted, or null when it can (<see cref="PickedFrom"/>, <see cref="Referenced"/>).</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="table">The table's row-1 GUID.</param>
-	public static string? WhyNoDelete(Es2MissionDocument document, short table) {
+	public static string? WhyNoDelete(MissionDocument document, short table) {
 		if (Table(document, table) is not { } read) {
 			return $"Condition {table} is not a random table.";
 		}
@@ -380,7 +381,7 @@ public static class RandomTableEditing {
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="table">The table.</param>
-	public static ConditionNamers Referencers(Es2MissionDocument document, RandomTable table) {
+	public static ConditionNamers Referencers(MissionDocument document, RandomTable table) {
 		var ranges = table.Options.Select(option => option.Range).ToHashSet();
 		var namers = ConditionEditing.Namers(document, table.Guid);
 		return new ConditionNamers(namers.Records.Where(id => id.Row != ConditionRow
@@ -391,7 +392,7 @@ public static class RandomTableEditing {
 
 	/// <summary>
 	/// Gives a roster GUID a table of its own, as one
-	/// <see cref="Es2MissionDocument.Change"/>: a table appended last in row 1 under a key no table and no record carries
+	/// <see cref="MissionDocument.Change"/>: a table appended last in row 1 under a key no table and no record carries
 	/// (<see cref="NewKey"/>), bound 100 and requiring nothing; one range over it, 0 to 99; and one option, its template a copy
 	/// of what the layout shows the record as (the option its pick shows, <see cref="PickOf"/>, or else its key record),
 	/// inserted just before its key record, which then carries the key. It looks as it did; every later draw changes, as it now
@@ -401,7 +402,7 @@ public static class RandomTableEditing {
 	/// <param name="row">The roster row.</param>
 	/// <param name="guid">The GUID.</param>
 	/// <param name="table">The new table's GUID.</param>
-	public static MsnEdit CreateTable(Es2MissionDocument document, int row, short guid, out short table) {
+	public static MsnEdit CreateTable(MissionDocument document, int row, short guid, out short table) {
 		if (WhyNoTables(document, row, guid) is { } reason) {
 			throw new InvalidOperationException(reason);
 		}
@@ -429,7 +430,7 @@ public static class RandomTableEditing {
 
 	/// <summary>
 	/// Sets the table a roster GUID picks from, its key record's random
-	/// table key, as one <see cref="Es2MissionDocument.Change"/>: the table's key, the table's templates read after
+	/// table key, as one <see cref="MissionDocument.Change"/>: the table's key, the table's templates read after
 	/// the key record moved to just before it. The table it picked from before is deleted only when it is as
 	/// <see cref="CreateTable"/> made it for this record and nothing else uses it (<see cref="DeleteIfUnedited"/>; the
 	/// editor's choice, as <see cref="SetFixed"/> does).
@@ -438,7 +439,7 @@ public static class RandomTableEditing {
 	/// <param name="row">The roster row.</param>
 	/// <param name="guid">The GUID.</param>
 	/// <param name="table">The table to pick from.</param>
-	public static MsnEdit SetTable(Es2MissionDocument document, int row, short guid, short table) {
+	public static MsnEdit SetTable(MissionDocument document, int row, short guid, short table) {
 		if (WhyNoTable(document, row, guid, table) is { } reason) {
 			throw new InvalidOperationException(reason);
 		}
@@ -468,7 +469,7 @@ public static class RandomTableEditing {
 
 	/// <summary>
 	/// Makes a roster GUID pick from no table, keeping an option
-	/// of the one it picks from, as one <see cref="Es2MissionDocument.Change"/>: its key record takes as its
+	/// of the one it picks from, as one <see cref="MissionDocument.Change"/>: its key record takes as its
 	/// own the span a pick of that option copies (<see cref="CopyPayload"/>), so it stands as a load picking that option makes
 	/// it, and carries no key. The table is then deleted only when it is as <see cref="CreateTable"/> made it for this record
 	/// and nothing else uses it (<see cref="DeleteIfUnedited"/>; the editor's choice), and kept otherwise, unused or not.
@@ -477,7 +478,7 @@ public static class RandomTableEditing {
 	/// <param name="row">The roster row.</param>
 	/// <param name="guid">The GUID.</param>
 	/// <param name="range">The range of the option to keep.</param>
-	public static MsnEdit SetFixed(Es2MissionDocument document, int row, short guid, short range) {
+	public static MsnEdit SetFixed(MissionDocument document, int row, short guid, short range) {
 		if (WhyNoFixed(document, row, guid, range) is { } reason) {
 			throw new InvalidOperationException(reason);
 		}
@@ -489,7 +490,7 @@ public static class RandomTableEditing {
 		bool unedited = Unedited(document, read, document.RecordAt(keyRecord)!);
 		return document.Change(() => {
 			document.RewriteAt<MapObject>(row, keyRecord.Index, record => {
-				CopyPayload(kept, record);
+				CopyPayload(document.Schema, row, kept, record);
 				SetKey(record, -1);
 			});
 			if (unedited) {
@@ -500,7 +501,7 @@ public static class RandomTableEditing {
 
 	/// <summary>
 	/// Adds an option to a table, its template a copy of the one a range chooses,
-	/// inserted just after it, under a new range appended last in row 1, as one <see cref="Es2MissionDocument.Change"/>. With
+	/// inserted just after it, under a new range appended last in row 1, as one <see cref="MissionDocument.Change"/>. With
 	/// <c>n</c> options, the new one takes the chances' total over <c>n + 1</c> and each other option keeps <c>n / (n + 1)</c>
 	/// of its chance, so the share left over stays as it was, each rounded to one decimal keeping the total
 	/// (<see cref="Share"/>; the editor's choice), and the ranges are written as <see cref="SetChances"/> writes them.
@@ -509,7 +510,7 @@ public static class RandomTableEditing {
 	/// <param name="table">The table's row-1 GUID.</param>
 	/// <param name="copyOf">The range whose option's template is copied.</param>
 	/// <param name="range">The new range's GUID.</param>
-	public static MsnEdit AddOption(Es2MissionDocument document, short table, short copyOf, out short range) {
+	public static MsnEdit AddOption(MissionDocument document, short table, short copyOf, out short range) {
 		if (WhyNoAdd(document, table) is { } reason) {
 			throw new InvalidOperationException(reason);
 		}
@@ -534,14 +535,14 @@ public static class RandomTableEditing {
 
 	/// <summary>
 	/// Removes a range's option from a table, the range and the template it chooses, as
-	/// one <see cref="Es2MissionDocument.Change"/>; its chance is shared over the other options in proportion to theirs, evenly
+	/// one <see cref="MissionDocument.Change"/>; its chance is shared over the other options in proportion to theirs, evenly
 	/// when theirs are all 0, so the share left over stays as it was, each rounded to one decimal keeping the total
 	/// (<see cref="Share"/>; the editor's choice), and the ranges are written as <see cref="SetChances"/> writes them.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="table">The table's row-1 GUID.</param>
 	/// <param name="range">The range's row-1 GUID.</param>
-	public static MsnEdit RemoveOption(Es2MissionDocument document, short table, short range) {
+	public static MsnEdit RemoveOption(MissionDocument document, short table, short range) {
 		if (WhyNoRemove(document, table, range) is { } reason) {
 			throw new InvalidOperationException(reason);
 		}
@@ -564,14 +565,14 @@ public static class RandomTableEditing {
 
 	/// <summary>
 	/// Sets a table's chances, one percent to one decimal per option in its ranges' row-1 order, adding up
-	/// to 100 at most, as one <see cref="Es2MissionDocument.Change"/>: the bound <see cref="ChanceBound"/> gives them, and each range
+	/// to 100 at most, as one <see cref="MissionDocument.Change"/>: the bound <see cref="ChanceBound"/> gives them, and each range
 	/// the next run of draws from 0 for its percent, a 0% range the bound to the bound, which no draw below it reaches. A draw
 	/// past the last run takes no option here.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="table">The table's row-1 GUID.</param>
 	/// <param name="percents">The percents, one per option.</param>
-	public static MsnEdit SetChances(Es2MissionDocument document, short table, IReadOnlyList<decimal> percents) {
+	public static MsnEdit SetChances(MissionDocument document, short table, IReadOnlyList<decimal> percents) {
 		if (WhyNoChances(document, table, percents) is { } reason) {
 			throw new InvalidOperationException(reason);
 		}
@@ -581,12 +582,12 @@ public static class RandomTableEditing {
 	}
 
 	/// <summary>
-	/// Deletes a table, its ranges and their templates, as one <see cref="Es2MissionDocument.Change"/>; refused
+	/// Deletes a table, its ranges and their templates, as one <see cref="MissionDocument.Change"/>; refused
 	/// while a record picks by its key, or anything else references it (<see cref="WhyNoDelete"/>).
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="table">The table's row-1 GUID.</param>
-	public static MsnEdit DeleteTable(Es2MissionDocument document, short table) {
+	public static MsnEdit DeleteTable(MissionDocument document, short table) {
 		if (WhyNoDelete(document, table) is { } reason) {
 			throw new InvalidOperationException(reason);
 		}
@@ -602,7 +603,7 @@ public static class RandomTableEditing {
 	/// <param name="document">The mission document.</param>
 	/// <param name="field">The field.</param>
 	/// <param name="guid">The GUID.</param>
-	public static string? WhyNoTemplateField(Es2MissionDocument document, MsnField field, short guid) {
+	public static string? WhyNoTemplateField(MissionDocument document, MsnField field, short guid) {
 		if (field.Row is not (>= 12 and <= 14) || document.Layout.Entry(field.Row, guid) == null) {
 			return "It is not a HERC, flyer or structure in the mission.";
 		}
@@ -611,22 +612,17 @@ public static class RandomTableEditing {
 			return "That field is its own, not a template's.";
 		}
 
-		var range = (document.RecordAt(template) switch {
-			MechRosterEntry144 mech => mech.ConditionRef,
-			FlyerRosterEntry102 flyer => flyer.ConditionRef,
-			BaseRosterEntry62 structure => structure.ConditionRef,
-			_ => (short)-1,
-		});
+		short range = document.RecordAt(template) is IConditioned conditioned ? conditioned.ConditionRef : (short)-1;
 		return TableOfRange(document, range) is { } table && Table(document, table) is { WhyFixed: null } ? null
 			: "The table it picks from is shown only.";
 	}
 
-	/// <summary>A random table key no type-3 record and no record of rows 6 to 8 and 12 to 15 carries: one past the largest of them, at least 0 (the editor's choice).</summary>
+	/// <summary>A random table key no type-3 record and no record of any other row carries: one past the largest of them, at least 0 (the editor's choice).</summary>
 	/// <param name="document">The mission document.</param>
-	public static short NewKey(Es2MissionDocument document) {
+	public static short NewKey(MissionDocument document) {
 		var keys = ConditionEditing.Records(document).Where(record => record.Type == ConditionEditing.RandomTable)
 			.Select(record => record.FlagIndexOrRangeLower).ToList();
-		foreach (int row in new[] { 6, 7, 8, 12, 13, 14, 15 }) {
+		foreach (int row in PickingRows(document)) {
 			keys.AddRange(document.Row(row).Cast<MapObject>().Select(KeyOf));
 		}
 
@@ -651,7 +647,7 @@ public static class RandomTableEditing {
 	}
 
 	// Deletes <table>, its ranges and their templates, inside the caller's change.
-	private static void Delete(Es2MissionDocument document, RandomTable table) {
+	private static void Delete(MissionDocument document, RandomTable table) {
 		foreach (var option in table.Options.OrderByDescending(option => option.Template.Index)) {
 			document.RemoveAt(option.Template.Row, option.Template.Index);
 		}
@@ -665,7 +661,7 @@ public static class RandomTableEditing {
 
 	// Deletes <table>, found unedited before the caller's change, inside it when WhyNoDelete then allows it: nothing picks from
 	// it any more and nothing else references it.
-	private static void DeleteIfUnedited(Es2MissionDocument document, short table) {
+	private static void DeleteIfUnedited(MissionDocument document, short table) {
 		if (WhyNoDelete(document, table) == null) {
 			Delete(document, Table(document, table)!);
 		}
@@ -674,22 +670,22 @@ public static class RandomTableEditing {
 	// Whether <table> is as CreateTable made it for <record>, the key record of a GUID picking from it: requiring nothing, one
 	// option taking every roll, and that option's template the same as <record> where a pick copies it. Deleting it then loses
 	// nothing the record does not hold itself.
-	private static bool Unedited(Es2MissionDocument document, RandomTable table, MapObject record) {
+	private static bool Unedited(MissionDocument document, RandomTable table, MapObject record) {
 		if (table.Requires != -1 || table.Options.Count != 1 || table.Leftover != 0
 				|| document.RecordAt(table.Options[0].Template) is not { } template) {
 			return false;
 		}
 
 		var picked = (MapObject)MsnRows.CopyRecord(record);
-		CopyPayload(template, picked);
+		CopyPayload(document.Schema, table.Row, template, picked);
 		return MsnRows.SameRecord(picked, record);
 	}
 
 	// Writes <table>'s bound for <percents> (ChanceBound) and <ranges>' ends from them, inside the caller's change.
-	private static void WriteChances(Es2MissionDocument document, short table, IReadOnlyList<short> ranges, IReadOnlyList<decimal> percents) {
+	private static void WriteChances(MissionDocument document, short table, IReadOnlyList<short> ranges, IReadOnlyList<decimal> percents) {
 		short bound = ChanceBound(percents);
 		if (ConditionEditing.Record(document, table).ComparisonOperand != bound) {
-			document.Rewrite<MissionCondition14>(ConditionRow, ConditionEditing.IndexOf(document, table)!.Value,
+			document.RewriteAt<MissionCondition14>(ConditionRow, ConditionEditing.IndexOf(document, table)!.Value,
 				record => record.ComparisonOperand = bound);
 		}
 
@@ -700,7 +696,7 @@ public static class RandomTableEditing {
 			start += draws;
 			var record = ConditionEditing.Record(document, ranges[i]);
 			if (record.FlagIndexOrRangeLower != low || record.OperatorOrRangeUpperOrResult != high) {
-				document.Rewrite<MissionCondition14>(ConditionRow, ConditionEditing.IndexOf(document, ranges[i])!.Value, range => {
+				document.RewriteAt<MissionCondition14>(ConditionRow, ConditionEditing.IndexOf(document, ranges[i])!.Value, range => {
 					range.FlagIndexOrRangeLower = low;
 					range.OperatorOrRangeUpperOrResult = high;
 				});
@@ -712,48 +708,28 @@ public static class RandomTableEditing {
 	private static void MakeTemplate(MapObject record, short range) {
 		record.GUID = -1;
 		SetKey(record, -1);
-		switch (record) {
-			case MechRosterEntry144 mech: mech.ConditionRef = range; break;
-			case FlyerRosterEntry102 flyer: flyer.ConditionRef = range; break;
-			case BaseRosterEntry62 structure: structure.ConditionRef = range; break;
-			default: throw new InvalidOperationException($"A {record.GetType().Name} is not a template the editor makes.");
-		}
+		((IConditioned)record).ConditionRef = range;
 	}
 
-	/// <summary>
-	/// Copies the span a user takes from its template (docs/retail/formats/msn-mission-file.md#random-tables) from one record into
-	/// another, records of the same roster row: row 12's <c>0x08</c>-<c>0x8f</c> but <c>0x4a</c>, row 13's
-	/// <c>0x08</c>-<c>0x65</c> but <c>0x36</c>, row 14's <c>0x08</c>-<c>0x3d</c> but <c>0x0e</c>; the pair count each leaves
-	/// out stays the target's.
-	/// </summary>
+	/// <summary>Copies the spans a user takes from its template (<see cref="MissionRow.TemplateCopy"/>) from one record of a roster row into another.</summary>
+	/// <param name="schema">The game's schema.</param>
+	/// <param name="row">The records' row.</param>
 	/// <param name="from">The record to copy from.</param>
 	/// <param name="to">The record to copy into.</param>
-	private static void CopyPayload(MapObject from, MapObject to) {
-		switch ((from, to)) {
-			case (MechRosterEntry144 a, MechRosterEntry144 b):
-				b.AiRadarActive = a.AiRadarActive; b.AiCruiseSpeed = a.AiCruiseSpeed; b.DeadZone = (short[])a.DeadZone.Clone();
-				b.TypeIndex = a.TypeIndex; b.WeaponRefs = (short[])a.WeaponRefs.Clone(); b.PositionRef = a.PositionRef;
-				b.HeadingRef = a.HeadingRef; b.OutOfActionReport = (short[])a.OutOfActionReport.Clone();
-				b.WeaponSecondary = (short[])a.WeaponSecondary.Clone(); b.Constant2 = a.Constant2;
-				b.EngagementActionRef = a.EngagementActionRef; b.DefeatActionRef = a.DefeatActionRef;
-				b.StartingCondition = a.StartingCondition;
-				break;
-			case (FlyerRosterEntry102 a, FlyerRosterEntry102 b):
-				b.FlagSpan = (short[])a.FlagSpan.Clone(); b.PositionRef = a.PositionRef; b.HeadingRef = a.HeadingRef;
-				b.TypeIndex = a.TypeIndex; b.OutOfActionReport = (short[])a.OutOfActionReport.Clone();
-				b.EngagementActionRef = a.EngagementActionRef; b.DefeatActionRef = a.DefeatActionRef; b.UnkVal_100 = a.UnkVal_100;
-				break;
-			case (BaseRosterEntry62 a, BaseRosterEntry62 b):
-				b.TypeIndex = a.TypeIndex; b.PositionRef = a.PositionRef; b.HeadingRef = a.HeadingRef;
-				b.OutOfActionReport = (short[])a.OutOfActionReport.Clone(); b.EngagementActionRef = a.EngagementActionRef;
-				b.DefeatActionRef = a.DefeatActionRef; b.StartingCondition = a.StartingCondition;
-				break;
-			default:
-				throw new InvalidOperationException($"A {from.GetType().Name}'s payload is not copied into a {to.GetType().Name}.");
+	private static void CopyPayload(MissionSchema schema, int row, MapObject from, MapObject to) {
+		short[] source = schema.Words(from), words = schema.Words(to);
+		foreach (var span in schema.Row(row).TemplateCopy) {
+			Array.Copy(source, span.First, words, span.First, span.Count);
 		}
+
+		MsnRows.Assign(schema.Record(row, words), to);
 	}
 
-	private static IEnumerable<MsnRecordId> RecordsOf(Es2MissionDocument document, int row, short guid) {
+	// The rows whose records can pick from a random table, in file order.
+	private static IEnumerable<int> PickingRows(MissionDocument document) =>
+		document.Schema.Rows.Where(row => row.TemplateCopy.Count > 0).Select(row => row.Number);
+
+	private static IEnumerable<MsnRecordId> RecordsOf(MissionDocument document, int row, short guid) {
 		var records = document.Row(row);
 		for (int i = 0; i < records.Length; i++) {
 			if (records.GetValue(i) is MapObject record && record.GUID == guid) {
@@ -763,32 +739,16 @@ public static class RandomTableEditing {
 	}
 
 	// Whether a HERC group 0 references picks by <key>: a squad record a table drives, which the editor leaves alone.
-	private static bool PickedBySquad(Es2MissionDocument document, short key) =>
-		SquadRoster.Squad(document) != -1
+	private static bool PickedBySquad(MissionDocument document, short key) =>
+		document.Layout.Squad != -1
 		&& Users(document, key).Any(id => id.Row == 12 && document.RecordAt(id) is { GUID: not -1 } herc
-			&& RosterDeletion.Check(document, 12, herc.GUID).InSquad);
+			&& document.InSquad(12, herc.GUID));
 
 	/// <summary>A record's random table key, <c>-1</c> for one that picks from no table or a row that has none.</summary>
 	/// <param name="record">The record.</param>
-	private static short KeyOf(MapObject record) => record switch {
-		MapPoint22 point => point.RandomTableKey,
-		Heading10 heading => heading.RandomTableKey,
-		WaypointGroup route => route.RandomTableKey,
-		MechRosterEntry144 mech => mech.RandomTableKey,
-		FlyerRosterEntry102 flyer => flyer.RandomTableKey,
-		BaseRosterEntry62 structure => structure.RandomTableKey,
-		MissionOrder22 order => order.RandomTableKey,
-		_ => -1,
-	};
+	private static short KeyOf(MapObject record) => record is IRandomPicker picker ? picker.RandomTableKey : (short)-1;
 
-	private static void SetKey(MapObject record, short key) {
-		switch (record) {
-			case MechRosterEntry144 mech: mech.RandomTableKey = key; break;
-			case FlyerRosterEntry102 flyer: flyer.RandomTableKey = key; break;
-			case BaseRosterEntry62 structure: structure.RandomTableKey = key; break;
-			default: throw new InvalidOperationException($"A {record.GetType().Name}'s random table key is not set here.");
-		}
-	}
+	private static void SetKey(MapObject record, short key) => ((IRandomPicker)record).RandomTableKey = key;
 
 	private static string KindOf(int row) => row switch {
 		12 => "HERC",

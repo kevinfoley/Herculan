@@ -44,6 +44,15 @@ internal static class MsnRows {
 		return copy;
 	}
 
+	/// <summary>Gives a record every value of another of its type, which is not used again: they share its arrays.</summary>
+	/// <param name="from">The record to take the values of.</param>
+	/// <param name="to">The record to write.</param>
+	public static void Assign(object from, object to) {
+		foreach (var property in from.GetType().GetProperties().Where(property => property.CanWrite)) {
+			property.SetValue(to, property.GetValue(from));
+		}
+	}
+
 	/// <summary>
 	/// Whether two records of one type hold the same values, each <see cref="short"/> array and row 17's
 	/// <see cref="CounterPair"/> array compared element by element, as <see cref="CopyRecord"/> copies them.

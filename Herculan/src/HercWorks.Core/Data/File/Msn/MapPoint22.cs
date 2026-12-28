@@ -5,7 +5,7 @@ namespace HercWorks.Core.Data.File.Msn;
 /// the file names one of these. See docs/retail/formats/msn-mission-file.md, "Row #6 field decode", and
 /// <see cref="RandomTableKey"/>/<see cref="SumFlag"/> for the two ways a point is computed at load.
 /// </summary>
-public class MapPoint22 : MapObject {
+public class MapPoint22 : MapObject, IConditioned, IRandomPicker {
 	/// <summary>0x02 — condition ref.</summary>
 	public short ConditionRef { get; set; }
 	public const int ConditionRefWord = 0x02 / 2;

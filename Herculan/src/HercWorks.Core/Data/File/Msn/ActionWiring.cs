@@ -29,7 +29,7 @@ public static class ActionWiring {
 	/// <param name="group">The group's row-16 GUID.</param>
 	public static string? WhyNoDeployment(Es2MissionDocument document, short group) =>
 		document.Layout.Entry(GroupRow, group) == null ? $"The mission has no group {group}."
-			: group == SquadRoster.Squad(document) ? "The player's squad is in the mission from the start."
+			: group == document.Layout.Squad ? "The player's squad is in the mission from the start."
 			: null;
 
 	/// <summary>Sets a row-16 group's deployment action, a row-10 GUID, or <c>-1</c> for none.</summary>
@@ -58,7 +58,7 @@ public static class ActionWiring {
 			return "It is not in the mission.";
 		}
 
-		short squad = SquadRoster.Squad(document);
+		short squad = document.Layout.Squad;
 		return row == MechRow && squad != -1 && (document.Mission.Groups ?? []).Any(record => record.GUID == squad && record.MemberRefs.Contains(guid))
 			? "A machine of the player's squad is built from player.mec, not its record."
 			: null;

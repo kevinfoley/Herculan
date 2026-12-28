@@ -206,7 +206,7 @@ public class RosterDeletionTests {
 
 		Assert.DoesNotContain(document.Mission.Orders!, record => record.GUID == 20);
 		Assert.Contains(document.Mission.Orders!, record => record.GUID == 21);
-		Assert.False(RouteEditing.Namers(document, 5).Any);
+		Assert.Empty(RouteEditing.Namers(document, 5));
 	}
 
 	private static Es2MissionDocument Open(SyntheticMsn msn) =>

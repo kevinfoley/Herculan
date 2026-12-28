@@ -6,13 +6,13 @@ namespace Herculan.Es2.Editor;
 /// A Present when, and what a record's variations change, in sentences a designer reads.
 /// </summary>
 internal static class PresenceSentences {
-	/// <summary>The operators' words, flag on the left, in <see cref="ConditionEditing.Operators"/>' order.</summary>
+	/// <summary>The operators' words, flag on the left, in <see cref="MissionSchema.Operators"/>' order.</summary>
 	private static readonly string[] OperatorWords = ["is", "is not", "is less than", "is at most", "is more than", "is at least"];
 
 	/// <summary>An operator in words ("is more than"), flag on the left; its code for one the load does not read.</summary>
 	/// <param name="op">The operator's code.</param>
 	public static string Operator(short op) =>
-		ConditionEditing.Operators.ToList().IndexOf(op) is >= 0 and var index ? OperatorWords[index] : $"(code {op})";
+		Es2MissionSchema.Instance.Operators.Select(known => known.Code).ToList().IndexOf(op) is >= 0 and var index ? OperatorWords[index] : $"(code {op})";
 
 	/// <summary>The whole sentence: "Present: always.", "Present only when ... .", "Present in about 50% of loads."; for null, that it varies.</summary>
 	public static string Presence(PresenceRule? rule) => rule switch {

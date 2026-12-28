@@ -1,3 +1,5 @@
+using HercWorks.Core.Io.Transform.Common;
+
 namespace HercWorks.Core.Data.File.Msn;
 
 /// <summary>How a mission's records touch a campaign variable (<see cref="CampaignVariableUses"/>).</summary>
@@ -58,7 +60,7 @@ public static class CampaignVariableUses {
 
 		void Count(IEnumerable<(short Variable, VariableUse Use)> touches) {
 			foreach (var (variable, use) in touches.Distinct()) {
-				if (variable is < 0 or >= ConditionEditing.Flags) {
+				if (variable is < 0 or >= MissionGenerator.CampaignFlagCount) {
 					continue;
 				}
 

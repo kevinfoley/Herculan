@@ -2,7 +2,7 @@ namespace HercWorks.Core.Data.File.Msn;
 
 /// <summary>
 /// The player's squad in a <see cref="Es2MissionDocument"/>'s layout, and its squadmates added and removed as record edits. The
-/// squad is group 0, the first row-16 entry of the layout (<see cref="Squad(Es2MissionLayout)"/>): its first member is the
+/// squad is group 0, the first row-16 entry of the layout (<see cref="MissionLayout.Squad"/>): its first member is the
 /// player's HERC, and the members set in an unbroken run from its second slot are the squadmates, one squad position each,
 /// in slot order, which is how the shell's squad build reads them (<c>Squad_SetPositionsInPlay</c> (<c>004102ff</c>),
 /// docs/retail/shell/main-menu.md#starting-a-practice-mission). So an add names the new record in the slot just past the
@@ -27,13 +27,6 @@ public static class SquadRoster {
 	private const int MechRow = 12;
 	private const int GroupRow = 16;
 	private const short MechRoster = 0;
-
-	/// <summary>The row-16 GUID of group 0, the player's squad: the layout's first group; <c>-1</c> when it has none.</summary>
-	/// <param name="layout">The mission's layout.</param>
-	public static short Squad(Es2MissionLayout layout) => layout.Entries(GroupRow) is { Count: > 0 } groups ? groups[0].Guid : (short)-1;
-
-	/// <inheritdoc cref="Squad(Es2MissionLayout)"/>
-	public static short Squad(Es2MissionDocument document) => Squad(document.Layout);
 
 	/// <summary>
 	/// The row-12 GUID a member slot of group 0 names, as its base gives it, or <c>-1</c> when it names
@@ -70,7 +63,7 @@ public static class SquadRoster {
 	/// <param name="document">The mission document.</param>
 	public static string? WhyNoAdd(Es2MissionDocument document) {
 		var layout = document.Layout;
-		if (Squad(layout) == -1) {
+		if (layout.Squad == -1) {
 			return "The mission has no player's squad.";
 		}
 
@@ -107,7 +100,7 @@ public static class SquadRoster {
 			throw new InvalidOperationException(reason);
 		}
 
-		short squad = Squad(document);
+		short squad = document.Layout.Squad;
 		int slot = Positions(document.Layout);
 		short added = -1;
 		var change = document.Change(() => {
@@ -139,7 +132,7 @@ public static class SquadRoster {
 		}
 
 		var check = RosterDeletion.Check(document, MechRow, guid);
-		short squad = Squad(layout);
+		short squad = layout.Squad;
 		return check.EmptiedGroups.Any(emptied => emptied.Group == squad) ? null : (guid, check);
 	}
 
@@ -161,7 +154,7 @@ public static class SquadRoster {
 		}
 
 		var layout = document.Layout;
-		short squad = Squad(layout);
+		short squad = layout.Squad;
 		int positions = Positions(layout);
 		var later = Enumerable.Range(member + 1, positions - member - 1).Select(slot => Member(layout, slot)).ToList();
 		return document.Change(() => {

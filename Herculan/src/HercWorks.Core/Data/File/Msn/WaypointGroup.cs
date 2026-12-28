@@ -6,7 +6,7 @@ namespace HercWorks.Core.Data.File.Msn;
 /// on disk, though VSHELL's in-memory slot is 6. See docs/retail/formats/msn-mission-file.md, "Row #8 field
 /// decode".
 /// </summary>
-public class WaypointGroup : MapObject {
+public class WaypointGroup : MapObject, IConditioned, IRandomPicker {
 	/// <summary>0x02 — condition ref. ES2's files set it only on records whose GUID is -1, i.e. templates; ES1's on others too.</summary>
 	public short ConditionRef { get; set; }
 	public const int ConditionRefWord = 0x02 / 2;

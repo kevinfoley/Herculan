@@ -70,9 +70,9 @@ public class RecordConditionsTests {
 			.Add(16, Orders(Group(10, Hercs, position: -1, condition: -1, 0), 21, 20))
 			.Add(16, Orders(Group(11, Hercs, position: -1, condition: -1, 0), 22, 20)));
 
-		Assert.NotNull(RecordConditions.WhyNoPresence(document, PresenceTarget.OrderSlot(10, 0), Fails));
+		Assert.NotNull(RecordConditions.WhyNoPresence(document, new OrderPresence(10, 0), Fails));
 
-		RecordConditions.SetPresence(document, PresenceTarget.OrderSlot(10, 1), Fails, out short written);
+		RecordConditions.SetPresence(document, new OrderPresence(10, 1), Fails, out short written);
 
 		Assert.NotEqual(20, written);
 		Assert.Equal(written, Assert.Single(document.Mission.Groups!, record => record.GUID == 10).OrderRefs[1]);

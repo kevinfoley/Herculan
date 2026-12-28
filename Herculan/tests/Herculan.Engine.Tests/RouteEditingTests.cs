@@ -159,8 +159,7 @@ public class RouteEditingTests {
 
 		var namers = RouteEditing.Namers(document, 5);
 
-		Assert.Equal(new MsnRecordId(17, 0), Assert.Single(namers.Objectives));
-		Assert.Equal(new MsnRecordId(16, 0), Assert.Single(namers.Groups));
+		Assert.Equal([new MsnRecordId(16, 0), new MsnRecordId(17, 0)], namers);
 		Assert.Throws<InvalidOperationException>(() => RouteEditing.Delete(document, 5));
 		Assert.Equal(opened, Write(document));
 	}

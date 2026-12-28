@@ -237,7 +237,7 @@ public static class MissionCheck {
 		short subject = objective.SubjectRef;
 		return objective.ConditionCode == WrittenOff && objective.SubjectKind switch {
 			3 => Invulnerable(subject),
-			0 => subject != SquadRoster.Squad(layout)
+			0 => subject != layout.Squad
 				&& layout.Entry<MissionGroup164>(subject)?.Fields is { MemberKind: 2, Side: CybridSide } group
 				&& group.MemberRefs.Any(member => member != -1 && Invulnerable(member)),
 			_ => false,
@@ -253,7 +253,7 @@ public static class MissionCheck {
 	/// <param name="layout">The mission layout.</param>
 	/// <param name="group">The group's row-16 GUID.</param>
 	public static short? EmptyUnless(Es2MissionLayout layout, short group) {
-		if (group == SquadRoster.Squad(layout) || layout.Entry(GroupRow, group) is not { Fields: MissionGroup164 fields } entry) {
+		if (group == layout.Squad || layout.Entry(GroupRow, group) is not { Fields: MissionGroup164 fields } entry) {
 			return null;
 		}
 
@@ -285,7 +285,7 @@ public static class MissionCheck {
 	/// </summary>
 	/// <param name="layout">The mission layout.</param>
 	public static bool SquadHasOrderTarget(Es2MissionLayout layout) =>
-		layout.Entry<MissionGroup164>(SquadRoster.Squad(layout))?.Fields is { } squad
+		layout.Entry<MissionGroup164>(layout.Squad)?.Fields is { } squad
 		&& squad.OrderRefs.Any(order => layout.Entry<MissionOrder22>(order)?.Fields is { } fields
 			&& SubjectRow(fields.SubjectKind) is { } row && fields.SubjectRef != -1 && layout.Entry(row, fields.SubjectRef) != null);
 
@@ -317,7 +317,7 @@ public static class MissionCheck {
 	private sealed class Checker(Es2MissionLayout layout, MissionFile file, Func<int, bool>? isInvulnerable) {
 		private readonly MissionFileTransformer _codec = new();
 		private readonly HashSet<(MissionCheckKind, int, int, string)> _seen = new();
-		private readonly short _squad = SquadRoster.Squad(layout);
+		private readonly short _squad = layout.Squad;
 
 		public List<MissionCheckFinding> Findings { get; } = new();
 

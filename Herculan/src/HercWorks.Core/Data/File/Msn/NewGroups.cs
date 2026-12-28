@@ -72,7 +72,7 @@ internal static class NewGroups {
 			return (GroupOrders.Patrol, -1, -1);
 		}
 
-		short squad = SquadRoster.Squad(document);
+		short squad = document.Layout.Squad;
 		if (squad == -1) {
 			throw new InvalidOperationException("The mission has no group 0, the player's squad, for the new group to hunt.");
 		}

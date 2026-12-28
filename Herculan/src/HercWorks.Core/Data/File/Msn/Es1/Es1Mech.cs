@@ -6,7 +6,7 @@ namespace HercWorks.Core.Data.File.Msn.Es1;
 /// the doc calls exported are copied to <c>data\script.dat</c> without the load reading them; what they
 /// mean is open (docs/es1/formats/msn-mission-file.md#open).
 /// </summary>
-public class Es1Mech : MapObject {
+public class Es1Mech : MapObject, IConditioned, IRandomPicker {
 	/// <summary>0x02 — condition ref.</summary>
 	public short ConditionRef { get; set; }
 

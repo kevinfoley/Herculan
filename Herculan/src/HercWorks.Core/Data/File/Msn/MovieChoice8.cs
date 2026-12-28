@@ -6,7 +6,7 @@ namespace HercWorks.Core.Data.File.Msn;
 /// and are given its <see cref="Value"/> — the briefing or debrief movie id.
 /// See docs/retail/formats/msn-mission-file.md, "Row #3 field decode".
 /// </summary>
-public class MovieChoice8 : MapObject {
+public class MovieChoice8 : MapObject, IConditioned {
 	/// <summary>0x02 — condition ref.</summary>
 	public short ConditionRef { get; set; }
 	public const int ConditionRefWord = 0x02 / 2;

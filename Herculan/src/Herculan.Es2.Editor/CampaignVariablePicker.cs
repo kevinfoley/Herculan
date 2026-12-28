@@ -1,5 +1,6 @@
 using System.Numerics;
 using HercWorks.Core.Data.File.Msn;
+using HercWorks.Core.Io.Transform.Common;
 using Herculan.Engine.Platform;
 using ImGuiNET;
 
@@ -48,7 +49,7 @@ internal sealed class CampaignVariablePicker {
 
 		ImGui.SetNextItemWidth(-1f);
 		ImGui.InputTextWithHint("##filter", "Type a name or a number", ref _filter, 64);
-		short? typed = short.TryParse(_filter.Trim(), out short number) && number is >= 0 and < ConditionEditing.Flags
+		short? typed = short.TryParse(_filter.Trim(), out short number) && number is >= 0 and < MissionGenerator.CampaignFlagCount
 			? number
 			: null;
 
@@ -70,7 +71,7 @@ internal sealed class CampaignVariablePicker {
 				chosen = variable;
 			}
 		} else {
-			EditorText.Note($"Type its number, 0 to {ConditionEditing.Flags - 1}, in the box above: for one another mission "
+			EditorText.Note($"Type its number, 0 to {MissionGenerator.CampaignFlagCount - 1}, in the box above: for one another mission "
 				+ (forWrite ? "tests." : "sets."));
 		}
 

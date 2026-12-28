@@ -6,7 +6,7 @@ namespace HercWorks.Core.Data.File.Msn;
 /// activates when its subject stands in one. See docs/retail/formats/msn-mission-file.md, "Row #9 field
 /// decode", and docs/retail/simulation/mission-deployment.md#the-areas--block-4-resolved-by-triggerarea_resolve-00423358.
 /// </summary>
-public class TriggerArea12 : MapObject {
+public class TriggerArea12 : MapObject, IConditioned {
 	/// <summary>0x02 — condition ref.</summary>
 	public short ConditionRef { get; set; }
 	public const int ConditionRefWord = 0x02 / 2;

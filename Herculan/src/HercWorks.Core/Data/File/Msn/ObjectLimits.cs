@@ -16,7 +16,7 @@ public static class ObjectLimits {
 	/// <summary>The objects a layout puts in the simulation: the squad's machines and every object of a group.</summary>
 	/// <param name="layout">The mission layout.</param>
 	public static int Count(Es2MissionLayout layout) {
-		short squad = SquadRoster.Squad(layout);
+		short squad = layout.Squad;
 		int objects = Enumerable.Range(MechRow, BaseRow - MechRow + 1)
 			.Sum(row => layout.Entries(row).Count(entry => entry.Presence.Group != -1 && entry.Presence.Group != squad));
 		return objects + SquadRoster.Positions(layout);

@@ -55,7 +55,7 @@ internal sealed class PresentWhenView {
 		if (why == null) {
 			DrawClauses(target, reading.Rule!);
 		} else if (why == RecordConditions.SquadPresence
-				|| (target == PresenceTarget.OrderSlot(target.Group, 0) && why == GroupOrders.WhyNeedsFirstOrder(source, target.Group))) {
+				|| (target is OrderPresence { Slot: 0 } order && why == GroupOrders.WhyNeedsFirstOrder(source, order.Group))) {
 			// The squad's records, and the first order every such group keeps: said on hover, not under every one of them.
 			EditorText.Tooltip(why);
 		} else {
@@ -67,7 +67,7 @@ internal sealed class PresentWhenView {
 		DrawVariations(source, target);
 		if (records.Any(record => record.Condition != RecordConditions.Always)) {
 			// Group_OrderTick moves on only to a next slot that holds an order (handoff "Orders").
-			if (target.Slot > 0) {
+			if (target is OrderPresence { Slot: > 0 }) {
 				EditorText.Note("Where it is absent, the group stops at the order before it.");
 			}
 
@@ -193,7 +193,7 @@ internal sealed class PresentWhenView {
 		var clause = rule.Variables[index];
 		ImGui.SetNextItemWidth(width * 0.55f);
 		if (EditorText.BeginCombo("##operator", PresenceSentences.Operator(clause.Operator))) {
-			foreach (short op in ConditionEditing.Operators) {
+			foreach (short op in Es2MissionSchema.Instance.Operators.Select(known => known.Code)) {
 				if (ImGui.Selectable(PresenceSentences.Operator(op), op == clause.Operator) && op != clause.Operator) {
 					Ask(target, rule, rule.WithVariable(index, clause with { Operator = op }));
 				}
@@ -210,7 +210,7 @@ internal sealed class PresentWhenView {
 	}
 
 	// The variable row not yet filled: picking a variable adds its clause, "is more than 0" as a new flag test reads
-	// (ConditionEditing.NewOperator, NewValue).
+	// (MissionSchema.NewTest).
 	private void DrawNewVariable(PresenceTarget target, PresenceRule rule) {
 		ImGui.PushID("adding");
 		if (rule.Variables.Count > 0) {
@@ -219,7 +219,7 @@ internal sealed class PresentWhenView {
 
 		if (_picker.Draw("##variable", null, _editor.Source) is { } variable) {
 			_adding = null;
-			Ask(target, rule, rule.WithVariableAdded(new VariableClause(variable, ConditionEditing.NewOperator, ConditionEditing.NewValue)));
+			Ask(target, rule, rule.WithVariableAdded(Es2MissionSchema.Instance.NewTest with { Variable = variable }));
 		}
 
 		if (ImGui.Button("Cancel")) {
@@ -427,7 +427,7 @@ internal sealed class PresentWhenView {
 			return "Always";
 		}
 
-		string described = ConditionEditing.Describe(source.Mission, condition) ?? "missing";
+		string described = ConditionEditing.Describe(source, condition) ?? "missing";
 		return separator == ':' ? $"Condition {condition}: {described}" : $"condition {condition} ({described})";
 	}
 }

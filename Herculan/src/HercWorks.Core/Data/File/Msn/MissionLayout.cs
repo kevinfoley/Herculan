@@ -71,6 +71,12 @@ public abstract class MissionLayout {
 	public IReadOnlyList<short> HeaderWords =>
 		Header?.Words ?? Enumerable.Range(0, MissionSchema.HeaderWordCount).Select(MissionSchema.HeaderUnset).ToArray();
 
+	/// <summary>
+	/// The row-16 GUID of group 0, the player's squad: the first group in both games
+	/// (docs/es1/formats/msn-mission-file.md#groups); <c>-1</c> when the mission has no group.
+	/// </summary>
+	public short Squad => Entries(GroupRow) is { Count: > 0 } groups ? groups[0].Guid : (short)-1;
+
 	/// <summary>Every row-1 GUID but <c>-1</c>, in the order of its first record.</summary>
 	public IReadOnlyList<LayoutCondition> Conditions => _conditions;
 

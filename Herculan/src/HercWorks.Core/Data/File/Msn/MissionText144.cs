@@ -7,7 +7,7 @@ namespace HercWorks.Core.Data.File.Msn;
 /// (<see cref="Script.ScriptDat.ObjectiveTextRefs"/>). See docs/retail/formats/msn-mission-file.md,
 /// "Row #4 field decode".
 /// </summary>
-public class MissionText144 {
+public class MissionText144 : IConditioned {
 	/// <summary>0x00 — condition ref.</summary>
 	public short ConditionRef { get; set; }
 	public const int ConditionRefWord = 0x00 / 2;

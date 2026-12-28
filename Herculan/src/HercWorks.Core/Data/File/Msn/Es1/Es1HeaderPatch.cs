@@ -5,7 +5,7 @@ namespace HercWorks.Core.Data.File.Msn.Es1;
 /// indices. The load applies each patch whose condition passes and keeps none
 /// (docs/es1/formats/msn-mission-file.md#header-patches).
 /// </summary>
-public class Es1HeaderPatch {
+public class Es1HeaderPatch : IConditioned {
 	/// <summary>0x00 — condition ref.</summary>
 	public short ConditionRef { get; set; }
 

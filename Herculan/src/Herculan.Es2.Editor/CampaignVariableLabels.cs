@@ -200,7 +200,7 @@ internal static class CampaignVariableLabels {
 		return held.Count == 1 ? held[0] : null;
 	}
 
-	/// <summary>Whether a clause holds with its variable at a value, flag on the left (<see cref="ConditionEditing.OperatorText"/>).</summary>
+	/// <summary>Whether a clause holds with its variable at a value, flag on the left (<see cref="MissionSchema.OperatorText"/>).</summary>
 	/// <param name="clause">The clause.</param>
 	/// <param name="value">The variable's value.</param>
 	public static bool Holds(VariableClause clause, short value) => clause.Operator switch {

@@ -12,7 +12,7 @@ public static class MapMarkerLimits {
 	/// <summary>The markers a layout puts on the map: the squad's route markers, one per object, and the nav marker's.</summary>
 	/// <param name="layout">The mission layout.</param>
 	public static int Count(Es2MissionLayout layout) =>
-		RouteMarkers(layout, SquadRoster.Squad(layout)) + ObjectLimits.Count(layout) + 1;
+		RouteMarkers(layout, layout.Squad) + ObjectLimits.Count(layout) + 1;
 
 	/// <summary>The markers DBSIM builds.</summary>
 	public static int Cap => ScriptDatLint.MapMarkerCap;

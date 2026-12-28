@@ -32,8 +32,8 @@ public abstract class MissionDocument {
 	/// <summary>The edits made so far inside <see cref="Change"/>, or null outside one.</summary>
 	private List<MsnEdit>? _change;
 
-	/// <summary>Every field naming each point, by the point's GUID; null until asked for after a <see cref="Rebuild"/>.</summary>
-	private ILookup<short, PointRef>? _pointRefs;
+	/// <summary>Every field naming each record, by the record's row and GUID; null until asked for after a <see cref="Rebuild"/>.</summary>
+	private ILookup<(int Row, short Guid), PointRef>? _naming;
 
 	/// <summary>A derived document builds itself with <see cref="Rebuild"/> once its own members are set.</summary>
 	/// <param name="schema">The schema of the mission's game.</param>
@@ -58,7 +58,7 @@ public abstract class MissionDocument {
 
 	/// <summary>Builds <see cref="Layout"/> from the records, and whatever else the game's document keeps in step with them.</summary>
 	private protected void Rebuild() {
-		_pointRefs = null;
+		_naming = null;
 		Layout = BuildLayout();
 		Rebuilt();
 	}
@@ -100,13 +100,23 @@ public abstract class MissionDocument {
 	/// 1 a box's second corner.
 	/// </summary>
 	/// <param name="point">The row-6 GUID.</param>
-	public IReadOnlyList<PointRef> PointRefs(short point) {
-		_pointRefs ??= Naming(PointRow).ToLookup(naming => naming.Guid, naming => new PointRef(naming.Record, naming.Slot));
-		return _pointRefs[point].ToList();
+	public IReadOnlyList<PointRef> PointRefs(short point) => Naming(PointRow, point).ToList();
+
+	/// <summary>
+	/// Every record that names a GUID of a row by a ref, each once, in row and file order, whatever its condition
+	/// (<see cref="MissionSchema.References"/>).
+	/// </summary>
+	/// <param name="row">The named record's row.</param>
+	/// <param name="guid">Its GUID.</param>
+	public IReadOnlyList<MsnRecordId> Namers(int row, short guid) => Naming(row, guid).Select(naming => naming.Record).Distinct().ToList();
+
+	// Every field naming GUID <guid> of row <row>, in row and file order.
+	private IEnumerable<PointRef> Naming(int row, short guid) {
+		_naming ??= Naming().ToLookup(naming => naming.Named, naming => naming.By);
+		return _naming[(row, guid)];
 	}
 
-	// Every field naming a record of row <named>, in row and file order.
-	private IEnumerable<(MsnRecordId Record, short Guid, int Slot)> Naming(int named) {
+	private IEnumerable<((int Row, short Guid) Named, PointRef By)> Naming() {
 		foreach (var row in Schema.Rows) {
 			if (row.Find(Mission) is not object?[] records) {
 				continue;
@@ -114,12 +124,31 @@ public abstract class MissionDocument {
 
 			for (int i = 0; i < records.Length; i++) {
 				foreach (var reference in records[i] is { } record ? Schema.References(record) : []) {
-					if (reference.Row == named) {
-						yield return (new MsnRecordId(row.Number, i), reference.Guid, reference.Slot);
-					}
+					yield return ((reference.Row, reference.Guid), new PointRef(new MsnRecordId(row.Number, i), reference.Slot));
 				}
 			}
 		}
+	}
+
+	/// <summary>The condition ref of each line of the mission's text, in the text file's order; none for a game whose text names no condition.</summary>
+	internal virtual IEnumerable<short> TextConditions => [];
+
+	/// <summary>
+	/// Whether a roster GUID is a member of the player's squad: a HERC that a record of group 0
+	/// (<see cref="MissionLayout.Squad"/>) names, whatever the record's condition.
+	/// </summary>
+	/// <param name="row">The roster row, 12 to 14.</param>
+	/// <param name="guid">The GUID.</param>
+	public bool InSquad(int row, short guid) {
+		short squad = Layout.Squad;
+		if (row != MissionSchema.MechRow || squad == -1) {
+			return false;
+		}
+
+		// The group's roster is what the last of its records that sets one names, as the load's overlay leaves it.
+		var records = Records(GroupRow).Where(record => record.GUID == squad).ToList();
+		return records.Select(Schema.MemberRow).LastOrDefault(named => named != null) == row
+			&& records.Any(record => Enumerable.Range(0, Schema.MembersPerGroup).Any(slot => Schema.GroupMember(slot).Get(record) == guid));
 	}
 
 	/// <summary>

@@ -66,7 +66,7 @@ public class ConditionEditingTests {
 	[Fact]
 	public void OperatorWordingReadsAsTheLoadTests() {
 		const short value = 3;
-		foreach (short op in ConditionEditing.Operators) {
+		foreach (short op in Es2MissionSchema.Instance.Operators.Select(known => known.Code)) {
 			foreach (short flag in new short[] { value - 1, value, value + 1 }) {
 				var flags = new short[MissionGenerator.CampaignFlagCount];
 				flags[Flag] = flag;
@@ -74,7 +74,7 @@ public class ConditionEditingTests {
 					.Add(1, Condition(guid: 0, condition: -1, type: 0, lower: Flag, upper: op, operand: value))
 					.Add(6, Point(0, 1000, condition: 0)), flags);
 
-				string[] words = ConditionEditing.Describe(document.Mission, 0)!.Split(' ');
+				string[] words = ConditionEditing.Describe(document, 0)!.Split(' ');
 				Assert.Equal(["flag", Flag.ToString(), value.ToString()], new[] { words[0], words[1], words[3] });
 				bool described = words[2] switch {
 					"=" => flag == value,

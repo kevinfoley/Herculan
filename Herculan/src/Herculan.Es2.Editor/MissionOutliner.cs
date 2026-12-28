@@ -241,7 +241,7 @@ internal sealed class MissionOutliner {
 		for (int i = 0; i < records.Count; i++) {
 			var record = records[i];
 			var selection = new ConditionSelection(record.GUID);
-			Choose(selection, EditorText.WrappedSelectable($"Condition {record.GUID}: {ConditionEditing.Describe(source.Mission, record)}",
+			Choose(selection, EditorText.WrappedSelectable($"Condition {record.GUID}: {ConditionEditing.Describe(source, record)}",
 				$"condition{i}", _selection.Is(selection), DoubleClick));
 		}
 

@@ -4,7 +4,7 @@ namespace HercWorks.Core.Data.File.Msn.Es1;
 /// Row 9 (64 bytes) — a flyer (docs/es1/formats/msn-mission-file.md#flyers). Unset values and
 /// exported fields are as <see cref="Es1Mech"/>'s summary describes.
 /// </summary>
-public class Es1Flyer : MapObject {
+public class Es1Flyer : MapObject, IConditioned, IRandomPicker {
 	/// <summary>0x02 — condition ref.</summary>
 	public short ConditionRef { get; set; }
 

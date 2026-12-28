@@ -215,7 +215,7 @@ public static class MemberMoves {
 	// Why a structure cannot join row-16 group <to>: it must be a structure group, not the squad, with a member slot no record
 	// of it fills.
 	private static string? WhyNoStructureJoin(Es2MissionDocument document, short to) =>
-		to == SquadRoster.Squad(document) || document.Layout.Entry<MissionGroup164>(to)?.Fields.MemberKind != BaseRoster
+		to == document.Layout.Squad || document.Layout.Entry<MissionGroup164>(to)?.Fields.MemberKind != BaseRoster
 			? "It is not a group of structures."
 			: document.FreeMemberSlot(to) < 0 ? "It already has 20 members, as many as a group holds."
 			: null;

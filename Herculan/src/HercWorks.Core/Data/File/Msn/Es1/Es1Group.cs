@@ -4,7 +4,7 @@ namespace HercWorks.Core.Data.File.Msn.Es1;
 /// Row 11 (88 bytes) — a group (docs/es1/formats/msn-mission-file.md#groups). Unset values and
 /// exported fields are as <see cref="Es1Mech"/>'s summary describes.
 /// </summary>
-public class Es1Group : MapObject {
+public class Es1Group : MapObject, IConditioned {
 	/// <summary>0x02 — condition ref.</summary>
 	public short ConditionRef { get; set; }
 

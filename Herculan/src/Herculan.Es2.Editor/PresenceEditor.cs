@@ -87,11 +87,11 @@ internal sealed class PresenceEditor : IEditorTool {
 	/// <summary>The target of the order in a row-16 group's slot.</summary>
 	/// <param name="group">The group's row-16 GUID.</param>
 	/// <param name="slot">The order slot.</param>
-	public PresenceTarget OrderTarget(short group, int slot) => PresenceTarget.OrderSlot(group, slot);
+	public PresenceTarget OrderTarget(short group, int slot) => new OrderPresence(group, slot);
 
 	/// <summary>A row-17 record's target.</summary>
 	/// <param name="record">The record's index in row 17.</param>
-	public PresenceTarget ObjectiveTarget(int record) => PresenceTarget.Objective(record);
+	public PresenceTarget ObjectiveTarget(int record) => new ObjectivePresence(record);
 
 	/// <summary>Asks for a target to be present by a rule.</summary>
 	/// <param name="target">The target.</param>

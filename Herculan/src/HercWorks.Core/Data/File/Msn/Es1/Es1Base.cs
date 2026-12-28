@@ -4,7 +4,7 @@ namespace HercWorks.Core.Data.File.Msn.Es1;
 /// Row 10 (24 bytes) — a base (docs/es1/formats/msn-mission-file.md#bases). Unset values and
 /// exported fields are as <see cref="Es1Mech"/>'s summary describes.
 /// </summary>
-public class Es1Base : MapObject {
+public class Es1Base : MapObject, IConditioned, IRandomPicker {
 	/// <summary>0x02 — condition ref.</summary>
 	public short ConditionRef { get; set; }
 

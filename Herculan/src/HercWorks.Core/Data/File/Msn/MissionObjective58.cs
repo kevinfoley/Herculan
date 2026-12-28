@@ -6,7 +6,7 @@ namespace HercWorks.Core.Data.File.Msn;
 /// nothing names one. See docs/retail/formats/msn-mission-file.md, "Row #17 field decode", and
 /// docs/retail/simulation/mission-objectives.md.
 /// </summary>
-public class MissionObjective58 {
+public class MissionObjective58 : IConditioned {
 	/// <summary>0x00 — condition ref. Not exported to <c>script.dat</c>.</summary>
 	public short ConditionRef { get; set; }
 	public const int ConditionRefWord = 0x00 / 2;

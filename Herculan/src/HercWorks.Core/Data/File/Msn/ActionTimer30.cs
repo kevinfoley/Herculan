@@ -5,7 +5,7 @@ namespace HercWorks.Core.Data.File.Msn;
 /// delay, and up to ten actions fired when the delay runs out. See docs/retail/formats/msn-mission-file.md,
 /// "Row #11 field decode", and docs/retail/simulation/mission-deployment.md.
 /// </summary>
-public class ActionTimer30 : MapObject {
+public class ActionTimer30 : MapObject, IConditioned {
 	/// <summary>0x02 — condition ref.</summary>
 	public short ConditionRef { get; set; }
 	public const int ConditionRefWord = 0x02 / 2;
