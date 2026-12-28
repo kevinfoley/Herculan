@@ -1,31 +1,29 @@
 using ImGuiNET;
 
-namespace Herculan.Es2.Editor;
+namespace Herculan.Engine.Editor;
 
 /// <summary>
 /// One-line text fields for the mission's text, applied when a field lets go after an edit, as the position fields are.
 /// The text being typed is held here until then, one field at a time, keyed by what the field edits.
 ///
-/// <para>Only the characters the game's fonts have glyphs for are kept: every retail <c>.DFN</c> and <c>.HFN</c> starts
-/// at code 32, and the smallest holds 217 glyphs, so codes 32 to 248 draw in all of them
-/// (docs/retail/formats/dfn-hfn-dci.md#layout). Version 1.0's mission screen shows a letter past 127 as a space
-/// (docs/retail/shell/mission-screen.md#the-summary-text-box). Anything else typed is shown as a problem and left out when the field
-/// lets go.</para>
+/// <para>Only the characters the game's fonts have glyphs for are kept. Anything else typed is shown as a problem and left
+/// out when the field lets go.</para>
 /// </summary>
-internal sealed class LineField {
-	/// <summary>The first and last character codes every game font draws.</summary>
-	public const char FirstDrawn = (char)32;
-	public const char LastDrawn = (char)248;
-
+public sealed class LineField {
 	// What a field takes in bytes of UTF-8: the editor's limit, far past any retail line.
 	private const uint MaxBytes = 2048;
 
+	private readonly char _firstDrawn;
+	private readonly char _lastDrawn;
 	private string? _key;
 	private string _draft = string.Empty;
 
-	/// <summary>Whether every character of a text is one the game's fonts draw.</summary>
-	/// <param name="text">The text.</param>
-	public static bool Drawn(string text) => text.All(c => c is >= FirstDrawn and <= LastDrawn);
+	/// <param name="firstDrawn">The first character code every one of the game's fonts draws.</param>
+	/// <param name="lastDrawn">The last character code every one of the game's fonts draws.</param>
+	public LineField(char firstDrawn, char lastDrawn) {
+		_firstDrawn = firstDrawn;
+		_lastDrawn = lastDrawn;
+	}
 
 	/// <summary>
 	/// Draws a field, the width of the panel, showing a text, or what is being typed into it. Answers the text
@@ -37,7 +35,7 @@ internal sealed class LineField {
 	/// <param name="text">The text shown.</param>
 	public string? Draw(string id, string key, string text) {
 		string shown = _key == key ? _draft : text;
-		bool wrong = !Drawn(shown);
+		bool wrong = !shown.All(Drawn);
 		if (wrong) {
 			EditorText.PushProblemField();
 		}
@@ -53,7 +51,7 @@ internal sealed class LineField {
 		bool edited = ImGui.IsItemDeactivatedAfterEdit();
 		if (wrong) {
 			EditorText.PopProblemField();
-			string missing = string.Concat(shown.Where(c => c is < FirstDrawn or > LastDrawn).Distinct());
+			string missing = string.Concat(shown.Where(c => !Drawn(c)).Distinct());
 			EditorText.Problem($"The game's fonts have no character for {missing}: it is dropped when you leave the field.");
 		}
 
@@ -70,9 +68,11 @@ internal sealed class LineField {
 			return null;
 		}
 
-		string typed = new(_draft.Where(c => c is >= FirstDrawn and <= LastDrawn).ToArray());
+		string typed = new(_draft.Where(Drawn).ToArray());
 		_key = null;
 		_draft = string.Empty;
 		return edited && typed != text ? typed : null;
 	}
+
+	private bool Drawn(char c) => c >= _firstDrawn && c <= _lastDrawn;
 }

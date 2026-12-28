@@ -29,7 +29,7 @@ internal sealed class ObjectiveView {
 	private readonly MissionIndex _index;
 	private readonly ObjectiveEditor _editor;
 	private readonly PanelLinks _links;
-	private readonly LineField _lines = new();
+	private readonly LineField _lines = GameFonts.NewLineField();
 	private readonly PresentWhenView _presentWhen;
 	private readonly PresenceEditor _presence;
 	private readonly CampaignVariableWrites _writes = new();

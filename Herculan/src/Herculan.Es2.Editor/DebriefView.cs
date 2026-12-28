@@ -15,7 +15,7 @@ internal sealed class DebriefView {
 	private const uint MaxBytes = 2048;
 
 	private readonly DebriefEditor _editor;
-	private readonly LineField _lines = new();
+	private readonly LineField _lines = GameFonts.NewLineField();
 
 	public DebriefView(DebriefEditor editor) => _editor = editor;
 

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- The mission editor as a library: run on its own by Herculan.Es2.Host.Editor, and as a turn of the game's
-       own loop by Herculan.Engine.Host. -->
+  <!-- ES2's mission editor as a library, over the part every game's editor shares (Herculan.Engine.Editor): run
+       on its own by Herculan.Es2.Host.Editor, and as a turn of the game's own loop by Herculan.Engine.Host. -->
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -12,8 +12,13 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Herculan.Engine\Herculan.Engine.csproj" />
+    <ProjectReference Include="..\Herculan.Engine.Editor\Herculan.Engine.Editor.csproj" />
     <ProjectReference Include="..\HercWorks.Help\HercWorks.Help.csproj" />
     <ProjectReference Include="..\Herculan.Es2\Herculan.Es2.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Herculan.Engine.Editor" />
   </ItemGroup>
 
   <ItemGroup>

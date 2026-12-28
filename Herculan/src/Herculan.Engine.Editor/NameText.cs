@@ -1,13 +1,14 @@
 using System.Numerics;
+using Herculan.Engine.Platform;
 using ImGuiNET;
 
-namespace Herculan.Es2.Editor;
+namespace Herculan.Engine.Editor;
 
 /// <summary>
 /// How the panels draw a <see cref="RecordName"/>: on one line, its text cut with "..." to fit and its number dimmed after it,
 /// the whole name on hover when it is cut; never wrapped across lines in a list or picker.
 /// </summary>
-internal static class NameText {
+public static class NameText {
 	/// <summary>A text cut, with "...", to fit a width in the current font.</summary>
 	/// <param name="text">The text.</param>
 	/// <param name="width">The width in pixels.</param>
@@ -101,7 +102,7 @@ internal static class NameText {
 
 		// The list opens at least as wide as the Properties panel, so a name in it is cut as little as its preview is, and as
 		// tall as twelve rows, as an ImGui combo's own constraint would make it.
-		float wide = MathF.Max(item, Engine.Platform.ScaledImGui.Scaled(PropertiesPanel.PanelWidth - 20f));
+		float wide = MathF.Max(item, ScaledImGui.Scaled(EditorPanels.Width - 20f));
 		float tall = ImGui.GetTextLineHeightWithSpacing() * 12f + style.WindowPadding.Y * 2f;
 		ImGui.SetNextWindowSizeConstraints(new Vector2(wide, 0f), new Vector2(float.MaxValue, tall));
 		bool open = ImGui.BeginCombo(id, preview);

@@ -2,10 +2,10 @@ using System.Numerics;
 using Herculan.Engine.Platform;
 using ImGuiNET;
 
-namespace Herculan.Es2.Editor;
+namespace Herculan.Engine.Editor;
 
 /// <summary>What the start dialog's buttons ask for.</summary>
-internal enum StartChoice {
+public enum StartChoice {
 	/// <summary>File &gt; Load from VOL's list.</summary>
 	Vanilla,
 
@@ -21,7 +21,7 @@ internal enum StartChoice {
 /// mission" and "Create new mission", each opening what the File menu's item of the same job opens. The host decides when it
 /// is shown and acts on the choice.
 /// </summary>
-internal static class StartDialog {
+public static class StartDialog {
 	// In pixels on a 100% display (ScaledImGui.Scaled).
 	private const float PanelWidth = 280f;
 

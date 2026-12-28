@@ -3,7 +3,7 @@ using System.Numerics;
 using Herculan.Engine.Platform;
 using ImGuiNET;
 
-namespace Herculan.Es2.Editor;
+namespace Herculan.Engine.Editor;
 
 /// <summary>
 /// Play in the editor run on its own, which has no simulator: the game, built beside the editor, started as a program of
@@ -11,7 +11,7 @@ namespace Herculan.Es2.Editor;
 /// (docs/herculan/herculan-command-line.md), and watched until it exits. While it runs the editor shows a modal saying so,
 /// which takes the editor's mouse and keyboard.
 /// </summary>
-internal sealed class PlayInGame {
+public sealed class PlayInGame {
 	// In pixels on a 100% display (ScaledImGui.Scaled).
 	private const float PanelWidth = 380f;
 
@@ -35,14 +35,14 @@ internal sealed class PlayInGame {
 	public bool Running => _game != null;
 
 	/// <summary>
-	/// Starts the game on a mission in an install, on the mission's own theater and time of
-	/// day as the editor shows it (<c>--own-world</c>), in developer mode (<c>--developer</c>); whether it started, and why not
-	/// in the failure.
+	/// Starts the game on a mission in an install, in developer mode (<c>--developer</c>); whether it started, and why not in
+	/// the failure.
 	/// </summary>
 	/// <param name="installRoot">The install's root.</param>
 	/// <param name="mission">The mission's name.</param>
+	/// <param name="gameFlags">The command-line flags only this game takes.</param>
 	/// <param name="failure">Receives why it did not start, or null.</param>
-	public bool Start(string installRoot, string mission, out string? failure) {
+	public bool Start(string installRoot, string mission, IReadOnlyList<string> gameFlags, out string? failure) {
 		failure = null;
 		if (GamePath is not { } path) {
 			failure = "The game is not beside the editor.";
@@ -52,7 +52,10 @@ internal sealed class PlayInGame {
 		var start = new ProcessStartInfo(path) { UseShellExecute = false, WorkingDirectory = AppContext.BaseDirectory };
 		start.ArgumentList.Add(installRoot);
 		start.ArgumentList.Add(mission);
-		start.ArgumentList.Add("--own-world");
+		foreach (string flag in gameFlags) {
+			start.ArgumentList.Add(flag);
+		}
+
 		start.ArgumentList.Add("--developer");
 		try {
 			_game = Process.Start(start);

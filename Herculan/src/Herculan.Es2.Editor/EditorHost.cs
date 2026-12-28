@@ -83,12 +83,16 @@ public sealed class EditorHost {
 
 	private readonly EditorLaunch _launch;
 	private readonly EngineWindow _window;
-	private readonly EditorSettings _settings = EditorSettings.Load();
+	private readonly Es2EditorSettings _settings = Es2EditorSettings.Load();
 	private readonly EditorSettingsPanel _settingsPanel;
 
 	// The manual's headings are drawn in the radial menu's face, the one larger than the window's own, and its italics in
 	// the italic face.
 	private readonly HelpWindow _help;
+
+	// The manual, embedded in this assembly by its project file.
+	private const string ManualResource = "editor-manual.md";
+
 	private readonly MissionBrowser _volBrowser;
 	private readonly MissionBrowser _customBrowser;
 	private readonly MissionSaving _saving;
@@ -222,9 +226,11 @@ public sealed class EditorHost {
 		_flyNearPlane = _camera.NearPlane;
 		_flyFarPlane = _camera.FarPlane;
 		_padPointer = new GamepadPointer { Settings = JoystickMapFile.LoadForPlayer(_installData).Mouse };
-		_settingsPanel = new EditorSettingsPanel(_settings);
+		_settingsPanel = new EditorSettingsPanel(_settings,
+			"Each Cybrid hardpoint offers any HERC weapon. PITBULL's own weapons stay on the PITBULL, and it takes no other.");
 		_playDifficulty = new PlayDifficulty(_installData, launch.ShellContent);
-		_help = new HelpWindow(() => _imgui?.RadialFont, () => _imgui?.ItalicFont);
+		_help = new HelpWindow(() => typeof(EditorHost).Assembly.GetManifestResourceStream(ManualResource),
+			() => _imgui?.RadialFont, () => _imgui?.ItalicFont);
 		IReadOnlyList<BrowsedMission> All() =>
 			MissionBrowser.Merge(MissionFileLaunch.List(launch.ShellContent()), SavedMissions.List(launch.InstallRoot),
 				CustomMissions.IncludedNames().Select(name => name + MissionFileLaunch.MissionExtension));
@@ -268,7 +274,7 @@ public sealed class EditorHost {
 		// Where its own window was, written into the file as it stands rather than through the open settings, which may
 		// hold the Settings panel's edits that were never confirmed.
 		if (!launch.FromGame) {
-			var saved = EditorSettings.Load();
+			var saved = Es2EditorSettings.Load();
 			saved.Window = SavedWindow.From(window.Placement);
 			saved.Save();
 		}
@@ -324,7 +330,7 @@ public sealed class EditorHost {
 			? name
 			: name + MissionFileLaunch.MissionExtension;
 		_settings.LastMission = file;
-		var saved = EditorSettings.Load();
+		var saved = Es2EditorSettings.Load();
 		saved.LastMission = file;
 		saved.Save();
 	}
@@ -963,7 +969,8 @@ public sealed class EditorHost {
 
 		string name = _mission.Name;
 		if (!_launch.FromGame) {
-			if (_playInGame.Start(_launch.InstallRoot, name, out string? notStarted)) {
+			// On the mission's own theater and time of day, as the editor shows it.
+			if (_playInGame.Start(_launch.InstallRoot, name, ["--own-world"], out string? notStarted)) {
 				// Still changed after the prompt let Play through: Discard was chosen, and the game plays the saved files.
 				_reloadAfterPlay = _saving.Dirty;
 				_window.Minimize();

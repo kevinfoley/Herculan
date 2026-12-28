@@ -20,8 +20,8 @@ namespace Herculan.Es2.Editor;
 /// <see cref="MissionNames"/>.</para>
 /// </summary>
 internal sealed class PropertiesPanel {
-	// In pixels on a 100% display (ScaledImGui.Scaled).
-	public const float PanelWidth = 408f;
+	/// <inheritdoc cref="EditorPanels.Width"/>
+	public const float PanelWidth = EditorPanels.Width;
 
 	private const int RouteRow = 8;
 	private const int AreaRow = 9;

@@ -3,7 +3,7 @@ using Herculan.Engine;
 using Herculan.Engine.Platform;
 using ImGuiNET;
 
-namespace Herculan.Es2.Editor;
+namespace Herculan.Engine.Editor;
 
 /// <summary>
 /// The floating "Editor Settings" window opened from the menu bar. The view toggles are View's, in the menu bar itself.
@@ -18,12 +18,16 @@ public sealed class EditorSettingsPanel {
 	private const float PanelWidth = 300f;
 
 	private readonly EditorSettings _settings;
+	private readonly string _unrestrictedNote;
 
 	/// <summary>The values as they stood when the panel opened; non-null exactly while it is open.</summary>
-	private EditorSettings? _snapshot;
+	private EditorSettings.PanelValues? _snapshot;
 
-	public EditorSettingsPanel(EditorSettings settings) {
+	/// <param name="settings">The live settings.</param>
+	/// <param name="unrestrictedNote">What the game's Cybrid hardpoints offer under Unrestricted, shown as its tooltip.</param>
+	public EditorSettingsPanel(EditorSettings settings, string unrestrictedNote) {
 		_settings = settings;
+		_unrestrictedNote = unrestrictedNote;
 	}
 
 	/// <summary>
@@ -31,7 +35,7 @@ public sealed class EditorSettingsPanel {
 	/// original snapshot rather than adopting the half-made edits as the new baseline.
 	/// </summary>
 	public void Open() {
-		_snapshot ??= _settings.Clone();
+		_snapshot ??= _settings.EditedValues();
 	}
 
 	/// <summary>Draws the panel, if it is open. Call once per frame, inside the ImGui frame.</summary>
@@ -61,7 +65,7 @@ public sealed class EditorSettingsPanel {
 				_settings.CybridLoadouts = CybridLoadouts.Unrestricted;
 			}
 
-			EditorText.Tooltip("Each Cybrid hardpoint offers any HERC weapon. PITBULL's own weapons stay on the PITBULL, and it takes no other.");
+			EditorText.Tooltip(_unrestrictedNote);
 			ImGui.Separator();
 
 			Span<float> widths = [ButtonRow.LabelWidth("Save"), ButtonRow.LabelWidth("Cancel")];
@@ -95,7 +99,7 @@ public sealed class EditorSettingsPanel {
 
 	private void Cancel() {
 		if (_snapshot != null) {
-			_settings.CopyFrom(_snapshot);
+			_settings.Restore(_snapshot);
 			_snapshot = null;
 		}
 	}

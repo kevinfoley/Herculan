@@ -3,14 +3,15 @@ using System.Text.Json.Serialization;
 using Herculan.Engine.Platform;
 using Silk.NET.Maths;
 
-namespace Herculan.Es2.Editor;
+namespace Herculan.Engine.Editor;
 
 /// <summary>
 /// The editor's own preferences — tool state, not mission data, so it is kept next to the user's
 /// other application settings rather than in the game install (which is read-only as far as this
-/// engine is concerned) or beside the executable (which is a build output).
+/// engine is concerned) or beside the executable (which is a build output). Each game's editor derives its own, which names
+/// its file.
 /// </summary>
-public sealed class EditorSettings {
+public abstract class EditorSettings {
 	private static readonly JsonSerializerOptions SerializerOptions = new() {
 		WriteIndented = true,
 		DefaultIgnoreCondition = JsonIgnoreCondition.Never
@@ -29,7 +30,7 @@ public sealed class EditorSettings {
 	/// </summary>
 	public bool ShowGrid { get; set; } = true;
 
-	/// <summary>Whether the mission's trigger areas are drawn — see <see cref="MissionOverlay"/>.</summary>
+	/// <summary>Whether the mission's trigger areas are drawn.</summary>
 	public bool ShowTriggerAreas { get; set; } = true;
 
 	/// <summary>Whether the routes the mission's orders name are drawn.</summary>
@@ -41,18 +42,18 @@ public sealed class EditorSettings {
 	/// <summary>Whether the terrain tile each paints-ground structure group repaints is outlined.</summary>
 	public bool ShowBasePads { get; set; } = true;
 
-	/// <summary>Whether each unit has a disc in its team's colour painted on the ground under it (<see cref="TeamDiscs"/>).</summary>
+	/// <summary>Whether each unit has a disc in its team's colour painted on the ground under it.</summary>
 	public bool ShowTeamCircles { get; set; } = true;
 
 	/// <summary>
 	/// How the members of a group waiting on an action are shown, one that arrives in place or a structure group: a group
-	/// arriving by drop pod or on foot is never in the scene (<see cref="PlannedGroup.OffScene"/>). The simulation draws
+	/// arriving by drop pod or on foot is never in the scene. The simulation draws
 	/// none of them until the action fires, so by default they are outlined rather than drawn.
 	/// </summary>
 	[JsonConverter(typeof(JsonStringEnumConverter<WaitingGroupDisplay>))]
 	public WaitingGroupDisplay WaitingGroups { get; set; } = WaitingGroupDisplay.Outlined;
 
-	/// <summary>What a Cybrid's hardpoints offer (<see cref="CybridWeapons.Offered"/>); retail's fits by default.</summary>
+	/// <summary>What a Cybrid's hardpoints offer; retail's fits by default.</summary>
 	[JsonConverter(typeof(JsonStringEnumConverter<CybridLoadouts>))]
 	public CybridLoadouts CybridLoadouts { get; set; } = CybridLoadouts.Vanilla;
 
@@ -68,47 +69,46 @@ public sealed class EditorSettings {
 	/// </summary>
 	public string? LastMission { get; set; }
 
-	/// <summary>Where the settings live: <c>editor-settings.json</c> in <see cref="UserConfig.Folder"/>.</summary>
-	public static string FilePath => UserConfig.PathOf("editor-settings.json");
+	/// <summary>The settings file's name in <see cref="UserConfig.Folder"/>.</summary>
+	protected abstract string FileName { get; }
 
 	/// <summary>
 	/// Reads the settings file, falling back to the defaults when it is absent or unreadable. A
 	/// corrupt or hand-edited file is not worth failing a launch over, so it is reported and
 	/// replaced by the defaults; the next <see cref="Save"/> overwrites it.
 	/// </summary>
-	public static EditorSettings Load() {
-		string path = FilePath;
+	/// <typeparam name="T">The game's own settings.</typeparam>
+	protected static T Load<T>() where T : EditorSettings, new() {
+		var defaults = new T();
+		string path = UserConfig.PathOf(defaults.FileName);
 		if (!File.Exists(path)) {
-			return new EditorSettings();
+			return defaults;
 		}
 
 		try {
-			return JsonSerializer.Deserialize<EditorSettings>(File.ReadAllText(path), SerializerOptions)
-				?? new EditorSettings();
+			return JsonSerializer.Deserialize<T>(File.ReadAllText(path), SerializerOptions) ?? defaults;
 		} catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException) {
 			Console.Error.WriteLine($"Could not read {path} ({ex.Message}); using default editor settings.");
-			return new EditorSettings();
+			return defaults;
 		}
 	}
 
 	/// <summary>Writes the settings (<see cref="UserConfig.Write"/>).</summary>
-	public void Save() => UserConfig.Write(FilePath, JsonSerializer.Serialize(this, SerializerOptions));
-
-	/// <summary>A detached copy of the values the settings panel edits (<see cref="CopyFrom"/>), held behind its Cancel button.</summary>
-	public EditorSettings Clone() {
-		var newSettings = new EditorSettings();
-		newSettings.CopyFrom(this);
-		return newSettings;
-	}
+	public void Save() => UserConfig.Write(UserConfig.PathOf(FileName), JsonSerializer.Serialize(this, GetType(), SerializerOptions));
 
 	/// <summary>
-	/// Copies the values the settings panel edits out of another — the other half of Cancel. View's
-	/// toggles are left alone: they are saved as they are clicked, so a Cancel does not take one back.
+	/// The values the settings panel edits, held behind its Cancel button. View's toggles are not among them: they are
+	/// saved as they are clicked, so a Cancel does not take one back.
 	/// </summary>
-	/// <param name="other">The settings to copy from.</param>
-	public void CopyFrom(EditorSettings other) {
-		CybridLoadouts = other.CybridLoadouts;
-	}
+	/// <param name="CybridLoadouts"><inheritdoc cref="EditorSettings.CybridLoadouts" path="/summary/node()"/></param>
+	public sealed record PanelValues(CybridLoadouts CybridLoadouts);
+
+	/// <summary>The values the settings panel edits, as they stand.</summary>
+	public PanelValues EditedValues() => new(CybridLoadouts);
+
+	/// <summary>Puts back the values the settings panel edits, the other half of Cancel.</summary>
+	/// <param name="values">The values.</param>
+	public void Restore(PanelValues values) => CybridLoadouts = values.CybridLoadouts;
 }
 
 /// <summary><see cref="WindowPlacement"/> in a shape the settings file holds.</summary>
@@ -148,7 +148,7 @@ public enum CybridLoadouts {
 	/// <summary>Each hardpoint offers the weapons retail missions fit there on that chassis.</summary>
 	Vanilla,
 
-	/// <summary>Each hardpoint offers every HERC weapon, PITBULL's apart (<see cref="CybridWeapons.Offered"/>).</summary>
+	/// <summary>Each hardpoint offers every HERC weapon but those the game's editor keeps to one chassis.</summary>
 	Unrestricted
 }
 

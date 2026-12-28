@@ -17,7 +17,7 @@ internal sealed class MissionTextView {
 	private const int PanelLines = 7;
 
 	private readonly MissionTextEditor _editor;
-	private readonly LineField _lines = new();
+	private readonly LineField _lines = GameFonts.NewLineField();
 
 	public MissionTextView(MissionTextEditor editor) => _editor = editor;
 

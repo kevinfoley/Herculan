@@ -1,12 +1,10 @@
-namespace Herculan.Es2.Editor;
+namespace Herculan.Engine.Editor;
 
 /// <summary>
-/// One step of the undo history (<see cref="EditHistory"/>): a move, an add, a delete, a side change, any edit
-/// (<see cref="RecordsEdit"/>), or a theater change. Each puts the <c>.MSN</c> back as the step found or left it
-/// (<see cref="MissionDocument.Undo"/>) and syncs the scene with it (<see cref="SceneSync"/>); the history then levels the
-/// ground.
+/// One step of the undo history (<see cref="EditHistory"/>): a move, an add, a delete or any other edit. Each puts the
+/// mission back as the step found or left it and brings the scene into line with it.
 /// </summary>
-internal interface IEditorEdit {
+public interface IEditorEdit {
 	void Undo();
 
 	void Redo();
@@ -15,21 +13,20 @@ internal interface IEditorEdit {
 /// <summary>
 /// The open mission's undo history: every edit made anywhere in the editor, in the order it was made, which Undo and Redo
 /// step through, and whether the document has changed since it was last saved or opened (<see cref="Dirty"/>). An undo
-/// back to the step on top when it was saved counts as unchanged. After every step recorded, undone or redone, the ground
-/// under the structures is levelled where they now stand (<see cref="TerrainLeveller.Relevel"/>).
+/// back to the step on top when it was saved counts as unchanged.
 ///
 /// <para>The saved state is held as the undo list's depth and its top step. Equal depth and the same top step mean the
 /// same list: steps leave the undo list only from the top, and a step comes back onto it only by a redo, which a new
 /// step's clearing of the redo list rules out once anything under it has changed.</para>
 /// </summary>
-internal sealed class EditHistory {
+public sealed class EditHistory {
 	private readonly List<IEditorEdit> _undo = new();
 	private readonly List<IEditorEdit> _redo = new();
 	private readonly Action _stepped;
 	private int _savedDepth;
 	private IEditorEdit? _savedTop;
 
-	/// <param name="stepped">Run after every step recorded, undone or redone: the levelling of the ground.</param>
+	/// <param name="stepped">Run after every step recorded, undone or redone, for what the game's editor keeps in line with the mission.</param>
 	public EditHistory(Action stepped) {
 		_stepped = stepped;
 	}

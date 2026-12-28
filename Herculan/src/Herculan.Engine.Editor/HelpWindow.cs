@@ -2,15 +2,14 @@ using System.Numerics;
 using Herculan.Engine.Platform;
 using ImGuiNET;
 
-namespace Herculan.Es2.Editor;
+namespace Herculan.Engine.Editor;
 
 /// <summary>
-/// The floating "Help" window opened from the menu bar: the editor's manual, docs/herculan/editor-manual.md, embedded in
-/// this assembly (see <c>Herculan.Es2.Editor.csproj</c>) and drawn from its Markdown (<see cref="MarkdownDocument"/>),
-/// with its sections listed down the left. Choosing a section there, or following a link to one in the text, scrolls the
-/// manual to it, and the list marks the section the manual is scrolled to.
+/// The floating "Help" window opened from the menu bar: the manual of the game's editor, drawn from its Markdown
+/// (<see cref="MarkdownDocument"/>), with its sections listed down the left. Choosing a section there, or following a link to
+/// one in the text, scrolls the manual to it, and the list marks the section the manual is scrolled to.
 /// </summary>
-internal sealed class HelpWindow {
+public sealed class HelpWindow {
 	// In pixels on a 100% display (ScaledImGui.Scaled).
 	private const float StartWidth = 920f;
 	private const float StartHeight = 720f;
@@ -19,14 +18,12 @@ internal sealed class HelpWindow {
 	// The share of the window the contents may take when the window is narrow.
 	private const float ContentsShare = 0.35f;
 
-	private const string ManualResource = "editor-manual.md";
-
 	private static readonly Vector4 LinkColor = new(0.45f, 0.7f, 1f, 1f);
 	private static readonly Vector4 CodeColor = new(0.92f, 0.8f, 0.58f, 1f);
 	private static readonly Vector4 CodeBackground = new(1f, 1f, 1f, 0.09f);
 	private static readonly Vector4 QuoteBar = new(0.45f, 0.7f, 1f, 0.8f);
 
-	private readonly Lazy<MarkdownDocument?> _manual = new(ReadManual);
+	private readonly Lazy<MarkdownDocument?> _manual;
 	private readonly Func<ImFontPtr?> _headingFont;
 	private readonly Func<ImFontPtr?> _italicFont;
 	private bool _open;
@@ -42,9 +39,11 @@ internal sealed class HelpWindow {
 	private string? _hoveredLink;
 	private string? _hovering;
 
+	/// <param name="openManual">Opens the manual's Markdown, called once, when the window is first drawn; null for a build with none.</param>
 	/// <param name="headingFont">The larger face the top two levels of heading are drawn in; null for the window's own.</param>
 	/// <param name="italicFont">The face italic runs are drawn in; null for the window's own.</param>
-	public HelpWindow(Func<ImFontPtr?> headingFont, Func<ImFontPtr?> italicFont) {
+	public HelpWindow(Func<Stream?> openManual, Func<ImFontPtr?> headingFont, Func<ImFontPtr?> italicFont) {
+		_manual = new Lazy<MarkdownDocument?>(() => ReadManual(openManual));
 		_headingFont = headingFont;
 		_italicFont = italicFont;
 	}
@@ -81,8 +80,8 @@ internal sealed class HelpWindow {
 		ImGui.End();
 	}
 
-	private static MarkdownDocument? ReadManual() {
-		using var stream = typeof(HelpWindow).Assembly.GetManifestResourceStream(ManualResource);
+	private static MarkdownDocument? ReadManual(Func<Stream?> openManual) {
+		using var stream = openManual();
 		if (stream == null) {
 			return null;
 		}
