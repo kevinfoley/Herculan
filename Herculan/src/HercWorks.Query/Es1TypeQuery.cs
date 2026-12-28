@@ -30,10 +30,11 @@ internal sealed record Es1GroupPlacement(int Index, short Guid, int Slot, short 
 /// </param>
 /// <param name="PlacedBy">The groups naming the record, or for a template, the records that pick it.</param>
 /// <param name="SameGuid">The later records of the row with the same GUID.</param>
+/// <param name="WeaponFit">A mech record's weapon fit (<see cref="Es1Mech.Words32"/>); null for the other kinds.</param>
 internal sealed record Es1TypeHit(
 	int Index, short Guid, short TypeIndex, string? TypeName, short ConditionRef, string? Condition, short RandomTableKey,
 	short? TemplateKey, IReadOnlyList<short> PickedBy, IReadOnlyList<Es1Pickers> PickedUnder, IReadOnlyList<Es1GroupPlacement> PlacedBy,
-	IReadOnlyList<SameGuidRecord> SameGuid);
+	IReadOnlyList<SameGuidRecord> SameGuid, IReadOnlyList<short>? WeaponFit);
 
 /// <summary>The records of one condition that pick a template.</summary>
 /// <param name="ConditionRef">Their condition, -1 for none.</param>
@@ -76,10 +77,11 @@ internal static class Es1TypeQuery {
 	}
 
 	/// <summary>The fields the query reads from a mech, flyer or base record.</summary>
-	private sealed record Record(int Index, short Guid, short ConditionRef, short RandomTableKey, short TypeIndex);
+	private sealed record Record(int Index, short Guid, short ConditionRef, short RandomTableKey, short TypeIndex,
+		IReadOnlyList<short>? WeaponFit = null);
 
 	private static List<Record> Records(Es1MissionFile file, RosterKind kind) => kind switch {
-		RosterKind.Mech => file.Mechs.Select((r, i) => new Record(i, r.GUID, r.ConditionRef, r.RandomTableKey, r.Type)).ToList(),
+		RosterKind.Mech => file.Mechs.Select((r, i) => new Record(i, r.GUID, r.ConditionRef, r.RandomTableKey, r.Type, r.Words32)).ToList(),
 		RosterKind.Flyer => file.Flyers.Select((r, i) => new Record(i, r.GUID, r.ConditionRef, r.RandomTableKey, r.Type)).ToList(),
 		_ => file.Bases.Select((r, i) => new Record(i, r.GUID, r.ConditionRef, r.RandomTableKey, r.Type)).ToList(),
 	};
@@ -119,7 +121,8 @@ internal static class Es1TypeQuery {
 				.ToList();
 
 			hits.Add(new Es1TypeHit(record.Index, record.Guid, record.TypeIndex, data.TypeName(kind, record.TypeIndex), record.ConditionRef,
-				Conditions.Describe(file, record.ConditionRef), record.RandomTableKey, templateKey, pickedBy, pickedUnder, placedBy, sameGuid));
+				Conditions.Describe(file, record.ConditionRef), record.RandomTableKey, templateKey, pickedBy, pickedUnder, placedBy, sameGuid,
+				record.WeaponFit));
 		}
 
 		return hits;
