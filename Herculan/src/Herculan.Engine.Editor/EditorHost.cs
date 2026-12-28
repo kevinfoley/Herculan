@@ -1,105 +1,42 @@
 using System.Numerics;
-using HercWorks.Core.Data.File.Msn;
-using HercWorks.Core.Io;
-using HercWorks.Core.Io.Transform.Common;
-using Herculan.Engine.Content;
-using Herculan.Engine.Input;
 using Herculan.Engine.Platform;
 using Herculan.Engine.Render;
 using Herculan.Engine.View;
-using Herculan.Es2.Input;
-using Herculan.Es2.Render;
-using Herculan.Es2.Shell;
-using Herculan.Es2.Terrain;
-using Herculan.Es2.World;
 using ImGuiNET;
 using Silk.NET.Input;
 using Silk.NET.OpenGL;
 
-namespace Herculan.Es2.Editor;
-
-/// <summary>How an editor run ended.</summary>
-public enum EditorExit {
-	/// <summary>Its window was closed, or Esc pressed outside the game.</summary>
-	Closed,
-
-	/// <summary>File &gt; Back to game, or Esc pressed in the game's editor.</summary>
-	BackToGame,
-
-	/// <summary>Play, in the game's editor: the game plays <see cref="EditorResult.Play"/> and opens the editor on it again.</summary>
-	Play,
-}
-
-/// <summary>The mission Play asks the game to play: its saved files' name, and the handoff written for it.</summary>
-/// <param name="Mission">The <c>.MSN</c> name, which the editor opens again once the mission ends.</param>
-/// <param name="Launch">The handoff, written into a scratch folder with the install's <c>DATA\</c> for the simulator's settings.</param>
-public sealed record EditorPlay(string Mission, ShellLaunch Launch);
-
-/// <summary>How an editor run ended, and for <see cref="EditorExit.Play"/> what to play.</summary>
-public sealed record EditorResult(EditorExit Exit, EditorPlay? Play);
-
-/// <summary>What an editor run opens on.</summary>
-/// <param name="InstallRoot">The install the missions and settings come from.</param>
-/// <param name="SimulatorContent">DBSIM's mount of the install, which a scene loads from.</param>
-/// <param name="ShellContent">VSHELL's mount of the install, which holds the missions; mounted when first asked for.</param>
-/// <param name="FontPath">The font every ImGui window is drawn in.</param>
-public sealed record EditorLaunch(string InstallRoot, GameContent SimulatorContent, Func<GameContent> ShellContent, string FontPath) {
-	/// <summary>
-	/// The mission to open first, named as File &gt; Load from VOL or File &gt; Load custom mission lists it (<c>C1_05</c> or
-	/// <c>C1_05.MSN</c>); null for the one the editor last opened or saved (<see cref="EditorSettings.LastMission"/>). The
-	/// editor starts with no mission and the list that holds it up, which names the mission being loaded, or says why when
-	/// no mission has the name or it does not load.
-	/// </summary>
-	public string? Mission { get; init; }
-
-	/// <summary>The bold face of <see cref="FontPath"/>'s font, for the panels' emphasised notes; null for none.</summary>
-	public string? BoldFontPath { get; init; }
-
-	/// <summary>The italic face of <see cref="FontPath"/>'s font, for the manual's italics (<see cref="HelpWindow"/>); null for none.</summary>
-	public string? ItalicFontPath { get; init; }
-
-	/// <summary>
-	/// The game's window, which the editor takes as a turn and leaves open for the game; null for a window of its own,
-	/// where the editor last closed on its own (<see cref="EditorSettings.Window"/>), or maximized the first time.
-	/// </summary>
-	public HostWindow? Window { get; init; }
-
-	/// <summary>Whether the editor was opened from the game, in its window, which File &gt; Back to game returns to.</summary>
-	public bool FromGame => Window != null;
-}
+namespace Herculan.Engine.Editor;
 
 /// <summary>
-/// The mission editor: a second thin host next to Herculan.Engine.Host, sharing every loading and rendering
-/// utility but running a different loop — no sim ticking, so placed objects stand still, plus a free editor camera,
-/// click-to-select, and an ImGui Properties panel. This is the "possible future mission editor"
-/// docs/herculan/planning.md's host/library split was kept open for. It runs on its own
-/// (Herculan.Es2.Host.Editor) or as a turn of the game's loop, which its Editor menu item starts.
+/// The mission editor's window and loop, for either game: its camera, pointer, keyboard and menus, loading and making
+/// missions, undo and Play, over what the game's own editor supplies (<see cref="EditorGame"/>). No simulation ticks, so
+/// placed objects stand still. It runs on its own or as a turn of the game's loop, which the game's Editor menu item starts.
 /// </summary>
 public sealed class EditorHost {
+	/// <summary>The window's title while no mission is open, and what a mission's title starts with.</summary>
+	public const string ProgramTitle = "HERCULAN Mission Editor";
+
 	// Where the orientation gizmo sits: inset from the window's top-left corner, below the menu bar, in pixels on a
 	// 100% display (ScaledImGui.Scaled).
 	private const float CompassSize = 108f;
 	private const float CompassMargin = 12f;
 
 	private readonly EditorLaunch _launch;
+	private readonly EditorGame _game;
 	private readonly EngineWindow _window;
-	private readonly Es2EditorSettings _settings = Es2EditorSettings.Load();
+	private readonly EditorSettings _settings;
 	private readonly EditorSettingsPanel _settingsPanel;
 
 	// The manual's headings are drawn in the radial menu's face, the one larger than the window's own, and its italics in
 	// the italic face.
 	private readonly HelpWindow _help;
 
-	// The manual, embedded in this assembly by its project file.
-	private const string ManualResource = "editor-manual.md";
-
 	private readonly MissionBrowser _volBrowser;
 	private readonly MissionBrowser _customBrowser;
 	private readonly MissionSaving _saving;
 	private readonly NewMissionDialog _newMission;
-	private readonly EditorToolbox _toolbox;
 	private readonly PlayInGame _playInGame = new();
-	private readonly PlayDifficulty _playDifficulty;
 
 	// Whether the mission Play started the game on still had changes the Discard dropped, so the editor opens its saved
 	// files again once the game exits.
@@ -116,30 +53,7 @@ public sealed class EditorHost {
 	private readonly float _flyFarPlane;
 	private readonly EditorCamera _editorCamera = new();
 
-	// A mission opened from the archives is generated as the shell would generate it, into this scratch directory
-	// rather than the install's DATA\, so opening one leaves the install's own handoff alone, and is held as its .MSN,
-	// which its edits write. The simulator's settings are still read from DATA\.
-	private readonly string _installData;
-	private readonly string _missionCache = Path.Combine(Path.GetTempPath(), "herculan-editor");
-
-	// Play's handoff, written from the mission's saved files as the game's own load writes one, into a scratch directory
-	// of its own, where the mission's results are written too, so a played mission leaves the install's DATA\ alone.
-	private readonly string _playCache = Path.Combine(Path.GetTempPath(), "herculan-editor-play");
-	private EditorPlay? _play;
-
-	// What a Cybrid's hardpoints offer, and the zones with the retail missions that use each, read from the install's archived
-	// missions the first time either is asked for, once per run.
-	private readonly CybridWeapons _cybridWeapons;
-	private readonly ZoneCatalog _zones;
-	private ZoneHeightmaps? _heightmaps;
-
-	// How a terrain image is pictured, once there is a GL context to upload it with.
-	private readonly TerrainPictures _pictures;
-
-	// The loadout presets, read once per run and written on every change, which each opened mission's HERC views offer.
-	private readonly LoadoutPresets _presets = LoadoutPresets.Load();
-
-	private EditorMission? _mission;
+	private OpenMission? _mission;
 	private EditorExit _exit = EditorExit.Closed;
 
 	// Set by Close, which shuts the window once the frame's ImGui is rendered: the window's Closing runs as soon as
@@ -171,14 +85,9 @@ public sealed class EditorHost {
 	// An Undo (true) or Redo (false) chosen from the Edit menu, made once the frame's ImGui is rendered.
 	private bool? _pendingStep;
 
-	private GL? _gl;
 	private SceneRenderer? _renderer;
-	private SkyBackdrop? _sky;
-	private GroundLayerPass? _ground;
 	private WireframeRenderer? _wireframe;
 	private ScaledImGui? _imgui;
-	private MissionDrawables? _drawables;
-	private DropPreview? _dropPreview;
 	private IKeyboard? _keyboard;
 
 	private IMouse? _mouse;
@@ -215,42 +124,29 @@ public sealed class EditorHost {
 	private long? _lastClickMs;
 	private Vector2 _lastClickPos;
 
-	private EditorHost(EditorLaunch launch) {
+	private EditorHost(EditorLaunch launch, EditorGame game) {
 		_launch = launch;
-		_installData = ShellWorkingFiles.DataDirectory(launch.InstallRoot);
-		var archived = new ArchivedMissions(launch.ShellContent);
-		_cybridWeapons = new CybridWeapons(launch.SimulatorContent, archived, _settings);
-		_zones = new ZoneCatalog(launch.SimulatorContent, archived);
+		_game = game;
+		_settings = game.Settings;
+		_saving = game.Saving;
+		_newMission = game.NewMission;
 		_flyNearPlane = _camera.NearPlane;
 		_flyFarPlane = _camera.FarPlane;
-		_padPointer = new GamepadPointer { Settings = JoystickMapFile.LoadForPlayer(_installData).Mouse };
-		_settingsPanel = new EditorSettingsPanel(_settings,
-			"Each Cybrid hardpoint offers any HERC weapon. PITBULL's own weapons stay on the PITBULL, and it takes no other.");
-		_playDifficulty = new PlayDifficulty(_installData, launch.ShellContent);
-		_help = new HelpWindow(() => typeof(EditorHost).Assembly.GetManifestResourceStream(ManualResource),
-			() => _imgui?.RadialFont, () => _imgui?.ItalicFont);
-		IReadOnlyList<BrowsedMission> All() =>
-			MissionBrowser.Merge(MissionFileLaunch.List(launch.ShellContent()), SavedMissions.List(launch.InstallRoot),
-				CustomMissions.IncludedNames().Select(name => name + MissionFileLaunch.MissionExtension));
+		_padPointer = new GamepadPointer { Settings = game.PadPointer };
+		_settingsPanel = new EditorSettingsPanel(_settings, game.UnrestrictedNote);
+		_help = new HelpWindow(game.OpenManual, () => _imgui?.RadialFont, () => _imgui?.ItalicFont);
 		_volBrowser = new MissionBrowser("Load from VOL", "The install's archives hold no missions.",
-			() => MissionBrowser.Archived(All()));
+			() => MissionBrowser.Archived(game.ListMissions()));
 		_customBrowser = new MissionBrowser("Load custom mission", "No custom missions are saved in the install, and none come with HERCULAN.",
-			() => MissionBrowser.Custom(All()));
-		_saving = new MissionSaving(launch.InstallRoot, launch.ShellContent, _missionCache);
+			() => MissionBrowser.Custom(game.ListMissions()));
 		_saving.Saved += _volBrowser.Refresh;
 		_saving.Saved += _customBrowser.Refresh;
 		_saving.Saved += () => Remember(_saving.Mission?.Name);
-		_pictures = new TerrainPictures((heights, side) => _heightmaps?.Picture(heights, side), heights => _heightmaps?.Forget(heights));
-		_newMission = new NewMissionDialog(_saving, () => _zones.Zones, () => TheaterNames.Labels(launch.SimulatorContent),
-			zone => _heightmaps?.For(zone), new TerrainImageForm("New mission's terrain from", _pictures));
-		_toolbox = new EditorToolbox(launch.SimulatorContent);
 
-		Console.WriteLine($"HERCULAN Mission Editor on {launch.InstallRoot}");
+		Console.WriteLine($"{ProgramTitle} on {launch.InstallRoot}");
 		OpenFirst(launch.Mission);
 
-		Console.WriteLine("RMB + mouse to look, WASD/arrows to move, Q/E down/up, Shift boosts, click to select, "
-			+ "double-click to frame, V toggles top-down, where the mouse wheel zooms, drag a selected object's, waypoint's, group's or trigger area's arrows to move it (Alt detaches a waypoint, group or area corner from what shares its point), drag a HERC, a flyer, a ground vehicle or a structure from the Toolbox onto the ground to add it, New route then clicks on the ground place a route (Enter finishes, Esc cancels), New box or New circle then a drag on the ground places a trigger area (Esc cancels), while the Toolbox's Sculpt Terrain tab is shown a drag on the ground raises, lowers, smooths or sets its height (Shift raises or lowers the other way, or with Set height takes the elevation clicked, the mouse wheel or [ and ] set the brush's radius), Delete deletes the selected object, route, trigger area, trigger, countdown, objective or condition or removes the selected waypoint, Ctrl+Z/Ctrl+Y undo/redo, Ctrl+S saves, "
-			+ (launch.FromGame ? "Esc returns to the game." : "Esc quits."));
+		Console.WriteLine($"{game.Controls}, {(launch.FromGame ? "Esc returns to the game." : "Esc quits.")}");
 
 		_window = launch.Window is { } window
 			? new EngineWindow(window, WindowTitle)
@@ -264,23 +160,25 @@ public sealed class EditorHost {
 	}
 
 	/// <summary>Runs the editor until its window closes or its turn in the game's ends, and returns how it ended.</summary>
-	public static EditorResult Run(EditorLaunch launch) {
-		var host = new EditorHost(launch);
+	/// <param name="launch">What the run opens on.</param>
+	/// <param name="game">The game's editor.</param>
+	public static EditorExit Run(EditorLaunch launch, EditorGame game) {
+		var host = new EditorHost(launch, game);
 		using var window = host._window;
 		window.Run();
 
 		// Where its own window was, written into the file as it stands rather than through the open settings, which may
 		// hold the Settings panel's edits that were never confirmed.
 		if (!launch.FromGame) {
-			var saved = Es2EditorSettings.Load();
+			var saved = game.ReadSettings();
 			saved.Window = SavedWindow.From(window.Placement);
 			saved.Save();
 		}
 
-		return new EditorResult(host._exit, host._exit == EditorExit.Play ? host._play : null);
+		return host._exit;
 	}
 
-	private string WindowTitle => _mission?.Title(_saving.Dirty) ?? "HERCULAN Mission Editor";
+	private string WindowTitle => _mission?.Title(_saving.Dirty) ?? ProgramTitle;
 
 	// Puts up the list holding <named>, or else the one the editor last opened or saved, and loads it as a pick from that
 	// list is, once the first frame has drawn its "Loading" line. A mission named at launch that no list holds leaves Load
@@ -324,11 +222,11 @@ public sealed class EditorHost {
 			return;
 		}
 
-		string file = name.EndsWith(MissionFileLaunch.MissionExtension, StringComparison.OrdinalIgnoreCase)
+		string file = name.EndsWith(MissionBrowser.Extension, StringComparison.OrdinalIgnoreCase)
 			? name
-			: name + MissionFileLaunch.MissionExtension;
+			: name + MissionBrowser.Extension;
 		_settings.LastMission = file;
-		var saved = Es2EditorSettings.Load();
+		var saved = _game.ReadSettings();
 		saved.LastMission = file;
 		saved.Save();
 	}
@@ -344,15 +242,9 @@ public sealed class EditorHost {
 	}
 
 	private void OnLoad(GL gl, IInputContext input) {
-		_gl = gl;
-		_sky = new SkyBackdrop(gl);
-		_renderer = new SceneRenderer(gl, editorGrid: true) { Backdrop = _sky };
-		_ground = new GroundLayerPass(gl, _renderer);
+		_renderer = new SceneRenderer(gl, editorGrid: true);
+		_game.Load(gl, _renderer, _editorCamera);
 		_wireframe = new WireframeRenderer(gl);
-		_heightmaps = new ZoneHeightmaps(gl, _launch.SimulatorContent);
-		if (_mission != null) {
-			_drawables = Upload(gl, _renderer, _mission);
-		}
 
 		_keyboard = input.Keyboards.Count > 0 ? input.Keyboards[0] : null;
 		if (_keyboard != null) {
@@ -414,7 +306,7 @@ public sealed class EditorHost {
 					_mission.Selection.Focus(current);
 				}
 			} else if (release == ViewportRelease.Pick && click) {
-				var picked = _mission.Picker.Pick(_camera, at, Viewport, _settings);
+				var picked = _mission.Pick(_camera, at, Viewport, _settings);
 				if (IsDoubleClick(at) && picked != null) {
 					_mission.Selection.Focus(picked);
 				} else {
@@ -440,7 +332,7 @@ public sealed class EditorHost {
 
 	// Moves the camera to frame what a double-click chose.
 	private void Frame(EditorSelection selection) {
-		if (_mission != null && SelectionBounds.Of(_mission, selection) is { } bounds) {
+		if (_mission != null && _mission.BoundsOf(selection) is { } bounds) {
 			_editorCamera.Frame(bounds.Centre, bounds.Radius, _camera.FieldOfView,
 				_camera.FarPlane * WorldScale.WorldUnitsPerMeter * 0.8f);
 		}
@@ -465,7 +357,7 @@ public sealed class EditorHost {
 		bool escape = _keyboard?.IsKeyPressed(Key.Escape) == true;
 		bool escapePressed = escape && !_escapeHeld && !control;
 		_escapeHeld = escape;
-		bool escapeFree = escapePressed && !_saving.IsOpen && !_newMission.IsOpen && _mission?.Presets.IsOpen != true
+		bool escapeFree = escapePressed && !_saving.IsOpen && !_newMission.IsOpen && _mission?.HasPrompt != true
 			&& _mission?.Modes.Any(mode => mode.Asking) != true && !_playInGame.Running;
 		// Esc ends what is being placed, and goes no further.
 		if (escapeFree && _mission?.Modes.Any(mode => mode.Escape()) != true) {
@@ -505,11 +397,11 @@ public sealed class EditorHost {
 	}
 
 	// The view, the pointer and the keyboard as they stand, for a viewport mode.
-	private ViewportInput Input(EditorMission mission) {
+	private ViewportInput Input(OpenMission mission) {
 		var io = ImGui.GetIO();
-		bool keysFree = !io.WantCaptureKeyboard && !_saving.IsOpen && !_newMission.IsOpen && !mission.Presets.IsOpen;
+		bool keysFree = !io.WantCaptureKeyboard && !_saving.IsOpen && !_newMission.IsOpen && !mission.HasPrompt;
 		return new ViewportInput(_camera, Viewport, _mouse is { } mouse ? _padPointer.PositionOf(mouse) : null,
-				at => mission.Picker.GroundAt(_camera, at, Viewport)) {
+				at => mission.GroundAt(_camera, at, Viewport)) {
 			Mouse = _mouse?.Position ?? new Vector2(-1f),
 			OverPanel = io.WantCaptureMouse,
 			Wheel = io.MouseWheel,
@@ -524,63 +416,8 @@ public sealed class EditorHost {
 	private bool Held(Key left, Key right) =>
 		_keyboard != null && (_keyboard.IsKeyPressed(left) || _keyboard.IsKeyPressed(right));
 
-	// The viewport in the pointer's coordinates, as ScenePicker and MoveGizmo take it.
+	// The viewport in the pointer's coordinates.
 	private Vector2 Viewport => new(_window.FramebufferSize.X, _window.FramebufferSize.Y);
-
-	private MissionDrawables Upload(GL gl, SceneRenderer renderer, EditorMission mission) {
-		var sky = _sky ?? throw new InvalidOperationException("The window has not loaded.");
-		var drawables = new MissionDrawables(gl, renderer, sky, mission, _settings);
-		mission.Sync.Moved += drawables.Move;
-		mission.Leveller.Changed += drawables.UploadTerrain;
-		mission.Sync.Added += drawables.Add;
-		mission.Sync.Removed += drawables.Remove;
-		mission.Sync.Rebuilt += drawables.RefreshWaiting;
-		_dropPreview = new DropPreview(mission, drawables);
-		return drawables;
-	}
-
-	// What Upload hooked <drawables> to, unhooked, for drawables about to be replaced while the mission stays.
-	private static void Unhook(EditorMission mission, MissionDrawables drawables) {
-		mission.Sync.Moved -= drawables.Move;
-		mission.Leveller.Changed -= drawables.UploadTerrain;
-		mission.Sync.Added -= drawables.Add;
-		mission.Sync.Removed -= drawables.Remove;
-		mission.Sync.Rebuilt -= drawables.RefreshWaiting;
-	}
-
-	// Listens to <mission> for what the host does for it: framing a double-clicked selection, uploading its scene again
-	// when its world changes, and moving the camera with it when its terrain is replaced.
-	private void Follow(EditorMission mission) {
-		mission.Sculpting.Shown = () => _toolbox.SculptShown;
-		mission.Selection.FocusRequested += Frame;
-		mission.Theater.WorldChanged += () => ReloadWorld(mission);
-		mission.Terrain.WorldChanged += () => ReloadWorld(mission);
-		mission.Terrain.Replaced += (east, north, before) => FollowTerrain(mission, east, north, before);
-	}
-
-	// Moves the camera as a replacement of <mission>'s terrain moved every position, <east> and <north>, and by as much as the
-	// ground under it rose from <before>, so the view keeps its place over the mission and its height above the ground.
-	private void FollowTerrain(EditorMission mission, int east, int north, HeightGrid before) {
-		if (!ReferenceEquals(mission, _mission)) {
-			return;
-		}
-
-		int x = (int)_editorCamera.WorldPosition.X, y = (int)_editorCamera.WorldPosition.Y;
-		int rise = mission.Scene.World.Terrain.HeightAtWorld(x + east, y + north) - before.HeightAtWorld(x, y);
-		_editorCamera.Shift(new Vector3(east, north, rise));
-	}
-
-	// Uploads <mission>'s scene again once its theater or time of day has dressed it in another world
-	// (TheaterChanger) or its terrain is replaced (TerrainChanger), freeing the uploads it replaces. The camera, the selection and the view settings stay.
-	private void ReloadWorld(EditorMission mission) {
-		if (_gl == null || _renderer == null || _drawables == null || !ReferenceEquals(mission, _mission)) {
-			return;
-		}
-
-		Unhook(mission, _drawables);
-		_drawables.Dispose();
-		_drawables = Upload(_gl, _renderer, mission);
-	}
 
 	// Whether either Ctrl key is held, under which the keys that need no Ctrl do nothing.
 	private static bool Control(IKeyboard keyboard) => keyboard.IsKeyPressed(Key.ControlLeft) || keyboard.IsKeyPressed(Key.ControlRight);
@@ -590,7 +427,7 @@ public sealed class EditorHost {
 	// None of them while a drag is under way. While something is placed, Delete, Undo and Redo do nothing. V and Delete do
 	// nothing while Ctrl is held.
 	private void OnKeyDown(IKeyboard keyboard, Key key, int scancode) {
-		if (_saving.IsOpen || _newMission.IsOpen || _mission?.Presets.IsOpen == true
+		if (_saving.IsOpen || _newMission.IsOpen || _mission?.HasPrompt == true
 				|| (_imgui != null && ImGui.GetIO().WantCaptureKeyboard)) {
 			return;
 		}
@@ -640,17 +477,17 @@ public sealed class EditorHost {
 			return;
 		}
 
-		var terrain = _mission.Scene.World.Terrain;
-		_editorCamera.EnterTopDown(new Vector3(terrain.WorldWidth / 2f, terrain.WorldHeight / 2f, 0f), WholeZoneHeight(terrain));
+		var ground = _mission.GroundSize;
+		_editorCamera.EnterTopDown(new Vector3(ground.X / 2f, ground.Y / 2f, 0f), WholeZoneHeight(ground));
 	}
 
-	// The height, in world units, the top-down view shows the whole of <terrain> from in a window of this shape.
-	private float WholeZoneHeight(HeightGrid terrain) {
+	// The height, in world units, the top-down view shows the whole of <ground> from in a window of this shape.
+	private float WholeZoneHeight(Vector2 ground) {
 		var size = _window.FramebufferSize;
 		float aspect = (float)size.X / MathF.Max(size.Y, 1);
 		float tanHalfHeight = MathF.Tan(_camera.FieldOfView / 2f);
 		return TopDownMargin
-			* MathF.Max(terrain.WorldHeight / 2f / tanHalfHeight, terrain.WorldWidth / 2f / (tanHalfHeight * aspect));
+			* MathF.Max(ground.Y / 2f / tanHalfHeight, ground.X / 2f / (tanHalfHeight * aspect));
 	}
 
 	// The mouse wheel over the top-down view zooms it about the ground under the pointer, out as far as the whole zone.
@@ -666,9 +503,9 @@ public sealed class EditorHost {
 			return;
 		}
 
-		if (_mission.Picker.GroundAt(_camera, _padPointer.PositionOf(_mouse), Viewport) is { } ground) {
+		if (_mission.GroundAt(_camera, _padPointer.PositionOf(_mouse), Viewport) is { } ground) {
 			_editorCamera.ZoomTopDown(new Vector3(ground.X, ground.Y, ground.Z), io.MouseWheel,
-				WholeZoneHeight(_mission.Scene.World.Terrain));
+				WholeZoneHeight(_mission.GroundSize));
 		}
 	}
 
@@ -730,39 +567,22 @@ public sealed class EditorHost {
 		_renderer.Clear();
 
 		var display = ImGui.GetIO().DisplaySize;
-		if (_mission != null && _drawables != null) {
-			UpdateDropPreview(_mission);
-			DrawMission(_mission, _drawables, _renderer, _wireframe);
+		if (_mission != null) {
+			var input = Input(_mission);
+			_game.DrawScene(_wireframe, input);
+			_mission.Mode.Draw(_wireframe, input);
 		}
 
 		float menuBarHeight = BuildMenuBar();
 		if (_mission != null) {
+			var input = Input(_mission);
 			float compassMargin = ScaledImGui.Scaled(CompassMargin);
 			CompassGizmo.Draw(_camera,
-				new Vector2(ScaledImGui.Scaled(MissionOutliner.PanelWidth) + compassMargin, menuBarHeight + compassMargin),
+				new Vector2(ScaledImGui.Scaled(EditorPanels.OutlinerWidth) + compassMargin, menuBarHeight + compassMargin),
 				ScaledImGui.Scaled(CompassSize));
-			RosterCountsOverlay.Draw(_mission.Source.Layout, display, ScaledImGui.Scaled(MissionOutliner.PanelWidth));
-			_mission.Overlay.DrawLabels(_camera, _settings, _mission.Selection);
-			_mission.GroupOverlay.DrawLabels(_camera, _settings, _mission.Selection);
+			_game.DrawLabels(input, display);
 			_mission.Mode.DrawLabels(_camera, display, menuBarHeight);
-			_mission.Outliner.Draw(display, menuBarHeight);
-			_mission.Properties.Draw(display, menuBarHeight);
-			if (_drawables is { } drawn) {
-				_mission.Hardpoints.Draw(_camera, _mission.Index, drawn.IsShown);
-			}
-
-			var joinable = JoinableGroup(_mission);
-			var mission = _mission;
-			string? joinName = joinable is { } joining ? mission.Names.GroupBrief(joining).Full : null;
-			_toolbox.Draw(display, menuBarHeight,
-				enabled: !mission.Dragging && !mission.PlacingAny, joinable, joinName,
-				joinable is { } group ? kind => WhyNotJoin(mission, group, kind) : null,
-				mission.Hercs.WhyNoAdd, mission.Flyers.WhyNoAdd, mission.Vehicles.WhyNoAdd, mission.Placer.WhyNoAdd,
-				mission.Placer.WhyNoBase, mission.Placing, mission.AreaPlacing, mission.Sculptor);
-			mission.Settings.Draw();
-			mission.TerrainWindow.Draw(_window.View.Native?.Win32?.Hwnd ?? 0);
-			mission.UnusedPoints.Draw();
-			mission.Sculptor.DrawPrompt();
+			_game.DrawPanels(input, display, menuBarHeight, _window.View.Native?.Win32?.Hwnd ?? 0);
 		}
 
 		_settingsPanel.Draw();
@@ -798,11 +618,8 @@ public sealed class EditorHost {
 
 		// After the frame's ImGui, as a load is: an add, a delete, and the undo or redo of either, change what the panels
 		// list.
-		if (_toolbox.TakeRequest() is { } request) {
-			AddFromToolbox(request);
-		}
-
 		if (_mission != null) {
+			_game.RunRequests(Input(_mission));
 			RunEditRequests(_mission);
 		}
 
@@ -830,40 +647,11 @@ public sealed class EditorHost {
 		}
 	}
 
-	private void DrawMission(EditorMission mission, MissionDrawables drawables, SceneRenderer renderer,
-			WireframeRenderer wireframe) {
-		var size = _window.FramebufferSize;
-		float aspect = (float)size.X / MathF.Max(size.Y, 1);
-
-		drawables.Items[0].ShowGrid = _settings.ShowGrid;
-		foreach (var item in drawables.WaitingItems) {
-			item.Visible = _settings.WaitingGroups == WaitingGroupDisplay.Drawn;
-		}
-
-		mission.Overlay.Highlight(renderer.Highlight, mission.Selection);
-		TeamDiscs.Fill(renderer.Discs, _settings.ShowTeamCircles ? drawables.Shown : []);
-		var input = Input(mission);
-		mission.Sculptor.Paint(renderer.Discs, mission.Sculptor.Active ? input.OpenGround : null);
-
-		// Full-window viewport: the editor draws one 3D view, unlike the simulator host's three cockpit
-		// panels, which is what the draw's x/y origin exists for.
-		_ground!.Draw(_camera, drawables.Items, drawables.GroundLayer, 0, 0, size.X, size.Y);
-
-		var selection = mission.Selection;
-		mission.Overlay.Draw(wireframe, _camera, aspect, _settings, selection);
-		mission.GroupOverlay.DrawObjects(wireframe, _camera, aspect, _settings, selection);
-		mission.GroupOverlay.DrawSelectedGroup(wireframe, _camera, aspect, selection);
-		mission.Mode.Draw(wireframe, input);
-	}
-
 	private void OnClosing() {
 		_imgui?.Dispose();
-		_drawables?.Dispose();
-		_ground?.Dispose();
+		_game.Dispose();
 		_renderer?.Dispose();
-		_sky?.Dispose();
 		_wireframe?.Dispose();
-		_heightmaps?.Dispose();
 	}
 
 	private void Close(EditorExit exit) {
@@ -879,11 +667,10 @@ public sealed class EditorHost {
 		: _mission.Dragging || _mission.PlacingAny || _pendingLoad != null || _pendingNew != null ? "Finish what is under way first."
 		: null;
 
-	// Play, once the mission's saved files hold what is to be played, on the mission's own theater and time of day as the
-	// editor shows them. In the game's editor: writes their handoff into Play's scratch directory, as the game's own load of a
-	// mission named by its .MSN does (MissionFileLaunch), and ends the editor's turn for the game to play it. On its own:
-	// starts the game beside the editor on them (PlayInGame) and minimizes the editor until the game exits. A play that does
-	// not start says why and leaves the editor as it was.
+	// Play, once the mission's saved files hold what is to be played. In the game's editor: readies them for the game
+	// (EditorGame.PreparePlay) and ends the editor's turn for the game to play them. On its own: starts the game beside the
+	// editor on them (PlayInGame) and minimizes the editor until the game exits. A play that does not start says why and leaves
+	// the editor as it was.
 	private void StartPlay() {
 		if (_mission == null) {
 			return;
@@ -891,8 +678,7 @@ public sealed class EditorHost {
 
 		string name = _mission.Name;
 		if (!_launch.FromGame) {
-			// On the mission's own theater and time of day, as the editor shows it.
-			if (_playInGame.Start(_launch.InstallRoot, name, ["--own-world"], out string? notStarted)) {
+			if (_playInGame.Start(_launch.InstallRoot, name, _game.PlayFlags, out string? notStarted)) {
 				// Still changed after the prompt let Play through: Discard was chosen, and the game plays the saved files.
 				_reloadAfterPlay = _saving.Dirty;
 				_window.Minimize();
@@ -904,24 +690,12 @@ public sealed class EditorHost {
 			return;
 		}
 
-		string? failure;
-		string? script;
-		try {
-			Directory.CreateDirectory(_playCache);
-			ClearMissionCache(_playCache);
-			script = MissionFileLaunch.Write(_launch.ShellContent(), _launch.InstallRoot, name, _playCache, ownWorld: true, out failure);
-		} catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException) {
-			script = null;
-			failure = ex.Message;
-		}
-
-		if (script == null) {
+		if (!_game.PreparePlay(name, out string? failure)) {
 			Console.Error.WriteLine($"Cannot play {name}: {failure}");
 			_saving.Tell($"Cannot play {name}: {failure}");
 			return;
 		}
 
-		_play = new EditorPlay(name, new ShellLaunch(script, _installData));
 		Close(EditorExit.Play);
 	}
 
@@ -941,35 +715,8 @@ public sealed class EditorHost {
 		}
 	}
 
-	// The herc, flyer or structure group the selection is, or a member of, which a Toolbox add can join, by its row-16 GUID
-	// in the layout. The player's squad is offered so the Toolbox can say why it takes no herc.
-	private static short? JoinableGroup(EditorMission mission) {
-		var index = mission.Index;
-		var group = mission.Selection.Current switch {
-			GroupSelection selected => index.Group(selected.Guid),
-			ObjectSelection selected => index.Plan.Object(new ObjectKey(selected.Row, selected.Guid)) is { } planned
-				? index.Group(planned.Group)
-				: null,
-			_ => null
-		};
-		return group switch {
-			{ Kind: MissionUnitKind.Base, IsSquad: false } or { Kind: MissionUnitKind.Mech or MissionUnitKind.Flyer } => group.Guid,
-			_ => null
-		};
-	}
-
-	// Why an entry of <kind> cannot join <group>, by its row-16 GUID: the WhyNotJoin of the placer that kind's add goes
-	// through, which its Add refuses by, so the Toolbox's checkbox and the add agree.
-	private static string? WhyNotJoin(EditorMission mission, short group, ToolboxKind kind) => kind switch {
-		ToolboxKind.Herc => mission.Hercs.WhyNotJoin(group),
-		ToolboxKind.Flyer => mission.Flyers.WhyNotJoin(group),
-		ToolboxKind.Vehicle => mission.Vehicles.WhyNotJoin(group),
-		ToolboxKind.Base => "A base starts a group of its own.",
-		_ => mission.Placer.WhyNotJoin(group)
-	};
-
 	// The edits the frame's panels, menus and keys asked for, then the Undo or Redo; none while a drag is under way.
-	private void RunEditRequests(EditorMission mission) {
+	private void RunEditRequests(OpenMission mission) {
 		var step = _pendingStep;
 		_pendingStep = null;
 		if (mission.Dragging) {
@@ -987,38 +734,6 @@ public sealed class EditorHost {
 		}
 	}
 
-	// Stands what a Toolbox drag would add on the ground under the pointer, from the drag as the last frame's
-	// panels left it; not while the pointer is over a panel, where letting go adds nothing.
-	private void UpdateDropPreview(EditorMission mission) {
-		var drag = _toolbox.Drag;
-		var ground = drag != null && !_toolbox.DragOverPanel && _mouse != null
-			? mission.Picker.GroundAt(_camera, _padPointer.PositionOf(_mouse), Viewport)
-			: null;
-		_dropPreview?.Update(drag, ground);
-	}
-
-	// Adds what the toolbox asked for on the ground under the pointer, or at the middle of the view, else under the
-	// camera when the middle of the view is sky.
-	private void AddFromToolbox(ToolboxRequest request) {
-		if (_mission == null || _mission.Dragging) {
-			return;
-		}
-
-		var picker = _mission.Picker;
-		var ground = request.AtPointer
-			? picker.GroundAt(_camera, _mouse?.Position ?? Viewport / 2f, Viewport)
-			: picker.GroundAt(_camera, Viewport / 2f, Viewport)
-				?? new Engine.Numerics.Vec3i((int)_editorCamera.WorldPosition.X, (int)_editorCamera.WorldPosition.Y, 0);
-		_toolbox.Status = ground is not { } at ? "There is no ground under the pointer."
-			: request.Kind switch {
-				ToolboxKind.Herc => _mission.Hercs.Add(request.TypeIndex, request.Side, at.X, at.Y, request.Group),
-				ToolboxKind.Flyer => _mission.Flyers.Add(request.TypeIndex, request.Side, at.X, at.Y, request.Group),
-				ToolboxKind.Vehicle => _mission.Vehicles.Add(request.TypeIndex, request.Side, at.X, at.Y, request.Group),
-				ToolboxKind.Base => _mission.Placer.AddBase(BaseTemplates.All[request.TypeIndex], request.Side, at.X, at.Y),
-				_ => _mission.Placer.Add(request.TypeIndex, request.Side, at.X, at.Y, request.Group)
-			};
-	}
-
 	// The mission either browser asked to open since the last frame, with the browser that asked.
 	private LoadRequest? TakeLoadRequest() =>
 		_volBrowser.TakeRequest() is { } archived ? new LoadRequest(archived, _volBrowser)
@@ -1031,113 +746,52 @@ public sealed class EditorHost {
 		browser.Open();
 	}
 
-	// Generates the handoff for the mission the request names, an archive's, one saved into the install or one HERCULAN comes
-	// with (CustomMissions.FindIncluded), into the scratch
-	// directory, holds the mission as its .MSN, swaps the editor over to it and remembers it for the next run. On failure
-	// the open mission stays, and the browser that asked says why. A saved mission's own zone that does not read is such a
-	// failure, so a Save never replaces its files.
+	// Opens the mission the request names, puts it in the editor and remembers it for the next run. On failure the open
+	// mission stays, and the browser that asked says why.
 	private void LoadMission(LoadRequest request) {
-		if (_gl == null || _renderer == null) {
+		if (_renderer == null) {
 			return;
 		}
 
 		string name = request.File;
-		EditorMission opened;
-		try {
-			var ownZone = CustomMissions.Zone(_launch.InstallRoot, Path.GetFileNameWithoutExtension(name), out string? zoneFailure);
-			if (zoneFailure != null) {
-				request.From.Failure = zoneFailure;
-				Console.Error.WriteLine($"Cannot load {name}: {zoneFailure}");
-				return;
-			}
-
-			ClearMissionCache();
-			if (MissionOpener.Open(_launch.ShellContent(), _launch.InstallRoot, name, _missionCache, out var source,
-					out var squad, out string? failure) is not { } generated) {
-				request.From.Failure = failure;
-				Console.Error.WriteLine($"Cannot load {name}: {failure}");
-				return;
-			}
-
-			opened = EditorMission.Open(_launch.SimulatorContent, generated, Path.GetFileNameWithoutExtension(name), _installData,
-				source!, squad!, _launch.ShellContent, _cybridWeapons, _zones, _presets, _pictures);
-			opened.About.Load(CustomMissions.About(_launch.InstallRoot, opened.Name) ?? MissionAbout.Blank);
-			opened.Terrain.Load(ownZone);
-		} catch (Exception ex) when (ex is MissingHandoffFileException or InvalidDataException or IOException
-				or UnauthorizedAccessException) {
-			request.From.Failure = ex.Message;
-			Console.Error.WriteLine($"Cannot load {name}: {ex.Message}");
+		if (_game.Open(name, out string? failure) is not { } opened) {
+			request.From.Failure = failure;
+			Console.Error.WriteLine($"Cannot load {name}: {failure}");
 			return;
 		}
 
-		SwapTo(_gl, _renderer, opened);
+		SwapTo(opened);
 		_saving.Mission = opened;
 		request.From.Close();
 		Remember(name);
 	}
 
-	// Builds the new mission File > New mission asked for (NewMission, in HercWorks.Core), generates its handoff into the
-	// scratch directory as a VOL load does, from the .MSN held in memory, and swaps the editor over to it, unsaved. On
-	// failure the open mission stays, and the dialog says why.
+	// Makes the new mission File > New mission asked for and puts it in the editor, unsaved. On failure the open mission
+	// stays, and the dialog says why.
 	private void CreateMission(NewMissionRequest request) {
-		if (_gl == null || _renderer == null) {
+		if (_renderer == null) {
 			return;
 		}
 
-		var own = request.OwnZone;
-		var zone = own != null
-			? new ZoneChoice(_zones.FreeZone(), own.Side << own.CellSizeShift, own.Side << own.CellSizeShift)
-			: request.Zone!;
-		var (msn, text) = NewMission.Build(request.Theater, zone.Zone, request.Night, zone.Width, zone.Height);
-		EditorMission opened;
-		try {
-			ClearMissionCache();
-			if (MissionOpener.OpenNew(_launch.ShellContent(), _launch.InstallRoot, request.Name,
-					new MissionFileTransformer().Write(msn) ?? throw new InvalidDataException("The new mission does not write."),
-					new MissionStringFileTransformer().Write(text), own, _missionCache, out var source, out var squad,
-					out string? failure) is not { } generated) {
-				Fail(failure);
-				return;
-			}
-
-			opened = EditorMission.Open(_launch.SimulatorContent, generated, request.Name, _installData, source!, squad!,
-				_launch.ShellContent, _cybridWeapons, _zones, _presets, _pictures);
-			opened.Terrain.Load(own);
-		} catch (Exception ex) when (ex is MissingHandoffFileException or InvalidDataException or IOException
-				or UnauthorizedAccessException) {
-			Fail(ex.Message);
+		if (_game.Create(request, out string? failure) is not { } opened) {
+			_newMission.Creating = null;
+			_newMission.Failure = failure;
+			Console.Error.WriteLine($"Cannot create {request.Name}: {failure}");
 			return;
 		}
 
-		SwapTo(_gl, _renderer, opened);
+		SwapTo(opened);
 		_saving.OpenNew(opened);
 		_newMission.Close();
-
-		void Fail(string? reason) {
-			_newMission.Creating = null;
-			_newMission.Failure = reason;
-			Console.Error.WriteLine($"Cannot create {request.Name}: {reason}");
-		}
 	}
 
-	// Puts <opened> in the editor in place of the open mission, its drawing uploaded and the camera where its scene starts.
-	private void SwapTo(GL gl, SceneRenderer renderer, EditorMission opened) {
-		_drawables?.Dispose();
+	// Puts <opened> in the editor in place of the open mission, with the camera where its scene starts.
+	private void SwapTo(OpenMission opened) {
 		_mission = opened;
-		Follow(opened);
-		_drawables = Upload(gl, renderer, opened);
-		_editorCamera.ResetTo(opened.Scene.Camera.Position, opened.Scene.Camera.Heading);
-		ReportLoaded(opened);
-	}
-
-	// Removes the last generated handoff from <directory>, the open's scratch directory unless named
-	// (MissionFileLaunch.ClearHandoff).
-	private void ClearMissionCache(string? directory = null) => MissionFileLaunch.ClearHandoff(directory ?? _missionCache);
-
-	private static void ReportLoaded(EditorMission opened) {
-		Console.WriteLine(
-			$"Mission {opened.Name}: zone {opened.Zone}, theater {opened.Theater.Theater}. " +
-			$"Placed {opened.Index.Objects.Count} objects, {opened.Index.Objects.Count(placed => placed.Model == null)} without a model.");
+		opened.Selection.FocusRequested += Frame;
+		_game.Show(opened);
+		var (position, heading) = opened.StartView;
+		_editorCamera.ResetTo(position, heading);
 	}
 
 	// Draws the main menu bar and returns its height, which is what the rest of the frame's overlays
@@ -1173,16 +827,14 @@ public sealed class EditorHost {
 			}
 
 			WhyNoSave();
-			if (ImGui.MenuItem("Export script.dat...", null, false, saveable)) {
-				_saving.Export();
+			foreach (var item in _game.ExportItems) {
+				if (ImGui.MenuItem(item.Label, null, false, saveable && item.Enabled)) {
+					item.Choose();
+				}
+
+				WhyNoSave();
 			}
 
-			WhyNoSave();
-			if (ImGui.MenuItem("Export Mission Bundle...", null, false, saveable)) {
-				_saving.ExportBundle();
-			}
-
-			WhyNoSave();
 			ImGui.Separator();
 
 			// Outside the game there is no game to go back to.
@@ -1203,15 +855,19 @@ public sealed class EditorHost {
 				_pendingStep = false;
 			}
 
-			ImGui.Separator();
-			int unused = _mission.UnusedPoints.Count;
-			if (ImGui.MenuItem($"Remove unused positions ({unused})", null, false, unused > 0 && idle)) {
-				_mission.UnusedPoints.Request();
+			var items = _game.EditItems;
+			if (items.Count > 0) {
+				ImGui.Separator();
 			}
 
-			if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled)) {
-				ImGui.SetTooltip("Removes every position no group, object, waypoint, trigger area, order or win/lose condition "
-					+ "stands on. Positions picked by a random table are not removed.");
+			foreach (var item in items) {
+				if (ImGui.MenuItem(item.Label, null, false, item.Enabled && idle)) {
+					item.Choose();
+				}
+
+				if (item.Tooltip is { } tooltip && ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled)) {
+					ImGui.SetTooltip(tooltip);
+				}
 			}
 
 			ImGui.EndMenu();
@@ -1225,50 +881,16 @@ public sealed class EditorHost {
 				ToggleTopDown();
 			}
 
-			ImGui.Separator();
-
 			bool changed = false;
-			bool fog = _settings.RenderFog;
-			if (ImGui.MenuItem("Render Fog", null, ref fog)) {
-				_settings.RenderFog = fog;
-				changed = true;
-			}
-
-			bool grid = _settings.ShowGrid;
-			if (ImGui.MenuItem("Ground Grid", null, ref grid)) {
-				_settings.ShowGrid = grid;
-				changed = true;
-			}
-
-			ImGui.Separator();
-			bool areas = _settings.ShowTriggerAreas;
-			if (ImGui.MenuItem("Trigger Areas", null, ref areas)) {
-				_settings.ShowTriggerAreas = areas;
-				changed = true;
-			}
-
-			bool routes = _settings.ShowRoutes;
-			if (ImGui.MenuItem("Routes", null, ref routes)) {
-				_settings.ShowRoutes = routes;
-				changed = true;
-			}
-
-			bool box = _settings.ShowMissionBox;
-			if (ImGui.MenuItem("Play Area", null, ref box)) {
-				_settings.ShowMissionBox = box;
-				changed = true;
-			}
-
-			bool pads = _settings.ShowBasePads;
-			if (ImGui.MenuItem("Base Pads", null, ref pads)) {
-				_settings.ShowBasePads = pads;
-				changed = true;
-			}
-
-			bool circles = _settings.ShowTeamCircles;
-			if (ImGui.MenuItem("Team Circles", null, ref circles)) {
-				_settings.ShowTeamCircles = circles;
-				changed = true;
+			foreach (var group in _game.ViewToggles) {
+				ImGui.Separator();
+				foreach (var toggle in group) {
+					bool on = toggle.IsOn(_settings);
+					if (ImGui.MenuItem(toggle.Label, null, ref on)) {
+						toggle.Set(_settings, on);
+						changed = true;
+					}
+				}
 			}
 
 			if (ImGui.BeginMenu("Waiting Groups")) {
@@ -1290,12 +912,10 @@ public sealed class EditorHost {
 		}
 
 		if (ImGui.BeginMenu("Mission Settings", _mission != null)) {
-			if (ImGui.MenuItem("General")) {
-				_mission!.Settings.Open();
-			}
-
-			if (ImGui.MenuItem("Terrain")) {
-				_mission!.TerrainWindow.Open();
+			foreach (var item in _game.MissionSettingsItems) {
+				if (ImGui.MenuItem(item.Label, null, false, item.Enabled)) {
+					item.Choose();
+				}
 			}
 
 			ImGui.EndMenu();
@@ -1307,7 +927,7 @@ public sealed class EditorHost {
 			_settingsPanel.Open();
 		}
 
-		// Play, with the difficulty it plays at under it (PlayDifficulty).
+		// Play, with the difficulty it plays at under it.
 		if (ImGui.BeginMenu("Play")) {
 			string? whyNoPlay = WhyNoPlay;
 			if (ImGui.MenuItem("Play Mission", null, false, whyNoPlay == null)) {
@@ -1318,7 +938,7 @@ public sealed class EditorHost {
 				ImGui.SetTooltip(whyNoPlay);
 			}
 
-			_playDifficulty.DrawItems();
+			_game.DrawDifficulty();
 			ImGui.EndMenu();
 		}
 

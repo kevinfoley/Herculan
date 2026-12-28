@@ -1,69 +1,58 @@
 using System.Numerics;
-using HercWorks.Core.Data.File.Dat.Sim;
-using Herculan.Engine.Gl;
 using Herculan.Engine.Platform;
-using Herculan.Es2.Shell;
 using ImGuiNET;
 
-namespace Herculan.Es2.Editor;
+namespace Herculan.Engine.Editor;
 
-/// <summary>
-/// What File &gt; New mission was asked for: the mission's name; its terrain, either a zone the install has
-/// or its own, the other null; its theater; and whether it is played
-/// by night.
-/// </summary>
+/// <summary>What File &gt; New mission was asked for. Each game's editor derives its own, with the rest of its choices.</summary>
 /// <param name="Name">The mission's name.</param>
-/// <param name="Zone">A zone the install has, or null.</param>
-/// <param name="OwnZone">The mission's own terrain, or null.</param>
-/// <param name="Theater">The theater.</param>
-/// <param name="Night">Whether it is played by night.</param>
-internal sealed record NewMissionRequest(string Name, ZoneChoice? Zone, ZoneFiles? OwnZone, short Theater, bool Night);
+public abstract record NewMissionRequest(string Name);
 
 /// <summary>
 /// File &gt; New mission's modal: a name, taken as Save As takes one but never an archive mission's
-/// (<see cref="MissionSaving.WhyNotNewName"/>), and asking first when the install already has a saved mission of that
-/// name; its terrain, a zone from the ones the install has (<see cref="MissionZones"/>) or its own from a terrain image
-/// (<see cref="TerrainImageForm"/>); a theater (<see cref="TheaterNames"/>); and day or night. The dialog only asks: the host builds and opens the mission (<see cref="TakeRequest"/>)
-/// and reports back through <see cref="Creating"/> and <see cref="Failure"/>.
+/// (<see cref="MissionSaving.WhyNotNewName"/>), and asking first when the install already has a saved mission of that name;
+/// and the game's own choices, with a picture of what is chosen beside them. The dialog only asks: the host has the game
+/// build and open the mission (<see cref="TakeRequest"/>) and reports back through <see cref="Creating"/> and
+/// <see cref="Failure"/>.
 /// </summary>
-internal sealed class NewMissionDialog {
+public abstract class NewMissionDialog {
 	// In pixels on a 100% display (ScaledImGui.Scaled).
 	private const float PanelWidth = 640f;
-	private const float ListHeight = 300f;
-	private const float TheaterWidth = 160f;
-	private const float HeightmapSize = 300f;
+	private const float PictureWidth = 300f;
 
 	private readonly MissionSaving _saving;
-	private readonly Func<IReadOnlyList<ZoneChoice>> _listZones;
-	private readonly Func<IReadOnlyList<string>> _listTheaters;
-	private readonly Func<short, GpuTexture?> _heightmap;
-	private readonly TerrainImageForm _terrain;
-	private IReadOnlyList<ZoneChoice>? _zones;
-	private IReadOnlyList<string>? _theaters;
 	private bool _open;
 	private bool _raised;
 	private bool _askingReplace;
 	private string _typedName = "";
 	private string? _problem;
-	private int _zone;
-	private bool _fromImage;
-	private int _theater;
-	private bool _night;
 	private NewMissionRequest? _request;
 
 	/// <param name="saving">The save path, whose name rules a new mission takes.</param>
-	/// <param name="listZones">Lists the zones; called the first time the dialog opens.</param>
-	/// <param name="listTheaters">Labels the theaters, in theater order; called the first time the dialog opens.</param>
-	/// <param name="heightmap">A zone's heightmap picture (<see cref="ZoneHeightmaps"/>), or null for none.</param>
-	/// <param name="terrain">The fields of a terrain of the mission's own.</param>
-	public NewMissionDialog(MissionSaving saving, Func<IReadOnlyList<ZoneChoice>> listZones,
-			Func<IReadOnlyList<string>> listTheaters, Func<short, GpuTexture?> heightmap, TerrainImageForm terrain) {
-		_saving = saving;
-		_listZones = listZones;
-		_listTheaters = listTheaters;
-		_heightmap = heightmap;
-		_terrain = terrain;
-	}
+	protected NewMissionDialog(MissionSaving saving) => _saving = saving;
+
+	/// <summary>Where the mission is saved and by what name, the sentence over the name.</summary>
+	protected abstract string NameRules { get; }
+
+	/// <summary>Whether the install has what a mission is made from, without which Create does nothing.</summary>
+	protected abstract bool CanCreate { get; }
+
+	/// <summary>Reads what the choices list, as the dialog opens.</summary>
+	protected abstract void LoadChoices();
+
+	/// <summary>Draws the game's choices, under the name.</summary>
+	/// <param name="owner">The native window to parent a file picker to on Windows (0 for none).</param>
+	protected abstract void DrawChoices(nint owner);
+
+	/// <summary>Draws the picture of what is chosen, in the column beside the choices.</summary>
+	protected abstract void DrawPicture();
+
+	/// <summary>Whether every choice Create needs is made; marks the one that is missing.</summary>
+	protected abstract bool ChoicesMade();
+
+	/// <summary>What to ask the host for, from the choices as they stand.</summary>
+	/// <param name="name">The mission's name.</param>
+	protected abstract NewMissionRequest Request(string name);
 
 	/// <summary>The mission being built and opened, which the dialog names in place of its fields until that ends.</summary>
 	public string? Creating { get; set; }
@@ -75,8 +64,7 @@ internal sealed class NewMissionDialog {
 	public bool IsOpen => _open;
 
 	public void Open() {
-		_zones ??= _listZones();
-		_theaters ??= _listTheaters();
+		LoadChoices();
 		_open = true;
 		_askingReplace = false;
 		_problem = null;
@@ -105,7 +93,7 @@ internal sealed class NewMissionDialog {
 
 		const string title = "New mission###new-mission";
 		EditorModal.Raise(title, ref _raised);
-		ImGui.SetNextWindowSize(new Vector2(ScaledImGui.Scaled(PanelWidth + HeightmapSize), 0f));
+		ImGui.SetNextWindowSize(new Vector2(ScaledImGui.Scaled(PanelWidth + PictureWidth), 0f));
 		ImGui.SetNextWindowPos(ImGui.GetMainViewport().GetCenter(), ImGuiCond.Appearing, new Vector2(0.5f, 0.5f));
 		if (!ImGui.BeginPopupModal(title, ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove)) {
 			// Taken down by something other than a choice: raised again while the dialog still waits on one.
@@ -130,16 +118,14 @@ internal sealed class NewMissionDialog {
 	}
 
 	private void DrawFields(nint owner) {
-		var zones = _zones ?? [];
 		if (!ImGui.BeginTable("##new-mission", 2)) {
 			return;
 		}
 
 		ImGui.TableSetupColumn("fields", ImGuiTableColumnFlags.WidthStretch);
-		ImGui.TableSetupColumn("heightmap", ImGuiTableColumnFlags.WidthFixed, ScaledImGui.Scaled(HeightmapSize));
+		ImGui.TableSetupColumn("picture", ImGuiTableColumnFlags.WidthFixed, ScaledImGui.Scaled(PictureWidth));
 		ImGui.TableNextColumn();
-		ImGui.TextWrapped($"Name: up to {SavedMissions.MaxNameLength} letters, digits or _. File > Save writes it into the install as "
-			+ $"{MissionFileLaunch.MissionFolder}\\<name>{MissionFileLaunch.MissionExtension}.");
+		ImGui.TextWrapped(NameRules);
 		if (ImGui.IsWindowAppearing()) {
 			ImGui.SetKeyboardFocusHere();
 		}
@@ -157,82 +143,24 @@ internal sealed class NewMissionDialog {
 
 		Spacer();
 
-		ImGui.TextUnformatted("Terrain:");
-		if (ImGui.RadioButton("Vanilla zone", !_fromImage)) {
-			_fromImage = false;
-		}
-
-		ImGui.SameLine();
-		if (ImGui.RadioButton("From an image", _fromImage)) {
-			_fromImage = true;
-		}
-
-		if (_fromImage) {
-			_terrain.Draw(owner);
-		} else if (zones.Count == 0) {
-			ImGui.TextWrapped("The install has no terrain zones.");
-		} else if (ImGui.BeginListBox("##zones", new Vector2(-1f, ScaledImGui.Scaled(ListHeight)))) {
-			for (int i = 0; i < zones.Count; i++) {
-				if (EditorText.WrappedSelectable(zones[i].Label, $"zone{i}", i == _zone)) {
-					_zone = i;
-				}
-			}
-
-			ImGui.EndListBox();
-		}
-
-		Spacer();
-		var theaters = _theaters ?? [];
-		ImGui.AlignTextToFramePadding();
-		ImGui.TextUnformatted("Theater:");
-		ImGui.SameLine();
-		ImGui.SetNextItemWidth(ScaledImGui.Scaled(TheaterWidth));
-		if (EditorText.BeginCombo("##theater", _theater < theaters.Count ? theaters[_theater] : $"{_theater}")) {
-			for (int i = 0; i < theaters.Count; i++) {
-				if (ImGui.Selectable(theaters[i], i == _theater)) {
-					_theater = i;
-				}
-			}
-
-			ImGui.EndCombo();
-		}
-
-		ImGui.SameLine();
-		if (ImGui.RadioButton("Day", !_night)) {
-			_night = false;
-		}
-
-		ImGui.SameLine();
-		if (ImGui.RadioButton("Night", _night)) {
-			_night = true;
-		}
-
-		Spacer();
-		ImGui.TextWrapped("The mission is the player's HERC alone, with one waypoint to reach.");
+		DrawChoices(owner);
 		Problem(_problem);
 		Problem(Failure);
 		ImGui.TableNextColumn();
-		if (_fromImage) {
-			_terrain.DrawPicture(ImGui.GetContentRegionAvail().X);
-		} else if (zones.Count > 0) {
-			DrawHeightmap(zones[Math.Clamp(_zone, 0, zones.Count - 1)].Zone);
-		}
-
+		DrawPicture();
 		ImGui.EndTable();
 		Spacer();
 
 		int chosen = Buttons("Create", "Cancel");
-		if ((chosen == 0 || entered) && (_fromImage || zones.Count > 0)) {
+		if ((chosen == 0 || entered) && CanCreate) {
 			string name = _typedName.Trim().ToUpperInvariant();
 			_problem = _saving.WhyNotNewName(name);
 			Failure = null;
-			if (_fromImage && !_terrain.HasImage) {
-				_terrain.AskForImage();
-			} else if (_problem == null) {
+			if (ChoicesMade() && _problem == null) {
 				if (_saving.HasSaved(name)) {
 					_askingReplace = true;
 				} else {
-					Ask(name);
+					_request = Request(name);
 				}
 			}
 		} else if (chosen == 1 || ImGui.IsKeyPressed(ImGuiKey.Escape)) {
@@ -247,7 +175,7 @@ internal sealed class NewMissionDialog {
 		switch (Buttons("Replace", "Cancel")) {
 			case 0:
 				_askingReplace = false;
-				Ask(name);
+				_request = Request(name);
 				break;
 			case 1:
 				_askingReplace = false;
@@ -259,28 +187,6 @@ internal sealed class NewMissionDialog {
 
 				break;
 		}
-	}
-
-	// The zone's heightmap, fitted into the column's square, and what its shades mean.
-	private void DrawHeightmap(short zone) {
-		if (_heightmap(zone) is not { } texture) {
-			ImGui.TextWrapped($"Zone {zone}'s heightmap could not be read.");
-			return;
-		}
-
-		float side = ImGui.GetContentRegionAvail().X;
-		float scale = side / Math.Max(texture.Width, texture.Height);
-		var border = ImGui.GetStyle().Colors[(int)ImGuiCol.Border];
-		ImGui.Image((nint)texture.Handle, new Vector2(texture.Width * scale, texture.Height * scale), Vector2.Zero, Vector2.One,
-			Vector4.One, border);
-		ImGui.TextWrapped("Higher ground is lighter.");
-	}
-
-	private void Ask(string name) {
-		var zones = _zones!;
-		_request = _fromImage
-			? new NewMissionRequest(name, null, _terrain.Zone, (short)_theater, _night)
-			: new NewMissionRequest(name, zones[Math.Clamp(_zone, 0, zones.Count - 1)], null, (short)_theater, _night);
 	}
 
 	private static void Problem(string? problem) {
@@ -305,5 +211,6 @@ internal sealed class NewMissionDialog {
 		return clicked;
 	}
 
-	private static void Spacer() => ImGui.Dummy(new Vector2(0f, ScaledImGui.Scaled(6f)));
+	/// <summary>Leaves a gap between the dialog's parts.</summary>
+	protected static void Spacer() => ImGui.Dummy(new Vector2(0f, ScaledImGui.Scaled(6f)));
 }

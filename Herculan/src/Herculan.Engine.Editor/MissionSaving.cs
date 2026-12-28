@@ -1,54 +1,40 @@
 using System.Numerics;
-using HercWorks.Core.Data.File.Msn;
-using HercWorks.Core.Io.Transform.Common;
-using Herculan.Engine.Content;
 using Herculan.Engine.Platform;
-using Herculan.Es2.Shell;
 using ImGuiNET;
 
-namespace Herculan.Es2.Editor;
+namespace Herculan.Engine.Editor;
 
 /// <summary>
-/// File &gt; Save, Save As, Export script.dat and Export Mission Bundle, and the prompt that asks to save unsaved changes
-/// before the mission is left or played, each an ImGui modal. A Save writes the open mission's <c>.MSN</c>, text, about
-/// file and own zone (<see cref="EditorMission.OwnZone"/>) as loose files in the install (<see cref="SavedMissions"/>) under its own name, which the game then loads in place
-/// of an archive's copy; a Save As
-/// writes them under a name typed in, which the mission then has. Either runs the mission check over the <c>.MSN</c> first
-/// (<see cref="MissionLint"/>) and, when it finds anything, lists it as the Problems list words it (<see cref="ProblemText"/>)
-/// and asks before writing; and asks before a save that would first
-/// put a loose file over an archive mission or one HERCULAN comes with (<see cref="CustomMissions.FindIncluded"/>), or
-/// replace a loose file under another mission's name. Whether the mission
-/// has changed since it was last saved or opened is its undo history's (<see cref="EditHistory.Dirty"/>).
+/// File &gt; Save and Save As, and the prompt that asks to save unsaved changes before the mission is left or played, each an
+/// ImGui modal. A Save writes the open mission's files into the install under its own name, which the game then loads in place
+/// of an archive's copy; a Save As writes them under a name typed in, which the mission then has. Either runs the game's
+/// mission check first (<see cref="Check"/>) and, when it finds anything, lists it and asks before writing; and asks before a
+/// save that would first put a loose file over an archive mission or one HERCULAN comes with, or replace a loose file under
+/// another mission's name. Whether the mission has changed since it was last saved or opened is its undo history's
+/// (<see cref="EditHistory.Dirty"/>).
 ///
-/// <para>Export Mission Bundle shows the about file's fields for a last look, the date filled in with today's when it has
-/// none, and writes <c>&lt;name&gt;.hcm</c> (<see cref="MissionBundle"/>) into a folder, saving the mission first when it
-/// has unsaved changes, a change made in those fields included, so that the bundle holds what the install holds. The bundle
-/// takes the mission's text in the shell's language alone, the one text the editor edits, and its own zone when it has one.</para>
-///
-/// <para>The folder is typed in or chosen with the system's folder picker (<see cref="NativePathPicker"/>). It starts as the
-/// install's mission folder (<see cref="CustomMissions.Folder"/>), whose bundles the game's Custom Missions window lists,
-/// and the export makes that one folder if the install has none yet; any other has to exist.</para>
+/// <para>Each game's editor derives its own, which supplies the check and the files written, and puts up its exports'
+/// prompts through <see cref="Show"/>.</para>
 ///
 /// <para>Every choice is made inside the ImGui frame, and what follows one only writes files or calls back: a
 /// continuation that ends the editor sets the host's flag, which closes the window once the frame is rendered.</para>
 /// </summary>
-internal sealed class MissionSaving {
+public abstract class MissionSaving {
 	// In pixels on a 100% display (ScaledImGui.Scaled).
 	private const float PanelWidth = 460f;
 
 	// How many of the mission check's findings the prompt lists before saying how many more there are.
 	private const int ListedFindings = 6;
 
-	private enum Prompt {
-		None,
-		Unsaved,
-		SaveAsName,
-		Findings,
-		Override,
-		Replace,
-		ExportFolder,
-		BundleFolder,
-		Message,
+	/// <summary>One modal: its title, and what draws its contents, given the native window a file picker belongs to.</summary>
+	/// <param name="title">The title.</param>
+	/// <param name="draw">Draws the contents.</param>
+	protected sealed class Prompt(string title, Action<nint> draw) {
+		/// <summary>The title.</summary>
+		public string Title { get; } = title;
+
+		/// <summary>Draws the contents.</summary>
+		public Action<nint> Draw { get; } = draw;
 	}
 
 	// One save under way, through the prompts it may need.
@@ -60,12 +46,15 @@ internal sealed class MissionSaving {
 		public bool NameConfirmed { get; set; }
 	}
 
-	private readonly string _installRoot;
-	private readonly Func<GameContent> _shellContent;
-	private readonly string _handoffDirectory;
-	private EditorMission? _mission;
+	private readonly Prompt _unsavedPrompt;
+	private readonly Prompt _saveAsPrompt;
+	private readonly Prompt _findingsPrompt;
+	private readonly Prompt _overridePrompt;
+	private readonly Prompt _replacePrompt;
+	private readonly Prompt _messagePrompt;
+	private OpenMission? _mission;
 
-	private Prompt _prompt;
+	private Prompt? _prompt;
 	private bool _raised;
 	private SaveRequest? _request;
 	private Action? _leaving;
@@ -74,32 +63,63 @@ internal sealed class MissionSaving {
 	private IReadOnlyList<string> _findings = [];
 	private string _message = "";
 	private string _typedName = "";
-	private string _typedFolder = "";
-	private string? _typedProblem;
 
-	// Export Mission Bundle's about file as its fields show it, the folder typed, the bundle file that folder already
-	// holds, looked up as the folder changes, and the folder picker while it is open.
-	private readonly MissionAboutFields _bundleFields = new();
-	private MissionAbout _bundleAbout = MissionAbout.Blank;
-	private string _bundleFolder;
-	private (string Folder, string? Existing) _bundleTarget = ("", null);
-	private Task<string?>? _bundlePicking;
-
-	/// <param name="installRoot">The install the missions are saved into.</param>
-	/// <param name="shellContent">VSHELL's mount of the install, whose language picks the text file's extension.</param>
-	/// <param name="handoffDirectory">The scratch folder the open writes the handoff into, which an export copies from.</param>
-	public MissionSaving(string installRoot, Func<GameContent> shellContent, string handoffDirectory) {
-		_installRoot = installRoot;
-		_shellContent = shellContent;
-		_handoffDirectory = handoffDirectory;
-		_bundleFolder = CustomMissions.Folder(installRoot);
+	protected MissionSaving() {
+		_unsavedPrompt = new Prompt("Unsaved changes", _ => DrawUnsaved());
+		_saveAsPrompt = new Prompt("Save As", _ => DrawSaveAsName());
+		_findingsPrompt = new Prompt("Mission check", _ => DrawFindings());
+		_overridePrompt = new Prompt("Save into the install", _ => DrawOverride());
+		_replacePrompt = new Prompt("Replace a saved mission", _ => DrawReplace());
+		_messagePrompt = new Prompt("Mission editor", _ => DrawMessage());
 	}
+
+	/// <summary>What is wrong with what a prompt had typed, shown by <see cref="DrawProblem"/>; null for nothing.</summary>
+	protected string? TypedProblem { get; set; }
+
+	/// <summary>Where a mission is saved and by what name, "Save As"'s sentence over the name.</summary>
+	protected abstract string NameRules { get; }
+
+	/// <summary>Why a mission cannot be saved under a name, or null when it can.</summary>
+	/// <param name="name">The name.</param>
+	protected abstract string? WhyNotName(string name);
+
+	/// <summary>Whether the install's archives hold a mission of a name.</summary>
+	/// <param name="name">The name.</param>
+	protected abstract bool InArchive(string name);
+
+	/// <summary>Whether HERCULAN comes with a mission of a name.</summary>
+	/// <param name="name">The name.</param>
+	protected abstract bool Included(string name);
+
+	/// <summary>Whether the install already has a saved mission of a name, so that saving under that name replaces its files.</summary>
+	/// <param name="name">The name.</param>
+	public abstract bool HasSaved(string name);
+
+	/// <summary>The files the game reads that saving the open mission under a name writes, as paths in the install.</summary>
+	/// <param name="name">The name.</param>
+	protected abstract IReadOnlyList<string> FilesOf(string name);
+
+	/// <summary>The file name a replaced mission file is kept under.</summary>
+	/// <param name="name">The mission's name.</param>
+	protected abstract string BackupOf(string name);
+
+	/// <summary>What the mission check finds in the open mission, one sentence each.</summary>
+	protected abstract IReadOnlyList<string> Check();
+
+	/// <summary>
+	/// Writes the open mission's files into the install. Throws an <see cref="IOException"/>, an
+	/// <see cref="UnauthorizedAccessException"/>, an <see cref="InvalidOperationException"/> or an
+	/// <see cref="ArgumentException"/> when it cannot.
+	/// </summary>
+	/// <param name="name">The name to write them under.</param>
+	/// <returns>The paths written.</returns>
+	protected abstract IReadOnlyList<string> Write(string name);
 
 	/// <summary>Raised after a Save or a Save As has written the mission.</summary>
 	public event Action? Saved;
 
 	/// <summary>The mission saved, or null with none open. Opening one takes it as saved.</summary>
-	public EditorMission? Mission {
+	public OpenMission? Mission {
 		get => _mission;
 		set {
 			_mission = value;
@@ -109,13 +129,13 @@ internal sealed class MissionSaving {
 
 	/// <summary>Takes a new mission no file holds yet as the one saved, and as unsaved until it is.</summary>
 	/// <param name="mission">The new mission.</param>
-	public void OpenNew(EditorMission mission) {
+	public void OpenNew(OpenMission mission) {
 		Mission = mission;
 		mission.History.MarkNeverSaved();
 	}
 
 	/// <summary>Whether a prompt is up, which takes the keyboard.</summary>
-	public bool IsOpen => _prompt != Prompt.None;
+	public bool IsOpen => _prompt != null;
 
 	/// <summary>Whether the open mission has changed since it was last saved or opened.</summary>
 	public bool Dirty => _mission?.History.Dirty == true;
@@ -134,27 +154,8 @@ internal sealed class MissionSaving {
 	public void SaveAs() {
 		if (WhyNoSave == null) {
 			_typedName = _mission!.Name;
-			_typedProblem = null;
-			Show(Prompt.SaveAsName);
-		}
-	}
-
-	/// <summary>Asks for a folder and exports the handoff into it (<see cref="HandoffExport"/>).</summary>
-	public void Export() {
-		if (WhyNoSave == null) {
-			_typedProblem = null;
-			Show(Prompt.ExportFolder);
-		}
-	}
-
-	/// <summary>Asks for a folder and writes the mission's bundle into it, after a last look at its about file.</summary>
-	public void ExportBundle() {
-		if (WhyNoSave == null) {
-			var about = _mission!.About.About;
-			_bundleAbout = string.IsNullOrEmpty(about.Date) ? about with { Date = MissionAboutFields.Today } : about;
-			_bundleTarget = ("", null);
-			_typedProblem = null;
-			Show(Prompt.BundleFolder);
+			TypedProblem = null;
+			Show(_saveAsPrompt);
 		}
 	}
 
@@ -187,24 +188,28 @@ internal sealed class MissionSaving {
 		_leavingWhat = what;
 		_leavingDiscards = discards;
 		_request = null;
-		Show(Prompt.Unsaved);
+		Show(_unsavedPrompt);
 		return false;
 	}
 
 	/// <summary>Puts up a message with an OK button.</summary>
 	/// <param name="message">The message.</param>
-	public void Tell(string message) => ShowMessage(message);
+	public void Tell(string message) {
+		_message = message;
+		_request = null;
+		Show(_messagePrompt);
+	}
 
 	/// <summary>
 	/// Draws the prompt that is up, if one is. Call once per frame, inside the ImGui frame, outside any menu.
 	/// </summary>
 	/// <param name="owner">The native window the folder picker belongs to, 0 for none.</param>
 	public void Draw(nint owner) {
-		if (_prompt == Prompt.None) {
+		if (_prompt is not { } shown) {
 			return;
 		}
 
-		string title = Title(_prompt) + "###mission-saving";
+		string title = shown.Title + "###mission-saving";
 		// Raised over any other modal, which waits for it (EditorModal).
 		if (!_raised) {
 			ImGui.OpenPopup(title);
@@ -219,37 +224,7 @@ internal sealed class MissionSaving {
 			return;
 		}
 
-		var shown = _prompt;
-		switch (shown) {
-			case Prompt.Unsaved:
-				DrawUnsaved();
-				break;
-			case Prompt.SaveAsName:
-				DrawSaveAsName();
-				break;
-			case Prompt.Findings:
-				DrawFindings();
-				break;
-			case Prompt.Override:
-				DrawOverride();
-				break;
-			case Prompt.Replace:
-				DrawReplace();
-				break;
-			case Prompt.ExportFolder:
-				DrawExportFolder();
-				break;
-			case Prompt.BundleFolder:
-				DrawBundleFolder(owner);
-				break;
-			case Prompt.Message:
-				ImGui.TextWrapped(_message);
-				if (Buttons("OK") == 0 || ImGui.IsKeyPressed(ImGuiKey.Escape)) {
-					Close();
-				}
-
-				break;
-		}
+		shown.Draw(owner);
 
 		// A choice that took this prompt down, or put up the next, closes this one; the next is raised next frame.
 		if (_prompt != shown || !_raised) {
@@ -260,16 +235,12 @@ internal sealed class MissionSaving {
 		ImGui.EndPopup();
 	}
 
-	private static string Title(Prompt prompt) => prompt switch {
-		Prompt.Unsaved => "Unsaved changes",
-		Prompt.SaveAsName => "Save As",
-		Prompt.Findings => "Mission check",
-		Prompt.Override => "Save into the install",
-		Prompt.Replace => "Replace a saved mission",
-		Prompt.ExportFolder => "Export script.dat",
-		Prompt.BundleFolder => "Export Mission Bundle",
-		_ => "Mission editor",
-	};
+	private void DrawMessage() {
+		ImGui.TextWrapped(_message);
+		if (Buttons("OK") == 0 || ImGui.IsKeyPressed(ImGuiKey.Escape)) {
+			Close();
+		}
+	}
 
 	private void DrawUnsaved() {
 		ImGui.TextWrapped(_leavingDiscards
@@ -300,8 +271,7 @@ internal sealed class MissionSaving {
 	}
 
 	private void DrawSaveAsName() {
-		ImGui.TextWrapped($"Saved into the install as {MissionFileLaunch.MissionFolder}\\<name>{MissionFileLaunch.MissionExtension}: "
-			+ $"up to {SavedMissions.MaxNameLength} letters, digits or _.");
+		ImGui.TextWrapped(NameRules);
 		Spacer();
 		if (ImGui.IsWindowAppearing()) {
 			ImGui.SetKeyboardFocusHere();
@@ -309,12 +279,12 @@ internal sealed class MissionSaving {
 
 		ImGui.SetNextItemWidth(-1f);
 		bool entered = ImGui.InputText("##name", ref _typedName, 32, ImGuiInputTextFlags.EnterReturnsTrue);
-		Problem();
+		DrawProblem();
 		int chosen = Buttons("Save", "Cancel");
 		if (chosen == 0 || entered) {
 			string name = _typedName.Trim().ToUpperInvariant();
-			_typedProblem = SavedMissions.WhyNotName(name);
-			if (_typedProblem == null) {
+			TypedProblem = WhyNotName(name);
+			if (TypedProblem == null) {
 				Continue(new SaveRequest(name, saveAs: true, then: null));
 			}
 		} else if (chosen == 1 || ImGui.IsKeyPressed(ImGuiKey.Escape)) {
@@ -341,11 +311,10 @@ internal sealed class MissionSaving {
 
 	private void DrawOverride() {
 		string name = _request!.Name;
-		bool withText = _mission!.Source.Text != null;
-		string files = Relative(SavedMissions.MissionPath(_installRoot, name)) + (withText ? $" and {Relative(TextPath(name))}" : "");
+		var files = FilesOf(name);
 		string replaced = InArchive(name) ? $"the archive's {name}" : $"the {name} that comes with HERCULAN";
-		ImGui.TextWrapped($"Saving writes {files} into the install, which the game then loads instead of {replaced}; "
-			+ $"delete {(withText ? "them" : "it")} to go back.");
+		ImGui.TextWrapped($"Saving writes {string.Join(" and ", files)} into the install, which the game then loads instead of {replaced}; "
+			+ $"delete {(files.Count > 1 ? "them" : "it")} to go back.");
 		Spacer();
 		Confirm("Save");
 	}
@@ -358,169 +327,21 @@ internal sealed class MissionSaving {
 
 	/// <summary>
 	/// Why a new mission cannot be given a name, or null when it can. The name must pass Save As's rules
-	/// (<see cref="SavedMissions.WhyNotName"/>) and must not belong to an archive mission or to a mission HERCULAN comes with,
+	/// (<see cref="WhyNotName"/>) and must not belong to an archive mission or to a mission HERCULAN comes with,
 	/// because the game gives a saved mission precedence over a mission of the same name.
 	/// </summary>
 	/// <param name="name">The name.</param>
 	public string? WhyNotNewName(string name) =>
-		SavedMissions.WhyNotName(name)
+		WhyNotName(name)
 		?? (InArchive(name) ? $"The archives already have a mission named {name}. Choose another name."
 			: Included(name) ? $"HERCULAN already comes with a mission named {name}. Choose another name."
 			: null);
-
-	/// <summary>Whether the install already has a saved mission of a name, so that saving under that name replaces its files.</summary>
-	/// <param name="name">The name.</param>
-	public bool HasSaved(string name) => SavedMissions.Exists(_installRoot, name);
 
 	/// <summary>The question asked before a save replaces a saved mission.</summary>
 	/// <param name="name">The saved mission's name.</param>
 	public string ReplaceQuestion(string name) =>
 		$"The install already has a saved {name}. Replace it? The one there is kept as "
-		+ $"{Path.GetFileName(SavedMissions.MissionPath(_installRoot, name))}{SavedMissions.BackupExtension}.";
-
-	private void DrawExportFolder() {
-		ImGui.TextWrapped("Writes the generated script.dat and mission.str, with the squad's player.mec and the mission.var, "
-			+ "into a folder of your choosing, which Herculan.Engine.Host or DBSIM can run. Not the install's DATA folder.");
-		Spacer();
-		if (ImGui.IsWindowAppearing()) {
-			ImGui.SetKeyboardFocusHere();
-		}
-
-		ImGui.SetNextItemWidth(-1f);
-		bool entered = ImGui.InputText("##folder", ref _typedFolder, 260, ImGuiInputTextFlags.EnterReturnsTrue);
-		Problem();
-		int chosen = Buttons("Export", "Cancel");
-		if (chosen == 0 || entered) {
-			string folder = _typedFolder.Trim();
-			_typedProblem = HandoffExport.WhyNotFolder(folder, _installRoot, _handoffDirectory);
-			if (_typedProblem == null) {
-				RunExport(folder);
-			}
-		} else if (chosen == 1 || ImGui.IsKeyPressed(ImGuiKey.Escape)) {
-			Cancel();
-		}
-	}
-
-	private void DrawBundleFolder(nint owner) {
-		if (_bundlePicking is { IsCompleted: true } picked) {
-			_bundlePicking = null;
-			if (picked.IsCompletedSuccessfully && picked.Result is { } pickedFolder) {
-				_bundleFolder = pickedFolder;
-				_typedProblem = null;
-			} else if (picked.IsFaulted) {
-				Console.Error.WriteLine($"The folder picker failed: {picked.Exception?.InnerException?.Message}");
-				_typedProblem = "The folder picker failed; type the folder instead.";
-			}
-		}
-
-		string file = _mission!.Name + MissionBundle.Extension;
-		ImGui.TextWrapped($"Writes {file}, one file holding the mission, its text and what it says about itself, into a folder "
-			+ "of your choosing. Exported into this install's MSN folder, it is listed in this game's Custom Missions window "
-			+ "at once; a player adds it to their own game with Import... there.");
-		Spacer();
-		bool picking = _bundlePicking != null;
-		ImGui.BeginDisabled(picking);
-		if (_bundleFields.Draw(_bundleAbout) is { } edited) {
-			_bundleAbout = edited;
-		}
-
-		Spacer();
-		ImGui.Text("Folder:");
-		bool canBrowse = NativePathPicker.IsAvailable;
-		ImGui.SetNextItemWidth(canBrowse ? -EditorText.ButtonRoom(BrowseLabel) : -1f);
-		bool entered = ImGui.InputText("##bundleFolder", ref _bundleFolder, 260, ImGuiInputTextFlags.EnterReturnsTrue);
-		if (canBrowse) {
-			ImGui.SameLine();
-			if (ImGui.Button(BrowseLabel)) {
-				_typedProblem = null;
-				_bundlePicking = NativePathPicker.PickAsync("Export Mission Bundle into", _bundleFolder.Trim(), owner);
-			}
-		}
-
-		string folder = _bundleFolder.Trim();
-		if (_bundleTarget.Folder != folder) {
-			string path = folder.Length > 0 ? Path.Combine(folder, file) : "";
-			_bundleTarget = (folder, folder.Length > 0 && File.Exists(path) ? path : null);
-		}
-
-		if (_bundleTarget.Existing != null) {
-			EditorText.Note($"Exporting to this folder will overwrite the previous {file}.");
-		}
-
-		if (picking) {
-			ImGui.TextDisabled("Choose a folder in the window that opened.");
-		}
-
-		Problem();
-		int chosen = Buttons("Export", "Cancel");
-		ImGui.EndDisabled();
-		if (picking) {
-			return;
-		}
-
-		if (chosen == 0 || entered) {
-			_typedProblem = WhyNoBundle(folder);
-			if (_typedProblem == null) {
-				// The fields' change is the mission's too, and the bundle holds the mission as it is saved.
-				_mission.About.Set(_bundleAbout);
-				if (Dirty) {
-					Continue(new SaveRequest(_mission.Name, saveAs: false, then: () => WriteBundle(folder)));
-				} else {
-					WriteBundle(folder);
-				}
-			}
-		} else if (chosen == 1 || ImGui.IsKeyPressed(ImGuiKey.Escape)) {
-			Cancel();
-		}
-	}
-
-	// Why the bundle cannot be written into <folder>, or null when it can.
-	private string? WhyNoBundle(string folder) {
-		if (_mission!.Source.Text == null) {
-			return "The mission has no text, and a mission bundle needs it.";
-		}
-
-		if (folder.Length == 0) {
-			return "Choose a folder.";
-		}
-
-		return Directory.Exists(folder) || IsMissionFolder(folder) ? null : $"There is no folder {folder}.";
-	}
-
-	// Whether <folder> is the install's mission folder, which an export makes when the install has none yet.
-	private bool IsMissionFolder(string folder) {
-		try {
-			return Path.GetFullPath(folder).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).Equals(
-				Path.GetFullPath(CustomMissions.Folder(_installRoot)).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
-				StringComparison.OrdinalIgnoreCase);
-		} catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException) {
-			return false;
-		}
-	}
-
-	private void WriteBundle(string folder) {
-		var mission = _mission!;
-		var document = mission.Source;
-		string path = Path.Combine(folder, mission.Name + MissionBundle.Extension);
-		try {
-			Directory.CreateDirectory(folder);
-			byte[] msn = new MissionFileTransformer().Write(document.Mission)
-				?? throw new InvalidOperationException("Couldn't write the mission file.");
-			var texts = new Dictionary<string, byte[]> {
-				[Path.GetExtension(TextPath(mission.Name))] = new MissionStringFileTransformer().Write(document.Text!)
-					?? throw new InvalidOperationException("Couldn't write the mission's text."),
-			};
-			File.WriteAllBytes(path, MissionBundle.Write(mission.Name, msn, texts, mission.About.About, mission.OwnZone));
-		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException
-				or ArgumentException or NotSupportedException) {
-			Console.Error.WriteLine($"Cannot export {mission.Name}: {ex.Message}");
-			ShowMessage($"Cannot export {mission.Name}: {ex.Message}");
-			return;
-		}
-
-		Console.WriteLine($"Exported {mission.Name} as {path}.");
-		ShowMessage($"Exported {mission.Name} as {path}.");
-	}
+		+ $"{BackupOf(name)}.";
 
 	// Save (or the prompt's own label) and Cancel, for a prompt on the way to a save.
 	private void Confirm(string label) {
@@ -540,6 +361,10 @@ internal sealed class MissionSaving {
 		}
 	}
 
+	/// <summary>Saves the open mission under its own name, asking what a Save asks, and runs a step once it is saved.</summary>
+	/// <param name="then">The step.</param>
+	protected void SaveThen(Action then) => Continue(new SaveRequest(_mission!.Name, saveAs: false, then));
+
 	// Takes the save on as far as it goes without asking, and puts up the next prompt it needs or writes the files.
 	private void Continue(SaveRequest request) {
 		_request = request;
@@ -547,21 +372,21 @@ internal sealed class MissionSaving {
 			request.Checked = true;
 			_findings = Check();
 			if (_findings.Count > 0) {
-				Show(Prompt.Findings);
+				Show(_findingsPrompt);
 				return;
 			}
 		}
 
 		if (!request.NameConfirmed) {
 			request.NameConfirmed = true;
-			bool saved = SavedMissions.Exists(_installRoot, request.Name);
+			bool saved = HasSaved(request.Name);
 			if (!saved && (InArchive(request.Name) || Included(request.Name))) {
-				Show(Prompt.Override);
+				Show(_overridePrompt);
 				return;
 			}
 
 			if (saved && request.SaveAs && !request.Name.Equals(_mission!.Name, StringComparison.OrdinalIgnoreCase)) {
-				Show(Prompt.Replace);
+				Show(_replacePrompt);
 				return;
 			}
 		}
@@ -569,35 +394,15 @@ internal sealed class MissionSaving {
 		Write(request);
 	}
 
-	// The mission check's findings as the Problems list words them.
-	private List<string> Check() {
-		var mission = _mission!;
-		return new MissionLint(mission.Source, mission.Index, mission.Names.Types).Findings
-			.Select(finding => ProblemText.Of(finding, mission.Names, mission.Index.Layout))
-			.ToList();
-	}
-
-	private bool InArchive(string name) =>
-		MissionFileLaunch.List(_shellContent())
-			.Any(file => file.Equals(name + MissionFileLaunch.MissionExtension, StringComparison.OrdinalIgnoreCase));
-
-	// Whether HERCULAN comes with a mission named <name> (CustomMissions.FindIncluded).
-	private static bool Included(string name) => CustomMissions.FindIncluded(name) != null;
-
 	private void Write(SaveRequest request) {
 		var mission = _mission!;
-		var document = mission.Source;
 		try {
-			byte[] msn = new MissionFileTransformer().Write(document.Mission)
-				?? throw new InvalidOperationException("Couldn't write the mission file.");
-			byte[]? text = document.Text == null ? null : new MissionStringFileTransformer().Write(document.Text);
-			var written = SavedMissions.Write(_installRoot, request.Name, _shellContent().Language, msn, text, mission.About.About,
-				mission.OwnZone);
+			var written = Write(request.Name);
 			Console.WriteLine($"Saved {mission.Name} as {string.Join(" and ", written)}.");
 		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException
 				or ArgumentException) {
 			Console.Error.WriteLine($"Couldn't save {request.Name}: {ex.Message}");
-			ShowMessage($"Couldn't save {request.Name}: {ex.Message}");
+			Tell($"Couldn't save {request.Name}: {ex.Message}");
 			return;
 		}
 
@@ -608,64 +413,44 @@ internal sealed class MissionSaving {
 		request.Then?.Invoke();
 	}
 
-	private void RunExport(string folder) {
-		var document = _mission!.Source;
-		try {
-			var written = HandoffExport.Write(folder, _installRoot, _handoffDirectory, document.ScriptBytes, document.MissionText,
-				_mission.PlayerSquad.PlayerMec(document.Generator), _mission.OwnZone);
-			Console.WriteLine($"Exported {_mission.Name} as {string.Join(", ", written)}.");
-			ShowMessage($"Exported {_mission.Name} into {folder}: {string.Join(", ", written.Select(Path.GetFileName))}.");
-		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException
-				or InvalidOperationException) {
-			// The generation runs here, at the first read since the last edit, and fails as an InvalidDataException, an
-			// ArgumentException or an InvalidOperationException (MissionDocument.Script).
-			_typedProblem = ex.Message;
-		}
-	}
-
-	private string TextPath(string name) => SavedMissions.TextPath(_installRoot, name, _shellContent().Language);
-
-	// A path in the install, as the game names it.
-	private string Relative(string path) => Path.GetRelativePath(_installRoot, path);
-
 	private Action? TakeLeaving() {
 		var proceed = _leaving;
 		_leaving = null;
 		return proceed;
 	}
 
-	private void Show(Prompt prompt) {
+	/// <summary>Puts up a prompt in place of the one that is up, if any.</summary>
+	/// <param name="prompt">The prompt.</param>
+	protected void Show(Prompt prompt) {
 		_prompt = prompt;
 		_raised = false;
 	}
 
-	private void ShowMessage(string message) {
-		_message = message;
-		_request = null;
-		Show(Prompt.Message);
-	}
-
 	private void Close() {
-		_prompt = Prompt.None;
+		_prompt = null;
 		_raised = false;
 	}
 
-	private void Cancel() {
+	/// <summary>Takes the prompt down, and drops the save or the step it was on the way to.</summary>
+	protected void Cancel() {
 		_request = null;
 		_leaving = null;
 		Close();
 	}
 
-	private void Problem() {
-		if (_typedProblem != null) {
+	/// <summary>Draws <see cref="TypedProblem"/>, if there is one.</summary>
+	protected void DrawProblem() {
+		if (TypedProblem != null) {
 			ImGui.PushStyleColor(ImGuiCol.Text, ProblemColor);
-			ImGui.TextWrapped(_typedProblem);
+			ImGui.TextWrapped(TypedProblem);
 			ImGui.PopStyleColor();
 		}
 	}
 
-	// A row of buttons; the index of the one clicked, or -1.
-	private static int Buttons(params string[] labels) {
+	/// <summary>Draws a row of buttons.</summary>
+	/// <param name="labels">The buttons' labels.</param>
+	/// <returns>The index of the one clicked, or -1.</returns>
+	protected static int Buttons(params string[] labels) {
 		int clicked = -1;
 		for (int i = 0; i < labels.Length; i++) {
 			if (i > 0) {
@@ -680,11 +465,10 @@ internal sealed class MissionSaving {
 		return clicked;
 	}
 
-	private static void Spacer() => ImGui.Dummy(new Vector2(0f, ScaledImGui.Scaled(6f)));
+	/// <summary>Leaves a gap between a prompt's parts.</summary>
+	protected static void Spacer() => ImGui.Dummy(new Vector2(0f, ScaledImGui.Scaled(6f)));
 
 	private static string Count(int count, string noun) => count == 1 ? $"1 {noun}" : $"{count} {noun}s";
 
 	private static readonly Vector4 ProblemColor = new(1f, 0.45f, 0.4f, 1f);
-
-	private const string BrowseLabel = "Browse...";
 }

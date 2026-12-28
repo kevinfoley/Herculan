@@ -1,7 +1,10 @@
+using System.Numerics;
 using HercWorks.Core.Data.File.Dat.Sim;
 using HercWorks.Core.Data.File.Msn;
 using HercWorks.Core.Io;
 using Herculan.Engine.Content;
+using Herculan.Engine.Numerics;
+using Herculan.Engine.Render;
 using Herculan.Es2.Scene;
 using Herculan.Es2.Shell;
 using Herculan.Es2.Terrain;
@@ -17,12 +20,11 @@ namespace Herculan.Es2.Editor;
 /// replaced terrain is swapped into it in place (<see cref="Terrain"/>). Opening another
 /// mission builds a new one of these rather than resetting this one; <see cref="MissionDrawables"/> is its GPU half.
 /// </summary>
-internal sealed class EditorMission {
+internal sealed class EditorMission : OpenMission {
 	private EditorMission(GameContent content, string name, MissionDocument source, MissionScene scene,
 			PlacementTables tables, MissionIndex sceneIndex, TerrainMaterialTable materials,
 			MissionSquad squad, Func<GameContent> shellContent, CybridWeapons cybrid, ZoneCatalog zones, LoadoutPresets presets,
-			int detailLevel, TerrainPictures? pictures) {
-		Name = name;
+			int detailLevel, TerrainPictures? pictures) : base(name) {
 		Source = source;
 		Scene = scene;
 		Index = sceneIndex;
@@ -112,12 +114,6 @@ internal sealed class EditorMission {
 	}
 
 	/// <summary>
-	/// What the window title calls the mission: the <c>.MSN</c> it was generated from, without its extension, which a
-	/// Save writes and a Save As renames.
-	/// </summary>
-	public string Name { get; set; }
-
-	/// <summary>
 	/// The mission as its <c>.MSN</c> and <c>.ENG</c>, which every edit writes.
 	/// </summary>
 	public MissionDocument Source { get; }
@@ -127,8 +123,8 @@ internal sealed class EditorMission {
 	/// <summary>Which Hercs the mission's squad pilots, which builds the handoff's <c>player.mec</c> for File &gt; Export.</summary>
 	public MissionSquad PlayerSquad { get; }
 
-	/// <summary>The zone the mission is played in: the launch's header word (<see cref="MissionDocument.LaunchHeader"/>).</summary>
-	public short Zone => Source.LaunchHeader[ZoneCatalog.ZoneWord];
+	/// <summary>The launch's header word (<see cref="MissionDocument.LaunchHeader"/>).</summary>
+	public override short Zone => Source.LaunchHeader[ZoneCatalog.ZoneWord];
 
 	/// <inheritdoc cref="TerrainChanger.OwnZone"/>
 	public ZoneFiles? OwnZone => Terrain.OwnZone;
@@ -138,8 +134,6 @@ internal sealed class EditorMission {
 
 	/// <summary>What the panels, the outliner and the Toolbox name the mission's records by.</summary>
 	public MissionNames Names { get; }
-
-	public SelectionState Selection { get; } = new();
 
 	public MissionOverlay Overlay { get; }
 
@@ -158,7 +152,7 @@ internal sealed class EditorMission {
 	public MissionTerrainWindow TerrainWindow { get; }
 
 	/// <summary>Every edit made to <see cref="Source"/>, as the steps Undo and Redo step through, and whether it is unsaved.</summary>
-	public EditHistory History { get; }
+	public override EditHistory History { get; }
 
 	/// <summary>Levels the ground under the structures where they now stand, after every step of <see cref="History"/> and every drag's preview.</summary>
 	public TerrainLeveller Leveller { get; }
@@ -287,30 +281,36 @@ internal sealed class EditorMission {
 	/// <summary>The area-placing mode, which takes the view's presses and releases while it is on.</summary>
 	public AreaPlacing AreaPlacing { get; }
 
-	/// <summary>Every tool that edits the mission, in the order their requests run.</summary>
-	public IReadOnlyList<IEditorTool> Tools { get; }
+	/// <inheritdoc/>
+	public override IReadOnlyList<IEditorTool> Tools { get; }
 
-	/// <summary>What the view's left button can be doing, the move handles last.</summary>
-	public IReadOnlyList<IViewportMode> Modes { get; }
-
-	/// <summary>The mode that takes the view's input: the first of <see cref="Modes"/> that is on.</summary>
-	public IViewportMode Mode => Modes.First(mode => mode.Active);
+	/// <inheritdoc/>
+	public override IReadOnlyList<IViewportMode> Modes { get; }
 
 	/// <summary>Sculpting as one of <see cref="Modes"/>.</summary>
 	public SculptMode Sculpting { get; }
 
-	/// <summary>Whether a route or a trigger area is being placed, while which the view picks and moves nothing.</summary>
-	public bool PlacingAny => Modes.Any(mode => mode.Placing);
-
 	/// <summary>The sculpting brushes, which take the view's left-drag while the Toolbox's "Sculpt Terrain" tab is shown.</summary>
 	public TerrainSculptor Sculptor { get; }
 
-	/// <summary>Whether a drag is under way, of the move handles or a sculpting stroke, while which no other edit is made.</summary>
-	public bool Dragging => Modes.Any(mode => mode.Dragging);
+	/// <inheritdoc/>
+	public override bool HasPrompt => Presets.IsOpen;
 
-	/// <summary>The window title, the name marked <c>*</c> when changes are unsaved.</summary>
-	/// <param name="unsaved">Whether unsaved changes are held.</param>
-	public string Title(bool unsaved) => $"HERCULAN Mission Editor — {Name}{(unsaved ? "*" : "")}, zone {Zone}";
+	/// <inheritdoc/>
+	public override Vector2 GroundSize => new(Scene.World.Terrain.WorldWidth, Scene.World.Terrain.WorldHeight);
+
+	/// <inheritdoc/>
+	public override (Vec3i Position, int Heading) StartView => (Scene.Camera.Position, Scene.Camera.Heading);
+
+	/// <inheritdoc/>
+	public override Vec3i? GroundAt(Camera camera, Vector2 at, Vector2 viewport) => Picker.GroundAt(camera, at, viewport);
+
+	/// <inheritdoc/>
+	public override EditorSelection? Pick(Camera camera, Vector2 at, Vector2 viewport, EditorSettings settings) =>
+		Picker.Pick(camera, at, viewport, settings);
+
+	/// <inheritdoc/>
+	public override (Vector3 Centre, float Radius)? BoundsOf(EditorSelection selection) => SelectionBounds.Of(this, selection);
 
 	/// <summary>
 	/// Opens a handoff with a mission document as its <c>.MSN</c>: the document's generated <c>script.dat</c> and

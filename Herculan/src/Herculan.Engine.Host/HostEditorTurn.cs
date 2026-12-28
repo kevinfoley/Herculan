@@ -1,4 +1,5 @@
 using Herculan.Engine.Content;
+using Herculan.Engine.Editor;
 using Herculan.Es2.Editor;
 using Herculan.Engine.Platform;
 using Herculan.Es2.Host;
@@ -15,7 +16,7 @@ static class HostEditorTurn {
 	/// <inheritdoc cref="EditorTurn"/>
 	public static EditorTurnEnd Run(HostSession session, HostWindow window, string? mission) {
 		GameContent? shellContent = null;
-		var result = EditorHost.Run(new EditorLaunch(session.InstallRoot,
+		var result = Es2MissionEditor.Run(new Es2EditorLaunch(session.InstallRoot,
 			GameInstall.MountSimulator(session.InstallRoot, session.Disc),
 			() => shellContent ??= GameInstall.MountShell(session.InstallRoot, session.Disc),
 			session.ImGuiFontPath) {

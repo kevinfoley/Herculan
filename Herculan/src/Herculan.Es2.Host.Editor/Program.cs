@@ -5,7 +5,7 @@ using Herculan.Engine.Install;
 using Herculan.Es2.Host;
 using Herculan.Es2.Install;
 
-// The mission editor on its own: find the install and run the editor (EditorHost) over it. The game runs the
+// The mission editor on its own: find the install and run the editor (Es2MissionEditor) over it. The game runs the
 // same editor as a turn of its own loop, and is built beside this one for Play to start (PlayInGame). The second
 // argument names a mission to open, as File's mission lists name it (C1_05); without one the editor opens the mission
 // it last had open.
@@ -25,7 +25,7 @@ if (RetailInstalls.IsOnDisc(installRoot)) {
 RetailInstalls.Remember(Es2GameModule.Identity, installRoot);
 
 GameContent? shellContent = null;
-EditorHost.Run(new EditorLaunch(installRoot, GameInstall.MountSimulator(installRoot),
+Es2MissionEditor.Run(new Es2EditorLaunch(installRoot, GameInstall.MountSimulator(installRoot),
 	() => shellContent ??= GameInstall.MountShell(installRoot),
 	Path.Combine(AppContext.BaseDirectory, "Assets", "Fonts", "Open_Sans", "static", "OpenSans-Regular.ttf")) {
 	Mission = args.Length > 1 ? args[1] : null,

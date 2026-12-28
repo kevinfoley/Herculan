@@ -22,7 +22,7 @@ namespace Herculan.Es2.Editor;
 /// </summary>
 internal sealed class MissionOutliner {
 	// In pixels on a 100% display (ScaledImGui.Scaled).
-	public const float PanelWidth = 360f;
+	public const float PanelWidth = EditorPanels.OutlinerWidth;
 
 	private const int RouteRow = 8;
 	private const int AreaRow = 9;
