@@ -26,7 +26,7 @@ internal sealed class Es2MissionNames : MissionNames {
 	// ---- Objects -----------------------------------------------------------------------------------
 
 	/// <inheritdoc/>
-	protected override string TypeOf(MapObject? record) => Types.Name(record);
+	public override string TypeOf(MapObject? record) => Types.Name(record);
 
 	/// <inheritdoc/>
 	protected override string Kind(ObjectKey key) =>
@@ -42,7 +42,7 @@ internal sealed class Es2MissionNames : MissionNames {
 			return base.Who(trigger);
 		}
 
-		short target = ActionEditing.TargetBlock(fields.Type) is { } block && Layout.Entry(block + 5, fields.TargetRef) != null
+		short target = Es2ActionEditing.TargetBlock(fields.Type) is { } block && Layout.Entry(block + 5, fields.TargetRef) != null
 			? fields.TargetRef
 			: (short)-1;
 		return fields.Type switch {
@@ -55,34 +55,17 @@ internal sealed class Es2MissionNames : MissionNames {
 		};
 	}
 
-	/// <summary>
-	/// What fires a trigger with no areas: the countdowns firing it, else the objects firing it when engaged, else when defeated
-	/// (<see cref="MissionNames.AnyOf"/>). Countdowns by their numbers.
-	/// </summary>
-	/// <param name="guid">The trigger's row-10 GUID.</param>
+	/// <inheritdoc/>
+	/// <remarks>The countdowns firing it come first, by their numbers.</remarks>
 	protected override string? CauseWithoutAreas(short guid) {
-		var links = _index.Links(guid);
-		var countdowns = links.FiringCountdowns.Select(countdown => RecordName.NumberIn(Layout, Es2MissionSchema.TimerRow, countdown)).OfType<int>().ToList();
-		if (countdowns.Count > 0) {
-			return $"countdown {Alternatives(countdowns)} runs out";
-		}
-
-		if (links.Engaged.Count > 0) {
-			return $"{AnyOf(links.Engaged)} is engaged";
-		}
-
-		return links.Defeated.Count > 0 ? $"{AnyOf(links.Defeated)} is defeated" : null;
+		var countdowns = _index.Links(guid).FiringCountdowns.Select(countdown => RecordName.NumberIn(Layout, Es2MissionSchema.TimerRow, countdown)).OfType<int>().ToList();
+		return countdowns.Count > 0 ? $"countdown {Alternatives(countdowns)} runs out" : base.CauseWithoutAreas(guid);
 	}
 
 	/// <inheritdoc/>
 	protected override IReadOnlyList<string> Effects(short guid) {
 		var follows = _index.Links(guid).Follows;
-		var effects = new List<string>();
-		var groups = follows.OfType<BringsInGroup>().ToList();
-		if (groups.Count > 0) {
-			effects.Add(groups.Count == 1 ? $"brings in {GroupInSentence(groups[0].Group)}" : $"brings in {groups.Count} groups");
-		}
-
+		var effects = new List<string>(base.Effects(guid));
 		var orders = follows.OfType<EndsOrder>().ToList();
 		if (orders.Count > 0) {
 			effects.Add(orders.Count == 1 ? $"moves {GroupInSentence(orders[0].Group)} on" : $"moves {orders.Count} groups on");

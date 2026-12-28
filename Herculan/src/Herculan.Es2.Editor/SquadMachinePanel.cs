@@ -33,7 +33,7 @@ internal sealed class SquadMachinePanel {
 	/// Draws what references something as links, one line per record, as the object delete view lists it; set by the
 	/// Properties panel, which holds the links.
 	/// </summary>
-	public Action<DeleteNamers>? References { get; set; }
+	public Action<Referrers>? References { get; set; }
 
 	// A campaign mission's squad is the career's (MissionSquad), whatever the mission's own HERCs are.
 	private bool Campaign => _squad.PlayerMachine == PlayerMachineSource.CareerSquad;

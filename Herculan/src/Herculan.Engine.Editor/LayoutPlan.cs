@@ -14,6 +14,18 @@ namespace Herculan.Engine.Editor;
 /// <param name="Squad">Whether it belongs to the squad.</param>
 public abstract record PlannedObject(ObjectKey Key, string? TypeName, short Group, int MemberIndex, bool Squad);
 
+/// <summary>What a group's position comes from.</summary>
+public enum GroupStart {
+	/// <summary>Nothing: it stands at the map's origin.</summary>
+	None,
+
+	/// <summary>A point of its own.</summary>
+	OwnPoint,
+
+	/// <summary>The first waypoint of the route it walks.</summary>
+	RouteStart,
+}
+
 /// <summary>
 /// One row-16 group as placed: its place in the layout's row 16 (<see cref="Number"/> is what the editor shows), the action
 /// it waits on, where it stands and the records it places. Each game's editor derives its own, which adds what its groups
@@ -44,6 +56,9 @@ public abstract record PlannedGroup(short Guid, int Position, int MemberRow, Tea
 
 	/// <summary>The point the mission gives it, which <see cref="Point"/> is unless the ground it lays moves it.</summary>
 	public abstract Vec3i AuthoredPoint { get; }
+
+	/// <summary>What <see cref="AuthoredPoint"/> comes from, a drag under way counted.</summary>
+	public abstract GroupStart Start { get; }
 
 	/// <summary>The way it faces, as a binary angle.</summary>
 	public abstract int Heading { get; }

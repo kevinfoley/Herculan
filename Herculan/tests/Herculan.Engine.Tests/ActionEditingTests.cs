@@ -32,8 +32,8 @@ public class ActionEditingTests {
 			.Add(11, timer));
 		byte[] opened = Write(document);
 
-		Assert.Equal(new MsnRecordId(11, 0), Assert.Single(ActionEditing.Namers(document, 3).Timers));
-		Assert.Throws<InvalidOperationException>(() => ActionEditing.Delete(document, 3));
+		Assert.Equal(new MsnRecordId(11, 0), Assert.Single(Es2ActionEditing.Namers(document, 3).Timers));
+		Assert.Throws<InvalidOperationException>(() => Es2ActionEditing.Delete(document, 3));
 		Assert.Equal(opened, Write(document));
 	}
 
@@ -61,7 +61,7 @@ public class ActionEditingTests {
 			.Add(15, order)
 			.Add(16, waiting));
 
-		var namers = ActionEditing.Namers(document, 3);
+		var namers = Es2ActionEditing.Namers(document, 3);
 
 		Assert.Equal(new MsnRecordId(16, 1), Assert.Single(namers.Groups));
 		Assert.Equal([new MsnRecordId(12, 1), new MsnRecordId(13, 0), new MsnRecordId(14, 0)], namers.Objects);
@@ -82,7 +82,7 @@ public class ActionEditingTests {
 			.Add(10, conditioned));
 		byte[] opened = Write(document);
 
-		var change = ActionEditing.Delete(document, 3);
+		var change = Es2ActionEditing.Delete(document, 3);
 
 		Assert.Empty(document.Mission.Actions!);
 		document.Undo(change);
@@ -120,17 +120,17 @@ public class ActionEditingTests {
 	public void PairCountFollowsTheFilledPairs() {
 		var document = Open(Mission().Add(10, Action(3, type: 0)));
 
-		ActionEditing.AddPair(document, 3);
-		ActionEditing.AddPair(document, 3);
-		ActionEditing.SetPair(document, 3, 1, 42, ActionEditing.CounterClear);
+		Es2ActionEditing.AddPair(document, 3);
+		Es2ActionEditing.AddPair(document, 3);
+		Es2ActionEditing.SetPair(document, 3, 1, 42, Es2ActionEditing.CounterClear);
 		Assert.Equal(2, document.Mission.Actions![0].Unk1A);
 
-		ActionEditing.RemovePair(document, 3, 0);
+		Es2ActionEditing.RemovePair(document, 3, 0);
 
 		var record = document.Mission.Actions![0];
 		Assert.Equal(1, record.Unk1A);
-		Assert.Equal(((short)42, ActionEditing.CounterClear), ActionEditing.CounterPairs(document, 3)[0]);
-		Assert.Equal(((short)-1, (short)-1), ActionEditing.CounterPairs(document, 3)[1]);
+		Assert.Equal(((short)42, Es2ActionEditing.CounterClear), Es2ActionEditing.CounterPairs(document, 3)[0]);
+		Assert.Equal(((short)-1, (short)-1), Es2ActionEditing.CounterPairs(document, 3)[1]);
 	}
 
 	/// <summary>
@@ -141,11 +141,11 @@ public class ActionEditingTests {
 	public void MessageIsStoredPlusOne() {
 		var document = Open(Mission().Add(10, Action(3, type: 0)));
 
-		ActionEditing.SetMessage(document, 3, 1);
+		Es2ActionEditing.SetMessage(document, 3, 1);
 		Assert.Equal(2, document.Mission.Actions![0].MessageId);
-		Assert.Equal(1, ActionEditing.Message(document, 3));
+		Assert.Equal(1, Es2ActionEditing.Message(document, 3));
 
-		ActionEditing.SetMessage(document, 3, -1);
+		Es2ActionEditing.SetMessage(document, 3, -1);
 		Assert.Equal(0, document.Mission.Actions![0].MessageId);
 	}
 
@@ -157,10 +157,10 @@ public class ActionEditingTests {
 	public void ATypeChangeGivesATargetAndTakesItAway() {
 		var document = Open(Mission().Add(10, Action(3, type: 0, target: 77)));
 
-		ActionEditing.SetType(document, 3, 10);
-		Assert.Equal(Squad, ActionEditing.Target(document, 3));
+		Es2ActionEditing.SetType(document, 3, 10);
+		Assert.Equal(Squad, Es2ActionEditing.Target(document, 3));
 
-		ActionEditing.SetType(document, 3, 1);
+		Es2ActionEditing.SetType(document, 3, 1);
 		Assert.Equal(-1, document.Mission.Actions![0].TargetRef);
 	}
 

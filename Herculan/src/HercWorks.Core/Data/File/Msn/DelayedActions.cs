@@ -56,8 +56,8 @@ public static class DelayedActions {
 		}
 
 		bool testsArea = (document.Mission.Actions ?? []).Where(record => record.GUID == own)
-			.Any(record => record.AreaRefs.Take(ActionEditing.AreaSlots).Any(area => area != -1 && document.Layout.Entry(AreaRow, area) != null));
-		var namers = ActionEditing.Namers(document, own);
+			.Any(record => record.AreaRefs.Take(document.Schema.AreasOffered).Any(area => area != -1 && document.Layout.Entry(AreaRow, area) != null));
+		var namers = Es2ActionEditing.Namers(document, own);
 		bool firedOtherwise = namers.Objects.Count > 0 || namers.Timers
 			.Select(id => (ActionTimer30)document.RecordAt(id)!)
 			.Any(record => record.GUID != timer && record.SequenceRefs.Contains(own));
@@ -77,7 +77,7 @@ public static class DelayedActions {
 		short createdTimer = -1;
 		short createdAction = -1;
 		var change = document.Change(() => {
-			document.Append(ActionRow, ActionEditing.NewRecord(-1), out createdAction);
+			document.Append(ActionRow, Es2ActionEditing.NewRecord(-1), out createdAction);
 			var record = TimerEditing.NewRecord(start);
 			record.SequenceRefs[0] = createdAction;
 			document.Append(TimerRow, record, out createdTimer);
@@ -99,7 +99,7 @@ public static class DelayedActions {
 		int slot = TimerEditing.NextFiredSlot(document, timer, -1);
 		short created = -1;
 		var change = document.Change(() => {
-			document.Append(ActionRow, ActionEditing.NewRecord(-1), out created);
+			document.Append(ActionRow, Es2ActionEditing.NewRecord(-1), out created);
 			document.SetField(Es2Field.TimerFired(slot), timer, created);
 		});
 		action = created;
@@ -130,7 +130,7 @@ public static class DelayedActions {
 			}
 
 			actions.Add(own);
-			var namers = ActionEditing.Namers(document, own);
+			var namers = Es2ActionEditing.Namers(document, own);
 			var started = new List<short>();
 			foreach (var id in namers.Groups.Concat(namers.Orders).Concat(namers.Timers)) {
 				var record = document.RecordAt(id)!;
@@ -161,7 +161,7 @@ public static class DelayedActions {
 	/// <summary>
 	/// Removes a row-11 timer and what <see cref="Removal"/> finds with it, as one
 	/// <see cref="Es2MissionDocument.Change"/>: every record of each timer and action, the actions' unreferenced text as
-	/// <see cref="ActionEditing.Delete"/> removes it, and the groups' and orders' references unset. Throws
+	/// <see cref="Es2ActionEditing.Delete"/> removes it, and the groups' and orders' references unset. Throws
 	/// <see cref="InvalidOperationException"/> with <see cref="TimerRemoval.Refusal"/>.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
@@ -186,7 +186,7 @@ public static class DelayedActions {
 			}
 
 			foreach (short action in removal.Actions) {
-				ActionEditing.RemoveRecords(document, action);
+				Es2ActionEditing.RemoveRecords(document, action);
 			}
 		});
 	}

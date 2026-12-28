@@ -276,6 +276,35 @@ public static class RecordConditions {
 		Records(document, target).Any(record => document.RecordAt(record.Record) is IRandomPicker { RandomTableKey: not -1 });
 
 	/// <summary>
+	/// The condition a row-16 group of a layout stands with no member without: the one condition every member the layout has
+	/// carries, when the group's own conditions, and what they require through row 1's requirement refs, do not include it; null
+	/// when there is none, for the squad, and for a group with no member.
+	/// </summary>
+	/// <param name="layout">The mission layout.</param>
+	/// <param name="group">The group's row-16 GUID.</param>
+	public static short? EmptyUnless(MissionLayout layout, short group) {
+		if (group == layout.Squad || layout.Entry(GroupRow, group) is not { } entry) {
+			return null;
+		}
+
+		var conditions = layout.Schema.References(entry.Fields).Where(named => named.Member)
+			.Select(named => layout.Entry(named.Row, named.Guid)?.Fields).OfType<IConditioned>()
+			.Select(member => member.ConditionRef).Distinct().ToList();
+		if (conditions is not [var condition] || condition == Always) {
+			return null;
+		}
+
+		var implied = new HashSet<short>();
+		foreach (short start in entry.Presence.Conditions) {
+			for (short at = start; at != Always && implied.Add(at);) {
+				at = layout.Condition(at)?.Fields.ConditionRef ?? Always;
+			}
+		}
+
+		return implied.Contains(condition) ? null : condition;
+	}
+
+	/// <summary>
 	/// Writes a condition into every record of a target, inside the caller's
 	/// <see cref="MissionDocument.Change"/>, an order slot's order given to the slot first; answers the GUID written, <c>-1</c>
 	/// for an objective.

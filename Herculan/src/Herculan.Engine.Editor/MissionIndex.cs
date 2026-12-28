@@ -5,14 +5,16 @@ namespace Herculan.Engine.Editor;
 
 /// <summary>
 /// The scene's objects, groups, routes, trigger areas and actions as the <c>.MSN</c>'s layout places them, keyed by GUID,
-/// every record included, a conditional one too; and the mission box. Each game's editor derives its own, which adds what its
+/// every record included, a conditional one too; what else fires each action and what follows it (<see cref="TriggerWiring"/>); and
+/// the mission box. Each game's editor derives its own, which adds what its
 /// missions alone have. It is built again after every edit, undo and redo (<see cref="Reload"/>), and placed again, keeping its
-/// objects, for a drag's preview (<see cref="Replan"/>).
+/// objects, for a drag's preview (<see cref="Replan"/>), which moves nothing the wiring reads.
 /// </summary>
 public abstract class MissionIndex : IPlacedFeatures {
 	private readonly Dictionary<ObjectKey, PlacedObject> _byKey = new();
 	private readonly Dictionary<short, IReadOnlyList<PlacedObject>> _members = new();
 	private List<PlacedObject> _objects = new();
+	private IReadOnlyDictionary<short, TriggerLinks> _links = new Dictionary<short, TriggerLinks>();
 
 	/// <param name="plan">Where the layout places everything.</param>
 	/// <param name="objects">The object built for each placed record that has one.</param>
@@ -118,6 +120,10 @@ public abstract class MissionIndex : IPlacedFeatures {
 	/// <inheritdoc cref="LayoutPlan.Action"/>
 	public PlannedAction? Action(short guid) => Plan.Action(guid);
 
+	/// <summary>What fires a row-10 action besides its areas, and what follows it; <see cref="TriggerLinks.None"/> for none.</summary>
+	/// <param name="guid">The action's row-10 GUID.</param>
+	public virtual TriggerLinks Links(short guid) => _links.GetValueOrDefault(guid) ?? TriggerLinks.None;
+
 	private void Fill(IEnumerable<PlacedObject> objects) {
 		var built = objects.ToDictionary(placed => placed.Key);
 		_byKey.Clear();
@@ -129,6 +135,7 @@ public abstract class MissionIndex : IPlacedFeatures {
 			}
 		}
 
+		_links = TriggerWiring.Build(Plan);
 		_members.Clear();
 		foreach (var group in Plan.Groups) {
 			_members[group.Guid] = group.Members.Select(ObjectOf).OfType<PlacedObject>().ToList();

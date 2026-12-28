@@ -118,7 +118,7 @@ public sealed class Es2MissionSchema : MissionSchema {
 	protected override IEnumerable<MsnReference> Named(object record) => record switch {
 		MissionAction82 action => [
 			.. action.AreaRefs.Select((area, slot) => new MsnReference(AreaRow, area, slot)),
-			.. ActionEditing.TargetBlock(action.Type) is { } block ? [new(block + 5, action.TargetRef)] : (MsnReference[])[],
+			.. Es2ActionEditing.TargetBlock(action.Type) is { } block ? [new(block + 5, action.TargetRef)] : (MsnReference[])[],
 		],
 		ActionTimer30 timer => [
 			new(ActionRow, timer.PrimaryActionRef),
@@ -136,7 +136,7 @@ public sealed class Es2MissionSchema : MissionSchema {
 			new(PointRow, group.PositionRef), new(HeadingRow, group.HeadingRef), new(RouteRow, group.RouteRef),
 			new(ActionRow, group.DeploymentActionRef),
 			.. group.OrderRefs.Select((order, slot) => new MsnReference(OrderRow, order, slot)),
-			.. MemberRow(group) is { } row ? group.MemberRefs.Select((member, slot) => new MsnReference(row, member, slot)) : [],
+			.. MemberRow(group) is { } row ? group.MemberRefs.Select((member, slot) => new MsnReference(row, member, slot, Member: true)) : [],
 		],
 		MissionObjective58 objective => [
 			new(PointRow, objective.PointRef), new(RouteRow, objective.RouteRef), .. Subject(objective.SubjectKind, objective.SubjectRef),
@@ -165,6 +165,10 @@ public sealed class Es2MissionSchema : MissionSchema {
 	public override string RouteNamers => "an order, an objective or a group";
 
 	/// <inheritdoc/>
+	/// <remarks>The orders, which only a group's slots refer to.</remarks>
+	public override int? GroupOwnedRow => OrderRow;
+
+	/// <inheritdoc/>
 	/// <remarks>Row 5 is kept raw: the condition is word 0 of each of its records, as <see cref="MissionGenerator.LoadDebriefText"/> reads them.</remarks>
 	public override IEnumerable<short> ConditionRefs(MissionRow row, MissionRecords file) =>
 		row.Number != DebriefRow ? base.ConditionRefs(row, file)
@@ -177,6 +181,9 @@ public sealed class Es2MissionSchema : MissionSchema {
 		new(MissionGenerator.OpEqual, "="), new(MissionGenerator.OpNotEqual, "!="), new(MissionGenerator.OpLess, "<"),
 		new(MissionGenerator.OpLessOrEqual, "<="), new(MissionGenerator.OpGreater, ">"), new(MissionGenerator.OpGreaterOrEqual, ">="),
 	];
+
+	/// <inheritdoc/>
+	public override IReadOnlyList<RecordAspect> Aspects(int row, IEnumerable<int> words) => RecordAspects.Of(row, words);
 
 	/// <inheritdoc/>
 	public override int CampaignVariables => MissionGenerator.CampaignFlagCount;
@@ -225,10 +232,23 @@ public sealed class Es2MissionSchema : MissionSchema {
 	public override MsnField RosterType(int row) => Es2Field.RosterType(row);
 
 	/// <inheritdoc/>
+	public override MsnField? StartingCondition(int row) => row is MechRow or StructureRow ? Es2Field.StartingCondition(row) : null;
+
+	/// <inheritdoc/>
+	public override MsnField RosterAction(int row, bool defeated) => Es2Field.RosterAction(row, defeated);
+
+	/// <inheritdoc/>
 	public override MsnField GroupPosition => Es2Field.GroupPosition;
 
 	/// <inheritdoc/>
 	public override MsnField GroupHeading => Es2Field.GroupHeading;
+
+	/// <inheritdoc/>
+	/// <remarks>A group whose first order slot names no order: DBSIM faults loading one with neither (<see cref="MissionCheckKind.NoHeadingNoOrder"/>).</remarks>
+	public override string? WhyGroupNeedsHeading(MissionLayout layout, MapObject group) =>
+		layout.Entry(OrderRow, ((MissionGroup164)group).OrderRefs[0]) == null
+			? "It has no first order to take its heading from, and the mission crashes loading a group with neither."
+			: null;
 
 	/// <inheritdoc/>
 	public override MsnField GroupRoute => Es2Field.GroupRoute;
@@ -252,6 +272,12 @@ public sealed class Es2MissionSchema : MissionSchema {
 	public override MsnField ActionType => Es2Field.ActionType;
 
 	/// <inheritdoc/>
+	public override MsnField ActionVerb => Es2Field.ActionVerb;
+
+	/// <inheritdoc/>
+	public override MapObject NewAction(short area) => Es2ActionEditing.NewRecord(area);
+
+	/// <inheritdoc/>
 	public override MsnField ActionArea(int slot) => Es2Field.ActionArea(slot);
 
 	/// <inheritdoc/>
@@ -259,4 +285,8 @@ public sealed class Es2MissionSchema : MissionSchema {
 
 	/// <inheritdoc/>
 	public override int AreasPerAction => 8;
+
+	/// <inheritdoc/>
+	/// <remarks>The only ones retail fills; slots 4 to 7 stay <c>-1</c>.</remarks>
+	public override int AreasOffered => 4;
 }

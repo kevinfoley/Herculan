@@ -76,7 +76,7 @@ public class RosterDeletionTests {
 		var check = RosterDeletion.Check(document, 14, 7);
 
 		Assert.False(check.Allowed);
-		Assert.Equal(new MsnRecordId(17, 0), Assert.Single(check.Namers.Objectives));
+		Assert.Equal(new MsnRecordId(17, 0), Assert.Single(check.Namers));
 		Assert.Throws<InvalidOperationException>(() => RosterDeletion.Delete(document, 14, 7));
 		Assert.Equal(opened, Write(document));
 	}
@@ -100,7 +100,7 @@ public class RosterDeletionTests {
 		var oneOfTwo = RosterDeletion.Check(document, 14, 8);
 
 		Assert.False(lastMember.Allowed);
-		Assert.Equal(new MsnRecordId(10, 0), Assert.Single(Assert.Single(lastMember.EmptiedGroups).Namers.Actions));
+		Assert.Equal(new MsnRecordId(10, 0), Assert.Single(Assert.Single(lastMember.EmptiedGroups).Namers));
 		Assert.True(oneOfTwo.Allowed);
 		Assert.Empty(oneOfTwo.EmptiedGroups);
 	}

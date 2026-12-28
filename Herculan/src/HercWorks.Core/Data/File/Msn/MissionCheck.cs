@@ -245,41 +245,6 @@ public static class MissionCheck {
 	}
 
 	/// <summary>
-	/// The condition a row-16 group of a layout stands with no member without
-	/// (<see cref="MissionCheckKind.EmptyInSomeStates"/>): the one condition every member the layout has carries, when the
-	/// group's own conditions, and what they require through row 1's requirement refs, do not include it; null when there is
-	/// none, for the squad, and for a group with no member.
-	/// </summary>
-	/// <param name="layout">The mission layout.</param>
-	/// <param name="group">The group's row-16 GUID.</param>
-	public static short? EmptyUnless(Es2MissionLayout layout, short group) {
-		if (group == layout.Squad || layout.Entry(GroupRow, group) is not { Fields: MissionGroup164 fields } entry) {
-			return null;
-		}
-
-		int? memberRow = fields.MemberKind switch { 0 => MechRow, 1 => FlyerRow, 2 => BaseRow, _ => null };
-		if (memberRow is not { } row) {
-			return null;
-		}
-
-		var codec = new MissionFileTransformer();
-		var conditions = fields.MemberRefs.Where(member => member != -1).Select(member => layout.Entry(row, member))
-			.OfType<LayoutEntry>().Select(member => codec.Words(member.Fields)[MissionSchema.ConditionWord]).Distinct().ToList();
-		if (conditions is not [var condition] || condition == -1) {
-			return null;
-		}
-
-		var implied = new HashSet<short>();
-		foreach (short start in entry.Presence.Conditions) {
-			for (short at = start; at != -1 && implied.Add(at);) {
-				at = layout.Condition(at)?.Fields.ConditionRef ?? -1;
-			}
-		}
-
-		return implied.Contains(condition) ? null : condition;
-	}
-
-	/// <summary>
 	/// Whether an order of the player's squad, as the base of its group and of each order has it, names a target
 	/// the layout has: a group, a HERC, a flyer or a structure.
 	/// </summary>
@@ -437,7 +402,7 @@ public static class MissionCheck {
 				Ref(ActionRow, guid, $"AreaRefs[{i}]", AreaRow, action.AreaRefs[i], some);
 			}
 
-			if (ActionEditing.TargetBlock(action.Type) is { } block) {
+			if (Es2ActionEditing.TargetBlock(action.Type) is { } block) {
 				if (action.TargetRef == -1) {
 					Add(MissionCheckKind.NoTarget, ActionRow, guid, $"type {action.Type} names no target.", action.Type, some: some);
 				} else {
@@ -572,7 +537,7 @@ public static class MissionCheck {
 
 		// <entry> when every member the layout has carries one condition its own presence does not imply.
 		private void Emptied(LayoutEntry entry) {
-			if (EmptyUnless(layout, entry.Guid) is { } condition) {
+			if (RecordConditions.EmptyUnless(layout, entry.Guid) is { } condition) {
 				Add(MissionCheckKind.EmptyInSomeStates, GroupRow, entry.Guid,
 					$"every member's ConditionRef is {condition}, which its own presence does not require.", condition);
 			}

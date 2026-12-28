@@ -17,7 +17,8 @@ public readonly record struct CopySpan(int First, int Count);
 /// <param name="Row">The named record's row.</param>
 /// <param name="Guid">Its GUID.</param>
 /// <param name="Slot">Which of the naming record's fields for that row it is, from 0: a route's waypoint, or for a trigger area 0 its first corner or center and 1 a box's second corner.</param>
-public readonly record struct MsnReference(int Row, short Guid, int Slot = 0);
+/// <param name="Member">Whether the field is a member slot of a group.</param>
+public readonly record struct MsnReference(int Row, short Guid, int Slot = 0, bool Member = false);
 
 /// <summary>An operator of a flag test, a type-0 condition.</summary>
 /// <param name="Code">The code the record holds.</param>
@@ -139,6 +140,12 @@ public abstract class MissionSchema {
 	/// </summary>
 	public abstract string RouteNamers { get; }
 
+	/// <summary>
+	/// The row whose records do nothing unless a group refers to them, so that one goes with the last group that does; null
+	/// for a game that has none.
+	/// </summary>
+	public virtual int? GroupOwnedRow => null;
+
 	// ---- Conditions -------------------------------------------------------------------------------
 
 	/// <summary>
@@ -160,6 +167,24 @@ public abstract class MissionSchema {
 	/// <summary>An operator as a test reads (<see cref="ConditionOperator.Text"/>), or null for a code that always fails.</summary>
 	/// <param name="code">The operator's code.</param>
 	public string? OperatorText(short code) => Operators.FirstOrDefault(op => op.Code == code).Text;
+
+	/// <summary>Whether a flag test holds with its variable at a value; false for an operator that always fails.</summary>
+	/// <param name="clause">The flag test.</param>
+	/// <param name="value">The variable's value.</param>
+	public bool Holds(VariableClause clause, short value) => OperatorText(clause.Operator) switch {
+		"=" => value == clause.Value,
+		"!=" => value != clause.Value,
+		"<" => value < clause.Value,
+		"<=" => value <= clause.Value,
+		">" => value > clause.Value,
+		">=" => value >= clause.Value,
+		_ => false,
+	};
+
+	/// <summary>What some words of a record of a row are to a designer, distinct, in <see cref="RecordAspect"/> order.</summary>
+	/// <param name="row">The row.</param>
+	/// <param name="words">The words' indices.</param>
+	public abstract IReadOnlyList<RecordAspect> Aspects(int row, IEnumerable<int> words);
 
 	/// <summary>How many campaign variables a flag test can read, from 0.</summary>
 	public abstract int CampaignVariables { get; }
@@ -203,11 +228,28 @@ public abstract class MissionSchema {
 	/// <param name="row">The roster row, 12 to 14.</param>
 	public abstract MsnField RosterType(int row);
 
+	/// <summary>
+	/// A HERC's or structure's starting condition, in per cent; null for the flyers' row, which has none in either game
+	/// (docs/es1/formats/msn-mission-file.md#mechs, docs/es1/formats/msn-mission-file.md#bases).
+	/// </summary>
+	/// <param name="row">The row.</param>
+	public abstract MsnField? StartingCondition(int row);
+
+	/// <summary>The action a HERC, flyer or structure fires when engaged, or when defeated.</summary>
+	/// <param name="row">The roster row, 12 to 14.</param>
+	/// <param name="defeated">True for the action fired when defeated, false for when engaged.</param>
+	public abstract MsnField RosterAction(int row, bool defeated);
+
 	/// <summary>A group's point.</summary>
 	public abstract MsnField GroupPosition { get; }
 
 	/// <summary>A group's own heading.</summary>
 	public abstract MsnField GroupHeading { get; }
+
+	/// <summary>Why a group cannot be without a heading of its own, or null when it can.</summary>
+	/// <param name="layout">The mission's layout.</param>
+	/// <param name="group">The group's record.</param>
+	public abstract string? WhyGroupNeedsHeading(MissionLayout layout, MapObject group);
 
 	/// <summary>A group's own route.</summary>
 	public abstract MsnField GroupRoute { get; }
@@ -232,6 +274,13 @@ public abstract class MissionSchema {
 	/// <summary>An action's type, which says whose position its areas test.</summary>
 	public abstract MsnField ActionType { get; }
 
+	/// <summary>An action's verb, which says how the groups waiting on it arrive.</summary>
+	public abstract MsnField ActionVerb { get; }
+
+	/// <summary>A new action's record, unconditioned, each field the editor's choice from what the game's missions have most.</summary>
+	/// <param name="area">The row-9 area tested in slot 0, or <c>-1</c> for none.</param>
+	public abstract MapObject NewAction(short area);
+
 	/// <summary>A trigger area slot of an action, below <see cref="AreasPerAction"/>.</summary>
 	/// <param name="slot">The area slot.</param>
 	public abstract MsnField ActionArea(int slot);
@@ -243,6 +292,9 @@ public abstract class MissionSchema {
 
 	/// <summary>How many trigger area slots an action has.</summary>
 	public abstract int AreasPerAction { get; }
+
+	/// <summary>How many of an action's trigger area slots an edit fills, from the first.</summary>
+	public abstract int AreasOffered { get; }
 
 	/// <summary>
 	/// The roster row a group's member kind names: 0 HERCs, 1 flyers, 2 structures, in both games

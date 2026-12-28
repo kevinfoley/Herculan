@@ -6,12 +6,12 @@ using ImGuiNET;
 namespace Herculan.Es2.Editor;
 
 /// <summary>
-/// The countdowns a trigger's Then list starts (<see cref="TriggerThenList"/>). A countdown with a trigger of its own
+/// The countdowns a trigger's Then list starts (<see cref="Es2TriggerThenList"/>). A countdown with a trigger of its own
 /// (<see cref="DelayedActions.Of"/>) is one block, open by default: its delay, and under "when it runs out" that trigger's Then
 /// list, which the list draws, so a countdown in it nests the same way, two levels deep; past that, and for a trigger already
 /// open further up, it falls back to the other form. Any other countdown is its link, its delay and the triggers it fires, as
 /// links. Remove deletes the countdown, with its own trigger and what that trigger wires
-/// (<see cref="ActionEditor.RequestRemoveCountdown"/>), after a confirmation saying what changes when that trigger does
+/// (<see cref="Es2ActionEditor.RequestRemoveCountdown"/>), after a confirmation saying what changes when that trigger does
 /// anything.
 /// </summary>
 internal sealed class TriggerThenCountdowns {
@@ -25,16 +25,19 @@ internal sealed class TriggerThenCountdowns {
 	private const int OpenLevels = 2;
 
 	private readonly Es2MissionIndex _index;
-	private readonly ActionEditor _editor;
+	private readonly Es2ActionEditor _editor;
 	private readonly Es2PanelLinks _links;
-	private readonly Action<short, bool, HashSet<short>> _drawRunsOut;
-	private readonly Action<short, HashSet<short>> _summaryRunsOut;
+	private readonly Action<short, bool> _drawRunsOut;
+	private readonly Action<short> _summaryRunsOut;
 	private readonly CountdownDelayField _delay = new();
 
-	/// <param name="drawRunsOut">Draws a countdown's own trigger's Then list under "when it runs out": the trigger, whether locked, and the triggers open up the chain.</param>
+	// The triggers whose countdowns are being drawn, each inside the one before.
+	private readonly HashSet<short> _open = [];
+
+	/// <param name="drawRunsOut">Draws a countdown's own trigger's Then list under "when it runs out": the trigger, and whether every control is disabled.</param>
 	/// <param name="summaryRunsOut">The same read-only.</param>
-	public TriggerThenCountdowns(Es2MissionIndex index, ActionEditor editor, Es2PanelLinks links,
-			Action<short, bool, HashSet<short>> drawRunsOut, Action<short, HashSet<short>> summaryRunsOut) {
+	public TriggerThenCountdowns(Es2MissionIndex index, Es2ActionEditor editor, Es2PanelLinks links,
+			Action<short, bool> drawRunsOut, Action<short> summaryRunsOut) {
 		_index = index;
 		_editor = editor;
 		_links = links;
@@ -52,12 +55,12 @@ internal sealed class TriggerThenCountdowns {
 	/// <param name="guid">The trigger's row-10 GUID.</param>
 	/// <param name="countdowns">The countdowns.</param>
 	/// <param name="locked">Whether every control is disabled.</param>
-	/// <param name="chain">The triggers whose lists are open around this one.</param>
-	public bool Draw(short guid, IReadOnlyList<StartsCountdown> countdowns, bool locked, HashSet<short> chain) {
+	public bool Draw(short guid, IReadOnlyList<StartsCountdown> countdowns, bool locked) {
 		if (countdowns.Count == 0) {
 			return false;
 		}
 
+		_open.Add(guid);
 		ImGui.Text("Starts these countdowns:");
 		ImGui.Indent();
 		foreach (var starts in countdowns) {
@@ -67,8 +70,8 @@ internal sealed class TriggerThenCountdowns {
 
 			ImGui.PushID($"starts{starts.Countdown}");
 			short own = DelayedActions.Of(Source, starts.Countdown);
-			if (own != -1 && !chain.Contains(own) && chain.Count <= OpenLevels) {
-				DrawBlock(guid, starts.Countdown, countdown.Delay, own, locked, chain);
+			if (Nests(own)) {
+				DrawBlock(guid, starts.Countdown, countdown.Delay, own, locked);
 			} else {
 				DrawLinked(guid, starts.Countdown, countdown.Delay, locked);
 			}
@@ -77,35 +80,42 @@ internal sealed class TriggerThenCountdowns {
 		}
 
 		ImGui.Unindent();
+		_open.Remove(guid);
 		return true;
 	}
 
 	/// <summary>
 	/// A row-11 countdown as a read-only Then list shows it: its link, and its own trigger's list under it
-	/// as deep as the editable list nests, unless the chain holds that trigger.
+	/// as deep as the editable list nests, unless that trigger is open already.
 	/// </summary>
+	/// <param name="guid">The row-10 GUID of the trigger that starts it.</param>
 	/// <param name="countdown">The countdown's row-11 GUID.</param>
-	/// <param name="chain">The triggers whose lists are open around this one.</param>
-	public void DrawSummary(short countdown, HashSet<short> chain) {
+	public void DrawSummary(short guid, short countdown) {
 		_links.Countdown(countdown, EditorText.AfterRoom(" starts"));
 		EditorText.After(" starts");
 		short own = DelayedActions.Of(Source, countdown);
-		if (own == -1 || chain.Contains(own) || chain.Count > OpenLevels) {
-			return;
+		_open.Add(guid);
+		if (Nests(own)) {
+			DrawSummaryNested(own);
 		}
 
+		_open.Remove(guid);
+	}
+
+	// Whether the list of a countdown's own trigger <own> nests under it, inside those already open.
+	private bool Nests(short own) => own != -1 && !_open.Contains(own) && _open.Count <= OpenLevels;
+
+	private void DrawSummaryNested(short own) {
 		ImGui.Indent();
 		ImGui.Text("when it runs out:");
 		ImGui.Indent();
-		chain.Add(own);
-		_summaryRunsOut(own, chain);
-		chain.Remove(own);
+		_summaryRunsOut(own);
 		ImGui.Unindent();
 		ImGui.Unindent();
 	}
 
 	// A countdown with a trigger of its own: a tree node whose line is the link, the delay and Remove, over that trigger's list.
-	private void DrawBlock(short guid, short countdown, short seconds, short own, bool locked, HashSet<short> chain) {
+	private void DrawBlock(short guid, short countdown, short seconds, short own, bool locked) {
 		ImGui.AlignTextToFramePadding();
 		bool open = ImGui.TreeNodeEx("##block", ImGuiTreeNodeFlags.DefaultOpen | ImGuiTreeNodeFlags.AllowOverlap);
 		ImGui.SameLine();
@@ -131,9 +141,7 @@ internal sealed class TriggerThenCountdowns {
 			return;
 		}
 
-		chain.Add(own);
-		_drawRunsOut(own, locked, chain);
-		chain.Remove(own);
+		_drawRunsOut(own, locked);
 		ImGui.TreePop();
 	}
 
@@ -203,7 +211,7 @@ internal sealed class TriggerThenCountdowns {
 
 	// Whether row-10 GUID <action> sets a campaign variable or sends a message.
 	private bool SetsOrSends(short action) =>
-		ActionEditing.FilledPairs(ActionEditing.CounterPairs(Source, action)) > 0 || ActionEditing.Message(Source, action) >= 0;
+		Es2ActionEditing.FilledPairs(Es2ActionEditing.CounterPairs(Source, action)) > 0 || Es2ActionEditing.Message(Source, action) >= 0;
 
 	// The confirmation Remove opens: what changes, each record by its name, then Remove and Cancel.
 	private void DrawConfirm(short guid, short countdown) {

@@ -7,10 +7,10 @@ public enum VariableUse {
 	/// <summary>A row-1 flag test compares it.</summary>
 	Tested,
 
-	/// <summary>A row-10 action adds one to it (<see cref="ActionEditing.CounterIncrement"/>).</summary>
+	/// <summary>A row-10 action adds one to it (<see cref="Es2ActionEditing.CounterIncrement"/>).</summary>
 	TriggerAdds,
 
-	/// <summary>A row-10 action clears it (<see cref="ActionEditing.CounterClear"/>).</summary>
+	/// <summary>A row-10 action clears it (<see cref="Es2ActionEditing.CounterClear"/>).</summary>
 	TriggerClears,
 
 	/// <summary>A row-10 action names it with an operation other than those two.</summary>
@@ -80,8 +80,8 @@ public static class CampaignVariableUses {
 
 		foreach (var action in mission.Actions ?? []) {
 			Count(Pairs(action.CounterPairs).Select(pair => (pair.Variable, pair.Op switch {
-				ActionEditing.CounterIncrement => VariableUse.TriggerAdds,
-				ActionEditing.CounterClear => VariableUse.TriggerClears,
+				Es2ActionEditing.CounterIncrement => VariableUse.TriggerAdds,
+				Es2ActionEditing.CounterClear => VariableUse.TriggerClears,
 				_ => VariableUse.TriggerNames,
 			})));
 		}

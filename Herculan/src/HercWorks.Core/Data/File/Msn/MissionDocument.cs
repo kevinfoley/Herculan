@@ -33,7 +33,7 @@ public abstract class MissionDocument {
 	private List<MsnEdit>? _change;
 
 	/// <summary>Every field naming each record, by the record's row and GUID; null until asked for after a <see cref="Rebuild"/>.</summary>
-	private ILookup<(int Row, short Guid), PointRef>? _naming;
+	private ILookup<(int Row, short Guid), (PointRef By, bool Member)>? _naming;
 
 	/// <summary>A derived document builds itself with <see cref="Rebuild"/> once its own members are set.</summary>
 	/// <param name="schema">The schema of the mission's game.</param>
@@ -100,7 +100,7 @@ public abstract class MissionDocument {
 	/// 1 a box's second corner.
 	/// </summary>
 	/// <param name="point">The row-6 GUID.</param>
-	public IReadOnlyList<PointRef> PointRefs(short point) => Naming(PointRow, point).ToList();
+	public IReadOnlyList<PointRef> PointRefs(short point) => Naming(PointRow, point).Select(naming => naming.By).ToList();
 
 	/// <summary>
 	/// Every record that names a GUID of a row by a ref, each once, in row and file order, whatever its condition
@@ -108,15 +108,25 @@ public abstract class MissionDocument {
 	/// </summary>
 	/// <param name="row">The named record's row.</param>
 	/// <param name="guid">Its GUID.</param>
-	public IReadOnlyList<MsnRecordId> Namers(int row, short guid) => Naming(row, guid).Select(naming => naming.Record).Distinct().ToList();
+	public IReadOnlyList<MsnRecordId> Namers(int row, short guid) =>
+		Naming(row, guid).Select(naming => naming.By.Record).Distinct().ToList();
+
+	/// <summary>
+	/// What <see cref="Namers"/> answers without the fields that only place a unit in its group (<see cref="MsnReference.Member"/>):
+	/// the records that would lose their subject or target with it.
+	/// </summary>
+	/// <param name="row">The named record's row.</param>
+	/// <param name="guid">Its GUID.</param>
+	public IReadOnlyList<MsnRecordId> NamersBesideMembership(int row, short guid) =>
+		Naming(row, guid).Where(naming => !naming.Member).Select(naming => naming.By.Record).Distinct().ToList();
 
 	// Every field naming GUID <guid> of row <row>, in row and file order.
-	private IEnumerable<PointRef> Naming(int row, short guid) {
-		_naming ??= Naming().ToLookup(naming => naming.Named, naming => naming.By);
+	private IEnumerable<(PointRef By, bool Member)> Naming(int row, short guid) {
+		_naming ??= Naming().ToLookup(naming => naming.Named, naming => (naming.By, naming.Member));
 		return _naming[(row, guid)];
 	}
 
-	private IEnumerable<((int Row, short Guid) Named, PointRef By)> Naming() {
+	private IEnumerable<((int Row, short Guid) Named, PointRef By, bool Member)> Naming() {
 		foreach (var row in Schema.Rows) {
 			if (row.Find(Mission) is not object?[] records) {
 				continue;
@@ -124,7 +134,7 @@ public abstract class MissionDocument {
 
 			for (int i = 0; i < records.Length; i++) {
 				foreach (var reference in records[i] is { } record ? Schema.References(record) : []) {
-					yield return ((reference.Row, reference.Guid), new PointRef(new MsnRecordId(row.Number, i), reference.Slot));
+					yield return ((reference.Row, reference.Guid), new PointRef(new MsnRecordId(row.Number, i), reference.Slot), reference.Member);
 				}
 			}
 		}
@@ -648,7 +658,9 @@ public abstract class MissionDocument {
 		return (WaypointGroup)RecordAt(source.CopiedFrom ?? source.Record)!;
 	}
 
-	private IEnumerable<MapObject> Records(int row) => Row(row).Cast<MapObject>();
+	/// <summary>A row's records, in file order.</summary>
+	/// <param name="row">The row.</param>
+	internal IEnumerable<MapObject> Records(int row) => Row(row).Cast<MapObject>();
 
 	private protected void Add(int row, object record) {
 		var records = Row(row);

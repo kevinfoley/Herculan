@@ -10,7 +10,7 @@ namespace Herculan.Engine.Tests;
 
 /// <summary>
 /// The trigger view's wiring over small synthetic missions: what <see cref="Es2MissionIndex"/> lists as firing a trigger and
-/// following it (<see cref="TriggerWiring"/>), and the record each Then entry writes (<see cref="TriggerFollowers"/>).
+/// following it (<see cref="TriggerWiring"/>, <see cref="Es2TriggerWiring"/>), and the record each Then entry writes (<see cref="TriggerFollower"/>).
 /// </summary>
 public class TriggerWiringTests {
 	private const short Hercs = 0;
@@ -66,7 +66,7 @@ public class TriggerWiringTests {
 		TriggerFollower[] follows = [new BringsInGroup(13), new EndsOrder(11, 0), new StartsCountdown(30)];
 
 		foreach (var follower in follows) {
-			TriggerFollowers.Add(document, Trigger, follower);
+			follower.WaitOn(document, Trigger);
 		}
 
 		Assert.Equal(Trigger, GroupRecord(document, 13).DeploymentActionRef);
@@ -76,7 +76,7 @@ public class TriggerWiringTests {
 		Assert.Equal(trigger, Record(document));
 
 		foreach (var follower in follows) {
-			TriggerFollowers.Remove(document, follower);
+			follower.WaitOn(document, -1);
 		}
 
 		Assert.Equal(-1, GroupRecord(document, 13).DeploymentActionRef);

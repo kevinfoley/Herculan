@@ -134,7 +134,7 @@ internal sealed class DebriefView {
 			EditorText.Note("The last case that holds, and nothing when none does.");
 			for (int i = 0; i < loss.Cases.Count; i++) {
 				ImGui.PushID(i);
-				EditorText.Wrapped($"{PresenceSentences.When(loss.Cases[i].Rule)}:");
+				EditorText.Wrapped($"{Es2CampaignVariableLabels.Sentences.When(loss.Cases[i].Rule)}:");
 				DrawDimmed(loss.Cases[i].Text);
 				ImGui.PopID();
 			}
@@ -174,7 +174,7 @@ internal sealed class DebriefView {
 	// its clauses cannot be read.
 	internal static string When(Es2MissionDocument source, short condition) =>
 		PresenceRules.ReadCondition(source, condition).Rule is { } rule
-			? PresenceSentences.When(rule)
+			? Es2CampaignVariableLabels.Sentences.When(rule)
 			: $"When condition {condition} holds ({ConditionEditing.Describe(source, condition) ?? "missing"})";
 
 	// Every text <line> has, under any condition.

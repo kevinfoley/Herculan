@@ -150,7 +150,7 @@ public class PresenceRulesTests {
 	[Fact]
 	public void EveryWayAMissionTouchesAVariableIsCounted() {
 		var action = Action(1, type: 1);
-		new short[] { 30, ActionEditing.CounterIncrement, 31, ActionEditing.CounterClear }.CopyTo(action, MissionAction82.CounterPairsWord);
+		new short[] { 30, Es2ActionEditing.CounterIncrement, 31, Es2ActionEditing.CounterClear }.CopyTo(action, MissionAction82.CounterPairsWord);
 		var objective = Objective(condition: -1);
 		new short[] { 30, ObjectiveEditing.CounterSet }.CopyTo(objective, MissionObjective58.PairsWord);
 		var structure = Base(1);

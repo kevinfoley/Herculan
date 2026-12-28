@@ -110,7 +110,7 @@ internal sealed class CruiseSpeedField {
 
 		foreach (var set in overrides) {
 			var rule = set.Condition == RecordConditions.Always ? PresenceRule.Always : PresenceRules.ReadCondition(source, set.Condition).Rule;
-			EditorText.Wrapped($"Its cruise speed is \"{Label(machine, set.Value)}\" {PresenceSentences.Occasion(rule)}.");
+			EditorText.Wrapped($"Its cruise speed is \"{Label(machine, set.Value)}\" {Es2CampaignVariableLabels.Sentences.Occasion(rule)}.");
 		}
 
 		EditorText.Note("A change here does not change it in those versions.");

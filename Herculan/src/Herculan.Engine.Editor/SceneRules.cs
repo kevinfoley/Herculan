@@ -37,6 +37,12 @@ public abstract class SceneRules {
 	/// <summary>How far past the mission box the player loses the mission, in world units.</summary>
 	public abstract int LostMargin { get; }
 
+	/// <summary>
+	/// What the player sees and meets at the edge of the mission box, which moves with it, as the object of a sentence. The UI
+	/// calls the box the play area.
+	/// </summary>
+	public abstract string PlayAreaMarks { get; }
+
 	/// <summary>Whether a point is inside a trigger area, by the simulator's own test.</summary>
 	/// <param name="area">The area's shape.</param>
 	/// <param name="point">The point.</param>

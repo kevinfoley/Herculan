@@ -1,6 +1,7 @@
 using HercWorks.Core.Data.File.Msn;
 using Herculan.Engine.Platform;
 using Herculan.Es2.Scene;
+using Herculan.Es2.World;
 using ImGuiNET;
 
 namespace Herculan.Es2.Editor;
@@ -59,7 +60,7 @@ internal sealed class LoadoutView {
 		}
 
 		bool herc = row == 12;
-		string noun = RandomTableView.Noun(placed);
+		string noun = Noun(placed);
 		string? noSwitch = _editor.WhyNoTables(row, guid);
 		ImGui.AlignTextToFramePadding();
 		ImGui.Text(herc ? "Loadout:" : "Type:");
@@ -218,4 +219,12 @@ internal sealed class LoadoutView {
 
 		EditorText.Tooltip($"Use an existing random table; note that changes to a shared table apply to every object that uses that table.");
 	}
+
+	// What the view of an object calls it: herc, flyer, ground vehicle or structure.
+	private static string Noun(Es2PlacedObject placed) => placed.Placement.Kind switch {
+		MissionUnitKind.Mech => "HERC",
+		MissionUnitKind.Flyer => "flyer",
+		_ when placed.Object is Es2.Sim.BaseObject { Type.IsVehicle: true } => "ground vehicle",
+		_ => "structure",
+	};
 }

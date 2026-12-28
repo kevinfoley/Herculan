@@ -6,6 +6,7 @@ using Herculan.Engine.Numerics;
 using Herculan.Engine.Render;
 using Herculan.Es2.Scene;
 using Herculan.Es2.Shell;
+using Herculan.Es2.Sim;
 using Herculan.Es2.Terrain;
 using Herculan.Es2.World;
 
@@ -46,17 +47,18 @@ internal sealed class EditorMission : OpenMission {
 		Gizmo = new MoveGizmo(Selection, Mover);
 		Placer = new StructurePlacer(source, scene, sceneIndex, History, Sync, Selection, tables.Bases);
 		Sides = new SideChanger(source, sceneIndex, History, Sync);
-		Deleter = new ObjectDeleter(source, sceneIndex, History, Sync);
-		GroupDeleter = new GroupDeleter(source, sceneIndex, History, Sync, Deleter);
-		Members = new MemberMover(source, sceneIndex, History, Sync);
+		var referrers = new Es2ReferrerReader(source, sceneIndex);
+		Deleter = new ObjectDeleter(source, sceneIndex, History, Sync, referrers);
+		GroupDeleter = new GroupDeleter(source, sceneIndex, History, Sync, referrers);
+		Members = new MemberMover(new Es2MemberMoves(source, BaseObject.IsGroundVehicle), sceneIndex, History, Sync);
 		Fitter = new MachineFitter(source, History, Sync, shellContent, cybrid);
 		Presets = new LoadoutPresetView(Fitter, presets);
-		Squad = new SquadEditor(source, History, Sync, Fitter, Deleter);
+		Squad = new SquadEditor(source, History, Sync, Fitter, referrers);
 		Theater = new TheaterChanger(source, scene, sceneIndex, History, Sync);
 		Terrain = new TerrainChanger(content, source, scene, sceneIndex, History, Leveller, Sync, Overlay, materials, detailLevel, zones.FreeZone);
-		Routes = new RouteEditor(source, sceneIndex, History, Sync, Selection, Deleter);
+		Routes = new RouteEditor(source, sceneIndex, History, Sync, Selection, referrers);
 		Placing = new RoutePlacing(Routes, sceneIndex, drape);
-		Areas = new AreaEditor(source, sceneIndex, Mover, History, Sync, Selection, Deleter);
+		Areas = new AreaEditor(source, sceneIndex, Mover, History, Sync, Selection, referrers);
 		AreaPlacing = new AreaPlacing(Areas, drape);
 		Placing.Blocked = () => AreaPlacing.Active;
 		AreaPlacing.Blocked = () => Placing.Active;
@@ -68,10 +70,10 @@ internal sealed class EditorMission : OpenMission {
 		Objectives = new ObjectiveEditor(source, History, Sync, Selection);
 		Texts = new MissionTextEditor(source, History, Sync);
 		Debrief = new DebriefEditor(source, History, Sync, () => squad.PlayerMachine == PlayerMachineSource.CareerSquad);
-		Actions = new ActionEditor(source, History, Sync, Selection);
+		Actions = new Es2ActionEditor(source, History, Sync, Selection);
 		Timers = new TimerEditor(source, History, Sync, Selection);
-		Conditions = new ConditionEditor(source, sceneIndex, Names, History, Sync, Selection, Deleter);
-		Presence = new PresenceEditor(source, sceneIndex, History, Sync, Deleter,
+		Conditions = new Es2ConditionEditor(source, sceneIndex, Names, History, Sync, Selection, referrers);
+		Presence = new PresenceEditor(source, sceneIndex, History, Sync, referrers,
 			() => squad.PlayerMachine == PlayerMachineSource.CareerSquad);
 		TableEditor = new RandomTableEditor(source, sceneIndex, History, Sync, Selection);
 		Types = new RosterTypeEditor(source, History, Sync);
@@ -80,9 +82,9 @@ internal sealed class EditorMission : OpenMission {
 		CruiseSpeeds = new CruiseSpeedEditor(source, History, Sync);
 		Headings = new HeadingEditor(source, History, Sync);
 		Pads = new BasePadEditor(source, sceneIndex, tables.Bases, History, Sync);
-		Formations = new FormationEditor(source, sceneIndex, tables, History, Sync);
-		UnusedPoints = new UnusedPointRemover(source, History, Sync);
-		var randomTables = new RandomTables(source, sceneIndex, Names, squad);
+		Formations = new Es2FormationEditor(source, sceneIndex, tables, History, Sync);
+		UnusedPoints = new UnusedPointRemover(source, Rules, History, Sync);
+		var randomTables = new Es2RandomTables(source, sceneIndex, Names, squad);
 		Outliner = new MissionOutliner([
 			problems,
 			new GroupSection(sceneIndex, Selection, Names, "Structures and ground vehicles"),
@@ -108,7 +110,7 @@ internal sealed class EditorMission : OpenMission {
 			() => Terrain.OwnZone is { } own ? ZoneCatalog.DescribeOwn(Zone, own) : zones.Describe(Zone),
 			new TerrainView(Terrain, new TerrainImageForm("Replace terrain from", pictures), pictures, () => Name));
 		var catalog = new UnitTypeCatalog(content);
-		Properties = new PropertiesPanel(Selection, Es2SelectionViews.Build(sceneIndex, Selection, source, Mover, Sides, Deleter, Members,
+		Properties = new PropertiesPanel(Selection, Es2SelectionViews.Build(sceneIndex, Rules, Selection, source, Mover, Sides, Deleter, Members,
 			new SquadMachinePanel(Fitter, Squad, squad, Presets, Hardpoints),
 			new RosterFitView(Fitter, Types, TableEditor, catalog, Presets, Hardpoints),
 			Routes, Placing, Areas, AreaPlacing, Orders, Objectives, Actions, Timers, Conditions, Presence, TableEditor,
@@ -211,7 +213,7 @@ internal sealed class EditorMission : OpenMission {
 	/// Creates, edits and deletes actions in <see cref="Source"/>, and wires them into groups and objects, as steps of
 	/// <see cref="History"/>.
 	/// </summary>
-	public ActionEditor Actions { get; }
+	public Es2ActionEditor Actions { get; }
 
 	/// <summary>Creates, edits and deletes action timers in <see cref="Source"/>, as steps of <see cref="History"/>.</summary>
 	public TimerEditor Timers { get; }
@@ -273,7 +275,7 @@ internal sealed class EditorMission : OpenMission {
 	public BasePadEditor Pads { get; }
 
 	/// <summary>Sets groups' formations in <see cref="Source"/>, as steps of <see cref="History"/>.</summary>
-	public FormationEditor Formations { get; }
+	public Es2FormationEditor Formations { get; }
 
 	/// <summary>Adds and removes the player's squadmates in <see cref="Source"/>, as steps of <see cref="History"/>.</summary>
 	public SquadEditor Squad { get; }

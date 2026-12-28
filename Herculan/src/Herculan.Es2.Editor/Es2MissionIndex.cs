@@ -7,14 +7,13 @@ namespace Herculan.Es2.Editor;
 
 /// <summary>
 /// ES2's mission as its layout places it (<see cref="LayoutPlacement"/>): beside the shared index's objects, groups, routes and
-/// areas, each group's pad and orders; what else fires each action and what follows it (<see cref="TriggerWiring"/>); and each
-/// objective's subject, its group and the order it reads. A drag's preview (<see cref="Replan"/>) moves nothing the wiring
-/// reads.
+/// areas, each group's pad and orders; the countdowns and orders wired to each action (<see cref="Es2TriggerWiring"/>); and each
+/// objective's subject, its group and the order it reads.
 /// </summary>
 internal sealed class Es2MissionIndex : MissionIndex {
 	private IReadOnlyList<Es2PlacedObject> _objects = [];
 	private List<MissionBasePad> _pads = [];
-	private IReadOnlyDictionary<short, TriggerLinks> _links = new Dictionary<short, TriggerLinks>();
+	private IReadOnlyDictionary<short, Es2TriggerLinks> _links = new Dictionary<short, Es2TriggerLinks>();
 
 	/// <param name="plan">Where the layout places everything.</param>
 	/// <param name="objects">The object built for each placed record that has one.</param>
@@ -70,9 +69,8 @@ internal sealed class Es2MissionIndex : MissionIndex {
 	/// <param name="guid">The group's row-16 GUID.</param>
 	public MissionBasePad? PadOf(short guid) => Group(guid)?.Pad;
 
-	/// <summary>What fires a row-10 action besides its areas, and what follows it; <see cref="TriggerLinks.None"/> for none.</summary>
-	/// <param name="guid">The action's row-10 GUID.</param>
-	public TriggerLinks Links(short guid) => _links.GetValueOrDefault(guid) ?? TriggerLinks.None;
+	/// <inheritdoc/>
+	public override Es2TriggerLinks Links(short guid) => _links.GetValueOrDefault(guid) ?? Es2TriggerLinks.None;
 
 	/// <summary>
 	/// The roster record an objective's or order's subject names (kind 1 a herc, 2 a flyer, 3 a structure or
@@ -167,7 +165,7 @@ internal sealed class Es2MissionIndex : MissionIndex {
 	private void ReadOwn() {
 		_objects = base.Objects.Cast<Es2PlacedObject>().ToList();
 		_pads = PadsOf(Plan);
-		_links = TriggerWiring.Build(Plan);
+		_links = Es2TriggerWiring.Build(Plan);
 	}
 
 	private static List<MissionBasePad> PadsOf(Es2LayoutPlan plan) =>

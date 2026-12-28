@@ -24,18 +24,16 @@ internal sealed class OrderSlotsView {
 	private readonly OrderEditor _editor;
 	private readonly Es2PanelLinks _links;
 	private readonly PresentWhenView _presentWhen;
-	private readonly PresenceEditor _presence;
 	private readonly SquadTargetHandlingField _targetHandling;
 
-	/// <param name="presentWhen">Draws each slot's Present when (<paramref name="presence"/>'s target).</param>
+	/// <param name="presentWhen">Draws each slot's Present when.</param>
 	/// <param name="targetHandling">Draws the squad target handling above the player's squad's orders.</param>
 	public OrderSlotsView(Es2MissionIndex index, OrderEditor editor, Es2PanelLinks links, PresentWhenView presentWhen,
-			PresenceEditor presence, SquadTargetHandlingField targetHandling) {
+			SquadTargetHandlingField targetHandling) {
 		_index = index;
 		_editor = editor;
 		_links = links;
 		_presentWhen = presentWhen;
-		_presence = presence;
 		_targetHandling = targetHandling;
 	}
 
@@ -107,7 +105,7 @@ internal sealed class OrderSlotsView {
 		DrawRoute(guid, slot.Slot, order.RouteRef, locked);
 		DrawTarget(guid, slot.Slot, order.Verb, order.SubjectKind, order.SubjectRef, locked);
 		DrawEnding(guid, slot.Slot, order.Verb, order.ActionRef, slot.Slot != last, locked);
-		_presentWhen.Draw(_presence.OrderTarget(guid, slot.Slot));
+		_presentWhen.Draw(new OrderPresence(guid, slot.Slot));
 		ImGui.Unindent();
 	}
 

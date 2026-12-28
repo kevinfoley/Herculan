@@ -24,15 +24,15 @@ internal sealed class SquadEditor : IEditorTool {
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
 	private readonly MachineFitter _fitter;
-	private readonly ObjectDeleter _deleter;
+	private readonly ReferrerReader _referrers;
 	private Func<string?>? _requested;
 
-	public SquadEditor(Es2MissionDocument source, EditHistory history, SceneSync sync, MachineFitter fitter, ObjectDeleter deleter) {
+	public SquadEditor(Es2MissionDocument source, EditHistory history, SceneSync sync, MachineFitter fitter, ReferrerReader referrers) {
 		_source = source;
 		_history = history;
 		_sync = sync;
 		_fitter = fitter;
-		_deleter = deleter;
+		_referrers = referrers;
 	}
 
 	/// <summary>Why the last edit run could not be made, or null.</summary>
@@ -74,12 +74,12 @@ internal sealed class SquadEditor : IEditorTool {
 	/// needs it.
 	/// </summary>
 	/// <param name="number">The squadmate's number, from 1.</param>
-	public (string? Fixed, DeleteNamers Names, bool OwnActions) WhyNoRemove(int number) {
+	public (string? Fixed, Referrers Names, bool OwnActions) WhyNoRemove(int number) {
 		if (SquadRoster.Check(_source, number) is not var (_, check)) {
-			return ("Its record is also another squad member's, or it is the only HERC the squad has.", DeleteNamers.None, false);
+			return ("Its record is also another squad member's, or it is the only HERC the squad has.", Referrers.None, false);
 		}
 
-		var names = _deleter.Resolve(_source, check.Namers);
+		var names = _referrers.Of(check.Namers);
 		return (null, names, check.FiredActions.Count > 0);
 	}
 

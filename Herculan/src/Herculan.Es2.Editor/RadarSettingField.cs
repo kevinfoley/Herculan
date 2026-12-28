@@ -68,7 +68,7 @@ internal sealed class RadarSettingField {
 
 		foreach (var set in overrides) {
 			var rule = set.Condition == RecordConditions.Always ? PresenceRule.Always : PresenceRules.ReadCondition(source, set.Condition).Rule;
-			EditorText.Wrapped($"Its radar is \"{Label(set.Value != 0)}\" {PresenceSentences.Occasion(rule)}.");
+			EditorText.Wrapped($"Its radar is \"{Label(set.Value != 0)}\" {Es2CampaignVariableLabels.Sentences.Occasion(rule)}.");
 		}
 
 		EditorText.Note("A change here does not change it in those versions.");

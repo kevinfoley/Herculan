@@ -9,7 +9,7 @@ namespace Herculan.Es2.Editor;
 /// The Properties panel's view of an objective, a win or a lose condition, from the <c>.MSN</c>'s layout by its row-17 index,
 /// read as one sentence ("Must happen: Cybrid hercs (group 4) are written off"): whether it must or must not happen, who it
 /// asks about, what happens to them and, for a finished order, on which route; the status alert text; the campaign variables
-/// it sets (<see cref="CampaignVariableWrites"/>); each a choice or field that changes it (<see cref="ObjectiveEditor"/>);
+/// it sets (<see cref="Es2CampaignVariableWrites.Objective"/>); each a choice or field that changes it (<see cref="ObjectiveEditor"/>);
 /// and a Delete button. What each part does in play is docs/retail/simulation/mission-objectives.md's.
 /// </summary>
 internal sealed class ObjectiveView {
@@ -31,17 +31,13 @@ internal sealed class ObjectiveView {
 	private readonly Es2PanelLinks _links;
 	private readonly LineField _lines = GameFonts.NewLineField();
 	private readonly PresentWhenView _presentWhen;
-	private readonly PresenceEditor _presence;
-	private readonly CampaignVariableWrites _writes = new();
 
-	/// <param name="presentWhen">Draws the objective's Present when (<paramref name="presence"/>'s target).</param>
-	public ObjectiveView(Es2MissionIndex index, ObjectiveEditor editor, Es2PanelLinks links, PresentWhenView presentWhen,
-			PresenceEditor presence) {
+	/// <param name="presentWhen">Draws the objective's Present when.</param>
+	public ObjectiveView(Es2MissionIndex index, ObjectiveEditor editor, Es2PanelLinks links, PresentWhenView presentWhen) {
 		_index = index;
 		_editor = editor;
 		_links = links;
 		_presentWhen = presentWhen;
-		_presence = presence;
 	}
 
 	private Es2MissionNames Names => _links.Names;
@@ -66,7 +62,7 @@ internal sealed class ObjectiveView {
 		}
 
 		EditorText.Wrapped(name.Text);
-		_presentWhen.Draw(_presence.ObjectiveTarget(record));
+		_presentWhen.Draw(new ObjectivePresence(record));
 		ImGui.Separator();
 		DrawRole(record, mandatory, locked);
 		DrawWho(record, fields, locked);
@@ -280,7 +276,7 @@ internal sealed class ObjectiveView {
 		ImGui.Separator();
 		var filled = fields.Pairs.TakeWhile(pair => pair.CounterRef != -1 || pair.Op != -1)
 			.Select(pair => (pair.CounterRef, pair.Op)).ToList();
-		switch (_writes.Draw("The first time it comes true, sets campaign variables", WriteLayer.Objective, filled, _editor.Source,
+		switch (Es2CampaignVariableWrites.Objective.Draw("The first time it comes true, sets campaign variables", filled, _editor.Source,
 				locked, locked ? null : _editor.WhyNoAddPair(record))) {
 			case SetWriteRequest set:
 				_editor.RequestPair(record, set.Slot, set.Variable, set.Op);

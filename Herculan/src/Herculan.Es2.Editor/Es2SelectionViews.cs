@@ -5,43 +5,43 @@ using Herculan.Es2.World;
 namespace Herculan.Es2.Editor;
 
 /// <summary>
-/// The Properties panel's views of an ES2 mission, one per kind of selection: <see cref="ObjectView"/>, <see cref="GroupView"/>,
-/// <see cref="TriggerAreaView"/>, <see cref="TriggerView"/>, <see cref="RouteView"/>, <see cref="ObjectiveView"/>,
+/// The Properties panel's views of an ES2 mission, one per kind of selection: <see cref="Es2ObjectView"/>, <see cref="Es2GroupView"/>,
+/// <see cref="TriggerAreaView"/>, <see cref="Es2TriggerView"/>, <see cref="Es2RouteView"/>, <see cref="ObjectiveView"/>,
 /// <see cref="CountdownView"/> and <see cref="ConditionView"/>. Each reads the <c>.MSN</c>'s layout by GUID or row-17 index,
 /// every record included, whatever its condition.
 /// </summary>
 internal static class Es2SelectionViews {
 	/// <summary>Builds the views over the mission's tools.</summary>
-	public static IReadOnlyList<SelectionView> Build(Es2MissionIndex index, SelectionState selection, Es2MissionDocument source, PointMover mover,
+	public static IReadOnlyList<SelectionView> Build(Es2MissionIndex index, SceneRules rules, SelectionState selection, Es2MissionDocument source, PointMover mover,
 			SideChanger sides, ObjectDeleter deleter, MemberMover members, SquadMachinePanel machine, RosterFitView fit, RouteEditor routes,
 			RoutePlacing placing, AreaEditor areas, AreaPlacing areaPlacing, OrderEditor orders, ObjectiveEditor objectives,
-			ActionEditor actions, TimerEditor timers, ConditionEditor conditions, PresenceEditor presence, RandomTableEditor tableEditor,
+			Es2ActionEditor actions, TimerEditor timers, ConditionEditor conditions, PresenceEditor presence, RandomTableEditor tableEditor,
 			StartingConditionEditor startingConditions, RadarSettingEditor radarSettings, CruiseSpeedEditor cruiseSpeeds, HeadingEditor headings,
 			RandomTables tables, TriggerMessages messages, Es2MissionNames names, UnitTypeCatalog catalog, BaseFormationTable formations,
 			RosterTypeEditor types, MachineFitter fitter, StructurePlacer placer, HercPlacer hercs, FlyerPlacer flyers, BasePadEditor pads,
-			FormationEditor groupFormations, GroupDeleter groupDeleter, SquadTargetHandlingField targetHandling) {
+			Es2FormationEditor groupFormations, GroupDeleter groupDeleter, SquadTargetHandlingField targetHandling) {
 		var links = new Es2PanelLinks(index, names, selection);
-		var sharers = new PointSharers(source, index, links);
-		var trigger = new TriggerView(index, actions, selection, links, messages);
+		var sharers = new Es2PointSharers(source, index, links);
+		var trigger = new Es2TriggerView(index, actions, selection, links, messages);
 		var countdown = new CountdownView(index, timers, links);
 		var tableView = new RandomTableView(tableEditor, tables, links);
-		var condition = new ConditionView(conditions, links, tableView);
-		var presentWhen = new PresentWhenView(presence, links);
-		var route = new RouteView(index, names, selection, mover, routes, placing, orders, links, sharers, tableView.DrawRouteTable);
-		var area = new TriggerAreaView(index, names, mover, areas, areaPlacing, actions, trigger.DrawSummary,
-			namers => links.References(namers), sharers);
-		var orderSlots = new OrderSlotsView(index, orders, links, presentWhen, presence, targetHandling);
-		var objective = new ObjectiveView(index, objectives, links, presentWhen, presence);
+		var condition = new ConditionView(conditions, links, tableView, Es2CampaignVariableLabels.Instance);
+		var presentWhen = new Es2PresentWhenView(presence, links);
+		var route = new Es2RouteView(index, rules, selection, mover, routes, placing, orders, links, sharers, tableView.DrawRouteTable);
+		var area = new TriggerAreaView(index, rules, mover, areas, areaPlacing, actions, trigger.DrawSummary, links, sharers);
+		var orderSlots = new OrderSlotsView(index, orders, links, presentWhen, targetHandling);
+		var objective = new ObjectiveView(index, objectives, links, presentWhen);
 		var team = new TeamField(index, sides);
 		var related = new RelatedObjectives(objectives, links);
-		var heading = new HeadingField(headings);
-		var placed = new ObjectView(index, links, mover, team, deleter, members, machine,
-			new LoadoutView(tableEditor, tables, links, fit, tableView), presentWhen, presence, tableView,
-			actions, related, new StartingConditionField(startingConditions), new RadarSettingField(radarSettings),
-			new CruiseSpeedField(cruiseSpeeds), heading);
-		var group = new GroupView(index, links, mover, team, machine, presentWhen, presence, actions, related, orderSlots, sharers,
-			heading, new FormationField(groupFormations), new GroupSlotsView(source, index, links, catalog, formations, types, fitter, deleter, placer, hercs, flyers), pads,
-			groupDeleter);
+		var heading = new HeadingField(headings, Es2CampaignVariableLabels.Sentences);
+		var placed = new Es2ObjectView(index, rules, links, mover, team, deleter, members, presentWhen, presence, tableView, actions,
+			new StartingConditionField(startingConditions, Es2CampaignVariableLabels.Sentences), heading, machine,
+			new LoadoutView(tableEditor, tables, links, fit, tableView), related, new RadarSettingField(radarSettings),
+			new CruiseSpeedField(cruiseSpeeds));
+		var group = new Es2GroupView(index, rules, links, mover, team, presentWhen, presence, actions, sharers, heading,
+			new Es2FormationField(groupFormations),
+			new Es2GroupSlotsView(source, index, links, catalog, formations, types, fitter, deleter, placer, hercs, flyers), groupDeleter,
+			machine, related, orderSlots, pads);
 		machine.References = namers => links.References(namers);
 
 		return [

@@ -16,6 +16,12 @@ internal sealed class Es2SceneRules(Es2MissionIndex index) : SceneRules {
 	public override int LostMargin => MissionObjectives.RulesOfEngagementMargin;
 
 	/// <inheritdoc/>
+	/// <remarks>docs/retail/simulation/mission-objectives.md#the-status--mission_status-004135e8</remarks>
+	public override string PlayAreaMarks =>
+		"the heads-down map's red border, the edge where the player is warned APPROACHING MISSION ZONE BOUNDARY, and the line "
+		+ $"{MeasureText.Metres(LostMargin)} beyond, where the mission is aborted";
+
+	/// <inheritdoc/>
 	public override bool Contains(AreaShape area, Vec3i point) =>
 		new MissionTriggerArea(area.Circle ? MissionTriggerShape.Circle : MissionTriggerShape.Box, area.A, area.B, area.Radius)
 			.Contains(point);

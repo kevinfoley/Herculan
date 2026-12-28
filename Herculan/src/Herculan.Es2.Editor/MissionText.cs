@@ -30,12 +30,6 @@ internal static class MissionText {
 		_ => $"an unknown kind ({type})"
 	};
 
-	/// <summary><see cref="TriggerSubject"/> as a choice in a trigger's Who picker names it, capitalized.</summary>
-	public static string TriggerWho(short type) {
-		string subject = TriggerSubject(type);
-		return char.ToUpperInvariant(subject[0]) + subject[1..];
-	}
-
 	/// <summary>
 	/// How a group waiting on a trigger arrives, in a phrase that follows "it arrives" — the verb table in
 	/// docs/retail/simulation/mission-deployment.md#arrival--group_deploymentcheck-004236c4, where every value but 2 to 5 is
