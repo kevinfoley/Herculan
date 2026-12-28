@@ -249,6 +249,13 @@ public static class Es1TweakSettingDefinitions {
 	public static readonly TweakSettingDefinition<bool> ShowRecoveredTechnology = new("tweak.es1_show_recovered_technology", TweakCategory.Cosmetic, defaultValue: false, recommendedValue: true);
 
 	/// <summary>
+	/// The shell's text boxes show every line of a text, where retail's can leave out the last.
+	/// <para>Defaults on, an exception to the retail-by-default rule, the user's choice. See
+	/// <see cref="Shell.MessageBox.Es1DialogBox.ShowEveryLine"/>.</para>
+	/// </summary>
+	public static readonly TweakSettingDefinition<bool> FixCutOffText = new("tweak.es1_fix_cut_off_text", TweakCategory.Cosmetic, defaultValue: true, recommendedValue: true);
+
+	/// <summary>
 	/// A career's service bay lights its scramble lights only for a scramble the career's own next mission is. See
 	/// <see cref="Shell.Hangar.Es1HangarBay.ScrambleLightsFollowCareer"/>.
 	/// </summary>
@@ -344,7 +351,7 @@ public static class Es1TweakSettingDefinitions {
 	/// <summary>Every Metaltech: Earthsiege tweak setting, listed after the core's in its file.</summary>
 	public static readonly IReadOnlyList<TweakSettingDefinition<bool>> All = new[] {
 		PerspectiveTextureMapping, NearestOfferWins, Stereo, ExtendedDetailRange, WorldRateSkyline, FixCockpitEdgeFlicker, FixCrewCancelBay, SkipScreenPause,
-		FixHitShakeGlitches, FixRhinoTopMount, FixDamageMarkParts, RefreshWeaponArt, FixExpansionMountCondition, OriginalCampaignEnding, ShowRecoveredTechnology, FixScrambleLights, FixGlanceCursor, SquashBayHercs, MuteWhilePaused, ProceedKeepsLevels, Es2FlyerSpeed, DropDisabledOrderTarget, WingmanTakesLead, FixUnresponsiveSquadmates, FixCareerSaves, CareerOverStops, ShownChassisFollowsCareer,
+		FixHitShakeGlitches, FixRhinoTopMount, FixDamageMarkParts, RefreshWeaponArt, FixExpansionMountCondition, OriginalCampaignEnding, ShowRecoveredTechnology, FixCutOffText, FixScrambleLights, FixGlanceCursor, SquashBayHercs, MuteWhilePaused, ProceedKeepsLevels, Es2FlyerSpeed, DropDisabledOrderTarget, WingmanTakesLead, FixUnresponsiveSquadmates, FixCareerSaves, CareerOverStops, ShownChassisFollowsCareer,
 		FixExpansionInternalDamage,
 	};
 
@@ -372,7 +379,7 @@ public static class Es1TweakSettingDefinitions {
 		TweakSettingDefinitions.RoundShieldBalance, TweakSettingDefinitions.SmootherTurretMovement,
 		TweakSettingDefinitions.FasterKeyboardAiming, TweakSettingDefinitions.MouseOutsideView,
 		TweakSettingDefinitions.VariableRefreshPacing, PerspectiveTextureMapping, NearestOfferWins, Stereo, ExtendedDetailRange, WorldRateSkyline, FixCockpitEdgeFlicker, FixCrewCancelBay, SkipScreenPause,
-		FixHitShakeGlitches, FixRhinoTopMount, FixDamageMarkParts, RefreshWeaponArt, FixExpansionMountCondition, OriginalCampaignEnding, ShowRecoveredTechnology, FixScrambleLights, FixGlanceCursor, SquashBayHercs, MuteWhilePaused, ProceedKeepsLevels, Es2FlyerSpeed, DropDisabledOrderTarget, WingmanTakesLead, FixUnresponsiveSquadmates, FixCareerSaves, CareerOverStops, ShownChassisFollowsCareer,
+		FixHitShakeGlitches, FixRhinoTopMount, FixDamageMarkParts, RefreshWeaponArt, FixExpansionMountCondition, OriginalCampaignEnding, ShowRecoveredTechnology, FixCutOffText, FixScrambleLights, FixGlanceCursor, SquashBayHercs, MuteWhilePaused, ProceedKeepsLevels, Es2FlyerSpeed, DropDisabledOrderTarget, WingmanTakesLead, FixUnresponsiveSquadmates, FixCareerSaves, CareerOverStops, ShownChassisFollowsCareer,
 		FixExpansionInternalDamage,
 	};
 }

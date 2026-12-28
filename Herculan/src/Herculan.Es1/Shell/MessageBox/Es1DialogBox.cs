@@ -95,10 +95,21 @@ public abstract class Es1DialogBox {
 	protected void SetText(string text) => _text = (text + '\0').ToCharArray();
 
 	/// <summary>
+	/// Whether a box's slots and pages are counted from the lines the wrap makes, blank lines at the end left out. Off,
+	/// retail's: from an estimate by the text's width, which can be a line short, so the text's last line is never shown
+	/// (docs/es1/shell/message-box.md#laying-out-the-text). <b>This engine's own</b>, from
+	/// <see cref="Settings.Es1TweakSettingDefinitions.FixCutOffText"/>.
+	/// </summary>
+	public static bool ShowEveryLine =>
+		Engine.Settings.TweakSettings.Current.GetSettingValue(Settings.Es1TweakSettingDefinitions.FixCutOffText);
+
+	/// <summary>
 	/// <c>DialogBox_Layout</c> (<c>000198a6</c>, <c>ES1XGO 0001a084</c>) (docs/es1/shell/message-box.md#laying-out-the-text,
 	/// and for the expansion's line height docs/es1/shell/message-box.md#the-expansions-message-box). A box with no font,
 	/// a width or line height of 0 or less, or no line to a page, where retail reads a null font or divides by 0, is laid
-	/// out with no slots here, an engine guard.
+	/// out with no slots here, an engine guard. Retail writes the starts past the slots' allocation for a text of more
+	/// lines than <see cref="SlotCount"/>, which <see cref="Draw"/> never reads; here they are dropped, an engine guard, or
+	/// with <see cref="ShowEveryLine"/> each has a slot.
 	/// </summary>
 	protected void Layout() {
 		var font = Font;
@@ -113,18 +124,31 @@ public abstract class Es1DialogBox {
 			return;
 		}
 
+		// The estimate reads the whole text, so it comes before the wrap cuts it.
 		SlotCount = (short)(font.Measure(Line(0)) / width + 2);
 		LinesPerPage = (short)perPage;
 		PageCount = (short)(SlotCount / LinesPerPage + (SlotCount != LinesPerPage ? 1 : 0));
 		Page = 0;
+		var starts = Wrap((short)width);
+		if (ShowEveryLine) {
+			while (starts.Count > 1 && string.IsNullOrWhiteSpace(Line(starts[^1]))) {
+				starts.RemoveAt(starts.Count - 1);
+			}
+
+			SlotCount = (short)starts.Count;
+			PageCount = (short)((SlotCount + LinesPerPage - 1) / LinesPerPage);
+		}
+
 		_slots = new int[SlotCount];
 		Array.Fill(_slots, -1);
+		for (int i = 0; i < starts.Count && i < _slots.Length; i++) {
+			_slots[i] = starts[i];
+		}
+
 		_points = new (int X, int Y)[LinesPerPage];
 		for (int i = 0; i < _points.Length; i++) {
 			_points[i] = (rect.X0, i * lineHeight + rect.Y0 + lineHeight);
 		}
-
-		Wrap((short)width);
 	}
 
 	/// <summary>The text from an offset to its next NUL.</summary>
@@ -136,13 +160,11 @@ public abstract class Es1DialogBox {
 	}
 
 	/// <summary>
-	/// <c>DialogBox_Wrap</c> (<c>00019a1d</c>) (docs/es1/shell/message-box.md#laying-out-the-text): the count of cuts and
-	/// newlines. Retail writes the starts past the slots' allocation for a text of more lines than
-	/// <see cref="SlotCount"/>; here those starts are kept for the wrap's own reads and dropped from the slots, which
-	/// <see cref="Draw"/> reads only below the count, an engine guard.
+	/// <c>DialogBox_Wrap</c> (<c>00019a1d</c>) (docs/es1/shell/message-box.md#laying-out-the-text): cuts the text in
+	/// place and gives each line's start, which retail writes straight into the slots.
 	/// </summary>
 	/// <param name="width">The width a line may not pass.</param>
-	private short Wrap(short width) {
+	private List<int> Wrap(short width) {
 		var text = _text!;
 		var font = Font!;
 		var starts = new List<int> { 0 };
@@ -173,12 +195,7 @@ public abstract class Es1DialogBox {
 			starts.Add(brk + 1);
 		}
 
-		var slots = _slots!;
-		for (int i = 0; i < starts.Count && i < slots.Length; i++) {
-			slots[i] = starts[i];
-		}
-
-		return (short)(starts.Count - 1);
+		return starts;
 	}
 
 	/// <summary>

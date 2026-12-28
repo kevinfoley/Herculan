@@ -236,14 +236,28 @@ The `.ENG` boxes are loaded on the war map, group 6000, and on the debriefing, s
 5. it allocates the slots and zeroes them, and with `__vec_new` and `Point_DefaultCtorDialogCopy` (`00019a02`) one point per line of a page: line *i* at (left, top + (*i* + 1) × *h*);
 6. it cuts the text into lines with `DialogBox_Wrap` (`00019a1d`)(box, the box's width, the text) and drops the count it returns.
 
-So the page count comes from the slot count, an estimate from the text's width, not from the lines the wrap makes.
+So the page count comes from the slot count, an estimate from the text's width, not from the lines the wrap makes. The room the wrap leaves at the ends of lines can make a text one line longer than the estimate, and its last line is then lost. In English that happens to:
+
+| Text | Block | Lost |
+|---|---|---|
+| `SM_RCN02`, `SM_RCN03` | `DEB:` 7 | "you open fire!" |
+| `SM_ASS01` | `DEB:` 7, for one of its 6 texts | "piece!" |
+| the expansion's `S2_RCN02`, `S2_RCN03`, `S2_ASS01` | as the `SM_` missions' | the same |
+| the expansion's `B1_C1_5A` | `DEB:` 5 | "days." |
+| the expansion's `B1_C1_0A` | `DEB:` 5 and 6, for some flags | "effective." |
+| the expansion's `B1_C2_1A` | `DEB:` 0 to 4, for some flags | "again." |
+| the expansion's `B1_C2_4A` | `DEB:` 2, 3, 6 and 7, for some flags | "captured." |
+| the expansion's `B1_C2_6A` | `DEB:` 0 to 4, for some flags | "us squat!" |
+| the expansion's `B1_C2_7A` | `BRF:`, for some flags | "shot at this." |
+
+No English message of the `_TEXT.BIN` files loses a line.
 
 **The wrap** is ES2's `TextBox_Wrap` ([the wrap](../../retail/shell/mission-screen.md#the-summary-text-box)): it walks the text in place, ends a line at a newline, and at each space measures the line so far and, when it is wider than the box, cuts it at the last break, which then stays where it was until a space that fits moves it; after the last character the final line is measured and cut once more. Each line's start goes into the next slot. ES1's differs:
 
 - it turns no character into a space: a character below a space other than a newline, and a byte above 127, stays as it is;
 - it does not assert after a cut;
 - it takes the width as an argument, `int16`, and returns the count of cuts and newlines, one less than the lines;
-- it does not test the slot count: a text that makes more lines than `+0x19` writes their starts past the slots' allocation ([Open](#open)).
+- it does not test the slot count: a text that makes more lines than `+0x19` writes their starts past the slots' allocation, into whatever the heap holds there, and `DialogBox_Draw` never draws those lines ([below](#drawing-a-page)).
 
 Its break starts at the text's first character and is not moved by a cut, so a first word wider than the box is cut after its first character, and a second too-wide space before one that fits cuts again at the same break, a line of the same start; the final cut writes its `\0` at the break whether or not that is a space.
 
@@ -296,5 +310,4 @@ It sets no page and adds no dirty box: it draws on the display's current draw pa
 - **Open:** an ES2 counterpart of the message box's file: `es2_naming.py match` against `DBSIM` and `VSHELL` finds none, the best scores 0.28 to 0.61.
 - **Open:** a caller of `Dir_ListFilesByName` (`00037add`): `es2_xref.py` finds no branch to it and no stored pointer.
 - **Open:** what the bitmaps of pages 23 to 27 of `C0_SYNC.TTM` and `D0_SYNC.TTM` show, which no lip-sync frame of `C0` or `D0` selects; and the other faces' scripts (`C1`–`C3`, `D1`–`D3`, `G0`, `T1_NU.TTM`, `T1_AN.TTM`): `C1_SYNC.TTM`'s page 0 draws, fixes a rect and waits 6 ticks, and its page 1 carries a label, where `C0`'s do neither.
-- **Open:** whether any retail text wraps into more lines than its slot count, the text's width over the box's width plus 2, in the `nm_green` font: one pass over the `.ENG` blocks and the `_TEXT.BIN` lines against the box each is shown in.
 - **Open:** a retail check of the boxes: INSTANT ACTION's message shows its text in the framed strip at the top of the screen and a face at about (203, 37) whose mouth moves with the voice; the war map opens on its own a moment after the voice ends, or at once on a click; the war map's briefing stands in a box across the lower middle, (69, 150)–(267, 184); with RADIO at `VOICE ONLY` the message shows neither the frame nor the text, and at `TEXT ONLY` the face still talks with no voice.

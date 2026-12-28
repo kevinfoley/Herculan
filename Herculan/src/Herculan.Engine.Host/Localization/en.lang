@@ -117,6 +117,8 @@ tweak.es1_original_campaign_ending.display_name  Original campaign ending
 tweak.es1_original_campaign_ending.description  With the expansion installed, winning the original campaign plays the original game's ending. The original expansion plays its own ending for both campaigns.
 tweak.es1_show_recovered_technology.display_name  Show recovered technology
 tweak.es1_show_recovered_technology.description  The debriefing's "New technology recovered" shows the name of a weapon you brought back before your career unlocked it. If there are several, it shows the last one. In the original game it always says "None".
+tweak.es1_fix_cut_off_text.display_name  Fix cut-off text
+tweak.es1_fix_cut_off_text.description  Briefings and debriefings always show their whole text. In the original game the last few words of some are missing.
 tweak.es1_fix_scramble_lights.display_name  Fix false scramble alarm
 tweak.es1_fix_scramble_lights.description  The HERC Bay's scramble alarm lights only show when your career's next mission is a scramble. In the original game they can stay on after you resume or restore a career whose next mission isn't a scramble, because the game remembers the last mission it loaded rather than the career's.
 tweak.es1_fix_glance_cursor.display_name  Fix cursor after side view

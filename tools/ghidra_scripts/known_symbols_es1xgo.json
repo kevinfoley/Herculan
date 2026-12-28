@@ -2381,6 +2381,21 @@
       }
     },
     {
+      "address": "000197dc",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "DialogBox_Draw",
+      "description": "(box, mode): ES1GO's DialogBox_Draw (00018edd): the background, then for a box with a font and slots the page's lines, each slot below the slot count +0x19 and set.",
+      "source": "Herculan/docs/es1/shell/message-box.md#drawing-a-page; ES1XGO decompile at 000197dc",
+      "verified": {
+        "bytes": "000197dc+382",
+        "sha1": "9454f6c80072",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0001a084",
       "binary": "ES1XGO",
       "type": "function",
@@ -2391,6 +2406,21 @@
       "verified": {
         "bytes": "0001a084+387",
         "sha1": "269891b4778f",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0001a224",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "DialogBox_Wrap",
+      "description": "(box, width, text): ES1GO's DialogBox_Wrap (00019a1d): it writes the slots without testing the slot count +0x19, and returns the count of cuts and newlines.",
+      "source": "Herculan/docs/es1/shell/message-box.md#laying-out-the-text; ES1XGO decompile at 0001a224",
+      "verified": {
+        "bytes": "0001a224+269",
+        "sha1": "4bd3e27cef70",
         "scope": "body",
         "via": "decompile"
       }
