@@ -18,7 +18,7 @@ internal sealed record EditableOrder(int Slot, short Guid, MissionOrder22 Order)
 /// and any group the layout has is edited, a conditional one included. The edits wait for the frame's ImGui to be rendered
 /// (<see cref="RunRequest"/>), since the rebuild changes what the panels list.</para>
 /// </summary>
-internal sealed class OrderEditor {
+internal sealed class OrderEditor : IEditorTool {
 	private const int GroupRow = 16;
 
 	private readonly MissionDocument _source;

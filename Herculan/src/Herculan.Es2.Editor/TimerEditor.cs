@@ -11,7 +11,7 @@ namespace Herculan.Es2.Editor;
 /// <para>Countdowns and triggers are taken by their GUIDs, as the selections and the views' choices name them, and any
 /// countdown the layout has is edited. The edits wait for the frame's ImGui to be rendered (<see cref="RunRequest"/>).</para>
 /// </summary>
-internal sealed class TimerEditor {
+internal sealed class TimerEditor : IEditorTool {
 	private const int TimerRow = 11;
 
 	private readonly MissionDocument _source;
@@ -83,6 +83,16 @@ internal sealed class TimerEditor {
 	/// <param name="timer">The countdown's row-11 GUID.</param>
 	/// <param name="slot">The fired slot.</param>
 	public void RequestRemoveFired(short timer, int slot) => Ask(timer, () => TimerEditing.RemoveFired(_source, timer, slot));
+
+	/// <inheritdoc/>
+	public bool DeleteSelection(EditorSelection selection) {
+		if (selection is not TimerSelection timer) {
+			return false;
+		}
+
+		RequestDelete(timer.Guid);
+		return true;
+	}
 
 	/// <summary>Makes the edit asked for since the last call, if any; <see cref="Failure"/> says why one could not be made.</summary>
 	public void RunRequest() {

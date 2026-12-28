@@ -28,7 +28,7 @@ internal sealed record AreaDeleteBlockers(string? Fixed, DeleteNamers Names) {
 /// changes what the panels list; <see cref="AreaPlacing"/> calls <see cref="CreateBox"/> and <see cref="CreateCircle"/> at
 /// the same point of the frame.</para>
 /// </summary>
-internal sealed class AreaEditor {
+internal sealed class AreaEditor : IEditorTool {
 	private const int AreaRow = 9;
 
 	private readonly MissionDocument _source;
@@ -88,6 +88,16 @@ internal sealed class AreaEditor {
 
 			return Commit(() => TriggerAreaEditing.Delete(_source, area), -1);
 		};
+	}
+
+	/// <inheritdoc/>
+	public bool DeleteSelection(EditorSelection selection) {
+		if (selection is not AreaSelection area) {
+			return false;
+		}
+
+		RequestDelete(area.Guid);
+		return true;
 	}
 
 	/// <summary>Makes the edit asked for since the last call, if any; <see cref="Failure"/> says why one could not be made.</summary>

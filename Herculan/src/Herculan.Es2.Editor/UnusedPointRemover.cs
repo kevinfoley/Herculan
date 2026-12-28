@@ -16,7 +16,7 @@ namespace Herculan.Es2.Editor;
 ///
 /// <para>The edit runs when <see cref="RunRequest"/> is called, once the frame's ImGui is rendered.</para>
 /// </summary>
-internal sealed class UnusedPointRemover {
+internal sealed class UnusedPointRemover : IEditorTool {
 	private const string PromptTitle = "Remove unused positions###unused-positions";
 
 	private readonly MissionDocument _source;

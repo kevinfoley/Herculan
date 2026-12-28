@@ -14,7 +14,7 @@ namespace Herculan.Es2.Editor;
 /// one included; subjects and routes by their GUIDs. The edits wait for the frame's ImGui to be rendered
 /// (<see cref="RunRequest"/>), since the rebuild changes what the panels list.</para>
 /// </summary>
-internal sealed class ObjectiveEditor {
+internal sealed class ObjectiveEditor : IEditorTool {
 	private const int MechRow = 12;
 	private const int BaseRow = 14;
 
@@ -180,6 +180,16 @@ internal sealed class ObjectiveEditor {
 	/// <summary>Asks for a record, which has no failure text, to be given one of three empty lines.</summary>
 	/// <param name="record">The record's index in row 17.</param>
 	public void RequestGiveText(int record) => Ask(record, () => ObjectiveEditing.GiveText(_source, record));
+
+	/// <inheritdoc/>
+	public bool DeleteSelection(EditorSelection selection) {
+		if (selection is not ObjectiveSelection objective) {
+			return false;
+		}
+
+		RequestDelete(objective.Record);
+		return true;
+	}
 
 	/// <summary>Makes the edit asked for since the last call, if any; <see cref="Failure"/> says why one could not be made.</summary>
 	public void RunRequest() {

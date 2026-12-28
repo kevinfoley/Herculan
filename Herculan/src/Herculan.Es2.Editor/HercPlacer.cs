@@ -16,7 +16,7 @@ namespace Herculan.Es2.Editor;
 ///
 /// <para>It gets its chassis's standard weapons (<see cref="MachineFitter.NewHercFit"/>), as a chassis change gives them.</para>
 /// </summary>
-internal sealed class HercPlacer {
+internal sealed class HercPlacer : IEditorTool {
 	private const int MechRow = 12;
 
 	private readonly MissionDocument _source;

@@ -20,7 +20,7 @@ namespace Herculan.Es2.Editor;
 /// <para>The edits run when <see cref="RunRequest"/> is called, once the frame's ImGui is rendered, since reloading the world
 /// replaces what the frame draws with.</para>
 /// </summary>
-internal sealed class TheaterChanger {
+internal sealed class TheaterChanger : IEditorTool {
 	private readonly MissionDocument _source;
 	private readonly MissionScene _scene;
 	private readonly MissionIndex _index;

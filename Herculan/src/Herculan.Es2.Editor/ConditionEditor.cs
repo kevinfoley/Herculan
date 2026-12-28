@@ -22,7 +22,7 @@ internal sealed record ConditionUses(IReadOnlyList<ConditionUse> Shown, int Temp
 ///
 /// <para>The edits wait for the frame's ImGui to be rendered (<see cref="RunRequest"/>).</para>
 /// </summary>
-internal sealed class ConditionEditor {
+internal sealed class ConditionEditor : IEditorTool {
 	private readonly MissionDocument _source;
 	private readonly MissionIndex _index;
 	private readonly MissionNames _names;
@@ -98,6 +98,16 @@ internal sealed class ConditionEditor {
 	/// <summary>Asks for a condition to be deleted.</summary>
 	/// <param name="guid">The condition's GUID.</param>
 	public void RequestDelete(short guid) => Ask(guid, source => ConditionEditing.Delete(source, guid));
+
+	/// <inheritdoc/>
+	public bool DeleteSelection(EditorSelection selection) {
+		if (selection is not ConditionSelection condition || RandomTableEditing.IsTable(_source, condition.Guid)) {
+			return false;
+		}
+
+		RequestDelete(condition.Guid);
+		return true;
+	}
 
 	/// <summary>Makes the edit asked for since the last call, if any; <see cref="Failure"/> says why one could not be made.</summary>
 	public void RunRequest() {

@@ -10,7 +10,7 @@ namespace Herculan.Es2.Editor;
 ///
 /// <para>The edits run when <see cref="RunRequest"/> is called, once the frame's ImGui is rendered.</para>
 /// </summary>
-internal sealed class CruiseSpeedEditor {
+internal sealed class CruiseSpeedEditor : IEditorTool {
 	private readonly MissionDocument _source;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;

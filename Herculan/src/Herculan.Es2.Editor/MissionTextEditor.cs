@@ -10,7 +10,7 @@ namespace Herculan.Es2.Editor;
 /// edit builds the editor's state again (<see cref="SceneSync"/>).
 /// The edits wait for the frame's ImGui to be rendered (<see cref="RunRequest"/>).
 /// </summary>
-internal sealed class MissionTextEditor {
+internal sealed class MissionTextEditor : IEditorTool {
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
 	private Func<string?>? _requested;

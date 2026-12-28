@@ -4,6 +4,7 @@ using Herculan.Engine.Numerics;
 using Herculan.Engine.Platform;
 using Herculan.Engine.Render;
 using ImGuiNET;
+using Silk.NET.Input;
 
 namespace Herculan.Es2.Editor;
 
@@ -19,9 +20,9 @@ namespace Herculan.Es2.Editor;
 /// waypoint placed adds nothing.
 ///
 /// <para>While it is on, the host routes the view's left clicks here instead of to the picker and the move handles, and
-/// Esc here instead of to the unsaved-changes prompt; the camera flies as ever (<see cref="EditorHost"/>).</para>
+/// Esc here instead of to the unsaved-changes prompt; the camera flies as ever (<see cref="IViewportMode"/>).</para>
 /// </summary>
-internal sealed class RoutePlacing {
+internal sealed class RoutePlacing : IEditorTool, IViewportMode {
 	/// <summary>What the mode asks of the user, in the Toolbox, the route view and over the view.</summary>
 	public const string Hint = "Click the ground to place each waypoint, or the route's start to close the loop. Enter finishes; Esc cancels.";
 
@@ -224,6 +225,36 @@ internal sealed class RoutePlacing {
 
 		EditorText.Reason(Failure);
 	}
+
+	bool IViewportMode.Placing => Active;
+
+	void IViewportMode.Press(ViewportInput input) { }
+
+	ViewportRelease IViewportMode.Release(ViewportInput input, bool click) {
+		if (click) {
+			Click(input.Camera, input.Pointer, input.Ground);
+		}
+
+		return ViewportRelease.Taken;
+	}
+
+	bool IViewportMode.KeyDown(Key key, bool control) {
+		if (control || key is not (Key.Enter or Key.KeypadEnter)) {
+			return false;
+		}
+
+		RequestFinish();
+		return true;
+	}
+
+	bool IViewportMode.Escape() {
+		bool placing = Active;
+		Cancel();
+		return placing;
+	}
+
+	void IViewportMode.Draw(WireframeRenderer wireframe, ViewportInput input) =>
+		Draw(wireframe, input.Camera, input.Aspect, input.OpenGround);
 
 	private void Begin(short route) {
 		if (Active || WhyNoStart != null) {

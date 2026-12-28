@@ -17,7 +17,7 @@ namespace Herculan.Es2.Editor;
 /// <para>The edits run when <see cref="RunRequest"/> is called, once the frame's ImGui is rendered, since the rebuild
 /// changes what the panels list.</para>
 /// </summary>
-internal sealed class SquadEditor {
+internal sealed class SquadEditor : IEditorTool {
 	private const int MechRow = 12;
 
 	private readonly MissionDocument _source;

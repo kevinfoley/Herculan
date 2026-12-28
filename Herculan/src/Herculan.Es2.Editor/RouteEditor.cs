@@ -32,7 +32,7 @@ internal sealed record RouteDeleteBlockers(string? Fixed, DeleteNamers Names, IR
 /// what the panels list; <see cref="RoutePlacing"/> calls <see cref="Create"/> and <see cref="Extend"/> at the same
 /// point of the frame.</para>
 /// </summary>
-internal sealed class RouteEditor {
+internal sealed class RouteEditor : IEditorTool {
 	private const int RouteRow = 8;
 
 	/// <summary>Why a route the selection names is not edited once the <c>.MSN</c> has no such route.</summary>
@@ -141,6 +141,20 @@ internal sealed class RouteEditor {
 
 			return Commit(() => RouteEditing.Delete(_source, route), -1, -1);
 		};
+	}
+
+	/// <inheritdoc/>
+	public bool DeleteSelection(EditorSelection selection) {
+		if (selection is not RouteSelection route) {
+			return false;
+		}
+
+		if (route.Waypoint < 0) {
+			RequestDelete(route.Guid);
+		} else {
+			RequestRemove(route.Guid, route.Waypoint);
+		}
+		return true;
 	}
 
 	/// <summary>Makes the edit asked for since the last call, if any; <see cref="Failure"/> says why one could not be made.</summary>

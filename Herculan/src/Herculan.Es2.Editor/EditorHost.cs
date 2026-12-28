@@ -181,8 +181,6 @@ public sealed class EditorHost {
 	private DropPreview? _dropPreview;
 	private IKeyboard? _keyboard;
 
-	// The keyboard's auto-repeat, which repeats [ and ] while sculpting (Sculpt).
-	private readonly KeyRepeat _keyRepeat = new(KeyRepeat.SystemTypematic());
 	private IMouse? _mouse;
 	private IInputContext? _input;
 
@@ -391,17 +389,8 @@ public sealed class EditorHost {
 		} else if (button == MouseButton.Left) {
 			_leftDownPos = _padPointer.PositionOf(mouse);
 			_leftDownOverViewport = !ImGui.GetIO().WantCaptureMouse;
-			if (_leftDownOverViewport && _mission != null && _mission.AreaPlacing.Active) {
-				// While an area is placed, a press on the ground starts its drag, and picks and moves nothing.
-				_mission.AreaPlacing.Press(_mission.Picker.GroundAt(_camera, _leftDownPos, Viewport));
-			} else if (_leftDownOverViewport && _mission != null && _mission.Sculptor.Active) {
-				// While sculpting is on, a press on the ground starts a stroke, and picks and moves nothing.
-				_mission.Sculptor.Press(_mission.Picker.GroundAt(_camera, _leftDownPos, Viewport),
-					_keyboard != null && (_keyboard.IsKeyPressed(Key.ShiftLeft) || _keyboard.IsKeyPressed(Key.ShiftRight)));
-			} else if (_leftDownOverViewport && _mission != null && !_mission.Placing.Active) {
-				bool alt = _keyboard != null && (_keyboard.IsKeyPressed(Key.AltLeft) || _keyboard.IsKeyPressed(Key.AltRight));
-				_mission.Gizmo.TryBegin(_camera, _leftDownPos, Viewport, detach: alt,
-					carry: _keyboard != null && Control(_keyboard));
+			if (_leftDownOverViewport && _mission != null) {
+				_mission.Mode.Press(Input(_mission));
 			}
 		}
 	}
@@ -415,27 +404,16 @@ public sealed class EditorHost {
 		} else if (button == MouseButton.Left && _mission != null) {
 			var at = _padPointer.PositionOf(mouse);
 			bool click = _leftDownOverViewport && Vector2.Distance(at, _leftDownPos) < 4f;
-			if (_mission.Placing.Active) {
-				// While a route is placed, a click places its next waypoint and picks nothing.
-				if (click) {
-					_mission.Placing.Click(_camera, at, _mission.Picker.GroundAt(_camera, at, Viewport));
-				}
-			} else if (_mission.AreaPlacing.Active) {
-				// Let go over a panel, the area ends at the ground last under the pointer.
-				_mission.AreaPlacing.Release(ImGui.GetIO().WantCaptureMouse
-					? null
-					: _mission.Picker.GroundAt(_camera, at, Viewport));
-			} else if (_mission.Sculptor.Active || _mission.Sculptor.Stroking) {
-				// While sculpting is on, a release ends the stroke, and a click picks nothing.
-				_mission.Sculptor.Release();
-			} else if (_mission.Gizmo.Dragging) {
-				// A press on a handle that moved nothing still counts toward a double-click, whose second press often
-				// lands on the handles drawn over what the first selected; it leaves the selection as it is.
-				if (!_mission.Gizmo.End() && click && IsDoubleClick(at)
-						&& _mission.Selection.Current is { } current) {
+			// A drag under way ends where it began, whatever mode is on by now.
+			var mode = _mission.Modes.FirstOrDefault(candidate => candidate.Dragging) ?? _mission.Mode;
+			var release = mode.Release(Input(_mission), click);
+			if (release == ViewportRelease.OnSelection) {
+				// It still counts toward a double-click, whose second press often lands on the handles drawn over what the
+				// first selected.
+				if (IsDoubleClick(at) && _mission.Selection.Current is { } current) {
 					_mission.Selection.Focus(current);
 				}
-			} else if (click) {
+			} else if (release == ViewportRelease.Pick && click) {
 				var picked = _mission.Picker.Pick(_camera, at, Viewport, _settings);
 				if (IsDoubleClick(at) && picked != null) {
 					_mission.Selection.Focus(picked);
@@ -488,14 +466,9 @@ public sealed class EditorHost {
 		bool escapePressed = escape && !_escapeHeld && !control;
 		_escapeHeld = escape;
 		bool escapeFree = escapePressed && !_saving.IsOpen && !_newMission.IsOpen && _mission?.Presets.IsOpen != true
-			&& _mission?.Sculptor.Asking != true && !_playInGame.Running;
-		if (escapeFree && _mission?.Placing.Active == true) {
-			// Esc cancels the route being placed, and goes no further.
-			_mission.Placing.Cancel();
-		} else if (escapeFree && _mission?.AreaPlacing.Active == true) {
-			// Esc cancels the trigger area being placed, and goes no further.
-			_mission.AreaPlacing.Cancel();
-		} else if (escapeFree) {
+			&& _mission?.Modes.Any(mode => mode.Asking) != true && !_playInGame.Running;
+		// Esc ends what is being placed, and goes no further.
+		if (escapeFree && _mission?.Modes.Any(mode => mode.Escape()) != true) {
 			var exit = _launch.FromGame ? EditorExit.BackToGame : EditorExit.Closed;
 			if (_saving.Leave(_launch.FromGame ? "returning to the game" : "quitting", () => Close(exit))) {
 				return;
@@ -522,42 +495,34 @@ public sealed class EditorHost {
 		_editorCamera.ApplyTo(_camera);
 		SetClipPlanes();
 
-		// After the camera, so the object stays under the pointer while the view moves too.
-		if (_mission?.Gizmo.Dragging == true && _mouse != null) {
-			_mission.Gizmo.Drag(_camera, _padPointer.PositionOf(_mouse), Viewport);
-		}
-
-		if (_mission != null && _imgui != null) {
-			Sculpt(_mission, deltaSeconds, _keyboard != null && (_keyboard.IsKeyPressed(Key.ShiftLeft)
-				|| _keyboard.IsKeyPressed(Key.ShiftRight)));
-		}
-	}
-
-	// Sculpting, on while the Toolbox's "Sculpt Terrain" tab is shown: the mouse wheel over the view sets the brush's radius,
-	// and a stroke held works the ground under the pointer, Shift held swapping raising for lowering. After the camera, so the
-	// brush stays under the pointer while the view moves too.
-	private void Sculpt(EditorMission mission, double deltaSeconds, bool shift) {
-		var sculptor = mission.Sculptor;
-		sculptor.Update(_toolbox.SculptShown);
-		var io = ImGui.GetIO();
-		if (sculptor.Active && !io.WantCaptureMouse && io.MouseWheel != 0f) {
-			sculptor.Wheel(io.MouseWheel);
-		}
-
-		// [ and ] repeat while held, at the system's keyboard delay and rate; the press itself is OnKeyDown's.
-		if (_keyboard != null) {
-			var keyboard = _keyboard;
-			_keyRepeat.Advance(key => keyboard.IsKeyPressed(key), deltaSeconds);
-			if (sculptor.Active && _keyRepeat.Repeated is Key.LeftBracket or Key.RightBracket && !io.WantCaptureKeyboard
-					&& !_saving.IsOpen && !_newMission.IsOpen && !mission.Presets.IsOpen) {
-				sculptor.Grow(_keyRepeat.Repeated == Key.RightBracket ? 1 : -1);
+		// After the camera, so what is dragged stays under the pointer while the view moves too.
+		if (_mission != null) {
+			var input = Input(_mission);
+			foreach (var mode in _mission.Modes) {
+				mode.Update(input, deltaSeconds);
 			}
 		}
-
-		if (sculptor.Stroking && _mouse != null) {
-			sculptor.Hold(mission.Picker.GroundAt(_camera, _padPointer.PositionOf(_mouse), Viewport), deltaSeconds, shift);
-		}
 	}
+
+	// The view, the pointer and the keyboard as they stand, for a viewport mode.
+	private ViewportInput Input(EditorMission mission) {
+		var io = ImGui.GetIO();
+		bool keysFree = !io.WantCaptureKeyboard && !_saving.IsOpen && !_newMission.IsOpen && !mission.Presets.IsOpen;
+		return new ViewportInput(_camera, Viewport, _mouse is { } mouse ? _padPointer.PositionOf(mouse) : null,
+				at => mission.Picker.GroundAt(_camera, at, Viewport)) {
+			Mouse = _mouse?.Position ?? new Vector2(-1f),
+			OverPanel = io.WantCaptureMouse,
+			Wheel = io.MouseWheel,
+			Shift = Held(Key.ShiftLeft, Key.ShiftRight),
+			Control = Held(Key.ControlLeft, Key.ControlRight),
+			Alt = Held(Key.AltLeft, Key.AltRight),
+			Keys = keysFree ? _keyboard : null,
+		};
+	}
+
+	// Whether either of a pair of keys is held.
+	private bool Held(Key left, Key right) =>
+		_keyboard != null && (_keyboard.IsKeyPressed(left) || _keyboard.IsKeyPressed(right));
 
 	// The viewport in the pointer's coordinates, as ScenePicker and MoveGizmo take it.
 	private Vector2 Viewport => new(_window.FramebufferSize.X, _window.FramebufferSize.Y);
@@ -586,6 +551,7 @@ public sealed class EditorHost {
 	// Listens to <mission> for what the host does for it: framing a double-clicked selection, uploading its scene again
 	// when its world changes, and moving the camera with it when its terrain is replaced.
 	private void Follow(EditorMission mission) {
+		mission.Sculpting.Shown = () => _toolbox.SculptShown;
 		mission.Selection.FocusRequested += Frame;
 		mission.Theater.WorldChanged += () => ReloadWorld(mission);
 		mission.Terrain.WorldChanged += () => ReloadWorld(mission);
@@ -619,62 +585,30 @@ public sealed class EditorHost {
 	// Whether either Ctrl key is held, under which the keys that need no Ctrl do nothing.
 	private static bool Control(IKeyboard keyboard) => keyboard.IsKeyPressed(Key.ControlLeft) || keyboard.IsKeyPressed(Key.ControlRight);
 
-	// V toggles the top-down view, Delete deletes the selected object, route, trigger area, trigger, countdown, objective or condition or removes the selected
-	// waypoint, Ctrl+Z undoes and Ctrl+Y or Ctrl+Shift+Z redoes, Ctrl+S saves, unless a text field or a prompt has the keyboard.
-	// None of them while a drag is under way. While a route is placed, Enter finishes it; while a route or an area is placed,
-	// Delete, Undo and Redo do nothing. V, Delete and Enter do nothing while Ctrl is held. While sculpting is on, [ and ]
-	// shrink and grow the brush, during a stroke too.
+	// V toggles the top-down view, Delete deletes the selection or removes the selected waypoint, Ctrl+Z undoes and Ctrl+Y or
+	// Ctrl+Shift+Z redoes, Ctrl+S saves, unless a text field or a prompt has the keyboard or the viewport mode uses the key.
+	// None of them while a drag is under way. While something is placed, Delete, Undo and Redo do nothing. V and Delete do
+	// nothing while Ctrl is held.
 	private void OnKeyDown(IKeyboard keyboard, Key key, int scancode) {
-		if (_mission?.Sculptor.Active == true && key is Key.LeftBracket or Key.RightBracket && !_saving.IsOpen
-				&& !_newMission.IsOpen && _mission.Presets.IsOpen != true && (_imgui == null || !ImGui.GetIO().WantCaptureKeyboard)) {
-			_mission.Sculptor.Grow(key == Key.RightBracket ? 1 : -1);
-			return;
-		}
-
-		if (_mission?.Dragging == true || _saving.IsOpen || _newMission.IsOpen || _mission?.Presets.IsOpen == true
+		if (_saving.IsOpen || _newMission.IsOpen || _mission?.Presets.IsOpen == true
 				|| (_imgui != null && ImGui.GetIO().WantCaptureKeyboard)) {
 			return;
 		}
 
 		bool control = Control(keyboard);
+		if (_mission?.Mode.KeyDown(key, control) == true || _mission?.Dragging == true) {
+			return;
+		}
+
 		if (key == Key.V && !control) {
 			ToggleTopDown();
 			return;
 		}
 
 		bool placing = _mission?.PlacingAny == true;
-		if (_mission?.Placing.Active == true && key is Key.Enter or Key.KeypadEnter && !control) {
-			_mission!.Placing.RequestFinish();
-			return;
-		}
-
 		if (key == Key.Delete && !control && !placing) {
-			if (_mission?.Selection.Current is ObjectSelection selected) {
-				if (_mission.Index.ObjectOf(selected) is { } placed) {
-					_mission.Deleter.Request(placed);
-				}
-			} else if (_mission?.Selection.Current is RouteSelection { Guid: var route, Waypoint: var waypoint }) {
-				if (waypoint < 0) {
-					_mission.Routes.RequestDelete(route);
-				} else {
-					_mission.Routes.RequestRemove(route, waypoint);
-				}
-			} else if (_mission?.Selection.Current is GroupSelection { Guid: var group }) {
-				_mission.GroupDeleter.Request(group);
-			} else if (_mission?.Selection.Current is ObjectiveSelection { Record: var objective }) {
-				_mission.Objectives.RequestDelete(objective);
-			} else if (_mission?.Selection.Current is AreaSelection { Guid: var area }) {
-				_mission.Areas.RequestDelete(area);
-			} else if (_mission?.Selection.Current is ActionSelection { Guid: var action }) {
-				_mission.Actions.RequestDelete(action);
-			} else if (_mission?.Selection.Current is TimerSelection { Guid: var timer }) {
-				_mission.Timers.RequestDelete(timer);
-			} else if (_mission?.Selection.Current is ConditionSelection { Guid: var condition }) {
-				if (RandomTableEditing.IsTable(_mission.Source, condition)) {
-					_mission.TableEditor.RequestDelete(condition);
-				} else {
-					_mission.Conditions.RequestDelete(condition);
-				}
+			if (_mission?.Selection.Current is { } selected) {
+				_ = _mission.Tools.Any(tool => tool.DeleteSelection(selected));
 			}
 
 			return;
@@ -720,10 +654,10 @@ public sealed class EditorHost {
 	}
 
 	// The mouse wheel over the top-down view zooms it about the ground under the pointer, out as far as the whole zone.
-	// Not while looking, when the pointer is grabbed, nor while sculpting, whose brush the wheel sizes (Sculpt).
+	// Not while looking, when the pointer is grabbed, nor while the viewport mode uses the wheel.
 	private void ZoomTopDown() {
 		if (_mission == null || _imgui == null || _mouse == null || _looking || !_editorCamera.TopDown
-				|| _mission.Sculptor.Active) {
+				|| _mission.Mode.TakesWheel) {
 			return;
 		}
 
@@ -810,8 +744,7 @@ public sealed class EditorHost {
 			RosterCountsOverlay.Draw(_mission.Source.Layout, display, ScaledImGui.Scaled(MissionOutliner.PanelWidth));
 			_mission.Overlay.DrawLabels(_camera, _settings, _mission.Selection);
 			_mission.GroupOverlay.DrawLabels(_camera, _settings, _mission.Selection);
-			_mission.Placing.DrawLabels(_camera, display, menuBarHeight);
-			_mission.AreaPlacing.DrawLabels(_camera, display, menuBarHeight);
+			_mission.Mode.DrawLabels(_camera, display, menuBarHeight);
 			_mission.Outliner.Draw(display, menuBarHeight);
 			_mission.Properties.Draw(display, menuBarHeight);
 			if (_drawables is { } drawn) {
@@ -909,10 +842,8 @@ public sealed class EditorHost {
 
 		mission.Overlay.Highlight(renderer.Highlight, mission.Selection);
 		TeamDiscs.Fill(renderer.Discs, _settings.ShowTeamCircles ? drawables.Shown : []);
-		var pointer = _mouse != null && !ImGui.GetIO().WantCaptureMouse && (mission.PlacingAny || mission.Sculptor.Active)
-			? mission.Picker.GroundAt(_camera, _padPointer.PositionOf(_mouse), Viewport)
-			: null;
-		mission.Sculptor.Paint(renderer.Discs, pointer);
+		var input = Input(mission);
+		mission.Sculptor.Paint(renderer.Discs, mission.Sculptor.Active ? input.OpenGround : null);
 
 		// Full-window viewport: the editor draws one 3D view, unlike the simulator host's three cockpit
 		// panels, which is what the draw's x/y origin exists for.
@@ -922,16 +853,7 @@ public sealed class EditorHost {
 		mission.Overlay.Draw(wireframe, _camera, aspect, _settings, selection);
 		mission.GroupOverlay.DrawObjects(wireframe, _camera, aspect, _settings, selection);
 		mission.GroupOverlay.DrawSelectedGroup(wireframe, _camera, aspect, selection);
-		if (mission.PlacingAny) {
-			mission.Placing.Draw(wireframe, _camera, aspect, pointer);
-			mission.AreaPlacing.Hover(pointer);
-			mission.AreaPlacing.Draw(wireframe, _camera, aspect);
-		} else if (mission.Sculptor.Active) {
-			// The brush's ring in place of the move handles, which a drag does not reach while sculpting is on.
-			mission.Sculptor.Draw(wireframe, _camera, aspect, pointer);
-		} else {
-			mission.Gizmo.Draw(wireframe, _camera, aspect, _mouse?.Position ?? new Vector2(-1f), Viewport);
-		}
+		mission.Mode.Draw(wireframe, input);
 	}
 
 	private void OnClosing() {
@@ -1046,56 +968,17 @@ public sealed class EditorHost {
 		_ => mission.Placer.WhyNotJoin(group)
 	};
 
-	// The delete, the group delete, the machine fit, the base pad, the add in a structure group's place, the squadmate add or remove, the
-	// theater or time of day, the route edit, the trigger-area edit, the order edit, the action or timer edit, the objective
-	// or text edit, the finished route or area, the unused-position removal and the Undo or Redo the frame's panels, menus and keys asked for; none while
-	// a drag is under way.
+	// The edits the frame's panels, menus and keys asked for, then the Undo or Redo; none while a drag is under way.
 	private void RunEditRequests(EditorMission mission) {
-		var deleting = mission.Deleter.TakeRequest();
 		var step = _pendingStep;
 		_pendingStep = null;
 		if (mission.Dragging) {
 			return;
 		}
 
-		if (deleting != null && mission.Deleter.Delete(deleting) is { } reason) {
-			Console.Error.WriteLine($"Cannot delete {(mission.Index.KeyOf(deleting) is { } key ? mission.Names.Object(key).Full : "the object")}: {reason}");
+		foreach (var tool in mission.Tools) {
+			tool.RunRequest();
 		}
-
-		mission.GroupDeleter.RunRequest();
-		mission.Members.RunRequest();
-		mission.Fitter.RunRequest();
-		mission.Types.RunRequest();
-		mission.StartingConditions.RunRequest();
-		mission.RadarSettings.RunRequest();
-		mission.CruiseSpeeds.RunRequest();
-		mission.Headings.RunRequest();
-		mission.Pads.RunRequest();
-		mission.Formations.RunRequest();
-		mission.Placer.RunRequest();
-		mission.Hercs.RunRequest();
-		mission.Flyers.RunRequest();
-		mission.Squad.RunRequest();
-		mission.Theater.RunRequest();
-		mission.Terrain.RunRequest();
-		mission.Sculptor.RunRequest();
-		mission.SquadTargetHandling.RunRequest();
-		mission.PlayableIn.RunRequest();
-		mission.About.RunRequest();
-		mission.Routes.RunRequest();
-		mission.Areas.RunRequest();
-		mission.Orders.RunRequest();
-		mission.Actions.RunRequest();
-		mission.Timers.RunRequest();
-		mission.Conditions.RunRequest();
-		mission.TableEditor.RunRequest();
-		mission.Presence.RunRequest();
-		mission.Objectives.RunRequest();
-		mission.Texts.RunRequest();
-		mission.Debrief.RunRequest();
-		mission.Placing.RunRequest();
-		mission.AreaPlacing.RunRequest();
-		mission.UnusedPoints.RunRequest();
 
 		if (step == true) {
 			mission.History.Undo();

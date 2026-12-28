@@ -8,7 +8,7 @@ namespace Herculan.Es2.Editor;
 /// <see cref="MissionMovieEditing"/>'s on its <c>.MSN</c>. Every edit builds the editor's state again
 /// (<see cref="SceneSync"/>). The edits wait for the frame's ImGui to be rendered (<see cref="RunRequest"/>).
 /// </summary>
-internal sealed class DebriefEditor {
+internal sealed class DebriefEditor : IEditorTool {
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
 	private Func<string?>? _requested;

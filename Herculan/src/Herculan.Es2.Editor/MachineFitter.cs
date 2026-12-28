@@ -39,7 +39,7 @@ namespace Herculan.Es2.Editor;
 /// <para>The edits run when <see cref="RunRequest"/> is called, once the frame's ImGui is rendered, since the rebuild
 /// changes what the panels list.</para>
 /// </summary>
-internal sealed class MachineFitter {
+internal sealed class MachineFitter : IEditorTool {
 	/// <summary>The weapon slots a row-12 record carries.</summary>
 	public const int Slots = RosterFit.Slots;
 

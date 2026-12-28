@@ -1,19 +1,18 @@
 using System.Numerics;
 using Herculan.Engine.Platform;
-using Herculan.Es2.Shell;
 using ImGuiNET;
 
-namespace Herculan.Es2.Editor;
+namespace Herculan.Engine.Editor;
 
 /// <summary>
 /// One mission a browser lists, by file name, and whether it is a loose file the editor saved into the install. One no
 /// archive holds is a custom mission.
 /// </summary>
 /// <param name="File">The <c>.MSN</c> file name, which the load is asked for.</param>
-/// <param name="Saved">Whether the install has it as a loose file, which is what loads (<see cref="SavedMissions"/>).</param>
+/// <param name="Saved">Whether the install has it as a loose file, which is what loads.</param>
 /// <param name="InArchive">Whether an archive holds it too, which the loose file overrides.</param>
-/// <param name="Included">Whether HERCULAN comes with it (<see cref="CustomMissions.FindIncluded"/>), which the loose file overrides.</param>
-internal sealed record BrowsedMission(string File, bool Saved, bool InArchive, bool Included = false) {
+/// <param name="Included">Whether HERCULAN comes with it, which the loose file overrides.</param>
+public sealed record BrowsedMission(string File, bool Saved, bool InArchive, bool Included = false) {
 	/// <summary>
 	/// The list's line: the file name, marked "(saved)" over an archive mission or one HERCULAN comes with, and "(included)"
 	/// on one HERCULAN comes with that the install does not override.
@@ -30,7 +29,10 @@ internal sealed record BrowsedMission(string File, bool Saved, bool InArchive, b
 /// The window only asks; the host does the load (<see cref="TakeRequest"/>) and reports back through <see cref="Loading"/>
 /// and <see cref="Failure"/>.
 /// </summary>
-internal sealed class MissionBrowser {
+public sealed class MissionBrowser {
+	/// <summary>The extension of a mission's file, the same in both games.</summary>
+	public const string Extension = ".MSN";
+
 	// In pixels on a 100% display (ScaledImGui.Scaled).
 	private const float PanelWidth = 320f;
 	private const float ListHeight = 420f;
@@ -87,9 +89,9 @@ internal sealed class MissionBrowser {
 	/// <param name="missions">The list.</param>
 	/// <param name="name">The name.</param>
 	public static BrowsedMission? Find(IEnumerable<BrowsedMission> missions, string name) {
-		string file = Path.GetExtension(name).Equals(MissionFileLaunch.MissionExtension, StringComparison.OrdinalIgnoreCase)
+		string file = Path.GetExtension(name).Equals(Extension, StringComparison.OrdinalIgnoreCase)
 			? name
-			: name + MissionFileLaunch.MissionExtension;
+			: name + Extension;
 		return missions.FirstOrDefault(mission => mission.File.Equals(file, StringComparison.OrdinalIgnoreCase));
 	}
 

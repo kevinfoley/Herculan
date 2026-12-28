@@ -16,9 +16,9 @@ namespace Herculan.Es2.Editor;
 /// rather than clicks is the user's choice for this editor.
 ///
 /// <para>While it is on, the host routes the view's left presses and releases here instead of to the picker and the move
-/// handles, and Esc here instead of to the unsaved-changes prompt; the camera flies as ever (<see cref="EditorHost"/>).</para>
+/// handles, and Esc here instead of to the unsaved-changes prompt; the camera flies as ever (<see cref="IViewportMode"/>).</para>
 /// </summary>
-internal sealed class AreaPlacing {
+internal sealed class AreaPlacing : IEditorTool, IViewportMode {
 	private const string BoxHint = "Press on the ground at one corner and drag to the opposite corner. Esc cancels.";
 	private const string CircleHint = "Press on the ground at the centre and drag out the radius. Esc cancels.";
 
@@ -176,6 +176,27 @@ internal sealed class AreaPlacing {
 		}
 
 		ImGui.EndDisabled();
+	}
+
+	bool IViewportMode.Placing => Active;
+
+	void IViewportMode.Press(ViewportInput input) => Press(input.Ground);
+
+	// Let go over a panel, the area ends at the ground last under the pointer.
+	ViewportRelease IViewportMode.Release(ViewportInput input, bool click) {
+		Release(input.OpenGround);
+		return ViewportRelease.Taken;
+	}
+
+	bool IViewportMode.Escape() {
+		bool placing = Active;
+		Cancel();
+		return placing;
+	}
+
+	void IViewportMode.Draw(WireframeRenderer wireframe, ViewportInput input) {
+		Hover(input.OpenGround);
+		Draw(wireframe, input.Camera, input.Aspect);
 	}
 
 	private void Begin(bool circle) {

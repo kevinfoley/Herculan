@@ -30,7 +30,7 @@ internal sealed record TriggerDeleteBlockers(string? Fixed, IReadOnlyList<short>
 /// stands for (<see cref="RequestObjectAction"/>). The edits wait for the frame's ImGui to be rendered
 /// (<see cref="RunRequest"/>), since the rebuild changes what the panels list.</para>
 /// </summary>
-internal sealed class ActionEditor {
+internal sealed class ActionEditor : IEditorTool {
 	private const int ActionRow = 10;
 
 	private readonly MissionDocument _source;
@@ -268,6 +268,16 @@ internal sealed class ActionEditor {
 	/// <param name="action">The row-10 GUID, or <c>-1</c> for none.</param>
 	public void RequestObjectAction(ObjectKey key, bool defeated, short action) =>
 		_requested = () => WhyNoObjectAction(key) ?? Commit(() => ActionWiring.SetObjectAction(_source, key.Row, key.Guid, defeated, action));
+
+	/// <inheritdoc/>
+	public bool DeleteSelection(EditorSelection selection) {
+		if (selection is not ActionSelection action) {
+			return false;
+		}
+
+		RequestDelete(action.Guid);
+		return true;
+	}
 
 	/// <summary>Makes the edit asked for since the last call, if any; <see cref="Failure"/> says why one could not be made.</summary>
 	public void RunRequest() {

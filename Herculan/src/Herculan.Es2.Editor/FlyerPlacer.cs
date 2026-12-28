@@ -14,7 +14,7 @@ namespace Herculan.Es2.Editor;
 /// (<see cref="SceneSync"/>), which builds the flyer's object for the record, and the flyer is
 /// selected.
 /// </summary>
-internal sealed class FlyerPlacer {
+internal sealed class FlyerPlacer : IEditorTool {
 	private const int FlyerRow = 13;
 
 	private readonly MissionDocument _source;

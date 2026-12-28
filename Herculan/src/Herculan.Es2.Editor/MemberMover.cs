@@ -11,7 +11,7 @@ namespace Herculan.Es2.Editor;
 /// given one where its object stands. The edit builds the editor's state again (<see cref="SceneSync"/>), as it changes
 /// which group places the object, and waits for the frame's ImGui to be rendered (<see cref="RunRequest"/>).
 /// </summary>
-internal sealed class MemberMover {
+internal sealed class MemberMover : IEditorTool {
 	private readonly MissionDocument _source;
 	private readonly MissionIndex _index;
 	private readonly EditHistory _history;

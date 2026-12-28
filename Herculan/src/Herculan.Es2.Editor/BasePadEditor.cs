@@ -15,7 +15,7 @@ namespace Herculan.Es2.Editor;
 ///
 /// <para>The edits run when <see cref="RunRequest"/> is called, once the frame's ImGui is rendered.</para>
 /// </summary>
-internal sealed class BasePadEditor {
+internal sealed class BasePadEditor : IEditorTool {
 	private readonly MissionDocument _source;
 	private readonly MissionIndex _index;
 	private readonly BaseFormationTable _formations;

@@ -53,7 +53,7 @@ internal enum SculptTool {
 /// its first press raises (<see cref="TerrainChanger.CopyZone"/>), and that press sculpts nothing; a mission whose launch sets
 /// the zone cannot be sculpted (<see cref="TerrainChanger.WhyFixed"/>).</para>
 /// </summary>
-internal sealed class TerrainSculptor {
+internal sealed class TerrainSculptor : IEditorTool {
 	/// <summary>The smallest brush radius, in cells.</summary>
 	public const float MinRadius = 0.5f;
 

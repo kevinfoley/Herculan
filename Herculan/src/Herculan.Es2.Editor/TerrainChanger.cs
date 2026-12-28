@@ -38,7 +38,7 @@ namespace Herculan.Es2.Editor;
 /// <para>The edits run when <see cref="RunRequest"/> is called, once the frame's ImGui is rendered, since replacing the
 /// terrain replaces what the frame draws with.</para>
 /// </summary>
-internal sealed class TerrainChanger {
+internal sealed class TerrainChanger : IEditorTool {
 	private const int PointRow = 6;
 
 	private readonly GameContent _content;

@@ -35,7 +35,7 @@ internal sealed record PresenceLosers(DeleteNamers Names, IReadOnlyList<short> M
 ///
 /// <para>The sets wait for the frame's ImGui to be rendered (<see cref="RunRequest"/>).</para>
 /// </summary>
-internal sealed class PresenceEditor {
+internal sealed class PresenceEditor : IEditorTool {
 	private const int OrderRow = 15;
 	private const int GroupRow = 16;
 

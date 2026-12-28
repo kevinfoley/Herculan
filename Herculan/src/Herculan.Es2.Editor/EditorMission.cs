@@ -101,6 +101,14 @@ internal sealed class EditorMission {
 			Routes, Placing, Areas, AreaPlacing, Orders, Objectives, Actions, Timers, Conditions, Presence, TableEditor,
 			StartingConditions, RadarSettings, CruiseSpeeds, Headings, randomTables, new TriggerMessages(content), Names, catalog, tables.Bases, Types, Fitter, Placer, Hercs, Flyers,
 			Pads, Formations, GroupDeleter, targetHandling);
+		Tools = [
+			new ObjectDeleteTool(Deleter, sceneIndex, Names), GroupDeleter, Members, Fitter, Types, StartingConditions,
+			RadarSettings, CruiseSpeeds, Headings, Pads, Formations, Placer, Hercs, Flyers, Squad, Theater, Terrain,
+			Sculptor, SquadTargetHandling, PlayableIn, About, Routes, Areas, Orders, Actions, Timers, Conditions,
+			TableEditor, Presence, Objectives, Texts, Debrief, Placing, AreaPlacing, UnusedPoints,
+		];
+		Sculpting = new SculptMode(Sculptor);
+		Modes = [Placing, AreaPlacing, Sculpting, Gizmo];
 	}
 
 	/// <summary>
@@ -279,14 +287,26 @@ internal sealed class EditorMission {
 	/// <summary>The area-placing mode, which takes the view's presses and releases while it is on.</summary>
 	public AreaPlacing AreaPlacing { get; }
 
+	/// <summary>Every tool that edits the mission, in the order their requests run.</summary>
+	public IReadOnlyList<IEditorTool> Tools { get; }
+
+	/// <summary>What the view's left button can be doing, the move handles last.</summary>
+	public IReadOnlyList<IViewportMode> Modes { get; }
+
+	/// <summary>The mode that takes the view's input: the first of <see cref="Modes"/> that is on.</summary>
+	public IViewportMode Mode => Modes.First(mode => mode.Active);
+
+	/// <summary>Sculpting as one of <see cref="Modes"/>.</summary>
+	public SculptMode Sculpting { get; }
+
 	/// <summary>Whether a route or a trigger area is being placed, while which the view picks and moves nothing.</summary>
-	public bool PlacingAny => Placing.Active || AreaPlacing.Active;
+	public bool PlacingAny => Modes.Any(mode => mode.Placing);
 
 	/// <summary>The sculpting brushes, which take the view's left-drag while the Toolbox's "Sculpt Terrain" tab is shown.</summary>
 	public TerrainSculptor Sculptor { get; }
 
 	/// <summary>Whether a drag is under way, of the move handles or a sculpting stroke, while which no other edit is made.</summary>
-	public bool Dragging => Gizmo.Dragging || Sculptor.Stroking;
+	public bool Dragging => Modes.Any(mode => mode.Dragging);
 
 	/// <summary>The window title, the name marked <c>*</c> when changes are unsaved.</summary>
 	/// <param name="unsaved">Whether unsaved changes are held.</param>

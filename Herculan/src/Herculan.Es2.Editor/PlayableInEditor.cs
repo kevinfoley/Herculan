@@ -9,7 +9,7 @@ namespace Herculan.Es2.Editor;
 ///
 /// <para>The edit runs when <see cref="RunRequest"/> is called, once the frame's ImGui is rendered.</para>
 /// </summary>
-internal sealed class PlayableInEditor {
+internal sealed class PlayableInEditor : IEditorTool {
 	private readonly MissionDocument _source;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;

@@ -20,7 +20,7 @@ namespace Herculan.Es2.Editor;
 /// (<see cref="MissionLint"/>), and tells the drawing what left and what joined the scene.</para>
 ///
 /// <para>A selection names a <c>.MSN</c> record, so it needs no mapping: it is kept while the <c>.MSN</c> has its record
-/// (<see cref="EditorSelection.InFile"/>), an object while the scene has an object for its record, a route's waypoint while
+/// (<see cref="Es2Selection.InFile"/>), an object while the scene has an object for its record, a route's waypoint while
 /// the route still has one there, and is cleared otherwise.</para>
 ///
 /// <para>A drag's preview (<see cref="Preview"/>) places the same records again with the drag's overrides, standing each
@@ -263,9 +263,9 @@ internal sealed class SceneSync {
 	private void Reselect() {
 		_selection.Current = _selection.Current switch {
 			ObjectSelection selected => _index.ObjectOf(selected) != null ? selected : null,
-			RouteSelection { Waypoint: >= 0 } route when EditorSelection.InFile(_source.Mission, route) =>
+			RouteSelection { Waypoint: >= 0 } route when Es2Selection.InFile(_source.Mission, route) =>
 				route.Waypoint < _index.Route(route.Guid)?.Points.Count ? route : route with { Waypoint = -1 },
-			{ } selected when EditorSelection.InFile(_source.Mission, selected) => selected,
+			{ } selected when Es2Selection.InFile(_source.Mission, selected) => selected,
 			_ => null
 		};
 	}

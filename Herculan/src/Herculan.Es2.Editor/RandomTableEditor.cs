@@ -13,7 +13,7 @@ namespace Herculan.Es2.Editor;
 ///
 /// <para>The edits wait for the frame's ImGui to be rendered (<see cref="RunRequest"/>).</para>
 /// </summary>
-internal sealed class RandomTableEditor {
+internal sealed class RandomTableEditor : IEditorTool {
 	private readonly MissionDocument _source;
 	private readonly MissionIndex _index;
 	private readonly EditHistory _history;
@@ -112,6 +112,16 @@ internal sealed class RandomTableEditor {
 	public void RequestDelete(short table) =>
 		Ask(() => RandomTableEditing.WhyNoDelete(_source, table),
 			source => RandomTableEditing.DeleteTable(source, table), -1);
+
+	/// <inheritdoc/>
+	public bool DeleteSelection(EditorSelection selection) {
+		if (selection is not ConditionSelection table || !RandomTableEditing.IsTable(_source, table.Guid)) {
+			return false;
+		}
+
+		RequestDelete(table.Guid);
+		return true;
+	}
 
 	/// <summary>Makes the edit asked for since the last call, if any; <see cref="Failure"/> says why one could not be made.</summary>
 	public void RunRequest() {

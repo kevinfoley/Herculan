@@ -15,7 +15,7 @@ namespace Herculan.Es2.Editor;
 ///
 /// <para>The edit runs when <see cref="RunRequest"/> is called, once the frame's ImGui is rendered.</para>
 /// </summary>
-internal sealed class SquadTargetHandlingEditor {
+internal sealed class SquadTargetHandlingEditor : IEditorTool {
 	/// <summary>The header word that holds the squad target handling, <c>script.dat</c> offset 6.</summary>
 	public const int HandlingWord = 6 / 2;
 

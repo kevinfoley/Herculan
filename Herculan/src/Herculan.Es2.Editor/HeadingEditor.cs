@@ -11,7 +11,7 @@ namespace Herculan.Es2.Editor;
 ///
 /// <para>The edits run when <see cref="RunRequest"/> is called, once the frame's ImGui is rendered.</para>
 /// </summary>
-internal sealed class HeadingEditor {
+internal sealed class HeadingEditor : IEditorTool {
 	private const int GroupRow = 16;
 
 	private readonly MissionDocument _source;

@@ -26,7 +26,7 @@ internal readonly record struct FormationPlace(int X, int Y, short Turn);
 ///
 /// <para>The edits run when <see cref="RunRequest"/> is called, once the frame's ImGui is rendered.</para>
 /// </summary>
-internal sealed class FormationEditor {
+internal sealed class FormationEditor : IEditorTool {
 	private readonly MissionDocument _source;
 	private readonly MissionIndex _index;
 	private readonly PlacementTables _tables;

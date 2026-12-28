@@ -44,7 +44,7 @@ namespace Herculan.Es2.Editor;
 /// writes over the globals that follow (docs/retail/formats/script-dat.md#the-two-pass-read--and-what-it-means-for-dbsim-keeps):
 /// an add that would pass it in any version of the mission is refused, counted as <see cref="RosterLimits"/> counts it.</para>
 /// </summary>
-internal sealed class StructurePlacer {
+internal sealed class StructurePlacer : IEditorTool {
 	// A structure group's roster and formation, as row 16 numbers them.
 	private const short BaseRoster = 2;
 	private const short Formation = 0;

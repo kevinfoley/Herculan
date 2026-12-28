@@ -13,7 +13,7 @@ namespace Herculan.Es2.Editor;
 /// Dragging one previews the move through <see cref="PointMover.Preview"/> and commits it, as one undo step, on release.
 /// The handles keep one size on screen however far away the target is, and draw through the terrain and other objects.
 /// </summary>
-internal sealed class MoveGizmo {
+internal sealed class MoveGizmo : IViewportMode {
 	private static readonly Vector3 XColor = new(0.95f, 0.3f, 0.3f);
 	private static readonly Vector3 YColor = new(0.35f, 0.9f, 0.35f);
 	private static readonly Vector3 ZColor = new(0.35f, 0.55f, 1f);
@@ -190,6 +190,26 @@ internal sealed class MoveGizmo {
 		_target = null;
 		return moved;
 	}
+
+	// The mode the view is in when no other is on.
+	bool IViewportMode.Active => true;
+
+	void IViewportMode.Press(ViewportInput input) =>
+		TryBegin(input.Camera, input.Pointer, input.Size, detach: input.Alt, carry: input.Control);
+
+	ViewportRelease IViewportMode.Release(ViewportInput input, bool click) =>
+		!Dragging ? ViewportRelease.Pick
+		: !End() && click ? ViewportRelease.OnSelection
+		: ViewportRelease.Taken;
+
+	void IViewportMode.Update(ViewportInput input, double seconds) {
+		if (Dragging) {
+			Drag(input.Camera, input.Pointer, input.Size);
+		}
+	}
+
+	void IViewportMode.Draw(WireframeRenderer wireframe, ViewportInput input) =>
+		Draw(wireframe, input.Camera, input.Aspect, input.Mouse, input.Size);
 
 	// The first of <targets> with a handle under the pointer, and that handle; (null, None) when none has.
 	private (MoveTarget? Target, Handle Handle) HandleUnder(Camera camera, IReadOnlyList<MoveTarget> targets, Vector2 pointer,

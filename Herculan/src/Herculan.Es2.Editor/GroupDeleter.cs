@@ -29,7 +29,7 @@ internal sealed record GroupDeleteBlockers(string? Fixed, DeleteNamers Group,
 /// <para>A delete asked for from the Properties panel or the Delete key waits for the frame's ImGui to be rendered
 /// (<see cref="Request"/>, <see cref="RunRequest"/>), since the rebuild changes what the panels list.</para>
 /// </summary>
-internal sealed class GroupDeleter {
+internal sealed class GroupDeleter : IEditorTool {
 	private readonly MissionDocument _source;
 	private readonly MissionIndex _index;
 	private readonly EditHistory _history;
@@ -75,6 +75,16 @@ internal sealed class GroupDeleter {
 	/// <summary>Asks for a group to be deleted once the frame's ImGui is rendered.</summary>
 	/// <param name="group">The group's row-16 GUID.</param>
 	public void Request(short group) => _requested = group;
+
+	/// <inheritdoc/>
+	public bool DeleteSelection(EditorSelection selection) {
+		if (selection is not GroupSelection group) {
+			return false;
+		}
+
+		Request(group.Guid);
+		return true;
+	}
 
 	/// <summary>Makes the delete asked for since the last call, if any; <see cref="Failure"/> says why one could not be made.</summary>
 	public void RunRequest() {
