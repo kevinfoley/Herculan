@@ -1,7 +1,7 @@
 namespace HercWorks.Core.Data.File.Msn;
 
 /// <summary>
-/// Edits a group's ten order slots in a <see cref="MissionDocument"/>, as record edits: a slot's verb, route, subject and
+/// Edits a group's ten order slots in a <see cref="Es2MissionDocument"/>, as record edits: a slot's verb, route, subject and
 /// ending action, and adding, removing and moving orders. What each field means is docs/retail/simulation/ai-goals.md's.
 ///
 /// <list type="bullet">
@@ -12,10 +12,10 @@ namespace HercWorks.Core.Data.File.Msn;
 /// the 609 order GUIDs the retail groups name are named by two or three groups, each in the same slot of each
 /// (<c>HercWorks.Query records</c>, every row-16 record whatever its condition). Editing a slot whose order another slot
 /// also names first gives the slot its own copy, every record of the GUID copied under a new GUID
-/// (<see cref="MissionDocument.AppendCopy"/>), so the other slots keep the order as it was.</item>
-/// <item>A field is written through the record that supplies it (<see cref="MissionDocument.SetField"/>): 5 of the 637
+/// (<see cref="Es2MissionDocument.AppendCopy"/>), so the other slots keep the order as it was.</item>
+/// <item>A field is written through the record that supplies it (<see cref="Es2MissionDocument.SetField"/>): 5 of the 637
 /// retail orders carry a condition. A slot is written in the group's record that supplies it the same way. The slots and
-/// fields an edit starts from are the base's (<see cref="MissionDocument.Layout"/>), whose records it writes.</item>
+/// fields an edit starts from are the base's (<see cref="Es2MissionDocument.Layout"/>), whose records it writes.</item>
 /// <item>Removing an order removes its row-15 records only when no slot of any record of any group names it any more.</item>
 /// <item>The last order of a group is kept when DBSIM would fault without one (<see cref="WhyNoRemove"/>): a group with no
 /// heading of its own, and a HERC group (docs/retail/simulation/ai-goals.md#a-group-with-no-order-at-all). A flyer group
@@ -60,7 +60,7 @@ public static class GroupOrders {
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="group">The group's row-16 GUID.</param>
-	public static short[] Orders(MissionDocument document, short group) {
+	public static short[] Orders(Es2MissionDocument document, short group) {
 		var orders = Enumerable.Repeat((short)-1, Slots).ToArray();
 		if (document.Layout.Entry<MissionGroup164>(group) is not { } entry) {
 			return orders;
@@ -84,7 +84,7 @@ public static class GroupOrders {
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="order">The order's row-15 GUID.</param>
-	public static int SlotsNaming(MissionDocument document, short order) =>
+	public static int SlotsNaming(Es2MissionDocument document, short order) =>
 		order == -1 ? 0 : (document.Mission.Groups ?? [])
 			.SelectMany(record => record.OrderRefs.Select((named, slot) => (record.GUID, named, slot)))
 			.Where(entry => entry.named == order)
@@ -95,11 +95,11 @@ public static class GroupOrders {
 	/// <summary>Whether another order slot names a row-15 GUID too, so an edit made here copies it first.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="order">The order's row-15 GUID.</param>
-	public static bool Shared(MissionDocument document, short order) => SlotsNaming(document, order) > 1;
+	public static bool Shared(Es2MissionDocument document, short order) => SlotsNaming(document, order) > 1;
 
 	/// <summary>
 	/// The order a new slot of a group gets, this editor's choice of a retail shape: for the player's squad,
-	/// patrol (<see cref="Patrol"/>) naming no subject; for a convoy (<see cref="VehicleGroups.IsConvoy(MissionDocument, short, Func{int, bool})"/>, by
+	/// patrol (<see cref="Patrol"/>) naming no subject; for a convoy (<see cref="VehicleGroups.IsConvoy(Es2MissionDocument, short, Func{int, bool})"/>, by
 	/// the ground-vehicle test), travel (<see cref="VehicleGroups.Travel"/>) naming no subject, the shape of 11 of
 	/// the 12 retail convoys' slot-0 orders and of a new convoy's first (<see cref="VehicleGroups"/>); for any other group, a new
 	/// HERC group's first order on its side (<see cref="NewGroups.FirstOrder"/>): search/destroy on the player's squad for a
@@ -108,7 +108,7 @@ public static class GroupOrders {
 	/// <param name="document">The mission document.</param>
 	/// <param name="group">The group's row-16 GUID.</param>
 	/// <param name="isGroundVehicle">Answers which <c>BASES.DAT</c> types are ground vehicles.</param>
-	public static MissionOrder22 NewOrder(MissionDocument document, short group, Func<int, bool> isGroundVehicle) {
+	public static MissionOrder22 NewOrder(Es2MissionDocument document, short group, Func<int, bool> isGroundVehicle) {
 		short squad = SquadRoster.Squad(document);
 		short route = RouteOf(document, Orders(document, group)[0]);
 		if (group == squad || squad == -1) {
@@ -141,7 +141,7 @@ public static class GroupOrders {
 	/// <param name="document">The mission document.</param>
 	/// <param name="group">The group's row-16 GUID.</param>
 	/// <param name="verb">The verb.</param>
-	public static string? WhyNoVerb(MissionDocument document, short group, short verb) =>
+	public static string? WhyNoVerb(Es2MissionDocument document, short group, short verb) =>
 		verb is Guard or Ram or Follow && document.Layout.Entry<MissionGroup164>(group)?.Fields.MemberKind == FlyerRoster
 			? "Not for a flyer group: the game has no flyer behavior for it, and crashes."
 			: null;
@@ -155,7 +155,7 @@ public static class GroupOrders {
 	/// <param name="document">The mission document.</param>
 	/// <param name="group">The group's row-16 GUID.</param>
 	/// <param name="route">The route's row-8 GUID.</param>
-	public static string? WhyNoFirstRoute(MissionDocument document, short group, short route) =>
+	public static string? WhyNoFirstRoute(Es2MissionDocument document, short group, short route) =>
 		route == -1 && document.Layout.Entry<MissionGroup164>(group) is { } entry
 			&& document.Layout.Entry(PointRow, entry.Fields.PositionRef) == null
 			? "With no point of its own, the group stands on its first order's route, so that order needs one."
@@ -164,7 +164,7 @@ public static class GroupOrders {
 	/// <summary>Why no order can be added to a group, or null when one can.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="group">The group's row-16 GUID.</param>
-	public static string? WhyNoAdd(MissionDocument document, short group) {
+	public static string? WhyNoAdd(Es2MissionDocument document, short group) {
 		if (document.Layout.Entry(GroupRow, group) == null) {
 			return $"The mission has no group {group}.";
 		}
@@ -178,14 +178,14 @@ public static class GroupOrders {
 
 	/// <summary>
 	/// Appends an order under a new GUID, and names it in the slot after
-	/// a group's last order, as one <see cref="MissionDocument.Change"/>. Throws
+	/// a group's last order, as one <see cref="Es2MissionDocument.Change"/>. Throws
 	/// <see cref="InvalidOperationException"/> when <see cref="WhyNoAdd"/> refuses it.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="group">The group's row-16 GUID.</param>
 	/// <param name="order">The order.</param>
 	/// <param name="guid">Receives the order's new GUID.</param>
-	public static MsnEdit Add(MissionDocument document, short group, MissionOrder22 order, out short guid) {
+	public static MsnEdit Add(Es2MissionDocument document, short group, MissionOrder22 order, out short guid) {
 		if (WhyNoAdd(document, group) is { } reason) {
 			throw new InvalidOperationException(reason);
 		}
@@ -202,7 +202,7 @@ public static class GroupOrders {
 		short added = -1;
 		var change = document.Change(() => {
 			document.Append(OrderRow, order, out added);
-			document.SetField(MsnField.GroupOrder(slot), group, added);
+			document.SetField(Es2Field.GroupOrder(slot), group, added);
 		});
 		guid = added;
 		return change;
@@ -212,7 +212,7 @@ public static class GroupOrders {
 	/// <param name="document">The mission document.</param>
 	/// <param name="group">The group's row-16 GUID.</param>
 	/// <param name="slot">The order slot.</param>
-	public static string? WhyNoRemove(MissionDocument document, short group, int slot) {
+	public static string? WhyNoRemove(Es2MissionDocument document, short group, int slot) {
 		var orders = Orders(document, group);
 		if (slot < 0 || slot >= Slots || orders[slot] == -1) {
 			return $"The group has no order {slot + 1}.";
@@ -231,7 +231,7 @@ public static class GroupOrders {
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="group">The group's row-16 GUID.</param>
-	public static string? WhyNeedsFirstOrder(MissionDocument document, short group) {
+	public static string? WhyNeedsFirstOrder(Es2MissionDocument document, short group) {
 		if (document.Layout.Entry<MissionGroup164>(group) is not { } entry) {
 			return null;
 		}
@@ -249,13 +249,13 @@ public static class GroupOrders {
 
 	/// <summary>
 	/// Removes the order in a group's slot, moving each later order up a slot, and
-	/// the order's records when no slot names it any more, as one <see cref="MissionDocument.Change"/>. Throws
+	/// the order's records when no slot names it any more, as one <see cref="Es2MissionDocument.Change"/>. Throws
 	/// <see cref="InvalidOperationException"/> when <see cref="WhyNoRemove"/> refuses it.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="group">The group's row-16 GUID.</param>
 	/// <param name="slot">The order slot.</param>
-	public static MsnEdit Remove(MissionDocument document, short group, int slot) {
+	public static MsnEdit Remove(Es2MissionDocument document, short group, int slot) {
 		if (WhyNoRemove(document, group, slot) is { } reason) {
 			throw new InvalidOperationException(reason);
 		}
@@ -266,10 +266,10 @@ public static class GroupOrders {
 		short own = OwnRoute(document, group);
 		return document.Change(() => {
 			for (int at = slot; at < last; at++) {
-				document.SetField(MsnField.GroupOrder(at), group, orders[at + 1]);
+				document.SetField(Es2Field.GroupOrder(at), group, orders[at + 1]);
 			}
 
-			document.SetField(MsnField.GroupOrder(last), group, -1);
+			document.SetField(Es2Field.GroupOrder(last), group, -1);
 			if (slot == 0) {
 				FollowFirstRoute(document, group, own, RouteRefOf(document, removed), RouteRefOf(document, orders[1]));
 			}
@@ -290,7 +290,7 @@ public static class GroupOrders {
 	/// <param name="group">The group's row-16 GUID.</param>
 	/// <param name="slot">The order slot.</param>
 	/// <param name="to">The other slot.</param>
-	public static string? WhyNoMove(MissionDocument document, short group, int slot, int to) {
+	public static string? WhyNoMove(Es2MissionDocument document, short group, int slot, int to) {
 		var orders = Orders(document, group);
 		if (Math.Abs(to - slot) != 1 || slot < 0 || to < 0 || slot >= Slots || to >= Slots || orders[slot] == -1 || orders[to] == -1) {
 			return "There is no order there to trade places with.";
@@ -307,19 +307,19 @@ public static class GroupOrders {
 	/// <param name="group">The group's row-16 GUID.</param>
 	/// <param name="slot">The order slot.</param>
 	/// <param name="route">The route's row-8 GUID.</param>
-	public static string? WhyNoRoute(MissionDocument document, short group, int slot, short route) =>
+	public static string? WhyNoRoute(Es2MissionDocument document, short group, int slot, short route) =>
 		slot == 0 ? WhyNoFirstRoute(document, group, route) : null;
 
 	/// <summary>
 	/// Swaps the orders in two of a group's slots, as one
-	/// <see cref="MissionDocument.Change"/>. Throws <see cref="InvalidOperationException"/> when <see cref="WhyNoMove"/>
+	/// <see cref="Es2MissionDocument.Change"/>. Throws <see cref="InvalidOperationException"/> when <see cref="WhyNoMove"/>
 	/// refuses it.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="group">The group's row-16 GUID.</param>
 	/// <param name="slot">The first slot.</param>
 	/// <param name="to">The second slot.</param>
-	public static MsnEdit Move(MissionDocument document, short group, int slot, int to) {
+	public static MsnEdit Move(Es2MissionDocument document, short group, int slot, int to) {
 		if (WhyNoMove(document, group, slot, to) is { } reason) {
 			throw new InvalidOperationException(reason);
 		}
@@ -327,8 +327,8 @@ public static class GroupOrders {
 		var orders = Orders(document, group);
 		short own = OwnRoute(document, group);
 		return document.Change(() => {
-			document.SetField(MsnField.GroupOrder(slot), group, orders[to]);
-			document.SetField(MsnField.GroupOrder(to), group, orders[slot]);
+			document.SetField(Es2Field.GroupOrder(slot), group, orders[to]);
+			document.SetField(Es2Field.GroupOrder(to), group, orders[slot]);
 			if (slot == 0 || to == 0) {
 				FollowFirstRoute(document, group, own, RouteRefOf(document, orders[0]), RouteRefOf(document, orders[slot == 0 ? to : slot]));
 			}
@@ -345,7 +345,7 @@ public static class GroupOrders {
 	/// <param name="group">The group's row-16 GUID.</param>
 	/// <param name="slot">The order slot.</param>
 	/// <param name="verb">The verb.</param>
-	public static MsnEdit SetVerb(MissionDocument document, short group, int slot, short verb) {
+	public static MsnEdit SetVerb(Es2MissionDocument document, short group, int slot, short verb) {
 		if (verb is < 0 or > LastVerb) {
 			throw new ArgumentOutOfRangeException(nameof(verb), verb, $"A verb is 0 to {LastVerb}.");
 		}
@@ -362,10 +362,10 @@ public static class GroupOrders {
 
 		return document.Change(() => {
 			short order = Own(document, group, slot);
-			document.SetField(MsnField.OrderVerb, order, verb);
+			document.SetField(Es2Field.OrderVerb, order, verb);
 			if (NeedsSubject(verb) && noSubject) {
-				document.SetField(MsnField.OrderSubjectKind, order, HercGroups.GroupSubject);
-				document.SetField(MsnField.OrderSubject, order, squad);
+				document.SetField(Es2Field.OrderSubjectKind, order, HercGroups.GroupSubject);
+				document.SetField(Es2Field.OrderSubject, order, squad);
 			}
 		});
 	}
@@ -378,7 +378,7 @@ public static class GroupOrders {
 	/// <param name="group">The group's row-16 GUID.</param>
 	/// <param name="slot">The order slot.</param>
 	/// <param name="route">The route's row-8 GUID.</param>
-	public static MsnEdit SetRoute(MissionDocument document, short group, int slot, short route) {
+	public static MsnEdit SetRoute(Es2MissionDocument document, short group, int slot, short route) {
 		if (WhyNoRoute(document, group, slot, route) is { } reason) {
 			throw new InvalidOperationException(reason);
 		}
@@ -386,7 +386,7 @@ public static class GroupOrders {
 		short own = OwnRoute(document, group);
 		short before = slot is >= 0 and < Slots ? RouteRefOf(document, Orders(document, group)[slot]) : (short)-1;
 		return document.Change(() => {
-			document.SetField(MsnField.OrderRoute, Own(document, group, slot), route);
+			document.SetField(Es2Field.OrderRoute, Own(document, group, slot), route);
 			if (slot == 0) {
 				FollowFirstRoute(document, group, own, before, route);
 			}
@@ -396,25 +396,25 @@ public static class GroupOrders {
 	/// <summary>
 	/// Writes a new route, a row-8 GUID or <c>-1</c>, into a group's own route field when
 	/// that field, as it was before the edit, named the old route, the route slot 0 ran before it; made
-	/// inside the caller's <see cref="MissionDocument.Change"/>. A field naming another route, or none, is left as it is.
+	/// inside the caller's <see cref="Es2MissionDocument.Change"/>. A field naming another route, or none, is left as it is.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="group">The group's row-16 GUID.</param>
 	/// <param name="own">The group's own route field before the edit.</param>
 	/// <param name="before">The route slot 0 ran before the edit.</param>
 	/// <param name="after">The new route.</param>
-	private static void FollowFirstRoute(MissionDocument document, short group, short own, short before, short after) {
+	private static void FollowFirstRoute(Es2MissionDocument document, short group, short own, short before, short after) {
 		if (before != -1 && own == before && after != before) {
-			document.SetField(MsnField.GroupRoute, group, after);
+			document.SetField(Es2Field.GroupRoute, group, after);
 		}
 	}
 
 	// Row-16 GUID <group>'s own route field as its base names it, or -1 when no record carries the group.
-	private static short OwnRoute(MissionDocument document, short group) =>
+	private static short OwnRoute(Es2MissionDocument document, short group) =>
 		document.Layout.Entry<MissionGroup164>(group)?.Fields.RouteRef ?? -1;
 
 	// The route row-15 GUID <order>'s base names, whether or not a record carries it; -1 for no order.
-	private static short RouteRefOf(MissionDocument document, short order) => Order(document, order)?.RouteRef ?? -1;
+	private static short RouteRefOf(Es2MissionDocument document, short order) => Order(document, order)?.RouteRef ?? -1;
 
 	/// <summary>
 	/// Sets the subject of the order in a group's slot: a kind
@@ -428,7 +428,7 @@ public static class GroupOrders {
 	/// <param name="slot">The order slot.</param>
 	/// <param name="kind">The subject's kind.</param>
 	/// <param name="subject">The subject's GUID.</param>
-	public static MsnEdit SetSubject(MissionDocument document, short group, int slot, short kind, short subject) {
+	public static MsnEdit SetSubject(Es2MissionDocument document, short group, int slot, short kind, short subject) {
 		if (kind is not (-1 or 0 or 1 or 3)) {
 			throw new ArgumentOutOfRangeException(nameof(kind), kind, "A subject is none (-1), a group (0), a HERC (1) or a structure (3).");
 		}
@@ -440,8 +440,8 @@ public static class GroupOrders {
 
 		return document.Change(() => {
 			short order = Own(document, group, slot);
-			document.SetField(MsnField.OrderSubjectKind, order, kind);
-			document.SetField(MsnField.OrderSubject, order, kind == -1 ? (short)-1 : subject);
+			document.SetField(Es2Field.OrderSubjectKind, order, kind);
+			document.SetField(Es2Field.OrderSubject, order, kind == -1 ? (short)-1 : subject);
 		});
 	}
 
@@ -454,21 +454,21 @@ public static class GroupOrders {
 	/// <param name="group">The group's row-16 GUID.</param>
 	/// <param name="slot">The order slot.</param>
 	/// <param name="action">The action's row-10 GUID.</param>
-	public static MsnEdit SetAction(MissionDocument document, short group, int slot, short action) {
+	public static MsnEdit SetAction(Es2MissionDocument document, short group, int slot, short action) {
 		ActionWiring.CheckAction(document, action);
-		return document.Change(() => document.SetField(MsnField.OrderAction, Own(document, group, slot), action));
+		return document.Change(() => document.SetField(Es2Field.OrderAction, Own(document, group, slot), action));
 	}
 
 	// Row-15 GUID <order>'s base fields, or null when no record carries it.
-	private static MissionOrder22? Order(MissionDocument document, short order) => document.Layout.Entry<MissionOrder22>(order)?.Fields;
+	private static MissionOrder22? Order(Es2MissionDocument document, short order) => document.Layout.Entry<MissionOrder22>(order)?.Fields;
 
 	// The row-8 GUID of the route row-15 GUID <order>'s base runs, or -1 when it names none a record carries.
-	private static short RouteOf(MissionDocument document, short order) =>
+	private static short RouteOf(Es2MissionDocument document, short order) =>
 		Order(document, order) is { } fields && document.Layout.Entry(RouteRow, fields.RouteRef) != null ? fields.RouteRef : (short)-1;
 
 	// The order in <group>'s slot <slot> for an edit to write: the slot's own, or, when another slot names it too, a copy
 	// named in the slot instead. Made inside the caller's change; RecordConditions writes an order's condition through it too.
-	internal static short Own(MissionDocument document, short group, int slot) {
+	internal static short Own(Es2MissionDocument document, short group, int slot) {
 		short order = slot is >= 0 and < Slots ? Orders(document, group)[slot] : (short)-1;
 		if (order == -1) {
 			throw new InvalidOperationException($"The group has no order {slot + 1}.");
@@ -479,7 +479,7 @@ public static class GroupOrders {
 		}
 
 		document.AppendCopy(OrderRow, order, out short copy);
-		document.SetField(MsnField.GroupOrder(slot), group, copy);
+		document.SetField(Es2Field.GroupOrder(slot), group, copy);
 		return copy;
 	}
 }

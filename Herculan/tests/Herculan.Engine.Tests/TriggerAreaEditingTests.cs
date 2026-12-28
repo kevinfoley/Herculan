@@ -6,7 +6,7 @@ using static Herculan.Engine.Tests.SyntheticMsn;
 namespace Herculan.Engine.Tests;
 
 /// <summary>
-/// <see cref="TriggerAreaEditing"/> and <see cref="MissionDocument.SetArea"/> over small synthetic missions: a new area is
+/// <see cref="TriggerAreaEditing"/> and <see cref="Es2MissionDocument.SetArea"/> over small synthetic missions: a new area is
 /// one undoable change reaching block 4 with nothing testing it, a circle's radius is stored in tens of world units within a
 /// positive short, a shape change leaves no point behind that nothing references, and a delete is refused while any action
 /// references the area.
@@ -180,9 +180,9 @@ public class TriggerAreaEditingTests {
 	// A row-9 box trigger area between row-6 GUIDs <first> and <second>.
 	private static short[] Box(short guid, short first, short second) => [guid, -1, -1, 0, first, second];
 
-	private static MissionDocument Open(SyntheticMsn msn) =>
-		MissionDocument.Read(msn.Bytes(), null, new MissionGeneration(new short[MissionGenerator.CampaignFlagCount],
+	private static Es2MissionDocument Open(SyntheticMsn msn) =>
+		Es2MissionDocument.Read(msn.Bytes(), null, new MissionGeneration(new short[MissionGenerator.CampaignFlagCount],
 			new short?[MissionGeneration.HeaderWords], () => _ => 0));
 
-	private static byte[] Write(MissionDocument document) => new MissionFileTransformer().Write(document.Mission)!;
+	private static byte[] Write(Es2MissionDocument document) => new MissionFileTransformer().Write(document.Mission)!;
 }

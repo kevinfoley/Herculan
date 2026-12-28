@@ -96,7 +96,7 @@ internal sealed class MissionNames {
 	/// <summary>The type names a roster record is named by.</summary>
 	public RosterTypeNames Types { get; }
 
-	private MissionLayout Layout => _index.Layout;
+	private Es2MissionLayout Layout => _index.Layout;
 
 	// ---- Groups ------------------------------------------------------------------------------------
 

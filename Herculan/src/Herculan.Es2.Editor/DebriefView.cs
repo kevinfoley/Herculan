@@ -55,7 +55,7 @@ internal sealed class DebriefView {
 	}
 
 	// An outcome: its clauses, then each line, its own editable and the rest as Otherwise has them, dimmed, then its movie.
-	private void DrawOutcome(MissionDocument source, int number, short condition, IReadOnlyList<DebriefLine> lines) {
+	private void DrawOutcome(Es2MissionDocument source, int number, short condition, IReadOnlyList<DebriefLine> lines) {
 		if (!ImGui.CollapsingHeader($"Outcome {number}###outcome{condition}", ImGuiTreeNodeFlags.DefaultOpen)) {
 			return;
 		}
@@ -84,7 +84,7 @@ internal sealed class DebriefView {
 	}
 
 	// The unconditioned text and movie, headed Otherwise when the debrief has outcomes.
-	private void DrawOtherwise(MissionDocument source, bool outcomes, IReadOnlyList<DebriefLine> lines, bool losses) {
+	private void DrawOtherwise(Es2MissionDocument source, bool outcomes, IReadOnlyList<DebriefLine> lines, bool losses) {
 		if (!ImGui.CollapsingHeader(outcomes ? "Otherwise###otherwise" : "Text and movie###otherwise", ImGuiTreeNodeFlags.DefaultOpen)) {
 			return;
 		}
@@ -114,7 +114,7 @@ internal sealed class DebriefView {
 	}
 
 	// The loss line as one switch, read-only, and its cases, collapsed.
-	private static void DrawLosses(MissionDocument source, LossLine? loss) {
+	private static void DrawLosses(Es2MissionDocument source, LossLine? loss) {
 		ImGui.PushID("losses");
 		bool on = loss != null;
 		ImGui.BeginDisabled();
@@ -162,7 +162,7 @@ internal sealed class DebriefView {
 
 	// The movie the debrief plays under <condition>, -1 when no outcome holds. An outcome that is one for its movie alone
 	// keeps one of its own, as the outcome would go with it.
-	private void DrawMovie(MissionDocument source, short condition, bool canInherit) {
+	private void DrawMovie(Es2MissionDocument source, short condition, bool canInherit) {
 		short otherwise = MissionMovieEditing.Under(source, MissionMovie.Debrief, -1) ?? MissionMovieEditing.None;
 		short? own = condition == -1 ? otherwise : MissionMovieEditing.Under(source, MissionMovie.Debrief, condition);
 		if (MovieField.Draw(MissionMovie.Debrief, own, otherwise, canInherit, out short? movie)) {
@@ -172,12 +172,12 @@ internal sealed class DebriefView {
 
 	// "When the mission was won and campaign variable 250 is 1", or the condition as the Conditions list names it where
 	// its clauses cannot be read.
-	internal static string When(MissionDocument source, short condition) =>
+	internal static string When(Es2MissionDocument source, short condition) =>
 		PresenceRules.ReadCondition(source, condition).Rule is { } rule
 			? PresenceSentences.When(rule)
 			: $"When condition {condition} holds ({ConditionEditing.Describe(source.Mission, condition) ?? "missing"})";
 
 	// Every text <line> has, under any condition.
-	private static IEnumerable<string> Texts(MissionDocument source, DebriefLine line) =>
+	private static IEnumerable<string> Texts(Es2MissionDocument source, DebriefLine line) =>
 		(source.Text?.Strings ?? []).Where(entry => entry.Guid == line.Id).Select(entry => entry.Val ?? string.Empty);
 }

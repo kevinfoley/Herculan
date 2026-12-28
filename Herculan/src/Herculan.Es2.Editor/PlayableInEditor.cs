@@ -4,27 +4,27 @@ namespace Herculan.Es2.Editor;
 
 /// <summary>
 /// The Mission Settings window's "Playable in" choice: whether the mission is meant for HERCULAN alone
-/// (<see cref="MissionDocument.SetHerculanOnly"/>), which frees it of the limits retail alone has, as one step of
+/// (<see cref="Es2MissionDocument.SetHerculanOnly"/>), which frees it of the limits retail alone has, as one step of
 /// the <see cref="EditHistory">undo history</see>.
 ///
 /// <para>The edit runs when <see cref="RunRequest"/> is called, once the frame's ImGui is rendered.</para>
 /// </summary>
 internal sealed class PlayableInEditor : IEditorTool {
-	private readonly MissionDocument _source;
+	private readonly Es2MissionDocument _source;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
 	private bool? _requested;
 
-	public PlayableInEditor(MissionDocument source, EditHistory history, SceneSync sync) {
+	public PlayableInEditor(Es2MissionDocument source, EditHistory history, SceneSync sync) {
 		_source = source;
 		_history = history;
 		_sync = sync;
 	}
 
-	/// <inheritdoc cref="MissionLayout.HerculanOnly"/>
+	/// <inheritdoc cref="Es2MissionLayout.HerculanOnly"/>
 	public bool HerculanOnly => _source.Layout.HerculanOnly;
 
-	/// <inheritdoc cref="MissionDocument.WhyNoHerculanOnly"/>
+	/// <inheritdoc cref="Es2MissionDocument.WhyNoHerculanOnly"/>
 	public string? WhyFixed => _source.WhyNoHerculanOnly;
 
 	/// <summary>Why the last edit run could not be made, or null.</summary>

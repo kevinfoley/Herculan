@@ -191,9 +191,9 @@ public class RouteEditingTests {
 		Assert.Equal(opened, Write(document));
 	}
 
-	private static MissionDocument Open(SyntheticMsn msn) =>
-		MissionDocument.Read(msn.Bytes(), null, new MissionGeneration(new short[MissionGenerator.CampaignFlagCount],
+	private static Es2MissionDocument Open(SyntheticMsn msn) =>
+		Es2MissionDocument.Read(msn.Bytes(), null, new MissionGeneration(new short[MissionGenerator.CampaignFlagCount],
 			new short?[MissionGeneration.HeaderWords], () => _ => 0));
 
-	private static byte[] Write(MissionDocument document) => new MissionFileTransformer().Write(document.Mission)!;
+	private static byte[] Write(Es2MissionDocument document) => new MissionFileTransformer().Write(document.Mission)!;
 }

@@ -3,87 +3,82 @@ using HercWorks.Core.Io.Transform.Common;
 namespace HercWorks.Core.Data.File.Msn;
 
 /// <summary>
-/// A read-only view of a <see cref="MissionFile"/> and its <c>.ENG</c> with every record present, conditional ones included:
-/// one entry per thing a designer sees, keyed as the <c>.MSN</c> keys it. Points, headings, routes, trigger areas, actions,
-/// timers, HERCs, flyers, structures and ground vehicles, orders and groups are <see cref="LayoutEntry"/>s by row and GUID;
-/// row 2's header patches are one <see cref="LayoutHeader"/>; objectives are by their index in row 17; conditions by row-1
-/// GUID; text lines by <c>.ENG</c> id. Each field's supplier is the record an edit of it writes. Refs stay GUIDs, for a reader
-/// to resolve through <see cref="Entry(int, short)"/>.
+/// A read-only view of a mission file with every record present, conditional ones included: one entry per thing a designer
+/// sees, keyed as the <c>.MSN</c> keys it. The rows the game's schema merges by GUID, points to groups, are
+/// <see cref="LayoutEntry"/>s by row and GUID; row 2's header patches are one <see cref="LayoutHeader"/>; conditions are by
+/// row-1 GUID. Each field's supplier is the record an edit of it writes. Refs stay GUIDs, for a reader
+/// to resolve through <see cref="Entry(int, short)"/>. Each game's layout adds what only its files hold
+/// (<see cref="Es2MissionLayout"/>).
 ///
-/// <para>It is built in one pass and holds copies, never the file's records. Unlike
-/// <see cref="MissionGenerator"/>, the game's load, it tests no condition, picks nothing and renumbers nothing: a GUID's
+/// <para>It is built in one pass and holds copies, never the file's records. Unlike the game's load, it tests no condition,
+/// picks nothing and renumbers nothing: a GUID's
 /// records merge by condition (<see cref="LayoutEntry"/>), and a keyed record shows the first option of its table
 /// (<see cref="LayoutPick"/>), where it stands when the mission opens with every draw at its lowest. What it shares with the
-/// load is the per-row merge and template copy, <see cref="MergeRules"/>. A row-6 point whose sum flag is set keeps the
-/// words it holds; no retail point sets it (docs/retail/formats/msn-mission-file.md#row-6-field-decode--the-point-record-dat_0047064e-22-bytesrecord).
+/// load is the per-row merge and template copy, <see cref="MissionRow"/>'s. A row-6 point whose sum flag is set keeps the
+/// words it holds; no retail point of either game sets it
+/// (docs/retail/formats/msn-mission-file.md#row-6-field-decode--the-point-record-dat_0047064e-22-bytesrecord).
 /// The rules it follows are docs/herculan/editor-design.md#the-layout.</para>
 /// </summary>
-public sealed class MissionLayout {
-	private const int FirstGuidRow = 6;
-	private const int LastGuidRow = 16;
-	private const int RouteRow = 8;
-	private const int GroupRow = 16;
-	private const int ObjectiveRow = 17;
-	private const int ConditionRow = 1;
-	private const int SettingsRow = 2;
+public abstract class MissionLayout {
+	private const int FirstGuidRow = MissionSchema.PointRow;
+	private const int LastGuidRow = MissionSchema.GroupRow;
+	private const int RouteRow = MissionSchema.RouteRow;
+	private const int GroupRow = MissionSchema.GroupRow;
+	private const int ConditionRow = MissionSchema.ConditionRow;
+	private const int SettingsRow = MissionSchema.HeaderRow;
 
 	/// <summary>Row 1's types: a range over a draw or a table, and a random table (docs/retail/formats/msn-mission-file.md#the-conditions--row-1).</summary>
 	private const short RangeType = 2;
 	private const short TableType = 3;
 
-	private static readonly Dictionary<Type, int> RowOfType = new() {
-		[typeof(MapPoint22)] = 6,
-		[typeof(Heading10)] = 7,
-		[typeof(WaypointGroup)] = 8,
-		[typeof(TriggerArea12)] = 9,
-		[typeof(MissionAction82)] = 10,
-		[typeof(ActionTimer30)] = 11,
-		[typeof(MechRosterEntry144)] = 12,
-		[typeof(FlyerRosterEntry102)] = 13,
-		[typeof(BaseRosterEntry62)] = 14,
-		[typeof(MissionOrder22)] = 15,
-		[typeof(MissionGroup164)] = 16,
-	};
-
 	private readonly Dictionary<int, List<LayoutEntry>> _rows = new();
 	private readonly Dictionary<(int Row, short Guid), LayoutEntry> _entries = new();
 	private readonly List<LayoutCondition> _conditions = new();
 	private readonly Dictionary<short, LayoutCondition> _conditionOf = new();
-	private readonly List<LayoutLine> _lines = new();
-	private readonly Dictionary<short, LayoutLine> _lineOf = new();
-	private readonly List<LayoutObjective> _objectives = new();
+	/// <summary>Lays out the rows both games have, and whatever other rows of the game's are merged by GUID.</summary>
+	/// <param name="schema">The game's schema.</param>
+	/// <param name="file">The mission file.</param>
+	private protected MissionLayout(MissionSchema schema, MissionRecords file) {
+		Schema = schema;
+		var rows = schema.Rows.Where(row => row.Merged).ToDictionary(row => row.Number, row => Merge(row, file, schema));
+		var claims = Claims(rows[GroupRow], schema);
+		foreach (var (row, merged) in rows) {
+			var entries = new List<LayoutEntry>();
+			foreach (var one in merged) {
+				var entry = one.ToEntry(schema, claims.TryGetValue((row, one.Guid), out var group) ? group : null);
+				entries.Add(entry);
+				_entries[(row, one.Guid)] = entry;
+			}
 
-	private MissionLayout() {
+			_rows[row] = entries;
+		}
+
+		AddHeader(file);
+		AddConditions(file.Conditions);
 	}
+
+	/// <summary>The schema of the mission's game.</summary>
+	public MissionSchema Schema { get; }
 
 	/// <summary>Row 2's header patches as one header, or null when the row has no record.</summary>
 	public LayoutHeader? Header { get; private set; }
 
-	/// <inheritdoc cref="MissionExtensions.HerculanOnly"/>
-	public bool HerculanOnly { get; private set; }
-
 	/// <summary>
 	/// The ten header words (<c>script.dat</c> offset <c>word * 2</c>) as row 2's base patches them, <see cref="Header"/>'s
-	/// <see cref="LayoutHeader.Words"/>; with no row-2 record, each word's unset value (<see cref="MissionSettingsPatch.Unset"/>),
+	/// <see cref="LayoutHeader.Words"/>; with no row-2 record, each word's unset value (<see cref="MissionSchema.HeaderUnset"/>),
 	/// what the load's header holds before row 2 patches it.
 	/// </summary>
 	public IReadOnlyList<short> HeaderWords =>
-		Header?.Words ?? Enumerable.Range(0, MissionGeneration.HeaderWords).Select(MissionSettingsPatch.Unset).ToArray();
-
-	/// <summary>Row 17's objectives, by index; an entry the file ends inside of (<see cref="MissionFile.Objectives"/>) is left out.</summary>
-	public IReadOnlyList<LayoutObjective> Objectives => _objectives;
+		Header?.Words ?? Enumerable.Range(0, MissionSchema.HeaderWordCount).Select(MissionSchema.HeaderUnset).ToArray();
 
 	/// <summary>Every row-1 GUID but <c>-1</c>, in the order of its first record.</summary>
 	public IReadOnlyList<LayoutCondition> Conditions => _conditions;
 
-	/// <summary>Every <c>.ENG</c> id but <c>-1</c>, in the order of its first record; empty without a <c>.ENG</c>.</summary>
-	public IReadOnlyList<LayoutLine> Lines => _lines;
-
-	/// <summary>A row's entries (6 to 16), in the order of each GUID's first record.</summary>
+	/// <summary>A row's entries (6 to 16), in the order of each GUID's first record; empty for one the game's file does not have.</summary>
 	/// <param name="row">The row.</param>
 	public IReadOnlyList<LayoutEntry> Entries(int row) =>
 		row is >= FirstGuidRow and <= LastGuidRow
-			? _rows[row]
+			? _rows.GetValueOrDefault(row) ?? []
 			: throw new ArgumentOutOfRangeException(nameof(row), row, "Rows 6 to 16 are the rows keyed by GUID.");
 
 	/// <summary>The entries of <typeparamref name="T"/>'s row, in the order of each GUID's first record.</summary>
@@ -103,46 +98,9 @@ public sealed class MissionLayout {
 	/// <param name="guid">The condition's GUID.</param>
 	public LayoutCondition? Condition(short guid) => _conditionOf.GetValueOrDefault(guid);
 
-	/// <summary>The line of an <c>.ENG</c> id, or null when no record carries it.</summary>
-	/// <param name="id">The <c>.ENG</c> id.</param>
-	public LayoutLine? Line(short id) => _lineOf.GetValueOrDefault(id);
-
-	/// <summary>The layout of a mission file, with its <c>.ENG</c> for the lines.</summary>
-	/// <param name="file">The mission file.</param>
-	/// <param name="text">The mission's <c>.ENG</c>, or null for none.</param>
-	public static MissionLayout Build(MissionFile file, MissionStringFile? text = null) {
-		var layout = new MissionLayout();
-		var conditions = file.Conditions ?? [];
-		var codec = new MissionFileTransformer();
-		var rows = new Dictionary<int, List<Merged>>();
-		for (int row = FirstGuidRow; row <= LastGuidRow; row++) {
-			rows[row] = Merge(file, row, conditions, codec);
-		}
-
-		var claims = Claims(rows[GroupRow], codec);
-		for (int row = FirstGuidRow; row <= LastGuidRow; row++) {
-			var entries = new List<LayoutEntry>();
-			foreach (var merged in rows[row]) {
-				var entry = merged.ToEntry(codec, claims.TryGetValue((row, merged.Guid), out var group) ? group : null);
-				entries.Add(entry);
-				layout._entries[(row, merged.Guid)] = entry;
-			}
-
-			layout._rows[row] = entries;
-		}
-
-		layout.AddHeader(file);
-		layout.AddObjectives(file);
-		layout.AddConditions(conditions);
-		layout.AddLines(text);
-		layout.HerculanOnly = file.Extensions?.HerculanOnly == true;
-		return layout;
-	}
-
-	private static int RowOf<T>() where T : MapObject =>
-		RowOfType.TryGetValue(typeof(T), out int row)
-			? row
-			: throw new ArgumentException($"A {typeof(T).Name} is not a record of rows 6 to 16.", nameof(T));
+	private int RowOf<T>() where T : MapObject =>
+		Schema.Rows.FirstOrDefault(row => row.Merged && row.RecordType == typeof(T))?.Number
+			?? throw new ArgumentException($"A {typeof(T).Name} is not a record of rows 6 to 16.", nameof(T));
 
 	// ---- Rows 6 to 16 ---------------------------------------------------------------------------
 
@@ -151,29 +109,29 @@ public sealed class MissionLayout {
 	/// spans copied in (its earlier records first, so a template that picks itself is copied as it then stands), then each
 	/// GUID's base merged in file order.
 	/// </summary>
+	/// <param name="rules">The row.</param>
 	/// <param name="file">The mission file.</param>
-	/// <param name="row">The row.</param>
-	/// <param name="conditions">The row-1 conditions.</param>
-	/// <param name="codec">The transformer that reads the file's records as words.</param>
-	private static List<Merged> Merge(MissionFile file, int row, MissionCondition14[] conditions, MissionFileTransformer codec) {
-		var records = MsnRows.Find(file, row) is { } found ? found.Cast<MapObject>().ToArray() : [];
+	/// <param name="schema">The game's schema, which reads the file's records as words.</param>
+	private static List<Merged> Merge(MissionRow rules, MissionRecords file, MissionSchema schema) {
+		int row = rules.Number;
+		var records = rules.Find(file) is { } found ? found.Cast<MapObject>().ToArray() : [];
 		var words = new short[records.Length][];
 		var origins = new WordSource[records.Length][];
 		var picks = new LayoutPick?[records.Length];
-		bool keyed = MergeRules.TemplateCopy(row).Count > 0;
+		bool keyed = rules.TemplateCopy.Count > 0;
 		for (int i = 0; i < records.Length; i++) {
 			var id = new MsnRecordId(row, i);
-			words[i] = codec.Words(records[i]);
-			origins[i] = new WordSource[row == RouteRow ? MergeRules.RouteListWord + 1 : words[i].Length];
+			words[i] = schema.Words(records[i]);
+			origins[i] = new WordSource[row == RouteRow ? MissionSchema.RouteListWord + 1 : words[i].Length];
 			Array.Fill(origins[i], new WordSource(id, null));
-			short key = keyed ? words[i][MergeRules.RandomTableKeyWord] : (short)-1;
+			short key = keyed ? words[i][MissionSchema.RandomTableKeyWord] : (short)-1;
 			if (key == -1) {
 				continue;
 			}
 
-			picks[i] = Pick(id, key, conditions, words);
+			picks[i] = Pick(id, key, file.Conditions, words);
 			if (picks[i]!.Shown?.Record is { } option) {
-				CopyOption(row, words, origins, option.Index, i);
+				CopyOption(rules, words, origins, option.Index, i);
 			}
 		}
 
@@ -186,7 +144,7 @@ public sealed class MissionLayout {
 			}
 
 			if (!byGuid.TryGetValue(guid, out var entry)) {
-				byGuid[guid] = entry = new Merged(row, guid, words[i][MergeRules.ConditionWord], words[i], origins[i]);
+				byGuid[guid] = entry = new Merged(rules, guid, words[i][MissionSchema.ConditionWord], words[i], origins[i]);
 				merged.Add(entry);
 			}
 
@@ -196,16 +154,16 @@ public sealed class MissionLayout {
 		return merged;
 	}
 
-	/// <summary>Copies the <see cref="MergeRules.TemplateCopy"/> spans of one record into another, as the load copies a picked option's template.</summary>
+	/// <summary>Copies the <see cref="MissionRow.TemplateCopy"/> spans of one record into another, as the load copies a picked option's template.</summary>
 	/// <param name="row">The row.</param>
 	/// <param name="words">The row's records as words.</param>
 	/// <param name="origins">Where each word came from.</param>
 	/// <param name="source">The index of the record to copy from.</param>
 	/// <param name="target">The index of the record to copy into.</param>
-	private static void CopyOption(int row, short[][] words, WordSource[][] origins, int source, int target) {
-		var id = new MsnRecordId(row, target);
-		foreach (var span in MergeRules.TemplateCopy(row)) {
-			if (row == RouteRow) {
+	private static void CopyOption(MissionRow row, short[][] words, WordSource[][] origins, int source, int target) {
+		var id = new MsnRecordId(row.Number, target);
+		foreach (var span in row.TemplateCopy) {
+			if (row.Number == RouteRow) {
 				words[target] = [.. words[target][..span.First], .. words[source][span.First..]];
 			} else {
 				Array.Copy(words[source], span.First, words[target], span.First, span.Count);
@@ -236,7 +194,7 @@ public sealed class MissionLayout {
 		foreach (var range in conditions.Where(record => record.Type == RangeType && record.ConditionRef == table.GUID)) {
 			MsnRecordId? record = null;
 			for (int i = 0; i < user.Index; i++) {
-				if (row[i][MergeRules.ConditionWord] == range.GUID) {
+				if (row[i][MissionSchema.ConditionWord] == range.GUID) {
 					record = new MsnRecordId(user.Row, i);
 					break;
 				}
@@ -253,26 +211,20 @@ public sealed class MissionLayout {
 	/// member slot of its member kind (0 HERCs, 1 flyers, 2 structures), with that group's base condition.
 	/// </summary>
 	/// <param name="groups">The mission's groups, in the order of their first records.</param>
-	/// <param name="codec">The codec that reads a record's words.</param>
-	private static Dictionary<(int Row, short Guid), (short Group, short Condition)> Claims(List<Merged> groups,
-			MissionFileTransformer codec) {
+	/// <param name="schema">The game's schema.</param>
+	private static Dictionary<(int Row, short Guid), (short Group, short Condition)> Claims(List<Merged> groups, MissionSchema schema) {
 		var claims = new Dictionary<(int Row, short Guid), (short Group, short Condition)>();
+		var members = Enumerable.Range(0, schema.MembersPerGroup).Select(schema.GroupMember).ToList();
 		foreach (var merged in groups) {
-			var group = (MissionGroup164)codec.Record(GroupRow, merged.Words);
-			int? row = group.MemberKind switch {
-				0 => 12,
-				1 => 13,
-				2 => 14,
-				_ => null,
-			};
-
-			if (row == null) {
+			var group = schema.Record(GroupRow, merged.Words);
+			if (schema.MemberRow(group) is not { } row) {
 				continue;
 			}
 
-			foreach (short member in group.MemberRefs) {
+			foreach (var slot in members) {
+				short member = slot.Get(group);
 				if (member != -1) {
-					claims.TryAdd((row.Value, member), (group.GUID, merged.Condition));
+					claims.TryAdd((row, member), (group.GUID, merged.Condition));
 				}
 			}
 		}
@@ -280,53 +232,44 @@ public sealed class MissionLayout {
 		return claims;
 	}
 
-	// ---- Rows 2, 17 and 1, and the .ENG ---------------------------------------------------------
+	// ---- Rows 2 and 1 ---------------------------------------------------------------------------
 
-	private void AddHeader(MissionFile file) {
-		var patches = file.SettingsPatches ?? [];
+	private void AddHeader(MissionRecords file) {
+		var patches = Schema.Row(SettingsRow).Find(file) ?? Array.Empty<object>();
 		if (patches.Length == 0) {
 			return;
 		}
 
-		short condition = patches[0].Data[0];
+		short condition = Schema.HeaderCondition(patches.GetValue(0)!);
 		var records = new List<MsnRecordId>();
 		var baseRecords = new List<MsnRecordId>();
 		var variations = new List<LayoutHeaderVariation>();
-		var words = new short[MissionGeneration.HeaderWords];
-		var setBy = new MsnRecordId?[MissionGeneration.HeaderWords];
+		var words = new short[MissionSchema.HeaderWordCount];
+		var setBy = new MsnRecordId?[MissionSchema.HeaderWordCount];
 		for (int word = 0; word < words.Length; word++) {
-			words[word] = MissionSettingsPatch.Unset(word);
+			words[word] = MissionSchema.HeaderUnset(word);
 		}
 
 		for (int i = 0; i < patches.Length; i++) {
 			var id = new MsnRecordId(SettingsRow, i);
-			var data = patches[i].Data;
+			var data = Schema.HeaderWords(patches.GetValue(i)!).ToArray();
+			short carried = Schema.HeaderCondition(patches.GetValue(i)!);
 			var sets = Enumerable.Range(0, words.Length)
-				.Where(word => data[MissionSettingsPatch.HeaderWordsStart + word] != MissionSettingsPatch.Unset(word)).ToList();
+				.Where(word => data[word] != MissionSchema.HeaderUnset(word)).ToList();
 			records.Add(id);
-			if (data[0] != condition) {
-				variations.Add(new LayoutHeaderVariation(id, data[0], sets));
+			if (carried != condition) {
+				variations.Add(new LayoutHeaderVariation(id, carried, sets));
 				continue;
 			}
 
 			baseRecords.Add(id);
 			foreach (int word in sets) {
-				words[word] = data[MissionSettingsPatch.HeaderWordsStart + word];
+				words[word] = data[word];
 				setBy[word] = id;
 			}
 		}
 
 		Header = new LayoutHeader(records, baseRecords, words, setBy, Presence(condition, null, []), variations);
-	}
-
-	private void AddObjectives(MissionFile file) {
-		var objectives = file.Objectives ?? [];
-		for (int i = 0; i < objectives.Length; i++) {
-			if (objectives[i] is { } objective) {
-				_objectives.Add(new LayoutObjective(i, (MissionObjective58)MsnRows.CopyRecord(objective),
-					Presence(objective.ConditionRef, null, [])));
-			}
-		}
 	}
 
 	private void AddConditions(MissionCondition14[] conditions) {
@@ -354,41 +297,11 @@ public sealed class MissionLayout {
 		}
 	}
 
-	private void AddLines(MissionStringFile? text) {
-		var strings = text?.Strings ?? [];
-		var records = new Dictionary<short, List<int>>();
-		var order = new List<short>();
-		for (int i = 0; i < strings.Length; i++) {
-			short id = strings[i].Guid;
-			if (id == -1) {
-				continue;
-			}
-
-			if (!records.TryGetValue(id, out var list)) {
-				records[id] = list = new();
-				order.Add(id);
-			}
-
-			list.Add(i);
-		}
-
-		foreach (short id in order) {
-			var indices = records[id];
-			short condition = strings[indices[0]].ConditionRef;
-			int supplier = indices.Last(i => strings[i].ConditionRef == condition);
-			var variations = indices.Where(i => strings[i].ConditionRef != condition)
-				.Select(i => new LayoutTextVariation(i, strings[i].ConditionRef, strings[i].Val ?? "")).ToList();
-			var line = new LayoutLine(id, indices, strings[supplier].Val ?? "", supplier, Presence(condition, null, []), variations);
-			_lines.Add(line);
-			_lineOf[id] = line;
-		}
-	}
-
 	/// <summary>A presence of a condition and, when one places it, a group's; <c>-1</c> conditions are left out.</summary>
 	/// <param name="condition">The condition.</param>
 	/// <param name="group">The group that places it and that group's condition, or null for none.</param>
 	/// <param name="picks">The picks the record makes.</param>
-	private static LayoutPresence Presence(short condition, (short Group, short Condition)? group, IReadOnlyList<LayoutPick> picks) {
+	private protected static LayoutPresence Presence(short condition, (short Group, short Condition)? group, IReadOnlyList<LayoutPick> picks) {
 		var conditions = new List<short>();
 		if (condition != -1) {
 			conditions.Add(condition);
@@ -409,7 +322,7 @@ public sealed class MissionLayout {
 		private readonly List<LayoutPick> _picks = new();
 		private WordSource[] _suppliers;
 
-		public Merged(int row, short guid, short condition, short[] words, WordSource[] origins) {
+		public Merged(MissionRow row, short guid, short condition, short[] words, WordSource[] origins) {
 			Row = row;
 			Guid = guid;
 			Condition = condition;
@@ -417,7 +330,7 @@ public sealed class MissionLayout {
 			_suppliers = (WordSource[])origins.Clone();
 		}
 
-		public int Row { get; }
+		public MissionRow Row { get; }
 
 		public short Guid { get; }
 
@@ -433,9 +346,9 @@ public sealed class MissionLayout {
 		/// <param name="origins">Where each word came from.</param>
 		/// <param name="pick">The pick the record makes, or null for none.</param>
 		public void Add(int index, short[] words, WordSource[] origins, LayoutPick? pick) {
-			var id = new MsnRecordId(Row, index);
+			var id = new MsnRecordId(Row.Number, index);
 			_records.Add(id);
-			if (words[MergeRules.ConditionWord] != Condition) {
+			if (words[MissionSchema.ConditionWord] != Condition) {
 				_variations.Add((index, words, pick));
 				return;
 			}
@@ -445,11 +358,11 @@ public sealed class MissionLayout {
 			}
 
 			if (_base.Count > 0) {
-				if (MergeRules.Replaces(Row)) {
+				if (Row.Replaces) {
 					Words = (short[])words.Clone();
 					_suppliers = (WordSource[])origins.Clone();
 				} else {
-					foreach (var span in MergeRules.Overlay(Row)) {
+					foreach (var span in Row.Overlay) {
 						for (int word = span.First; word < span.First + span.Count; word++) {
 							if (words[word] != span.Unset) {
 								Words[word] = words[word];
@@ -463,34 +376,20 @@ public sealed class MissionLayout {
 			_base.Add(id);
 		}
 
-		public LayoutEntry ToEntry(MissionFileTransformer codec, (short Group, short Condition)? group) {
-			var variations = _variations.Select(variation => new LayoutVariation(new MsnRecordId(Row, variation.Index),
-				variation.Words[MergeRules.ConditionWord], codec.Record(Row, variation.Words), SetWords(variation.Words),
+		public LayoutEntry ToEntry(MissionSchema schema, (short Group, short Condition)? group) {
+			var variations = _variations.Select(variation => new LayoutVariation(new MsnRecordId(Row.Number, variation.Index),
+				variation.Words[MissionSchema.ConditionWord], schema.Record(Row.Number, variation.Words), SetWords(variation.Words),
 				variation.Pick)).ToList();
-			var presence = Presence(Condition, group, _picks);
-			var fields = codec.Record(Row, Words);
-			return fields switch {
-				MapPoint22 point => new LayoutEntry<MapPoint22>(Row, Guid, _records, _base, point, _suppliers, presence, variations),
-				Heading10 heading => new LayoutEntry<Heading10>(Row, Guid, _records, _base, heading, _suppliers, presence, variations),
-				WaypointGroup route => new LayoutEntry<WaypointGroup>(Row, Guid, _records, _base, route, _suppliers, presence, variations),
-				TriggerArea12 area => new LayoutEntry<TriggerArea12>(Row, Guid, _records, _base, area, _suppliers, presence, variations),
-				MissionAction82 action => new LayoutEntry<MissionAction82>(Row, Guid, _records, _base, action, _suppliers, presence, variations),
-				ActionTimer30 timer => new LayoutEntry<ActionTimer30>(Row, Guid, _records, _base, timer, _suppliers, presence, variations),
-				MechRosterEntry144 herc => new LayoutEntry<MechRosterEntry144>(Row, Guid, _records, _base, herc, _suppliers, presence, variations),
-				FlyerRosterEntry102 flyer => new LayoutEntry<FlyerRosterEntry102>(Row, Guid, _records, _base, flyer, _suppliers, presence, variations),
-				BaseRosterEntry62 structure => new LayoutEntry<BaseRosterEntry62>(Row, Guid, _records, _base, structure, _suppliers, presence, variations),
-				MissionOrder22 order => new LayoutEntry<MissionOrder22>(Row, Guid, _records, _base, order, _suppliers, presence, variations),
-				MissionGroup164 grouped => new LayoutEntry<MissionGroup164>(Row, Guid, _records, _base, grouped, _suppliers, presence, variations),
-				_ => throw new InvalidOperationException($"Row {Row} is not keyed by GUID."),
-			};
+			return Row.Entry(Guid, _records, _base, schema.Record(Row.Number, Words), _suppliers, Presence(Condition, group, _picks),
+				variations);
 		}
 
 		/// <summary>The words a variation sets over the base: every word of a row that replaces; each overlay word not at its unset value.</summary>
 		/// <param name="words">The variation's words.</param>
 		private IReadOnlyList<int> SetWords(short[] words) =>
-			MergeRules.Replaces(Row)
-				? Enumerable.Range(0, Row == RouteRow ? MergeRules.RouteListWord + 1 : words.Length).ToList()
-				: MergeRules.Overlay(Row)
+			Row.Replaces
+				? Enumerable.Range(0, Row.Number == RouteRow ? MissionSchema.RouteListWord + 1 : words.Length).ToList()
+				: Row.Overlay
 					.SelectMany(span => Enumerable.Range(span.First, span.Count).Where(word => words[word] != span.Unset))
 					.ToList();
 	}

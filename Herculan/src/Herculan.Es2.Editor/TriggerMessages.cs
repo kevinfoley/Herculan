@@ -22,7 +22,7 @@ internal sealed class TriggerMessages {
 
 	/// <summary>The training mission number a layout's header sets, 0 for an ordinary mission.</summary>
 	/// <param name="layout">The layout.</param>
-	public static int TrainingNumber(MissionLayout layout) => layout.Header?.Words[TrainingWord] ?? 0;
+	public static int TrainingNumber(Es2MissionLayout layout) => layout.Header?.Words[TrainingWord] ?? 0;
 
 	/// <summary>The file the mission of a training number speaks from: <c>COMMAND0.STR</c> for an ordinary mission.</summary>
 	/// <param name="training">The training mission number.</param>

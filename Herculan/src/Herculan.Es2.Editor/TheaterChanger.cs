@@ -10,9 +10,9 @@ namespace Herculan.Es2.Editor;
 /// model is drawn through, the sky and the fog. <see cref="WorldChanged"/> then tells whatever has the scene uploaded to
 /// upload it again.
 ///
-/// <para>The theater and time of day shown, and dressed, are the launch's header words (<see cref="MissionDocument.LaunchHeader"/>):
+/// <para>The theater and time of day shown, and dressed, are the launch's header words (<see cref="Es2MissionDocument.LaunchHeader"/>):
 /// row 2's base, with what the launch writes over it. Each change writes row 2 through
-/// <see cref="MissionDocument.SetHeaderWord"/>, which picks the record that supplies the word; the scene is dressed in the new
+/// <see cref="Es2MissionDocument.SetHeaderWord"/>, which picks the record that supplies the word; the scene is dressed in the new
 /// world and then synced with the document (<see cref="SceneSync"/>), as after any edit. A campaign mission's launch writes its
 /// stage's theater over the header, so its theater is shown and not changed; its time of day is its own
 /// (<see cref="MissionOpener"/>).</para>
@@ -21,7 +21,7 @@ namespace Herculan.Es2.Editor;
 /// replaces what the frame draws with.</para>
 /// </summary>
 internal sealed class TheaterChanger : IEditorTool {
-	private readonly MissionDocument _source;
+	private readonly Es2MissionDocument _source;
 	private readonly MissionScene _scene;
 	private readonly MissionIndex _index;
 	private readonly EditHistory _history;
@@ -30,7 +30,7 @@ internal sealed class TheaterChanger : IEditorTool {
 
 	/// <param name="source">The mission as its <c>.MSN</c>.</param>
 	/// <param name="index">The scene's objects, every one of which is dressed in the new world.</param>
-	public TheaterChanger(MissionDocument source, MissionScene scene, MissionIndex index, EditHistory history, SceneSync sync) {
+	public TheaterChanger(Es2MissionDocument source, MissionScene scene, MissionIndex index, EditHistory history, SceneSync sync) {
 		_source = source;
 		_scene = scene;
 		_index = index;

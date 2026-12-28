@@ -33,7 +33,7 @@ internal static class NewGroups {
 	/// <summary>
 	/// Adds a member to a roster row (12 or 13) in a new group of a kind (0 HERCs, 1 flyers) on a side, standing on a route of
 	/// one waypoint at (x, y, Z 0) and given <see cref="FirstOrder"/> on it, as one
-	/// <see cref="MissionDocument.Change"/>; answers the member's and the group's GUIDs. Throws
+	/// <see cref="Es2MissionDocument.Change"/>; answers the member's and the group's GUIDs. Throws
 	/// <see cref="InvalidOperationException"/> when the group would hunt the squad and the mission has no group 0.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
@@ -45,7 +45,7 @@ internal static class NewGroups {
 	/// <param name="y">The waypoint's Y.</param>
 	/// <param name="memberGuid">The member's GUID.</param>
 	/// <param name="groupGuid">The group's GUID.</param>
-	internal static MsnEdit Create(MissionDocument document, int row, MapObject member, short memberKind, short side, int x,
+	internal static MsnEdit Create(Es2MissionDocument document, int row, MapObject member, short memberKind, short side, int x,
 			int y, out short memberGuid, out short groupGuid) {
 		var (verb, subjectKind, subject) = FirstOrder(document, side);
 		return Create(document, row, member, memberKind, side, x, y, verb, subjectKind, subject, PaintsGround, out memberGuid,
@@ -67,7 +67,7 @@ internal static class NewGroups {
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="side">The group's side.</param>
-	internal static (short Verb, short SubjectKind, short Subject) FirstOrder(MissionDocument document, short side) {
+	internal static (short Verb, short SubjectKind, short Subject) FirstOrder(Es2MissionDocument document, short side) {
 		if (side != CybridSide) {
 			return (GroupOrders.Patrol, -1, -1);
 		}
@@ -86,7 +86,7 @@ internal static class NewGroups {
 	/// <summary>
 	/// Adds a member to a roster row (12 to 14) in a new group of a kind on a side,
 	/// standing on a route of one waypoint at (x, y, Z 0) and given an order on it
-	/// (<see cref="HercGroups.Order"/>; subject kind <c>-1</c> for none), as one <see cref="MissionDocument.Change"/>; answers the
+	/// (<see cref="HercGroups.Order"/>; subject kind <c>-1</c> for none), as one <see cref="Es2MissionDocument.Change"/>; answers the
 	/// member's and the group's GUIDs.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
@@ -102,7 +102,7 @@ internal static class NewGroups {
 	/// <param name="paintsGround">The group's paints-ground flag.</param>
 	/// <param name="memberGuid">The member's GUID.</param>
 	/// <param name="groupGuid">The group's GUID.</param>
-	internal static MsnEdit Create(MissionDocument document, int row, MapObject member, short memberKind, short side, int x,
+	internal static MsnEdit Create(Es2MissionDocument document, int row, MapObject member, short memberKind, short side, int x,
 			int y, short verb, short subjectKind, short subject, short paintsGround, out short memberGuid, out short groupGuid) {
 		short added = -1, made = -1;
 		var change = document.Change(() => {
@@ -116,7 +116,7 @@ internal static class NewGroups {
 
 	/// <summary>
 	/// The record edits of a new group of one member the document already holds, standing on a route of one waypoint and given
-	/// an order on it, made inside the caller's <see cref="MissionDocument.Change"/>. Answers the group's GUID.
+	/// an order on it, made inside the caller's <see cref="Es2MissionDocument.Change"/>. Answers the group's GUID.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="member">The member's GUID.</param>
@@ -127,7 +127,7 @@ internal static class NewGroups {
 	/// <param name="subjectKind">The kind of the order's subject, <c>-1</c> for none.</param>
 	/// <param name="subject">The order's subject.</param>
 	/// <param name="paintsGround">The group's paints-ground flag.</param>
-	internal static short AppendOnRoute(MissionDocument document, short member, short memberKind, short side,
+	internal static short AppendOnRoute(Es2MissionDocument document, short member, short memberKind, short side,
 			(int X, int Y, int Z) at, short verb, short subjectKind, short subject, short paintsGround) {
 		short route = RouteEditing.Append(document, [(at.X, at.Y)], closed: false);
 		if (at.Z != 0) {
@@ -141,7 +141,7 @@ internal static class NewGroups {
 
 	/// <summary>
 	/// The record edits of a new group of one structure the document already holds, made inside the caller's
-	/// <see cref="MissionDocument.Change"/>: on a point and a heading of its own, with no route and no orders and not painting
+	/// <see cref="Es2MissionDocument.Change"/>: on a point and a heading of its own, with no route and no orders and not painting
 	/// its ground, the shape the editor's <c>StructurePlacer</c> gives a lone structure and counts in the retail files.
 	/// Answers the group's GUID.
 	/// </summary>
@@ -151,7 +151,7 @@ internal static class NewGroups {
 	/// <param name="side">The group's side.</param>
 	/// <param name="point">The group's row-6 point.</param>
 	/// <param name="heading">The group's row-7 heading.</param>
-	internal static short AppendStanding(MissionDocument document, short member, short memberKind, short side, short point,
+	internal static short AppendStanding(Es2MissionDocument document, short member, short memberKind, short side, short point,
 			short heading) {
 		var record = Group(memberKind, member, route: -1, order: -1, side, paintsGround: 0);
 		record.PositionRef = point;
@@ -164,7 +164,7 @@ internal static class NewGroups {
 	/// Why a row-16 group cannot take another member of a kind, or null when it
 	/// can: it is not that kind unless its base is a group of that kind, and
 	/// it is full when no member slot up to the last is free in every record of it
-	/// (<see cref="MissionDocument.FreeMemberSlot"/>).
+	/// (<see cref="Es2MissionDocument.FreeMemberSlot"/>).
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="group">The group's GUID.</param>
@@ -172,7 +172,7 @@ internal static class NewGroups {
 	/// <param name="lastSlot">The last member slot the kind may take.</param>
 	/// <param name="notKind">The reason given when the group is not of the kind.</param>
 	/// <param name="full">The reason given when the group is full.</param>
-	internal static string? WhyNoJoin(MissionDocument document, short group, short memberKind, int lastSlot, string notKind,
+	internal static string? WhyNoJoin(Es2MissionDocument document, short group, short memberKind, int lastSlot, string notKind,
 			string full) {
 		if (document.Layout.Entry<MissionGroup164>(group)?.Fields.MemberKind != memberKind) {
 			return notKind;
@@ -186,7 +186,7 @@ internal static class NewGroups {
 	/// Why a row-16 group cannot take a member of a kind in a member slot,
 	/// or null when it can: it is not that kind unless its base is a group of that kind,
 	/// a slot after the last is past it, and a slot some record of it fills is taken
-	/// (<see cref="MissionDocument.MemberSlotFree"/>).
+	/// (<see cref="Es2MissionDocument.MemberSlotFree"/>).
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="group">The group's GUID.</param>
@@ -195,7 +195,7 @@ internal static class NewGroups {
 	/// <param name="lastSlot">The last member slot the kind may take.</param>
 	/// <param name="notKind">The reason given when the group is not of the kind.</param>
 	/// <param name="past">The reason given for a slot after the last.</param>
-	internal static string? WhyNoJoinSlot(MissionDocument document, short group, int slot, short memberKind, int lastSlot,
+	internal static string? WhyNoJoinSlot(Es2MissionDocument document, short group, int slot, short memberKind, int lastSlot,
 			string notKind, string past) =>
 		document.Layout.Entry<MissionGroup164>(group)?.Fields.MemberKind != memberKind ? notKind
 			: slot < 0 || slot > lastSlot ? past
@@ -204,7 +204,7 @@ internal static class NewGroups {
 
 	/// <summary>
 	/// Appends a member to a roster row and names it in a group's
-	/// first free member slot, in the record supplying that slot, as one <see cref="MissionDocument.Change"/>; answers the
+	/// first free member slot, in the record supplying that slot, as one <see cref="Es2MissionDocument.Change"/>; answers the
 	/// member's GUID. The caller has checked the join.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
@@ -212,13 +212,13 @@ internal static class NewGroups {
 	/// <param name="group">The group's GUID.</param>
 	/// <param name="member">The member to append.</param>
 	/// <param name="memberGuid">The member's GUID.</param>
-	internal static MsnEdit Join(MissionDocument document, int row, short group, MapObject member, out short memberGuid) =>
+	internal static MsnEdit Join(Es2MissionDocument document, int row, short group, MapObject member, out short memberGuid) =>
 		Join(document, row, group, document.FreeMemberSlot(group), member, out memberGuid);
 
 	/// <summary>
 	/// Appends a member to a roster row and names it in a member slot
 	/// of a group, in the record supplying that slot, as one
-	/// <see cref="MissionDocument.Change"/>; answers the member's GUID. The caller has checked the join.
+	/// <see cref="Es2MissionDocument.Change"/>; answers the member's GUID. The caller has checked the join.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="row">The roster row.</param>
@@ -226,11 +226,11 @@ internal static class NewGroups {
 	/// <param name="slot">The member slot to name it in.</param>
 	/// <param name="member">The member to append.</param>
 	/// <param name="memberGuid">The member's GUID.</param>
-	internal static MsnEdit Join(MissionDocument document, int row, short group, int slot, MapObject member, out short memberGuid) {
+	internal static MsnEdit Join(Es2MissionDocument document, int row, short group, int slot, MapObject member, out short memberGuid) {
 		short added = -1;
 		var change = document.Change(() => {
 			document.Append(row, member, out added);
-			document.SetField(MsnField.GroupMember(slot), group, added);
+			document.SetField(Es2Field.GroupMember(slot), group, added);
 		});
 		memberGuid = added;
 		return change;

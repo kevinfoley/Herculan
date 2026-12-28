@@ -23,7 +23,7 @@ internal sealed record ConditionUses(IReadOnlyList<ConditionUse> Shown, int Temp
 /// <para>The edits wait for the frame's ImGui to be rendered (<see cref="RunRequest"/>).</para>
 /// </summary>
 internal sealed class ConditionEditor : IEditorTool {
-	private readonly MissionDocument _source;
+	private readonly Es2MissionDocument _source;
 	private readonly MissionIndex _index;
 	private readonly MissionNames _names;
 	private readonly EditHistory _history;
@@ -33,7 +33,7 @@ internal sealed class ConditionEditor : IEditorTool {
 	private Func<string?>? _requested;
 
 	/// <param name="names">What the Used by list names the records it lists by.</param>
-	public ConditionEditor(MissionDocument source, MissionIndex index, MissionNames names, EditHistory history, SceneSync sync,
+	public ConditionEditor(Es2MissionDocument source, MissionIndex index, MissionNames names, EditHistory history, SceneSync sync,
 			SelectionState selection, ObjectDeleter deleter) {
 		_source = source;
 		_index = index;
@@ -45,7 +45,7 @@ internal sealed class ConditionEditor : IEditorTool {
 	}
 
 	/// <summary>The mission as its <c>.MSN</c>, whose row 1 the views read.</summary>
-	public MissionDocument Source => _source;
+	public Es2MissionDocument Source => _source;
 
 	/// <summary>Row 1's records in file order.</summary>
 	public IReadOnlyList<MissionCondition14> Listed => ConditionEditing.Records(_source);
@@ -60,7 +60,7 @@ internal sealed class ConditionEditor : IEditorTool {
 	/// <summary>Asks for a new range over a draw, which is then selected.</summary>
 	/// <param name="draw">The draw's GUID.</param>
 	public void RequestCreateRange(short draw) =>
-		Create((MissionDocument source, out short guid) => ConditionEditing.CreateRange(source, draw, out guid));
+		Create((Es2MissionDocument source, out short guid) => ConditionEditing.CreateRange(source, draw, out guid));
 
 	/// <summary>Asks for a flag test to read a flag.</summary>
 	/// <param name="guid">The flag test's GUID.</param>
@@ -224,7 +224,7 @@ internal sealed class ConditionEditor : IEditorTool {
 
 	// A route, trigger area, action, timer, group or objective <record> as a link selecting it by its GUID or row-17 index,
 	// named from the layout (MissionNames). Null for a record of any other row.
-	private ConditionUse? Selectable(MissionDocument source, MsnRecordId record) {
+	private ConditionUse? Selectable(Es2MissionDocument source, MsnRecordId record) {
 		if (record.Row == 17) {
 			return new ConditionUse(_names.Objective(record.Index).Full, new ObjectiveSelection(record.Index));
 		}
@@ -250,7 +250,7 @@ internal sealed class ConditionEditor : IEditorTool {
 		return new ConditionUse(_names.Object(key).Full, target);
 	}
 
-	private delegate MsnEdit Creating(MissionDocument source, out short guid);
+	private delegate MsnEdit Creating(Es2MissionDocument source, out short guid);
 
 	private void Create(Creating create) {
 		_requested = () => {
@@ -259,7 +259,7 @@ internal sealed class ConditionEditor : IEditorTool {
 		};
 	}
 
-	private void Ask(short guid, Func<MissionDocument, MsnEdit> edit) =>
+	private void Ask(short guid, Func<Es2MissionDocument, MsnEdit> edit) =>
 		_requested = () => WhyFixed(guid) ?? Commit(() => edit(_source), () => guid);
 
 	// Makes the change, rebuilding from it, records it as one step of the history, and selects the condition of row-1 GUID

@@ -75,7 +75,7 @@ internal sealed class TerrainSculptor : IEditorTool {
 
 	private static readonly Vector3 RingColor = new(1f, 0.75f, 0.35f);
 
-	private readonly MissionDocument _source;
+	private readonly Es2MissionDocument _source;
 	private readonly SimWorld _world;
 	private readonly EditHistory _history;
 	private readonly TerrainLeveller _leveller;
@@ -91,7 +91,7 @@ internal sealed class TerrainSculptor : IEditorTool {
 	private bool _raised;
 	private bool _copyRequested;
 
-	public TerrainSculptor(MissionDocument source, SimWorld world, MissionIndex index, EditHistory history,
+	public TerrainSculptor(Es2MissionDocument source, SimWorld world, MissionIndex index, EditHistory history,
 			TerrainLeveller leveller, SceneSync sync, TerrainChanger changer, DrapedLines drape) {
 		_source = source;
 		_world = world;

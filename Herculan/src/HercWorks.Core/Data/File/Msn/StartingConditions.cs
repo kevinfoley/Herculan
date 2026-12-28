@@ -15,12 +15,12 @@ public static class StartingConditions {
 	/// <param name="document">The mission document.</param>
 	/// <param name="row">The roster row.</param>
 	/// <param name="guid">The GUID.</param>
-	public static short Current(MissionDocument document, int row, short guid) =>
-		BaseFieldValues.Current(document, MsnField.StartingCondition(row), guid);
+	public static short Current(Es2MissionDocument document, int row, short guid) =>
+		BaseFieldValues.Current(document, Es2Field.StartingCondition(row), guid);
 
 	/// <inheritdoc cref="BaseFieldValues.Overrides"/>
-	public static IReadOnlyList<FieldOverride> Overrides(MissionDocument document, int row, short guid) =>
-		BaseFieldValues.Overrides(document, MsnField.StartingCondition(row), guid);
+	public static IReadOnlyList<FieldOverride> Overrides(Es2MissionDocument document, int row, short guid) =>
+		BaseFieldValues.Overrides(document, Es2Field.StartingCondition(row), guid);
 
 	/// <summary>
 	/// Why a roster GUID's starting condition cannot be set, or null when
@@ -30,7 +30,7 @@ public static class StartingConditions {
 	/// <param name="document">The mission document.</param>
 	/// <param name="row">The roster row.</param>
 	/// <param name="guid">The GUID.</param>
-	public static string? WhyFixed(MissionDocument document, int row, short guid) {
+	public static string? WhyFixed(Es2MissionDocument document, int row, short guid) {
 		if (!Carries(row)) {
 			throw new ArgumentOutOfRangeException(nameof(row), row, "Rows 12 and 14 carry a starting condition.");
 		}
@@ -47,12 +47,12 @@ public static class StartingConditions {
 	/// <param name="row">The roster row.</param>
 	/// <param name="guid">The GUID.</param>
 	/// <param name="value">The starting condition.</param>
-	public static MsnEdit Set(MissionDocument document, int row, short guid, short value) {
+	public static MsnEdit Set(Es2MissionDocument document, int row, short guid, short value) {
 		if (WhyFixed(document, row, guid) is { } reason) {
 			throw new InvalidOperationException(reason);
 		}
 
-		return BaseFieldValues.Set(document, MsnField.StartingCondition(row), guid, value,
+		return BaseFieldValues.Set(document, Es2Field.StartingCondition(row), guid, value,
 			$"The random table it picks from gives it another starting condition, so it can't be set to {value}% here.");
 	}
 }

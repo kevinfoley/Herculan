@@ -27,7 +27,7 @@ public readonly record struct TextOwner(int Row, int Record, MissionTextList? Li
 }
 
 /// <summary>
-/// The mission's text as record edits of a <see cref="MissionDocument"/>'s <c>.ENG</c> and the rows that reference it: a
+/// The mission's text as record edits of a <see cref="Es2MissionDocument"/>'s <c>.ENG</c> and the rows that reference it: a
 /// line's text, row 4's line lists, and the ids and line count new text needs. What the <c>.ENG</c> holds and how the load
 /// turns it into <c>data\mission.str</c> is docs/retail/formats/msn-mission-file.md#the-eng-string-table.
 ///
@@ -66,15 +66,15 @@ public static class MissionTextEditing {
 
 	/// <summary>
 	/// How many lines the mission's text takes in every version of the mission at once: one per <c>.ENG</c> id
-	/// (<see cref="MissionLayout.Lines"/>), each of which places a <c>mission.str</c> line in a version whose records of it survive.
+	/// (<see cref="Es2MissionLayout.Lines"/>), each of which places a <c>mission.str</c> line in a version whose records of it survive.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
-	public static int Lines(MissionDocument document) => document.Layout.Lines.Count;
+	public static int Lines(Es2MissionDocument document) => document.Layout.Lines.Count;
 
 	/// <summary>Why more lines cannot be added to the mission's text, or null when they can.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="adding">How many lines are to be added.</param>
-	public static string? WhyNoLines(MissionDocument document, int adding) {
+	public static string? WhyNoLines(Es2MissionDocument document, int adding) {
 		int lines = Lines(document) + adding;
 		return lines > LineCap ? $"The mission's text would run to {lines} lines; the simulator reads only the first {LineCap}." : null;
 	}
@@ -98,7 +98,7 @@ public static class MissionTextEditing {
 	/// <summary>The ids a text owner references now: a failure text's (<see cref="FailureIds"/>), or the one id in the field.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="owner">The text owner.</param>
-	public static IReadOnlyList<short> IdsOf(MissionDocument document, TextOwner owner) =>
+	public static IReadOnlyList<short> IdsOf(Es2MissionDocument document, TextOwner owner) =>
 		References(document).Where(reference => reference.Owner == owner).Select(reference => reference.Id).ToList();
 
 	/// <summary>
@@ -106,7 +106,7 @@ public static class MissionTextEditing {
 	/// it references: one per field, and a failure text's three.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
-	public static IEnumerable<(TextOwner Owner, short Id)> References(MissionDocument document) {
+	public static IEnumerable<(TextOwner Owner, short Id)> References(Es2MissionDocument document) {
 		var mission = document.Mission;
 		var texts = mission.Texts ?? [];
 		for (int record = 0; record < texts.Length; record++) {
@@ -152,7 +152,7 @@ public static class MissionTextEditing {
 	/// <summary>Whether a field other than the owner references one of the ids the owner does.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="owner">The text owner.</param>
-	public static bool Shared(MissionDocument document, TextOwner owner) {
+	public static bool Shared(Es2MissionDocument document, TextOwner owner) {
 		var ids = IdsOf(document, owner);
 		return References(document).Any(reference => reference.Owner != owner && ids.Contains(reference.Id));
 	}
@@ -164,7 +164,7 @@ public static class MissionTextEditing {
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="count">How many consecutive ids are needed.</param>
-	public static short NewIds(MissionDocument document, int count) {
+	public static short NewIds(Es2MissionDocument document, int count) {
 		int largest = -1;
 		foreach (var entry in document.Text?.Strings ?? []) {
 			largest = Math.Max(largest, entry.Guid);
@@ -200,7 +200,7 @@ public static class MissionTextEditing {
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="id">The <c>.ENG</c> id.</param>
-	public static int? SupplierOf(MissionDocument document, short id) => document.Layout.Line(id)?.Supplier;
+	public static int? SupplierOf(Es2MissionDocument document, short id) => document.Layout.Line(id)?.Supplier;
 
 	/// <summary>
 	/// The text an id's line shows, without its NUL and the one trailing newline the simulator's load strips
@@ -208,7 +208,7 @@ public static class MissionTextEditing {
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="id">The <c>.ENG</c> id.</param>
-	public static string? LineText(MissionDocument document, short id) =>
+	public static string? LineText(Es2MissionDocument document, short id) =>
 		SupplierOf(document, id) is { } record ? Shown(document.Text!.Strings![record].Val) : null;
 
 	/// <summary>
@@ -222,7 +222,7 @@ public static class MissionTextEditing {
 	/// <param name="owner">The text owner.</param>
 	/// <param name="part">The part: a failure text's line 0 to 2, or 0 for a slot's one line.</param>
 	/// <param name="text">The text to set.</param>
-	public static MsnEdit SetLine(MissionDocument document, TextOwner owner, int part, string text) {
+	public static MsnEdit SetLine(Es2MissionDocument document, TextOwner owner, int part, string text) {
 		var ids = IdsOf(document, owner);
 		if (part < 0 || part >= ids.Count) {
 			throw new InvalidOperationException("There is no such line to edit.");
@@ -243,7 +243,7 @@ public static class MissionTextEditing {
 	/// <param name="document">The mission document.</param>
 	/// <param name="id">The <c>.ENG</c> id.</param>
 	/// <param name="condition">The condition the record carries.</param>
-	public static int? RecordUnder(MissionDocument document, short id, short condition) {
+	public static int? RecordUnder(Es2MissionDocument document, short id, short condition) {
 		var strings = document.Text?.Strings ?? [];
 		for (int i = strings.Length - 1; i >= 0; i--) {
 			if (strings[i].Guid == id && strings[i].ConditionRef == condition) {
@@ -258,7 +258,7 @@ public static class MissionTextEditing {
 	/// <param name="document">The mission document.</param>
 	/// <param name="id">The <c>.ENG</c> id.</param>
 	/// <param name="condition">The condition the record carries.</param>
-	public static string? TextUnder(MissionDocument document, short id, short condition) =>
+	public static string? TextUnder(Es2MissionDocument document, short id, short condition) =>
 		RecordUnder(document, id, condition) is { } record ? Shown(document.Text!.Strings![record].Val) : null;
 
 	/// <summary>
@@ -271,7 +271,7 @@ public static class MissionTextEditing {
 	/// <param name="part">The part, as <see cref="SetLine"/> takes it.</param>
 	/// <param name="condition">The condition the record carries.</param>
 	/// <param name="text">The text to set.</param>
-	public static MsnEdit SetLineUnder(MissionDocument document, TextOwner owner, int part, short condition, string text) {
+	public static MsnEdit SetLineUnder(Es2MissionDocument document, TextOwner owner, int part, short condition, string text) {
 		var ids = IdsOf(document, owner);
 		if (part < 0 || part >= ids.Count) {
 			throw new InvalidOperationException("There is no such line to edit.");
@@ -286,7 +286,7 @@ public static class MissionTextEditing {
 
 	// Sets .ENG record <supplier>, of line <part> of <ids>, which <owner> references, to <text>, giving <owner> its own copy
 	// first when it shares the ids.
-	private static MsnEdit SetRecord(MissionDocument document, TextOwner owner, IReadOnlyList<short> ids, int part, int supplier, string text) {
+	private static MsnEdit SetRecord(Es2MissionDocument document, TextOwner owner, IReadOnlyList<short> ids, int part, int supplier, string text) {
 		int lines = Lines(document);
 		return document.Change(() => {
 			int record = supplier;
@@ -308,7 +308,7 @@ public static class MissionTextEditing {
 	/// <c>TRAIN1</c> and <c>TRAIN3</c> have none.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
-	public static int? PackageRecord(MissionDocument document) => document.Mission.Texts is { Length: > 0 } ? 0 : null;
+	public static int? PackageRecord(Es2MissionDocument document) => document.Mission.Texts is { Length: > 0 } ? 0 : null;
 
 	/// <summary>
 	/// The index of the mission's text package (<see cref="PackageRecord"/>), appended when it has none: unconditioned, every
@@ -319,7 +319,7 @@ public static class MissionTextEditing {
 	/// left <c>-1</c> by the load, as 8 of the 60 carry it. Made inside the caller's change.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
-	internal static int EnsurePackage(MissionDocument document) {
+	internal static int EnsurePackage(Es2MissionDocument document) {
 		if (PackageRecord(document) is { } record) {
 			return record;
 		}
@@ -342,7 +342,7 @@ public static class MissionTextEditing {
 	/// <summary>The ids in a list's filled slots of the mission's text package, in slot order, with each slot.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="list">The list.</param>
-	public static IReadOnlyList<(int Slot, short Id)> Filled(MissionDocument document, MissionTextList list) {
+	public static IReadOnlyList<(int Slot, short Id)> Filled(Es2MissionDocument document, MissionTextList list) {
 		if (PackageRecord(document) is not { } record || document.Mission.Texts?[record] is not { } package) {
 			return [];
 		}
@@ -353,7 +353,7 @@ public static class MissionTextEditing {
 	/// <summary>Why no line can be added to a list, or null when one can.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="list">The list.</param>
-	public static string? WhyNoAdd(MissionDocument document, MissionTextList list) {
+	public static string? WhyNoAdd(Es2MissionDocument document, MissionTextList list) {
 		var filled = Filled(document, list);
 		int next = filled.Count == 0 ? 0 : filled[^1].Slot + 1;
 		return next >= Capacity(list) ? $"All {Capacity(list)} slots are filled." : WhyNoLines(document, 1);
@@ -367,7 +367,7 @@ public static class MissionTextEditing {
 	/// <param name="document">The mission document.</param>
 	/// <param name="list">The list to add the line to.</param>
 	/// <param name="id">The new line's id.</param>
-	public static MsnEdit AddLine(MissionDocument document, MissionTextList list, out short id) {
+	public static MsnEdit AddLine(Es2MissionDocument document, MissionTextList list, out short id) {
 		if (WhyNoAdd(document, list) is { } reason) {
 			throw new InvalidOperationException(reason);
 		}
@@ -393,7 +393,7 @@ public static class MissionTextEditing {
 	/// <param name="document">The mission document.</param>
 	/// <param name="list">The list.</param>
 	/// <param name="slot">The slot to remove.</param>
-	public static MsnEdit RemoveLine(MissionDocument document, MissionTextList list, int slot) {
+	public static MsnEdit RemoveLine(Es2MissionDocument document, MissionTextList list, int slot) {
 		int record = PackageRecord(document) ?? throw new InvalidOperationException("The mission has no text package.");
 		var lines = LinesOf(document.Mission.Texts![record], list);
 		if (slot < 0 || slot >= lines.Length || lines[slot] == -1) {
@@ -416,7 +416,7 @@ public static class MissionTextEditing {
 	/// <param name="list">The list.</param>
 	/// <param name="slot">The first slot.</param>
 	/// <param name="to">The second slot.</param>
-	public static MsnEdit MoveLine(MissionDocument document, MissionTextList list, int slot, int to) {
+	public static MsnEdit MoveLine(Es2MissionDocument document, MissionTextList list, int slot, int to) {
 		int record = PackageRecord(document) ?? throw new InvalidOperationException("The mission has no text package.");
 		var lines = LinesOf(document.Mission.Texts![record], list);
 		if (slot < 0 || to < 0 || slot >= lines.Length || to >= lines.Length || lines[slot] == -1 || lines[to] == -1) {
@@ -434,7 +434,7 @@ public static class MissionTextEditing {
 	/// <summary>Removes every <c>.ENG</c> record of each of some ids that no field references any more.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="ids">The ids to check.</param>
-	internal static void RemoveUnreferenced(MissionDocument document, IReadOnlyCollection<short> ids) {
+	internal static void RemoveUnreferenced(Es2MissionDocument document, IReadOnlyCollection<short> ids) {
 		var referenced = References(document).Select(reference => reference.Id).ToHashSet();
 		var gone = ids.Where(id => !referenced.Contains(id)).ToList();
 		if (gone.Count > 0 && (document.Text?.Strings ?? []).Any(entry => gone.Contains(entry.Guid))) {
@@ -445,7 +445,7 @@ public static class MissionTextEditing {
 	/// <summary>Throws when the text has grown past <see cref="LineCap"/> lines (<see cref="Lines"/>) from a starting count.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="before">The line count before the edit.</param>
-	internal static void CheckLines(MissionDocument document, int before) {
+	internal static void CheckLines(Es2MissionDocument document, int before) {
 		int lines = Lines(document);
 		if (lines > before && lines > LineCap) {
 			throw new InvalidOperationException($"The mission's text would run to {lines} lines; the simulator reads only the first {LineCap}.");
@@ -474,7 +474,7 @@ public static class MissionTextEditing {
 
 	// Gives <owner> its own copy of <ids>, every record of each copied under consecutive new ids in order, and points the
 	// field at the copy; answers the copy of record <supplier>, of id <id>. Made inside the caller's change.
-	private static int OwnCopy(MissionDocument document, TextOwner owner, IReadOnlyList<short> ids, short id, int supplier) {
+	private static int OwnCopy(Es2MissionDocument document, TextOwner owner, IReadOnlyList<short> ids, short id, int supplier) {
 		var strings = document.Text!.Strings!;
 		int ordinal = strings.Take(supplier).Count(entry => entry.Guid == id);
 		short first = NewIds(document, ids.Count);

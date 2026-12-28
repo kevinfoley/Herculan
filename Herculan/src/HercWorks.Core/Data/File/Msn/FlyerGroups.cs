@@ -3,7 +3,7 @@ using HercWorks.Core.Data.File.Msn.Script;
 namespace HercWorks.Core.Data.File.Msn;
 
 /// <summary>
-/// Adds flyers to a <see cref="MissionDocument"/>, as record edits: a flyer in a new group of its own, or a flyer joining
+/// Adds flyers to a <see cref="Es2MissionDocument"/>, as record edits: a flyer in a new group of its own, or a flyer joining
 /// an existing flyer group.
 ///
 /// <para>A new group is built as <see cref="HercGroups"/> builds a HERC's (<see cref="NewGroups"/>): a route of one
@@ -17,7 +17,7 @@ namespace HercWorks.Core.Data.File.Msn;
 /// (<c>values --row 13 --where TypeIndex!=-1</c>); each count is beside its constant.</para>
 ///
 /// <para>A flyer joining a group takes the group's first member slot no record of the group's GUID fills in any state
-/// (<see cref="MissionDocument.FreeMemberSlot"/>), up to <see cref="LastJoinSlot"/>, and its side; its record names no
+/// (<see cref="Es2MissionDocument.FreeMemberSlot"/>), up to <see cref="LastJoinSlot"/>, and its side; its record names no
 /// point, so it flies in its formation place.</para>
 ///
 /// <para>Block 8 holds DBSIM's <see cref="ScriptDatLint.FlyerSlotCap"/> flyer slots
@@ -42,7 +42,7 @@ public static class FlyerGroups {
 	private const short Constant100 = 100;
 
 	/// <summary>
-	/// A flyer of a <c>nam\FLYERS.NAM</c> type, as a GUID-only record (<see cref="MissionDocument.Append"/>
+	/// A flyer of a <c>nam\FLYERS.NAM</c> type, as a GUID-only record (<see cref="Es2MissionDocument.Append"/>
 	/// gives it one), unconditioned and picking from no random table: no point or heading of its own (84 of 84 name none), firing no
 	/// action (no engaged action in 84, no defeated action in 60) and writing no counter (84 of 84).
 	/// </summary>
@@ -59,12 +59,12 @@ public static class FlyerGroups {
 
 	/// <summary>Why no flyer can be added to a document, or null when one can.</summary>
 	/// <param name="document">The mission document.</param>
-	public static string? WhyNoAdd(MissionDocument document) => RosterLimits.WhyNoRoom(document.Layout, FlyerRow, 1);
+	public static string? WhyNoAdd(Es2MissionDocument document) => RosterLimits.WhyNoRoom(document.Layout, FlyerRow, 1);
 
 	/// <summary>
 	/// Adds a flyer in a new group on a side (0 human, 1 Cybrid), standing on a route of
 	/// one waypoint at a position and given its first order there
-	/// (<see cref="NewGroups.FirstOrder"/>), as one <see cref="MissionDocument.Change"/>; answers the flyer's row-13 GUID and the
+	/// (<see cref="NewGroups.FirstOrder"/>), as one <see cref="Es2MissionDocument.Change"/>; answers the flyer's row-13 GUID and the
 	/// group's row-16 GUID. Throws <see cref="InvalidOperationException"/> when <see cref="WhyNoAdd"/> refuses it, or a Cybrid
 	/// group's mission has no group 0.
 	/// </summary>
@@ -75,7 +75,7 @@ public static class FlyerGroups {
 	/// <param name="y">The waypoint's Y.</param>
 	/// <param name="guid">Receives the flyer's row-13 GUID.</param>
 	/// <param name="group">Receives the group's row-16 GUID.</param>
-	public static MsnEdit Create(MissionDocument document, FlyerRosterEntry102 flyer, short side, int x, int y,
+	public static MsnEdit Create(Es2MissionDocument document, FlyerRosterEntry102 flyer, short side, int x, int y,
 			out short guid, out short group) {
 		if (WhyNoAdd(document) is { } reason) {
 			throw new InvalidOperationException(reason);
@@ -91,20 +91,20 @@ public static class FlyerGroups {
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="group">The group's row-16 GUID.</param>
-	public static string? WhyNoJoin(MissionDocument document, short group) =>
+	public static string? WhyNoJoin(Es2MissionDocument document, short group) =>
 		NewGroups.WhyNoJoin(document, group, FlyerRoster, LastJoinSlot, "It is not a flyer group.",
 			$"Its formation has places for {LastJoinSlot + 1} flyers, and each is taken.");
 
 	/// <summary>
 	/// Adds a flyer to a flyer group in its first free member slot, as one
-	/// <see cref="MissionDocument.Change"/>; answers the flyer's row-13 GUID. Throws <see cref="InvalidOperationException"/>
+	/// <see cref="Es2MissionDocument.Change"/>; answers the flyer's row-13 GUID. Throws <see cref="InvalidOperationException"/>
 	/// when <see cref="WhyNoAdd"/> or <see cref="WhyNoJoin"/> refuses it.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="group">The flyer group's row-16 GUID.</param>
 	/// <param name="flyer">The flyer.</param>
 	/// <param name="guid">Receives the flyer's row-13 GUID.</param>
-	public static MsnEdit Join(MissionDocument document, short group, FlyerRosterEntry102 flyer, out short guid) {
+	public static MsnEdit Join(Es2MissionDocument document, short group, FlyerRosterEntry102 flyer, out short guid) {
 		if ((WhyNoAdd(document) ?? WhyNoJoin(document, group)) is { } reason) {
 			throw new InvalidOperationException(reason);
 		}
@@ -119,13 +119,13 @@ public static class FlyerGroups {
 	/// <param name="document">The mission document.</param>
 	/// <param name="group">The group's row-16 GUID.</param>
 	/// <param name="slot">The member slot.</param>
-	public static string? WhyNoJoinSlot(MissionDocument document, short group, int slot) =>
+	public static string? WhyNoJoinSlot(Es2MissionDocument document, short group, int slot) =>
 		NewGroups.WhyNoJoinSlot(document, group, slot, FlyerRoster, LastJoinSlot, "It is not a flyer group.",
 			$"Its formation has places for {LastJoinSlot + 1} flyers.");
 
 	/// <summary>
 	/// Adds a flyer to a flyer group in a member slot, as one
-	/// <see cref="MissionDocument.Change"/>; answers the flyer's row-13 GUID. Throws <see cref="InvalidOperationException"/>
+	/// <see cref="Es2MissionDocument.Change"/>; answers the flyer's row-13 GUID. Throws <see cref="InvalidOperationException"/>
 	/// when <see cref="WhyNoAdd"/> or <see cref="WhyNoJoinSlot"/> refuses it.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
@@ -133,7 +133,7 @@ public static class FlyerGroups {
 	/// <param name="slot">The member slot.</param>
 	/// <param name="flyer">The flyer.</param>
 	/// <param name="guid">Receives the flyer's row-13 GUID.</param>
-	public static MsnEdit JoinSlot(MissionDocument document, short group, int slot, FlyerRosterEntry102 flyer, out short guid) {
+	public static MsnEdit JoinSlot(Es2MissionDocument document, short group, int slot, FlyerRosterEntry102 flyer, out short guid) {
 		if ((WhyNoAdd(document) ?? WhyNoJoinSlot(document, group, slot)) is { } reason) {
 			throw new InvalidOperationException(reason);
 		}

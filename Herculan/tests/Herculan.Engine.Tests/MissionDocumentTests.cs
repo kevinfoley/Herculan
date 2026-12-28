@@ -6,7 +6,7 @@ using static Herculan.Engine.Tests.SyntheticMsn;
 namespace Herculan.Engine.Tests;
 
 /// <summary>
-/// <see cref="MissionDocument"/> over small synthetic missions: each edit writes the <c>.MSN</c> record that supplies the
+/// <see cref="Es2MissionDocument"/> over small synthetic missions: each edit writes the <c>.MSN</c> record that supplies the
 /// value, so the generated <c>script.dat</c> carries it through every later generation, and undo puts the records back.
 /// </summary>
 public class MissionDocumentTests {
@@ -22,9 +22,9 @@ public class MissionDocumentTests {
 
 		document.Change(() => {
 			document.PlacePoint(-1, 1, 500, 600, 0, out short point);
-			document.SetField(MsnField.BasePosition, 1, point);
+			document.SetField(Es2Field.BasePosition, 1, point);
 		});
-		document.SetField(MsnField.GroupSide, 1, Cybrid);
+		document.SetField(Es2Field.GroupSide, 1, Cybrid);
 
 		var script = document.Script;
 		Assert.Equal((500, 600), (script.Coordinates[script.Bases[0].PositionRef].X, script.Coordinates[script.Bases[0].PositionRef].Y));
@@ -43,8 +43,8 @@ public class MissionDocumentTests {
 
 		var edit = document.Change(() => {
 			document.PlacePoint(-1, 1, 500, 600, 0, out short point);
-			document.SetField(MsnField.BasePosition, 1, point);
-			document.SetField(MsnField.GroupSide, 1, Cybrid);
+			document.SetField(Es2Field.BasePosition, 1, point);
+			document.SetField(Es2Field.GroupSide, 1, Cybrid);
 		});
 		byte[] edited = Write(document);
 
@@ -109,7 +109,7 @@ public class MissionDocumentTests {
 
 		document.Change(() => {
 			document.PlacePoint(-1, 1, 900, 0, 0, out short point);
-			document.SetField(MsnField.BasePosition, 2, point);
+			document.SetField(Es2Field.BasePosition, 2, point);
 		});
 
 		var script = document.Script;
@@ -133,7 +133,7 @@ public class MissionDocumentTests {
 			.Add(12, Mech(-1, type: 0, condition: 11, weapons: [15, 8, 8], ammo: [1]))
 			.Add(12, Mech(2, type: -1, tableKey: 7)));
 
-		document.SetField(MsnField.MechType, 2, 4);
+		document.SetField(Es2Field.MechType, 2, 4);
 
 		var herc = document.Script.Mechs[0];
 		Assert.Equal(4, herc.TypeIndex);
@@ -156,10 +156,10 @@ public class MissionDocumentTests {
 			.Add(12, Mech(2, type: -1, tableKey: 7)));
 
 		document.Change(() => {
-			document.SetField(MsnField.MechType, 2, 4);
-			document.SetField(MsnField.MechWeapon(0), 2, 9);
+			document.SetField(Es2Field.MechType, 2, 4);
+			document.SetField(Es2Field.MechWeapon(0), 2, 9);
 		});
-		document.SetField(MsnField.MechWeapon(1), 2, 9);
+		document.SetField(Es2Field.MechWeapon(1), 2, 9);
 
 		var herc = document.Script.Mechs[0];
 		Assert.Equal(4, herc.TypeIndex);
@@ -229,7 +229,7 @@ public class MissionDocumentTests {
 			.Add(16, Group(1, kind: 2, position: -1, condition: -1, 7))
 			.Add(16, Group(1, kind: 2, position: -1, condition: -1, 7)));
 
-		document.SetField(MsnField.GroupMember(0), 1, -1);
+		document.SetField(Es2Field.GroupMember(0), 1, -1);
 
 		Assert.Equal(-1, document.Script.Groups[0].MemberRefs[0]);
 	}
@@ -244,7 +244,7 @@ public class MissionDocumentTests {
 
 		Assert.Throws<InvalidOperationException>(() => document.Change(() => {
 			document.PlacePoint(-1, 1, 500, 0, 0, out _);
-			document.SetField(MsnField.BasePosition, 99, 0);
+			document.SetField(Es2Field.BasePosition, 99, 0);
 		}));
 
 		Assert.Equal(opened, Write(document));
@@ -300,7 +300,7 @@ public class MissionDocumentTests {
 			.Add(16, Group(1, kind: 2))
 			.Add(16, Group(1, kind: 2, condition: HoldsAtOpen)));
 
-		document.SetField(MsnField.GroupSide, 1, Cybrid);
+		document.SetField(Es2Field.GroupSide, 1, Cybrid);
 
 		Assert.Equal(new short[] { Cybrid, 0 }, document.Mission.Groups!.Select(record => record.Side));
 	}
@@ -355,9 +355,9 @@ public class MissionDocumentTests {
 		return words;
 	}
 
-	private static MissionDocument Open(SyntheticMsn msn, Func<Func<short, int>>? newRoll = null) =>
-		MissionDocument.Read(msn.Bytes(), null, new MissionGeneration(new short[MissionGenerator.CampaignFlagCount],
+	private static Es2MissionDocument Open(SyntheticMsn msn, Func<Func<short, int>>? newRoll = null) =>
+		Es2MissionDocument.Read(msn.Bytes(), null, new MissionGeneration(new short[MissionGenerator.CampaignFlagCount],
 			new short?[MissionGeneration.HeaderWords], newRoll ?? (() => _ => 0)));
 
-	private static byte[] Write(MissionDocument document) => new MissionFileTransformer().Write(document.Mission)!;
+	private static byte[] Write(Es2MissionDocument document) => new MissionFileTransformer().Write(document.Mission)!;
 }

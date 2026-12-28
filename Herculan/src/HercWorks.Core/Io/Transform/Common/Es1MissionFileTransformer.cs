@@ -1,3 +1,4 @@
+using HercWorks.Core.Data.File.Msn;
 using HercWorks.Core.Data.File.Msn.Es1;
 
 namespace HercWorks.Core.Io.Transform.Common;
@@ -113,7 +114,7 @@ public class Es1MissionFileTransformer : ByteTransformer<Es1MissionFile> {
 		}
 	}
 
-	private Es1Condition ParseCondition() => new() {
+	private MissionCondition14 ParseCondition() => new() {
 		GUID = IndexShortLE(),
 		ConditionRef = IndexShortLE(),
 		Type = IndexShortLE(),
@@ -128,32 +129,32 @@ public class Es1MissionFileTransformer : ByteTransformer<Es1MissionFile> {
 		HeaderWords = IndexShortLEArray(10),
 	};
 
-	private Es1Point ParsePoint() => new() {
+	private MapPoint22 ParsePoint() => new() {
 		GUID = IndexShortLE(),
 		ConditionRef = IndexShortLE(),
 		RandomTableKey = IndexShortLE(),
-		Word06 = IndexShortLE(),
+		Unk06 = IndexShortLE(),
 		SumFlag = IndexShortLE(),
 		X = IndexIntLE(),
 		Y = IndexIntLE(),
 		Z = IndexIntLE(),
 	};
 
-	private Es1Heading ParseHeading() => new() {
+	private Heading10 ParseHeading() => new() {
 		GUID = IndexShortLE(),
 		ConditionRef = IndexShortLE(),
 		RandomTableKey = IndexShortLE(),
-		Word06 = IndexShortLE(),
-		Value = IndexShortLE(),
+		Unk06 = IndexShortLE(),
+		Degrees = IndexShortLE(),
 	};
 
-	private Es1WaypointGroup ParseWaypointGroup() {
+	private WaypointGroup ParseWaypointGroup() {
 		Require(WaypointGroupFixedSize, "a waypoint group");
-		var group = new Es1WaypointGroup {
+		var group = new WaypointGroup {
 			GUID = IndexShortLE(),
 			ConditionRef = IndexShortLE(),
 			RandomTableKey = IndexShortLE(),
-			Word06 = IndexShortLE(),
+			Unk06 = IndexShortLE(),
 		};
 
 		int at = Index;
@@ -166,13 +167,13 @@ public class Es1MissionFileTransformer : ByteTransformer<Es1MissionFile> {
 		return group;
 	}
 
-	private Es1TriggerArea ParseTriggerArea() => new() {
+	private TriggerArea12 ParseTriggerArea() => new() {
 		GUID = IndexShortLE(),
 		ConditionRef = IndexShortLE(),
-		Word04 = IndexShortLE(),
+		Unk04 = IndexShortLE(),
 		Shape = IndexShortLE(),
 		PointRef = IndexShortLE(),
-		Word0A = IndexShortLE(),
+		SecondPointOrRadius = IndexShortLE(),
 	};
 
 	private Es1Action ParseAction() => new() {
@@ -280,17 +281,17 @@ public class Es1MissionFileTransformer : ByteTransformer<Es1MissionFile> {
 			});
 		}
 		WriteRow(w, data.Points, (w, e) => {
-			Words(w, e.GUID, e.ConditionRef, e.RandomTableKey, e.Word06, e.SumFlag);
+			Words(w, e.GUID, e.ConditionRef, e.RandomTableKey, e.Unk06, e.SumFlag);
 			w.Write(e.X);
 			w.Write(e.Y);
 			w.Write(e.Z);
 		});
-		WriteRow(w, data.Headings, (w, e) => Words(w, e.GUID, e.ConditionRef, e.RandomTableKey, e.Word06, e.Value));
+		WriteRow(w, data.Headings, (w, e) => Words(w, e.GUID, e.ConditionRef, e.RandomTableKey, e.Unk06, e.Degrees));
 		WriteRow(w, data.WaypointGroups, (w, e) => {
-			Words(w, e.GUID, e.ConditionRef, e.RandomTableKey, e.Word06, (short)e.Waypoints.Length);
+			Words(w, e.GUID, e.ConditionRef, e.RandomTableKey, e.Unk06, (short)e.Waypoints.Length);
 			Words(w, e.Waypoints);
 		});
-		WriteRow(w, data.TriggerAreas, (w, e) => Words(w, e.GUID, e.ConditionRef, e.Word04, e.Shape, e.PointRef, e.Word0A));
+		WriteRow(w, data.TriggerAreas, (w, e) => Words(w, e.GUID, e.ConditionRef, e.Unk04, e.Shape, e.PointRef, e.SecondPointOrRadius));
 		WriteRow(w, data.Actions, (w, e) => {
 			Words(w, e.GUID, e.ConditionRef, e.Word04, e.Type, e.Verb);
 			Words(w, e.AreaRefs);

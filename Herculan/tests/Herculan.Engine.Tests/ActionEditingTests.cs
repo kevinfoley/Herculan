@@ -202,7 +202,7 @@ public class ActionEditingTests {
 			.Add(12, Mech(2, type: 0, tableKey: 7))
 			.Add(16, Orders(Group(11, Hercs, position: -1, condition: -1, 2), 21))
 			.Add(15, GroupOrder(21, Squad)));
-		var field = MsnField.RosterAction(12, defeated: true);
+		var field = Es2Field.RosterAction(12, defeated: true);
 		Assert.NotNull(ActionWiring.WhyNoNone(document, field, 2));
 
 		ActionWiring.SetObjectAction(document, 12, 2, defeated: true, 4);
@@ -340,9 +340,9 @@ public class ActionEditingTests {
 		return group;
 	}
 
-	private static MissionDocument Open(SyntheticMsn msn) =>
-		MissionDocument.Read(msn.Bytes(), null, new MissionGeneration(new short[MissionGenerator.CampaignFlagCount],
+	private static Es2MissionDocument Open(SyntheticMsn msn) =>
+		Es2MissionDocument.Read(msn.Bytes(), null, new MissionGeneration(new short[MissionGenerator.CampaignFlagCount],
 			new short?[MissionGeneration.HeaderWords], () => _ => 0));
 
-	private static byte[] Write(MissionDocument document) => new MissionFileTransformer().Write(document.Mission)!;
+	private static byte[] Write(Es2MissionDocument document) => new MissionFileTransformer().Write(document.Mission)!;
 }

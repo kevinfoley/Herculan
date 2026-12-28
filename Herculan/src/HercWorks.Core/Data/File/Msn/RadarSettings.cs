@@ -11,11 +11,11 @@ public static class RadarSettings {
 	/// <summary>Whether a HERC's base states its radar on; throws for a GUID no record carries.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="guid">The HERC's GUID.</param>
-	public static bool Current(MissionDocument document, short guid) => BaseFieldValues.Current(document, MsnField.MechRadar, guid) != 0;
+	public static bool Current(Es2MissionDocument document, short guid) => BaseFieldValues.Current(document, Es2Field.MechRadar, guid) != 0;
 
 	/// <inheritdoc cref="BaseFieldValues.Overrides"/>
-	public static IReadOnlyList<FieldOverride> Overrides(MissionDocument document, short guid) =>
-		BaseFieldValues.Overrides(document, MsnField.MechRadar, guid);
+	public static IReadOnlyList<FieldOverride> Overrides(Es2MissionDocument document, short guid) =>
+		BaseFieldValues.Overrides(document, Es2Field.MechRadar, guid);
 
 	/// <summary>
 	/// Why a HERC's radar setting cannot be set, or null when it can: as for its starting condition
@@ -23,7 +23,7 @@ public static class RadarSettings {
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="guid">The HERC's GUID.</param>
-	public static string? WhyFixed(MissionDocument document, short guid) => ActionWiring.WhyNoObjectAction(document, HercRow, guid);
+	public static string? WhyFixed(Es2MissionDocument document, short guid) => ActionWiring.WhyNoObjectAction(document, HercRow, guid);
 
 	/// <summary>
 	/// Sets a HERC's radar setting in its base (<see cref="BaseFieldValues.Set"/>). Throws
@@ -33,12 +33,12 @@ public static class RadarSettings {
 	/// <param name="document">The mission document.</param>
 	/// <param name="guid">The HERC's GUID.</param>
 	/// <param name="on">Whether the radar is on.</param>
-	public static MsnEdit Set(MissionDocument document, short guid, bool on) {
+	public static MsnEdit Set(Es2MissionDocument document, short guid, bool on) {
 		if (WhyFixed(document, guid) is { } reason) {
 			throw new InvalidOperationException(reason);
 		}
 
-		return BaseFieldValues.Set(document, MsnField.MechRadar, guid, (short)(on ? 1 : 0),
+		return BaseFieldValues.Set(document, Es2Field.MechRadar, guid, (short)(on ? 1 : 0),
 			"The random table it picks from turns its radar on, so it can't be turned off here.");
 	}
 }

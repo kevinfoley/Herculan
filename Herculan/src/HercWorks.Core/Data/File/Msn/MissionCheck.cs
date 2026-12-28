@@ -118,7 +118,7 @@ public enum MissionCheckKind {
 	DataLinkNoTarget,
 
 	/// <summary>
-	/// A convoy (<see cref="VehicleGroups.IsConvoy(MissionLayout, short, Func{int, bool})"/>) with an armed ground vehicle in
+	/// A convoy (<see cref="VehicleGroups.IsConvoy(Es2MissionLayout, short, Func{int, bool})"/>) with an armed ground vehicle in
 	/// it, which crashes DBSIM: each vehicle of a group whose first member is one runs the armed tick, whose turret seek reads
 	/// animation threads no vehicle has (docs/retail/simulation/ground-vehicles.md#how-a-vehicle-fires). Checked only when the
 	/// caller says which types are ground vehicles and which are armed. The value is the first such vehicle's GUID.
@@ -153,7 +153,7 @@ public sealed record MissionCheckFinding(MissionCheckKind Kind, int Row, int Key
 }
 
 /// <summary>
-/// Checks a mission's <c>.MSN</c> and <c>.ENG</c>, every version at once, through its <see cref="MissionLayout"/>: refs to
+/// Checks a mission's <c>.MSN</c> and <c>.ENG</c>, every version at once, through its <see cref="Es2MissionLayout"/>: refs to
 /// records the mission does not have, records DBSIM never reads, shapes it faults on, rosters past its slots and text past
 /// what it reads. Each finding names the <c>.MSN</c> record it is about.
 /// Advisory, as <see cref="ScriptDatLint"/> is; the DBSIM reasons for each kind are its (<see cref="ScriptLintKind"/>).
@@ -190,7 +190,7 @@ public static class MissionCheck {
 	/// <param name="isInvulnerable">Answers which <c>BASES.DAT</c> types are invulnerable, for <see cref="MissionCheckKind.NeverWrittenOff"/>, which is not checked without it.</param>
 	/// <param name="isGroundVehicle">Answers which <c>BASES.DAT</c> types are ground vehicles, for <see cref="MissionCheckKind.ArmedVehicleInConvoy"/>, which is not checked without it.</param>
 	/// <param name="isArmed">Answers which <c>BASES.DAT</c> types are armed, for the same check, which is not made without it.</param>
-	public static List<MissionCheckFinding> Run(MissionLayout layout, MissionFile file, Func<int, bool>? isInvulnerable = null,
+	public static List<MissionCheckFinding> Run(Es2MissionLayout layout, MissionFile file, Func<int, bool>? isInvulnerable = null,
 			Func<int, bool>? isGroundVehicle = null, Func<int, bool>? isArmed = null) {
 		var check = new Checker(layout, file, isInvulnerable);
 		for (int row = PointRow; row <= GroupRow; row++) {
@@ -230,7 +230,7 @@ public static class MissionCheck {
 	/// <param name="layout">The mission layout.</param>
 	/// <param name="objective">The objective.</param>
 	/// <param name="isInvulnerable">Answers which <c>BASES.DAT</c> types are invulnerable.</param>
-	public static bool NeverWrittenOff(MissionLayout layout, MissionObjective58 objective, Func<int, bool> isInvulnerable) {
+	public static bool NeverWrittenOff(Es2MissionLayout layout, MissionObjective58 objective, Func<int, bool> isInvulnerable) {
 		bool Invulnerable(short structure) =>
 			layout.Entry<BaseRosterEntry62>(structure)?.Fields is { } record && isInvulnerable(record.TypeIndex);
 
@@ -252,7 +252,7 @@ public static class MissionCheck {
 	/// </summary>
 	/// <param name="layout">The mission layout.</param>
 	/// <param name="group">The group's row-16 GUID.</param>
-	public static short? EmptyUnless(MissionLayout layout, short group) {
+	public static short? EmptyUnless(Es2MissionLayout layout, short group) {
 		if (group == SquadRoster.Squad(layout) || layout.Entry(GroupRow, group) is not { Fields: MissionGroup164 fields } entry) {
 			return null;
 		}
@@ -264,7 +264,7 @@ public static class MissionCheck {
 
 		var codec = new MissionFileTransformer();
 		var conditions = fields.MemberRefs.Where(member => member != -1).Select(member => layout.Entry(row, member))
-			.OfType<LayoutEntry>().Select(member => codec.Words(member.Fields)[MergeRules.ConditionWord]).Distinct().ToList();
+			.OfType<LayoutEntry>().Select(member => codec.Words(member.Fields)[MissionSchema.ConditionWord]).Distinct().ToList();
 		if (conditions is not [var condition] || condition == -1) {
 			return null;
 		}
@@ -284,7 +284,7 @@ public static class MissionCheck {
 	/// the layout has: a group, a HERC, a flyer or a structure.
 	/// </summary>
 	/// <param name="layout">The mission layout.</param>
-	public static bool SquadHasOrderTarget(MissionLayout layout) =>
+	public static bool SquadHasOrderTarget(Es2MissionLayout layout) =>
 		layout.Entry<MissionGroup164>(SquadRoster.Squad(layout))?.Fields is { } squad
 		&& squad.OrderRefs.Any(order => layout.Entry<MissionOrder22>(order)?.Fields is { } fields
 			&& SubjectRow(fields.SubjectKind) is { } row && fields.SubjectRef != -1 && layout.Entry(row, fields.SubjectRef) != null);
@@ -300,13 +300,7 @@ public static class MissionCheck {
 
 	/// <summary>The subject an order's or objective's subject kind names: 0 a group, 1 a HERC, 2 a flyer, 3 a structure; null for any other.</summary>
 	/// <param name="kind">The subject kind.</param>
-	private static int? SubjectRow(short kind) => kind switch {
-		0 => GroupRow,
-		1 => MechRow,
-		2 => FlyerRow,
-		3 => BaseRow,
-		_ => null,
-	};
+	private static int? SubjectRow(short kind) => Es2MissionSchema.SubjectRow(kind);
 
 	// Group_IsWrittenOff (00413920)'s side whose groups are written off only at tier 4, every member out
 	// (docs/retail/simulation/mission-objectives.md#what-each-condition-asks); the side the squad fights on.
@@ -320,7 +314,7 @@ public static class MissionCheck {
 	private const short PodWide = 2;
 	private const short PodNarrow = 3;
 
-	private sealed class Checker(MissionLayout layout, MissionFile file, Func<int, bool>? isInvulnerable) {
+	private sealed class Checker(Es2MissionLayout layout, MissionFile file, Func<int, bool>? isInvulnerable) {
 		private readonly MissionFileTransformer _codec = new();
 		private readonly HashSet<(MissionCheckKind, int, int, string)> _seen = new();
 		private readonly short _squad = SquadRoster.Squad(layout);
@@ -332,7 +326,7 @@ public static class MissionCheck {
 		public void Entry(LayoutEntry entry) {
 			int row = entry.Row;
 			short guid = entry.Guid;
-			Condition(row, guid, _codec.Words(entry.Fields)[MergeRules.ConditionWord], "ConditionRef", false);
+			Condition(row, guid, _codec.Words(entry.Fields)[MissionSchema.ConditionWord], "ConditionRef", false);
 			Record(row, guid, entry.Fields, false);
 			foreach (var pick in entry.Presence.Picks) {
 				Options(row, guid, entry.Fields, pick);
@@ -340,7 +334,7 @@ public static class MissionCheck {
 
 			foreach (var variation in entry.Variations) {
 				Condition(row, guid, variation.Condition, $"record {variation.Record.Index}'s ConditionRef", true);
-				var version = MergeRules.Replaces(row) ? variation.Fields : Overlaid(row, entry.Fields, variation.Fields, variation.Words);
+				var version = Es2MissionSchema.Instance.Row(row).Replaces ? variation.Fields : Overlaid(row, entry.Fields, variation.Fields, variation.Words);
 				Record(row, guid, version, true);
 				if (variation.Pick != null) {
 					Options(row, guid, version, variation.Pick);
@@ -351,7 +345,7 @@ public static class MissionCheck {
 		// Each option of <pick> other than the one shown, copied into <under> as the load copies a picked option's template.
 		private void Options(int row, short guid, MapObject under, LayoutPick pick) {
 			foreach (var option in pick.Options.Skip(1)) {
-				if (option.Record is { } id && MsnRows.Get(file, id.Row).GetValue(id.Index) is MapObject record) {
+				if (option.Record is { } id && Es2MissionSchema.Instance.Row(id.Row).Get(file).GetValue(id.Index) is MapObject record) {
 					Record(row, guid, WithOption(row, under, record), true);
 				}
 			}
@@ -370,7 +364,7 @@ public static class MissionCheck {
 		private MapObject WithOption(int row, MapObject under, MapObject option) {
 			var words = _codec.Words(under);
 			var from = _codec.Words(option);
-			foreach (var span in MergeRules.TemplateCopy(row)) {
+			foreach (var span in Es2MissionSchema.Instance.Row(row).TemplateCopy) {
 				if (row == RouteRow) {
 					words = [.. words[..span.First], .. from[span.First..]];
 				} else {

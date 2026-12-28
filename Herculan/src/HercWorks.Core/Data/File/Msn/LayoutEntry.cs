@@ -7,7 +7,7 @@ namespace HercWorks.Core.Data.File.Msn;
 /// timer, HERC, flyer, structure or ground vehicle, order or group, with every record of its GUID.
 ///
 /// <para>Its <see cref="Fields"/> are its <b>base</b>: the records carrying the same condition as its first record, the one
-/// that creates it, merged in file order by the row's <see cref="MergeRules"/> (a replace takes the later record whole, an
+/// that creates it, merged in file order by the row's <see cref="MissionSchema"/> (a replace takes the later record whole, an
 /// overlay each word that is not its unset value), each keyed record first copying the option it shows
 /// (<see cref="LayoutPick"/>). Every record under any other condition is a <see cref="LayoutVariation"/>. Refs in the
 /// fields are GUIDs, as the file holds them.</para>
@@ -51,13 +51,13 @@ public class LayoutEntry {
 	/// <summary>
 	/// The record whose value word of <see cref="Fields"/> shows (the model classes' <c>…Word</c>
 	/// constants): the last base record that sets it, else the first record, with the option it was copied from when a keyed
-	/// record took it from one. For a route, word <see cref="MergeRules.RouteListWord"/> and every word after it, its waypoint
+	/// record took it from one. For a route, word <see cref="MissionSchema.RouteListWord"/> and every word after it, its waypoint
 	/// count and list, are one.
 	/// </summary>
 	/// <param name="word">The value word.</param>
 	public WordSource Supplier(int word) {
 		if (Row == 8) {
-			word = Math.Min(word, MergeRules.RouteListWord);
+			word = Math.Min(word, MissionSchema.RouteListWord);
 		}
 
 		if (word < 0 || word >= _suppliers.Length) {

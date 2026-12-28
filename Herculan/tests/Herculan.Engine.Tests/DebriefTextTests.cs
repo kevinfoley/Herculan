@@ -128,10 +128,10 @@ public class DebriefTextTests {
 		return entry;
 	}
 
-	private static string[] Texts(MissionDocument document) =>
+	private static string[] Texts(Es2MissionDocument document) =>
 		document.Text!.Strings!.Select(entry => entry.Val!.TrimEnd('\0')).ToArray();
 
-	private static MissionDocument Open(SyntheticMsn msn, params MissionStringFile.StringEntry[] entries) =>
-		MissionDocument.Read(msn.Bytes(), new MissionStringFileTransformer().Write(new MissionStringFile { Strings = entries })!,
+	private static Es2MissionDocument Open(SyntheticMsn msn, params MissionStringFile.StringEntry[] entries) =>
+		Es2MissionDocument.Read(msn.Bytes(), new MissionStringFileTransformer().Write(new MissionStringFile { Strings = entries })!,
 			new MissionGeneration(new short[MissionGenerator.CampaignFlagCount], new short?[MissionGeneration.HeaderWords], () => _ => 0));
 }

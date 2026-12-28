@@ -166,7 +166,7 @@ public class MissionFileLaunchTests {
 	}
 
 	// Header word <word> as the document's row 2 patches it: the supplying record's, else the word's unset value.
-	private static short Patched(MissionDocument document, int word) =>
+	private static short Patched(Es2MissionDocument document, int word) =>
 		document.Provenance.HeaderWord(word) is { } supplier
 			? document.Mission.SettingsPatches![supplier.Index].Data[MissionSettingsPatch.HeaderWordsStart + word]
 			: MissionSettingsPatch.Unset(word);

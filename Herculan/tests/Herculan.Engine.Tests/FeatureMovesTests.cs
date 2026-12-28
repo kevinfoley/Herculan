@@ -81,12 +81,12 @@ public class FeatureMovesTests {
 		Assert.Null(document.Layout.Entry<TriggerArea12>(4));
 	}
 
-	private static MissionIndex Index(MissionDocument document) =>
+	private static MissionIndex Index(Es2MissionDocument document) =>
 		new(LayoutPlacement.Place(document.Layout, LayoutFeaturesTests.Tables), new Dictionary<ObjectKey, SceneObject>());
 
-	private static MissionDocument Open(SyntheticMsn msn) =>
-		MissionDocument.Read(msn.Bytes(), null, new MissionGeneration(new short[MissionGenerator.CampaignFlagCount],
+	private static Es2MissionDocument Open(SyntheticMsn msn) =>
+		Es2MissionDocument.Read(msn.Bytes(), null, new MissionGeneration(new short[MissionGenerator.CampaignFlagCount],
 			new short?[MissionGeneration.HeaderWords], () => _ => 0));
 
-	private static byte[] Write(MissionDocument document) => new MissionFileTransformer().Write(document.Mission)!;
+	private static byte[] Write(Es2MissionDocument document) => new MissionFileTransformer().Write(document.Mission)!;
 }

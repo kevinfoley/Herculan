@@ -15,13 +15,13 @@ internal sealed class MissionTextEditor : IEditorTool {
 	private readonly SceneSync _sync;
 	private Func<string?>? _requested;
 
-	public MissionTextEditor(MissionDocument source, EditHistory history, SceneSync sync) {
+	public MissionTextEditor(Es2MissionDocument source, EditHistory history, SceneSync sync) {
 		Source = source;
 		_history = history;
 		_sync = sync;
 	}
 
-	public MissionDocument Source { get; }
+	public Es2MissionDocument Source { get; }
 
 	/// <summary>Why the last edit run could not be made, or null.</summary>
 	public string? Failure { get; private set; }

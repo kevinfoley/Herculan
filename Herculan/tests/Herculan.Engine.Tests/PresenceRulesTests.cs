@@ -198,16 +198,16 @@ public class PresenceRulesTests {
 	}
 
 	// <msn> with three structures in one group, the first under <firstCondition>, opened with every flag 0.
-	private static MissionDocument Open(SyntheticMsn msn, short firstCondition) {
+	private static Es2MissionDocument Open(SyntheticMsn msn, short firstCondition) {
 		msn.Add(14, Base(1, condition: firstCondition)).Add(14, Base(2)).Add(14, Base(3))
 			.Add(16, Group(10, Structures, position: -1, condition: -1, 1, 2, 3));
-		return MissionDocument.Read(msn.Bytes(), null, new MissionGeneration(new short[MissionGenerator.CampaignFlagCount],
+		return Es2MissionDocument.Read(msn.Bytes(), null, new MissionGeneration(new short[MissionGenerator.CampaignFlagCount],
 			new short?[MissionGeneration.HeaderWords], () => _ => 0));
 	}
 
 	private static PresenceRule Rule(ChanceClause? chance, params (short Variable, short Op, short Value)[] clauses) =>
 		new(clauses.Select(clause => new VariableClause(clause.Variable, clause.Op, clause.Value)).ToList(), chance);
 
-	private static short BaseCondition(MissionDocument document, short guid) =>
+	private static short BaseCondition(Es2MissionDocument document, short guid) =>
 		Assert.Single(document.Mission.Bases!, record => record.GUID == guid).ConditionRef;
 }

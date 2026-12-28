@@ -11,14 +11,14 @@ namespace HercWorks.Core.Data.File.Msn;
 public static class MapMarkerLimits {
 	/// <summary>The markers a layout puts on the map: the squad's route markers, one per object, and the nav marker's.</summary>
 	/// <param name="layout">The mission layout.</param>
-	public static int Count(MissionLayout layout) =>
+	public static int Count(Es2MissionLayout layout) =>
 		RouteMarkers(layout, SquadRoster.Squad(layout)) + ObjectLimits.Count(layout) + 1;
 
 	/// <summary>The markers DBSIM builds.</summary>
 	public static int Cap => ScriptDatLint.MapMarkerCap;
 
 	// One per waypoint after the first of the route the squad's first order runs, at most ScriptDatLint.RouteMarkerCap.
-	private static int RouteMarkers(MissionLayout layout, short squad) =>
+	private static int RouteMarkers(Es2MissionLayout layout, short squad) =>
 		layout.Entry<MissionGroup164>(squad)?.Fields is { } group && group.OrderRefs.Length > 0
 			&& layout.Entry<MissionOrder22>(group.OrderRefs[0])?.Fields is { } order
 			&& layout.Entry<WaypointGroup>(order.RouteRef)?.Fields is { } route

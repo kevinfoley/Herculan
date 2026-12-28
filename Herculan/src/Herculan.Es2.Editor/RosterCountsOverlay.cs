@@ -11,7 +11,7 @@ namespace Herculan.Es2.Editor;
 /// ground vehicles, which share block 9's slots; then the positions against what DBSIM's spawn pass reads
 /// (<see cref="SkipArrayLimits"/>), the heads-down map's markers against what it builds (<see cref="MapMarkerLimits"/>), and
 /// the objects against what the per-object tables hold (<see cref="ObjectLimits"/>). For a mission meant for HERCULAN alone
-/// (<see cref="MissionLayout.HerculanOnly"/>) each limit is shown as retail's, since HERCULAN has none of them. A line past
+/// (<see cref="Es2MissionLayout.HerculanOnly"/>) each limit is shown as retail's, since HERCULAN has none of them. A line past
 /// its limit is red for a mission meant for retail too, and yellow for one meant for HERCULAN alone.
 /// </summary>
 internal static class RosterCountsOverlay {
@@ -41,7 +41,7 @@ internal static class RosterCountsOverlay {
 	/// <param name="layout">The layout.</param>
 	/// <param name="display">The display size.</param>
 	/// <param name="viewportLeft">The viewport's left edge.</param>
-	public static void Draw(MissionLayout layout, Vector2 display, float viewportLeft) {
+	public static void Draw(Es2MissionLayout layout, Vector2 display, float viewportLeft) {
 		float margin = ScaledImGui.Scaled(Margin);
 		ImGui.SetNextWindowPos(new Vector2(viewportLeft + margin, display.Y - margin), ImGuiCond.Always, new Vector2(0f, 1f));
 		ImGui.PushStyleColor(ImGuiCol.WindowBg, new Vector4(0f, 0f, 0f, 0.25f));
@@ -89,12 +89,12 @@ internal static class RosterCountsOverlay {
 		ImGui.EndTooltip();
 	}
 
-	private static void Line(MissionLayout layout, string label, int row) =>
+	private static void Line(Es2MissionLayout layout, string label, int row) =>
 		Count(layout, label, RosterLimits.Slots(layout, row), RosterLimits.Cap(row));
 
 	// One count against its limit; for a mission meant for HERCULAN alone, which has none of them, the limit marked as retail's.
 	// A count past its limit is red while the mission is meant for retail too, and yellow while it is meant for HERCULAN alone.
-	private static void Count(MissionLayout layout, string label, int count, int cap) {
+	private static void Count(Es2MissionLayout layout, string label, int count, int cap) {
 		bool over = count > cap;
 		if (over) {
 			ImGui.PushStyleColor(ImGuiCol.Text, layout.HerculanOnly ? OverInHerculanColor : OverInRetailColor);

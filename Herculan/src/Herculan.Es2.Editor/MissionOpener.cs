@@ -37,7 +37,7 @@ internal static class MissionOpener {
 	/// and time of day.
 	/// </summary>
 	public static string? Open(GameContent shellContent, string installRoot, string name, string directory,
-			out MissionDocument? document, out MissionSquad? squad, out string? failure) {
+			out Es2MissionDocument? document, out MissionSquad? squad, out string? failure) {
 		string? script = MissionFileLaunch.Open(shellContent, installRoot, name, directory, SimRandom.Lowest(), out document,
 			out squad, out failure);
 		document = OwnWorld(document, squad);
@@ -49,7 +49,7 @@ internal static class MissionOpener {
 	/// and time of day.
 	/// </summary>
 	public static string? OpenNew(GameContent shellContent, string installRoot, string name, byte[] msn, byte[]? text,
-			ZoneFiles? zone, string directory, out MissionDocument? document, out MissionSquad? squad, out string? failure) {
+			ZoneFiles? zone, string directory, out Es2MissionDocument? document, out MissionSquad? squad, out string? failure) {
 		string? script = MissionFileLaunch.OpenNew(shellContent, installRoot, name, msn, text, zone, directory, SimRandom.Lowest(),
 			out document, out squad, out failure);
 		document = OwnWorld(document, squad);
@@ -62,8 +62,8 @@ internal static class MissionOpener {
 	/// </summary>
 	/// <param name="opened">The mission document.</param>
 	/// <param name="squad">The squad the mission was loaded with, or null.</param>
-	private static MissionDocument? OwnWorld(MissionDocument? opened, MissionSquad? squad) =>
+	private static Es2MissionDocument? OwnWorld(Es2MissionDocument? opened, MissionSquad? squad) =>
 		opened != null && squad is { PlayerMachine: not PlayerMachineSource.CareerSquad }
-			? new MissionDocument(opened.Mission, opened.Text, opened.Generation.WithoutOverwrite(TheaterWord, VariantWord))
+			? new Es2MissionDocument(opened.Mission, opened.Text, opened.Generation.WithoutOverwrite(TheaterWord, VariantWord))
 			: opened;
 }

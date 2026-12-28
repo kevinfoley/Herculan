@@ -1,31 +1,18 @@
+using HercWorks.Core.Io.Transform.Common;
+
 namespace HercWorks.Core.Data.File.Msn;
 
-/// <summary>A run of words that an overlay copies, skipping each word that reads the unset value.</summary>
-/// <param name="First">The first word.</param>
-/// <param name="Count">The number of words.</param>
-/// <param name="Unset">The value a word reads when unset.</param>
-public readonly record struct OverlaySpan(int First, int Count, short Unset);
-
-/// <summary>A run of words that a user copies from the template it picks.</summary>
-/// <param name="First">The first word.</param>
-/// <param name="Count">The number of words.</param>
-public readonly record struct CopySpan(int First, int Count);
-
 /// <summary>
-/// How VSHELL's mission load combines the records of one GUID and copies a picked template, per <c>.MSN</c> row: the rules of
-/// docs/retail/formats/msn-mission-file.md#repeated-guids and docs/retail/formats/msn-mission-file.md#random-tables as tables of
-/// words (the model classes' <c>…Word</c> constants). <see cref="Io.Transform.Common.MissionGenerator"/> merges and copies by
-/// them, and so does <see cref="MissionLayout"/>; <see cref="MsnField.Unset"/> reads its unset value here.
+/// ES2's <c>.MSN</c>: its 17 rows, and how VSHELL's mission load combines the records of one GUID and copies a picked template,
+/// the rules of docs/retail/formats/msn-mission-file.md#repeated-guids and
+/// docs/retail/formats/msn-mission-file.md#random-tables as tables of words (the model classes' <c>…Word</c> constants), in
+/// the order <c>Msn_MergeRow10</c> (<c>00416521</c>) and its siblings copy them.
+/// <see cref="MissionGenerator"/> merges and copies by them, and so does <see cref="MissionLayout"/>.
 /// </summary>
-public static class MergeRules {
-	/// <summary>Word 1, <c>0x02</c>: the condition ref of every GUID-keyed row.</summary>
-	public const int ConditionWord = 0x02 / 2;
-
-	/// <summary>Word 2, <c>0x04</c>: the random table key of rows 6, 7, 8 and 12 to 15.</summary>
-	public const int RandomTableKeyWord = 0x04 / 2;
-
-	/// <summary>Row 8's word 4, its waypoint count, which stands for the count and the list after it in a copy and a supplier.</summary>
-	public const int RouteListWord = 0x08 / 2;
+public sealed class Es2MissionSchema : MissionSchema {
+	public const int TimerRow = 11;
+	public const int OrderRow = 15;
+	public const int ObjectiveRow = 17;
 
 	private static readonly OverlaySpan[] Actions = [
 		new(MissionAction82.TypeWord, 10, -1),
@@ -97,59 +84,140 @@ public static class MergeRules {
 		new(BaseRosterEntry62.OutOfActionReportWord, 23),
 	];
 
-	/// <summary>
-	/// Whether a later record of a GUID in a row replaces the earlier one whole: rows 3 and 6 to 9. Rows 10
-	/// to 16 overlay it instead (<see cref="Overlay"/>).
-	/// </summary>
-	/// <param name="row">The row.</param>
-	public static bool Replaces(int row) => row is 3 or (>= 6 and <= 9);
+	private static readonly CopySpan[] OrderCopy = [new(MissionOrder22.VerbWord, 7)];
 
-	/// <summary>
-	/// The spans a later record of a GUID in a row overlays onto the earlier one, each word that is not
-	/// its span's unset value, in the order the load copies them (<c>Msn_MergeRow10</c> (<c>00416521</c>) and its siblings);
-	/// empty for a row that replaces or has no GUID. A word outside them stays the first record's.
-	/// </summary>
-	/// <param name="row">The row.</param>
-	public static IReadOnlyList<OverlaySpan> Overlay(int row) => row switch {
-		10 => Actions,
-		11 => Timers,
-		12 => Hercs,
-		13 => Flyers,
-		14 => Bases,
-		15 => Orders,
-		16 => Groups,
-		_ => [],
+	private Es2MissionSchema() : base([
+		MissionRow.Plain<MissionFile, MissionCondition14>(ConditionRow, file => file.Conditions, (file, records) => file.Conditions = records),
+		MissionRow.Plain<MissionFile, MissionSettingsPatch>(HeaderRow, file => file.SettingsPatches, (file, records) => file.SettingsPatches = records),
+		MissionRow.Plain<MissionFile, MovieChoice8>(3, file => file.MovieChoices, (file, records) => file.MovieChoices = records, replaces: true),
+		MissionRow.Plain<MissionFile, MissionText144>(4, file => file.Texts, (file, records) => file.Texts = records),
+		MissionRow.Plain<MissionFile, byte>(5, file => file.DebriefBytes, (file, records) => file.DebriefBytes = records),
+		.. MissionRow.Places(),
+		MissionRow.Overlaid<MissionFile, MissionAction82>(10, file => file.Actions, (file, records) => file.Actions = records, Actions),
+		MissionRow.Overlaid<MissionFile, ActionTimer30>(11, file => file.ActionTimers, (file, records) => file.ActionTimers = records, Timers),
+		MissionRow.Overlaid<MissionFile, MechRosterEntry144>(12, file => file.Mechs, (file, records) => file.Mechs = records, Hercs, HercCopy),
+		MissionRow.Overlaid<MissionFile, FlyerRosterEntry102>(13, file => file.Flyers, (file, records) => file.Flyers = records, Flyers, FlyerCopy),
+		MissionRow.Overlaid<MissionFile, BaseRosterEntry62>(14, file => file.Bases, (file, records) => file.Bases = records, Bases, BaseCopy),
+		MissionRow.Overlaid<MissionFile, MissionOrder22>(15, file => file.Orders, (file, records) => file.Orders = records, Orders, OrderCopy),
+		MissionRow.Overlaid<MissionFile, MissionGroup164>(16, file => file.Groups, (file, records) => file.Groups = records, Groups),
+		MissionRow.Plain<MissionFile, MissionObjective58?>(17, file => file.Objectives, (file, records) => file.Objectives = records),
+	]) {
+	}
+
+	// After the spans, which it reads.
+	public static Es2MissionSchema Instance { get; } = new();
+
+	/// <inheritdoc/>
+	internal override short[] Words(MapObject record) => new MissionFileTransformer().Words(record);
+
+	/// <inheritdoc/>
+	internal override MapObject Record(int row, short[] words) => new MissionFileTransformer().Record(row, words);
+
+	/// <inheritdoc/>
+	protected override IEnumerable<MsnReference> Named(object record) => record switch {
+		MissionAction82 action => [
+			.. action.AreaRefs.Select((area, slot) => new MsnReference(AreaRow, area, slot)),
+			.. ActionEditing.TargetBlock(action.Type) is { } block ? [new(block + 5, action.TargetRef)] : (MsnReference[])[],
+		],
+		ActionTimer30 timer => [
+			new(ActionRow, timer.PrimaryActionRef),
+			.. timer.SequenceRefs.Select((fired, slot) => new MsnReference(ActionRow, fired, slot + 1)),
+		],
+		MechRosterEntry144 herc => Unit(herc.PositionRef, herc.HeadingRef, herc.EngagementActionRef, herc.DefeatActionRef),
+		FlyerRosterEntry102 flyer => Unit(flyer.PositionRef, flyer.HeadingRef, flyer.EngagementActionRef, flyer.DefeatActionRef),
+		BaseRosterEntry62 structure => Unit(structure.PositionRef, structure.HeadingRef, structure.EngagementActionRef,
+			structure.DefeatActionRef),
+		MissionOrder22 order => [
+			new(PointRow, order.PointRef), new(RouteRow, order.RouteRef), new(ActionRow, order.ActionRef),
+			.. Subject(order.SubjectKind, order.SubjectRef),
+		],
+		MissionGroup164 group => [
+			new(PointRow, group.PositionRef), new(HeadingRow, group.HeadingRef), new(RouteRow, group.RouteRef),
+			new(ActionRow, group.DeploymentActionRef),
+			.. group.OrderRefs.Select((order, slot) => new MsnReference(OrderRow, order, slot)),
+			.. MemberRow(group) is { } row ? group.MemberRefs.Select((member, slot) => new MsnReference(row, member, slot)) : [],
+		],
+		MissionObjective58 objective => [
+			new(PointRow, objective.PointRef), new(RouteRow, objective.RouteRef), .. Subject(objective.SubjectKind, objective.SubjectRef),
+		],
+		_ => base.Named(record),
 	};
 
-	/// <summary>
-	/// The spans a record of a row with a random table key copies from the template it picks, in the order the
-	/// load copies them; empty for a row with no random table key. Row 8's is <see cref="RouteListWord"/>, its waypoint list.
-	/// </summary>
-	/// <param name="row">The row.</param>
-	public static IReadOnlyList<CopySpan> TemplateCopy(int row) => row switch {
-		6 => [new(MapPoint22.XWord, 6)],
-		7 => [new(Heading10.DegreesWord, 1)],
-		8 => [new(RouteListWord, 1)],
-		12 => HercCopy,
-		13 => FlyerCopy,
-		14 => BaseCopy,
-		15 => [new(MissionOrder22.VerbWord, 7)],
-		_ => [],
+	private static MsnReference[] Unit(short point, short heading, short engaged, short defeated) => [
+		new(PointRow, point), new(HeadingRow, heading), new(ActionRow, engaged), new(ActionRow, defeated, 1),
+	];
+
+	// The subject of an order or objective, of the row its kind names.
+	private static MsnReference[] Subject(short kind, short subject) => SubjectRow(kind) is { } row ? [new(row, subject)] : [];
+
+	/// <summary>The row an order's or objective's subject kind names, or null for a kind that names none.</summary>
+	/// <param name="kind">The subject kind.</param>
+	internal static int? SubjectRow(short kind) => kind switch {
+		0 => GroupRow,
+		1 => MechRow,
+		2 => FlyerRow,
+		3 => StructureRow,
+		_ => null,
 	};
 
-	/// <summary>
-	/// The unset value of a word of a row's overlay, the value a later record of
-	/// the GUID leaves the word at; throws for a word no overlay span of the row covers.
-	/// </summary>
-	/// <param name="row">The row.</param>
-	/// <param name="word">The word.</param>
-	public static short Unset(int row, int word) {
-		foreach (var span in Overlay(row)) {
-			if (word >= span.First && word < span.First + span.Count) {
-				return span.Unset;
-			}
+	/// <inheritdoc/>
+	public override short HeaderCondition(object patch) => ((MissionSettingsPatch)patch).Data[0];
+
+	/// <inheritdoc/>
+	public override Span<short> HeaderWords(object patch) =>
+		((MissionSettingsPatch)patch).Data.AsSpan(MissionSettingsPatch.HeaderWordsStart, HeaderWordCount);
+
+	/// <inheritdoc/>
+	public override object NewHeaderPatch() {
+		var patch = new MissionSettingsPatch();
+		Array.Fill(patch.Data, (short)-1);
+		var words = HeaderWords(patch);
+		for (int word = 0; word < words.Length; word++) {
+			words[word] = HeaderUnset(word);
 		}
 
-		throw new ArgumentOutOfRangeException(nameof(word), word, $"No overlay of row {row} covers word {word}.");
+		return patch;
 	}
+
+	/// <inheritdoc/>
+	public override MsnField RosterPosition(int row) => Es2Field.RosterPosition(row);
+
+	/// <inheritdoc/>
+	public override MsnField RosterHeading(int row) => Es2Field.RosterHeading(row);
+
+	/// <inheritdoc/>
+	public override MsnField RosterType(int row) => Es2Field.RosterType(row);
+
+	/// <inheritdoc/>
+	public override MsnField GroupPosition => Es2Field.GroupPosition;
+
+	/// <inheritdoc/>
+	public override MsnField GroupHeading => Es2Field.GroupHeading;
+
+	/// <inheritdoc/>
+	public override MsnField GroupRoute => Es2Field.GroupRoute;
+
+	/// <inheritdoc/>
+	public override MsnField GroupSide => Es2Field.GroupSide;
+
+	/// <inheritdoc/>
+	public override MsnField GroupFormation => Es2Field.GroupFormation;
+
+	/// <inheritdoc/>
+	public override MsnField GroupWaitsOn => Es2Field.GroupDeployment;
+
+	/// <inheritdoc/>
+	public override MsnField GroupMember(int slot) => Es2Field.GroupMember(slot);
+
+	/// <inheritdoc/>
+	public override int? MemberRow(MapObject group) => RowOfMemberKind(((MissionGroup164)group).MemberKind);
+
+	/// <inheritdoc/>
+	public override MsnField ActionArea(int slot) => Es2Field.ActionArea(slot);
+
+	/// <inheritdoc/>
+	public override int MembersPerGroup => 20;
+
+	/// <inheritdoc/>
+	public override int AreasPerAction => 8;
 }

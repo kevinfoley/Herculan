@@ -533,7 +533,7 @@ public sealed class MissionGenerator {
 
 	/// <summary>
 	/// Adds a record of a <c>.MSN</c> row, or when an earlier
-	/// record has its GUID merges it into that one by the row's <see cref="MergeRules"/> — the compaction every
+	/// record has its GUID merges it into that one by the row's <see cref="MissionSchema"/> — the compaction every
 	/// GUID-keyed row shares. The slot the original read into is reused.
 	/// </summary>
 	/// <param name="row">The row's survivors.</param>
@@ -550,13 +550,13 @@ public sealed class MissionGenerator {
 
 		Provenance.Merging(msnRow, existing, index);
 		var target = row[existing];
-		if (MergeRules.Replaces(msnRow)) {
+		if (Es2MissionSchema.Instance.Row(msnRow).Replaces) {
 			Array.Copy(record, target, target.Length);
 			Provenance.Wrote(0, target.Length);
 			return;
 		}
 
-		foreach (var span in MergeRules.Overlay(msnRow)) {
+		foreach (var span in Es2MissionSchema.Instance.Row(msnRow).Overlay) {
 			for (int i = span.First; i < span.First + span.Count; i++) {
 				if (record[i] != span.Unset) {
 					target[i] = record[i];
@@ -566,13 +566,13 @@ public sealed class MissionGenerator {
 		}
 	}
 
-	/// <summary>A template copy of a row's <see cref="MergeRules.TemplateCopy"/> spans from one slot into a record.</summary>
+	/// <summary>A template copy of a row's <see cref="MissionRow.TemplateCopy"/> spans from one slot into a record.</summary>
 	/// <param name="row">The row's records.</param>
 	/// <param name="source">The slot to copy from.</param>
 	/// <param name="target">The record to copy into.</param>
 	/// <param name="msnRow">The <c>.MSN</c> row whose spans are copied.</param>
 	private void CopyTemplate(IReadOnlyList<short[]> row, int source, short[] target, int msnRow) {
-		foreach (var span in MergeRules.TemplateCopy(msnRow)) {
+		foreach (var span in Es2MissionSchema.Instance.Row(msnRow).TemplateCopy) {
 			Array.Copy(row[source], span.First, target, span.First, span.Count);
 			Provenance.CopiedFromTemplate(source, span.First, span.Count);
 		}
@@ -711,7 +711,7 @@ public sealed class MissionGenerator {
 				}
 
 				if (source >= 0) {
-					const int list = MergeRules.RouteListWord;
+					const int list = MissionSchema.RouteListWord;
 					group.Words[list] = _waypointGroups[source].Words[list];
 					group.Points.Clear();
 					group.Points.AddRange(_waypointGroups[source].Points);

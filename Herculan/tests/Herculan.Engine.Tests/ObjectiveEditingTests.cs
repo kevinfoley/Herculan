@@ -180,9 +180,9 @@ public class ObjectiveEditingTests {
 			Strings = lines.Select(line => MissionTextEditing.Entry(line.Id, line.Text)).ToArray(),
 		})!;
 
-	private static MissionDocument Open(SyntheticMsn msn, byte[] text) =>
-		MissionDocument.Read(msn.Bytes(), text, new MissionGeneration(new short[MissionGenerator.CampaignFlagCount],
+	private static Es2MissionDocument Open(SyntheticMsn msn, byte[] text) =>
+		Es2MissionDocument.Read(msn.Bytes(), text, new MissionGeneration(new short[MissionGenerator.CampaignFlagCount],
 			new short?[MissionGeneration.HeaderWords], () => _ => 0));
 
-	private static byte[] Write(MissionDocument document) => new MissionFileTransformer().Write(document.Mission)!;
+	private static byte[] Write(Es2MissionDocument document) => new MissionFileTransformer().Write(document.Mission)!;
 }

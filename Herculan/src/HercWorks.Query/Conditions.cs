@@ -35,7 +35,7 @@ internal static class Conditions {
 		.Select(Row)
 		.ToList(), Es1Operator);
 
-	private static Row1 Row(Es1Condition c) =>
+	private static Row1 Row(MissionCondition14 c) =>
 		new(c.GUID, c.ConditionRef, c.Type, c.FlagIndexOrRangeLower, c.OperatorOrRangeUpperOrResult, c.ComparisonOperand);
 
 	/// <summary>The operator a type-0 code stands for, or null for a code the load fails.</summary>
@@ -78,7 +78,7 @@ internal static class Conditions {
 		DescribeOne(Of(file), new Row1(c.GUID, c.ConditionRef, c.Type, c.FlagIndexOrRangeLower, c.OperatorOrRangeUpperOrResult, c.ComparisonOperand), 0);
 
 	/// <inheritdoc cref="DescribeRecord(MissionFile, MissionCondition14)"/>
-	public static string DescribeRecord(Es1MissionFile file, Es1Condition c) => DescribeOne(Of(file), Row(c), 0);
+	public static string DescribeRecord(Es1MissionFile file, MissionCondition14 c) => DescribeOne(Of(file), Row(c), 0);
 
 	private static string DescribeOne(Table table, Row1 c, int depth) {
 		string own = c.Type switch {

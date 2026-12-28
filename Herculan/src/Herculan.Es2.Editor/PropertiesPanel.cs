@@ -38,7 +38,7 @@ internal sealed class PropertiesPanel {
 	private readonly CountdownView _countdown;
 	private readonly ConditionView _condition;
 
-	public PropertiesPanel(MissionIndex index, SelectionState selection, MissionDocument source, PointMover mover,
+	public PropertiesPanel(MissionIndex index, SelectionState selection, Es2MissionDocument source, PointMover mover,
 			SideChanger sides, ObjectDeleter deleter, MemberMover members, SquadMachinePanel machine, RosterFitView fit, RouteEditor routes,
 			RoutePlacing placing, AreaEditor areas, AreaPlacing areaPlacing, OrderEditor orders, ObjectiveEditor objectives,
 			ActionEditor actions, TimerEditor timers, ConditionEditor conditions, PresenceEditor presence, RandomTableEditor tableEditor,

@@ -78,12 +78,12 @@ internal static class RepeatQuery {
 	private static List<RepeatedGuid> SearchEs1(Es1MissionFile file) {
 		var found = new List<RepeatedGuid>();
 		found.AddRange(Repeats(3, file.Points, r => r.ConditionRef, r => $"({r.X}, {r.Y}, {r.Z})", unconditionedOnly: true, es1: true));
-		found.AddRange(Repeats(4, file.Headings, r => r.ConditionRef, r => $"heading {r.Value}", unconditionedOnly: true, es1: true));
+		found.AddRange(Repeats(4, file.Headings, r => r.ConditionRef, r => $"heading {r.Degrees}", unconditionedOnly: true, es1: true));
 		found.AddRange(Repeats(5, file.WaypointGroups, r => r.ConditionRef, r => $"waypoints {string.Join(", ", r.Waypoints)}",
 			unconditionedOnly: true, es1: true));
 		found.AddRange(Repeats(6, file.TriggerAreas, r => r.ConditionRef, r => r.Shape == 0
-			? $"box, points {r.PointRef} and {r.Word0A}"
-			: $"shape {r.Shape} about point {r.PointRef}, word 0x0a {r.Word0A}", unconditionedOnly: true, es1: true));
+			? $"box, points {r.PointRef} and {r.SecondPointOrRadius}"
+			: $"shape {r.Shape} about point {r.PointRef}, word 0x0a {r.SecondPointOrRadius}", unconditionedOnly: true, es1: true));
 		return found;
 	}
 

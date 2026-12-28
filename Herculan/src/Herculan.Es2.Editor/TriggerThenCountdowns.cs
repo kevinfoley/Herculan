@@ -42,7 +42,7 @@ internal sealed class TriggerThenCountdowns {
 		_summaryRunsOut = summaryRunsOut;
 	}
 
-	private MissionDocument Source => _editor.Source;
+	private Es2MissionDocument Source => _editor.Source;
 
 	private MissionNames Names => _links.Names;
 

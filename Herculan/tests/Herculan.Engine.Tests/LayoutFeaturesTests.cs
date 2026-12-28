@@ -123,5 +123,5 @@ public class LayoutFeaturesTests {
 		return msn;
 	}
 
-	private static MissionLayout Layout(SyntheticMsn msn) => MissionLayout.Build(new MissionFileTransformer().Parse(msn.Bytes())!);
+	private static Es2MissionLayout Layout(SyntheticMsn msn) => Es2MissionLayout.Build(new MissionFileTransformer().Parse(msn.Bytes())!);
 }

@@ -42,7 +42,7 @@ internal sealed class SyntheticMsn {
 	/// <param name="document">The document that was generated.</param>
 	/// <param name="row">The row the GUID is in.</param>
 	/// <param name="guid">The record's GUID.</param>
-	public static int? Exported(MissionDocument document, int row, short guid) =>
+	public static int? Exported(Es2MissionDocument document, int row, short guid) =>
 		document.Provenance.Slots(row - 5).FirstOrDefault(slot => document.RecordAt(slot.Created)?.GUID == guid)?.Index;
 
 	/// <summary>
@@ -52,7 +52,7 @@ internal sealed class SyntheticMsn {
 	/// <param name="document">The document that was generated.</param>
 	/// <param name="block">The <c>script.dat</c> block, 1 to 11.</param>
 	/// <param name="index">The record's index in the block.</param>
-	public static short GuidAt(MissionDocument document, int block, int index) =>
+	public static short GuidAt(Es2MissionDocument document, int block, int index) =>
 		document.Provenance.Slot(block, index) is { } slot && document.RecordAt(slot.Created) is { } record ? record.GUID : (short)-1;
 
 	/// <summary>A row-1 condition.</summary>

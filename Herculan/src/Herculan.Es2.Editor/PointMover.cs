@@ -28,7 +28,7 @@ internal sealed record GroupTarget(short Guid, bool Detach = false, bool Carry =
 
 /// <summary>
 /// Moves what stands on a point — a placed object, a route's waypoint, a group or a trigger area's corner. A committed
-/// move writes the mission's <c>.MSN</c> (<see cref="MissionDocument"/>) and syncs the scene with it (<see cref="SceneSync"/>),
+/// move writes the mission's <c>.MSN</c> (<see cref="Es2MissionDocument"/>) and syncs the scene with it (<see cref="SceneSync"/>),
 /// as one step of the <see cref="EditHistory">undo history</see>, as any edit does
 /// (docs/herculan/editor-design.md#which-record-an-edit-writes). A drag's preview writes nothing: everything standing on what it
 /// moves, the route and area lines included, is placed from the layout with the drag's overrides
@@ -36,7 +36,7 @@ internal sealed record GroupTarget(short Guid, bool Detach = false, bool Carry =
 /// <see cref="TerrainLeveller"/> levels the ground under the structures where they now stand. The waypoint, area corner and
 /// radius moves are <see cref="FeatureMoves"/>'.
 ///
-/// <para>An object is given a point of its own (<see cref="MissionDocument.PlacePoint"/>), which its roster record's ref
+/// <para>An object is given a point of its own (<see cref="Es2MissionDocument.PlacePoint"/>), which its roster record's ref
 /// then names and which wins over its group's, so the object alone moves
 /// (docs/retail/formats/script-dat.md#placement--the-actual-rule, rule 2). The height is the spawn pass's (rule 5
 /// there): only a flyer's Z is read from the point, so only a flyer's is the mission's to set, and the point written
@@ -63,7 +63,7 @@ internal sealed class PointMover {
 	private const int BaseRow = 14;
 	private const int GroupRow = 16;
 
-	private readonly MissionDocument _source;
+	private readonly Es2MissionDocument _source;
 	private readonly SimWorld _world;
 	private readonly MissionIndex _index;
 	private readonly SceneSync _sync;
@@ -77,7 +77,7 @@ internal sealed class PointMover {
 	/// <param name="source">The mission as its <c>.MSN</c>.</param>
 	/// <param name="leveller">What levels the ground after a drag's preview, as <paramref name="history"/> does after every step.</param>
 	/// <param name="history">The undo history a committed move is a step of.</param>
-	public PointMover(MissionDocument source, MissionScene scene, MissionIndex index, SceneSync sync, TerrainLeveller leveller,
+	public PointMover(Es2MissionDocument source, MissionScene scene, MissionIndex index, SceneSync sync, TerrainLeveller leveller,
 			EditHistory history) {
 		_source = source;
 		_world = scene.World;
@@ -299,7 +299,7 @@ internal sealed class PointMover {
 	/// <param name="key">The roster record.</param>
 	public bool StandsOnOwnPoint(ObjectKey key) =>
 		WhyFixed(key) == null && _source.Layout.Entry(key.Row, key.Guid)?.Fields is { } fields
-			&& Point(MsnField.RosterPosition(key.Row).Get(fields)) != null;
+			&& Point(Es2Field.RosterPosition(key.Row).Get(fields)) != null;
 
 	/// <summary>
 	/// Whether a group stands on a point of its own while its slot-0 route has a start to stand on
@@ -313,14 +313,14 @@ internal sealed class PointMover {
 	/// on its place in its group's formation again (docs/retail/formats/script-dat.md#placement--the-actual-rule, rule 2).
 	/// </summary>
 	/// <param name="key">The roster record.</param>
-	public void Reattach(ObjectKey key) => DropOwnPoint(MsnField.RosterPosition(key.Row), key.Guid);
+	public void Reattach(ObjectKey key) => DropOwnPoint(Es2Field.RosterPosition(key.Row), key.Guid);
 
 	/// <summary>
 	/// Drops a group's point of its own, as one step of the undo history, so it stands on its slot-0
 	/// route's first waypoint again (docs/retail/formats/script-dat.md#placement--the-actual-rule, rule 3).
 	/// </summary>
 	/// <param name="guid">The group's row-16 GUID.</param>
-	public void ReturnToRoute(short guid) => DropOwnPoint(MsnField.GroupPosition, guid);
+	public void ReturnToRoute(short guid) => DropOwnPoint(Es2Field.GroupPosition, guid);
 
 	// Unsets <field>, a point of the record's own, in its base records, leaving records under other conditions setting it, and
 	// removes the point it named once nothing names it and no record of it picks from a random table, whose removal would move
@@ -441,7 +441,7 @@ internal sealed class PointMover {
 		int moving = entry.Supplier(word).CopiedFrom != null ? 0 : 1;
 		_source.PlacePoint(point, moving, position.X, position.Y, position.Z, out short placed);
 		if (placed != point) {
-			_source.SetField(MsnField.RosterPosition(row), guid, placed);
+			_source.SetField(Es2Field.RosterPosition(row), guid, placed);
 		}
 	}
 
@@ -528,7 +528,7 @@ internal sealed class PointMover {
 			default:
 				source.PlacePoint(own, 1, position.X, position.Y, z, out short placed);
 				if (placed != own) {
-					source.SetField(MsnField.GroupPosition, target.Guid, placed);
+					source.SetField(Es2Field.GroupPosition, target.Guid, placed);
 				}
 
 				break;

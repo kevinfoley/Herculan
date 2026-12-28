@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Herculan.Engine.Tests;
 
-/// <summary><see cref="MissionExtensions"/>' block after row 17, as <see cref="MissionDocument.SetHerculanOnly"/> writes it.</summary>
+/// <summary><see cref="MissionExtensions"/>' block after row 17, as <see cref="Es2MissionDocument.SetHerculanOnly"/> writes it.</summary>
 public class MissionExtensionsTests {
 	/// <summary>
 	/// Catches a writer that drops the block or emits it for a mission that says nothing (so a retail file no longer saves
@@ -19,7 +19,7 @@ public class MissionExtensionsTests {
 		byte[] retail = codec.Write(mission)!;
 		Assert.Equal(retail, codec.Write(codec.Parse(retail)!));
 
-		var document = MissionDocument.Read(retail, null, new MissionGeneration(new short[MissionGenerator.CampaignFlagCount],
+		var document = Es2MissionDocument.Read(retail, null, new MissionGeneration(new short[MissionGenerator.CampaignFlagCount],
 			new short?[MissionGeneration.HeaderWords], () => _ => 0));
 		var edit = document.SetHerculanOnly(true);
 		Assert.True(document.Layout.HerculanOnly);

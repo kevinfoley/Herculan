@@ -145,7 +145,7 @@ internal sealed class CampaignVariableWrites {
 	/// <param name="locked">Whether every control is disabled.</param>
 	/// <param name="whyNoAdd">Said under Add when one cannot be added, or null.</param>
 	public WriteRequest? Draw(string heading, WriteLayer layer, IReadOnlyList<(short Variable, short Op)> writes,
-			MissionDocument source, bool locked, string? whyNoAdd) {
+			Es2MissionDocument source, bool locked, string? whyNoAdd) {
 		ImGui.Spacing();
 		ImGui.TextWrapped($"{heading}:");
 		WriteRequest? request = null;

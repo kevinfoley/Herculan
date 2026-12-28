@@ -73,7 +73,7 @@ internal sealed class ConditionView {
 	}
 
 	// What kind of condition the record is, in a word or two.
-	private static string KindName(MissionDocument source, MissionCondition14 record) => record.Type switch {
+	private static string KindName(Es2MissionDocument source, MissionCondition14 record) => record.Type switch {
 		ConditionEditing.FlagTest => "Flag test",
 		ConditionEditing.Draw => "Draw",
 		ConditionEditing.Range when ConditionEditing.ParentOf(source, record.GUID)?.Type == ConditionEditing.RandomTable =>
@@ -134,7 +134,7 @@ internal sealed class ConditionView {
 	}
 
 	// The draw it is over, a choice of the draws before it with a link, and its two ends.
-	private void DrawRange(MissionDocument source, short guid, MissionCondition14 record, bool locked) {
+	private void DrawRange(Es2MissionDocument source, short guid, MissionCondition14 record, bool locked) {
 		var parent = ConditionEditing.ParentOf(source, guid);
 		if (parent?.Type == ConditionEditing.RandomTable) {
 			ImGui.Text("Random table:");
@@ -187,7 +187,7 @@ internal sealed class ConditionView {
 	}
 
 	// What it requires: none or a condition before it, with a link.
-	private void DrawRequirement(MissionDocument source, short guid, MissionCondition14 record, bool locked) {
+	private void DrawRequirement(Es2MissionDocument source, short guid, MissionCondition14 record, bool locked) {
 		Label("Requires");
 		ImGui.BeginDisabled(locked);
 		string current = record.ConditionRef == -1 ? "None" : $"Condition {record.ConditionRef}";
@@ -216,7 +216,7 @@ internal sealed class ConditionView {
 	}
 
 	// What references it, one short line each, then Delete or why it cannot be deleted.
-	private void DrawUses(MissionDocument source, short guid, MissionCondition14 record, bool locked) {
+	private void DrawUses(Es2MissionDocument source, short guid, MissionCondition14 record, bool locked) {
 		var uses = _editor.UsesOf(guid);
 		ImGui.Separator();
 		ImGui.Text("Used by:");

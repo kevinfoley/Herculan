@@ -20,14 +20,14 @@ namespace Herculan.Es2.Editor;
 internal sealed class SquadEditor : IEditorTool {
 	private const int MechRow = 12;
 
-	private readonly MissionDocument _source;
+	private readonly Es2MissionDocument _source;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
 	private readonly MachineFitter _fitter;
 	private readonly ObjectDeleter _deleter;
 	private Func<string?>? _requested;
 
-	public SquadEditor(MissionDocument source, EditHistory history, SceneSync sync, MachineFitter fitter, ObjectDeleter deleter) {
+	public SquadEditor(Es2MissionDocument source, EditHistory history, SceneSync sync, MachineFitter fitter, ObjectDeleter deleter) {
 		_source = source;
 		_history = history;
 		_sync = sync;

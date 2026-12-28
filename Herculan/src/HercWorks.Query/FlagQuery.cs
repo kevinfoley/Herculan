@@ -181,17 +181,17 @@ internal static class FlagQuery {
 	/// <param name="file">The mission file.</param>
 	/// <param name="areaGuid">The trigger area's GUID.</param>
 	private static string Es1AreaText(Es1MissionFile file, short areaGuid) {
-		Es1Point? Point(short guid) => file.Points.FirstOrDefault(p => p.GUID == guid);
+		MapPoint22? Point(short guid) => file.Points.FirstOrDefault(p => p.GUID == guid);
 		if (file.TriggerAreas.FirstOrDefault(t => t.GUID == areaGuid) is not { } area) {
 			return $"area {areaGuid} missing";
 		}
 
 		var first = Point(area.PointRef);
 		string where = area.Shape == 0
-			? $"box ({Xy(first)})-({Xy(Point(area.Word0A))})"
-			: $"circle radius {area.Word0A * 10} at ({Xy(first)})";
+			? $"box ({Xy(first)})-({Xy(Point(area.SecondPointOrRadius))})"
+			: $"circle radius {area.SecondPointOrRadius * 10} at ({Xy(first)})";
 
-		Es1Point? start = null;
+		MapPoint22? start = null;
 		if (file.Groups.FirstOrDefault() is { } squad) {
 			start = Point(squad.PointRef)
 				?? (file.WaypointGroups.FirstOrDefault(w => w.GUID == squad.WaypointGroupRef) is { Waypoints.Length: > 0 } route
@@ -203,7 +203,7 @@ internal static class FlagQuery {
 			: "";
 		return $"area {areaGuid} {where}{distance}";
 
-		static string Xy(Es1Point? p) => p is null ? "?" : $"{p.X}, {p.Y}";
+		static string Xy(MapPoint22? p) => p is null ? "?" : $"{p.X}, {p.Y}";
 	}
 
 	/// <summary>

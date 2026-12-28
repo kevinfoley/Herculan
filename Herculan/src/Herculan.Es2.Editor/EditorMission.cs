@@ -21,7 +21,7 @@ namespace Herculan.Es2.Editor;
 /// mission builds a new one of these rather than resetting this one; <see cref="MissionDrawables"/> is its GPU half.
 /// </summary>
 internal sealed class EditorMission : OpenMission {
-	private EditorMission(GameContent content, string name, MissionDocument source, MissionScene scene,
+	private EditorMission(GameContent content, string name, Es2MissionDocument source, MissionScene scene,
 			PlacementTables tables, MissionIndex sceneIndex, TerrainMaterialTable materials,
 			MissionSquad squad, Func<GameContent> shellContent, CybridWeapons cybrid, ZoneCatalog zones, LoadoutPresets presets,
 			int detailLevel, TerrainPictures? pictures) : base(name) {
@@ -116,14 +116,14 @@ internal sealed class EditorMission : OpenMission {
 	/// <summary>
 	/// The mission as its <c>.MSN</c> and <c>.ENG</c>, which every edit writes.
 	/// </summary>
-	public MissionDocument Source { get; }
+	public Es2MissionDocument Source { get; }
 
 	public MissionScene Scene { get; }
 
 	/// <summary>Which Hercs the mission's squad pilots, which builds the handoff's <c>player.mec</c> for File &gt; Export.</summary>
 	public MissionSquad PlayerSquad { get; }
 
-	/// <summary>The launch's header word (<see cref="MissionDocument.LaunchHeader"/>).</summary>
+	/// <summary>The launch's header word (<see cref="Es2MissionDocument.LaunchHeader"/>).</summary>
 	public override short Zone => Source.LaunchHeader[ZoneCatalog.ZoneWord];
 
 	/// <inheritdoc cref="TerrainChanger.OwnZone"/>
@@ -333,7 +333,7 @@ internal sealed class EditorMission : OpenMission {
 	/// <param name="presets">The loadout presets, read once per editor run, or none for an empty set kept in memory only.</param>
 	/// <param name="pictures">Pictures a terrain image in the Terrain window, or none for no picture.</param>
 	public static EditorMission Open(GameContent content, string scriptPath, string name, string dataDirectory,
-			MissionDocument source, MissionSquad squad, Func<GameContent> shellContent, CybridWeapons cybrid, ZoneCatalog zones,
+			Es2MissionDocument source, MissionSquad squad, Func<GameContent> shellContent, CybridWeapons cybrid, ZoneCatalog zones,
 			LoadoutPresets? presets = null, TerrainPictures? pictures = null) {
 		File.WriteAllBytes(scriptPath, source.ScriptBytes);
 		File.WriteAllBytes(CaseInsensitivePath.Combine(Path.GetDirectoryName(scriptPath) ?? ".", MissionLoader.TextFileName),

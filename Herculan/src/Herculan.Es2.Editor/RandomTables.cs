@@ -44,20 +44,20 @@ internal sealed class RandomTables {
 	/// <summary>The rows whose records carry a random table key, of which the layout holds each GUID's picks.</summary>
 	private static readonly int[] KeyedRows = [6, 7, 8, 12, 13, 14, 15];
 
-	private readonly MissionDocument _source;
+	private readonly Es2MissionDocument _source;
 	private readonly MissionIndex _index;
 	private readonly MissionNames _names;
 	private readonly MissionSquad _squad;
 
 	// What has been read of the layout _readFor, cleared once an edit builds another.
-	private MissionLayout? _readFor;
+	private Es2MissionLayout? _readFor;
 	private IReadOnlyList<short> _all = [];
 	private readonly Dictionary<short, RandomTable?> _tables = new();
 	private readonly Dictionary<short, (IReadOnlyList<RandomTableUser> Users, int Others)> _users = new();
 
 	/// <param name="names">What the records picking from a table are named by.</param>
 	/// <param name="squad">Which Hercs the mission's squad pilots, which says when a squad HERC's pick has no effect.</param>
-	public RandomTables(MissionDocument source, MissionIndex index, MissionNames names, MissionSquad squad) {
+	public RandomTables(Es2MissionDocument source, MissionIndex index, MissionNames names, MissionSquad squad) {
 		_source = source;
 		_index = index;
 		_names = names;
@@ -65,7 +65,7 @@ internal sealed class RandomTables {
 	}
 
 	/// <summary>The mission as its <c>.MSN</c>.</summary>
-	public MissionDocument Source => _source;
+	public Es2MissionDocument Source => _source;
 
 	/// <summary>The scene's objects and groups as the layout places them.</summary>
 	public MissionIndex Index => _index;

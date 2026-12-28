@@ -12,13 +12,13 @@ namespace Herculan.Es2.Editor;
 /// which group places the object, and waits for the frame's ImGui to be rendered (<see cref="RunRequest"/>).
 /// </summary>
 internal sealed class MemberMover : IEditorTool {
-	private readonly MissionDocument _source;
+	private readonly Es2MissionDocument _source;
 	private readonly MissionIndex _index;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
 	private Func<string?>? _requested;
 
-	public MemberMover(MissionDocument source, MissionIndex index, EditHistory history, SceneSync sync) {
+	public MemberMover(Es2MissionDocument source, MissionIndex index, EditHistory history, SceneSync sync) {
 		_source = source;
 		_index = index;
 		_history = history;

@@ -17,7 +17,7 @@ public static class SkipArrayLimits {
 	/// <summary>The records a row (6 positions, 7 headings, 9 trigger areas) takes.</summary>
 	/// <param name="layout">The mission layout.</param>
 	/// <param name="row">The row.</param>
-	public static int Count(MissionLayout layout, int row) => row is >= PointRow and <= AreaRow and not RouteRow
+	public static int Count(Es2MissionLayout layout, int row) => row is >= PointRow and <= AreaRow and not RouteRow
 		? layout.Entries(row).Count
 		: throw new ArgumentOutOfRangeException(nameof(row), row, "Rows 6, 7 and 9 are counted whole.");
 

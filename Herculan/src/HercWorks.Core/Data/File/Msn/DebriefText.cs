@@ -71,12 +71,12 @@ public static class DebriefText {
 
 	/// <summary>The row-5 record the debrief reads, by its index in the row; null for a mission with none.</summary>
 	/// <param name="document">The mission document.</param>
-	public static int? Record(MissionDocument document) =>
+	public static int? Record(Es2MissionDocument document) =>
 		(document.Mission.DebriefBytes?.Length ?? 0) >= RecordLength ? 0 : null;
 
 	/// <summary>The debrief's filled slots, in slot order, each with the id it references.</summary>
 	/// <param name="document">The mission document.</param>
-	public static IReadOnlyList<DebriefLine> Lines(MissionDocument document) {
+	public static IReadOnlyList<DebriefLine> Lines(Es2MissionDocument document) {
 		if (Record(document) is not { } record) {
 			return [];
 		}
@@ -95,12 +95,12 @@ public static class DebriefText {
 
 	/// <summary>The row-3 GUID the debrief's movie is, <c>-1</c> for none.</summary>
 	/// <param name="document">The mission document.</param>
-	public static short MovieRef(MissionDocument document) =>
+	public static short MovieRef(Es2MissionDocument document) =>
 		Record(document) is { } record ? BitConverter.ToInt16(document.Mission.DebriefBytes!, MovieOffset(record)) : (short)-1;
 
 	/// <summary>The debrief's loss line, or null when no line carries the standard records (<see cref="LossCases"/>).</summary>
 	/// <param name="document">The mission document.</param>
-	public static LossLine? LossLineOf(MissionDocument document) {
+	public static LossLine? LossLineOf(Es2MissionDocument document) {
 		var strings = document.Text?.Strings ?? [];
 		foreach (var line in Lines(document)) {
 			var records = Enumerable.Range(0, strings.Length).Where(i => strings[i].Guid == line.Id).ToList();
@@ -131,7 +131,7 @@ public static class DebriefText {
 	/// movie, carries, in the order the <c>.ENG</c> and then row 3 first use it.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
-	public static IReadOnlyList<short> Outcomes(MissionDocument document) {
+	public static IReadOnlyList<short> Outcomes(Es2MissionDocument document) {
 		short? loss = LossLineOf(document)?.Line.Id;
 		var ids = Lines(document).Select(line => line.Id).Where(id => id != loss).ToHashSet();
 		var outcomes = new List<short>();

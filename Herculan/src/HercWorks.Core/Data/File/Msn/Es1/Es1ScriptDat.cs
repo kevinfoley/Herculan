@@ -22,10 +22,10 @@ public class Es1ScriptDat {
 	/// <summary>Block 1, the points.</summary>
 	public Es1ScriptPoint[] Points { get; set; } = [];
 
-	/// <summary>Block 2, the headings: each <see cref="Es1Heading.Value"/>.</summary>
+	/// <summary>Block 2, the headings: each <see cref="Heading10.Degrees"/>.</summary>
 	public short[] Headings { get; set; } = [];
 
-	/// <summary>Block 3, the waypoint groups: each one's <see cref="Es1WaypointGroup.Waypoints"/>, block-1 refs.</summary>
+	/// <summary>Block 3, the waypoint groups: each one's <see cref="WaypointGroup.Waypoints"/>, block-1 refs.</summary>
 	public short[][] WaypointGroups { get; set; } = [];
 
 	/// <summary>Block 4, the trigger areas.</summary>
@@ -56,25 +56,25 @@ public class Es1ScriptDat {
 
 /// <summary>A block-1 point, 12 bytes.</summary>
 public class Es1ScriptPoint {
-	/// <inheritdoc cref="Es1Point.X"/>
+	/// <inheritdoc cref="MapPoint22.X"/>
 	public int X { get; set; }
 
-	/// <inheritdoc cref="Es1Point.Y"/>
+	/// <inheritdoc cref="MapPoint22.Y"/>
 	public int Y { get; set; }
 
-	/// <inheritdoc cref="Es1Point.Z"/>
+	/// <inheritdoc cref="MapPoint22.Z"/>
 	public int Z { get; set; }
 }
 
 /// <summary>A block-4 trigger area, 6 bytes.</summary>
 public class Es1ScriptTriggerArea {
-	/// <inheritdoc cref="Es1TriggerArea.Shape"/>
+	/// <inheritdoc cref="TriggerArea12.Shape"/>
 	public short Shape { get; set; }
 
-	/// <inheritdoc cref="Es1TriggerArea.PointRef"/>
+	/// <inheritdoc cref="TriggerArea12.PointRef"/>
 	public short PointRef { get; set; }
 
-	/// <inheritdoc cref="Es1TriggerArea.Word0A"/>
+	/// <inheritdoc cref="TriggerArea12.SecondPointOrRadius"/>
 	public short Word0A { get; set; }
 }
 

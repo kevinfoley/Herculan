@@ -2,7 +2,7 @@ namespace HercWorks.Core.Data.File.Msn;
 
 /// <summary>
 /// The row-6 points of a mission that nothing uses, and their removal: points no field names
-/// (<see cref="MissionDocument.CountPointRefs"/>, every record whatever its condition), which an edit that removed whatever
+/// (<see cref="Es2MissionDocument.CountPointRefs"/>, every record whatever its condition), which an edit that removed whatever
 /// stood on one can leave behind. Removing them brings the count DBSIM's spawn pass is limited to down
 /// (<see cref="SkipArrayLimits"/>). Three kinds of unnamed point stay, since removing them would change the mission:
 /// <list type="bullet">
@@ -23,7 +23,7 @@ public static class UnusedPoints {
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="edges">Whether to include the points on the play area's edge.</param>
-	public static IReadOnlyList<short> Find(MissionDocument document, bool edges = false) {
+	public static IReadOnlyList<short> Find(Es2MissionDocument document, bool edges = false) {
 		var entries = document.Layout.Entries<MapPoint22>();
 		if (entries.Count == 0) {
 			return [];
@@ -46,11 +46,11 @@ public static class UnusedPoints {
 
 	/// <summary>
 	/// Removes every record of each point <see cref="Find"/> answers, as one
-	/// <see cref="MissionDocument.Change"/>. Throws <see cref="InvalidOperationException"/> when it answers none.
+	/// <see cref="Es2MissionDocument.Change"/>. Throws <see cref="InvalidOperationException"/> when it answers none.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="edges">Passed to <see cref="Find"/>.</param>
-	public static MsnEdit Remove(MissionDocument document, bool edges = false) {
+	public static MsnEdit Remove(Es2MissionDocument document, bool edges = false) {
 		var unused = Find(document, edges);
 		if (unused.Count == 0) {
 			throw new InvalidOperationException("No position is unused.");

@@ -15,8 +15,8 @@ public sealed record HeadingOverride(short Condition, short? Degrees);
 ///
 /// <para>An edit leaves the records under other conditions alone. A heading is written into the row-7 record the base names
 /// when nothing else names that record (<see cref="Private"/>); otherwise the base is pointed at a shareable heading of the same
-/// degrees (<see cref="MissionDocument.ShareableHeading"/>) or at one appended. Taking it away unsets the base's own records
-/// only (<see cref="MissionDocument.UnsetBaseField"/>) and removes a heading record nothing else names.</para>
+/// degrees (<see cref="Es2MissionDocument.ShareableHeading"/>) or at one appended. Taking it away unsets the base's own records
+/// only (<see cref="Es2MissionDocument.UnsetBaseField"/>) and removes a heading record nothing else names.</para>
 /// </summary>
 public static class OwnHeadings {
 	private const int StructureRow = 14;
@@ -32,7 +32,7 @@ public static class OwnHeadings {
 	/// <param name="document">The mission document.</param>
 	/// <param name="row">The row.</param>
 	/// <param name="guid">The GUID.</param>
-	public static short? Degrees(MissionDocument document, int row, short guid) =>
+	public static short? Degrees(Es2MissionDocument document, int row, short guid) =>
 		DegreesOf(document, Field(row).Get(Entry(document, row, guid).Fields));
 
 	/// <summary>
@@ -42,7 +42,7 @@ public static class OwnHeadings {
 	/// <param name="document">The mission document.</param>
 	/// <param name="row">The records' row.</param>
 	/// <param name="guid">The GUID.</param>
-	public static IReadOnlyList<HeadingOverride> Overrides(MissionDocument document, int row, short guid) {
+	public static IReadOnlyList<HeadingOverride> Overrides(Es2MissionDocument document, int row, short guid) {
 		var field = Field(row);
 		var overrides = new List<HeadingOverride>();
 		foreach (var variation in Entry(document, row, guid).Variations.Where(variation => variation.Words.Contains(field.Word))) {
@@ -66,7 +66,7 @@ public static class OwnHeadings {
 	/// <param name="document">The mission document.</param>
 	/// <param name="row">The row.</param>
 	/// <param name="guid">The GUID.</param>
-	public static string? WhyNoNone(MissionDocument document, int row, short guid) =>
+	public static string? WhyNoNone(Es2MissionDocument document, int row, short guid) =>
 		row == GroupRow && Entry(document, row, guid).Fields is MissionGroup164 group
 			&& document.Layout.Entry(OrderRow, group.OrderRefs[0]) == null
 			? "It has no first order to take its heading from, and the mission crashes loading a group with neither."
@@ -82,7 +82,7 @@ public static class OwnHeadings {
 	/// <param name="row">The row.</param>
 	/// <param name="guid">The GUID.</param>
 	/// <param name="degrees">The heading in degrees, taken to 0 to 359, or null to take it away.</param>
-	public static MsnEdit Set(MissionDocument document, int row, short guid, short? degrees) {
+	public static MsnEdit Set(Es2MissionDocument document, int row, short guid, short? degrees) {
 		var field = Field(row);
 		short named = field.Get(Entry(document, row, guid).Fields);
 		bool ownsNamed = named != -1 && Private(document, named);
@@ -111,12 +111,12 @@ public static class OwnHeadings {
 	}
 
 	/// <summary>
-	/// The GUID of a shareable row-7 heading of a number of degrees (<see cref="MissionDocument.ShareableHeading"/>), appended
-	/// when there is none, inside the caller's <see cref="MissionDocument.Change"/>.
+	/// The GUID of a shareable row-7 heading of a number of degrees (<see cref="Es2MissionDocument.ShareableHeading"/>), appended
+	/// when there is none, inside the caller's <see cref="Es2MissionDocument.Change"/>.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="degrees">The heading in degrees, 0 to 359.</param>
-	internal static short Shared(MissionDocument document, short degrees) {
+	internal static short Shared(Es2MissionDocument document, short degrees) {
 		short shared = document.ShareableHeading(degrees);
 		if (shared == -1) {
 			document.Append(HeadingRow, new Heading10 { ConditionRef = -1, RandomTableKey = -1, Unk06 = -1, Degrees = degrees }, out shared);
@@ -132,7 +132,7 @@ public static class OwnHeadings {
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="heading">The row-7 GUID.</param>
-	public static bool Private(MissionDocument document, short heading) {
+	public static bool Private(Es2MissionDocument document, short heading) {
 		var records = (document.Mission.Headings ?? []).Where(record => record.GUID == heading).ToList();
 		if (records is not [{ ConditionRef: -1, RandomTableKey: -1 }]) {
 			return false;
@@ -147,14 +147,14 @@ public static class OwnHeadings {
 	}
 
 	private static MsnField Field(int row) => row switch {
-		StructureRow => MsnField.RosterHeading(StructureRow),
-		GroupRow => MsnField.GroupHeading,
+		StructureRow => Es2Field.RosterHeading(StructureRow),
+		GroupRow => Es2Field.GroupHeading,
 		_ => throw new ArgumentOutOfRangeException(nameof(row), row, "Rows 14 and 16 carry a heading edited here."),
 	};
 
-	private static short? DegreesOf(MissionDocument document, short heading) =>
+	private static short? DegreesOf(Es2MissionDocument document, short heading) =>
 		heading != -1 && document.Layout.Entry<Heading10>(heading)?.Fields is { } record ? record.Degrees : null;
 
-	private static LayoutEntry Entry(MissionDocument document, int row, short guid) =>
+	private static LayoutEntry Entry(Es2MissionDocument document, int row, short guid) =>
 		document.Layout.Entry(row, guid) ?? throw new InvalidOperationException($"Row {row} has no record with GUID {guid}.");
 }

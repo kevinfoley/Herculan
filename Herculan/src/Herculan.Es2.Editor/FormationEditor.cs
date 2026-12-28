@@ -14,7 +14,7 @@ internal readonly record struct FormationPlace(int X, int Y, short Turn);
 /// <summary>
 /// Sets a group's formation, as one step of the <see cref="EditHistory">undo history</see>: row 16's
 /// <see cref="MissionGroup164.FormationId"/>, written to the record of the group's GUID that supplies it
-/// (<see cref="MissionDocument.SetField"/>), as <see cref="BasePadEditor"/> writes the pad flag. A herc group picks from
+/// (<see cref="Es2MissionDocument.SetField"/>), as <see cref="BasePadEditor"/> writes the pad flag. A herc group picks from
 /// <c>dat\MFORMS.DAT</c>, a flyer group from <c>dat\FFORMS.DAT</c> and a structure group from <c>dat\BFORMS.DAT</c>
 /// (docs/retail/formats/script-dat.md#placement--the-actual-rule, rule 7). The edit builds the editor's state again
 /// (<see cref="SceneSync"/>), which stands each member without a position of its own on its new place.
@@ -27,14 +27,14 @@ internal readonly record struct FormationPlace(int X, int Y, short Turn);
 /// <para>The edits run when <see cref="RunRequest"/> is called, once the frame's ImGui is rendered.</para>
 /// </summary>
 internal sealed class FormationEditor : IEditorTool {
-	private readonly MissionDocument _source;
+	private readonly Es2MissionDocument _source;
 	private readonly MissionIndex _index;
 	private readonly PlacementTables _tables;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
 	private Func<string?>? _requested;
 
-	public FormationEditor(MissionDocument source, MissionIndex index, PlacementTables tables, EditHistory history, SceneSync sync) {
+	public FormationEditor(Es2MissionDocument source, MissionIndex index, PlacementTables tables, EditHistory history, SceneSync sync) {
 		_source = source;
 		_index = index;
 		_tables = tables;
@@ -105,9 +105,9 @@ internal sealed class FormationEditor : IEditorTool {
 		MsnEdit change;
 		try {
 			change = _sync.Run(() => _source.Change(() => {
-				_source.SetField(MsnField.GroupFormation, group, formation);
+				_source.SetField(Es2Field.GroupFormation, group, formation);
 				if (dropPad) {
-					_source.SetField(MsnField.GroupPaintsGround, group, 0);
+					_source.SetField(Es2Field.GroupPaintsGround, group, 0);
 				}
 			}));
 		} catch (InvalidOperationException ex) {

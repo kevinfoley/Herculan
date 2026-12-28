@@ -3,7 +3,7 @@ using HercWorks.Core.Io.Transform.Common;
 namespace HercWorks.Core.Data.File.Msn;
 
 /// <summary>
-/// Creates, edits and deletes a <see cref="MissionDocument"/>'s objectives, row 17, as record edits. What each field means
+/// Creates, edits and deletes a <see cref="Es2MissionDocument"/>'s objectives, row 17, as record edits. What each field means
 /// is docs/retail/simulation/mission-objectives.md's, and the record's layout
 /// docs/retail/formats/msn-mission-file.md#row-17-field-decode--the-objective-record-dat_0047064a-58-bytesrecord.
 ///
@@ -74,7 +74,7 @@ public static class ObjectiveEditing {
 	/// <summary>A row-17 record, throwing for one the row does not have.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="record">The record's index in row 17.</param>
-	public static MissionObjective58 Record(MissionDocument document, int record) =>
+	public static MissionObjective58 Record(Es2MissionDocument document, int record) =>
 		document.Mission.Objectives is { } row && record >= 0 && record < row.Length && row[record] is { } found
 			? found
 			: throw new InvalidOperationException($"There is no objective record {record}.");
@@ -92,7 +92,7 @@ public static class ObjectiveEditing {
 	/// <param name="document">The mission document.</param>
 	/// <param name="kind">The subject's kind.</param>
 	/// <param name="subject">The subject's GUID.</param>
-	public static string? WhyNoCreate(MissionDocument document, short kind, short subject) =>
+	public static string? WhyNoCreate(Es2MissionDocument document, short kind, short subject) =>
 		document.Mission.TruncatedRow17Tail != null ? "The mission file ends inside its objectives."
 			: WhyNoSubject(document, kind, subject) ?? MissionTextEditing.WhyNoLines(document, MissionTextEditing.FailureLines);
 
@@ -108,7 +108,7 @@ public static class ObjectiveEditing {
 	/// <param name="kind">The subject's kind.</param>
 	/// <param name="subject">The subject's GUID.</param>
 	/// <param name="record">The new record's index in row 17.</param>
-	public static MsnEdit Create(MissionDocument document, short kind, short subject, out int record) {
+	public static MsnEdit Create(Es2MissionDocument document, short kind, short subject, out int record) {
 		if (WhyNoCreate(document, kind, subject) is { } reason) {
 			throw new InvalidOperationException(reason);
 		}
@@ -133,7 +133,7 @@ public static class ObjectiveEditing {
 	/// <summary>Why a row-17 record cannot be deleted, or null when it can.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="record">The record's index in row 17.</param>
-	public static string? WhyNoDelete(MissionDocument document, int record) =>
+	public static string? WhyNoDelete(Es2MissionDocument document, int record) =>
 		document.Mission.TruncatedRow17Tail != null ? "The mission file ends inside its objectives." : null;
 
 	/// <summary>
@@ -143,7 +143,7 @@ public static class ObjectiveEditing {
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="record">The record's index in row 17.</param>
-	public static MsnEdit Delete(MissionDocument document, int record) {
+	public static MsnEdit Delete(Es2MissionDocument document, int record) {
 		if (WhyNoDelete(document, record) is { } reason) {
 			throw new InvalidOperationException(reason);
 		}
@@ -161,7 +161,7 @@ public static class ObjectiveEditing {
 	/// <param name="document">The mission document.</param>
 	/// <param name="record">The record's index in row 17.</param>
 	/// <param name="mandatory">True for mandatory, false for a failure condition.</param>
-	public static MsnEdit SetRequired(MissionDocument document, int record, bool mandatory) =>
+	public static MsnEdit SetRequired(Es2MissionDocument document, int record, bool mandatory) =>
 		Write(document, record, objective => objective.Required = mandatory ? Mandatory : Failure);
 
 	/// <summary>
@@ -171,7 +171,7 @@ public static class ObjectiveEditing {
 	/// <param name="document">The mission document.</param>
 	/// <param name="record">The record's index in row 17.</param>
 	/// <param name="code">The condition's code.</param>
-	public static MsnEdit SetCondition(MissionDocument document, int record, short code) {
+	public static MsnEdit SetCondition(Es2MissionDocument document, int record, short code) {
 		if (!Conditions.Contains(code)) {
 			throw new ArgumentOutOfRangeException(nameof(code), code, "A condition is 0 to 4 or 6 to 10.");
 		}
@@ -196,7 +196,7 @@ public static class ObjectiveEditing {
 	/// <param name="document">The mission document.</param>
 	/// <param name="kind">The subject's kind.</param>
 	/// <param name="subject">The subject's GUID.</param>
-	public static string? WhyNoSubject(MissionDocument document, short kind, short subject) {
+	public static string? WhyNoSubject(Es2MissionDocument document, short kind, short subject) {
 		int? row = kind switch { GroupSubject => 16, HercSubject => 12, StructureSubject => 14, _ => null };
 		if (row == null) {
 			return "Only a group, a HERC or a structure can be an objective's subject.";
@@ -210,7 +210,7 @@ public static class ObjectiveEditing {
 	/// <param name="record">The record's index in row 17.</param>
 	/// <param name="kind">The subject's kind.</param>
 	/// <param name="subject">The subject's GUID.</param>
-	public static MsnEdit SetSubject(MissionDocument document, int record, short kind, short subject) {
+	public static MsnEdit SetSubject(Es2MissionDocument document, int record, short kind, short subject) {
 		if (WhyNoSubject(document, kind, subject) is { } reason) {
 			throw new InvalidOperationException(reason);
 		}
@@ -225,7 +225,7 @@ public static class ObjectiveEditing {
 	/// <param name="document">The mission document.</param>
 	/// <param name="record">The record's index in row 17.</param>
 	/// <param name="route">The route's row-8 GUID, or <c>-1</c> for none.</param>
-	public static MsnEdit SetRoute(MissionDocument document, int record, short route) =>
+	public static MsnEdit SetRoute(Es2MissionDocument document, int record, short route) =>
 		Write(document, record, objective => objective.RouteRef = route);
 
 	/// <summary>
@@ -235,7 +235,7 @@ public static class ObjectiveEditing {
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="objective">The objective.</param>
-	public static short SubjectGroup(MissionDocument document, MissionObjective58 objective) {
+	public static short SubjectGroup(Es2MissionDocument document, MissionObjective58 objective) {
 		var layout = document.Layout;
 		if (objective.SubjectKind == GroupSubject) {
 			return layout.Entry(GroupRow, objective.SubjectRef) != null ? objective.SubjectRef : (short)-1;
@@ -251,7 +251,7 @@ public static class ObjectiveEditing {
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="record">The record's index in row 17.</param>
-	public static IReadOnlyList<short> RouteChoices(MissionDocument document, int record) {
+	public static IReadOnlyList<short> RouteChoices(Es2MissionDocument document, int record) {
 		short group = SubjectGroup(document, Record(document, record));
 		if (group == -1) {
 			return [];
@@ -267,13 +267,13 @@ public static class ObjectiveEditing {
 	/// <summary>Why no counter write can be added to a row-17 record, or null when one can.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="record">The record's index in row 17.</param>
-	public static string? WhyNoAddPair(MissionDocument document, int record) =>
+	public static string? WhyNoAddPair(Es2MissionDocument document, int record) =>
 		FilledPairs(Record(document, record)) >= Pairs ? $"It already lists {Pairs} campaign variable changes, the most it can hold." : null;
 
 	/// <summary>Adds a counter write after a row-17 record's last (<see cref="NewPairCounter"/>, <see cref="NewPairOp"/>).</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="record">The record's index in row 17.</param>
-	public static MsnEdit AddPair(MissionDocument document, int record) {
+	public static MsnEdit AddPair(Es2MissionDocument document, int record) {
 		if (WhyNoAddPair(document, record) is { } reason) {
 			throw new InvalidOperationException(reason);
 		}
@@ -294,7 +294,7 @@ public static class ObjectiveEditing {
 	/// <param name="slot">The counter write's slot.</param>
 	/// <param name="counter">The counter, 0 to <see cref="Counters"/> - 1.</param>
 	/// <param name="op">The operation, 4 to 7.</param>
-	public static MsnEdit SetPair(MissionDocument document, int record, int slot, short counter, short op) {
+	public static MsnEdit SetPair(Es2MissionDocument document, int record, int slot, short counter, short op) {
 		if (slot < 0 || slot >= FilledPairs(Record(document, record))) {
 			throw new InvalidOperationException($"There is no campaign variable write {slot + 1}.");
 		}
@@ -317,7 +317,7 @@ public static class ObjectiveEditing {
 	/// <param name="document">The mission document.</param>
 	/// <param name="record">The record's index in row 17.</param>
 	/// <param name="slot">The counter write's slot.</param>
-	public static MsnEdit RemovePair(MissionDocument document, int record, int slot) {
+	public static MsnEdit RemovePair(Es2MissionDocument document, int record, int slot) {
 		int filled = FilledPairs(Record(document, record));
 		if (slot < 0 || slot >= filled) {
 			throw new InvalidOperationException($"There is no campaign variable write {slot + 1}.");
@@ -338,13 +338,13 @@ public static class ObjectiveEditing {
 	/// <summary>Why a row-17 record cannot be given a failure text, or null when it can.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="record">The record's index in row 17.</param>
-	public static string? WhyNoText(MissionDocument document, int record) =>
+	public static string? WhyNoText(Es2MissionDocument document, int record) =>
 		Record(document, record).TextRef != -1 ? "It has a failure text." : MissionTextEditing.WhyNoLines(document, MissionTextEditing.FailureLines);
 
 	/// <summary>Gives a row-17 record, which has none, a failure text of three new empty lines, as <see cref="Create"/> does.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="record">The record's index in row 17.</param>
-	public static MsnEdit GiveText(MissionDocument document, int record) {
+	public static MsnEdit GiveText(Es2MissionDocument document, int record) {
 		if (WhyNoText(document, record) is { } reason) {
 			throw new InvalidOperationException(reason);
 		}
@@ -359,7 +359,7 @@ public static class ObjectiveEditing {
 		});
 	}
 
-	private static MsnEdit Write(MissionDocument document, int record, Action<MissionObjective58> write) {
+	private static MsnEdit Write(Es2MissionDocument document, int record, Action<MissionObjective58> write) {
 		Record(document, record);
 		return document.Rewrite(Row, record, write);
 	}

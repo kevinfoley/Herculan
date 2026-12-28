@@ -5,17 +5,14 @@ namespace HercWorks.Core.Data.File.Msn;
 /// rows in a fixed order, most a <c>[uint16 count]</c> then that many fixed-size records. See
 /// docs/retail/formats/msn-mission-file.md.
 ///
-/// <para>This is the editing model: it round-trips a file byte for byte and keeps every record as
+/// <para>Rows #1 and #6 to #9 are <see cref="MissionRecords"/>'s. This is the editing model: it round-trips a file byte for byte and keeps every record as
 /// authored, refs as GUIDs, resolved on demand by the lookups below. It does not apply the
 /// conditions, random tables, merges and renumbering the game's own load does — that is
 /// <see cref="Io.Transform.Common.MissionGenerator"/>, which produces <c>script.dat</c>.</para>
 /// </summary>
-public class MissionFile {
+public class MissionFile : MissionRecords {
 	/// <summary>The revision word; always 5, which VSHELL asserts.</summary>
 	public short Revision { get; set; }
-
-	/// <summary>Row #1 — the conditions every other row's condition ref names.</summary>
-	public MissionCondition14[]? Conditions { get; set; }
 
 	/// <summary>Row #2 — the mission's settings: its zone, theater and the rest of the <c>script.dat</c> header, and campaign flags to reset. See <see cref="MissionSettingsPatch"/>.</summary>
 	public MissionSettingsPatch[]? SettingsPatches { get; set; }
@@ -31,18 +28,6 @@ public class MissionFile {
 	/// debrief reads (docs/retail/formats/msn-mission-file.md#row-5--the-debrief). Kept raw.
 	/// </summary>
 	public byte[]? DebriefBytes { get; set; }
-
-	/// <summary>Row #6 — world positions.</summary>
-	public MapPoint22[]? Points { get; set; }
-
-	/// <summary>Row #7 — headings.</summary>
-	public Heading10[]? Headings { get; set; }
-
-	/// <summary>Row #8 — routes.</summary>
-	public WaypointGroup[]? WaypointGroups { get; set; }
-
-	/// <summary>Row #9 — trigger areas.</summary>
-	public TriggerArea12[]? TriggerAreas { get; set; }
 
 	/// <summary>Row #10 — mission actions.</summary>
 	public MissionAction82[]? Actions { get; set; }

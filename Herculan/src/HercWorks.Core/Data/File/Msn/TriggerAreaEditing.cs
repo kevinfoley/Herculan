@@ -3,13 +3,13 @@ using HercWorks.Core.Io.Transform.Common;
 namespace HercWorks.Core.Data.File.Msn;
 
 /// <summary>
-/// Creates, reshapes and deletes trigger areas in a <see cref="MissionDocument"/>, as record edits: an area is a row-9
+/// Creates, reshapes and deletes trigger areas in a <see cref="Es2MissionDocument"/>, as record edits: an area is a row-9
 /// record naming a row-6 point for a circle's centre, or two for a box's opposite corners, with a circle's radius stored in
 /// tens of world units (docs/retail/formats/msn-mission-file.md#row-9-field-decode--the-trigger-area-record-dat_0047065e-12-bytesrecord).
 /// Moving an area's corner or centre is a point move (the editor's <c>PointMover</c>); this class holds what changes the
 /// records themselves.
 ///
-/// <para>A new area is unconditioned, under a new GUID (<see cref="MissionDocument.Append"/>), with the dead words
+/// <para>A new area is unconditioned, under a new GUID (<see cref="Es2MissionDocument.Append"/>), with the dead words
 /// <c>0x02</c> and <c>0x04</c> at <c>-1</c> as all 335 retail records have them (<c>HercWorks.Query values --row 9</c>), and
 /// its points are appended at Z 0 (<see cref="RouteEditing.AppendPoint"/>). A box's corners are written in the order they
 /// were placed, the first where the drag began: <c>TriggerArea_ContainsPoint</c> (<c>004233a4</c>) catches the same ground
@@ -19,9 +19,9 @@ namespace HercWorks.Core.Data.File.Msn;
 /// row-9 record with a GUID (<c>MissionGenerator.ReadAreas</c>, <c>WriteBlock</c>), so a new area reaches block 4 before
 /// anything tests it.</para>
 ///
-/// <para>An edit writes the record that supplies the area, its last base record (<see cref="MissionDocument.SetArea"/>).
+/// <para>An edit writes the record that supplies the area, its last base record (<see cref="Es2MissionDocument.SetArea"/>).
 /// A shape change, and a delete, can leave a row-6 point the area named that no field names any more
-/// (<see cref="MissionDocument.CountPointRefs"/>, every record whatever its condition); its records are removed in the same
+/// (<see cref="Es2MissionDocument.CountPointRefs"/>, every record whatever its condition); its records are removed in the same
 /// change, as a route edit removes them (<see cref="RouteEditing.RemoveLeftBehind"/>). An area is deleted only while no
 /// action names it: a ref to a GUID with no record resolves to <c>-1</c>, and the load stops reading an action's areas at
 /// its first <c>-1</c>, so the action would lose that area and every one after it.</para>
@@ -60,7 +60,7 @@ public static class TriggerAreaEditing {
 	public static bool IsBox(short shape) => shape == Box;
 
 	/// <summary>
-	/// Appends a box between two corners, as one <see cref="MissionDocument.Change"/>,
+	/// Appends a box between two corners, as one <see cref="Es2MissionDocument.Change"/>,
 	/// and answers its GUID. Throws <see cref="InvalidOperationException"/> for a box with no width
 	/// or no depth, which the strict test catches nothing in.
 	/// </summary>
@@ -68,7 +68,7 @@ public static class TriggerAreaEditing {
 	/// <param name="corner">One corner.</param>
 	/// <param name="opposite">The opposite corner.</param>
 	/// <param name="area">The new area's GUID.</param>
-	public static MsnEdit CreateBox(MissionDocument document, (int X, int Y) corner, (int X, int Y) opposite, out short area) {
+	public static MsnEdit CreateBox(Es2MissionDocument document, (int X, int Y) corner, (int X, int Y) opposite, out short area) {
 		if (corner.X == opposite.X || corner.Y == opposite.Y) {
 			throw new InvalidOperationException("A box needs width and depth.");
 		}
@@ -85,14 +85,14 @@ public static class TriggerAreaEditing {
 
 	/// <summary>
 	/// Appends a circle of a radius in world units about a centre, stored as
-	/// <see cref="StoredRadius"/> gives it, as one <see cref="MissionDocument.Change"/>, and answers its GUID.
+	/// <see cref="StoredRadius"/> gives it, as one <see cref="Es2MissionDocument.Change"/>, and answers its GUID.
 	/// Throws <see cref="InvalidOperationException"/> for a radius of 0 or less.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="centre">The circle's centre.</param>
 	/// <param name="radius">The radius in world units.</param>
 	/// <param name="area">The new area's GUID.</param>
-	public static MsnEdit CreateCircle(MissionDocument document, (int X, int Y) centre, int radius, out short area) {
+	public static MsnEdit CreateCircle(Es2MissionDocument document, (int X, int Y) centre, int radius, out short area) {
 		if (radius <= 0) {
 			throw new InvalidOperationException("A circle needs a radius.");
 		}
@@ -108,10 +108,10 @@ public static class TriggerAreaEditing {
 
 	/// <summary>
 	/// Makes an area a box (shape <see cref="Box"/>) or a circle, as one
-	/// <see cref="MissionDocument.Change"/>, from where its points stand. The editor's choice of what the
+	/// <see cref="Es2MissionDocument.Change"/>, from where its points stand. The editor's choice of what the
 	/// other shape is, not a retail rule: a box becomes the circle about its middle whose radius is half its longer side, and
 	/// a circle the square whose corners are its centre less and plus its radius on each axis. The first point is placed as
-	/// <see cref="MissionDocument.PlacePoint"/> places one, rewritten in place when the area is all that names it and
+	/// <see cref="Es2MissionDocument.PlacePoint"/> places one, rewritten in place when the area is all that names it and
 	/// appended otherwise; a box's second corner is appended. A point the area no longer names that nothing else names is
 	/// removed. Throws <see cref="InvalidOperationException"/> when the area is that shape already, or when a point it names
 	/// is not in the mission.
@@ -119,7 +119,7 @@ public static class TriggerAreaEditing {
 	/// <param name="document">The mission document.</param>
 	/// <param name="area">The area's GUID.</param>
 	/// <param name="shape">The shape to make it: <see cref="Box"/> or a circle.</param>
-	public static MsnEdit SetShape(MissionDocument document, short area, short shape) {
+	public static MsnEdit SetShape(Es2MissionDocument document, short area, short shape) {
 		var record = document.AreaRecord(area);
 		bool toBox = IsBox(shape);
 		if (IsBox(record.Shape) == toBox) {
@@ -165,7 +165,7 @@ public static class TriggerAreaEditing {
 	/// <param name="document">The mission document.</param>
 	/// <param name="area">The circle's GUID.</param>
 	/// <param name="radius">The radius in world units.</param>
-	public static MsnEdit SetRadius(MissionDocument document, short area, int radius) {
+	public static MsnEdit SetRadius(Es2MissionDocument document, short area, int radius) {
 		if (IsBox(document.AreaRecord(area).Shape)) {
 			throw new InvalidOperationException("A box has no radius.");
 		}
@@ -177,7 +177,7 @@ public static class TriggerAreaEditing {
 	/// <summary>The row-10 actions that name an area in any of their eight area slots, every record whatever its condition.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="area">The area's GUID.</param>
-	public static IReadOnlyList<MsnRecordId> Namers(MissionDocument document, short area) {
+	public static IReadOnlyList<MsnRecordId> Namers(Es2MissionDocument document, short area) {
 		var namers = new List<MsnRecordId>();
 		if (area == -1) {
 			return namers;
@@ -195,12 +195,12 @@ public static class TriggerAreaEditing {
 
 	/// <summary>
 	/// Deletes an area: every row-9 record of the GUID, whatever its condition, and the records of
-	/// each point those named that is left named by nothing, as one <see cref="MissionDocument.Change"/>. Throws
+	/// each point those named that is left named by nothing, as one <see cref="Es2MissionDocument.Change"/>. Throws
 	/// <see cref="InvalidOperationException"/> while <see cref="Namers"/> finds an action.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="area">The area's GUID.</param>
-	public static MsnEdit Delete(MissionDocument document, short area) {
+	public static MsnEdit Delete(Es2MissionDocument document, short area) {
 		if (Namers(document, area).Count > 0) {
 			throw new InvalidOperationException($"Trigger area {area} is referenced by a trigger.");
 		}
@@ -214,7 +214,7 @@ public static class TriggerAreaEditing {
 		});
 	}
 
-	private static short Append(MissionDocument document, short shape, short point, short secondOrRadius) {
+	private static short Append(Es2MissionDocument document, short shape, short point, short secondOrRadius) {
 		document.Append(AreaRow, new TriggerArea12 {
 			ConditionRef = -1, Unk04 = -1, Shape = shape, PointRef = point, SecondPointOrRadius = secondOrRadius,
 		}, out short area);

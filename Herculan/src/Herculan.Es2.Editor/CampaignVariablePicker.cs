@@ -30,7 +30,7 @@ internal sealed class CampaignVariablePicker {
 	/// <param name="source">The mission.</param>
 	/// <param name="forWrite">Whether the variables are listed and named for a write in place of a test.</param>
 	/// <param name="width">The width as ImGui reads an item width; by default the rest of the line.</param>
-	public short? Draw(string id, short? current, MissionDocument source, bool forWrite = false, float width = -1f) {
+	public short? Draw(string id, short? current, Es2MissionDocument source, bool forWrite = false, float width = -1f) {
 		ImGui.SetNextItemWidth(width);
 		float listWidth = ImGui.GetContentRegionAvail().X;
 		ImGui.SetNextWindowSizeConstraints(new Vector2(listWidth, 0f), new Vector2(float.MaxValue, ScaledImGui.Scaled(ListHeight)));

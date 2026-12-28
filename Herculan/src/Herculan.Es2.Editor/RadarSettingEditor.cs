@@ -10,19 +10,19 @@ namespace Herculan.Es2.Editor;
 /// <para>The edits run when <see cref="RunRequest"/> is called, once the frame's ImGui is rendered.</para>
 /// </summary>
 internal sealed class RadarSettingEditor : IEditorTool {
-	private readonly MissionDocument _source;
+	private readonly Es2MissionDocument _source;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
 	private Func<string?>? _requested;
 
-	public RadarSettingEditor(MissionDocument source, EditHistory history, SceneSync sync) {
+	public RadarSettingEditor(Es2MissionDocument source, EditHistory history, SceneSync sync) {
 		_source = source;
 		_history = history;
 		_sync = sync;
 	}
 
 	/// <summary>The mission as its <c>.MSN</c>, whose conditions the view reads the other versions' settings under.</summary>
-	public MissionDocument Source => _source;
+	public Es2MissionDocument Source => _source;
 
 	/// <summary>Why the last edit run could not be made, or null.</summary>
 	public string? Failure { get; private set; }

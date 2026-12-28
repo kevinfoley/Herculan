@@ -39,7 +39,7 @@ internal sealed class PresenceEditor : IEditorTool {
 	private const int OrderRow = 15;
 	private const int GroupRow = 16;
 
-	private readonly MissionDocument _source;
+	private readonly Es2MissionDocument _source;
 	private readonly MissionIndex _scene;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
@@ -48,7 +48,7 @@ internal sealed class PresenceEditor : IEditorTool {
 	private PresenceTarget? _asked;
 
 	/// <param name="campaign">Whether the mission is played as a campaign mission, the one kind whose campaign variables vary.</param>
-	public PresenceEditor(MissionDocument source, MissionIndex scene, EditHistory history, SceneSync sync, ObjectDeleter deleter,
+	public PresenceEditor(Es2MissionDocument source, MissionIndex scene, EditHistory history, SceneSync sync, ObjectDeleter deleter,
 			Func<bool> campaign) {
 		_source = source;
 		_scene = scene;
@@ -59,7 +59,7 @@ internal sealed class PresenceEditor : IEditorTool {
 	}
 
 	/// <summary>The mission as its <c>.MSN</c>.</summary>
-	public MissionDocument Source => _source;
+	public Es2MissionDocument Source => _source;
 
 	/// <summary>Whether the mission is played as a campaign mission.</summary>
 	public Func<bool> Campaign { get; }

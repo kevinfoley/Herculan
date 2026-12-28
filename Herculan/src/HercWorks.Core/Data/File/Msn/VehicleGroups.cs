@@ -3,7 +3,7 @@ using HercWorks.Core.Data.File.Msn.Script;
 namespace HercWorks.Core.Data.File.Msn;
 
 /// <summary>
-/// Adds ground vehicles to a <see cref="MissionDocument"/>, as record edits: a vehicle in a convoy of its own, or a vehicle
+/// Adds ground vehicles to a <see cref="Es2MissionDocument"/>, as record edits: a vehicle in a convoy of its own, or a vehicle
 /// joining a convoy. A ground vehicle is a structure, a row-14 record in a row-16 group of structures; a structure group
 /// whose first member is a ground vehicle is a convoy, whose leader drives the group's route
 /// (docs/retail/simulation/ground-vehicles.md#the-ground-vehicle-tick--0046a5d0). Which <c>BASES.DAT</c> types are ground
@@ -23,7 +23,7 @@ namespace HercWorks.Core.Data.File.Msn;
 /// beside its constant.</para>
 ///
 /// <para>A vehicle joining a convoy takes the group's first member slot no record of the group's GUID fills in any state
-/// (<see cref="MissionDocument.FreeMemberSlot"/>), up to <see cref="LastJoinSlot"/>, and its side; its record names no point,
+/// (<see cref="Es2MissionDocument.FreeMemberSlot"/>), up to <see cref="LastJoinSlot"/>, and its side; its record names no point,
 /// so it takes its formation post, as 29 of the 30 retail convoy members past slot 0 do.</para>
 ///
 /// <para>An armed vehicle, the MOBILE MISSILE, crashes DBSIM in a convoy (<see cref="MissionCheckKind.ArmedVehicleInConvoy"/>).
@@ -58,7 +58,7 @@ public static class VehicleGroups {
 
 	/// <summary>
 	/// A ground vehicle of a <c>BASES.DAT</c> type, as a GUID-only record
-	/// (<see cref="MissionDocument.Append"/> gives it one), unconditioned and picking from no random table (108 of 108): no point or
+	/// (<see cref="Es2MissionDocument.Append"/> gives it one), unconditioned and picking from no random table (108 of 108): no point or
 	/// heading of its own (105 of 108 name neither), firing no action (no engaged or defeated action in 108) and writing no
 	/// counter (53 of 108; each of the other 55 writes a counter of its own mission's), its word at <c>0x06</c> <c>-1</c> (108).
 	/// </summary>
@@ -71,12 +71,12 @@ public static class VehicleGroups {
 
 	/// <summary>Why no ground vehicle can be added to a document, or null when one can.</summary>
 	/// <param name="document">The mission document.</param>
-	public static string? WhyNoAdd(MissionDocument document) => RosterLimits.WhyNoRoom(document.Layout, BaseRow, 1);
+	public static string? WhyNoAdd(Es2MissionDocument document) => RosterLimits.WhyNoRoom(document.Layout, BaseRow, 1);
 
 	/// <summary>
 	/// Adds a vehicle in a new convoy on a side (0 human, 1 Cybrid), standing on a route of
 	/// one waypoint at (x, y) and travelling it, as one
-	/// <see cref="MissionDocument.Change"/>; answers the vehicle's row-14 GUID and the group's row-16 GUID. Throws
+	/// <see cref="Es2MissionDocument.Change"/>; answers the vehicle's row-14 GUID and the group's row-16 GUID. Throws
 	/// <see cref="InvalidOperationException"/> when <see cref="WhyNoAdd"/> refuses it.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
@@ -86,7 +86,7 @@ public static class VehicleGroups {
 	/// <param name="y">The waypoint's Y.</param>
 	/// <param name="guid">The vehicle's row-14 GUID.</param>
 	/// <param name="group">The group's row-16 GUID.</param>
-	public static MsnEdit Create(MissionDocument document, BaseRosterEntry62 vehicle, short side, int x, int y,
+	public static MsnEdit Create(Es2MissionDocument document, BaseRosterEntry62 vehicle, short side, int x, int y,
 			out short guid, out short group) {
 		if (WhyNoAdd(document) is { } reason) {
 			throw new InvalidOperationException(reason);
@@ -98,14 +98,14 @@ public static class VehicleGroups {
 
 	/// <summary>
 	/// The record edits of a new convoy of one vehicle the document already holds, as <see cref="Create"/> makes one, inside the
-	/// caller's <see cref="MissionDocument.Change"/>. Answers the group's row-16 GUID.
+	/// caller's <see cref="Es2MissionDocument.Change"/>. Answers the group's row-16 GUID.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="vehicle">The vehicle's row-14 GUID.</param>
 	/// <param name="side">The side: 0 human, 1 Cybrid.</param>
 	/// <param name="x">The waypoint's X.</param>
 	/// <param name="y">The waypoint's Y.</param>
-	internal static short AppendConvoy(MissionDocument document, short vehicle, short side, int x, int y) =>
+	internal static short AppendConvoy(Es2MissionDocument document, short vehicle, short side, int x, int y) =>
 		NewGroups.AppendOnRoute(document, vehicle, BaseRoster, side, (x, y, 0), Travel, -1, -1, PaintsGround);
 
 	/// <summary>
@@ -115,14 +115,14 @@ public static class VehicleGroups {
 	/// <param name="document">The mission document.</param>
 	/// <param name="group">The group's GUID.</param>
 	/// <param name="isGroundVehicle">Whether a type is a ground vehicle's.</param>
-	public static bool IsConvoy(MissionDocument document, short group, Func<int, bool> isGroundVehicle) =>
+	public static bool IsConvoy(Es2MissionDocument document, short group, Func<int, bool> isGroundVehicle) =>
 		IsConvoy(document.Layout, group, isGroundVehicle);
 
-	/// <inheritdoc cref="IsConvoy(MissionDocument, short, Func{int, bool})"/>
+	/// <inheritdoc cref="IsConvoy(Es2MissionDocument, short, Func{int, bool})"/>
 	/// <param name="layout">The mission layout.</param>
 	/// <param name="group">The group's GUID.</param>
 	/// <param name="isGroundVehicle">Whether a type is a ground vehicle's.</param>
-	public static bool IsConvoy(MissionLayout layout, short group, Func<int, bool> isGroundVehicle) {
+	public static bool IsConvoy(Es2MissionLayout layout, short group, Func<int, bool> isGroundVehicle) {
 		if (layout.Entry<MissionGroup164>(group)?.Fields is not { MemberKind: BaseRoster } record) {
 			return false;
 		}
@@ -133,20 +133,20 @@ public static class VehicleGroups {
 
 	/// <summary>
 	/// Why a ground vehicle cannot join a row-16 group of a document as a convoy
-	/// member, or null when it can: a convoy (<see cref="IsConvoy(MissionDocument, short, Func{int, bool})"/>) with a member slot up to <see cref="LastJoinSlot"/>
+	/// member, or null when it can: a convoy (<see cref="IsConvoy(Es2MissionDocument, short, Func{int, bool})"/>) with a member slot up to <see cref="LastJoinSlot"/>
 	/// that no record of it fills.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="group">The group's GUID.</param>
 	/// <param name="isGroundVehicle">Whether a type is a ground vehicle's.</param>
-	public static string? WhyNoJoin(MissionDocument document, short group, Func<int, bool> isGroundVehicle) =>
+	public static string? WhyNoJoin(Es2MissionDocument document, short group, Func<int, bool> isGroundVehicle) =>
 		!IsConvoy(document, group, isGroundVehicle) ? "It is not a convoy."
 			: NewGroups.WhyNoJoin(document, group, BaseRoster, LastJoinSlot, "It is not a convoy.",
 				$"The convoy has places for {LastJoinSlot + 1} ground vehicles, and each is taken.");
 
 	/// <summary>
 	/// Adds a vehicle to a convoy in its first free member slot, as one
-	/// <see cref="MissionDocument.Change"/>; answers the vehicle's row-14 GUID. Throws <see cref="InvalidOperationException"/>
+	/// <see cref="Es2MissionDocument.Change"/>; answers the vehicle's row-14 GUID. Throws <see cref="InvalidOperationException"/>
 	/// when <see cref="WhyNoAdd"/> or <see cref="WhyNoJoin"/> refuses it.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
@@ -154,7 +154,7 @@ public static class VehicleGroups {
 	/// <param name="vehicle">The vehicle.</param>
 	/// <param name="isGroundVehicle">Whether a type is a ground vehicle's.</param>
 	/// <param name="guid">The vehicle's row-14 GUID.</param>
-	public static MsnEdit Join(MissionDocument document, short group, BaseRosterEntry62 vehicle,
+	public static MsnEdit Join(Es2MissionDocument document, short group, BaseRosterEntry62 vehicle,
 			Func<int, bool> isGroundVehicle, out short guid) {
 		if ((WhyNoAdd(document) ?? WhyNoJoin(document, group, isGroundVehicle)) is { } reason) {
 			throw new InvalidOperationException(reason);

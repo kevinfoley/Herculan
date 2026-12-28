@@ -33,7 +33,7 @@ internal sealed class MissionIndex {
 	public LayoutPlan Plan { get; private set; }
 
 	/// <summary>The layout <see cref="Plan"/> places.</summary>
-	public MissionLayout Layout => Plan.Layout;
+	public Es2MissionLayout Layout => Plan.Layout;
 
 	/// <summary>Every object in the scene, in <see cref="LayoutPlan.Objects"/>' order.</summary>
 	public IReadOnlyList<SceneObject> Objects => _objects;

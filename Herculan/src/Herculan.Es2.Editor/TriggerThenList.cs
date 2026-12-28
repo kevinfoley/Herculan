@@ -30,9 +30,9 @@ internal sealed class TriggerThenList {
 		_countdowns = new TriggerThenCountdowns(index, editor, links, DrawRunsOut, SummaryRunsOut);
 	}
 
-	private MissionDocument Source => _editor.Source;
+	private Es2MissionDocument Source => _editor.Source;
 
-	private MissionLayout Layout => _index.Layout;
+	private Es2MissionLayout Layout => _index.Layout;
 
 	private MissionNames Names => _links.Names;
 

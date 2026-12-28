@@ -14,7 +14,7 @@ public sealed record MsnNamers(IReadOnlyList<MsnRecordId> Objectives, IReadOnlyL
 
 /// <summary>What deleting a roster object would take with it, and what refuses it (<see cref="RosterDeletion.Check"/>).</summary>
 /// <param name="InSquad">
-/// It is a member of the player's squad: a row-12 GUID that a record of group 0, the layout's first group (<see cref="SquadRoster.Squad(MissionLayout)"/>), names.
+/// It is a member of the player's squad: a row-12 GUID that a record of group 0, the layout's first group (<see cref="SquadRoster.Squad(Es2MissionLayout)"/>), names.
 /// </param>
 /// <param name="Namers">The objectives, actions and orders naming it.</param>
 /// <param name="FiredActions">
@@ -55,7 +55,7 @@ public sealed record GroupDeleteCheck(bool IsSquad, MsnNamers Namers, int Row,
 }
 
 /// <summary>
-/// Deletes a roster object — a row-12 mech, row-13 flyer or row-14 structure — from a <see cref="MissionDocument"/> as
+/// Deletes a roster object — a row-12 mech, row-13 flyer or row-14 structure — from a <see cref="Es2MissionDocument"/> as
 /// record edits: every record of its GUID is removed from its row, whatever its condition, and the GUID is cleared from
 /// every row-16 member slot naming it under the group's roster, in every record of the group's GUID. A group left with
 /// no member in any record loses all its row-16 records, and each order it names that no slot of any group names after it
@@ -91,7 +91,7 @@ public static class RosterDeletion {
 	/// <param name="document">The mission document.</param>
 	/// <param name="row">The roster row.</param>
 	/// <param name="guid">The GUID.</param>
-	public static RosterDeleteCheck Check(MissionDocument document, int row, short guid) {
+	public static RosterDeleteCheck Check(Es2MissionDocument document, int row, short guid) {
 		var mission = document.Mission;
 		var records = RosterRecords(mission, row, guid);
 		if (records.Count == 0) {
@@ -124,13 +124,13 @@ public static class RosterDeletion {
 	}
 
 	/// <summary>
-	/// Deletes a roster GUID as one <see cref="MissionDocument.Change"/>.
+	/// Deletes a roster GUID as one <see cref="Es2MissionDocument.Change"/>.
 	/// Throws <see cref="InvalidOperationException"/> when <see cref="Check"/> refuses it.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="row">The roster row.</param>
 	/// <param name="guid">The GUID.</param>
-	public static MsnEdit Delete(MissionDocument document, int row, short guid) {
+	public static MsnEdit Delete(Es2MissionDocument document, int row, short guid) {
 		var check = Check(document, row, guid);
 		if (!check.Allowed) {
 			throw new InvalidOperationException($"Row {row}'s GUID {guid} is referenced or needed by the mission, or is in the player's squad.");
@@ -146,7 +146,7 @@ public static class RosterDeletion {
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="group">The group's GUID.</param>
-	public static GroupDeleteCheck CheckGroup(MissionDocument document, short group) {
+	public static GroupDeleteCheck CheckGroup(Es2MissionDocument document, short group) {
 		var records = (document.Mission.Groups ?? []).Where(record => record.GUID == group).ToList();
 		if (group == -1 || records.Count == 0) {
 			throw new InvalidOperationException($"Row 16 has no record with GUID {group}.");
@@ -174,13 +174,13 @@ public static class RosterDeletion {
 	}
 
 	/// <summary>
-	/// Deletes a row-16 group as one <see cref="MissionDocument.Change"/>: every record of each
+	/// Deletes a row-16 group as one <see cref="Es2MissionDocument.Change"/>: every record of each
 	/// member that goes with it (<see cref="CheckGroup"/>), then the group as a delete of its last member removes it. Throws
 	/// <see cref="InvalidOperationException"/> when <see cref="CheckGroup"/> refuses it.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="group">The group's GUID.</param>
-	public static MsnEdit DeleteGroup(MissionDocument document, short group) {
+	public static MsnEdit DeleteGroup(Es2MissionDocument document, short group) {
 		var check = CheckGroup(document, group);
 		if (!check.Allowed) {
 			throw new InvalidOperationException($"Group {group} is referenced or needed by the mission, or is the player's squad.");
@@ -202,13 +202,13 @@ public static class RosterDeletion {
 	/// The record edits of a delete the check allowed: every record of the GUID out of its row, and the GUID
 	/// out of every group naming it, a group it leaves empty removed, then each point its records named that nothing names
 	/// any more, as a route's delete removes its points (<see cref="RouteEditing.RemoveLeftBehind"/>). Made inside the
-	/// caller's <see cref="MissionDocument.Change"/>.
+	/// caller's <see cref="Es2MissionDocument.Change"/>.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="row">The roster row.</param>
 	/// <param name="guid">The GUID.</param>
 	/// <param name="check">The check that allowed the delete.</param>
-	internal static void Take(MissionDocument document, int row, short guid, RosterDeleteCheck check) {
+	internal static void Take(Es2MissionDocument document, int row, short guid, RosterDeleteCheck check) {
 		var points = PointsOf(document, row, guid);
 		document.Remove(row, guid);
 		foreach (short group in check.MemberOf) {
@@ -225,7 +225,7 @@ public static class RosterDeletion {
 	// Removes every row-16 record of <group>, and the records of each order it names that no slot of any group names
 	// after it, as GroupOrders.Remove takes an order no slot names: an order no group names is never run, and the route it
 	// names could not be deleted while it stays. Then each point those records named that nothing names any more.
-	internal static void RemoveGroup(MissionDocument document, short group) {
+	internal static void RemoveGroup(Es2MissionDocument document, short group) {
 		var orders = (document.Mission.Groups ?? []).Where(record => record.GUID == group)
 			.SelectMany(record => record.OrderRefs).Where(order => order != -1).Distinct().ToList();
 		var points = PointsOf(document, GroupRow, group);
@@ -243,12 +243,12 @@ public static class RosterDeletion {
 	/// <summary>
 	/// The row-6 GUIDs the records of a roster GUID name as their point, whatever
 	/// their condition: a roster record's or a group's <c>PositionRef</c>, an order's <c>PointRef</c> — the fields of those
-	/// rows <see cref="MissionDocument.PointRefs"/> counts.
+	/// rows <see cref="Es2MissionDocument.PointRefs"/> counts.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="row">The row.</param>
 	/// <param name="guid">The GUID.</param>
-	internal static List<short> PointsOf(MissionDocument document, int row, short guid) {
+	internal static List<short> PointsOf(Es2MissionDocument document, int row, short guid) {
 		var mission = document.Mission;
 		IEnumerable<short> points = row switch {
 			MechRow => (mission.Mechs ?? []).Where(record => record.GUID == guid).Select(record => record.PositionRef),
@@ -264,7 +264,7 @@ public static class RosterDeletion {
 	/// <summary>The objectives, actions (type 10) and orders naming a row-16 group as their subject or target.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="group">The group's GUID.</param>
-	public static MsnNamers GroupNamers(MissionDocument document, short group) => NamersOf(0, 10, group, document.Mission);
+	public static MsnNamers GroupNamers(Es2MissionDocument document, short group) => NamersOf(0, 10, group, document.Mission);
 
 	// What names <guid> as an objective's or order's subject of <subjectKind>, or as an action's target of <actionType>.
 	private static MsnNamers NamersOf(short subjectKind, short actionType, short guid, MissionFile mission) {

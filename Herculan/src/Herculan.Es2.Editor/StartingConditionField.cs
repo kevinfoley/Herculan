@@ -122,7 +122,7 @@ internal sealed class StartingConditionField {
 	}
 
 	// One sentence per other version that states another value, from the records of the GUID under other conditions.
-	private static void DrawOverrides(MissionDocument source, ObjectKey key) {
+	private static void DrawOverrides(Es2MissionDocument source, ObjectKey key) {
 		var overrides = StartingConditions.Overrides(source, key.Row, key.Guid);
 		if (overrides.Count == 0) {
 			return;

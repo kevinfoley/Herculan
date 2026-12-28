@@ -19,7 +19,7 @@ namespace Herculan.Es2.Editor;
 internal sealed class UnusedPointRemover : IEditorTool {
 	private const string PromptTitle = "Remove unused positions###unused-positions";
 
-	private readonly MissionDocument _source;
+	private readonly Es2MissionDocument _source;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
 	private bool _requested;
@@ -29,7 +29,7 @@ internal sealed class UnusedPointRemover : IEditorTool {
 	private bool _asking;
 	private bool _raised;
 
-	public UnusedPointRemover(MissionDocument source, EditHistory history, SceneSync sync) {
+	public UnusedPointRemover(Es2MissionDocument source, EditHistory history, SceneSync sync) {
 		_source = source;
 		_history = history;
 		_sync = sync;

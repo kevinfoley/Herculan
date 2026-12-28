@@ -21,20 +21,20 @@ internal sealed record EditableOrder(int Slot, short Guid, MissionOrder22 Order)
 internal sealed class OrderEditor : IEditorTool {
 	private const int GroupRow = 16;
 
-	private readonly MissionDocument _source;
+	private readonly Es2MissionDocument _source;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
 	private Func<string?>? _requested;
 
 	/// <param name="source">The mission as its <c>.MSN</c>.</param>
-	public OrderEditor(MissionDocument source, EditHistory history, SceneSync sync) {
+	public OrderEditor(Es2MissionDocument source, EditHistory history, SceneSync sync) {
 		_source = source;
 		_history = history;
 		_sync = sync;
 	}
 
 	/// <summary>The mission as its <c>.MSN</c>.</summary>
-	public MissionDocument Source => _source;
+	public Es2MissionDocument Source => _source;
 
 	/// <summary>Why the last edit run could not be made, or null.</summary>
 	public string? Failure { get; private set; }

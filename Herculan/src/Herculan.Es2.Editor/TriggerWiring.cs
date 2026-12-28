@@ -129,22 +129,22 @@ internal static class TriggerFollowers {
 	/// <param name="document">The mission document.</param>
 	/// <param name="trigger">The trigger's row-10 GUID.</param>
 	/// <param name="follower">The follower.</param>
-	public static MsnEdit Add(MissionDocument document, short trigger, TriggerFollower follower) => Set(document, follower, trigger);
+	public static MsnEdit Add(Es2MissionDocument document, short trigger, TriggerFollower follower) => Set(document, follower, trigger);
 
 	/// <summary>Takes a follower off whatever trigger it waits on.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="follower">The follower.</param>
-	public static MsnEdit Remove(MissionDocument document, TriggerFollower follower) => Set(document, follower, -1);
+	public static MsnEdit Remove(Es2MissionDocument document, TriggerFollower follower) => Set(document, follower, -1);
 
 	/// <summary>Why a follower cannot be set to wait on a trigger, or null when it can.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="follower">The follower.</param>
-	public static string? WhyNoAdd(MissionDocument document, TriggerFollower follower) => follower switch {
+	public static string? WhyNoAdd(Es2MissionDocument document, TriggerFollower follower) => follower switch {
 		BringsInGroup bring => ActionWiring.WhyNoDeployment(document, bring.Group),
 		_ => null,
 	};
 
-	private static MsnEdit Set(MissionDocument document, TriggerFollower follower, short trigger) => follower switch {
+	private static MsnEdit Set(Es2MissionDocument document, TriggerFollower follower, short trigger) => follower switch {
 		BringsInGroup bring => ActionWiring.SetDeployment(document, bring.Group, trigger),
 		EndsOrder ends => GroupOrders.SetAction(document, ends.Group, ends.Slot, trigger),
 		StartsCountdown starts => TimerEditing.SetStart(document, starts.Countdown, trigger),

@@ -14,14 +14,14 @@ internal sealed class DebriefEditor : IEditorTool {
 	private Func<string?>? _requested;
 
 	/// <param name="campaign">Whether the mission is played as a campaign mission, the one kind whose debrief reloads its text.</param>
-	public DebriefEditor(MissionDocument source, EditHistory history, SceneSync sync, Func<bool> campaign) {
+	public DebriefEditor(Es2MissionDocument source, EditHistory history, SceneSync sync, Func<bool> campaign) {
 		Source = source;
 		_history = history;
 		_sync = sync;
 		Campaign = campaign;
 	}
 
-	public MissionDocument Source { get; }
+	public Es2MissionDocument Source { get; }
 
 	/// <summary>Whether the mission is played as a campaign mission.</summary>
 	public Func<bool> Campaign { get; }

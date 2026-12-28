@@ -292,7 +292,7 @@ internal static class MissionText {
 	/// <param name="layout">The layout.</param>
 	/// <param name="row">The row.</param>
 	/// <param name="guid">The GUID.</param>
-	public static int? NumberIn(MissionLayout layout, int row, short guid) {
+	public static int? NumberIn(Es2MissionLayout layout, int row, short guid) {
 		if (guid == -1) {
 			return null;
 		}

@@ -274,7 +274,7 @@ internal sealed class Es2MissionSaving : MissionSaving {
 		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException
 				or InvalidOperationException) {
 			// The generation runs here, at the first read since the last edit, and fails as an InvalidDataException, an
-			// ArgumentException or an InvalidOperationException (MissionDocument.Script).
+			// ArgumentException or an InvalidOperationException (Es2MissionDocument.Script).
 			TypedProblem = ex.Message;
 		}
 	}

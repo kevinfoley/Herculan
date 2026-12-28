@@ -45,7 +45,7 @@ internal sealed record AreaRadiusTarget(short Area) : MoveTarget;
 ///
 /// <para>A trigger area's corner, or a circle's centre, moves as a waypoint does: the point it names moves, and whatever
 /// shares it, or a detached move gives it a point of its own, which its row-9 record then names
-/// (<see cref="MissionDocument.SetArea"/>); its point is written with Z 0, which the area test ignores
+/// (<see cref="Es2MissionDocument.SetArea"/>); its point is written with Z 0, which the area test ignores
 /// (docs/retail/simulation/mission-deployment.md#the-areas--block-4-resolved-by-triggerarea_resolve-00423358). A circle's
 /// radius writes row 9's stored radius (<see cref="TriggerAreaEditing.SetRadius"/>), and its preview shows the radius that
 /// will be stored, in tens of world units.</para>
@@ -54,10 +54,10 @@ internal sealed class FeatureMoves {
 	private const int RouteRow = 8;
 	private const int AreaRow = 9;
 
-	private readonly MissionDocument _source;
+	private readonly Es2MissionDocument _source;
 	private readonly MissionIndex _index;
 
-	public FeatureMoves(MissionDocument source, MissionIndex index) {
+	public FeatureMoves(Es2MissionDocument source, MissionIndex index) {
 		_source = source;
 		_index = index;
 	}
@@ -121,7 +121,7 @@ internal sealed class FeatureMoves {
 		}
 
 		var entries = EntriesOf(target);
-		var list = _source.Layout.Entry(RouteRow, target.Route)?.Supplier(MergeRules.RouteListWord);
+		var list = _source.Layout.Entry(RouteRow, target.Route)?.Supplier(MissionSchema.RouteListWord);
 		bool Own(PointRef reference) => reference.Record.Row == RouteRow && entries.Contains(reference.Field)
 			&& (reference.Record == list?.CopiedFrom || _source.RecordAt(reference.Record)?.GUID == target.Route);
 		return PointsOf(target).Distinct().SelectMany(_source.PointRefs).Where(reference => !Own(reference)).ToList();
@@ -191,7 +191,7 @@ internal sealed class FeatureMoves {
 
 	/// <summary>
 	/// Writes a move of a target to a position into the <c>.MSN</c>, inside one
-	/// <see cref="MissionDocument.Change"/>: the points a waypoint or a corner names; a circle's stored radius; or a point of
+	/// <see cref="Es2MissionDocument.Change"/>: the points a waypoint or a corner names; a circle's stored radius; or a point of
 	/// its own for a detached waypoint or corner.
 	/// </summary>
 	/// <param name="target">The target.</param>
@@ -229,7 +229,7 @@ internal sealed class FeatureMoves {
 	private void GiveOwnPoint(MoveTarget target, Vec3i position) {
 		short[] points = PointsOf(target);
 		int moving = target is WaypointTarget { Route: var shared }
-			&& _source.Layout.Entry(RouteRow, shared)?.Supplier(MergeRules.RouteListWord).CopiedFrom != null ? 0 : 1;
+			&& _source.Layout.Entry(RouteRow, shared)?.Supplier(MissionSchema.RouteListWord).CopiedFrom != null ? 0 : 1;
 		short[] placed;
 		if (points.Length > 1 && points.All(point => point == points[0])) {
 			_source.PlacePoint(points[0], moving * points.Length, position.X, position.Y, position.Z, out short one);

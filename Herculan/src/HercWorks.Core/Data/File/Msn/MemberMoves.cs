@@ -4,8 +4,8 @@ namespace HercWorks.Core.Data.File.Msn;
 /// Moves a HERC, flyer, structure or ground vehicle outside the player's squad from its group into another, or into a new
 /// group of its own (<see cref="MoveToNew"/>), as record edits:
 /// its GUID is cleared from every member slot of its group naming it, in every record of the group's GUID
-/// (<see cref="MissionDocument.ClearMember"/>), and written into the other group's first member slot no record of it fills
-/// in any state (<see cref="MissionDocument.FreeMemberSlot"/>), as a join fills one. It then fights on the other group's
+/// (<see cref="Es2MissionDocument.ClearMember"/>), and written into the other group's first member slot no record of it fills
+/// in any state (<see cref="Es2MissionDocument.FreeMemberSlot"/>), as a join fills one. It then fights on the other group's
 /// side, works through its orders and is present when it is, as every member does.
 ///
 /// <list type="bullet">
@@ -39,7 +39,7 @@ public static class MemberMoves {
 	/// <param name="document">The mission document.</param>
 	/// <param name="row">The member's row.</param>
 	/// <param name="member">The member's GUID.</param>
-	public static bool IsOnlyMember(MissionDocument document, int row, short member) =>
+	public static bool IsOnlyMember(Es2MissionDocument document, int row, short member) =>
 		document.Layout.Entry(row, member) != null
 			&& RosterDeletion.Check(document, row, member) is { MemberOf: [var only], EmptiedGroups: [var emptied] }
 			&& emptied.Group == only;
@@ -53,7 +53,7 @@ public static class MemberMoves {
 	/// <param name="member">The member's GUID.</param>
 	/// <param name="to">The row-16 group moved into.</param>
 	/// <param name="isGroundVehicle">Answers which <c>BASES.DAT</c> types are ground vehicles.</param>
-	public static string? WhyNoMove(MissionDocument document, int row, short member, short to, Func<int, bool> isGroundVehicle) {
+	public static string? WhyNoMove(Es2MissionDocument document, int row, short member, short to, Func<int, bool> isGroundVehicle) {
 		if (WhyNoLeave(document, row, member) is { } fixedReason) {
 			return fixedReason;
 		}
@@ -85,7 +85,7 @@ public static class MemberMoves {
 
 	/// <summary>
 	/// Moves a row's GUID into a row-16 group, as one
-	/// <see cref="MissionDocument.Change"/>: out of its group, which goes with it when it is the last member, into the other's
+	/// <see cref="Es2MissionDocument.Change"/>: out of its group, which goes with it when it is the last member, into the other's
 	/// first free member slot, and, for a structure that needs one, onto a new point at the stand-at position, where it
 	/// stands. Throws <see cref="InvalidOperationException"/> when <see cref="WhyNoMove"/> refuses it.
 	/// </summary>
@@ -95,7 +95,7 @@ public static class MemberMoves {
 	/// <param name="to">The row-16 group moved into.</param>
 	/// <param name="isGroundVehicle">Answers which <c>BASES.DAT</c> types are ground vehicles.</param>
 	/// <param name="standAt">Where the structure stands.</param>
-	public static MsnEdit Move(MissionDocument document, int row, short member, short to, Func<int, bool> isGroundVehicle,
+	public static MsnEdit Move(Es2MissionDocument document, int row, short member, short to, Func<int, bool> isGroundVehicle,
 			(int X, int Y, int Z) standAt) {
 		if (WhyNoMove(document, row, member, to, isGroundVehicle) is { } reason) {
 			throw new InvalidOperationException(reason);
@@ -114,10 +114,10 @@ public static class MemberMoves {
 				document.ClearMember(from, member);
 			}
 
-			document.SetField(MsnField.GroupMember(slot), to, member);
+			document.SetField(Es2Field.GroupMember(slot), to, member);
 			if (needsPoint) {
 				document.Append(PointRow, StandingPoint(standAt), out short point);
-				document.SetField(MsnField.BasePosition, member, point);
+				document.SetField(Es2Field.BasePosition, member, point);
 			}
 		});
 	}
@@ -129,12 +129,12 @@ public static class MemberMoves {
 	/// <param name="document">The mission document.</param>
 	/// <param name="row">The member's row.</param>
 	/// <param name="member">The member's GUID.</param>
-	public static string? WhyNoMoveToNew(MissionDocument document, int row, short member) =>
+	public static string? WhyNoMoveToNew(Es2MissionDocument document, int row, short member) =>
 		WhyNoLeave(document, row, member)
 			?? (IsOnlyMember(document, row, member) ? "It is already the only member of its group." : null);
 
 	/// <summary>
-	/// Moves a row's GUID out of its group into a new group of its own, as one <see cref="MissionDocument.Change"/>, by the
+	/// Moves a row's GUID out of its group into a new group of its own, as one <see cref="Es2MissionDocument.Change"/>, by the
 	/// rules in the class summary; answers the new group's GUID. Throws <see cref="InvalidOperationException"/> when
 	/// <see cref="WhyNoMoveToNew"/> refuses it, or a Cybrid HERC or flyer group's mission has no group 0 to hunt.
 	/// </summary>
@@ -145,7 +145,7 @@ public static class MemberMoves {
 	/// <param name="standAt">Where the member stands.</param>
 	/// <param name="facing">The heading the member faces in degrees, 0 to 359, which a structure's group takes.</param>
 	/// <param name="group">The new group's row-16 GUID.</param>
-	public static MsnEdit MoveToNew(MissionDocument document, int row, short member, Func<int, bool> isGroundVehicle,
+	public static MsnEdit MoveToNew(Es2MissionDocument document, int row, short member, Func<int, bool> isGroundVehicle,
 			(int X, int Y, int Z) standAt, short facing, out short group) {
 		if (WhyNoMoveToNew(document, row, member) is { } reason) {
 			throw new InvalidOperationException(reason);
@@ -155,7 +155,7 @@ public static class MemberMoves {
 		short side = document.Layout.Entry<MissionGroup164>(from)!.Fields.Side;
 		short kind = (short)(row - MechRow);
 		var entry = document.Layout.Entry(row, member)!;
-		var position = MsnField.RosterPosition(row);
+		var position = Es2Field.RosterPosition(row);
 		short ownPoint = position.Get(entry.Fields);
 		bool dropsPoint = ownPoint != -1 && entry.Presence.Picks.Count == 0;
 		short made = -1;
@@ -186,7 +186,7 @@ public static class MemberMoves {
 	}
 
 	// Why a row's GUID cannot leave its group: it is missing, in the player's squad, or not placed by exactly one group.
-	private static string? WhyNoLeave(MissionDocument document, int row, short member) {
+	private static string? WhyNoLeave(Es2MissionDocument document, int row, short member) {
 		if (row is < MechRow or > BaseRow || document.Layout.Entry(row, member) == null) {
 			return "Not found.";
 		}
@@ -208,13 +208,13 @@ public static class MemberMoves {
 		new() { ConditionRef = -1, RandomTableKey = -1, Unk06 = -1, X = at.X, Y = at.Y, Z = at.Z };
 
 	// Whether row-14 GUID <member> is a ground vehicle moving into a convoy.
-	private static bool IntoConvoy(MissionDocument document, short member, short to, Func<int, bool> isGroundVehicle) =>
+	private static bool IntoConvoy(Es2MissionDocument document, short member, short to, Func<int, bool> isGroundVehicle) =>
 		document.Layout.Entry<BaseRosterEntry62>(member)?.Fields is { } record && isGroundVehicle(record.TypeIndex)
 			&& VehicleGroups.IsConvoy(document, to, isGroundVehicle);
 
 	// Why a structure cannot join row-16 group <to>: it must be a structure group, not the squad, with a member slot no record
 	// of it fills.
-	private static string? WhyNoStructureJoin(MissionDocument document, short to) =>
+	private static string? WhyNoStructureJoin(Es2MissionDocument document, short to) =>
 		to == SquadRoster.Squad(document) || document.Layout.Entry<MissionGroup164>(to)?.Fields.MemberKind != BaseRoster
 			? "It is not a group of structures."
 			: document.FreeMemberSlot(to) < 0 ? "It already has 20 members, as many as a group holds."

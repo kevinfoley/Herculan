@@ -33,7 +33,7 @@ internal sealed class GroupSlotsView {
 	private const float NumberWidth = 24f;
 	private const float TypeWidth = 200f;
 
-	private readonly MissionDocument _source;
+	private readonly Es2MissionDocument _source;
 	private readonly MissionIndex _index;
 	private readonly PanelLinks _links;
 	private readonly UnitTypeCatalog _catalog;
@@ -45,7 +45,7 @@ internal sealed class GroupSlotsView {
 	private readonly HercPlacer _hercs;
 	private readonly FlyerPlacer _flyers;
 
-	public GroupSlotsView(MissionDocument source, MissionIndex index, PanelLinks links, UnitTypeCatalog catalog,
+	public GroupSlotsView(Es2MissionDocument source, MissionIndex index, PanelLinks links, UnitTypeCatalog catalog,
 			BaseFormationTable formations, RosterTypeEditor types, MachineFitter fitter, ObjectDeleter deleter,
 			StructurePlacer placer, HercPlacer hercs, FlyerPlacer flyers) {
 		_source = source;

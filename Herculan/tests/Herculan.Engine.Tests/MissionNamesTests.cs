@@ -82,6 +82,6 @@ public class MissionNamesTests {
 	}
 
 	private static MissionIndex Index(SyntheticMsn msn) =>
-		new(LayoutPlacement.Place(MissionLayout.Build(new MissionFileTransformer().Parse(msn.Bytes())!), LayoutFeaturesTests.Tables),
+		new(LayoutPlacement.Place(Es2MissionLayout.Build(new MissionFileTransformer().Parse(msn.Bytes())!), LayoutFeaturesTests.Tables),
 			new Dictionary<ObjectKey, SceneObject>());
 }

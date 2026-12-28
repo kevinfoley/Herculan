@@ -5,7 +5,7 @@ using static Herculan.Engine.Tests.SyntheticMsn;
 
 namespace Herculan.Engine.Tests;
 
-/// <summary><see cref="MissionLayout"/> over small synthetic missions.</summary>
+/// <summary><see cref="Es2MissionLayout"/> over small synthetic missions.</summary>
 public class MissionLayoutTests {
 	private const short FlagTest = 0;
 	private const short RangeType = 2;
@@ -62,5 +62,5 @@ public class MissionLayoutTests {
 		return mech;
 	}
 
-	private static MissionLayout Layout(SyntheticMsn msn) => MissionLayout.Build(new MissionFileTransformer().Parse(msn.Bytes())!);
+	private static Es2MissionLayout Layout(SyntheticMsn msn) => Es2MissionLayout.Build(new MissionFileTransformer().Parse(msn.Bytes())!);
 }

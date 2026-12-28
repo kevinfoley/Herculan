@@ -18,13 +18,13 @@ internal sealed class ObjectiveEditor : IEditorTool {
 	private const int MechRow = 12;
 	private const int BaseRow = 14;
 
-	private readonly MissionDocument _source;
+	private readonly Es2MissionDocument _source;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
 	private readonly SelectionState _selection;
 	private Func<string?>? _requested;
 
-	public ObjectiveEditor(MissionDocument source, EditHistory history, SceneSync sync, SelectionState selection) {
+	public ObjectiveEditor(Es2MissionDocument source, EditHistory history, SceneSync sync, SelectionState selection) {
 		_source = source;
 		_history = history;
 		_sync = sync;
@@ -32,7 +32,7 @@ internal sealed class ObjectiveEditor : IEditorTool {
 	}
 
 	/// <summary>The mission as its <c>.MSN</c>, whose campaign variable uses the views' variable choices list.</summary>
-	public MissionDocument Source => _source;
+	public Es2MissionDocument Source => _source;
 
 	/// <summary>Why the last edit run could not be made, or null.</summary>
 	public string? Failure { get; private set; }

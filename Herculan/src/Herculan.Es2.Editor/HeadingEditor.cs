@@ -14,19 +14,19 @@ namespace Herculan.Es2.Editor;
 internal sealed class HeadingEditor : IEditorTool {
 	private const int GroupRow = 16;
 
-	private readonly MissionDocument _source;
+	private readonly Es2MissionDocument _source;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
 	private Func<string?>? _requested;
 
-	public HeadingEditor(MissionDocument source, EditHistory history, SceneSync sync) {
+	public HeadingEditor(Es2MissionDocument source, EditHistory history, SceneSync sync) {
 		_source = source;
 		_history = history;
 		_sync = sync;
 	}
 
 	/// <summary>The mission as its <c>.MSN</c>, whose conditions the views read the other versions' headings under.</summary>
-	public MissionDocument Source => _source;
+	public Es2MissionDocument Source => _source;
 
 	/// <summary>Why the last edit run could not be made, or null.</summary>
 	public string? Failure { get; private set; }

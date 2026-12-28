@@ -22,7 +22,7 @@ internal static class LintQuery {
 			.ToList();
 
 	private static IReadOnlyList<object> Check(Mission mission) =>
-		MissionCheck.Run(MissionLayout.Build(mission.File, mission.Text), mission.File).ToList<object>();
+		MissionCheck.Run(Es2MissionLayout.Build(mission.File, mission.Text), mission.File).ToList<object>();
 
 	private static IReadOnlyList<object> Generated(Mission mission) {
 		var generator = MissionGenerator.Load(mission.MsnBytes, mission.EngBytes,

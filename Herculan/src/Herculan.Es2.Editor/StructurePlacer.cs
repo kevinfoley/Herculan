@@ -12,7 +12,7 @@ namespace Herculan.Es2.Editor;
 /// Adds a structure to the open mission, as one step of the <see cref="EditHistory">undo history</see>: a row-14 roster record,
 /// and a row-16 group of its own that places it, standing on a row-6 point appended for it and facing a row-7 heading of
 /// 0 degrees. Each record is appended to the <c>.MSN</c> unconditioned, with no random table key and a new GUID
-/// (<see cref="MissionDocument.Append"/>), so every version of the mission has it; the scene is then synced
+/// (<see cref="Es2MissionDocument.Append"/>), so every version of the mission has it; the scene is then synced
 /// with the document (<see cref="SceneSync"/>), which builds the structure's object for the record.
 ///
 /// <para>The records take the shape the retail missions give a lone structure most often — 148 of their 537 structure
@@ -23,15 +23,15 @@ namespace Herculan.Es2.Editor;
 /// action and writes no counter, every unused pair <c>-1</c> as in the retail files. A group naming a heading needs no
 /// first order (<see cref="MissionCheckKind.NoHeadingNoOrder"/>). The group does not paint its ground. Which side it is on is the
 /// caller's. A row-7 heading of 0 degrees that is its GUID's one record, unconditioned and picking from no random table, is shared
-/// rather than appended (<see cref="MissionDocument.ShareableHeading"/>).</para>
+/// rather than appended (<see cref="Es2MissionDocument.ShareableHeading"/>).</para>
 ///
 /// <para>A structure can instead join an existing structure group (<see cref="WhyNotJoin"/>): its record then names a
 /// point of its own where it was put, and it takes the group's first member slot that no record of the group's GUID
-/// fills in any state (<see cref="MissionDocument.FreeMemberSlot"/>), with the group's side and heading.</para>
+/// fills in any state (<see cref="Es2MissionDocument.FreeMemberSlot"/>), with the group's side and heading.</para>
 ///
 /// <para>A structure or ground vehicle can also be put in a chosen member slot of a structure group from the group's view
 /// (<see cref="RequestJoin"/>, <see cref="WhyNotJoinSlot"/>): a slot no record of the group's GUID fills in any state
-/// (<see cref="MissionDocument.MemberSlotFree"/>), its record naming no point of its own, so it stands on that slot's
+/// (<see cref="Es2MissionDocument.MemberSlotFree"/>), its record naming no point of its own, so it stands on that slot's
 /// formation spot, or on the group's point past the formation's slots (rule 7). It is not selected, so the group's view
 /// stays. A ground vehicle joins a convoy only up to <see cref="VehicleGroups.LastJoinSlot"/>, as the Toolbox's join does.
 /// This edit runs when <see cref="RunRequest"/> is called, once the frame's ImGui is rendered.</para>
@@ -54,7 +54,7 @@ internal sealed class StructurePlacer : IEditorTool {
 	private const int BaseRow = 14;
 	private const int GroupRow = 16;
 
-	private readonly MissionDocument _source;
+	private readonly Es2MissionDocument _source;
 	private readonly MissionScene _scene;
 	private readonly SimWorld _world;
 	private readonly MissionIndex _index;
@@ -69,7 +69,7 @@ internal sealed class StructurePlacer : IEditorTool {
 
 	/// <param name="source">The mission as its <c>.MSN</c>.</param>
 	/// <param name="formations">The structure formations, which place a base's members (<see cref="BasePlaces"/>).</param>
-	public StructurePlacer(MissionDocument source, MissionScene scene, MissionIndex index,
+	public StructurePlacer(Es2MissionDocument source, MissionScene scene, MissionIndex index,
 			EditHistory history, SceneSync sync, SelectionState selection, BaseFormationTable formations) {
 		_source = source;
 		_scene = scene;
@@ -204,7 +204,7 @@ internal sealed class StructurePlacer : IEditorTool {
 			var record = Structure(typeIndex);
 			record.PositionRef = point;
 			source.Append(BaseRow, record, out structure);
-			source.SetField(MsnField.GroupMember(memberSlot), groupGuid, structure);
+			source.SetField(Es2Field.GroupMember(memberSlot), groupGuid, structure);
 		}), () => structure);
 	}
 
@@ -269,7 +269,7 @@ internal sealed class StructurePlacer : IEditorTool {
 		short structure = -1;
 		return Commit(typeIndex, () => source.Change(() => {
 			source.Append(BaseRow, Structure(typeIndex), out structure);
-			source.SetField(MsnField.GroupMember(slot), groupGuid, structure);
+			source.SetField(Es2Field.GroupMember(slot), groupGuid, structure);
 		}), () => structure, select: false);
 	}
 
@@ -334,7 +334,7 @@ internal sealed class StructurePlacer : IEditorTool {
 	};
 
 	// The shared row-7 heading of 0 degrees, appended when no such heading can be shared.
-	private static short ZeroHeading(MissionDocument source) {
+	private static short ZeroHeading(Es2MissionDocument source) {
 		short heading = source.ShareableHeading(0);
 		if (heading == -1) {
 			source.Append(HeadingRow, new Heading10 { ConditionRef = -1, RandomTableKey = -1, Unk06 = -1, Degrees = 0 }, out heading);

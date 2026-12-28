@@ -21,7 +21,7 @@ public static class RosterLimits {
 	/// <summary>The slots a roster row (12 HERCs, 13 flyers, 14 structures and ground vehicles) takes.</summary>
 	/// <param name="layout">The mission layout.</param>
 	/// <param name="row">The roster row.</param>
-	public static int Slots(MissionLayout layout, int row) => row switch {
+	public static int Slots(Es2MissionLayout layout, int row) => row switch {
 		MechRow => layout.Entries(MechRow).Count + SquadRoster.Positions(layout),
 		FlyerRow or BaseRow => layout.Entries(row).Count,
 		_ => throw new ArgumentOutOfRangeException(nameof(row), row, "Rows 12 to 14 are the rosters."),
@@ -39,12 +39,12 @@ public static class RosterLimits {
 	/// <summary>
 	/// Why some more of a roster row's slots cannot be taken in
 	/// a layout, or null when they can: always null for a mission meant for HERCULAN alone
-	/// (<see cref="MissionLayout.HerculanOnly"/>), whose simulation has no slot arrays.
+	/// (<see cref="Es2MissionLayout.HerculanOnly"/>), whose simulation has no slot arrays.
 	/// </summary>
 	/// <param name="layout">The mission layout.</param>
 	/// <param name="row">The roster row.</param>
 	/// <param name="taking">How many more slots are wanted.</param>
-	public static string? WhyNoRoom(MissionLayout layout, int row, int taking) =>
+	public static string? WhyNoRoom(Es2MissionLayout layout, int row, int taking) =>
 		!layout.HerculanOnly && Slots(layout, row) + taking > Cap(row) ? $"At maximum {Noun(row)} limit ({Cap(row)})." : null;
 
 	/// <summary>What a slot of a roster row holds, as the refusals name it: HERC, flyer or structure.</summary>

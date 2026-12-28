@@ -3,7 +3,7 @@ using HercWorks.Core.Data.File.Msn.Script;
 namespace HercWorks.Core.Data.File.Msn;
 
 /// <summary>
-/// Adds HERCs outside the player's squad to a <see cref="MissionDocument"/>, as record edits: a HERC in a new group of its
+/// Adds HERCs outside the player's squad to a <see cref="Es2MissionDocument"/>, as record edits: a HERC in a new group of its
 /// own, or a HERC joining an existing HERC group.
 ///
 /// <para>A new group takes the shape retail gives a HERC group most often. Of the 433 records of retail HERC groups outside
@@ -22,7 +22,7 @@ namespace HercWorks.Core.Data.File.Msn;
 /// (<see cref="NewGroups"/>).</para>
 ///
 /// <para>A HERC joining a group takes the group's first member slot no record of the group's GUID fills in any state
-/// (<see cref="MissionDocument.FreeMemberSlot"/>), and its side; its record names no point, so it stands in its formation
+/// (<see cref="Es2MissionDocument.FreeMemberSlot"/>), and its side; its record names no point, so it stands in its formation
 /// place. The player's squad is refused: <see cref="SquadRoster"/> adds squadmates.</para>
 ///
 /// <para>Block 7 holds DBSIM's <see cref="ScriptDatLint.MechSlotCap"/> mech slots, shared with the squad's
@@ -117,7 +117,7 @@ public static class HercGroups {
 
 	/// <summary>
 	/// A HERC of a type with weapons and ammunition in its ten slots, as
-	/// a GUID-only record (<see cref="MissionDocument.Append"/> gives it one), unconditioned and picking from no random table: no point
+	/// a GUID-only record (<see cref="Es2MissionDocument.Append"/> gives it one), unconditioned and picking from no random table: no point
 	/// or heading of its own, firing no action and writing no counter (no action in any of the 662 records, no counter
 	/// write in 425), and the AI settings, the starting condition and the constant <see cref="HercGroups"/> counts.
 	/// </summary>
@@ -133,12 +133,12 @@ public static class HercGroups {
 
 	/// <summary>Why no HERC can be added to a document, or null when one can (<see cref="RosterLimits.WhyNoRoom"/>).</summary>
 	/// <param name="document">The mission document.</param>
-	public static string? WhyNoAdd(MissionDocument document) => RosterLimits.WhyNoRoom(document.Layout, MechRow, 1);
+	public static string? WhyNoAdd(Es2MissionDocument document) => RosterLimits.WhyNoRoom(document.Layout, MechRow, 1);
 
 	/// <summary>
 	/// Adds a HERC in a new group on a side (0 human, 1 Cybrid), standing on a route of
 	/// one waypoint at a position and given its first order there
-	/// (<see cref="NewGroups.FirstOrder"/>), as one <see cref="MissionDocument.Change"/>; answers the HERC's row-12 GUID and the
+	/// (<see cref="NewGroups.FirstOrder"/>), as one <see cref="Es2MissionDocument.Change"/>; answers the HERC's row-12 GUID and the
 	/// group's row-16 GUID. Throws <see cref="InvalidOperationException"/> when <see cref="WhyNoAdd"/> refuses it, or a Cybrid
 	/// group's mission has no group 0.
 	/// </summary>
@@ -149,7 +149,7 @@ public static class HercGroups {
 	/// <param name="y">The waypoint's Y.</param>
 	/// <param name="mech">Receives the HERC's row-12 GUID.</param>
 	/// <param name="group">Receives the group's row-16 GUID.</param>
-	public static MsnEdit Create(MissionDocument document, MechRosterEntry144 herc, short side, int x, int y,
+	public static MsnEdit Create(Es2MissionDocument document, MechRosterEntry144 herc, short side, int x, int y,
 			out short mech, out short group) {
 		if (WhyNoAdd(document) is { } reason) {
 			throw new InvalidOperationException(reason);
@@ -165,7 +165,7 @@ public static class HercGroups {
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="group">The group's row-16 GUID.</param>
-	public static string? WhyNoJoin(MissionDocument document, short group) {
+	public static string? WhyNoJoin(Es2MissionDocument document, short group) {
 		if (group != -1 && group == SquadRoster.Squad(document)) {
 			return "Squadmates are added with Add a squadmate in the Player's squad view: click Player's squad under Groups in the Mission panel.";
 		}
@@ -176,14 +176,14 @@ public static class HercGroups {
 
 	/// <summary>
 	/// Adds a HERC to a HERC group in its first free member slot, as one
-	/// <see cref="MissionDocument.Change"/>; answers the HERC's row-12 GUID. Throws <see cref="InvalidOperationException"/>
+	/// <see cref="Es2MissionDocument.Change"/>; answers the HERC's row-12 GUID. Throws <see cref="InvalidOperationException"/>
 	/// when <see cref="WhyNoAdd"/> or <see cref="WhyNoJoin"/> refuses it.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="group">The HERC group's row-16 GUID.</param>
 	/// <param name="herc">The herc.</param>
 	/// <param name="mech">Receives the HERC's row-12 GUID.</param>
-	public static MsnEdit Join(MissionDocument document, short group, MechRosterEntry144 herc, out short mech) {
+	public static MsnEdit Join(Es2MissionDocument document, short group, MechRosterEntry144 herc, out short mech) {
 		if ((WhyNoAdd(document) ?? WhyNoJoin(document, group)) is { } reason) {
 			throw new InvalidOperationException(reason);
 		}
@@ -198,7 +198,7 @@ public static class HercGroups {
 	/// <param name="document">The mission document.</param>
 	/// <param name="group">The group's row-16 GUID.</param>
 	/// <param name="slot">The member slot.</param>
-	public static string? WhyNoJoinSlot(MissionDocument document, short group, int slot) {
+	public static string? WhyNoJoinSlot(Es2MissionDocument document, short group, int slot) {
 		if (group != -1 && group == SquadRoster.Squad(document)) {
 			return "Squadmates are added with Add a squadmate in the Player's squad view: click Player's squad under Groups in the Mission panel.";
 		}
@@ -209,7 +209,7 @@ public static class HercGroups {
 
 	/// <summary>
 	/// Adds a HERC to a HERC group in a member slot, as one
-	/// <see cref="MissionDocument.Change"/>; answers the HERC's row-12 GUID. Throws <see cref="InvalidOperationException"/>
+	/// <see cref="Es2MissionDocument.Change"/>; answers the HERC's row-12 GUID. Throws <see cref="InvalidOperationException"/>
 	/// when <see cref="WhyNoAdd"/> or <see cref="WhyNoJoinSlot"/> refuses it.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
@@ -217,7 +217,7 @@ public static class HercGroups {
 	/// <param name="slot">The member slot.</param>
 	/// <param name="herc">The herc.</param>
 	/// <param name="mech">Receives the HERC's row-12 GUID.</param>
-	public static MsnEdit JoinSlot(MissionDocument document, short group, int slot, MechRosterEntry144 herc, out short mech) {
+	public static MsnEdit JoinSlot(Es2MissionDocument document, short group, int slot, MechRosterEntry144 herc, out short mech) {
 		if ((WhyNoAdd(document) ?? WhyNoJoinSlot(document, group, slot)) is { } reason) {
 			throw new InvalidOperationException(reason);
 		}

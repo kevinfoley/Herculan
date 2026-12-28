@@ -69,7 +69,7 @@ public class RandomTableEditingTests {
 		Assert.Equal([70, 20, 0], RandomTableEditing.Percents(table));
 		Assert.Equal(10, table.Leftover);
 		foreach (var (draw, type) in new (short, short)[] { (0, 1), (69, 1), (70, 2), (89, 2), (90, 15), (99, 15) }) {
-			var drawn = new MissionDocument(document.Mission, document.Text,
+			var drawn = new Es2MissionDocument(document.Mission, document.Text,
 				new MissionGeneration(document.Generation.Flags, document.Generation.Header, Sequence(draw)));
 			Assert.Equal(type, TypeOf(drawn, 10));
 		}
@@ -149,10 +149,10 @@ public class RandomTableEditingTests {
 		return _ => draws[next++ % draws.Length];
 	};
 
-	private static short TypeOf(MissionDocument document, short guid) =>
+	private static short TypeOf(Es2MissionDocument document, short guid) =>
 		document.Script.Mechs[Exported(document, 12, guid)!.Value].TypeIndex;
 
-	private static MissionDocument Open(SyntheticMsn msn, Func<Func<short, int>> roll) =>
-		MissionDocument.Read(msn.Bytes(), null, new MissionGeneration(new short[MissionGenerator.CampaignFlagCount],
+	private static Es2MissionDocument Open(SyntheticMsn msn, Func<Func<short, int>> roll) =>
+		Es2MissionDocument.Read(msn.Bytes(), null, new MissionGeneration(new short[MissionGenerator.CampaignFlagCount],
 			new short?[MissionGeneration.HeaderWords], roll));
 }

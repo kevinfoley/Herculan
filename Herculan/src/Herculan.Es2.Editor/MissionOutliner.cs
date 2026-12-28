@@ -42,7 +42,7 @@ internal sealed class MissionOutliner {
 	private static readonly Vector4 FindingLinkColor = new(0.55f, 0.78f, 1f, 1f);
 	private static readonly Vector4 SelectedFindingColor = new(1f, 0.85f, 0.1f, 1f);
 
-	private readonly MissionDocument _source;
+	private readonly Es2MissionDocument _source;
 	private readonly MissionIndex _index;
 	private readonly MissionNames _names;
 	private MissionLint _lint;
@@ -53,7 +53,7 @@ internal sealed class MissionOutliner {
 	private bool _showFlyerGroups = true;
 	private bool _showStructureGroups = true;
 
-	public MissionOutliner(MissionDocument source, MissionIndex index, MissionNames names, SelectionState selection) {
+	public MissionOutliner(Es2MissionDocument source, MissionIndex index, MissionNames names, SelectionState selection) {
 		_source = source;
 		_index = index;
 		_names = names;
@@ -61,7 +61,7 @@ internal sealed class MissionOutliner {
 		_selection = selection;
 	}
 
-	private MissionLayout Layout => _index.Layout;
+	private Es2MissionLayout Layout => _index.Layout;
 
 	/// <summary>Runs the mission check again and lists its findings in place of the last ones, for a mission built again.</summary>
 	public void Recheck() => _lint = new MissionLint(_source, _index, _names.Types);

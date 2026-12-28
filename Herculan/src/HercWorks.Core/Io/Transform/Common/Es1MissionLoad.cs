@@ -1,4 +1,5 @@
 using HercWorks.Core.Data.File.Dat.Shell;
+using HercWorks.Core.Data.File.Msn;
 using HercWorks.Core.Data.File.Msn.Es1;
 
 namespace HercWorks.Core.Io.Transform.Common;
@@ -398,7 +399,7 @@ public sealed class Es1MissionLoad {
 
 	// ---- Row 1: the conditions ----------------------------------------------------------------------------------------
 
-	private void ReadConditions(IEnumerable<Es1Condition> conditions) {
+	private void ReadConditions(IEnumerable<MissionCondition14> conditions) {
 		foreach (var c in conditions) {
 			short[] record = [c.GUID, c.ConditionRef, c.Type, c.FlagIndexOrRangeLower, c.OperatorOrRangeUpperOrResult,
 				c.ComparisonOperand, c.LatestDraw];
@@ -604,14 +605,14 @@ public sealed class Es1MissionLoad {
 		Array.Copy(source, first, target, first, count);
 
 	/// <summary>Row 3. A template supplies X, Y and Z (words 5 to 10).</summary>
-	private void ReadPoints(IEnumerable<Es1Point> points) {
+	private void ReadPoints(IEnumerable<MapPoint22> points) {
 		foreach (var p in points) {
 			if (p.SumFlag != 0) {
 				throw new NotSupportedException(
 					$"Point {p.GUID} sets its sum flag; what ES1's load does with it is not in docs/es1/formats/msn-mission-file.md, and no retail point sets one.");
 			}
 
-			short[] record = [p.GUID, p.ConditionRef, p.RandomTableKey, p.Word06, p.SumFlag,
+			short[] record = [p.GUID, p.ConditionRef, p.RandomTableKey, p.Unk06, p.SumFlag,
 				(short)p.X, (short)(p.X >> 16), (short)p.Y, (short)(p.Y >> 16), (short)p.Z, (short)(p.Z >> 16)];
 			if (!Gate(record[1])) {
 				continue;
@@ -626,9 +627,9 @@ public sealed class Es1MissionLoad {
 	}
 
 	/// <summary>Row 4. A template supplies the heading.</summary>
-	private void ReadHeadings(IEnumerable<Es1Heading> headings) {
+	private void ReadHeadings(IEnumerable<Heading10> headings) {
 		foreach (var h in headings) {
-			short[] record = [h.GUID, h.ConditionRef, h.RandomTableKey, h.Word06, h.Value];
+			short[] record = [h.GUID, h.ConditionRef, h.RandomTableKey, h.Unk06, h.Degrees];
 			if (!Gate(record[1])) {
 				continue;
 			}
@@ -642,9 +643,9 @@ public sealed class Es1MissionLoad {
 	}
 
 	/// <summary>Row 5. Each waypoint resolves as it is read; a template supplies the list.</summary>
-	private void ReadWaypointGroups(IEnumerable<Es1WaypointGroup> groups) {
+	private void ReadWaypointGroups(IEnumerable<Data.File.Msn.WaypointGroup> groups) {
 		foreach (var g in groups) {
-			var group = new WaypointGroup([g.GUID, g.ConditionRef, g.RandomTableKey, g.Word06],
+			var group = new WaypointGroup([g.GUID, g.ConditionRef, g.RandomTableKey, g.Unk06],
 				g.Waypoints.Select(waypoint => Ref(_points, waypoint)).ToList());
 			if (!Gate(group.Words[1])) {
 				continue;
@@ -665,9 +666,9 @@ public sealed class Es1MissionLoad {
 	}
 
 	/// <summary>Row 6. Its point resolves, and its second point when its shape is 0.</summary>
-	private void ReadAreas(IEnumerable<Es1TriggerArea> areas) {
+	private void ReadAreas(IEnumerable<TriggerArea12> areas) {
 		foreach (var a in areas) {
-			short[] record = [a.GUID, a.ConditionRef, a.Word04, a.Shape, a.PointRef, a.Word0A];
+			short[] record = [a.GUID, a.ConditionRef, a.Unk04, a.Shape, a.PointRef, a.SecondPointOrRadius];
 			if (!Gate(record[1])) {
 				continue;
 			}

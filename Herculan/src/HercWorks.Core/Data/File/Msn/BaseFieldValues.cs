@@ -10,9 +10,9 @@ public sealed record FieldOverride(short Condition, short Value);
 /// base's value, which leaves those records alone: the shared half of <see cref="StartingConditions"/>,
 /// <see cref="RadarSettings"/> and <see cref="CruiseSpeeds"/>.
 ///
-/// <para>A value other than the field's unset value is written in the base's supplier (<see cref="MissionDocument.SetField"/>);
-/// the unset value is written in the base's records only (<see cref="MissionDocument.UnsetBaseField"/>), where
-/// <see cref="MissionDocument.SetField"/> would unset it in every record of the GUID and take the other versions' values with
+/// <para>A value other than the field's unset value is written in the base's supplier (<see cref="Es2MissionDocument.SetField"/>);
+/// the unset value is written in the base's records only (<see cref="Es2MissionDocument.UnsetBaseField"/>), where
+/// <see cref="Es2MissionDocument.SetField"/> would unset it in every record of the GUID and take the other versions' values with
 /// it.</para>
 /// </summary>
 public static class BaseFieldValues {
@@ -20,7 +20,7 @@ public static class BaseFieldValues {
 	/// <param name="document">The mission document.</param>
 	/// <param name="field">The field.</param>
 	/// <param name="guid">The GUID.</param>
-	public static short Current(MissionDocument document, MsnField field, short guid) => field.Get(Entry(document, field.Row, guid).Fields);
+	public static short Current(Es2MissionDocument document, MsnField field, short guid) => field.Get(Entry(document, field.Row, guid).Fields);
 
 	/// <summary>
 	/// Each condition other than the base's under which a record of the GUID sets the field, in file order, with
@@ -29,7 +29,7 @@ public static class BaseFieldValues {
 	/// <param name="document">The mission document.</param>
 	/// <param name="field">The field.</param>
 	/// <param name="guid">The GUID.</param>
-	public static IReadOnlyList<FieldOverride> Overrides(MissionDocument document, MsnField field, short guid) {
+	public static IReadOnlyList<FieldOverride> Overrides(Es2MissionDocument document, MsnField field, short guid) {
 		var overrides = new List<FieldOverride>();
 		foreach (var variation in Entry(document, field.Row, guid).Variations.Where(variation => variation.Words.Contains(field.Word))) {
 			var set = new FieldOverride(variation.Condition, field.Get(variation.Fields));
@@ -54,7 +54,7 @@ public static class BaseFieldValues {
 	/// <param name="guid">The GUID.</param>
 	/// <param name="value">The value.</param>
 	/// <param name="templateRefusal">The message thrown when the unset value is refused.</param>
-	public static MsnEdit Set(MissionDocument document, MsnField field, short guid, short value, string templateRefusal) =>
+	public static MsnEdit Set(Es2MissionDocument document, MsnField field, short guid, short value, string templateRefusal) =>
 		document.Change(() => Apply(document, field, guid, value, templateRefusal));
 
 	/// <summary>
@@ -66,7 +66,7 @@ public static class BaseFieldValues {
 	/// <param name="guids">The GUIDs.</param>
 	/// <param name="value">The value.</param>
 	/// <param name="templateRefusal">The message thrown when the unset value is refused.</param>
-	public static MsnEdit SetEach(MissionDocument document, MsnField field, IEnumerable<short> guids, short value, string templateRefusal) =>
+	public static MsnEdit SetEach(Es2MissionDocument document, MsnField field, IEnumerable<short> guids, short value, string templateRefusal) =>
 		document.Change(() => {
 			foreach (short guid in guids) {
 				Apply(document, field, guid, value, templateRefusal);
@@ -75,7 +75,7 @@ public static class BaseFieldValues {
 
 	// One GUID's part of Set, inside a change. UnsetBaseField puts back what it wrote before it throws, so Current reads the
 	// value the base had.
-	private static void Apply(MissionDocument document, MsnField field, short guid, short value, string templateRefusal) {
+	private static void Apply(Es2MissionDocument document, MsnField field, short guid, short value, string templateRefusal) {
 		if (value != field.Unset) {
 			document.SetField(field, guid, value);
 			return;
@@ -88,6 +88,6 @@ public static class BaseFieldValues {
 		}
 	}
 
-	private static LayoutEntry Entry(MissionDocument document, int row, short guid) =>
+	private static LayoutEntry Entry(Es2MissionDocument document, int row, short guid) =>
 		document.Layout.Entry(row, guid) ?? throw new InvalidOperationException($"Row {row} has no record with GUID {guid}.");
 }

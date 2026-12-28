@@ -50,13 +50,13 @@ internal sealed record DeleteBlockers(string? Fixed, DeleteNamers Object, IReadO
 internal sealed class ObjectDeleter {
 	private const int ObjectiveRow = 17;
 
-	private readonly MissionDocument _source;
+	private readonly Es2MissionDocument _source;
 	private readonly MissionIndex _index;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
 	private SceneObject? _requested;
 
-	public ObjectDeleter(MissionDocument source, MissionIndex index, EditHistory history, SceneSync sync) {
+	public ObjectDeleter(Es2MissionDocument source, MissionIndex index, EditHistory history, SceneSync sync) {
 		_source = source;
 		_index = index;
 		_history = history;
@@ -127,7 +127,7 @@ internal sealed class ObjectDeleter {
 	/// </summary>
 	/// <param name="source">The mission.</param>
 	/// <param name="namers">The namers to resolve.</param>
-	public DeleteNamers Resolve(MissionDocument source, MsnNamers namers) {
+	public DeleteNamers Resolve(Es2MissionDocument source, MsnNamers namers) {
 		int options = 0;
 		List<short> Guids(IEnumerable<MsnRecordId> records) {
 			var guids = new List<short>();

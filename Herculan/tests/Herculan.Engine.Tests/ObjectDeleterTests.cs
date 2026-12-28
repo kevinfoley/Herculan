@@ -21,7 +21,7 @@ public class ObjectDeleterTests {
 	/// </summary>
 	[Fact]
 	public void AnOrderRunByAGroupTheGenerationDropsIsNamedByThatGroup() {
-		var document = MissionDocument.Read(new SyntheticMsn()
+		var document = Es2MissionDocument.Read(new SyntheticMsn()
 				.Add(1, Condition(guid: FlagFiveIsSet, condition: -1, type: 0, lower: 5, upper: 0x119, operand: 1))
 				.Add(14, Base(7))
 				.Add(15, GroupOrder(30, 1))

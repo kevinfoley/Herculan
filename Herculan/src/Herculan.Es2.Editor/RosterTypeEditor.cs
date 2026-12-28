@@ -14,12 +14,12 @@ namespace Herculan.Es2.Editor;
 /// <para>The edits run when <see cref="RunRequest"/> is called, once the frame's ImGui is rendered.</para>
 /// </summary>
 internal sealed class RosterTypeEditor : IEditorTool {
-	private readonly MissionDocument _source;
+	private readonly Es2MissionDocument _source;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
 	private Func<string?>? _requested;
 
-	public RosterTypeEditor(MissionDocument source, EditHistory history, SceneSync sync) {
+	public RosterTypeEditor(Es2MissionDocument source, EditHistory history, SceneSync sync) {
 		_source = source;
 		_history = history;
 		_sync = sync;
@@ -44,7 +44,7 @@ internal sealed class RosterTypeEditor : IEditorTool {
 	/// <param name="row">The roster row.</param>
 	/// <param name="guid">The GUID.</param>
 	public MsnRecordId? PickedTemplate(int row, short guid) =>
-		WhyFixed(row, guid) == null ? RosterFit.PickedTemplate(_source, guid, [MsnField.RosterType(row)]) : null;
+		WhyFixed(row, guid) == null ? RosterFit.PickedTemplate(_source, guid, [Es2Field.RosterType(row)]) : null;
 
 	/// <summary>
 	/// A roster row's GUID's type, as a load picking an option, a
@@ -53,7 +53,7 @@ internal sealed class RosterTypeEditor : IEditorTool {
 	/// <param name="row">The roster row.</param>
 	/// <param name="guid">The GUID.</param>
 	/// <param name="option">The option, or null for none.</param>
-	public int Type(int row, short guid, MsnRecordId? option) => RosterFit.Current(_source, MsnField.RosterType(row), guid, option);
+	public int Type(int row, short guid, MsnRecordId? option) => RosterFit.Current(_source, Es2Field.RosterType(row), guid, option);
 
 	/// <summary>
 	/// Asks for a roster row's GUID to become a type, written
@@ -69,7 +69,7 @@ internal sealed class RosterTypeEditor : IEditorTool {
 		}
 
 		var source = _source;
-		var fields = new[] { (MsnField.RosterType(row), (short)type) };
+		var fields = new[] { (Es2Field.RosterType(row), (short)type) };
 		if (!RosterFit.Differs(source, guid, fields, option)) {
 			return null;
 		}

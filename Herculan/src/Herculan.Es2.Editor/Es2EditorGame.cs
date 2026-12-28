@@ -178,7 +178,7 @@ internal sealed class Es2EditorGame : EditorGame {
 		}
 	}
 
-	private EditorMission Opened(string script, string name, MissionDocument source, MissionSquad squad) =>
+	private EditorMission Opened(string script, string name, Es2MissionDocument source, MissionSquad squad) =>
 		EditorMission.Open(_launch.SimulatorContent, script, name, _installData, source, squad, _launch.ShellContent,
 			_cybridWeapons, _zones, _presets, _pictures);
 

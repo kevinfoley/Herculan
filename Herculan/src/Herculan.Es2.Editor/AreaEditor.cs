@@ -31,7 +31,7 @@ internal sealed record AreaDeleteBlockers(string? Fixed, DeleteNamers Names) {
 internal sealed class AreaEditor : IEditorTool {
 	private const int AreaRow = 9;
 
-	private readonly MissionDocument _source;
+	private readonly Es2MissionDocument _source;
 	private readonly MissionIndex _index;
 	private readonly PointMover _mover;
 	private readonly EditHistory _history;
@@ -40,7 +40,7 @@ internal sealed class AreaEditor : IEditorTool {
 	private readonly ObjectDeleter _deleter;
 	private Func<string?>? _requested;
 
-	public AreaEditor(MissionDocument source, MissionIndex index, PointMover mover, EditHistory history, SceneSync sync,
+	public AreaEditor(Es2MissionDocument source, MissionIndex index, PointMover mover, EditHistory history, SceneSync sync,
 			SelectionState selection, ObjectDeleter deleter) {
 		_source = source;
 		_index = index;

@@ -84,7 +84,7 @@ internal static class LayoutFeatures {
 	/// <param name="groups">The layout's groups.</param>
 	/// <param name="overrides">The placements read in place of the layout's.</param>
 	public static (IReadOnlyList<PlannedRoute> Routes, IReadOnlyList<PlannedArea> Areas, IReadOnlyList<PlannedAction> Actions)
-			Place(MissionLayout layout, IReadOnlyList<PlannedGroup> groups, PlacementOverrides overrides) {
+			Place(Es2MissionLayout layout, IReadOnlyList<PlannedGroup> groups, PlacementOverrides overrides) {
 		var routes = Routes(layout, groups, overrides);
 		var shapes = Shapes(layout, overrides);
 		var actions = new List<PlannedAction>();
@@ -121,7 +121,7 @@ internal static class LayoutFeatures {
 		return (routes, placedAreas, actions);
 	}
 
-	private static List<PlannedRoute> Routes(MissionLayout layout, IReadOnlyList<PlannedGroup> groups, PlacementOverrides overrides) {
+	private static List<PlannedRoute> Routes(Es2MissionLayout layout, IReadOnlyList<PlannedGroup> groups, PlacementOverrides overrides) {
 		var walkedBy = new Dictionary<short, List<short>>();
 		var namedBy = new Dictionary<short, List<short>>();
 		foreach (var group in groups) {
@@ -174,7 +174,7 @@ internal static class LayoutFeatures {
 
 	// Every area that stands somewhere, by its GUID: a circle about its first point, a box between its two.
 	private static Dictionary<short, (short Guid, int Position, MissionTriggerArea Area, IReadOnlyList<short> Points)> Shapes(
-			MissionLayout layout, PlacementOverrides overrides) {
+			Es2MissionLayout layout, PlacementOverrides overrides) {
 		var shapes = new Dictionary<short, (short, int, MissionTriggerArea, IReadOnlyList<short>)>();
 		var entries = layout.Entries<TriggerArea12>();
 		for (int number = 0; number < entries.Count; number++) {
@@ -200,7 +200,7 @@ internal static class LayoutFeatures {
 	}
 
 	// Corner <corner> of area <area>, naming row-6 GUID <point>: the drag's when the corner is detached, else the point's.
-	private static Vec3i? Corner(MissionLayout layout, short area, int corner, short point, PlacementOverrides overrides) {
+	private static Vec3i? Corner(Es2MissionLayout layout, short area, int corner, short point, PlacementOverrides overrides) {
 		var at = LayoutPlacement.Point(layout, point, overrides);
 		return at != null && overrides.DetachedCorner is { } moved && moved.Area == area && moved.Corner == corner ? moved.Point : at;
 	}

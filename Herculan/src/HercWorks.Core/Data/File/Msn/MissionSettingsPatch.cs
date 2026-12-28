@@ -30,10 +30,6 @@ public class MissionSettingsPatch {
 	/// <summary>Where the thirty flag indices to clear start in <see cref="Data"/>.</summary>
 	public const int ClearListStart = 11;
 
-	/// <summary>
-	/// A header word's unset value, which a record leaves to change nothing and which the header
-	/// holds when no record sets the word: 1 for the theater, word 0, and 0 for the rest.
-	/// </summary>
-	/// <param name="word">The header word's index.</param>
-	public static short Unset(int word) => (short)(word == 0 ? 1 : 0);
+	/// <inheritdoc cref="MissionSchema.HeaderUnset"/>
+	public static short Unset(int word) => MissionSchema.HeaderUnset(word);
 }

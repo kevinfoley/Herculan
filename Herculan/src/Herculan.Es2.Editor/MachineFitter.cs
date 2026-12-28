@@ -30,7 +30,7 @@ namespace Herculan.Es2.Editor;
 /// </list>
 ///
 /// <para>Each edit writes its fields through <see cref="RosterFit.Write"/>, all of an edit's in one
-/// <see cref="MissionDocument.Change"/>: given the option being edited (<see cref="LoadoutView"/>), a field the herc picks
+/// <see cref="Es2MissionDocument.Change"/>: given the option being edited (<see cref="LoadoutView"/>), a field the herc picks
 /// from an edited table's template goes in that option's template, and every other field goes in the record that supplies
 /// it, a field a template supplies that the edit would unset keeping the template's value, except a launcher's guidance,
 /// which is written SARH (0). The squad's edits are given no option. Each builds the editor's state again (<see cref="SceneSync"/>), which builds the squad's
@@ -46,7 +46,7 @@ internal sealed class MachineFitter : IEditorTool {
 	/// <summary>A slot past the capacity, as the retail squad records carry it.</summary>
 	private const short NoSlot = -1;
 
-	private readonly MissionDocument _source;
+	private readonly Es2MissionDocument _source;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
 	private readonly Func<GameContent> _shellContent;
@@ -57,7 +57,7 @@ internal sealed class MachineFitter : IEditorTool {
 	/// <param name="source">The mission as its <c>.MSN</c>.</param>
 	/// <param name="shellContent">VSHELL's mount of the install, which holds the stock fits and the arming layouts.</param>
 	/// <param name="cybrid">What a Cybrid's hardpoints offer.</param>
-	public MachineFitter(MissionDocument source, EditHistory history, SceneSync sync, Func<GameContent> shellContent,
+	public MachineFitter(Es2MissionDocument source, EditHistory history, SceneSync sync, Func<GameContent> shellContent,
 			CybridWeapons cybrid) {
 		_source = source;
 		_history = history;
@@ -92,8 +92,8 @@ internal sealed class MachineFitter : IEditorTool {
 		}
 
 		short Get(MsnField field) => RosterFit.Current(_source, field, guid, option);
-		return (Get(MsnField.MechType), Enumerable.Range(0, Slots).Select(slot => Get(MsnField.MechWeapon(slot))).ToArray(),
-			Enumerable.Range(0, Slots).Select(slot => Get(MsnField.MechAmmo(slot))).ToArray());
+		return (Get(Es2Field.MechType), Enumerable.Range(0, Slots).Select(slot => Get(Es2Field.MechWeapon(slot))).ToArray(),
+			Enumerable.Range(0, Slots).Select(slot => Get(Es2Field.MechAmmo(slot))).ToArray());
 	}
 
 	/// <summary>Why a herc cannot be edited, or null when it can.</summary>
@@ -187,7 +187,7 @@ internal sealed class MachineFitter : IEditorTool {
 	/// <param name="weapon">The weapon id.</param>
 	/// <param name="option">The option being edited, or null.</param>
 	public void RequestWeapon(short guid, int mount, int weapon, MsnRecordId? option = null) => _requested = () => Write(guid,
-		[(MsnField.MechWeapon(mount), (short)weapon), (MsnField.MechAmmo(mount), AmmoFor(guid, mount, weapon, option))], option);
+		[(Es2Field.MechWeapon(mount), (short)weapon), (Es2Field.MechAmmo(mount), AmmoFor(guid, mount, weapon, option))], option);
 
 	/// <summary>
 	/// Asks for a guidance kind in a fit slot of a herc,
@@ -198,7 +198,7 @@ internal sealed class MachineFitter : IEditorTool {
 	/// <param name="kind">The guidance kind.</param>
 	/// <param name="option">The option being edited, or null.</param>
 	public void RequestGuidance(short guid, int mount, int kind, MsnRecordId? option = null) => _requested = () => Write(guid,
-		[(MsnField.MechAmmo(mount), (short)kind)], option);
+		[(Es2Field.MechAmmo(mount), (short)kind)], option);
 
 	/// <summary>
 	/// Asks for each of some slots' weapon and ammunition type in its fit slot of a herc,
@@ -212,7 +212,7 @@ internal sealed class MachineFitter : IEditorTool {
 	public void RequestLoadout(short guid, IReadOnlyList<(int Mount, short Weapon, short Ammo)> slots, MsnRecordId? option = null) =>
 		_requested = () => Fit(guid, option) is { } herc
 			? Write(guid, slots.Where(slot => WhyNoWeapons(herc.Type, slot.Mount) == null)
-				.SelectMany(slot => new[] { (MsnField.MechWeapon(slot.Mount), slot.Weapon), (MsnField.MechAmmo(slot.Mount), slot.Ammo) })
+				.SelectMany(slot => new[] { (Es2Field.MechWeapon(slot.Mount), slot.Weapon), (Es2Field.MechAmmo(slot.Mount), slot.Ammo) })
 				.ToList(), option)
 			: WhyFixed(guid);
 
@@ -299,10 +299,10 @@ internal sealed class MachineFitter : IEditorTool {
 
 	// The fields the herc's view edits: its type, and each mount's weapon and ammunition type.
 	private IEnumerable<MsnField> FitFields(short guid) {
-		yield return MsnField.MechType;
+		yield return Es2Field.MechType;
 		foreach (int mount in Mounts(Record(guid)!.TypeIndex)) {
-			yield return MsnField.MechWeapon(mount);
-			yield return MsnField.MechAmmo(mount);
+			yield return Es2Field.MechWeapon(mount);
+			yield return Es2Field.MechAmmo(mount);
 		}
 	}
 

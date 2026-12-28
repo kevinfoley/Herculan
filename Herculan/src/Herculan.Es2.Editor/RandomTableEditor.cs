@@ -14,14 +14,14 @@ namespace Herculan.Es2.Editor;
 /// <para>The edits wait for the frame's ImGui to be rendered (<see cref="RunRequest"/>).</para>
 /// </summary>
 internal sealed class RandomTableEditor : IEditorTool {
-	private readonly MissionDocument _source;
+	private readonly Es2MissionDocument _source;
 	private readonly MissionIndex _index;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
 	private readonly SelectionState _selection;
 	private Func<string?>? _requested;
 
-	public RandomTableEditor(MissionDocument source, MissionIndex index, EditHistory history, SceneSync sync, SelectionState selection) {
+	public RandomTableEditor(Es2MissionDocument source, MissionIndex index, EditHistory history, SceneSync sync, SelectionState selection) {
 		_source = source;
 		_index = index;
 		_history = history;
@@ -30,7 +30,7 @@ internal sealed class RandomTableEditor : IEditorTool {
 	}
 
 	/// <summary>The mission as its <c>.MSN</c>.</summary>
-	public MissionDocument Source => _source;
+	public Es2MissionDocument Source => _source;
 
 	/// <summary>Why the last edit run could not be made, or null.</summary>
 	public string? Failure { get; private set; }
@@ -133,7 +133,7 @@ internal sealed class RandomTableEditor : IEditorTool {
 
 	// Asks for <edit>, refused by <why>: made once the frame is drawn, rebuilding from it and recorded as one step of the
 	// history; <select> is the table to select afterwards, -1 for none, or null to keep the selection the rebuild keeps.
-	private void Ask(Func<string?> why, Func<MissionDocument, MsnEdit> edit, short? select) =>
+	private void Ask(Func<string?> why, Func<Es2MissionDocument, MsnEdit> edit, short? select) =>
 		_requested = () => {
 			if (why() is { } reason) {
 				return reason;

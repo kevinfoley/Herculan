@@ -19,7 +19,7 @@ namespace Herculan.Es2.Editor;
 internal sealed class VehiclePlacer {
 	private const int BaseRow = 14;
 
-	private readonly MissionDocument _source;
+	private readonly Es2MissionDocument _source;
 	private readonly MissionIndex _index;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
@@ -28,7 +28,7 @@ internal sealed class VehiclePlacer {
 
 	/// <param name="source">The mission as its <c>.MSN</c>.</param>
 	/// <param name="structures">Adds a vehicle to a structure group that is not a convoy, and builds its ghost.</param>
-	public VehiclePlacer(MissionDocument source, MissionIndex index, EditHistory history,
+	public VehiclePlacer(Es2MissionDocument source, MissionIndex index, EditHistory history,
 			SceneSync sync, SelectionState selection, StructurePlacer structures) {
 		_source = source;
 		_index = index;

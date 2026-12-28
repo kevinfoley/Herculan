@@ -17,7 +17,7 @@ namespace Herculan.Es2.Editor;
 ///
 /// <para>A replacement plays as the zone the mission already has of its own, or else as the highest number no zone of the
 /// install has (<see cref="ZoneCatalog.FreeZone"/>), which it writes as the mission's zone, header word 1
-/// (<see cref="MissionDocument.SetHeaderWord"/>). The scene's terrain is swapped in place
+/// (<see cref="Es2MissionDocument.SetHeaderWord"/>). The scene's terrain is swapped in place
 /// (<see cref="MissionScene.ReplaceTerrain"/>), painted and levelled for the structures and pads where they stand, and
 /// everything is stood on it again. <see cref="WorldChanged"/> then tells whatever has the scene uploaded to upload it
 /// again. Undo swaps the terrain the mission had back in.</para>
@@ -42,7 +42,7 @@ internal sealed class TerrainChanger : IEditorTool {
 	private const int PointRow = 6;
 
 	private readonly GameContent _content;
-	private readonly MissionDocument _source;
+	private readonly Es2MissionDocument _source;
 	private readonly MissionScene _scene;
 	private readonly MissionIndex _index;
 	private readonly EditHistory _history;
@@ -59,7 +59,7 @@ internal sealed class TerrainChanger : IEditorTool {
 	/// <param name="leveller">What levels the ground under the structures, which takes a replaced or put-back terrain as levelled (<see cref="TerrainLeveller.Reset"/>).</param>
 	/// <param name="detailLevel">The terrain detail setting the mission's terrain was loaded at (<see cref="TerrainDetail"/>).</param>
 	/// <param name="freeZone">The number a mission's own terrain is played as when it has none yet (<see cref="ZoneCatalog.FreeZone"/>).</param>
-	public TerrainChanger(GameContent content, MissionDocument source, MissionScene scene, MissionIndex index, EditHistory history,
+	public TerrainChanger(GameContent content, Es2MissionDocument source, MissionScene scene, MissionIndex index, EditHistory history,
 			TerrainLeveller leveller, SceneSync sync, MissionOverlay overlay, TerrainMaterialTable materials, int detailLevel,
 			Func<short> freeZone) {
 		_content = content;
@@ -88,7 +88,7 @@ internal sealed class TerrainChanger : IEditorTool {
 	/// <summary>The mission's own terrain, or null when it plays on the archive's zone <see cref="Zone"/>.</summary>
 	public ZoneFiles? OwnZone { get; private set; }
 
-	/// <summary>The zone the mission is played in: the launch's header word (<see cref="MissionDocument.LaunchHeader"/>).</summary>
+	/// <summary>The zone the mission is played in: the launch's header word (<see cref="Es2MissionDocument.LaunchHeader"/>).</summary>
 	public short Zone => _source.LaunchHeader[ZoneCatalog.ZoneWord];
 
 	/// <summary>The cell size shift and height scale of the terrain the mission has (<see cref="HeightGrid"/>).</summary>

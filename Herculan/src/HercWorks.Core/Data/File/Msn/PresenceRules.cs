@@ -108,7 +108,7 @@ public sealed record PresenceReading(PresenceRule? Rule, string? WhyFixed, IRead
 /// says why: a random table or a range over one (a random table's option), a range over a draw another record or range
 /// also uses (a shared roll, which makes records appear together), a GUID row 1 carries twice, a type the load does not
 /// read, a test that never holds, or a draw or range inside the chain.</item>
-/// <item><b>Writing</b>, as one <see cref="MissionDocument.Change"/>: the chain is built innermost first, each record requiring
+/// <item><b>Writing</b>, as one <see cref="Es2MissionDocument.Change"/>: the chain is built innermost first, each record requiring
 /// the one before. A variable clause reuses a flag test with the same flag, operator, value and requirement, read after the
 /// requirement, and is otherwise added. A chance's draw requires the variables, so the roll is made only when they hold, as
 /// each retail draw requires its flag-10 test (docs/retail/formats/msn-mission-file.md#the-debriefs-loss-line), and a range
@@ -135,7 +135,7 @@ public static class PresenceRules {
 	/// <summary>The clauses a row-1 GUID stands for, or <c>-1</c> for always; no check of who else uses its draw.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="condition">The row-1 GUID, or <c>-1</c> for always.</param>
-	public static PresenceReading ReadCondition(MissionDocument document, short condition) {
+	public static PresenceReading ReadCondition(Es2MissionDocument document, short condition) {
 		var chain = new List<short>();
 		var variables = new List<VariableClause>();
 		ChanceClause? chance = null;
@@ -198,7 +198,7 @@ public static class PresenceRules {
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="target">The target.</param>
-	public static PresenceReading Read(MissionDocument document, PresenceTarget target) {
+	public static PresenceReading Read(Es2MissionDocument document, PresenceTarget target) {
 		var records = RecordConditions.Records(document, target);
 		if (records.Count == 0) {
 			return new PresenceReading(null, RecordConditions.Gone(target), []);
@@ -226,11 +226,11 @@ public static class PresenceRules {
 	/// <summary>Why a target's Present when cannot be set as clauses, or null when it can.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="target">The target.</param>
-	public static string? WhyFixed(MissionDocument document, PresenceTarget target) =>
+	public static string? WhyFixed(Es2MissionDocument document, PresenceTarget target) =>
 		RecordConditions.WhyFixed(document, target) ?? Read(document, target).WhyFixed;
 
 	/// <summary>
-	/// Makes a target present by a rule, as one <see cref="MissionDocument.Change"/>, and
+	/// Makes a target present by a rule, as one <see cref="Es2MissionDocument.Change"/>, and
 	/// removes what of its old chain nothing references any more. Throws <see cref="InvalidOperationException"/> when
 	/// <see cref="WhyFixed"/> refuses it, and <see cref="ArgumentOutOfRangeException"/> for a clause the load cannot test.
 	/// </summary>
@@ -238,7 +238,7 @@ public static class PresenceRules {
 	/// <param name="target">The target.</param>
 	/// <param name="rule">The rule it is present by.</param>
 	/// <param name="written">The GUID whose records now carry the rule, as <see cref="RecordConditions.SetPresence"/> answers it.</param>
-	public static MsnEdit SetRule(MissionDocument document, PresenceTarget target, PresenceRule rule, out short written) {
+	public static MsnEdit SetRule(Es2MissionDocument document, PresenceTarget target, PresenceRule rule, out short written) {
 		if (WhyFixed(document, target) is { } reason) {
 			throw new InvalidOperationException(reason);
 		}
@@ -283,7 +283,7 @@ public static class PresenceRules {
 	}
 
 	// Why <guid> cannot be a link of a chain: deleted, carried twice, a random table's, or of no type the load reads.
-	private static string? Why(MissionDocument document, short guid) {
+	private static string? Why(Es2MissionDocument document, short guid) {
 		if (ConditionEditing.IndexOf(document, guid) == null) {
 			return Missing;
 		}
@@ -298,7 +298,7 @@ public static class PresenceRules {
 	}
 
 	// What <record> requires, -1 for nothing; null when that is not read before it, so it never holds.
-	private static short? Requirement(MissionDocument document, MissionCondition14 record) {
+	private static short? Requirement(Es2MissionDocument document, MissionCondition14 record) {
 		if (record.ConditionRef == -1) {
 			return -1;
 		}
@@ -309,7 +309,7 @@ public static class PresenceRules {
 	}
 
 	// The first flag test testing <clause>, requiring <requires>, read after it and before index <before>, carried once.
-	private static short? FindTest(MissionDocument document, VariableClause clause, short requires, int before) {
+	private static short? FindTest(Es2MissionDocument document, VariableClause clause, short requires, int before) {
 		var records = ConditionEditing.Records(document);
 		int after = requires == -1 ? -1 : ConditionEditing.IndexOf(document, requires)!.Value;
 		for (int i = after + 1; i < before && i < records.Length; i++) {
@@ -325,7 +325,7 @@ public static class PresenceRules {
 	}
 
 	// A new flag test of <clause> requiring <requires>, put at row-1 index <at>, answering its GUID.
-	private static short AddTest(MissionDocument document, VariableClause clause, short requires, int at) =>
+	private static short AddTest(Es2MissionDocument document, VariableClause clause, short requires, int at) =>
 		Add(document, at, new MissionCondition14 {
 			ConditionRef = requires, Type = ConditionEditing.FlagTest, FlagIndexOrRangeLower = clause.Variable,
 			OperatorOrRangeUpperOrResult = clause.Operator, ComparisonOperand = clause.Value,
@@ -334,7 +334,7 @@ public static class PresenceRules {
 	// A new draw below <chance>'s bound requiring <requires> and a range over it, appended, answering the range's GUID. The
 	// draw's 0x08 and 0x0A are 0 and the range's 0x0A 0, as every retail draw and range has them (ConditionEditing's
 	// CreateDraw and CreateRange).
-	private static short AddChance(MissionDocument document, ChanceClause chance, short requires) {
+	private static short AddChance(Es2MissionDocument document, ChanceClause chance, short requires) {
 		int end = ConditionEditing.Records(document).Length;
 		short draw = Add(document, end, new MissionCondition14 {
 			ConditionRef = requires, Type = ConditionEditing.Draw, FlagIndexOrRangeLower = chance.Bound,
@@ -346,7 +346,7 @@ public static class PresenceRules {
 
 	// Draw <draw> made below <chance>'s bound when <requires> holds, and range <range> over it holding its ends, each record
 	// written only where it changes; answers the range's GUID.
-	private static short RewriteChance(MissionDocument document, short range, short draw, ChanceClause chance, short requires) {
+	private static short RewriteChance(Es2MissionDocument document, short range, short draw, ChanceClause chance, short requires) {
 		var drawn = ConditionEditing.Record(document, draw);
 		if (drawn.FlagIndexOrRangeLower != chance.Bound || drawn.ConditionRef != requires) {
 			document.Rewrite<MissionCondition14>(Row, ConditionEditing.IndexOf(document, draw)!.Value, record => {
@@ -368,7 +368,7 @@ public static class PresenceRules {
 
 	// Puts <record> at row-1 index <at> under the row's largest GUID plus one, as an append would number it, 0x0C 0 as every
 	// retail record has it; answers the GUID.
-	private static short Add(MissionDocument document, int at, MissionCondition14 record) {
+	private static short Add(Es2MissionDocument document, int at, MissionCondition14 record) {
 		record.LatestDraw = 0;
 		var records = ConditionEditing.Records(document);
 		if (at >= records.Length) {

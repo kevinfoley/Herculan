@@ -64,7 +64,7 @@ public readonly record struct PresenceRecord(MsnRecordId Record, short Condition
 /// <list type="bullet">
 /// <item>A GUID can be carried by several records, a base and the overlays or replacements that apply in other states
 /// (docs/retail/formats/msn-mission-file.md#repeated-guids). When every record carries the same condition, the set writes
-/// all of them (<see cref="MissionDocument.RewriteEvery{T}"/>). When they differ the set is refused
+/// all of them (<see cref="Es2MissionDocument.RewriteEvery{T}"/>). When they differ the set is refused
 /// (<see cref="WhyFixed"/>): writing one alone could leave another creating the slot, every field the first supplied unset,
 /// in a state where the first is absent. GUID <c>-1</c> records, the templates, are other records and are never
 /// written. A keyed record's condition is its own word: rows 12 to 15 copy from <c>0x08</c> on
@@ -72,7 +72,7 @@ public readonly record struct PresenceRecord(MsnRecordId Record, short Condition
 /// it survives decides whether it picks, so a set on one moves every later draw in the states it changes.</item>
 /// <item>An order another group slot runs too is first given to the slot as its own copy (<see cref="GroupOrders"/>), as
 /// every order edit is.</item>
-/// <item>A row-17 record has no GUID and is written itself (<see cref="MissionDocument.Rewrite{T}"/>).</item>
+/// <item>A row-17 record has no GUID and is written itself (<see cref="Es2MissionDocument.Rewrite{T}"/>).</item>
 /// <item>A group's first order is refused where the group cannot be left without one (<see cref="GroupOrders.WhyNeedsFirstOrder"/>):
 /// where it is absent, slot 0 holds none.</item>
 /// <item>The player's squad, group 0, its orders and the HERCs its member slots reference, is refused: the squad build reads group 0's
@@ -98,7 +98,7 @@ public static class RecordConditions {
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="target">The target.</param>
-	public static IReadOnlyList<PresenceRecord> Records(MissionDocument document, PresenceTarget target) {
+	public static IReadOnlyList<PresenceRecord> Records(Es2MissionDocument document, PresenceTarget target) {
 		if (target.Row == ObjectiveRow) {
 			var objectives = document.Mission.Objectives ?? [];
 			return target.Index >= 0 && target.Index < objectives.Length && objectives[target.Index] is { } objective
@@ -112,7 +112,7 @@ public static class RecordConditions {
 			return records;
 		}
 
-		var row = MsnRows.Get(document.Mission, target.Row);
+		var row = document.Row(target.Row);
 		for (int i = 0; i < row.Length; i++) {
 			if (row.GetValue(i) is MapObject record && record.GUID == guid) {
 				records.Add(new PresenceRecord(new MsnRecordId(target.Row, i), ConditionOf(record)));
@@ -125,7 +125,7 @@ public static class RecordConditions {
 	/// <summary>The condition every record of a target carries, or null when they differ or there are none.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="target">The target.</param>
-	public static short? Shared(MissionDocument document, PresenceTarget target) {
+	public static short? Shared(Es2MissionDocument document, PresenceTarget target) {
 		var records = Records(document, target);
 		return records.Count > 0 && records.All(record => record.Condition == records[0].Condition) ? records[0].Condition : null;
 	}
@@ -136,7 +136,7 @@ public static class RecordConditions {
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="target">The target.</param>
-	public static short GuidOf(MissionDocument document, PresenceTarget target) =>
+	public static short GuidOf(Es2MissionDocument document, PresenceTarget target) =>
 		target.Row == OrderRow
 			? target.Slot is >= 0 and < GroupOrders.Slots ? GroupOrders.Orders(document, target.Group)[target.Slot] : (short)-1
 			: target.Guid;
@@ -144,14 +144,14 @@ public static class RecordConditions {
 	/// <summary>Whether a record's presence can be set to a row-1 GUID: a flag test, or a range over a draw.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="condition">The row-1 GUID.</param>
-	public static bool Offered(MissionDocument document, short condition) =>
+	public static bool Offered(Es2MissionDocument document, short condition) =>
 		ConditionEditing.IndexOf(document, condition) != null && ConditionEditing.Record(document, condition) is var record
 			&& (record.Type == ConditionEditing.FlagTest
 				|| (record.Type == ConditionEditing.Range && ConditionEditing.ParentOf(document, condition)?.Type == ConditionEditing.Draw));
 
 	/// <summary>Every condition <see cref="Offered"/>, by GUID in file order.</summary>
 	/// <param name="document">The mission document.</param>
-	public static IReadOnlyList<short> Choices(MissionDocument document) =>
+	public static IReadOnlyList<short> Choices(Es2MissionDocument document) =>
 		ConditionEditing.Records(document).Select(record => record.GUID).Where(guid => guid != -1).Distinct()
 			.Where(guid => Offered(document, guid)).ToList();
 
@@ -168,7 +168,7 @@ public static class RecordConditions {
 	/// <summary>Why a target's presence cannot be set at all, or null when it can.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="target">The target.</param>
-	public static string? WhyFixed(MissionDocument document, PresenceTarget target) {
+	public static string? WhyFixed(Es2MissionDocument document, PresenceTarget target) {
 		var records = Records(document, target);
 		if (records.Count == 0) {
 			return Gone(target);
@@ -193,7 +193,7 @@ public static class RecordConditions {
 	/// <param name="document">The mission document.</param>
 	/// <param name="target">The target.</param>
 	/// <param name="condition">The row-1 GUID, or <see cref="Always"/>.</param>
-	public static string? WhyNoPresence(MissionDocument document, PresenceTarget target, short condition) =>
+	public static string? WhyNoPresence(Es2MissionDocument document, PresenceTarget target, short condition) =>
 		WhyFixed(document, target)
 			?? (condition == Always ? null
 				: ConditionEditing.IndexOf(document, condition) == null ? "Not found."
@@ -202,14 +202,14 @@ public static class RecordConditions {
 
 	/// <summary>
 	/// Makes a target present only while a row-1 GUID holds, or always for
-	/// <see cref="Always"/>, as one <see cref="MissionDocument.Change"/>. Throws <see cref="InvalidOperationException"/> when
+	/// <see cref="Always"/>, as one <see cref="Es2MissionDocument.Change"/>. Throws <see cref="InvalidOperationException"/> when
 	/// <see cref="WhyNoPresence"/> refuses it.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="target">The target.</param>
 	/// <param name="condition">The row-1 GUID, or <see cref="Always"/>.</param>
 	/// <param name="written">The GUID whose records now carry it: the target's, an order slot's own copy of its order, or <c>-1</c> for an objective.</param>
-	public static MsnEdit SetPresence(MissionDocument document, PresenceTarget target, short condition, out short written) {
+	public static MsnEdit SetPresence(Es2MissionDocument document, PresenceTarget target, short condition, out short written) {
 		if (WhyNoPresence(document, target, condition) is { } reason) {
 			throw new InvalidOperationException(reason);
 		}
@@ -227,7 +227,7 @@ public static class RecordConditions {
 	/// <param name="document">The mission document.</param>
 	/// <param name="member">The roster object.</param>
 	/// <param name="group">The group's GUID.</param>
-	public static string? WhyNoMoveToGroup(MissionDocument document, PresenceTarget member, short group) {
+	public static string? WhyNoMoveToGroup(Es2MissionDocument document, PresenceTarget member, short group) {
 		var target = PresenceTarget.Of(GroupRow, group);
 		if ((WhyFixed(document, member) ?? WhyFixed(document, target)) is { } reason) {
 			return reason;
@@ -242,14 +242,14 @@ public static class RecordConditions {
 
 	/// <summary>
 	/// Makes a row-16 group present when a roster object is, and the object
-	/// always, as one <see cref="MissionDocument.Change"/>: the condition the object's records carry is written into the
+	/// always, as one <see cref="Es2MissionDocument.Change"/>: the condition the object's records carry is written into the
 	/// group's and the object's are cleared, so the group is never there without it. Throws
 	/// <see cref="InvalidOperationException"/> when <see cref="WhyNoMoveToGroup"/> refuses it.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="member">The roster object.</param>
 	/// <param name="group">The group's GUID.</param>
-	public static MsnEdit MoveToGroup(MissionDocument document, PresenceTarget member, short group) {
+	public static MsnEdit MoveToGroup(Es2MissionDocument document, PresenceTarget member, short group) {
 		if (WhyNoMoveToGroup(document, member, group) is { } reason) {
 			throw new InvalidOperationException(reason);
 		}
@@ -269,7 +269,7 @@ public static class RecordConditions {
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="target">The target.</param>
-	public static IReadOnlyList<short> VariationConditions(MissionDocument document, PresenceTarget target) {
+	public static IReadOnlyList<short> VariationConditions(Es2MissionDocument document, PresenceTarget target) {
 		if (target.Row == ObjectiveRow || document.Layout.Entry(target.Row, GuidOf(document, target)) is not { } entry) {
 			return [];
 		}
@@ -281,7 +281,7 @@ public static class RecordConditions {
 	/// <summary>Whether a record of a target picks from a random table: its records' random table keys are set.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="target">The target.</param>
-	public static bool PicksFromRandomTable(MissionDocument document, PresenceTarget target) =>
+	public static bool PicksFromRandomTable(Es2MissionDocument document, PresenceTarget target) =>
 		Records(document, target).Any(record => document.RecordAt(record.Record) switch {
 			MechRosterEntry144 mech => mech.RandomTableKey != -1,
 			FlyerRosterEntry102 flyer => flyer.RandomTableKey != -1,
@@ -292,13 +292,13 @@ public static class RecordConditions {
 
 	/// <summary>
 	/// Writes a condition into every record of a target, inside the caller's
-	/// <see cref="MissionDocument.Change"/>, an order slot's order given to the slot first; answers the GUID written, <c>-1</c>
+	/// <see cref="Es2MissionDocument.Change"/>, an order slot's order given to the slot first; answers the GUID written, <c>-1</c>
 	/// for an objective.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="target">The target.</param>
 	/// <param name="condition">The row-1 GUID to write.</param>
-	internal static short Write(MissionDocument document, PresenceTarget target, short condition) {
+	internal static short Write(Es2MissionDocument document, PresenceTarget target, short condition) {
 		switch (target.Row) {
 			case ObjectiveRow:
 				document.Rewrite<MissionObjective58>(ObjectiveRow, target.Index, record => record.ConditionRef = condition);
@@ -315,7 +315,7 @@ public static class RecordConditions {
 
 	// Group 0, the layout's first group (SquadRoster.Squad), an order in one of its slots, or a HERC its member slots reference in any of its
 	// records.
-	private static bool InSquad(MissionDocument document, PresenceTarget target) {
+	private static bool InSquad(Es2MissionDocument document, PresenceTarget target) {
 		short squad = SquadRoster.Squad(document);
 		return squad != -1 && target.Row switch {
 			GroupRow => target.Guid == squad,

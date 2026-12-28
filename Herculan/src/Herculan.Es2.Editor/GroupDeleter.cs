@@ -30,14 +30,14 @@ internal sealed record GroupDeleteBlockers(string? Fixed, DeleteNamers Group,
 /// (<see cref="Request"/>, <see cref="RunRequest"/>), since the rebuild changes what the panels list.</para>
 /// </summary>
 internal sealed class GroupDeleter : IEditorTool {
-	private readonly MissionDocument _source;
+	private readonly Es2MissionDocument _source;
 	private readonly MissionIndex _index;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
 	private readonly ObjectDeleter _objects;
 	private short? _requested;
 
-	public GroupDeleter(MissionDocument source, MissionIndex index, EditHistory history, SceneSync sync, ObjectDeleter objects) {
+	public GroupDeleter(Es2MissionDocument source, MissionIndex index, EditHistory history, SceneSync sync, ObjectDeleter objects) {
 		_source = source;
 		_index = index;
 		_history = history;

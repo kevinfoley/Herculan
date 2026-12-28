@@ -1,7 +1,7 @@
 namespace HercWorks.Core.Data.File.Msn;
 
 /// <summary>
-/// Row #6 (22 bytes/record) — a world position, <c>script.dat</c> block 1. Every positional ref in
+/// Row #6 (22 bytes/record), ES1's third row — a world position, <c>script.dat</c> block 1. Every positional ref in
 /// the file names one of these. See docs/retail/formats/msn-mission-file.md, "Row #6 field decode", and
 /// <see cref="RandomTableKey"/>/<see cref="SumFlag"/> for the two ways a point is computed at load.
 /// </summary>
@@ -12,17 +12,17 @@ public class MapPoint22 : MapObject {
 
 	/// <summary>
 	/// 0x04 — random table key: unless <c>-1</c>, the coordinates are copied from the template of a randomly
-	/// picked option (docs/retail/formats/msn-mission-file.md#random-tables). Unused in retail.
+	/// picked option (docs/retail/formats/msn-mission-file.md#random-tables). ES1's missions use it; no ES2 one does.
 	/// </summary>
 	public short RandomTableKey { get; set; }
 	public const int RandomTableKeyWord = 0x04 / 2;
 
-	/// <summary>0x06 — always -1 in retail; the load does not read it.</summary>
+	/// <summary>0x06 — -1 in every ES2 and base ES1 file; neither load reads it.</summary>
 	public short Unk06 { get; set; }
 
 	/// <summary>
 	/// 0x08 — when set, the point is the sum of the two earlier points whose GUIDs are the low words
-	/// of <see cref="X"/> and <see cref="Y"/>. Unused in retail.
+	/// of <see cref="X"/> and <see cref="Y"/>. No retail file of either game sets it.
 	/// </summary>
 	public short SumFlag { get; set; }
 	public const int SumFlagWord = 0x08 / 2;

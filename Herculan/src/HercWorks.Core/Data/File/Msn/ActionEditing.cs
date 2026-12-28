@@ -14,14 +14,14 @@ public sealed record ActionNamers(IReadOnlyList<MsnRecordId> Timers, IReadOnlyLi
 }
 
 /// <summary>
-/// Creates, edits and deletes a <see cref="MissionDocument"/>'s mission actions, row 10, as record edits. The record's
+/// Creates, edits and deletes a <see cref="Es2MissionDocument"/>'s mission actions, row 10, as record edits. The record's
 /// layout is docs/retail/formats/msn-mission-file.md#row-10-field-decode--the-action-record-dat_00470660-82-bytesrecord,
 /// and what each field does docs/retail/simulation/mission-deployment.md#the-four-ways-an-action-activates.
 ///
 /// <list type="bullet">
 /// <item>A repeated row-10 GUID overlays field by field (<c>Msn_MergeRow10</c> (<c>00416521</c>)), so a field is written
-/// through the record that supplies it (<see cref="MissionDocument.SetField"/>), and an unset value into every record of
-/// the GUID. The fields an edit starts from are the base's (<see cref="MissionDocument.Layout"/>), whose records it writes.
+/// through the record that supplies it (<see cref="Es2MissionDocument.SetField"/>), and an unset value into every record of
+/// the GUID. The fields an edit starts from are the base's (<see cref="Es2MissionDocument.Layout"/>), whose records it writes.
 /// Row 10 picks from no random table.</item>
 /// <item>The area slots are the first four, the only ones retail fills; slots 4 to 7 stay <c>-1</c>. They are kept filled
 /// from slot 0: the load counts an action's areas up to the first <c>-1</c>, so an area after a gap is never tested
@@ -94,7 +94,7 @@ public static class ActionEditing {
 	/// <param name="document">The mission document.</param>
 	/// <param name="area">The row-9 area tested in slot 0, or <c>-1</c> for none.</param>
 	/// <param name="guid">Receives the new action's GUID.</param>
-	public static MsnEdit Create(MissionDocument document, short area, out short guid) {
+	public static MsnEdit Create(Es2MissionDocument document, short area, out short guid) {
 		if (area != -1 && document.Layout.Entry(AreaRow, area) == null) {
 			throw new InvalidOperationException(NoArea);
 		}
@@ -118,7 +118,7 @@ public static class ActionEditing {
 	/// <summary>A row-10 GUID's base fields (a copy), throwing for one no record carries.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="action">The action's row-10 GUID.</param>
-	public static MissionAction82 Fields(MissionDocument document, short action) =>
+	public static MissionAction82 Fields(Es2MissionDocument document, short action) =>
 		document.Layout.Entry<MissionAction82>(action)?.Fields
 			?? throw new InvalidOperationException("That trigger is not in the mission.");
 
@@ -128,7 +128,7 @@ public static class ActionEditing {
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="action">The action's row-10 GUID.</param>
-	public static short[] Areas(MissionDocument document, short action) =>
+	public static short[] Areas(Es2MissionDocument document, short action) =>
 		Fields(document, action).AreaRefs.Take(AreaSlots)
 			.Select(area => document.Layout.Entry(AreaRow, area) != null ? area : (short)-1).ToArray();
 
@@ -140,7 +140,7 @@ public static class ActionEditing {
 	/// <param name="document">The mission document.</param>
 	/// <param name="action">The action's row-10 GUID.</param>
 	/// <param name="area">The row-9 area.</param>
-	public static string? WhyNoAddArea(MissionDocument document, short action, short area) {
+	public static string? WhyNoAddArea(Es2MissionDocument document, short action, short area) {
 		var areas = Areas(document, action);
 		return FilledAreas(areas) >= AreaSlots ? $"It already tests {AreaSlots} areas, the most it can hold."
 			: area != -1 && areas.Contains(area) ? "It tests that area already."
@@ -152,13 +152,13 @@ public static class ActionEditing {
 	/// <param name="document">The mission document.</param>
 	/// <param name="action">The action's row-10 GUID.</param>
 	/// <param name="area">The row-9 area.</param>
-	public static MsnEdit AddArea(MissionDocument document, short action, short area) {
+	public static MsnEdit AddArea(Es2MissionDocument document, short action, short area) {
 		if ((area == -1 ? "No area was given." : WhyNoAddArea(document, action, area)) is { } reason) {
 			throw new InvalidOperationException(reason);
 		}
 
 		int slot = FilledAreas(Areas(document, action));
-		return document.Change(() => document.SetField(MsnField.ActionArea(slot), action, area));
+		return document.Change(() => document.SetField(Es2Field.ActionArea(slot), action, area));
 	}
 
 	/// <summary>Puts a row-9 area in an action's filled slot.</summary>
@@ -166,7 +166,7 @@ public static class ActionEditing {
 	/// <param name="action">The action's row-10 GUID.</param>
 	/// <param name="slot">The slot.</param>
 	/// <param name="area">The row-9 area.</param>
-	public static MsnEdit SetArea(MissionDocument document, short action, int slot, short area) {
+	public static MsnEdit SetArea(Es2MissionDocument document, short action, int slot, short area) {
 		var areas = Areas(document, action);
 		if (slot < 0 || slot >= FilledAreas(areas)) {
 			throw new InvalidOperationException($"There is no area in place {slot + 1}.");
@@ -180,14 +180,14 @@ public static class ActionEditing {
 			throw new InvalidOperationException("It tests that area already.");
 		}
 
-		return document.Change(() => document.SetField(MsnField.ActionArea(slot), action, area));
+		return document.Change(() => document.SetField(Es2Field.ActionArea(slot), action, area));
 	}
 
 	/// <summary>Removes the area in an action's slot, moving every later area up a slot.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="action">The action's row-10 GUID.</param>
 	/// <param name="slot">The slot.</param>
-	public static MsnEdit RemoveArea(MissionDocument document, short action, int slot) {
+	public static MsnEdit RemoveArea(Es2MissionDocument document, short action, int slot) {
 		var areas = Areas(document, action);
 		int last = FilledAreas(areas) - 1;
 		if (slot < 0 || slot > last) {
@@ -196,10 +196,10 @@ public static class ActionEditing {
 
 		return document.Change(() => {
 			for (int at = slot; at < last; at++) {
-				document.SetField(MsnField.ActionArea(at), action, areas[at + 1]);
+				document.SetField(Es2Field.ActionArea(at), action, areas[at + 1]);
 			}
 
-			document.SetField(MsnField.ActionArea(last), action, -1);
+			document.SetField(Es2Field.ActionArea(last), action, -1);
 		});
 	}
 
@@ -214,7 +214,7 @@ public static class ActionEditing {
 	/// <param name="document">The mission document.</param>
 	/// <param name="action">The action's row-10 GUID.</param>
 	/// <param name="type">The type.</param>
-	public static string? WhyNoType(MissionDocument document, short action, short type) {
+	public static string? WhyNoType(Es2MissionDocument document, short action, short type) {
 		if (type is < 0 or > LastType) {
 			return $"A type is 0 to {LastType}.";
 		}
@@ -225,7 +225,7 @@ public static class ActionEditing {
 	}
 
 	// The GUID of the first layout entry of the row script.dat block <block> is exported from, or -1 when the row has none.
-	private static short FirstTarget(MissionDocument document, int block) =>
+	private static short FirstTarget(Es2MissionDocument document, int block) =>
 		document.Layout.Entries(block + 5) is { Count: > 0 } entries ? entries[0].Guid : (short)-1;
 
 	/// <summary>What a target of a given type is, in a word.</summary>
@@ -239,7 +239,7 @@ public static class ActionEditing {
 	/// <param name="document">The mission document.</param>
 	/// <param name="action">The action's row-10 GUID.</param>
 	/// <param name="type">The type.</param>
-	public static MsnEdit SetType(MissionDocument document, short action, short type) {
+	public static MsnEdit SetType(Es2MissionDocument document, short action, short type) {
 		if (WhyNoType(document, action, type) is { } reason) {
 			throw new InvalidOperationException(reason);
 		}
@@ -251,8 +251,8 @@ public static class ActionEditing {
 
 		short target = TargetBlock(type) is { } block ? FirstTarget(document, block) : (short)-1;
 		return document.Change(() => {
-			document.SetField(MsnField.ActionType, action, type);
-			document.SetField(MsnField.ActionTarget, action, target);
+			document.SetField(Es2Field.ActionType, action, type);
+			document.SetField(Es2Field.ActionTarget, action, target);
 		});
 	}
 
@@ -262,7 +262,7 @@ public static class ActionEditing {
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="action">The action's row-10 GUID.</param>
-	public static short Target(MissionDocument document, short action) {
+	public static short Target(Es2MissionDocument document, short action) {
 		var fields = Fields(document, action);
 		return TargetBlock(fields.Type) is { } block && document.Layout.Entry(block + 5, fields.TargetRef) != null
 			? fields.TargetRef
@@ -276,7 +276,7 @@ public static class ActionEditing {
 	/// <param name="document">The mission document.</param>
 	/// <param name="action">The action's row-10 GUID.</param>
 	/// <param name="target">The target's GUID.</param>
-	public static MsnEdit SetTarget(MissionDocument document, short action, short target) {
+	public static MsnEdit SetTarget(Es2MissionDocument document, short action, short target) {
 		if (TargetBlock(Fields(document, action).Type) is not { } block) {
 			throw new InvalidOperationException("Only a trigger tested on a particular HERC, flyer, structure or group has a target.");
 		}
@@ -285,26 +285,26 @@ public static class ActionEditing {
 			throw new InvalidOperationException("That target is not in the mission.");
 		}
 
-		return document.Change(() => document.SetField(MsnField.ActionTarget, action, target));
+		return document.Change(() => document.SetField(Es2Field.ActionTarget, action, target));
 	}
 
 	/// <summary>Sets an action's verb, 0 to <see cref="LastVerb"/>.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="action">The action's row-10 GUID.</param>
 	/// <param name="verb">The verb.</param>
-	public static MsnEdit SetVerb(MissionDocument document, short action, short verb) {
+	public static MsnEdit SetVerb(Es2MissionDocument document, short action, short verb) {
 		if (verb is < 0 or > LastVerb) {
 			throw new ArgumentOutOfRangeException(nameof(verb), verb, $"An arrival is 0 to {LastVerb}.");
 		}
 
 		Fields(document, action);
-		return document.Change(() => document.SetField(MsnField.ActionVerb, action, verb));
+		return document.Change(() => document.SetField(Es2Field.ActionVerb, action, verb));
 	}
 
 	/// <summary>An action's ten (counter, operation) pairs as its base sets them.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="action">The action's row-10 GUID.</param>
-	public static (short Counter, short Op)[] CounterPairs(MissionDocument document, short action) {
+	public static (short Counter, short Op)[] CounterPairs(Es2MissionDocument document, short action) {
 		var pairs = Fields(document, action).CounterPairs;
 		return Enumerable.Range(0, Pairs).Select(slot => (pairs[slot * 2], pairs[slot * 2 + 1])).ToArray();
 	}
@@ -324,21 +324,21 @@ public static class ActionEditing {
 	/// <summary>Why no counter write can be added to an action, or null when one can.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="action">The action's row-10 GUID.</param>
-	public static string? WhyNoAddPair(MissionDocument document, short action) =>
+	public static string? WhyNoAddPair(Es2MissionDocument document, short action) =>
 		FilledPairs(CounterPairs(document, action)) >= Pairs ? $"It already lists {Pairs} campaign variable changes, the most it can hold." : null;
 
 	/// <summary>Adds a counter write after an action's last (<see cref="NewPairCounter"/>, <see cref="NewPairOp"/>).</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="action">The action's row-10 GUID.</param>
-	public static MsnEdit AddPair(MissionDocument document, short action) {
+	public static MsnEdit AddPair(Es2MissionDocument document, short action) {
 		if (WhyNoAddPair(document, action) is { } reason) {
 			throw new InvalidOperationException(reason);
 		}
 
 		int slot = FilledPairs(CounterPairs(document, action));
 		return document.Change(() => {
-			document.SetField(MsnField.ActionCounter(slot), action, NewPairCounter);
-			document.SetField(MsnField.ActionCounterOp(slot), action, NewPairOp);
+			document.SetField(Es2Field.ActionCounter(slot), action, NewPairCounter);
+			document.SetField(Es2Field.ActionCounterOp(slot), action, NewPairOp);
 			CountPairs(document, action);
 		});
 	}
@@ -352,7 +352,7 @@ public static class ActionEditing {
 	/// <param name="slot">The counter write's slot.</param>
 	/// <param name="counter">The counter.</param>
 	/// <param name="op">The operation.</param>
-	public static MsnEdit SetPair(MissionDocument document, short action, int slot, short counter, short op) {
+	public static MsnEdit SetPair(Es2MissionDocument document, short action, int slot, short counter, short op) {
 		if (slot < 0 || slot >= FilledPairs(CounterPairs(document, action))) {
 			throw new InvalidOperationException($"There is no campaign variable write {slot + 1}.");
 		}
@@ -366,8 +366,8 @@ public static class ActionEditing {
 		}
 
 		return document.Change(() => {
-			document.SetField(MsnField.ActionCounter(slot), action, counter);
-			document.SetField(MsnField.ActionCounterOp(slot), action, op);
+			document.SetField(Es2Field.ActionCounter(slot), action, counter);
+			document.SetField(Es2Field.ActionCounterOp(slot), action, op);
 		});
 	}
 
@@ -375,7 +375,7 @@ public static class ActionEditing {
 	/// <param name="document">The mission document.</param>
 	/// <param name="action">The action's row-10 GUID.</param>
 	/// <param name="slot">The counter write's slot.</param>
-	public static MsnEdit RemovePair(MissionDocument document, short action, int slot) {
+	public static MsnEdit RemovePair(Es2MissionDocument document, short action, int slot) {
 		var pairs = CounterPairs(document, action);
 		int last = FilledPairs(pairs) - 1;
 		if (slot < 0 || slot > last) {
@@ -384,12 +384,12 @@ public static class ActionEditing {
 
 		return document.Change(() => {
 			for (int at = slot; at < last; at++) {
-				document.SetField(MsnField.ActionCounter(at), action, pairs[at + 1].Counter);
-				document.SetField(MsnField.ActionCounterOp(at), action, pairs[at + 1].Op);
+				document.SetField(Es2Field.ActionCounter(at), action, pairs[at + 1].Counter);
+				document.SetField(Es2Field.ActionCounterOp(at), action, pairs[at + 1].Op);
 			}
 
-			document.SetField(MsnField.ActionCounter(last), action, -1);
-			document.SetField(MsnField.ActionCounterOp(last), action, -1);
+			document.SetField(Es2Field.ActionCounter(last), action, -1);
+			document.SetField(Es2Field.ActionCounterOp(last), action, -1);
 			CountPairs(document, action);
 		});
 	}
@@ -397,25 +397,25 @@ public static class ActionEditing {
 	/// <summary>The message an action's base posts, its id, or <c>-1</c> for none: the stored value less one.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="action">The action's row-10 GUID.</param>
-	public static short Message(MissionDocument document, short action) => (short)(Fields(document, action).MessageId - 1);
+	public static short Message(Es2MissionDocument document, short action) => (short)(Fields(document, action).MessageId - 1);
 
 	/// <summary>Sets the message an action posts to an id, stored plus one, or none for <c>-1</c>.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="action">The action's row-10 GUID.</param>
 	/// <param name="id">The message's id.</param>
-	public static MsnEdit SetMessage(MissionDocument document, short action, short id) {
+	public static MsnEdit SetMessage(Es2MissionDocument document, short action, short id) {
 		if (id is < -1 or >= short.MaxValue) {
 			throw new ArgumentOutOfRangeException(nameof(id), id, "A message id is 0 or more, or -1 for none.");
 		}
 
 		Fields(document, action);
-		return document.Change(() => document.SetField(MsnField.ActionMessage, action, (short)(id + 1)));
+		return document.Change(() => document.SetField(Es2Field.ActionMessage, action, (short)(id + 1)));
 	}
 
 	/// <summary>The records referencing a row-10 GUID, every record whatever its condition.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="action">The action's row-10 GUID.</param>
-	public static ActionNamers Namers(MissionDocument document, short action) {
+	public static ActionNamers Namers(Es2MissionDocument document, short action) {
 		var mission = document.Mission;
 		if (action == -1) {
 			return new ActionNamers([], [], [], []);
@@ -446,18 +446,18 @@ public static class ActionEditing {
 	/// <summary>
 	/// Deletes a row-10 GUID: every record of the GUID, whatever its condition, and the <c>.ENG</c>
 	/// records of each text id they referenced that no field references afterwards, as one
-	/// <see cref="MissionDocument.Change"/>. Throws <see cref="InvalidOperationException"/> while <see cref="Namers"/> finds
+	/// <see cref="Es2MissionDocument.Change"/>. Throws <see cref="InvalidOperationException"/> while <see cref="Namers"/> finds
 	/// anything.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="action">The action's row-10 GUID.</param>
-	public static MsnEdit Delete(MissionDocument document, short action) {
+	public static MsnEdit Delete(Es2MissionDocument document, short action) {
 		CheckUnreferenced(document, action);
 		return document.Change(() => RemoveRecords(document, action));
 	}
 
 	// Delete's records and text, made inside the caller's change; DelayedActions makes it once it has unhooked the action.
-	internal static void RemoveRecords(MissionDocument document, short action) {
+	internal static void RemoveRecords(Es2MissionDocument document, short action) {
 		CheckUnreferenced(document, action);
 		var texts = (document.Mission.Actions ?? []).Where(record => record.GUID == action)
 			.SelectMany(record => record.TextRefs).Where(id => id != -1).Distinct().ToList();
@@ -465,14 +465,14 @@ public static class ActionEditing {
 		MissionTextEditing.RemoveUnreferenced(document, texts);
 	}
 
-	private static void CheckUnreferenced(MissionDocument document, short action) {
+	private static void CheckUnreferenced(Es2MissionDocument document, short action) {
 		if (Namers(document, action).Any) {
 			throw new InvalidOperationException("That trigger is referenced by a countdown, a group, an object or an order.");
 		}
 	}
 
 	// Sets each record of <action>'s pair count to how many of its own pairs are filled, from the first.
-	private static void CountPairs(MissionDocument document, short action) =>
+	private static void CountPairs(Es2MissionDocument document, short action) =>
 		document.RewriteEvery<MissionAction82>(ActionRow, action, record => record.Unk1A = (short)FilledPairs(
 			Enumerable.Range(0, Pairs).Select(slot => (record.CounterPairs[slot * 2], record.CounterPairs[slot * 2 + 1])).ToList()));
 

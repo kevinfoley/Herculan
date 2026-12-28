@@ -95,9 +95,9 @@ public class ConditionEditingTests {
 	private static SyntheticMsn Mission() => new SyntheticMsn()
 		.Add(1, Condition(guid: 0, condition: -1, type: 0, lower: Flag, upper: MissionGenerator.OpEqual, operand: 0));
 
-	private static MissionDocument Open(SyntheticMsn msn, short[]? flags = null, short[]? rolls = null, MissionStringFile? text = null) {
+	private static Es2MissionDocument Open(SyntheticMsn msn, short[]? flags = null, short[]? rolls = null, MissionStringFile? text = null) {
 		var draws = rolls ?? [];
-		return MissionDocument.Read(msn.Bytes(), text == null ? null : new MissionStringFileTransformer().Write(text),
+		return Es2MissionDocument.Read(msn.Bytes(), text == null ? null : new MissionStringFileTransformer().Write(text),
 			new MissionGeneration(flags ?? new short[MissionGenerator.CampaignFlagCount], new short?[MissionGeneration.HeaderWords],
 				() => {
 					int next = 0;
@@ -105,5 +105,5 @@ public class ConditionEditingTests {
 				}));
 	}
 
-	private static byte[] Write(MissionDocument document) => new MissionFileTransformer().Write(document.Mission)!;
+	private static byte[] Write(Es2MissionDocument document) => new MissionFileTransformer().Write(document.Mission)!;
 }

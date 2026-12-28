@@ -87,7 +87,7 @@ internal sealed class CruiseSpeedField {
 	}
 
 	// A button that gives every other herc of the group this speed, while one that can be set has another.
-	private void DrawWholeGroup(MissionDocument source, ObjectKey key, short current, IReadOnlyList<ObjectKey> members) {
+	private void DrawWholeGroup(Es2MissionDocument source, ObjectKey key, short current, IReadOnlyList<ObjectKey> members) {
 		var hercs = members.Where(member => member.Row == HercRow && _editor.WhyFixed(member.Guid) == null)
 			.Select(member => member.Guid).ToList();
 		if (!hercs.Any(guid => guid != key.Guid && CruiseSpeeds.Current(source, guid) != current)) {
@@ -102,7 +102,7 @@ internal sealed class CruiseSpeedField {
 	}
 
 	// One sentence per other version that states another speed, from the records of the GUID under other conditions.
-	private static void DrawOverrides(MissionDocument source, short guid, MechObject? machine) {
+	private static void DrawOverrides(Es2MissionDocument source, short guid, MechObject? machine) {
 		var overrides = CruiseSpeeds.Overrides(source, guid);
 		if (overrides.Count == 0) {
 			return;

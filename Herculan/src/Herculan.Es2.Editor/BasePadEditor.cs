@@ -7,7 +7,7 @@ namespace Herculan.Es2.Editor;
 /// <summary>
 /// Turns a structure group's base pad on or off, as one step of the <see cref="EditHistory">undo history</see>: row 16's
 /// <see cref="MissionGroup164.PaintsGround"/>, 1 or 0, written to the record of the group's GUID that supplies it
-/// (<see cref="MissionDocument.SetField"/>), as <see cref="SideChanger"/> writes a group's side; 0 is the field's unset value,
+/// (<see cref="Es2MissionDocument.SetField"/>), as <see cref="SideChanger"/> writes a group's side; 0 is the field's unset value,
 /// so turning it off clears it in every record of the GUID. The edit builds the editor's state again (<see cref="SceneSync"/>),
 /// which snaps the group's point into its tile, paints and levels the pad, or takes them away
 /// (docs/retail/formats/script-dat.md#base-formation-terrain). Only a structure group outside the player's squad whose
@@ -16,14 +16,14 @@ namespace Herculan.Es2.Editor;
 /// <para>The edits run when <see cref="RunRequest"/> is called, once the frame's ImGui is rendered.</para>
 /// </summary>
 internal sealed class BasePadEditor : IEditorTool {
-	private readonly MissionDocument _source;
+	private readonly Es2MissionDocument _source;
 	private readonly MissionIndex _index;
 	private readonly BaseFormationTable _formations;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
 	private Func<string?>? _requested;
 
-	public BasePadEditor(MissionDocument source, MissionIndex index, BaseFormationTable formations, EditHistory history, SceneSync sync) {
+	public BasePadEditor(Es2MissionDocument source, MissionIndex index, BaseFormationTable formations, EditHistory history, SceneSync sync) {
 		_source = source;
 		_index = index;
 		_formations = formations;
@@ -56,7 +56,7 @@ internal sealed class BasePadEditor : IEditorTool {
 
 		MsnEdit change;
 		try {
-			change = _sync.Run(() => _source.SetField(MsnField.GroupPaintsGround, group, (short)(lays ? 1 : 0)));
+			change = _sync.Run(() => _source.SetField(Es2Field.GroupPaintsGround, group, (short)(lays ? 1 : 0)));
 		} catch (InvalidOperationException ex) {
 			return ex.Message;
 		}

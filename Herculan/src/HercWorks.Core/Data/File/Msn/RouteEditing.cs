@@ -13,20 +13,20 @@ public sealed record RouteNamers(IReadOnlyList<MsnRecordId> Orders, IReadOnlyLis
 }
 
 /// <summary>
-/// Creates, edits and deletes routes in a <see cref="MissionDocument"/>, as record edits: a route is a row-8 record whose
+/// Creates, edits and deletes routes in a <see cref="Es2MissionDocument"/>, as record edits: a route is a row-8 record whose
 /// list names row-6 points in route order (docs/retail/formats/msn-mission-file.md#row-8-field-decode--the-waypoint-group-dat_00470656-10-fixed-bytes--nested-count2-bytesrecord).
 /// A closed route is one whose last entry names the same point as its first, which DBSIM's route cursor wraps on
 /// (docs/retail/simulation/ai-goals.md#the-route-cursor-is-loaded-once); a waypoint is counted once however many entries
 /// name it, so a closed list of <c>n</c> entries has <c>n - 1</c> waypoints.
 ///
 /// <para>A new route is one row-6 point per waypoint at Z 0, as all but one retail waypoint has it, and one row-8 record
-/// listing them, each unconditioned, picking from no random table and under a new GUID (<see cref="MissionDocument.Append"/>), with the
+/// listing them, each unconditioned, picking from no random table and under a new GUID (<see cref="Es2MissionDocument.Append"/>), with the
 /// dead word <c>0x06</c> at <c>-1</c> as in every retail record. A list edit replaces the whole list in the record whose list
-/// the route holds (<see cref="MissionDocument.SetWaypoints"/>): for a list a template supplies, that template, which every
+/// the route holds (<see cref="Es2MissionDocument.SetWaypoints"/>): for a list a template supplies, that template, which every
 /// route picking it shares.</para>
 ///
 /// <para>Removing a waypoint removes its list entry, and deleting a route removes every row-8 record of its GUID. Either can
-/// leave a row-6 point the route named that no field names any more (<see cref="MissionDocument.CountPointRefs"/>, every
+/// leave a row-6 point the route named that no field names any more (<see cref="Es2MissionDocument.CountPointRefs"/>, every
 /// record whatever its condition); its records are removed in the same change, since block 1's extent frames the
 /// heads-down map and the mission box
 /// (docs/retail/simulation/mission-objectives.md#the-status--mission_status-004135e8).
@@ -66,7 +66,7 @@ public static class RouteEditing {
 
 	/// <summary>
 	/// Appends a route through some waypoints, closed back on the first when asked, as one
-	/// <see cref="MissionDocument.Change"/>, and answers its GUID. Throws
+	/// <see cref="Es2MissionDocument.Change"/>, and answers its GUID. Throws
 	/// <see cref="InvalidOperationException"/> for fewer than <see cref="MinWaypoints"/> waypoints, or a loop of fewer than
 	/// <see cref="MinLoopWaypoints"/>.
 	/// </summary>
@@ -74,7 +74,7 @@ public static class RouteEditing {
 	/// <param name="waypoints">The waypoints' coordinates, in route order.</param>
 	/// <param name="closed">Whether the route closes back on its first waypoint.</param>
 	/// <param name="route">The new route's GUID.</param>
-	public static MsnEdit Create(MissionDocument document, IReadOnlyList<(int X, int Y)> waypoints, bool closed, out short route) {
+	public static MsnEdit Create(Es2MissionDocument document, IReadOnlyList<(int X, int Y)> waypoints, bool closed, out short route) {
 		if (waypoints.Count < MinWaypoints) {
 			throw new InvalidOperationException($"A route needs at least {MinWaypoints} waypoint.");
 		}
@@ -90,13 +90,13 @@ public static class RouteEditing {
 	}
 
 	/// <summary>
-	/// The record edits of <see cref="Create"/>, made inside the caller's <see cref="MissionDocument.Change"/>, which
+	/// The record edits of <see cref="Create"/>, made inside the caller's <see cref="Es2MissionDocument.Change"/>, which
 	/// checks the waypoint count: a point per waypoint and the route listing them. Answers the route's GUID.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="waypoints">The waypoints' positions, in order.</param>
 	/// <param name="closed">Whether the route is closed.</param>
-	internal static short Append(MissionDocument document, IReadOnlyList<(int X, int Y)> waypoints, bool closed) {
+	internal static short Append(Es2MissionDocument document, IReadOnlyList<(int X, int Y)> waypoints, bool closed) {
 		var list = waypoints.Select(at => AppendPoint(document, at)).ToList();
 		if (closed) {
 			list.Add(list[0]);
@@ -111,14 +111,14 @@ public static class RouteEditing {
 	/// <summary>
 	/// Adds a waypoint at each of some positions to a route, after its last: before
 	/// the closing entry of a closed route, which stays closed. An open route is closed after them when asked.
-	/// One <see cref="MissionDocument.Change"/>; throws <see cref="InvalidOperationException"/> when it would change nothing,
+	/// One <see cref="Es2MissionDocument.Change"/>; throws <see cref="InvalidOperationException"/> when it would change nothing,
 	/// or close a loop of fewer than <see cref="MinLoopWaypoints"/>.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="route">The route's GUID.</param>
 	/// <param name="waypoints">The positions of the waypoints to add.</param>
 	/// <param name="close">Whether to close an open route after them.</param>
-	public static MsnEdit Extend(MissionDocument document, short route, IReadOnlyList<(int X, int Y)> waypoints, bool close) {
+	public static MsnEdit Extend(Es2MissionDocument document, short route, IReadOnlyList<(int X, int Y)> waypoints, bool close) {
 		var list = document.Waypoints(route).ToList();
 		bool closed = IsClosed(list);
 		if (waypoints.Count == 0 && (!close || closed || list.Count == 0)) {
@@ -151,7 +151,7 @@ public static class RouteEditing {
 	/// <param name="document">The mission document.</param>
 	/// <param name="route">The route's GUID.</param>
 	/// <param name="entry">The list entry.</param>
-	public static string? WhyNoInsert(MissionDocument document, short route, int entry) {
+	public static string? WhyNoInsert(Es2MissionDocument document, short route, int entry) {
 		var list = document.Waypoints(route);
 		if (entry < 0 || entry + 1 >= list.Length) {
 			return "There is no leg after the last waypoint: Add waypoints adds there.";
@@ -164,13 +164,13 @@ public static class RouteEditing {
 
 	/// <summary>
 	/// Inserts a waypoint halfway along the leg from a list entry of a route to the next, on a new point at Z 0, as one
-	/// <see cref="MissionDocument.Change"/>. Throws
+	/// <see cref="Es2MissionDocument.Change"/>. Throws
 	/// <see cref="InvalidOperationException"/> when <see cref="WhyNoInsert"/> refuses it.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="route">The route's GUID.</param>
 	/// <param name="entry">The list entry the leg starts at.</param>
-	public static MsnEdit InsertAfter(MissionDocument document, short route, int entry) {
+	public static MsnEdit InsertAfter(Es2MissionDocument document, short route, int entry) {
 		if (WhyNoInsert(document, route, entry) is { } reason) {
 			throw new InvalidOperationException(reason);
 		}
@@ -192,7 +192,7 @@ public static class RouteEditing {
 	/// <param name="document">The mission document.</param>
 	/// <param name="route">The route's GUID.</param>
 	/// <param name="entry">The waypoint's list entry.</param>
-	public static string? WhyNoRemove(MissionDocument document, short route, int entry) {
+	public static string? WhyNoRemove(Es2MissionDocument document, short route, int entry) {
 		var list = document.Waypoints(route);
 		int count = WaypointCount(list);
 		if (entry < 0 || entry >= count) {
@@ -204,7 +204,7 @@ public static class RouteEditing {
 
 	/// <summary>
 	/// Removes a waypoint from a route's list, and the records of a point
-	/// that leaves named by nothing, as one <see cref="MissionDocument.Change"/>. A closed route's first waypoint is also its
+	/// that leaves named by nothing, as one <see cref="Es2MissionDocument.Change"/>. A closed route's first waypoint is also its
 	/// last entry: both go, and the route closes on its new first waypoint. A loop left with fewer than
 	/// <see cref="MinLoopWaypoints"/> is left open. Throws <see cref="InvalidOperationException"/> when
 	/// <see cref="WhyNoRemove"/> refuses it.
@@ -212,7 +212,7 @@ public static class RouteEditing {
 	/// <param name="document">The mission document.</param>
 	/// <param name="route">The route's GUID.</param>
 	/// <param name="entry">The waypoint's list entry.</param>
-	public static MsnEdit RemoveAt(MissionDocument document, short route, int entry) {
+	public static MsnEdit RemoveAt(Es2MissionDocument document, short route, int entry) {
 		if (WhyNoRemove(document, route, entry) is { } reason) {
 			throw new InvalidOperationException(reason);
 		}
@@ -242,7 +242,7 @@ public static class RouteEditing {
 	/// <param name="document">The mission document.</param>
 	/// <param name="route">The route's GUID.</param>
 	/// <param name="closed">True to ask about closing it, false about opening it.</param>
-	public static string? WhyNoClose(MissionDocument document, short route, bool closed) {
+	public static string? WhyNoClose(Es2MissionDocument document, short route, bool closed) {
 		var list = document.Waypoints(route);
 		if (IsClosed(list) == closed) {
 			return closed ? "It is already a loop." : "It is already open.";
@@ -258,7 +258,7 @@ public static class RouteEditing {
 	/// <param name="document">The mission document.</param>
 	/// <param name="route">The route's GUID.</param>
 	/// <param name="closed">True to close the route, false to open it.</param>
-	public static MsnEdit SetClosed(MissionDocument document, short route, bool closed) {
+	public static MsnEdit SetClosed(Es2MissionDocument document, short route, bool closed) {
 		if (WhyNoClose(document, route, closed) is { } reason) {
 			throw new InvalidOperationException(reason);
 		}
@@ -270,7 +270,7 @@ public static class RouteEditing {
 	/// <summary>The orders, objectives and groups naming a route, every record whatever its condition.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="route">The route's GUID.</param>
-	public static RouteNamers Namers(MissionDocument document, short route) {
+	public static RouteNamers Namers(Es2MissionDocument document, short route) {
 		var mission = document.Mission;
 		if (route == -1) {
 			return new RouteNamers([], [], []);
@@ -305,14 +305,14 @@ public static class RouteEditing {
 
 	/// <summary>
 	/// Deletes a route: every row-8 record of the GUID, whatever its condition, and the records of
-	/// each point its lists named that is left named by nothing, as one <see cref="MissionDocument.Change"/>. The
+	/// each point its lists named that is left named by nothing, as one <see cref="Es2MissionDocument.Change"/>. The
 	/// templates a deleted record picked its list from are GUID <c>-1</c> records shared by every record picking them, and
 	/// stay; deleting a record that picks from a random table moves every later draw. Throws <see cref="InvalidOperationException"/>
 	/// while <see cref="Namers"/> finds anything.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="route">The route's GUID.</param>
-	public static MsnEdit Delete(MissionDocument document, short route) {
+	public static MsnEdit Delete(Es2MissionDocument document, short route) {
 		if (Namers(document, route).Any) {
 			throw new InvalidOperationException($"Route {route} is referenced by an order, an objective or a group.");
 		}
@@ -329,7 +329,7 @@ public static class RouteEditing {
 
 	// Removes the records of each of <points> that no field names any more. A sum-flag point names two others by the low
 	// words of its X and Y (unused in retail, MapPoint22.SumFlag), and keeps them too.
-	internal static void RemoveLeftBehind(MissionDocument document, IEnumerable<short> points) {
+	internal static void RemoveLeftBehind(Es2MissionDocument document, IEnumerable<short> points) {
 		foreach (short point in points.Where(point => point != -1).Distinct()) {
 			var records = document.Mission.Points ?? [];
 			bool summed = records.Any(record => record.SumFlag != 0 && ((short)record.X == point || (short)record.Y == point));
@@ -340,7 +340,7 @@ public static class RouteEditing {
 	}
 
 	// Appends a row-6 point at (at.X, at.Y, 0), unconditioned, picking from no random table and under a new GUID, and answers its GUID.
-	internal static short AppendPoint(MissionDocument document, (int X, int Y) at) {
+	internal static short AppendPoint(Es2MissionDocument document, (int X, int Y) at) {
 		document.Append(PointRow, new MapPoint22 { ConditionRef = -1, RandomTableKey = -1, Unk06 = -1, X = at.X, Y = at.Y, Z = 0 },
 			out short point);
 		return point;
@@ -349,6 +349,6 @@ public static class RouteEditing {
 	/// <summary>Where a row-6 GUID's base stands, or null when no record carries it.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="point">The row-6 GUID.</param>
-	internal static (int X, int Y)? Coordinates(MissionDocument document, short point) =>
+	internal static (int X, int Y)? Coordinates(Es2MissionDocument document, short point) =>
 		document.Layout.Entry<MapPoint22>(point)?.Fields is { } fields ? (fields.X, fields.Y) : null;
 }

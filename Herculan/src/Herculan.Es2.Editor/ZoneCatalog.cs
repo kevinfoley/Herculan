@@ -9,7 +9,7 @@ namespace Herculan.Es2.Editor;
 /// mission's zone choice and the Mission Settings window: built once per editor
 /// run, the first time either asks, from the missions the archives hold (<see cref="ArchivedMissions"/>). A mission's zone is
 /// header word 1 (<c>script.dat</c> offset 2, docs/retail/formats/script-dat.md#header-format) as its row-2 base patches it
-/// (<see cref="MissionLayout.HeaderWords"/>); no launch writes over it.
+/// (<see cref="Es2MissionLayout.HeaderWords"/>); no launch writes over it.
 /// </summary>
 internal sealed class ZoneCatalog {
 	/// <summary>The header word that holds the zone, <c>script.dat</c> offset 2.</summary>
@@ -62,7 +62,7 @@ internal sealed class ZoneCatalog {
 	private List<ZoneChoice> Build() {
 		var usedBy = new Dictionary<short, List<string>>();
 		foreach (var mission in _missions.All) {
-			var words = MissionLayout.Build(mission.Mission).HeaderWords;
+			var words = Es2MissionLayout.Build(mission.Mission).HeaderWords;
 			if (words[ZoneWord] == MissionSettingsPatch.Unset(ZoneWord)) {
 				continue;
 			}

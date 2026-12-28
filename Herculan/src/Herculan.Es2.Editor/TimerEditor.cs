@@ -14,13 +14,13 @@ namespace Herculan.Es2.Editor;
 internal sealed class TimerEditor : IEditorTool {
 	private const int TimerRow = 11;
 
-	private readonly MissionDocument _source;
+	private readonly Es2MissionDocument _source;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
 	private readonly SelectionState _selection;
 	private Func<string?>? _requested;
 
-	public TimerEditor(MissionDocument source, EditHistory history, SceneSync sync, SelectionState selection) {
+	public TimerEditor(Es2MissionDocument source, EditHistory history, SceneSync sync, SelectionState selection) {
 		_source = source;
 		_history = history;
 		_sync = sync;
@@ -28,7 +28,7 @@ internal sealed class TimerEditor : IEditorTool {
 	}
 
 	/// <summary>The mission as its <c>.MSN</c>, whose countdowns the countdown view reads.</summary>
-	public MissionDocument Source => _source;
+	public Es2MissionDocument Source => _source;
 
 	/// <summary>Why the last edit run could not be made, or null.</summary>
 	public string? Failure { get; private set; }

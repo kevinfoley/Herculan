@@ -295,7 +295,7 @@ internal sealed class PresentWhenView {
 	}
 
 	// One sentence per condition of the records of the target that change some of its fields: which fields, and when.
-	private static void DrawVariations(MissionDocument source, PresenceTarget target) {
+	private static void DrawVariations(Es2MissionDocument source, PresenceTarget target) {
 		var conditions = RecordConditions.VariationConditions(source, target);
 		if (conditions.Count == 0 || source.Layout.Entry(target.Row, RecordConditions.GuidOf(source, target)) is not { } entry) {
 			return;
@@ -312,7 +312,7 @@ internal sealed class PresentWhenView {
 
 	// The condition records behind it, collapsed: the condition every record carries, a choice of the mission's flag tests
 	// and ranges over a draw with a link, or each record's own when they differ.
-	private void DrawAdvanced(MissionDocument source, PresenceTarget target, IReadOnlyList<PresenceRecord> records) {
+	private void DrawAdvanced(Es2MissionDocument source, PresenceTarget target, IReadOnlyList<PresenceRecord> records) {
 		if (!ImGui.CollapsingHeader("Advanced")) {
 			return;
 		}
@@ -351,7 +351,7 @@ internal sealed class PresentWhenView {
 	}
 
 	// The condition chosen, as a link.
-	private void DrawChosen(MissionDocument source, short condition) {
+	private void DrawChosen(Es2MissionDocument source, short condition) {
 		if (ConditionEditing.IndexOf(source, condition) == null) {
 			EditorText.Note("It references a condition the mission does not have, so it is never present.");
 			return;
@@ -361,7 +361,7 @@ internal sealed class PresentWhenView {
 	}
 
 	// Each record's condition, one short line each, when they differ, and why none is set.
-	private static void DrawRecords(MissionDocument source, IReadOnlyList<PresenceRecord> records) {
+	private static void DrawRecords(Es2MissionDocument source, IReadOnlyList<PresenceRecord> records) {
 		for (int i = 0; i < records.Count; i++) {
 			short condition = records[i].Condition;
 			ImGui.Text(condition == RecordConditions.Always ? $"Record {i + 1}: always" : $"Record {i + 1}: {Name(source, condition, ' ')}");
@@ -422,7 +422,7 @@ internal sealed class PresentWhenView {
 	}
 
 	// "Condition 5: flag 30 > 0", or with <separator> ' ' "condition 5 (flag 30 > 0)".
-	private static string Name(MissionDocument source, short condition, char separator = ':') {
+	private static string Name(Es2MissionDocument source, short condition, char separator = ':') {
 		if (condition == RecordConditions.Always) {
 			return "Always";
 		}

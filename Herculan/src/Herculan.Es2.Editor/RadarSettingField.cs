@@ -60,7 +60,7 @@ internal sealed class RadarSettingField {
 	private static string Label(bool on) => on ? "On" : "Off outside a fight";
 
 	// One sentence per other version that states another setting, from the records of the GUID under other conditions.
-	private static void DrawOverrides(MissionDocument source, short guid) {
+	private static void DrawOverrides(Es2MissionDocument source, short guid) {
 		var overrides = RadarSettings.Overrides(source, guid);
 		if (overrides.Count == 0) {
 			return;

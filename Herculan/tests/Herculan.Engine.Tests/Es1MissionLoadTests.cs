@@ -1,4 +1,5 @@
 using HercWorks.Core.Data.File.Dat.Shell;
+using HercWorks.Core.Data.File.Msn;
 using HercWorks.Core.Data.File.Msn.Es1;
 using HercWorks.Core.Io.Transform.Common;
 using HercWorks.Core.Io.Transform.Shell;
@@ -117,7 +118,7 @@ public class Es1MissionLoadTests {
 		],
 		HeaderPatches = [new() { ConditionRef = -1, HeaderWords = [1, 1004, 0, 0, 0, 0, 0, 0, 0, 0] }],
 		Points = [Point(-1, 1), Point(5, 10), Point(6, 20), Point(5, 30)],
-		Headings = [new() { GUID = 8, ConditionRef = -1, RandomTableKey = -1, Value = 90 }],
+		Headings = [new() { GUID = 8, ConditionRef = -1, RandomTableKey = -1, Degrees = 90 }],
 		Mechs = [
 			Mech(10, type: 6, key: -1, weapons: [2, 2, 8], point: 6, heading: 8),
 			Mech(-1, type: 1, key: -1, weapons: [0, 0, 17], condition: 3),
@@ -131,7 +132,7 @@ public class Es1MissionLoadTests {
 		],
 	};
 
-	private static Es1Point Point(short guid, int x) => new() { GUID = guid, ConditionRef = -1, RandomTableKey = -1, X = x };
+	private static MapPoint22 Point(short guid, int x) => new() { GUID = guid, ConditionRef = -1, RandomTableKey = -1, X = x };
 
 	/// <summary>A mech whose unset fields hold their unset values, so a repeat overlays only what it sets.</summary>
 	private static Es1Mech Mech(short guid, short type, short key, short[] weapons, short point = -1, short heading = -1,

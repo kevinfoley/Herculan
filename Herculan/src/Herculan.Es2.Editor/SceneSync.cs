@@ -27,7 +27,7 @@ namespace Herculan.Es2.Editor;
 /// object where they put it, and builds nothing: only the commit writes the <c>.MSN</c>.</para>
 /// </summary>
 internal sealed class SceneSync {
-	private readonly MissionDocument _source;
+	private readonly Es2MissionDocument _source;
 	private readonly MissionScene _scene;
 	private readonly SimWorld _world;
 	private readonly PlacementTables _tables;
@@ -43,7 +43,7 @@ internal sealed class SceneSync {
 	// Every object built for the mission, by the record it stands for, the latest first.
 	private readonly Dictionary<ObjectKey, List<SceneObject>> _built = new();
 
-	public SceneSync(MissionDocument source, MissionScene scene, PlacementTables tables, MissionIndex index,
+	public SceneSync(Es2MissionDocument source, MissionScene scene, PlacementTables tables, MissionIndex index,
 			MissionOverlay overlay, ScenePicker picker, MissionOutliner outliner, SelectionState selection) {
 		_source = source;
 		_scene = scene;
@@ -81,7 +81,7 @@ internal sealed class SceneSync {
 	/// <param name="scene">The mission scene.</param>
 	/// <param name="source">The mission.</param>
 	/// <param name="plan">The plan.</param>
-	public static Dictionary<ObjectKey, SceneObject> Create(MissionScene scene, MissionDocument source, LayoutPlan plan) {
+	public static Dictionary<ObjectKey, SceneObject> Create(MissionScene scene, Es2MissionDocument source, LayoutPlan plan) {
 		var objects = new Dictionary<ObjectKey, SceneObject>();
 		foreach (var planned in plan.Objects) {
 			if (scene.CreateObject(PlacementOf(planned)) is { } placed) {

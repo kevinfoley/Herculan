@@ -46,7 +46,7 @@ internal sealed class ObjectiveView {
 
 	private MissionNames Names => _links.Names;
 
-	private MissionLayout Layout => _index.Layout;
+	private Es2MissionLayout Layout => _index.Layout;
 
 	/// <summary>A row-17 record's view; nothing for an index the row has no record at.</summary>
 	/// <param name="record">The record's index in row 17.</param>

@@ -24,7 +24,7 @@ public class RosterFitTests {
 		var document = Open();
 		int records = document.Mission.Mechs!.Length;
 
-		RosterFit.Write(document, First, [(MsnField.MechWeapon(0), 8)], Option(document), _ => false);
+		RosterFit.Write(document, First, [(Es2Field.MechWeapon(0), 8)], Option(document), _ => false);
 
 		Assert.Equal(8, Weapons(document, First)[0]);
 		Assert.Equal(8, Weapons(document, Second)[0]);
@@ -38,9 +38,9 @@ public class RosterFitTests {
 	[Fact]
 	public void AnEditOfOneHercAloneLeavesTheTemplateAndTheOtherHerc() {
 		var document = Open();
-		var template = document.TemplateOf(MsnField.MechWeapon(0), First)!.Value;
+		var template = document.TemplateOf(Es2Field.MechWeapon(0), First)!.Value;
 
-		RosterFit.Write(document, First, [(MsnField.MechWeapon(0), 8)], option: null, _ => false);
+		RosterFit.Write(document, First, [(Es2Field.MechWeapon(0), 8)], option: null, _ => false);
 
 		Assert.Equal(8, Weapons(document, First)[0]);
 		Assert.Equal(6, Weapons(document, Second)[0]);
@@ -77,7 +77,7 @@ public class RosterFitTests {
 	}
 
 	// Two hercs picking table 0's one option, a type 3 with weapon 6 in its first two slots; group 0 is the player's machine.
-	private static MissionDocument Open() {
+	private static Es2MissionDocument Open() {
 		var squad = Group(Squad, Hercs, position: -1, condition: -1, 0);
 		squad[MissionGroup164.HeadingRefWord] = 0;
 		var msn = new SyntheticMsn()
@@ -89,13 +89,13 @@ public class RosterFitTests {
 			.Add(12, Mech(First, type: -1, tableKey: 1)).Add(12, Mech(Second, type: -1, tableKey: 1))
 			.Add(16, squad)
 			.Add(16, Group(20, Hercs, position: -1, condition: -1, First, Second));
-		return MissionDocument.Read(msn.Bytes(), null, new MissionGeneration(new short[MissionGenerator.CampaignFlagCount],
+		return Es2MissionDocument.Read(msn.Bytes(), null, new MissionGeneration(new short[MissionGenerator.CampaignFlagCount],
 			new short?[MissionGeneration.HeaderWords], () => _ => 0));
 	}
 
 	// The template of the table's one option.
-	private static MsnRecordId Option(MissionDocument document) => document.TemplateOf(MsnField.MechWeapon(0), First)!.Value;
+	private static MsnRecordId Option(Es2MissionDocument document) => document.TemplateOf(Es2Field.MechWeapon(0), First)!.Value;
 
-	private static short[] Weapons(MissionDocument document, short guid) =>
+	private static short[] Weapons(Es2MissionDocument document, short guid) =>
 		document.Script.Mechs[Exported(document, 12, guid)!.Value].WeaponRefs;
 }

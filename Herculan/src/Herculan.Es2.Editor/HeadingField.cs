@@ -147,7 +147,7 @@ internal sealed class HeadingField {
 	}
 
 	// One sentence per condition that names another heading, from the records of the GUID under other conditions.
-	private static void DrawOverrides(MissionDocument source, int row, short guid) {
+	private static void DrawOverrides(Es2MissionDocument source, int row, short guid) {
 		var overrides = OwnHeadings.Overrides(source, row, guid);
 		if (overrides.Count == 0) {
 			return;

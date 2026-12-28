@@ -38,7 +38,7 @@ internal sealed class RouteEditor : IEditorTool {
 	/// <summary>Why a route the selection names is not edited once the <c>.MSN</c> has no such route.</summary>
 	public const string Gone = "Not found.";
 
-	private readonly MissionDocument _source;
+	private readonly Es2MissionDocument _source;
 	private readonly MissionIndex _index;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
@@ -46,7 +46,7 @@ internal sealed class RouteEditor : IEditorTool {
 	private readonly ObjectDeleter _deleter;
 	private Func<string?>? _requested;
 
-	public RouteEditor(MissionDocument source, MissionIndex index, EditHistory history, SceneSync sync,
+	public RouteEditor(Es2MissionDocument source, MissionIndex index, EditHistory history, SceneSync sync,
 			SelectionState selection, ObjectDeleter deleter) {
 		_source = source;
 		_index = index;

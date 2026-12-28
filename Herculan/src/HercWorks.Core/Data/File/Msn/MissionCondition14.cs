@@ -25,7 +25,8 @@ public class MissionCondition14 : MapObject {
 	public const int FlagIndexOrRangeLowerWord = 0x06 / 2;
 
 	/// <summary>
-	/// 0x08 — for type 0 the 0x119-0x11e operator code, overwritten at load with the result; for type
+	/// 0x08 — for type 0 the operator code, 0x119-0x11e in ES2, whose load overwrites it with the result, and 0x114-0x117 in ES1
+	/// (docs/es1/formats/msn-mission-file.md#conditions); for type
 	/// 1 the draw, written at load; for type 2 the range's high end.
 	/// </summary>
 	public short OperatorOrRangeUpperOrResult { get; set; }

@@ -135,7 +135,7 @@ internal sealed class LayoutPlan {
 	private readonly Dictionary<short, PlannedArea> _areas;
 	private readonly Dictionary<short, PlannedAction> _actions;
 
-	public LayoutPlan(MissionLayout layout, IReadOnlyList<PlannedGroup> groups, IReadOnlyList<PlannedObject> objects,
+	public LayoutPlan(Es2MissionLayout layout, IReadOnlyList<PlannedGroup> groups, IReadOnlyList<PlannedObject> objects,
 			IReadOnlyList<PlannedRoute> routes, IReadOnlyList<PlannedArea> areas, IReadOnlyList<PlannedAction> actions) {
 		Layout = layout;
 		Groups = groups;
@@ -151,7 +151,7 @@ internal sealed class LayoutPlan {
 	}
 
 	/// <summary>The layout placed.</summary>
-	public MissionLayout Layout { get; }
+	public Es2MissionLayout Layout { get; }
 
 	/// <summary>Every row-16 entry, in layout order; the first is group 0, the squad's.</summary>
 	public IReadOnlyList<PlannedGroup> Groups { get; }
@@ -188,7 +188,7 @@ internal sealed class LayoutPlan {
 }
 
 /// <summary>
-/// Where the mission's groups and the roster records they place stand, from the <c>.MSN</c>'s <see cref="MissionLayout"/>
+/// Where the mission's groups and the roster records they place stand, from the <c>.MSN</c>'s <see cref="Es2MissionLayout"/>
 /// alone, through the game's own placement rules (<see cref="MissionPlacementRules"/>) over the values the layout resolves,
 /// keyed by GUID (docs/herculan/editor-design.md#the-layout). Each entry's base fields are placed, never a
 /// variation: a keyed entry's fields already carry its shown option's point, heading, type and fit.
@@ -223,7 +223,7 @@ internal static class LayoutPlacement {
 	/// <param name="layout">The layout.</param>
 	/// <param name="tables">The placement tables.</param>
 	/// <param name="overrides">The placements read in place of the layout's, or null for none.</param>
-	public static LayoutPlan Place(MissionLayout layout, PlacementTables tables, PlacementOverrides? overrides = null) {
+	public static LayoutPlan Place(Es2MissionLayout layout, PlacementTables tables, PlacementOverrides? overrides = null) {
 		overrides ??= PlacementOverrides.None;
 		var groupEntries = layout.Entries<MissionGroup164>();
 		var groups = new List<PlannedGroup>(groupEntries.Count);
@@ -351,14 +351,14 @@ internal static class LayoutPlacement {
 			memberIndex, squad, group.Side, place);
 
 	// A roster record's own point: the drag's when it stands alone, else its PositionRef's.
-	private static Vec3i? OwnPoint(MissionLayout layout, ObjectKey key, short point, PlacementOverrides overrides) =>
+	private static Vec3i? OwnPoint(Es2MissionLayout layout, ObjectKey key, short point, PlacementOverrides overrides) =>
 		overrides.ObjectPoint is { } alone && alone.Object == key ? alone.Point : Point(layout, point, overrides);
 
 	/// <summary>The coordinates of a row-6 point, a drag's in place of its record's, or null when the layout has no such point.</summary>
 	/// <param name="layout">The layout.</param>
 	/// <param name="guid">The point's row-6 GUID.</param>
 	/// <param name="overrides">The drag's placements.</param>
-	internal static Vec3i? Point(MissionLayout layout, short guid, PlacementOverrides overrides) {
+	internal static Vec3i? Point(Es2MissionLayout layout, short guid, PlacementOverrides overrides) {
 		if (guid == -1) {
 			return null;
 		}
@@ -371,14 +371,14 @@ internal static class LayoutPlacement {
 	}
 
 	// Row-7 GUID <guid>'s heading as a binary angle, or null when the layout has no such heading.
-	private static int? Heading(MissionLayout layout, short guid) =>
+	private static int? Heading(Es2MissionLayout layout, short guid) =>
 		guid != -1 && layout.Entry<Heading10>(guid)?.Fields is { } heading
 			? MissionPlacementRules.HeadingFromDegrees(heading.Degrees)
 			: null;
 
 	// The waypoints of the route order <order> names, those the layout has a point for, and the row-6 GUIDs of its first,
 	// with its last when the route closes on it; the loader likewise drops a waypoint naming no point.
-	private static (IReadOnlyList<Vec3i> Points, IReadOnlyList<short> Start) Route(MissionLayout layout, short order,
+	private static (IReadOnlyList<Vec3i> Points, IReadOnlyList<short> Start) Route(Es2MissionLayout layout, short order,
 			PlacementOverrides overrides) {
 		if (order == -1 || layout.Entry<MissionOrder22>(order)?.Fields is not { RouteRef: not -1 } slot0
 				|| layout.Entry<WaypointGroup>(slot0.RouteRef)?.Fields is not { } route) {

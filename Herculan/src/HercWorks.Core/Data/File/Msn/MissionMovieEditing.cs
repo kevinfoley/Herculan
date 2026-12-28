@@ -7,7 +7,7 @@ public enum MissionMovie {
 }
 
 /// <summary>
-/// The briefing's and the debrief's movies as record edits of a <see cref="MissionDocument"/>
+/// The briefing's and the debrief's movies as record edits of a <see cref="Es2MissionDocument"/>
 /// (docs/retail/formats/msn-mission-file.md#row-3-field-decode--the-movie-choice-record-dat_00470666-8-bytesrecord).
 ///
 /// <list type="bullet">
@@ -27,7 +27,7 @@ public static class MissionMovieEditing {
 	/// <summary>The row-3 GUID a mission's briefing or debrief references, <c>-1</c> for none.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="movie">The briefing's or the debrief's.</param>
-	public static short RefOf(MissionDocument document, MissionMovie movie) =>
+	public static short RefOf(Es2MissionDocument document, MissionMovie movie) =>
 		movie == MissionMovie.Debrief ? DebriefText.MovieRef(document)
 		: MissionTextEditing.PackageRecord(document) is { } record ? document.Mission.Texts![record].MovieRef : (short)-1;
 
@@ -35,14 +35,14 @@ public static class MissionMovieEditing {
 	/// <param name="document">The mission document.</param>
 	/// <param name="movie">The briefing's or the debrief's.</param>
 	/// <param name="condition">The condition's GUID, <c>-1</c> for the base.</param>
-	public static short? Under(MissionDocument document, MissionMovie movie, short condition) =>
+	public static short? Under(Es2MissionDocument document, MissionMovie movie, short condition) =>
 		RefOf(document, movie) is var guid && guid != -1 && LastIndex(document, guid, condition) is { } index
 			? Records(document)[index].Value : null;
 
 	/// <summary>The conditions under which another movie replaces the base, in the order the row first uses them.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="movie">The briefing's or the debrief's.</param>
-	public static IReadOnlyList<short> Conditions(MissionDocument document, MissionMovie movie) {
+	public static IReadOnlyList<short> Conditions(Es2MissionDocument document, MissionMovie movie) {
 		short guid = RefOf(document, movie);
 		return guid == -1 ? [] : Records(document).Where(record => record.GUID == guid && record.ConditionRef != -1)
 			.Select(record => record.ConditionRef).Distinct().ToList();
@@ -57,7 +57,7 @@ public static class MissionMovieEditing {
 	/// <param name="movie">The briefing's or the debrief's.</param>
 	/// <param name="condition">The condition's GUID, <c>-1</c> for the base.</param>
 	/// <param name="id">The movie id, <see cref="None"/> for no movie.</param>
-	public static MsnEdit Set(MissionDocument document, MissionMovie movie, short condition, short id) => document.Change(() => {
+	public static MsnEdit Set(Es2MissionDocument document, MissionMovie movie, short condition, short id) => document.Change(() => {
 		if (condition == -1 && id == None && Conditions(document, movie).Count == 0) {
 			ClearRef(document, movie);
 			return;
@@ -75,7 +75,7 @@ public static class MissionMovieEditing {
 	/// <param name="document">The mission document.</param>
 	/// <param name="movie">The briefing's or the debrief's.</param>
 	/// <param name="condition">The condition's GUID, not <c>-1</c>.</param>
-	public static MsnEdit Remove(MissionDocument document, MissionMovie movie, short condition) {
+	public static MsnEdit Remove(Es2MissionDocument document, MissionMovie movie, short condition) {
 		if (condition == -1 || Under(document, movie, condition) == null) {
 			throw new InvalidOperationException("There is no movie of its own under that condition.");
 		}
@@ -89,7 +89,7 @@ public static class MissionMovieEditing {
 	}
 
 	// Points the briefing or the debrief at no movie, and removes the records it alone referenced.
-	private static void ClearRef(MissionDocument document, MissionMovie movie) {
+	private static void ClearRef(Es2MissionDocument document, MissionMovie movie) {
 		short guid = RefOf(document, movie);
 		if (guid == -1) {
 			return;
@@ -102,7 +102,7 @@ public static class MissionMovieEditing {
 	}
 
 	// The GUID the briefing or the debrief alone references, with a base record: its own, a copy of the one it shares, or a new one.
-	private static short OwnGuid(MissionDocument document, MissionMovie movie) {
+	private static short OwnGuid(Es2MissionDocument document, MissionMovie movie) {
 		short guid = RefOf(document, movie);
 		if (guid == -1 || Records(document).All(record => record.GUID != guid)) {
 			document.Append(MovieRow, Record(-1, -1, None), out guid);
@@ -122,7 +122,7 @@ public static class MissionMovieEditing {
 		return guid;
 	}
 
-	private static void SetRef(MissionDocument document, MissionMovie movie, short guid) {
+	private static void SetRef(Es2MissionDocument document, MissionMovie movie, short guid) {
 		if (movie == MissionMovie.Debrief) {
 			if (DebriefText.Record(document) == null) {
 				document.AppendDebrief();
@@ -135,7 +135,7 @@ public static class MissionMovieEditing {
 	}
 
 	// Where a debrief movie under a new condition goes: after the base, and before the first movie of a later outcome.
-	private static int PlaceFor(MissionDocument document, short guid, short condition) {
+	private static int PlaceFor(Es2MissionDocument document, short guid, short condition) {
 		var outcomes = DebriefText.Outcomes(document).ToList();
 		int outcome = outcomes.IndexOf(condition);
 		var records = Records(document);
@@ -145,18 +145,18 @@ public static class MissionMovieEditing {
 	}
 
 	// How many records of rows 4 and 5 reference a row-3 GUID.
-	private static int References(MissionDocument document, short guid) {
+	private static int References(Es2MissionDocument document, short guid) {
 		int debriefs = (document.Mission.DebriefBytes?.Length ?? 0) / DebriefText.RecordLength;
 		return (document.Mission.Texts ?? []).Count(package => package.MovieRef == guid)
 			+ Enumerable.Range(0, debriefs).Count(record =>
 				BitConverter.ToInt16(document.Mission.DebriefBytes!, DebriefText.MovieOffset(record)) == guid);
 	}
 
-	private static int? LastIndex(MissionDocument document, short guid, short condition) =>
+	private static int? LastIndex(Es2MissionDocument document, short guid, short condition) =>
 		Array.FindLastIndex(Records(document), record => record.GUID == guid && record.ConditionRef == condition) is var index and >= 0
 			? index : null;
 
-	private static MovieChoice8[] Records(MissionDocument document) => document.Mission.MovieChoices ?? [];
+	private static MovieChoice8[] Records(Es2MissionDocument document) => document.Mission.MovieChoices ?? [];
 
 	private static MovieChoice8 Record(short guid, short condition, short id) => new() {
 		GUID = guid, ConditionRef = condition, CompoundConditionPartner = (short)(condition == -1 ? -1 : -99), Value = id,

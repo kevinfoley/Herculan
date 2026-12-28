@@ -127,24 +127,24 @@ public class TriggerWiringTests {
 	}
 
 	private static MissionIndex Index(SyntheticMsn msn) =>
-		Index(MissionLayout.Build(new MissionFileTransformer().Parse(msn.Bytes())!));
+		Index(Es2MissionLayout.Build(new MissionFileTransformer().Parse(msn.Bytes())!));
 
-	private static MissionIndex Index(MissionDocument document) => Index(document.Layout);
+	private static MissionIndex Index(Es2MissionDocument document) => Index(document.Layout);
 
-	private static MissionIndex Index(MissionLayout layout) =>
+	private static MissionIndex Index(Es2MissionLayout layout) =>
 		new(LayoutPlacement.Place(layout, LayoutFeaturesTests.Tables), new Dictionary<ObjectKey, SceneObject>());
 
-	private static MissionGroup164 GroupRecord(MissionDocument document, short guid) =>
+	private static MissionGroup164 GroupRecord(Es2MissionDocument document, short guid) =>
 		Array.Find(document.Mission.Groups!, group => group.GUID == guid)!;
 
 	// The trigger's only record, every field.
-	private static short[] Record(MissionDocument document) {
+	private static short[] Record(Es2MissionDocument document) {
 		var action = Assert.Single(document.Mission.Actions!);
 		return [action.GUID, action.ConditionRef, action.Unk04, action.Type, action.Verb, .. action.AreaRefs, action.Unk1A,
 			.. action.CounterPairs, .. action.TextRefs, action.MessageId, action.TargetRef];
 	}
 
-	private static MissionDocument Open(SyntheticMsn msn) =>
-		MissionDocument.Read(msn.Bytes(), null, new MissionGeneration(new short[MissionGenerator.CampaignFlagCount],
+	private static Es2MissionDocument Open(SyntheticMsn msn) =>
+		Es2MissionDocument.Read(msn.Bytes(), null, new MissionGeneration(new short[MissionGenerator.CampaignFlagCount],
 			new short?[MissionGeneration.HeaderWords], () => _ => 0));
 }

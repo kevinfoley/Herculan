@@ -29,7 +29,7 @@ internal static class ProblemText {
 	/// <param name="finding">The finding.</param>
 	/// <param name="names">The mission's names.</param>
 	/// <param name="layout">The layout.</param>
-	public static string Of(EditorFinding finding, MissionNames names, MissionLayout layout) {
+	public static string Of(EditorFinding finding, MissionNames names, Es2MissionLayout layout) {
 		var (found, target) = finding;
 		string named = Who(found, target, names, layout);
 		string who = named + (found.InSomeVersions ? " (in some versions)" : "");
@@ -126,7 +126,7 @@ internal static class ProblemText {
 	}
 
 	// The record a finding names, as a sentence's subject: by the views' names, or by its kind for one the layout has no number for.
-	private static string Who(MissionCheckFinding finding, EditorSelection? target, MissionNames names, MissionLayout layout) {
+	private static string Who(MissionCheckFinding finding, EditorSelection? target, MissionNames names, Es2MissionLayout layout) {
 		short guid = (short)finding.Key;
 		switch (finding.Row) {
 			case ConditionRow:

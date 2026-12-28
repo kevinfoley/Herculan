@@ -91,7 +91,7 @@ public static class MissionFileLaunch {
 	/// <summary>
 	/// Writes the handoff for a mission into a directory, as
 	/// <see cref="Write(GameContent, string, string, string, bool, out string)"/>
-	/// does, and holds the mission as a <see cref="MissionDocument"/> for the
+	/// does, and holds the mission as a <see cref="Es2MissionDocument"/> for the
 	/// mission editor: the <c>.MSN</c> and <c>.ENG</c> the load read, generated with the flags and header words the load
 	/// used and draws from VSHELL's generator as it stood when the load began drawing, so the document's every generation
 	/// draws what this handoff's did (docs/herculan/editor-design.md#what-moves-the-random-draws).
@@ -108,7 +108,7 @@ public static class MissionFileLaunch {
 	/// <param name="squad">Says which Hercs the squad pilots and builds its <c>player.mec</c> again.</param>
 	/// <param name="failure">The reason the handoff cannot be written, else null.</param>
 	public static string? Open(GameContent shellContent, string installRoot, string name, string directory, SimRandom random,
-			out MissionDocument? document, out MissionSquad? squad, out string? failure) =>
+			out Es2MissionDocument? document, out MissionSquad? squad, out string? failure) =>
 		Hold(name, random, (SimRandom drawing, MissionGenerating generating, out MissionSquad? piloted, out string? why) =>
 			Write(shellContent, installRoot, name, directory, drawing, generating, ownWorld: false, out piloted, out why), out document,
 			out squad, out failure);
@@ -132,7 +132,7 @@ public static class MissionFileLaunch {
 	/// <param name="squad">As for <see cref="Open"/>.</param>
 	/// <param name="failure">As for <see cref="Open"/>.</param>
 	public static string? OpenNew(GameContent shellContent, string installRoot, string name, byte[] msn, byte[]? text,
-			ZoneFiles? zone, string directory, SimRandom random, out MissionDocument? document, out MissionSquad? squad,
+			ZoneFiles? zone, string directory, SimRandom random, out Es2MissionDocument? document, out MissionSquad? squad,
 			out string? failure) =>
 		Hold(name, random, (SimRandom drawing, MissionGenerating generating, out MissionSquad? piloted, out string? why) =>
 				WithZone(LoadUnlisted(shellContent, ShellWorkingFiles.DataDirectory(installRoot),
@@ -180,14 +180,14 @@ public static class MissionFileLaunch {
 	private delegate string? HandoffWriter(SimRandom random, MissionGenerating generating, out MissionSquad? squad,
 		out string? failure);
 
-	// Writes a handoff through <write>, drawing from <random>, and holds the mission its load generated as a MissionDocument,
+	// Writes a handoff through <write>, drawing from <random>, and holds the mission its load generated as a Es2MissionDocument,
 	// which draws what the handoff's load drew.
-	private static string? Hold(string name, SimRandom random, HandoffWriter write, out MissionDocument? document,
+	private static string? Hold(string name, SimRandom random, HandoffWriter write, out Es2MissionDocument? document,
 			out MissionSquad? squad, out string? failure) {
-		MissionDocument? opened = null;
+		Es2MissionDocument? opened = null;
 		string? script = write(random, (msn, text, flags, header) => {
 			var drawn = random.Copy();
-			opened = MissionDocument.Read(msn, text, new MissionGeneration(flags, header, () => drawn.Copy().NextBelow));
+			opened = Es2MissionDocument.Read(msn, text, new MissionGeneration(flags, header, () => drawn.Copy().NextBelow));
 		}, out squad, out failure);
 
 		document = script != null ? opened : null;

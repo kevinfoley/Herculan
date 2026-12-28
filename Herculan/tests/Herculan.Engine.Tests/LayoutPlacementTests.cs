@@ -130,5 +130,5 @@ public class LayoutPlacementTests {
 		return stream.ToArray();
 	}
 
-	private static MissionLayout Layout(SyntheticMsn msn) => MissionLayout.Build(new MissionFileTransformer().Parse(msn.Bytes())!);
+	private static Es2MissionLayout Layout(SyntheticMsn msn) => Es2MissionLayout.Build(new MissionFileTransformer().Parse(msn.Bytes())!);
 }

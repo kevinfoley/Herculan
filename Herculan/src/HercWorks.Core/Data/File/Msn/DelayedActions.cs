@@ -10,7 +10,7 @@ public sealed record TimerRemoval(IReadOnlyList<short> Timers, IReadOnlyList<sho
 		IReadOnlyList<short> Orders, string? Refusal);
 
 /// <summary>
-/// Edits a <see cref="MissionDocument"/>'s action timers, row 11, together with the row-10 actions they fire, each as one
+/// Edits a <see cref="Es2MissionDocument"/>'s action timers, row 11, together with the row-10 actions they fire, each as one
 /// record edit: a timer made with a new action to fire, a new action added to a timer's fired ones, and a timer removed with
 /// the action that is its own. What a timer does is
 /// docs/retail/simulation/mission-deployment.md#action-timers--actiontimer_tick-004230a4. The editor presents
@@ -43,7 +43,7 @@ public static class DelayedActions {
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="timer">The timer's row-11 GUID.</param>
-	public static short Of(MissionDocument document, short timer) {
+	public static short Of(Es2MissionDocument document, short timer) {
 		if (document.Layout.Entry(TimerRow, timer) == null) {
 			return -1;
 		}
@@ -66,13 +66,13 @@ public static class DelayedActions {
 
 	/// <summary>
 	/// Appends a new timer started by a row-10 action, or by none for <c>-1</c>, and a new action testing
-	/// no area in its fired slot 0, as one <see cref="MissionDocument.Change"/>; answers their GUIDs.
+	/// no area in its fired slot 0, as one <see cref="Es2MissionDocument.Change"/>; answers their GUIDs.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="start">The row-10 action that starts the timer.</param>
 	/// <param name="timer">Receives the new timer's GUID.</param>
 	/// <param name="action">Receives the new action's GUID.</param>
-	public static MsnEdit Create(MissionDocument document, short start, out short timer, out short action) {
+	public static MsnEdit Create(Es2MissionDocument document, short start, out short timer, out short action) {
 		ActionWiring.CheckAction(document, start);
 		short createdTimer = -1;
 		short createdAction = -1;
@@ -89,18 +89,18 @@ public static class DelayedActions {
 
 	/// <summary>
 	/// Appends a new action testing no area and adds it after a row-11 timer's last fired one, as one
-	/// <see cref="MissionDocument.Change"/>, answering its GUID. Throws
+	/// <see cref="Es2MissionDocument.Change"/>, answering its GUID. Throws
 	/// <see cref="InvalidOperationException"/> when <see cref="TimerEditing.WhyNoAddFired"/> refuses it.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="timer">The timer's row-11 GUID.</param>
 	/// <param name="action">Receives the new action's GUID.</param>
-	public static MsnEdit AddNew(MissionDocument document, short timer, out short action) {
+	public static MsnEdit AddNew(Es2MissionDocument document, short timer, out short action) {
 		int slot = TimerEditing.NextFiredSlot(document, timer, -1);
 		short created = -1;
 		var change = document.Change(() => {
 			document.Append(ActionRow, ActionEditing.NewRecord(-1), out created);
-			document.SetField(MsnField.TimerFired(slot), timer, created);
+			document.SetField(Es2Field.TimerFired(slot), timer, created);
 		});
 		action = created;
 		return change;
@@ -109,7 +109,7 @@ public static class DelayedActions {
 	/// <summary>What <see cref="Remove"/> of a row-11 timer takes with it, by the class summary's rule.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="timer">The timer's row-11 GUID.</param>
-	public static TimerRemoval Removal(MissionDocument document, short timer) {
+	public static TimerRemoval Removal(Es2MissionDocument document, short timer) {
 		TimerEditing.Fields(document, timer);
 		var timers = new List<short>();
 		var actions = new List<short>();
@@ -160,13 +160,13 @@ public static class DelayedActions {
 
 	/// <summary>
 	/// Removes a row-11 timer and what <see cref="Removal"/> finds with it, as one
-	/// <see cref="MissionDocument.Change"/>: every record of each timer and action, the actions' unreferenced text as
+	/// <see cref="Es2MissionDocument.Change"/>: every record of each timer and action, the actions' unreferenced text as
 	/// <see cref="ActionEditing.Delete"/> removes it, and the groups' and orders' references unset. Throws
 	/// <see cref="InvalidOperationException"/> with <see cref="TimerRemoval.Refusal"/>.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="timer">The timer's row-11 GUID.</param>
-	public static MsnEdit Remove(MissionDocument document, short timer) {
+	public static MsnEdit Remove(Es2MissionDocument document, short timer) {
 		var removal = Removal(document, timer);
 		if (removal.Refusal is { } reason) {
 			throw new InvalidOperationException(reason);
@@ -178,11 +178,11 @@ public static class DelayedActions {
 			}
 
 			foreach (short group in removal.Groups) {
-				document.SetField(MsnField.GroupDeployment, group, -1);
+				document.SetField(Es2Field.GroupDeployment, group, -1);
 			}
 
 			foreach (short order in removal.Orders) {
-				document.SetField(MsnField.OrderAction, order, -1);
+				document.SetField(Es2Field.OrderAction, order, -1);
 			}
 
 			foreach (short action in removal.Actions) {

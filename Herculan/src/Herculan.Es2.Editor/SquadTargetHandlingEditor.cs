@@ -7,7 +7,7 @@ namespace Herculan.Es2.Editor;
 /// The "Squad target handling" choice, in the Mission Settings window and in the player's squad's properties: header word 3
 /// (<see cref="HercWorks.Core.Data.File.Msn.Script.ScriptDat.SquadTargetHandling"/>), which picks the player's think's arm
 /// (docs/retail/simulation/mission-objectives.md#the-player-thinks-objective-arms), as one step of the <see cref="EditHistory">undo
-/// history</see>. It is written through <see cref="MissionDocument.SetHeaderWord"/>; no launch writes over it.
+/// history</see>. It is written through <see cref="Es2MissionDocument.SetHeaderWord"/>; no launch writes over it.
 ///
 /// <para>It is one setting for the mission, offered in both places by the user's choice. Types 3 and 7 are the two data
 /// links. Every type but 0, 3 and 7 shows as "None", since it plays as no arm: 5's arm raises only a flag that nothing
@@ -27,12 +27,12 @@ internal sealed class SquadTargetHandlingEditor : IEditorTool {
 		MechObject.SquadTargetHandlingAnnounce, MechObject.SquadTargetHandlingDataLink, MechObject.SquadTargetHandlingDataLinkAlt, NoArm,
 	];
 
-	private readonly MissionDocument _source;
+	private readonly Es2MissionDocument _source;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
 	private short? _requested;
 
-	public SquadTargetHandlingEditor(MissionDocument source, EditHistory history, SceneSync sync) {
+	public SquadTargetHandlingEditor(Es2MissionDocument source, EditHistory history, SceneSync sync) {
 		_source = source;
 		_history = history;
 		_sync = sync;
