@@ -15,10 +15,6 @@ namespace Herculan.Es2.Editor;
 /// mission box with its two margins, as lines laid on the terrain, plus their ImGui labels, the waypoint pick and the
 /// tint over a selected area's ground. Every feature is the layout's (<see cref="MissionIndex"/>), by GUID, a conditional
 /// one included, so a route or area the mission as opened leaves out is drawn and picked like any other.
-///
-/// <para>Every line is drawn twice: dim with depth testing off, so a feature behind a hill still
-/// shows where it is, then at full colour with depth testing on, so the part in view reads as
-/// solid.</para>
 /// </summary>
 internal sealed class MissionOverlay {
 	private static readonly Vector3 PlayerTriggerColor = new(1f, 0.62f, 0.1f);
@@ -32,15 +28,6 @@ internal sealed class MissionOverlay {
 	private static readonly Vector3 MapExtentColor = new(0.55f, 0.6f, 0.75f);
 	private static readonly Vector3 AbortColor = new(0.9f, 0.25f, 0.25f);
 	private static readonly Vector3 PadColor = new(0.85f, 0.8f, 0.55f);
-
-	/// <summary>The selection colour, matching the box drawn around a selected object.</summary>
-	public static readonly Vector3 SelectedColor = new(1f, 0.85f, 0.1f);
-
-	/// <summary>How much of its colour a line keeps where it is behind the terrain or an object.</summary>
-	private const float HiddenBrightness = 0.35f;
-
-	/// <summary>How tall the posts marking a selected area's corners are, in world units (about 60 m).</summary>
-	public const int PostHeight = 10000;
 
 	/// <summary>How close, in pixels on a 100% display, a click must land to a waypoint to pick it.</summary>
 	private const float WaypointPickRadius = 8f;
@@ -189,7 +176,7 @@ internal sealed class MissionOverlay {
 			SelectionState selection) {
 		if (settings.ShowMissionBox) {
 			foreach (var (lines, color) in _box) {
-				DrawLines(wireframe, camera, aspect, lines, color);
+				OverlayDrawing.DrawLines(wireframe, camera, aspect, lines, color);
 			}
 		}
 
@@ -202,7 +189,7 @@ internal sealed class MissionOverlay {
 					highlighted.AddRange(lines);
 					AddSnap(highlighted, selectedGroup.Setup);
 				} else {
-					DrawLines(wireframe, camera, aspect, lines, PadColor);
+					OverlayDrawing.DrawLines(wireframe, camera, aspect, lines, PadColor);
 				}
 			}
 		}
@@ -213,7 +200,7 @@ internal sealed class MissionOverlay {
 				if (selectedRoutes.Contains(route.Guid)) {
 					highlighted.AddRange(lines);
 				} else {
-					DrawLines(wireframe, camera, aspect, lines, color);
+					OverlayDrawing.DrawLines(wireframe, camera, aspect, lines, color);
 				}
 			}
 		}
@@ -225,12 +212,12 @@ internal sealed class MissionOverlay {
 					highlighted.AddRange(lines);
 					AddPosts(highlighted, area.Area);
 				} else {
-					DrawLines(wireframe, camera, aspect, lines, color);
+					OverlayDrawing.DrawLines(wireframe, camera, aspect, lines, color);
 				}
 			}
 		}
 
-		DrawLines(wireframe, camera, aspect, highlighted, SelectedColor);
+		OverlayDrawing.DrawLines(wireframe, camera, aspect, highlighted, OverlayDrawing.SelectedColor);
 	}
 
 	/// <summary>
@@ -266,27 +253,20 @@ internal sealed class MissionOverlay {
 			return;
 		}
 
-		_drape.AddPost(into, setup.AuthoredPoint.X, setup.AuthoredPoint.Y, PostHeight / 2);
+		_drape.AddPost(into, setup.AuthoredPoint.X, setup.AuthoredPoint.Y, DrapedLines.PostHeight / 2);
 		_drape.AddEdge(into, setup.AuthoredPoint, setup.Point);
 	}
 
 	private void AddPosts(List<Vector3> into, MissionTriggerArea area) {
 		if (area.Shape == MissionTriggerShape.Circle) {
-			_drape.AddPost(into, area.A.X, area.A.Y, PostHeight);
+			_drape.AddPost(into, area.A.X, area.A.Y, DrapedLines.PostHeight);
 			return;
 		}
 
-		_drape.AddPost(into, area.A.X, area.A.Y, PostHeight);
-		_drape.AddPost(into, area.A.X, area.B.Y, PostHeight);
-		_drape.AddPost(into, area.B.X, area.B.Y, PostHeight);
-		_drape.AddPost(into, area.B.X, area.A.Y, PostHeight);
-	}
-
-	public static void DrawLines(WireframeRenderer wireframe, Camera camera, float aspect, List<Vector3> lines,
-			Vector3 color) {
-		var span = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(lines);
-		wireframe.DrawLines(camera, span, color * HiddenBrightness, aspect, throughGeometry: true);
-		wireframe.DrawLines(camera, span, color, aspect, throughGeometry: false);
+		_drape.AddPost(into, area.A.X, area.A.Y, DrapedLines.PostHeight);
+		_drape.AddPost(into, area.A.X, area.B.Y, DrapedLines.PostHeight);
+		_drape.AddPost(into, area.B.X, area.B.Y, DrapedLines.PostHeight);
+		_drape.AddPost(into, area.B.X, area.A.Y, DrapedLines.PostHeight);
 	}
 
 	/// <summary>
@@ -306,7 +286,7 @@ internal sealed class MissionOverlay {
 					? shape.A
 					: new Vec3i((shape.A.X + shape.B.X) / 2, (shape.A.Y + shape.B.Y) / 2, 0);
 				if (project.ToScreen(_drape.OnGround(centre.X, centre.Y)) is { } at) {
-					Label(drawList, at, $"Area {area.Number}", color);
+					OverlayDrawing.Label(drawList, at, $"Area {area.Number}", color);
 				}
 			}
 		}
@@ -328,13 +308,13 @@ internal sealed class MissionOverlay {
 				}
 
 				bool waypointSelected = Equals(selection.Current, new RouteSelection(route.Guid, i));
-				var dotColor = waypointSelected ? SelectedColor : selected ? SelectedColor * 0.8f : color;
-				drawList.AddCircleFilled(at, ScaledImGui.Scaled(waypointSelected ? 5f : 3f), Pack(dotColor));
+				var dotColor = waypointSelected ? OverlayDrawing.SelectedColor : selected ? OverlayDrawing.SelectedColor * 0.8f : color;
+				drawList.AddCircleFilled(at, ScaledImGui.Scaled(waypointSelected ? 5f : 3f), OverlayDrawing.Pack(dotColor));
 
 				if (selected) {
-					Label(drawList, at + new Vector2(ScaledImGui.Scaled(6f), 0f), MissionText.WaypointMark(i), SelectedColor);
+					OverlayDrawing.Label(drawList, at + new Vector2(ScaledImGui.Scaled(6f), 0f), MissionText.WaypointMark(i), OverlayDrawing.SelectedColor);
 				} else if (i == 0 && route.Walked) {
-					Label(drawList, at + new Vector2(ScaledImGui.Scaled(6f), 0f), $"Route {route.Number}", color);
+					OverlayDrawing.Label(drawList, at + new Vector2(ScaledImGui.Scaled(6f), 0f), $"Route {route.Number}", color);
 				}
 			}
 		}
@@ -400,46 +380,5 @@ internal sealed class MissionOverlay {
 		}
 
 		return best is { } hit ? new AreaSelection(hit.Guid) : null;
-	}
-
-	public static void Label(ImDrawListPtr drawList, Vector2 at, string text, Vector3 color) {
-		var size = ImGui.CalcTextSize(text);
-		var topLeft = at - new Vector2(0f, size.Y * 0.5f);
-		drawList.AddRectFilled(topLeft - new Vector2(2f, 1f), topLeft + size + new Vector2(2f, 1f), 0x99000000);
-		drawList.AddText(topLeft, Pack(color), text);
-	}
-
-	/// <summary>Packs a colour the way ImGui stores one (little-endian ABGR), opaque.</summary>
-	public static uint Pack(Vector3 color) =>
-		0xff000000u
-		| ((uint)(Math.Clamp(color.Z, 0f, 1f) * 255f) << 16)
-		| ((uint)(Math.Clamp(color.Y, 0f, 1f) * 255f) << 8)
-		| (uint)(Math.Clamp(color.X, 0f, 1f) * 255f);
-}
-
-/// <summary>
-/// Render space to ImGui's screen space through one camera, for one frame: the same view and
-/// projection the scene was drawn with, over ImGui's display size.
-/// </summary>
-internal readonly struct ScreenProjection {
-	private readonly Matrix4x4 _viewProjection;
-	private readonly Vector2 _display;
-
-	public ScreenProjection(Camera camera) {
-		_display = ImGui.GetIO().DisplaySize;
-		float aspect = _display.X / MathF.Max(_display.Y, 1f);
-		_viewProjection = camera.ViewMatrix * camera.ProjectionMatrix(aspect);
-	}
-
-	/// <summary>Where a render-space point lands on screen, or null when it is behind the camera or past the far plane.</summary>
-	public Vector2? ToScreen(Vector3 render) {
-		var clip = Vector4.Transform(new Vector4(render, 1f), _viewProjection);
-		if (clip.W <= 0f || clip.Z > clip.W) {
-			return null;
-		}
-
-		return new Vector2(
-			(clip.X / clip.W * 0.5f + 0.5f) * _display.X,
-			(0.5f - clip.Y / clip.W * 0.5f) * _display.Y);
 	}
 }

@@ -477,7 +477,7 @@ public sealed class EditorHost {
 			return;
 		}
 
-		var ground = _mission.GroundSize;
+		var ground = _mission.Ground.Size;
 		_editorCamera.EnterTopDown(new Vector3(ground.X / 2f, ground.Y / 2f, 0f), WholeZoneHeight(ground));
 	}
 
@@ -505,7 +505,7 @@ public sealed class EditorHost {
 
 		if (_mission.GroundAt(_camera, _padPointer.PositionOf(_mouse), Viewport) is { } ground) {
 			_editorCamera.ZoomTopDown(new Vector3(ground.X, ground.Y, ground.Z), io.MouseWheel,
-				WholeZoneHeight(_mission.GroundSize));
+				WholeZoneHeight(_mission.Ground.Size));
 		}
 	}
 

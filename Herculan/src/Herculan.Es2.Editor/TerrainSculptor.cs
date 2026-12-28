@@ -381,7 +381,7 @@ internal sealed class TerrainSculptor : IEditorTool {
 
 		var lines = new List<Vector3>();
 		_drape.AddCircle(lines, at, RadiusWorld);
-		MissionOverlay.DrawLines(wireframe, camera, aspect, lines, RingColor);
+		OverlayDrawing.DrawLines(wireframe, camera, aspect, lines, RingColor);
 	}
 
 	// The brush's radius in world units.

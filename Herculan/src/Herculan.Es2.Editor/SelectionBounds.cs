@@ -96,7 +96,7 @@ internal static class SelectionBounds {
 	}
 
 	private static Vector3 OnGround(EditorMission mission, Vec3i point) =>
-		new(point.X, point.Y, mission.Scene.World.Terrain.HeightAtWorld(point.X, point.Y));
+		new(point.X, point.Y, mission.Ground.HeightAt(point.X, point.Y));
 
 	// A sphere about the middle of the box holding every sphere, just large enough to hold them all: not the least
 	// such sphere, but near enough to frame by.

@@ -116,12 +116,12 @@ internal sealed class AreaPlacing : IEditorTool, IViewportMode {
 		var lines = new List<Vector3>();
 		if (Circle) {
 			_drape.AddCircle(lines, from, Radius(from, to));
-			_drape.AddPost(lines, from.X, from.Y, MissionOverlay.PostHeight);
+			_drape.AddPost(lines, from.X, from.Y, DrapedLines.PostHeight);
 		} else {
 			_drape.AddRectangle(lines, from, to);
 		}
 
-		MissionOverlay.DrawLines(wireframe, camera, aspect, lines, BandColor);
+		OverlayDrawing.DrawLines(wireframe, camera, aspect, lines, BandColor);
 	}
 
 	/// <summary>The area's size by the pointer while it is dragged, and <see cref="Hint"/> centred at the top of the view.</summary>
@@ -139,11 +139,11 @@ internal sealed class AreaPlacing : IEditorTool, IViewportMode {
 			string size = Circle
 				? $"radius {MissionText.Distance(Radius(from, to))}"
 				: $"{MissionText.Distance(Math.Abs(to.X - from.X))} by {MissionText.Distance(Math.Abs(to.Y - from.Y))}";
-			MissionOverlay.Label(drawList, at + new Vector2(ScaledImGui.Scaled(10f), 0f), size, BandColor);
+			OverlayDrawing.Label(drawList, at + new Vector2(ScaledImGui.Scaled(10f), 0f), size, BandColor);
 		}
 
 		var hintSize = ImGui.CalcTextSize(Hint);
-		MissionOverlay.Label(drawList, new Vector2((display.X - hintSize.X) / 2f, top + ScaledImGui.Scaled(16f)), Hint, BandColor);
+		OverlayDrawing.Label(drawList, new Vector2((display.X - hintSize.X) / 2f, top + ScaledImGui.Scaled(16f)), Hint, BandColor);
 	}
 
 	/// <summary>The Toolbox's trigger-area entry: New box and New circle, or while placing Cancel.</summary>

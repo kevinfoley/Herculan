@@ -157,7 +157,7 @@ internal sealed class RoutePlacing : IEditorTool, IViewportMode {
 		path.AddRange(_placed);
 		var lines = new List<Vector3>();
 		_drape.AddPolyline(lines, path);
-		MissionOverlay.DrawLines(wireframe, camera, aspect, lines, MissionOverlay.SelectedColor);
+		OverlayDrawing.DrawLines(wireframe, camera, aspect, lines, OverlayDrawing.SelectedColor);
 
 		if (pointer is not { } at || path.Count == 0) {
 			return;
@@ -169,7 +169,7 @@ internal sealed class RoutePlacing : IEditorTool, IViewportMode {
 			_drape.AddEdge(band, at, existing.Points[0]);
 		}
 
-		MissionOverlay.DrawLines(wireframe, camera, aspect, band, BandColor);
+		OverlayDrawing.DrawLines(wireframe, camera, aspect, band, BandColor);
 	}
 
 	/// <summary>The placed waypoints' marks and numbers, and <see cref="Hint"/> centered at the top of the view.</summary>
@@ -186,18 +186,18 @@ internal sealed class RoutePlacing : IEditorTool, IViewportMode {
 		int from = existing == null ? 0 : Count(existing);
 		for (int i = 0; i < _placed.Count; i++) {
 			if (OnScreen(camera, _placed[i]) is { } at) {
-				drawList.AddCircleFilled(at, ScaledImGui.Scaled(4f), MissionOverlay.Pack(MissionOverlay.SelectedColor));
-				MissionOverlay.Label(drawList, at + new Vector2(ScaledImGui.Scaled(6f), 0f), MissionText.WaypointMark(from + i),
-					MissionOverlay.SelectedColor);
+				drawList.AddCircleFilled(at, ScaledImGui.Scaled(4f), OverlayDrawing.Pack(OverlayDrawing.SelectedColor));
+				OverlayDrawing.Label(drawList, at + new Vector2(ScaledImGui.Scaled(6f), 0f), MissionText.WaypointMark(from + i),
+					OverlayDrawing.SelectedColor);
 			}
 		}
 
 		if (First(existing) is { } first && OnScreen(camera, first) is { } start) {
-			drawList.AddCircle(start, ScaledImGui.Scaled(CloseRadius), MissionOverlay.Pack(BandColor));
+			drawList.AddCircle(start, ScaledImGui.Scaled(CloseRadius), OverlayDrawing.Pack(BandColor));
 		}
 
 		var size = ImGui.CalcTextSize(Hint);
-		MissionOverlay.Label(drawList, new Vector2((display.X - size.X) / 2f, top + ScaledImGui.Scaled(16f)), Hint, BandColor);
+		OverlayDrawing.Label(drawList, new Vector2((display.X - size.X) / 2f, top + ScaledImGui.Scaled(16f)), Hint, BandColor);
 	}
 
 	/// <summary>The Toolbox's route entry: New route, or while placing what has been placed and Finish.</summary>

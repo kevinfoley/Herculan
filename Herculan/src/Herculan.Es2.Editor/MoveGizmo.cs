@@ -126,7 +126,7 @@ internal sealed class MoveGizmo : IViewportMode {
 		};
 
 		_origin = _mover.HandleOrigin(target);
-		var ray = Ray(camera, pointer, viewport);
+		var ray = ViewRay.Through(camera, pointer, viewport);
 		if (handle is Handle.Plane or Handle.Radius) {
 			if (OnPlane(ray, _origin.Y) is not { } grab) {
 				return false;
@@ -155,7 +155,7 @@ internal sealed class MoveGizmo : IViewportMode {
 			return;
 		}
 
-		var ray = Ray(camera, pointer, viewport);
+		var ray = ViewRay.Through(camera, pointer, viewport);
 		Vector3 delta;
 		if (_dragging is Handle.Plane or Handle.Radius) {
 			if (OnPlane(ray, _origin.Y) is not { } at) {
@@ -239,7 +239,7 @@ internal sealed class MoveGizmo : IViewportMode {
 		}
 
 		// The square first: it sits between the arrows, where a near miss on either would otherwise take it.
-		if (OnPlane(Ray(camera, pointer, viewport), origin.Y) is { } onPlane) {
+		if (OnPlane(ViewRay.Through(camera, pointer, viewport), origin.Y) is { } onPlane) {
 			float alongX = Vector3.Dot(onPlane - origin, WorldX);
 			float alongY = Vector3.Dot(onPlane - origin, WorldY);
 			if (alongX >= length * PlaneNear && alongX <= length * PlaneFar
@@ -310,16 +310,10 @@ internal sealed class MoveGizmo : IViewportMode {
 		wireframe.DrawLines(camera, lines, color, aspect);
 	}
 
-	private static (Vector3 Origin, Vector3 Direction) Ray(Camera camera, Vector2 pointer, Vector2 viewport) {
-		float ndcX = pointer.X / viewport.X * 2f - 1f;
-		float ndcY = 1f - pointer.Y / viewport.Y * 2f;
-		return camera.ViewportPointToRay(new Vector2(ndcX, ndcY), viewport.X / MathF.Max(viewport.Y, 1f));
-	}
-
 	/// <summary>Where a ray meets the level plane at a render height, or null when it never does.</summary>
 	/// <param name="ray">The ray.</param>
 	/// <param name="height">The render height.</param>
-	private static Vector3? OnPlane((Vector3 Origin, Vector3 Direction) ray, float height) {
+	private static Vector3? OnPlane(ViewRay ray, float height) {
 		if (MathF.Abs(ray.Direction.Y) < 1e-5f) {
 			return null;
 		}
@@ -335,7 +329,7 @@ internal sealed class MoveGizmo : IViewportMode {
 	/// <param name="ray">The ray.</param>
 	/// <param name="origin">A point on the line.</param>
 	/// <param name="axis">The line's direction.</param>
-	private static float? Along((Vector3 Origin, Vector3 Direction) ray, Vector3 origin, Vector3 axis) {
+	private static float? Along(ViewRay ray, Vector3 origin, Vector3 axis) {
 		var offset = origin - ray.Origin;
 		float b = Vector3.Dot(axis, ray.Direction);
 		float denominator = 1f - b * b;

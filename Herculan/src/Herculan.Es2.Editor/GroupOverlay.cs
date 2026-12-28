@@ -45,7 +45,7 @@ internal sealed class GroupOverlay {
 
 		foreach (var pickable in _picker.Pickables) {
 			if (highlighted.Contains(pickable.SceneObject)) {
-				wireframe.DrawBox(camera, pickable.CenterRender, pickable.RadiusRender, MissionOverlay.SelectedColor, aspect);
+				wireframe.DrawBox(camera, pickable.CenterRender, pickable.RadiusRender, OverlayDrawing.SelectedColor, aspect);
 			} else if (settings.WaitingGroups == WaitingGroupDisplay.Outlined && _index.IsWaiting(pickable.SceneObject)) {
 				wireframe.DrawBox(camera, pickable.CenterRender, pickable.RadiusRender, WaitingColor, aspect);
 			}
@@ -76,16 +76,16 @@ internal sealed class GroupOverlay {
 
 		var setup = group.Setup;
 		var marker = new List<Vector3>();
-		_drape.AddPost(marker, setup.Point.X, setup.Point.Y, MissionOverlay.PostHeight);
+		_drape.AddPost(marker, setup.Point.X, setup.Point.Y, DrapedLines.PostHeight);
 		AddArrow(marker, setup.Point, setup.Heading);
-		MissionOverlay.DrawLines(wireframe, camera, aspect, marker, MissionOverlay.SelectedColor);
+		OverlayDrawing.DrawLines(wireframe, camera, aspect, marker, OverlayDrawing.SelectedColor);
 
 		var subjects = new List<Vector3>();
 		foreach (var (_, _, at) in Subjects(group)) {
 			_drape.AddEdge(subjects, setup.Point, at);
 		}
 
-		MissionOverlay.DrawLines(wireframe, camera, aspect, subjects, SubjectColor);
+		OverlayDrawing.DrawLines(wireframe, camera, aspect, subjects, SubjectColor);
 	}
 
 	/// <summary>
@@ -110,7 +110,7 @@ internal sealed class GroupOverlay {
 			var key = (point.X, point.Y);
 			int row = stacked.GetValueOrDefault(key);
 			stacked[key] = row + 1;
-			MissionOverlay.Label(drawList, at + new Vector2(ScaledImGui.Scaled(8f), row * lineHeight), text, color);
+			OverlayDrawing.Label(drawList, at + new Vector2(ScaledImGui.Scaled(8f), row * lineHeight), text, color);
 		}
 
 		if (settings.WaitingGroups != WaitingGroupDisplay.Hidden) {
@@ -148,7 +148,7 @@ internal sealed class GroupOverlay {
 
 			var top = pickable.CenterRender + new Vector3(0f, pickable.RadiusRender, 0f);
 			if (project.ToScreen(top) is { } at) {
-				MissionOverlay.Label(drawList, at + new Vector2(ScaledImGui.Scaled(6f), 0f), NotAlwaysPresent, NotAlwaysColor);
+				OverlayDrawing.Label(drawList, at + new Vector2(ScaledImGui.Scaled(6f), 0f), NotAlwaysPresent, NotAlwaysColor);
 			}
 		}
 	}

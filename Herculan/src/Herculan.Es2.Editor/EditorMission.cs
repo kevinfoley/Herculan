@@ -27,13 +27,14 @@ internal sealed class EditorMission : OpenMission {
 			int detailLevel, TerrainPictures? pictures) : base(name) {
 		Source = source;
 		Scene = scene;
+		Ground = new Es2Ground(scene.World);
 		Index = sceneIndex;
 		PlayerSquad = squad;
 		Names = new MissionNames(sceneIndex, RosterTypeNames.Load(content));
 
-		var drape = new DrapedLines(scene.World);
+		var drape = new DrapedLines(Ground);
 		Overlay = new MissionOverlay(sceneIndex, drape);
-		Picker = new ScenePicker(scene, sceneIndex, Overlay);
+		Picker = new ScenePicker(Ground, sceneIndex, Overlay);
 		GroupOverlay = new GroupOverlay(sceneIndex, drape, Picker);
 		Outliner = new MissionOutliner(source, sceneIndex, Names, Selection);
 		Sync = new SceneSync(source, scene, tables, sceneIndex, Overlay, Picker, Outliner, Selection);
@@ -297,13 +298,10 @@ internal sealed class EditorMission : OpenMission {
 	public override bool HasPrompt => Presets.IsOpen;
 
 	/// <inheritdoc/>
-	public override Vector2 GroundSize => new(Scene.World.Terrain.WorldWidth, Scene.World.Terrain.WorldHeight);
+	public override EditorGround Ground { get; }
 
 	/// <inheritdoc/>
 	public override (Vec3i Position, int Heading) StartView => (Scene.Camera.Position, Scene.Camera.Heading);
-
-	/// <inheritdoc/>
-	public override Vec3i? GroundAt(Camera camera, Vector2 at, Vector2 viewport) => Picker.GroundAt(camera, at, viewport);
 
 	/// <inheritdoc/>
 	public override EditorSelection? Pick(Camera camera, Vector2 at, Vector2 viewport, EditorSettings settings) =>

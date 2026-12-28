@@ -64,7 +64,7 @@ internal sealed class HardpointHighlight {
 		var drawList = ImGui.GetBackgroundDrawList();
 		var pose = new MechRestPose(mech);
 		float radius = ScaledImGui.Scaled(DotRadius);
-		uint color = MissionOverlay.Pack(MissionOverlay.SelectedColor);
+		uint color = OverlayDrawing.Pack(OverlayDrawing.SelectedColor);
 		foreach (var hardpoint in hardpoints) {
 			if (hardpoint.LoadoutSlot != slot) {
 				continue;
@@ -84,8 +84,8 @@ internal sealed class HardpointHighlight {
 				drawList.AddCircleFilled(at, radius, color);
 			}
 
-			MissionOverlay.Label(drawList, at + new Vector2(ScaledImGui.Scaled(LabelGap), 0f),
-				$"Hardpoint {slot + 1}", MissionOverlay.SelectedColor);
+			OverlayDrawing.Label(drawList, at + new Vector2(ScaledImGui.Scaled(LabelGap), 0f),
+				$"Hardpoint {slot + 1}", OverlayDrawing.SelectedColor);
 		}
 	}
 

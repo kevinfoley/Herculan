@@ -3,8 +3,6 @@ using Herculan.Engine.Gl;
 using Herculan.Engine.Numerics;
 using Herculan.Engine.Render;
 using Herculan.Es2.Scene;
-using Herculan.Es2.Sim;
-using Herculan.Es2.Terrain;
 
 namespace Herculan.Es2.Editor;
 
@@ -29,16 +27,13 @@ internal sealed class ScenePicker {
 	private List<Pickable> _pickables;
 	private readonly Dictionary<string, (Vector3 LocalCenter, float Radius)> _modelBounds = new();
 	private readonly MissionOverlay _overlay;
-	private readonly SimWorld _world;
+	private readonly EditorGround _ground;
 	private readonly MissionIndex _index;
 
-	// The terrain as it now stands, which replacing the mission's terrain swaps (TerrainChanger).
-	private HeightGrid _terrain => _world.Terrain;
-
-	public ScenePicker(MissionScene scene, MissionIndex index, MissionOverlay overlay) {
+	public ScenePicker(EditorGround ground, MissionIndex index, MissionOverlay overlay) {
 		_index = index;
 		_overlay = overlay;
-		_world = scene.World;
+		_ground = ground;
 		_pickables = PickablesOf(index.Objects);
 	}
 
@@ -62,7 +57,7 @@ internal sealed class ScenePicker {
 			return waypoint;
 		}
 
-		var (origin, direction) = Ray(camera, screen, viewport);
+		var (origin, direction) = ViewRay.Through(camera, screen, viewport);
 
 		Pickable? solid = null, plane = null;
 		float solidDistance = float.MaxValue, planeDistance = float.MaxValue;
@@ -102,7 +97,7 @@ internal sealed class ScenePicker {
 			return _index.SelectionOf(best.SceneObject);
 		}
 
-		return GroundPick.Cast(origin, direction, _terrain, camera.FarPlane) is { } ground
+		return _ground.Cast(origin, direction, camera.FarPlane) is { } ground
 			? _overlay.PickArea(ground, settings)
 			: null;
 	}
@@ -140,25 +135,6 @@ internal sealed class ScenePicker {
 
 	private List<Pickable> PickablesOf(IEnumerable<SceneObject> objects) =>
 		objects.Where(_index.InScene).Select(PickableFor).OfType<Pickable>().ToList();
-
-	/// <summary>
-	/// The ground under a window pixel, in world units, or null when the view ray
-	/// meets none within the far plane.
-	/// </summary>
-	/// <param name="camera">The view's camera.</param>
-	/// <param name="screen">The window pixel, +Y down.</param>
-	/// <param name="viewport">The viewport's size.</param>
-	public Vec3i? GroundAt(Camera camera, Vector2 screen, Vector2 viewport) {
-		var (origin, direction) = Ray(camera, screen, viewport);
-		return GroundPick.Cast(origin, direction, _terrain, camera.FarPlane);
-	}
-
-	private static (Vector3 Origin, Vector3 Direction) Ray(Camera camera, Vector2 screen, Vector2 viewport) {
-		float ndcX = screen.X / viewport.X * 2f - 1f;
-		float ndcY = 1f - screen.Y / viewport.Y * 2f;
-		float aspect = viewport.X / MathF.Max(viewport.Y, 1f);
-		return camera.ViewportPointToRay(new Vector2(ndcX, ndcY), aspect);
-	}
 
 	/// <summary>Re-places an object's pick sphere where its simulation object now stands.</summary>
 	/// <param name="sceneObject">The object.</param>

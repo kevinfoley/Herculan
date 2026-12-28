@@ -44,8 +44,8 @@ public abstract class OpenMission {
 	/// <summary>Whether a prompt of one of the mission's panels is up, which takes the keyboard.</summary>
 	public abstract bool HasPrompt { get; }
 
-	/// <summary>How far the ground reaches east and north of the world's origin, in world units.</summary>
-	public abstract Vector2 GroundSize { get; }
+	/// <summary>The mission's ground.</summary>
+	public abstract EditorGround Ground { get; }
 
 	/// <summary>Where the view starts, and the heading it faces.</summary>
 	public abstract (Vec3i Position, int Heading) StartView { get; }
@@ -54,7 +54,10 @@ public abstract class OpenMission {
 	/// <param name="camera">The view's camera.</param>
 	/// <param name="at">The point, in the pointer's coordinates.</param>
 	/// <param name="viewport">The viewport's size, in the same coordinates.</param>
-	public abstract Vec3i? GroundAt(Camera camera, Vector2 at, Vector2 viewport);
+	public Vec3i? GroundAt(Camera camera, Vector2 at, Vector2 viewport) {
+		var ray = ViewRay.Through(camera, at, viewport);
+		return Ground.Cast(ray.Origin, ray.Direction, camera.FarPlane);
+	}
 
 	/// <summary>What a click at a point of the viewport selects, or null for nothing.</summary>
 	/// <param name="camera">The view's camera.</param>

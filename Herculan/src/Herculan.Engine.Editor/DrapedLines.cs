@@ -1,36 +1,26 @@
 using System.Numerics;
 using Herculan.Engine.Numerics;
 using Herculan.Engine.Render;
-using Herculan.Es2.Sim;
-using Herculan.Es2.Terrain;
 
-namespace Herculan.Es2.Editor;
+namespace Herculan.Engine.Editor;
 
 /// <summary>
-/// Builds render-space line lists that lie on the terrain: each edge is cut into pieces no longer
-/// than half a terrain cell and every vertex is set on the ground under it, lifted by
+/// Builds render-space line lists that lie on the ground: each edge is cut into pieces no longer
+/// than half the ground's grain (<see cref="EditorGround.Grain"/>) and every vertex is set on the ground under it, lifted by
 /// <see cref="LiftWorld"/> so the line does not sink into the faces it crosses. The output feeds
 /// <see cref="WireframeRenderer.DrawLines"/>, two vertices per segment.
-///
-/// <para>Off the heightmap the ground query answers 0, so a line that leaves the grid drops to height
-/// 0 there, which is where the simulation itself puts anything off the grid.</para>
 /// </summary>
-internal sealed class DrapedLines {
+/// <param name="ground">The ground.</param>
+public sealed class DrapedLines(EditorGround ground) {
 	/// <summary>How far above the ground a draped line runs, in world units (about two metres).</summary>
 	public const int LiftWorld = 300;
 
+	/// <summary>How tall the posts marking a selected area's corners are, in world units (about 60 m).</summary>
+	public const int PostHeight = 10000;
+
 	private const int CircleSegments = 96;
 
-	private readonly SimWorld _world;
-
-	// The terrain as it now stands, which replacing the mission's terrain swaps (TerrainChanger).
-	private HeightGrid _terrain => _world.Terrain;
-
-	private int MaxPiece => Math.Max(_terrain.CellSize / 2, 1);
-
-	public DrapedLines(SimWorld world) {
-		_world = world;
-	}
+	private int MaxPiece => Math.Max(ground.Grain / 2, 1);
 
 	/// <summary>Appends one edge between two points, by their X and Y.</summary>
 	/// <param name="into">The list the vertices are appended to.</param>
@@ -96,12 +86,14 @@ internal sealed class DrapedLines {
 	/// <param name="y">The Y.</param>
 	/// <param name="heightWorld">The height in world units.</param>
 	public void AddPost(List<Vector3> into, int x, int y, int heightWorld) {
-		int ground = _terrain.HeightAtWorld(x, y);
-		into.Add(WorldScale.ToRender(new Vec3i(x, y, ground)));
-		into.Add(WorldScale.ToRender(new Vec3i(x, y, ground + heightWorld)));
+		int foot = ground.HeightAt(x, y);
+		into.Add(WorldScale.ToRender(new Vec3i(x, y, foot)));
+		into.Add(WorldScale.ToRender(new Vec3i(x, y, foot + heightWorld)));
 	}
 
-	/// <summary>The render-space point on the ground under (x, y), lifted.</summary>
+	/// <summary>The render-space point on the ground under (x, y), lifted by <see cref="LiftWorld"/>.</summary>
+	/// <param name="x">The X.</param>
+	/// <param name="y">The Y.</param>
 	public Vector3 OnGround(int x, int y) =>
-		WorldScale.ToRender(new Vec3i(x, y, _terrain.HeightAtWorld(x, y) + LiftWorld));
+		WorldScale.ToRender(new Vec3i(x, y, ground.HeightAt(x, y) + LiftWorld));
 }
