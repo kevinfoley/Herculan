@@ -1,5 +1,6 @@
 using Herculan.Engine.Content;
 using Herculan.Engine.Input;
+using Herculan.Engine.Numerics;
 using Herculan.Engine.Render;
 using Herculan.Engine;
 using Herculan.Es2.Audio;

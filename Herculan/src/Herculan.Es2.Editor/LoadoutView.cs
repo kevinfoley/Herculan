@@ -40,7 +40,7 @@ internal sealed class LoadoutView {
 
 	/// <summary>Draws the section of an object outside the squad; nothing for one of the squad.</summary>
 	/// <param name="placed">The object.</param>
-	public void Draw(SceneObject placed) {
+	public void Draw(Es2PlacedObject placed) {
 		if (_editor.RecordOf(placed) is not var (row, guid)) {
 			return;
 		}

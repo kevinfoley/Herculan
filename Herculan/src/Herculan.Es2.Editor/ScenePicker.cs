@@ -2,14 +2,13 @@ using System.Numerics;
 using Herculan.Engine.Gl;
 using Herculan.Engine.Numerics;
 using Herculan.Engine.Render;
-using Herculan.Es2.Scene;
 
 namespace Herculan.Es2.Editor;
 
 /// <summary>A placed, drawable object plus its cached render-space pick sphere.</summary>
 /// <param name="LocalCenter">The sphere's centre in the model's own space, which <see cref="ScenePicker.Move"/> re-places.</param>
-internal sealed record Pickable(SceneObject SceneObject, Vector3 LocalCenter, float RadiusRender) {
-	public Vector3 CenterRender { get; set; } = Vector3.Transform(LocalCenter, MissionScene.TransformOf(SceneObject));
+internal sealed record Pickable(PlacedObject Placed, Vector3 LocalCenter, float RadiusRender) {
+	public Vector3 CenterRender { get; set; } = Vector3.Transform(LocalCenter, Placed.Transform);
 }
 
 /// <summary>
@@ -63,7 +62,7 @@ internal sealed class ScenePicker {
 		float solidDistance = float.MaxValue, planeDistance = float.MaxValue;
 		bool skipWaiting = settings.WaitingGroups == WaitingGroupDisplay.Hidden;
 		foreach (var pickable in _pickables) {
-			if (skipWaiting && _index.IsWaiting(pickable.SceneObject)) {
+			if (skipWaiting && _index.IsWaiting(pickable.Placed)) {
 				continue;
 			}
 
@@ -71,30 +70,30 @@ internal sealed class ScenePicker {
 				continue;
 			}
 
-			var model = pickable.SceneObject.Model!;
-			if (model.TriangleVertexCount == 0) {
+			var shape = pickable.Placed.Shape!.Value;
+			if (shape.TriangleVertexCount == 0) {
 				Keep(pickable, sphereT, ref solid, ref solidDistance);
 				continue;
 			}
 
 			// The ray in the model's own space: its direction is not renormalised, so a hit's distance along it
 			// is the render-space distance.
-			if (!Matrix4x4.Invert(MissionScene.TransformOf(pickable.SceneObject), out var toModel)) {
+			if (!Matrix4x4.Invert(pickable.Placed.Transform, out var toModel)) {
 				continue;
 			}
 
 			var localOrigin = Vector3.Transform(origin, toModel);
 			var localDirection = Vector3.TransformNormal(direction, toModel);
-			if (NearestTriangle(model.Mesh, model.TriangleVertexCount, localOrigin, localDirection) is { } t) {
+			if (NearestTriangle(shape.Mesh, shape.TriangleVertexCount, localOrigin, localDirection) is { } t) {
 				Keep(pickable, t, ref solid, ref solidDistance);
-			} else if (model.GroundMesh is { } groundMesh
+			} else if (shape.Ground is { } groundMesh
 					&& NearestTriangle(groundMesh.Vertices, groundMesh.TriangleVertexCount, localOrigin, localDirection) is { } planeT) {
 				Keep(pickable, planeT, ref plane, ref planeDistance);
 			}
 		}
 
 		if ((solid ?? plane) is { } best) {
-			return _index.SelectionOf(best.SceneObject);
+			return _index.SelectionOf(best.Placed);
 		}
 
 		return _ground.Cast(origin, direction, camera.FarPlane) is { } ground
@@ -103,27 +102,25 @@ internal sealed class ScenePicker {
 	}
 
 	/// <summary>
-	/// The pick sphere of an object with a model, or null without one. Deliberately not
-	/// <see cref="SceneModel.ShapeRadius"/>: that is the shape file's own radius about the model's origin, which sits
-	/// near a mech's base, so a sphere of it there need not cover the torso, head or raised arms. Instead each model's
-	/// own bounding sphere is computed from its mesh once (cached per model key, several objects share a model) and its
-	/// centre transformed by the object's full rotation and translation — a sphere is rotation-invariant, so the
-	/// local-space radius stays correct after that.
+	/// The pick sphere of an object with a model, or null without one: the sphere about the box of its model's mesh, computed
+	/// once per model key, since several objects share a model. It is not the shape file's own radius, which is about the
+	/// model's origin, near a mech's base, so a sphere of it there need not cover the torso, head or raised arms.
 	/// </summary>
-	private Pickable? PickableFor(SceneObject sceneObject) {
-		if (sceneObject.Model is not { } model) {
+	/// <param name="placed">The object.</param>
+	private Pickable? PickableFor(PlacedObject placed) {
+		if (placed.Shape is not { } shape) {
 			return null;
 		}
 
-		if (!_modelBounds.TryGetValue(model.Key, out var bounds)) {
-			// The whole shape, a structure's ground plane included — see SceneModel.GroundMesh.
-			bounds = ComputeBounds(model.GroundMesh is { } ground
-				? model.Mesh.Concat(ground.Vertices).ToArray()
-				: model.Mesh);
-			_modelBounds[model.Key] = bounds;
+		if (!_modelBounds.TryGetValue(shape.Key, out var bounds)) {
+			// The whole shape, a structure's ground plane included — see PlacedShape.Ground.
+			bounds = ComputeBounds(shape.Ground is { } ground
+				? shape.Mesh.Concat(ground.Vertices).ToArray()
+				: shape.Mesh);
+			_modelBounds[shape.Key] = bounds;
 		}
 
-		return new Pickable(sceneObject, bounds.LocalCenter, MathF.Max(bounds.Radius, 1f));
+		return new Pickable(placed, bounds.LocalCenter, MathF.Max(bounds.Radius, 1f));
 	}
 
 	/// <summary>
@@ -131,25 +128,25 @@ internal sealed class ScenePicker {
 	/// scene.
 	/// </summary>
 	/// <param name="objects">The objects.</param>
-	public void Rebuild(IEnumerable<SceneObject> objects) => _pickables = PickablesOf(objects);
+	public void Rebuild(IEnumerable<PlacedObject> objects) => _pickables = PickablesOf(objects);
 
-	private List<Pickable> PickablesOf(IEnumerable<SceneObject> objects) =>
+	private List<Pickable> PickablesOf(IEnumerable<PlacedObject> objects) =>
 		objects.Where(_index.InScene).Select(PickableFor).OfType<Pickable>().ToList();
 
 	/// <summary>Re-places an object's pick sphere where its simulation object now stands.</summary>
-	/// <param name="sceneObject">The object.</param>
-	public void Move(SceneObject sceneObject) {
+	/// <param name="placed">The object.</param>
+	public void Move(PlacedObject placed) {
 		foreach (var pickable in _pickables) {
-			if (ReferenceEquals(pickable.SceneObject, sceneObject)) {
-				pickable.CenterRender = Vector3.Transform(pickable.LocalCenter, MissionScene.TransformOf(sceneObject));
+			if (ReferenceEquals(pickable.Placed, placed)) {
+				pickable.CenterRender = Vector3.Transform(pickable.LocalCenter, placed.Transform);
 			}
 		}
 	}
 
 	/// <summary>The pick sphere of an object, or null when it has no model or is out of the scene.</summary>
-	/// <param name="sceneObject">The object.</param>
-	public Pickable? PickableOf(SceneObject sceneObject) =>
-		_pickables.Find(pickable => ReferenceEquals(pickable.SceneObject, sceneObject));
+	/// <param name="placed">The object.</param>
+	public Pickable? PickableOf(PlacedObject placed) =>
+		_pickables.Find(pickable => ReferenceEquals(pickable.Placed, placed));
 
 	private static (Vector3 Center, float Radius) ComputeBounds(MeshVertex[] mesh) {
 		if (mesh.Length == 0) {

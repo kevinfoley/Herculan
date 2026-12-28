@@ -7,7 +7,7 @@ namespace Herculan.Es2.Editor;
 
 /// <summary>
 /// The Properties panel's view of a trigger (a row-10 mission action), from the <c>.MSN</c>'s layout and
-/// <see cref="MissionIndex"/> by GUID, read as "when this happens, do that": whose position its areas test, picked as one
+/// <see cref="Es2MissionIndex"/> by GUID, read as "when this happens, do that": whose position its areas test, picked as one
 /// choice with the herc, flyer, structure or group under it for the four kinds that test a particular one; the areas; what
 /// else fires it (countdowns, objects engaged or defeated), as links; with no area, what fires it in place of the three, and
 /// an area to add; the Then list (<see cref="TriggerThenList"/>); Delete,
@@ -18,13 +18,13 @@ namespace Herculan.Es2.Editor;
 internal sealed class TriggerView {
 	private const int MissionGroupRow = 16;
 
-	private readonly MissionIndex _index;
+	private readonly Es2MissionIndex _index;
 	private readonly ActionEditor _editor;
 	private readonly SelectionState _selection;
 	private readonly PanelLinks _links;
 	private readonly TriggerThenList _then;
 
-	public TriggerView(MissionIndex index, ActionEditor editor, SelectionState selection, PanelLinks links, TriggerMessages messages) {
+	public TriggerView(Es2MissionIndex index, ActionEditor editor, SelectionState selection, PanelLinks links, TriggerMessages messages) {
 		_index = index;
 		_editor = editor;
 		_selection = selection;

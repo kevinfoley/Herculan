@@ -49,7 +49,7 @@ internal sealed class HardpointHighlight {
 	/// <param name="camera">The camera the scene was drawn with.</param>
 	/// <param name="index">The scene's objects, by the records they stand for.</param>
 	/// <param name="shown">Whether the view draws an object.</param>
-	public void Draw(Camera camera, MissionIndex index, Func<SceneObject, bool> shown) {
+	public void Draw(Camera camera, Es2MissionIndex index, Func<Es2PlacedObject, bool> shown) {
 		if (_pointed is not var (guid, chassis, slot)) {
 			return;
 		}

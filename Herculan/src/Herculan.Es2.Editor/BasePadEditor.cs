@@ -17,13 +17,13 @@ namespace Herculan.Es2.Editor;
 /// </summary>
 internal sealed class BasePadEditor : IEditorTool {
 	private readonly Es2MissionDocument _source;
-	private readonly MissionIndex _index;
+	private readonly Es2MissionIndex _index;
 	private readonly BaseFormationTable _formations;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
 	private Func<string?>? _requested;
 
-	public BasePadEditor(Es2MissionDocument source, MissionIndex index, BaseFormationTable formations, EditHistory history, SceneSync sync) {
+	public BasePadEditor(Es2MissionDocument source, Es2MissionIndex index, BaseFormationTable formations, EditHistory history, SceneSync sync) {
 		_source = source;
 		_index = index;
 		_formations = formations;

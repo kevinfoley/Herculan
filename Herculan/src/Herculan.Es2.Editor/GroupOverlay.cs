@@ -1,9 +1,7 @@
 using System.Numerics;
-using HercWorks.Core.Data.File.Msn;
 using Herculan.Engine.Numerics;
 using Herculan.Engine.Platform;
 using Herculan.Engine.Render;
-using Herculan.Es2.World;
 using ImGui = ImGuiNET.ImGui;
 
 namespace Herculan.Es2.Editor;
@@ -26,11 +24,17 @@ internal sealed class GroupOverlay {
 	private const int ArrowHeadLength = 2500;
 
 	private readonly MissionIndex _index;
+	private readonly SceneRules _rules;
 	private readonly DrapedLines _drape;
 	private readonly ScenePicker _picker;
 
-	public GroupOverlay(MissionIndex index, DrapedLines drape, ScenePicker picker) {
+	/// <param name="index">The mission's index.</param>
+	/// <param name="rules">The game's rules.</param>
+	/// <param name="drape">What lays the lines on the ground.</param>
+	/// <param name="picker">The picker, whose spheres the boxes are drawn about.</param>
+	public GroupOverlay(MissionIndex index, SceneRules rules, DrapedLines drape, ScenePicker picker) {
 		_index = index;
+		_rules = rules;
 		_drape = drape;
 		_picker = picker;
 	}
@@ -44,21 +48,19 @@ internal sealed class GroupOverlay {
 		var highlighted = HighlightedObjects(selection);
 
 		foreach (var pickable in _picker.Pickables) {
-			if (highlighted.Contains(pickable.SceneObject)) {
+			if (highlighted.Contains(pickable.Placed)) {
 				wireframe.DrawBox(camera, pickable.CenterRender, pickable.RadiusRender, OverlayDrawing.SelectedColor, aspect);
-			} else if (settings.WaitingGroups == WaitingGroupDisplay.Outlined && _index.IsWaiting(pickable.SceneObject)) {
+			} else if (settings.WaitingGroups == WaitingGroupDisplay.Outlined && _index.IsWaiting(pickable.Placed)) {
 				wireframe.DrawBox(camera, pickable.CenterRender, pickable.RadiusRender, WaitingColor, aspect);
 			}
 		}
 	}
 
-	/// <summary>The objects the selection boxes: the selected object, a group's members, or an objective's subject.</summary>
-	private HashSet<Es2.Scene.SceneObject> HighlightedObjects(SelectionState selection) => selection.Current switch {
-		ObjectSelection selected when _index.ObjectOf(selected) is { } placed => new HashSet<Es2.Scene.SceneObject> { placed },
+	/// <summary>The objects the selection boxes: the selected object, a group's members, or what a selection only the game has is about.</summary>
+	private HashSet<PlacedObject> HighlightedObjects(SelectionState selection) => selection.Current switch {
+		ObjectSelection selected when _index.ObjectOf(selected) is { } placed => new HashSet<PlacedObject> { placed },
 		GroupSelection { Guid: var guid } => _index.MembersOf(guid).ToHashSet(),
-		ObjectiveSelection selected when _index.Layout.Objectives.FirstOrDefault(objective => objective.Index == selected.Record)
-				is { } objective => _index.SubjectObjects(objective.Fields).ToHashSet(),
-		_ => new HashSet<Es2.Scene.SceneObject>()
+		_ => _rules.ObjectsOf(selection.Current).ToHashSet()
 	};
 
 	// The selected group, or null when a group is not selected or it is out of the scene.
@@ -74,15 +76,14 @@ internal sealed class GroupOverlay {
 			return;
 		}
 
-		var setup = group.Setup;
 		var marker = new List<Vector3>();
-		_drape.AddPost(marker, setup.Point.X, setup.Point.Y, DrapedLines.PostHeight);
-		AddArrow(marker, setup.Point, setup.Heading);
+		_drape.AddPost(marker, group.Point.X, group.Point.Y, DrapedLines.PostHeight);
+		AddArrow(marker, group.Point, group.Heading);
 		OverlayDrawing.DrawLines(wireframe, camera, aspect, marker, OverlayDrawing.SelectedColor);
 
 		var subjects = new List<Vector3>();
-		foreach (var (_, _, at) in Subjects(group)) {
-			_drape.AddEdge(subjects, setup.Point, at);
+		foreach (var subject in _rules.SubjectsOf(group)) {
+			_drape.AddEdge(subjects, group.Point, subject.At);
 		}
 
 		OverlayDrawing.DrawLines(wireframe, camera, aspect, subjects, SubjectColor);
@@ -120,15 +121,15 @@ internal sealed class GroupOverlay {
 					continue;
 				}
 
-				StackedLabel(group.Setup.Point,
-					$"Group {group.Number}: waits on trigger {trigger.Number}, {MissionText.ArrivalKind(group.ArrivalVerb)}",
+				StackedLabel(group.Point,
+					$"Group {group.Number}: waits on trigger {trigger.Number}, {_rules.ArrivalOf(group)}",
 					WaitingColor);
 			}
 		}
 
 		if (SelectedGroup(selection) is { } selected) {
-			foreach (var (slot, verb, at) in Subjects(selected)) {
-				StackedLabel(at, $"{MissionText.Ordinal(slot + 1)} order: {MissionText.OrderVerb(verb)}", SubjectColor);
+			foreach (var (label, at) in _rules.SubjectsOf(selected)) {
+				StackedLabel(at, label, SubjectColor);
 			}
 		}
 
@@ -142,7 +143,7 @@ internal sealed class GroupOverlay {
 	private void DrawPresenceLabels(ImGuiNET.ImDrawListPtr drawList, ScreenProjection project) {
 		// PLACEHOLDER: a text label until the user's icon for it is drawn.
 		foreach (var pickable in _picker.Pickables) {
-			if (_index.KeyOf(pickable.SceneObject) is not { } key || _index.Layout.Entry(key.Row, key.Guid)?.Presence.Always != false) {
+			if (_index.KeyOf(pickable.Placed) is not { } key || _index.Layout.Entry(key.Row, key.Guid)?.Presence.Always != false) {
 				continue;
 			}
 
@@ -157,39 +158,8 @@ internal sealed class GroupOverlay {
 	private static readonly Vector3 NotAlwaysColor = new(1f, 0.75f, 0.35f);
 
 	/// <summary>
-	/// Each order slot of a group whose order the layout has and names a subject the layout places in the
-	/// scene, with the order's verb and where that subject stands: a group's point, or the object of a herc, flyer or
-	/// structure.
-	/// </summary>
-	/// <param name="group">The group.</param>
-	private IEnumerable<(int Slot, short Verb, Vec3i At)> Subjects(PlannedGroup group) {
-		for (int slot = 0; slot < group.Orders.Count; slot++) {
-			if (group.Orders[slot] == -1 || _index.Layout.Entry<MissionOrder22>(group.Orders[slot])?.Fields is not { } order
-					|| order.SubjectRef == -1) {
-				continue;
-			}
-
-			Vec3i? at = (MissionOrderSubject)order.SubjectKind switch {
-				MissionOrderSubject.Group => _index.Group(order.SubjectRef) is { OffScene: false } subject ? subject.Setup.Point : null,
-				MissionOrderSubject.Mech => ObjectAt(new ObjectKey(12, order.SubjectRef)),
-				MissionOrderSubject.Flyer => ObjectAt(new ObjectKey(13, order.SubjectRef)),
-				MissionOrderSubject.Base => ObjectAt(new ObjectKey(14, order.SubjectRef)),
-				_ => null
-			};
-
-			if (at is { } point) {
-				yield return (slot, order.Verb, point);
-			}
-		}
-	}
-
-	// Where the object of <key> stands, or null when the scene has none for it or it is out of the scene.
-	private Vec3i? ObjectAt(ObjectKey key) =>
-		_index.ObjectOf(key) is { } placed && _index.InScene(placed) ? placed.Object.Position : null;
-
-	/// <summary>
 	/// An arrow on the ground from a point along a heading. A machine
-	/// faces <c>(-sin h, cos h)</c> in world XY — see <see cref="Es2.Scene.MissionScene.TransformOf"/>.
+	/// faces <c>(-sin h, cos h)</c> in world XY (<see cref="PlacedObject.Transform"/>).
 	/// </summary>
 	/// <param name="into">The list the vertices are appended to.</param>
 	/// <param name="from">Where the arrow starts.</param>

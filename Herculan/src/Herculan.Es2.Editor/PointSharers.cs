@@ -18,10 +18,10 @@ internal sealed class PointSharers {
 	private const int ObjectiveRow = 17;
 
 	private readonly Es2MissionDocument _source;
-	private readonly MissionIndex _index;
+	private readonly Es2MissionIndex _index;
 	private readonly PanelLinks _links;
 
-	public PointSharers(Es2MissionDocument source, MissionIndex index, PanelLinks links) {
+	public PointSharers(Es2MissionDocument source, Es2MissionIndex index, PanelLinks links) {
 		_source = source;
 		_index = index;
 		_links = links;

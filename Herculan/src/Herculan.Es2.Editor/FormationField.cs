@@ -22,7 +22,7 @@ internal sealed class FormationField {
 	/// foldout is open. Why the last edit failed shows either way.
 	/// </summary>
 	/// <param name="group">The group.</param>
-	public void Draw(PlannedGroup group) {
+	public void Draw(Es2PlannedGroup group) {
 		var kind = group.Kind;
 		int current = group.Setup.FormationId;
 		string? why = _editor.WhyFixed(group.Guid);
@@ -62,7 +62,7 @@ internal sealed class FormationField {
 	}
 
 	// What the foldout opens onto: why the formation cannot be set, the diagram of the group's own and how to read it.
-	private void DrawDetails(PlannedGroup group, string? why) {
+	private void DrawDetails(Es2PlannedGroup group, string? why) {
 		var kind = group.Kind;
 		int current = group.Setup.FormationId;
 		EditorText.Reason(why);

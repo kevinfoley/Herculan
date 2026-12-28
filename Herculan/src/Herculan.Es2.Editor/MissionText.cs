@@ -100,7 +100,7 @@ internal static class MissionText {
 	public static string Metres(int worldUnits) => $"{worldUnits / Engine.Render.WorldScale.WorldUnitsPerMeter:F0} m";
 
 	/// <summary>
-	/// Why a group kept out of the scene (<see cref="PlannedGroup.OffScene"/>) is not shown in it, in one sentence with how
+	/// Why a group kept out of the scene (<see cref="Es2PlannedGroup.OffScene"/>) is not shown in it, in one sentence with how
 	/// far from the player it arrives and how (<see cref="Arrival"/>): for the group's own view, or for a member's.
 	/// </summary>
 	/// <param name="verb">The arrival verb.</param>
@@ -320,7 +320,7 @@ internal static class MissionText {
 	public static string WaypointInSentence(int index) => FeatureMoves.WaypointInSentence(index);
 
 	/// <summary><see cref="Waypoint"/> as a label in the scene: "Start", "2".</summary>
-	public static string WaypointMark(int index) => index == 0 ? "Start" : index.ToString();
+	public static string WaypointMark(int index) => FeatureMoves.WaypointMark(index);
 
 	/// <summary>
 	/// How far a waypoint of a route lies from the one before it, along the ground:

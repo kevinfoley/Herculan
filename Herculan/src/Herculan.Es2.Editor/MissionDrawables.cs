@@ -23,11 +23,11 @@ internal sealed class MissionDrawables : IDisposable {
 	private readonly GpuMesh _terrainMesh;
 	private readonly MeshVertex[] _terrainVertices;
 	private readonly List<SceneItem> _items;
-	private readonly Func<SceneObject, bool> _isWaiting;
-	private readonly Func<SceneObject, bool> _inScene;
+	private readonly Func<Es2PlacedObject, bool> _isWaiting;
+	private readonly Func<Es2PlacedObject, bool> _inScene;
 	private readonly MissionScene _scene;
 
-	// The items of the objects out of the scene (MissionIndex.InScene), never drawn.
+	// The items of the objects out of the scene (Es2MissionIndex.InScene), never drawn.
 	private readonly List<SceneItem> _offScene = new();
 
 	// Each model's uploads, by model key: a celled shape's cells or else its flat mesh, its ground plane and its texture.
@@ -98,7 +98,7 @@ internal sealed class MissionDrawables : IDisposable {
 
 	/// <summary>
 	/// The items of the objects in the scene whose group waits on an action, which the settings may stop drawing. Those of
-	/// an object out of the scene (<see cref="MissionIndex.InScene"/>) are not among them: they are never drawn.
+	/// an object out of the scene (<see cref="Es2MissionIndex.InScene"/>) are not among them: they are never drawn.
 	/// </summary>
 	public List<SceneItem> WaitingItems { get; } = new();
 
@@ -107,7 +107,7 @@ internal sealed class MissionDrawables : IDisposable {
 	/// drawn so far uses it. An object with no model draws nothing.
 	/// </summary>
 	/// <param name="sceneObject">The object.</param>
-	public void Add(SceneObject sceneObject) {
+	public void Add(Es2PlacedObject sceneObject) {
 		if (DrawnModel(sceneObject) is not { } model || _objects.ContainsKey(sceneObject)) {
 			return;
 		}
@@ -115,7 +115,7 @@ internal sealed class MissionDrawables : IDisposable {
 		UploadModel(model);
 		var frames = sceneObject.Object.CellFrames;
 		uint? textureHandle = _modelTextures.TryGetValue(model.Key, out var texture) ? texture.Handle : null;
-		var draw = new ObjectDraw { Transform = MissionScene.TransformOf(sceneObject) };
+		var draw = new ObjectDraw { Transform = sceneObject.Transform };
 		var transform = draw.Transform;
 
 		// Every sequence on the cell its object shows, as the simulator gates them (WorldDrawItems): the first, or for a
@@ -223,14 +223,14 @@ internal sealed class MissionDrawables : IDisposable {
 	// The model <sceneObject> is drawn as: its own, or for a structure placed already fallen the wreck its type leaves, which
 	// the simulator draws in the building's place (WorldDrawItems.RefreshWreckItems); its own where the type leaves none.
 	// Nothing ticks, so the choice is made once: a starting condition edited builds a new object (SceneSync).
-	private SceneModel? DrawnModel(SceneObject sceneObject) =>
+	private SceneModel? DrawnModel(Es2PlacedObject sceneObject) =>
 		sceneObject.Object is BaseObject { ShowingHulk: true } structure && _scene.Hulk(structure.Type.HulkTypeIndex) is { } hulk
 			? hulk
 			: sceneObject.Model;
 
 	/// <summary>Stops drawing an object. Its model's uploads stay, for a redo to draw it again.</summary>
 	/// <param name="sceneObject">The object.</param>
-	public void Remove(SceneObject sceneObject) {
+	public void Remove(Es2PlacedObject sceneObject) {
 		if (!_objects.Remove(sceneObject, out var draw)) {
 			return;
 		}
@@ -267,7 +267,7 @@ internal sealed class MissionDrawables : IDisposable {
 	}
 
 	// Files an object's items as out of the scene, hidden for good, or as waiting, for the settings to show or hide.
-	private void FileItems(SceneObject sceneObject, ObjectDraw draw) {
+	private void FileItems(Es2PlacedObject sceneObject, ObjectDraw draw) {
 		if (!_inScene(sceneObject)) {
 			foreach (var item in draw.Items) {
 				item.Visible = false;
@@ -280,22 +280,22 @@ internal sealed class MissionDrawables : IDisposable {
 	}
 
 	/// <summary>The objects drawn now: in the scene, and not hidden as waiting by the settings.</summary>
-	public IEnumerable<SceneObject> Shown =>
+	public IEnumerable<Es2PlacedObject> Shown =>
 		_objects.Where(entry => entry.Value.Items.Count > 0 && entry.Value.Items[0].Visible).Select(entry => entry.Key);
 
 	/// <summary>Whether an object is among <see cref="Shown"/>.</summary>
 	/// <param name="sceneObject">The object.</param>
-	public bool IsShown(SceneObject sceneObject) =>
+	public bool IsShown(Es2PlacedObject sceneObject) =>
 		_objects.TryGetValue(sceneObject, out var draw) && draw.Items.Count > 0 && draw.Items[0].Visible;
 
 	/// <summary>Re-places an object's items where its simulation object now stands.</summary>
 	/// <param name="sceneObject">The object.</param>
-	public void Move(SceneObject sceneObject) {
+	public void Move(Es2PlacedObject sceneObject) {
 		if (!_objects.TryGetValue(sceneObject, out var draw)) {
 			return;
 		}
 
-		draw.Transform = MissionScene.TransformOf(sceneObject);
+		draw.Transform = sceneObject.Transform;
 		foreach (var item in draw.Items) {
 			item.Transform = draw.Transform;
 		}
@@ -361,7 +361,7 @@ internal sealed class MissionDrawables : IDisposable {
 		public readonly List<SceneItem> Items = new();
 	}
 
-	private readonly Dictionary<SceneObject, ObjectDraw> _objects = new(ReferenceEqualityComparer.Instance);
+	private readonly Dictionary<Es2PlacedObject, ObjectDraw> _objects = new(ReferenceEqualityComparer.Instance);
 
 	public void Dispose() {
 		foreach (var upload in _uploads) {

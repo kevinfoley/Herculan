@@ -4,7 +4,7 @@ namespace Herculan.Es2.Editor;
 /// <param name="deleter">The deleter.</param>
 /// <param name="index">The mission's index, which finds the object a selection names.</param>
 /// <param name="names">What the report calls the object.</param>
-internal sealed class ObjectDeleteTool(ObjectDeleter deleter, MissionIndex index, MissionNames names) : IEditorTool {
+internal sealed class ObjectDeleteTool(ObjectDeleter deleter, Es2MissionIndex index, MissionNames names) : IEditorTool {
 	/// <inheritdoc/>
 	public void RunRequest() {
 		if (deleter.TakeRequest() is { } deleting && deleter.Delete(deleting) is { } reason) {

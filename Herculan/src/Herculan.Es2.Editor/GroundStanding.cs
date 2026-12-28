@@ -16,7 +16,7 @@ internal static class GroundStanding {
 	/// <param name="x">The point's X.</param>
 	/// <param name="y">The point's Y.</param>
 	/// <param name="z">The point's Z.</param>
-	public static Vec3i Standing(HeightGrid terrain, SceneObject sceneObject, int x, int y, int z) => sceneObject.Object switch {
+	public static Vec3i Standing(HeightGrid terrain, Es2PlacedObject sceneObject, int x, int y, int z) => sceneObject.Object switch {
 		FlyerObject => new Vec3i(x, y, z == 0 ? FlyerObject.DefaultHoverHeight : z),
 		MechObject mech => new Vec3i(x, y, MissionScene.MechSpawnHeight(terrain, mech, new Vec3i(x, y, 0))),
 		_ => new Vec3i(x, y, terrain.HeightAtWorld(x, y))

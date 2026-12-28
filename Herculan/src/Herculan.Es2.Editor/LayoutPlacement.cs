@@ -34,14 +34,14 @@ internal sealed record PlacementTables(MechFormationTable Mechs, FlyerFormationT
 /// <param name="Squad">Whether it belongs to the squad.</param>
 /// <param name="Side">The side.</param>
 /// <param name="Place">Where it stands before the ground is read.</param>
-internal sealed record PlannedObject(ObjectKey Key, MissionUnitKind Kind, int TypeIndex, string? TypeName,
+internal sealed record Es2PlannedObject(ObjectKey Key, MissionUnitKind Kind, int TypeIndex, string? TypeName,
 	IReadOnlyList<short> WeaponRefs, IReadOnlyList<short> WeaponSecondary, short StartingCondition, short AiCruiseSpeed,
-	bool AiRadarActive, short Group, int MemberIndex, bool Squad, MissionSide Side, MissionMemberPlace Place);
+	bool AiRadarActive, short Group, int MemberIndex, bool Squad, MissionSide Side, MissionMemberPlace Place)
+	: PlannedObject(Key, TypeName, Group, MemberIndex, Squad);
 
 /// <summary>
-/// One row-16 group as placed: its place in the layout's row 16 (<see cref="Number"/> is what the editor shows), roster,
-/// side, the action it waits on (<c>-1</c> for none), its setup (<see cref="MissionPlacementRules.GroupSetup"/>) and the
-/// records it places, in roster order, the squad's in slot order.
+/// One row-16 group as placed, with its side, its setup (<see cref="MissionPlacementRules.GroupSetup"/>), its orders and the
+/// ground it paints.
 /// </summary>
 /// <param name="Guid">The group's row-16 GUID.</param>
 /// <param name="Position">Its place in the layout's row 16, from 0, the squad's 0.</param>
@@ -55,96 +55,55 @@ internal sealed record PlannedObject(ObjectKey Key, MissionUnitKind Kind, int Ty
 /// </param>
 /// <param name="Setup">Its setup (<see cref="MissionPlacementRules.GroupSetup"/>).</param>
 /// <param name="OwnPoint">The row-6 GUID of its own point when the layout has it, else <c>-1</c>.</param>
-/// <param name="StartPoints">
-/// The row-6 GUIDs its slot-0 route's first waypoint names, and the last's too when the route closes on its start, the
-/// point it stands on when it has none of its own; empty for none.
-/// </param>
+/// <param name="StartPoints">The row-6 GUIDs of its slot-0 route's start (<see cref="PlannedGroup.StartPoints"/>).</param>
 /// <param name="Orders">Its ten order slots' row-15 GUIDs, <c>-1</c> where unset.</param>
 /// <param name="Members">The records it places, in roster order, the squad's in slot order.</param>
 /// <param name="Pad">The ground it paints, read from its first member, or null.</param>
-internal sealed record PlannedGroup(short Guid, int Position, MissionUnitKind Kind, MissionSide Side, short DeploymentAction,
+internal sealed record Es2PlannedGroup(short Guid, int Position, MissionUnitKind Kind, MissionSide Side, short DeploymentAction,
 		bool Waiting, short ArrivalVerb, MissionGroupSetup Setup, short OwnPoint, IReadOnlyList<short> StartPoints,
-		IReadOnlyList<short> Orders, IReadOnlyList<ObjectKey> Members, MissionBasePad? Pad) {
-	/// <summary>Its number as the editor shows it (<see cref="MissionText.Number"/>).</summary>
-	public int Number => MissionText.Number(Position);
+		IReadOnlyList<short> Orders, IReadOnlyList<ObjectKey> Members, MissionBasePad? Pad)
+		: PlannedGroup(Guid, Position, LayoutPlacement.RowOf(Kind) ?? -1, DeploymentAction, Waiting, OwnPoint, StartPoints, Members) {
+	/// <summary>Where it stands, after a paints-ground group's snap to its tile.</summary>
+	public override Vec3i Point => Setup.Point;
 
-	/// <summary>Whether it is the player's squad: the layout's first group.</summary>
-	public bool IsSquad => Position == MissionPlacementRules.SquadGroupIndex;
+	/// <inheritdoc/>
+	public override int Heading => Setup.Heading;
 
 	/// <summary>
 	/// Whether the group is kept out of the scene, by the user's choice:
 	/// it waits on an action whose verb brings it in by drop pod or on foot, at a point picked about the player when the
 	/// action fires (docs/retail/simulation/mission-deployment.md#arrival--group_deploymentcheck-004236c4), so retail neither
-	/// draws nor touches it before then and never uses its own point. Its members are still built and indexed, and selected
-	/// from the outliner; only the scene leaves them out: not drawn, picked, boxed, labelled, framed or given move handles.
+	/// draws nor touches it before then and never uses its own point.
 	/// A structure group stays in the scene whatever its action's verb: DBSIM builds a held-back structure at load where it
 	/// is placed, footprint and pad included (docs/retail/simulation/mission-deployment.md#held-back-structures-stand-from-the-start).
 	/// </summary>
-	public bool OffScene => Waiting && Kind != MissionUnitKind.Base && ArrivalVerb is MissionAction.VerbPodWide
+	public override bool OffScene => Waiting && Kind != MissionUnitKind.Base && ArrivalVerb is MissionAction.VerbPodWide
 		or MissionAction.VerbPodNarrow or MissionAction.VerbWalkBehind or MissionAction.VerbWalkAhead;
 }
 
-/// <summary>
-/// Every group, every placed roster record, and every route, trigger area and action of a layout, as
-/// <see cref="LayoutPlacement.Place"/> places them.
-/// </summary>
-internal sealed class LayoutPlan {
-	private readonly Dictionary<short, PlannedGroup> _groups;
-	private readonly Dictionary<ObjectKey, PlannedObject> _objects;
-	private readonly Dictionary<short, PlannedRoute> _routes;
-	private readonly Dictionary<short, PlannedArea> _areas;
-	private readonly Dictionary<short, PlannedAction> _actions;
+/// <summary>A layout as <see cref="LayoutPlacement.Place"/> places it.</summary>
+internal sealed class Es2LayoutPlan(Es2MissionLayout layout, IReadOnlyList<Es2PlannedGroup> groups,
+		IReadOnlyList<Es2PlannedObject> objects, IReadOnlyList<PlannedRoute> routes, IReadOnlyList<PlannedArea> areas,
+		IReadOnlyList<PlannedAction> actions) : LayoutPlan(layout, groups, objects, routes, areas, actions) {
+	/// <inheritdoc cref="LayoutPlan.Layout"/>
+	public new Es2MissionLayout Layout => (Es2MissionLayout)base.Layout;
 
-	public LayoutPlan(Es2MissionLayout layout, IReadOnlyList<PlannedGroup> groups, IReadOnlyList<PlannedObject> objects,
-			IReadOnlyList<PlannedRoute> routes, IReadOnlyList<PlannedArea> areas, IReadOnlyList<PlannedAction> actions) {
-		Layout = layout;
-		Groups = groups;
-		Objects = objects;
-		Routes = routes;
-		Areas = areas;
-		Actions = actions;
-		_groups = groups.GroupBy(group => group.Guid).ToDictionary(same => same.Key, same => same.First());
-		_objects = objects.ToDictionary(placed => placed.Key);
-		_routes = routes.ToDictionary(route => route.Guid);
-		_areas = areas.ToDictionary(area => area.Guid);
-		_actions = actions.ToDictionary(action => action.Guid);
-	}
+	/// <inheritdoc cref="LayoutPlan.Groups"/>
+	public new IReadOnlyList<Es2PlannedGroup> Groups { get; } = groups;
 
-	/// <summary>The layout placed.</summary>
-	public Es2MissionLayout Layout { get; }
+	/// <summary><inheritdoc cref="LayoutPlan.Objects"/> The spawn pass walks them in this order.</summary>
+	public new IReadOnlyList<Es2PlannedObject> Objects { get; } = objects;
 
-	/// <summary>Every row-16 entry, in layout order; the first is group 0, the squad's.</summary>
-	public IReadOnlyList<PlannedGroup> Groups { get; }
+	/// <inheritdoc cref="LayoutPlan.Group"/>
+	public new Es2PlannedGroup? Group(short guid) => (Es2PlannedGroup?)base.Group(guid);
 
-	/// <summary>
-	/// Every roster record a group places, in the order the spawn pass walks them: the hercs, the flyers, then the structures
-	/// and ground vehicles, each in layout order, then the squad's hercs in group 0's slot order.
-	/// </summary>
-	public IReadOnlyList<PlannedObject> Objects { get; }
-
-	/// <summary>Every row-8 route with a waypoint that stands somewhere, in layout order.</summary>
-	public IReadOnlyList<PlannedRoute> Routes { get; }
-
-	/// <summary>Every row-9 trigger area that stands somewhere, in layout order.</summary>
-	public IReadOnlyList<PlannedArea> Areas { get; }
-
-	/// <summary>Every row-10 action, in layout order.</summary>
-	public IReadOnlyList<PlannedAction> Actions { get; }
-
-	public PlannedGroup? Group(short guid) => _groups.GetValueOrDefault(guid);
+	/// <inheritdoc cref="LayoutPlan.Object"/>
+	public new Es2PlannedObject? Object(ObjectKey key) => (Es2PlannedObject?)base.Object(key);
 
 	/// <summary>Whether a group's first order slot names a sleep order, so it starts the mission asleep.</summary>
 	/// <param name="guid">The group's row-16 GUID.</param>
 	public bool Asleep(short guid) => Group(guid)?.Orders is [var first, ..] && first != -1
 		&& Layout.Entry<MissionOrder22>(first)?.Fields.Verb == MissionOrder.VerbSleep;
-
-	public PlannedObject? Object(ObjectKey key) => _objects.GetValueOrDefault(key);
-
-	public PlannedRoute? Route(short guid) => _routes.GetValueOrDefault(guid);
-
-	public PlannedArea? Area(short guid) => _areas.GetValueOrDefault(guid);
-
-	public PlannedAction? Action(short guid) => _actions.GetValueOrDefault(guid);
 }
 
 /// <summary>
@@ -183,10 +142,10 @@ internal static class LayoutPlacement {
 	/// <param name="layout">The layout.</param>
 	/// <param name="tables">The placement tables.</param>
 	/// <param name="overrides">The placements read in place of the layout's, or null for none.</param>
-	public static LayoutPlan Place(Es2MissionLayout layout, PlacementTables tables, PlacementOverrides? overrides = null) {
+	public static Es2LayoutPlan Place(Es2MissionLayout layout, PlacementTables tables, PlacementOverrides? overrides = null) {
 		overrides ??= PlacementOverrides.None;
 		var groupEntries = layout.Entries<MissionGroup164>();
-		var groups = new List<PlannedGroup>(groupEntries.Count);
+		var groups = new List<Es2PlannedGroup>(groupEntries.Count);
 		var members = new List<(MissionUnitKind Kind, IReadOnlyList<ObjectKey?> Members)>(groupEntries.Count);
 		for (int number = 0; number < groupEntries.Count; number++) {
 			var entry = groupEntries[number];
@@ -209,7 +168,7 @@ internal static class LayoutPlacement {
 
 			short action = fields.DeploymentActionRef;
 			short? verb = action != -1 ? layout.Entry<MissionAction82>(action)?.Fields.Verb : null;
-			groups.Add(new PlannedGroup(entry.Guid, number, kind,
+			groups.Add(new Es2PlannedGroup(entry.Guid, number, kind,
 				fields.Side == (short)MissionSide.Cybrid ? MissionSide.Cybrid : MissionSide.Human, action, verb != null,
 				verb ?? -1, setup, ownPoint, starts, fields.OrderRefs.ToArray(), [], null));
 		}
@@ -229,7 +188,7 @@ internal static class LayoutPlacement {
 		var mechClaims = MissionPlacementRules.ClaimMembers(MissionUnitKind.Mech, members);
 		var flyerClaims = MissionPlacementRules.ClaimMembers(MissionUnitKind.Flyer, members);
 		var baseClaims = MissionPlacementRules.ClaimMembers(MissionUnitKind.Base, members);
-		var objects = new List<PlannedObject>();
+		var objects = new List<Es2PlannedObject>();
 
 		foreach (var entry in layout.Entries<MechRosterEntry144>()) {
 			var key = new ObjectKey(MechRow, entry.Guid);
@@ -254,7 +213,7 @@ internal static class LayoutPlacement {
 			var group = groups[claim.Group];
 			var place = MissionPlacementRules.PlaceFlyer(group.Setup, tables.Flyers, claim.MemberIndex,
 				OwnPoint(layout, key, flyer.PositionRef, overrides), Heading(layout, flyer.HeadingRef));
-			objects.Add(new PlannedObject(key, MissionUnitKind.Flyer, flyer.TypeIndex, tables.FlyerNames?[flyer.TypeIndex], [], [],
+			objects.Add(new Es2PlannedObject(key, MissionUnitKind.Flyer, flyer.TypeIndex, tables.FlyerNames?[flyer.TypeIndex], [], [],
 				MissionPlacement.PristineCondition, 0, false, group.Guid, claim.MemberIndex, false, group.Side, place));
 		}
 
@@ -268,7 +227,7 @@ internal static class LayoutPlacement {
 			var group = groups[claim.Group];
 			var place = MissionPlacementRules.PlaceStructure(group.Setup, tables.Bases, claim.MemberIndex,
 				OwnPoint(layout, key, structure.PositionRef, overrides), Heading(layout, structure.HeadingRef));
-			objects.Add(new PlannedObject(key, MissionUnitKind.Base, structure.TypeIndex, null, [], [],
+			objects.Add(new Es2PlannedObject(key, MissionUnitKind.Base, structure.TypeIndex, null, [], [],
 				structure.StartingCondition, 0, false, group.Guid, claim.MemberIndex, false, group.Side, place));
 		}
 
@@ -301,12 +260,12 @@ internal static class LayoutPlacement {
 		}
 
 		var (routes, areas, actions) = LayoutFeatures.Place(layout, RouteUses(layout, groups), overrides);
-		return new LayoutPlan(layout, groups, objects, routes, areas, actions);
+		return new Es2LayoutPlan(layout, groups, objects, routes, areas, actions);
 	}
 
 	// The route each order of each group refers to. A group walks only its slot-0 order's
 	// (docs/retail/simulation/ai-goals.md#the-route-cursor-is-loaded-once).
-	private static IEnumerable<RouteUse> RouteUses(Es2MissionLayout layout, IReadOnlyList<PlannedGroup> groups) {
+	private static IEnumerable<RouteUse> RouteUses(Es2MissionLayout layout, IReadOnlyList<Es2PlannedGroup> groups) {
 		foreach (var group in groups) {
 			for (int slot = 0; slot < group.Orders.Count; slot++) {
 				if (group.Orders[slot] != -1 && layout.Entry<MissionOrder22>(group.Orders[slot])?.Fields is { RouteRef: not -1 } order) {
@@ -316,7 +275,7 @@ internal static class LayoutPlacement {
 		}
 	}
 
-	private static PlannedObject Herc(ObjectKey key, MechRosterEntry144 herc, PlacementTables tables, PlannedGroup group,
+	private static Es2PlannedObject Herc(ObjectKey key, MechRosterEntry144 herc, PlacementTables tables, Es2PlannedGroup group,
 			int memberIndex, bool squad, MissionMemberPlace place) =>
 		new(key, MissionUnitKind.Mech, herc.TypeIndex, tables.MechNames?[herc.TypeIndex], herc.WeaponRefs.ToArray(),
 			herc.WeaponSecondary.ToArray(), herc.StartingCondition, herc.AiCruiseSpeed, herc.AiRadarActive != 0, group.Guid,
@@ -365,7 +324,9 @@ internal static class LayoutPlacement {
 		_ => (MissionUnitKind)(-1)
 	};
 
-	private static int? RowOf(MissionUnitKind kind) => kind switch {
+	/// <summary>The roster row a kind's records are in, or null for an unknown kind.</summary>
+	/// <param name="kind">The kind.</param>
+	internal static int? RowOf(MissionUnitKind kind) => kind switch {
 		MissionUnitKind.Mech => MechRow,
 		MissionUnitKind.Flyer => FlyerRow,
 		MissionUnitKind.Base => BaseRow,

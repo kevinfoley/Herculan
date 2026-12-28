@@ -1,17 +1,13 @@
 using System.Numerics;
-using HercWorks.Core.Data.File.Msn;
 using Herculan.Engine.Numerics;
 using Herculan.Engine.Platform;
 using Herculan.Engine.Render;
-using Herculan.Es2.Cockpit;
-using Herculan.Es2.Sim;
-using Herculan.Es2.World;
 using ImGuiNET;
 
 namespace Herculan.Es2.Editor;
 
 /// <summary>
-/// The mission's non-object features drawn over the scene: trigger areas, routes, base pads and the
+/// The mission's non-object features drawn over the scene: trigger areas, routes, the squares of ground groups lay and the
 /// mission box with its two margins, as lines laid on the terrain, plus their ImGui labels, the waypoint pick and the
 /// tint over a selected area's ground. Every feature is the layout's (<see cref="MissionIndex"/>), by GUID, a conditional
 /// one included, so a route or area the mission as opened leaves out is drawn and picked like any other.
@@ -33,15 +29,20 @@ internal sealed class MissionOverlay {
 	private const float WaypointPickRadius = 8f;
 
 	private readonly MissionIndex _index;
+	private readonly SceneRules _rules;
 	private readonly DrapedLines _drape;
 	private List<(PlannedArea Area, List<Vector3> Lines, Vector3 Color)> _areas = new();
 	private List<(PlannedRoute Route, List<Vector3> Lines, Vector3 Color)> _routes = new();
 	private readonly List<(List<Vector3> Lines, Vector3 Color)> _box = new();
-	private readonly List<(MissionBasePad Pad, List<Vector3> Lines)> _pads = new();
+	private readonly List<(GroupTile Tile, List<Vector3> Lines)> _tiles = new();
 	private MissionBox _boxShape;
 
-	public MissionOverlay(MissionIndex index, DrapedLines drape) {
+	/// <param name="index">The mission's index.</param>
+	/// <param name="rules">The game's rules.</param>
+	/// <param name="drape">What lays the lines on the ground.</param>
+	public MissionOverlay(MissionIndex index, SceneRules rules, DrapedLines drape) {
 		_index = index;
+		_rules = rules;
 		_drape = drape;
 		Rebuild();
 	}
@@ -53,12 +54,12 @@ internal sealed class MissionOverlay {
 	}
 
 	/// <summary>
-	/// Lays again the route, area and pad lines the index now places elsewhere, as a drag's preview moves them; a route or
+	/// Lays again the route, area and square lines the index now places elsewhere, as a drag's preview moves them; a route or
 	/// area that stands where it stood keeps its lines.
 	/// </summary>
 	public void Replan() => Lay(keep: true);
 
-	// Lays the route, area and pad lines from the index, keeping a feature's old lines when <keep> and it has not moved.
+	// Lays the route, area and square lines from the index, keeping a feature's old lines when <keep> and it has not moved.
 	private void Lay(bool keep) {
 		var oldAreas = keep ? _areas.ToDictionary(entry => entry.Area.Guid) : null;
 		_areas = new List<(PlannedArea, List<Vector3>, Vector3)>(_index.Areas.Count);
@@ -80,9 +81,11 @@ internal sealed class MissionOverlay {
 			_routes.Add((route, lines, color));
 		}
 
-		_pads.Clear();
-		foreach (var pad in _index.BasePads) {
-			_pads.Add((pad, PadLines(pad)));
+		_tiles.Clear();
+		foreach (var tile in _rules.Tiles) {
+			var lines = new List<Vector3>();
+			_drape.AddRectangle(lines, tile.A, tile.B);
+			_tiles.Add((tile, lines));
 		}
 	}
 
@@ -92,8 +95,8 @@ internal sealed class MissionOverlay {
 		_box.Clear();
 		if (!box.IsEmpty) {
 			AddBox(box, BoxColor);
-			AddBox(box.Grown(HddMap.Margin), MapExtentColor);
-			AddBox(box.Grown(MissionObjectives.RulesOfEngagementMargin), AbortColor);
+			AddBox(box.Grown(_rules.MapMargin), MapExtentColor);
+			AddBox(box.Grown(_rules.LostMargin), AbortColor);
 		}
 	}
 
@@ -117,14 +120,6 @@ internal sealed class MissionOverlay {
 	private List<Vector3> RouteLines(PlannedRoute route) {
 		var lines = new List<Vector3>();
 		_drape.AddPolyline(lines, route.Points);
-		return lines;
-	}
-
-	private List<Vector3> PadLines(MissionBasePad pad) {
-		var (x, y) = pad.TileOrigin;
-		int size = pad.Layout.TileSize;
-		var lines = new List<Vector3>();
-		_drape.AddRectangle(lines, new Vec3i(x, y, 0), new Vec3i(x + size, y + size, 0));
 		return lines;
 	}
 
@@ -155,11 +150,13 @@ internal sealed class MissionOverlay {
 	/// </summary>
 	private Vector3 AreaColor(PlannedArea area) {
 		foreach (short guid in area.TestedBy) {
-			return _index.Action(guid)?.Type switch {
-				MissionAction.SubjectPlayer or MissionAction.SubjectPlayerGroup => PlayerTriggerColor,
-				>= MissionAction.SubjectTargetMech => TargetTriggerColor,
-				_ => GroupTriggerColor
-			};
+			return _index.Action(guid) is { } action
+				? _rules.TripperOf(action) switch {
+					AreaTripper.Player => PlayerTriggerColor,
+					AreaTripper.Target => TargetTriggerColor,
+					_ => GroupTriggerColor
+				}
+				: GroupTriggerColor;
 		}
 
 		return UntestedTriggerColor;
@@ -184,10 +181,10 @@ internal sealed class MissionOverlay {
 
 		if (settings.ShowBasePads) {
 			var selectedGroup = selection.Current is GroupSelection group ? _index.Group(group.Guid) : null;
-			foreach (var (pad, lines) in _pads) {
-				if (selectedGroup != null && pad.GroupIndex == selectedGroup.Position) {
+			foreach (var (tile, lines) in _tiles) {
+				if (selectedGroup != null && tile.Position == selectedGroup.Position) {
 					highlighted.AddRange(lines);
-					AddSnap(highlighted, selectedGroup.Setup);
+					AddSnap(highlighted, tile.From, selectedGroup.Point);
 				} else {
 					OverlayDrawing.DrawLines(wireframe, camera, aspect, lines, PadColor);
 				}
@@ -232,29 +229,23 @@ internal sealed class MissionOverlay {
 
 	/// <summary>
 	/// The routes the selection lights up, by GUID: the selected route, the route a selected group walks, or
-	/// the route an order-complete objective is about.
+	/// the route a selection only the game has is about (<see cref="SceneRules.RouteOf"/>).
 	/// </summary>
 	private HashSet<short> SelectedRoutes(SelectionState selection) => selection.Current switch {
 		RouteSelection route => [route.Guid],
 		GroupSelection selected =>
 			_index.Routes.Where(route => route.WalkedBy.Contains(selected.Guid)).Select(route => route.Guid).ToHashSet(),
-		ObjectiveSelection selected when _index.Layout.Objectives.FirstOrDefault(objective => objective.Index == selected.Record)
-				is { Fields: { ConditionCode: MissionObjective.ConditionOrderComplete, RouteRef: not -1 } record } =>
-			[record.RouteRef],
-		_ => []
+		_ => _rules.RouteOf(selection.Current) is { } own ? [own] : []
 	};
 
-	/// <summary>
-	/// The paints-ground snap of one group: a post at the point the mission authored and a line from
-	/// it to where the formation's fixed spot in the tile puts the group.
-	/// </summary>
-	private void AddSnap(List<Vector3> into, MissionGroupSetup setup) {
-		if (setup.AuthoredPoint == setup.Point) {
+	// A group's move onto its square: a post at the point the mission gives it and a line from it to where it stands.
+	private void AddSnap(List<Vector3> into, Vec3i from, Vec3i to) {
+		if (from == to) {
 			return;
 		}
 
-		_drape.AddPost(into, setup.AuthoredPoint.X, setup.AuthoredPoint.Y, DrapedLines.PostHeight / 2);
-		_drape.AddEdge(into, setup.AuthoredPoint, setup.Point);
+		_drape.AddPost(into, from.X, from.Y, DrapedLines.PostHeight / 2);
+		_drape.AddEdge(into, from, to);
 	}
 
 	private void AddPosts(List<Vector3> into, AreaShape area) {
@@ -271,8 +262,8 @@ internal sealed class MissionOverlay {
 
 	/// <summary>
 	/// The labels: each area's number at its centre, each walked route's number at its first
-	/// waypoint, and the selected route's waypoints, "Start" and then their numbers (<see cref="MissionText.WaypointMark"/>). An
-	/// area and a route are numbered as the editor numbers them everywhere (<see cref="MissionText.Number"/>). Drawn into ImGui's
+	/// waypoint, and the selected route's waypoints, "Start" and then their numbers (<see cref="FeatureMoves.WaypointMark"/>). An
+	/// area and a route are numbered as the editor numbers them everywhere (<see cref="RecordName.NumberAt"/>). Drawn into ImGui's
 	/// background list, so they sit under every panel.
 	/// </summary>
 	public void DrawLabels(Camera camera, EditorSettings settings, SelectionState selection) {
@@ -312,7 +303,7 @@ internal sealed class MissionOverlay {
 				drawList.AddCircleFilled(at, ScaledImGui.Scaled(waypointSelected ? 5f : 3f), OverlayDrawing.Pack(dotColor));
 
 				if (selected) {
-					OverlayDrawing.Label(drawList, at + new Vector2(ScaledImGui.Scaled(6f), 0f), MissionText.WaypointMark(i), OverlayDrawing.SelectedColor);
+					OverlayDrawing.Label(drawList, at + new Vector2(ScaledImGui.Scaled(6f), 0f), FeatureMoves.WaypointMark(i), OverlayDrawing.SelectedColor);
 				} else if (i == 0 && route.Walked) {
 					OverlayDrawing.Label(drawList, at + new Vector2(ScaledImGui.Scaled(6f), 0f), $"Route {route.Number}", color);
 				}
@@ -366,7 +357,7 @@ internal sealed class MissionOverlay {
 		double bestSize = double.MaxValue;
 		foreach (var (area, _, _) in _areas) {
 			var shape = area.Area;
-			if (!Contains(shape, ground)) {
+			if (!_rules.Contains(shape, ground)) {
 				continue;
 			}
 
@@ -381,9 +372,4 @@ internal sealed class MissionOverlay {
 
 		return best is { } hit ? new AreaSelection(hit.Guid) : null;
 	}
-
-	// Whether a point is inside an area, by the simulator's own test.
-	private static bool Contains(AreaShape shape, Vec3i point) =>
-		new MissionTriggerArea(shape.Circle ? MissionTriggerShape.Circle : MissionTriggerShape.Box, shape.A, shape.B, shape.Radius)
-			.Contains(point);
 }

@@ -16,7 +16,7 @@ namespace Herculan.Es2.Editor;
 internal sealed class DropPreview {
 	private readonly EditorMission _mission;
 	private readonly MissionDrawables _drawables;
-	private readonly List<(SceneObject Ghost, int Slot)> _ghosts = [];
+	private readonly List<(Es2PlacedObject Ghost, int Slot)> _ghosts = [];
 	private ToolboxDrag? _for;
 	private bool _shown;
 
@@ -77,7 +77,7 @@ internal sealed class DropPreview {
 			var types = BaseTemplates.All[wanted.TypeIndex].Types;
 			for (int slot = 0; slot < types.Count; slot++) {
 				if (_mission.Placer.Ghost(types[slot], wanted.Side) is { } member) {
-					_ghosts.Add((member, slot));
+					_ghosts.Add((new Es2PlacedObject(Es2PlacedObject.NoRecord, member), slot));
 				}
 			}
 
@@ -91,7 +91,7 @@ internal sealed class DropPreview {
 			_ => _mission.Placer.Ghost(wanted.TypeIndex, wanted.Side)
 		};
 		if (ghost != null) {
-			_ghosts.Add((ghost, 0));
+			_ghosts.Add((new Es2PlacedObject(Es2PlacedObject.NoRecord, ghost), 0));
 		}
 	}
 

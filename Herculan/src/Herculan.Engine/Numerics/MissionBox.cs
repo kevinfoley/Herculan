@@ -1,11 +1,9 @@
-using Herculan.Engine.Numerics;
-
-namespace Herculan.Es2.World;
+namespace Herculan.Engine.Numerics;
 
 /// <summary>
-/// <c>Mission_Box</c> (<c>004aa6c4</c>..<c>d0</c>) — the bounding box of <c>script.dat</c> block 1's
-/// coordinate list, which <c>DBSim_LoadScriptDat</c> (<c>00424308</c>) accumulates as it reads the
-/// block.
+/// The extent of a mission's points in the ground plane, in world units. ES2's is <c>Mission_Box</c>
+/// (<c>004aa6c4</c>..<c>d0</c>), the bounding box of <c>script.dat</c> block 1's coordinate list, which
+/// <c>DBSim_LoadScriptDat</c> (<c>00424308</c>) accumulates as it reads the block.
 /// </summary>
 public readonly record struct MissionBox(int MinX, int MinY, int MaxX, int MaxY) {
 	/// <summary>Whether the box holds anything: a mission with no coordinates leaves it inverted.</summary>

@@ -1,4 +1,5 @@
-﻿using Herculan.Es2.World;
+﻿using Herculan.Engine.Numerics;
+using Herculan.Es2.World;
 
 namespace Herculan.Es2.Sim;
 

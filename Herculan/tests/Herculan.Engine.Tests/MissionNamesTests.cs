@@ -11,7 +11,7 @@ namespace Herculan.Engine.Tests;
 
 /// <summary>
 /// The editor's names for groups and objects (<see cref="MissionNames"/>), and which later order slots an objective reads
-/// (<see cref="MissionIndex.ObjectivesReadingOrder"/>), which decides whether the order view offers a later order's route,
+/// (<see cref="Es2MissionIndex.ObjectivesReadingOrder"/>), which decides whether the order view offers a later order's route,
 /// over small synthetic missions.
 /// </summary>
 public class MissionNamesTests {
@@ -82,7 +82,7 @@ public class MissionNamesTests {
 		return words;
 	}
 
-	private static MissionIndex Index(SyntheticMsn msn) =>
+	private static Es2MissionIndex Index(SyntheticMsn msn) =>
 		new(LayoutPlacement.Place(Es2MissionLayout.Build(new MissionFileTransformer().Parse(msn.Bytes())!), LayoutFeaturesTests.Tables),
-			new Dictionary<ObjectKey, SceneObject>());
+			[]);
 }

@@ -24,7 +24,7 @@ internal sealed class TriggerThenCountdowns {
 	// holds (PropertiesPanelLayoutTests); the retail training missions chain countdowns up to eight deep.
 	private const int OpenLevels = 2;
 
-	private readonly MissionIndex _index;
+	private readonly Es2MissionIndex _index;
 	private readonly ActionEditor _editor;
 	private readonly PanelLinks _links;
 	private readonly Action<short, bool, HashSet<short>> _drawRunsOut;
@@ -33,7 +33,7 @@ internal sealed class TriggerThenCountdowns {
 
 	/// <param name="drawRunsOut">Draws a countdown's own trigger's Then list under "when it runs out": the trigger, whether locked, and the triggers open up the chain.</param>
 	/// <param name="summaryRunsOut">The same read-only.</param>
-	public TriggerThenCountdowns(MissionIndex index, ActionEditor editor, PanelLinks links,
+	public TriggerThenCountdowns(Es2MissionIndex index, ActionEditor editor, PanelLinks links,
 			Action<short, bool, HashSet<short>> drawRunsOut, Action<short, HashSet<short>> summaryRunsOut) {
 		_index = index;
 		_editor = editor;

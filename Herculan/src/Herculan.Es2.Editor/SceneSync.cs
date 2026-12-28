@@ -16,7 +16,7 @@ namespace Herculan.Es2.Editor;
 /// all, where it stood. Terrain and models are not loaded again, nothing is written to disk, no mission is loaded and no
 /// <c>script.dat</c> is generated.
 ///
-/// <para>It then builds again the <see cref="MissionIndex"/>, the pick spheres, the overlays' lines and the mission check
+/// <para>It then builds again the <see cref="Es2MissionIndex"/>, the pick spheres, the overlays' lines and the mission check
 /// (<see cref="MissionLint"/>), and tells the drawing what left and what joined the scene.</para>
 ///
 /// <para>A selection names a <c>.MSN</c> record, so it needs no mapping: it is kept while the <c>.MSN</c> has its record
@@ -31,7 +31,7 @@ internal sealed class SceneSync {
 	private readonly MissionScene _scene;
 	private readonly SimWorld _world;
 	private readonly PlacementTables _tables;
-	private readonly MissionIndex _index;
+	private readonly Es2MissionIndex _index;
 	private readonly MissionOverlay _overlay;
 	private readonly ScenePicker _picker;
 	private readonly MissionOutliner _outliner;
@@ -41,9 +41,9 @@ internal sealed class SceneSync {
 	private HeightGrid _terrain => _world.Terrain;
 
 	// Every object built for the mission, by the record it stands for, the latest first.
-	private readonly Dictionary<ObjectKey, List<SceneObject>> _built = new();
+	private readonly Dictionary<ObjectKey, List<Es2PlacedObject>> _built = new();
 
-	public SceneSync(Es2MissionDocument source, MissionScene scene, PlacementTables tables, MissionIndex index,
+	public SceneSync(Es2MissionDocument source, MissionScene scene, PlacementTables tables, Es2MissionIndex index,
 			MissionOverlay overlay, ScenePicker picker, MissionOutliner outliner, SelectionState selection) {
 		_source = source;
 		_scene = scene;
@@ -55,24 +55,24 @@ internal sealed class SceneSync {
 		_outliner = outliner;
 		_selection = selection;
 		foreach (var placed in index.Objects) {
-			_built[index.KeyOf(placed)!.Value] = [placed];
+			_built[placed.Key] = [placed];
 		}
 	}
 
 	/// <summary>Raised with each object a sync puts in the scene, for whatever draws it.</summary>
-	public event Action<SceneObject>? Added;
+	public event Action<Es2PlacedObject>? Added;
 
 	/// <summary>Raised with each object a sync takes out of the scene, for whatever draws it.</summary>
-	public event Action<SceneObject>? Removed;
+	public event Action<Es2PlacedObject>? Removed;
 
 	/// <summary>Raised once a sync is done, for whatever reads the indices.</summary>
 	public event Action? Rebuilt;
 
 	/// <summary>Raised with each object whose simulation object has moved, for whatever draws it.</summary>
-	public event Action<SceneObject>? Moved;
+	public event Action<Es2PlacedObject>? Moved;
 
 	/// <summary>Every object built for the mission, in the scene or kept for an undo or redo to put back.</summary>
-	public IEnumerable<SceneObject> Built => _built.Values.SelectMany(objects => objects);
+	public IEnumerable<Es2PlacedObject> Built => _built.Values.SelectMany(objects => objects);
 
 	/// <summary>
 	/// The objects for the records a plan places, each built for its record (<see cref="MissionScene.CreateObject"/>)
@@ -81,11 +81,11 @@ internal sealed class SceneSync {
 	/// <param name="scene">The mission scene.</param>
 	/// <param name="source">The mission.</param>
 	/// <param name="plan">The plan.</param>
-	public static Dictionary<ObjectKey, SceneObject> Create(MissionScene scene, Es2MissionDocument source, LayoutPlan plan) {
-		var objects = new Dictionary<ObjectKey, SceneObject>();
+	public static IReadOnlyList<Es2PlacedObject> Create(MissionScene scene, Es2MissionDocument source, Es2LayoutPlan plan) {
+		var objects = new List<Es2PlacedObject>();
 		foreach (var planned in plan.Objects) {
 			if (scene.CreateObject(PlacementOf(planned)) is { } placed) {
-				objects[planned.Key] = placed;
+				objects.Add(new Es2PlacedObject(planned.Key, placed));
 			}
 		}
 
@@ -97,7 +97,7 @@ internal sealed class SceneSync {
 	/// from the layout. The editor binds no action and ticks nothing, so its roster slot and group index, which only the
 	/// game's load binds by, are -1, and the actions and writes that load binds are left unset.
 	/// </summary>
-	public static MissionPlacement PlacementOf(PlannedObject planned) {
+	public static MissionPlacement PlacementOf(Es2PlannedObject planned) {
 		var place = planned.Place;
 		return new MissionPlacement(planned.Kind, planned.TypeIndex, planned.TypeName,
 			SlotIndex: -1, GroupIndex: -1,
@@ -142,7 +142,7 @@ internal sealed class SceneSync {
 	public void Sync() {
 		var plan = LayoutPlacement.Place(_source.Layout, _tables);
 		var before = _index.Objects.ToHashSet(ReferenceEqualityComparer.Instance);
-		var objects = new Dictionary<ObjectKey, SceneObject>();
+		var objects = new List<Es2PlacedObject>();
 		var placedNow = new HashSet<object>(ReferenceEqualityComparer.Instance);
 		foreach (var planned in plan.Objects) {
 			var placement = PlacementOf(planned);
@@ -152,7 +152,7 @@ internal sealed class SceneSync {
 			}
 
 			placedNow.Add(placed);
-			objects[planned.Key] = placed;
+			objects.Add(placed);
 			placed.Placement = placement;
 			placed.Object.Side = placement.Side;
 			Stand(placed, plan.Asleep(planned.Group));
@@ -203,7 +203,7 @@ internal sealed class SceneSync {
 	/// <param name="sceneObject">The object.</param>
 	/// <param name="position">The position.</param>
 	/// <param name="heading">The heading.</param>
-	public void Place(SceneObject sceneObject, Vec3i position, int heading) {
+	public void Place(Es2PlacedObject sceneObject, Vec3i position, int heading) {
 		sceneObject.Object.Position = position;
 		sceneObject.Object.Face(heading);
 		_picker.Move(sceneObject);
@@ -212,7 +212,7 @@ internal sealed class SceneSync {
 
 	// Stands an object where its placement puts it, as the spawn pass does and the editor draws it (GroundStanding.Settled);
 	// touched only when that moved it. <asleep> is whether its group starts the mission asleep.
-	private void Stand(SceneObject placed, bool asleep) {
+	private void Stand(Es2PlacedObject placed, bool asleep) {
 		var placement = placed.Placement;
 		var position = GroundStanding.Settled(_terrain, placed.Object, MissionScene.SpawnPosition(_terrain, placed.Object, placement),
 			asleep);
@@ -225,7 +225,7 @@ internal sealed class SceneSync {
 	// A type that differs is a chassis changed, or a random table set, a fit that differs a fit changed (MachineFitter), and
 	// a condition that differs one set (StartingConditionEditor); each needs an object of its own, since a mech's loadout and
 	// a structure's damage are built with it.
-	private SceneObject? Reuse(ObjectKey key, MissionPlacement placement, HashSet<object> placedNow) {
+	private Es2PlacedObject? Reuse(ObjectKey key, MissionPlacement placement, HashSet<object> placedNow) {
 		if (!_built.TryGetValue(key, out var objects)) {
 			return null;
 		}
@@ -245,13 +245,15 @@ internal sealed class SceneSync {
 
 	// A new object for a record no built object stands for, filed under it; null for a type the install has nothing for,
 	// which the open leaves out too.
-	private SceneObject? Build(ObjectKey key, MissionPlacement placement) {
-		if (_scene.CreateObject(placement) is not { } placed) {
+	private Es2PlacedObject? Build(ObjectKey key, MissionPlacement placement) {
+		if (_scene.CreateObject(placement) is not { } built) {
 			return null;
 		}
 
+		var placed = new Es2PlacedObject(key, built);
+
 		if (!_built.TryGetValue(key, out var objects)) {
-			_built[key] = objects = new List<SceneObject>();
+			_built[key] = objects = new List<Es2PlacedObject>();
 		}
 
 		objects.Insert(0, placed);

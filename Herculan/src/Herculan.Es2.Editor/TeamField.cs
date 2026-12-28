@@ -10,10 +10,10 @@ namespace Herculan.Es2.Editor;
 /// squad's is shown fixed, with no note.
 /// </summary>
 internal sealed class TeamField {
-	private readonly MissionIndex _index;
+	private readonly Es2MissionIndex _index;
 	private readonly SideChanger _sides;
 
-	public TeamField(MissionIndex index, SideChanger sides) {
+	public TeamField(Es2MissionIndex index, SideChanger sides) {
 		_index = index;
 		_sides = sides;
 	}

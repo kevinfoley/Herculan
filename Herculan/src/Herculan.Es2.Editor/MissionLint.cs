@@ -29,7 +29,7 @@ internal sealed class MissionLint {
 	/// Which structure types are invulnerable, for the check's <see cref="MissionCheckKind.NeverWrittenOff"/>, and which are
 	/// armed, for its <see cref="MissionCheckKind.ArmedVehicleInConvoy"/>.
 	/// </param>
-	public MissionLint(Es2MissionDocument source, MissionIndex index, RosterTypeNames types) {
+	public MissionLint(Es2MissionDocument source, Es2MissionIndex index, RosterTypeNames types) {
 		// Two missing refs of one record to the same row, in other fields or to other GUIDs, read as one sentence
 		// (ProblemText), so the second is left out.
 		Findings = MissionCheck.Run(source.Layout, source.Mission, types.IsInvulnerable, BaseObject.IsGroundVehicle, types.IsArmed)
@@ -41,7 +41,7 @@ internal sealed class MissionLint {
 
 	public IReadOnlyList<EditorFinding> Findings { get; }
 
-	private static EditorSelection? TargetOf(MissionCheckFinding finding, MissionIndex index) {
+	private static EditorSelection? TargetOf(MissionCheckFinding finding, Es2MissionIndex index) {
 		short guid = (short)finding.Key;
 		return finding.Row switch {
 			ConditionRow => new ConditionSelection(guid),

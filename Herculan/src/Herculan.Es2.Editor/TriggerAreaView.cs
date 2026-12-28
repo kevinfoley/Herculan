@@ -6,7 +6,7 @@ using ImGuiNET;
 namespace Herculan.Es2.Editor;
 
 /// <summary>
-/// The Properties panel's view of a trigger area, read from the layout and <see cref="MissionIndex"/> by its row-9 GUID, every
+/// The Properties panel's view of a trigger area, read from the layout and <see cref="Es2MissionIndex"/> by its row-9 GUID, every
 /// area of the <c>.MSN</c> included: its shape, a box's corners or a circle's centre and radius as typed fields
 /// (<see cref="PointFields"/>), what shares their points, whether one stands outside the mission's play area as opened, the
 /// triggers testing it, and the edits that make one (<see cref="AreaEditor"/>,
@@ -16,7 +16,7 @@ namespace Herculan.Es2.Editor;
 /// drag of the move handles makes, so a point shared with anything else moves with it.
 /// </summary>
 internal sealed class TriggerAreaView {
-	private readonly MissionIndex _index;
+	private readonly Es2MissionIndex _index;
 	private readonly MissionNames _names;
 	private readonly PointMover _mover;
 	private readonly AreaEditor _editor;
@@ -36,7 +36,7 @@ internal sealed class TriggerAreaView {
 	/// <param name="references">Draws what references something, one line per record.</param>
 	/// <param name="names">What the title names the area by.</param>
 	/// <param name="sharers">Lists what else stands on a corner's or the center's point.</param>
-	public TriggerAreaView(MissionIndex index, MissionNames names, PointMover mover, AreaEditor editor, AreaPlacing placing,
+	public TriggerAreaView(Es2MissionIndex index, MissionNames names, PointMover mover, AreaEditor editor, AreaPlacing placing,
 			ActionEditor actions, Action<short> drawTrigger, Action<DeleteNamers> references, PointSharers sharers) {
 		_index = index;
 		_names = names;
@@ -50,7 +50,7 @@ internal sealed class TriggerAreaView {
 	}
 
 	/// <summary>
-	/// A row-9 area's view; its shape and corners are the layout's (<see cref="MissionIndex"/>), which a
+	/// A row-9 area's view; its shape and corners are the layout's (<see cref="Es2MissionIndex"/>), which a
 	/// drag's preview moves. An area whose corner or center references a position the layout has none for shows its name, why,
 	/// and Delete.
 	/// </summary>

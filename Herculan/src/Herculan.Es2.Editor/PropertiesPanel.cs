@@ -26,7 +26,7 @@ internal sealed class PropertiesPanel {
 	private const int RouteRow = 8;
 	private const int AreaRow = 9;
 
-	private readonly MissionIndex _index;
+	private readonly Es2MissionIndex _index;
 	private readonly SelectionState _selection;
 	private readonly ObjectView _object;
 	private readonly GroupView _group;
@@ -38,7 +38,7 @@ internal sealed class PropertiesPanel {
 	private readonly CountdownView _countdown;
 	private readonly ConditionView _condition;
 
-	public PropertiesPanel(MissionIndex index, SelectionState selection, Es2MissionDocument source, PointMover mover,
+	public PropertiesPanel(Es2MissionIndex index, SelectionState selection, Es2MissionDocument source, PointMover mover,
 			SideChanger sides, ObjectDeleter deleter, MemberMover members, SquadMachinePanel machine, RosterFitView fit, RouteEditor routes,
 			RoutePlacing placing, AreaEditor areas, AreaPlacing areaPlacing, OrderEditor orders, ObjectiveEditor objectives,
 			ActionEditor actions, TimerEditor timers, ConditionEditor conditions, PresenceEditor presence, RandomTableEditor tableEditor,

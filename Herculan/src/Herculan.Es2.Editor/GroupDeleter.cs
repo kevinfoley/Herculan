@@ -31,13 +31,13 @@ internal sealed record GroupDeleteBlockers(string? Fixed, DeleteNamers Group,
 /// </summary>
 internal sealed class GroupDeleter : IEditorTool {
 	private readonly Es2MissionDocument _source;
-	private readonly MissionIndex _index;
+	private readonly Es2MissionIndex _index;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
 	private readonly ObjectDeleter _objects;
 	private short? _requested;
 
-	public GroupDeleter(Es2MissionDocument source, MissionIndex index, EditHistory history, SceneSync sync, ObjectDeleter objects) {
+	public GroupDeleter(Es2MissionDocument source, Es2MissionIndex index, EditHistory history, SceneSync sync, ObjectDeleter objects) {
 		_source = source;
 		_index = index;
 		_history = history;

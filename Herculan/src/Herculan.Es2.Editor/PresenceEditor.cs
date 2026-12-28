@@ -40,7 +40,7 @@ internal sealed class PresenceEditor : IEditorTool {
 	private const int GroupRow = 16;
 
 	private readonly Es2MissionDocument _source;
-	private readonly MissionIndex _scene;
+	private readonly Es2MissionIndex _scene;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
 	private readonly ObjectDeleter _deleter;
@@ -48,7 +48,7 @@ internal sealed class PresenceEditor : IEditorTool {
 	private PresenceTarget? _asked;
 
 	/// <param name="campaign">Whether the mission is played as a campaign mission, the one kind whose campaign variables vary.</param>
-	public PresenceEditor(Es2MissionDocument source, MissionIndex scene, EditHistory history, SceneSync sync, ObjectDeleter deleter,
+	public PresenceEditor(Es2MissionDocument source, Es2MissionIndex scene, EditHistory history, SceneSync sync, ObjectDeleter deleter,
 			Func<bool> campaign) {
 		_source = source;
 		_scene = scene;
@@ -76,7 +76,7 @@ internal sealed class PresenceEditor : IEditorTool {
 
 	/// <summary>The target of the roster record an object stands for; null for one of the player's squad.</summary>
 	/// <param name="placed">The object.</param>
-	public PresenceTarget? ObjectTarget(SceneObject placed) =>
+	public PresenceTarget? ObjectTarget(Es2PlacedObject placed) =>
 		_scene.Planned(placed) is { Squad: false } planned ? PresenceTarget.Of(planned.Key.Row, planned.Key.Guid) : null;
 
 	/// <summary>A row-16 group's target; null for the player's squad, the layout's first group.</summary>

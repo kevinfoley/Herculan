@@ -14,10 +14,10 @@ namespace Herculan.Es2.Editor;
 internal sealed class PanelLinks {
 	private static readonly Vector4 LinkColor = new(0.55f, 0.78f, 1f, 1f);
 
-	private readonly MissionIndex _scene;
+	private readonly Es2MissionIndex _scene;
 	private readonly SelectionState _selection;
 
-	public PanelLinks(MissionIndex scene, MissionNames names, SelectionState selection) {
+	public PanelLinks(Es2MissionIndex scene, MissionNames names, SelectionState selection) {
 		_scene = scene;
 		Names = names;
 		_selection = selection;
@@ -111,7 +111,7 @@ internal sealed class PanelLinks {
 	/// <summary>A scene object, by the record it stands for.</summary>
 	/// <param name="placed">The object.</param>
 	/// <param name="reserve">The width kept free after it.</param>
-	public void Object(SceneObject placed, float reserve = 0f) {
+	public void Object(Es2PlacedObject placed, float reserve = 0f) {
 		if (_scene.KeyOf(placed) is { } key) {
 			Object(key, reserve);
 		}

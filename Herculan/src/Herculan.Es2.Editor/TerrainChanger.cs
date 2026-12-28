@@ -44,7 +44,7 @@ internal sealed class TerrainChanger : IEditorTool {
 	private readonly GameContent _content;
 	private readonly Es2MissionDocument _source;
 	private readonly MissionScene _scene;
-	private readonly MissionIndex _index;
+	private readonly Es2MissionIndex _index;
 	private readonly EditHistory _history;
 	private readonly TerrainLeveller _leveller;
 	private readonly SceneSync _sync;
@@ -59,7 +59,7 @@ internal sealed class TerrainChanger : IEditorTool {
 	/// <param name="leveller">What levels the ground under the structures, which takes a replaced or put-back terrain as levelled (<see cref="TerrainLeveller.Reset"/>).</param>
 	/// <param name="detailLevel">The terrain detail setting the mission's terrain was loaded at (<see cref="TerrainDetail"/>).</param>
 	/// <param name="freeZone">The number a mission's own terrain is played as when it has none yet (<see cref="ZoneCatalog.FreeZone"/>).</param>
-	public TerrainChanger(GameContent content, Es2MissionDocument source, MissionScene scene, MissionIndex index, EditHistory history,
+	public TerrainChanger(GameContent content, Es2MissionDocument source, MissionScene scene, Es2MissionIndex index, EditHistory history,
 			TerrainLeveller leveller, SceneSync sync, MissionOverlay overlay, TerrainMaterialTable materials, int detailLevel,
 			Func<short> freeZone) {
 		_content = content;
@@ -277,8 +277,8 @@ internal sealed class TerrainChanger : IEditorTool {
 	// Puts <terrain> in the scene and <zone> as the mission's own, levels the ground and stands everything on it again.
 	private void Swap(HeightGrid terrain, ZoneFiles? zone) {
 		OwnZone = zone;
-		var modelled = _index.Objects.Concat(_sync.Built).Distinct(ReferenceEqualityComparer.Instance).Cast<SceneObject>().ToList();
-		_scene.ReplaceTerrain(terrain, _index.Objects, _index.BasePads, modelled);
+		var modelled = _index.Objects.Concat(_sync.Built).Distinct().Select(placed => placed.Scene).ToList();
+		_scene.ReplaceTerrain(terrain, _index.Objects.Select(placed => placed.Scene).ToList(), _index.BasePads, modelled);
 
 		// Stood on the new ground in place: told to whatever picks them.
 		foreach (var placed in _index.Objects) {

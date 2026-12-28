@@ -37,7 +37,7 @@ internal sealed record TriggerLinks(IReadOnlyList<short> FiringCountdowns, IRead
 
 /// <summary>
 /// The links between the layout's triggers (row 10) and the records that fire them or wait on them, by GUID, for
-/// <see cref="MissionIndex"/>: every countdown (row 11), every placed herc, flyer, structure and ground vehicle, every group
+/// <see cref="Es2MissionIndex"/>: every countdown (row 11), every placed herc, flyer, structure and ground vehicle, every group
 /// and each of its order slots, each by its base's fields, a conditional one included. A ref to a trigger the layout has no
 /// entry for links nothing, as the generation resolves it to none. A squad HERC is left out: it is built from
 /// <c>player.mec</c> and fires nothing of its record's (docs/retail/simulation/mission-deployment.md#the-out-of-action-report),
@@ -48,7 +48,7 @@ internal static class TriggerWiring {
 
 	/// <summary>Each trigger's links in a plan; a trigger nothing fires or follows has no entry.</summary>
 	/// <param name="plan">The plan.</param>
-	public static IReadOnlyDictionary<short, TriggerLinks> Build(LayoutPlan plan) {
+	public static IReadOnlyDictionary<short, TriggerLinks> Build(Es2LayoutPlan plan) {
 		var layout = plan.Layout;
 		var links = new Dictionary<short, Builder>();
 		Builder Of(short trigger) {

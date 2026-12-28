@@ -71,7 +71,7 @@ internal sealed class RosterTypeNames {
 
 /// <summary>
 /// How the editor names a mission's groups, objects, trigger areas, routes, triggers, countdowns and objectives: by what each
-/// is and does, built from the <c>.MSN</c>'s layout (<see cref="MissionIndex"/>), with its number in its row as
+/// is and does, built from the <c>.MSN</c>'s layout (<see cref="Es2MissionIndex"/>), with its number in its row as
 /// <see cref="RecordName.Number"/>, or leading the text for a group, route or trigger (docs/herculan/editor-design.md#writing-the-editors-ui). The one source of
 /// names for titles, links, pickers, outliner rows, delete blockers and the Toolbox. A name refers to another record by its
 /// number alone where naming it in full would loop (an area by the triggers testing it, a trigger by its areas), and a
@@ -86,9 +86,9 @@ internal sealed class MissionNames {
 	private const int FlyerRow = 13;
 	private const int BaseRow = 14;
 
-	private readonly MissionIndex _index;
+	private readonly Es2MissionIndex _index;
 
-	public MissionNames(MissionIndex index, RosterTypeNames types) {
+	public MissionNames(Es2MissionIndex index, RosterTypeNames types) {
 		_index = index;
 		Types = types;
 	}
@@ -137,12 +137,12 @@ internal sealed class MissionNames {
 	/// <param name="guid">The group's row-16 GUID.</param>
 	public bool GroupPlural(short guid) => _index.Group(guid) is not { } group || !IsSquad(group);
 
-	private static bool IsSquad(PlannedGroup group) => group.IsSquad;
+	private static bool IsSquad(Es2PlannedGroup group) => group.IsSquad;
 
-	private static string Team(PlannedGroup group) => group.Side == MissionSide.Cybrid ? "Cybrid" : "Human";
+	private static string Team(Es2PlannedGroup group) => group.Side == MissionSide.Cybrid ? "Cybrid" : "Human";
 
 	// The members' kind, plural: hercs, flyers, structures, or ground vehicles when every member drives.
-	private string Roster(PlannedGroup group) => group.Kind switch {
+	private string Roster(Es2PlannedGroup group) => group.Kind switch {
 		MissionUnitKind.Mech => "HERCs",
 		MissionUnitKind.Flyer => "flyers",
 		MissionUnitKind.Base => group.Members.Count > 0 && group.Members.All(key => Layout.Entry(key.Row, key.Guid)?.Fields
@@ -153,7 +153,7 @@ internal sealed class MissionNames {
 	};
 
 	// Each member type once, in member order, counted when there are several.
-	private string Members(PlannedGroup group) {
+	private string Members(Es2PlannedGroup group) {
 		if (group.Members.Count == 0) {
 			return "no members";
 		}

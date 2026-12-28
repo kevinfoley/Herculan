@@ -15,7 +15,7 @@ internal static class ActionChoice {
 	/// <param name="offerNone">Whether None is offered; when false it is left out.</param>
 	/// <param name="whyNoNone">Said under the combo when None is left out, when given.</param>
 	/// <param name="none">What None is called.</param>
-	public static short? Draw(string id, short current, MissionIndex index, MissionNames names, bool offerNone = true,
+	public static short? Draw(string id, short current, Es2MissionIndex index, MissionNames names, bool offerNone = true,
 			string? whyNoNone = null, string none = "None") {
 		short? chosen = null;
 		bool set = current != -1 && index.Action(current) != null;

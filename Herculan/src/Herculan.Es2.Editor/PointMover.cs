@@ -48,7 +48,7 @@ internal sealed class PointMover : IPointMover {
 
 	private readonly Es2MissionDocument _source;
 	private readonly SimWorld _world;
-	private readonly MissionIndex _index;
+	private readonly Es2MissionIndex _index;
 	private readonly SceneSync _sync;
 	private readonly FeatureMoves _features;
 	private readonly TerrainLeveller _leveller;
@@ -60,7 +60,7 @@ internal sealed class PointMover : IPointMover {
 	/// <param name="source">The mission as its <c>.MSN</c>.</param>
 	/// <param name="leveller">What levels the ground after a drag's preview, as <paramref name="history"/> does after every step.</param>
 	/// <param name="history">The undo history a committed move is a step of.</param>
-	public PointMover(Es2MissionDocument source, MissionScene scene, MissionIndex index, SceneSync sync, TerrainLeveller leveller,
+	public PointMover(Es2MissionDocument source, MissionScene scene, Es2MissionIndex index, SceneSync sync, TerrainLeveller leveller,
 			EditHistory history) {
 		_source = source;
 		_world = scene.World;
@@ -78,7 +78,7 @@ internal sealed class PointMover : IPointMover {
 	/// <summary>
 	/// What a selection names that the move handles can drag: a movable object or group in the scene, by
 	/// the record it stands for, or a waypoint, by its route's GUID; else null. An object or group out of the scene
-	/// (<see cref="PlannedGroup.OffScene"/>) has no handles.
+	/// (<see cref="Es2PlannedGroup.OffScene"/>) has no handles.
 	/// </summary>
 	/// <param name="selection">The selection, or null for none.</param>
 	public MoveTarget? TargetOf(EditorSelection? selection) => selection switch {
@@ -126,7 +126,7 @@ internal sealed class PointMover : IPointMover {
 
 	/// <summary>Why an object cannot be given a point of its own, or null when it can.</summary>
 	/// <param name="sceneObject">The object.</param>
-	public string? WhyFixed(SceneObject sceneObject) =>
+	public string? WhyFixed(Es2PlacedObject sceneObject) =>
 		_index.KeyOf(sceneObject) is { } key ? WhyFixed(key) : "Not found.";
 
 	/// <summary>
@@ -211,7 +211,7 @@ internal sealed class PointMover : IPointMover {
 
 	/// <summary>Whether a point's Z is the mission's to set for an object: only a flyer's is.</summary>
 	/// <param name="sceneObject">The object.</param>
-	public static bool HasOwnHeight(SceneObject sceneObject) => sceneObject.Object is FlyerObject;
+	public static bool HasOwnHeight(Es2PlacedObject sceneObject) => sceneObject.Object is FlyerObject;
 
 	/// <summary>Whether a target takes a height: a flyer or a flyer group alone.</summary>
 	/// <param name="target">The target.</param>

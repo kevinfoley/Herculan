@@ -57,7 +57,7 @@ internal sealed class StructurePlacer : IEditorTool {
 	private readonly Es2MissionDocument _source;
 	private readonly MissionScene _scene;
 	private readonly SimWorld _world;
-	private readonly MissionIndex _index;
+	private readonly Es2MissionIndex _index;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
 	private readonly SelectionState _selection;
@@ -69,7 +69,7 @@ internal sealed class StructurePlacer : IEditorTool {
 
 	/// <param name="source">The mission as its <c>.MSN</c>.</param>
 	/// <param name="formations">The structure formations, which place a base's members (<see cref="BasePlaces"/>).</param>
-	public StructurePlacer(Es2MissionDocument source, MissionScene scene, MissionIndex index,
+	public StructurePlacer(Es2MissionDocument source, MissionScene scene, Es2MissionIndex index,
 			EditHistory history, SceneSync sync, SelectionState selection, BaseFormationTable formations) {
 		_source = source;
 		_scene = scene;

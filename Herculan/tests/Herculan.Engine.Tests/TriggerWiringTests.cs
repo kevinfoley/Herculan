@@ -9,7 +9,7 @@ using static Herculan.Engine.Tests.SyntheticMsn;
 namespace Herculan.Engine.Tests;
 
 /// <summary>
-/// The trigger view's wiring over small synthetic missions: what <see cref="MissionIndex"/> lists as firing a trigger and
+/// The trigger view's wiring over small synthetic missions: what <see cref="Es2MissionIndex"/> lists as firing a trigger and
 /// following it (<see cref="TriggerWiring"/>), and the record each Then entry writes (<see cref="TriggerFollowers"/>).
 /// </summary>
 public class TriggerWiringTests {
@@ -127,13 +127,13 @@ public class TriggerWiringTests {
 		return group;
 	}
 
-	private static MissionIndex Index(SyntheticMsn msn) =>
+	private static Es2MissionIndex Index(SyntheticMsn msn) =>
 		Index(Es2MissionLayout.Build(new MissionFileTransformer().Parse(msn.Bytes())!));
 
-	private static MissionIndex Index(Es2MissionDocument document) => Index(document.Layout);
+	private static Es2MissionIndex Index(Es2MissionDocument document) => Index(document.Layout);
 
-	private static MissionIndex Index(Es2MissionLayout layout) =>
-		new(LayoutPlacement.Place(layout, LayoutFeaturesTests.Tables), new Dictionary<ObjectKey, SceneObject>());
+	private static Es2MissionIndex Index(Es2MissionLayout layout) =>
+		new(LayoutPlacement.Place(layout, LayoutFeaturesTests.Tables), []);
 
 	private static MissionGroup164 GroupRecord(Es2MissionDocument document, short guid) =>
 		Array.Find(document.Mission.Groups!, group => group.GUID == guid)!;

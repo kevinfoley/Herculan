@@ -51,12 +51,12 @@ internal sealed class ObjectDeleter {
 	private const int ObjectiveRow = 17;
 
 	private readonly Es2MissionDocument _source;
-	private readonly MissionIndex _index;
+	private readonly Es2MissionIndex _index;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
-	private SceneObject? _requested;
+	private Es2PlacedObject? _requested;
 
-	public ObjectDeleter(Es2MissionDocument source, MissionIndex index, EditHistory history, SceneSync sync) {
+	public ObjectDeleter(Es2MissionDocument source, Es2MissionIndex index, EditHistory history, SceneSync sync) {
 		_source = source;
 		_index = index;
 		_history = history;
@@ -65,7 +65,7 @@ internal sealed class ObjectDeleter {
 
 	/// <summary>What keeps an object from being deleted; <see cref="DeleteBlockers.None"/> when nothing does.</summary>
 	/// <param name="placed">The object.</param>
-	public DeleteBlockers BlockersOf(SceneObject placed) {
+	public DeleteBlockers BlockersOf(Es2PlacedObject placed) {
 		if (_index.Planned(placed) is not { } planned) {
 			return DeleteBlockers.Because("not found.");
 		}
@@ -87,10 +87,10 @@ internal sealed class ObjectDeleter {
 
 	/// <summary>Asks for an object to be deleted once the frame's ImGui is rendered.</summary>
 	/// <param name="placed">The object.</param>
-	public void Request(SceneObject placed) => _requested = placed;
+	public void Request(Es2PlacedObject placed) => _requested = placed;
 
 	/// <summary>The object a delete was asked for since the last call, or null.</summary>
-	public SceneObject? TakeRequest() {
+	public Es2PlacedObject? TakeRequest() {
 		var requested = _requested;
 		_requested = null;
 		return requested;
@@ -101,7 +101,7 @@ internal sealed class ObjectDeleter {
 	/// when it did.
 	/// </summary>
 	/// <param name="placed">The object.</param>
-	public string? Delete(SceneObject placed) {
+	public string? Delete(Es2PlacedObject placed) {
 		var blockers = BlockersOf(placed);
 		if (!blockers.None) {
 			return blockers.Fixed ?? "the mission references or needs it; its Properties view says what.";

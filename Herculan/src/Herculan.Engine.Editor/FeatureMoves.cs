@@ -96,6 +96,10 @@ public sealed class FeatureMoves {
 	/// <param name="index">The waypoint's index.</param>
 	public static string WaypointInSentence(int index) => index == 0 ? "the start" : $"waypoint {index}";
 
+	/// <summary>A waypoint as a label in the scene, by its index from 0: the first is the start, the rest their numbers.</summary>
+	/// <param name="index">The waypoint's index.</param>
+	public static string WaypointMark(int index) => index == 0 ? "Start" : index.ToString();
+
 	/// <summary>Why a trigger area the selection names is not edited once the <c>.MSN</c> has no such area.</summary>
 	public const string AreaGone = "Not found.";
 

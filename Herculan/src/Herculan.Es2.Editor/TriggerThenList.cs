@@ -15,14 +15,14 @@ namespace Herculan.Es2.Editor;
 /// docs/retail/simulation/mission-deployment.md#the-four-ways-an-action-activates.
 /// </summary>
 internal sealed class TriggerThenList {
-	private readonly MissionIndex _index;
+	private readonly Es2MissionIndex _index;
 	private readonly ActionEditor _editor;
 	private readonly PanelLinks _links;
 	private readonly TriggerMessages _messages;
 	private readonly CampaignVariableWrites _writes = new();
 	private readonly TriggerThenCountdowns _countdowns;
 
-	public TriggerThenList(MissionIndex index, ActionEditor editor, PanelLinks links, TriggerMessages messages) {
+	public TriggerThenList(Es2MissionIndex index, ActionEditor editor, PanelLinks links, TriggerMessages messages) {
 		_index = index;
 		_editor = editor;
 		_links = links;

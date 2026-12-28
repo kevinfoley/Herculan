@@ -13,12 +13,12 @@ namespace Herculan.Es2.Editor;
 
 /// <summary>
 /// The Properties panel's view of a herc, flyer, structure or ground vehicle, read from
-/// the <c>.MSN</c>'s layout and <see cref="MissionIndex"/> by the roster record the object stands for, every record included,
+/// the <c>.MSN</c>'s layout and <see cref="Es2MissionIndex"/> by the roster record the object stands for, every record included,
 /// one the mission as opened leaves out too: its name, its group with a choice that moves it into another or a new one
 /// (<see cref="MemberMover"/>) and its group's orders, its Present when, with what it does to a group it would leave empty
 /// (<see cref="PresentWhenView.DrawGroupLeftEmpty"/>), and for a machine of the squad the random table it picks from; its
 /// team; outside the squad its loadout or type, fixed or random (<see cref="LoadoutView"/>); its position as fields that move it,
-/// except in a group that arrives by drop pod or on foot (<see cref="PlannedGroup.OffScene"/>), and its heading, set for a
+/// except in a group that arrives by drop pod or on foot (<see cref="Es2PlannedGroup.OffScene"/>), and its heading, set for a
 /// structure or ground vehicle (<see cref="HeadingField"/>); a herc's, structure's or ground vehicle's starting condition
 /// (<see cref="StartingConditionField"/>) and a herc's radar setting (<see cref="RadarSettingField"/>) and cruise speed
 /// (<see cref="CruiseSpeedField"/>), or for a machine of the
@@ -27,7 +27,7 @@ namespace Herculan.Es2.Editor;
 /// its type number, model, triangle and texture counts and hit radius.
 /// </summary>
 internal sealed class ObjectView {
-	private readonly MissionIndex _index;
+	private readonly Es2MissionIndex _index;
 	private readonly PanelLinks _links;
 	private readonly PointMover _mover;
 	private readonly TeamField _team;
@@ -48,7 +48,7 @@ internal sealed class ObjectView {
 	// The object's point being typed.
 	private readonly PointFields _point = new();
 
-	public ObjectView(MissionIndex index, PanelLinks links, PointMover mover, TeamField team, ObjectDeleter deleter,
+	public ObjectView(Es2MissionIndex index, PanelLinks links, PointMover mover, TeamField team, ObjectDeleter deleter,
 			MemberMover members, SquadMachinePanel machine, LoadoutView loadout, PresentWhenView presentWhen, PresenceEditor presence, RandomTableView tables,
 			ActionEditor actions, RelatedObjectives objectives, StartingConditionField condition, RadarSettingField radar,
 			CruiseSpeedField cruise, HeadingField heading) {
@@ -73,7 +73,7 @@ internal sealed class ObjectView {
 
 	/// <summary>Draws an object's view; nothing for an object the layout does not place.</summary>
 	/// <param name="sel">The object.</param>
-	public void Draw(SceneObject sel) {
+	public void Draw(Es2PlacedObject sel) {
 		if (_index.Planned(sel) is not { } planned || _index.Group(planned.Group) is not { } group) {
 			return;
 		}
@@ -138,7 +138,7 @@ internal sealed class ObjectView {
 
 	// A choice of a new group, unless it is alone in its own, and the groups it can move into, of its own roster, the reason
 	// each refused one is refused on hover.
-	private void DrawMoveTo(SceneObject sel, PlannedObject planned, PlannedGroup group) {
+	private void DrawMoveTo(Es2PlacedObject sel, Es2PlannedObject planned, Es2PlannedGroup group) {
 		ImGui.SetNextItemWidth(-1f);
 		if (EditorText.BeginCombo("##moveTo", "Move to another group...")) {
 			bool any = false;
@@ -184,7 +184,7 @@ internal sealed class ObjectView {
 	}
 
 	// What it does: its group's orders, one line each, set in the group's view.
-	private void DrawOrders(PlannedGroup group) {
+	private void DrawOrders(Es2PlannedGroup group) {
 		var names = _links.Names;
 		var lines = new List<string>();
 		for (int slot = 0; slot < group.Orders.Count; slot++) {
@@ -218,7 +218,7 @@ internal sealed class ObjectView {
 	}
 
 	// The object's name: a herc's or flyer's type name, or a structure's or ground vehicle's title (RosterTypeNames.StructureTitle).
-	private string Title(PlannedObject planned) =>
+	private string Title(Es2PlannedObject planned) =>
 		_index.Layout.Entry(planned.Key.Row, planned.Key.Guid)?.Fields is BaseRosterEntry62 structure
 			? _links.Names.Types.StructureTitle(structure)
 			: _links.Names.TypeName(planned.Key);
@@ -227,7 +227,7 @@ internal sealed class ObjectView {
 	/// The object's position, as fields that move it when it can be moved (<see cref="PointMover"/>). A field's edit
 	/// is applied when it loses the focus, as one undo step.
 	/// </summary>
-	private void DrawPosition(SceneObject sel, PlannedObject planned, PlannedGroup group) {
+	private void DrawPosition(Es2PlacedObject sel, Es2PlannedObject planned, Es2PlannedGroup group) {
 		var pos = sel.Object.Position;
 		if (_mover.WhyFixed(sel) is { } reason) {
 			ImGui.Text($"Position: {pos.X}, {pos.Y}, {pos.Z} units");
@@ -339,7 +339,7 @@ internal sealed class ObjectView {
 	/// sets none. A squad herc's record sets none in play, since the squad's machines start with empty slots, so its view says
 	/// so where its record lists any.
 	/// </summary>
-	private void OutOfActionWrites(PlannedObject planned) {
+	private void OutOfActionWrites(Es2PlannedObject planned) {
 		string heading = planned.Kind == MissionUnitKind.Mech
 			? "When destroyed or immobilized, sets campaign variables"
 			: "When destroyed, sets campaign variables";
@@ -369,7 +369,7 @@ internal sealed class ObjectView {
 	/// A Delete button (<see cref="ObjectDeleter"/>), or why the object cannot be deleted, with what references or needs it
 	/// as links. The delete itself waits for the frame's ImGui to be rendered (<see cref="ObjectDeleter.Request"/>).
 	/// </summary>
-	private void DeleteControls(SceneObject sel) {
+	private void DeleteControls(Es2PlacedObject sel) {
 		ImGui.Separator();
 		var blockers = _deleter.BlockersOf(sel);
 		if (blockers.None) {
@@ -409,7 +409,7 @@ internal sealed class ObjectView {
 
 	// Under a collapsed Advanced header, what matches the object against the file and the renderer: its type's number, its
 	// model and that model's triangle and texture counts, and its hit radius.
-	private static void DrawAdvanced(SceneObject sel, PlannedObject planned) {
+	private static void DrawAdvanced(Es2PlacedObject sel, Es2PlannedObject planned) {
 		if (!ImGui.CollapsingHeader("Advanced")) {
 			return;
 		}

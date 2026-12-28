@@ -32,7 +32,7 @@ internal sealed class RoutePlacing : IEditorTool, IViewportMode {
 	private static readonly Vector3 BandColor = new(1f, 1f, 0.6f);
 
 	private readonly RouteEditor _editor;
-	private readonly MissionIndex _index;
+	private readonly Es2MissionIndex _index;
 	private readonly DrapedLines _drape;
 	private readonly List<Vec3i> _placed = new();
 
@@ -41,7 +41,7 @@ internal sealed class RoutePlacing : IEditorTool, IViewportMode {
 	private bool _finishing;
 	private bool _close;
 
-	public RoutePlacing(RouteEditor editor, MissionIndex index, DrapedLines drape) {
+	public RoutePlacing(RouteEditor editor, Es2MissionIndex index, DrapedLines drape) {
 		_editor = editor;
 		_index = index;
 		_drape = drape;

@@ -6,10 +6,10 @@ namespace Herculan.Es2.Editor;
 
 /// <summary>
 /// The Properties panel's view of a group, read from the <c>.MSN</c>'s layout
-/// and <see cref="MissionIndex"/> by its row-16 GUID, every group included, one the mission as opened leaves out too: its
+/// and <see cref="Es2MissionIndex"/> by its row-16 GUID, every group included, one the mission as opened leaves out too: its
 /// name, Present when and team, the squad's machines for the player's squad (<see cref="SquadMachinePanel"/>); the trigger it
 /// waits on; where it starts, as fields that move it, and what else stands there, unless it arrives by drop pod or on foot
-/// (<see cref="PlannedGroup.OffScene"/>); its heading, set (<see cref="HeadingField"/>); its formation, set
+/// (<see cref="Es2PlannedGroup.OffScene"/>); its heading, set (<see cref="HeadingField"/>); its formation, set
 /// (<see cref="FormationField"/>); and base pad, set for a structure group (<see cref="BasePadEditor"/>); its members, one row per place in its formation for any group but the
 /// player's squad (<see cref="GroupSlotsView"/>); the
 /// campaign variables it sets when every member is down; the win and lose conditions about it; its orders
@@ -17,7 +17,7 @@ namespace Herculan.Es2.Editor;
 /// own route field.
 /// </summary>
 internal sealed class GroupView {
-	private readonly MissionIndex _index;
+	private readonly Es2MissionIndex _index;
 	private readonly PanelLinks _links;
 	private readonly PointMover _mover;
 	private readonly TeamField _team;
@@ -37,7 +37,7 @@ internal sealed class GroupView {
 	// The group's point being typed.
 	private readonly PointFields _point = new();
 
-	public GroupView(MissionIndex index, PanelLinks links, PointMover mover, TeamField team, SquadMachinePanel machine,
+	public GroupView(Es2MissionIndex index, PanelLinks links, PointMover mover, TeamField team, SquadMachinePanel machine,
 			PresentWhenView presentWhen, PresenceEditor presence, ActionEditor actions, RelatedObjectives objectives,
 			OrderSlotsView orders, PointSharers sharers, HeadingField heading, FormationField formation, GroupSlotsView slots,
 			BasePadEditor pads, GroupDeleter deleter) {
@@ -113,7 +113,7 @@ internal sealed class GroupView {
 	/// A Delete group button (<see cref="GroupDeleter"/>) and how many members go with it, or why the group cannot be deleted,
 	/// with what references or needs it or a member as links. The delete itself waits for the frame's ImGui to be rendered.
 	/// </summary>
-	private void DeleteControls(PlannedGroup group) {
+	private void DeleteControls(Es2PlannedGroup group) {
 		ImGui.Separator();
 		var blockers = _deleter.BlockersOf(group.Guid);
 		if (blockers.Fixed is { } reason) {
@@ -163,7 +163,7 @@ internal sealed class GroupView {
 	/// (<see cref="ActionEditor.RequestDeployment"/>), with a link and how the group arrives. The player's squad has none: no
 	/// retail squad record carries one (<see cref="HercWorks.Core.Data.File.Msn.ActionWiring"/>).
 	/// </summary>
-	private void DrawDeployment(PlannedGroup group) {
+	private void DrawDeployment(Es2PlannedGroup group) {
 		short waitsOn = group.Waiting ? group.DeploymentAction : (short)-1;
 		if (group.IsSquad && waitsOn == -1) {
 			ImGui.TextUnformatted("In the mission from the start.");
@@ -199,10 +199,10 @@ internal sealed class GroupView {
 
 	/// <summary>
 	/// Where the group starts (<see cref="DrawStart"/>), left out for a group kept out of the scene
-	/// (<see cref="PlannedGroup.OffScene"/>), which arrives about the player wherever it is placed; then its heading
+	/// (<see cref="Es2PlannedGroup.OffScene"/>), which arrives about the player wherever it is placed; then its heading
 	/// (<see cref="HeadingField"/>), its formation (<see cref="FormationField"/>) and its base pad.
 	/// </summary>
-	private void DrawSetup(PlannedGroup group) {
+	private void DrawSetup(Es2PlannedGroup group) {
 		var setup = group.Setup;
 		if (!group.OffScene) {
 			DrawStart(group);
@@ -224,7 +224,7 @@ internal sealed class GroupView {
 	/// else the first waypoint of its first order's route, as fields that move it (<see cref="PointMover"/>), and what else
 	/// stands on that point.
 	/// </summary>
-	private void DrawStart(PlannedGroup group) {
+	private void DrawStart(Es2PlannedGroup group) {
 		var setup = group.Setup;
 		switch (setup.PointSource) {
 			case MissionGroupPointSource.OwnPoint:
@@ -273,7 +273,7 @@ internal sealed class GroupView {
 	}
 
 	// What a drag of the group's move handles moves with it (PointMover), or why it cannot be moved.
-	private void DrawMove(PlannedGroup group, GroupTarget target) {
+	private void DrawMove(Es2PlannedGroup group, GroupTarget target) {
 		if (_mover.WhyFixedGroup(group.Guid) is { } reason) {
 			EditorText.Reason(reason);
 			return;
@@ -299,7 +299,7 @@ internal sealed class GroupView {
 	/// levels the ground under the pad, and stands its structures at its formation's fixed spot in that tile. A formation with
 	/// no pad paints nothing, so the checkbox is offered only for one with a pad; a herc or flyer group's flag does nothing.
 	/// </summary>
-	private void DrawBasePad(PlannedGroup group) {
+	private void DrawBasePad(Es2PlannedGroup group) {
 		bool asked = group.Setup.PaintsGround;
 		if (group.Kind != MissionUnitKind.Base || group.IsSquad) {
 			return;
@@ -328,7 +328,7 @@ internal sealed class GroupView {
 	}
 
 	// Under a collapsed Advanced header: the group record's own route field.
-	private void DrawAdvanced(PlannedGroup group) {
+	private void DrawAdvanced(Es2PlannedGroup group) {
 		if (!ImGui.CollapsingHeader("Advanced")) {
 			return;
 		}
@@ -349,7 +349,7 @@ internal sealed class GroupView {
 	}
 
 	// The row-8 GUID of the route the group's first order names, or null.
-	private short? FirstRoute(PlannedGroup group) =>
+	private short? FirstRoute(Es2PlannedGroup group) =>
 		group.Orders.Count > 0 && group.Orders[0] != -1 && _index.Layout.Entry<MissionOrder22>(group.Orders[0])?.Fields is { RouteRef: not -1 } order
 			? order.RouteRef
 			: null;

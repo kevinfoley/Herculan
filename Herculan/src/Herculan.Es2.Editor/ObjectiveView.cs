@@ -26,7 +26,7 @@ internal sealed class ObjectiveView {
 		MissionObjective.ConditionDataLink, MissionObjective.ConditionNoDataLink,
 	];
 
-	private readonly MissionIndex _index;
+	private readonly Es2MissionIndex _index;
 	private readonly ObjectiveEditor _editor;
 	private readonly PanelLinks _links;
 	private readonly LineField _lines = GameFonts.NewLineField();
@@ -35,7 +35,7 @@ internal sealed class ObjectiveView {
 	private readonly CampaignVariableWrites _writes = new();
 
 	/// <param name="presentWhen">Draws the objective's Present when (<paramref name="presence"/>'s target).</param>
-	public ObjectiveView(MissionIndex index, ObjectiveEditor editor, PanelLinks links, PresentWhenView presentWhen,
+	public ObjectiveView(Es2MissionIndex index, ObjectiveEditor editor, PanelLinks links, PresentWhenView presentWhen,
 			PresenceEditor presence) {
 		_index = index;
 		_editor = editor;
@@ -136,7 +136,7 @@ internal sealed class ObjectiveView {
 		ImGui.EndDisabled();
 		if (fields.SubjectKind == ObjectiveEditing.GroupSubject) {
 			_links.LayoutGroup(fields.SubjectRef);
-		} else if (MissionIndex.SubjectKey(fields.SubjectKind, fields.SubjectRef) is { } key) {
+		} else if (Es2MissionIndex.SubjectKey(fields.SubjectKind, fields.SubjectRef) is { } key) {
 			_links.Object(key);
 		} else {
 			EditorText.Note($"An unknown kind of subject ({fields.SubjectKind}), which the mission has no test for: it answers as the "

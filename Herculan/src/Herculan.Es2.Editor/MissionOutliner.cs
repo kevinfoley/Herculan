@@ -43,7 +43,7 @@ internal sealed class MissionOutliner {
 	private static readonly Vector4 SelectedFindingColor = new(1f, 0.85f, 0.1f, 1f);
 
 	private readonly Es2MissionDocument _source;
-	private readonly MissionIndex _index;
+	private readonly Es2MissionIndex _index;
 	private readonly MissionNames _names;
 	private MissionLint _lint;
 	private readonly SelectionState _selection;
@@ -53,7 +53,7 @@ internal sealed class MissionOutliner {
 	private bool _showFlyerGroups = true;
 	private bool _showStructureGroups = true;
 
-	public MissionOutliner(Es2MissionDocument source, MissionIndex index, MissionNames names, SelectionState selection) {
+	public MissionOutliner(Es2MissionDocument source, Es2MissionIndex index, MissionNames names, SelectionState selection) {
 		_source = source;
 		_index = index;
 		_names = names;

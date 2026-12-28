@@ -19,9 +19,9 @@ internal readonly record struct FlyerPosition(short Point, int X, int Y, int Z);
 /// </summary>
 internal sealed class FlyerHeights {
 	private readonly Es2MissionDocument _source;
-	private readonly MissionIndex _index;
+	private readonly Es2MissionIndex _index;
 
-	public FlyerHeights(Es2MissionDocument source, MissionIndex index) {
+	public FlyerHeights(Es2MissionDocument source, Es2MissionIndex index) {
 		_source = source;
 		_index = index;
 	}

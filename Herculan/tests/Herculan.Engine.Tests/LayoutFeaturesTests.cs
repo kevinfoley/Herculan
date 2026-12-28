@@ -92,7 +92,7 @@ public class LayoutFeaturesTests {
 	[Fact]
 	public void ARouteIsWalkedOnlyByTheGroupsWhoseFirstOrderNamesIt() {
 		var plan = LayoutPlacement.Place(Layout(SharedPointMission()), Tables);
-		var index = new MissionIndex(plan, new Dictionary<ObjectKey, SceneObject>());
+		var index = new Es2MissionIndex(plan, []);
 
 		Assert.Equal([(short)40], plan.Route(10)!.WalkedBy);
 		Assert.Equal([(short)41], plan.Route(10)!.NamedBy);

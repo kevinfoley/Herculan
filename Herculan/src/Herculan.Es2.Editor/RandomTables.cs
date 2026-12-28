@@ -45,7 +45,7 @@ internal sealed class RandomTables {
 	private static readonly int[] KeyedRows = [6, 7, 8, 12, 13, 14, 15];
 
 	private readonly Es2MissionDocument _source;
-	private readonly MissionIndex _index;
+	private readonly Es2MissionIndex _index;
 	private readonly MissionNames _names;
 	private readonly MissionSquad _squad;
 
@@ -57,7 +57,7 @@ internal sealed class RandomTables {
 
 	/// <param name="names">What the records picking from a table are named by.</param>
 	/// <param name="squad">Which Hercs the mission's squad pilots, which says when a squad HERC's pick has no effect.</param>
-	public RandomTables(Es2MissionDocument source, MissionIndex index, MissionNames names, MissionSquad squad) {
+	public RandomTables(Es2MissionDocument source, Es2MissionIndex index, MissionNames names, MissionSquad squad) {
 		_source = source;
 		_index = index;
 		_names = names;
@@ -68,7 +68,7 @@ internal sealed class RandomTables {
 	public Es2MissionDocument Source => _source;
 
 	/// <summary>The scene's objects and groups as the layout places them.</summary>
-	public MissionIndex Index => _index;
+	public Es2MissionIndex Index => _index;
 
 	/// <summary>Every random table of the mission, by GUID in row-1 order.</summary>
 	public IReadOnlyList<short> All {
@@ -320,7 +320,7 @@ internal sealed class RandomTables {
 
 	// Why a squad herc's pick has no effect, by the launch's rule (MissionSquad) and the squad build's list: group 0's members
 	// in the unbroken run from its second slot, the last of which a practice or demo mission's load leaves behind.
-	private RandomTableUnused? SquadUnused(PlannedObject planned) {
+	private RandomTableUnused? SquadUnused(Es2PlannedObject planned) {
 		if (_squad.PlayerMachine == PlayerMachineSource.CareerSquad) {
 			return RandomTableUnused.CareerSquad;
 		}

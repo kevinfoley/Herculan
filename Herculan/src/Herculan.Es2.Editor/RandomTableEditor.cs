@@ -15,13 +15,13 @@ namespace Herculan.Es2.Editor;
 /// </summary>
 internal sealed class RandomTableEditor : IEditorTool {
 	private readonly Es2MissionDocument _source;
-	private readonly MissionIndex _index;
+	private readonly Es2MissionIndex _index;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
 	private readonly SelectionState _selection;
 	private Func<string?>? _requested;
 
-	public RandomTableEditor(Es2MissionDocument source, MissionIndex index, EditHistory history, SceneSync sync, SelectionState selection) {
+	public RandomTableEditor(Es2MissionDocument source, Es2MissionIndex index, EditHistory history, SceneSync sync, SelectionState selection) {
 		_source = source;
 		_index = index;
 		_history = history;
@@ -39,7 +39,7 @@ internal sealed class RandomTableEditor : IEditorTool {
 	/// The roster row and GUID of the record a placed object outside the squad stands for, from the layout; null for one of the
 	/// squad.
 	/// </summary>
-	public (int Row, short Guid)? RecordOf(SceneObject placed) =>
+	public (int Row, short Guid)? RecordOf(Es2PlacedObject placed) =>
 		_index.Planned(placed) is { Squad: false } planned ? (planned.Key.Row, planned.Key.Guid) : null;
 
 	/// <summary>Why the object of a roster row's GUID cannot change table at all, or null when it can.</summary>

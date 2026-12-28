@@ -31,7 +31,7 @@ public class ObjectDeleterTests {
 				.Add(16, Orders(Group(2, Structures, position: -1, condition: FlagFiveIsSet), 30))
 				.Bytes(),
 			null, new MissionGeneration(new short[MissionGenerator.CampaignFlagCount], new short?[MissionGeneration.HeaderWords], () => _ => 0));
-		var index = new MissionIndex(LayoutPlacement.Place(document.Layout, LayoutFeaturesTests.Tables), new Dictionary<ObjectKey, SceneObject>());
+		var index = new Es2MissionIndex(LayoutPlacement.Place(document.Layout, LayoutFeaturesTests.Tables), []);
 		var deleter = new ObjectDeleter(document, index, null!, null!);
 
 		var names = deleter.Resolve(document, RosterDeletion.GroupNamers(document, 1));

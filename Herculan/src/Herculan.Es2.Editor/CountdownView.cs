@@ -11,12 +11,12 @@ namespace Herculan.Es2.Editor;
 /// countdown does is docs/retail/simulation/mission-deployment.md#action-timers--actiontimer_tick-004230a4.
 /// </summary>
 internal sealed class CountdownView {
-	private readonly MissionIndex _index;
+	private readonly Es2MissionIndex _index;
 	private readonly TimerEditor _editor;
 	private readonly PanelLinks _links;
 	private readonly CountdownDelayField _delay = new();
 
-	public CountdownView(MissionIndex index, TimerEditor editor, PanelLinks links) {
+	public CountdownView(Es2MissionIndex index, TimerEditor editor, PanelLinks links) {
 		_index = index;
 		_editor = editor;
 		_links = links;

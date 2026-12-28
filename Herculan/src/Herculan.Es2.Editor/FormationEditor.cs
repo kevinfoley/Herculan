@@ -28,13 +28,13 @@ internal readonly record struct FormationPlace(int X, int Y, short Turn);
 /// </summary>
 internal sealed class FormationEditor : IEditorTool {
 	private readonly Es2MissionDocument _source;
-	private readonly MissionIndex _index;
+	private readonly Es2MissionIndex _index;
 	private readonly PlacementTables _tables;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
 	private Func<string?>? _requested;
 
-	public FormationEditor(Es2MissionDocument source, MissionIndex index, PlacementTables tables, EditHistory history, SceneSync sync) {
+	public FormationEditor(Es2MissionDocument source, Es2MissionIndex index, PlacementTables tables, EditHistory history, SceneSync sync) {
 		_source = source;
 		_index = index;
 		_tables = tables;

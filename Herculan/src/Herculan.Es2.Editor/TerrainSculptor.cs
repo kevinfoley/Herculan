@@ -91,7 +91,7 @@ internal sealed class TerrainSculptor : IEditorTool {
 	private bool _raised;
 	private bool _copyRequested;
 
-	public TerrainSculptor(Es2MissionDocument source, SimWorld world, MissionIndex index, EditHistory history,
+	public TerrainSculptor(Es2MissionDocument source, SimWorld world, Es2MissionIndex index, EditHistory history,
 			TerrainLeveller leveller, SceneSync sync, TerrainChanger changer, DrapedLines drape) {
 		_source = source;
 		_world = world;

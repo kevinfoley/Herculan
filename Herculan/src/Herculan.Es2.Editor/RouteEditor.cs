@@ -22,7 +22,7 @@ internal sealed record RouteDeleteBlockers(string? Fixed, DeleteNamers Names, IR
 /// every later route, and every later point when a point goes with it, down one
 /// (docs/herculan/editor-design.md#which-record-an-edit-writes).
 ///
-/// <para>Routes are taken by their row-8 GUID, as the selections name them, from the layout (<see cref="MissionIndex"/>),
+/// <para>Routes are taken by their row-8 GUID, as the selections name them, from the layout (<see cref="Es2MissionIndex"/>),
 /// every route of the <c>.MSN</c> included, whatever its condition. A waypoint here is one the route view lists, by its index
 /// in <see cref="PlannedRoute.Points"/>; it is mapped to the entry of the <c>.MSN</c> list it comes from
 /// (<see cref="PlannedRoute.Entries"/>). A route none of whose waypoints names a point the layout has can be deleted, and
@@ -39,14 +39,14 @@ internal sealed class RouteEditor : IEditorTool {
 	public const string Gone = FeatureMoves.RouteGone;
 
 	private readonly Es2MissionDocument _source;
-	private readonly MissionIndex _index;
+	private readonly Es2MissionIndex _index;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
 	private readonly SelectionState _selection;
 	private readonly ObjectDeleter _deleter;
 	private Func<string?>? _requested;
 
-	public RouteEditor(Es2MissionDocument source, MissionIndex index, EditHistory history, SceneSync sync,
+	public RouteEditor(Es2MissionDocument source, Es2MissionIndex index, EditHistory history, SceneSync sync,
 			SelectionState selection, ObjectDeleter deleter) {
 		_source = source;
 		_index = index;

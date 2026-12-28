@@ -25,10 +25,10 @@ namespace Herculan.Es2.Editor;
 internal sealed class TerrainLeveller {
 	private readonly SimWorld _world;
 	private readonly MissionScene _scene;
-	private readonly MissionIndex _index;
+	private readonly Es2MissionIndex _index;
 	private readonly TerrainMaterialTable _materials;
 	private readonly MissionOverlay _overlay;
-	private readonly Action<SceneObject, Vec3i, int> _place;
+	private readonly Action<Es2PlacedObject, Vec3i, int> _place;
 
 	// The terrain as it now stands, which replacing the mission's terrain swaps (TerrainChanger).
 	private HeightGrid _terrain => _world.Terrain;
@@ -44,8 +44,8 @@ internal sealed class TerrainLeveller {
 	private bool _forced;
 
 	/// <param name="place">Stands an object at a position and heading, for whatever draws and picks it.</param>
-	public TerrainLeveller(MissionScene scene, MissionIndex index, TerrainMaterialTable materials, MissionOverlay overlay,
-			Action<SceneObject, Vec3i, int> place) {
+	public TerrainLeveller(MissionScene scene, Es2MissionIndex index, TerrainMaterialTable materials, MissionOverlay overlay,
+			Action<Es2PlacedObject, Vec3i, int> place) {
 		_world = scene.World;
 		_scene = scene;
 		_index = index;

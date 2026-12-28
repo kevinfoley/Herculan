@@ -40,7 +40,7 @@ internal sealed class RosterFitView {
 	/// </summary>
 	/// <param name="placed">The object.</param>
 	/// <param name="option">The option being edited, or null.</param>
-	public void Draw(SceneObject placed, MsnRecordId? option) {
+	public void Draw(Es2PlacedObject placed, MsnRecordId? option) {
 		if (_tableEditor.RecordOf(placed) is not var (row, guid)) {
 			return;
 		}

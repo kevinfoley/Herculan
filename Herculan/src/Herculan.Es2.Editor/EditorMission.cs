@@ -22,7 +22,7 @@ namespace Herculan.Es2.Editor;
 /// </summary>
 internal sealed class EditorMission : OpenMission {
 	private EditorMission(GameContent content, string name, Es2MissionDocument source, MissionScene scene,
-			PlacementTables tables, MissionIndex sceneIndex, TerrainMaterialTable materials,
+			PlacementTables tables, Es2MissionIndex sceneIndex, TerrainMaterialTable materials,
 			MissionSquad squad, Func<GameContent> shellContent, CybridWeapons cybrid, ZoneCatalog zones, LoadoutPresets presets,
 			int detailLevel, TerrainPictures? pictures) : base(name) {
 		Source = source;
@@ -33,9 +33,10 @@ internal sealed class EditorMission : OpenMission {
 		Names = new MissionNames(sceneIndex, RosterTypeNames.Load(content));
 
 		var drape = new DrapedLines(Ground);
-		Overlay = new MissionOverlay(sceneIndex, drape);
+		Rules = new Es2SceneRules(sceneIndex);
+		Overlay = new MissionOverlay(sceneIndex, Rules, drape);
 		Picker = new ScenePicker(Ground, sceneIndex, Overlay);
-		GroupOverlay = new GroupOverlay(sceneIndex, drape, Picker);
+		GroupOverlay = new GroupOverlay(sceneIndex, Rules, drape, Picker);
 		Outliner = new MissionOutliner(source, sceneIndex, Names, Selection);
 		Sync = new SceneSync(source, scene, tables, sceneIndex, Overlay, Picker, Outliner, Selection);
 		Leveller = new TerrainLeveller(scene, sceneIndex, materials, Overlay, Sync.Place);
@@ -131,10 +132,13 @@ internal sealed class EditorMission : OpenMission {
 	public ZoneFiles? OwnZone => Terrain.OwnZone;
 
 	/// <summary>The scene's objects and the mission's groups, routes and trigger areas, as the <c>.MSN</c>'s layout places them, by GUID.</summary>
-	public MissionIndex Index { get; }
+	public Es2MissionIndex Index { get; }
 
 	/// <summary>What the panels, the outliner and the Toolbox name the mission's records by.</summary>
 	public MissionNames Names { get; }
+
+	/// <summary>What the overlays and the framing ask of ES2.</summary>
+	public SceneRules Rules { get; }
 
 	public MissionOverlay Overlay { get; }
 
@@ -308,7 +312,7 @@ internal sealed class EditorMission : OpenMission {
 		Picker.Pick(camera, at, viewport, settings);
 
 	/// <inheritdoc/>
-	public override (Vector3 Centre, float Radius)? BoundsOf(EditorSelection selection) => SelectionBounds.Of(this, selection);
+	public override (Vector3 Centre, float Radius)? BoundsOf(EditorSelection selection) => SelectionBounds.Of(Index, Rules, Picker, Ground, selection);
 
 	/// <summary>
 	/// Opens a handoff with a mission document as its <c>.MSN</c>: the document's generated <c>script.dat</c> and
@@ -341,8 +345,8 @@ internal sealed class EditorMission : OpenMission {
 		var tables = PlacementTables.Load(content);
 		var plan = LayoutPlacement.Place(source.Layout, tables);
 		var objects = SceneSync.Create(scene, source, plan);
-		var sceneIndex = new MissionIndex(plan, objects);
-		scene.Settle(sceneIndex.Objects, sceneIndex.BasePads);
+		var sceneIndex = new Es2MissionIndex(plan, objects);
+		scene.Settle(sceneIndex.Objects.Select(placed => placed.Scene).ToList(), sceneIndex.BasePads);
 		foreach (var sceneObject in sceneIndex.Objects) {
 			sceneObject.Object.Position = GroundStanding.Settled(scene.World.Terrain, sceneObject.Object, sceneObject.Object.Position,
 				sceneIndex.Asleep(sceneObject));

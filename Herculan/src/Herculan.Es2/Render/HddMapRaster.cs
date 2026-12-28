@@ -1,4 +1,5 @@
 using System.Numerics;
+using Herculan.Engine.Numerics;
 using Herculan.Engine.Render;
 using Herculan.Engine;
 using Herculan.Es2.Cockpit;

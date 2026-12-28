@@ -4,7 +4,7 @@ using ImGuiNET;
 namespace Herculan.Es2.Editor;
 
 /// <summary>
-/// The Properties panel's view of a route, read from the layout and <see cref="MissionIndex"/> by its row-8 GUID, every route
+/// The Properties panel's view of a route, read from the layout and <see cref="Es2MissionIndex"/> by its row-8 GUID, every route
 /// of the <c>.MSN</c> included: whether it is a loop, which groups walk it,
 /// with a choice that makes it a group's first order's route (<see cref="OrderEditor"/>), its waypoints, "Start" and then
 /// "Waypoint 1" on, each with its distance from the one before (<see cref="MissionText.Waypoint"/>), and the edits that make a route (<see cref="RouteEditor"/>, <see cref="RoutePlacing"/>): add waypoints after the last,
@@ -17,7 +17,7 @@ internal sealed class RouteView {
 	// (docs/retail/simulation/heads-down-display.md#markers): waypoints past the tenth get no marker.
 	private const int MarkedWaypoints = 10;
 
-	private readonly MissionIndex _index;
+	private readonly Es2MissionIndex _index;
 	private readonly MissionNames _names;
 	private readonly SelectionState _selection;
 	private readonly PointMover _mover;
@@ -36,7 +36,7 @@ internal sealed class RouteView {
 	/// <param name="sharers">Lists what else stands on the selected waypoint's point.</param>
 	/// <param name="tableLine">Draws, for a route GUID whose waypoints are an option of a random table, which one (<see cref="RandomTableView.DrawRouteTable"/>).</param>
 	/// <param name="names">What the title names the route by.</param>
-	public RouteView(MissionIndex index, MissionNames names, SelectionState selection, PointMover mover, RouteEditor editor,
+	public RouteView(Es2MissionIndex index, MissionNames names, SelectionState selection, PointMover mover, RouteEditor editor,
 			RoutePlacing placing, OrderEditor orders, PanelLinks links, PointSharers sharers, Action<short> tableLine) {
 		_index = index;
 		_names = names;
@@ -51,7 +51,7 @@ internal sealed class RouteView {
 	}
 
 	/// <summary>
-	/// A selected route's view; its waypoints are the layout's (<see cref="MissionIndex"/>), which a drag's preview
+	/// A selected route's view; its waypoints are the layout's (<see cref="Es2MissionIndex"/>), which a drag's preview
 	/// moves. A route none of whose waypoints stands anywhere shows its name, why, and Delete.
 	/// </summary>
 	/// <param name="selected">The selected route.</param>

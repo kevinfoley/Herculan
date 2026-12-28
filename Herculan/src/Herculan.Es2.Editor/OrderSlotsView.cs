@@ -20,7 +20,7 @@ internal sealed class OrderSlotsView {
 	private const int MechRow = 12;
 	private const int BaseRow = 14;
 
-	private readonly MissionIndex _index;
+	private readonly Es2MissionIndex _index;
 	private readonly OrderEditor _editor;
 	private readonly PanelLinks _links;
 	private readonly PresentWhenView _presentWhen;
@@ -29,7 +29,7 @@ internal sealed class OrderSlotsView {
 
 	/// <param name="presentWhen">Draws each slot's Present when (<paramref name="presence"/>'s target).</param>
 	/// <param name="targetHandling">Draws the squad target handling above the player's squad's orders.</param>
-	public OrderSlotsView(MissionIndex index, OrderEditor editor, PanelLinks links, PresentWhenView presentWhen,
+	public OrderSlotsView(Es2MissionIndex index, OrderEditor editor, PanelLinks links, PresentWhenView presentWhen,
 			PresenceEditor presence, SquadTargetHandlingField targetHandling) {
 		_index = index;
 		_editor = editor;
@@ -231,7 +231,7 @@ internal sealed class OrderSlotsView {
 		ImGui.EndDisabled();
 		if (kind == GroupSubject) {
 			_links.LayoutGroup(subject);
-		} else if (MissionIndex.SubjectKey(kind, subject) is { } key) {
+		} else if (Es2MissionIndex.SubjectKey(kind, subject) is { } key) {
 			_links.Object(key);
 		}
 
@@ -245,7 +245,7 @@ internal sealed class OrderSlotsView {
 	// The team of an order's subject of <kind>: a group's, or the group's placing a herc or structure; null for none.
 	private MissionSide? SideOf(short kind, short subject) =>
 		kind == GroupSubject ? _index.Group(subject)?.Side
-			: MissionIndex.SubjectKey(kind, subject) is { } key ? _index.Plan.Object(key)?.Side
+			: Es2MissionIndex.SubjectKey(kind, subject) is { } key ? _index.Plan.Object(key)?.Side
 			: null;
 
 	private static void Heading(string text) {

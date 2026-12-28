@@ -24,7 +24,7 @@ internal sealed record ConditionUses(IReadOnlyList<ConditionUse> Shown, int Temp
 /// </summary>
 internal sealed class ConditionEditor : IEditorTool {
 	private readonly Es2MissionDocument _source;
-	private readonly MissionIndex _index;
+	private readonly Es2MissionIndex _index;
 	private readonly MissionNames _names;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
@@ -33,7 +33,7 @@ internal sealed class ConditionEditor : IEditorTool {
 	private Func<string?>? _requested;
 
 	/// <param name="names">What the Used by list names the records it lists by.</param>
-	public ConditionEditor(Es2MissionDocument source, MissionIndex index, MissionNames names, EditHistory history, SceneSync sync,
+	public ConditionEditor(Es2MissionDocument source, Es2MissionIndex index, MissionNames names, EditHistory history, SceneSync sync,
 			SelectionState selection, ObjectDeleter deleter) {
 		_source = source;
 		_index = index;

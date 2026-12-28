@@ -23,14 +23,14 @@ namespace Herculan.Es2.Editor;
 internal sealed class TheaterChanger : IEditorTool {
 	private readonly Es2MissionDocument _source;
 	private readonly MissionScene _scene;
-	private readonly MissionIndex _index;
+	private readonly Es2MissionIndex _index;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
 	private (int Word, short Value)? _requested;
 
 	/// <param name="source">The mission as its <c>.MSN</c>.</param>
 	/// <param name="index">The scene's objects, every one of which is dressed in the new world.</param>
-	public TheaterChanger(Es2MissionDocument source, MissionScene scene, MissionIndex index, EditHistory history, SceneSync sync) {
+	public TheaterChanger(Es2MissionDocument source, MissionScene scene, Es2MissionIndex index, EditHistory history, SceneSync sync) {
 		_source = source;
 		_scene = scene;
 		_index = index;
@@ -110,7 +110,7 @@ internal sealed class TheaterChanger : IEditorTool {
 	// Dresses the scene in the world the launch's header picks: every object in it, and every object an edit has built
 	// that an undo or redo can put back.
 	private void Reload() {
-		var objects = _index.Objects.Concat(_sync.Built).Distinct(ReferenceEqualityComparer.Instance).Cast<SceneObject>().ToList();
+		var objects = _index.Objects.Concat(_sync.Built).Distinct().Select(placed => placed.Scene).ToList();
 		_scene.ChangeTheater(Theater, Variant, objects);
 		WorldChanged?.Invoke();
 	}

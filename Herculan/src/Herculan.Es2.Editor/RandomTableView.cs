@@ -335,7 +335,7 @@ internal sealed class RandomTableView {
 
 	/// <summary>What the view of an object calls it: herc, flyer, ground vehicle or structure.</summary>
 	/// <param name="placed">The object.</param>
-	internal static string Noun(SceneObject placed) => placed.Placement.Kind switch {
+	internal static string Noun(Es2PlacedObject placed) => placed.Placement.Kind switch {
 		MissionUnitKind.Mech => "HERC",
 		MissionUnitKind.Flyer => "flyer",
 		_ when placed.Object is Es2.Sim.BaseObject { Type.IsVehicle: true } => "ground vehicle",

@@ -13,12 +13,12 @@ namespace Herculan.Es2.Editor;
 /// </summary>
 internal sealed class MemberMover : IEditorTool {
 	private readonly Es2MissionDocument _source;
-	private readonly MissionIndex _index;
+	private readonly Es2MissionIndex _index;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
 	private Func<string?>? _requested;
 
-	public MemberMover(Es2MissionDocument source, MissionIndex index, EditHistory history, SceneSync sync) {
+	public MemberMover(Es2MissionDocument source, Es2MissionIndex index, EditHistory history, SceneSync sync) {
 		_source = source;
 		_index = index;
 		_history = history;
@@ -31,34 +31,34 @@ internal sealed class MemberMover : IEditorTool {
 	/// <summary>Why an object cannot move into a row-16 group, or null when it can.</summary>
 	/// <param name="placed">The object.</param>
 	/// <param name="group">The group's row-16 GUID.</param>
-	public string? WhyNoMove(SceneObject placed, short group) =>
+	public string? WhyNoMove(Es2PlacedObject placed, short group) =>
 		_index.KeyOf(placed) is not { } key ? "Not found."
 			: MemberMoves.WhyNoMove(_source, key.Row, key.Guid, group, BaseObject.IsGroundVehicle);
 
 	/// <summary>Whether an object is the only member of its group, so that a new group of its own would change nothing.</summary>
 	/// <param name="placed">The object.</param>
-	public bool IsAlone(SceneObject placed) =>
+	public bool IsAlone(Es2PlacedObject placed) =>
 		_index.KeyOf(placed) is { } key && MemberMoves.IsOnlyMember(_source, key.Row, key.Guid);
 
 	/// <summary>Why an object cannot move into a new group of its own, or null when it can.</summary>
 	/// <param name="placed">The object.</param>
-	public string? WhyNoNewGroup(SceneObject placed) =>
+	public string? WhyNoNewGroup(Es2PlacedObject placed) =>
 		_index.KeyOf(placed) is not { } key ? "Not found." : MemberMoves.WhyNoMoveToNew(_source, key.Row, key.Guid);
 
 	/// <summary>Asks for an object to move into a row-16 group.</summary>
 	/// <param name="placed">The object.</param>
 	/// <param name="group">The group's row-16 GUID.</param>
-	public void Request(SceneObject placed, short group) => _requested = () => Run(placed, (key, at) =>
+	public void Request(Es2PlacedObject placed, short group) => _requested = () => Run(placed, (key, at) =>
 		MemberMoves.Move(_source, key.Row, key.Guid, group, BaseObject.IsGroundVehicle, at));
 
 	/// <summary>Asks for an object to move into a new group of its own (<see cref="MemberMoves.MoveToNew"/>).</summary>
 	/// <param name="placed">The object.</param>
-	public void RequestNewGroup(SceneObject placed) => _requested = () => Run(placed, (key, at) =>
+	public void RequestNewGroup(Es2PlacedObject placed) => _requested = () => Run(placed, (key, at) =>
 		MemberMoves.MoveToNew(_source, key.Row, key.Guid, BaseObject.IsGroundVehicle, at,
 			HeadingField.DegreesOf(placed.Object.Heading), out _));
 
 	// Makes a move of an object, given its record and where it stands, as one undo step; answers why it could not, or null.
-	private string? Run(SceneObject placed, Func<ObjectKey, (int X, int Y, int Z), MsnEdit> move) {
+	private string? Run(Es2PlacedObject placed, Func<ObjectKey, (int X, int Y, int Z), MsnEdit> move) {
 		if (_index.KeyOf(placed) is not { } key) {
 			return "Not found.";
 		}

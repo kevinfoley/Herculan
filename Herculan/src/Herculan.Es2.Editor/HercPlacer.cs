@@ -21,7 +21,7 @@ internal sealed class HercPlacer : IEditorTool {
 
 	private readonly Es2MissionDocument _source;
 	private readonly MissionScene _scene;
-	private readonly MissionIndex _index;
+	private readonly Es2MissionIndex _index;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
 	private readonly SelectionState _selection;
@@ -32,7 +32,7 @@ internal sealed class HercPlacer : IEditorTool {
 	/// <param name="source">The mission as its <c>.MSN</c>.</param>
 	/// <param name="index">The layout's groups and objects.</param>
 	/// <param name="names">The <c>nam\MECHS.NAM</c> type names, which a ghost's model is found by.</param>
-	public HercPlacer(Es2MissionDocument source, MissionScene scene, MissionIndex index, EditHistory history,
+	public HercPlacer(Es2MissionDocument source, MissionScene scene, Es2MissionIndex index, EditHistory history,
 			SceneSync sync, SelectionState selection, MachineFitter fitter, UnitTypeNames names) {
 		_source = source;
 		_scene = scene;

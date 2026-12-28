@@ -34,7 +34,7 @@ internal sealed class GroupSlotsView {
 	private const float TypeWidth = 200f;
 
 	private readonly Es2MissionDocument _source;
-	private readonly MissionIndex _index;
+	private readonly Es2MissionIndex _index;
 	private readonly PanelLinks _links;
 	private readonly UnitTypeCatalog _catalog;
 	private readonly BaseFormationTable _formations;
@@ -45,7 +45,7 @@ internal sealed class GroupSlotsView {
 	private readonly HercPlacer _hercs;
 	private readonly FlyerPlacer _flyers;
 
-	public GroupSlotsView(Es2MissionDocument source, MissionIndex index, PanelLinks links, UnitTypeCatalog catalog,
+	public GroupSlotsView(Es2MissionDocument source, Es2MissionIndex index, PanelLinks links, UnitTypeCatalog catalog,
 			BaseFormationTable formations, RosterTypeEditor types, MachineFitter fitter, ObjectDeleter deleter,
 			StructurePlacer placer, HercPlacer hercs, FlyerPlacer flyers) {
 		_source = source;
@@ -63,11 +63,11 @@ internal sealed class GroupSlotsView {
 
 	/// <summary>Whether a group gets these rows: any group but the player's squad.</summary>
 	/// <param name="group">The group.</param>
-	public static bool Covers(PlannedGroup group) => !group.IsSquad;
+	public static bool Covers(Es2PlannedGroup group) => !group.IsSquad;
 
 	/// <summary>Draws a group's slots.</summary>
 	/// <param name="group">The group.</param>
-	public void Draw(PlannedGroup group) {
+	public void Draw(Es2PlannedGroup group) {
 		int slots = Places(group);
 		int last = -1;
 		for (int slot = 0; slot < MissionPlacementRules.GroupMemberSlots; slot++) {
@@ -76,7 +76,7 @@ internal sealed class GroupSlotsView {
 			}
 		}
 
-		var placed = new Dictionary<int, PlannedObject>();
+		var placed = new Dictionary<int, Es2PlannedObject>();
 		foreach (var key in group.Members) {
 			if (_index.Plan.Object(key) is { } member) {
 				placed.TryAdd(member.MemberIndex, member);
@@ -125,21 +125,21 @@ internal sealed class GroupSlotsView {
 	}
 
 	// How many slots <group> offers members: a structure group its formation's, a herc or flyer group as many as a join fills.
-	private int Places(PlannedGroup group) => group.Kind switch {
+	private int Places(Es2PlannedGroup group) => group.Kind switch {
 		MissionUnitKind.Mech => HercGroups.LastJoinSlot + 1,
 		MissionUnitKind.Flyer => FlyerGroups.LastJoinSlot + 1,
 		_ => _formations.SlotCount(group.Setup.FormationId),
 	};
 
 	// Why no member of <group>'s kind can be added at all: its roster block is full.
-	private string? WhyNoAdd(PlannedGroup group) => group.Kind switch {
+	private string? WhyNoAdd(Es2PlannedGroup group) => group.Kind switch {
 		MissionUnitKind.Mech => _hercs.WhyNoAdd,
 		MissionUnitKind.Flyer => _flyers.WhyNoAdd,
 		_ => _placer.WhyNoAdd,
 	};
 
 	// A member this group slots: its type, a choice within its kind or Empty, which deletes it, and its link.
-	private void DrawMember(PlannedGroup group, PlannedObject member) {
+	private void DrawMember(Es2PlannedGroup group, Es2PlannedObject member) {
 		var key = member.Key;
 		var sceneObject = _index.ObjectOf(key);
 		bool isVehicle = sceneObject?.Object is Es2.Sim.BaseObject { Type.IsVehicle: true };
@@ -193,7 +193,7 @@ internal sealed class GroupSlotsView {
 	}
 
 	// A slot whose record this group does not place: one referencing no record the mission has, or one an earlier group slots.
-	private void DrawUnplaced(PlannedGroup group, short guid) {
+	private void DrawUnplaced(Es2PlannedGroup group, short guid) {
 		var key = new ObjectKey(Row(group), guid);
 		var planned = _index.Plan.Object(key);
 		ImGui.SetNextItemWidth(ScaledImGui.Scaled(TypeWidth));
@@ -220,7 +220,7 @@ internal sealed class GroupSlotsView {
 
 	// An empty slot: a choice of the types the group's kind takes, which adds one there. Why none can be added to the group at
 	// all is said once, under the rows.
-	private void DrawEmpty(PlannedGroup group, int slot) {
+	private void DrawEmpty(Es2PlannedGroup group, int slot) {
 		string? why = group.Kind switch {
 			MissionUnitKind.Mech => _hercs.WhyNotFillSlot(group.Guid, slot),
 			MissionUnitKind.Flyer => _flyers.WhyNotFillSlot(group.Guid, slot),
@@ -262,7 +262,7 @@ internal sealed class GroupSlotsView {
 	}
 
 	// An empty structure-group slot's choices: the structure types, then the ground vehicle types.
-	private void DrawStructureChoices(PlannedGroup group, int slot) {
+	private void DrawStructureChoices(Es2PlannedGroup group, int slot) {
 		ImGui.TextDisabled("Structures");
 		foreach (int type in _catalog.Of(ToolboxKind.Structure)) {
 			if (Entry(_catalog.NameOf(ToolboxKind.Structure, type), false, null)) {
@@ -290,7 +290,7 @@ internal sealed class GroupSlotsView {
 	}
 
 	// The roster row <group>'s members are records of.
-	private static int Row(PlannedGroup group) => group.Kind switch {
+	private static int Row(Es2PlannedGroup group) => group.Kind switch {
 		MissionUnitKind.Mech => MechRow,
 		MissionUnitKind.Flyer => FlyerRow,
 		_ => BaseRow,

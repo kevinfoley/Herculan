@@ -19,7 +19,7 @@ internal static class TeamDiscs {
 	/// <summary>Fills a set of discs with one disc under each unit shown.</summary>
 	/// <param name="discs">The discs.</param>
 	/// <param name="shown">The units shown.</param>
-	public static void Fill(GroundDiscs discs, IEnumerable<SceneObject> shown) {
+	public static void Fill(GroundDiscs discs, IEnumerable<Es2PlacedObject> shown) {
 		discs.Items.Clear();
 		foreach (var sceneObject in shown) {
 			var unit = sceneObject.Object;
