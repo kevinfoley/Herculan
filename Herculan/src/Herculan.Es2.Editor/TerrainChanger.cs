@@ -47,7 +47,7 @@ internal sealed class TerrainChanger : IEditorTool {
 	private readonly Es2MissionIndex _index;
 	private readonly EditHistory _history;
 	private readonly TerrainLeveller _leveller;
-	private readonly SceneSync _sync;
+	private readonly Es2SceneSync _sync;
 	private readonly MissionOverlay _overlay;
 	private readonly TerrainMaterialTable _materials;
 	private readonly int _detailLevel;
@@ -60,7 +60,7 @@ internal sealed class TerrainChanger : IEditorTool {
 	/// <param name="detailLevel">The terrain detail setting the mission's terrain was loaded at (<see cref="TerrainDetail"/>).</param>
 	/// <param name="freeZone">The number a mission's own terrain is played as when it has none yet (<see cref="ZoneCatalog.FreeZone"/>).</param>
 	public TerrainChanger(GameContent content, Es2MissionDocument source, MissionScene scene, Es2MissionIndex index, EditHistory history,
-			TerrainLeveller leveller, SceneSync sync, MissionOverlay overlay, TerrainMaterialTable materials, int detailLevel,
+			TerrainLeveller leveller, Es2SceneSync sync, MissionOverlay overlay, TerrainMaterialTable materials, int detailLevel,
 			Func<short> freeZone) {
 		_content = content;
 		_source = source;

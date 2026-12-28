@@ -60,21 +60,10 @@ internal readonly record struct ToolboxDrag(ToolboxKind Kind, int TypeIndex, Mis
 /// or a structure a structure group, taking that group's side, while the join is ticked for that group, as it reads unticked
 /// for any other; while the group cannot take the tab's kind or the entry dragged, by the check its add refuses by, the choice
 /// to join is disabled with the reason under it. A base always starts a group of its own, so its tab offers no join. While an entry is dragged over the view, what it would add is drawn where it
-/// would stand (<see cref="DropPreview"/>). What an add writes is <see cref="HercPlacer"/>'s, <see cref="FlyerPlacer"/>'s,
+/// would stand (<see cref="Es2DropPreview"/>). What an add writes is <see cref="HercPlacer"/>'s, <see cref="FlyerPlacer"/>'s,
 /// <see cref="VehiclePlacer"/>'s and <see cref="StructurePlacer"/>'s.
 /// </summary>
 internal sealed class EditorToolbox {
-	/// <summary>Why the selected group cannot be joined once the <c>.MSN</c> has no such group.</summary>
-	public const string GroupGone = "Not found.";
-
-	/// <summary>Why an object of a roster row cannot be changed once the <c>.MSN</c> has no record for it.</summary>
-	/// <param name="row">The roster row, 12 to 14.</param>
-	public static string ObjectGone(int row) => row switch {
-		12 => "Not found.",
-		13 => "Not found.",
-		_ => "Not found.",
-	};
-
 	private readonly UnitTypeCatalog _catalog;
 	private readonly (ToolboxKind Kind, int TypeIndex, string Name)[] _entries;
 	private MissionSide _side = MissionSide.Human;

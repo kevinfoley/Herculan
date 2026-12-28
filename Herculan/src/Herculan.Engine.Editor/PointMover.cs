@@ -2,72 +2,69 @@ using System.Numerics;
 using HercWorks.Core.Data.File.Msn;
 using Herculan.Engine.Numerics;
 using Herculan.Engine.Render;
-using Herculan.Es2.Scene;
-using Herculan.Es2.Sim;
-using Herculan.Es2.Terrain;
-using Herculan.Es2.World;
 
-namespace Herculan.Es2.Editor;
+namespace Herculan.Engine.Editor;
 
 /// <summary>
 /// Moves what stands on a point — a placed object, a route's waypoint, a group or a trigger area's corner. A committed
-/// move writes the mission's <c>.MSN</c> (<see cref="Es2MissionDocument"/>) and syncs the scene with it (<see cref="SceneSync"/>),
+/// move writes the mission's <c>.MSN</c> (<see cref="MissionDocument"/>) and syncs the scene with it (<see cref="SceneSync"/>),
 /// as one step of the <see cref="EditHistory">undo history</see>, as any edit does
 /// (docs/herculan/editor-design.md#which-record-an-edit-writes). A drag's preview writes nothing: everything standing on what it
 /// moves, the route and area lines included, is placed from the layout with the drag's overrides
-/// (<see cref="PlacementOverrides"/>, <see cref="SceneSync.Preview"/>). After every move, previews included,
-/// <see cref="TerrainLeveller"/> levels the ground under the structures where they now stand. The waypoint, area corner and
+/// (<see cref="PlacementOverrides"/>, <see cref="SceneSync.Preview"/>). The waypoint, area corner and
 /// radius moves are <see cref="FeatureMoves"/>'.
 ///
-/// <para>An object is given a point of its own (<see cref="Es2MissionDocument.PlacePoint"/>), which its roster record's ref
-/// then names and which wins over its group's, so the object alone moves
-/// (docs/retail/formats/script-dat.md#placement--the-actual-rule, rule 2). The height is the spawn pass's (rule 5
-/// there): only a flyer's Z is read from the point, so only a flyer's is the mission's to set, and the point written
+/// <para>An object is given a point of its own (<see cref="MissionDocument.PlacePoint"/>), which its roster record's ref
+/// then names and which wins over its group's, so the object alone moves. A game says which units read their height from
+/// the point (<see cref="TakesHeight"/>), so that it is the mission's to set, and the point written
 /// for anything else carries the height the simulator gives it (<see cref="Standing"/>). A point the roster record
 /// picks from a template is shared by every record picking it, so the move appends one rather than rewrite it.</para>
 ///
-/// <para>A group moves as a waypoint does: the point it stands on — its own, else its slot-0 route's first waypoint, as the
-/// layout has them (docs/retail/formats/script-dat.md#placement--the-actual-rule, rules 2 and 3) — moves, and whatever
-/// shares it with it; a detached move gives the record a point of its own. Its members with no point of their own, a
-/// paints-ground group's pad and, for group 0, the player's squad follow. The move is of the authored point, which a
-/// paints-ground structure group's snap then puts in its tile. Only a flyer group's height is read from the point (rule 5),
-/// so only a flyer group's is the mission's to set; any other keeps the point's Z.</para>
+/// <para>A group moves as a waypoint does: the point it stands on — its own, else the first waypoint of the route it walks, as the
+/// layout has them — moves, and whatever
+/// shares it with it; a detached move gives the record a point of its own. Its members with no point of their own follow, and
+/// any ground it lays. The move is of the point the mission gives it (<see cref="PlannedGroup.AuthoredPoint"/>). A group whose
+/// members take no height keeps the point's Z.</para>
 ///
 /// <para>A point of its own, an object's or a group's, can be dropped again (<see cref="Reattach"/>,
 /// <see cref="ReturnToRoute"/>; docs/herculan/editor-design.md#which-record-an-edit-writes).</para>
 ///
 /// <para>A carrying move of a structure group (<see cref="GroupTarget.Carry"/>) also moves the points its members stand on
 /// of their own by the group's offset, each keeping its Z, and so whatever else names them. This is the editor's own
-/// convenience: a member's own point wins over its group's wherever the group stands (rule 2), so without it a group
+/// convenience: a member's own point wins over its group's wherever the group stands, so without it a group
 /// move leaves those members behind.</para>
+///
+/// <para>Each game's editor derives its own, which says how high its units stand and what cannot be moved.</para>
 /// </summary>
-internal sealed class PointMover : IPointMover {
-	private const int PointRow = 6;
-	private const int BaseRow = 14;
-	private const int GroupRow = 16;
+public abstract class PointMover : IPointMover {
+	private const int PointRow = MissionSchema.PointRow;
+	private const int BaseRow = MissionSchema.StructureRow;
+	private const int GroupRow = MissionSchema.GroupRow;
 
-	private readonly Es2MissionDocument _source;
-	private readonly SimWorld _world;
-	private readonly Es2MissionIndex _index;
+	/// <summary>Why an object is not edited once the <c>.MSN</c> has no record for it.</summary>
+	public const string ObjectGone = "Not found.";
+
+	/// <summary>Why a group is not edited once the <c>.MSN</c> has no such group.</summary>
+	public const string GroupGone = "Not found.";
+
+	private readonly MissionDocument _source;
+	private readonly EditorGround _ground;
+	private readonly MissionIndex _index;
 	private readonly SceneSync _sync;
 	private readonly FeatureMoves _features;
-	private readonly TerrainLeveller _leveller;
 	private readonly EditHistory _history;
 
-	// The terrain as it now stands, which replacing the mission's terrain swaps (TerrainChanger).
-	private HeightGrid _terrain => _world.Terrain;
-
 	/// <param name="source">The mission as its <c>.MSN</c>.</param>
-	/// <param name="leveller">What levels the ground after a drag's preview, as <paramref name="history"/> does after every step.</param>
+	/// <param name="ground">The ground.</param>
+	/// <param name="index">The mission's index.</param>
+	/// <param name="sync">What syncs the scene with a move, and stands what a drag previews.</param>
 	/// <param name="history">The undo history a committed move is a step of.</param>
-	public PointMover(Es2MissionDocument source, MissionScene scene, Es2MissionIndex index, SceneSync sync, TerrainLeveller leveller,
-			EditHistory history) {
+	protected PointMover(MissionDocument source, EditorGround ground, MissionIndex index, SceneSync sync, EditHistory history) {
 		_source = source;
-		_world = scene.World;
+		_ground = ground;
 		_index = index;
 		_sync = sync;
 		_features = new FeatureMoves(source, index);
-		_leveller = leveller;
 		_history = history;
 		LoadedBox = index.Box;
 	}
@@ -78,7 +75,7 @@ internal sealed class PointMover : IPointMover {
 	/// <summary>
 	/// What a selection names that the move handles can drag: a movable object or group in the scene, by
 	/// the record it stands for, or a waypoint, by its route's GUID; else null. An object or group out of the scene
-	/// (<see cref="Es2PlannedGroup.OffScene"/>) has no handles.
+	/// (<see cref="PlannedGroup.OffScene"/>) has no handles.
 	/// </summary>
 	/// <param name="selection">The selection, or null for none.</param>
 	public MoveTarget? TargetOf(EditorSelection? selection) => selection switch {
@@ -125,40 +122,27 @@ internal sealed class PointMover : IPointMover {
 	}
 
 	/// <summary>Why an object cannot be given a point of its own, or null when it can.</summary>
-	/// <param name="sceneObject">The object.</param>
-	public string? WhyFixed(Es2PlacedObject sceneObject) =>
-		_index.KeyOf(sceneObject) is { } key ? WhyFixed(key) : "Not found.";
+	/// <param name="placed">The object.</param>
+	public string? WhyFixed(PlacedObject placed) =>
+		_index.KeyOf(placed) is { } key ? WhyFixed(key) : ObjectGone;
 
 	/// <summary>
-	/// Why the object of a roster record cannot be given a point of its own, or null when it can. The player's squad
-	/// spreads from group 0 whatever point its records name (docs/retail/formats/script-dat.md#placement--the-actual-rule,
-	/// rule 6).
+	/// Why the object of a roster record cannot be given a point of its own, or null when it can
+	/// (<see cref="WhyNoOwnPoint"/>).
 	/// </summary>
 	/// <param name="key">The roster record.</param>
 	public string? WhyFixed(ObjectKey key) {
 		if (_index.Plan.Object(key) is not { } planned || _index.ObjectOf(key) == null
 				|| _source.Layout.Entry(key.Row, key.Guid) == null) {
-			return EditorToolbox.ObjectGone(key.Row);
+			return ObjectGone;
 		}
 
-		return planned.Squad ? "The player's squad spreads from group 0's point: move group 0 to move it." : null;
+		return WhyNoOwnPoint(planned);
 	}
 
-	/// <summary>
-	/// Why a group cannot be moved, or null when it can. A structure group that paints its ground
-	/// with no structure placed has no pad to snap by and nothing standing on its point.
-	/// </summary>
+	/// <summary>Why a group cannot be moved, or null when it can (<see cref="WhyNoGroupMove"/>).</summary>
 	/// <param name="guid">The group's row-16 GUID.</param>
-	public string? WhyFixedGroup(short guid) {
-		if (_index.Group(guid) is not { } group) {
-			return EditorToolbox.GroupGone;
-		}
-
-		bool snaps = group.Setup.PaintsGround && group.Kind == MissionUnitKind.Base;
-		return snaps && group.Pad == null
-			? "It lays a base pad but has no structure placed, so nothing stands on its position."
-			: null;
-	}
+	public string? WhyFixedGroup(short guid) => _index.Group(guid) is { } group ? WhyNoGroupMove(group) : GroupGone;
 
 	/// <summary>
 	/// The fields naming the point a target's group stands on (trigger areas, other groups, waypoints), which
@@ -184,7 +168,7 @@ internal sealed class PointMover : IPointMover {
 	/// </summary>
 	/// <param name="guid">The group's row-16 GUID.</param>
 	public IReadOnlyList<ObjectKey> CarriedMembers(short guid) {
-		if (_index.Group(guid) is not { Kind: MissionUnitKind.Base } group) {
+		if (_index.Group(guid) is not { MemberRow: BaseRow } group) {
 			return [];
 		}
 
@@ -209,53 +193,54 @@ internal sealed class PointMover : IPointMover {
 			.ToList();
 	}
 
-	/// <summary>Whether a point's Z is the mission's to set for an object: only a flyer's is.</summary>
-	/// <param name="sceneObject">The object.</param>
-	public static bool HasOwnHeight(Es2PlacedObject sceneObject) => sceneObject.Object is FlyerObject;
+	/// <summary>Whether a point's Z is the mission's to set for an object (<see cref="TakesHeight"/>).</summary>
+	/// <param name="placed">The object.</param>
+	public bool HasOwnHeight(PlacedObject placed) => TakesHeight(placed.Key.Row);
 
-	/// <summary>Whether a target takes a height: a flyer or a flyer group alone.</summary>
+	/// <summary>Whether a target takes a height: an object or a group of a roster row that does (<see cref="TakesHeight"/>).</summary>
 	/// <param name="target">The target.</param>
 	public bool HasOwnHeight(MoveTarget target) => target switch {
 		ObjectTarget { Key: var key } => _index.ObjectOf(key) is { } placed && HasOwnHeight(placed),
-		GroupTarget group => _index.Group(group.Guid)?.Kind == MissionUnitKind.Flyer,
+		GroupTarget group => _index.Group(group.Guid) is { MemberRow: var row } && TakesHeight(row),
 		_ => false
 	};
 
 	/// <summary>
-	/// Where a target stands now, in world units, a drag's preview included. A group's is its authored
-	/// point, before a paints-ground snap; a flyer group's height is where its first member is drawn, 5000 for a point at Z 0 (rule 5)
-	/// or clear of the ground (<see cref="GroundStanding.Settled"/>).
+	/// Where a target stands now, in world units, a drag's preview included. A group's is the point the
+	/// mission gives it (<see cref="PlannedGroup.AuthoredPoint"/>), at the height its first member is drawn at when its members
+	/// take one (<see cref="DrawnHeight"/>).
 	/// </summary>
 	/// <param name="target">The target.</param>
 	public Vec3i PositionOf(MoveTarget target) => target switch {
-		ObjectTarget { Key: var key } when _index.ObjectOf(key) is { } placed => placed.Object.Position,
-		GroupTarget { Guid: var guid } when _index.Group(guid) is { Setup.AuthoredPoint: var point } group =>
-			group.Kind == MissionUnitKind.Flyer ? new Vec3i(point.X, point.Y, FlyerHeight(guid, point)) : point,
+		ObjectTarget { Key: var key } when _index.ObjectOf(key) is { } placed => placed.Position,
+		GroupTarget { Guid: var guid } when _index.Group(guid) is { AuthoredPoint: var point } group =>
+			TakesHeight(group.MemberRow) ? new Vec3i(point.X, point.Y, DrawnHeight(group, point)) : point,
 		_ when FeatureMoves.Moves(target) => _features.PositionOf(target),
 		_ => throw new ArgumentOutOfRangeException(nameof(target))
 	};
 
 	/// <summary>
-	/// Where the move handles sit, in render space: on an object's position or a flyer group's first member, or on a
+	/// Where the move handles sit, in render space: on an object's position or the first member of a group that takes a height, or on a
 	/// waypoint's or another group's marker, which is drawn on the ground under it.
 	/// </summary>
+	/// <param name="target">The target.</param>
 	public Vector3 HandleOrigin(MoveTarget target) {
 		var position = PositionOf(target);
 		return FeatureMoves.Moves(target) || (target is GroupTarget && !HasOwnHeight(target))
-			? WorldScale.ToRender(new Vec3i(position.X, position.Y, _terrain.HeightAtWorld(position.X, position.Y) + DrapedLines.LiftWorld))
+			? WorldScale.ToRender(new Vec3i(position.X, position.Y, _ground.HeightAt(position.X, position.Y) + DrapedLines.LiftWorld))
 			: WorldScale.ToRender(position);
 	}
 
 	/// <summary>
-	/// Where a target stands for a point: an object where the simulator stands it, the Z read for a flyer alone; a
-	/// waypoint at Z 0; a group at the Z when it is a flyer group, else at its point's own Z.
+	/// Where a target stands for a point: an object where the simulator stands it (<see cref="StandingOf"/>); a
+	/// waypoint at Z 0; a group at the Z when it takes a height, else at its point's own Z.
 	/// </summary>
 	/// <param name="target">The target.</param>
 	/// <param name="x">The point's X.</param>
 	/// <param name="y">The point's Y.</param>
 	/// <param name="z">The point's Z.</param>
 	public Vec3i Standing(MoveTarget target, int x, int y, int z) => target switch {
-		ObjectTarget { Key: var key } when _index.ObjectOf(key) is { } placed => GroundStanding.Standing(_terrain, placed, x, y, z),
+		ObjectTarget { Key: var key } when _index.ObjectOf(key) is { } placed => StandingOf(placed, x, y, z),
 		GroupTarget group => new Vec3i(x, y, HasOwnHeight(group) ? z : PositionOf(group).Z),
 		_ when FeatureMoves.Moves(target) => new Vec3i(x, y, 0),
 		_ => throw new ArgumentOutOfRangeException(nameof(target))
@@ -268,7 +253,7 @@ internal sealed class PointMover : IPointMover {
 	/// <param name="guid">The group's row-16 GUID.</param>
 	public bool StandsOnPoint(short guid) => _index.Group(guid) is { } group && (group.OwnPoint != -1 || group.StartPoints.Count > 0);
 
-	/// <summary>Whether a group has no point of its own and stands on its slot-0 route's first waypoint.</summary>
+	/// <summary>Whether a group has no point of its own and stands on the first waypoint of the route it walks.</summary>
 	/// <param name="guid">The group's row-16 GUID.</param>
 	public bool OnRouteStart(short guid) => _index.Group(guid) is { OwnPoint: -1, StartPoints.Count: > 0 };
 
@@ -282,10 +267,10 @@ internal sealed class PointMover : IPointMover {
 	/// <param name="key">The roster record.</param>
 	public bool StandsOnOwnPoint(ObjectKey key) =>
 		WhyFixed(key) == null && _source.Layout.Entry(key.Row, key.Guid)?.Fields is { } fields
-			&& Point(Es2Field.RosterPosition(key.Row).Get(fields)) != null;
+			&& Point(_source.Schema.RosterPosition(key.Row).Get(fields)) != null;
 
 	/// <summary>
-	/// Whether a group stands on a point of its own while its slot-0 route has a start to stand on
+	/// Whether a group stands on a point of its own while the route it walks has a start to stand on
 	/// instead, which <see cref="ReturnToRoute"/> puts it back on.
 	/// </summary>
 	/// <param name="guid">The group's row-16 GUID.</param>
@@ -293,17 +278,17 @@ internal sealed class PointMover : IPointMover {
 
 	/// <summary>
 	/// Drops the point of its own the object of a roster record stands on, as one step of the undo history, so it stands
-	/// on its place in its group's formation again (docs/retail/formats/script-dat.md#placement--the-actual-rule, rule 2).
+	/// on its place in its group's formation again.
 	/// </summary>
 	/// <param name="key">The roster record.</param>
-	public void Reattach(ObjectKey key) => DropOwnPoint(Es2Field.RosterPosition(key.Row), key.Guid);
+	public void Reattach(ObjectKey key) => DropOwnPoint(_source.Schema.RosterPosition(key.Row), key.Guid);
 
 	/// <summary>
-	/// Drops a group's point of its own, as one step of the undo history, so it stands on its slot-0
-	/// route's first waypoint again (docs/retail/formats/script-dat.md#placement--the-actual-rule, rule 3).
+	/// Drops a group's point of its own, as one step of the undo history, so it stands on the first
+	/// waypoint of the route it walks again.
 	/// </summary>
 	/// <param name="guid">The group's row-16 GUID.</param>
-	public void ReturnToRoute(short guid) => DropOwnPoint(Es2Field.GroupPosition, guid);
+	public void ReturnToRoute(short guid) => DropOwnPoint(_source.Schema.GroupPosition, guid);
 
 	// Unsets <field>, a point of the record's own, in its base records, leaving records under other conditions setting it, and
 	// removes the point it named once nothing names it and no record of it picks from a random table, whose removal would move
@@ -319,7 +304,7 @@ internal sealed class PointMover : IPointMover {
 			var change = _sync.Run(() => _source.Change(() => {
 				_source.UnsetBaseField(field, guid);
 				if (Point(point) != null && _source.CountPointRefs(point) == 0
-						&& (_source.Mission.Points ?? []).Where(record => record.GUID == point).All(record => record.RandomTableKey == -1)) {
+						&& _source.Mission.Points.Where(record => record.GUID == point).All(record => record.RandomTableKey == -1)) {
 					_source.Remove(PointRow, point);
 				}
 			}));
@@ -342,14 +327,12 @@ internal sealed class PointMover : IPointMover {
 			ObjectTarget { Key: var key } => new PlacementOverrides { ObjectPoint = (key, position) },
 			_ => _features.Overrides(target, position)
 		});
-		_leveller.Relevel();
 	}
 
 	/// <summary>Puts back what <see cref="Preview"/> moved, for a drag that went nowhere.</summary>
-	public void Cancel(MoveTarget target, Vec3i before) {
-		_sync.Preview(null);
-		_leveller.Relevel();
-	}
+	/// <param name="target">The target.</param>
+	/// <param name="before">Where it stood before the drag.</param>
+	public void Cancel(MoveTarget target, Vec3i before) => _sync.Preview(null);
 
 	/// <summary>
 	/// Moves a target to a point for good,
@@ -412,32 +395,27 @@ internal sealed class PointMover : IPointMover {
 	// every record picking that template shares, so it does not count as moving and a point is appended.
 	private void GiveObjectPoint(ObjectTarget target, Vec3i position) {
 		var (row, guid) = target.Key;
-		var entry = _source.Layout.Entry(row, guid) ?? throw new InvalidOperationException(EditorToolbox.ObjectGone(row));
-		var (own, word) = entry.Fields switch {
-			MechRosterEntry144 herc => (herc.PositionRef, MechRosterEntry144.PositionRefWord),
-			FlyerRosterEntry102 flyer => (flyer.PositionRef, FlyerRosterEntry102.PositionRefWord),
-			BaseRosterEntry62 structure => (structure.PositionRef, BaseRosterEntry62.PositionRefWord),
-			_ => throw new InvalidOperationException($"Row {row} is not a roster.")
-		};
-
+		var entry = _source.Layout.Entry(row, guid) ?? throw new InvalidOperationException(ObjectGone);
+		var field = _source.Schema.RosterPosition(row);
+		short own = field.Get(entry.Fields);
 		short point = own != -1 && _source.Layout.Entry<MapPoint22>(own) != null ? own : (short)-1;
-		int moving = entry.Supplier(word).CopiedFrom != null ? 0 : 1;
+		int moving = entry.Supplier(field.Word).CopiedFrom != null ? 0 : 1;
 		_source.PlacePoint(point, moving, position.X, position.Y, position.Z, out short placed);
 		if (placed != point) {
-			_source.SetField(Es2Field.RosterPosition(row), guid, placed);
+			_source.SetField(field, guid, placed);
 		}
 	}
 
 	// How a group moves, as the layout has it: the point it stands on, its own or its route's first waypoint's, unless the
-	// move detaches it or it stands on neither; else a point of its own. The Z written is the point's own unless a flyer
-	// group's height moved from where its first member is drawn: a flyer group at the point's Z 0 flies at 5000 or clear of
-	// the ground, and writing that would lift every member whose slot adds a height of its own.
+	// move detaches it or it stands on neither; else a point of its own. The Z written is the point's own unless the
+	// height of a group that takes one moved from where its first member is drawn: that may be above the point, and writing
+	// it would lift every member whose slot adds a height of its own.
 	private (GroupMove Move, short Own, IReadOnlyList<short> Start, int Z) PlanGroup(GroupTarget target, Vec3i position) {
-		var group = _index.Group(target.Guid) ?? throw new InvalidOperationException(EditorToolbox.GroupGone);
+		var group = _index.Group(target.Guid) ?? throw new InvalidOperationException(GroupGone);
 		short own = group.OwnPoint;
 		var start = group.StartPoints;
 		var point = Point(own) ?? (start.Count > 0 ? Point(start[0]) : null) ?? Vec3i.Zero;
-		int z = HasOwnHeight(target) && position.Z != FlyerHeight(target.Guid, point) ? position.Z : point.Z;
+		int z = HasOwnHeight(target) && position.Z != DrawnHeight(group, point) ? position.Z : point.Z;
 		var move = !target.Detach && own != -1 ? GroupMove.OwnPoint
 			: !target.Detach && start.Count > 0 ? GroupMove.RouteStart
 			: GroupMove.NewPoint;
@@ -471,7 +449,7 @@ internal sealed class PointMover : IPointMover {
 	// by the offset from where the group stood, keeping its Z; none the group's own move writes. None for any other move.
 	private Dictionary<short, Vec3i> Carried(GroupTarget target, GroupMove move, short own, IReadOnlyList<short> start, Vec3i position) {
 		var carried = new Dictionary<short, Vec3i>();
-		if (!target.Carry || _index.Group(target.Guid) is not { Kind: MissionUnitKind.Base } group) {
+		if (!target.Carry || _index.Group(target.Guid) is not { MemberRow: BaseRow } group) {
 			return carried;
 		}
 
@@ -511,7 +489,7 @@ internal sealed class PointMover : IPointMover {
 			default:
 				source.PlacePoint(own, 1, position.X, position.Y, z, out short placed);
 				if (placed != own) {
-					source.SetField(Es2Field.GroupPosition, target.Guid, placed);
+					source.SetField(source.Schema.GroupPosition, target.Guid, placed);
 				}
 
 				break;
@@ -524,15 +502,32 @@ internal sealed class PointMover : IPointMover {
 
 	// The row-6 GUID of the point structure <key> stands on of its own, when the layout has it; else null.
 	private short? MemberPoint(ObjectKey key) =>
-		key.Row == BaseRow && _source.Layout.Entry<BaseRosterEntry62>(key.Guid)?.Fields.PositionRef is { } point
-			&& Point(point) != null ? point : null;
+		key.Row == BaseRow && _source.Layout.Entry(BaseRow, key.Guid)?.Fields is { } fields
+			&& _source.Schema.RosterPosition(BaseRow).Get(fields) is var point && Point(point) != null ? point : null;
 
-	// Where flyer group <group>'s first member is drawn for a point at <point>: the point's height, 5000 for Z 0 (rule 5),
-	// lifted clear of the ground as GroundStanding.Settled lifts it unless the group starts asleep.
-	private int FlyerHeight(short group, Vec3i point) {
-		var spawn = new Vec3i(point.X, point.Y, point.Z == 0 ? FlyerObject.DefaultHoverHeight : point.Z);
-		return _index.Plan.Asleep(group) ? spawn.Z : GroundStanding.Flown(_terrain, spawn);
-	}
+	/// <summary>Whether the simulator reads the height of a roster row's units from their point, so it is the mission's to set.</summary>
+	/// <param name="row">The roster row, 12 to 14, or <c>-1</c> for a group whose members are of none.</param>
+	protected abstract bool TakesHeight(int row);
+
+	/// <summary>The height the first member of a group that takes one is drawn at, for the group's point.</summary>
+	/// <param name="group">The group.</param>
+	/// <param name="point">The point the mission gives it.</param>
+	protected abstract int DrawnHeight(PlannedGroup group, Vec3i point);
+
+	/// <summary>Where the simulator stands an object for a point of its own.</summary>
+	/// <param name="placed">The object.</param>
+	/// <param name="x">The point's X.</param>
+	/// <param name="y">The point's Y.</param>
+	/// <param name="z">The point's Z, which only a unit that takes a height reads.</param>
+	protected abstract Vec3i StandingOf(PlacedObject placed, int x, int y, int z);
+
+	/// <summary>Why the game would not stand a unit on a point of its own, or null when it would.</summary>
+	/// <param name="planned">The unit's record as placed.</param>
+	protected abstract string? WhyNoOwnPoint(PlannedObject planned);
+
+	/// <summary>Why moving a group's point would move nothing, or null when it would.</summary>
+	/// <param name="group">The group.</param>
+	protected virtual string? WhyNoGroupMove(PlannedGroup group) => null;
 
 	private string Describe(MoveTarget target) => target switch {
 		ObjectTarget { Key: var key } => _index.Plan.Object(key)?.TypeName ?? "the object",

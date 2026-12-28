@@ -58,7 +58,7 @@ internal sealed class Es2EditorGame : EditorGame {
 	private SkyBackdrop? _sky;
 	private GroundLayerPass? _ground;
 	private MissionDrawables? _drawables;
-	private DropPreview? _dropPreview;
+	private Es2DropPreview? _dropPreview;
 
 	/// <param name="launch">What the editor run opens on.</param>
 	public Es2EditorGame(Es2EditorLaunch launch) {
@@ -215,7 +215,7 @@ internal sealed class Es2EditorGame : EditorGame {
 		mission.Sync.Added += drawables.Add;
 		mission.Sync.Removed += drawables.Remove;
 		mission.Sync.Rebuilt += drawables.RefreshWaiting;
-		_dropPreview = new DropPreview(mission, drawables);
+		_dropPreview = new Es2DropPreview(mission, drawables);
 		return drawables;
 	}
 

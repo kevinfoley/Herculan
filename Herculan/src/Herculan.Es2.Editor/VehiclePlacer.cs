@@ -92,7 +92,7 @@ internal sealed class VehiclePlacer {
 
 	/// <summary>
 	/// The vehicle <see cref="Add"/> would add, built as a
-	/// structure's ghost is (<see cref="StructurePlacer.Ghost"/>), for <see cref="DropPreview"/> to draw.
+	/// structure's ghost is (<see cref="StructurePlacer.Ghost"/>), for <see cref="Es2DropPreview"/> to draw.
 	/// </summary>
 	/// <param name="typeIndex">The <c>BASES.DAT</c> type.</param>
 	/// <param name="side">The side.</param>

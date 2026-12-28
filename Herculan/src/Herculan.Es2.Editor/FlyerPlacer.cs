@@ -80,7 +80,7 @@ internal sealed class FlyerPlacer : IEditorTool {
 	/// <summary>Why a flyer cannot be added to a group, or null when it can.</summary>
 	/// <param name="group">The group's row-16 GUID.</param>
 	public string? WhyNotJoin(short group) =>
-		_index.Group(group) == null ? EditorToolbox.GroupGone : FlyerGroups.WhyNoJoin(_source, group);
+		_index.Group(group) == null ? PointMover.GroupGone : FlyerGroups.WhyNoJoin(_source, group);
 
 	/// <summary>Why the last slot join run could not be made, or null.</summary>
 	public string? Failure { get; private set; }
@@ -92,7 +92,7 @@ internal sealed class FlyerPlacer : IEditorTool {
 	/// <param name="group">The group's row-16 GUID.</param>
 	/// <param name="slot">The member slot.</param>
 	public string? WhyNotFillSlot(short group, int slot) =>
-		WhyNoAdd ?? (_index.Group(group) == null ? EditorToolbox.GroupGone : FlyerGroups.WhyNoJoinSlot(_source, group, slot));
+		WhyNoAdd ?? (_index.Group(group) == null ? PointMover.GroupGone : FlyerGroups.WhyNoJoinSlot(_source, group, slot));
 
 	/// <summary>
 	/// Asks for a flyer to be added in a member slot of a flyer group.
@@ -129,7 +129,7 @@ internal sealed class FlyerPlacer : IEditorTool {
 
 	/// <summary>
 	/// The flyer <see cref="Add"/> would add, built the same way
-	/// but in no roster slot or group and recorded nowhere, for <see cref="DropPreview"/> to draw; null for a type the
+	/// but in no roster slot or group and recorded nowhere, for <see cref="Es2DropPreview"/> to draw; null for a type the
 	/// install has nothing for.
 	/// </summary>
 	/// <param name="typeIndex">The <c>FLYERS.NAM</c> type.</param>

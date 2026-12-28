@@ -35,6 +35,12 @@ internal sealed class Es2PlacedObject(ObjectKey key, SceneObject scene) : Placed
 	public override int Heading => Object.Heading;
 
 	/// <inheritdoc/>
+	public override void Stand(Vec3i position, int heading) {
+		Object.Position = position;
+		Object.Face(heading);
+	}
+
+	/// <inheritdoc/>
 	public override int HitRadius => Object.HitRadius;
 
 	/// <inheritdoc/>

@@ -236,7 +236,7 @@ internal sealed class ObjectView {
 			return;
 		}
 
-		bool ownHeight = PointMover.HasOwnHeight(sel);
+		bool ownHeight = _mover.HasOwnHeight(sel);
 		ImGui.Text("Position, in world units:");
 		ImGui.PushID("position");
 		var typed = _point.Draw(sel, pos, ownHeight);

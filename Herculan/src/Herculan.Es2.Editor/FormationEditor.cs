@@ -48,7 +48,7 @@ internal sealed class FormationEditor : IEditorTool {
 	/// <summary>Why a group's formation cannot be set, or null when it can.</summary>
 	/// <param name="group">The group's row-16 GUID.</param>
 	public string? WhyFixed(short group) =>
-		_index.Group(group) is not { } planned ? EditorToolbox.GroupGone
+		_index.Group(group) is not { } planned ? PointMover.GroupGone
 			: planned.IsSquad ? "Not set here for the player's squad: the briefing map stands it in its first order's formation."
 			: null;
 

@@ -180,7 +180,7 @@ internal sealed class StructurePlacer : IEditorTool {
 	/// <param name="group">The group's row-16 GUID.</param>
 	public string? WhyNotJoin(short group) =>
 		WhyNoAdd is { } full ? full
-			: _index.Group(group) is not { } planned ? EditorToolbox.GroupGone
+			: _index.Group(group) is not { } planned ? PointMover.GroupGone
 			: planned.IsSquad || planned.Kind != MissionUnitKind.Base ? "It is not a group of structures."
 			: _source.FreeMemberSlot(group) < 0 ? "It already has 20 members, as many as a group holds."
 			: null;
@@ -220,7 +220,7 @@ internal sealed class StructurePlacer : IEditorTool {
 	/// <param name="slot">The member slot.</param>
 	public string? WhyNotFillSlot(short group, int slot) =>
 		WhyNoAdd is { } full ? full
-			: _index.Group(group) is not { } planned ? EditorToolbox.GroupGone
+			: _index.Group(group) is not { } planned ? PointMover.GroupGone
 			: planned.IsSquad || planned.Kind != MissionUnitKind.Base ? "It is not a group of structures."
 			: slot is < 0 or >= MissionPlacementRules.GroupMemberSlots ? "A group holds 20 members."
 			: !_source.MemberSlotFree(group, slot) ? "Another version of the mission has a member in this place."
@@ -306,7 +306,7 @@ internal sealed class StructurePlacer : IEditorTool {
 
 	/// <summary>
 	/// The structure <see cref="Add"/> would add, built the
-	/// same way but in no roster slot or group and recorded nowhere, for <see cref="DropPreview"/> to draw; null for a
+	/// same way but in no roster slot or group and recorded nowhere, for <see cref="Es2DropPreview"/> to draw; null for a
 	/// type the install has nothing for.
 	/// </summary>
 	/// <param name="typeIndex">The <c>BASES.DAT</c> type.</param>

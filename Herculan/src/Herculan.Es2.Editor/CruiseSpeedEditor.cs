@@ -31,7 +31,7 @@ internal sealed class CruiseSpeedEditor : IEditorTool {
 	/// <summary>Why a herc's cruise speed cannot be set, or null when it can.</summary>
 	/// <param name="guid">The herc's row-12 GUID.</param>
 	public string? WhyFixed(short guid) =>
-		_source.Layout.Entry(12, guid) == null ? EditorToolbox.ObjectGone(12) : CruiseSpeeds.WhyFixed(_source, guid);
+		_source.Layout.Entry(12, guid) == null ? PointMover.ObjectGone : CruiseSpeeds.WhyFixed(_source, guid);
 
 	/// <summary>Asks for hercs' cruise speeds to be set to one speed, as one undo step.</summary>
 	/// <param name="guids">The hercs' row-12 GUIDs.</param>

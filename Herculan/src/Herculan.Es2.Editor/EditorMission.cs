@@ -1,4 +1,3 @@
-using System.Numerics;
 using HercWorks.Core.Data.File.Dat.Sim;
 using HercWorks.Core.Data.File.Msn;
 using HercWorks.Core.Io;
@@ -38,10 +37,12 @@ internal sealed class EditorMission : OpenMission {
 		Picker = new ScenePicker(Ground, sceneIndex, Overlay);
 		GroupOverlay = new GroupOverlay(sceneIndex, Rules, drape, Picker);
 		Outliner = new MissionOutliner(source, sceneIndex, Names, Selection);
-		Sync = new SceneSync(source, scene, tables, sceneIndex, Overlay, Picker, Outliner, Selection);
+		Sync = new Es2SceneSync(source, scene, tables, sceneIndex, Overlay, Picker, Selection);
+		Sync.Rebuilt += Outliner.Recheck;
 		Leveller = new TerrainLeveller(scene, sceneIndex, materials, Overlay, Sync.Place);
+		Sync.Previewed += Leveller.Relevel;
 		History = new EditHistory(Leveller.Relevel);
-		Mover = new PointMover(source, scene, sceneIndex, Sync, Leveller, History);
+		Mover = new Es2PointMover(source, scene, Ground, sceneIndex, Sync, History);
 		Gizmo = new MoveGizmo(Selection, Mover);
 		Placer = new StructurePlacer(source, scene, sceneIndex, History, Sync, Selection, tables.Bases);
 		Sides = new SideChanger(source, sceneIndex, History, Sync);
@@ -132,17 +133,18 @@ internal sealed class EditorMission : OpenMission {
 	public ZoneFiles? OwnZone => Terrain.OwnZone;
 
 	/// <summary>The scene's objects and the mission's groups, routes and trigger areas, as the <c>.MSN</c>'s layout places them, by GUID.</summary>
-	public Es2MissionIndex Index { get; }
+	public override Es2MissionIndex Index { get; }
 
 	/// <summary>What the panels, the outliner and the Toolbox name the mission's records by.</summary>
 	public MissionNames Names { get; }
 
-	/// <summary>What the overlays and the framing ask of ES2.</summary>
-	public SceneRules Rules { get; }
+	/// <inheritdoc/>
+	public override SceneRules Rules { get; }
 
 	public MissionOverlay Overlay { get; }
 
-	public ScenePicker Picker { get; }
+	/// <inheritdoc/>
+	public override ScenePicker Picker { get; }
 
 	public GroupOverlay GroupOverlay { get; }
 
@@ -168,7 +170,7 @@ internal sealed class EditorMission : OpenMission {
 	public MoveGizmo Gizmo { get; }
 
 	/// <summary>Syncs the scene and the indices with <see cref="Source"/> after every edit, undo and redo.</summary>
-	public SceneSync Sync { get; }
+	public Es2SceneSync Sync { get; }
 
 	/// <summary>Adds structures to <see cref="Source"/>, a structure group's chosen place included, as steps of <see cref="History"/>.</summary>
 	public StructurePlacer Placer { get; }
@@ -307,13 +309,6 @@ internal sealed class EditorMission : OpenMission {
 	/// <inheritdoc/>
 	public override (Vec3i Position, int Heading) StartView => (Scene.Camera.Position, Scene.Camera.Heading);
 
-	/// <inheritdoc/>
-	public override EditorSelection? Pick(Camera camera, Vector2 at, Vector2 viewport, EditorSettings settings) =>
-		Picker.Pick(camera, at, viewport, settings);
-
-	/// <inheritdoc/>
-	public override (Vector3 Centre, float Radius)? BoundsOf(EditorSelection selection) => SelectionBounds.Of(Index, Rules, Picker, Ground, selection);
-
 	/// <summary>
 	/// Opens a handoff with a mission document as its <c>.MSN</c>: the document's generated <c>script.dat</c> and
 	/// <c>mission.str</c> are written over the handoff's, the
@@ -344,7 +339,7 @@ internal sealed class EditorMission : OpenMission {
 		var scene = MissionScene.LoadWorld(content, generated, dataDirectory);
 		var tables = PlacementTables.Load(content);
 		var plan = LayoutPlacement.Place(source.Layout, tables);
-		var objects = SceneSync.Create(scene, source, plan);
+		var objects = Es2SceneSync.Create(scene, plan);
 		var sceneIndex = new Es2MissionIndex(plan, objects);
 		scene.Settle(sceneIndex.Objects.Select(placed => placed.Scene).ToList(), sceneIndex.BasePads);
 		foreach (var sceneObject in sceneIndex.Objects) {

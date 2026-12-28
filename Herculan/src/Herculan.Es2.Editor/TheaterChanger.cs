@@ -25,12 +25,12 @@ internal sealed class TheaterChanger : IEditorTool {
 	private readonly MissionScene _scene;
 	private readonly Es2MissionIndex _index;
 	private readonly EditHistory _history;
-	private readonly SceneSync _sync;
+	private readonly Es2SceneSync _sync;
 	private (int Word, short Value)? _requested;
 
 	/// <param name="source">The mission as its <c>.MSN</c>.</param>
 	/// <param name="index">The scene's objects, every one of which is dressed in the new world.</param>
-	public TheaterChanger(Es2MissionDocument source, MissionScene scene, Es2MissionIndex index, EditHistory history, SceneSync sync) {
+	public TheaterChanger(Es2MissionDocument source, MissionScene scene, Es2MissionIndex index, EditHistory history, Es2SceneSync sync) {
 		_source = source;
 		_scene = scene;
 		_index = index;

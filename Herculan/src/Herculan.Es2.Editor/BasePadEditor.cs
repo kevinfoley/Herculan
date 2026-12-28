@@ -37,7 +37,7 @@ internal sealed class BasePadEditor : IEditorTool {
 	/// <summary>Why a group's base pad cannot be turned on or off, or null when it can.</summary>
 	/// <param name="group">The row-16 GUID.</param>
 	public string? WhyFixed(short group) =>
-		_index.Group(group) is not { } planned ? EditorToolbox.GroupGone
+		_index.Group(group) is not { } planned ? PointMover.GroupGone
 			: planned.IsSquad || planned.Kind != MissionUnitKind.Base ? "Only a group of structures lays a base pad."
 			: _formations.LayoutFor(planned.Setup.FormationId) == null ? "Its formation has no pad to lay."
 			: null;

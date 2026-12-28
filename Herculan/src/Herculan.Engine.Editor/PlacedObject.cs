@@ -21,6 +21,11 @@ public abstract class PlacedObject(ObjectKey key) {
 	/// <summary>The way it faces, as a binary angle.</summary>
 	public abstract int Heading { get; }
 
+	/// <summary>Stands it at a position and heading.</summary>
+	/// <param name="position">The position, in world units.</param>
+	/// <param name="heading">The heading, a binary angle.</param>
+	public abstract void Stand(Vec3i position, int heading);
+
 	/// <summary>The radius a shot hits it within, in world units.</summary>
 	public abstract int HitRadius { get; }
 

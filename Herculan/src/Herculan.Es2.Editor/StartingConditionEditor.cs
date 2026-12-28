@@ -32,7 +32,7 @@ internal sealed class StartingConditionEditor : IEditorTool {
 	/// <summary>Why a roster record's starting condition cannot be set, or null when it can.</summary>
 	/// <param name="key">The roster record.</param>
 	public string? WhyFixed(ObjectKey key) =>
-		_source.Layout.Entry(key.Row, key.Guid) == null ? EditorToolbox.ObjectGone(key.Row) : StartingConditions.WhyFixed(_source, key.Row, key.Guid);
+		_source.Layout.Entry(key.Row, key.Guid) == null ? PointMover.ObjectGone : StartingConditions.WhyFixed(_source, key.Row, key.Guid);
 
 	/// <summary>Asks for a roster record's starting condition to change.</summary>
 	/// <param name="key">The roster record.</param>

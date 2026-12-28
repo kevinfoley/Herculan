@@ -252,7 +252,7 @@ internal sealed class ActionEditor : IEditorTool {
 	/// <summary>Why a roster record's own triggers cannot be set, or null when they can.</summary>
 	/// <param name="key">The roster record.</param>
 	public string? WhyNoObjectAction(ObjectKey key) =>
-		_source.Layout.Entry(key.Row, key.Guid) == null ? EditorToolbox.ObjectGone(key.Row) : ActionWiring.WhyNoObjectAction(_source, key.Row, key.Guid);
+		_source.Layout.Entry(key.Row, key.Guid) == null ? PointMover.ObjectGone : ActionWiring.WhyNoObjectAction(_source, key.Row, key.Guid);
 
 	/// <summary>Why a roster record's engaged trigger, or its defeated one, cannot be none, or null.</summary>
 	/// <param name="key">The roster record.</param>

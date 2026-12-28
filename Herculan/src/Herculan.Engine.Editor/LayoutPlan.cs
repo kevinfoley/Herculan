@@ -41,6 +41,9 @@ public abstract record PlannedGroup(short Guid, int Position, int MemberRow, sho
 	/// <summary>Where it stands, in world units, which its members spread from.</summary>
 	public abstract Vec3i Point { get; }
 
+	/// <summary>The point the mission gives it, which <see cref="Point"/> is unless the ground it lays moves it.</summary>
+	public abstract Vec3i AuthoredPoint { get; }
+
 	/// <summary>The way it faces, as a binary angle.</summary>
 	public abstract int Heading { get; }
 

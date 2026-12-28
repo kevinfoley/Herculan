@@ -30,7 +30,7 @@ internal sealed class RadarSettingEditor : IEditorTool {
 	/// <summary>Why a herc's radar setting cannot be set, or null when it can.</summary>
 	/// <param name="guid">The herc's row-12 GUID.</param>
 	public string? WhyFixed(short guid) =>
-		_source.Layout.Entry(12, guid) == null ? EditorToolbox.ObjectGone(12) : RadarSettings.WhyFixed(_source, guid);
+		_source.Layout.Entry(12, guid) == null ? PointMover.ObjectGone : RadarSettings.WhyFixed(_source, guid);
 
 	/// <summary>Asks for a herc's radar to be on or off.</summary>
 	/// <param name="guid">The herc's row-12 GUID.</param>

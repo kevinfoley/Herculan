@@ -1,3 +1,5 @@
+using HercWorks.Core.Data.File.Msn;
+
 namespace Herculan.Engine.Editor;
 
 /// <summary>
@@ -32,6 +34,31 @@ public sealed record RouteSelection(short Guid, int Waypoint = -1) : EditorSelec
 
 /// <summary>One condition, by its row-1 GUID.</summary>
 public sealed record ConditionSelection(short Guid) : EditorSelection;
+
+/// <summary>Finds what a selection of a kind both games have names in a mission file.</summary>
+public static class SelectedRecord {
+	/// <summary>
+	/// Whether a mission still has the record a selection names, by a record of its row carrying its GUID, since GUIDs are per
+	/// row. Any kind only one game has answers false.
+	/// </summary>
+	/// <param name="schema">The game's schema.</param>
+	/// <param name="mission">The mission.</param>
+	/// <param name="selection">The selection.</param>
+	public static bool InFile(MissionSchema schema, MissionRecords mission, EditorSelection selection) {
+		var (row, guid) = selection switch {
+			GroupSelection group => (MissionSchema.GroupRow, group.Guid),
+			AreaSelection area => (MissionSchema.AreaRow, area.Guid),
+			ActionSelection action => (MissionSchema.ActionRow, action.Guid),
+			RouteSelection route => (MissionSchema.RouteRow, route.Guid),
+			ConditionSelection condition => (MissionSchema.ConditionRow, condition.Guid),
+			ObjectSelection { Row: >= MissionSchema.MechRow and <= MissionSchema.StructureRow } placed => (placed.Row, placed.Guid),
+			_ => (0, (short)-1)
+		};
+
+		// GUID -1 is a template's, which no selection names.
+		return guid != -1 && schema.Row(row).Find(mission) is IEnumerable<MapObject> records && records.Any(record => record.GUID == guid);
+	}
+}
 
 /// <summary>
 /// The editor's one current selection, shared by everything that can change it: a click in the

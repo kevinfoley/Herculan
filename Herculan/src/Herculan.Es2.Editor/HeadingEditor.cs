@@ -36,7 +36,7 @@ internal sealed class HeadingEditor : IEditorTool {
 	/// <param name="guid">The GUID.</param>
 	public string? WhyFixed(int row, short guid) =>
 		_source.Layout.Entry(row, guid) != null ? null
-			: row == GroupRow ? "That group is not in the mission." : EditorToolbox.ObjectGone(row);
+			: row == GroupRow ? "That group is not in the mission." : PointMover.ObjectGone;
 
 	/// <summary>Why a row's GUID's heading cannot be taken away, or null when it can.</summary>
 	/// <param name="row">The row.</param>

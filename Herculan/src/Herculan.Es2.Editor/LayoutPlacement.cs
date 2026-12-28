@@ -67,6 +67,9 @@ internal sealed record Es2PlannedGroup(short Guid, int Position, MissionUnitKind
 	public override Vec3i Point => Setup.Point;
 
 	/// <inheritdoc/>
+	public override Vec3i AuthoredPoint => Setup.AuthoredPoint;
+
+	/// <inheritdoc/>
 	public override int Heading => Setup.Heading;
 
 	/// <summary>

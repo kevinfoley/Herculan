@@ -1,58 +1,49 @@
 using HercWorks.Core.Data.File.Msn;
 using Herculan.Engine.Numerics;
-using Herculan.Es2.Scene;
-using Herculan.Es2.Sim;
-using Herculan.Es2.Terrain;
-using Herculan.Es2.World;
 
-namespace Herculan.Es2.Editor;
+namespace Herculan.Engine.Editor;
 
 /// <summary>
 /// Keeps the scene in step with the <c>.MSN</c> after every edit, undo and redo, a move and a side change included
 /// (docs/herculan/editor-design.md#the-layout): places every group and roster record again from
-/// the document's layout (<see cref="LayoutPlacement"/>), stands each object already built for a record where it now
-/// stands, builds one for a record that has none of its type and fit (<see cref="MissionScene.CreateObject"/>), and takes
+/// the document's layout (<see cref="Place(PlacementOverrides)"/>), stands each object already built for a record where it now
+/// stands, builds one for a record that has none of its type and fit (<see cref="Build"/>), and takes
 /// the object of a record no group places off the scene, keeping it, so an undone delete stands the same object, model and
-/// all, where it stood. Terrain and models are not loaded again, nothing is written to disk, no mission is loaded and no
-/// <c>script.dat</c> is generated.
+/// all, where it stood. Terrain and models are not loaded again, nothing is written to disk and no mission is loaded.
 ///
-/// <para>It then builds again the <see cref="Es2MissionIndex"/>, the pick spheres, the overlays' lines and the mission check
-/// (<see cref="MissionLint"/>), and tells the drawing what left and what joined the scene.</para>
+/// <para>It then builds again the <see cref="MissionIndex"/>, the pick spheres and the overlays' lines, and tells the drawing
+/// what left and what joined the scene.</para>
 ///
 /// <para>A selection names a <c>.MSN</c> record, so it needs no mapping: it is kept while the <c>.MSN</c> has its record
-/// (<see cref="Es2Selection.InFile"/>), an object while the scene has an object for its record, a route's waypoint while
+/// (<see cref="InFile"/>), an object while the scene has an object for its record, a route's waypoint while
 /// the route still has one there, and is cleared otherwise.</para>
 ///
 /// <para>A drag's preview (<see cref="Preview"/>) places the same records again with the drag's overrides, standing each
 /// object where they put it, and builds nothing: only the commit writes the <c>.MSN</c>.</para>
+///
+/// <para>Each game's editor derives its own, which places the layout by the game's rules and builds its objects.</para>
 /// </summary>
-internal sealed class SceneSync {
-	private readonly Es2MissionDocument _source;
-	private readonly MissionScene _scene;
-	private readonly SimWorld _world;
-	private readonly PlacementTables _tables;
-	private readonly Es2MissionIndex _index;
+public abstract class SceneSync {
+	private readonly MissionDocument _source;
+	private readonly MissionIndex _index;
 	private readonly MissionOverlay _overlay;
 	private readonly ScenePicker _picker;
-	private readonly MissionOutliner _outliner;
 	private readonly SelectionState _selection;
 
-	// The terrain as it now stands, which replacing the mission's terrain swaps (TerrainChanger).
-	private HeightGrid _terrain => _world.Terrain;
-
 	// Every object built for the mission, by the record it stands for, the latest first.
-	private readonly Dictionary<ObjectKey, List<Es2PlacedObject>> _built = new();
+	private readonly Dictionary<ObjectKey, List<PlacedObject>> _built = new();
 
-	public SceneSync(Es2MissionDocument source, MissionScene scene, PlacementTables tables, Es2MissionIndex index,
-			MissionOverlay overlay, ScenePicker picker, MissionOutliner outliner, SelectionState selection) {
+	/// <param name="source">The mission.</param>
+	/// <param name="index">The mission's index, whose objects are those built so far.</param>
+	/// <param name="overlay">The lines laid from the index.</param>
+	/// <param name="picker">What picks the index's objects.</param>
+	/// <param name="selection">The selection.</param>
+	protected SceneSync(MissionDocument source, MissionIndex index, MissionOverlay overlay, ScenePicker picker,
+			SelectionState selection) {
 		_source = source;
-		_scene = scene;
-		_world = scene.World;
-		_tables = tables;
 		_index = index;
 		_overlay = overlay;
 		_picker = picker;
-		_outliner = outliner;
 		_selection = selection;
 		foreach (var placed in index.Objects) {
 			_built[placed.Key] = [placed];
@@ -60,57 +51,22 @@ internal sealed class SceneSync {
 	}
 
 	/// <summary>Raised with each object a sync puts in the scene, for whatever draws it.</summary>
-	public event Action<Es2PlacedObject>? Added;
+	public event Action<PlacedObject>? Added;
 
 	/// <summary>Raised with each object a sync takes out of the scene, for whatever draws it.</summary>
-	public event Action<Es2PlacedObject>? Removed;
+	public event Action<PlacedObject>? Removed;
 
 	/// <summary>Raised once a sync is done, for whatever reads the indices.</summary>
 	public event Action? Rebuilt;
 
-	/// <summary>Raised with each object whose simulation object has moved, for whatever draws it.</summary>
-	public event Action<Es2PlacedObject>? Moved;
+	/// <summary>Raised with each object that has moved, for whatever draws it.</summary>
+	public event Action<PlacedObject>? Moved;
+
+	/// <summary>Raised once a drag's preview has stood everything, for whatever follows from where the objects stand.</summary>
+	public event Action? Previewed;
 
 	/// <summary>Every object built for the mission, in the scene or kept for an undo or redo to put back.</summary>
-	public IEnumerable<Es2PlacedObject> Built => _built.Values.SelectMany(objects => objects);
-
-	/// <summary>
-	/// The objects for the records a plan places, each built for its record (<see cref="MissionScene.CreateObject"/>)
-	/// at its placement, not yet on the ground; a record of a type the install has nothing for gets none.
-	/// </summary>
-	/// <param name="scene">The mission scene.</param>
-	/// <param name="source">The mission.</param>
-	/// <param name="plan">The plan.</param>
-	public static IReadOnlyList<Es2PlacedObject> Create(MissionScene scene, Es2MissionDocument source, Es2LayoutPlan plan) {
-		var objects = new List<Es2PlacedObject>();
-		foreach (var planned in plan.Objects) {
-			if (scene.CreateObject(PlacementOf(planned)) is { } placed) {
-				objects.Add(new Es2PlacedObject(planned.Key, placed));
-			}
-		}
-
-		return objects;
-	}
-
-	/// <summary>
-	/// What a planned record's object is built and placed from: its type, fit, condition, place, side and formation slot,
-	/// from the layout. The editor binds no action and ticks nothing, so its roster slot and group index, which only the
-	/// game's load binds by, are -1, and the actions and writes that load binds are left unset.
-	/// </summary>
-	public static MissionPlacement PlacementOf(Es2PlannedObject planned) {
-		var place = planned.Place;
-		return new MissionPlacement(planned.Kind, planned.TypeIndex, planned.TypeName,
-			SlotIndex: -1, GroupIndex: -1,
-			place.Position, place.Heading, planned.WeaponRefs, planned.WeaponSecondary,
-			IsPlayerSquad: planned.Squad,
-			Side: planned.Side,
-			AiCruiseSpeed: planned.AiCruiseSpeed,
-			AiRadarActive: planned.AiRadarActive,
-			FormationOffset: place.FormationOffset,
-			FlyerFormationOffset: place.FlyerFormationOffset,
-			StartingCondition: planned.StartingCondition,
-			GroundPoint: place.GroundPoint);
-	}
+	public IEnumerable<PlacedObject> Built => _built.Values.SelectMany(objects => objects);
 
 	/// <summary>
 	/// Makes an edit, which writes the <c>.MSN</c> and builds its layout again, then syncs the scene with it. An
@@ -140,22 +96,19 @@ internal sealed class SceneSync {
 
 	/// <summary>Builds the scene's objects and the indices again from the document as it now stands.</summary>
 	public void Sync() {
-		var plan = LayoutPlacement.Place(_source.Layout, _tables);
+		var plan = Place(null);
 		var before = _index.Objects.ToHashSet(ReferenceEqualityComparer.Instance);
-		var objects = new List<Es2PlacedObject>();
+		var objects = new List<PlacedObject>();
 		var placedNow = new HashSet<object>(ReferenceEqualityComparer.Instance);
 		foreach (var planned in plan.Objects) {
-			var placement = PlacementOf(planned);
-			var placed = Reuse(planned.Key, placement, placedNow) ?? Build(planned.Key, placement);
+			var placed = Reuse(planned, placedNow) ?? BuildNew(planned);
 			if (placed == null) {
 				continue;
 			}
 
 			placedNow.Add(placed);
 			objects.Add(placed);
-			placed.Placement = placement;
-			placed.Object.Side = placement.Side;
-			Stand(placed, plan.Asleep(planned.Group));
+			Stand(placed, planned, plan);
 		}
 
 		foreach (var gone in _index.Objects.Where(placed => !placedNow.Contains(placed))) {
@@ -165,7 +118,6 @@ internal sealed class SceneSync {
 		_index.Reload(plan, objects);
 		_picker.Rebuild(_index.Objects);
 		_overlay.Rebuild();
-		_outliner.Recheck();
 		foreach (var joined in _index.Objects.Where(placed => !before.Contains(placed))) {
 			Added?.Invoke(joined);
 		}
@@ -176,65 +128,79 @@ internal sealed class SceneSync {
 
 	/// <summary>
 	/// Places every record again with a drag's overrides read in place of the layout's, or as the layout
-	/// stands for null, standing each object where it then stands and taking the groups' setups and pads and the routes and
+	/// stands for null, standing each object where it then stands and taking the groups, routes and
 	/// areas into the index and the overlay's lines: a drag's preview, which writes nothing.
 	/// </summary>
 	/// <param name="overrides">The drag's overrides, or null for none.</param>
 	public void Preview(PlacementOverrides? overrides) {
-		var plan = LayoutPlacement.Place(_source.Layout, _tables, overrides);
+		var plan = Place(overrides);
 		foreach (var planned in plan.Objects) {
-			if (_index.ObjectOf(planned.Key) is not { } placed) {
-				continue;
+			if (_index.ObjectOf(planned.Key) is { } placed) {
+				Stand(placed, planned, plan);
 			}
-
-			var place = planned.Place;
-			placed.Placement = placed.Placement with {
-				Position = place.Position, Heading = place.Heading, FormationOffset = place.FormationOffset,
-				FlyerFormationOffset = place.FlyerFormationOffset, GroundPoint = place.GroundPoint
-			};
-			Stand(placed, plan.Asleep(planned.Group));
 		}
 
 		_index.Replan(plan);
 		_overlay.Replan();
+		Previewed?.Invoke();
 	}
 
 	/// <summary>Stands an object at a position and heading, for whatever draws and picks it.</summary>
-	/// <param name="sceneObject">The object.</param>
+	/// <param name="placed">The object.</param>
 	/// <param name="position">The position.</param>
 	/// <param name="heading">The heading.</param>
-	public void Place(Es2PlacedObject sceneObject, Vec3i position, int heading) {
-		sceneObject.Object.Position = position;
-		sceneObject.Object.Face(heading);
-		_picker.Move(sceneObject);
-		Moved?.Invoke(sceneObject);
+	public void Place(PlacedObject placed, Vec3i position, int heading) {
+		placed.Stand(position, heading);
+		_picker.Move(placed);
+		Moved?.Invoke(placed);
 	}
 
-	// Stands an object where its placement puts it, as the spawn pass does and the editor draws it (GroundStanding.Settled);
-	// touched only when that moved it. <asleep> is whether its group starts the mission asleep.
-	private void Stand(Es2PlacedObject placed, bool asleep) {
-		var placement = placed.Placement;
-		var position = GroundStanding.Settled(_terrain, placed.Object, MissionScene.SpawnPosition(_terrain, placed.Object, placement),
-			asleep);
-		if (position != placed.Object.Position || placement.Heading != placed.Object.Heading) {
-			Place(placed, position, placement.Heading);
+	/// <summary>The document's layout as the game's own rules place it.</summary>
+	/// <param name="overrides">The placements read in place of the layout's, or null for none.</param>
+	protected abstract LayoutPlan Place(PlacementOverrides? overrides);
+
+	/// <summary>A new object for a planned record, or null for a type the install has nothing for.</summary>
+	/// <param name="planned">The record as placed.</param>
+	protected abstract PlacedObject? Build(PlannedObject planned);
+
+	/// <summary>
+	/// Whether an object built for a record still serves it as now planned: false once anything the object was built from, such
+	/// as its type or its weapons, differs.
+	/// </summary>
+	/// <param name="built">The object.</param>
+	/// <param name="planned">The record as now placed.</param>
+	protected abstract bool Serves(PlacedObject built, PlannedObject planned);
+
+	/// <summary>
+	/// Gives an object what its record's plan says of it besides its place, such as its side, and answers where the editor
+	/// stands it on the ground as it is.
+	/// </summary>
+	/// <param name="placed">The object.</param>
+	/// <param name="planned">Its record as placed.</param>
+	/// <param name="plan">The plan that places it.</param>
+	protected abstract (Vec3i Position, int Heading) Settle(PlacedObject placed, PlannedObject planned, LayoutPlan plan);
+
+	/// <summary>
+	/// Whether the mission still has the record a selection names. A game with selections of its own adds them.
+	/// </summary>
+	/// <param name="selection">The selection.</param>
+	protected virtual bool InFile(EditorSelection selection) => SelectedRecord.InFile(_source.Schema, _source.Mission, selection);
+
+	// Stands an object where its plan puts it; told to the drawing and the picker only when that moved it.
+	private void Stand(PlacedObject placed, PlannedObject planned, LayoutPlan plan) {
+		var (position, heading) = Settle(placed, planned, plan);
+		if (position != placed.Position || heading != placed.Heading) {
+			Place(placed, position, heading);
 		}
 	}
 
-	// The object built for <key>, of the placement's type, weapon fit and starting condition, and not yet placed by this sync.
-	// A type that differs is a chassis changed, or a random table set, a fit that differs a fit changed (MachineFitter), and
-	// a condition that differs one set (StartingConditionEditor); each needs an object of its own, since a mech's loadout and
-	// a structure's damage are built with it.
-	private Es2PlacedObject? Reuse(ObjectKey key, MissionPlacement placement, HashSet<object> placedNow) {
-		if (!_built.TryGetValue(key, out var objects)) {
+	// The object built for the record that still serves it and is not yet placed by this sync, moved to the front of its list.
+	private PlacedObject? Reuse(PlannedObject planned, HashSet<object> placedNow) {
+		if (!_built.TryGetValue(planned.Key, out var objects)) {
 			return null;
 		}
 
-		var found = objects.Find(built => !placedNow.Contains(built) && built.Placement.Kind == placement.Kind
-			&& built.Placement.TypeIndex == placement.TypeIndex && built.Placement.TypeName == placement.TypeName
-			&& built.Placement.WeaponRefs.SequenceEqual(placement.WeaponRefs)
-			&& built.Placement.WeaponSecondary.SequenceEqual(placement.WeaponSecondary)
-			&& built.Placement.StartingCondition == placement.StartingCondition);
+		var found = objects.Find(built => !placedNow.Contains(built) && Serves(built, planned));
 		if (found != null) {
 			objects.Remove(found);
 			objects.Insert(0, found);
@@ -243,17 +209,15 @@ internal sealed class SceneSync {
 		return found;
 	}
 
-	// A new object for a record no built object stands for, filed under it; null for a type the install has nothing for,
+	// A new object for a record no built object serves, filed under it; null for a type the install has nothing for,
 	// which the open leaves out too.
-	private Es2PlacedObject? Build(ObjectKey key, MissionPlacement placement) {
-		if (_scene.CreateObject(placement) is not { } built) {
+	private PlacedObject? BuildNew(PlannedObject planned) {
+		if (Build(planned) is not { } placed) {
 			return null;
 		}
 
-		var placed = new Es2PlacedObject(key, built);
-
-		if (!_built.TryGetValue(key, out var objects)) {
-			_built[key] = objects = new List<Es2PlacedObject>();
+		if (!_built.TryGetValue(planned.Key, out var objects)) {
+			_built[planned.Key] = objects = [];
 		}
 
 		objects.Insert(0, placed);
@@ -265,28 +229,24 @@ internal sealed class SceneSync {
 	private void Reselect() {
 		_selection.Current = _selection.Current switch {
 			ObjectSelection selected => _index.ObjectOf(selected) != null ? selected : null,
-			RouteSelection { Waypoint: >= 0 } route when Es2Selection.InFile(_source.Mission, route) =>
+			RouteSelection { Waypoint: >= 0 } route when InFile(route) =>
 				route.Waypoint < _index.Route(route.Guid)?.Points.Count ? route : route with { Waypoint = -1 },
-			{ } selected when Es2Selection.InFile(_source.Mission, selected) => selected,
+			{ } selected when InFile(selected) => selected,
 			_ => null
 		};
 	}
 }
 
 /// <summary>
-/// One step of the <see cref="EditHistory">undo history</see> that the scene is synced again after: a move
-/// (<see cref="PointMover"/>), a side change (<see cref="SideChanger"/>), an add (<see cref="StructurePlacer"/>,
-/// <see cref="HercPlacer"/>, <see cref="FlyerPlacer"/>, <see cref="VehiclePlacer"/>), a delete (<see cref="ObjectDeleter"/>), a
-/// fit or type change (<see cref="MachineFitter"/>, <see cref="RosterTypeEditor"/>), a starting condition or heading set
-/// (<see cref="StartingConditionEditor"/>, <see cref="HeadingEditor"/>), a squad edit (<see cref="SquadEditor"/>), a
-/// route edit (<see cref="RouteEditor"/>), a trigger-area edit (<see cref="AreaEditor"/>), an order edit (<see cref="OrderEditor"/>),
-/// an action or wiring edit (<see cref="ActionEditor"/>), a timer edit (<see cref="TimerEditor"/>), a condition edit
-/// (<see cref="ConditionEditor"/>), a Present when set (<see cref="PresenceEditor"/>), a random table edit
-/// (<see cref="RandomTableEditor"/>), an objective edit (<see cref="ObjectiveEditor"/>) or a text edit (<see cref="MissionTextEditor"/>):
-/// the rows and text it changed, put back on undo and redo through <see cref="SceneSync"/>.
+/// One step of the <see cref="EditHistory">undo history</see> that the scene is synced again after: the rows, and whatever else
+/// of the mission, an edit changed, put back on undo and redo through <see cref="SceneSync"/>.
 /// </summary>
-internal sealed record RecordsEdit(SceneSync Sync, MsnEdit Change) : IEditorEdit {
+/// <param name="Sync">What puts them back.</param>
+/// <param name="Change">What the edit changed.</param>
+public sealed record RecordsEdit(SceneSync Sync, MsnEdit Change) : IEditorEdit {
+	/// <inheritdoc/>
 	public void Undo() => Sync.Undo(Change);
 
+	/// <inheritdoc/>
 	public void Redo() => Sync.Redo(Change);
 }

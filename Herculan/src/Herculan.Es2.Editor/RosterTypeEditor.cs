@@ -35,7 +35,7 @@ internal sealed class RosterTypeEditor : IEditorTool {
 	/// <param name="row">The roster row.</param>
 	/// <param name="guid">The GUID.</param>
 	public string? WhyFixed(int row, short guid) =>
-		_source.Layout.Entry(row, guid) == null ? EditorToolbox.ObjectGone(row) : null;
+		_source.Layout.Entry(row, guid) == null ? PointMover.ObjectGone : null;
 
 	/// <summary>
 	/// The template of the option the layout shows a roster row's GUID with that

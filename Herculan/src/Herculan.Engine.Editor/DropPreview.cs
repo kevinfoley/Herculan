@@ -1,29 +1,19 @@
 using Herculan.Engine.Numerics;
-using Herculan.Es2.Scene;
 
-namespace Herculan.Es2.Editor;
+namespace Herculan.Engine.Editor;
 
 /// <summary>
-/// The herc, flyer, ground vehicle, structure or base a Toolbox drag would add, drawn at the ground point under the pointer
-/// while the drag is over the view: built as the add builds it (<see cref="HercPlacer.Ghost"/>, <see cref="FlyerPlacer.Ghost"/>,
-/// <see cref="VehiclePlacer.Ghost"/>, <see cref="StructurePlacer.Ghost"/>) and drawn through <see cref="MissionDrawables"/>,
-/// but not listed in the index or the picker, so nothing selects or levels it. It stands where the add's object will stand
-/// on a point at Z 0 (<see cref="GroundStanding.Standing"/>, <see cref="GroundStanding.Settled"/>): a herc at its ride
-/// height above the ground as it is, a flyer at 5,000 units, a ground vehicle or a structure on the ground before the add
-/// levels it. A base is one ghost per member, each where <see cref="StructurePlacer.BasePlaces"/> stands it, so the whole
-/// base jumps a ground tile at a time; the preview leaves the ground alone, painting no pad and levelling nothing.
+/// What a Toolbox drag would add, drawn at the ground point under the pointer while the drag is over the view: ghosts, which
+/// are objects drawn through the game's <see cref="ISceneDrawing"/> but not listed in the index or the picker, so nothing
+/// selects them. Each game's editor derives its own, which builds the ghosts as the add builds its objects and stands them
+/// where the add's will stand.
 /// </summary>
-internal sealed class DropPreview {
-	private readonly EditorMission _mission;
-	private readonly MissionDrawables _drawables;
-	private readonly List<(Es2PlacedObject Ghost, int Slot)> _ghosts = [];
-	private ToolboxDrag? _for;
+/// <typeparam name="TDrag">What a drag would add.</typeparam>
+/// <param name="drawing">What draws the ghosts.</param>
+public abstract class DropPreview<TDrag>(ISceneDrawing drawing) where TDrag : struct, IEquatable<TDrag> {
+	private IReadOnlyList<Ghost> _ghosts = [];
+	private TDrag? _for;
 	private bool _shown;
-
-	public DropPreview(EditorMission mission, MissionDrawables drawables) {
-		_mission = mission;
-		_drawables = drawables;
-	}
 
 	/// <summary>
 	/// Draws what a drag would add on the ground, or nothing when either is null: no drag,
@@ -31,17 +21,14 @@ internal sealed class DropPreview {
 	/// </summary>
 	/// <param name="drag">The drag, or null for none.</param>
 	/// <param name="ground">The ground under the pointer, or null for none.</param>
-	public void Update(ToolboxDrag? drag, Vec3i? ground) {
-		if (drag != _for) {
+	public void Update(TDrag? drag, Vec3i? ground) {
+		if (!Nullable.Equals(drag, _for)) {
 			Hide();
 			_for = drag;
-			_ghosts.Clear();
-			if (drag is { } wanted) {
-				Build(wanted);
-			}
+			_ghosts = drag is { } wanted ? Build(wanted) : [];
 		}
 
-		if (_ghosts.Count == 0) {
+		if (_ghosts.Count == 0 || _for is not { } dragged) {
 			return;
 		}
 
@@ -50,58 +37,40 @@ internal sealed class DropPreview {
 			return;
 		}
 
-		var terrain = _mission.Scene.World.Terrain;
-		var places = _for is { Kind: ToolboxKind.Base } dragged
-			? _mission.Placer.BasePlaces(BaseTemplates.All[dragged.TypeIndex], at.X, at.Y)
-			: null;
-		foreach (var (ghost, slot) in _ghosts) {
-			var (x, y) = places != null ? (places[slot].Position.X, places[slot].Position.Y) : (at.X, at.Y);
-			if (places != null) {
-				ghost.Object.Heading = places[slot].Heading;
-			}
-
-			ghost.Object.Position = GroundStanding.Settled(terrain, ghost.Object, GroundStanding.Standing(terrain, ghost, x, y, 0));
+		Stand(dragged, _ghosts, at);
+		foreach (var ghost in _ghosts) {
 			if (_shown) {
-				_drawables.Move(ghost);
+				drawing.Move(ghost.Object);
 			} else {
-				_drawables.Add(ghost);
+				drawing.Add(ghost.Object);
 			}
 		}
 
 		_shown = true;
 	}
 
-	// The ghosts of what <wanted> adds: one, or for a base one per member slot whose type the install has.
-	private void Build(ToolboxDrag wanted) {
-		if (wanted.Kind == ToolboxKind.Base) {
-			var types = BaseTemplates.All[wanted.TypeIndex].Types;
-			for (int slot = 0; slot < types.Count; slot++) {
-				if (_mission.Placer.Ghost(types[slot], wanted.Side) is { } member) {
-					_ghosts.Add((new Es2PlacedObject(Es2PlacedObject.NoRecord, member), slot));
-				}
-			}
+	/// <summary>The ghosts of what a drag adds, one for each object the install can build; none for none.</summary>
+	/// <param name="drag">The drag.</param>
+	protected abstract IReadOnlyList<Ghost> Build(TDrag drag);
 
-			return;
-		}
-
-		var ghost = wanted.Kind switch {
-			ToolboxKind.Herc => _mission.Hercs.Ghost(wanted.TypeIndex, wanted.Side),
-			ToolboxKind.Flyer => _mission.Flyers.Ghost(wanted.TypeIndex, wanted.Side),
-			ToolboxKind.Vehicle => _mission.Vehicles.Ghost(wanted.TypeIndex, wanted.Side),
-			_ => _mission.Placer.Ghost(wanted.TypeIndex, wanted.Side)
-		};
-		if (ghost != null) {
-			_ghosts.Add((new Es2PlacedObject(Es2PlacedObject.NoRecord, ghost), 0));
-		}
-	}
+	/// <summary>Stands the ghosts where the add would stand its objects.</summary>
+	/// <param name="drag">The drag.</param>
+	/// <param name="ghosts">Its ghosts (<see cref="Build"/>).</param>
+	/// <param name="at">The ground under the pointer.</param>
+	protected abstract void Stand(TDrag drag, IReadOnlyList<Ghost> ghosts, Vec3i at);
 
 	private void Hide() {
 		if (_shown) {
-			foreach (var (ghost, _) in _ghosts) {
-				_drawables.Remove(ghost);
+			foreach (var ghost in _ghosts) {
+				drawing.Remove(ghost.Object);
 			}
 		}
 
 		_shown = false;
 	}
+
+	/// <summary>One object of what a drag adds.</summary>
+	/// <param name="Object">The object, which stands for no record.</param>
+	/// <param name="Slot">Its place among what the drag adds, from 0.</param>
+	protected readonly record struct Ghost(PlacedObject Object, int Slot);
 }

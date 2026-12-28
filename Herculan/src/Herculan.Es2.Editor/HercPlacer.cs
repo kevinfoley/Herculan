@@ -85,7 +85,7 @@ internal sealed class HercPlacer : IEditorTool {
 	/// <summary>Why a herc cannot be added to a group, or null when it can.</summary>
 	/// <param name="group">The group's row-16 GUID.</param>
 	public string? WhyNotJoin(short group) =>
-		_index.Group(group) == null ? EditorToolbox.GroupGone : HercGroups.WhyNoJoin(_source, group);
+		_index.Group(group) == null ? PointMover.GroupGone : HercGroups.WhyNoJoin(_source, group);
 
 	/// <summary>Why the last slot join run could not be made, or null.</summary>
 	public string? Failure { get; private set; }
@@ -97,7 +97,7 @@ internal sealed class HercPlacer : IEditorTool {
 	/// <param name="group">The group's row-16 GUID.</param>
 	/// <param name="slot">The member slot.</param>
 	public string? WhyNotFillSlot(short group, int slot) =>
-		WhyNoAdd ?? (_index.Group(group) == null ? EditorToolbox.GroupGone : HercGroups.WhyNoJoinSlot(_source, group, slot));
+		WhyNoAdd ?? (_index.Group(group) == null ? PointMover.GroupGone : HercGroups.WhyNoJoinSlot(_source, group, slot));
 
 	/// <summary>
 	/// Asks for a herc, with the fit a new herc of its type gets, to be added in a member slot
@@ -135,7 +135,7 @@ internal sealed class HercPlacer : IEditorTool {
 
 	/// <summary>
 	/// The herc <see cref="Add"/> would add, built the same way
-	/// but in no roster slot or group and recorded nowhere, for <see cref="DropPreview"/> to draw; null for a type the
+	/// but in no roster slot or group and recorded nowhere, for <see cref="Es2DropPreview"/> to draw; null for a type the
 	/// install has nothing for.
 	/// </summary>
 	/// <param name="typeIndex">The <c>MECHS.NAM</c> type.</param>

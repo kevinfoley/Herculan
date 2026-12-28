@@ -47,6 +47,15 @@ public abstract class OpenMission {
 	/// <summary>The mission's ground.</summary>
 	public abstract EditorGround Ground { get; }
 
+	/// <summary>Where the mission's objects, groups, routes and trigger areas stand, by GUID.</summary>
+	public abstract MissionIndex Index { get; }
+
+	/// <summary>What the overlays, the framing and the picking ask of the game.</summary>
+	public abstract SceneRules Rules { get; }
+
+	/// <summary>What turns a click into a selection.</summary>
+	public abstract ScenePicker Picker { get; }
+
 	/// <summary>Where the view starts, and the heading it faces.</summary>
 	public abstract (Vec3i Position, int Heading) StartView { get; }
 
@@ -64,11 +73,12 @@ public abstract class OpenMission {
 	/// <param name="at">The point, in the pointer's coordinates.</param>
 	/// <param name="viewport">The viewport's size, in the same coordinates.</param>
 	/// <param name="settings">The settings, whose View toggles decide what is there to click.</param>
-	public abstract EditorSelection? Pick(Camera camera, Vector2 at, Vector2 viewport, EditorSettings settings);
+	public EditorSelection? Pick(Camera camera, Vector2 at, Vector2 viewport, EditorSettings settings) =>
+		Picker.Pick(camera, at, viewport, settings);
 
 	/// <summary>The sphere a selection fills, in world units, or null when it stands nowhere.</summary>
 	/// <param name="selection">The selection.</param>
-	public abstract (Vector3 Centre, float Radius)? BoundsOf(EditorSelection selection);
+	public (Vector3 Centre, float Radius)? BoundsOf(EditorSelection selection) => SelectionBounds.Of(Index, Rules, Picker, Ground, selection);
 
 	/// <summary>The window title, the name marked <c>*</c> when changes are unsaved.</summary>
 	/// <param name="unsaved">Whether unsaved changes are held.</param>

@@ -52,7 +52,7 @@ internal sealed class GroupDeleter : IEditorTool {
 	/// <param name="group">The group's row-16 GUID.</param>
 	public GroupDeleteBlockers BlockersOf(short group) {
 		if (_index.Group(group) == null || _source.Layout.Entry(16, group) == null) {
-			return GroupDeleteBlockers.Because(EditorToolbox.GroupGone);
+			return GroupDeleteBlockers.Because(PointMover.GroupGone);
 		}
 
 		var source = _source;

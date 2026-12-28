@@ -32,7 +32,7 @@ internal sealed class SideChanger {
 	/// <summary>Why a row-16 group's side cannot be changed, or null when it can.</summary>
 	/// <param name="group">The group's row-16 GUID.</param>
 	public string? WhyFixed(short group) =>
-		_index.Group(group) is not { } planned ? EditorToolbox.GroupGone
+		_index.Group(group) is not { } planned ? PointMover.GroupGone
 			: planned.IsSquad ? "The editor leaves the player's squad's team alone."
 			: null;
 

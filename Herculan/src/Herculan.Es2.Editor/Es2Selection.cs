@@ -11,28 +11,14 @@ internal sealed record TimerSelection(short Guid) : EditorSelection;
 /// <summary>Finds what a selection names in an ES2 mission file.</summary>
 internal static class Es2Selection {
 	/// <summary>
-	/// Whether a mission still has the record a selection names: a group, trigger area,
-	/// action, timer, route or condition by a record of its row (16, 9, 10, 11, 8 or 1) carrying its GUID, since GUIDs are
-	/// per row, and an object by a record of its roster row (12, 13 or 14); an objective by a row-17 record at its index.
-	/// Every other kind answers false.
+	/// Whether a mission still has the record a selection names: a timer by a row-11 record carrying its GUID, an objective by a
+	/// row-17 record at its index, and any other kind as <see cref="SelectedRecord.InFile"/> finds it.
 	/// </summary>
 	/// <param name="mission">The mission.</param>
 	/// <param name="selection">The selection.</param>
 	public static bool InFile(MissionFile mission, EditorSelection selection) => selection switch {
-		GroupSelection { Guid: var guid } => Carries(mission.Groups, guid),
-		AreaSelection { Guid: var guid } => Carries(mission.TriggerAreas, guid),
-		ActionSelection { Guid: var guid } => Carries(mission.Actions, guid),
-		TimerSelection { Guid: var guid } => Carries(mission.ActionTimers, guid),
-		RouteSelection { Guid: var guid } => Carries(mission.WaypointGroups, guid),
-		ConditionSelection { Guid: var guid } => Carries(mission.Conditions, guid),
-		ObjectSelection { Row: 12, Guid: var guid } => Carries(mission.Mechs, guid),
-		ObjectSelection { Row: 13, Guid: var guid } => Carries(mission.Flyers, guid),
-		ObjectSelection { Row: 14, Guid: var guid } => Carries(mission.Bases, guid),
+		TimerSelection { Guid: var guid } => guid != -1 && mission.ActionTimers?.Any(timer => timer.GUID == guid) == true,
 		ObjectiveSelection { Record: var record } => record >= 0 && record < (mission.Objectives?.Length ?? 0),
-		_ => false
+		_ => SelectedRecord.InFile(Es2MissionSchema.Instance, mission, selection)
 	};
-
-	// GUID -1 is a template's, which no selection names.
-	private static bool Carries(IEnumerable<MapObject>? row, short guid) =>
-		guid != -1 && row?.Any(record => record.GUID == guid) == true;
 }

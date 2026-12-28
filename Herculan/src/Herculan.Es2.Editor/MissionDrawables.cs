@@ -17,7 +17,7 @@ namespace Herculan.Es2.Editor;
 /// built (<see cref="BaseObject.CellFrames"/>, <see cref="BaseObject.ShowingHulk"/>).
 /// Disposing it frees every upload, which is what opening another mission does before building the next one.
 /// </summary>
-internal sealed class MissionDrawables : IDisposable {
+internal sealed class MissionDrawables : ISceneDrawing, IDisposable {
 	private readonly GL _gl;
 	private readonly List<IDisposable> _uploads = new();
 	private readonly GpuMesh _terrainMesh;
@@ -106,8 +106,9 @@ internal sealed class MissionDrawables : IDisposable {
 	/// Draws an object where its simulation object stands, uploading its model first if nothing
 	/// drawn so far uses it. An object with no model draws nothing.
 	/// </summary>
-	/// <param name="sceneObject">The object.</param>
-	public void Add(Es2PlacedObject sceneObject) {
+	/// <param name="placed">The object.</param>
+	public void Add(PlacedObject placed) {
+		var sceneObject = (Es2PlacedObject)placed;
 		if (DrawnModel(sceneObject) is not { } model || _objects.ContainsKey(sceneObject)) {
 			return;
 		}
@@ -229,8 +230,9 @@ internal sealed class MissionDrawables : IDisposable {
 			: sceneObject.Model;
 
 	/// <summary>Stops drawing an object. Its model's uploads stay, for a redo to draw it again.</summary>
-	/// <param name="sceneObject">The object.</param>
-	public void Remove(Es2PlacedObject sceneObject) {
+	/// <param name="placed">The object.</param>
+	public void Remove(PlacedObject placed) {
+		var sceneObject = (Es2PlacedObject)placed;
 		if (!_objects.Remove(sceneObject, out var draw)) {
 			return;
 		}
@@ -289,8 +291,9 @@ internal sealed class MissionDrawables : IDisposable {
 		_objects.TryGetValue(sceneObject, out var draw) && draw.Items.Count > 0 && draw.Items[0].Visible;
 
 	/// <summary>Re-places an object's items where its simulation object now stands.</summary>
-	/// <param name="sceneObject">The object.</param>
-	public void Move(Es2PlacedObject sceneObject) {
+	/// <param name="placed">The object.</param>
+	public void Move(PlacedObject placed) {
+		var sceneObject = (Es2PlacedObject)placed;
 		if (!_objects.TryGetValue(sceneObject, out var draw)) {
 			return;
 		}
