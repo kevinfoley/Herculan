@@ -4,7 +4,7 @@ using Herculan.Engine.Platform;
 using Herculan.Engine.Render;
 using ImGuiNET;
 
-namespace Herculan.Es2.Editor;
+namespace Herculan.Engine.Editor;
 
 /// <summary>
 /// The mission's non-object features drawn over the scene: trigger areas, routes, the squares of ground groups lay and the
@@ -12,7 +12,7 @@ namespace Herculan.Es2.Editor;
 /// tint over a selected area's ground. Every feature is the layout's (<see cref="MissionIndex"/>), by GUID, a conditional
 /// one included, so a route or area the mission as opened leaves out is drawn and picked like any other.
 /// </summary>
-internal sealed class MissionOverlay {
+public sealed class MissionOverlay {
 	private static readonly Vector3 PlayerTriggerColor = new(1f, 0.62f, 0.1f);
 	private static readonly Vector3 GroupTriggerColor = new(0.95f, 0.3f, 0.3f);
 	private static readonly Vector3 TargetTriggerColor = new(0.85f, 0.45f, 1f);

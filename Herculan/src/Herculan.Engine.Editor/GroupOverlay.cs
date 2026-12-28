@@ -4,7 +4,7 @@ using Herculan.Engine.Platform;
 using Herculan.Engine.Render;
 using ImGui = ImGuiNET.ImGui;
 
-namespace Herculan.Es2.Editor;
+namespace Herculan.Engine.Editor;
 
 /// <summary>
 /// What the editor draws over the placed objects and the groups they belong to: the selection boxes,
@@ -13,7 +13,7 @@ namespace Herculan.Es2.Editor;
 /// the layout's (<see cref="MissionIndex"/>), by GUID. A group kept out of the scene (<see cref="PlannedGroup.OffScene"/>)
 /// has none of it, nor is it a line's subject.
 /// </summary>
-internal sealed class GroupOverlay {
+public sealed class GroupOverlay {
 	private static readonly Vector3 WaitingColor = new(0.55f, 0.6f, 0.72f);
 	private static readonly Vector3 SubjectColor = new(1f, 0.5f, 0.8f);
 

@@ -2,7 +2,7 @@ using System.Numerics;
 using Herculan.Engine.Numerics;
 using Herculan.Engine.Render;
 
-namespace Herculan.Es2.Editor;
+namespace Herculan.Engine.Editor;
 
 /// <summary>
 /// The sphere a selection fills, in world units, for the camera to frame (<see cref="EditorCamera.Frame"/>): an object's
@@ -11,7 +11,7 @@ namespace Herculan.Es2.Editor;
 /// (<see cref="MissionIndex"/>). An object out of the scene, and a group kept out of it
 /// (<see cref="PlannedGroup.OffScene"/>), fill nothing.
 /// </summary>
-internal static class SelectionBounds {
+public static class SelectionBounds {
 	/// <summary>How large a sphere a single point is framed as, in world units (about 20 m).</summary>
 	private const float PointRadius = 3000f;
 

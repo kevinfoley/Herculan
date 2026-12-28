@@ -3,11 +3,11 @@ using Herculan.Engine.Gl;
 using Herculan.Engine.Numerics;
 using Herculan.Engine.Render;
 
-namespace Herculan.Es2.Editor;
+namespace Herculan.Engine.Editor;
 
 /// <summary>A placed, drawable object plus its cached render-space pick sphere.</summary>
 /// <param name="LocalCenter">The sphere's centre in the model's own space, which <see cref="ScenePicker.Move"/> re-places.</param>
-internal sealed record Pickable(PlacedObject Placed, Vector3 LocalCenter, float RadiusRender) {
+public sealed record Pickable(PlacedObject Placed, Vector3 LocalCenter, float RadiusRender) {
 	public Vector3 CenterRender { get; set; } = Vector3.Transform(LocalCenter, Placed.Transform);
 }
 
@@ -22,7 +22,7 @@ internal sealed record Pickable(PlacedObject Placed, Vector3 LocalCenter, float 
 /// when the ray meets nothing solid, so a Herc standing on a base's pad, inside the base's sphere, is
 /// picked rather than the base. A model with no triangles, only billboards, is picked by its sphere.</para>
 /// </summary>
-internal sealed class ScenePicker {
+public sealed class ScenePicker {
 	private List<Pickable> _pickables;
 	private readonly Dictionary<string, (Vector3 LocalCenter, float Radius)> _modelBounds = new();
 	private readonly MissionOverlay _overlay;
