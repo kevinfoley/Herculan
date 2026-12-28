@@ -20,8 +20,8 @@ namespace Herculan.Es1.Install;
 /// the full layout also copies the six French and German archives retail's leaves on the disc
 /// (<see cref="LanguageArchives"/>), where the minimum and medium layouts read them from the disc; <c>INSTALL.BAT</c>'s
 /// <c>soundset</c> is not stood in for, so <c>RESOURCE.CFG</c> stays as the install has it; the player's
-/// <c>data\keyjoy.cfg</c> settings and battle set 1's careers log are kept (<see cref="KeepPlayerFiles"/>), where retail's
-/// overwrites both; and the copy is staged
+/// <c>data\keyjoy.cfg</c> settings and Battleset 2's careers log are kept (<see cref="KeepPlayerFiles"/>), where
+/// retail's overwrites both; and the copy is staged
 /// (<see cref="DiscCopy.CopyOver"/>), where retail's <c>COPYFILZ</c> overwrites in place. The CD drive the script's
 /// <c>%2</c> stands for is <see cref="Es1Installer.CdDrive"/> and the hard drive its <c>%1</c> stands for
 /// <see cref="Es1Installer.HardDrive"/>, in <c>ES.BAT</c>, as the base installer writes them.</para>

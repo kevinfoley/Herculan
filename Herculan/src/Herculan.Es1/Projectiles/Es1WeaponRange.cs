@@ -6,7 +6,7 @@ namespace Herculan.Es1.Projectiles;
 
 /// <summary>
 /// <b>This engine's own:</b> the two weapon range settings, <see cref="Es1TweakSettingDefinitions.WeaponRange"/> and, in
-/// the expansion's battle set 1, <see cref="Es1TweakSettingDefinitions.ExpansionWeaponRange"/>, as a gun round's and a
+/// Battleset 2, <see cref="Es1TweakSettingDefinitions.ExpansionWeaponRange"/>, as a gun round's and a
 /// missile's ticks read them. The base game counts a projectile's age in ticks against its lifetime, so how far it
 /// flies falls with the frame rate (docs/es1/simulation/projectiles.md#the-reach,
 /// docs/es1/simulation/rockets.md#the-reach). Under a pin the age counts time instead, as ES2's round's does: it gains
@@ -15,8 +15,9 @@ namespace Herculan.Es1.Projectiles;
 /// frame rate is. <see cref="Es1TweakSettingDefinitions.WeaponRangeExpansion"/> pins gun rounds alone, to 100 ms, a tick
 /// of 10 frames a second, as the expansion's <c>DBSIM.EXE</c> ages them
 /// (docs/es1/simulation/projectiles.md#the-expansions-gun-rounds).
-/// <see cref="Es1TweakSettingDefinitions.WeaponRangeFrameRate"/> pins nothing on either build, so in the expansion's
-/// battle set 0 gun rounds follow the frame rate as the base game's do, where the expansion's own do not.
+/// <see cref="Es1TweakSettingDefinitions.WeaponRangeFrameRate"/> pins nothing on either build, so in the
+/// expansion's copy of the original campaign gun rounds follow the frame rate as the base game's do, where the
+/// expansion's own do not.
 /// </summary>
 public static class Es1WeaponRange {
 	/// <summary>
@@ -31,7 +32,8 @@ public static class Es1WeaponRange {
 	/// </summary>
 	/// <param name="missile">Whether the projectile is a missile rather than a gun round.</param>
 	/// <param name="expansion">Whether the running build is the expansion's.</param>
-	/// <param name="battleSet">The battle set the expansion's simulator runs in; not read in the base game's build.</param>
+	/// <param name="battleSet">The Battleset the expansion's simulator runs in; not read in the base game's
+	/// build.</param>
 	public static short? PinnedTick(bool missile, bool expansion, byte battleSet) => TweakSettings.Current.GetChoiceValue(
 			expansion && battleSet != 0 ? Es1TweakSettingDefinitions.ExpansionWeaponRange : Es1TweakSettingDefinitions.WeaponRange) switch {
 		Es1TweakSettingDefinitions.WeaponRangeFrameRate => null,

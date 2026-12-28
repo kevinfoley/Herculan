@@ -6,9 +6,9 @@ namespace HercWorks.Core.Io.Transform.Shell;
 /// <summary>
 /// Reads and writes ES1's <c>bst\TECH_0.DAT</c>, <c>TECH_1.DAT</c> and <c>TECH_SNG.DAT</c> (<see cref="Es1TechFile"/>): the
 /// retail file of one list, as <c>Tech_Read</c> (<c>ES1GO 00001e16</c>) reads it, and the expansion's of two
-/// (docs/es1/formats/bst-battle-sets.md#the-expansions-equipment). The layout is the one the file's length fits, which no
-/// file fits both of: one list is 2 + 8 × its count bytes, two are 4 + 8 × their counts. Writing a parsed file gives back
-/// its bytes.
+/// (docs/es1/formats/bst-battlesets.md#the-expansions-equipment). The layout is the one the file's length fits, which
+/// no file fits both of: one list is 2 + 8 × its count bytes, two are 4 + 8 × their counts. Writing a parsed file gives
+/// back its bytes.
 ///
 /// <para>A file that fits neither throws <see cref="InvalidDataException"/>.</para>
 /// </summary>

@@ -2,7 +2,7 @@
 
 **Between missions the service bay shows the hangar: an animated picture of the bays, with the selected bay's HERC drawn into it — its body, its damage and its weapons. CREW (screen 1610) shows the squad's four pilots in columns, each with the HERC it pilots; a column is picked, its pilot's HERC is changed by stepping through the hangar's HERCs, and ACCEPT keeps the changes or CANCEL drops them, both returning to the bay.** The bay's strip of buttons is [the career's](between-missions.md#the-service-bays-bar); ARMING is [`arming.md`](arming.md), and REPAIR, BUILD and scrapping are [`repair-and-build.md`](repair-and-build.md). How the HERC's picture is put together is [the HERC diagrams](../formats/herc-diagrams.md).
 
-Addresses are `ES1GO` image addresses ([the X-32 executable](../formats/x32-executable.md#the-image)). The functions here remove their own arguments, so argument lists are in stack order ([calling conventions](../formats/compiler.md#calling-conventions)). The current career record is `CareerRecord_Current` (`00014ef4`)'s, and a pilot entry is `0x25` bytes from the record's `+0x14` ([pilot entries](../formats/bst-battle-sets.md#pilot-entries)).
+Addresses are `ES1GO` image addresses ([the X-32 executable](../formats/x32-executable.md#the-image)). The functions here remove their own arguments, so argument lists are in stack order ([calling conventions](../formats/compiler.md#calling-conventions)). The current career record is `CareerRecord_Current` (`00014ef4`)'s, and a pilot entry is `0x25` bytes from the record's `+0x14` ([pilot entries](../formats/bst-battlesets.md#pilot-entries)).
 
 ## Where the code lies
 

@@ -302,7 +302,7 @@ public sealed class Es1ArmingMenu : Es1Menu {
 
 	/// <summary>
 	/// DONE's case (docs/es1/shell/arming.md#done), and the expansion's (<c>ES1XGO 0002d0fd</c>), which writes
-	/// <c>sm_init.dat</c> in the battle set's folder (docs/es1/formats/bst-battle-sets.md#the-expansion). Retail asserts
+	/// <c>sm_init.dat</c> in the Battleset's folder (docs/es1/formats/bst-battlesets.md#the-expansion). Retail asserts
 	/// when the file does not open; here that is reported, and with no hangar nothing is written, engine guards.
 	/// </summary>
 	private short Finish() {

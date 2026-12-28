@@ -17,8 +17,8 @@ namespace Herculan.Es1.Shell;
 /// </summary>
 public static class Es1SingleMission {
 	/// <summary>
-	/// The folder of the base game's career files, and of battle set 0's in the expansion; the shell's own loads take the
-	/// battle set's (<see cref="Es1ShellData.CareerFolder"/>).
+	/// The folder of the base game's career files, and of the original campaign's in the expansion; the shell's own
+	/// loads take the Battleset's (<see cref="Es1ShellData.CareerFolder"/>).
 	/// </summary>
 	public const string CarFolder = "car";
 
@@ -51,14 +51,14 @@ public static class Es1SingleMission {
 	public static GameContent MountShell(string installRoot, Install.Es1Build build, GameLanguage language, GameDisc? disc = null) =>
 		GameContent.MountInstall(installRoot, disc, Voln.VshellProgram, language, build.MaxArchives);
 
-	/// <summary>The starts of battle set 1's mission names: its careers' missions and its single missions.</summary>
+	/// <summary>The starts of Battleset 2's mission names: its careers' missions and its single missions.</summary>
 	private static readonly string[] BattleSet1Prefixes = ["B1_", "S2_"];
 
 	/// <summary>
-	/// The battle set a named mission belongs to: in the expansion, 1 for a <c>B1_</c> or <c>S2_</c> mission
-	/// (docs/es1/formats/bst-battle-sets.md#the-expansion); 0 for every other name and in the base game. <b>This engine's
-	/// own:</b> retail's shell takes the battle set from its picker and offers only that set's missions. The name decides,
-	/// not the battle set's lists, which leave out <c>S2_RCN03</c>.
+	/// The Battleset a named mission belongs to: in the expansion, 1 for a <c>B1_</c> or <c>S2_</c> mission
+	/// (docs/es1/formats/bst-battlesets.md#the-expansion); 0 for every other name and in the base game. <b>This
+	/// engine's own:</b> retail's shell takes the Battleset from its picker and offers only that set's missions. The
+	/// name decides, not the Battleset's lists, which leave out <c>S2_RCN03</c>.
 	/// </summary>
 	/// <param name="missionName">The mission's name, with or without <c>.MSN</c>.</param>
 	/// <param name="build">The build the install runs.</param>
@@ -67,7 +67,7 @@ public static class Es1SingleMission {
 			? (short)1 : (short)0;
 
 	/// <summary>
-	/// Loads the mission (with or without <c>.MSN</c>) from <c>msn\</c> and writes the five files, in the battle set the
+	/// Loads the mission (with or without <c>.MSN</c>) from <c>msn\</c> and writes the five files, in the Battleset the
 	/// mission belongs to (<see cref="BattleSetOf"/>).
 	/// Returns null with the reason in the error output when the mission or one of the shell's files is missing or
 	/// unreadable.
@@ -102,7 +102,7 @@ public static class Es1SingleMission {
 	/// <see cref="Start(string, GameContent, string, Es1ShellRandom, Install.Es1Build, out string?)"/> with the MISSION PARAMS words
 	/// as the shell holds them from its start-up (<see cref="Es1ShellData.MissionParams"/>), the record,
 	/// <c>SingleMission_Record</c> as the shell holds it, which the load sets up in place (a new one when null), and the
-	/// battle set's folder, which <c>sm_init.dat</c> is read from and <c>sm_play.mec</c> and <c>sm_play.gam</c> are
+	/// Battleset's folder, which <c>sm_init.dat</c> is read from and <c>sm_play.mec</c> and <c>sm_play.gam</c> are
 	/// written to.
 	/// </summary>
 	/// <param name="installRoot">The install folder.</param>
@@ -111,8 +111,8 @@ public static class Es1SingleMission {
 	/// <param name="missionParams">The MISSION PARAMS words.</param>
 	/// <param name="random">The shell's generator.</param>
 	/// <param name="record">The record the load sets up, or null for a new one.</param>
-	/// <param name="folder">The battle set's career folder (<see cref="Es1ShellData.CareerFolder"/>).</param>
-	/// <param name="battleSet">The expansion's battle set (<see cref="Es1ShellData.SelectedBattleSet"/>), which its
+	/// <param name="folder">The Battleset's career folder (<see cref="Es1ShellData.CareerFolder"/>).</param>
+	/// <param name="battleSet">The expansion's Battleset (<see cref="Es1ShellData.SelectedBattleSet"/>), which its
 	/// <c>Tech_Unlock</c> tests; 0 for the base game's shell.</param>
 	/// <param name="resources">The expansion's <c>cfg\herc_res.dat</c> entries (<see cref="Hangar.Es1HercArt.Entries"/>);
 	/// null for the base game's shell.</param>
@@ -227,7 +227,7 @@ public static class Es1SingleMission {
 	/// file that does not open, here the exception reaches the caller.
 	/// </summary>
 	/// <param name="installRoot">The install folder.</param>
-	/// <param name="folder">The battle set's career folder.</param>
+	/// <param name="folder">The Battleset's career folder.</param>
 	/// <param name="record">The record.</param>
 	public static void SaveRecord(string installRoot, string folder, Es1CareerRecord record) {
 		Directory.CreateDirectory(CaseInsensitivePath.Combine(installRoot, folder));
@@ -248,7 +248,7 @@ public static class Es1SingleMission {
 
 	/// <summary>
 	/// The hangar file a single mission's load reads and ARMING's DONE writes, <c>sm_init.dat</c>: the base game's
-	/// <c>car\sm_init.dat</c> (<c>00080da8</c>), the expansion's in the battle set's folder.
+	/// <c>car\sm_init.dat</c> (<c>00080da8</c>), the expansion's in the Battleset's folder.
 	/// </summary>
 	public const string InitHangarName = "sm_init.dat";
 
@@ -258,7 +258,7 @@ public static class Es1SingleMission {
 	/// exception reaches the caller.
 	/// </summary>
 	/// <param name="installRoot">The install folder.</param>
-	/// <param name="folder">The battle set's career folder.</param>
+	/// <param name="folder">The Battleset's career folder.</param>
 	/// <param name="name">The file's name.</param>
 	/// <param name="hangar">The hangar.</param>
 	/// <param name="slots">The slots written, <see cref="Es1Hangar.SingleMissionSlotCount"/>'s answer.</param>

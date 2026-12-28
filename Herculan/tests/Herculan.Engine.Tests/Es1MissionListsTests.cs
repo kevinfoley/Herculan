@@ -9,9 +9,10 @@ using Xunit;
 namespace Herculan.Engine.Tests;
 
 /// <summary>
-/// ES1's readers for <c>ZONES.VOL</c>'s battle sets, mission lists and equipment files (docs/es1/formats/bst-battle-sets.md),
-/// and the opaque reader its four <c>dat\WORLD*.DAT</c> take (docs/es1/formats/wld-world.md#the-world-tables-in-zonesvol).
-/// Each test passes vacuously when <c>ES1/VOL/ZONES.VOL</c> is absent, so the suite does not depend on the install.
+/// ES1's readers for <c>ZONES.VOL</c>'s Battlesets, mission lists and equipment files
+/// (docs/es1/formats/bst-battlesets.md), and the opaque reader its four <c>dat\WORLD*.DAT</c> take
+/// (docs/es1/formats/wld-world.md#the-world-tables-in-zonesvol). Each test passes vacuously when
+/// <c>ES1/VOL/ZONES.VOL</c> is absent, so the suite does not depend on the install.
 /// </summary>
 public class Es1MissionListsTests {
 	private static readonly Lazy<IReadOnlyList<VolEntry>?> Entries = new(Load);
@@ -42,7 +43,9 @@ public class Es1MissionListsTests {
 		}
 	}
 
-	/// <summary>docs/es1/formats/bst-battle-sets.md#the-retail-battle-sets: campaign 1 of BTLSET_0 and the any_msn.dat count.</summary>
+	/// <summary>
+	/// docs/es1/formats/bst-battlesets.md#the-retail-battlesets: campaign 1 of BTLSET_0 and the any_msn.dat count.
+	/// </summary>
 	[Fact]
 	public void BattleSetZeroHoldsTheDocumentedCampaigns() {
 		if (Entries.Value is not { } entries) {
@@ -55,7 +58,9 @@ public class Es1MissionListsTests {
 		Assert.Equal(38, set.Campaigns.SelectMany(c => c.Positions).SelectMany(p => p.Names).Count(n => n == "any_msn.dat"));
 	}
 
-	/// <summary>docs/es1/formats/bst-battle-sets.md#name-lists: the one-byte lists, a count of 0 and nothing after it.</summary>
+	/// <summary>
+	/// docs/es1/formats/bst-battlesets.md#name-lists: the one-byte lists, a count of 0 and nothing after it.
+	/// </summary>
 	[Fact]
 	public void TheEmptyListsEndAtTheirCount() {
 		if (Entries.Value is not { } entries) {
@@ -67,7 +72,9 @@ public class Es1MissionListsTests {
 		Assert.Null(list.SkippedByte);
 	}
 
-	/// <summary>docs/es1/formats/bst-battle-sets.md#the-retail-files: TECH_0's chassis 3 (Tomahawk) after 8 or 9 missions.</summary>
+	/// <summary>
+	/// docs/es1/formats/bst-battlesets.md#the-retail-files: TECH_0's chassis 3 (Tomahawk) after 8 or 9 missions.
+	/// </summary>
 	[Fact]
 	public void CareerTechFileHoldsTheDocumentedThresholds() {
 		if (Entries.Value is not { } entries) {

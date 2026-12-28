@@ -79,7 +79,7 @@ public sealed class Es1ShellSound {
 
 	/// <summary>
 	/// The 22 names the expansion's <c>ShellSound_Init</c> (<c>ES1XGO 00041490</c>) gives the manager, the table at
-	/// <c>0007a758</c>: <see cref="Names"/>, then <c>res32\echo.hmp</c> and <c>res32\tau.hmp</c>, battle set 1's opening
+	/// <c>0007a758</c>: <see cref="Names"/>, then <c>res32\echo.hmp</c> and <c>res32\tau.hmp</c>, Battleset 2's opening
 	/// tracks, which <c>PSHELL2.VOL</c> adds.
 	/// </summary>
 	public static readonly string[] ExpansionNames = [.. Names, @"res32\echo.hmp", @"res32\tau.hmp"];

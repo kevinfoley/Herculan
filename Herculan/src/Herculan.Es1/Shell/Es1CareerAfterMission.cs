@@ -18,7 +18,9 @@ public sealed class Es1CareerAfterMission {
 	/// </summary>
 	private static readonly short[] FlagItems = [13, 2, 8, 11, 12, 4, 3, 20, 19, 18, 21];
 
-	/// <summary>The flags the base game's <see cref="StockItemsFromFlags"/> reads, and the expansion's in battle set 0.</summary>
+	/// <summary>
+	/// The flags the base game's <see cref="StockItemsFromFlags"/> reads, and the expansion's in the original campaign.
+	/// </summary>
 	private const int BaseItemFlags = 7;
 
 	/// <summary><c>Inventory_ResupplyList</c> (<c>00080874</c>), the weapons <see cref="ResupplyWeapons"/> tries in order; −1 ends it in the image.</summary>
@@ -63,8 +65,8 @@ public sealed class Es1CareerAfterMission {
 	/// <c>Shell_StockItemsFromFlags</c> (<c>00038e48</c>, <c>ES1XGO 000361dc</c>)
 	/// (docs/es1/shell/between-missions.md#reading-the-results--shell_processmissionresults-00038eb5): each flag from 8
 	/// pushes its <see cref="FlagItems"/> weapon onto the stock once per count, then is cleared. The expansion reads more
-	/// of them past battle set 0 (docs/es1/shell/between-missions.md#the-expansions-results). Each stocked weapon also goes
-	/// through <see cref="Es1ShellData.RecoverWeapon"/>, this engine's addition.
+	/// of them past the original campaign (docs/es1/shell/between-missions.md#the-expansions-results). Each stocked
+	/// weapon also goes through <see cref="Es1ShellData.RecoverWeapon"/>, this engine's addition.
 	/// </summary>
 	public void StockItemsFromFlags() {
 		short[] flags = _mission.Flags;

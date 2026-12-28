@@ -776,7 +776,7 @@ public sealed class Es1HangarBay {
 
 	/// <summary>
 	/// <c>Hangar_ReloadSelectedLoadout</c> (<c>00028ec9</c>) (docs/es1/shell/repair-and-build.md#the-hangars-selection),
-	/// nothing in <c>Shell_Mode</c> 1. The expansion's (<c>ES1XGO 00027b98</c>) takes its file from the battle set's
+	/// nothing in <c>Shell_Mode</c> 1. The expansion's (<c>ES1XGO 00027b98</c>) takes its file from the Battleset's
 	/// folder (<see cref="Es1ShellData.BattleSetFileName"/>). Retail reads a file that does not open from the failed
 	/// stream; with no table, no entry or a file that does not read nothing is done here, an engine guard.
 	/// </summary>

@@ -82,7 +82,7 @@ The arrays lie in registration order from `000bd228` to `000bd4f3`, except group
 | `ObjectivesPanel_Ctor` (`0004ee7c`) | `obj_alrt` |
 | `SoundCatalog_Load` (`00053c34`) | `sounds` |
 
-So the simulator reads 11 of the 12 tables `SIMLANG.VOL` holds under each of `stf\` and `stg\`: `CAL_ALRT`, `CTL_ALRT`, `GNL_ALRT`, `OBJ_ALRT`, `PRF_ALRT`, `PILOT1`, `PILOT2`, `PILOT4`, `SOUNDS`, `STRINGS0` and `SYSTEM`. The twelfth, `MAPLABEL`, is the shell's ([the expansion's languages](bst-battle-sets.md#the-expansions-languages)). The simulator opens one table through `ResourcePath_BuildFolderName` (`00068210`) still, `str\pilots.str` (`00061095`), which is English in every language. The squadmates' voices take the language from the same byte ([which files](sound-samples.md#which-files)).
+So the simulator reads 11 of the 12 tables `SIMLANG.VOL` holds under each of `stf\` and `stg\`: `CAL_ALRT`, `CTL_ALRT`, `GNL_ALRT`, `OBJ_ALRT`, `PRF_ALRT`, `PILOT1`, `PILOT2`, `PILOT4`, `SOUNDS`, `STRINGS0` and `SYSTEM`. The twelfth, `MAPLABEL`, is the shell's ([the expansion's languages](bst-battlesets.md#the-expansions-languages)). The simulator opens one table through `ResourcePath_BuildFolderName` (`00068210`) still, `str\pilots.str` (`00061095`), which is English in every language. The squadmates' voices take the language from the same byte ([which files](sound-samples.md#which-files)).
 
 ### What the French and German tables lack
 

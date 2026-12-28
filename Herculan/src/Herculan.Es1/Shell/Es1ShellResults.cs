@@ -118,8 +118,8 @@ public sealed class Es1ShellResults {
 	/// record, then <c>car\sm_play.mec</c> into the hangar. Retail asserts when the record's file does not open and reads
 	/// the hangar from whatever its stream gives; here a file that is missing or does not read is reported and leaves the
 	/// record as it was, or a new one, and the hangar empty, engine guards. The expansion reads past the file's end in
-	/// battle set 1 (docs/es1/formats/bst-battle-sets.md#the-expansions-equipment); here the bytes past it are 0, what the
-	/// image's zeroed record holds there, an engine guard (KNOWN_ISSUES_ES1.md).
+	/// Battleset 2 (docs/es1/formats/bst-battlesets.md#the-expansions-equipment); here the bytes past it are 0, what
+	/// the image's zeroed record holds there, an engine guard (KNOWN_ISSUES_ES1.md).
 	/// </summary>
 	/// <param name="mission">The mission.</param>
 	/// <param name="installRoot">The install folder.</param>

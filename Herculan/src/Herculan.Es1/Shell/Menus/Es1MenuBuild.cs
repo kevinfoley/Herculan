@@ -60,7 +60,7 @@ public static class Es1MenuBuild {
 	/// <summary>
 	/// The ids of the 28 at <c>000812f4</c> (<c>Menu_ListLines</c>' table) whose lines are <see cref="LinesFromList"/> of a
 	/// word list both builds share (docs/es1/shell/menus.md#opening-a-menu--menu_open-0003969e): MISSION PARAMS' five,
-	/// PREFERENCES' four and the battle-set picker's. The expansion's picker takes
+	/// PREFERENCES' four and the Battleset picker's. The expansion's picker takes
 	/// <see cref="Es1BattlesetAlert.ExpansionLines"/> instead.
 	/// </summary>
 	private static readonly Dictionary<short, short[]> WaTextLists = new() {
@@ -318,7 +318,7 @@ public static class Es1MenuBuild {
 		} else if (record.Id is >= FirstParamsList and <= LastParamsList) {
 			selected = context.Data.MissionParams[record.Id - FirstParamsList];
 		} else if (record.Id == Es1TransferCareerMenu.CareerList && context.Data.Build.IsExpansion) {
-			// ES1XGO 000378a1: battle set 0's selected career, whatever battle set is selected.
+			// ES1XGO 000378a1: the original campaign's selected career, whatever Battleset is selected.
 			selected = context.Data.SelectedEntryOf(0);
 		} else if (record.Id == Es1BattlesetAlert.BattleSetList && context.Data.Build.IsExpansion) {
 			// ES1XGO 000376fa, of the expansion's 25 ids at 0007969c.

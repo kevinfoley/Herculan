@@ -3,9 +3,10 @@ using HercWorks.Core.Data.File.Dat.Shell;
 namespace HercWorks.Core.Io.Transform.Shell;
 
 /// <summary>
-/// The name list reading ES1's battle sets, mission lists, single missions and the shell's file lists share
-/// (<see cref="Es1NameList"/>; docs/es1/formats/bst-battle-sets.md#name-lists), as <c>StrList_Read</c> (<c>ES1GO 000201b7</c>)
-/// reads it. A name with no NUL in its 13 bytes is rejected (<see cref="Es1WalkedFileTransformer{T}.ReadCString"/>).
+/// The name list reading ES1's Battlesets, mission lists, single missions and the shell's file lists share
+/// (<see cref="Es1NameList"/>; docs/es1/formats/bst-battlesets.md#name-lists), as <c>StrList_Read</c> (<c>ES1GO
+/// 000201b7</c>) reads it. A name with no NUL in its 13 bytes is rejected
+/// (<see cref="Es1WalkedFileTransformer{T}.ReadCString"/>).
 /// </summary>
 public abstract class Es1NameListFileTransformer<T> : Es1WalkedFileTransformer<T> where T : class {
 	/// <summary>A count byte at the cursor.</summary>
@@ -73,8 +74,8 @@ public class Es1NameListTransformer : Es1NameListFileTransformer<Es1NameList> {
 }
 
 /// <summary>
-/// Reads and writes ES1's battle sets (<see cref="Es1BattleSet"/>), as <c>BattleSet_ReadFile</c> (<c>ES1GO 00013fad</c>) and
-/// <c>Campaign_Read</c> (<c>0001422c</c>) read them.
+/// Reads and writes ES1's Battlesets (<see cref="Es1BattleSet"/>), as <c>BattleSet_ReadFile</c> (<c>ES1GO 00013fad</c>)
+/// and <c>Campaign_Read</c> (<c>0001422c</c>) read them.
 /// </summary>
 public class Es1BattleSetTransformer : Es1NameListFileTransformer<Es1BattleSet> {
 	protected override Es1BattleSet ReadFile() {

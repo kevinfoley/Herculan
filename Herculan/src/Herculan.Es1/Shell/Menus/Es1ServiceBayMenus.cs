@@ -148,7 +148,7 @@ public sealed class Es1ServiceBayMenu : Es1Menu {
 	/// <summary>
 	/// Whether NEXT MISSION > on a career at its end, where <see cref="Es1CareerRoster.PeekNextCampaign"/>'s low byte is
 	/// <c>0xff</c> or <c>0x63</c>, opens CAREER OVER (1260), whose DONE returns to the bay, in place of moving the career on.
-	/// Off, retail's: the career is moved to campaign 99 or −1, which the battle set does not hold
+	/// Off, retail's: the career is moved to campaign 99 or −1, which the Battleset does not hold
 	/// (docs/es1/shell/between-missions.md#moving-on), and this engine then loads the last mission again
 	/// (<see cref="Es1CareerRoster"/>'s mission-name guard). <b>This engine's own</b>, from
 	/// <see cref="Settings.Es1TweakSettingDefinitions.CareerOverStops"/>.

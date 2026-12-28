@@ -56,8 +56,8 @@ public sealed class Es1MenuGlobals {
 
 	/// <summary>
 	/// The expansion's byte <c>ES1XGO 0007838f</c>, 1 in the image: <c>Menu_Close</c> puts the saved background back only
-	/// while it is set, and sets it after. Battle set 1's opening clears it (<see cref="Es1ShellScreens.PlayBattleSetOpening"/>).
-	/// The base game has none, and nothing there clears it.
+	/// while it is set, and sets it after. Battleset 2's opening clears it
+	/// (<see cref="Es1ShellScreens.PlayBattleSetOpening"/>). The base game has none, and nothing there clears it.
 	/// </summary>
 	public bool RestoresBackground { get; set; } = true;
 

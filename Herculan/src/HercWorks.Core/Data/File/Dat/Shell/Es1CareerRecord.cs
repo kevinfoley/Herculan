@@ -2,7 +2,7 @@ namespace HercWorks.Core.Data.File.Dat.Shell;
 
 /// <summary>
 /// FILE - ES1's career record, <c>0x1f7</c> bytes: a career's position, its four pilot entries, its equipment state and its
-/// flags (docs/es1/formats/bst-battle-sets.md#the-career-record). A single mission's, <c>SingleMission_Record</c>
+/// flags (docs/es1/formats/bst-battlesets.md#the-career-record). A single mission's, <c>SingleMission_Record</c>
 /// (<c>ES1GO 0009b014</c>), is written whole to <c>car\sm_play.gam</c> by <c>SingleMission_SaveRecord</c> (<c>00014f54</c>)
 /// and read back by <c>SingleMission_RestoreRecord</c> (<c>00014fd6</c>). Read and written by
 /// <see cref="Io.Transform.Shell.Es1CareerRecordTransformer"/>. Every byte is kept, the fields the doc does not explain as
@@ -10,7 +10,7 @@ namespace HercWorks.Core.Data.File.Dat.Shell;
 ///
 /// <para>The expansion's record is <c>0x219</c> bytes, its equipment state the expansion's (<see cref="Es1EquipmentState"/>)
 /// and the fields after it moved by <c>0x22</c>; its file form is written field by field, the state's entries as many as
-/// the state's counts (docs/es1/formats/bst-battle-sets.md#the-expansions-equipment).</para>
+/// the state's counts (docs/es1/formats/bst-battlesets.md#the-expansions-equipment).</para>
 ///
 /// <para>The methods are the shell's functions on a record, each citing its retail symbol; the hangar they select slots in
 /// is <see cref="Es1Hangar"/>.</para>
@@ -139,11 +139,11 @@ public class Es1CareerRecord {
 	/// the tech file, <c>bst\tech_0.dat</c>, and every pilot entry but the one <see cref="PlayerEntry"/> names (0,
 	/// as the init leaves it) set up with <see cref="Es1PilotEntry.InitRandom"/>'s draws on the random function,
 	/// <c>Math_RandomBelow</c> on <c>Shell_RandomState</c>, in entry order. The expansion's (<c>ES1XGO 00015c68</c>) loads
-	/// <c>bst\tech_0.dat</c> in battle set 0, <c>bst\tech_1.dat</c> in battle set 1 and no file in any other, which leaves
-	/// the state's entries and counts as they stand (docs/es1/formats/bst-battle-sets.md#the-expansions-equipment). The
-	/// expansion's takes two more byte arguments, which <c>Career_New</c> passes as 0 and <c>Career_Transfer</c>
-	/// (<c>ES1XGO 00016c38</c>) as 1 and its keep: the first passed on to <see cref="Es1PilotEntry.Init"/>, the second
-	/// leaving every pilot entry untouched when set.
+	/// <c>bst\tech_0.dat</c> in the original campaign, <c>bst\tech_1.dat</c> in Battleset 2 and no file in any other,
+	/// which leaves the state's entries and counts as they stand
+	/// (docs/es1/formats/bst-battlesets.md#the-expansions-equipment). The expansion's takes two more byte arguments,
+	/// which <c>Career_New</c> passes as 0 and <c>Career_Transfer</c> (<c>ES1XGO 00016c38</c>) as 1 and its keep: the
+	/// first passed on to <see cref="Es1PilotEntry.Init"/>, the second leaving every pilot entry untouched when set.
 	/// </summary>
 	/// <param name="tech">The tech file, or null for none.</param>
 	/// <param name="randomBelow">Draws a number below its argument.</param>
@@ -167,8 +167,8 @@ public class Es1CareerRecord {
 
 	/// <summary>
 	/// The tech file <c>CareerRecord_Init</c> loads in a career: <c>bst\tech_0.dat</c>; the expansion's
-	/// (<c>ES1XGO 00015cac</c>) <c>bst\tech_0.dat</c> in battle set 0, <c>bst\tech_1.dat</c> in battle set 1 and none in any
-	/// other.
+	/// (<c>ES1XGO 00015cac</c>) <c>bst\tech_0.dat</c> in the original campaign, <c>bst\tech_1.dat</c> in Battleset 2
+	/// and none in any other.
 	/// </summary>
 	/// <param name="expansion">Whether the shell is the expansion's.</param>
 	/// <param name="battleSet">The expansion's <c>BattleSet_Selected</c> (<c>ES1XGO 0009e5b8</c>).</param>
@@ -378,7 +378,8 @@ public class Es1CareerRecord {
 }
 
 /// <summary>
-/// A <c>0x25</c>-byte pilot entry of an <see cref="Es1CareerRecord"/> (docs/es1/formats/bst-battle-sets.md#pilot-entries).
+/// A <c>0x25</c>-byte pilot entry of an <see cref="Es1CareerRecord"/>
+/// (docs/es1/formats/bst-battlesets.md#pilot-entries).
 /// </summary>
 public class Es1PilotEntry {
 	/// <summary>An entry's length.</summary>
@@ -474,12 +475,13 @@ public class Es1PilotEntry {
 	}
 
 	/// <summary>
-	/// <c>PilotEntry_InitRandom</c> (<c>00015228</c>) (docs/es1/formats/bst-battle-sets.md#pilot-entries): the name words −1,
-	/// <c>+4</c> and <c>+6</c> 0, no slot, the condition 100, on strength, the gains and the pay share 0; then, by draws on
-	/// the random function in this order, <i>d</i> below 2 into <see cref="Word1D"/> and <see cref="WordB"/>,
-	/// <see cref="Word1F"/> a draw below 5 plus 5<i>d</i>, the HERC kills (a draw below 3 + 1) × <see cref="Word1F"/>, the
-	/// flyer kills (a draw below 2 + 1) × <see cref="Word1F"/> and the structure kills a draw below 2 × <see cref="Word1F"/>;
-	/// then <see cref="ApplyGains"/>, which with the gains 0 sets the rank from the HERC kills.
+	/// <c>PilotEntry_InitRandom</c> (<c>00015228</c>) (docs/es1/formats/bst-battlesets.md#pilot-entries): the name
+	/// words −1, <c>+4</c> and <c>+6</c> 0, no slot, the condition 100, on strength, the gains and the pay share 0;
+	/// then, by draws on the random function in this order, <i>d</i> below 2 into <see cref="Word1D"/> and
+	/// <see cref="WordB"/>, <see cref="Word1F"/> a draw below 5 plus 5<i>d</i>, the HERC kills (a draw below 3 + 1) ×
+	/// <see cref="Word1F"/>, the flyer kills (a draw below 2 + 1) × <see cref="Word1F"/> and the structure kills a draw
+	/// below 2 × <see cref="Word1F"/>; then <see cref="ApplyGains"/>, which with the gains 0 sets the rank from the
+	/// HERC kills.
 	/// </summary>
 	/// <param name="randomBelow">Draws a number below its argument.</param>
 	public void InitRandom(Func<short, int> randomBelow) {
@@ -533,10 +535,10 @@ public class Es1PilotEntry {
 
 /// <summary>
 /// The equipment state at a career record's <c>+0xa8</c>: the item last made available and an entry per chassis and per
-/// weapon (docs/es1/formats/bst-battle-sets.md#equipment-availability). The base game's is <c>0x81</c> bytes, 8 chassis
+/// weapon (docs/es1/formats/bst-battlesets.md#equipment-availability). The base game's is <c>0x81</c> bytes, 8 chassis
 /// and 17 weapon entries; the expansion's is <c>0xa3</c>, room for 9 chassis entries from <c>+4</c> and 22 weapon entries
 /// from <c>+0x31</c>, and the two counts of those in use at <c>+0x9f</c> and <c>+0xa1</c>
-/// (docs/es1/formats/bst-battle-sets.md#the-expansions-equipment).
+/// (docs/es1/formats/bst-battlesets.md#the-expansions-equipment).
 /// </summary>
 public class Es1EquipmentState {
 	/// <summary>The base game's state's length.</summary>
@@ -670,18 +672,19 @@ public class Es1EquipmentState {
 
 	/// <summary>
 	/// <c>Tech_Unlock</c> (<c>00001f78</c>)(state, <i>missions</i>)
-	/// (docs/es1/formats/bst-battle-sets.md#equipment-availability): each chassis entry not yet available and holding no −1
-	/// made available when its good-grade count is at or below the missions and the grade test passes, or its
+	/// (docs/es1/formats/bst-battlesets.md#equipment-availability): each chassis entry not yet available and holding no
+	/// −1 made available when its good-grade count is at or below the missions and the grade test passes, or its
 	/// any-grade count is; then each weapon entry the same with "equal to" for "at or below". Each item made available stores
 	/// its kind (0 a chassis, 1 a weapon) and index at <c>+0</c> and <c>+2</c>, so the last one's stay. The grade test is the
 	/// shell's: it passes but in <c>Shell_Mode</c> 1 with missions not 0, where it is <c>Mission_OutcomeGrade</c> below 2.
 	/// <c>Tech_Unlock</c>'s copies of <c>NONE</c> and of each item's name into <c>0007d7e0</c> are the shell's text, not the
 	/// state's.
-	/// <para>The expansion's (<c>ES1XGO 000049c4</c>, docs/es1/formats/bst-battle-sets.md#the-expansions-equipment) walks the
-	/// entries in use, <see cref="ChassisInUse"/> and <see cref="WeaponsInUse"/>, and tests the battle set: in battle set 0 a
-	/// chassis as the base game's, in any other when either count equals the missions and the grade test passes; a weapon as
-	/// the base game's, but outside battle set 0 its any-grade count also needs the grade test. A chassis made available
-	/// stores <see cref="ApocalypseChassis"/> at <c>+2</c> for entry <see cref="ApocalypseEntry"/>.</para>
+	/// <para>The expansion's (<c>ES1XGO 000049c4</c>, docs/es1/formats/bst-battlesets.md#the-expansions-equipment)
+	/// walks the entries in use, <see cref="ChassisInUse"/> and <see cref="WeaponsInUse"/>, and tests the Battleset: in
+	/// the original campaign a chassis as the base game's, in any other when either count equals the missions and the
+	/// grade test passes; a weapon as the base game's, but outside the original campaign its any-grade count also needs
+	/// the grade test. A chassis made available stores <see cref="ApocalypseChassis"/> at <c>+2</c> for entry
+	/// <see cref="ApocalypseEntry"/>.</para>
 	/// </summary>
 	/// <param name="missions">The number of missions.</param>
 	/// <param name="gradePasses">Whether the grade test passes.</param>
@@ -741,14 +744,14 @@ public class Es1EquipmentState {
 /// <summary>
 /// The counts the expansion's <c>Tech_ReadState</c> (<c>ES1XGO 000047c8</c>) sets in an equipment state before it reads
 /// the state's part of a career record's file form, which then holds that many chassis and weapon entries
-/// (docs/es1/formats/bst-battle-sets.md#the-expansions-equipment).
+/// (docs/es1/formats/bst-battlesets.md#the-expansions-equipment).
 /// </summary>
 /// <param name="Chassis">The chassis entries, <see cref="Es1EquipmentState.ChassisInUse"/>.</param>
 /// <param name="Weapons">The weapon entries, <see cref="Es1EquipmentState.WeaponsInUse"/>.</param>
 public readonly record struct Es1EquipmentCounts(short Chassis, short Weapons) {
 	/// <summary>
-	/// <c>Tech_ReadState</c>'s counts: in battle set 0, 17 weapons and the word <c>00077ee8</c> less 1 chassis; in any other,
-	/// 22 weapons and the word itself.
+	/// <c>Tech_ReadState</c>'s counts: in the original campaign, 17 weapons and the word <c>00077ee8</c> less 1
+	/// chassis; in any other, 22 weapons and the word itself.
 	/// </summary>
 	/// <param name="battleSet"><c>BattleSet_Selected</c> (<c>ES1XGO 0009e5b8</c>).</param>
 	/// <param name="hercResourceChassis">
@@ -785,12 +788,12 @@ public class Es1Hangar {
 	/// <summary>The slots the base game's single-mission save writes, 0 to 7.</summary>
 	public const int SingleMissionSlots = 8;
 
-	/// <summary>The slots the expansion's single-mission save writes outside battle set 0, 0 to 8.</summary>
+	/// <summary>The slots the expansion's single-mission save writes outside the original campaign, 0 to 8.</summary>
 	public const int ExpansionSingleMissionSlots = 9;
 
 	/// <summary>
 	/// The slots <c>Hangar_Write</c> writes in <c>Shell_Mode</c> 0: the base game's (<c>00029107</c>)
-	/// <see cref="SingleMissionSlots"/>; the expansion's (<c>ES1XGO 00027dd4</c>) the same in battle set 0 and
+	/// <see cref="SingleMissionSlots"/>; the expansion's (<c>ES1XGO 00027dd4</c>) the same in the original campaign and
 	/// <see cref="ExpansionSingleMissionSlots"/> in any other.
 	/// </summary>
 	/// <param name="expansion">Whether the expansion's shell runs.</param>

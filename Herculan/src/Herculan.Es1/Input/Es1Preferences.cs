@@ -22,8 +22,8 @@ public sealed class Es1Preferences {
 	public const int OptionCount = 17;
 
 	/// <summary>
-	/// Option 17 of the expansion's programs (<c>ES1XGO 0009daa5</c>, <c>ES1XDBSIM 000c5117</c>): the battle set
-	/// (docs/es1/formats/bst-battle-sets.md#the-expansion).
+	/// Option 17 of the expansion's programs (<c>ES1XGO 0009daa5</c>, <c>ES1XDBSIM 000c5117</c>): the Battleset
+	/// (docs/es1/formats/bst-battlesets.md#the-expansion).
 	/// </summary>
 	public const int BattleSetOption = 17;
 

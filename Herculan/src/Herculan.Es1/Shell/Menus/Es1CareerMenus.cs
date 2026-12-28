@@ -254,7 +254,7 @@ public sealed class Es1NewCareerAlert : Es1Menu {
 	public const short DifficultyList = 1118;
 
 	/// <summary>
-	/// <see cref="OnMessage"/>, then for ACCEPT in the expansion battle set 1's opening
+	/// <see cref="OnMessage"/>, then for ACCEPT in the expansion Battleset 2's opening
 	/// (<see cref="Es1ShellScreens.PlayBattleSetOpening"/>), which waits.
 	/// </summary>
 	/// <param name="message">The menu message.</param>

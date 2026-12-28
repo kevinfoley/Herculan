@@ -22,7 +22,10 @@ public sealed class Es1CareerRoster {
 	/// <summary><c>Career_Salvage</c>'s image value and a new career's, 60000 kilograms.</summary>
 	public const int StartingSalvage = 60000;
 
-	/// <summary>The expansion's salvage for a new career in any battle set but 0, and for a transferred one that does not keep its HERCs: 100000 kilograms.</summary>
+	/// <summary>
+	/// The expansion's salvage for a new career in any Battleset but the original campaign, and for a transferred one
+	/// that does not keep its HERCs: 100000 kilograms.
+	/// </summary>
 	public const int ExpansionStartingSalvage = 100000;
 
 	/// <summary>The file-name table's entries of <c>data\mission.var</c> and <c>car\temp.mec</c>.</summary>
@@ -30,7 +33,7 @@ public sealed class Es1CareerRoster {
 
 	/// <summary>
 	/// <c>Career_OutcomeThresholds</c> (<c>0007ec80</c>), indexed by the word <c>000aad5e</c>
-	/// (docs/es1/formats/bst-battle-sets.md#a-careers-missions).
+	/// (docs/es1/formats/bst-battlesets.md#a-careers-missions).
 	/// </summary>
 	private static readonly short[] OutcomeThresholds = [4, 4, 4, 3, 3, 3, 4, 3, 3, 3];
 
@@ -41,7 +44,8 @@ public sealed class Es1CareerRoster {
 
 	/// <param name="installRoot">The install whose <c>car\</c> holds the career's files.</param>
 	/// <param name="content">The shell's archives, which a new career's starting files are read from.</param>
-	/// <param name="data">The shared data: the careers log, the file-name table, the generator and the battle set.</param>
+	/// <param name="data">The shared data: the careers log, the file-name table, the generator and the
+	/// Battleset.</param>
 	/// <param name="mission">The mission globals the roster's functions set: the mode, the flags, the outcome, the word <c>000aad5e</c> and the hangar.</param>
 	public Es1CareerRoster(string installRoot, GameContent content, Es1ShellData data, Es1ShellMission mission) {
 		_installRoot = installRoot;
@@ -61,7 +65,7 @@ public sealed class Es1CareerRoster {
 	/// <summary><c>+1</c>, the career's careers-log entry, whose paths name its two files; none in the image.</summary>
 	public Es1CareerLogEntry? LogEntry { get; private set; }
 
-	/// <summary><c>+5</c>, the battle set (docs/es1/formats/bst-battle-sets.md#which-battle-set).</summary>
+	/// <summary><c>+5</c>, the Battleset (docs/es1/formats/bst-battlesets.md#which-battleset).</summary>
 	public short BattleSet { get; set; }
 
 	/// <summary><c>+7</c>, the record the shell works on: 0, except within the functions that set it and put it back.</summary>
@@ -134,8 +138,8 @@ public sealed class Es1CareerRoster {
 
 	/// <summary>
 	/// The expansion's <c>Roster_HasBackupRoom</c> (<c>ES1XGO 000172c8</c>): whether the record <see cref="Current"/>
-	/// selects has room for one more backup, its missions played + 1 below 41 in battle set 0 and below 25 in any
-	/// other. A <see cref="Es1ShellData.SelectedBattleSet"/> test, not the roster's battle set.
+	/// selects has room for one more backup, its missions played + 1 below 41 in the original campaign and below 25 in
+	/// any other. A <see cref="Es1ShellData.SelectedBattleSet"/> test, not the roster's Battleset.
 	/// </summary>
 	public bool HasBackupRoom() => CurrentRecord.MissionsPlayed + 1 < (_data.SelectedBattleSet == 0 ? RecordCount : 25);
 
@@ -143,27 +147,28 @@ public sealed class Es1CareerRoster {
 	public short CountUsedRecords() => (short)Records.Skip(1).Count(record => record.InUse != 0);
 
 	/// <summary>
-	/// <c>Career_CampaignStarts</c> (<c>0007ebf0</c>, the expansion's battle set 0's <c>ES1XGO 00076a84</c>): the missions
-	/// played before each campaign.
+	/// <c>Career_CampaignStarts</c> (<c>0007ebf0</c>, the expansion's for the original campaign <c>ES1XGO
+	/// 00076a84</c>): the missions played before each campaign.
 	/// </summary>
 	private static readonly short[] CampaignStarts = [0, 7, 7, 15, 15, 24, 24, 32];
 
 	/// <summary>
-	/// <c>Career_CampaignNumbers</c> (<c>0007ebe0</c>, the expansion's battle set 0's <c>ES1XGO 00076a6c</c>): each
-	/// campaign's number as the player counts them.
+	/// <c>Career_CampaignNumbers</c> (<c>0007ebe0</c>, the expansion's for the original campaign <c>ES1XGO
+	/// 00076a6c</c>): each campaign's number as the player counts them.
 	/// </summary>
 	private static readonly short[] CampaignNumbers = [1, 2, 2, 3, 3, 4, 4, 5];
 
 	/// <summary>
-	/// The eight words the expansion's backup lines read as the starts for any battle set but 0, from <c>ES1XGO 00076a94</c>:
-	/// battle set 1's 0, 8 and 16, then five words of the string <c>src\career.cpp</c> that follows them, which no
-	/// mission count reaches.
+	/// The eight words the expansion's backup lines read as the starts for any Battleset but the original campaign,
+	/// from <c>ES1XGO 00076a94</c>: Battleset 2's 0, 8 and 16, then five words of the string <c>src\career.cpp</c> that
+	/// follows them, which no mission count reaches.
 	/// </summary>
 	private static readonly short[] ExpansionCampaignStarts = [0, 8, 16, 0x7273, 0x5c63, 0x6163, 0x6572, 0x7265];
 
 	/// <summary>
-	/// The eight words the expansion's backup lines read as the numbers for any battle set but 0, from
-	/// <c>ES1XGO 00076a7c</c>: battle set 1's 1, 2 and 3, a word 0, then the first four of battle set 0's starts.
+	/// The eight words the expansion's backup lines read as the numbers for any Battleset but the original campaign,
+	/// from <c>ES1XGO 00076a7c</c>: Battleset 2's 1, 2 and 3, a word 0, then the first four of the original campaign's
+	/// starts.
 	/// </summary>
 	private static readonly short[] ExpansionCampaignNumbers = [1, 2, 3, 0, 0, 7, 7, 15];
 
@@ -175,9 +180,9 @@ public sealed class Es1CareerRoster {
 
 	/// <summary>
 	/// <c>Roster_BackupListLines</c> (<c>000183bd</c>) (docs/es1/shell/career.md#the-backup-list), and the expansion's twin
-	/// (<c>ES1XGO 00017b1c</c>), with battle set 1's tables and the line in the language's words
-	/// (docs/es1/formats/bst-battle-sets.md#the-expansion,
-	/// docs/es1/formats/bst-battle-sets.md#the-expansions-languages). The lines end with a null. Retail reads past the
+	/// (<c>ES1XGO 00017b1c</c>), with Battleset 2's tables and the line in the language's words
+	/// (docs/es1/formats/bst-battlesets.md#the-expansion,
+	/// docs/es1/formats/bst-battlesets.md#the-expansions-languages). The lines end with a null. Retail reads past the
 	/// tables for a campaign outside 0 to 7; here such a campaign reads 0 from both, an engine guard.
 	/// </summary>
 	public string?[] BackupListLines() {
@@ -363,8 +368,8 @@ public sealed class Es1CareerRoster {
 	public Es1CareerLogEntry? TransferEntry { get; private set; }
 
 	/// <summary>
-	/// The expansion's <c>Career_Transfer</c> (<c>ES1XGO 00016c38</c>)(roster, keep): a battle-set-1 career started from the
-	/// battle-set-0 career the roster holds, with <see cref="Es1ShellData.SelectedBattleSet"/> already 1
+	/// The expansion's <c>Career_Transfer</c> (<c>ES1XGO 00016c38</c>)(roster, keep): a Battleset 2 career started from
+	/// the original campaign's career the roster holds, with <see cref="Es1ShellData.SelectedBattleSet"/> already 1
 	/// (docs/es1/shell/career.md#transferring-a-career). The new career's entry is kept as <see cref="TransferEntry"/>.
 	/// </summary>
 	/// <param name="keep">Whether the career keeps its HERCs, stock and salvage: TRANSFER HERCS rather than NEW HERCS.</param>
@@ -608,9 +613,9 @@ public sealed class Es1CareerRoster {
 
 	/// <summary>
 	/// <c>Career_PeekNextCampaign</c> (<c>00015aa5</c>) (docs/es1/shell/between-missions.md#moving-on):
-	/// <see cref="Es1BattleSet.PeekNextCampaign"/> of the loaded battle set for <see cref="OutcomeChoice"/>, the record's
-	/// position and campaign, on the battle set's table (<see cref="Es1ShellData.NextCampaignTable"/>). With no battle set,
-	/// as when its file did not read, the answer is 0, an engine guard.
+	/// <see cref="Es1BattleSet.PeekNextCampaign"/> of the loaded Battleset for <see cref="OutcomeChoice"/>, the
+	/// record's position and campaign, on the Battleset's table (<see cref="Es1ShellData.NextCampaignTable"/>). With no
+	/// Battleset, as when its file did not read, the answer is 0, an engine guard.
 	/// </summary>
 	/// <param name="record">The career record.</param>
 	public short PeekNextCampaign(Es1CareerRecord record) =>
@@ -618,8 +623,8 @@ public sealed class Es1CareerRoster {
 
 	/// <summary>
 	/// <c>Career_AdvanceCampaign</c> (<c>00015a5a</c>): <see cref="Es1BattleSet.Advance"/> on the
-	/// record's position and campaign, on the battle set's table (<see cref="Es1ShellData.NextCampaignTable"/>); true when
-	/// the campaign changed. With no battle set the record stays, an engine guard.
+	/// record's position and campaign, on the Battleset's table (<see cref="Es1ShellData.NextCampaignTable"/>); true
+	/// when the campaign changed. With no Battleset the record stays, an engine guard.
 	/// </summary>
 	/// <param name="record">The career record.</param>
 	public bool AdvanceCampaign(Es1CareerRecord record) {
@@ -655,10 +660,11 @@ public sealed class Es1CareerRoster {
 	}
 
 	/// <summary>
-	/// <c>Career_BuildMissionPath</c> (<c>00015a13</c>) (docs/es1/formats/bst-battle-sets.md#a-careers-missions): <see cref="GetMissionName"/> for <see cref="OutcomeChoice"/>,
-	/// the record's position <c>+8</c> and campaign <c>+6</c>, formatted as <c>msn\%s</c> into <see cref="Es1ShellMission.Path"/>
-	/// with the text's path set (<see cref="Es1ShellMission.SetPath"/>). Returns the name, or null when none is found,
-	/// which leaves both paths as they were.
+	/// <c>Career_BuildMissionPath</c> (<c>00015a13</c>) (docs/es1/formats/bst-battlesets.md#a-careers-missions):
+	/// <see cref="GetMissionName"/> for <see cref="OutcomeChoice"/>, the record's position <c>+8</c> and campaign
+	/// <c>+6</c>, formatted as <c>msn\%s</c> into <see cref="Es1ShellMission.Path"/> with the text's path set
+	/// (<see cref="Es1ShellMission.SetPath"/>). Returns the name, or null when none is found, which leaves both paths
+	/// as they were.
 	/// </summary>
 	/// <param name="record">The career record.</param>
 	private string? BuildMissionPath(Es1CareerRecord record) {
@@ -672,10 +678,10 @@ public sealed class Es1CareerRoster {
 
 	/// <summary>
 	/// <c>BattleSet_GetMissionName</c> (<c>000140a5</c>)(<c>g_BattleSet</c>, outcome, position, campaign)
-	/// (docs/es1/formats/bst-battle-sets.md#a-careers-missions). Retail reads past its arrays for a campaign, position or
-	/// name that is not there and reads what a missing list's stream gives; here each is reported and gives null, engine
-	/// guards. A career moved past its end (docs/es1/shell/between-missions.md#moving-on) takes that path, so its mission
-	/// path stays the last mission's and that mission loads again.
+	/// (docs/es1/formats/bst-battlesets.md#a-careers-missions). Retail reads past its arrays for a campaign, position
+	/// or name that is not there and reads what a missing list's stream gives; here each is reported and gives null,
+	/// engine guards. A career moved past its end (docs/es1/shell/between-missions.md#moving-on) takes that path, so
+	/// its mission path stays the last mission's and that mission loads again.
 	/// </summary>
 	/// <param name="outcome">The outcome.</param>
 	/// <param name="position">The position.</param>
@@ -683,7 +689,7 @@ public sealed class Es1CareerRoster {
 	private string? GetMissionName(int outcome, short position, short campaign) {
 		if (_data.BattleSet is not { } set || campaign < 0 || campaign >= set.Campaigns.Length
 				|| position < 0 || position >= set.Campaigns[campaign].Positions.Length) {
-			Console.Error.WriteLine($"The battle set has no campaign {campaign} position {position}: no mission is loaded.");
+			Console.Error.WriteLine($"The Battleset has no campaign {campaign} position {position}: no mission is loaded.");
 			return null;
 		}
 
@@ -808,7 +814,8 @@ public sealed class Es1CareerRoster {
 	/// file read into stock 0 (<see cref="Es1WeaponStock.Read"/>). A file that is missing or does not read is reported and
 	/// read as no records, so the stock is left empty, an engine guard.
 	/// </summary>
-	/// <param name="folder">The folder: the base game's <c>car</c>, or the battle set's (<see cref="Es1ShellData.CareerFolder"/>).</param>
+	/// <param name="folder">The folder: the base game's <c>car</c>, or the Battleset's
+	/// (<see cref="Es1ShellData.CareerFolder"/>).</param>
 	/// <param name="name">The file's name.</param>
 	public void LoadStock(string folder, string name) =>
 		Stocks[0].Read(ReadShellFile(folder, name, new Es1InventoryTransformer()) ?? new Es1Inventory());

@@ -4,8 +4,8 @@ namespace Herculan.Es1.Shell;
 
 /// <summary>
 /// The expansion shell's choice of names by its language: each reader of <c>Shell_Language</c> (<c>ES1XGO 00077c44</c>)
-/// picks one of three names (docs/es1/formats/bst-battle-sets.md#the-expansions-languages). The base game's shell runs in
-/// English, whose names are the base's, so its readers pick the same way.
+/// picks one of three names (docs/es1/formats/bst-battlesets.md#the-expansions-languages). The base game's shell runs
+/// in English, whose names are the base's, so its readers pick the same way.
 /// </summary>
 public static class Es1ShellLanguage {
 	/// <summary>The English, French or German value for the language.</summary>

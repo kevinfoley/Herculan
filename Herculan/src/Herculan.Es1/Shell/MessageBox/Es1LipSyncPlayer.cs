@@ -49,13 +49,13 @@ public sealed class Es1LipSyncPlayer {
 	];
 
 	/// <summary>
-	/// The expansion's lists for selector 3, kind 2's: battle set 0's <c>G0_FILES.DAT</c>, or <c>G0_GFILE.DAT</c> in German,
-	/// and every other's <c>G1_FILES.DAT</c> in every language.
+	/// The expansion's lists for selector 3, kind 2's: the original campaign's <c>G0_FILES.DAT</c>, or
+	/// <c>G0_GFILE.DAT</c> in German, and every other's <c>G1_FILES.DAT</c> in every language.
 	/// </summary>
 	private const int ExpansionOpeningList = 12, GermanOpeningList = 13, ExpansionBattleSetOpeningList = 14;
 
 	/// <summary>
-	/// The shell's shared data, whose build and battle set the expansion's <see cref="PlayEntry"/> chooses the list by;
+	/// The shell's shared data, whose build and Battleset the expansion's <see cref="PlayEntry"/> chooses the list by;
 	/// none before <see cref="Es1ShellScreens.OpenFirstScreen"/> hands it here, read then as the base game's.
 	/// </summary>
 	public Es1ShellData? Data { get; set; }

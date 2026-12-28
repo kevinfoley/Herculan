@@ -10,13 +10,13 @@ public sealed class Es1TransferCareerMenu : Es1Menu {
 	/// <summary>The screen and the menu, <c>dlg\menu1340.dlg</c>.</summary>
 	public const short Screen = 1340;
 
-	/// <summary>The list of battle set 0's careers.</summary>
+	/// <summary>The list of the original campaign's careers.</summary>
 	public const short CareerList = 1341;
 
 	/// <summary>The list's arrows.</summary>
 	private const short UpArrow = 101, DownArrow = 102;
 
-	/// <summary>CANCEL's target, the battle-set picker.</summary>
+	/// <summary>CANCEL's target, the Battleset picker.</summary>
 	private const short Cancel = 1330;
 
 	public Es1TransferCareerMenu(Es1MenuContext context) : base(context) {
@@ -93,8 +93,8 @@ public sealed class Es1TransferHercsAlert : Es1Menu {
 
 	/// <summary>
 	/// Slot <c>+8</c>, <c>TransferHercsAlert_OnMessage</c> (<c>ES1XGO 000294b0</c>): either button transfers the career, with
-	/// its HERCs or without (<see cref="Es1CareerRoster.Transfer"/>), and starts the first mission; the battle set's opening
-	/// is <see cref="OnMessageWaiting"/>'s.
+	/// its HERCs or without (<see cref="Es1CareerRoster.Transfer"/>), and starts the first mission; the Battleset's
+	/// opening is <see cref="OnMessageWaiting"/>'s.
 	/// </summary>
 	public override void OnMessage(ref Es1MenuMessage message) {
 		if (message.Target is not (TransferHercs or NewHercs)) {
@@ -109,7 +109,10 @@ public sealed class Es1TransferHercsAlert : Es1Menu {
 		Context.Screens.AnmMode = 1;
 	}
 
-	/// <summary><see cref="OnMessage"/>, then for either button the battle set's opening (<see cref="Es1ShellScreens.PlayBattleSetOpening"/>), which waits.</summary>
+	/// <summary>
+	/// <see cref="OnMessage"/>, then for either button the Battleset's opening
+	/// (<see cref="Es1ShellScreens.PlayBattleSetOpening"/>), which waits.
+	/// </summary>
 	public override IEnumerable<Es1ShellWait> OnMessageWaiting(StrongBox<Es1MenuMessage> message) {
 		bool button = message.Value.Target is TransferHercs or NewHercs;
 		var value = message.Value;

@@ -608,7 +608,7 @@
       "confidence": "high",
       "name": "Tech_LoadFile",
       "description": "(state, path) in stack order, callee-cleaned: opens path as a VolRStream, reads it into state with Tech_Read (00001e16), closes the stream, and calls Tech_Unlock (00001f78)(state, 0). es2_xref finds two calls, both from CareerRecord_Init (000158ff), with bst\\tech_0.dat and bst\\tech_sng.dat.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#equipment-availability",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#equipment-availability",
       "verified": {
         "bytes": "00001dd4+66",
         "sha1": "fdec4cec6048",
@@ -623,7 +623,7 @@
       "confidence": "high",
       "name": "Tech_Read",
       "description": "(state, stream) in stack order, callee-cleaned: reads an int16 count, then for each record an int16 kind and an int16 index, and for kind 0 reads 4 bytes (two int16 mission counts) into state + 4 + 5 * index, for kind 1 into state + 0x2c + 5 * index; a record of any other kind is read and dropped, and the index is not bounds-tested. The 8-byte records of bst\\tech_0.dat and bst\\tech_sng.dat.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#equipment-availability",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#equipment-availability",
       "verified": {
         "bytes": "00001e16+205",
         "sha1": "476f2d210d01",
@@ -638,7 +638,7 @@
       "confidence": "high",
       "name": "Tech_Clear",
       "description": "(state), callee-cleaned: zeroes the unlocked byte of each of the 8 chassis entries (state + 8 + 5 * i) and of each of the 17 weapon entries (state + 0x30 + 5 * i). It leaves the mission counts and the words at +0 and +2 as they were.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#equipment-availability",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#equipment-availability",
       "verified": {
         "bytes": "00001ee3+72",
         "sha1": "e4f9a2bd81a9",
@@ -653,7 +653,7 @@
       "confidence": "high",
       "name": "Tech_WriteWeaponFlags",
       "description": "(state, stream) in stack order, callee-cleaned: writes the unlocked byte of each of the 17 weapon entries (state + 0x30 + 5 * i), one byte each, through the stream's write slot +0x18. es2_xref finds one call, from CareerRecord_WriteWeaponFlags (000160ac).",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#equipment-availability",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#equipment-availability",
       "verified": {
         "bytes": "00001f2b+77",
         "sha1": "7cff88f9a584",
@@ -668,7 +668,7 @@
       "confidence": "high",
       "name": "Tech_Unlock",
       "description": "(state, missions) in stack order, callee-cleaned: copies entry 0x2d of the text table Shell_WaText (0009afa8) (eng\\watext.bin, NONE) into 0007d7e0 through sprintf %s. The grade test passes, except when the mode word Shell_Mode (000aad56) is 1 and missions is not 0, where it passes when Mission_OutcomeGrade (00036837)(000aad58, 000aad5e) is below 2. Each of the 8 chassis entries (state + 4 + 5 * i: int16 first, int16 second, byte unlocked) that is locked and holds no -1 unlocks when first <= missions with the grade test passing, or second <= missions; each of the 17 weapon entries (state + 0x2c) the same with == for <=. Unlocking sets the byte, copies the item's name (table Shell_WaText (0009afa8) entry 0x1b + i for a chassis, 0xd5 + i for a weapon) into 0007d7e0, and stores the kind (0, 1) at state +0 and the index at +2. es2_xref finds two calls: Tech_LoadFile (00001dd4) with 0, and Shell_ProcessMissionResults (00038eb5) with the career record's missions played.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#equipment-availability",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#equipment-availability",
       "verified": {
         "bytes": "00001f78+503",
         "sha1": "a6dd6f22c7e0",
@@ -683,7 +683,7 @@
       "confidence": "high",
       "name": "Tech_FormatLockedName",
       "description": "(state, index, kind) in stack order, callee-cleaned: when kind is 0 and chassis entry index is locked (byte state + 8 + 5 * index is 0), copies entry 0x1b + index of the text table Shell_WaText (0009afa8) into Debriefing_NewTechText (0007d808) through sprintf %s; when kind is 1 and weapon entry index is locked (state + 0x30), entry 0xd5 + index. es2_xref finds no branch to it and no stored pointer.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#equipment-availability",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#equipment-availability",
       "verified": {
         "bytes": "0000216f+147",
         "sha1": "17a201b4885e",
@@ -4739,7 +4739,7 @@
       "confidence": "high",
       "name": "BattleSet_Dtor",
       "description": "(set, flags) in stack order, callee-cleaned: returns when set is null; frees the campaign array +2 (__vec_delete, 8-byte elements, with Campaign_Dtor (00014355)) and zeroes it; calls PilotNames_Free (00015153); deletes set when bit 0 of flags is set.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#battle-sets",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#battlesets",
       "verified": {
         "bytes": "00013eac+85",
         "sha1": "cc85a4f4e349",
@@ -4753,8 +4753,8 @@
       "type": "function",
       "confidence": "high",
       "name": "BattleSet_Load",
-      "description": "(set, index) in stack order, callee-cleaned: loads the string table bst\\batlsets.bin into a stack table (TextTable_Ctor (0001865c), Text_LoadDataFile through a VolRStream), reads the battle set file its entry index names into set with BattleSet_ReadFile (00013fad), then calls SingleMissions_Load (000361ac) and PilotNames_Load (00015070), and destroys the stream and the table.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#battle-sets",
+      "description": "(set, index) in stack order, callee-cleaned: loads the string table bst\\batlsets.bin into a stack table (TextTable_Ctor (0001865c), Text_LoadDataFile through a VolRStream), reads the Battleset file its entry index names into set with BattleSet_ReadFile (00013fad), then calls SingleMissions_Load (000361ac) and PilotNames_Load (00015070), and destroys the stream and the table.",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#battlesets",
       "verified": {
         "bytes": "00013f01+121",
         "sha1": "d342669c2cba",
@@ -4769,7 +4769,7 @@
       "confidence": "high",
       "name": "BattleSet_FreeCampaigns",
       "description": "(set), callee-cleaned: when the campaign array +2 is set, frees it (__vec_delete, 8-byte elements, with Campaign_Dtor (00014355)) and zeroes it.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#battle-sets",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#battlesets",
       "verified": {
         "bytes": "00013f7a+51",
         "sha1": "1004f014c4ff",
@@ -4784,7 +4784,7 @@
       "confidence": "high",
       "name": "BattleSet_ReadFile",
       "description": "(set, name) in stack order, callee-cleaned: BattleSet_FreeCampaigns (00013f7a); opens bst\\<name> (sprintf, VolRStream_CtorFromPath); reads one byte into the low byte of the campaign count +0; when nonzero, makes that many 8-byte campaigns at +2 (__vec_new with Campaign_Ctor (00014075)), reads each with Campaign_Read (0001422c) and sets campaign i's word +0 to word i of the table at 0007ea94 (0, 1, 2, 3, 1, 2, 3, 1, 2, 3); destroys the stream.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#battle-sets",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#battlesets",
       "verified": {
         "bytes": "00013fad+200",
         "sha1": "fbe92a861721",
@@ -4799,7 +4799,7 @@
       "confidence": "high",
       "name": "Campaign_Ctor",
       "description": "(campaign), callee-cleaned: allocates 8 bytes when campaign is null (returning 0 when that fails); zeroes the position count word +2 and the position array +4; returns it.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#battle-sets",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#battlesets",
       "verified": {
         "bytes": "00014075+48",
         "sha1": "0d01e72e15e0",
@@ -4814,7 +4814,7 @@
       "confidence": "high",
       "name": "BattleSet_GetMissionName",
       "description": "(set, outcome, position, campaign) in stack order, callee-cleaned: takes Campaign_GetPositionName (000142f6)(campaign's record, outcome, position); returns it when Str_FindBoyerMoore finds .MSN in it. Otherwise reads a name list from bst\\<name> (StrList_Read (000201b7) into a stack list), copies StrList_PickRandom (00020289)'s draw over the position's name with sprintf %s, frees the list and returns the position's name.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#a-careers-missions",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#a-careers-missions",
       "verified": {
         "bytes": "000140a5+233",
         "sha1": "c53c86d88af3",
@@ -4859,7 +4859,7 @@
       "confidence": "high",
       "name": "Campaign_Read",
       "description": "(campaign, stream) in stack order, callee-cleaned: reads one byte through the stream's slot +0x1c into the low byte of the position count +2; when nonzero, frees the old position array +4 (__vec_delete with StrList_Dtor (000202b4)), makes that many 6-byte positions (__vec_new with Campaign_PositionCtor (000142c7)) and reads each with StrList_Read (000201b7).",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#battle-sets",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#battlesets",
       "verified": {
         "bytes": "0001422c+155",
         "sha1": "899f7b0e4e96",
@@ -4874,7 +4874,7 @@
       "confidence": "high",
       "name": "Campaign_PositionCtor",
       "description": "(list), callee-cleaned: allocates 6 bytes when list is null; zeroes the name list's count word +0 and pointer +2. The same statements as SingleMissions_ListCtor (0003625e).",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#battle-sets",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#battlesets",
       "verified": {
         "bytes": "000142c7+47",
         "sha1": "c565a2d8327c",
@@ -4889,7 +4889,7 @@
       "confidence": "high",
       "name": "Campaign_GetPositionName",
       "description": "(campaign, outcome, position) in stack order, callee-cleaned: StrList_Get (00020254)(the 6-byte position record position of the array +4, outcome).",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#a-careers-missions",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#a-careers-missions",
       "verified": {
         "bytes": "000142f6+41",
         "sha1": "5958f6fa8196",
@@ -4919,7 +4919,7 @@
       "confidence": "high",
       "name": "Campaign_Dtor",
       "description": "(campaign, flags) in stack order, callee-cleaned: returns when campaign is null; frees the position array +4 (__vec_delete with StrList_Dtor (000202b4)) and zeroes it; deletes campaign when bit 0 of flags is set.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#battle-sets",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#battlesets",
       "verified": {
         "bytes": "00014355+80",
         "sha1": "eaba34a79895",
@@ -5009,7 +5009,7 @@
       "confidence": "high",
       "name": "CareerRecord_Current",
       "description": "(): the career record the shell works on: the single mission's record SingleMission_Record (0009b014) when the mode word Shell_Mode (000aad56) is 0, otherwise the roster's record 0009b23b + 0x1f7 x [0009b21f], with Career_Roster (0009b218) left in EDX. es2_xref finds 54 calls.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-career-record",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-career-record",
       "verified": {
         "bytes": "00014ef4+52",
         "sha1": "654f68eac7f8",
@@ -5069,7 +5069,7 @@
       "confidence": "high",
       "name": "PilotNames_Load",
       "description": "(), C convention: reads car\\names.dat through a VolRStream: a count byte of groups into a new pointer array at 0007ebc4, then per group a count byte and a new pointer array of that many 16-byte buffers, each filled by Stream_ReadCString (00020154) with a bound of 16. es2_xref finds one call, from BattleSet_Load (00013f01).",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#battle-sets",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#battlesets",
       "verified": {
         "bytes": "00015070+227",
         "sha1": "024ea07212c1",
@@ -5084,7 +5084,7 @@
       "confidence": "high",
       "name": "PilotNames_Free",
       "description": "(), C convention: frees 12 groups of 3 names from the array at 0007ebc4, then each group's array and the array, and zeroes 0007ebc4. The counts are constants, not the file's. es2_xref finds one call, from BattleSet_Dtor (00013eac).",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#battle-sets",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#battlesets",
       "verified": {
         "bytes": "00015153+117",
         "sha1": "ec4266ee96d3",
@@ -5099,7 +5099,7 @@
       "confidence": "high",
       "name": "PilotEntry_Init",
       "description": "(entry), its argument removed by this function: sets up a 0x25-byte pilot entry with no draw: the words +0 and +2 to -1, +4 and +6 to 0, the slot +8 to -1, the byte +0xa to 1, the words +0xb, +0x11, +0x13, +0x15, +0x17, +0x19, +0x1b, +0x1d and +0x1f to 0, +0xf to 100 and the dword +0x21 to 0; then PilotEntry_ApplyGains (00015317).",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#pilot-entries",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#pilot-entries",
       "verified": {
         "bytes": "000151c8+96",
         "sha1": "95e87da47d9f",
@@ -5114,7 +5114,7 @@
       "confidence": "high",
       "name": "PilotEntry_InitRandom",
       "description": "(entry), its argument removed by this function: sets +0 to +0xa, +0xf, +0x11 to +0x15 and +0x21 as PilotEntry_Init (000151c8) does, and the rest with draws on the generator Shell_RandomState (0009aec0) through Math_RandomBelow (00038774), in this order: d, a draw below 2, into +0x1d and +0xb; +0x1f, a draw below 5 plus 5 x d; +0x17, (a draw below 3 plus 1) x +0x1f; +0x1b, (a draw below 2 plus 1) x +0x1f; +0x19, a draw below 2 x +0x1f. Then PilotEntry_ApplyGains (00015317).",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#pilot-entries",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#pilot-entries",
       "verified": {
         "bytes": "00015228+239",
         "sha1": "e7219357ffde",
@@ -5129,7 +5129,7 @@
       "confidence": "high",
       "name": "PilotEntry_ApplyGains",
       "description": "(entry), its argument removed by this function: when the byte +0xa is set, adds the words +0x11, +0x13 and +0x15 to +0x17, +0x19 and +0x1b and to the words 0009ae5c, 0009ae5e and 0009ae60; then sets the rank +0xd to the number of the thresholds at PilotRankThresholds (0007ebd4) (0, 1, 5, 15, 30, ended by -1) below +0x17, at most 4.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#pilot-entries",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#pilot-entries",
       "verified": {
         "bytes": "00015317+193",
         "sha1": "c3a4d50d2c9c",
@@ -5219,7 +5219,7 @@
       "confidence": "high",
       "name": "CareerRecord_Init",
       "description": "(record), callee-cleaned: zeroes bytes +0 and +1 and the words +2, +6, +8, +0xa, +0xe and +0x12, sets +4 to 0x6a4 and the word 000aad58 to 0, zeroes the 100 words at +0x12d (CareerRecord_ClearWords (000161ae)), clears the equipment state at +0xa8 (Tech_Clear (00001ee3)) and loads it with Tech_LoadFile (00001dd4) from bst\\tech_0.dat when the mode word Shell_Mode (000aad56) is 1 and bst\\tech_sng.dat otherwise, then sets the state's words +0 and +2 (record +0xa8, +0xaa) to -1. It sets the pilot count +0x10 to 4 and for each 0x25-byte pilot entry from +0x14 calls PilotEntry_Init (000151c8) when the mode is 0 or the entry is the one +0xe names, and PilotEntry_InitRandom (00015228) otherwise. es2_xref finds two calls: Career_New (000163ac) with a roster record (roster + 0x23 + 0x1f7 * i), and MsnGen_LoadMission (00035873) with SingleMission_Record (0009b014).",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-career-record",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-career-record",
       "verified": {
         "bytes": "000158ff+234",
         "sha1": "ab78a8c26b7e",
@@ -5234,7 +5234,7 @@
       "confidence": "high",
       "name": "Career_OutcomeChoice",
       "description": "(outcome), callee-cleaned: 1 when outcome is greater than the word of the table at Career_OutcomeThresholds (0007ec80) (4, 4, 4, 3, 3, 3, 4, 3, 3, 3) that the word 000aad5e indexes, else 0.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#a-careers-missions",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#a-careers-missions",
       "verified": {
         "bytes": "000159e9+42",
         "sha1": "d6c30decc9fa",
@@ -5249,7 +5249,7 @@
       "confidence": "high",
       "name": "Career_BuildMissionPath",
       "description": "(record), callee-cleaned: BattleSet_GetMissionName (000140a5)(g_BattleSet (000a02cc), Career_OutcomeChoice (000159e9)(word 000aad58), the record's position word +8, its campaign word +6); formats the name as msn\\%s into 000aad14; Mission_SetTextPath.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#a-careers-missions",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#a-careers-missions",
       "verified": {
         "bytes": "00015a13+71",
         "sha1": "f0efbe18efb7",
@@ -5294,7 +5294,7 @@
       "confidence": "high",
       "name": "CareerRecord_SelectPilot",
       "description": "(record, entry) in stack order, its arguments removed by this function: sets the current pilot word +0x12 to entry and, when entry is not -1, the hangar's selected slot Hangar_SelectedSlot (00080894) to the entry's slot +8. es2_xref finds 18 calls.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#pilot-entries",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#pilot-entries",
       "verified": {
         "bytes": "00015ad4+54",
         "sha1": "8f591bbb1f88",
@@ -5309,7 +5309,7 @@
       "confidence": "high",
       "name": "CareerRecord_NextPilot",
       "description": "(record), its argument removed by this function: steps the current pilot +0x12 by 1, modulo 4, until it names an entry whose byte +0xa is set and slot +8 is not -1, which can be the entry it started from; when +0x12 has changed, sets the hangar's selected slot Hangar_SelectedSlot (00080894) to that entry's slot.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#pilot-entries",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#pilot-entries",
       "verified": {
         "bytes": "00015b0a+123",
         "sha1": "61e1e53f97f4",
@@ -5324,7 +5324,7 @@
       "confidence": "high",
       "name": "CareerRecord_PrevPilot",
       "description": "(record), its argument removed by this function: CareerRecord_NextPilot (00015b0a) stepping back: +0x12 goes down by 1, from 0 to 3, until it names an entry whose byte +0xa is set and slot +8 is not -1; when it has changed, sets Hangar_SelectedSlot (00080894) to that entry's slot. es2_xref finds one call, from Hangar_SelectPrev (00029946).",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#pilot-entries",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#pilot-entries",
       "verified": {
         "bytes": "00015b85+118",
         "sha1": "3da8ad3bf02a",
@@ -5339,7 +5339,7 @@
       "confidence": "high",
       "name": "CareerRecord_CountPilots",
       "description": "(record), its argument removed by this function: the number of pilot entries 0 to 3 whose byte +0xa is set and slot +8 is not -1.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#pilot-entries",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#pilot-entries",
       "verified": {
         "bytes": "00015bfb+62",
         "sha1": "e249694bcce1",
@@ -5354,7 +5354,7 @@
       "confidence": "high",
       "name": "CareerRecord_FindPilotBySlot",
       "description": "(record, slot) in stack order, its arguments removed by this function: -1 for a slot of -1; otherwise the first pilot entry, 0 to 3, whose slot +8 is slot, or -1.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#pilot-entries",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#pilot-entries",
       "verified": {
         "bytes": "00015c39+90",
         "sha1": "89c3fd925732",
@@ -5369,7 +5369,7 @@
       "confidence": "high",
       "name": "Word_Swap",
       "description": "(a, b) in stack order, callee-cleaned: swaps the int16 at a with the int16 at b. VSHELL's Dword_Swap (00467e9e) does the same with dwords.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#a-careers-missions",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#a-careers-missions",
       "verified": {
         "bytes": "00015c93+40",
         "sha1": "8e155fb75069",
@@ -5384,7 +5384,7 @@
       "confidence": "high",
       "name": "CareerRecord_MarkTopPilots",
       "description": "(record), callee-cleaned: bubble-sorts a stack copy of the three pilot entry indexes at 0007ec9c (1, 2, 3) by each entry's word +0xd (record + 0x14 + 0x25 * i + 0xd), greatest first, swapping with Word_Swap (00015c93); then for each place p of the three sets the entry's byte +0xa (record + 0x1e + 0x25 * i) to 1 when p + 1 is below the word Squad_MemberCount (0007ebc8), and to 0 otherwise. es2_xref finds one call, from Career_StartMission (00016e93).",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#a-careers-missions",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#a-careers-missions",
       "verified": {
         "bytes": "00015cbb+252",
         "sha1": "d1e3a44e8247",
@@ -5429,7 +5429,7 @@
       "confidence": "high",
       "name": "PilotEntry_NameIndex",
       "description": "(record, entry) in stack order, its arguments removed by this function: 36 for an entry of -1, -1 for entry 0, and otherwise 3 x the entry's word +0 plus its word +2, the index of its name among car\\names.dat's twelve groups of three.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#pilot-entries",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#pilot-entries",
       "verified": {
         "bytes": "00015f50+112",
         "sha1": "00bafdc0d859",
@@ -5444,7 +5444,7 @@
       "confidence": "high",
       "name": "PilotEntry_Name",
       "description": "(record, entry) in stack order, its arguments removed by this function: 0 when the pilot names 0007ebc4 are not loaded, otherwise name +2 of group +0 in them (PilotNames_Load (00015070)).",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#pilot-entries",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#pilot-entries",
       "verified": {
         "bytes": "00015fc0+77",
         "sha1": "fea7abfec1b5",
@@ -5459,7 +5459,7 @@
       "confidence": "high",
       "name": "BarGraph_NoOpCareerCopy",
       "description": "(a, b) in stack order, callee-cleaned: byte for byte the code of BarGraph_NoOp (00003de0), relocated operands aside.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-career-record; ES1GO disassembly at 0001600d",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-career-record; ES1GO disassembly at 0001600d",
       "verified": {
         "bytes": "0001600d+14",
         "sha1": "1550088044a9",
@@ -5504,7 +5504,7 @@
       "confidence": "high",
       "name": "CareerRecord_WriteWeaponFlags",
       "description": "(record, stream) in stack order, callee-cleaned: Tech_WriteWeaponFlags (00001f2b)(record + 0xa8, stream). es2_xref finds one call, from PlayerMec_WriteEntries (00022a05).",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#equipment-availability",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#equipment-availability",
       "verified": {
         "bytes": "000160ac+31",
         "sha1": "738d8e68ccf2",
@@ -5533,8 +5533,8 @@
       "type": "function",
       "confidence": "high",
       "name": "CareerRecord_CampaignWord",
-      "description": "(record), its argument removed by this function: the word +0 of the campaign the record's +6 names in the battle set 000a02cc, or -1 when the set has no campaign array or +6 is negative or not below the campaign count.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#battle-sets",
+      "description": "(record), its argument removed by this function: the word +0 of the campaign the record's +6 names in the Battleset 000a02cc, or -1 when the set has no campaign array or +6 is negative or not below the campaign count.",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#battlesets",
       "verified": {
         "bytes": "00016138+85",
         "sha1": "387294131573",
@@ -5549,7 +5549,7 @@
       "confidence": "high",
       "name": "PilotEntry_Condition",
       "description": "(record, entry) in stack order, its arguments removed by this function: the entry's condition, its word +0xf.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#pilot-entries",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#pilot-entries",
       "verified": {
         "bytes": "0001618d+33",
         "sha1": "ee3aec3f8b88",
@@ -5564,7 +5564,7 @@
       "confidence": "high",
       "name": "CareerRecord_ClearWords",
       "description": "(record), callee-cleaned: zeroes the 100 int16 at +0x12d. es2_xref finds two calls, from CareerRecord_Init (000158ff) and Roster_AdvanceCareer (00016f22).",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-career-record",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-career-record",
       "verified": {
         "bytes": "000161ae+46",
         "sha1": "0cb75ad2e32c",
@@ -5579,7 +5579,7 @@
       "confidence": "high",
       "name": "CareerRecord_PlayerHasNoHerc",
       "description": "(record), its argument removed by this function: 1 in AL (EAX 0xffffff01, the slot's -1 above it) when the slot +8 of the pilot entry +0xe names is -1, otherwise 0.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#pilot-entries",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#pilot-entries",
       "verified": {
         "bytes": "000161dc+49",
         "sha1": "15097217acf5",
@@ -5654,7 +5654,7 @@
       "confidence": "high",
       "name": "Career_New",
       "description": "(roster, a, b) in stack order, callee-cleaned: stores at roster + 1 the pointer CareerLog_FindOrAdd (00018099)(Career_Log (0009b20c), a, b) returns; sets the roster's word +5 to the word Career_NewBattleSet (0007fcec), the words +7 and +9 to 0 and the byte +0 to 1, and the dword Career_Salvage (0007fcf0) to 60000; calls Roster_ShuffleNameGroups (00016677)(roster); loads car\\c_armory.dat into the stock the dword 000aad62 points to with Inventory_LoadFile (00027e02) and car\\car_init.dat with Hangar_LoadFile (00028c25); opens a FileRWStream (FileRWStream_Ctor, 0005aae4) on each of the names at the pointer's +0x42 and +0x53 through Path_ApplyAltDrive (00020989), asserting at severity 5 (Assert_Report (0004f498), career.cpp lines 0x2d1 and 0x2d8) when one does not open, and writes the roster's byte +0, word +5 and 0x18 bytes from +0xb to the first; for each of the 41 0x1f7-byte records from roster + 0x23 calls CareerRecord_Init (000158ff), and for the record the word +7 names sets its byte +0 to 1, calls Roster_InitSquadPilots (000166ed)(roster), stores Career_Salvage (0007fcf0) at its +0x129, copies its 100 words at +0x12d into the flags at 000ab244 and stores the word Career_AutoRepairMode (0007fcf8) at its +0x1f5; writes each record and the stock (Inventory_Write (00027f88)) to the first file and the hangar (Hangar_Write (00029107)) to the second; closes both (FileRWStream_Close, 0005abc4), calls CareerRecord_SelectPilot (00015ad4)(that record, its four bytes at +0xe) and Roster_ForEachPilotNoOp (00016fdd)(roster), and destroys both streams (FileRWStream_Dtor, 0005ab24).",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#starting-a-career",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#starting-a-career",
       "verified": {
         "bytes": "000163ac+715",
         "sha1": "ffab66c93f74",
@@ -5744,7 +5744,7 @@
       "confidence": "high",
       "name": "Roster_NthUsedRecord",
       "description": "(roster, n) in stack order, callee-cleaned: returns 0 when n is 0; otherwise counts the records 1 to 0x28 (roster + 0x23 + 0x1f7 * i) whose first byte is not 0 and returns the index of the n-th, or 0 when there are fewer. Career_StartMission (00016e93) stores the result in the roster's word +7; es2_xref finds seven calls to Career_StartMission, each passing the roster Career_Roster (0009b218) and 0.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-career-record",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-career-record",
       "verified": {
         "bytes": "00016845+107",
         "sha1": "d748f91a9189",
@@ -5804,7 +5804,7 @@
       "confidence": "high",
       "name": "Career_StartMission",
       "description": "(roster, b) in stack order, callee-cleaned: sets the roster's word +7 to Roster_NthUsedRecord (00016845)(roster, b); BattleSet_Load (00013f01)(g_BattleSet (000a02cc), the roster's word +5); Career_BuildMissionPath (00015a13) on the 0x1f7-byte record at roster + 0x23 + 0x1f7 * word +7; MsnGen_LoadMission (000aad14); CareerRecord_MarkTopPilots (00015cbb)(the record); copies the word Mission_Kind (000aad5a) to the record's +0xc; Mission_WriteRestore.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#a-careers-missions",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#a-careers-missions",
       "verified": {
         "bytes": "00016e93+143",
         "sha1": "a69498792cdc",
@@ -8714,7 +8714,7 @@
       "confidence": "high",
       "name": "Stream_ReadCString",
       "description": "(stream, max, buf) in stack order, callee-cleaned: reads one byte at a time through the stream's slot +0x1c into buf until it has read a NUL or max bytes; returns the count of bytes before the NUL, or max.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#name-lists",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#name-lists",
       "verified": {
         "bytes": "00020154+99",
         "sha1": "a7e19592307e",
@@ -8729,7 +8729,7 @@
       "confidence": "high",
       "name": "StrList_Read",
       "description": "(list, stream) in stack order, callee-cleaned: reads one byte through slot +0x1c into the low byte of the count word +0; when it is 0, sets the stream's position (slot +0xc) one past its position (slot +8); else allocates count pointers at +2 and for each a 13-byte buffer read with Stream_ReadCString (00020154)(stream, 13, buffer).",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#name-lists",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#name-lists",
       "verified": {
         "bytes": "000201b7+157",
         "sha1": "8f72092a0614",
@@ -8744,7 +8744,7 @@
       "confidence": "high",
       "name": "StrList_Get",
       "description": "(list, index) in stack order, callee-cleaned: the first name when the count +0 is 1, else name index of the pointer array +2, with no bounds test.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#name-lists",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#name-lists",
       "verified": {
         "bytes": "00020254+53",
         "sha1": "60d6d1720d9c",
@@ -8759,7 +8759,7 @@
       "confidence": "high",
       "name": "StrList_PickRandom",
       "description": "(list), callee-cleaned: the name Math_RandomBelow(Shell_RandomState (0009aec0), the count +0) indexes in the pointer array +2.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#name-lists",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#name-lists",
       "verified": {
         "bytes": "00020289+43",
         "sha1": "7d49b9f62150",
@@ -8774,7 +8774,7 @@
       "confidence": "high",
       "name": "StrList_Dtor",
       "description": "(list, flags) in stack order, callee-cleaned: returns when list is null; when the pointer array +2 is set, deletes each of the count +0 names and the array and zeroes +2; deletes list when bit 0 of flags is set.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#name-lists",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#name-lists",
       "verified": {
         "bytes": "000202b4+150",
         "sha1": "dff5b73c5959",
@@ -8924,7 +8924,7 @@
       "confidence": "high",
       "name": "TechEntry_Ctor",
       "description": "(entry), callee-cleaned: the element constructor of the equipment state's 5-byte chassis and weapon entries: Mem_New(5) when given none (0 when that fails), then int16 +0 (first) = -1, int16 +2 (second) = -1 and the available byte +4 = 0; returns the entry. CareerRecord_Ctor (000212ab) passes it to __vec_ctor for the 8 chassis entries at +0xac and the 17 weapon entries at +0xd4.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#equipment-availability; ES1GO decompile at 00021279",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#equipment-availability; ES1GO decompile at 00021279",
       "verified": {
         "bytes": "00021279+50",
         "sha1": "8cba0d4a6eaa",
@@ -12172,8 +12172,8 @@
       "type": "function",
       "confidence": "high",
       "name": "BattleSetDialog_OnMessage",
-      "description": "(dialog, message) in stack order, callee-cleaned: when the message's word +6 is 100, takes the index DUIWindow_FindEnabledControlById (0001bda4) gives for the id 0x533 among the controls of the dialog's object at +6 (pointers from its +0x1f), stores the value that control's vtable (at its +0x20) slot +0x2c returns in the roster's word +5 (0009b21d) and in the low word of Career_NewBattleSet (0007fcec), loads that battle set into g_BattleSet (000a02cc) with BattleSet_Load (00013f01), and sets the message word to 0x514. es2_xref finds it only as a stored pointer, at 00081faa.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#which-battle-set",
+      "description": "(dialog, message) in stack order, callee-cleaned: when the message's word +6 is 100, takes the index DUIWindow_FindEnabledControlById (0001bda4) gives for the id 0x533 among the controls of the dialog's object at +6 (pointers from its +0x1f), stores the value that control's vtable (at its +0x20) slot +0x2c returns in the roster's word +5 (0009b21d) and in the low word of Career_NewBattleSet (0007fcec), loads that Battleset into g_BattleSet (000a02cc) with BattleSet_Load (00013f01), and sets the message word to 0x514. es2_xref finds it only as a stored pointer, at 00081faa.",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#which-battleset",
       "verified": {
         "bytes": "0002bb29+134",
         "sha1": "a2398f2ab3a8",
@@ -13322,7 +13322,7 @@
       "confidence": "high",
       "name": "SingleMissions_Load",
       "description": "(), callee-cleaned: opens msn\\sing_msn.dat (VolRStream_CtorFromPath), reads one byte into the low byte of the count word 00081084; when nonzero, frees the array 00081080 (__vec_delete with StrList_Dtor (000202b4)), makes that many 6-byte name lists (__vec_new with SingleMissions_ListCtor (0003625e)) and reads each with StrList_Read (000201b7); closes and destroys the stream.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#single-missions",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#single-missions",
       "verified": {
         "bytes": "000361ac+178",
         "sha1": "33f462951a9c",
@@ -13337,7 +13337,7 @@
       "confidence": "high",
       "name": "SingleMissions_ListCtor",
       "description": "(list), callee-cleaned: allocates 6 bytes when list is null; zeroes the name list's count word +0 and pointer +2. The same statements as Campaign_PositionCtor (000142c7).",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#single-missions",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#single-missions",
       "verified": {
         "bytes": "0003625e+47",
         "sha1": "49aac4a0b862",
@@ -13427,7 +13427,7 @@
       "confidence": "high",
       "name": "Mission_BuildPathFromFiles",
       "description": "(pattern), callee-cleaned: counts the files findfirst/findnext match; copies each match's name (find block +0x1e) into a new 20-byte buffer; formats the one Math_RandomBelow(Shell_RandomState (0009aec0), count) picks as msn\\%s into 000aad14; Mission_SetTextPath; frees the names. es2_xref finds no branch to it; its one stored-pointer hit, 000097e5, lies inside the instruction at 000097e4.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#single-missions",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#single-missions",
       "verified": {
         "bytes": "000366c1+326",
         "sha1": "bdb7227e203e",
@@ -13457,7 +13457,7 @@
       "confidence": "high",
       "name": "Mission_OutcomeGrade",
       "description": "(ordinal, kind) in stack order, callee-cleaned: returns the int16 at ordinal of the table at 000810f4 (0, 0, 1, 1, 1, 2, 2, 3, 3, 0) when kind is 0, 1, 2 or 6, and of the table at 00081108 (0, 0, 1, 1, 2, 2, 3, 3) otherwise, with no bounds test. es2_xref finds three calls: Tech_Unlock (00001f78) and two from DigitalDialog_ShowMessage.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#equipment-availability",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#equipment-availability",
       "verified": {
         "bytes": "00036837+59",
         "sha1": "db848d4bd604",
@@ -29165,7 +29165,7 @@
       "confidence": "high",
       "name": "PilotRankThresholds",
       "description": "Six int16, 0, 1, 5, 15, 30 and -1: PilotEntry_ApplyGains (00015317) sets a pilot entry's rank +0xd to the number of them below its word +0x17, and PilotEntry_DrawForRank (00015402) draws +0x17 from the rank's entry.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#pilot-entries"
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#pilot-entries"
     },
     {
       "address": "0007ebe0",
@@ -29192,7 +29192,7 @@
       "confidence": "high",
       "name": "Career_OutcomeThresholds",
       "description": "int16[10]: 4, 4, 4, 3, 3, 3, 4, 3, 3, 3. Career_OutcomeChoice (000159e9) gives outcome 1 when the word 000aad58 exceeds the entry the word 000aad5e indexes.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#a-careers-missions"
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#a-careers-missions"
     },
     {
       "address": "0007edfc",
@@ -29461,7 +29461,7 @@
       "type": "data",
       "confidence": "high",
       "name": "Career_SelectedEntry",
-      "description": "int16: the careers-log entry the career menu's list 1202 selects; Menu_BuildFromDlg (0003a1f7) builds the list with it selected, and CareerMenu_OnMessage (0002aa0e) stores the selection after every message. The word after it, Career_NewBattleSet (0007fcec), is the battle set Career_New (000163ac) gives a new career.",
+      "description": "int16: the careers-log entry the career menu's list 1202 selects; Menu_BuildFromDlg (0003a1f7) builds the list with it selected, and CareerMenu_OnMessage (0002aa0e) stores the selection after every message. The word after it, Career_NewBattleSet (0007fcec), is the Battleset Career_New (000163ac) gives a new career.",
       "source": "Herculan/docs/es1/shell/career.md#the-list"
     },
     {
@@ -29470,7 +29470,7 @@
       "type": "data",
       "confidence": "high",
       "name": "Career_NewBattleSet",
-      "description": "int16, 0 in the image: the battle set Career_New (000163ac) stores in a new career's roster word +5. BattleSetDialog_OnMessage (0002bb29), screen 1330's ACCEPT, stores the picker's selected line in its low word and passes the dword to BattleSet_Load (00013f01); the picker's list holds one line, so it stores 0.",
+      "description": "int16, 0 in the image: the Battleset Career_New (000163ac) stores in a new career's roster word +5. BattleSetDialog_OnMessage (0002bb29), screen 1330's ACCEPT, stores the picker's selected line in its low word and passes the dword to BattleSet_Load (00013f01); the picker's list holds one line, so it stores 0.",
       "source": "Herculan/docs/es1/shell/main-menu.md#load-battleset; ES1GO decompile at 000163ac and 0002bb29, image word at 0007fcec"
     },
     {
@@ -31450,7 +31450,7 @@
       "type": "data",
       "confidence": "high",
       "name": "Career_Roster",
-      "description": "the roster: byte +0, the careers-log entry pointer +1, the battle set word +5, the working record word +7, record 0's word +2 kept at +9, 12 name-group words at +0xb, and 41 career records of 0x1f7 bytes at +0x23, record 0 the career and records 1 to 40 its backups.",
+      "description": "the roster: byte +0, the careers-log entry pointer +1, the Battleset word +5, the working record word +7, record 0's word +2 kept at +9, 12 name-group words at +0xb, and 41 career records of 0x1f7 bytes at +0x23, record 0 the career and records 1 to 40 its backups.",
       "source": "Herculan/docs/es1/shell/career.md#the-roster"
     },
     {
@@ -31459,8 +31459,8 @@
       "type": "data",
       "confidence": "high",
       "name": "g_BattleSet",
-      "description": "The shell's battle set, 6 bytes: the campaign count word +0 and the pointer +2 to the 8-byte campaigns, each a talking-head word +0, a position count +2 and a pointer +4 to 6-byte name lists. Filled by BattleSet_Load (00013f01).",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#battle-sets"
+      "description": "The shell's Battleset, 6 bytes: the campaign count word +0 and the pointer +2 to the 8-byte campaigns, each a talking-head word +0, a position count +2 and a pointer +4 to 6-byte name lists. Filled by BattleSet_Load (00013f01).",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#battlesets"
     },
     {
       "address": "000a02d4",

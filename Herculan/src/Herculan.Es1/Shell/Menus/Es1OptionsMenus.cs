@@ -208,17 +208,17 @@ public sealed class Es1PrefsMenu : Es1Menu {
 }
 
 /// <summary>
-/// The battle-set picker's screen object, class <c>BattlesetAlert</c> (vtable <c>00081fa2</c>)
-/// (docs/es1/formats/bst-battle-sets.md#which-battle-set): screen 1330, BATTLESET, the list 1331 of the battle sets,
+/// The Battleset picker's screen object, class <c>BattlesetAlert</c> (vtable <c>00081fa2</c>)
+/// (docs/es1/formats/bst-battlesets.md#which-battleset): screen 1330, BATTLESET, the list 1331 of the Battlesets,
 /// CANCEL (1300) and ACCEPT. The list's arrows, 101 and 102, reach a handler that does nothing for them. The expansion's
-/// menu (docs/es1/formats/bst-battle-sets.md#the-expansions-picker) is LOAD (100), TRANSFER (1340), DONE (1300), the list and its
-/// arrows, which its handler scrolls.
+/// menu (docs/es1/formats/bst-battlesets.md#the-expansions-picker) is LOAD (100), TRANSFER (1340), DONE (1300), the
+/// list and its arrows, which its handler scrolls.
 /// </summary>
 public sealed class Es1BattlesetAlert : Es1Menu {
 	/// <summary>The screen and the menu, <c>dlg\menu1330.dlg</c>.</summary>
 	public const short Screen = 1330;
 
-	/// <summary>The list of the battle sets.</summary>
+	/// <summary>The list of the Battlesets.</summary>
 	public const short BattleSetList = 1331;
 
 	/// <summary>The expansion's lines of the list, <c>ES1XGO 00078cc8</c>: METALTECH: EARTHSIEGE and BATTLESET 2.</summary>
@@ -263,10 +263,10 @@ public sealed class Es1BattlesetAlert : Es1Menu {
 	}
 
 	/// <summary>
-	/// The expansion's slot <c>+8</c> (<c>ES1XGO 0002a874</c>) (docs/es1/formats/bst-battle-sets.md#the-expansions-picker).
-	/// <b>This engine's fix</b> (KNOWN_ISSUES_ES1.md): <see cref="Es1ShellData.SelectBattleSetTables"/> runs before LOAD
-	/// loads the battle set, so the campaigns take their own battle set's words. The list is found as the base game's
-	/// handler finds it, with the same guard.
+	/// The expansion's slot <c>+8</c> (<c>ES1XGO 0002a874</c>)
+	/// (docs/es1/formats/bst-battlesets.md#the-expansions-picker). <b>This engine's fix</b> (KNOWN_ISSUES_ES1.md):
+	/// <see cref="Es1ShellData.SelectBattleSetTables"/> runs before LOAD loads the Battleset, so the campaigns take
+	/// their own Battleset's words. The list is found as the base game's handler finds it, with the same guard.
 	/// </summary>
 	/// <param name="message">The message.</param>
 	private void OnMessageExpansion(ref Es1MenuMessage message) {
@@ -307,9 +307,9 @@ public sealed class Es1BattlesetAlert : Es1Menu {
 	/// <summary>
 	/// TRANSFER's state as the expansion's handler and <c>Menu_Open</c>'s case for 1330 (<c>ES1XGO 000368a5</c>) set it,
 	/// the control found in any state (<c>DUIWindow_FindControlById</c>): up (state 0) with
-	/// <see cref="Es1ShellData.SelectedBattleSet"/> not 0 and battle set 0's careers log holding an entry, inactive
-	/// (state 2) otherwise, and <i>changed</i> either way. With no such control, where retail indexes with −1, nothing
-	/// changes, an engine guard.
+	/// <see cref="Es1ShellData.SelectedBattleSet"/> not 0 and the original campaign's careers log holding an entry,
+	/// inactive (state 2) otherwise, and <i>changed</i> either way. With no such control, where retail indexes with −1,
+	/// nothing changes, an engine guard.
 	/// </summary>
 	/// <param name="window">The window.</param>
 	/// <param name="data">The shell data.</param>

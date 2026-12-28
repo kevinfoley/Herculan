@@ -209,8 +209,9 @@ public static class TransformerRegistry {
 			() => new Dbsim.Es1TheaterShapeLinesTransformer()),
 		// docs/es1/formats/styles-dat.md: dat\ in SIMVOL0 and ZONES, cfg\ in SHELL0; each record kept whole (fields Open).
 		new("Widget Styles", e => NameIs(e, "STYLES.DAT"), () => new Dbsim.Es1WidgetStylesTransformer()),
-		// docs/es1/formats/bst-battle-sets.md: ZONES' bst\ and msn\ lists, matched by name (the VOL has no folder type for bst\).
-		new("Battle Set", e => NameStartsWith(e, "BTLSET_") || NameIs(e, "TEST_BTL.DAT"), () => new Shell.Es1BattleSetTransformer()),
+		// docs/es1/formats/bst-battlesets.md: ZONES' bst\ and msn\ lists, matched by name (the VOL has no folder type
+		// for bst\).
+		new("Battleset", e => NameStartsWith(e, "BTLSET_") || NameIs(e, "TEST_BTL.DAT"), () => new Shell.Es1BattleSetTransformer()),
 		new("Mission Name List", e => NameStartsWith(e, "ANY_") && NameEndsWith(e, ".DAT"), () => new Shell.Es1NameListTransformer()),
 		new("Single Mission Lists", e => NameIs(e, "SING_MSN.DAT") || NameIs(e, "BING_MSN.DAT"), () => new Shell.Es1SingleMissionsTransformer()),
 		new("Equipment Availability", e => NameIs(e, "TECH_0.DAT") || NameIs(e, "TECH_1.DAT") || NameIs(e, "TECH_SNG.DAT"),
@@ -219,7 +220,7 @@ public static class TransformerRegistry {
 		// folder type for car\, cfg\ or snc\, and no other ES1 archive uses these names).
 		new("Starting HERCs", e => NameIs(e, "CAR_INIT.DAT") || NameIs(e, "SM_INIT.DAT"), () => new Shell.Es1HercListTransformer()),
 		new("Weapon Stock", e => NameIs(e, "C_ARMORY.DAT") || NameIs(e, "S_ARMORY.DAT"), () => new Shell.Es1InventoryTransformer()),
-		// docs/es1/formats/bst-battle-sets.md#battle-sets: groups of pilot names.
+		// docs/es1/formats/bst-battlesets.md#battlesets: groups of pilot names.
 		new("Pilot Names", e => NameIs(e, "NAMES.DAT"), () => new Shell.Es1PilotNamesTransformer()),
 		// docs/es1/formats/career-log-and-player-mec.md#the-careers-log: the careers the shell lists.
 		new("Careers Log", e => NameIs(e, "NAMES.LOG"), () => new Shell.Es1CareerLogTransformer()),

@@ -352,7 +352,7 @@ public static class Es1MissionHost {
 		world.Globals.LocalPlayerMech = player;
 		// Step 3's Sound_Init, which reads from the volumes the simulator mounts, then Snc_MissionInit, which puts the lip-sync player
 		// on the PC timer. With no sound manager, Prefs_SetOption(1, 0, i) then runs for options 0, 1 and 2. With one, the
-		// expansion's (ES1XDBSIM 00061020) moves the songs' names by the battle set
+		// expansion's (ES1XDBSIM 00061020) moves the songs' names by the Battleset
 		// (docs/es1/simulation/sound-catalog.md#the-expansions-songs).
 		world.Globals.Preferences = preferences;
 		world.Globals.DemoMode = tape?.DemoMode == true;

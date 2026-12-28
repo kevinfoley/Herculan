@@ -10,7 +10,7 @@ Each ES1 mission's briefing, objective list and debriefings are in a `.ENG` file
 
 Of the 79 files, 77 belong to the 77 `.MSN`. `B4_C1_20.ENG` and `B4_C1_30.ENG` have no `.MSN` and are byte for byte `B0_C1_20.ENG` and `B0_C1_30.ENG`, the texts of the two missions [in another layout](msn-mission-file.md#a-file-in-another-layout). `SM_RCN03.ENG` is byte for byte `SM_RCN02.ENG`.
 
-The expansion adds French and German text in this layout ([the expansion](bst-battle-sets.md#the-expansion)): `PZONES.VOL` a `.FRE` and a `.GER` beside 60 of the retail `.ENG`, and `PZONES1.VOL` an `.ENG`, `.FRE` and `.GER` for each of its 37 missions. The expansion's `Mission_SetTextPath` (`ES1XGO 00033754`) cuts the copy at its first `.` and appends `.eng`, `.fre` or `.ger` for the shell's language, `Shell_Language` (`ES1XGO 00077c44`) 0, 1 or 2 ([the expansion's languages](bst-battle-sets.md#the-expansions-languages)), and nothing for another value, which leaves the path with no extension.
+The expansion adds French and German text in this layout ([the expansion](bst-battlesets.md#the-expansion)): `PZONES.VOL` a `.FRE` and a `.GER` beside 60 of the retail `.ENG`, and `PZONES1.VOL` an `.ENG`, `.FRE` and `.GER` for each of its 37 missions. The expansion's `Mission_SetTextPath` (`ES1XGO 00033754`) cuts the copy at its first `.` and appends `.eng`, `.fre` or `.ger` for the shell's language, `Shell_Language` (`ES1XGO 00077c44`) 0, 1 or 2 ([the expansion's languages](bst-battlesets.md#the-expansions-languages)), and nothing for another value, which leaves the path with no extension.
 
 ## The layout
 

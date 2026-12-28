@@ -5,12 +5,12 @@ namespace Herculan.Es1.Install;
 
 /// <summary>
 /// Which retail build of Metaltech: Earthsiege an install runs: the base game, or the Expansion Pack, whose
-/// programs an install with the expansion runs for every battle set.
+/// programs an install with the expansion runs for every Battleset.
 /// <see cref="Of"/> tells it once, when the install is
 /// started, and the launcher, the shell and the simulator are handed it: they take its numbers where the expansion's
 /// programs differ from the base's by a bound, and branch on <see cref="IsExpansion"/> where their code differs.
 ///
-/// <para>The expansion is told by <see cref="ExpansionArchiveName"/>, which holds battle set 1 and which only the
+/// <para>The expansion is told by <see cref="ExpansionArchiveName"/>, which holds Battleset 2 and which only the
 /// expansion's disc has, or by the installer's <c>M1</c> (<see cref="HasExpansion"/>). A full install's programs are its
 /// own, and of the expansion disc's installer (<c>INSTALL\ENGLISH\INSTALL.SCR</c>) only the <c>maxInst</c> branch copies
 /// the archive and the programs, so the install's <c>VOL</c> folder says. A minimum or medium install's <c>ES.BAT</c> runs
@@ -53,7 +53,7 @@ public sealed class Es1Build {
 	/// <summary>
 	/// The options the shell keeps, which its <c>Prefs_Load</c> reads from <c>data\prefs.cfg</c> and its <c>Prefs_Save</c>
 	/// writes: 17 in the base game's (<c>ES1GO 000081ca</c>, <c>00008267</c>) and 18 in the expansion's
-	/// (<c>ES1XGO 00009a54</c>, <c>00009af4</c>), whose option 17 is the battle set
+	/// (<c>ES1XGO 00009a54</c>, <c>00009af4</c>), whose option 17 is the Battleset
 	/// (docs/es1/shell/single-mission.md#the-expansions-options).
 	/// </summary>
 	public int ShellOptionCount { get; }

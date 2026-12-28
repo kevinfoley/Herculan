@@ -90,8 +90,9 @@ public sealed class Es1MissionLoad {
 	private static readonly short[] CareerTheaters = [1, 2, 2, 0, 0, 3, 3, 3];
 
 	/// <summary>
-	/// The expansion's mode-1 theaters in any battle set but 0, <c>ES1XGO 000789f0</c>, by the career record's campaign; its
-	/// battle set 0 reads its copy of <see cref="CareerTheaters"/> (<c>ES1XGO 000789e0</c>).
+	/// The expansion's mode-1 theaters in any Battleset but the original campaign, <c>ES1XGO 000789f0</c>, by the
+	/// career record's campaign; the original campaign reads its copy of <see cref="CareerTheaters"/> (<c>ES1XGO
+	/// 000789e0</c>).
 	/// </summary>
 	private static readonly short[] ExpansionCareerTheaters = [4, 5, 3];
 
@@ -203,10 +204,10 @@ public sealed class Es1MissionLoad {
 	/// <c>CareerRecord_SaveCurrent</c>, <c>Career_Save</c>, is the caller's. A campaign outside the eight indexes past
 	/// <see cref="CareerTheaters"/> in retail; here it leaves word 0 as the patches left it, an engine guard.
 	/// <para>The expansion's twin (<c>ES1XGO 00032c30</c>, its mode-1 overrides at <c>00032e14</c>) sets word 7 to
-	/// <see cref="CareerDifficultyLines"/>[the roster's byte <c>+0</c>] and, in any battle set but 0, word 0 from
-	/// <see cref="ExpansionCareerTheaters"/>. Retail reads past the tables for a byte above 3, which only a career file
-	/// written elsewhere holds, or a campaign outside them; here such a byte gives the base game's 2 and such a campaign leaves
-	/// word 0, engine guards.</para>
+	/// <see cref="CareerDifficultyLines"/>[the roster's byte <c>+0</c>] and, in any Battleset but the original
+	/// campaign, word 0 from <see cref="ExpansionCareerTheaters"/>. Retail reads past the tables for a byte above 3,
+	/// which only a career file written elsewhere holds, or a campaign outside them; here such a byte gives the base
+	/// game's 2 and such a campaign leaves word 0, engine guards.</para>
 	/// </summary>
 	/// <param name="mission">The mission file.</param>
 	/// <param name="flags">The shell's 100 flags <c>000ab244</c> as they stand.</param>

@@ -16544,7 +16544,7 @@
       "type": "data",
       "confidence": "high",
       "name": "Prefs_Options",
-      "description": "22 bytes: the expansion's preferences options, byte n option n, which Prefs_Load reads from data\\prefs.cfg; ES1DBSIM's Prefs_Options (000bd562) has 17. Option 17, 000c5117, is the battle set the shell's LOAD BATTLESET picker saved, and turns the gun rounds' damage falloff on when not 0.",
+      "description": "22 bytes: the expansion's preferences options, byte n option n, which Prefs_Load reads from data\\prefs.cfg; ES1DBSIM's Prefs_Options (000bd562) has 17. Option 17, 000c5117, is the Battleset the shell's LOAD BATTLESET picker saved, and turns the gun rounds' damage falloff on when not 0.",
       "source": "Herculan/docs/es1/simulation/projectiles.md#the-expansions-gun-rounds"
     },
     {

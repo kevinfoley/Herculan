@@ -19,32 +19,33 @@ namespace Herculan.Es1.Shell;
 /// <summary>
 /// What the shell loads once at its start and keeps for every screen (docs/es1/shell/startup.md#the-shared-data): the
 /// file-name table, the <c>prefs.cfg</c> options' bytes and words, the 13 fonts, the generator, the shell's text, the
-/// careers log and its functions, the HERC diagrams' tables and art, and the battle set with the single missions' lists
+/// careers log and its functions, the HERC diagrams' tables and art, and the Battleset with the single missions' lists
 /// and the pilot names.
 /// </summary>
 public sealed class Es1ShellData {
 	/// <summary>The file-name table's entry of the careers log, <c>car\names.log</c> (docs/es1/formats/career-log-and-player-mec.md#the-careers-log).</summary>
 	public const int CareersLogEntry = 13;
 
-	/// <summary>The expansion's file-name table's entry of battle set 1's careers log, <c>bar\names.log</c>.</summary>
+	/// <summary>The expansion's file-name table's entry of Battleset 2's careers log, <c>bar\names.log</c>.</summary>
 	public const int BattleSetCareersLogEntry = 14;
 
 	/// <summary>
-	/// The expansion's folders of each battle set's career files, <c>ES1XGO 00076a44</c>: <c>car\</c> and <c>bar\</c>, which
-	/// <c>00020100</c> puts before a file's name (docs/es1/formats/career-log-and-player-mec.md#the-expansions-careers-logs).
+	/// The expansion's folders of each Battleset's career files, <c>ES1XGO 00076a44</c>: <c>car\</c> and <c>bar\</c>,
+	/// which <c>00020100</c> puts before a file's name
+	/// (docs/es1/formats/career-log-and-player-mec.md#the-expansions-careers-logs).
 	/// </summary>
 	internal static readonly string[] CareerFolders = ["car", "bar"];
 
 	/// <summary>
-	/// The folder of the battle set's career and single-mission files: <c>car</c> in the base game, whose paths name it;
+	/// The folder of the Battleset's career and single-mission files: <c>car</c> in the base game, whose paths name it;
 	/// in the expansion <see cref="CareerFolders"/>[<see cref="SelectedBattleSet"/>]
-	/// (docs/es1/formats/bst-battle-sets.md#the-expansion). Retail reads past the two-entry table for a word outside 0 and
-	/// 1; here such a word gets <c>car</c>, an engine guard.
+	/// (docs/es1/formats/bst-battlesets.md#the-expansion). Retail reads past the two-entry table for a word outside 0
+	/// and 1; here such a word gets <c>car</c>, an engine guard.
 	/// </summary>
 	public string CareerFolder => CareerFolders[LogIndex ?? 0];
 
 	/// <summary>
-	/// The file-name table's entry <paramref name="entry"/> as the shell opens a battle set's file by it: the base
+	/// The file-name table's entry <paramref name="entry"/> as the shell opens a Battleset's file by it: the base
 	/// game's entry as it stands, which includes <c>car\</c>; the expansion's, a bare name, put in
 	/// <see cref="CareerFolder"/> with <c>00020100</c>. None without the table or the entry.
 	/// </summary>
@@ -230,7 +231,9 @@ public sealed class Es1ShellData {
 		}
 	}
 
-	/// <summary>The build the install runs, which says whether the shell keeps one careers log or one per battle set.</summary>
+	/// <summary>
+	/// The build the install runs, which says whether the shell keeps one careers log or one per Battleset.
+	/// </summary>
 	public Install.Es1Build Build { get; private init; } = Install.Es1Build.Base;
 
 	/// <summary>
@@ -243,8 +246,9 @@ public sealed class Es1ShellData {
 	public Es1ShellLines Lines => Build.IsExpansion ? Es1ShellLines.Expansion : Es1ShellLines.Base;
 
 	/// <summary>
-	/// The careers logs: the base game's one at <c>0009b20c</c>; the expansion's two, battle set 0's at <c>ES1XGO 0008dbb0</c>
-	/// and battle set 1's at <c>0008dbcc</c>. A log is none when its path is unknown or its file does not read.
+	/// The careers logs: the base game's one at <c>0009b20c</c>; the expansion's two, the original campaign's at
+	/// <c>ES1XGO 0008dbb0</c> and Battleset 2's at <c>0008dbcc</c>. A log is none when its path is unknown or its file
+	/// does not read.
 	/// </summary>
 	private readonly Es1CareerLog?[] _careerLogs = new Es1CareerLog?[2];
 
@@ -256,14 +260,15 @@ public sealed class Es1ShellData {
 
 	/// <summary>
 	/// The careers log the shell works on: the base game's one; in the expansion the current log <c>0009e5b0</c>, which
-	/// <c>00020084</c> sets after every change of <see cref="SelectedBattleSet"/> through <c>0002005c</c>, battle set 0's
-	/// log for 0 and battle set 1's for 1. For any other word <c>0002005c</c> returns the word itself as the log's address,
-	/// so retail reads the log at that address; here there is no log, an engine guard (KNOWN_ISSUES_ES1.md).
+	/// <c>00020084</c> sets after every change of <see cref="SelectedBattleSet"/> through <c>0002005c</c>, the original
+	/// campaign's log for 0 and Battleset 2's for 1. For any other word <c>0002005c</c> returns the word itself as the
+	/// log's address, so retail reads the log at that address; here there is no log, an engine guard
+	/// (KNOWN_ISSUES_ES1.md).
 	/// </summary>
 	public Es1CareerLog? CareerLog => LogIndex is { } index ? _careerLogs[index] : null;
 
 	/// <summary>
-	/// The expansion's careers log of a battle set's count of entries, the words
+	/// The expansion's careers log of a Battleset's count of entries, the words
 	/// <c>ES1XGO 0008dbc5</c> and <c>0008dbe1</c>; 0 for a log that did not load.
 	/// </summary>
 	/// <param name="battleSet">0 or 1.</param>
@@ -274,7 +279,7 @@ public sealed class Es1ShellData {
 
 	/// <summary>
 	/// The career menu's selected line per careers log: the base game's <c>Career_SelectedEntry</c> (<c>0007fcea</c>) and the
-	/// expansion's two words from <c>0009e5b4</c>, one per battle set, 0 in the image.
+	/// expansion's two words from <c>0009e5b4</c>, one per Battleset, 0 in the image.
 	/// </summary>
 	private readonly short[] _selectedEntries = new short[2];
 
@@ -294,45 +299,45 @@ public sealed class Es1ShellData {
 	}
 
 	/// <summary>
-	/// The battle set a new career is given (docs/es1/formats/bst-battle-sets.md#which-battle-set): the base game's word
+	/// The Battleset a new career is given (docs/es1/formats/bst-battlesets.md#which-battleset): the base game's word
 	/// <c>0007fcec</c>, 0 in the image, which screen 1330's <c>BattleSetDialog_OnMessage</c> sets. In the expansion the
-	/// word <c>0009e5b8</c>, preferences option 17, which also picks the battle set loaded, the careers log, the single
-	/// missions' lists and the shell's songs (docs/es1/formats/bst-battle-sets.md#the-expansion).
+	/// word <c>0009e5b8</c>, preferences option 17, which also picks the Battleset loaded, the careers log, the single
+	/// missions' lists and the shell's songs (docs/es1/formats/bst-battlesets.md#the-expansion).
 	/// </summary>
 	public short SelectedBattleSet { get; set; }
 
 	/// <summary>
-	/// The base game's campaign words, the ten at <c>0007ea94</c> and the expansion's battle set 0's at
+	/// The base game's campaign words, the ten at <c>0007ea94</c> and the expansion's for the original campaign at
 	/// <c>ES1XGO 000768f0</c>: one per campaign, the <i>k</i> of its talking-head files and of the backdrop groups 3000 and
-	/// 5000 (docs/es1/formats/bst-battle-sets.md#battle-sets).
+	/// 5000 (docs/es1/formats/bst-battlesets.md#battlesets).
 	/// </summary>
 	private static readonly short[] BaseCampaignWords = [0, 1, 2, 3, 1, 2, 3, 1, 2, 3];
 
 	/// <summary>
-	/// The expansion's campaign words for any battle set but 0, <c>ES1XGO 00076904</c>: the four words before the
-	/// next-campaign table <c>0007690c</c> (docs/es1/formats/bst-battle-sets.md#the-expansion).
+	/// The expansion's campaign words for any Battleset but the original campaign, <c>ES1XGO 00076904</c>: the four
+	/// words before the next-campaign table <c>0007690c</c> (docs/es1/formats/bst-battlesets.md#the-expansion).
 	/// </summary>
 	private static readonly short[] ExpansionCampaignWords = [0, 4, 4, 0];
 
 	/// <summary>
 	/// The campaign word table: the base game's <c>0007ea94</c>, which its code addresses directly; in the expansion
 	/// the pointer <c>ES1XGO 0009e01e</c>, which <see cref="SelectBattleSetTables"/> sets. The backdrop reads it live
-	/// (<see cref="Es1ShellBackdrop.CampaignWord"/>), and <see cref="LoadBattleSet"/> copies it into the battle set's
+	/// (<see cref="Es1ShellBackdrop.CampaignWord"/>), and <see cref="LoadBattleSet"/> copies it into the Battleset's
 	/// campaigns (<see cref="CampaignWord"/>).
 	/// </summary>
 	public IReadOnlyList<short> CampaignWords { get; private set; } = BaseCampaignWords;
 
 	/// <summary>
-	/// Each campaign's <c>+0</c> word in the loaded battle set, which <c>BattleSet_ReadFile</c> (<c>00013fad</c>, the
+	/// Each campaign's <c>+0</c> word in the loaded Battleset, which <c>BattleSet_ReadFile</c> (<c>00013fad</c>, the
 	/// expansion's <c>ES1XGO 00014390</c>) copies from <see cref="CampaignWords"/> as it reads the file; empty with no
-	/// battle set.
+	/// Battleset.
 	/// </summary>
 	private short[] _loadedCampaignWords = [];
 
 	/// <summary>
 	/// The expansion's <c>Shell_SelectBattleSetTables</c> (<c>00020084</c>), run after every change of
 	/// <see cref="SelectedBattleSet"/>: <see cref="CampaignWords"/> and each of <see cref="Stocks"/>' slots in use set for
-	/// the word (docs/es1/formats/bst-battle-sets.md#the-expansion,
+	/// the word (docs/es1/formats/bst-battlesets.md#the-expansion,
 	/// docs/es1/formats/car-hercs-and-stock.md#the-expansions-stock). <see cref="CareerLog"/> reads the word itself. The
 	/// base game has no such function, and its table never changes.
 	/// </summary>
@@ -363,7 +368,7 @@ public sealed class Es1ShellData {
 
 	/// <summary>
 	/// The next-campaign table <see cref="Es1BattleSet.PeekNextCampaign"/> and <see cref="Es1BattleSet.Advance"/> read: the
-	/// base game's <see cref="Es1BattleSet.NextCampaignTable"/> for every battle set; the expansion's twins
+	/// base game's <see cref="Es1BattleSet.NextCampaignTable"/> for every Battleset; the expansion's twins
 	/// (<c>ES1XGO 00014538</c>, <c>000145b0</c>) test <see cref="SelectedBattleSet"/> as they read, that table for the word
 	/// 0 and <see cref="Es1BattleSet.ExpansionNextCampaignTable"/> for any other.
 	/// </summary>
@@ -372,7 +377,7 @@ public sealed class Es1ShellData {
 	/// <summary>
 	/// <c>CareerRecord_CampaignWord</c> (<c>00016138</c>, the expansion's <c>ES1XGO
 	/// 000164c0</c>)(<paramref name="record"/>): the <c>+0</c> word of the campaign the record's <c>+6</c> selects in
-	/// the loaded battle set (<see cref="_loadedCampaignWords"/>), or −1 when the set has no campaigns or the campaign
+	/// the loaded Battleset (<see cref="_loadedCampaignWords"/>), or −1 when the set has no campaigns or the campaign
 	/// is negative or not below their count.
 	/// </summary>
 	/// <param name="record">The career record.</param>
@@ -405,9 +410,10 @@ public sealed class Es1ShellData {
 	/// <summary>
 	/// <c>Shell_LoadData</c> (<c>00020630</c>, the expansion's <c>ES1XGO 0001fd00</c>), the start-up's step 11, on the
 	/// options as the devices left them (docs/es1/shell/startup.md#the-shared-data,
-	/// docs/es1/formats/bst-battle-sets.md#which-battle-set, docs/es1/formats/bst-battle-sets.md#the-expansion). The base
-	/// game's battle set is the roster's word <c>+5</c>, 0 in the image and set by nothing before this load. A text without
-	/// line <see cref="NoTechnologyLine"/> leaves <see cref="NewTechnology"/> as the image has it, an engine guard.
+	/// docs/es1/formats/bst-battlesets.md#which-battleset, docs/es1/formats/bst-battlesets.md#the-expansion). The base
+	/// game's Battleset is the roster's word <c>+5</c>, 0 in the image and set by nothing before this load. A text
+	/// without line <see cref="NoTechnologyLine"/> leaves <see cref="NewTechnology"/> as the image has it, an engine
+	/// guard.
 	/// </summary>
 	/// <param name="content">The game's content.</param>
 	/// <param name="preferences">The options.</param>
@@ -472,7 +478,7 @@ public sealed class Es1ShellData {
 
 	/// <summary>
 	/// The expansion's <c>ShellMusic_LoadBattleSetSongs</c> (<c>000416b8</c>): the sound manager's songs renamed for
-	/// <see cref="SelectedBattleSet"/> (docs/es1/formats/bst-battle-sets.md#the-expansion). Retail also tests <c>-X</c>
+	/// <see cref="SelectedBattleSet"/> (docs/es1/formats/bst-battlesets.md#the-expansion). Retail also tests <c>-X</c>
 	/// (<c>00077c40</c>), under which the shell makes no manager (<see cref="Es1ShellSound.Init"/>).
 	/// </summary>
 	public void LoadBattleSetSongs() {
@@ -497,8 +503,8 @@ public sealed class Es1ShellData {
 		CaseInsensitivePath.Combine(installRoot, retailPath.Split('\\', StringSplitOptions.RemoveEmptyEntries));
 
 	/// <summary>
-	/// <c>g_BattleSet</c> (<c>000a02cc</c>), the battle set <see cref="LoadBattleSet"/> last loaded
-	/// (docs/es1/formats/bst-battle-sets.md#battle-sets); none before, or when its file does not read.
+	/// <c>g_BattleSet</c> (<c>000a02cc</c>), the Battleset <see cref="LoadBattleSet"/> last loaded
+	/// (docs/es1/formats/bst-battlesets.md#battlesets); none before, or when its file does not read.
 	/// </summary>
 	public Es1BattleSet? BattleSet { get; private set; }
 
@@ -506,18 +512,19 @@ public sealed class Es1ShellData {
 	public Es1PilotNames? PilotNames { get; private set; }
 
 	/// <summary>
-	/// <c>BattleSet_Load</c> (<c>00013f01</c>)(<c>g_BattleSet</c>, index) (docs/es1/formats/bst-battle-sets.md#battle-sets),
-	/// which also loads <see cref="SingleMissions"/> and <see cref="PilotNames"/>. Retail reads past the campaign words'
-	/// table for a battle set of more campaigns than it holds; such a campaign's word is −1 here. Retail reads whatever a
-	/// missing name or file gives; here either is reported and leaves no battle set, and a names file that does not read
-	/// leaves the names as they were. All three are engine guards.
+	/// <c>BattleSet_Load</c> (<c>00013f01</c>)(<c>g_BattleSet</c>, index)
+	/// (docs/es1/formats/bst-battlesets.md#battlesets), which also loads <see cref="SingleMissions"/> and
+	/// <see cref="PilotNames"/>. Retail reads past the campaign words' table for a Battleset of more campaigns than it
+	/// holds; such a campaign's word is −1 here. Retail reads whatever a missing name or file gives; here either is
+	/// reported and leaves no Battleset, and a names file that does not read leaves the names as they were. All three
+	/// are engine guards.
 	/// </summary>
 	/// <param name="content">The game's content.</param>
-	/// <param name="index">The battle set's index.</param>
+	/// <param name="index">The Battleset's index.</param>
 	public void LoadBattleSet(GameContent content, short index) {
 		string[]? sets = content.Read("bst", "BATLSETS.BIN") is { } table ? new BinStringFileTransformer().Parse(table)?.Values : null;
 		if (sets == null || index < 0 || index >= sets.Length) {
-			Console.Error.WriteLine($"bst\\batlsets.bin is missing or names no battle set {index}: no battle set is loaded.");
+			Console.Error.WriteLine($"bst\\batlsets.bin is missing or names no file at index {index}: no Battleset is loaded.");
 			BattleSet = null;
 		} else {
 			try {
@@ -528,7 +535,7 @@ public sealed class Es1ShellData {
 			}
 
 			if (BattleSet == null) {
-				Console.Error.WriteLine($"bst\\{sets[index]} is missing or unreadable: no battle set is loaded.");
+				Console.Error.WriteLine($"bst\\{sets[index]} is missing or unreadable: no Battleset is loaded.");
 			}
 		}
 
@@ -546,15 +553,15 @@ public sealed class Es1ShellData {
 
 	/// <summary>
 	/// The single missions' lists, the array <c>00081080</c> of the count word <c>00081084</c>'s low byte; none in the image
-	/// (docs/es1/formats/bst-battle-sets.md#single-missions).
+	/// (docs/es1/formats/bst-battlesets.md#single-missions).
 	/// </summary>
 	public IReadOnlyList<Es1NameList>? SingleMissions { get; private set; }
 
 	/// <summary>
 	/// <c>SingleMissions_Load</c> (<c>000361ac</c>): <c>msn\sing_msn.dat</c>'s lists, which replace the array only when the
 	/// count is not 0; the expansion's (<c>ES1XGO 0003345c</c>) reads <c>msn\bing_msn.dat</c> in its place when
-	/// <see cref="SelectedBattleSet"/> is not 0 (docs/es1/formats/bst-battle-sets.md#the-expansion). Retail reads whatever a
-	/// missing or short file gives; here such a file is reported and changes nothing, an engine guard.
+	/// <see cref="SelectedBattleSet"/> is not 0 (docs/es1/formats/bst-battlesets.md#the-expansion). Retail reads
+	/// whatever a missing or short file gives; here such a file is reported and changes nothing, an engine guard.
 	/// </summary>
 	/// <param name="content">The game's content.</param>
 	private void LoadSingleMissions(GameContent content) {
@@ -633,7 +640,7 @@ public sealed class Es1ShellData {
 	/// <summary>
 	/// The shutdown's step 1: <c>CareerLog_Write</c> (<c>00017f5f</c>)(log, −1), the file deleted and written again with
 	/// every entry (docs/es1/formats/career-log-and-player-mec.md#writing); in the expansion (<c>ES1XGO 0001389c</c>) both
-	/// logs, battle set 0's first.
+	/// logs, the original campaign's first.
 	/// </summary>
 	public void WriteCareersLog() {
 		for (int i = 0; i < (Build.IsExpansion ? 2 : 1); i++) {
@@ -646,7 +653,7 @@ public sealed class Es1ShellData {
 	/// (docs/es1/formats/career-log-and-player-mec.md#writing). Retail asserts when the file does not open; here that is
 	/// reported and the caller goes on, an engine guard.
 	/// </summary>
-	/// <param name="index">The log: the base game's 0; in the expansion, the battle set's, 0 or 1.</param>
+	/// <param name="index">The log: the base game's 0; in the expansion, the Battleset's, 0 or 1.</param>
 	/// <param name="skip">The entry left out, or −1.</param>
 	private void WriteCareersLog(int index, short skip) {
 		if (_careerLogs[index] is not { } log || _careerLogPaths[index] is not { } path) {
@@ -873,13 +880,15 @@ public sealed class Es1ShellData {
 	public string?[] CareerNameLines() => NameLines(CareerLog);
 
 	/// <summary>
-	/// The expansion's <c>CareerLog_NameLines</c> of a battle set's log, as TRANSFER CAREER's list 1341 reads battle set 0's
-	/// (<c>ES1XGO 0008dbb0</c>) whatever <see cref="SelectedBattleSet"/> holds.
+	/// The expansion's <c>CareerLog_NameLines</c> of a Battleset's log, as TRANSFER CAREER's list 1341 reads the
+	/// original campaign's (<c>ES1XGO 0008dbb0</c>) whatever <see cref="SelectedBattleSet"/> holds.
 	/// </summary>
 	/// <param name="battleSet">0 or 1.</param>
 	public string?[] CareerNameLines(int battleSet) => NameLines(_careerLogs[battleSet]);
 
-	/// <summary>A battle set's word of <c>ES1XGO 0009e5b4</c>, the career menu's selected line in that battle set's log.</summary>
+	/// <summary>
+	/// A Battleset's word of <c>ES1XGO 0009e5b4</c>, the career menu's selected line in that Battleset's log.
+	/// </summary>
 	/// <param name="battleSet">0 or 1.</param>
 	public short SelectedEntryOf(int battleSet) => _selectedEntries[battleSet];
 

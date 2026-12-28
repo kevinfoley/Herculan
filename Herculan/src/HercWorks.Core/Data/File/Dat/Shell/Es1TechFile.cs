@@ -3,9 +3,9 @@ namespace HercWorks.Core.Data.File.Dat.Shell;
 /// <summary>
 /// FILE - ES1's <c>bst\TECH_0.DAT</c> (a career) and <c>bst\TECH_SNG.DAT</c> (single missions) in <c>ZONES.VOL</c>: an
 /// <c>int16</c> count and that many 8-byte records, each saying after how many career missions a chassis or a weapon
-/// becomes available (docs/es1/formats/bst-battle-sets.md#equipment-availability). The expansion's <c>PZONES1.VOL</c>
+/// becomes available (docs/es1/formats/bst-battlesets.md#equipment-availability). The expansion's <c>PZONES1.VOL</c>
 /// copies, and its <c>TECH_1.DAT</c>, are two such lists, the weapons then the chassis
-/// (docs/es1/formats/bst-battle-sets.md#the-expansions-equipment). Read by
+/// (docs/es1/formats/bst-battlesets.md#the-expansions-equipment). Read by
 /// <see cref="Io.Transform.Shell.Es1TechFileTransformer"/>.
 /// </summary>
 public class Es1TechFile {

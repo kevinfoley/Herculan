@@ -497,8 +497,8 @@ public sealed class Es1ShellScreens {
 
 	/// <summary>
 	/// Whether the expansion plays the base game's ending, <see cref="WonScripts"/> behind
-	/// <see cref="Es1ShellSound.Intro2Track"/>, for a career won in battle set 0. Off, retail's: the expansion's ending
-	/// whatever the battle set (docs/es1/shell/menus.md#the-expansions-first-screen).
+	/// <see cref="Es1ShellSound.Intro2Track"/>, for a career won in the original campaign. Off, retail's: the
+	/// expansion's ending whatever the Battleset (docs/es1/shell/menus.md#the-expansions-first-screen).
 	/// <b>This engine's own</b>, from <see cref="Settings.Es1TweakSettingDefinitions.OriginalCampaignEnding"/>.
 	/// </summary>
 	public static bool OriginalCampaignEnding =>
@@ -988,22 +988,23 @@ public sealed class Es1ShellScreens {
 	/// <summary>The expansion's <c>Shell_Language</c> (<see cref="Es1ShellSwitches.Language"/>), the shell content's language.</summary>
 	public GameLanguage Language => _content.Language;
 
-	/// <summary>The music name battle set 1's opening renames, and the track it plays: <c>res32\text.hmp</c>.</summary>
+	/// <summary>The music name Battleset 2's opening renames, and the track it plays: <c>res32\text.hmp</c>.</summary>
 	private const short OpeningTrack = 14;
 
-	/// <summary>The film battle set 1's opening ends on under <c>-A</c>.</summary>
+	/// <summary>The film Battleset 2's opening ends on under <c>-A</c>.</summary>
 	private const string OpeningFilm = @"flic\mi_int1.dfl";
 
-	/// <summary>The colour battle set 1's opening fills the screen with before its <c>.ANM</c>.</summary>
+	/// <summary>The colour Battleset 2's opening fills the screen with before its <c>.ANM</c>.</summary>
 	private const byte OpeningFill = 0x1f;
 
 	/// <summary>
-	/// The expansion's <c>BattleSet_PlayOpening</c> (<c>000290bc</c>), battle set 1's opening, which the expansion's
-	/// new-career ACCEPT runs (<see cref="Es1NewCareerAlert"/>); nothing for battle set 0
-	/// (docs/es1/formats/bst-battle-sets.md#the-expansion). Retail runs it inside the handler, whose frame and poll are
+	/// The expansion's <c>BattleSet_PlayOpening</c> (<c>000290bc</c>), Battleset 2's opening, which the expansion's
+	/// new-career ACCEPT runs (<see cref="Es1NewCareerAlert"/>); nothing for the original campaign
+	/// (docs/es1/formats/bst-battlesets.md#the-expansion). Retail runs it inside the handler, whose frame and poll are
 	/// <see cref="HandleMessage"/>'s; outside a handler's run there are none, and nothing plays, an engine guard.
 	/// </summary>
-	/// <param name="battleSet">The battle-set word <c>0009e5b8</c> (<see cref="Es1ShellData.SelectedBattleSet"/>).</param>
+	/// <param name="battleSet">The Battleset word <c>0009e5b8</c>
+	/// (<see cref="Es1ShellData.SelectedBattleSet"/>).</param>
 	public IEnumerable<Es1ShellWait> PlayBattleSetOpening(short battleSet) {
 		if (battleSet == 0 || _handlerFrame is not var (presentFrame, pollDeviceBlock)) {
 			yield break;
@@ -1399,7 +1400,7 @@ public sealed class Es1ShellScreens {
 
 				break;
 			case Es1BattlesetAlert.Screen:
-				// 0003edfc: a BattlesetAlert, the battle-set picker.
+				// 0003edfc: a BattlesetAlert, the Battleset picker.
 				if (_menuContext != null) {
 					CurrentMenu = new Es1BattlesetAlert(_menuContext);
 				}

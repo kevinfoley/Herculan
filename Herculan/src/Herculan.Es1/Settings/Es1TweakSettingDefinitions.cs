@@ -65,10 +65,10 @@ public static class Es1TweakSettingDefinitions {
 	];
 
 	/// <summary>
-	/// How far gun rounds and missiles fly in the original campaign's battle set, on either build: as the base game's, by
-	/// the frame rate; as the expansion's, gun rounds as at 10 frames a second; or both as at a frame rate chosen apart
-	/// from <see cref="FrameRate"/>. The first is the base game's retail and the second the expansion's; the pins are this
-	/// engine's invention. It replaces the "Full cannon range" tweak, whose on reads as the expansion's. See
+	/// How far gun rounds and missiles fly in the original campaign's Battleset, on either build: as the base game's,
+	/// by the frame rate; as the expansion's, gun rounds as at 10 frames a second; or both as at a frame rate chosen
+	/// apart from <see cref="FrameRate"/>. The first is the base game's retail and the second the expansion's; the pins
+	/// are this engine's invention. It replaces the "Full cannon range" tweak, whose on reads as the expansion's. See
 	/// <see cref="Projectiles.Es1WeaponRange"/>.
 	/// <para><see cref="RangeTable"/> is the explanation's table: each pin's reach for an autocannon, an <c>EMP</c> and a HERC's missile flown straight,
 	/// worked from docs/es1/simulation/projectiles.md#the-reach and docs/es1/simulation/rockets.md#the-reach.</para>
@@ -84,7 +84,7 @@ public static class Es1TweakSettingDefinitions {
 	];
 
 	/// <summary>
-	/// <see cref="WeaponRange"/> for the expansion's own missions, battle set 1, which the game lists as BATTLESET 2. Its
+	/// <see cref="WeaponRange"/> for the expansion's own missions, Battleset 2. Its
 	/// autocannon rounds lose damage as they fly (<see cref="Sim.Es1SimGlobals.GunRoundFalloff"/>), so the expansion's
 	/// ranges are the default. A pin shortens the flight and leaves the falloff's rate as it is.
 	/// <para>Disabled on an install that runs the base game (<see cref="NeedsExpansion"/>).</para>
@@ -233,7 +233,7 @@ public static class Es1TweakSettingDefinitions {
 		disabledWhen: NeedsExpansion, disabledReasonKey: NeedsExpansionReasonKey);
 
 	/// <summary>
-	/// In the expansion, a won career of the first battle set, the base game's campaign, plays the base game's ending rather
+	/// In the expansion, a won career of the original campaign plays the base game's ending rather
 	/// than the expansion's.
 	/// <para>Defaults on, an exception to the retail-by-default rule, the user's choice. See
 	/// <see cref="Shell.Es1ShellScreens.OriginalCampaignEnding"/>.</para>

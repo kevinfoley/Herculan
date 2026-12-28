@@ -2,8 +2,8 @@ namespace HercWorks.Core.Data.File.Dat.Shell;
 
 /// <summary>
 /// One of the shell's name lists: a count byte and that many NUL-terminated mission or list names
-/// (docs/es1/formats/bst-battle-sets.md#name-lists). The whole of ES1's <c>bst\ANY_*.DAT</c>, and each position of a battle
-/// set and each list of <c>msn\SING_MSN.DAT</c>, <c>cfg\TM_FILES.DAT</c> and the <c>snc\*_FILES.DAT</c>.
+/// (docs/es1/formats/bst-battlesets.md#name-lists). The whole of ES1's <c>bst\ANY_*.DAT</c>, and each position of a
+/// Battleset and each list of <c>msn\SING_MSN.DAT</c>, <c>cfg\TM_FILES.DAT</c> and the <c>snc\*_FILES.DAT</c>.
 /// </summary>
 public class Es1NameList {
 	/// <summary>The longest name a list holds, its NUL included: <c>StrList_Read</c> (<c>ES1GO 000201b7</c>) reads each into 13 bytes.</summary>
@@ -22,7 +22,7 @@ public class Es1NameList {
 /// <summary>
 /// FILE - ES1's <c>bst\BTLSET_0.DAT</c>, <c>BTLSET_1.DAT</c>, <c>BTLSET_2.DAT</c> and <c>TEST_BTL.DAT</c> in
 /// <c>ZONES.VOL</c>: a count byte of campaigns, each a count byte of positions and a name list per position
-/// (docs/es1/formats/bst-battle-sets.md#battle-sets). Read by <see cref="Io.Transform.Shell.Es1BattleSetTransformer"/>.
+/// (docs/es1/formats/bst-battlesets.md#battlesets). Read by <see cref="Io.Transform.Shell.Es1BattleSetTransformer"/>.
 /// </summary>
 public class Es1BattleSet {
 	public Es1Campaign[] Campaigns { get; set; } = [];
@@ -30,16 +30,17 @@ public class Es1BattleSet {
 	/// <summary>
 	/// <c>BattleSet_NextCampaignTable</c> (<c>ES1GO 0007ead0</c>, <c>ES1XGO 0007690c</c>): per campaign 0 to 7, the campaign
 	/// after its last position for outcome 0 and outcome 1; 99 a career won and −1 none
-	/// (docs/es1/shell/between-missions.md#moving-on). The base game's for every battle set, the expansion's for battle set
-	/// 0.
+	/// (docs/es1/shell/between-missions.md#moving-on). The base game's for every Battleset, the expansion's for the
+	/// original campaign.
 	/// </summary>
 	public static readonly short[,] NextCampaignTable = {
 		{ 1, 2 }, { 3, 4 }, { 3, -1 }, { 5, 6 }, { 5, -1 }, { 7, -1 }, { 7, -1 }, { 99, -1 },
 	};
 
 	/// <summary>
-	/// The expansion's next-campaign table for any battle set but 0, <c>ES1XGO 0007692c</c>: campaign 0 to 1, 1 to 2 and 2 to
-	/// 99, each for outcome 0, and −1 for outcome 1 (docs/es1/formats/bst-battle-sets.md#the-expansion).
+	/// The expansion's next-campaign table for any Battleset but the original campaign, <c>ES1XGO 0007692c</c>:
+	/// campaign 0 to 1, 1 to 2 and 2 to 99, each for outcome 0, and −1 for outcome 1
+	/// (docs/es1/formats/bst-battlesets.md#the-expansion).
 	/// </summary>
 	public static readonly short[,] ExpansionNextCampaignTable = {
 		{ 1, -1 }, { 2, -1 }, { 99, -1 },
@@ -56,7 +57,8 @@ public class Es1BattleSet {
 	/// <param name="outcome">The mission's outcome, 0 or 1, which picks the table's column.</param>
 	/// <param name="position">The career's position in its campaign.</param>
 	/// <param name="campaign">The career's campaign.</param>
-	/// <param name="table"><see cref="NextCampaignTable"/> or <see cref="ExpansionNextCampaignTable"/>, as the shell's battle set picks.</param>
+	/// <param name="table"><see cref="NextCampaignTable"/> or <see cref="ExpansionNextCampaignTable"/>, as the shell's
+	/// Battleset picks.</param>
 	public short PeekNextCampaign(int outcome, short position, short campaign, short[,] table) =>
 		NextPosition(campaign, ref position) ? (short)0 : NextCampaign(campaign, outcome, table);
 
@@ -68,7 +70,8 @@ public class Es1BattleSet {
 	/// <param name="outcome">The mission's outcome, 0 or 1, which picks the table's column.</param>
 	/// <param name="position">The career's position in its campaign, moved on.</param>
 	/// <param name="campaign">The career's campaign, set when the position passes its last.</param>
-	/// <param name="table"><see cref="NextCampaignTable"/> or <see cref="ExpansionNextCampaignTable"/>, as the shell's battle set picks.</param>
+	/// <param name="table"><see cref="NextCampaignTable"/> or <see cref="ExpansionNextCampaignTable"/>, as the shell's
+	/// Battleset picks.</param>
 	public bool Advance(int outcome, ref short position, ref short campaign, short[,] table) {
 		if (NextPosition(campaign, ref position)) {
 			return false;
@@ -95,18 +98,18 @@ public class Es1BattleSet {
 		campaign >= 0 && campaign < table.GetLength(0) && outcome is 0 or 1 ? table[campaign, outcome] : (short)-1;
 }
 
-/// <summary>One campaign of a battle set: its mission positions in play order.</summary>
+/// <summary>One campaign of a Battleset: its mission positions in play order.</summary>
 public class Es1Campaign {
 	/// <summary>
 	/// Per position, the list a mission is taken from: name 0 after outcome 0 and name 1 after outcome 1, or the only name
-	/// when the list holds one (docs/es1/formats/bst-battle-sets.md#a-careers-missions).
+	/// when the list holds one (docs/es1/formats/bst-battlesets.md#a-careers-missions).
 	/// </summary>
 	public Es1NameList[] Positions { get; set; } = [];
 }
 
 /// <summary>
 /// FILE - ES1's <c>msn\SING_MSN.DAT</c> in <c>ZONES.VOL</c>: a count byte and that many name lists, the single missions'
-/// lists (docs/es1/formats/bst-battle-sets.md#single-missions). Read by
+/// lists (docs/es1/formats/bst-battlesets.md#single-missions). Read by
 /// <see cref="Io.Transform.Shell.Es1SingleMissionsTransformer"/>.
 /// </summary>
 public class Es1SingleMissions {

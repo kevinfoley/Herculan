@@ -1,6 +1,6 @@
 # GO.EXE — the shell's animation and lip-sync lists
 
-**The shell finds the files its animations and talking heads play through lists of file names.** `cfg\tm_files.dat` groups the `.TTM` animation scripts, and each `snc\<k>_FILES.DAT` names, for one talking head's text file, its lip-sync script and, per line of text, the line's lip-sync file and sound. Both are built from the shell's [name lists](bst-battle-sets.md#name-lists): a count byte and that many names of up to 13 bytes with their NUL, a count of 0 followed by one byte that is skipped. Addresses are `ES1GO` image addresses ([the X-32 executable](x32-executable.md#the-image)).
+**The shell finds the files its animations and talking heads play through lists of file names.** `cfg\tm_files.dat` groups the `.TTM` animation scripts, and each `snc\<k>_FILES.DAT` names, for one talking head's text file, its lip-sync script and, per line of text, the line's lip-sync file and sound. Both are built from the shell's [name lists](bst-battlesets.md#name-lists): a count byte and that many names of up to 13 bytes with their NUL, a count of 0 followed by one byte that is skipped. Addresses are `ES1GO` image addresses ([the X-32 executable](x32-executable.md#the-image)).
 
 ## The animation lists
 
@@ -73,7 +73,7 @@ The expansion's `PSHELL2.VOL` adds three lists, and the expansion's message box 
 | `D4_FILES.DAT` | `D4_SYNC.TTM` | 8, `C4_10001` to `C4_13003` |
 | `G1_FILES.DAT` | `G0_SYNC.TTM` | 47, `G0_10000` to `G0_10021`, `G0_11000` to `G0_11010` and `G0_12000` to `G0_12013` |
 
-Their line counts are those of `C4_TEXT.BIN`, `D4_TEXT.BIN` and `G1_TEXT.BIN`, and `G1_FILES.DAT`'s three runs are battle set 1's three campaigns' opening lines. `PSHELL2.VOL` and `PSHELL1.VOL` hold the same `SNC\G0_GFILE.DAT`, the German list of kind 2's lines in battle set 0: `G0_FILES.DAT`'s 55 lines in this layout and 1,498 bytes but for 34, lines 15 to 44 each naming the `.RAW` of the line before, from `G0_03005.SNC` with `G0_03004.RAW` to `G0_07002.SNC` with `G0_07001.RAW` ([Open](#open)).
+Their line counts are those of `C4_TEXT.BIN`, `D4_TEXT.BIN` and `G1_TEXT.BIN`, and `G1_FILES.DAT`'s three runs are Battleset 2's three campaigns' opening lines. `PSHELL2.VOL` and `PSHELL1.VOL` hold the same `SNC\G0_GFILE.DAT`, the German list of kind 2's lines in the original campaign: `G0_FILES.DAT`'s 55 lines in this layout and 1,498 bytes but for 34, lines 15 to 44 each naming the `.RAW` of the line before, from `G0_03005.SNC` with `G0_03004.RAW` to `G0_07002.SNC` with `G0_07001.RAW` ([Open](#open)).
 
 `SNC\CO_FILES.DAT`, with the letter O, is 221 bytes: `01 0A`, then `C0_SYNC.TTM` and nine two-name lists naming `C01000.SNC`, `C01000.RAW` to `C09000.SNC`, `C09000.RAW`. Read by `maybe_SncList_Load`'s rule it is one line under a script name that begins with the byte `0A`, with bytes left after it. A byte search of `GO.EXE` and `DBSIM.EXE` for `co_files` finds nothing, where the same search of `GO.EXE` finds `c0_files`, and the eleven names at `0008271c` do not include it.
 

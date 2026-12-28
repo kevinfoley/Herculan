@@ -45,7 +45,7 @@ public sealed class Es1ShellMission {
 	public Es1CareerRoster Roster { get; }
 
 	/// <summary>
-	/// <c>CareerRecord_Current</c> (<c>00014ef4</c>) (docs/es1/formats/bst-battle-sets.md#the-career-record): in
+	/// <c>CareerRecord_Current</c> (<c>00014ef4</c>) (docs/es1/formats/bst-battlesets.md#the-career-record): in
 	/// <see cref="Mode"/> 0 <see cref="Record"/>, otherwise the roster's record its word <c>+7</c> selects
 	/// (<see cref="Es1CareerRoster.CurrentRecord"/>).
 	/// </summary>
@@ -130,7 +130,7 @@ public sealed class Es1ShellMission {
 
 	/// <summary>
 	/// <c>SingleMission_Record</c> (<c>0009b014</c>), <c>CareerRecord_Current</c> (<c>00014ef4</c>) in <see cref="Mode"/> 0
-	/// (docs/es1/formats/bst-battle-sets.md#the-career-record): set up by a single mission's load
+	/// (docs/es1/formats/bst-battlesets.md#the-career-record): set up by a single mission's load
 	/// (<see cref="StartSingleMission"/>) and read back from <c>car\sm_play.gam</c> after the mission
 	/// (<see cref="Es1ShellResults.Process"/>). Retail's is static data, zero in the image; here none until the first.
 	/// </summary>
@@ -147,10 +147,10 @@ public sealed class Es1ShellMission {
 	/// <summary>
 	/// <c>SingleMission_Start</c> (<c>00036807</c>, <c>ES1XGO 00033aa0</c>)
 	/// (docs/es1/shell/single-mission.md#starting-the-mission). The expansion reads and writes the single mission's files
-	/// in the battle set's folder (<see cref="Es1ShellData.CareerFolder"/>,
-	/// docs/es1/formats/bst-battle-sets.md#the-expansions-equipment). A load that fails is reported and the restore still
-	/// written, as retail writes it after a mission that does not parse; a path that is not built (no lists, or a list of
-	/// no names, where retail reads past its arrays) loads nothing, an engine guard.
+	/// in the Battleset's folder (<see cref="Es1ShellData.CareerFolder"/>,
+	/// docs/es1/formats/bst-battlesets.md#the-expansions-equipment). A load that fails is reported and the restore
+	/// still written, as retail writes it after a mission that does not parse; a path that is not built (no lists, or a
+	/// list of no names, where retail reads past its arrays) loads nothing, an engine guard.
 	/// </summary>
 	public void StartSingleMission() {
 		Roster.LoadStock(_data.CareerFolder, "S_ARMORY.DAT");

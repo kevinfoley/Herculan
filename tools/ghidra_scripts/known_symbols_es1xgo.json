@@ -929,7 +929,7 @@
       "confidence": "high",
       "name": "Tech_LoadFile",
       "description": "(state, path): ES1GO's Tech_LoadFile (00001dd4): the path opened as a VolRStream (VolRStream_CtorFromPath), read into the state by Tech_Read (000045c0), the stream closed (VolRStream_Close), then Tech_Unlock (000049c4)(state, 0), then VolRStream_Dtor(stream, 2).",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansions-equipment; ES1XGO decompile at 0000457c",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-expansions-equipment; ES1XGO decompile at 0000457c",
       "verified": {
         "bytes": "0000457c+66",
         "sha1": "d12dbcb49e48",
@@ -944,7 +944,7 @@
       "confidence": "high",
       "name": "Tech_Read",
       "description": "(state, stream): the expansion's two-list tech file reader, ES1GO's Tech_Read (00001e16) changed: Tech_Clear (00004708)(state); an int16 weapon count read into the state's +0xa1, then per weapon record its kind word read and dropped, its index word, and 4 bytes (first, second) read to +0x31 + 5 x index; then an int16 chassis count into +0x9f and per chassis record the kind dropped, the index read, an index of 0x10 replaced by 8, and 4 bytes read to +4 + 5 x index. No bounds test on either index. Each read is the stream's vtable slot +0x1c (read bytes).",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansions-equipment; ES1XGO decompile at 000045c0",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-expansions-equipment; ES1XGO decompile at 000045c0",
       "verified": {
         "bytes": "000045c0+328",
         "sha1": "68d31825cdb7",
@@ -959,7 +959,7 @@
       "confidence": "high",
       "name": "Tech_Clear",
       "description": "(state): ES1GO's Tech_Clear (00001ee3) for the expansion's state: the available byte of each of 9 chassis entries (+8 + 5 x i) and of 22 weapon entries (+0x35 + 5 x i) cleared, the counts left.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansions-equipment; ES1XGO decompile at 00004708",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-expansions-equipment; ES1XGO decompile at 00004708",
       "verified": {
         "bytes": "00004708+58",
         "sha1": "4f3eb0cbb95a",
@@ -974,7 +974,7 @@
       "confidence": "high",
       "name": "Tech_WriteWeaponFlags",
       "description": "(state, stream): ES1GO's Tech_WriteWeaponFlags (00001f2b) for the expansion's state: the weapon count at +0xa1 written as an int16, then each weapon's available byte (+0x35 + 5 x i), one byte each, for that count. Each write is the stream's vtable slot +0x18.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansions-equipment; ES1XGO decompile at 00004744",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-expansions-equipment; ES1XGO decompile at 00004744",
       "verified": {
         "bytes": "00004744+130",
         "sha1": "2e7442636b44",
@@ -988,8 +988,8 @@
       "type": "function",
       "confidence": "high",
       "name": "Tech_ReadState",
-      "description": "(state, stream): the equipment state read from a career record's stream form, which the base game reads as part of the record's bytes: the weapon count +0xa1 set to 0x11 when BattleSet_Selected (0009e5b8) is 0 and 0x16 otherwise, the chassis count +0x9f to the word HercResources_ChassisCount (00077ee8) (the chassis count HercResources_Load reads from cfg\\herc_res.dat) less 1 in battle set 0 and the word itself otherwise; then +0 and +2 read as two int16, then 5 bytes per chassis entry from +4 for the chassis count, then 5 bytes per weapon entry from +0x31 for the weapon count (the stream's vtable slot +0x1c).",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansions-equipment; ES1XGO decompile at 000047c8",
+      "description": "(state, stream): the equipment state read from a career record's stream form, which the base game reads as part of the record's bytes: the weapon count +0xa1 set to 0x11 when BattleSet_Selected (0009e5b8) is 0 and 0x16 otherwise, the chassis count +0x9f to the word HercResources_ChassisCount (00077ee8) (the chassis count HercResources_Load reads from cfg\\herc_res.dat) less 1 in the original campaign and the word itself otherwise; then +0 and +2 read as two int16, then 5 bytes per chassis entry from +4 for the chassis count, then 5 bytes per weapon entry from +0x31 for the weapon count (the stream's vtable slot +0x1c).",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-expansions-equipment; ES1XGO decompile at 000047c8",
       "verified": {
         "bytes": "000047c8+274",
         "sha1": "1cef30787478",
@@ -1019,7 +1019,7 @@
       "confidence": "high",
       "name": "Tech_WriteState",
       "description": "(state, stream): Tech_ReadState (000047c8)'s inverse with the counts as the state holds them: +0 and +2 written as two int16, then 5 bytes per chassis entry from +4 for the chassis count +0x9f, then 5 bytes per weapon entry from +0x31 for the weapon count +0xa1 (the stream's vtable slot +0x18).",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansions-equipment; ES1XGO decompile at 000048e4",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-expansions-equipment; ES1XGO decompile at 000048e4",
       "verified": {
         "bytes": "000048e4+223",
         "sha1": "20fd3cae1574",
@@ -1033,8 +1033,8 @@
       "type": "function",
       "confidence": "high",
       "name": "Tech_Unlock",
-      "description": "(state, missions): ES1GO's Tech_Unlock (00001f78) for the expansion's state. Text_GetString (0001916b)(0008d928, 0x2e) is copied into 000754b4 with sprintf (00049c88)(buffer, \"%s\" (00075504), text). The grade test passes unless Shell_Mode (0009e5a4) is 1 and missions is not 0, when it is 00033ae4(the word 0009e5a6, the word 0009e5ac) below 2. Each chassis entry below the count +0x9f whose available byte is clear and whose two counts are not -1 is made available: when BattleSet_Selected (0009e5b8) is 0, when its first count is at or below missions and the grade test passes, or its second is; in any other battle set when either count equals missions and the grade test passes. A chassis made available sets its byte, +0 to 0 and +2 to its index, 0x10 for entry 8, and copies line 0x1b + that word (+2) into 000754b4. Each weapon entry below the count +0xa1, byte clear and counts not -1, is made available when its first count equals missions and the grade test passes, or its second equals missions and, outside battle set 0, the grade test passes; it sets its byte, copies line 0xe3 + its index into 000754b4, and sets +0 to 1 and +2 to its index. Last, Tech_AfterChangeNoOp (000048dc)(state), an empty function.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansions-equipment; ES1XGO decompile at 000049c4",
+      "description": "(state, missions): ES1GO's Tech_Unlock (00001f78) for the expansion's state. Text_GetString (0001916b)(0008d928, 0x2e) is copied into 000754b4 with sprintf (00049c88)(buffer, \"%s\" (00075504), text). The grade test passes unless Shell_Mode (0009e5a4) is 1 and missions is not 0, when it is 00033ae4(the word 0009e5a6, the word 0009e5ac) below 2. Each chassis entry below the count +0x9f whose available byte is clear and whose two counts are not -1 is made available: when BattleSet_Selected (0009e5b8) is 0, when its first count is at or below missions and the grade test passes, or its second is; in any other Battleset when either count equals missions and the grade test passes. A chassis made available sets its byte, +0 to 0 and +2 to its index, 0x10 for entry 8, and copies line 0x1b + that word (+2) into 000754b4. Each weapon entry below the count +0xa1, byte clear and counts not -1, is made available when its first count equals missions and the grade test passes, or its second equals missions and, outside the original campaign, the grade test passes; it sets its byte, copies line 0xe3 + its index into 000754b4, and sets +0 to 1 and +2 to its index. Last, Tech_AfterChangeNoOp (000048dc)(state), an empty function.",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-expansions-equipment; ES1XGO decompile at 000049c4",
       "verified": {
         "bytes": "000049c4+735",
         "sha1": "c90c60909c84",
@@ -1049,7 +1049,7 @@
       "confidence": "high",
       "name": "Tech_FormatLockedName",
       "description": "(state, index, kind): ES1GO's Tech_FormatLockedName for the expansion's state. For kind 0 an index of 0x10 is taken as 8, and when that chassis entry's available byte (+8 + 5 x index) is clear, Text_GetString (0001916b)(0008d928, 0x1b + index) is copied into 000754dc with sprintf (00049c88)(buffer, \"%s\" (00075510), text). For kind 1, when the weapon entry's byte (+0x35 + 5 x index) is clear, line 0xe3 + index is copied the same way (\"%s\", 00075513). Any other kind does nothing. No rel32 branch to it and no stored pointer found by es2_xref.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansions-equipment; ES1XGO decompile at 00004ca4",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-expansions-equipment; ES1XGO decompile at 00004ca4",
       "verified": {
         "bytes": "00004ca4+145",
         "sha1": "a4b515132f1c",
@@ -1124,7 +1124,7 @@
       "confidence": "high",
       "name": "Prefs_Load",
       "description": "(): ES1GO's Prefs_Load (000081ca) over 18 options: zeroes Prefs_Options (0009da94), reads 18 bytes of data\\prefs.cfg into it when the stream opens, then for each option runs its handler from 0009dab8 when one is set and copies the value into 0009daa6.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-expansion",
       "verified": {
         "bytes": "00009a54+158",
         "sha1": "a2f18f4e4336",
@@ -1139,7 +1139,7 @@
       "confidence": "high",
       "name": "Prefs_Save",
       "description": "(): ES1GO's Prefs_Save (00008267) over 18 options: opens data\\prefs.cfg for writing and, when it opens, writes the 18 bytes of Prefs_Options (0009da94).",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-expansion",
       "verified": {
         "bytes": "00009af4+63",
         "sha1": "64513458be4f",
@@ -1154,7 +1154,7 @@
       "confidence": "high",
       "name": "Prefs_CommitAll",
       "description": "(apply): ES1GO's Prefs_CommitAll (000082b0) over 18 options: for each option whose value differs from its copy at 0009daa6, runs its handler from 0009dab8 with the value when apply is not 0 and one is set, and stores the value in the copy.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-expansion",
       "verified": {
         "bytes": "00009b34+89",
         "sha1": "5a00e76f3ae0",
@@ -1169,7 +1169,7 @@
       "confidence": "high",
       "name": "Prefs_SetOption",
       "description": "(apply, value, option): ES1GO's Prefs_SetOption (00008378): stores the value in Prefs_Options (0009da94)[option] and, when apply is not 0 and the option has a handler at 0009dab8, runs it with the value.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-expansion",
       "verified": {
         "bytes": "00009be8+44",
         "sha1": "6dac9c1bc6ed",
@@ -1657,8 +1657,8 @@
       "type": "function",
       "confidence": "high",
       "name": "BattleSet_SelectCampaignWords",
-      "description": "(): sets the campaign word table pointer BattleSet_CampaignWords (0009e01e) to BattleSet0_CampaignWords (000768f0) when the battle set word BattleSet_Selected (0009e5b8) is 0 and to BattleSet1_CampaignWords (00076904) otherwise.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion; ES1XGO disassembly at 00014280",
+      "description": "(): sets the campaign word table pointer BattleSet_CampaignWords (0009e01e) to BattleSet0_CampaignWords (000768f0) when the Battleset word BattleSet_Selected (0009e5b8) is 0 and to BattleSet1_CampaignWords (00076904) otherwise.",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-expansion; ES1XGO disassembly at 00014280",
       "verified": {
         "bytes": "00014280+37",
         "sha1": "c601036819ab",
@@ -1673,7 +1673,7 @@
       "confidence": "high",
       "name": "BattleSet_Load",
       "description": "(set, index) in stack order: ES1GO's BattleSet_Load (00013f01), the same statements in different code: the string table bst\\batlsets.bin (TextTable_Ctor (000190b0), Text_LoadDataFile (000191a9)), BattleSet_ReadFile (00014390) of entry index into set, then SingleMissions_Load (0003345c) and PilotNames_Load (000154bc). The index goes on to Text_GetString (0001916b) as a dword.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion; es2_naming.py diff ES1GO 00013f01 ES1XGO 000142ec",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-expansion; es2_naming.py diff ES1GO 00013f01 ES1XGO 000142ec",
       "verified": {
         "bytes": "000142ec+118",
         "sha1": "183bbe962b73",
@@ -1703,7 +1703,7 @@
       "confidence": "high",
       "name": "BattleSet_ReadFile",
       "description": "(set, name) in stack order: ES1GO's BattleSet_ReadFile (00013fad) with campaign i's word +0 taken from the table the pointer BattleSet_CampaignWords (0009e01e) names (BattleSet_SelectCampaignWords (00014280)) in place of the fixed table 0007ea94. Callees: BattleSet_FreeCampaigns (00014364), sprintf (00049c88) with bst\\%s (00076949), VolRStream_CtorFromPath (00046b24), VolRStream_Read (00047196), __vec_new (0004c040) with the constructor 00014454, 0001464e for each campaign's read.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion; es2_naming.py diff ES1GO 00013fad ES1XGO 00014390",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-expansion; es2_naming.py diff ES1GO 00013fad ES1XGO 00014390",
       "verified": {
         "bytes": "00014390+196",
         "sha1": "f7332f2e2957",
@@ -1717,8 +1717,8 @@
       "type": "function",
       "confidence": "high",
       "name": "BattleSet_PeekNextCampaign",
-      "description": "(set, outcome, position, campaign) in stack order, its arguments removed by this function (RET 0x10): ES1GO's BattleSet_PeekNextCampaign (0001418e), Campaign_NextPosition's twin 00014745 on a copy of position, with the table BattleSet0_NextCampaignTable (0007690c) when the battle set word BattleSet_Selected (0009e5b8) is 0 and BattleSet1_NextCampaignTable (0007692c) otherwise, and only the table word's low byte returned (MOV AL), the rest of EAX the index arithmetic's.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion; ES1XGO disassembly at 00014538",
+      "description": "(set, outcome, position, campaign) in stack order, its arguments removed by this function (RET 0x10): ES1GO's BattleSet_PeekNextCampaign (0001418e), Campaign_NextPosition's twin 00014745 on a copy of position, with the table BattleSet0_NextCampaignTable (0007690c) when the Battleset word BattleSet_Selected (0009e5b8) is 0 and BattleSet1_NextCampaignTable (0007692c) otherwise, and only the table word's low byte returned (MOV AL), the rest of EAX the index arithmetic's.",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-expansion; ES1XGO disassembly at 00014538",
       "verified": {
         "bytes": "00014538+117",
         "sha1": "52ce5bd8baf8",
@@ -1732,8 +1732,8 @@
       "type": "function",
       "confidence": "high",
       "name": "BattleSet_Advance",
-      "description": "(set, outcome, position*, campaign*) in stack order: ES1GO's BattleSet_Advance (000141d0), Campaign_NextPosition's twin 00014745, with the table BattleSet0_NextCampaignTable (0007690c) when the battle set word BattleSet_Selected (0009e5b8) is 0 and BattleSet1_NextCampaignTable (0007692c) otherwise.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion; es2_naming.py diff ES1GO 000141d0 ES1XGO 000145b0",
+      "description": "(set, outcome, position*, campaign*) in stack order: ES1GO's BattleSet_Advance (000141d0), Campaign_NextPosition's twin 00014745, with the table BattleSet0_NextCampaignTable (0007690c) when the Battleset word BattleSet_Selected (0009e5b8) is 0 and BattleSet1_NextCampaignTable (0007692c) otherwise.",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-expansion; es2_naming.py diff ES1GO 000141d0 ES1XGO 000145b0",
       "verified": {
         "bytes": "000145b0+124",
         "sha1": "64ce444948b4",
@@ -1762,8 +1762,8 @@
       "type": "function",
       "confidence": "high",
       "name": "SingleMission_SaveRecord",
-      "description": "(): ES1GO's SingleMission_SaveRecord (00014f54) with the file in the battle set's folder and the record written by a call: entry 9 of the file-name table Shell_FileNames (0008d938) (sm_play.gam, Text_GetString (0001916b)) put in the folder BattleSet_CareerFolders (00076a44)[the battle set word BattleSet_Selected (0009e5b8)] by Path_InFolder (00020100), through Path_ApplyAltDrive (000200a4), as a FileWStream (FileWStream_Ctor (0004e6dc)); the assert (Assert_Report (0004ad7c), severity 5) is src\\career.cpp line 0x78 with the message car\\sm_play.gam (00076aa9); the record 0008d994 is written by 00016871(record, stream); FileWStream_Close (0004e7c8), FileWStream_Dtor (0004e71c).",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion; ES1XGO disassembly at 00015380",
+      "description": "(): ES1GO's SingleMission_SaveRecord (00014f54) with the file in the Battleset's folder and the record written by a call: entry 9 of the file-name table Shell_FileNames (0008d938) (sm_play.gam, Text_GetString (0001916b)) put in the folder BattleSet_CareerFolders (00076a44)[the Battleset word BattleSet_Selected (0009e5b8)] by Path_InFolder (00020100), through Path_ApplyAltDrive (000200a4), as a FileWStream (FileWStream_Ctor (0004e6dc)); the assert (Assert_Report (0004ad7c), severity 5) is src\\career.cpp line 0x78 with the message car\\sm_play.gam (00076aa9); the record 0008d994 is written by 00016871(record, stream); FileWStream_Close (0004e7c8), FileWStream_Dtor (0004e71c).",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-expansion; ES1XGO disassembly at 00015380",
       "verified": {
         "bytes": "00015380+131",
         "sha1": "58989d3a52ae",
@@ -1777,8 +1777,8 @@
       "type": "function",
       "confidence": "high",
       "name": "SingleMission_RestoreRecord",
-      "description": "(): ES1GO's SingleMission_RestoreRecord (00014fd6) with both files in the battle set's folder and the record read by a call: entry 9 of the file-name table Shell_FileNames (0008d938) (sm_play.gam) put in the folder BattleSet_CareerFolders (00076a44)[the battle set word BattleSet_Selected (0009e5b8)] by Path_InFolder (00020100), through Path_ApplyAltDrive (000200a4), as a FileRStream (00047b14); the assert (Assert_Report (0004ad7c), severity 5) is src\\career.cpp line 0x81 with the message car\\sm_play.gam (00076ac8); 0001667a(the record 0008d994, stream) reads the record and FileRStream_Close (00047c00) closes the stream; entry 10 (sm_play.mec), put in the folder the same way, goes to Hangar_LoadFile (00027940).",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion; ES1XGO disassembly at 00015404",
+      "description": "(): ES1GO's SingleMission_RestoreRecord (00014fd6) with both files in the Battleset's folder and the record read by a call: entry 9 of the file-name table Shell_FileNames (0008d938) (sm_play.gam) put in the folder BattleSet_CareerFolders (00076a44)[the Battleset word BattleSet_Selected (0009e5b8)] by Path_InFolder (00020100), through Path_ApplyAltDrive (000200a4), as a FileRStream (00047b14); the assert (Assert_Report (0004ad7c), severity 5) is src\\career.cpp line 0x81 with the message car\\sm_play.gam (00076ac8); 0001667a(the record 0008d994, stream) reads the record and FileRStream_Close (00047c00) closes the stream; entry 10 (sm_play.mec), put in the folder the same way, goes to Hangar_LoadFile (00027940).",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-expansion; ES1XGO disassembly at 00015404",
       "verified": {
         "bytes": "00015404+182",
         "sha1": "667939c7fa9b",
@@ -1853,7 +1853,7 @@
       "confidence": "high",
       "name": "CareerRecord_Init",
       "description": "(record, keepKills, skipPilots): ES1GO's CareerRecord_Init (000158ff) for the expansion's 0x219-byte record: bytes +0, +1 and the words +2, +6, +8, +0xa, +0xe, +0x12 zeroed, +4 0x6a4, the outcome word 0009e5a6 zeroed, thunk 00016520(record); in Shell_Mode (0009e5a4) 1, Tech_LoadFile (0000457c)(record + 0xa8, bst\\tech_0.dat) when BattleSet_Selected (0009e5b8) is 0, bst\\tech_1.dat when it is 1 and no file for any other value; in any other mode bst\\tech_sng.dat; then +0xa8 and +0xaa set to -1 and the pilot count +0x10 to 4. When the third argument, a byte, is 0, each pilot entry below the count (+0x14 + 0x25 x i) is set up with PilotEntry_Init (00015620)(entry, keepKills) in mode 0 and for the entry +0xe names, and with PilotEntry_InitRandom (00015684)(entry) otherwise; when it is not 0 the entries are left.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansions-equipment; ES1XGO decompile at 00015c68"
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-expansions-equipment; ES1XGO decompile at 00015c68"
     },
     {
       "address": "00015e74",
@@ -1906,7 +1906,7 @@
       "type": "function",
       "confidence": "high",
       "name": "CareerRecord_CampaignWord",
-      "description": "(record), its argument removed by this function (RET 4): ES1GO's CareerRecord_CampaignWord (00016138) on the expansion's battle set g_BattleSet (00093210): the word +0 of campaign +6 of its array 00093212, or -1 (AX) when the array is null or +6 is negative or not below the count g_BattleSet (00093210).",
+      "description": "(record), its argument removed by this function (RET 4): ES1GO's CareerRecord_CampaignWord (00016138) on the expansion's Battleset g_BattleSet (00093210): the word +0 of campaign +6 of its array 00093212, or -1 (AX) when the array is null or +6 is negative or not below the count g_BattleSet (00093210).",
       "source": "ES1XGO disassembly at 000164c0",
       "verified": {
         "bytes": "000164c0+70",
@@ -1937,7 +1937,7 @@
       "confidence": "high",
       "name": "CareerRecord_Read",
       "description": "(record, stream): the expansion's career record read field by field, where the base game reads its bytes whole: +0 and +1 one byte each, the words +2 to +0x12 two bytes each, the four 0x25-byte pilot entries from +0x14, each one after the first in a record whose +0 is set tested with 000457f0(0xc, 0, its first dword) and, when that returns 0, reported through sprintf (00049c88) with \"reading career %s, game %d, crew ...\", the byte 0008dbe9 and the word 0008d7e0; then the equipment state by Tech_ReadState (000047c8)(record + 0xa8, stream), the dword +0x14b, 200 bytes of flags at +0x14f and the word +0x217 (the stream's vtable slot +0x1c).",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansions-equipment; ES1XGO decompile at 0001667c",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-expansions-equipment; ES1XGO decompile at 0001667c",
       "verified": {
         "bytes": "0001667c+501",
         "sha1": "987f7e0a7df8",
@@ -1952,7 +1952,7 @@
       "confidence": "high",
       "name": "CareerRecord_Write",
       "description": "(record, stream): CareerRecord_Read (0001667c)'s inverse: the same fields in the same order written with the stream's vtable slot +0x18, the pilot entries' test and report the same with \"writing career %s, game %d, crew ...\", and the equipment state by Tech_WriteState (000048e4)(record + 0xa8, stream).",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansions-equipment; ES1XGO decompile at 00016874",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-expansions-equipment; ES1XGO decompile at 00016874",
       "verified": {
         "bytes": "00016874+547",
         "sha1": "a1f133d13ab5",
@@ -1981,7 +1981,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Career_Transfer",
-      "description": "(roster, keep) in stack order, keep a byte: starts a battle-set-1 career from the battle-set-0 career the roster holds. The dword +5 takes CareerLog_FindOrAdd (00018afc)(CareerLog_Current (0009e5b0), the old entry at +1, whose first bytes are its name); the old entry's word +0x40 becomes 1; the battle set +9 takes BattleSet_Selected (0009e5b8) and the words +0xb and +0xd 0. Only with keep 0: the salvage dword Career_Salvage (00077c28) 100000, thunk Roster_ShuffleNameGroups (000171dc)(roster), the stock dword 0009e5ba loaded by Inventory_LoadFile from Path_InFolder (00020100)(c_armory.dat, BattleSet_CareerFolders (00076a44)[the battle set]) and Hangar_LoadFile (00027940)(Path_InFolder(car_init.dat, the same folder)). Then FileRWStream_Ctor on the new entry's +0x42 and +0x53 (Assert_Report severity 5, src\\career.cpp lines 0x359 and 0x360); the byte +0, the word +9 and the 0x18 bytes from +0xf to the first; for each of the 41 records (the word 0008d7e0 counting) CareerRecord_Init (00015c68)(record, 1, keep), and for the record +0xb names: its byte +0 set to 1, Roster_InitSquadPilots (00017244)(roster) only with keep 0, its +0x14b from Career_Salvage (00077c28), its 100 words from +0x14f into 0009e714 and its +0x217 from the word Career_AutoRepairMode (00077c30); then CareerRecord_Write (00016874)(record, the first file), Inventory_Write (the dword 0009e5ba, the first file) and Hangar_Write (00027dd4)(the second file). Both files closed, thunk Career_LoadCurrent (00017738)(roster), CareerRecord_SelectPilot (00015e74)(the record +0xb names, its dword +0xe) and Roster_ForEachPilotNoOp (00017a74)(roster). With keep set, the salvage, stock 0, the hangar and every record's pilot entries stay as they stood.",
+      "description": "(roster, keep) in stack order, keep a byte: starts a Battleset 2 career from the original campaign's career the roster holds. The dword +5 takes CareerLog_FindOrAdd (00018afc)(CareerLog_Current (0009e5b0), the old entry at +1, whose first bytes are its name); the old entry's word +0x40 becomes 1; the Battleset +9 takes BattleSet_Selected (0009e5b8) and the words +0xb and +0xd 0. Only with keep 0: the salvage dword Career_Salvage (00077c28) 100000, thunk Roster_ShuffleNameGroups (000171dc)(roster), the stock dword 0009e5ba loaded by Inventory_LoadFile from Path_InFolder (00020100)(c_armory.dat, BattleSet_CareerFolders (00076a44)[the Battleset]) and Hangar_LoadFile (00027940)(Path_InFolder(car_init.dat, the same folder)). Then FileRWStream_Ctor on the new entry's +0x42 and +0x53 (Assert_Report severity 5, src\\career.cpp lines 0x359 and 0x360); the byte +0, the word +9 and the 0x18 bytes from +0xf to the first; for each of the 41 records (the word 0008d7e0 counting) CareerRecord_Init (00015c68)(record, 1, keep), and for the record +0xb names: its byte +0 set to 1, Roster_InitSquadPilots (00017244)(roster) only with keep 0, its +0x14b from Career_Salvage (00077c28), its 100 words from +0x14f into 0009e714 and its +0x217 from the word Career_AutoRepairMode (00077c30); then CareerRecord_Write (00016874)(record, the first file), Inventory_Write (the dword 0009e5ba, the first file) and Hangar_Write (00027dd4)(the second file). Both files closed, thunk Career_LoadCurrent (00017738)(roster), CareerRecord_SelectPilot (00015e74)(the record +0xb names, its dword +0xe) and Roster_ForEachPilotNoOp (00017a74)(roster). With keep set, the salvage, stock 0, the hangar and every record's pilot entries stay as they stood.",
       "source": "ES1XGO decompile at 00016c38; Herculan/docs/es1/shell/career.md#transferring-a-career",
       "verified": {
         "bytes": "00016c38+724",
@@ -1996,7 +1996,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Career_New",
-      "description": "(roster, name) in stack order, callee-cleaned: ES1GO's Career_New (000163ac) on the roster (expansion layout: +1 the careers-log entry, +5 a dword, +9 the battle set, +0xb the current record, +0xd the word 9, +0xf the name groups, 41 records of 0x219 bytes from +0x27), with these differences. The entry is CareerLog_FindOrAdd (00018afc)(CareerLog_Current (0009e5b0), name), stored at +1. The battle set +9 takes BattleSet_Selected (0009e5b8), +0xb and +0xd 0, and the byte +0 is left as it stands (the base sets it to 1). Career_Salvage (00077c28) is 60000 in battle set 0 and 100000 otherwise. After Roster_ShuffleNameGroups (000171dc), the stock the dword 0009e5ba points to is loaded by Inventory_LoadFile (00026c38) from Path_InFolder (00020100)(c_armory.dat, BattleSet_CareerFolders (00076a44)[the battle set]) and the hangar by Hangar_LoadFile (00027940) from Path_InFolder(car_init.dat, the same folder). The asserts are career.cpp lines 0x395 and 0x39c; the header written is the byte +0, the word +9 and the 0x18 bytes from +0xf. Each record gets CareerRecord_Init (00015c68)(record, 0, 0), the counter the word 0008d7e0; the current record's salvage goes to its +0x14b, its 100 words from +0x14f to 0009e714 and Career_AutoRepairMode (00077c30) to its +0x217, Roster_InitSquadPilots (00017244) as in the base. Each record is written with CareerRecord_Write (00016874), then the stock with Inventory_Write (00026d80) and the hangar with Hangar_Write (00027dd4). Then CareerRecord_SelectPilot (00015e74)(the current record, its +0xe) and Roster_ForEachPilotNoOp (00017a74)(roster).",
+      "description": "(roster, name) in stack order, callee-cleaned: ES1GO's Career_New (000163ac) on the roster (expansion layout: +1 the careers-log entry, +5 a dword, +9 the Battleset, +0xb the current record, +0xd the word 9, +0xf the name groups, 41 records of 0x219 bytes from +0x27), with these differences. The entry is CareerLog_FindOrAdd (00018afc)(CareerLog_Current (0009e5b0), name), stored at +1. The Battleset +9 takes BattleSet_Selected (0009e5b8), +0xb and +0xd 0, and the byte +0 is left as it stands (the base sets it to 1). Career_Salvage (00077c28) is 60000 in the original campaign and 100000 otherwise. After Roster_ShuffleNameGroups (000171dc), the stock the dword 0009e5ba points to is loaded by Inventory_LoadFile (00026c38) from Path_InFolder (00020100)(c_armory.dat, BattleSet_CareerFolders (00076a44)[the Battleset]) and the hangar by Hangar_LoadFile (00027940) from Path_InFolder(car_init.dat, the same folder). The asserts are career.cpp lines 0x395 and 0x39c; the header written is the byte +0, the word +9 and the 0x18 bytes from +0xf. Each record gets CareerRecord_Init (00015c68)(record, 0, 0), the counter the word 0008d7e0; the current record's salvage goes to its +0x14b, its 100 words from +0x14f to 0009e714 and Career_AutoRepairMode (00077c30) to its +0x217, Roster_InitSquadPilots (00017244) as in the base. Each record is written with CareerRecord_Write (00016874), then the stock with Inventory_Write (00026d80) and the hangar with Hangar_Write (00027dd4). Then CareerRecord_SelectPilot (00015e74)(the current record, its +0xe) and Roster_ForEachPilotNoOp (00017a74)(roster).",
       "source": "ES1XGO decompile at 00016f0c, diffed against its ES1GO twin",
       "verified": {
         "bytes": "00016f0c+719",
@@ -2056,7 +2056,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Career_Save",
-      "description": "(roster, slot), its arguments removed by this function, the slot the low word of the second: ES1GO's Career_Save (000168b0) on the roster (expansion layout: +1 the careers-log entry, +5 a dword, +9 the battle set, +0xb the current record, +0xd the word 9, +0xf the name groups, 41 records of 0x219 bytes from +0x27), the same statements with these differences: the asserts are career.cpp lines 0x413 (data\\mission.var), 0x41d (the career file) and 0x453 (the rename); the header written is the byte +0, the word +9 and the 0x18 bytes from +0xf; record 0's +2 takes the word +0xd, the salvage Career_Salvage (00077c28) goes to +0x14b, the flags 0009e714 to the 100 words from +0x14f and Career_AutoRepairMode (00077c30) to +0x217; a slot not 0 gets record 0 through CareerRecord_Copy (00016a98)(record slot, record 0) where the base uses memmove; each record is written with CareerRecord_Write (00016874), each stock (the dwords from 0009e5ba) with Inventory_Write (00026d80). The hangar file's lists are copied through file-name entry 12 (Shell_FileNames (0008d938)) with FileRStream_Ctor (00047b14), FileRWStream_Open (0005634c), HercList_Skip (00027a80), Hangar_Write (00027dd4) and HercList_Copy (00027f8c) as in the base.",
+      "description": "(roster, slot), its arguments removed by this function, the slot the low word of the second: ES1GO's Career_Save (000168b0) on the roster (expansion layout: +1 the careers-log entry, +5 a dword, +9 the Battleset, +0xb the current record, +0xd the word 9, +0xf the name groups, 41 records of 0x219 bytes from +0x27), the same statements with these differences: the asserts are career.cpp lines 0x413 (data\\mission.var), 0x41d (the career file) and 0x453 (the rename); the header written is the byte +0, the word +9 and the 0x18 bytes from +0xf; record 0's +2 takes the word +0xd, the salvage Career_Salvage (00077c28) goes to +0x14b, the flags 0009e714 to the 100 words from +0x14f and Career_AutoRepairMode (00077c30) to +0x217; a slot not 0 gets record 0 through CareerRecord_Copy (00016a98)(record slot, record 0) where the base uses memmove; each record is written with CareerRecord_Write (00016874), each stock (the dwords from 0009e5ba) with Inventory_Write (00026d80). The hangar file's lists are copied through file-name entry 12 (Shell_FileNames (0008d938)) with FileRStream_Ctor (00047b14), FileRWStream_Open (0005634c), HercList_Skip (00027a80), Hangar_Write (00027dd4) and HercList_Copy (00027f8c) as in the base.",
       "source": "ES1XGO decompile at 00017408, diffed against its ES1GO twin",
       "verified": {
         "bytes": "00017408+813",
@@ -2071,7 +2071,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Career_LoadCurrent",
-      "description": "(roster): ES1GO's Career_LoadCurrent (00016c1e) on the roster (expansion layout: +1 the careers-log entry, +5 a dword, +9 the battle set, +0xb the current record, +0xd the word 9, +0xf the name groups, 41 records of 0x219 bytes from +0x27), with these differences: the word +0xb is set to 0, and the entry stored at +1 is the current one of CareerLog_ForBattleSet (0002005c)(BattleSet_Selected (0009e5b8)), its entries the dword +0x11 + 100 x its current word +0x17; the assert is career.cpp line 0x45b; the byte +0, the word +9 and the 0x18 bytes from +0xf are read, then each of the 41 records with CareerRecord_Read (0001667c) and its stock (the dwords from 0009e5ba) with Inventory_Read (00026c70), the counter the word 0008d7e0; then FileRStream_Close (00047c00), Roster_ActivateRecord (0001784c)(roster) and FileRStream_Dtor (00047b54).",
+      "description": "(roster): ES1GO's Career_LoadCurrent (00016c1e) on the roster (expansion layout: +1 the careers-log entry, +5 a dword, +9 the Battleset, +0xb the current record, +0xd the word 9, +0xf the name groups, 41 records of 0x219 bytes from +0x27), with these differences: the word +0xb is set to 0, and the entry stored at +1 is the current one of CareerLog_ForBattleSet (0002005c)(BattleSet_Selected (0009e5b8)), its entries the dword +0x11 + 100 x its current word +0x17; the assert is career.cpp line 0x45b; the byte +0, the word +9 and the 0x18 bytes from +0xf are read, then each of the 41 records with CareerRecord_Read (0001667c) and its stock (the dwords from 0009e5ba) with Inventory_Read (00026c70), the counter the word 0008d7e0; then FileRStream_Close (00047c00), Roster_ActivateRecord (0001784c)(roster) and FileRStream_Dtor (00047b54).",
       "source": "ES1XGO decompile at 00017738, diffed against its ES1GO twin",
       "verified": {
         "bytes": "00017738+276",
@@ -2101,7 +2101,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Career_StartMission",
-      "description": "(roster, b) in stack order, callee-cleaned: sets the roster's word +0xb to Roster_NthUsedRecord (000173b4)(roster, b); BattleSet_Load (000142ec)(g_BattleSet (00093210), the roster's battle set +9); Career_BuildMissionPath (00015db4) on the record at roster + 0x27 + 0x219 x +0xb; MsnGen_LoadMission (00032c30)(0009e562); CareerRecord_MarkTopPilots (0001609c)(the record); copies the word Mission_Kind (0009e5a8) to the record's +0xc; Mission_WriteRestore (00033610); the same statements as ES1GO's Career_StartMission (00016e93) in different code, on the expansion's roster.",
+      "description": "(roster, b) in stack order, callee-cleaned: sets the roster's word +0xb to Roster_NthUsedRecord (000173b4)(roster, b); BattleSet_Load (000142ec)(g_BattleSet (00093210), the roster's Battleset +9); Career_BuildMissionPath (00015db4) on the record at roster + 0x27 + 0x219 x +0xb; MsnGen_LoadMission (00032c30)(0009e562); CareerRecord_MarkTopPilots (0001609c)(the record); copies the word Mission_Kind (0009e5a8) to the record's +0xc; Mission_WriteRestore (00033610); the same statements as ES1GO's Career_StartMission (00016e93) in different code, on the expansion's roster.",
       "source": "ES1XGO decompile at 00017964, diffed against its ES1GO twin",
       "verified": {
         "bytes": "00017964+124",
@@ -2146,7 +2146,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Roster_BackupListLines",
-      "description": "(roster), its argument removed by this function (RET 4): ES1GO's Roster_BackupListLines (000183bd) on the expansion's roster (records of 0x219 bytes from +0x27, counted by 00017abc), with the tables chosen by the battle set word BattleSet_Selected (0009e5b8): it points 0008d7dc (the numbers) and 0008d7d8 (the starts) at 00076a6c and 00076a84 for 0 and at 00076a7c and 00076a94 otherwise, and the format by Shell_Language (00077c44): CAMPAIGN %1d: MISSION %1d (00076c67) for 0, CAMPAGNE (00076c81) for 1 and FELDZUG (00076c9b) for 2, written by sprintf (00049c88) into 0009e022 + 0x19n; for any other language the line is left as it was and its pointer still stored.",
+      "description": "(roster), its argument removed by this function (RET 4): ES1GO's Roster_BackupListLines (000183bd) on the expansion's roster (records of 0x219 bytes from +0x27, counted by 00017abc), with the tables chosen by the Battleset word BattleSet_Selected (0009e5b8): it points 0008d7dc (the numbers) and 0008d7d8 (the starts) at 00076a6c and 00076a84 for 0 and at 00076a7c and 00076a94 otherwise, and the format by Shell_Language (00077c44): CAMPAIGN %1d: MISSION %1d (00076c67) for 0, CAMPAGNE (00076c81) for 1 and FELDZUG (00076c9b) for 2, written by sprintf (00049c88) into 0009e022 + 0x19n; for any other language the line is left as it was and its pointer still stored.",
       "source": "Herculan/docs/es1/shell/career.md#the-backup-list; ES1XGO disassembly at 00017b1c",
       "verified": {
         "bytes": "00017b1c+534",
@@ -2251,7 +2251,7 @@
       "type": "function",
       "confidence": "high",
       "name": "CareerLog_FindOrAdd",
-      "description": "(log, name) in stack order, its arguments removed by this function (RET 8): ES1GO's CareerLog_FindOrAdd (00018099) on the expansion's careers log (entries +0x11, count +0x15, current +0x17, added byte +0x19) without the word: an entry matches by name alone (stricmp (00056a4c)), a filled or reused entry's +0x40 is set to 0, and the index goes to the word Career_SelectedEntries (0009e5b4) + 2 x the battle set word BattleSet_Selected (0009e5b8) in place of Career_SelectedEntry. Its files are Path_InFolder (00020100) of the name in the folder BattleSet_CareerFolders (00076a44)[battle set]: CAR_0.CAR (00076d06) and CAR_0.MEC (00076d10) for the first entry; for a new entry past the first, the least n from the entry's index up for which the folder's CAR_%d.CAR (00076d1a, through sprintf (00049c88)) matches no entry's +0x42 by a byte compare that keeps case, and CAR_%d.MEC (00076d25) of the same n. Each path that fills or reuses an entry then writes the log (CareerLog_Write (000189e8)(log, -1)), reloads it (CareerLog_Load (0001891c)(log, log), its own path) and returns the current entry; a match returns without writing.",
+      "description": "(log, name) in stack order, its arguments removed by this function (RET 8): ES1GO's CareerLog_FindOrAdd (00018099) on the expansion's careers log (entries +0x11, count +0x15, current +0x17, added byte +0x19) without the word: an entry matches by name alone (stricmp (00056a4c)), a filled or reused entry's +0x40 is set to 0, and the index goes to the word Career_SelectedEntries (0009e5b4) + 2 x the Battleset word BattleSet_Selected (0009e5b8) in place of Career_SelectedEntry. Its files are Path_InFolder (00020100) of the name in the folder BattleSet_CareerFolders (00076a44)[Battleset]: CAR_0.CAR (00076d06) and CAR_0.MEC (00076d10) for the first entry; for a new entry past the first, the least n from the entry's index up for which the folder's CAR_%d.CAR (00076d1a, through sprintf (00049c88)) matches no entry's +0x42 by a byte compare that keeps case, and CAR_%d.MEC (00076d25) of the same n. Each path that fills or reuses an entry then writes the log (CareerLog_Write (000189e8)(log, -1)), reloads it (CareerLog_Load (0001891c)(log, log), its own path) and returns the current entry; a match returns without writing.",
       "source": "Herculan/docs/es1/formats/career-log-and-player-mec.md#the-expansions-careers-logs; es2_naming.py diff ES1GO 00018099 ES1XGO 00018afc",
       "verified": {
         "bytes": "00018afc+911",
@@ -2829,7 +2829,7 @@
       "confidence": "high",
       "name": "StrList_Get",
       "description": "(list, index) in stack order, callee-cleaned: the first name when the count +0 is 1, else name index of the pointer array +2, with no bounds test; the same statements as ES1GO's StrList_Get (00020254) in different code.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#name-lists",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#name-lists",
       "verified": {
         "bytes": "0001f92c+43",
         "sha1": "16172075eacc",
@@ -2858,8 +2858,8 @@
       "type": "function",
       "confidence": "high",
       "name": "Shell_LoadData",
-      "description": "(): ES1GO's Shell_LoadData (00020630) over the expansion's globals, with these differences. Option 17 of Prefs_Options (0009daa5) goes into the battle set word BattleSet_Selected (0009e5b8). eng\\watext.bin, fre\\ or ger\\ by Shell_Language (00077c44) (VolRStream_Ctor (00046a44), VolRStream_Open (00046cd8); with any other language no file is opened before the load) goes into the text table 0008d928, and its line 0x2e is formatted by sprintf (00049c88) with the format 00077d52 into 000754dc. HercResources_Load (00020dc0) comes before the four loads 0002135c, 00021a70, LoadDamageDat_Shell (00035b98) and 00021d60, and the art banks (00021f7c) are loaded unless Shell_LowMemory (00077c41) is set. Two careers logs are loaded, CareerLog_Load (0001891c)(Career_Log0 (0008dbb0), file-name entry 0xd) and (Career_Log1 (0008dbcc), entry 0xe), and their current entries (+0x17) go into the words Career_SelectedEntries (0009e5b4) and 0009e5b6, 0 when negative. Then Inventory_AllocAll (00026a4c), Shell_SelectBattleSetTables (00020084), BattleSet_Load (000142ec)(g_BattleSet (00093210), the battle set word pushed as a dword) and ShellMusic_LoadBattleSetSongs (000416b8). The 14 font handles from 0004592c are 0009e514 to 0009e548, 0009e530 a copy of 0009e528.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion; ES1XGO disassembly at 0001fd00",
+      "description": "(): ES1GO's Shell_LoadData (00020630) over the expansion's globals, with these differences. Option 17 of Prefs_Options (0009daa5) goes into the Battleset word BattleSet_Selected (0009e5b8). eng\\watext.bin, fre\\ or ger\\ by Shell_Language (00077c44) (VolRStream_Ctor (00046a44), VolRStream_Open (00046cd8); with any other language no file is opened before the load) goes into the text table 0008d928, and its line 0x2e is formatted by sprintf (00049c88) with the format 00077d52 into 000754dc. HercResources_Load (00020dc0) comes before the four loads 0002135c, 00021a70, LoadDamageDat_Shell (00035b98) and 00021d60, and the art banks (00021f7c) are loaded unless Shell_LowMemory (00077c41) is set. Two careers logs are loaded, CareerLog_Load (0001891c)(Career_Log0 (0008dbb0), file-name entry 0xd) and (Career_Log1 (0008dbcc), entry 0xe), and their current entries (+0x17) go into the words Career_SelectedEntries (0009e5b4) and 0009e5b6, 0 when negative. Then Inventory_AllocAll (00026a4c), Shell_SelectBattleSetTables (00020084), BattleSet_Load (000142ec)(g_BattleSet (00093210), the Battleset word pushed as a dword) and ShellMusic_LoadBattleSetSongs (000416b8). The 14 font handles from 0004592c are 0009e514 to 0009e548, 0009e530 a copy of 0009e528.",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-expansion; ES1XGO disassembly at 0001fd00",
       "verified": {
         "bytes": "0001fd00+800",
         "sha1": "92190b091ef3",
@@ -2873,7 +2873,7 @@
       "type": "function",
       "confidence": "high",
       "name": "CareerLog_ForBattleSet",
-      "description": "(battle set), its argument removed by this function (RET 4): the careers log of a battle set word, sign-extended: Career_Log0 (0008dbb0) for 0, Career_Log1 (0008dbcc) for 1, and the word itself as the address for any other.",
+      "description": "(Battleset), its argument removed by this function (RET 4): the careers log of a Battleset word, sign-extended: Career_Log0 (0008dbb0) for 0, Career_Log1 (0008dbcc) for 1, and the word itself as the address for any other.",
       "source": "Herculan/docs/es1/formats/career-log-and-player-mec.md#the-expansions-careers-logs; ES1XGO disassembly at 0002005c",
       "verified": {
         "bytes": "0002005c+40",
@@ -2888,8 +2888,8 @@
       "type": "function",
       "confidence": "high",
       "name": "Shell_SelectBattleSetTables",
-      "description": "(): the current careers log CareerLog_Current (0009e5b0) = CareerLog_ForBattleSet (0002005c)(the battle set word BattleSet_Selected (0009e5b8), pushed as a dword), then BattleSet_SelectCampaignWords (00014280) and Inventory_ResizeAll (00026a78).",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion; ES1XGO disassembly at 00020084",
+      "description": "(): the current careers log CareerLog_Current (0009e5b0) = CareerLog_ForBattleSet (0002005c)(the Battleset word BattleSet_Selected (0009e5b8), pushed as a dword), then BattleSet_SelectCampaignWords (00014280) and Inventory_ResizeAll (00026a78).",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-expansion; ES1XGO disassembly at 00020084",
       "verified": {
         "bytes": "00020084+31",
         "sha1": "5ae86ebf9d02",
@@ -3968,7 +3968,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Inventory_Ctor",
-      "description": "(stock, n): ES1GO's Inventory_Ctor (00027d0d) for the expansion's 8-byte stock: n stored at the int16 stack count +2, and the battle set's 17 or 22 at the slots in use +0 by Inventory_SetBattleSetCount (00026b0c)(stock); when n is not 0 the dword +4 set to __vec_new (0004c040)(00026b6a, n, 6, 0), the call shape of the base's __vec_new of n 6-byte stacks. es2_xref finds one call, from Inventory_AllocAll (00026a4c), which passes 0x16, so every stock has 22 stacks whatever the battle set.",
+      "description": "(stock, n): ES1GO's Inventory_Ctor (00027d0d) for the expansion's 8-byte stock: n stored at the int16 stack count +2, and the Battleset's 17 or 22 at the slots in use +0 by Inventory_SetBattleSetCount (00026b0c)(stock); when n is not 0 the dword +4 set to __vec_new (0004c040)(00026b6a, n, 6, 0), the call shape of the base's __vec_new of n 6-byte stacks. es2_xref finds one call, from Inventory_AllocAll (00026a4c), which passes 0x16, so every stock has 22 stacks whatever the Battleset.",
       "source": "ES1XGO decompile at 00026b34",
       "verified": {
         "bytes": "00026b34+54",
@@ -4058,7 +4058,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Inventory_Write",
-      "description": "(stock, stream) in stack order, callee-cleaned: ES1GO's Inventory_Write (00027f88) for the expansion's stock: writes through the stream's slot +0x18 the int16 slots in use +0, the battle set's 17 or 22, then for every slot below it its index and its stack with WordStack_Write (0003c724).",
+      "description": "(stock, stream) in stack order, callee-cleaned: ES1GO's Inventory_Write (00027f88) for the expansion's stock: writes through the stream's slot +0x18 the int16 slots in use +0, the Battleset's 17 or 22, then for every slot below it its index and its stack with WordStack_Write (0003c724).",
       "source": "ES1XGO decompile at 00026d80",
       "verified": {
         "bytes": "00026d80+134",
@@ -4313,8 +4313,8 @@
       "type": "function",
       "confidence": "high",
       "name": "Hangar_ReloadSelectedLoadout",
-      "description": "(): ES1GO's Hangar_ReloadSelectedLoadout (00028ec9) with the file in the battle set's folder: unless the mode word Shell_Mode (0009e5a4) is 1, entry 10 of the file-name table Shell_FileNames (0008d938) (sm_play.mec) put in the folder BattleSet_CareerFolders (00076a44)[the battle set word BattleSet_Selected (0009e5b8)] by Path_InFolder (00020100), through Path_ApplyAltDrive (000200a4), is opened as a FileRStream (00047b14) and passed to HercList_RefitSelectedFromStream's twin 00027bfd, then closed (FileRStream_Close (00047c00)) and destroyed (FileRStream_Dtor (00047b54)).",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion; ES1XGO disassembly at 00027b98",
+      "description": "(): ES1GO's Hangar_ReloadSelectedLoadout (00028ec9) with the file in the Battleset's folder: unless the mode word Shell_Mode (0009e5a4) is 1, entry 10 of the file-name table Shell_FileNames (0008d938) (sm_play.mec) put in the folder BattleSet_CareerFolders (00076a44)[the Battleset word BattleSet_Selected (0009e5b8)] by Path_InFolder (00020100), through Path_ApplyAltDrive (000200a4), is opened as a FileRStream (00047b14) and passed to HercList_RefitSelectedFromStream's twin 00027bfd, then closed (FileRStream_Close (00047c00)) and destroyed (FileRStream_Dtor (00047b54)).",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-expansion; ES1XGO disassembly at 00027b98",
       "verified": {
         "bytes": "00027b98+101",
         "sha1": "7e7731fd46b7",
@@ -4433,8 +4433,8 @@
       "type": "function",
       "confidence": "high",
       "name": "BattleSet_PlayOpening",
-      "description": "(): battle set 1's opening, for any battle set word BattleSet_Selected (0009e5b8) but 0 (nothing for 0). Calls the cursor-hide routine at 0007e708; takes the keyboard (Input_GetKeyboardDevice_Thunk's twin 00026993) off its subscribers 00013214 and 0001322c (Keyboard_RemoveSubscriber's twin 0001f5e6) and the codes 0007a7b4 of 00057a88 (Keyboard_RemoveSubscriberCodes's twin 0001f6e4); fills the full-screen rect 0008d980 (copied by 00029289) in colour 0x1f through Raster_FillFrameRectColours (00045a7c)(0x1f, 0x1f) and again on the page word 00077c08 through Raster_FillFrameRectColoursOnPage (00045aec); plays Anm_Play's twin 00013a04(1, 0xb, 0009e54c); clears the byte 00077c13; gives the sound manager 0007a5e4, when there is one, res32\\text.hmp as song 0xe (SoundManager_SetSampleName's twin SoundManager_SetSampleName (0003e86c)) and plays song 0xe (ShellMusic_Play's twin 000201d0); plays intro1.ttm, intro2.ttm and intro3.ttm with Shell_PlayTtm's twin 00038308 for Shell_Language (00077c44) 0, fr_itxt1 to fr_itxt3.ttm for 1 and gr_itxt1 to gr_itxt3.ttm for 2, none for any other; stops the song (ShellMusic_Stop's twin 00020180); with Shell_LowMemory (00077c41) or the byte Shell_PlayIntro (00077c42) set plays fmi_int.ttm (00078418), otherwise flic\\mi_int1.dfl through 0000033c(0x43, 0x29f630, the name) and fmi_int.ttm (00078435) when that answers 0; puts the keyboard's two subscribers back with the words 00076650 and 0007664c (Keyboard_AddSubscriber (0001f597)) and the codes (Keyboard_AddSubscriberCodes (0001f690)); clears the byte 0007838f.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion; ES1XGO disassembly at 000290bc",
+      "description": "(): Battleset 2's opening, for any Battleset word BattleSet_Selected (0009e5b8) but 0 (nothing for 0). Calls the cursor-hide routine at 0007e708; takes the keyboard (Input_GetKeyboardDevice_Thunk's twin 00026993) off its subscribers 00013214 and 0001322c (Keyboard_RemoveSubscriber's twin 0001f5e6) and the codes 0007a7b4 of 00057a88 (Keyboard_RemoveSubscriberCodes's twin 0001f6e4); fills the full-screen rect 0008d980 (copied by 00029289) in colour 0x1f through Raster_FillFrameRectColours (00045a7c)(0x1f, 0x1f) and again on the page word 00077c08 through Raster_FillFrameRectColoursOnPage (00045aec); plays Anm_Play's twin 00013a04(1, 0xb, 0009e54c); clears the byte 00077c13; gives the sound manager 0007a5e4, when there is one, res32\\text.hmp as song 0xe (SoundManager_SetSampleName's twin SoundManager_SetSampleName (0003e86c)) and plays song 0xe (ShellMusic_Play's twin 000201d0); plays intro1.ttm, intro2.ttm and intro3.ttm with Shell_PlayTtm's twin 00038308 for Shell_Language (00077c44) 0, fr_itxt1 to fr_itxt3.ttm for 1 and gr_itxt1 to gr_itxt3.ttm for 2, none for any other; stops the song (ShellMusic_Stop's twin 00020180); with Shell_LowMemory (00077c41) or the byte Shell_PlayIntro (00077c42) set plays fmi_int.ttm (00078418), otherwise flic\\mi_int1.dfl through 0000033c(0x43, 0x29f630, the name) and fmi_int.ttm (00078435) when that answers 0; puts the keyboard's two subscribers back with the words 00076650 and 0007664c (Keyboard_AddSubscriber (0001f597)) and the codes (Keyboard_AddSubscriberCodes (0001f690)); clears the byte 0007838f.",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-expansion; ES1XGO disassembly at 000290bc",
       "verified": {
         "bytes": "000290bc+461",
         "sha1": "d985e875ec54",
@@ -4509,7 +4509,7 @@
       "confidence": "high",
       "name": "NewCareerAlert_OnMessage",
       "description": "(menu, message), its arguments removed by this function (RET 8): ES1GO's NewCareerAlert_OnMessage (0002aeec) with a second case and the opening in place of the message-box kind. For a target +6 of 0x459: the byte Career_Roster (0008dbe8) becomes (the byte + 1) mod 4, and control 0x45e (DUIWindow_FindEnabledControlById (0001bd38)) gets the word of Career_DifficultyLines (00076a58) at it through its slot +0x24. For 100: control 103's text (slot +0x30), Career_New (00016f0c)(the roster Career_Roster (0008dbe8), text), Career_StartMission (00017964)(the roster, 0), Shell_PrepareMission's twin 000292f4, the target 0x5d2 (1490), anm\\esiege3.anm formatted by sprintf (00049c88) into 0009e54c, the byte 00077c13 = 1, then BattleSet_PlayOpening (000290bc) and no MessageBox_SetKind.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion; ES1XGO disassembly at 00029d60",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-expansion; ES1XGO disassembly at 00029d60",
       "verified": {
         "bytes": "00029d60+242",
         "sha1": "3df4d196dbd4",
@@ -4538,8 +4538,8 @@
       "type": "function",
       "confidence": "high",
       "name": "BattleSetDialog_OnMessage",
-      "description": "(dialog, message), its arguments removed by this function (RET 8): the expansion's handler of the picker 1330, by the message's target +6 among the four ids at 0007858c (100, 101, 102, 1300), its targets 0002a89c, 0002a99e, 0002a9c7 and 0002a9ee in the four dwords after (REPNE SCASD); the cases 0002a89c to 0002a9ed are outside Ghidra's function and were read in the image's bytes. 100, LOAD: list 1331 (0x533, through DUIWindow_FindEnabledControlById (0001bd38)) gives its selected line through its slot +0x2c into the battle set word BattleSet_Selected (0009e5b8); BattleSet_Load (000142ec)(g_BattleSet (00093210), the line), Shell_SelectBattleSetTables (00020084), ShellMusic_LoadBattleSetSongs (000416b8); the byte Career_Loaded (0007838e) = 0; TRANSFER, 0x53c (DUIWindow_FindControlById (0001bda8)), gets the word +0x19 = 0 and the byte +0x1f = 1 when the battle set word is not 0 and battle set 0's log count 0008dbc5 is not 0, otherwise +0x19 = 2 and +0x1f = 1; Prefs_SetOption (00009be8)(1, the word, 17), Prefs_CommitAll (00009b34)(1), Prefs_Save (00009af4); then, when the word is not 0, the mode word Shell_Mode (0009e5a4) is 1, battle set 1's log count 0008dbe1 is 0 and 0008dbc5 is above 0, the target becomes 0x53c (1340). 101: list 1331's slot +0x1c. 102: its slot +0x20. 1300: nothing.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion; capstone disassembly of 0002a874-0002a9f7",
+      "description": "(dialog, message), its arguments removed by this function (RET 8): the expansion's handler of the picker 1330, by the message's target +6 among the four ids at 0007858c (100, 101, 102, 1300), its targets 0002a89c, 0002a99e, 0002a9c7 and 0002a9ee in the four dwords after (REPNE SCASD); the cases 0002a89c to 0002a9ed are outside Ghidra's function and were read in the image's bytes. 100, LOAD: list 1331 (0x533, through DUIWindow_FindEnabledControlById (0001bd38)) gives its selected line through its slot +0x2c into the Battleset word BattleSet_Selected (0009e5b8); BattleSet_Load (000142ec)(g_BattleSet (00093210), the line), Shell_SelectBattleSetTables (00020084), ShellMusic_LoadBattleSetSongs (000416b8); the byte Career_Loaded (0007838e) = 0; TRANSFER, 0x53c (DUIWindow_FindControlById (0001bda8)), gets the word +0x19 = 0 and the byte +0x1f = 1 when the Battleset word is not 0 and the original campaign's log count 0008dbc5 is not 0, otherwise +0x19 = 2 and +0x1f = 1; Prefs_SetOption (00009be8)(1, the word, 17), Prefs_CommitAll (00009b34)(1), Prefs_Save (00009af4); then, when the word is not 0, the mode word Shell_Mode (0009e5a4) is 1, Battleset 2's log count 0008dbe1 is 0 and 0008dbc5 is above 0, the target becomes 0x53c (1340). 101: list 1331's slot +0x1c. 102: its slot +0x20. 1300: nothing.",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-expansion; capstone disassembly of 0002a874-0002a9f7",
       "verified": {
         "bytes": "0002a874+387",
         "sha1": "70d5c64a6d58",
@@ -4781,7 +4781,7 @@
       "type": "function",
       "confidence": "high",
       "name": "MsnGen_LoadMission",
-      "description": "(path): ES1GO's MsnGen_LoadMission (00035873) with these differences. The career records are 0x219 bytes apart, and the call that sets up the single mission's record 0008d994 (00015c68) takes a third argument, 0. The asserts are mg.cpp lines 0x4e4 (data\\script.dat) and 0x527 (data\\mission.var). In mode 1 (Shell_Mode 0009e5a4) header word 7 is the word of 00076a58 the roster's byte 0008dbe8 indexes, and word 0 the word the career record's campaign indexes in 000789e0 in battle set 0 and in 000789f0 in any other (BattleSet_Selected 0009e5b8). In mode 0 sm_init.dat is loaded from, and entry 10 of the file-name table saved to, the folder BattleSet_CareerFolders (00076a44)[BattleSet_Selected]; member 0's slot +8 is HercResources_ChassisIndex (000225cc) of its mech record's type +0x30, not the type itself, with no test that the slot holds a HERC; a later member's mount count is the word of the array [00077f28] at HercResources_ChassisIndex of its type, with no test for -1.",
+      "description": "(path): ES1GO's MsnGen_LoadMission (00035873) with these differences. The career records are 0x219 bytes apart, and the call that sets up the single mission's record 0008d994 (00015c68) takes a third argument, 0. The asserts are mg.cpp lines 0x4e4 (data\\script.dat) and 0x527 (data\\mission.var). In mode 1 (Shell_Mode 0009e5a4) header word 7 is the word of 00076a58 the roster's byte 0008dbe8 indexes, and word 0 the word the career record's campaign indexes in 000789e0 in the original campaign and in 000789f0 in any other (BattleSet_Selected 0009e5b8). In mode 0 sm_init.dat is loaded from, and entry 10 of the file-name table saved to, the folder BattleSet_CareerFolders (00076a44)[BattleSet_Selected]; member 0's slot +8 is HercResources_ChassisIndex (000225cc) of its mech record's type +0x30, not the type itself, with no test that the slot holds a HERC; a later member's mount count is the word of the array [00077f28] at HercResources_ChassisIndex of its type, with no test for -1.",
       "source": "ES1XGO decompile at 00032c30, against its ES1GO twin",
       "verified": {
         "bytes": "00032c30+1968",
@@ -4811,8 +4811,8 @@
       "type": "function",
       "confidence": "high",
       "name": "SingleMission_Start",
-      "description": "(): ES1GO's SingleMission_Start (00036807) with the stock file in the battle set's folder: Inventory_LoadFile (00026c38)(the dword 0009e5ba, Path_InFolder (00020100)(s_armory.dat (00078bc8), BattleSet_CareerFolders (00076a44)[the battle set word BattleSet_Selected (0009e5b8)])); SingleMission_BuildPath's twin 000338e4(the dword Mission_Kind (0009e5a8)); MsnGen_LoadMission's twin 00032c30(0009e562); Mission_WriteRestore's twin 00033610.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion; ES1XGO disassembly at 00033aa0",
+      "description": "(): ES1GO's SingleMission_Start (00036807) with the stock file in the Battleset's folder: Inventory_LoadFile (00026c38)(the dword 0009e5ba, Path_InFolder (00020100)(s_armory.dat (00078bc8), BattleSet_CareerFolders (00076a44)[the Battleset word BattleSet_Selected (0009e5b8)])); SingleMission_BuildPath's twin 000338e4(the dword Mission_Kind (0009e5a8)); MsnGen_LoadMission's twin 00032c30(0009e562); Mission_WriteRestore's twin 00033610.",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-expansion; ES1XGO disassembly at 00033aa0",
       "verified": {
         "bytes": "00033aa0+67",
         "sha1": "b97b111576e3",
@@ -4961,7 +4961,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Menu_ListLines",
-      "description": "(id), its argument removed by this function (RET 4): ES1GO's Menu_ListLines (0003750d), the lines of a kind-15 list box, through the REPNE SCASD table of 29 ids at 00078dec and their cases at +0x74, in bytes Ghidra left undefined: the base's 28 and 1341. An id not in the table returns WaText_LinesFromList (0003456c)(00078c88), an empty list. 1002 returns CareerLog_CurrentNameArray (00018ef0)(CareerLog_Current (0009e5b0)); 1202 CareerLog_NameArray (00018f6c) of CareerLog_Current and 1341 of battle set 0's log Career_Log0 (0008dbb0); 1223 Roster_BackupListLines (00017b1c)(Career_Roster (0008dbe8)); 1808 the lines of Arming_BuildWeaponList (000342d0)(-1, -1); 1921, 1924, 1925 and 1926 00034904(id). With WaText_NumberLine (000345e0)(value, line): 1907 Career_Salvage (00077c28) on 0xc7; 1906 Repair_HercCost (00035fa0)(100, the HERC in slot Hangar_SelectedSlot (00078264) of the array at Hangar_Slots (00078270)) on 0xc8, 0 with no slot or HERC; 1927 Repair_UnitValueCost (00035f0c)(1, Herc_GetStatus (00023fd0)(HERC, 0, 0x784), 0, 0x784, HercResources_ChassisIndex (000225cc)(the HERC's chassis word +0)) on 0xc8, the status 0 and the index -1 with no HERC; 1923 0 on 0xc9. The rest are WaText_LinesFromList of a word list: 1101 00078d4c, lines 0x24-0x2a; 1116 00078ca8, 8 and 9; 1117 00078cb0, 0xa and 0xb; 1118 00078d2c, 0x17-0x1a; 1119 00078cb8, 0xc and 4; 1120 00078cc0, 0xd-0xf; 1314 and 1315 00078c8c, 2 and 3; 1316 00078c94, 4-7; 1318 00078ca0, 0x10-0x12; 1331 00078cc8, 0x13 and 0x14; 1903 00078d38, 0x1b-0x23, nine; 1904 00078cd0, 0x5e-0x83, its first pointer replaced in Shell_Mode (0009e5a4) 1 by the dword 0008dbe9, the career's name CareerStatsHotspot_Draw (00017d34) draws; 1905 and 1922 00078d20, 0x84-0x88; 1809 00078dbc, 0x45, 0x46, 0x47 and 0x49.",
+      "description": "(id), its argument removed by this function (RET 4): ES1GO's Menu_ListLines (0003750d), the lines of a kind-15 list box, through the REPNE SCASD table of 29 ids at 00078dec and their cases at +0x74, in bytes Ghidra left undefined: the base's 28 and 1341. An id not in the table returns WaText_LinesFromList (0003456c)(00078c88), an empty list. 1002 returns CareerLog_CurrentNameArray (00018ef0)(CareerLog_Current (0009e5b0)); 1202 CareerLog_NameArray (00018f6c) of CareerLog_Current and 1341 of the original campaign's log Career_Log0 (0008dbb0); 1223 Roster_BackupListLines (00017b1c)(Career_Roster (0008dbe8)); 1808 the lines of Arming_BuildWeaponList (000342d0)(-1, -1); 1921, 1924, 1925 and 1926 00034904(id). With WaText_NumberLine (000345e0)(value, line): 1907 Career_Salvage (00077c28) on 0xc7; 1906 Repair_HercCost (00035fa0)(100, the HERC in slot Hangar_SelectedSlot (00078264) of the array at Hangar_Slots (00078270)) on 0xc8, 0 with no slot or HERC; 1927 Repair_UnitValueCost (00035f0c)(1, Herc_GetStatus (00023fd0)(HERC, 0, 0x784), 0, 0x784, HercResources_ChassisIndex (000225cc)(the HERC's chassis word +0)) on 0xc8, the status 0 and the index -1 with no HERC; 1923 0 on 0xc9. The rest are WaText_LinesFromList of a word list: 1101 00078d4c, lines 0x24-0x2a; 1116 00078ca8, 8 and 9; 1117 00078cb0, 0xa and 0xb; 1118 00078d2c, 0x17-0x1a; 1119 00078cb8, 0xc and 4; 1120 00078cc0, 0xd-0xf; 1314 and 1315 00078c8c, 2 and 3; 1316 00078c94, 4-7; 1318 00078ca0, 0x10-0x12; 1331 00078cc8, 0x13 and 0x14; 1903 00078d38, 0x1b-0x23, nine; 1904 00078cd0, 0x5e-0x83, its first pointer replaced in Shell_Mode (0009e5a4) 1 by the dword 0008dbe9, the career's name CareerStatsHotspot_Draw (00017d34) draws; 1905 and 1922 00078d20, 0x84-0x88; 1809 00078dbc, 0x45, 0x46, 0x47 and 0x49.",
       "source": "Herculan/docs/herculan/plan-es1-expansion.md#modules (module 2 part B); ES1XGO disassembly at 00034674",
       "verified": {
         "bytes": "00034674+654",
@@ -5006,7 +5006,7 @@
       "type": "function",
       "confidence": "high",
       "name": "MessageBox_OpeningLine",
-      "description": "(): the word of the opening-line table at the current career record's campaign and the line counter 00078fe6, for the record 0008dbf3 of the expansion's roster (campaign word at 0008dc15 + 0x219 x 0008dbf3): MessageBox_OpeningLines0 (00078fe8) + campaign x 0x16 + 2 x counter when the battle set word BattleSet_Selected (0009e5b8) is 0, and MessageBox_OpeningLines1 (00079098) + campaign x 0x2e + 2 x counter otherwise; returned in AX.",
+      "description": "(): the word of the opening-line table at the current career record's campaign and the line counter 00078fe6, for the record 0008dbf3 of the expansion's roster (campaign word at 0008dc15 + 0x219 x 0008dbf3): MessageBox_OpeningLines0 (00078fe8) + campaign x 0x16 + 2 x counter when the Battleset word BattleSet_Selected (0009e5b8) is 0, and MessageBox_OpeningLines1 (00079098) + campaign x 0x2e + 2 x counter otherwise; returned in AX.",
       "source": "Herculan/docs/es1/shell/message-box.md#the-kinds; ES1XGO disassembly at 00034d24",
       "verified": {
         "bytes": "00034d24+126",
@@ -5021,7 +5021,7 @@
       "type": "function",
       "confidence": "high",
       "name": "MessageBox_PickT1Line",
-      "description": "(kind), its argument removed by this function (RET 4): ES1GO's MessageBox_PickT1Line (00037bf0) on the expansion's globals (the line word 00079124, the second line 00079126, the random state Shell_RandomState (0008d840) through Math_RandomBelow (00035b38), the hangar slots Hangar_Slots (00078270), CareerRecord_Current's twin 00015330, Herc_OverallCondition (00023fb8), the losses word 00076a4e), with three differences in kind 7: the text compared with the new technology's text 000754dc is line 0x2e of the text table 0008d928 (Text_GetString (0001916b)) in place of a fixed string; next, while the second line is still -1 and the word 00076a4e is 1, it becomes 0x12; and the second line 0x22 of a condition of 96 and above needs the dword 00077c2c above 20000 when the battle set word BattleSet_Selected (0009e5b8) is 0 and above 100000 when it is 1, compared unsigned, and is never set for any other word.",
+      "description": "(kind), its argument removed by this function (RET 4): ES1GO's MessageBox_PickT1Line (00037bf0) on the expansion's globals (the line word 00079124, the second line 00079126, the random state Shell_RandomState (0008d840) through Math_RandomBelow (00035b38), the hangar slots Hangar_Slots (00078270), CareerRecord_Current's twin 00015330, Herc_OverallCondition (00023fb8), the losses word 00076a4e), with three differences in kind 7: the text compared with the new technology's text 000754dc is line 0x2e of the text table 0008d928 (Text_GetString (0001916b)) in place of a fixed string; next, while the second line is still -1 and the word 00076a4e is 1, it becomes 0x12; and the second line 0x22 of a condition of 96 and above needs the dword 00077c2c above 20000 when the Battleset word BattleSet_Selected (0009e5b8) is 0 and above 100000 when it is 1, compared unsigned, and is never set for any other word.",
       "source": "Herculan/docs/es1/shell/message-box.md#the-kinds; es2_naming.py diff ES1GO 00037bf0 ES1XGO 00034da4",
       "verified": {
         "bytes": "00034da4+501",
@@ -5066,7 +5066,7 @@
       "type": "function",
       "confidence": "high",
       "name": "DigitalDialog_ShowMessage",
-      "description": "(message), its argument removed by this function (RET 4): ES1GO's DigitalDialog_ShowMessage (00037edd) on the expansion's globals (records of 0x219 bytes, the current record 0008dbf3, the battle set g_BattleSet (00093210), the line word MessageBox_Line (0009e5aa), the dialog 0008d948), with these differences. Each file name is formatted as %s<name> with the folder eng\\, fre\\ or ger\\ (0007917e, 00079183, 00079188) by Shell_Language (00077c44), none for any other language. Kind 2's file is %sG%d_text.bin (0007918d) of the battle set word BattleSet_Selected (0009e5b8); its line is read from MessageBox_OpeningLines0 (00078fe8) (0x16 bytes a campaign) for battle set 0 and from MessageBox_OpeningLines1 (00079098) (0x2e) otherwise, at the line counter 00078fe6; its track is the campaign's word of MessageBox_OpeningTracks0 (00078fd0) for battle set 0 and of MessageBox_OpeningTracks1 (00078fe0) otherwise, with no 0xf added, compared with and stored into the track word 000795b0, setting the byte 00077c11. Callees: RenderContext_GetFullScreen's twin 000462a4, Ttm_SetDefaultContext's twin 00041a90, sprintf (00049c88), MessageBox_PickT1Line (00034da4), Ttm_SetMode (00041bd4), Mission_OutcomeGrade's twin 00033ae4, Math_RandomBelow (00035b38), Dialog_LoadFromFile's twin 00019580.",
+      "description": "(message), its argument removed by this function (RET 4): ES1GO's DigitalDialog_ShowMessage (00037edd) on the expansion's globals (records of 0x219 bytes, the current record 0008dbf3, the Battleset g_BattleSet (00093210), the line word MessageBox_Line (0009e5aa), the dialog 0008d948), with these differences. Each file name is formatted as %s<name> with the folder eng\\, fre\\ or ger\\ (0007917e, 00079183, 00079188) by Shell_Language (00077c44), none for any other language. Kind 2's file is %sG%d_text.bin (0007918d) of the Battleset word BattleSet_Selected (0009e5b8); its line is read from MessageBox_OpeningLines0 (00078fe8) (0x16 bytes a campaign) for the original campaign and from MessageBox_OpeningLines1 (00079098) (0x2e) otherwise, at the line counter 00078fe6; its track is the campaign's word of MessageBox_OpeningTracks0 (00078fd0) for the original campaign and of MessageBox_OpeningTracks1 (00078fe0) otherwise, with no 0xf added, compared with and stored into the track word 000795b0, setting the byte 00077c11. Callees: RenderContext_GetFullScreen's twin 000462a4, Ttm_SetDefaultContext's twin 00041a90, sprintf (00049c88), MessageBox_PickT1Line (00034da4), Ttm_SetMode (00041bd4), Mission_OutcomeGrade's twin 00033ae4, Math_RandomBelow (00035b38), Dialog_LoadFromFile's twin 00019580.",
       "source": "Herculan/docs/es1/shell/message-box.md#the-kinds; es2_naming.py diff ES1GO 00037edd ES1XGO 00035080",
       "verified": {
         "bytes": "00035080+1135",
@@ -5111,7 +5111,7 @@
       "type": "function",
       "confidence": "high",
       "name": "MessageBox_Answer",
-      "description": "(box, input), its arguments removed by this function (RET 8): ES1GO's MessageBox_Answer (0003837f) on the expansion's globals (the line counter 00078fe6, the kind 7 lines 00079124, the next screens 00079218, the pending message Shell_PendingMessage (00077bec), the mode word Shell_Mode (0009e5a4), the raster slot 0007e718, the display 0009eaf0), with three differences: the default case posts the message and closes the box without the base's raster-slot call; kind 2's next line is the one MessageBox_OpeningLine (00034d24) answers, the scene played when it is -1; and that scene is chosen by the battle set word BattleSet_Selected (0009e5b8) and Shell_Language (00077c44) for the current record's campaign. Battle set 0: a_camni.ttm, d_camni.ttm, b_camni.ttm and g_camni.ttm in English, fra_cama, fra_camd, fra_camb and fra_camg.ttm in French and ger_cama to ger_camg.ttm in German, for campaign 0, 1 and 2, 3 and 4, and 5 to 7 as the base's; any other battle set: campaign 0 e_camni.ttm, e_fcamni.ttm or e_gcamni.ttm, 1 t_camni.ttm, t_fcamni.ttm or t_gcamni.ttm, 2 g_camni.ttm, fra_camg.ttm or ger_camg.ttm. Any other campaign or language leaves the name buffer unwritten.",
+      "description": "(box, input), its arguments removed by this function (RET 8): ES1GO's MessageBox_Answer (0003837f) on the expansion's globals (the line counter 00078fe6, the kind 7 lines 00079124, the next screens 00079218, the pending message Shell_PendingMessage (00077bec), the mode word Shell_Mode (0009e5a4), the raster slot 0007e718, the display 0009eaf0), with three differences: the default case posts the message and closes the box without the base's raster-slot call; kind 2's next line is the one MessageBox_OpeningLine (00034d24) answers, the scene played when it is -1; and that scene is chosen by the Battleset word BattleSet_Selected (0009e5b8) and Shell_Language (00077c44) for the current record's campaign. The original campaign: a_camni.ttm, d_camni.ttm, b_camni.ttm and g_camni.ttm in English, fra_cama, fra_camd, fra_camb and fra_camg.ttm in French and ger_cama to ger_camg.ttm in German, for campaign 0, 1 and 2, 3 and 4, and 5 to 7 as the base's; any other Battleset: campaign 0 e_camni.ttm, e_fcamni.ttm or e_gcamni.ttm, 1 t_camni.ttm, t_fcamni.ttm or t_gcamni.ttm, 2 g_camni.ttm, fra_camg.ttm or ger_camg.ttm. Any other campaign or language leaves the name buffer unwritten.",
       "source": "Herculan/docs/es1/shell/message-box.md#the-kinds; es2_naming.py diff ES1GO 0003837f ES1XGO 000355a8",
       "verified": {
         "bytes": "000355a8+1251",
@@ -5246,7 +5246,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Menu_Open",
-      "description": "(menu, number), its arguments removed by this function: ES1GO's Menu_Open (0003969e) with the button lines 0xe further on: 1200 with no careers PROCEED 0xcc and NEW 0xcb, otherwise 0xcd and 0xca; 2000's marked HERC SCRAP 0xdb; 1700 in Shell_Mode 1 BEGIN 0xce and BRIEFING 0xd1, or 0xcf and 0xd0. 1000's and 1200's career counts are the current log's, CareerLog_Current (0009e5b0) +0x15. Two cases are new: 1330 makes control 1340 inactive (+0x19 = 2) unless the battle set word 0009e5b8 and battle set 0's log count 0008dbc5 (Career_Log0 + 0x15) are both non-zero, when it is active (+0x19 = 0); 1220 makes control 1221 inactive when Roster_HasBackupRoom (000172c8)(Career_Roster (0008dbe8)) returns 0 (00036cd7). The roster's records are 0x219 bytes.",
+      "description": "(menu, number), its arguments removed by this function: ES1GO's Menu_Open (0003969e) with the button lines 0xe further on: 1200 with no careers PROCEED 0xcc and NEW 0xcb, otherwise 0xcd and 0xca; 2000's marked HERC SCRAP 0xdb; 1700 in Shell_Mode 1 BEGIN 0xce and BRIEFING 0xd1, or 0xcf and 0xd0. 1000's and 1200's career counts are the current log's, CareerLog_Current (0009e5b0) +0x15. Two cases are new: 1330 makes control 1340 inactive (+0x19 = 2) unless the Battleset word 0009e5b8 and the original campaign's log count 0008dbc5 (Career_Log0 + 0x15) are both non-zero, when it is active (+0x19 = 0); 1220 makes control 1221 inactive when Roster_HasBackupRoom (000172c8)(Career_Roster (0008dbe8)) returns 0 (00036cd7). The roster's records are 0x219 bytes.",
       "source": "Herculan/docs/herculan/plan-es1-expansion.md#modules (module 2 part B); ES1XGO disassembly at 00036878",
       "verified": {
         "bytes": "00036878+2186",
@@ -5261,7 +5261,7 @@
       "type": "function",
       "confidence": "high",
       "name": "Menu_BuildFromDlg",
-      "description": "(menu, number) in stack order, callee-cleaned: ES1GO's Menu_BuildFromDlg (0003a1f7) over the expansion's globals, with these differences. The text file is eng\\menu%d.bin, fre\\menu%d.bin or ger\\menu%d.bin by Shell_Language (00077c44) 0, 1 or 2, and for any other language its path buffer stays zeroed. Kinds 0, 1, 4 and 5 look the id up among six at 00079600, targets at 00079618, the base's five and 1200: 1211 (00037d59) skips the record; on the career record 0008dc0f + 0x219 x the word 0008dbf3, TECH RELEASE 5556 (000373d4) takes line (the record's +0xa8) + 2 and 5557 (00037406) line + 4 of the menu's own table, and 5558 (00037438), for the word +0xa8 0, line 0x1b + the index +0xaa of eng\\watext.bin (0008d928), an index of 16 read as 8, and otherwise line 0xe3 + the index; 1223 (000374ad) the text 00017af0 (ES1GO's Roster_SaveSlotText) answers for Career_Roster (0008dbe8); 1200 (000374bf) line 10 of the menu's own table while the battle set word 0009e5b8 is above 0, and its own line otherwise. Menu 4444's '#' scrap value is formatted for a kind-5 text where the base tests kind 1. Menu 1300's button 100 looks Shell_ReturnScreen (00077c24) up among 1000, 1100, 1710 and 1200 at 0007967c, targets 0007968c, taking the record's own line, the next and the one after, as the base does. Kind 14's 17 ids at 000797b4, targets 000797f8, are the base's, each adding a hotspot through 0001b428 with the expansion's handler: 1612-1614 000185c0, 1619-1622 PilotLinesHotspot_Draw (00018688), 1615-1618 00018864, 1231 CareerStatsHotspot_Draw (00017d34), 1522 DebriefingResultsHotspot_Draw (000181c8), 1502 0002a9f8 with the rect 00093218, 2005 FabricationMenu_DrawPanel (000272a0), 1803 Arming_DrawWeaponInfo (0002bef8), 1811 Arming_DrawMissileInfo (0002c2a0). Kind 15 calls Menu_ListLines (00034674) and looks the id up among 25 at 0007969c, targets at 00079700, the base's 23 and 1331 and 1341, the selected word in ESI and the alignment at [EBP-0x34] zeroed first: 1331 (000376fa) the battle set word 0009e5b8; 1341 (000378a1) Career_SelectedEntries (0009e5b4)'s first word; 1202 (000378aa) Career_SelectedEntries' word at the battle set word, where the base reads 0007fcea; 1118 (00037755) in Shell_Mode (0009e5a4) 0 the word 0009e50e, and otherwise sets the byte Career_Roster (0008dbe8) to 1 and selects Career_DifficultyLines (00076a58)'s second word, 0; 1903 (000377be) HercResources_ChassisIndex (000225cc) of the chassis of Hangar_SelectedSlot (00078264)'s HERC in Hangar_Slots (00078270), -1 for slot -1 or an empty slot, where the base selects the chassis, alignment 2 unless the menu is 1800 or 1820; 1904 (00037822) 0001630c(00015330(), its +0x12) + 1 with 1903's alignment; 1905 (0003785c) and 1922 (000378bb) 00035d68 of Herc_OverallCondition (00023fb8) or Herc_GetStatus (00023fd0)(HERC, 0, 0x784) of the selected HERC, 0 for none, alignment 2; 1906, 1907, 1923 and 1927 (00037898) 0, alignment 2; 1808 (00037906) Inventory_FormatCounts (00027054)(the word 0009e5ba, the lines); 1223 (00037916) the word 00078398; 1314 and 1315 the bytes 00077bf4 and 00077bf5, 1316 the word 00077bf6 with alignment 2, 1318 00077bf8, 1116, 1117, 1119 and 1120 the words 0009e50a, 0009e50c, 0009e510 and 0009e512, 1325 to 1327 00077bfc, 00077bfe and 00077c00. Kind 16 passes 0003495c (ES1GO's Menu_LoadControlBitmaps)(id) and a word set for the base's ten ids at 00079764, targets 0007978c: 1321 and 1611 0; 1316 the word 00077bf6; 1615 to 1618 (0003799f) HercResources_ChassisIndex of the chassis of the HERC in the slot word of pilot entry id - 1615 (record + 0x1c + 0x25 x entry), -1 for slot -1 or an empty slot, where the base takes the chassis; 1914, 1915 and 1916 1 when Career_AutoRepairMode (00077c30) is 0, 1 or 2 and 0 otherwise; any other id -1. Kind 17 builds MTAnimListBox_Ctor (0001e84c) with 0x1b handles from Menu_OpenControlTtms (00034aa4), the base's 0x13. The cases at 000373d4-000374df, 0003762d-00037665, 00037712-0003791d, 00037998-00037a54 and 00037b2e-00037c49 lie in bytes Ghidra left undefined and were read in the image's bytes.",
+      "description": "(menu, number) in stack order, callee-cleaned: ES1GO's Menu_BuildFromDlg (0003a1f7) over the expansion's globals, with these differences. The text file is eng\\menu%d.bin, fre\\menu%d.bin or ger\\menu%d.bin by Shell_Language (00077c44) 0, 1 or 2, and for any other language its path buffer stays zeroed. Kinds 0, 1, 4 and 5 look the id up among six at 00079600, targets at 00079618, the base's five and 1200: 1211 (00037d59) skips the record; on the career record 0008dc0f + 0x219 x the word 0008dbf3, TECH RELEASE 5556 (000373d4) takes line (the record's +0xa8) + 2 and 5557 (00037406) line + 4 of the menu's own table, and 5558 (00037438), for the word +0xa8 0, line 0x1b + the index +0xaa of eng\\watext.bin (0008d928), an index of 16 read as 8, and otherwise line 0xe3 + the index; 1223 (000374ad) the text 00017af0 (ES1GO's Roster_SaveSlotText) answers for Career_Roster (0008dbe8); 1200 (000374bf) line 10 of the menu's own table while the Battleset word 0009e5b8 is above 0, and its own line otherwise. Menu 4444's '#' scrap value is formatted for a kind-5 text where the base tests kind 1. Menu 1300's button 100 looks Shell_ReturnScreen (00077c24) up among 1000, 1100, 1710 and 1200 at 0007967c, targets 0007968c, taking the record's own line, the next and the one after, as the base does. Kind 14's 17 ids at 000797b4, targets 000797f8, are the base's, each adding a hotspot through 0001b428 with the expansion's handler: 1612-1614 000185c0, 1619-1622 PilotLinesHotspot_Draw (00018688), 1615-1618 00018864, 1231 CareerStatsHotspot_Draw (00017d34), 1522 DebriefingResultsHotspot_Draw (000181c8), 1502 0002a9f8 with the rect 00093218, 2005 FabricationMenu_DrawPanel (000272a0), 1803 Arming_DrawWeaponInfo (0002bef8), 1811 Arming_DrawMissileInfo (0002c2a0). Kind 15 calls Menu_ListLines (00034674) and looks the id up among 25 at 0007969c, targets at 00079700, the base's 23 and 1331 and 1341, the selected word in ESI and the alignment at [EBP-0x34] zeroed first: 1331 (000376fa) the Battleset word 0009e5b8; 1341 (000378a1) Career_SelectedEntries (0009e5b4)'s first word; 1202 (000378aa) Career_SelectedEntries' word at the Battleset word, where the base reads 0007fcea; 1118 (00037755) in Shell_Mode (0009e5a4) 0 the word 0009e50e, and otherwise sets the byte Career_Roster (0008dbe8) to 1 and selects Career_DifficultyLines (00076a58)'s second word, 0; 1903 (000377be) HercResources_ChassisIndex (000225cc) of the chassis of Hangar_SelectedSlot (00078264)'s HERC in Hangar_Slots (00078270), -1 for slot -1 or an empty slot, where the base selects the chassis, alignment 2 unless the menu is 1800 or 1820; 1904 (00037822) 0001630c(00015330(), its +0x12) + 1 with 1903's alignment; 1905 (0003785c) and 1922 (000378bb) 00035d68 of Herc_OverallCondition (00023fb8) or Herc_GetStatus (00023fd0)(HERC, 0, 0x784) of the selected HERC, 0 for none, alignment 2; 1906, 1907, 1923 and 1927 (00037898) 0, alignment 2; 1808 (00037906) Inventory_FormatCounts (00027054)(the word 0009e5ba, the lines); 1223 (00037916) the word 00078398; 1314 and 1315 the bytes 00077bf4 and 00077bf5, 1316 the word 00077bf6 with alignment 2, 1318 00077bf8, 1116, 1117, 1119 and 1120 the words 0009e50a, 0009e50c, 0009e510 and 0009e512, 1325 to 1327 00077bfc, 00077bfe and 00077c00. Kind 16 passes 0003495c (ES1GO's Menu_LoadControlBitmaps)(id) and a word set for the base's ten ids at 00079764, targets 0007978c: 1321 and 1611 0; 1316 the word 00077bf6; 1615 to 1618 (0003799f) HercResources_ChassisIndex of the chassis of the HERC in the slot word of pilot entry id - 1615 (record + 0x1c + 0x25 x entry), -1 for slot -1 or an empty slot, where the base takes the chassis; 1914, 1915 and 1916 1 when Career_AutoRepairMode (00077c30) is 0, 1 or 2 and 0 otherwise; any other id -1. Kind 17 builds MTAnimListBox_Ctor (0001e84c) with 0x1b handles from Menu_OpenControlTtms (00034aa4), the base's 0x13. The cases at 000373d4-000374df, 0003762d-00037665, 00037712-0003791d, 00037998-00037a54 and 00037b2e-00037c49 lie in bytes Ghidra left undefined and were read in the image's bytes.",
       "source": "Herculan/docs/es1/shell/menus.md#the-expansions-build; es2_naming.py diff ES1GO 0003a1f7 ES1XGO 00037104; capstone over the cases in undefined bytes",
       "verified": {
         "bytes": "00037104+3249",
@@ -5618,7 +5618,7 @@
       "type": "function",
       "confidence": "medium",
       "name": "maybe_SncList_PlayEntry",
-      "description": "(player, a, b) in stack order, its arguments removed by this function (RET 0xc): ES1GO's maybe_SncList_PlayEntry (000453be) over the expansion's 15 list names at SncList_Names (0007a578): a when b is 1, a + 10 when b is 2, for b 3 12 when the battle set word BattleSet_Selected (0009e5b8) is 0 (13 when Shell_Language (00077c44) is 2) and 14 otherwise, else 0; the line is the word MessageBox_Line (0009e5aa). Callees: 00040853 (the stop), 000408ee (the load), StrList_Get (0001f92c), ShellSnc_Load's twin 00040b9c.",
+      "description": "(player, a, b) in stack order, its arguments removed by this function (RET 0xc): ES1GO's maybe_SncList_PlayEntry (000453be) over the expansion's 15 list names at SncList_Names (0007a578): a when b is 1, a + 10 when b is 2, for b 3 12 when the Battleset word BattleSet_Selected (0009e5b8) is 0 (13 when Shell_Language (00077c44) is 2) and 14 otherwise, else 0; the line is the word MessageBox_Line (0009e5aa). Callees: 00040853 (the stop), 000408ee (the load), StrList_Get (0001f92c), ShellSnc_Load's twin 00040b9c.",
       "source": "Herculan/docs/es1/shell/shell-file-lists.md#the-lip-sync-lists; es2_naming.py diff ES1GO 000453be ES1XGO 000406c4",
       "verified": {
         "bytes": "000406c4+154",
@@ -5768,7 +5768,7 @@
       "type": "function",
       "confidence": "high",
       "name": "ShellMusic_LoadBattleSetSongs",
-      "description": "(): unless the byte Shell_DebugMode (00077c40) is set, gives the sound manager 0007a5e4, when there is one, the songs of the battle set word BattleSet_Selected (0009e5b8) through SoundManager_SetSampleName's twin SoundManager_SetSampleName (0003e86c)(manager, index, name): for 0, 3 res32\\shella.hmp, 4 shellb.hmp, 5 shellc.hmp, 6 shella.hmp and 8 win2.hmp; for 1, 3 res32\\bshella.hmp, 4 bshellb.hmp, 5 bshellc.hmp, 6 bshella.hmp and 8 victory2.hmp; for any other word nothing.",
+      "description": "(): unless the byte Shell_DebugMode (00077c40) is set, gives the sound manager 0007a5e4, when there is one, the songs of the Battleset word BattleSet_Selected (0009e5b8) through SoundManager_SetSampleName's twin SoundManager_SetSampleName (0003e86c)(manager, index, name): for 0, 3 res32\\shella.hmp, 4 shellb.hmp, 5 shellc.hmp, 6 shella.hmp and 8 win2.hmp; for 1, 3 res32\\bshella.hmp, 4 bshellb.hmp, 5 bshellc.hmp, 6 bshella.hmp and 8 victory2.hmp; for any other word nothing.",
       "source": "Herculan/docs/es1/shell/sound.md#the-expansions-manager; ES1XGO decompile at 000416b8",
       "verified": {
         "bytes": "000416b8+243",
@@ -7322,8 +7322,8 @@
       "type": "data",
       "confidence": "high",
       "name": "BattleSet0_CampaignWords",
-      "description": "int16[10]: battle set 0's campaign words, the base's table 0007ea94 (0, 1, 2, 3, 1, 2, 3, 1, 2, 3), which BattleSet_SelectCampaignWords (00014280) puts in the pointer BattleSet_CampaignWords (0009e01e) for the battle set word 0.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion"
+      "description": "int16[10]: the original campaign's campaign words, the base's table 0007ea94 (0, 1, 2, 3, 1, 2, 3, 1, 2, 3), which BattleSet_SelectCampaignWords (00014280) puts in the pointer BattleSet_CampaignWords (0009e01e) for the Battleset word 0.",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-expansion"
     },
     {
       "address": "00076904",
@@ -7331,8 +7331,8 @@
       "type": "data",
       "confidence": "high",
       "name": "BattleSet1_CampaignWords",
-      "description": "int16[3]: battle set 1's campaign words 0, 4, 4; BattleSet_SelectCampaignWords (00014280) puts it in the pointer BattleSet_CampaignWords (0009e01e) for any battle set word but 0.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion"
+      "description": "int16[3]: Battleset 2's campaign words 0, 4, 4; BattleSet_SelectCampaignWords (00014280) puts it in the pointer BattleSet_CampaignWords (0009e01e) for any Battleset word but 0.",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-expansion"
     },
     {
       "address": "0007690c",
@@ -7340,8 +7340,8 @@
       "type": "data",
       "confidence": "high",
       "name": "BattleSet0_NextCampaignTable",
-      "description": "int16[8][2]: battle set 0's next-campaign table, the base's BattleSet_NextCampaignTable (0007ead0), read by BattleSet_PeekNextCampaign (00014538) and BattleSet_Advance (000145b0) for the battle set word 0.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion"
+      "description": "int16[8][2]: the original campaign's next-campaign table, the base's BattleSet_NextCampaignTable (0007ead0), read by BattleSet_PeekNextCampaign (00014538) and BattleSet_Advance (000145b0) for the Battleset word 0.",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-expansion"
     },
     {
       "address": "0007692c",
@@ -7349,8 +7349,8 @@
       "type": "data",
       "confidence": "high",
       "name": "BattleSet1_NextCampaignTable",
-      "description": "int16[3][2]: battle set 1's next-campaign table, campaign 0 to 1 / -1, 1 to 2 / -1, 2 to 99 / -1, read by BattleSet_PeekNextCampaign (00014538) and BattleSet_Advance (000145b0) for any battle set word but 0.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion"
+      "description": "int16[3][2]: Battleset 2's next-campaign table, campaign 0 to 1 / -1, 1 to 2 / -1, 2 to 99 / -1, read by BattleSet_PeekNextCampaign (00014538) and BattleSet_Advance (000145b0) for any Battleset word but 0.",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-expansion"
     },
     {
       "address": "00076a44",
@@ -7358,7 +7358,7 @@
       "type": "data",
       "confidence": "high",
       "name": "BattleSet_CareerFolders",
-      "description": "char*[2]: car\\ and bar\\, the folder of each battle set's career files, indexed by the battle set word BattleSet_Selected (0009e5b8) and passed to Path_InFolder (00020100).",
+      "description": "char*[2]: car\\ and bar\\, the folder of each Battleset's career files, indexed by the Battleset word BattleSet_Selected (0009e5b8) and passed to Path_InFolder (00020100).",
       "source": "Herculan/docs/es1/formats/career-log-and-player-mec.md#the-expansions-careers-logs"
     },
     {
@@ -7439,7 +7439,7 @@
       "type": "data",
       "confidence": "high",
       "name": "Career_Salvage",
-      "description": "int32: ES1GO's Career_Salvage (0007fcf0), the career's salvage in kilograms; Career_New (00016f0c) sets 60000 in battle set 0 and 100000 otherwise.",
+      "description": "int32: ES1GO's Career_Salvage (0007fcf0), the career's salvage in kilograms; Career_New (00016f0c) sets 60000 in the original campaign and 100000 otherwise.",
       "source": "ES1XGO image at 00077c28, operands paired with ES1GO's twins"
     },
     {
@@ -7647,7 +7647,7 @@
       "confidence": "high",
       "name": "Career_Loaded",
       "description": "byte: the expansion's Career_Loaded; BattleSetDialog_OnMessage (0002a874)'s LOAD clears it, so the career menu reloads the career.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion"
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-expansion"
     },
     {
       "address": "00078444",
@@ -7673,7 +7673,7 @@
       "type": "data",
       "confidence": "high",
       "name": "CareerTheaters_BattleSet0",
-      "description": "int16[8]: 1, 2, 2, 0, 0, 3, 3, 3, ES1GO's career theaters (00080f14): a career mission's theater, header word 0, by the career record's campaign +6 in battle set 0 (BattleSet_Selected (0009e5b8) 0). es2_xref --decode finds one read, the mode-1 mission load at 00032e8d.",
+      "description": "int16[8]: 1, 2, 2, 0, 0, 3, 3, 3, ES1GO's career theaters (00080f14): a career mission's theater, header word 0, by the career record's campaign +6 in the original campaign (BattleSet_Selected (0009e5b8) 0). es2_xref --decode finds one read, the mode-1 mission load at 00032e8d.",
       "source": "ES1XGO image at 000789e0; ES1XGO capstone at 00032e75; Herculan/docs/es1/formats/msn-mission-file.md#header-patches"
     },
     {
@@ -7682,7 +7682,7 @@
       "type": "data",
       "confidence": "high",
       "name": "CareerTheaters_BattleSet1",
-      "description": "int16[8]: 4, 5, 3 and then 0s: a career mission's theater, header word 0, by the career record's campaign +6 in any battle set but 0 (BattleSet_Selected (0009e5b8) not 0). es2_xref --decode finds one read, the mode-1 mission load at 00032e65.",
+      "description": "int16[8]: 4, 5, 3 and then 0s: a career mission's theater, header word 0, by the career record's campaign +6 in any Battleset but the original campaign (BattleSet_Selected (0009e5b8) not 0). es2_xref --decode finds one read, the mode-1 mission load at 00032e65.",
       "source": "ES1XGO image at 000789f0; ES1XGO capstone at 00032e5e; Herculan/docs/es1/formats/msn-mission-file.md#header-patches"
     },
     {
@@ -7709,7 +7709,7 @@
       "type": "data",
       "confidence": "high",
       "name": "MessageBox_OpeningTracks0",
-      "description": "int16 per campaign: battle set 0's tracks of the opening lines, the base's table 000814d8 plus 0xf, which DigitalDialog_ShowMessage (00035080) compares with the track word 000795b0 as they are.",
+      "description": "int16 per campaign: the original campaign's tracks of the opening lines, the base's table 000814d8 plus 0xf, which DigitalDialog_ShowMessage (00035080) compares with the track word 000795b0 as they are.",
       "source": "Herculan/docs/es1/shell/message-box.md#the-kinds"
     },
     {
@@ -7718,7 +7718,7 @@
       "type": "data",
       "confidence": "high",
       "name": "MessageBox_OpeningTracks1",
-      "description": "int16[3]: battle set 1's tracks of the opening lines, 20, 21 and 18, read by DigitalDialog_ShowMessage (00035080) for any battle set word but 0.",
+      "description": "int16[3]: Battleset 2's tracks of the opening lines, 20, 21 and 18, read by DigitalDialog_ShowMessage (00035080) for any Battleset word but 0.",
       "source": "Herculan/docs/es1/shell/message-box.md#the-kinds"
     },
     {
@@ -7727,7 +7727,7 @@
       "type": "data",
       "confidence": "high",
       "name": "MessageBox_OpeningLines0",
-      "description": "int16 rows of 11 words, one per campaign: battle set 0's opening lines, the base's table 000814ec, read by MessageBox_OpeningLine (00034d24) and DigitalDialog_ShowMessage (00035080) for the battle set word 0.",
+      "description": "int16 rows of 11 words, one per campaign: the original campaign's opening lines, the base's table 000814ec, read by MessageBox_OpeningLine (00034d24) and DigitalDialog_ShowMessage (00035080) for the Battleset word 0.",
       "source": "Herculan/docs/es1/shell/message-box.md#the-kinds"
     },
     {
@@ -7736,7 +7736,7 @@
       "type": "data",
       "confidence": "high",
       "name": "MessageBox_OpeningLines1",
-      "description": "int16 rows of 23 words, one per campaign: battle set 1's opening lines of eng\\G1_text.bin, campaign 0 lines 0 to 21, 1 lines 22 to 32, 2 lines 33 to 46, read by MessageBox_OpeningLine (00034d24) and DigitalDialog_ShowMessage (00035080) for any battle set word but 0.",
+      "description": "int16 rows of 23 words, one per campaign: Battleset 2's opening lines of eng\\G1_text.bin, campaign 0 lines 0 to 21, 1 lines 22 to 32, 2 lines 33 to 46, read by MessageBox_OpeningLine (00034d24) and DigitalDialog_ShowMessage (00035080) for any Battleset word but 0.",
       "source": "Herculan/docs/es1/shell/message-box.md#the-kinds"
     },
     {
@@ -7871,7 +7871,7 @@
       "type": "data",
       "confidence": "high",
       "name": "Career_Log0",
-      "description": "0x1c bytes: battle set 0's careers log (car\\names.log, file-name entry 0xd), which Shell_LoadData (0001fd00) loads; the count at 0008dbc5, the current entry at 0008dbc7.",
+      "description": "0x1c bytes: the original campaign's careers log (car\\names.log, file-name entry 0xd), which Shell_LoadData (0001fd00) loads; the count at 0008dbc5, the current entry at 0008dbc7.",
       "source": "Herculan/docs/es1/formats/career-log-and-player-mec.md#the-expansions-careers-logs"
     },
     {
@@ -7880,7 +7880,7 @@
       "type": "data",
       "confidence": "high",
       "name": "Career_Log1",
-      "description": "0x1c bytes: battle set 1's careers log (bar\\names.log, file-name entry 0xe), which Shell_LoadData (0001fd00) loads; the count at 0008dbe1, the current entry at 0008dbe3.",
+      "description": "0x1c bytes: Battleset 2's careers log (bar\\names.log, file-name entry 0xe), which Shell_LoadData (0001fd00) loads; the count at 0008dbe1, the current entry at 0008dbe3.",
       "source": "Herculan/docs/es1/formats/career-log-and-player-mec.md#the-expansions-careers-logs"
     },
     {
@@ -7889,7 +7889,7 @@
       "type": "data",
       "confidence": "high",
       "name": "Career_Roster",
-      "description": "ES1GO's Career_Roster (0009b218) with the header one dword longer: +0 the byte that is the career's DIFFICULTY in the expansion, +1 the careers-log entry, +5 the entry Career_Transfer (00016c38) makes, +9 the battle set, +0xb the current record, +0xd the word 9, +0xf the 12 name groups, then 41 records of 0x219 bytes from +0x27.",
+      "description": "ES1GO's Career_Roster (0009b218) with the header one dword longer: +0 the byte that is the career's DIFFICULTY in the expansion, +1 the careers-log entry, +5 the entry Career_Transfer (00016c38) makes, +9 the Battleset, +0xb the current record, +0xd the word 9, +0xf the 12 name groups, then 41 records of 0x219 bytes from +0x27.",
       "source": "ES1XGO image at 0008dbe8, operands paired with ES1GO's twins"
     },
     {
@@ -7898,7 +7898,7 @@
       "type": "data",
       "confidence": "high",
       "name": "g_BattleSet",
-      "description": "ES1GO's g_BattleSet (000a02cc), the loaded battle set.",
+      "description": "ES1GO's g_BattleSet (000a02cc), the loaded Battleset.",
       "source": "ES1XGO image at 00093210, operands paired with ES1GO's twins"
     },
     {
@@ -7952,8 +7952,8 @@
       "type": "data",
       "confidence": "high",
       "name": "Prefs_Options",
-      "description": "18 bytes: the expansion shell's preferences options, byte n option n, which Prefs_Load reads from and Prefs_Save writes to data\\prefs.cfg; ES1GO's Prefs_Options (000aa24e) has 17. Option 17 is the battle set: the LOAD BATTLESET handler sets it from the word BattleSet_Selected (0009e5b8) (0002a8c5 onward) and the start-up code at Shell_LoadData (0001fd00) copies it back into that word.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion"
+      "description": "18 bytes: the expansion shell's preferences options, byte n option n, which Prefs_Load reads from and Prefs_Save writes to data\\prefs.cfg; ES1GO's Prefs_Options (000aa24e) has 17. Option 17 is the Battleset: the LOAD BATTLESET handler sets it from the word BattleSet_Selected (0009e5b8) (0002a8c5 onward) and the start-up code at Shell_LoadData (0001fd00) copies it back into that word.",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-expansion"
     },
     {
       "address": "0009dff6",
@@ -7979,8 +7979,8 @@
       "type": "data",
       "confidence": "high",
       "name": "BattleSet_CampaignWords",
-      "description": "int16*: the campaign word table of the battle set word, BattleSet0_CampaignWords (000768f0) or BattleSet1_CampaignWords (00076904), set by BattleSet_SelectCampaignWords (00014280) and read by BattleSet_ReadFile (00014390), ShellBackdrop_LoadPalette (00036718) and the expansion's Shell_BackdropForScreen.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion"
+      "description": "int16*: the campaign word table of the Battleset word, BattleSet0_CampaignWords (000768f0) or BattleSet1_CampaignWords (00076904), set by BattleSet_SelectCampaignWords (00014280) and read by BattleSet_ReadFile (00014390), ShellBackdrop_LoadPalette (00036718) and the expansion's Shell_BackdropForScreen.",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-expansion"
     },
     {
       "address": "0009e5a4",
@@ -8015,7 +8015,7 @@
       "type": "data",
       "confidence": "high",
       "name": "CareerLog_Current",
-      "description": "dword: the careers log of the battle set word, set by Shell_SelectBattleSetTables (00020084) from CareerLog_ForBattleSet (0002005c).",
+      "description": "dword: the careers log of the Battleset word, set by Shell_SelectBattleSetTables (00020084) from CareerLog_ForBattleSet (0002005c).",
       "source": "Herculan/docs/es1/formats/career-log-and-player-mec.md#the-expansions-careers-logs"
     },
     {
@@ -8024,7 +8024,7 @@
       "type": "data",
       "confidence": "high",
       "name": "Career_SelectedEntries",
-      "description": "int16[2]: the selected careers-log entry of each battle set, the expansion's Career_SelectedEntry by battle set word, set by Shell_LoadData (0001fd00) and CareerLog_FindOrAdd (00018afc).",
+      "description": "int16[2]: the selected careers-log entry of each Battleset, the expansion's Career_SelectedEntry by Battleset word, set by Shell_LoadData (0001fd00) and CareerLog_FindOrAdd (00018afc).",
       "source": "Herculan/docs/es1/formats/career-log-and-player-mec.md#the-expansions-careers-logs"
     },
     {
@@ -8033,8 +8033,8 @@
       "type": "data",
       "confidence": "high",
       "name": "BattleSet_Selected",
-      "description": "int16: the battle set word, 0 the base game's campaigns and 1 battle set 1's, copied from option 17 of Prefs_Options (0009da94) by Shell_LoadData (0001fd00) and set by BattleSetDialog_OnMessage (0002a874)'s LOAD.",
-      "source": "Herculan/docs/es1/formats/bst-battle-sets.md#the-expansion"
+      "description": "int16: the Battleset word, 0 the base game's campaigns and 1 Battleset 2's, copied from option 17 of Prefs_Options (0009da94) by Shell_LoadData (0001fd00) and set by BattleSetDialog_OnMessage (0002a874)'s LOAD.",
+      "source": "Herculan/docs/es1/formats/bst-battlesets.md#the-expansion"
     },
     {
       "address": "0009e80c",

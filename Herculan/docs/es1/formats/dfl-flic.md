@@ -163,7 +163,7 @@ So each flic's screen stays as it was, black, until its sound has played the zer
 
 ## The player in the expansion's shell
 
-**The expansion's `GO.EXE` links the same player in and plays two films with it on the shell's own timer, sound manager and keyboard: battle set 1's opening, `flic\mi_int1.dfl` ([the opening](bst-battle-sets.md#the-expansion)), and a won career's `flic\mechvic3.dfl` ([the ending](../shell/menus.md#the-expansions-first-screen)).** Addresses in this section are `ES1XGO`'s. The decoding is `PLAYFLIC.EXE`'s, function for function: the header, the frames, the palette chunks and fades, `BLACK` and the picture chunk.
+**The expansion's `GO.EXE` links the same player in and plays two films with it on the shell's own timer, sound manager and keyboard: Battleset 2's opening, `flic\mi_int1.dfl` ([the opening](bst-battlesets.md#the-expansion)), and a won career's `flic\mechvic3.dfl` ([the ending](../shell/menus.md#the-expansions-first-screen)).** Addresses in this section are `ES1XGO`'s. The decoding is `PLAYFLIC.EXE`'s, function for function: the header, the frames, the palette chunks and fades, `BLACK` and the picture chunk.
 
 `Shell_PlayFlic` (`0000033c`)(speed, preload, path), given 67 (`0x43`) milliseconds a frame and 2,750,000 (`0x29f630`) by both callers:
 

@@ -279,15 +279,22 @@ public class Es1InventoryRecord {
 /// <c>Inventory_AllocAll</c> (<c>00027c4c</c>) makes at the start-up with 17 slots each (<c>Inventory_Ctor</c>,
 /// <c>00027d0d</c>(stock, <c>0x11</c>)): per slot a stack of words (docs/es1/formats/car-hercs-and-stock.md#the-weapon-stock).
 /// The expansion's stock (<c>ES1XGO 00026a4c</c>) is 8 bytes: the slots in use <c>+0</c>
-/// (<see cref="SlotsInUse"/>), the stacks <c>+2</c>, 22 for every battle set (<c>Inventory_Ctor</c>, <c>00026b34</c>(stock,
-/// <c>0x16</c>)), and the stack array <c>+4</c>. Its file form is <see cref="Es1Inventory"/>, read with <see cref="Read"/>
-/// and written with <see cref="ToFile"/>. The class is this engine's form of the linked stacks; every member is retail's.
+/// (<see cref="SlotsInUse"/>), the stacks <c>+2</c>, 22 for every Battleset (<c>Inventory_Ctor</c>,
+/// <c>00026b34</c>(stock, <c>0x16</c>)), and the stack array <c>+4</c>. Its file form is <see cref="Es1Inventory"/>,
+/// read with <see cref="Read"/> and written with <see cref="ToFile"/>. The class is this engine's form of the linked
+/// stacks; every member is retail's.
 /// </summary>
 public class Es1WeaponStock {
-	/// <summary>The slots the base game's <c>Inventory_AllocAll</c> gives each stock, and the expansion's in battle set 0.</summary>
+	/// <summary>
+	/// The slots the base game's <c>Inventory_AllocAll</c> gives each stock, and the expansion's in the original
+	/// campaign.
+	/// </summary>
 	public const int SlotCount = 17;
 
-	/// <summary>The stacks the expansion's <c>Inventory_AllocAll</c> gives each stock, and its slots in use outside battle set 0.</summary>
+	/// <summary>
+	/// The stacks the expansion's <c>Inventory_AllocAll</c> gives each stock, and its slots in use outside the original
+	/// campaign.
+	/// </summary>
 	public const int ExpansionSlotCount = 22;
 
 	/// <summary>
@@ -302,7 +309,7 @@ public class Es1WeaponStock {
 
 	/// <summary>
 	/// A stock as <c>Inventory_AllocAll</c> makes it: the base game's 17 empty slots; the expansion's 22 empty stacks with
-	/// <see cref="SlotsInUse"/> the battle set's (<see cref="SetBattleSet"/>).
+	/// <see cref="SlotsInUse"/> the Battleset's (<see cref="SetBattleSet"/>).
 	/// </summary>
 	/// <param name="expansion">Whether the stock is the expansion's.</param>
 	/// <param name="battleSet"><c>BattleSet_Selected</c> (<c>ES1XGO 0009e5b8</c>); the base game's stock ignores it.</param>
@@ -327,9 +334,9 @@ public class Es1WeaponStock {
 
 	/// <summary>
 	/// The expansion's <c>Inventory_SetBattleSetCount</c> (<c>ES1XGO 00026b0c</c>), which <c>Inventory_Ctor</c> calls and
-	/// <c>Inventory_ResizeAll</c> (<c>00026a78</c>) calls on each stock after every change of the battle set:
-	/// <see cref="SlotsInUse"/> 17 for battle set 0 and 22 for any other, the stacks left as they are. Nothing for a base
-	/// game's stock, which has no such function.
+	/// <c>Inventory_ResizeAll</c> (<c>00026a78</c>) calls on each stock after every change of the Battleset:
+	/// <see cref="SlotsInUse"/> 17 for the original campaign and 22 for any other, the stacks left as they are. Nothing
+	/// for a base game's stock, which has no such function.
 	/// </summary>
 	/// <param name="battleSet"><c>BattleSet_Selected</c> (<c>ES1XGO 0009e5b8</c>).</param>
 	public void SetBattleSet(short battleSet) {
@@ -472,7 +479,7 @@ public class Es1CareerFile {
 	/// <summary>The roster's byte <c>+0</c>.</summary>
 	public byte Byte0 { get; set; }
 
-	/// <summary>The roster's word <c>+5</c>, the battle set.</summary>
+	/// <summary>The roster's word <c>+5</c>, the Battleset.</summary>
 	public short BattleSet { get; set; }
 
 	/// <summary>The roster's 12 words from <c>+0xb</c>, the squadmates' name groups of <c>car\names.dat</c>.</summary>
@@ -565,7 +572,7 @@ public class Es1CareerLogEntry {
 
 /// <summary>
 /// FILE - ES1's <c>car\NAMES.DAT</c> in <c>SHELL0.VOL</c>: a count byte of groups, each a count byte of pilot names
-/// (docs/es1/formats/bst-battle-sets.md#battle-sets). Read by <see cref="Io.Transform.Shell.Es1PilotNamesTransformer"/>.
+/// (docs/es1/formats/bst-battlesets.md#battlesets). Read by <see cref="Io.Transform.Shell.Es1PilotNamesTransformer"/>.
 /// </summary>
 public class Es1PilotNames {
 	/// <summary>The longest name, its NUL included: <c>PilotNames_Load</c> (<c>ES1GO 00015070</c>) reads each into 16 bytes.</summary>

@@ -57,12 +57,12 @@ public abstract class Es1CareerDataTransformer<T> : Es1WalkedFileTransformer<T> 
 	}
 
 	/// <summary>
-	/// A <c>0x1f7</c>-byte career record at the cursor (docs/es1/formats/bst-battle-sets.md#the-career-record). With
+	/// A <c>0x1f7</c>-byte career record at the cursor (docs/es1/formats/bst-battlesets.md#the-career-record). With
 	/// <see cref="ExpansionCounts"/>, the expansion's record as <c>CareerRecord_Read</c> (<c>ES1XGO 0001667c</c>) reads its
 	/// fields in the same order: the state's counts set first, as <c>Tech_ReadState</c> (<c>000047c8</c>) sets them, and as
 	/// many chassis and weapon entries read as they say
-	/// (docs/es1/formats/bst-battle-sets.md#the-expansions-equipment). Its report of a pilot entry, a message only, is not
-	/// made.
+	/// (docs/es1/formats/bst-battlesets.md#the-expansions-equipment). Its report of a pilot entry, a message only, is
+	/// not made.
 	/// </summary>
 	/// <exception cref="InvalidDataException">The counts exceed the expansion's 9 chassis and 22 weapon entries, which retail reads past.</exception>
 	protected Es1CareerRecord ReadCareerRecord() {
@@ -239,10 +239,11 @@ public class Es1HercListTransformer : Es1CareerDataTransformer<Es1HercList> {
 /// <summary>
 /// Reads and writes an ES1 career record (<see cref="Es1CareerRecord"/>), the <c>0x1f7</c> bytes
 /// <c>SingleMission_SaveRecord</c> (<c>ES1GO 00014f54</c>) writes to <c>car\sm_play.gam</c> from memory whole and
-/// <c>SingleMission_RestoreRecord</c> (<c>00014fd6</c>) reads back (docs/es1/formats/bst-battle-sets.md#the-career-record).
-/// The expansion's twins (<c>ES1XGO 00015380</c>, <c>00015404</c>) write and read it field by field
-/// (<c>CareerRecord_Write</c>, <c>CareerRecord_Read</c>), <c>0x1f7</c> bytes in battle set 0 and <c>0x215</c> in battle
-/// set 1 (docs/es1/formats/bst-battle-sets.md#the-expansions-equipment).
+/// <c>SingleMission_RestoreRecord</c> (<c>00014fd6</c>) reads back
+/// (docs/es1/formats/bst-battlesets.md#the-career-record). The expansion's twins (<c>ES1XGO 00015380</c>,
+/// <c>00015404</c>) write and read it field by field (<c>CareerRecord_Write</c>, <c>CareerRecord_Read</c>),
+/// <c>0x1f7</c> bytes in the original campaign and <c>0x215</c> in Battleset 2
+/// (docs/es1/formats/bst-battlesets.md#the-expansions-equipment).
 /// </summary>
 public class Es1CareerRecordTransformer : Es1CareerDataTransformer<Es1CareerRecord> {
 	/// <summary>Reads the base game's record.</summary>

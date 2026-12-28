@@ -45,9 +45,9 @@ public sealed class Es1MessageBox {
 	];
 
 	/// <summary>
-	/// The expansion's table at <c>ES1XGO 00079098</c>, which it reads in place of <see cref="OpeningLines"/> outside battle
-	/// set 0: by campaign, a row of 23 words, the lines of <c>eng\G1_text.bin</c> kind 2 shows in turn, ended by −1. Its
-	/// battle set 0 table, <c>00078fe8</c>, holds <see cref="OpeningLines"/>' words.
+	/// The expansion's table at <c>ES1XGO 00079098</c>, which it reads in place of <see cref="OpeningLines"/> outside
+	/// the original campaign: by campaign, a row of 23 words, the lines of <c>eng\G1_text.bin</c> kind 2 shows in turn,
+	/// ended by −1. The original campaign's table, <c>00078fe8</c>, holds <see cref="OpeningLines"/>' words.
 	/// </summary>
 	private static readonly short[] ExpansionOpeningLines = [
 		0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, -1,
@@ -66,9 +66,10 @@ public sealed class Es1MessageBox {
 
 	/// <summary>
 	/// The expansion's table at <c>ES1XGO 00078fe0</c>, which it reads in place of <see cref="OpeningTracks"/> outside
-	/// battle set 0: by campaign, the music track kind 2 starts, <c>res32\echo.hmp</c>, <c>res32\tau.hmp</c> and
-	/// <c>res32\volcano.hmp</c> (<see cref="Es1ShellSound.ExpansionNames"/>). Its battle set 0 table, <c>00078fd0</c>, holds
-	/// <see cref="OpeningTracks"/>' words with <see cref="OpeningTrackBase"/> added, and is read with nothing added.
+	/// the original campaign: by campaign, the music track kind 2 starts, <c>res32\echo.hmp</c>, <c>res32\tau.hmp</c>
+	/// and <c>res32\volcano.hmp</c> (<see cref="Es1ShellSound.ExpansionNames"/>). The original campaign's table,
+	/// <c>00078fd0</c>, holds <see cref="OpeningTracks"/>' words with <see cref="OpeningTrackBase"/> added, and is read
+	/// with nothing added.
 	/// </summary>
 	private static readonly short[] ExpansionOpeningTracks = [20, 21, 18];
 
@@ -94,8 +95,8 @@ public sealed class Es1MessageBox {
 		"ger_camb.ttm", "ger_camg.ttm", "ger_camg.ttm", "ger_camg.ttm"];
 
 	/// <summary>
-	/// The scripts the expansion's <c>MessageBox_Answer</c> plays outside battle set 0, by the campaign: <c>e_camni.ttm</c>
-	/// for 0, <c>t_camni.ttm</c> for 1 and <c>g_camni.ttm</c> for 2.
+	/// The scripts the expansion's <c>MessageBox_Answer</c> plays outside the original campaign, by the campaign:
+	/// <c>e_camni.ttm</c> for 0, <c>t_camni.ttm</c> for 1 and <c>g_camni.ttm</c> for 2.
 	/// </summary>
 	private static readonly string[] ExpansionOpeningScripts = ["e_camni.ttm", "t_camni.ttm", "g_camni.ttm"];
 
@@ -149,7 +150,10 @@ public sealed class Es1MessageBox {
 	/// <summary>The salvage above which kind 7's best band takes <see cref="SalvageLine"/>, compared unsigned.</summary>
 	private const uint SalvageThreshold = 20000;
 
-	/// <summary>The expansion's threshold in place of <see cref="SalvageThreshold"/> in battle set 1 (<c>ES1XGO 00034eff</c>), compared unsigned.</summary>
+	/// <summary>
+	/// The expansion's threshold in place of <see cref="SalvageThreshold"/> in Battleset 2 (<c>ES1XGO 00034eff</c>),
+	/// compared unsigned.
+	/// </summary>
 	private const uint ExpansionSalvageThreshold = 100000;
 
 	private readonly Es1MenuGlobals _globals;
@@ -189,7 +193,7 @@ public sealed class Es1MessageBox {
 	private short Campaign => _mission.Roster.CurrentRecord.Campaign;
 
 	/// <summary>
-	/// The battle set the expansion's message box reads its tables by, the word <c>0009e5b8</c>
+	/// The Battleset the expansion's message box reads its tables by, the word <c>0009e5b8</c>
 	/// (<see cref="Es1ShellData.SelectedBattleSet"/>); 0 for the base game, which has one.
 	/// </summary>
 	private short BattleSet => _data.Build.IsExpansion ? _data.SelectedBattleSet : (short)0;
@@ -198,10 +202,10 @@ public sealed class Es1MessageBox {
 	private string TextFolder => Es1ShellLanguage.TextFolder(_data.Language);
 
 	/// <summary>
-	/// The word of <see cref="OpeningLines"/> at <see cref="Campaign"/> × 11 + <see cref="LineStep"/>; outside battle set 0,
-	/// the expansion's <c>00034d24</c> reads <see cref="ExpansionOpeningLines"/> at <see cref="Campaign"/> × 23 +
-	/// <see cref="LineStep"/>. Retail reads past either table for a campaign it has no row for; here that reads −1, an engine
-	/// guard.
+	/// The word of <see cref="OpeningLines"/> at <see cref="Campaign"/> × 11 + <see cref="LineStep"/>; outside the
+	/// original campaign, the expansion's <c>00034d24</c> reads <see cref="ExpansionOpeningLines"/> at
+	/// <see cref="Campaign"/> × 23 + <see cref="LineStep"/>. Retail reads past either table for a campaign it has no
+	/// row for; here that reads −1, an engine guard.
 	/// </summary>
 	private short OpeningLine() {
 		short campaign = Campaign;
@@ -218,8 +222,8 @@ public sealed class Es1MessageBox {
 
 	/// <summary>
 	/// The music track kind 2 starts for a campaign: <see cref="OpeningTracks"/>' word +
-	/// <see cref="OpeningTrackBase"/>, or <see cref="ExpansionOpeningTracks"/>' outside battle set 0. Retail reads past
-	/// either table for a campaign it has no word for; here there is no track then, an engine guard.
+	/// <see cref="OpeningTrackBase"/>, or <see cref="ExpansionOpeningTracks"/>' outside the original campaign. Retail
+	/// reads past either table for a campaign it has no word for; here there is no track then, an engine guard.
 	/// </summary>
 	/// <param name="campaign">The campaign.</param>
 	private short? OpeningTrack(short campaign) {
@@ -232,7 +236,7 @@ public sealed class Es1MessageBox {
 
 	/// <summary>
 	/// The script played after a campaign's last opening line: <see cref="OpeningScripts"/>' name, or
-	/// <see cref="ExpansionOpeningScripts"/>' outside battle set 0, each in the shell's language
+	/// <see cref="ExpansionOpeningScripts"/>' outside the original campaign, each in the shell's language
 	/// (<see cref="Es1ShellData.Language"/>). Retail plays a name it never wrote for a campaign with no name; here
 	/// there is none, an engine guard.
 	/// </summary>
@@ -286,9 +290,9 @@ public sealed class Es1MessageBox {
 				break;
 			}
 			case OpeningKind: {
-				// The campaign's opening line, of eng\G<n>_text.bin, n the battle set formatted signed (ES1XGO 00035080; the
-				// base's is G0's); and when the campaign's track is not Shell_MusicTrack, that track made it and 0007fcd5 set,
-				// so the next frame starts it.
+				// The campaign's opening line, of eng\G<n>_text.bin, n the Battleset formatted signed (ES1XGO 00035080;
+				// the base's is G0's); and when the campaign's track is not Shell_MusicTrack, that track made it and
+				// 0007fcd5 set, so the next frame starts it.
 				b = 3;
 				a = 0;
 				_mission.MessageBoxLine = OpeningLine();
@@ -302,7 +306,7 @@ public sealed class Es1MessageBox {
 			}
 			case 1: {
 				// A career's mission line: the line as kind 0's, of eng\C<k>_text.bin, k the +0 word of the career's campaign
-				// in the battle set, formatted signed.
+				// in the Battleset, formatted signed.
 				b = 1;
 				short k = CampaignFileWord();
 				a = (short)(k * 2);
@@ -360,7 +364,8 @@ public sealed class Es1MessageBox {
 
 	/// <summary>
 	/// Kinds 1 and 4's <i>k</i> (docs/es1/shell/message-box.md#the-kinds): <c>CareerRecord_CampaignWord</c> of the roster's
-	/// current record (<see cref="Es1ShellData.CampaignWord"/>), the <c>+0</c> word of its campaign in the loaded battle set.
+	/// current record (<see cref="Es1ShellData.CampaignWord"/>), the <c>+0</c> word of its campaign in the loaded
+	/// Battleset.
 	/// </summary>
 	private short CampaignFileWord() => _data.CampaignWord(_mission.Roster.CurrentRecord);
 
@@ -420,10 +425,10 @@ public sealed class Es1MessageBox {
 	}
 
 	/// <summary>
-	/// Kind 7's salvage threshold for a battle set: <see cref="SalvageThreshold"/> for 0, the base game's one battle
-	/// set; <see cref="ExpansionSalvageThreshold"/> for 1; none for any other.
+	/// Kind 7's salvage threshold for a Battleset: <see cref="SalvageThreshold"/> for 0, the base game's one Battleset;
+	/// <see cref="ExpansionSalvageThreshold"/> for 1; none for any other.
 	/// </summary>
-	/// <param name="battleSet">The battle set.</param>
+	/// <param name="battleSet">The Battleset.</param>
 	private static uint? SalvageThresholdFor(short battleSet) => battleSet switch {
 		0 => SalvageThreshold,
 		1 => ExpansionSalvageThreshold,

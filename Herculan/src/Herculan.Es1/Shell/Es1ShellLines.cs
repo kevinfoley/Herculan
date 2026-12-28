@@ -4,9 +4,9 @@ namespace Herculan.Es1.Shell;
 /// The numbers of the <c>eng\watext.bin</c> lines the shell reads, per build (<see cref="Es1ShellData.Lines"/>). The
 /// expansion's <c>PSHELL2.VOL</c> copy of the file has 310 lines where the base game's has 272, every line from
 /// <c>0x23</c> on moved by +1 to +<c>0x23</c>, and the expansion's shell reads every line at its new number whatever
-/// the battle set. Each member's comment gives the function or table it was read at in both.
+/// the Battleset. Each member's comment gives the function or table it was read at in both.
 /// The lists end with −1; the lines the two builds share stay with their readers (<c>Es1PrefsMenu</c>'s, MISSION
-/// PARAMS' and the battle-set picker's).
+/// PARAMS' and the Battleset picker's).
 /// </summary>
 public sealed class Es1ShellLines {
 	private Es1ShellLines() {

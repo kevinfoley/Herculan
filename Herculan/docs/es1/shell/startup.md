@@ -42,7 +42,7 @@ The expansion pack's shell, `ES1XGO`, parses its line in `00012e1c`, `Shell_Pars
 | `-F` | `Shell_Language` (`00077c44`) = 1, French |
 | `-G` | `Shell_Language` = 2, German |
 
-`Shell_Language` is 0, English, in the image; the names it chooses are [the expansion's languages](../formats/bst-battle-sets.md#the-expansions-languages).
+`Shell_Language` is 0, English, in the image; the names it chooses are [the expansion's languages](../formats/bst-battlesets.md#the-expansions-languages).
 
 ## The start-up
 
@@ -107,10 +107,10 @@ The keyboard's reads go through `Input_ReadDeviceEvent` (`00025b30`), `ES1DBSIM`
 - constructs `SingleMission_Record` (`0009b014`) as `CareerRecord_Ctor` does, inline;
 - sets `Career_Log` (`0009b20c`) to no entries, count 0, current entry −1 and the added byte 0 ([the careers log](../formats/career-log-and-player-mec.md));
 - constructs the 41 records of `Career_Roster` (`0009b218`) at `+0x23` with `CareerRecord_Ctor` and zeroes its `+1`, `+5`, `+7` and `+9`, leaving its byte `+0` as the image has it;
-- clears `g_BattleSet` (`000a02cc`), its count word and its pointer ([battle sets](../formats/bst-battle-sets.md#battle-sets));
+- clears `g_BattleSet` (`000a02cc`), its count word and its pointer ([Battlesets](../formats/bst-battlesets.md#battlesets));
 - builds `ShellMap_Rect` (`000a02d4`), the war map's rect, from the points (282, 142) and (14, 11), the smaller *x* and *y* first: (14, 11)–(282, 142) ([building it](map.md#building-it)).
 
-`CareerRecord_Ctor` (`000212ab`) builds a `0x1f7`-byte [career record](../formats/bst-battle-sets.md#the-career-record), allocating it when given none: its four pilot entries at `+0x14` with `PilotEntry_Ctor` (`00021204`), which zeroes an entry's gains `+0x11`–`+0x15` and its kills `+0x17`–`+0x1b`, and the equipment state's 8 chassis entries at `+0xac` and 17 weapon entries at `+0xd4` with `TechEntry_Ctor` (`00021279`), which sets an entry's *first* and *second* to −1 and its available byte to 0 ([equipment availability](../formats/bst-battle-sets.md#equipment-availability)). It writes nothing else; each element constructor also allocates its element when given none.
+`CareerRecord_Ctor` (`000212ab`) builds a `0x1f7`-byte [career record](../formats/bst-battlesets.md#the-career-record), allocating it when given none: its four pilot entries at `+0x14` with `PilotEntry_Ctor` (`00021204`), which zeroes an entry's gains `+0x11`–`+0x15` and its kills `+0x17`–`+0x1b`, and the equipment state's 8 chassis entries at `+0xac` and 17 weapon entries at `+0xd4` with `TechEntry_Ctor` (`00021279`), which sets an entry's *first* and *second* to −1 and its available byte to 0 ([equipment availability](../formats/bst-battlesets.md#equipment-availability)). It writes nothing else; each element constructor also allocates its element when given none.
 
 `Shell_LoadData` (`00020630`):
 
@@ -118,7 +118,7 @@ The keyboard's reads go through `Input_ReadDeviceEvent` (`00025b30`), `ES1DBSIM`
 - loads 13 fonts ([the loads](../formats/styles-dat.md#the-loads));
 - seeds `Shell_RandomState` ([the shell's generator](../formats/msn-mission-file.md)) and loads `eng\watext.bin` into `Shell_WaText` ([string tables](../formats/bin-string-tables.md));
 - sets `Shell_FullScreenRegion`'s rect, `0009b000`–`0009b00c`, to (0, 0, the display's attribute 2 − 1, attribute 3 − 1);
-- loads the HERC diagrams' tables and, unless `Shell_LowMemory` is set, their art ([the load](../formats/herc-diagrams.md)), the careers log ([loading](../formats/career-log-and-player-mec.md#loading)) and the battle set ([which battle set](../formats/bst-battle-sets.md#which-battle-set)), and calls `Inventory_AllocAll` (`00027c4c`).
+- loads the HERC diagrams' tables and, unless `Shell_LowMemory` is set, their art ([the load](../formats/herc-diagrams.md)), the careers log ([loading](../formats/career-log-and-player-mec.md#loading)) and the Battleset ([which Battleset](../formats/bst-battlesets.md#which-battleset)), and calls `Inventory_AllocAll` (`00027c4c`).
 
 ## The frame loop
 
@@ -203,7 +203,7 @@ After the loop, in order:
 1. `CareerLog_Write`(`0009b20c`, −1), the careers log ([the careers log](../formats/career-log-and-player-mec.md)).
 2. `ExitCfg_Write`, `Shell_ExitCode` into `data\exit.cfg`.
 3. `Shell_CloseScreens` (`0003c081`): `0004199c`, `Ttm_Shutdown`, the current screen destroyed, and the render contexts `0007fcd8` and `0007fcdc` destroyed.
-4. `ShellMap_ReleaseResources` (`00009453`), `Shell_FreeData` (`00020ae3`), which frees the fonts, the HERC diagrams' tables, the careers log's entries and the battle set's campaigns and last stops the song with `ShellMusic_Stop`, waiting out its fade ([the backdrop](menus.md#the-backdrop)), and `ShellMouse_RemoveCallbacks` (`0001c4de`).
+4. `ShellMap_ReleaseResources` (`00009453`), `Shell_FreeData` (`00020ae3`), which frees the fonts, the HERC diagrams' tables, the careers log's entries and the Battleset's campaigns and last stops the song with `ShellMusic_Stop`, waiting out its fade ([the backdrop](menus.md#the-backdrop)), and `ShellMouse_RemoveCallbacks` (`0001c4de`).
 5. **`Shell_ShutdownDevices` (`00046094`)**: the object `ShellSound_ButtonSound` (`0007fd00`) and the sound manager destroyed; `Shell_NavKeySubscriber` removed unless `-X` was given; the keyboard and mouse devices destroyed; the timer's divisor set to `0x4da6`, the three timer callbacks removed, `Pit_RemoveHandler` ([the interrupt](../simulation/timer.md#the-interrupt--pit_timerinterrupt-0006d391)) and the timer destroyed; `00082754` destroyed; with `Shell_ExitCode` not 0, bit 0 of the display `00082750`'s first byte cleared, as the simulator clears its display's ([starting](../simulation/main-loop.md#starting--sim_main-00059350), step 10); and the display destroyed with `0005a3e4`(display, 0). The expansion's (`ES1XGO 00041318`) also unloads the button sound's data with `SoundObject_Unload`(sound, 1) before destroying it, and with `Shell_ExitCode` 0 ends with `Bios_RestoreVideoMode` (`ES1XGO 000011a7`): it sets video mode 3, puts back the BIOS equipment byte at `0x410`, and sets the video mode that `Bios_SaveVideoMode` (`ES1XGO 00001184`), the first step of its `Shell_InitDevices` (`ES1XGO 000410f0`), read with that byte.
 6. `VolRStream_DeleteGroup` and `Mem_HeapOff`; under `-X`, `INT 3`.
 7. `Shell_ExitCode` returned in `AX`, which the startup passes to `exit` ([startup](../formats/compiler.md#startup)).

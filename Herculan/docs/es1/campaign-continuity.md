@@ -8,7 +8,7 @@ Unlike ES2's, an ES1 result changes the route: which mission some positions play
 
 ### The route
 
-A career plays `BTLSET_0.DAT` ([the retail battle sets](formats/bst-battle-sets.md#the-retail-battle-sets)). Six positions name a mission for each outcome of the mission before, outcome 1 being a lost mission ([a career's missions](formats/bst-battle-sets.md#a-careers-missions)):
+A career plays `BTLSET_0.DAT` ([the retail Battlesets](formats/bst-battlesets.md#the-retail-battlesets)). Six positions name a mission for each outcome of the mission before, outcome 1 being a lost mission ([a career's missions](formats/bst-battlesets.md#a-careers-missions)):
 
 | After | Won | Lost |
 |---|---|---|
@@ -25,9 +25,9 @@ The last mission's outcome picks the next campaign ([moving on](shell/between-mi
 - 0 → 1 → 4 → 5 → 7, winning `C0_6A` and losing `C1_70`;
 - 0 → 2 → 3 → 5 or 6 → 7, losing `C0_6A`.
 
-Losing the last mission of campaign 2, 4, 5, 6 or 7 ends the career. Campaigns 5 and 6 play the same missions, campaign 6 after a lost `C3_8A`. They differ in flag 1, the campaign, which some [single missions](#single-missions-in-a-career) test, and in the talking-head files the campaign's `+0` word names ([battle sets](formats/bst-battle-sets.md#battle-sets)). A position naming `any_msn.dat` draws a single mission each time it starts one.
+Losing the last mission of campaign 2, 4, 5, 6 or 7 ends the career. Campaigns 5 and 6 play the same missions, campaign 6 after a lost `C3_8A`. They differ in flag 1, the campaign, which some [single missions](#single-missions-in-a-career) test, and in the talking-head files the campaign's `+0` word names ([Battlesets](formats/bst-battlesets.md#battlesets)). A position naming `any_msn.dat` draws a single mission each time it starts one.
 
-Which chassis and weapons become available depends on the missions played and the last outcome's grade, not on the flags ([equipment availability](formats/bst-battle-sets.md#equipment-availability)).
+Which chassis and weapons become available depends on the missions played and the last outcome's grade, not on the flags ([equipment availability](formats/bst-battlesets.md#equipment-availability)).
 
 ### The flags
 
@@ -197,7 +197,7 @@ The shell stocks one unit of a weapon per count in flags 8 to 14 after every car
 | 13 | 4, `EM PULSE CANNON` | `C7_6A`: 4 for its HERC FACTORY |
 | 14 | 3, `ELECTRON FLUX` | no mission |
 
-The numbers index the equipment state as resupply's do ([resupply](shell/between-missions.md#resupply)), and the names are the equipment's ([the retail files](formats/bst-battle-sets.md#the-retail-files)).
+The numbers index the equipment state as resupply's do ([resupply](shell/between-missions.md#resupply)), and the names are the equipment's ([the retail files](formats/bst-battlesets.md#the-retail-files)).
 
 ## Backups
 

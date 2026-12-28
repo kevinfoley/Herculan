@@ -27,14 +27,14 @@ public sealed class Es1SimGlobals {
 	public bool DemoMode { get; set; }
 
 	/// <summary>
-	/// The battle set of the mission on the command line (<see cref="Shell.Es1SingleMission.BattleSetOf"/>), which
+	/// The Battleset of the mission on the command line (<see cref="Shell.Es1SingleMission.BattleSetOf"/>), which
 	/// <see cref="BattleSet"/> gives in place of option 17; null without one. <b>This engine's own:</b> it is kept
 	/// apart from <see cref="Preferences"/> so that saving them never stores it as the picker's choice.
 	/// </summary>
 	public short? NamedMissionBattleSet { get; set; }
 
 	/// <summary>
-	/// The battle set the expansion's simulator runs in: option 17, which the shell's picker sets, unless
+	/// The Battleset the expansion's simulator runs in: option 17, which the shell's picker sets, unless
 	/// <see cref="NamedMissionBattleSet"/> holds one.
 	/// </summary>
 	public byte BattleSet => (byte?)NamedMissionBattleSet ?? Preferences?[Input.Es1Preferences.BattleSetOption] ?? 0;

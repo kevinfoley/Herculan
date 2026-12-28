@@ -9,7 +9,7 @@ r"""Builds a Metaltech: Earthsiege Expansion Pack install from the two ES1 discs
    and picks Maximum when VOL\SIMVOL0.VOL and VOL\ZONES.VOL are there, which step 1 leaves; DATA\ADDR.BAT being there
    skips the floppy-upgrade lines. It copies BAR, DATA, SOS\DRUM32.DIG, TAPES\DEMO?.TAP, eight archives (SIMVOICE and
    SPEECH only when missing), INSTALL\ENGLISH into INSTALL, STUFF into the root and the four programs, and rewrites
-   ES.BAT with the same lines. See Herculan/docs/es1/formats/bst-battle-sets.md, "The expansion".
+   ES.BAT with the same lines. See Herculan/docs/es1/formats/bst-battlesets.md, "The expansion".
 3. RESOURCE.CFG (from the base disc's STUFF, untouched by the expansion) as SOUNDSET and ADDRES leave it, with the
    values Herculan.Es1's Es1Installer.SoundSettings and ResourceCfg choose: a Sound Blaster 16 at 220, IRQ 7, DMA 1,
    FM music at 388, and [FlicPlayer] pathFlic=D:\flic\. The CD drive (the scripts' %2) is D. Nothing on either disc is

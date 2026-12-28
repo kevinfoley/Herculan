@@ -16,7 +16,7 @@ int16        weapon scale -- 1000
 
 The first nine internal percentages are ES2's.
 
-The expansion's `PSHELL2.VOL` copy, which answers before `SHELL0.VOL`'s ([the expansion](bst-battle-sets.md#the-expansion)), is 80 bytes: these 72, then four more weapon values, 3000 each, for 22 ([the expansion's load](#the-expansions-load)).
+The expansion's `PSHELL2.VOL` copy, which answers before `SHELL0.VOL`'s ([the expansion](bst-battlesets.md#the-expansion)), is 80 bytes: these 72, then four more weapon values, 3000 each, for 22 ([the expansion's load](#the-expansions-load)).
 
 ### The load
 
