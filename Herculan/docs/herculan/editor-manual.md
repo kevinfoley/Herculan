@@ -4,29 +4,21 @@
 
 Every unit in a mission belongs to a group. A group holds one kind of unit: HERCs, flyers, or structures and ground vehicles.
 
-The group decides several things for all of its members:
+[What a group decides](editor-manual-shared.md#what-a-group-decides)
 
-- **Team.** Every member is on the group's team, human or Cybrid. A unit's own view shows its team but cannot change it.
-- **Orders.** Orders belong to the group, not to its members, and every member carries them out together. A group works through up to ten orders in turn. It moves on to the next order when the current one is done, or when that order's "Ends when" trigger fires, and it stays on its last order. The group walks only its first order's route, whatever routes its later orders name.
-- **Arrival.** A group with a trigger under "Waits on" is not in the mission until that trigger fires. It then arrives as the trigger's "Arrives" choice says, for example [by drop pod](#drop-pods). A group with nothing under "Waits on" is in the mission from the start.
+### Working through orders
 
-A group's **leader** is its first member. Under "Patrol" and "Search and destroy", only the leader walks the route and looks for targets, and the other members keep formation on it ([What each order attacks](#what-each-order-attacks)). No other member takes over when the leader is destroyed. The rest of the group then stops following the route and stops looking for targets, though its members still fight back when shot.
+A group works through up to ten orders in turn. It moves on to the next order when the current one is done, or when that order's "Ends when" trigger fires, and it stays on its last order. The group walks only its first order's route, whatever routes its later orders name, and that is the route it can start on under "Starts at". [What each order attacks](#what-each-order-attacks) says what each order does.
 
-**The player's squad** is the first group in every mission. It holds the player and the player's squadmates, and it is always in the mission from the start.
+[Where members stand](editor-manual-shared.md#where-members-stand)
 
-### Where members stand
+### What only some formations and units do
 
-A group has one **position**. Under "Starts at", it is either a position of its own or the first waypoint of its first order's route.
-
-Each member has a **place** in the group, numbered from 1, and each place has its own spot in the group's **formation**:
-
-- Place 1 stands on the group's position.
-- Each later place stands on its own spot around the group's position, turned with the group's heading.
+- The player's squad's formation cannot be changed.
 - A structure group's formation has a fixed number of places. Members past that number stand on the group's position.
-
-"Formation" in the group's view chooses the formation. HERC, flyer and structure groups each have their own set, and none of them has a name: unfolding "Formation" shows a diagram of where each place stands around the leader, with the group's front at the top, and hovering over an entry in the list shows its diagram before you pick it. Some structure formations also turn the structure standing on a place, which the diagram shows as the direction of that place's line. The player's squad's formation cannot be changed.
-
-A member can instead stand at a **position of its own**, set by moving it. "Return to formation" puts it back in its default place. A structure stays at its own position for the whole mission, but a ground vehicle does not: the first vehicle that is not destroyed or immobilized drives the group's route, and the others drive to their places in the formation around it. For a HERC or flyer other than the leader, its own position only sets where it starts. Some orders make the members follow the leader in formation: "Patrol" and "Search and destroy" for HERCs, and "Patrol", "Search and destroy" and "Travel" for flyers. Under those orders, a member with its own position leaves it as soon as the mission starts and moves to its place in the formation around the leader.
+- Some structure formations also turn the structure standing on a place, which the diagram shows as the direction of that place's line.
+- A ground vehicle does not stay at a position of its own: the first vehicle that is not destroyed or immobilized drives the group's route, and the others drive to their places in the formation around it.
+- Flyers follow their leader in formation under "Travel" too.
 
 A structure group can also lay a **base pad**: a concrete pad painted over the ground tile under the group, with the ground under it levelled. Its structures then stand at a fixed spot in that tile. Only some structure formations have a base pad, and picking one without a pad stops the group laying one.
 
@@ -34,47 +26,33 @@ A structure group can also lay a **base pad**: a concrete pad painted over the g
 
 A HERC's "Cruise speed" sets how fast it walks when it is not fighting. "Default" is the speed almost every retail HERC uses, and it is well below top speed for the fast chassis: a MAVERICK walks at about two fifths of its top speed, and an OUTLAW or TOMAHAWK runs at about three fifths. The slider shows each setting as km/h on level ground for the HERC's chassis. A HERC walks rather than runs below a speed set by its chassis, and running covers about twice the ground, so the slider jumps where the HERC starts to run.
 
-- Under "Patrol" and "Search and destroy", only the leader's "Cruise speed" counts. The other members keep formation on the leader at its pace, and run to catch up when they are more than 150 m from their place.
-- Under "Travel" and "Follow", each member walks at its own "Cruise speed", so a group whose members differ strings out. "Give its whole group this speed" in a HERC's view sets its speed on every HERC in its group.
-- A guard walks back to its post at its own "Cruise speed".
-- In a fight, every HERC moves at its top speed.
+[Whose "Cruise speed" counts](editor-manual-shared.md#whose-cruise-speed-counts)
+
+"Follow" is another order that each member carries out by itself.
 
 ## Drop pods
 
 Drop pods are used for Cybrids to dynamically deploy in a mission zone when a trigger is activated.
 
-### One unit per pod
+[One unit per pod](editor-manual-shared.md#one-unit-per-pod)
 
-**A pod carries only a group's first member.** Any other members of the group appear where the mission placed them, with no pod, at the moment the pod opens. In other words, you normally shouldn't put more than one Cybrid in a group that will be spawned in a drop pod. The retail missions only ever bring in one unit per pod, though one trigger often spawns multiple pods. To bring in several units by pod, put each one in a group of its own and set every group's "Waits on" to the same trigger.
+[Setting up a drop pod](editor-manual-shared.md#setting-up-a-drop-pod)
 
-### Setting one up
+[Where the pod lands](editor-manual-shared.md#where-the-pod-lands)
 
-1. Add a new Cybrid HERC to the scene. It starts out in a group by itself.
-2. Create a new Trigger, or select an existing Trigger. Next to "Then:", click "Add", then choose **Bring in a group**. You can add additional groups if you want the trigger to bring in multiple drop pods.
-3. Still in the trigger, make sure you set "Arrives" to one of the two drop pod choices.
+### How far away the pod lands
 
-"Arrives" belongs to the trigger, not to the group, so every group the trigger brings in arrives the same way.
+The pod aims 900 m from the player. At that distance, "straight ahead of the player" is a stretch about 700 m wide. If the spot it picks is too steep to stand on, or too close to a structure, the pod moves further away from the player along the same line, 12 m at a time, until it finds clear ground. It does not avoid other units.
 
-### Where the pod lands
+[When the pod lands on something](editor-manual-shared.md#when-the-pod-lands-on-something)
 
-**A drop pod always lands relative to the player, wherever the player happens to be when the trigger fires.** The group's own position on the map is never used, which is why the editor does not show a group arriving by drop pod in the 3D view. **There is no way to make a pod drop at a specific position or within a specific area.** This is not a limitation of the Mission Editor, it is how drop pods are coded in _Earthsiege 2_.
+### When the player is near the edge of the map
 
-The pod aims 900 m from the player, in a direction based on which way the player's HERC is facing:
-
-| "Arrives"                                   | Where the pod aims                                                          |
-| ------------------------------------------- | --------------------------------------------------------------------------- |
-| "By drop pod, in front of the player"       | Anywhere in the half-circle ahead of the player, up to 90° to either side   |
-| "By drop pod, straight ahead of the player" | Within 22.5° of straight ahead, a stretch about 700 m wide at that distance |
-
-The exact direction is randomized. If the spot it picks is too steep to stand on, or too close to a structure, the pod moves further away from the player along the same line, 12 m at a time, until it finds clear ground. It does not avoid other units.
-### When a pod never releases its units
-
-- **The pod lands on something.** A pod's landing blast damages whatever is close to where it comes down. If the blast catches anything, even a unit whose shields absorb it, the pod opens empty and that group never arrives for the rest of the mission.
-- **The player is near the edge of the map.** Nothing stops a pod from aiming past the edge of the terrain. Past the east or west edge, the pod lands off the map, where no terrain is drawn, and its unit is stranded there: it can shoot but never move. Past the north or south edge, the original game freezes, while HERCULAN drops the pod off the map instead. Keep each drop pod trigger to places where the player is more than 900 m from every edge of the terrain.
+Nothing stops a pod from aiming past the edge of the terrain. Past the east or west edge, the pod lands off the map, where no terrain is drawn, and its unit is stranded there: it can shoot but never move. Past the north or south edge, the original game freezes, while HERCULAN drops the pod off the map instead. Keep each drop pod trigger to places where the player is more than 900 m from every edge of the terrain.
 
 ## Budgets
 
-The bottom-left corner of the viewport shows vanilla limits and the current mission's usage of those limits. Note that objects which are only included in the mission conditionally (e.g. a group that only is included when a campaign variable has a certain value) are always counted towards the budget displayed in the Editor, but in retail they would only count against the budget when actually loaded in the mission. See [How missions are loaded](#how-missions-are-loaded).
+The bottom-left corner of the viewport shows vanilla limits and the current mission's usage of those limits. Note that objects which are only included in the mission conditionally (e.g. a group that only is included when a campaign variable has a certain value) are always counted towards the budget displayed in the Editor, but in retail they would only count against the budget when actually loaded in the mission. See [How missions are loaded](editor-manual-shared.md#how-missions-are-loaded).
 
 - **HERCs, Flyers and Buildings & vehicles** count the units the mission places. The player and each squadmate take two HERC slots each. Structures and ground vehicles share one budget. The editor does not add a unit past its limit unless the mission is [playable in HERCULAN only](#playable-in-herculan-only).
 - **Objects** counts every HERC, flyer, structure and ground vehicle the mission places, the squad's included. In retail, past the limit the mission can crash soon after it starts. HERCULAN runs it.
@@ -82,15 +60,11 @@ The bottom-left corner of the viewport shows vanilla limits and the current miss
 
 Every one of these limits is retail's alone: HERCULAN has none of them.
 
-### Positions
+[Positions](editor-manual-shared.md#positions)
 
-A **position** is a point on the map. Positions are used by:
+### The limit on positions
 
-- groups, and any unit within a group that does not use the default formation;
-- each waypoint of a route;
-- each trigger area: a circle uses a single position as its center, and a box uses two positions as opposite corners.
-
-Two things at the same point can share one position, and a shared position counts once. A position that nothing uses any more, for example after deleting the group that stood on it, still counts until it is removed. Edit > "Remove unused positions" removes them, except those a random table picks. Every position, used or unused, also sets the [mission zone](#the-mission-zone), so when removing unused positions would shrink the mission zone, the editor first asks whether to remove those too.
+A shared position counts once. A position that nothing uses any more, for example after deleting the group that stood on it, still counts until it is removed. Edit > "Remove unused positions" removes them, except those a random table picks. Every position, used or unused, also sets the [mission zone](#the-mission-zone), so when removing unused positions would shrink the mission zone, the editor first asks whether to remove those too.
 
 In retail, a mission with more positions than the limit crashes on load. HERCULAN does not have a limit.
 
@@ -114,7 +88,7 @@ The setting is saved in the `.MSN`, after the last of the records retail reads. 
 
 ## The mission zone
 
-The **mission zone** is the rectangle around all of the mission's [positions](#positions), used and unused. View > "Play Area" shows it in the viewport as three rectangles, each further out than the last:
+The **mission zone** is the rectangle around all of the mission's [positions](editor-manual-shared.md#positions), used and unused. View > "Play Area" shows it in the viewport as three rectangles, each further out than the last:
 
 | Color | Where | What it marks |
 |---|---|---|
@@ -122,9 +96,7 @@ The **mission zone** is the rectangle around all of the mission's [positions](#p
 | Blue | 360 m outside the mission zone | The edge of the heads-down map. The map shows terrain up to here, and the player cannot pan it any further. |
 | Red | 660 m outside the mission zone | A player who crosses it has the mission aborted: "Rules of engagement violated. Mission aborted." |
 
-The warning and the abort apply to the player only.
-
-Placing or moving anything outside the mission zone grows it, and all three rectangles move out with it. Removing the positions that make up one of its edges shrinks it.
+[What changes the mission zone](editor-manual-shared.md#what-changes-the-mission-zone)
 
 ## How AI units find enemies
 
@@ -228,26 +200,17 @@ Being shot does not make an aircraft fight back.
 
 A tower picks an enemy HERC, vehicle or aircraft it is aware of within 360 m, and picks again about every 5 seconds. It fires only at targets within 240 m, in bursts of about 5 seconds separated by pauses of about 5 seconds. Being shot does not make a tower change its target.
 
-## "When engaged, activates" triggers
+["When engaged, activates" triggers](editor-manual-shared.md#when-engaged-activates-triggers)
 
-A unit's "When engaged, activates" trigger activates when any of these happens:
-
-- A unit on its side sights an enemy within 300 m of it. The sighting unit can be any unit on that side except the player.
-- It is within 300 m of an enemy, and each of the two is aware of the other through a sighting.
-- An enemy within 300 m of it hits any unit on its side.
-- An enemy hits it while it is that enemy's selected target, from any distance.
+It also activates when an enemy hits the unit while it is that enemy's selected target, from any distance.
 
 While the player's ECM jams a unit, that unit's trigger cannot activate.
 
-## How missions are loaded
+[How missions are loaded](editor-manual-shared.md#how-missions-are-loaded)
 
-The simulator gameplay does not read MSN files directly; instead, the game's shell (the menus and management portion of the game) reads MSN files, parses it, and then writes the mission in a different format as SCRIPT.DAT, which is the file that the simulator reads.
+Objectives can be conditional too.
 
-Some elements of a mission, including objectives and objects within the mission, can be made *conditional* based on campaign variables (which carry over from mission to mission) or on random rolls (which are decided when the shell loads the mission). The shell only includes the content that is actually needed in the SCRIPT.DAT file.
-
-For example, a mission might have a particular group of Cybrids which is only included when a particular campaign variable has a value of `2`. When the shell parses the MSN file, it will check the value of this campaign variable. If the value matches, the group is written into the SCRIPT.DAT; otherwise, it's left out. 
-
-Note that *conditional* content is different than content that arrives on a trigger; for example, if a trigger causes some Cybrids to enter the mission zone via drop pod, those units are part of the mission and (in retail) count towards the simulator's limits.
+### Limits and conditional content
 
 The simulator's limits, such as the maximum of 112 objects in the scene, do not apply when the MSN file is being parsed. This means that a MSN file which exceeds some of retail's simulator limits can technically still be valid with properly configured conditionals. For example, a MSN could have 130 objects, but 20 of them only load when a particular campaign variable is `1` and 25 of them only load when the same variable is `2`. This way, the total number of objects that reaches the simulator is never more than 112.
 
@@ -267,12 +230,5 @@ A **heightmap image** is a grayscale picture of the ground seen from above, nort
 When the terrain is replaced by one of another size, everything in the mission moves with the terrain's center. Everything in the mission zone will be vertically aligned to the new terrain (with flyers keeping their relative height from the terrain). A custom mission's custom terrain is saved alongside the `.MSN` with two files, a `.DAT` and a `.DBA`.
 
 **Sculpting.** Terrain can be manually shaped in the Mission Editor using the Toolbox's "Sculpt Terrain" tab. While this tab is active, clicking and dragging in the 3D view manipulates ("sculpts") the terrain in a circle around the cursor (the "brush"). There are several sculpting modes. While sculpting, the terrain's original shape is shown, without the flattening that is applied by buildings in the mission zone.
-## Sharing a mission
 
-Mission metadata (author name, version, date and description) can be filled out in **Mission Settings > General > About** .
-
-Use File > "Export Mission Bundle..." to export the mission as one `.hcm` (**H**ERCULAN **C**ustom **M**ission) file. You can share the HCM file with other players.
-
-### Importing and playing custom missions
-
-After downloading a custom mission, you can import it using HERCULAN Engine's Custom Missions window, which can be accessed in the shell through the HERCULAN menu bar.
+[Sharing a mission](editor-manual-shared.md#sharing-a-mission)

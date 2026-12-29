@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Text.RegularExpressions;
 using Herculan.Engine.Platform;
 using ImGuiNET;
 
@@ -17,6 +18,11 @@ public sealed class HelpWindow {
 
 	// The share of the window the contents may take when the window is narrow.
 	private const float ContentsShare = 0.35f;
+
+	// The sections every game's manual can include, embedded in this assembly by its project file under its own file name.
+	private const string SharedManual = "editor-manual-shared.md";
+
+	private static readonly Regex Include = new($@"^\[[^\]]*\]\({Regex.Escape(SharedManual)}#([^)]+)\)$", RegexOptions.Multiline);
 
 	private static readonly Vector4 LinkColor = new(0.45f, 0.7f, 1f, 1f);
 	private static readonly Vector4 CodeColor = new(0.92f, 0.8f, 0.58f, 1f);
@@ -86,9 +92,27 @@ public sealed class HelpWindow {
 			return null;
 		}
 
-		using var reader = new StreamReader(stream);
-		return MarkdownDocument.Parse(reader.ReadToEnd());
+		using var shared = typeof(HelpWindow).Assembly.GetManifestResourceStream(SharedManual)
+			?? throw new InvalidOperationException($"{SharedManual} is not embedded.");
+		return MarkdownDocument.Parse(Compose(Read(stream), Read(shared)));
+
+		static string Read(Stream text) {
+			using var reader = new StreamReader(text);
+			return reader.ReadToEnd().ReplaceLineEndings("\n");
+		}
 	}
+
+	/// <summary>
+	/// A game's manual with the sections it includes from the shared one. A line that holds only a link to a section of the
+	/// shared manual becomes that section, its heading included, and any other link to one becomes a link within the manual.
+	/// </summary>
+	/// <param name="manual">The game's manual, in Markdown.</param>
+	/// <param name="shared">The shared manual, in Markdown.</param>
+	/// <exception cref="InvalidDataException">The shared manual has no section that the manual includes.</exception>
+	private static string Compose(string manual, string shared) =>
+		Include.Replace(manual, link => MarkdownDocument.Section(shared, link.Groups[1].Value)
+			?? throw new InvalidDataException($"{SharedManual} has no section #{link.Groups[1].Value}."))
+		.Replace(SharedManual + "#", "#");
 
 	// The manual's sections, a level of heading below its title to an indent, the top level in bold.
 	private void DrawContents(MarkdownDocument manual) {

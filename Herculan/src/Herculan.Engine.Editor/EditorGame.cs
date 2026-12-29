@@ -66,7 +66,7 @@ public abstract class EditorGame : IDisposable {
 	/// <summary>The keys and clicks the console lists at the start, up to Esc's, which is the host's.</summary>
 	public abstract string Controls { get; }
 
-	/// <summary>Opens the manual the Help window shows, in Markdown, or null for none.</summary>
+	/// <summary>Opens the game's manual, in Markdown, which <see cref="HelpWindow"/> shows with the shared sections it includes; null for none.</summary>
 	public abstract Stream? OpenManual();
 
 	/// <summary>File's saves and exports, and their prompts.</summary>

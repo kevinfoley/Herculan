@@ -23,4 +23,9 @@
     <InternalsVisibleTo Include="Herculan.Engine.Tests" />
   </ItemGroup>
 
+  <!-- The manual the Help window shows (HelpWindow). -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\docs\herculan\editor-manual-es1.md" LogicalName="editor-manual-es1.md" />
+  </ItemGroup>
+
 </Project>

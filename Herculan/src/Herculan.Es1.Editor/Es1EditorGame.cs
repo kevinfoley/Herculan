@@ -23,6 +23,9 @@ namespace Herculan.Es1.Editor;
 /// the install, their sky, ground, zone shapes and units, the panels, and the load Play hands the game.
 /// </summary>
 internal sealed class Es1EditorGame : EditorGame {
+	// The manual, embedded in this assembly by its project file.
+	private const string ManualResource = "editor-manual-es1.md";
+
 	private readonly string _installRoot;
 	private readonly Es1Build _build;
 	private readonly GameContent _shellContent;
@@ -89,8 +92,8 @@ internal sealed class Es1EditorGame : EditorGame {
 		+ "New route then clicks on the ground place a route (Enter finishes, Esc cancels), New box or New circle then a drag on the ground places a trigger area (Esc cancels), "
 		+ "Delete deletes the selected object, group, route or trigger area or removes the selected waypoint, Ctrl+Z/Ctrl+Y undo/redo, Ctrl+S saves";
 
-	/// <summary>None: ES1's editor has no manual yet.</summary>
-	public override Stream? OpenManual() => null;
+	/// <inheritdoc/>
+	public override Stream? OpenManual() => typeof(Es1EditorGame).Assembly.GetManifestResourceStream(ManualResource);
 
 	/// <inheritdoc/>
 	public override MissionSaving Saving { get; }

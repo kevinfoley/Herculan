@@ -122,7 +122,7 @@ internal sealed class Es2TriggerView(Es2MissionIndex index, Es2ActionEditor edit
 
 	/// <inheritdoc/>
 	protected override string NothingFires => "Nothing fires it. Add an area below, add it to a countdown's \"When it runs out, fires\", or pick it "
-		+ "as an object's \"When engaged, fires\" or \"When defeated, fires\".";
+		+ "as an object's \"When engaged, activates\" or \"When defeated, activates\".";
 
 	/// <inheritdoc/>
 	/// <remarks>The countdowns first, and the orders after the groups and objects.</remarks>

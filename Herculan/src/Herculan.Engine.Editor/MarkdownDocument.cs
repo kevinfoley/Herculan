@@ -59,6 +59,33 @@ internal sealed class MarkdownDocument {
 		return new MarkdownDocument(ParseBlocks(lines, new Dictionary<string, int>()));
 	}
 
+	/// <summary>The lines of one section of a document: its heading, and all before the next heading of its level or above.</summary>
+	/// <param name="text">The document.</param>
+	/// <param name="anchor">The anchor of the section's heading.</param>
+	/// <returns>The section, or null when no heading has the anchor.</returns>
+	public static string? Section(string text, string anchor) {
+		string[] lines = text.ReplaceLineEndings("\n").Split('\n');
+		var anchors = new Dictionary<string, int>();
+		int start = -1;
+		int startLevel = 0;
+		for (int i = 0; i < lines.Length; i++) {
+			string trimmed = lines[i].Trim();
+			if (HeadingLevel(trimmed) is not (int level and > 0)) {
+				continue;
+			}
+
+			if (start >= 0 && level <= startLevel) {
+				return string.Join('\n', lines[start..i]).TrimEnd();
+			}
+
+			if (start < 0 && Anchor(Inline(trimmed[level..].Trim()).Plain, anchors) == anchor) {
+				(start, startLevel) = (i, level);
+			}
+		}
+
+		return start >= 0 ? string.Join('\n', lines[start..]).TrimEnd() : null;
+	}
+
 	// <anchors> counts each anchor given so far, which a later heading of the same name takes with "-1", "-2" and so on after it.
 	private static List<MarkdownBlock> ParseBlocks(IReadOnlyList<string> lines, Dictionary<string, int> anchors) {
 		var blocks = new List<MarkdownBlock>();

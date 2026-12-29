@@ -1,10 +1,10 @@
 # Mission editor design
 
-The mission editor's (`Herculan.Es2.Editor`, over the shared library `Herculan.Engine.Editor`, with its `.MSN` editing in `HercWorks.Core`'s `Data/File/Msn/`) decisions that no single class owns. A rule one class implements is in that class's doc comment, and what the editor does for a mission designer is the [manual](editor-manual.md). Here and in the comments, "the editor's choice" marks behavior this engine chose where retail gives no answer, and "the user's choice" one the user decided.
+The mission editor's (`Herculan.Es2.Editor`, over the shared library `Herculan.Engine.Editor`, with its `.MSN` editing in `HercWorks.Core`'s `Data/File/Msn/`) decisions that no single class owns. A rule one class implements is in that class's doc comment, and what the editor does for a mission designer is the manual of each game, [ES2's](editor-manual.md) and [ES1's](editor-manual-es1.md), over the sections [both share](editor-manual-shared.md). Here and in the comments, "the editor's choice" marks behavior this engine chose where retail gives no answer, and "the user's choice" one the user decided.
 
 ## The `.MSN` is the document
 
-The editor edits a mission as its `.MSN` and `.ENG`, the files the shell reads. VSHELL writes `data\script.dat` afresh from the `.MSN` each time it loads a mission, dropping every record whose condition fails and renumbering what is left ([How missions are loaded](editor-manual.md#how-missions-are-loaded)). A view built on a `script.dat` could not show a record one load drops, and would hold block indices an edit renumbers. The editor never opens a `script.dat` such as a save slot's either, since there is no `.MSN` behind it to edit (the user's choice).
+The editor edits a mission as its `.MSN` and `.ENG`, the files the shell reads. VSHELL writes `data\script.dat` afresh from the `.MSN` each time it loads a mission, dropping every record whose condition fails and renumbering what is left ([How missions are loaded](editor-manual-shared.md#how-missions-are-loaded)). A view built on a `script.dat` could not show a record one load drops, and would hold block indices an edit renumbers. The editor never opens a `script.dat` such as a save slot's either, since there is no `.MSN` behind it to edit (the user's choice).
 
 A selection and an undo step refer to `.MSN` records by row and GUID, to an objective by its index in row 17 and to a line of text by its `.ENG` id, so neither needs remapping after an edit.
 

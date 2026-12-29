@@ -14,4 +14,9 @@
     <ProjectReference Include="..\Herculan.Engine\Herculan.Engine.csproj" />
   </ItemGroup>
 
+  <!-- The manual sections every game shares, which HelpWindow puts into the game's manual. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\docs\herculan\editor-manual-shared.md" LogicalName="editor-manual-shared.md" />
+  </ItemGroup>
+
 </Project>

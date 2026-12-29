@@ -1,0 +1,196 @@
+# Mission Editor manual
+
+## The panels
+
+- **"Mission"** lists what the mission holds: its groups with their members, its trigger areas, triggers, routes, conditions and random tables. Select an entry to show it in "Properties". Its "Problems" list says what would go wrong in play and what to change.
+- **"Toolbox"** adds things to the mission. "Routes" and "Trigger Areas" place them with clicks on the ground. "Hercs", "Flyers" and "Structures" list the units: drag one onto the ground to add it.
+- **"Properties"** shows the selected unit, group, route, trigger area, trigger or condition, and changes it.
+- **"Mission Settings"** (Mission Settings > General) sets the [mission type](#winning-the-mission), the [theater and zone](#theaters-and-zones), and what the mission says [about itself](editor-manual-shared.md#sharing-a-mission).
+- **"Mission Text"** (Mission Settings > Text) holds the [briefing, objectives and debriefings](#mission-text).
+
+The View menu chooses what the 3D view draws, and "Top-down" looks at the mission from above. Edit > "Undo" takes back any change to the mission.
+
+### Starting a mission
+
+File > "New mission..." asks for a name, a zone, a theater, a time of day and a visibility. The mission it makes has the player's HERC alone, with one waypoint to reach.
+
+File > "Save" writes the mission into the install's `MSN` folder. Play > "Play Mission" starts it in HERCULAN.
+
+## Groups
+
+Every unit in a mission belongs to a group. A group holds one kind of unit, HERCs, flyers or structures, and at most eight of them. A flyer group holds at most four.
+
+[What a group decides](editor-manual-shared.md#what-a-group-decides)
+
+### A group's order
+
+A HERC or flyer group has one "Order", one "Route" and one "Target", and keeps them for the whole mission. [What each order attacks](#what-each-order-attacks) says what each order does. A structure group has none.
+
+### The squad's machines
+
+The player's squad is set up in the game, not in the mission, so the editor cannot change which HERCs it holds or what they carry. The squad's group still has an order, a route, a target and a formation. Its target decides [how most mission types are won](#winning-the-mission).
+
+[Where members stand](editor-manual-shared.md#where-members-stand)
+
+### Cruise speed
+
+A HERC's "Cruise speed" sets how fast it walks when it is not fighting, as a share of its chassis's top speed.
+
+[Whose "Cruise speed" counts](editor-manual-shared.md#whose-cruise-speed-counts)
+
+### Loadouts
+
+"Loadout" in the view of a HERC outside the squad sets the weapon on each hardpoint. For a Cybrid, Editor Settings > "Cybrid Loadouts" chooses what a hardpoint offers: under "Vanilla", what the retail missions put there, and under "Unrestricted", any HERC weapon.
+
+## Triggers
+
+A trigger fires once. It fires when a unit it tests enters one of its trigger areas, or when a unit that has it under "When engaged, activates" or "When defeated, activates" is engaged or defeated.
+
+A trigger's areas test one of these: the player's HERC, any HERC of the player's squad, any human unit, any Cybrid unit, any HERC, or any flyer. The last four do not test a group that is still waiting to arrive.
+
+"Then:" lists what the trigger does. It can bring in any number of groups, and it can set one [campaign variable](#campaign-variables).
+
+[When engaged, activates](editor-manual-shared.md#when-engaged-activates-triggers)
+
+It also activates when an enemy's shot strikes the unit, from any distance. While a HERC with its ECM on is targeting the unit, the trigger cannot activate.
+
+## How groups arrive
+
+A group that waits on a trigger is not drawn in play, does nothing and cannot be hit until the trigger fires. In the original game without the Expansion Pack, it then goes live where the mission placed it, and that is the only way to arrive.
+
+With the Expansion Pack, "Arrives" in the trigger also offers:
+
+- **On foot**, from behind the player or from ahead. The group appears at least 420 m behind the player or 600 m ahead, wherever the player is when the trigger fires.
+- **By drop pod**, described below.
+
+A trigger that uses one of these needs the [Expansion Pack](#the-expansion-pack).
+
+[One unit per pod](editor-manual-shared.md#one-unit-per-pod)
+
+[Setting up a drop pod](editor-manual-shared.md#setting-up-a-drop-pod)
+
+[Where the pod lands](editor-manual-shared.md#where-the-pod-lands)
+
+### How far away the pod lands
+
+The pod aims 600 m from the player. If that spot is within 30 m of a structure or of one of the zone's shapes, the pod moves further away along the same line, 12 m at a time, until it finds clear ground.
+
+[When the pod lands on something](editor-manual-shared.md#when-the-pod-lands-on-something)
+
+## The mission zone
+
+[Positions](editor-manual-shared.md#positions)
+
+### The three rectangles
+
+The **mission zone** is the rectangle around all of the mission's positions and the map's origin (0, 0). The origin is always inside it: when every position is on one side of the origin, the mission zone still reaches back to it. View > "Play Area" shows the mission zone in the viewport as three rectangles, each further out than the last:
+
+| Color | Where | What it marks |
+|---|---|---|
+| White | The mission zone's edge | Nothing in play. |
+| Blue | 360 m outside the mission zone | The edge of the command screen's map. A player who crosses it is warned. |
+| Red | 1,020 m outside the mission zone | A player who crosses it loses the mission. |
+
+[What changes the mission zone](editor-manual-shared.md#what-changes-the-mission-zone)
+
+## Theaters and zones
+
+The ground is flat. A **zone** is the set of shapes that stand on it, and where each stands. They belong to no group, and the editor does not change them. The **theater** gives the ground, the sky and the shapes their look. Units and routes keep their places when either changes, so after a change of zone, check that nothing stands inside a shape.
+
+"Time of day" and "Visibility" change the light and how far one can see. Under Low visibility, units also [sight each other](#awareness) from half as far away.
+
+The editor's Play uses the mission's own theater, time of day and visibility. The game does not always: its SINGLE MISSION menu picks a theater at random and takes the other two from MISSION PARAMS, and in a career the campaign sets the theater.
+
+## Winning the mission
+
+A mission has no list of objectives to complete. "Mission type" in Mission Settings decides what counts as success, and the window says what that is under the type. Most types ask about the "Target" of the player's squad, such as whether it is destroyed or whether it survives. When the type needs a target and the squad has none, the window says so.
+
+The "Objectives" in "Mission Text" are only text. They do not change how the mission is won.
+
+## Mission Text
+
+- **Briefing:** what the player reads before the mission.
+- **Objectives:** the lines the F11 panel lists in the mission.
+- **Debriefings:** one for each way the mission can end. The mission type decides which ways there are, and each debriefing's heading says which one it is for. An outcome with no text of its own shows the last debriefing the mission has.
+
+"Add a varying passage" adds a passage to a briefing or debriefing whose text depends on a campaign variable. Give it a text for each range of values. For any other value, the passage is left out.
+
+With the Expansion Pack, "Language" chooses between the English, French and German texts. A language without a text shows none in the game, and "Start from the English text" copies the English one to translate.
+
+## Campaign variables
+
+A campaign variable is a number that carries over from one mission of a career to the next. "Present when" can make a unit or group depend on one.
+
+Each of these can set one campaign variable:
+
+- a trigger, when it fires;
+- a unit, when it is destroyed, or for a HERC also when it is immobilized;
+- a group, when every member is destroyed or immobilized.
+
+The game itself uses some variables, and the editor's lists say what for. A single mission has no career behind it, so most variables are 0 there.
+
+## How AI units find enemies
+
+### Awareness
+
+An AI unit attacks only enemies it is **aware** of. There are two ways to become aware of one:
+
+- **Radar.** When a human unit and a Cybrid unit are within 600 m of each other with a clear line of sight, and either has its radar on, both are on radar. Every enemy within 6,000 m is then aware of each of them.
+- **Sight.** A unit sights an enemy within 360 m, or 180 m under Low visibility, when the enemy is in its field of view and none of the zone's shapes is in the way. A HERC's field of view reaches about 79° to either side of where its torso faces. A structure's reaches all the way round. A sighting also makes every unit on the same side within 720 m of the enemy aware of it, unless the player made it. A unit that is hit counts as sighting whoever shot it.
+
+About every 4 seconds, a unit drops off radar unless it is picked up again. In the same check, a sighted enemy is forgotten when it is more than 720 m away or out of sight.
+
+### When a unit's radar is on
+
+- **The player's squadmates** follow the player's radar commands.
+- **Other HERCs** follow their "Radar" setting outside a fight, and have their radar on in one.
+- **Flyers** have their radar off while they fly their route.
+
+## What each order attacks
+
+No order has a limit on how far away a target can be: a unit that is on radar can be attacked from anywhere on the map.
+
+| Order | Who looks for targets | What it attacks | Fights back when shot |
+|---|---|---|---|
+| Patrol | The leader | Any enemy | Yes |
+| Search and destroy | The leader | Only its "Target" | Yes |
+| Guard | Every member | Enemy HERCs, the nearest to its post first | Yes, as a guard |
+| Travel | Every member | Any enemy, without stopping | Yes, then resumes its order |
+| Ram | Every member | Any enemy | No |
+| Sleep | Nobody | Nothing | No |
+
+A HERC looks for enemies about every 4 seconds. When a leader starts a fight, the rest of its group joins it. A HERC in a fight chooses its target again about every 20 seconds, and the fight ends when it finds none.
+
+- **Guard:** the post is the "Target"'s position, or the first waypoint of the route when there is no "Target". When the "Target" is a group, the post is its first member's position. A guard with nothing to attack walks back when it is more than 120 m from its post. In the original game without the Expansion Pack, a guard also walks its group's route between looks, so give a group that should hold still a "Target" and no route.
+- **Travel:** every member walks the route and fires at enemies as it goes.
+- **Ram:** the HERC charges and never fires. It is destroyed when it runs into anything, and the blast damages every HERC within 18 m, on either side.
+- **Sleep:** the group stands still, even when shot.
+
+### Flyers
+
+- **Patrol:** the leader looks for any HERC or structure it is aware of, and the whole flight attacks it. Flyers do not attack other flyers.
+- **Search and destroy:** the same, but only for the "Target".
+- **Scout:** the flight flies its route and attacks nothing.
+- **Sleep:** the flight does nothing.
+
+### Gun towers
+
+A gun tower turns toward a HERC or flyer it is aware of at any distance, and chooses again about every 4 seconds. It fires only within 240 m, in bursts of about 4 seconds with pauses as long.
+
+[How missions are loaded](editor-manual-shared.md#how-missions-are-loaded)
+
+## Limits
+
+A mission holds at most 100 HERCs, 50 flyers and 50 structures. Eight of the HERC places are kept for the player's squad. The editor does not add a unit past its limit.
+
+There are also limits on triggers, trigger areas, positions, headings and the waypoints of one route. In retail, a mission over one of them crashes as it loads. "Problems" lists each limit the mission is over and what to remove.
+
+## The Expansion Pack
+
+Some theaters, zones, HERCs, flyers, structures and weapons come only with the Expansion Pack, and so do arrivals on foot and by drop pod. The editor offers them only on an install that has it.
+
+On such an install, "Mission" lists what a mission uses of them under "Needs the Expansion Pack", and saving says that the mission needs it. On an install without it, they are listed as problems.
+
+The mission's name decides where it plays: a name that starts with `S2_` or `B1_` plays in the Expansion Pack's BATTLESET 2, and any other in the original campaign.
+
+[Sharing a mission](editor-manual-shared.md#sharing-a-mission)

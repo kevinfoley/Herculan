@@ -25,7 +25,7 @@ internal static class Es1ProblemText {
 			MissionCheckKind.UnknownRoster =>
 				$"{who} is of a kind of group the mission has no case for ({found.Value}): only HERC, flyer and structure groups exist.",
 			MissionCheckKind.HercGroupNoOrder =>
-				$"{who} has no order its HERCs can follow, so they stand still: choose one under \"Does\".",
+				$"{who} has no order its HERCs can follow, so they stand still: choose one under \"Order\".",
 			MissionCheckKind.EmptyInSomeStates =>
 				$"{who} is a group's target and has no members in the loads where they are absent, which the mission does not handle and "
 				+ "can crash on. Set \"Present when\" on the group instead of its members.",
