@@ -46,6 +46,12 @@ public static class Es1Launcher {
 	/// <summary><c>Launcher_State</c> (<c>00005854</c>) as the image holds it, so the first pass is state 1.</summary>
 	private const int InitialState = 1;
 
+	/// <summary>
+	/// The state, and the code in <c>data\exit.cfg</c>, of the shell's turn after the editor's: a demo's, after which the shell
+	/// plays no intro and reads no mission's results. This engine's own use of it.
+	/// </summary>
+	private const short AfterEditorState = 6;
+
 	/// <summary>The free bytes <c>Launcher_HasDiskSpace</c> is asked for.</summary>
 	private const long DiskSpaceNeeded = 40_000;
 
@@ -83,8 +89,9 @@ public static class Es1Launcher {
 	/// <param name="imguiItalicFontPath">The italic faces they draw in.</param>
 	/// <param name="menus">
 	/// Builds each shell turn's and each mission's menu bar and its windows (<see cref="Es1ShellHost.Run"/>,
-	/// <see cref="Es1MissionHost.Run"/>), given what takes the switch a shell turn's bar asks for, or null for a mission.
+	/// <see cref="Es1MissionHost.Run"/>), given what takes the switch and the Editor item of a shell turn's bar.
 	/// </param>
+	/// <param name="editor">The mission editor's turn, or null for none (<see cref="RunEditor"/>).</param>
 	/// <param name="screenshotPath"><c>--screenshot</c>'s file, which the first shell turn captures; none for a play.</param>
 	/// <param name="window">The window every turn runs in, which the host owns.</param>
 	/// <param name="silent">The host's <c>--no-sound</c>: the flics', the shell's and the simulator's turns open no audio device.</param>
@@ -96,7 +103,7 @@ public static class Es1Launcher {
 	/// disc kept; the switch asked for when one ended the loop.
 	/// </returns>
 	public static GameRunResult Run(string installRoot, Es1Build build, IReadOnlyList<string> arguments, string imguiFontPath,
-			string imguiItalicFontPath, Func<Action<GameRunResult.SwitchTo>?, IFrontEndMenus> menus, string? screenshotPath, HostWindow window,
+			string imguiItalicFontPath, Es1MenusFactory menus, Es1EditorTurn? editor, string? screenshotPath, HostWindow window,
 			bool silent = false, bool developer = false) {
 		// Retail's memory check, heap set-up and video mode save and restore have no counterpart here. NO EFFECT:
 		// data\es.got, which holds the memory check's figure, is not written; no reader of it is known
@@ -164,7 +171,8 @@ public static class Es1Launcher {
 		int state = InitialState;
 		bool firstShell = true;
 		GameRunResult.SwitchTo? switchTo = null;
-		IFrontEndMenus ShellMenus() => menus(request => switchTo = request);
+		bool editorAsked = false;
+		IFrontEndMenus ShellMenus() => menus(request => switchTo = request, editor == null ? null : () => editorAsked = true);
 		while (state != 0) {
 			switch (state) {
 				case 1:
@@ -206,7 +214,7 @@ public static class Es1Launcher {
 				case 5:
 					flicPlayerFound = flics?.PlayerFound() == true;
 					RunSimulator(installRoot, build, disc, BuildArgs(arguments, state, flicPlayerFound, build, cdSwitch, language), imguiFontPath,
-						imguiItalicFontPath, menus(null), window, silent, developer);
+						imguiItalicFontPath, menus(null, null), window, silent, developer);
 					break;
 				default:
 					// Any other state runs nothing, and the file is read again unchanged, so retail goes on reading it. The
@@ -224,6 +232,24 @@ public static class Es1Launcher {
 				return 0;
 			}
 
+			// The menu bar's Editor, this engine's own, in place of the 0 the shell's close wrote.
+			if (editorAsked) {
+				editorAsked = false;
+				if (!RunEditor(editor!, window, imguiFontPath, imguiItalicFontPath, installRoot, mission => RunSimulator(installRoot, build, disc,
+						BuildArgs(arguments, 2, flicPlayerFound, build, cdSwitch, language), imguiFontPath, imguiItalicFontPath, menus(null, null),
+						window, silent, developer, mission))) {
+					return 0;
+				}
+
+				state = AfterEditorState;
+				if (!Es1Shutdown.WriteExitCode(installRoot, AfterEditorState)) {
+					Console.Error.WriteLine($"{prefixes.Path(ExitPath)} does not open for writing.");
+					return AssertExitStatus;
+				}
+
+				continue;
+			}
+
 			// The expansion's Launcher_ReadExitCfg (0000043a) does not test the open and passes the null stream to fread and
 			// fclose, which is undefined; this one ends as the base's assert does (KNOWN_ISSUES_ES1.md).
 			if (ReadExitCfg(prefixes, state) is not { } next) {
@@ -237,6 +263,39 @@ public static class Es1Launcher {
 		}
 
 		return 0;
+	}
+
+	/// <summary>
+	/// The mission editor's turns: the editor, and for each Play the mission and then the editor again on it, until the player
+	/// goes back to the game or the run ends.
+	/// </summary>
+	/// <param name="editor">The editor's turn.</param>
+	/// <param name="window">The window every turn runs in.</param>
+	/// <param name="fontPath">The font the editor draws in.</param>
+	/// <param name="italicFontPath">That font's italic face.</param>
+	/// <param name="installRoot">The install folder.</param>
+	/// <param name="play">Runs a named mission in the simulator.</param>
+	/// <returns>Whether the shell comes up again; false when the window was closed or the program told to end.</returns>
+	private static bool RunEditor(Es1EditorTurn editor, HostWindow window, string fontPath, string italicFontPath, string installRoot,
+			Action<string> play) {
+		string? mission = null;
+		while (true) {
+			var end = editor(installRoot, window, fontPath, italicFontPath, mission);
+			window.Hold(null);
+			if (end is Es1EditorTurnEnd.Closed || window.Closed || TerminationSignal.Requested) {
+				return false;
+			}
+
+			if (end is not Es1EditorTurnEnd.Play asked) {
+				return true;
+			}
+
+			mission = asked.Mission;
+			play(mission);
+			if (window.Closed || TerminationSignal.Requested) {
+				return false;
+			}
+		}
 	}
 
 	/// <summary>
@@ -281,8 +340,9 @@ public static class Es1Launcher {
 	/// <param name="window">The window the turn runs in.</param>
 	/// <param name="silent">Whether the turn opens no audio device.</param>
 	/// <param name="developer">Whether developer mode is on.</param>
+	/// <param name="mission">The mission the editor plays, loaded as a single mission; null for the <c>data\</c> files as they are.</param>
 	private static void RunSimulator(string installRoot, Es1Build build, GameDisc? disc, IReadOnlyList<string> arguments, string imguiFontPath,
-			string imguiItalicFontPath, IFrontEndMenus menus, HostWindow window, bool silent, bool developer) {
+			string imguiItalicFontPath, IFrontEndMenus menus, HostWindow window, bool silent, bool developer, string? mission = null) {
 		bool demo = false, nameGiven = false, soundOn = true;
 		var language = GameLanguage.English;
 		bool altDriveAllowed = arguments.Any(argument => argument.StartsWith(AltDriveSwitch, StringComparison.Ordinal));
@@ -333,7 +393,7 @@ public static class Es1Launcher {
 			Console.Error.WriteLine($"PLACEHOLDER: DBSIM.EXE's {string.Join(" ", notHanded)} not handed to the simulator.");
 		}
 
-		Es1MissionHost.Run(installRoot, build, null, new Es1HeaderOverrides(null, null, null), imguiFontPath, imguiItalicFontPath,
+		Es1MissionHost.Run(installRoot, build, mission, new Es1HeaderOverrides(null, null, null), imguiFontPath, imguiItalicFontPath,
 			menus, playTape, demo, recordTape, window, soundOn, silent, altDriveAllowed ? disc : null, language, developer);
 		window.Hold(null);
 	}

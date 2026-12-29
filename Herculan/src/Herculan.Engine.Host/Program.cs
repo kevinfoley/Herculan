@@ -17,8 +17,8 @@ using HercWorks.Core.Io.Transform;
 HostLog.Start();
 
 // The games, in the order the start-up chooser and the "Game" menu list them; the first is the one a --screenshot run
-// with nobody to ask takes. The mission editor's assembly references Earthsiege 2's, so its turn is handed in here.
-IReadOnlyList<IGameModule> games = [new Es2GameModule(HostEditorTurn.Run), new Es1GameModule()];
+// with nobody to ask takes. Each game's editor references the game, so its turn is handed in here.
+IReadOnlyList<IGameModule> games = [new Es2GameModule(HostEditorTurn.RunEs2), new Es1GameModule(HostEditorTurn.RunEs1)];
 IReadOnlyList<GameIdentity> identities = [.. games.Select(game => game.Identity)];
 
 var argumentErrors = new List<string>();

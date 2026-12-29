@@ -18,9 +18,9 @@ namespace Herculan.Es1.Host;
 /// Accessibility and About, its own Tweaks, the <see cref="ErrorDialog"/>, its own Settings (<see cref="Es1SettingsWindow"/>),
 /// the Controller window over what the game port reads (<see cref="Es1ControllerRows"/>), whose save the shell or the
 /// mission under the bar reads from then on (<see cref="ControllerSaved"/>), and the Keys window over ES1's own keys
-/// (<see cref="Es1KeyList"/>). Editor is greyed, since it is built on Earthsiege 2's missions; Custom Missions is left out. There is no welcome and no automatic update check.
-/// Over a mission, as over Earthsiege 2's, the bar has no "Game" menu and Settings greys the install and the disc, since
-/// each would end the mission unfinished.
+/// (<see cref="Es1KeyList"/>). Custom Missions is left out. There is no welcome and no automatic update check.
+/// Over a mission, as over Earthsiege 2's, the bar has no "Game" menu, Editor is greyed, and Settings greys the install and the
+/// disc, since each would end the mission unfinished.
 /// </summary>
 public sealed class Es1ShellMenus : IFrontEndMenus {
 	// The accessibility settings ES1 honors: the larger font, which ScaledImGui reads for the bar's own windows, and the
@@ -46,8 +46,9 @@ public sealed class Es1ShellMenus : IFrontEndMenus {
 	/// Takes the run asked for by "Switch to" or by a change in Settings, as it is asked for; null for a bar over a mission,
 	/// which asks for none (the class summary).
 	/// </param>
+	/// <param name="openEditor">Takes the Editor item, which ends the shell's turn; null to grey it.</param>
 	public Es1ShellMenus(LocalizationTable localization, string installRoot, IReadOnlyList<GameIdentity> games,
-			Action<GameRunResult.SwitchTo>? switchTo) {
+			Action<GameRunResult.SwitchTo>? switchTo, Action? openEditor) {
 		_localization = localization;
 		_tweaks = new TweaksMenu(TweakSettings.Current, localization, offered: Es1TweakSettingDefinitions.OfferedFor(Es1GameModule.RunningBuild));
 		var game = switchTo == null ? null : new GameMenu(localization, games, Es1GameModule.Identity.Game, other => {
@@ -64,10 +65,14 @@ public sealed class Es1ShellMenus : IFrontEndMenus {
 			() => CaseInsensitivePath.Combine(installRoot, Es1MissionFiles.DataFolder), Es1ControllerRows.Create(installRoot));
 		_controller.Saved += file => ControllerSaved?.Invoke(file);
 		_menuBar = new HostMenuBar(localization, keys: Es1KeyList.All, tweaks: _tweaks, settings: _settings, controller: _controller,
+			openEditor: openEditor == null ? null : () => {
+				openEditor();
+				CloseRequested?.Invoke();
+			},
 			accessibilitySettings: Accessibility, game: game);
 	}
 
-	/// <summary>Raised by "Switch to" and by a change in Settings, the items that end the shell's turn.</summary>
+	/// <summary>Raised by "Switch to", by Editor and by a change in Settings, the items that end the shell's turn.</summary>
 	public event Action? CloseRequested;
 
 	/// <inheritdoc/>

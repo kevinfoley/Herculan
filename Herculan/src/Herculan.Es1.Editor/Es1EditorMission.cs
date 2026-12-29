@@ -17,9 +17,6 @@ namespace Herculan.Es1.Editor;
 /// over them, picks them and moves them. <see cref="Es1SceneView"/> and <see cref="Es1MissionDrawables"/> are its GPU half.
 /// </summary>
 internal sealed class Es1EditorMission : OpenMission {
-	private const string MissionExtension = ".MSN";
-	private const string TextExtension = ".ENG";
-
 	/// <summary>How far behind the squad's first machine the view starts, and how high, in world units: about 70 m and 30 m.</summary>
 	private const int StartBack = 12000, StartUp = 5000;
 
@@ -145,10 +142,10 @@ internal sealed class Es1EditorMission : OpenMission {
 	/// <param name="shellContent">The shell's volumes.</param>
 	public static IReadOnlyList<string> List(GameContent shellContent) =>
 		shellContent.ListFolder(Es1MissionFiles.MissionFolder)
-			.Where(name => Path.GetExtension(name).Equals(MissionExtension, StringComparison.OrdinalIgnoreCase))
+			.Where(name => Path.GetExtension(name).Equals(Es1SavedMissions.MissionExtension, StringComparison.OrdinalIgnoreCase))
 			.ToList();
 
-	/// <summary>Opens a mission from the install's archives.</summary>
+	/// <summary>Opens a saved mission, or else one from the install's archives.</summary>
 	/// <param name="shellContent">The shell's volumes, which hold the missions and their text.</param>
 	/// <param name="simulatorContent">The simulator's volumes, which hold the zones and the units.</param>
 	/// <param name="builder">What the units are built from.</param>
@@ -162,13 +159,13 @@ internal sealed class Es1EditorMission : OpenMission {
 			Es1PlacementTables tables, Es1UnitCatalog catalog, Es1Build build, string file, out string? failure) {
 		string name = Path.GetFileNameWithoutExtension(file);
 		try {
-			if (shellContent.Read(Es1MissionFiles.MissionFolder, name + MissionExtension) is not { } msn) {
+			if (shellContent.Read(Es1MissionFiles.MissionFolder, name + Es1SavedMissions.MissionExtension) is not { } msn) {
 				failure = $"{file} is not in the install.";
 				return null;
 			}
 
 			var source = Es1MissionDocument.Read(msn,
-				shellContent.Read(Es1ShellLanguage.TextFolder(GameLanguage.English), name + TextExtension));
+				shellContent.Read(Es1ShellLanguage.TextFolder(GameLanguage.English), name + Es1SavedMissions.TextExtension));
 			var header = source.Layout.HeaderWords;
 			var theater = new Es1Theater(header[0], header[9], header[8]);
 			if (!theater.IsValidIn(build)) {

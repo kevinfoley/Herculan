@@ -24,14 +24,20 @@ public sealed class GameChooser {
 
 	private readonly LocalizationTable _localization;
 	private readonly IReadOnlyList<(GameIdentity Game, string? Found)> _games;
+	private readonly string _messageKey;
+	private readonly bool _offerDontAsk;
 	private bool _dontAskAgain;
 
 	/// <param name="games">Each game in the order listed, with its install root as found at start-up, or null where none was.</param>
 	/// <param name="dontAskAgain">Whether "Don't ask again" starts ticked, as it is when the player comes back to the chooser.</param>
-	public GameChooser(LocalizationTable localization, IReadOnlyList<(GameIdentity Game, string? Found)> games, bool dontAskAgain = false) {
+	/// <param name="forEditor">Whether it asks which game's missions to edit, with no "Don't ask again", rather than which game to play.</param>
+	public GameChooser(LocalizationTable localization, IReadOnlyList<(GameIdentity Game, string? Found)> games, bool dontAskAgain = false,
+			bool forEditor = false) {
 		_localization = localization;
 		_games = games;
 		_dontAskAgain = dontAskAgain;
+		_messageKey = forEditor ? "chooser.editor_message" : "chooser.message";
+		_offerDontAsk = !forEditor;
 	}
 
 	/// <summary>The game chosen; set once <see cref="Draw"/> has returned <see cref="Outcome.Chosen"/>.</summary>
@@ -43,7 +49,7 @@ public sealed class GameChooser {
 	/// <summary>Draws the chooser into the current window, filling it to its foot.</summary>
 	public Outcome Draw() {
 		var outcome = Outcome.Open;
-		ImGui.TextWrapped(_localization.GetStringOrKey("chooser.message"));
+		ImGui.TextWrapped(_localization.GetStringOrKey(_messageKey));
 		ImGui.Spacing();
 
 		var style = ImGui.GetStyle();
@@ -62,7 +68,9 @@ public sealed class GameChooser {
 			ImGui.Spacing();
 		}
 
-		ImGui.Checkbox(_localization.GetStringOrKey("chooser.dont_ask"), ref _dontAskAgain);
+		if (_offerDontAsk) {
+			ImGui.Checkbox(_localization.GetStringOrKey("chooser.dont_ask"), ref _dontAskAgain);
+		}
 
 		// Quit sits at the foot of the window, or under the content when that runs past the foot.
 		string quitLabel = _localization.GetStringOrKey("install_prompt.quit");
@@ -85,9 +93,22 @@ public sealed class GameChooser {
 	public static (GameIdentity? Game, bool DontAskAgain) Run(LocalizationTable localization, string fontPath,
 			IReadOnlyList<(GameIdentity Game, string? Found)> games, bool dontAskAgain = false) {
 		var chooser = new GameChooser(localization, games, dontAskAgain);
+		return (chooser.Show(fontPath), chooser.DontAskAgain);
+	}
+
+	/// <summary>Asks which game's missions to edit, as <see cref="Run"/> asks which game to play.</summary>
+	/// <param name="localization">The language table.</param>
+	/// <param name="fontPath">The font it is drawn in.</param>
+	/// <param name="games">Each game with its install root.</param>
+	/// <returns>The game, or null when the user chose Quit or closed the window.</returns>
+	public static GameIdentity? RunForEditor(LocalizationTable localization, string fontPath,
+			IReadOnlyList<(GameIdentity Game, string? Found)> games) =>
+		new GameChooser(localization, games, forEditor: true).Show(fontPath);
+
+	private GameIdentity? Show(string fontPath) {
 		var outcome = Outcome.Open;
-		StartupWindow.Run(localization, "chooser.window_title", WindowWidth, WindowHeight, fontPath,
-			_ => (outcome = chooser.Draw()) != Outcome.Open);
-		return (outcome == Outcome.Chosen ? chooser.Chosen : null, chooser.DontAskAgain);
+		StartupWindow.Run(_localization, "chooser.window_title", WindowWidth, WindowHeight, fontPath,
+			_ => (outcome = Draw()) != Outcome.Open);
+		return outcome == Outcome.Chosen ? Chosen : null;
 	}
 }

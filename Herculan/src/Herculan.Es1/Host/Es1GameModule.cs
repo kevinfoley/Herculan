@@ -21,7 +21,8 @@ namespace Herculan.Es1.Host;
 /// does. <c>--play</c> and <c>--demo</c> play a tape, as its <c>-p</c> and <c>-D</c> do, and <c>--record</c> records one,
 /// as its <c>-r</c> does.</para>
 /// </summary>
-public sealed class Es1GameModule : IGameModule {
+/// <param name="editor">The mission editor's turn, or null for none, which greys the menu bar's Editor.</param>
+public sealed class Es1GameModule(Es1EditorTurn? editor = null) : IGameModule {
 	/// <summary>
 	/// Metaltech: Earthsiege's identity: <c>ES1_GAME_PATH</c>, an <c>ES1</c> folder and <c>es1-install-path.txt</c>. An
 	/// install with the expansion is found the same way as one without it, and runs the expansion's build
@@ -106,7 +107,7 @@ public sealed class Es1GameModule : IGameModule {
 		try {
 			if (context.Switched || !_options.RunsSimulator(common)) {
 				return Es1Launcher.Run(root, build, _options.ShellArguments, context.FontPath, context.ItalicFontPath,
-					switchTo => new Es1ShellMenus(context.Localization, root, context.Games, switchTo), common.ScreenshotPath,
+					(switchTo, openEditor) => new Es1ShellMenus(context.Localization, root, context.Games, switchTo, openEditor), editor, common.ScreenshotPath,
 					context.Window(), common.SilentAudio, common.DeveloperMode);
 			}
 
@@ -114,7 +115,7 @@ public sealed class Es1GameModule : IGameModule {
 			// the disc, it mounts the disc all the same, as -c would have it do; this engine's choice.
 			using var disc = Es1EsBat.LayoutOf(root) == Es1Layout.MinimumOrMedium ? Es1Disc.OpenRemembered(root) : null;
 			return Es1MissionHost.Run(root, build, common.MissionPath, _options.ToOverrides(), context.FontPath, context.ItalicFontPath,
-				new Es1ShellMenus(context.Localization, root, context.Games, switchTo: null), common.PlayTape, common.DemoTape,
+				new Es1ShellMenus(context.Localization, root, context.Games, switchTo: null, openEditor: null), common.PlayTape, common.DemoTape,
 				common.RecordTape, silent: common.SilentAudio, disc: disc, developer: common.DeveloperMode);
 		} finally {
 			_running = null;

@@ -218,6 +218,7 @@ es1_install_prompt.not_an_install {0} n'est pas un dossier de Metaltech: Earthsi
 es1_install_prompt.other_game  {0} n'est pas un dossier de Metaltech: Earthsiege : il ne contient ni {1} ni {2}.
 chooser.window_title           HERCULAN Engine — Choisir un jeu
 chooser.message                À quel jeu voulez-vous jouer ?
+chooser.editor_message         De quel jeu voulez-vous modifier les missions ?
 chooser.not_found              HERCULAN n'a pas trouvé ce jeu. Choisissez-le pour indiquer son dossier.
 chooser.dont_ask               Ne plus demander
 game.earthsiege2               Earthsiege 2

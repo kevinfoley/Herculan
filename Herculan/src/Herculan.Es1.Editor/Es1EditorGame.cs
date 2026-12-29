@@ -16,10 +16,12 @@ using Silk.NET.OpenGL;
 namespace Herculan.Es1.Editor;
 
 /// <summary>
-/// ES1's half of the mission editor (<see cref="EditorGame"/>): its missions from the shell's archives, and their sky, ground,
-/// zone shapes and units, and the Toolbox. There are no other panels yet, and a mission can be neither saved nor made.
+/// ES1's half of the mission editor (<see cref="EditorGame"/>): its missions from the shell's archives and those saved into
+/// the install, their sky, ground, zone shapes and units, the Toolbox, and the load Play hands the game. There are no other
+/// panels yet, and no mission can be made.
 /// </summary>
 internal sealed class Es1EditorGame : EditorGame {
+	private readonly string _installRoot;
 	private readonly Es1Build _build;
 	private readonly GameContent _shellContent;
 	private readonly GameContent _simulatorContent;
@@ -41,6 +43,7 @@ internal sealed class Es1EditorGame : EditorGame {
 	/// <param name="installRoot">The install the missions come from.</param>
 	/// <param name="disc">The disc mounted with the install, or null for the install alone.</param>
 	public Es1EditorGame(string installRoot, GameDisc? disc) {
+		_installRoot = installRoot;
 		_build = Es1Build.Of(installRoot);
 		_shellContent = Es1SingleMission.MountShell(installRoot, _build, GameLanguage.English, disc);
 		_simulatorContent = GameContent.MountInstall(installRoot, disc, Voln.DbsimProgram, GameLanguage.English, _build.MaxArchives);
@@ -48,10 +51,13 @@ internal sealed class Es1EditorGame : EditorGame {
 		_tables = Es1PlacementTables.Load(_simulatorContent, _builder);
 		_catalog = new Es1UnitCatalog(_simulatorContent, _builder);
 		_toolbox = new EditorToolbox(ToolboxTabs(_catalog));
-		Saving = new Es1MissionSaving();
+		Saving = new Es1MissionSaving(installRoot, _shellContent);
 		NewMission = new Es1NewMissionDialog(Saving);
 		PadPointer = JoystickMapFile.LoadForPlayer(CaseInsensitivePath.Combine(installRoot, Es1MissionFiles.DataFolder)).Mouse;
 	}
+
+	/// <summary>The mission Play last readied for the game, or null for none.</summary>
+	public string? Play { get; private set; }
 
 	/// <inheritdoc/>
 	public override EditorSettings Settings => _settings;
@@ -71,7 +77,7 @@ internal sealed class Es1EditorGame : EditorGame {
 		+ "drag a selected object's, waypoint's, group's or trigger area's arrows to move it (Alt detaches a waypoint, group or area corner from what shares its point), "
 		+ "drag a HERC, a flyer or a structure from the Toolbox onto the ground to add it, "
 		+ "New route then clicks on the ground place a route (Enter finishes, Esc cancels), New box or New circle then a drag on the ground places a trigger area (Esc cancels), "
-		+ "Delete deletes the selected object, group, route or trigger area or removes the selected waypoint, Ctrl+Z/Ctrl+Y undo/redo";
+		+ "Delete deletes the selected object, group, route or trigger area or removes the selected waypoint, Ctrl+Z/Ctrl+Y undo/redo, Ctrl+S saves";
 
 	/// <summary>None: ES1's editor has no manual yet.</summary>
 	public override Stream? OpenManual() => null;
@@ -82,8 +88,9 @@ internal sealed class Es1EditorGame : EditorGame {
 	/// <inheritdoc/>
 	public override NewMissionDialog NewMission { get; }
 
-	/// <summary>The archives' missions alone.</summary>
-	public override IReadOnlyList<BrowsedMission> ListMissions() => MissionBrowser.Merge(Es1EditorMission.List(_shellContent), []);
+	/// <inheritdoc/>
+	public override IReadOnlyList<BrowsedMission> ListMissions() =>
+		MissionBrowser.Merge(Es1EditorMission.List(_shellContent), Es1SavedMissions.List(_installRoot));
 
 	/// <inheritdoc/>
 	public override OpenMission? Open(string file, out string? failure) =>
@@ -206,12 +213,23 @@ internal sealed class Es1EditorGame : EditorGame {
 	/// <inheritdoc/>
 	public override IReadOnlyList<string> PlayFlags => [];
 
-	/// <summary>Readies nothing, and says why: ES1's game does not open the editor yet.</summary>
+	/// <summary>
+	/// Loads a mission's saved files as the shell's SINGLE MISSION does (<see cref="Es1SingleMission"/>), so that a mission that
+	/// does not load is refused here, and keeps its name as <see cref="Play"/>. The simulator's turn loads it again by that
+	/// name. Both write the files every single mission does, in the install's <c>data\</c> and career folder.
+	/// </summary>
 	/// <param name="mission"><inheritdoc cref="EditorGame.PreparePlay" path="/param[@name='mission']/node()"/></param>
 	/// <param name="failure"><inheritdoc cref="EditorGame.PreparePlay" path="/param[@name='failure']/node()"/></param>
 	public override bool PreparePlay(string mission, out string? failure) {
-		failure = "The game cannot take a mission from the editor yet.";
-		return false;
+		try {
+			var random = Es1ShellRandom.AtStartup(DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+			Play = Es1SingleMission.Start(_installRoot, _shellContent, mission, random, _build, out failure) != null ? mission : null;
+		} catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException) {
+			Play = null;
+			failure = ex.Message;
+		}
+
+		return Play != null;
 	}
 
 	/// <inheritdoc/>

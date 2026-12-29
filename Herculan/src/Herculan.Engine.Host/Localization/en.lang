@@ -220,6 +220,7 @@ es1_install_prompt.not_an_install {0} is not a Metaltech: Earthsiege folder: it 
 es1_install_prompt.other_game  {0} is not a Metaltech: Earthsiege folder: it has neither {1} nor {2} in it.
 chooser.window_title           HERCULAN Engine — Choose a Game
 chooser.message                Which game do you want to play?
+chooser.editor_message         Which game's missions do you want to edit?
 chooser.not_found              HERCULAN has not found this game. Choose it to pick its folder.
 chooser.dont_ask               Don't ask again
 game.earthsiege2               Earthsiege 2

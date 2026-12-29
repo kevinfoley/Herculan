@@ -218,6 +218,7 @@ es1_install_prompt.not_an_install {0} ist kein Ordner von Metaltech: Earthsiege:
 es1_install_prompt.other_game  {0} ist kein Ordner von Metaltech: Earthsiege: Er enthält weder {1} noch {2}.
 chooser.window_title           HERCULAN Engine — Spiel auswählen
 chooser.message                Welches Spiel möchten Sie spielen?
+chooser.editor_message         Die Missionen welches Spiels möchten Sie bearbeiten?
 chooser.not_found              HERCULAN hat dieses Spiel nicht gefunden. Wählen Sie es, um seinen Ordner anzugeben.
 chooser.dont_ask               Nicht mehr fragen
 game.earthsiege2               Earthsiege 2
