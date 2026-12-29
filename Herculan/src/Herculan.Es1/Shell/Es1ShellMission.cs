@@ -472,9 +472,16 @@ public sealed class Es1ShellMission {
 	/// </summary>
 	public void WriteObjectives() {
 		int slash = TextPath.LastIndexOf('\\');
-		byte[]? bytes = slash < 0 ? null : _content.Read(TextPath[..slash], TextPath[(slash + 1)..]);
+		WriteObjectives(_installRoot, TextPath, slash < 0 ? null : _content.Read(TextPath[..slash], TextPath[(slash + 1)..]));
+	}
+
+	/// <summary><see cref="WriteObjectives()"/> from a text file's bytes.</summary>
+	/// <param name="installRoot">The install folder.</param>
+	/// <param name="source">What the text is called in a report.</param>
+	/// <param name="bytes">The bytes, or null for a missing file.</param>
+	internal static void WriteObjectives(string installRoot, string source, byte[]? bytes) {
 		if (bytes == null) {
-			Console.Error.WriteLine($"{TextPath} is missing: data\\{Es1ObjectivesPanel.ObjectivesName} is not written.");
+			Console.Error.WriteLine($"{source} is missing: data\\{Es1ObjectivesPanel.ObjectivesName} is not written.");
 			return;
 		}
 
@@ -482,7 +489,7 @@ public sealed class Es1ShellMission {
 		try {
 			text = new Es1MissionTextTransformer().Parse(bytes);
 		} catch (InvalidDataException ex) {
-			Console.Error.WriteLine($"{TextPath} does not read ({ex.Message}): data\\{Es1ObjectivesPanel.ObjectivesName} is not written.");
+			Console.Error.WriteLine($"{source} does not read ({ex.Message}): data\\{Es1ObjectivesPanel.ObjectivesName} is not written.");
 			return;
 		}
 
@@ -491,7 +498,7 @@ public sealed class Es1ShellMission {
 		}
 
 		var entries = block.Pieces.OfType<Es1TextLiteral>().Select(literal => new StringFile.Entry(literal.Text, [])).ToArray();
-		string file = Es1MissionFiles.DataPath(_installRoot, Es1ObjectivesPanel.ObjectivesName);
+		string file = Es1MissionFiles.DataPath(installRoot, Es1ObjectivesPanel.ObjectivesName);
 		try {
 			File.Delete(file);
 			File.WriteAllBytes(file, new StringFileTransformer().Write(new StringFile { Groups = [entries] })!);

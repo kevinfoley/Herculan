@@ -4,7 +4,7 @@ using HercWorks.Core.Data.File.Msn;
 using Herculan.Engine.Platform;
 using ImGuiNET;
 
-namespace Herculan.Es2.Editor;
+namespace Herculan.Engine.Editor;
 
 /// <summary>
 /// The fields of a mission's about file (<see cref="MissionAbout"/>): author, version, date, with a button that writes
@@ -12,7 +12,7 @@ namespace Herculan.Es2.Editor;
 /// is being typed is held here until then, one field at a time. The game's Custom Missions window draws the about file with
 /// ImGui, never in the game's fonts, so a field takes any character.
 /// </summary>
-internal sealed class MissionAboutFields {
+public sealed class MissionAboutFields {
 	// What a one-line field takes, in bytes of UTF-8.
 	private const uint LineBytes = 256;
 
@@ -27,6 +27,18 @@ internal sealed class MissionAboutFields {
 
 	/// <summary>Today's date as the Today button writes it.</summary>
 	public static string Today => DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+	/// <summary>Draws the fields under an "About" heading, and asks for the edit made in them.</summary>
+	/// <param name="editor">The open mission's about file.</param>
+	public void DrawSection(MissionAboutEditor editor) {
+		ImGui.Separator();
+		ImGui.Text("About");
+		EditorText.Note("What the game's Custom Missions window shows for this mission. Saved with the mission, and exported in "
+			+ "its mission bundle.");
+		if (Draw(editor.About) is { } edited) {
+			editor.Request(edited);
+		}
+	}
 
 	/// <summary>
 	/// Draws the fields showing an about. Answers the about with the edit made, once a field lets

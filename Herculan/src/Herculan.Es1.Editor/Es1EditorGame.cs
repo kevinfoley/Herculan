@@ -103,8 +103,11 @@ internal sealed class Es1EditorGame : EditorGame {
 		MissionBrowser.Merge(Es1EditorMission.List(_shellContent), Es1SavedMissions.List(_installRoot));
 
 	/// <inheritdoc/>
-	public override OpenMission? Open(string file, out string? failure) =>
-		Es1EditorMission.Open(_shellContent, _simulatorContent, _builder, _tables, _catalog, _build, file, out failure, _offers, _presets, _zones);
+	public override OpenMission? Open(string file, out string? failure) {
+		var opened = Es1EditorMission.Open(_shellContent, _simulatorContent, _builder, _tables, _catalog, _build, file, out failure, _offers, _presets, _zones);
+		opened?.About.Load(Es1SavedMissions.ReadAbout(_installRoot, opened.Name) ?? MissionAbout.Blank);
+		return opened;
+	}
 
 	/// <summary>Builds the new mission (<see cref="Es1NewMission"/>) and opens it, its route laid clear of the zone's shapes (<see cref="Es1ClearLeg"/>).</summary>
 	/// <param name="request"><inheritdoc cref="EditorGame.Create" path="/param[@name='request']/node()"/></param>
@@ -237,7 +240,7 @@ internal sealed class Es1EditorGame : EditorGame {
 	}
 
 	/// <inheritdoc/>
-	public override IReadOnlyList<EditorMenuItem> ExportItems => [];
+	public override IReadOnlyList<EditorMenuItem> ExportItems => [new("Export Mission Bundle...", Saving.ExportBundle)];
 
 	/// <inheritdoc/>
 	public override IReadOnlyList<EditorMenuItem> EditItems => [];

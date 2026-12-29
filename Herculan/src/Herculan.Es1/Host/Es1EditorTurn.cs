@@ -1,3 +1,4 @@
+using Herculan.Engine.Content;
 using Herculan.Engine.Platform;
 
 namespace Herculan.Es1.Host;
@@ -32,4 +33,6 @@ public abstract record Es1EditorTurnEnd {
 /// <summary>Builds the menu bar of a shell turn or of a mission.</summary>
 /// <param name="switchTo">Takes the run a shell turn's bar asks for; null for a mission.</param>
 /// <param name="openEditor">Takes the bar's Editor item; null greys it.</param>
-public delegate IFrontEndMenus Es1MenusFactory(Action<Engine.Games.GameRunResult.SwitchTo>? switchTo, Action? openEditor);
+/// <param name="playMission">Takes the Custom Missions window's Play, and answers why the mission cannot be played or null; null leaves the window out.</param>
+public delegate IFrontEndMenus Es1MenusFactory(Action<Engine.Games.GameRunResult.SwitchTo>? switchTo, Action? openEditor,
+	Func<CustomMission, string?>? playMission);

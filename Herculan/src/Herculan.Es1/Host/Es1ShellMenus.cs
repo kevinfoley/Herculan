@@ -1,4 +1,5 @@
 using HercWorks.Core.Io;
+using Herculan.Engine.Content;
 using Herculan.Engine.Games;
 using Herculan.Engine.Install;
 using Herculan.Engine.Localization;
@@ -6,7 +7,9 @@ using Herculan.Engine.Menus;
 using Herculan.Engine.Input;
 using Herculan.Engine.Platform;
 using Herculan.Engine.Settings;
+using Herculan.Es1.Install;
 using Herculan.Es1.Settings;
+using Herculan.Es1.Shell;
 using Herculan.Es1.Sim;
 using Silk.NET.Input;
 
@@ -17,8 +20,8 @@ namespace Herculan.Es1.Host;
 /// HERCULAN's own <see cref="HostMenuBar"/> with its "Game" menu, the windows that work the same in either game,
 /// Accessibility and About, its own Tweaks, the <see cref="ErrorDialog"/>, its own Settings (<see cref="Es1SettingsWindow"/>),
 /// the Controller window over what the game port reads (<see cref="Es1ControllerRows"/>), whose save the shell or the
-/// mission under the bar reads from then on (<see cref="ControllerSaved"/>), and the Keys window over ES1's own keys
-/// (<see cref="Es1KeyList"/>). Custom Missions is left out. There is no welcome and no automatic update check.
+/// mission under the bar reads from then on (<see cref="ControllerSaved"/>), the Keys window over ES1's own keys
+/// (<see cref="Es1KeyList"/>), and over the shell the Custom Missions window over ES1's missions (<see cref="Es1CustomMissions"/>). There is no welcome and no automatic update check.
 /// Over a mission, as over Earthsiege 2's, the bar has no "Game" menu, Editor is greyed, and Settings greys the install and the
 /// disc, since each would end the mission unfinished.
 /// </summary>
@@ -47,8 +50,12 @@ public sealed class Es1ShellMenus : IFrontEndMenus {
 	/// which asks for none (the class summary).
 	/// </param>
 	/// <param name="openEditor">Takes the Editor item, which ends the shell's turn; null to grey it.</param>
+	/// <param name="playMission">
+	/// Takes the Custom Missions window's Play, which ends the shell's turn when it answers null, and otherwise answers why the
+	/// mission cannot be played; null to leave the window out.
+	/// </param>
 	public Es1ShellMenus(LocalizationTable localization, string installRoot, IReadOnlyList<GameIdentity> games,
-			Action<GameRunResult.SwitchTo>? switchTo, Action? openEditor) {
+			Action<GameRunResult.SwitchTo>? switchTo, Action? openEditor, Func<CustomMission, string?>? playMission) {
 		_localization = localization;
 		_tweaks = new TweaksMenu(TweakSettings.Current, localization, offered: Es1TweakSettingDefinitions.OfferedFor(Es1GameModule.RunningBuild));
 		var game = switchTo == null ? null : new GameMenu(localization, games, Es1GameModule.Identity.Game, other => {
@@ -64,15 +71,24 @@ public sealed class Es1ShellMenus : IFrontEndMenus {
 		_controller = new ControllerWindow(localization,
 			() => CaseInsensitivePath.Combine(installRoot, Es1MissionFiles.DataFolder), Es1ControllerRows.Create(installRoot));
 		_controller.Saved += file => ControllerSaved?.Invoke(file);
+		var customMissions = playMission == null ? null : new CustomMissionsWindow(localization,
+			new Es1CustomMissions(installRoot, Es1GameModule.RunningBuild ?? Es1Build.Of(installRoot)), mission => {
+				string? failure = playMission(mission);
+				if (failure == null) {
+					CloseRequested?.Invoke();
+				}
+
+				return failure;
+			});
 		_menuBar = new HostMenuBar(localization, keys: Es1KeyList.All, tweaks: _tweaks, settings: _settings, controller: _controller,
 			openEditor: openEditor == null ? null : () => {
 				openEditor();
 				CloseRequested?.Invoke();
 			},
-			accessibilitySettings: Accessibility, game: game);
+			customMissions: customMissions, accessibilitySettings: Accessibility, game: game);
 	}
 
-	/// <summary>Raised by "Switch to", by Editor and by a change in Settings, the items that end the shell's turn.</summary>
+	/// <summary>Raised by "Switch to", by Editor, by Custom Missions' Play and by a change in Settings, the items that end the shell's turn.</summary>
 	public event Action? CloseRequested;
 
 	/// <inheritdoc/>

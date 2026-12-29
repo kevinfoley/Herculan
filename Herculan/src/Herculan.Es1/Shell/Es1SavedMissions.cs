@@ -1,3 +1,4 @@
+using HercWorks.Core.Data.File.Msn;
 using HercWorks.Core.Data.File.Msn.Es1;
 using HercWorks.Core.Io;
 using Herculan.Engine.Content;
@@ -8,7 +9,8 @@ namespace Herculan.Es1.Shell;
 /// <summary>
 /// Missions the editor saves into the install as loose files, each where ES1's shell reads it from in place of an archive's
 /// (docs/es1/formats/streams.md): <c>msn\&lt;NAME&gt;.MSN</c>, and its text beside it, <c>msn\&lt;NAME&gt;.ENG</c>, <c>.FRE</c> and <c>.GER</c>
-/// (docs/es1/formats/eng-mission-text.md#which-file). The names, the
+/// (docs/es1/formats/eng-mission-text.md#which-file). Beside them goes the mission's about file (<see cref="MissionAbout"/>),
+/// which only the editor and the Custom Missions window read. The names, the
 /// listing and the backup of each file replaced are <see cref="LooseMissionFiles"/>'s.
 /// </summary>
 public static class Es1SavedMissions {
@@ -22,6 +24,18 @@ public static class Es1SavedMissions {
 		Es1TextLanguage.German => ".GER",
 		_ => ".ENG",
 	};
+
+	/// <summary>The extension of a mission's text as a shell running in a language reads it.</summary>
+	/// <param name="language">The shell's language.</param>
+	public static string TextExtension(GameLanguage language) => TextExtension(language switch {
+		GameLanguage.French => Es1TextLanguage.French,
+		GameLanguage.German => Es1TextLanguage.German,
+		_ => Es1TextLanguage.English,
+	});
+
+	/// <inheritdoc cref="LooseMissionFiles.ReadAbout"/>
+	public static MissionAbout? ReadAbout(string installRoot, string name) =>
+		LooseMissionFiles.ReadAbout(installRoot, Es1MissionFiles.MissionFolder, name);
 
 	/// <summary>The loose <c>.MSN</c> of a mission under the install.</summary>
 	/// <param name="installRoot">The install's root.</param>
@@ -46,13 +60,15 @@ public static class Es1SavedMissions {
 	public static IReadOnlyList<string> List(string installRoot) =>
 		LooseMissionFiles.List(installRoot, Es1MissionFiles.MissionFolder, MissionExtension);
 
-	/// <summary>Writes a mission and its texts, making the folders they go in.</summary>
+	/// <summary>Writes a mission, its texts and its about file, making the folders they go in.</summary>
 	/// <param name="installRoot">The install's root.</param>
 	/// <param name="name">The mission's name.</param>
 	/// <param name="msn">The <c>.MSN</c>'s bytes.</param>
 	/// <param name="texts">The bytes of the text file of each language it has one in.</param>
+	/// <param name="about">Its about file, blank to remove the one there.</param>
 	/// <returns>The paths written.</returns>
-	public static IReadOnlyList<string> Write(string installRoot, string name, byte[] msn, IReadOnlyDictionary<Es1TextLanguage, byte[]> texts) {
+	public static IReadOnlyList<string> Write(string installRoot, string name, byte[] msn, IReadOnlyDictionary<Es1TextLanguage, byte[]> texts,
+			MissionAbout about) {
 		if (LooseMissionFiles.WhyNotName(name) is { } why) {
 			throw new ArgumentException(why, nameof(name));
 		}
@@ -63,6 +79,7 @@ public static class Es1SavedMissions {
 			Put(TextPath(installRoot, name, language), text);
 		}
 
+		LooseMissionFiles.WriteAbout(LooseMissionFiles.AboutPath(installRoot, Es1MissionFiles.MissionFolder, name), about, written);
 		return written;
 
 		void Put(string path, byte[] bytes) {

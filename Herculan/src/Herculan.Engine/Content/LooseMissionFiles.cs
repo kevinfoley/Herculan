@@ -1,3 +1,4 @@
+using HercWorks.Core.Data.File.Msn;
 using HercWorks.Core.Io;
 
 namespace Herculan.Engine.Content;
@@ -49,6 +50,43 @@ public static class LooseMissionFiles {
 			.Where(file => Path.GetExtension(file).Equals(extension, StringComparison.OrdinalIgnoreCase))
 			.Order(StringComparer.OrdinalIgnoreCase)
 			.ToList();
+	}
+
+	/// <summary>The path of a mission's about file (<see cref="MissionAbout"/>).</summary>
+	/// <param name="installRoot">The install's root.</param>
+	/// <param name="folder">The install's mission folder.</param>
+	/// <param name="name">The mission's name.</param>
+	public static string AboutPath(string installRoot, string folder, string name) =>
+		CaseInsensitivePath.Combine(installRoot, folder, name + MissionAbout.Extension);
+
+	/// <summary>
+	/// What a mission's about file says, or null when it has none, or one that cannot be read or is
+	/// larger than <see cref="MissionAbout.MaxSize"/>.
+	/// </summary>
+	/// <param name="installRoot">The install's root.</param>
+	/// <param name="folder">The install's mission folder.</param>
+	/// <param name="name">The mission's name.</param>
+	public static MissionAbout? ReadAbout(string installRoot, string folder, string name) {
+		string path = AboutPath(installRoot, folder, name);
+		try {
+			return File.Exists(path) && new FileInfo(path).Length <= MissionAbout.MaxSize
+				? MissionAbout.Parse(File.ReadAllBytes(path))
+				: null;
+		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+			return null;
+		}
+	}
+
+	/// <summary>Writes a mission's about file, or removes the one there for a blank one, after copying it.</summary>
+	/// <param name="path">The file's path (<see cref="AboutPath"/>).</param>
+	/// <param name="about">What it says.</param>
+	/// <param name="written">Receives the path, when it is written.</param>
+	public static void WriteAbout(string path, MissionAbout about, List<string> written) {
+		if (about.IsBlank) {
+			Remove(path);
+		} else {
+			Write(path, about.Write(), written);
+		}
 	}
 
 	/// <summary>Writes a file, after copying the one it replaces.</summary>

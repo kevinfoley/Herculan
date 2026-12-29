@@ -79,7 +79,7 @@ internal sealed class Es1EditorMission : OpenMission {
 		var texts = new Es1TextEditor(source, History, Sync);
 		Text = new Es1TextWindow(() => Name, source, texts, labels, build.IsExpansion);
 		var settings = new Es1SettingsEditor(source, History, Sync, ReloadScene);
-		Settings = new Es1SettingsWindow(() => Name, settings, zones, build.TheaterCount, () => IsCampaign(Name), build.IsExpansion);
+		Settings = new Es1SettingsWindow(() => Name, settings, zones, build.TheaterCount, () => IsCampaign(Name), build.IsExpansion, About);
 		var sentences = new PresenceSentences(labels);
 		var links = new PanelLinks(Index, Names, Selection);
 		var tableView = new RandomTableView(tableEditor, randomTables, links, Mover, Rules);
@@ -136,7 +136,7 @@ internal sealed class Es1EditorMission : OpenMission {
 			new ConditionSection(Index, Selection, conditions),
 		]);
 		Tools = [
-			new ObjectDeleteTool(deleter, Index, Names), groupDeleter, members, orders, types, fitter, rosterTypes, radars, speeds, formations, startingConditions, headings,
+			About, new ObjectDeleteTool(deleter, Index, Names), groupDeleter, members, orders, types, fitter, rosterTypes, radars, speeds, formations, startingConditions, headings,
 			actions, writeEditor, texts, settings, conditions, tableEditor, presence, .. Placers.Values, routes, areas, Placing, AreaPlacing,
 		];
 		Modes = [Placing, AreaPlacing, new MoveGizmo(Selection, Mover)];

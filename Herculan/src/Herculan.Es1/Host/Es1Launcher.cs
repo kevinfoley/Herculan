@@ -89,7 +89,7 @@ public static class Es1Launcher {
 	/// <param name="imguiItalicFontPath">The italic faces they draw in.</param>
 	/// <param name="menus">
 	/// Builds each shell turn's and each mission's menu bar and its windows (<see cref="Es1ShellHost.Run"/>,
-	/// <see cref="Es1MissionHost.Run"/>), given what takes the switch and the Editor item of a shell turn's bar.
+	/// <see cref="Es1MissionHost.Run"/>), given what takes the switch, the Editor item and Custom Missions' Play of a shell turn's bar.
 	/// </param>
 	/// <param name="editor">The mission editor's turn, or null for none (<see cref="RunEditor"/>).</param>
 	/// <param name="screenshotPath"><c>--screenshot</c>'s file, which the first shell turn captures; none for a play.</param>
@@ -172,7 +172,17 @@ public static class Es1Launcher {
 		bool firstShell = true;
 		GameRunResult.SwitchTo? switchTo = null;
 		bool editorAsked = false;
-		IFrontEndMenus ShellMenus() => menus(request => switchTo = request, editor == null ? null : () => editorAsked = true);
+		Es1LoadedMission? customMission = null;
+		IFrontEndMenus ShellMenus() => menus(request => switchTo = request, editor == null ? null : () => editorAsked = true, PlayCustomMission);
+
+		// Loads the mission here, in the shell's turn, so that one that does not load is refused in the window.
+		string? PlayCustomMission(CustomMission mission) {
+			var shell = Es1SingleMission.MountShell(installRoot, build, LanguageOf(language), disc);
+			var random = Es1ShellRandom.AtStartup(DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+			customMission = new Es1CustomMissions(installRoot, build).Load(shell, mission, random, out string? failure);
+			return customMission == null ? failure ?? "" : null;
+		}
+
 		while (state != 0) {
 			switch (state) {
 				case 1:
@@ -214,7 +224,7 @@ public static class Es1Launcher {
 				case 5:
 					flicPlayerFound = flics?.PlayerFound() == true;
 					RunSimulator(installRoot, build, disc, BuildArgs(arguments, state, flicPlayerFound, build, cdSwitch, language), imguiFontPath,
-						imguiItalicFontPath, menus(null, null), window, silent, developer);
+						imguiItalicFontPath, menus(null, null, null), window, silent, developer);
 					break;
 				default:
 					// Any other state runs nothing, and the file is read again unchanged, so retail goes on reading it. The
@@ -233,14 +243,22 @@ public static class Es1Launcher {
 			}
 
 			// The menu bar's Editor, this engine's own, in place of the 0 the shell's close wrote.
-			if (editorAsked) {
-				editorAsked = false;
-				if (!RunEditor(editor!, window, imguiFontPath, imguiItalicFontPath, installRoot, (mission, world) => RunSimulator(installRoot, build, disc,
-						BuildArgs(arguments, 2, flicPlayerFound, build, cdSwitch, language), imguiFontPath, imguiItalicFontPath, menus(null, null),
+			// Custom Missions' Play runs its mission there too, on the files its load wrote.
+			if (editorAsked || customMission != null) {
+				if (customMission is { } custom) {
+					customMission = null;
+					RunSimulator(installRoot, build, disc, BuildArgs(arguments, 2, flicPlayerFound, build, cdSwitch, language), imguiFontPath,
+						imguiItalicFontPath, menus(null, null, null), window, silent, developer, custom.Name, custom.World, loaded: true);
+					if (window.Closed || TerminationSignal.Requested) {
+						return 0;
+					}
+				} else if (!RunEditor(editor!, window, imguiFontPath, imguiItalicFontPath, installRoot, (mission, world) => RunSimulator(installRoot, build, disc,
+						BuildArgs(arguments, 2, flicPlayerFound, build, cdSwitch, language), imguiFontPath, imguiItalicFontPath, menus(null, null, null),
 						window, silent, developer, mission, world))) {
 					return 0;
 				}
 
+				editorAsked = false;
 				state = AfterEditorState;
 				if (!Es1Shutdown.WriteExitCode(installRoot, AfterEditorState)) {
 					Console.Error.WriteLine($"{prefixes.Path(ExitPath)} does not open for writing.");
@@ -342,9 +360,10 @@ public static class Es1Launcher {
 	/// <param name="developer">Whether developer mode is on.</param>
 	/// <param name="mission">The mission the editor plays, loaded as a single mission; null for the <c>data\</c> files as they are.</param>
 	/// <param name="world">The header words that mission is played with in place of the single-mission load's; null for the load's.</param>
+	/// <param name="loaded"><inheritdoc cref="Es1MissionHost.Run" path="/param[@name='loaded']/node()"/></param>
 	private static void RunSimulator(string installRoot, Es1Build build, GameDisc? disc, IReadOnlyList<string> arguments, string imguiFontPath,
 			string imguiItalicFontPath, IFrontEndMenus menus, HostWindow window, bool silent, bool developer, string? mission = null,
-			Es1HeaderOverrides? world = null) {
+			Es1HeaderOverrides? world = null, bool loaded = false) {
 		bool demo = false, nameGiven = false, soundOn = true;
 		var language = GameLanguage.English;
 		bool altDriveAllowed = arguments.Any(argument => argument.StartsWith(AltDriveSwitch, StringComparison.Ordinal));
@@ -396,7 +415,7 @@ public static class Es1Launcher {
 		}
 
 		Es1MissionHost.Run(installRoot, build, mission, world ?? new Es1HeaderOverrides(null, null, null), imguiFontPath, imguiItalicFontPath,
-			menus, playTape, demo, recordTape, window, soundOn, silent, altDriveAllowed ? disc : null, language, developer);
+			menus, playTape, demo, recordTape, window, soundOn, silent, altDriveAllowed ? disc : null, language, developer, loaded);
 		window.Hold(null);
 	}
 
@@ -522,6 +541,14 @@ public static class Es1Launcher {
 			_ => (byte)read,
 		};
 	}
+
+	/// <summary>The language a switch letter of <see cref="ReadLanguage"/>'s stands for.</summary>
+	/// <param name="language">The letter, or 0.</param>
+	private static GameLanguage LanguageOf(byte language) => language switch {
+		(byte)'F' => GameLanguage.French,
+		(byte)'G' => GameLanguage.German,
+		_ => GameLanguage.English,
+	};
 
 	/// <summary>
 	/// The expansion's <c>Launcher_HasSoundDriver</c> (<c>000005c2</c>): whether <c>resource.cfg</c>, through

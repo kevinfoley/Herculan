@@ -134,6 +134,7 @@ public static class Es1MissionHost {
 	/// base game, and for the simulator run alone, as <c>DBSIM.EXE</c> run alone is given no switch.
 	/// </param>
 	/// <param name="developer">The host's <c>--developer</c>: this engine's own developer keys (<see cref="Es1DeveloperKeys"/>).</param>
+	/// <param name="loaded">Whether the named mission's load has already written its files (<see cref="Es1CustomMissions"/>), so that it is not loaded again.</param>
 	/// <returns>
 	/// The process's exit code: 1 when <c>data\mem.got</c> or <c>data\exit.cfg</c> does not open for writing, the mission does not
 	/// load, a tape played is not found or does not read, or a tape recorded does not open for writing; otherwise
@@ -143,7 +144,7 @@ public static class Es1MissionHost {
 	public static int Run(string installRoot, Es1Build build, string? missionName, Es1HeaderOverrides overrides, string imguiFontPath,
 			string imguiItalicFontPath, IFrontEndMenus menus, string? playTape = null, bool demo = false,
 			string? recordTape = null, HostWindow? window = null, bool soundOn = true, bool silent = false, GameDisc? disc = null,
-			GameLanguage language = GameLanguage.English, bool developer = false) {
+			GameLanguage language = GameLanguage.English, bool developer = false, bool loaded = false) {
 		// Sim_Main's step 4, which runs before the command line is parsed (docs/es1/simulation/main-loop.md#starting--sim_main-00059350):
 		// the heap's size to data\mem.got, then an int16 0 to data\exit.cfg. A run that ends before Sim_Shutdown therefore leaves
 		// 0, which ends the launcher's loop. Neither failure runs Sim_AssertCleanupHook, which Sim_StartMission adds later.
@@ -175,7 +176,7 @@ public static class Es1MissionHost {
 			}
 		}
 
-		if (missionName != null) {
+		if (missionName != null && !loaded) {
 			var random = Es1ShellRandom.AtStartup(DateTimeOffset.UtcNow.ToUnixTimeSeconds());
 			if (Es1SingleMission.Start(installRoot, Es1SingleMission.MountShell(installRoot, build, language, disc), missionName, random,
 					build, out string? loadError) == null) {

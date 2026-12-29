@@ -92,7 +92,7 @@ public sealed class MissionSavingTests : IDisposable {
 		SavedMissions.Write(_root, "MINE", GameLanguage.English, [1], null, MissionAbout.Blank, zone);
 		var mission = new CustomMission("MINE", SavedMissions.MissionPath(_root, "MINE"), CustomMissionForm.Loose, null, null);
 
-		var files = CustomMissions.Files(_root, mission);
+		var files = new CustomMissions(_root).Files(mission);
 
 		foreach (string path in new[] { SavedMissions.ZoneHeaderPath(_root, "MINE"), SavedMissions.ZoneHeightmapPath(_root, "MINE") }) {
 			Assert.Contains(path, files);

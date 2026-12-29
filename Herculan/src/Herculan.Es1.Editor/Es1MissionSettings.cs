@@ -119,9 +119,11 @@ internal sealed class Es1SettingsEditor(Es1MissionDocument source, EditHistory h
 /// <param name="theaterCount">How many theaters the install's build has.</param>
 /// <param name="campaign">Whether the mission is one of the campaign's.</param>
 /// <param name="expansion">Whether the install has the Expansion Pack, and so a second Battleset.</param>
-internal sealed class Es1SettingsWindow(Func<string> name, Es1SettingsEditor editor, Es1ZoneCatalog zones, int theaterCount, Func<bool> campaign, bool expansion) {
+/// <param name="about">The mission's about file, whose fields come last.</param>
+internal sealed class Es1SettingsWindow(Func<string> name, Es1SettingsEditor editor, Es1ZoneCatalog zones, int theaterCount, Func<bool> campaign, bool expansion,
+		MissionAboutEditor about) {
 	// Where it first opens and how big, in pixels on a 100% display (ScaledImGui.Scaled).
-	private const float StartWidth = 460f, StartHeight = 540f;
+	private const float StartWidth = 460f, StartHeight = 830f;
 
 	/// <summary>The times of day, in the order of <see cref="Es1HeaderWords.TimeOfDay"/>, as MISSION PARAMS has them (docs/es1/shell/single-mission.md#the-mission-params-menu).</summary>
 	public static IReadOnlyList<string> Times { get; } = ["Day", "Dusk", "Night"];
@@ -132,6 +134,7 @@ internal sealed class Es1SettingsWindow(Func<string> name, Es1SettingsEditor edi
 	/// <summary>The theaters, in the order of <see cref="Es1Theater.Names"/>, whose words these are.</summary>
 	public static IReadOnlyList<string> Theaters { get; } = ["Desert", "Temperate", "Ice", "Urban", "Waste", "Ruins"];
 
+	private readonly MissionAboutFields _aboutFields = new();
 	private bool _open;
 
 	/// <summary>Opens the window.</summary>
@@ -155,6 +158,7 @@ internal sealed class Es1SettingsWindow(Func<string> name, Es1SettingsEditor edi
 			DrawType();
 			DrawWorld();
 			DrawZone();
+			_aboutFields.DrawSection(about);
 		}
 
 		ImGui.End();

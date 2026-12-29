@@ -70,7 +70,8 @@ public static class Es1SingleMission {
 	/// Loads the mission (with or without <c>.MSN</c>) from <c>msn\</c> and writes the five files, in the Battleset the
 	/// mission belongs to (<see cref="BattleSetOf"/>).
 	/// Returns null with the reason in the error output when the mission or one of the shell's files is missing or
-	/// unreadable.
+	/// unreadable. It also writes the mission's objectives, which the shell writes as it launches a mission
+	/// (<see cref="Es1ShellMission.WriteObjectives()"/>).
 	/// </summary>
 	/// <param name="installRoot">The install folder.</param>
 	/// <param name="shell">The shell's content.</param>
@@ -80,7 +81,22 @@ public static class Es1SingleMission {
 	/// <c>cfg\herc_res.dat</c> entries.</param>
 	/// <param name="error">The reason it failed, or null.</param>
 	public static Es1MissionLoadResult? Start(string installRoot, GameContent shell, string missionName,
-			Es1ShellRandom random, Install.Es1Build build, out string? error) {
+			Es1ShellRandom random, Install.Es1Build build, out string? error) =>
+		ReadMission(installRoot, shell, missionName, out error) is { } mission
+			? StartHeld(installRoot, shell, Path.GetFileNameWithoutExtension(missionName), mission, ReadText(shell, missionName), random, build, out error)
+			: null;
+
+	/// <summary>As <see cref="Start(string, GameContent, string, Es1ShellRandom, Install.Es1Build, out string?)"/>, for a mission already read, wherever it is kept.</summary>
+	/// <param name="installRoot">The install folder.</param>
+	/// <param name="shell">The shell's content.</param>
+	/// <param name="missionName">The mission's name.</param>
+	/// <param name="mission">The mission.</param>
+	/// <param name="text">The bytes of its text file, or null for none.</param>
+	/// <param name="random">The shell's generator.</param>
+	/// <param name="build">The build the install runs.</param>
+	/// <param name="error">The reason it failed, or null.</param>
+	public static Es1MissionLoadResult? StartHeld(string installRoot, GameContent shell, string missionName, Es1MissionFile mission,
+			byte[]? text, Es1ShellRandom random, Install.Es1Build build, out string? error) {
 		string prefsPath = Es1MissionFiles.DataPath(installRoot, "prefs.cfg");
 		var missionParams = Es1MissionParams.FromPrefs(File.Exists(prefsPath) ? File.ReadAllBytes(prefsPath) : null);
 		IReadOnlyList<Es1HercResourceRecord>? resources = null;
@@ -94,8 +110,24 @@ public static class Es1SingleMission {
 		}
 
 		short battleSet = BattleSetOf(missionName, build);
-		return Start(installRoot, shell, missionName, missionParams, random, new Es1CareerRecord(build.IsExpansion),
+		var result = Load(installRoot, shell, MissionFileName(missionName), mission, missionParams, random, new Es1CareerRecord(build.IsExpansion),
 			Es1ShellData.CareerFolders[battleSet], battleSet, resources, out error);
+		if (result != null) {
+			// A mission without an objectives list would show the one of the mission before it.
+			File.Delete(Es1MissionFiles.DataPath(installRoot, Panels.Es1ObjectivesPanel.ObjectivesName));
+			Es1ShellMission.WriteObjectives(installRoot, missionName, text);
+		}
+
+		return result;
+	}
+
+	/// <summary>A mission's loose or archived text in the shell's language, or else in English; null without either.</summary>
+	/// <param name="shell">The shell's content.</param>
+	/// <param name="missionName">The mission's name.</param>
+	public static byte[]? ReadText(GameContent shell, string missionName) {
+		string name = Path.GetFileNameWithoutExtension(missionName);
+		return shell.Read(Es1MissionFiles.MissionFolder, name + Es1SavedMissions.TextExtension(shell.Language))
+			?? shell.Read(Es1MissionFiles.MissionFolder, name + Es1SavedMissions.TextExtension(GameLanguage.English));
 	}
 
 	/// <summary>
@@ -120,11 +152,15 @@ public static class Es1SingleMission {
 	public static Es1MissionLoadResult? Start(string installRoot, GameContent shell, string missionName,
 			Es1MissionParams missionParams, Es1ShellRandom random, Es1CareerRecord? record, string folder, short battleSet,
 			IReadOnlyList<Es1HercResourceRecord>? resources, out string? error) {
-		string fileName = MissionFileName(missionName);
-		if (ReadMission(installRoot, shell, missionName, out error) is not { } mission) {
-			return null;
-		}
+		return ReadMission(installRoot, shell, missionName, out error) is { } mission
+			? Load(installRoot, shell, MissionFileName(missionName), mission, missionParams, random, record, folder, battleSet, resources, out error)
+			: null;
+	}
 
+	// The load of a mission already read, and the files it writes.
+	private static Es1MissionLoadResult? Load(string installRoot, GameContent shell, string fileName, Es1MissionFile mission,
+			Es1MissionParams missionParams, Es1ShellRandom random, Es1CareerRecord? record, string folder, short battleSet,
+			IReadOnlyList<Es1HercResourceRecord>? resources, out string? error) {
 		if (shell.Read(folder, InitHangarName) is not { } hangarBytes
 				|| new Es1HercListTransformer().Parse(hangarBytes) is not Es1HercList hangar) {
 			error = $"{folder}\\{InitHangarName} is missing or unreadable.";

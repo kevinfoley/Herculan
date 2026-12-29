@@ -26,6 +26,11 @@ public abstract class OpenMission {
 	/// <summary>Every edit made to the mission, as the steps Undo and Redo step through, and whether it is unsaved.</summary>
 	public abstract EditHistory History { get; }
 
+	/// <summary>The mission's about file; one of <see cref="Tools"/>.</summary>
+	public MissionAboutEditor About => _about ??= new MissionAboutEditor(History);
+
+	private MissionAboutEditor? _about;
+
 	/// <summary>Every tool that edits the mission, in the order their requests run.</summary>
 	public abstract IReadOnlyList<IEditorTool> Tools { get; }
 

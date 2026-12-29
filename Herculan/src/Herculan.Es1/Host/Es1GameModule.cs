@@ -107,7 +107,7 @@ public sealed class Es1GameModule(Es1EditorTurn? editor = null) : IGameModule {
 		try {
 			if (context.Switched || !_options.RunsSimulator(common)) {
 				return Es1Launcher.Run(root, build, _options.ShellArguments, context.FontPath, context.ItalicFontPath,
-					(switchTo, openEditor) => new Es1ShellMenus(context.Localization, root, context.Games, switchTo, openEditor), editor, common.ScreenshotPath,
+					(switchTo, openEditor, playMission) => new Es1ShellMenus(context.Localization, root, context.Games, switchTo, openEditor, playMission), editor, common.ScreenshotPath,
 					context.Window(), common.SilentAudio, common.DeveloperMode);
 			}
 
@@ -115,7 +115,7 @@ public sealed class Es1GameModule(Es1EditorTurn? editor = null) : IGameModule {
 			// the disc, it mounts the disc all the same, as -c would have it do; this engine's choice.
 			using var disc = Es1EsBat.LayoutOf(root) == Es1Layout.MinimumOrMedium ? Es1Disc.OpenRemembered(root) : null;
 			return Es1MissionHost.Run(root, build, common.MissionPath, _options.ToOverrides(), context.FontPath, context.ItalicFontPath,
-				new Es1ShellMenus(context.Localization, root, context.Games, switchTo: null, openEditor: null), common.PlayTape, common.DemoTape,
+				new Es1ShellMenus(context.Localization, root, context.Games, switchTo: null, openEditor: null, playMission: null), common.PlayTape, common.DemoTape,
 				common.RecordTape, silent: common.SilentAudio, disc: disc, developer: common.DeveloperMode);
 		} finally {
 			_running = null;

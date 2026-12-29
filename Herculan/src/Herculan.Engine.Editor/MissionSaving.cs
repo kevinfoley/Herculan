@@ -29,7 +29,7 @@ public abstract class MissionSaving {
 	/// <summary>One modal: its title, and what draws its contents, given the native window a file picker belongs to.</summary>
 	/// <param name="title">The title.</param>
 	/// <param name="draw">Draws the contents.</param>
-	protected sealed class Prompt(string title, Action<nint> draw) {
+	protected internal sealed class Prompt(string title, Action<nint> draw) {
 		/// <summary>The title.</summary>
 		public string Title { get; } = title;
 
@@ -52,6 +52,7 @@ public abstract class MissionSaving {
 	private readonly Prompt _overridePrompt;
 	private readonly Prompt _replacePrompt;
 	private readonly Prompt _messagePrompt;
+	private readonly BundleExport _bundleExport;
 	private OpenMission? _mission;
 
 	private Prompt? _prompt;
@@ -71,10 +72,11 @@ public abstract class MissionSaving {
 		_overridePrompt = new Prompt("Save into the install", _ => DrawOverride());
 		_replacePrompt = new Prompt("Replace a saved mission", _ => DrawReplace());
 		_messagePrompt = new Prompt("Mission editor", _ => DrawMessage());
+		_bundleExport = new BundleExport(this);
 	}
 
 	/// <summary>What is wrong with what a prompt had typed, shown by <see cref="DrawProblem"/>; null for nothing.</summary>
-	protected string? TypedProblem { get; set; }
+	protected internal string? TypedProblem { get; set; }
 
 	/// <summary>Where a mission is saved and by what name, "Save As"'s sentence over the name.</summary>
 	protected abstract string NameRules { get; }
@@ -114,6 +116,28 @@ public abstract class MissionSaving {
 	/// <param name="name">The name to write them under.</param>
 	/// <returns>The paths written.</returns>
 	protected abstract IReadOnlyList<string> Write(string name);
+
+	/// <summary>The install's folder that missions are saved into, whose bundles the game's Custom Missions window lists.</summary>
+	protected internal abstract string MissionFolder { get; }
+
+	/// <summary>What else the export prompt says of the open mission, or null for nothing.</summary>
+	protected internal virtual string? BundleNote => null;
+
+	/// <summary>Whether the open mission has text, which its bundle needs.</summary>
+	protected internal abstract bool HasText { get; }
+
+	/// <summary>
+	/// The open mission's bundle (<see cref="HercWorks.Core.Data.File.Msn.MissionBundle"/>). Throws an
+	/// <see cref="InvalidOperationException"/> when a file of it cannot be written.
+	/// </summary>
+	protected internal abstract byte[] Bundle();
+
+	/// <summary>Asks for a folder and writes the mission's bundle into it, after a last look at its about file.</summary>
+	public void ExportBundle() {
+		if (WhyNoSave == null) {
+			_bundleExport.Ask();
+		}
+	}
 
 	/// <summary>Raised after a Save or a Save As has written the mission.</summary>
 	public event Action? Saved;
@@ -363,7 +387,7 @@ public abstract class MissionSaving {
 
 	/// <summary>Saves the open mission under its own name, asking what a Save asks, and runs a step once it is saved.</summary>
 	/// <param name="then">The step.</param>
-	protected void SaveThen(Action then) => Continue(new SaveRequest(_mission!.Name, saveAs: false, then));
+	protected internal void SaveThen(Action then) => Continue(new SaveRequest(_mission!.Name, saveAs: false, then));
 
 	// Takes the save on as far as it goes without asking, and puts up the next prompt it needs or writes the files.
 	private void Continue(SaveRequest request) {
@@ -421,7 +445,7 @@ public abstract class MissionSaving {
 
 	/// <summary>Puts up a prompt in place of the one that is up, if any.</summary>
 	/// <param name="prompt">The prompt.</param>
-	protected void Show(Prompt prompt) {
+	protected internal void Show(Prompt prompt) {
 		_prompt = prompt;
 		_raised = false;
 	}
@@ -432,14 +456,14 @@ public abstract class MissionSaving {
 	}
 
 	/// <summary>Takes the prompt down, and drops the save or the step it was on the way to.</summary>
-	protected void Cancel() {
+	protected internal void Cancel() {
 		_request = null;
 		_leaving = null;
 		Close();
 	}
 
 	/// <summary>Draws <see cref="TypedProblem"/>, if there is one.</summary>
-	protected void DrawProblem() {
+	protected internal void DrawProblem() {
 		if (TypedProblem != null) {
 			ImGui.PushStyleColor(ImGuiCol.Text, ProblemColor);
 			ImGui.TextWrapped(TypedProblem);
@@ -450,7 +474,7 @@ public abstract class MissionSaving {
 	/// <summary>Draws a row of buttons.</summary>
 	/// <param name="labels">The buttons' labels.</param>
 	/// <returns>The index of the one clicked, or -1.</returns>
-	protected static int Buttons(params string[] labels) {
+	protected internal static int Buttons(params string[] labels) {
 		int clicked = -1;
 		for (int i = 0; i < labels.Length; i++) {
 			if (i > 0) {
@@ -466,7 +490,7 @@ public abstract class MissionSaving {
 	}
 
 	/// <summary>Leaves a gap between a prompt's parts.</summary>
-	protected static void Spacer() => ImGui.Dummy(new Vector2(0f, ScaledImGui.Scaled(6f)));
+	protected internal static void Spacer() => ImGui.Dummy(new Vector2(0f, ScaledImGui.Scaled(6f)));
 
 	private static string Count(int count, string noun) => count == 1 ? $"1 {noun}" : $"{count} {noun}s";
 

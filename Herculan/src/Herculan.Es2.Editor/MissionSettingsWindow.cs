@@ -109,7 +109,7 @@ internal sealed class MissionSettingsWindow {
 
 		_squadTargetHandling.Draw();
 		DrawPlayableIn();
-		DrawAbout();
+		_aboutFields.DrawSection(_about);
 		_text.Draw();
 		ImGui.SeparatorText("Campaign Only");
 		_text.DrawCampaignOnly();
@@ -142,17 +142,6 @@ internal sealed class MissionSettingsWindow {
 		ImGui.EndDisabled();
 		EditorText.Reason(why);
 		EditorText.Reason(_playableIn.Failure, "Not changed: ");
-	}
-
-	// Who made the mission and what it is, for the players it is shared with (MissionAboutEditor).
-	private void DrawAbout() {
-		ImGui.Separator();
-		ImGui.Text("About");
-		EditorText.Note("What the game's Custom Missions window shows for this mission. Saved with the mission, and exported in "
-			+ "its mission bundle.");
-		if (_aboutFields.Draw(_about.About) is { } edited) {
-			_about.Request(edited);
-		}
 	}
 
 	// The combo's label for <theater>: its own, or its number for one past the list.

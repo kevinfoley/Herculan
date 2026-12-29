@@ -104,7 +104,6 @@ internal sealed class EditorMission : OpenMission {
 		SquadTargetHandling = new SquadTargetHandlingEditor(source, History, Sync);
 		var targetHandling = new SquadTargetHandlingField(SquadTargetHandling);
 		PlayableIn = new PlayableInEditor(source, History, Sync);
-		About = new MissionAboutEditor(History);
 		Settings = new MissionSettingsWindow(() => Name, Theater, TheaterNames.Labels(content), targetHandling, PlayableIn, About,
 			new MissionTextView(Texts), new DebriefView(Debrief));
 		TerrainWindow = new MissionTerrainWindow(
@@ -265,9 +264,6 @@ internal sealed class EditorMission : OpenMission {
 
 	/// <summary>Marks <see cref="Source"/> as meant for HERCULAN alone or for retail too, as steps of <see cref="History"/>.</summary>
 	public PlayableInEditor PlayableIn { get; }
-
-	/// <summary>Edits the mission's about file, kept beside its <c>.MSN</c>, as steps of <see cref="History"/>.</summary>
-	public MissionAboutEditor About { get; }
 
 	/// <summary>Sets the own headings of structures, ground vehicles and groups in <see cref="Source"/>, as steps of <see cref="History"/>.</summary>
 	public HeadingEditor Headings { get; }

@@ -1,6 +1,6 @@
 using HercWorks.Core.Data.File.Msn;
 
-namespace Herculan.Es2.Editor;
+namespace Herculan.Engine.Editor;
 
 /// <summary>
 /// The open mission's about file (<see cref="MissionAbout"/>), which Save writes beside its <c>.MSN</c> and Export Mission
@@ -9,7 +9,7 @@ namespace Herculan.Es2.Editor;
 ///
 /// <para>The edit runs when <see cref="RunRequest"/> is called, once the frame's ImGui is rendered.</para>
 /// </summary>
-internal sealed class MissionAboutEditor : IEditorTool {
+public sealed class MissionAboutEditor : IEditorTool {
 	private readonly EditHistory _history;
 	private MissionAbout? _requested;
 

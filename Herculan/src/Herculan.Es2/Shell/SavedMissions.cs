@@ -49,24 +49,11 @@ public static class SavedMissions {
 	/// <param name="installRoot">The install's root.</param>
 	/// <param name="name">The mission's name.</param>
 	public static string AboutPath(string installRoot, string name) =>
-		CaseInsensitivePath.Combine(installRoot, MissionFileLaunch.MissionFolder, name + MissionAbout.Extension);
+		LooseMissionFiles.AboutPath(installRoot, MissionFileLaunch.MissionFolder, name);
 
-	/// <summary>
-	/// What a mission's about file says, or null when it has none, or one that cannot be read or is
-	/// larger than <see cref="MissionAbout.MaxSize"/>.
-	/// </summary>
-	/// <param name="installRoot">The install's root.</param>
-	/// <param name="name">The mission's name.</param>
-	public static MissionAbout? ReadAbout(string installRoot, string name) {
-		string path = AboutPath(installRoot, name);
-		try {
-			return File.Exists(path) && new FileInfo(path).Length <= MissionAbout.MaxSize
-				? MissionAbout.Parse(File.ReadAllBytes(path))
-				: null;
-		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
-			return null;
-		}
-	}
+	/// <inheritdoc cref="LooseMissionFiles.ReadAbout"/>
+	public static MissionAbout? ReadAbout(string installRoot, string name) =>
+		LooseMissionFiles.ReadAbout(installRoot, MissionFileLaunch.MissionFolder, name);
 
 	/// <summary>The header of a mission's own zone under the install.</summary>
 	/// <param name="installRoot">The install's root.</param>
@@ -170,12 +157,7 @@ public static class SavedMissions {
 			LooseMissionFiles.Write(TextPath(installRoot, name, language), text, written);
 		}
 
-		string aboutPath = AboutPath(installRoot, name);
-		if (!about.IsBlank) {
-			LooseMissionFiles.Write(aboutPath, about.Write(), written);
-		} else {
-			LooseMissionFiles.Remove(aboutPath);
-		}
+		LooseMissionFiles.WriteAbout(AboutPath(installRoot, name), about, written);
 
 		string headerPath = ZoneHeaderPath(installRoot, name);
 		string heightmapPath = ZoneHeightmapPath(installRoot, name);

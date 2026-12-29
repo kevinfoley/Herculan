@@ -4,6 +4,7 @@ using HercWorks.Core.Io;
 using Herculan.Engine.Content;
 using Herculan.Es2.Host.Shell.Tabs;
 using Herculan.Engine.Input;
+using Herculan.Engine.Menus;
 using Herculan.Engine.Platform;
 using Herculan.Es2.Content;
 using Herculan.Es2.Install;
@@ -234,7 +235,7 @@ public sealed class ShellHost : IDisposable {
 		// The Settings menu's restart: the shell closes with SettingsRestartCode, which the caller answers by
 		// running it again on the session's folders. The Editor item closes it with EditorExitCode, which the caller
 		// answers with the mission editor, and Custom Missions' Play with CustomMissionExitCode and the mission.
-		_customMissions = new CustomMissionsWindow(session.Localization, installRoot, content, options, launch => {
+		_customMissions = ShellCustomMissions.Window(session.Localization, installRoot, content, options, launch => {
 			_outcome.Launch = launch;
 			_outcome.ExitCode = CustomMissionExitCode;
 			// Set on the next line, long before a Play can run.

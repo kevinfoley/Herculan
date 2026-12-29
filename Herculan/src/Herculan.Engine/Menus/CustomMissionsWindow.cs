@@ -1,29 +1,22 @@
 using System.Numerics;
 using HercWorks.Core.Data.File.Msn;
 using Herculan.Engine.Content;
-using Herculan.Es2.Host.Install;
 using Herculan.Engine.Localization;
-using Herculan.Engine.Menus;
 using Herculan.Engine.Platform;
-using Herculan.Es2.Content;
-using Herculan.Es2.Shell;
-using Herculan.Es2.World;
 using ImGuiNET;
 
-namespace Herculan.Es2.Host.Shell;
+namespace Herculan.Engine.Menus;
 
 /// <summary>
-/// The Custom Missions window the shell's menu bar opens (<see cref="HostMenuBar"/>), HERCULAN's own: every
-/// custom mission in the install and every one HERCULAN comes with (<see cref="CustomMissions"/>), each with Play, its
+/// The Custom Missions window a game's shell opens from its menu bar (<see cref="HostMenuBar"/>), HERCULAN's own: every
+/// custom mission in the install and every one HERCULAN comes with (<see cref="CustomMissionStore"/>), each with Play, its
 /// author and About, and Delete, which asks first and is not offered for one HERCULAN comes with; and Import..., which copies a mission bundle the player picks into the install's mission folder,
-/// asking first before it replaces one of the same file name. Play writes the mission's handoff into a scratch directory of
-/// its own, so the install's <c>DATA\</c> keeps the career's, and hands it to the caller, which ends the shell's turn for it.
-/// Above the list, the practice screen's Mission Difficulty as radio buttons, which a custom mission's load reads from
-/// <c>data\prefs.cfg</c> (<see cref="MissionFileLaunch"/>): a pick is saved there at once.
+/// asking first before it replaces one of the same file name. The game plays the mission, and draws its own choices, if any,
+/// above the list.
 ///
 /// <para>A mission's name, author and about text are anyone's, so they are drawn as text and never as ImGui format strings or labels.</para>
 /// </summary>
-sealed class CustomMissionsWindow : IDrawnMenuBarPanel {
+public sealed class CustomMissionsWindow : IDrawnMenuBarPanel {
 	// In pixels on a 100% display (ScaledImGui.Scaled).
 	private const float PanelWidth = 640f;
 	private const float PanelHeight = 420f;
@@ -40,15 +33,10 @@ sealed class CustomMissionsWindow : IDrawnMenuBarPanel {
 	private const string ReplaceId = "###custom_replace";
 	private const string AboutId = "###custom_about";
 
-	/// <summary>Where Play writes the mission's handoff, and where the mission's results are written.</summary>
-	private static readonly string PlayDirectory = Path.Combine(Path.GetTempPath(), "herculan-custom-mission");
-
 	private readonly LocalizationTable _localization;
-	private readonly string _installRoot;
-	private readonly GameContent _shellContent;
-	private readonly SimulatorPreferences _options;
-	private readonly ShellText? _shellText;
-	private readonly Action<ShellLaunch> _play;
+	private readonly CustomMissionStore _store;
+	private readonly Func<CustomMission, string?> _play;
+	private readonly Action? _drawChoices;
 	private IReadOnlyList<CustomMission> _missions = [];
 
 	// What the list shows for each of _missions, in step: its name, and when missions of more than one form share the name,
@@ -66,18 +54,15 @@ sealed class CustomMissionsWindow : IDrawnMenuBarPanel {
 	private bool _aboutRaised;
 
 	/// <param name="localization">The interface's strings.</param>
-	/// <param name="installRoot">The game's install.</param>
-	/// <param name="shellContent">VSHELL's mount of the install, which a mission's load reads through.</param>
-	/// <param name="options">The shell's <c>prefs.cfg</c> array, which holds the practice screen's Mission Difficulty.</param>
-	/// <param name="play">Takes the handoff Play wrote and ends the shell's turn for it once the frame is drawn.</param>
-	public CustomMissionsWindow(LocalizationTable localization, string installRoot, GameContent shellContent,
-			SimulatorPreferences options, Action<ShellLaunch> play) {
+	/// <param name="store">The missions.</param>
+	/// <param name="play">Plays a mission, ending the shell's turn for it once the frame is drawn, or answers why it cannot be played.</param>
+	/// <param name="drawChoices">Draws the game's own choices above the list, or null for none.</param>
+	public CustomMissionsWindow(LocalizationTable localization, CustomMissionStore store, Func<CustomMission, string?> play,
+			Action? drawChoices = null) {
 		_localization = localization;
-		_installRoot = installRoot;
-		_shellContent = shellContent;
-		_options = options;
-		_shellText = ShellText.Load(shellContent);
+		_store = store;
 		_play = play;
+		_drawChoices = drawChoices;
 	}
 
 	/// <summary>Whether the window is open.</summary>
@@ -124,8 +109,10 @@ sealed class CustomMissionsWindow : IDrawnMenuBarPanel {
 		ImGui.SetNextWindowPos(ImGui.GetMainViewport().GetCenter(), centre, new Vector2(0.5f, 0.5f));
 		bool stayOpen = true;
 		if (ImGui.Begin(Text("custom_missions.title") + "###custom_missions", ref stayOpen, ImGuiWindowFlags.NoCollapse)) {
-			DrawDifficulty();
-			ImGui.Separator();
+			if (_drawChoices != null) {
+				_drawChoices();
+				ImGui.Separator();
+			}
 
 			// The list takes what the status line and the button row leave.
 			float footer = ImGui.GetFrameHeightWithSpacing() + ImGui.GetStyle().ItemSpacing.Y
@@ -150,31 +137,10 @@ sealed class CustomMissionsWindow : IDrawnMenuBarPanel {
 		}
 	}
 
-	// The practice screen's label and its colon, then one radio button per level, each named as the practice screen's readout
-	// names it, all in the shell's own text, so in the game's language; none without that text. A pick is written into
-	// prefs.cfg at once, where the next Play reads it.
-	private void DrawDifficulty() {
-		if (_shellText == null) {
-			return;
-		}
-
-		ImGui.AlignTextToFramePadding();
-		ImGui.TextUnformatted(_shellText.Text(ShellPracticeScreen.DifficultyLabelText) + ":");
-		int level = _options[ShellPracticeScreen.DifficultyOption];
-		for (int choice = 0; choice < ShellPracticeScreen.DifficultyCount; choice++) {
-			ImGui.SameLine();
-			string name = _shellText.Text(ShellPracticeScreen.DifficultyText + choice) ?? "";
-			if (ImGui.RadioButton($"{name}##difficulty{choice}", level == choice)) {
-				_options.Set(ShellPracticeScreen.DifficultyOption, (byte)choice);
-				_options.Save([ShellPracticeScreen.DifficultyOption]);
-			}
-		}
-	}
-
 	private void DrawList(float height) {
 		if (_missions.Count == 0) {
 			if (ImGui.BeginChild("##missions", new Vector2(0f, height))) {
-				Wrapped(string.Format(Text("custom_missions.empty"), CustomMissions.Folder(_installRoot)));
+				Wrapped(string.Format(Text("custom_missions.empty"), _store.Folder));
 			}
 
 			ImGui.EndChild();
@@ -256,19 +222,16 @@ sealed class CustomMissionsWindow : IDrawnMenuBarPanel {
 	}
 
 	private void Play(CustomMission mission) {
-		if (CustomMissions.WriteHandoff(_shellContent, _installRoot, mission, PlayDirectory, out string? failure) is not { } script) {
+		if (_play(mission) is { } failure) {
 			Console.Error.WriteLine($"Cannot play {mission.Name}: {failure}");
 			_status = $"{string.Format(Text("custom_missions.play_failed"), mission.Name)} {failure}";
-			return;
 		}
-
-		_play(new ShellLaunch(script, ShellWorkingFiles.DataDirectory(_installRoot)));
 	}
 
 	private void AskDelete(CustomMission mission) {
 		_status = null;
 		try {
-			_deleting = (mission, CustomMissions.Files(_installRoot, mission));
+			_deleting = (mission, _store.Files(mission));
 		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
 			_status = $"{string.Format(Text("custom_missions.delete_failed"), mission.Name)} {ex.Message}";
 		}
@@ -299,7 +262,7 @@ sealed class CustomMissionsWindow : IDrawnMenuBarPanel {
 	private void Delete(CustomMission mission) {
 		_deleting = null;
 		try {
-			CustomMissions.Delete(_installRoot, mission);
+			_store.Delete(mission);
 		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
 			_status = $"{string.Format(Text("custom_missions.delete_failed"), mission.Name)} {ex.Message}";
 		}
@@ -314,7 +277,7 @@ sealed class CustomMissionsWindow : IDrawnMenuBarPanel {
 
 		_status = null;
 		if (!NativePathPicker.IsAvailable) {
-			_status = string.Format(Text("custom_missions.no_picker"), CustomMissions.Folder(_installRoot));
+			_status = string.Format(Text("custom_missions.no_picker"), _store.Folder);
 			return;
 		}
 
@@ -338,7 +301,7 @@ sealed class CustomMissionsWindow : IDrawnMenuBarPanel {
 			return;
 		}
 
-		if (CustomMissions.ReadImport(_installRoot, source, out string? failure) is not { } import) {
+		if (_store.ReadImport(source, out string? failure) is not { } import) {
 			_status = $"{string.Format(Text("custom_missions.import_failed"), Path.GetFileName(source))} {failure}";
 			return;
 		}
@@ -369,7 +332,7 @@ sealed class CustomMissionsWindow : IDrawnMenuBarPanel {
 		_replacing = null;
 		string file = Path.GetFileName(import.Destination);
 		try {
-			CustomMissions.Import(import);
+			CustomMissionStore.Import(import);
 			_status = string.Format(Text("custom_missions.imported"), file);
 		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
 			_status = $"{string.Format(Text("custom_missions.import_failed"), file)} {ex.Message}";
@@ -457,7 +420,7 @@ sealed class CustomMissionsWindow : IDrawnMenuBarPanel {
 
 	private void Refresh() {
 		try {
-			_missions = CustomMissions.List(_installRoot);
+			_missions = _store.List();
 		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
 			_missions = [];
 			_status = ex.Message;
