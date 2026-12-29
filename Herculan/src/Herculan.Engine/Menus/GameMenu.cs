@@ -9,7 +9,7 @@ namespace Herculan.Engine.Menus;
 /// <summary>
 /// The menu bar's "Game" menu over a game's shell (<see cref="HostMenuBar"/>): "Switch to" each other game the host runs
 /// (<see cref="GameRunContext.Games"/>), which <c>switchTo</c> answers by ending the shell's turn for it
-/// (<see cref="GameSwitch"/>), and "Ask at start-up", ticked while no game is saved to start without asking
+/// (<see cref="GameRunResult.SwitchTo"/>), and "Ask at start-up", ticked while no game is saved to start without asking
 /// (<see cref="StartupGame"/>). Clearing the tick saves the game running now; ticking it deletes the saved game. A switch
 /// leaves the saved game as it is. This engine's own; retail has no counterpart.
 /// </summary>

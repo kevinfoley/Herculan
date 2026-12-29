@@ -1,5 +1,4 @@
 using Herculan.Engine.Games;
-using Herculan.Engine.Install;
 using Herculan.Engine.Platform;
 using Herculan.Es2.Cockpit;
 using Herculan.Es2.Host.Shell;
@@ -32,7 +31,7 @@ public static class Launcher {
 	/// <summary>
 	/// Runs the front end and the simulator in turn, as <c>ES.EXE</c> does, with each turn's exit code choosing the next
 	/// turn and the state it starts in (docs/retail/command-line.md#the-loop). Each simulator launch is given the count of
-	/// launches before it, as retail's <c>-R&lt;n&gt;</c> is. Returns the exit code that ended the run.
+	/// launches before it, as retail's <c>-R&lt;n&gt;</c> is. Returns the exit code that ended the run, or the switch of game that did.
 	/// </summary>
 	/// <remarks>
 	/// <para>
@@ -62,8 +61,8 @@ public static class Launcher {
 	/// <para>
 	/// Closing the window ends the run with 0 in the shell, in the editor, and in a mission that the editor's "Play" or
 	/// "Custom Missions" started; so does a termination signal after any turn. The
-	/// "Game" menu's "Switch to" ends it with 0 after the shell's turn, leaving the window open for the other game
-	/// (<see cref="GameSwitch"/>). "VIEW DEMO" with <c>--record</c> given ends it with 1.
+	/// "Game" menu's "Switch to" ends it after the shell's turn with the game asked for (<see cref="GameRunResult.SwitchTo"/>),
+	/// leaving the window open for it. "VIEW DEMO" with <c>--record</c> given ends it with 1.
 	/// </para>
 	/// </remarks>
 	/// <param name="session">The session.</param>
@@ -71,7 +70,7 @@ public static class Launcher {
 	/// <param name="common">The options common to every game.</param>
 	/// <param name="options">Earthsiege 2's own options.</param>
 	/// <param name="editor">The mission editor's turn.</param>
-	public static int RunShellLoop(HostSession session, HostWindow window, CommonOptions common, Es2Options options, EditorTurn editor) {
+	public static GameRunResult RunShellLoop(HostSession session, HostWindow window, CommonOptions common, Es2Options options, EditorTurn editor) {
 		var shell = options.Shell;
 		var staging = new SimulatorStaging(options.StagedStart, options.StagedScreenshot, screenshotRun: common.ScreenshotPath != null);
 		ShellCampaignMode? shellMode = null;
@@ -79,15 +78,19 @@ public static class Launcher {
 		int launches = 0;
 		while (true) {
 			bool firstTurn = state == ShellHost.StartupCode;
-			(int shellExit, ShellLaunch? launched, shellMode) = ShellHost.Run(session, window, shell.Palette, common.ScreenshotPath,
+			(int shellExit, ShellLaunch? launched, shellMode, var switchTo) = ShellHost.Run(session, window, shell.Palette, common.ScreenshotPath,
 				shellMode, firstTurn ? shell.Tab : ShellScreen.MainMenuTab, shell.Bay, firstTurn && shell.Practice,
 				common.SilentAudio, options.WritePreferences, shell.Windowed, shell.Movies, state,
 				missionPicker: common.DeveloperMode);
 			window.Hold(null);
 			// A termination signal closed the window (TerminationSignal), so it ends the run as QUIT would, whatever
-			// the window was left holding; so does the "Game" menu's "Switch to" (GameSwitch), whose game the host runs next.
-			if (TerminationSignal.Requested || GameSwitch.Requested != null) {
+			// the window was left holding, a switch of game included.
+			if (TerminationSignal.Requested) {
 				return 0;
+			}
+
+			if (switchTo != null) {
+				return switchTo;
 			}
 
 			if (shellExit == ShellHost.SettingsRestartCode) {

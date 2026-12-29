@@ -216,6 +216,6 @@ public class StartupInstallTests : IDisposable {
 			return CanPrepare;
 		}
 
-		public int Run(GameRunContext context) => throw new NotSupportedException();
+		public GameRunResult Run(GameRunContext context) => throw new NotSupportedException();
 	}
 }

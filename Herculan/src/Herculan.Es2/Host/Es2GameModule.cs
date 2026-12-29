@@ -73,7 +73,7 @@ public sealed class Es2GameModule(EditorTurn editor) : IGameModule {
 	/// way the install was when the one it names opens no disc, then runs what the class summary lists. A switched run
 	/// (<see cref="GameRunContext.Switched"/>) always goes to the shell loop.
 	/// </remarks>
-	public int Run(GameRunContext context) {
+	public GameRunResult Run(GameRunContext context) {
 		var common = context.Options;
 		TweakSettings.Current = new TweakSettings(Es2TweakSettingDefinitions.All, Es2TweakSettingDefinitions.FileName,
 			Es2TweakSettingDefinitions.Choices);

@@ -91,7 +91,7 @@ public sealed class Es1GameModule : IGameModule {
 		return Es1DiscPrompt.Run(localization, fontPath, installRoot, dismissKey) is { } chosen && Es1Disc.Remember(installRoot, chosen);
 	}
 
-	public int Run(GameRunContext context) {
+	public GameRunResult Run(GameRunContext context) {
 		// Loaded before either program: the shell, the simulator and the menu bar's Tweaks window all read them.
 		TweakSettings.Current = new TweakSettings(Es1TweakSettingDefinitions.All, Es1TweakSettingDefinitions.FileName,
 			Es1TweakSettingDefinitions.Choices);
@@ -106,7 +106,7 @@ public sealed class Es1GameModule : IGameModule {
 		try {
 			if (context.Switched || !_options.RunsSimulator(common)) {
 				return Es1Launcher.Run(root, build, _options.ShellArguments, context.FontPath, context.ItalicFontPath,
-					inMission => new Es1ShellMenus(context.Localization, root, context.Games, inMission), common.ScreenshotPath,
+					switchTo => new Es1ShellMenus(context.Localization, root, context.Games, switchTo), common.ScreenshotPath,
 					context.Window(), common.SilentAudio, common.DeveloperMode);
 			}
 
@@ -114,7 +114,7 @@ public sealed class Es1GameModule : IGameModule {
 			// the disc, it mounts the disc all the same, as -c would have it do; this engine's choice.
 			using var disc = Es1EsBat.LayoutOf(root) == Es1Layout.MinimumOrMedium ? Es1Disc.OpenRemembered(root) : null;
 			return Es1MissionHost.Run(root, build, common.MissionPath, _options.ToOverrides(), context.FontPath, context.ItalicFontPath,
-				new Es1ShellMenus(context.Localization, root, context.Games, inMission: true), common.PlayTape, common.DemoTape,
+				new Es1ShellMenus(context.Localization, root, context.Games, switchTo: null), common.PlayTape, common.DemoTape,
 				common.RecordTape, silent: common.SilentAudio, disc: disc, developer: common.DeveloperMode);
 		} finally {
 			_running = null;

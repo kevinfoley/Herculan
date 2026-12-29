@@ -27,7 +27,7 @@ namespace Herculan.Es1.Host;
 /// language file, and in a mission.</para>
 ///
 /// <para>The launcher reads the install and the disc once, as <c>ESCD.EXE</c> starts, so changing either ends the shell's
-/// turn and starts the launcher again on them (<see cref="GameSwitch"/>), as typing <c>ES</c> again would. The install is
+/// turn and starts the launcher again on them (<see cref="GameRunResult.SwitchTo"/>), as typing <c>ES</c> again would. The install is
 /// asked for with the start-up's own prompt (<see cref="InstallPromptWindow"/>), and the disc as a folder or an image.
 /// Each install has its own disc, so an install chosen with none it can use has its disc asked for next
 /// (<see cref="Es1DiscPrompt.ForInstallChange"/>), and nothing changes until that is answered.

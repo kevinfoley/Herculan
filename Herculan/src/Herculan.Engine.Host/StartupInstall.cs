@@ -74,7 +74,7 @@ sealed class StartupInstall(IReadOnlyList<IGameModule> games, HostOptions option
 	}
 
 	/// <summary>
-	/// The install of a game which the "Game" menu's "Switch to" asked for (<see cref="GameSwitch"/>), found as
+	/// The install of a game which the "Game" menu's "Switch to" asked for (<see cref="GameRunResult.SwitchTo"/>), found as
 	/// <see cref="Find"/> finds a game's, its prompt's Back giving up; null when the player gave up. The saved start-up
 	/// game is not touched.
 	/// </summary>

@@ -1,3 +1,4 @@
+using Herculan.Engine.Games;
 using HercWorks.Core.Data.File.Cfg;
 using HercWorks.Core.Io;
 using Herculan.Engine.Content;
@@ -146,8 +147,8 @@ public sealed class ShellHost : IDisposable {
 	/// <param name="moviesEnabled">Whether movies are played.</param>
 	/// <param name="returnCode">The <c>-X</c> return code the shell starts in.</param>
 	/// <param name="missionPicker">Whether <c>-@</c> is set.</param>
-	public static (int ExitCode, ShellLaunch? Launch, ShellCampaignMode? Mode) Run(HostSession session, HostWindow window,
-			string? paletteName, string? screenshotPath = null,
+	public static (int ExitCode, ShellLaunch? Launch, ShellCampaignMode? Mode, GameRunResult.SwitchTo? SwitchTo) Run(
+			HostSession session, HostWindow window, string? paletteName, string? screenshotPath = null,
 			ShellCampaignMode? forcedMode = null, int startTab = ShellScreen.MainMenuTab,
 			int startBay = 0, bool startPractice = false, bool silentAudio = false, bool writePreferences = true,
 			bool startWindowed = false, bool moviesEnabled = true, int returnCode = StartupCode, bool missionPicker = false) {
@@ -168,7 +169,7 @@ public sealed class ShellHost : IDisposable {
 				$"Could not load the shell's art from {string.Join(", ", content.MountedArchives)}.\n" +
 				$"It needs a dpl\\{startPalette}.DPL palette and "
 				+ $"dbm\\{ShellArt.BackdropName}.DBM.");
-			return (1, null, forcedMode);
+			return (1, null, forcedMode, null);
 		}
 
 		using var host = new ShellHost(session, window, content, art, paletteName, screenshotPath, forcedMode, startTab,
@@ -241,7 +242,7 @@ public sealed class ShellHost : IDisposable {
 		});
 		string dataDirectory = ShellWorkingFiles.DataDirectory(installRoot);
 		var menus = new ShellMenus(session, dataDirectory, () => _outcome.ExitCode = SettingsRestartCode,
-			() => _outcome.ExitCode = EditorExitCode, _customMissions);
+			() => _outcome.ExitCode = EditorExitCode, game => _outcome.SwitchTo = new GameRunResult.SwitchTo(game), _customMissions);
 		_window = new FrontEndWindow(window, "HERCULAN Engine — shell", screenshotPath, session.ImGuiFontPath,
 			session.ImGuiItalicFontPath, dataDirectory, menus);
 
@@ -307,12 +308,12 @@ public sealed class ShellHost : IDisposable {
 	// Every component's repaint, which reaches the canvas built last, over all of them.
 	private void Repaint() => _content.Repaint();
 
-	private (int ExitCode, ShellLaunch? Launch, ShellCampaignMode? Mode) RunWindow() {
+	private (int ExitCode, ShellLaunch? Launch, ShellCampaignMode? Mode, GameRunResult.SwitchTo? SwitchTo) RunWindow() {
 		_window.Run();
 
 		// The main loop's exit, whichever way it was left: QUIT, a launch or the window closing.
 		_game.AutoSave();
-		return (_outcome.ExitCode, _outcome.Launch, _game.Mode);
+		return (_outcome.ExitCode, _outcome.Launch, _game.Mode, _outcome.SwitchTo);
 	}
 
 	private void OnLoad(GL gl, IInputContext input) {

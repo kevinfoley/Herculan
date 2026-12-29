@@ -32,16 +32,19 @@ sealed class ShellMenus : IFrontEndMenus {
 	/// The Editor item's switch to the mission editor, run as it is asked for; the window then closes once the frame
 	/// is drawn.
 	/// </param>
+	/// <param name="switchRequested">
+	/// The "Game" menu's "Switch to", run with the game as it is asked for; the window then closes once the frame is drawn.
+	/// </param>
 	/// <param name="customMissions">The menu bar's Custom Missions window, or null for a bar without it.</param>
 	public ShellMenus(HostSession session, string dataDirectory, Action restartRequested, Action editorRequested,
-			CustomMissionsWindow? customMissions = null) {
+			Action<RetailGame> switchRequested, CustomMissionsWindow? customMissions = null) {
 		_localization = session.Localization;
 		_controller = new ControllerWindow(session.Localization, () => dataDirectory, Es2ControllerRows.Create(dataDirectory));
 		_controller.Saved += file => ControllerSaved?.Invoke(file);
 		_tweaks = new TweaksMenu(TweakSettings.Current, session.Localization);
 		_settings = new SettingsWindow(session, () => RequestClose(restartRequested));
 		var game = new GameMenu(session.Localization, session.Games, Es2GameModule.Identity.Game,
-			other => RequestClose(() => GameSwitch.Request(other)));
+			other => RequestClose(() => switchRequested(other)));
 		_menuBar = new HostMenuBar(session.Localization, KeyList.Of(session.Keys), _tweaks, _settings, _controller,
 			openEditor: () => RequestClose(editorRequested), customMissions: customMissions, manualOpening: () => OnlineManual.Opening,
 			game: game);

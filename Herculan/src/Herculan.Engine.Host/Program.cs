@@ -12,7 +12,7 @@ using HercWorks.Core.Io.Transform;
 // its "How the two games share code" section: it parses the command line, finds the install, and hands the window to
 // the game that install holds (IGameModule.Run). Everything it does is wiring — no simulation rules, no rendering rules,
 // no file formats — and nothing in it tests which game it holds: each game's facts come from its module. When a shell's
-// "Game" menu switches game (GameSwitch), the other game runs in the same window.
+// "Game" menu switches game (GameRunResult.SwitchTo), the other game runs in the same window.
 
 HostLog.Start();
 
@@ -72,8 +72,8 @@ HostWindow? window = null;
 WindowPlacement? placement = null;
 IGameModule? running = null;
 
-// Each game in turn: the one found, then, for as long as a shell's "Switch to" asks for one (GameSwitch), the game asked
-// for, on the install the request names (a game's Settings window restarting it) or with its install found as at start-up,
+// Each game in turn: the one found, then, for as long as a shell's "Switch to" asks for one (GameRunResult.SwitchTo), the game
+// asked for, on the install the request names (a game's Settings window restarting it) or with its install found as at start-up,
 // without changing the saved start-up game. A game switched to runs its shell
 // whatever the command line asked the first game for. Its install prompt opens a window of its own, so the shared one
 // closes while it is up; the prompt's Back goes back to the game switched from.
@@ -93,7 +93,7 @@ try {
 		}
 
 		running = game;
-		int exit = game.Run(new GameRunContext {
+		var result = game.Run(new GameRunContext {
 			InstallRoot = installRoot,
 			Switched = switched,
 			Options = options.Common,
@@ -104,9 +104,11 @@ try {
 			Games = identities,
 		});
 		running = null;
-		if (GameSwitch.Take() is not { } next) {
-			return exit;
+		if (result is GameRunResult.Exit exit) {
+			return exit.Code;
 		}
+
+		var next = (GameRunResult.SwitchTo)result;
 
 		// A switch onto a named install, which a Settings window chose, still asks for what that install needs; giving up
 		// keeps the install the run was on, as giving up the switch's install prompt does.

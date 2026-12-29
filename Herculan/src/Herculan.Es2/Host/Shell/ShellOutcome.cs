@@ -1,3 +1,4 @@
+using Herculan.Engine.Games;
 using Herculan.Es2.World;
 namespace Herculan.Es2.Host.Shell;
 
@@ -15,6 +16,9 @@ sealed class ShellOutcome {
 
 	/// <summary>The mission the shell hands over, which ends it on exit code 2.</summary>
 	public ShellLaunch? Launch { get; set; }
+
+	/// <summary>The game the "Game" menu's "Switch to" asked for, which ends the run; null for none.</summary>
+	public GameRunResult.SwitchTo? SwitchTo { get; set; }
 
 	/// <summary>Set by QUIT, whose blank is the last thing the window shows.</summary>
 	public bool Blanked { get; set; }

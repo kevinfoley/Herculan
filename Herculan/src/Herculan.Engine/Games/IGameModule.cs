@@ -77,9 +77,9 @@ public interface IGameModule {
 
 	/// <summary>
 	/// Runs the game on <see cref="GameRunContext.InstallRoot"/>, loading its tweak settings first, until its run ends or
-	/// a <see cref="Install.GameSwitch"/> request ends it. Returns the exit code.
+	/// the player asks for a switch. Returns the exit code or the switch asked for.
 	/// </summary>
-	int Run(GameRunContext context);
+	GameRunResult Run(GameRunContext context);
 
 	/// <summary>
 	/// The install the game's run is on now, which its Settings window may have changed since the run started; null while

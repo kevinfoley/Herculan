@@ -1,6 +1,7 @@
 using HercWorks.Core.Data.File.Cfg;
 using HercWorks.Core.Io;
 using HercWorks.Core.Io.Read;
+using Herculan.Engine.Games;
 using Herculan.Engine.Install;
 using Herculan.Engine.Platform;
 using Herculan.Engine.Content;
@@ -26,7 +27,7 @@ namespace Herculan.Es1.Host;
 /// hands the launcher, which shows black between turns (<see cref="HostWindow.Hold"/>) and stays open after the loop.</para>
 ///
 /// <para><b>Engine guard:</b> a window closed by the player, a termination signal (<see cref="TerminationSignal"/>), or
-/// the "Game" menu's "Switch to" (<see cref="GameSwitch"/>) has no DOS counterpart: it ends the loop after the program it
+/// the "Game" menu's "Switch to" (<see cref="GameRunResult.SwitchTo"/>) has no DOS counterpart: it ends the loop after the program it
 /// closed, whatever <c>data\exit.cfg</c> then holds, as ES2's launcher does; a mission's close leaves the 0 its start wrote,
 /// and the shell's close writes 0 (the class summary of <see cref="Es1ShellHost"/>). A
 /// <c>--screenshot</c> run, which has nobody to close the window, ends the loop after the first shell turn, another
@@ -82,7 +83,7 @@ public static class Es1Launcher {
 	/// <param name="imguiItalicFontPath">The italic faces they draw in.</param>
 	/// <param name="menus">
 	/// Builds each shell turn's and each mission's menu bar and its windows (<see cref="Es1ShellHost.Run"/>,
-	/// <see cref="Es1MissionHost.Run"/>), given whether the turn is a mission.
+	/// <see cref="Es1MissionHost.Run"/>), given what takes the switch a shell turn's bar asks for, or null for a mission.
 	/// </param>
 	/// <param name="screenshotPath"><c>--screenshot</c>'s file, which the first shell turn captures; none for a play.</param>
 	/// <param name="window">The window every turn runs in, which the host owns.</param>
@@ -92,10 +93,10 @@ public static class Es1Launcher {
 	/// 0 when the loop ends or the disk check refuses to start, which is retail's <c>exit</c>(0);
 	/// <see cref="AssertExitStatus"/> after a fatal assert, a <c>data\exit.cfg</c> that does not open, or the fault of a
 	/// <c>PREFER_ALT</c> without <c>ALT_DRIVE</c>; <see cref="NoDiscExitStatus"/> for a minimum or medium install with no
-	/// disc kept.
+	/// disc kept; the switch asked for when one ended the loop.
 	/// </returns>
-	public static int Run(string installRoot, Es1Build build, IReadOnlyList<string> arguments, string imguiFontPath,
-			string imguiItalicFontPath, Func<bool, IFrontEndMenus> menus, string? screenshotPath, HostWindow window,
+	public static GameRunResult Run(string installRoot, Es1Build build, IReadOnlyList<string> arguments, string imguiFontPath,
+			string imguiItalicFontPath, Func<Action<GameRunResult.SwitchTo>?, IFrontEndMenus> menus, string? screenshotPath, HostWindow window,
 			bool silent = false, bool developer = false) {
 		// Retail's memory check, heap set-up and video mode save and restore have no counterpart here. NO EFFECT:
 		// data\es.got, which holds the memory check's figure, is not written; no reader of it is known
@@ -162,6 +163,8 @@ public static class Es1Launcher {
 
 		int state = InitialState;
 		bool firstShell = true;
+		GameRunResult.SwitchTo? switchTo = null;
+		IFrontEndMenus ShellMenus() => menus(request => switchTo = request);
 		while (state != 0) {
 			switch (state) {
 				case 1:
@@ -186,7 +189,7 @@ public static class Es1Launcher {
 				case 6:
 					flicPlayerFound = flics?.PlayerFound() == true;
 					RunShell(installRoot, build, disc, BuildArgs(arguments, state, flicPlayerFound, build, cdSwitch, language), imguiFontPath,
-						imguiItalicFontPath, menus, firstShell ? screenshotPath : null, window, silent);
+						imguiItalicFontPath, ShellMenus(), firstShell ? screenshotPath : null, window, silent);
 					firstShell = false;
 					break;
 				case 4:
@@ -196,14 +199,14 @@ public static class Es1Launcher {
 					}
 
 					RunShell(installRoot, build, disc, BuildArgs(arguments, state, flicPlayerFound, build, cdSwitch, language), imguiFontPath,
-						imguiItalicFontPath, menus, firstShell ? screenshotPath : null, window, silent);
+						imguiItalicFontPath, ShellMenus(), firstShell ? screenshotPath : null, window, silent);
 					firstShell = false;
 					break;
 				case 2:
 				case 5:
 					flicPlayerFound = flics?.PlayerFound() == true;
 					RunSimulator(installRoot, build, disc, BuildArgs(arguments, state, flicPlayerFound, build, cdSwitch, language), imguiFontPath,
-						imguiItalicFontPath, menus, window, silent, developer);
+						imguiItalicFontPath, menus(null), window, silent, developer);
 					break;
 				default:
 					// Any other state runs nothing, and the file is read again unchanged, so retail goes on reading it. The
@@ -213,7 +216,11 @@ public static class Es1Launcher {
 			}
 
 			// The engine guards of the class summary.
-			if (window.Closed || TerminationSignal.Requested || GameSwitch.Requested != null || (screenshotPath != null && !firstShell)) {
+			if (switchTo != null && !TerminationSignal.Requested) {
+				return switchTo;
+			}
+
+			if (window.Closed || TerminationSignal.Requested || (screenshotPath != null && !firstShell)) {
 				return 0;
 			}
 
@@ -241,14 +248,14 @@ public static class Es1Launcher {
 	/// <param name="arguments">The shell's command line, <see cref="BuildArgs"/>'s vector.</param>
 	/// <param name="imguiFontPath">The faces the shell's ImGui draws in.</param>
 	/// <param name="imguiItalicFontPath">The italic faces the shell's ImGui draws in.</param>
-	/// <param name="menus">Builds the turn's menu bar and its windows.</param>
+	/// <param name="menus">The turn's menu bar and its windows.</param>
 	/// <param name="screenshotPath"><c>--screenshot</c>'s file, which this turn captures; none for a play.</param>
 	/// <param name="window">The window the turn runs in.</param>
 	/// <param name="silent">Whether the turn opens no audio device.</param>
 	private static void RunShell(string installRoot, Es1Build build, GameDisc? disc, IReadOnlyList<string> arguments,
-			string imguiFontPath, string imguiItalicFontPath, Func<bool, IFrontEndMenus> menus, string? screenshotPath,
+			string imguiFontPath, string imguiItalicFontPath, IFrontEndMenus menus, string? screenshotPath,
 			HostWindow window, bool silent) {
-		Es1ShellHost.Run(installRoot, build, arguments, imguiFontPath, imguiItalicFontPath, menus(false), screenshotPath, window,
+		Es1ShellHost.Run(installRoot, build, arguments, imguiFontPath, imguiItalicFontPath, menus, screenshotPath, window,
 			silent, disc);
 		window.Hold(null);
 	}
@@ -270,12 +277,12 @@ public static class Es1Launcher {
 	/// <param name="arguments">The simulator's command line, <see cref="BuildArgs"/>'s vector.</param>
 	/// <param name="imguiFontPath">The faces the mission's ImGui draws in.</param>
 	/// <param name="imguiItalicFontPath">The italic faces the mission's ImGui draws in.</param>
-	/// <param name="menus">Builds the mission's menu bar and its windows, as a shell turn's.</param>
+	/// <param name="menus">The mission's menu bar and its windows.</param>
 	/// <param name="window">The window the turn runs in.</param>
 	/// <param name="silent">Whether the turn opens no audio device.</param>
 	/// <param name="developer">Whether developer mode is on.</param>
 	private static void RunSimulator(string installRoot, Es1Build build, GameDisc? disc, IReadOnlyList<string> arguments, string imguiFontPath,
-			string imguiItalicFontPath, Func<bool, IFrontEndMenus> menus, HostWindow window, bool silent, bool developer) {
+			string imguiItalicFontPath, IFrontEndMenus menus, HostWindow window, bool silent, bool developer) {
 		bool demo = false, nameGiven = false, soundOn = true;
 		var language = GameLanguage.English;
 		bool altDriveAllowed = arguments.Any(argument => argument.StartsWith(AltDriveSwitch, StringComparison.Ordinal));
@@ -327,7 +334,7 @@ public static class Es1Launcher {
 		}
 
 		Es1MissionHost.Run(installRoot, build, null, new Es1HeaderOverrides(null, null, null), imguiFontPath, imguiItalicFontPath,
-			menus(true), playTape, demo, recordTape, window, soundOn, silent, altDriveAllowed ? disc : null, language, developer);
+			menus, playTape, demo, recordTape, window, soundOn, silent, altDriveAllowed ? disc : null, language, developer);
 		window.Hold(null);
 	}
 

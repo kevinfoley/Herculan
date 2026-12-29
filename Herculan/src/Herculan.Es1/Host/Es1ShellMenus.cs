@@ -42,18 +42,21 @@ public sealed class Es1ShellMenus : IFrontEndMenus {
 	/// <param name="localization">The language table.</param>
 	/// <param name="installRoot">The install folder.</param>
 	/// <param name="games">Every game the host runs, which the "Game" menu offers a switch to (<see cref="GameMenu"/>).</param>
-	/// <param name="inMission">Whether the bar is over a mission rather than the shell (the class summary).</param>
+	/// <param name="switchTo">
+	/// Takes the run asked for by "Switch to" or by a change in Settings, as it is asked for; null for a bar over a mission,
+	/// which asks for none (the class summary).
+	/// </param>
 	public Es1ShellMenus(LocalizationTable localization, string installRoot, IReadOnlyList<GameIdentity> games,
-			bool inMission = false) {
+			Action<GameRunResult.SwitchTo>? switchTo) {
 		_localization = localization;
 		_tweaks = new TweaksMenu(TweakSettings.Current, localization, offered: Es1TweakSettingDefinitions.OfferedFor(Es1GameModule.RunningBuild));
-		var game = inMission ? null : new GameMenu(localization, games, Es1GameModule.Identity.Game, other => {
-			GameSwitch.Request(other);
+		var game = switchTo == null ? null : new GameMenu(localization, games, Es1GameModule.Identity.Game, other => {
+			switchTo(new GameRunResult.SwitchTo(other));
 			CloseRequested?.Invoke();
 		});
 		// A change of install or disc starts the launcher again, through the "Switch to" request to this same game.
-		_settings = new Es1SettingsWindow(localization, installRoot, inMission ? null : root => {
-			GameSwitch.Request(Es1GameModule.Identity.Game, root);
+		_settings = new Es1SettingsWindow(localization, installRoot, switchTo == null ? null : root => {
+			switchTo(new GameRunResult.SwitchTo(Es1GameModule.Identity.Game, root));
 			CloseRequested?.Invoke();
 		});
 		// The install's copy of the controller map seeds the player's while it is missing, as at a mission start.
