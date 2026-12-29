@@ -116,7 +116,11 @@ internal sealed class Es1EditorMission : OpenMission {
 			new SelectionView<RouteSelection>("Route", selected => source.Layout.Entry(MissionSchema.RouteRow, selected.Guid) != null, route.Draw),
 			new SelectionView<ConditionSelection>("Condition", _ => true, selected => condition.Draw(selected.Guid)),
 		]);
+		var problems = new ProblemSection(Index, Selection, () => EditorFinding.List(Check(), Index),
+			finding => Es1ProblemText.Of(finding.Finding, Names, source.Layout));
+		Sync.Rebuilt += problems.Recheck;
 		Outliner = new MissionOutliner([
+			problems,
 			new GroupSection(Index, Selection, Names, "Structures"),
 			new RecordSection(Index, Selection, "Trigger areas", "areas", MissionSchema.AreaRow, Names.Area,
 				guid => new AreaSelection(guid), () => AreaPlacing.DrawStartButtons(small: true)),
@@ -139,6 +143,13 @@ internal sealed class Es1EditorMission : OpenMission {
 
 	/// <summary>The zone's shapes, sky and ground, in the mission's theater and time of day.</summary>
 	public Es1ZoneScene Scene { get; private set; }
+
+	/// <summary>What the mission check finds in the mission as it is.</summary>
+	private List<MissionCheckFinding> Check() => Es1MissionCheck.Run(Source.Layout, Source.Mission, _tables.PicksArrival);
+
+	/// <summary>The mission check's findings as the "Problems" list words them.</summary>
+	public IReadOnlyList<string> Problems() =>
+		EditorFinding.List(Check(), Index).Select(finding => Es1ProblemText.Of(finding.Finding, Names, Source.Layout)).ToList();
 
 	/// <summary>Raised once <see cref="Scene"/> is another, for whatever has it uploaded.</summary>
 	public event Action? SceneChanged;

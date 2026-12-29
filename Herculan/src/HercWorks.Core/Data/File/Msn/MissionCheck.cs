@@ -1,5 +1,4 @@
 using HercWorks.Core.Data.File.Msn.Script;
-using HercWorks.Core.Io.Transform.Common;
 
 namespace HercWorks.Core.Data.File.Msn;
 
@@ -124,6 +123,24 @@ public enum MissionCheckKind {
 	/// caller says which types are ground vehicles and which are armed. The value is the first such vehicle's GUID.
 	/// </summary>
 	ArmedVehicleInConvoy,
+
+	/// <summary>
+	/// An ES1 squad with no target where the mission's type or the squad's own order asks about it, which the simulator reads
+	/// with no test (docs/es1/simulation/mission-status.md#what-the-retail-missions-give-the-tests). The value is the type.
+	/// </summary>
+	SquadNoTarget,
+
+	/// <summary>
+	/// An ES1 group whose target is a group that only comes later in the file, where the load does not find it
+	/// (docs/es1/formats/msn-mission-file.md#filtering-random-tables-and-repeats). The value is the target's GUID.
+	/// </summary>
+	TargetLater,
+
+	/// <summary>
+	/// A repeat of a GUID in an ES1 row that the load writes over another record, since a record without a GUID comes before the
+	/// first of that GUID (docs/es1/formats/msn-mission-file.md#filtering-random-tables-and-repeats).
+	/// </summary>
+	RepeatMisplaced,
 }
 
 /// <summary>One problem <see cref="MissionCheck"/> found, and the <c>.MSN</c> record it is about.</summary>
@@ -167,7 +184,6 @@ public sealed record MissionCheckFinding(MissionCheckKind Kind, int Row, int Key
 /// </summary>
 public static class MissionCheck {
 	private const int ConditionRow = 1;
-	private const int SettingsRow = 2;
 	private const int PointRow = 6;
 	private const int HeadingRow = 7;
 	private const int RouteRow = 8;
@@ -194,9 +210,7 @@ public static class MissionCheck {
 			Func<int, bool>? isGroundVehicle = null, Func<int, bool>? isArmed = null) {
 		var check = new Checker(layout, file, isInvulnerable);
 		for (int row = PointRow; row <= GroupRow; row++) {
-			foreach (var entry in layout.Entries(row)) {
-				check.Entry(entry);
-			}
+			check.Row(row);
 		}
 
 		check.Groups();
@@ -275,93 +289,16 @@ public static class MissionCheck {
 	// Search/destroy, the verb that fights only its subject (docs/retail/simulation/ai-goals.md).
 	private const short SearchDestroy = 0;
 
-	// The two drop-pod arrivals of an action's verb (docs/retail/simulation/mission-deployment.md#arrival--group_deploymentcheck-004236c4).
-	private const short PodWide = 2;
-	private const short PodNarrow = 3;
-
-	private sealed class Checker(Es2MissionLayout layout, MissionFile file, Func<int, bool>? isInvulnerable) {
-		private readonly MissionFileTransformer _codec = new();
-		private readonly HashSet<(MissionCheckKind, int, int, string)> _seen = new();
-		private readonly short _squad = layout.Squad;
-
-		public List<MissionCheckFinding> Findings { get; } = new();
-
-		// ---- Rows 6 to 16 ----------------------------------------------------------------------------
-
-		public void Entry(LayoutEntry entry) {
-			int row = entry.Row;
-			short guid = entry.Guid;
-			Condition(row, guid, _codec.Words(entry.Fields)[MissionSchema.ConditionWord], "ConditionRef", false);
-			Record(row, guid, entry.Fields, false);
-			foreach (var pick in entry.Presence.Picks) {
-				Options(row, guid, entry.Fields, pick);
-			}
-
-			foreach (var variation in entry.Variations) {
-				Condition(row, guid, variation.Condition, $"record {variation.Record.Index}'s ConditionRef", true);
-				var version = Es2MissionSchema.Instance.Row(row).Replaces ? variation.Fields : Overlaid(row, entry.Fields, variation.Fields, variation.Words);
-				Record(row, guid, version, true);
-				if (variation.Pick != null) {
-					Options(row, guid, version, variation.Pick);
-				}
-			}
-		}
-
-		// Each option of <pick> other than the one shown, copied into <under> as the load copies a picked option's template.
-		private void Options(int row, short guid, MapObject under, LayoutPick pick) {
-			foreach (var option in pick.Options.Skip(1)) {
-				if (option.Record is { } id && Es2MissionSchema.Instance.Row(id.Row).Get(file).GetValue(id.Index) is MapObject record) {
-					Record(row, guid, WithOption(row, under, record), true);
-				}
-			}
-		}
-
-		private MapObject Overlaid(int row, MapObject under, MapObject over, IReadOnlyList<int> words) {
-			var merged = _codec.Words(under);
-			var top = _codec.Words(over);
-			foreach (int word in words) {
-				merged[word] = top[word];
-			}
-
-			return _codec.Record(row, merged);
-		}
-
-		private MapObject WithOption(int row, MapObject under, MapObject option) {
-			var words = _codec.Words(under);
-			var from = _codec.Words(option);
-			foreach (var span in Es2MissionSchema.Instance.Row(row).TemplateCopy) {
-				if (row == RouteRow) {
-					words = [.. words[..span.First], .. from[span.First..]];
-				} else {
-					Array.Copy(from, span.First, words, span.First, span.Count);
-				}
-			}
-
-			return _codec.Record(row, words);
-		}
-
-		// One version of row <row>'s GUID <guid>: its fields as that version has them.
-		private void Record(int row, short guid, MapObject fields, bool some) {
+	private sealed class Checker(Es2MissionLayout layout, MissionFile file, Func<int, bool>? isInvulnerable)
+			: MissionChecker(layout, file) {
+		/// <inheritdoc/>
+		protected override void Record(int row, short guid, MapObject fields, bool some) {
 			switch (fields) {
 				case WaypointGroup route:
-					for (int i = 0; i < route.Waypoints.Length; i++) {
-						Ref(row, guid, $"Waypoints[{i}]", PointRow, route.Waypoints[i], some);
-					}
-
-					int waypointCap = SkipArrayLimits.Cap(RouteRow);
-					if (route.Waypoints.Length > waypointCap) {
-						Add(MissionCheckKind.SkipArrayFull, RouteRow, guid,
-							$"Waypoints holds {route.Waypoints.Length}; DBSIM's spawn pass reads {waypointCap}.", route.Waypoints.Length,
-							some: some);
-					}
-
+					Route(guid, route, some);
 					break;
 				case TriggerArea12 area:
-					Ref(row, guid, "PointRef", PointRow, area.PointRef, some);
-					if (area.Shape == 0) {
-						Ref(row, guid, "SecondPointOrRadius", PointRow, area.SecondPointOrRadius, some);
-					}
-
+					Area(guid, area, some);
 					break;
 				case MissionAction82 action:
 					Action(guid, action, some);
@@ -374,13 +311,13 @@ public static class MissionCheck {
 
 					break;
 				case MechRosterEntry144 herc:
-					Roster(row, guid, herc.PositionRef, herc.HeadingRef, herc.EngagementActionRef, herc.DefeatActionRef, some);
+					Unit(row, guid, herc.PositionRef, herc.HeadingRef, herc.EngagementActionRef, herc.DefeatActionRef, some);
 					break;
 				case FlyerRosterEntry102 flyer:
-					Roster(row, guid, flyer.PositionRef, flyer.HeadingRef, flyer.EngagementActionRef, flyer.DefeatActionRef, some);
+					Unit(row, guid, flyer.PositionRef, flyer.HeadingRef, flyer.EngagementActionRef, flyer.DefeatActionRef, some);
 					break;
 				case BaseRosterEntry62 structure:
-					Roster(row, guid, structure.PositionRef, structure.HeadingRef, structure.EngagementActionRef,
+					Unit(row, guid, structure.PositionRef, structure.HeadingRef, structure.EngagementActionRef,
 						structure.DefeatActionRef, some);
 					break;
 				case MissionOrder22 order:
@@ -398,9 +335,7 @@ public static class MissionCheck {
 		}
 
 		private void Action(short guid, MissionAction82 action, bool some) {
-			for (int i = 0; i < action.AreaRefs.Length; i++) {
-				Ref(ActionRow, guid, $"AreaRefs[{i}]", AreaRow, action.AreaRefs[i], some);
-			}
+			ActionAreas(guid, action.AreaRefs, some);
 
 			if (Es2ActionEditing.TargetBlock(action.Type) is { } block) {
 				if (action.TargetRef == -1) {
@@ -415,18 +350,7 @@ public static class MissionCheck {
 				Add(MissionCheckKind.MessageNeverPosted, ActionRow, guid, "MessageId is set and no CounterPairs counter is.", some: some);
 			}
 
-			int gap = Array.FindIndex(action.AreaRefs, area => !Has(AreaRow, area));
-			if (gap >= 0 && action.AreaRefs.Skip(gap).Any(area => Has(AreaRow, area))) {
-				Add(MissionCheckKind.AreaAfterGap, ActionRow, guid, $"AreaRefs names an area after slot {gap}, which names none.", gap,
-					some: some);
-			}
-		}
-
-		private void Roster(int row, short guid, short point, short heading, short engaged, short defeated, bool some) {
-			Ref(row, guid, "PositionRef", PointRow, point, some);
-			Ref(row, guid, "HeadingRef", HeadingRow, heading, some);
-			Ref(row, guid, "EngagementActionRef", ActionRow, engaged, some);
-			Ref(row, guid, "DefeatActionRef", ActionRow, defeated, some);
+			AreaGap(guid, action.AreaRefs, some);
 		}
 
 		private void Group(short guid, MissionGroup164 group, bool some) {
@@ -452,7 +376,7 @@ public static class MissionCheck {
 
 			// Group 0's member list and roster stand for the squad, which DBSIM builds from player.mec instead (ScriptDatLint's
 			// group-0 rule); the shell's squad build reads its member refs, so they are checked above.
-			if (guid == _squad) {
+			if (guid == Squad) {
 				return;
 			}
 
@@ -468,33 +392,18 @@ public static class MissionCheck {
 
 		public void Groups() {
 			foreach (var entry in layout.Entries(GroupRow)) {
-				if (entry.Guid != _squad && entry.Fields is MissionGroup164 group) {
+				if (entry.Guid != Squad && entry.Fields is MissionGroup164 group) {
 					OwnSideOrders(entry.Guid, group);
-					Emptied(entry);
+					Emptied(entry.Guid);
 					PodGroup(entry.Guid, group);
 				}
-			}
-		}
-
-		// <group> when it waits on a drop-pod trigger and places more than one member.
-		private void PodGroup(short guid, MissionGroup164 group) {
-			if (layout.Entry<MissionAction82>(group.DeploymentActionRef)?.Fields is not { Verb: PodWide or PodNarrow } action
-					|| group.MemberKind switch { 0 => MechRow, 1 => FlyerRow, 2 => BaseRow, _ => (int?)null } is not { } row) {
-				return;
-			}
-
-			int members = group.MemberRefs.Count(member => Has(row, member));
-			if (members > 1) {
-				Add(MissionCheckKind.PodCarriesLeaderOnly, GroupRow, guid,
-					$"DeploymentActionRef {group.DeploymentActionRef} arrives by drop pod (Verb {action.Verb}), which puts down the "
-					+ $"leader alone, and MemberRefs names {members} members.", members);
 			}
 		}
 
 		// Each convoy outside the squad with an armed ground vehicle among its members.
 		public void ArmedVehicles(Func<int, bool> isGroundVehicle, Func<int, bool> isArmed) {
 			foreach (var entry in layout.Entries(GroupRow)) {
-				if (entry.Guid == _squad || entry.Fields is not MissionGroup164 group
+				if (entry.Guid == Squad || entry.Fields is not MissionGroup164 group
 						|| !VehicleGroups.IsConvoy(layout, entry.Guid, isGroundVehicle)) {
 					continue;
 				}
@@ -527,21 +436,13 @@ public static class MissionCheck {
 				: SubjectRow(kind) is { } row && layout.Entry(row, subject) is { } entry ? entry.Presence.Group
 				: (short)-1;
 			return group == -1 ? null
-				: group == _squad ? HumanSide
+				: group == Squad ? HumanSide
 				: layout.Entry<MissionGroup164>(group)?.Fields is { } fields ? Normal(fields.Side)
 				: null;
 		}
 
 		// A side field as a group's team is shown: Cybrid for 1, human for any other.
 		private static short Normal(short side) => side == CybridSide ? CybridSide : HumanSide;
-
-		// <entry> when every member the layout has carries one condition its own presence does not imply.
-		private void Emptied(LayoutEntry entry) {
-			if (RecordConditions.EmptyUnless(layout, entry.Guid) is { } condition) {
-				Add(MissionCheckKind.EmptyInSomeStates, GroupRow, entry.Guid,
-					$"every member's ConditionRef is {condition}, which its own presence does not require.", condition);
-			}
-		}
 
 		private void Subject(int row, int key, short kind, short subject, bool some) {
 			if (SubjectRow(kind) is { } subjects) {
@@ -552,7 +453,7 @@ public static class MissionCheck {
 			}
 		}
 
-		// ---- Row 17, row 1, row 2 and the .ENG ------------------------------------------------------
+		// ---- Row 17, row 2 and the .ENG ------------------------------------------------------
 
 		public void Objectives() {
 			foreach (var objective in layout.Objectives) {
@@ -580,26 +481,6 @@ public static class MissionCheck {
 			}
 		}
 
-		public void Conditions() {
-			foreach (var condition in layout.Conditions) {
-				Condition(ConditionRow, condition.Guid, condition.Fields.ConditionRef, "ConditionRef", false);
-			}
-		}
-
-		public void Header() {
-			if (layout.Header is not { } header) {
-				return;
-			}
-
-			foreach (short condition in header.Presence.Conditions) {
-				Condition(SettingsRow, -1, condition, $"record {header.Base[0].Index}'s condition", false);
-			}
-
-			foreach (var variation in header.Variations) {
-				Condition(SettingsRow, -1, variation.Condition, $"record {variation.Record.Index}'s condition", true);
-			}
-		}
-
 		// A data-link squad target handling, in row 2's base or a variation, with no squad order naming a target.
 		public void DataLinkTarget() {
 			if (layout.Header is not { } header || SquadHasOrderTarget(layout)) {
@@ -608,7 +489,7 @@ public static class MissionCheck {
 
 			short handling = header.Words[TargetHandlingWord];
 			if (handling is DataLink or DataLinkAlt) {
-				Add(MissionCheckKind.DataLinkNoTarget, GroupRow, _squad,
+				Add(MissionCheckKind.DataLinkNoTarget, GroupRow, Squad,
 					$"the header's SquadTargetHandling is {handling}, a data link, and no OrderRefs order names a SubjectRef.", handling);
 			}
 
@@ -616,7 +497,7 @@ public static class MissionCheck {
 			foreach (var variation in header.Variations.Where(variation => variation.Words.Contains(TargetHandlingWord))) {
 				short value = patches[variation.Record.Index].Data[MissionSettingsPatch.HeaderWordsStart + TargetHandlingWord];
 				if (value is DataLink or DataLinkAlt) {
-					Add(MissionCheckKind.DataLinkNoTarget, GroupRow, _squad,
+					Add(MissionCheckKind.DataLinkNoTarget, GroupRow, Squad,
 						$"row-2 record {variation.Record.Index} sets SquadTargetHandling {value}, a data link, and no OrderRefs order "
 						+ "names a SubjectRef.", value, some: true);
 				}
@@ -654,11 +535,7 @@ public static class MissionCheck {
 
 		public void SkippedBlocks() {
 			foreach (int row in new[] { PointRow, HeadingRow, AreaRow }) {
-				int count = SkipArrayLimits.Count(layout, row);
-				int cap = SkipArrayLimits.Cap(row);
-				if (count > cap) {
-					Add(MissionCheckKind.SkipArrayFull, row, -1, $"its GUIDs number {count}; DBSIM's spawn pass reads {cap}.", count);
-				}
+				Skipped(row, SkipArrayLimits.Cap(row));
 			}
 		}
 
@@ -677,40 +554,5 @@ public static class MissionCheck {
 					$"it puts {count} objects in the simulation; DBSIM's per-object tables hold {ObjectLimits.Cap}.", count);
 			}
 		}
-
-		// ---- Findings --------------------------------------------------------------------------------
-
-		private bool Has(int row, short guid) => guid != -1 && layout.Entry(row, guid) != null;
-
-		private void Ref(int row, int key, string field, int target, short guid, bool some) {
-			if (guid != -1 && layout.Entry(target, guid) == null) {
-				Add(MissionCheckKind.MissingRecord, row, key, $"{field} references row-{target} GUID {guid}, which no record carries.",
-					guid, target, some);
-			}
-		}
-
-		private void Condition(int row, int key, short condition, string field, bool some) {
-			if (condition != -1 && layout.Condition(condition) == null) {
-				Add(MissionCheckKind.MissingRecord, row, key, $"{field} references row-1 GUID {condition}, which no record carries.",
-					condition, ConditionRow, some);
-			}
-		}
-
-		// A finding, named by its record; one already found, in the base or another version, is not added again.
-		private void Add(MissionCheckKind kind, int row, int key, string what, int value = 0, int? refersTo = null, bool some = false) {
-			string message = $"{Label(row, key)}: {what}";
-			if (_seen.Add((kind, row, key, message))) {
-				Findings.Add(new MissionCheckFinding(kind, row, key, message, value, refersTo, some));
-			}
-		}
-
-		private static string Label(int row, int key) => row switch {
-			MissionCheckFinding.MissionRow => "The mission",
-			MissionCheckFinding.TextRow => $".ENG id {key}",
-			SettingsRow => "Row 2",
-			ObjectiveRow => $"Row 17 record {key}",
-			_ when key == -1 => $"Row {row}",
-			_ => $"Row {row} GUID {key}",
-		};
 	}
 }

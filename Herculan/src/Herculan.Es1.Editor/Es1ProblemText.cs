@@ -1,0 +1,104 @@
+using HercWorks.Core.Data.File.Msn;
+using HercWorks.Core.Data.File.Msn.Es1;
+
+namespace Herculan.Es1.Editor;
+
+/// <summary>
+/// The "Problems" list's sentence for a finding of <see cref="Es1MissionCheck"/>: the record it names as the views name it, what is
+/// wrong in play, and what to change, a control by its label. Save's warning lists the same sentences.
+/// </summary>
+internal static class Es1ProblemText {
+	/// <summary>A finding's sentence.</summary>
+	/// <param name="found">The finding.</param>
+	/// <param name="names">The mission's names.</param>
+	/// <param name="layout">The layout.</param>
+	public static string Of(MissionCheckFinding found, Es1MissionNames names, MissionLayout layout) {
+		string named = Who(found, names, layout);
+		string who = named + (found.InSomeVersions ? " (in some versions)" : "");
+		return found.Kind switch {
+			MissionCheckKind.MissingRecord when found.RefersTo == MissionSchema.ConditionRow => MissingCondition(found, named),
+			MissionCheckKind.MissingRecord => $"{who} references a missing {Thing(found.RefersTo)}.",
+			MissionCheckKind.AreaAfterGap =>
+				$"{who} never tests an area listed after an empty slot: remove that area and add it again.",
+			MissionCheckKind.RosterFull =>
+				$"Over maximum {RosterLimits.Noun(found.Row)} limit ({Es1UnitGroups.Cap(found.Row)}) by {found.Value - Es1UnitGroups.Cap(found.Row)}.",
+			MissionCheckKind.UnknownRoster =>
+				$"{who} is of a kind of group the mission has no case for ({found.Value}): only HERC, flyer and structure groups exist.",
+			MissionCheckKind.HercGroupNoOrder =>
+				$"{who} has no order its HERCs can follow, so they stand still: choose one under \"Does\".",
+			MissionCheckKind.EmptyInSomeStates =>
+				$"{who} is a group's target and has no members in the loads where they are absent, which the mission does not handle and "
+				+ "can crash on. Set \"Present when\" on the group instead of its members.",
+			MissionCheckKind.PodCarriesLeaderOnly =>
+				$"{who} arrives by drop pod with {found.Value} members, and the pod brings in only the first: the others come in "
+				+ "where the mission placed them instead. Keep one member and place each other in a new group with "
+				+ "\"Waits on\" set to the same trigger, or choose another arrival under \"Arrives\" in the trigger.",
+			MissionCheckKind.SkipArrayFull => OverLimit(found, who),
+			MissionCheckKind.SquadNoTarget =>
+				$"{who} has no target, and the mission's type or the squad's order asks about it, so the mission has nothing to be won "
+				+ "by: choose one under \"Target\", or another type in Mission Settings > General.",
+			MissionCheckKind.TargetLater =>
+				$"{who} loses its target, {names.GroupInSentence((short)found.Value)}, which comes later in the mission file than the "
+				+ "group does: choose another target, then this one again.",
+			MissionCheckKind.RepeatMisplaced =>
+				$"{who} has a version that the game writes over another {Thing(found.Row)}, so in play both differ from what the editor "
+				+ "shows.",
+			_ => found.Message,
+		};
+	}
+
+	private static string OverLimit(MissionCheckFinding found, string who) {
+		int cap = found.Row == MissionSchema.ActionRow ? Es1MissionCheck.TriggerCap : SkipArrayLimits.Cap(found.Row);
+		if (found.Row == MissionSchema.RouteRow) {
+			return $"{who} is over maximum waypoint limit ({cap}) by {found.Value - cap}, so in retail the mission crashes as it loads: "
+				+ "remove waypoints.";
+		}
+
+		string fewer = found.Row switch {
+			MissionSchema.PointRow => "remove waypoints, trigger areas, or positions of their own from groups and objects",
+			MissionSchema.HeadingRow => "remove headings of their own from groups and objects",
+			MissionSchema.ActionRow => "remove triggers",
+			_ => "remove trigger areas",
+		};
+		return $"Over maximum {Thing(found.Row)} limit ({cap}) by {found.Value - cap}, so in retail the mission crashes as it loads: {fewer}.";
+	}
+
+	// A condition no record carries drops the record that depends on it, as one that never holds would.
+	private static string MissingCondition(MissionCheckFinding found, string who) => found.Row switch {
+		MissionSchema.ConditionRow => $"{who} depends on a missing condition, so it never holds.",
+		_ when found.InSomeVersions => $"{who} has a version that depends on a missing condition, so that version never appears.",
+		>= MissionSchema.RouteRow => $"{who} depends on a missing condition, so it never appears: choose another under \"Present when\".",
+		_ => $"{who} depends on a missing condition, so it never appears.",
+	};
+
+	// The record a finding names, as a sentence's subject.
+	private static string Who(MissionCheckFinding found, Es1MissionNames names, MissionLayout layout) {
+		short guid = (short)found.Key;
+		return found.Row switch {
+			MissionSchema.ConditionRow => $"Condition {guid}",
+			MissionSchema.HeaderRow => "The mission's settings",
+			MissionSchema.PointRow => "A position",
+			MissionSchema.HeadingRow => "A heading",
+			MissionSchema.RouteRow => RecordName.NumberIn(layout, found.Row, guid) is { } route ? $"Route {route}" : "A route",
+			MissionSchema.AreaRow => RecordName.NumberIn(layout, found.Row, guid) is { } area ? $"Trigger area {area}" : "A trigger area",
+			MissionSchema.ActionRow => RecordName.NumberIn(layout, found.Row, guid) is { } trigger ? $"Trigger {trigger}" : "A trigger",
+			>= MissionSchema.MechRow and <= MissionSchema.StructureRow when guid != -1 => names.Object(new ObjectKey(found.Row, guid)).Full,
+			MissionSchema.GroupRow when names.GroupInSentence(guid) is { Length: > 0 } group => char.ToUpperInvariant(group[0]) + group[1..],
+			_ => "The mission",
+		};
+	}
+
+	// What a row holds.
+	private static string Thing(int? row) => row switch {
+		MissionSchema.PointRow => "position",
+		MissionSchema.HeadingRow => "heading",
+		MissionSchema.RouteRow => "route",
+		MissionSchema.AreaRow => "trigger area",
+		MissionSchema.ActionRow => "trigger",
+		MissionSchema.MechRow => "HERC",
+		MissionSchema.FlyerRow => "flyer",
+		MissionSchema.StructureRow => "structure",
+		MissionSchema.GroupRow => "group",
+		_ => "target",
+	};
+}

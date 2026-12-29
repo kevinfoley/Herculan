@@ -1,3 +1,4 @@
+using HercWorks.Core.Data.File.Msn.Es1;
 using HercWorks.Core.Io.Transform.Common;
 using Herculan.Engine.Content;
 using Herculan.Es1.Shell;
@@ -6,8 +7,8 @@ using Herculan.Es1.Sim;
 namespace Herculan.Es1.Editor;
 
 /// <summary>
-/// ES1's saves: the open mission's <c>.MSN</c> and text as loose files in the install (<see cref="Es1SavedMissions"/>). There is
-/// no mission check yet, so a save reports no findings.
+/// ES1's saves: the open mission's <c>.MSN</c> and text as loose files in the install (<see cref="Es1SavedMissions"/>). Its
+/// check is <see cref="Es1MissionCheck"/>'s, worded as the "Problems" list words it (<see cref="Es1ProblemText"/>).
 /// </summary>
 /// <param name="installRoot">The install the missions are saved into.</param>
 /// <param name="shellContent">The shell's volumes, which hold the archives' missions.</param>
@@ -44,7 +45,7 @@ internal sealed class Es1MissionSaving(string installRoot, GameContent shellCont
 		Path.GetFileName(Es1SavedMissions.MissionPath(installRoot, name)) + LooseMissionFiles.BackupExtension;
 
 	/// <inheritdoc/>
-	protected override IReadOnlyList<string> Check() => [];
+	protected override IReadOnlyList<string> Check() => Current.Problems();
 
 	/// <inheritdoc/>
 	protected override IReadOnlyList<string> Write(string name) {

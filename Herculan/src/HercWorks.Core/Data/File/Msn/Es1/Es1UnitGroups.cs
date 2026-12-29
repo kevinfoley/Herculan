@@ -93,20 +93,27 @@ public static class Es1UnitGroups {
 	};
 
 	/// <summary>
-	/// Why no unit can be added to a roster, or null when one can: every version of the mission's records counted at once would
-	/// pass the simulator's slots. The squad's machines take slots after the records', and are counted as the eight a group holds.
+	/// The simulator's slots a roster takes, every version of the mission's records counted at once. The squad's machines take slots
+	/// after the records', and are counted as the eight a group holds.
 	/// </summary>
+	/// <param name="layout">The mission layout.</param>
+	/// <param name="row">The roster row.</param>
+	public static int Slots(Es1MissionLayout layout, int row) =>
+		layout.Entries(row).Count + (row == MissionSchema.MechRow ? layout.Schema.MembersPerGroup : 0);
+
+	/// <summary>The slots the simulator has for a roster.</summary>
+	/// <param name="row">The roster row.</param>
+	public static int Cap(int row) => row switch {
+		MissionSchema.MechRow => Es1ScriptDat.MechSlots,
+		MissionSchema.FlyerRow => Es1ScriptDat.FlyerSlots,
+		_ => Es1ScriptDat.BaseSlots,
+	};
+
+	/// <summary>Why no unit can be added to a roster, or null when one can: it would pass the simulator's slots (<see cref="Slots"/>).</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="row">The roster row.</param>
-	public static string? WhyNoAdd(Es1MissionDocument document, int row) {
-		var (cap, noun) = row switch {
-			MissionSchema.MechRow => (Es1ScriptDat.MechSlots, "HERC"),
-			MissionSchema.FlyerRow => (Es1ScriptDat.FlyerSlots, "flyer"),
-			_ => (Es1ScriptDat.BaseSlots, "structure"),
-		};
-		int squad = row == MissionSchema.MechRow ? document.Schema.MembersPerGroup : 0;
-		return document.Layout.Entries(row).Count + squad >= cap ? $"At maximum {noun} limit ({cap})." : null;
-	}
+	public static string? WhyNoAdd(Es1MissionDocument document, int row) =>
+		Slots(document.Layout, row) >= Cap(row) ? $"At maximum {RosterLimits.Noun(row)} limit ({Cap(row)})." : null;
 
 	/// <summary>Adds a unit in a new group of its own, as one <see cref="MissionDocument.Change"/>.</summary>
 	/// <param name="document">The mission document.</param>
@@ -305,6 +312,34 @@ public static class Es1UnitGroups {
 			ActionRef = -1, Word52 = -1, Word54 = -1, Word56 = -1,
 		};
 	}
+
+	/// <summary>
+	/// Gives a group a target, as one <see cref="MissionDocument.Change"/>. The load finds a target group only among the records
+	/// read so far, so one that comes later in the file is named by a second record of the group's own GUID after it, as retail's
+	/// <c>SM_SCR01</c> names its squad's (docs/es1/formats/msn-mission-file.md#groups).
+	/// </summary>
+	/// <param name="document">The mission document.</param>
+	/// <param name="group">The group's GUID.</param>
+	/// <param name="kind">The target's kind, or <c>-1</c> for no target.</param>
+	/// <param name="target">The target's GUID, or <c>-1</c>.</param>
+	public static MsnEdit SetTarget(Es1MissionDocument document, short group, short kind, short target) => document.Change(() => {
+		document.SetField(Es1Field.GroupTargetKind, group, kind);
+		document.SetField(Es1Field.GroupTarget, group, target);
+		var entry = document.Layout.Entry<Es1Group>(group)!;
+		var named = entry.Supplier(Es1Group.TargetRefWord).Record;
+		if (target == -1 || named == entry.Supplier(Es1Group.TargetKindWord).Record
+				&& Es1MissionCheck.TargetInReach(document.Mission.Groups, named.Index, kind, target)) {
+			return;
+		}
+
+		document.UnsetBaseField(Es1Field.GroupTargetKind, group);
+		document.UnsetBaseField(Es1Field.GroupTarget, group);
+		document.Insert(MissionSchema.GroupRow, document.Mission.Groups.Length, new Es1Group {
+			GUID = group, ConditionRef = ((Es1Group)document.RecordAt(entry.Base[0])!).ConditionRef, Word04 = -1, MemberKind = -1,
+			Word30 = -1, Word32 = -1, PointRef = -1, HeadingRef = -1, WaypointGroupRef = -1, MemberRefs = Words(8, -1, unset: -1),
+			Word4A = -1, Ref4ERow = kind, Ref4E = target, ActionRef = -1, Word52 = -1, Word54 = -1, Word56 = -1,
+		});
+	});
 
 	// A new point on the ground, which is flat at 0.
 	private static short Point(Es1MissionDocument document, int x, int y) {

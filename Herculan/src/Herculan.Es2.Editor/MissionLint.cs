@@ -3,9 +3,6 @@ using Herculan.Es2.Sim;
 
 namespace Herculan.Es2.Editor;
 
-/// <summary>One mission check finding, with the selection that shows the record it is about, if the editor has one.</summary>
-internal sealed record EditorFinding(MissionCheckFinding Finding, EditorSelection? Target);
-
 /// <summary>
 /// <see cref="MissionCheck"/> over the document's <c>.MSN</c>, every version at once, each finding tied to the selection that
 /// shows the record it names: a route, area, trigger, countdown, group
@@ -13,15 +10,8 @@ internal sealed record EditorFinding(MissionCheckFinding Finding, EditorSelectio
 /// order as the first group, in layout order, whose orders reference it.
 /// </summary>
 internal sealed class MissionLint {
-	private const int ConditionRow = 1;
-	private const int RouteRow = 8;
-	private const int AreaRow = 9;
-	private const int ActionRow = 10;
 	private const int TimerRow = 11;
-	private const int MechRow = 12;
-	private const int BaseRow = 14;
 	private const int OrderRow = 15;
-	private const int GroupRow = 16;
 	private const int ObjectiveRow = 17;
 
 	/// <param name="index">The layout's groups and objects, which an order's and an object's finding is shown through.</param>
@@ -30,33 +20,20 @@ internal sealed class MissionLint {
 	/// armed, for its <see cref="MissionCheckKind.ArmedVehicleInConvoy"/>.
 	/// </param>
 	public MissionLint(Es2MissionDocument source, Es2MissionIndex index, RosterTypeNames types) {
-		// Two missing refs of one record to the same row, in other fields or to other GUIDs, read as one sentence
-		// (ProblemText), so the second is left out.
-		Findings = MissionCheck.Run(source.Layout, source.Mission, types.IsInvulnerable, BaseObject.IsGroundVehicle, types.IsArmed)
-			.DistinctBy(finding => (finding.Kind, finding.Row, finding.Key, finding.RefersTo, finding.InSomeVersions,
-				finding.Kind == MissionCheckKind.MissingRecord ? 0 : finding.Value))
-			.Select(finding => new EditorFinding(finding, TargetOf(finding, index)))
-			.ToList();
+		Findings = EditorFinding.List(MissionCheck.Run(source.Layout, source.Mission, types.IsInvulnerable, BaseObject.IsGroundVehicle, types.IsArmed),
+			index, finding => TargetOf(finding, index));
 	}
 
 	public IReadOnlyList<EditorFinding> Findings { get; }
 
+	// The selections of the records only ES2 has.
 	private static EditorSelection? TargetOf(MissionCheckFinding finding, Es2MissionIndex index) {
 		short guid = (short)finding.Key;
 		return finding.Row switch {
-			ConditionRow => new ConditionSelection(guid),
-			RouteRow => new RouteSelection(guid),
-			// A row-9 finding about the row as a whole (MissionCheckKind.SkipArrayFull) is no record.
-			AreaRow when finding.Key != -1 => new AreaSelection(guid),
-			ActionRow => new ActionSelection(guid),
 			TimerRow => new TimerSelection(guid),
-			// A roster record no group places has no object in the scene, and a roster as a whole is no record.
-			>= MechRow and <= BaseRow when finding.Key != -1 && index.ObjectOf(new ObjectKey(finding.Row, guid)) != null =>
-				new ObjectSelection(finding.Row, guid),
 			OrderRow => index.Groups.FirstOrDefault(group => group.Orders.Contains(guid)) is { } group
 				? new GroupSelection(group.Guid)
 				: null,
-			GroupRow => new GroupSelection(guid),
 			ObjectiveRow => new ObjectiveSelection(finding.Key),
 			_ => null,
 		};

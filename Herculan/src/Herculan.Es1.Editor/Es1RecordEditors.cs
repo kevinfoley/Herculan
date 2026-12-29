@@ -32,7 +32,9 @@ internal sealed class Es1OrderEditor(Es1MissionDocument source, EditHistory hist
 	/// <param name="kind">The target's kind, or <c>-1</c> for no target.</param>
 	/// <param name="target">The target's GUID, or <c>-1</c>.</param>
 	public void RequestTarget(short group, short kind, short target) =>
-		Ask(group, (Es1Field.GroupTargetKind, kind), (Es1Field.GroupTarget, target));
+		_requested = () => source.Layout.Entry<Es1Group>(group)?.Fields is not { } fields ? PointMover.GroupGone
+			: fields.Ref4ERow == kind && fields.Ref4E == target ? null
+			: Es1Edits.Commit(history, sync, () => Es1UnitGroups.SetTarget(source, group, kind, target));
 
 	/// <summary>Makes the edit asked for since the last call, if any; <see cref="Failure"/> says why one could not be made.</summary>
 	public void RunRequest() {
@@ -42,16 +44,13 @@ internal sealed class Es1OrderEditor(Es1MissionDocument source, EditHistory hist
 		}
 	}
 
-	private void Ask(short group, params (MsnField Field, short Value)[] words) => _requested = () => {
+	private void Ask(short group, (MsnField Field, short Value) word) => _requested = () => {
 		if (source.Layout.Entry<Es1Group>(group)?.Fields is not { } fields) {
 			return PointMover.GroupGone;
 		}
 
-		return words.All(word => word.Field.Get(fields) == word.Value) ? null : Es1Edits.Commit(history, sync, () => source.Change(() => {
-			foreach (var (field, value) in words) {
-				source.SetField(field, group, value);
-			}
-		}));
+		return word.Field.Get(fields) == word.Value ? null
+			: Es1Edits.Commit(history, sync, () => source.SetField(word.Field, group, word.Value));
 	};
 }
 

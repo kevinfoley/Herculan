@@ -126,6 +126,9 @@ internal sealed class RetailData {
 
 	public BasesDat? Bases { get; }
 	public Es1BasesDat? Es1Bases { get; }
+
+	/// <summary>Whether an ES1 install has the Expansion Pack, whose <c>BASES.DAT</c> comes from its own archive.</summary>
+	public bool Es1Expansion { get; private init; }
 	public NameList? MechNames { get; }
 	public NameList? FlyerNames { get; }
 	public StringFile? SimStrings { get; }
@@ -220,10 +223,12 @@ internal sealed class RetailData {
 
 		BasesDat? bases = null;
 		Es1BasesDat? es1Bases = null;
+		bool es1Expansion = false;
 		if (group.Find("DAT", "BASES.DAT") is { RawBytes: { } b } basesEntry) {
 			try {
 				if (game == RetailGame.Earthsiege1) {
-					es1Bases = new Es1BasesDatTransformer(TransformerRegistry.IsEs1Patch(basesEntry)).Parse(b);
+					es1Expansion = TransformerRegistry.IsEs1Patch(basesEntry);
+					es1Bases = new Es1BasesDatTransformer(es1Expansion).Parse(b);
 				} else {
 					bases = new BasesDatTransformer().Parse(b);
 				}
@@ -250,7 +255,7 @@ internal sealed class RetailData {
 
 		var archiveOrder = group.Archives.Select(v => v.FileName ?? "").Where(missionArchives.Contains).ToList();
 		return new RetailData(game, Path.GetFullPath(installRoot), archiveOrder, missions, es1Missions,
-			bases, es1Bases, mechs, flyers, strings, chassis, cockpitLayouts);
+			bases, es1Bases, mechs, flyers, strings, chassis, cockpitLayouts) { Es1Expansion = es1Expansion };
 	}
 
 	/// <summary>A string table of the simulator's archives, from the one of highest precedence that holds it, or null when none does.</summary>

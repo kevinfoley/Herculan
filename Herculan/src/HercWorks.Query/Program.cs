@@ -88,6 +88,13 @@ internal static class Program {
 		                                   and the actions' pairs of row 7, each action with the records
 		                                   naming it and its trigger areas' shape, place and distance
 		                                   from the squad's start
+		  lint [<mission>...]              the mission check over every mission's .MSN and .ENG, or those
+		                                   named, every version at once: refs to records the mission does
+		                                   not have, records DBSIM never reads, shapes it faults on,
+		                                   rosters and text past what it holds; with --generated, over the
+		                                   script.dat each mission's load writes instead, every campaign
+		                                   flag zero and every roll 0
+		                                   ES1: over every mission's .MSN, and no --generated
 
 		ES2 only (over an ES1 install each prints one line saying why, and exits 0):
 		  actions [<mission>...]           every row #10 action of every mission, or of those named:
@@ -103,12 +110,6 @@ internal static class Program {
 		  objectives [<mission>...]        every row #17 objective, of every mission or of those named:
 		                                   mandatory or failure, condition, subject, route, failure
 		                                   text and counter writes
-		  lint [<mission>...]              the mission check over every mission's .MSN and .ENG, or those
-		                                   named, every version at once: refs to records the mission does
-		                                   not have, records DBSIM never reads, shapes it faults on,
-		                                   rosters and text past what it holds; with --generated, over the
-		                                   script.dat each mission's load writes instead, every campaign
-		                                   flag zero and every roll 0
 		  text <mission>... [--ids LO-HI]  the named missions' .ENG text records in file order, each with
 		                                   its decoded condition; a later record of an id replaces the
 		                                   line when its condition holds
@@ -609,7 +610,11 @@ internal static class Program {
 		}
 
 		if (command == "lint") {
-			var lint = LintQuery.Run(data, positional.Skip(1).ToList(), generated);
+			if (es1 && generated) {
+				return Fail("--generated checks the script.dat of ES2's mission load; ES1's lint reads the .MSN alone.");
+			}
+
+			var lint = es1 ? LintQuery.RunEs1(data, positional.Skip(1).ToList()) : LintQuery.Run(data, positional.Skip(1).ToList(), generated);
 			if (json) {
 				WriteJson(output, lint);
 			} else {
@@ -761,7 +766,6 @@ internal static class Program {
 		"objectives" => "ES1 missions have no objectives row (ES2's row #17).",
 		"actions" => "actions reads ES2's row #10 actions, their counters, messages and timers; it has no ES1 counterpart.",
 		"routes" => "routes reads ES2's row #8 routes and the row #15 orders and row #17 objectives naming them; it has no ES1 counterpart.",
-		"lint" => "lint checks ES2's mission records and the script.dat its load writes; it has no ES1 counterpart.",
 		"formations" => "formations reads ES2's row #16 structure groups by their BFORMS.DAT formation; it has no ES1 counterpart.",
 		"records" or "header" or "values" => $"{command} reads ES2's .MSN rows by their typed records; it has no ES1 counterpart.",
 		_ => null,

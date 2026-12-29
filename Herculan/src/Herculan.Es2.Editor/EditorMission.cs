@@ -37,7 +37,8 @@ internal sealed class EditorMission : OpenMission {
 		Overlay = new MissionOverlay(source, sceneIndex, Rules, drape);
 		Picker = new ScenePicker(Ground, sceneIndex, Overlay);
 		GroupOverlay = new GroupOverlay(sceneIndex, Rules, drape, Picker);
-		var problems = new ProblemSection(source, sceneIndex, Selection, Names);
+		var problems = new ProblemSection(Index, Selection, () => new MissionLint(source, Index, Names.Types).Findings,
+			finding => ProblemText.Of(finding, Names, Index.Layout));
 		Sync = new Es2SceneSync(source, scene, tables, sceneIndex, Overlay, Picker, Selection);
 		Sync.Rebuilt += problems.Recheck;
 		Leveller = new TerrainLeveller(scene, sceneIndex, materials, Overlay, Sync.Place);
