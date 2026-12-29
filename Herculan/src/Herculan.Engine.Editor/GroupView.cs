@@ -315,6 +315,7 @@ public abstract class GroupView {
 		if (group.Start == GroupStart.None) {
 			EditorText.Note("Dragging gives it a position of its own.");
 		} else {
+			_sharers.DrawTable(target);
 			_sharers.Draw(_mover.SharersOf(target));
 		}
 

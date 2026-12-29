@@ -18,7 +18,11 @@ public readonly record struct PointSharer(RecordName Name, EditorSelection Targe
 /// <param name="source">The mission.</param>
 /// <param name="index">The mission's index.</param>
 /// <param name="links">Draws the links.</param>
-public class PointSharers(MissionDocument source, MissionIndex index, PanelLinks links) {
+/// <param name="tables">Draws which option of a random table a point shows its place from.</param>
+public class PointSharers(MissionDocument source, MissionIndex index, PanelLinks links, RandomTableView tables) {
+	/// <inheritdoc cref="RandomTableView.DrawPositionTable"/>
+	public void DrawTable(MoveTarget target) => tables.DrawPositionTable(target);
+
 	/// <summary>
 	/// Draws some sharers under a heading, each once by its identity, then, when asked, that Alt+drag moves the
 	/// dragged thing alone; nothing when there are none.

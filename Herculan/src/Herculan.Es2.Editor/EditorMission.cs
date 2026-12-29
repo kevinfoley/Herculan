@@ -34,7 +34,7 @@ internal sealed class EditorMission : OpenMission {
 
 		var drape = new DrapedLines(Ground);
 		Rules = new Es2SceneRules(sceneIndex);
-		Overlay = new MissionOverlay(sceneIndex, Rules, drape);
+		Overlay = new MissionOverlay(source, sceneIndex, Rules, drape);
 		Picker = new ScenePicker(Ground, sceneIndex, Overlay);
 		GroupOverlay = new GroupOverlay(sceneIndex, Rules, drape, Picker);
 		var problems = new ProblemSection(source, sceneIndex, Selection, Names);

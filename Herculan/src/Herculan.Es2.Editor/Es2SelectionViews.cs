@@ -21,10 +21,10 @@ internal static class Es2SelectionViews {
 			RosterTypeEditor types, Es2MachineFitter fitter, StructurePlacer placer, HercPlacer hercs, FlyerPlacer flyers, BasePadEditor pads,
 			Es2FormationEditor groupFormations, GroupDeleter groupDeleter, SquadTargetHandlingField targetHandling) {
 		var links = new Es2PanelLinks(index, names, selection);
-		var sharers = new Es2PointSharers(source, index, links);
+		var tableView = new RandomTableView(tableEditor, tables, links, mover, rules);
+		var sharers = new Es2PointSharers(source, index, links, tableView);
 		var trigger = new Es2TriggerView(index, actions, selection, links, messages);
 		var countdown = new CountdownView(index, timers, links);
-		var tableView = new RandomTableView(tableEditor, tables, links);
 		var condition = new ConditionView(conditions, links, tableView, Es2CampaignVariableLabels.Instance);
 		var presentWhen = new Es2PresentWhenView(presence, links);
 		var route = new Es2RouteView(index, rules, selection, mover, routes, placing, orders, links, sharers, tableView.DrawRouteTable);

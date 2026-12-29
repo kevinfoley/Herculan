@@ -240,6 +240,7 @@ public abstract class ObjectView {
 		}
 
 		_point.BoxWarning(sel.Position);
+		_tables.DrawPositionTable(new ObjectTarget(planned.Key));
 		if (_mover.StandsOnOwnPoint(planned.Key)) {
 			ImGui.AlignTextToFramePadding();
 			ImGui.TextUnformatted("Stands at a position of its own.");

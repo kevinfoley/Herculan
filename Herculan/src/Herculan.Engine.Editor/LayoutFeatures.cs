@@ -80,6 +80,9 @@ public interface IPlacedFeatures {
 	/// <summary>A row-9 trigger area, or null when it stands nowhere.</summary>
 	/// <param name="guid">The area's row-9 GUID.</param>
 	PlannedArea? Area(short guid);
+
+	/// <summary>The overrides of the drag being previewed, or null for none.</summary>
+	PlacementOverrides? Dragged => null;
 }
 
 /// <summary>

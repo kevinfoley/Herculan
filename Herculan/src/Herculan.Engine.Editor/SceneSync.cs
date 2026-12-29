@@ -140,6 +140,7 @@ public abstract class SceneSync {
 			}
 		}
 
+		_index.Dragged = overrides;
 		_index.Replan(plan);
 		_overlay.Replan();
 		Previewed?.Invoke();

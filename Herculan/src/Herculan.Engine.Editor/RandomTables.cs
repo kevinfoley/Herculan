@@ -75,7 +75,7 @@ public class RandomTables {
 	/// <summary>
 	/// What a table picks, by its kind numbered from 1 among the tables of that kind in row-1 order, so two
 	/// tables of one chassis read apart (the editor's choice), then its options: each type named once, three at most and then
-	/// how many more; a table of routes by its number of options.
+	/// how many more; a table of routes or positions by its number of options.
 	/// </summary>
 	/// <param name="table">The table.</param>
 	public string Title(RandomTable table) {
@@ -86,7 +86,7 @@ public class RandomTables {
 			return $"{kind}: no options";
 		}
 
-		if (table.Row == RouteRow) {
+		if (table.Row is RouteRow or MissionSchema.PointRow) {
 			return $"{kind}: {table.Options.Count} options";
 		}
 
@@ -105,7 +105,7 @@ public class RandomTables {
 
 	/// <summary>
 	/// What an option of a table is, with what tells it from the others: a unit's type and what the game's editor adds
-	/// (<see cref="Detailed"/>); a route's waypoint count and length, and its start when another option matches both.
+	/// (<see cref="Detailed"/>); a position's X and Y; a route's waypoint count and length, and its start when another option matches both.
 	/// </summary>
 	/// <param name="table">The table.</param>
 	/// <param name="at">The option's index.</param>
@@ -120,18 +120,21 @@ public class RandomTables {
 					&& start is { } first
 						? $"{text}, from {first.X}, {first.Y}"
 						: text;
+			case MapPoint22 point:
+				return $"{point.X}, {point.Y}";
 			default:
 				return record != null ? Detailed(record, others) : "(missing)";
 		}
 	}
 
-	/// <summary>What a table's options are, in the singular: herc, flyer, structure or route, or what the game's editor calls a structure (<see cref="StructureNoun"/>).</summary>
+	/// <summary>What a table's options are, in the singular: herc, flyer, structure, route or position, or what the game's editor calls a structure (<see cref="StructureNoun"/>).</summary>
 	/// <param name="table">The table.</param>
 	public string Noun(RandomTable table) => table.Row switch {
 		MissionSchema.MechRow => "HERC",
 		MissionSchema.FlyerRow => "flyer",
 		MissionSchema.StructureRow => StructureNoun(table.Options.Count > 0 ? Record(table.Options[0]) : null),
 		RouteRow => "route",
+		MissionSchema.PointRow => "position",
 		_ => "option",
 	};
 
@@ -254,7 +257,7 @@ public class RandomTables {
 		var layout = _source.Layout;
 		switch (row) {
 			case MissionSchema.PointRow:
-				return ("A position", null);
+				return NamedPosition(guid);
 			case MissionSchema.HeadingRow:
 				return ("A heading", null);
 			case RouteRow:
@@ -278,6 +281,18 @@ public class RandomTables {
 		}
 
 		return (_names.Object(key).Full, target);
+	}
+
+	// A position that picks, by the first record that references it and how many more do.
+	private (string Label, EditorSelection? Target) NamedPosition(short guid) {
+		var users = _source.PointRefs(guid).Select(reference => (reference.Record.Row, Guid: _source.RecordAt(reference.Record)?.GUID ?? -1))
+			.Where(user => user.Guid != -1).Distinct().ToList();
+		if (users.Count == 0) {
+			return ("A position nothing uses", null);
+		}
+
+		var (label, target) = Named(users[0].Row, users[0].Guid);
+		return (users.Count == 1 ? label : $"{label} and {users.Count - 1} more", target);
 	}
 
 	/// <summary>Why a squad HERC's pick has no effect in play, or null when it has one.</summary>

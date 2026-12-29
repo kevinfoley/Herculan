@@ -90,12 +90,30 @@ public abstract class PointMover : IPointMover {
 
 	/// <summary>
 	/// Everything of a selection the move handles drag: a trigger area's corners, or a circle's centre and
-	/// radius (<see cref="FeatureMoves.TargetsOf"/>); else <see cref="TargetOf"/>'s one target, or none.
+	/// radius (<see cref="FeatureMoves.TargetsOf(short)"/>), or the options of a random table of positions; else <see cref="TargetOf"/>'s one target, or none.
 	/// </summary>
 	/// <param name="selection">The selection, or null for none.</param>
-	public IReadOnlyList<MoveTarget> TargetsOf(EditorSelection? selection) => selection is AreaSelection { Guid: var guid }
-		? _features.TargetsOf(guid)
-		: TargetOf(selection) is { } target ? [target] : [];
+	public IReadOnlyList<MoveTarget> TargetsOf(EditorSelection? selection) => selection switch {
+		AreaSelection { Guid: var guid } => _features.TargetsOf(guid),
+		ConditionSelection condition => _features.TargetsOf(condition),
+		_ => TargetOf(selection) is { } target ? [target] : []
+	};
+
+	/// <summary>
+	/// The range of the random table option a target's point shows its place from, or null when its place is its own
+	/// (<see cref="FeatureMoves.OptionOf(short)"/>).
+	/// </summary>
+	/// <param name="target">An object, a group, a waypoint or an area's corner.</param>
+	public short? OptionOf(MoveTarget target) => target switch {
+		ObjectTarget { Key: var key } => _source.Layout.Entry(key.Row, key.Guid)?.Fields is { } fields
+			? _features.OptionOf(_source.Schema.RosterPosition(key.Row).Get(fields))
+			: null,
+		GroupTarget { Guid: var guid } => _index.Group(guid) is not { } group ? null
+			: group.OwnPoint != -1 ? _features.OptionOf(group.OwnPoint)
+			: group.StartPoints.Count > 0 ? _features.OptionOf(group.StartPoints[0])
+			: null,
+		_ => _features.OptionOf(target)
+	};
 
 	/// <inheritdoc cref="FeatureMoves.WhyFixedArea"/>
 	public string? WhyFixedArea(short area) => _features.WhyFixedArea(area);
@@ -156,7 +174,7 @@ public abstract class PointMover : IPointMover {
 		}
 
 		IEnumerable<short> points = group.OwnPoint != -1 ? [group.OwnPoint] : group.StartPoints.Distinct();
-		return points.SelectMany(_source.PointRefs)
+		return points.SelectMany(_source.PointsMovedWith).Distinct().SelectMany(_source.PointRefs)
 			.Where(reference => reference.Record.Row != GroupRow || _source.RecordAt(reference.Record)?.GUID != target.Guid)
 			.ToList();
 	}
@@ -184,7 +202,7 @@ public abstract class PointMover : IPointMover {
 	public IReadOnlyList<PointRef> CarriedSharersOf(short guid) {
 		var members = CarriedMembers(guid);
 		var carried = members.Select(member => member.Guid).ToHashSet();
-		return members.Select(MemberPoint).OfType<short>().Distinct().SelectMany(_source.PointRefs)
+		return members.Select(MemberPoint).OfType<short>().SelectMany(_source.PointsMovedWith).Distinct().SelectMany(_source.PointRefs)
 			.Where(reference => _source.RecordAt(reference.Record)?.GUID is not { } owner || reference.Record.Row switch {
 				BaseRow => !carried.Contains(owner),
 				GroupRow => owner != guid,
@@ -233,7 +251,7 @@ public abstract class PointMover : IPointMover {
 
 	/// <summary>
 	/// Where a target stands for a point: an object where the simulator stands it (<see cref="StandingOf"/>); a
-	/// waypoint at Z 0; a group at the Z when it takes a height, else at its point's own Z.
+	/// waypoint at Z 0; a random position at its own Z; a group at the Z when it takes a height, else at its point's own Z.
 	/// </summary>
 	/// <param name="target">The target.</param>
 	/// <param name="x">The point's X.</param>
@@ -242,6 +260,7 @@ public abstract class PointMover : IPointMover {
 	public Vec3i Standing(MoveTarget target, int x, int y, int z) => target switch {
 		ObjectTarget { Key: var key } when _index.ObjectOf(key) is { } placed => StandingOf(placed, x, y, z),
 		GroupTarget group => new Vec3i(x, y, HasOwnHeight(group) ? z : PositionOf(group).Z),
+		PositionOptionTarget option => new Vec3i(x, y, PositionOf(option).Z),
 		_ when FeatureMoves.Moves(target) => new Vec3i(x, y, 0),
 		_ => throw new ArgumentOutOfRangeException(nameof(target))
 	};
@@ -430,10 +449,13 @@ public abstract class PointMover : IPointMover {
 		var points = Carried(target, move, own, start, position);
 		switch (move) {
 			case GroupMove.OwnPoint:
-				points[own] = at;
+				foreach (short point in _source.PointsMovedWith(own)) {
+					points[point] = at;
+				}
+
 				break;
 			case GroupMove.RouteStart:
-				foreach (short point in start) {
+				foreach (short point in start.SelectMany(_source.PointsMovedWith)) {
 					points[point] = at;
 				}
 
@@ -461,7 +483,9 @@ public abstract class PointMover : IPointMover {
 		var from = Point(own) ?? (start.Count > 0 ? Point(start[0]) : null) ?? Vec3i.Zero;
 		foreach (var member in group.Members) {
 			if (MemberPoint(member) is { } point && !written.Contains(point) && Point(point) is { } at) {
-				carried[point] = new Vec3i(at.X + position.X - from.X, at.Y + position.Y - from.Y, at.Z);
+				foreach (short moved in _source.PointsMovedWith(point).Where(moved => !written.Contains(moved))) {
+					carried[moved] = new Vec3i(at.X + position.X - from.X, at.Y + position.Y - from.Y, at.Z);
+				}
 			}
 		}
 

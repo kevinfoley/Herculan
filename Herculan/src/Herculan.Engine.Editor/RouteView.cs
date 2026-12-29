@@ -202,6 +202,7 @@ public abstract class RouteView {
 			return;
 		}
 
+		_sharers.DrawTable(waypoint);
 		_sharers.Draw(_mover.SharersOf(waypoint));
 
 		if (selected.Waypoint <= 1 && placed.WalkedBy.Any(_mover.OnRouteStart)) {

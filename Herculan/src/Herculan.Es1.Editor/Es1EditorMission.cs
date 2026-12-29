@@ -34,7 +34,7 @@ internal sealed class Es1EditorMission : OpenMission {
 
 		var drape = new DrapedLines(Ground);
 		Rules = new Es1SceneRules(Index);
-		Overlay = new MissionOverlay(Index, Rules, drape);
+		Overlay = new MissionOverlay(source, Index, Rules, drape);
 		Picker = new ScenePicker(Ground, Index, Overlay);
 		GroupOverlay = new GroupOverlay(Index, Rules, drape, Picker);
 		Sync = new Es1SceneSync(source, units, tables, Index, Overlay, Picker, Selection);
@@ -73,8 +73,8 @@ internal sealed class Es1EditorMission : OpenMission {
 		var labels = new Es1CampaignVariableLabels(offers.WeaponName, tables.PicksArrival);
 		var sentences = new PresenceSentences(labels);
 		var links = new PanelLinks(Index, Names, Selection);
-		var sharers = new PointSharers(source, Index, links);
-		var tableView = new RandomTableView(tableEditor, randomTables, links);
+		var tableView = new RandomTableView(tableEditor, randomTables, links, Mover, Rules);
+		var sharers = new PointSharers(source, Index, links, tableView);
 		var presentWhen = new PresentWhenView(presence, links, labels);
 		var team = new TeamField(Index, sides);
 		var heading = new HeadingField(headings, sentences);

@@ -248,8 +248,9 @@ public abstract class MissionDocument {
 	/// <summary>
 	/// Stands a row-6 point at a position,
 	/// writing the record that supplies its coordinates, the GUID's last base record, so everything naming the point moves
-	/// with it. Throws <see cref="InvalidOperationException"/> for a point no record carries, or whose coordinates are copied
-	/// from a template or summed from two other points, which no retail point is
+	/// with it. For a point that picks from a random table that is the template of the option the layout shows, so every point
+	/// showing the option moves with it (<see cref="PointsMovedWith"/>). Throws <see cref="InvalidOperationException"/> for a point
+	/// no record carries, or whose coordinates are summed from two other points, which no retail point's are
 	/// (docs/retail/formats/msn-mission-file.md#row-6-field-decode--the-point-record-dat_0047064e-22-bytesrecord).
 	/// </summary>
 	/// <param name="point">The row-6 GUID.</param>
@@ -257,12 +258,7 @@ public abstract class MissionDocument {
 	/// <param name="y">The Y coordinate.</param>
 	/// <param name="z">The Z coordinate.</param>
 	public MsnEdit SetPoint(short point, int x, int y, int z) {
-		var source = EntryOf(PointRow, point).Supplier(MapPoint22.XWord);
-		var record = (MapPoint22)RecordAt(source.Record)!;
-		if (source.CopiedFrom != null) {
-			throw new InvalidOperationException($"Point {point}'s coordinates come from a random table.");
-		}
-
+		var record = (MapPoint22)RecordAt(PlaceOf(EntryOf(PointRow, point)))!;
 		if (record.SumFlag != 0) {
 			throw new InvalidOperationException($"Point {point} is the sum of two other points.");
 		}
@@ -275,9 +271,25 @@ public abstract class MissionDocument {
 	}
 
 	/// <summary>
+	/// The row-6 GUIDs whose coordinates one record supplies, a template or a point's own: the points a move of it
+	/// moves, in layout order.
+	/// </summary>
+	/// <param name="record">The row-6 record.</param>
+	public IReadOnlyList<short> PointsPlacedBy(MsnRecordId record) =>
+		Layout.Entries(PointRow).Where(entry => PlaceOf(entry) == record).Select(entry => entry.Guid).ToList();
+
+	/// <summary>
+	/// The points <see cref="SetPoint"/> moves for a point: itself, and every point showing the same option of a random table.
+	/// Just the point for a GUID no record carries.
+	/// </summary>
+	/// <param name="point">The row-6 GUID.</param>
+	public IReadOnlyList<short> PointsMovedWith(short point) =>
+		Layout.Entry(PointRow, point) is { } entry ? PointsPlacedBy(PlaceOf(entry)) : [point];
+
+	/// <summary>
 	/// The point the fields being moved should name to stand together at a position: the same
-	/// GUID, its record rewritten, when those fields are all that name it (<see cref="CountPointRefs"/>) and it has one
-	/// record of its own; otherwise a point appended with a new GUID (<see cref="Append"/>), which nothing else names.
+	/// GUID, its record rewritten, when those fields are all that name it (<see cref="CountPointRefs"/>), it has one
+	/// record of its own and no other point copies that record; otherwise a point appended with a new GUID (<see cref="Append"/>), which nothing else names.
 	/// </summary>
 	/// <param name="point">The row-6 GUID the fields name now.</param>
 	/// <param name="moving">How many of the fields naming it are being moved.</param>
@@ -288,7 +300,8 @@ public abstract class MissionDocument {
 	public MsnEdit PlacePoint(short point, int moving, int x, int y, int z, out short placed) {
 		var points = Mission.Points;
 		if (point != -1 && points.Count(record => record.GUID == point) == 1 && CountPointRefs(point) == moving
-				&& Array.Find(points, record => record.GUID == point) is { RandomTableKey: -1, SumFlag: 0 } own) {
+				&& Array.Find(points, record => record.GUID == point) is { RandomTableKey: -1, SumFlag: 0 } own
+				&& PointsMovedWith(point).Count == 1) {
 			var before = Begin(PointRow);
 			own.X = x;
 			own.Y = y;
@@ -650,6 +663,12 @@ public abstract class MissionDocument {
 
 	private LayoutEntry EntryOf(int row, short guid) =>
 		Layout.Entry(row, guid) ?? throw new InvalidOperationException($"Row {row} has no record with GUID {guid}.");
+
+	// The row-6 record that holds the coordinates <point> shows: its own, or the template it copies them from.
+	private static MsnRecordId PlaceOf(LayoutEntry point) {
+		var source = point.Supplier(MapPoint22.XWord);
+		return source.CopiedFrom ?? source.Record;
+	}
 
 	// The row-8 record whose waypoint list route GUID <route> shows: its last base record, or the template it
 	// copies the list from.

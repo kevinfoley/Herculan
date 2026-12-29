@@ -166,6 +166,7 @@ public sealed class TriggerAreaView {
 
 		_corners.BoxWarning(point);
 		if (!fixedNow) {
+			_sharers.DrawTable(new AreaCornerTarget(guid, corner));
 			_sharers.Draw(_mover.SharersOf(new AreaCornerTarget(guid, corner)));
 		}
 

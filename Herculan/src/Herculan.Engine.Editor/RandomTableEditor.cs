@@ -70,18 +70,21 @@ public sealed class RandomTableEditor : IEditorTool {
 
 	/// <summary>
 	/// Asks for an option copying a range's template to be added to a table, which is
-	/// then selected when asked.
+	/// then selected when asked; a new position is selected itself, as it is to be moved off the one it copies.
 	/// </summary>
 	/// <param name="table">The table's GUID.</param>
 	/// <param name="copyOf">The range whose template is copied.</param>
 	/// <param name="selectTable">Whether the table is then selected.</param>
 	/// <param name="added">Told the new option's range.</param>
-	public void RequestAdd(short table, short copyOf, bool selectTable = true, Action<short>? added = null) =>
-		Ask(() => RandomTableEditing.WhyNoAdd(_source, table), source => {
+	public void RequestAdd(short table, short copyOf, bool selectTable = true, Action<short>? added = null) {
+		short? select = null;
+		AskThen(() => RandomTableEditing.WhyNoAdd(_source, table), source => {
 			var edit = RandomTableEditing.AddOption(source, table, copyOf, out short range);
 			added?.Invoke(range);
+			select = selectTable ? RandomTableEditing.Positions(source, range).Count > 0 ? range : table : null;
 			return edit;
-		}, selectTable ? table : null);
+		}, () => select);
+	}
 
 	/// <summary>
 	/// Asks for a range's option to be removed from a table, which is then selected
@@ -130,8 +133,10 @@ public sealed class RandomTableEditor : IEditorTool {
 	}
 
 	// Asks for <edit>, refused by <why>: made once the frame is drawn, rebuilding from it and recorded as one step of the
-	// history; <select> is the table to select afterwards, -1 for none, or null to keep the selection the rebuild keeps.
-	private void Ask(Func<string?> why, Func<MissionDocument, MsnEdit> edit, short? select) =>
+	// history; <select> answers, once it is made, the table or the option to select, -1 for none, or null to keep the selection the rebuild keeps.
+	private void Ask(Func<string?> why, Func<MissionDocument, MsnEdit> edit, short? select) => AskThen(why, edit, () => select);
+
+	private void AskThen(Func<string?> why, Func<MissionDocument, MsnEdit> edit, Func<short?> select) =>
 		_requested = () => {
 			if (why() is { } reason) {
 				return reason;
@@ -145,8 +150,8 @@ public sealed class RandomTableEditor : IEditorTool {
 			}
 
 			_history.Record(new RecordsEdit(_sync, change));
-			if (select is { } table) {
-				_selection.Current = table != -1 && RandomTableEditing.IsTable(_source, table) ? new ConditionSelection(table) : null;
+			if (select() is { } table) {
+				_selection.Current = table != -1 && ConditionEditing.InRandomTable(_source, table) ? new ConditionSelection(table) : null;
 			}
 
 			return null;

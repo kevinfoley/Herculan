@@ -29,6 +29,10 @@ public sealed record AreaCornerTarget(short Area, int Corner, bool Detach = fals
 /// <param name="Area">The area's row-9 GUID.</param>
 public sealed record AreaRadiusTarget(short Area) : MoveTarget;
 
+/// <summary>An option of a random table of positions, which every point picking it stands on.</summary>
+/// <param name="Range">The row-1 GUID of the range that chooses the option.</param>
+public sealed record PositionOptionTarget(short Range) : MoveTarget;
+
 /// <summary>
 /// The waypoint, area corner and radius moves of a game's <see cref="IPointMover"/>, by GUID, over the routes and areas as the layout places
 /// them (<see cref="IPlacedFeatures"/>): what a selection offers to move, what shares a moved point, the overrides a drag's
@@ -48,6 +52,10 @@ public sealed record AreaRadiusTarget(short Area) : MoveTarget;
 /// (docs/retail/simulation/mission-deployment.md#the-areas--block-4-resolved-by-triggerarea_resolve-00423358). A circle's
 /// radius writes row 9's stored radius (<see cref="TriggerAreaEditing.SetRadius"/>), and its preview shows the radius that
 /// will be stored, in tens of world units.</para>
+///
+/// <para>A point that picks its place from a random table moves the option the scene shows it with, and so every point showing
+/// that option (<see cref="MissionDocument.PointsMovedWith"/>). Each option of such a table also moves by itself
+/// (<see cref="PositionOptionTarget"/>), the ones the scene does not show included.</para>
 /// </summary>
 public sealed class FeatureMoves {
 	private const int RouteRow = 8;
@@ -63,9 +71,32 @@ public sealed class FeatureMoves {
 		_index = index;
 	}
 
-	/// <summary>Whether a target is a waypoint, an area corner or a radius, which these moves are.</summary>
+	/// <summary>Whether a target is a waypoint, an area corner, a radius or a random position, which these moves are.</summary>
 	/// <param name="target">The target.</param>
-	public static bool Moves(MoveTarget target) => target is WaypointTarget or AreaCornerTarget or AreaRadiusTarget;
+	public static bool Moves(MoveTarget target) => target is WaypointTarget or AreaCornerTarget or AreaRadiusTarget or PositionOptionTarget;
+
+	/// <summary>
+	/// The options the move handles drag for a selected condition: every one of a random table of positions, or the one of a range
+	/// over such a table; none for any other condition.
+	/// </summary>
+	/// <param name="selection">The condition selection.</param>
+	public IReadOnlyList<MoveTarget> TargetsOf(ConditionSelection selection) =>
+		RandomTableEditing.Positions(_source, selection.Guid).Select(option => option.Range)
+			.Where(range => RandomTableEditing.WhyNoPosition(_source, range) == null).Select(range => new PositionOptionTarget(range)).ToList();
+
+	/// <summary>
+	/// The range of the random table option a point shows its place from, or null for a point with a place of its own.
+	/// </summary>
+	/// <param name="point">The row-6 GUID.</param>
+	public short? OptionOf(short point) =>
+		_source.Layout.Entry(MissionSchema.PointRow, point)?.Supplier(MapPoint22.XWord).CopiedFrom is { } template
+			&& _source.RecordAt(template) is MapPoint22 { ConditionRef: var range } && RandomTableEditing.TableOfRange(_source, range) != null
+				? range
+				: null;
+
+	/// <summary>The range of the option a waypoint's or a corner's point shows its place from (<see cref="OptionOf(short)"/>), or null.</summary>
+	/// <param name="target">The waypoint or corner.</param>
+	public short? OptionOf(MoveTarget target) => WhyFixed(target) == null && PointsOf(target) is [var point, ..] ? OptionOf(point) : null;
 
 	/// <summary>The waypoint a selection names, or null when it names none the layout places.</summary>
 	/// <param name="selection">The route selection.</param>
@@ -127,6 +158,7 @@ public sealed class FeatureMoves {
 			: RouteGone,
 		AreaCornerTarget corner => WhyFixedArea(corner.Area),
 		AreaRadiusTarget radius => WhyFixedArea(radius.Area),
+		PositionOptionTarget option => RandomTableEditing.WhyNoPosition(_source, option.Range),
 		_ => throw new ArgumentOutOfRangeException(nameof(target))
 	};
 
@@ -145,7 +177,8 @@ public sealed class FeatureMoves {
 		var list = _source.Layout.Entry(RouteRow, target.Route)?.Supplier(MissionSchema.RouteListWord);
 		bool Own(PointRef reference) => reference.Record.Row == RouteRow && entries.Contains(reference.Field)
 			&& (reference.Record == list?.CopiedFrom || _source.RecordAt(reference.Record)?.GUID == target.Route);
-		return PointsOf(target).Distinct().SelectMany(_source.PointRefs).Where(reference => !Own(reference)).ToList();
+		return PointsOf(target).SelectMany(_source.PointsMovedWith).Distinct().SelectMany(_source.PointRefs)
+			.Where(reference => !Own(reference)).ToList();
 	}
 
 	/// <summary>
@@ -158,7 +191,7 @@ public sealed class FeatureMoves {
 			return [];
 		}
 
-		return _source.PointRefs(point).Where(reference => reference.Record.Row != AreaRow || reference.Field != target.Corner
+		return _source.PointsMovedWith(point).SelectMany(_source.PointRefs).Where(reference => reference.Record.Row != AreaRow || reference.Field != target.Corner
 			|| _source.RecordAt(reference.Record)?.GUID != target.Area).ToList();
 	}
 
@@ -169,6 +202,9 @@ public sealed class FeatureMoves {
 		AreaCornerTarget corner when _index.Area(corner.Area)?.Area is { } area =>
 			corner.Corner == 0 ? new Vec3i(area.A.X, area.A.Y, 0) : new Vec3i(area.B.X, area.B.Y, 0),
 		AreaRadiusTarget radius when _index.Area(radius.Area)?.Area is { } area => new Vec3i(area.A.X + area.Radius, area.A.Y, 0),
+		PositionOptionTarget { Range: var range } when _index.Dragged?.Option is { } dragged && dragged.Range == range => dragged.Point,
+		PositionOptionTarget { Range: var range } when RandomTableEditing.Positions(_source, range) is [var option]
+			&& _source.RecordAt(option.Record) is MapPoint22 at => new Vec3i(at.X, at.Y, at.Z),
 		_ => throw new ArgumentOutOfRangeException(nameof(target))
 	};
 
@@ -183,7 +219,12 @@ public sealed class FeatureMoves {
 		WaypointTarget { Detach: true } waypoint => new PlacementOverrides { DetachedWaypoint = (waypoint.Route, EntriesOf(waypoint), position) },
 		AreaCornerTarget { Detach: true } corner => new PlacementOverrides { DetachedCorner = (corner.Area, corner.Corner, position) },
 		WaypointTarget or AreaCornerTarget => new PlacementOverrides {
-			Points = PointsOf(target).Distinct().ToDictionary(point => point, _ => position)
+			Points = PointsOf(target).SelectMany(_source.PointsMovedWith).Distinct().ToDictionary(point => point, _ => position)
+		},
+		PositionOptionTarget option => new PlacementOverrides {
+			Option = (option.Range, position),
+			Points = RandomTableEditing.Positions(_source, option.Range).SelectMany(own => _source.PointsPlacedBy(own.Record))
+				.ToDictionary(point => point, _ => position)
 		},
 		AreaRadiusTarget radius => new PlacementOverrides {
 			Radius = (radius.Area, TriggerAreaEditing.Radius(TriggerAreaEditing.StoredRadius(RadiusAt(radius, position))))
@@ -228,6 +269,9 @@ public sealed class FeatureMoves {
 			case AreaRadiusTarget radius:
 				TriggerAreaEditing.SetRadius(_source, radius.Area, RadiusAt(radius, position));
 				break;
+			case PositionOptionTarget option:
+				RandomTableEditing.SetPosition(_source, option.Range, position.X, position.Y, position.Z);
+				break;
 			default:
 				GiveOwnPoint(target, position);
 				break;
@@ -240,6 +284,7 @@ public sealed class FeatureMoves {
 		WaypointTarget waypoint => $"{WaypointInSentence(waypoint.Index)} of route {_index.Route(waypoint.Route)?.Number}",
 		AreaCornerTarget corner => $"corner {corner.Corner + 1} of trigger area {_index.Area(corner.Area)?.Number}",
 		AreaRadiusTarget radius => $"the radius of trigger area {_index.Area(radius.Area)?.Number}",
+		PositionOptionTarget option => $"the random position of condition {option.Range}",
 		_ => target.ToString()
 	};
 

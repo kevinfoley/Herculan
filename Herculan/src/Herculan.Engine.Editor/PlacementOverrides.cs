@@ -40,6 +40,12 @@ public sealed record PlacementOverrides {
 	/// </summary>
 	public (short Area, int Corner, Vec3i Point)? DetachedCorner { get; init; }
 
+	/// <summary>
+	/// An option of a random table of positions, by its range's row-1 GUID, at these coordinates; the points showing it are
+	/// among <see cref="Points"/>.
+	/// </summary>
+	public (short Range, Vec3i Point)? Option { get; init; }
+
 	/// <summary>A circle trigger area, by its row-9 GUID, of this radius in world units.</summary>
 	public (short Area, int Radius)? Radius { get; init; }
 }

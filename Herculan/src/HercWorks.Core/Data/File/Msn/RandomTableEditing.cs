@@ -32,10 +32,12 @@ public sealed record RandomTable(short Guid, short Key, short Bound, short Requi
 /// or ground vehicle picks from, as record edits. How a record picks is docs/retail/formats/msn-mission-file.md#random-tables.
 ///
 /// <list type="bullet">
-/// <item>A table is edited when each of its ranges conditions one GUID <c>-1</c> record of row 12, 13 or 14 picking from no
+/// <item>A table is edited when each of its ranges conditions one GUID <c>-1</c> record of row 6, 12, 13 or 14 picking from no
 /// table itself, all of one row, no other table carries its key, and the player's squad picks nothing from it
-/// (<see cref="Table"/>'s <see cref="RandomTable.WhyFixed"/>). The rest, row 8's waypoint lists and row 6's positions among them (only ES1's missions have the latter), are shown
+/// (<see cref="Table"/>'s <see cref="RandomTable.WhyFixed"/>). The rest, row 8's waypoint lists among them, are shown
 /// only.</item>
+/// <item>Row 6's positions, which only ES1's missions pick, can each be moved in any table (<see cref="SetPosition"/>), one
+/// shown only included.</item>
 /// <item>The chances are percents to one decimal: each edit of them writes the ranges over the table, contiguous from 0 in the
 /// ranges' row-1 order, and the bound <see cref="ChanceBound"/> gives them, 100 when every chance is a whole percent, else
 /// 1000 (<see cref="SetChances"/>). A draw below any bound of 1 or more takes one step of VSHELL's generator
@@ -141,11 +143,38 @@ public static class RandomTableEditing {
 	// Why the record a range conditions is not a template the editor edits, given the row of those before it (0 for none).
 	private static string? WhyNoOption(MissionDocument document, MsnRecordId record, int row) =>
 		record.Row == 8 ? "Its options are routes, so it is shown only; a route's view edits the waypoints of the option it shows."
-		: record.Row == MissionSchema.PointRow ? "Its options are positions, so it is shown only."
-		: record.Row is not (>= 12 and <= 14) || document.RecordAt(record) is not { GUID: -1 } template
-			? "An option of it is not a HERC, flyer, structure or ground vehicle."
+		: record.Row is not (MissionSchema.PointRow or (>= 12 and <= 14)) || document.RecordAt(record) is not { } template
+			? "An option of it is not a HERC, flyer, structure, ground vehicle or position."
+		: template.GUID != -1 ? record.Row == MissionSchema.PointRow
+			? "Its options are positions that other records can use too, so they can only be moved."
+			: "An option of it is not a HERC, flyer, structure or ground vehicle."
 		: KeyOf(template) != -1 ? "An option of it picks from a random table of its own."
 		: row != 0 && row != record.Row ? "Its options are of more than one kind."
+		: null;
+
+	/// <summary>
+	/// The options of a random table that are positions, each by its range with the row-6 record that holds its coordinates, in
+	/// the ranges' row-1 order: all of a table's, or the one of a range over a table; none for any other condition.
+	/// </summary>
+	/// <param name="document">The mission document.</param>
+	/// <param name="guid">The row-1 GUID of the table or the range.</param>
+	public static IReadOnlyList<(short Range, MsnRecordId Record)> Positions(MissionDocument document, short guid) {
+		var ranges = IsTable(document, guid)
+			? ConditionEditing.Records(document).Where(record => record.Type == ConditionEditing.Range && record.ConditionRef == guid)
+				.Select(record => record.GUID)
+			: TableOfRange(document, guid) != null ? [guid] : [];
+		var points = document.Mission.Points;
+		return ranges.Select(range => (Range: range, At: Array.FindIndex(points, point => point.ConditionRef == range)))
+			.Where(option => option.At >= 0).Select(option => (option.Range, new MsnRecordId(MissionSchema.PointRow, option.At))).ToList();
+	}
+
+	/// <summary>Why the position a range's option gives cannot be moved, or null when it can.</summary>
+	/// <param name="document">The mission document.</param>
+	/// <param name="range">The range's row-1 GUID.</param>
+	public static string? WhyNoPosition(MissionDocument document, short range) =>
+		IsTable(document, range) || Positions(document, range) is not [var option] ? $"Condition {range} is not a random position."
+		: document.RecordAt(option.Record) is not MapPoint22 { RandomTableKey: -1, SumFlag: 0 }
+			? "The option takes its place from other positions."
 		: null;
 
 	/// <summary>
@@ -582,6 +611,27 @@ public static class RandomTableEditing {
 	}
 
 	/// <summary>
+	/// Stands the position a range's option gives somewhere else, so every point picking the option stands there. Moves no
+	/// later draw.
+	/// </summary>
+	/// <param name="document">The mission document.</param>
+	/// <param name="range">The range's row-1 GUID.</param>
+	/// <param name="x">The X coordinate.</param>
+	/// <param name="y">The Y coordinate.</param>
+	/// <param name="z">The Z coordinate.</param>
+	public static MsnEdit SetPosition(MissionDocument document, short range, int x, int y, int z) {
+		if (WhyNoPosition(document, range) is { } reason) {
+			throw new InvalidOperationException(reason);
+		}
+
+		return document.RewriteAt<MapPoint22>(MissionSchema.PointRow, Positions(document, range)[0].Record.Index, point => {
+			point.X = x;
+			point.Y = y;
+			point.Z = z;
+		});
+	}
+
+	/// <summary>
 	/// Deletes a table, its ranges and their templates, as one <see cref="MissionDocument.Change"/>; refused
 	/// while a record picks by its key, or anything else references it (<see cref="WhyNoDelete"/>).
 	/// </summary>
@@ -755,6 +805,7 @@ public static class RandomTableEditing {
 		13 => "flyer",
 		14 => "structure",
 		8 => "route",
+		MissionSchema.PointRow => "position",
 		_ => "record",
 	};
 }

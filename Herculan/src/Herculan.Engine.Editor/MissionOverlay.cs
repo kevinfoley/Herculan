@@ -1,4 +1,5 @@
 using System.Numerics;
+using HercWorks.Core.Data.File.Msn;
 using Herculan.Engine.Numerics;
 using Herculan.Engine.Platform;
 using Herculan.Engine.Render;
@@ -10,7 +11,8 @@ namespace Herculan.Engine.Editor;
 /// The mission's non-object features drawn over the scene: trigger areas, routes, the squares of ground groups lay and the
 /// mission box with its two margins, as lines laid on the terrain, plus their ImGui labels, the waypoint pick and the
 /// tint over a selected area's ground. Every feature is the layout's (<see cref="MissionIndex"/>), by GUID, a conditional
-/// one included, so a route or area the mission as opened leaves out is drawn and picked like any other.
+/// one included, so a route or area the mission as opened leaves out is drawn and picked like any other. Each option of a
+/// selected random table of positions has a post and its number, as the table's view numbers it.
 /// </summary>
 public sealed class MissionOverlay {
 	private static readonly Vector3 PlayerTriggerColor = new(1f, 0.62f, 0.1f);
@@ -28,6 +30,8 @@ public sealed class MissionOverlay {
 	/// <summary>How close, in pixels on a 100% display, a click must land to a waypoint to pick it.</summary>
 	private const float WaypointPickRadius = 8f;
 
+	private readonly MissionDocument _source;
+	private readonly FeatureMoves _moves;
 	private readonly MissionIndex _index;
 	private readonly SceneRules _rules;
 	private readonly DrapedLines _drape;
@@ -37,10 +41,13 @@ public sealed class MissionOverlay {
 	private readonly List<(GroupTile Tile, List<Vector3> Lines)> _tiles = new();
 	private MissionBox _boxShape;
 
+	/// <param name="source">The mission.</param>
 	/// <param name="index">The mission's index.</param>
 	/// <param name="rules">The game's rules.</param>
 	/// <param name="drape">What lays the lines on the ground.</param>
-	public MissionOverlay(MissionIndex index, SceneRules rules, DrapedLines drape) {
+	public MissionOverlay(MissionDocument source, MissionIndex index, SceneRules rules, DrapedLines drape) {
+		_source = source;
+		_moves = new FeatureMoves(source, index);
 		_index = index;
 		_rules = rules;
 		_drape = drape;
@@ -214,7 +221,25 @@ public sealed class MissionOverlay {
 			}
 		}
 
+		foreach (var (_, _, at) in Positions(selection)) {
+			_drape.AddPost(highlighted, at.X, at.Y, DrapedLines.PostHeight);
+		}
+
 		OverlayDrawing.DrawLines(wireframe, camera, aspect, highlighted, OverlayDrawing.SelectedColor);
+	}
+
+	// Every option of the random table of positions selected, or of the table whose option is, each by its number and where it
+	// stands, a drag's preview included.
+	private IEnumerable<(short Range, int Number, Vec3i At)> Positions(SelectionState selection) {
+		if (selection.Current is not ConditionSelection { Guid: var guid }) {
+			return [];
+		}
+
+		short table = RandomTableEditing.TableOfRange(_source, guid) ?? guid;
+		return RandomTableEditing.IsTable(_source, table)
+			? RandomTableEditing.Positions(_source, table)
+				.Select((option, i) => (option.Range, i + 1, _moves.PositionOf(new PositionOptionTarget(option.Range))))
+			: [];
 	}
 
 	/// <summary>
@@ -262,7 +287,7 @@ public sealed class MissionOverlay {
 
 	/// <summary>
 	/// The labels: each area's number at its centre, each walked route's number at its first
-	/// waypoint, and the selected route's waypoints, "Start" and then their numbers (<see cref="FeatureMoves.WaypointMark"/>). An
+	/// waypoint, the options of a selected random table of positions, and the selected route's waypoints, "Start" and then their numbers (<see cref="FeatureMoves.WaypointMark"/>). An
 	/// area and a route are numbered as the editor numbers them everywhere (<see cref="RecordName.NumberAt"/>). Drawn into ImGui's
 	/// background list, so they sit under every panel.
 	/// </summary>
@@ -279,6 +304,14 @@ public sealed class MissionOverlay {
 				if (project.ToScreen(_drape.OnGround(centre.X, centre.Y)) is { } at) {
 					OverlayDrawing.Label(drawList, at, $"Area {area.Number}", color);
 				}
+			}
+		}
+
+		foreach (var (range, number, spot) in Positions(selection)) {
+			if (project.ToScreen(_drape.OnGround(spot.X, spot.Y)) is { } at) {
+				bool chosen = selection.Is(new ConditionSelection(range));
+				drawList.AddCircleFilled(at, ScaledImGui.Scaled(chosen ? 5f : 3f), OverlayDrawing.Pack(OverlayDrawing.SelectedColor));
+				OverlayDrawing.Label(drawList, at + new Vector2(ScaledImGui.Scaled(6f), 0f), $"Option {number}", OverlayDrawing.SelectedColor);
 			}
 		}
 

@@ -26,6 +26,9 @@ public abstract class MissionIndex : IPlacedFeatures {
 	/// <summary>Where the layout places everything, as last placed: after the last edit, or by the drag under way.</summary>
 	public LayoutPlan Plan { get; private set; }
 
+	/// <inheritdoc/>
+	public PlacementOverrides? Dragged { get; internal set; }
+
 	/// <summary>The layout <see cref="Plan"/> places.</summary>
 	public MissionLayout Layout => Plan.Layout;
 
@@ -58,6 +61,7 @@ public abstract class MissionIndex : IPlacedFeatures {
 	/// <param name="objects">The object built for each placed record that has one.</param>
 	public virtual void Reload(LayoutPlan plan, IEnumerable<PlacedObject> objects) {
 		Plan = plan;
+		Dragged = null;
 		Fill(objects);
 	}
 

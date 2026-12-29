@@ -9,8 +9,9 @@ namespace Herculan.Es2.Editor;
 /// <param name="source">The mission.</param>
 /// <param name="index">The mission's index, which finds the slots running an order.</param>
 /// <param name="links">Draws the links.</param>
-internal sealed class Es2PointSharers(Es2MissionDocument source, Es2MissionIndex index, Es2PanelLinks links)
-		: PointSharers(source, index, links) {
+/// <param name="tables">Draws which option of a random table a point shows its place from.</param>
+internal sealed class Es2PointSharers(Es2MissionDocument source, Es2MissionIndex index, Es2PanelLinks links, RandomTableView tables)
+		: PointSharers(source, index, links, tables) {
 	private readonly Es2ReferrerReader _referrers = new(source, index);
 
 	/// <inheritdoc/>

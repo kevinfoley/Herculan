@@ -14,7 +14,8 @@ namespace Herculan.Engine.Editor;
 /// them). Also the Random table line of the view of a squad herc, of a herc, flyer, structure or ground vehicle whose table the
 /// editor shows only, and of a route. Every edit goes through <see cref="RandomTableEditor"/>. Everything it
 /// shows is the <c>.MSN</c>'s and its layout's (<see cref="RandomTables"/>), so the scene's option is each record's first
-/// (<see cref="LayoutPick.Shown"/>). How a record picks is docs/retail/formats/msn-mission-file.md#random-tables.
+/// (<see cref="LayoutPick.Shown"/>). An option that is a position is a link that selects it, and the selected one has its X and Y
+/// as fields, which move it as a drag of its handles does (<see cref="PositionOptionTarget"/>). How a record picks is docs/retail/formats/msn-mission-file.md#random-tables.
 /// </summary>
 public sealed class RandomTableView {
 	private static readonly Vector4 HighlightColor = new(1f, 0.85f, 0.1f, 1f);
@@ -23,8 +24,17 @@ public sealed class RandomTableView {
 	private readonly RandomTables _tables;
 	private readonly PanelLinks _links;
 	private readonly RandomTableChances _chances = new();
+	private readonly PointMover _mover;
+	private readonly PointFields _point;
 
-	public RandomTableView(RandomTableEditor editor, RandomTables tables, PanelLinks links) {
+	/// <param name="editor">Makes the edits of a table.</param>
+	/// <param name="tables">Names the tables and their options.</param>
+	/// <param name="links">Draws the links.</param>
+	/// <param name="mover">Moves an option that is a position.</param>
+	/// <param name="rules">The game's rules, which say what the edge of the play area sets.</param>
+	public RandomTableView(RandomTableEditor editor, RandomTables tables, PanelLinks links, PointMover mover, SceneRules rules) {
+		_mover = mover;
+		_point = new PointFields(rules, mover.LoadedBox);
 		_editor = editor;
 		_tables = tables;
 		_links = links;
@@ -108,7 +118,13 @@ public sealed class RandomTableView {
 			bool removable = why == null && table.Options.Count > 1;
 			float remove = removable ? EditorText.ButtonRoom("Remove") : 0f;
 			ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + ImGui.GetContentRegionAvail().X - remove);
-			EditorText.Wrapped(_tables.Option(table, i) + (inScene.Contains(i) ? " (in the scene)" : ""));
+			string text = _tables.Option(table, i) + (inScene.Contains(i) ? " (in the scene)" : "");
+			if (table.Row == MissionSchema.PointRow && !lit) {
+				_links.Link(text, new ConditionSelection(option.Range), remove);
+			} else {
+				EditorText.Wrapped(text);
+			}
+
 			ImGui.PopTextWrapPos();
 			if (lit) {
 				ImGui.PopStyleColor();
@@ -121,7 +137,15 @@ public sealed class RandomTableView {
 				}
 			}
 
+			if (lit && table.Row == MissionSchema.PointRow) {
+				DrawPosition(option.Range);
+			}
+
 			ImGui.PopID();
+		}
+
+		if (table.Row == MissionSchema.PointRow) {
+			EditorText.Note("Drag a position in the scene, or click one here to type its X and Y.");
 		}
 
 		RandomTableChances.DrawRounding(table, why == null);
@@ -144,6 +168,43 @@ public sealed class RandomTableView {
 				: null);
 			EditorText.Reason(noAdd);
 		}
+	}
+
+	// The selected position's X and Y as fields, which move it when one lets go as a drag of its handles does, or why it cannot
+	// be moved.
+	private void DrawPosition(short range) {
+		var target = new PositionOptionTarget(range);
+		string? reason = RandomTableEditing.WhyNoPosition(_editor.Source, range);
+		var at = _mover.PositionOf(target);
+		if (_point.Draw(target, at, withZ: false, enabled: reason == null) is { } typed) {
+			_mover.Commit(target, at, typed.X, typed.Y, at.Z);
+		}
+
+		EditorText.Reason(reason);
+		_point.BoxWarning(at);
+	}
+
+	/// <summary>
+	/// The line of the view of something standing on a point that picks its place from a random table: which option
+	/// the scene shows it on, with a link to that option, and what a move does. Nothing for a point with a place of its own.
+	/// </summary>
+	/// <param name="target">What stands on the point.</param>
+	public void DrawPositionTable(MoveTarget target) {
+		if (_mover.OptionOf(target) is not { } range || RandomTableEditing.TableOfRange(_editor.Source, range) is not { } table
+				|| _tables.Read(table) is not { } read) {
+			return;
+		}
+
+		int at = read.Options.ToList().FindIndex(option => option.Range == range);
+		ImGui.PushID("positionTable");
+		ImGui.AlignTextToFramePadding();
+		ImGui.Text($"Its position is option {at + 1} of");
+		ImGui.SameLine();
+		_links.Link(_tables.Title(read), new ConditionSelection(range));
+		EditorText.Note(target is ObjectTarget
+			? "Moving it gives it a fixed position of its own."
+			: "Moving it changes that option wherever it is picked.");
+		ImGui.PopID();
 	}
 
 	// Every record that picks from it, one identity link per line with the option the scene shows it with, and why it has no
