@@ -63,6 +63,10 @@ public sealed class Es1GameModule : IGameModule {
 
 	public void CheckOptions(CommonOptions options, List<string> errors) => _options.Check(options, errors);
 
+	/// <inheritdoc/>
+	/// <remarks>The check is <see cref="Es1Options.Unsupported"/>'s.</remarks>
+	public string? UnsupportedOption(CommonOptions options) => _options.Unsupported(options);
+
 	public int? RunWithoutInstall() => null;
 
 	public string? AskForInstall(LocalizationTable localization, string fontPath, string? refused, string dismissKey) =>

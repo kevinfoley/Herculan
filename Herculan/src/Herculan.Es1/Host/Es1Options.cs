@@ -127,11 +127,21 @@ public sealed class Es1Options {
 		}
 	}
 
+	/// <summary>
+	/// The common option this game does not support, and why (<see cref="IGameModule.UnsupportedOption"/>):
+	/// <c>--screenshot</c> with the simulator, which has no capture (<see cref="Es1MissionHost"/>), so the run would wait for
+	/// somebody to close it.
+	/// </summary>
+	/// <param name="common">The options common to every game.</param>
+	public string? Unsupported(CommonOptions common) => common.ScreenshotPath != null && RunsSimulator(common)
+		? "--screenshot captures the front end alone in Metaltech: Earthsiege, and not a mission."
+		: null;
+
 	/// <summary>Metaltech: Earthsiege's section of <c>--help</c> (<see cref="IGameModule.Usage"/>).</summary>
 	public const string Usage = """
 		Metaltech: Earthsiege (an install holding GO.EXE runs ESCD.EXE's loop of its shell and simulator, or with a
 		named <mission> loads it as a single mission into DATA and runs the simulator alone; an install of it refuses
-		Earthsiege 2's options)
+		Earthsiege 2's options, and --screenshot with a mission)
 		  --sim                       --mission, and runs this game when no install is named
 		  -A  -C  -M  -S  -X          ESCD.EXE's command line, handed on to its shell and simulator
 		  --theater <0-5>             header word 0: desert, temper, ice, urban, waste, ruins, over DATA\script.dat's

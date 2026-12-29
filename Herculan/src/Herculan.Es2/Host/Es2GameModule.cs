@@ -3,7 +3,6 @@ using Herculan.Engine.Localization;
 using Herculan.Engine.Settings;
 using Herculan.Es2.Host.Install;
 using Herculan.Es2.Host.Shell;
-using Herculan.Es2.Input;
 using Herculan.Es2.Install;
 using Herculan.Es2.Settings;
 using HercWorks.Core.Io.Transform;
@@ -51,6 +50,10 @@ public sealed class Es2GameModule(EditorTurn editor) : IGameModule {
 	public void CheckOptions(CommonOptions options, List<string> errors) => Es2OptionParser.Check(_options, options, errors);
 
 	/// <inheritdoc/>
+	/// <remarks>Earthsiege 2 supports every one.</remarks>
+	public string? UnsupportedOption(CommonOptions options) => null;
+
+	/// <inheritdoc/>
 	/// <remarks>
 	/// The one such run is <c>--install</c>: <see cref="DiscInstall.Run"/>, when both its source and its destination were
 	/// given.
@@ -72,14 +75,6 @@ public sealed class Es2GameModule(EditorTurn editor) : IGameModule {
 	/// </remarks>
 	public int Run(GameRunContext context) {
 		var common = context.Options;
-		_options.MissionPath = common.MissionPath;
-		_options.ScreenshotPath = common.ScreenshotPath;
-		_options.SilentAudio = common.SilentAudio;
-		_options.DeveloperMode = common.DeveloperMode;
-		_options.PlayTape = common.PlayTape;
-		_options.DemoTape = common.DemoTape;
-		_options.RecordTape = common.RecordTape is { } tape ? Path.ChangeExtension(tape, InputTapePlayer.Extension) : null;
-
 		TweakSettings.Current = new TweakSettings(Es2TweakSettingDefinitions.All, Es2TweakSettingDefinitions.FileName,
 			Es2TweakSettingDefinitions.Choices);
 		TweakSettings.Current.LoadFromDisk();
@@ -117,8 +112,8 @@ public sealed class Es2GameModule(EditorTurn editor) : IGameModule {
 			}
 
 			return common.RunMission && !context.Switched
-				? Launcher.RunMission(session, context.Window(), _options)
-				: Launcher.RunShellLoop(session, context.Window(), _options, editor);
+				? Launcher.RunMission(session, context.Window(), common, _options)
+				: Launcher.RunShellLoop(session, context.Window(), common, _options, editor);
 		} finally {
 			_session = null;
 		}

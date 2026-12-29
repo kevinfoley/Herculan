@@ -5,6 +5,7 @@ using HercWorks.Core.Data.File.Cfg;
 using HercWorks.Core.Data.Struct.Herc;
 using Herculan.Engine.Audio;
 using Herculan.Engine.Content;
+using Herculan.Engine.Games;
 using Herculan.Engine.Input;
 using Herculan.Engine.Platform;
 using Herculan.Es2.Audio;
@@ -27,21 +28,25 @@ static class SimulatorStartup {
 	/// the mission is known. Null when there is nothing to run, having said why; the simulator's turn then ends with 1.
 	/// </summary>
 	/// <param name="session">The session.</param>
-	/// <param name="options">The options.</param>
+	/// <param name="common">
+	/// The options common to every game. Earthsiege 2 reads <see cref="CommonOptions.MissionPath"/> as a script.dat, a save
+	/// slot or a .MSN name.
+	/// </param>
+	/// <param name="options">Earthsiege 2's own options.</param>
 	/// <param name="shellLaunch">The shell's launch, or null for none.</param>
 	/// <param name="demoTape">Whether a demo tape is played.</param>
 	/// <param name="loading">The loading screen.</param>
-	public static SimulatorStart? Load(HostSession session, Es2Options options, ShellLaunch? shellLaunch, bool demoTape,
-			LoadingScreen loading) {
+	public static SimulatorStart? Load(HostSession session, CommonOptions common, Es2Options options, ShellLaunch? shellLaunch,
+			bool demoTape, LoadingScreen loading) {
 		string installRoot = session.InstallRoot;
 
 		// An input tape to replay, which brings its own mission. -p and -D unpack the tape's bundle over the
 		// install's data\; this unpacks it over a copy of it instead, so a replay leaves the install alone.
 		InputTapePlayer? tapePlayer = null;
 		string? tapeScriptPath = null;
-		if (options.PlayTape != null || demoTape) {
+		if (common.PlayTape != null || demoTape) {
 			string tapesDirectory = CaseInsensitivePath.Combine(installRoot, InputTapePlayer.TapesFolderName);
-			string? stem = options.PlayTape ?? InputTapePlayer.PickDemo(tapesDirectory);
+			string? stem = common.PlayTape ?? InputTapePlayer.PickDemo(tapesDirectory);
 			string? tapePath = stem == null
 				? null
 				: new[] { stem, stem + InputTapePlayer.Extension, Path.Combine(tapesDirectory, stem + InputTapePlayer.Extension) }
@@ -77,7 +82,7 @@ static class SimulatorStartup {
 
 		// A mission named by its .MSN is loaded as the shell would load it and flown from the handoff that writes
 		// into the install's DATA\, as a shell launch is. See MissionFileLaunch.
-		if (tapeScriptPath == null && shellLaunch == null && options.MissionPath is { } named && MissionFileLaunch.Names(named)) {
+		if (tapeScriptPath == null && shellLaunch == null && common.MissionPath is { } named && MissionFileLaunch.Names(named)) {
 			if (MissionFileLaunch.Write(installRoot, named, options.OwnWorld, out string? failure) is not { } generated) {
 				Console.Error.WriteLine($"Cannot load {named}: {failure}");
 				return null;
@@ -90,7 +95,7 @@ static class SimulatorStartup {
 		// else here needs configuring.
 		string scriptPath = tapeScriptPath
 			?? shellLaunch?.ScriptPath
-			?? options.MissionPath
+			?? common.MissionPath
 			?? MissionLoader.DefaultScriptPath(installRoot);
 		if (!File.Exists(scriptPath)) {
 			Console.Error.WriteLine(
@@ -112,7 +117,7 @@ static class SimulatorStartup {
 		try {
 			scene = MissionScene.Load(content, scriptPath, shellLaunch?.DataDirectory);
 		} catch (MissingHandoffFileException missing) {
-			ReportMissingFile(session, options, missing.FileName ?? missing.Message);
+			ReportMissingFile(session, common, missing.FileName ?? missing.Message);
 			return null;
 		}
 
@@ -124,7 +129,7 @@ static class SimulatorStartup {
 		// the variation roll draws on it exactly as weapon scatter does. It never throws: a machine with no
 		// device gets a working GameAudio that happens to be silent.
 		var ports = new MessagePorts(SystemMessages.Load(content));
-		var audio = GameAudio.Create(content, ports, scene.World.PresentationRandom, silent: options.SilentAudio, cdDrive: options.CdDrive,
+		var audio = GameAudio.Create(content, ports, scene.World.PresentationRandom, silent: common.SilentAudio, cdDrive: options.CdDrive,
 			musicDirectory: options.MusicDirectory, discImage: disc?.Image,
 			soundCfg: SoundCfg.Load(GameInstall.SoundCfgPath(installRoot)), volumes: AudioVolumes.Current);
 		audio.Attach(scene.World);
@@ -173,17 +178,18 @@ static class SimulatorStartup {
 		// whatever the monitor. Retail has no switch that does this without also writing the option back, as -Z0 does,
 		// so a run kept windowed by either that is still windowed when it ends writes nothing back; a full-screen
 		// toggle made during it is written as retail writes it.
-		bool keptWindowed = options.MissionWindowed || options.ScreenshotPath != null;
+		bool keptWindowed = options.MissionWindowed || common.ScreenshotPath != null;
 		bool startFullScreen = simulatorPreferences[Prefs.DisplayModeOption] != 0 && !keptWindowed;
 
 		// -r writes its bundle before the mission starts, so the tape starts from the files as they are now,
-		// before any panel writes its options back.
+		// before any panel writes its options back. It forces its extension on the name given.
 		InputTapeRecorder? tapeRecorder = null;
-		if (options.RecordTape != null) {
+		if (common.RecordTape != null) {
+			string recordPath = Path.ChangeExtension(common.RecordTape, InputTapePlayer.Extension);
 			try {
-				tapeRecorder = InputTapeRecorder.Create(options.RecordTape, scriptPath, dataDirectory);
+				tapeRecorder = InputTapeRecorder.Create(recordPath, scriptPath, dataDirectory);
 			} catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
-				Console.Error.WriteLine($"Cannot record to {options.RecordTape}: {e.Message}");
+				Console.Error.WriteLine($"Cannot record to {recordPath}: {e.Message}");
 				return null;
 			}
 
@@ -255,10 +261,10 @@ static class SimulatorStartup {
 	/// from. The wording is this engine's own. A <c>--screenshot</c> run has nobody to close a box, so it only
 	/// prints.
 	/// </summary>
-	private static void ReportMissingFile(HostSession session, Es2Options options, string path) {
+	private static void ReportMissingFile(HostSession session, CommonOptions common, string path) {
 		var localization = session.Localization;
 		string message = string.Format(localization.GetStringOrKey("mission_load.missing_file"), path);
-		if (options.ScreenshotPath != null) {
+		if (common.ScreenshotPath != null) {
 			Console.Error.WriteLine(message);
 			return;
 		}

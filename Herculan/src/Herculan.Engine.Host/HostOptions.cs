@@ -1,4 +1,5 @@
 using Herculan.Engine.Games;
+using Herculan.Engine.Localization;
 
 namespace Herculan.Engine.Host;
 
@@ -8,7 +9,10 @@ namespace Herculan.Engine.Host;
 /// every flag. Each comment below says why the flag exists, which is what that page links back to.
 /// </summary>
 sealed class HostOptions {
+	private readonly IReadOnlyList<IGameModule> _games;
 	private readonly List<string> _positional = new();
+
+	private HostOptions(IReadOnlyList<IGameModule> games) => _games = games;
 
 	/// <summary>Whether <c>--help</c> was asked for, which ends parsing and the run.</summary>
 	public bool ShowHelp { get; private set; }
@@ -35,7 +39,7 @@ sealed class HostOptions {
 	/// <param name="games">The games the host runs.</param>
 	/// <param name="errors">Receives a message for each problem found.</param>
 	public static HostOptions Parse(string[] args, IReadOnlyList<IGameModule> games, List<string> errors) {
-		var options = new HostOptions();
+		var options = new HostOptions(games);
 		var common = options.Common;
 		for (int i = 0; i < args.Length; i++) {
 			if (HostArguments.IsHelp(args[i])) {
@@ -118,6 +122,23 @@ sealed class HostOptions {
 		}
 
 		return options;
+	}
+
+	/// <summary>
+	/// Why the game an install holds refuses the command line, or null when it takes it: another game's own option was
+	/// given, or a common one it does not support (<see cref="IGameModule.UnsupportedOption"/>). Asked once the install is
+	/// found, since only then is the game known.
+	/// </summary>
+	/// <param name="game">The game the install holds.</param>
+	/// <param name="installRoot">The install.</param>
+	/// <param name="localization">The table the games' names are read from.</param>
+	public string? RefusedBy(IGameModule game, string installRoot, LocalizationTable localization) {
+		if (_games.FirstOrDefault(other => other != game && other.FirstOwnOption != null) is { } flagged) {
+			return $"{flagged.FirstOwnOption} is an option of {localization.GetStringOrKey(flagged.Identity.NameKey)}, "
+				+ $"not of {localization.GetStringOrKey(game.Identity.NameKey)}, which {installRoot} holds.";
+		}
+
+		return game.UnsupportedOption(Common);
 	}
 
 	// The first game that takes the flag at args[i].

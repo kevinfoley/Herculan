@@ -40,6 +40,14 @@ public interface IGameModule {
 	void CheckOptions(CommonOptions options, List<string> errors);
 
 	/// <summary>
+	/// Why the game cannot run with the common options given, naming the first it does not support, or null when it supports
+	/// them all. The host asks the game its install holds, and does not run it when there is a reason: a common option is
+	/// never ignored in silence. A game switched to is not asked, as it runs its front end whatever the command line says.
+	/// </summary>
+	/// <param name="options">The options parsed.</param>
+	string? UnsupportedOption(CommonOptions options);
+
+	/// <summary>
 	/// Runs what the game's flags ask for that needs no install, and so runs before any is looked for, returning its exit
 	/// code; null when they ask for nothing of the kind.
 	/// </summary>

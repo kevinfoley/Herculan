@@ -1,6 +1,7 @@
 using HercWorks.Core.Data.File.Cfg;
 using HercWorks.Core.Io;
 using Herculan.Engine.Content;
+using Herculan.Engine.Games;
 using Herculan.Es2.Host.Debugging;
 using Herculan.Es2.Host.Settings;
 using Herculan.Engine.Menus;
@@ -33,6 +34,7 @@ namespace Herculan.Es2.Host.Simulator;
 /// each step is the named component's.
 /// </summary>
 sealed class SimulatorHost : IDisposable {
+	private readonly CommonOptions _common;
 	private readonly Es2Options _options;
 	private readonly SimulatorStaging _staging;
 	private readonly SimulatorStart _start;
@@ -107,20 +109,21 @@ sealed class SimulatorHost : IDisposable {
 	/// </summary>
 	/// <param name="session">The session.</param>
 	/// <param name="window">The window.</param>
-	/// <param name="options">The options.</param>
+	/// <param name="common">The options common to every game.</param>
+	/// <param name="options">Earthsiege 2's own options.</param>
 	/// <param name="staging">The simulator's staging.</param>
 	/// <param name="shellLaunch">The shell's launch, or null for none.</param>
 	/// <param name="demoTape">Whether a demo tape is played.</param>
 	/// <param name="trackSelect">The <c>-R</c> track select.</param>
 	/// <param name="developer">Whether developer mode is on whatever <c>--developer</c> says, as the mission editor's Play does.</param>
-	public static int Run(HostSession session, HostWindow window, Es2Options options, SimulatorStaging staging,
+	public static int Run(HostSession session, HostWindow window, CommonOptions common, Es2Options options, SimulatorStaging staging,
 			ShellLaunch? shellLaunch, bool demoTape, int trackSelect, bool developer = false) {
 		using var loading = new LoadingScreen(window);
-		if (SimulatorStartup.Load(session, options, shellLaunch, demoTape, loading) is not { } start) {
+		if (SimulatorStartup.Load(session, common, options, shellLaunch, demoTape, loading) is not { } start) {
 			return 1;
 		}
 
-		using var host = new SimulatorHost(session, window, options, staging, start, trackSelect, developer || options.DeveloperMode);
+		using var host = new SimulatorHost(session, window, common, options, staging, start, trackSelect, developer || common.DeveloperMode);
 		window.PumpEvents();
 		return host.RunWindow();
 	}
@@ -130,9 +133,10 @@ sealed class SimulatorHost : IDisposable {
 	private string? KeyjoyDirectory => _start.TapePlayer == null ? _start.DataDirectory
 		: CaseInsensitivePath.Combine(_start.InstallRoot, "DATA");
 
-	private SimulatorHost(HostSession session, HostWindow window, Es2Options options, SimulatorStaging staging,
+	private SimulatorHost(HostSession session, HostWindow window, CommonOptions common, Es2Options options, SimulatorStaging staging,
 			SimulatorStart start, int trackSelect, bool developerMode) {
 		_session = session;
+		_common = common;
 		_options = options;
 		_staging = staging;
 		_start = start;
@@ -214,7 +218,7 @@ sealed class SimulatorHost : IDisposable {
 		// Sim_InitMissionSession's music arm, which plays only when the flag the MUSIC handler left at startup
 		// is up.
 		_audio.StartMissionMusic(mission.Header, trackSelect);
-		_displays.PowerUpCockpit(_audio, screenshotRun: options.ScreenshotPath != null);
+		_displays.PowerUpCockpit(_audio, screenshotRun: common.ScreenshotPath != null);
 
 		if (_view.PilotMech is { Thread: null } stillMech) {
 			Console.Error.WriteLine($"{stillMech.Name} has no animation data, so it cannot walk.");
@@ -245,7 +249,7 @@ sealed class SimulatorHost : IDisposable {
 	// MainWndProc's WM_KILLFOCUS calls Sim_Suspend (0045f0b8) and its WM_SETFOCUS Sim_Resume (0045f0ec); see
 	// SimulatorFrame.Suspend. A --screenshot run is not held, so a capture never waits on the window having the focus.
 	private void OnFocusChanged(bool focused) {
-		if (_options.ScreenshotPath != null) {
+		if (_common.ScreenshotPath != null) {
 			return;
 		}
 
@@ -318,7 +322,7 @@ sealed class SimulatorHost : IDisposable {
 		// A window closed by the player is retail's WM_CLOSE, which dispatches [Ctrl+Q] (0x410) outside a demo and raises
 		// DemoAbort in one. This window cannot refuse the close, so the "EXIT EARTHSIEGE?" panel is not asked and its QUIT
 		// is taken as answered; a demo ends.
-		if (!_outcome.Over && !_start.DemoTape && _options.ScreenshotPath == null) {
+		if (!_outcome.Over && !_start.DemoTape && _common.ScreenshotPath == null) {
 			_outcome.QuitGame = true;
 		}
 
@@ -336,7 +340,7 @@ sealed class SimulatorHost : IDisposable {
 			}
 		}
 
-		return _options.ScreenshotPath != null ? 0 : MissionResults.ExitCode(_start.DemoTape, _outcome.QuitGame);
+		return _common.ScreenshotPath != null ? 0 : MissionResults.ExitCode(_start.DemoTape, _outcome.QuitGame);
 	}
 
 	private void OnLoad(GL gl, IInputContext input) {
@@ -354,7 +358,7 @@ sealed class SimulatorHost : IDisposable {
 		// system will not show it (SimulatorInput.WarpedPointer); never in a --screenshot capture.
 		// So does the gamepad's own pointer, where it worked the Heads-Down Display and the window's cursor could not follow
 		// it (GamepadPointer.Override).
-		_imgui.PointerOverride = () => _options.ScreenshotPath != null ? null
+		_imgui.PointerOverride = () => _common.ScreenshotPath != null ? null
 			: _hddPad.Pointer.Override ?? (_panels.AnyOpen ? _input.WarpedPointer : null);
 		_input.ImGui = _imgui;
 		_input.Pad = _hddPad;
@@ -467,7 +471,7 @@ sealed class SimulatorHost : IDisposable {
 	private void ReadGamepad() {
 		_input.LiveKeys?.HeldByHost.Clear();
 		_input.LiveKeys?.RepeatedByHost.Clear();
-		if (_inputContext == null || _options.ScreenshotPath != null || _frame.Suspended) {
+		if (_inputContext == null || _common.ScreenshotPath != null || _frame.Suspended) {
 			_orderRadial.Cancel();
 			_screenRadial.Cancel();
 			return;
@@ -510,7 +514,7 @@ sealed class SimulatorHost : IDisposable {
 	// reads the stick's trigger alone. After the mute is set for the frame, so both are quiet whenever the stick is; a
 	// replay's keys are the tape's.
 	private void ReadStickKeys() {
-		if (_inputContext == null || _options.ScreenshotPath != null || _frame.Suspended || _tape.Playing
+		if (_inputContext == null || _common.ScreenshotPath != null || _frame.Suspended || _tape.Playing
 				|| _joystick == null || _input.LiveKeys is not { } liveKeys) {
 			return;
 		}
@@ -531,7 +535,7 @@ sealed class SimulatorHost : IDisposable {
 			return;
 		}
 
-		bool allowed = _options.ScreenshotPath == null && !_frame.Suspended && RadialAllowed()
+		bool allowed = _common.ScreenshotPath == null && !_frame.Suspended && RadialAllowed()
 			&& _art?.HeadsDown != null && _view.Pan.AtHeadsDown && !_orderRadial.MutesStick && !_screenRadial.MutesStick;
 		_hddPad.Update(_inputContext, _input, _window.ClientSize, deltaSeconds, allowed,
 			damagePage: _displays.Hud.Hdd == HddPage.DamageDetail, _keyMap,
@@ -545,7 +549,7 @@ sealed class SimulatorHost : IDisposable {
 			return;
 		}
 
-		bool allowed = _options.ScreenshotPath == null && !_frame.Suspended && !_tape.Playing && _panels.AnyOpen
+		bool allowed = _common.ScreenshotPath == null && !_frame.Suspended && !_tape.Playing && _panels.AnyOpen
 			&& !_menuBar.Up;
 		_panelPad.Update(_inputContext, _input.LiveKeys, _panels, _keyMap, allowed, deltaSeconds);
 	}
@@ -658,7 +662,7 @@ sealed class SimulatorHost : IDisposable {
 
 		// The menu bar and its panels: hidden until [Shift+Esc] raises the bar (see SimulatorFrame), and never in a
 		// --screenshot capture, which sees no input to raise it. Nor does either of the pad's own menus show in one.
-		if (_options.ScreenshotPath == null) {
+		if (_common.ScreenshotPath == null) {
 			// The Developer Map first, under the bar's own panels, which come up over it.
 			_developerMap?.Draw(_scene.World, _textures.HudSprites, _displays.HddCommand?.Squad);
 			_menuBar.Draw(_window.View.Native?.Win32?.Hwnd ?? 0, _window.FullScreen);
@@ -676,7 +680,7 @@ sealed class SimulatorHost : IDisposable {
 		_imgui?.Render();
 
 		if (_staging.AfterFrame(_scene.World, _passes.DrawsBeams, _displays.SquadComm, _view.Shake)) {
-			Screenshot.Capture(gl, window.X, window.Y, _options.ScreenshotPath!);
+			Screenshot.Capture(gl, window.X, window.Y, _common.ScreenshotPath!);
 			_window.Close();
 		}
 	}

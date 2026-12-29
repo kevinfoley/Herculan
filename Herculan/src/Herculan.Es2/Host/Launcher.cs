@@ -1,3 +1,4 @@
+using Herculan.Engine.Games;
 using Herculan.Engine.Install;
 using Herculan.Engine.Platform;
 using Herculan.Es2.Cockpit;
@@ -18,9 +19,13 @@ public static class Launcher {
 	/// Under <c>--mission</c> the one mission named runs. The codes that would bring a shell back up mean nothing
 	/// with no launcher to read them, so a mission that ends normally leaves the host with 0.
 	/// </summary>
-	public static int RunMission(HostSession session, HostWindow window, Es2Options options) {
-		var staging = new SimulatorStaging(options.StagedStart, options.StagedScreenshot, screenshotRun: options.ScreenshotPath != null);
-		int missionExit = SimulatorHost.Run(session, window, options, staging, null, options.DemoTape, options.MusicTrackSelect);
+	/// <param name="session">The session.</param>
+	/// <param name="window">The window the mission runs in.</param>
+	/// <param name="common">The options common to every game.</param>
+	/// <param name="options">Earthsiege 2's own options.</param>
+	public static int RunMission(HostSession session, HostWindow window, CommonOptions common, Es2Options options) {
+		var staging = new SimulatorStaging(options.StagedStart, options.StagedScreenshot, screenshotRun: common.ScreenshotPath != null);
+		int missionExit = SimulatorHost.Run(session, window, common, options, staging, null, common.DemoTape, options.MusicTrackSelect);
 		return ShellHost.ReturnsToShell(missionExit) ? 0 : missionExit;
 	}
 
@@ -61,18 +66,23 @@ public static class Launcher {
 	/// (<see cref="GameSwitch"/>). "VIEW DEMO" with <c>--record</c> given ends it with 1.
 	/// </para>
 	/// </remarks>
-	public static int RunShellLoop(HostSession session, HostWindow window, Es2Options options, EditorTurn editor) {
+	/// <param name="session">The session.</param>
+	/// <param name="window">The window every turn runs in.</param>
+	/// <param name="common">The options common to every game.</param>
+	/// <param name="options">Earthsiege 2's own options.</param>
+	/// <param name="editor">The mission editor's turn.</param>
+	public static int RunShellLoop(HostSession session, HostWindow window, CommonOptions common, Es2Options options, EditorTurn editor) {
 		var shell = options.Shell;
-		var staging = new SimulatorStaging(options.StagedStart, options.StagedScreenshot, screenshotRun: options.ScreenshotPath != null);
+		var staging = new SimulatorStaging(options.StagedStart, options.StagedScreenshot, screenshotRun: common.ScreenshotPath != null);
 		ShellCampaignMode? shellMode = null;
 		int state = ShellHost.StartupCode;
 		int launches = 0;
 		while (true) {
 			bool firstTurn = state == ShellHost.StartupCode;
-			(int shellExit, ShellLaunch? launched, shellMode) = ShellHost.Run(session, window, shell.Palette, options.ScreenshotPath,
+			(int shellExit, ShellLaunch? launched, shellMode) = ShellHost.Run(session, window, shell.Palette, common.ScreenshotPath,
 				shellMode, firstTurn ? shell.Tab : ShellScreen.MainMenuTab, shell.Bay, firstTurn && shell.Practice,
-				options.SilentAudio, options.WritePreferences, shell.Windowed, shell.Movies, state,
-				missionPicker: options.DeveloperMode);
+				common.SilentAudio, options.WritePreferences, shell.Windowed, shell.Movies, state,
+				missionPicker: common.DeveloperMode);
 			window.Hold(null);
 			// A termination signal closed the window (TerminationSignal), so it ends the run as QUIT would, whatever
 			// the window was left holding; so does the "Game" menu's "Switch to" (GameSwitch), whose game the host runs next.
@@ -86,7 +96,7 @@ public static class Launcher {
 			}
 
 			if (shellExit == ShellHost.EditorExitCode) {
-				if (!RunEditorTurns(session, window, options, editor, staging, ref launches)) {
+				if (!RunEditorTurns(session, window, common, options, editor, staging, ref launches)) {
 					return 0;
 				}
 
@@ -96,7 +106,7 @@ public static class Launcher {
 
 			if (shellExit == ShellHost.CustomMissionExitCode) {
 				if (launched != null) {
-					SimulatorHost.Run(session, window, options, staging, launched, false, options.MusicTrackSelect + launches++);
+					SimulatorHost.Run(session, window, common, options, staging, launched, false, options.MusicTrackSelect + launches++);
 					window.Hold(null);
 					if (window.Closed || TerminationSignal.Requested) {
 						return 0;
@@ -108,14 +118,14 @@ public static class Launcher {
 			}
 
 			if (launched != null) {
-				state = SimulatorHost.Run(session, window, options, staging, launched, false, options.MusicTrackSelect + launches++);
+				state = SimulatorHost.Run(session, window, common, options, staging, launched, false, options.MusicTrackSelect + launches++);
 			} else if (shellExit == ShellHost.DemoExitCode) {
-				if (options.RecordTape != null) {
+				if (common.RecordTape != null) {
 					Console.Error.WriteLine("--record cannot be combined with VIEW DEMO's tape.");
 					return 1;
 				}
 
-				state = SimulatorHost.Run(session, window, options, staging, null, true, options.MusicTrackSelect + launches++);
+				state = SimulatorHost.Run(session, window, common, options, staging, null, true, options.MusicTrackSelect + launches++);
 			} else {
 				return shellExit;
 			}
@@ -137,8 +147,8 @@ public static class Launcher {
 	/// developer mode, then the editor again on that mission, however the mission ended. Returns whether the shell comes up next (Back to game);
 	/// false when the window was closed, in the editor or in a mission, which ends the run.
 	/// </summary>
-	private static bool RunEditorTurns(HostSession session, HostWindow window, Es2Options options, EditorTurn editor, SimulatorStaging staging,
-			ref int launches) {
+	private static bool RunEditorTurns(HostSession session, HostWindow window, CommonOptions common, Es2Options options,
+			EditorTurn editor, SimulatorStaging staging, ref int launches) {
 		string? mission = null;
 		while (true) {
 			var end = editor(session, window, mission);
@@ -151,7 +161,7 @@ public static class Launcher {
 				return true;
 			}
 
-			SimulatorHost.Run(session, window, options, staging, play.Launch, false, options.MusicTrackSelect + launches++, developer: true);
+			SimulatorHost.Run(session, window, common, options, staging, play.Launch, false, options.MusicTrackSelect + launches++, developer: true);
 			window.Hold(null);
 			if (window.Closed || TerminationSignal.Requested) {
 				return false;

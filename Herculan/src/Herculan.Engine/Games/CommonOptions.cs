@@ -2,7 +2,8 @@ namespace Herculan.Engine.Games;
 
 /// <summary>
 /// The command-line flags every game takes, which the host parses and hands each game's run
-/// (<see cref="GameRunContext.Options"/>). A game's own flags are its <see cref="IGameModule"/>'s to parse.
+/// (<see cref="GameRunContext.Options"/>). A game reads them from here and keeps no copy, and refuses one it does not
+/// support (<see cref="IGameModule.UnsupportedOption"/>). A game's own flags are its <see cref="IGameModule"/>'s to parse.
 /// docs/herculan/herculan-command-line.md describes every flag.
 /// </summary>
 public sealed class CommonOptions {

@@ -1,4 +1,5 @@
 using Herculan.Engine.Games;
+using Herculan.Engine.Localization;
 using Herculan.Es1.Host;
 using Herculan.Es2.Host;
 using HercWorks.Core.Io.Transform;
@@ -11,10 +12,19 @@ namespace Herculan.Engine.Host.Tests;
 public class HostOptionsTests {
 	private readonly List<string> _errors = [];
 
+	private IReadOnlyList<IGameModule> _games = [];
+
 	// The modules hold what they parsed, so each parse has its own.
 	private HostOptions Parse(params string[] args) {
-		IReadOnlyList<IGameModule> games = [new Es2GameModule((_, _, _) => throw new InvalidOperationException()), new Es1GameModule()];
-		return HostOptions.Parse(args, games, _errors);
+		_games = [new Es2GameModule((_, _, _) => throw new InvalidOperationException()), new Es1GameModule()];
+		return HostOptions.Parse(args, _games, _errors);
+	}
+
+	// Whether an install of the game refuses a command line that parses.
+	private bool Refuses(RetailGame game, params string[] args) {
+		var options = Parse(args);
+		Assert.Empty(_errors);
+		return options.RefusedBy(_games.Single(each => each.Identity.Game == game), "install", new LocalizationTable()) != null;
 	}
 
 	// ES1 takes GO.EXE's single-dash switches, so a host option typed with one dash could be read as one of them.
@@ -112,6 +122,27 @@ public class HostOptionsTests {
 	public void AskInstallTakesAScreenshotOfANamedInstall() {
 		Parse("install", "--ask-install", "--screenshot", "a.png");
 		Assert.Empty(_errors);
+	}
+
+	[Fact]
+	public void AnInstallRefusesTheOtherGamesOptions() {
+		Assert.True(Refuses(RetailGame.Earthsiege1, "--mfd", "2"));
+		Assert.False(Refuses(RetailGame.Earthsiege2, "--mfd", "2"));
+		Assert.True(Refuses(RetailGame.Earthsiege2, "--sim"));
+		Assert.False(Refuses(RetailGame.Earthsiege1, "--sim"));
+	}
+
+	// ES1's simulator takes no capture, so such a run would never end.
+	[Theory]
+	[InlineData("--mission")]
+	[InlineData("--record", "tape")]
+	[InlineData("--demo")]
+	public void Earthsiege1RefusesAScreenshotOfAMission(params string[] mission) {
+		string[] captured = [.. mission, "--screenshot", "a.png"];
+		Assert.True(Refuses(RetailGame.Earthsiege1, captured));
+		Assert.False(Refuses(RetailGame.Earthsiege2, captured));
+		Assert.False(Refuses(RetailGame.Earthsiege1, mission));
+		Assert.False(Refuses(RetailGame.Earthsiege1, "--screenshot", "a.png"));
 	}
 
 	[Fact]

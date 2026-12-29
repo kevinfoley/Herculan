@@ -82,10 +82,9 @@ try {
 	while (true) {
 		var game = GameOf(installRoot);
 
-		// An option only another game takes is refused by the install the command line ran, as it is of no use there.
-		if (!switched && games.FirstOrDefault(other => other != game && other.FirstOwnOption != null) is { } flagged) {
-			HostLog.Fail($"{flagged.FirstOwnOption} is an option of {localization.GetStringOrKey(flagged.Identity.NameKey)}, "
-				+ $"not of {localization.GetStringOrKey(game.Identity.NameKey)}, which {installRoot} holds.");
+		// An option the game does not take is refused by the install the command line ran, as it is of no use there.
+		if (!switched && options.RefusedBy(game, installRoot, localization) is { } refused) {
+			HostLog.Fail(refused);
 			return 1;
 		}
 

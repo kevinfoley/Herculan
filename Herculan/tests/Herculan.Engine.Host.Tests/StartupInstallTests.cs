@@ -197,6 +197,8 @@ public class StartupInstallTests : IDisposable {
 		public void CheckOptions(CommonOptions options, List<string> errors) {
 		}
 
+		public string? UnsupportedOption(CommonOptions options) => null;
+
 		public int? RunWithoutInstall() => null;
 
 		public string? AskForInstall(LocalizationTable localization, string fontPath, string? refused, string dismissKey) {
