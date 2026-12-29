@@ -85,7 +85,9 @@ internal sealed class Es1CampaignVariableLabels(Func<int, string> weaponName, bo
 			.Concat((mission.Mechs ?? []).Select(record => (record.Word4A, VariableUse.OutOfFight)))
 			.Concat((mission.Flyers ?? []).Select(record => (record.Word36, VariableUse.OutOfFight)))
 			.Concat((mission.Bases ?? []).Select(record => (record.Word0E, VariableUse.OutOfFight)))
-			.Concat((mission.Groups ?? []).Select(record => (record.Word54, VariableUse.OutOfFight)));
+			.Concat((mission.Groups ?? []).Select(record => (record.Word54, VariableUse.OutOfFight)))
+			.Concat((((Es1MissionDocument)source).Text?.Blocks ?? []).SelectMany(Es1TextEditing.Choices)
+				.Select(choice => (choice.FlagIndex, VariableUse.PicksText)));
 		return touches.Where(touch => touch.Variable >= 0 && touch.Variable < Schema.CampaignVariables)
 			.GroupBy(touch => touch.Variable).OrderBy(uses => uses.Key)
 			.Select(uses => new CampaignVariableUse(uses.Key, uses.GroupBy(touch => touch.Use).ToDictionary(use => use.Key, use => use.Count())))

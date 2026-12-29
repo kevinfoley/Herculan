@@ -6,7 +6,8 @@ namespace Herculan.Es1.Shell;
 
 /// <summary>
 /// Missions the editor saves into the install as loose files, each where ES1's shell reads it from in place of an archive's
-/// (docs/es1/formats/streams.md): <c>msn\&lt;NAME&gt;.MSN</c>, and its text as <c>eng\&lt;NAME&gt;.ENG</c>. The names, the
+/// (docs/es1/formats/streams.md): <c>msn\&lt;NAME&gt;.MSN</c>, and its text beside it, <c>msn\&lt;NAME&gt;.ENG</c>
+/// (docs/es1/formats/eng-mission-text.md#which-file). The names, the
 /// listing and the backup of each file replaced are <see cref="LooseMissionFiles"/>'s.
 /// </summary>
 public static class Es1SavedMissions {
@@ -26,7 +27,7 @@ public static class Es1SavedMissions {
 	/// <param name="installRoot">The install's root.</param>
 	/// <param name="name">The mission's name.</param>
 	public static string TextPath(string installRoot, string name) =>
-		CaseInsensitivePath.Combine(installRoot, Es1ShellLanguage.TextFolder(GameLanguage.English), name + TextExtension);
+		CaseInsensitivePath.Combine(installRoot, Es1MissionFiles.MissionFolder, name + TextExtension);
 
 	/// <summary>Whether the install has a loose <c>.MSN</c> for a mission.</summary>
 	/// <param name="installRoot">The install's root.</param>

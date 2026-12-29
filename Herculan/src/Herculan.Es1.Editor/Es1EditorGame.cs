@@ -172,6 +172,7 @@ internal sealed class Es1EditorGame : EditorGame {
 		if (_mission is { } mission) {
 			mission.Outliner.Draw(display, top);
 			mission.Properties.Draw(display, top);
+			mission.Text.Draw();
 			mission.Hardpoints.Draw(input.Camera, mission.Index, placed => _drawables?.IsShown((Es1PlacedObject)placed) == true);
 			_toolbox.Draw(display, top, mission, group => mission.Names.GroupBrief(group).Full);
 		}
@@ -209,7 +210,7 @@ internal sealed class Es1EditorGame : EditorGame {
 	];
 
 	/// <inheritdoc/>
-	public override IReadOnlyList<EditorMenuItem> MissionSettingsItems => [];
+	public override IReadOnlyList<EditorMenuItem> MissionSettingsItems => _mission is { } mission ? [new("Text", mission.Text.Open)] : [];
 
 	/// <summary>Draws nothing: Play takes the difficulty the game's own MISSION PARAMS menu last set (docs/es1/shell/single-mission.md).</summary>
 	public override void DrawDifficulty() {

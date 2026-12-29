@@ -71,6 +71,8 @@ internal sealed class Es1EditorMission : OpenMission {
 		var randomTables = new RandomTables(source, Index, Names);
 
 		var labels = new Es1CampaignVariableLabels(offers.WeaponName, tables.PicksArrival);
+		var texts = new Es1TextEditor(source, History, Sync);
+		Text = new Es1TextWindow(() => Name, source, texts, labels);
 		var sentences = new PresenceSentences(labels);
 		var links = new PanelLinks(Index, Names, Selection);
 		var tableView = new RandomTableView(tableEditor, randomTables, links, Mover, Rules);
@@ -120,7 +122,7 @@ internal sealed class Es1EditorMission : OpenMission {
 		]);
 		Tools = [
 			new ObjectDeleteTool(deleter, Index, Names), groupDeleter, members, orders, types, fitter, rosterTypes, radars, speeds, formations, startingConditions, headings,
-			actions, writeEditor, conditions, tableEditor, presence, .. Placers.Values, routes, areas, Placing, AreaPlacing,
+			actions, writeEditor, texts, conditions, tableEditor, presence, .. Placers.Values, routes, areas, Placing, AreaPlacing,
 		];
 		Modes = [Placing, AreaPlacing, new MoveGizmo(Selection, Mover)];
 	}
@@ -163,6 +165,9 @@ internal sealed class Es1EditorMission : OpenMission {
 
 	/// <summary>The "Mission" panel.</summary>
 	public MissionOutliner Outliner { get; }
+
+	/// <summary>The "Mission Text" window.</summary>
+	public Es1TextWindow Text { get; }
 
 	/// <summary>What the editor calls the mission's records.</summary>
 	public Es1MissionNames Names { get; }
@@ -247,7 +252,7 @@ internal sealed class Es1EditorMission : OpenMission {
 			}
 
 			var source = Es1MissionDocument.Read(msn,
-				shellContent.Read(Es1ShellLanguage.TextFolder(GameLanguage.English), name + Es1SavedMissions.TextExtension));
+				shellContent.Read(Es1MissionFiles.MissionFolder, name + Es1SavedMissions.TextExtension));
 			var header = source.Layout.HeaderWords;
 			var theater = new Es1Theater(header[0], header[9], header[8]);
 			if (!theater.IsValidIn(build)) {

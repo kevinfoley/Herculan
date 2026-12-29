@@ -36,6 +36,9 @@ public enum VariableUse {
 
 	/// <summary>A row-2 header patch clears it as the mission loads.</summary>
 	HeaderClears,
+
+	/// <summary>A choice in an ES1 mission's text picks its text by it (<see cref="Es1.Es1TextChoice"/>).</summary>
+	PicksText,
 }
 
 /// <summary>One campaign variable a mission touches.</summary>

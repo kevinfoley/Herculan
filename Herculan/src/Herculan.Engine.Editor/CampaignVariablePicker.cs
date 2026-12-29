@@ -179,6 +179,7 @@ public sealed class CampaignVariablePicker(CampaignVariableLabels labels) {
 		VariableUse.ObjectiveSubtracts => ("objective subtracts from it", "objectives subtract from it"),
 		VariableUse.ObjectiveNames => ("objective references it", "objectives reference it"),
 		VariableUse.OutOfFight => ("record sets it when destroyed or immobilized", "records set it when destroyed or immobilized"),
+		VariableUse.PicksText => ("passage of the text varies with it", "passages of the text vary with it"),
 		VariableUse.HeaderClears => ("mission setting clears it as the mission loads", "mission settings clear it as the mission loads"),
 		_ => ("record references it", "records reference it"),
 	};
