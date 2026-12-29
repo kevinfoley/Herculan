@@ -29,7 +29,7 @@ static class HostLog {
 	private static readonly string LegacyLogFolder = UserConfig.Folder;
 
 	// The log of the run in progress, which the next run archives.
-	private static readonly string CurrentLogPath = Path.Combine(LogFolder, "herculan.log");
+	private const string CurrentLogName = "herculan.log";
 
 	/// <summary>
 	/// This run's log: <c>herculan.log</c>, or a file named as an earlier run's is when another copy of the host holds
@@ -43,7 +43,7 @@ static class HostLog {
 	// The earlier runs' logs: herculan-<last written>.log, which sorts by time. Older builds kept one run as
 	// herculan.previous.log, which is archived the same way.
 	private const string ArchivePrefix = "herculan-";
-	private static readonly string LegacyPreviousLogPath = Path.Combine(LegacyLogFolder, "herculan.previous.log");
+	private const string LegacyPreviousLogName = "herculan.previous.log";
 
 	/// <summary>
 	/// Whether standard output reaches someone: a terminal the host attached to, or a redirect. Always true off
@@ -67,7 +67,8 @@ static class HostLog {
 			HasConsole = attached || IsRedirected(StdOutputHandle) || IsRedirected(StdErrorHandle);
 		}
 
-		if (OpenLog() is { } writer) {
+		if (OpenLog(LogFolder, LegacyLogFolder, out string? path) is { } writer) {
+			LogPath = path;
 			Console.SetOut(new TeeWriter(Console.Out, writer));
 			Console.SetError(new TeeWriter(Console.Error, writer));
 		}
@@ -100,72 +101,81 @@ static class HostLog {
 		}
 	}
 
-	// The log, synchronised since both streams and every thread write to it; null when it cannot be opened, which
-	// leaves the streams as they were.
-	private static TextWriter? OpenLog() {
+	/// <summary>
+	/// Opens a run's log, archiving the run's before it and deleting all but the newest <see cref="KeptRuns"/> archives.
+	/// </summary>
+	/// <param name="folder">The folder the logs are kept in, created when missing.</param>
+	/// <param name="legacyFolder">The folder older builds kept them in, whose logs are moved into the other.</param>
+	/// <param name="path">The file opened, as <see cref="LogPath"/> describes it.</param>
+	/// <returns>
+	/// The log, synchronized since both streams and every thread write to it; null when it cannot be opened, which has been
+	/// reported.
+	/// </returns>
+	internal static TextWriter? OpenLog(string folder, string legacyFolder, out string? path) {
+		path = null;
 		try {
-			Directory.CreateDirectory(LogFolder);
-			MoveLegacyLogs();
-			string path = CurrentLogPath;
+			Directory.CreateDirectory(folder);
+			MoveLegacyLogs(folder, legacyFolder);
+			string target = Path.Combine(folder, CurrentLogName);
 			try {
-				Archive(path);
+				Archive(target, folder);
 			} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
 				// Another copy of the host is writing it, and Windows does not rename an open file.
-				path = ArchivePath(DateTime.Now);
+				target = ArchivePath(folder, DateTime.Now);
 			}
 
-			PruneArchives();
-			var stream = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.ReadWrite);
-			LogPath = path;
+			PruneArchives(folder);
+			var stream = new FileStream(target, FileMode.Create, FileAccess.Write, FileShare.ReadWrite);
+			path = target;
 			return TextWriter.Synchronized(new StreamWriter(stream, new UTF8Encoding(false)) { AutoFlush = true });
 		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
-			Console.Error.WriteLine($"Could not open a log in {LogFolder} ({ex.Message}); there is no log for this run.");
+			Console.Error.WriteLine($"Could not open a log in {folder} ({ex.Message}); there is no log for this run.");
 			return null;
 		}
 	}
 
-	// Renames an earlier run's log for when it was last written.
-	private static void Archive(string path) {
+	// Moves an earlier run's log into folder, named for when it was last written.
+	private static void Archive(string path, string folder) {
 		if (File.Exists(path)) {
-			File.Move(path, ArchivePath(File.GetLastWriteTime(path)));
+			File.Move(path, ArchivePath(folder, File.GetLastWriteTime(path)));
 		}
 	}
 
-	// A free herculan-<time>.log, with a count after the time should two runs share a second.
-	private static string ArchivePath(DateTime time) {
+	// A free herculan-<time>.log in folder, with a count after the time should two runs share a second.
+	private static string ArchivePath(string folder, DateTime time) {
 		string stamp = time.ToString("yyyy-MM-dd-HHmmss", CultureInfo.InvariantCulture);
-		string target = Path.Combine(LogFolder, $"{ArchivePrefix}{stamp}.log");
+		string target = Path.Combine(folder, $"{ArchivePrefix}{stamp}.log");
 		for (int n = 2; File.Exists(target); n++) {
-			target = Path.Combine(LogFolder, $"{ArchivePrefix}{stamp}-{n}.log");
+			target = Path.Combine(folder, $"{ArchivePrefix}{stamp}-{n}.log");
 		}
 
 		return target;
 	}
 
-	// Moves the logs older builds left in LegacyLogFolder into LogFolder, archived, for PruneArchives to cap with the
-	// rest. A log that cannot be moved stays where it is, and does not cost this run its own log.
-	private static void MoveLegacyLogs() {
-		if (LegacyLogFolder == LogFolder || !Directory.Exists(LegacyLogFolder)) {
+	// Moves the logs older builds left in legacyFolder into folder, archived, for PruneArchives to cap with the rest. A log
+	// that cannot be moved stays where it is, and does not cost this run its own log.
+	private static void MoveLegacyLogs(string folder, string legacyFolder) {
+		if (legacyFolder == folder || !Directory.Exists(legacyFolder)) {
 			return;
 		}
 
 		try {
-			foreach (string old in Directory.GetFiles(LegacyLogFolder, ArchivePrefix + "*.log")) {
-				string target = Path.Combine(LogFolder, Path.GetFileName(old));
+			foreach (string old in Directory.GetFiles(legacyFolder, ArchivePrefix + "*.log")) {
+				string target = Path.Combine(folder, Path.GetFileName(old));
 				if (!File.Exists(target)) {
 					File.Move(old, target);
 				}
 			}
 
-			Archive(LegacyPreviousLogPath);
-			Archive(Path.Combine(LegacyLogFolder, Path.GetFileName(CurrentLogPath)));
+			Archive(Path.Combine(legacyFolder, LegacyPreviousLogName), folder);
+			Archive(Path.Combine(legacyFolder, CurrentLogName), folder);
 		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
 		}
 	}
 
 	// Deletes all but the newest KeptRuns archived logs. One that cannot be deleted is left for the next run.
-	private static void PruneArchives() {
-		var archives = Directory.GetFiles(LogFolder, ArchivePrefix + "*.log")
+	private static void PruneArchives(string folder) {
+		var archives = Directory.GetFiles(folder, ArchivePrefix + "*.log")
 			.OrderByDescending(Path.GetFileName, StringComparer.Ordinal)
 			.Skip(KeptRuns);
 		foreach (string old in archives) {

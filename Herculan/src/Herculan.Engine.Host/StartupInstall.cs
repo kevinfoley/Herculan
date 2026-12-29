@@ -21,8 +21,15 @@ namespace Herculan.Engine.Host;
 /// counterpart.
 /// </summary>
 /// <param name="games">Every game the host runs, in the order the chooser lists them.</param>
+/// <param name="options">The command line.</param>
+/// <param name="localization">The table the windows' and the failures' strings are read from.</param>
 /// <param name="fontPath">The ImGui font of the windows that ask.</param>
-sealed class StartupInstall(IReadOnlyList<IGameModule> games, HostOptions options, LocalizationTable localization, string fontPath) {
+/// <param name="chooseGame">
+/// Stands in for the chooser in tests, given each game with the install found for it and whether "Don't ask again" starts
+/// ticked; null for <see cref="GameChooser.Run"/>.
+/// </param>
+sealed class StartupInstall(IReadOnlyList<IGameModule> games, HostOptions options, LocalizationTable localization, string fontPath,
+		Func<IReadOnlyList<(GameIdentity Game, string? Found)>, bool, (GameIdentity? Game, bool DontAskAgain)>? chooseGame = null) {
 	/// <summary>The install root to run, or null when the player quit or none could be found, which has been reported.</summary>
 	public string? Find() {
 		if (options.InstallPath is { } named) {
@@ -41,7 +48,8 @@ sealed class StartupInstall(IReadOnlyList<IGameModule> games, HostOptions option
 				game = fixedGame;
 			} else {
 				var found = games.Select(each => (each.Identity, Usable(each.Identity, RetailInstalls.Locate(each.Identity)))).ToList();
-				(var chosen, dontAskAgain) = GameChooser.Run(localization, fontPath, found, dontAskAgain);
+				(var chosen, dontAskAgain) = chooseGame?.Invoke(found, dontAskAgain)
+					?? GameChooser.Run(localization, fontPath, found, dontAskAgain);
 				if (chosen == null) {
 					return null;
 				}

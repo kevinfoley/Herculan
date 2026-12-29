@@ -9,9 +9,12 @@ namespace Herculan.Engine.Platform;
 /// </summary>
 public static class UserConfig {
 	/// <summary>The folder. It may not exist yet: <see cref="Write"/> creates it.</summary>
-	public static string Folder => Path.Combine(
+	public static string Folder => FolderOverride ?? Path.Combine(
 		Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.DoNotVerify),
 		"Herculan");
+
+	/// <summary>A folder that stands in for the player's, so that tests leave the real settings alone; null for the real one.</summary>
+	internal static string? FolderOverride { get; set; }
 
 	/// <summary>The path of a file in <see cref="Folder"/>.</summary>
 	/// <param name="fileName">The file's name.</param>
