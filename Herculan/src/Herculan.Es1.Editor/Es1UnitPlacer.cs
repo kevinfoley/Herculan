@@ -9,12 +9,12 @@ namespace Herculan.Es1.Editor;
 /// <param name="source">The mission.</param>
 /// <param name="units">What builds a drag's ghost.</param>
 /// <param name="catalog">The types the install has.</param>
-/// <param name="index"><inheritdoc cref="UnitPlacer" path="/param[@name='index']/node()"/></param>
-/// <param name="history"><inheritdoc cref="UnitPlacer" path="/param[@name='history']/node()"/></param>
-/// <param name="sync"><inheritdoc cref="UnitPlacer" path="/param[@name='sync']/node()"/></param>
-/// <param name="selection"><inheritdoc cref="UnitPlacer" path="/param[@name='selection']/node()"/></param>
+/// <param name="index"><inheritdoc cref="MemberPlacer" path="/param[@name='index']/node()"/></param>
+/// <param name="history"><inheritdoc cref="MemberPlacer" path="/param[@name='history']/node()"/></param>
+/// <param name="sync"><inheritdoc cref="MemberPlacer" path="/param[@name='sync']/node()"/></param>
+/// <param name="selection"><inheritdoc cref="MemberPlacer" path="/param[@name='selection']/node()"/></param>
 internal sealed class Es1UnitPlacer(int row, Es1MissionDocument source, Es1Units units, Es1UnitCatalog catalog, Es1MissionIndex index,
-		EditHistory history, SceneSync sync, SelectionState selection) : UnitPlacer(index, history, sync, selection) {
+		EditHistory history, SceneSync sync, SelectionState selection) : MemberPlacer(index, history, sync, selection) {
 	/// <inheritdoc/>
 	public override string? WhyNoAdd => Es1UnitGroups.WhyNoAdd(source, row);
 
@@ -40,6 +40,20 @@ internal sealed class Es1UnitPlacer(int row, Es1MissionDocument source, Es1Units
 				? Es1UnitGroups.Join(source, row, group, (short)typeIndex, x, y, out unit)
 				: Es1UnitGroups.Create(source, row, (short)typeIndex, (short)team, x, y, out unit),
 			() => new ObjectKey(row, unit));
+	}
+
+	/// <inheritdoc/>
+	public override string? WhyNotFillSlot(short group, int slot) => Es1UnitGroups.WhyNoFillSlot(source, row, group, slot);
+
+	/// <inheritdoc/>
+	protected override string? JoinSlot(int typeIndex, short group, int slot) {
+		if (!Es1UnitGroups.Knows(row, typeIndex)) {
+			return NoType(typeIndex);
+		}
+
+		short unit = -1;
+		return Commit(typeIndex, () => Es1UnitGroups.JoinSlot(source, row, group, slot, (short)typeIndex, out unit),
+			() => new ObjectKey(row, unit), select: false);
 	}
 
 	/// <inheritdoc/>

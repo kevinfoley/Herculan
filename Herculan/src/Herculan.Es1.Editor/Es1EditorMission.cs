@@ -51,9 +51,65 @@ internal sealed class Es1EditorMission : OpenMission {
 		AreaPlacing = new AreaPlacing(areas, drape);
 		Placing.Blocked = () => AreaPlacing.Active;
 		AreaPlacing.Blocked = () => Placing.Active;
+		var deleter = new ObjectDeleter(source, Index, History, Sync, referrers);
+		var members = new MemberMover(new Es1MemberMoves(source), Index, History, Sync);
+		var sides = new SideChanger(source, Index, History, Sync);
+		var orders = new Es1OrderEditor(source, History, Sync);
+		var types = new Es1TypeEditor(source, History, Sync);
+		var formations = new Es1FormationEditor(source, Index, tables, History, Sync);
+		var startingConditions = new StartingConditionEditor(source, History, Sync);
+		var headings = new HeadingEditor(source, History, Sync);
+		var actions = new Es1ActionEditor(source, History, Sync, Selection);
+		var conditions = new ConditionEditor(source, Index, Names, History, Sync, Selection);
+		var tableEditor = new RandomTableEditor(source, Index, History, Sync, Selection);
+		var presence = new PresenceEditor(source, Index, History, Sync, referrers, () => IsCampaign(name));
+		var randomTables = new RandomTables(source, Index, Names);
+
+		var labels = Es1CampaignVariableLabels.Instance;
+		var sentences = new PresenceSentences(labels);
+		var links = new PanelLinks(Index, Names, Selection);
+		var sharers = new PointSharers(source, Index, links);
+		var tableView = new RandomTableView(tableEditor, randomTables, links);
+		var presentWhen = new PresentWhenView(presence, links, labels);
+		var team = new TeamField(Index, sides);
+		var heading = new HeadingField(headings, sentences);
+		var ordersView = new Es1OrdersView(Index, orders, links);
+		var trigger = new Es1TriggerSummary(Index, links);
+		var placed = new Es1ObjectView(Index, Rules, links, Mover, team, deleter, members, presentWhen, presence, tableView, actions,
+			new StartingConditionField(startingConditions, sentences), heading, catalog, types, ordersView);
+		var group = new Es1GroupView(Index, Rules, links, Mover, team, presentWhen, presence, actions, sharers, heading,
+			new FormationField(formations), new Es1GroupSlotsView(source, Index, links, deleter, catalog, types, Placers), groupDeleter,
+			ordersView);
+		var route = new Es1RouteView(Index, Rules, Selection, Mover, routes, Placing, orders, links, sharers, tableView.DrawRouteTable);
+		var area = new TriggerAreaView(Index, Rules, Mover, areas, AreaPlacing, actions, trigger.DrawLinked, links, sharers);
+		var condition = new ConditionView(conditions, links, tableView, labels);
+		Properties = new PropertiesPanel(Selection, [
+			new SelectionView<ObjectSelection>("Object", _ => true, selected => {
+				if (Index.ObjectOf(selected) is { } found) {
+					placed.Draw(found);
+				}
+			}),
+			new SelectionView<GroupSelection>("Group", selected => Index.Group(selected.Guid) != null, selected => group.Draw(selected.Guid)),
+			new SelectionView<AreaSelection>("Trigger area", selected => source.Layout.Entry(MissionSchema.AreaRow, selected.Guid) != null,
+				selected => area.Draw(selected.Guid)),
+			new SelectionView<ActionSelection>("Trigger", selected => Index.Action(selected.Guid) != null, selected => trigger.Draw(selected.Guid)),
+			new SelectionView<RouteSelection>("Route", selected => source.Layout.Entry(MissionSchema.RouteRow, selected.Guid) != null, route.Draw),
+			new SelectionView<ConditionSelection>("Condition", _ => true, selected => condition.Draw(selected.Guid)),
+		]);
+		Outliner = new MissionOutliner([
+			new GroupSection(Index, Selection, Names, "Structures"),
+			new RecordSection(Index, Selection, "Trigger areas", "areas", MissionSchema.AreaRow, Names.Area,
+				guid => new AreaSelection(guid), () => AreaPlacing.DrawStartButtons(small: true)),
+			new RecordSection(Index, Selection, "Triggers", "actions", MissionSchema.ActionRow, Names.Trigger,
+				guid => new ActionSelection(guid), () => { }),
+			new RecordSection(Index, Selection, "Routes", "routes", MissionSchema.RouteRow, Names.Route,
+				guid => new RouteSelection(guid), Placing.DrawStartButton),
+			new RandomTableSection(source, Index, Selection, randomTables),
+			new ConditionSection(Index, Selection, conditions),
+		]);
 		Tools = [
-			new ObjectDeleteTool(new ObjectDeleter(source, Index, History, Sync, referrers), Index, Names), groupDeleter, routes, areas,
-			Placing, AreaPlacing,
+			new ObjectDeleteTool(deleter, Index, Names), groupDeleter, members, orders, types, formations, startingConditions, headings,
+			actions, conditions, tableEditor, presence, .. Placers.Values, routes, areas, Placing, AreaPlacing,
 		];
 		Modes = [Placing, AreaPlacing, new MoveGizmo(Selection, Mover)];
 	}
@@ -90,6 +146,12 @@ internal sealed class Es1EditorMission : OpenMission {
 
 	/// <summary>Moves what stands on a point.</summary>
 	public Es1PointMover Mover { get; }
+
+	/// <summary>The "Properties" panel.</summary>
+	public PropertiesPanel Properties { get; }
+
+	/// <summary>The "Mission" panel.</summary>
+	public MissionOutliner Outliner { get; }
 
 	/// <summary>What the editor calls the mission's records.</summary>
 	public Es1MissionNames Names { get; }
@@ -181,6 +243,9 @@ internal sealed class Es1EditorMission : OpenMission {
 			return null;
 		}
 	}
+
+	// Whether a mission is one of the campaign's, whose names start with their Battleset and career (B0_C0_1A).
+	private static bool IsCampaign(string name) => name is ['B' or 'b', >= '0' and <= '9', '_', 'C' or 'c', ..];
 
 	// The ground the units and the zone's shapes stand on.
 	private static Es1Ground GroundOf(Es1MissionIndex index, Es1ZoneScene scene) {

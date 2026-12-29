@@ -51,6 +51,16 @@ public static class Es1Field {
 		_ => throw NotARoster(row),
 	};
 
+	/// <summary>The weapon on a HERC's hardpoint.</summary>
+	/// <param name="hardpoint">The hardpoint, below 10.</param>
+	public static MsnField MechWeapon(int hardpoint) => Mech(Es1Mech.WeaponsWord + hardpoint, mech => mech.Words32[hardpoint],
+		(mech, value) => mech.Words32[hardpoint] = value);
+
+	/// <summary>The ammunition type of a HERC's hardpoint.</summary>
+	/// <param name="hardpoint">The hardpoint, below 10.</param>
+	public static MsnField MechAmmunition(int hardpoint) => Mech(Es1Mech.AmmunitionWord + hardpoint, mech => mech.Words4E[hardpoint],
+		(mech, value) => mech.Words4E[hardpoint] = value);
+
 	/// <summary>The starting condition of a HERC.</summary>
 	public static MsnField MechStartingCondition { get; } = Mech(Es1Mech.StartingConditionWord, mech => mech.Word68,
 		(mech, value) => mech.Word68 = value);
@@ -77,6 +87,16 @@ public static class Es1Field {
 	/// <summary>A group's formation.</summary>
 	public static MsnField GroupFormation { get; } = Group(Es1Group.FormationWord, group => group.Word30,
 		(group, value) => group.Word30 = value);
+
+	/// <summary>A group's order (<see cref="Es1Group.Word32"/>).</summary>
+	public static MsnField GroupOrder { get; } = Group(Es1Group.OrderWord, group => group.Word32, (group, value) => group.Word32 = value);
+
+	/// <summary>The kind of a group's target (<see cref="Es1Group.Ref4ERow"/>).</summary>
+	public static MsnField GroupTargetKind { get; } = Group(Es1Group.TargetKindWord, group => group.Ref4ERow,
+		(group, value) => group.Ref4ERow = value);
+
+	/// <summary>A group's target, a record of the row its kind names.</summary>
+	public static MsnField GroupTarget { get; } = Group(Es1Group.TargetRefWord, group => group.Ref4E, (group, value) => group.Ref4E = value);
 
 	/// <summary>The action a group waits on (docs/es1/simulation/mission-groups.md#the-group-record).</summary>
 	public static MsnField GroupWaitsOn { get; } = Group(Es1Group.ActionRefWord, group => group.ActionRef,

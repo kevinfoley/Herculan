@@ -17,8 +17,7 @@ namespace Herculan.Es1.Editor;
 
 /// <summary>
 /// ES1's half of the mission editor (<see cref="EditorGame"/>): its missions from the shell's archives and those saved into
-/// the install, their sky, ground, zone shapes and units, the Toolbox, and the load Play hands the game. There are no other
-/// panels yet, and no mission can be made.
+/// the install, their sky, ground, zone shapes and units, the panels, and the load Play hands the game. No mission can be made yet.
 /// </summary>
 internal sealed class Es1EditorGame : EditorGame {
 	private readonly string _installRoot;
@@ -161,13 +160,15 @@ internal sealed class Es1EditorGame : EditorGame {
 		mission.GroupOverlay.DrawLabels(input.Camera, _settings, mission.Selection);
 	}
 
-	/// <summary>Draws the Toolbox, the only panel ES1's editor has yet.</summary>
+	/// <summary>Draws the Mission panel, the Toolbox and the Properties panel.</summary>
 	/// <param name="input"><inheritdoc cref="EditorGame.DrawPanels" path="/param[@name='input']/node()"/></param>
 	/// <param name="display"><inheritdoc cref="EditorGame.DrawPanels" path="/param[@name='display']/node()"/></param>
 	/// <param name="top"><inheritdoc cref="EditorGame.DrawPanels" path="/param[@name='top']/node()"/></param>
 	/// <param name="owner"><inheritdoc cref="EditorGame.DrawPanels" path="/param[@name='owner']/node()"/></param>
 	public override void DrawPanels(ViewportInput input, Vector2 display, float top, nint owner) {
 		if (_mission is { } mission) {
+			mission.Outliner.Draw(display, top);
+			mission.Properties.Draw(display, top);
 			_toolbox.Draw(display, top, mission, group => mission.Names.GroupBrief(group).Full);
 		}
 	}

@@ -115,25 +115,49 @@ public static class Es1UnitGroups {
 	/// <exception cref="InvalidOperationException"><see cref="WhyNoAdd"/> refuses it, or the group would hunt the player's squad in a mission without one.</exception>
 	public static MsnEdit Create(Es1MissionDocument document, int row, short type, short side, int x, int y, out short unit) {
 		Require(WhyNoAdd(document, row));
-		short squad = document.Layout.Squad;
-		if (squad == -1 && row != MissionSchema.StructureRow && side == CybridSide) {
-			throw new InvalidOperationException("The mission has no group 0, the player's squad, for the new group to hunt.");
-		}
-
+		RequireSquad(document, row, side);
 		short added = -1;
 		var change = document.Change(() => {
 			document.Append(row, Unit(row, type), out added);
-			var group = Group(row, added, side, squad);
-			if (row == MissionSchema.StructureRow) {
-				group.PointRef = Point(document, x, y);
-			} else {
-				group.WaypointGroupRef = RouteEditing.Append(document, [(x, y)], closed: false);
-			}
-
-			document.Append(MissionSchema.GroupRow, group, out _);
+			AppendGroup(document, row, added, side, (x, y, 0), heading: -1);
 		});
 		unit = added;
 		return change;
+	}
+
+	/// <summary>
+	/// Appends the group of one unit with its first order, inside the caller's <see cref="MissionDocument.Change"/>: a HERC or
+	/// flyer on a route of one waypoint and a structure on a point of its own. Answers the group's GUID.
+	/// </summary>
+	/// <param name="document">The mission document.</param>
+	/// <param name="row">The unit's roster row.</param>
+	/// <param name="unit">The unit's GUID.</param>
+	/// <param name="side">The group's side.</param>
+	/// <param name="at">Where it stands. A flyer's waypoint keeps its height, 0 being the default altitude.</param>
+	/// <param name="heading">The heading it references, or <c>-1</c> for none.</param>
+	/// <exception cref="InvalidOperationException">The group would hunt the player's squad in a mission without one.</exception>
+	internal static short AppendGroup(Es1MissionDocument document, int row, short unit, short side, (int X, int Y, int Z) at, short heading) {
+		RequireSquad(document, row, side);
+		var group = Group(row, unit, side, document.Layout.Squad);
+		group.HeadingRef = heading;
+		if (row == MissionSchema.StructureRow) {
+			group.PointRef = Point(document, at.X, at.Y);
+		} else {
+			group.WaypointGroupRef = RouteEditing.Append(document, [(at.X, at.Y)], closed: false);
+			if (at.Z != 0) {
+				document.SetPoint(document.Waypoints(group.WaypointGroupRef)[0], at.X, at.Y, at.Z);
+			}
+		}
+
+		document.Append(MissionSchema.GroupRow, group, out short added);
+		return added;
+	}
+
+	// A Cybrid group's first order is against the player's squad.
+	private static void RequireSquad(Es1MissionDocument document, int row, short side) {
+		if (document.Layout.Squad == -1 && row != MissionSchema.StructureRow && side == CybridSide) {
+			throw new InvalidOperationException("The mission has no group 0, the player's squad, for the new group to hunt.");
+		}
 	}
 
 	/// <summary>
@@ -157,10 +181,49 @@ public static class Es1UnitGroups {
 			return notKind;
 		}
 
-		// FFORMS.DAT places three flyers beside the first, and the other two tables seven, a group's most.
-		int places = row == MissionSchema.FlyerRow ? 4 : document.Schema.MembersPerGroup;
+		int places = Places(document, row);
 		int slot = document.FreeMemberSlot(group);
 		return slot < 0 || slot >= places ? $"Its formation has places for {places} {units}, and each is taken." : null;
+	}
+
+	/// <summary>
+	/// How many members a formation of a kind places: <c>FFORMS.DAT</c> has three flyers beside the first, and the other two
+	/// tables seven, a group's most (docs/es1/formats/formations-dat.md#the-layouts).
+	/// </summary>
+	/// <param name="document">The mission document.</param>
+	/// <param name="row">The roster row.</param>
+	public static int Places(Es1MissionDocument document, int row) => row == MissionSchema.FlyerRow ? 4 : document.Schema.MembersPerGroup;
+
+	/// <summary>Why no unit can be put in a member slot of a group, or null when one can.</summary>
+	/// <param name="document">The mission document.</param>
+	/// <param name="row">The unit's roster row.</param>
+	/// <param name="group">The group's GUID.</param>
+	/// <param name="slot">The member slot.</param>
+	public static string? WhyNoFillSlot(Es1MissionDocument document, int row, short group, int slot) =>
+		WhyNoAdd(document, row) ?? WhyNoJoin(document, row, group)
+			?? (slot < 0 || slot >= Places(document, row) ? "Its formation has no such place."
+				: !document.MemberSlotFree(group, slot) ? "The slot is taken." : null);
+
+	/// <summary>
+	/// Adds a unit in a chosen member slot of a group, as one <see cref="MissionDocument.Change"/>, with no point of its own, so
+	/// it stands on the slot's place in the formation.
+	/// </summary>
+	/// <param name="document">The mission document.</param>
+	/// <param name="row">The unit's roster row.</param>
+	/// <param name="group">The group's GUID.</param>
+	/// <param name="slot">The member slot.</param>
+	/// <param name="type">The unit's type.</param>
+	/// <param name="unit">Receives the unit's GUID.</param>
+	/// <exception cref="InvalidOperationException"><see cref="WhyNoFillSlot"/> refuses it.</exception>
+	public static MsnEdit JoinSlot(Es1MissionDocument document, int row, short group, int slot, short type, out short unit) {
+		Require(WhyNoFillSlot(document, row, group, slot));
+		short added = -1;
+		var change = document.Change(() => {
+			document.Append(row, Unit(row, type), out added);
+			document.SetField(Es1Field.GroupMember(slot), group, added);
+		});
+		unit = added;
+		return change;
 	}
 
 	/// <summary>
@@ -191,6 +254,25 @@ public static class Es1UnitGroups {
 		unit = added;
 		return change;
 	}
+
+	/// <summary>
+	/// Makes a unit another type, as one <see cref="MissionDocument.Change"/>. A HERC takes the weapon fit and ammunition a new
+	/// one of the chassis gets, since a fit belongs to its chassis's hardpoints.
+	/// </summary>
+	/// <param name="document">The mission document.</param>
+	/// <param name="row">The unit's roster row.</param>
+	/// <param name="unit">The unit's GUID.</param>
+	/// <param name="type">The type, one <see cref="Knows"/> has a record for.</param>
+	public static MsnEdit SetType(Es1MissionDocument document, int row, short unit, short type) => document.Change(() => {
+		document.SetField(Es1Field.RosterType(row), unit, type);
+		if (row == MissionSchema.MechRow) {
+			var (weapons, ammunition) = Fits[type];
+			for (int hardpoint = 0; hardpoint < weapons.Length; hardpoint++) {
+				document.SetField(Es1Field.MechWeapon(hardpoint), unit, weapons[hardpoint]);
+				document.SetField(Es1Field.MechAmmunition(hardpoint), unit, ammunition[hardpoint]);
+			}
+		}
+	});
 
 	/// <summary>
 	/// The group of one new unit, with its first order. A Cybrid group is sent against the player's squad: HERCs search and destroy
