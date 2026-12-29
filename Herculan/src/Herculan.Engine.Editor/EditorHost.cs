@@ -906,7 +906,7 @@ public sealed class EditorHost {
 			ImGui.EndMenu();
 		}
 
-		if (ImGui.BeginMenu("Mission Settings", _mission != null)) {
+		if (ImGui.BeginMenu("Mission Settings", _mission != null && _game.MissionSettingsItems.Count > 0)) {
 			foreach (var item in _game.MissionSettingsItems) {
 				if (ImGui.MenuItem(item.Label, null, false, item.Enabled)) {
 					item.Choose();

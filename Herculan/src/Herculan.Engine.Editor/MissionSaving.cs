@@ -140,8 +140,8 @@ public abstract class MissionSaving {
 	/// <summary>Whether the open mission has changed since it was last saved or opened.</summary>
 	public bool Dirty => _mission?.History.Dirty == true;
 
-	/// <summary>Why Save, Save As and Export are unavailable, or null when they are.</summary>
-	public string? WhyNoSave => _mission == null ? "No mission is open." : null;
+	/// <summary>Why Save, Save As and Export are unavailable, or null when they are available.</summary>
+	public virtual string? WhyNoSave => _mission == null ? "No mission is open." : null;
 
 	/// <summary>Saves the mission under its own name.</summary>
 	public void Save() {

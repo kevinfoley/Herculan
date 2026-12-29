@@ -1,0 +1,190 @@
+using System.Numerics;
+using HercWorks.Core.Io;
+using HercWorks.Vol;
+using Herculan.Engine.Content;
+using Herculan.Engine.Input;
+using Herculan.Engine.Install;
+using Herculan.Engine.Render;
+using Herculan.Engine.View;
+using Herculan.Es1.Install;
+using Herculan.Es1.Shell;
+using Herculan.Es1.Sim;
+using Herculan.Es1.World;
+using Silk.NET.OpenGL;
+
+namespace Herculan.Es1.Editor;
+
+/// <summary>
+/// ES1's half of the mission editor (<see cref="EditorGame"/>): its missions from the shell's archives, and their sky, ground,
+/// zone shapes and units. What stands on a point can be selected and moved; there are no panels yet, and a mission can be neither
+/// saved nor made.
+/// </summary>
+internal sealed class Es1EditorGame : EditorGame {
+	private readonly Es1Build _build;
+	private readonly GameContent _shellContent;
+	private readonly GameContent _simulatorContent;
+	private readonly Es1UnitBuilder _builder;
+	private readonly Es1PlacementTables _tables;
+	private readonly Es1EditorSettings _settings = Es1EditorSettings.Load();
+
+	private Es1EditorMission? _mission;
+	private GL? _gl;
+	private SceneRenderer? _renderer;
+	private Es1SceneView? _view;
+	private Es1MissionDrawables? _drawables;
+
+	/// <param name="installRoot">The install the missions come from.</param>
+	/// <param name="disc">The disc mounted with the install, or null for the install alone.</param>
+	public Es1EditorGame(string installRoot, GameDisc? disc) {
+		_build = Es1Build.Of(installRoot);
+		_shellContent = Es1SingleMission.MountShell(installRoot, _build, GameLanguage.English, disc);
+		_simulatorContent = GameContent.MountInstall(installRoot, disc, Voln.DbsimProgram, GameLanguage.English, _build.MaxArchives);
+		_builder = Es1UnitBuilder.Load(_simulatorContent, _build, new Es1SimGlobals());
+		_tables = Es1PlacementTables.Load(_simulatorContent, _builder);
+		Saving = new Es1MissionSaving();
+		NewMission = new Es1NewMissionDialog(Saving);
+		PadPointer = JoystickMapFile.LoadForPlayer(CaseInsensitivePath.Combine(installRoot, Es1MissionFiles.DataFolder)).Mouse;
+	}
+
+	/// <inheritdoc/>
+	public override EditorSettings Settings => _settings;
+
+	/// <inheritdoc/>
+	public override EditorSettings ReadSettings() => Es1EditorSettings.Load();
+
+	/// <inheritdoc/>
+	public override GamepadMouseSettings PadPointer { get; }
+
+	/// <inheritdoc/>
+	public override string UnrestrictedNote => "Each Cybrid hardpoint offers any HERC weapon.";
+
+	/// <inheritdoc/>
+	public override string Controls =>
+		"RMB + mouse to look, WASD/arrows to move, Q/E down/up, Shift boosts, click to select, double-click to frame, V toggles top-down, where the mouse wheel zooms, "
+		+ "drag a selected object's, waypoint's, group's or trigger area's arrows to move it (Alt detaches a waypoint, group or area corner from what shares its point), "
+		+ "Ctrl+Z/Ctrl+Y undo/redo";
+
+	/// <summary>None: ES1's editor has no manual yet.</summary>
+	public override Stream? OpenManual() => null;
+
+	/// <inheritdoc/>
+	public override MissionSaving Saving { get; }
+
+	/// <inheritdoc/>
+	public override NewMissionDialog NewMission { get; }
+
+	/// <summary>The archives' missions alone.</summary>
+	public override IReadOnlyList<BrowsedMission> ListMissions() => MissionBrowser.Merge(Es1EditorMission.List(_shellContent), []);
+
+	/// <inheritdoc/>
+	public override OpenMission? Open(string file, out string? failure) =>
+		Es1EditorMission.Open(_shellContent, _simulatorContent, _builder, _tables, _build, file, out failure);
+
+	/// <summary>Makes nothing, and says why.</summary>
+	/// <param name="request"><inheritdoc cref="EditorGame.Create" path="/param[@name='request']/node()"/></param>
+	/// <param name="failure"><inheritdoc cref="EditorGame.Create" path="/param[@name='failure']/node()"/></param>
+	public override OpenMission? Create(NewMissionRequest request, out string? failure) {
+		failure = Es1NewMissionDialog.NotYet;
+		return null;
+	}
+
+	/// <inheritdoc/>
+	public override void Load(GL gl, SceneRenderer renderer, EditorCamera view) {
+		_gl = gl;
+		_renderer = renderer;
+	}
+
+	/// <inheritdoc/>
+	public override void Show(OpenMission mission) {
+		if (_gl == null || _renderer == null) {
+			throw new InvalidOperationException("The window has not loaded.");
+		}
+
+		var opened = (Es1EditorMission)mission;
+		_drawables?.Dispose();
+		_view?.Dispose();
+		_mission = opened;
+		_view = new Es1SceneView(_gl, _renderer, opened.Scene, _build.IsExpansion);
+		_drawables = new Es1MissionDrawables(_gl, _renderer, _simulatorContent, opened.Scene, _builder, opened.Index, _settings);
+		opened.Sync.Moved += _drawables.Move;
+		opened.Sync.Added += _drawables.Add;
+		opened.Sync.Removed += _drawables.Remove;
+		Console.WriteLine($"Mission {opened.Name}: zone {opened.Zone}, theater {opened.Source.Layout.HeaderWords[0]}. "
+			+ $"Placed {opened.Index.Objects.Count()} objects.");
+	}
+
+	/// <inheritdoc/>
+	public override void DrawScene(WireframeRenderer wireframe, ViewportInput input) {
+		if (_mission is not { } mission || _view is not { } view || _drawables is not { } drawables || _renderer is not { } renderer) {
+			return;
+		}
+
+		var selection = mission.Selection;
+		mission.Overlay.Highlight(renderer.Highlight, selection);
+		TeamDiscs.Fill(renderer.Discs, _settings.ShowTeamCircles ? drawables.Shown : []);
+		view.Draw(renderer, drawables, input.Camera, input.Fog, _settings.ShowGrid, (int)input.Size.X, (int)input.Size.Y);
+
+		mission.Overlay.Draw(wireframe, input.Camera, input.Aspect, _settings, selection);
+		mission.GroupOverlay.DrawObjects(wireframe, input.Camera, input.Aspect, _settings, selection);
+		mission.GroupOverlay.DrawSelectedGroup(wireframe, input.Camera, input.Aspect, selection);
+	}
+
+	/// <inheritdoc/>
+	public override void DrawLabels(ViewportInput input, Vector2 display) {
+		if (_mission is not { } mission) {
+			return;
+		}
+
+		mission.Overlay.DrawLabels(input.Camera, _settings, mission.Selection);
+		mission.GroupOverlay.DrawLabels(input.Camera, _settings, mission.Selection);
+	}
+
+	/// <summary>Draws nothing: ES1's editor has no panels yet.</summary>
+	/// <param name="input"><inheritdoc cref="EditorGame.DrawPanels" path="/param[@name='input']/node()"/></param>
+	/// <param name="display"><inheritdoc cref="EditorGame.DrawPanels" path="/param[@name='display']/node()"/></param>
+	/// <param name="top"><inheritdoc cref="EditorGame.DrawPanels" path="/param[@name='top']/node()"/></param>
+	/// <param name="owner"><inheritdoc cref="EditorGame.DrawPanels" path="/param[@name='owner']/node()"/></param>
+	public override void DrawPanels(ViewportInput input, Vector2 display, float top, nint owner) {
+	}
+
+	/// <summary>Makes no edit, since no panel asks for one.</summary>
+	/// <param name="input"><inheritdoc cref="EditorGame.RunRequests" path="/param[@name='input']/node()"/></param>
+	public override void RunRequests(ViewportInput input) {
+	}
+
+	/// <inheritdoc/>
+	public override IReadOnlyList<EditorMenuItem> ExportItems => [];
+
+	/// <inheritdoc/>
+	public override IReadOnlyList<EditorMenuItem> EditItems => [];
+
+	/// <summary>Every toggle but <see cref="ViewToggle.BasePads"/>, which ES1 has none of (docs/es1/formats/formations-dat.md).</summary>
+	public override IReadOnlyList<IReadOnlyList<ViewToggle>> ViewToggles { get; } = [
+		[ViewToggle.Fog, ViewToggle.Grid],
+		[ViewToggle.TriggerAreas, ViewToggle.Routes, ViewToggle.PlayArea, ViewToggle.TeamCircles],
+	];
+
+	/// <inheritdoc/>
+	public override IReadOnlyList<EditorMenuItem> MissionSettingsItems => [];
+
+	/// <summary>Draws nothing: Play takes the difficulty the game's own MISSION PARAMS menu last set (docs/es1/shell/single-mission.md).</summary>
+	public override void DrawDifficulty() {
+	}
+
+	/// <inheritdoc/>
+	public override IReadOnlyList<string> PlayFlags => [];
+
+	/// <summary>Readies nothing, and says why: ES1's game does not open the editor yet.</summary>
+	/// <param name="mission"><inheritdoc cref="EditorGame.PreparePlay" path="/param[@name='mission']/node()"/></param>
+	/// <param name="failure"><inheritdoc cref="EditorGame.PreparePlay" path="/param[@name='failure']/node()"/></param>
+	public override bool PreparePlay(string mission, out string? failure) {
+		failure = "The game cannot take a mission from the editor yet.";
+		return false;
+	}
+
+	/// <inheritdoc/>
+	public override void Dispose() {
+		_drawables?.Dispose();
+		_view?.Dispose();
+	}
+}

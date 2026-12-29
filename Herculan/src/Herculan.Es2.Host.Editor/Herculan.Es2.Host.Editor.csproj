@@ -10,6 +10,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Herculan.Es1.Editor\Herculan.Es1.Editor.csproj" />
     <ProjectReference Include="..\Herculan.Es2.Editor\Herculan.Es2.Editor.csproj" />
     <!-- The game, built beside the editor for Play to start as a program of its own (PlayInGame). -->
     <ProjectReference Include="..\Herculan.Engine.Host\Herculan.Engine.Host.csproj" />

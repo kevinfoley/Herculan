@@ -136,7 +136,7 @@ public abstract class EditorGame : IDisposable {
 	/// <summary>View's toggles under "Top-down", in the groups its separators make.</summary>
 	public abstract IReadOnlyList<IReadOnlyList<ViewToggle>> ViewToggles { get; }
 
-	/// <summary>The Mission Settings menu's items, with a mission shown.</summary>
+	/// <summary>The Mission Settings menu's items, with a mission shown; the menu is disabled without any.</summary>
 	public abstract IReadOnlyList<EditorMenuItem> MissionSettingsItems { get; }
 
 	/// <summary>Draws the choice of difficulty Play plays at, inside the open Play menu.</summary>
