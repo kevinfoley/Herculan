@@ -1,5 +1,5 @@
 using HercWorks.Core.Data.File.Dat.Sim;
-using HercWorks.Help.Html;
+using HercWorks.Png;
 using Herculan.Engine.Platform;
 
 namespace Herculan.Es2.Editor;

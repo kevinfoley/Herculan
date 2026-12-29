@@ -1,7 +1,7 @@
 using System.Buffers.Binary;
 using System.IO.Compression;
 
-namespace HercWorks.Help.Html;
+namespace HercWorks.Png;
 
 /// <summary>A decoded picture.</summary>
 /// <param name="Width">Its width in pixels.</param>

@@ -1,4 +1,4 @@
-using HercWorks.Help.Html;
+using HercWorks.Png;
 using Herculan.Es2.Editor;
 using Xunit;
 

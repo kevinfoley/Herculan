@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>HercWorks.Png</RootNamespace>
+    <AssemblyName>HercWorks.Png</AssemblyName>
+    <!-- Deliberately no AllowUnsafeBlocks: the decoder reads files from outside, as HercWorks.Help does. -->
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <!-- No PackageReference and no ProjectReference, on purpose: HercWorks.Help references this assembly, and depends on
+       nothing else but the BCL (docs/herculan/online-manual.md, "Security posture"). -->
+
+</Project>

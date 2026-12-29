@@ -1,4 +1,4 @@
-using HercWorks.Help.Html;
+using HercWorks.Png;
 using Xunit;
 
 namespace HercWorks.Help.Tests;

@@ -17,7 +17,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Herculan.Engine\Herculan.Engine.csproj" />
     <ProjectReference Include="..\Herculan.Es1\Herculan.Es1.csproj" />
-    <ProjectReference Include="..\HercWorks.Help\HercWorks.Help.csproj" />
+    <ProjectReference Include="..\HercWorks.Png\HercWorks.Png.csproj" />
     <ProjectReference Include="..\Herculan.Es2.Editor\Herculan.Es2.Editor.csproj" />
     <ProjectReference Include="..\Herculan.Es2\Herculan.Es2.csproj" />
   </ItemGroup>

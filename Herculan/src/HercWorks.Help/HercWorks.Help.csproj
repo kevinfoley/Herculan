@@ -16,8 +16,12 @@
     <InternalsVisibleTo Include="HercWorks.Help.Tests" />
   </ItemGroup>
 
-  <!-- No PackageReference and no ProjectReference, on purpose. This assembly parses hostile input,
-       so it depends on nothing but the BCL: there is no transitive code to audit, and it can be
-       referenced from both solutions without dragging either one's dependencies into the other. -->
+  <!-- No PackageReference and no ProjectReference but this one, on purpose. This assembly parses hostile
+       input, so it depends on nothing but the BCL and HercWorks.Png, which itself depends on nothing but
+       the BCL: there is no other transitive code to audit, and it can be referenced from both solutions
+       without dragging either one's dependencies into the other. -->
+  <ItemGroup>
+    <ProjectReference Include="..\HercWorks.Png\HercWorks.Png.csproj" />
+  </ItemGroup>
 
 </Project>

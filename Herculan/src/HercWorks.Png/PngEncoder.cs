@@ -1,12 +1,11 @@
 using System.Buffers.Binary;
 using System.IO.Compression;
 
-namespace HercWorks.Help.Html;
+namespace HercWorks.Png;
 
 /// <summary>
-/// Writes a 24-bit RGB PNG — the one format the browser needs for the manual's pictures, and small
-/// enough to write here rather than take a dependency for. Public for the engine host's PrtScn files, so there is
-/// one encoder rather than two.
+/// Writes a 24-bit RGB or 8-bit grayscale PNG, a format small enough to write here rather than take a dependency for. The
+/// manual's pictures, the engine host's [PrtScn] files and the mission editor's terrain images are all written by it.
 /// </summary>
 public static class PngEncoder {
 	private static readonly byte[] Signature = [0x89, (byte)'P', (byte)'N', (byte)'G', 0x0D, 0x0A, 0x1A, 0x0A];
