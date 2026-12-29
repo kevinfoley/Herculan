@@ -22,28 +22,39 @@ namespace Herculan.Es1.Render;
 /// </summary>
 public sealed class Es1FlyerDraw : IDisposable {
 	private readonly Es1ZoneScene _scene;
-	private readonly Es1AppliedDetail _detail;
+	private readonly Func<Es1DetailSetting> _detail;
 	private readonly List<IDisposable> _owned = new();
+	private readonly GL _gl;
+	private readonly Dictionary<Es1FlyerType, TypePieces> _types = new();
 	private readonly List<FlyerItems> _flyers = new();
 
 	/// <summary>Uploads each flyer type's shape and lists an item set for each flyer of the flyers.</summary>
 	/// <param name="gl">The GL context.</param>
 	/// <param name="scene">The zone scene.</param>
 	/// <param name="flyers">The flyers.</param>
-	/// <param name="detail">The detail setting the flyers are drawn at, read on every <see cref="Update"/>.</param>
-	public Es1FlyerDraw(GL gl, Es1ZoneScene scene, IEnumerable<Es1Flyer> flyers, Es1AppliedDetail detail) {
+	/// <param name="detail">Reads the detail setting the flyers are drawn at, on every <see cref="Update"/>.</param>
+	public Es1FlyerDraw(GL gl, Es1ZoneScene scene, IEnumerable<Es1Flyer> flyers, Func<Es1DetailSetting> detail) {
 		_scene = scene;
 		_detail = detail;
-		var types = new Dictionary<Es1FlyerType, TypePieces>();
+		_gl = gl;
 		foreach (var flyer in flyers) {
-			if (!types.TryGetValue(flyer.Type, out var pieces)) {
-				pieces = Upload(gl, flyer.Type);
-				types[flyer.Type] = pieces;
-			}
-
-			_flyers.Add(new FlyerItems(flyer, pieces));
+			Add(flyer);
 		}
 	}
+
+	/// <summary>Draws a flyer from the next <see cref="Update"/> on, uploading its type's shape if no flyer before it had it.</summary>
+	/// <param name="flyer">The flyer.</param>
+	public void Add(Es1Flyer flyer) {
+		if (!_types.TryGetValue(flyer.Type, out var pieces)) {
+			_types[flyer.Type] = pieces = Upload(_gl, flyer.Type);
+		}
+
+		_flyers.Add(new FlyerItems(flyer, pieces));
+	}
+
+	/// <summary>Stops drawing a flyer. Its type's shape stays uploaded.</summary>
+	/// <param name="flyer">The flyer.</param>
+	public void Remove(Es1Flyer flyer) => _flyers.RemoveAll(items => items.Flyer == flyer);
 
 	/// <summary>The flyers' items, in the order the live object list holds the flyers.</summary>
 	public IEnumerable<SceneItem> Items => _flyers.SelectMany(flyer => flyer.Items);
@@ -54,15 +65,14 @@ public sealed class Es1FlyerDraw : IDisposable {
 
 	/// <summary>
 	/// Every flyer placed and culled for the camera, each detail level picked under a focal length of
-	/// 2^focalShift; with the flat-ramps flag each takes <c>WorldShades_ResetRamps</c>' ramps
-	/// (<see cref="Es1Shading.FlatRamps"/>) rather than its distance band's.
+	/// 2^focalShift.
 	/// </summary>
 	/// <param name="camera">The camera.</param>
 	/// <param name="focalShift">The focal length's shift.</param>
-	/// <param name="flatRamps">Whether each flyer takes the flat ramps.</param>
-	public void Update(Camera camera, int focalShift, bool flatRamps = false) {
+	/// <param name="banding">How the distance picks the ramps and culls.</param>
+	public void Update(Camera camera, int focalShift, Es1Banding banding = Es1Banding.Frame) {
 		foreach (var flyer in _flyers) {
-			flyer.Update(camera, _scene.Shading, _detail.Setting.ObjectBias, focalShift, flatRamps);
+			flyer.Update(camera, _scene.Shading, _detail(), focalShift, banding);
 		}
 	}
 
@@ -121,12 +131,12 @@ public sealed class Es1FlyerDraw : IDisposable {
 
 		public IEnumerable<SceneItem> Items => _pieces.Select(entry => entry.Item);
 
-		public void Update(Camera camera, Es1Shading shading, int bias, int focalShift, bool flat) {
+		public void Update(Camera camera, Es1Shading shading, Es1DetailSetting setting, int focalShift, Es1Banding banding) {
 			_frame = Flyer.Frame;
 			int distance = camera.Position.ApproxDistanceTo(Flyer.Position);
-			bool drawn = Flyer.Position.Z >= 0 && !shading.IsBeyondLastBand((byte)Es1Flyer.TypeTag, distance)
+			bool drawn = Flyer.Position.Z >= 0 && shading.IsDrawnAt(banding, (byte)Es1Flyer.TypeTag, distance)
 				&& Flyer.Group?.Action == null;
-			var repointed = flat ? shading.FlatRamps : shading.RampsFor((byte)Es1Flyer.TypeTag, distance);
+			var repointed = shading.RampsFor(banding, (byte)Es1Flyer.TypeTag, distance);
 			// The effect lights are picked by its position and slot +0x14's radius.
 			var anchor = (Flyer.Position, (int)Flyer.ShapeRadius);
 			bool perspective = Es1MechModels.PerspectiveTextureMapping;
@@ -135,7 +145,7 @@ public sealed class Es1FlyerDraw : IDisposable {
 				item.TextureWalk = Es1MechModels.WalkOf(piece, perspective);
 				item.RepointedRamps = repointed;
 				item.LightAnchor = anchor;
-				item.Visible = drawn && OnScreen(piece.Gate, camera, focalShift, bias);
+				item.Visible = drawn && OnScreen(piece.Gate, camera, focalShift, setting);
 			}
 		}
 
@@ -146,8 +156,8 @@ public sealed class Es1FlyerDraw : IDisposable {
 		/// <param name="gate">The cell gate.</param>
 		/// <param name="camera">The camera.</param>
 		/// <param name="focalShift">The focal length's shift.</param>
-		/// <param name="bias">The detail bias.</param>
-		private bool OnScreen(CellGate gate, Camera camera, int focalShift, int bias) {
+		/// <param name="setting">The detail setting.</param>
+		private bool OnScreen(CellGate gate, Camera camera, int focalShift, Es1DetailSetting setting) {
 			if (gate.IsGated && gate.Frame != 0) {
 				return false;
 			}
@@ -157,7 +167,7 @@ public sealed class Es1FlyerDraw : IDisposable {
 			}
 
 			int eye = Es1ShapeDetail.EyeDistance(NodeFrame(detail.TransformId), camera.Position);
-			return Es1ShapeDetail.SelectLevel(detail, eye, focalShift, bias) == gate.Level;
+			return Es1ShapeDetail.SelectLevel(detail, eye, focalShift, setting.ObjectBias, setting.AlwaysFinest) == gate.Level;
 		}
 
 		/// <summary>A node's rest transform in front of the flyer's frame, in world units; the frame alone for -1.</summary>

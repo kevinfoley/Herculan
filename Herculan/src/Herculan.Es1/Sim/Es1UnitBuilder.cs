@@ -113,7 +113,8 @@ public sealed class Es1UnitBuilder {
 			return null;
 		}
 
-		var mech = new Es1Mech(type, Globals.DwellJitter, Globals.FlatObjects);
+		// No flat pool, the user's choice: its 150 places are one mission's, and a long editing session builds more HERCs than that.
+		var mech = new Es1Mech(type, Globals.DwellJitter);
 		Fit(mech, record);
 		DeleteEffects();
 		return mech;

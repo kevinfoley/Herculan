@@ -22,6 +22,15 @@ namespace Herculan.Es1.Render;
 /// <c>g_TSDetailBiasForStructures</c> (<c>000bc198</c>), the same value.
 /// </param>
 public readonly record struct Es1DetailSetting(int SizeScaleQ10, int RootBias, int MountBias, int ObjectBias) {
+	/// <summary>
+	/// Root 0 and every <c>TSDetailPart</c>'s finest level at any distance: the mission editor's, as ES2's editor draws, the user's
+	/// choice. No option value sets it.
+	/// </summary>
+	public static Es1DetailSetting Finest => FromOption(byte.MaxValue) with { AlwaysFinest = true };
+
+	/// <summary>Whether distance picks nothing (<see cref="Finest"/>).</summary>
+	public bool AlwaysFinest { get; init; }
+
 	/// <summary><c>ShapeDetail_ScaleKeys</c> (<c>00096bc4</c>) and <c>ShapeDetail_BiasKeys</c> (<c>00096bdc</c>), which hold the same five.</summary>
 	private static readonly int[] Keys = [50, 100, 150, 200, 300];
 
@@ -117,7 +126,7 @@ public static class Es1ShapeDetail {
 	/// <param name="rangeFactor">The scale's multiplier, <see cref="RangeFactor"/> for a drawn frame.</param>
 	public static int SelectRoot(int rootCount, int radius, int distance, Es1DetailSetting setting,
 			IReadOnlyList<int> thresholds, int focalShift = FocalShift, int rangeFactor = 1) {
-		if (rootCount <= 0) {
+		if (rootCount <= 0 || setting.AlwaysFinest) {
 			return 0;
 		}
 
@@ -141,8 +150,9 @@ public static class Es1ShapeDetail {
 	/// <param name="eye">The eye's distance in the part's node.</param>
 	/// <param name="focalShift">The focal length's shift.</param>
 	/// <param name="bias">The detail bias.</param>
-	public static int SelectLevel(PartDetail detail, int eye, int focalShift, int bias) =>
-		detail.Select(eye, 1 << focalShift, bias, PartDetail.SizeScaleQ10 * RangeFactor);
+	/// <param name="finest">Whether it is the finest level at any distance (<see cref="Es1DetailSetting.AlwaysFinest"/>).</param>
+	public static int SelectLevel(PartDetail detail, int eye, int focalShift, int bias, bool finest = false) =>
+		finest ? detail.LevelCount - 1 : detail.Select(eye, 1 << focalShift, bias, PartDetail.SizeScaleQ10 * RangeFactor);
 
 	/// <summary>
 	/// <c>Math_FastMagnitude3D</c> of the eye in the space the node places in the world: what the LOD root

@@ -1,4 +1,5 @@
 using HercWorks.Core.Data.File.Dat.Sim;
+using Herculan.Engine.Numerics;
 
 namespace Herculan.Es1.Sim;
 
@@ -15,6 +16,28 @@ public static class Es1Footfalls {
 
 	/// <summary>The death arm's threshold index (file offset 156) and its latch, <c>+0x24e</c>.</summary>
 	private const int DeathIndex = 3, DeathLatch = 4;
+
+	/// <summary>
+	/// Puts every shadow of a machine under the part it follows, as <see cref="PlaceLegsOnGround"/> does and with no footfall, for
+	/// a machine the mission editor stands with nothing simulated.
+	/// </summary>
+	/// <param name="mech">The machine.</param>
+	public static void PlaceShadows(Es1Mech mech) {
+		var frame = mech.Frame;
+		foreach (var shadow in mech.Shadows) {
+			if (shadow != null) {
+				PlaceShadow(mech, frame, shadow);
+			}
+		}
+	}
+
+	// Puts <shadow> under the part it follows, and answers the part's transform in the machine's frame.
+	private static Transform3 PlaceShadow(Es1Mech mech, in Transform3 frame, Es1Shadow shadow) {
+		var node = mech.PartTransform(shadow.PartId);
+		shadow.Position = frame.TransformPoint(node.X, node.Y, node.Z);
+		shadow.Heading = mech.Rotation.Z;
+		return node;
+	}
 
 	/// <summary>
 	/// <c>Mech_PlaceLegsOnGround</c>. A part the shape lacks takes the identity's translation, where retail reads address
@@ -34,9 +57,7 @@ public static class Es1Footfalls {
 				continue;
 			}
 
-			var node = mech.PartTransform(shadow.PartId);
-			shadow.Position = frame.TransformPoint(node.X, node.Y, node.Z);
-			shadow.Heading = mech.Rotation.Z;
+			var node = PlaceShadow(mech, frame, shadow);
 			if (!mech.IsPlayer) {
 				continue;
 			}

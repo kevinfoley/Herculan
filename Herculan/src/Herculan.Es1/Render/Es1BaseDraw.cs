@@ -24,10 +24,12 @@ namespace Herculan.Es1.Render;
 /// </summary>
 public sealed class Es1BaseDraw : IDisposable {
 	private readonly Es1ZoneScene _scene;
-	private readonly Es1AppliedDetail _detail;
+	private readonly Func<Es1DetailSetting> _detail;
 	private readonly List<IDisposable> _owned = new();
 	private readonly Dictionary<Es1BaseShape, IReadOnlyList<Es1MechPiece>> _shapes = new();
 	private readonly Dictionary<DynamixBitmapArray, (TextureAtlas Atlas, uint Handle)> _banks = new();
+	private readonly GL _gl;
+	private readonly Es1BaseTypes? _types;
 	private readonly List<StructureItems> _structures = new();
 
 	/// <summary>Uploads each shape a structure of the structures stands or falls as, and lists an item set for each structure.</summary>
@@ -35,20 +37,32 @@ public sealed class Es1BaseDraw : IDisposable {
 	/// <param name="scene">The zone scene.</param>
 	/// <param name="structures">The structures.</param>
 	/// <param name="types">The structures' tables, whose wrecks a standing structure can fall to; none uploads no wreck.</param>
-	/// <param name="detail">The detail setting the structures are drawn at, read on every <see cref="Update"/>.</param>
-	public Es1BaseDraw(GL gl, Es1ZoneScene scene, IEnumerable<Es1Base> structures, Es1BaseTypes? types, Es1AppliedDetail detail) {
+	/// <param name="detail">Reads the detail setting the structures are drawn at, on every <see cref="Update"/>.</param>
+	public Es1BaseDraw(GL gl, Es1ZoneScene scene, IEnumerable<Es1Base> structures, Es1BaseTypes? types, Func<Es1DetailSetting> detail) {
 		_scene = scene;
 		_detail = detail;
+		_gl = gl;
+		_types = types;
 		foreach (var structure in structures) {
-			var items = new StructureItems(structure);
-			Add(gl, items, structure.StandingShape);
-			if (types?.Hulk(structure.Type.HulkIndex) is { } hulk) {
-				Add(gl, items, hulk);
-			}
-
-			_structures.Add(items);
+			Add(structure);
 		}
 	}
+
+	/// <summary>Draws a structure from the next <see cref="Update"/> on, uploading the shapes it stands and falls as if no structure before it had them.</summary>
+	/// <param name="structure">The structure.</param>
+	public void Add(Es1Base structure) {
+		var items = new StructureItems(structure);
+		Add(_gl, items, structure.StandingShape);
+		if (_types?.Hulk(structure.Type.HulkIndex) is { } hulk) {
+			Add(_gl, items, hulk);
+		}
+
+		_structures.Add(items);
+	}
+
+	/// <summary>Stops drawing a structure. Its shapes stay uploaded.</summary>
+	/// <param name="structure">The structure.</param>
+	public void Remove(Es1Base structure) => _structures.RemoveAll(items => items.Structure == structure);
 
 	/// <summary>The structures' items, in the order the live object list holds the structures.</summary>
 	public IEnumerable<SceneItem> Items => _structures.SelectMany(structure => structure.Items);
@@ -59,15 +73,14 @@ public sealed class Es1BaseDraw : IDisposable {
 
 	/// <summary>
 	/// Every structure placed and culled for the camera, each detail level picked under a focal length of
-	/// 2^focalShift; with flatRamps each takes <c>WorldShades_ResetRamps</c>' ramps
-	/// (<see cref="Es1Shading.FlatRamps"/>) rather than its distance band's.
+	/// 2^focalShift.
 	/// </summary>
 	/// <param name="camera">The camera.</param>
 	/// <param name="focalShift">The focal length's shift.</param>
-	/// <param name="flatRamps">Whether each structure takes the flat ramps.</param>
-	public void Update(Camera camera, int focalShift, bool flatRamps = false) {
+	/// <param name="banding">How the distance picks the ramps and culls.</param>
+	public void Update(Camera camera, int focalShift, Es1Banding banding = Es1Banding.Frame) {
 		foreach (var structure in _structures) {
-			structure.Update(camera, _scene.Shading, _detail.Setting.ObjectBias, focalShift, flatRamps);
+			structure.Update(camera, _scene.Shading, _detail(), focalShift, banding);
 		}
 	}
 
@@ -136,14 +149,14 @@ public sealed class Es1BaseDraw : IDisposable {
 			}
 		}
 
-		public void Update(Camera camera, Es1Shading shading, int bias, int focalShift, bool flat) {
+		public void Update(Camera camera, Es1Shading shading, Es1DetailSetting setting, int focalShift, Es1Banding banding) {
 			_frame = Structure.Frame;
 			int distance = camera.Position.ApproxDistanceTo(Structure.Position);
 			// Tag 5's band and cull take the distance offset its slot +0x14 radius picks.
 			int radius = Structure.ShapeRadius;
-			bool drawn = Structure.Position.Z >= 0 && !shading.IsBeyondLastBand((byte)Es1Base.TypeTag, distance, radius)
+			bool drawn = Structure.Position.Z >= 0 && shading.IsDrawnAt(banding, (byte)Es1Base.TypeTag, distance, radius)
 				&& Structure.Group?.Action == null;
-			var repointed = flat ? shading.FlatRamps : shading.RampsFor((byte)Es1Base.TypeTag, distance, radius);
+			var repointed = shading.RampsFor(banding, (byte)Es1Base.TypeTag, distance, radius);
 			// The effect lights are picked by its position and slot +0x14's radius.
 			var anchor = (Structure.Position, (int)Structure.ShapeRadius);
 			var held = Structure.Shape;
@@ -153,7 +166,7 @@ public sealed class Es1BaseDraw : IDisposable {
 				item.TextureWalk = Es1MechModels.WalkOf(piece, perspective);
 				item.RepointedRamps = repointed;
 				item.LightAnchor = anchor;
-				item.Visible = drawn && ReferenceEquals(shape, held) && OnScreen(shape, piece.Gate, camera, focalShift, bias);
+				item.Visible = drawn && ReferenceEquals(shape, held) && OnScreen(shape, piece.Gate, camera, focalShift, setting);
 			}
 		}
 
@@ -166,8 +179,8 @@ public sealed class Es1BaseDraw : IDisposable {
 		/// <param name="gate">The cell gate.</param>
 		/// <param name="camera">The camera.</param>
 		/// <param name="focalShift">The focal length's shift.</param>
-		/// <param name="bias">The detail bias.</param>
-		private bool OnScreen(Es1BaseShape shape, CellGate gate, Camera camera, int focalShift, int bias) {
+		/// <param name="setting">The detail setting.</param>
+		private bool OnScreen(Es1BaseShape shape, CellGate gate, Camera camera, int focalShift, Es1DetailSetting setting) {
 			if (gate.IsGated && gate.Frame != Structure.CellFrame(gate.Sequence)) {
 				return false;
 			}
@@ -177,7 +190,7 @@ public sealed class Es1BaseDraw : IDisposable {
 			}
 
 			int eye = Es1ShapeDetail.EyeDistance(NodeFrame(shape, detail.TransformId), camera.Position);
-			return Es1ShapeDetail.SelectLevel(detail, eye, focalShift, bias) == gate.Level;
+			return Es1ShapeDetail.SelectLevel(detail, eye, focalShift, setting.ObjectBias, setting.AlwaysFinest) == gate.Level;
 		}
 
 		/// <summary>

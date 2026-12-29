@@ -74,7 +74,7 @@ public sealed class Es1MechModels : IDisposable {
 			DynamixBitmapArray? flatBank = null) {
 		var models = new Es1MechModels();
 		foreach (var type in types) {
-			models.UploadType(gl, type, scene);
+			models.Add(gl, type, scene);
 		}
 
 		// Weapons_LoadResourceTables (0000bf48) loads dba\wpntex while g_LowMemory is 0 (docs/es1/formats/weapons-dat-sim.md#the-load).
@@ -138,7 +138,11 @@ public sealed class Es1MechModels : IDisposable {
 		return pieces;
 	}
 
-	private void UploadType(GL gl, Es1MechType type, Es1ZoneScene scene) {
+	/// <summary>Uploads the pieces of a type, once.</summary>
+	/// <param name="gl">The GL context.</param>
+	/// <param name="type">The mech type.</param>
+	/// <param name="scene">The zone scene.</param>
+	public void Add(GL gl, Es1MechType type, Es1ZoneScene scene) {
 		if (_pieces.ContainsKey(type.Type) || type.Roots.Count == 0) {
 			return;
 		}

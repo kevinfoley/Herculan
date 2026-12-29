@@ -5,6 +5,24 @@ using Herculan.Engine.Render;
 
 namespace Herculan.Es1.Scene;
 
+/// <summary>How a drawn object's distance picks its ramps and whether it is drawn.</summary>
+public enum Es1Banding {
+	/// <summary>Its distance band's ramps, and nothing past the last band: the main view's.</summary>
+	Frame,
+
+	/// <summary><see cref="Es1Shading.FlatRamps"/>, and nothing past the last band: <c>ObjList_DrawFrameObjects</c> while <c>000928ea</c> is set.</summary>
+	Flat,
+
+	/// <summary>
+	/// Its distance band's ramps, the last band's past it, and drawn at any distance: the mission editor's view, whose camera
+	/// climbs past the last band. The user's choice, not retail's.
+	/// </summary>
+	Unculled,
+
+	/// <summary>The nearest band's ramps at any distance: the mission editor's view without its distance fade ("Render Fog" off). The user's choice, not retail's.</summary>
+	Nearest,
+}
+
 /// <summary>
 /// How ES1's simulator colours a shape's faces (docs/es1/rendering/polygon-shading.md#the-distance-bands): a solid face
 /// draws its palette index unchanged, and a shaded face takes entry (light · length) &gt;&gt; 8 of its ramp, which
@@ -213,6 +231,25 @@ public sealed class Es1Shading {
 		_bandRamps.TryGetValue(tag, out var perBand)
 			? perBand[Math.Min(Band(tag, distance, radius), perBand.Length - 1)]
 			: None;
+
+	/// <summary>The ramps an object draws with re-pointed under a banding.</summary>
+	/// <param name="banding">The banding.</param>
+	/// <param name="tag">The object's tag.</param>
+	/// <param name="distance">The object's distance.</param>
+	/// <param name="radius">The slot <c>+0x14</c> radius of a tag-5 object.</param>
+	public IReadOnlyList<BandRamp> RampsFor(Es1Banding banding, byte tag, int distance, int radius = 0) => banding switch {
+		Es1Banding.Flat => FlatRamps,
+		Es1Banding.Nearest => _bandRamps.TryGetValue(tag, out var perBand) ? perBand[0] : None,
+		_ => RampsFor(tag, distance, radius),
+	};
+
+	/// <summary>Whether a banding draws an object at a distance: not past the last band (<see cref="IsBeyondLastBand"/>), unless it culls nothing.</summary>
+	/// <param name="banding">The banding.</param>
+	/// <param name="tag">The object's tag.</param>
+	/// <param name="distance">The object's distance.</param>
+	/// <param name="radius">The slot <c>+0x14</c> radius of a tag-5 object.</param>
+	public bool IsDrawnAt(Es1Banding banding, byte tag, int distance, int radius = 0) =>
+		banding is Es1Banding.Unculled or Es1Banding.Nearest || !IsBeyondLastBand(tag, distance, radius);
 
 	/// <summary>
 	/// The distance a tag-5 object, a structure, is banded and culled at: distance plus
