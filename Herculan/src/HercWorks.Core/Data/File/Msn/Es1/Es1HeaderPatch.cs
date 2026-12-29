@@ -10,8 +10,8 @@ public class Es1HeaderPatch : IConditioned {
 	public short ConditionRef { get; set; }
 
 	/// <summary>
-	/// 0x02–0x15 — the ten header words; the unset value is 1 for the first and 0 for the rest. What
-	/// they mean is open (docs/es1/formats/msn-mission-file.md#open).
+	/// 0x02–0x15 — the ten header words; the unset value is 1 for the first and 0 for the rest.
+	/// <see cref="Es1HeaderWords"/> names those whose meaning is known; the rest are open (docs/es1/formats/msn-mission-file.md#open).
 	/// </summary>
 	public short[] HeaderWords { get; set; } = new short[10];
 }

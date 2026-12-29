@@ -21,16 +21,21 @@ internal sealed class Es1EditorMission : OpenMission {
 	private const int StartBack = 12000, StartUp = 5000;
 
 	private readonly Es1PlacementTables _tables;
+	private readonly Func<IReadOnlyList<short>, Es1ZoneScene> _loadScene;
+	private readonly Es1Ground _ground;
 
-	private Es1EditorMission(string name, Es1MissionDocument source, Es1ZoneScene scene, Es1UnitBuilder builder,
-			Es1PlacementTables tables, Es1UnitCatalog catalog, Es1WeaponOffers offers, LoadoutPresets presets) : base(name) {
+	private Es1EditorMission(string name, Es1MissionDocument source, Func<IReadOnlyList<short>, Es1ZoneScene> loadScene, Es1Build build,
+			Es1UnitBuilder builder, Es1PlacementTables tables, Es1UnitCatalog catalog, Es1WeaponOffers offers, LoadoutPresets presets,
+			Es1ZoneCatalog zones) : base(name) {
 		_tables = tables;
+		_loadScene = loadScene;
 		Source = source;
-		Scene = scene;
+		Scene = loadScene(source.Layout.HeaderWords);
 		var units = new Es1Units(builder);
 		var plan = Es1LayoutPlacement.Place(source.Layout, tables);
 		Index = new Es1MissionIndex(plan, plan.Objects.OfType<Es1PlannedObject>().Select(units.Build).OfType<Es1PlacedObject>());
-		Ground = GroundOf(Index, scene);
+		var (least, greatest) = Extent();
+		_ground = new Es1Ground(least, greatest);
 
 		var drape = new DrapedLines(Ground);
 		Rules = new Es1SceneRules(Index);
@@ -73,6 +78,8 @@ internal sealed class Es1EditorMission : OpenMission {
 		var labels = new Es1CampaignVariableLabels(offers.WeaponName, tables.PicksArrival);
 		var texts = new Es1TextEditor(source, History, Sync);
 		Text = new Es1TextWindow(() => Name, source, texts, labels);
+		var settings = new Es1SettingsEditor(source, History, Sync, ReloadScene);
+		Settings = new Es1SettingsWindow(() => Name, settings, zones, build.TheaterCount, () => IsCampaign(name));
 		var sentences = new PresenceSentences(labels);
 		var links = new PanelLinks(Index, Names, Selection);
 		var tableView = new RandomTableView(tableEditor, randomTables, links, Mover, Rules);
@@ -122,7 +129,7 @@ internal sealed class Es1EditorMission : OpenMission {
 		]);
 		Tools = [
 			new ObjectDeleteTool(deleter, Index, Names), groupDeleter, members, orders, types, fitter, rosterTypes, radars, speeds, formations, startingConditions, headings,
-			actions, writeEditor, texts, conditions, tableEditor, presence, .. Placers.Values, routes, areas, Placing, AreaPlacing,
+			actions, writeEditor, texts, settings, conditions, tableEditor, presence, .. Placers.Values, routes, areas, Placing, AreaPlacing,
 		];
 		Modes = [Placing, AreaPlacing, new MoveGizmo(Selection, Mover)];
 	}
@@ -131,7 +138,10 @@ internal sealed class Es1EditorMission : OpenMission {
 	public Es1MissionDocument Source { get; }
 
 	/// <summary>The zone's shapes, sky and ground, in the mission's theater and time of day.</summary>
-	public Es1ZoneScene Scene { get; }
+	public Es1ZoneScene Scene { get; private set; }
+
+	/// <summary>Raised once <see cref="Scene"/> is another, for whatever has it uploaded.</summary>
+	public event Action? SceneChanged;
 
 	/// <inheritdoc/>
 	public override short Zone => Scene.Zone;
@@ -168,6 +178,9 @@ internal sealed class Es1EditorMission : OpenMission {
 
 	/// <summary>The "Mission Text" window.</summary>
 	public Es1TextWindow Text { get; }
+
+	/// <summary>The "Mission Settings" window.</summary>
+	public Es1SettingsWindow Settings { get; }
 
 	/// <summary>What the editor calls the mission's records.</summary>
 	public Es1MissionNames Names { get; }
@@ -206,7 +219,7 @@ internal sealed class Es1EditorMission : OpenMission {
 	public HardpointHighlight Hardpoints { get; } = new Es1HardpointHighlight();
 
 	/// <inheritdoc/>
-	public override EditorGround Ground { get; }
+	public override EditorGround Ground => _ground;
 
 	/// <summary>
 	/// Behind and above the squad's first machine, facing as it does, or over the origin in a mission without one. A camera turns
@@ -240,10 +253,11 @@ internal sealed class Es1EditorMission : OpenMission {
 	/// <param name="failure">Receives why it did not open.</param>
 	/// <param name="offers">What the hardpoints offer, built once per editor run, or null to build it for this mission.</param>
 	/// <param name="presets">The saved loadout presets, or null for none.</param>
+	/// <param name="zones">The install's zones, read once per editor run, or null to read them for this mission.</param>
 	/// <returns>The mission, or null when it did not open.</returns>
 	public static Es1EditorMission? Open(GameContent shellContent, GameContent simulatorContent, Es1UnitBuilder builder,
 			Es1PlacementTables tables, Es1UnitCatalog catalog, Es1Build build, string file, out string? failure,
-			Es1WeaponOffers? offers = null, LoadoutPresets? presets = null) {
+			Es1WeaponOffers? offers = null, LoadoutPresets? presets = null, Es1ZoneCatalog? zones = null) {
 		string name = Path.GetFileNameWithoutExtension(file);
 		try {
 			if (shellContent.Read(Es1MissionFiles.MissionFolder, name + Es1SavedMissions.MissionExtension) is not { } msn) {
@@ -251,33 +265,65 @@ internal sealed class Es1EditorMission : OpenMission {
 				return null;
 			}
 
-			var source = Es1MissionDocument.Read(msn,
-				shellContent.Read(Es1MissionFiles.MissionFolder, name + Es1SavedMissions.TextExtension));
-			var header = source.Layout.HeaderWords;
-			var theater = new Es1Theater(header[0], header[9], header[8]);
-			if (!theater.IsValidIn(build)) {
-				failure = $"{name} is set in a theater that this install does not have.";
-				return null;
-			}
-
-			failure = null;
-			return new Es1EditorMission(name, source,
-				Es1ZoneScene.Load(simulatorContent, theater, header[1], expansion: build.IsExpansion), builder, tables, catalog,
-				offers ?? new Es1WeaponOffers(shellContent, builder, new Es1EditorSettings()), presets ?? new LoadoutPresets());
+			return Show(name, Es1MissionDocument.Read(msn,
+				shellContent.Read(Es1MissionFiles.MissionFolder, name + Es1SavedMissions.TextExtension)),
+				shellContent, simulatorContent, builder, tables, catalog, build, out failure, offers, presets, zones);
 		} catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException) {
 			failure = ex.Message;
 			return null;
 		}
 	}
 
+	/// <summary>Opens a mission that is already read, or has just been made.</summary>
+	/// <param name="name">The mission's name.</param>
+	/// <param name="source">The mission.</param>
+	/// <param name="shellContent"><inheritdoc cref="Open" path="/param[@name='shellContent']/node()"/></param>
+	/// <param name="simulatorContent"><inheritdoc cref="Open" path="/param[@name='simulatorContent']/node()"/></param>
+	/// <param name="builder"><inheritdoc cref="Open" path="/param[@name='builder']/node()"/></param>
+	/// <param name="tables"><inheritdoc cref="Open" path="/param[@name='tables']/node()"/></param>
+	/// <param name="catalog"><inheritdoc cref="Open" path="/param[@name='catalog']/node()"/></param>
+	/// <param name="build"><inheritdoc cref="Open" path="/param[@name='build']/node()"/></param>
+	/// <param name="failure"><inheritdoc cref="Open" path="/param[@name='failure']/node()"/></param>
+	/// <param name="offers"><inheritdoc cref="Open" path="/param[@name='offers']/node()"/></param>
+	/// <param name="presets"><inheritdoc cref="Open" path="/param[@name='presets']/node()"/></param>
+	/// <param name="zones"><inheritdoc cref="Open" path="/param[@name='zones']/node()"/></param>
+	/// <returns>The mission, or null when the install does not have its theater.</returns>
+	/// <exception cref="IOException">The install does not have its zone.</exception>
+	/// <exception cref="InvalidDataException">Its zone does not read.</exception>
+	public static Es1EditorMission? Show(string name, Es1MissionDocument source, GameContent shellContent, GameContent simulatorContent,
+			Es1UnitBuilder builder, Es1PlacementTables tables, Es1UnitCatalog catalog, Es1Build build, out string? failure,
+			Es1WeaponOffers? offers = null, LoadoutPresets? presets = null, Es1ZoneCatalog? zones = null) {
+		if (!TheaterOf(source.Layout.HeaderWords).IsValidIn(build)) {
+			failure = $"{name} is set in a theater that this install does not have.";
+			return null;
+		}
+
+		failure = null;
+		return new Es1EditorMission(name, source,
+			header => Es1ZoneScene.Load(simulatorContent, TheaterOf(header), header[Es1HeaderWords.Zone], expansion: build.IsExpansion),
+			build, builder, tables, catalog, offers ?? new Es1WeaponOffers(shellContent, builder, new Es1EditorSettings()),
+			presets ?? new LoadoutPresets(), zones ?? new Es1ZoneCatalog(shellContent, simulatorContent));
+	}
+
+	private static Es1Theater TheaterOf(IReadOnlyList<short> header) =>
+		new(header[Es1HeaderWords.Theater], header[Es1HeaderWords.TimeOfDay], header[Es1HeaderWords.Visibility]);
+
+	// Loads the scene the header now picks. A load that fails throws before anything is replaced.
+	private void ReloadScene() {
+		Scene = _loadScene(Source.Layout.HeaderWords);
+		var (least, greatest) = Extent();
+		_ground.Fit(least, greatest);
+		SceneChanged?.Invoke();
+	}
+
 	// Whether a mission is one of the campaign's, whose names start with their Battleset and career (B0_C0_1A).
 	private static bool IsCampaign(string name) => name is ['B' or 'b', >= '0' and <= '9', '_', 'C' or 'c', ..];
 
-	// The ground the units and the zone's shapes stand on.
-	private static Es1Ground GroundOf(Es1MissionIndex index, Es1ZoneScene scene) {
-		var placed = index.Objects.Select(unit => new Vector2(unit.Position.X, unit.Position.Y))
-			.Concat(scene.Shapes.Select(shape => new Vector2(shape.Frame.X, shape.Frame.Y)))
+	// The least and greatest X and Y of the units, the zone's shapes and the origin.
+	private (Vector2 Least, Vector2 Greatest) Extent() {
+		var placed = Index.Objects.Select(unit => new Vector2(unit.Position.X, unit.Position.Y))
+			.Concat(Scene.Shapes.Select(shape => new Vector2(shape.Frame.X, shape.Frame.Y)))
 			.Append(Vector2.Zero).ToList();
-		return new Es1Ground(placed.Aggregate(Vector2.Min), placed.Aggregate(Vector2.Max));
+		return (placed.Aggregate(Vector2.Min), placed.Aggregate(Vector2.Max));
 	}
 }

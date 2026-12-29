@@ -1,5 +1,6 @@
 using System.Numerics;
 using HercWorks.Core.Data.File.Msn;
+using HercWorks.Core.Data.File.Msn.Es1;
 using HercWorks.Core.Io;
 using HercWorks.Vol;
 using Herculan.Engine.Content;
@@ -9,6 +10,7 @@ using Herculan.Engine.Render;
 using Herculan.Engine.View;
 using Herculan.Es1.Host;
 using Herculan.Es1.Install;
+using Herculan.Es1.Scene;
 using Herculan.Es1.Shell;
 using Herculan.Es1.Sim;
 using Herculan.Es1.World;
@@ -18,7 +20,7 @@ namespace Herculan.Es1.Editor;
 
 /// <summary>
 /// ES1's half of the mission editor (<see cref="EditorGame"/>): its missions from the shell's archives and those saved into
-/// the install, their sky, ground, zone shapes and units, the panels, and the load Play hands the game. No mission can be made yet.
+/// the install, their sky, ground, zone shapes and units, the panels, and the load Play hands the game.
 /// </summary>
 internal sealed class Es1EditorGame : EditorGame {
 	private readonly string _installRoot;
@@ -33,6 +35,7 @@ internal sealed class Es1EditorGame : EditorGame {
 	private readonly Es1WeaponOffers _offers;
 	private readonly LoadoutPresets _presets = LoadoutPresets.Load("es1-loadout-presets.json");
 	private readonly EditorToolbox _toolbox;
+	private readonly Es1ZoneCatalog _zones;
 
 	private Es1EditorMission? _mission;
 	private GL? _gl;
@@ -41,6 +44,9 @@ internal sealed class Es1EditorGame : EditorGame {
 	private Es1MissionDrawables? _drawables;
 	private EditorCamera? _camera;
 	private DropPreview? _dropPreview;
+
+	// Takes the drawables off the events of the mission they were uploaded for.
+	private Action? _unhook;
 
 	/// <param name="installRoot">The install the missions come from.</param>
 	/// <param name="disc">The disc mounted with the install, or null for the install alone.</param>
@@ -55,7 +61,8 @@ internal sealed class Es1EditorGame : EditorGame {
 		_offers = new Es1WeaponOffers(_shellContent, _builder, _settings);
 		_toolbox = new EditorToolbox(ToolboxTabs(_catalog));
 		Saving = new Es1MissionSaving(installRoot, _shellContent);
-		NewMission = new Es1NewMissionDialog(Saving);
+		_zones = new Es1ZoneCatalog(_shellContent, _simulatorContent);
+		NewMission = new Es1NewMissionDialog(Saving, _zones, _build.TheaterCount);
 		PadPointer = JoystickMapFile.LoadForPlayer(CaseInsensitivePath.Combine(installRoot, Es1MissionFiles.DataFolder)).Mouse;
 	}
 
@@ -97,14 +104,27 @@ internal sealed class Es1EditorGame : EditorGame {
 
 	/// <inheritdoc/>
 	public override OpenMission? Open(string file, out string? failure) =>
-		Es1EditorMission.Open(_shellContent, _simulatorContent, _builder, _tables, _catalog, _build, file, out failure, _offers, _presets);
+		Es1EditorMission.Open(_shellContent, _simulatorContent, _builder, _tables, _catalog, _build, file, out failure, _offers, _presets, _zones);
 
-	/// <summary>Makes nothing, and says why.</summary>
+	/// <summary>Builds the new mission (<see cref="Es1NewMission"/>) and opens it, its route laid clear of the zone's shapes (<see cref="Es1ClearLeg"/>).</summary>
 	/// <param name="request"><inheritdoc cref="EditorGame.Create" path="/param[@name='request']/node()"/></param>
 	/// <param name="failure"><inheritdoc cref="EditorGame.Create" path="/param[@name='failure']/node()"/></param>
 	public override OpenMission? Create(NewMissionRequest request, out string? failure) {
-		failure = Es1NewMissionDialog.NotYet;
-		return null;
+		var asked = (Es1NewMissionRequest)request;
+		try {
+			var scene = Es1ZoneScene.Load(_simulatorContent, new Es1Theater(asked.Theater, asked.Time, asked.Visibility), asked.Zone,
+				expansion: _build.IsExpansion);
+			if (Es1ClearLeg.Find(scene.ZoneShapes.Objects, Es1NewMission.Leg) is not { } start) {
+				failure = $"Zone {asked.Zone} has no room for the player's HERC and a waypoint near its middle.";
+				return null;
+			}
+
+			return Es1EditorMission.Show(asked.Name, Es1NewMission.Build(asked.Theater, asked.Zone, asked.Time, asked.Visibility, start),
+				_shellContent, _simulatorContent, _builder, _tables, _catalog, _build, out failure, _offers, _presets, _zones);
+		} catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException) {
+			failure = ex.Message;
+			return null;
+		}
 	}
 
 	/// <inheritdoc/>
@@ -121,17 +141,34 @@ internal sealed class Es1EditorGame : EditorGame {
 		}
 
 		var opened = (Es1EditorMission)mission;
-		_drawables?.Dispose();
-		_view?.Dispose();
 		_mission = opened;
-		_view = new Es1SceneView(_gl, _renderer, opened.Scene, _build.IsExpansion);
-		_drawables = new Es1MissionDrawables(_gl, _renderer, _simulatorContent, opened.Scene, _builder, opened.Index, _settings);
-		opened.Sync.Moved += _drawables.Move;
-		opened.Sync.Added += _drawables.Add;
-		opened.Sync.Removed += _drawables.Remove;
-		_dropPreview = new DropPreview(_drawables);
+		Upload(_gl, _renderer, opened);
+		opened.SceneChanged += () => {
+			if (ReferenceEquals(opened, _mission)) {
+				Upload(_gl, _renderer, opened);
+			}
+		};
 		Console.WriteLine($"Mission {opened.Name}: zone {opened.Zone}, theater {opened.Source.Layout.HeaderWords[0]}. "
 			+ $"Placed {opened.Index.Objects.Count()} objects.");
+	}
+
+	// Uploads a mission's scene and units in place of those shown, when it opens and when its zone or theater changes, and has
+	// what draws them follow the mission's edits.
+	private void Upload(GL gl, SceneRenderer renderer, Es1EditorMission mission) {
+		_unhook?.Invoke();
+		_drawables?.Dispose();
+		_view?.Dispose();
+		_view = new Es1SceneView(gl, renderer, mission.Scene, _build.IsExpansion);
+		var drawables = _drawables = new Es1MissionDrawables(gl, renderer, _simulatorContent, mission.Scene, _builder, mission.Index, _settings);
+		mission.Sync.Moved += drawables.Move;
+		mission.Sync.Added += drawables.Add;
+		mission.Sync.Removed += drawables.Remove;
+		_unhook = () => {
+			mission.Sync.Moved -= drawables.Move;
+			mission.Sync.Added -= drawables.Add;
+			mission.Sync.Removed -= drawables.Remove;
+		};
+		_dropPreview = new DropPreview(drawables);
 	}
 
 	/// <inheritdoc/>
@@ -173,6 +210,7 @@ internal sealed class Es1EditorGame : EditorGame {
 		if (_mission is { } mission) {
 			mission.Outliner.Draw(display, top);
 			mission.Properties.Draw(display, top);
+			mission.Settings.Draw();
 			mission.Text.Draw();
 			mission.Hardpoints.Draw(input.Camera, mission.Index, placed => _drawables?.IsShown((Es1PlacedObject)placed) == true);
 			_toolbox.Draw(display, top, mission, group => mission.Names.GroupBrief(group).Full);
@@ -211,7 +249,7 @@ internal sealed class Es1EditorGame : EditorGame {
 	];
 
 	/// <inheritdoc/>
-	public override IReadOnlyList<EditorMenuItem> MissionSettingsItems => _mission is { } mission ? [new("Text", mission.Text.Open)] : [];
+	public override IReadOnlyList<EditorMenuItem> MissionSettingsItems => _mission is { } mission ? [new("General", mission.Settings.Open), new("Text", mission.Text.Open)] : [];
 
 	/// <summary>Draws nothing: Play takes the difficulty the game's own MISSION PARAMS menu last set (docs/es1/shell/single-mission.md).</summary>
 	public override void DrawDifficulty() {

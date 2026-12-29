@@ -48,8 +48,7 @@ internal sealed class Es1TextWindow(Func<string> name, Es1MissionDocument source
 	// The lines the F11 panel has (docs/es1/simulation/status-and-objectives-panels.md#the-objectives-panel--objectivespanel_ctor-0004a1b4).
 	private const int PanelLines = 7;
 
-	// The mission type's header word, and the campaign variable a new passage varies with, the one most retail conditions test.
-	private const int TypeWord = 3;
+	// The campaign variable a new passage varies with, the one most retail conditions test.
 	private const short NewVariable = 1;
 
 	private readonly LineField _fields = new(FirstDrawn, LastDrawn);
@@ -137,7 +136,7 @@ internal sealed class Es1TextWindow(Func<string> name, Es1MissionDocument source
 
 	private void DrawDebriefings() {
 		ImGui.SeparatorText("Debriefings");
-		int type = source.Layout.HeaderWords[TypeWord];
+		int type = source.Layout.HeaderWords[Es1HeaderWords.Type];
 		var outcomes = Es1Outcomes.Of(type);
 		var blocks = Es1TextEditing.Blocks(source, Es1MissionText.DebriefingTag);
 		EditorText.Note("The game shows one of these after the mission, by how it went. " + Es1Outcomes.Success(type));

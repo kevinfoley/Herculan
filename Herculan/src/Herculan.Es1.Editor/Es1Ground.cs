@@ -11,11 +11,18 @@ namespace Herculan.Es1.Editor;
 /// <param name="least">The least X and Y of what the mission and its zone place, which the view of the whole zone is framed by. A zone lies on every side of the origin.</param>
 /// <param name="greatest">The greatest X and Y.</param>
 internal sealed class Es1Ground(Vector2 least, Vector2 greatest) : EditorGround {
-	/// <inheritdoc/>
-	public override Vector2 Size { get; } = greatest - least;
+	private Vector2 _least = least, _greatest = greatest;
+
+	/// <summary>Takes another extent, when the mission's zone changes.</summary>
+	/// <param name="least">The least X and Y.</param>
+	/// <param name="greatest">The greatest X and Y.</param>
+	public void Fit(Vector2 least, Vector2 greatest) => (_least, _greatest) = (least, greatest);
 
 	/// <inheritdoc/>
-	public override Vector2 Centre { get; } = (least + greatest) / 2f;
+	public override Vector2 Size => _greatest - _least;
+
+	/// <inheritdoc/>
+	public override Vector2 Centre => (_least + _greatest) / 2f;
 
 	/// <summary>
 	/// 20000, this engine's own: flat ground has no feature to follow, so this only keeps the pieces of a line short enough to be
