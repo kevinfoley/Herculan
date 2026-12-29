@@ -10,6 +10,15 @@ namespace HercWorks.Core.Data.File.Msn.Es1;
 /// leading words the load keeps to itself.</para>
 /// </summary>
 public class Es1ScriptDat {
+	/// <summary>The HERC slots the simulator's load has, the squad's among them (docs/es1/formats/script-dat.md#reading).</summary>
+	public const int MechSlots = 100;
+
+	/// <summary>The flyer slots the load has.</summary>
+	public const int FlyerSlots = 50;
+
+	/// <summary>The structure slots the load has.</summary>
+	public const int BaseSlots = 50;
+
 	/// <summary>How many header words lead the file.</summary>
 	public const int HeaderLength = 10;
 

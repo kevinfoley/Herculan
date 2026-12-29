@@ -62,13 +62,13 @@ public sealed class Es1Roster {
 /// </summary>
 public sealed class Es1MissionScript {
 	/// <summary>The mech slot arrays' length, 100 bytes each.</summary>
-	public const int MechSlots = 100;
+	public const int MechSlots = Es1ScriptDat.MechSlots;
 
 	/// <summary>The flyer and base slot arrays' length, 50 bytes each.</summary>
-	public const int FlyerSlots = 50;
+	public const int FlyerSlots = Es1ScriptDat.FlyerSlots;
 
 	/// <inheritdoc cref="FlyerSlots"/>
-	public const int BaseSlots = 50;
+	public const int BaseSlots = Es1ScriptDat.BaseSlots;
 
 	/// <summary>The flag the first pass zeroes, <c>000bc4c6</c>.</summary>
 	public const int ZeroedFlag = 7;

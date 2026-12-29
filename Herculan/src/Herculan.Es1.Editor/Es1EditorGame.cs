@@ -1,4 +1,5 @@
 using System.Numerics;
+using HercWorks.Core.Data.File.Msn;
 using HercWorks.Core.Io;
 using HercWorks.Vol;
 using Herculan.Engine.Content;
@@ -16,8 +17,7 @@ namespace Herculan.Es1.Editor;
 
 /// <summary>
 /// ES1's half of the mission editor (<see cref="EditorGame"/>): its missions from the shell's archives, and their sky, ground,
-/// zone shapes and units. What stands on a point can be selected and moved; there are no panels yet, and a mission can be neither
-/// saved nor made.
+/// zone shapes and units, and the Toolbox. There are no other panels yet, and a mission can be neither saved nor made.
 /// </summary>
 internal sealed class Es1EditorGame : EditorGame {
 	private readonly Es1Build _build;
@@ -27,11 +27,16 @@ internal sealed class Es1EditorGame : EditorGame {
 	private readonly Es1PlacementTables _tables;
 	private readonly Es1EditorSettings _settings = Es1EditorSettings.Load();
 
+	private readonly Es1UnitCatalog _catalog;
+	private readonly EditorToolbox _toolbox;
+
 	private Es1EditorMission? _mission;
 	private GL? _gl;
 	private SceneRenderer? _renderer;
 	private Es1SceneView? _view;
 	private Es1MissionDrawables? _drawables;
+	private EditorCamera? _camera;
+	private DropPreview? _dropPreview;
 
 	/// <param name="installRoot">The install the missions come from.</param>
 	/// <param name="disc">The disc mounted with the install, or null for the install alone.</param>
@@ -41,6 +46,8 @@ internal sealed class Es1EditorGame : EditorGame {
 		_simulatorContent = GameContent.MountInstall(installRoot, disc, Voln.DbsimProgram, GameLanguage.English, _build.MaxArchives);
 		_builder = Es1UnitBuilder.Load(_simulatorContent, _build, new Es1SimGlobals());
 		_tables = Es1PlacementTables.Load(_simulatorContent, _builder);
+		_catalog = new Es1UnitCatalog(_simulatorContent, _builder);
+		_toolbox = new EditorToolbox(ToolboxTabs(_catalog));
 		Saving = new Es1MissionSaving();
 		NewMission = new Es1NewMissionDialog(Saving);
 		PadPointer = JoystickMapFile.LoadForPlayer(CaseInsensitivePath.Combine(installRoot, Es1MissionFiles.DataFolder)).Mouse;
@@ -62,7 +69,9 @@ internal sealed class Es1EditorGame : EditorGame {
 	public override string Controls =>
 		"RMB + mouse to look, WASD/arrows to move, Q/E down/up, Shift boosts, click to select, double-click to frame, V toggles top-down, where the mouse wheel zooms, "
 		+ "drag a selected object's, waypoint's, group's or trigger area's arrows to move it (Alt detaches a waypoint, group or area corner from what shares its point), "
-		+ "Ctrl+Z/Ctrl+Y undo/redo";
+		+ "drag a HERC, a flyer or a structure from the Toolbox onto the ground to add it, "
+		+ "New route then clicks on the ground place a route (Enter finishes, Esc cancels), New box or New circle then a drag on the ground places a trigger area (Esc cancels), "
+		+ "Delete deletes the selected object, group, route or trigger area or removes the selected waypoint, Ctrl+Z/Ctrl+Y undo/redo";
 
 	/// <summary>None: ES1's editor has no manual yet.</summary>
 	public override Stream? OpenManual() => null;
@@ -78,7 +87,7 @@ internal sealed class Es1EditorGame : EditorGame {
 
 	/// <inheritdoc/>
 	public override OpenMission? Open(string file, out string? failure) =>
-		Es1EditorMission.Open(_shellContent, _simulatorContent, _builder, _tables, _build, file, out failure);
+		Es1EditorMission.Open(_shellContent, _simulatorContent, _builder, _tables, _catalog, _build, file, out failure);
 
 	/// <summary>Makes nothing, and says why.</summary>
 	/// <param name="request"><inheritdoc cref="EditorGame.Create" path="/param[@name='request']/node()"/></param>
@@ -92,6 +101,7 @@ internal sealed class Es1EditorGame : EditorGame {
 	public override void Load(GL gl, SceneRenderer renderer, EditorCamera view) {
 		_gl = gl;
 		_renderer = renderer;
+		_camera = view;
 	}
 
 	/// <inheritdoc/>
@@ -109,6 +119,7 @@ internal sealed class Es1EditorGame : EditorGame {
 		opened.Sync.Moved += _drawables.Move;
 		opened.Sync.Added += _drawables.Add;
 		opened.Sync.Removed += _drawables.Remove;
+		_dropPreview = new DropPreview(_drawables);
 		Console.WriteLine($"Mission {opened.Name}: zone {opened.Zone}, theater {opened.Source.Layout.HeaderWords[0]}. "
 			+ $"Placed {opened.Index.Objects.Count()} objects.");
 	}
@@ -118,6 +129,10 @@ internal sealed class Es1EditorGame : EditorGame {
 		if (_mission is not { } mission || _view is not { } view || _drawables is not { } drawables || _renderer is not { } renderer) {
 			return;
 		}
+
+		// Stands what a Toolbox drag would add under the pointer, but not over a panel, where letting go adds nothing.
+		var drag = _toolbox.Drag;
+		_dropPreview?.Update(drag, drag != null && !_toolbox.DragOverPanel ? input.Ground : null);
 
 		var selection = mission.Selection;
 		mission.Overlay.Highlight(renderer.Highlight, selection);
@@ -139,17 +154,34 @@ internal sealed class Es1EditorGame : EditorGame {
 		mission.GroupOverlay.DrawLabels(input.Camera, _settings, mission.Selection);
 	}
 
-	/// <summary>Draws nothing: ES1's editor has no panels yet.</summary>
+	/// <summary>Draws the Toolbox, the only panel ES1's editor has yet.</summary>
 	/// <param name="input"><inheritdoc cref="EditorGame.DrawPanels" path="/param[@name='input']/node()"/></param>
 	/// <param name="display"><inheritdoc cref="EditorGame.DrawPanels" path="/param[@name='display']/node()"/></param>
 	/// <param name="top"><inheritdoc cref="EditorGame.DrawPanels" path="/param[@name='top']/node()"/></param>
 	/// <param name="owner"><inheritdoc cref="EditorGame.DrawPanels" path="/param[@name='owner']/node()"/></param>
 	public override void DrawPanels(ViewportInput input, Vector2 display, float top, nint owner) {
+		if (_mission is { } mission) {
+			_toolbox.Draw(display, top, mission, group => mission.Names.GroupBrief(group).Full);
+		}
 	}
 
-	/// <summary>Makes no edit, since no panel asks for one.</summary>
+	// The mission the Toolbox adds to; only read while one is open.
+	private Es1EditorMission Mission => _mission ?? throw new InvalidOperationException("No mission is open.");
+
+	private IReadOnlyList<ToolboxTab> ToolboxTabs(Es1UnitCatalog catalog) => [
+		new ToolTab("Routes", () => Mission.Placing.DrawToolboxEntry(), () => Mission.Placing.Active),
+		new ToolTab("Trigger Areas", () => Mission.AreaPlacing.DrawToolboxEntry(), () => Mission.AreaPlacing.Active),
+		new Es1UnitTab("Hercs", MissionSchema.MechRow, catalog, () => Mission, "A new HERC starts in its own group with default orders."),
+		new Es1UnitTab("Flyers", MissionSchema.FlyerRow, catalog, () => Mission, "A new flyer starts in its own group with default orders."),
+		new Es1UnitTab("Structures", MissionSchema.StructureRow, catalog, () => Mission),
+	];
+
+	/// <summary>Adds what the Toolbox asked for (<see cref="EditorToolbox.RunRequest"/>).</summary>
 	/// <param name="input"><inheritdoc cref="EditorGame.RunRequests" path="/param[@name='input']/node()"/></param>
 	public override void RunRequests(ViewportInput input) {
+		if (_mission is { } mission && _camera is { } camera) {
+			_toolbox.RunRequest(mission, input, camera);
+		}
 	}
 
 	/// <inheritdoc/>

@@ -1,3 +1,4 @@
+using HercWorks.Core.Data.File.Msn;
 using HercWorks.Core.Data.File.Dts;
 using HercWorks.Core.Data.File.Msn.Es1;
 using Herculan.Engine.Render;
@@ -33,6 +34,13 @@ internal sealed class Es1Units(Es1UnitBuilder builder) {
 		placed?.Stand(planned.Position, planned.Heading);
 		return placed;
 	}
+
+	/// <summary>A unit for a drag to draw, which stands for no record and in no group, or null for a type the install has nothing for.</summary>
+	/// <param name="row">The roster row.</param>
+	/// <param name="record">The record it is built from.</param>
+	/// <param name="team">The team.</param>
+	public Es1PlacedObject? Ghost(int row, MapObject record, Team team) =>
+		Build(new Es1PlannedObject(PlacedObject.NoRecord, record, Group: -1, MemberIndex: 0, Squad: false, team, default, 0));
 
 	/// <summary>
 	/// The words of a record its unit is built from: a HERC's type, loadout and condition, a flyer's type, or a structure's side,

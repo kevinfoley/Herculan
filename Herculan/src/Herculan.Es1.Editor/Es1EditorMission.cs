@@ -23,8 +23,11 @@ internal sealed class Es1EditorMission : OpenMission {
 	/// <summary>How far behind the squad's first machine the view starts, and how high, in world units: about 70 m and 30 m.</summary>
 	private const int StartBack = 12000, StartUp = 5000;
 
+	private readonly Es1PlacementTables _tables;
+
 	private Es1EditorMission(string name, Es1MissionDocument source, Es1ZoneScene scene, Es1UnitBuilder builder,
-			Es1PlacementTables tables) : base(name) {
+			Es1PlacementTables tables, Es1UnitCatalog catalog) : base(name) {
+		_tables = tables;
 		Source = source;
 		Scene = scene;
 		var units = new Es1Units(builder);
@@ -40,7 +43,22 @@ internal sealed class Es1EditorMission : OpenMission {
 		Sync = new Es1SceneSync(source, units, tables, Index, Overlay, Picker, Selection);
 		History = new EditHistory(() => { });
 		Mover = new Es1PointMover(source, Ground, Index, Sync, History);
-		Modes = [new MoveGizmo(Selection, Mover)];
+		Names = new Es1MissionNames(Index, catalog);
+		Placers = new[] { MissionSchema.MechRow, MissionSchema.FlyerRow, MissionSchema.StructureRow }
+			.ToDictionary(row => row, row => new Es1UnitPlacer(row, source, units, catalog, Index, History, Sync, Selection));
+		var referrers = new Es1ReferrerReader(source);
+		var groupDeleter = new GroupDeleter(source, Index, History, Sync, referrers);
+		var routes = new RouteEditor(source, Index, History, Sync, Selection, referrers);
+		Placing = new RoutePlacing(routes, Index, drape);
+		var areas = new AreaEditor(source, Index, Mover, History, Sync, Selection, referrers);
+		AreaPlacing = new AreaPlacing(areas, drape);
+		Placing.Blocked = () => AreaPlacing.Active;
+		AreaPlacing.Blocked = () => Placing.Active;
+		Tools = [
+			new ObjectDeleteTool(new ObjectDeleter(source, Index, History, Sync, referrers), Index, Names), groupDeleter, routes, areas,
+			Placing, AreaPlacing,
+		];
+		Modes = [Placing, AreaPlacing, new MoveGizmo(Selection, Mover)];
 	}
 
 	/// <summary>The mission as its <c>.MSN</c> and <c>.ENG</c>, which every edit writes.</summary>
@@ -76,8 +94,29 @@ internal sealed class Es1EditorMission : OpenMission {
 	/// <summary>Moves what stands on a point.</summary>
 	public Es1PointMover Mover { get; }
 
+	/// <summary>What the editor calls the mission's records.</summary>
+	public Es1MissionNames Names { get; }
+
+	/// <summary>What adds units, by roster row.</summary>
+	public IReadOnlyDictionary<int, Es1UnitPlacer> Placers { get; }
+
+	/// <summary>The route-placing mode, which takes the view's clicks while it is on.</summary>
+	public RoutePlacing Placing { get; }
+
+	/// <summary>The area-placing mode, which takes the view's presses and releases while it is on.</summary>
+	public AreaPlacing AreaPlacing { get; }
+
+	/// <summary>The height a new unit of a type stands at: a HERC's ride height, a flyer's default altitude, and the ground for a structure.</summary>
+	/// <param name="row">The roster row.</param>
+	/// <param name="type">The type.</param>
+	public int StandingHeight(int row, int type) => row switch {
+		MissionSchema.MechRow => _tables.RideHeight((short)type),
+		MissionSchema.FlyerRow => Sim.Es1Flyer.DefaultAltitude,
+		_ => 0,
+	};
+
 	/// <inheritdoc/>
-	public override IReadOnlyList<IEditorTool> Tools { get; } = [];
+	public override IReadOnlyList<IEditorTool> Tools { get; }
 
 	/// <inheritdoc/>
 	public override IReadOnlyList<IViewportMode> Modes { get; }
@@ -114,12 +153,13 @@ internal sealed class Es1EditorMission : OpenMission {
 	/// <param name="simulatorContent">The simulator's volumes, which hold the zones and the units.</param>
 	/// <param name="builder">What the units are built from.</param>
 	/// <param name="tables">What places them.</param>
+	/// <param name="catalog">The types the install has.</param>
 	/// <param name="build">The build the install runs.</param>
 	/// <param name="file">The <c>.MSN</c> file name, as <see cref="List"/> has it.</param>
 	/// <param name="failure">Receives why it did not open.</param>
 	/// <returns>The mission, or null when it did not open.</returns>
 	public static Es1EditorMission? Open(GameContent shellContent, GameContent simulatorContent, Es1UnitBuilder builder,
-			Es1PlacementTables tables, Es1Build build, string file, out string? failure) {
+			Es1PlacementTables tables, Es1UnitCatalog catalog, Es1Build build, string file, out string? failure) {
 		string name = Path.GetFileNameWithoutExtension(file);
 		try {
 			if (shellContent.Read(Es1MissionFiles.MissionFolder, name + MissionExtension) is not { } msn) {
@@ -138,7 +178,7 @@ internal sealed class Es1EditorMission : OpenMission {
 
 			failure = null;
 			return new Es1EditorMission(name, source,
-				Es1ZoneScene.Load(simulatorContent, theater, header[1], expansion: build.IsExpansion), builder, tables);
+				Es1ZoneScene.Load(simulatorContent, theater, header[1], expansion: build.IsExpansion), builder, tables, catalog);
 		} catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException) {
 			failure = ex.Message;
 			return null;
