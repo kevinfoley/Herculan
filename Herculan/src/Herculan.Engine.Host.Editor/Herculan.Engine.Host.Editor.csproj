@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Herculan.Engine.Host.Editor</RootNamespace>
+    <AssemblyName>Herculan.Engine.Host.Editor</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Herculan.Es1.Editor\Herculan.Es1.Editor.csproj" />
+    <ProjectReference Include="..\Herculan.Es2.Editor\Herculan.Es2.Editor.csproj" />
+    <!-- The game, built beside the editor for Play to start as a program of its own (PlayInGame). Its fonts, .lang files and
+         included missions come with it. -->
+    <ProjectReference Include="..\Herculan.Engine.Host\Herculan.Engine.Host.csproj" />
+  </ItemGroup>
+
+</Project>

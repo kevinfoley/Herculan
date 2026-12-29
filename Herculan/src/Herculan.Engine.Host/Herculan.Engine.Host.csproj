@@ -26,13 +26,14 @@
     <InternalsVisibleTo Include="Herculan.Engine.Host.Tests" />
   </ItemGroup>
 
-  <!-- Linked from the editor host rather than copied: one font file, two hosts. -->
+  <!-- The fonts both programs draw in, from Herculan/assets/. The editor host, which references this project, gets them beside
+       its own executable too. -->
   <ItemGroup>
-    <None Include="..\Herculan.Es2.Host.Editor\Assets\Fonts\Open_Sans\static\OpenSans-Regular.ttf" Link="Assets\Fonts\Open_Sans\static\OpenSans-Regular.ttf" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="..\Herculan.Es2.Host.Editor\Assets\Fonts\Open_Sans\static\OpenSans-Italic.ttf" Link="Assets\Fonts\Open_Sans\static\OpenSans-Italic.ttf" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="..\Herculan.Es2.Host.Editor\Assets\Fonts\Open_Sans\static\OpenSans-Bold.ttf" Link="Assets\Fonts\Open_Sans\static\OpenSans-Bold.ttf" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\assets\Fonts\Open_Sans\static\OpenSans-Regular.ttf" Link="Assets\Fonts\Open_Sans\static\OpenSans-Regular.ttf" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\assets\Fonts\Open_Sans\static\OpenSans-Italic.ttf" Link="Assets\Fonts\Open_Sans\static\OpenSans-Italic.ttf" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\assets\Fonts\Open_Sans\static\OpenSans-Bold.ttf" Link="Assets\Fonts\Open_Sans\static\OpenSans-Bold.ttf" CopyToOutputDirectory="PreserveNewest" />
     <!-- The font's licence, which the OFL requires to travel with the font. -->
-    <None Include="..\Herculan.Es2.Host.Editor\Assets\Fonts\Open_Sans\OFL.txt" Link="Assets\Fonts\Open_Sans\OFL.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <None Include="..\..\assets\Fonts\Open_Sans\OFL.txt" Link="Assets\Fonts\Open_Sans\OFL.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
   </ItemGroup>
 
   <!-- The notices of the third-party components the engine ships (OpenAL Soft, GLFW, cimgui, Silk.NET and others),
