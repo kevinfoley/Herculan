@@ -15,11 +15,11 @@ public static class CruiseSpeeds {
 	/// <summary>A HERC's cruise speed in its base, 0 for the default; throws for a GUID no record carries.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="guid">The HERC's GUID.</param>
-	public static short Current(Es2MissionDocument document, short guid) => BaseFieldValues.Current(document, Es2Field.MechCruiseSpeed, guid);
+	public static short Current(MissionDocument document, short guid) => BaseFieldValues.Current(document, document.Schema.HercCruiseSpeed, guid);
 
 	/// <inheritdoc cref="BaseFieldValues.Overrides"/>
-	public static IReadOnlyList<FieldOverride> Overrides(Es2MissionDocument document, short guid) =>
-		BaseFieldValues.Overrides(document, Es2Field.MechCruiseSpeed, guid);
+	public static IReadOnlyList<FieldOverride> Overrides(MissionDocument document, short guid) =>
+		BaseFieldValues.Overrides(document, document.Schema.HercCruiseSpeed, guid);
 
 	/// <summary>
 	/// Why a HERC's cruise speed cannot be set, or null when it can: as for its radar setting
@@ -27,7 +27,7 @@ public static class CruiseSpeeds {
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="guid">The HERC's GUID.</param>
-	public static string? WhyFixed(Es2MissionDocument document, short guid) => ActionWiring.WhyNoObjectAction(document, HercRow, guid);
+	public static string? WhyFixed(MissionDocument document, short guid) => ActionWiring.WhyNoObjectAction(document, HercRow, guid);
 
 	/// <summary>
 	/// Sets a HERC's cruise speed in its base (<see cref="BaseFieldValues.Set"/>). Throws
@@ -37,7 +37,7 @@ public static class CruiseSpeeds {
 	/// <param name="document">The mission document.</param>
 	/// <param name="guid">The HERC's GUID.</param>
 	/// <param name="speed">The cruise speed, 0 for the default.</param>
-	public static MsnEdit Set(Es2MissionDocument document, short guid, short speed) => SetEach(document, [guid], speed);
+	public static MsnEdit Set(MissionDocument document, short guid, short speed) => SetEach(document, [guid], speed);
 
 	/// <summary>
 	/// Sets several HERCs' cruise speeds in their bases to one speed, as one edit (<see cref="BaseFieldValues.SetEach"/>); none
@@ -46,13 +46,13 @@ public static class CruiseSpeeds {
 	/// <param name="document">The mission document.</param>
 	/// <param name="guids">The HERCs' GUIDs.</param>
 	/// <param name="speed">The cruise speed, 0 for the default.</param>
-	public static MsnEdit SetEach(Es2MissionDocument document, IReadOnlyList<short> guids, short speed) {
+	public static MsnEdit SetEach(MissionDocument document, IReadOnlyList<short> guids, short speed) {
 		foreach (short guid in guids) {
 			if (WhyFixed(document, guid) is { } reason) {
 				throw new InvalidOperationException(reason);
 			}
 		}
 
-		return BaseFieldValues.SetEach(document, Es2Field.MechCruiseSpeed, guids, speed, TemplateRefusal);
+		return BaseFieldValues.SetEach(document, document.Schema.HercCruiseSpeed, guids, speed, TemplateRefusal);
 	}
 }

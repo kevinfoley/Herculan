@@ -222,6 +222,18 @@ public sealed class Es2MissionSchema : MissionSchema {
 	public override MsnField RosterType(int row) => Es2Field.RosterType(row);
 
 	/// <inheritdoc/>
+	public override MsnField HercWeapon(int slot) => Es2Field.MechWeapon(slot);
+
+	/// <inheritdoc/>
+	public override MsnField HercAmmunition(int slot) => Es2Field.MechAmmo(slot);
+
+	/// <inheritdoc/>
+	public override MsnField HercRadar => Es2Field.MechRadar;
+
+	/// <inheritdoc/>
+	public override MsnField HercCruiseSpeed => Es2Field.MechCruiseSpeed;
+
+	/// <inheritdoc/>
 	public override MsnField? StartingCondition(int row) => row is MechRow or StructureRow ? Es2Field.StartingCondition(row) : null;
 
 	/// <inheritdoc/>

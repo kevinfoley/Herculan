@@ -1,20 +1,18 @@
 using HercWorks.Core.Io.Transform.Common;
 using Herculan.Engine.Platform;
-using Herculan.Es2.Scene;
-using Herculan.Es2.World;
 using ImGuiNET;
 
-namespace Herculan.Es2.Editor;
+namespace Herculan.Engine.Editor;
 
 /// <summary>
 /// In the view of a herc, flyer, structure or ground vehicle outside the player's squad, its type and a herc's weapon fit
 /// drawn under its Loadout or Type section (<see cref="LoadoutView"/>):
-/// a herc's chassis over every type of <c>nam\MECHS.NAM</c> with its mounts (<see cref="MachineFitView"/>,
-/// <see cref="MachineFitter"/>); a flyer's type over the flyers the Toolbox offers; a structure's or ground vehicle's within its
-/// kind (<see cref="UnitTypeCatalog.ChoicesFor"/>), each under the name the Toolbox lists it by (<see cref="RosterTypeEditor"/>).
+/// a herc's chassis with its mounts (<see cref="MachineFitView"/>,
+/// <see cref="MachineFitter"/>); a flyer's type over the flyers; a structure's or ground vehicle's within its
+/// kind (<see cref="Choices"/>), each under the name the Toolbox lists it by (<see cref="RosterTypeEditor"/>).
 /// Given the option being edited, it shows and edits that option.
 /// </summary>
-internal sealed class RosterFitView {
+public abstract class RosterFitView {
 	// In pixels on a 100% display (ScaledImGui.Scaled).
 	private const float TypeWidth = 200f;
 
@@ -22,16 +20,26 @@ internal sealed class RosterFitView {
 	private readonly MachineFitView _fit;
 	private readonly RosterTypeEditor _types;
 	private readonly RandomTableEditor _tableEditor;
-	private readonly UnitTypeCatalog _catalog;
 
-	public RosterFitView(MachineFitter fitter, RosterTypeEditor types, RandomTableEditor tableEditor, UnitTypeCatalog catalog,
+	public RosterFitView(MachineFitter fitter, RosterTypeEditor types, RandomTableEditor tableEditor,
 			LoadoutPresetView presets, HardpointHighlight highlight) {
 		_fitter = fitter;
 		_fit = new MachineFitView(fitter, presets, highlight);
 		_types = types;
 		_tableEditor = tableEditor;
-		_catalog = catalog;
 	}
+
+	/// <summary>The note under a HERC's chassis choice.</summary>
+	protected virtual string ChassisNote => "Changing the chassis also gives this HERC that chassis's standard weapons.";
+
+	/// <summary>The types an object can become, each within its kind.</summary>
+	/// <param name="placed">The object.</param>
+	protected abstract IEnumerable<int> Choices(PlacedObject placed);
+
+	/// <summary>The name of a type of an object's kind.</summary>
+	/// <param name="placed">The object.</param>
+	/// <param name="type">The type.</param>
+	protected abstract string NameOf(PlacedObject placed, int type);
 
 	/// <summary>
 	/// Draws the type, and a herc's fit, of an object outside the squad: given
@@ -40,15 +48,12 @@ internal sealed class RosterFitView {
 	/// </summary>
 	/// <param name="placed">The object.</param>
 	/// <param name="option">The option being edited, or null.</param>
-	public void Draw(Es2PlacedObject placed, MsnRecordId? option) {
+	public void Draw(PlacedObject placed, MsnRecordId? option) {
 		if (_tableEditor.RecordOf(placed) is not var (row, guid)) {
 			return;
 		}
 
-		var placement = placed.Placement;
-		bool isVehicle = placed.Object is Es2.Sim.BaseObject { Type.IsVehicle: true };
-		var kind = UnitTypeCatalog.KindOf(placement.Kind, isVehicle);
-		var choices = _catalog.ChoicesFor(placement.Kind, isVehicle);
+		var choices = Choices(placed);
 		ImGui.PushID("fit");
 		if (row == 12) {
 			// A field an overlay of the herc sets is its own in every option, and an edit of it writes that overlay
@@ -58,24 +63,24 @@ internal sealed class RosterFitView {
 					+ "picks, and changing it changes this HERC only.");
 			}
 
-			_fit.Draw(guid, choices, type => _catalog.NameOf(kind, type),
-				"Changing the chassis also gives this HERC that chassis's standard weapons.", option);
+			_fit.Draw(guid, choices, type => NameOf(placed, type),
+				ChassisNote, option);
 			Failure(_fitter.Failure);
 		} else {
-			DrawType(row, guid, kind, choices, _types.Type(row, guid, option), option);
+			DrawType(row, guid, type => NameOf(placed, type), choices, _types.Type(row, guid, option), option);
 		}
 
 		ImGui.PopID();
 	}
 
 	// A flyer's, structure's or ground vehicle's type, a choice within its kind, under its section's "Type:" label.
-	private void DrawType(int row, short guid, UnitKind kind, IEnumerable<int> choices, int current, MsnRecordId? option) {
+	private void DrawType(int row, short guid, Func<int, string> name, IEnumerable<int> choices, int current, MsnRecordId? option) {
 		string? why = _types.WhyFixed(row, guid);
 		ImGui.SetNextItemWidth(ScaledImGui.Scaled(TypeWidth));
 		ImGui.BeginDisabled(why != null);
-		if (EditorText.BeginCombo("##type", _catalog.NameOf(kind, current))) {
+		if (EditorText.BeginCombo("##type", name(current))) {
 			foreach (int type in choices) {
-				if (ImGui.Selectable(_catalog.NameOf(kind, type), type == current) && type != current) {
+				if (ImGui.Selectable(name(type), type == current) && type != current) {
 					_types.RequestType(row, guid, type, option);
 				}
 			}

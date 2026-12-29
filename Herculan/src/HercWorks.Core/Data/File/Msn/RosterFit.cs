@@ -4,7 +4,7 @@ namespace HercWorks.Core.Data.File.Msn;
 
 /// <summary>
 /// Writes the type of a HERC, flyer, structure or ground vehicle and a HERC's weapon fit and ammunition types, as record
-/// edits on a <see cref="Es2MissionDocument"/>.
+/// edits on a <see cref="MissionDocument"/>.
 ///
 /// <list type="bullet">
 /// <item>Given the option being edited, a template of the table the record picks from, one the editor edits
@@ -12,7 +12,7 @@ namespace HercWorks.Core.Data.File.Msn;
 /// (<see cref="RandomTableEditing.WhyNoTemplateField"/>) is written in that option's template, so every record picking that
 /// option changes, and an unset value is written as any other. The span a pick copies is the same whichever option it picks,
 /// so a field copied from the option the layout shows is copied from every option.</item>
-/// <item>Any other field is written in the record that supplies it (<see cref="Es2MissionDocument.SetField"/>): an overlay
+/// <item>Any other field is written in the record that supplies it (<see cref="MissionDocument.SetField"/>): an overlay
 /// record for a field a template supplies. An overlay cannot carry a field's unset value, so such a field keeps the template's
 /// value where the edit would unset it, and a launcher's ammunition type is then written SARH (0), which DBSIM reads the
 /// filler 5 as: the editor's choice. Given an option, a field of the
@@ -34,14 +34,15 @@ public static class RosterFit {
 	/// weapon and an ammunition type, the whole fit a new HERC of the type
 	/// gets, so no slot keeps the old chassis's weapon.
 	/// </summary>
+	/// <param name="schema">The game's mission schema.</param>
 	/// <param name="type">The new chassis's type.</param>
 	/// <param name="weapons">The weapon in each slot.</param>
 	/// <param name="ammo">The ammunition type in each slot.</param>
-	public static IReadOnlyList<(MsnField Field, short Value)> Chassis(short type, short[] weapons, short[] ammo) {
-		var fields = new List<(MsnField, short)> { (Es2Field.MechType, type) };
+	public static IReadOnlyList<(MsnField Field, short Value)> Chassis(MissionSchema schema, short type, short[] weapons, short[] ammo) {
+		var fields = new List<(MsnField, short)> { (schema.RosterType(MissionSchema.MechRow), type) };
 		for (int slot = 0; slot < Slots; slot++) {
-			fields.Add((Es2Field.MechWeapon(slot), weapons[slot]));
-			fields.Add((Es2Field.MechAmmo(slot), ammo[slot]));
+			fields.Add((schema.HercWeapon(slot), weapons[slot]));
+			fields.Add((schema.HercAmmunition(slot), ammo[slot]));
 		}
 
 		return fields;
@@ -49,7 +50,7 @@ public static class RosterFit {
 
 	/// <summary>
 	/// The value of a field (a type, a weapon or an ammunition type) in a roster GUID's
-	/// base (<see cref="Es2MissionDocument.Layout"/>), the option it shows copied in; given an option, a template
+	/// base (<see cref="MissionDocument.Layout"/>), the option it shows copied in; given an option, a template
 	/// of its table, as a load picking that option makes it: the template's value where a template supplies the field, the
 	/// base's where the record supplies it itself. Throws <see cref="InvalidOperationException"/> for a GUID no record carries.
 	/// </summary>
@@ -57,15 +58,10 @@ public static class RosterFit {
 	/// <param name="field">The field.</param>
 	/// <param name="guid">The roster GUID.</param>
 	/// <param name="option">The template of a table option, or null for the option the layout shows.</param>
-	public static short Current(Es2MissionDocument document, MsnField field, short guid, MsnRecordId? option = null) {
-		bool typeOrFit = field.Row switch {
-			12 => field.Word == MechRosterEntry144.TypeIndexWord
-				|| field.Word >= MechRosterEntry144.WeaponRefsWord && field.Word < MechRosterEntry144.WeaponRefsWord + Slots
-				|| field.Word >= MechRosterEntry144.WeaponSecondaryWord && field.Word < MechRosterEntry144.WeaponSecondaryWord + Slots,
-			13 => field.Word == FlyerRosterEntry102.TypeIndexWord,
-			14 => field.Word == BaseRosterEntry62.TypeIndexWord,
-			_ => false,
-		};
+	public static short Current(MissionDocument document, MsnField field, short guid, MsnRecordId? option = null) {
+		var schema = document.Schema;
+		bool typeOrFit = field.Word == schema.RosterType(field.Row).Word || field.Row == MissionSchema.MechRow
+			&& Enumerable.Range(0, Slots).Any(slot => field.Word == schema.HercWeapon(slot).Word || field.Word == schema.HercAmmunition(slot).Word);
 		if (!typeOrFit) {
 			throw new ArgumentOutOfRangeException(nameof(field), $"Row {field.Row}'s word {field.Word} is not a type or a fit.");
 		}
@@ -85,7 +81,7 @@ public static class RosterFit {
 	/// <param name="guid">The roster GUID.</param>
 	/// <param name="fields">The fields and the values to compare.</param>
 	/// <param name="option">The template of a table option, or null for the option the layout shows.</param>
-	public static bool Differs(Es2MissionDocument document, short guid, IReadOnlyList<(MsnField Field, short Value)> fields,
+	public static bool Differs(MissionDocument document, short guid, IReadOnlyList<(MsnField Field, short Value)> fields,
 			MsnRecordId? option = null) =>
 		fields.Any(field => Current(document, field.Field, guid, option) != field.Value);
 
@@ -96,13 +92,13 @@ public static class RosterFit {
 	/// <param name="document">The mission document.</param>
 	/// <param name="guid">The roster GUID.</param>
 	/// <param name="fields">The fields.</param>
-	public static MsnRecordId? PickedTemplate(Es2MissionDocument document, short guid, IEnumerable<MsnField> fields) =>
+	public static MsnRecordId? PickedTemplate(MissionDocument document, short guid, IEnumerable<MsnField> fields) =>
 		fields.Where(field => RandomTableEditing.WhyNoTemplateField(document, field, guid) == null)
 			.Select(field => document.TemplateOf(field, guid)).FirstOrDefault();
 
 	/// <summary>
 	/// Writes each of some fields of a roster GUID whose value differs
-	/// (<see cref="Current"/>), by the rules in the class summary, as one <see cref="Es2MissionDocument.Change"/>: a field a
+	/// (<see cref="Current"/>), by the rules in the class summary, as one <see cref="MissionDocument.Change"/>: a field a
 	/// template supplies in the option being edited when one is given, else in the
 	/// record that supplies it. Throws <see cref="InvalidOperationException"/> for an option
 	/// <see cref="RandomTableEditing.WhyNoOptionEdit"/> refuses.
@@ -112,7 +108,7 @@ public static class RosterFit {
 	/// <param name="fields">The fields and the values to write.</param>
 	/// <param name="option">The template of the option being edited, or null for none.</param>
 	/// <param name="takesGuidance">Whether a weapon id takes a guidance kind, which a launcher's ammunition type falls back to SARH for.</param>
-	public static MsnEdit Write(Es2MissionDocument document, short guid, IReadOnlyList<(MsnField Field, short Value)> fields,
+	public static MsnEdit Write(MissionDocument document, short guid, IReadOnlyList<(MsnField Field, short Value)> fields,
 			MsnRecordId? option, Func<short, bool> takesGuidance) {
 		if (option is { } given && fields.Count > 0
 				&& RandomTableEditing.WhyNoOptionEdit(document, fields[0].Field.Row, guid, given) is { } reason) {
@@ -142,18 +138,19 @@ public static class RosterFit {
 				}
 
 				// An unset value a template still supplies something else for.
-				if (Current(document, field, guid, option) != value && field.Row == 12 && field.Word >= MechRosterEntry144.WeaponSecondaryWord
-						&& Launcher(document, guid, field.Word, option, takesGuidance) && Current(document, field, guid, option) != Sarh) {
+				if (Current(document, field, guid, option) != value && AmmunitionSlot(document, field) is { } slot
+						&& Launcher(document, guid, slot, option, takesGuidance) && Current(document, field, guid, option) != Sarh) {
 					document.SetField(field, guid, Sarh);
 				}
 			}
 		});
 	}
 
-	// Whether the mount whose ammunition type is at row-12 word <ammoWord> holds, as it stands now in <option> or the base, a
-	// weapon that takes a guidance kind.
-	private static bool Launcher(Es2MissionDocument document, short guid, int ammoWord, MsnRecordId? option, Func<short, bool> takesGuidance) {
-		int mount = ammoWord - MechRosterEntry144.WeaponSecondaryWord;
-		return takesGuidance(Current(document, Es2Field.MechWeapon(mount), guid, option));
-	}
+	// The fit slot whose ammunition type a field is, or null for any other field.
+	private static int? AmmunitionSlot(MissionDocument document, MsnField field) => field.Row != MissionSchema.MechRow ? null
+		: Enumerable.Range(0, Slots).Where(slot => document.Schema.HercAmmunition(slot).Word == field.Word).Select(slot => (int?)slot).FirstOrDefault();
+
+	// Whether a fit slot holds, as it stands now in <option> or the base, a weapon that takes a guidance kind.
+	private static bool Launcher(MissionDocument document, short guid, int slot, MsnRecordId? option, Func<short, bool> takesGuidance) =>
+		takesGuidance(Current(document, document.Schema.HercWeapon(slot), guid, option));
 }

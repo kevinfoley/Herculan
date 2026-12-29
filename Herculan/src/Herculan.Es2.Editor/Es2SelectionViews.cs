@@ -18,7 +18,7 @@ internal static class Es2SelectionViews {
 			Es2ActionEditor actions, TimerEditor timers, ConditionEditor conditions, PresenceEditor presence, RandomTableEditor tableEditor,
 			StartingConditionEditor startingConditions, RadarSettingEditor radarSettings, CruiseSpeedEditor cruiseSpeeds, HeadingEditor headings,
 			RandomTables tables, TriggerMessages messages, Es2MissionNames names, UnitTypeCatalog catalog, BaseFormationTable formations,
-			RosterTypeEditor types, MachineFitter fitter, StructurePlacer placer, HercPlacer hercs, FlyerPlacer flyers, BasePadEditor pads,
+			RosterTypeEditor types, Es2MachineFitter fitter, StructurePlacer placer, HercPlacer hercs, FlyerPlacer flyers, BasePadEditor pads,
 			Es2FormationEditor groupFormations, GroupDeleter groupDeleter, SquadTargetHandlingField targetHandling) {
 		var links = new Es2PanelLinks(index, names, selection);
 		var sharers = new Es2PointSharers(source, index, links);
@@ -36,8 +36,8 @@ internal static class Es2SelectionViews {
 		var heading = new HeadingField(headings, Es2CampaignVariableLabels.Sentences);
 		var placed = new Es2ObjectView(index, rules, links, mover, team, deleter, members, presentWhen, presence, tableView, actions,
 			new StartingConditionField(startingConditions, Es2CampaignVariableLabels.Sentences), heading, machine,
-			new LoadoutView(tableEditor, tables, links, fit, tableView), related, new RadarSettingField(radarSettings),
-			new CruiseSpeedField(cruiseSpeeds));
+			new Es2LoadoutView(tableEditor, tables, links, fit, tableView), related, new Es2RadarSettingField(radarSettings),
+			new Es2CruiseSpeedField(cruiseSpeeds));
 		var group = new Es2GroupView(index, rules, links, mover, team, presentWhen, presence, actions, sharers, heading,
 			new Es2FormationField(groupFormations),
 			new Es2GroupSlotsView(source, index, links, catalog, formations, types, fitter, deleter, placer, hercs, flyers), groupDeleter,

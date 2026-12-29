@@ -1,16 +1,13 @@
 using HercWorks.Core.Data.File.Msn;
-using HercWorks.Core.Data.Struct;
-using HercWorks.Core.Data.Struct.Herc;
 using HercWorks.Core.Io.Transform.Common;
 using Herculan.Engine.Platform;
-using Herculan.Es2.Shell;
 using ImGuiNET;
 
-namespace Herculan.Es2.Editor;
+namespace Herculan.Engine.Editor;
 
 /// <summary>
 /// A herc's chassis choice and one row per hardpoint, each a weapon choice and, for a launcher, a guidance choice, edited
-/// through <see cref="MachineFitter"/>: the squad's HERCs in <see cref="SquadMachinePanel"/>, and a herc outside the squad
+/// through <see cref="MachineFitter"/>: the squad's HERCs in a squad's panel, and a herc outside the squad
 /// in <see cref="RosterFitView"/>. A hardpoint is a fit slot, numbered from 1 as the shell's repair screen numbers its
 /// mounts (docs/retail/shell/weapons-and-repair.md#a-row-is-four-text-columns), a Cybrid's too by the editor's choice,
 /// since no retail screen shows one; a Human chassis's offer what its arming
@@ -20,7 +17,7 @@ namespace Herculan.Es2.Editor;
 /// While the pointer is over a hardpoint's row, or its weapon list is open, the 3D view marks where that hardpoint is on the
 /// HERC (<see cref="HardpointHighlight"/>).
 /// </summary>
-internal sealed class MachineFitView {
+public sealed class MachineFitView {
 	// In pixels on a 100% display (ScaledImGui.Scaled).
 	private const float WeaponWidth = 150f;
 	private const float GuidanceWidth = 70f;
@@ -73,7 +70,7 @@ internal sealed class MachineFitView {
 		_presets.DrawChoice(guid, type, record.Weapons, record.Ammo, ScaledImGui.Scaled(WeaponWidth), option);
 		EditorText.Note(note);
 		var mounts = _fitter.Mounts(type);
-		bool cybrid = HercGroups.IsCybrid(type);
+		bool cybrid = _fitter.IsCybrid(type);
 		if (cybrid && (mounts.Count == 0 || !Unrestricted)) {
 			EditorText.Note(mounts.Count == 0
 				? "It has no hardpoints, so it carries no weapon."
@@ -106,12 +103,9 @@ internal sealed class MachineFitView {
 		EditorText.Reason(reason);
 	}
 
-	/// <summary>A chassis name as the shell's chassis table gives it, for the squad's HERCs.</summary>
-	public static string ChassisName(int chassis) => HercLUT.GetById((short)chassis)?.Name ?? $"type {chassis}";
-
 	// One hardpoint: the weapons it offers, and for a launcher the guidance kinds. A Cybrid's weapon the hardpoint does not
 	// offer is listed first as the current choice, marked with why: under Vanilla that no retail mission fits it there, under
-	// Unrestricted CybridWeapons.WhyNotOffered. The pointer over
+	// Unrestricted MachineFitter.WhyNotOfferedUnrestricted. The pointer over
 	// the row, a disabled one included, or either of its lists open marks the hardpoint in the 3D view.
 	private void DrawMount(short guid, int chassis, int mount, short weapon, short guidance, bool fixedWeapon, bool cybrid,
 			MsnRecordId? option) {
@@ -123,9 +117,9 @@ internal sealed class MachineFitView {
 		ImGui.SameLine();
 		ImGui.SetNextItemWidth(ScaledImGui.Scaled(WeaponWidth));
 		var options = _fitter.WeaponsFor(chassis, mount).ToList();
-		// A slot the record leaves unset (-1) holds no weapon, as None (0) does, so it is not a foreign weapon and None shows
+		// A slot the record leaves unset (-1) holds no weapon, as NoWeapon does, so it is not a foreign weapon and None shows
 		// as its choice; it stays -1 until another choice is picked.
-		short held = weapon < 0 ? (short)0 : weapon;
+		short held = weapon < 0 ? _fitter.NoWeapon : weapon;
 		bool foreign = cybrid && !fixedWeapon && !options.Contains(held);
 		string current = WeaponName(weapon);
 		if (foreign) {
@@ -151,13 +145,13 @@ internal sealed class MachineFitView {
 		}
 
 		ImGui.EndDisabled();
-		if (ShellWeaponsScreen.TakesGuidance(weapon)) {
+		if (_fitter.TakesGuidance(weapon)) {
 			ImGui.SameLine();
 			ImGui.SetNextItemWidth(ScaledImGui.Scaled(GuidanceWidth));
-			if (EditorText.BeginCombo("##guidance", GuidanceName(guidance))) {
+			if (EditorText.BeginCombo("##guidance", _fitter.GuidanceName(guidance))) {
 				open = true;
-				foreach (int kind in ShellWeaponsScreen.GuidanceKinds) {
-					if (ImGui.Selectable(GuidanceName(kind), kind == guidance) && kind != guidance) {
+				foreach (int kind in _fitter.GuidanceKinds) {
+					if (ImGui.Selectable(_fitter.GuidanceName(kind), kind == guidance) && kind != guidance) {
 						_fitter.RequestGuidance(guid, mount, kind, option);
 					}
 				}
@@ -177,10 +171,6 @@ internal sealed class MachineFitView {
 	// Fit slot <mount>, numbered from 1.
 	private static string Hardpoint(int mount) => $"Hardpoint {mount + 1}";
 
-	// No weapon (0), or none in a slot the record leaves unset, which builds no mount either, reads "(empty)".
-	private static string WeaponName(int weapon) => weapon <= 0 ? "(empty)" : WeaponLUT.GetById(weapon)?.Name ?? $"weapon {weapon}";
-
-	// A launcher left at the filler, as a stock fit leaves the Razor's, reads "Default".
-	private static string GuidanceName(int kind) =>
-		kind == ShellWeaponUnit.NoGuidance ? "Default" : MissileType.GetById(kind)?.Abbrev ?? $"kind {kind}";
+	// No weapon, or none in a slot the record leaves unset, which builds no mount either, reads "(empty)".
+	private string WeaponName(int weapon) => weapon < 0 || weapon == _fitter.NoWeapon ? "(empty)" : _fitter.WeaponName(weapon);
 }

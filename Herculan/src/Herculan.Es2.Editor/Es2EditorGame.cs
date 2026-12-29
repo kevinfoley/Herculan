@@ -49,7 +49,7 @@ internal sealed class Es2EditorGame : EditorGame {
 	private readonly TerrainPictures _pictures;
 
 	// The loadout presets, read once per run and written on every change, which each opened mission's HERC views offer.
-	private readonly LoadoutPresets _presets = LoadoutPresets.Load();
+	private readonly LoadoutPresets _presets = LoadoutPresets.Load("loadout-presets.json");
 
 	private EditorMission? _mission;
 
@@ -321,7 +321,7 @@ internal sealed class Es2EditorGame : EditorGame {
 
 		mission.Outliner.Draw(display, top);
 		mission.Properties.Draw(display, top);
-		mission.Hardpoints.Draw(input.Camera, mission.Index, drawables.IsShown);
+		mission.Hardpoints.Draw(input.Camera, mission.Index, placed => drawables.IsShown((Es2PlacedObject)placed));
 
 		_toolbox.Draw(display, top, mission, group => mission.Names.GroupBrief(group).Full);
 		mission.Settings.Draw();

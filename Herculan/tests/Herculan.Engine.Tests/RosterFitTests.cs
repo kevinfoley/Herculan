@@ -56,7 +56,7 @@ public class RosterFitTests {
 		var document = Open();
 		var (weapons, ammo) = HercGroups.CybridFit(15)!.Value;
 
-		RosterFit.Write(document, First, RosterFit.Chassis(15, weapons, ammo), Option(document), _ => false);
+		RosterFit.Write(document, First, RosterFit.Chassis(Es2MissionSchema.Instance, 15, weapons, ammo), Option(document), _ => false);
 
 		foreach (short herc in new[] { First, Second }) {
 			Assert.Equal(15, document.Script.Mechs[Exported(document, 12, herc)!.Value].TypeIndex);

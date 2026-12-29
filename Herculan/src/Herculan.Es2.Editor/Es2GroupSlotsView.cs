@@ -10,7 +10,7 @@ namespace Herculan.Es2.Editor;
 /// (<see cref="HercGroups.LastJoinSlot"/>, <see cref="FlyerGroups.LastJoinSlot"/>).
 ///
 /// <para>A member's types are those of its kind offered for the group's side (<see cref="UnitTypeCatalog.Of(UnitKind, Team)"/>):
-/// a herc's chassis changes with the fit a new herc of it gets (<see cref="MachineFitter.RequestChassis"/>), and any other's
+/// a herc's chassis changes with the fit a new herc of it gets (<see cref="Es2MachineFitter.RequestChassis"/>), and any other's
 /// type through <see cref="RosterTypeEditor"/>. An empty slot takes a herc (<see cref="HercPlacer"/>), a flyer
 /// (<see cref="FlyerPlacer"/>), or a structure or ground vehicle (<see cref="StructurePlacer"/>). A type picked by a random table
 /// is set in <see cref="LoadoutView"/>.</para>
@@ -27,7 +27,7 @@ namespace Herculan.Es2.Editor;
 /// <param name="hercs">Adds hercs.</param>
 /// <param name="flyers">Adds flyers.</param>
 internal sealed class Es2GroupSlotsView(Es2MissionDocument source, Es2MissionIndex index, PanelLinks links, UnitTypeCatalog catalog,
-		BaseFormationTable formations, RosterTypeEditor types, MachineFitter fitter, ObjectDeleter deleter, StructurePlacer placer,
+		BaseFormationTable formations, RosterTypeEditor types, Es2MachineFitter fitter, ObjectDeleter deleter, StructurePlacer placer,
 		HercPlacer hercs, FlyerPlacer flyers) : GroupSlotsView(source, index, links, deleter) {
 	/// <inheritdoc/>
 	protected override int Places(PlannedGroup group) => group.MemberRow switch {

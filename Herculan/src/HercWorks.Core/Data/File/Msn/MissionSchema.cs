@@ -228,6 +228,20 @@ public abstract class MissionSchema {
 	/// <param name="row">The roster row, 12 to 14.</param>
 	public abstract MsnField RosterType(int row);
 
+	/// <summary>The weapon in a HERC's fit slot.</summary>
+	/// <param name="slot">The fit slot, below 10.</param>
+	public abstract MsnField HercWeapon(int slot);
+
+	/// <summary>The ammunition type in a HERC's fit slot.</summary>
+	/// <param name="slot">The fit slot, below 10.</param>
+	public abstract MsnField HercAmmunition(int slot);
+
+	/// <summary>A HERC's radar setting: whether its radar is on when it is not fighting.</summary>
+	public abstract MsnField HercRadar { get; }
+
+	/// <summary>A HERC's cruise speed, 0 for the default.</summary>
+	public abstract MsnField HercCruiseSpeed { get; }
+
 	/// <summary>
 	/// A HERC's or structure's starting condition, in per cent; null for the flyers' row, which has none in either game
 	/// (docs/es1/formats/msn-mission-file.md#mechs, docs/es1/formats/msn-mission-file.md#bases).

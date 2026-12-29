@@ -120,6 +120,7 @@ internal static class Es1Edits {
 internal sealed class Es1FormationEditor(Es1MissionDocument source, Es1MissionIndex index, Es1PlacementTables tables, EditHistory history,
 		SceneSync sync) : FormationEditor(source, index, history, sync) {
 	/// <inheritdoc/>
+	/// <remarks>The shell's map places the squad by its group's formation too (docs/es1/formats/formations-dat.md#the-shells-squad).</remarks>
 	protected override string? WhySquadFixed => null;
 
 	/// <inheritdoc/>

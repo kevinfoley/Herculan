@@ -14,7 +14,7 @@ namespace Herculan.Es2.Editor;
 /// (<see cref="SceneSync"/>), which builds the herc's object for the record, and the herc is
 /// selected.
 ///
-/// <para>It gets its chassis's standard weapons (<see cref="MachineFitter.NewHercFit"/>), as a chassis change gives them.</para>
+/// <para>It gets its chassis's standard weapons (<see cref="Es2MachineFitter.NewHercFit"/>), as a chassis change gives them.</para>
 /// </summary>
 internal sealed class HercPlacer : MemberPlacer {
 	private const int MechRow = 12;
@@ -22,14 +22,14 @@ internal sealed class HercPlacer : MemberPlacer {
 	private readonly Es2MissionDocument _source;
 	private readonly MissionScene _scene;
 	private readonly Es2MissionIndex _index;
-	private readonly MachineFitter _fitter;
+	private readonly Es2MachineFitter _fitter;
 	private readonly UnitTypeNames _names;
 
 	/// <param name="source">The mission as its <c>.MSN</c>.</param>
 	/// <param name="index">The layout's groups and objects.</param>
 	/// <param name="names">The <c>nam\MECHS.NAM</c> type names, which a ghost's model is found by.</param>
 	public HercPlacer(Es2MissionDocument source, MissionScene scene, Es2MissionIndex index, EditHistory history,
-			SceneSync sync, SelectionState selection, MachineFitter fitter, UnitTypeNames names)
+			SceneSync sync, SelectionState selection, Es2MachineFitter fitter, UnitTypeNames names)
 			: base(index, history, sync, selection) {
 		_source = source;
 		_scene = scene;

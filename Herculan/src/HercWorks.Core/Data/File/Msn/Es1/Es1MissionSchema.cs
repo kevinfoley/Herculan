@@ -181,6 +181,18 @@ public sealed class Es1MissionSchema : MissionSchema {
 	public override MsnField RosterType(int row) => Es1Field.RosterType(row);
 
 	/// <inheritdoc/>
+	public override MsnField HercWeapon(int slot) => Es1Field.MechWeapon(slot);
+
+	/// <inheritdoc/>
+	public override MsnField HercAmmunition(int slot) => Es1Field.MechAmmunition(slot);
+
+	/// <inheritdoc/>
+	public override MsnField HercRadar => Es1Field.MechRadar;
+
+	/// <inheritdoc/>
+	public override MsnField HercCruiseSpeed => Es1Field.MechCruiseSpeed;
+
+	/// <inheritdoc/>
 	public override MsnField? StartingCondition(int row) => row switch {
 		MechRow => Es1Field.MechStartingCondition,
 		StructureRow => Es1Field.StructureStartingCondition,

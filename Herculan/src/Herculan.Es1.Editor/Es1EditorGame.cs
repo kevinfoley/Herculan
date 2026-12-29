@@ -29,6 +29,8 @@ internal sealed class Es1EditorGame : EditorGame {
 	private readonly Es1EditorSettings _settings = Es1EditorSettings.Load();
 
 	private readonly Es1UnitCatalog _catalog;
+	private readonly Es1WeaponOffers _offers;
+	private readonly LoadoutPresets _presets = LoadoutPresets.Load("es1-loadout-presets.json");
 	private readonly EditorToolbox _toolbox;
 
 	private Es1EditorMission? _mission;
@@ -49,6 +51,7 @@ internal sealed class Es1EditorGame : EditorGame {
 		_builder = Es1UnitBuilder.Load(_simulatorContent, _build, new Es1SimGlobals());
 		_tables = Es1PlacementTables.Load(_simulatorContent, _builder);
 		_catalog = new Es1UnitCatalog(_simulatorContent, _builder);
+		_offers = new Es1WeaponOffers(_shellContent, _builder, _settings);
 		_toolbox = new EditorToolbox(ToolboxTabs(_catalog));
 		Saving = new Es1MissionSaving(installRoot, _shellContent);
 		NewMission = new Es1NewMissionDialog(Saving);
@@ -93,7 +96,7 @@ internal sealed class Es1EditorGame : EditorGame {
 
 	/// <inheritdoc/>
 	public override OpenMission? Open(string file, out string? failure) =>
-		Es1EditorMission.Open(_shellContent, _simulatorContent, _builder, _tables, _catalog, _build, file, out failure);
+		Es1EditorMission.Open(_shellContent, _simulatorContent, _builder, _tables, _catalog, _build, file, out failure, _offers, _presets);
 
 	/// <summary>Makes nothing, and says why.</summary>
 	/// <param name="request"><inheritdoc cref="EditorGame.Create" path="/param[@name='request']/node()"/></param>
@@ -169,6 +172,7 @@ internal sealed class Es1EditorGame : EditorGame {
 		if (_mission is { } mission) {
 			mission.Outliner.Draw(display, top);
 			mission.Properties.Draw(display, top);
+			mission.Hardpoints.Draw(input.Camera, mission.Index, placed => _drawables?.IsShown((Es1PlacedObject)placed) == true);
 			_toolbox.Draw(display, top, mission, group => mission.Names.GroupBrief(group).Full);
 		}
 	}

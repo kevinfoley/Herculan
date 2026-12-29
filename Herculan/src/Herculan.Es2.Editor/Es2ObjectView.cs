@@ -91,7 +91,7 @@ internal sealed class Es2ObjectView : ObjectView {
 	/// <remarks>A herc's radar setting and cruise speed, and whether a structure's type takes no damage.</remarks>
 	protected override void DrawSettings(PlacedObject placed, PlannedObject planned, PlannedGroup group) {
 		_radar.Draw(planned.Key);
-		_cruise.Draw(planned.Key, ((Es2PlacedObject)placed).Object as Es2.Sim.MechObject, group.Members);
+		_cruise.Draw(planned.Key, placed, group.Members);
 		if (planned is Es2PlannedObject { Kind: MissionUnitKind.Base } structure && _links.Names.Types.IsInvulnerable(structure.TypeIndex)) {
 			EditorText.Note("Can't be destroyed: a structure of its type takes no damage.");
 		}

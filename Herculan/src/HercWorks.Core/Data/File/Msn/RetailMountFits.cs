@@ -22,23 +22,31 @@ public sealed class RetailMountFits {
 
 	/// <summary>The fits of every row-12 record of some missions, by the rules in the class summary.</summary>
 	/// <param name="missions">The missions to scan.</param>
-	public static RetailMountFits Scan(IReadOnlyCollection<MissionFile> missions) {
-		var fits = new RetailMountFits(missions.Count);
-		foreach (var herc in missions.SelectMany(mission => mission.Mechs ?? [])) {
-			if (herc.TypeIndex < 0) {
+	public static RetailMountFits Scan(IReadOnlyCollection<MissionFile> missions) => Scan(missions.Count,
+		missions.SelectMany(mission => mission.Mechs ?? []).Select(herc => (herc.TypeIndex, herc.WeaponRefs, herc.WeaponSecondary)));
+
+	/// <summary>The fits of every HERC record of some of ES1's missions, by the same rules; its weapon 17 is no weapon.</summary>
+	/// <param name="missions">The missions to scan.</param>
+	public static RetailMountFits Scan(IReadOnlyCollection<Es1.Es1MissionFile> missions) => Scan(missions.Count,
+		missions.SelectMany(mission => mission.Mechs ?? []).Select(herc => (herc.Type, herc.Words32, herc.Words4E)));
+
+	private static RetailMountFits Scan(int missions, IEnumerable<(short Type, short[] Weapons, short[] Ammo)> hercs) {
+		var fits = new RetailMountFits(missions);
+		foreach (var (type, held, types) in hercs) {
+			if (type < 0) {
 				continue;
 			}
 
-			fits._records[herc.TypeIndex] = fits._records.GetValueOrDefault(herc.TypeIndex) + 1;
-			for (int slot = 0; slot < herc.WeaponRefs.Length; slot++) {
-				short weapon = herc.WeaponRefs[slot];
+			fits._records[type] = fits._records.GetValueOrDefault(type) + 1;
+			for (int slot = 0; slot < held.Length; slot++) {
+				short weapon = held[slot];
 				if (weapon < 0) {
 					continue;
 				}
 
-				short ammo = slot < herc.WeaponSecondary.Length ? herc.WeaponSecondary[slot] : RosterFit.Filler;
-				if (!fits._fits.TryGetValue((herc.TypeIndex, slot), out var weapons)) {
-					fits._fits[(herc.TypeIndex, slot)] = weapons = new();
+				short ammo = slot < types.Length ? types[slot] : RosterFit.Filler;
+				if (!fits._fits.TryGetValue((type, slot), out var weapons)) {
+					fits._fits[(type, slot)] = weapons = new();
 				}
 
 				if (!weapons.TryGetValue(weapon, out var ammoCounts)) {

@@ -2,11 +2,9 @@ using System.Numerics;
 using Herculan.Engine.Numerics;
 using Herculan.Engine.Platform;
 using Herculan.Engine.Render;
-using Herculan.Es2.Scene;
-using Herculan.Es2.Sim;
 using ImGuiNET;
 
-namespace Herculan.Es2.Editor;
+namespace Herculan.Engine.Editor;
 
 /// <summary>
 /// Shows in the 3D view where a HERC's hardpoint is while the pointer is over its row in the Properties panel, or while that
@@ -15,14 +13,13 @@ namespace Herculan.Es2.Editor;
 ///
 /// <para>The point is the <c>.GL</c> record's bone, at the rest pose the editor draws the chassis in, moved by the record's
 /// mount-point offset (docs/retail/formats/gun-layout-gl.md#record). Every record that draws from the fit slot is marked, an
-/// invisibly-mounted one included. A fitted weapon hangs from that point, shifted to one side by its own template
-/// (<see cref="WeaponMount.ModelFrame(MechObject)"/>), so the dot marks where the hardpoint is rather than where a gun's model sits.</para>
+/// invisibly-mounted one included. A fitted weapon hangs from that point, shifted to one side by its own template, so the dot marks where the hardpoint is rather than where a gun's model sits.</para>
 ///
 /// <para>A point on the far side of the HERC from the camera is drawn as a ring rather than a dot, since the mark is drawn over
 /// the HERC whichever side it is on. Nothing is marked for a HERC the view does not draw, nor while the fit being edited is of another chassis than
 /// the HERC in the scene, as a random table's option can be.</para>
 /// </summary>
-internal sealed class HardpointHighlight {
+public abstract class HardpointHighlight {
 	private const int MechRow = 12;
 
 	// In pixels on a 100% display (ScaledImGui.Scaled).
@@ -49,34 +46,26 @@ internal sealed class HardpointHighlight {
 	/// <param name="camera">The camera the scene was drawn with.</param>
 	/// <param name="index">The scene's objects, by the records they stand for.</param>
 	/// <param name="shown">Whether the view draws an object.</param>
-	public void Draw(Camera camera, Es2MissionIndex index, Func<Es2PlacedObject, bool> shown) {
+	public void Draw(Camera camera, MissionIndex index, Func<PlacedObject, bool> shown) {
 		if (_pointed is not var (guid, chassis, slot)) {
 			return;
 		}
 
 		_pointed = null;
-		if (index.ObjectOf(new ObjectSelection(MechRow, guid)) is not { Object: MechObject mech } placed
-				|| placed.Placement.TypeIndex != chassis || !shown(placed) || mech.Hardpoints?.Hardpoints is not { } hardpoints) {
+		if (index.ObjectOf(new ObjectSelection(MechRow, guid)) is not { } placed || !shown(placed)) {
 			return;
 		}
 
 		var project = new ScreenProjection(camera);
 		var drawList = ImGui.GetBackgroundDrawList();
-		var pose = new MechRestPose(mech);
 		float radius = ScaledImGui.Scaled(DotRadius);
 		uint color = OverlayDrawing.Pack(OverlayDrawing.SelectedColor);
-		foreach (var hardpoint in hardpoints) {
-			if (hardpoint.LoadoutSlot != slot) {
-				continue;
-			}
-
-			var point = pose.PartFrame(hardpoint.BoneId)
-				.TransformPoint(hardpoint.Offset[0], hardpoint.Offset[1], hardpoint.Offset[2]);
+		foreach (var point in Points(placed, chassis, slot)) {
 			if (project.ToScreen(WorldScale.ToRender(point)) is not { } at) {
 				continue;
 			}
 
-			bool farSide = FarSide(camera.Position, mech.Position, point);
+			bool farSide = FarSide(camera.Position, placed.Position, point);
 			if (farSide) {
 				drawList.AddCircle(at, radius, color, 0, ScaledImGui.Scaled(2f));
 			} else {
@@ -88,6 +77,15 @@ internal sealed class HardpointHighlight {
 				$"Hardpoint {slot + 1}", OverlayDrawing.SelectedColor);
 		}
 	}
+
+	/// <summary>
+	/// Where the hardpoints that draw from a fit slot are on the HERC in the scene, in world units; none when that HERC is of
+	/// another chassis.
+	/// </summary>
+	/// <param name="placed">The HERC in the scene.</param>
+	/// <param name="chassis">The chassis of the fit being edited.</param>
+	/// <param name="slot">The fit slot.</param>
+	protected abstract IEnumerable<Vec3i> Points(PlacedObject placed, int chassis, int slot);
 
 	// Whether <point> is on the far side of a HERC standing at <origin> from a camera at <eye>, measured round the HERC's upright
 	// axis at the point's height.

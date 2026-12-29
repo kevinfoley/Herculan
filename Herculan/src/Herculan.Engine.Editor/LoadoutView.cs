@@ -1,10 +1,8 @@
 using HercWorks.Core.Data.File.Msn;
 using Herculan.Engine.Platform;
-using Herculan.Es2.Scene;
-using Herculan.Es2.World;
 using ImGuiNET;
 
-namespace Herculan.Es2.Editor;
+namespace Herculan.Engine.Editor;
 
 /// <summary>
 /// The Loadout section of the view of a herc outside the player's squad, the Type section of a flyer's, structure's or ground
@@ -20,7 +18,7 @@ namespace Herculan.Es2.Editor;
 /// Fixed or Random choice: its Random table line (<see cref="RandomTableView.DrawPickedTable"/>) with the reason, and the
 /// fit editing what the layout shows. Every edit goes through <see cref="RandomTableEditor"/>.</para>
 /// </summary>
-internal sealed class LoadoutView {
+public class LoadoutView {
 	private readonly RandomTableEditor _editor;
 	private readonly RandomTables _tables;
 	private readonly PanelLinks _links;
@@ -41,7 +39,7 @@ internal sealed class LoadoutView {
 
 	/// <summary>Draws the section of an object outside the squad; nothing for one of the squad.</summary>
 	/// <param name="placed">The object.</param>
-	public void Draw(Es2PlacedObject placed) {
+	public void Draw(PlacedObject placed) {
 		if (_editor.RecordOf(placed) is not var (row, guid)) {
 			return;
 		}
@@ -220,11 +218,11 @@ internal sealed class LoadoutView {
 		EditorText.Tooltip($"Use an existing random table; note that changes to a shared table apply to every object that uses that table.");
 	}
 
-	// What the view of an object calls it: herc, flyer, ground vehicle or structure.
-	private static string Noun(Es2PlacedObject placed) => placed.Placement.Kind switch {
-		MissionUnitKind.Mech => "HERC",
-		MissionUnitKind.Flyer => "flyer",
-		_ when placed.Object is Es2.Sim.BaseObject { Type.IsVehicle: true } => "ground vehicle",
+	/// <summary>What the view of an object calls it: HERC, flyer or structure.</summary>
+	/// <param name="placed">The object.</param>
+	protected virtual string Noun(PlacedObject placed) => placed.Key.Row switch {
+		MissionSchema.MechRow => "HERC",
+		MissionSchema.FlyerRow => "flyer",
 		_ => "structure",
 	};
 }

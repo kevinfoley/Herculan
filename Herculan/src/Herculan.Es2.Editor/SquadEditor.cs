@@ -9,7 +9,7 @@ namespace Herculan.Es2.Editor;
 /// state is then built again (<see cref="SceneSync"/>).
 ///
 /// <para>A new squadmate is the player's HERC's chassis as the mission holds it now, with that chassis's stock fit
-/// (<see cref="MachineFitter.StockFit"/>), as a Herc Type choice gives it. An add is refused past
+/// (<see cref="Es2MachineFitter.StockFit"/>), as a Herc Type choice gives it. An add is refused past
 /// <see cref="SquadRoster.MaxSquadmates"/> and past DBSIM's block-7 slots (<see cref="ScriptDatLint.MechSlotCap"/>),
 /// which the squad's machines share with the roster, counted over every version of the mission
 /// (<see cref="RosterLimits.WhyNoRoom"/>), the add taking one more of each: a row-12 GUID and a squad position.</para>
@@ -23,11 +23,11 @@ internal sealed class SquadEditor : IEditorTool {
 	private readonly Es2MissionDocument _source;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
-	private readonly MachineFitter _fitter;
+	private readonly Es2MachineFitter _fitter;
 	private readonly ReferrerReader _referrers;
 	private Func<string?>? _requested;
 
-	public SquadEditor(Es2MissionDocument source, EditHistory history, SceneSync sync, MachineFitter fitter, ReferrerReader referrers) {
+	public SquadEditor(Es2MissionDocument source, EditHistory history, SceneSync sync, Es2MachineFitter fitter, ReferrerReader referrers) {
 		_source = source;
 		_history = history;
 		_sync = sync;

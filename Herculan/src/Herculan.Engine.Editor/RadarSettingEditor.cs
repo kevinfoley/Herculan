@@ -1,7 +1,6 @@
 using HercWorks.Core.Data.File.Msn;
-using HercWorks.Core.Io.Transform.Common;
 
-namespace Herculan.Es2.Editor;
+namespace Herculan.Engine.Editor;
 
 /// <summary>
 /// Turns the radar of a herc outside the player's squad on or off, in its GUID's base (<see cref="RadarSettings.Set"/>), as one
@@ -9,20 +8,20 @@ namespace Herculan.Es2.Editor;
 ///
 /// <para>The edits run when <see cref="RunRequest"/> is called, once the frame's ImGui is rendered.</para>
 /// </summary>
-internal sealed class RadarSettingEditor : IEditorTool {
-	private readonly Es2MissionDocument _source;
+public sealed class RadarSettingEditor : IEditorTool {
+	private readonly MissionDocument _source;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
 	private Func<string?>? _requested;
 
-	public RadarSettingEditor(Es2MissionDocument source, EditHistory history, SceneSync sync) {
+	public RadarSettingEditor(MissionDocument source, EditHistory history, SceneSync sync) {
 		_source = source;
 		_history = history;
 		_sync = sync;
 	}
 
 	/// <summary>The mission as its <c>.MSN</c>, whose conditions the view reads the other versions' settings under.</summary>
-	public Es2MissionDocument Source => _source;
+	public MissionDocument Source => _source;
 
 	/// <summary>Why the last edit run could not be made, or null.</summary>
 	public string? Failure { get; private set; }

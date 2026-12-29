@@ -61,6 +61,13 @@ public static class Es1Field {
 	public static MsnField MechAmmunition(int hardpoint) => Mech(Es1Mech.AmmunitionWord + hardpoint, mech => mech.Words4E[hardpoint],
 		(mech, value) => mech.Words4E[hardpoint] = value);
 
+	/// <summary>Whether a HERC's radar is on when it is not fighting (docs/es1/formats/script-dat.md#the-second-pass).</summary>
+	public static MsnField MechRadar { get; } = Mech(Es1Mech.Words08Word, mech => mech.Words08[0], (mech, value) => mech.Words08[0] = value);
+
+	/// <summary>A HERC's cruise speed, 0 for the default (docs/es1/formats/script-dat.md#the-second-pass).</summary>
+	public static MsnField MechCruiseSpeed { get; } = Mech(Es1Mech.Words08Word + 1, mech => mech.Words08[1],
+		(mech, value) => mech.Words08[1] = value);
+
 	/// <summary>The starting condition of a HERC.</summary>
 	public static MsnField MechStartingCondition { get; } = Mech(Es1Mech.StartingConditionWord, mech => mech.Word68,
 		(mech, value) => mech.Word68 = value);

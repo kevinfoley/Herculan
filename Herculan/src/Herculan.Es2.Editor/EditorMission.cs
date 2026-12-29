@@ -51,7 +51,7 @@ internal sealed class EditorMission : OpenMission {
 		Deleter = new ObjectDeleter(source, sceneIndex, History, Sync, referrers);
 		GroupDeleter = new GroupDeleter(source, sceneIndex, History, Sync, referrers);
 		Members = new MemberMover(new Es2MemberMoves(source, BaseObject.IsGroundVehicle), sceneIndex, History, Sync);
-		Fitter = new MachineFitter(source, History, Sync, shellContent, cybrid);
+		Fitter = new Es2MachineFitter(source, History, Sync, shellContent, cybrid);
 		Presets = new LoadoutPresetView(Fitter, presets);
 		Squad = new SquadEditor(source, History, Sync, Fitter, referrers);
 		Theater = new TheaterChanger(source, scene, sceneIndex, History, Sync);
@@ -112,7 +112,7 @@ internal sealed class EditorMission : OpenMission {
 		var catalog = new UnitTypeCatalog(content);
 		Properties = new PropertiesPanel(Selection, Es2SelectionViews.Build(sceneIndex, Rules, Selection, source, Mover, Sides, Deleter, Members,
 			new SquadMachinePanel(Fitter, Squad, squad, Presets, Hardpoints),
-			new RosterFitView(Fitter, Types, TableEditor, catalog, Presets, Hardpoints),
+			new Es2RosterFitView(Fitter, Types, TableEditor, catalog, Presets, Hardpoints),
 			Routes, Placing, Areas, AreaPlacing, Orders, Objectives, Actions, Timers, Conditions, Presence, TableEditor,
 			StartingConditions, RadarSettings, CruiseSpeeds, Headings, randomTables, new TriggerMessages(content), Names, catalog, tables.Bases, Types, Fitter, Placer, Hercs, Flyers,
 			Pads, Formations, GroupDeleter, targetHandling));
@@ -239,13 +239,13 @@ internal sealed class EditorMission : OpenMission {
 	public MemberMover Members { get; }
 
 	/// <summary>Changes hercs' chassis and weapon fits in <see cref="Source"/>, as steps of <see cref="History"/>.</summary>
-	public MachineFitter Fitter { get; }
+	public Es2MachineFitter Fitter { get; }
 
 	/// <summary>The loadout preset choice of a HERC's view, and its prompts, which take the keyboard while one is up.</summary>
 	public LoadoutPresetView Presets { get; }
 
 	/// <summary>The mark in the 3D view of the hardpoint the pointer is over in a HERC's view.</summary>
-	public HardpointHighlight Hardpoints { get; } = new();
+	public HardpointHighlight Hardpoints { get; } = new Es2HardpointHighlight();
 
 	/// <summary>Changes the types of flyers, structures and ground vehicles in <see cref="Source"/>, as steps of <see cref="History"/>.</summary>
 	public RosterTypeEditor Types { get; }

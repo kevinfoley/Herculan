@@ -50,6 +50,10 @@ public static class Es1UnitGroups {
 		(Fit(8, 20, 8, 19, 11, 2, 2, 2), Ammunition(5, 5, 5, 5, 1)),
 	];
 
+	/// <summary>The weapons and ammunition types a new HERC of a chassis gets, copies of the most common.</summary>
+	/// <param name="type">The type, one <see cref="Knows"/> has a record for.</param>
+	public static (short[] Weapons, short[] Ammunition) NewFit(int type) => ([.. Fits[type].Weapons], [.. Fits[type].Ammunition]);
+
 	/// <summary>
 	/// Whether a chassis is a Cybrid's: every one but the eight the base game's player pilots, 0 to 7, and the Expansion Pack's
 	/// <c>APOCA</c>, 16.

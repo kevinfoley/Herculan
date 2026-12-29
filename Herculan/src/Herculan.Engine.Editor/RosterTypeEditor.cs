@@ -1,25 +1,25 @@
 using HercWorks.Core.Data.File.Msn;
 using HercWorks.Core.Io.Transform.Common;
 
-namespace Herculan.Es2.Editor;
+namespace Herculan.Engine.Editor;
 
 /// <summary>
 /// Changes the type of a flyer, a structure or a ground vehicle outside the player's squad, a row-13 or row-14 record of the
 /// <c>.MSN</c>, as one step of the <see cref="EditHistory">undo history</see> each, through <see cref="RosterFit.Write"/>: in the
 /// template of the option being edited when the record picks its type from a table the editor edits
 /// (<see cref="LoadoutView"/>), so every record picking that option changes, else in the record that supplies it.
-/// The type stays within the record's kind (<see cref="UnitTypeCatalog.KindOf"/>). A herc's chassis is <see cref="MachineFitter"/>'s. Each edit builds the editor's state again
+/// The type stays within the record's kind . A herc's chassis is <see cref="MachineFitter"/>'s. Each edit builds the editor's state again
 /// (<see cref="SceneSync"/>), which builds a new object for the record, as its type differs.
 ///
 /// <para>The edits run when <see cref="RunRequest"/> is called, once the frame's ImGui is rendered.</para>
 /// </summary>
-internal sealed class RosterTypeEditor : IEditorTool {
-	private readonly Es2MissionDocument _source;
+public sealed class RosterTypeEditor : IEditorTool {
+	private readonly MissionDocument _source;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
 	private Func<string?>? _requested;
 
-	public RosterTypeEditor(Es2MissionDocument source, EditHistory history, SceneSync sync) {
+	public RosterTypeEditor(MissionDocument source, EditHistory history, SceneSync sync) {
 		_source = source;
 		_history = history;
 		_sync = sync;
@@ -44,7 +44,7 @@ internal sealed class RosterTypeEditor : IEditorTool {
 	/// <param name="row">The roster row.</param>
 	/// <param name="guid">The GUID.</param>
 	public MsnRecordId? PickedTemplate(int row, short guid) =>
-		WhyFixed(row, guid) == null ? RosterFit.PickedTemplate(_source, guid, [Es2Field.RosterType(row)]) : null;
+		WhyFixed(row, guid) == null ? RosterFit.PickedTemplate(_source, guid, [_source.Schema.RosterType(row)]) : null;
 
 	/// <summary>
 	/// A roster row's GUID's type, as a load picking an option, a
@@ -53,7 +53,7 @@ internal sealed class RosterTypeEditor : IEditorTool {
 	/// <param name="row">The roster row.</param>
 	/// <param name="guid">The GUID.</param>
 	/// <param name="option">The option, or null for none.</param>
-	public int Type(int row, short guid, MsnRecordId? option) => RosterFit.Current(_source, Es2Field.RosterType(row), guid, option);
+	public int Type(int row, short guid, MsnRecordId? option) => RosterFit.Current(_source, _source.Schema.RosterType(row), guid, option);
 
 	/// <summary>
 	/// Asks for a roster row's GUID to become a type, written
@@ -69,7 +69,7 @@ internal sealed class RosterTypeEditor : IEditorTool {
 		}
 
 		var source = _source;
-		var fields = new[] { (Es2Field.RosterType(row), (short)type) };
+		var fields = new[] { (_source.Schema.RosterType(row), (short)type) };
 		if (!RosterFit.Differs(source, guid, fields, option)) {
 			return null;
 		}

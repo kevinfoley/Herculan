@@ -23,7 +23,7 @@ internal sealed class Es1EditorMission : OpenMission {
 	private readonly Es1PlacementTables _tables;
 
 	private Es1EditorMission(string name, Es1MissionDocument source, Es1ZoneScene scene, Es1UnitBuilder builder,
-			Es1PlacementTables tables, Es1UnitCatalog catalog) : base(name) {
+			Es1PlacementTables tables, Es1UnitCatalog catalog, Es1WeaponOffers offers, LoadoutPresets presets) : base(name) {
 		_tables = tables;
 		Source = source;
 		Scene = scene;
@@ -56,6 +56,11 @@ internal sealed class Es1EditorMission : OpenMission {
 		var sides = new SideChanger(source, Index, History, Sync);
 		var orders = new Es1OrderEditor(source, History, Sync);
 		var types = new Es1TypeEditor(source, History, Sync);
+		var fitter = new Es1MachineFitter(source, History, Sync, offers);
+		var rosterTypes = new RosterTypeEditor(source, History, Sync);
+		var radars = new RadarSettingEditor(source, History, Sync);
+		var speeds = new CruiseSpeedEditor(source, History, Sync);
+		Presets = new LoadoutPresetView(fitter, presets);
 		var formations = new Es1FormationEditor(source, Index, tables, History, Sync);
 		var startingConditions = new StartingConditionEditor(source, History, Sync);
 		var headings = new HeadingEditor(source, History, Sync);
@@ -76,7 +81,10 @@ internal sealed class Es1EditorMission : OpenMission {
 		var ordersView = new Es1OrdersView(Index, orders, links);
 		var trigger = new Es1TriggerSummary(Index, links);
 		var placed = new Es1ObjectView(Index, Rules, links, Mover, team, deleter, members, presentWhen, presence, tableView, actions,
-			new StartingConditionField(startingConditions, sentences), heading, catalog, types, ordersView);
+			new StartingConditionField(startingConditions, sentences), heading, types,
+			new LoadoutView(tableEditor, randomTables, links,
+				new Es1RosterFitView(fitter, rosterTypes, tableEditor, catalog, Presets, Hardpoints), tableView),
+			new Es1RadarSettingField(radars, sentences), new Es1CruiseSpeedField(speeds, sentences), ordersView);
 		var group = new Es1GroupView(Index, Rules, links, Mover, team, presentWhen, presence, actions, sharers, heading,
 			new FormationField(formations), new Es1GroupSlotsView(source, Index, links, deleter, catalog, types, Placers), groupDeleter,
 			ordersView);
@@ -108,7 +116,7 @@ internal sealed class Es1EditorMission : OpenMission {
 			new ConditionSection(Index, Selection, conditions),
 		]);
 		Tools = [
-			new ObjectDeleteTool(deleter, Index, Names), groupDeleter, members, orders, types, formations, startingConditions, headings,
+			new ObjectDeleteTool(deleter, Index, Names), groupDeleter, members, orders, types, fitter, rosterTypes, radars, speeds, formations, startingConditions, headings,
 			actions, conditions, tableEditor, presence, .. Placers.Values, routes, areas, Placing, AreaPlacing,
 		];
 		Modes = [Placing, AreaPlacing, new MoveGizmo(Selection, Mover)];
@@ -181,7 +189,13 @@ internal sealed class Es1EditorMission : OpenMission {
 	public override IReadOnlyList<IViewportMode> Modes { get; }
 
 	/// <inheritdoc/>
-	public override bool HasPrompt => false;
+	public override bool HasPrompt => Presets.IsOpen;
+
+	/// <summary>The loadout preset choice and its prompts.</summary>
+	public LoadoutPresetView Presets { get; }
+
+	/// <summary>Where the hardpoint the pointer is over in "Properties" is marked in the 3D view.</summary>
+	public HardpointHighlight Hardpoints { get; } = new Es1HardpointHighlight();
 
 	/// <inheritdoc/>
 	public override EditorGround Ground { get; }
@@ -216,9 +230,12 @@ internal sealed class Es1EditorMission : OpenMission {
 	/// <param name="build">The build the install runs.</param>
 	/// <param name="file">The <c>.MSN</c> file name, as <see cref="List"/> has it.</param>
 	/// <param name="failure">Receives why it did not open.</param>
+	/// <param name="offers">What the hardpoints offer, built once per editor run, or null to build it for this mission.</param>
+	/// <param name="presets">The saved loadout presets, or null for none.</param>
 	/// <returns>The mission, or null when it did not open.</returns>
 	public static Es1EditorMission? Open(GameContent shellContent, GameContent simulatorContent, Es1UnitBuilder builder,
-			Es1PlacementTables tables, Es1UnitCatalog catalog, Es1Build build, string file, out string? failure) {
+			Es1PlacementTables tables, Es1UnitCatalog catalog, Es1Build build, string file, out string? failure,
+			Es1WeaponOffers? offers = null, LoadoutPresets? presets = null) {
 		string name = Path.GetFileNameWithoutExtension(file);
 		try {
 			if (shellContent.Read(Es1MissionFiles.MissionFolder, name + Es1SavedMissions.MissionExtension) is not { } msn) {
@@ -237,7 +254,8 @@ internal sealed class Es1EditorMission : OpenMission {
 
 			failure = null;
 			return new Es1EditorMission(name, source,
-				Es1ZoneScene.Load(simulatorContent, theater, header[1], expansion: build.IsExpansion), builder, tables, catalog);
+				Es1ZoneScene.Load(simulatorContent, theater, header[1], expansion: build.IsExpansion), builder, tables, catalog,
+				offers ?? new Es1WeaponOffers(shellContent, builder, new Es1EditorSettings()), presets ?? new LoadoutPresets());
 		} catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException) {
 			failure = ex.Message;
 			return null;

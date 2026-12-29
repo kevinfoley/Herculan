@@ -1,3 +1,4 @@
+using HercWorks.Core.Data.Struct.Herc;
 using Herculan.Es2.Shell;
 using ImGuiNET;
 
@@ -7,13 +8,13 @@ namespace Herculan.Es2.Editor;
 /// The Properties panel's view of the player's squad, under the squad's objects and group 0, read from the layout by GUID:
 /// which HERCs the player and the squadmates pilot in this
 /// mission (<see cref="MissionSquad"/>), and the mission's own HERCs of the squad, each as a chassis choice and one row per hardpoint, edited through
-/// <see cref="MachineFitter"/> (drawn by <see cref="MachineFitView"/>); and the squadmates added and removed through
+/// <see cref="Es2MachineFitter"/> (drawn by <see cref="MachineFitView"/>); and the squadmates added and removed through
 /// <see cref="SquadEditor"/>. Squadmates are numbered from 1 by their place in the squad's list. In a mission that loads with
 /// the career's squad (<see cref="PlayerMachineSource.CareerSquad"/>), each HERC's chassis and weapons are under a collapsed
 /// header, since they are not used there.
 /// </summary>
 internal sealed class SquadMachinePanel {
-	private readonly MachineFitter _fitter;
+	private readonly Es2MachineFitter _fitter;
 	private readonly MachineFitView _fit;
 	private readonly SquadEditor _editor;
 	private readonly MissionSquad _squad;
@@ -21,7 +22,7 @@ internal sealed class SquadMachinePanel {
 	/// <param name="squad">Which HERCs the mission's squad pilots.</param>
 	/// <param name="presets">The loadout preset choice each HERC's fit offers.</param>
 	/// <param name="highlight">Where the hardpoint the pointer is over is marked in the 3D view.</param>
-	public SquadMachinePanel(MachineFitter fitter, SquadEditor editor, MissionSquad squad, LoadoutPresetView presets,
+	public SquadMachinePanel(Es2MachineFitter fitter, SquadEditor editor, MissionSquad squad, LoadoutPresetView presets,
 			HardpointHighlight highlight) {
 		_fitter = fitter;
 		_fit = new MachineFitView(fitter, presets, highlight);
@@ -173,7 +174,7 @@ internal sealed class SquadMachinePanel {
 
 	// The chassis choice and the hardpoints of the herc of row-12 GUID <guid>.
 	private void DrawHerc(short guid) =>
-		_fit.Draw(guid, MachineFitter.Chassis, ChassisName, "A new chassis comes with its stock fit.");
+		_fit.Draw(guid, Es2MachineFitter.Chassis, ChassisName, "A new chassis comes with its stock fit.");
 
 	// Why the last fit, add or remove could not be made.
 	private void Failures() {
@@ -186,5 +187,5 @@ internal sealed class SquadMachinePanel {
 		}
 	}
 
-	private static string ChassisName(int chassis) => MachineFitView.ChassisName(chassis);
+	private static string ChassisName(int chassis) => HercLUT.GetById((short)chassis)?.Name ?? $"type {chassis}";
 }

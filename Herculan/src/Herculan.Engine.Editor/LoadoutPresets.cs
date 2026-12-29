@@ -2,16 +2,16 @@ using System.Text.Json;
 using HercWorks.Core.Data.File.Msn;
 using Herculan.Engine.Platform;
 
-namespace Herculan.Es2.Editor;
+namespace Herculan.Engine.Editor;
 
 /// <summary>
 /// The editor's loadout presets, each a named weapon fit for one chassis:
 /// the editor's own data, not a mission's, and this engine's invention, which no retail screen has. Kept in
-/// <c>loadout-presets.json</c> in <see cref="UserConfig.Folder"/>, read once per editor run (<see cref="Load"/>) and written
+/// a file of each game's own in <see cref="UserConfig.Folder"/>, read once per editor run (<see cref="Load"/>) and written
 /// whole on every save, overwrite or delete. A preset belongs to a <c>MECHS.NAM</c> type, which the squad's chassis 0 to 8 share,
 /// and its name is trimmed and unique within that type ignoring case.
 /// </summary>
-internal sealed class LoadoutPresets {
+public sealed class LoadoutPresets {
 	private static readonly JsonSerializerOptions SerializerOptions = new() { WriteIndented = true };
 
 	// The file's shape: the presets in the order they were saved.
@@ -31,16 +31,14 @@ internal sealed class LoadoutPresets {
 		_presets = presets;
 	}
 
-	/// <summary>Where the presets live: <c>loadout-presets.json</c> in <see cref="UserConfig.Folder"/>.</summary>
-	public static string FilePath => UserConfig.PathOf("loadout-presets.json");
-
 	/// <summary>
 	/// Reads the presets file: none when it is absent; none, reported, when it does not parse, the next save replacing it; and
 	/// a preset with no name, no slot, a slot past <see cref="RosterFit.Slots"/> or twice, or a name its chassis already has,
 	/// left out and counted in a report.
 	/// </summary>
-	public static LoadoutPresets Load() {
-		string path = FilePath;
+	/// <param name="fileName">The game's presets file, a name in <see cref="UserConfig.Folder"/>.</param>
+	public static LoadoutPresets Load(string fileName) {
+		string path = UserConfig.PathOf(fileName);
 		if (!File.Exists(path)) {
 			return new LoadoutPresets(path, []);
 		}
@@ -133,10 +131,10 @@ internal sealed class LoadoutPresets {
 /// A loadout preset: <c>MECHS.NAM</c> type <see cref="Chassis"/>'s fit named <see cref="Name"/>, its weapon and ammunition
 /// type in each fit slot the HERC's view edited when it was saved (<see cref="LoadoutPresets"/>).
 /// </summary>
-internal sealed record LoadoutPreset(int Chassis, string Name, IReadOnlyList<LoadoutPresetSlot> Slots);
+public sealed record LoadoutPreset(int Chassis, string Name, IReadOnlyList<LoadoutPresetSlot> Slots);
 
 /// <summary>
 /// Fit slot <see cref="Slot"/>, from 0 (shown as "Hardpoint" <see cref="Slot"/> + 1), holding weapon id <see cref="Weapon"/>
 /// with ammunition type <see cref="Ammo"/>, as row 12 carries them.
 /// </summary>
-internal readonly record struct LoadoutPresetSlot(int Slot, short Weapon, short Ammo);
+public readonly record struct LoadoutPresetSlot(int Slot, short Weapon, short Ammo);

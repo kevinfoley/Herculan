@@ -1,22 +1,25 @@
 using HercWorks.Core.Data.File.Msn;
-using Herculan.Es2.Sim;
 using ImGuiNET;
 
-namespace Herculan.Es2.Editor;
+namespace Herculan.Engine.Editor;
 
 /// <summary>
 /// A herc's Radar in its view, from its GUID's base, set through <see cref="RadarSettingEditor"/> as one undo step: on, or off
-/// outside a fight, and what that does to who sees it on radar (docs/retail/simulation/sensors.md#how-an-ai-machines-radar-is-set,
-/// docs/retail/simulation/sensors.md#detection_sweep-004128f8-ranges). Then one sentence for each other version of the mission
+/// outside a fight, and what that does to who sees it on radar. Then one sentence for each other version of the mission
 /// that states the other setting.
 /// </summary>
-internal sealed class RadarSettingField {
+public abstract class RadarSettingField {
 	private const int HercRow = 12;
 
 	private readonly RadarSettingEditor _editor;
 
-	public RadarSettingField(RadarSettingEditor editor) {
+	private readonly PresenceSentences _sentences;
+
+	/// <param name="editor">Sets the radar.</param>
+	/// <param name="sentences">Says when a version of the mission is played.</param>
+	protected RadarSettingField(RadarSettingEditor editor, PresenceSentences sentences) {
 		_editor = editor;
+		_sentences = sentences;
 	}
 
 	/// <summary>Draws a record's radar setting; nothing for anything but a herc the layout still has.</summary>
@@ -46,21 +49,21 @@ internal sealed class RadarSettingField {
 		}
 
 		ImGui.EndDisabled();
-		EditorText.Note(on
-			? $"Its radar is on outside a fight too, so an enemy within {MeasureText.Metres(Detection.ScannerRange)} with a clear "
-				+ "line of sight sees it on radar."
-			: $"Its radar stays off until it fights. Until then it shows on enemy radar only within "
-				+ $"{MeasureText.Metres(Detection.PassiveRadarRange)} of an enemy whose own radar is on.");
+		EditorText.Note(Effect(on));
 		EditorText.Reason(why);
 		DrawOverrides(source, key.Guid);
 		EditorText.Reason(_editor.Failure);
 		ImGui.PopID();
 	}
 
+	/// <summary>What a setting does to who sees the HERC on radar.</summary>
+	/// <param name="on">Whether the radar is on outside a fight.</param>
+	protected abstract string Effect(bool on);
+
 	private static string Label(bool on) => on ? "On" : "Off outside a fight";
 
 	// One sentence per other version that states another setting, from the records of the GUID under other conditions.
-	private static void DrawOverrides(Es2MissionDocument source, short guid) {
+	private void DrawOverrides(MissionDocument source, short guid) {
 		var overrides = RadarSettings.Overrides(source, guid);
 		if (overrides.Count == 0) {
 			return;
@@ -68,7 +71,7 @@ internal sealed class RadarSettingField {
 
 		foreach (var set in overrides) {
 			var rule = set.Condition == RecordConditions.Always ? PresenceRule.Always : PresenceRules.ReadCondition(source, set.Condition).Rule;
-			EditorText.Wrapped($"Its radar is \"{Label(set.Value != 0)}\" {Es2CampaignVariableLabels.Sentences.Occasion(rule)}.");
+			EditorText.Wrapped($"Its radar is \"{Label(set.Value != 0)}\" {_sentences.Occasion(rule)}.");
 		}
 
 		EditorText.Note("A change here does not change it in those versions.");

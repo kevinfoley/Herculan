@@ -1,11 +1,10 @@
 using System.Numerics;
 using HercWorks.Core.Data.File.Msn;
 using HercWorks.Core.Io.Transform.Common;
-using Herculan.Engine;
 using Herculan.Engine.Platform;
 using ImGuiNET;
 
-namespace Herculan.Es2.Editor;
+namespace Herculan.Engine.Editor;
 
 /// <summary>
 /// A HERC's "Loadout preset" choice under its chassis, and its "Save preset" and "Delete preset" buttons under its hardpoints,
@@ -13,7 +12,7 @@ namespace Herculan.Es2.Editor;
 /// presets of <see cref="LoadoutPresets"/>. A preset applied writes through <see cref="MachineFitter.RequestLoadout"/>. One per
 /// mission, shared by the squad's views and the views of the HERCs outside it, so a prompt is drawn by the view that put it up.
 /// </summary>
-internal sealed class LoadoutPresetView {
+public sealed class LoadoutPresetView {
 	// In pixels on a 100% display (ScaledImGui.Scaled).
 	private const float PromptWidth = 360f;
 
@@ -142,7 +141,7 @@ internal sealed class LoadoutPresetView {
 			return null;
 		}
 
-		bool unrestrictedTakes = HercGroups.IsCybrid(type) && !_fitter.CybridUnrestricted
+		bool unrestrictedTakes = _fitter.IsCybrid(type) && !_fitter.CybridUnrestricted
 			&& unfit.All(slot => mounts.Contains(slot.Slot) && _fitter.UnrestrictedWeaponsFor(type).Contains(slot.Weapon));
 		return unrestrictedTakes
 			? "Some of its weapons are offered only under the \"Unrestricted\" Cybrid Loadouts setting, in Editor Settings."

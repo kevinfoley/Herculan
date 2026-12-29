@@ -6,17 +6,16 @@ using ImGuiNET;
 namespace Herculan.Es1.Editor;
 
 /// <summary>
-/// <see cref="ObjectView"/> for ES1: its group's order, and its type as a choice. A machine of the player's squad comes from the
+/// <see cref="ObjectView"/> for ES1: its group's order, its type and loadout, and a HERC's radar and cruise speed. A machine of the player's squad comes from the
 /// save the shell writes, so its view says that instead.
 /// </summary>
 internal sealed class Es1ObjectView(Es1MissionIndex index, SceneRules rules, PanelLinks links, PointMover mover, TeamField team,
 		ObjectDeleter deleter, MemberMover members, PresentWhenView presentWhen, PresenceEditor presence, RandomTableView tables,
-		ActionEditor actions, StartingConditionField condition, HeadingField heading, Es1UnitCatalog catalog, Es1TypeEditor types,
-		Es1OrdersView orders)
+		ActionEditor actions, StartingConditionField condition, HeadingField heading, Es1TypeEditor types, LoadoutView loadout,
+		RadarSettingField radar, CruiseSpeedField cruise, Es1OrdersView orders)
 		: ObjectView(index, rules, links, mover, team, deleter, members, presentWhen, presence, tables, actions, condition, heading) {
 	private readonly SceneRules _rules = rules;
 	private readonly PanelLinks _links = links;
-	private readonly RandomTableView _tables = tables;
 
 	/// <summary>What a view of the squad says of its machines.</summary>
 	public const string SquadNote = "The player's squad is set up in the game, not in the mission.";
@@ -34,45 +33,16 @@ internal sealed class Es1ObjectView(Es1MissionIndex index, SceneRules rules, Pan
 
 	/// <inheritdoc/>
 	protected override void DrawLoadout(PlacedObject placed) {
-		if (index.Planned(placed) is not { Squad: false } planned) {
-			return;
+		if (index.Planned(placed) is { Squad: false }) {
+			loadout.Draw(placed);
 		}
-
-		int current = types.Current(planned.Key);
-		bool drawn = types.Drawn(planned.Key);
-		ImGui.AlignTextToFramePadding();
-		ImGui.TextUnformatted("Type:");
-		ImGui.SameLine();
-		ImGui.SetNextItemWidth(-1f);
-		ImGui.BeginDisabled(drawn);
-		if (EditorText.BeginCombo("##type", catalog.NameOf(planned.Key.Row, current))) {
-			foreach (var (type, name) in catalog.Of(planned.Key.Row)) {
-				if (Es1UnitCatalog.Offers(planned.Key.Row, type, placed.Team) && ImGui.Selectable(name, type == current) && type != current) {
-					types.Request(planned.Key, type);
-				}
-			}
-
-			ImGui.EndCombo();
-		}
-
-		ImGui.EndDisabled();
-		if (planned.Key.Row == MissionSchema.MechRow && !drawn) {
-			EditorText.Tooltip("A new type brings its own weapons.");
-		}
-
-		if (drawn) {
-			EditorText.Note("A random table picks its type.");
-			_tables.DrawPickedTable(planned.Key.Row, planned.Key.Guid);
-		}
-
-		EditorText.Reason(types.Failure, "Not changed: ");
 	}
 
-	/// <summary>Nothing: ES1's other settings of a unit are not offered yet.</summary>
-	/// <param name="placed"><inheritdoc/></param>
-	/// <param name="planned"><inheritdoc/></param>
-	/// <param name="group"><inheritdoc/></param>
+	/// <inheritdoc/>
+	/// <remarks>A HERC's radar setting and cruise speed.</remarks>
 	protected override void DrawSettings(PlacedObject placed, PlannedObject planned, PlannedGroup group) {
+		radar.Draw(planned.Key);
+		cruise.Draw(planned.Key, placed, group.Members);
 	}
 
 	/// <inheritdoc/>
