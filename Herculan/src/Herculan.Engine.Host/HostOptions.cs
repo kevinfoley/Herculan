@@ -58,7 +58,7 @@ sealed class HostOptions {
 			} else if (args[i] == "--mission") {
 				// Fly one mission instead of the front end, which is what runs by default — the simulator's turn alone, for
 				// looking at the simulator without clicking through the shell to reach it. A named mission, --play and
-				// --demo imply it.
+				// --demo imply it. With none of them it is the mission in the install's DATA folder, in either game.
 				common.RunMission = true;
 			} else if (args[i] == "--no-sound" || args[i] == "--silent") {
 				// Skip the output device entirely. Same effect as running on a machine with no sound card:
@@ -87,7 +87,7 @@ sealed class HostOptions {
 				// mission when it runs out or the moment a key is pressed. With --play, that tape instead.
 				common.DemoTape = true;
 			} else if (TryParseGameOption(games, args, ref i, errors)) {
-			} else if (args[i].StartsWith("--")) {
+			} else if (args[i].StartsWith('-')) {
 				errors.Add($"Unknown option {args[i]}.");
 			} else {
 				options._positional.Add(args[i]);

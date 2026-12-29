@@ -230,6 +230,7 @@ save.auto_name                 {0} {1} Mission {2}
 save.auto_save_name            AUTO SAVE {0}
 crash.window_title            HERCULAN Engine — Error
 crash.message                 HERCULAN stopped because of an error: {0} The details are in {1}.
+crash.message_no_log          HERCULAN stopped because of an error: {0}
 error.title                    Error
 error.window_title             HERCULAN Engine — Error
 error.new_career               The new game could not be started.

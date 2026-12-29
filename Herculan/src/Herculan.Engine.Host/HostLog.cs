@@ -16,7 +16,7 @@ namespace Herculan.Engine.Host;
 ///
 /// <para>A crash, which nothing else catches, is written to the log and shown in the operating system's error box
 /// (<see cref="NativeAlert"/>), as is a startup failure the host reports through <see cref="Fail"/> when there is no
-/// console to read it in.</para>
+/// console to read it in. An <see cref="Unattended"/> run shows neither box.</para>
 /// </summary>
 static class HostLog {
 	// Local rather than roaming: a log is this machine's and only good for diagnosis, so it has no business following
@@ -28,8 +28,14 @@ static class HostLog {
 	// Where older builds wrote the logs, with the settings. Whatever is left there is moved into LogFolder.
 	private static readonly string LegacyLogFolder = UserConfig.Folder;
 
-	/// <summary>This run's log.</summary>
-	public static readonly string LogPath = Path.Combine(LogFolder, "herculan.log");
+	// The log of the run in progress, which the next run archives.
+	private static readonly string CurrentLogPath = Path.Combine(LogFolder, "herculan.log");
+
+	/// <summary>
+	/// This run's log: <c>herculan.log</c>, or a file named as an earlier run's is when another copy of the host holds
+	/// that one open; null when none could be opened.
+	/// </summary>
+	public static string? LogPath { get; private set; }
 
 	/// <summary>How many earlier runs' logs are kept, so a few relaunches after a crash do not lose it.</summary>
 	public const int KeptRuns = 9;
@@ -45,6 +51,12 @@ static class HostLog {
 	/// </summary>
 	public static bool HasConsole { get; private set; } = true;
 
+	/// <summary>
+	/// Whether nobody is there to close an error box, as in a <c>--screenshot</c> run: a crash or a failure is then only
+	/// written, so the run ends instead of waiting on the box.
+	/// </summary>
+	public static bool Unattended { get; set; }
+
 	/// <summary>The strings a crash or failure box is shown in; English until the host has its table.</summary>
 	public static LocalizationTable? Localization { get; set; }
 
@@ -52,30 +64,36 @@ static class HostLog {
 	public static void Start() {
 		if (OperatingSystem.IsWindows()) {
 			bool attached = AttachConsole(AttachParentProcess);
-			HasConsole = attached || Console.IsOutputRedirected || Console.IsErrorRedirected;
+			HasConsole = attached || IsRedirected(StdOutputHandle) || IsRedirected(StdErrorHandle);
 		}
 
-		if (OpenLog() is { } log) {
-			Console.SetOut(new TeeWriter(Console.Out, log));
-			Console.SetError(new TeeWriter(Console.Error, log));
+		if (OpenLog() is { } writer) {
+			Console.SetOut(new TeeWriter(Console.Out, writer));
+			Console.SetError(new TeeWriter(Console.Error, writer));
 		}
 
 		AppDomain.CurrentDomain.UnhandledException += (_, e) => {
 			string detail = e.ExceptionObject.ToString() ?? "";
 			Console.Error.WriteLine(detail);
+			if (Unattended) {
+				return;
+			}
+
 			string message = e.ExceptionObject is Exception ex ? ex.Message : detail;
-			NativeAlert.ShowError(Text("crash.window_title", "HERCULAN Engine — Error"),
-				string.Format(Text("crash.message", "HERCULAN stopped because of an error: {0} The details are in {1}."),
-					message, LogPath), writeToError: false);
+			NativeAlert.ShowError(Text("crash.window_title", "HERCULAN Engine — Error"), LogPath is { } log
+				? string.Format(Text("crash.message", "HERCULAN stopped because of an error: {0} The details are in {1}."), message, log)
+				: string.Format(Text("crash.message_no_log", "HERCULAN stopped because of an error: {0}"), message),
+				writeToError: false);
 		};
 	}
 
 	/// <summary>
 	/// Reports a failure the host is about to exit on: on standard error, and in an error box as well when there is no
-	/// console to read it in.
+	/// console to read it in, unless the run is <see cref="Unattended"/>.
 	/// </summary>
+	/// <param name="message">The failure.</param>
 	public static void Fail(string message) {
-		if (HasConsole) {
+		if (HasConsole || Unattended) {
 			Console.Error.WriteLine(message);
 		} else {
 			NativeAlert.ShowError(Text("crash.window_title", "HERCULAN Engine — Error"), message);
@@ -88,30 +106,40 @@ static class HostLog {
 		try {
 			Directory.CreateDirectory(LogFolder);
 			MoveLegacyLogs();
-			Archive(LogPath);
-			PruneArchives();
+			string path = CurrentLogPath;
+			try {
+				Archive(path);
+			} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+				// Another copy of the host is writing it, and Windows does not rename an open file.
+				path = ArchivePath(DateTime.Now);
+			}
 
-			var stream = new FileStream(LogPath, FileMode.Create, FileAccess.Write, FileShare.ReadWrite);
+			PruneArchives();
+			var stream = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.ReadWrite);
+			LogPath = path;
 			return TextWriter.Synchronized(new StreamWriter(stream, new UTF8Encoding(false)) { AutoFlush = true });
 		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
-			Console.Error.WriteLine($"Could not open {LogPath} ({ex.Message}); there is no log for this run.");
+			Console.Error.WriteLine($"Could not open a log in {LogFolder} ({ex.Message}); there is no log for this run.");
 			return null;
 		}
 	}
 
-	// Renames an earlier run's log to herculan-<last written>.log, with a count after it should two runs share a second.
+	// Renames an earlier run's log for when it was last written.
 	private static void Archive(string path) {
-		if (!File.Exists(path)) {
-			return;
+		if (File.Exists(path)) {
+			File.Move(path, ArchivePath(File.GetLastWriteTime(path)));
 		}
+	}
 
-		string stamp = File.GetLastWriteTime(path).ToString("yyyy-MM-dd-HHmmss", CultureInfo.InvariantCulture);
+	// A free herculan-<time>.log, with a count after the time should two runs share a second.
+	private static string ArchivePath(DateTime time) {
+		string stamp = time.ToString("yyyy-MM-dd-HHmmss", CultureInfo.InvariantCulture);
 		string target = Path.Combine(LogFolder, $"{ArchivePrefix}{stamp}.log");
 		for (int n = 2; File.Exists(target); n++) {
 			target = Path.Combine(LogFolder, $"{ArchivePrefix}{stamp}-{n}.log");
 		}
 
-		File.Move(path, target);
+		return target;
 	}
 
 	// Moves the logs older builds left in LegacyLogFolder into LogFolder, archived, for PruneArchives to cap with the
@@ -130,7 +158,7 @@ static class HostLog {
 			}
 
 			Archive(LegacyPreviousLogPath);
-			Archive(Path.Combine(LegacyLogFolder, Path.GetFileName(LogPath)));
+			Archive(Path.Combine(LegacyLogFolder, Path.GetFileName(CurrentLogPath)));
 		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
 		}
 	}
@@ -150,11 +178,29 @@ static class HostLog {
 
 	private static string Text(string key, string english) => Localization?.GetString(key) ?? english;
 
+	// Whether a standard handle is a file or a pipe. Console.IsOutputRedirected is no use here: it is also true of the null
+	// handles a Windows application started from Explorer has, whose output reaches nobody.
+	[System.Runtime.Versioning.SupportedOSPlatform("windows")]
+	private static bool IsRedirected(int standardHandle) =>
+		GetStdHandle(standardHandle) is var handle && handle != 0 && GetFileType(handle) is FileTypeDisk or FileTypePipe;
+
 	private const int AttachParentProcess = -1;
+	private const int StdOutputHandle = -11;
+	private const int StdErrorHandle = -12;
+	private const uint FileTypeDisk = 1;
+	private const uint FileTypePipe = 3;
 
 	[DllImport("kernel32.dll")]
 	[System.Runtime.Versioning.SupportedOSPlatform("windows")]
 	private static extern bool AttachConsole(int processId);
+
+	[DllImport("kernel32.dll")]
+	[System.Runtime.Versioning.SupportedOSPlatform("windows")]
+	private static extern nint GetStdHandle(int standardHandle);
+
+	[DllImport("kernel32.dll")]
+	[System.Runtime.Versioning.SupportedOSPlatform("windows")]
+	private static extern uint GetFileType(nint file);
 
 	// Writes everything to both writers. A failed write to the log is dropped, so a full disk never stops the host.
 	private sealed class TeeWriter(TextWriter console, TextWriter log) : TextWriter {

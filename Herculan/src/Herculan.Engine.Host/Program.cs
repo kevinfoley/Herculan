@@ -23,6 +23,7 @@ IReadOnlyList<GameIdentity> identities = [.. games.Select(game => game.Identity)
 
 var argumentErrors = new List<string>();
 var options = HostOptions.Parse(args, games, argumentErrors);
+HostLog.Unattended = options.Common.ScreenshotPath != null;
 if (options.ShowHelp) {
 	Console.WriteLine(HostArguments.Usage(games));
 	return 0;
@@ -80,15 +81,16 @@ try {
 	bool switched = false;
 	while (true) {
 		var game = GameOf(installRoot);
-		if (!options.Common.AskForInstall) {
-			RetailInstalls.Remember(game.Identity, installRoot);
-		}
 
 		// An option only another game takes is refused by the install the command line ran, as it is of no use there.
 		if (!switched && games.FirstOrDefault(other => other != game && other.FirstOwnOption != null) is { } flagged) {
 			HostLog.Fail($"{flagged.FirstOwnOption} is an option of {localization.GetStringOrKey(flagged.Identity.NameKey)}, "
 				+ $"not of {localization.GetStringOrKey(game.Identity.NameKey)}, which {installRoot} holds.");
 			return 1;
+		}
+
+		if (!options.Common.AskForInstall) {
+			RetailInstalls.Remember(game.Identity, installRoot);
 		}
 
 		running = game;
@@ -116,6 +118,7 @@ try {
 	}
 } finally {
 	window?.Dispose();
+	PrintScreenFiles.WaitForWrites();
 }
 
 // The game an install holds. Every install found or named holds one of the games, since RetailGameDetector tells only

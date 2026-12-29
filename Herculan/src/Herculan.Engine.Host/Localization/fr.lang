@@ -228,6 +228,7 @@ save.auto_name                 {0} {1} Mission {2}
 save.auto_save_name            SAUVEGARDE AUTO {0}
 crash.window_title            HERCULAN Engine — Erreur
 crash.message                 HERCULAN s'est arrêté à cause d'une erreur : {0} Les détails se trouvent dans {1}.
+crash.message_no_log          HERCULAN s'est arrêté à cause d'une erreur : {0}
 error.title                    Erreur
 error.window_title             HERCULAN Engine — Erreur
 error.new_career               La nouvelle partie n'a pas pu démarrer.

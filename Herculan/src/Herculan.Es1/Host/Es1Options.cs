@@ -27,14 +27,45 @@ public sealed class Es1Options {
 	public List<string> ShellArguments { get; } = [];
 
 	/// <summary>
-	/// Whether the argument is one of <c>GO.EXE</c>'s switches as the host takes them: a single <c>-</c>
-	/// and a letter (<c>--</c> opens the host's own flags), or <c>/</c> and a letter alone, since a longer <c>/</c> argument
-	/// is a path. Retail's parser reads only the letter after either (<c>Es1ShellSwitches</c>).
+	/// Whether the argument is a switch the shell (docs/es1/shell/startup.md#the-command-line) or the simulator
+	/// (docs/es1/simulation/main-loop.md#the-command-line) reads, since <c>ESCD.EXE</c> hands its command line to both:
+	/// <c>-</c> and its letter, with a value only after the letters that take one, or <c>/</c> and one of the shell's letters.
+	/// Retail reads the letter and passes over the rest of the argument; the host refuses the rest, so that an option of its
+	/// own typed with one dash (<c>-mission</c>) is an error and not a switch.
 	/// </summary>
 	/// <param name="argument">The command-line argument.</param>
-	public static bool IsShellSwitch(string argument) =>
-		(argument.Length >= 2 && argument[0] == '-' && argument[1] != '-' && char.IsLetter(argument[1]))
-		|| (argument.Length == 2 && argument[0] == '/' && char.IsLetter(argument[1]));
+	public static bool IsRetailSwitch(string argument) {
+		if (argument is "-eggplant" or "-EGGPLANT") {
+			return true;
+		}
+
+		if (argument.Length < 2 || argument[0] is not ('-' or '/')) {
+			return false;
+		}
+
+		char letter = argument[1];
+		if (argument.Length == 2) {
+			return ShellLetters.Contains(char.ToUpperInvariant(letter)) || (argument[0] == '-' && SimulatorLetters.Contains(letter));
+		}
+
+		string value = argument[2..];
+		return argument[0] == '-' && letter switch {
+			// The simulator's chassis or tape, by name.
+			'C' or 'p' or 'r' => true,
+			// The expansion's shell takes the CD drive's letter.
+			'c' => value.Length == 1,
+			't' or 'V' or 'W' or 'T' => int.TryParse(value, out _),
+			'v' => value is "1" or "2",
+			_ => false,
+		};
+	}
+
+	// GO.EXE's letters, which it reads in either case; F and G are the expansion's.
+	private const string ShellLetters = "ACMSXFG";
+
+	// DBSIM.EXE's letters, read as they stand; v and b are the expansion's.
+	private const string SimulatorLetters = "BDSmCsPtVWTprdlvb";
+
 	public int? Theater { get; set; }
 	public int? WorldVariant { get; set; }
 	public int? WorldDetail { get; set; }
@@ -44,11 +75,11 @@ public sealed class Es1Options {
 
 	/// <summary>
 	/// Whether a launch with these flags and the common options' runs the simulator rather than the launcher: a named
-	/// mission, a tape to play, record or demo, or <see cref="SimulatorFlag"/>.
+	/// mission, a tape to play, record or demo, <c>--mission</c>, or <see cref="SimulatorFlag"/>.
 	/// </summary>
 	/// <param name="common">The options common to every game.</param>
 	public bool RunsSimulator(CommonOptions common) =>
-		common.MissionPath != null || common.PlayTape != null || common.DemoTape || common.RecordTape != null || Simulator;
+		common.RunMission || common.RecordTape != null || Simulator;
 
 	/// <summary>Takes the flag at <c>args[i]</c> when it is one of these (<see cref="IGameModule.TryParseOption"/>).</summary>
 	public bool TryParse(string[] args, ref int i, List<string> errors) {
@@ -71,11 +102,11 @@ public sealed class Es1Options {
 			Staged = true;
 		} else if (flag == SimulatorFlag) {
 			// The simulator on the install's data\ files, as DBSIM.EXE runs on what the shell left there, without the
-			// shell, which a bare run opens. An engine aid.
+			// shell, which a bare run opens: --mission, and the choice of this game when no install is named. An engine aid.
 			Simulator = true;
-		} else if (IsShellSwitch(flag)) {
-			// One of GO.EXE's own switches, -A, -C, -M, -S, -X or -eggplant, the launcher's command line, which it hands on
-			// to the shell (Es1ShellSwitches) and the simulator (Es1Launcher).
+		} else if (IsRetailSwitch(flag)) {
+			// One of retail's own switches, the launcher's command line, which it hands on to the shell
+			// (Es1ShellSwitches) and the simulator (Es1Launcher).
 			ShellArguments.Add(flag);
 		} else {
 			return false;
@@ -89,7 +120,7 @@ public sealed class Es1Options {
 	public void Check(CommonOptions common, List<string> errors) {
 		bool simulator = RunsSimulator(common);
 		if (Staged && !simulator) {
-			errors.Add($"--theater and --world stage the simulator: add {SimulatorFlag} or name a mission.");
+			errors.Add($"--theater and --world stage the simulator: add --mission or {SimulatorFlag}, or name a mission.");
 		}
 		if (simulator && ShellArguments.Count > 0) {
 			errors.Add($"{ShellArguments[0]} is a switch of GO.EXE's shell, which does not run with the simulator.");
@@ -101,7 +132,7 @@ public sealed class Es1Options {
 		Metaltech: Earthsiege (an install holding GO.EXE runs ESCD.EXE's loop of its shell and simulator, or with a
 		named <mission> loads it as a single mission into DATA and runs the simulator alone; an install of it refuses
 		Earthsiege 2's options)
-		  --sim                       the simulator on the DATA files the install holds, without the shell
+		  --sim                       --mission, and runs this game when no install is named
 		  -A  -C  -M  -S  -X          ESCD.EXE's command line, handed on to its shell and simulator
 		  --theater <0-5>             header word 0: desert, temper, ice, urban, waste, ruins, over DATA\script.dat's
 		  --world <0-2> <0-1>         header words 9 and 8, the palette and world file, over DATA\script.dat's

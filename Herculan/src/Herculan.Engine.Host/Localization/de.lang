@@ -228,6 +228,7 @@ save.auto_name                 {0} {1} Mission {2}
 save.auto_save_name            AUTOSPEICHERUNG {0}
 crash.window_title            HERCULAN Engine — Fehler
 crash.message                 HERCULAN wurde wegen eines Fehlers beendet: {0} Die Details stehen in {1}.
+crash.message_no_log          HERCULAN wurde wegen eines Fehlers beendet: {0}
 error.title                    Fehler
 error.window_title             HERCULAN Engine — Fehler
 error.new_career               Das neue Spiel konnte nicht gestartet werden.
