@@ -81,6 +81,8 @@ The pod aims 600 m from the player. If that spot is within 30 m of a structure o
 
 [Positions](editor-manual-shared.md#positions)
 
+[Unused positions](editor-manual-shared.md#unused-positions)
+
 ### The three rectangles
 
 The **mission zone** is the rectangle around all of the mission's positions and the map's origin (0, 0). The origin is always inside it: when every position is on one side of the origin, the mission zone still reaches back to it. View > "Play Area" shows the mission zone in the viewport as three rectangles, each further out than the last:
@@ -183,7 +185,11 @@ A gun tower turns toward a HERC or flyer it is aware of at any distance, and cho
 
 A mission holds at most 100 HERCs, 50 flyers and 50 structures. Eight of the HERC places are kept for the player's squad. The editor does not add a unit past its limit.
 
-There are also limits on triggers, trigger areas, positions, headings and the waypoints of one route. In retail, a mission over one of them crashes as it loads. "Problems" lists each limit the mission is over and what to remove.
+There are also limits on triggers, trigger areas, positions, headings and the waypoints of one route. In retail, a mission over one of them crashes as it loads.
+
+A mission also holds at most 80 HERCs, flyers and structures together, and the command screen's map at most 75 markers, or 85 with the Expansion Pack. Each unit takes a marker, and so does each waypoint of the squad's route after the first, up to nine. Both counts include eight places for the player's squad. In retail, a mission over either limit can crash. In HERCULAN, units over the limit are never noticed by other units, and markers over the limit are not shown.
+
+"Problems" lists each limit the mission is over and what to remove.
 
 ## The Expansion Pack
 

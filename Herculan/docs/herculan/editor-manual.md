@@ -64,9 +64,9 @@ Every one of these limits is retail's alone: HERCULAN has none of them.
 
 ### The limit on positions
 
-A shared position counts once. A position that nothing uses any more, for example after deleting the group that stood on it, still counts until it is removed. Edit > "Remove unused positions" removes them, except those a random table picks. Every position, used or unused, also sets the [mission zone](#the-mission-zone), so when removing unused positions would shrink the mission zone, the editor first asks whether to remove those too.
+A shared position counts once, and an [unused position](editor-manual-shared.md#unused-positions) counts until it is removed. In retail, a mission with more positions than the limit crashes on load. HERCULAN does not have a limit.
 
-In retail, a mission with more positions than the limit crashes on load. HERCULAN does not have a limit.
+[Unused positions](editor-manual-shared.md#unused-positions)
 
 ### Map markers
 

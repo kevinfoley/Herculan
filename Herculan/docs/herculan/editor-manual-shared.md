@@ -71,6 +71,10 @@ A **position** is a point on the map. Positions are used by:
 
 Two things at the same point can share one position.
 
+### Unused positions
+
+A position that nothing uses any more, for example after deleting the group that stood on it, stays in the mission until it is removed. Edit > "Remove unused positions" removes them, except those that belong to a random table. Every position, used or unused, also sets the mission zone, so when removing unused positions would shrink the mission zone, the editor first asks whether to remove those too.
+
 ### What changes the mission zone
 
 Placing or moving anything outside the mission zone grows it, and all three rectangles move out with it. Removing the positions that make up one of its edges shrinks it.

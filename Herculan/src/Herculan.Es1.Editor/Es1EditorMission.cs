@@ -48,6 +48,7 @@ internal sealed class Es1EditorMission : OpenMission {
 		Names = new Es1MissionNames(Index, catalog);
 		Placers = new[] { MissionSchema.MechRow, MissionSchema.FlyerRow, MissionSchema.StructureRow }
 			.ToDictionary(row => row, row => new Es1UnitPlacer(row, source, units, catalog, Index, History, Sync, Selection));
+		UnusedPoints = new UnusedPointRemover(source, Rules, History, Sync);
 		var referrers = new Es1ReferrerReader(source);
 		var groupDeleter = new GroupDeleter(source, Index, History, Sync, referrers);
 		var routes = new RouteEditor(source, Index, History, Sync, Selection, referrers);
@@ -116,10 +117,9 @@ internal sealed class Es1EditorMission : OpenMission {
 			new SelectionView<RouteSelection>("Route", selected => source.Layout.Entry(MissionSchema.RouteRow, selected.Guid) != null, route.Draw),
 			new SelectionView<ConditionSelection>("Condition", _ => true, selected => condition.Draw(selected.Guid)),
 		]);
-		var problems = new ProblemSection(Index, Selection, () => EditorFinding.List(Check(), Index),
-			finding => Es1ProblemText.Of(finding.Finding, Names, source.Layout));
-		var needs = new ProblemSection(Index, Selection, () => EditorFinding.List(build.IsExpansion ? Needs() : [], Index),
-			finding => Es1ProblemText.Of(finding.Finding, Names, source.Layout), "Needs the Expansion Pack");
+		var problems = new ProblemSection(Index, Selection, () => EditorFinding.List(Check(), Index), Worded);
+		var needs = new ProblemSection(Index, Selection, () => EditorFinding.List(build.IsExpansion ? Needs() : [], Index), Worded,
+			"Needs the Expansion Pack");
 		Sync.Rebuilt += problems.Recheck;
 		Sync.Rebuilt += needs.Recheck;
 		Outliner = new MissionOutliner([
@@ -138,6 +138,7 @@ internal sealed class Es1EditorMission : OpenMission {
 		Tools = [
 			About, new ObjectDeleteTool(deleter, Index, Names), groupDeleter, members, orders, types, fitter, rosterTypes, radars, speeds, formations, startingConditions, headings,
 			actions, writeEditor, texts, settings, conditions, tableEditor, presence, .. Placers.Values, routes, areas, Placing, AreaPlacing,
+			UnusedPoints,
 		];
 		Modes = [Placing, AreaPlacing, new MoveGizmo(Selection, Mover)];
 	}
@@ -159,7 +160,9 @@ internal sealed class Es1EditorMission : OpenMission {
 
 	/// <summary>The mission check's findings as the "Problems" list words them.</summary>
 	public IReadOnlyList<string> Problems() =>
-		EditorFinding.List(Check(), Index).Select(finding => Es1ProblemText.Of(finding.Finding, Names, Source.Layout)).ToList();
+		EditorFinding.List(Check(), Index).Select(Worded).ToList();
+
+	private string Worded(EditorFinding finding) => Es1ProblemText.Of(finding.Finding, Names, Source.Layout, _tables.PicksArrival);
 
 	/// <summary>Raised once <see cref="Scene"/> is another, for whatever has it uploaded.</summary>
 	public event Action? SceneChanged;
@@ -196,6 +199,9 @@ internal sealed class Es1EditorMission : OpenMission {
 
 	/// <summary>The "Mission" panel.</summary>
 	public MissionOutliner Outliner { get; }
+
+	/// <summary>Edit &gt; "Remove unused positions" and its prompt.</summary>
+	public UnusedPointRemover UnusedPoints { get; }
 
 	/// <summary>The "Mission Text" window.</summary>
 	public Es1TextWindow Text { get; }

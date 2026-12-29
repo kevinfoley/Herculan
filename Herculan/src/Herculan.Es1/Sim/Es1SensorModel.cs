@@ -1,17 +1,17 @@
+using HercWorks.Core.Data.File.Msn.Es1;
 using Herculan.Engine.Numerics;
 
 namespace Herculan.Es1.Sim;
 
 /// <summary>
-/// An object's two per-slot byte tables and two countdowns (docs/es1/simulation/sensor-model.md#the-fields). Each table
-/// has 80 rows (docs/es1/simulation/sim-object-base.md#the-live-object-list). What sets the countdowns at a machine's
+/// An object's two per-slot byte tables and two countdowns (docs/es1/simulation/sensor-model.md#the-fields). What sets the countdowns at a machine's
 /// construction is Open (docs/es1/simulation/sensor-model.md#open), as is what a pool slot holds before its constructor
 /// (docs/es1/simulation/mech.md#open); here they and the tables start at 0, as every field the constructor does not
 /// write does.
 /// </summary>
 public sealed class Es1SensorTables {
 	/// <summary>The rows of each table.</summary>
-	public const int Rows = 80;
+	public const int Rows = Es1ObjectLimits.ObjectCap;
 
 	/// <summary><c>+0xbc</c>, the contacts: a slot's byte is set while this object knows of that slot's object.</summary>
 	public byte[] Contacts { get; } = new byte[Rows];

@@ -13,8 +13,8 @@ public static class Es1MissionCheck {
 	/// <param name="layout">The mission layout.</param>
 	/// <param name="file">The mission file.</param>
 	/// <param name="expansion">
-	/// Whether the install has the Expansion Pack, whose simulator brings waiting groups in by drop pod. Without it, what the
-	/// mission needs the Expansion Pack for is found too.
+	/// Whether the install has the Expansion Pack, whose simulator brings waiting groups in by drop pod and builds more map
+	/// markers. Without it, what the mission needs the Expansion Pack for is found too.
 	/// </param>
 	public static List<MissionCheckFinding> Run(Es1MissionLayout layout, Es1MissionFile file, bool expansion) {
 		var check = new Checker(layout, file);
@@ -28,7 +28,7 @@ public static class Es1MissionCheck {
 		check.Repeats();
 		check.Conditions();
 		check.Header();
-		check.Limits();
+		check.Limits(expansion);
 		if (!expansion) {
 			check.ExpansionNeeds();
 		}
@@ -247,7 +247,7 @@ public static class Es1MissionCheck {
 			}
 		}
 
-		public void Limits() {
+		public void Limits(bool expansion) {
 			foreach (int row in new[] { MissionSchema.MechRow, MissionSchema.FlyerRow, MissionSchema.StructureRow }) {
 				int slots = Es1UnitGroups.Slots(layout, row), cap = Es1UnitGroups.Cap(row);
 				if (slots > cap) {
@@ -260,6 +260,19 @@ public static class Es1MissionCheck {
 			}
 
 			Skipped(MissionSchema.ActionRow, TriggerCap);
+
+			int objects = Es1ObjectLimits.Objects(layout);
+			if (objects > Es1ObjectLimits.ObjectCap) {
+				Add(MissionCheckKind.ObjectsFull, MissionCheckFinding.MissionRow, -1,
+					$"it puts {objects} objects in the simulation, the squad's included; DBSIM's per-object tables hold {Es1ObjectLimits.ObjectCap}.",
+					objects);
+			}
+
+			int markers = Es1ObjectLimits.Markers(layout), markerCap = Es1ObjectLimits.MarkerCap(expansion);
+			if (markers > markerCap) {
+				Add(MissionCheckKind.MapMarkersFull, MissionCheckFinding.MissionRow, -1,
+					$"it needs {markers} command screen markers, the squad's included; DBSIM builds {markerCap}.", markers);
+			}
 		}
 	}
 }

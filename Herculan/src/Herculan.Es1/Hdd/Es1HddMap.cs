@@ -5,6 +5,7 @@ using Herculan.Es1.Mfd;
 using Herculan.Es1.Panels;
 using Herculan.Es1.Sim;
 using Herculan.Es1.View;
+using Es1ObjectLimits = HercWorks.Core.Data.File.Msn.Es1.Es1ObjectLimits;
 
 namespace Herculan.Es1.Hdd;
 
@@ -16,8 +17,8 @@ namespace Herculan.Es1.Hdd;
 /// reads through <see cref="Screen"/>.
 /// </summary>
 public sealed class Es1HddMap {
-	/// <summary>The markers the constructor builds, 75, and the expansion's 85.</summary>
-	public const int BaseMarkerCount = 75, ExpansionMarkerCount = 85;
+	/// <summary>The markers the constructor builds, and the expansion's.</summary>
+	public const int BaseMarkerCount = Es1ObjectLimits.BaseMarkerCap, ExpansionMarkerCount = Es1ObjectLimits.ExpansionMarkerCap;
 
 	/// <summary>The magnifiers' step and the scale's upper limit in the base game, and the lower limit of both builds.</summary>
 	public const int BaseZoomStep = 50000, BaseMaxScale = 1000000, MinScale = 50000;

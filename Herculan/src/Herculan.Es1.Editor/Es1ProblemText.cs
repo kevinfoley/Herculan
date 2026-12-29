@@ -12,7 +12,8 @@ internal static class Es1ProblemText {
 	/// <param name="found">The finding.</param>
 	/// <param name="names">The mission's names.</param>
 	/// <param name="layout">The layout.</param>
-	public static string Of(MissionCheckFinding found, Es1MissionNames names, MissionLayout layout) {
+	/// <param name="expansion">Whether the check was made for the Expansion Pack's simulator.</param>
+	public static string Of(MissionCheckFinding found, Es1MissionNames names, MissionLayout layout, bool expansion) {
 		string named = Who(found, names, layout);
 		string who = named + (found.InSomeVersions ? " (in some versions)" : "");
 		return found.Kind switch {
@@ -34,6 +35,13 @@ internal static class Es1ProblemText {
 				+ "where the mission placed them instead. Keep one member and place each other in a new group with "
 				+ "\"Waits on\" set to the same trigger, or choose another arrival under \"Arrives\" in the trigger.",
 			MissionCheckKind.SkipArrayFull => OverLimit(found, who),
+			MissionCheckKind.ObjectsFull =>
+				$"Over maximum object limit ({Es1ObjectLimits.ObjectCap}) by {found.Value - Es1ObjectLimits.ObjectCap}, so in retail units can "
+				+ "lose track of each other and the mission can crash: remove HERCs, flyers or structures.",
+			MissionCheckKind.MapMarkersFull =>
+				$"Over maximum map marker limit ({Es1ObjectLimits.MarkerCap(expansion)}) by {found.Value - Es1ObjectLimits.MarkerCap(expansion)}, "
+				+ "so in retail the mission can crash when the command screen's map is first drawn: remove HERCs, flyers or structures, or waypoints from "
+				+ "the squad's route.",
 			MissionCheckKind.SquadNoTarget =>
 				$"{who} has no target, and the mission's type or the squad's order asks about it, so the mission has nothing to be won "
 				+ "by: choose one under \"Target\", or another type in Mission Settings > General.",
@@ -62,7 +70,8 @@ internal static class Es1ProblemText {
 		}
 
 		string fewer = found.Row switch {
-			MissionSchema.PointRow => "remove waypoints, trigger areas, or positions of their own from groups and objects",
+			MissionSchema.PointRow => "choose Edit > \"Remove unused positions\", or remove waypoints, trigger areas, or positions of their own from groups "
+				+ "and objects",
 			MissionSchema.HeadingRow => "remove headings of their own from groups and objects",
 			MissionSchema.ActionRow => "remove triggers",
 			_ => "remove trigger areas",

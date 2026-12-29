@@ -4,10 +4,12 @@ namespace HercWorks.Core.Data.File.Msn;
 /// The row-6 points of a mission that nothing uses, and their removal: points no field names
 /// (<see cref="MissionDocument.CountPointRefs"/>, every record whatever its condition), which an edit that removed whatever
 /// stood on one can leave behind. In ES2, removing them brings the count DBSIM's spawn pass is limited to down
-/// (<see cref="SkipArrayLimits"/>). Three kinds of unnamed point stay, since removing them would change the mission:
+/// (<see cref="SkipArrayLimits"/>). Four kinds of unnamed point stay, since removing them would change the mission:
 /// <list type="bullet">
 /// <item>one a record of its GUID picks from a random table for, since removing it would move every later draw
 /// (docs/herculan/editor-design.md#what-moves-the-random-draws);</item>
+/// <item>one that is itself an option of a random table, which the points that pick from the table take their place from. ES1's
+/// <c>B1_C2_4A</c> has such options;</item>
 /// <item>one a sum-flag point names by the low words of its X and Y, as <see cref="RouteEditing.RemoveLeftBehind"/> keeps it;</item>
 /// <item>one on the play area's edge, the box of block 1's points as the layout has them, with the map's origin where the game's
 /// box holds it (<see cref="MissionSchema.MissionBoxHoldsOrigin"/>), since the box frames the
@@ -44,7 +46,8 @@ public static class UnusedPoints {
 				|| (entry.Fields.X != minX && entry.Fields.X != maxX && entry.Fields.Y != minY && entry.Fields.Y != maxY))
 			.Select(entry => entry.Guid)
 			.Where(point => document.CountPointRefs(point) == 0
-				&& records.Where(record => record.GUID == point).All(record => record.RandomTableKey == -1)
+				&& records.Where(record => record.GUID == point).All(record => record.RandomTableKey == -1
+					&& (record.ConditionRef == -1 || RandomTableEditing.TableOfRange(document, record.ConditionRef) == null))
 				&& !records.Any(record => record.SumFlag != 0 && ((short)record.X == point || (short)record.Y == point)))
 			.ToList();
 	}

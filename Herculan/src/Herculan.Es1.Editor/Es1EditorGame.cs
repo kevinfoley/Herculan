@@ -218,6 +218,7 @@ internal sealed class Es1EditorGame : EditorGame {
 			mission.Properties.Draw(display, top);
 			mission.Settings.Draw();
 			mission.Text.Draw();
+			mission.UnusedPoints.Draw();
 			mission.Hardpoints.Draw(input.Camera, mission.Index, placed => _drawables?.IsShown((Es1PlacedObject)placed) == true);
 			_toolbox.Draw(display, top, mission, group => mission.Names.GroupBrief(group).Full);
 		}
@@ -246,7 +247,22 @@ internal sealed class Es1EditorGame : EditorGame {
 	public override IReadOnlyList<EditorMenuItem> ExportItems => [new("Export Mission Bundle...", Saving.ExportBundle)];
 
 	/// <inheritdoc/>
-	public override IReadOnlyList<EditorMenuItem> EditItems => [];
+	public override IReadOnlyList<EditorMenuItem> EditItems {
+		get {
+			if (_mission is not { } mission) {
+				return [];
+			}
+
+			int unused = mission.UnusedPoints.Count;
+			return [
+				new($"Remove unused positions ({unused})", mission.UnusedPoints.Request) {
+					Enabled = unused > 0,
+					Tooltip = "Removes every position no group, object, waypoint or trigger area stands on. Positions picked by a random "
+						+ "table are not removed.",
+				},
+			];
+		}
+	}
 
 	/// <summary>Every toggle but <see cref="ViewToggle.BasePads"/>, which ES1 has none of (docs/es1/formats/formations-dat.md).</summary>
 	public override IReadOnlyList<IReadOnlyList<ViewToggle>> ViewToggles { get; } = [
