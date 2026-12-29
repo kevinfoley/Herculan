@@ -404,6 +404,7 @@ public sealed class EditorHost {
 				at => mission.GroundAt(_camera, at, Viewport)) {
 			Mouse = _mouse?.Position ?? new Vector2(-1f),
 			OverPanel = io.WantCaptureMouse,
+			Fog = _settings.RenderFog && !_editorCamera.TopDown,
 			Wheel = io.MouseWheel,
 			Shift = Held(Key.ShiftLeft, Key.ShiftRight),
 			Control = Held(Key.ControlLeft, Key.ControlRight),
@@ -477,8 +478,8 @@ public sealed class EditorHost {
 			return;
 		}
 
-		var ground = _mission.Ground.Size;
-		_editorCamera.EnterTopDown(new Vector3(ground.X / 2f, ground.Y / 2f, 0f), WholeZoneHeight(ground));
+		var ground = _mission.Ground;
+		_editorCamera.EnterTopDown(new Vector3(ground.Centre, 0f), WholeZoneHeight(ground.Size));
 	}
 
 	// The height, in world units, the top-down view shows the whole of <ground> from in a window of this shape.
@@ -553,12 +554,6 @@ public sealed class EditorHost {
 		if (_renderer == null || _wireframe == null) {
 			return;
 		}
-
-		// Pushed every frame rather than only when the checkbox moves: the panel edits the settings
-		// object directly and Cancel restores it just as directly, so there is no change event to hang
-		// this off, and the assignment is a field write. The top-down view looks from beyond the fog's reach, where
-		// it would bury the whole zone.
-		_renderer.FogEnabled = _settings.RenderFog && !_editorCamera.TopDown;
 
 		// SceneRenderer.Render deliberately does not clear — the simulator host draws three cockpit
 		// panels into one frame, so clearing is the caller's job, once per frame. The editor draws a

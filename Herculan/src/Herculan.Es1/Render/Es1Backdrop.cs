@@ -48,6 +48,7 @@ public sealed class Es1Backdrop : ISceneBackdrop, IDisposable {
 	private readonly GpuTexture? _skylineTexture;
 	private readonly GpuTexture? _filledTexture;
 	private readonly Es1CloudLayer? _clouds;
+	private readonly int _cloudCeiling;
 	private readonly Es1GroundSpecks? _specks;
 	private readonly Overlay2DRenderer? _overlay;
 	private readonly GpuTexture? _blank;
@@ -100,6 +101,7 @@ public sealed class Es1Backdrop : ISceneBackdrop, IDisposable {
 
 		if (clouds != null) {
 			_clouds = new Es1CloudLayer(gl, clouds, palette);
+			_cloudCeiling = 2 * clouds.Height;
 		}
 
 		if (specks != null) {
@@ -168,6 +170,20 @@ public sealed class Es1Backdrop : ISceneBackdrop, IDisposable {
 	/// sky reaches farther than that from the last band at its sides keeps what the page held there.
 	/// </summary>
 	public bool Expansion { get; init; }
+
+	/// <summary>
+	/// Whether the textured ground fades with distance, as retail's does. The mission editor's view turns it off with
+	/// "Render Fog" and from above, where the fade, which goes by the distance forward alone, would bury half the view. The
+	/// user's choice.
+	/// </summary>
+	public bool DistanceFade { get; set; } = true;
+
+	/// <summary>
+	/// Whether clouds are drawn to a camera above them, over the ground, as the base game draws them. The mission editor, whose
+	/// camera climbs past them, leaves them out from twice their height up, as the expansion's simulator does
+	/// (<see cref="Es1Clouds.Frame"/>). The user's choice.
+	/// </summary>
+	public bool CloudsFromAbove { get; init; } = true;
 
 	/// <summary>
 	/// Whether a skyline turns with the world, while <see cref="Es1TweakSettingDefinitions.WorldRateSkyline"/> is on:
@@ -243,8 +259,11 @@ public sealed class Es1Backdrop : ISceneBackdrop, IDisposable {
 		_gl.Enable(EnableCap.DepthTest);
 		_gl.ActiveTexture(TextureUnit.Texture0);
 
-		_clouds?.Draw(camera, Options.CloudDetail, _random, centre, camera.FocalPixelsFor(viewportHeight), viewportX, viewportY,
-			viewportWidth, viewportHeight);
+		if (CloudsFromAbove || camera.Position.Z < _cloudCeiling) {
+			_clouds?.Draw(camera, Options.CloudDetail, _random, centre, camera.FocalPixelsFor(viewportHeight), viewportX,
+				viewportY, viewportWidth, viewportHeight);
+		}
+
 		DrawSpecks(camera, scale, centre, viewportX, viewportY, viewportWidth, viewportHeight);
 	}
 
@@ -325,14 +344,14 @@ public sealed class Es1Backdrop : ISceneBackdrop, IDisposable {
 			_shader.SetFloat("uColumnStep", ColumnStep);
 		}
 
-		_shader.SetInt("uFullFadeRows", ground.FullFadeRows);
+		_shader.SetInt("uFullFadeRows", DistanceFade ? ground.FullFadeRows : 0);
 
 		int compared = Math.Min(Es1TexturedGround.ComparedDistances, ground.Distances.Length);
 		for (int i = 0; i < compared; i++) {
 			_shader.SetFloat(DistanceNames[i], ground.Distances[i]);
 		}
 
-		_shader.SetInt("uDistanceCount", compared);
+		_shader.SetInt("uDistanceCount", DistanceFade ? compared : 0);
 		_shader.SetFloat("uFocal", FocalPixels);
 		_shader.SetFloat("uHeight", z);
 		_shader.SetFloat("uCosPitch", SimTrig.Cos(pitch) / Q14);

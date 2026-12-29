@@ -8,10 +8,14 @@ namespace Herculan.Es1.Editor;
 /// ES1's ground: flat, at height 0 everywhere, with no edge of its own (docs/es1/formats/zone-terrain.md). The shapes that stand
 /// on it are not part of it.
 /// </summary>
-/// <param name="reach">How far what the mission and its zone place reaches east and north, which the view of the whole zone is framed by.</param>
-internal sealed class Es1Ground(Vector2 reach) : EditorGround {
+/// <param name="least">The least X and Y of what the mission and its zone place, which the view of the whole zone is framed by. A zone lies on every side of the origin.</param>
+/// <param name="greatest">The greatest X and Y.</param>
+internal sealed class Es1Ground(Vector2 least, Vector2 greatest) : EditorGround {
 	/// <inheritdoc/>
-	public override Vector2 Size { get; } = reach;
+	public override Vector2 Size { get; } = greatest - least;
+
+	/// <inheritdoc/>
+	public override Vector2 Centre { get; } = (least + greatest) / 2f;
 
 	/// <summary>
 	/// 20000, this engine's own: flat ground has no feature to follow, so this only keeps the pieces of a line short enough to be

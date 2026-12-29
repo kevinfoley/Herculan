@@ -14,8 +14,11 @@ public abstract class EditorGround {
 
 	private const int BisectionSteps = 16;
 
-	/// <summary>How far the ground reaches east and north of the world's origin, in world units.</summary>
+	/// <summary>How wide the ground is from west to east and from south to north, in world units.</summary>
 	public abstract Vector2 Size { get; }
+
+	/// <summary>The middle of the ground, in world units: half its size from the world's origin, unless the game's ground lies elsewhere.</summary>
+	public virtual Vector2 Centre => Size / 2f;
 
 	/// <summary>
 	/// The narrowest feature of the ground, in world units. A line laid on the ground bends, and a ray is tested against it, at

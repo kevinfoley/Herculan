@@ -659,6 +659,25 @@ public sealed class SceneRenderer : IDisposable {
 	}
 
 	/// <summary>
+	/// Draws only what is painted onto an item's surface, its <see cref="SceneItem.ShowGrid"/> and
+	/// <see cref="SceneItem.ShowHighlight"/>, over what the pass has drawn, with depth testing and writing off: the paint of a
+	/// ground that is not a mesh, such as a backdrop's. Draws nothing unless the renderer was built with the grid compiled in.
+	/// </summary>
+	/// <param name="item">The surface, whose own colours are not drawn.</param>
+	public void DrawGroundPaint(SceneItem item) {
+		if (!_hasGrid) {
+			return;
+		}
+
+		_shader.SetInt("uGroundPaintOnly", 1);
+		_gl.Enable(EnableCap.Blend);
+		_gl.BlendFunc(BlendingFactor.One, BlendingFactor.OneMinusSrcAlpha);
+		DrawUndepthed(item);
+		_gl.Disable(EnableCap.Blend);
+		_shader.SetInt("uGroundPaintOnly", 0);
+	}
+
+	/// <summary>
 	/// Whether a pass draws an item: it is <see cref="SceneItem.Visible"/>, <see cref="SceneItem.DetailSelected"/>,
 	/// and its <see cref="SceneItem.Filing"/> does not leave it out.
 	/// </summary>

@@ -121,11 +121,12 @@ internal sealed class Es1MissionDrawables : ISceneDrawing, IDisposable {
 
 	/// <summary>
 	/// Places every item for the camera, before a frame is drawn. Nothing is culled by distance, since the camera climbs past the
-	/// simulator's last band; "Render Fog" turns the bands' own fade on and off.
+	/// simulator's last band.
 	/// </summary>
 	/// <param name="camera">The view's camera.</param>
-	public void Update(Camera camera) {
-		var banding = _settings.RenderFog ? Es1Banding.Unculled : Es1Banding.Nearest;
+	/// <param name="fade">Whether the bands' own fade is drawn (<see cref="ViewportInput.Fog"/>).</param>
+	public void Update(Camera camera, bool fade) {
+		var banding = fade ? Es1Banding.Unculled : Es1Banding.Nearest;
 		_zone.Update(camera, banding);
 		_mechs.Update(camera, null, Es1ShapeDetail.FocalShift, banding);
 		_flyers.Update(camera, Es1ShapeDetail.FocalShift, banding);

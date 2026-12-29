@@ -276,6 +276,8 @@ internal sealed class Es2EditorGame : EditorGame {
 			return;
 		}
 
+		renderer.FogEnabled = input.Fog;
+
 		// Stands what a Toolbox drag would add on the ground under the pointer, from the drag as the last frame's panels left
 		// it; not while the pointer is over a panel, where letting go adds nothing.
 		var drag = _toolbox.Drag;

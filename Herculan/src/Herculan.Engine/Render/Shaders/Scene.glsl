@@ -325,6 +325,9 @@ uniform float uHighlightStrength;
 // radius, row 1 its colour, whose alpha is the blend. See GroundDiscs.
 uniform sampler2D uDiscs;
 uniform int uDiscCount;
+
+// Whether the surface is drawn as its paint alone, over what is already there (SceneRenderer.DrawGroundPaint).
+uniform bool uGroundPaintOnly;
 #endif
 
 uniform vec3 uFogColor;
@@ -482,20 +485,49 @@ bool inHighlight() {
 	return false;
 }
 
-// The ground discs blended over <lit> in order, each edge smoothed over about one pixel. The pixel's size on the ground is
+// A paint, colour premultiplied by coverage, with <color> laid over it as far as <amount>.
+vec4 layPaint(vec4 paint, vec3 color, float amount) {
+	return mix(paint, vec4(color, 1.0), amount);
+}
+
+// The ground discs laid over <paint> in order, each edge smoothed over about one pixel. The pixel's size on the ground is
 // taken once, before the loop, since derivatives are undefined in control flow that differs between neighbouring fragments.
-vec3 paintDiscs(vec3 lit) {
+vec4 paintDiscs(vec4 paint) {
 	float pixel = max(length(fwidth(vWorldXZ)), 1e-6);
 	for (int i = 0; i < uDiscCount; i++) {
 		vec4 shape = texelFetch(uDiscs, ivec2(i, 0), 0);
 		float coverage = 1.0 - smoothstep(shape.z - pixel, shape.z, distance(vWorldXZ, shape.xy));
 		if (coverage > 0.0) {
 			vec4 color = texelFetch(uDiscs, ivec2(i, 1), 0);
-			lit = mix(lit, color.rgb, color.a * coverage);
+			paint = layPaint(paint, color.rgb, color.a * coverage);
 		}
 	}
 
-	return lit;
+	return paint;
+}
+
+// Everything painted onto the ground at this point, its colour premultiplied by its coverage: the measuring grid, the discs
+// over it, and the tint over both. The grid is a tool for reading the ground nearby, so it also fades out with distance on
+// its own account.
+//
+// Branching on the uniforms alone, never on the fade: gridCoverage reads screen-space derivatives, and those are undefined
+// inside control flow that differs between neighbouring fragments — which is exactly what an early-out on a distance would be.
+vec4 groundPaint() {
+	vec4 paint = vec4(0.0);
+	if (uGridEnabled) {
+		float reach = 1.0 - smoothstep(uGridFadeStart, uGridFadeEnd, vViewDistance);
+		paint = layPaint(paint, uGridColor, reach * gridCoverage());
+	}
+
+	if (uHighlightEnabled) {
+		paint = paintDiscs(paint);
+	}
+
+	if (uHighlightEnabled && inHighlight()) {
+		paint = layPaint(paint, uHighlightColor, uHighlightStrength);
+	}
+
+	return paint;
 }
 
 #endif
@@ -688,6 +720,13 @@ void main() {
 		discard;
 	}
 
+#ifdef EDITOR_GRID
+	if (uGroundPaintOnly) {
+		FragColor = groundPaint();
+		return;
+	}
+#endif
+
 	// The corners' shade bytes, which the vertex shader computes. Every lit surface that reads it here
 	// is flat — its corners agree — and a TSGouraudPoly reads vGouraudIndex instead.
 	float shade = clamp(vLightShade, 0.0, 255.0);
@@ -865,25 +904,9 @@ void main() {
 	}
 
 #ifdef EDITOR_GRID
-	// The measuring grid, painted onto the surface before the fog so that a distant line
-	// washes out along with the ground it is drawn on. It is a tool for reading the ground
-	// nearby, so it is also faded out with distance on its own account, well inside the fog.
-	//
-	// Branching on the uniform alone, never on the fade: gridCoverage reads screen-space
-	// derivatives, and those are undefined inside control flow that differs between
-	// neighbouring fragments — which is exactly what an early-out on a distance would be.
-	if (uGridEnabled) {
-		float reach = 1.0 - smoothstep(uGridFadeStart, uGridFadeEnd, vViewDistance);
-		lit = mix(lit, uGridColor, reach * gridCoverage());
-	}
-
-	if (uHighlightEnabled) {
-		lit = paintDiscs(lit);
-	}
-
-	if (uHighlightEnabled && inHighlight()) {
-		lit = mix(lit, uHighlightColor, uHighlightStrength);
-	}
+	// Painted onto the surface before the fog, so that a distant grid line washes out along with the ground it is drawn on.
+	vec4 paint = groundPaint();
+	lit = lit * (1.0 - paint.a) + paint.rgb;
 #endif
 
 	// Whatever no rule above settled — a surface in a theater whose ramp did not load, or a fallback

@@ -32,6 +32,12 @@ public sealed class ViewportInput(Camera camera, Vector2 size, Vector2? pointer,
 	/// <summary>Whether the pointer is over a panel.</summary>
 	public bool OverPanel { get; init; }
 
+	/// <summary>
+	/// Whether the view fades with distance: <see cref="EditorSettings.RenderFog"/>, and never from above, where the top-down
+	/// view looks from beyond the fade's reach and it would bury the whole zone.
+	/// </summary>
+	public bool Fog { get; init; }
+
 	/// <summary>How many notches the mouse wheel turned this frame.</summary>
 	public float Wheel { get; init; }
 
