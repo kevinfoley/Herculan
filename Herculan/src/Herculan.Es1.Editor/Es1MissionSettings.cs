@@ -118,7 +118,8 @@ internal sealed class Es1SettingsEditor(Es1MissionDocument source, EditHistory h
 /// <param name="zones">The install's zones.</param>
 /// <param name="theaterCount">How many theaters the install's build has.</param>
 /// <param name="campaign">Whether the mission is one of the campaign's.</param>
-internal sealed class Es1SettingsWindow(Func<string> name, Es1SettingsEditor editor, Es1ZoneCatalog zones, int theaterCount, Func<bool> campaign) {
+/// <param name="expansion">Whether the install has the Expansion Pack, and so a second Battleset.</param>
+internal sealed class Es1SettingsWindow(Func<string> name, Es1SettingsEditor editor, Es1ZoneCatalog zones, int theaterCount, Func<bool> campaign, bool expansion) {
 	// Where it first opens and how big, in pixels on a 100% display (ScaledImGui.Scaled).
 	private const float StartWidth = 460f, StartHeight = 540f;
 
@@ -146,6 +147,10 @@ internal sealed class Es1SettingsWindow(Func<string> name, Es1SettingsEditor edi
 		ImGui.SetNextWindowPos(ImGui.GetMainViewport().GetCenter(), ImGuiCond.Appearing, new Vector2(0.5f, 0.5f));
 		if (ImGui.Begin("Mission Settings", ref _open, ImGuiWindowFlags.NoCollapse)) {
 			EditorText.Wrapped($"Mission {name()}");
+			if (expansion) {
+				EditorText.Note($"It plays in {Es1BattleSets.Of(name())}. {Es1BattleSets.NameNote}");
+			}
+
 			EditorText.Reason(editor.Failure, "Not changed: ");
 			DrawType();
 			DrawWorld();

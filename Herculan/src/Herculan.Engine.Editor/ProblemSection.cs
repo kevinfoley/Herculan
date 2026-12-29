@@ -48,8 +48,12 @@ public sealed record EditorFinding(MissionCheckFinding Finding, EditorSelection?
 /// <param name="selection">What is selected.</param>
 /// <param name="check">Runs the game's mission check over the mission as it is.</param>
 /// <param name="text">A finding's sentence.</param>
+/// <param name="needs">
+/// The section's heading where its findings are no problems but what the mission needs. It is then left out when there are none, and
+/// closed by default. Null for "Problems".
+/// </param>
 public sealed class ProblemSection(MissionIndex index, SelectionState selection, Func<IReadOnlyList<EditorFinding>> check,
-		Func<EditorFinding, string> text) : OutlinerSection(index, selection) {
+		Func<EditorFinding, string> text, string? needs = null) : OutlinerSection(index, selection) {
 	private static readonly Vector4 LinkColor = new(0.55f, 0.78f, 1f, 1f);
 	private static readonly Vector4 SelectedColor = new(1f, 0.85f, 0.1f, 1f);
 
@@ -60,8 +64,12 @@ public sealed class ProblemSection(MissionIndex index, SelectionState selection,
 
 	/// <inheritdoc/>
 	public override void Draw() {
-		var flags = _findings.Count > 0 ? ImGuiTreeNodeFlags.DefaultOpen : ImGuiTreeNodeFlags.None;
-		if (!ImGui.CollapsingHeader($"Problems ({_findings.Count})###problems", flags)) {
+		if (needs != null && _findings.Count == 0) {
+			return;
+		}
+
+		var flags = needs == null && _findings.Count > 0 ? ImGuiTreeNodeFlags.DefaultOpen : ImGuiTreeNodeFlags.None;
+		if (!ImGui.CollapsingHeader($"{needs ?? "Problems"} ({_findings.Count})###{needs ?? "problems"}", flags)) {
 			return;
 		}
 

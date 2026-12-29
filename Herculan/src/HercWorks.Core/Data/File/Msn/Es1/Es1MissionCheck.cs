@@ -12,20 +12,36 @@ public static class Es1MissionCheck {
 	/// <summary>Runs every check over a mission.</summary>
 	/// <param name="layout">The mission layout.</param>
 	/// <param name="file">The mission file.</param>
-	/// <param name="picksArrival">Whether the install's simulator brings waiting groups in by drop pod, as the Expansion Pack's does.</param>
-	public static List<MissionCheckFinding> Run(Es1MissionLayout layout, Es1MissionFile file, bool picksArrival) {
+	/// <param name="expansion">
+	/// Whether the install has the Expansion Pack, whose simulator brings waiting groups in by drop pod. Without it, what the
+	/// mission needs the Expansion Pack for is found too.
+	/// </param>
+	public static List<MissionCheckFinding> Run(Es1MissionLayout layout, Es1MissionFile file, bool expansion) {
 		var check = new Checker(layout, file);
 		foreach (var row in layout.Schema.Rows.Where(row => row.Number >= MissionSchema.PointRow)) {
 			check.Row(row.Number);
 		}
 
-		check.Groups(picksArrival);
+		check.Groups(expansion);
 		check.SquadTarget();
 		check.LaterTargets();
 		check.Repeats();
 		check.Conditions();
 		check.Header();
 		check.Limits();
+		if (!expansion) {
+			check.ExpansionNeeds();
+		}
+
+		return check.Findings;
+	}
+
+	/// <summary>Finds everything in a mission that needs the Expansion Pack, random choices and versions under a condition included.</summary>
+	/// <param name="layout">The mission layout.</param>
+	/// <param name="file">The mission file.</param>
+	public static List<MissionCheckFinding> ExpansionNeeds(Es1MissionLayout layout, Es1MissionFile file) {
+		var check = new Checker(layout, file);
+		check.ExpansionNeeds();
 		return check.Findings;
 	}
 
@@ -183,6 +199,51 @@ public static class Es1MissionCheck {
 							some: some);
 					}
 				}
+			}
+		}
+
+		/// <summary>Finds each record that uses what only the Expansion Pack has (<see cref="Es1ExpansionContent"/>).</summary>
+		public void ExpansionNeeds() {
+			foreach (var patch in file.HeaderPatches) {
+				bool some = patch.ConditionRef != -1;
+				short theater = patch.HeaderWords[Es1HeaderWords.Theater], zone = patch.HeaderWords[Es1HeaderWords.Zone];
+				if (theater >= Es1ExpansionContent.FirstTheater) {
+					Add(MissionCheckKind.ExpansionTheater, MissionSchema.HeaderRow, -1, $"theater {theater} is the Expansion Pack's.", theater, some: some);
+				}
+
+				if (Es1ExpansionContent.Zones.Contains(zone)) {
+					Add(MissionCheckKind.ExpansionZone, MissionSchema.HeaderRow, -1, $"zone {zone} is the Expansion Pack's.", zone, some: some);
+				}
+			}
+
+			foreach (var mech in file.Mechs) {
+				Type(MissionSchema.MechRow, mech.GUID, mech.Type, mech.ConditionRef);
+				foreach (short weapon in mech.Words32.Where(weapon => weapon >= Es1ExpansionContent.FirstWeapon).Distinct()) {
+					Add(MissionCheckKind.ExpansionWeapon, MissionSchema.MechRow, mech.GUID, $"weapon {weapon} is the Expansion Pack's.", weapon,
+						some: mech.ConditionRef != -1);
+				}
+			}
+
+			foreach (var flyer in file.Flyers) {
+				Type(MissionSchema.FlyerRow, flyer.GUID, flyer.Type, flyer.ConditionRef);
+			}
+
+			foreach (var structure in file.Bases) {
+				Type(MissionSchema.StructureRow, structure.GUID, structure.Type, structure.ConditionRef);
+			}
+
+			// A verb does nothing by itself: the base game's missions have none of these on a trigger that a group waits on.
+			var awaited = file.Groups.Select(group => group.ActionRef).ToHashSet();
+			foreach (var action in file.Actions.Where(action => action.GUID != -1 && awaited.Contains(action.GUID)
+					&& Es1ExpansionContent.IsArrival(action.Verb))) {
+				Add(MissionCheckKind.ExpansionArrival, MissionSchema.ActionRow, action.GUID, $"verb {action.Verb} is an arrival of the Expansion Pack's.",
+					action.Verb, some: action.ConditionRef != -1);
+			}
+		}
+
+		private void Type(int row, short guid, short type, short condition) {
+			if (Es1ExpansionContent.IsType(row, type)) {
+				Add(MissionCheckKind.ExpansionType, row, guid, $"type {type} is the Expansion Pack's.", type, some: condition != -1);
 			}
 		}
 

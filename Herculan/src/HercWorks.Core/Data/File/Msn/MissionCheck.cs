@@ -141,6 +141,21 @@ public enum MissionCheckKind {
 	/// first of that GUID (docs/es1/formats/msn-mission-file.md#filtering-random-tables-and-repeats).
 	/// </summary>
 	RepeatMisplaced,
+
+	/// <summary>The theater of an ES1 mission that only the Expansion Pack has (<see cref="Es1.Es1ExpansionContent"/>). The value is the theater.</summary>
+	ExpansionTheater,
+
+	/// <summary>The zone of an ES1 mission that only the Expansion Pack has. The value is the zone.</summary>
+	ExpansionZone,
+
+	/// <summary>An ES1 unit of a type that only the Expansion Pack has. The value is the type.</summary>
+	ExpansionType,
+
+	/// <summary>An ES1 HERC with a weapon that only the Expansion Pack has. The value is the weapon.</summary>
+	ExpansionWeapon,
+
+	/// <summary>An ES1 trigger that brings a waiting group in by an arrival that only the Expansion Pack has. The value is the verb.</summary>
+	ExpansionArrival,
 }
 
 /// <summary>One problem <see cref="MissionCheck"/> found, and the <c>.MSN</c> record it is about.</summary>

@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Text;
 using HercWorks.Core.Data.File.Msn;
 using HercWorks.Core.Data.File.Msn.Es1;
 using Herculan.Engine.Platform;
@@ -38,7 +39,8 @@ internal sealed class Es1TextEditor(Es1MissionDocument source, EditHistory histo
 /// <param name="source">The mission.</param>
 /// <param name="editor">Makes the edits.</param>
 /// <param name="labels">What the game does with each campaign variable.</param>
-internal sealed class Es1TextWindow(Func<string> name, Es1MissionDocument source, Es1TextEditor editor, Es1CampaignVariableLabels labels) {
+/// <param name="expansion">Whether the install has the Expansion Pack, whose missions have a French and a German text too.</param>
+internal sealed class Es1TextWindow(Func<string> name, Es1MissionDocument source, Es1TextEditor editor, Es1CampaignVariableLabels labels, bool expansion) {
 	// Where it first opens and how big, in pixels on a 100% display (ScaledImGui.Scaled).
 	private const float StartWidth = 560f, StartHeight = 680f, NumberWidth = 56f;
 
@@ -50,6 +52,10 @@ internal sealed class Es1TextWindow(Func<string> name, Es1MissionDocument source
 
 	// The campaign variable a new passage varies with, the one most retail conditions test.
 	private const short NewVariable = 1;
+
+	// The game's fonts have their letters at the places of the DOS code page: the retail French and German texts write é as 0x82 and
+	// ü as 0x81. The document keeps each byte as the character of its value.
+	private static readonly Encoding Dos = CodePagesEncodingProvider.Instance.GetEncoding(850)!;
 
 	private readonly LineField _fields = new(FirstDrawn, LastDrawn);
 	private readonly CampaignVariablePicker _picker = new(labels);
@@ -69,13 +75,49 @@ internal sealed class Es1TextWindow(Func<string> name, Es1MissionDocument source
 		if (ImGui.Begin("Mission Text", ref _open, ImGuiWindowFlags.NoCollapse)) {
 			EditorText.Wrapped($"Mission {name()}");
 			EditorText.Reason(editor.Failure, "Not changed: ");
-			DrawBriefing();
-			DrawObjectives();
-			DrawDebriefings();
+			if (DrawLanguage()) {
+				DrawBriefing();
+				DrawObjectives();
+				DrawDebriefings();
+			}
 		}
 
 		ImGui.End();
 	}
+
+	// The language edited, with a start for one the mission has no text in. Answers whether there is a text to draw.
+	private bool DrawLanguage() {
+		if (!expansion) {
+			return true;
+		}
+
+		if (Es1SettingsWindow.Choose("Language:", "##language", Enum.GetNames<Es1TextLanguage>(), (int)source.Language) is { } chosen) {
+			source.Language = (Es1TextLanguage)chosen;
+		}
+
+		if (source.Language == Es1TextLanguage.English || source.Text != null) {
+			return true;
+		}
+
+		EditorText.Note($"The mission has no {source.Language} text, so the {source.Language} game shows none.");
+		ImGui.BeginDisabled(source.TextIn(Es1TextLanguage.English) == null);
+		if (ImGui.Button("Start from the English text")) {
+			editor.Request(Es1TextEditing.CopyEnglish);
+		}
+
+		ImGui.EndDisabled();
+		return false;
+	}
+
+	// A field over a text of the document, which shows and takes the letters the game draws. A draft belongs to its language.
+	private string? DrawLine(string id, string key, string text) => Typed(_fields.Draw(id, $"{source.Language}.{key}", Shown(text)));
+
+	private string? DrawParagraph(string id, string key, string text) =>
+		Typed(_fields.DrawParagraph(id, $"{source.Language}.{key}", Shown(text)));
+
+	private static string Shown(string text) => Dos.GetString(Encoding.Latin1.GetBytes(text));
+
+	private static string? Typed(string? text) => text == null ? null : Encoding.Latin1.GetString(Dos.GetBytes(text));
 
 	private void DrawBriefing() {
 		if (!ImGui.CollapsingHeader("Briefing", ImGuiTreeNodeFlags.DefaultOpen)) {
@@ -100,7 +142,7 @@ internal sealed class Es1TextWindow(Func<string> name, Es1MissionDocument source
 		for (int i = 0; i < lines.Count; i++) {
 			int line = i;
 			ImGui.PushID(i);
-			if (_fields.Draw("##line", $"objective.{i}", lines[i]) is { } typed) {
+			if (DrawLine("##line", $"objective.{i}", lines[i]) is { } typed) {
 				editor.Request(mission => Es1TextEditing.SetObjectives(mission, list => list[line] = typed));
 			}
 
@@ -172,7 +214,7 @@ internal sealed class Es1TextWindow(Func<string> name, Es1MissionDocument source
 		for (int i = 0; i < texts.Count; i++) {
 			int index = i;
 			ImGui.PushID(i);
-			if (_fields.DrawParagraph("##text", $"{at}.{i}", texts[i]) is { } typed) {
+			if (DrawParagraph("##text", $"{at}.{i}", texts[i]) is { } typed) {
 				editor.Request(mission => Es1TextEditing.SetText(mission, at, index, typed));
 			}
 
@@ -225,7 +267,7 @@ internal sealed class Es1TextWindow(Func<string> name, Es1MissionDocument source
 			}
 
 			ImGui.EndDisabled();
-			if (_fields.DrawParagraph("##option", $"{at}.{index}.{i}", shown.Text) is { } typed) {
+			if (DrawParagraph("##option", $"{at}.{index}.{i}", shown.Text) is { } typed) {
 				Set(edited => edited.Options[option].Text = typed);
 			}
 

@@ -105,6 +105,10 @@ public static class Es1TextEditing {
 		block.Pieces = lines.Select(line => (Es1TextPiece)new Es1TextLiteral { Text = line }).ToList();
 	});
 
+	/// <summary>Gives the mission a text in its <see cref="Es1MissionDocument.Language"/> that is a copy of its English one.</summary>
+	/// <param name="source">The mission.</param>
+	public static MsnEdit CopyEnglish(Es1MissionDocument source) => source.CopyText(Es1TextLanguage.English);
+
 	/// <summary>
 	/// Adds empty blocks of a tag until there are as many as asked for: a briefing first in the file, a debriefing after the
 	/// last one, or last in a file without any.

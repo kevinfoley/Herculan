@@ -43,6 +43,13 @@ internal static class Es1ProblemText {
 			MissionCheckKind.RepeatMisplaced =>
 				$"{who} has a version that the game writes over another {Thing(found.Row)}, so in play both differ from what the editor "
 				+ "shows.",
+			MissionCheckKind.ExpansionTheater when Es1SettingsWindow.Theaters.ElementAtOrDefault(found.Value) is { } theater =>
+				$"{who} use the {theater} theater, which only the Expansion Pack has.",
+			MissionCheckKind.ExpansionZone => $"{who} use zone {found.Value}, which only the Expansion Pack has.",
+			MissionCheckKind.ExpansionType => $"{who} is a {Thing(found.Row)} that only the Expansion Pack has.",
+			MissionCheckKind.ExpansionWeapon => $"{who} carries a weapon that only the Expansion Pack has.",
+			MissionCheckKind.ExpansionArrival =>
+				$"{who} brings its groups in {(found.Value <= Sim.Es1Deployment.PodNarrowVerb ? "by drop pod" : "on foot")}, which only the Expansion Pack does.",
 			_ => found.Message,
 		};
 	}
@@ -84,6 +91,8 @@ internal static class Es1ProblemText {
 			MissionSchema.ActionRow => RecordName.NumberIn(layout, found.Row, guid) is { } trigger ? $"Trigger {trigger}" : "A trigger",
 			>= MissionSchema.MechRow and <= MissionSchema.StructureRow when guid != -1 => names.Object(new ObjectKey(found.Row, guid)).Full,
 			MissionSchema.GroupRow when names.GroupInSentence(guid) is { Length: > 0 } group => char.ToUpperInvariant(group[0]) + group[1..],
+			>= MissionSchema.MechRow and <= MissionSchema.StructureRow when found.Kind is MissionCheckKind.ExpansionType or MissionCheckKind.ExpansionWeapon =>
+				"One of the random choices",
 			_ => "The mission",
 		};
 	}

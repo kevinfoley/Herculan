@@ -12,14 +12,17 @@ namespace Herculan.Es1.Editor;
 /// </summary>
 /// <param name="installRoot">The install the missions are saved into.</param>
 /// <param name="shellContent">The shell's volumes, which hold the archives' missions.</param>
-internal sealed class Es1MissionSaving(string installRoot, GameContent shellContent) : MissionSaving {
+/// <param name="expansion">Whether the install has the Expansion Pack.</param>
+internal sealed class Es1MissionSaving(string installRoot, GameContent shellContent, bool expansion) : MissionSaving {
 	// The open mission, which the saves are only reached with.
 	private Es1EditorMission Current => (Es1EditorMission)Mission!;
 
 	/// <inheritdoc/>
 	protected override string NameRules =>
 		$@"Saved into the install as {Es1MissionFiles.MissionFolder.ToUpperInvariant()}\<name>{Es1SavedMissions.MissionExtension}: "
-		+ $"up to {LooseMissionFiles.MaxNameLength} letters, digits or _.";
+		+ $"up to {LooseMissionFiles.MaxNameLength} letters, digits or _."
+		+ (expansion ? " " + Es1BattleSets.NameNote : "")
+		+ (expansion && Mission is Es1EditorMission { NeedsExpansion: true } ? " This mission needs the Expansion Pack to play." : "");
 
 	/// <inheritdoc/>
 	protected override string? WhyNotName(string name) => LooseMissionFiles.WhyNotName(name);
@@ -36,9 +39,13 @@ internal sealed class Es1MissionSaving(string installRoot, GameContent shellCont
 	public override bool HasSaved(string name) => Es1SavedMissions.Exists(installRoot, name);
 
 	/// <inheritdoc/>
-	protected override IReadOnlyList<string> FilesOf(string name) => Current.Source.Text != null
-		? [Relative(Es1SavedMissions.MissionPath(installRoot, name)), Relative(Es1SavedMissions.TextPath(installRoot, name))]
-		: [Relative(Es1SavedMissions.MissionPath(installRoot, name))];
+	protected override IReadOnlyList<string> FilesOf(string name) => [
+		Relative(Es1SavedMissions.MissionPath(installRoot, name)),
+		.. Languages.Select(language => Relative(Es1SavedMissions.TextPath(installRoot, name, language))),
+	];
+
+	// The languages the open mission has a text in.
+	private IEnumerable<Es1TextLanguage> Languages => Enum.GetValues<Es1TextLanguage>().Where(language => Current.Source.TextIn(language) != null);
 
 	/// <inheritdoc/>
 	protected override string BackupOf(string name) =>
@@ -52,10 +59,9 @@ internal sealed class Es1MissionSaving(string installRoot, GameContent shellCont
 		var document = Current.Source;
 		byte[] msn = new Es1MissionFileTransformer().Write(document.Mission)
 			?? throw new InvalidOperationException("Couldn't write the mission file.");
-		byte[]? text = document.Text == null ? null
-			: new Es1MissionTextTransformer().Write(document.Text)
-				?? throw new InvalidOperationException("Couldn't write the mission's text.");
-		return Es1SavedMissions.Write(installRoot, name, msn, text);
+		var texts = Languages.ToDictionary(language => language, language => new Es1MissionTextTransformer().Write(document.TextIn(language)!)
+			?? throw new InvalidOperationException("Couldn't write the mission's text."));
+		return Es1SavedMissions.Write(installRoot, name, msn, texts);
 	}
 
 	// A path in the install, as the game names it.

@@ -77,9 +77,9 @@ internal sealed class Es1EditorMission : OpenMission {
 
 		var labels = new Es1CampaignVariableLabels(offers.WeaponName, tables.PicksArrival);
 		var texts = new Es1TextEditor(source, History, Sync);
-		Text = new Es1TextWindow(() => Name, source, texts, labels);
+		Text = new Es1TextWindow(() => Name, source, texts, labels, build.IsExpansion);
 		var settings = new Es1SettingsEditor(source, History, Sync, ReloadScene);
-		Settings = new Es1SettingsWindow(() => Name, settings, zones, build.TheaterCount, () => IsCampaign(name));
+		Settings = new Es1SettingsWindow(() => Name, settings, zones, build.TheaterCount, () => IsCampaign(Name), build.IsExpansion);
 		var sentences = new PresenceSentences(labels);
 		var links = new PanelLinks(Index, Names, Selection);
 		var tableView = new RandomTableView(tableEditor, randomTables, links, Mover, Rules);
@@ -118,9 +118,13 @@ internal sealed class Es1EditorMission : OpenMission {
 		]);
 		var problems = new ProblemSection(Index, Selection, () => EditorFinding.List(Check(), Index),
 			finding => Es1ProblemText.Of(finding.Finding, Names, source.Layout));
+		var needs = new ProblemSection(Index, Selection, () => EditorFinding.List(build.IsExpansion ? Needs() : [], Index),
+			finding => Es1ProblemText.Of(finding.Finding, Names, source.Layout), "Needs the Expansion Pack");
 		Sync.Rebuilt += problems.Recheck;
+		Sync.Rebuilt += needs.Recheck;
 		Outliner = new MissionOutliner([
 			problems,
+			needs,
 			new GroupSection(Index, Selection, Names, "Structures"),
 			new RecordSection(Index, Selection, "Trigger areas", "areas", MissionSchema.AreaRow, Names.Area,
 				guid => new AreaSelection(guid), () => AreaPlacing.DrawStartButtons(small: true)),
@@ -146,6 +150,12 @@ internal sealed class Es1EditorMission : OpenMission {
 
 	/// <summary>What the mission check finds in the mission as it is.</summary>
 	private List<MissionCheckFinding> Check() => Es1MissionCheck.Run(Source.Layout, Source.Mission, _tables.PicksArrival);
+
+	// What in the mission the base game does not have. On an install without the Expansion Pack these are problems too.
+	private List<MissionCheckFinding> Needs() => Es1MissionCheck.ExpansionNeeds(Source.Layout, Source.Mission);
+
+	/// <summary>Whether anything in the mission needs the Expansion Pack.</summary>
+	public bool NeedsExpansion => Needs().Count > 0;
 
 	/// <summary>The mission check's findings as the "Problems" list words them.</summary>
 	public IReadOnlyList<string> Problems() =>
@@ -276,13 +286,15 @@ internal sealed class Es1EditorMission : OpenMission {
 				return null;
 			}
 
-			return Show(name, Es1MissionDocument.Read(msn,
-				shellContent.Read(Es1MissionFiles.MissionFolder, name + Es1SavedMissions.TextExtension)),
+			return Show(name, Es1MissionDocument.Read(msn, Text(Es1TextLanguage.English), Text(Es1TextLanguage.French), Text(Es1TextLanguage.German)),
 				shellContent, simulatorContent, builder, tables, catalog, build, out failure, offers, presets, zones);
 		} catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException) {
 			failure = ex.Message;
 			return null;
 		}
+
+		byte[]? Text(Es1TextLanguage language) =>
+			shellContent.Read(Es1MissionFiles.MissionFolder, name + Es1SavedMissions.TextExtension(language));
 	}
 
 	/// <summary>Opens a mission that is already read, or has just been made.</summary>

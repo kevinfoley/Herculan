@@ -60,7 +60,7 @@ internal sealed class Es1EditorGame : EditorGame {
 		_catalog = new Es1UnitCatalog(_simulatorContent, _builder);
 		_offers = new Es1WeaponOffers(_shellContent, _builder, _settings);
 		_toolbox = new EditorToolbox(ToolboxTabs(_catalog));
-		Saving = new Es1MissionSaving(installRoot, _shellContent);
+		Saving = new Es1MissionSaving(installRoot, _shellContent, _build.IsExpansion);
 		_zones = new Es1ZoneCatalog(_shellContent, _simulatorContent);
 		NewMission = new Es1NewMissionDialog(Saving, _zones, _build.TheaterCount);
 		PadPointer = JoystickMapFile.LoadForPlayer(CaseInsensitivePath.Combine(installRoot, Es1MissionFiles.DataFolder)).Mouse;
