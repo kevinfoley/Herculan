@@ -76,7 +76,9 @@ public sealed record RemoveWriteRequest(int Slot) : WriteRequest;
 /// The codes the game has a case for in such a record, each with its operation, in the order a choice offers them;
 /// <see cref="WriteOperation.AddOne"/> is one of them.
 /// </param>
-public sealed class CampaignVariableWrites(CampaignVariableLabels labels, IReadOnlyList<(short Code, WriteOperation Operation)> offered) {
+/// <param name="most">How many writes a record holds, for one whose Add goes away once it is full.</param>
+public sealed class CampaignVariableWrites(CampaignVariableLabels labels, IReadOnlyList<(short Code, WriteOperation Operation)> offered,
+		int most = int.MaxValue) {
 	// In pixels on a 100% display (ScaledImGui.Scaled): the operation choice's width.
 	private const float OperationWidth = 100f;
 
@@ -158,6 +160,10 @@ public sealed class CampaignVariableWrites(CampaignVariableLabels labels, IReadO
 
 		if (writes.Count == 0) {
 			EditorText.Note("It sets no campaign variable.");
+		}
+
+		if (writes.Count >= most) {
+			return request;
 		}
 
 		ImGui.BeginDisabled(locked || whyNoAdd != null);

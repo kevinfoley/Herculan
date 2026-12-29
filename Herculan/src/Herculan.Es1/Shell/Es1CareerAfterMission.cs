@@ -10,8 +10,6 @@ namespace Herculan.Es1.Shell;
 /// </summary>
 public sealed class Es1CareerAfterMission {
 	/// <summary>The first of the mission flags <see cref="StockItemsFromFlags"/> reads, flag 8.</summary>
-	private const int FirstItemFlag = 8;
-
 	/// <summary>
 	/// The words at <c>00081834</c>, and the expansion's at <c>ES1XGO 000794a4</c>: the weapon each of the flags from 8
 	/// counts. The base game's seven are the expansion's first seven.
@@ -22,6 +20,14 @@ public sealed class Es1CareerAfterMission {
 	/// The flags the base game's <see cref="StockItemsFromFlags"/> reads, and the expansion's in the original campaign.
 	/// </summary>
 	private const int BaseItemFlags = 7;
+
+	/// <summary>The weapon each unit of a flag stocks after a career mission, or null for a flag that stocks none.</summary>
+	/// <param name="flag">The flag.</param>
+	/// <param name="expansion">Whether to answer for the expansion's own campaign, which reads four more flags than the original's.</param>
+	public static int? StockedWeapon(int flag, bool expansion) =>
+		flag >= FirstItemFlag && flag < FirstItemFlag + (expansion ? FlagItems.Length : BaseItemFlags) ? FlagItems[flag - FirstItemFlag] : null;
+
+	private const int FirstItemFlag = 8;
 
 	/// <summary><c>Inventory_ResupplyList</c> (<c>00080874</c>), the weapons <see cref="ResupplyWeapons"/> tries in order; −1 ends it in the image.</summary>
 	private static readonly short[] ResupplyList = [2, 8, 4, 12, 3, 1, 7, 11, 10, 13, 9, 6, 0];

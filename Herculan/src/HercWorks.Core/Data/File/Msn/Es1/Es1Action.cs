@@ -2,8 +2,7 @@ namespace HercWorks.Core.Data.File.Msn.Es1;
 
 /// <summary>
 /// Row 7 (30 bytes) — an action (docs/es1/formats/msn-mission-file.md#actions). Fields the doc calls
-/// exported are copied to <c>data\script.dat</c> without the load reading them; what they mean is open
-/// (docs/es1/formats/msn-mission-file.md#open).
+/// exported are copied to <c>data\script.dat</c> without the load reading them.
 /// </summary>
 public class Es1Action : MapObject, IConditioned {
 	/// <summary>0x02 — condition ref.</summary>
@@ -12,11 +11,11 @@ public class Es1Action : MapObject, IConditioned {
 	/// <summary>0x04 — not read by the load, not exported.</summary>
 	public short Word04 { get; set; }
 
-	/// <summary>0x06 — the type, exported.</summary>
+	/// <summary>0x06 — the type, exported: whose position the areas test.</summary>
 	public short Type { get; set; }
 	public const int TypeWord = 0x06 / 2;
 
-	/// <summary>0x08 — the verb, exported.</summary>
+	/// <summary>0x08 — the verb, exported: how a group waiting on the action arrives in the Expansion Pack.</summary>
 	public short Verb { get; set; }
 	public const int VerbWord = 0x08 / 2;
 

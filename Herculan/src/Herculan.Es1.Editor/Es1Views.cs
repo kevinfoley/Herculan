@@ -12,7 +12,7 @@ namespace Herculan.Es1.Editor;
 internal sealed class Es1ObjectView(Es1MissionIndex index, SceneRules rules, PanelLinks links, PointMover mover, TeamField team,
 		ObjectDeleter deleter, MemberMover members, PresentWhenView presentWhen, PresenceEditor presence, RandomTableView tables,
 		ActionEditor actions, StartingConditionField condition, HeadingField heading, Es1TypeEditor types, LoadoutView loadout,
-		RadarSettingField radar, CruiseSpeedField cruise, Es1OrdersView orders)
+		RadarSettingField radar, CruiseSpeedField cruise, Es1OrdersView orders, Es1VariableWriteView writes)
 		: ObjectView(index, rules, links, mover, team, deleter, members, presentWhen, presence, tables, actions, condition, heading) {
 	private readonly SceneRules _rules = rules;
 	private readonly PanelLinks _links = links;
@@ -53,14 +53,36 @@ internal sealed class Es1ObjectView(Es1MissionIndex index, SceneRules rules, Pan
 		$"Its group arrives {_rules.ArrivalOf(group)} when its trigger activates, wherever this position is.";
 
 	/// <inheritdoc/>
-	/// <remarks>docs/es1/simulation/sensor-model.md</remarks>
-	protected override string OwnTriggerWhen(bool defeated) => defeated
-		? "A trigger set here activates when it is defeated."
-		: $"A trigger set here activates when its side spots an enemy within {MeasureText.Metres(Es1SensorModel.EngagementRange)} of it.";
+	/// <remarks>
+	/// The three places that activate an engaged action are docs/es1/simulation/sensor-model.md#looking-around--detection_sweep-0000e85c,
+	/// docs/es1/simulation/sensor-model.md#passing-a-contact-on--detection_sharecontact-0000e618 and
+	/// docs/es1/simulation/world.md#shots-against-objects--sim_raycastobjectlist-0001f1d0; the four that activate a defeated one are
+	/// in docs/es1/simulation/mission-groups.md#actions.
+	/// </remarks>
+	protected override string OwnTriggerWhen(bool defeated) {
+		if (defeated) {
+			return "A trigger set here activates when it is defeated (destroyed, or for a HERC also immobilized or left with no working weapon).";
+		}
 
-	/// <summary>Nothing yet.</summary>
-	/// <param name="planned"><inheritdoc/></param>
+		string near = MeasureText.Metres(Es1SensorModel.EngagementRange);
+		return $"A trigger set here activates when it is engaged: its own side spots an enemy within {near} of it (the player's own "
+			+ $"sightings don't count), it and an enemy within {near} each know the other is there, an enemy within {near} hits it or "
+			+ "anything on its side, or an enemy's shot strikes it from any distance. It cannot activate while a HERC with its ECM on is "
+			+ "targeting it.";
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The campaign variable it changes when it goes out of the fight
+	/// (docs/es1/simulation/sim-object-base.md#the-out-of-action-report--mech_reportoutofaction-0000d77c). A squad machine is built
+	/// from <c>player.mec</c>, not from its record.
+	/// </remarks>
 	protected override void DrawConsequences(PlannedObject planned) {
+		if (!planned.Squad) {
+			writes.DrawLoss(planned.Key.Row, planned.Key.Guid, planned.Key.Row == MissionSchema.MechRow
+				? "When destroyed or immobilized, sets a campaign variable"
+				: "When destroyed, sets a campaign variable");
+		}
 	}
 
 	/// <inheritdoc/>
@@ -197,7 +219,7 @@ internal sealed class Es1OrdersView(Es1MissionIndex index, Es1OrderEditor editor
 /// <summary><see cref="GroupView"/> for ES1, whose group has one order, route and target (<see cref="Es1OrdersView"/>).</summary>
 internal sealed class Es1GroupView(MissionIndex index, SceneRules rules, PanelLinks links, PointMover mover, TeamField team,
 		PresentWhenView presentWhen, PresenceEditor presence, ActionEditor actions, PointSharers sharers, HeadingField heading,
-		FormationField formation, GroupSlotsView slots, GroupDeleter deleter, Es1OrdersView orders)
+		FormationField formation, GroupSlotsView slots, GroupDeleter deleter, Es1OrdersView orders, Es1VariableWriteView writes)
 		: GroupView(index, rules, links, mover, team, presentWhen, presence, actions, sharers, heading, formation, slots, deleter) {
 	private readonly SceneRules _rules = rules;
 
@@ -219,10 +241,10 @@ internal sealed class Es1GroupView(MissionIndex index, SceneRules rules, PanelLi
 	/// <remarks>Its units keep the unset height, below the ground, at which the simulator draws nothing.</remarks>
 	protected override string NoStartNote => "The Editor shows it at the origin (0, 0). In play its units are not drawn: give it a position or a route.";
 
-	/// <summary>Nothing yet.</summary>
-	/// <param name="group"><inheritdoc/></param>
-	protected override void DrawConsequences(PlannedGroup group) {
-	}
+	/// <inheritdoc/>
+	/// <remarks>docs/es1/simulation/mission-groups.md#going-out-of-the-fight</remarks>
+	protected override void DrawConsequences(PlannedGroup group) =>
+		writes.DrawLoss(MissionSchema.GroupRow, group.Guid, "When every member is destroyed or immobilized, sets a campaign variable");
 
 	/// <inheritdoc/>
 	protected override void DrawOrders(PlannedGroup group) => orders.Draw((Es1PlannedGroup)group);

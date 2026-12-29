@@ -157,8 +157,8 @@ After the rows the mode overrides some of the words:
 | `0x00` | GUID |
 | `0x02` | condition |
 | `0x04` | not read by the load, not exported |
-| `0x06` | type, exported |
-| `0x08` | verb, exported |
+| `0x06` | type, exported: whose position the areas test, 0 to 5 ([trigger areas](../simulation/world.md#trigger-areas--actions_evaluatetriggers-0001f87c)) |
+| `0x08` | verb, exported: how a group waiting on the action arrives in the expansion ([arrivals](../simulation/mission-groups.md#the-expansions-arrivals)); the base game releases the group whatever it holds |
 | `0x0a`–`0x19` | eight trigger-area refs (row 6), resolved |
 | `0x1a`, `0x1c` | the action's (flag, operation) pair, exported, unset `-1`: the simulator adds 1 to the flag for operation 6 and sets it to 0 for 5 when the action fires ([actions](../simulation/mission-groups.md#actions)) |
 
@@ -243,7 +243,7 @@ In `B0_C2_60.MSN` four bases hold 41 at `0x0e` and 2 at `0x10`, and `0x16` holds
 | `0x4a` | a word, exported, unset `-1`: the group's side, its low byte; for a base member the simulator's first pass keeps it beside the base's type |
 | `0x4c` | the row `0x4e` names: 0 groups, 1 mechs, 2 flyers, 3 bases |
 | `0x4e` | a ref into that row, resolved: the group's target |
-| `0x50` | action ref (row 7), resolved |
+| `0x50` | action ref (row 7), resolved: the action the group waits on, out of the fight until it fires ([the group record](../simulation/mission-groups.md#the-group-record)) |
 | `0x52` | a word, exported, unset `-1` |
 | `0x54`, `0x56` | the group's out-of-action (flag, operation) pair, exported, unset `-1` |
 
@@ -289,8 +289,7 @@ An 88-byte mech is the record above to `0x4d`, then one word at `0x4e` where tha
 
 - **Open:** what reads [the other layout](#a-file-in-another-layout), and so what its header words and its mechs' word at `0x4e` mean. The byte search and the path builders that turned up no reader are in [`bst-battlesets.md`](bst-battlesets.md#open).
 - **Open:** whether mech `0x62` and flyer `0x3e` are ES2's constant and starting condition. The simulator's second pass does not read them; it hands mech `0x4e`–`0x61` to `Mech_ConfigureLoadout` as the ammunition types and `0x68` to `Mech_ApplyStartingCondition` as the starting condition ([the second pass](script-dat.md#the-second-pass)).
-- **Open:** what the exported fields mean that no code read so far uses: the 20 words at mech and flyer `0x08` and group `0x06`, of which the simulator's second pass reads only mech `0x08` and `0x0a` ([the second pass](script-dat.md#the-second-pass)), an action's type and verb, the group word `0x52`, and header words 4 to 6. The simulator's mission status reads group `0x32` and header word 3 ([the status](../simulation/mission-status.md#the-status--mission_status-0000f4e8)).
-- **Open:** whether a group's `0x50` action holds the group out of the mission until it fires, as ES2's group action `0x70` does: the simulator keeps it at the group's `+0x16`, and the functions that sweep objects for shots, blasts and trigger areas skip the group's members while it is set ([the group record](../simulation/mission-groups.md#the-group-record)).
+- **Open:** what the exported fields mean that no code read so far uses: the 20 words at mech and flyer `0x08` and group `0x06`, of which the simulator's second pass reads only mech `0x08` and `0x0a` ([the second pass](script-dat.md#the-second-pass)), the group word `0x52`, and header words 4 to 6. The simulator's mission status reads group `0x32` and header word 3 ([the status](../simulation/mission-status.md#the-status--mission_status-0000f4e8)).
 - **Open:** a set of the three `data\` files retail's shell wrote for `SM_SCR01.MSN` holds DIFFICULTY 2 in `data\script.dat`'s word 7 beside a `data\prefs.cfg` whose option 14 is 0, written after it; the simulator's `0004a7fc` (`ES1DBSIM`) writes its own 17 options to `data\prefs.cfg`. A retail check: set DIFFICULTY in MISSION PARAMS, ACCEPT, and read `data\prefs.cfg`'s byte 14 before the mission starts and after it ends.
 - **Open:** what the group slots not yet read hold, which the load searches when a group's `0x4e` names the group row. In the 75 files in this layout every group that targets a group names one earlier in the file, so a search reaches them only when its target's record was dropped by its condition.
 - **Open:** a set of retail's three files for `SM_SCR01.MSN` (the one above), from a shell session whose earlier steps are not recorded and which is not kept, differed from the mode-0 load this page gives, with the generator 69 draws past its seed, in two places: the three mechs whose template is condition 38's (GUIDs 37, 45 and 51, `data\script.dat`'s block-6 records 4, 12 and 18) held weapons 1, 7 and 9 and mount words 5, 5 and 1, where that template holds 1, 6 and 17 and 5, 5 and 5, and no mech record of the file holds weapon 7; and the player's first pilot word was the draw three after the one [the order of the draws](#the-order-of-the-loads-draws) gives it. [The first load of a session](#the-order-of-the-loads-draws) shows neither. Within a load no step writes the template's slot but its own record's read: a keyed record's template copy and a raw read write slots past the templates, `Msn_MergeRow12` overlays only a record whose GUID is not `-1`, and `WriteScriptDatFile` writes the mech array as it stands. So other draws or an earlier load can move the pilot word but cannot give the weapons. What else writes the mech array is not swept: `es2_xref.py` finds 89 stored pointers to its pointer `00080f30`. A retail check, should a load show the weapons again: break in `MsnGen_ParseMsnFile` after mech record 4's read and set write breakpoints on that slot's `+0x34`–`+0x37` and `+0x52` in the array at `[00080f30]`.

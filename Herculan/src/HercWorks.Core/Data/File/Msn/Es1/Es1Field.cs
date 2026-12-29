@@ -120,6 +120,26 @@ public static class Es1Field {
 	/// <summary>An action's verb.</summary>
 	public static MsnField ActionVerb { get; } = Action(Es1Action.VerbWord, action => action.Verb, (action, value) => action.Verb = value);
 
+	/// <summary>
+	/// The campaign variable a record changes, and the operation: an action's when it activates, and a HERC's, flyer's, structure's
+	/// or group's when it goes out of the fight (docs/es1/simulation/mission-groups.md#going-out-of-the-fight).
+	/// </summary>
+	/// <param name="row">Row 10, 12 to 14 or 16.</param>
+	public static (MsnField Variable, MsnField Operation) VariableWrite(int row) => row switch {
+		MissionSchema.ActionRow => (Action(Es1Action.FlagWord, action => action.Word1A, (action, value) => action.Word1A = value),
+			Action(Es1Action.OperationWord, action => action.Word1C, (action, value) => action.Word1C = value)),
+		MissionSchema.MechRow => (Mech(Es1Mech.OutOfActionFlagWord, mech => mech.Word4A, (mech, value) => mech.Word4A = value),
+			Mech(Es1Mech.OutOfActionOperationWord, mech => mech.Word4C, (mech, value) => mech.Word4C = value)),
+		MissionSchema.FlyerRow => (Flyer(Es1Flyer.OutOfActionFlagWord, flyer => flyer.Word36, (flyer, value) => flyer.Word36 = value),
+			Flyer(Es1Flyer.OutOfActionOperationWord, flyer => flyer.Word38, (flyer, value) => flyer.Word38 = value)),
+		MissionSchema.StructureRow => (
+			Base(Es1Base.OutOfActionFlagWord, structure => structure.Word0E, (structure, value) => structure.Word0E = value),
+			Base(Es1Base.OutOfActionOperationWord, structure => structure.Word10, (structure, value) => structure.Word10 = value)),
+		MissionSchema.GroupRow => (Group(Es1Group.OutOfActionFlagWord, group => group.Word54, (group, value) => group.Word54 = value),
+			Group(Es1Group.OutOfActionOperationWord, group => group.Word56, (group, value) => group.Word56 = value)),
+		_ => throw new ArgumentOutOfRangeException(nameof(row), row, "Rows 10, 12 to 14 and 16 hold a write."),
+	};
+
 	/// <summary>A trigger area slot of an action.</summary>
 	/// <param name="slot">The area slot, below 8.</param>
 	public static MsnField ActionArea(int slot) => Action(Es1Action.AreaRefsWord + slot, action => action.AreaRefs[slot],
