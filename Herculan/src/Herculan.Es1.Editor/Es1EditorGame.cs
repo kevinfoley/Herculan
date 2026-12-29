@@ -7,6 +7,7 @@ using Herculan.Engine.Input;
 using Herculan.Engine.Install;
 using Herculan.Engine.Render;
 using Herculan.Engine.View;
+using Herculan.Es1.Host;
 using Herculan.Es1.Install;
 using Herculan.Es1.Shell;
 using Herculan.Es1.Sim;
@@ -58,8 +59,8 @@ internal sealed class Es1EditorGame : EditorGame {
 		PadPointer = JoystickMapFile.LoadForPlayer(CaseInsensitivePath.Combine(installRoot, Es1MissionFiles.DataFolder)).Mouse;
 	}
 
-	/// <summary>The mission Play last readied for the game, or null for none.</summary>
-	public string? Play { get; private set; }
+	/// <summary>The mission Play last readied for the game, with the theater, time of day and visibility to play it in, or null for none.</summary>
+	public Es1EditorTurnEnd.Play? Play { get; private set; }
 
 	/// <inheritdoc/>
 	public override EditorSettings Settings => _settings;
@@ -216,8 +217,13 @@ internal sealed class Es1EditorGame : EditorGame {
 	public override void DrawDifficulty() {
 	}
 
-	/// <inheritdoc/>
-	public override IReadOnlyList<string> PlayFlags => [];
+	/// <summary>
+	/// The mission's own theater, time of day and visibility, as the editor shows it. <b>This engine's own:</b> retail's single-mission
+	/// load draws the theater and takes the rest from MISSION PARAMS (docs/es1/formats/msn-mission-file.md#header-patches).
+	/// </summary>
+	public override IReadOnlyList<string> PlayFlags => _mission is { Scene.Theater: var world }
+		? ["--theater", $"{world.Index}", "--world", $"{world.WorldVariant}", $"{world.WorldDetail}"]
+		: [];
 
 	/// <summary>
 	/// Loads a mission's saved files as the shell's SINGLE MISSION does (<see cref="Es1SingleMission"/>), so that a mission that
@@ -229,7 +235,9 @@ internal sealed class Es1EditorGame : EditorGame {
 	public override bool PreparePlay(string mission, out string? failure) {
 		try {
 			var random = Es1ShellRandom.AtStartup(DateTimeOffset.UtcNow.ToUnixTimeSeconds());
-			Play = Es1SingleMission.Start(_installRoot, _shellContent, mission, random, _build, out failure) != null ? mission : null;
+			Play = Es1SingleMission.Start(_installRoot, _shellContent, mission, random, _build, out failure) != null
+				? new Es1EditorTurnEnd.Play(mission, new Es1HeaderOverrides(Mission.Scene.Theater.Index, Mission.Scene.Theater.WorldVariant, Mission.Scene.Theater.WorldDetail))
+				: null;
 		} catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException) {
 			Play = null;
 			failure = ex.Message;

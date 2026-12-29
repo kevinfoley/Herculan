@@ -135,15 +135,9 @@ internal sealed class Es1TextWindow(Func<string> name, Es1MissionDocument source
 		ImGui.EndDisabled();
 	}
 
-	// The mission type: the last header patch without a condition that sets it, as the load leaves it, whichever condition the first
-	// patch has; the layout's base holds only the patches under that one.
-	internal static int MissionType(Es1MissionDocument source) =>
-		source.Mission.HeaderPatches?.LastOrDefault(patch => patch.ConditionRef == -1 && patch.HeaderWords[TypeWord] != 0)?.HeaderWords[TypeWord]
-			?? source.Layout.HeaderWords[TypeWord];
-
 	private void DrawDebriefings() {
 		ImGui.SeparatorText("Debriefings");
-		int type = MissionType(source);
+		int type = source.Layout.HeaderWords[TypeWord];
 		var outcomes = Es1Outcomes.Of(type);
 		var blocks = Es1TextEditing.Blocks(source, Es1MissionText.DebriefingTag);
 		EditorText.Note("The game shows one of these after the mission, by how it went. " + Es1Outcomes.Success(type));

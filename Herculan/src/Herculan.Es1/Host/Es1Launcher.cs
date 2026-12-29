@@ -235,9 +235,9 @@ public static class Es1Launcher {
 			// The menu bar's Editor, this engine's own, in place of the 0 the shell's close wrote.
 			if (editorAsked) {
 				editorAsked = false;
-				if (!RunEditor(editor!, window, imguiFontPath, imguiItalicFontPath, installRoot, mission => RunSimulator(installRoot, build, disc,
+				if (!RunEditor(editor!, window, imguiFontPath, imguiItalicFontPath, installRoot, (mission, world) => RunSimulator(installRoot, build, disc,
 						BuildArgs(arguments, 2, flicPlayerFound, build, cdSwitch, language), imguiFontPath, imguiItalicFontPath, menus(null, null),
-						window, silent, developer, mission))) {
+						window, silent, developer, mission, world))) {
 					return 0;
 				}
 
@@ -274,10 +274,10 @@ public static class Es1Launcher {
 	/// <param name="fontPath">The font the editor draws in.</param>
 	/// <param name="italicFontPath">That font's italic face.</param>
 	/// <param name="installRoot">The install folder.</param>
-	/// <param name="play">Runs a named mission in the simulator.</param>
+	/// <param name="play">Runs a named mission in the simulator, in the theater, time of day and visibility given.</param>
 	/// <returns>Whether the shell comes up again; false when the window was closed or the program told to end.</returns>
 	private static bool RunEditor(Es1EditorTurn editor, HostWindow window, string fontPath, string italicFontPath, string installRoot,
-			Action<string> play) {
+			Action<string, Es1HeaderOverrides> play) {
 		string? mission = null;
 		while (true) {
 			var end = editor(installRoot, window, fontPath, italicFontPath, mission);
@@ -291,7 +291,7 @@ public static class Es1Launcher {
 			}
 
 			mission = asked.Mission;
-			play(mission);
+			play(mission, asked.World);
 			if (window.Closed || TerminationSignal.Requested) {
 				return false;
 			}
@@ -341,8 +341,10 @@ public static class Es1Launcher {
 	/// <param name="silent">Whether the turn opens no audio device.</param>
 	/// <param name="developer">Whether developer mode is on.</param>
 	/// <param name="mission">The mission the editor plays, loaded as a single mission; null for the <c>data\</c> files as they are.</param>
+	/// <param name="world">The header words that mission is played with in place of the single-mission load's; null for the load's.</param>
 	private static void RunSimulator(string installRoot, Es1Build build, GameDisc? disc, IReadOnlyList<string> arguments, string imguiFontPath,
-			string imguiItalicFontPath, IFrontEndMenus menus, HostWindow window, bool silent, bool developer, string? mission = null) {
+			string imguiItalicFontPath, IFrontEndMenus menus, HostWindow window, bool silent, bool developer, string? mission = null,
+			Es1HeaderOverrides? world = null) {
 		bool demo = false, nameGiven = false, soundOn = true;
 		var language = GameLanguage.English;
 		bool altDriveAllowed = arguments.Any(argument => argument.StartsWith(AltDriveSwitch, StringComparison.Ordinal));
@@ -393,7 +395,7 @@ public static class Es1Launcher {
 			Console.Error.WriteLine($"PLACEHOLDER: DBSIM.EXE's {string.Join(" ", notHanded)} not handed to the simulator.");
 		}
 
-		Es1MissionHost.Run(installRoot, build, mission, new Es1HeaderOverrides(null, null, null), imguiFontPath, imguiItalicFontPath,
+		Es1MissionHost.Run(installRoot, build, mission, world ?? new Es1HeaderOverrides(null, null, null), imguiFontPath, imguiItalicFontPath,
 			menus, playTape, demo, recordTape, window, soundOn, silent, altDriveAllowed ? disc : null, language, developer);
 		window.Hold(null);
 	}

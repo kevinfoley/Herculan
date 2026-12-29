@@ -42,7 +42,7 @@ static class HostEditorTurn {
 		});
 
 		return result.Exit == EditorExit.Closed ? new Es1EditorTurnEnd.Closed()
-			: result.Play is { } play ? new Es1EditorTurnEnd.Play(play)
+			: result.Play is { } play ? new Es1EditorTurnEnd.Play(play.Mission, play.World)
 			: new Es1EditorTurnEnd.BackToShell();
 	}
 

@@ -380,7 +380,7 @@ public abstract class MissionDocument {
 	/// Sets a header word (<c>script.dat</c> offset <c>word * 2</c>) as row 2 patches it. Row 2 patches one header, so the
 	/// record written is, as for an overlay field, the header's
 	/// supplier of the word (<see cref="LayoutHeader.Supplier"/>), the last base record that sets it, else the first
-	/// record; with no row-2 record, a record appended unconditioned that sets nothing else. The word's unset value
+	/// base record; with no row-2 record, a record appended unconditioned that sets nothing else. The word's unset value
 	/// (<see cref="MissionSchema.HeaderUnset"/>) is written into every row-2 record that sets the word, whatever its
 	/// condition, since a record cannot carry it over another's. A launch that writes over the word still does.
 	/// </summary>

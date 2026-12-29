@@ -152,9 +152,10 @@ public sealed record LayoutTextVariation(int Record, short Condition, string Tex
 
 /// <summary>
 /// Row 2's records as the one header they patch (docs/retail/formats/msn-mission-file.md#the-header-patch--row-2). Its
-/// <see cref="Words"/> are its <b>base</b>: the records carrying the same condition as the first, applied in file order over
+/// <see cref="Words"/> are its <b>base</b>: the records without a condition, or those
+/// carrying the first one's when all have one, applied in file order over
 /// each word's unset value (<see cref="MissionSettingsPatch.Unset"/>), each record writing every word it does not leave at
-/// that value, as the load does. Every record under any other condition is a <see cref="LayoutHeaderVariation"/>. A launch
+/// that value, as the load does. Every other record is a <see cref="LayoutHeaderVariation"/>. A launch
 /// that writes over a word (<see cref="MissionGeneration"/>) is not a record and is not shown here.
 /// </summary>
 public sealed class LayoutHeader {
@@ -173,13 +174,13 @@ public sealed class LayoutHeader {
 	/// <summary>Every row-2 record, in file order.</summary>
 	public IReadOnlyList<MsnRecordId> Records { get; }
 
-	/// <summary>The base's records, in file order: those of <see cref="Records"/> carrying the first one's condition.</summary>
+	/// <summary>The base's records, in file order: those of <see cref="Records"/> without a condition, or carrying the first one's when all have one.</summary>
 	public IReadOnlyList<MsnRecordId> Base { get; }
 
 	/// <summary>The ten header words as the base patches them (<c>script.dat</c> offset <c>word * 2</c>).</summary>
 	public IReadOnlyList<short> Words { get; }
 
-	/// <summary>When the base applies: the first record's condition.</summary>
+	/// <summary>When the base applies: always, or under the condition its records carry.</summary>
 	public LayoutPresence Presence { get; }
 
 	/// <summary>Each row-2 record under a condition other than the base's, in file order.</summary>
@@ -187,7 +188,7 @@ public sealed class LayoutHeader {
 
 	/// <summary>
 	/// The record whose value header word of <see cref="Words"/> shows: the last base record that sets
-	/// it, else the first record.
+	/// it, else the first base record.
 	/// </summary>
 	/// <param name="word">The value header word.</param>
 	public MsnRecordId Supplier(int word) {
@@ -195,7 +196,7 @@ public sealed class LayoutHeader {
 			throw new ArgumentOutOfRangeException(nameof(word), word, $"The header has {_setBy.Length} words.");
 		}
 
-		return _setBy[word] ?? Records[0];
+		return _setBy[word] ?? Base[0];
 	}
 }
 

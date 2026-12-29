@@ -246,7 +246,8 @@ public abstract class MissionLayout {
 			return;
 		}
 
-		short condition = Schema.HeaderCondition(patches.GetValue(0)!);
+		var carriedBy = patches.Cast<object>().Select(Schema.HeaderCondition).ToList();
+		short condition = carriedBy.Contains(-1) ? (short)-1 : carriedBy[0];
 		var records = new List<MsnRecordId>();
 		var baseRecords = new List<MsnRecordId>();
 		var variations = new List<LayoutHeaderVariation>();
@@ -259,7 +260,7 @@ public abstract class MissionLayout {
 		for (int i = 0; i < patches.Length; i++) {
 			var id = new MsnRecordId(SettingsRow, i);
 			var data = Schema.HeaderWords(patches.GetValue(i)!).ToArray();
-			short carried = Schema.HeaderCondition(patches.GetValue(i)!);
+			short carried = carriedBy[i];
 			var sets = Enumerable.Range(0, words.Length)
 				.Where(word => data[word] != MissionSchema.HeaderUnset(word)).ToList();
 			records.Add(id);

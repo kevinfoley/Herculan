@@ -25,7 +25,8 @@ public abstract record Es1EditorTurnEnd {
 
 	/// <summary>Play: the mission runs as a single mission, then the editor opens again on it.</summary>
 	/// <param name="Mission">The mission's name.</param>
-	public sealed record Play(string Mission) : Es1EditorTurnEnd;
+	/// <param name="World">The mission's own theater, time of day and visibility, which it is played with.</param>
+	public sealed record Play(string Mission, Es1HeaderOverrides World) : Es1EditorTurnEnd;
 }
 
 /// <summary>Builds the menu bar of a shell turn or of a mission.</summary>

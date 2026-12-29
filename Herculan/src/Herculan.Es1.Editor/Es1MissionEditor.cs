@@ -1,3 +1,4 @@
+using Herculan.Es1.Host;
 using Herculan.Es1.Install;
 
 namespace Herculan.Es1.Editor;
@@ -5,7 +6,7 @@ namespace Herculan.Es1.Editor;
 /// <summary>How a run of ES1's editor ended, and for <see cref="EditorExit.Play"/> the name of the mission to play.</summary>
 /// <param name="Exit">How it ended.</param>
 /// <param name="Play">The mission, saved in the install or in its archives; null for no play.</param>
-public sealed record Es1EditorResult(EditorExit Exit, string? Play);
+public sealed record Es1EditorResult(EditorExit Exit, Es1EditorTurnEnd.Play? Play);
 
 /// <summary>ES1's mission editor: the shared window and loop (<see cref="EditorHost"/>) over ES1's missions.</summary>
 public static class Es1MissionEditor {
