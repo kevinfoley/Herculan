@@ -45,6 +45,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Herculan.Opl3", "src\Hercul
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Herculan.Engine.Editor", "src\Herculan.Engine.Editor\Herculan.Engine.Editor.csproj", "{58F67E16-4C98-4450-AB82-ACFA8CFD9C10}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Herculan.Es1.Editor", "src\Herculan.Es1.Editor\Herculan.Es1.Editor.csproj", "{687D330C-F273-43F7-BC70-CE372C00906F}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -283,6 +285,18 @@ Global
 		{58F67E16-4C98-4450-AB82-ACFA8CFD9C10}.Release|x64.Build.0 = Release|Any CPU
 		{58F67E16-4C98-4450-AB82-ACFA8CFD9C10}.Release|x86.ActiveCfg = Release|Any CPU
 		{58F67E16-4C98-4450-AB82-ACFA8CFD9C10}.Release|x86.Build.0 = Release|Any CPU
+		{687D330C-F273-43F7-BC70-CE372C00906F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{687D330C-F273-43F7-BC70-CE372C00906F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{687D330C-F273-43F7-BC70-CE372C00906F}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{687D330C-F273-43F7-BC70-CE372C00906F}.Debug|x64.Build.0 = Debug|Any CPU
+		{687D330C-F273-43F7-BC70-CE372C00906F}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{687D330C-F273-43F7-BC70-CE372C00906F}.Debug|x86.Build.0 = Debug|Any CPU
+		{687D330C-F273-43F7-BC70-CE372C00906F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{687D330C-F273-43F7-BC70-CE372C00906F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{687D330C-F273-43F7-BC70-CE372C00906F}.Release|x64.ActiveCfg = Release|Any CPU
+		{687D330C-F273-43F7-BC70-CE372C00906F}.Release|x64.Build.0 = Release|Any CPU
+		{687D330C-F273-43F7-BC70-CE372C00906F}.Release|x86.ActiveCfg = Release|Any CPU
+		{687D330C-F273-43F7-BC70-CE372C00906F}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -304,5 +318,6 @@ Global
 		{40E2246B-1968-41B4-BB2E-399DC09A26EC} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{F0CC173C-6E4F-4AB2-85C5-A4EA46A419FB} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{58F67E16-4C98-4450-AB82-ACFA8CFD9C10} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{687D330C-F273-43F7-BC70-CE372C00906F} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 	EndGlobalSection
 EndGlobal

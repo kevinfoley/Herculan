@@ -1,10 +1,5 @@
-using HercWorks.Core.Data.File;
 using HercWorks.Core.Data.File.Dat.Sim;
-using HercWorks.Core.Data.File.Dts;
-using HercWorks.Core.Data.File.Dyn;
 using HercWorks.Core.Data.File.Msn.Es1;
-using HercWorks.Core.Io.Transform.Common;
-using HercWorks.Core.Io.Transform.Dbsim;
 using Herculan.Engine.Content;
 using Herculan.Engine.Numerics;
 
@@ -30,9 +25,10 @@ public sealed class Es1World {
 
 	private readonly Dictionary<short, Es1MechType?> _types;
 
-	private Es1World(Es1MissionScript script, Dictionary<short, Es1MechType?> types) {
+	private Es1World(Es1MissionScript script, Dictionary<short, Es1MechType?> types, Es1SimGlobals globals) {
 		Script = script;
 		_types = types;
+		Globals = globals;
 		Globals.MechPool = MechPool;
 	}
 
@@ -43,7 +39,7 @@ public sealed class Es1World {
 	public List<Es1Mech> MechPool { get; } = new();
 
 	/// <summary>The globals the machines' ticks read: the clock, the generator, the live objects and the shapes they walk into.</summary>
-	public Es1SimGlobals Globals { get; } = new();
+	public Es1SimGlobals Globals { get; }
 
 	/// <inheritdoc cref="Es1SimGlobals.LiveObjects"/>
 	public List<IEs1SimObject> LiveObjects => Globals.LiveObjects;
@@ -73,42 +69,17 @@ public sealed class Es1World {
 	public static Es1World Spawn(Es1MissionScript script, GameContent content, Es1MechFormations formations,
 			Es1FlyerFormations flyerFormations) {
 		var build = script.Files.Build;
-		var names = new NameListTransformer().Parse(content.ReadRequired("nam", "MECHS.NAM"))
-			?? throw new InvalidDataException("nam\\MECHS.NAM does not read.");
+		var globals = new Es1SimGlobals();
+		var units = Es1UnitBuilder.Load(content, build, globals);
 		var types = new Dictionary<short, Es1MechType?>();
-		for (short slot = 0; slot < script.MechTypeSlots.Count; slot++) {
-			short type = script.MechTypeSlots[slot];
-			types[type] = Es1MechType.Load(content, names, type, slot, build.IsExpansion);
+		foreach (short type in script.MechTypeSlots) {
+			types[type] = units.MechType(type);
 		}
 
 		// FlyerTypes_LoadAll (0001c770), after Mechs_InitAllTypes, for the types the first pass registered.
 		script.FlyerTypes.LoadAll(content);
 
-		var weapons = LoadWeapons(content, build);
-
-		// WeaponModels_LoadShapeChunks (0000bc60): dts\mechwpns's chunks, which exist while the HERCs are built. Each
-		// mount reads its model from its chunk afresh, so the move to its mount point lands in its copy alone.
-		var weaponModels = content.Read("dts", "MECHWPNS.DTS") is { } modelBytes
-			? new WeaponModelChunks(modelBytes)
-			: new WeaponModelChunks([]);
-
-		var world = new Es1World(script, types);
-		// Before anything is built: Es1BasePool.Construct builds the expansion's structure types only on its build.
-		world.Globals.Build = build;
-		// The rounds' phase-2 loads (docs/es1/simulation/projectiles.md#the-projectile-pool).
-		world.Globals.Projectiles = Projectiles.Es1ProjectilePool.Load(content, weapons, build.IsExpansion);
-		// The impact effects' phase-2 load (docs/es1/formats/explos-dat.md#the-load).
-		world.Globals.Explosions = Effects.Es1ExplosionPool.Load(content, world.Globals.EffectLights, world.Globals.FlatObjects,
-			build.IsExpansion);
-		// The wreckage's and the smoke's phase-2 loads (docs/es1/formats/debris-dat.md#the-load,
-		// docs/es1/simulation/destruction-effects.md#resources--smoke_loadresources-000066ec).
-		world.Globals.Debris = Effects.Es1DebrisPool.Load(content);
-		world.Globals.Smoke = Effects.Es1SmokePool.Load(content);
-		// The expansion's Meteor_LoadResources (docs/es1/simulation/mission-groups.md#the-expansions-arrivals).
-		if (build.IsExpansion) {
-			world.Globals.DropPods = Effects.Es1DropPodPool.Load(content);
-		}
-
+		var world = new Es1World(script, types, globals);
 		world.Globals.HeaderWord3 = script.Header[3];
 		world.Globals.HeaderWord4 = script.Header[4];
 		world.Globals.MissionBox = script.Box;
@@ -123,89 +94,25 @@ public sealed class Es1World {
 		world.Globals.FlyerFormations = flyerFormations;
 		// g_FlyerPool, made to the live flyer count by the first pass.
 		world.Globals.Flyers.Capacity = script.Flyers.LiveCount;
-		// Base_LoadResources' phase-2 load (docs/es1/formats/bases-dat.md#the-load), then the first pass's shapes and pool
-		// for the bases (docs/es1/formats/script-dat.md#reading).
-		var baseTypes = Es1BaseTypes.Load(content, build.IsExpansion);
-		world.Globals.Structures.Types = baseTypes;
-		// The expansion's Base_LoadResources also reads dat\lc_wpns, which the landing craft fire by.
-		if (build.IsExpansion) {
-			world.Globals.Structures.LandingCraftArmament = Es1LandingCraftArmament.Load(content, weapons.Templates);
-		}
-
+		// The first pass's shapes and pool for the bases (docs/es1/formats/script-dat.md#reading).
 		for (int slot = 0; slot < script.Files.Script.Bases.Length && slot < Es1MissionScript.BaseSlots; slot++) {
 			if (script.Bases.Live[slot]) {
-				baseTypes.LoadShape((sbyte)script.BaseGroupBytes[slot], script.Bases.Types[slot]);
+				units.StructureTypes.LoadShape((sbyte)script.BaseGroupBytes[slot], script.Bases.Types[slot]);
 			}
 		}
 
 		world.Globals.Structures.Capacity = script.Bases.LiveCount;
-		world.SpawnObjects(content, weapons, weaponModels, formations);
+		world.SpawnObjects(units, formations);
 		// Sim_StartMission's step 7, after the second pass: every effect and every debris piece the spawn made deleted.
 		world.Globals.Explosions.DeleteAll();
 		world.Globals.Debris.DeleteAll();
 		return world;
 	}
 
-	/// <summary>
-	/// <c>Weapons_LoadResourceTables</c>' two tables (docs/es1/formats/weapons-dat-sim.md#the-load): the base game's
-	/// <c>dat\weapons</c> of 17 templates and 19 projectile records; the expansion's ES2-layout <c>dat\weapons</c> and
-	/// <c>dat\proj</c>, each behind its count (docs/es1/formats/weapons-dat-sim.md#the-expansions-load).
-	/// </summary>
-	/// <param name="content">The simulator's volumes.</param>
-	/// <param name="build">The build the install runs.</param>
-	private static Es1Weapons LoadWeapons(GameContent content, Install.Es1Build build) {
-		if (!build.IsExpansion) {
-			return new Es1WeaponsSimTransformer().Parse(content.ReadRequired("dat", "WEAPONS.DAT"))
-				?? throw new InvalidDataException("dat\\WEAPONS.DAT does not read.");
-		}
-
-		var templates = new WeaponsSimTransformer().Parse(content.ReadRequired("dat", "WEAPONS.DAT"))
-			?? throw new InvalidDataException("dat\\WEAPONS.DAT does not read.");
-		var records = new ProjectileDataTransformer().Parse(content.ReadRequired("dat", "PROJ.DAT"))
-			?? throw new InvalidDataException("dat\\PROJ.DAT does not read.");
-		return new Es1Weapons { Templates = templates.Templates ?? [], Projectiles = records.Data ?? [] };
-	}
-
-	/// <summary>
-	/// The top-level chunks of <c>dts\mechwpns</c>, by the offset each starts at, which <c>WeaponMount_ShapeForMountingCode</c>
-	/// loads a mount's model from (docs/es1/simulation/weapon-mounts.md#the-weapon-models).
-	/// </summary>
-	private sealed class WeaponModelChunks {
-		private readonly byte[] _bytes;
-		private readonly List<int> _starts = new();
-
-		public WeaponModelChunks(byte[] bytes) {
-			_bytes = bytes;
-			var reader = new DTSModelTransformer();
-			int index = 0;
-			while (index < bytes.Length) {
-				int start = index;
-				if (reader.ReadOneObject(bytes, ref index) != null) {
-					_starts.Add(start);
-				}
-			}
-		}
-
-		/// <summary>A fresh read of a chunk, or null past the chunks.</summary>
-		/// <param name="index">The chunk's index.</param>
-		public TSObject? Read(int index) {
-			if (index < 0 || index >= _starts.Count) {
-				return null;
-			}
-
-			int at = _starts[index];
-			return new DTSModelTransformer().ReadOneObject(_bytes, ref at);
-		}
-	}
-
-	private void SpawnObjects(GameContent content, Es1Weapons weapons, WeaponModelChunks weaponModels,
-			Es1MechFormations formations) {
+	private void SpawnObjects(Es1UnitBuilder units, Es1MechFormations formations) {
 		Globals.MissionStatusRaised = StatusRaisedAtStart;
 		var dat = Script.Files.Script;
 		var entries = Script.Player.Entries;
-
-		// WeaponMount_ShapeForMountingCode (0000bd70): chunk template[0x22 + code × 2].
-		TSObject? ModelFor(Weapons.WeaponMountTemplate template, int code) => weaponModels.Read(template.ModelShapeIndex(code));
 
 		// Block 6, then the squad.
 		int slots = dat.Mechs.Length + entries.Length;
@@ -219,10 +126,10 @@ public sealed class Es1World {
 			Globals.AddLiveObject(mech);
 
 			if (slot < dat.Mechs.Length) {
-				SpawnRecordMech(mech, dat.Mechs[slot], weapons, ModelFor);
+				SpawnRecordMech(mech, dat.Mechs[slot], units);
 			} else {
 				int k = slot - dat.Mechs.Length;
-				SpawnSquadMech(mech, k, weapons, ModelFor);
+				SpawnSquadMech(mech, k, units);
 			}
 		}
 
@@ -290,8 +197,7 @@ public sealed class Es1World {
 	}
 
 	/// <summary>A block-6 record's machine: its point and heading, its two words, its loadout and its actions.</summary>
-	private void SpawnRecordMech(Es1Mech mech, Es1ScriptMech record, Es1Weapons weapons,
-			Func<Weapons.WeaponMountTemplate, int, TSObject?> modelFor) {
+	private void SpawnRecordMech(Es1Mech mech, Es1ScriptMech record, Es1UnitBuilder units) {
 		if (record.PointRef >= 0 && record.PointRef < Script.Points.Length) {
 			var point = Script.Points[record.PointRef];
 			mech.Position = new Vec3i(point.X, point.Y, point.Z + mech.Type.Chassis.RideHeight);
@@ -303,29 +209,15 @@ public sealed class Es1World {
 			? ((short)0, (short)0, Script.Headings[record.HeadingRef])
 			: RotationSentinel;
 
-		mech.RadarSetting = record.Words08[0] != 0;
-		if (record.Words08[1] >= 0) {
-			mech.CruiseSpeed = record.Words08[1];
-		}
-
-		// The record's 49 words, which the loadout's slot index reads unchecked: the fit at 0x2a, the ammunition at 0x46.
-		short[] words = [.. record.Words08, record.Type, .. record.Words32, record.PointRef, record.HeadingRef, record.Word4A,
-			record.Word4C, .. record.Words4E, record.Word62, record.ActionRef64, record.ActionRef66, record.Word68];
-		mech.ConfigureLoadout(slot => WordAt(words, 21 + slot), slot => WordAt(words, 35 + slot), weapons, modelFor,
-			Script.Files.Build.IsExpansion);
-
-		mech.Word174 = (record.Word4A, record.Word4C);
 		mech.Actions = (ActionAt(record.ActionRef64), ActionAt(record.ActionRef66));
-
-		Es1MechDamage.ApplyStartingCondition(mech, record.Word68, Globals);
+		units.Fit(mech, record);
 	}
 
 	/// <summary>
 	/// A <c>data\player.mec</c> entry's machine: both sentinels, the entry's loadout, its pilot word, and for the player's
 	/// entry <c>PlayerMech</c> and <c>+0x9d</c>.
 	/// </summary>
-	private void SpawnSquadMech(Es1Mech mech, int entry, Es1Weapons weapons,
-			Func<Weapons.WeaponMountTemplate, int, TSObject?> modelFor) {
+	private void SpawnSquadMech(Es1Mech mech, int entry, Es1UnitBuilder units) {
 		// Right after the constructor, before the sentinels and the loadout, so the loadout builds the player's machine the
 		// local mount manager (docs/es1/formats/script-dat.md#the-second-pass).
 		if (entry == Script.Player.PlayerEntry) {
@@ -352,17 +244,13 @@ public sealed class Es1World {
 			herc.Status.CopyTo(record, 30);
 		}
 
-		mech.ConfigureLoadout(slot => WordAt(record, 4 + slot), slot => WordAt(record, 16 + slot), weapons, modelFor,
-			Script.Files.Build.IsExpansion);
+		units.ConfigureLoadout(mech, record, 4, 16);
 
 		// Mech_ApplySquadCondition (000107f0) with the entry's +0x6a, +0x56 and +0x3c, the hardpoints', internals' and
 		// externals' conditions.
 		mech.Damage?.ApplySquadCondition(record[(0x6a / 2)..(0x7e / 2)], record[(0x56 / 2)..(0x6a / 2)], record[(0x3c / 2)..(0x56 / 2)]);
 		mech.PilotWord = source.Word1;
 	}
-
-	/// <summary>A word of a record by an index the original does not bound; past the record, 0 here.</summary>
-	private static short WordAt(short[] words, int index) => index >= 0 && index < words.Length ? words[index] : (short)0;
 
 	private Es1Action? ActionAt(short index) =>
 		index >= 0 && index < Script.Actions.Length ? Script.Actions[index] : null;

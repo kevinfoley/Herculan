@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- ES1's mission editor as a library, over the part every game's editor shares (Herculan.Engine.Editor). -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Herculan.Es1.Editor</RootNamespace>
+    <AssemblyName>Herculan.Es1.Editor</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Herculan.Engine\Herculan.Engine.csproj" />
+    <ProjectReference Include="..\Herculan.Engine.Editor\Herculan.Engine.Editor.csproj" />
+    <ProjectReference Include="..\Herculan.Es1\Herculan.Es1.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Herculan.Engine.Editor" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Herculan.Engine.Tests" />
+  </ItemGroup>
+
+</Project>

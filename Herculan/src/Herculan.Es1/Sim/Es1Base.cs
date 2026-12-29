@@ -641,18 +641,24 @@ public static class Es1BaseGroups {
 	/// <param name="position">The position offset.</param>
 	/// <param name="formations">The base formations.</param>
 	public static Vec3i ApplyOffset(Es1Base structure, Vec3i position, HercWorks.Core.Data.File.Dat.Sim.Es1BaseFormations formations) {
-		if (structure.MemberSlot == 0 || structure.Group is not { } group) {
-			return position;
+		return structure.Group is { } group && OffsetOf(group.Formation, structure.MemberSlot, formations) is { } offset
+			? Es1Formation.RotateAndAddOffset(structure, group, position, offset)
+			: position;
+	}
+
+	/// <summary>The offset a member slot has in a structure formation, or null for a member that takes none (<see cref="ApplyOffset"/>).</summary>
+	/// <param name="formation">The group's formation.</param>
+	/// <param name="slot">The member slot.</param>
+	/// <param name="formations">The structure formations.</param>
+	public static Vec3i? OffsetOf(int formation, int slot, HercWorks.Core.Data.File.Dat.Sim.Es1BaseFormations formations) {
+		int index = formation * HercWorks.Core.Data.File.Dat.Sim.Es1BaseFormation.SlotCount + slot - 1;
+		int at = index / HercWorks.Core.Data.File.Dat.Sim.Es1BaseFormation.SlotCount;
+		if (slot == 0 || index < 0 || at >= formations.Formations.Length
+				|| index % HercWorks.Core.Data.File.Dat.Sim.Es1BaseFormation.SlotCount >= formations.Formations[at].Slots.Length) {
+			return null;
 		}
 
-		const int slots = HercWorks.Core.Data.File.Dat.Sim.Es1BaseFormation.SlotCount;
-		int index = group.Formation * slots + structure.MemberSlot - 1;
-		int formation = index / slots;
-		if (index < 0 || formation >= formations.Formations.Length || index % slots >= formations.Formations[formation].Slots.Length) {
-			return position;
-		}
-
-		var offset = formations.Formations[formation].Slots[index % slots];
-		return Es1Formation.RotateAndAddOffset(structure, group, position, new Vec3i(offset.X, offset.Y, 0));
+		var offset = formations.Formations[at].Slots[index % HercWorks.Core.Data.File.Dat.Sim.Es1BaseFormation.SlotCount];
+		return new Vec3i(offset.X, offset.Y, 0);
 	}
 }

@@ -575,17 +575,23 @@ public static class Es1Formation {
 	/// here, which is this port's choice.
 	/// </summary>
 	public static Vec3i ApplyOffset(Es1Mech mech, Vec3i position, Es1MechFormations formations) {
-		if (mech.MemberSlot == 0 || mech.Group is not { } group) {
-			return position;
+		return mech.Group is { } group && OffsetOf(group.Formation, mech.MemberSlot, formations) is { } offset
+			? RotateAndAddOffset(mech, group, position, offset)
+			: position;
+	}
+
+	/// <summary>The offset a member slot has in a HERC formation, or null for a member that takes none (<see cref="ApplyOffset"/>).</summary>
+	/// <param name="formation">The group's formation.</param>
+	/// <param name="slot">The member slot.</param>
+	/// <param name="formations">The HERC formations.</param>
+	public static Vec3i? OffsetOf(int formation, int slot, Es1MechFormations formations) {
+		if (slot == 0 || formation < 0 || formation >= formations.Formations.Length
+				|| slot - 1 >= formations.Formations[formation].Slots.Length) {
+			return null;
 		}
 
-		if (group.Formation < 0 || group.Formation >= formations.Formations.Length
-				|| mech.MemberSlot - 1 >= formations.Formations[group.Formation].Slots.Length) {
-			return position;
-		}
-
-		var offset = formations.Formations[group.Formation].Slots[mech.MemberSlot - 1];
-		return RotateAndAddOffset(mech, group, position, new Vec3i(offset.X, offset.Y, offset.Z));
+		var offset = formations.Formations[formation].Slots[slot - 1];
+		return new Vec3i(offset.X, offset.Y, offset.Z);
 	}
 
 	/// <summary>
@@ -599,7 +605,15 @@ public static class Es1Formation {
 	/// <param name="offset">The member's formation offset.</param>
 	public static Vec3i RotateAndAddOffset(IEs1SimObject member, Es1MissionGroup group, Vec3i position, Vec3i offset) {
 		var leader = group.Members.Count > 0 && group.Members[0] is IEs1SimObject first ? first : member;
-		var (x, y) = Rotate2D(leader.Frame, offset.X, offset.Y);
+		return RotateAndAddOffset(leader.Frame, position, offset);
+	}
+
+	/// <inheritdoc cref="RotateAndAddOffset(IEs1SimObject, Es1MissionGroup, Vec3i, Vec3i)" path="/summary/node()"/>
+	/// <param name="leader">The frame of the group's first member.</param>
+	/// <param name="position">The position the offset is added to.</param>
+	/// <param name="offset">The member's formation offset.</param>
+	public static Vec3i RotateAndAddOffset(in Transform3 leader, Vec3i position, Vec3i offset) {
+		var (x, y) = Rotate2D(leader, offset.X, offset.Y);
 		return new Vec3i(position.X + x, position.Y + y, position.Z + offset.Z);
 	}
 
@@ -656,18 +670,24 @@ public static class Es1FlyerGroups {
 	/// <param name="position">The position offset.</param>
 	/// <param name="formations">The flyer formations.</param>
 	public static Vec3i ApplyOffset(Es1Flyer flyer, Vec3i position, Es1FlyerFormations formations) {
-		if (flyer.MemberSlot == 0 || flyer.Group is not { } group) {
-			return position;
+		return flyer.Group is { } group && OffsetOf(group.Formation, flyer.MemberSlot, formations) is { } offset
+			? Es1Formation.RotateAndAddOffset(flyer, group, position, offset)
+			: position;
+	}
+
+	/// <summary>The offset a member slot has in a flyer formation, or null for a member that takes none (<see cref="ApplyOffset"/>).</summary>
+	/// <param name="formation">The group's formation.</param>
+	/// <param name="slot">The member slot.</param>
+	/// <param name="formations">The flyer formations.</param>
+	public static Vec3i? OffsetOf(int formation, int slot, Es1FlyerFormations formations) {
+		int index = formation * Es1FlyerFormation.SlotCount + slot - 1;
+		int at = index / Es1FlyerFormation.SlotCount;
+		if (slot == 0 || index < 0 || at >= formations.Formations.Length
+				|| index % Es1FlyerFormation.SlotCount >= formations.Formations[at].Slots.Length) {
+			return null;
 		}
 
-		int index = group.Formation * Es1FlyerFormation.SlotCount + flyer.MemberSlot - 1;
-		int formation = index / Es1FlyerFormation.SlotCount;
-		if (index < 0 || formation >= formations.Formations.Length
-				|| index % Es1FlyerFormation.SlotCount >= formations.Formations[formation].Slots.Length) {
-			return position;
-		}
-
-		var offset = formations.Formations[formation].Slots[index % Es1FlyerFormation.SlotCount];
-		return Es1Formation.RotateAndAddOffset(flyer, group, position, new Vec3i(offset.X, offset.Y, offset.Z));
+		var offset = formations.Formations[at].Slots[index % Es1FlyerFormation.SlotCount];
+		return new Vec3i(offset.X, offset.Y, offset.Z);
 	}
 }
