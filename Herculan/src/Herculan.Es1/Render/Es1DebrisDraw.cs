@@ -20,8 +20,9 @@ namespace Herculan.Es1.Render;
 public sealed class Es1DebrisDraw : IDisposable {
 	private readonly Es1ZoneScene _scene;
 	private readonly Es1DebrisPool _pool;
-	private readonly Dictionary<TSObject, ((GpuMesh Mesh, CellGate Gate)[] Pieces, uint? Texture)> _roots =
+	private readonly Dictionary<TSObject, (Piece[] Pieces, uint? Texture)> _roots =
 		new(ReferenceEqualityComparer.Instance);
+	private readonly Dictionary<BspTree, BspDrawGroup> _bspGroups = new();
 	private readonly List<IDisposable> _owned = new();
 	private readonly List<SceneItem> _items = new();
 
@@ -45,33 +46,43 @@ public sealed class Es1DebrisDraw : IDisposable {
 	/// <summary>The pieces' items the last <see cref="Update"/> placed.</summary>
 	public IReadOnlyList<SceneItem> Items => _items;
 
-	/// <summary>A root's detail levels, each gated on its level, or with no detail part its one mesh.</summary>
+	/// <summary>One uploaded piece of a root.</summary>
+	/// <param name="Mesh">The mesh.</param>
+	/// <param name="Gate">The detail level it stands on, if any.</param>
+	/// <param name="Leaf">The <c>TSBSPPart</c> child it is, or null.</param>
+	/// <param name="Layer">Its paint layer.</param>
+	/// <param name="Walk">Its textured faces' walk table, or null for none.</param>
+	private readonly record struct Piece(GpuMesh Mesh, CellGate Gate, BspLeaf? Leaf, int Layer, GpuTextureWalkTable? Walk);
+
+	/// <summary>A root's pieces (<see cref="DtsMeshBuilder.BuildDetailLevels"/>), or its one mesh where it has none.</summary>
 	private void Upload(GL gl, TSObject root, TextureAtlas? atlas, uint? texture) {
 		if (_roots.ContainsKey(root)) {
 			return;
 		}
 
 		var surfaces = _scene.Shading.Surfaces;
-		var builds = new List<(IMeshRanges Ranges, CellGate Gate)>();
+		var pieces = new List<Piece>();
 		var levels = DtsMeshBuilder.BuildDetailLevels(root, atlas, surfaces);
-		if (levels.Length > 0) {
-			builds.AddRange(levels.Select(level => ((IMeshRanges)level, level.Gate)));
-		} else {
-			builds.Add((DtsMeshBuilder.BuildRoot(root, atlas, surfaces), CellGate.Ungated));
+		foreach (var level in levels) {
+			Add(level, level.Gate, level.Leaf, level.Layer, level.WalkFaces);
 		}
 
-		var pieces = new List<(GpuMesh, CellGate)>();
-		foreach (var (ranges, gate) in builds) {
+		if (levels.Length == 0) {
+			var whole = DtsMeshBuilder.BuildRoot(root, atlas, surfaces);
+			Add(whole, CellGate.Ungated, null, 0, whole.WalkFaces);
+		}
+
+		_roots[root] = (pieces.ToArray(), texture);
+
+		void Add(IMeshRanges ranges, CellGate gate, BspLeaf? leaf, int layer, TextureWalkFace?[]? walkFaces) {
 			if (ranges.Vertices.Length == 0) {
-				continue;
+				return;
 			}
 
 			var mesh = new GpuMesh(gl, ranges);
 			_owned.Add(mesh);
-			pieces.Add((mesh, gate));
+			pieces.Add(new Piece(mesh, gate, leaf, layer, Es1MechModels.UploadWalk(gl, walkFaces, _owned)));
 		}
-
-		_roots[root] = (pieces.ToArray(), texture);
 	}
 
 	/// <summary>
@@ -85,6 +96,7 @@ public sealed class Es1DebrisDraw : IDisposable {
 	public void Update(Camera camera, int focalShift, bool flatRamps = false) {
 		_items.Clear();
 		var shading = _scene.Shading;
+		bool perspective = Es1MechModels.PerspectiveTextureMapping;
 		foreach (var piece in _pool.Live) {
 			if (piece.Shape is not { } shape || !_roots.TryGetValue(shape, out var root)) {
 				continue;
@@ -97,17 +109,24 @@ public sealed class Es1DebrisDraw : IDisposable {
 
 			var frame = piece.Frame;
 			var transform = WorldScale.ToRenderMatrix(frame);
-			foreach (var (mesh, gate) in root.Pieces) {
-				if (gate.Detail is { } detail && Es1ShapeDetail.SelectLevel(detail,
-						Es1ShapeDetail.EyeDistance(PartFrame(frame, detail), camera.Position), focalShift, piece.DetailBias) != gate.Level) {
+			_bspGroups.Clear();
+			foreach (var part in root.Pieces) {
+				if (part.Gate.Detail is { } detail && Es1ShapeDetail.SelectLevel(detail,
+						Es1ShapeDetail.EyeDistance(PartFrame(frame, detail), camera.Position), focalShift, piece.DetailBias) != part.Gate.Level) {
 					continue;
 				}
 
-				_items.Add(new SceneItem(mesh, transform, root.Texture) {
+				var item = new SceneItem(part.Mesh, transform, root.Texture) {
+					TextureWalk = perspective ? null : part.Walk,
 					RepointedRamps = flatRamps ? shading.FlatRamps : shading.RampsFor(Es1Debris.TypeTag, distance),
 					// The effect lights are picked by its position and its shape's radius, slot +0x14's.
 					LightAnchor = (piece.Position, (shape as TSBasePart)?.Radius ?? 0),
-				});
+				};
+				if (part.Leaf is { } leaf) {
+					BspDrawGroup.JoinAtRest(item, leaf, part.Layer, transform, _bspGroups);
+				}
+
+				_items.Add(item);
 			}
 		}
 	}

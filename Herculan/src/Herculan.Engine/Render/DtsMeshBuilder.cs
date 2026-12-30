@@ -122,10 +122,14 @@ public readonly record struct MeshSegment(int TransformId, CellGate Gate, MeshVe
 /// piece of a layered slot outside every <c>TSBSPPart</c> carries a <paramref name="Leaf"/> of
 /// <see cref="BspTree.Whole"/>, so that it is painted through the same group machinery.
 /// </param>
+/// <param name="WalkFaces">
+/// Per triangle, the textured face it was fanned out of, as <see cref="MeshSegment.WalkFaces"/> gives it but placed; null
+/// when no triangle is.
+/// </param>
 /// <param name="StandaloneLineVertexCount">How many vertices at the end of the line range are line polys — see <see cref="MeshBuild"/>.</param>
 public readonly record struct MeshCell(CellGate Gate, MeshVertex[] Vertices, int TriangleVertexCount,
 	int PointVertexCount = 0, BspLeaf? Leaf = null, bool Ground = false, int Layer = 0,
-	int StandaloneLineVertexCount = 0) : IMeshRanges;
+	TextureWalkFace?[]? WalkFaces = null, int StandaloneLineVertexCount = 0) : IMeshRanges;
 
 /// <summary>
 /// A built mesh: filled triangles first, then the outline edges that are drawn over them as lines,
@@ -675,13 +679,14 @@ public static partial class DtsMeshBuilder {
 
 	/// <summary>
 	/// <see cref="BuildRoot"/>'s mesh at a given cell, split by <see cref="TSDetailPart"/>
-	/// level alone — for a shape whose cells are a flipbook built one mesh per cell, but whose detail
+	/// level, <see cref="TSBSPPart"/> child and paint layer — for a shape whose cells are a flipbook built one mesh per cell, but whose detail
 	/// levels are still chosen per object per frame: a weapon, a launcher round, a piece of debris.
 	///
 	/// <para>Every piece comes back ungated by cell, since the cell has already
 	/// picked the one cell each cell-animation part shows; no retail shape nests a detail part inside
 	/// a cell-animation part, so that pick cannot hide a level. Empty when the shape has no detail
-	/// part, which leaves <see cref="BuildRoot"/>'s single mesh as the whole of it.</para>
+	/// part and nothing painted in an order of its own, which leaves <see cref="BuildRoot"/>'s single mesh as the whole
+	/// of it.</para>
 	/// </summary>
 	/// <param name="root">The root to build.</param>
 	/// <param name="atlas">The texture atlas, if any.</param>
@@ -692,7 +697,7 @@ public static partial class DtsMeshBuilder {
 		var sink = new Collector { AllDetailLevels = true };
 		Collect(root, null, sink, atlas, shading, cellFrame);
 		var pieces = EmitCells(sink);
-		return pieces.Any(piece => piece.Gate.IsDetailGated) ? pieces : Array.Empty<MeshCell>();
+		return pieces.Any(piece => piece.Gate.IsDetailGated || piece.Leaf != null) ? pieces : Array.Empty<MeshCell>();
 	}
 
 	/// <summary>

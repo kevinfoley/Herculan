@@ -60,6 +60,28 @@ public sealed class BspDrawGroup {
 		new(tree, frame => Matrix4x4.CreateTranslation(tree.RestOffset(frame)) * objectToWorld(),
 			parent, parentLeaf);
 
+	/// <summary>
+	/// Files an item drawing one piece of a shape placed as <see cref="AtRest"/> says under the piece's child and paint
+	/// layer, in the group the shape's other pieces of the same part share.
+	/// </summary>
+	/// <param name="item">The item.</param>
+	/// <param name="leaf">The piece's child, <see cref="MeshCell.Leaf"/>.</param>
+	/// <param name="layer">The piece's paint layer, <see cref="MeshCell.Layer"/>.</param>
+	/// <param name="objectToWorld">The matrix that places the object.</param>
+	/// <param name="groups">The groups made for this one draw of the shape so far, which a new one is added to.</param>
+	/// <param name="parent">The group the shape hangs from, if any.</param>
+	/// <param name="parentLeaf">The child of the parent the shape attaches to; -1 for none.</param>
+	public static void JoinAtRest(SceneItem item, BspLeaf leaf, int layer, Matrix4x4 objectToWorld,
+			Dictionary<BspTree, BspDrawGroup> groups, BspDrawGroup? parent = null, int parentLeaf = -1) {
+		if (!groups.TryGetValue(leaf.Tree, out var group)) {
+			groups[leaf.Tree] = group = AtRest(leaf.Tree, () => objectToWorld, parent, parentLeaf);
+		}
+
+		item.BspGroup = group;
+		item.BspLeaf = leaf.Index;
+		item.PaintLayer = layer;
+	}
+
 	public BspTree Tree { get; }
 
 	public BspDrawGroup? Parent { get; }

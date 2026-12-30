@@ -127,9 +127,9 @@ public sealed class TransientDrawItems(MissionScene scene, SceneUploads uploads,
 		RefreshWeaponItems(preferences);
 	}
 
-	// One transient shape's items for this frame -- a gun on its mount, a launcher round or a piece of
-	// wreckage, which are rebuilt every frame rather than kept. A shape with no TSDetailPart is its one
-	// mesh; one with them is its ungated pieces plus the level of each detail part TSDetailPart_Render
+	// One transient shape's items for this frame -- a gun on its mount, a round or a piece of
+	// wreckage, which are rebuilt every frame rather than kept. A shape with no TSDetailPart, no TSBSPPart and one paint
+	// layer is its one mesh; any other is its ungated pieces plus the level of each detail part TSDetailPart_Render
 	// (004768bc) selects under `bias`, chosen here as the item is made because that is when the
 	// original chooses it.
 	//
@@ -166,14 +166,7 @@ public sealed class TransientDrawItems(MissionScene scene, SceneUploads uploads,
 
 			var item = make(pieces[i]);
 			if (model.Cells[i].Leaf is { } leaf) {
-				if (!_bspGroups.TryGetValue(leaf.Tree, out var group)) {
-					_bspGroups[leaf.Tree] = group = BspDrawGroup.AtRest(leaf.Tree, () => transform,
-						slot?.Group, slot?.Leaf ?? -1);
-				}
-
-				item.BspGroup = group;
-				item.BspLeaf = leaf.Index;
-				item.PaintLayer = model.Cells[i].Layer;
+				BspDrawGroup.JoinAtRest(item, leaf, model.Cells[i].Layer, transform, _bspGroups, slot?.Group, slot?.Leaf ?? -1);
 			} else {
 				InSlot(item);
 			}
