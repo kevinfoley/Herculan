@@ -29,6 +29,10 @@ public abstract class MachineFitter(MissionDocument source, EditHistory history,
 	private readonly SceneSync _sync = sync;
 	private Func<string?>? _requested;
 
+	// PartlyFromTemplate's last answer, with the layout and the herc it is for: a view asks every frame, and an edit builds
+	// another layout.
+	private (MissionLayout Layout, short Guid, bool Partly)? _partly;
+
 	/// <summary>Why the last edit run could not be made, or null.</summary>
 	public string? Failure { get; private set; }
 
@@ -125,7 +129,16 @@ public abstract class MachineFitter(MissionDocument source, EditHistory history,
 		WhyFixed(guid) == null ? RosterFit.PickedTemplate(_source, guid, FitFields(guid)) : null;
 
 	/// <summary>Whether some of the fields the herc's view edits are picked from a template and some are its own.</summary>
+	/// <param name="guid">The herc's GUID.</param>
 	public bool PartlyFromTemplate(short guid) {
+		if (_partly is not { } last || last.Guid != guid || !ReferenceEquals(last.Layout, _source.Layout)) {
+			_partly = last = (_source.Layout, guid, ReadPartlyFromTemplate(guid));
+		}
+
+		return last.Partly;
+	}
+
+	private bool ReadPartlyFromTemplate(short guid) {
 		if (WhyFixed(guid) != null) {
 			return false;
 		}

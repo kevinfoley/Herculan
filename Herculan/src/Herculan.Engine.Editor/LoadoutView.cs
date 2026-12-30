@@ -186,7 +186,7 @@ public class LoadoutView {
 		EditorText.Tooltip($"Adds a copy of option {at + 1}. The other chances shrink to make room for it; the chance that no option "
 			+ "is picked stays the same.");
 		ImGui.SameLine();
-		string? noRemove = RandomTableEditing.WhyNoRemove(_editor.Source, table.Guid, table.Options[at].Range);
+		string? noRemove = RandomTableEditing.WhyNoRemove(table, table.Options[at].Range);
 		ImGui.BeginDisabled(noRemove != null);
 		if (ImGui.Button($"Remove option {at + 1}")) {
 			_editor.RequestRemove(table.Guid, table.Options[at].Range, selectTable: false);
@@ -198,8 +198,9 @@ public class LoadoutView {
 
 	// A choice of the other random tables of its kind to pick from instead, by their titles.
 	private void DrawOtherTables(RandomTable table, int row, short guid, string noun) {
-		var source = _editor.Source;
-		var choices = _tables.All.Where(other => other != table.Guid && RandomTableEditing.WhyNoTable(source, row, guid, other) == null).ToList();
+		// Asked of the tables as RandomTables keeps them, since this runs every frame and reading each from the records is slow.
+		var choices = _editor.WhyNoTables(row, guid) != null ? []
+			: _tables.All.Where(other => other != table.Guid && _tables.Read(other) is { } read && RandomTableEditing.WhyNoTable(read, row) == null).ToList();
 		if (choices.Count == 0) {
 			return;
 		}

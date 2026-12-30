@@ -308,8 +308,17 @@ public static class RandomTableEditing {
 			return $"Condition {table} is not a random table.";
 		}
 
-		return read.WhyFixed ?? (read.Row != row ? $"Its options are {KindOf(read.Row)}s." : null);
+		return WhyNoTable(read, row);
 	}
+
+	/// <summary>
+	/// Why no record of a roster row can pick from a table already read, or null when one that
+	/// <see cref="WhyNoTables"/> passes can.
+	/// </summary>
+	/// <param name="table">The table.</param>
+	/// <param name="row">The roster row.</param>
+	public static string? WhyNoTable(RandomTable table, int row) =>
+		table.WhyFixed ?? (table.Row != row ? $"Its options are {KindOf(table.Row)}s." : null);
 
 	/// <summary>
 	/// Why a roster GUID cannot stop picking from its table keeping an option
@@ -373,10 +382,15 @@ public static class RandomTableEditing {
 	/// <param name="table">The table's row-1 GUID.</param>
 	/// <param name="range">The range's row-1 GUID.</param>
 	public static string? WhyNoRemove(MissionDocument document, short table, short range) =>
-		Table(document, table) is not { } read ? $"Condition {table} is not a random table."
-		: read.WhyFixed is { } reason ? reason
-		: read.Options.All(option => option.Range != range) ? $"Condition {range} is not one of its options."
-		: read.Options.Count == 1 ? "A random table keeps at least one option."
+		Table(document, table) is not { } read ? $"Condition {table} is not a random table." : WhyNoRemove(read, range);
+
+	/// <summary>Why a range's option cannot be removed from a table already read, or null when it can.</summary>
+	/// <param name="table">The table.</param>
+	/// <param name="range">The range's row-1 GUID.</param>
+	public static string? WhyNoRemove(RandomTable table, short range) =>
+		table.WhyFixed is { } reason ? reason
+		: table.Options.All(option => option.Range != range) ? $"Condition {range} is not one of its options."
+		: table.Options.Count == 1 ? "A random table keeps at least one option."
 		: null;
 
 	/// <summary>Why a table cannot be deleted, or null when it can (<see cref="PickedFrom"/>, <see cref="Referenced"/>).</summary>
