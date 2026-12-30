@@ -141,7 +141,7 @@ public readonly record struct MeshCell(CellGate Gate, MeshVertex[] Vertices, int
 /// <para>The line range holds the face outlines first and then the line polys, the two-vertex polys
 /// that fill nothing (<see cref="StandaloneLineVertexCount"/>). A line poly and a point are objects
 /// of their own rather than the edge of a face, so a renderer drawing the world at a multiple of the
-/// original's resolution can widen them apart from the outlines (<see cref="GpuMesh.Draw(int, Action{System.Numerics.Vector2})"/>).</para>
+/// original's resolution can widen them apart from the outlines (<see cref="GpuMesh.Draw(int, Action{System.Numerics.Vector2}, Silk.NET.OpenGL.DepthFunction)"/>).</para>
 /// </summary>
 /// <param name="Vertices">Triangle corners in <c>[0, TriangleVertexCount)</c>, line-segment
 /// endpoint pairs after it, and the last <paramref name="PointVertexCount"/> points.</param>

@@ -300,7 +300,7 @@ public sealed class SceneRenderer : IDisposable {
 			: ShaderProgram.Load(gl, "Scene.glsl");
 
 		_gl.Enable(EnableCap.DepthTest);
-		_gl.DepthFunc(DepthFunction.Less);
+		DepthTest = DepthFunction.Less;
 
 		// The default framebuffer's stencil, which BSP children are painted through — see
 		// DrawBspGroup. EngineWindow asks for eight bits.
@@ -361,9 +361,24 @@ public sealed class SceneRenderer : IDisposable {
 	/// How many pixels wide each line poly and point is drawn (<see cref="MeshBuild"/>), 1 and up; face outlines stay one
 	/// pixel wide. A game drawing its world at a whole multiple of the original's resolution sets the multiple, so a thin
 	/// object such as a gun round keeps the size on screen that one of the original's pixels gave it
-	/// (<see cref="GpuMesh.Draw(int, Action{Vector2})"/>).
+	/// (<see cref="GpuMesh.Draw(int, Action{Vector2}, DepthFunction)"/>).
 	/// </summary>
 	public int LinePolyPixels { get; set; } = 1;
+
+	/// <summary>
+	/// The depth function items are drawn under, <see cref="DepthFunction.Less"/> unless a caller redraws what a pass drew
+	/// to compare depths. Set it here, not on the GL: a mesh with lines or points changes the function as it draws and puts
+	/// this one back (<see cref="GpuMesh.Draw(int, Action{Vector2}, DepthFunction)"/>).
+	/// </summary>
+	public DepthFunction DepthTest {
+		get => _depthTest;
+		set {
+			_depthTest = value;
+			_gl.DepthFunc(value);
+		}
+	}
+
+	private DepthFunction _depthTest;
 
 	/// <summary>Sets the scene program's whole-pixel offset for the pass's viewport, the callback a wide line poly is drawn through.</summary>
 	private void SetPixelOffset(Vector2 pixels) =>
@@ -1125,7 +1140,7 @@ public sealed class SceneRenderer : IDisposable {
 		if (triangles is { } run) {
 			item.Mesh.DrawTriangles(run.FirstVertex, run.VertexCount);
 		} else {
-			item.Mesh.Draw(LinePolyPixels, _setPixelOffset ??= SetPixelOffset);
+			item.Mesh.Draw(LinePolyPixels, _setPixelOffset ??= SetPixelOffset, _depthTest);
 		}
 	}
 

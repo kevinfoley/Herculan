@@ -160,9 +160,6 @@ public sealed class GpuMesh : IDisposable {
 		BoundsMax = max;
 	}
 
-	/// <summary>Draws every range once, each line and point one pixel wide.</summary>
-	public void Draw() => Draw(1, null);
-
 	/// <summary>
 	/// Draws every range, the line polys and the points the pixel scale wide: the
 	/// points at that point size, and the line polys once at each of scale × scale
@@ -173,7 +170,11 @@ public sealed class GpuMesh : IDisposable {
 	/// </summary>
 	/// <param name="pixelScale">The width of a point and the side of the square of line offsets, in pixels.</param>
 	/// <param name="setPixelOffset">Sets the pixel offset before a draw; null for none.</param>
-	public void Draw(int pixelScale, Action<Vector2>? setPixelOffset) {
+	/// <param name="depthTest">
+	/// The depth function in force, which the triangles are drawn under and which is in force again after the draw. The
+	/// lines and points are drawn under it too, but for <see cref="DepthFunction.Less"/>, where they pass a tie.
+	/// </param>
+	public void Draw(int pixelScale, Action<Vector2>? setPixelOffset, DepthFunction depthTest) {
 		if (VertexCount == 0) {
 			return;
 		}
@@ -191,7 +192,7 @@ public sealed class GpuMesh : IDisposable {
 			// the later draw win the tie, which is the original's behaviour by construction — it has
 			// no depth buffer inside a shape at all, it just paints the second pass over the first.
 			// The points are the same pass's one-vertex case.
-			_gl.DepthFunc(DepthFunction.Lequal);
+			_gl.DepthFunc(depthTest == DepthFunction.Less ? DepthFunction.Lequal : depthTest);
 			bool wide = pixelScale > 1 && setPixelOffset != null;
 			int outlineVertexCount = lineVertexCount - StandaloneLineVertexCount;
 			if (!wide && lineVertexCount > 0) {
@@ -217,7 +218,7 @@ public sealed class GpuMesh : IDisposable {
 				}
 			}
 
-			_gl.DepthFunc(DepthFunction.Less);
+			_gl.DepthFunc(depthTest);
 		}
 
 		_gl.BindVertexArray(0);
