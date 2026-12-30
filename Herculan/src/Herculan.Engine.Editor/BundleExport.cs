@@ -10,27 +10,28 @@ namespace Herculan.Engine.Editor;
 /// has none, and writes <c>&lt;name&gt;.hcm</c> (<see cref="MissionBundle"/>) into a folder, saving the mission first when it
 /// has unsaved changes, a change made in those fields included, so that the bundle holds what the install holds.
 ///
-/// <para>The folder is typed in or chosen with the system's folder picker (<see cref="NativePathPicker"/>). It starts as the
+/// <para>The folder is typed in or chosen with the system's folder picker (<see cref="FolderField"/>). It starts as the
 /// install's mission folder, whose bundles the game's Custom Missions window lists, and the export makes that one folder if
 /// the install has none yet; any other has to exist.</para>
 /// </summary>
 internal sealed class BundleExport {
-	private const string BrowseLabel = "Browse...";
-
 	private readonly MissionSaving _saving;
 	private readonly MissionSaving.Prompt _prompt;
 
-	// The about file as the fields show it, the folder typed, the bundle file that folder already holds, looked up as the
-	// folder changes, and the folder picker while it is open.
+	// The about file as the fields show it, the folder, and the bundle file that folder already holds, looked up as the
+	// folder changes.
 	private readonly MissionAboutFields _fields = new();
 	private MissionAbout _about = MissionAbout.Blank;
-	private string? _folder;
+	private readonly FolderField _folder;
 	private (string Folder, string? Existing) _target = ("", null);
-	private Task<string?>? _picking;
+
+	// Whether the prompt has been up before, which keeps the folder it was last left on.
+	private bool _asked;
 
 	/// <param name="saving">The saves, whose mission is exported and whose prompt this one is.</param>
 	public BundleExport(MissionSaving saving) {
 		_saving = saving;
+		_folder = new FolderField("##bundleFolder", "Export Mission Bundle into", problem => saving.TypedProblem = problem);
 		_prompt = new MissionSaving.Prompt("Export Mission Bundle", Draw);
 	}
 
@@ -41,24 +42,17 @@ internal sealed class BundleExport {
 	public void Ask() {
 		var about = Current.About.About;
 		_about = string.IsNullOrEmpty(about.Date) ? about with { Date = MissionAboutFields.Today } : about;
-		_folder ??= _saving.MissionFolder;
+		if (!_asked) {
+			_folder.Folder = _saving.MissionFolder;
+			_asked = true;
+		}
+
 		_target = ("", null);
 		_saving.TypedProblem = null;
 		_saving.Show(_prompt);
 	}
 
 	private void Draw(nint owner) {
-		if (_picking is { IsCompleted: true } picked) {
-			_picking = null;
-			if (picked.IsCompletedSuccessfully && picked.Result is { } pickedFolder) {
-				_folder = pickedFolder;
-				_saving.TypedProblem = null;
-			} else if (picked.IsFaulted) {
-				Console.Error.WriteLine($"The folder picker failed: {picked.Exception?.InnerException?.Message}");
-				_saving.TypedProblem = "The folder picker failed; type the folder instead.";
-			}
-		}
-
 		string file = Current.Name + MissionBundle.Extension;
 		ImGui.TextWrapped($"Writes {file}, one file holding the mission, its text and what it says about itself, into a folder "
 			+ "of your choosing. Exported into this install's MSN folder, it is listed in this game's Custom Missions window "
@@ -68,7 +62,7 @@ internal sealed class BundleExport {
 		}
 
 		EditorDialog.Spacer();
-		bool picking = _picking != null;
+		bool picking = _folder.Picking;
 		ImGui.BeginDisabled(picking);
 		if (_fields.Draw(_about) is { } edited) {
 			_about = edited;
@@ -76,20 +70,8 @@ internal sealed class BundleExport {
 
 		EditorDialog.Spacer();
 		ImGui.Text("Folder:");
-		string typed = _folder ?? "";
-		bool canBrowse = NativePathPicker.IsAvailable;
-		ImGui.SetNextItemWidth(canBrowse ? -EditorText.ButtonRoom(BrowseLabel) : -1f);
-		bool entered = ImGui.InputText("##bundleFolder", ref typed, 260, ImGuiInputTextFlags.EnterReturnsTrue);
-		_folder = typed;
-		string folder = typed.Trim();
-		if (canBrowse) {
-			ImGui.SameLine();
-			if (ImGui.Button(BrowseLabel)) {
-				_saving.TypedProblem = null;
-				_picking = NativePathPicker.PickAsync("Export Mission Bundle into", folder, owner);
-			}
-		}
-
+		bool entered = _folder.Draw(owner);
+		string folder = _folder.Folder;
 		if (_target.Folder != folder) {
 			string path = folder.Length > 0 ? Path.Combine(folder, file) : "";
 			_target = (folder, folder.Length > 0 && File.Exists(path) ? path : null);

@@ -10,10 +10,9 @@ namespace Herculan.Es2.Editor;
 /// a terrain image is (<see cref="TerrainPictures"/>) with its cell size and highest point; replacing it from a terrain
 /// image (<see cref="TerrainImageForm"/>, <see cref="TerrainChanger"/>), the form starting at that cell size and highest
 /// point; and exporting the mission's heightmap as an image, <c>&lt;mission&gt;.png</c> in a folder typed in or chosen with
-/// the system's folder picker (<see cref="NativePathPicker"/>), replacing a file of that name there.
+/// the system's folder picker (<see cref="FolderField"/>), replacing a file of that name there.
 /// </summary>
 internal sealed class TerrainView {
-	private const string BrowseLabel = "Browse...";
 
 	// The picture's side, in pixels on a 100% display (ScaledImGui.Scaled).
 	private const float PictureSize = 200f;
@@ -23,8 +22,7 @@ internal sealed class TerrainView {
 	private readonly TerrainPictures? _pictures;
 	private readonly Func<string> _name;
 	private bool _formStarted;
-	private string _folder = "";
-	private Task<string?>? _picking;
+	private readonly FolderField _folder;
 	private string? _exported;
 
 	// The heightmap pictured, and the own terrain or zone number it was read for; a new own terrain (a replacement, a
@@ -42,6 +40,7 @@ internal sealed class TerrainView {
 		_form = form;
 		_pictures = pictures;
 		_name = name;
+		_folder = new FolderField("##heightmapFolder", "Export heightmap into", problem => _exported = problem);
 	}
 
 	/// <param name="owner">The native window to parent the pickers to on Windows (0 for none).</param>
@@ -129,35 +128,15 @@ internal sealed class TerrainView {
 	}
 
 	private void DrawExport(nint owner) {
-		if (_picking is { IsCompleted: true } picked) {
-			_picking = null;
-			if (picked.IsCompletedSuccessfully && picked.Result is { } folder) {
-				_folder = folder;
-			} else if (picked.IsFaulted) {
-				Console.Error.WriteLine($"The folder picker failed: {picked.Exception?.InnerException?.Message}");
-				_exported = "The folder picker failed; type the folder instead.";
-			}
-		}
-
 		string file = _name() + TerrainImages.PngExtension;
 		ImGui.Separator();
 		ImGui.Text("Export heightmap");
 		ImGui.TextWrapped($"Writes {file}, a grayscale image of the mission's terrain, into a folder.");
-		bool canBrowse = NativePathPicker.IsAvailable;
-		ImGui.BeginDisabled(_picking != null);
-		ImGui.SetNextItemWidth(-(EditorText.ButtonRoom("Export") + (canBrowse ? EditorText.ButtonRoom(BrowseLabel) : 0f)));
-		bool entered = ImGui.InputText("##heightmapFolder", ref _folder, 260, ImGuiInputTextFlags.EnterReturnsTrue);
-		if (canBrowse) {
-			ImGui.SameLine();
-			if (ImGui.Button(BrowseLabel + "##heightmapFolder")) {
-				_exported = null;
-				_picking = NativePathPicker.PickAsync("Export heightmap into", _folder.Trim(), owner);
-			}
-		}
-
+		bool entered = _folder.Draw(owner, room: EditorText.ButtonRoom("Export"));
 		ImGui.SameLine();
+		ImGui.BeginDisabled(_folder.Picking);
 		if (ImGui.Button("Export") || entered) {
-			_exported = Export(_folder.Trim(), file);
+			_exported = Export(_folder.Folder, file);
 		}
 
 		ImGui.EndDisabled();

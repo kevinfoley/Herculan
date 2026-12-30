@@ -11,7 +11,7 @@ namespace Herculan.Es1.Editor;
 /// </summary>
 internal sealed class Es1ObjectView(Es1MissionIndex index, SceneRules rules, PanelLinks links, PointMover mover, TeamField team,
 		ObjectDeleter deleter, MemberMover members, PresentWhenView presentWhen, PresenceEditor presence, RandomTableView tables,
-		ActionEditor actions, StartingConditionField condition, HeadingField heading, Es1TypeEditor types, LoadoutView loadout,
+		ActionEditor actions, StartingConditionField condition, HeadingField heading, RosterTypeEditor types, LoadoutView loadout,
 		RadarSettingField radar, CruiseSpeedField cruise, Es1OrdersView orders, Es1VariableWriteView writes)
 		: ObjectView(index, rules, links, mover, team, deleter, members, presentWhen, presence, tables, actions, condition, heading) {
 	private readonly SceneRules _rules = rules;
@@ -87,7 +87,7 @@ internal sealed class Es1ObjectView(Es1MissionIndex index, SceneRules rules, Pan
 
 	/// <inheritdoc/>
 	protected override void DrawAdvanced(PlacedObject placed, PlannedObject planned) {
-		ImGui.Text($"Type number: {types.Current(planned.Key)}");
+		ImGui.Text($"Type number: {types.Type(planned.Key.Row, planned.Key.Guid, null)}");
 		ImGui.Text($"Hit radius: {placed.HitRadius} units");
 	}
 }

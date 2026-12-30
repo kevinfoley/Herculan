@@ -120,7 +120,7 @@ public static class Es2MissionCheck {
 	private const short HumanSide = 0;
 
 	// Search/destroy, the verb that fights only its subject (docs/retail/simulation/ai-goals.md).
-	private const short SearchDestroy = 0;
+	private const short SearchDestroy = 0, Ram = 1, Guard = 2, Follow = 6;
 
 	private sealed class Checker(Es2MissionLayout layout, MissionFile file, Func<int, bool>? isInvulnerable)
 			: MissionChecker(layout, file) {
@@ -218,6 +218,22 @@ public static class Es2MissionCheck {
 					group.MemberKind, some: some);
 			} else if (group.MemberKind == 0 && !firstOrder && group.MemberRefs.Any(member => Has(MechRow, member))) {
 				Add(MissionCheckKind.HercGroupNoOrder, GroupRow, guid, "it places HERCs, and OrderRefs[0] names no record.", some: some);
+			} else if (group.MemberKind == 1 && group.MemberRefs.Any(member => Has(FlyerRow, member))) {
+				FlyerOrders(guid, group, firstOrder, some);
+			}
+		}
+
+		// Each order of a flyer group that a flyer has no state for, or the lack of a first one.
+		private void FlyerOrders(short guid, MissionGroup164 group, bool firstOrder, bool some) {
+			if (!firstOrder) {
+				Add(MissionCheckKind.FlyerOrder, GroupRow, guid, "it places flyers, and OrderRefs[0] names no record.", -1, some: some);
+			}
+
+			foreach (short order in group.OrderRefs) {
+				if (layout.Entry(OrderRow, order)?.Fields is MissionOrder22 { Verb: Ram or Guard or Follow } fields) {
+					Add(MissionCheckKind.FlyerOrder, GroupRow, guid, $"it places flyers, and order {order}'s Verb {fields.Verb} is none of theirs.",
+						fields.Verb, some: some);
+				}
 			}
 		}
 

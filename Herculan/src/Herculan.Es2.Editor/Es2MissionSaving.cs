@@ -20,7 +20,7 @@ internal sealed class Es2MissionSaving : MissionSaving {
 	private readonly Func<GameContent> _shellContent;
 	private readonly string _handoffDirectory;
 	private readonly Prompt _exportPrompt;
-	private string _typedFolder = "";
+	private readonly FolderField _exportFolder;
 
 	/// <param name="installRoot">The install the missions are saved into.</param>
 	/// <param name="shellContent">VSHELL's mount of the install, whose language picks the text file's extension.</param>
@@ -29,7 +29,8 @@ internal sealed class Es2MissionSaving : MissionSaving {
 		_installRoot = installRoot;
 		_shellContent = shellContent;
 		_handoffDirectory = handoffDirectory;
-		_exportPrompt = new Prompt("Export script.dat", _ => DrawExportFolder());
+		_exportPrompt = new Prompt("Export script.dat", DrawExportFolder);
+		_exportFolder = new FolderField("##folder", "Export script.dat into", problem => TypedProblem = problem);
 	}
 
 	// The open mission, which the saves and exports are only reached with.
@@ -66,6 +67,12 @@ internal sealed class Es2MissionSaving : MissionSaving {
 	/// <inheritdoc/>
 	protected override string BackupOf(string name) =>
 		Path.GetFileName(SavedMissions.MissionPath(_installRoot, name)) + SavedMissions.BackupExtension;
+
+	/// <summary>Whether either name is a campaign mission's, which is loaded with its stage's theater and the career's squad (<see cref="MissionOpener"/>).</summary>
+	/// <param name="name"><inheritdoc cref="MissionSaving.LoadsDifferentlyAs" path="/param[@name='name']/node()"/></param>
+	protected override bool LoadsDifferentlyAs(string name) =>
+		Current.PlayerSquad.PlayerMachine == PlayerMachineSource.CareerSquad
+		|| ShellCampaignLaunch.Find(_shellContent(), name) is var (stage, _) && stage != 0;
 
 	/// <inheritdoc/>
 	protected override IReadOnlyList<string> Check() {
@@ -111,7 +118,7 @@ internal sealed class Es2MissionSaving : MissionSaving {
 		return MissionBundle.Write(mission.Name, msn, texts, mission.About.About, mission.OwnZone);
 	}
 
-	private void DrawExportFolder() {
+	private void DrawExportFolder(nint owner) {
 		ImGui.TextWrapped("Writes the generated script.dat and mission.str, with the squad's player.mec and the mission.var, "
 			+ "into a folder of your choosing, which Herculan.Engine.Host or DBSIM can run. Not the install's DATA folder.");
 		Spacer();
@@ -119,12 +126,22 @@ internal sealed class Es2MissionSaving : MissionSaving {
 			ImGui.SetKeyboardFocusHere();
 		}
 
-		ImGui.SetNextItemWidth(-1f);
-		bool entered = ImGui.InputText("##folder", ref _typedFolder, 260, ImGuiInputTextFlags.EnterReturnsTrue);
+		bool entered = _exportFolder.Draw(owner);
+		bool picking = _exportFolder.Picking;
+		if (picking) {
+			ImGui.TextDisabled("Choose a folder in the window that opened.");
+		}
+
 		DrawProblem();
+		ImGui.BeginDisabled(picking);
 		int chosen = Buttons("Export", "Cancel");
+		ImGui.EndDisabled();
+		if (picking) {
+			return;
+		}
+
 		if (chosen == 0 || entered) {
-			string folder = _typedFolder.Trim();
+			string folder = _exportFolder.Folder;
 			TypedProblem = HandoffExport.WhyNotFolder(folder, _installRoot, _handoffDirectory);
 			if (TypedProblem == null) {
 				RunExport(folder);

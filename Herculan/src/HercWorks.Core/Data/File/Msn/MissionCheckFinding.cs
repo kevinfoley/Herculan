@@ -40,6 +40,12 @@ public enum MissionCheckKind {
 	/// </summary>
 	HercGroupNoOrder,
 
+	/// <summary>
+	/// An ES2 flyer group with no first order, or with an order a flyer has no state for: ram, guard or follow. Either crashes the
+	/// simulator (docs/retail/simulation/ai-flyers.md). The value is the order's verb, or <c>-1</c> for no first order.
+	/// </summary>
+	FlyerOrder,
+
 	/// <inheritdoc cref="ScriptLintKind.UnknownCondition"/>
 	UnknownCondition,
 
@@ -135,6 +141,12 @@ public enum MissionCheckKind {
 	/// (docs/es1/formats/msn-mission-file.md#filtering-random-tables-and-repeats). The value is the target's GUID.
 	/// </summary>
 	TargetLater,
+
+	/// <summary>
+	/// An ES1 group whose target is a HERC in the player's squad alone, in place of which it gets the first HERC the mission built
+	/// (docs/es1/formats/script-dat.md#a-target-that-is-one-of-the-squads-hercs). The value is the HERC's GUID.
+	/// </summary>
+	TargetSquadHerc,
 
 	/// <summary>
 	/// A repeat of a GUID in an ES1 row that the load writes over another record, since a record without a GUID comes before the

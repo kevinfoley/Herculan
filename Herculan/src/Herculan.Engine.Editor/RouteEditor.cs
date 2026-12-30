@@ -92,13 +92,13 @@ public sealed class RouteEditor : RecordEditTool {
 			?? Commit(() => RouteEditing.InsertAfter(_source, route, entry), () => Select(route, waypoint + 1)));
 	}
 
-	/// <summary>Asks for a waypoint of a route to be removed.</summary>
+	/// <summary>Asks for a waypoint of a route to be removed, and the next one selected, or the one before when it was the last.</summary>
 	/// <param name="route">The route's row-8 GUID.</param>
 	/// <param name="waypoint">The waypoint's index.</param>
 	public void RequestRemove(short route, int waypoint) {
 		int entry = Entry(route, waypoint);
 		Ask(() => WhyNoRemove(route, waypoint)
-			?? Commit(() => RouteEditing.RemoveAt(_source, route, entry), () => Select(route, -1)));
+			?? Commit(() => RouteEditing.RemoveAt(_source, route, entry), () => SelectNear(route, waypoint)));
 	}
 
 	/// <summary>Asks for a route to be closed into a loop, or opened.</summary>
@@ -175,6 +175,12 @@ public sealed class RouteEditor : RecordEditTool {
 	// The entry of <route>'s list waypoint <waypoint> comes from, or -1 when it has none.
 	private int Entry(short route, int waypoint) =>
 		_index.Route(route)?.Entries is { } entries && waypoint >= 0 && waypoint < entries.Count ? entries[waypoint] : -1;
+
+	// Selects <route> at <waypoint>, or at its last one when it has fewer; a closed route's last point is its first again.
+	private void SelectNear(short route, int waypoint) {
+		int count = _index.Route(route) is { } placed ? placed.Points.Count - (placed.Closed ? 1 : 0) : 0;
+		Select(route, Math.Min(waypoint, count - 1));
+	}
 
 	// Selects row-8 GUID <route>, at <waypoint> while the route view lists one there.
 	private void Select(short route, int waypoint) =>

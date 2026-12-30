@@ -373,6 +373,9 @@ internal sealed class Es2EditorGame : EditorGame {
 		: [];
 
 	/// <inheritdoc/>
+	public override IReadOnlyList<FloatingWindow> Windows => _mission is { } mission ? [mission.Settings, mission.TerrainWindow] : [];
+
+	/// <inheritdoc/>
 	public override void DrawDifficulty() => _playDifficulty.DrawItems();
 
 	/// <summary>The mission's own theater and time of day, as the editor shows it.</summary>

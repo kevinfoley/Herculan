@@ -27,7 +27,7 @@ internal sealed class Es1TextEditor(Es1MissionDocument source, EditHistory histo
 /// <param name="editor">Makes the edits.</param>
 /// <param name="labels">What the game does with each campaign variable.</param>
 /// <param name="expansion">Whether the install has the Expansion Pack, whose missions have a French and a German text too.</param>
-internal sealed class Es1TextWindow(Func<string> name, Es1MissionDocument source, Es1TextEditor editor, Es1CampaignVariableLabels labels, bool expansion) {
+internal sealed class Es1TextWindow(Func<string> name, Es1MissionDocument source, Es1TextEditor editor, Es1CampaignVariableLabels labels, bool expansion) : FloatingWindow {
 	// Where it first opens and how big, in pixels on a 100% display (ScaledImGui.Scaled).
 	private const float StartWidth = 560f, StartHeight = 680f, NumberWidth = 56f;
 
@@ -50,20 +50,15 @@ internal sealed class Es1TextWindow(Func<string> name, Es1MissionDocument source
 
 	private readonly LineField _fields = new(Letters.Contains);
 	private readonly CampaignVariablePicker _picker = new(labels);
-	private bool _open;
-
-	/// <summary>Opens the window.</summary>
-	public void Open() => _open = true;
 
 	/// <summary>Draws the window, if it is open. Call once per frame, inside the ImGui frame.</summary>
 	public void Draw() {
-		if (!_open) {
+		if (!IsOpen) {
 			return;
 		}
 
 		ImGui.SetNextWindowSize(new Vector2(ScaledImGui.Scaled(StartWidth), ScaledImGui.Scaled(StartHeight)), ImGuiCond.FirstUseEver);
-		ImGui.SetNextWindowPos(ImGui.GetMainViewport().GetCenter(), ImGuiCond.Appearing, new Vector2(0.5f, 0.5f));
-		if (ImGui.Begin("Mission Text", ref _open, ImGuiWindowFlags.NoCollapse)) {
+		if (Begin("Mission Text")) {
 			EditorText.Wrapped($"Mission {name()}");
 			EditorText.Reason(editor.Failure, "Not changed: ");
 			if (DrawLanguage()) {
@@ -73,7 +68,7 @@ internal sealed class Es1TextWindow(Func<string> name, Es1MissionDocument source
 			}
 		}
 
-		ImGui.End();
+		End();
 	}
 
 	// The language edited, with a start for one the mission has no text in. Answers whether there is a text to draw.
@@ -211,6 +206,8 @@ internal sealed class Es1TextWindow(Func<string> name, Es1MissionDocument source
 				editor.Request(mission => Es1TextEditing.SetText(mission, at, index, typed));
 			}
 
+			NoteLineBreaks(texts[i]);
+
 			if (ImGui.SmallButton("Add a varying passage")) {
 				editor.Request(mission => Es1TextEditing.AddChoice(mission, at, index, NewVariable));
 			}
@@ -264,6 +261,8 @@ internal sealed class Es1TextWindow(Func<string> name, Es1MissionDocument source
 				Set(edited => edited.Options[option].Text = typed);
 			}
 
+			NoteLineBreaks(shown.Text);
+
 			ImGui.PopID();
 		}
 
@@ -281,6 +280,13 @@ internal sealed class Es1TextWindow(Func<string> name, Es1MissionDocument source
 		}
 
 		ImGui.Unindent();
+	}
+
+	// Says what a line break in <text> can do: the box counts its lines from the text's width alone (docs/es1/shell/message-box.md#laying-out-the-text).
+	private static void NoteLineBreaks(string text) {
+		if (text.Contains('\n')) {
+			EditorText.Note("This text has line breaks. In vanilla, they can cut off the end of the text or crash the game.");
+		}
 	}
 
 	private short? DrawNumber(string id, string key, short value) =>

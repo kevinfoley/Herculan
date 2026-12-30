@@ -29,7 +29,7 @@ public sealed record BrowsedMission(string File, bool Saved, bool InArchive, boo
 /// The window only asks; the host does the load (<see cref="TakeRequest"/>) and reports back through <see cref="Loading"/>
 /// and <see cref="Failure"/>.
 /// </summary>
-public sealed class MissionBrowser {
+public sealed class MissionBrowser : FloatingWindow {
 	/// <summary>The extension of a mission's file, the same in both games.</summary>
 	public const string Extension = ".MSN";
 
@@ -43,7 +43,6 @@ public sealed class MissionBrowser {
 	private IReadOnlyList<BrowsedMission>? _missions;
 	private string? _highlighted;
 	private string? _request;
-	private bool _open;
 
 	/// <param name="title">The window's title, as File names it.</param>
 	/// <param name="none">What the window says when it lists no missions.</param>
@@ -108,16 +107,18 @@ public sealed class MissionBrowser {
 	/// <summary>Why the last load failed, shown under the list until another is asked for.</summary>
 	public string? Failure { get; set; }
 
-	/// <summary>Whether the window is up.</summary>
-	public bool IsOpen => _open;
+	/// <summary>Whether no load is under way, which the window waits for.</summary>
+	public override bool CanClose => Loading == null;
 
-	public void Open() {
+	/// <inheritdoc/>
+	public override void Open() {
 		_missions ??= _listMissions();
-		_open = true;
+		base.Open();
 	}
 
-	public void Close() {
-		_open = false;
+	/// <inheritdoc/>
+	public override void Close() {
+		base.Close();
 		Failure = null;
 	}
 
@@ -130,15 +131,12 @@ public sealed class MissionBrowser {
 
 	/// <summary>Draws the window, if it is open. Call once per frame, inside the ImGui frame.</summary>
 	public void Draw() {
-		if (!_open) {
+		if (!IsOpen) {
 			return;
 		}
 
 		ImGui.SetNextWindowSize(new Vector2(ScaledImGui.Scaled(PanelWidth), 0f));
-		ImGui.SetNextWindowPos(ImGui.GetMainViewport().GetCenter(), ImGuiCond.Appearing, new Vector2(0.5f, 0.5f));
-
-		bool stayOpen = true;
-		if (ImGui.Begin(_title, ref stayOpen, ImGuiWindowFlags.NoCollapse | ImGuiWindowFlags.NoResize)) {
+		if (Begin(_title, ImGuiWindowFlags.NoCollapse | ImGuiWindowFlags.NoResize)) {
 			if (Loading != null) {
 				ImGui.TextUnformatted($"Loading {Loading}...");
 			} else {
@@ -146,11 +144,7 @@ public sealed class MissionBrowser {
 			}
 		}
 
-		ImGui.End();
-
-		if (!stayOpen && Loading == null) {
-			Close();
-		}
+		End();
 	}
 
 	private void DrawList() {

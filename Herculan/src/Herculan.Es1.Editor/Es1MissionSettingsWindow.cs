@@ -20,7 +20,7 @@ namespace Herculan.Es1.Editor;
 /// <param name="expansion">Whether the install has the Expansion Pack, and so a second Battleset.</param>
 /// <param name="about">The mission's about file, whose fields come last.</param>
 internal sealed class Es1MissionSettingsWindow(Func<string> name, Es1MissionSettingsEditor editor, Es1ZoneCatalog zones, int theaterCount, Func<bool> campaign, bool expansion,
-		MissionAboutEditor about) {
+		MissionAboutEditor about) : FloatingWindow {
 	// Where it first opens and how big, in pixels on a 100% display (ScaledImGui.Scaled).
 	private const float StartWidth = 460f, StartHeight = 915f;
 
@@ -34,20 +34,15 @@ internal sealed class Es1MissionSettingsWindow(Func<string> name, Es1MissionSett
 	public static IReadOnlyList<string> Theaters { get; } = ["Desert", "Temperate", "Ice", "Urban", "Waste", "Ruins"];
 
 	private readonly MissionAboutFields _aboutFields = new();
-	private bool _open;
-
-	/// <summary>Opens the window.</summary>
-	public void Open() => _open = true;
 
 	/// <summary>Draws the window, if it is open. Call once per frame, inside the ImGui frame.</summary>
 	public void Draw() {
-		if (!_open) {
+		if (!IsOpen) {
 			return;
 		}
 
 		ImGui.SetNextWindowSize(new Vector2(ScaledImGui.Scaled(StartWidth), ScaledImGui.Scaled(StartHeight)), ImGuiCond.FirstUseEver);
-		ImGui.SetNextWindowPos(ImGui.GetMainViewport().GetCenter(), ImGuiCond.Appearing, new Vector2(0.5f, 0.5f));
-		if (ImGui.Begin("Mission Settings", ref _open, ImGuiWindowFlags.NoCollapse)) {
+		if (Begin("Mission Settings")) {
 			EditorText.Wrapped($"Mission {name()}");
 			if (expansion) {
 				EditorText.Note($"It plays in {Es1BattleSets.Of(name())}. {Es1BattleSets.NameNote}");
@@ -60,7 +55,7 @@ internal sealed class Es1MissionSettingsWindow(Func<string> name, Es1MissionSett
 			_aboutFields.DrawSection(about);
 		}
 
-		ImGui.End();
+		End();
 	}
 
 	private void DrawType() {

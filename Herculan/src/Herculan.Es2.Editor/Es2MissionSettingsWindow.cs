@@ -11,7 +11,7 @@ namespace Herculan.Es2.Editor;
 /// (<see cref="PlayableInSettingEditor"/>), then its about file (<see cref="MissionAboutEditor"/>), then its text (<see cref="MissionTextView"/>), with the briefing,
 /// intelligence report and debrief (<see cref="DebriefView"/>) under "Campaign Only".
 /// </summary>
-internal sealed class Es2MissionSettingsWindow {
+internal sealed class Es2MissionSettingsWindow : FloatingWindow {
 	// Where it first opens and how big, in pixels on a 100% display (ScaledImGui.Scaled).
 	private const float StartWidth = 460f;
 	private const float StartHeight = 640f;
@@ -28,7 +28,6 @@ internal sealed class Es2MissionSettingsWindow {
 	private readonly MissionAboutFields _aboutFields = new();
 	private readonly MissionTextView _text;
 	private readonly DebriefView _debrief;
-	private bool _open;
 
 	/// <param name="name">What the window title calls the mission, which a Save As changes.</param>
 	/// <param name="labels">Each theater's label, in theater order (<see cref="TheaterNames.Labels"/>).</param>
@@ -45,21 +44,18 @@ internal sealed class Es2MissionSettingsWindow {
 		_debrief = debrief;
 	}
 
-	public void Open() => _open = true;
-
 	/// <summary>Draws the window, if it is open. Call once per frame, inside the ImGui frame.</summary>
 	public void Draw() {
-		if (!_open) {
+		if (!IsOpen) {
 			return;
 		}
 
 		ImGui.SetNextWindowSize(new Vector2(ScaledImGui.Scaled(StartWidth), ScaledImGui.Scaled(StartHeight)), ImGuiCond.FirstUseEver);
-		ImGui.SetNextWindowPos(ImGui.GetMainViewport().GetCenter(), ImGuiCond.Appearing, new Vector2(0.5f, 0.5f));
-		if (ImGui.Begin("Mission Settings", ref _open, ImGuiWindowFlags.NoCollapse)) {
+		if (Begin("Mission Settings")) {
 			DrawContents();
 		}
 
-		ImGui.End();
+		End();
 	}
 
 	private void DrawContents() {

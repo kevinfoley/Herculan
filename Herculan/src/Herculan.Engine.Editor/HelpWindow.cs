@@ -10,7 +10,7 @@ namespace Herculan.Engine.Editor;
 /// (<see cref="MarkdownDocument"/>), with its sections listed down the left. Choosing a section there, or following a link to
 /// one in the text, scrolls the manual to it, and the list marks the section the manual is scrolled to.
 /// </summary>
-public sealed class HelpWindow {
+public sealed class HelpWindow : FloatingWindow {
 	// In pixels on a 100% display (ScaledImGui.Scaled).
 	private const float StartWidth = 920f;
 	private const float StartHeight = 720f;
@@ -32,14 +32,18 @@ public sealed class HelpWindow {
 	private readonly Lazy<MarkdownDocument?> _manual;
 	private readonly Func<ImFontPtr?> _headingFont;
 	private readonly Func<ImFontPtr?> _italicFont;
-	private bool _open;
 
 	// The heading to scroll the manual to, by anchor, once it is next drawn.
 	private string? _scrollTo;
 
-	// The section the manual is scrolled to, which the contents mark, and the one this frame's drawing has reached so far.
+	// The section the manual is scrolled to, which the contents mark.
 	private string? _current;
-	private string? _reached;
+
+	// Where the manual's blocks stand at one width and text size, down the scrolled region: the top of each, and the bottom of
+	// the last. Laying out the whole manual takes far longer than drawing what is in view, so only a new width or size does it.
+	private sealed record Layout(float Width, float TextSize, float[] Tops, float Bottom);
+
+	private Layout? _layout;
 
 	// The link under the mouse last frame, whose every word is underlined, and the one under it this frame.
 	private string? _hoveredLink;
@@ -54,17 +58,14 @@ public sealed class HelpWindow {
 		_italicFont = italicFont;
 	}
 
-	public void Open() => _open = true;
-
 	/// <summary>Draws the window, if it is open. Call once per frame, inside the ImGui frame.</summary>
 	public void Draw() {
-		if (!_open) {
+		if (!IsOpen) {
 			return;
 		}
 
 		ImGui.SetNextWindowSize(ScaledImGui.Scaled(new Vector2(StartWidth, StartHeight)), ImGuiCond.FirstUseEver);
-		ImGui.SetNextWindowPos(ImGui.GetMainViewport().GetCenter(), ImGuiCond.Appearing, new Vector2(0.5f, 0.5f));
-		if (ImGui.Begin("Help", ref _open, ImGuiWindowFlags.NoCollapse)) {
+		if (Begin("Help")) {
 			if (_manual.Value is { } manual) {
 				float contents = MathF.Min(ScaledImGui.Scaled(ContentsWidth), ImGui.GetContentRegionAvail().X * ContentsShare);
 				if (ImGui.BeginChild("##contents", new Vector2(contents, 0f), ImGuiChildFlags.Border)) {
@@ -83,7 +84,7 @@ public sealed class HelpWindow {
 			}
 		}
 
-		ImGui.End();
+		End();
 	}
 
 	private static MarkdownDocument? ReadManual(Func<Stream?> openManual) {
@@ -142,17 +143,78 @@ public sealed class HelpWindow {
 	}
 
 	private void DrawManual(MarkdownDocument manual) {
-		bool scrolling = _scrollTo != null;
-		_reached = null;
 		_hovering = null;
-		DrawBlocks(manual.Blocks);
+		float width = ImGui.GetContentRegionAvail().X;
+		if (_layout is { } known && known.Width == width && known.TextSize == ImGui.GetFontSize()) {
+			DrawInView(manual.Blocks, known);
+		} else {
+			_layout = LayOut(manual.Blocks, width);
+		}
+
 		_hoveredLink = _hovering;
 
-		// While a scroll is on its way the old position says nothing. At the bottom the last sections cannot reach the
-		// top, so the section last reached, or chosen, stays marked.
-		if (!scrolling && _scrollTo == null && ImGui.GetScrollY() < ImGui.GetScrollMaxY() - 1f) {
-			_current = _reached;
+		// The scroll takes effect next frame, and until then the old position says nothing.
+		if (_scrollTo is { } anchor) {
+			_scrollTo = null;
+			ImGui.SetScrollY(TopOf(manual.Blocks, _layout, anchor));
+			return;
 		}
+
+		// At the bottom the last sections cannot reach the top, so the section last reached, or chosen, stays marked.
+		if (ImGui.GetScrollY() < ImGui.GetScrollMaxY() - 1f) {
+			_current = Reached(manual.Blocks, _layout);
+		}
+	}
+
+	// Draws every block, and answers where each came to stand.
+	private Layout LayOut(IReadOnlyList<MarkdownBlock> blocks, float width) {
+		var tops = new float[blocks.Count];
+		for (int i = 0; i < blocks.Count; i++) {
+			Gap(blocks, i);
+			tops[i] = ImGui.GetCursorPosY();
+			DrawBlock(blocks[i], i);
+		}
+
+		return new Layout(width, ImGui.GetFontSize(), tops, ImGui.GetCursorPosY());
+	}
+
+	// Draws the blocks in view where <layout> has them, and takes up the room of the rest, so the scrollbar stays as it was.
+	private void DrawInView(IReadOnlyList<MarkdownBlock> blocks, Layout layout) {
+		float top = ImGui.GetScrollY();
+		float bottom = top + ImGui.GetWindowHeight();
+		for (int i = 0; i < blocks.Count && layout.Tops[i] < bottom; i++) {
+			if ((i + 1 < blocks.Count ? layout.Tops[i + 1] : layout.Bottom) > top) {
+				ImGui.SetCursorPosY(layout.Tops[i]);
+				DrawBlock(blocks[i], i);
+			}
+		}
+
+		ImGui.SetCursorPosY(layout.Bottom - ImGui.GetStyle().ItemSpacing.Y);
+		ImGui.Dummy(Vector2.Zero);
+	}
+
+	// Where the heading <anchor> names stands.
+	private static float TopOf(IReadOnlyList<MarkdownBlock> blocks, Layout layout, string anchor) {
+		for (int i = 0; i < blocks.Count; i++) {
+			if (blocks[i] is MarkdownHeading heading && heading.Anchor == anchor) {
+				return layout.Tops[i];
+			}
+		}
+
+		return 0f;
+	}
+
+	// The last heading at or above the top of the view, or null when there is none.
+	private static string? Reached(IReadOnlyList<MarkdownBlock> blocks, Layout layout) {
+		float top = ImGui.GetScrollY() + ImGui.GetFontSize();
+		string? reached = null;
+		for (int i = 0; i < blocks.Count && layout.Tops[i] <= top; i++) {
+			if (blocks[i] is MarkdownHeading heading) {
+				reached = heading.Anchor;
+			}
+		}
+
+		return reached;
 	}
 
 	// Scrolls the manual to the heading <anchor> names, if one does.
@@ -165,54 +227,49 @@ public sealed class HelpWindow {
 
 	private void DrawBlocks(IReadOnlyList<MarkdownBlock> blocks) {
 		for (int i = 0; i < blocks.Count; i++) {
-			var block = blocks[i];
-
-			// A gap between blocks, except between the items of one list.
-			if (i > 0 && !(block is MarkdownListItem && blocks[i - 1] is MarkdownListItem)) {
-				ImGui.Spacing();
-			}
-
-			ImGui.PushID(i);
-			switch (block) {
-				case MarkdownHeading heading:
-					DrawHeading(heading, first: i == 0);
-					break;
-				case MarkdownParagraph paragraph:
-					DrawInline(paragraph.Text);
-					break;
-				case MarkdownListItem item:
-					DrawListItem(item);
-					break;
-				case MarkdownQuote quote:
-					DrawQuote(quote);
-					break;
-				case MarkdownTable table:
-					DrawTable(table);
-					break;
-				case MarkdownCode code:
-					DrawCode(code);
-					break;
-				case MarkdownRule:
-					ImGui.Separator();
-					break;
-			}
-
-			ImGui.PopID();
+			Gap(blocks, i);
+			DrawBlock(blocks[i], i);
 		}
+	}
+
+	// The gap before block <index>: one between blocks, except between the items of one list.
+	private static void Gap(IReadOnlyList<MarkdownBlock> blocks, int index) {
+		if (index > 0 && !(blocks[index] is MarkdownListItem && blocks[index - 1] is MarkdownListItem)) {
+			ImGui.Spacing();
+		}
+	}
+
+	private void DrawBlock(MarkdownBlock block, int index) {
+		ImGui.PushID(index);
+		switch (block) {
+			case MarkdownHeading heading:
+				DrawHeading(heading, first: index == 0);
+				break;
+			case MarkdownParagraph paragraph:
+				DrawInline(paragraph.Text);
+				break;
+			case MarkdownListItem item:
+				DrawListItem(item);
+				break;
+			case MarkdownQuote quote:
+				DrawQuote(quote);
+				break;
+			case MarkdownTable table:
+				DrawTable(table);
+				break;
+			case MarkdownCode code:
+				DrawCode(code);
+				break;
+			case MarkdownRule:
+				ImGui.Separator();
+				break;
+		}
+
+		ImGui.PopID();
 	}
 
 	// The top two levels in the larger face, ruled off underneath, and the rest in bold, with more room above the larger.
 	private void DrawHeading(MarkdownHeading heading, bool first) {
-		float top = ImGui.GetCursorPosY();
-		if (top <= ImGui.GetScrollY() + ImGui.GetFontSize()) {
-			_reached = heading.Anchor;
-		}
-
-		if (heading.Anchor == _scrollTo) {
-			ImGui.SetScrollY(top);
-			_scrollTo = null;
-		}
-
 		bool large = heading.Level <= 2;
 		if (large && !first) {
 			ImGui.Dummy(new Vector2(0f, ImGui.GetFontSize() * 0.6f));

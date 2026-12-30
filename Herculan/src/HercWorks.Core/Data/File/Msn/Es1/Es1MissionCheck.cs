@@ -25,6 +25,7 @@ public static class Es1MissionCheck {
 		check.Groups(expansion);
 		check.SquadTarget();
 		check.LaterTargets();
+		check.SquadHercTargets();
 		check.Repeats();
 		check.Conditions();
 		check.Header();
@@ -55,6 +56,25 @@ public static class Es1MissionCheck {
 	/// <summary>Whether a group's record names a target: a record of one of the four kinds a target can be.</summary>
 	/// <param name="group">The group's fields.</param>
 	public static bool HasTarget(Es1Group group) => MissionSchema.SubjectRow(group.Ref4ERow) != null && group.Ref4E != -1;
+
+	/// <summary>
+	/// Whether a HERC is one of the player's squad's, in no other group. The simulator leaves such a HERC's place in the file empty, so a
+	/// group whose target it is gets the first HERC the mission built (docs/es1/formats/script-dat.md#a-target-that-is-one-of-the-squads-hercs).
+	/// </summary>
+	/// <param name="layout">The mission layout.</param>
+	/// <param name="herc">The HERC's GUID.</param>
+	public static bool InSquadAlone(MissionLayout layout, short herc) {
+		var listing = layout.Entries(MissionSchema.GroupRow)
+			.Where(group => group.Fields is Es1Group { MemberKind: 0 } fields && fields.MemberRefs.Contains(herc))
+			.Select(group => group.Guid).ToList();
+		return listing.Count > 0 && listing.All(group => group == layout.Squad);
+	}
+
+	/// <summary>Whether a group's target is a HERC in the player's squad alone (<see cref="InSquadAlone"/>).</summary>
+	/// <param name="layout">The mission layout.</param>
+	/// <param name="group">The group's fields.</param>
+	public static bool TargetsSquadHerc(MissionLayout layout, Es1Group group) =>
+		HasTarget(group) && MissionSchema.SubjectRow(group.Ref4ERow) == MissionSchema.MechRow && InSquadAlone(layout, group.Ref4E);
 
 	/// <summary>Whether the player's squad has a target, in every load or under a condition alone.</summary>
 	/// <param name="layout">The mission layout.</param>
@@ -179,6 +199,15 @@ public static class Es1MissionCheck {
 						$"record {index}'s Ref4E names group {group.Ref4E}, whose first record comes later.", group.Ref4E,
 						some: group.ConditionRef != -1);
 				}
+			}
+		}
+
+		/// <summary>Finds each group record whose target is a HERC in the player's squad alone (<see cref="TargetsSquadHerc"/>).</summary>
+		public void SquadHercTargets() {
+			foreach (var group in file.Groups.Where(group => group.GUID != -1 && TargetsSquadHerc(layout, group))) {
+				Add(MissionCheckKind.TargetSquadHerc, MissionSchema.GroupRow, group.GUID,
+					$"its Ref4E names mech {group.Ref4E}, which only the squad lists, so in play it is the first mech built.", group.Ref4E,
+					some: group.ConditionRef != -1);
 			}
 		}
 

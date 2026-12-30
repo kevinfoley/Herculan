@@ -62,7 +62,6 @@ internal sealed class Es1EditorMission : OpenMission {
 		var members = new MemberMover(new Es1MemberMoves(source), Index, History, Sync);
 		var sides = new SideChanger(source, Index, History, Sync);
 		var orders = new Es1OrderEditor(source, History, Sync);
-		var types = new Es1TypeEditor(source, History, Sync);
 		var fitter = new Es1MachineFitter(source, History, Sync, offers);
 		var rosterTypes = new RosterTypeEditor(source, History, Sync);
 		var radars = new RadarSettingEditor(source, History, Sync);
@@ -98,12 +97,12 @@ internal sealed class Es1EditorMission : OpenMission {
 		var trigger = new Es1TriggerView(Index, actions, Selection, links,
 			new Es1TriggerThenList(Index, actions, links, writes, tables.PicksArrival));
 		var placed = new Es1ObjectView(Index, Rules, links, Mover, team, deleter, members, presentWhen, presence, tableView, actions,
-			new StartingConditionField(startingConditions, sentences), heading, types,
+			new StartingConditionField(startingConditions, sentences), heading, rosterTypes,
 			new LoadoutView(tableEditor, randomTables, links,
 				new Es1RosterFitView(fitter, rosterTypes, tableEditor, catalog, Presets, Hardpoints), tableView),
 			new Es1RadarSettingField(radars, sentences), new Es1CruiseSpeedField(speeds, sentences), ordersView, writes);
 		var group = new Es1GroupView(Index, Rules, links, Mover, team, presentWhen, presence, actions, sharers, heading,
-			new FormationField(formations), new Es1GroupSlotsView(source, Index, links, deleter, catalog, types, Placers), groupDeleter,
+			new FormationField(formations), new Es1GroupSlotsView(source, Index, links, deleter, catalog, rosterTypes, fitter, Placers), groupDeleter,
 			ordersView, writes);
 		var route = new Es1RouteView(Index, Rules, Selection, Mover, routes, Placing, orders, links, sharers, tableView.DrawRouteTable);
 		var area = new TriggerAreaView(Index, Rules, Mover, areas, AreaPlacing, actions, trigger.DrawSummary, links, sharers);
@@ -141,7 +140,7 @@ internal sealed class Es1EditorMission : OpenMission {
 			new ConditionSection(Index, Selection, conditions),
 		]);
 		Tools = [
-			About, Mover, sides, deleter, groupDeleter, members, orders, types, fitter, rosterTypes, radars, speeds, formations, startingConditions, headings,
+			About, Mover, sides, deleter, groupDeleter, members, orders, fitter, rosterTypes, radars, speeds, formations, startingConditions, headings,
 			actions, writeEditor, texts, settings, conditions, tableEditor, presence, .. Placers.Values, routes, areas, Placing, AreaPlacing,
 			UnusedPoints, ZoneShapes,
 		];

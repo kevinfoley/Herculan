@@ -61,8 +61,9 @@ public sealed class EditorHost {
 	// frame and its render, would leave the rest of the frame calling into a destroyed context.
 	private bool _closePending;
 
-	// A mission a browser asked to open, and that browser, which says it is loading and why a load failed.
-	private sealed record LoadRequest(string File, MissionBrowser From);
+	// A mission a browser asked to open, that browser, which says it is loading and why a load failed, and whether the camera
+	// stays where it is.
+	private sealed record LoadRequest(string File, MissionBrowser From, bool KeepView = false);
 
 	// A load a browser asked for. It runs at the start of the frame after the second that drew the browser's "Loading"
 	// line, so the window says what it is doing before it stops to do it: ImGui hides a window it has just created, whose
@@ -142,6 +143,7 @@ public sealed class EditorHost {
 		_saving.Saved += _volBrowser.Refresh;
 		_saving.Saved += _customBrowser.Refresh;
 		_saving.Saved += () => Remember(_saving.Mission?.Name);
+		_saving.ReopenNeeded += name => QueueLoad(name, keepView: true);
 
 		Console.WriteLine($"{ProgramTitle} on {launch.InstallRoot}");
 		OpenFirst(launch.Mission);
@@ -198,15 +200,15 @@ public sealed class EditorHost {
 	}
 
 	// Puts up the list holding <name>, Load custom mission's or else Load from VOL's, and loads it as a pick from that list
-	// is, asking nothing; whether a list holds it.
-	private bool QueueLoad(string name) {
+	// is, asking nothing, the camera staying where it is when <keepView>; whether a list holds it.
+	private bool QueueLoad(string name, bool keepView = false) {
 		var browser = _customBrowser.Find(name) != null ? _customBrowser : _volBrowser;
 		if (browser.Find(name) is not { } found) {
 			return false;
 		}
 
 		OpenBrowser(browser);
-		_pendingLoad = new LoadRequest(found.File, browser);
+		_pendingLoad = new LoadRequest(found.File, browser, keepView);
 		browser.Loading = found.File;
 		return true;
 	}
@@ -362,8 +364,8 @@ public sealed class EditorHost {
 		bool escapeFree = escapePressed && !_saving.IsOpen && !_newMission.IsOpen && _mission?.HasPrompt != true
 			&& _mission?.Modes.Any(mode => mode.Asking) != true && !_playInGame.Running
 			&& (_imgui == null || (!ImGui.GetIO().WantCaptureKeyboard && !ImGui.IsPopupOpen("", ImGuiPopupFlags.AnyPopup)));
-		// Esc ends what is being placed or dragged, and goes no further.
-		if (escapeFree && _mission?.Modes.Any(mode => mode.Escape()) != true) {
+		// Esc ends what is being placed or dragged, else closes the floating window in front, else leaves the editor.
+		if (escapeFree && _mission?.Modes.Any(mode => mode.Escape()) != true && !CloseFrontWindow()) {
 			var exit = _launch.FromGame ? EditorExit.BackToGame : EditorExit.Closed;
 			if (_saving.Leave(_launch.FromGame ? "returning to the game" : "quitting", () => Close(exit))) {
 				return;
@@ -397,6 +399,19 @@ public sealed class EditorHost {
 				mode.Update(input, deltaSeconds);
 			}
 		}
+	}
+
+	// Closes the floating window in front, unless it is a mission list whose load is under way. Answers whether one is open.
+	private bool CloseFrontWindow() {
+		if (FloatingWindow.InFront([_volBrowser, _customBrowser, _settingsPanel, _help, .. _game.Windows]) is not { } window) {
+			return false;
+		}
+
+		if (window.CanClose) {
+			window.Close();
+		}
+
+		return true;
 	}
 
 	// The view, the pointer and the keyboard as they stand, for a viewport mode.
@@ -760,7 +775,7 @@ public sealed class EditorHost {
 			return;
 		}
 
-		SwapTo(opened);
+		SwapTo(opened, request.KeepView);
 		_saving.Mission = opened;
 		request.From.Close();
 		Remember(name);
@@ -785,13 +800,15 @@ public sealed class EditorHost {
 		_newMission.Close();
 	}
 
-	// Puts <opened> in the editor in place of the open mission, with the camera where its scene starts.
-	private void SwapTo(OpenMission opened) {
+	// Puts <opened> in the editor in place of the open mission, with the camera where its scene starts unless <keepView>.
+	private void SwapTo(OpenMission opened, bool keepView = false) {
 		_mission = opened;
 		opened.Selection.FocusRequested += Frame;
 		_game.Show(opened);
-		var (position, heading) = opened.StartView;
-		_editorCamera.ResetTo(position, heading);
+		if (!keepView) {
+			var (position, heading) = opened.StartView;
+			_editorCamera.ResetTo(position, heading);
+		}
 	}
 
 	// Draws the main menu bar and returns its height, which is what the rest of the frame's overlays

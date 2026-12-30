@@ -162,6 +162,9 @@ public abstract class EditorGame : IDisposable {
 	/// <summary>The Mission Settings menu's items, with a mission shown; the menu is disabled without any.</summary>
 	public abstract IReadOnlyList<EditorMenuItem> MissionSettingsItems { get; }
 
+	/// <summary>The game's windows that float over the shown mission, open or not; none without one.</summary>
+	public abstract IReadOnlyList<FloatingWindow> Windows { get; }
+
 	/// <summary>Draws the choice of difficulty Play plays at, inside the open Play menu.</summary>
 	public abstract void DrawDifficulty();
 

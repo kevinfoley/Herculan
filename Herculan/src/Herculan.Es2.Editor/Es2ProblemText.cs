@@ -35,6 +35,11 @@ internal sealed class Es2ProblemText : MissionProblemText {
 			$"{who} has neither a heading nor a first order, so the mission crashes as it loads: give it a first order.",
 		MissionCheckKind.HercGroupNoOrder =>
 			$"{who} has no first order, so the mission crashes once its HERCs start to act: give it a first order.",
+		MissionCheckKind.FlyerOrder when found.Value == -1 =>
+			$"{who} has no first order, so in vanilla the mission crashes once its flyers start to act: give it a first order.",
+		MissionCheckKind.FlyerOrder =>
+			$"{who} has the order \"{Es2Vocabulary.OrderVerb((short)found.Value)}\", which crashes the mission in vanilla once its flyers take it: choose "
+			+ "another order.",
 		MissionCheckKind.UnknownCondition =>
 			$"{who} asks a test the mission has no case for ({found.Value}), so it answers as the one before it does: choose "
 			+ "one under \"What happens\".",

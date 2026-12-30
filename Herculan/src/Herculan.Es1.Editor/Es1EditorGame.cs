@@ -243,6 +243,9 @@ internal sealed class Es1EditorGame : EditorGame {
 	/// <inheritdoc/>
 	public override IReadOnlyList<EditorMenuItem> MissionSettingsItems => _mission is { } mission ? [new("General", mission.Settings.Open), new("Text", mission.Text.Open)] : [];
 
+	/// <inheritdoc/>
+	public override IReadOnlyList<FloatingWindow> Windows => _mission is { } mission ? [mission.Settings, mission.Text] : [];
+
 	/// <summary>Draws nothing: Play takes the difficulty the game's own MISSION PARAMS menu last set (docs/es1/shell/single-mission.md).</summary>
 	public override void DrawDifficulty() {
 	}

@@ -267,25 +267,6 @@ public static class Es1UnitGroups {
 	}
 
 	/// <summary>
-	/// Makes a unit another type, as one <see cref="MissionDocument.Change"/>. A HERC takes the weapon fit and ammunition a new
-	/// one of the chassis gets, since a fit belongs to its chassis's hardpoints.
-	/// </summary>
-	/// <param name="document">The mission document.</param>
-	/// <param name="row">The unit's roster row.</param>
-	/// <param name="unit">The unit's GUID.</param>
-	/// <param name="type">The type, one <see cref="Knows"/> has a record for.</param>
-	public static MsnEdit SetType(Es1MissionDocument document, int row, short unit, short type) => document.Change(() => {
-		document.SetField(Es1Field.RosterType(row), unit, type);
-		if (row == MissionSchema.MechRow) {
-			var (weapons, ammunition) = Fits[type];
-			for (int hardpoint = 0; hardpoint < weapons.Length; hardpoint++) {
-				document.SetField(Es1Field.MechWeapon(hardpoint), unit, weapons[hardpoint]);
-				document.SetField(Es1Field.MechAmmunition(hardpoint), unit, ammunition[hardpoint]);
-			}
-		}
-	});
-
-	/// <summary>
 	/// The group of one new unit, with its first order. A Cybrid group is sent against the player's squad: HERCs search and destroy
 	/// it, the most common order with a target (34 of 517), and flyers patrol with it as their target (148 of 323). A human group
 	/// patrols with no target, which is this editor's choice: retail has 24 human HERC groups with no common order, and no human

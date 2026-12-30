@@ -105,6 +105,10 @@ public abstract class MissionSaving {
 	/// <param name="name">The mission's name.</param>
 	protected abstract string BackupOf(string name);
 
+	/// <summary>Whether the game loads the open mission differently under a new name, so that what the editor shows of it is out of date.</summary>
+	/// <param name="name">The new name.</param>
+	protected virtual bool LoadsDifferentlyAs(string name) => false;
+
 	/// <summary>What the mission check finds in the open mission, one sentence each.</summary>
 	protected abstract IReadOnlyList<string> Check();
 
@@ -141,6 +145,12 @@ public abstract class MissionSaving {
 
 	/// <summary>Raised after a Save or a Save As has written the mission.</summary>
 	public event Action? Saved;
+
+	/// <summary>
+	/// Raised after <see cref="Saved"/>, with the mission's new name, when a Save As gave it one the game loads differently
+	/// (<see cref="LoadsDifferentlyAs"/>), so that it has to be opened again.
+	/// </summary>
+	public event Action<string>? ReopenNeeded;
 
 	/// <summary>The mission saved, or null with none open. Opening one takes it as saved.</summary>
 	public OpenMission? Mission {
@@ -430,10 +440,15 @@ public abstract class MissionSaving {
 			return;
 		}
 
+		bool reopen = !request.Name.Equals(mission.Name, StringComparison.OrdinalIgnoreCase) && LoadsDifferentlyAs(request.Name);
 		mission.Name = request.Name;
 		mission.History.MarkSaved();
 		Close();
 		Saved?.Invoke();
+		if (reopen) {
+			ReopenNeeded?.Invoke(request.Name);
+		}
+
 		request.Then?.Invoke();
 	}
 

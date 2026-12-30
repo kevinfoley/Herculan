@@ -7,7 +7,7 @@ namespace Herculan.Es1.Editor;
 
 /// <summary>ES1's member slots: as many as its formation places, each a type of the group's kind.</summary>
 internal sealed class Es1GroupSlotsView(Es1MissionDocument source, MissionIndex index, PanelLinks links, ObjectDeleter deleter,
-		Es1UnitCatalog catalog, Es1TypeEditor types, IReadOnlyDictionary<int, Es1UnitPlacer> placers)
+		Es1UnitCatalog catalog, RosterTypeEditor types, MachineFitter fitter, IReadOnlyDictionary<int, Es1UnitPlacer> placers)
 		: GroupSlotsView(source, index, links, deleter) {
 	/// <inheritdoc/>
 	protected override int Places(PlannedGroup group) => Es1UnitGroups.Places(source, group.MemberRow);
@@ -21,15 +21,22 @@ internal sealed class Es1GroupSlotsView(Es1MissionDocument source, MissionIndex 
 
 	/// <inheritdoc/>
 	protected override SlotMember Member(PlannedGroup group, PlannedObject member) {
-		int type = types.Current(member.Key);
-		return new SlotMember(type, catalog.NameOf(member.Key.Row, type), Offered(group), null, types.Drawn(member.Key));
+		int type = types.Type(member.Key.Row, member.Key.Guid, null);
+		bool drawn = source.Layout.Entry(member.Key.Row, member.Key.Guid)?.Presence.Picks.Count > 0;
+		return new SlotMember(type, catalog.NameOf(member.Key.Row, type), Offered(group), null, drawn);
 	}
 
 	/// <inheritdoc/>
-	protected override void RequestType(ObjectKey key, int type) => types.Request(key, type);
+	protected override void RequestType(ObjectKey key, int type) {
+		if (key.Row == MissionSchema.MechRow) {
+			fitter.RequestChassis(key.Guid, type);
+		} else {
+			types.RequestType(key.Row, key.Guid, type);
+		}
+	}
 
 	/// <inheritdoc/>
-	protected override string? TypeFailure(PlannedGroup group) => types.Failure;
+	protected override string? TypeFailure(PlannedGroup group) => group.MemberRow == MissionSchema.MechRow ? fitter.Failure : types.Failure;
 
 	private IEnumerable<SlotType> Offered(PlannedGroup group) => placers.ContainsKey(group.MemberRow)
 		? catalog.Of(group.MemberRow).Where(entry => Es1UnitCatalog.Offers(group.MemberRow, entry.Type, group.Team))

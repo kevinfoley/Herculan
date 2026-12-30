@@ -77,11 +77,16 @@ internal sealed class Es1OrdersView(Es1MissionIndex index, Es1OrderEditor editor
 			ImGui.EndCombo();
 		}
 
+		if (Es1MissionCheck.TargetsSquadHerc(index.Layout, fields)) {
+			EditorText.Problem("This target is one of the player's squad. In play, the target is the first HERC the mission places instead. "
+				+ "Choose the squad's group.");
+		}
+
 		EditorText.Reason(editor.Failure, "Not changed: ");
 		ImGui.PopID();
 	}
 
-	// Every other group, then every unit outside this group.
+	// Every other group, then every unit outside this group but the squad's HERCs, which cannot be a target (Es1MissionCheck.InSquadAlone).
 	private void DrawTargets(Es1PlannedGroup group) {
 		var fields = group.Fields;
 		if (ImGui.Selectable("None", !Es1MissionCheck.HasTarget(fields))) {
@@ -96,7 +101,8 @@ internal sealed class Es1OrdersView(Es1MissionIndex index, Es1OrderEditor editor
 		}
 
 		ImGui.TextDisabled("One unit");
-		foreach (var unit in index.Plan.Objects.Where(unit => unit.Group != group.Guid)) {
+		foreach (var unit in index.Plan.Objects.Where(unit => unit.Group != group.Guid
+				&& !(unit.Key.Row == MissionSchema.MechRow && Es1MissionCheck.InSquadAlone(index.Layout, unit.Key.Guid)))) {
 			short kind = (short)(unit.Key.Row - MissionSchema.MechRow + 1);
 			if (NameText.Selectable(links.Names.Object(unit.Key), $"unit{unit.Key.Row}.{unit.Key.Guid}",
 					fields.Ref4ERow == kind && fields.Ref4E == unit.Key.Guid)) {

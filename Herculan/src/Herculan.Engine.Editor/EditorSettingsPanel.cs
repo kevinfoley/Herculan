@@ -11,9 +11,9 @@ namespace Herculan.Engine.Editor;
 /// <para>Edits land on the live <see cref="EditorSettings"/> immediately, so a setting shows its
 /// effect while the panel is still open. What makes Cancel possible is the snapshot
 /// taken when the panel opens: Save writes the current values to disk and closes, Cancel restores
-/// the snapshot and closes, and closing the window by its title-bar button is a Cancel.</para>
+/// the snapshot and closes, and closing the window by its title-bar button or Esc is a Cancel.</para>
 /// </summary>
-public sealed class EditorSettingsPanel {
+public sealed class EditorSettingsPanel : FloatingWindow {
 	// In pixels on a 100% display (ScaledImGui.Scaled).
 	private const float PanelWidth = 300f;
 
@@ -34,8 +34,9 @@ public sealed class EditorSettingsPanel {
 	/// Opens the panel, taking the snapshot Cancel restores. Opening an already-open panel keeps the
 	/// original snapshot rather than adopting the half-made edits as the new baseline.
 	/// </summary>
-	public void Open() {
+	public override void Open() {
 		_snapshot ??= _settings.EditedValues();
+		base.Open();
 	}
 
 	/// <summary>
@@ -56,7 +57,7 @@ public sealed class EditorSettingsPanel {
 
 	/// <summary>Draws the panel, if it is open. Call once per frame, inside the ImGui frame.</summary>
 	public void Draw() {
-		if (_snapshot == null) {
+		if (!IsOpen) {
 			return;
 		}
 
@@ -64,10 +65,7 @@ public sealed class EditorSettingsPanel {
 		// whatever height its settings need, at least as wide as the Cybrid Loadouts line.
 		float width = MathF.Max(ScaledImGui.Scaled(PanelWidth), CybridLoadoutsWidth() + ImGui.GetStyle().WindowPadding.X * 2f);
 		ImGui.SetNextWindowSize(new Vector2(width, 0f));
-		ImGui.SetNextWindowPos(ImGui.GetMainViewport().GetCenter(), ImGuiCond.Appearing, new Vector2(0.5f, 0.5f));
-
-		bool stayOpen = true;
-		if (ImGui.Begin("Editor Settings", ref stayOpen, ImGuiWindowFlags.NoCollapse | ImGuiWindowFlags.NoResize)) {
+		if (Begin("Editor Settings", ImGuiWindowFlags.NoCollapse | ImGuiWindowFlags.NoResize)) {
 			ImGui.AlignTextToFramePadding();
 			ImGui.Text(CybridLoadoutsLabel);
 			ImGui.SameLine();
@@ -89,18 +87,15 @@ public sealed class EditorSettingsPanel {
 			if (row.Button("Save")) {
 				_settings.Save();
 				_snapshot = null;
+				Close();
 			}
 
 			if (row.Button("Cancel")) {
-				Cancel();
+				Close();
 			}
 		}
 
-		ImGui.End();
-
-		if (!stayOpen && _snapshot != null) {
-			Cancel();
-		}
+		End();
 	}
 
 	private const string CybridLoadoutsLabel = "Cybrid Loadouts:";
@@ -113,10 +108,13 @@ public sealed class EditorSettingsPanel {
 			+ Radio("Unrestricted");
 	}
 
-	private void Cancel() {
+	/// <summary>Closes the panel, putting back the values it opened on unless they were saved.</summary>
+	public override void Close() {
 		if (_snapshot != null) {
 			_settings.Restore(_snapshot);
 			_snapshot = null;
 		}
+
+		base.Close();
 	}
 }

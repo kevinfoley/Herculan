@@ -51,6 +51,9 @@ internal sealed class Es1ProblemText : MissionProblemText {
 		MissionCheckKind.TargetLater =>
 			$"{who} loses its target, {_names.GroupInSentence((short)found.Value)}, which comes later in the mission file than the "
 			+ "group does: choose it again under \"Target\".",
+		MissionCheckKind.TargetSquadHerc =>
+			$"{who} has a target in the player's squad, and in play its target is the first HERC the mission places instead: choose "
+			+ "the squad's group under \"Target\".",
 		MissionCheckKind.RepeatMisplaced =>
 			$"{who} is set by two records, and in play the second changes another {Thing(found.Row)} instead, so both differ from "
 			+ "what the editor shows.",
