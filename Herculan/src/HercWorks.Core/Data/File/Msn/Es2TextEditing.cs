@@ -53,7 +53,7 @@ public readonly record struct TextOwner(int Row, int Record, MissionTextList? Li
 /// remove moves every later line up a slot.</item>
 /// </list>
 /// </summary>
-public static class MissionTextEditing {
+public static class Es2TextEditing {
 	/// <summary>The <c>mission.str</c> lines DBSIM reads: <c>StringTable_LoadGroup</c>'s count of <c>0x32</c>.</summary>
 	public const int LineCap = 50;
 
@@ -313,7 +313,7 @@ public static class MissionTextEditing {
 	/// <summary>
 	/// The index of the mission's text package (<see cref="PackageRecord"/>), appended when it has none: unconditioned, every
 	/// slot empty and no briefing movie, the shape and values of <c>TRAIN5.MSN</c>'s, as File &gt; New mission writes one
-	/// (<see cref="NewMission"/>). Its condition must be <c>-1</c>, as all 60 retail records' is
+	/// (<see cref="Es2NewMission"/>). Its condition must be <c>-1</c>, as all 60 retail records' is
 	/// (<c>HercWorks.Query values --row 4 --field ConditionRef</c>): a record whose condition fails still writes block 13 when
 	/// it is the first read, its ids not renumbered (<c>MsnGen_ParseMsnFile</c> (<c>00417b67</c>)). A movie ref of <c>-1</c> is
 	/// left <c>-1</c> by the load, as 8 of the 60 carry it. Made inside the caller's change.

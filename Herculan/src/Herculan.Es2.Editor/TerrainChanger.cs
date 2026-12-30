@@ -16,7 +16,7 @@ namespace Herculan.Es2.Editor;
 /// <see cref="EditHistory">undo history</see>, as the Terrain window asks (<see cref="MissionTerrainWindow"/>).
 ///
 /// <para>A replacement plays as the zone the mission already has of its own, or else as the highest number no zone of the
-/// install has (<see cref="ZoneCatalog.FreeZone"/>), which it writes as the mission's zone, header word 1
+/// install has (<see cref="Es2ZoneCatalog.FreeZone"/>), which it writes as the mission's zone, header word 1
 /// (<see cref="Es2MissionDocument.SetHeaderWord"/>). The scene's terrain is swapped in place
 /// (<see cref="MissionScene.ReplaceTerrain"/>), painted and levelled for the structures and pads where they stand, and
 /// everything is stood on it again. <see cref="WorldChanged"/> then tells whatever has the scene uploaded to upload it
@@ -58,7 +58,7 @@ internal sealed class TerrainChanger : IEditorTool {
 	/// <param name="content">DBSIM's mount, which holds the archive's zones.</param>
 	/// <param name="leveller">What levels the ground under the structures, which takes a replaced or put-back terrain as levelled (<see cref="TerrainLeveller.Reset"/>).</param>
 	/// <param name="detailLevel">The terrain detail setting the mission's terrain was loaded at (<see cref="TerrainDetail"/>).</param>
-	/// <param name="freeZone">The number a mission's own terrain is played as when it has none yet (<see cref="ZoneCatalog.FreeZone"/>).</param>
+	/// <param name="freeZone">The number a mission's own terrain is played as when it has none yet (<see cref="Es2ZoneCatalog.FreeZone"/>).</param>
 	public TerrainChanger(GameContent content, Es2MissionDocument source, MissionScene scene, Es2MissionIndex index, EditHistory history,
 			TerrainLeveller leveller, Es2SceneSync sync, MissionOverlay overlay, TerrainMaterialTable materials, int detailLevel,
 			Func<short> freeZone) {
@@ -89,14 +89,14 @@ internal sealed class TerrainChanger : IEditorTool {
 	public ZoneFiles? OwnZone { get; private set; }
 
 	/// <summary>The zone the mission is played in: the launch's header word (<see cref="Es2MissionDocument.LaunchHeader"/>).</summary>
-	public short Zone => _source.LaunchHeader[ZoneCatalog.ZoneWord];
+	public short Zone => _source.LaunchHeader[Es2ZoneCatalog.ZoneWord];
 
 	/// <summary>The cell size shift and height scale of the terrain the mission has (<see cref="HeightGrid"/>).</summary>
 	public (int CellSizeShift, int HeightScale) Scale => (_scene.World.Terrain.CellSizeShift, _scene.World.Terrain.HeightScale);
 
 	/// <summary>Why the terrain cannot be replaced, or null when it can.</summary>
 	public string? WhyFixed =>
-		_source.Generation.Header[ZoneCatalog.ZoneWord] != null ? "The launch sets the zone." : null;
+		_source.Generation.Header[Es2ZoneCatalog.ZoneWord] != null ? "The launch sets the zone." : null;
 
 	/// <summary>Why the last replacement asked for could not be made, or null.</summary>
 	public string? Failure { get; private set; }
@@ -160,7 +160,7 @@ internal sealed class TerrainChanger : IEditorTool {
 		try {
 			change = _source.Change(() => {
 				if (number != Zone) {
-					_source.SetHeaderWord(ZoneCatalog.ZoneWord, number);
+					_source.SetHeaderWord(Es2ZoneCatalog.ZoneWord, number);
 				}
 
 				if (dx != 0 || dy != 0) {
@@ -211,7 +211,7 @@ internal sealed class TerrainChanger : IEditorTool {
 		return null;
 	}
 
-	private static string Meters(int worldUnits) => MeasureText.Metres(worldUnits, "#,0");
+	private static string Meters(int worldUnits) => MeasureText.Meters(worldUnits, "#,0");
 
 	/// <summary>
 	/// Gives a mission that plays on an archive zone a terrain of its own, a copy of that zone's heightmap at the terrain's
@@ -240,7 +240,7 @@ internal sealed class TerrainChanger : IEditorTool {
 		short number = _freeZone();
 		MsnEdit change;
 		try {
-			change = _sync.Run(() => _source.Change(() => _source.SetHeaderWord(ZoneCatalog.ZoneWord, number)));
+			change = _sync.Run(() => _source.Change(() => _source.SetHeaderWord(Es2ZoneCatalog.ZoneWord, number)));
 		} catch (Exception ex) when (RecordEditTool.IsRefusal(ex)) {
 			return ex.Message;
 		}

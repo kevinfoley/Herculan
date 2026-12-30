@@ -9,13 +9,13 @@ namespace Herculan.Es2.Editor;
 /// One terrain zone the install has, which File &gt; New mission can put a mission in: its number, as the
 /// <c>script.dat</c> header names it, and its size in world units.
 /// </summary>
-internal sealed record ZoneChoice(short Zone, int Width, int Height) {
-	/// <summary>The retail missions played in it, by name (<see cref="ZoneCatalog"/>); empty for none.</summary>
+internal sealed record Es2ZoneChoice(short Zone, int Width, int Height) {
+	/// <summary>The retail missions played in it, by name (<see cref="Es2ZoneCatalog"/>); empty for none.</summary>
 	public IReadOnlyList<string> UsedBy { get; init; } = [];
 
 	/// <summary>The zone, its size and the retail missions played in it: "Zone 502 (12.6 by 12.6 km): used by C5_02, C5_04".</summary>
 	public string Label =>
-		$"Zone {Zone} ({MeasureText.Kilometres(Width)} by {MeasureText.Kilometres(Height)} km): "
+		$"Zone {Zone} ({MeasureText.Kilometers(Width)} by {MeasureText.Kilometers(Height)} km): "
 		+ (UsedBy.Count > 0 ? $"used by {string.Join(", ", UsedBy)}" : "used by no vanilla mission");
 }
 
@@ -31,8 +31,8 @@ internal static class MissionZones {
 
 	/// <summary>Every zone the simulator, DBSIM's mount, holds both readable resources of, in number order.</summary>
 	/// <param name="simulator">DBSIM's mount.</param>
-	public static IReadOnlyList<ZoneChoice> List(GameContent simulator) {
-		var zones = new List<ZoneChoice>();
+	public static IReadOnlyList<Es2ZoneChoice> List(GameContent simulator) {
+		var zones = new List<Es2ZoneChoice>();
 		foreach (string name in simulator.ListFolder(TerrainZoneLoader.HeaderFolder)) {
 			if (name.StartsWith(ZonePrefix, StringComparison.OrdinalIgnoreCase)
 					&& name.EndsWith(HeaderExtension, StringComparison.OrdinalIgnoreCase)
@@ -42,7 +42,7 @@ internal static class MissionZones {
 					&& Heightmap(simulator, zone) is { } heightmap) {
 				// The grid's size is the heightmap's own, as the game takes it; the header's copies are not read.
 				var (widthShift, heightShift) = TerrainZoneLoader.GridShifts(heightmap);
-				zones.Add(new ZoneChoice(zone, 1 << (widthShift + header.CellSizeShift), 1 << (heightShift + header.CellSizeShift)));
+				zones.Add(new Es2ZoneChoice(zone, 1 << (widthShift + header.CellSizeShift), 1 << (heightShift + header.CellSizeShift)));
 			}
 		}
 

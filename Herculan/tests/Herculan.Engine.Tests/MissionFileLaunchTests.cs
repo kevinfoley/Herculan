@@ -110,8 +110,8 @@ public class MissionFileLaunchTests {
 		Assert.True(script != null, failure);
 		var simulator = GameInstall.MountSimulator(root);
 		var archived = new ArchivedMissions(() => shell);
-		var mission = EditorMission.Open(simulator, script, "C1_07", directory, document!, squad!, () => shell,
-			new CybridWeapons(simulator, archived), new ZoneCatalog(simulator, archived));
+		var mission = Es2EditorMission.Open(simulator, script, "C1_07", directory, document!, squad!, () => shell,
+			new CybridWeapons(simulator, archived), new Es2ZoneCatalog(simulator, archived));
 		Assert.All(new short[] { 69, 70, 71 }, guid => Assert.NotNull(mission.Index.ObjectOf(new ObjectKey(12, guid))));
 
 		var opened = mission.Index.Objects.ToList();

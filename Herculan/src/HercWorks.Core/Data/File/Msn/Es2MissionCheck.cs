@@ -15,7 +15,7 @@ namespace HercWorks.Core.Data.File.Msn;
 /// A ref counts as missing when no record of the row it names carries the GUID at all; one whose records are present only
 /// under other conditions is not checked.</para>
 /// </summary>
-public static class MissionCheck {
+public static class Es2MissionCheck {
 	private const int ConditionRow = MissionSchema.ConditionRow;
 	private const int PointRow = MissionSchema.PointRow;
 	private const int HeadingRow = MissionSchema.HeadingRow;
@@ -349,9 +349,9 @@ public static class MissionCheck {
 			}
 
 			int ids = layout.Lines.Count;
-			if (ids > MissionTextEditing.LineCap) {
+			if (ids > Es2TextEditing.LineCap) {
 				Add(MissionCheckKind.TextTooLong, MissionCheckFinding.MissionRow, -1,
-					$"the .ENG has {ids} line ids; DBSIM reads only the first {MissionTextEditing.LineCap} lines.", ids);
+					$"the .ENG has {ids} line ids; DBSIM reads only the first {Es2TextEditing.LineCap} lines.", ids);
 			}
 		}
 
@@ -381,10 +381,10 @@ public static class MissionCheck {
 		}
 
 		public void Objects() {
-			int count = ObjectLimits.Count(layout);
-			if (count > ObjectLimits.Cap) {
+			int count = Es2ObjectLimits.Count(layout);
+			if (count > Es2ObjectLimits.Cap) {
 				Add(MissionCheckKind.ObjectsFull, MissionCheckFinding.MissionRow, -1,
-					$"it puts {count} objects in the simulation; DBSIM's per-object tables hold {ObjectLimits.Cap}.", count);
+					$"it puts {count} objects in the simulation; DBSIM's per-object tables hold {Es2ObjectLimits.Cap}.", count);
 			}
 		}
 	}

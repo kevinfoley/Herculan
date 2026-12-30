@@ -13,7 +13,7 @@ namespace Herculan.Es2.Editor;
 /// the career's squad (<see cref="PlayerMachineSource.CareerSquad"/>), each HERC's chassis and weapons are under a collapsed
 /// header, since they are not used there.
 /// </summary>
-internal sealed class SquadMachinePanel {
+internal sealed class SquadMachinesView {
 	private readonly Es2MachineFitter _fitter;
 	private readonly MachineFitView _fit;
 	private readonly SquadEditor _editor;
@@ -22,7 +22,7 @@ internal sealed class SquadMachinePanel {
 	/// <param name="squad">Which HERCs the mission's squad pilots.</param>
 	/// <param name="presets">The loadout preset choice each HERC's fit offers.</param>
 	/// <param name="highlight">Where the hardpoint the pointer is over is marked in the 3D view.</param>
-	public SquadMachinePanel(Es2MachineFitter fitter, SquadEditor editor, MissionSquad squad, LoadoutPresetView presets,
+	public SquadMachinesView(Es2MachineFitter fitter, SquadEditor editor, MissionSquad squad, LoadoutPresetView presets,
 			HardpointHighlight highlight) {
 		_fitter = fitter;
 		_fit = new MachineFitView(fitter, presets, highlight);

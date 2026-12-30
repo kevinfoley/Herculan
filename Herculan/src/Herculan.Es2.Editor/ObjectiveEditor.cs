@@ -5,7 +5,7 @@ namespace Herculan.Es2.Editor;
 
 /// <summary>
 /// Creates, edits and deletes the open mission's objectives, each edit one step of the <see cref="EditHistory">undo
-/// history</see>, through <see cref="ObjectiveEditing"/>'s and <see cref="MissionTextEditing"/>'s record edits on the mission's
+/// history</see>, through <see cref="ObjectiveEditing"/>'s and <see cref="Es2TextEditing"/>'s record edits on the mission's
 /// <c>.MSN</c> and <c>.ENG</c>. Every edit builds
 /// the editor's state again (<see cref="SceneSync"/>): block 12 changes, a create or a delete adds or removes a
 /// record, and a text edit changes <c>mission.str</c>.
@@ -153,8 +153,8 @@ internal sealed class ObjectiveEditor : RecordEditTool {
 			return [];
 		}
 
-		return MissionTextEditing.IdsOf(_source, TextOwner.Objective(record))
-			.Select(id => MissionTextEditing.LineText(_source, id))
+		return Es2TextEditing.IdsOf(_source, TextOwner.Objective(record))
+			.Select(id => Es2TextEditing.LineText(_source, id))
 			.ToList();
 	}
 
@@ -163,7 +163,7 @@ internal sealed class ObjectiveEditor : RecordEditTool {
 	/// <param name="line">The line.</param>
 	/// <param name="text">The text.</param>
 	public void RequestText(int record, int line, string text) =>
-		Ask(record, () => MissionTextEditing.SetLine(_source, TextOwner.Objective(record), line, text));
+		Ask(record, () => Es2TextEditing.SetLine(_source, TextOwner.Objective(record), line, text));
 
 	/// <summary>Why a record cannot be given a failure text, or null when it can.</summary>
 	/// <param name="record">The record's index in row 17.</param>

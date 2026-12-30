@@ -10,9 +10,9 @@ using static Herculan.Engine.Tests.SyntheticMsn;
 
 namespace Herculan.Engine.Tests;
 
-/// <summary><see cref="LayoutFeatures"/>' routes, trigger areas and actions, through <see cref="LayoutPlacement"/>, over small synthetic missions.</summary>
+/// <summary><see cref="LayoutFeatures"/>' routes, trigger areas and actions, through <see cref="Es2LayoutPlacement"/>, over small synthetic missions.</summary>
 public class LayoutFeaturesTests {
-	internal static readonly PlacementTables Tables = new(MechFormationTable.Parse(new byte[2]),
+	internal static readonly Es2PlacementTables Tables = new(MechFormationTable.Parse(new byte[2]),
 		FlyerFormationTable.Parse(new byte[2]), BaseFormationTable.Parse(new byte[4]));
 
 	/// <summary>
@@ -32,7 +32,7 @@ public class LayoutFeaturesTests {
 			.Add(6, Point(3, 1000, 2000)).Add(6, Point(4, 3000, 2000))
 			.Add(8, route).Add(9, area).Add(10, action);
 
-		var plan = LayoutPlacement.Place(Layout(msn), Tables);
+		var plan = Es2LayoutPlacement.Place(Layout(msn), Tables);
 
 		Assert.Equal([new Vec3i(1000, 2000, 0), new Vec3i(3000, 2000, 0)], plan.Route(12)!.Points);
 		Assert.Equal(new Vec3i(1000, 2000, 0), plan.Area(6)!.Area.A);
@@ -49,12 +49,12 @@ public class LayoutFeaturesTests {
 		var layout = Layout(SharedPointMission());
 		var dragged = new Vec3i(7000, 8000, 0);
 
-		var shared = LayoutPlacement.Place(layout, Tables, new PlacementOverrides { Points = new Dictionary<short, Vec3i> { [1] = dragged } });
+		var shared = Es2LayoutPlacement.Place(layout, Tables, new PlacementOverrides { Points = new Dictionary<short, Vec3i> { [1] = dragged } });
 		Assert.Equal(dragged, shared.Route(10)!.Points[0]);
 		Assert.Equal(dragged, shared.Area(4)!.Area.A);
 
-		var alone = LayoutPlacement.Place(layout, Tables, new PlacementOverrides { DetachedWaypoint = (10, [0], dragged) });
-		var unmoved = LayoutPlacement.Place(layout, Tables);
+		var alone = Es2LayoutPlacement.Place(layout, Tables, new PlacementOverrides { DetachedWaypoint = (10, [0], dragged) });
+		var unmoved = Es2LayoutPlacement.Place(layout, Tables);
 		Assert.Equal(dragged, alone.Route(10)!.Points[0]);
 		Assert.Equal(unmoved.Route(10)!.Points[1], alone.Route(10)!.Points[1]);
 		Assert.Equal(unmoved.Area(4)!.Area, alone.Area(4)!.Area);
@@ -78,7 +78,7 @@ public class LayoutFeaturesTests {
 			.Add(9, Circle(4, 1)).Add(9, Circle(5, 2))
 			.Add(10, stopsAtUnset).Add(10, stopsAtMissing);
 
-		var plan = LayoutPlacement.Place(Layout(msn), Tables);
+		var plan = Es2LayoutPlacement.Place(Layout(msn), Tables);
 
 		Assert.Equal([(short)4], plan.Action(50)!.Areas);
 		Assert.Empty(plan.Action(51)!.Areas);
@@ -91,7 +91,7 @@ public class LayoutFeaturesTests {
 	/// </summary>
 	[Fact]
 	public void ARouteIsWalkedOnlyByTheGroupsWhoseFirstOrderNamesIt() {
-		var plan = LayoutPlacement.Place(Layout(SharedPointMission()), Tables);
+		var plan = Es2LayoutPlacement.Place(Layout(SharedPointMission()), Tables);
 		var index = new Es2MissionIndex(plan, []);
 
 		Assert.Equal([(short)40], plan.Route(10)!.WalkedBy);

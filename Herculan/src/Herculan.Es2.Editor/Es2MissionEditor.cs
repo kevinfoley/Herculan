@@ -14,18 +14,18 @@ public sealed record Es2EditorLaunch(string InstallRoot, GameContent SimulatorCo
 /// <summary>The mission Play asks the game to play: its saved files' name, and the handoff written for it.</summary>
 /// <param name="Mission">The <c>.MSN</c> name, which the editor opens again once the mission ends.</param>
 /// <param name="Launch">The handoff, written into a scratch folder with the install's <c>DATA\</c> for the simulator's settings.</param>
-public sealed record EditorPlay(string Mission, ShellLaunch Launch);
+public sealed record Es2EditorPlay(string Mission, ShellLaunch Launch);
 
 /// <summary>How an editor run ended, and for <see cref="EditorExit.Play"/> what to play.</summary>
-public sealed record EditorResult(EditorExit Exit, EditorPlay? Play);
+public sealed record Es2EditorResult(EditorExit Exit, Es2EditorPlay? Play);
 
 /// <summary>ES2's mission editor: the shared window and loop (<see cref="EditorHost"/>) over ES2's missions.</summary>
 public static class Es2MissionEditor {
 	/// <summary>Runs the editor until its window closes or its turn in the game's ends, and returns how it ended.</summary>
 	/// <param name="launch">What the run opens on.</param>
-	public static EditorResult Run(Es2EditorLaunch launch) {
+	public static Es2EditorResult Run(Es2EditorLaunch launch) {
 		var game = new Es2EditorGame(launch);
 		var exit = EditorHost.Run(launch, game);
-		return new EditorResult(exit, exit == EditorExit.Play ? game.Play : null);
+		return new Es2EditorResult(exit, exit == EditorExit.Play ? game.Play : null);
 	}
 }

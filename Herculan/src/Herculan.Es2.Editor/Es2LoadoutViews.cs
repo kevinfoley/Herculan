@@ -15,14 +15,14 @@ internal sealed class Es2LoadoutView(RandomTableEditor editor, RandomTables tabl
 /// <see cref="RosterFitView"/> for ES2: a herc's chassis over every type of <c>nam\MECHS.NAM</c>, a flyer's over those the Toolbox
 /// offers, and a structure's or ground vehicle's within its kind, each under the name the Toolbox lists it by.
 /// </summary>
-internal sealed class Es2RosterFitView(MachineFitter fitter, RosterTypeEditor types, RandomTableEditor tableEditor, UnitTypeCatalog catalog,
+internal sealed class Es2RosterFitView(MachineFitter fitter, RosterTypeEditor types, RandomTableEditor tableEditor, Es2UnitCatalog catalog,
 		LoadoutPresetView presets, HardpointHighlight highlight) : RosterFitView(fitter, types, tableEditor, presets, highlight) {
 	/// <inheritdoc/>
 	protected override IEnumerable<int> Choices(PlacedObject placed) => catalog.ChoicesFor(((Es2PlacedObject)placed).Placement.Kind, IsVehicle(placed));
 
 	/// <inheritdoc/>
 	protected override string NameOf(PlacedObject placed, int type) =>
-		catalog.NameOf(UnitTypeCatalog.KindOf(((Es2PlacedObject)placed).Placement.Kind, IsVehicle(placed)), type);
+		catalog.NameOf(Es2UnitCatalog.KindOf(((Es2PlacedObject)placed).Placement.Kind, IsVehicle(placed)), type);
 
 	private static bool IsVehicle(PlacedObject placed) => ((Es2PlacedObject)placed).Object is Es2.Sim.BaseObject { Type.IsVehicle: true };
 }

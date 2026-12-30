@@ -22,7 +22,7 @@ internal sealed record TerrainPictures(Func<byte[], int, GpuTexture?> Picture, A
 /// list pictures a zone (<see cref="ZoneHeightmaps.Picture"/>).
 /// </summary>
 internal sealed class TerrainImageForm {
-	/// <summary>How a cell size in meters is written (<see cref="MeasureText.Metres(int, string)"/>).</summary>
+	/// <summary>How a cell size in meters is written (<see cref="MeasureText.Meters(int, string)"/>).</summary>
 	internal const string CellSizeFormat = "0.0";
 
 	private const string BrowseLabel = "Browse...";
@@ -159,9 +159,9 @@ internal sealed class TerrainImageForm {
 		ImGui.Text("Cell size:");
 		ImGui.SameLine();
 		ImGui.SetNextItemWidth(-1f);
-		if (EditorText.BeginCombo("##cellSize", MeasureText.Metres(1 << CellSizeShift, CellSizeFormat))) {
+		if (EditorText.BeginCombo("##cellSize", MeasureText.Meters(1 << CellSizeShift, CellSizeFormat))) {
 			for (int shift = ZoneFiles.MinCellSizeShift; shift <= ZoneFiles.MaxCellSizeShift; shift++) {
-				if (ImGui.Selectable(MeasureText.Metres(1 << shift, CellSizeFormat), shift == CellSizeShift)) {
+				if (ImGui.Selectable(MeasureText.Meters(1 << shift, CellSizeFormat), shift == CellSizeShift)) {
 					CellSizeShift = shift;
 					HeightScale = Math.Min(HeightScale, ZoneFiles.MaxHeightScale(shift));
 					_sizeChosen = true;
@@ -183,7 +183,7 @@ internal sealed class TerrainImageForm {
 				ZoneFiles.MaxHeightScale(CellSizeShift));
 		}
 
-		string width = MeasureText.Kilometres(Side(_heights!) << CellSizeShift);
+		string width = MeasureText.Kilometers(Side(_heights!) << CellSizeShift);
 		ImGui.TextWrapped($"The terrain is {width} by {width} km.");
 	}
 

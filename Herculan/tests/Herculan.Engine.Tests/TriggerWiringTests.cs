@@ -133,7 +133,7 @@ public class TriggerWiringTests {
 	private static Es2MissionIndex Index(Es2MissionDocument document) => Index(document.Layout);
 
 	private static Es2MissionIndex Index(Es2MissionLayout layout) =>
-		new(LayoutPlacement.Place(layout, LayoutFeaturesTests.Tables), []);
+		new(Es2LayoutPlacement.Place(layout, LayoutFeaturesTests.Tables), []);
 
 	private static MissionGroup164 GroupRecord(Es2MissionDocument document, short guid) =>
 		Array.Find(document.Mission.Groups!, group => group.GUID == guid)!;

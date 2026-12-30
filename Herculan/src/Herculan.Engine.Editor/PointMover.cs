@@ -364,6 +364,9 @@ public abstract class PointMover : RecordEditTool, IPointMover {
 	/// <param name="y">The point's Y.</param>
 	/// <param name="z">The point's Z.</param>
 	public void Commit(MoveTarget target, Vec3i before, int x, int y, int z) {
+		// A position typed just before the drag waits for the drag to end. It goes first, so the drag's own is the one that stays.
+		RunRequest();
+		ForgetFailure();
 		if (Move(target, x, y, z) is { } reason) {
 			Console.Error.WriteLine($"Cannot move {Describe(target)}: {reason}");
 			Cancel(target, before);

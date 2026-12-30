@@ -11,25 +11,25 @@ namespace Herculan.Es2.Editor;
 /// header word 1 (<c>script.dat</c> offset 2, docs/retail/formats/script-dat.md#header-format) as its row-2 base patches it
 /// (<see cref="Es2MissionLayout.HeaderWords"/>); no launch writes over it.
 /// </summary>
-internal sealed class ZoneCatalog {
+internal sealed class Es2ZoneCatalog {
 	/// <summary>The header word that holds the zone, <c>script.dat</c> offset 2.</summary>
 	public const int ZoneWord = 2 / 2;
 
 	private readonly GameContent _simulator;
 	private readonly ArchivedMissions _missions;
-	private IReadOnlyList<ZoneChoice>? _zones;
+	private IReadOnlyList<Es2ZoneChoice>? _zones;
 
 	/// <param name="simulator">DBSIM's mount of the install, which holds the zones.</param>
 	/// <param name="missions">The missions the install's archives hold.</param>
-	public ZoneCatalog(GameContent simulator, ArchivedMissions missions) {
+	public Es2ZoneCatalog(GameContent simulator, ArchivedMissions missions) {
 		_simulator = simulator;
 		_missions = missions;
 	}
 
 	/// <summary>Every zone the install holds, in number order, each with the retail missions played in it.</summary>
-	public IReadOnlyList<ZoneChoice> Zones => _zones ??= Build();
+	public IReadOnlyList<Es2ZoneChoice> Zones => _zones ??= Build();
 
-	/// <summary>A zone as its <see cref="ZoneChoice.Label"/>, or by its number alone when the install has no such zone.</summary>
+	/// <summary>A zone as its <see cref="Es2ZoneChoice.Label"/>, or by its number alone when the install has no such zone.</summary>
 	/// <param name="zone">The zone's number.</param>
 	public string Describe(short zone) => Zones.FirstOrDefault(choice => choice.Zone == zone)?.Label ?? $"Zone {zone}";
 
@@ -37,7 +37,7 @@ internal sealed class ZoneCatalog {
 	/// <param name="zone">The zone's number.</param>
 	/// <param name="own">The mission's own terrain.</param>
 	public static string DescribeOwn(short zone, ZoneFiles own) {
-		string side = MeasureText.Kilometres(own.Side << own.CellSizeShift);
+		string side = MeasureText.Kilometers(own.Side << own.CellSizeShift);
 		return $"Zone {zone}: the mission's own terrain ({side} by {side} km)";
 	}
 
@@ -48,7 +48,7 @@ internal sealed class ZoneCatalog {
 	public short FreeZone() => OwnZoneNumber.Free(Zones.Select(choice => choice.Zone))
 		?? throw new InvalidOperationException($"The install has a zone for every number up to {OwnZoneNumber.Highest}.");
 
-	private List<ZoneChoice> Build() {
+	private List<Es2ZoneChoice> Build() {
 		var usedBy = new Dictionary<short, List<string>>();
 		foreach (var mission in _missions.All) {
 			var words = Es2MissionLayout.Build(mission.Mission).HeaderWords;

@@ -4,7 +4,7 @@ using Herculan.Es2.Sim;
 namespace Herculan.Es2.Editor;
 
 /// <summary>
-/// <see cref="MissionCheck"/> over the document's <c>.MSN</c>, every version at once, each finding tied to the selection that
+/// <see cref="Es2MissionCheck"/> over the document's <c>.MSN</c>, every version at once, each finding tied to the selection that
 /// shows the record it names: a route, area, trigger, countdown, group
 /// or condition by its GUID, an objective by its row-17 index, a herc, flyer or structure as its object in the scene, and an
 /// order as the first group, in layout order, whose orders reference it.
@@ -20,7 +20,7 @@ internal sealed class MissionLint {
 	/// armed, for its <see cref="MissionCheckKind.ArmedVehicleInConvoy"/>.
 	/// </param>
 	public MissionLint(Es2MissionDocument source, Es2MissionIndex index, RosterTypeNames types) {
-		Findings = EditorFinding.List(MissionCheck.Run(source.Layout, source.Mission, types.IsInvulnerable, BaseObject.IsGroundVehicle, types.IsArmed),
+		Findings = EditorFinding.List(Es2MissionCheck.Run(source.Layout, source.Mission, types.IsInvulnerable, BaseObject.IsGroundVehicle, types.IsArmed),
 			index, finding => TargetOf(finding, index));
 	}
 

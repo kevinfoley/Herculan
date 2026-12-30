@@ -87,14 +87,14 @@ public static class ObjectiveEditing {
 	/// <summary>
 	/// Why no objective can be created about a GUID of a kind, or null when one can: a
 	/// subject no record carries, a mission file that ends inside its objectives (<c>DEMO2</c>), and the three
-	/// lines of its failure text taking the mission's text past <see cref="MissionTextEditing.LineCap"/>.
+	/// lines of its failure text taking the mission's text past <see cref="Es2TextEditing.LineCap"/>.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="kind">The subject's kind.</param>
 	/// <param name="subject">The subject's GUID.</param>
 	public static string? WhyNoCreate(Es2MissionDocument document, short kind, short subject) =>
 		document.Mission.TruncatedRow17Tail != null ? "The mission file ends inside its win and lose conditions."
-			: WhyNoSubject(document, kind, subject) ?? MissionTextEditing.WhyNoLines(document, MissionTextEditing.FailureLines);
+			: WhyNoSubject(document, kind, subject) ?? Es2TextEditing.WhyNoLines(document, Es2TextEditing.FailureLines);
 
 	/// <summary>
 	/// Appends an objective about a GUID of a kind, answering its row-17 index. The record is the editor's default:
@@ -113,18 +113,18 @@ public static class ObjectiveEditing {
 			throw new InvalidOperationException(reason);
 		}
 
-		short text = MissionTextEditing.NewIds(document, MissionTextEditing.FailureLines);
-		int lines = MissionTextEditing.Lines(document);
+		short text = Es2TextEditing.NewIds(document, Es2TextEditing.FailureLines);
+		int lines = Es2TextEditing.Lines(document);
 		int added = (document.Mission.Objectives ?? []).Length;
 		var change = document.Change(() => {
-			document.AppendText(Enumerable.Range(0, MissionTextEditing.FailureLines)
-				.Select(line => MissionTextEditing.Entry((short)(text + line), string.Empty)));
+			document.AppendText(Enumerable.Range(0, Es2TextEditing.FailureLines)
+				.Select(line => Es2TextEditing.Entry((short)(text + line), string.Empty)));
 			document.AppendUnkeyed(Row, new MissionObjective58 {
 				ConditionRef = -1, Required = Mandatory, ConditionCode = Lost, SubjectKind = kind, SubjectRef = subject,
 				PointRef = -1, RouteRef = -1, TextRef = text, PairCount = 0,
 				Pairs = Enumerable.Range(0, Pairs).Select(_ => new CounterPair()).ToArray(),
 			});
-			MissionTextEditing.CheckLines(document, lines);
+			Es2TextEditing.CheckLines(document, lines);
 		});
 		record = added;
 		return change;
@@ -149,10 +149,10 @@ public static class ObjectiveEditing {
 		}
 
 		var objective = Record(document, record);
-		var ids = MissionTextEditing.FailureIds(document.Text, objective.TextRef);
+		var ids = Es2TextEditing.FailureIds(document.Text, objective.TextRef);
 		return document.Change(() => {
 			document.RemoveUnkeyed(Row, record);
-			MissionTextEditing.RemoveUnreferenced(document, [.. ids]);
+			Es2TextEditing.RemoveUnreferenced(document, [.. ids]);
 			RouteEditing.RemoveLeftBehind(document, [objective.PointRef]);
 		});
 	}
@@ -339,7 +339,7 @@ public static class ObjectiveEditing {
 	/// <param name="document">The mission document.</param>
 	/// <param name="record">The record's index in row 17.</param>
 	public static string? WhyNoText(Es2MissionDocument document, int record) =>
-		Record(document, record).TextRef != -1 ? "It has a status alert text." : MissionTextEditing.WhyNoLines(document, MissionTextEditing.FailureLines);
+		Record(document, record).TextRef != -1 ? "It has a status alert text." : Es2TextEditing.WhyNoLines(document, Es2TextEditing.FailureLines);
 
 	/// <summary>Gives a row-17 record, which has none, a failure text of three new empty lines, as <see cref="Create"/> does.</summary>
 	/// <param name="document">The mission document.</param>
@@ -349,13 +349,13 @@ public static class ObjectiveEditing {
 			throw new InvalidOperationException(reason);
 		}
 
-		short text = MissionTextEditing.NewIds(document, MissionTextEditing.FailureLines);
-		int lines = MissionTextEditing.Lines(document);
+		short text = Es2TextEditing.NewIds(document, Es2TextEditing.FailureLines);
+		int lines = Es2TextEditing.Lines(document);
 		return document.Change(() => {
-			document.AppendText(Enumerable.Range(0, MissionTextEditing.FailureLines)
-				.Select(line => MissionTextEditing.Entry((short)(text + line), string.Empty)));
+			document.AppendText(Enumerable.Range(0, Es2TextEditing.FailureLines)
+				.Select(line => Es2TextEditing.Entry((short)(text + line), string.Empty)));
 			document.Rewrite<MissionObjective58>(Row, record, objective => objective.TextRef = text);
-			MissionTextEditing.CheckLines(document, lines);
+			Es2TextEditing.CheckLines(document, lines);
 		});
 	}
 

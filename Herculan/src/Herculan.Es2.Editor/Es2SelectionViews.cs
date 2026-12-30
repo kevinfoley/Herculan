@@ -13,11 +13,11 @@ namespace Herculan.Es2.Editor;
 internal static class Es2SelectionViews {
 	/// <summary>Builds the views over the mission's tools.</summary>
 	public static IReadOnlyList<SelectionView> Build(Es2MissionIndex index, SceneRules rules, SelectionState selection, Es2MissionDocument source, PointMover mover,
-			SideChanger sides, ObjectDeleter deleter, MemberMover members, SquadMachinePanel machine, RosterFitView fit, RouteEditor routes,
+			SideChanger sides, ObjectDeleter deleter, MemberMover members, SquadMachinesView machine, RosterFitView fit, RouteEditor routes,
 			RoutePlacing placing, AreaEditor areas, AreaPlacing areaPlacing, OrderEditor orders, ObjectiveEditor objectives,
 			Es2ActionEditor actions, TimerEditor timers, ConditionEditor conditions, PresenceEditor presence, RandomTableEditor tableEditor,
 			StartingConditionEditor startingConditions, RadarSettingEditor radarSettings, CruiseSpeedEditor cruiseSpeeds, HeadingEditor headings,
-			RandomTables tables, TriggerMessages messages, Es2MissionNames names, UnitTypeCatalog catalog, BaseFormationTable formations,
+			RandomTables tables, TriggerMessages messages, Es2MissionNames names, Es2UnitCatalog catalog, BaseFormationTable formations,
 			RosterTypeEditor types, Es2MachineFitter fitter, StructurePlacer placer, HercPlacer hercs, FlyerPlacer flyers, BasePadEditor pads,
 			Es2FormationEditor groupFormations, GroupDeleter groupDeleter, SquadTargetHandlingField targetHandling) {
 		var links = new Es2PanelLinks(index, names, selection);

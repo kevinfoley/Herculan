@@ -1,7 +1,7 @@
 namespace HercWorks.Core.Data.File.Msn.Es1;
 
 /// <summary>
-/// Checks an ES1 mission's <c>.MSN</c>, every version at once, as <see cref="MissionCheck"/> does an ES2 one. The slot caps, the
+/// Checks an ES1 mission's <c>.MSN</c>, every version at once, as <see cref="Es2MissionCheck"/> does an ES2 one. The slot caps, the
 /// spawn pass's stack array and what the mission status reads are in docs/es1/formats/script-dat.md and
 /// docs/es1/simulation/mission-status.md.
 /// </summary>

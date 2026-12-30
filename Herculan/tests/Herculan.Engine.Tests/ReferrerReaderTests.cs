@@ -31,7 +31,7 @@ public class ReferrerReaderTests {
 				.Add(16, Orders(Group(2, Structures, position: -1, condition: FlagFiveIsSet), 30))
 				.Bytes(),
 			null, new MissionGeneration(new short[MissionGenerator.CampaignFlagCount], new short?[MissionGeneration.HeaderWords], () => _ => 0));
-		var index = new Es2MissionIndex(LayoutPlacement.Place(document.Layout, LayoutFeaturesTests.Tables), []);
+		var index = new Es2MissionIndex(Es2LayoutPlacement.Place(document.Layout, LayoutFeaturesTests.Tables), []);
 
 		var names = new Es2ReferrerReader(document, index).Of(RosterDeletion.GroupNamers(document, 1));
 

@@ -6,7 +6,7 @@ using static Herculan.Engine.Tests.SyntheticMsn;
 namespace Herculan.Engine.Tests;
 
 /// <summary>
-/// <see cref="ObjectiveEditing"/> and <see cref="MissionTextEditing"/> over small synthetic missions: new text takes ids
+/// <see cref="ObjectiveEditing"/> and <see cref="Es2TextEditing"/> over small synthetic missions: new text takes ids
 /// nothing references, a shared text is copied before it is edited, a delete keeps text another record references, the
 /// counter writes stay counted, and the text never grows past what DBSIM reads.
 /// </summary>
@@ -31,7 +31,7 @@ public class ObjectiveEditingTests {
 		Assert.Equal(5, created.TextRef);
 		Assert.Equal([5, 6, 7], document.Text!.Strings![^3..].Select(entry => entry.Guid).ToArray());
 		int line = document.Script.Objectives[document.Provenance.ExportedSlot(new MsnRecordId(17, record))!.Value.Index].TextRef;
-		for (int part = 0; part < MissionTextEditing.FailureLines; part++) {
+		for (int part = 0; part < Es2TextEditing.FailureLines; part++) {
 			var supplier = document.Text.Strings[document.Provenance.Lines[line + part].Supplier];
 			Assert.Equal(5 + part, supplier.Guid);
 		}
@@ -49,14 +49,14 @@ public class ObjectiveEditingTests {
 	public void AnEditOfASharedFailureTextCopiesItsThreeLines() {
 		var document = Open(Mission().Add(17, Objective(text: 1)).Add(17, Objective(text: 1)), Lines((1, "a"), (2, "b"), (3, "c")));
 
-		MissionTextEditing.SetLine(document, TextOwner.Objective(0), 1, "changed");
+		Es2TextEditing.SetLine(document, TextOwner.Objective(0), 1, "changed");
 
-		var edited = MissionTextEditing.IdsOf(document, TextOwner.Objective(0));
+		var edited = Es2TextEditing.IdsOf(document, TextOwner.Objective(0));
 		Assert.NotEqual(1, edited[0]);
-		Assert.Equal(["a", "changed", "c"], edited.Select(id => MissionTextEditing.LineText(document, id) ?? "(none)").ToArray());
+		Assert.Equal(["a", "changed", "c"], edited.Select(id => Es2TextEditing.LineText(document, id) ?? "(none)").ToArray());
 		Assert.Equal(1, document.Mission.Objectives![1]!.TextRef);
-		Assert.Equal("b", MissionTextEditing.LineText(document, 2));
-		Assert.False(MissionTextEditing.Shared(document, TextOwner.Objective(0)));
+		Assert.Equal("b", Es2TextEditing.LineText(document, 2));
+		Assert.False(Es2TextEditing.Shared(document, TextOwner.Objective(0)));
 	}
 
 	/// <summary>Catches a text edit the undo history does not put back, which an undo would leave in the <c>.ENG</c>.</summary>
@@ -64,7 +64,7 @@ public class ObjectiveEditingTests {
 	public void UndoPutsTheTextBack() {
 		var document = Open(Mission().Add(17, Objective(text: 1)), Lines((1, "a \n"), (2, "b"), (3, "c")));
 
-		var edit = MissionTextEditing.SetLine(document, TextOwner.Objective(0), 0, "new");
+		var edit = Es2TextEditing.SetLine(document, TextOwner.Objective(0), 0, "new");
 
 		Assert.Equal("new\n", document.Text!.Strings![0].Val!.TrimEnd('\0'));
 		document.Undo(edit);
@@ -124,11 +124,11 @@ public class ObjectiveEditingTests {
 		Assert.Throws<InvalidOperationException>(() => ObjectiveEditing.Create(document, ObjectiveEditing.GroupSubject, Squad, out _));
 		Assert.Equal(opened, Write(document));
 
-		MissionTextEditing.AddLine(document, MissionTextList.Briefing, out _);
-		MissionTextEditing.AddLine(document, MissionTextList.Briefing, out _);
-		Assert.Equal(MissionTextEditing.LineCap, MissionTextEditing.Lines(document));
-		Assert.NotNull(MissionTextEditing.WhyNoAdd(document, MissionTextList.Briefing));
-		Assert.Throws<InvalidOperationException>(() => MissionTextEditing.AddLine(document, MissionTextList.Briefing, out _));
+		Es2TextEditing.AddLine(document, MissionTextList.Briefing, out _);
+		Es2TextEditing.AddLine(document, MissionTextList.Briefing, out _);
+		Assert.Equal(Es2TextEditing.LineCap, Es2TextEditing.Lines(document));
+		Assert.NotNull(Es2TextEditing.WhyNoAdd(document, MissionTextList.Briefing));
+		Assert.Throws<InvalidOperationException>(() => Es2TextEditing.AddLine(document, MissionTextList.Briefing, out _));
 	}
 
 	/// <summary>
@@ -140,14 +140,14 @@ public class ObjectiveEditingTests {
 	public void TheObjectiveLinesStayFilledFromTheFirst() {
 		var document = Open(Mission(), Lines());
 
-		MissionTextEditing.AddLine(document, MissionTextList.Objectives, out short first);
-		MissionTextEditing.AddLine(document, MissionTextList.Objectives, out short second);
+		Es2TextEditing.AddLine(document, MissionTextList.Objectives, out short first);
+		Es2TextEditing.AddLine(document, MissionTextList.Objectives, out short second);
 
 		Assert.Single(document.Mission.Texts!);
 		Assert.Equal(-1, document.Mission.Texts![0].MovieRef);
 		Assert.Equal(2, document.Script.ObjectiveTextRefs.Length);
 
-		MissionTextEditing.RemoveLine(document, MissionTextList.Objectives, 0);
+		Es2TextEditing.RemoveLine(document, MissionTextList.Objectives, 0);
 
 		Assert.Equal([second, -1], document.Mission.Texts![0].ObjectiveLines[..2]);
 		Assert.DoesNotContain(document.Text!.Strings!, entry => entry.Guid == first);
@@ -177,7 +177,7 @@ public class ObjectiveEditingTests {
 	// A .ENG of unconditioned records, in order.
 	private static byte[] Lines(params (short Id, string Text)[] lines) =>
 		new MissionStringFileTransformer().Write(new MissionStringFile {
-			Strings = lines.Select(line => MissionTextEditing.Entry(line.Id, line.Text)).ToArray(),
+			Strings = lines.Select(line => Es2TextEditing.Entry(line.Id, line.Text)).ToArray(),
 		})!;
 
 	private static Es2MissionDocument Open(SyntheticMsn msn, byte[] text) =>

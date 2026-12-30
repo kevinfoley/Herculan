@@ -129,7 +129,7 @@ public sealed class UnusedPointRemover : RecordEditTool {
 			: $"Removing them shrinks the play area from {Size(now)} to {Size(after)}, which moves {_rules.PlayAreaMarks}.";
 	}
 
-	private static string Size(MissionBox box) => $"{MeasureText.Metres(box.Width)} × {MeasureText.Metres(box.Height)}";
+	private static string Size(MissionBox box) => $"{MeasureText.Meters(box.Width)} × {MeasureText.Meters(box.Height)}";
 
 	// Asks for the unused positions to be removed, if there are any.
 	private void Remove(bool edges) => Ask(() => UnusedPoints.Find(_source, edges).Count == 0

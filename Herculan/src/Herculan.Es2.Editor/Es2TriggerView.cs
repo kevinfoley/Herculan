@@ -19,7 +19,7 @@ internal sealed class Es2TriggerView(Es2MissionIndex index, Es2ActionEditor edit
 		TriggerMessages messages)
 		: TriggerView(index, editor, selection, links, new Es2TriggerThenList(index, editor, links, messages)) {
 	/// <inheritdoc/>
-	protected override string Subject(short type) => MissionText.TriggerSubject(type);
+	protected override string Subject(short type) => Es2Vocabulary.TriggerSubject(type);
 
 	/// <inheritdoc/>
 	protected override string? SubjectNote(short type) => type is >= MissionAction.SubjectHumanGroups and <= MissionAction.SubjectBaseGroups

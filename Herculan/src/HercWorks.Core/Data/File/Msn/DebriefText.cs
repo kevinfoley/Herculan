@@ -29,7 +29,7 @@ public sealed record LossLine(DebriefLine Line, int Blank, IReadOnlyList<LossCas
 /// carries one unconditioned record (54 of the 62; the other 8 carry none).</item>
 /// <item>An <b>outcome</b> is a row-1 condition a replacement of a debrief line or a movie record carries, in the order the
 /// <c>.ENG</c> and then row 3 first use it. A line reads, when the condition holds, as its last record under it, else its
-/// unconditioned text (<see cref="MissionTextEditing.RecordUnder"/>), the movie likewise as row 3 replaces a GUID. A
+/// unconditioned text (<see cref="Es2TextEditing.RecordUnder"/>), the movie likewise as row 3 replaces a GUID. A
 /// condition on campaign variable 0, 8, 9 or 10 reads as the mission just played, since the debrief writes them before it
 /// loads the mission's text again
 /// (docs/retail/shell/campaign-loop.md#the-debrief--game_processmissionresults-0040eae7).</item>
@@ -115,7 +115,7 @@ public static class DebriefText {
 					break;
 				}
 
-				cases.Add(new LossCase(records[i + 1], entry.ConditionRef, rule, MissionTextEditing.Shown(entry.Val)));
+				cases.Add(new LossCase(records[i + 1], entry.ConditionRef, rule, Es2TextEditing.Shown(entry.Val)));
 			}
 
 			if (cases.Count == LossCases.Count) {

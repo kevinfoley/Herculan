@@ -22,7 +22,7 @@ internal sealed class Es1SceneSync(Es1MissionDocument source, Es1Units units, Es
 
 	/// <summary>Keeps a selected zone shape, which no edit of the <c>.MSN</c>'s records removes; the edits that do clear it themselves.</summary>
 	/// <param name="selection"><inheritdoc cref="SceneSync.InFile" path="/param[@name='selection']/node()"/></param>
-	protected override bool InFile(EditorSelection selection) => selection is ZoneShapeSelection || base.InFile(selection);
+	protected override bool InFile(EditorSelection selection) => selection is Es1ZoneShapeSelection || base.InFile(selection);
 
 	/// <inheritdoc/>
 	protected override PlacedObject? Build(PlannedObject planned) => units.Build((Es1PlannedObject)planned);

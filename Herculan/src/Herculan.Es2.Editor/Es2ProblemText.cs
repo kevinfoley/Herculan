@@ -3,14 +3,14 @@ using HercWorks.Core.Data.File.Msn;
 namespace Herculan.Es2.Editor;
 
 /// <summary>
-/// <see cref="MissionProblemText"/> for ES2 (<see cref="MissionCheck"/>), which adds countdowns, orders, win and lose conditions,
+/// <see cref="MissionProblemText"/> for ES2 (<see cref="Es2MissionCheck"/>), which adds countdowns, orders, win and lose conditions,
 /// the mission's text and what crashes DBSIM.
 /// </summary>
-internal sealed class ProblemText : MissionProblemText {
+internal sealed class Es2ProblemText : MissionProblemText {
 	private readonly Es2MissionNames _names;
 	private readonly Es2MissionLayout _layout;
 
-	private ProblemText(Es2MissionNames names, Es2MissionLayout layout) : base(names, layout) {
+	private Es2ProblemText(Es2MissionNames names, Es2MissionLayout layout) : base(names, layout) {
 		_names = names;
 		_layout = layout;
 	}
@@ -19,7 +19,7 @@ internal sealed class ProblemText : MissionProblemText {
 	/// <param name="finding">The finding.</param>
 	/// <param name="names">The mission's names.</param>
 	/// <param name="layout">The layout.</param>
-	public static string Of(EditorFinding finding, Es2MissionNames names, Es2MissionLayout layout) => new ProblemText(names, layout).Sentence(finding);
+	public static string Of(EditorFinding finding, Es2MissionNames names, Es2MissionLayout layout) => new Es2ProblemText(names, layout).Sentence(finding);
 
 	/// <inheritdoc/>
 	protected override int RosterCap(int row) => RosterLimits.Cap(row);
@@ -42,7 +42,7 @@ internal sealed class ProblemText : MissionProblemText {
 			$"{who} has a kind of subject the mission has no case for ({found.Value}), so it answers as the one before it "
 			+ "does: choose one under \"Who\".",
 		MissionCheckKind.TextTooLong =>
-			$"The mission's text runs to {found.Value} lines, and only the first {MissionTextEditing.LineCap} are read: remove "
+			$"The mission's text runs to {found.Value} lines, and only the first {Es2TextEditing.LineCap} are read: remove "
 			+ "lines under \"Text\" in Mission Settings > General.",
 		MissionCheckKind.OrderTargetsOwnSide =>
 			$"{who}'s {MeasureText.Ordinal(found.Value + 1)} order is \"Search and destroy\" on its own team, which it never "
@@ -61,7 +61,7 @@ internal sealed class ProblemText : MissionProblemText {
 			+ "mission crashes as it starts: remove HERCs, flyers, structures or vehicles, or waypoints from the route of the "
 			+ "squad's first order.",
 		MissionCheckKind.ObjectsFull =>
-			$"Over maximum object limit ({ObjectLimits.Cap}) by {found.Value - ObjectLimits.Cap}, so in vanilla the mission can "
+			$"Over maximum object limit ({Es2ObjectLimits.Cap}) by {found.Value - Es2ObjectLimits.Cap}, so in vanilla the mission can "
 			+ "crash soon after it starts: remove HERCs, flyers, structures or vehicles.",
 		MissionCheckKind.DataLinkNoTarget =>
 			$"{who} has no order with a target, and \"Squad target handling\" is "

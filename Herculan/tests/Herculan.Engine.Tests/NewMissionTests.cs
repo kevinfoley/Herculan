@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Herculan.Engine.Tests;
 
-/// <summary><see cref="NewMission.Build"/>, written and generated as a mission load writes its <c>script.dat</c>.</summary>
+/// <summary><see cref="Es2NewMission.Build"/>, written and generated as a mission load writes its <c>script.dat</c>.</summary>
 public class NewMissionTests {
 	/// <summary>
 	/// Catches a GUID renumbered in one record so a ref to it resolves to <c>-1</c> (the mission check allows an unset
@@ -14,7 +14,7 @@ public class NewMissionTests {
 	/// </summary>
 	[Fact]
 	public void BuildsAMissionWhoseObjectiveRouteLeadsAwayFromTheStartInsideTheBox() {
-		var (mission, text) = NewMission.Build(theater: 1, zone: 111, night: true, zoneWidth: 2_000_000, zoneHeight: 1_500_000);
+		var (mission, text) = Es2NewMission.Build(theater: 1, zone: 111, night: true, zoneWidth: 2_000_000, zoneHeight: 1_500_000);
 		byte[] msn = new MissionFileTransformer().Write(mission)!;
 		byte[] eng = new MissionStringFileTransformer().Write(text)!;
 		var generator = MissionGenerator.Load(msn, eng, new short[MissionGenerator.CampaignFlagCount],

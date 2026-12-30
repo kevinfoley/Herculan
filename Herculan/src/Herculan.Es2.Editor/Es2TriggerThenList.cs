@@ -39,16 +39,16 @@ internal sealed class Es2TriggerThenList : TriggerThenList {
 	private Es2MissionNames Names => _links.Names;
 
 	/// <inheritdoc/>
-	protected override IReadOnlyList<short> Arrivals => MissionText.Arrivals;
+	protected override IReadOnlyList<short> Arrivals => Es2Vocabulary.Arrivals;
 
 	/// <inheritdoc/>
-	protected override string ArrivalKind(short verb) => MissionText.ArrivalKind(verb);
+	protected override string ArrivalKind(short verb) => Es2Vocabulary.ArrivalKind(verb);
 
 	/// <inheritdoc/>
-	protected override string ArrivalChoice(short verb) => MissionText.ArrivalChoice(verb);
+	protected override string ArrivalChoice(short verb) => Es2Vocabulary.ArrivalChoice(verb);
 
 	/// <inheritdoc/>
-	protected override string ArrivalNote(short verb) => MissionText.ArrivalNote(verb);
+	protected override string ArrivalNote(short verb) => Es2Vocabulary.ArrivalNote(verb);
 
 	/// <inheritdoc/>
 	protected override bool DrawOthers(short guid, IReadOnlyList<TriggerFollower> follows, bool locked) {
@@ -287,7 +287,7 @@ internal sealed class Es2TriggerThenList : TriggerThenList {
 	// A group's order slot as the Then list names it: "1st order (Search and destroy)".
 	private string OrderName(short group, int slot) {
 		short order = GroupOrders.Orders(Source, group)[slot];
-		string verb = Layout.Entry<MissionOrder22>(order)?.Fields is { } fields ? MissionText.OrderVerb(fields.Verb) : "missing";
+		string verb = Layout.Entry<MissionOrder22>(order)?.Fields is { } fields ? Es2Vocabulary.OrderVerb(fields.Verb) : "missing";
 		return $"{MeasureText.Ordinal(slot + 1)} order ({verb})";
 	}
 

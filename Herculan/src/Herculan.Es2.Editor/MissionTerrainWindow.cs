@@ -6,7 +6,7 @@ namespace Herculan.Es2.Editor;
 
 /// <summary>
 /// The floating "Terrain" window, opened from Mission Settings &gt; Terrain: the zone the mission is played in, with its
-/// size and the retail missions played in it (<see cref="ZoneCatalog"/>), then its heightmap, cell size and highest point,
+/// size and the retail missions played in it (<see cref="Es2ZoneCatalog"/>), then its heightmap, cell size and highest point,
 /// replacing the mission's terrain from an image and exporting its heightmap (<see cref="TerrainView"/>).
 /// </summary>
 internal sealed class MissionTerrainWindow {
@@ -18,7 +18,7 @@ internal sealed class MissionTerrainWindow {
 	private readonly TerrainView _view;
 	private bool _open;
 
-	/// <param name="zone">The zone the mission is played in, described (<see cref="ZoneCatalog.Describe"/>, <see cref="ZoneCatalog.DescribeOwn"/>).</param>
+	/// <param name="zone">The zone the mission is played in, described (<see cref="Es2ZoneCatalog.Describe"/>, <see cref="Es2ZoneCatalog.DescribeOwn"/>).</param>
 	public MissionTerrainWindow(Func<string> zone, TerrainView view) {
 		_zone = zone;
 		_view = view;

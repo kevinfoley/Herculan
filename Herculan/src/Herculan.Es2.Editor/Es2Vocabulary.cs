@@ -9,7 +9,7 @@ namespace Herculan.Es2.Editor;
 /// The meanings are the simulation's — each table cites where its codes are documented — and only the wording is the
 /// editor's. Records themselves are named by <see cref="MissionNames"/>.
 /// </summary>
-internal static class MissionText {
+internal static class Es2Vocabulary {
 	/// <summary>
 	/// Whose position a trigger's areas are offered, in a phrase that follows "fires when" — the type table in
 	/// docs/retail/simulation/mission-deployment.md#trigger-areas--actions_evaluatetriggers-00426b70. A group still waiting to
@@ -87,7 +87,7 @@ internal static class MissionText {
 			_ => Es2.Sim.MissionGroup.PodDistance,
 		};
 
-		return MeasureText.Metres(distance);
+		return MeasureText.Meters(distance);
 	}
 
 	/// <summary>
@@ -195,15 +195,15 @@ internal static class MissionText {
 				MissionOrder.VerbRam => "Has no effect on whom it rams: the group charges whatever enemy it picks, with no preference "
 					+ "for the target.",
 				MissionOrder.VerbGuard => "Sets where it stands and how far it reaches. With no target, it guards its route's first "
-					+ $"waypoint and attacks any hostile HERC it knows of within {MeasureText.Metres(Es2.Sim.Ai.AiTargeting.OpenDefenceRange)}, holding "
+					+ $"waypoint and attacks any hostile HERC it knows of within {MeasureText.Meters(Es2.Sim.Ai.AiTargeting.OpenDefenceRange)}, holding "
 					+ "until \"Ends when\" activates. With a target, it guards the target's position (a group's first member) and attacks "
-					+ $"within {MeasureText.Metres(Es2.Sim.Ai.AiTargeting.DefenceRange)}; the order also ends once the target is destroyed, or once no "
+					+ $"within {MeasureText.Meters(Es2.Sim.Ai.AiTargeting.DefenceRange)}; the order also ends once the target is destroyed, or once no "
 					+ "enemy group's order references the target.",
 				MissionOrder.VerbPatrol or MissionOrder.VerbTravel => "Doesn't change where it goes or whom it fights. A member "
 					+ $"already fighting the target keeps at it longer. {Holds}",
 				MissionOrder.VerbSleep => "Has no effect: a sleeping group stands still and doesn't fight back.",
 				MissionOrder.VerbFollow => "What it follows (a group's first member). It walks to it and stops "
-					+ $"{MeasureText.Metres(Es2.Sim.MechObject.FollowStandoffRange)} short, keeping up as the target moves. Reaching the target doesn't "
+					+ $"{MeasureText.Meters(Es2.Sim.MechObject.FollowStandoffRange)} short, keeping up as the target moves. Reaching the target doesn't "
 					+ "end the order.",
 				_ => "An order the AI has no case for.",
 			};
@@ -254,7 +254,7 @@ internal static class MissionText {
 			+ "has completed a data link, holding position facing the target of their order. Make sure \"Squad target handling\" is set " 
 			+ "to one of the \"data link\" options, or the mission can't be completed.",
 		MissionObjective.ConditionEngaged => (group ? "True once any member has been engaged: " : "True once it has been engaged: ")
-			+ $"an enemy within {MeasureText.Metres(Es2.Sim.Detection.EngagementRange)} has spotted it, or it has hit the target it is aiming at.",
+			+ $"an enemy within {MeasureText.Meters(Es2.Sim.Detection.EngagementRange)} has spotted it, or it has hit the target it is aiming at.",
 		MissionObjective.ConditionDisarmed => group
 			? "True once every member has no working weapon left. A destroyed member still counts as armed unless it ran out of "
 				+ "weapons first, so a wiped-out group is not disarmed. Use \"Are written off\" for that. A group with no members at "

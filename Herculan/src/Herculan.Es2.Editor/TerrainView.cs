@@ -91,8 +91,8 @@ internal sealed class TerrainView {
 		}
 
 		var (shift, scale) = _terrain.Scale;
-		ImGui.Text($"Cell size: {MeasureText.Metres(1 << shift, TerrainImageForm.CellSizeFormat)}");
-		ImGui.Text($"Highest point: {MeasureText.Metres(TerrainImageForm.TopStep * scale, "#,0")}");
+		ImGui.Text($"Cell size: {MeasureText.Meters(1 << shift, TerrainImageForm.CellSizeFormat)}");
+		ImGui.Text($"Highest point: {MeasureText.Meters(TerrainImageForm.TopStep * scale, "#,0")}");
 	}
 
 	// Reads the heightmap again when the mission's terrain has changed since it was read.

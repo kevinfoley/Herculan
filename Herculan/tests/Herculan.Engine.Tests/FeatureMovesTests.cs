@@ -26,7 +26,7 @@ public class FeatureMovesTests {
 		byte[] opened = Write(document);
 		var at = new Vec3i(3000, 4000, 0);
 
-		var preview = LayoutPlacement.Place(document.Layout, LayoutFeaturesTests.Tables, moves.Overrides(target, at));
+		var preview = Es2LayoutPlacement.Place(document.Layout, LayoutFeaturesTests.Tables, moves.Overrides(target, at));
 
 		Assert.Equal(opened, Write(document));
 		Assert.Equal(at, preview.Route(10)!.Points[0]);
@@ -72,7 +72,7 @@ public class FeatureMovesTests {
 		var target = Assert.IsType<AreaCornerTarget>(moves.TargetsOf(5)[1]);
 
 		TriggerAreaEditing.Delete(document, 4);
-		index.Reload(LayoutPlacement.Place(document.Layout, LayoutFeaturesTests.Tables), []);
+		index.Reload(Es2LayoutPlacement.Place(document.Layout, LayoutFeaturesTests.Tables), []);
 		document.Change(() => moves.Write(target, new Vec3i(6000, 7000, 0)));
 
 		var area = document.Layout.Entry<TriggerArea12>(5)!.Fields;
@@ -82,7 +82,7 @@ public class FeatureMovesTests {
 	}
 
 	private static Es2MissionIndex Index(Es2MissionDocument document) =>
-		new(LayoutPlacement.Place(document.Layout, LayoutFeaturesTests.Tables), []);
+		new(Es2LayoutPlacement.Place(document.Layout, LayoutFeaturesTests.Tables), []);
 
 	private static Es2MissionDocument Open(SyntheticMsn msn) =>
 		Es2MissionDocument.Read(msn.Bytes(), null, new MissionGeneration(new short[MissionGenerator.CampaignFlagCount],

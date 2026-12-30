@@ -10,11 +10,11 @@ namespace Herculan.Es2.Editor;
 /// adds refuse by (<see cref="RosterLimits"/>): hercs with the squad positions group 0 gives, flyers, and structures with
 /// ground vehicles, which share block 9's slots; then the positions against what DBSIM's spawn pass reads
 /// (<see cref="SkipArrayLimits"/>), the heads-down map's markers against what it builds (<see cref="MapMarkerLimits"/>), and
-/// the objects against what the per-object tables hold (<see cref="ObjectLimits"/>). For a mission meant for HERCULAN alone
+/// the objects against what the per-object tables hold (<see cref="Es2ObjectLimits"/>). For a mission meant for HERCULAN alone
 /// (<see cref="Es2MissionLayout.HerculanOnly"/>) each limit is shown as retail's, since HERCULAN has none of them. A line past
 /// its limit is red for a mission meant for retail too, and yellow for one meant for HERCULAN alone.
 /// </summary>
-internal static class RosterCountsOverlay {
+internal static class Es2LimitsOverlay {
 	private const int PointRow = 6;
 	private const int MechRow = 12;
 	private const int FlyerRow = 13;
@@ -65,7 +65,7 @@ internal static class RosterCountsOverlay {
 		Tooltip("The heads-down map gives every HERC, flyer, structure and vehicle a marker, the squad's machines included, "
 			+ "plus one per waypoint of the squad's first order's route after its start (up to nine) and one for the nav "
 			+ "marker. In vanilla, past the limit the mission crashes as it starts; HERCULAN runs it and draws every marker.");
-		Count(layout, "Objects", ObjectLimits.Count(layout), ObjectLimits.Cap);
+		Count(layout, "Objects", Es2ObjectLimits.Count(layout), Es2ObjectLimits.Cap);
 		Tooltip("Every HERC, flyer, structure and vehicle the mission places, under any condition, the squad's machines "
 			+ "included. Each keeps track of which others it has spotted and can see, with room for this many. In vanilla, past "
 			+ "the limit those records spill into other objects' data, which can crash the mission soon after it starts; "

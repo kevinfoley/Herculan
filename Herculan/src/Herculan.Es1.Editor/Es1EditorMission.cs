@@ -80,8 +80,8 @@ internal sealed class Es1EditorMission : OpenMission {
 		var labels = new Es1CampaignVariableLabels(offers.WeaponName, tables.PicksArrival);
 		var texts = new Es1TextEditor(source, History, Sync);
 		Text = new Es1TextWindow(() => Name, source, texts, labels, build.IsExpansion);
-		var settings = new Es1SettingsEditor(source, History, Sync, ReloadScene);
-		Settings = new Es1SettingsWindow(() => Name, settings, zones, build.TheaterCount, () => IsCampaign(Name), build.IsExpansion, About);
+		var settings = new Es1MissionSettingsEditor(source, History, Sync, ReloadScene);
+		Settings = new Es1MissionSettingsWindow(() => Name, settings, zones, build.TheaterCount, () => IsCampaign(Name), build.IsExpansion, About);
 		var sentences = new PresenceSentences(labels);
 		ZoneShapes = new Es1ZoneShapeEditor(source, zones,
 			zone => zone < 0 ? new Es1ZoneDat() : Es1ZoneScene.ReadZone(simulator, zone), History, Sync, Selection, ShowShapes);
@@ -119,7 +119,7 @@ internal sealed class Es1EditorMission : OpenMission {
 				selected => area.Draw(selected.Guid)),
 			new SelectionView<ActionSelection>("Trigger", selected => Index.Action(selected.Guid) != null, selected => trigger.Draw(selected.Guid)),
 			new SelectionView<RouteSelection>("Route", selected => source.Layout.Entry(MissionSchema.RouteRow, selected.Guid) != null, route.Draw),
-			new SelectionView<ZoneShapeSelection>("Zone shape", selected => selected.Index < Scene.Shapes.Count, selected => shape.Draw(selected.Index)),
+			new SelectionView<Es1ZoneShapeSelection>("Zone shape", selected => selected.Index < Scene.Shapes.Count, selected => shape.Draw(selected.Index)),
 			new SelectionView<ConditionSelection>("Condition", _ => true, selected => condition.Draw(selected.Guid)),
 		]);
 		var problems = new ProblemSection(Index, Selection, () => EditorFinding.List(Check(), Index), Worded);
@@ -207,7 +207,7 @@ internal sealed class Es1EditorMission : OpenMission {
 
 	/// <inheritdoc/>
 	public override (Vector3 Centre, float Radius)? BoundsOf(EditorSelection selection) {
-		if (selection is not ZoneShapeSelection shape) {
+		if (selection is not Es1ZoneShapeSelection shape) {
 			return base.BoundsOf(selection);
 		}
 
@@ -218,7 +218,7 @@ internal sealed class Es1EditorMission : OpenMission {
 
 	/// <summary>The sphere about a zone shape, in render space, or null for one without a model.</summary>
 	/// <param name="selection">The shape.</param>
-	public (Vector3 Centre, float Radius)? SphereOf(ZoneShapeSelection selection) =>
+	public (Vector3 Centre, float Radius)? SphereOf(Es1ZoneShapeSelection selection) =>
 		selection.Index < Scene.Shapes.Count && Scene.Shapes[selection.Index] is var shape
 				&& ZoneShapeKinds.FirstOrDefault(kind => kind.Index == shape.ShapeIndex) is { } kind
 			? kind.SphereOf(shape)
@@ -261,7 +261,7 @@ internal sealed class Es1EditorMission : OpenMission {
 	public Es1TextWindow Text { get; }
 
 	/// <summary>The "Mission Settings" window.</summary>
-	public Es1SettingsWindow Settings { get; }
+	public Es1MissionSettingsWindow Settings { get; }
 
 	/// <summary>What the editor calls the mission's records.</summary>
 	public Es1MissionNames Names { get; }
@@ -385,7 +385,7 @@ internal sealed class Es1EditorMission : OpenMission {
 	private void ReloadScene() {
 		short before = Scene.Zone;
 		Scene = LoadScene();
-		if (Scene.Zone != before && Selection.Current is ZoneShapeSelection) {
+		if (Scene.Zone != before && Selection.Current is Es1ZoneShapeSelection) {
 			Selection.Current = null;
 		}
 
@@ -409,7 +409,7 @@ internal sealed class Es1EditorMission : OpenMission {
 		shape < Scene.Shapes.Count && Scene.Shapes[shape].Frame is var frame ? new Vec3i(frame.X, frame.Y, frame.Z) : null;
 
 	// The nearest of the zone's shapes a ray meets, or null.
-	private ZoneShapeSelection? PickShape(ViewRay ray) {
+	private Es1ZoneShapeSelection? PickShape(ViewRay ray) {
 		(int Index, float Distance)? nearest = null;
 		for (int i = 0; i < Scene.Shapes.Count; i++) {
 			var shape = Scene.Shapes[i];
@@ -420,7 +420,7 @@ internal sealed class Es1EditorMission : OpenMission {
 			}
 		}
 
-		return nearest is var (index, _) ? new ZoneShapeSelection(index) : null;
+		return nearest is var (index, _) ? new Es1ZoneShapeSelection(index) : null;
 	}
 
 	// Whether a mission is one of the campaign's, whose names start with their Battleset and career (B0_C0_1A).

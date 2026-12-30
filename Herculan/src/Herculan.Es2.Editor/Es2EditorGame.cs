@@ -43,7 +43,7 @@ internal sealed class Es2EditorGame : EditorGame {
 	// What a Cybrid's hardpoints offer, and the zones with the retail missions that use each, read from the install's archived
 	// missions the first time either is asked for, once per run.
 	private readonly CybridWeapons _cybridWeapons;
-	private readonly ZoneCatalog _zones;
+	private readonly Es2ZoneCatalog _zones;
 	private ZoneHeightmaps? _heightmaps;
 
 	// How a terrain image is pictured, once there is a GL context to upload it with.
@@ -52,14 +52,14 @@ internal sealed class Es2EditorGame : EditorGame {
 	// The loadout presets, read once per run and written on every change, which each opened mission's HERC views offer.
 	private readonly LoadoutPresets _presets = LoadoutPresets.Load("loadout-presets.json");
 
-	private EditorMission? _mission;
+	private Es2EditorMission? _mission;
 
 	private GL? _gl;
 	private SceneRenderer? _renderer;
 	private EditorCamera? _view;
 	private SkyBackdrop? _sky;
 	private GroundLayerPass? _ground;
-	private MissionDrawables? _drawables;
+	private Es2MissionDrawables? _drawables;
 
 	/// <param name="launch">What the editor run opens on.</param>
 	public Es2EditorGame(Es2EditorLaunch launch) {
@@ -67,19 +67,19 @@ internal sealed class Es2EditorGame : EditorGame {
 		_installData = ShellWorkingFiles.DataDirectory(launch.InstallRoot);
 		var archived = new ArchivedMissions(launch.ShellContent);
 		_cybridWeapons = new CybridWeapons(launch.SimulatorContent, archived, _settings);
-		_zones = new ZoneCatalog(launch.SimulatorContent, archived);
+		_zones = new Es2ZoneCatalog(launch.SimulatorContent, archived);
 		_playDifficulty = new PlayDifficulty(_installData, launch.ShellContent);
 		_saving = new Es2MissionSaving(launch.InstallRoot, launch.ShellContent, _missionCache);
 		_pictures = new TerrainPictures((heights, side) => _heightmaps?.Picture(heights, side), heights => _heightmaps?.Forget(heights));
 		NewMission = new Es2NewMissionDialog(_saving, () => _zones.Zones, () => TheaterNames.Labels(launch.SimulatorContent),
 			zone => _heightmaps?.For(zone), new TerrainImageForm("New mission's terrain from", _pictures));
 		_sculptTab = new ToolTab("Sculpt Terrain", () => Mission.Sculptor.DrawToolboxEntry());
-		_toolbox = new EditorToolbox(ToolboxTabs(new UnitTypeCatalog(launch.SimulatorContent)));
+		_toolbox = new EditorToolbox(ToolboxTabs(new Es2UnitCatalog(launch.SimulatorContent)));
 		PadPointer = JoystickMapFile.LoadForPlayer(_installData).Mouse;
 	}
 
 	/// <summary>The mission Play last readied for the game, or null for none.</summary>
-	public EditorPlay? Play { get; private set; }
+	public Es2EditorPlay? Play { get; private set; }
 
 	/// <inheritdoc/>
 	public override EditorSettings Settings => _settings;
@@ -148,7 +148,7 @@ internal sealed class Es2EditorGame : EditorGame {
 	}
 
 	/// <summary>
-	/// Builds the new mission (<see cref="HercWorks.Core.Data.File.Msn.NewMission"/>) and generates its handoff into the scratch
+	/// Builds the new mission (<see cref="HercWorks.Core.Data.File.Msn.Es2NewMission"/>) and generates its handoff into the scratch
 	/// directory as a VOL load does, from the <c>.MSN</c> held in memory.
 	/// </summary>
 	/// <param name="request"><inheritdoc cref="EditorGame.Create" path="/param[@name='request']/node()"/></param>
@@ -157,9 +157,9 @@ internal sealed class Es2EditorGame : EditorGame {
 		var asked = (Es2NewMissionRequest)request;
 		var own = asked.OwnZone;
 		var zone = own != null
-			? new ZoneChoice(_zones.FreeZone(), own.Side << own.CellSizeShift, own.Side << own.CellSizeShift)
+			? new Es2ZoneChoice(_zones.FreeZone(), own.Side << own.CellSizeShift, own.Side << own.CellSizeShift)
 			: asked.Zone!;
-		var (msn, text) = HercWorks.Core.Data.File.Msn.NewMission.Build(asked.Theater, zone.Zone, asked.Night, zone.Width, zone.Height);
+		var (msn, text) = HercWorks.Core.Data.File.Msn.Es2NewMission.Build(asked.Theater, zone.Zone, asked.Night, zone.Width, zone.Height);
 		try {
 			MissionFileLaunch.ClearHandoff(_missionCache);
 			if (MissionOpener.OpenNew(_launch.ShellContent(), _launch.InstallRoot, asked.Name,
@@ -178,8 +178,8 @@ internal sealed class Es2EditorGame : EditorGame {
 		}
 	}
 
-	private EditorMission Opened(string script, string name, Es2MissionDocument source, MissionSquad squad) =>
-		EditorMission.Open(_launch.SimulatorContent, script, name, _installData, source, squad, _launch.ShellContent,
+	private Es2EditorMission Opened(string script, string name, Es2MissionDocument source, MissionSquad squad) =>
+		Es2EditorMission.Open(_launch.SimulatorContent, script, name, _installData, source, squad, _launch.ShellContent,
 			_cybridWeapons, _zones, _presets, _pictures);
 
 	/// <inheritdoc/>
@@ -199,7 +199,7 @@ internal sealed class Es2EditorGame : EditorGame {
 			throw new InvalidOperationException("The window has not loaded.");
 		}
 
-		var opened = (EditorMission)mission;
+		var opened = (Es2EditorMission)mission;
 		Unfollow();
 		_drawables?.Dispose();
 		_heightmaps?.ForgetPictures();
@@ -209,9 +209,9 @@ internal sealed class Es2EditorGame : EditorGame {
 		ReportLoaded(opened);
 	}
 
-	private MissionDrawables Upload(GL gl, SceneRenderer renderer, EditorMission mission) {
+	private Es2MissionDrawables Upload(GL gl, SceneRenderer renderer, Es2EditorMission mission) {
 		var sky = _sky ?? throw new InvalidOperationException("The window has not loaded.");
-		var drawables = new MissionDrawables(gl, renderer, sky, mission, _settings);
+		var drawables = new Es2MissionDrawables(gl, renderer, sky, mission, _settings);
 		Follow(mission.Sync, drawables, () => {
 			mission.Leveller.Changed += drawables.UploadTerrain;
 			mission.Sync.Rebuilt += drawables.RefreshWaiting;
@@ -224,7 +224,7 @@ internal sealed class Es2EditorGame : EditorGame {
 
 	// Listens to <mission> for what the editor does for it: uploading its scene again when its world changes, and moving the
 	// camera with it when its terrain is replaced.
-	private void Follow(EditorMission mission) {
+	private void Follow(Es2EditorMission mission) {
 		mission.Sculpting.Shown = () => _toolbox.Shown == _sculptTab;
 		mission.Theater.WorldChanged += () => ReloadWorld(mission);
 		mission.Terrain.WorldChanged += () => ReloadWorld(mission);
@@ -233,7 +233,7 @@ internal sealed class Es2EditorGame : EditorGame {
 
 	// Moves the camera as a replacement of <mission>'s terrain moved every position, <east> and <north>, and by as much as the
 	// ground under it rose from <before>, so the view keeps its place over the mission and its height above the ground.
-	private void FollowTerrain(EditorMission mission, int east, int north, HeightGrid before) {
+	private void FollowTerrain(Es2EditorMission mission, int east, int north, HeightGrid before) {
 		if (!ReferenceEquals(mission, _mission)) {
 			return;
 		}
@@ -246,7 +246,7 @@ internal sealed class Es2EditorGame : EditorGame {
 	// Uploads <mission>'s scene again once its theater or time of day has dressed it in another world
 	// (TheaterChanger) or its terrain is replaced (TerrainChanger), freeing the uploads it replaces. The camera, the
 	// selection and the view settings stay.
-	private void ReloadWorld(EditorMission mission) {
+	private void ReloadWorld(Es2EditorMission mission) {
 		if (_gl == null || _renderer == null || _drawables == null || !ReferenceEquals(mission, _mission)) {
 			return;
 		}
@@ -256,7 +256,7 @@ internal sealed class Es2EditorGame : EditorGame {
 		_drawables = Upload(_gl, _renderer, mission);
 	}
 
-	private static void ReportLoaded(EditorMission opened) {
+	private static void ReportLoaded(Es2EditorMission opened) {
 		Console.WriteLine(
 			$"Mission {opened.Name}: zone {opened.Zone}, theater {opened.Theater.Theater}. " +
 			$"Placed {opened.Index.Objects.Count} objects, {opened.Index.Objects.Count(placed => placed.Model == null)} without a model.");
@@ -300,7 +300,7 @@ internal sealed class Es2EditorGame : EditorGame {
 			return;
 		}
 
-		RosterCountsOverlay.Draw(mission.Source.Layout, display, ScaledImGui.Scaled(EditorPanels.OutlinerWidth));
+		Es2LimitsOverlay.Draw(mission.Source.Layout, display, ScaledImGui.Scaled(EditorPanels.OutlinerWidth));
 		mission.Overlay.DrawLabels(input.Camera, _settings, mission.Selection);
 		mission.GroupOverlay.DrawLabels(input.Camera, _settings, mission.Selection);
 	}
@@ -323,11 +323,11 @@ internal sealed class Es2EditorGame : EditorGame {
 	}
 
 	// The mission the panels show; only read while one is open.
-	private EditorMission Mission => _mission ?? throw new InvalidOperationException("No mission is open.");
+	private Es2EditorMission Mission => _mission ?? throw new InvalidOperationException("No mission is open.");
 
 	// What the Toolbox offers: the placing tools, the types of <catalog>, the ready-made bases and the sculpting brushes, which
 	// sculpt while their tab is shown.
-	private IReadOnlyList<ToolboxTab> ToolboxTabs(UnitTypeCatalog catalog) => [
+	private IReadOnlyList<ToolboxTab> ToolboxTabs(Es2UnitCatalog catalog) => [
 		new ToolTab("Routes", () => Mission.Placing.DrawToolboxEntry(), () => Mission.Placing.Active),
 		new ToolTab("Trigger Areas", () => Mission.AreaPlacing.DrawToolboxEntry(), () => Mission.AreaPlacing.Active),
 		new Es2UnitTab("HERCs", UnitKind.Herc, catalog, () => Mission, mission => mission.Hercs,
@@ -337,7 +337,7 @@ internal sealed class Es2EditorGame : EditorGame {
 		new Es2UnitTab("Ground Vehicles", UnitKind.Vehicle, catalog, () => Mission, mission => mission.Vehicles,
 			"A new ground vehicle starts in its own group with default orders.", catalog.VehiclesLeftOut),
 		new Es2UnitTab("Structures", UnitKind.Structure, catalog, () => Mission, mission => mission.Placer),
-		new BaseTab(catalog, () => Mission),
+		new BaseTemplateTab(catalog, () => Mission),
 		_sculptTab,
 	];
 
@@ -401,7 +401,7 @@ internal sealed class Es2EditorGame : EditorGame {
 			return false;
 		}
 
-		Play = new EditorPlay(mission, new ShellLaunch(script, _installData));
+		Play = new Es2EditorPlay(mission, new ShellLaunch(script, _installData));
 		return true;
 	}
 

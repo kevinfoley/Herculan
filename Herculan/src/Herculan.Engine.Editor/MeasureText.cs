@@ -7,17 +7,17 @@ namespace Herculan.Engine.Editor;
 /// <summary>Distances, headings, durations and places in a list, as the editor writes them.</summary>
 public static class MeasureText {
 	/// <summary>A distance in world units, in whole metres alone: "300 m".</summary>
-	public static string Metres(int worldUnits) => $"{worldUnits / WorldScale.WorldUnitsPerMeter:F0} m";
+	public static string Meters(int worldUnits) => $"{worldUnits / WorldScale.WorldUnitsPerMeter:F0} m";
 
 	/// <summary>A distance in world units, in meters written in a number format, the same in every culture: "1,536 m".</summary>
 	/// <param name="worldUnits">The distance in world units.</param>
 	/// <param name="format">The number format.</param>
-	public static string Metres(int worldUnits, string format) =>
+	public static string Meters(int worldUnits, string format) =>
 		(worldUnits / WorldScale.WorldUnitsPerMeter).ToString(format, CultureInfo.InvariantCulture) + " m";
 
 	/// <summary>A distance in world units, in kilometers to one decimal place, without the unit: "12.6".</summary>
 	/// <param name="worldUnits">The distance in world units.</param>
-	public static string Kilometres(int worldUnits) =>
+	public static string Kilometers(int worldUnits) =>
 		(worldUnits / WorldScale.WorldUnitsPerMeter / 1000f).ToString("0.0", CultureInfo.InvariantCulture);
 
 	/// <summary>
@@ -33,7 +33,7 @@ public static class MeasureText {
 
 		var (from, to) = (points[index - 1], points[index]);
 		double dx = to.X - from.X, dy = to.Y - from.Y;
-		return $"{Metres((int)Math.Round(Math.Sqrt(dx * dx + dy * dy)))} from {FeatureMoves.WaypointInSentence(index - 1)}";
+		return $"{Meters((int)Math.Round(Math.Sqrt(dx * dx + dy * dy)))} from {FeatureMoves.WaypointInSentence(index - 1)}";
 	}
 
 	/// <summary>A list position from 1 as an ordinal: "1st", "2nd", "3rd", "4th", "11th".</summary>

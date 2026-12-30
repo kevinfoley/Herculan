@@ -325,7 +325,7 @@ public static class Es2ActionEditing {
 		var texts = (document.Mission.Actions ?? []).Where(record => record.GUID == action)
 			.SelectMany(record => record.TextRefs).Where(id => id != -1).Distinct().ToList();
 		document.Remove(ActionRow, action);
-		MissionTextEditing.RemoveUnreferenced(document, texts);
+		Es2TextEditing.RemoveUnreferenced(document, texts);
 	}
 
 	private static void CheckUnreferenced(Es2MissionDocument document, short action) {

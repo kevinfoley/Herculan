@@ -415,7 +415,7 @@ internal sealed class TerrainSculptor : IEditorTool {
 		}
 
 		float radius = Radius;
-		string meters = MeasureText.Metres(RadiusWorld);
+		string meters = MeasureText.Meters(RadiusWorld);
 		if (ImGui.SliderFloat("Radius", ref radius, MinRadius, MaxRadius, meters,
 				ImGuiSliderFlags.AlwaysClamp | ImGuiSliderFlags.Logarithmic)) {
 			Radius = Snapped(radius);
@@ -426,7 +426,7 @@ internal sealed class TerrainSculptor : IEditorTool {
 		if (Tool == SculptTool.SetHeight) {
 			int elevation = Elevation;
 			if (ImGui.SliderInt("Elevation", ref elevation, 0, byte.MaxValue,
-					MeasureText.Metres(Elevation * _world.Terrain.HeightScale), ImGuiSliderFlags.AlwaysClamp)) {
+					MeasureText.Meters(Elevation * _world.Terrain.HeightScale), ImGuiSliderFlags.AlwaysClamp)) {
 				Elevation = elevation;
 			}
 

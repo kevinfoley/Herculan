@@ -102,14 +102,14 @@ public enum MissionCheckKind {
 	MapMarkersFull,
 
 	/// <summary>
-	/// More objects, counted as <see cref="ObjectLimits.Count"/> counts them, than DBSIM's per-object tables hold
+	/// More objects, counted as <see cref="Es2ObjectLimits.Count"/> counts them, than DBSIM's per-object tables hold
 	/// (<see cref="ScriptLintKind.ObjectsFull"/>). About the mission as a whole; the value is the count.
 	/// </summary>
 	ObjectsFull,
 
 	/// <summary>
 	/// A squad target handling (<see cref="ScriptDat.SquadTargetHandling"/>) of 3 or 7, a data link, in a mission where no
-	/// order of the player's squad names a target the mission has (<see cref="MissionCheck.SquadHasOrderTarget"/>): the link
+	/// order of the player's squad names a target the mission has (<see cref="Es2MissionCheck.SquadHasOrderTarget"/>): the link
 	/// is held only with the target of the squad's current order
 	/// (docs/retail/simulation/mission-objectives.md#the-data-link), so the player never completes one and an objective
 	/// waiting on it never comes true. About the squad's group; the value is the handling.
@@ -158,7 +158,7 @@ public enum MissionCheckKind {
 	ExpansionArrival,
 }
 
-/// <summary>One problem <see cref="MissionCheck"/> found, and the <c>.MSN</c> record it is about.</summary>
+/// <summary>One problem <see cref="Es2MissionCheck"/> found, and the <c>.MSN</c> record it is about.</summary>
 /// <param name="Kind">What kind of problem it is.</param>
 /// <param name="Row">
 /// The record's <c>.MSN</c> row, 1 to 17; <see cref="TextRow"/> for an <c>.ENG</c> line; <see cref="MissionRow"/> for the

@@ -9,7 +9,7 @@ namespace HercWorks.Query;
 internal sealed record LintQueryMission(string Mission, IReadOnlyList<object> Findings);
 
 /// <summary>
-/// <c>lint</c>: <see cref="MissionCheck"/> over each mission's <c>.MSN</c> and <c>.ENG</c>, every version at once, each finding
+/// <c>lint</c>: <see cref="Es2MissionCheck"/> over each mission's <c>.MSN</c> and <c>.ENG</c>, every version at once, each finding
 /// marked when only some versions have it. <c>lint --generated</c>: <see cref="ScriptDatLint"/> over the <c>script.dat</c>
 /// each mission's load writes instead, built by <see cref="MissionGenerator"/> with every campaign flag zero and every roll 0
 /// — one version per mission, as the engine's training launch builds it — and the length of the <c>mission.str</c> it writes
@@ -34,7 +34,7 @@ internal static class LintQuery {
 			.ToList();
 
 	private static IReadOnlyList<object> Check(Mission mission) =>
-		MissionCheck.Run(Es2MissionLayout.Build(mission.File, mission.Text), mission.File).ToList<object>();
+		Es2MissionCheck.Run(Es2MissionLayout.Build(mission.File, mission.Text), mission.File).ToList<object>();
 
 	private static IReadOnlyList<object> Generated(Mission mission) {
 		var generator = MissionGenerator.Load(mission.MsnBytes, mission.EngBytes,

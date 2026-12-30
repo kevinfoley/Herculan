@@ -156,12 +156,12 @@ internal sealed class ObjectiveView {
 		short code = fields.ConditionCode;
 		Label("What happens");
 		ImGui.BeginDisabled(locked);
-		if (!EditorText.BeginCombo("##what", MissionText.ObjectiveChoice(code, group))) {
+		if (!EditorText.BeginCombo("##what", Es2Vocabulary.ObjectiveChoice(code, group))) {
 			EditorText.Tooltip(ObjectiveNote(code, group));
 		} else {
 			foreach (short choice in Offered) {
-				bool current = MissionText.ObjectiveChoice(choice, group) == MissionText.ObjectiveChoice(code, group);
-				if (ImGui.Selectable(MissionText.ObjectiveChoice(choice, group), current) && !current) {
+				bool current = Es2Vocabulary.ObjectiveChoice(choice, group) == Es2Vocabulary.ObjectiveChoice(code, group);
+				if (ImGui.Selectable(Es2Vocabulary.ObjectiveChoice(choice, group), current) && !current) {
 					_editor.RequestCondition(record, choice);
 				}
 
@@ -172,7 +172,7 @@ internal sealed class ObjectiveView {
 		}
 
 		ImGui.EndDisabled();
-		if (MissionCheck.NeverWrittenOff(Layout, fields, Names.Types.IsInvulnerable)) {
+		if (Es2MissionCheck.NeverWrittenOff(Layout, fields, Names.Types.IsInvulnerable)) {
 			EditorText.Problem(group
 				? "This can never come true: the group holds a structure that can't be destroyed, and a Cybrid group is written "
 					+ "off only once every member is destroyed or immobilized."
@@ -182,7 +182,7 @@ internal sealed class ObjectiveView {
 
 	// What a condition means in play (docs/retail/simulation/mission-objectives.md#what-each-condition-asks).
 	private static string ObjectiveNote(short code, bool group) =>
-		MissionText.ObjectiveNote(code, group, MeasureText.Metres(ClearRange), MeasureText.Metres(ClearTargetRange));
+		Es2Vocabulary.ObjectiveNote(code, group, MeasureText.Meters(ClearRange), MeasureText.Meters(ClearTargetRange));
 
 	// Mission_IsClearOfThreats (004137b4): how near an enemy aware of the subject must be, and how near when the subject is its
 	// selected target, in world units.

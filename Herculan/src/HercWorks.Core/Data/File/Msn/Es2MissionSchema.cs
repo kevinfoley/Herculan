@@ -175,7 +175,7 @@ public sealed class Es2MissionSchema : MissionSchema {
 	];
 
 	/// <inheritdoc/>
-	public override IReadOnlyList<RecordAspect> Aspects(int row, IEnumerable<int> words) => RecordAspects.Of(row, words);
+	public override IReadOnlyList<RecordAspect> Aspects(int row, IEnumerable<int> words) => Es2RecordAspects.Of(row, words);
 
 	/// <inheritdoc/>
 	public override int CampaignVariables => MissionGenerator.CampaignFlagCount;

@@ -1,6 +1,6 @@
 namespace HercWorks.Core.Data.File.Msn;
 
-/// <summary>What a field of a roster record, an order or a group is to a designer (<see cref="RecordAspects"/>).</summary>
+/// <summary>What a field of a roster record, an order or a group is to a designer (<see cref="Es2RecordAspects"/>).</summary>
 public enum RecordAspect {
 	/// <summary>A HERC's chassis, a flyer's, structure's or ground vehicle's type.</summary>
 	Type,
@@ -49,7 +49,7 @@ public enum RecordAspect {
 /// their field decodes (docs/retail/formats/msn-mission-file.md): for a view to say which of a thing's fields a variation
 /// changes (<see cref="LayoutVariation.Words"/>).
 /// </summary>
-public static class RecordAspects {
+public static class Es2RecordAspects {
 	/// <summary>The aspects some words of a record of a row are, distinct, in <see cref="RecordAspect"/> order.</summary>
 	/// <param name="row">The row.</param>
 	/// <param name="words">The words' indices.</param>

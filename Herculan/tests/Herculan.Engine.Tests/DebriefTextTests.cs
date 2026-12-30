@@ -6,7 +6,7 @@ using static Herculan.Engine.Tests.SyntheticMsn;
 namespace Herculan.Engine.Tests;
 
 /// <summary>
-/// <see cref="DebriefText"/> and <see cref="MissionTextEditing.SetLineUnder"/> over small synthetic missions: the outcomes are
+/// <see cref="DebriefText"/> and <see cref="Es2TextEditing.SetLineUnder"/> over small synthetic missions: the outcomes are
 /// the conditions of the debrief's lines and movie but the loss line's, and an outcome's edit writes its own record.
 /// </summary>
 public class DebriefTextTests {
@@ -24,7 +24,7 @@ public class DebriefTextTests {
 	public void AnOutcomeEditWritesItsOwnRecordAndNotTheBase() {
 		var document = Open(Debrief([Line]), Entry(Line, -1, "otherwise"), Entry(Line, Won, "won"), Entry(Line, Lost, "lost"));
 
-		var edit = MissionTextEditing.SetLineUnder(document, Owner(0), 0, Won, "changed");
+		var edit = Es2TextEditing.SetLineUnder(document, Owner(0), 0, Won, "changed");
 
 		Assert.Equal(["otherwise", "changed", "lost"], Texts(document));
 		document.Undo(edit);
@@ -43,13 +43,13 @@ public class DebriefTextTests {
 		var msn = Debrief([Line]).Add(4, package);
 		var document = Open(msn, Entry(Line, -1, "otherwise"), Entry(Line, Won, "won"));
 
-		var edit = MissionTextEditing.SetLineUnder(document, Owner(0), 0, Won, "changed");
+		var edit = Es2TextEditing.SetLineUnder(document, Owner(0), 0, Won, "changed");
 
 		short copy = DebriefText.Lines(document)[0].Id;
 		Assert.NotEqual(Line, copy);
-		Assert.Equal("otherwise", MissionTextEditing.TextUnder(document, copy, -1));
-		Assert.Equal("changed", MissionTextEditing.TextUnder(document, copy, Won));
-		Assert.Equal("won", MissionTextEditing.TextUnder(document, Line, Won));
+		Assert.Equal("otherwise", Es2TextEditing.TextUnder(document, copy, -1));
+		Assert.Equal("changed", Es2TextEditing.TextUnder(document, copy, Won));
+		Assert.Equal("won", Es2TextEditing.TextUnder(document, Line, Won));
 		Assert.Equal(Line, document.Mission.Texts![0].BriefingLines[0]);
 		document.Undo(edit);
 		Assert.Equal(Line, DebriefText.Lines(document)[0].Id);
@@ -122,7 +122,7 @@ public class DebriefTextTests {
 
 	// A .ENG record of <id> under <condition>, -99 beside a condition as the files carry it.
 	private static MissionStringFile.StringEntry Entry(short id, short condition, string text) {
-		var entry = MissionTextEditing.Entry(id, text);
+		var entry = Es2TextEditing.Entry(id, text);
 		entry.ConditionRef = condition;
 		entry.ParentRef = condition == -1 ? (short)-1 : (short)-99;
 		return entry;

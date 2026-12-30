@@ -8,8 +8,8 @@ namespace Herculan.Engine.Tests;
 /// <summary>
 /// <see cref="PresenceRules"/> over small synthetic missions: a Present when stated as clauses builds its row-1 chain, reusing
 /// an identical flag test and never another record's draw, keeps a chance this record alone uses in place, cleans up what
-/// nothing references any more, reads back as the clauses written, and is one step; and <see cref="CampaignVariableUses"/>
-/// and <see cref="RecordAspects"/>, which the Present when view names variables and variations by.
+/// nothing references any more, reads back as the clauses written, and is one step; and <see cref="Es2CampaignVariableUses"/>
+/// and <see cref="Es2RecordAspects"/>, which the Present when view names variables and variations by.
 /// </summary>
 public class PresenceRulesTests {
 	private const short Structures = 2;
@@ -159,7 +159,7 @@ public class PresenceRulesTests {
 			.Add(1, Condition(guid: 0, condition: -1, type: 0, lower: 30, upper: Greater, operand: 0))
 			.Add(10, action).Add(14, structure).Add(17, objective).Bytes())!;
 
-		var uses = CampaignVariableUses.Of(mission).ToDictionary(use => use.Variable, use => use.Counts);
+		var uses = Es2CampaignVariableUses.Of(mission).ToDictionary(use => use.Variable, use => use.Counts);
 
 		Assert.Equal(new short[] { 30, 31, 32 }, uses.Keys.ToArray());
 		Assert.Equal(new Dictionary<VariableUse, int> {
@@ -182,7 +182,7 @@ public class PresenceRulesTests {
 
 		var variation = Assert.Single(document.Layout.Entry(12, 5)!.Variations);
 
-		Assert.Equal(new[] { RecordAspect.Type, RecordAspect.Weapons }, RecordAspects.Of(12, variation.Words).ToArray());
+		Assert.Equal(new[] { RecordAspect.Type, RecordAspect.Weapons }, Es2RecordAspects.Of(12, variation.Words).ToArray());
 	}
 
 	// The squad, its herc facing a heading of its own; Open adds three structures in one group.

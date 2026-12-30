@@ -11,7 +11,7 @@ internal sealed record ArchivedMission(string Name, MissionFile Mission);
 /// <summary>
 /// Every <c>MSN\*.MSN</c> the shell's archives hold, read as it shipped, not from a mission saved over one
 /// (<see cref="GameContent.ReadArchived"/>), once per editor run, the first time something asks: what a Cybrid's hardpoints
-/// offer (<see cref="CybridWeapons"/>) and which missions use each zone (<see cref="ZoneCatalog"/>). With none there, the list
+/// offer (<see cref="CybridWeapons"/>) and which missions use each zone (<see cref="Es2ZoneCatalog"/>). With none there, the list
 /// is empty.
 /// </summary>
 internal sealed class ArchivedMissions {

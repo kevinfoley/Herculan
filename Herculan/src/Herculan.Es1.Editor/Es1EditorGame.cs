@@ -173,7 +173,7 @@ internal sealed class Es1EditorGame : EditorGame {
 		mission.Overlay.Draw(wireframe, input.Camera, input.Aspect, _settings, selection);
 		mission.GroupOverlay.DrawObjects(wireframe, input.Camera, input.Aspect, _settings, selection);
 		mission.GroupOverlay.DrawSelectedGroup(wireframe, input.Camera, input.Aspect, selection);
-		if (selection.Current is ZoneShapeSelection shape && mission.SphereOf(shape) is { } sphere) {
+		if (selection.Current is Es1ZoneShapeSelection shape && mission.SphereOf(shape) is { } sphere) {
 			wireframe.DrawBox(input.Camera, sphere.Centre, sphere.Radius, OverlayDrawing.SelectedColor, input.Aspect);
 		}
 	}

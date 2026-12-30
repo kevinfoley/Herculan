@@ -325,9 +325,9 @@ public static class ScriptDatLint {
 		}
 
 		// DBSim_LoadScriptDat (00424308) reads at most 50 lines of mission.str.
-		if (textLines > MissionTextEditing.LineCap) {
+		if (textLines > Es2TextEditing.LineCap) {
 			findings.Add(new(ScriptBlock.ObjectiveLines, -1,
-				$"mission.str has {textLines} lines; DBSIM reads only the first {MissionTextEditing.LineCap}.", ScriptLintKind.TextTooLong,
+				$"mission.str has {textLines} lines; DBSIM reads only the first {Es2TextEditing.LineCap}.", ScriptLintKind.TextTooLong,
 				textLines));
 		}
 

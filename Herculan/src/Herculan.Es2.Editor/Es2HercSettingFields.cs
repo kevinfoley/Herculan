@@ -6,10 +6,10 @@ namespace Herculan.Es2.Editor;
 internal sealed class Es2RadarSettingField(RadarSettingEditor editor) : RadarSettingField(editor, Es2CampaignVariableLabels.Sentences) {
 	/// <inheritdoc/>
 	protected override string Effect(bool on) => on
-		? $"Its radar is on outside a fight too, so an enemy within {MeasureText.Metres(Detection.ScannerRange)} with a clear "
+		? $"Its radar is on outside a fight too, so an enemy within {MeasureText.Meters(Detection.ScannerRange)} with a clear "
 			+ "line of sight sees it on radar."
 		: $"Its radar stays off until it fights. Until then it shows on enemy radar only within "
-			+ $"{MeasureText.Metres(Detection.PassiveRadarRange)} of an enemy whose own radar is on.";
+			+ $"{MeasureText.Meters(Detection.PassiveRadarRange)} of an enemy whose own radar is on.";
 }
 
 /// <summary>

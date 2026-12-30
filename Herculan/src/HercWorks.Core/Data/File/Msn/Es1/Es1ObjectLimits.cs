@@ -4,7 +4,7 @@ namespace HercWorks.Core.Data.File.Msn.Es1;
 
 /// <summary>
 /// How many objects and command screen markers an ES1 mission's layout needs, in every version of the mission at once, against
-/// what the simulator holds. It compares neither count with its limit. ES2's counterparts are <see cref="ObjectLimits"/> and
+/// what the simulator holds. It compares neither count with its limit. ES2's counterparts are <see cref="Es2ObjectLimits"/> and
 /// <see cref="MapMarkerLimits"/>.
 /// </summary>
 public static class Es1ObjectLimits {

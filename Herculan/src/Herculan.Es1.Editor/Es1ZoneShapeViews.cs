@@ -151,7 +151,7 @@ internal sealed class Es1ZoneShapeView(Es1ZoneShapeEditor editor, Func<Es1ZoneSc
 		ImGui.Separator();
 		ImGui.BeginDisabled(!given);
 		DrawKind(index, shape.ShapeIndex);
-		if (fields.Draw(new ZoneShapeSelection(index), new Vec3i(shape.Frame.X, shape.Frame.Y, shape.Frame.Z), withZ: false, enabled: given) is { } typed) {
+		if (fields.Draw(new Es1ZoneShapeSelection(index), new Vec3i(shape.Frame.X, shape.Frame.Y, shape.Frame.Z), withZ: false, enabled: given) is { } typed) {
 			editor.RequestMove(index, typed);
 		}
 

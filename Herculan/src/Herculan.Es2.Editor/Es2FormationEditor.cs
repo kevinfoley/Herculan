@@ -17,7 +17,7 @@ namespace Herculan.Es2.Editor;
 /// <param name="tables">The formation tables.</param>
 /// <param name="history">The undo history.</param>
 /// <param name="sync">What syncs the scene with the document.</param>
-internal sealed class Es2FormationEditor(Es2MissionDocument source, Es2MissionIndex index, PlacementTables tables, EditHistory history,
+internal sealed class Es2FormationEditor(Es2MissionDocument source, Es2MissionIndex index, Es2PlacementTables tables, EditHistory history,
 		SceneSync sync) : FormationEditor(source, index, history, sync) {
 	/// <inheritdoc/>
 	/// <remarks>The briefing map stands the squad in its first order's formation (docs/retail/shell/mission-map.md#the-squads-positions), which this edit does not change.</remarks>

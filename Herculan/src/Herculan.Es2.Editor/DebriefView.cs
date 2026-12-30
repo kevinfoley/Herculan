@@ -62,11 +62,11 @@ internal sealed class DebriefView {
 		bool dimmed = false;
 		foreach (var line in lines) {
 			ImGui.PushID(line.Slot);
-			if (MissionTextEditing.TextUnder(source, line.Id, condition) is { } own) {
+			if (Es2TextEditing.TextUnder(source, line.Id, condition) is { } own) {
 				DrawLine(line, condition, own);
 			} else {
 				dimmed = true;
-				DrawDimmed(MissionTextEditing.TextUnder(source, line.Id, -1) ?? string.Empty);
+				DrawDimmed(Es2TextEditing.TextUnder(source, line.Id, -1) ?? string.Empty);
 			}
 
 			ImGui.PopID();
@@ -76,7 +76,7 @@ internal sealed class DebriefView {
 			EditorText.Note("Dimmed lines read as under Otherwise.");
 		}
 
-		DrawMovie(source, condition, canInherit: lines.Any(line => MissionTextEditing.TextUnder(source, line.Id, condition) != null));
+		DrawMovie(source, condition, canInherit: lines.Any(line => Es2TextEditing.TextUnder(source, line.Id, condition) != null));
 		ImGui.PopID();
 	}
 
@@ -97,7 +97,7 @@ internal sealed class DebriefView {
 
 		foreach (var line in lines) {
 			ImGui.PushID(line.Slot);
-			if (MissionTextEditing.TextUnder(source, line.Id, -1) is { } text) {
+			if (Es2TextEditing.TextUnder(source, line.Id, -1) is { } text) {
 				DrawLine(line, -1, text);
 			} else {
 				EditorText.Note("No text when no outcome holds.");

@@ -14,7 +14,7 @@ public class MissionExtensionsTests {
 	/// </summary>
 	[Fact]
 	public void HerculanOnlyRoundTripsAfterRow17AndUndoRestoresTheRetailBytes() {
-		var (mission, _) = NewMission.Build(theater: 1, zone: 111, night: false, zoneWidth: 2_000_000, zoneHeight: 1_500_000);
+		var (mission, _) = Es2NewMission.Build(theater: 1, zone: 111, night: false, zoneWidth: 2_000_000, zoneHeight: 1_500_000);
 		var codec = new MissionFileTransformer();
 		byte[] retail = codec.Write(mission)!;
 		Assert.Equal(retail, codec.Write(codec.Parse(retail)!));

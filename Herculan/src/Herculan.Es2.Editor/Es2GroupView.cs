@@ -5,14 +5,14 @@ namespace Herculan.Es2.Editor;
 
 /// <summary>
 /// <see cref="GroupView"/> for ES2, whose group walks its first order's route: the squad's machines
-/// (<see cref="SquadMachinePanel"/>); a structure group's base pad (<see cref="BasePadEditor"/>); the campaign variables it sets
+/// (<see cref="SquadMachinesView"/>); a structure group's base pad (<see cref="BasePadEditor"/>); the campaign variables it sets
 /// when every member is down; the win and lose conditions about it; its orders (<see cref="OrderSlotsView"/>); and, collapsed
 /// under Advanced, its own route field.
 /// </summary>
 internal sealed class Es2GroupView : GroupView {
 	private readonly Es2MissionIndex _index;
 	private readonly Es2PanelLinks _links;
-	private readonly SquadMachinePanel _machine;
+	private readonly SquadMachinesView _machine;
 	private readonly RelatedObjectives _objectives;
 	private readonly OrderSlotsView _orders;
 	private readonly BasePadEditor _pads;
@@ -24,7 +24,7 @@ internal sealed class Es2GroupView : GroupView {
 	/// <param name="pads">Sets whether the group lays a base pad.</param>
 	public Es2GroupView(Es2MissionIndex index, SceneRules rules, Es2PanelLinks links, PointMover mover, TeamField team,
 			PresentWhenView presentWhen, PresenceEditor presence, ActionEditor actions, PointSharers sharers, HeadingField heading,
-			FormationField formation, GroupSlotsView slots, GroupDeleter deleter, SquadMachinePanel machine, RelatedObjectives objectives,
+			FormationField formation, GroupSlotsView slots, GroupDeleter deleter, SquadMachinesView machine, RelatedObjectives objectives,
 			OrderSlotsView orders, BasePadEditor pads)
 			: base(index, rules, links, mover, team, presentWhen, presence, actions, sharers, heading, formation, slots, deleter) {
 		_index = index;
@@ -42,8 +42,8 @@ internal sealed class Es2GroupView : GroupView {
 	protected override string ArrivalNote(PlannedGroup group) {
 		short verb = ((Es2PlannedGroup)group).ArrivalVerb;
 		return group.OffScene
-			? MissionText.OffScene(verb, member: false)
-			: $"Not in the mission until the trigger activates; then it arrives {MissionText.Arrival(verb)}.";
+			? Es2Vocabulary.OffScene(verb, member: false)
+			: $"Not in the mission until the trigger activates; then it arrives {Es2Vocabulary.Arrival(verb)}.";
 	}
 
 	/// <inheritdoc/>
@@ -90,7 +90,7 @@ internal sealed class Es2GroupView : GroupView {
 		if (why != null) {
 			EditorText.Reason(why);
 		} else if (asked && group.Pad is { } pad) {
-			EditorText.Wrapped($"It lays its concrete pad on the ground tile under it, {MeasureText.Metres(pad.Layout.TileSize)} square.");
+			EditorText.Wrapped($"It lays its concrete pad on the ground tile under it, {MeasureText.Meters(pad.Layout.TileSize)} square.");
 			EditorText.Note("Its structures stand at a fixed spot in that tile, so a move within the tile changes nothing and a "
 				+ "move into the next one jumps a whole tile. The ground under the pad is leveled.");
 		} else if (asked) {

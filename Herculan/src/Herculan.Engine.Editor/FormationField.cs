@@ -86,7 +86,7 @@ public class FormationField {
 			float width = ImGui.GetContentRegionAvail().X;
 			Diagram(row, current, new Vector2(width, MathF.Min(width * 0.75f, ImGui.GetFontSize() * 12f)));
 			int reach = places.Max(place => (int)MathF.Sqrt((float)place.X * place.X + (float)place.Y * place.Y));
-			EditorText.Note($"Front is up; the filled marker is the leader, place 1. The farthest place is {MeasureText.Metres(reach)} from it.");
+			EditorText.Note($"Front is up; the filled marker is the leader, place 1. The farthest place is {MeasureText.Meters(reach)} from it.");
 		}
 
 		DrawNotes(group, places);

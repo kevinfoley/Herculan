@@ -1,7 +1,7 @@
 namespace HercWorks.Core.Data.File.Msn;
 
 /// <summary>
-/// The part of a mission check both games share: how each version of a record is reached, which <see cref="MissionCheck"/>'s
+/// The part of a mission check both games share: how each version of a record is reached, which <see cref="Es2MissionCheck"/>'s
 /// summary describes, and the problems the two games have alike. A game's own check derives from it, reads the fields of its
 /// records and adds its own problems.
 /// </summary>

@@ -9,9 +9,9 @@ using static Herculan.Engine.Tests.SyntheticMsn;
 
 namespace Herculan.Engine.Tests;
 
-/// <summary><see cref="LayoutPlacement"/> over small synthetic missions and constructed formation tables.</summary>
+/// <summary><see cref="Es2LayoutPlacement"/> over small synthetic missions and constructed formation tables.</summary>
 public class LayoutPlacementTests {
-	private static readonly PlacementTables Tables = new(MechFormationTable.Parse(MechFormations()),
+	private static readonly Es2PlacementTables Tables = new(MechFormationTable.Parse(MechFormations()),
 		FlyerFormationTable.Parse(new byte[2]), BaseFormationTable.Parse(new byte[4]));
 
 	/// <summary>
@@ -20,7 +20,7 @@ public class LayoutPlacementTests {
 	/// </summary>
 	[Fact]
 	public void AHercWithNoPointSpreadsFromItsSlot0RouteStartBySlot() {
-		var plan = LayoutPlacement.Place(Layout(PatrolMission()), Tables);
+		var plan = Es2LayoutPlacement.Place(Layout(PatrolMission()), Tables);
 
 		Vec3i[] route = [new(100000, 200000, 0), new(150000, 260000, 0)];
 		int heading = MissionPlacementRules.RouteBearing(route);
@@ -39,14 +39,14 @@ public class LayoutPlacementTests {
 	public void ADragsOverridesPlaceWhatStandsOnThem() {
 		var layout = Layout(PatrolMission());
 		var dragged = new Vec3i(120000, 210000, 0);
-		var plan = LayoutPlacement.Place(layout, Tables, new PlacementOverrides { Points = new Dictionary<short, Vec3i> { [1] = dragged } });
+		var plan = Es2LayoutPlacement.Place(layout, Tables, new PlacementOverrides { Points = new Dictionary<short, Vec3i> { [1] = dragged } });
 		Assert.Equal(dragged, plan.Group(40)!.Setup.Point);
 		Assert.Equal(dragged, plan.Object(new ObjectKey(12, 30))!.Place.Position);
 
 		var alone = new Vec3i(400000, 400000, 0);
-		var moved = LayoutPlacement.Place(layout, Tables, new PlacementOverrides { ObjectPoint = (new ObjectKey(12, 31), alone) });
+		var moved = Es2LayoutPlacement.Place(layout, Tables, new PlacementOverrides { ObjectPoint = (new ObjectKey(12, 31), alone) });
 		Assert.Equal(alone, moved.Object(new ObjectKey(12, 31))!.Place.Position);
-		Assert.Equal(LayoutPlacement.Place(layout, Tables).Object(new ObjectKey(12, 30))!.Place,
+		Assert.Equal(Es2LayoutPlacement.Place(layout, Tables).Object(new ObjectKey(12, 30))!.Place,
 			moved.Object(new ObjectKey(12, 30))!.Place);
 	}
 
@@ -63,7 +63,7 @@ public class LayoutPlacementTests {
 		msn.Add(12, Mech(31, type: 1));
 		msn.Add(16, Group(0, 0, position: 1, condition: -1, 30, 31));
 		msn.Add(16, Group(1, 0, position: 2, condition: -1, 31));
-		var plan = LayoutPlacement.Place(Layout(msn), Tables);
+		var plan = Es2LayoutPlacement.Place(Layout(msn), Tables);
 
 		var squadmate = Assert.Single(plan.Objects, placed => placed.Key == new ObjectKey(12, 31));
 		Assert.True(squadmate.Squad);
@@ -84,7 +84,7 @@ public class LayoutPlacementTests {
 		msn.Add(12, Positioned(Mech(30, type: 1, condition: 30), 2));
 		msn.Add(16, Group(0, 0));
 		msn.Add(16, Group(40, 0, position: -1, condition: -1, 30));
-		var plan = LayoutPlacement.Place(Layout(msn), Tables);
+		var plan = Es2LayoutPlacement.Place(Layout(msn), Tables);
 
 		Assert.Equal(new Vec3i(50000, 60000, 0), plan.Object(new ObjectKey(12, 30))!.Place.Position);
 	}

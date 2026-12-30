@@ -15,7 +15,7 @@ namespace Herculan.Es2.Editor;
 /// <param name="OwnZone">The mission's own terrain, or null.</param>
 /// <param name="Theater">The theater.</param>
 /// <param name="Night">Whether it is played by night.</param>
-internal sealed record Es2NewMissionRequest(string Name, ZoneChoice? Zone, ZoneFiles? OwnZone, short Theater, bool Night)
+internal sealed record Es2NewMissionRequest(string Name, Es2ZoneChoice? Zone, ZoneFiles? OwnZone, short Theater, bool Night)
 	: NewMissionRequest(Name);
 
 /// <summary>
@@ -27,11 +27,11 @@ internal sealed class Es2NewMissionDialog : NewMissionDialog {
 	// In pixels on a 100% display (ScaledImGui.Scaled).
 	private const float TheaterWidth = 160f;
 
-	private readonly Func<IReadOnlyList<ZoneChoice>> _listZones;
+	private readonly Func<IReadOnlyList<Es2ZoneChoice>> _listZones;
 	private readonly Func<IReadOnlyList<string>> _listTheaters;
 	private readonly Func<short, GpuTexture?> _heightmap;
 	private readonly TerrainImageForm _terrain;
-	private IReadOnlyList<ZoneChoice>? _zones;
+	private IReadOnlyList<Es2ZoneChoice>? _zones;
 	private IReadOnlyList<string>? _theaters;
 	private int _zone;
 	private bool _fromImage;
@@ -43,7 +43,7 @@ internal sealed class Es2NewMissionDialog : NewMissionDialog {
 	/// <param name="listTheaters">Labels the theaters, in theater order; called the first time the dialog opens.</param>
 	/// <param name="heightmap">A zone's heightmap picture (<see cref="ZoneHeightmaps"/>), or null for none.</param>
 	/// <param name="terrain">The fields of a terrain of the mission's own.</param>
-	public Es2NewMissionDialog(MissionSaving saving, Func<IReadOnlyList<ZoneChoice>> listZones,
+	public Es2NewMissionDialog(MissionSaving saving, Func<IReadOnlyList<Es2ZoneChoice>> listZones,
 			Func<IReadOnlyList<string>> listTheaters, Func<short, GpuTexture?> heightmap, TerrainImageForm terrain) : base(saving) {
 		_listZones = listZones;
 		_listTheaters = listTheaters;

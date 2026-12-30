@@ -8,9 +8,9 @@ namespace Herculan.Es2.Editor;
 
 /// <summary>
 /// ES2's saves and its two exports, Export script.dat and Export Mission Bundle. A save writes the open mission's
-/// <c>.MSN</c>, text, about file and own zone (<see cref="EditorMission.OwnZone"/>) as loose files in the install
+/// <c>.MSN</c>, text, about file and own zone (<see cref="Es2EditorMission.OwnZone"/>) as loose files in the install
 /// (<see cref="SavedMissions"/>). Its check is <see cref="MissionLint"/>'s, worded as the Problems list words it
-/// (<see cref="ProblemText"/>).
+/// (<see cref="Es2ProblemText"/>).
 ///
 /// <para>A bundle takes the mission's text in the shell's language alone, the one text the editor edits, and its own zone when it
 /// has one.</para>
@@ -33,7 +33,7 @@ internal sealed class Es2MissionSaving : MissionSaving {
 	}
 
 	// The open mission, which the saves and exports are only reached with.
-	private EditorMission Current => (EditorMission)Mission!;
+	private Es2EditorMission Current => (Es2EditorMission)Mission!;
 
 	/// <inheritdoc/>
 	protected override string NameRules =>
@@ -71,7 +71,7 @@ internal sealed class Es2MissionSaving : MissionSaving {
 	protected override IReadOnlyList<string> Check() {
 		var mission = Current;
 		return new MissionLint(mission.Source, mission.Index, mission.Names.Types).Findings
-			.Select(finding => ProblemText.Of(finding, mission.Names, mission.Index.Layout))
+			.Select(finding => Es2ProblemText.Of(finding, mission.Names, mission.Index.Layout))
 			.ToList();
 	}
 

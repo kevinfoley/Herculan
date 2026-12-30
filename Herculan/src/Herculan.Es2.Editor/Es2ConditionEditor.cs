@@ -24,7 +24,7 @@ internal sealed class Es2ConditionEditor : ConditionEditor {
 	/// <inheritdoc/>
 	/// <remarks>The text package, the debrief and their movies are the ones the Mission Settings window edits, which are not selections.</remarks>
 	protected override ConditionUse? Own(MsnRecordId record) => record.Row switch {
-		Es2MissionSchema.TextRow when record.Index == MissionTextEditing.PackageRecord(_source) =>
+		Es2MissionSchema.TextRow when record.Index == Es2TextEditing.PackageRecord(_source) =>
 			new ConditionUse("The mission's objective, briefing and intelligence lines (Mission Settings > General)", null),
 		Es2MissionSchema.DebriefRow when record.Index == DebriefText.Record(_source) =>
 			new ConditionUse("The debrief: its lines and movie (Mission Settings > General)", null),

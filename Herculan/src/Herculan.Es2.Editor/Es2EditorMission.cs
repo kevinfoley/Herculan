@@ -18,12 +18,12 @@ namespace Herculan.Es2.Editor;
 /// selection. Every edit, undo and redo syncs the scene and the indices with the document in place (<see cref="Sync"/>), and a
 /// change of theater or time of day dresses the scene in its world again in place (<see cref="Theater"/>), and a
 /// replaced terrain is swapped into it in place (<see cref="Terrain"/>). Opening another
-/// mission builds a new one of these rather than resetting this one; <see cref="MissionDrawables"/> is its GPU half.
+/// mission builds a new one of these rather than resetting this one; <see cref="Es2MissionDrawables"/> is its GPU half.
 /// </summary>
-internal sealed class EditorMission : OpenMission {
-	private EditorMission(GameContent content, string name, Es2MissionDocument source, MissionScene scene,
-			PlacementTables tables, Es2MissionIndex sceneIndex, TerrainMaterialTable materials,
-			MissionSquad squad, Func<GameContent> shellContent, CybridWeapons cybrid, ZoneCatalog zones, LoadoutPresets presets,
+internal sealed class Es2EditorMission : OpenMission {
+	private Es2EditorMission(GameContent content, string name, Es2MissionDocument source, MissionScene scene,
+			Es2PlacementTables tables, Es2MissionIndex sceneIndex, TerrainMaterialTable materials,
+			MissionSquad squad, Func<GameContent> shellContent, CybridWeapons cybrid, Es2ZoneCatalog zones, LoadoutPresets presets,
 			int detailLevel, TerrainPictures? pictures) : base(name) {
 		Source = source;
 		Scene = scene;
@@ -38,7 +38,7 @@ internal sealed class EditorMission : OpenMission {
 		Picker = new ScenePicker(Ground, sceneIndex, Overlay);
 		GroupOverlay = new GroupOverlay(sceneIndex, Rules, drape, Picker);
 		var problems = new ProblemSection(Index, Selection, () => new MissionLint(source, Index, Names.Types).Findings,
-			finding => ProblemText.Of(finding, Names, Index.Layout));
+			finding => Es2ProblemText.Of(finding, Names, Index.Layout));
 		Sync = new Es2SceneSync(source, scene, tables, sceneIndex, Overlay, Picker, Selection);
 		Sync.Rebuilt += problems.Recheck;
 		Leveller = new TerrainLeveller(scene, sceneIndex, materials, Overlay, Sync.Place);
@@ -103,15 +103,15 @@ internal sealed class EditorMission : OpenMission {
 		]);
 		SquadTargetHandling = new SquadTargetHandlingEditor(source, History, Sync);
 		var targetHandling = new SquadTargetHandlingField(SquadTargetHandling);
-		PlayableIn = new PlayableInEditor(source, History, Sync);
-		Settings = new MissionSettingsWindow(() => Name, Theater, TheaterNames.Labels(content), targetHandling, PlayableIn, About,
+		PlayableIn = new PlayableInSettingEditor(source, History, Sync);
+		Settings = new Es2MissionSettingsWindow(() => Name, Theater, TheaterNames.Labels(content), targetHandling, PlayableIn, About,
 			new MissionTextView(Texts), new DebriefView(Debrief));
 		TerrainWindow = new MissionTerrainWindow(
-			() => Terrain.OwnZone is { } own ? ZoneCatalog.DescribeOwn(Zone, own) : zones.Describe(Zone),
+			() => Terrain.OwnZone is { } own ? Es2ZoneCatalog.DescribeOwn(Zone, own) : zones.Describe(Zone),
 			new TerrainView(Terrain, new TerrainImageForm("Replace terrain from", pictures), pictures, () => Name));
-		var catalog = new UnitTypeCatalog(content);
+		var catalog = new Es2UnitCatalog(content);
 		Properties = new PropertiesPanel(Selection, Es2SelectionViews.Build(sceneIndex, Rules, Selection, source, Mover, Sides, Deleter, Members,
-			new SquadMachinePanel(Fitter, Squad, squad, Presets, Hardpoints),
+			new SquadMachinesView(Fitter, Squad, squad, Presets, Hardpoints),
 			new Es2RosterFitView(Fitter, Types, TableEditor, catalog, Presets, Hardpoints),
 			Routes, Placing, Areas, AreaPlacing, Orders, Objectives, Actions, Timers, Conditions, Presence, TableEditor,
 			StartingConditions, RadarSettings, CruiseSpeeds, Headings, randomTables, new TriggerMessages(content), Names, catalog, tables.Bases, Types, Fitter, Placer, Hercs, Flyers,
@@ -140,7 +140,7 @@ internal sealed class EditorMission : OpenMission {
 	public HeldHandoff Handoff { get; private init; } = HeldHandoff.None;
 
 	/// <summary>The launch's header word (<see cref="Es2MissionDocument.LaunchHeader"/>).</summary>
-	public override short Zone => Source.LaunchHeader[ZoneCatalog.ZoneWord];
+	public override short Zone => Source.LaunchHeader[Es2ZoneCatalog.ZoneWord];
 
 	/// <inheritdoc cref="TerrainChanger.OwnZone"/>
 	public ZoneFiles? OwnZone => Terrain.OwnZone;
@@ -166,7 +166,7 @@ internal sealed class EditorMission : OpenMission {
 	public PropertiesPanel Properties { get; }
 
 	/// <summary>The Mission Settings window, which Mission Settings &gt; General opens.</summary>
-	public MissionSettingsWindow Settings { get; }
+	public Es2MissionSettingsWindow Settings { get; }
 
 	/// <summary>The Terrain window, which Mission Settings &gt; Terrain opens.</summary>
 	public MissionTerrainWindow TerrainWindow { get; }
@@ -267,7 +267,7 @@ internal sealed class EditorMission : OpenMission {
 	public SquadTargetHandlingEditor SquadTargetHandling { get; }
 
 	/// <summary>Marks <see cref="Source"/> as meant for HERCULAN alone or for retail too, as steps of <see cref="History"/>.</summary>
-	public PlayableInEditor PlayableIn { get; }
+	public PlayableInSettingEditor PlayableIn { get; }
 
 	/// <summary>Sets the own headings of structures, ground vehicles and groups in <see cref="Source"/>, as steps of <see cref="History"/>.</summary>
 	public HeadingEditor Headings { get; }
@@ -324,7 +324,7 @@ internal sealed class EditorMission : OpenMission {
 	/// Opens a handoff with a mission document as its <c>.MSN</c>: the document's generated <c>script.dat</c> and
 	/// <c>mission.str</c> are written over the handoff's, the
 	/// world is loaded for the mission generated from them (<see cref="MissionScene.LoadWorld"/>), and the objects are built
-	/// for the records the document's layout places (<see cref="LayoutPlacement"/>) and stood on the ground as the game's
+	/// for the records the document's layout places (<see cref="Es2LayoutPlacement"/>) and stood on the ground as the game's
 	/// load stands its own (<see cref="MissionScene.Settle"/>). That write and load happen once, here; an edit writes nothing
 	/// and loads nothing. Throws
 	/// <see cref="MissingHandoffFileException"/> as <see cref="MissionLoader.Load"/> does.
@@ -340,8 +340,8 @@ internal sealed class EditorMission : OpenMission {
 	/// <param name="zones">The install's zones with the retail missions that use each, built once per editor run.</param>
 	/// <param name="presets">The loadout presets, read once per editor run, or none for an empty set kept in memory only.</param>
 	/// <param name="pictures">Pictures a terrain image in the Terrain window, or none for no picture.</param>
-	public static EditorMission Open(GameContent content, string scriptPath, string name, string dataDirectory,
-			Es2MissionDocument source, MissionSquad squad, Func<GameContent> shellContent, CybridWeapons cybrid, ZoneCatalog zones,
+	public static Es2EditorMission Open(GameContent content, string scriptPath, string name, string dataDirectory,
+			Es2MissionDocument source, MissionSquad squad, Func<GameContent> shellContent, CybridWeapons cybrid, Es2ZoneCatalog zones,
 			LoadoutPresets? presets = null, TerrainPictures? pictures = null) {
 		File.WriteAllBytes(scriptPath, source.ScriptBytes);
 		File.WriteAllBytes(CaseInsensitivePath.Combine(Path.GetDirectoryName(scriptPath) ?? ".", MissionLoader.TextFileName),
@@ -349,8 +349,8 @@ internal sealed class EditorMission : OpenMission {
 		var handoff = HeldHandoff.Read(Path.GetDirectoryName(scriptPath) ?? ".");
 		var generated = MissionLoader.Load(content, source.Script, scriptPath);
 		var scene = MissionScene.LoadWorld(content, generated, dataDirectory);
-		var tables = PlacementTables.Load(content);
-		var plan = LayoutPlacement.Place(source.Layout, tables);
+		var tables = Es2PlacementTables.Load(content);
+		var plan = Es2LayoutPlacement.Place(source.Layout, tables);
 		var objects = Es2SceneSync.Create(scene, plan);
 		var sceneIndex = new Es2MissionIndex(plan, objects);
 		scene.Settle(sceneIndex.Objects.Select(placed => placed.Scene).ToList(), sceneIndex.BasePads);
@@ -360,7 +360,7 @@ internal sealed class EditorMission : OpenMission {
 		}
 
 		// The scene's own copy is not kept; a base pad's tile is sized by its material when the ground is levelled again.
-		return new EditorMission(content, name, source, scene, tables, sceneIndex,
+		return new Es2EditorMission(content, name, source, scene, tables, sceneIndex,
 			TerrainMaterialTable.Load(content), squad, shellContent, cybrid, zones, presets ?? new LoadoutPresets(),
 			TerrainDetail.LevelFrom(dataDirectory), pictures) { Handoff = handoff };
 	}

@@ -20,7 +20,7 @@ namespace Herculan.Es2.Editor;
 /// editor's choice, where the game's load draws from <see cref="ShellTrainingLaunch.StartupRandom"/>.</para>
 ///
 /// <para>The launch is unchanged and its handoff on disk keeps the launch's header until
-/// <see cref="EditorMission.Open"/> writes the document's generation over it.</para>
+/// <see cref="Es2EditorMission.Open"/> writes the document's generation over it.</para>
 /// </summary>
 internal static class MissionOpener {
 	/// <summary>

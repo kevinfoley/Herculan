@@ -55,9 +55,9 @@ internal sealed class Es1NewMissionDialog(MissionSaving saving, Es1ZoneCatalog z
 		DrawZoneList(zones.Zones.Count, i => zones.Zones[i].Label, "The install has no zones.", ref _zone);
 		Spacer();
 		float width = ScaledImGui.Scaled(ChoiceWidth);
-		_theater = Es1SettingsWindow.Choose("Theater:", "##theater", Es1SettingsWindow.Theaters.Take(theaterCount).ToList(), _theater, width) ?? _theater;
-		_time = Es1SettingsWindow.Choose("Time of day:", "##time", Es1SettingsWindow.Times, _time, width) ?? _time;
-		_visibility = Es1SettingsWindow.Choose("Visibility:", "##visibility", Es1SettingsWindow.Visibilities, _visibility, width) ?? _visibility;
+		_theater = Es1MissionSettingsWindow.Choose("Theater:", "##theater", Es1MissionSettingsWindow.Theaters.Take(theaterCount).ToList(), _theater, width) ?? _theater;
+		_time = Es1MissionSettingsWindow.Choose("Time of day:", "##time", Es1MissionSettingsWindow.Times, _time, width) ?? _time;
+		_visibility = Es1MissionSettingsWindow.Choose("Visibility:", "##visibility", Es1MissionSettingsWindow.Visibilities, _visibility, width) ?? _visibility;
 		Spacer();
 		ImGui.TextWrapped("The mission is the player's HERC alone, with one waypoint to reach.");
 	}

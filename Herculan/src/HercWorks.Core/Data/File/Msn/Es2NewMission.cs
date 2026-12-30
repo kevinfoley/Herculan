@@ -11,7 +11,7 @@ namespace HercWorks.Core.Data.File.Msn;
 /// <see cref="Es2MissionDocument.Append"/> would give it: its row's largest plus one, so 0 for the first record of each
 /// row.</para>
 /// </summary>
-public static class NewMission {
+public static class Es2NewMission {
 	/// <summary>
 	/// <c>TRAIN1.MSN</c>'s row-6 points 0 and 1, its route's start and first waypoint, and its points 6 to 9, which no
 	/// record names: the four corners that frame its mission box, block 1's extent
@@ -98,10 +98,10 @@ public static class NewMission {
 
 		var text = new MissionStringFile {
 			Strings = [
-				MissionTextEditing.Entry(FailureText, FailureLine1),
-				MissionTextEditing.Entry(FailureText + 1, FailureLine2),
-				MissionTextEditing.Entry(FailureText + 2, FailureLine3),
-				MissionTextEditing.Entry(ObjectiveText, ObjectiveLine),
+				Es2TextEditing.Entry(FailureText, FailureLine1),
+				Es2TextEditing.Entry(FailureText + 1, FailureLine2),
+				Es2TextEditing.Entry(FailureText + 2, FailureLine3),
+				Es2TextEditing.Entry(ObjectiveText, ObjectiveLine),
 			],
 		};
 

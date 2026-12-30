@@ -9,7 +9,7 @@ namespace Herculan.Engine.Tests;
 
 /// <summary>
 /// The editor's selections over a small synthetic mission: a selection names a <c>.MSN</c> record and is kept while the file
-/// has it (<see cref="Es2Selection.InFile"/>).
+/// has it (<see cref="Es2SelectedRecord.InFile"/>).
 /// </summary>
 public class EditorSelectionTests {
 	private const short Structures = 2;
@@ -31,18 +31,18 @@ public class EditorSelectionTests {
 			.Add(16, Group(10, Structures, position: -1, condition: -1, 1))
 			.Add(17, Objective(-1, kind: 0, subject: 10)));
 		var group = new GroupSelection(10);
-		Assert.True(Es2Selection.InFile(document.Mission, group));
-		Assert.True(Es2Selection.InFile(document.Mission, new AreaSelection(10)));
-		Assert.False(Es2Selection.InFile(document.Mission, new ActionSelection(10)));
-		Assert.True(Es2Selection.InFile(document.Mission, new ObjectiveSelection(0)));
-		Assert.False(Es2Selection.InFile(document.Mission, new ObjectiveSelection(1)));
+		Assert.True(Es2SelectedRecord.InFile(document.Mission, group));
+		Assert.True(Es2SelectedRecord.InFile(document.Mission, new AreaSelection(10)));
+		Assert.False(Es2SelectedRecord.InFile(document.Mission, new ActionSelection(10)));
+		Assert.True(Es2SelectedRecord.InFile(document.Mission, new ObjectiveSelection(0)));
+		Assert.False(Es2SelectedRecord.InFile(document.Mission, new ObjectiveSelection(1)));
 
 		TriggerAreaEditing.CreateCircle(document, (5000, 5000), 1000, out _);
-		Assert.True(Es2Selection.InFile(document.Mission, group));
+		Assert.True(Es2SelectedRecord.InFile(document.Mission, group));
 
 		document.Remove(16, 10);
-		Assert.False(Es2Selection.InFile(document.Mission, group));
-		Assert.True(Es2Selection.InFile(document.Mission, new AreaSelection(10)));
+		Assert.False(Es2SelectedRecord.InFile(document.Mission, group));
+		Assert.True(Es2SelectedRecord.InFile(document.Mission, new AreaSelection(10)));
 	}
 
 	// Condition 0, which fails, and group 0, the squad: the player's machine, facing a heading of its own.

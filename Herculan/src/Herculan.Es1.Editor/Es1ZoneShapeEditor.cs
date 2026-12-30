@@ -9,11 +9,11 @@ namespace Herculan.Es1.Editor;
 
 /// <summary>One of the zone's shapes, by its place in the zone's file. A shape has no GUID, so adding or deleting one can give another its place.</summary>
 /// <param name="Index">Its place.</param>
-internal sealed record ZoneShapeSelection(int Index) : EditorSelection;
+internal sealed record Es1ZoneShapeSelection(int Index) : EditorSelection;
 
 /// <summary>One of the zone's shapes, moved by its record.</summary>
 /// <param name="Index">Its place in the zone's file.</param>
-internal sealed record ZoneShapeTarget(int Index) : MoveTarget;
+internal sealed record Es1ZoneShapeTarget(int Index) : MoveTarget;
 
 /// <summary>
 /// Gives the mission its own zone and changes that zone's shapes (<see cref="Es1OwnZoneEditing"/>), each change one step of the undo
@@ -82,7 +82,7 @@ internal sealed class Es1ZoneShapeEditor(Es1MissionDocument source, Es1ZoneCatal
 
 	/// <inheritdoc/>
 	public bool DeleteSelection(EditorSelection selected) {
-		if (selected is not ZoneShapeSelection shape) {
+		if (selected is not Es1ZoneShapeSelection shape) {
 			return false;
 		}
 
@@ -117,7 +117,7 @@ internal sealed class Es1ZoneShapeEditor(Es1MissionDocument source, Es1ZoneCatal
 		}
 
 		Record(Es1OwnZoneEditing.Add(source, kind, x, y), renumbers: true);
-		selection.Current = new ZoneShapeSelection(source.OwnZone!.Shapes.Length - 1);
+		selection.Current = new Es1ZoneShapeSelection(source.OwnZone!.Shapes.Length - 1);
 		return null;
 	}
 
@@ -178,7 +178,7 @@ internal sealed class Es1ZoneShapeEditor(Es1MissionDocument source, Es1ZoneCatal
 
 	// Brings the scene in line with the document. A selected shape's place may be another's once the zone has more or fewer.
 	private void Follow(bool renumbers) {
-		if (renumbers && selection.Current is ZoneShapeSelection) {
+		if (renumbers && selection.Current is Es1ZoneShapeSelection) {
 			selection.Current = null;
 		}
 
@@ -212,27 +212,27 @@ internal sealed class Es1ZoneShapeEditor(Es1MissionDocument source, Es1ZoneCatal
 internal sealed class Es1GizmoMover(IPointMover points, Es1ZoneShapeEditor shapes, Func<int, Vec3i?> standing) : IPointMover {
 	/// <inheritdoc/>
 	public IReadOnlyList<MoveTarget> TargetsOf(EditorSelection? selection) =>
-		selection is ZoneShapeSelection { Index: var index }
-			? shapes.WhyFixed == null && standing(index) != null ? [new ZoneShapeTarget(index)] : []
+		selection is Es1ZoneShapeSelection { Index: var index }
+			? shapes.WhyFixed == null && standing(index) != null ? [new Es1ZoneShapeTarget(index)] : []
 			: points.TargetsOf(selection);
 
 	/// <inheritdoc/>
-	public bool HasOwnHeight(MoveTarget target) => target is not ZoneShapeTarget && points.HasOwnHeight(target);
+	public bool HasOwnHeight(MoveTarget target) => target is not Es1ZoneShapeTarget && points.HasOwnHeight(target);
 
 	/// <inheritdoc/>
-	public Vec3i PositionOf(MoveTarget target) => target is ZoneShapeTarget shape ? standing(shape.Index) ?? default : points.PositionOf(target);
+	public Vec3i PositionOf(MoveTarget target) => target is Es1ZoneShapeTarget shape ? standing(shape.Index) ?? default : points.PositionOf(target);
 
 	/// <inheritdoc/>
 	public Vector3 HandleOrigin(MoveTarget target) =>
-		target is ZoneShapeTarget ? WorldScale.ToRender(PositionOf(target)) : points.HandleOrigin(target);
+		target is Es1ZoneShapeTarget ? WorldScale.ToRender(PositionOf(target)) : points.HandleOrigin(target);
 
 	/// <inheritdoc/>
 	public Vec3i Standing(MoveTarget target, int x, int y, int z) =>
-		target is ZoneShapeTarget ? new Vec3i(x, y, 0) : points.Standing(target, x, y, z);
+		target is Es1ZoneShapeTarget ? new Vec3i(x, y, 0) : points.Standing(target, x, y, z);
 
 	/// <inheritdoc/>
 	public void Preview(MoveTarget target, Vec3i position) {
-		if (target is ZoneShapeTarget shape) {
+		if (target is Es1ZoneShapeTarget shape) {
 			shapes.Preview(shape.Index, position);
 		} else {
 			points.Preview(target, position);
@@ -241,7 +241,7 @@ internal sealed class Es1GizmoMover(IPointMover points, Es1ZoneShapeEditor shape
 
 	/// <inheritdoc/>
 	public void Cancel(MoveTarget target, Vec3i before) {
-		if (target is ZoneShapeTarget) {
+		if (target is Es1ZoneShapeTarget) {
 			shapes.CancelPreview();
 		} else {
 			points.Cancel(target, before);
@@ -250,7 +250,7 @@ internal sealed class Es1GizmoMover(IPointMover points, Es1ZoneShapeEditor shape
 
 	/// <inheritdoc/>
 	public void Commit(MoveTarget target, Vec3i before, int x, int y, int z) {
-		if (target is ZoneShapeTarget shape) {
+		if (target is Es1ZoneShapeTarget shape) {
 			shapes.Move(shape.Index, x, y);
 		} else {
 			points.Commit(target, before, x, y, z);

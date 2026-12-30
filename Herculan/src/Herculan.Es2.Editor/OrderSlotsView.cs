@@ -110,10 +110,10 @@ internal sealed class OrderSlotsView {
 	// saying why on hover.
 	private void DrawVerb(short group, int slot, short verb, bool noSubject, bool locked) {
 		bool convoy = _editor.IsConvoy(group);
-		Func<short, string> note = convoy ? MissionText.ConvoyOrderVerbNote : MissionText.OrderVerbNote;
+		Func<short, string> note = convoy ? Es2Vocabulary.ConvoyOrderVerbNote : Es2Vocabulary.OrderVerbNote;
 		Label("Does");
 		ImGui.BeginDisabled(locked);
-		bool open = EditorText.BeginCombo("##verb", MissionText.OrderVerb(verb));
+		bool open = EditorText.BeginCombo("##verb", Es2Vocabulary.OrderVerb(verb));
 		if (!open) {
 			EditorText.Tooltip(noSubject
 				? note(verb) + Environment.NewLine + Environment.NewLine + "Search and destroy, Ram and Follow need a target: choosing one gives the order the player's squad."
@@ -124,7 +124,7 @@ internal sealed class OrderSlotsView {
 			for (short choice = 0; choice <= GroupOrders.LastVerb; choice++) {
 				string? why = choice == verb ? null : _editor.WhyNoVerb(group, choice);
 				var flags = why != null ? ImGuiSelectableFlags.Disabled : ImGuiSelectableFlags.None;
-				if (ImGui.Selectable(MissionText.OrderVerb(choice), choice == verb, flags) && choice != verb) {
+				if (ImGui.Selectable(Es2Vocabulary.OrderVerb(choice), choice == verb, flags) && choice != verb) {
 					_editor.RequestVerb(group, slot, choice);
 				}
 
@@ -138,7 +138,7 @@ internal sealed class OrderSlotsView {
 
 		ImGui.EndDisabled();
 		if (convoy) {
-			EditorText.Note(MissionText.ConvoyOrderNote);
+			EditorText.Note(Es2Vocabulary.ConvoyOrderNote);
 		}
 	}
 
@@ -188,13 +188,13 @@ internal sealed class OrderSlotsView {
 	}
 
 	// The order's target, none for a verb that does not need one, else a group, a herc or a structure, picked by name; what it
-	// does under the order's verb on hover (MissionText.OrderTargetNote).
+	// does under the order's verb on hover (Es2Vocabulary.OrderTargetNote).
 	private void DrawTarget(short group, int slot, short verb, short kind, short subject, bool locked) {
 		Label("Target");
 		ImGui.BeginDisabled(locked);
 		bool open = NameText.BeginCombo("##target", Names.Subject(kind, subject));
 		if (!open && _index.Group(group) is { } ordered) {
-			EditorText.Tooltip(MissionText.OrderTargetNote(verb, ordered.Kind == MissionUnitKind.Flyer, _editor.IsConvoy(group), ordered.IsSquad));
+			EditorText.Tooltip(Es2Vocabulary.OrderTargetNote(verb, ordered.Kind == MissionUnitKind.Flyer, _editor.IsConvoy(group), ordered.IsSquad));
 		}
 
 		if (open) {

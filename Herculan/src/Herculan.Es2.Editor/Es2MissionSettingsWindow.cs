@@ -8,10 +8,10 @@ namespace Herculan.Es2.Editor;
 /// The floating "Mission Settings" window, opened from Mission Settings &gt; General: the mission's name, then the theater it
 /// is played on and the time of day, changed through <see cref="TheaterChanger"/>, then how the player's squad's order target is handled
 /// (<see cref="SquadTargetHandlingField"/>), then whether it is meant for HERCULAN alone
-/// (<see cref="PlayableInEditor"/>), then its about file (<see cref="MissionAboutEditor"/>), then its text (<see cref="MissionTextView"/>), with the briefing,
+/// (<see cref="PlayableInSettingEditor"/>), then its about file (<see cref="MissionAboutEditor"/>), then its text (<see cref="MissionTextView"/>), with the briefing,
 /// intelligence report and debrief (<see cref="DebriefView"/>) under "Campaign Only".
 /// </summary>
-internal sealed class MissionSettingsWindow {
+internal sealed class Es2MissionSettingsWindow {
 	// Where it first opens and how big, in pixels on a 100% display (ScaledImGui.Scaled).
 	private const float StartWidth = 460f;
 	private const float StartHeight = 640f;
@@ -23,7 +23,7 @@ internal sealed class MissionSettingsWindow {
 	private readonly TheaterChanger _theaters;
 	private readonly IReadOnlyList<string> _labels;
 	private readonly SquadTargetHandlingField _squadTargetHandling;
-	private readonly PlayableInEditor _playableIn;
+	private readonly PlayableInSettingEditor _playableIn;
 	private readonly MissionAboutEditor _about;
 	private readonly MissionAboutFields _aboutFields = new();
 	private readonly MissionTextView _text;
@@ -32,8 +32,8 @@ internal sealed class MissionSettingsWindow {
 
 	/// <param name="name">What the window title calls the mission, which a Save As changes.</param>
 	/// <param name="labels">Each theater's label, in theater order (<see cref="TheaterNames.Labels"/>).</param>
-	public MissionSettingsWindow(Func<string> name, TheaterChanger theaters, IReadOnlyList<string> labels,
-			SquadTargetHandlingField squadTargetHandling, PlayableInEditor playableIn, MissionAboutEditor about, MissionTextView text,
+	public Es2MissionSettingsWindow(Func<string> name, TheaterChanger theaters, IReadOnlyList<string> labels,
+			SquadTargetHandlingField squadTargetHandling, PlayableInSettingEditor playableIn, MissionAboutEditor about, MissionTextView text,
 			DebriefView debrief) {
 		_name = name;
 		_theaters = theaters;
@@ -116,7 +116,7 @@ internal sealed class MissionSettingsWindow {
 		_debrief.Draw();
 	}
 
-	// Whether the mission is meant for vanilla too or for HERCULAN alone (PlayableInEditor).
+	// Whether the mission is meant for vanilla too or for HERCULAN alone (PlayableInSettingEditor).
 	private void DrawPlayableIn() {
 		bool herculanOnly = _playableIn.HerculanOnly;
 		string? why = _playableIn.WhyFixed;

@@ -9,7 +9,7 @@ using Silk.NET.OpenGL;
 namespace Herculan.Es2.Editor;
 
 /// <summary>
-/// The GPU half of an <see cref="EditorMission"/>: its terrain and every model uploaded, and the scene items that
+/// The GPU half of an <see cref="Es2EditorMission"/>: its terrain and every model uploaded, and the scene items that
 /// draw them. Nothing ticks, so each object's transform is set as it is uploaded and again only when an edit moves it
 /// (<see cref="Move"/>). An object an edit adds is uploaded then (<see cref="Add"/>), its model too if nothing drawn
 /// so far uses it, and one an edit takes away stops being drawn (<see cref="Remove"/>), its model kept for a redo. A
@@ -17,7 +17,7 @@ namespace Herculan.Es2.Editor;
 /// built (<see cref="BaseObject.CellFrames"/>, <see cref="BaseObject.ShowingHulk"/>).
 /// Disposing it frees every upload, which is what opening another mission does before building the next one.
 /// </summary>
-internal sealed class MissionDrawables : ISceneDrawing, IDisposable {
+internal sealed class Es2MissionDrawables : ISceneDrawing, IDisposable {
 	private readonly GL _gl;
 	private readonly List<IDisposable> _uploads = new();
 	private readonly GpuMesh _terrainMesh;
@@ -46,7 +46,7 @@ internal sealed class MissionDrawables : ISceneDrawing, IDisposable {
 	/// <param name="sky">The sky backdrop.</param>
 	/// <param name="mission">The mission.</param>
 	/// <param name="settings">The editor's settings.</param>
-	public MissionDrawables(GL gl, SceneRenderer renderer, SkyBackdrop sky, EditorMission mission, EditorSettings settings) {
+	public Es2MissionDrawables(GL gl, SceneRenderer renderer, SkyBackdrop sky, Es2EditorMission mission, EditorSettings settings) {
 		_gl = gl;
 		_isWaiting = mission.Index.IsWaiting;
 		_inScene = mission.Index.InScene;

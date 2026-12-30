@@ -5,13 +5,13 @@ using Herculan.Es2.World;
 
 namespace Herculan.Es2.Editor;
 
-/// <summary>What <see cref="LayoutPlacement"/> reads besides the layout: the three formation tables and the type names.</summary>
+/// <summary>What <see cref="Es2LayoutPlacement"/> reads besides the layout: the three formation tables and the type names.</summary>
 /// <param name="MechNames">The <c>nam\MECHS.NAM</c> names a herc's type resolves through, or null to leave every name unset.</param>
 /// <param name="FlyerNames">The <c>nam\FLYERS.NAM</c> names a flyer's type resolves through, or null.</param>
-internal sealed record PlacementTables(MechFormationTable Mechs, FlyerFormationTable Flyers, BaseFormationTable Bases,
+internal sealed record Es2PlacementTables(MechFormationTable Mechs, FlyerFormationTable Flyers, BaseFormationTable Bases,
 		UnitTypeNames? MechNames = null, UnitTypeNames? FlyerNames = null) {
 	/// <summary>The tables as <see cref="MissionLoader"/> loads them from DBSIM's mount.</summary>
-	public static PlacementTables Load(GameContent content) => new(MechFormationTable.Load(content),
+	public static Es2PlacementTables Load(GameContent content) => new(MechFormationTable.Load(content),
 		FlyerFormationTable.Load(content), BaseFormationTable.Load(content), UnitTypeNames.LoadMechs(content),
 		UnitTypeNames.LoadFlyers(content));
 }
@@ -62,7 +62,7 @@ internal sealed record Es2PlannedObject(ObjectKey Key, MissionUnitKind Kind, int
 internal sealed record Es2PlannedGroup(short Guid, int Position, MissionUnitKind Kind, MissionSide Side, short DeploymentAction,
 		bool Waiting, short ArrivalVerb, MissionGroupSetup Setup, short OwnPoint, IReadOnlyList<short> StartPoints,
 		IReadOnlyList<short> Orders, IReadOnlyList<ObjectKey> Members, MissionBasePad? Pad)
-		: PlannedGroup(Guid, Position, LayoutPlacement.RowOf(Kind) ?? -1, (Team)Side, DeploymentAction, Waiting, OwnPoint, StartPoints, Members) {
+		: PlannedGroup(Guid, Position, Es2LayoutPlacement.RowOf(Kind) ?? -1, (Team)Side, DeploymentAction, Waiting, OwnPoint, StartPoints, Members) {
 	/// <summary>Where it stands, after a paints-ground group's snap to its tile.</summary>
 	public override Vec3i Point => Setup.Point;
 
@@ -91,7 +91,7 @@ internal sealed record Es2PlannedGroup(short Guid, int Position, MissionUnitKind
 		or MissionAction.VerbPodNarrow or MissionAction.VerbWalkBehind or MissionAction.VerbWalkAhead;
 }
 
-/// <summary>A layout as <see cref="LayoutPlacement.Place"/> places it.</summary>
+/// <summary>A layout as <see cref="Es2LayoutPlacement.Place"/> places it.</summary>
 internal sealed class Es2LayoutPlan(Es2MissionLayout layout, IReadOnlyList<Es2PlannedGroup> groups,
 		IReadOnlyList<Es2PlannedObject> objects, IReadOnlyList<PlannedRoute> routes, IReadOnlyList<PlannedArea> areas,
 		IReadOnlyList<PlannedAction> actions) : LayoutPlan(layout, groups, objects, routes, areas, actions) {
@@ -140,7 +140,7 @@ internal sealed class Es2LayoutPlan(Es2MissionLayout layout, IReadOnlyList<Es2Pl
 /// <item>The routes, trigger areas and actions are <see cref="LayoutFeatures"/>'.</item>
 /// </list>
 /// </summary>
-internal static class LayoutPlacement {
+internal static class Es2LayoutPlacement {
 	private const int MechRow = 12;
 	private const int FlyerRow = 13;
 	private const int BaseRow = 14;
@@ -152,7 +152,7 @@ internal static class LayoutPlacement {
 	/// <param name="layout">The layout.</param>
 	/// <param name="tables">The placement tables.</param>
 	/// <param name="overrides">The placements read in place of the layout's, or null for none.</param>
-	public static Es2LayoutPlan Place(Es2MissionLayout layout, PlacementTables tables, PlacementOverrides? overrides = null) {
+	public static Es2LayoutPlan Place(Es2MissionLayout layout, Es2PlacementTables tables, PlacementOverrides? overrides = null) {
 		overrides ??= PlacementOverrides.None;
 		var groupEntries = layout.Entries<MissionGroup164>();
 		var groups = new List<Es2PlannedGroup>(groupEntries.Count);
@@ -285,7 +285,7 @@ internal static class LayoutPlacement {
 		}
 	}
 
-	private static Es2PlannedObject Herc(ObjectKey key, MechRosterEntry144 herc, PlacementTables tables, Es2PlannedGroup group,
+	private static Es2PlannedObject Herc(ObjectKey key, MechRosterEntry144 herc, Es2PlacementTables tables, Es2PlannedGroup group,
 			int memberIndex, bool squad, MissionMemberPlace place) =>
 		new(key, MissionUnitKind.Mech, herc.TypeIndex, tables.MechNames?[herc.TypeIndex], herc.WeaponRefs.ToArray(),
 			herc.WeaponSecondary.ToArray(), herc.StartingCondition, herc.AiCruiseSpeed, herc.AiRadarActive != 0, group.Guid,

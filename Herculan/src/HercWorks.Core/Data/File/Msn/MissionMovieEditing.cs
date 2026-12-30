@@ -29,7 +29,7 @@ public static class MissionMovieEditing {
 	/// <param name="movie">The briefing's or the debrief's.</param>
 	public static short RefOf(Es2MissionDocument document, MissionMovie movie) =>
 		movie == MissionMovie.Debrief ? DebriefText.MovieRef(document)
-		: MissionTextEditing.PackageRecord(document) is { } record ? document.Mission.Texts![record].MovieRef : (short)-1;
+		: Es2TextEditing.PackageRecord(document) is { } record ? document.Mission.Texts![record].MovieRef : (short)-1;
 
 	/// <summary>The movie id under a condition, <see cref="None"/> for no movie; null when no record carries the condition.</summary>
 	/// <param name="document">The mission document.</param>
@@ -130,7 +130,7 @@ public static class MissionMovieEditing {
 
 			document.SetDebriefMovie(DebriefText.Record(document)!.Value, guid);
 		} else {
-			document.Rewrite<MissionText144>(4, MissionTextEditing.EnsurePackage(document), package => package.MovieRef = guid);
+			document.Rewrite<MissionText144>(4, Es2TextEditing.EnsurePackage(document), package => package.MovieRef = guid);
 		}
 	}
 

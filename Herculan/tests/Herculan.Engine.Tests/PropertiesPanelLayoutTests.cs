@@ -84,7 +84,7 @@ public abstract class PropertiesPanelLayoutTests {
 			Simulator = GameInstall.MountSimulator(root);
 			Archived = new ArchivedMissions(() => Shell);
 			Cybrid = new CybridWeapons(Simulator, Archived);
-			Zones = new ZoneCatalog(Simulator, Archived);
+			Zones = new Es2ZoneCatalog(Simulator, Archived);
 		}
 
 		public string Root { get; }
@@ -97,7 +97,7 @@ public abstract class PropertiesPanelLayoutTests {
 
 		public CybridWeapons Cybrid { get; }
 
-		public ZoneCatalog Zones { get; }
+		public Es2ZoneCatalog Zones { get; }
 	}
 
 	/// <summary>
@@ -126,7 +126,7 @@ public abstract class PropertiesPanelLayoutTests {
 		string? script = MissionOpener.Open(install.Shell, install.Root, $"{name}.MSN", directory, out var document, out var squad,
 			out string? failure);
 		Assert.True(script != null, failure);
-		var mission = EditorMission.Open(install.Simulator, script, name, directory, document!, squad!, () => install.Shell,
+		var mission = Es2EditorMission.Open(install.Simulator, script, name, directory, document!, squad!, () => install.Shell,
 			install.Cybrid, install.Zones);
 
 		var cut = new List<string>();

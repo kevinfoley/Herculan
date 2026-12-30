@@ -6,7 +6,7 @@ using Herculan.Es2.World;
 namespace Herculan.Es2.Editor;
 
 /// <summary>
-/// ES2's mission as its layout places it (<see cref="LayoutPlacement"/>): beside the shared index's objects, groups, routes and
+/// ES2's mission as its layout places it (<see cref="Es2LayoutPlacement"/>): beside the shared index's objects, groups, routes and
 /// areas, each group's pad and orders; the countdowns and orders wired to each action (<see cref="Es2TriggerWiring"/>); and each
 /// objective's subject, its group and the order it reads.
 /// </summary>

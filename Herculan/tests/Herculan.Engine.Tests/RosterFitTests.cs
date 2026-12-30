@@ -10,7 +10,7 @@ namespace Herculan.Engine.Tests;
 /// <summary>
 /// <see cref="RosterFit"/> over a small synthetic mission whose two hercs pick the one option of a table: an edit of that
 /// option changes both, one given no option leaves the template and the other herc, and a chassis change writes the new
-/// type's whole fit; and <see cref="UnitTypeCatalog"/> offers a structure no vehicle type.
+/// type's whole fit; and <see cref="Es2UnitCatalog"/> offers a structure no vehicle type.
 /// </summary>
 public class RosterFitTests {
 	private const short Hercs = 0;
@@ -67,7 +67,7 @@ public class RosterFitTests {
 	/// <summary>Catches a structure offered a vehicle type, or a ground vehicle a structure type: a convoy turned into a building.</summary>
 	[Fact]
 	public void AStructureIsOfferedNoVehicleType() {
-		var catalog = new UnitTypeCatalog([
+		var catalog = new Es2UnitCatalog([
 			(UnitKind.Herc, 0, "APOC"), (UnitKind.Vehicle, 45, "Truck"), (UnitKind.Structure, 1, "Tower"),
 			(UnitKind.Structure, 2, "Hangar"), (UnitKind.Vehicle, 46, "Tank"),
 		]);

@@ -21,8 +21,8 @@ internal sealed class Es1SceneRules(Es1MissionIndex index) : SceneRules {
 	/// <inheritdoc/>
 	/// <remarks>docs/es1/simulation/mission-status.md#the-mission-box</remarks>
 	public override string PlayAreaMarks =>
-		$"the edge of the command screen's map, the line {MeasureText.Metres(Es1MissionStatus.NearMargin)} beyond where the player is "
-		+ $"warned, and the line {MeasureText.Metres(LostMargin)} beyond, where the mission is lost";
+		$"the edge of the command screen's map, the line {MeasureText.Meters(Es1MissionStatus.NearMargin)} beyond where the player is "
+		+ $"warned, and the line {MeasureText.Meters(LostMargin)} beyond, where the mission is lost";
 
 	/// <inheritdoc/>
 	public override bool Contains(AreaShape area, Vec3i point) =>

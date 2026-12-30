@@ -74,7 +74,7 @@ internal sealed class Es1TriggerThenList(MissionIndex index, ActionEditor editor
 		int distance = verb == Es1Deployment.WalkBehindVerb ? Es1Deployment.WalkBehindDistance : Es1Deployment.PodDistance;
 		return kind == Es1Arrivals.InPlace
 			? "It goes live where it stands when the trigger activates."
-			: $"It arrives {kind}, at least {MeasureText.Metres(distance)} from the player, wherever they are when the trigger activates.";
+			: $"It arrives {kind}, at least {MeasureText.Meters(distance)} from the player, wherever they are when the trigger activates.";
 	}
 
 	/// <inheritdoc/>

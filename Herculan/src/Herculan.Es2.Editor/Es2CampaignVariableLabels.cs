@@ -38,7 +38,7 @@ internal sealed class Es2CampaignVariableLabels : CampaignVariableLabels {
 	public static PresenceSentences Sentences { get; } = new(Instance);
 
 	/// <inheritdoc/>
-	public override IReadOnlyList<CampaignVariableUse> Uses(MissionDocument source) => CampaignVariableUses.Of(((Es2MissionDocument)source).Mission);
+	public override IReadOnlyList<CampaignVariableUse> Uses(MissionDocument source) => Es2CampaignVariableUses.Of(((Es2MissionDocument)source).Mission);
 
 	/// <inheritdoc/>
 	public override IReadOnlyList<short> Set { get; } = [0, 1, 2, 4, 5, 6, 8, 9, 10];

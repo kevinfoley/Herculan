@@ -2,7 +2,7 @@ using HercWorks.Core.Io.Transform.Common;
 
 namespace HercWorks.Core.Data.File.Msn;
 
-/// <summary>How a mission's records touch a campaign variable (<see cref="CampaignVariableUses"/>).</summary>
+/// <summary>How a mission's records touch a campaign variable (<see cref="Es2CampaignVariableUses"/>).</summary>
 public enum VariableUse {
 	/// <summary>A row-1 flag test compares it.</summary>
 	Tested,
@@ -55,7 +55,7 @@ public sealed record CampaignVariableUse(short Variable, IReadOnlyDictionary<Var
 /// (docs/retail/simulation/mission-deployment.md#the-out-of-action-report) and the flags row 2's header patches clear
 /// (docs/retail/formats/msn-mission-file.md#the-header-patch--row-2). A record counts once per way it touches a variable.
 /// </summary>
-public static class CampaignVariableUses {
+public static class Es2CampaignVariableUses {
 	/// <summary>Every campaign variable a mission touches, in number order.</summary>
 	/// <param name="mission">The mission.</param>
 	public static IReadOnlyList<CampaignVariableUse> Of(MissionFile mission) {

@@ -27,11 +27,11 @@ internal enum UnitKind {
 /// (<see cref="BaseType.SilhouetteIndex"/>), an invulnerable one (<see cref="BaseType.Invulnerable"/>) marked
 /// <see cref="Invulnerable"/>, since a structure of it is never destroyed (docs/retail/formats/bases-dat.md).
 /// </summary>
-internal sealed class UnitTypeCatalog {
+internal sealed class Es2UnitCatalog {
 	/// <summary>What an invulnerable structure type's entry carries after its name.</summary>
 	public const string Invulnerable = ", can't be destroyed";
 
-	public UnitTypeCatalog(GameContent content) {
+	public Es2UnitCatalog(GameContent content) {
 		var entries = new List<(UnitKind, int, string)>();
 		var mechs = UnitTypeNames.LoadMechs(content);
 		for (int i = 0; i < mechs.Count; i++) {
@@ -89,7 +89,7 @@ internal sealed class UnitTypeCatalog {
 
 	/// <summary>A catalog of some entries alone, with nothing left out.</summary>
 	/// <param name="entries">The entries.</param>
-	internal UnitTypeCatalog(IReadOnlyList<(UnitKind Kind, int TypeIndex, string Name)> entries) => Entries = entries;
+	internal Es2UnitCatalog(IReadOnlyList<(UnitKind Kind, int TypeIndex, string Name)> entries) => Entries = entries;
 
 	/// <summary>Every type offered, by kind: the hercs, the flyers, the ground vehicles, then the structures, each in type order.</summary>
 	public IReadOnlyList<(UnitKind Kind, int TypeIndex, string Name)> Entries { get; }

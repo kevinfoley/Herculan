@@ -9,13 +9,13 @@ namespace Herculan.Es2.Editor;
 /// <see cref="ObjectView"/> for ES2, whose structure row holds the ground vehicles too: its group's orders; outside the squad
 /// its loadout or type, fixed or random (<see cref="LoadoutView"/>), and a herc's radar setting (<see cref="RadarSettingField"/>)
 /// and cruise speed (<see cref="CruiseSpeedField"/>), or for a machine of the player's squad which Herc it is
-/// (<see cref="SquadMachinePanel"/>); the campaign variables it sets when put out of action; the win and lose conditions about
+/// (<see cref="SquadMachinesView"/>); the campaign variables it sets when put out of action; the win and lose conditions about
 /// it; and under Advanced its type number, model, triangle and texture counts and hit radius.
 /// </summary>
 internal sealed class Es2ObjectView : ObjectView {
 	private readonly Es2MissionIndex _index;
 	private readonly Es2PanelLinks _links;
-	private readonly SquadMachinePanel _machine;
+	private readonly SquadMachinesView _machine;
 	private readonly LoadoutView _loadout;
 	private readonly RelatedObjectives _objectives;
 	private readonly RadarSettingField _radar;
@@ -29,7 +29,7 @@ internal sealed class Es2ObjectView : ObjectView {
 	/// <param name="cruise">Draws a herc's cruise speed.</param>
 	public Es2ObjectView(Es2MissionIndex index, SceneRules rules, Es2PanelLinks links, PointMover mover, TeamField team, ObjectDeleter deleter,
 			MemberMover members, PresentWhenView presentWhen, PresenceEditor presence, RandomTableView tables, ActionEditor actions,
-			StartingConditionField condition, HeadingField heading, SquadMachinePanel machine, LoadoutView loadout,
+			StartingConditionField condition, HeadingField heading, SquadMachinesView machine, LoadoutView loadout,
 			RelatedObjectives objectives, RadarSettingField radar, CruiseSpeedField cruise)
 			: base(index, rules, links, mover, team, deleter, members, presentWhen, presence, tables, actions, condition, heading) {
 		_index = index;
@@ -59,7 +59,7 @@ internal sealed class Es2ObjectView : ObjectView {
 				continue;
 			}
 
-			string line = $"{MeasureText.Ordinal(slot + 1)} order: {MissionText.OrderVerb(order.Verb)}";
+			string line = $"{MeasureText.Ordinal(slot + 1)} order: {Es2Vocabulary.OrderVerb(order.Verb)}";
 			if (slot == 0 && order.RouteRef != -1) {
 				line += $", on {names.RouteInSentence(order.RouteRef)}";
 			}
@@ -107,7 +107,7 @@ internal sealed class Es2ObjectView : ObjectView {
 	}
 
 	/// <inheritdoc/>
-	protected override string ArrivalNote(PlannedGroup group) => MissionText.OffScene(((Es2PlannedGroup)group).ArrivalVerb, member: true);
+	protected override string ArrivalNote(PlannedGroup group) => Es2Vocabulary.OffScene(((Es2PlannedGroup)group).ArrivalVerb, member: true);
 
 	/// <inheritdoc/>
 	/// <remarks>docs/retail/simulation/mission-deployment.md#an-objects-own-two-actions--0x1b2-and-0x1b6, the engagement distance in metres.</remarks>
@@ -116,7 +116,7 @@ internal sealed class Es2ObjectView : ObjectView {
 			return "A trigger set here activates when it is defeated (destroyed, immobilized, or left with no working weapon).";
 		}
 
-		string near = MeasureText.Metres(Es2.Sim.Detection.EngagementRange);
+		string near = MeasureText.Meters(Es2.Sim.Detection.EngagementRange);
 		return $"A trigger set here activates when it is engaged: its own side spots an enemy within {near} of it (the player's own "
 				+ $"sightings don't count), it and an enemy within {near} each know the other is there, an enemy within {near} hits "
 				+ "it or anything on its side, or an enemy hits it while it is that enemy's selected target, from any distance. It "

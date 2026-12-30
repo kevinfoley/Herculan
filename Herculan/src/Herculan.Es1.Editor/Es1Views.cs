@@ -64,7 +64,7 @@ internal sealed class Es1ObjectView(Es1MissionIndex index, SceneRules rules, Pan
 			return "A trigger set here activates when it is defeated (destroyed, or for a HERC also immobilized or left with no working weapon).";
 		}
 
-		string near = MeasureText.Metres(Es1SensorModel.EngagementRange);
+		string near = MeasureText.Meters(Es1SensorModel.EngagementRange);
 		return $"A trigger set here activates when it is engaged: its own side spots an enemy within {near} of it (the player's own "
 			+ $"sightings don't count), it and an enemy within {near} each know the other is there, an enemy within {near} hits it or "
 			+ "anything on its side, or an enemy's shot strikes it from any distance. It cannot activate while a HERC with its ECM on is "

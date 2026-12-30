@@ -82,7 +82,7 @@ internal sealed class Es1TextWindow(Func<string> name, Es1MissionDocument source
 			return true;
 		}
 
-		if (Es1SettingsWindow.Choose("Language:", "##language", Enum.GetNames<Es1TextLanguage>(), (int)source.Language) is { } chosen) {
+		if (Es1MissionSettingsWindow.Choose("Language:", "##language", Enum.GetNames<Es1TextLanguage>(), (int)source.Language) is { } chosen) {
 			source.Language = (Es1TextLanguage)chosen;
 		}
 

@@ -24,7 +24,7 @@ internal sealed class MissionTextView {
 	public void Draw() {
 		ImGui.Separator();
 		ImGui.Text("Text");
-		EditorText.Note($"Text used: {_editor.LineCount} of {MissionTextEditing.LineCap} lines (briefing, objective lines, "
+		EditorText.Note($"Text used: {_editor.LineCount} of {Es2TextEditing.LineCap} lines (briefing, objective lines, "
 			+ "intelligence report, status alerts and debrief together).");
 		EditorText.Reason(_editor.Failure);
 		DrawList(MissionTextList.Objectives, "Objective lines");

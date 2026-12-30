@@ -27,7 +27,7 @@ public sealed record MissionExtensions {
 
 	/// <summary>
 	/// Whether the mission is meant to be played in HERCULAN alone, so the editor holds it to none of the limits retail alone
-	/// has (<see cref="RosterLimits"/>, <see cref="SkipArrayLimits"/>, <see cref="MapMarkerLimits"/>, <see cref="ObjectLimits"/>).
+	/// has (<see cref="RosterLimits"/>, <see cref="SkipArrayLimits"/>, <see cref="MapMarkerLimits"/>, <see cref="Es2ObjectLimits"/>).
 	/// </summary>
 	public bool HerculanOnly { get; init; }
 

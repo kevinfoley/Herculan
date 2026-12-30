@@ -9,7 +9,7 @@ internal sealed record ObjectiveSelection(int Record) : EditorSelection;
 internal sealed record TimerSelection(short Guid) : EditorSelection;
 
 /// <summary>Finds what a selection names in an ES2 mission file.</summary>
-internal static class Es2Selection {
+internal static class Es2SelectedRecord {
 	/// <summary>
 	/// Whether a mission still has the record a selection names: a timer by a row-11 record carrying its GUID, an objective by a
 	/// row-17 record at its index, and any other kind as <see cref="SelectedRecord.InFile"/> finds it.

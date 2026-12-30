@@ -9,7 +9,7 @@ namespace HercWorks.Core.Data.File.Msn;
 /// generated <c>script.dat</c>. Every HERC, flyer and structure a group outside the squad places counts, whatever its condition,
 /// as <see cref="RosterLimits"/> counts a roster, and the squad as its positions (<see cref="SquadRoster.Positions"/>).
 /// </summary>
-public static class ObjectLimits {
+public static class Es2ObjectLimits {
 	private const int MechRow = MissionSchema.MechRow;
 	private const int BaseRow = MissionSchema.StructureRow;
 

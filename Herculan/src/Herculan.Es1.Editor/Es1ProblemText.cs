@@ -54,7 +54,7 @@ internal sealed class Es1ProblemText : MissionProblemText {
 		MissionCheckKind.RepeatMisplaced =>
 			$"{who} is set by two records, and in play the second changes another {Thing(found.Row)} instead, so both differ from "
 			+ "what the editor shows.",
-		MissionCheckKind.ExpansionTheater when Es1SettingsWindow.Theaters.ElementAtOrDefault(found.Value) is { } theater =>
+		MissionCheckKind.ExpansionTheater when Es1MissionSettingsWindow.Theaters.ElementAtOrDefault(found.Value) is { } theater =>
 			$"{who} use the {theater} theater, which only the Expansion Pack has.",
 		MissionCheckKind.ExpansionZone => $"{who} use zone {found.Value}, which only the Expansion Pack has.",
 		MissionCheckKind.ExpansionType => $"{who} is a {Thing(found.Row)} that only the Expansion Pack has: {_names.TypeNamed(found.Row, found.Value)}.",

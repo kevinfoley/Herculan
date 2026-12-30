@@ -5,7 +5,7 @@ using Herculan.Es2.Terrain;
 namespace Herculan.Es2.Editor;
 
 /// <summary>
-/// The types of one kind of the <see cref="UnitTypeCatalog"/> as a Toolbox tab, added through that kind's placer. A new herc's,
+/// The types of one kind of the <see cref="Es2UnitCatalog"/> as a Toolbox tab, added through that kind's placer. A new herc's,
 /// flyer's or ground vehicle's group gets the first order a new group on its side gets
 /// (<see cref="HercWorks.Core.Data.File.Msn.HercGroups"/>), which the tab's note says.
 /// </summary>
@@ -16,11 +16,11 @@ namespace Herculan.Es2.Editor;
 /// <param name="placer">The mission's placer of the kind.</param>
 /// <param name="note">What a new one gets, or null for nothing to say.</param>
 /// <param name="leftOut">The types of the kind not offered, or null for none.</param>
-internal sealed class Es2UnitTab(string label, UnitKind kind, UnitTypeCatalog catalog, Func<EditorMission> mission,
-		Func<EditorMission, UnitPlacer> placer, string? note = null, string? leftOut = null)
+internal sealed class Es2UnitTab(string label, UnitKind kind, Es2UnitCatalog catalog, Func<Es2EditorMission> mission,
+		Func<Es2EditorMission, UnitPlacer> placer, string? note = null, string? leftOut = null)
 		: PlacerTab(label, catalog.Of(kind).Select(type => new UnitEntry(type, catalog.NameOf(kind, type))), () => placer(mission()), note, leftOut) {
 	/// <inheritdoc/>
-	public override bool Offers(int typeIndex, Team team) => UnitTypeCatalog.OffersFor(kind, typeIndex, team);
+	public override bool Offers(int typeIndex, Team team) => Es2UnitCatalog.OffersFor(kind, typeIndex, team);
 
 	/// <summary>
 	/// Stands the ghost where the add's object will stand on a point at Z 0 (<see cref="GroundStanding.Standing"/>,
@@ -51,7 +51,7 @@ internal sealed class Es2UnitTab(string label, UnitKind kind, UnitTypeCatalog ca
 /// </summary>
 /// <param name="catalog">The types offered, which name what a base holds.</param>
 /// <param name="mission">The open mission.</param>
-internal sealed class BaseTab(UnitTypeCatalog catalog, Func<EditorMission> mission) : UnitTab("Bases") {
+internal sealed class BaseTemplateTab(Es2UnitCatalog catalog, Func<Es2EditorMission> mission) : UnitTab("Bases") {
 	/// <inheritdoc/>
 	public override IReadOnlyList<UnitEntry> Entries { get; } =
 		BaseTemplates.All.Select((template, i) => new UnitEntry(i, template.Name, ContentsOf(template, catalog))).ToList();
@@ -109,7 +109,7 @@ internal sealed class BaseTab(UnitTypeCatalog catalog, Func<EditorMission> missi
 
 	// What a template holds, one line per type with how many, in the order its slots first name them: its structures, then
 	// its ground vehicles, each under the name the Toolbox offers it by.
-	private static string ContentsOf(BaseTemplate template, UnitTypeCatalog catalog) {
+	private static string ContentsOf(BaseTemplate template, Es2UnitCatalog catalog) {
 		var lines = new List<string>();
 		foreach (bool vehicles in new[] { false, true }) {
 			var counted = template.Types.Where(type => BaseObject.IsGroundVehicle(type) == vehicles)

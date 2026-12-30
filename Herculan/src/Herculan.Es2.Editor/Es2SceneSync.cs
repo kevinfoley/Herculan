@@ -6,14 +6,14 @@ using Herculan.Es2.World;
 namespace Herculan.Es2.Editor;
 
 /// <summary>
-/// The sync of ES2's scene: places the layout by <see cref="LayoutPlacement"/>, builds each object as the game's load does
+/// The sync of ES2's scene: places the layout by <see cref="Es2LayoutPlacement"/>, builds each object as the game's load does
 /// (<see cref="MissionScene.CreateObject"/>) and stands it as the spawn pass does and the editor draws it
 /// (<see cref="GroundStanding.Settled"/>). No <c>script.dat</c> is generated.
 /// </summary>
 internal sealed class Es2SceneSync : SceneSync {
 	private readonly Es2MissionDocument _source;
 	private readonly MissionScene _scene;
-	private readonly PlacementTables _tables;
+	private readonly Es2PlacementTables _tables;
 	private readonly SelectionState _selection;
 
 	/// <param name="source">The mission.</param>
@@ -23,7 +23,7 @@ internal sealed class Es2SceneSync : SceneSync {
 	/// <param name="overlay">The lines laid from the index.</param>
 	/// <param name="picker">What picks the index's objects.</param>
 	/// <param name="selection">The selection.</param>
-	public Es2SceneSync(Es2MissionDocument source, MissionScene scene, PlacementTables tables, Es2MissionIndex index,
+	public Es2SceneSync(Es2MissionDocument source, MissionScene scene, Es2PlacementTables tables, Es2MissionIndex index,
 			MissionOverlay overlay, ScenePicker picker, SelectionState selection) : base(source, index, overlay, picker, selection) {
 		_source = source;
 		_scene = scene;
@@ -44,7 +44,7 @@ internal sealed class Es2SceneSync : SceneSync {
 		plan.Objects.Select(planned => Create(scene, planned)).OfType<Es2PlacedObject>().ToList();
 
 	/// <inheritdoc/>
-	protected override LayoutPlan Place(PlacementOverrides? overrides) => LayoutPlacement.Place(_source.Layout, _tables, overrides);
+	protected override LayoutPlan Place(PlacementOverrides? overrides) => Es2LayoutPlacement.Place(_source.Layout, _tables, overrides);
 
 	/// <inheritdoc/>
 	protected override PlacedObject? Build(PlannedObject planned) => Create(_scene, (Es2PlannedObject)planned);
@@ -92,7 +92,7 @@ internal sealed class Es2SceneSync : SceneSync {
 	}
 
 	/// <inheritdoc/>
-	protected override bool InFile(EditorSelection selection) => Es2Selection.InFile(_source.Mission, selection);
+	protected override bool InFile(EditorSelection selection) => Es2SelectedRecord.InFile(_source.Mission, selection);
 
 	// Where record <record> of <before> stands in <after>, which has records added or removed in one place: at its index before
 	// that place, moved by the difference after it, or null when it is one of those removed.

@@ -9,7 +9,7 @@ namespace Herculan.Es2.Editor;
 /// position again (<see cref="BaseFormationTable.OffsetFor"/>); a herc or flyer group as many as this editor joins one to
 /// (<see cref="HercGroups.LastJoinSlot"/>, <see cref="FlyerGroups.LastJoinSlot"/>).
 ///
-/// <para>A member's types are those of its kind offered for the group's side (<see cref="UnitTypeCatalog.Of(UnitKind, Team)"/>):
+/// <para>A member's types are those of its kind offered for the group's side (<see cref="Es2UnitCatalog.Of(UnitKind, Team)"/>):
 /// a herc's chassis changes with the fit a new herc of it gets (<see cref="Es2MachineFitter.RequestChassis"/>), and any other's
 /// type through <see cref="RosterTypeEditor"/>. An empty slot takes a herc (<see cref="HercPlacer"/>), a flyer
 /// (<see cref="FlyerPlacer"/>), or a structure or ground vehicle (<see cref="StructurePlacer"/>). A type picked by a random table
@@ -26,7 +26,7 @@ namespace Herculan.Es2.Editor;
 /// <param name="placer">Adds structures and ground vehicles.</param>
 /// <param name="hercs">Adds hercs.</param>
 /// <param name="flyers">Adds flyers.</param>
-internal sealed class Es2GroupSlotsView(Es2MissionDocument source, Es2MissionIndex index, PanelLinks links, UnitTypeCatalog catalog,
+internal sealed class Es2GroupSlotsView(Es2MissionDocument source, Es2MissionIndex index, PanelLinks links, Es2UnitCatalog catalog,
 		BaseFormationTable formations, RosterTypeEditor types, Es2MachineFitter fitter, ObjectDeleter deleter, StructurePlacer placer,
 		HercPlacer hercs, FlyerPlacer flyers) : GroupSlotsView(source, index, links, deleter) {
 	/// <inheritdoc/>
@@ -59,7 +59,7 @@ internal sealed class Es2GroupSlotsView(Es2MissionDocument source, Es2MissionInd
 	protected override SlotMember Member(PlannedGroup group, PlannedObject member) {
 		var key = member.Key;
 		bool isVehicle = index.ObjectOf(key)?.Object is Es2.Sim.BaseObject { Type.IsVehicle: true };
-		var kind = UnitTypeCatalog.KindOf(((Es2PlannedGroup)group).Kind, isVehicle);
+		var kind = Es2UnitCatalog.KindOf(((Es2PlannedGroup)group).Kind, isVehicle);
 		int type = ((Es2PlannedObject)member).TypeIndex;
 		bool herc = key.Row == MissionSchema.MechRow;
 		return new SlotMember(type, catalog.NameOf(kind, type), Offered(kind, group.Team),

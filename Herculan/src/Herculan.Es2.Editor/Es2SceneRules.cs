@@ -19,7 +19,7 @@ internal sealed class Es2SceneRules(Es2MissionIndex index) : SceneRules {
 	/// <remarks>docs/retail/simulation/mission-objectives.md#the-status--mission_status-004135e8</remarks>
 	public override string PlayAreaMarks =>
 		"the heads-down map's red border, the edge where the player is warned APPROACHING MISSION ZONE BOUNDARY, and the line "
-		+ $"{MeasureText.Metres(LostMargin)} beyond, where the mission is aborted";
+		+ $"{MeasureText.Meters(LostMargin)} beyond, where the mission is aborted";
 
 	/// <inheritdoc/>
 	public override bool Contains(AreaShape area, Vec3i point) =>
@@ -34,7 +34,7 @@ internal sealed class Es2SceneRules(Es2MissionIndex index) : SceneRules {
 	};
 
 	/// <inheritdoc/>
-	public override string ArrivalOf(PlannedGroup group) => MissionText.ArrivalKind(((Es2PlannedGroup)group).ArrivalVerb);
+	public override string ArrivalOf(PlannedGroup group) => Es2Vocabulary.ArrivalKind(((Es2PlannedGroup)group).ArrivalVerb);
 
 	/// <summary>
 	/// The subject of each order slot of a group whose order the layout has and names a subject the layout places in the
@@ -57,7 +57,7 @@ internal sealed class Es2SceneRules(Es2MissionIndex index) : SceneRules {
 			};
 
 			if (at is { } point) {
-				yield return new GroupSubject($"{MeasureText.Ordinal(slot + 1)} order: {MissionText.OrderVerb(order.Verb)}", point);
+				yield return new GroupSubject($"{MeasureText.Ordinal(slot + 1)} order: {Es2Vocabulary.OrderVerb(order.Verb)}", point);
 			}
 		}
 	}

@@ -20,7 +20,7 @@ namespace Herculan.Es1.Editor;
 /// <param name="history">The undo history.</param>
 /// <param name="sync">What syncs the scene with the document.</param>
 /// <param name="reload">Loads the scene the header now picks. It throws, with the scene as it was, when the install lacks a file of it.</param>
-internal sealed class Es1SettingsEditor(Es1MissionDocument source, EditHistory history, SceneSync sync, Action reload) : IEditorTool {
+internal sealed class Es1MissionSettingsEditor(Es1MissionDocument source, EditHistory history, SceneSync sync, Action reload) : IEditorTool {
 	/// <summary>
 	/// The talking head's line for each mission type, as the retail missions pair them. No retail mission has type 8 (Convoy raid),
 	/// whose line is taken from what line 6 says ("Destroy the enemy supply convoy."), which no retail mission uses.
@@ -121,7 +121,7 @@ internal sealed class Es1SettingsEditor(Es1MissionDocument source, EditHistory h
 /// <summary>
 /// The floating "Mission Settings" window, opened from Mission Settings &gt; General: the mission's type and what it counts as
 /// success (<see cref="Es1Outcomes"/>), then the theater, time of day, visibility and zone it is played in, changed through
-/// <see cref="Es1SettingsEditor"/>.
+/// <see cref="Es1MissionSettingsEditor"/>.
 /// </summary>
 /// <param name="name">What the window calls the mission, which a Save As changes.</param>
 /// <param name="editor">Makes the edits.</param>
@@ -130,7 +130,7 @@ internal sealed class Es1SettingsEditor(Es1MissionDocument source, EditHistory h
 /// <param name="campaign">Whether the mission is one of the campaign's.</param>
 /// <param name="expansion">Whether the install has the Expansion Pack, and so a second Battleset.</param>
 /// <param name="about">The mission's about file, whose fields come last.</param>
-internal sealed class Es1SettingsWindow(Func<string> name, Es1SettingsEditor editor, Es1ZoneCatalog zones, int theaterCount, Func<bool> campaign, bool expansion,
+internal sealed class Es1MissionSettingsWindow(Func<string> name, Es1MissionSettingsEditor editor, Es1ZoneCatalog zones, int theaterCount, Func<bool> campaign, bool expansion,
 		MissionAboutEditor about) {
 	// Where it first opens and how big, in pixels on a 100% display (ScaledImGui.Scaled).
 	private const float StartWidth = 460f, StartHeight = 915f;

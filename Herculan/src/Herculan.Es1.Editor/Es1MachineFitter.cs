@@ -148,10 +148,10 @@ internal sealed class Es1HardpointHighlight : HardpointHighlight {
 internal sealed class Es1RadarSettingField(RadarSettingEditor editor, PresenceSentences sentences) : RadarSettingField(editor, sentences) {
 	/// <inheritdoc/>
 	protected override string Effect(bool on) => on
-		? $"Its radar is on outside a fight too, so an enemy within {MeasureText.Metres(Es1SensorModel.RadarRange)} with a clear line of "
+		? $"Its radar is on outside a fight too, so an enemy within {MeasureText.Meters(Es1SensorModel.RadarRange)} with a clear line of "
 			+ "sight sees it on radar."
 		: "Its radar stays off until it fights. Until then it shows on radar only to an enemy whose own radar is on, within "
-			+ $"{MeasureText.Metres(Es1SensorModel.RadarRange)} and with a clear line of sight.";
+			+ $"{MeasureText.Meters(Es1SensorModel.RadarRange)} and with a clear line of sight.";
 }
 
 /// <summary>
