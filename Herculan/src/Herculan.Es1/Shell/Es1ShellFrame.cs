@@ -232,6 +232,8 @@ public sealed class Es1ShellFrame {
 			// 00027bc9, the mouse device's getter, whose answer is dropped.
 			devices.Mouse.SetPosition(Pointer.X, Pointer.Y);
 		}
+
+		_screens.ShowDueCursor();
 	}
 
 	/// <inheritdoc cref="Es1ShellDevices.WaitTicks"/>
@@ -264,7 +266,12 @@ public sealed class Es1ShellFrame {
 			yield return wait;
 		}
 
-		if (!_screens.MessageChangedScreen && _screens.Scripts is { } scripts) {
+		if (_screens.MessageChangedScreen) {
+			// The expansion's Shell_Main (ES1XGO 0001381e) drops a message posted while the screen changed.
+			if (_screens.IsExpansion) {
+				_screens.Globals.PendingMessage = Es1MenuMessage.None;
+			}
+		} else if (_screens.Scripts is { } scripts) {
 			foreach (var wait in scripts.RunAllAfterTick()) {
 				yield return wait;
 			}

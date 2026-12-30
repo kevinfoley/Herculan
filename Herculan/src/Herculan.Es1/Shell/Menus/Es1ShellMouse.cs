@@ -21,7 +21,7 @@ public sealed class Es1ShellMouse {
 	// The callback slots, the words 0007f0c8, 0007f0ca and 0007f0cc.
 	private int _moveSlot, _pressSlot, _releaseSlot;
 
-	// The expansion's release differs (OnLeftRelease).
+	// The expansion's move and release differ (OnMove, OnLeftRelease).
 	private readonly bool _isExpansion;
 
 	/// <param name="globals">The menus' shared state.</param>
@@ -53,7 +53,8 @@ public sealed class Es1ShellMouse {
 
 	/// <summary>
 	/// <c>ShellMouse_OnMove</c> (<c>0001c605</c>) (docs/es1/shell/menu-input.md#the-mouse). A pressed index past the
-	/// controls skips the tracked control's slots, an engine guard.
+	/// controls skips the tracked control's slots, an engine guard. The expansion's (<c>ES1XGO 0001c534</c>) takes the
+	/// untracked path for an index of −1 (docs/es1/shell/menu-input.md#the-expansions-release).
 	/// </summary>
 	/// <param name="record">The mouse record.</param>
 	private void OnMove(Es1MouseRecord record) {
@@ -64,7 +65,7 @@ public sealed class Es1ShellMouse {
 
 		globals.InputReady = false;
 		globals.Pointer = (record.X, record.Y);
-		if (globals.Tracking) {
+		if (globals.Tracking && (!_isExpansion || globals.PressedIndex != -1)) {
 			if (window.HasControl(globals.PressedIndex)) {
 				var control = window.Controls[globals.PressedIndex];
 				control.SetTrackPoint(record.X - window.Rect.X0, record.Y - window.Rect.Y0);
@@ -92,7 +93,7 @@ public sealed class Es1ShellMouse {
 
 		globals.InputReady = false;
 		if (globals.Active is { } window && window.Holds(record.X, record.Y)) {
-			window.OnPress(globals, record.X, record.Y);
+			window.OnPress(globals, record.X, record.Y, _isExpansion);
 		} else {
 			globals.PressedIndex = -1;
 			if (globals.HangarAreas is { } art) {

@@ -210,6 +210,8 @@ The case does not test the Battleset `0009e5b8`, so a career won in the original
 
 `-A` skips the intro scripts and `endfa.ttm` here as in the base game ([the command line](startup.md#the-command-line)), so it is the switch that lets the film play.
 
+**In the expansion, a key or click held down skips one script, not several.** Its `Shell_PlayTtm` (`ES1XGO 00038308`) reads the input with `Shell_PollInput` where the base game's calls `Input_PollDeviceBlock`, and after a script is cut short polls again until the command word `+0` and the first button's byte `+0xa` are both 0 (`00038413`–`0003843b`) before it closes the script.
+
 ### The expansion's screen switch
 
 **The expansion's `Shell_HandleMessage` (`000390b8`) knows 44 screens, the base game's 41 and the career transfer's 1340, 1350 and 1360** ([transferring a career](career.md#transferring-a-career)). `Shell_ScreenIds` (`00079448`) and the `REPNE SCASD` table at `00079e5c`, targets at `00079f0c`, hold them; the three new cases (`000395bf`, `00039712`, `00039865`) each build a `0x26`-byte screen object with the vtable `00079a8a`, `00079ab2` or `00079ad6` over `Menu`'s `00079874`, as [the base game's menu cases](#the-screens) do. Its other differences from [the base game's](#changing-screens--shell_handlemessage-0003c7d8):
@@ -218,6 +220,10 @@ The case does not test the Battleset `0009e5b8`, so a career won in the original
 - the cases of 1800 and 1820, 1900, 1920 and 2000 point the dword `00077c20` at the area arrays the dword `00077f04` holds, where the base game's point `0007fce4` at the table `0008003c` ([the expansion's resource file](../formats/herc-diagrams.md#the-expansions-resource-file)).
 
 Every other case does what the base game's does, compared case by case on their calls, the constants they push and their stores.
+
+Where the base game's [`Shell_DrawScreen`](#drawing-a-screen) shows the cursor at its end, the expansion's (`00038bfc`) sets the byte `00079424`, and only while the message box is down as well as the screen not being 9999. `Shell_PresentFrame` (`00013070`) shows the cursor at its end when the byte is set, and clears it.
+
+`RenderContext_GetFullScreenAround` (`000460f8`), whose four regions keep a script off the window, takes the window's own edge line into the region beside it where that edge is the screen's: left 0, top 0, right 319 or bottom 199. The base game's always starts one pixel outside the window. A script can so draw over a window's row or column at the screen's border.
 
 ### The expansion's build
 

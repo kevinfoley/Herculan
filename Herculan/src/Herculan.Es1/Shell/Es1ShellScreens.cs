@@ -636,6 +636,23 @@ public sealed class Es1ShellScreens {
 		ReturnScreen = screen;
 	}
 
+	/// <summary>Whether the expansion's shell runs.</summary>
+	public bool IsExpansion => _menuContext?.Data.Build.IsExpansion == true;
+
+	/// <summary>The expansion's byte <c>ES1XGO 00079424</c>: the next frame shows the cursor (<see cref="ShowDueCursor"/>).</summary>
+	private bool _cursorDue;
+
+	/// <summary>
+	/// The end of the expansion's <c>Shell_PresentFrame</c> (<c>ES1XGO 000131ad</c>): shows the cursor once after
+	/// <see cref="DrawScreen"/> has asked for it (docs/es1/shell/menus.md#the-expansions-screen-switch).
+	/// </summary>
+	public void ShowDueCursor() {
+		if (_cursorDue) {
+			_devices.Display.Cursor.Show();
+			_cursorDue = false;
+		}
+	}
+
 	/// <summary>
 	/// <c>TtmLists_Load</c> (<c>00011dfc</c>) (docs/es1/formats/shell-file-lists.md#the-animation-lists):
 	/// <c>cfg\tm_files.dat</c>'s lists, which replace the ones before unless the file's count is 0. A file that does not
@@ -652,7 +669,10 @@ public sealed class Es1ShellScreens {
 	/// <c>Shell_PlayTtm</c> (<c>0003b8df</c>) (docs/es1/shell/menus.md#the-first-screen--shell_openfirstscreen-0003ba47):
 	/// one script played over cleared pages until it ends or a key or the first button cuts it short, which sets
 	/// <see cref="IntroCutShort"/>. A script that does not open counts as ended after one frame here (see
-	/// <see cref="Es1TtmManager.GetMode"/>), where retail reads the slot before the handle table.
+	/// <see cref="Es1TtmManager.GetMode"/>), where retail reads the slot before the handle table. The expansion's
+	/// (<c>ES1XGO 00038308</c>) then reads the input until the key or button is let go
+	/// (docs/es1/shell/menus.md#the-expansions-first-screen); this waits for a next host frame
+	/// (<see cref="Es1ShellWait.NextHostFrame"/>) after each read that still holds one.
 	/// </summary>
 	/// <param name="name">The script's name.</param>
 	/// <param name="presentFrame"><c>Shell_PresentFrame</c>, which shows each frame.</param>
@@ -691,6 +711,13 @@ public sealed class Es1ShellScreens {
 
 		if (block.CommandWord != 0 || block.MouseButtons[0] != 0) {
 			IntroCutShort = true;
+		}
+
+		if (IsExpansion) {
+			while (block.CommandWord != 0 || block.MouseButtons[0] != 0) {
+				yield return Es1ShellWait.NextHostFrame;
+				block = pollDeviceBlock();
+			}
 		}
 
 		scripts.Close(handle);
@@ -803,8 +830,12 @@ public sealed class Es1ShellScreens {
 		display.SourcePage = keptSource;
 		_dirty.Add(0, 0, Es1VideoMemory.PageWidth, Es1VideoMemory.PageHeight, 0);
 		if (CurrentScreen != LoadingScreen) {
-			// The raster slot 00086628, VGA_8's slot 30, draws the cursor.
-			display.Cursor.Show();
+			if (!IsExpansion) {
+				// The raster slot 00086628, VGA_8's slot 30, draws the cursor.
+				display.Cursor.Show();
+			} else if (!Globals.MessageBox.Up) {
+				_cursorDue = true;
+			}
 		}
 
 		Globals.InputReady = true;
@@ -912,16 +943,19 @@ public sealed class Es1ShellScreens {
 	/// <c>RenderContext_GetFullScreenAround</c> (<c>0004c53c</c>): the context <c>00083bc4</c> set to
 	/// clip mode 2 with the four regions at <c>000a0a9c</c>, the screen above the rect, left of it, right of it and below
 	/// it, so a script drawn through it stays off the window (docs/es1/shell/menus.md#drawing-a-screen), and returned
-	/// (<see cref="FullScreenContext"/>).
+	/// (<see cref="FullScreenContext"/>). The expansion's (<c>ES1XGO 000460f8</c>) keeps the window's own edge line in the
+	/// region where that edge is the screen's.
 	/// </summary>
 	/// <param name="rect">The window's rectangle, which the context stays off.</param>
 	private Func<Es1PanelCanvas> GetFullScreenAround(Es1Rect rect) {
 		_screenRegions = Es1ClipBlock.FromRects(
-			(0, 0, FullScreen.X1, rect.Y0 - 1),
-			(0, rect.Y0, rect.X0 - 1, rect.Y1),
-			(rect.X1 + 1, rect.Y0, FullScreen.X1, rect.Y1),
-			(0, rect.Y1 + 1, FullScreen.X1, FullScreen.Y1));
+			(0, 0, FullScreen.X1, Beside(rect.Y0, -1, 0)),
+			(0, rect.Y0, Beside(rect.X0, -1, 0), rect.Y1),
+			(Beside(rect.X1, 1, FullScreen.X1), rect.Y0, FullScreen.X1, rect.Y1),
+			(0, Beside(rect.Y1, 1, FullScreen.Y1), FullScreen.X1, FullScreen.Y1));
 		return FullScreenContext;
+
+		int Beside(int edge, int step, int screenEdge) => IsExpansion && edge == screenEdge ? edge : edge + step;
 	}
 
 	/// <summary>The intro's last two scripts, in <c>intro\</c>, which <see cref="ScriptsToPlay"/> 1 plays (the strings at <c>00081d28</c>).</summary>
