@@ -12,6 +12,7 @@ public sealed class Es2MissionLayout : MissionLayout {
 	private Es2MissionLayout(MissionFile file, MissionStringFile? text) : base(Es2MissionSchema.Instance, file) {
 		AddObjectives(file);
 		AddLines(text);
+		HasText = text != null;
 		HerculanOnly = file.Extensions?.HerculanOnly == true;
 	}
 
@@ -25,6 +26,9 @@ public sealed class Es2MissionLayout : MissionLayout {
 
 	/// <summary>Row 17's objectives, by index; an entry the file ends inside of (<see cref="MissionFile.Objectives"/>) is left out.</summary>
 	public IReadOnlyList<LayoutObjective> Objectives => _objectives;
+
+	/// <summary>Whether the layout was built with the mission's <c>.ENG</c>.</summary>
+	public bool HasText { get; }
 
 	/// <summary>Every <c>.ENG</c> id but <c>-1</c>, in the order of its first record; empty without a <c>.ENG</c>.</summary>
 	public IReadOnlyList<LayoutLine> Lines => _lines;

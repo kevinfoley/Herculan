@@ -24,7 +24,7 @@ public sealed record ConditionNamers(IReadOnlyList<MsnRecordId> Records, IReadOn
 /// <item>A row-1 record merges with nothing: a GUID carried twice is two records, and a ref to it passes on either
 /// survivor. No retail mission of either game that its load reads carries a row-1 GUID twice, and every one numbers its records by index
 /// (<c>HercWorks.Query conditions</c>), so the editor addresses a condition by its GUID and
-/// edits none whose GUID is carried twice (<see cref="WhyFixed"/>). A new record takes the row's largest GUID plus one
+/// edits none whose GUID is carried twice (<see cref="WhyFixed"/>). A new record takes a GUID no record has and no ref names
 /// (<see cref="MissionDocument.Append"/>).</item>
 /// <item>A field is written in the record itself (<see cref="MissionDocument.RewriteAt{T}"/>).</item>
 /// <item>A random table (type 3) and a range over one, which the other rows' random table keys pick from by key rather than

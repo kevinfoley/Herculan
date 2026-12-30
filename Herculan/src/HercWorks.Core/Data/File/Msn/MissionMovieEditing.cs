@@ -144,13 +144,17 @@ public static class MissionMovieEditing {
 		return later >= 0 ? later : Array.FindLastIndex(records, record => record.GUID == guid) + 1;
 	}
 
-	// How many records of rows 4 and 5 reference a row-3 GUID.
-	private static int References(Es2MissionDocument document, short guid) {
-		int debriefs = (document.Mission.DebriefBytes?.Length ?? 0) / DebriefText.RecordLength;
-		return (document.Mission.Texts ?? []).Count(package => package.MovieRef == guid)
-			+ Enumerable.Range(0, debriefs).Count(record =>
-				BitConverter.ToInt16(document.Mission.DebriefBytes!, DebriefText.MovieOffset(record)) == guid);
+	/// <summary>The row-3 GUID each record of rows 4 and 5 references, <c>-1</c> for none.</summary>
+	/// <param name="document">The mission document.</param>
+	internal static IEnumerable<short> References(Es2MissionDocument document) {
+		var debrief = document.Mission.DebriefBytes ?? [];
+		return (document.Mission.Texts ?? []).Select(package => package.MovieRef)
+			.Concat(Enumerable.Range(0, debrief.Length / DebriefText.RecordLength)
+				.Select(record => BitConverter.ToInt16(debrief, DebriefText.MovieOffset(record))));
 	}
+
+	// How many records of rows 4 and 5 reference a row-3 GUID.
+	private static int References(Es2MissionDocument document, short guid) => References(document).Count(movie => movie == guid);
 
 	private static int? LastIndex(Es2MissionDocument document, short guid, short condition) =>
 		Array.FindLastIndex(Records(document), record => record.GUID == guid && record.ConditionRef == condition) is var index and >= 0

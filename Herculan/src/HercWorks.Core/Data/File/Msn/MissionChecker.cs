@@ -266,12 +266,13 @@ internal abstract class MissionChecker(MissionLayout layout, MissionRecords file
 		}
 	}
 
-	private static string Label(int row, int key) => row switch {
+	/// <summary>A record as a finding's message names it.</summary>
+	/// <param name="row">Its row.</param>
+	/// <param name="key">Its key.</param>
+	protected virtual string Label(int row, int key) => row switch {
 		MissionCheckFinding.MissionRow => "The mission",
 		MissionCheckFinding.TextRow => $".ENG id {key}",
 		MissionSchema.HeaderRow => "Row 2",
-		// ES2's objectives, keyed by their index.
-		17 => $"Row 17 record {key}",
 		_ when key == -1 => $"Row {row}",
 		_ => $"Row {row} GUID {key}",
 	};

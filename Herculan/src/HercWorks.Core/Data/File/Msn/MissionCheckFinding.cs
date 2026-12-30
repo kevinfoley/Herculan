@@ -7,6 +7,7 @@ public enum MissionCheckKind {
 	/// <summary>
 	/// A ref to a GUID no record of the row it names carries, which the load resolves to none (<c>Msn_ResolveRow6Ref</c>
 	/// (<c>00415b44</c>) and its siblings); a condition ref of that kind drops the record that carries it. The value is the GUID.
+	/// A text id no <c>.ENG</c> record carries is one too, which the load resolves to no line.
 	/// </summary>
 	MissingRecord,
 
@@ -177,12 +178,12 @@ public enum MissionCheckKind {
 /// mission as a whole. A <see cref="MissionCheckKind.RosterFull"/> is its roster's row, 12 to 14.
 /// </param>
 /// <param name="Key">
-/// The record's GUID (rows 1 and 6 to 16), its row-17 index or the line's <c>.ENG</c> id; <c>-1</c> for row 2, a roster as a
+/// The record's GUID (rows 1 and 6 to 16), its index in ES2's rows 3, 4, 5 and 17 or the line's <c>.ENG</c> id; <c>-1</c> for row 2, a roster as a
 /// whole and the mission.
 /// </param>
 /// <param name="Message">What is wrong, naming the record and the field, in <c>.MSN</c> terms.</param>
 /// <param name="Value">The number the kind names (the GUID, the slot, the slots, the code or the line ids), or 0.</param>
-/// <param name="RefersTo">For a <see cref="MissionCheckKind.MissingRecord"/>, the row the ref names; null for a subject of a kind with no row.</param>
+/// <param name="RefersTo">For a <see cref="MissionCheckKind.MissingRecord"/>, the row the ref names, <see cref="TextRow"/> for a text id; null for a subject of a kind with no row.</param>
 /// <param name="InSomeVersions">
 /// Whether only some versions of the mission have it: a record of the GUID under another condition than its base's, or an
 /// option of a random table other than the one the layout shows.

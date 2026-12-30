@@ -5,11 +5,10 @@ namespace HercWorks.Core.Data.File.Msn;
 
 /// <summary>
 /// An ES2 mission's document: its <c>.MSN</c> with its <c>.ENG</c>, its debriefs and HERCULAN's own settings, and the
-/// <c>script.dat</c> and <c>mission.str</c> generated from them with the provenance that maps each generated record back to
-/// the <c>.MSN</c> records that supplied it.
+/// <c>script.dat</c> and <c>mission.str</c> generated from them.
 ///
 /// <para>The generation is not run by an edit: an edit, undo or redo leaves it stale, and <see cref="Script"/>,
-/// <see cref="ScriptBytes"/>, <see cref="MissionText"/>, <see cref="Provenance"/> and <see cref="Generator"/> generate again
+/// <see cref="ScriptBytes"/>, <see cref="MissionText"/> and <see cref="Generator"/> generate again
 /// when one of them is next read, so a reader of the layout alone never pays for it. An edit fails when the <c>.MSN</c> does
 /// not write, not when the generation does, which fails when it is next read.</para>
 /// </summary>
@@ -17,7 +16,6 @@ public sealed class Es2MissionDocument : MissionDocument {
 	private readonly ScriptDat _script = new();
 	private byte[] _scriptBytes = [];
 	private byte[] _missionText = [];
-	private MissionProvenance _provenance = new();
 	private MissionGenerator _generator = null!;
 
 	/// <summary>The files the generation runs over, as the last <see cref="Rebuilt"/> wrote them.</summary>
@@ -93,14 +91,6 @@ public sealed class Es2MissionDocument : MissionDocument {
 		}
 	}
 
-	/// <summary>Which records supplied the generated files, generated first as <see cref="Script"/> is.</summary>
-	public MissionProvenance Provenance {
-		get {
-			Generate();
-			return _provenance;
-		}
-	}
-
 	/// <summary>
 	/// The ten header words the launch plays (<c>script.dat</c> offset <c>word * 2</c>), built again with each edit or
 	/// <see cref="MissionDocument.Change"/>: the
@@ -121,6 +111,11 @@ public sealed class Es2MissionDocument : MissionDocument {
 			return _generator;
 		}
 	}
+
+	/// <inheritdoc/>
+	/// <remarks>Rows 4 and 5 name row 3's movies.</remarks>
+	private protected override IEnumerable<short> ReferencedGuids(int row) =>
+		row == Es2MissionSchema.MovieRow ? MissionMovieEditing.References(this) : base.ReferencedGuids(row);
 
 	/// <inheritdoc/>
 	private protected override MissionLayout BuildLayout() => Es2MissionLayout.Build(Mission, Text);
@@ -151,7 +146,6 @@ public sealed class Es2MissionDocument : MissionDocument {
 
 		_scriptBytes = script;
 		_missionText = generator.WriteMissionText();
-		_provenance = generator.Provenance;
 		_generator = generator;
 		CopyBlocks(parsed, _script);
 		_stale = false;

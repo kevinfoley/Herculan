@@ -166,9 +166,6 @@ public class MissionFileLaunchTests {
 		Assert.False(File.Exists(heightmapPath));
 	}
 
-	// Header word <word> as the document's row 2 patches it: the supplying record's, else the word's unset value.
-	private static short Patched(Es2MissionDocument document, int word) =>
-		document.Provenance.HeaderWord(word) is { } supplier
-			? document.Mission.SettingsPatches![supplier.Index].Data[MissionSettingsPatch.HeaderWordsStart + word]
-			: MissionSettingsPatch.Unset(word);
+	// Header word <word> as the document's row 2 patches it.
+	private static short Patched(Es2MissionDocument document, int word) => document.Layout.HeaderWords[word];
 }

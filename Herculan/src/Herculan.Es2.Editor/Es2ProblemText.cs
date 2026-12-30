@@ -26,6 +26,17 @@ internal sealed class Es2ProblemText : MissionProblemText {
 
 	/// <inheritdoc/>
 	protected override string? Own(MissionCheckFinding found, string who) => found.Kind switch {
+		MissionCheckKind.MissingRecord when found is { Row: Es2MissionSchema.MovieRow, RefersTo: MissionSchema.ConditionRow } =>
+			$"{who} depends on a missing condition, so it never plays.",
+		// With no other record of the row, the load takes this one's lines as they are, which are other lines or none
+		// (docs/retail/formats/msn-mission-file.md#row-5--the-debrief).
+		MissionCheckKind.MissingRecord when found is
+				{ Row: Es2MissionSchema.TextRow or Es2MissionSchema.DebriefRow, RefersTo: MissionSchema.ConditionRow } =>
+			$"{who} depends on a missing condition, so its lines are wrong or never appear.",
+		MissionCheckKind.MissingRecord when found is
+				{ Row: Es2MissionSchema.TextRow, RefersTo: MissionCheckFinding.TextRow, Key: 0 } =>
+			$"{who} references a missing line: remove it under \"Objective lines\", \"Briefing\" or \"Intelligence report\" in "
+			+ "Mission Settings.",
 		MissionCheckKind.NoTarget =>
 			$"{who} has no target chosen under \"Activates when\", so it tests nothing in the mission: choose one there.",
 		MissionCheckKind.MessageNeverPosted =>
@@ -89,9 +100,15 @@ internal sealed class Es2ProblemText : MissionProblemText {
 				return target is GroupSelection group ? $"An order of {_names.GroupInSentence(group.Guid)}" : "An order";
 			case Es2MissionSchema.ObjectiveRow when _layout.Objectives.FirstOrDefault(objective => objective.Index == found.Key) is { } objective:
 				string role = objective.Fields.Required == ObjectiveEditing.Mandatory ? "Win condition" : "Lose condition";
-				return $"{role} {_names.Objective(objective).Number}";
+				return $"{role} {_names.ObjectiveNumber(objective)}";
 			case Es2MissionSchema.ObjectiveRow:
 				return "A win or lose condition";
+			case Es2MissionSchema.MovieRow:
+				return "A briefing or debrief movie";
+			case Es2MissionSchema.TextRow:
+				return "The mission's text";
+			case Es2MissionSchema.DebriefRow:
+				return "The debrief";
 			case MissionCheckFinding.TextRow:
 				return "A line of the mission's text";
 			default:
@@ -103,6 +120,7 @@ internal sealed class Es2ProblemText : MissionProblemText {
 	protected override string Thing(int? row) => row switch {
 		Es2MissionSchema.TimerRow => "countdown",
 		Es2MissionSchema.OrderRow => "order",
+		MissionCheckFinding.TextRow => "line of the mission's text",
 		_ => base.Thing(row),
 	};
 }

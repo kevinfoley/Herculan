@@ -497,8 +497,7 @@ public abstract class MissionDocument {
 	}
 
 	/// <summary>
-	/// Appends a record to a row under a new GUID: the row's
-	/// largest plus one, since GUIDs are per row. A record with a new GUID merges with none, so once it survives it is
+	/// Appends a record to a row under a new GUID (<see cref="NextGuid"/>). A record with a new GUID merges with none, so once it survives it is
 	/// exported last in its block.
 	/// </summary>
 	/// <param name="row">The row.</param>
@@ -514,7 +513,7 @@ public abstract class MissionDocument {
 
 	/// <summary>
 	/// Appends a copy of every record of a row's GUID, in file order and each
-	/// under its own condition, under one new GUID: the row's largest plus one. The copy survives
+	/// under its own condition, under one new GUID (<see cref="NextGuid"/>). The copy survives
 	/// and merges as the GUID does in every state. A copied record that picks from a random table picks again, which moves every later
 	/// draw (docs/herculan/editor-design.md#what-moves-the-random-draws);
 	/// row 15's records pick from none in retail.
@@ -695,14 +694,29 @@ public abstract class MissionDocument {
 	/// <param name="row">The row.</param>
 	internal IEnumerable<MapObject> Records(int row) => Row(row).Cast<MapObject>();
 
-	/// <summary>The GUID a new record of a row takes: the row's largest plus one, 0 for a row with none.</summary>
+	/// <summary>
+	/// The GUID a new record of a row takes: the first past the row's largest, or past <c>-1</c> for a row with none, that no
+	/// ref names, so a new record does not become the target of a ref to a missing one.
+	/// </summary>
 	/// <param name="row">The row.</param>
 	internal short NextGuid(int row) {
-		short largest = Records(row).Select(existing => existing.GUID).DefaultIfEmpty((short)-1).Max();
-		return largest == short.MaxValue
-			? throw new InvalidOperationException($"Row {row}'s GUIDs already reach {short.MaxValue}.")
-			: (short)(largest + 1);
+		var referenced = ReferencedGuids(row).ToHashSet();
+		for (int guid = Records(row).Select(existing => existing.GUID).DefaultIfEmpty((short)-1).Max() + 1; guid <= short.MaxValue; guid++) {
+			if (!referenced.Contains((short)guid)) {
+				return (short)guid;
+			}
+		}
+
+		throw new InvalidOperationException($"Row {row}'s GUIDs already reach {short.MaxValue}.");
 	}
+
+	/// <summary>
+	/// Every GUID of a row that a ref names, whether or not a record carries it and whatever the condition of the record the ref is in.
+	/// </summary>
+	/// <param name="row">The row.</param>
+	private protected virtual IEnumerable<short> ReferencedGuids(int row) => row == MissionSchema.ConditionRow
+		? Schema.Rows.SelectMany(named => Schema.ConditionRefs(named, Mission)).Concat(TextConditions)
+		: Naming().Where(naming => naming.Named.Row == row).Select(naming => naming.Named.Guid);
 
 	private protected void Add(int row, object record) {
 		var records = Row(row);

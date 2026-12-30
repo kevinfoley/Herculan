@@ -30,12 +30,8 @@ public class ObjectiveEditingTests {
 		var created = document.Mission.Objectives![record]!;
 		Assert.Equal(5, created.TextRef);
 		Assert.Equal([5, 6, 7], document.Text!.Strings![^3..].Select(entry => entry.Guid).ToArray());
-		int line = document.Script.Objectives[document.Provenance.ExportedSlot(new MsnRecordId(17, record))!.Value.Index].TextRef;
-		for (int part = 0; part < Es2TextEditing.FailureLines; part++) {
-			var supplier = document.Text.Strings[document.Provenance.Lines[line + part].Supplier];
-			Assert.Equal(5 + part, supplier.Guid);
-		}
-
+		Assert.Equal(3, document.Script.Objectives[^1].TextRef);
+		Assert.Equal(3 + Es2TextEditing.FailureLines, document.Generator.TextLines.Count);
 		Assert.Equal(0, created.PairCount);
 		Assert.Equal(ObjectiveEditing.Mandatory, created.Required);
 	}

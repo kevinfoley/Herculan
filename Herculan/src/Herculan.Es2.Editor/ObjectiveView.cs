@@ -51,14 +51,10 @@ internal sealed class ObjectiveView {
 		var fields = objective.Fields;
 		bool locked = _editor.WhyFixed(record) != null;
 		bool mandatory = fields.Required == ObjectiveEditing.Mandatory;
-		var name = Names.Objective(objective);
 		ImGui.TextUnformatted(mandatory ? "Win condition" : "Lose condition");
-		if (name.Number is { } number) {
-			ImGui.SameLine(0f, ImGui.GetStyle().ItemInnerSpacing.X);
-			ImGui.TextDisabled(number);
-		}
-
-		EditorText.Wrapped(name.Text);
+		ImGui.SameLine(0f, ImGui.GetStyle().ItemInnerSpacing.X);
+		ImGui.TextDisabled($"{Names.ObjectiveNumber(objective)}");
+		EditorText.Wrapped(Names.ObjectiveSentence(fields));
 		_presentWhen.Draw(new ObjectivePresence(record));
 		ImGui.Separator();
 		DrawRole(record, mandatory, locked);

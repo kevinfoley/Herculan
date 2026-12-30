@@ -111,16 +111,24 @@ internal sealed class Es2MissionNames : MissionNames {
 	// ---- Objectives --------------------------------------------------------------------------------
 
 	/// <summary>
-	/// An objective as one sentence (<see cref="ObjectiveSentence"/>), numbered by its place in row 17.
+	/// An objective as one sentence (<see cref="ObjectiveSentence"/>), then in parentheses what it is and its number
+	/// (<see cref="ObjectiveNumber"/>): "(win condition 3)".
 	/// </summary>
 	/// <param name="objective">The objective.</param>
 	public RecordName Objective(LayoutObjective objective) {
+		string role = objective.Fields.Required == ObjectiveEditing.Mandatory ? "win condition" : "lose condition";
+		return new RecordName(ObjectiveSentence(objective.Fields), $"({role} {ObjectiveNumber(objective)})");
+	}
+
+	/// <summary>An objective's number, its place in row 17 with win and lose conditions counted together.</summary>
+	/// <param name="objective">The objective.</param>
+	public int ObjectiveNumber(LayoutObjective objective) {
 		int position = 0;
 		while (position < Layout.Objectives.Count && Layout.Objectives[position].Index != objective.Index) {
 			position++;
 		}
 
-		return new RecordName(ObjectiveSentence(objective.Fields), $"(objective {RecordName.NumberAt(position)})");
+		return RecordName.NumberAt(position);
 	}
 
 	/// <summary>A row-17 record by <see cref="Objective(LayoutObjective)"/>, or a note when the row has none there.</summary>

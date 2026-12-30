@@ -14,6 +14,9 @@ namespace HercWorks.Core.Data.File.Msn;
 /// (<see cref="LayoutPick"/>); a problem only those versions have is marked <see cref="MissionCheckFinding.InSomeVersions"/>.
 /// A ref counts as missing when no record of the row it names carries the GUID at all; one whose records are present only
 /// under other conditions is not checked.</para>
+///
+/// <para>Of rows 3, 4 and 5, each record's condition and the text ids rows 4 and 5 reference are checked, not the movie they
+/// reference; an action's text ids are not checked either, since DBSIM drops them (<see cref="MissionAction82.TextRefs"/>).</para>
 /// </summary>
 public static class Es2MissionCheck {
 	private const int ConditionRow = MissionSchema.ConditionRow;
@@ -49,6 +52,7 @@ public static class Es2MissionCheck {
 		check.Groups();
 		check.Objectives();
 		check.Conditions();
+		check.TextRows();
 		check.Header();
 		check.DataLinkTarget();
 		check.Lines();
@@ -166,6 +170,13 @@ public static class Es2MissionCheck {
 					break;
 			}
 		}
+
+		/// <inheritdoc/>
+		/// <remarks>The records of rows 3, 4, 5 and 17 are keyed by their index.</remarks>
+		protected override string Label(int row, int key) => row switch {
+			Es2MissionSchema.MovieRow or Es2MissionSchema.TextRow or Es2MissionSchema.DebriefRow or ObjectiveRow => $"Row {row} record {key}",
+			_ => base.Label(row, key),
+		};
 
 		private void Action(short guid, MissionAction82 action, bool some) {
 			ActionAreas(guid, action.AreaRefs, some);
@@ -310,6 +321,7 @@ public static class Es2MissionCheck {
 				int index = objective.Index;
 				Condition(ObjectiveRow, index, fields.ConditionRef, "ConditionRef", false);
 				Ref(ObjectiveRow, index, "RouteRef", RouteRow, fields.RouteRef, false);
+				Text(ObjectiveRow, index, "TextRef", fields.TextRef);
 				if (fields.ConditionCode is < 0 or > 10 or 5) {
 					Add(MissionCheckKind.UnknownCondition, ObjectiveRow, index, $"ConditionCode {fields.ConditionCode} has no case.",
 						fields.ConditionCode);
@@ -350,6 +362,40 @@ public static class Es2MissionCheck {
 						$"row-2 record {variation.Record.Index} sets SquadTargetHandling {value}, a data link, and no OrderRefs order "
 						+ "names a SubjectRef.", value, some: true);
 				}
+			}
+		}
+
+		// The condition of each record of rows 3, 4 and 5, and the text ids rows 4 and 5 reference.
+		public void TextRows() {
+			foreach (int row in new[] { Es2MissionSchema.MovieRow, Es2MissionSchema.TextRow, Es2MissionSchema.DebriefRow }) {
+				foreach (var (index, condition) in Schema.ConditionRefs(Schema.Row(row), file).Select((condition, index) => (index, condition))) {
+					Condition(row, index, condition, "ConditionRef", false);
+				}
+			}
+
+			var texts = file.Texts ?? [];
+			for (int record = 0; record < texts.Length; record++) {
+				foreach (var list in Enum.GetValues<MissionTextList>()) {
+					var ids = Es2TextEditing.LinesOf(texts[record], list);
+					for (int slot = 0; slot < ids.Length; slot++) {
+						Text(Es2MissionSchema.TextRow, record, $"{list} line {slot}", ids[slot]);
+					}
+				}
+			}
+
+			var debrief = file.DebriefBytes ?? [];
+			for (int record = 0; record < debrief.Length / DebriefText.RecordLength; record++) {
+				for (int slot = 0; slot < DebriefText.Slots; slot++) {
+					Text(Es2MissionSchema.DebriefRow, record, $"line {slot}", BitConverter.ToInt16(debrief, DebriefText.SlotOffset(record, slot)));
+				}
+			}
+		}
+
+		// Adds a finding for a text id no .ENG record carries; without the .ENG, none is checked.
+		private void Text(int row, int key, string field, short id) {
+			if (layout.HasText && id != -1 && layout.Line(id) == null) {
+				Add(MissionCheckKind.MissingRecord, row, key, $"{field} references .ENG id {id}, which no record carries.",
+					id, MissionCheckFinding.TextRow);
 			}
 		}
 

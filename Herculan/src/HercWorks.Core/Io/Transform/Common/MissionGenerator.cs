@@ -83,9 +83,6 @@ public sealed class MissionGenerator {
 	/// </summary>
 	public short[] Header { get; } = new short[10];
 
-	/// <summary>Which <c>.MSN</c> and <c>.ENG</c> records supplied each exported record and <c>mission.str</c> line.</summary>
-	public MissionProvenance Provenance { get; } = new();
-
 	/// <summary>
 	/// Loads a mission. The original never resets the clear list, so what one load leaves there the next load clears
 	/// again — the caller keeps it.
@@ -359,11 +356,9 @@ public sealed class MissionGenerator {
 				continue;
 			}
 
-			Provenance.HeaderPatched(i);
 			for (int word = 0; word < Header.Length; word++) {
 				if (patch[1 + word] != MissionSettingsPatch.Unset(word)) {
 					Header[word] = patch[1 + word];
-					Provenance.HeaderWordWritten(word, i);
 				}
 			}
 
@@ -417,10 +412,8 @@ public sealed class MissionGenerator {
 
 			if (existing == -1) {
 				_strings.Add((id, body));
-				Provenance.LineAdded(i);
 			} else {
 				_strings[existing] = (_strings[existing].Id, body);
-				Provenance.LineReplaced(existing, i);
 			}
 		}
 	}
@@ -538,21 +531,17 @@ public sealed class MissionGenerator {
 	/// </summary>
 	/// <param name="row">The row's survivors.</param>
 	/// <param name="msnRow">The <c>.MSN</c> row.</param>
-	/// <param name="index">The record's index in the row.</param>
 	/// <param name="record">The record.</param>
-	private void AddOrMerge(List<short[]> row, int msnRow, int index, short[] record) {
+	private static void AddOrMerge(List<short[]> row, int msnRow, short[] record) {
 		int existing = Find(row, record[MapObject.GUIDWord], row.Count, exported: false);
 		if (existing == -1) {
 			row.Add(record);
-			Provenance.Added(msnRow, index, record);
 			return;
 		}
 
-		Provenance.Merging(msnRow, existing, index);
 		var target = row[existing];
 		if (Es2MissionSchema.Instance.Row(msnRow).Replaces) {
 			Array.Copy(record, target, target.Length);
-			Provenance.Wrote(0, target.Length);
 			return;
 		}
 
@@ -560,7 +549,6 @@ public sealed class MissionGenerator {
 			for (int i = span.First; i < span.First + span.Count; i++) {
 				if (record[i] != span.Unset) {
 					target[i] = record[i];
-					Provenance.Wrote(i, 1);
 				}
 			}
 		}
@@ -571,10 +559,9 @@ public sealed class MissionGenerator {
 	/// <param name="source">The slot to copy from.</param>
 	/// <param name="target">The record to copy into.</param>
 	/// <param name="msnRow">The <c>.MSN</c> row whose spans are copied.</param>
-	private void CopyTemplate(IReadOnlyList<short[]> row, int source, short[] target, int msnRow) {
+	private static void CopyTemplate(IReadOnlyList<short[]> row, int source, short[] target, int msnRow) {
 		foreach (var span in Es2MissionSchema.Instance.Row(msnRow).TemplateCopy) {
 			Array.Copy(row[source], span.First, target, span.First, span.Count);
-			Provenance.CopiedFromTemplate(source, span.First, span.Count);
 		}
 	}
 
@@ -584,7 +571,7 @@ public sealed class MissionGenerator {
 		for (int i = 0; i < count; i++) {
 			short[] record = reader.Words(4);
 			if (Gate(record[MovieChoice8.ConditionRefWord], _conditions.Count)) {
-				AddOrMerge(_movieChoices, 3, i, record);
+				AddOrMerge(_movieChoices, 3, record);
 			}
 		}
 	}
@@ -600,7 +587,6 @@ public sealed class MissionGenerator {
 			short[] record = reader.Words(72);
 			if (_texts.Count == 0) {
 				_textSlot0 = record;
-				Provenance.TextPackage(i, record.Length);
 			}
 
 			if (!Gate(record[MissionText144.ConditionRefWord], _conditions.Count)) {
@@ -654,7 +640,7 @@ public sealed class MissionGenerator {
 				}
 			}
 
-			AddOrMerge(_points, 6, i, record);
+			AddOrMerge(_points, 6, record);
 		}
 	}
 
@@ -679,7 +665,7 @@ public sealed class MissionGenerator {
 				CopyTemplate(_headings, source, record, 7);
 			}
 
-			AddOrMerge(_headings, 7, i, record);
+			AddOrMerge(_headings, 7, record);
 		}
 	}
 
@@ -715,17 +701,13 @@ public sealed class MissionGenerator {
 					group.Words[list] = _waypointGroups[source].Words[list];
 					group.Points.Clear();
 					group.Points.AddRange(_waypointGroups[source].Points);
-					Provenance.CopiedFromTemplate(source, list, 1);
 				}
 			}
 
 			int existing = FindGroup(_waypointGroups, group.Words[MapObject.GUIDWord], _waypointGroups.Count, exported: false);
 			if (existing == -1) {
 				_waypointGroups.Add(group);
-				Provenance.Added(8, i, group.Words);
 			} else {
-				Provenance.Merging(8, existing, i);
-				Provenance.Wrote(0, group.Words.Length);
 				_waypointGroups[existing] = group;
 			}
 		}
@@ -745,7 +727,7 @@ public sealed class MissionGenerator {
 				record[TriggerArea12.SecondPointOrRadiusWord] = Ref(_points, record[TriggerArea12.SecondPointOrRadiusWord]);
 			}
 
-			AddOrMerge(_areas, 9, i, record);
+			AddOrMerge(_areas, 9, record);
 		}
 	}
 
@@ -774,7 +756,7 @@ public sealed class MissionGenerator {
 				}
 			}
 
-			AddOrMerge(_actions, 10, i, record);
+			AddOrMerge(_actions, 10, record);
 		}
 	}
 
@@ -793,7 +775,7 @@ public sealed class MissionGenerator {
 				}
 			}
 
-			AddOrMerge(_timers, 11, i, record);
+			AddOrMerge(_timers, 11, record);
 		}
 	}
 
@@ -819,7 +801,7 @@ public sealed class MissionGenerator {
 				CopyTemplate(_hercs, source, record, 12);
 			}
 
-			AddOrMerge(_hercs, 12, i, record);
+			AddOrMerge(_hercs, 12, record);
 		}
 	}
 
@@ -841,7 +823,7 @@ public sealed class MissionGenerator {
 				CopyTemplate(_flyers, source, record, 13);
 			}
 
-			AddOrMerge(_flyers, 13, i, record);
+			AddOrMerge(_flyers, 13, record);
 		}
 	}
 
@@ -866,7 +848,7 @@ public sealed class MissionGenerator {
 				CopyTemplate(_bases, source, record, 14);
 			}
 
-			AddOrMerge(_bases, 14, i, record);
+			AddOrMerge(_bases, 14, record);
 		}
 	}
 
@@ -899,7 +881,7 @@ public sealed class MissionGenerator {
 				CopyTemplate(_orders, source, record, 15);
 			}
 
-			AddOrMerge(_orders, 15, i, record);
+			AddOrMerge(_orders, 15, record);
 		}
 	}
 
@@ -937,7 +919,7 @@ public sealed class MissionGenerator {
 				record[slot] = Ref(_orders, record[slot]);
 			}
 
-			AddOrMerge(_groups, 16, i, record);
+			AddOrMerge(_groups, 16, record);
 		}
 	}
 
@@ -995,7 +977,6 @@ public sealed class MissionGenerator {
 			};
 
 			_objectives.Add(record);
-			Provenance.Added(17, i, record);
 		}
 	}
 
@@ -1199,6 +1180,14 @@ public sealed class MissionGenerator {
 			int length = Array.IndexOf(entry.Text, (byte)0);
 			return Encoding.ASCII.GetString(entry.Text, 0, length < 0 ? entry.Text.Length : length);
 		}).ToList();
+
+	/// <summary>The GUID of each record <c>script.dat</c> has of a row, in the order of the row's block.</summary>
+	/// <param name="row">The <c>.MSN</c> row, 6 to 16.</param>
+	public IReadOnlyList<short> ExportedGuids(int row) => (row switch {
+		6 => _points, 7 => _headings, 8 => _waypointGroups.Select(route => route.Words), 9 => _areas, 10 => _actions, 11 => _timers,
+		12 => _hercs, 13 => _flyers, 14 => _bases, 15 => _orders, 16 => _groups,
+		_ => throw new ArgumentOutOfRangeException(nameof(row), row, "Only rows 6 to 16 are exported by GUID."),
+	}).Select(record => record[MapObject.GUIDWord]).Where(guid => guid != -1).ToList();
 
 	private static List<short[]> Exported(IReadOnlyList<short[]> row) => row.Where(record => record[MapObject.GUIDWord] != -1).ToList();
 

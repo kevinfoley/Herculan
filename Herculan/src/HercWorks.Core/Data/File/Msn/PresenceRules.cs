@@ -365,7 +365,7 @@ public static class PresenceRules {
 		return range;
 	}
 
-	// Puts <record> at row-1 index <at> under the row's largest GUID plus one, as an append would number it, 0x0C 0 as every
+	// Puts <record> at row-1 index <at> under a new GUID, as an append would number it, 0x0C 0 as every
 	// retail record has it; answers the GUID.
 	private static short Add(MissionDocument document, int at, MissionCondition14 record) {
 		record.LatestDraw = 0;

@@ -36,24 +36,23 @@ internal sealed class SyntheticMsn {
 	}
 
 	/// <summary>
-	/// The <c>script.dat</c> index that a row's GUID reached in a document's last generation, read from its provenance, or null
+	/// The <c>script.dat</c> index that a row's GUID reached in a document's last generation, or null
 	/// when the generation dropped it: what a test of an edit finds the generated record by.
 	/// </summary>
 	/// <param name="document">The document that was generated.</param>
 	/// <param name="row">The row the GUID is in.</param>
 	/// <param name="guid">The record's GUID.</param>
 	public static int? Exported(Es2MissionDocument document, int row, short guid) =>
-		document.Provenance.Slots(row - 5).FirstOrDefault(slot => document.RecordAt(slot.Created)?.GUID == guid)?.Index;
+		document.Generator.ExportedGuids(row).ToList().IndexOf(guid) is var index and >= 0 ? index : null;
 
 	/// <summary>
-	/// The GUID of the <c>.MSN</c> record that created a record of a <c>script.dat</c> block (1 to 11) in a document's
-	/// generation, read from its provenance, or <c>-1</c>: what a test finds the record a generated ref names by.
+	/// The GUID of a record of a <c>script.dat</c> block (1 to 11) in a document's generation, or <c>-1</c>: what a test finds the record a generated ref names by.
 	/// </summary>
 	/// <param name="document">The document that was generated.</param>
 	/// <param name="block">The <c>script.dat</c> block, 1 to 11.</param>
 	/// <param name="index">The record's index in the block.</param>
 	public static short GuidAt(Es2MissionDocument document, int block, int index) =>
-		document.Provenance.Slot(block, index) is { } slot && document.RecordAt(slot.Created) is { } record ? record.GUID : (short)-1;
+		document.Generator.ExportedGuids(block + 5) is var guids && index >= 0 && index < guids.Count ? guids[index] : (short)-1;
 
 	/// <summary>A row-1 condition.</summary>
 	public static short[] Condition(short guid, short condition, short type, short lower, short upper, short operand) {

@@ -32,7 +32,7 @@ An edit writes the record whose value the layout shows, the field's supplier, wh
 
 Where a variation sets a field, an edit of that field does not show in the loads the variation applies to; the views of units, groups and orders say so.
 
-Every record a tool appends is unconditioned, carries no random table key and takes its row's largest GUID plus one, so an add never moves a draw.
+Every record a tool appends is unconditioned, carries no random table key and takes the first GUID past its row's largest that nothing references, so an add never moves a draw and never becomes the target of a reference to a missing record.
 
 ### What moves the random draws
 
