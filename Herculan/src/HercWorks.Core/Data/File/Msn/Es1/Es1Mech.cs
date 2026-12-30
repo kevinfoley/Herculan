@@ -3,8 +3,7 @@ namespace HercWorks.Core.Data.File.Msn.Es1;
 /// <summary>
 /// Row 8 (106 bytes; 88 in a file in the other layout) — a mech (docs/es1/formats/msn-mission-file.md#mechs). Each unset value given
 /// is the one a record with a repeated GUID leaves alone when it overlays an earlier one. Fields
-/// the doc calls exported are copied to <c>data\script.dat</c> without the load reading them; what they
-/// mean is open (docs/es1/formats/msn-mission-file.md#open).
+/// the doc calls exported are copied to <c>data\script.dat</c> without the load reading them.
 /// </summary>
 public class Es1Mech : MapObject, IConditioned, IRandomPicker {
 	/// <summary>0x02 — condition ref.</summary>
@@ -16,7 +15,7 @@ public class Es1Mech : MapObject, IConditioned, IRandomPicker {
 	/// <summary>0x06 — not read by the load, not exported.</summary>
 	public short Word06 { get; set; }
 
-	/// <summary>0x08–0x2F — 20 words, exported; unset 0.</summary>
+	/// <summary>0x08–0x2F — the radar setting, the cruise speed and 18 words that are 0 in every retail record; exported, unset 0.</summary>
 	public short[] Words08 { get; set; } = new short[20];
 	public const int Words08Word = 0x08 / 2;
 

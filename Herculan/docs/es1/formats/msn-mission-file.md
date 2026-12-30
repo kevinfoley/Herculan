@@ -30,8 +30,8 @@ The five words are the settings of the [MISSION PARAMS menu](../shell/single-mis
 
 | Word | Header word | Option | Values | The simulator's reading |
 |---|---|---|---|---|
-| `MissionParams_Ammo` (`000aacbc`) | 5 | 12 | 0, 1 | [Open](#open) |
-| `MissionParams_Damage` (`000aacbe`) | 6 | 13 | 0, 1 | [Open](#open) |
+| `MissionParams_Ammo` (`000aacbc`) | 5 | 12 | 0, 1 | 1: in a single mission, unlimited ammunition: [charging](../simulation/weapon-mounts.md#energy--weaponmounts_arbitrateenergy-0000cc2c) costs no energy and [the player's trigger](../simulation/weapon-mounts.md#firing--weaponmounts_firetrigger-0000d2bc) fires free shots |
+| `MissionParams_Damage` (`000aacbe`) | 6 | 13 | 0, 1 | 1: in a single mission, the player's machine takes no damage ([the damage write](../simulation/mech-damage.md#the-damage-write--mech_componentdamagewrite-00013250)) |
 | `MissionParams_Difficulty` (`000aacc0`) | 7 | 14 | 0 to 3 | the [difficulty scale](../simulation/world.md#the-difficulty-scale--damage_scalebydifficulty-0001f82c)'s index |
 | `MissionParams_Visibility` (`000aacc2`) | 8 | 15 | 0, 1 | the [world file](wld-world.md#which-file)'s *d* and the [contact scan range](../simulation/world.md#small-functions) |
 | `MissionParams_TimeOfDay` (`000aacc4`) | 9 | 16 | 0 to 2 | the world file's *v*; also flag 3 in either mode |
@@ -117,7 +117,7 @@ Nothing follows the groups. ES2's `.ENG` text and its rows 3, 4, 5, 11, 15 and 1
 
 Rows 3 to 6 are ES2's rows 6 to 9 field for field: the [point](../../retail/formats/msn-mission-file.md#row-6-field-decode--the-point-record-dat_0047064e-22-bytesrecord) with its random table key and sum flag and its `int32` X, Y and Z at `0x0a`, `0x0e` and `0x12`; the [heading](../../retail/formats/msn-mission-file.md#row-7-field-decode--the-heading-record-dat_00470650-10-bytesrecord), its value at `0x08`; the [waypoint group](../../retail/formats/msn-mission-file.md#row-8-field-decode--the-waypoint-group-dat_00470656-10-fixed-bytes--nested-count2-bytesrecord), five words, the fifth a count of the point refs that follow; and the [trigger area](../../retail/formats/msn-mission-file.md#row-9-field-decode--the-trigger-area-record-dat_0047065e-12-bytesrecord), whose `0x08` is a point ref and whose `0x0a` is a second point ref when its shape `0x06` is 0. The loader reads a waypoint group's five words one at a time and resolves each waypoint as it reads it.
 
-In the tables below, *exported* means `WriteScriptDatFile` copies the field to `data\script.dat` without the load reading it; what the simulator makes of such a field is [Open](#open). Rows 3 to 11 are exported, each without its records whose GUID is `-1`.
+In the tables below, *exported* means `WriteScriptDatFile` copies the field to `data\script.dat` without the load reading it; the field's row says what the simulator makes of it. Rows 3 to 11 are exported, each without its records whose GUID is `-1`.
 
 ### Conditions
 
@@ -146,7 +146,7 @@ After the rows the mode overrides some of the words:
 
 **The expansion's career missions take the career's DIFFICULTY and Battleset 2's theaters.** In mode 1 the expansion's load (`ES1XGO 00032e14`) sets word 7 to the word of `ES1XGO 00076a58` (3, 0, 1, 2) at the roster's DIFFICULTY byte `0008dbe8` ([the expansion's roster](../shell/career.md#the-expansions-roster)), where the base game's sets 2, and word 0 by the record's word `+6` from `000789e0`, the base's table, in the original campaign (the word `0009e5b8` 0) and from `000789f0` (4, 5, 3) in any other. Words 5 and 6 are 0 and words 8 and 9 the patch's, as in the base game; mode 0 is the base game's. The expansion's simulator takes word 7 as the difficulty in either mode ([the expansion's difficulty](../simulation/world.md#the-expansions-difficulty)).
 
-`WriteScriptDatFile` writes the mode in place of word 2. So of a mission's own patches, words 1, 3 and 4 reach the simulator in either mode, and words 8 and 9 in mode 1, and a single mission's theater is drawn. Word 0 is the theater and word 1 the zone whose shapes the simulator and the shell's map load ([`zone-terrain.md`](zone-terrain.md#which-zone-and-which-theater)), and words 0, 8 and 9 name the theater's world file ([`wld-world.md`](wld-world.md#which-file)). Word 4 is the line of `eng\C<k>_text.bin` that the talking head before the war map speaks ([the kinds](../shell/message-box.md#the-kinds)); what words 4 to 6 mean to the simulator is [Open](#open).
+`WriteScriptDatFile` writes the mode in place of word 2. So of a mission's own patches, words 1, 3 and 4 reach the simulator in either mode, and words 8 and 9 in mode 1, and a single mission's theater is drawn. Word 0 is the theater and word 1 the zone whose shapes the simulator and the shell's map load ([`zone-terrain.md`](zone-terrain.md#which-zone-and-which-theater)), and words 0, 8 and 9 name the theater's world file ([`wld-world.md`](wld-world.md#which-file)). Word 4 is the line of `eng\C<k>_text.bin` that the talking head before the war map speaks ([the kinds](../shell/message-box.md#the-kinds)), and the expansion's simulator also reads it for the value 8 ([the expansion's status](../simulation/mission-status.md#the-expansions-status)). A patch's words 5 and 6 never reach the simulator: 11 retail missions, `B0_C3_3A`, `B0_C3_5A`, `B0_C3_7A` and `B0_C6_0A` to `B0_C6_7A`, set both to 1, and the load writes over them.
 
 ### Actions
 
@@ -174,7 +174,9 @@ ES2's pair count, its other nine (counter, operation) pairs, text refs, message 
 | `0x02` | condition |
 | `0x04` | random table key |
 | `0x06` | not read by the load, not exported |
-| `0x08`–`0x2f` | 20 words, exported, unset 0 |
+| `0x08` | the radar setting, exported, unset 0: not 0 sets the machine's `+0x91` ([the fields](../simulation/mech-ai.md#the-fields)). The missions hold 0 to 9 |
+| `0x0a` | the cruise speed, exported, unset 0, which the drive takes as `0xaa` ([navigation](../simulation/mech-ai.md#navigation)). The missions hold 0, 25, 175, 220, 255 and 256 |
+| `0x0c`–`0x2f` | 18 words, exported, unset 0, and 0 in every retail record |
 | `0x30` | type: the word the simulator's first pass keeps for the slot ([`script-dat.md`](script-dat.md#reading)); the squad builder looks up a count for it in the table at `000803c8`, the chassis' mount counts ([the HERC record](car-hercs-and-stock.md#the-herc-record)) |
 | `0x32`–`0x45` | ten words, exported, unset `-1`; the squad builder copies the first *n*, *n* the type's count |
 | `0x46` | point ref (row 3), resolved |
@@ -196,7 +198,8 @@ ES2's pair count and nine of its ten (counter, operation) pairs have no place: `
 |---|---|
 | `0x00`–`0x04` | GUID, condition, random table key |
 | `0x06` | not read by the load, not exported |
-| `0x08`–`0x2f` | 20 words, exported, unset 0 |
+| `0x08` | a word, exported, unset 0, that [the simulator does not use](#the-words-the-simulator-passes-over) |
+| `0x0a`–`0x2f` | 19 words, exported, unset 0, and 0 in every retail record |
 | `0x30` | point ref (row 3), resolved |
 | `0x32` | heading ref (row 4), resolved |
 | `0x34` | type, kept by the simulator's first pass |
@@ -232,7 +235,8 @@ In `B0_C2_60.MSN` four bases hold 41 at `0x0e` and 2 at `0x10`, and `0x16` holds
 | `0x00` | GUID |
 | `0x02` | condition |
 | `0x04` | not read by the load, not exported |
-| `0x06`–`0x2d` | 20 words, exported, unset 0 |
+| `0x06`, `0x08` | two words, exported, unset 0, that [the simulator does not use](#the-words-the-simulator-passes-over) |
+| `0x0a`–`0x2d` | 18 words, exported, unset 0, and 0 in every retail record |
 | `0x2e` | member kind: 0 mechs, 1 flyers, 2 bases |
 | `0x30` | the formation, exported, unset `-1` ([formations](formations-dat.md)) |
 | `0x32` | the order, exported, unset `-1`: the AI state the group's members take ([choosing a state](../simulation/mech-ai.md#choosing-a-state--mech_aiselectbehaviour-0001892c)) |
@@ -244,10 +248,23 @@ In `B0_C2_60.MSN` four bases hold 41 at `0x0e` and 2 at `0x10`, and `0x16` holds
 | `0x4c` | the row `0x4e` names: 0 groups, 1 mechs, 2 flyers, 3 bases |
 | `0x4e` | a ref into that row, resolved: the group's target |
 | `0x50` | action ref (row 7), resolved: the action the group waits on, out of the fight until it fires ([the group record](../simulation/mission-groups.md#the-group-record)) |
-| `0x52` | a word, exported, unset `-1` |
+| `0x52` | a word, exported, unset `-1`, that [the simulator does not use](#the-words-the-simulator-passes-over) |
 | `0x54`, `0x56` | the group's out-of-action (flag, operation) pair, exported, unset `-1` |
 
 A kind outside those listed leaves its refs as authored. ES2's group names up to ten order records (ES2's row 15), each with a ref of this kind-and-index shape (its subject) and an action ref; an ES1 group holds one of each itself, and has eight member refs where ES2's has twenty. A HERC group whose record holds the order's unset −1, 32 of them the player's squad, takes an order from a later record of its GUID ([repeated GUIDs](#filtering-random-tables-and-repeats)), some under a condition or the halves of a draw: the mode-0 load this page gives, run over the 75 files in this layout with 32 sequences of draws, leaves every HERC group an order of 1, 3, 6, 8, 10 or 11, so no HERC's AI meets the −1 ([choosing a state](../simulation/mech-ai.md#choosing-a-state--mech_aiselectbehaviour-0001892c)). `B0_C1_20.MSN`, in the other layout, gives its six −1 HERC groups orders by such records too. In `SM_SCR01.MSN` the squad's 10, overlaid with 6, reaches retail's `data\script.dat` as 6, and its structure group's −1 as −1. The simulator's group record and what reads `0x4a`, `0x4c`/`0x4e` and `0x54`/`0x56` are in [`mission-groups.md`](../simulation/mission-groups.md#the-group-record). The first group stands for the player's squad, as ES2's does: the mode-0 load builds a squad from its members, and the simulator's first pass skips it when it marks members live and marks `data\player.mec`'s machines live instead ([`script-dat.md`](script-dat.md#reading)).
+
+### The words the simulator passes over
+
+**The retail missions set four words that neither game's simulator uses: a flyer's `0x08` and a group's `0x06`, `0x08` and `0x52`.** `HercWorks.Query values` over the records as authored gives:
+
+| Word | The base game's 77 missions | The expansion's 114 |
+|---|---|---|
+| flyer `0x08` | 1 in 187 of 379 records | 1 in 245 of 494 |
+| group `0x06` | 1 in 1,098 of 1,292 | 1 in 1,803 of 1,998 |
+| group `0x08` | 150, 255 and 256, once each | 1 three times, 256 twice, 100, 150 and 255 once each |
+| group `0x52` | 0 in 45, all HERC groups | 0 in 59, all HERC groups |
+
+The simulator's two passes are the functions that hold the path `data\script` (`es2_xref.py`, both binaries). Each reads a whole record into a stack buffer, takes the fields that [the reading](script-dat.md#reading) and [the second pass](script-dat.md#the-second-pass) list, and reads the next record over it; `DBSim_BuildGroupRecord` (`ES1DBSIM 0001cff4`, `ES1XDBSIM 0001f624`), to which the second pass hands the group's record, takes none of the three group words. The second pass and `DBSim_BuildGroupRecord` are the same code in the expansion, relocated operands aside.
 
 ## Filtering, random tables and repeats
 
@@ -289,7 +306,6 @@ An 88-byte mech is the record above to `0x4d`, then one word at `0x4e` where tha
 
 - **Open:** what reads [the other layout](#a-file-in-another-layout), and so what its header words and its mechs' word at `0x4e` mean. The byte search and the path builders that turned up no reader are in [`bst-battlesets.md`](bst-battlesets.md#open).
 - **Open:** whether mech `0x62` and flyer `0x3e` are ES2's constant and starting condition. The simulator's second pass does not read them; it hands mech `0x4e`–`0x61` to `Mech_ConfigureLoadout` as the ammunition types and `0x68` to `Mech_ApplyStartingCondition` as the starting condition ([the second pass](script-dat.md#the-second-pass)).
-- **Open:** what the exported fields mean that no code read so far uses: the 20 words at mech and flyer `0x08` and group `0x06`, of which the simulator's second pass reads only mech `0x08` and `0x0a` ([the second pass](script-dat.md#the-second-pass)), the group word `0x52`, and header words 4 to 6. The simulator's mission status reads group `0x32` and header word 3 ([the status](../simulation/mission-status.md#the-status--mission_status-0000f4e8)).
 - **Open:** a set of the three `data\` files retail's shell wrote for `SM_SCR01.MSN` holds DIFFICULTY 2 in `data\script.dat`'s word 7 beside a `data\prefs.cfg` whose option 14 is 0, written after it; the simulator's `0004a7fc` (`ES1DBSIM`) writes its own 17 options to `data\prefs.cfg`. A retail check: set DIFFICULTY in MISSION PARAMS, ACCEPT, and read `data\prefs.cfg`'s byte 14 before the mission starts and after it ends.
 - **Open:** what the group slots not yet read hold, which the load searches when a group's `0x4e` names the group row. In the 75 files in this layout every group that targets a group names one earlier in the file, so a search reaches them only when its target's record was dropped by its condition.
 - **Open:** a set of retail's three files for `SM_SCR01.MSN` (the one above), from a shell session whose earlier steps are not recorded and which is not kept, differed from the mode-0 load this page gives, with the generator 69 draws past its seed, in two places: the three mechs whose template is condition 38's (GUIDs 37, 45 and 51, `data\script.dat`'s block-6 records 4, 12 and 18) held weapons 1, 7 and 9 and mount words 5, 5 and 1, where that template holds 1, 6 and 17 and 5, 5 and 5, and no mech record of the file holds weapon 7; and the player's first pilot word was the draw three after the one [the order of the draws](#the-order-of-the-loads-draws) gives it. [The first load of a session](#the-order-of-the-loads-draws) shows neither. Within a load no step writes the template's slot but its own record's read: a keyed record's template copy and a raw read write slots past the templates, `Msn_MergeRow12` overlays only a record whose GUID is not `-1`, and `WriteScriptDatFile` writes the mech array as it stands. So other draws or an earlier load can move the pilot word but cannot give the weapons. What else writes the mech array is not swept: `es2_xref.py` finds 89 stored pointers to its pointer `00080f30`. A retail check, should a load show the weapons again: break in `MsnGen_ParseMsnFile` after mech record 4's read and set write breakpoints on that slot's `+0x34`–`+0x37` and `+0x52` in the array at `[00080f30]`.

@@ -11,7 +11,7 @@ public class Es1Group : MapObject, IConditioned {
 	/// <summary>0x04 — not read by the load, not exported.</summary>
 	public short Word04 { get; set; }
 
-	/// <summary>0x06–0x2D — 20 words, exported; unset 0.</summary>
+	/// <summary>0x06–0x2D — 20 words the simulator does not use (docs/es1/formats/msn-mission-file.md#the-words-the-simulator-passes-over); exported, unset 0.</summary>
 	public short[] Words06 { get; set; } = new short[20];
 	public const int Words06Word = 0x06 / 2;
 
@@ -59,7 +59,7 @@ public class Es1Group : MapObject, IConditioned {
 	public short ActionRef { get; set; }
 	public const int ActionRefWord = 0x50 / 2;
 
-	/// <summary>0x52 — a word, exported; unset <c>-1</c>.</summary>
+	/// <summary>0x52 — a word the simulator does not use (docs/es1/formats/msn-mission-file.md#the-words-the-simulator-passes-over); exported, unset <c>-1</c>.</summary>
 	public short Word52 { get; set; }
 	public const int Word52Word = 0x52 / 2;
 

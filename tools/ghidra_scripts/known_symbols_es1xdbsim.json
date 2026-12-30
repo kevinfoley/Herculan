@@ -2936,6 +2936,21 @@
       }
     },
     {
+      "address": "0001f624",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "DBSim_BuildGroupRecord",
+      "description": "The code of ES1DBSIM's DBSim_BuildGroupRecord (0001cff4), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/mission-groups.md#the-group-record; es2_naming.py diff ES1DBSIM 0001cff4 ES1XDBSIM 0001f624",
+      "verified": {
+        "bytes": "0001f624+618",
+        "sha1": "fad6bfda60e4",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "0001f8f8",
       "binary": "ES1XDBSIM",
       "type": "function",

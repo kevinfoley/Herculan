@@ -14,7 +14,7 @@ public class Es1Flyer : MapObject, IConditioned, IRandomPicker {
 	/// <summary>0x06 — not read by the load, not exported.</summary>
 	public short Word06 { get; set; }
 
-	/// <summary>0x08–0x2F — 20 words, exported; unset 0.</summary>
+	/// <summary>0x08–0x2F — 20 words the simulator does not use (docs/es1/formats/msn-mission-file.md#the-words-the-simulator-passes-over); exported, unset 0.</summary>
 	public short[] Words08 { get; set; } = new short[20];
 	public const int Words08Word = 0x08 / 2;
 

@@ -97,7 +97,7 @@ public sealed class Es1MissionSchema : MissionSchema {
 
 	/// <summary>
 	/// What a word of a record of a row is; <see cref="RecordAspect.Other"/> for one with no meaning established
-	/// (docs/es1/formats/msn-mission-file.md#open) and for any row but the rosters and the groups.
+	/// and for any row but the rosters and the groups.
 	/// </summary>
 	/// <param name="row">The row.</param>
 	/// <param name="word">The word's index.</param>

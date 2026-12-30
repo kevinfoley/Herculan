@@ -308,7 +308,7 @@ public static class Es1UnitGroups {
 			Word32 = !moves ? (short)-1 : row == MissionSchema.MechRow && hunts ? SearchDestroy : Patrol,
 			PointRef = -1, HeadingRef = -1, WaypointGroupRef = -1, MemberRefs = members, Word4A = side,
 			Ref4ERow = hunts ? GroupTarget : (short)-1, Ref4E = hunts ? squad : (short)-1,
-			// It waits on nothing, writes no variable, and 0x52 is unset in every retail group.
+			// It waits on nothing, writes no variable, and leaves 0x52 unset (1247 of 1292).
 			ActionRef = -1, Word52 = -1, Word54 = -1, Word56 = -1,
 		};
 	}

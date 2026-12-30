@@ -1,8 +1,9 @@
 namespace HercWorks.Core.Data.File.Msn.Es1;
 
 /// <summary>
-/// The indices of the <see cref="Es1HeaderPatch.HeaderWords"/> whose meaning is known
-/// (docs/es1/formats/msn-mission-file.md#header-patches). Words 5 to 7 are written by the load over any patch.
+/// The indices of the <see cref="Es1HeaderPatch.HeaderWords"/> a patch can set
+/// (docs/es1/formats/msn-mission-file.md#header-patches). The load writes over the others: word 2 with its mode, and
+/// words 5 to 7 with the AMMO, DAMAGE and DIFFICULTY settings, or a career's own values.
 /// </summary>
 public static class Es1HeaderWords {
 	/// <summary>The theater. The load takes a single mission's from a draw and a career mission's from the campaign.</summary>

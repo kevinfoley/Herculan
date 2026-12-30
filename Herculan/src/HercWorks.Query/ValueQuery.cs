@@ -1,11 +1,13 @@
 using System.Reflection;
 using System.Text.RegularExpressions;
 using HercWorks.Core.Data.File.Msn;
+using HercWorks.Core.Data.File.Msn.Es1;
+using HercWorks.Core.Io.Transform;
 
 namespace HercWorks.Query;
 
-/// <summary>One value of the asked field, as <c>records</c> writes it, and how many records carry it.</summary>
-internal sealed record ValueCount(string Value, int Records);
+/// <summary>One value of the asked field, as <c>records</c> writes it, how many records carry it and how many missions hold one that does.</summary>
+internal sealed record ValueCount(string Value, int Records, int Missions);
 
 /// <summary>One <c>--where</c> test: the field as <c>--field</c> names it, and the value it must or must not print as.</summary>
 internal sealed record ValueFilter(string Field, bool Equal, string Value) {
@@ -14,7 +16,7 @@ internal sealed record ValueFilter(string Field, bool Equal, string Value) {
 
 /// <summary>The result of <c>values</c>.</summary>
 /// <param name="Row">The row's number.</param>
-/// <param name="RowName">The <see cref="MissionFile"/> property holding the row.</param>
+/// <param name="RowName">The <see cref="MissionFile"/> or <see cref="Es1MissionFile"/> property holding the row.</param>
 /// <param name="Field">The field as resolved: its property name, with <c>[i]</c> when one element is asked.</param>
 /// <param name="Kind">The <c>--kind</c> word; null when it was not given.</param>
 /// <param name="NonSquad">Whether the player's squad is left out.</param>
@@ -38,6 +40,8 @@ internal sealed record ValueQueryResult(
 /// and keeps in row #15 only the orders a group outside the squad names. <c>--kind</c> keeps row #16 records naming a member whose member kind
 /// <see cref="OrderQuery.MemberKind"/> calls that word, and the row #15 orders such a group names. Each <c>--where</c> then
 /// keeps the records whose field prints, as <see cref="RecordQuery.Value"/> prints it, as the value given (or not).</para>
+///
+/// <para>Over an ES1 install the rows are ES1's eleven, and <c>--non-squad</c> and <c>--kind</c> are refused.</para>
 /// </summary>
 internal static class ValueQuery {
 	private const int MechRow = 12;
@@ -46,6 +50,13 @@ internal static class ValueQuery {
 
 	/// <summary>The rows <c>values</c> takes: those <see cref="MissionFile"/> holds as typed records.</summary>
 	public static readonly int[] Rows = [1, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
+
+	/// <summary>ES1's rows, 1 to 11, as <see cref="Es1MissionFile"/> holds them (docs/es1/formats/msn-mission-file.md#the-layout).</summary>
+	private static readonly string[] Es1RowNames = [
+		nameof(Es1MissionFile.Conditions), nameof(Es1MissionFile.HeaderPatches), nameof(Es1MissionFile.Points),
+		nameof(Es1MissionFile.Headings), nameof(Es1MissionFile.WaypointGroups), nameof(Es1MissionFile.TriggerAreas),
+		nameof(Es1MissionFile.Actions), nameof(Es1MissionFile.Mechs), nameof(Es1MissionFile.Flyers),
+		nameof(Es1MissionFile.Bases), nameof(Es1MissionFile.Groups)];
 
 	/// <summary>The rows <c>--non-squad</c> and <c>--kind</c> each mean something for.</summary>
 	private static readonly int[] SquadRows = [MechRow, OrderRow, GroupRow];
@@ -68,8 +79,15 @@ internal static class ValueQuery {
 	public static ValueQueryResult? Run(RetailData data, IReadOnlyCollection<string> missions, int row, string field,
 			string? kind, bool nonSquad, IReadOnlyList<string> where, out string? error) {
 		error = null;
-		if (!Rows.Contains(row)) {
-			error = $"values takes a typed row: {string.Join(", ", Rows)}.";
+		bool es1 = data.Game == RetailGame.Earthsiege1;
+		var rows = es1 ? Enumerable.Range(1, Es1RowNames.Length).ToArray() : Rows;
+		if (!rows.Contains(row)) {
+			error = $"values takes a typed row: {string.Join(", ", rows)}.";
+			return null;
+		}
+
+		if (es1 && (nonSquad || kind != null)) {
+			error = "--non-squad and --kind read ES2's rows only.";
 			return null;
 		}
 
@@ -84,8 +102,8 @@ internal static class ValueQuery {
 		}
 
 		kind = kind?.ToLowerInvariant();
-		string rowName = RowName(row);
-		var recordType = typeof(MissionFile).GetProperty(rowName)!.PropertyType.GetElementType()!;
+		string rowName = es1 ? Es1RowNames[row - 1] : RowName(row);
+		var recordType = (es1 ? typeof(Es1MissionFile) : typeof(MissionFile)).GetProperty(rowName)!.PropertyType.GetElementType()!;
 		var properties = RecordQuery.Properties(recordType).ToList();
 		if (Resolve(properties, row, rowName, field, out error) is not { } asked) {
 			return null;
@@ -109,11 +127,14 @@ internal static class ValueQuery {
 		}
 
 		var (property, index) = asked;
-		var searched = data.Missions
+		var all = es1
+			? data.Es1Missions.Select(m => (m.Name, Records: RowRecords(m.File, rowName)))
+			: data.Missions.Select(m => (m.Name, Records: Population(m.File, row, kind, nonSquad)));
+		var searched = all
 			.Where(m => missions.Count == 0 || missions.Contains(m.Name, StringComparer.OrdinalIgnoreCase))
 			.ToList();
 		var counted = searched
-			.Select(m => (m.Name, Records: Population(m.File, row, kind, nonSquad)
+			.Select(m => (m.Name, Records: m.Records
 				.Where(r => filters.All(f => (Value(f.Property, r, f.Index) == f.Filter.Value) == f.Filter.Equal))
 				.ToList()))
 			.ToList();
@@ -127,10 +148,9 @@ internal static class ValueQuery {
 		}
 
 		var values = counted
-			.SelectMany(m => m.Records)
-			.Select(r => Value(property, r, index))
-			.GroupBy(v => v)
-			.Select(g => new ValueCount(g.Key, g.Count()))
+			.SelectMany(m => m.Records.Select(r => (m.Name, Value: Value(property, r, index))))
+			.GroupBy(v => v.Value)
+			.Select(g => new ValueCount(g.Key, g.Count(), g.Select(v => v.Name).Distinct().Count()))
 			.OrderByDescending(v => v.Records)
 			.ThenBy(v => short.TryParse(v.Value, out short n) ? n : int.MaxValue)
 			.ThenBy(v => v.Value, StringComparer.Ordinal)
@@ -150,9 +170,9 @@ internal static class ValueQuery {
 		}
 
 		o.WriteLine();
-		o.WriteLine("Records  Share  Value");
+		o.WriteLine("Records  Share  Missions  Value");
 		foreach (var v in result.Values) {
-			o.WriteLine($"{v.Records,7}  {100.0 * v.Records / result.Records,4:0}%  {v.Value}");
+			o.WriteLine($"{v.Records,7}  {100.0 * v.Records / result.Records,4:0}%  {v.Missions,8}  {v.Value}");
 		}
 	}
 
@@ -257,9 +277,14 @@ internal static class ValueQuery {
 				return (file.Mechs ?? []).Where(m => !squad.Holds(file, m));
 		}
 
-		// Row #17's one null, the record DEMO2.MSN ends inside, is no record to count.
-		return (typeof(MissionFile).GetProperty(RowName(row))!.GetValue(file) as Array)?.OfType<object>() ?? [];
+		return RowRecords(file, RowName(row));
 	}
+
+	/// <summary>A row's records in file order, without row #17's one null, the record <c>DEMO2.MSN</c> ends inside.</summary>
+	/// <param name="file">The mission file, either game's.</param>
+	/// <param name="rowName">The property holding the row.</param>
+	private static IEnumerable<object> RowRecords(MissionRecords file, string rowName) =>
+		(file.GetType().GetProperty(rowName)!.GetValue(file) as Array)?.OfType<object>() ?? [];
 
 	/// <summary>The player's squad in one file: group 0's row #16 records, the GUIDs they name, and those members' random table keys.</summary>
 	private sealed record Squad(HashSet<int> GroupRecords, HashSet<short> Members, HashSet<short> RandomTableKeys) {

@@ -88,6 +88,10 @@ internal static class Program {
 		                                   and the actions' pairs of row 7, each action with the records
 		                                   naming it and its trigger areas' shape, place and distance
 		                                   from the squad's start
+		  values --row N --field X [<mission>...]
+		                                   how many records of row N (ES2's #1, #3, #4, #6-#17, ES1's 1-11), of
+		                                   every mission or of those named, carry each value of field X, most
+		                                   first, and how many missions hold one; raw, no condition applied
 		  lint [<mission>...]              the mission check over every mission's .MSN and .ENG, or those
 		                                   named, every version at once: refs to records the mission does
 		                                   not have, records DBSIM never reads, shapes it faults on,
@@ -119,10 +123,6 @@ internal static class Program {
 		  header <mission>                 the mission's row #2 records as read, beside the script.dat
 		                                   header its load writes with every campaign flag zero and every
 		                                   roll 0
-		  values --row N --field X [<mission>...]
-		                                   how many records of typed row #N (1, 3, 4, 6-17), of every mission
-		                                   or of those named, carry each value of field X, most first; raw, as
-		                                   records reads them
 
 		ES1 only (over an ES2 install it prints one line saying why, and exits 0):
 		  gau [--block <name|offset>]      every chassis' gau\<name>.GAU cockpit layout, in MECHS.NAM
@@ -767,7 +767,7 @@ internal static class Program {
 		"actions" => "actions reads ES2's row #10 actions, their counters, messages and timers; it has no ES1 counterpart.",
 		"routes" => "routes reads ES2's row #8 routes and the row #15 orders and row #17 objectives naming them; it has no ES1 counterpart.",
 		"formations" => "formations reads ES2's row #16 structure groups by their BFORMS.DAT formation; it has no ES1 counterpart.",
-		"records" or "header" or "values" => $"{command} reads ES2's .MSN rows by their typed records; it has no ES1 counterpart.",
+		"records" or "header" => $"{command} reads ES2's .MSN rows by their typed records; it has no ES1 counterpart.",
 		_ => null,
 	};
 
