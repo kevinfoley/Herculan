@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Numerics;
 using HercWorks.Core.Data.File.Dat.Sim;
 using Herculan.Engine.Gl;
@@ -23,10 +22,13 @@ internal sealed record TerrainPictures(Func<byte[], int, GpuTexture?> Picture, A
 /// list pictures a zone (<see cref="ZoneHeightmaps.Picture"/>).
 /// </summary>
 internal sealed class TerrainImageForm {
+	/// <summary>How a cell size in meters is written (<see cref="MeasureText.Metres(int, string)"/>).</summary>
+	internal const string CellSizeFormat = "0.0";
+
 	private const string BrowseLabel = "Browse...";
 
-	// A cell's raw height is in steps of the height scale; a white pixel is the 255th.
-	private const int TopStep = byte.MaxValue;
+	/// <summary>A cell's raw height is in steps of the height scale; a white pixel is the 255th.</summary>
+	internal const int TopStep = byte.MaxValue;
 
 	private readonly string _pickerTitle;
 	private readonly TerrainPictures? _pictures;
@@ -104,7 +106,11 @@ internal sealed class TerrainImageForm {
 		bool canBrowse = NativePathPicker.IsAvailable;
 		ImGui.BeginDisabled(_picking != null);
 		ImGui.SetNextItemWidth(canBrowse ? -EditorText.ButtonRoom(BrowseLabel) : -1f);
-		if (ImGui.InputText("##terrainImage", ref _path, 260, ImGuiInputTextFlags.EnterReturnsTrue)) {
+		bool entered = ImGui.InputText("##terrainImage", ref _path, 260, ImGuiInputTextFlags.EnterReturnsTrue);
+
+		// A press on a button takes the field's focus a frame or more before the button's click counts, so the image typed is
+		// read by then.
+		if (entered || ImGui.IsItemDeactivatedAfterEdit()) {
 			Load();
 		}
 
@@ -150,9 +156,9 @@ internal sealed class TerrainImageForm {
 		ImGui.Text("Cell size:");
 		ImGui.SameLine();
 		ImGui.SetNextItemWidth(-1f);
-		if (EditorText.BeginCombo("##cellSize", Meters(1 << CellSizeShift))) {
+		if (EditorText.BeginCombo("##cellSize", MeasureText.Metres(1 << CellSizeShift, CellSizeFormat))) {
 			for (int shift = ZoneFiles.MinCellSizeShift; shift <= ZoneFiles.MaxCellSizeShift; shift++) {
-				if (ImGui.Selectable(Meters(1 << shift), shift == CellSizeShift)) {
+				if (ImGui.Selectable(MeasureText.Metres(1 << shift, CellSizeFormat), shift == CellSizeShift)) {
 					CellSizeShift = shift;
 					HeightScale = Math.Min(HeightScale, ZoneFiles.MaxHeightScale(shift));
 					_sizeChosen = true;
@@ -174,7 +180,7 @@ internal sealed class TerrainImageForm {
 				ZoneFiles.MaxHeightScale(CellSizeShift));
 		}
 
-		string width = ZoneChoice.Kilometres(Side(_heights!) << CellSizeShift);
+		string width = MeasureText.Kilometres(Side(_heights!) << CellSizeShift);
 		ImGui.TextWrapped($"The terrain is {width} by {width} km.");
 	}
 
@@ -203,7 +209,4 @@ internal sealed class TerrainImageForm {
 	}
 
 	private static int Side(byte[] heights) => (int)Math.Sqrt(heights.Length);
-
-	private static string Meters(int worldUnits) =>
-		(worldUnits / WorldScale.WorldUnitsPerMeter).ToString("0.0", CultureInfo.InvariantCulture) + " m";
 }

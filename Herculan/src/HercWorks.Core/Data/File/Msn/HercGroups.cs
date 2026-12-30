@@ -46,7 +46,10 @@ public static class HercGroups {
 	/// </summary>
 	public const int LastJoinSlot = 7;
 
-	private const int MechRow = 12;
+	private const string SquadAddsItsOwn = "Squadmates are added with \"Add a squadmate\" in the Player's squad view: click "
+		+ "\"Player's squad\" under Groups in the Mission panel.";
+
+	private const int MechRow = MissionSchema.MechRow;
 	private const short MechRoster = 0;
 
 	/// <summary>
@@ -167,7 +170,7 @@ public static class HercGroups {
 	/// <param name="group">The group's row-16 GUID.</param>
 	public static string? WhyNoJoin(Es2MissionDocument document, short group) {
 		if (group != -1 && group == document.Layout.Squad) {
-			return "Squadmates are added with Add a squadmate in the Player's squad view: click Player's squad under Groups in the Mission panel.";
+			return SquadAddsItsOwn;
 		}
 
 		return NewGroups.WhyNoJoin(document, group, MechRoster, LastJoinSlot, "It is not a HERC group.",
@@ -200,7 +203,7 @@ public static class HercGroups {
 	/// <param name="slot">The member slot.</param>
 	public static string? WhyNoJoinSlot(Es2MissionDocument document, short group, int slot) {
 		if (group != -1 && group == document.Layout.Squad) {
-			return "Squadmates are added with Add a squadmate in the Player's squad view: click Player's squad under Groups in the Mission panel.";
+			return SquadAddsItsOwn;
 		}
 
 		return NewGroups.WhyNoJoinSlot(document, group, slot, MechRoster, LastJoinSlot, "It is not a HERC group.",

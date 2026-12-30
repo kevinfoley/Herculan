@@ -1,3 +1,4 @@
+using System.Globalization;
 using Herculan.Engine.Numerics;
 using Herculan.Engine.Render;
 
@@ -7,6 +8,17 @@ namespace Herculan.Engine.Editor;
 public static class MeasureText {
 	/// <summary>A distance in world units, in whole metres alone: "300 m".</summary>
 	public static string Metres(int worldUnits) => $"{worldUnits / WorldScale.WorldUnitsPerMeter:F0} m";
+
+	/// <summary>A distance in world units, in meters written in a number format, the same in every culture: "1,536 m".</summary>
+	/// <param name="worldUnits">The distance in world units.</param>
+	/// <param name="format">The number format.</param>
+	public static string Metres(int worldUnits, string format) =>
+		(worldUnits / WorldScale.WorldUnitsPerMeter).ToString(format, CultureInfo.InvariantCulture) + " m";
+
+	/// <summary>A distance in world units, in kilometers to one decimal place, without the unit: "12.6".</summary>
+	/// <param name="worldUnits">The distance in world units.</param>
+	public static string Kilometres(int worldUnits) =>
+		(worldUnits / WorldScale.WorldUnitsPerMeter / 1000f).ToString("0.0", CultureInfo.InvariantCulture);
 
 	/// <summary>
 	/// How far a waypoint of a route lies from the one before it, along the ground:
@@ -35,7 +47,7 @@ public static class MeasureText {
 
 	/// <summary>A binary angle as compass degrees.</summary>
 	public static string Heading(int binaryAngle) =>
-		$"{BinaryAngle.ToRadians(binaryAngle) * (180f / MathF.PI):F1} deg";
+		string.Create(CultureInfo.InvariantCulture, $"{BinaryAngle.ToRadians(binaryAngle) * (180f / MathF.PI):F1} deg");
 
 	/// <summary>A duration in hours, minutes and seconds, leaving out the parts that are 0.</summary>
 	/// <param name="seconds">The duration in seconds.</param>

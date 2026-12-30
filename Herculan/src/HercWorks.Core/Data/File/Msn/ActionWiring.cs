@@ -20,9 +20,8 @@ namespace HercWorks.Core.Data.File.Msn;
 /// </list>
 /// </summary>
 public static class ActionWiring {
-	private const int ActionRow = 10;
-	private const int MechRow = 12;
-	private const int GroupRow = 16;
+	private const int ActionRow = MissionSchema.ActionRow;
+	private const int GroupRow = MissionSchema.GroupRow;
 
 	/// <summary>Why a row-16 group's deployment action cannot be set, or null when it can.</summary>
 	/// <param name="document">The mission document.</param>
@@ -50,7 +49,7 @@ public static class ActionWiring {
 	/// <param name="row">The row, 12 to 14.</param>
 	/// <param name="guid">The GUID.</param>
 	public static string? WhyNoObjectAction(MissionDocument document, int row, short guid) {
-		if (row is < MechRow or > 14) {
+		if (row is < MissionSchema.MechRow or > MissionSchema.StructureRow) {
 			throw new ArgumentOutOfRangeException(nameof(row), row, "Rows 12 to 14 are the rosters.");
 		}
 
@@ -64,23 +63,26 @@ public static class ActionWiring {
 	}
 
 	/// <summary>
-	/// Why a field of a GUID cannot be set to none, or null when it can: a template supplies it,
-	/// and an overlay record cannot carry an unset value.
+	/// Why a field of a GUID cannot be set to none, or null when it can: a template supplies it, and an overlay record cannot
+	/// carry an unset value, or would supply it once an overlay's value is unset (<see cref="MissionDocument.TemplateSets"/>).
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="field">The field.</param>
 	/// <param name="guid">The GUID.</param>
 	public static string? WhyNoNone(MissionDocument document, MsnField field, short guid) =>
-		document.Layout.Entry(field.Row, guid) != null && document.SuppliedByTemplate(field, guid)
-			? "A random table supplies it, so it cannot be taken away."
+		document.Layout.Entry(field.Row, guid) != null
+				&& (document.SuppliedByTemplate(field, guid) || document.TemplateSets(field, guid))
+			? MissionDocument.TemplateSupplies
 			: null;
 
 	/// <summary>
-	/// Sets the GUID of an action row fires when engaged, or when defeated, to a row-10 GUID, or none for <c>-1</c>.
+	/// Sets the action a HERC, flyer or structure fires when engaged, or when defeated, to a row-10 GUID, or none for
+	/// <c>-1</c>. Throws <see cref="InvalidOperationException"/> where <see cref="WhyNoObjectAction"/> answers, and for none
+	/// where <see cref="WhyNoNone"/> does.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
-	/// <param name="row">The action row.</param>
-	/// <param name="guid">The GUID.</param>
+	/// <param name="row">The roster row, 12 to 14.</param>
+	/// <param name="guid">The roster GUID.</param>
 	/// <param name="defeated">Whether the action is the one fired when defeated rather than when engaged.</param>
 	/// <param name="action">The action's row-10 GUID.</param>
 	public static MsnEdit SetObjectAction(MissionDocument document, int row, short guid, bool defeated, short action) {

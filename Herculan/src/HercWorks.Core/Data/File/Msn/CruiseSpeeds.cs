@@ -7,7 +7,7 @@ namespace HercWorks.Core.Data.File.Msn;
 /// docs/retail/simulation/ai-navigation.md#drive-to-a-point--ai_drivetopoint-0041fac4.
 /// </summary>
 public static class CruiseSpeeds {
-	private const int HercRow = 12;
+	private const int HercRow = MissionSchema.MechRow;
 
 	private const string TemplateRefusal =
 		"The random table it picks from gives it a cruise speed of its own, so it can't be set back to the default here.";

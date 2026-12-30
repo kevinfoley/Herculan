@@ -98,10 +98,10 @@ public static class NewMission {
 
 		var text = new MissionStringFile {
 			Strings = [
-				Line(FailureText, FailureLine1),
-				Line(FailureText + 1, FailureLine2),
-				Line(FailureText + 2, FailureLine3),
-				Line(ObjectiveText, ObjectiveLine),
+				MissionTextEditing.Entry(FailureText, FailureLine1),
+				MissionTextEditing.Entry(FailureText + 1, FailureLine2),
+				MissionTextEditing.Entry(FailureText + 2, FailureLine3),
+				MissionTextEditing.Entry(ObjectiveText, ObjectiveLine),
 			],
 		};
 
@@ -130,9 +130,9 @@ public static class NewMission {
 
 	/// <summary>The text package of <c>TRAIN5.MSN</c>'s shape: objective lines alone, no briefing or intelligence, no movie.</summary>
 	private static MissionText144 Text() {
-		var objective = Unset(10);
+		var objective = NewGroups.Unset(10);
 		objective[0] = ObjectiveText;
-		return new MissionText144 { ConditionRef = -1, ObjectiveLines = objective, BriefingLines = Unset(30), IntelligenceLines = Unset(30), MovieRef = -1 };
+		return new MissionText144 { ConditionRef = -1, ObjectiveLines = objective, BriefingLines = NewGroups.Unset(30), IntelligenceLines = NewGroups.Unset(30), MovieRef = -1 };
 	}
 
 	/// <summary><see cref="Train1Points"/>, moved so the box their corners frame is centered on the zone, each at Z 0.</summary>
@@ -154,7 +154,7 @@ public static class NewMission {
 	/// </summary>
 	/// <param name="guid">The new record's GUID.</param>
 	private static MechRosterEntry144 PlayerMachine(short guid) {
-		var weapons = Unset(10);
+		var weapons = NewGroups.Unset(10);
 		weapons[0] = weapons[1] = weapons[2] = 8;
 		var record = SquadRoster.Machine(0, weapons, Enumerable.Repeat((short)5, 10).ToArray());
 		record.GUID = guid;
@@ -173,24 +173,15 @@ public static class NewMission {
 	/// <param name="route">The route's GUID.</param>
 	/// <param name="order">The patrol order's GUID.</param>
 	private static MissionGroup164 PlayerSquad(short guid, short mech, short heading, short route, short order) {
-		var members = Unset(20);
+		var members = NewGroups.Unset(20);
 		members[0] = mech;
-		var orders = Unset(10);
+		var orders = NewGroups.Unset(10);
 		orders[0] = order;
 		return new MissionGroup164 {
 			GUID = guid, ConditionRef = -1, CompoundConditionPartner = -1, PaintsGround = 1, NearConstant = 0,
 			DeadZone = new short[18], MemberKind = 0, FormationId = 0, PositionRef = StartPoint, HeadingRef = heading,
 			RouteRef = route, MemberRefs = members, OrderRefs = orders, Side = 0, DeploymentActionRef = -1, PairCount = 0,
-			OutOfActionReport = Unset(20), MapShown = -1,
+			OutOfActionReport = NewGroups.Unset(20), MapShown = -1,
 		};
 	}
-
-	/// <summary>An unconditioned <c>.ENG</c> record, its text NUL-terminated as the files store it.</summary>
-	/// <param name="id">The line's id.</param>
-	/// <param name="text">The line's text, without the NUL.</param>
-	private static MissionStringFile.StringEntry Line(int id, string text) => new() {
-		Guid = (short)id, ConditionRef = -1, ParentRef = -1, Len = (short)(text.Length + 1), Val = text + "\0",
-	};
-
-	private static short[] Unset(int count) => Enumerable.Repeat((short)-1, count).ToArray();
 }

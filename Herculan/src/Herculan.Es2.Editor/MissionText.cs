@@ -198,7 +198,7 @@ internal static class MissionText {
 					+ $"waypoint and attacks any hostile HERC it knows of within {MeasureText.Metres(Es2.Sim.Ai.AiTargeting.OpenDefenceRange)}, holding "
 					+ "until \"Ends when\" activates. With a target, it guards the target's position (a group's first member) and attacks "
 					+ $"within {MeasureText.Metres(Es2.Sim.Ai.AiTargeting.DefenceRange)}; the order also ends once the target is destroyed, or once no "
-					+ "enemy group's order names the target.",
+					+ "enemy group's order references the target.",
 				MissionOrder.VerbPatrol or MissionOrder.VerbTravel => "Doesn't change where it goes or whom it fights. A member "
 					+ $"already fighting the target keeps at it longer. {Holds}",
 				MissionOrder.VerbSleep => "Has no effect: a sleeping group stands still and doesn't fight back.",
@@ -208,7 +208,7 @@ internal static class MissionText {
 				_ => "An order the AI has no case for.",
 			};
 
-		string any = "An enemy group guarding this same target keeps guarding while this order names it.";
+		string any = "An enemy group guarding this same target keeps guarding while this order references it.";
 		return squad
 			? $"{own}{Environment.NewLine}{Environment.NewLine}{any} This is the mission target: in most missions the computer "
 				+ "announces it when the player first selects it. In a data-link mission it's what the player links with, and "
@@ -265,6 +265,6 @@ internal static class MissionText {
 			: "True while it has not been engaged, the opposite of Is engaged.",
 		MissionObjective.ConditionNoDataLink or MissionObjective.ConditionNoDataLinkAlso => "Tests the player alone: true while the "
 			+ "player has not completed a data link.",
-		_ => "The mission has no test for this code: it answers as the objective before it does."
+		_ => "The mission has no test for this code: it answers as the win or lose condition before it does."
 	};
 }

@@ -58,8 +58,8 @@ public sealed record PositionOptionTarget(short Range) : MoveTarget;
 /// (<see cref="PositionOptionTarget"/>), the ones the scene does not show included.</para>
 /// </summary>
 public sealed class FeatureMoves {
-	private const int RouteRow = 8;
-	private const int AreaRow = 9;
+	private const int RouteRow = MissionSchema.RouteRow;
+	private const int AreaRow = MissionSchema.AreaRow;
 
 	private readonly MissionDocument _source;
 	private readonly IPlacedFeatures _index;

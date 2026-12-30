@@ -113,7 +113,7 @@ public abstract class GroupSlotsView(MissionDocument source, MissionIndex index,
 			if (group.MemberRow == MissionSchema.StructureRow && slot > 0 && slot >= places) {
 				EditorText.Note(places <= 1
 					? "Stands on the group's position: its formation has one slot."
-					: $"Stands on the group's position: its formation has {places} slot.");
+					: $"Stands on the group's position: its formation has {places} slots.");
 			}
 
 			ImGui.PopID();

@@ -27,13 +27,16 @@ internal sealed class Es1OrderEditor(Es1MissionDocument source, EditHistory hist
 	/// <param name="route">The row-8 GUID, or <c>-1</c> for none.</param>
 	public void RequestRoute(short group, short route) => Ask(group, (Es1Field.GroupRoute, route));
 
-	/// <summary>Asks for a group to have a target.</summary>
+	/// <summary>
+	/// Asks for a group to have a target. Asking for the one it has is an edit only when the load does not find it
+	/// (<see cref="Es1UnitGroups.FindsTarget"/>).
+	/// </summary>
 	/// <param name="group">The group's row-16 GUID.</param>
 	/// <param name="kind">The target's kind, or <c>-1</c> for no target.</param>
 	/// <param name="target">The target's GUID, or <c>-1</c>.</param>
 	public void RequestTarget(short group, short kind, short target) =>
 		_requested = () => source.Layout.Entry<Es1Group>(group)?.Fields is not { } fields ? PointMover.GroupGone
-			: fields.Ref4ERow == kind && fields.Ref4E == target ? null
+			: fields.Ref4ERow == kind && fields.Ref4E == target && Es1UnitGroups.FindsTarget(source, group) ? null
 			: Es1Edits.Commit(history, sync, () => Es1UnitGroups.SetTarget(source, group, kind, target));
 
 	/// <summary>Makes the edit asked for since the last call, if any; <see cref="Failure"/> says why one could not be made.</summary>

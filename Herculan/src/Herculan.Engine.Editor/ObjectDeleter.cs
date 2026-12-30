@@ -55,8 +55,7 @@ public sealed class ObjectDeleter {
 			return ObjectDeleteBlockers.Because("Squadmates are added and removed in the Player's squad view.");
 		}
 
-		var source = _source;
-		var check = RosterDeletion.Check(source, planned.Key.Row, planned.Key.Guid);
+		var check = RosterDeletion.Check(_source, planned.Key.Row, planned.Key.Guid);
 		if (check.InSquad) {
 			return ObjectDeleteBlockers.Because("it is in the player's squad, whose machines a practice load builds from its records.");
 		}
@@ -87,11 +86,10 @@ public sealed class ObjectDeleter {
 			return blockers.Fixed ?? "the mission references or needs it; its Properties view says what.";
 		}
 
-		var source = _source;
 		var (row, guid) = _index.KeyOf(placed)!.Value;
 		MsnEdit change;
 		try {
-			change = _sync.Run(() => RosterDeletion.Delete(source, row, guid));
+			change = _sync.Run(() => RosterDeletion.Delete(_source, row, guid));
 		} catch (InvalidOperationException ex) {
 			return ex.Message;
 		}

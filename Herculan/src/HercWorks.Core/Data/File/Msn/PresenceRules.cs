@@ -121,7 +121,7 @@ public sealed record PresenceReading(PresenceRule? Rule, string? WhyFixed, IRead
 /// </list>
 /// </summary>
 public static class PresenceRules {
-	private const int Row = 1;
+	private const int Row = MissionSchema.ConditionRow;
 
 	/// <summary>Why a reading is not clauses, in the editor's words.</summary>
 	private const string Missing = "It depends on a condition the mission does not have, so it is never present.";
@@ -130,7 +130,6 @@ public static class PresenceRules {
 	private const string Shared = "It shares its roll with other records, so its chance is set under Advanced.";
 	private const string Unknown = "Its rule is of a kind these clauses cannot show, so it is set under Advanced.";
 	private const string Never = "One of its tests never holds, so it is set under Advanced.";
-	private const string Differs = "Its details change between versions of the mission, so its presence cannot be set as one rule.";
 
 	/// <summary>The clauses a row-1 GUID stands for, or <c>-1</c> for always; no check of who else uses its draw.</summary>
 	/// <param name="document">The mission document.</param>
@@ -201,11 +200,11 @@ public static class PresenceRules {
 	public static PresenceReading Read(MissionDocument document, PresenceTarget target) {
 		var records = RecordConditions.Records(document, target);
 		if (records.Count == 0) {
-			return new PresenceReading(null, RecordConditions.Gone(target), []);
+			return new PresenceReading(null, RecordConditions.Gone, []);
 		}
 
 		if (RecordConditions.Shared(document, target) is not { } condition) {
-			return new PresenceReading(null, Differs, []);
+			return new PresenceReading(null, RecordConditions.DifferentConditions, []);
 		}
 
 		var reading = ReadCondition(document, condition);
@@ -333,8 +332,7 @@ public static class PresenceRules {
 		});
 
 	// A new draw below <chance>'s bound requiring <requires> and a range over it, appended, answering the range's GUID. The
-	// draw's 0x08 and 0x0A are 0 and the range's 0x0A 0, as every retail draw and range has them (ConditionEditing's
-	// CreateDraw and CreateRange).
+	// draw's 0x08 and 0x0A are 0 and the range's 0x0A 0, as every retail draw and range has them.
 	private static short AddChance(MissionDocument document, ChanceClause chance, short requires) {
 		int end = ConditionEditing.Records(document).Length;
 		short draw = Add(document, end, new MissionCondition14 {
@@ -377,12 +375,7 @@ public static class PresenceRules {
 			return appended;
 		}
 
-		short largest = records.Select(existing => existing.GUID).DefaultIfEmpty((short)-1).Max();
-		if (largest == short.MaxValue) {
-			throw new InvalidOperationException($"Row {Row}'s GUIDs already reach {short.MaxValue}.");
-		}
-
-		record.GUID = (short)(largest + 1);
+		record.GUID = document.NextGuid(Row);
 		document.Insert(Row, at, record);
 		return record.GUID;
 	}

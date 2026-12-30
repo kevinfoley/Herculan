@@ -57,7 +57,7 @@ public class LoadoutView {
 			return;
 		}
 
-		bool herc = row == 12;
+		bool herc = row == MissionSchema.MechRow;
 		string noun = Noun(placed);
 		string? noSwitch = _editor.WhyNoTables(row, guid);
 		ImGui.AlignTextToFramePadding();

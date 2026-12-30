@@ -14,7 +14,7 @@ namespace Herculan.Engine.Editor;
 /// <para>It then builds again the <see cref="MissionIndex"/>, the pick spheres and the overlays' lines, and tells the drawing
 /// what left and what joined the scene.</para>
 ///
-/// <para>A selection names a <c>.MSN</c> record, so it needs no mapping: it is kept while the <c>.MSN</c> has its record
+/// <para>A selection names a <c>.MSN</c> record, by a GUID except where a game's own kind has none (<see cref="PutBack"/>): it is kept while the <c>.MSN</c> has its record
 /// (<see cref="InFile"/>), an object while the scene has an object for its record, a route's waypoint while
 /// the route still has one there, and is cleared otherwise.</para>
 ///
@@ -83,14 +83,14 @@ public abstract class SceneSync {
 	/// <summary>Puts back the rows a change changed as it found them, and syncs.</summary>
 	/// <param name="change">The change.</param>
 	public void Undo(MsnEdit change) => Run(() => {
-		_source.Undo(change);
+		PutBack(() => _source.Undo(change));
 		return change;
 	});
 
 	/// <summary>Puts back the rows a change changed as it left them, and syncs.</summary>
 	/// <param name="change">The change.</param>
 	public void Redo(MsnEdit change) => Run(() => {
-		_source.Redo(change);
+		PutBack(() => _source.Redo(change));
 		return change;
 	});
 
@@ -180,6 +180,13 @@ public abstract class SceneSync {
 	/// <param name="planned">Its record as placed.</param>
 	/// <param name="plan">The plan that places it.</param>
 	protected abstract (Vec3i Position, int Heading) Settle(PlacedObject placed, PlannedObject planned, LayoutPlan plan);
+
+	/// <summary>
+	/// Puts rows back for an undo or a redo, before the scene is synced. A game with a kind of selection that an undo or redo can
+	/// move to another record follows it here.
+	/// </summary>
+	/// <param name="restore">Puts the rows back.</param>
+	protected virtual void PutBack(Action restore) => restore();
 
 	/// <summary>
 	/// Whether the mission still has the record a selection names. A game with selections of its own adds them.

@@ -50,9 +50,6 @@ public class RandomTables {
 		];
 	}
 
-	/// <summary>The mission as its <c>.MSN</c>.</summary>
-	public MissionDocument Source => _source;
-
 	/// <summary>Every random table of the mission, by GUID in row-1 order.</summary>
 	public IReadOnlyList<short> All {
 		get {

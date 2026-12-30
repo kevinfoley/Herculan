@@ -88,7 +88,7 @@ internal sealed class BaseTab(UnitTypeCatalog catalog, Func<EditorMission> missi
 
 	/// <inheritdoc/>
 	public override string? Note => "A new base is one group of structures that lays a base pad: it stands at a fixed spot in the ground "
-		+ "tile it is put on, and the ground under the pad is levelled.";
+		+ "tile it is put on, and the ground under the pad is leveled.";
 
 	/// <summary>The names are the editor's own: no retail file names a formation (<see cref="BaseTemplates"/>).</summary>
 	public override string? Footnote => "The base names are the editor's own. Each base holds the structures the original missions most often "

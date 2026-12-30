@@ -37,7 +37,7 @@ internal sealed class ZoneCatalog {
 	/// <param name="zone">The zone's number.</param>
 	/// <param name="own">The mission's own terrain.</param>
 	public static string DescribeOwn(short zone, ZoneFiles own) {
-		string side = ZoneChoice.Kilometres(own.Side << own.CellSizeShift);
+		string side = MeasureText.Kilometres(own.Side << own.CellSizeShift);
 		return $"Zone {zone}: the mission's own terrain ({side} by {side} km)";
 	}
 

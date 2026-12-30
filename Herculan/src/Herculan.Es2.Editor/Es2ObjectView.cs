@@ -102,7 +102,7 @@ internal sealed class Es2ObjectView : ObjectView {
 		if (planned.MemberIndex == 0) {
 			_machine.DrawPlayer();
 		} else {
-			_machine.DrawSquadmateObject(planned.Key.Guid);
+			_machine.DrawSquadmateObject(planned.Key.Guid, _links);
 		}
 	}
 

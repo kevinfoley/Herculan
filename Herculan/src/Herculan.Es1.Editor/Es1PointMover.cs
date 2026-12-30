@@ -39,7 +39,7 @@ internal sealed class Es1PointMover(Es1MissionDocument source, EditorGround grou
 	/// </summary>
 	/// <param name="planned">The unit's record as placed.</param>
 	protected override string? WhyNoOwnPoint(PlannedObject planned) =>
-		planned.Squad ? "The player's squad spreads from group 0's point: move group 0 to move it." : null;
+		planned.Squad ? "Squadmates stand in formation around the squad's position: move the squad to move them." : null;
 
 	// The height a flyer takes from its point's <z>: 0 stands for the default altitude.
 	private static int Flown(int z) => z == 0 ? Sim.Es1Flyer.DefaultAltitude : z;

@@ -32,7 +32,7 @@ public static class FlyerGroups {
 	/// </summary>
 	public const int LastJoinSlot = 3;
 
-	private const int FlyerRow = 13;
+	private const int FlyerRow = MissionSchema.FlyerRow;
 	private const short FlyerRoster = 1;
 
 	/// <summary>The span at <c>0x08</c>: 1 in its first word and 0 in the other 19, in all 84 flyer records.</summary>

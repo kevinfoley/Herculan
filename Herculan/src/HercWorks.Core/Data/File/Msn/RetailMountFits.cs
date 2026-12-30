@@ -96,11 +96,4 @@ public sealed class RetailMountFits {
 		_fits.TryGetValue((type, slot), out var weapons) && weapons.TryGetValue(weapon, out var ammo)
 			? ammo.OrderByDescending(pair => pair.Value).ThenBy(pair => pair.Key).First().Key
 			: null;
-
-	/// <summary>Every ammunition type the records of a type carry with a weapon in a slot, with its count.</summary>
-	/// <param name="type">The HERC type.</param>
-	/// <param name="slot">The fit slot.</param>
-	/// <param name="weapon">The weapon id.</param>
-	public IReadOnlyDictionary<short, int> AmmoCounts(int type, int slot, short weapon) =>
-		_fits.TryGetValue((type, slot), out var weapons) && weapons.TryGetValue(weapon, out var ammo) ? ammo : new Dictionary<short, int>();
 }

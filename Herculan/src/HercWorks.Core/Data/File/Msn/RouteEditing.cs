@@ -17,7 +17,8 @@ namespace HercWorks.Core.Data.File.Msn;
 ///
 /// <para>Removing a waypoint removes its list entry, and deleting a route removes every row-8 record of its GUID. Either can
 /// leave a row-6 point the route named that no field names any more (<see cref="MissionDocument.CountPointRefs"/>, every
-/// record whatever its condition); its records are removed in the same change, since block 1's extent frames the
+/// record whatever its condition); its records are removed in the same change, unless something else still needs it
+/// (<see cref="UnusedPoints.Removable"/>), since block 1's extent frames the
 /// heads-down map and the mission box
 /// (docs/retail/simulation/mission-objectives.md#the-status--mission_status-004135e8).
 /// A point anything else still names stays. A route is deleted only while nothing names it (<see cref="Namers"/>): a ref to
@@ -40,8 +41,8 @@ public static class RouteEditing {
 	/// </summary>
 	public const int MinLoopWaypoints = 2;
 
-	private const int PointRow = 6;
-	private const int RouteRow = 8;
+	private const int PointRow = MissionSchema.PointRow;
+	private const int RouteRow = MissionSchema.RouteRow;
 
 	/// <summary>Whether a list closes on itself: more than one entry, the last naming the first's point.</summary>
 	/// <param name="list">The waypoint list.</param>
@@ -286,13 +287,10 @@ public static class RouteEditing {
 
 	private const string LoopTooShort = "A loop needs at least two waypoints.";
 
-	// Removes the records of each of <points> that no field names any more. A sum-flag point names two others by the low
-	// words of its X and Y (unused in retail, MapPoint22.SumFlag), and keeps them too.
+	// Removes the records of each of <points> that nothing uses any more (UnusedPoints.Removable).
 	internal static void RemoveLeftBehind(MissionDocument document, IEnumerable<short> points) {
-		foreach (short point in points.Where(point => point != -1).Distinct()) {
-			var records = document.Mission.Points ?? [];
-			bool summed = records.Any(record => record.SumFlag != 0 && ((short)record.X == point || (short)record.Y == point));
-			if (document.CountPointRefs(point) == 0 && !summed && records.Any(record => record.GUID == point)) {
+		foreach (short point in points.Distinct()) {
+			if (UnusedPoints.Removable(document, point)) {
 				document.Remove(PointRow, point);
 			}
 		}

@@ -23,6 +23,7 @@ internal sealed class Es1EditorMission : OpenMission {
 
 	private readonly Es1PlacementTables _tables;
 	private readonly Func<Es1MissionDocument, Es1ZoneScene> _loadScene;
+	private readonly Func<int, string> _weaponName;
 	private readonly Es1Ground _ground;
 
 	// The kinds of the theater whose library they were read from.
@@ -33,6 +34,7 @@ internal sealed class Es1EditorMission : OpenMission {
 			Es1ZoneCatalog zones, Func<short, Es1ZoneDat> readZone) : base(name) {
 		_tables = tables;
 		_loadScene = loadScene;
+		_weaponName = offers.WeaponName;
 		Source = source;
 		Scene = loadScene(source);
 		var units = new Es1Units(builder);
@@ -77,7 +79,7 @@ internal sealed class Es1EditorMission : OpenMission {
 		var actions = new Es1ActionEditor(source, History, Sync, Selection);
 		var conditions = new ConditionEditor(source, Index, Names, History, Sync, Selection);
 		var tableEditor = new RandomTableEditor(source, Index, History, Sync, Selection);
-		var presence = new PresenceEditor(source, Index, History, Sync, referrers, () => IsCampaign(name));
+		var presence = new PresenceEditor(source, Index, History, Sync, referrers, () => IsCampaign(Name));
 		var randomTables = new RandomTables(source, Index, Names);
 
 		var labels = new Es1CampaignVariableLabels(offers.WeaponName, tables.PicksArrival);
@@ -169,7 +171,7 @@ internal sealed class Es1EditorMission : OpenMission {
 	public IReadOnlyList<string> Problems() =>
 		EditorFinding.List(Check(), Index).Select(Worded).ToList();
 
-	private string Worded(EditorFinding finding) => Es1ProblemText.Of(finding.Finding, Names, Source.Layout, _tables.PicksArrival);
+	private string Worded(EditorFinding finding) => Es1ProblemText.Of(finding.Finding, Names, Source.Layout, _weaponName, _tables.PicksArrival);
 
 	/// <summary>Raised once <see cref="Scene"/> is another, for whatever has it uploaded.</summary>
 	public event Action? SceneChanged;
@@ -356,7 +358,7 @@ internal sealed class Es1EditorMission : OpenMission {
 			var source = Es1MissionDocument.Read(msn, Text(Es1TextLanguage.English), Text(Es1TextLanguage.French), Text(Es1TextLanguage.German));
 			source.OwnZone = ownZone;
 			return Show(name, source, shellContent, simulatorContent, builder, tables, catalog, build, out failure, offers, presets, zones);
-		} catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException) {
+		} catch (Exception ex) when (CustomMissionStore.IsLoadFailure(ex)) {
 			failure = ex.Message;
 			return null;
 		}

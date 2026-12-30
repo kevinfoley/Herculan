@@ -54,8 +54,8 @@ internal sealed class Es2RandomTables : RandomTables {
 
 	/// <inheritdoc/>
 	protected override (string Label, EditorSelection? Target)? OwnReference(MsnRecordId record) => record.Row switch {
-		3 => ("A briefing movie", null),
-		4 => ("The mission text", null),
+		Es2MissionSchema.MovieRow => ("A briefing movie", null),
+		Es2MissionSchema.TextRow => ("The mission text", null),
 		Es2MissionSchema.DebriefRow => ("The debrief", null),
 		Es2MissionSchema.ObjectiveRow => (_names.Objective(record.Index).Full, new ObjectiveSelection(record.Index)),
 		_ => base.OwnReference(record),

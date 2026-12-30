@@ -554,11 +554,11 @@ public class MissionFileTransformer : ByteTransformer<MissionFile> {
 
 		foreach (var e in entries) {
 			if (e == null) {
-				// The file ended inside this record: write back the bytes it had.
+				// The file ended inside this record: write back the bytes it had, and nothing for the records counted after it.
 				if (data.TruncatedRow17Tail != null) {
 					Emit(outStream, data.TruncatedRow17Tail);
 				}
-				continue;
+				break;
 			}
 
 			Emit(outStream, WriteShortLE(e.ConditionRef));

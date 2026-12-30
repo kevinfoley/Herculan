@@ -83,11 +83,14 @@ public static class Es1SavedMissions {
 	public static IReadOnlyList<string> List(string installRoot) =>
 		LooseMissionFiles.List(installRoot, Es1MissionFiles.MissionFolder, MissionExtension);
 
-	/// <summary>Writes a mission, its texts, its about file and its own zone, making the folders they go in.</summary>
+	/// <summary>
+	/// Writes a mission, its texts, its about file and its own zone, making the folders they go in, and removes the files there
+	/// of what it does not have, which another mission of the name left.
+	/// </summary>
 	/// <param name="installRoot">The install's root.</param>
 	/// <param name="name">The mission's name.</param>
 	/// <param name="msn">The <c>.MSN</c>'s bytes.</param>
-	/// <param name="texts">The bytes of the text file of each language it has one in.</param>
+	/// <param name="texts">The bytes of the text file of each language it has one in. The file there in any other is removed.</param>
 	/// <param name="about">Its about file, blank to remove the one there.</param>
 	/// <param name="zone">Its own zone, or null to remove the one there.</param>
 	/// <returns>The paths written.</returns>
@@ -99,8 +102,12 @@ public static class Es1SavedMissions {
 
 		var written = new List<string>();
 		Put(MissionPath(installRoot, name), msn);
-		foreach (var (language, text) in texts) {
-			Put(TextPath(installRoot, name, language), text);
+		foreach (var language in Enum.GetValues<Es1TextLanguage>()) {
+			if (texts.TryGetValue(language, out byte[]? text)) {
+				Put(TextPath(installRoot, name, language), text);
+			} else {
+				LooseMissionFiles.Remove(TextPath(installRoot, name, language));
+			}
 		}
 
 		LooseMissionFiles.WriteAbout(LooseMissionFiles.AboutPath(installRoot, Es1MissionFiles.MissionFolder, name), about, written);

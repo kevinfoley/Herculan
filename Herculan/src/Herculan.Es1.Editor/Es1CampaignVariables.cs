@@ -86,13 +86,20 @@ internal sealed class Es1CampaignVariableLabels(Func<int, string> weaponName, bo
 			.Concat((mission.Flyers ?? []).Select(record => (record.Word36, VariableUse.OutOfFight)))
 			.Concat((mission.Bases ?? []).Select(record => (record.Word0E, VariableUse.OutOfFight)))
 			.Concat((mission.Groups ?? []).Select(record => (record.Word54, VariableUse.OutOfFight)))
-			.Concat((((Es1MissionDocument)source).Text?.Blocks ?? []).SelectMany(Es1TextEditing.Choices)
-				.Select(choice => (choice.FlagIndex, VariableUse.PicksText)));
+			.Concat(PassageVariables((Es1MissionDocument)source).Select(variable => (variable, VariableUse.PicksText)));
 		return touches.Where(touch => touch.Variable >= 0 && touch.Variable < Schema.CampaignVariables)
 			.GroupBy(touch => touch.Variable).OrderBy(uses => uses.Key)
 			.Select(uses => new CampaignVariableUse(uses.Key, uses.GroupBy(touch => touch.Use).ToDictionary(use => use.Key, use => use.Count())))
 			.ToList();
 	}
+
+	// The variable each varying passage of the text follows, in every language: once for a passage that follows the same one in each.
+	private static IEnumerable<short> PassageVariables(Es1MissionDocument source) =>
+		Enum.GetValues<Es1TextLanguage>().Select(source.TextIn).OfType<Es1MissionText>()
+			.SelectMany(text => text.Blocks.GroupBy(block => block.Tag))
+			.SelectMany(blocks => blocks.SelectMany((block, ordinal) => Es1TextEditing.Choices(block)
+				.Select((choice, index) => (Tag: blocks.Key, Ordinal: ordinal, Index: index, Variable: choice.FlagIndex))))
+			.Distinct().Select(passage => passage.Variable);
 }
 
 /// <summary>Sets the one campaign variable write a trigger, unit or group holds, each edit one step of the undo history.</summary>

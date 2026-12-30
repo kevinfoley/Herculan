@@ -8,7 +8,7 @@ namespace Herculan.Engine.Editor;
 /// <c>.MSN</c>, as one step of the <see cref="EditHistory">undo history</see> each, through <see cref="RosterFit.Write"/>: in the
 /// template of the option being edited when the record picks its type from a table the editor edits
 /// (<see cref="LoadoutView"/>), so every record picking that option changes, else in the record that supplies it.
-/// The type stays within the record's kind . A herc's chassis is <see cref="MachineFitter"/>'s. Each edit builds the editor's state again
+/// The type stays within the record's kind. A herc's chassis is <see cref="MachineFitter"/>'s. Each edit builds the editor's state again
 /// (<see cref="SceneSync"/>), which builds a new object for the record, as its type differs.
 ///
 /// <para>The edits run when <see cref="RunRequest"/> is called, once the frame's ImGui is rendered.</para>

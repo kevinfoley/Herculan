@@ -25,7 +25,7 @@ internal sealed class Es2RouteView(Es2MissionIndex index, SceneRules rules, Sele
 	private const int MarkedWaypoints = 10;
 
 	/// <inheritdoc/>
-	protected override string ClosedNote => "Closed: a loop walked for ever";
+	protected override string ClosedNote => "Closed: a loop walked forever";
 
 	/// <inheritdoc/>
 	protected override string OpenNote => "Open: walking it to the end completes the order";

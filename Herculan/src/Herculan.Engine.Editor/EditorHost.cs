@@ -357,9 +357,12 @@ public sealed class EditorHost {
 		bool escape = _keyboard?.IsKeyPressed(Key.Escape) == true;
 		bool escapePressed = escape && !_escapeHeld && !control;
 		_escapeHeld = escape;
+		// A field being typed in takes Esc to put its text back, and so does whatever else of ImGui's has the keyboard; under an
+		// open dropdown or menu it does nothing.
 		bool escapeFree = escapePressed && !_saving.IsOpen && !_newMission.IsOpen && _mission?.HasPrompt != true
-			&& _mission?.Modes.Any(mode => mode.Asking) != true && !_playInGame.Running;
-		// Esc ends what is being placed, and goes no further.
+			&& _mission?.Modes.Any(mode => mode.Asking) != true && !_playInGame.Running
+			&& (_imgui == null || (!ImGui.GetIO().WantCaptureKeyboard && !ImGui.IsPopupOpen("", ImGuiPopupFlags.AnyPopup)));
+		// Esc ends what is being placed or dragged, and goes no further.
 		if (escapeFree && _mission?.Modes.Any(mode => mode.Escape()) != true) {
 			var exit = _launch.FromGame ? EditorExit.BackToGame : EditorExit.Closed;
 			if (_saving.Leave(_launch.FromGame ? "returning to the game" : "quitting", () => Close(exit))) {
@@ -402,7 +405,7 @@ public sealed class EditorHost {
 		bool keysFree = !io.WantCaptureKeyboard && !_saving.IsOpen && !_newMission.IsOpen && !mission.HasPrompt;
 		return new ViewportInput(_camera, Viewport, _mouse is { } mouse ? _padPointer.PositionOf(mouse) : null,
 				at => mission.GroundAt(_camera, at, Viewport)) {
-			Mouse = _mouse?.Position ?? new Vector2(-1f),
+			Pixels = new Vector2(_window.FramebufferSize.X, _window.FramebufferSize.Y),
 			OverPanel = io.WantCaptureMouse,
 			Fog = _settings.RenderFog && !_editorCamera.TopDown,
 			Wheel = io.MouseWheel,
@@ -417,8 +420,8 @@ public sealed class EditorHost {
 	private bool Held(Key left, Key right) =>
 		_keyboard != null && (_keyboard.IsKeyPressed(left) || _keyboard.IsKeyPressed(right));
 
-	// The viewport in the pointer's coordinates.
-	private Vector2 Viewport => new(_window.FramebufferSize.X, _window.FramebufferSize.Y);
+	// The viewport's size in the pointer's coordinates, which on a scaled display need not be pixels.
+	private Vector2 Viewport => new(_window.ClientSize.X, _window.ClientSize.Y);
 
 	// Whether either Ctrl key is held, under which the keys that need no Ctrl do nothing.
 	private static bool Control(IKeyboard keyboard) => keyboard.IsKeyPressed(Key.ControlLeft) || keyboard.IsKeyPressed(Key.ControlRight);
@@ -643,6 +646,8 @@ public sealed class EditorHost {
 	}
 
 	private void OnClosing() {
+		// Static, so it would keep this editor and its mission in memory while the game runs on.
+		EditorText.BoldFont = null;
 		_imgui?.Dispose();
 		_game.Dispose();
 		_renderer?.Dispose();
@@ -673,7 +678,7 @@ public sealed class EditorHost {
 
 		string name = _mission.Name;
 		if (!_launch.FromGame) {
-			if (_playInGame.Start(_launch.InstallRoot, name, _game.PlayFlags, out string? notStarted)) {
+			if (_playInGame.Start(_launch.InstallRoot, name, _game.PlayFlagsFor(name), out string? notStarted)) {
 				// Still changed after the prompt let Play through: Discard was chosen, and the game plays the saved files.
 				_reloadAfterPlay = _saving.Dirty;
 				_window.Minimize();
@@ -900,7 +905,7 @@ public sealed class EditorHost {
 			}
 
 			if (changed) {
-				_settings.Save();
+				_settingsPanel.SaveUnedited();
 			}
 
 			ImGui.EndMenu();

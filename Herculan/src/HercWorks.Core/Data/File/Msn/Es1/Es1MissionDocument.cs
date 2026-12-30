@@ -39,10 +39,11 @@ public sealed class Es1MissionDocument : MissionDocument {
 	/// <param name="german">The <c>.GER</c> file's bytes, or null for none.</param>
 	/// <inheritdoc cref="Es1MissionDocument(Es1MissionFile, Es1MissionText, Es1MissionText, Es1MissionText)" path="/exception"/>
 	public static Es1MissionDocument Read(byte[] msn, byte[]? text, byte[]? french = null, byte[]? german = null) =>
-		new(new Es1MissionFileTransformer().Parse(msn) ?? throw new InvalidDataException("Not a mission file."),
+		new(Parsed(() => new Es1MissionFileTransformer().Parse(msn), "The mission file is damaged or is not an Earthsiege 1 mission."),
 			Parse(text), Parse(french), Parse(german));
 
-	private static Es1MissionText? Parse(byte[]? text) => text == null ? null : new Es1MissionTextTransformer().Parse(text);
+	private static Es1MissionText? Parse(byte[]? text) =>
+		text == null ? null : Parsed(() => new Es1MissionTextTransformer().Parse(text), "The mission's text file is damaged.");
 
 	/// <inheritdoc cref="MissionDocument.Mission"/>
 	public new Es1MissionFile Mission => (Es1MissionFile)base.Mission;
@@ -119,9 +120,6 @@ public sealed class Es1MissionDocument : MissionDocument {
 
 	/// <summary>The text in every language, null where the mission has none.</summary>
 	private sealed record TextPart : DocumentPart {
-		/// <inheritdoc/>
-		public override bool IsText => true;
-
 		/// <inheritdoc/>
 		public override object? Copy(MissionDocument document) => ((Es1MissionDocument)document)._texts.Select(Copy).ToArray();
 

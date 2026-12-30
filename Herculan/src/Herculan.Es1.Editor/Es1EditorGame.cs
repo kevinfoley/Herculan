@@ -127,7 +127,7 @@ internal sealed class Es1EditorGame : EditorGame {
 
 			return Es1EditorMission.Show(asked.Name, Es1NewMission.Build(asked.Theater, asked.Zone, asked.Time, asked.Visibility, start),
 				_shellContent, _simulatorContent, _builder, _tables, _catalog, _build, out failure, _offers, _presets, _zones);
-		} catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException) {
+		} catch (Exception ex) when (CustomMissionStore.IsLoadFailure(ex)) {
 			failure = ex.Message;
 			return null;
 		}
@@ -192,7 +192,7 @@ internal sealed class Es1EditorGame : EditorGame {
 		var selection = mission.Selection;
 		mission.Overlay.Highlight(renderer.Highlight, selection);
 		TeamDiscs.Fill(renderer.Discs, _settings.ShowTeamCircles ? drawables.Shown : []);
-		view.Draw(renderer, drawables, input.Camera, input.Fog, _settings.ShowGrid, (int)input.Size.X, (int)input.Size.Y);
+		view.Draw(renderer, drawables, input.Camera, input.Fog, _settings.ShowGrid, (int)input.Pixels.X, (int)input.Pixels.Y);
 
 		mission.Overlay.Draw(wireframe, input.Camera, input.Aspect, _settings, selection);
 		mission.GroupOverlay.DrawObjects(wireframe, input.Camera, input.Aspect, _settings, selection);
@@ -235,7 +235,7 @@ internal sealed class Es1EditorGame : EditorGame {
 	private IReadOnlyList<ToolboxTab> ToolboxTabs(Es1UnitCatalog catalog) => [
 		new ToolTab("Routes", () => Mission.Placing.DrawToolboxEntry(), () => Mission.Placing.Active),
 		new ToolTab("Trigger Areas", () => Mission.AreaPlacing.DrawToolboxEntry(), () => Mission.AreaPlacing.Active),
-		new Es1UnitTab("Hercs", MissionSchema.MechRow, catalog, () => Mission, "A new HERC starts in its own group with default orders."),
+		new Es1UnitTab("HERCs", MissionSchema.MechRow, catalog, () => Mission, "A new HERC starts in its own group with default orders."),
 		new Es1UnitTab("Flyers", MissionSchema.FlyerRow, catalog, () => Mission, "A new flyer starts in its own group with default orders."),
 		new Es1UnitTab("Structures", MissionSchema.StructureRow, catalog, () => Mission),
 		new Es1ZoneShapeTab(() => Mission),
@@ -284,12 +284,31 @@ internal sealed class Es1EditorGame : EditorGame {
 	}
 
 	/// <summary>
-	/// The mission's own theater, time of day and visibility, as the editor shows it. <b>This engine's own:</b> retail's single-mission
-	/// load draws the theater and takes the rest from MISSION PARAMS (docs/es1/formats/msn-mission-file.md#header-patches).
+	/// The theater, time of day and visibility of the mission's saved files; none when they do not read, which the game then says.
+	/// <b>This engine's own:</b> retail's single-mission load draws the theater and takes the rest from MISSION PARAMS
+	/// (docs/es1/formats/msn-mission-file.md#header-patches).
 	/// </summary>
-	public override IReadOnlyList<string> PlayFlags => _mission is { Scene.Theater: var world }
-		? ["--theater", $"{world.Index}", "--world", $"{world.WorldVariant}", $"{world.WorldDetail}"]
-		: [];
+	/// <param name="mission"><inheritdoc cref="EditorGame.PlayFlagsFor" path="/param[@name='mission']/node()"/></param>
+	public override IReadOnlyList<string> PlayFlagsFor(string mission) {
+		try {
+			return SavedWorld(mission) is { } world
+				? ["--theater", $"{world.Theater}", "--world", $"{world.WorldVariant}", $"{world.WorldDetail}"]
+				: [];
+		} catch (Exception ex) when (CustomMissionStore.IsLoadFailure(ex)) {
+			Console.Error.WriteLine($"Cannot read the theater of {mission}: {ex.Message}");
+			return [];
+		}
+	}
+
+	// The world a mission's files set, as they are in the install, or null when the install has no such mission.
+	private Es1HeaderOverrides? SavedWorld(string mission) {
+		if (_shellContent.Read(Es1MissionFiles.MissionFolder, mission + Es1SavedMissions.MissionExtension) is not { } msn) {
+			return null;
+		}
+
+		var header = Es1MissionDocument.Read(msn, text: null).Layout.HeaderWords;
+		return new Es1HeaderOverrides(header[Es1HeaderWords.Theater], header[Es1HeaderWords.TimeOfDay], header[Es1HeaderWords.Visibility]);
+	}
 
 	/// <summary>
 	/// Loads a mission's saved files as the shell's SINGLE MISSION does (<see cref="Es1SingleMission"/>), so that a mission that
@@ -301,10 +320,10 @@ internal sealed class Es1EditorGame : EditorGame {
 	public override bool PreparePlay(string mission, out string? failure) {
 		try {
 			var random = Es1ShellRandom.AtStartup(DateTimeOffset.UtcNow.ToUnixTimeSeconds());
-			Play = Es1SingleMission.Start(_installRoot, _shellContent, mission, random, _build, out failure) != null
-				? new Es1EditorTurnEnd.Play(mission, new Es1HeaderOverrides(Mission.Scene.Theater.Index, Mission.Scene.Theater.WorldVariant, Mission.Scene.Theater.WorldDetail))
+			Play = Es1SingleMission.Start(_installRoot, _shellContent, mission, random, _build, out failure) != null && SavedWorld(mission) is { } world
+				? new Es1EditorTurnEnd.Play(mission, world)
 				: null;
-		} catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException) {
+		} catch (Exception ex) when (CustomMissionStore.IsLoadFailure(ex)) {
 			Play = null;
 			failure = ex.Message;
 		}

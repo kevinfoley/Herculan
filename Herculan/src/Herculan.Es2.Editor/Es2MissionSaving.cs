@@ -24,7 +24,7 @@ internal sealed class Es2MissionSaving : MissionSaving {
 
 	/// <param name="installRoot">The install the missions are saved into.</param>
 	/// <param name="shellContent">VSHELL's mount of the install, whose language picks the text file's extension.</param>
-	/// <param name="handoffDirectory">The scratch folder the open writes the handoff into, which an export copies from.</param>
+	/// <param name="handoffDirectory">The scratch folder the open writes the handoff into, which an export is refused into.</param>
 	public Es2MissionSaving(string installRoot, Func<GameContent> shellContent, string handoffDirectory) {
 		_installRoot = installRoot;
 		_shellContent = shellContent;
@@ -55,9 +55,13 @@ internal sealed class Es2MissionSaving : MissionSaving {
 	public override bool HasSaved(string name) => SavedMissions.Exists(_installRoot, name);
 
 	/// <inheritdoc/>
-	protected override IReadOnlyList<string> FilesOf(string name) => Current.Source.Text != null
-		? [Relative(SavedMissions.MissionPath(_installRoot, name)), Relative(TextPath(name))]
-		: [Relative(SavedMissions.MissionPath(_installRoot, name))];
+	protected override IReadOnlyList<string> FilesOf(string name) => [
+		Relative(SavedMissions.MissionPath(_installRoot, name)),
+		.. Current.Source.Text != null ? [Relative(TextPath(name))] : Array.Empty<string>(),
+		.. Current.OwnZone != null
+			? [Relative(SavedMissions.ZoneHeaderPath(_installRoot, name)), Relative(SavedMissions.ZoneHeightmapPath(_installRoot, name))]
+			: Array.Empty<string>(),
+	];
 
 	/// <inheritdoc/>
 	protected override string BackupOf(string name) =>
@@ -133,12 +137,11 @@ internal sealed class Es2MissionSaving : MissionSaving {
 	private void RunExport(string folder) {
 		var document = Current.Source;
 		try {
-			var written = HandoffExport.Write(folder, _installRoot, _handoffDirectory, document.ScriptBytes, document.MissionText,
+			var written = HandoffExport.Write(folder, _installRoot, _handoffDirectory, Current.Handoff, document.ScriptBytes, document.MissionText,
 				Current.PlayerSquad.PlayerMec(document.Generator), Current.OwnZone);
 			Console.WriteLine($"Exported {Current.Name} as {string.Join(", ", written)}.");
 			Tell($"Exported {Current.Name} into {folder}: {string.Join(", ", written.Select(Path.GetFileName))}.");
-		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException
-				or InvalidOperationException) {
+		} catch (Exception ex) when (CustomMissionStore.IsLoadFailure(ex)) {
 			// The generation runs here, at the first read since the last edit, and fails as an InvalidDataException, an
 			// ArgumentException or an InvalidOperationException (Es2MissionDocument.Script).
 			TypedProblem = ex.Message;

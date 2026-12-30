@@ -25,10 +25,9 @@ public sealed class TriggerAreaView {
 	private readonly PanelLinks _links;
 	private readonly PointSharers _sharers;
 
-	// A corner or centre being typed; and a radius being typed, and for which area's row-9 GUID, until its field lets go.
+	// The corner or center being typed, and the radius.
 	private readonly PointFields _corners;
-	private short? _radiusDraftFor;
-	private int _radiusDraft;
+	private readonly Draft<int> _radius = new();
 
 	/// <param name="index">The mission's index.</param>
 	/// <param name="rules">The game's rules, which say what the edge of the play area sets.</param>
@@ -175,29 +174,18 @@ public sealed class TriggerAreaView {
 
 	// The radius as a field, in world units, stored in tens when it lets go.
 	private void DrawRadius(short guid, int radius, bool fixedNow) {
-		if (_radiusDraftFor is { } draftFor && draftFor != guid && !ImGui.IsAnyItemActive()) {
-			_radiusDraftFor = null;
-		}
-
-		int shown = _radiusDraftFor == guid ? _radiusDraft : radius;
-		bool done = false;
+		int shown = _radius.Shown(guid, radius);
 		ImGui.PushID("radius");
 		ImGui.Text("Radius, in world units:");
-		if (Field("##radius", ref shown, ref done)) {
-			_radiusDraftFor = guid;
-			_radiusDraft = shown;
-		}
-
+		ImGui.SetNextItemWidth(ScaledImGui.Scaled(140f));
+		bool changed = ImGui.InputInt("##radius", ref shown, 0, 0);
+		var draft = _radius.Take(guid, changed, shown, ImGui.IsItemDeactivatedAfterEdit());
 		EditorText.Tooltip(fixedNow
 			? null
 			: $"Kept to the nearest {TriggerAreaEditing.RadiusScale} units, at most {TriggerAreaEditing.Radius(short.MaxValue)}.");
 
-		if (done && _radiusDraftFor == guid) {
-			int draft = _radiusDraft;
-			_radiusDraftFor = null;
-			if (TriggerAreaEditing.Radius(TriggerAreaEditing.StoredRadius(draft)) != radius) {
-				_mover.CommitRadius(guid, draft);
-			}
+		if (draft is { } typed && TriggerAreaEditing.Radius(TriggerAreaEditing.StoredRadius(typed)) != radius) {
+			_mover.CommitRadius(guid, typed);
 		}
 
 		EditorText.Note(MeasureText.Distance(radius));
@@ -228,12 +216,5 @@ public sealed class TriggerAreaView {
 		ImGui.TextWrapped("Cannot be deleted while these reference it:");
 		_links.References(blockers.Names);
 		ImGui.PopID();
-	}
-
-	private static bool Field(string label, ref int value, ref bool done) {
-		ImGui.SetNextItemWidth(ScaledImGui.Scaled(140f));
-		bool changed = ImGui.InputInt(label, ref value, 0, 0);
-		done |= ImGui.IsItemDeactivatedAfterEdit();
-		return changed;
 	}
 }

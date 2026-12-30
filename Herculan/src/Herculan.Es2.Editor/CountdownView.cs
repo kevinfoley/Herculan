@@ -82,7 +82,8 @@ internal sealed class CountdownView {
 	}
 
 	// The triggers it fires when it runs out, each a choice with Remove and a link, and Add after the last, a new trigger or one
-	// of the mission's. A slot left empty between two filled ones is not shown: the countdown fires every filled slot.
+	// of the mission's. Neither offers a trigger it fires already. A slot left empty between two filled ones is not shown: the
+	// countdown fires every filled slot.
 	private void DrawFired(short guid, bool locked) {
 		ImGui.Spacing();
 		ImGui.Text("When it runs out, activates:");
@@ -99,7 +100,7 @@ internal sealed class CountdownView {
 			ImGui.PushID($"fired{slot}");
 			ImGui.BeginDisabled(locked);
 			ImGui.SetNextItemWidth(ScaledImGui.Scaled(150f));
-			if (ActionChoice.Draw("##fired", trigger, _index, _links.Names, offerNone: false) is { } chosen) {
+			if (ActionChoice.Draw("##fired", trigger, _index, _links.Names, offerNone: false, leftOut: fired) is { } chosen) {
 				_editor.RequestFired(guid, slot, chosen);
 			}
 
@@ -126,7 +127,8 @@ internal sealed class CountdownView {
 			}
 
 			foreach (var trigger in _index.Actions) {
-				if (NameText.Selectable(_links.Names.Trigger(trigger.Guid), $"add{trigger.Guid}", false)) {
+				if (!fired.Contains(trigger.Guid)
+						&& NameText.Selectable(_links.Names.Trigger(trigger.Guid), $"add{trigger.Guid}", false)) {
 					_editor.RequestAddFired(guid, trigger.Guid);
 				}
 			}

@@ -70,7 +70,7 @@ internal sealed class EditorMission : OpenMission {
 		Orders = new OrderEditor(source, History, Sync);
 		Objectives = new ObjectiveEditor(source, History, Sync, Selection);
 		Texts = new MissionTextEditor(source, History, Sync);
-		Debrief = new DebriefEditor(source, History, Sync, () => squad.PlayerMachine == PlayerMachineSource.CareerSquad);
+		Debrief = new DebriefEditor(source, History, Sync);
 		Actions = new Es2ActionEditor(source, History, Sync, Selection);
 		Timers = new TimerEditor(source, History, Sync, Selection);
 		Conditions = new Es2ConditionEditor(source, sceneIndex, Names, History, Sync, Selection, referrers);
@@ -135,6 +135,9 @@ internal sealed class EditorMission : OpenMission {
 
 	/// <summary>Which Hercs the mission's squad pilots, which builds the handoff's <c>player.mec</c> for File &gt; Export.</summary>
 	public MissionSquad PlayerSquad { get; }
+
+	/// <summary>The handoff files the document does not hold, as the open wrote them, which File &gt; Export writes.</summary>
+	public HeldHandoff Handoff { get; private init; } = HeldHandoff.None;
 
 	/// <summary>The launch's header word (<see cref="Es2MissionDocument.LaunchHeader"/>).</summary>
 	public override short Zone => Source.LaunchHeader[ZoneCatalog.ZoneWord];
@@ -342,6 +345,7 @@ internal sealed class EditorMission : OpenMission {
 		File.WriteAllBytes(scriptPath, source.ScriptBytes);
 		File.WriteAllBytes(CaseInsensitivePath.Combine(Path.GetDirectoryName(scriptPath) ?? ".", MissionLoader.TextFileName),
 			source.MissionText);
+		var handoff = HeldHandoff.Read(Path.GetDirectoryName(scriptPath) ?? ".");
 		var generated = MissionLoader.Load(content, source.Script, scriptPath);
 		var scene = MissionScene.LoadWorld(content, generated, dataDirectory);
 		var tables = PlacementTables.Load(content);
@@ -357,6 +361,6 @@ internal sealed class EditorMission : OpenMission {
 		// The scene's own copy is not kept; a base pad's tile is sized by its material when the ground is levelled again.
 		return new EditorMission(content, name, source, scene, tables, sceneIndex,
 			TerrainMaterialTable.Load(content), squad, shellContent, cybrid, zones, presets ?? new LoadoutPresets(),
-			TerrainDetail.LevelFrom(dataDirectory), pictures);
+			TerrainDetail.LevelFrom(dataDirectory), pictures) { Handoff = handoff };
 	}
 }

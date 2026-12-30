@@ -150,10 +150,6 @@ public abstract class MissionNames {
 		return new RecordName($"{MemberName(key)} in {group.Text}", group.Number);
 	}
 
-	/// <summary>Whether a group places a roster record, so it is in the mission.</summary>
-	/// <param name="key">The roster record.</param>
-	public bool Placed(ObjectKey key) => _index.Plan.Object(key) != null;
-
 	/// <summary>
 	/// The subject of an order, or of an objective: kind 0 a group (<see cref="Group"/>), 1 a herc, 2 a flyer and 3 a structure or ground
 	/// vehicle (<see cref="Object"/>), by GUID; none for kind -1.

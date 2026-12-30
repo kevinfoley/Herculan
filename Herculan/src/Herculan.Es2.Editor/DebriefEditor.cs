@@ -13,18 +13,13 @@ internal sealed class DebriefEditor : IEditorTool {
 	private readonly SceneSync _sync;
 	private Func<string?>? _requested;
 
-	/// <param name="campaign">Whether the mission is played as a campaign mission, the one kind whose debrief reloads its text.</param>
-	public DebriefEditor(Es2MissionDocument source, EditHistory history, SceneSync sync, Func<bool> campaign) {
+	public DebriefEditor(Es2MissionDocument source, EditHistory history, SceneSync sync) {
 		Source = source;
 		_history = history;
 		_sync = sync;
-		Campaign = campaign;
 	}
 
 	public Es2MissionDocument Source { get; }
-
-	/// <summary>Whether the mission is played as a campaign mission.</summary>
-	public Func<bool> Campaign { get; }
 
 	/// <summary>Why the last edit run could not be made, or null.</summary>
 	public string? Failure { get; private set; }

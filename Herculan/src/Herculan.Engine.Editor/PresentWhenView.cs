@@ -27,9 +27,7 @@ public class PresentWhenView {
 	// The target given a variable row not yet filled, by Only when a campaign variable... or And also when....
 	private PresenceTarget? _adding;
 
-	// A number being typed, and the ImGui ID of the field it is for, until the field lets go.
-	private uint? _draftFor;
-	private int _draft;
+	private readonly NumberField _number = new();
 
 	/// <param name="editor">Makes the sets.</param>
 	/// <param name="links">Draws the links.</param>
@@ -220,7 +218,7 @@ public class PresentWhenView {
 
 		ImGui.SameLine();
 		ImGui.SetNextItemWidth(width * 0.45f);
-		if (Number("value", clause.Value, short.MinValue, short.MaxValue) is { } value && value != clause.Value) {
+		if (_number.Draw("##value", (target, index), clause.Value, short.MinValue, short.MaxValue) is { } value) {
 			Ask(target, rule, rule.WithVariable(index, clause with { Value = (short)value }));
 		}
 	}
@@ -256,7 +254,7 @@ public class PresentWhenView {
 		ImGui.Text("In about");
 		ImGui.SameLine();
 		ImGui.SetNextItemWidth(ScaledImGui.Scaled(48f));
-		if (Number("percent", chance.Percent, ChanceClause.MinPercent, ChanceClause.MaxPercent) is { } percent) {
+		if (_number.Draw("##percent", (target, "percent"), chance.Percent, ChanceClause.MinPercent, ChanceClause.MaxPercent) is { } percent) {
 			Ask(target, rule, rule.WithChance(ChanceClause.OfPercent(percent)));
 		}
 
@@ -318,11 +316,10 @@ public class PresentWhenView {
 
 		foreach (short condition in conditions) {
 			var words = entry.Variations.Where(variation => variation.Condition == condition).SelectMany(variation => variation.Words);
-			var rule = condition == RecordConditions.Always ? PresenceRule.Always : PresenceRules.ReadCondition(source, condition).Rule;
-			EditorText.Wrapped(_sentences.Variation(entry.Row, source.Schema.Aspects(entry.Row, words), rule));
+			EditorText.Wrapped(_sentences.Variation(entry.Row, source.Schema.Aspects(entry.Row, words), PresenceSentences.RuleOf(source, condition)));
 		}
 
-		EditorText.Note("An edit in this view does not change those details in those versions.");
+		EditorText.Note("An edit in this view does not change the details listed above.");
 	}
 
 	// The condition records behind it, collapsed: the condition every record carries, a choice of the mission's flag tests
@@ -412,31 +409,7 @@ public class PresentWhenView {
 		}
 	}
 
-	// A typed number for <field>, kept to <min>..<max>, its width set by the caller; answers the value when the field lets go
-	// after a change.
-	private int? Number(string field, int current, int min, int max) {
-		string label = $"##{field}";
-		uint id = ImGui.GetID(label);
-		if (_draftFor != null && _draftFor != id && !ImGui.IsAnyItemActive()) {
-			_draftFor = null;
-		}
-
-		int shown = _draftFor == id ? _draft : current;
-		if (ImGui.InputInt(label, ref shown, 0, 0)) {
-			_draftFor = id;
-			_draft = shown;
-		}
-
-		if (ImGui.IsItemDeactivatedAfterEdit() && _draftFor == id) {
-			_draftFor = null;
-			int value = Math.Clamp(_draft, min, max);
-			return value != current ? value : null;
-		}
-
-		return null;
-	}
-
-	// "Condition 5: flag 30 > 0", or with <separator> ' ' "condition 5 (flag 30 > 0)".
+	// "Condition 5: campaign variable 30 > 0", or with <separator> ' ' "condition 5 (campaign variable 30 > 0)".
 	private static string Name(MissionDocument source, short condition, char separator = ':') {
 		if (condition == RecordConditions.Always) {
 			return "Always";

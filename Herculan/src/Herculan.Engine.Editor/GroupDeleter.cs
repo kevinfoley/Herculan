@@ -54,8 +54,7 @@ public sealed class GroupDeleter : IEditorTool {
 			return GroupDeleteBlockers.Because(PointMover.GroupGone);
 		}
 
-		var source = _source;
-		var check = RosterDeletion.CheckGroup(source, group);
+		var check = RosterDeletion.CheckGroup(_source, group);
 		if (check.IsSquad) {
 			return GroupDeleteBlockers.Because("it is the player's squad, which every mission has.");
 		}
@@ -98,10 +97,9 @@ public sealed class GroupDeleter : IEditorTool {
 			return blockers.Fixed ?? "the mission references or needs it or a member; its Properties view says what.";
 		}
 
-		var source = _source;
 		MsnEdit change;
 		try {
-			change = _sync.Run(() => RosterDeletion.DeleteGroup(source, group));
+			change = _sync.Run(() => RosterDeletion.DeleteGroup(_source, group));
 		} catch (InvalidOperationException ex) {
 			return ex.Message;
 		}

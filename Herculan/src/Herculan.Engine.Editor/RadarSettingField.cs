@@ -5,18 +5,18 @@ namespace Herculan.Engine.Editor;
 
 /// <summary>
 /// A herc's Radar in its view, from its GUID's base, set through <see cref="RadarSettingEditor"/> as one undo step: on, or off
-/// outside a fight, and what that does to who sees it on radar. Then one sentence for each other version of the mission
+/// outside a fight, and what that does to who sees it on radar. Then one sentence for each other condition of the mission
 /// that states the other setting.
 /// </summary>
 public abstract class RadarSettingField {
-	private const int HercRow = 12;
+	private const int HercRow = MissionSchema.MechRow;
 
 	private readonly RadarSettingEditor _editor;
 
 	private readonly PresenceSentences _sentences;
 
 	/// <param name="editor">Sets the radar.</param>
-	/// <param name="sentences">Says when a version of the mission is played.</param>
+	/// <param name="sentences">Says when a condition holds.</param>
 	protected RadarSettingField(RadarSettingEditor editor, PresenceSentences sentences) {
 		_editor = editor;
 		_sentences = sentences;
@@ -62,7 +62,7 @@ public abstract class RadarSettingField {
 
 	private static string Label(bool on) => on ? "On" : "Off outside a fight";
 
-	// One sentence per other version that states another setting, from the records of the GUID under other conditions.
+	// One sentence per other condition that states another setting, from the records of the GUID under other conditions.
 	private void DrawOverrides(MissionDocument source, short guid) {
 		var overrides = RadarSettings.Overrides(source, guid);
 		if (overrides.Count == 0) {
@@ -70,10 +70,9 @@ public abstract class RadarSettingField {
 		}
 
 		foreach (var set in overrides) {
-			var rule = set.Condition == RecordConditions.Always ? PresenceRule.Always : PresenceRules.ReadCondition(source, set.Condition).Rule;
-			EditorText.Wrapped($"Its radar is \"{Label(set.Value != 0)}\" {_sentences.Occasion(rule)}.");
+			EditorText.Wrapped($"Its radar is \"{Label(set.Value != 0)}\" {_sentences.Occasion(PresenceSentences.RuleOf(source, set.Condition))}.");
 		}
 
-		EditorText.Note("A change here does not change it in those versions.");
+		EditorText.Note("Editing the radar here does not change the settings listed above.");
 	}
 }

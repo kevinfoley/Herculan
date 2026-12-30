@@ -267,7 +267,9 @@ public sealed class MissionBundle {
 	/// <summary>
 	/// The bundle file for a mission (no extension): its <c>.MSN</c>, its text in
 	/// each language the texts hold, by extension with its dot, the about text unless it is null or
-	/// blank, and the zone's header and heightmap unless it is null, each under the mission's name.
+	/// blank, and the zone's header and heightmap unless it is null, each under the mission's name. Throws
+	/// <see cref="InvalidOperationException"/> for a file larger than <see cref="Read(byte[], IReadOnlyCollection{string}, out string?)"/>
+	/// takes.
 	/// </summary>
 	/// <param name="name">The mission's name.</param>
 	/// <param name="msn">The <c>.MSN</c> bytes.</param>
@@ -279,25 +281,29 @@ public sealed class MissionBundle {
 			ZoneFiles? zone, Es1ZoneDat? es1Zone = null) {
 		using var buffer = new MemoryStream();
 		using (var archive = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true)) {
-			Add(MissionExtension, msn);
+			Add(MissionExtension, msn, MaxEntrySize);
 			foreach (var (extension, text) in texts) {
-				Add(extension.ToUpperInvariant(), text);
+				Add(extension.ToUpperInvariant(), text, MaxEntrySize);
 			}
 
 			if (about is { IsBlank: false }) {
-				Add(MissionAbout.Extension, about.Write());
+				Add(MissionAbout.Extension, about.Write(), MissionAbout.MaxSize);
 			}
 
 			if (zone != null) {
-				Add(ZoneFiles.HeaderExtension, zone.WriteHeader());
-				Add(ZoneFiles.HeightmapExtension, zone.WriteHeightmap());
+				Add(ZoneFiles.HeaderExtension, zone.WriteHeader(), ZoneFiles.MaxHeightmapSize);
+				Add(ZoneFiles.HeightmapExtension, zone.WriteHeightmap(), ZoneFiles.MaxHeightmapSize);
 			}
 
 			if (es1Zone != null) {
-				Add(Es1OwnZone.Extension, Es1OwnZone.Write(es1Zone));
+				Add(Es1OwnZone.Extension, Es1OwnZone.Write(es1Zone), Es1OwnZone.MaxSize);
 			}
 
-			void Add(string extension, byte[] bytes) {
+			void Add(string extension, byte[] bytes, int limit) {
+				if (bytes.Length > limit) {
+					throw new InvalidOperationException(TooLarge(name + extension, limit));
+				}
+
 				using var stream = archive.CreateEntry(name + extension, CompressionLevel.Optimal).Open();
 				stream.Write(bytes);
 			}
@@ -309,7 +315,7 @@ public sealed class MissionBundle {
 	// The entry inflated, or null when it claims, or inflates to, more than <limit> bytes: its own claim is checked first and
 	// then not trusted, since the reader inflates whatever the compressed data holds.
 	private static byte[]? ReadEntry(ZipArchiveEntry entry, int limit, out string? failure) {
-		failure = $"{entry.FullName} is larger than the {limit / 1024} KB a bundle's file may be.";
+		failure = TooLarge(entry.FullName, limit);
 		if (entry.Length > limit) {
 			return null;
 		}
@@ -322,6 +328,8 @@ public sealed class MissionBundle {
 		failure = null;
 		return bytes;
 	}
+
+	private static string TooLarge(string file, int limit) => $"{file} is larger than the {limit / 1024} KB a bundle's file may be.";
 
 	// The stream read to its end, or null once it passes <limit> bytes.
 	private static byte[]? ReadCapped(Stream stream, int limit) {

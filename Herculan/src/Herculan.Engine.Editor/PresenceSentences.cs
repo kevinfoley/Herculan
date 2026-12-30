@@ -22,7 +22,7 @@ public sealed class PresenceSentences(CampaignVariableLabels labels) {
 
 	/// <summary>The whole sentence: "Present: always.", "Present only when ... .", "Present in about 50% of loads."; for null, that it varies.</summary>
 	public string Presence(PresenceRule? rule) => rule switch {
-		null => "Present only in some versions of the mission.",
+		null => "Present only in some loads.",
 		{ IsAlways: true } => "Present: always.",
 		{ Variables.Count: 0 } => $"Present {Clauses(rule)}.",
 		_ => $"Present only when {Clauses(rule)}.",
@@ -52,15 +52,21 @@ public sealed class PresenceSentences(CampaignVariableLabels labels) {
 
 	/// <summary>
 	/// When a variation's rule holds, as it reads after what changes: "when campaign variable 30 is more than
-	/// 0", "in about 50% of loads", "in some versions of the mission" for null.
+	/// 0", "in about 50% of loads", "in some loads" for null.
 	/// </summary>
 	/// <param name="rule">The rule, or null for none.</param>
 	public string Occasion(PresenceRule? rule) => rule switch {
-		null => "in some versions of the mission",
-		{ IsAlways: true } => "in every version of the mission",
+		null => "in some loads",
+		{ IsAlways: true } => "in every load",
 		{ Variables.Count: 0 } => Clauses(rule),
 		_ => $"when {Clauses(rule)}",
 	};
+
+	/// <summary>The rule a row-1 condition states, always for none, or null when no rule states it.</summary>
+	/// <param name="source">The mission.</param>
+	/// <param name="condition">The row-1 GUID, or <see cref="RecordConditions.Always"/>.</param>
+	public static PresenceRule? RuleOf(MissionDocument source, short condition) =>
+		condition == RecordConditions.Always ? PresenceRule.Always : PresenceRules.ReadCondition(source, condition).Rule;
 
 	/// <summary>
 	/// A debrief outcome's or loss case's heading: "When the mission was won and campaign variable 250 is 1", its variables

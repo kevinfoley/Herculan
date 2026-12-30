@@ -42,8 +42,6 @@ public sealed class TeamField {
 		ImGui.EndGroup();
 		if (ofMember) {
 			EditorText.Tooltip("Team controlled by group.");
-		} else if (reason != null && !group.IsSquad) {
-			EditorText.Reason(reason);
 		} else if (reason == null && group.Members.Count > 1) {
 			EditorText.Note($"All {group.Members.Count} members change with it.");
 		}

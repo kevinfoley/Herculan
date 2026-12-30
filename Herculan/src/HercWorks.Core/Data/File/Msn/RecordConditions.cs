@@ -98,8 +98,8 @@ public readonly record struct PresenceRecord(MsnRecordId Record, short Condition
 /// members (docs/retail/shell/main-menu.md#starting-a-practice-mission, docs/es1/formats/msn-mission-file.md#the-squad), and the editor leaves their presence alone, as it
 /// leaves their wiring (the editor's choice).</item>
 /// <item>The conditions offered are flag tests and ranges over a draw (<see cref="Offered"/>). A draw holds whenever it is
-/// made, and a random table and the ranges over it are what random table keys pick by, which the editor does not author
-/// (<see cref="ConditionEditing.InRandomTable"/>).</item>
+/// made, and a random table and the ranges over it are what random table keys pick by
+/// (<see cref="ConditionEditing.InRandomTable"/>), which <see cref="RandomTableEditing"/> edits.</item>
 /// <item>A Present when stated as clauses, which builds and cleans up the conditions behind it, is <see cref="PresenceRules"/>.</item>
 /// </list>
 /// </summary>
@@ -151,8 +151,10 @@ public static class RecordConditions {
 	/// The reason given for a target when the mission has no record of it: a guard only, since the editor
 	/// clears a selection whose record an edit removes.
 	/// </summary>
-	/// <param name="target">The target.</param>
-	public static string Gone(PresenceTarget target) => "Not found.";
+	public const string Gone = "Not found.";
+
+	/// <summary>The reason given for a target whose records carry different conditions.</summary>
+	public const string DifferentConditions = "Its records carry different conditions.";
 
 	/// <summary>Why a record of the player's squad has no presence of its own, as <see cref="WhyFixed"/> gives it.</summary>
 	public const string SquadPresence = "The squad is built from group 0's members, so its presence is not set here.";
@@ -163,7 +165,7 @@ public static class RecordConditions {
 	public static string? WhyFixed(MissionDocument document, PresenceTarget target) {
 		var records = Records(document, target);
 		if (records.Count == 0) {
-			return Gone(target);
+			return Gone;
 		}
 
 		if (target.InSquad(document)) {
@@ -174,7 +176,7 @@ public static class RecordConditions {
 			return reason;
 		}
 
-		return Shared(document, target) == null ? "Its records carry different conditions." : null;
+		return Shared(document, target) == null ? DifferentConditions : null;
 	}
 
 	/// <summary>
@@ -187,7 +189,7 @@ public static class RecordConditions {
 	public static string? WhyNoPresence(MissionDocument document, PresenceTarget target, short condition) =>
 		WhyFixed(document, target)
 			?? (condition == Always ? null
-				: ConditionEditing.IndexOf(document, condition) == null ? "Not found."
+				: ConditionEditing.IndexOf(document, condition) == null ? Gone
 				: !Offered(document, condition) ? $"Condition {condition} is not a flag test or a range over a draw."
 				: null);
 

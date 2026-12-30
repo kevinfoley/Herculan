@@ -160,7 +160,7 @@ public abstract class CustomMissionStore(string installRoot, string missionFolde
 	/// <param name="import">The import <see cref="ReadImport"/> made.</param>
 	public static void Import(CustomMissionImport import) {
 		Directory.CreateDirectory(Path.GetDirectoryName(import.Destination)!);
-		File.WriteAllBytes(import.Destination, import.Bytes);
+		LooseMissionFiles.Replace(import.Destination, import.Bytes);
 	}
 
 	/// <summary>Every <c>.hcm</c> in a folder, or none without the folder.</summary>

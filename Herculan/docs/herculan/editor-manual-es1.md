@@ -3,7 +3,7 @@
 ## The panels
 
 - **"Mission"** lists what the mission holds: its groups with their members, its trigger areas, triggers, routes, conditions and random tables. Select an entry to show it in "Properties". Its "Problems" list says what would go wrong in play and what to change.
-- **"Toolbox"** adds things to the mission. "Routes" and "Trigger Areas" place them with clicks on the ground. "Hercs", "Flyers" and "Structures" list the units: drag one onto the ground to add it.
+- **"Toolbox"** adds things to the mission. "Routes" and "Trigger Areas" place them with clicks on the ground. "HERCs", "Flyers" and "Structures" list the units: drag one onto the ground to add it.
 - **"Properties"** is where you view and edit the selected unit, group, route, trigger area, trigger or condition.
 - **"Mission Settings"** (Mission Settings > General) sets the [mission type](#winning-the-mission), the [theater and zone](#theaters-and-zones), and what the mission says [about itself](editor-manual-shared.md#sharing-a-mission).
 - **"Mission Text"** (Mission Settings > Text) holds the [briefing, objectives and debriefings](#mission-text).

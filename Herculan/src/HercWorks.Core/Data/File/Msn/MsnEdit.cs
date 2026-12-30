@@ -15,9 +15,6 @@ public sealed class MsnEdit {
 	/// <summary>The rows the edit changed, in order.</summary>
 	public IEnumerable<int> Rows => _parts.Keys.OfType<RowPart>().Select(part => part.Row).Order();
 
-	/// <summary>Whether the edit changed the mission's text.</summary>
-	public bool ChangesText => _parts.Keys.Any(part => part.IsText);
-
 	/// <summary>
 	/// Edits made one after another, as one: each part as the first edit to change it found it, and as the last left it.
 	/// </summary>
@@ -48,9 +45,6 @@ public sealed class MsnEdit {
 /// (<see cref="RowPart"/>), or what a game's document holds besides. Two parts that are equal are the same part.
 /// </summary>
 internal abstract record DocumentPart {
-	/// <summary>Whether the part is the mission's text.</summary>
-	public virtual bool IsText => false;
-
 	/// <summary>The part as it stands, sharing nothing an edit changes in place.</summary>
 	/// <param name="document">The document.</param>
 	public abstract object? Copy(MissionDocument document);

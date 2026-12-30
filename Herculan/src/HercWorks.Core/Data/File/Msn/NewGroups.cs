@@ -11,8 +11,8 @@ namespace HercWorks.Core.Data.File.Msn;
 /// (<c>records</c>, crossed with <c>structures --type all</c>). Each count is beside its constant.
 /// </summary>
 internal static class NewGroups {
-	private const int OrderRow = 15;
-	private const int GroupRow = 16;
+	private const int OrderRow = Es2MissionSchema.OrderRow;
+	private const int GroupRow = MissionSchema.GroupRow;
 
 	/// <summary>
 	/// Formation 0: 283 of the 433 HERC group records (3 in 146), 61 of the 76 flyer group records (3 in 13) and 12 of the
@@ -74,7 +74,7 @@ internal static class NewGroups {
 
 		short squad = document.Layout.Squad;
 		if (squad == -1) {
-			throw new InvalidOperationException("The mission has no group 0, the player's squad, for the new group to hunt.");
+			throw new InvalidOperationException("The mission has no player's squad for the new group to hunt.");
 		}
 
 		return (HercGroups.SearchDestroy, HercGroups.GroupSubject, squad);
@@ -199,7 +199,7 @@ internal static class NewGroups {
 			string notKind, string past) =>
 		document.Layout.Entry<MissionGroup164>(group)?.Fields.MemberKind != memberKind ? notKind
 			: slot < 0 || slot > lastSlot ? past
-			: !document.MemberSlotFree(group, slot) ? "Another version of the mission has a member in this place."
+			: !document.MemberSlotFree(group, slot) ? "This place is filled under another condition."
 			: null;
 
 	/// <summary>

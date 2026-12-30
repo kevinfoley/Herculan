@@ -42,7 +42,7 @@ internal sealed class Es2MissionNames : MissionNames {
 			return base.Who(trigger);
 		}
 
-		short target = Es2ActionEditing.TargetBlock(fields.Type) is { } block && Layout.Entry(block + 5, fields.TargetRef) != null
+		short target = Es2ActionEditing.TargetRow(fields.Type) is { } row && Layout.Entry(row, fields.TargetRef) != null
 			? fields.TargetRef
 			: (short)-1;
 		return fields.Type switch {
@@ -128,7 +128,7 @@ internal sealed class Es2MissionNames : MissionNames {
 	public RecordName Objective(int record) =>
 		Layout.Objectives.FirstOrDefault(objective => objective.Index == record) is { } found
 			? Objective(found)
-			: new RecordName("An objective not in the mission");
+			: new RecordName("A win or lose condition not in the mission");
 
 	/// <summary>
 	/// What an objective asks, as one sentence: whether it must or must not happen, then its subject and its
@@ -167,7 +167,7 @@ internal sealed class Es2MissionNames : MissionNames {
 
 		string subject = fields.SubjectKind switch {
 			ObjectiveEditing.HercSubject => Object(new ObjectKey(MissionSchema.MechRow, fields.SubjectRef)).Full,
-			2 => Object(new ObjectKey(MissionSchema.FlyerRow, fields.SubjectRef)).Full,
+			ObjectiveEditing.FlyerSubject => Object(new ObjectKey(MissionSchema.FlyerRow, fields.SubjectRef)).Full,
 			ObjectiveEditing.StructureSubject => Object(new ObjectKey(MissionSchema.StructureRow, fields.SubjectRef)).Full,
 			_ => $"an unknown subject ({fields.SubjectKind})",
 		};

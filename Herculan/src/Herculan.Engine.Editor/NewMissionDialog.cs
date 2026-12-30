@@ -151,7 +151,7 @@ public abstract class NewMissionDialog {
 		ImGui.EndTable();
 		Spacer();
 
-		int chosen = Buttons("Create", "Cancel");
+		int chosen = EditorDialog.Buttons("Create", "Cancel");
 		if ((chosen == 0 || entered) && CanCreate) {
 			string name = _typedName.Trim().ToUpperInvariant();
 			_problem = _saving.WhyNotNewName(name);
@@ -163,7 +163,7 @@ public abstract class NewMissionDialog {
 					_request = Request(name);
 				}
 			}
-		} else if (chosen == 1 || ImGui.IsKeyPressed(ImGuiKey.Escape)) {
+		} else if (chosen == 1 || EditorDialog.EscapePressed) {
 			Close();
 		}
 	}
@@ -172,7 +172,7 @@ public abstract class NewMissionDialog {
 		string name = _typedName.Trim().ToUpperInvariant();
 		ImGui.TextWrapped(_saving.ReplaceQuestion(name) + " It is replaced when the new mission is saved.");
 		Spacer();
-		switch (Buttons("Replace", "Cancel")) {
+		switch (EditorDialog.Buttons("Replace", "Cancel")) {
 			case 0:
 				_askingReplace = false;
 				_request = Request(name);
@@ -181,7 +181,7 @@ public abstract class NewMissionDialog {
 				_askingReplace = false;
 				break;
 			default:
-				if (ImGui.IsKeyPressed(ImGuiKey.Escape)) {
+				if (EditorDialog.EscapePressed) {
 					_askingReplace = false;
 				}
 
@@ -195,22 +195,6 @@ public abstract class NewMissionDialog {
 		}
 	}
 
-	// A row of buttons; the index of the one clicked, or -1.
-	private static int Buttons(params string[] labels) {
-		int clicked = -1;
-		for (int i = 0; i < labels.Length; i++) {
-			if (i > 0) {
-				ImGui.SameLine();
-			}
-
-			if (ImGui.Button(labels[i], new Vector2(ScaledImGui.Scaled(110f), 0f))) {
-				clicked = i;
-			}
-		}
-
-		return clicked;
-	}
-
-	/// <summary>Leaves a gap between the dialog's parts.</summary>
-	protected static void Spacer() => ImGui.Dummy(new Vector2(0f, ScaledImGui.Scaled(6f)));
+	/// <inheritdoc cref="EditorDialog.Spacer"/>
+	protected static void Spacer() => EditorDialog.Spacer();
 }

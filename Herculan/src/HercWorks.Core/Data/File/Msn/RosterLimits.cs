@@ -14,9 +14,9 @@ namespace HercWorks.Core.Data.File.Msn;
 /// their blocks from their counts, so a mission may hold more of them than any retail one.
 /// </summary>
 public static class RosterLimits {
-	private const int MechRow = 12;
-	private const int FlyerRow = 13;
-	private const int BaseRow = 14;
+	private const int MechRow = MissionSchema.MechRow;
+	private const int FlyerRow = MissionSchema.FlyerRow;
+	private const int BaseRow = MissionSchema.StructureRow;
 
 	/// <summary>The slots a roster row (12 HERCs, 13 flyers, 14 structures and ground vehicles) takes.</summary>
 	/// <param name="layout">The mission layout.</param>

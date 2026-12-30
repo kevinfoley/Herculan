@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Numerics;
 using HercWorks.Core.Data.File.Msn;
 using Herculan.Engine.Platform;
@@ -94,7 +95,7 @@ public sealed class RandomTableView {
 			ImGui.Text($"{i + 1}.");
 			ImGui.SameLine();
 			if (why != null) {
-				ImGui.TextUnformatted($"{percents[i]:0.#}%");
+				ImGui.TextUnformatted(string.Create(CultureInfo.InvariantCulture, $"{percents[i]:0.#}%"));
 			} else {
 				ImGui.SetNextItemWidth(ScaledImGui.Scaled(RandomTableChances.FieldWidth));
 				if (_chances.Field($"chance{table.Guid}.{i}", percents[i]) is { } typed) {

@@ -29,6 +29,9 @@ public abstract class MissionDocument {
 	private const int AreaRow = MissionSchema.AreaRow;
 	private const int GroupRow = MissionSchema.GroupRow;
 
+	/// <summary>Why a field cannot be unset, or a thing's own value taken away, while a random table's template supplies one.</summary>
+	public const string TemplateSupplies = "A random table supplies it, so it cannot be taken away.";
+
 	/// <summary>The edits made so far inside <see cref="Change"/>, or null outside one.</summary>
 	private List<MsnEdit>? _change;
 
@@ -56,17 +59,25 @@ public abstract class MissionDocument {
 	/// <param name="row">The row.</param>
 	public Array Row(int row) => Schema.Row(row).Get(Mission);
 
-	/// <summary>Builds <see cref="Layout"/> from the records, and whatever else the game's document keeps in step with them.</summary>
+	/// <summary>
+	/// Builds <see cref="Layout"/> from the records, and whatever else the game's document keeps in step with them; inside a
+	/// <see cref="Change"/> the layout alone, which its later edits read, the rest being built once at the change's end.
+	/// </summary>
 	private protected void Rebuild() {
 		_naming = null;
 		Layout = BuildLayout();
-		Rebuilt();
+		if (_change == null) {
+			Rebuilt();
+		}
 	}
 
 	/// <summary>The layout of the records as they stand.</summary>
 	private protected abstract MissionLayout BuildLayout();
 
-	/// <summary>Brings what the game's document derives from the records up to date, once <see cref="Layout"/> is built.</summary>
+	/// <summary>
+	/// Brings what the game's document derives from the records up to date, once <see cref="Layout"/> is built: after each edit
+	/// made alone, and once for all the edits of a <see cref="Change"/>, none of which may read it.
+	/// </summary>
 	private protected abstract void Rebuilt();
 
 	// ---- Lookups ----------------------------------------------------------------------------------
@@ -79,6 +90,16 @@ public abstract class MissionDocument {
 	/// <param name="field">The field.</param>
 	/// <param name="guid">The GUID of the record.</param>
 	public bool SuppliedByTemplate(MsnField field, short guid) => EntryOf(field.Row, guid).Supplier(field.Word).CopiedFrom != null;
+
+	/// <summary>
+	/// Whether the option the layout shows for a random table a GUID's base picks from sets a field, so that the field unset in
+	/// every record of the GUID takes the template's value. Unlike <see cref="SuppliedByTemplate"/> it holds under an overlay
+	/// that sets the field over the template's. Throws as <see cref="SetField"/> does for a GUID no record carries.
+	/// </summary>
+	/// <param name="field">The field.</param>
+	/// <param name="guid">The GUID of the record.</param>
+	public bool TemplateSets(MsnField field, short guid) => EntryOf(field.Row, guid).Presence.Picks.Any(pick =>
+		pick.Shown?.Record is { } option && RecordAt(option) is { } template && field.Get(template) != field.Unset);
 
 	/// <summary>The GUID-keyed record an id names, or null for one of a row that has no GUID.</summary>
 	/// <param name="id">The record's id.</param>
@@ -217,6 +238,9 @@ public abstract class MissionDocument {
 		var made = _change = new List<MsnEdit>();
 		try {
 			edits();
+			if (made.Count > 0) {
+				Rebuilt();
+			}
 		} catch {
 			_change = null;
 			for (int i = made.Count - 1; i >= 0; i--) {
@@ -289,7 +313,7 @@ public abstract class MissionDocument {
 	/// <summary>
 	/// The point the fields being moved should name to stand together at a position: the same
 	/// GUID, its record rewritten, when those fields are all that name it (<see cref="CountPointRefs"/>), it has one
-	/// record of its own and no other point copies that record; otherwise a point appended with a new GUID (<see cref="Append"/>), which nothing else names.
+	/// record of its own, which is no option of a random table, and no other point copies that record; otherwise a point appended with a new GUID (<see cref="Append"/>), which nothing else names.
 	/// </summary>
 	/// <param name="point">The row-6 GUID the fields name now.</param>
 	/// <param name="moving">How many of the fields naming it are being moved.</param>
@@ -301,7 +325,7 @@ public abstract class MissionDocument {
 		var points = Mission.Points;
 		if (point != -1 && points.Count(record => record.GUID == point) == 1 && CountPointRefs(point) == moving
 				&& Array.Find(points, record => record.GUID == point) is { RandomTableKey: -1, SumFlag: 0 } own
-				&& PointsMovedWith(point).Count == 1) {
+				&& RandomTableEditing.TableOfRange(this, own.ConditionRef) == null && PointsMovedWith(point).Count == 1) {
 			var before = Begin(PointRow);
 			own.X = x;
 			own.Y = y;
@@ -325,7 +349,7 @@ public abstract class MissionDocument {
 		var source = EntryOf(field.Row, guid).Supplier(field.Word);
 		if (value == field.Unset) {
 			if (source.CopiedFrom != null) {
-				throw new InvalidOperationException($"A template supplies that field of row {field.Row}'s GUID {guid}, and an overlay cannot unset it.");
+				throw new InvalidOperationException(TemplateSupplies);
 			}
 
 			var unsetting = Begin(field.Row);
@@ -370,7 +394,7 @@ public abstract class MissionDocument {
 		if (field.Get(EntryOf(field.Row, guid).Fields) != field.Unset) {
 			edit.WriteTo(this, after: false);
 			Rebuild();
-			throw new InvalidOperationException($"A template supplies that field of row {field.Row}'s GUID {guid}, and an overlay cannot unset it.");
+			throw new InvalidOperationException(TemplateSupplies);
 		}
 
 		return edit;
@@ -481,12 +505,7 @@ public abstract class MissionDocument {
 	/// <param name="record">The record to append.</param>
 	/// <param name="guid">The new GUID.</param>
 	public MsnEdit Append(int row, MapObject record, out short guid) {
-		short largest = Records(row).Select(existing => existing.GUID).DefaultIfEmpty((short)-1).Max();
-		if (largest == short.MaxValue) {
-			throw new InvalidOperationException($"Row {row}'s GUIDs already reach {short.MaxValue}.");
-		}
-
-		guid = (short)(largest + 1);
+		guid = NextGuid(row);
 		record.GUID = guid;
 		var before = Begin(row);
 		Add(row, record);
@@ -509,12 +528,7 @@ public abstract class MissionDocument {
 			throw new InvalidOperationException($"Row {row} has no record with GUID {guid}.");
 		}
 
-		short largest = Records(row).Max(existing => existing.GUID);
-		if (largest == short.MaxValue) {
-			throw new InvalidOperationException($"Row {row}'s GUIDs already reach {short.MaxValue}.");
-		}
-
-		copy = (short)(largest + 1);
+		copy = NextGuid(row);
 		var before = Begin(row);
 		foreach (var record in records) {
 			var copied = (MapObject)MsnRows.CopyRecord(record);
@@ -681,6 +695,15 @@ public abstract class MissionDocument {
 	/// <param name="row">The row.</param>
 	internal IEnumerable<MapObject> Records(int row) => Row(row).Cast<MapObject>();
 
+	/// <summary>The GUID a new record of a row takes: the row's largest plus one, 0 for a row with none.</summary>
+	/// <param name="row">The row.</param>
+	internal short NextGuid(int row) {
+		short largest = Records(row).Select(existing => existing.GUID).DefaultIfEmpty((short)-1).Max();
+		return largest == short.MaxValue
+			? throw new InvalidOperationException($"Row {row}'s GUIDs already reach {short.MaxValue}.")
+			: (short)(largest + 1);
+	}
+
 	private protected void Add(int row, object record) {
 		var records = Row(row);
 		var grown = Array.CreateInstance(records.GetType().GetElementType()!, records.Length + 1);
@@ -751,6 +774,20 @@ public abstract class MissionDocument {
 		bool unkeyed = row is >= MissionSchema.MechRow and <= MissionSchema.StructureRow
 			&& Schema.Words(record!)[MissionSchema.RandomTableKeyWord] == -1;
 		return last.Index > supplier.Index && entry.Base.Contains(last) && unkeyed ? record : null;
+	}
+
+	/// <summary>
+	/// What <paramref name="parse"/> reads. Throws <see cref="InvalidDataException"/> when it reads nothing, runs past the end of
+	/// its bytes or meets a count below 0.
+	/// </summary>
+	/// <param name="parse">Reads one of the mission's files.</param>
+	/// <param name="failure">What the exception says.</param>
+	private protected static T Parsed<T>(Func<T?> parse, string failure) where T : class {
+		try {
+			return parse() ?? throw new InvalidDataException(failure);
+		} catch (Exception ex) when (ex is IndexOutOfRangeException or ArgumentException or OverflowException) {
+			throw new InvalidDataException(failure, ex);
+		}
 	}
 }
 

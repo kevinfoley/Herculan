@@ -27,10 +27,6 @@ public abstract class MissionLayout {
 	private const int ConditionRow = MissionSchema.ConditionRow;
 	private const int SettingsRow = MissionSchema.HeaderRow;
 
-	/// <summary>Row 1's types: a range over a draw or a table, and a random table (docs/retail/formats/msn-mission-file.md#the-conditions--row-1).</summary>
-	private const short RangeType = 2;
-	private const short TableType = 3;
-
 	private readonly Dictionary<int, List<LayoutEntry>> _rows = new();
 	private readonly Dictionary<(int Row, short Guid), LayoutEntry> _entries = new();
 	private readonly List<LayoutCondition> _conditions = new();
@@ -191,13 +187,13 @@ public abstract class MissionLayout {
 	/// <param name="conditions">The row-1 conditions.</param>
 	/// <param name="row">The user's row as words.</param>
 	private static LayoutPick Pick(MsnRecordId user, short key, MissionCondition14[] conditions, short[][] row) {
-		var table = conditions.FirstOrDefault(record => record.Type == TableType && record.FlagIndexOrRangeLower == key);
+		var table = conditions.FirstOrDefault(record => record.Type == ConditionEditing.RandomTable && record.FlagIndexOrRangeLower == key);
 		if (table == null) {
 			return new LayoutPick(user, key, -1, []);
 		}
 
 		var options = new List<LayoutOption>();
-		foreach (var range in conditions.Where(record => record.Type == RangeType && record.ConditionRef == table.GUID)) {
+		foreach (var range in conditions.Where(record => record.Type == ConditionEditing.Range && record.ConditionRef == table.GUID)) {
 			MsnRecordId? record = null;
 			for (int i = 0; i < user.Index; i++) {
 				if (row[i][MissionSchema.ConditionWord] == range.GUID) {

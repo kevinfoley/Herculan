@@ -36,7 +36,7 @@ internal sealed class Es2GroupView : GroupView {
 	}
 
 	/// <inheritdoc/>
-	protected override void DrawSquad() => _machine.DrawSquad();
+	protected override void DrawSquad() => _machine.DrawSquad(_links);
 
 	/// <inheritdoc/>
 	protected override string ArrivalNote(PlannedGroup group) {
@@ -92,7 +92,7 @@ internal sealed class Es2GroupView : GroupView {
 		} else if (asked && group.Pad is { } pad) {
 			EditorText.Wrapped($"It lays its concrete pad on the ground tile under it, {MeasureText.Metres(pad.Layout.TileSize)} square.");
 			EditorText.Note("Its structures stand at a fixed spot in that tile, so a move within the tile changes nothing and a "
-				+ "move into the next one jumps a whole tile. The ground under the pad is levelled.");
+				+ "move into the next one jumps a whole tile. The ground under the pad is leveled.");
 		} else if (asked) {
 			EditorText.Note("It lays none while the group has no structure.");
 		}

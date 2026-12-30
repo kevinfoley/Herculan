@@ -37,6 +37,9 @@ public sealed class LoadoutPresetView {
 	private string _typedName = "";
 	private string _deleting = "";
 
+	// Why the prompt's preset could not be written, or null.
+	private string? _failure;
+
 	public LoadoutPresetView(MachineFitter fitter, LoadoutPresets presets) {
 		_fitter = fitter;
 		_presets = presets;
@@ -166,13 +169,14 @@ public sealed class LoadoutPresetView {
 				break;
 			case Prompt.Overwrite:
 				EditorText.Wrapped($"A preset named \"{_typedName.Trim()}\" already exists for {chassisName}.");
+				Refused("Not saved: ");
 				switch (Buttons("Overwrite")) {
 					case true:
-						_presets.Save(type, _typedName, fitted);
-						Close();
+						Finish(_presets.Save(type, _typedName, fitted));
 						break;
 					case false:
 						// Back to the name, as typed.
+						_failure = null;
 						_prompt = Prompt.Name;
 						break;
 				}
@@ -180,10 +184,10 @@ public sealed class LoadoutPresetView {
 				break;
 			case Prompt.Delete:
 				EditorText.Wrapped($"Delete the preset \"{_deleting}\" for {chassisName}?");
+				Refused("Not deleted: ");
 				switch (Buttons("Delete")) {
 					case true:
-						_presets.Delete(type, _deleting);
-						Close();
+						Finish(_presets.Delete(type, _deleting));
 						break;
 					case false:
 						Close();
@@ -215,6 +219,7 @@ public sealed class LoadoutPresetView {
 		ImGui.SetNextItemWidth(-1f);
 		bool entered = ImGui.InputText("##name", ref _typedName, MaxName, ImGuiInputTextFlags.EnterReturnsTrue);
 		bool named = _typedName.Trim().Length > 0;
+		Refused("Not saved: ");
 		Span<float> widths = [ButtonRow.LabelWidth("Save"), ButtonRow.LabelWidth("Cancel")];
 		var row = new ButtonRow(widths);
 		ImGui.BeginDisabled(!named);
@@ -223,10 +228,10 @@ public sealed class LoadoutPresetView {
 		bool cancel = row.Button("Cancel");
 		if ((save || entered) && named) {
 			if (_presets.Find(type, _typedName) != null) {
+				_failure = null;
 				_prompt = Prompt.Overwrite;
 			} else {
-				_presets.Save(type, _typedName, fitted);
-				Close();
+				Finish(_presets.Save(type, _typedName, fitted));
 			}
 		} else if (cancel || ImGui.IsKeyPressed(ImGuiKey.Escape)) {
 			Close();
@@ -247,6 +252,22 @@ public sealed class LoadoutPresetView {
 		_prompt = prompt;
 		_owner = (guid, option);
 		_raised = false;
+		_failure = null;
+	}
+
+	// Closes the prompt once its preset is written, or keeps it up to say why it was not.
+	private void Finish(string? failure) {
+		_failure = failure;
+		if (failure == null) {
+			Close();
+		}
+	}
+
+	// Why the preset could not be written, after <lead>.
+	private void Refused(string lead) {
+		if (_failure != null) {
+			EditorText.Problem(lead + _failure);
+		}
 	}
 
 	private void Close() {

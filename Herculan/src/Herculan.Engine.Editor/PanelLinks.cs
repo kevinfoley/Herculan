@@ -79,7 +79,7 @@ public class PanelLinks {
 		}
 	}
 
-	/// <summary>A group by its team and roster alone, as a reference list or a sentence shows it: "Cybrid hercs (group 5)".</summary>
+	/// <summary>A group by its team and roster alone, as a reference list or a sentence shows it: "Group 5: Cybrid HERCs".</summary>
 	public void ShortLayoutGroup(short guid, float reserve = 0f) {
 		if (_index.Group(guid) != null) {
 			Link(Names.GroupBrief(guid), new GroupSelection(guid), reserve);

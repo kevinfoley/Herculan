@@ -22,7 +22,7 @@ public static class MissionMovieEditing {
 	/// <summary>The movie id that plays nothing (docs/retail/shell/movies-and-sound.md#the-shells-movies).</summary>
 	public const short None = -1;
 
-	private const int MovieRow = 3;
+	private const int MovieRow = Es2MissionSchema.MovieRow;
 
 	/// <summary>The row-3 GUID a mission's briefing or debrief references, <c>-1</c> for none.</summary>
 	/// <param name="document">The mission document.</param>

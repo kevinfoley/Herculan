@@ -9,7 +9,7 @@ namespace Herculan.Engine.Editor;
 /// undo step: a structure's or ground vehicle's as a percentage of every part's health
 /// (docs/retail/simulation/structure-behaviour.md#starting-condition), a herc's as a choice of the bands the game damages it
 /// by (docs/retail/simulation/component-damage.md#starting-condition--mech_applystartingcondition-004178e8). Then one sentence
-/// for each other version of the mission that states another value, which is how the campaign carries a structure's
+/// for each other condition of the mission that states another value, which is how the campaign carries a structure's
 /// destruction into a later mission (docs/retail/campaign-continuity.md). A flyer's record has none.
 /// </summary>
 public sealed class StartingConditionField {
@@ -33,9 +33,7 @@ public sealed class StartingConditionField {
 	private readonly StartingConditionEditor _editor;
 	private readonly PresenceSentences _sentences;
 
-	// A percentage being typed, and the GUID of the structure it is for, until the field lets go.
-	private short? _draftFor;
-	private int _draft;
+	private readonly NumberField _number = new();
 
 	public StartingConditionField(StartingConditionEditor editor, PresenceSentences sentences) {
 		_editor = editor;
@@ -89,29 +87,16 @@ public sealed class StartingConditionField {
 
 	// The percentage, typed, applied when the field lets go, and what it does: on the field's hover when undamaged, else as a note.
 	private void DrawStructure(ObjectKey key, short current) {
-		if (_draftFor != null && _draftFor != key.Guid && !ImGui.IsAnyItemActive()) {
-			_draftFor = null;
-		}
-
-		int shown = _draftFor == key.Guid ? _draft : current;
 		ImGui.SetNextItemWidth(ScaledImGui.Scaled(56f));
-		if (ImGui.InputInt("##percent", ref shown, 0, 0)) {
-			_draftFor = key.Guid;
-			_draft = shown;
+		if (_number.Draw("##percent", key, current, 0, 100) is { } percent) {
+			_editor.Request(key, (short)percent);
 		}
 
 		bool undamaged = current is < 0 or >= 100;
 		EditorText.Tooltip(undamaged ? "It starts undamaged. 0% places it already collapsed." : null);
-		if (ImGui.IsItemDeactivatedAfterEdit() && _draftFor == key.Guid) {
-			_draftFor = null;
-			short value = (short)Math.Clamp(_draft, 0, 100);
-			if (value != current) {
-				_editor.Request(key, value);
-			}
-		}
 
 		ImGui.SameLine();
-		ImGui.Text("%");
+		ImGui.TextUnformatted("%");
 		if (undamaged) {
 			return;
 		}
@@ -123,7 +108,7 @@ public sealed class StartingConditionField {
 		});
 	}
 
-	// One sentence per other version that states another value, from the records of the GUID under other conditions.
+	// One sentence per other condition that states another value, from the records of the GUID under other conditions.
 	private void DrawOverrides(MissionDocument source, ObjectKey key) {
 		var overrides = StartingConditions.Overrides(source, key.Row, key.Guid);
 		if (overrides.Count == 0) {
@@ -131,11 +116,10 @@ public sealed class StartingConditionField {
 		}
 
 		foreach (var set in overrides) {
-			var rule = set.Condition == RecordConditions.Always ? PresenceRule.Always : PresenceRules.ReadCondition(source, set.Condition).Rule;
-			EditorText.Wrapped($"It starts {Describe(key.Row, set.Value)} {_sentences.Occasion(rule)}.");
+			EditorText.Wrapped($"It starts {Describe(key.Row, set.Value)} {_sentences.Occasion(PresenceSentences.RuleOf(source, set.Condition))}.");
 		}
 
-		EditorText.Note("A change here does not change it in those versions.");
+		EditorText.Note("Editing the starting condition here does not change the ones listed above.");
 	}
 
 	// "collapsed (0%)", "at 60%", or for a herc its band: "\"Damaged\" (50%)".

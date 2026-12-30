@@ -78,8 +78,8 @@ internal sealed record Es1PlannedGroup(short Guid, int Position, int MemberRow, 
 	/// on foot at a point picked when the action fires, as the Expansion Pack's do
 	/// (docs/es1/simulation/mission-groups.md#the-expansions-arrivals). The base game releases a waiting group where it stands.
 	/// </summary>
-	public override bool OffScene => PicksArrival && Waiting && MemberRow != MissionSchema.StructureRow && ArrivalVerb is
-		Es1Deployment.PodWideVerb or Es1Deployment.PodNarrowVerb or Es1Deployment.WalkBehindVerb or Es1Deployment.WalkAheadVerb;
+	public override bool OffScene => PicksArrival && Waiting && MemberRow != MissionSchema.StructureRow
+		&& Es1ExpansionContent.IsArrival(ArrivalVerb);
 }
 
 /// <summary>A layout as <see cref="Es1LayoutPlacement.Place"/> places it.</summary>
@@ -164,7 +164,7 @@ internal static class Es1LayoutPlacement {
 		short bearing = Heading(layout, fields.HeadingRef)
 			?? (points.Count >= 2 ? Es1MissionGroup.HeadingToward(points[0].At, points[1].At) : (short)0);
 		short? verb = fields.ActionRef != -1 ? layout.Entry<Es1Action>(fields.ActionRef)?.Fields.Verb : null;
-		return new Es1PlannedGroup(guid, number, RowOf(fields.MemberKind) ?? -1, fields, verb != null, verb ?? -1,
+		return new Es1PlannedGroup(guid, number, layout.Schema.MemberRow(fields) ?? -1, fields, verb != null, verb ?? -1,
 			hasPoint ? fields.PointRef : (short)-1, starts, own ?? (points.Count > 0 ? points[0].At : null),
 			own != null ? GroupStart.OwnPoint : points.Count > 0 ? GroupStart.RouteStart : GroupStart.None, bearing, picksArrival, []);
 	}
@@ -234,14 +234,5 @@ internal static class Es1LayoutPlacement {
 		Es1FlyerRecord flyer => (flyer.PointRef, flyer.HeadingRef),
 		Es1BaseRecord structure => (structure.PointRef, structure.HeadingRef),
 		_ => (-1, -1),
-	};
-
-	/// <summary>The roster row a group's member kind names, or null for an unknown kind.</summary>
-	/// <param name="kind">The member kind.</param>
-	internal static int? RowOf(short kind) => kind switch {
-		0 => MissionSchema.MechRow,
-		1 => MissionSchema.FlyerRow,
-		2 => MissionSchema.StructureRow,
-		_ => null,
 	};
 }

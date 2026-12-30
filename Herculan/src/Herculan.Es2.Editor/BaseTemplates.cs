@@ -22,7 +22,7 @@ internal static class BaseTemplates {
 		new("Hangar base", 11, [11, 18, 18, 47, 19, 19, 8, 4, 4, 8]),
 		new("Bunker base", 12, [17, 18, 18, 18, 11, 16, 3, 8, 8, 19, 6, 11]),
 		new("Listening post", 13, [5, 8, 45, 18, 19, 18, 8]),
-		new("Herc factory", 14, [46, 1, 1, 3, 3, 19, 19, 0, 0, 0]),
+		new("HERC factory", 14, [46, 1, 1, 3, 3, 19, 19, 0, 0, 0]),
 		new("Small Cybrid compound", 15, [37, 38, 37, 32, 39, 35, 32, 56, 55]),
 		new("Large Cybrid mine", 16, [32, 36, 36, 26, 26, 39, 39, 39, 35, 32]),
 	];

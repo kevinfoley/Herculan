@@ -101,7 +101,7 @@ internal sealed class TerrainChanger : IEditorTool {
 	/// <summary>Why the last replacement asked for could not be made, or null.</summary>
 	public string? Failure { get; private set; }
 
-	/// <summary>What the last replacement did to the mission's positions, or null.</summary>
+	/// <summary>What the last replacement did to the mission's positions, or null, as once it is undone.</summary>
 	public string? Note { get; private set; }
 
 	/// <summary>Takes a zone as the terrain the mission was opened with, as no step of the undo history.</summary>
@@ -208,8 +208,7 @@ internal sealed class TerrainChanger : IEditorTool {
 		return null;
 	}
 
-	private static string Meters(int worldUnits) =>
-		(worldUnits / Engine.Render.WorldScale.WorldUnitsPerMeter).ToString("#,0", System.Globalization.CultureInfo.InvariantCulture) + " m";
+	private static string Meters(int worldUnits) => MeasureText.Metres(worldUnits, "#,0");
 
 	/// <summary>
 	/// Gives a mission that plays on an archive zone a terrain of its own, a copy of that zone's heightmap at the terrain's
@@ -311,6 +310,7 @@ internal sealed class TerrainChanger : IEditorTool {
 			Changer._source.Undo(Change);
 			Changer.Swap(Before.Terrain, Before.Zone);
 			Changer._sync.Sync();
+			Changer.Note = null;
 			Changer.Replaced?.Invoke(-East, -North, After.Terrain);
 		}
 

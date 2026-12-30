@@ -38,19 +38,16 @@ public sealed record ActionNamers(IReadOnlyList<MsnRecordId> Timers, IReadOnlyLi
 /// </list>
 /// </summary>
 public static class Es2ActionEditing {
-	private const int ActionRow = 10;
-	private const int TimerRow = 11;
-	private const int OrderRow = 15;
-	private const int GroupRow = 16;
+	private const int ActionRow = MissionSchema.ActionRow;
+	private const int TimerRow = Es2MissionSchema.TimerRow;
+	private const int OrderRow = Es2MissionSchema.OrderRow;
+	private const int GroupRow = MissionSchema.GroupRow;
 
 	/// <summary>The counter pairs a record carries.</summary>
 	public const int Pairs = 10;
 
 	/// <summary>The types <c>Actions_EvaluateTriggers</c> (<c>00426b70</c>) has a case for: 0 to 10.</summary>
 	public const short LastType = 10;
-
-	/// <summary>The first type whose areas test the action's own target.</summary>
-	public const short FirstTargetType = 7;
 
 	/// <summary><c>Action_Activate</c>'s two counter operations.</summary>
 	public const short CounterClear = 5;
@@ -81,11 +78,11 @@ public static class Es2ActionEditing {
 	/// </summary>
 	/// <param name="area">The row-9 area tested in slot 0, or <c>-1</c> for none.</param>
 	internal static MissionAction82 NewRecord(short area) {
-		var areas = Unset(8);
+		var areas = NewGroups.Unset(8);
 		areas[0] = area;
 		return new MissionAction82 {
-			ConditionRef = -1, Unk04 = -1, Type = NewType, Verb = NewVerb, AreaRefs = areas, Unk1A = 0, CounterPairs = Unset(20),
-			TextRefs = Unset(5), MessageId = 0, TargetRef = -1,
+			ConditionRef = -1, Unk04 = -1, Type = NewType, Verb = NewVerb, AreaRefs = areas, Unk1A = 0, CounterPairs = NewGroups.Unset(20),
+			TextRefs = NewGroups.Unset(5), MessageId = 0, TargetRef = -1,
 		};
 	}
 
@@ -103,6 +100,13 @@ public static class Es2ActionEditing {
 	/// <param name="type">The target type.</param>
 	public static int? TargetBlock(short type) => type switch { 7 => 7, 8 => 8, 9 => 9, 10 => 11, _ => null };
 
+	/// <summary>
+	/// The row a target of a given type is a record of: 12 HERCs, 13 flyers, 14 structures, 16 groups; null for a type whose
+	/// target is not read.
+	/// </summary>
+	/// <param name="type">The target type.</param>
+	public static int? TargetRow(short type) => TargetBlock(type) + 5;
+
 	/// <summary>Why an action cannot be made a given type, or null when it can.</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="action">The action's row-10 GUID.</param>
@@ -112,14 +116,14 @@ public static class Es2ActionEditing {
 			return $"A type is 0 to {LastType}.";
 		}
 
-		return TargetBlock(type) is { } block && Fields(document, action).Type != type && FirstTarget(document, block) == -1
+		return TargetRow(type) is { } row && Fields(document, action).Type != type && FirstTarget(document, row) == -1
 			? $"The mission has no {TargetKind(type)} to be its target."
 			: null;
 	}
 
-	// The GUID of the first layout entry of the row script.dat block <block> is exported from, or -1 when the row has none.
-	private static short FirstTarget(Es2MissionDocument document, int block) =>
-		document.Layout.Entries(block + 5) is { Count: > 0 } entries ? entries[0].Guid : (short)-1;
+	// The GUID of the first layout entry of row <row>, or -1 when the row has none.
+	private static short FirstTarget(Es2MissionDocument document, int row) =>
+		document.Layout.Entries(row) is { Count: > 0 } entries ? entries[0].Guid : (short)-1;
 
 	/// <summary>What a target of a given type is, in a word.</summary>
 	/// <param name="type">The target type.</param>
@@ -142,7 +146,7 @@ public static class Es2ActionEditing {
 			throw new InvalidOperationException("It is that type already.");
 		}
 
-		short target = TargetBlock(type) is { } block ? FirstTarget(document, block) : (short)-1;
+		short target = TargetRow(type) is { } row ? FirstTarget(document, row) : (short)-1;
 		return document.Change(() => {
 			document.SetField(Es2Field.ActionType, action, type);
 			document.SetField(Es2Field.ActionTarget, action, target);
@@ -157,7 +161,7 @@ public static class Es2ActionEditing {
 	/// <param name="action">The action's row-10 GUID.</param>
 	public static short Target(Es2MissionDocument document, short action) {
 		var fields = Fields(document, action);
-		return TargetBlock(fields.Type) is { } block && document.Layout.Entry(block + 5, fields.TargetRef) != null
+		return TargetRow(fields.Type) is { } row && document.Layout.Entry(row, fields.TargetRef) != null
 			? fields.TargetRef
 			: (short)-1;
 	}
@@ -170,11 +174,11 @@ public static class Es2ActionEditing {
 	/// <param name="action">The action's row-10 GUID.</param>
 	/// <param name="target">The target's GUID.</param>
 	public static MsnEdit SetTarget(Es2MissionDocument document, short action, short target) {
-		if (TargetBlock(Fields(document, action).Type) is not { } block) {
+		if (TargetRow(Fields(document, action).Type) is not { } row) {
 			throw new InvalidOperationException("Only a trigger tested on a particular HERC, flyer, structure or group has a target.");
 		}
 
-		if (document.Layout.Entry(block + 5, target) == null) {
+		if (document.Layout.Entry(row, target) == null) {
 			throw new InvalidOperationException("That target is not in the mission.");
 		}
 
@@ -296,31 +300,10 @@ public static class Es2ActionEditing {
 	/// <param name="document">The mission document.</param>
 	/// <param name="action">The action's row-10 GUID.</param>
 	public static ActionNamers Namers(Es2MissionDocument document, short action) {
-		var mission = document.Mission;
-		if (action == -1) {
-			return new ActionNamers([], [], [], []);
-		}
-
-		static List<MsnRecordId> Where<T>(T[]? row, int number, Func<T, bool> references) {
-			var found = new List<MsnRecordId>();
-			for (int i = 0; i < (row ?? []).Length; i++) {
-				if (row![i] is { } record && references(record)) {
-					found.Add(new MsnRecordId(number, i));
-				}
-			}
-
-			return found;
-		}
-
-		var timers = Where(mission.ActionTimers, TimerRow,
-			timer => timer.PrimaryActionRef == action || timer.SequenceRefs.Contains(action));
-		var groups = Where(mission.Groups, GroupRow, group => group.DeploymentActionRef == action);
-		var objects = Where(mission.Mechs, 12, mech => mech.EngagementActionRef == action || mech.DefeatActionRef == action)
-			.Concat(Where(mission.Flyers, 13, flyer => flyer.EngagementActionRef == action || flyer.DefeatActionRef == action))
-			.Concat(Where(mission.Bases, 14, structure => structure.EngagementActionRef == action || structure.DefeatActionRef == action))
-			.ToList();
-		var orders = Where(mission.Orders, OrderRow, order => order.ActionRef == action);
-		return new ActionNamers(timers, groups, objects, orders);
+		var namers = document.Namers(ActionRow, action);
+		List<MsnRecordId> Of(int first, int last) => namers.Where(record => record.Row >= first && record.Row <= last).ToList();
+		return new ActionNamers(Of(TimerRow, TimerRow), Of(GroupRow, GroupRow), Of(MissionSchema.MechRow, MissionSchema.StructureRow),
+			Of(OrderRow, OrderRow));
 	}
 
 	/// <summary>
@@ -355,6 +338,4 @@ public static class Es2ActionEditing {
 	private static void CountPairs(Es2MissionDocument document, short action) =>
 		document.RewriteEvery<MissionAction82>(ActionRow, action, record => record.Unk1A = (short)FilledPairs(
 			Enumerable.Range(0, Pairs).Select(slot => (record.CounterPairs[slot * 2], record.CounterPairs[slot * 2 + 1])).ToList()));
-
-	private static short[] Unset(int count) => Enumerable.Repeat((short)-1, count).ToArray();
 }

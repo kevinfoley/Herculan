@@ -23,7 +23,7 @@ public sealed class StartingConditionEditor : IEditorTool {
 		_sync = sync;
 	}
 
-	/// <summary>The mission as its <c>.MSN</c>, whose conditions the view reads the other versions' values under.</summary>
+	/// <summary>The mission as its <c>.MSN</c>, whose conditions the view reads the other records' values under.</summary>
 	public MissionDocument Source => _source;
 
 	/// <summary>Why the last edit run could not be made, or null.</summary>

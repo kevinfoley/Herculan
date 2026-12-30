@@ -6,7 +6,7 @@ The mission editor's (`Herculan.Es2.Editor`, over the shared library `Herculan.E
 
 The editor edits a mission as its `.MSN` and `.ENG`, the files the shell reads. VSHELL writes `data\script.dat` afresh from the `.MSN` each time it loads a mission, dropping every record whose condition fails and renumbering what is left ([How missions are loaded](editor-manual-shared.md#how-missions-are-loaded)). A view built on a `script.dat` could not show a record one load drops, and would hold block indices an edit renumbers. The editor never opens a `script.dat` such as a save slot's either, since there is no `.MSN` behind it to edit (the user's choice).
 
-A selection and an undo step refer to `.MSN` records by row and GUID, to an objective by its index in row 17 and to a line of text by its `.ENG` id, so neither needs remapping after an edit.
+A selection and an undo step refer to `.MSN` records by row and GUID, to an objective by its index in row 17 and to a line of text by its `.ENG` id. Only an objective's index can come to mean another record, when an objective before it is deleted or put back, and a selected objective follows its record through an undo or redo.
 
 The editor generates a `script.dat` twice: when it opens a mission, to load the world (zone, theater, time of day, models, terrain) through the game's own load, and for File > Export. An exported `script.dat` does not change a campaign mission, which the shell builds from the `.MSN` again. It reaches only what reads the file as it is: DBSIM run directly over `data\`, and a save slot ([`../retail/formats/save-games.md`](../retail/formats/save-games.md#the-slot-handoff)).
 

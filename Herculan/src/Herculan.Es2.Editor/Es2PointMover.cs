@@ -41,7 +41,7 @@ internal sealed class Es2PointMover(Es2MissionDocument source, MissionScene scen
 	/// <summary>The player's squad spreads from group 0 whatever point its records name (rule 6).</summary>
 	/// <param name="planned">The unit's record as placed.</param>
 	protected override string? WhyNoOwnPoint(PlannedObject planned) =>
-		planned.Squad ? "The player's squad spreads from group 0's point: move group 0 to move it." : null;
+		planned.Squad ? "Squadmates stand in formation around the squad's position: move the squad to move them." : null;
 
 	/// <summary>
 	/// A structure group that paints its ground with no structure placed has no pad to snap by and nothing standing on its point.

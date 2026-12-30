@@ -52,7 +52,7 @@ public sealed record RandomTable(short Guid, short Key, short Bound, short Requi
 /// </list>
 /// </summary>
 public static class RandomTableEditing {
-	private const int ConditionRow = 1;
+	private const int ConditionRow = MissionSchema.ConditionRow;
 
 	/// <summary>The bound a chance edit writes when every chance is a whole percent, and a new table's.</summary>
 	public const short PercentBound = 100;
@@ -142,8 +142,8 @@ public static class RandomTableEditing {
 
 	// Why the record a range conditions is not a template the editor edits, given the row of those before it (0 for none).
 	private static string? WhyNoOption(MissionDocument document, MsnRecordId record, int row) =>
-		record.Row == 8 ? "Its options are routes, so it is shown only; a route's view edits the waypoints of the option it shows."
-		: record.Row is not (MissionSchema.PointRow or (>= 12 and <= 14)) || document.RecordAt(record) is not { } template
+		record.Row == MissionSchema.RouteRow ? "Its options are routes, so it is shown only; a route's view edits the waypoints of the option it shows."
+		: record.Row is not (MissionSchema.PointRow or (>= MissionSchema.MechRow and <= MissionSchema.StructureRow)) || document.RecordAt(record) is not { } template
 			? "An option of it is not a HERC, flyer, structure, ground vehicle or position."
 		: template.GUID != -1 ? record.Row == MissionSchema.PointRow
 			? "Its options are positions that other records can use too, so they can only be moved."
@@ -279,7 +279,7 @@ public static class RandomTableEditing {
 	/// <param name="row">The roster row.</param>
 	/// <param name="guid">The GUID.</param>
 	public static string? WhyNoTables(MissionDocument document, int row, short guid) {
-		if (row is not (>= 12 and <= 14)) {
+		if (row is not (>= MissionSchema.MechRow and <= MissionSchema.StructureRow)) {
 			return "Only HERCs, flyers, structures and ground vehicles pick from a random table here.";
 		}
 
@@ -664,7 +664,7 @@ public static class RandomTableEditing {
 	/// <param name="field">The field.</param>
 	/// <param name="guid">The GUID.</param>
 	public static string? WhyNoTemplateField(MissionDocument document, MsnField field, short guid) {
-		if (field.Row is not (>= 12 and <= 14) || document.Layout.Entry(field.Row, guid) == null) {
+		if (field.Row is not (>= MissionSchema.MechRow and <= MissionSchema.StructureRow) || document.Layout.Entry(field.Row, guid) == null) {
 			return "It is not a HERC, flyer or structure in the mission.";
 		}
 
@@ -801,8 +801,8 @@ public static class RandomTableEditing {
 	// Whether a HERC group 0 references picks by <key>: a squad record a table drives, which the editor leaves alone.
 	private static bool PickedBySquad(MissionDocument document, short key) =>
 		document.Layout.Squad != -1
-		&& Users(document, key).Any(id => id.Row == 12 && document.RecordAt(id) is { GUID: not -1 } herc
-			&& document.InSquad(12, herc.GUID));
+		&& Users(document, key).Any(id => id.Row == MissionSchema.MechRow && document.RecordAt(id) is { GUID: not -1 } herc
+			&& document.InSquad(MissionSchema.MechRow, herc.GUID));
 
 	/// <summary>A record's random table key, <c>-1</c> for one that picks from no table or a row that has none.</summary>
 	/// <param name="record">The record.</param>
@@ -811,10 +811,10 @@ public static class RandomTableEditing {
 	private static void SetKey(MapObject record, short key) => ((IRandomPicker)record).RandomTableKey = key;
 
 	private static string KindOf(int row) => row switch {
-		12 => "HERC",
-		13 => "flyer",
-		14 => "structure",
-		8 => "route",
+		MissionSchema.MechRow => "HERC",
+		MissionSchema.FlyerRow => "flyer",
+		MissionSchema.StructureRow => "structure",
+		MissionSchema.RouteRow => "route",
 		MissionSchema.PointRow => "position",
 		_ => "record",
 	};

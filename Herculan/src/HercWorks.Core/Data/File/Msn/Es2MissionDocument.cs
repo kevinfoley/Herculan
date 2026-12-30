@@ -37,13 +37,18 @@ public sealed class Es2MissionDocument : MissionDocument {
 		Rebuild();
 	}
 
-	/// <summary>A document over a <c>.MSN</c> and its <c>.ENG</c>, or none.</summary>
+	/// <summary>
+	/// A document over a <c>.MSN</c> and its <c>.ENG</c>, or none. Throws <see cref="InvalidDataException"/> for a file that
+	/// does not read, one cut short or of the other game included.
+	/// </summary>
 	/// <param name="msn">The <c>.MSN</c> file's bytes.</param>
 	/// <param name="text">The <c>.ENG</c> file's bytes, or null for none.</param>
 	/// <param name="generation">The inputs the generation runs with.</param>
 	public static Es2MissionDocument Read(byte[] msn, byte[]? text, MissionGeneration generation) =>
-		new(new MissionFileTransformer().Parse(msn) ?? throw new InvalidDataException("Not a mission file."),
-			text == null ? null : new MissionStringFileTransformer().Parse(text), generation);
+		new(Parsed(() => new MissionFileTransformer().Parse(msn) is { Revision: MissionGenerator.Revision } mission ? mission : null,
+				"The mission file is damaged or is not an Earthsiege 2 mission."),
+			text == null ? null : Parsed(() => new MissionStringFileTransformer().Parse(text), "The mission's text file is damaged."),
+			generation);
 
 	/// <inheritdoc cref="MissionDocument.Mission"/>
 	public new MissionFile Mission => (MissionFile)base.Mission;
@@ -97,7 +102,8 @@ public sealed class Es2MissionDocument : MissionDocument {
 	}
 
 	/// <summary>
-	/// The ten header words the launch plays (<c>script.dat</c> offset <c>word * 2</c>), built again with each edit: the
+	/// The ten header words the launch plays (<c>script.dat</c> offset <c>word * 2</c>), built again with each edit or
+	/// <see cref="MissionDocument.Change"/>: the
 	/// layout's (<see cref="MissionLayout.HeaderWords"/>), with every word <see cref="Generation"/> writes over the loaded header
 	/// written over them, as the launch writes them (<see cref="MissionGeneration.WriteHeader"/>). No condition is tested, so a
 	/// row-2 variation is not applied.
@@ -157,7 +163,7 @@ public sealed class Es2MissionDocument : MissionDocument {
 	/// Why the mission cannot be marked for HERCULAN alone, or back, or null when it can. A file that ends inside its
 	/// objectives (retail's <c>DEMO2</c>) cannot carry the block: retail would read it as the rest of the last objective.
 	/// </summary>
-	public string? WhyNoHerculanOnly => Mission.TruncatedRow17Tail != null ? "The mission file ends inside its objectives." : null;
+	public string? WhyNoHerculanOnly => Mission.TruncatedRow17Tail != null ? "The mission file ends inside its win and lose conditions." : null;
 
 	/// <summary>
 	/// Marks the mission as meant for HERCULAN alone, or not (<see cref="MissionExtensions.HerculanOnly"/>), keeping whatever
@@ -336,9 +342,6 @@ public sealed class Es2MissionDocument : MissionDocument {
 
 	/// <summary>The <c>.ENG</c>'s records, null where the mission has no <c>.ENG</c>.</summary>
 	private sealed record TextPart : DocumentPart {
-		/// <inheritdoc/>
-		public override bool IsText => true;
-
 		/// <inheritdoc/>
 		public override object? Copy(MissionDocument document) => Copy(((Es2MissionDocument)document).Text?.Strings);
 

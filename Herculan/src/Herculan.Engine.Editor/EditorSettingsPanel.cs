@@ -38,6 +38,22 @@ public sealed class EditorSettingsPanel {
 		_snapshot ??= _settings.EditedValues();
 	}
 
+	/// <summary>
+	/// Writes the settings to disk, for a change made outside the panel. While the panel is open its values are written as they
+	/// stood when it opened, so a Cancel still leaves them as they were.
+	/// </summary>
+	public void SaveUnedited() {
+		if (_snapshot == null) {
+			_settings.Save();
+			return;
+		}
+
+		var edited = _settings.EditedValues();
+		_settings.Restore(_snapshot);
+		_settings.Save();
+		_settings.Restore(edited);
+	}
+
 	/// <summary>Draws the panel, if it is open. Call once per frame, inside the ImGui frame.</summary>
 	public void Draw() {
 		if (_snapshot == null) {

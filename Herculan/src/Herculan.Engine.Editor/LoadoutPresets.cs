@@ -20,7 +20,10 @@ public sealed class LoadoutPresets {
 	}
 
 	private readonly string? _path;
-	private readonly List<LoadoutPreset> _presets;
+	private List<LoadoutPreset> _presets;
+
+	// Whether the file was there and could not be read, so the next write first keeps it under another name.
+	private bool _unread;
 
 	/// <summary>No presets, kept in memory only: what a test that opens a mission without an editor run has.</summary>
 	public LoadoutPresets() : this(null, []) {
@@ -32,7 +35,8 @@ public sealed class LoadoutPresets {
 	}
 
 	/// <summary>
-	/// Reads the presets file: none when it is absent; none, reported, when it does not parse, the next save replacing it; and
+	/// Reads the presets file: none when it is absent; none, reported, when it cannot be read or does not parse, the next write
+	/// first renaming it to end in <c>.bad</c>; and
 	/// a preset with no name, no slot, a slot past <see cref="RosterFit.Slots"/> or twice, or a name its chassis already has,
 	/// left out and counted in a report.
 	/// </summary>
@@ -48,7 +52,7 @@ public sealed class LoadoutPresets {
 			return new LoadoutPresets(path, Valid(file?.Presets ?? [], path));
 		} catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException) {
 			Console.Error.WriteLine($"Could not read {path} ({ex.Message}); no loadout presets loaded.");
-			return new LoadoutPresets(path, []);
+			return new LoadoutPresets(path, []) { _unread = true };
 		}
 	}
 
@@ -67,38 +71,65 @@ public sealed class LoadoutPresets {
 
 	/// <summary>
 	/// Saves some slots as a chassis's preset of a name, trimmed, in place of one
-	/// of that name, and writes the file.
+	/// of that name, and writes the file. Answers why it could not be written, the presets then left as they were, or null.
 	/// </summary>
 	/// <param name="chassis">The <c>MECHS.NAM</c> type.</param>
 	/// <param name="name">The preset's name.</param>
 	/// <param name="slots">The slots.</param>
-	public void Save(int chassis, string name, IReadOnlyList<LoadoutPresetSlot> slots) {
+	public string? Save(int chassis, string name, IReadOnlyList<LoadoutPresetSlot> slots) {
 		string trimmed = name.Trim();
 		if (trimmed.Length == 0) {
 			throw new ArgumentException("A preset needs a name.", nameof(name));
 		}
 
-		_presets.RemoveAll(preset => preset.Chassis == chassis && SameName(preset.Name, trimmed));
-		_presets.Add(new LoadoutPreset(chassis, trimmed, slots.ToList()));
-		Write();
+		return Write([.. Without(chassis, trimmed), new LoadoutPreset(chassis, trimmed, slots.ToList())]);
 	}
 
-	/// <summary>Deletes a chassis's preset of a name, ignoring case, and writes the file.</summary>
+	/// <summary>
+	/// Deletes a chassis's preset of a name, ignoring case, and writes the file. Answers why it could not be written, the
+	/// presets then left as they were, or null.
+	/// </summary>
 	/// <param name="chassis">The <c>MECHS.NAM</c> type.</param>
 	/// <param name="name">The preset's name.</param>
-	public void Delete(int chassis, string name) {
-		string trimmed = name.Trim();
-		if (_presets.RemoveAll(preset => preset.Chassis == chassis && SameName(preset.Name, trimmed)) > 0) {
-			Write();
-		}
+	public string? Delete(int chassis, string name) {
+		var kept = Without(chassis, name.Trim()).ToList();
+		return kept.Count < _presets.Count ? Write(kept) : null;
 	}
+
+	// Every preset but the one of <chassis> named <name>.
+	private IEnumerable<LoadoutPreset> Without(int chassis, string name) =>
+		_presets.Where(preset => preset.Chassis != chassis || !SameName(preset.Name, name));
 
 	private static bool SameName(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 
-	private void Write() {
+	// Writes <presets> as the file and takes them as the presets; answers why it could not, or null.
+	private string? Write(List<LoadoutPreset> presets) {
 		if (_path != null) {
-			UserConfig.Write(_path, JsonSerializer.Serialize(new PresetFile { Presets = [.. _presets] }, SerializerOptions));
+			if (_unread && KeepUnread(_path) is { } reason) {
+				return reason;
+			}
+
+			if (!UserConfig.TryWrite(_path, JsonSerializer.Serialize(new PresetFile { Presets = [.. presets] }, SerializerOptions), out string? error)) {
+				return error;
+			}
 		}
+
+		_presets = presets;
+		return null;
+	}
+
+	// Renames the file that could not be read, so writing the presets does not replace it; answers why it could not, or null.
+	private string? KeepUnread(string path) {
+		try {
+			if (File.Exists(path)) {
+				File.Move(path, path + ".bad", overwrite: true);
+			}
+		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+			return ex.Message;
+		}
+
+		_unread = false;
+		return null;
 	}
 
 	private static List<LoadoutPreset> Valid(IEnumerable<LoadoutPreset?> read, string path) {

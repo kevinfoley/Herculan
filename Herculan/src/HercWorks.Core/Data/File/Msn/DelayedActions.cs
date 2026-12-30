@@ -31,11 +31,11 @@ public sealed record TimerRemoval(IReadOnlyList<short> Timers, IReadOnlyList<sho
 /// </list>
 /// </summary>
 public static class DelayedActions {
-	private const int AreaRow = 9;
-	private const int ActionRow = 10;
-	private const int TimerRow = 11;
-	private const int OrderRow = 15;
-	private const int GroupRow = 16;
+	private const int AreaRow = MissionSchema.AreaRow;
+	private const int ActionRow = MissionSchema.ActionRow;
+	private const int TimerRow = Es2MissionSchema.TimerRow;
+	private const int OrderRow = Es2MissionSchema.OrderRow;
+	private const int GroupRow = MissionSchema.GroupRow;
 
 	/// <summary>
 	/// The row-10 GUID of a row-11 timer's own action (the class summary), or <c>-1</c> when it has none

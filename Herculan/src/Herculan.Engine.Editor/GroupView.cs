@@ -213,7 +213,7 @@ public abstract class GroupView {
 		ImGui.SameLine();
 		ImGui.SetNextItemWidth(-1f);
 		ImGui.BeginDisabled(why != null);
-		if (ActionChoice.Draw("##deployment", waitsOn, _index, _links.Names) is { } chosen) {
+		if (ActionChoice.Draw("##deployment", group.DeploymentAction, _index, _links.Names) is { } chosen) {
 			_actions.RequestDeployment(group.Guid, chosen);
 		}
 

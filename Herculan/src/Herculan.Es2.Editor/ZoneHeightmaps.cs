@@ -39,7 +39,8 @@ internal sealed class ZoneHeightmaps : IDisposable {
 	}
 
 	/// <summary>
-	/// The picture of some heights, uploaded the first time this array is asked for and kept until <see cref="Forget"/> or <see cref="Dispose"/>.
+	/// The picture of some heights, uploaded the first time this array is asked for and kept until <see cref="Forget"/>,
+	/// <see cref="ForgetPictures"/> or <see cref="Dispose"/>.
 	/// </summary>
 	/// <param name="heights">The heights, rows of the side in image order.</param>
 	/// <param name="side">The side in pixels.</param>
@@ -58,6 +59,18 @@ internal sealed class ZoneHeightmaps : IDisposable {
 		if (_pictures.Remove(heights, out var texture)) {
 			texture.Dispose();
 		}
+	}
+
+	/// <summary>
+	/// Frees the picture of every heights array, as another mission is shown; one still asked for is uploaded again. The zones'
+	/// own pictures stay.
+	/// </summary>
+	public void ForgetPictures() {
+		foreach (var texture in _pictures.Values) {
+			texture.Dispose();
+		}
+
+		_pictures.Clear();
 	}
 
 	// Zone <zone>'s heightmap image, or null when its .dba cannot be read; the reason is logged.

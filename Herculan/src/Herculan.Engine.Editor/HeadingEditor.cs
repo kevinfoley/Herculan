@@ -25,7 +25,7 @@ public sealed class HeadingEditor : IEditorTool {
 		_sync = sync;
 	}
 
-	/// <summary>The mission as its <c>.MSN</c>, whose conditions the views read the other versions' headings under.</summary>
+	/// <summary>The mission as its <c>.MSN</c>, whose conditions the views read the other records' headings under.</summary>
 	public MissionDocument Source => _source;
 
 	/// <summary>Why the last edit run could not be made, or null.</summary>

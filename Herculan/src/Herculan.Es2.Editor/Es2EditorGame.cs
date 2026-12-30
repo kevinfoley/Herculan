@@ -2,6 +2,7 @@ using System.Numerics;
 using HercWorks.Core.Data.File.Msn;
 using HercWorks.Core.Io;
 using HercWorks.Core.Io.Transform.Common;
+using Herculan.Engine.Content;
 using Herculan.Engine.Input;
 using Herculan.Engine.Platform;
 using Herculan.Engine.Render;
@@ -33,11 +34,11 @@ internal sealed class Es2EditorGame : EditorGame {
 	// rather than the install's DATA\, so opening one leaves the install's own handoff alone, and is held as its .MSN,
 	// which its edits write. The simulator's settings are still read from DATA\.
 	private readonly string _installData;
-	private readonly string _missionCache = Path.Combine(Path.GetTempPath(), "herculan-editor");
+	private readonly string _missionCache = EditorScratch.Folder("mission");
 
 	// Play's handoff, written from the mission's saved files as the game's own load writes one, into a scratch directory
 	// of its own, where the mission's results are written too, so a played mission leaves the install's DATA\ alone.
-	private readonly string _playCache = Path.Combine(Path.GetTempPath(), "herculan-editor-play");
+	private readonly string _playCache = EditorScratch.Folder("play");
 
 	// What a Cybrid's hardpoints offer, and the zones with the retail missions that use each, read from the install's archived
 	// missions the first time either is asked for, once per run.
@@ -100,7 +101,7 @@ internal sealed class Es2EditorGame : EditorGame {
 		+ "drag a selected object's, waypoint's, group's or trigger area's arrows to move it (Alt detaches a waypoint, group or area corner from what shares its point), drag a HERC, a flyer, a ground vehicle or a structure from the Toolbox onto the ground to add it, "
 		+ "New route then clicks on the ground place a route (Enter finishes, Esc cancels), New box or New circle then a drag on the ground places a trigger area (Esc cancels), "
 		+ "while the Toolbox's Sculpt Terrain tab is shown a drag on the ground raises, lowers, smooths or sets its height (Shift raises or lowers the other way, or with Set height takes the elevation clicked, the mouse wheel or [ and ] set the brush's radius), "
-		+ "Delete deletes the selected object, route, trigger area, trigger, countdown, objective or condition or removes the selected waypoint, Ctrl+Z/Ctrl+Y undo/redo, Ctrl+S saves";
+		+ "Delete deletes the selected object, route, trigger area, trigger, countdown, win condition, lose condition or condition or removes the selected waypoint, Ctrl+Z/Ctrl+Y undo/redo, Ctrl+S saves";
 
 	/// <inheritdoc/>
 	public override Stream? OpenManual() => typeof(Es2EditorGame).Assembly.GetManifestResourceStream(ManualResource);
@@ -141,8 +142,7 @@ internal sealed class Es2EditorGame : EditorGame {
 			opened.About.Load(CustomMissions.About(_launch.InstallRoot, opened.Name) ?? MissionAbout.Blank);
 			opened.Terrain.Load(ownZone);
 			return opened;
-		} catch (Exception ex) when (ex is MissingHandoffFileException or InvalidDataException or IOException
-				or UnauthorizedAccessException) {
+		} catch (Exception ex) when (ex is MissingHandoffFileException || CustomMissionStore.IsLoadFailure(ex)) {
 			failure = ex.Message;
 			return null;
 		}
@@ -173,8 +173,7 @@ internal sealed class Es2EditorGame : EditorGame {
 			var opened = Opened(generated, asked.Name, source!, squad!);
 			opened.Terrain.Load(own);
 			return opened;
-		} catch (Exception ex) when (ex is MissingHandoffFileException or InvalidDataException or IOException
-				or UnauthorizedAccessException) {
+		} catch (Exception ex) when (ex is MissingHandoffFileException || CustomMissionStore.IsLoadFailure(ex)) {
 			failure = ex.Message;
 			return null;
 		}
@@ -203,6 +202,7 @@ internal sealed class Es2EditorGame : EditorGame {
 
 		var opened = (EditorMission)mission;
 		_drawables?.Dispose();
+		_heightmaps?.ForgetPictures();
 		_mission = opened;
 		Follow(opened);
 		_drawables = Upload(_gl, _renderer, opened);
@@ -294,7 +294,7 @@ internal sealed class Es2EditorGame : EditorGame {
 
 		// Full-window viewport: the editor draws one 3D view, unlike the simulator host's three cockpit
 		// panels, which is what the draw's x/y origin exists for.
-		_ground!.Draw(input.Camera, drawables.Items, drawables.GroundLayer, 0, 0, (int)input.Size.X, (int)input.Size.Y);
+		_ground!.Draw(input.Camera, drawables.Items, drawables.GroundLayer, 0, 0, (int)input.Pixels.X, (int)input.Pixels.Y);
 
 		var selection = mission.Selection;
 		mission.Overlay.Draw(wireframe, input.Camera, input.Aspect, _settings, selection);
@@ -338,7 +338,7 @@ internal sealed class Es2EditorGame : EditorGame {
 	private IReadOnlyList<ToolboxTab> ToolboxTabs(UnitTypeCatalog catalog) => [
 		new ToolTab("Routes", () => Mission.Placing.DrawToolboxEntry(), () => Mission.Placing.Active),
 		new ToolTab("Trigger Areas", () => Mission.AreaPlacing.DrawToolboxEntry(), () => Mission.AreaPlacing.Active),
-		new Es2UnitTab("Hercs", UnitKind.Herc, catalog, () => Mission, mission => mission.Hercs,
+		new Es2UnitTab("HERCs", UnitKind.Herc, catalog, () => Mission, mission => mission.Hercs,
 			"A new HERC starts in its own group with default orders."),
 		new Es2UnitTab("Flyers", UnitKind.Flyer, catalog, () => Mission, mission => mission.Flyers,
 			"A new flyer starts in its own group with default orders.", catalog.FlyersLeftOut),
@@ -396,7 +396,8 @@ internal sealed class Es2EditorGame : EditorGame {
 	public override void DrawDifficulty() => _playDifficulty.DrawItems();
 
 	/// <summary>The mission's own theater and time of day, as the editor shows it.</summary>
-	public override IReadOnlyList<string> PlayFlags { get; } = ["--own-world"];
+	/// <param name="mission"><inheritdoc cref="EditorGame.PlayFlagsFor" path="/param[@name='mission']/node()"/></param>
+	public override IReadOnlyList<string> PlayFlagsFor(string mission) => ["--own-world"];
 
 	/// <summary>
 	/// Writes the handoff of a mission's saved files into Play's scratch directory, on the mission's own theater and time of
@@ -411,7 +412,7 @@ internal sealed class Es2EditorGame : EditorGame {
 			Directory.CreateDirectory(_playCache);
 			MissionFileLaunch.ClearHandoff(_playCache);
 			script = MissionFileLaunch.Write(_launch.ShellContent(), _launch.InstallRoot, mission, _playCache, ownWorld: true, out failure);
-		} catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException) {
+		} catch (Exception ex) when (CustomMissionStore.IsLoadFailure(ex)) {
 			script = null;
 			failure = ex.Message;
 		}

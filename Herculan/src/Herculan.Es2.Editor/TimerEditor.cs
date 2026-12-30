@@ -12,8 +12,6 @@ namespace Herculan.Es2.Editor;
 /// countdown the layout has is edited. The edits wait for the frame's ImGui to be rendered (<see cref="RunRequest"/>).</para>
 /// </summary>
 internal sealed class TimerEditor : IEditorTool {
-	private const int TimerRow = 11;
-
 	private readonly Es2MissionDocument _source;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
@@ -35,7 +33,7 @@ internal sealed class TimerEditor : IEditorTool {
 
 	/// <summary>Why a row-11 countdown cannot be edited, or null when it can.</summary>
 	/// <param name="timer">The countdown's row-11 GUID.</param>
-	public string? WhyFixed(short timer) => _source.Layout.Entry(TimerRow, timer) == null ? "That countdown is not in the mission." : null;
+	public string? WhyFixed(short timer) => _source.Layout.Entry(Es2MissionSchema.TimerRow, timer) == null ? "That countdown is not in the mission." : null;
 
 	/// <summary>Why no trigger can be added to a countdown's fired ones, or null when one can.</summary>
 	/// <param name="timer">The countdown's row-11 GUID.</param>

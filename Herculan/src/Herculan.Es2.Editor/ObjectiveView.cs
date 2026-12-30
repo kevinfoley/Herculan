@@ -13,9 +13,6 @@ namespace Herculan.Es2.Editor;
 /// and a Delete button. What each part does in play is docs/retail/simulation/mission-objectives.md's.
 /// </summary>
 internal sealed class ObjectiveView {
-	private const int MechRow = 12;
-	private const int BaseRow = 14;
-
 	/// <summary>
 	/// The conditions the What happens choice offers, in its order: each code <c>Mission_EvaluateObjectives</c> has a case for,
 	/// less 4 and 10, which ask what 3 and 9 ask (the editor's choice); a record holding either shows it as the one it repeats.
@@ -116,14 +113,14 @@ internal sealed class ObjectiveView {
 				Choice(record, fields, ObjectiveEditing.GroupSubject, group.Guid, Names.Group(group.Guid));
 			}
 
-			Heading("Hercs");
-			foreach (var herc in Layout.Entries(MechRow)) {
-				Choice(record, fields, ObjectiveEditing.HercSubject, herc.Guid, Names.Object(new ObjectKey(MechRow, herc.Guid)));
+			Heading("HERCs");
+			foreach (var herc in Layout.Entries(MissionSchema.MechRow)) {
+				Choice(record, fields, ObjectiveEditing.HercSubject, herc.Guid, Names.Object(new ObjectKey(MissionSchema.MechRow, herc.Guid)));
 			}
 
 			Heading("Structures and ground vehicles");
-			foreach (var structure in Layout.Entries(BaseRow)) {
-				Choice(record, fields, ObjectiveEditing.StructureSubject, structure.Guid, Names.Object(new ObjectKey(BaseRow, structure.Guid)));
+			foreach (var structure in Layout.Entries(MissionSchema.StructureRow)) {
+				Choice(record, fields, ObjectiveEditing.StructureSubject, structure.Guid, Names.Object(new ObjectKey(MissionSchema.StructureRow, structure.Guid)));
 			}
 
 			ImGui.EndCombo();
@@ -136,7 +133,7 @@ internal sealed class ObjectiveView {
 			_links.Object(key);
 		} else {
 			EditorText.Note($"An unknown kind of subject ({fields.SubjectKind}), which the mission has no test for: it answers as the "
-				+ "objective before it does.");
+				+ "win or lose condition before it does.");
 		}
 	}
 
@@ -274,7 +271,7 @@ internal sealed class ObjectiveView {
 	// Remove, and Add after the last.
 	private void DrawWrites(int record, MissionObjective58 fields, bool locked) {
 		ImGui.Separator();
-		var filled = fields.Pairs.TakeWhile(pair => pair.CounterRef != -1 || pair.Op != -1)
+		var filled = fields.Pairs.Take(ObjectiveEditing.FilledPairs(fields))
 			.Select(pair => (pair.CounterRef, pair.Op)).ToList();
 		switch (Es2CampaignVariableWrites.Objective.Draw("The first time it comes true, sets campaign variables", filled, _editor.Source,
 				locked, locked ? null : _editor.WhyNoAddPair(record))) {

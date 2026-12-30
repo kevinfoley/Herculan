@@ -289,6 +289,14 @@ public abstract class PointMover : IPointMover {
 			&& Point(_source.Schema.RosterPosition(key.Row).Get(fields)) != null;
 
 	/// <summary>
+	/// Why the point of its own the object of a roster record stands on cannot be dropped by <see cref="Reattach"/>, or null
+	/// when it can: a random table supplies one in its place.
+	/// </summary>
+	/// <param name="key">The roster record.</param>
+	public string? WhyNoReattach(ObjectKey key) => _source.Layout.Entry(key.Row, key.Guid) != null
+		&& _source.TemplateSets(_source.Schema.RosterPosition(key.Row), key.Guid) ? MissionDocument.TemplateSupplies : null;
+
+	/// <summary>
 	/// Whether a group stands on a point of its own while the route it walks has a start to stand on
 	/// instead, which <see cref="ReturnToRoute"/> puts it back on.
 	/// </summary>
@@ -310,8 +318,7 @@ public abstract class PointMover : IPointMover {
 	public void ReturnToRoute(short guid) => DropOwnPoint(_source.Schema.GroupPosition, guid);
 
 	// Unsets <field>, a point of the record's own, in its base records, leaving records under other conditions setting it, and
-	// removes the point it named once nothing names it and no record of it picks from a random table, whose removal would move
-	// every later draw. A field a template supplies cannot be unset, and the edit fails.
+	// removes the point it named once nothing uses it (UnusedPoints.Removable). A field a template supplies cannot be unset, and the edit fails.
 	private void DropOwnPoint(MsnField field, short guid) {
 		Failure = null;
 		if (_source.Layout.Entry(field.Row, guid)?.Fields is not { } fields) {
@@ -322,8 +329,7 @@ public abstract class PointMover : IPointMover {
 		try {
 			var change = _sync.Run(() => _source.Change(() => {
 				_source.UnsetBaseField(field, guid);
-				if (Point(point) != null && _source.CountPointRefs(point) == 0
-						&& _source.Mission.Points.Where(record => record.GUID == point).All(record => record.RandomTableKey == -1)) {
+				if (UnusedPoints.Removable(_source, point)) {
 					_source.Remove(PointRow, point);
 				}
 			}));

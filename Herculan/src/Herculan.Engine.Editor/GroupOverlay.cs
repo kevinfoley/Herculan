@@ -133,16 +133,20 @@ public sealed class GroupOverlay {
 			}
 		}
 
-		DrawPresenceLabels(drawList, project);
+		DrawPresenceLabels(drawList, project, settings);
 	}
 
 	/// <summary>
 	/// "Not always present" beside each object drawn in the scene that some loads leave out, its own Present when's or its
 	/// group's, as the Groups list marks its row, since the scene shows every object whatever its condition.
 	/// </summary>
-	private void DrawPresenceLabels(ImGuiNET.ImDrawListPtr drawList, ScreenProjection project) {
+	private void DrawPresenceLabels(ImGuiNET.ImDrawListPtr drawList, ScreenProjection project, EditorSettings settings) {
 		// PLACEHOLDER: a text label until the user's icon for it is drawn.
 		foreach (var pickable in _picker.Pickables) {
+			if (settings.WaitingGroups == WaitingGroupDisplay.Hidden && _index.IsWaiting(pickable.Placed)) {
+				continue;
+			}
+
 			if (_index.KeyOf(pickable.Placed) is not { } key || _index.Layout.Entry(key.Row, key.Guid)?.Presence.Always != false) {
 				continue;
 			}

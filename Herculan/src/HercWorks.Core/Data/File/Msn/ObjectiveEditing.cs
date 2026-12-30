@@ -23,9 +23,9 @@ namespace HercWorks.Core.Data.File.Msn;
 /// </list>
 /// </summary>
 public static class ObjectiveEditing {
-	private const int Row = 17;
-	private const int RouteRow = 8;
-	private const int GroupRow = 16;
+	private const int Row = Es2MissionSchema.ObjectiveRow;
+	private const int RouteRow = MissionSchema.RouteRow;
+	private const int GroupRow = MissionSchema.GroupRow;
 
 	/// <summary><see cref="MissionObjective58.Required"/> for a mandatory objective, 91 of the 127 retail records.</summary>
 	public const short Mandatory = 1;
@@ -77,7 +77,7 @@ public static class ObjectiveEditing {
 	public static MissionObjective58 Record(Es2MissionDocument document, int record) =>
 		document.Mission.Objectives is { } row && record >= 0 && record < row.Length && row[record] is { } found
 			? found
-			: throw new InvalidOperationException($"There is no objective record {record}.");
+			: throw new InvalidOperationException("That win or lose condition is not in the mission.");
 
 	/// <summary>How many of an objective's counter pairs are filled, from the first.</summary>
 	/// <param name="objective">The objective.</param>
@@ -93,7 +93,7 @@ public static class ObjectiveEditing {
 	/// <param name="kind">The subject's kind.</param>
 	/// <param name="subject">The subject's GUID.</param>
 	public static string? WhyNoCreate(Es2MissionDocument document, short kind, short subject) =>
-		document.Mission.TruncatedRow17Tail != null ? "The mission file ends inside its objectives."
+		document.Mission.TruncatedRow17Tail != null ? "The mission file ends inside its win and lose conditions."
 			: WhyNoSubject(document, kind, subject) ?? MissionTextEditing.WhyNoLines(document, MissionTextEditing.FailureLines);
 
 	/// <summary>
@@ -134,7 +134,7 @@ public static class ObjectiveEditing {
 	/// <param name="document">The mission document.</param>
 	/// <param name="record">The record's index in row 17.</param>
 	public static string? WhyNoDelete(Es2MissionDocument document, int record) =>
-		document.Mission.TruncatedRow17Tail != null ? "The mission file ends inside its objectives." : null;
+		document.Mission.TruncatedRow17Tail != null ? "The mission file ends inside its win and lose conditions." : null;
 
 	/// <summary>
 	/// Removes a row-17 record, the <c>.ENG</c> records of each id of its failure text that no
@@ -197,12 +197,11 @@ public static class ObjectiveEditing {
 	/// <param name="kind">The subject's kind.</param>
 	/// <param name="subject">The subject's GUID.</param>
 	public static string? WhyNoSubject(Es2MissionDocument document, short kind, short subject) {
-		int? row = kind switch { GroupSubject => 16, HercSubject => 12, StructureSubject => 14, _ => null };
-		if (row == null) {
-			return "Only a group, a HERC or a structure can be an objective's subject.";
+		if (kind == FlyerSubject || MissionSchema.SubjectRow(kind) is not { } row) {
+			return "A win or lose condition can only be about a group, a HERC or a structure.";
 		}
 
-		return document.Layout.Entry(row.Value, subject) == null ? "It is not in the mission." : null;
+		return document.Layout.Entry(row, subject) == null ? "It is not in the mission." : null;
 	}
 
 	/// <summary>Sets a row-17 record's subject: a group, HERC or structure GUID of a kind.</summary>
@@ -241,8 +240,9 @@ public static class ObjectiveEditing {
 			return layout.Entry(GroupRow, objective.SubjectRef) != null ? objective.SubjectRef : (short)-1;
 		}
 
-		int? row = objective.SubjectKind switch { HercSubject => 12, FlyerSubject => 13, StructureSubject => 14, _ => null };
-		return row is { } roster && layout.Entry(roster, objective.SubjectRef) is { } entry ? entry.Presence.Group : (short)-1;
+		return MissionSchema.SubjectRow(objective.SubjectKind) is { } roster && layout.Entry(roster, objective.SubjectRef) is { } entry
+			? entry.Presence.Group
+			: (short)-1;
 	}
 
 	/// <summary>
@@ -339,7 +339,7 @@ public static class ObjectiveEditing {
 	/// <param name="document">The mission document.</param>
 	/// <param name="record">The record's index in row 17.</param>
 	public static string? WhyNoText(Es2MissionDocument document, int record) =>
-		Record(document, record).TextRef != -1 ? "It has a failure text." : MissionTextEditing.WhyNoLines(document, MissionTextEditing.FailureLines);
+		Record(document, record).TextRef != -1 ? "It has a status alert text." : MissionTextEditing.WhyNoLines(document, MissionTextEditing.FailureLines);
 
 	/// <summary>Gives a row-17 record, which has none, a failure text of three new empty lines, as <see cref="Create"/> does.</summary>
 	/// <param name="document">The mission document.</param>

@@ -14,11 +14,6 @@ namespace Herculan.Es2.Editor;
 /// </summary>
 internal sealed class OrderSlotsView {
 	private const short NoSubject = -1;
-	private const short GroupSubject = 0;
-	private const short HercSubject = 1;
-	private const short StructureSubject = 3;
-	private const int MechRow = 12;
-	private const int BaseRow = 14;
 
 	private readonly Es2MissionIndex _index;
 	private readonly OrderEditor _editor;
@@ -185,7 +180,7 @@ internal sealed class OrderSlotsView {
 				_links.Objective(objective.Index);
 				ImGui.PopID();
 			}
-		} else if (_index.Group(group) is { Number: 0 }) {
+		} else if (route != -1 && _index.Group(group) is { IsSquad: true }) {
 			EditorText.Note("The player's route.");
 		} else if (whyRouteNeeded != null) {
 			EditorText.Reason(whyRouteNeeded);
@@ -210,24 +205,24 @@ internal sealed class OrderSlotsView {
 
 			Heading("Groups");
 			foreach (var choice in _index.Groups) {
-				Choice(group, slot, kind, subject, GroupSubject, choice.Guid, Names.Group(choice.Guid));
+				Choice(group, slot, kind, subject, ObjectiveEditing.GroupSubject, choice.Guid, Names.Group(choice.Guid));
 			}
 
-			Heading("Hercs");
-			foreach (var herc in _index.Layout.Entries(MechRow)) {
-				Choice(group, slot, kind, subject, HercSubject, herc.Guid, Names.Object(new ObjectKey(MechRow, herc.Guid)));
+			Heading("HERCs");
+			foreach (var herc in _index.Layout.Entries(MissionSchema.MechRow)) {
+				Choice(group, slot, kind, subject, ObjectiveEditing.HercSubject, herc.Guid, Names.Object(new ObjectKey(MissionSchema.MechRow, herc.Guid)));
 			}
 
 			Heading("Structures and ground vehicles");
-			foreach (var structure in _index.Layout.Entries(BaseRow)) {
-				Choice(group, slot, kind, subject, StructureSubject, structure.Guid, Names.Object(new ObjectKey(BaseRow, structure.Guid)));
+			foreach (var structure in _index.Layout.Entries(MissionSchema.StructureRow)) {
+				Choice(group, slot, kind, subject, ObjectiveEditing.StructureSubject, structure.Guid, Names.Object(new ObjectKey(MissionSchema.StructureRow, structure.Guid)));
 			}
 
 			ImGui.EndCombo();
 		}
 
 		ImGui.EndDisabled();
-		if (kind == GroupSubject) {
+		if (kind == ObjectiveEditing.GroupSubject) {
 			_links.LayoutGroup(subject);
 		} else if (Es2MissionIndex.SubjectKey(kind, subject) is { } key) {
 			_links.Object(key);
@@ -242,7 +237,7 @@ internal sealed class OrderSlotsView {
 
 	// The team of an order's subject of <kind>: a group's, or the group's placing a herc or structure; null for none.
 	private MissionSide? SideOf(short kind, short subject) =>
-		kind == GroupSubject ? _index.Group(subject)?.Side
+		kind == ObjectiveEditing.GroupSubject ? _index.Group(subject)?.Side
 			: Es2MissionIndex.SubjectKey(kind, subject) is { } key ? _index.Plan.Object(key)?.Side
 			: null;
 

@@ -83,12 +83,11 @@ public sealed class RouteEditor : IEditorTool {
 	/// <summary>What keeps a route from being deleted; <see cref="DeleteBlockers.None"/> when nothing does.</summary>
 	/// <param name="route">The route's row-8 GUID.</param>
 	public DeleteBlockers BlockersOf(short route) {
-		var source = _source;
 		if (!InMission(route)) {
 			return DeleteBlockers.Because(Gone);
 		}
 
-		return new DeleteBlockers(null, _referrers.Of(RouteEditing.Namers(source, route)));
+		return new DeleteBlockers(null, _referrers.Of(RouteEditing.Namers(_source, route)));
 	}
 
 	/// <summary>Asks for a waypoint halfway along the leg after a waypoint of a route.</summary>
@@ -161,10 +160,9 @@ public sealed class RouteEditor : IEditorTool {
 			return null;
 		}
 
-		var source = _source;
 		var at = waypoints.Select(point => (point.X, point.Y)).ToList();
 		short route = -1;
-		return Commit(() => RouteEditing.Create(source, at, closed, out route), () => route, -1);
+		return Commit(() => RouteEditing.Create(_source, at, closed, out route), () => route, -1);
 	}
 
 	/// <summary>
@@ -176,17 +174,16 @@ public sealed class RouteEditor : IEditorTool {
 	/// <param name="waypoints">The waypoints.</param>
 	/// <param name="close">Whether to close an open route after them.</param>
 	public string? Extend(short route, IReadOnlyList<Vec3i> waypoints, bool close) {
-		var source = _source;
 		if (!InMission(route)) {
 			return Gone;
 		}
 
-		if (waypoints.Count == 0 && (!close || RouteEditing.IsClosed(source.Waypoints(route)))) {
+		if (waypoints.Count == 0 && (!close || RouteEditing.IsClosed(_source.Waypoints(route)))) {
 			return null;
 		}
 
 		var at = waypoints.Select(point => (point.X, point.Y)).ToList();
-		return Commit(() => RouteEditing.Extend(source, route, at, close), route, -1);
+		return Commit(() => RouteEditing.Extend(_source, route, at, close), route, -1);
 	}
 
 	// Whether the layout has row-8 GUID <route>.

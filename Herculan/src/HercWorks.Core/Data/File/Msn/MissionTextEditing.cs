@@ -76,7 +76,7 @@ public static class MissionTextEditing {
 	/// <param name="adding">How many lines are to be added.</param>
 	public static string? WhyNoLines(Es2MissionDocument document, int adding) {
 		int lines = Lines(document) + adding;
-		return lines > LineCap ? $"The mission's text would run to {lines} lines; the simulator reads only the first {LineCap}." : null;
+		return lines > LineCap ? $"The mission's text would run to {lines} lines; only the first {LineCap} are read." : null;
 	}
 
 	/// <summary>
@@ -325,7 +325,8 @@ public static class MissionTextEditing {
 		}
 
 		document.AppendUnkeyed(4, new MissionText144 {
-			ConditionRef = -1, ObjectiveLines = Unset(10), BriefingLines = Unset(30), IntelligenceLines = Unset(30), MovieRef = -1,
+			ConditionRef = -1, ObjectiveLines = NewGroups.Unset(10), BriefingLines = NewGroups.Unset(30),
+			IntelligenceLines = NewGroups.Unset(30), MovieRef = -1,
 		});
 		return PackageRecord(document)!.Value;
 	}
@@ -446,13 +447,10 @@ public static class MissionTextEditing {
 	/// <param name="document">The mission document.</param>
 	/// <param name="before">The line count before the edit.</param>
 	internal static void CheckLines(Es2MissionDocument document, int before) {
-		int lines = Lines(document);
-		if (lines > before && lines > LineCap) {
-			throw new InvalidOperationException($"The mission's text would run to {lines} lines; the simulator reads only the first {LineCap}.");
+		if (Lines(document) > before && WhyNoLines(document, 0) is { } reason) {
+			throw new InvalidOperationException(reason);
 		}
 	}
-
-	internal static short[] Unset(int count) => Enumerable.Repeat((short)-1, count).ToArray();
 
 	// The text a record's line shows: without its NUL and one trailing newline.
 	internal static string Shown(string? value) {
@@ -496,7 +494,7 @@ public static class MissionTextEditing {
 		} else if (owner.Row == 5) {
 			document.SetDebriefLine(owner.Record, owner.Slot, first);
 		} else {
-			throw new InvalidOperationException("Only an objective's failure text, the text package's lines and the debrief's are edited.");
+			throw new InvalidOperationException("Only a win or lose condition's text, the text package's lines and the debrief's are edited.");
 		}
 
 		short copied = (short)(first + ids.ToList().IndexOf(id));

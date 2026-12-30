@@ -39,7 +39,7 @@ public static class TriggerAreaEditing {
 	/// <summary>What <c>TriggerArea_Resolve</c> (<c>00423358</c>) multiplies a circle's stored radius by.</summary>
 	public const int RadiusScale = 10;
 
-	private const int AreaRow = 9;
+	private const int AreaRow = MissionSchema.AreaRow;
 
 	/// <summary>
 	/// The stored radius for a radius in world units: rounded to the nearest <see cref="RadiusScale"/>, halves

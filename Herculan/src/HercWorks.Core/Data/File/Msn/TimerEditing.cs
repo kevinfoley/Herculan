@@ -22,8 +22,8 @@ namespace HercWorks.Core.Data.File.Msn;
 /// </list>
 /// </summary>
 public static class TimerEditing {
-	private const int TimerRow = 11;
-	private const int ActionRow = 10;
+	private const int TimerRow = Es2MissionSchema.TimerRow;
+	private const int ActionRow = MissionSchema.ActionRow;
 
 	/// <summary>The fired slots a record carries.</summary>
 	public const int Slots = 10;
@@ -43,7 +43,7 @@ public static class TimerEditing {
 	/// <param name="guid">The new timer's GUID.</param>
 	/// <param name="start">The row-10 GUID of the action that starts it, or <c>-1</c> for none.</param>
 	public static MsnEdit Create(Es2MissionDocument document, out short guid, short start = -1) {
-		CheckAction(document, start, none: true);
+		ActionWiring.CheckAction(document, start);
 		short created = -1;
 		var change = document.Change(() => document.Append(TimerRow, NewRecord(start), out created));
 		guid = created;
@@ -53,7 +53,7 @@ public static class TimerEditing {
 	// The record Create appends, started by row-10 action <start> or none for -1; DelayedActions appends it too.
 	internal static ActionTimer30 NewRecord(short start) => new() {
 		ConditionRef = -1, Unk04 = -1, PrimaryActionRef = start, Delay = NewDelay,
-		SequenceRefs = Enumerable.Repeat((short)-1, Slots).ToArray(),
+		SequenceRefs = NewGroups.Unset(Slots),
 	};
 
 	/// <summary>A row-11 GUID's base fields (a copy), throwing for one no record carries.</summary>
@@ -87,7 +87,7 @@ public static class TimerEditing {
 	/// <param name="action">The action's row-10 GUID, or <c>-1</c> for none.</param>
 	public static MsnEdit SetStart(Es2MissionDocument document, short timer, short action) {
 		Fields(document, timer);
-		CheckAction(document, action, none: true);
+		ActionWiring.CheckAction(document, action);
 		return document.Change(() => document.SetField(Es2Field.TimerStart, timer, action));
 	}
 
@@ -110,8 +110,8 @@ public static class TimerEditing {
 	/// <param name="action">The action's row-10 GUID, or <c>-1</c> to ask only whether a slot is free.</param>
 	public static string? WhyNoAddFired(Es2MissionDocument document, short timer, short action = -1) {
 		var fired = Fired(document, timer);
-		return Filled(fired) >= Slots ? $"It already fires {Slots} triggers, the most it can hold."
-			: action != -1 && fired.Contains(action) ? "It fires that trigger already."
+		return Filled(fired) >= Slots ? $"It already activates {Slots} triggers, the most it can hold."
+			: action != -1 && fired.Contains(action) ? "It activates that trigger already."
 			: null;
 	}
 
@@ -120,7 +120,7 @@ public static class TimerEditing {
 	/// <param name="timer">The timer's row-11 GUID.</param>
 	/// <param name="action">The action's row-10 GUID.</param>
 	public static MsnEdit AddFired(Es2MissionDocument document, short timer, short action) {
-		CheckAction(document, action, none: false);
+		CheckGiven(document, action);
 		int slot = NextFiredSlot(document, timer, action);
 		return document.Change(() => document.SetField(Es2Field.TimerFired(slot), timer, action));
 	}
@@ -146,9 +146,9 @@ public static class TimerEditing {
 			throw new InvalidOperationException($"There is no trigger in place {slot + 1}.");
 		}
 
-		CheckAction(document, action, none: false);
+		CheckGiven(document, action);
 		if (fired.Where((_, at) => at != slot).Contains(action)) {
-			throw new InvalidOperationException("It fires that trigger already.");
+			throw new InvalidOperationException("It activates that trigger already.");
 		}
 
 		return document.Change(() => document.SetField(Es2Field.TimerFired(slot), timer, action));
@@ -183,9 +183,12 @@ public static class TimerEditing {
 	private static short ActionGuid(Es2MissionDocument document, short action) =>
 		document.Layout.Entry(ActionRow, action) != null ? action : (short)-1;
 
-	private static void CheckAction(Es2MissionDocument document, short action, bool none) {
-		if (action == -1 ? !none : document.Layout.Entry(ActionRow, action) == null) {
-			throw new InvalidOperationException(action == -1 ? "No trigger was given." : "That trigger is not in the mission.");
+	// Throws for no action, or one no record carries.
+	private static void CheckGiven(Es2MissionDocument document, short action) {
+		if (action == -1) {
+			throw new InvalidOperationException("No trigger was given.");
 		}
+
+		ActionWiring.CheckAction(document, action);
 	}
 }

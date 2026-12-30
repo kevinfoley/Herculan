@@ -68,18 +68,14 @@ public class MissionFile : MissionRecords {
 	/// <summary>Any bytes after row 17 and the <see cref="Extensions"/> block, kept so a write reproduces the file; null for none.</summary>
 	public byte[]? TrailingBytes { get; set; }
 
-	public MovieChoice8? GetMovieChoice(short guid) => FindReplaced(MovieChoices, guid, r => r.ConditionRef);
 	public MapPoint22? GetPoint(short guid) => FindReplaced(Points, guid, r => r.ConditionRef);
-	public Heading10? GetHeading(short guid) => FindReplaced(Headings, guid, r => r.ConditionRef);
 	public WaypointGroup? GetWaypointGroup(short guid) => FindReplaced(WaypointGroups, guid, r => r.ConditionRef);
 	public TriggerArea12? GetTriggerArea(short guid) => FindReplaced(TriggerAreas, guid, r => r.ConditionRef);
 	public MissionAction82? GetAction(short guid) => FindByGuid(Actions, guid);
-	public ActionTimer30? GetActionTimer(short guid) => FindByGuid(ActionTimers, guid);
 	public MechRosterEntry144? GetMech(short guid) => FindByGuid(Mechs, guid);
 	public FlyerRosterEntry102? GetFlyer(short guid) => FindByGuid(Flyers, guid);
 	public BaseRosterEntry62? GetBase(short guid) => FindByGuid(Bases, guid);
 	public MissionOrder22? GetOrder(short guid) => FindByGuid(Orders, guid);
-	public MissionGroup164? GetGroup(short guid) => FindByGuid(Groups, guid);
 
 	/// <summary>
 	/// Rows #3, #6, #7, #8 and #9, where a later surviving record of a GUID replaces the earlier one

@@ -21,9 +21,8 @@ public sealed class HeadingField {
 	private readonly HeadingEditor _editor;
 	private readonly PresenceSentences _sentences;
 
-	// Degrees being typed, and the row and GUID they are for, until the field lets go.
-	private (int Row, short Guid)? _draftFor;
-	private int _draft;
+	// The degrees being typed.
+	private readonly Draft<int> _draft = new();
 
 	public HeadingField(HeadingEditor editor, PresenceSentences sentences) {
 		_editor = editor;
@@ -122,20 +121,11 @@ public sealed class HeadingField {
 
 	// The degrees, typed, taken to 0 to 359 and applied when the field lets go.
 	private void DrawDegrees(int row, short guid, short current) {
-		if (_draftFor != null && _draftFor != (row, guid) && !ImGui.IsAnyItemActive()) {
-			_draftFor = null;
-		}
-
-		int shown = _draftFor == (row, guid) ? _draft : current;
+		int shown = _draft.Shown((row, guid), current);
 		ImGui.SetNextItemWidth(ScaledImGui.Scaled(56f));
-		if (ImGui.InputInt("##degrees", ref shown, 0, 0)) {
-			_draftFor = (row, guid);
-			_draft = shown;
-		}
-
-		if (ImGui.IsItemDeactivatedAfterEdit() && _draftFor == (row, guid)) {
-			_draftFor = null;
-			short value = (short)((_draft % 360 + 360) % 360);
+		bool changed = ImGui.InputInt("##degrees", ref shown, 0, 0);
+		if (_draft.Take((row, guid), changed, shown, ImGui.IsItemDeactivatedAfterEdit()) is { } typed) {
+			short value = (short)((typed % 360 + 360) % 360);
 			if (value != current) {
 				_editor.Request(row, guid, value);
 			}
@@ -153,9 +143,8 @@ public sealed class HeadingField {
 		}
 
 		foreach (var set in overrides) {
-			var rule = set.Condition == RecordConditions.Always ? PresenceRule.Always : PresenceRules.ReadCondition(source, set.Condition).Rule;
 			string faces = set.Degrees is { } degrees ? $"{degrees} deg" : "as it does with no heading of its own";
-			EditorText.Wrapped($"It faces {faces} {_sentences.Occasion(rule)}.");
+			EditorText.Wrapped($"It faces {faces} {_sentences.Occasion(PresenceSentences.RuleOf(source, set.Condition))}.");
 		}
 
 		EditorText.Note("Editing the heading here does not change the ones listed above.");

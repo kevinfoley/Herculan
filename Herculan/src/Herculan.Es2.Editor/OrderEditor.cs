@@ -19,8 +19,6 @@ internal sealed record EditableOrder(int Slot, short Guid, MissionOrder22 Order)
 /// (<see cref="RunRequest"/>), since the rebuild changes what the panels list.</para>
 /// </summary>
 internal sealed class OrderEditor : IEditorTool {
-	private const int GroupRow = 16;
-
 	private readonly Es2MissionDocument _source;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
@@ -41,7 +39,7 @@ internal sealed class OrderEditor : IEditorTool {
 
 	/// <summary>Why a row-16 group's orders cannot be edited, or null when they can.</summary>
 	/// <param name="group">The group's row-16 GUID.</param>
-	public string? WhyFixed(short group) => _source.Layout.Entry(GroupRow, group) == null ? "That group is not in the mission." : null;
+	public string? WhyFixed(short group) => _source.Layout.Entry(MissionSchema.GroupRow, group) == null ? "That group is not in the mission." : null;
 
 	/// <summary>
 	/// The filled order slots of a row-16 group, from the layout, in slot order: each slot whose order the

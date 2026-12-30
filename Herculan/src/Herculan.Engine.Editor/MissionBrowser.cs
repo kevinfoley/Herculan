@@ -180,9 +180,7 @@ public sealed class MissionBrowser {
 		ImGui.EndDisabled();
 
 		if (Failure != null) {
-			ImGui.PushStyleColor(ImGuiCol.Text, FailureColor);
-			ImGui.TextWrapped(Failure);
-			ImGui.PopStyleColor();
+			EditorText.Problem(Failure);
 		}
 	}
 
@@ -190,6 +188,4 @@ public sealed class MissionBrowser {
 		_request = mission;
 		Failure = null;
 	}
-
-	private static readonly Vector4 FailureColor = new(1f, 0.45f, 0.4f, 1f);
 }

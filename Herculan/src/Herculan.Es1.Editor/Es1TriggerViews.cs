@@ -57,11 +57,7 @@ internal sealed class Es1TriggerThenList(MissionIndex index, ActionEditor editor
 		: [InPlace];
 
 	/// <inheritdoc/>
-	protected override string ArrivalKind(short verb) => !picksArrival ? "in place" : verb switch {
-		Es1Deployment.PodWideVerb or Es1Deployment.PodNarrowVerb => "by drop pod",
-		Es1Deployment.WalkBehindVerb or Es1Deployment.WalkAheadVerb => "on foot",
-		_ => "in place",
-	};
+	protected override string ArrivalKind(short verb) => picksArrival ? Es1Arrivals.Kind(verb) : Es1Arrivals.InPlace;
 
 	/// <inheritdoc/>
 	protected override string ArrivalChoice(short verb) => !picksArrival ? "In place" : verb switch {
@@ -76,7 +72,7 @@ internal sealed class Es1TriggerThenList(MissionIndex index, ActionEditor editor
 	protected override string ArrivalNote(short verb) {
 		string kind = ArrivalKind(verb);
 		int distance = verb == Es1Deployment.WalkBehindVerb ? Es1Deployment.WalkBehindDistance : Es1Deployment.PodDistance;
-		return kind == "in place"
+		return kind == Es1Arrivals.InPlace
 			? "It goes live where it stands when the trigger activates."
 			: $"It arrives {kind}, at least {MeasureText.Metres(distance)} from the player, wherever they are when the trigger activates.";
 	}

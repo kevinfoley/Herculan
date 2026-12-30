@@ -192,9 +192,6 @@ public abstract class MissionSchema {
 	/// <summary>What a new flag test tests, the editor's choice from what the game's missions have most.</summary>
 	public abstract VariableClause NewTest { get; }
 
-	/// <summary>A new draw's bound, chosen as <see cref="NewTest"/> is.</summary>
-	public abstract short NewDrawBound { get; }
-
 	/// <summary>
 	/// Whether the mission box starts from the map's origin and so always holds it, where otherwise it is the extent of the
 	/// points alone (docs/es1/simulation/mission-status.md#the-mission-box).

@@ -3,6 +3,7 @@ using Herculan.Es2.Render;
 using Herculan.Es2.Scene;
 using Herculan.Es2.Sim;
 using Herculan.Es2.Terrain;
+using Herculan.Es2.World;
 
 namespace Herculan.Es2.Editor;
 
@@ -33,11 +34,12 @@ internal sealed class TerrainLeveller {
 	// The terrain as it now stands, which replacing the mission's terrain swaps (TerrainChanger).
 	private HeightGrid _terrain => _world.Terrain;
 
-	// The raw heights and materials the terrain mesh was last built from, and where the footprints stood when the
-	// ground was last levelled.
+	// The raw heights and materials the terrain mesh was last built from, and where the footprints stood and the pads as
+	// they were when the ground was last levelled.
 	private byte[] _meshed = [];
 	private byte[] _meshedMaterials = [];
 	private int[] _levelledFor = [];
+	private MissionBasePad[] _paintedFor = [];
 	private bool _flattening = true;
 
 	// Whether the next Relevel runs whether or not anything has moved.
@@ -70,6 +72,7 @@ internal sealed class TerrainLeveller {
 		}
 
 		_levelledFor = Footprints();
+		_paintedFor = [.. _index.BasePads];
 
 		// The terrain taken was levelled, which a pass with flattening off undoes.
 		_forced = !_flattening;
@@ -100,17 +103,18 @@ internal sealed class TerrainLeveller {
 	public event Action<int, int>? Changed;
 
 	/// <summary>
-	/// Levels and paints the ground again if a structure or a pad has moved, or a structure changed type, since it was last
-	/// levelled, or the pass is due regardless (<see cref="Invalidate"/>, <see cref="Flattening"/>).
+	/// Levels and paints the ground again if a structure or a pad has moved, a structure changed type or a pad its layout,
+	/// since it was last levelled, or the pass is due regardless (<see cref="Invalidate"/>, <see cref="Flattening"/>).
 	/// </summary>
 	public void Relevel() {
 		int[] footprints = Footprints();
-		if (!_forced && footprints.AsSpan().SequenceEqual(_levelledFor)) {
+		if (!_forced && footprints.AsSpan().SequenceEqual(_levelledFor) && _index.BasePads.SequenceEqual(_paintedFor)) {
 			return;
 		}
 
 		_forced = false;
 		_levelledFor = footprints;
+		_paintedFor = [.. _index.BasePads];
 		_terrain.RestoreUnlevelledHeights();
 		_terrain.RestoreUnpaintedMaterials();
 		if (_flattening) {
@@ -192,8 +196,7 @@ internal sealed class TerrainLeveller {
 		}
 	}
 
-	// Where every input to the flattening pass stands, and how much ground it levels: each structure with its shape radius,
-	// which a change of type changes in place, and each pad's anchor.
+	// Where every structure stands, and how much ground it levels: its shape radius, which a change of type changes in place.
 	private int[] Footprints() {
 		var footprints = new List<int>();
 		foreach (var sceneObject in _index.Objects) {
@@ -202,11 +205,6 @@ internal sealed class TerrainLeveller {
 				footprints.Add(structure.Position.Y);
 				footprints.Add(structure.ShapeRadius);
 			}
-		}
-
-		foreach (var pad in _index.BasePads) {
-			footprints.Add(pad.Anchor.X);
-			footprints.Add(pad.Anchor.Y);
 		}
 
 		return footprints.ToArray();

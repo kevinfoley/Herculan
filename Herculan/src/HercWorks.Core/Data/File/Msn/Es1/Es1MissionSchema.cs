@@ -103,6 +103,8 @@ public sealed class Es1MissionSchema : MissionSchema {
 	/// <param name="word">The word's index.</param>
 	private static RecordAspect Aspect(int row, int word) => row switch {
 		MechRow => word switch {
+			Es1Mech.Words08Word => RecordAspect.Radar,
+			Es1Mech.Words08Word + 1 => RecordAspect.Speed,
 			Es1Mech.TypeWord => RecordAspect.Type,
 			>= Es1Mech.WeaponsWord and < Es1Mech.WeaponsWord + 10 => RecordAspect.Weapons,
 			>= Es1Mech.AmmunitionWord and < Es1Mech.AmmunitionWord + 10 => RecordAspect.Guidance,
@@ -152,10 +154,6 @@ public sealed class Es1MissionSchema : MissionSchema {
 	/// <inheritdoc/>
 	/// <remarks>Each part the most common of the base game's 402 flag tests: flag 1 in 251, <c>=</c> in 216 and 0 in 154. The Expansion Pack's missions have the same three.</remarks>
 	public override VariableClause NewTest => new(1, Es1MissionLoad.OpEqual, 0);
-
-	/// <inheritdoc/>
-	/// <remarks>The most common of the base game's 218 draws, 84 of them, and of the Expansion Pack's.</remarks>
-	public override short NewDrawBound => 100;
 
 	/// <inheritdoc/>
 	public override bool MissionBoxHoldsOrigin => true;

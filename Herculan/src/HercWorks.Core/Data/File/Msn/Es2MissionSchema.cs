@@ -10,6 +10,8 @@ namespace HercWorks.Core.Data.File.Msn;
 /// <see cref="MissionGenerator"/> merges and copies by them, and so does <see cref="MissionLayout"/>.
 /// </summary>
 public sealed class Es2MissionSchema : MissionSchema {
+	public const int MovieRow = 3;
+	public const int TextRow = 4;
 	public const int DebriefRow = 5;
 	public const int TimerRow = 11;
 	public const int OrderRow = 15;
@@ -118,7 +120,7 @@ public sealed class Es2MissionSchema : MissionSchema {
 	protected override IEnumerable<MsnReference> Named(object record) => record switch {
 		MissionAction82 action => [
 			.. action.AreaRefs.Select((area, slot) => new MsnReference(AreaRow, area, slot)),
-			.. Es2ActionEditing.TargetBlock(action.Type) is { } block ? [new(block + 5, action.TargetRef)] : (MsnReference[])[],
+			.. Es2ActionEditing.TargetRow(action.Type) is { } target ? [new(target, action.TargetRef)] : (MsnReference[])[],
 		],
 		ActionTimer30 timer => [
 			new(ActionRow, timer.PrimaryActionRef),
@@ -152,7 +154,7 @@ public sealed class Es2MissionSchema : MissionSchema {
 	private static MsnReference[] Subject(short kind, short subject) => SubjectRow(kind) is { } row ? [new(row, subject)] : [];
 
 	/// <inheritdoc/>
-	public override string RouteNamers => "an order, an objective or a group";
+	public override string RouteNamers => "an order, a win or lose condition or a group";
 
 	/// <inheritdoc/>
 	/// <remarks>The orders, which only a group's slots refer to.</remarks>
@@ -185,10 +187,6 @@ public sealed class Es2MissionSchema : MissionSchema {
 	/// OperatorOrRangeUpperOrResult</c>, <c>--field ComparisonOperand</c>).
 	/// </remarks>
 	public override VariableClause NewTest => new(8, MissionGenerator.OpGreater, 0);
-
-	/// <inheritdoc/>
-	/// <remarks>What all 32 retail draws carry (<c>--field FlagIndexOrRangeLower --where Type=1</c>).</remarks>
-	public override short NewDrawBound => 11;
 
 	/// <inheritdoc/>
 	public override bool MissionBoxHoldsOrigin => false;

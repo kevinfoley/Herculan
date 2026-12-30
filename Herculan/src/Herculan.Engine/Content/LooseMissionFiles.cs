@@ -12,6 +12,9 @@ public static class LooseMissionFiles {
 	/// <summary>What a replaced file's copy is named after: the file's own name, this appended.</summary>
 	public const string BackupExtension = ".bak";
 
+	// What a file being written is named after until it is whole: the file's own name, this appended.
+	private const string TemporaryExtension = ".tmp";
+
 	/// <summary>The longest name a mission can be saved under: a DOS 8.3 file name's stem.</summary>
 	public const int MaxNameLength = 8;
 
@@ -89,17 +92,50 @@ public static class LooseMissionFiles {
 		}
 	}
 
-	/// <summary>Writes a file, after copying the one it replaces.</summary>
+	/// <summary>
+	/// Writes a file (<see cref="Replace(string, byte[])"/>), after copying the one it replaces. The copy is made once the new
+	/// bytes are on the disk, so a write that fails leaves the file and its copy as they were.
+	/// </summary>
 	/// <param name="path">The file's path.</param>
 	/// <param name="bytes">Its bytes.</param>
 	/// <param name="written">Receives the path.</param>
 	public static void Write(string path, byte[] bytes, List<string> written) {
-		if (File.Exists(path)) {
-			File.Copy(path, path + BackupExtension, overwrite: true);
-		}
-
-		File.WriteAllBytes(path, bytes);
+		Replace(path, bytes, () => {
+			if (File.Exists(path)) {
+				File.Copy(path, path + BackupExtension, overwrite: true);
+			}
+		});
 		written.Add(path);
+	}
+
+	/// <summary>
+	/// Writes a file whole or not at all: the bytes go to a temporary file beside it, flushed to the disk, which then takes its
+	/// place. Throws what the write throws, leaving a file already there as it was.
+	/// </summary>
+	/// <param name="path">The file's path.</param>
+	/// <param name="bytes">Its bytes.</param>
+	public static void Replace(string path, byte[] bytes) => Replace(path, bytes, () => { });
+
+	// Replace, with <ready> run once the bytes are on the disk and the file at <path> is still the old one.
+	private static void Replace(string path, byte[] bytes, Action ready) {
+		string temporary = path + TemporaryExtension;
+		try {
+			using (var stream = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None)) {
+				stream.Write(bytes);
+				stream.Flush(flushToDisk: true);
+			}
+
+			ready();
+			File.Move(temporary, path, overwrite: true);
+		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+			try {
+				File.Delete(temporary);
+			} catch (Exception cleanup) when (cleanup is IOException or UnauthorizedAccessException) {
+				// Left for the next write, which overwrites it.
+			}
+
+			throw;
+		}
 	}
 
 	/// <summary>Removes a file, if it is there, after copying it.</summary>

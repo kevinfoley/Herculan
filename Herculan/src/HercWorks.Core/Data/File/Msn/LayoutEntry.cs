@@ -56,7 +56,7 @@ public class LayoutEntry {
 	/// </summary>
 	/// <param name="word">The value word.</param>
 	public WordSource Supplier(int word) {
-		if (Row == 8) {
+		if (Row == MissionSchema.RouteRow) {
 			word = Math.Min(word, MissionSchema.RouteListWord);
 		}
 

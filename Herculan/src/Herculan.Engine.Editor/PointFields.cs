@@ -13,9 +13,8 @@ public sealed class PointFields {
 	private readonly SceneRules _rules;
 	private readonly MissionBox _box;
 
-	// A point being typed, and what it is for, until its field lets go.
-	private object? _draftFor;
-	private Vec3i _draft;
+	// The point being typed.
+	private readonly Draft<Vec3i> _draft = new();
 
 	/// <param name="rules">The game's rules, which say what the edge of the play area sets.</param>
 	/// <param name="box">The mission box as opened (<see cref="PointMover.LoadedBox"/>).</param>
@@ -35,13 +34,8 @@ public sealed class PointFields {
 	/// <param name="withZ">Whether Z is drawn too.</param>
 	/// <param name="enabled">Whether the fields are enabled.</param>
 	public Vec3i? Draw(object key, Vec3i at, bool withZ, bool enabled = true) {
-		// Another point's draft is dropped once nothing is being typed: the selection moved on.
-		if (_draftFor != null && !_draftFor.Equals(key) && !ImGui.IsAnyItemActive()) {
-			_draftFor = null;
-		}
-
-		bool drafting = enabled && key.Equals(_draftFor);
-		var shown = drafting ? _draft : at;
+		var drafted = _draft.Shown(key, at);
+		var shown = enabled ? drafted : at;
 		int x = shown.X, y = shown.Y, z = shown.Z;
 		bool changed = false, done = false;
 		ImGui.BeginDisabled(!enabled);
@@ -56,18 +50,8 @@ public sealed class PointFields {
 			return null;
 		}
 
-		if (changed) {
-			_draftFor = key;
-			_draft = new Vec3i(x, y, withZ ? z : at.Z);
-		}
-
-		if (!done || !key.Equals(_draftFor)) {
-			return null;
-		}
-
-		var draft = _draft;
-		_draftFor = null;
-		return draft.X != at.X || draft.Y != at.Y || (withZ && draft.Z != at.Z) ? draft : null;
+		return _draft.Take(key, changed, new Vec3i(x, y, withZ ? z : at.Z), done) is { } draft
+			&& (draft.X != at.X || draft.Y != at.Y || (withZ && draft.Z != at.Z)) ? draft : null;
 	}
 
 	/// <summary>

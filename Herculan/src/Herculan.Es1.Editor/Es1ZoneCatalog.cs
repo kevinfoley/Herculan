@@ -1,3 +1,4 @@
+using HercWorks.Core.Data.File.Dat.Sim;
 using HercWorks.Core.Data.File.Msn.Es1;
 using HercWorks.Core.Io.Transform.Common;
 using Herculan.Engine.Content;
@@ -66,8 +67,7 @@ internal sealed class Es1ZoneCatalog(GameContent shellContent, GameContent simul
 		var usedBy = UsedBy().ToLookup(use => use.Zone, use => use.Mission);
 		var zones = new List<Es1ZoneChoice>();
 		foreach (var (zone, name) in Files()) {
-			if (simulatorContent.Read(Folder, name) is { } bytes
-					&& new Es1ZoneDatTransformer().Parse(bytes) is { } file) {
+			if (ReadZone(name) is { } file) {
 				zones.Add(new Es1ZoneChoice(zone, file.Shapes.Select(shape => (shape.X, shape.Y)).ToList(),
 					usedBy[zone].Order(StringComparer.Ordinal).ToList()));
 			}
@@ -76,10 +76,19 @@ internal sealed class Es1ZoneCatalog(GameContent shellContent, GameContent simul
 		return zones.DistinctBy(choice => choice.Zone).OrderBy(choice => choice.Zone).ToList();
 	}
 
-	// The zone of each mission in the archives. The two that the editor does not open are set in none.
+	// A zone's file, or null for one that does not read.
+	private Es1ZoneDat? ReadZone(string name) {
+		try {
+			return simulatorContent.Read(Folder, name) is { } bytes ? new Es1ZoneDatTransformer().Parse(bytes) : null;
+		} catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException) {
+			return null;
+		}
+	}
+
+	// The zone of each mission in the archives, as they hold it, whatever is saved over it. The two that the editor does not open are set in none.
 	private IEnumerable<(short Zone, string Mission)> UsedBy() {
 		foreach (string file in Es1EditorMission.List(shellContent)) {
-			if (shellContent.Read(Es1MissionFiles.MissionFolder, file) is not { } bytes) {
+			if (shellContent.ReadArchived(Es1MissionFiles.MissionFolder, file) is not { } bytes) {
 				continue;
 			}
 

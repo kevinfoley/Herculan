@@ -325,13 +325,11 @@ public static class Es1UnitGroups {
 	public static MsnEdit SetTarget(Es1MissionDocument document, short group, short kind, short target) => document.Change(() => {
 		document.SetField(Es1Field.GroupTargetKind, group, kind);
 		document.SetField(Es1Field.GroupTarget, group, target);
-		var entry = document.Layout.Entry<Es1Group>(group)!;
-		var named = entry.Supplier(Es1Group.TargetRefWord).Record;
-		if (target == -1 || named == entry.Supplier(Es1Group.TargetKindWord).Record
-				&& Es1MissionCheck.TargetInReach(document.Mission.Groups, named.Index, kind, target)) {
+		if (FindsTarget(document, group)) {
 			return;
 		}
 
+		var entry = document.Layout.Entry<Es1Group>(group)!;
 		document.UnsetBaseField(Es1Field.GroupTargetKind, group);
 		document.UnsetBaseField(Es1Field.GroupTarget, group);
 		document.Insert(MissionSchema.GroupRow, document.Mission.Groups.Length, new Es1Group {
@@ -340,6 +338,22 @@ public static class Es1UnitGroups {
 			Word4A = -1, Ref4ERow = kind, Ref4E = target, ActionRef = -1, Word52 = -1, Word54 = -1, Word56 = -1,
 		});
 	});
+
+	/// <summary>
+	/// Whether the load finds a group's target as the group's records name it (<see cref="SetTarget"/>): one record names both its
+	/// kind and its GUID, and a target group does not come later in the file. True for a group without one.
+	/// </summary>
+	/// <param name="document">The mission document.</param>
+	/// <param name="group">The group's GUID.</param>
+	public static bool FindsTarget(Es1MissionDocument document, short group) {
+		if (document.Layout.Entry<Es1Group>(group) is not { } entry || entry.Fields.Ref4E == -1) {
+			return true;
+		}
+
+		var named = entry.Supplier(Es1Group.TargetRefWord).Record;
+		return named == entry.Supplier(Es1Group.TargetKindWord).Record
+			&& Es1MissionCheck.TargetInReach(document.Mission.Groups, named.Index, entry.Fields.Ref4ERow, entry.Fields.Ref4E);
+	}
 
 	// A new point on the ground, which is flat at 0.
 	private static short Point(Es1MissionDocument document, int x, int y) {

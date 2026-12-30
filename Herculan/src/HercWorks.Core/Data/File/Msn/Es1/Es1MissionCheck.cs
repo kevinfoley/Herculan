@@ -52,6 +52,15 @@ public static class Es1MissionCheck {
 	/// <param name="type">Header word 3.</param>
 	public static bool AsksAboutTarget(short type) => type is 2 or >= 4 and <= 9;
 
+	/// <summary>Whether a group's record names a target: a record of one of the four kinds a target can be.</summary>
+	/// <param name="group">The group's fields.</param>
+	public static bool HasTarget(Es1Group group) => MissionSchema.SubjectRow(group.Ref4ERow) != null && group.Ref4E != -1;
+
+	/// <summary>Whether the player's squad has a target, in every load or under a condition alone.</summary>
+	/// <param name="layout">The mission layout.</param>
+	public static bool SquadHasTarget(Es1MissionLayout layout) => layout.Entry<Es1Group>(layout.Squad) is { } squad
+		&& (HasTarget(squad.Fields) || squad.Variations.Any(variation => variation.Words.Contains(Es1Group.TargetRefWord)));
+
 	/// <summary>
 	/// Whether a group's target can be found by the load, which looks a target group up among the records read so far
 	/// (docs/es1/formats/msn-mission-file.md#filtering-random-tables-and-repeats).
@@ -149,9 +158,7 @@ public static class Es1MissionCheck {
 
 		/// <summary>Finds a squad with no target in a mission whose type, or whose squad's order, asks about it.</summary>
 		public void SquadTarget() {
-			if (layout.Entry<Es1Group>(Squad) is not { } squad
-					|| MissionSchema.SubjectRow(squad.Fields.Ref4ERow) != null && squad.Fields.Ref4E != -1
-					|| squad.Variations.Any(variation => variation.Words.Contains(Es1Group.TargetRefWord))) {
+			if (layout.Entry<Es1Group>(Squad) is not { } squad || SquadHasTarget(layout)) {
 				return;
 			}
 

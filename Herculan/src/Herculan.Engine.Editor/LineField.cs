@@ -19,16 +19,13 @@ public sealed class LineField {
 	private const int MaxParagraphLines = 12;
 
 	private readonly Dictionary<string, WrappedTextInput> _paragraphs = [];
-	private readonly char _firstDrawn;
-	private readonly char _lastDrawn;
+	private readonly Func<char, bool> _drawn;
 	private string? _key;
 	private string _draft = string.Empty;
 
-	/// <param name="firstDrawn">The first character code every one of the game's fonts draws.</param>
-	/// <param name="lastDrawn">The last character code every one of the game's fonts draws.</param>
-	public LineField(char firstDrawn, char lastDrawn) {
-		_firstDrawn = firstDrawn;
-		_lastDrawn = lastDrawn;
+	/// <param name="drawn">Whether every one of the game's fonts draws a character.</param>
+	public LineField(Func<char, bool> drawn) {
+		_drawn = drawn;
 	}
 
 	/// <summary>
@@ -40,7 +37,7 @@ public sealed class LineField {
 	/// <param name="key">What the field edits.</param>
 	/// <param name="text">The text shown.</param>
 	/// <param name="width">The width as ImGui reads an item width; by default the rest of the line.</param>
-	public string? Draw(string id, string key, string text, float width = -1f) => Draw(key, text, Drawn, (ref string shown) => {
+	public string? Draw(string id, string key, string text, float width = -1f) => Draw(key, text, _drawn, (ref string shown) => {
 		ImGui.SetNextItemWidth(width);
 		return ImGui.InputText(id, ref shown, MaxBytes);
 	});
@@ -52,7 +49,7 @@ public sealed class LineField {
 	/// <param name="id">The field's ImGui id.</param>
 	/// <param name="key">What the field edits.</param>
 	/// <param name="text">The text shown.</param>
-	public string? DrawParagraph(string id, string key, string text) => Draw(key, text, c => c == '\n' || Drawn(c), (ref string shown) => {
+	public string? DrawParagraph(string id, string key, string text) => Draw(key, text, c => c == '\n' || _drawn(c), (ref string shown) => {
 		if (!_paragraphs.TryGetValue(key, out var field)) {
 			_paragraphs[key] = field = new WrappedTextInput();
 		}
@@ -106,6 +103,4 @@ public sealed class LineField {
 		_draft = string.Empty;
 		return edited && typed != text ? typed : null;
 	}
-
-	private bool Drawn(char c) => c >= _firstDrawn && c <= _lastDrawn;
 }

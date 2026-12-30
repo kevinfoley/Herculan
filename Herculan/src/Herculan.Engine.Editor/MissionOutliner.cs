@@ -13,7 +13,7 @@ namespace Herculan.Engine.Editor;
 /// <para>Every list is the <c>.MSN</c>'s layout (docs/herculan/editor-design.md#the-layout): every record
 /// of its row, a conditional one included, in layout order, each named by <see cref="MissionNames"/> with its number in its
 /// row dimmed, cut to fit the panel with the whole name on hover, and selecting its record. A row whose record is not in every
-/// version of the mission says so.</para>
+/// load of the mission says so.</para>
 /// </summary>
 /// <param name="sections">The game's sections, in the order drawn.</param>
 public sealed class MissionOutliner(IReadOnlyList<OutlinerSection> sections) {

@@ -91,12 +91,20 @@ public static class Es1TextEditing {
 		choice.Options.Add(new Es1TextOption { Low = (short)next, High = (short)next });
 	}
 
-	/// <summary>Rewrites the mission's list of objectives, one literal piece each, adding the block after the briefing when there is none.</summary>
+	/// <summary>
+	/// Rewrites the mission's list of objectives, one literal piece each, adding the block after the briefing when there is none.
+	/// A list left empty is written as one empty objective, which the objectives panel passes over: for a block of no pieces the
+	/// shell frees two pointers it never set (docs/es1/formats/eng-mission-text.md#the-objectives).
+	/// </summary>
 	/// <param name="source">The mission.</param>
 	/// <param name="write">Writes the change into the list.</param>
 	public static MsnEdit SetObjectives(Es1MissionDocument source, Action<List<string>> write) => source.EditText(file => {
 		var lines = Objectives(source).ToList();
 		write(lines);
+		if (lines.Count == 0) {
+			lines.Add(string.Empty);
+		}
+
 		if (file.Find(Es1MissionText.ObjectivesTag, 0) is not { } block) {
 			block = new Es1TextBlock { Tag = Es1MissionText.ObjectivesTag };
 			file.Blocks.Insert(file.Blocks.FindLastIndex(other => other.Tag == Es1MissionText.BriefingTag) + 1, block);
@@ -148,7 +156,7 @@ public static class Es1TextEditing {
 
 			var texts = literals.Concat(choices.SelectMany(choice => choice.Options).Select(option => option.Text));
 			if (texts.SelectMany(text => Tags.Where(tag => text.Contains(tag, StringComparison.Ordinal))).FirstOrDefault() is { } held) {
-				return $"The game would take \"{held}\" in a text for the start of another one.";
+				return $"A text cannot have \"{held}\" in it: that marks where another text starts.";
 			}
 		}
 

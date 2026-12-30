@@ -75,15 +75,15 @@ public class ConditionEditingTests {
 					.Add(6, Point(0, 1000, condition: 0)), flags);
 
 				string[] words = ConditionEditing.Describe(document, 0)!.Split(' ');
-				Assert.Equal(["flag", Flag.ToString(), value.ToString()], new[] { words[0], words[1], words[3] });
-				bool described = words[2] switch {
+				Assert.Equal([Flag.ToString(), value.ToString()], new[] { words[^3], words[^1] });
+				bool described = words[^2] switch {
 					"=" => flag == value,
 					"!=" => flag != value,
 					"<" => flag < value,
 					"<=" => flag <= value,
 					">" => flag > value,
 					">=" => flag >= value,
-					_ => throw new InvalidOperationException(words[2]),
+					_ => throw new InvalidOperationException(words[^2]),
 				};
 
 				Assert.Equal(described ? 1 : 0, document.Script.Coordinates.Length);

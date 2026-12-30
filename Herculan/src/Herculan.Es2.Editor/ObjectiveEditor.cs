@@ -15,9 +15,6 @@ namespace Herculan.Es2.Editor;
 /// (<see cref="RunRequest"/>), since the rebuild changes what the panels list.</para>
 /// </summary>
 internal sealed class ObjectiveEditor : IEditorTool {
-	private const int MechRow = 12;
-	private const int BaseRow = 14;
-
 	private readonly Es2MissionDocument _source;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
@@ -40,7 +37,7 @@ internal sealed class ObjectiveEditor : IEditorTool {
 	/// <summary>Why a row-17 record cannot be edited, or null when it can.</summary>
 	/// <param name="record">The record's index in row 17.</param>
 	public string? WhyFixed(int record) =>
-		_source.Layout.Objectives.Any(objective => objective.Index == record) ? null : "That objective is not in the mission.";
+		_source.Layout.Objectives.Any(objective => objective.Index == record) ? null : "That win or lose condition is not in the mission.";
 
 	/// <summary>
 	/// The subject an objective about a selection would have, as its kind (0 a group, 1 a herc, 3 a
@@ -53,12 +50,12 @@ internal sealed class ObjectiveEditor : IEditorTool {
 		switch (selection) {
 			case GroupSelection { Guid: var group }:
 				return (ObjectiveEditing.GroupSubject, group);
-			case ObjectSelection { Row: MechRow, Guid: var herc }:
+			case ObjectSelection { Row: MissionSchema.MechRow, Guid: var herc }:
 				return (ObjectiveEditing.HercSubject, herc);
-			case ObjectSelection { Row: BaseRow, Guid: var structure }:
+			case ObjectSelection { Row: MissionSchema.StructureRow, Guid: var structure }:
 				return (ObjectiveEditing.StructureSubject, structure);
 			case ObjectSelection:
-				whyNot = "A flyer is not offered as a subject: no vanilla objective asks about one.";
+				whyNot = "A flyer is not offered as a subject: no vanilla win or lose condition asks about one.";
 				return null;
 			default:
 				whyNot = "Select a group, a HERC or a structure to be its subject.";

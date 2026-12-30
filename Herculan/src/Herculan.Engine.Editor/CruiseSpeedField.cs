@@ -6,21 +6,20 @@ namespace Herculan.Engine.Editor;
 /// <summary>
 /// A herc's Cruise speed in its view, from its GUID's base, set through <see cref="CruiseSpeedEditor"/> as one undo step: a
 /// slider from the default up to the chassis' top speed, each value shown as the game measures speed, and a button that sets the same speed
-/// on every other herc of its group. Then one sentence for each other version of the mission that states another speed.
+/// on every other herc of its group. Then one sentence for each other condition of the mission that states another speed.
 /// </summary>
 public abstract class CruiseSpeedField {
-	private const int HercRow = 12;
+	private const int HercRow = MissionSchema.MechRow;
 
 	private readonly CruiseSpeedEditor _editor;
 
-	// A speed being dragged, and the GUID of the herc it is for, until the slider lets go.
-	private short? _draftFor;
-	private int _draft;
+	// The speed being dragged.
+	private readonly Draft<int> _draft = new();
 
 	private readonly PresenceSentences _sentences;
 
 	/// <param name="editor">Sets the speed.</param>
-	/// <param name="sentences">Says when a version of the mission is played.</param>
+	/// <param name="sentences">Says when a condition holds.</param>
 	protected CruiseSpeedField(CruiseSpeedEditor editor, PresenceSentences sentences) {
 		_editor = editor;
 		_sentences = sentences;
@@ -63,24 +62,13 @@ public abstract class CruiseSpeedField {
 	// The speed from the default up to the chassis' top speed, applied when the slider lets go. Typing is off, since the number
 	// typed would be the setting rather than the km/h the slider shows.
 	private void DrawSlider(ObjectKey key, PlacedObject placed, short current) {
-		if (_draftFor != null && _draftFor != key.Guid && !ImGui.IsAnyItemActive()) {
-			_draftFor = null;
-		}
-
-		int shown = _draftFor == key.Guid ? _draft : current;
+		int shown = _draft.Shown(key, current);
 		int top = Top(placed);
 		ImGui.SetNextItemWidth(-1f);
-		if (ImGui.SliderInt("##speed", ref shown, 0, Math.Max(top, current), Label(placed, (short)shown).Replace("%", "%%"),
-				ImGuiSliderFlags.NoInput)) {
-			_draftFor = key.Guid;
-			_draft = shown;
-		}
-
-		if (ImGui.IsItemDeactivatedAfterEdit() && _draftFor == key.Guid) {
-			_draftFor = null;
-			if (_draft != current) {
-				_editor.Request([key.Guid], (short)_draft);
-			}
+		bool changed = ImGui.SliderInt("##speed", ref shown, 0, Math.Max(top, current), Label(placed, (short)shown).Replace("%", "%%"),
+			ImGuiSliderFlags.NoInput);
+		if (_draft.Take(key, changed, shown, ImGui.IsItemDeactivatedAfterEdit()) is { } speed && speed != current) {
+			_editor.Request([key.Guid], (short)speed);
 		}
 	}
 
@@ -99,7 +87,7 @@ public abstract class CruiseSpeedField {
 		EditorText.Tooltip("Sets this cruise speed on every HERC in its group, as one change.");
 	}
 
-	// One sentence per other version that states another speed, from the records of the GUID under other conditions.
+	// One sentence per other condition that states another speed, from the records of the GUID under other conditions.
 	private void DrawOverrides(MissionDocument source, short guid, PlacedObject placed) {
 		var overrides = CruiseSpeeds.Overrides(source, guid);
 		if (overrides.Count == 0) {
@@ -107,11 +95,10 @@ public abstract class CruiseSpeedField {
 		}
 
 		foreach (var set in overrides) {
-			var rule = set.Condition == RecordConditions.Always ? PresenceRule.Always : PresenceRules.ReadCondition(source, set.Condition).Rule;
-			EditorText.Wrapped($"Its cruise speed is \"{Label(placed, set.Value)}\" {_sentences.Occasion(rule)}.");
+			EditorText.Wrapped($"Its cruise speed is \"{Label(placed, set.Value)}\" {_sentences.Occasion(PresenceSentences.RuleOf(source, set.Condition))}.");
 		}
 
-		EditorText.Note("A change here does not change it in those versions.");
+		EditorText.Note("Editing the cruise speed here does not change the ones listed above.");
 	}
 
 	/// <summary>When it moves at its cruise speed, as the label's tooltip.</summary>

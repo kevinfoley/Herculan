@@ -10,8 +10,8 @@ namespace HercWorks.Core.Data.File.Msn;
 /// as <see cref="RosterLimits"/> counts a roster, and the squad as its positions (<see cref="SquadRoster.Positions"/>).
 /// </summary>
 public static class ObjectLimits {
-	private const int MechRow = 12;
-	private const int BaseRow = 14;
+	private const int MechRow = MissionSchema.MechRow;
+	private const int BaseRow = MissionSchema.StructureRow;
 
 	/// <summary>The objects a layout puts in the simulation: the squad's machines and every object of a group.</summary>
 	/// <param name="layout">The mission layout.</param>

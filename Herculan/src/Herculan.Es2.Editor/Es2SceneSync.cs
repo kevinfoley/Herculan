@@ -14,6 +14,7 @@ internal sealed class Es2SceneSync : SceneSync {
 	private readonly Es2MissionDocument _source;
 	private readonly MissionScene _scene;
 	private readonly PlacementTables _tables;
+	private readonly SelectionState _selection;
 
 	/// <param name="source">The mission.</param>
 	/// <param name="scene">The mission scene.</param>
@@ -27,6 +28,7 @@ internal sealed class Es2SceneSync : SceneSync {
 		_source = source;
 		_scene = scene;
 		_tables = tables;
+		_selection = selection;
 	}
 
 	/// <inheritdoc cref="SceneSync.Built"/>
@@ -75,7 +77,42 @@ internal sealed class Es2SceneSync : SceneSync {
 	}
 
 	/// <inheritdoc/>
+	/// <remarks>
+	/// A selected objective is held by its index in row 17, which putting back a deleted objective, or deleting one again,
+	/// moves: the selection follows its record, and is cleared when that record is gone.
+	/// </remarks>
+	protected override void PutBack(Action restore) {
+		var before = _source.Mission.Objectives ?? [];
+		restore();
+		var after = _source.Mission.Objectives ?? [];
+		if (before.Length != after.Length && _selection.Current is ObjectiveSelection { Record: var record }
+				&& record >= 0 && record < before.Length) {
+			_selection.Current = Follow(before, after, record) is { } now ? new ObjectiveSelection(now) : null;
+		}
+	}
+
+	/// <inheritdoc/>
 	protected override bool InFile(EditorSelection selection) => Es2Selection.InFile(_source.Mission, selection);
+
+	// Where record <record> of <before> stands in <after>, which has records added or removed in one place: at its index before
+	// that place, moved by the difference after it, or null when it is one of those removed.
+	private static int? Follow(MissionObjective58?[] before, MissionObjective58?[] after, int record) {
+		int same = 0;
+		while (same < before.Length && same < after.Length && Same(before[same], after[same])) {
+			same++;
+		}
+
+		int moved = record + after.Length - before.Length;
+		return record < same ? record
+			: moved >= same && moved < after.Length && Same(before[record], after[moved]) ? moved
+			: null;
+	}
+
+	private static bool Same(MissionObjective58? a, MissionObjective58? b) =>
+		a != null && b != null && a.ConditionRef == b.ConditionRef && a.Required == b.Required && a.ConditionCode == b.ConditionCode
+			&& a.SubjectKind == b.SubjectKind && a.SubjectRef == b.SubjectRef && a.PointRef == b.PointRef && a.RouteRef == b.RouteRef
+			&& a.TextRef == b.TextRef && a.PairCount == b.PairCount
+			&& a.Pairs.Select(pair => (pair.CounterRef, pair.Op)).SequenceEqual(b.Pairs.Select(pair => (pair.CounterRef, pair.Op)));
 
 	private static Es2PlacedObject? Create(MissionScene scene, Es2PlannedObject planned) =>
 		scene.CreateObject(PlacementOf(planned)) is { } built ? new Es2PlacedObject(planned.Key, built) : null;

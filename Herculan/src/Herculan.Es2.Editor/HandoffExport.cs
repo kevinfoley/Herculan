@@ -5,21 +5,36 @@ using Herculan.Es2.World;
 
 namespace Herculan.Es2.Editor;
 
+/// <summary>The files of a mission's handoff that its document does not hold, as the open wrote them.</summary>
+/// <param name="Player"><c>player.mec</c>, or null for none.</param>
+/// <param name="Counters"><c>mission.var</c>, or null for none.</param>
+internal sealed record HeldHandoff(byte[]? Player, byte[]? Counters) {
+	/// <summary>Neither file.</summary>
+	public static readonly HeldHandoff None = new(null, null);
+
+	/// <summary>Reads both from a handoff folder. Throws what reading a file throws.</summary>
+	/// <param name="directory">The handoff folder.</param>
+	public static HeldHandoff Read(string directory) =>
+		new(ReadFile(directory, MissionLoader.PlayerFileName), ReadFile(directory, MissionLoader.CountersFileName));
+
+	private static byte[]? ReadFile(string directory, string name) {
+		string path = CaseInsensitivePath.Combine(directory, name);
+		return File.Exists(path) ? File.ReadAllBytes(path) : null;
+	}
+}
+
 /// <summary>
 /// File &gt; Export script.dat: the edited mission as a simulator handoff in a folder the user names, for
 /// Herculan.Engine.Host or DBSIM to run directly. It writes the document's generated <c>script.dat</c> and
 /// <c>mission.str</c> and the squad's <c>player.mec</c>, built at the export from the generation
-/// (<see cref="MissionSquad.PlayerMec"/>), and copies the rest of the handoff from the editor's scratch folder as the open
-/// wrote it: <c>mission.var</c>, and <c>player.mec</c> for a campaign mission, whose squad is the career's, which builds none.
+/// (<see cref="MissionSquad.PlayerMec"/>), and the rest of the handoff as the open wrote it (<see cref="HeldHandoff"/>):
+/// <c>mission.var</c>, and <c>player.mec</c> for a campaign mission, whose squad is the career's, which builds none.
 /// A mission with terrain of its own has it written beside them as it stands in the editor, the zone files under the number
 /// the script plays on (<see cref="MissionFileLaunch.WriteZone"/>), which Herculan.Engine.Host reads; DBSIM reads a zone
 /// only from the install (docs/herculan/plan-zone-editing.md#open). It never writes the install's own <c>DATA\</c>,
 /// which holds the game's own handoff (docs/herculan/editor-design.md#the-msn-is-the-document).
 /// </summary>
 internal static class HandoffExport {
-	// The handoff files the document does not hold.
-	private static readonly string[] Copied = [MissionLoader.PlayerFileName, MissionLoader.CountersFileName];
-
 	/// <summary>Why the handoff cannot be exported into a folder, or null when it can.</summary>
 	/// <param name="folder">The folder.</param>
 	/// <param name="installRoot">The install's root.</param>
@@ -41,19 +56,19 @@ internal static class HandoffExport {
 	}
 
 	/// <summary>
-	/// Writes the script, the mission text, the player mec and the mission's own
-	/// terrain zone into a folder, creating it, with the other handoff files
-	/// the handoff directory holds, its <c>player.mec</c> among them only when no player mec is given.
+	/// Writes the script, the mission text, the player mec, the open's <c>mission.var</c> and the mission's own
+	/// terrain zone into a folder, creating it. The open's <c>player.mec</c> is written only when no player mec is given.
 	/// Returns the paths written. Throws <see cref="ArgumentException"/> for a folder <see cref="WhyNotFolder"/> refuses.
 	/// </summary>
 	/// <param name="folder">The folder written into.</param>
 	/// <param name="installRoot">The install's root.</param>
-	/// <param name="handoffDirectory">The folder holding the other handoff files.</param>
+	/// <param name="handoffDirectory">The scratch folder the open wrote the handoff into, which is refused.</param>
+	/// <param name="held">The handoff files the open wrote.</param>
 	/// <param name="script">The <c>script.dat</c> bytes.</param>
 	/// <param name="missionText">The <c>mission.str</c> bytes.</param>
-	/// <param name="playerMec">The <c>player.mec</c> bytes, or null to copy the handoff's.</param>
+	/// <param name="playerMec">The <c>player.mec</c> bytes, or null for the open's.</param>
 	/// <param name="zone">The mission's terrain zone files, or null for none.</param>
-	public static IReadOnlyList<string> Write(string folder, string installRoot, string handoffDirectory, byte[] script,
+	public static IReadOnlyList<string> Write(string folder, string installRoot, string handoffDirectory, HeldHandoff held, byte[] script,
 			byte[] missionText, byte[]? playerMec, ZoneFiles? zone) {
 		if (WhyNotFolder(folder, installRoot, handoffDirectory) is { } why) {
 			throw new ArgumentException(why, nameof(folder));
@@ -69,19 +84,12 @@ internal static class HandoffExport {
 
 		Put(MissionLoader.ScriptFileName, script);
 		Put(MissionLoader.TextFileName, missionText);
-		if (playerMec != null) {
-			Put(MissionLoader.PlayerFileName, playerMec);
+		if ((playerMec ?? held.Player) is { } player) {
+			Put(MissionLoader.PlayerFileName, player);
 		}
 
-		foreach (string name in Copied) {
-			string from = CaseInsensitivePath.Combine(handoffDirectory, name);
-			if (playerMec != null && name == MissionLoader.PlayerFileName) {
-				continue;
-			}
-
-			if (File.Exists(from)) {
-				Put(name, File.ReadAllBytes(from));
-			}
+		if (held.Counters is { } counters) {
+			Put(MissionLoader.CountersFileName, counters);
 		}
 
 		if (zone != null) {

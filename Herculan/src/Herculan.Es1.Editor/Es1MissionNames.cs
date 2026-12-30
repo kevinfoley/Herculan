@@ -15,6 +15,11 @@ internal sealed class Es1MissionNames(Es1MissionIndex index, Es1UnitCatalog cata
 		Es1Base structure => catalog.NameOf(MissionSchema.StructureRow, structure.Type),
 		_ => "Unknown type",
 	};
+
+	/// <summary>The name of a type, whether or not a record has it.</summary>
+	/// <param name="row">The roster row.</param>
+	/// <param name="type">The type.</param>
+	public string TypeNamed(int row, int type) => catalog.NameOf(row, type);
 }
 
 /// <summary>What references a record of an ES1 mission. A group has one route and one target, fields of its own.</summary>

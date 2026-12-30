@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Numerics;
 using HercWorks.Core.Data.File.Msn;
 using Herculan.Engine.Numerics;
@@ -112,7 +113,7 @@ public abstract class ObjectView {
 			return;
 		}
 
-		ImGui.TextWrapped(Title(planned));
+		EditorText.Wrapped(Title(planned));
 		ImGui.AlignTextToFramePadding();
 		ImGui.Text("Group:");
 		ImGui.SameLine();
@@ -150,8 +151,8 @@ public abstract class ObjectView {
 		if (group.OffScene) {
 			EditorText.Note(ArrivalNote(group));
 		} else if (group.Waiting) {
-			ImGui.TextWrapped("Its group is waiting on a trigger: nothing of it is drawn or ticked until "
-				+ "that activates, and this position is a placeholder unless the group arrives in place.");
+			ImGui.TextWrapped("Its group is not in the mission until its trigger activates. Unless the group arrives in place, it "
+				+ "does not arrive at this position.");
 		}
 
 		if (!planned.Squad) {
@@ -245,12 +246,15 @@ public abstract class ObjectView {
 			ImGui.AlignTextToFramePadding();
 			ImGui.TextUnformatted("Stands at a position of its own.");
 			ImGui.SameLine();
+			string? noReattach = _mover.WhyNoReattach(planned.Key);
+			ImGui.BeginDisabled(noReattach != null);
 			if (ImGui.Button("Return to formation")) {
 				_mover.Reattach(planned.Key);
 			}
 
+			ImGui.EndDisabled();
 			EditorText.Tooltip("Drops its own position, so it stands on its place in its group's formation again.");
-			EditorText.Reason(_mover.Failure);
+			EditorText.Reason(noReattach ?? _mover.Failure);
 		}
 
 		if (planned.Key.Row is MissionSchema.MechRow or MissionSchema.FlyerRow && group.Members.Count > 1 && group.Members[0] != planned.Key) {
@@ -259,9 +263,8 @@ public abstract class ObjectView {
 		}
 	}
 
-	private static string Meters(Vec3i pos) =>
-		$"{pos.X / WorldScale.WorldUnitsPerMeter:F1}, {pos.Y / WorldScale.WorldUnitsPerMeter:F1}, "
-			+ $"{pos.Z / WorldScale.WorldUnitsPerMeter:F1} m";
+	private static string Meters(Vec3i pos) => string.Create(CultureInfo.InvariantCulture,
+		$"{pos.X / WorldScale.WorldUnitsPerMeter:F1}, {pos.Y / WorldScale.WorldUnitsPerMeter:F1}, {pos.Z / WorldScale.WorldUnitsPerMeter:F1} m");
 
 	/// <summary>
 	/// The triggers a roster record activates when engaged and when defeated, from the layout, each a choice
@@ -279,15 +282,11 @@ public abstract class ObjectView {
 	}
 
 	// One of the two: a choice of the triggers, with a link, and when it activates on the label's hover.
-	// A ref the layout has no trigger for activates nothing, as the generation resolves it to none.
+	// A ref the layout has no trigger for activates nothing, as the generation resolves it to none, and has no link.
 	private void OwnAction(string label, ObjectKey key, bool defeated, string? why) {
 		short current = _index.Layout.Entry(key.Row, key.Guid) is { } entry
 			? _index.Layout.Schema.RosterAction(key.Row, defeated).Get(entry.Fields)
 			: (short)-1;
-		if (_index.Action(current) == null) {
-			current = -1;
-		}
-
 		ImGui.PushID(label);
 		ImGui.AlignTextToFramePadding();
 		ImGui.TextUnformatted($"{label}:");
@@ -301,7 +300,7 @@ public abstract class ObjectView {
 		}
 
 		ImGui.EndDisabled();
-		if (current != -1) {
+		if (_index.Action(current) != null) {
 			_links.Trigger(current);
 		}
 

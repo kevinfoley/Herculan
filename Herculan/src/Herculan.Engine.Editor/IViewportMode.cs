@@ -26,8 +26,8 @@ public sealed class ViewportInput(Camera camera, Vector2 size, Vector2? pointer,
 	/// <summary>Where the pointer is, a gamepad's included; off the viewport when there is none.</summary>
 	public Vector2 Pointer { get; } = pointer ?? new Vector2(-1f);
 
-	/// <summary>Where the mouse itself is, which a gamepad's own pointer does not move; off the viewport when there is none.</summary>
-	public Vector2 Mouse { get; init; } = new(-1f);
+	/// <summary>The viewport's size in pixels, which the scene is drawn into; the same as <see cref="Size"/> but on a scaled display.</summary>
+	public Vector2 Pixels { get; init; } = size;
 
 	/// <summary>Whether the pointer is over a panel.</summary>
 	public bool OverPanel { get; init; }
@@ -124,9 +124,9 @@ public interface IViewportMode {
 	/// <returns>Whether the mode used it.</returns>
 	bool KeyDown(Key key, bool control) => false;
 
-	/// <summary>Esc pressed.</summary>
-	/// <returns>Whether the mode ended something, which stops Esc from leaving the editor.</returns>
-	bool Escape() => false;
+	/// <summary>Esc pressed. A mode that does not cancel its drag keeps it, and Esc does nothing.</summary>
+	/// <returns>Whether the mode used it, which stops Esc from leaving the editor.</returns>
+	bool Escape() => Dragging;
 
 	/// <summary>Draws the mode over the scene.</summary>
 	/// <param name="wireframe">The wireframe renderer.</param>

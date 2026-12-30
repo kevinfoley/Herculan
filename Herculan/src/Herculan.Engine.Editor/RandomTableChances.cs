@@ -1,3 +1,4 @@
+using System.Globalization;
 using HercWorks.Core.Data.File.Msn;
 using ImGuiNET;
 
@@ -13,9 +14,8 @@ public sealed class RandomTableChances {
 	/// <summary>The chance field's width, in pixels on a 100% display (Engine.Platform.ScaledImGui.Scaled).</summary>
 	public const float FieldWidth = 56f;
 
-	// A chance being typed, and the field it is for, until the field lets go.
-	private string? _draftFor;
-	private float _draft;
+	// The chance being typed.
+	private readonly Draft<float> _draft = new();
 
 	/// <summary>
 	/// A typed percent to one decimal, 0 to 100; answers the value when the field lets go
@@ -24,26 +24,14 @@ public sealed class RandomTableChances {
 	/// <param name="id">The field's ImGui ID, unique among the chances shown.</param>
 	/// <param name="current">The percent shown.</param>
 	public decimal? Field(string id, decimal current) {
-		if (_draftFor != null && _draftFor != id && !ImGui.IsAnyItemActive()) {
-			_draftFor = null;
+		float shown = _draft.Shown(id, (float)current);
+		bool changed = ImGui.InputFloat($"##{id}", ref shown, 0f, 0f, "%.1f");
+		if (_draft.Take(id, changed, shown, ImGui.IsItemDeactivatedAfterEdit()) is not { } typed || !float.IsFinite(typed)) {
+			return null;
 		}
 
-		float shown = _draftFor == id ? _draft : (float)current;
-		if (ImGui.InputFloat($"##{id}", ref shown, 0f, 0f, "%.1f")) {
-			_draftFor = id;
-			_draft = shown;
-		}
-
-		decimal? typed = null;
-		if (ImGui.IsItemDeactivatedAfterEdit() && _draftFor == id) {
-			_draftFor = null;
-			decimal value = float.IsFinite(_draft) ? decimal.Round((decimal)Math.Clamp(_draft, 0f, 100f), 1) : current;
-			if (value != current) {
-				typed = value;
-			}
-		}
-
-		return typed;
+		decimal value = decimal.Round((decimal)Math.Clamp(typed, 0f, 100f), 1);
+		return value != current ? value : null;
 	}
 
 	/// <summary>
@@ -57,7 +45,7 @@ public sealed class RandomTableChances {
 			return;
 		}
 
-		string exact = string.Join(", ", table.Options.Select(option => $"{table.Percent(option.Draws):0.###}%"));
+		string exact = string.Join(", ", table.Options.Select(option => string.Create(CultureInfo.InvariantCulture, $"{table.Percent(option.Draws):0.###}%")));
 		EditorText.Note(editable ? $"Rounded from {exact}: a change writes every chance as shown." : $"Rounded from {exact}.");
 	}
 
@@ -74,7 +62,7 @@ public sealed class RandomTableChances {
 			return;
 		}
 
-		EditorText.Wrapped($"No option: {Math.Max(100m - percents.Sum(), 0m):0.#}%");
+		EditorText.Wrapped(string.Create(CultureInfo.InvariantCulture, $"No option: {Math.Max(100m - percents.Sum(), 0m):0.#}%"));
 		if (table.Row is >= MissionSchema.MechRow and <= MissionSchema.StructureRow) {
 			// Its references stay the .MSN's own numbers, which the load reads as list positions (MissionGenerator.ReadHercs and
 			// its siblings).

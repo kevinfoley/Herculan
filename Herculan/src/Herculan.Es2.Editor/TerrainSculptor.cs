@@ -133,7 +133,7 @@ internal sealed class TerrainSculptor : IEditorTool {
 	/// <summary>Why the last copy of the zone could not be made, or null.</summary>
 	public string? Failure { get; private set; }
 
-	/// <summary>What the last stroke could not do to the mission's positions, or null.</summary>
+	/// <summary>What the last stroke could not do to the mission's positions, or null, as once it is undone.</summary>
 	public string? Note { get; private set; }
 
 	/// <summary>
@@ -576,6 +576,7 @@ internal sealed class TerrainSculptor : IEditorTool {
 		public void Undo() {
 			Terrain.WriteLoadedHeights(Left, Bottom, Width, Before);
 			Sculptor._changer.PutSculpted(ZoneBefore);
+			Sculptor.Note = null;
 			if (Change != null) {
 				Sculptor._sync.Undo(Change);
 			}

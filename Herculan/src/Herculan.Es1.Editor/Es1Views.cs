@@ -116,7 +116,7 @@ internal sealed class Es1OrdersView(Es1MissionIndex index, Es1OrderEditor editor
 			line += $", on {links.Names.RouteInSentence(fields.WaypointGroupRef)}";
 		}
 
-		return HasTarget(fields) ? $"{line}, target: {TargetName(fields)}" : line;
+		return Es1MissionCheck.HasTarget(fields) ? $"{line}, target: {TargetName(fields)}" : line;
 	}
 
 	/// <summary>Draws the choices.</summary>
@@ -159,7 +159,7 @@ internal sealed class Es1OrdersView(Es1MissionIndex index, Es1OrderEditor editor
 			links.LayoutRoute(fields.WaypointGroupRef);
 		}
 
-		if (Choice("Target:", "##target", HasTarget(fields) ? TargetName(fields) : "None")) {
+		if (Choice("Target:", "##target", Es1MissionCheck.HasTarget(fields) ? TargetName(fields) : "None")) {
 			DrawTargets(group);
 			ImGui.EndCombo();
 		}
@@ -171,7 +171,7 @@ internal sealed class Es1OrdersView(Es1MissionIndex index, Es1OrderEditor editor
 	// Every other group, then every unit outside this group.
 	private void DrawTargets(Es1PlannedGroup group) {
 		var fields = group.Fields;
-		if (ImGui.Selectable("None", !HasTarget(fields))) {
+		if (ImGui.Selectable("None", !Es1MissionCheck.HasTarget(fields))) {
 			editor.RequestTarget(group.Guid, -1, -1);
 		}
 
@@ -191,8 +191,6 @@ internal sealed class Es1OrdersView(Es1MissionIndex index, Es1OrderEditor editor
 			}
 		}
 	}
-
-	private static bool HasTarget(Es1Group fields) => fields.Ref4E != -1 && fields.Ref4ERow is >= 0 and <= 3;
 
 	private string TargetName(Es1Group fields) => fields.Ref4ERow == 0
 		? links.Names.Group(fields.Ref4E).Full

@@ -24,9 +24,6 @@ internal sealed class RosterTypeNames {
 		_strings = strings;
 	}
 
-	/// <summary>No tables: every type by its kind and number.</summary>
-	public static RosterTypeNames None { get; } = new(null, null, null, null);
-
 	/// <summary>The tables of DBSIM's mount.</summary>
 	public static RosterTypeNames Load(GameContent content) => new(UnitTypeNames.LoadMechs(content),
 		UnitTypeNames.LoadFlyers(content), BaseTypeTable.Load(content), SimStrings.Load(content));

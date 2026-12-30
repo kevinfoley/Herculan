@@ -12,10 +12,11 @@ internal static class Es1ProblemText {
 	/// <param name="found">The finding.</param>
 	/// <param name="names">The mission's names.</param>
 	/// <param name="layout">The layout.</param>
+	/// <param name="weaponName">Names a weapon by its id.</param>
 	/// <param name="expansion">Whether the check was made for the Expansion Pack's simulator.</param>
-	public static string Of(MissionCheckFinding found, Es1MissionNames names, MissionLayout layout, bool expansion) {
+	public static string Of(MissionCheckFinding found, Es1MissionNames names, MissionLayout layout, Func<int, string> weaponName, bool expansion) {
 		string named = Who(found, names, layout);
-		string who = named + (found.InSomeVersions ? " (in some versions)" : "");
+		string who = named + (found.InSomeVersions ? " (in some loads)" : "");
 		return found.Kind switch {
 			MissionCheckKind.MissingRecord when found.RefersTo == MissionSchema.ConditionRow => MissingCondition(found, named),
 			MissionCheckKind.MissingRecord => $"{who} references a missing {Thing(found.RefersTo)}.",
@@ -47,17 +48,17 @@ internal static class Es1ProblemText {
 				+ "by: choose one under \"Target\", or another type in Mission Settings > General.",
 			MissionCheckKind.TargetLater =>
 				$"{who} loses its target, {names.GroupInSentence((short)found.Value)}, which comes later in the mission file than the "
-				+ "group does: choose another target, then this one again.",
+				+ "group does: choose it again under \"Target\".",
 			MissionCheckKind.RepeatMisplaced =>
-				$"{who} has a version that the game writes over another {Thing(found.Row)}, so in play both differ from what the editor "
-				+ "shows.",
+				$"{who} is set by two records, and in play the second changes another {Thing(found.Row)} instead, so both differ from "
+				+ "what the editor shows.",
 			MissionCheckKind.ExpansionTheater when Es1SettingsWindow.Theaters.ElementAtOrDefault(found.Value) is { } theater =>
 				$"{who} use the {theater} theater, which only the Expansion Pack has.",
 			MissionCheckKind.ExpansionZone => $"{who} use zone {found.Value}, which only the Expansion Pack has.",
-			MissionCheckKind.ExpansionType => $"{who} is a {Thing(found.Row)} that only the Expansion Pack has.",
-			MissionCheckKind.ExpansionWeapon => $"{who} carries a weapon that only the Expansion Pack has.",
+			MissionCheckKind.ExpansionType => $"{who} is a {Thing(found.Row)} that only the Expansion Pack has: {names.TypeNamed(found.Row, found.Value)}.",
+			MissionCheckKind.ExpansionWeapon => $"{who} carries a weapon that only the Expansion Pack has: {weaponName(found.Value)}.",
 			MissionCheckKind.ExpansionArrival =>
-				$"{who} brings its groups in {(found.Value <= Sim.Es1Deployment.PodNarrowVerb ? "by drop pod" : "on foot")}, which only the Expansion Pack does.",
+				$"{who} brings its groups in {Es1Arrivals.Kind((short)found.Value)}, which only the Expansion Pack does.",
 			_ => found.Message,
 		};
 	}
@@ -82,7 +83,7 @@ internal static class Es1ProblemText {
 	// A condition no record carries drops the record that depends on it, as one that never holds would.
 	private static string MissingCondition(MissionCheckFinding found, string who) => found.Row switch {
 		MissionSchema.ConditionRow => $"{who} depends on a missing condition, so it never holds.",
-		_ when found.InSomeVersions => $"{who} has a version that depends on a missing condition, so that version never appears.",
+		_ when found.InSomeVersions => $"{who} changes under a missing condition, so that change never appears.",
 		>= MissionSchema.RouteRow => $"{who} depends on a missing condition, so it never appears: choose another under \"Present when\".",
 		_ => $"{who} depends on a missing condition, so it never appears.",
 	};

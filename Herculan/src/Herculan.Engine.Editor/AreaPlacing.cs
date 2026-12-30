@@ -20,7 +20,7 @@ namespace Herculan.Engine.Editor;
 /// </summary>
 public sealed class AreaPlacing : IEditorTool, IViewportMode {
 	private const string BoxHint = "Press on the ground at one corner and drag to the opposite corner. Esc cancels.";
-	private const string CircleHint = "Press on the ground at the centre and drag out the radius. Esc cancels.";
+	private const string CircleHint = "Press on the ground at the center and drag out the radius. Esc cancels.";
 
 	private static readonly Vector3 BandColor = new(1f, 1f, 0.6f);
 

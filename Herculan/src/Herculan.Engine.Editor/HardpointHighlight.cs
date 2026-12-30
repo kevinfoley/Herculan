@@ -1,4 +1,5 @@
 using System.Numerics;
+using HercWorks.Core.Data.File.Msn;
 using Herculan.Engine.Numerics;
 using Herculan.Engine.Platform;
 using Herculan.Engine.Render;
@@ -20,8 +21,6 @@ namespace Herculan.Engine.Editor;
 /// the HERC in the scene, as a random table's option can be.</para>
 /// </summary>
 public abstract class HardpointHighlight {
-	private const int MechRow = 12;
-
 	// In pixels on a 100% display (ScaledImGui.Scaled).
 	private const float DotRadius = 5f;
 	private const float LabelGap = 8f;
@@ -52,7 +51,7 @@ public abstract class HardpointHighlight {
 		}
 
 		_pointed = null;
-		if (index.ObjectOf(new ObjectSelection(MechRow, guid)) is not { } placed || !shown(placed)) {
+		if (index.ObjectOf(new ObjectSelection(MissionSchema.MechRow, guid)) is not { } placed || !shown(placed)) {
 			return;
 		}
 

@@ -45,7 +45,7 @@ internal sealed class Es1TextWindow(Func<string> name, Es1MissionDocument source
 	private const float StartWidth = 560f, StartHeight = 680f, NumberWidth = 56f;
 
 	// The codes all of ES1's fonts have a glyph for, 223 from 32 (docs/es1/formats/dfn-hfn-dci.md).
-	private const char FirstDrawn = (char)32, LastDrawn = (char)254;
+	private const int FirstDrawn = 32, LastDrawn = 254;
 
 	// The lines the F11 panel has (docs/es1/simulation/status-and-objectives-panels.md#the-objectives-panel--objectivespanel_ctor-0004a1b4).
 	private const int PanelLines = 7;
@@ -57,7 +57,11 @@ internal sealed class Es1TextWindow(Func<string> name, Es1MissionDocument source
 	// ü as 0x81. The document keeps each byte as the character of its value.
 	private static readonly Encoding Dos = CodePagesEncodingProvider.Instance.GetEncoding(850)!;
 
-	private readonly LineField _fields = new(FirstDrawn, LastDrawn);
+	// The characters those codes stand for.
+	private static readonly HashSet<char> Letters =
+		Enumerable.Range(FirstDrawn, LastDrawn - FirstDrawn + 1).Select(code => Dos.GetString([(byte)code])[0]).ToHashSet();
+
+	private readonly LineField _fields = new(Letters.Contains);
 	private readonly CampaignVariablePicker _picker = new(labels);
 	private bool _open;
 
@@ -99,7 +103,7 @@ internal sealed class Es1TextWindow(Func<string> name, Es1MissionDocument source
 			return true;
 		}
 
-		EditorText.Note($"The mission has no {source.Language} text, so the {source.Language} game shows none.");
+		EditorText.Note($"The mission has no {source.Language} text, so a player in {source.Language} sees none.");
 		ImGui.BeginDisabled(source.TextIn(Es1TextLanguage.English) == null);
 		if (ImGui.Button("Start from the English text")) {
 			editor.Request(Es1TextEditing.CopyEnglish);
@@ -150,10 +154,12 @@ internal sealed class Es1TextWindow(Func<string> name, Es1MissionDocument source
 			ImGui.SameLine();
 			DrawMove("Down", line, line + 1, lines.Count);
 			ImGui.SameLine();
+			ImGui.BeginDisabled(lines.Count == 1 && lines[i].Length == 0);
 			if (ImGui.SmallButton("Remove")) {
 				editor.Request(mission => Es1TextEditing.SetObjectives(mission, list => list.RemoveAt(line)));
 			}
 
+			ImGui.EndDisabled();
 			ImGui.PopID();
 		}
 
@@ -181,7 +187,7 @@ internal sealed class Es1TextWindow(Func<string> name, Es1MissionDocument source
 		int type = source.Layout.HeaderWords[Es1HeaderWords.Type];
 		var outcomes = Es1Outcomes.Of(type);
 		var blocks = Es1TextEditing.Blocks(source, Es1MissionText.DebriefingTag);
-		EditorText.Note("The game shows one of these after the mission, by how it went. " + Es1Outcomes.Success(type));
+		EditorText.Note("The player sees one of these after the mission, by how it went. " + Es1Outcomes.Success(type));
 		for (int i = 0; i < blocks.Count; i++) {
 			string outcome = i < outcomes.Count ? outcomes[i] : "Never shown";
 			if (ImGui.CollapsingHeader($"{i + 1}. {outcome}###debriefing{i}")) {
@@ -194,7 +200,7 @@ internal sealed class Es1TextWindow(Func<string> name, Es1MissionDocument source
 		}
 
 		foreach (int missing in Enumerable.Range(blocks.Count, outcomes.Count - blocks.Count)) {
-			EditorText.Note($"{missing + 1}. {outcomes[missing]}: no text of its own" + (blocks.Count > 0 ? $", so the game shows number {blocks.Count}." : "."));
+			EditorText.Note($"{missing + 1}. {outcomes[missing]}: no text of its own" + (blocks.Count > 0 ? $", so the player sees number {blocks.Count}." : "."));
 		}
 
 		if (ImGui.Button(outcomes.Count - blocks.Count == 1 ? "Add the missing debriefing" : "Add the missing debriefings")) {
@@ -208,7 +214,7 @@ internal sealed class Es1TextWindow(Func<string> name, Es1MissionDocument source
 		var texts = Es1TextEditing.Texts(block);
 		var choices = Es1TextEditing.Choices(block);
 		if (choices.Count > 0) {
-			EditorText.Note("The game runs these together as one text, so type the spaces between them.");
+			EditorText.Note("The player sees these as one text, so type the spaces between them.");
 		}
 
 		for (int i = 0; i < texts.Count; i++) {
@@ -275,7 +281,7 @@ internal sealed class Es1TextWindow(Func<string> name, Es1MissionDocument source
 		}
 
 		EditorText.Note("For any other value the passage is left out."
-			+ (Overlaps(choice) ? " Where two of these hold, the game shows the later one." : ""));
+			+ (Overlaps(choice) ? " Where two of these hold, the player sees the later one." : ""));
 		ImGui.BeginDisabled(choice.Options.Count >= Es1TextEditing.MaxOptions);
 		if (ImGui.SmallButton("Add a text")) {
 			Set(Es1TextEditing.AddOption);

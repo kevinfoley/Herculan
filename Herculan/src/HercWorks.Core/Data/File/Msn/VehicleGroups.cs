@@ -50,7 +50,7 @@ public static class VehicleGroups {
 	/// </summary>
 	private const short PaintsGround = 0;
 
-	private const int BaseRow = 14;
+	private const int BaseRow = MissionSchema.StructureRow;
 	private const short BaseRoster = 2;
 
 	/// <summary>Pristine: 108 of the 108 vehicle records.</summary>

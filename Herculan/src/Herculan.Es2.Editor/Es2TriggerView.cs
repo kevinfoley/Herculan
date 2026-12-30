@@ -29,7 +29,7 @@ internal sealed class Es2TriggerView(Es2MissionIndex index, Es2ActionEditor edit
 	/// <inheritdoc/>
 	/// <remarks>A choice of the layout's records of the type's row, with a link.</remarks>
 	protected override void DrawTarget(short guid, short type, bool locked) {
-		if (TargetRow(type) is not { } row) {
+		if (Es2ActionEditing.TargetRow(type) is not { } row) {
 			return;
 		}
 
@@ -59,7 +59,7 @@ internal sealed class Es2TriggerView(Es2MissionIndex index, Es2ActionEditor edit
 	/// <inheritdoc/>
 	protected override void DrawTargetLink(short guid, short type) {
 		short target = Es2ActionEditing.Target(editor.Source, guid);
-		if (target == -1 || TargetRow(type) is not { } row) {
+		if (target == -1 || Es2ActionEditing.TargetRow(type) is not { } row) {
 			return;
 		}
 
@@ -69,9 +69,6 @@ internal sealed class Es2TriggerView(Es2MissionIndex index, Es2ActionEditor edit
 			links.Object(new ObjectKey(row, target));
 		}
 	}
-
-	// The row a target of <type> is a record of: 12 to 14 for types 7 to 9, 16 for type 10; null for the others.
-	private static int? TargetRow(short type) => Es2ActionEditing.TargetBlock(type) is { } block ? block + 5 : null;
 
 	// Every record of <row> a target can be, by GUID in layout order, by its name.
 	private IReadOnlyList<(short Guid, RecordName Name)> Targets(int row) => row == MissionSchema.GroupRow

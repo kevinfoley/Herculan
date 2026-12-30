@@ -15,7 +15,7 @@ namespace Herculan.Engine.Editor;
 /// fights on is chosen above the list; or it joins the selected group instead, taking that group's team, while the join is
 /// ticked for that group, as it reads unticked for any other; while the group cannot take the tab's units or the entry
 /// dragged, by the check its add refuses by, the choice to join is disabled with the reason under it. While an entry is dragged
-/// over the view, what it would add is drawn where it would stand (<see cref="DropPreview"/>).
+/// over the view, what it would add is drawn where it would stand (<see cref="DropPreview"/>); Esc ends the drag, adding nothing.
 /// </summary>
 public sealed class EditorToolbox {
 	private readonly IReadOnlyList<ToolboxTab> _tabs;
@@ -33,6 +33,12 @@ public sealed class EditorToolbox {
 	private (UnitTab Tab, int TypeIndex)? _chosen;
 	private (UnitTab Tab, int TypeIndex)? _dragging;
 	private Request? _request;
+
+	// Whether Esc ended a drag whose button is still held, which starts no other until it is let go.
+	private bool _dragCancelled;
+
+	// The mission last drawn: what was ticked, chosen, asked for or refused in another says nothing of this one.
+	private OpenMission? _mission;
 
 	// Why the last add was refused, or null; shown above the list until the next request.
 	private string? _status;
@@ -59,6 +65,20 @@ public sealed class EditorToolbox {
 	/// <param name="mission">The open mission.</param>
 	/// <param name="groupName">What a group is called, by its row-16 GUID.</param>
 	public void Draw(Vector2 display, float menuBarHeight, OpenMission mission, Func<short, string> groupName) {
+		if (!ReferenceEquals(mission, _mission)) {
+			_mission = mission;
+			_joinTicked = null;
+			_chosen = null;
+			_dragging = null;
+			_request = null;
+			_status = null;
+		}
+
+		// A later group can be given a deleted one's GUID.
+		if (_joinTicked is { } ticked && mission.Index.Group(ticked) == null) {
+			_joinTicked = null;
+		}
+
 		bool enabled = !mission.Dragging && !mission.PlacingAny;
 		_selectedGroup = JoinableGroup(mission);
 		_joinGroup = null;
@@ -92,10 +112,18 @@ public sealed class EditorToolbox {
 		ImGui.End();
 
 		DragOverPanel = false;
+		bool held = ImGui.IsMouseDown(ImGuiMouseButton.Left);
+		if (!held) {
+			_dragCancelled = false;
+		} else if (_dragging != null && ImGui.IsKeyPressed(ImGuiKey.Escape)) {
+			_dragging = null;
+			_dragCancelled = true;
+		}
+
 		if (_dragging is var (tab, type)) {
 			ImGui.SetTooltip($"{NameOf(tab, type)}: let go over the ground to add it");
 			DragOverPanel = ImGui.IsWindowHovered(ImGuiHoveredFlags.AnyWindow | ImGuiHoveredFlags.AllowWhenBlockedByActiveItem);
-			if (!ImGui.IsMouseDown(ImGuiMouseButton.Left)) {
+			if (!held) {
 				// Let go over a panel, the drag adds nothing.
 				if (enabled && !DragOverPanel && (tab.WhyNoAdd ?? tab.WhyNoEntry(type)) == null) {
 					Ask(tab, type, atPointer: true);
@@ -124,7 +152,7 @@ public sealed class EditorToolbox {
 		}
 
 		var ground = request.AtPointer
-			? mission.GroundAt(input.Camera, input.Mouse, input.Size)
+			? mission.GroundAt(input.Camera, input.Pointer, input.Size)
 			: mission.GroundAt(input.Camera, input.Size / 2f, input.Size)
 				?? new Engine.Numerics.Vec3i((int)view.WorldPosition.X, (int)view.WorldPosition.Y, 0);
 		_status = ground is { } at
@@ -199,7 +227,7 @@ public sealed class EditorToolbox {
 
 		ImGui.EndDisabled();
 		if (_status != null) {
-			ImGui.TextWrapped(_status);
+			EditorText.Wrapped(_status);
 		}
 
 		ImGui.Separator();
@@ -273,7 +301,7 @@ public sealed class EditorToolbox {
 			}
 		}
 
-		if (allowed && _dragging == null && ImGui.IsItemActive() && ImGui.IsMouseDragging(ImGuiMouseButton.Left)) {
+		if (allowed && _dragging == null && !_dragCancelled && ImGui.IsItemActive() && ImGui.IsMouseDragging(ImGuiMouseButton.Left)) {
 			_dragging = item;
 			_chosen = item;
 		}

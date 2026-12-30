@@ -16,6 +16,9 @@ public sealed class MissionAboutFields {
 	// What a one-line field takes, in bytes of UTF-8.
 	private const uint LineBytes = 256;
 
+	// What the description takes, in bytes of UTF-8: well inside MissionAbout.MaxSize, which the whole file keeps to.
+	private const int DescriptionBytes = 16 * 1024;
+
 	// The description's height, in lines of text.
 	private const float DescriptionLines = 6f;
 
@@ -101,7 +104,7 @@ public sealed class MissionAboutFields {
 	private bool Description(string? text, out string? value) {
 		string shown = _field == "description" ? _draft : text ?? string.Empty;
 		var size = new Vector2(-1f, ImGui.GetTextLineHeight() * DescriptionLines + ImGui.GetStyle().FramePadding.Y * 2f);
-		if (_description.Draw("##description", ref shown, MissionAbout.MaxSize, size)) {
+		if (_description.Draw("##description", ref shown, DescriptionBytes, size)) {
 			_field = "description";
 			_draft = shown;
 		}

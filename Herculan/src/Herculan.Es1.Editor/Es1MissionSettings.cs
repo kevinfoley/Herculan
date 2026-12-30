@@ -43,9 +43,8 @@ internal sealed class Es1SettingsEditor(Es1MissionDocument source, EditHistory h
 	/// <param name="word">The word, one of <see cref="Es1HeaderWords"/>.</param>
 	public bool Varies(int word) => source.Layout.Header?.Variations.Any(variation => variation.Words.Contains(word)) == true;
 
-	/// <summary>Whether the player's squad has a target (docs/es1/simulation/mission-groups.md#the-group-record).</summary>
-	public bool SquadHasTarget =>
-		source.Layout.Entry<Es1Group>(source.Layout.Squad)?.Fields is { } squad && squad.Ref4E != -1 && squad.Ref4ERow is >= 0 and <= 3;
+	/// <inheritdoc cref="Es1MissionCheck.SquadHasTarget"/>
+	public bool SquadHasTarget => Es1MissionCheck.SquadHasTarget(source.Layout);
 
 	/// <summary>Asks for a header word to have a value.</summary>
 	/// <param name="word">The word, one of <see cref="Es1HeaderWords"/>.</param>
@@ -183,7 +182,7 @@ internal sealed class Es1SettingsWindow(Func<string> name, Es1SettingsEditor edi
 			EditorText.Note(success);
 		}
 
-		if (Es1Outcomes.NeedsTarget(type) && !editor.SquadHasTarget) {
+		if (Es1MissionCheck.AsksAboutTarget(type) && !editor.SquadHasTarget) {
 			EditorText.Problem("This type needs a target, and the squad has none. Select the squad's group and set its \"Target\" in \"Properties\".");
 		}
 

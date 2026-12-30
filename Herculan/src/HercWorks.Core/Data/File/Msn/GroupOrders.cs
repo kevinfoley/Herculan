@@ -16,11 +16,13 @@ namespace HercWorks.Core.Data.File.Msn;
 /// <item>A field is written through the record that supplies it (<see cref="Es2MissionDocument.SetField"/>): 5 of the 637
 /// retail orders carry a condition. A slot is written in the group's record that supplies it the same way. The slots and
 /// fields an edit starts from are the base's (<see cref="Es2MissionDocument.Layout"/>), whose records it writes.</item>
-/// <item>Removing an order removes its row-15 records only when no slot of any record of any group names it any more.</item>
+/// <item>Removing an order removes its row-15 records only when no slot of any record of any group names it any more. The slot it
+/// empties is unset in every record of the group, so an order that only a record under another condition named there goes the
+/// same way.</item>
 /// <item>The last order of a group is kept when DBSIM would fault without one (<see cref="WhyNoRemove"/>): a group with no
 /// heading of its own, and a HERC group (docs/retail/simulation/ai-goals.md#a-group-with-no-order-at-all). A flyer group
-/// keeps its last order too: every retail flyer group naming a member has one, and what its AI does with none is not
-/// established; this editor's rule.</item>
+/// keeps its last order too: its AI calls a wild address with none, as with a verb it has no state for
+/// (docs/retail/simulation/ai-flyers.md#orders--flyer_aiselectbehaviour-00422d00).</item>
 /// <item>Two shapes no retail order has, where a fault is plausible, are not made: a first order naming no route in a group
 /// with no point of its own (<see cref="WhyNoFirstRoute"/>), and search/destroy, ramming or following naming no subject
 /// (<see cref="NeedsSubject"/>). A third, where the fault is certain, is not made either: guarding, ramming or following in a
@@ -45,14 +47,13 @@ public static class GroupOrders {
 	/// <summary>The highest verb, of seven (docs/retail/simulation/ai-goals.md#when-an-order-is-finished--group_isordercomplete-004239fc).</summary>
 	public const short LastVerb = 6;
 
-	private const int PointRow = 6;
-	private const int HeadingRow = 7;
-	private const int RouteRow = 8;
-	private const int OrderRow = 15;
-	private const int GroupRow = 16;
+	private const int PointRow = MissionSchema.PointRow;
+	private const int HeadingRow = MissionSchema.HeadingRow;
+	private const int RouteRow = MissionSchema.RouteRow;
+	private const int OrderRow = Es2MissionSchema.OrderRow;
+	private const int GroupRow = MissionSchema.GroupRow;
 	private const short MechRoster = 0;
 	private const short FlyerRoster = 1;
-	private const short BaseRoster = 2;
 
 	/// <summary>
 	/// The row-15 GUID in each of a row-16 group's ten order slots as its base names them, <c>-1</c> for
@@ -143,7 +144,7 @@ public static class GroupOrders {
 	/// <param name="verb">The verb.</param>
 	public static string? WhyNoVerb(Es2MissionDocument document, short group, short verb) =>
 		verb is Guard or Ram or Follow && document.Layout.Entry<MissionGroup164>(group)?.Fields.MemberKind == FlyerRoster
-			? "Not for a flyer group: the game has no flyer behavior for it, and crashes."
+			? "Flyers cannot carry out this order: the mission would crash."
 			: null;
 
 	/// <summary>
@@ -158,7 +159,7 @@ public static class GroupOrders {
 	public static string? WhyNoFirstRoute(Es2MissionDocument document, short group, short route) =>
 		route == -1 && document.Layout.Entry<MissionGroup164>(group) is { } entry
 			&& document.Layout.Entry(PointRow, entry.Fields.PositionRef) == null
-			? "With no point of its own, the group stands on its first order's route, so that order needs one."
+			? "With no position of its own, the group starts on its first order's route, so that order needs one."
 			: null;
 
 	/// <summary>Why no order can be added to a group, or null when one can.</summary>
@@ -196,7 +197,7 @@ public static class GroupOrders {
 		}
 
 		if (NeedsSubject(order.Verb) && order.SubjectKind == -1) {
-			throw new InvalidOperationException("That order needs a subject.");
+			throw new InvalidOperationException("That order needs a target.");
 		}
 
 		short added = -1;
@@ -227,7 +228,7 @@ public static class GroupOrders {
 
 	/// <summary>
 	/// Why a group cannot be left with no order in slot 0, or null when it can: the mission check's two group
-	/// findings, and the editor's rule for a flyer group.
+	/// findings, and a flyer group, whose AI crashes DBSIM with none.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="group">The group's row-16 GUID.</param>
@@ -237,8 +238,8 @@ public static class GroupOrders {
 		}
 
 		var record = entry.Fields;
-		int memberRow = record.MemberKind switch { MechRoster => 12, FlyerRoster => 13, BaseRoster => 14, _ => 0 };
-		bool members = memberRow != 0 && record.MemberRefs.Any(member => document.Layout.Entry(memberRow, member) != null);
+		bool members = document.Schema.MemberRow(record) is { } memberRow
+			&& record.MemberRefs.Any(member => document.Layout.Entry(memberRow, member) != null);
 		bool squad = group == document.Layout.Squad;
 		return document.Layout.Entry(HeadingRow, record.HeadingRef) == null
 			? "A group with no heading must have at least one order."
@@ -249,7 +250,7 @@ public static class GroupOrders {
 
 	/// <summary>
 	/// Removes the order in a group's slot, moving each later order up a slot, and
-	/// the order's records when no slot names it any more, as one <see cref="Es2MissionDocument.Change"/>. Throws
+	/// the records of each order the group named that no slot names any more, as one <see cref="Es2MissionDocument.Change"/>. Throws
 	/// <see cref="InvalidOperationException"/> when <see cref="WhyNoRemove"/> refuses it.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
@@ -264,6 +265,8 @@ public static class GroupOrders {
 		int last = Filled(orders) - 1;
 		short removed = orders[slot];
 		short own = OwnRoute(document, group);
+		var named = (document.Mission.Groups ?? []).Where(record => record.GUID == group).SelectMany(record => record.OrderRefs)
+			.Where(order => document.Layout.Entry(OrderRow, order) != null).Distinct().ToList();
 		return document.Change(() => {
 			for (int at = slot; at < last; at++) {
 				document.SetField(Es2Field.GroupOrder(at), group, orders[at + 1]);
@@ -274,9 +277,9 @@ public static class GroupOrders {
 				FollowFirstRoute(document, group, own, RouteRefOf(document, removed), RouteRefOf(document, orders[1]));
 			}
 
-			if (SlotsNaming(document, removed) == 0) {
-				var points = RosterDeletion.PointsOf(document, OrderRow, removed);
-				document.Remove(OrderRow, removed);
+			foreach (short order in named.Where(order => SlotsNaming(document, order) == 0)) {
+				var points = RosterDeletion.PointsOf(document, OrderRow, order);
+				document.Remove(OrderRow, order);
 				RouteEditing.RemoveLeftBehind(document, points);
 			}
 		});
@@ -357,7 +360,7 @@ public static class GroupOrders {
 		bool noSubject = slot is >= 0 and < Slots && Order(document, Orders(document, group)[slot]) is { SubjectKind: -1 };
 		short squad = document.Layout.Squad;
 		if (NeedsSubject(verb) && noSubject && squad == -1) {
-			throw new InvalidOperationException("That order needs a subject, and the mission has no group 0 to give it.");
+			throw new InvalidOperationException("That order needs a target, and the mission has no player's squad to give it.");
 		}
 
 		return document.Change(() => {
@@ -435,7 +438,7 @@ public static class GroupOrders {
 
 		if (kind == -1 && slot is >= 0 and < Slots && Order(document, Orders(document, group)[slot]) is { } current
 				&& NeedsSubject(current.Verb)) {
-			throw new InvalidOperationException("That order needs a subject.");
+			throw new InvalidOperationException("That order needs a target.");
 		}
 
 		return document.Change(() => {

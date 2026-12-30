@@ -42,7 +42,6 @@ internal static class Es2SelectionViews {
 			new Es2FormationField(groupFormations),
 			new Es2GroupSlotsView(source, index, links, catalog, formations, types, fitter, deleter, placer, hercs, flyers), groupDeleter,
 			machine, related, orderSlots, pads);
-		machine.References = namers => links.References(namers);
 
 		return [
 			new SelectionView<ObjectSelection>("Object", _ => true, selected => {

@@ -24,8 +24,8 @@ public static class SquadRoster {
 	/// <summary>Squadmates beside the player: the three squad members the shell's squad build fits machines for.</summary>
 	public const int MaxSquadmates = 3;
 
-	private const int MechRow = 12;
-	private const int GroupRow = 16;
+	private const int MechRow = MissionSchema.MechRow;
+	private const int GroupRow = MissionSchema.GroupRow;
 	private const short MechRoster = 0;
 
 	/// <summary>
@@ -168,20 +168,14 @@ public static class SquadRoster {
 	}
 
 	/// <summary>
-	/// A squad HERC as a GUID-only record (<see cref="Es2MissionDocument.Append"/> gives
-	/// it one), unconditioned and picking from no random table. Every other field is <c>TRAIN1.MSN</c>'s player record's, mech 46
-	/// with the option it picks resolved: radar active, cruise speed 0, no point or heading of its own, no
-	/// out-of-action writes, firing no action, pristine.
+	/// A squad HERC as a GUID-only record (<see cref="Es2MissionDocument.Append"/> gives it one): <see cref="HercGroups.Machine"/>'s,
+	/// whose every other field is also <c>TRAIN1.MSN</c>'s player record's, mech 46 with the option it picks resolved.
 	/// </summary>
 	/// <param name="chassis">The HERC's chassis.</param>
 	/// <param name="weapons">The weapons of its ten slots.</param>
 	/// <param name="guidance">The ammunition types of its ten slots.</param>
-	public static MechRosterEntry144 Machine(short chassis, short[] weapons, short[] guidance) => new() {
-		GUID = -1, ConditionRef = -1, RandomTableKey = -1, CompoundConditionPartner = -1, AiRadarActive = 1, AiCruiseSpeed = 0,
-		DeadZone = new short[18], TypeIndex = chassis, WeaponRefs = weapons, PositionRef = -1, HeadingRef = -1, PairCount = 0,
-		OutOfActionReport = Enumerable.Repeat((short)-1, 20).ToArray(), WeaponSecondary = guidance, Constant2 = 2,
-		EngagementActionRef = -1, DefeatActionRef = -1, StartingCondition = 100,
-	};
+	public static MechRosterEntry144 Machine(short chassis, short[] weapons, short[] guidance) =>
+		HercGroups.Machine(chassis, weapons, guidance);
 
 	// Group 0's base fields, when it is a group of HERCs.
 	private static MissionGroup164? Group(Es2MissionLayout layout) =>

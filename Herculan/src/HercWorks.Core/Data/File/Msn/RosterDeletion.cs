@@ -259,9 +259,9 @@ public static class RosterDeletion {
 	// type-3 condition keyed <key> (Msn_TemplateRow6 (00416120) and its siblings).
 	private static IEnumerable<MapObject> Templates(MissionDocument document, int row, short key) {
 		var conditions = document.Mission.Conditions;
-		var parents = conditions.Where(condition => condition.Type == 3 && condition.FlagIndexOrRangeLower == key)
+		var parents = conditions.Where(condition => condition.Type == ConditionEditing.RandomTable && condition.FlagIndexOrRangeLower == key)
 			.Select(condition => condition.GUID).ToHashSet();
-		var children = conditions.Where(condition => condition.Type == 2 && parents.Contains(condition.ConditionRef))
+		var children = conditions.Where(condition => condition.Type == ConditionEditing.Range && parents.Contains(condition.ConditionRef))
 			.Select(condition => condition.GUID).ToHashSet();
 		return document.Records(row).Where(record => children.Contains(((IConditioned)record).ConditionRef));
 	}

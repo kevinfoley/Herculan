@@ -1,8 +1,6 @@
-using System.Globalization;
 using System.Numerics;
 using HercWorks.Core.Data.File.Dat.Sim;
 using Herculan.Engine.Platform;
-using Herculan.Engine.Render;
 using ImGuiNET;
 
 namespace Herculan.Es2.Editor;
@@ -19,9 +17,6 @@ internal sealed class TerrainView {
 
 	// The picture's side, in pixels on a 100% display (ScaledImGui.Scaled).
 	private const float PictureSize = 200f;
-
-	// A cell's raw height is in steps of the height scale; a white pixel is the 255th (TerrainImageForm).
-	private const int TopStep = byte.MaxValue;
 
 	private readonly TerrainChanger _terrain;
 	private readonly TerrainImageForm _form;
@@ -96,8 +91,8 @@ internal sealed class TerrainView {
 		}
 
 		var (shift, scale) = _terrain.Scale;
-		ImGui.Text($"Cell size: {Meters(1 << shift, "0.0")}");
-		ImGui.Text($"Highest point: {Meters(TopStep * scale, "#,0")}");
+		ImGui.Text($"Cell size: {MeasureText.Metres(1 << shift, TerrainImageForm.CellSizeFormat)}");
+		ImGui.Text($"Highest point: {MeasureText.Metres(TerrainImageForm.TopStep * scale, "#,0")}");
 	}
 
 	// Reads the heightmap again when the mission's terrain has changed since it was read.
@@ -124,9 +119,6 @@ internal sealed class TerrainView {
 			_currentProblem = $"Cannot read the heightmap: {ex.Message}";
 		}
 	}
-
-	private static string Meters(int worldUnits, string format) =>
-		(worldUnits / WorldScale.WorldUnitsPerMeter).ToString(format, CultureInfo.InvariantCulture) + " m";
 
 	// The form at the terrain the mission has now, with no image.
 	private void StartForm() {

@@ -72,7 +72,7 @@ public static class EditorText {
 		string shown = NameText.Fit(preview, ImGui.CalcItemWidth() - arrow - style.FramePadding.X * 2f);
 		bool open = ImGui.BeginCombo(id, shown, flags);
 		if (!open && shown != preview && ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled)) {
-			ImGui.SetTooltip(preview.Replace("%", "%%"));
+			PlainTooltip(preview);
 		}
 
 		return open;
@@ -109,6 +109,10 @@ public static class EditorText {
 		ImGui.PopTextWrapPos();
 		ImGui.EndTooltip();
 	}
+
+	/// <summary>A tooltip of a text as it is, on one line: ImGui reads <c>SetTooltip</c>'s text as a format, as <c>TextWrapped</c>'s.</summary>
+	/// <param name="text">The text.</param>
+	public static void PlainTooltip(string text) => ImGui.SetTooltip(text.Replace("%", "%%"));
 
 	/// <summary>Why an input is refused, wrapped, in a strong red, under the field <see cref="PushProblemField"/> tinted.</summary>
 	public static void Problem(string text) {

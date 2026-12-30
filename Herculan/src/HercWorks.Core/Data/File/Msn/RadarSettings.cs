@@ -6,7 +6,7 @@ namespace HercWorks.Core.Data.File.Msn;
 /// is the field's unset value. What the setting does is docs/retail/simulation/sensors.md#how-an-ai-machines-radar-is-set.
 /// </summary>
 public static class RadarSettings {
-	private const int HercRow = 12;
+	private const int HercRow = MissionSchema.MechRow;
 
 	/// <summary>Whether a HERC's base states its radar on; throws for a GUID no record carries.</summary>
 	/// <param name="document">The mission document.</param>

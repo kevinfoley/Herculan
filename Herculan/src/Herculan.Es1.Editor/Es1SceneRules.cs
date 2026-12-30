@@ -35,13 +35,8 @@ internal sealed class Es1SceneRules(Es1MissionIndex index) : SceneRules {
 
 	/// <summary>In place in the base game, which only releases a waiting group; the Expansion Pack has ES2's ways.</summary>
 	/// <param name="group">The group.</param>
-	public override string ArrivalOf(PlannedGroup group) => group is Es1PlannedGroup { PicksArrival: true, ArrivalVerb: var verb }
-		? verb switch {
-			Es1Deployment.PodWideVerb or Es1Deployment.PodNarrowVerb => "by drop pod",
-			Es1Deployment.WalkBehindVerb or Es1Deployment.WalkAheadVerb => "on foot",
-			_ => "in place"
-		}
-		: "in place";
+	public override string ArrivalOf(PlannedGroup group) =>
+		group is Es1PlannedGroup { PicksArrival: true, ArrivalVerb: var verb } ? Es1Arrivals.Kind(verb) : Es1Arrivals.InPlace;
 
 	/// <summary>
 	/// The group's one target, when the layout places it in the scene: a group's point, or the object of a HERC, flyer or structure

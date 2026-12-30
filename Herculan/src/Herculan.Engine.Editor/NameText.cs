@@ -83,7 +83,7 @@ public static class NameText {
 		Number(name);
 		ImGui.SetCursorScreenPos(next);
 		if (hovered && text != name.Text) {
-			ImGui.SetTooltip(name.Full);
+			EditorText.PlainTooltip(name.Full);
 		}
 
 		return clicked;
@@ -107,7 +107,7 @@ public static class NameText {
 		ImGui.SetNextWindowSizeConstraints(new Vector2(wide, 0f), new Vector2(float.MaxValue, tall));
 		bool open = ImGui.BeginCombo(id, preview);
 		if (!open && preview != name.Full && ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled)) {
-			ImGui.SetTooltip(name.Full);
+			EditorText.PlainTooltip(name.Full);
 		}
 
 		return open;
@@ -118,7 +118,7 @@ public static class NameText {
 	/// <param name="shown">The text shown.</param>
 	public static void Hover(RecordName name, string shown) {
 		if (shown != name.Text && ImGui.IsItemHovered()) {
-			ImGui.SetTooltip(name.Full);
+			EditorText.PlainTooltip(name.Full);
 		}
 	}
 

@@ -214,7 +214,7 @@ internal sealed class StructurePlacer : MemberPlacer {
 			: _index.Group(group) is not { } planned ? PointMover.GroupGone
 			: planned.IsSquad || planned.Kind != MissionUnitKind.Base ? "It is not a group of structures."
 			: slot is < 0 or >= MissionPlacementRules.GroupMemberSlots ? "A group holds 20 members."
-			: !_source.MemberSlotFree(group, slot) ? "Another version of the mission has a member in this place."
+			: !_source.MemberSlotFree(group, slot) ? "This place is filled under another condition."
 			: null;
 
 	/// <summary>

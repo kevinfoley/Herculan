@@ -1,3 +1,4 @@
+using HercWorks.Core.Data.File.Msn;
 using HercWorks.Core.Io.Transform.Common;
 using Herculan.Engine.Platform;
 using ImGuiNET;
@@ -55,7 +56,7 @@ public abstract class RosterFitView {
 
 		var choices = Choices(placed);
 		ImGui.PushID("fit");
-		if (row == 12) {
+		if (row == MissionSchema.MechRow) {
 			// A field an overlay of the herc sets is its own in every option, and an edit of it writes that overlay
 			// (RosterFit.Write).
 			if (option != null && _fitter.PartlyFromTemplate(guid)) {
@@ -95,7 +96,7 @@ public abstract class RosterFitView {
 
 	private static void Failure(string? failure) {
 		if (failure != null) {
-			ImGui.TextWrapped($"Not changed: {failure}");
+			EditorText.Wrapped($"Not changed: {failure}");
 		}
 	}
 }

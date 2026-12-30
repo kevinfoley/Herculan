@@ -30,12 +30,6 @@ internal sealed class SquadMachinePanel {
 		_squad = squad;
 	}
 
-	/// <summary>
-	/// Draws what references something as links, one line per record, as the object delete view lists it; set by the
-	/// Properties panel, which holds the links.
-	/// </summary>
-	public Action<Referrers>? References { get; set; }
-
 	// A campaign mission's squad is the career's (MissionSquad), whatever the mission's own HERCs are.
 	private bool Campaign => _squad.PlayerMachine == PlayerMachineSource.CareerSquad;
 
@@ -46,7 +40,8 @@ internal sealed class SquadMachinePanel {
 	}
 
 	/// <summary>The squad's group view: the player's HERC, then each squadmate, with Add and Remove.</summary>
-	public void DrawSquad() {
+	/// <param name="links">Draws the links to what references a squadmate.</param>
+	public void DrawSquad(PanelLinks links) {
 		DrawPlayerHerc();
 		ImGui.Separator();
 		var squadmates = _editor.Squadmates;
@@ -61,7 +56,7 @@ internal sealed class SquadMachinePanel {
 
 		for (int number = 1; number <= squadmates.Count; number++) {
 			ImGui.Separator();
-			DrawSquadmate(number, squadmates[number - 1]);
+			DrawSquadmate(number, squadmates[number - 1], links);
 		}
 
 		ImGui.Separator();
@@ -80,7 +75,8 @@ internal sealed class SquadMachinePanel {
 
 	/// <summary>The view of a squadmate's own object, a row-12 herc.</summary>
 	/// <param name="guid">The herc's row-12 GUID.</param>
-	public void DrawSquadmateObject(short guid) {
+	/// <param name="links">Draws the links to what references it.</param>
+	public void DrawSquadmateObject(short guid, PanelLinks links) {
 		ImGui.Separator();
 		var squadmates = _editor.Squadmates;
 		int number = squadmates.ToList().IndexOf(guid) + 1;
@@ -89,7 +85,7 @@ internal sealed class SquadMachinePanel {
 			return;
 		}
 
-		DrawSquadmate(number, guid);
+		DrawSquadmate(number, guid, links);
 		Failures();
 	}
 
@@ -131,7 +127,7 @@ internal sealed class SquadMachinePanel {
 	}
 
 	// Squadmate <number>, from 1, the herc of row-12 GUID <guid>: its HERC, and Remove or why it cannot be removed.
-	private void DrawSquadmate(int number, short guid) {
+	private void DrawSquadmate(int number, short guid, PanelLinks links) {
 		ImGui.PushID($"squadmate{number}");
 		ImGui.Text($"Squadmate {number}");
 		Pickers("HERC", () => DrawHerc(guid));
@@ -146,7 +142,7 @@ internal sealed class SquadMachinePanel {
 			}
 		} else if (reason == null) {
 			ImGui.TextWrapped("Cannot be removed while these reference or need it:");
-			References?.Invoke(names);
+			links.References(names);
 			if (ownActions) {
 				ImGui.TextWrapped("A trigger it activates when engaged or defeated");
 			}

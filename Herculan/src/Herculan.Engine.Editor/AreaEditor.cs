@@ -54,9 +54,7 @@ public sealed class AreaEditor : IEditorTool {
 			return DeleteBlockers.Because(FeatureMoves.AreaGone);
 		}
 
-		var source = _source;
-		var namers = TriggerAreaEditing.Namers(source, area);
-		return new DeleteBlockers(null, _referrers.Of(namers));
+		return new DeleteBlockers(null, _referrers.Of(TriggerAreaEditing.Namers(_source, area)));
 	}
 
 	/// <summary>Asks for an area to be a box or a circle.</summary>

@@ -18,8 +18,6 @@ namespace Herculan.Es2.Editor;
 /// changes what the panels list.</para>
 /// </summary>
 internal sealed class SquadEditor : IEditorTool {
-	private const int MechRow = 12;
-
 	private readonly Es2MissionDocument _source;
 	private readonly EditHistory _history;
 	private readonly SceneSync _sync;
@@ -59,7 +57,7 @@ internal sealed class SquadEditor : IEditorTool {
 				return reason;
 			}
 
-			if (RosterLimits.WhyNoRoom(_source.Layout, MechRow, 2) is { } full) {
+			if (RosterLimits.WhyNoRoom(_source.Layout, MissionSchema.MechRow, 2) is { } full) {
 				return full;
 			}
 

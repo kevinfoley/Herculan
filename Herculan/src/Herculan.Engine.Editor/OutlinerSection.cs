@@ -160,7 +160,7 @@ public sealed class GroupSection(MissionIndex index, SelectionState selection, M
 		string shown = NameText.Fit(full, ImGui.GetContentRegionAvail().X - ImGui.GetTreeNodeToLabelSpacing());
 		bool open = ImGui.TreeNodeEx($"{shown}###group{group.Guid}", flags);
 		if (shown != full && ImGui.IsItemHovered()) {
-			ImGui.SetTooltip(full);
+			EditorText.PlainTooltip(full);
 		}
 
 		Choose(chosen, ImGui.IsItemClicked() && !ImGui.IsItemToggledOpen());

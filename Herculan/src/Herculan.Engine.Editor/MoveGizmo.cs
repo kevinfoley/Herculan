@@ -10,7 +10,8 @@ namespace Herculan.Engine.Editor;
 /// between them that moves it both ways at once, and an arrow up world Z (blue) for a target whose
 /// height the mission sets (<see cref="IPointMover.HasOwnHeight"/>). A circle's radius has a handle of its own,
 /// a diamond on its edge, dragged in the ground plane.
-/// Dragging one previews the move through <see cref="IPointMover.Preview"/> and commits it, as one undo step, on release.
+/// Dragging one previews the move through <see cref="IPointMover.Preview"/> and commits it, as one undo step, on release;
+/// Esc puts it back.
 /// The handles keep one size on screen however far away the target is, and draw through the terrain and other objects.
 /// </summary>
 public sealed class MoveGizmo : IViewportMode {
@@ -49,6 +50,9 @@ public sealed class MoveGizmo : IViewportMode {
 	private Vector3 _grab;
 	private float _grabAlong;
 	private Vec3i _current;
+
+	// Whether Esc ended the drag of the button still held, whose release then picks nothing.
+	private bool _cancelled;
 
 	/// <param name="selection">What is selected.</param>
 	/// <param name="mover">What moves it.</param>
@@ -193,16 +197,42 @@ public sealed class MoveGizmo : IViewportMode {
 		return moved;
 	}
 
+	/// <summary>Ends the drag, putting back what it moved, and says whether one was under way.</summary>
+	public bool Cancel() {
+		if (_target == null) {
+			return false;
+		}
+
+		_mover.Cancel(_target, _start);
+		_dragging = Handle.None;
+		_target = null;
+		return true;
+	}
+
 	// The mode the view is in when no other is on.
 	bool IViewportMode.Active => true;
 
-	void IViewportMode.Press(ViewportInput input) =>
+	void IViewportMode.Press(ViewportInput input) {
+		_cancelled = false;
 		TryBegin(input.Camera, input.Pointer, input.Size, detach: input.Alt, carry: input.Control);
+	}
 
-	ViewportRelease IViewportMode.Release(ViewportInput input, bool click) =>
-		!Dragging ? ViewportRelease.Pick
-		: !End() && click ? ViewportRelease.OnSelection
-		: ViewportRelease.Taken;
+	ViewportRelease IViewportMode.Release(ViewportInput input, bool click) {
+		if (_cancelled) {
+			_cancelled = false;
+			return ViewportRelease.Taken;
+		}
+
+		return !Dragging ? ViewportRelease.Pick
+			: !End() && click ? ViewportRelease.OnSelection
+			: ViewportRelease.Taken;
+	}
+
+	bool IViewportMode.Escape() {
+		bool cancelled = Cancel();
+		_cancelled |= cancelled;
+		return cancelled;
+	}
 
 	void IViewportMode.Update(ViewportInput input, double seconds) {
 		if (Dragging) {
@@ -211,7 +241,7 @@ public sealed class MoveGizmo : IViewportMode {
 	}
 
 	void IViewportMode.Draw(WireframeRenderer wireframe, ViewportInput input) =>
-		Draw(wireframe, input.Camera, input.Aspect, input.Mouse, input.Size);
+		Draw(wireframe, input.Camera, input.Aspect, input.Pointer, input.Size);
 
 	// The first of <targets> with a handle under the pointer, and that handle; (null, None) when none has.
 	private (MoveTarget? Target, Handle Handle) HandleUnder(Camera camera, IReadOnlyList<MoveTarget> targets, Vector2 pointer,

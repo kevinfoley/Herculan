@@ -11,8 +11,8 @@ public sealed record ConditionNamers(IReadOnlyList<MsnRecordId> Records, IReadOn
 }
 
 /// <summary>
-/// Creates, edits and deletes a <see cref="MissionDocument"/>'s conditions, row 1, as record edits: flag tests (type 0),
-/// draws (type 1) and ranges over a draw (type 2). How the load reads row 1 is
+/// Edits and deletes a <see cref="MissionDocument"/>'s conditions, row 1, as record edits: flag tests (type 0),
+/// draws (type 1) and ranges over a draw (type 2), and creates a range; <see cref="PresenceRules"/> creates the rest. How the load reads row 1 is
 /// docs/retail/formats/msn-mission-file.md#the-conditions--row-1, and what changing a draw does to every later one
 /// docs/herculan/editor-design.md#what-moves-the-random-draws.
 ///
@@ -35,7 +35,7 @@ public sealed record ConditionNamers(IReadOnlyList<MsnRecordId> Records, IReadOn
 /// </list>
 /// </summary>
 public static class ConditionEditing {
-	private const int Row = 1;
+	private const int Row = MissionSchema.ConditionRow;
 
 	/// <summary>A row-1 record's type.</summary>
 	public const short FlagTest = 0;
@@ -110,7 +110,7 @@ public static class ConditionEditing {
 	// ---- Describing --------------------------------------------------------------------------------
 
 	/// <summary>
-	/// What a row-1 GUID tests, in the editor's words: <c>flag 100 &gt; 0</c>, <c>draw below 11</c>,
+	/// What a row-1 GUID tests, in the editor's words: <c>campaign variable 100 &gt; 0</c>, <c>draw below 11</c>,
 	/// <c>draw 0 to 9 of condition 7</c>, <c>random table 3 below 4</c>, with <c>if condition 5</c> after one that requires
 	/// another; null for a GUID no record carries.
 	/// </summary>
@@ -123,8 +123,8 @@ public static class ConditionEditing {
 	public static string Describe(MissionDocument document, MissionCondition14 record) {
 		string own = record.Type switch {
 			FlagTest => document.Schema.OperatorText(record.OperatorOrRangeUpperOrResult) is { } op
-				? $"flag {record.FlagIndexOrRangeLower} {op} {record.ComparisonOperand}"
-				: $"flag {record.FlagIndexOrRangeLower}, operator {record.OperatorOrRangeUpperOrResult} (never holds)",
+				? $"campaign variable {record.FlagIndexOrRangeLower} {op} {record.ComparisonOperand}"
+				: $"campaign variable {record.FlagIndexOrRangeLower}, operator {record.OperatorOrRangeUpperOrResult} (never holds)",
 			Draw => $"draw below {record.FlagIndexOrRangeLower}",
 			Range => DescribeRange(document, record),
 			RandomTable => $"random table {record.FlagIndexOrRangeLower} below {record.ComparisonOperand}",
@@ -212,23 +212,8 @@ public static class ConditionEditing {
 	// ---- Creating ----------------------------------------------------------------------------------
 
 	/// <summary>
-	/// Appends a new flag test, <see cref="MissionSchema.NewTest"/>, requiring nothing.
-	/// </summary>
-	/// <param name="document">The mission document.</param>
-	/// <param name="guid">The new record's GUID.</param>
-	public static MsnEdit CreateFlagTest(MissionDocument document, out short guid) => Create(document, AppendFlagTest, out guid);
-
-	/// <summary>
-	/// Appends a new draw below <see cref="MissionSchema.NewDrawBound"/>, requiring nothing, the editor's choice; its
-	/// <c>0x08</c> and <c>0x0A</c> are 0, as in every retail draw of either game.
-	/// </summary>
-	/// <param name="document">The mission document.</param>
-	/// <param name="guid">The new record's GUID.</param>
-	public static MsnEdit CreateDraw(MissionDocument document, out short guid) => Create(document, AppendDraw, out guid);
-
-	/// <summary>
 	/// Appends a new range, <see cref="NewLow"/> to <see cref="NewHigh"/>, over a draw, answering its GUID;
-	/// its <c>0x0A</c> 0, as every retail range of either game.
+	/// its <c>0x0A</c> and <c>0x0C</c> 0, as every retail range of either game.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="draw">The draw's GUID.</param>
@@ -238,46 +223,12 @@ public static class ConditionEditing {
 			throw new InvalidOperationException($"Condition {draw} is not a draw.");
 		}
 
-		return Create(document, (MissionDocument inside, out short created) => AppendRange(inside, draw, out created), out guid);
-	}
-
-	/// <summary>The record edit of <see cref="CreateFlagTest"/>, made inside the caller's <see cref="MissionDocument.Change"/>.</summary>
-	/// <param name="document">The mission document.</param>
-	/// <param name="guid">The new record's GUID.</param>
-	private static void AppendFlagTest(MissionDocument document, out short guid) =>
-		Append(document, new MissionCondition14 {
-			ConditionRef = -1, Type = FlagTest, FlagIndexOrRangeLower = document.Schema.NewTest.Variable,
-			OperatorOrRangeUpperOrResult = document.Schema.NewTest.Operator, ComparisonOperand = document.Schema.NewTest.Value,
-		}, out guid);
-
-	/// <summary>The record edit of <see cref="CreateDraw"/>, made inside the caller's <see cref="MissionDocument.Change"/>.</summary>
-	/// <param name="document">The mission document.</param>
-	/// <param name="guid">The new record's GUID.</param>
-	private static void AppendDraw(MissionDocument document, out short guid) =>
-		Append(document, new MissionCondition14 { ConditionRef = -1, Type = Draw, FlagIndexOrRangeLower = document.Schema.NewDrawBound }, out guid);
-
-	/// <summary>The record edit of <see cref="CreateRange"/>, made inside the caller's <see cref="MissionDocument.Change"/>.</summary>
-	/// <param name="document">The mission document.</param>
-	/// <param name="draw">The GUID of the draw the range is over.</param>
-	/// <param name="guid">The new record's GUID.</param>
-	private static void AppendRange(MissionDocument document, short draw, out short guid) =>
-		Append(document, new MissionCondition14 {
-			ConditionRef = draw, Type = Range, FlagIndexOrRangeLower = NewLow, OperatorOrRangeUpperOrResult = NewHigh,
-		}, out guid);
-
-	internal delegate void Appending(MissionDocument document, out short guid);
-
-	private static MsnEdit Create(MissionDocument document, Appending append, out short guid) {
 		short created = -1;
-		var change = document.Change(() => append(document, out created));
+		var change = document.Change(() => document.Append(Row, new MissionCondition14 {
+			ConditionRef = draw, Type = Range, FlagIndexOrRangeLower = NewLow, OperatorOrRangeUpperOrResult = NewHigh, LatestDraw = 0,
+		}, out created));
 		guid = created;
 		return change;
-	}
-
-	// Appends <record> last in row 1, with a new GUID and 0x0C 0, as every retail record has it.
-	private static void Append(MissionDocument document, MissionCondition14 record, out short guid) {
-		record.LatestDraw = 0;
-		document.Append(Row, record, out guid);
 	}
 
 	// ---- Editing -----------------------------------------------------------------------------------

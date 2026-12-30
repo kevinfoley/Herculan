@@ -142,8 +142,12 @@ public abstract class EditorGame : IDisposable {
 	/// <summary>Draws the choice of difficulty Play plays at, inside the open Play menu.</summary>
 	public abstract void DrawDifficulty();
 
-	/// <summary>The command-line flags the game program takes to play a mission as the editor shows it.</summary>
-	public abstract IReadOnlyList<string> PlayFlags { get; }
+	/// <summary>
+	/// The command-line flags the game program takes to play a mission's saved files in the world the editor shows them in, whatever
+	/// has been changed since they were saved.
+	/// </summary>
+	/// <param name="mission">The mission's name.</param>
+	public abstract IReadOnlyList<string> PlayFlagsFor(string mission);
 
 	/// <summary>
 	/// Readies a mission's saved files for the game that opened the editor to play. The game's editor keeps what it made, for its

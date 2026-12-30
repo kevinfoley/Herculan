@@ -19,9 +19,7 @@ public sealed class ConditionView {
 	private readonly RandomTableView _tables;
 	private readonly CampaignVariablePicker _picker;
 
-	// A number being typed, and the field it is for, until the field lets go.
-	private string? _draftFor;
-	private int _draft;
+	private readonly NumberField _number = new();
 
 	// The condition drawn, whose GUID keeps one condition's draft out of another's field.
 	private short _shown = -1;
@@ -53,7 +51,7 @@ public sealed class ConditionView {
 		ImGui.Text(KindName(source, record));
 		ImGui.Separator();
 		if (ConditionEditing.InRandomTable(source, guid)) {
-			ImGui.TextWrapped(ConditionEditing.Describe(source, record));
+			EditorText.Wrapped(ConditionEditing.Describe(source, record));
 			EditorText.Note("Its chance is set in its random table's view.");
 		} else {
 			EditorText.Reason(why);
@@ -81,7 +79,7 @@ public sealed class ConditionView {
 
 	// What kind of condition the record is, in a word or two.
 	private static string KindName(MissionDocument source, MissionCondition14 record) => record.Type switch {
-		ConditionEditing.FlagTest => "Flag test",
+		ConditionEditing.FlagTest => "Campaign variable test",
 		ConditionEditing.Draw => "Draw",
 		ConditionEditing.Range when ConditionEditing.ParentOf(source, record.GUID)?.Type == ConditionEditing.RandomTable =>
 			"Option of a random table",
@@ -93,7 +91,7 @@ public sealed class ConditionView {
 	// The flag, picked from the campaign variables by what they hold, the operator and the value.
 	private void DrawFlagTest(short guid, MissionCondition14 record, bool locked) {
 		short flag = record.FlagIndexOrRangeLower;
-		Label("Flag");
+		Label("Variable");
 		ImGui.BeginDisabled(locked);
 		short? variable = flag >= 0 && flag < _editor.Source.Schema.CampaignVariables ? flag : null;
 		if (_picker.Draw("##flag", variable, _editor.Source) is { } picked && picked != flag) {
@@ -105,9 +103,9 @@ public sealed class ConditionView {
 		Label("Test");
 		ImGui.BeginDisabled(locked);
 		string current = _editor.Source.Schema.OperatorText(record.OperatorOrRangeUpperOrResult) ?? $"code {record.OperatorOrRangeUpperOrResult}";
-		if (EditorText.BeginCombo("##operator", $"flag {current} value")) {
+		if (EditorText.BeginCombo("##operator", $"variable {current} value")) {
 			foreach (var (op, text) in _editor.Source.Schema.Operators) {
-				if (ImGui.Selectable($"flag {text} value", op == record.OperatorOrRangeUpperOrResult)
+				if (ImGui.Selectable($"variable {text} value", op == record.OperatorOrRangeUpperOrResult)
 						&& op != record.OperatorOrRangeUpperOrResult) {
 					_editor.RequestOperator(guid, op);
 				}
@@ -261,7 +259,7 @@ public sealed class ConditionView {
 			if (use.Target is { } target) {
 				_links.Link(use.Label, target);
 			} else {
-				ImGui.TextWrapped(use.Label);
+				EditorText.Wrapped(use.Label);
 			}
 
 			ImGui.PopID();
@@ -272,30 +270,12 @@ public sealed class ConditionView {
 		}
 	}
 
-	// A typed number labelled <label>, kept to <min>..<max>; answers the value when the field lets go after a change.
+	// A typed number labeled <label>, kept to <min>..<max>; answers the value when the field lets go after a change.
 	private int? IntField(string label, string field, int current, int min, int max, bool locked) {
 		string id = $"{field}{_shown}";
-		if (_draftFor != null && _draftFor != id && !ImGui.IsAnyItemActive()) {
-			_draftFor = null;
-		}
-
-		int shown = _draftFor == id ? _draft : current;
 		Label(label);
 		ImGui.BeginDisabled(locked);
-		if (ImGui.InputInt($"##{id}", ref shown, 0, 0)) {
-			_draftFor = id;
-			_draft = shown;
-		}
-
-		int? typed = null;
-		if (ImGui.IsItemDeactivatedAfterEdit() && _draftFor == id) {
-			_draftFor = null;
-			int value = Math.Clamp(_draft, min, max);
-			if (value != current) {
-				typed = value;
-			}
-		}
-
+		int? typed = _number.Draw($"##{id}", id, current, min, max);
 		ImGui.EndDisabled();
 		return typed;
 	}

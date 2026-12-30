@@ -10,9 +10,9 @@ namespace HercWorks.Core.Data.File.Msn;
 /// so it is <see cref="Cap"/>'s alone.
 /// </summary>
 public static class SkipArrayLimits {
-	private const int PointRow = 6;
-	private const int RouteRow = 8;
-	private const int AreaRow = 9;
+	private const int PointRow = MissionSchema.PointRow;
+	private const int RouteRow = MissionSchema.RouteRow;
+	private const int AreaRow = MissionSchema.AreaRow;
 
 	/// <summary>The records a row (6 positions, 7 headings, 9 trigger areas) takes.</summary>
 	/// <param name="layout">The mission layout.</param>

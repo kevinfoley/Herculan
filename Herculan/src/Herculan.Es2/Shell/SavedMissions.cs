@@ -134,14 +134,14 @@ public static class SavedMissions {
 	/// <summary>
 	/// Writes a mission's <c>.MSN</c>, unless null its text, unless blank its about file, and unless null its own zone's
 	/// header and heightmap into the install's mission folder, creating the folder, each replaced
-	/// file copied to its <see cref="BackupExtension"/> first. A blank about file removes the about file there,
-	/// and a null zone the zone's files, after the same copy. Returns the paths written.
+	/// file copied to its <see cref="BackupExtension"/> first. A null text removes the text file there, a blank about file the
+	/// about file and a null zone the zone's files, after the same copy. Returns the paths written.
 	/// </summary>
 	/// <param name="installRoot">The install's root.</param>
 	/// <param name="name">The mission's name.</param>
 	/// <param name="language">The language of the text.</param>
 	/// <param name="msn">The mission's <c>.MSN</c>.</param>
-	/// <param name="text">The mission's text, or null.</param>
+	/// <param name="text">The mission's text, or null to remove its file.</param>
 	/// <param name="about">The mission's about file, blank to remove it.</param>
 	/// <param name="zone">The mission's own zone, or null to remove its files.</param>
 	public static IReadOnlyList<string> Write(string installRoot, string name, GameLanguage language, byte[] msn, byte[]? text,
@@ -153,8 +153,11 @@ public static class SavedMissions {
 		Directory.CreateDirectory(CaseInsensitivePath.Combine(installRoot, MissionFileLaunch.MissionFolder));
 		var written = new List<string>();
 		LooseMissionFiles.Write(MissionPath(installRoot, name), msn, written);
+		string textPath = TextPath(installRoot, name, language);
 		if (text != null) {
-			LooseMissionFiles.Write(TextPath(installRoot, name, language), text, written);
+			LooseMissionFiles.Write(textPath, text, written);
+		} else {
+			LooseMissionFiles.Remove(textPath);
 		}
 
 		LooseMissionFiles.WriteAbout(AboutPath(installRoot, name), about, written);

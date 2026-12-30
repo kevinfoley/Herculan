@@ -260,8 +260,8 @@ public abstract class MissionSaving {
 	}
 
 	private void DrawMessage() {
-		ImGui.TextWrapped(_message);
-		if (Buttons("OK") == 0 || ImGui.IsKeyPressed(ImGuiKey.Escape)) {
+		EditorText.Wrapped(_message);
+		if (Buttons("OK") == 0 || EditorDialog.EscapePressed) {
 			Close();
 		}
 	}
@@ -286,7 +286,7 @@ public abstract class MissionSaving {
 				Cancel();
 				break;
 			default:
-				if (ImGui.IsKeyPressed(ImGuiKey.Escape)) {
+				if (EditorDialog.EscapePressed) {
 					Cancel();
 				}
 
@@ -311,7 +311,7 @@ public abstract class MissionSaving {
 			if (TypedProblem == null) {
 				Continue(new SaveRequest(name, saveAs: true, then: null));
 			}
-		} else if (chosen == 1 || ImGui.IsKeyPressed(ImGuiKey.Escape)) {
+		} else if (chosen == 1 || EditorDialog.EscapePressed) {
 			Cancel();
 		}
 	}
@@ -322,7 +322,7 @@ public abstract class MissionSaving {
 		foreach (string finding in _findings.Take(ListedFindings)) {
 			ImGui.Bullet();
 			ImGui.SameLine();
-			ImGui.TextWrapped(finding);
+			EditorText.Wrapped(finding);
 		}
 
 		if (_findings.Count > ListedFindings) {
@@ -337,7 +337,7 @@ public abstract class MissionSaving {
 		string name = _request!.Name;
 		var files = FilesOf(name);
 		string replaced = InArchive(name) ? $"the archive's {name}" : $"the {name} that comes with HERCULAN";
-		ImGui.TextWrapped($"Saving writes {string.Join(" and ", files)} into the install, which the game then loads instead of {replaced}; "
+		ImGui.TextWrapped($"Saving writes {Listed(files)} into the install, which the game then loads instead of {replaced}; "
 			+ $"delete {(files.Count > 1 ? "them" : "it")} to go back.");
 		Spacer();
 		Confirm("Save");
@@ -377,7 +377,7 @@ public abstract class MissionSaving {
 				Cancel();
 				break;
 			default:
-				if (ImGui.IsKeyPressed(ImGuiKey.Escape)) {
+				if (EditorDialog.EscapePressed) {
 					Cancel();
 				}
 
@@ -465,34 +465,20 @@ public abstract class MissionSaving {
 	/// <summary>Draws <see cref="TypedProblem"/>, if there is one.</summary>
 	protected internal void DrawProblem() {
 		if (TypedProblem != null) {
-			ImGui.PushStyleColor(ImGuiCol.Text, ProblemColor);
-			ImGui.TextWrapped(TypedProblem);
-			ImGui.PopStyleColor();
+			EditorText.Problem(TypedProblem);
 		}
 	}
 
-	/// <summary>Draws a row of buttons.</summary>
-	/// <param name="labels">The buttons' labels.</param>
-	/// <returns>The index of the one clicked, or -1.</returns>
-	protected internal static int Buttons(params string[] labels) {
-		int clicked = -1;
-		for (int i = 0; i < labels.Length; i++) {
-			if (i > 0) {
-				ImGui.SameLine();
-			}
+	/// <inheritdoc cref="EditorDialog.Buttons"/>
+	protected static int Buttons(params string[] labels) => EditorDialog.Buttons(labels);
 
-			if (ImGui.Button(labels[i], new Vector2(ScaledImGui.Scaled(110f), 0f))) {
-				clicked = i;
-			}
-		}
-
-		return clicked;
-	}
-
-	/// <summary>Leaves a gap between a prompt's parts.</summary>
-	protected internal static void Spacer() => ImGui.Dummy(new Vector2(0f, ScaledImGui.Scaled(6f)));
+	/// <inheritdoc cref="EditorDialog.Spacer"/>
+	protected static void Spacer() => EditorDialog.Spacer();
 
 	private static string Count(int count, string noun) => count == 1 ? $"1 {noun}" : $"{count} {noun}s";
 
-	private static readonly Vector4 ProblemColor = new(1f, 0.45f, 0.4f, 1f);
+	// Things in a sentence: "a", "a and b", "a, b and c".
+	private static string Listed(IReadOnlyList<string> things) => things.Count < 2
+		? string.Concat(things)
+		: $"{string.Join(", ", things.Take(things.Count - 1))} and {things[^1]}";
 }

@@ -5,7 +5,7 @@ namespace Herculan.Es2.Editor;
 /// <summary>
 /// The Problems list's sentence for a mission check finding (<see cref="MissionCheck"/>), in the editor's own words by the
 /// finding's kind: the record it names, as the views name it
-/// ("Trigger 3", "Cybrid hercs (group 4)"), marked "(in some versions)" when only some versions of the mission have the
+/// ("Trigger 3", "Cybrid hercs (group 4)"), marked "(in some loads)" when only some loads of the mission have the
 /// problem, what is wrong in play, and what to change, a control by its label. The check's own message, in <c>.MSN</c> terms,
 /// is the HercWorks tools'. Save's warning lists the same sentences.
 /// </summary>
@@ -32,7 +32,7 @@ internal static class ProblemText {
 	public static string Of(EditorFinding finding, Es2MissionNames names, Es2MissionLayout layout) {
 		var (found, target) = finding;
 		string named = Who(found, target, names, layout);
-		string who = named + (found.InSomeVersions ? " (in some versions)" : "");
+		string who = named + (found.InSomeVersions ? " (in some loads)" : "");
 		return found.Kind switch {
 			MissionCheckKind.MissingRecord when found.RefersTo == ConditionRow => MissingCondition(found, named),
 			MissionCheckKind.MissingRecord =>
@@ -117,7 +117,7 @@ internal static class ProblemText {
 		}
 
 		if (finding.InSomeVersions) {
-			return $"{who} has a version that depends on a missing condition, so that version never appears.";
+			return $"{who} changes under a missing condition, so that change never appears.";
 		}
 
 		return finding.Row is >= RouteRow and <= ObjectiveRow

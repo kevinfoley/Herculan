@@ -1,4 +1,5 @@
 using HercWorks.Core.Data.File.Msn;
+using Herculan.Engine.Content;
 using Herculan.Engine.Platform;
 using ImGuiNET;
 
@@ -66,14 +67,14 @@ internal sealed class BundleExport {
 			ImGui.TextWrapped(note);
 		}
 
-		MissionSaving.Spacer();
+		EditorDialog.Spacer();
 		bool picking = _picking != null;
 		ImGui.BeginDisabled(picking);
 		if (_fields.Draw(_about) is { } edited) {
 			_about = edited;
 		}
 
-		MissionSaving.Spacer();
+		EditorDialog.Spacer();
 		ImGui.Text("Folder:");
 		string typed = _folder ?? "";
 		bool canBrowse = NativePathPicker.IsAvailable;
@@ -103,7 +104,7 @@ internal sealed class BundleExport {
 		}
 
 		_saving.DrawProblem();
-		int chosen = MissionSaving.Buttons("Export", "Cancel");
+		int chosen = EditorDialog.Buttons("Export", "Cancel");
 		ImGui.EndDisabled();
 		if (picking) {
 			return;
@@ -120,7 +121,7 @@ internal sealed class BundleExport {
 					Write(folder);
 				}
 			}
-		} else if (chosen == 1 || ImGui.IsKeyPressed(ImGuiKey.Escape)) {
+		} else if (chosen == 1 || EditorDialog.EscapePressed) {
 			_saving.Cancel();
 		}
 	}
@@ -153,7 +154,7 @@ internal sealed class BundleExport {
 		string path = Path.Combine(folder, name + MissionBundle.Extension);
 		try {
 			Directory.CreateDirectory(folder);
-			File.WriteAllBytes(path, _saving.Bundle());
+			LooseMissionFiles.Replace(path, _saving.Bundle());
 		} catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException
 				or ArgumentException or NotSupportedException) {
 			Console.Error.WriteLine($"Cannot export {name}: {ex.Message}");

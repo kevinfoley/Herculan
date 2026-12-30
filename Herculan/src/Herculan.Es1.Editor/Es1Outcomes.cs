@@ -17,13 +17,6 @@ internal static class Es1Outcomes {
 		"Reconnaissance", "Scout", "Patrol", "Raid", "Scramble", "Search and rescue", "Strike", "Escort", "Convoy raid", "Assault",
 	];
 
-	/// <summary>
-	/// Whether the simulator reads the squad's target in a mission of a type, which it does without testing that there is one
-	/// (docs/es1/simulation/mission-status.md#what-the-retail-missions-give-the-tests).
-	/// </summary>
-	/// <param name="type">The mission type, header word 3.</param>
-	public static bool NeedsTarget(int type) => type is 2 or (>= 4 and <= 9);
-
 	/// <summary>Each outcome a mission type can end with, in the order of the debriefings; none for a type the game does not have.</summary>
 	/// <param name="type">The mission type, header word 3.</param>
 	public static IReadOnlyList<string> Of(int type) => type switch {

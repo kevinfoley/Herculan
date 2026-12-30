@@ -22,10 +22,7 @@ internal sealed class DebriefView {
 	public void Draw() {
 		ImGui.Separator();
 		ImGui.Text("Debrief");
-		// A training debrief never reloads the mission's text (docs/retail/formats/msn-mission-file.md#the-debriefs-loss-line).
-		EditorText.Note(_editor.Campaign()
-			? "Shown after a campaign mission."
-			: "Shown after a campaign mission.");
+		EditorText.Note("Shown after a campaign mission.");
 		var source = _editor.Source;
 		if (DebriefText.Record(source) == null) {
 			EditorText.Note("This mission has no debrief text.");
@@ -118,7 +115,7 @@ internal sealed class DebriefView {
 		ImGui.PushID("losses");
 		bool on = loss != null;
 		ImGui.BeginDisabled();
-		ImGui.Checkbox("Report Hercs and squadmates lost", ref on);
+		ImGui.Checkbox("Report HERCs and squadmates lost", ref on);
 		ImGui.EndDisabled();
 		if (loss == null) {
 			ImGui.PopID();

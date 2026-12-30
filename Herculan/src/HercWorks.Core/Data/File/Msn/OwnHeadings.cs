@@ -14,7 +14,8 @@ public sealed record HeadingOverride(short Condition, short? Degrees);
 /// (docs/retail/formats/script-dat.md#placement--the-actual-rule, rules 4 and 7).
 ///
 /// <para>An edit leaves the records under other conditions alone. A heading is written into the row-7 record the base names
-/// when nothing else names that record (<see cref="Private"/>); otherwise the base is pointed at a shareable heading of the same
+/// when nothing else names that record (<see cref="Private"/>) and the base's own record does, not a template that others can
+/// pick; otherwise the base is pointed at a shareable heading of the same
 /// degrees (<see cref="MissionDocument.ShareableHeading"/>) or at one appended. Taking it away unsets the base's own records
 /// only (<see cref="MissionDocument.UnsetBaseField"/>) and removes a heading record nothing else names.</para>
 /// </summary>
@@ -59,19 +60,21 @@ public static class OwnHeadings {
 
 	/// <summary>
 	/// Why a GUID's heading cannot be taken away, or null when it can: a
-	/// group that the game cannot do without one (<see cref="MissionSchema.WhyGroupNeedsHeading"/>).
+	/// group that the game cannot do without one (<see cref="MissionSchema.WhyGroupNeedsHeading"/>), or a structure whose
+	/// random table would supply one in its place (<see cref="MissionDocument.TemplateSets"/>).
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="row">The row.</param>
 	/// <param name="guid">The GUID.</param>
 	public static string? WhyNoNone(MissionDocument document, int row, short guid) =>
-		row == GroupRow ? document.Schema.WhyGroupNeedsHeading(document.Layout, Entry(document, row, guid).Fields) : null;
+		row == GroupRow ? document.Schema.WhyGroupNeedsHeading(document.Layout, Entry(document, row, guid).Fields)
+			: document.TemplateSets(Field(document, row), guid) ? MissionDocument.TemplateSupplies
+			: null;
 
 	/// <summary>
 	/// Sets a GUID's own heading, taken to 0
 	/// to 359, or with null takes it away, by the rules in the class summary. Throws <see cref="InvalidOperationException"/>
-	/// for a GUID no record carries, where <see cref="WhyNoNone"/> answers, and for null where a template the base picks
-	/// supplies a heading, which an overlay cannot unset.
+	/// for a GUID no record carries, and for null where <see cref="WhyNoNone"/> answers.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="row">The row.</param>
@@ -80,7 +83,7 @@ public static class OwnHeadings {
 	public static MsnEdit Set(MissionDocument document, int row, short guid, short? degrees) {
 		var field = Field(document, row);
 		short named = field.Get(Entry(document, row, guid).Fields);
-		bool ownsNamed = named != -1 && Private(document, named);
+		bool ownsNamed = named != -1 && !document.SuppliedByTemplate(field, guid) && Private(document, named);
 		if (degrees == null && WhyNoNone(document, row, guid) is { } reason) {
 			throw new InvalidOperationException(reason);
 		}

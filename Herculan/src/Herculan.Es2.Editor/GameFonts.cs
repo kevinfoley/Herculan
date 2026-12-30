@@ -10,5 +10,5 @@ internal static class GameFonts {
 	private const char LastDrawn = (char)248;
 
 	/// <summary>A field for the mission's text that keeps only the characters these fonts draw.</summary>
-	public static LineField NewLineField() => new(FirstDrawn, LastDrawn);
+	public static LineField NewLineField() => new(character => character is >= FirstDrawn and <= LastDrawn);
 }

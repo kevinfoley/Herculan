@@ -8,7 +8,6 @@ namespace HercWorks.Core.Data.File.Msn;
 /// <c>data\mission.str</c>. See docs/retail/formats/msn-mission-file.md#the-eng-string-table.
 /// </summary>
 public class MissionStringFile {
-	public int TotalSize { get; set; }
 	public StringEntry[]? Strings { get; set; }
 
 	public StringEntry CreateEntry(short guid, short conditionRef, short parentRef, short len, string val) {
