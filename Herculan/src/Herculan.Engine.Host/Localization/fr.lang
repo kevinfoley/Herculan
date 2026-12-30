@@ -162,7 +162,7 @@ tweak.es1_drop_disabled_order_target.description  Vos coéquipiers et les autres
 tweak.es1_wingman_takes_lead.display_name  Le second prend la tête
 tweak.es1_wingman_takes_lead.description  Quand l'appareil de tête d'une patrouille est abattu, le suivant prend la tête et poursuit les passes d'attaque. Dans le jeu original, l'ailier continue d'essayer de garder sa position sur l'épave et tourne en rond serré jusqu'à la destruction de sa cible.
 tweak.es1_fix_flyer_targets.display_name  Corriger les appareils passifs
-tweak.es1_fix_flyer_targets.description  Les appareils volants chargés de détruire un HERC de votre escouade l'attaquent. Dans le jeu original, certains, comme le premier de la mission C0_6A du Battleset 2, reçoivent la mauvaise cible et peuvent se contenter de tourner en rond. Prend effet au début d'une mission.
+tweak.es1_fix_flyer_targets.description  Dans le jeu original, certains appareils volants chargés de détruire un HERC de votre escouade, comme le premier de la mission C0_6A du Battleset 2, reçoivent pour cible un HERC de leur propre camp et se contentent de tourner en rond. Ils attaquent désormais l'escouade. Prend effet au début d'une mission.
 tweak.es1_fix_unresponsive_squadmates.display_name  Corriger les coéquipiers muets
 tweak.es1_fix_unresponsive_squadmates.description  Vos coéquipiers répondent à vos ordres par radio pendant toute la mission. Dans le jeu original, dès qu'une de leurs réponses ne peut pas être jouée, ce qui arrive dans un combat chargé, plus aucun d'eux n'est entendu ni affiché jusqu'à la fin de la mission, même s'ils continuent d'exécuter vos ordres.
 tweak.es1_fix_career_saves.display_name  Corriger les bugs de sauvegarde des carrières

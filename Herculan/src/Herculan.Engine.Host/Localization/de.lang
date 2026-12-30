@@ -162,7 +162,7 @@ tweak.es1_drop_disabled_order_target.description  Ihre Staffelkameraden und ande
 tweak.es1_wingman_takes_lead.display_name  Flügelmann übernimmt die Führung
 tweak.es1_wingman_takes_lead.description  Wird das Führungsflugzeug einer Rotte abgeschossen, übernimmt das nächste die Führung und setzt die Angriffsanflüge fort. Im Originalspiel versucht der Flügelmann weiter, seine Position am Wrack zu halten, und kreist eng auf der Stelle, bis sein Ziel zerstört ist.
 tweak.es1_fix_flyer_targets.display_name  Untätige Flieger beheben
-tweak.es1_fix_flyer_targets.description  Flieger, die einen HERC deiner Staffel zerstören sollen, greifen ihn an. Im Originalspiel erhalten einige davon, etwa der erste im Einsatz C0_6A von Battleset 2, das falsche Ziel und kreisen womöglich nur. Wirkt ab dem nächsten Einsatzbeginn.
+tweak.es1_fix_flyer_targets.description  Einige Flieger, die einen HERC deiner Staffel zerstören sollen, etwa der erste im Einsatz C0_6A von Battleset 2, erhalten im Originalspiel einen HERC der eigenen Seite als Ziel und kreisen nur. Sie greifen nun die Staffel an. Wirkt ab dem nächsten Einsatzbeginn.
 tweak.es1_fix_unresponsive_squadmates.display_name  Stumme Staffelkameraden beheben
 tweak.es1_fix_unresponsive_squadmates.description  Ihre Staffelkameraden beantworten Ihre Befehle die ganze Mission lang über Funk. Im Originalspiel ist keiner von ihnen für den Rest der Mission mehr zu hören oder zu sehen, sobald eine ihrer Antworten nicht abgespielt werden kann, was in einem heftigen Gefecht vorkommt, auch wenn sie Ihre Befehle weiter ausführen.
 tweak.es1_fix_career_saves.display_name  Fehler beim Speichern von Karrieren beheben
