@@ -70,7 +70,7 @@ public class LoadoutView {
 		}
 
 		EditorText.Tooltip(read == null
-			? $"Every load gives this {noun} the {(herc ? "loadout" : "type")} below."
+			? $"This {noun} always gets the {(herc ? "loadout" : "type")} below."
 			: $"Keeps option {at + 1} as this {noun}'s own {(herc ? "loadout" : "type")}, and stops picking at random.");
 		ImGui.SameLine();
 		if (ImGui.RadioButton("Random", read != null) && read == null) {

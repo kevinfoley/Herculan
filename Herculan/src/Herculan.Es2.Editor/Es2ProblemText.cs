@@ -48,7 +48,7 @@ internal sealed class Es2ProblemText : MissionProblemText {
 			$"{who}'s {MeasureText.Ordinal(found.Value + 1)} order is \"Search and destroy\" on its own team, which it never "
 			+ "attacks, and it goes after no other enemy: choose an enemy under \"Target\", or \"Patrol\" under \"Does\".",
 		MissionCheckKind.EmptyInSomeStates =>
-			$"{who} has no members in the loads where they are absent, which the mission does not handle: a win or lose "
+			$"{who} has no members when they are absent, which the mission does not handle: a win or lose "
 			+ "condition, an order or a trigger that asks about the group can crash it or activate by mistake. Set \"Present "
 			+ "when\" on the group instead of its members.",
 		MissionCheckKind.NeverWrittenOff when found.Value == ObjectiveEditing.StructureSubject =>

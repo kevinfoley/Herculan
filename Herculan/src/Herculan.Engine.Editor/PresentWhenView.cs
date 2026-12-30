@@ -6,17 +6,17 @@ namespace Herculan.Engine.Editor;
 
 /// <summary>
 /// A record's Present when, drawn by the views of the records retail conditions, in the view itself: a sentence stating it; Always,
-/// Only when a campaign variable... or In some loads..., with the clauses as rows, each campaign variable picked from a list
+/// Only when a campaign variable... or At random..., with the clauses as rows, each campaign variable picked from a list
 /// (<see cref="CampaignVariablePicker"/>); what its variations change; and, under a collapsed Advanced header, the condition
 /// records behind it. Where the clauses cannot state it, the sentence (when it can be said), why, and Advanced. Then notes on
 /// what being absent changes: what loses its reference to the record, and what else the game's editor says of its kind
 /// (<see cref="WhereAbsent"/>). Each change is one set (<see cref="PresenceEditor"/>).
 /// </summary>
 public class PresentWhenView {
-	// The chance a new In some loads... starts at (the editor's choice).
+	// The chance a new At random... starts at (the editor's choice).
 	private const int NewPercent = 50;
 
-	private static readonly string[] Modes = ["Always", "Only when a campaign variable...", "In some loads..."];
+	private static readonly string[] Modes = ["Always", "Only when a campaign variable...", "At random..."];
 
 	private readonly PresenceEditor _editor;
 	private readonly PanelLinks _links;
@@ -94,7 +94,7 @@ public class PresentWhenView {
 		ImGui.PopID();
 	}
 
-	// The choice of Always, Only when a campaign variable... and In some loads..., then a row per clause and the buttons that
+	// The choice of Always, Only when a campaign variable... and At random..., then a row per clause and the buttons that
 	// add one.
 	private void DrawClauses(PresenceTarget target, PresenceRule rule) {
 		bool adding = _adding == target;
@@ -148,7 +148,7 @@ public class PresentWhenView {
 
 			var withChance = rule.WithChance(ChanceClause.OfPercent(NewPercent));
 			ImGui.BeginDisabled(rule.Variables.Count == 0);
-			if (ImGui.Button("And only in some loads...")) {
+			if (ImGui.Button("And only at random...")) {
 				Ask(target, rule, withChance);
 			}
 
@@ -241,7 +241,7 @@ public class PresentWhenView {
 		ImGui.PopID();
 	}
 
-	// "In about [N]% of loads", and Remove.
+	// "About [N]% of the time", and Remove.
 	private void DrawChance(PresenceTarget target, PresenceRule rule, ChanceClause chance) {
 		ImGui.PushID("chance");
 		if (rule.Variables.Count > 0) {
@@ -249,7 +249,7 @@ public class PresentWhenView {
 		}
 
 		ImGui.AlignTextToFramePadding();
-		ImGui.Text("In about");
+		ImGui.Text("About");
 		ImGui.SameLine();
 		ImGui.SetNextItemWidth(ScaledImGui.Scaled(48f));
 		if (_number.Draw("##percent", (target, "percent"), chance.Percent, ChanceClause.MinPercent, ChanceClause.MaxPercent) is { } percent) {
@@ -257,7 +257,7 @@ public class PresentWhenView {
 		}
 
 		ImGui.SameLine();
-		ImGui.TextUnformatted("% of loads");
+		ImGui.TextUnformatted("% of the time");
 		ImGui.SameLine();
 		var without = rule.WithChance(null);
 		if (ImGui.Button("Remove")) {

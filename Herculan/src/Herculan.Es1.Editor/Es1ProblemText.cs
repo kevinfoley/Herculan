@@ -36,7 +36,7 @@ internal sealed class Es1ProblemText : MissionProblemText {
 		MissionCheckKind.HercGroupNoOrder =>
 			$"{who} has no order its HERCs can follow, so they stand still: choose one under \"Order\".",
 		MissionCheckKind.EmptyInSomeStates =>
-			$"{who} is a group's target and has no members in the loads where they are absent, which the mission does not handle and "
+			$"{who} is a group's target and has no members when they are absent, which the mission does not handle and "
 			+ "can crash on. Set \"Present when\" on the group instead of its members.",
 		MissionCheckKind.ObjectsFull =>
 			$"Over maximum object limit ({Es1ObjectLimits.ObjectCap}) by {found.Value - Es1ObjectLimits.ObjectCap}, so in vanilla, units can "

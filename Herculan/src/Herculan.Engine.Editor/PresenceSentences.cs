@@ -20,9 +20,9 @@ public sealed class PresenceSentences(CampaignVariableLabels labels) {
 			_ => $"(code {op})",
 		};
 
-	/// <summary>The whole sentence: "Present: always.", "Present only when ... .", "Present in about 50% of loads."; for null, that it varies.</summary>
+	/// <summary>The whole sentence: "Present: always.", "Present only when ... .", "Present about 50% of the time."; for null, that it varies.</summary>
 	public string Presence(PresenceRule? rule) => rule switch {
-		null => "Present only in some loads.",
+		null => "Not always present.",
 		{ IsAlways: true } => "Present: always.",
 		{ Variables.Count: 0 } => $"Present {Clauses(rule)}.",
 		_ => $"Present only when {Clauses(rule)}.",
@@ -52,12 +52,12 @@ public sealed class PresenceSentences(CampaignVariableLabels labels) {
 
 	/// <summary>
 	/// When a variation's rule holds, as it reads after what changes: "when campaign variable 30 is more than
-	/// 0", "in about 50% of loads", "in some loads" for null.
+	/// 0", "about 50% of the time", "sometimes" for null.
 	/// </summary>
 	/// <param name="rule">The rule, or null for none.</param>
 	public string Occasion(PresenceRule? rule) => rule switch {
-		null => "in some loads",
-		{ IsAlways: true } => "in every load",
+		null => "sometimes",
+		{ IsAlways: true } => "always",
 		{ Variables.Count: 0 } => Clauses(rule),
 		_ => $"when {Clauses(rule)}",
 	};
@@ -72,19 +72,19 @@ public sealed class PresenceSentences(CampaignVariableLabels labels) {
 	/// A debrief outcome's or loss case's heading: "When the mission was won and campaign variable 250 is 1", its variables
 	/// as the debrief's reload reads them (<see cref="CampaignVariableLabels.Phrase(int, bool)"/>), its roll made at the debrief.
 	/// </summary>
-	public string When(PresenceRule rule) => $"When {Clauses(rule, atDebrief: true)}";
+	public string When(PresenceRule rule) =>
+		rule.Variables.Count == 0 && rule.Chance is { } chance ? $"About {chance.Percent}% of the time" : $"When {Clauses(rule, atDebrief: true)}";
 
-	// "campaign variable 30 is more than 0 and in about 50% of loads", "the previous mission was won"; the variables, then
+	// "campaign variable 30 is more than 0, and then about 50% of the time", "the previous mission was won"; the variables, then
 	// the chance.
 	private string Clauses(PresenceRule rule, bool atDebrief = false) {
 		var parts = rule.Variables.Select(clause => labels.MeaningOf(clause, atDebrief)?.Sentence
 			?? $"{labels.Phrase(clause.Variable, atDebrief)} {Operator(clause.Operator)} {clause.Value}").ToList();
-		// The roll is made only where the variables hold (PresenceRules), so its share is of those loads.
-		string rolls = atDebrief ? "debriefs" : "loads";
+		// The roll is made only where the variables hold (PresenceRules), so its share is of those times.
 		if (rule.Chance is { } chance) {
 			return parts.Count == 0
-				? $"in about {chance.Percent}% of {rolls}"
-				: $"{string.Join(" and ", parts)}, and then in about {chance.Percent}% of those {rolls}";
+				? $"about {chance.Percent}% of the time"
+				: $"{string.Join(" and ", parts)}, and then about {chance.Percent}% of the time";
 		}
 
 		return string.Join(" and ", parts);

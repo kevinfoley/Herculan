@@ -4,7 +4,7 @@ namespace Herculan.Engine.Editor;
 
 /// <summary>
 /// Words a mission check's findings for the "Problems" list and Save's warning, which list the same sentences: the record a finding
-/// is about, as the views call it ("Trigger 3"), marked "(in some loads)" when only some loads of the mission have the problem, what
+/// is about, as the views call it ("Trigger 3"), marked "(sometimes)" when only some loads of the mission have the problem, what
 /// is wrong in play, and what to change, a control by its label. The finding's own message, in <c>.MSN</c> terms, is the HercWorks
 /// tools'. This words the problems both games have; each game's editor derives its own, which words the rest.
 /// </summary>
@@ -16,7 +16,7 @@ public abstract class MissionProblemText(MissionNames names, MissionLayout layou
 	public string Sentence(EditorFinding finding) {
 		var found = finding.Finding;
 		string named = Who(finding);
-		string who = named + (found.InSomeVersions ? " (in some loads)" : "");
+		string who = named + (found.InSomeVersions ? " (sometimes)" : "");
 		return Own(found, who) ?? found.Kind switch {
 			MissionCheckKind.MissingRecord when found.RefersTo == MissionSchema.ConditionRow => MissingCondition(found, named),
 			MissionCheckKind.MissingRecord => $"{who} references a missing {Thing(found.RefersTo)}.",

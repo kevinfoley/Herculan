@@ -60,8 +60,8 @@ public abstract class RosterFitView {
 			// A field an overlay of the herc sets is its own in every option, and an edit of it writes that overlay
 			// (RosterFit.Write).
 			if (option != null && _fitter.PartlyFromTemplate(guid)) {
-				EditorText.Note("Part of its loadout is set for this HERC alone: that part stays as set whichever option a load "
-					+ "picks, and changing it changes this HERC only.");
+				EditorText.Note("Part of its loadout is set for this HERC alone: that part stays as set whichever option is "
+					+ "picked, and changing it changes this HERC only.");
 			}
 
 			_fit.Draw(guid, choices, type => NameOf(placed, type),
