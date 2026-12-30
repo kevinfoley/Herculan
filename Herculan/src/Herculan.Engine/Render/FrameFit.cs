@@ -27,13 +27,19 @@ public readonly record struct FrameFit(Vector2D<int> Frame, Vector2D<int> Window
 			return Whole(window);
 		}
 
-		if (maximumHeight is { } limit && height > limit) {
-			width = Math.Max(1, (int)MathF.Round(width * limit / (float)height));
-			height = limit;
-		}
-
-		return new FrameFit(new Vector2D<int>(width, height), window);
+		var placed = new Vector2D<int>(width, height);
+		var frame = maximumHeight is { } limit && height > limit
+			? new Vector2D<int>(Math.Max(1, (int)MathF.Round(width * limit / (float)height)), limit)
+			: placed;
+		return new FrameFit(frame, window) { PlacedSize = placed };
 	}
+
+	/// <summary>
+	/// The size the frame is scaled to in the window, where that is already known; null to work it out from
+	/// <see cref="Frame"/>. A limited frame's width is rounded to a whole pixel, so scaling it back up would miss the
+	/// window's edges by a pixel or more.
+	/// </summary>
+	private Vector2D<int>? PlacedSize { get; init; }
 
 	/// <summary>Whether the frame is drawn at a size other than the window's, and so has to be scaled into it.</summary>
 	public bool Scaled => Frame != Window;
@@ -51,9 +57,15 @@ public readonly record struct FrameFit(Vector2D<int> Frame, Vector2D<int> Window
 				return (0, 0, 0, 0);
 			}
 
-			float scale = MathF.Min(Window.X / (float)Frame.X, Window.Y / (float)Frame.Y);
-			int width = (int)MathF.Round(Frame.X * scale);
-			int height = (int)MathF.Round(Frame.Y * scale);
+			int width, height;
+			if (PlacedSize is { } placed) {
+				(width, height) = (placed.X, placed.Y);
+			} else {
+				float scale = MathF.Min(Window.X / (float)Frame.X, Window.Y / (float)Frame.Y);
+				width = (int)MathF.Round(Frame.X * scale);
+				height = (int)MathF.Round(Frame.Y * scale);
+			}
+
 			return ((Window.X - width) / 2 + ShiftX, (Window.Y - height) / 2, width, height);
 		}
 	}
