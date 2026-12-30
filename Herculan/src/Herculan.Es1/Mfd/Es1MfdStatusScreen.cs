@@ -237,8 +237,21 @@ public sealed class Es1MfdStatusScreen : Es1MfdScreen {
 		return picked.Length == 0 ? 0 : picked.Sum(i => readings[i]) / picked.Length;
 	}
 
-	/// <summary>The object's <c>+0xaa</c>, shields down (<see cref="Es1Mech.ShieldsMessagePosted"/>).</summary>
-	private static bool ShieldsDown(Es1Mech herc) => herc.ShieldsMessagePosted;
+	/// <summary>
+	/// The object's <c>+0xaa</c>, shields down (<see cref="Es1Mech.ShieldsMessagePosted"/>). With
+	/// <see cref="IgnoreUnchargedSide"/> a side the balance charges must also be low (<see cref="Es1Shields.ChargedSideIsLow"/>).
+	/// </summary>
+	private static bool ShieldsDown(Es1Mech herc) => herc.ShieldsMessagePosted
+		&& (!IgnoreUnchargedSide || herc.Shields.ChargedSideIsLow(Es1MechSystems.ShieldsMessageRearm));
+
+	/// <summary>
+	/// Whether the shields-down line ignores a side whose share of a full shield is too small to clear it. Off, retail's:
+	/// the line clears only once both sides hold more than <see cref="Es1MechSystems.ShieldsMessageRearm"/>, which a side
+	/// the balance leaves at or near 0 never does. The computer's message keeps retail's rule either way.
+	/// <b>This engine's own</b>, from <see cref="Settings.Es1TweakSettingDefinitions.FixShieldsDownLine"/>.
+	/// </summary>
+	public static bool IgnoreUnchargedSide =>
+		Engine.Settings.TweakSettings.Current.GetSettingValue(Settings.Es1TweakSettingDefinitions.FixShieldsDownLine);
 
 	/// <summary>The <c>int16</c> slot <c>+0x44</c> of the object's vtable returns, its damage (<see cref="IEs1SimObject.OverallDamage"/>).</summary>
 	private static int Damage(IEs1SimObject subject) => subject.OverallDamage;

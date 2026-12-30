@@ -58,14 +58,29 @@ public sealed class Es1ArmingMenu : Es1Menu {
 	/// The case of <c>Shell_HandleMessage</c> for 1800 and 1820 (<c>0003f196</c>), its first steps
 	/// (docs/es1/shell/arming.md#entering-it): the menu's base, <c>+0x26</c> <c>0xff</c> and <c>+0x27</c> 0; and
 	/// <see cref="Es1ArmingGlobals.LowMemPictures"/> none, or while <see cref="Es1ArmingGlobals.LowMemory"/> is set the bank
-	/// <see cref="Es1MenuBanks.ForControl"/>(1803) gives. <see cref="Es1ShellScreens"/> runs the rest.
+	/// <see cref="Es1MenuBanks.ForControl"/>(1803) gives. <see cref="Es1ShellScreens"/> runs the rest. With
+	/// <see cref="TextMatchesPictureOnOpening"/> the shown weapon, animated weapon and shown missile type also go back to
+	/// 0, their values on the first visit.
 	/// </summary>
 	/// <param name="context">The menu context.</param>
 	public Es1ArmingMenu(Es1MenuContext context) : base(context) {
 		Byte26 = 0xff;
 		ListMode = WeaponsMode;
 		context.Arming.LowMemPictures = Es1ArmingGlobals.LowMemory ? context.Banks.ForControl(WeaponPanel) : null;
+		if (TextMatchesPictureOnOpening) {
+			context.Arming.ShownWeapon = 0;
+			context.Arming.AnimatedWeapon = 0;
+			context.Arming.ShownMissileType = 0;
+		}
 	}
+
+	/// <summary>
+	/// Whether the screen opens with its text on weapon 0, the one its picture opens on. Off, retail's: the text is still
+	/// the weapon the last visit showed (docs/es1/shell/arming.md#entering-it). <b>This engine's own</b>, from
+	/// <see cref="Settings.Es1TweakSettingDefinitions.FixArmingText"/>.
+	/// </summary>
+	public static bool TextMatchesPictureOnOpening =>
+		Engine.Settings.TweakSettings.Current.GetSettingValue(Settings.Es1TweakSettingDefinitions.FixArmingText);
 
 	/// <summary><c>+0x26</c>, which the case sets to <c>0xff</c>; no reader is known.</summary>
 	public byte Byte26 { get; }

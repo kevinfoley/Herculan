@@ -262,6 +262,18 @@ public static class Es1TweakSettingDefinitions {
 	public static readonly TweakSettingDefinition<bool> FixScrambleLights = new("tweak.es1_fix_scramble_lights", TweakCategory.Cosmetic, defaultValue: false, recommendedValue: true);
 
 	/// <summary>
+	/// The arming screen opens with its weapon text matching its picture, where retail's text is still the weapon last
+	/// shown. See <see cref="Shell.Menus.Es1ArmingMenu.TextMatchesPictureOnOpening"/>.
+	/// </summary>
+	public static readonly TweakSettingDefinition<bool> FixArmingText = new("tweak.es1_fix_arming_text", TweakCategory.Cosmetic, defaultValue: false, recommendedValue: true);
+
+	/// <summary>
+	/// The status screen's shields-down line ignores a side the player's shield balance leaves without charge. See
+	/// <see cref="Mfd.Es1MfdStatusScreen.IgnoreUnchargedSide"/>.
+	/// </summary>
+	public static readonly TweakSettingDefinition<bool> FixShieldsDownLine = new("tweak.es1_fix_shields_down_line", TweakCategory.Cosmetic, defaultValue: false, recommendedValue: true);
+
+	/// <summary>
 	/// The return from a glance makes the forward view's cursor slot the active one, as the pan up does. See
 	/// <see cref="View.Es1ViewManager.ForwardCursorAfterGlance"/>.
 	/// </summary>
@@ -308,6 +320,13 @@ public static class Es1TweakSettingDefinitions {
 	/// <see cref="Ai.Es1FlyerAi.LiveLeader"/>.
 	/// </summary>
 	public static readonly TweakSettingDefinition<bool> WingmanTakesLead = new("tweak.es1_wingman_takes_lead", TweakCategory.Functional, defaultValue: false, recommendedValue: true);
+
+	/// <summary>
+	/// Flyers sent to destroy one of the player's squad's HERCs find it, where retail's loader gives them the mission's
+	/// first HERC instead. See <see cref="Sim.Es1World.FlyersFindSquadTargets"/>.
+	/// <para>Read as a mission loads.</para>
+	/// </summary>
+	public static readonly TweakSettingDefinition<bool> FixFlyerTargets = new("tweak.es1_fix_flyer_targets", TweakCategory.Functional, defaultValue: false, recommendedValue: true);
 
 	/// <summary>
 	/// A squadmate's line that is cancelled or dropped before it is shown, as one whose voice fails to play is, no longer
@@ -367,7 +386,7 @@ public static class Es1TweakSettingDefinitions {
 	/// <summary>Every Metaltech: Earthsiege tweak setting, listed after the core's in its file.</summary>
 	public static readonly IReadOnlyList<TweakSettingDefinition<bool>> All = new[] {
 		PerspectiveTextureMapping, NearestOfferWins, Stereo, ExtendedDetailRange, WorldRateSkyline, FixCockpitEdgeFlicker, FixCrewCancelBay, SkipScreenPause,
-		FixHitShakeGlitches, FixRhinoTopMount, FixDamageMarkParts, RefreshWeaponArt, FixExpansionMountCondition, OriginalCampaignEnding, ShowRecoveredTechnology, FixCutOffText, FixScrambleLights, FixGlanceCursor, SquashBayHercs, MuteWhilePaused, ProceedKeepsLevels, Es2FlyerSpeed, DropDisabledOrderTarget, WingmanTakesLead, FixUnresponsiveSquadmates, FixCareerSaves, CareerOverStops, ShownChassisFollowsCareer,
+		FixHitShakeGlitches, FixRhinoTopMount, FixDamageMarkParts, RefreshWeaponArt, FixExpansionMountCondition, OriginalCampaignEnding, ShowRecoveredTechnology, FixCutOffText, FixScrambleLights, FixArmingText, FixShieldsDownLine, FixGlanceCursor, SquashBayHercs, MuteWhilePaused, ProceedKeepsLevels, Es2FlyerSpeed, DropDisabledOrderTarget, WingmanTakesLead, FixFlyerTargets, FixUnresponsiveSquadmates, FixCareerSaves, CareerOverStops, ShownChassisFollowsCareer,
 		FixExpansionInternalDamage, FixMountParts, FixApocalypseMountSides,
 	};
 
@@ -395,7 +414,7 @@ public static class Es1TweakSettingDefinitions {
 		TweakSettingDefinitions.RoundShieldBalance, TweakSettingDefinitions.SmootherTurretMovement,
 		TweakSettingDefinitions.FasterKeyboardAiming, TweakSettingDefinitions.MouseOutsideView,
 		TweakSettingDefinitions.VariableRefreshPacing, PerspectiveTextureMapping, NearestOfferWins, Stereo, ExtendedDetailRange, WorldRateSkyline, FixCockpitEdgeFlicker, FixCrewCancelBay, SkipScreenPause,
-		FixHitShakeGlitches, FixRhinoTopMount, FixDamageMarkParts, RefreshWeaponArt, FixExpansionMountCondition, OriginalCampaignEnding, ShowRecoveredTechnology, FixCutOffText, FixScrambleLights, FixGlanceCursor, SquashBayHercs, MuteWhilePaused, ProceedKeepsLevels, Es2FlyerSpeed, DropDisabledOrderTarget, WingmanTakesLead, FixUnresponsiveSquadmates, FixCareerSaves, CareerOverStops, ShownChassisFollowsCareer,
+		FixHitShakeGlitches, FixRhinoTopMount, FixDamageMarkParts, RefreshWeaponArt, FixExpansionMountCondition, OriginalCampaignEnding, ShowRecoveredTechnology, FixCutOffText, FixScrambleLights, FixArmingText, FixShieldsDownLine, FixGlanceCursor, SquashBayHercs, MuteWhilePaused, ProceedKeepsLevels, Es2FlyerSpeed, DropDisabledOrderTarget, WingmanTakesLead, FixFlyerTargets, FixUnresponsiveSquadmates, FixCareerSaves, CareerOverStops, ShownChassisFollowsCareer,
 		FixExpansionInternalDamage, FixMountParts, FixApocalypseMountSides,
 	};
 }

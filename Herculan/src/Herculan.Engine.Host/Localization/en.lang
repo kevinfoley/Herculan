@@ -121,6 +121,10 @@ tweak.es1_fix_cut_off_text.display_name  Fix cut-off text
 tweak.es1_fix_cut_off_text.description  Briefings and debriefings always show their whole text. In the original game the last few words of some are missing.
 tweak.es1_fix_scramble_lights.display_name  Fix false scramble alarm
 tweak.es1_fix_scramble_lights.description  The HERC Bay's scramble alarm lights only show when your career's next mission is a scramble. In the original game they can stay on after you resume or restore a career whose next mission isn't a scramble, because the game remembers the last mission it loaded rather than the career's.
+tweak.es1_fix_arming_text.display_name  Fix arming screen text
+tweak.es1_fix_arming_text.description  When you open the arming screen, the weapon description matches the weapon shown. In the original game it still describes the last weapon you looked at.
+tweak.es1_fix_shields_down_line.display_name  Fix stuck SHIELDS DN
+tweak.es1_fix_shields_down_line.description  The status screen's SHIELDS DN warning ignores a side you have set to get no shield power. In the original game the warning never clears while all your shield power goes to the front or the rear.
 tweak.es1_fix_glance_cursor.display_name  Fix cursor after side view
 tweak.es1_fix_glance_cursor.description  In the simulator, fixes the cursor getting stuck as a crosshair after glancing left or right.
 tweak.es1_herc_bay_aspect.display_name  Correct HERC Bay aspect ratio
@@ -159,6 +163,8 @@ tweak.es1_drop_disabled_order_target.display_name  Squadmates stop shooting disa
 tweak.es1_drop_disabled_order_target.description  Your squadmates and other allied HERCs move on once a HERC from the enemy group they were ordered against is disabled, as in Earthsiege 2. In the original game they keep firing at a disabled HERC from that group until it is destroyed.
 tweak.es1_wingman_takes_lead.display_name  Wingman takes over a flight
 tweak.es1_wingman_takes_lead.description  When the lead aircraft of a flight is shot down, the next aircraft takes the lead and carries on its attack runs. In the original game the wingman keeps trying to hold station on the wreck and circles tightly in place until its target is destroyed.
+tweak.es1_fix_flyer_targets.display_name  Fix flyers not attacking
+tweak.es1_fix_flyer_targets.description  Flyers sent to destroy a HERC in your squad attack it. In the original game some of them, such as the first one in Battleset 2's mission C0_6A, get the wrong target and may only circle. Takes effect when a mission starts.
 tweak.es1_fix_unresponsive_squadmates.display_name  Fix unresponsive squadmates
 tweak.es1_fix_unresponsive_squadmates.description  Your squadmates keep answering your orders over the radio for the whole mission. In the original game, once one of their replies fails to play, as it can in a busy fight, none of them is heard or shown again for the rest of the mission, though they still carry out your orders.
 tweak.es1_fix_career_saves.display_name  Fix career save bugs
