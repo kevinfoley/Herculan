@@ -514,7 +514,7 @@ public sealed class MissionScene {
 	/// <summary>
 	/// Dresses the scene in a theater's variant in place of the one it
 	/// was loaded with, as <c>World_LoadTheater</c> (<c>0042e010</c>) would have loaded it at the start
-	/// (docs/retail/formats/wld-world.md): the palette and shade ramp every model is built through, the terrain bank, the
+	/// (docs/retail/formats/wld-world.md): the palette and theater ramp every model is built through, the terrain bank, the
 	/// sky and fog, the ground-shape set and the beam colours, with each object's models built again
 	/// through them and <see cref="Models"/> built again for them. The terrain as it stands, the objects and the simulation
 	/// are kept; a HERC's shadow already on the ground keeps the radius its set gave it. The mission editor's, for a

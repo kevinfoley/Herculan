@@ -138,7 +138,7 @@ public sealed class SceneModelLibrary {
 
 		// The theater ships its colour ramp beside its palette, under the same base name, and a flat
 		// solid face is nothing without it — see DtsMeshBuilder's ResolveSolidColors.
-		_shading = ShadeRamp.Load(content, theater.PaletteName) is { } ramp
+		_shading = TheaterRamp.Load(content, theater.PaletteName) is { } ramp
 			? new SurfaceShading(ramp, _palette)
 			: null;
 

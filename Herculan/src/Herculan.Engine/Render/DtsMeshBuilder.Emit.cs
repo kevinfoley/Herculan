@@ -340,7 +340,7 @@ public static partial class DtsMeshBuilder {
 		// Only a triangle that actually resolved to an atlas frame samples the texture; the rest
 		// keep their colour, which is what makes the placeholder colour on an unresolved texture
 		// poly visible instead of it sampling whatever sits at the atlas origin.
-		bool textured = triangle.Rank == Ranks.Textured;
+		bool textured = triangle.Fill == FillKind.Textured;
 		Vector3 center = local ? triangle.Face.LocalCenter : triangle.Face.Center;
 
 		// The plane of the poly this copy's borrowed corner depends on, in the same space as the

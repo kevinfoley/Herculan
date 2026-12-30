@@ -33,7 +33,7 @@ namespace Herculan.Engine.Content;
 /// blend toward <see cref="FogColor"/> over the same interval, which is a poorer likeness than it
 /// looks — why is in docs/retail/rendering/distance-fog-and-sky.md's "Rejected readings".</para>
 /// </summary>
-public sealed class ShadeRamp {
+public sealed class TheaterRamp {
 	/// <summary>The folder the theater loader opens this from.</summary>
 	public const string ResourceFolder = "rmp";
 
@@ -46,7 +46,7 @@ public sealed class ShadeRamp {
 
 	private readonly byte[] _rows;
 
-	private ShadeRamp(int shadeLevels, int depthSlices, byte[] rows) {
+	private TheaterRamp(int shadeLevels, int depthSlices, byte[] rows) {
 		ShadeLevels = shadeLevels;
 		DepthSlices = depthSlices;
 		_rows = rows;
@@ -67,7 +67,7 @@ public sealed class ShadeRamp {
 	/// </summary>
 	/// <param name="content">Mounted archives.</param>
 	/// <param name="name">The theater's base name, the same one its <c>.DPL</c> uses — e.g. <c>WORLD2</c>.</param>
-	public static ShadeRamp? Load(GameContent content, string? name) {
+	public static TheaterRamp? Load(GameContent content, string? name) {
 		if (string.IsNullOrWhiteSpace(name) || content.Read(ResourceFolder, name + ".RMP") is not { } bytes
 				|| new TerrainRampFileTransformer().Parse(bytes) is not TerrainRampFile rmp
 				|| rmp.Rows == null || rmp.ShadeLevels <= 0 || rmp.DepthSlices <= 0) {
@@ -78,7 +78,7 @@ public sealed class ShadeRamp {
 			return null;
 		}
 
-		return new ShadeRamp(rmp.ShadeLevels, rmp.DepthSlices, rmp.Rows);
+		return new TheaterRamp(rmp.ShadeLevels, rmp.DepthSlices, rmp.Rows);
 	}
 
 	/// <summary>
@@ -89,7 +89,7 @@ public sealed class ShadeRamp {
 	/// <param name="shadeLevels">The number of shade levels in a slice.</param>
 	/// <param name="depthSlices">The number of depth slices.</param>
 	/// <param name="rows">The rows.</param>
-	public static ShadeRamp FromRows(int shadeLevels, int depthSlices, byte[] rows) {
+	public static TheaterRamp FromRows(int shadeLevels, int depthSlices, byte[] rows) {
 		ArgumentOutOfRangeException.ThrowIfNegativeOrZero(shadeLevels);
 		ArgumentOutOfRangeException.ThrowIfNegativeOrZero(depthSlices);
 		if ((long)rows.Length < (long)shadeLevels * depthSlices * RowLength) {
@@ -98,7 +98,7 @@ public sealed class ShadeRamp {
 				nameof(rows));
 		}
 
-		return new ShadeRamp(shadeLevels, depthSlices, rows);
+		return new TheaterRamp(shadeLevels, depthSlices, rows);
 	}
 
 	/// <summary>

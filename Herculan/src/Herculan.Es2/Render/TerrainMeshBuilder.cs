@@ -212,7 +212,7 @@ public static class TerrainMeshBuilder {
 
 	/// <summary>
 	/// The fixed shade <c>Terrain_FillCellUntextured</c> passes <c>Raster_ShadeRampRow</c>: its
-	/// literal <c>0x4b</c>, where a flat solid face passes <see cref="ShadeRamp.UnlitShade"/>.
+	/// literal <c>0x4b</c>, where a flat solid face passes <see cref="TheaterRamp.UnlitShade"/>.
 	/// </summary>
 	public const int UntexturedRowShade = 0x4b;
 

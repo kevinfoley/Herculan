@@ -441,11 +441,11 @@ public static class Es1MissionHost {
 			var spriteRenderer = new SpriteRenderer(gl);
 			sprites = spriteRenderer;
 			disposables.Add(spriteRenderer);
-			var shadeRamps = scene.Shading.Table ?? SurfaceRampTable.Build(scene.Shading.Surfaces);
+			var surfaceRamps = scene.Shading.Table ?? SurfaceRampTable.Build(scene.Shading.Surfaces);
 			var paletteRamp = scene.TheaterPalette != null && scene.Palette != null
 				? Es1TextureShades.RampTable(scene.TheaterPalette, scene.Palette)
 				: PaletteRampTable.Build(scene.Shading.Surfaces);
-			renderer.SetShadeRamps(shadeRamps);
+			renderer.SetSurfaceRamps(surfaceRamps);
 			renderer.SetPaletteRamp(paletteRamp);
 			// Both tables' indices are shown through the live palette, which Es1WorldPalette keeps to the screen's.
 			renderer.SetLivePalette(scene.Palette);

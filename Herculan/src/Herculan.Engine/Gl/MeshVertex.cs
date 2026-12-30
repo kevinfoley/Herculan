@@ -33,7 +33,7 @@ public struct MeshVertex {
 	/// a fixed shade byte and fills. Its shaded sibling <c>TSShadedPoly</c> does light the face, and
 	/// that is what almost every surface of a HERC or a building is. So the two need different
 	/// treatment on the same mesh, per vertex, for the same reason <see cref="Textured"/> is per
-	/// vertex — see <see cref="Content.ShadeRamp"/>.</para>
+	/// vertex — see <see cref="Content.TheaterRamp"/>.</para>
 	///
 	/// <para>Zero by default, so a vertex built any other way stays lit.</para>
 	/// </summary>
@@ -71,7 +71,7 @@ public struct MeshVertex {
 	/// would pin every instance to the rest pose's lighting.</para>
 	///
 	/// <para>It is more than a bare ramp number: a <c>TSGouraudPoly</c>'s value carries
-	/// <see cref="Render.SurfaceRampTable.GouraudRowOffset"/> on top, because the two lit types spend
+	/// <see cref="Render.SurfaceRampTable.GouraudRampBias"/> on top, because the two lit types spend
 	/// the same ramp through different chains — see <see cref="Render.SurfaceShading.GouraudColor"/>.
 	/// The pair names the chain and the ramp; the shader turns it into a row, since the shaded chain
 	/// is stored once per depth slice and the Gouraud chain once in total.</para>
@@ -110,7 +110,7 @@ public struct MeshVertex {
 	/// and what a fallback colour carries.
 	///
 	/// <para><c>TSSolidPoly_Render</c> (<c>00474db4</c>) resolves the index through the fixed unlit
-	/// row of the shade ramp, in the depth slice the object's distance installs
+	/// row of the theater ramp, in the depth slice the object's distance installs
 	/// (docs/retail/rendering/dts-texture-binding.md#tssolidpoly--palette-index-unlit-fill-plus-outline),
 	/// which here is one row of <see cref="Render.PaletteRampTable"/>. The index travels to the GPU
 	/// rather than a color resolved on the CPU because that color could follow neither the slice nor

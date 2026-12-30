@@ -29,7 +29,7 @@ internal sealed class GunsightPainter {
 	/// </summary>
 	internal static void AddHudScanner(CockpitArt hud, CockpitHudState state,
 			Action<string, int, float, float> blitDevice,
-			Action<float, float, float, float, Vector3> fillRect) {
+			FillRect fillRect) {
 		if (state.Mfd == MfdMode.Scanner || HudScanner.Origin(hud.Gau) is not { } origin) {
 			return;
 		}
@@ -93,7 +93,7 @@ internal sealed class GunsightPainter {
 	internal static void AddAltitudeScale(CockpitArt hud, AltitudeScale scale, AltitudeReading reading,
 			Action<string, int, float, float> blitDevice,
 			Action<string, int, float, float, float, float> blitDeviceClippedY,
-			Action<float, float, float, float, Vector3> fillRect) {
+			FillRect fillRect) {
 		blitDevice(AltitudeScale.SpriteBank, AltitudeScale.HeadFrame, scale.X, scale.Y);
 		blitDevice(AltitudeScale.SpriteBank, AltitudeScale.FootFrame, scale.X, scale.Foot);
 

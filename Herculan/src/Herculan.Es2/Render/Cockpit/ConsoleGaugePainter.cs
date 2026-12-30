@@ -3,6 +3,7 @@ using System.Numerics;
 using HercWorks.Core.Data.File.Gau;
 using HercWorks.Core.Data.Struct;
 using Herculan.Engine.Content;
+using Herculan.Engine.Render;
 using Herculan.Es2.Content;
 using Herculan.Es2.Sim;
 using HercWorks.Core.Data.File;
@@ -34,7 +35,7 @@ internal static class ConsoleGaugePainter {
 			(Vector3 FillEven, Vector3 FillOdd)? barColors, Vector3? podPlate,
 			Action<string, int, float, float> blit, Func<string, string, float, float, float> drawText,
 			Action<string, string, int, int, int, int, Vector3?> drawCentered,
-			Action<float, float, float, float, Vector3> fillRect) {
+			FillRect fillRect) {
 		if (gau.Weapons is not { } weapons) {
 			return;
 		}
@@ -238,7 +239,7 @@ internal static class ConsoleGaugePainter {
 	/// <param name="fillOdd">The colour of the odd stripes.</param>
 	/// <param name="fillRect">Fills one rectangle with a colour.</param>
 	private static void AddChargeBar(int meterValue, float left, float top, float width, float height,
-			Vector3 fillEven, Vector3 fillOdd, Action<float, float, float, float, Vector3> fillRect) {
+			Vector3 fillEven, Vector3 fillOdd, FillRect fillRect) {
 		const int Range = 0x400;
 		int columns = (int)MathF.Round(width);
 		int filled = (int)(Math.Clamp(meterValue, 0, Range) * (long)columns / Range);

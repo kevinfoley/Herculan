@@ -57,10 +57,10 @@ out vec4 FragColor;
 void main() {
 	vec4 texColor = texture(uTexture, vUV);
 	vec3 rgb = mix(vColor, texColor.rgb, vTextured);
-	// Everything drawn here is textured and carries its own alpha: the canopy quad is 0 over
-	// the flood-filled 3D-viewport hole and 255 over painted art (see CockpitArt), and a HUD
-	// sprite is 0 wherever its source palette index was 0 (see HudSpriteSheet). The untextured
-	// path stays in the shader because Overlay2DVertex still offers a flat-colour vertex.
+	// A textured vertex takes the texel's own alpha: the canopy quad is 0 over the flood-filled
+	// 3D-viewport hole and 255 over painted art (see CockpitArt), and a HUD sprite is 0 wherever its
+	// source palette index was 0 (see HudSpriteSheet). A flat-colour vertex, which the filled rects,
+	// triangles and lines are made of, is opaque.
 	float alpha = mix(1.0, texColor.a, vTextured);
 	FragColor = vec4(rgb, alpha);
 }

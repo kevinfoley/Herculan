@@ -12,7 +12,7 @@ namespace Herculan.Engine.Render;
 /// <c>TSShadedPoly</c> would have been filled with, quantization included.</para>
 ///
 /// <para>It is a table rather than a bake because the shade a face is drawn at comes from its
-/// <b>world</b> normal (<see cref="MissionSun.ShadeForFace"/>), and one built mesh is shared by every
+/// <b>world</b> normal (<see cref="MissionSun.FaceShadeSlope"/>), and one built mesh is shared by every
 /// object of a type standing at its own heading. See <see cref="Gl.MeshVertex.ShadeRamp"/>.</para>
 ///
 /// <para>The shaded chain's alpha channel carries the palette byte itself
@@ -37,7 +37,7 @@ public sealed class SurfaceRampTable {
 	/// <para>Folding both chains into one texture keeps the fragment shader at a single sample and
 	/// the vertex format at a single float.</para>
 	/// </summary>
-	public const int GouraudRowOffset = RampCount;
+	public const int GouraudRampBias = RampCount;
 
 	private SurfaceRampTable(byte[] pixels, int depthSlices, bool namesIndices) {
 		Pixels = pixels;
@@ -58,7 +58,7 @@ public sealed class SurfaceRampTable {
 	public byte[] Pixels { get; }
 
 	/// <summary>
-	/// How many depth slices the shaded chain carries — <see cref="Content.ShadeRamp.DepthSlices"/>,
+	/// How many depth slices the shaded chain carries — <see cref="Content.TheaterRamp.DepthSlices"/>,
 	/// 12 in every retail theater.
 	///
 	/// <para><c>TSShadedPoly_Render</c> ends in <c>Raster_ShadeRampRow</c>, so its colour is fogged by

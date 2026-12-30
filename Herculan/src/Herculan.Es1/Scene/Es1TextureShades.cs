@@ -96,12 +96,12 @@ public static class Es1TextureShades {
 	public static PaletteRampTable? RampTable(DynamixPalette first, DynamixPalette live) {
 		var tables = Build(first);
 		const int rows = 256;
-		var bytes = new byte[rows * ShadeRamp.RowLength];
+		var bytes = new byte[rows * TheaterRamp.RowLength];
 		for (int row = 0; row < rows; row++) {
 			var table = tables[(TableCount - 1) * Math.Min(row + 1, 255) / 255];
-			Array.Copy(table, 0, bytes, row * ShadeRamp.RowLength, ShadeRamp.RowLength);
+			Array.Copy(table, 0, bytes, row * TheaterRamp.RowLength, TheaterRamp.RowLength);
 		}
 
-		return PaletteRampTable.Build(new SurfaceShading(ShadeRamp.FromRows(rows, 1, bytes), live));
+		return PaletteRampTable.Build(new SurfaceShading(TheaterRamp.FromRows(rows, 1, bytes), live));
 	}
 }

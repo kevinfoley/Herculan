@@ -52,7 +52,7 @@ internal static class PaperDollPainter {
 			string dollBank, PaperDollGraphic.ViewEntry doll, int dollView, PaperDollGraphic.HardpointEntry[]? entries,
 			IReadOnlyList<DamageHardpoint?> hardpoints, IReadOnlyList<short>? readings, bool iconsOnTop, float dollLeft,
 			float dollTop, Action<string, int, float, float> blit,
-			Action<float, float, float, float, Vector3> fillRect) {
+			FillRect fillRect) {
 		const int S = (int)CockpitArt.GauToPixelScale;
 		const string Bank = PaperDollDamage.WeaponIconBank;
 
@@ -162,7 +162,7 @@ internal static class PaperDollPainter {
 	/// <param name="fillRect">Fills one rectangle with a colour.</param>
 	internal static void AddPaperDollTint(CockpitArt hud, HudSpriteSheet sprites, string bank, int frame,
 			PaperDollGraphic.ViewRegion region, int? reading, bool repaintIntact, float dollLeft, float dollTop,
-			Action<float, float, float, float, Vector3> fillRect) {
+			FillRect fillRect) {
 		const int S = (int)CockpitArt.GauToPixelScale;
 
 		if (reading is not { } damage

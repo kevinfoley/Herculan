@@ -161,9 +161,6 @@ public readonly record struct MeshCell(CellGate Gate, MeshVertex[] Vertices, int
 public readonly record struct MeshBuild(MeshVertex[] Vertices, int TriangleVertexCount,
 		int PointVertexCount = 0, int StandaloneLineVertexCount = 0, TextureWalkFace?[]? WalkFaces = null) : IMeshRanges {
 	public static MeshBuild Empty { get; } = new(Array.Empty<MeshVertex>(), 0);
-
-	/// <summary>How many vertices belong to the outline pass.</summary>
-	public int OutlineVertexCount => Vertices.Length - TriangleVertexCount - PointVertexCount;
 }
 
 /// <summary>
@@ -244,8 +241,8 @@ public static partial class DtsMeshBuilder {
 		/// </summary>
 		public (float A, float B, float C) UvWeights { get; }
 
-		/// <summary>What this triangle's fill resolved to — see <see cref="Ranks"/>.</summary>
-		public int Rank { get; }
+		/// <summary>What this triangle's fill resolved to — see <see cref="FillKind"/>.</summary>
+		public FillKind Fill { get; }
 
 		/// <summary>
 		/// Which source poly this triangle was fanned out of, unique across the whole build. Only
@@ -291,7 +288,7 @@ public static partial class DtsMeshBuilder {
 		/// <summary>The textured face this triangle was fanned out of, or null — see <see cref="WalkRing"/>.</summary>
 		public WalkRing? Walk { get; init; }
 
-		public Triangle(Vector3 a, Vector3 b, Vector3 c, Vector3 color, int rank, int polyId,
+		public Triangle(Vector3 a, Vector3 b, Vector3 c, Vector3 color, FillKind fill, int polyId,
 				Vector3 localA, Vector3 localB, Vector3 localC, int transformId, CellGate gate,
 				PolyFace face, int side, bool litAsBack = false,
 				Vector2 uvA = default, Vector2 uvB = default, Vector2 uvC = default,
@@ -316,7 +313,7 @@ public static partial class DtsMeshBuilder {
 			TransformId = transformId;
 			Gate = gate;
 			Color = color;
-			Rank = rank;
+			Fill = fill;
 			UvA = uvA;
 			UvB = uvB;
 			UvC = uvC;
@@ -484,15 +481,15 @@ public static partial class DtsMeshBuilder {
 	/// What a triangle's fill resolved to: only <see cref="Textured"/> samples the atlas, and an
 	/// <see cref="UnresolvedTexture"/> draws a placeholder colour.
 	/// </summary>
-	private static class Ranks {
+	private enum FillKind {
 		/// <summary>A texture poly with no atlas frame behind it — a placeholder colour, worst option.</summary>
-		public const int UnresolvedTexture = 0;
+		UnresolvedTexture,
 
 		/// <summary>An ordinary flat-shaded poly, carrying a real surface colour.</summary>
-		public const int FlatShaded = 1;
+		FlatShaded,
 
 		/// <summary>A texture poly resolved to real atlas pixels — what the original draws.</summary>
-		public const int Textured = 2;
+		Textured,
 	}
 
 	/// <summary>

@@ -86,7 +86,7 @@ public sealed partial class HeightGrid {
 	/// How far the original draws and fogs, in world units: <see cref="DetailLod"/> cells converted
 	/// to world units by <see cref="CellSizeShift"/>, exactly as <c>Terrain_DrawCellQuad</c> computes it.
 	/// Distance fog begins at half this and is total at it — see
-	/// <see cref="Engine.Content.ShadeRamp.DepthSliceFor"/>.
+	/// <see cref="Engine.Content.TheaterRamp.DepthSliceFor"/>.
 	///
 	/// <para>Retail zones are shift 12 to 15, so at the highest detail setting this runs from 57344
 	/// world units (344 m at <see cref="Engine.Render.WorldScale.WorldUnitsPerMeter"/>, the one shift-12

@@ -12,8 +12,8 @@ namespace Herculan.Engine.Render;
 /// <para>Orthographic, own minimal shader (position/UV/color, no lighting) — same precedent as
 /// <see cref="WireframeRenderer"/> using its own shader rather than forcing 2D content through
 /// <see cref="SceneRenderer"/>'s lit-3D layout. Disables depth test and enables alpha blending for
-/// its own draw, then restores both — the 3D pass (<see cref="SceneRenderer"/>) assumes depth test is
-/// always on, and nothing else in the engine uses blending.</para>
+/// its own draw, then restores both — the 3D pass (<see cref="SceneRenderer"/>) assumes depth testing
+/// on and blending off.</para>
 /// </summary>
 public sealed class Overlay2DRenderer : IDisposable {
 	private readonly GL _gl;

@@ -27,10 +27,10 @@ public sealed record TextureWalkFace(Vector3[] Corners, Vector2[] TexturePoints,
 /// order <see cref="Gl.GpuMesh.Draw"/>'s single triangle call numbers them in.
 /// </summary>
 public static class TextureWalkTable {
-	/// <summary>The RGBA texels a triangle's record takes; Scene.glsl's <c>WALK_TEXELS</c>.</summary>
+	/// <summary>The RGBA texels a triangle's record takes, which Scene.glsl is given as <c>WALK_TEXELS</c>.</summary>
 	public const int TexelsPerTriangle = 8;
 
-	/// <summary>The most corners a ring has; Scene.glsl's <c>WALK_CORNERS</c>.</summary>
+	/// <summary>The most corners a ring has, which Scene.glsl is given as <c>WALK_CORNERS</c>.</summary>
 	public const int MaxCorners = 4;
 
 	/// <summary>

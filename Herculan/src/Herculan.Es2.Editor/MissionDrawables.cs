@@ -58,7 +58,7 @@ internal sealed class MissionDrawables : IDisposable {
 
 		// The theater's shaded-surface colours, what a TSShadedPoly is actually drawn through. See
 		// SurfaceRampTable.
-		renderer.SetShadeRamps(scene.Models.ShadeRamps);
+		renderer.SetSurfaceRamps(scene.Models.SurfaceRamps);
 		renderer.SetPaletteRamp(scene.Models.PaletteRamp);
 		renderer.DistanceBands = scene.Models.DistanceBands;
 
@@ -75,7 +75,7 @@ internal sealed class MissionDrawables : IDisposable {
 		// The terrain, and the only item the measuring grid and the selected area's tint are painted onto.
 		_items = new List<SceneItem> {
 			new(terrainMesh, Matrix4x4.Identity, terrainTexture?.Handle) {
-				ShowGrid = settings.ShowGrid, ShowHighlight = true, CellQuantisedFog = true, GroundFill = true
+				ShowGrid = settings.ShowGrid, ShowGroundMarks = true, CellQuantisedFog = true, GroundFill = true
 			}
 		};
 

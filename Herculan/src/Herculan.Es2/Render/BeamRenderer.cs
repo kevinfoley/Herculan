@@ -159,7 +159,7 @@ public sealed class BeamRenderer : IDisposable {
 		_gl.Enable(EnableCap.DepthClamp);
 
 		foreach (var tracer in tracers) {
-			Draw(tracer, camera.ViewMatrix, camera.ViewNearPlane, filing);
+			Draw(tracer, camera.ViewMatrix, camera.RetailNearPlane, filing);
 		}
 
 		_gl.Disable(EnableCap.DepthClamp);
@@ -274,11 +274,11 @@ public sealed class BeamRenderer : IDisposable {
 			if (tracer.IsJagged) {
 				if (span.Span < 0 && tracer.Points.Count >= 2) {
 					DrawSegment(tracer.Points[0], tracer.Points[1], look.HalfWidth, look.Profile, camera.ViewMatrix,
-						camera.ViewNearPlane);
+						camera.RetailNearPlane);
 				}
 			} else if (span.Span >= 0 && span.Span < tracer.SpanCount) {
 				var (from, to) = tracer.Span(span.Span);
-				DrawSegment(from, to, look.HalfWidth, look.Profile, camera.ViewMatrix, camera.ViewNearPlane);
+				DrawSegment(from, to, look.HalfWidth, look.Profile, camera.ViewMatrix, camera.RetailNearPlane);
 			}
 		}
 
@@ -299,7 +299,7 @@ public sealed class BeamRenderer : IDisposable {
 		var tracer = span.Tracer;
 		var view = camera.ViewMatrix;
 		float margin = WorldScale.DistanceToRender(System.Math.Max(_appearance.HalfWidth(tracer.SubtypeId), 0));
-		float near = camera.ViewNearPlane;
+		float near = camera.RetailNearPlane;
 		float least = float.PositiveInfinity;
 		float most = float.NegativeInfinity;
 
@@ -410,7 +410,7 @@ public sealed class BeamRenderer : IDisposable {
 	/// <para>The original clips whichever end is short and leaves the other, which is what this does;
 	/// a pair with both ends behind the plane is dropped, as its <c>return 0</c> does.</para>
 	///
-	/// <para>The plane is the view's own (<see cref="Camera.ViewNearPlane"/>), not the GPU's farther
+	/// <para>The plane is the view's own (<see cref="Camera.RetailNearPlane"/>), not the GPU's farther
 	/// <see cref="Camera.NearPlane"/>: the farther plane puts the cut end deeper, and so nearer the
 	/// screen's centre, than the original draws it.</para>
 	/// </summary>

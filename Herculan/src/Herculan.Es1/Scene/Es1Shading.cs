@@ -102,12 +102,12 @@ public sealed class Es1Shading {
 	/// <param name="shades"><c>dat\shades</c>.</param>
 	/// <param name="expansion">Whether the textured faces are mapped as the expansion's simulator maps them.</param>
 	public static Es1Shading For(DynamixPalette? palette, Es1WorldData? world, WorldShades? shades, bool expansion = false) {
-		var rows = new byte[IdentityShadeLevels * ShadeRamp.RowLength];
+		var rows = new byte[IdentityShadeLevels * TheaterRamp.RowLength];
 		for (int i = 0; i < rows.Length; i++) {
-			rows[i] = (byte)(i % ShadeRamp.RowLength);
+			rows[i] = (byte)(i % TheaterRamp.RowLength);
 		}
 
-		var surfaces = new SurfaceShading(ShadeRamp.FromRows(IdentityShadeLevels, 1, rows), palette) {
+		var surfaces = new SurfaceShading(TheaterRamp.FromRows(IdentityShadeLevels, 1, rows), palette) {
 			TextureInset = expansion ? ExpansionTextureInset : 0,
 		};
 		int[] tag0 = world?.DistanceBandsB ?? [];

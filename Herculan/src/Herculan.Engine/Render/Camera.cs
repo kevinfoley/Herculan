@@ -82,7 +82,7 @@ public sealed class Camera {
 	/// <see cref="NearPlane"/>, which is the GPU's and sits farther out for depth precision. Defaults
 	/// to the main view's, <see cref="MainViewNearPlaneUnits"/>.
 	/// </summary>
-	public float ViewNearPlane { get; set; } = WorldScale.DistanceToRender(MainViewNearPlaneUnits);
+	public float RetailNearPlane { get; set; } = WorldScale.DistanceToRender(MainViewNearPlaneUnits);
 
 	/// <summary>
 	/// Far plane, in render units. A mission view sets this to the zone's own draw distance, which is where the

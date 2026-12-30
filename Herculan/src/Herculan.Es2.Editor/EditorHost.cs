@@ -342,7 +342,7 @@ public sealed class EditorHost {
 	private void OnLoad(GL gl, IInputContext input) {
 		_gl = gl;
 		_sky = new SkyBackdrop(gl);
-		_renderer = new SceneRenderer(gl, editorGrid: true) { Backdrop = _sky };
+		_renderer = new SceneRenderer(gl, editorGroundPaint: true) { Backdrop = _sky };
 		_ground = new GroundLayerPass(gl, _renderer);
 		_wireframe = new WireframeRenderer(gl);
 		_heightmaps = new ZoneHeightmaps(gl, _launch.SimulatorContent);

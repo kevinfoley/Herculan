@@ -23,7 +23,7 @@ public sealed class MissionModels {
 			IReadOnlyDictionary<int, SceneModel> bullets, IReadOnlyDictionary<int, SceneModel> explosions,
 			IReadOnlyDictionary<int, IReadOnlyList<SceneModel>> rockets,
 			IReadOnlyDictionary<int, IReadOnlyList<SceneModel>> mechWeapons, Atmosphere atmosphere,
-			SurfaceRampTable? shadeRamps, PaletteRampTable? paletteRamp, ImpactFlash? impactFlash,
+			SurfaceRampTable? surfaceRamps, PaletteRampTable? paletteRamp, ImpactFlash? impactFlash,
 			IReadOnlyDictionary<string, IReadOnlyList<SceneModel?>> debris, IReadOnlyList<SceneModel?> fires,
 			IReadOnlyDictionary<int, SceneModel> hulks, SceneModel? dropPod, IReadOnlyList<SceneModel> dropPodOpening,
 			IReadOnlyList<IReadOnlyList<SceneModel>> groundShapes) {
@@ -32,7 +32,7 @@ public sealed class MissionModels {
 		TerrainBank = terrainBank;
 		Atmosphere = atmosphere;
 		GroundShapes = groundShapes;
-		ShadeRamps = shadeRamps;
+		SurfaceRamps = surfaceRamps;
 		PaletteRamp = paletteRamp;
 		ImpactFlash = impactFlash;
 		Bullets = bullets;
@@ -51,10 +51,10 @@ public sealed class MissionModels {
 
 	/// <summary>
 	/// The theater's shaded-surface colours, or null when its palette carries no ramp table. A host
-	/// hands this to <see cref="SceneRenderer.SetShadeRamps"/> once after loading — it is what makes
+	/// hands this to <see cref="SceneRenderer.SetSurfaceRamps"/> once after loading — it is what makes
 	/// a HERC or a structure the colour the original draws it. See <see cref="SurfaceRampTable"/>.
 	/// </summary>
-	public SurfaceRampTable? ShadeRamps { get; }
+	public SurfaceRampTable? SurfaceRamps { get; }
 
 	/// <summary>
 	/// The theater's palette at every shade row, or null when its ramp or palette did not load. A

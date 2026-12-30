@@ -13,7 +13,9 @@
 // the final colour is looked up.
 //
 // Both stages live in this file, selected by VERTEX_SHADER / FRAGMENT_SHADER, which
-// ShaderProgram.Load defines when it compiles each one. See Gl/ShaderSource.
+// ShaderProgram.Load defines when it compiles each one. See Gl/ShaderSource. The array sizes MAX_EFFECT_LIGHTS,
+// MAX_BAND_RAMPS, MAX_REPOINTED_RAMPS, WALK_TEXELS and WALK_CORNERS are defined there too, from SceneRenderer's
+// ArraySizeDefines.
 
 #if defined(VERTEX_SHADER)
 	#define VARYING out
@@ -52,20 +54,19 @@ noperspective VARYING float vGouraudIndex;
 
 // The theater's shaded-surface table, SurfaceRampTable: the fragment stage reads its shaded chain and
 // palette row, the vertex stage the Gouraud block's palette indices.
-uniform sampler2D uShadeRampTable;
-uniform bool uShadeRampEnabled;
-uniform float uShadeRampGouraudRow;
+uniform sampler2D uSurfaceRampTable;
+uniform bool uSurfaceRampEnabled;
+uniform float uSurfaceRampGouraudRow;
 
 // The shade ramps the original has re-pointed for the object being drawn, SceneItem.RepointedRamps, each ramp named once:
 // .x the ramp, .y the first palette index of its run and .z the run's length. A TSShadedPoly face on one of these ramps
 // reads the run in the fragment stage, a TSGouraudPoly corner in the vertex stage, and a face on any other ramp the
-// table. MAX_REPOINTED_RAMPS is BandRamp.MaxPerItem.
-#define MAX_REPOINTED_RAMPS 8
+// table.
 uniform int uRepointedRampCount;
 uniform vec3 uRepointedRamps[MAX_REPOINTED_RAMPS];
 
-#ifdef EDITOR_GRID
-// Only the measuring grid and the ground tint need a surface point's horizontal world position, so the varying does not
+#ifdef EDITOR_GROUND_PAINT
+// Only the editor's grid, ground tint and discs need a surface point's horizontal world position, so the varying does not
 // exist at all in the program the simulator draws with.
 VARYING vec2 vWorldXZ;
 #endif
@@ -106,15 +107,14 @@ uniform mat4 uEntryProjection;
 // to widen it (GpuMesh.Draw).
 uniform vec2 uClipPixelOffset;
 
-// The impact effects' dynamic lights, as they apply to the object being drawn — FUN_00407098 picks
-// them per render entry and the renderer uploads its answer here. See EffectLightSelection, and
-// docs/retail/formats/effect-lights.md for the two shade terms below.
+// The impact effects' dynamic lights, as they apply to the object being drawn — LightManager_SelectLightsForObject
+// (00407098) picks them per render entry and the renderer uploads its answer here. See EffectLightSelection, and
+// docs/retail/rendering/effect-lights.md for the two shade terms below.
 //
 // Nine of them, because the original registers these into the same ten-slot active list the mission
 // sun already occupies and drops the surplus. uEffectLights[i].xyz is the direction the light
 // travels for a directional entry and its render-space position for a point one; .w is the
 // original's own light type tag, 1 and 2.
-#define MAX_EFFECT_LIGHTS 9
 uniform int uEffectLightCount;
 uniform vec4 uEffectLights[MAX_EFFECT_LIGHTS];
 uniform float uEffectLightIntensity[MAX_EFFECT_LIGHTS];
@@ -122,13 +122,12 @@ uniform float uEffectLightFalloff;
 
 // The shade ramps the distance colour bands have re-pointed for the object being drawn, in list order: .x the ramp, .y
 // the first palette index of its run and .z the run's length. See DistanceColorBands.
-#define MAX_BAND_RAMPS 8
 uniform int uBandRampCount;
 uniform vec3 uBandRamps[MAX_BAND_RAMPS];
 
 void main() {
 	vec4 worldPosition = uModel * vec4(aPosition, 1.0);
-#ifdef EDITOR_GRID
+#ifdef EDITOR_GROUND_PAINT
 	vWorldXZ = worldPosition.xz;
 #endif
 	vec4 viewPosition = uView * worldPosition;
@@ -185,7 +184,7 @@ void main() {
 	// The shade byte Light_ComputeShadeForFace (0048bedc) gives this corner:
 	//     t = (dot - 0x400000) >> 1;  if (t < 0) shade -= (0x100 * t) >> 22
 	// which with normals at length 0x800 and the sun at 0x1000/0x100 collapses to
-	// max(128 + 256 * facing, 0), the 256 being uSunShadeSlope. See MissionSun.ShadeForFace.
+	// max(128 + 256 * facing, 0), the 256 being uSunShadeSlope. See MissionSun.FaceShadeSlope.
 	//
 	// Computed HERE, per vertex — which is what makes a TSGouraudPoly Gouraud.
 	// TSGouraudPoly_Render (004755c8) calls the light function once per vertex, walking NormalList
@@ -239,7 +238,7 @@ void main() {
 	// the last one naming it, or the run the item re-points it at (uRepointedRamps). The shade is the byte the light
 	// function returns, so it is truncated, not rounded. The fragment stage bands what this interpolates to.
 	vGouraudIndex = 0.0;
-	if (uShadeRampEnabled && aShadeRamp >= 256.0) {
+	if (uSurfaceRampEnabled && aShadeRamp >= 256.0) {
 		float shadeByte = floor(min(shade, 255.0));
 		float ramp = floor(aShadeRamp - 256.0 + 0.5);
 		float banded = -1.0;
@@ -264,8 +263,8 @@ void main() {
 		if (banded >= 0.0) {
 			vGouraudIndex = banded;
 		} else {
-			ivec2 cell = ivec2(int(shadeByte), int(uShadeRampGouraudRow + ramp + 0.5));
-			vGouraudIndex = floor(texelFetch(uShadeRampTable, cell, 0).a * 255.0 + 0.5);
+			ivec2 cell = ivec2(int(shadeByte), int(uSurfaceRampGouraudRow + ramp + 0.5));
+			vGouraudIndex = floor(texelFetch(uSurfaceRampTable, cell, 0).a * 255.0 + 0.5);
 		}
 	}
 
@@ -298,7 +297,7 @@ void main() {
 
 #ifdef FRAGMENT_SHADER
 
-#ifdef EDITOR_GRID
+#ifdef EDITOR_GROUND_PAINT
 uniform bool uGridEnabled;
 uniform vec3 uGridColor;
 uniform float uGridSpacing;
@@ -313,7 +312,7 @@ uniform float uGridFadeEnd;
 
 // The ground tint, SceneRenderer.Highlight. uHighlightShape is GroundHighlightShape: 0 none, 1 a box from
 // uHighlightA to uHighlightB, 2 everything within uHighlightRadius of uHighlightA.
-uniform bool uHighlightEnabled;
+uniform bool uGroundMarksEnabled;
 uniform int uHighlightShape;
 uniform vec2 uHighlightA;
 uniform vec2 uHighlightB;
@@ -332,14 +331,14 @@ uniform float uFogStart;
 uniform float uFogEnd;
 uniform sampler2D uTexture;
 uniform bool uTextureEnabled;
-uniform float uShadeRampRows;
-// The row of uShadeRampTable holding the palette straight through. See SurfaceRampTable.PaletteRow.
-uniform float uShadeRampPaletteRow;
+uniform float uSurfaceRampRows;
+// The row of uSurfaceRampTable holding the palette straight through. See SurfaceRampTable.PaletteRow.
+uniform float uSurfaceRampPaletteRow;
 uniform sampler2D uPaletteRamp;
 uniform bool uPaletteRampEnabled;
 uniform float uShadeLevels;
 uniform float uPaletteRampRows;
-// The row a flat solid face reads, before its depth slice: ShadeRamp.UnlitShade's row in slice 0,
+// The row a flat solid face reads, before its depth slice: TheaterRamp.UnlitShade's row in slice 0,
 // the fixed shade TSSolidPoly_Render passes. See PaletteRampTable.UnlitRow.
 uniform float uPaletteRampUnlitRow;
 // The row an untextured terrain cell reads, before its depth slice: TerrainMeshBuilder.UntexturedRowShade's
@@ -351,14 +350,14 @@ uniform float uFogDepthBias;
 uniform bool uFullbright;
 
 // The live palette, SceneRenderer.SetLivePalette: entry n at column n, its alpha 1 where the palette has the entry. With
-// uLiveShadeRamps, uShadeRampTable holds indices and no colours (SurfaceRampTable.NamesIndices), and every colour read
+// uLiveSurfaceRamps, uSurfaceRampTable holds indices and no colours (SurfaceRampTable.NamesIndices), and every colour read
 // from it is resolved here; with uLivePaletteRamp, so is every colour read from uPaletteRamp, through its alpha.
 uniform sampler2D uLivePalette;
-uniform bool uLiveShadeRamps;
+uniform bool uLiveSurfaceRamps;
 uniform bool uLivePaletteRamp;
 
 // What each table's build draws an entry the palette lacks in: SurfaceRampTable's mid grey, PaletteRampTable's black.
-const vec3 SHADE_RAMP_MISSING = vec3(128.0 / 255.0);
+const vec3 SURFACE_RAMP_MISSING = vec3(128.0 / 255.0);
 const vec3 PALETTE_RAMP_MISSING = vec3(0.0);
 
 // A table's alpha, which carries a palette byte, as that byte.
@@ -383,20 +382,20 @@ vec4 shadedCell(float ramp, float shade, float block) {
 		if (run.x == rampNumber) {
 			int runLength = int(floor(run.z + 0.5));
 			if (runLength <= 0) {
-				return uLiveShadeRamps ? vec4(0.0, 0.0, 0.0, 1.0) : vec4(SHADE_RAMP_MISSING, 1.0);
+				return uLiveSurfaceRamps ? vec4(0.0, 0.0, 0.0, 1.0) : vec4(SURFACE_RAMP_MISSING, 1.0);
 			}
 
 			// Wrapped to a byte, as the table's own cells are.
 			int index = (int(floor(run.y + 0.5)) + ((int(shade) * runLength) >> 8)) & 255;
-			vec3 rgb = uLiveShadeRamps
+			vec3 rgb = uLiveSurfaceRamps
 				? vec3(1.0, 0.0, 0.0)
-				: texelFetch(uShadeRampTable, ivec2(index, int(uShadeRampPaletteRow + 0.5)), 0).rgb;
+				: texelFetch(uSurfaceRampTable, ivec2(index, int(uSurfaceRampPaletteRow + 0.5)), 0).rgb;
 			return vec4(rgb, float(index) / 255.0);
 		}
 	}
 
-	return texture(uShadeRampTable,
-		vec2((floor(shade) + 0.5) / 256.0, (rampNumber + block * 256.0 + 0.5) / uShadeRampRows));
+	return texture(uSurfaceRampTable,
+		vec2((floor(shade) + 0.5) / 256.0, (rampNumber + block * 256.0 + 0.5) / uSurfaceRampRows));
 }
 
 // A uPaletteRamp cell's colour: its own, or with uLivePaletteRamp its byte's in the live palette.
@@ -436,7 +435,7 @@ float depthSlice(float d) {
 	return min(floor(t * (uDepthSlices - 1.0)), uDepthSlices - 1.0);
 }
 
-#ifdef EDITOR_GRID
+#ifdef EDITOR_GROUND_PAINT
 
 // Anti-aliased coverage of the nearest line of a unit-spaced grid. The width is taken in
 // screen pixels via the coordinate's own derivative — a line that is thinning out then fades
@@ -538,9 +537,7 @@ uniform vec2 uViewportOrigin;
 uniform vec2 uViewportSize;
 uniform float uNearPlane;
 
-// TextureWalkTable.TexelsPerTriangle and MaxCorners; a ring of four cut at a plane keeps at most five points.
-#define WALK_TEXELS 8
-#define WALK_CORNERS 4
+// A ring of four cut at a plane keeps at most five points.
 #define WALK_POINTS 8
 #define WALK_EPSILON (1.0 / 1024.0)
 
@@ -774,8 +771,8 @@ void main() {
 	vec3 lit;
 	if (texturedExact) {
 		lit = baseColor;
-	} else if (uShadeRampEnabled && !textured && vShadeRamp >= 256.0) {
-		// A TSGouraudPoly, its ramp number biased by SurfaceRampTable.GouraudRowOffset. Its fill,
+	} else if (uSurfaceRampEnabled && !textured && vShadeRamp >= 256.0) {
+		// A TSGouraudPoly, its ramp number biased by SurfaceRampTable.GouraudRampBias. Its fill,
 		// Raster_FillContourTriangle (00486ddc), cuts each triangle of the fan at every whole palette
 		// index between its corners' and fills each band flat with the band's UPPER index, so a pixel
 		// takes the ceiling of its interpolated index and the lowest corner's index shows only where
@@ -791,14 +788,14 @@ void main() {
 		// lands a hair above it.
 		const float bandSlack = 1.0 / 1024.0;
 		float index = clamp(ceil(vGouraudIndex - bandSlack), 0.0, 255.0);
-		lit = uLiveShadeRamps
-			? liveColor(int(index), SHADE_RAMP_MISSING)
-			: texelFetch(uShadeRampTable, ivec2(int(index), int(uShadeRampPaletteRow + 0.5)), 0).rgb;
+		lit = uLiveSurfaceRamps
+			? liveColor(int(index), SURFACE_RAMP_MISSING)
+			: texelFetch(uSurfaceRampTable, ivec2(int(index), int(uSurfaceRampPaletteRow + 0.5)), 0).rgb;
 		fogSettled = true;
-	} else if (uShadeRampEnabled && !textured && vShadeRamp >= 0.0) {
+	} else if (uSurfaceRampEnabled && !textured && vShadeRamp >= 0.0) {
 		// A TSShadedPoly has no colour for a light term to multiply — its surface names a material
 		// ramp and the face's shade byte picks a step along that ramp, and that lookup IS the
-		// shading. uShadeRampTable is the whole ramp-by-shade grid, so this is one sample rather than
+		// shading. uSurfaceRampTable is the whole ramp-by-shade grid, so this is one sample rather than
 		// the original's two table reads. The chain has one block of ramps per depth slice, because
 		// TSShadedPoly_Render ends in Raster_ShadeRampRow and is fogged by the same bias everything
 		// else is. A ramp the item re-points reads its run instead (shadedCell).
@@ -815,12 +812,12 @@ void main() {
 		}
 
 		// A table of indices marks a cell that names one in red, since a cell naming none carries 255 in its alpha too.
-		if (!uLiveShadeRamps) {
+		if (!uLiveSurfaceRamps) {
 			lit = cell.rgb;
 		} else if (cell.r > 0.5) {
-			lit = liveColor(paletteByte(cell.a), SHADE_RAMP_MISSING);
+			lit = liveColor(paletteByte(cell.a), SURFACE_RAMP_MISSING);
 		} else {
-			lit = SHADE_RAMP_MISSING;
+			lit = SURFACE_RAMP_MISSING;
 		}
 
 		fogSettled = true;
@@ -864,10 +861,11 @@ void main() {
 		lit = baseColor;
 	}
 
-#ifdef EDITOR_GRID
-	// The measuring grid, painted onto the surface before the fog so that a distant line
-	// washes out along with the ground it is drawn on. It is a tool for reading the ground
-	// nearby, so it is also faded out with distance on its own account, well inside the fog.
+#ifdef EDITOR_GROUND_PAINT
+	// The measuring grid, painted over the ground's final colour: ground read through a theater ramp
+	// has its fog already, from the row's depth slice, so the fog does not wash the lines out. They
+	// fade with distance on their own account instead, the grid being a tool for reading the ground
+	// nearby.
 	//
 	// Branching on the uniform alone, never on the fade: gridCoverage reads screen-space
 	// derivatives, and those are undefined inside control flow that differs between
@@ -877,11 +875,11 @@ void main() {
 		lit = mix(lit, uGridColor, reach * gridCoverage());
 	}
 
-	if (uHighlightEnabled) {
+	if (uGroundMarksEnabled) {
 		lit = paintDiscs(lit);
 	}
 
-	if (uHighlightEnabled && inHighlight()) {
+	if (uGroundMarksEnabled && inHighlight()) {
 		lit = mix(lit, uHighlightColor, uHighlightStrength);
 	}
 #endif
