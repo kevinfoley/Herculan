@@ -4776,6 +4776,171 @@
       }
     },
     {
+      "address": "0002ef70",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Msn_ResolveRow6Ref",
+      "description": "(keepSlots, count, guid) in stack order: -1 for guid -1; otherwise searches the first count point records (000789fc, 22 bytes each) for guid and returns how many records before it it counted, or -1 when none has it. A record whose GUID is -1 is counted only when keepSlots is 0, so 0 gives the record's slot in the array and 1 its index in data\\script.dat. VSHELL's Msn_ResolveRow6Ref (00415b44) has the flag too; the twin in ES1GO (000313f1) always answers as for 1.",
+      "source": "Herculan/docs/es1/formats/msn-mission-file.md#filtering-random-tables-and-repeats",
+      "verified": {
+        "bytes": "0002ef70+131",
+        "sha1": "f40f04a4ffea",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0002eff4",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Msn_ResolveRow7Ref",
+      "description": "(keepSlots, count, guid) in stack order: Msn_ResolveRow6Ref (0002ef70) over the heading records (00078a00, 10 bytes each). ES1GO's twin (00031475) lacks the flag.",
+      "source": "Herculan/docs/es1/formats/msn-mission-file.md#filtering-random-tables-and-repeats",
+      "verified": {
+        "bytes": "0002eff4+135",
+        "sha1": "72b98643bb2a",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0002f07c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Msn_ResolveRow8Ref",
+      "description": "(keepSlots, count, guid) in stack order: Msn_ResolveRow6Ref (0002ef70) over the waypoint group records (00078a0c, 0x12 bytes each). ES1GO's twin (000314fd) lacks the flag.",
+      "source": "Herculan/docs/es1/formats/msn-mission-file.md#filtering-random-tables-and-repeats",
+      "verified": {
+        "bytes": "0002f07c+135",
+        "sha1": "cbbe45fd3eec",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0002f104",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Msn_ResolveRow9Ref",
+      "description": "(keepSlots, count, guid) in stack order: Msn_ResolveRow6Ref (0002ef70) over the trigger area records (00078a18, 12 bytes each). ES1GO's twin (00031585) lacks the flag.",
+      "source": "Herculan/docs/es1/formats/msn-mission-file.md#filtering-random-tables-and-repeats",
+      "verified": {
+        "bytes": "0002f104+131",
+        "sha1": "fd9d83b6170e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0002f188",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Msn_ResolveRow10Ref",
+      "description": "(keepSlots, count, guid) in stack order: Msn_ResolveRow6Ref (0002ef70) over the action records (00078a1c, 30 bytes each). ES1GO's twin (00031609) lacks the flag.",
+      "source": "Herculan/docs/es1/formats/msn-mission-file.md#filtering-random-tables-and-repeats",
+      "verified": {
+        "bytes": "0002f188+131",
+        "sha1": "8102dd10be97",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0002f20c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Msn_ResolveRow16Ref",
+      "description": "(keepSlots, count, guid) in stack order: Msn_ResolveRow6Ref (0002ef70) over the group records (00078a10, 88 bytes each). ES1GO's twin (0003168d) lacks the flag.",
+      "source": "Herculan/docs/es1/formats/msn-mission-file.md#filtering-random-tables-and-repeats",
+      "verified": {
+        "bytes": "0002f20c+131",
+        "sha1": "8de6b0426346",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0002f290",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Msn_ResolveRow12Ref",
+      "description": "(keepSlots, count, guid) in stack order: Msn_ResolveRow6Ref (0002ef70) over the mech records (00078a04, 106 bytes each). ES1GO's twin is 00031711.",
+      "source": "Herculan/docs/es1/formats/msn-mission-file.md#filtering-random-tables-and-repeats",
+      "verified": {
+        "bytes": "0002f290+138",
+        "sha1": "94a06dbd670e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0002f31c",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Msn_ResolveRow13Ref",
+      "description": "(keepSlots, count, guid) in stack order: Msn_ResolveRow6Ref (0002ef70) over the flyer records (00078a08, 64 bytes each). ES1GO's twin is 000317a7.",
+      "source": "Herculan/docs/es1/formats/msn-mission-file.md#filtering-random-tables-and-repeats",
+      "verified": {
+        "bytes": "0002f31c+138",
+        "sha1": "5728de9cf557",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "0002f3a8",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Msn_ResolveRow14Ref",
+      "description": "(keepSlots, count, guid) in stack order: Msn_ResolveRow6Ref (0002ef70) over the base records (00078a14, 24 bytes each). ES1GO's twin is 0003183d.",
+      "source": "Herculan/docs/es1/formats/msn-mission-file.md#filtering-random-tables-and-repeats",
+      "verified": {
+        "bytes": "0002f3a8+131",
+        "sha1": "6420c830017e",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00030110",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "Msn_ConditionFilterGate",
+      "description": "(count, guid) in stack order: 1 when guid is -1 or one of the first count condition records (000789f8, 14 bytes each) has it as its GUID, else 0. ES1GO's Msn_ConditionFilterGate (00032711).",
+      "source": "Herculan/docs/es1/formats/msn-mission-file.md#conditions",
+      "verified": {
+        "bytes": "00030110+95",
+        "sha1": "a12dd6e16db6",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
+      "address": "00030170",
+      "binary": "ES1XGO",
+      "type": "function",
+      "confidence": "high",
+      "name": "MsnGen_ParseMsnFile",
+      "description": "(stream): ES1GO's MsnGen_ParseMsnFile (0003276c), the same eleven rows and record sizes, into the arrays at 000789f8-00078a1c with their counts at 00078a20-00078a34, the flags being at 0009e714. It differs in where a repeated GUID lands: it asks each row's Msn_ResolveRow*Ref with the flag 0, so the replacement or overlay goes to the earlier record's own slot in all nine rows, where ES1GO's does so for mechs, flyers and bases only. Every ref is resolved with the flag 1, the index in data\\script.dat, but for a point that sets its sum flag, whose two refs are resolved with 0. Returns 1 in its low byte.",
+      "source": "Herculan/docs/es1/formats/msn-mission-file.md#filtering-random-tables-and-repeats",
+      "verified": {
+        "bytes": "00030170+6528",
+        "sha1": "a8afdef68205",
+        "scope": "body",
+        "via": "decompile"
+      }
+    },
+    {
       "address": "00032c30",
       "binary": "ES1XGO",
       "type": "function",
