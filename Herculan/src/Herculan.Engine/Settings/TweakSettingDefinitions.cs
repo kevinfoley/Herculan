@@ -152,10 +152,19 @@ public static class TweakSettingDefinitions {
 	/// <see cref="View.MouseOrbitDrag"/> it reads.
 	/// </summary>
 	public static readonly TweakSettingDefinition<bool> MouseOutsideView = new("tweak.mouse_external_view", TweakCategory.Functional, defaultValue: false, recommendedValue: false);
+
+	/// <summary>
+	/// Raising the selected weapon's power level by key keeps it selected while it charges to the new level, as arming it
+	/// by its number key does. Retail's fire chain moves to the next ready weapon, since a PBW, EMP, ELF or PLAS is not
+	/// ready until it holds the charge its power level asks for. Each game reads it where its weapon manager takes the
+	/// power keys.
+	/// </summary>
+	public static readonly TweakSettingDefinition<bool> PowerKeysKeepWeapon = new("tweak.power_keys_keep_weapon", TweakCategory.Functional, defaultValue: false, recommendedValue: true);
 	#endregion
 
 	/// <summary>Every core tweak setting, listed before a game's own in the Tweaks menu.</summary>
 	public static readonly IReadOnlyList<TweakSettingDefinition<bool>> All = new[] {
 		RoundShieldBalance, VariableRefreshPacing, SmootherTurretMovement, FasterKeyboardAiming, MouseOutsideView,
+		PowerKeysKeepWeapon,
 	};
 }

@@ -125,6 +125,16 @@ public sealed partial class WeaponMount {
 	}
 
 	/// <summary>
+	/// <b>This engine's own:</b> whether an energy or ELF mount cannot fire for want of the charge <see cref="CanFire"/>
+	/// asks for.
+	/// </summary>
+	internal bool LacksCharge => !Disabled && Kind switch {
+		WeaponMountKind.Energy => ChargeThreshold > Charge,
+		WeaponMountKind.Elf => !ElfCanFire,
+		_ => false,
+	};
+
+	/// <summary>
 	/// How much charge an energy mount needs before it will fire — <c>WeaponMount_EnergyCanFire</c>'s
 	/// own arithmetic over the template's two fields at <c>+0x36</c> and <c>+0x38</c>. When the first
 	/// is below the second the threshold is the larger of it and the mount's current target; otherwise

@@ -656,6 +656,13 @@ public sealed class WeaponMounts {
 		}
 
 		armed.AdjustPower(raise);
+
+		// This engine's own: held as a weapon armed by hand is, or the per-frame advance steps off it.
+		if (raise && armed.LacksCharge && Engine.Settings.TweakSettings.Current.GetSettingValue(
+				Engine.Settings.TweakSettingDefinitions.PowerKeysKeepWeapon)) {
+			SingleFire = true;
+		}
+
 		return true;
 	}
 
