@@ -11822,6 +11822,21 @@
       }
     },
     {
+      "address": "0006b454",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Pool_Next",
+      "description": "(pool, node), callee-cleaned: the in-use node after node (the link at node - 8), or the first in-use node (+0xe) when node is null; returns it as node + 8, or 0 at the end. The code of ES1DBSIM's Pool_Next (000639ec), relocated operands aside.",
+      "source": "ES1XDBSIM decompile at 0006b454",
+      "verified": {
+        "bytes": "0006b454+52",
+        "sha1": "6c69bd69fde4",
+        "scope": "body",
+        "via": "both"
+      }
+    },
+    {
       "address": "0006b488",
       "binary": "ES1XDBSIM",
       "type": "function",
@@ -11834,6 +11849,21 @@
         "sha1": "ad3ddc7ef966",
         "scope": "body",
         "via": "decompile"
+      }
+    },
+    {
+      "address": "0006b4e0",
+      "binary": "ES1XDBSIM",
+      "type": "function",
+      "confidence": "high",
+      "name": "Pool_Nth",
+      "description": "(pool, n), callee-cleaned (RET 8): walks the pool with Pool_Prev from 0, n + 1 steps, keeping n in DX across the calls, and returns the node reached, or 0 when the walk ends first. The code of ES1DBSIM's Pool_Nth (00063a78), relocated operands aside.",
+      "source": "Herculan/docs/es1/simulation/mission-groups.md#the-group-record",
+      "verified": {
+        "bytes": "0006b4e0+44",
+        "sha1": "6eb79709682e",
+        "scope": "body",
+        "via": "both"
       }
     },
     {

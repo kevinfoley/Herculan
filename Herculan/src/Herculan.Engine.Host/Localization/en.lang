@@ -164,7 +164,7 @@ tweak.es1_drop_disabled_order_target.description  Your squadmates and other alli
 tweak.es1_wingman_takes_lead.display_name  Wingman takes over a flight
 tweak.es1_wingman_takes_lead.description  When the lead aircraft of a flight is shot down, the next aircraft takes the lead and carries on its attack runs. In the original game the wingman keeps trying to hold station on the wreck and circles tightly in place until its target is destroyed.
 tweak.es1_fix_flyer_targets.display_name  Fix flyers not attacking
-tweak.es1_fix_flyer_targets.description  Flyers sent to destroy a HERC in your squad attack it. In the original game some of them, such as the first one in Battleset 2's mission C0_6A, get the wrong target and may only circle. Takes effect when a mission starts.
+tweak.es1_fix_flyer_targets.description  Some flyers sent to destroy a HERC in your squad, such as the first one in Battleset 2's mission C0_6A, are given one of their own side's HERCs in the original game and only circle. They now attack the squad. Takes effect when a mission starts.
 tweak.es1_fix_unresponsive_squadmates.display_name  Fix unresponsive squadmates
 tweak.es1_fix_unresponsive_squadmates.description  Your squadmates keep answering your orders over the radio for the whole mission. In the original game, once one of their replies fails to play, as it can in a busy fight, none of them is heard or shown again for the rest of the mission, though they still carry out your orders.
 tweak.es1_fix_career_saves.display_name  Fix career save bugs

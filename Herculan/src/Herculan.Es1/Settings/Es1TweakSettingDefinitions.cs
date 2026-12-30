@@ -323,7 +323,7 @@ public static class Es1TweakSettingDefinitions {
 
 	/// <summary>
 	/// Flyers sent to destroy one of the player's squad's HERCs find it, where retail's loader gives them the mission's
-	/// first HERC instead. See <see cref="Sim.Es1World.FlyersFindSquadTargets"/>.
+	/// first HERC instead and that is on their own side. See <see cref="Sim.Es1World.FlyersFindSquadTargets"/>.
 	/// <para>Read as a mission loads.</para>
 	/// </summary>
 	public static readonly TweakSettingDefinition<bool> FixFlyerTargets = new("tweak.es1_fix_flyer_targets", TweakCategory.Functional, defaultValue: false, recommendedValue: true);

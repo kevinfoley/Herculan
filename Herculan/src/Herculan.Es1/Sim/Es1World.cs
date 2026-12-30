@@ -184,8 +184,7 @@ public sealed class Es1World {
 			var record = dat.Groups[i];
 			Groups[i].Target = record.Ref4ERow switch {
 				0 => record.Ref4E >= 0 && record.Ref4E < Groups.Count ? Groups[record.Ref4E] : null,
-				1 when FlyersFindSquadTargets && record.MemberKind == 1 && SquadTarget(record.Ref4E) is { } machine => machine,
-				1 when record.Ref4E >= 0 => PoolNth(MapEntry(Script.Mechs, record.Ref4E)),
+				1 => MechTarget(Groups[i], record),
 				2 when record.Ref4E >= 0 => Globals.Flyers.Nth(MapEntry(Script.Flyers, record.Ref4E)),
 				3 when record.Ref4E >= 0 => Globals.Structures.Nth(MapEntry(Script.Bases, record.Ref4E)),
 				_ => null,
@@ -198,14 +197,25 @@ public sealed class Es1World {
 	}
 
 	/// <summary>
-	/// Whether a flyer group whose target is one of the squad's own mech slots gets the squad's machine. Off, retail's:
-	/// those slots are never live, since the squad's machines take slots of their own, so their slot-to-pool entry stays 0
-	/// and the target is the first machine built (docs/es1/formats/script-dat.md#the-second-pass). Where that machine is on
-	/// the flyer's side, the flyer never attacks. HERC groups with such a target keep retail's. <b>This engine's own</b>,
-	/// from <see cref="Settings.Es1TweakSettingDefinitions.FixFlyerTargets"/>.
+	/// Whether a flyer group whose target is one of the squad's own mech slots gets the squad's machine where retail's
+	/// target is on the flyers' own side. Off, retail's: the target is the first machine built
+	/// (docs/es1/formats/script-dat.md#a-target-that-is-one-of-the-squads-hercs), and flyers never attack one of their own
+	/// side. Flyers it gives one of the squad's allies attack that and keep it, as in <c>B0_C6_4A</c>, where the squad
+	/// guards the same machine; HERC groups keep retail's. <b>This engine's own</b>, from
+	/// <see cref="Settings.Es1TweakSettingDefinitions.FixFlyerTargets"/>.
 	/// </summary>
 	public static bool FlyersFindSquadTargets =>
 		Engine.Settings.TweakSettings.Current.GetSettingValue(Settings.Es1TweakSettingDefinitions.FixFlyerTargets);
+
+	/// <summary>The machine a group's kind-1 target ref stands for, retail's but for <see cref="FlyersFindSquadTargets"/>.</summary>
+	/// <param name="group">The group, its members and every other group's attached.</param>
+	/// <param name="record">The group's block-9 record.</param>
+	private Es1Mech? MechTarget(Es1MissionGroup group, Es1ScriptGroup record) {
+		var target = PoolNth(MapEntry(Script.Mechs, record.Ref4E));
+		return FlyersFindSquadTargets && record.MemberKind == 1 && target?.Group?.Side == group.Side
+			? SquadTarget(record.Ref4E) ?? target
+			: target;
+	}
 
 	/// <summary>
 	/// The squad's machine for a mech slot the first group lists and no other group makes live, or null for any other
