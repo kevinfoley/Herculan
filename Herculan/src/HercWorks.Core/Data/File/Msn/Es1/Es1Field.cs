@@ -38,28 +38,28 @@ public static class Es1Field {
 	/// <param name="row">The roster row, 12 to 14.</param>
 	/// <param name="defeated">True for the action fired when defeated, false for when engaged.</param>
 	public static MsnField RosterAction(int row, bool defeated) => (row, defeated) switch {
-		(MissionSchema.MechRow, false) => Mech(Es1Mech.EngagedActionRefWord, mech => mech.ActionRef64, (mech, value) => mech.ActionRef64 = value),
-		(MissionSchema.MechRow, true) => Mech(Es1Mech.DefeatedActionRefWord, mech => mech.ActionRef66, (mech, value) => mech.ActionRef66 = value),
-		(MissionSchema.FlyerRow, false) => Flyer(Es1Flyer.EngagedActionRefWord, flyer => flyer.ActionRef3A,
-			(flyer, value) => flyer.ActionRef3A = value),
-		(MissionSchema.FlyerRow, true) => Flyer(Es1Flyer.DefeatedActionRefWord, flyer => flyer.ActionRef3C,
-			(flyer, value) => flyer.ActionRef3C = value),
-		(MissionSchema.StructureRow, false) => Base(Es1Base.EngagedActionRefWord, structure => structure.ActionRef12,
-			(structure, value) => structure.ActionRef12 = value),
-		(MissionSchema.StructureRow, true) => Base(Es1Base.DefeatedActionRefWord, structure => structure.ActionRef14,
-			(structure, value) => structure.ActionRef14 = value),
+		(MissionSchema.MechRow, false) => Mech(Es1Mech.EngagedActionRefWord, mech => mech.EngagedActionRef, (mech, value) => mech.EngagedActionRef = value),
+		(MissionSchema.MechRow, true) => Mech(Es1Mech.DefeatedActionRefWord, mech => mech.DefeatedActionRef, (mech, value) => mech.DefeatedActionRef = value),
+		(MissionSchema.FlyerRow, false) => Flyer(Es1Flyer.EngagedActionRefWord, flyer => flyer.EngagedActionRef,
+			(flyer, value) => flyer.EngagedActionRef = value),
+		(MissionSchema.FlyerRow, true) => Flyer(Es1Flyer.DefeatedActionRefWord, flyer => flyer.DefeatedActionRef,
+			(flyer, value) => flyer.DefeatedActionRef = value),
+		(MissionSchema.StructureRow, false) => Base(Es1Base.EngagedActionRefWord, structure => structure.EngagedActionRef,
+			(structure, value) => structure.EngagedActionRef = value),
+		(MissionSchema.StructureRow, true) => Base(Es1Base.DefeatedActionRefWord, structure => structure.DefeatedActionRef,
+			(structure, value) => structure.DefeatedActionRef = value),
 		_ => throw NotARoster(row),
 	};
 
 	/// <summary>The weapon on a HERC's hardpoint.</summary>
 	/// <param name="hardpoint">The hardpoint, below 10.</param>
-	public static MsnField MechWeapon(int hardpoint) => Mech(Es1Mech.WeaponsWord + hardpoint, mech => mech.Words32[hardpoint],
-		(mech, value) => mech.Words32[hardpoint] = value);
+	public static MsnField MechWeapon(int hardpoint) => Mech(Es1Mech.WeaponsWord + hardpoint, mech => mech.Weapons[hardpoint],
+		(mech, value) => mech.Weapons[hardpoint] = value);
 
 	/// <summary>The ammunition type of a HERC's hardpoint.</summary>
 	/// <param name="hardpoint">The hardpoint, below 10.</param>
-	public static MsnField MechAmmunition(int hardpoint) => Mech(Es1Mech.AmmunitionWord + hardpoint, mech => mech.Words4E[hardpoint],
-		(mech, value) => mech.Words4E[hardpoint] = value);
+	public static MsnField MechAmmunition(int hardpoint) => Mech(Es1Mech.AmmunitionWord + hardpoint, mech => mech.Ammunition[hardpoint],
+		(mech, value) => mech.Ammunition[hardpoint] = value);
 
 	/// <summary>Whether a HERC's radar is on when it is not fighting (docs/es1/formats/script-dat.md#the-second-pass).</summary>
 	public static MsnField MechRadar { get; } = Mech(Es1Mech.Words08Word, mech => mech.Words08[0], (mech, value) => mech.Words08[0] = value);
@@ -69,12 +69,12 @@ public static class Es1Field {
 		(mech, value) => mech.Words08[1] = value);
 
 	/// <summary>The starting condition of a HERC.</summary>
-	public static MsnField MechStartingCondition { get; } = Mech(Es1Mech.StartingConditionWord, mech => mech.Word68,
-		(mech, value) => mech.Word68 = value);
+	public static MsnField MechStartingCondition { get; } = Mech(Es1Mech.StartingConditionWord, mech => mech.StartingCondition,
+		(mech, value) => mech.StartingCondition = value);
 
 	/// <summary>The starting condition of a structure.</summary>
-	public static MsnField StructureStartingCondition { get; } = Base(Es1Base.StartingConditionWord, structure => structure.Word16,
-		(structure, value) => structure.Word16 = value);
+	public static MsnField StructureStartingCondition { get; } = Base(Es1Base.StartingConditionWord, structure => structure.StartingCondition,
+		(structure, value) => structure.StartingCondition = value);
 
 	/// <summary>A group's point.</summary>
 	public static MsnField GroupPosition { get; } = Group(Es1Group.PointRefWord, group => group.PointRef,
@@ -89,21 +89,21 @@ public static class Es1Field {
 		(group, value) => group.WaypointGroupRef = value);
 
 	/// <summary>A group's side.</summary>
-	public static MsnField GroupSide { get; } = Group(Es1Group.SideWord, group => group.Word4A, (group, value) => group.Word4A = value);
+	public static MsnField GroupSide { get; } = Group(Es1Group.SideWord, group => group.Side, (group, value) => group.Side = value);
 
 	/// <summary>A group's formation.</summary>
-	public static MsnField GroupFormation { get; } = Group(Es1Group.FormationWord, group => group.Word30,
-		(group, value) => group.Word30 = value);
+	public static MsnField GroupFormation { get; } = Group(Es1Group.FormationWord, group => group.Formation,
+		(group, value) => group.Formation = value);
 
-	/// <summary>A group's order (<see cref="Es1Group.Word32"/>).</summary>
-	public static MsnField GroupOrder { get; } = Group(Es1Group.OrderWord, group => group.Word32, (group, value) => group.Word32 = value);
+	/// <summary>A group's order (<see cref="Es1Group.Order"/>).</summary>
+	public static MsnField GroupOrder { get; } = Group(Es1Group.OrderWord, group => group.Order, (group, value) => group.Order = value);
 
-	/// <summary>The kind of a group's target (<see cref="Es1Group.Ref4ERow"/>).</summary>
-	public static MsnField GroupTargetKind { get; } = Group(Es1Group.TargetKindWord, group => group.Ref4ERow,
-		(group, value) => group.Ref4ERow = value);
+	/// <summary>The kind of a group's target (<see cref="Es1Group.TargetKind"/>).</summary>
+	public static MsnField GroupTargetKind { get; } = Group(Es1Group.TargetKindWord, group => group.TargetKind,
+		(group, value) => group.TargetKind = value);
 
 	/// <summary>A group's target, a record of the row its kind names.</summary>
-	public static MsnField GroupTarget { get; } = Group(Es1Group.TargetRefWord, group => group.Ref4E, (group, value) => group.Ref4E = value);
+	public static MsnField GroupTarget { get; } = Group(Es1Group.TargetRefWord, group => group.TargetRef, (group, value) => group.TargetRef = value);
 
 	/// <summary>The action a group waits on (docs/es1/simulation/mission-groups.md#the-group-record).</summary>
 	public static MsnField GroupWaitsOn { get; } = Group(Es1Group.ActionRefWord, group => group.ActionRef,
@@ -126,17 +126,17 @@ public static class Es1Field {
 	/// </summary>
 	/// <param name="row">Row 10, 12 to 14 or 16.</param>
 	public static (MsnField Variable, MsnField Operation) VariableWrite(int row) => row switch {
-		MissionSchema.ActionRow => (Action(Es1Action.FlagWord, action => action.Word1A, (action, value) => action.Word1A = value),
-			Action(Es1Action.OperationWord, action => action.Word1C, (action, value) => action.Word1C = value)),
-		MissionSchema.MechRow => (Mech(Es1Mech.OutOfActionFlagWord, mech => mech.Word4A, (mech, value) => mech.Word4A = value),
-			Mech(Es1Mech.OutOfActionOperationWord, mech => mech.Word4C, (mech, value) => mech.Word4C = value)),
-		MissionSchema.FlyerRow => (Flyer(Es1Flyer.OutOfActionFlagWord, flyer => flyer.Word36, (flyer, value) => flyer.Word36 = value),
-			Flyer(Es1Flyer.OutOfActionOperationWord, flyer => flyer.Word38, (flyer, value) => flyer.Word38 = value)),
+		MissionSchema.ActionRow => (Action(Es1Action.FlagWord, action => action.Flag, (action, value) => action.Flag = value),
+			Action(Es1Action.OperationWord, action => action.Operation, (action, value) => action.Operation = value)),
+		MissionSchema.MechRow => (Mech(Es1Mech.OutOfActionFlagWord, mech => mech.OutOfActionFlag, (mech, value) => mech.OutOfActionFlag = value),
+			Mech(Es1Mech.OutOfActionOperationWord, mech => mech.OutOfActionOperation, (mech, value) => mech.OutOfActionOperation = value)),
+		MissionSchema.FlyerRow => (Flyer(Es1Flyer.OutOfActionFlagWord, flyer => flyer.OutOfActionFlag, (flyer, value) => flyer.OutOfActionFlag = value),
+			Flyer(Es1Flyer.OutOfActionOperationWord, flyer => flyer.OutOfActionOperation, (flyer, value) => flyer.OutOfActionOperation = value)),
 		MissionSchema.StructureRow => (
-			Base(Es1Base.OutOfActionFlagWord, structure => structure.Word0E, (structure, value) => structure.Word0E = value),
-			Base(Es1Base.OutOfActionOperationWord, structure => structure.Word10, (structure, value) => structure.Word10 = value)),
-		MissionSchema.GroupRow => (Group(Es1Group.OutOfActionFlagWord, group => group.Word54, (group, value) => group.Word54 = value),
-			Group(Es1Group.OutOfActionOperationWord, group => group.Word56, (group, value) => group.Word56 = value)),
+			Base(Es1Base.OutOfActionFlagWord, structure => structure.OutOfActionFlag, (structure, value) => structure.OutOfActionFlag = value),
+			Base(Es1Base.OutOfActionOperationWord, structure => structure.OutOfActionOperation, (structure, value) => structure.OutOfActionOperation = value)),
+		MissionSchema.GroupRow => (Group(Es1Group.OutOfActionFlagWord, group => group.OutOfActionFlag, (group, value) => group.OutOfActionFlag = value),
+			Group(Es1Group.OutOfActionOperationWord, group => group.OutOfActionOperation, (group, value) => group.OutOfActionOperation = value)),
 		_ => throw new ArgumentOutOfRangeException(nameof(row), row, "Rows 10, 12 to 14 and 16 hold a write."),
 	};
 

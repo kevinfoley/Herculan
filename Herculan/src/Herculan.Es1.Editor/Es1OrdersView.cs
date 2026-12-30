@@ -24,7 +24,7 @@ internal sealed class Es1OrdersView(Es1MissionIndex index, Es1OrderEditor editor
 			return null;
 		}
 
-		string line = $"Order: {NameOf(group.MemberRow, fields.Word32)}";
+		string line = $"Order: {NameOf(group.MemberRow, fields.Order)}";
 		if (index.Layout.Entry(MissionSchema.RouteRow, fields.WaypointGroupRef) != null) {
 			line += $", on {links.Names.RouteInSentence(fields.WaypointGroupRef)}";
 		}
@@ -43,9 +43,9 @@ internal sealed class Es1OrdersView(Es1MissionIndex index, Es1OrderEditor editor
 
 		ImGui.Separator();
 		ImGui.PushID("orders");
-		if (Choice("Order:", "##order", NameOf(row, fields.Word32))) {
+		if (Choice("Order:", "##order", NameOf(row, fields.Order))) {
 			foreach (var (word, name) in row == MissionSchema.MechRow ? HercOrders : FlyerOrders) {
-				if (ImGui.Selectable(name, word == fields.Word32)) {
+				if (ImGui.Selectable(name, word == fields.Order)) {
 					editor.RequestOrder(group.Guid, word);
 				}
 			}
@@ -95,7 +95,7 @@ internal sealed class Es1OrdersView(Es1MissionIndex index, Es1OrderEditor editor
 
 		ImGui.TextDisabled("Groups");
 		foreach (var other in index.Groups.Where(other => other.Guid != group.Guid)) {
-			if (NameText.Selectable(links.Names.Group(other.Guid), $"group{other.Guid}", fields.Ref4ERow == 0 && fields.Ref4E == other.Guid)) {
+			if (NameText.Selectable(links.Names.Group(other.Guid), $"group{other.Guid}", fields.TargetKind == 0 && fields.TargetRef == other.Guid)) {
 				editor.RequestTarget(group.Guid, 0, other.Guid);
 			}
 		}
@@ -105,15 +105,15 @@ internal sealed class Es1OrdersView(Es1MissionIndex index, Es1OrderEditor editor
 				&& !(unit.Key.Row == MissionSchema.MechRow && Es1MissionCheck.InSquadAlone(index.Layout, unit.Key.Guid)))) {
 			short kind = (short)(unit.Key.Row - MissionSchema.MechRow + 1);
 			if (NameText.Selectable(links.Names.Object(unit.Key), $"unit{unit.Key.Row}.{unit.Key.Guid}",
-					fields.Ref4ERow == kind && fields.Ref4E == unit.Key.Guid)) {
+					fields.TargetKind == kind && fields.TargetRef == unit.Key.Guid)) {
 				editor.RequestTarget(group.Guid, kind, unit.Key.Guid);
 			}
 		}
 	}
 
-	private string TargetName(Es1Group fields) => fields.Ref4ERow == 0
-		? links.Names.Group(fields.Ref4E).Full
-		: links.Names.Subject(fields.Ref4ERow, fields.Ref4E).Full;
+	private string TargetName(Es1Group fields) => fields.TargetKind == 0
+		? links.Names.Group(fields.TargetRef).Full
+		: links.Names.Subject(fields.TargetKind, fields.TargetRef).Full;
 
 	private static string NameOf(int row, short word) => (row, word) switch {
 		(MissionSchema.MechRow, 7) => "Patrol",

@@ -30,7 +30,7 @@ internal sealed record Es1GroupPlacement(int Index, short Guid, int Slot, short 
 /// </param>
 /// <param name="PlacedBy">The groups naming the record, or for a template, the records that pick it.</param>
 /// <param name="SameGuid">The later records of the row with the same GUID.</param>
-/// <param name="WeaponFit">A mech record's weapon fit (<see cref="Es1Mech.Words32"/>); null for the other kinds.</param>
+/// <param name="WeaponFit">A mech record's weapon fit (<see cref="Es1Mech.Weapons"/>); null for the other kinds.</param>
 internal sealed record Es1TypeHit(
 	int Index, short Guid, short TypeIndex, string? TypeName, short ConditionRef, string? Condition, short RandomTableKey,
 	short? TemplateKey, IReadOnlyList<short> PickedBy, IReadOnlyList<Es1Pickers> PickedUnder, IReadOnlyList<Es1GroupPlacement> PlacedBy,
@@ -81,7 +81,7 @@ internal static class Es1TypeQuery {
 		IReadOnlyList<short>? WeaponFit = null);
 
 	private static List<Record> Records(Es1MissionFile file, RosterKind kind) => kind switch {
-		RosterKind.Mech => file.Mechs.Select((r, i) => new Record(i, r.GUID, r.ConditionRef, r.RandomTableKey, r.Type, r.Words32)).ToList(),
+		RosterKind.Mech => file.Mechs.Select((r, i) => new Record(i, r.GUID, r.ConditionRef, r.RandomTableKey, r.Type, r.Weapons)).ToList(),
 		RosterKind.Flyer => file.Flyers.Select((r, i) => new Record(i, r.GUID, r.ConditionRef, r.RandomTableKey, r.Type)).ToList(),
 		_ => file.Bases.Select((r, i) => new Record(i, r.GUID, r.ConditionRef, r.RandomTableKey, r.Type)).ToList(),
 	};
@@ -141,7 +141,7 @@ internal static class Es1TypeQuery {
 
 			for (int slot = 0; slot < group.MemberRefs.Length; slot++) {
 				if (group.MemberRefs[slot] == guid) {
-					yield return new Es1GroupPlacement(g, group.GUID, slot, group.Word32, group.Word30, group.ConditionRef,
+					yield return new Es1GroupPlacement(g, group.GUID, slot, group.Order, group.Formation, group.ConditionRef,
 						Conditions.Describe(file, group.ConditionRef), g == 0);
 				}
 			}

@@ -31,7 +31,7 @@ internal sealed class Es1OrderEditor(Es1MissionDocument source, EditHistory hist
 	/// <param name="target">The target's GUID, or <c>-1</c>.</param>
 	public void RequestTarget(short group, short kind, short target) =>
 		Ask(() => source.Layout.Entry<Es1Group>(group)?.Fields is not { } fields ? PointMover.GroupGone
-			: fields.Ref4ERow == kind && fields.Ref4E == target && Es1UnitGroups.FindsTarget(source, group) ? null
+			: fields.TargetKind == kind && fields.TargetRef == target && Es1UnitGroups.FindsTarget(source, group) ? null
 			: Commit(() => Es1UnitGroups.SetTarget(source, group, kind, target)));
 
 	private void Ask(short group, (MsnField Field, short Value) word) => Ask(() => {

@@ -27,22 +27,22 @@ public class Es1Base : MapObject, IConditioned, IRandomPicker {
 	public const int HeadingRefWord = 0x0C / 2;
 
 	/// <summary>0x0E — the out-of-action flag number (docs/es1/formats/msn-mission-file.md#flyers); exported, unset <c>-1</c>.</summary>
-	public short Word0E { get; set; }
+	public short OutOfActionFlag { get; set; }
 	public const int OutOfActionFlagWord = 0x0E / 2;
 
-	/// <summary>0x10 — the out-of-action operation, with <see cref="Word0E"/>; exported, unset <c>-1</c>.</summary>
-	public short Word10 { get; set; }
+	/// <summary>0x10 — the out-of-action operation, with <see cref="OutOfActionFlag"/>; exported, unset <c>-1</c>.</summary>
+	public short OutOfActionOperation { get; set; }
 	public const int OutOfActionOperationWord = 0x10 / 2;
 
 	/// <summary>0x12 — action ref (row 7).</summary>
-	public short ActionRef12 { get; set; }
+	public short EngagedActionRef { get; set; }
 	public const int EngagedActionRefWord = 0x12 / 2;
 
 	/// <summary>0x14 — action ref (row 7).</summary>
-	public short ActionRef14 { get; set; }
+	public short DefeatedActionRef { get; set; }
 	public const int DefeatedActionRefWord = 0x14 / 2;
 
 	/// <summary>0x16 — the starting condition in per cent, exported; unset 100.</summary>
-	public short Word16 { get; set; }
+	public short StartingCondition { get; set; }
 	public const int StartingConditionWord = 0x16 / 2;
 }

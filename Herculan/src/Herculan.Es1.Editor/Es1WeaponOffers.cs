@@ -22,7 +22,7 @@ internal sealed class Es1WeaponOffers(GameContent shell, Es1UnitBuilder builder,
 	private readonly Lazy<Es1HercArt> _art = new(() => Es1HercArt.Load(shell, builder.Globals.Build.IsExpansion));
 	private readonly Lazy<RetailMountFits> _fits = new(() => RetailMountFits.Scan(Es1EditorMission.List(shell)
 		.Select(name => shell.ReadArchived(Es1MissionFiles.MissionFolder, name) is { } bytes ? new Es1MissionFileTransformer().Parse(bytes) : null)
-		.OfType<Es1MissionFile>().Where(mission => mission.Mechs?.All(mech => mech.Words4E.Length == RosterFit.Slots) == true).ToList()));
+		.OfType<Es1MissionFile>().Where(mission => mission.Mechs?.All(mech => mech.Ammunition.Length == RosterFit.Slots) == true).ToList()));
 	private readonly Lazy<string[]> _text = new(() =>
 		shell.Read(Es1ShellLanguage.TextFolder(GameLanguage.English), "WATEXT.BIN") is { } bytes ? new BinStringFileTransformer().Parse(bytes)?.Values ?? [] : []);
 	private readonly Es1ShellLines _lines = builder.Globals.Build.IsExpansion ? Es1ShellLines.Expansion : Es1ShellLines.Base;

@@ -138,28 +138,28 @@ internal static class FlagQuery {
 
 		for (int i = 0; i < file.Mechs.Length; i++) {
 			var r = file.Mechs[i];
-			Pair(8, i, $"mech GUID {r.GUID}, {Type(RosterKind.Mech, r.Type)}", r.Word4A, r.Word4C, CounterLayer.OutOfAction, r.ConditionRef);
+			Pair(8, i, $"mech GUID {r.GUID}, {Type(RosterKind.Mech, r.Type)}", r.OutOfActionFlag, r.OutOfActionOperation, CounterLayer.OutOfAction, r.ConditionRef);
 		}
 
 		for (int i = 0; i < file.Flyers.Length; i++) {
 			var r = file.Flyers[i];
-			Pair(9, i, $"flyer GUID {r.GUID}, {Type(RosterKind.Flyer, r.Type)}", r.Word36, r.Word38, CounterLayer.OutOfAction, r.ConditionRef);
+			Pair(9, i, $"flyer GUID {r.GUID}, {Type(RosterKind.Flyer, r.Type)}", r.OutOfActionFlag, r.OutOfActionOperation, CounterLayer.OutOfAction, r.ConditionRef);
 		}
 
 		for (int i = 0; i < file.Bases.Length; i++) {
 			var r = file.Bases[i];
-			Pair(10, i, $"base GUID {r.GUID}, {Type(RosterKind.Base, r.Type)}", r.Word0E, r.Word10, CounterLayer.OutOfAction, r.ConditionRef);
+			Pair(10, i, $"base GUID {r.GUID}, {Type(RosterKind.Base, r.Type)}", r.OutOfActionFlag, r.OutOfActionOperation, CounterLayer.OutOfAction, r.ConditionRef);
 		}
 
 		for (int i = 0; i < file.Groups.Length; i++) {
 			var g = file.Groups[i];
-			Pair(11, i, $"group GUID {g.GUID}, {g.MemberRefs.Count(m => m != -1)} {OrderQuery.MemberKind(g.MemberKind)} refs, side {Side((sbyte)g.Word4A)}",
-				g.Word54, g.Word56, CounterLayer.OutOfAction, g.ConditionRef);
+			Pair(11, i, $"group GUID {g.GUID}, {g.MemberRefs.Count(m => m != -1)} {OrderQuery.MemberKind(g.MemberKind)} refs, side {Side((sbyte)g.Side)}",
+				g.OutOfActionFlag, g.OutOfActionOperation, CounterLayer.OutOfAction, g.ConditionRef);
 		}
 
 		for (int i = 0; i < file.Actions.Length; i++) {
 			var a = file.Actions[i];
-			if (a.Word1A != flag) {
+			if (a.Flag != flag) {
 				continue;
 			}
 
@@ -169,7 +169,7 @@ internal static class FlagQuery {
 				by.Add($"{areas.Count} trigger area{(areas.Count == 1 ? "" : "s")}, type {a.Type}: {string.Join("; ", areas.Select(r => Es1AreaText(file, r)))}");
 			}
 
-			Pair(7, i, $"action GUID {a.GUID} ({(by.Count == 0 ? "named by no record" : string.Join(", ", by))})", a.Word1A, a.Word1C, CounterLayer.Action, a.ConditionRef);
+			Pair(7, i, $"action GUID {a.GUID} ({(by.Count == 0 ? "named by no record" : string.Join(", ", by))})", a.Flag, a.Operation, CounterLayer.Action, a.ConditionRef);
 		}
 	}
 
@@ -226,15 +226,15 @@ internal static class FlagQuery {
 		}
 
 		foreach (var m in file.Mechs) {
-			Add("mech", m.GUID, m.ActionRef64, m.ActionRef66, "0x64", "0x66");
+			Add("mech", m.GUID, m.EngagedActionRef, m.DefeatedActionRef, "0x64", "0x66");
 		}
 
 		foreach (var f in file.Flyers) {
-			Add("flyer", f.GUID, f.ActionRef3A, f.ActionRef3C, "0x3a", "0x3c");
+			Add("flyer", f.GUID, f.EngagedActionRef, f.DefeatedActionRef, "0x3a", "0x3c");
 		}
 
 		foreach (var b in file.Bases) {
-			Add("base", b.GUID, b.ActionRef12, b.ActionRef14, "0x12", "0x14");
+			Add("base", b.GUID, b.EngagedActionRef, b.DefeatedActionRef, "0x12", "0x14");
 		}
 
 		foreach (var g in file.Groups.Where(g => g.ActionRef == guid)) {

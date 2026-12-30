@@ -77,15 +77,15 @@ internal sealed class Es1CampaignVariableLabels(Func<int, string> weaponName, bo
 		var mission = ((Es1MissionDocument)source).Mission;
 		IEnumerable<(short Variable, VariableUse Use)> touches = (mission.Conditions ?? []).Where(condition => condition.Type == ConditionEditing.FlagTest)
 			.Select(condition => (Variable: condition.FlagIndexOrRangeLower, Use: VariableUse.Tested))
-			.Concat((mission.Actions ?? []).Select(action => (action.Word1A, action.Word1C switch {
+			.Concat((mission.Actions ?? []).Select(action => (action.Flag, action.Operation switch {
 				Es1ActionCode.AddOne => VariableUse.TriggerAdds,
 				Es1ActionCode.Clear => VariableUse.TriggerClears,
 				_ => VariableUse.TriggerNames,
 			})))
-			.Concat((mission.Mechs ?? []).Select(record => (record.Word4A, VariableUse.OutOfFight)))
-			.Concat((mission.Flyers ?? []).Select(record => (record.Word36, VariableUse.OutOfFight)))
-			.Concat((mission.Bases ?? []).Select(record => (record.Word0E, VariableUse.OutOfFight)))
-			.Concat((mission.Groups ?? []).Select(record => (record.Word54, VariableUse.OutOfFight)))
+			.Concat((mission.Mechs ?? []).Select(record => (record.OutOfActionFlag, VariableUse.OutOfFight)))
+			.Concat((mission.Flyers ?? []).Select(record => (record.OutOfActionFlag, VariableUse.OutOfFight)))
+			.Concat((mission.Bases ?? []).Select(record => (record.OutOfActionFlag, VariableUse.OutOfFight)))
+			.Concat((mission.Groups ?? []).Select(record => (record.OutOfActionFlag, VariableUse.OutOfFight)))
 			.Concat(PassageVariables((Es1MissionDocument)source).Select(variable => (variable, VariableUse.PicksText)));
 		return touches.Where(touch => touch.Variable >= 0 && touch.Variable < Schema.CampaignVariables)
 			.GroupBy(touch => touch.Variable).OrderBy(uses => uses.Key)

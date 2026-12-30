@@ -31,19 +31,19 @@ public class Es1Flyer : MapObject, IConditioned, IRandomPicker {
 	public const int TypeWord = 0x34 / 2;
 
 	/// <summary>0x36 — the out-of-action flag number (docs/es1/formats/msn-mission-file.md#flyers); exported, unset <c>-1</c>.</summary>
-	public short Word36 { get; set; }
+	public short OutOfActionFlag { get; set; }
 	public const int OutOfActionFlagWord = 0x36 / 2;
 
-	/// <summary>0x38 — the out-of-action operation, with <see cref="Word36"/>; exported, unset <c>-1</c>.</summary>
-	public short Word38 { get; set; }
+	/// <summary>0x38 — the out-of-action operation, with <see cref="OutOfActionFlag"/>; exported, unset <c>-1</c>.</summary>
+	public short OutOfActionOperation { get; set; }
 	public const int OutOfActionOperationWord = 0x38 / 2;
 
 	/// <summary>0x3A — action ref (row 7).</summary>
-	public short ActionRef3A { get; set; }
+	public short EngagedActionRef { get; set; }
 	public const int EngagedActionRefWord = 0x3A / 2;
 
 	/// <summary>0x3C — action ref (row 7).</summary>
-	public short ActionRef3C { get; set; }
+	public short DefeatedActionRef { get; set; }
 	public const int DefeatedActionRefWord = 0x3C / 2;
 
 	/// <summary>0x3E — a word, exported; unset 100.</summary>

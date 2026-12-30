@@ -139,7 +139,7 @@ internal static class Es1LayoutPlacement {
 
 	/// <summary>The team of a group: its side's low byte.</summary>
 	/// <param name="group">The group's fields.</param>
-	internal static Team TeamOf(Es1Group group) => unchecked((byte)group.Word4A) == (byte)Team.Cybrid ? Team.Cybrid : Team.Human;
+	internal static Team TeamOf(Es1Group group) => unchecked((byte)group.Side) == (byte)Team.Cybrid ? Team.Cybrid : Team.Human;
 
 	private static Es1PlannedGroup Group(Es1MissionLayout layout, short guid, int number, Es1Group fields, bool picksArrival,
 			PlacementOverrides overrides) {
@@ -202,9 +202,9 @@ internal static class Es1LayoutPlacement {
 			var at = before?.Position ?? (own is { } stood ? Raised(stood, ride) : Es1World.PositionSentinel);
 			if (at.Z < 0 && group.At is { } start) {
 				var offset = group.MemberRow switch {
-					MissionSchema.MechRow => Es1Formation.OffsetOf(group.Fields.Word30, slot, tables.Mechs),
-					MissionSchema.FlyerRow => Es1FlyerGroups.OffsetOf(group.Fields.Word30, slot, tables.Flyers),
-					_ => Es1BaseGroups.OffsetOf(group.Fields.Word30, slot, tables.Structures),
+					MissionSchema.MechRow => Es1Formation.OffsetOf(group.Fields.Formation, slot, tables.Mechs),
+					MissionSchema.FlyerRow => Es1FlyerGroups.OffsetOf(group.Fields.Formation, slot, tables.Flyers),
+					_ => Es1BaseGroups.OffsetOf(group.Fields.Formation, slot, tables.Structures),
 				};
 				at = Raised(start, ride);
 				at = offset is { } spread ? Es1Formation.RotateAndAddOffset(leader.Value, at, spread) : at;

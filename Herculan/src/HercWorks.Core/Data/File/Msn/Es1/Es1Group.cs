@@ -20,11 +20,11 @@ public class Es1Group : MapObject, IConditioned {
 	public const int MemberKindWord = 0x2E / 2;
 
 	/// <summary>0x30 — the formation, an index into <c>formations.dat</c>'s formations (docs/es1/formats/formations-dat.md); exported, unset <c>-1</c>.</summary>
-	public short Word30 { get; set; }
+	public short Formation { get; set; }
 	public const int FormationWord = 0x30 / 2;
 
 	/// <summary>0x32 — the order, the AI state the members take (docs/es1/simulation/mech-ai.md#choosing-a-state--mech_aiselectbehaviour-0001892c); exported, unset <c>-1</c>.</summary>
-	public short Word32 { get; set; }
+	public short Order { get; set; }
 	public const int OrderWord = 0x32 / 2;
 
 	/// <summary>0x34 — point ref (row 3).</summary>
@@ -44,15 +44,15 @@ public class Es1Group : MapObject, IConditioned {
 	public const int MemberRefsWord = 0x3A / 2;
 
 	/// <summary>0x4A — the side, its low byte; exported, unset <c>-1</c>. For a base member the simulator's first pass keeps it beside the base's type.</summary>
-	public short Word4A { get; set; }
+	public short Side { get; set; }
 	public const int SideWord = 0x4A / 2;
 
-	/// <summary>0x4C — the row <see cref="Ref4E"/> names: 0 groups, 1 mechs, 2 flyers, 3 bases.</summary>
-	public short Ref4ERow { get; set; }
+	/// <summary>0x4C — the row <see cref="TargetRef"/> names: 0 groups, 1 mechs, 2 flyers, 3 bases.</summary>
+	public short TargetKind { get; set; }
 	public const int TargetKindWord = 0x4C / 2;
 
-	/// <summary>0x4E — the group's target, a ref into the row <see cref="Ref4ERow"/> names.</summary>
-	public short Ref4E { get; set; }
+	/// <summary>0x4E — the group's target, a ref into the row <see cref="TargetKind"/> names.</summary>
+	public short TargetRef { get; set; }
 	public const int TargetRefWord = 0x4E / 2;
 
 	/// <summary>0x50 — action ref (row 7).</summary>
@@ -64,10 +64,10 @@ public class Es1Group : MapObject, IConditioned {
 	public const int Word52Word = 0x52 / 2;
 
 	/// <summary>0x54 — the out-of-action flag number (docs/es1/formats/msn-mission-file.md#flyers); exported, unset <c>-1</c>.</summary>
-	public short Word54 { get; set; }
+	public short OutOfActionFlag { get; set; }
 	public const int OutOfActionFlagWord = 0x54 / 2;
 
-	/// <summary>0x56 — the out-of-action operation, with <see cref="Word54"/>; exported, unset <c>-1</c>.</summary>
-	public short Word56 { get; set; }
+	/// <summary>0x56 — the out-of-action operation, with <see cref="OutOfActionFlag"/>; exported, unset <c>-1</c>.</summary>
+	public short OutOfActionOperation { get; set; }
 	public const int OutOfActionOperationWord = 0x56 / 2;
 }

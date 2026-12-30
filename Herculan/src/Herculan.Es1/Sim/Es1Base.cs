@@ -97,7 +97,7 @@ public sealed class Es1Base : IEs1SimObject {
 
 		// The starting condition: negative is undamaged, 0 a wreck with the radar left as the class set it, otherwise
 		// the percentage of the hit points left.
-		short condition = record.Word16;
+		short condition = record.StartingCondition;
 		if (condition < 0) {
 			Damage = 0;
 		} else if (condition == 0) {
@@ -114,7 +114,7 @@ public sealed class Es1Base : IEs1SimObject {
 		}
 
 		CellCountdown = type.CellInterval;
-		OutOfActionCopy = (record.Word0E, record.Word10);
+		OutOfActionCopy = (record.OutOfActionFlag, record.OutOfActionOperation);
 	}
 
 	/// <summary><c>+0x188</c>, the type record.</summary>

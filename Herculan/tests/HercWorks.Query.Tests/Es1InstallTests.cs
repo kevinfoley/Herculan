@@ -21,7 +21,7 @@ public sealed class Es1InstallTests : IDisposable {
 		var mission = new Es1MissionFile {
 			Revision = 5,
 			HeaderPatches = [new Es1HeaderPatch { ConditionRef = -1, HeaderWords = [1, 1004, 0, 4, 0, 0, 0, 0, 0, 0] }],
-			Groups = [new Es1Group { GUID = 7, ConditionRef = -1, MemberKind = 0, Word30 = 3, Word32 = 6, MemberRefs = [-1, -1, -1, -1, -1, -1, -1, -1] }],
+			Groups = [new Es1Group { GUID = 7, ConditionRef = -1, MemberKind = 0, Formation = 3, Order = 6, MemberRefs = [-1, -1, -1, -1, -1, -1, -1, -1] }],
 		};
 		File.WriteAllBytes(Path.Combine(install, RetailGameDetector.Es1Marker), []);
 		WriteVol(Path.Combine(install, RetailData.ArchiveFolder, RetailData.MissionArchive), "MSN", "TEST.MSN",

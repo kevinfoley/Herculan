@@ -56,10 +56,10 @@ public class Es1MissionFileTests {
 		var file = new Es1MissionFileTransformer().Parse(missions["B0_C2_60"])!;
 
 		Assert.Equal([(37, 6), (38, 6), (39, 6), (40, 6)],
-			file.Actions.Where(a => a.Word1A != -1 || a.Word1C != -1).Select(a => ((int)a.Word1A, (int)a.Word1C)));
+			file.Actions.Where(a => a.Flag != -1 || a.Operation != -1).Select(a => ((int)a.Flag, (int)a.Operation)));
 		Assert.Equal(Enumerable.Repeat((41, 2), 4),
-			file.Bases.Where(b => b.Word0E != -1 || b.Word10 != -1).Select(b => ((int)b.Word0E, (int)b.Word10)));
-		Assert.Equal(0, file.Groups[0].Word4A);
+			file.Bases.Where(b => b.OutOfActionFlag != -1 || b.OutOfActionOperation != -1).Select(b => ((int)b.OutOfActionFlag, (int)b.OutOfActionOperation)));
+		Assert.Equal(0, file.Groups[0].Side);
 	}
 
 	/// <summary>The rows, header words and first mech docs/es1/formats/msn-mission-file.md#a-file-in-another-layout quotes from the two files in the other layout.</summary>
@@ -77,7 +77,7 @@ public class Es1MissionFileTests {
 		Assert.Equal(new short[] { 0, 1120, 1, 3, 2, 0, 0, 0, 0, 0 }, c120.HeaderWords);
 		Assert.Equal(new short[] { 0, 1130, 1, 2, 1, 0, 0, 0, 0, 0 }, c130.HeaderWords);
 		Assert.Equal([(4, 2, 100)], c120.Mechs.Concat(c130.Mechs)
-			.Select(m => ((int)m.Words4E.Single(), (int)m.Word62, (int)m.Word68)).Distinct());
+			.Select(m => ((int)m.Ammunition.Single(), (int)m.Word62, (int)m.StartingCondition)).Distinct());
 	}
 
 	private static int[] RowCounts(byte[] bytes) {

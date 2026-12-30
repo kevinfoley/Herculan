@@ -685,7 +685,7 @@ public sealed class Es1MissionLoad {
 	/// <summary>Row 7. Its eight trigger areas resolve; a repeat overlays the fields that are not -1.</summary>
 	private void ReadActions(IEnumerable<Es1Action> actions) {
 		foreach (var a in actions) {
-			short[] record = [a.GUID, a.ConditionRef, a.Word04, a.Type, a.Verb, .. a.AreaRefs, a.Word1A, a.Word1C];
+			short[] record = [a.GUID, a.ConditionRef, a.Word04, a.Type, a.Verb, .. a.AreaRefs, a.Flag, a.Operation];
 			if (!Gate(record[1])) {
 				continue;
 			}
@@ -704,12 +704,12 @@ public sealed class Es1MissionLoad {
 	/// </summary>
 	private void ReadMechs(IEnumerable<Es1Mech> mechs) {
 		foreach (var m in mechs) {
-			if (m.Words4E.Length != 10) {
+			if (m.Ammunition.Length != 10) {
 				throw new NotSupportedException("A mech in the other layout's 88-byte form.");
 			}
 
-			short[] record = [m.GUID, m.ConditionRef, m.RandomTableKey, m.Word06, .. m.Words08, m.Type, .. m.Words32, m.PointRef,
-				m.HeadingRef, m.Word4A, m.Word4C, .. m.Words4E, m.Word62, m.ActionRef64, m.ActionRef66, m.Word68];
+			short[] record = [m.GUID, m.ConditionRef, m.RandomTableKey, m.Word06, .. m.Words08, m.Type, .. m.Weapons, m.PointRef,
+				m.HeadingRef, m.OutOfActionFlag, m.OutOfActionOperation, .. m.Ammunition, m.Word62, m.EngagedActionRef, m.DefeatedActionRef, m.StartingCondition];
 			if (!Gate(record[1])) {
 				continue;
 			}
@@ -738,7 +738,7 @@ public sealed class Es1MissionLoad {
 	private void ReadFlyers(IEnumerable<Es1Flyer> flyers) {
 		foreach (var f in flyers) {
 			short[] record = [f.GUID, f.ConditionRef, f.RandomTableKey, f.Word06, .. f.Words08, f.PointRef, f.HeadingRef, f.Type,
-				f.Word36, f.Word38, f.ActionRef3A, f.ActionRef3C, f.Word3E];
+				f.OutOfActionFlag, f.OutOfActionOperation, f.EngagedActionRef, f.DefeatedActionRef, f.Word3E];
 			if (!Gate(record[1])) {
 				continue;
 			}
@@ -763,8 +763,8 @@ public sealed class Es1MissionLoad {
 	/// <summary>Row 10; a template supplies <c>0x08</c>–<c>0x17</c>.</summary>
 	private void ReadBases(IEnumerable<Es1Base> bases) {
 		foreach (var b in bases) {
-			short[] record = [b.GUID, b.ConditionRef, b.RandomTableKey, b.Word06, b.Type, b.PointRef, b.HeadingRef, b.Word0E,
-				b.Word10, b.ActionRef12, b.ActionRef14, b.Word16];
+			short[] record = [b.GUID, b.ConditionRef, b.RandomTableKey, b.Word06, b.Type, b.PointRef, b.HeadingRef, b.OutOfActionFlag,
+				b.OutOfActionOperation, b.EngagedActionRef, b.DefeatedActionRef, b.StartingCondition];
 			if (!Gate(record[1])) {
 				continue;
 			}
@@ -793,9 +793,9 @@ public sealed class Es1MissionLoad {
 	/// </summary>
 	private void ReadGroups(IEnumerable<Es1Group> groups) {
 		foreach (var g in groups) {
-			short[] record = [g.GUID, g.ConditionRef, g.Word04, .. g.Words06, g.MemberKind, g.Word30, g.Word32, g.PointRef,
-				g.HeadingRef, g.WaypointGroupRef, .. g.MemberRefs, g.Word4A, g.Ref4ERow, g.Ref4E, g.ActionRef, g.Word52, g.Word54,
-				g.Word56];
+			short[] record = [g.GUID, g.ConditionRef, g.Word04, .. g.Words06, g.MemberKind, g.Formation, g.Order, g.PointRef,
+				g.HeadingRef, g.WaypointGroupRef, .. g.MemberRefs, g.Side, g.TargetKind, g.TargetRef, g.ActionRef, g.Word52, g.OutOfActionFlag,
+				g.OutOfActionOperation];
 			if (!Gate(record[1])) {
 				continue;
 			}
@@ -854,25 +854,25 @@ public sealed class Es1MissionLoad {
 			TriggerAreas = Kept(_areas).Select(r => new Es1ScriptTriggerArea { Shape = r[3], PointRef = r[4], Word0A = r[5] })
 				.ToArray(),
 			Actions = Kept(_actions).Select(r => new Es1ScriptAction {
-				Type = r[3], Verb = r[4], AreaRefs = Span(r, 5, 8), Word1A = r[13], Word1C = r[14],
+				Type = r[3], Verb = r[4], AreaRefs = Span(r, 5, 8), Flag = r[13], Operation = r[14],
 			}).ToArray(),
 			Mechs = Kept(_mechs).Select(r => new Es1ScriptMech {
-				Words08 = Span(r, 4, 20), Type = r[24], Words32 = Span(r, 25, 10), PointRef = r[35], HeadingRef = r[36],
-				Word4A = r[37], Word4C = r[38], Words4E = Span(r, 39, 10), Word62 = r[49], ActionRef64 = r[50],
-				ActionRef66 = r[51], Word68 = r[52],
+				Words08 = Span(r, 4, 20), Type = r[24], Weapons = Span(r, 25, 10), PointRef = r[35], HeadingRef = r[36],
+				OutOfActionFlag = r[37], OutOfActionOperation = r[38], Ammunition = Span(r, 39, 10), Word62 = r[49], EngagedActionRef = r[50],
+				DefeatedActionRef = r[51], StartingCondition = r[52],
 			}).ToArray(),
 			Flyers = Kept(_flyers).Select(r => new Es1ScriptFlyer {
-				Words08 = Span(r, 4, 20), PointRef = r[24], HeadingRef = r[25], Type = r[26], Word36 = r[27], Word38 = r[28],
-				ActionRef3A = r[29], ActionRef3C = r[30], Word3E = r[31],
+				Words08 = Span(r, 4, 20), PointRef = r[24], HeadingRef = r[25], Type = r[26], OutOfActionFlag = r[27], OutOfActionOperation = r[28],
+				EngagedActionRef = r[29], DefeatedActionRef = r[30], Word3E = r[31],
 			}).ToArray(),
 			Bases = Kept(_bases).Select(r => new Es1ScriptBase {
-				Type = r[4], PointRef = r[5], HeadingRef = r[6], Word0E = r[7], Word10 = r[8], ActionRef12 = r[9],
-				ActionRef14 = r[10], Word16 = r[11],
+				Type = r[4], PointRef = r[5], HeadingRef = r[6], OutOfActionFlag = r[7], OutOfActionOperation = r[8], EngagedActionRef = r[9],
+				DefeatedActionRef = r[10], StartingCondition = r[11],
 			}).ToArray(),
 			Groups = Kept(_groups).Select(r => new Es1ScriptGroup {
-				Words06 = Span(r, 3, 20), MemberKind = r[23], Word30 = r[24], Word32 = r[25], PointRef = r[26],
-				HeadingRef = r[27], WaypointGroupRef = r[28], MemberRefs = Span(r, 29, 8), Word4A = r[37], Ref4ERow = r[38],
-				Ref4E = r[39], ActionRef = r[40], Word52 = r[41], Word54 = r[42], Word56 = r[43],
+				Words06 = Span(r, 3, 20), MemberKind = r[23], Formation = r[24], Order = r[25], PointRef = r[26],
+				HeadingRef = r[27], WaypointGroupRef = r[28], MemberRefs = Span(r, 29, 8), Side = r[37], TargetKind = r[38],
+				TargetRef = r[39], ActionRef = r[40], Word52 = r[41], OutOfActionFlag = r[42], OutOfActionOperation = r[43],
 			}).ToArray(),
 		};
 	}

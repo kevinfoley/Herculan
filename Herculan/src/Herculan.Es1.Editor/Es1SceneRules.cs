@@ -45,15 +45,15 @@ internal sealed class Es1SceneRules(Es1MissionIndex index) : SceneRules {
 	/// <param name="group">The group.</param>
 	public override IEnumerable<GroupSubject> SubjectsOf(PlannedGroup group) {
 		var fields = ((Es1PlannedGroup)group).Fields;
-		if (fields.Ref4E == -1) {
+		if (fields.TargetRef == -1) {
 			return [];
 		}
 
-		Vec3i? at = fields.Ref4ERow switch {
-			0 => index.Group(fields.Ref4E) is { OffScene: false } target ? target.Point : null,
-			1 => ObjectAt(new ObjectKey(MissionSchema.MechRow, fields.Ref4E)),
-			2 => ObjectAt(new ObjectKey(MissionSchema.FlyerRow, fields.Ref4E)),
-			3 => ObjectAt(new ObjectKey(MissionSchema.StructureRow, fields.Ref4E)),
+		Vec3i? at = fields.TargetKind switch {
+			0 => index.Group(fields.TargetRef) is { OffScene: false } target ? target.Point : null,
+			1 => ObjectAt(new ObjectKey(MissionSchema.MechRow, fields.TargetRef)),
+			2 => ObjectAt(new ObjectKey(MissionSchema.FlyerRow, fields.TargetRef)),
+			3 => ObjectAt(new ObjectKey(MissionSchema.StructureRow, fields.TargetRef)),
 			_ => null
 		};
 		return at is { } point ? [new GroupSubject("target", point)] : [];

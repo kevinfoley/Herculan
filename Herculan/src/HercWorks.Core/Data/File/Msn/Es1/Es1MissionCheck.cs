@@ -55,7 +55,7 @@ public static class Es1MissionCheck {
 
 	/// <summary>Whether a group's record names a target: a record of one of the four kinds a target can be.</summary>
 	/// <param name="group">The group's fields.</param>
-	public static bool HasTarget(Es1Group group) => MissionSchema.SubjectRow(group.Ref4ERow) != null && group.Ref4E != -1;
+	public static bool HasTarget(Es1Group group) => MissionSchema.SubjectRow(group.TargetKind) != null && group.TargetRef != -1;
 
 	/// <summary>
 	/// Whether a HERC is one of the player's squad's, in no other group. The simulator leaves such a HERC's place in the file empty, so a
@@ -74,7 +74,7 @@ public static class Es1MissionCheck {
 	/// <param name="layout">The mission layout.</param>
 	/// <param name="group">The group's fields.</param>
 	public static bool TargetsSquadHerc(MissionLayout layout, Es1Group group) =>
-		HasTarget(group) && MissionSchema.SubjectRow(group.Ref4ERow) == MissionSchema.MechRow && InSquadAlone(layout, group.Ref4E);
+		HasTarget(group) && MissionSchema.SubjectRow(group.TargetKind) == MissionSchema.MechRow && InSquadAlone(layout, group.TargetRef);
 
 	/// <summary>Whether the player's squad has a target, in every load or under a condition alone.</summary>
 	/// <param name="layout">The mission layout.</param>
@@ -112,13 +112,13 @@ public static class Es1MissionCheck {
 					AreaGap(guid, action.AreaRefs, some);
 					break;
 				case Es1Mech mech:
-					Unit(row, guid, mech.PointRef, mech.HeadingRef, mech.ActionRef64, mech.ActionRef66, some);
+					Unit(row, guid, mech.PointRef, mech.HeadingRef, mech.EngagedActionRef, mech.DefeatedActionRef, some);
 					break;
 				case Es1Flyer flyer:
-					Unit(row, guid, flyer.PointRef, flyer.HeadingRef, flyer.ActionRef3A, flyer.ActionRef3C, some);
+					Unit(row, guid, flyer.PointRef, flyer.HeadingRef, flyer.EngagedActionRef, flyer.DefeatedActionRef, some);
 					break;
 				case Es1Base structure:
-					Unit(row, guid, structure.PointRef, structure.HeadingRef, structure.ActionRef12, structure.ActionRef14, some);
+					Unit(row, guid, structure.PointRef, structure.HeadingRef, structure.EngagedActionRef, structure.DefeatedActionRef, some);
 					break;
 				case Es1Group group:
 					Group(guid, group, some);
@@ -132,8 +132,8 @@ public static class Es1MissionCheck {
 			Ref(row, guid, "HeadingRef", MissionSchema.HeadingRow, group.HeadingRef, some);
 			Ref(row, guid, "WaypointGroupRef", MissionSchema.RouteRow, group.WaypointGroupRef, some);
 			Ref(row, guid, "ActionRef", MissionSchema.ActionRow, group.ActionRef, some);
-			if (MissionSchema.SubjectRow(group.Ref4ERow) is { } target) {
-				Ref(row, guid, "Ref4E", target, group.Ref4E, some);
+			if (MissionSchema.SubjectRow(group.TargetKind) is { } target) {
+				Ref(row, guid, "TargetRef", target, group.TargetRef, some);
 			}
 
 			if (Schema.MemberRow(group) is { } members) {
@@ -150,10 +150,10 @@ public static class Es1MissionCheck {
 			foreach (var entry in layout.Entries<Es1Group>()) {
 				var group = entry.Fields;
 				// A HERC's AI has no state for any other order. The mission can give the group one under a condition alone.
-				if (group.MemberKind == 0 && group.Word32 is not (1 or 3 or 6 or 7 or 8 or 10 or 11)
+				if (group.MemberKind == 0 && group.Order is not (1 or 3 or 6 or 7 or 8 or 10 or 11)
 						&& !entry.Variations.Any(variation => variation.Words.Contains(Es1Group.OrderWord))) {
 					Add(MissionCheckKind.HercGroupNoOrder, MissionSchema.GroupRow, entry.Guid,
-						$"it places HERCs, and Word32 {group.Word32} is no order a HERC has a state for.", group.Word32);
+						$"it places HERCs, and Order {group.Order} is no order a HERC has a state for.", group.Order);
 				}
 
 				if (entry.Guid == Squad) {
@@ -164,7 +164,7 @@ public static class Es1MissionCheck {
 				// member with no test (docs/es1/simulation/mission-groups.md#the-groups-target).
 				// One that is absent or empty under the same condition never does.
 				if (RecordConditions.EmptyUnless(layout, entry.Guid) is { } condition
-						&& layout.Entries<Es1Group>().Any(other => other.Fields.Ref4ERow == GroupTarget && other.Fields.Ref4E == entry.Guid
+						&& layout.Entries<Es1Group>().Any(other => other.Fields.TargetKind == GroupTarget && other.Fields.TargetRef == entry.Guid
 							&& other.Guid != entry.Guid && !other.Presence.Conditions.Contains(condition)
 							&& RecordConditions.EmptyUnless(layout, other.Guid) != condition)) {
 					Emptied(entry.Guid);
@@ -183,9 +183,9 @@ public static class Es1MissionCheck {
 			}
 
 			short type = layout.HeaderWords[Es1HeaderWords.Type];
-			if (AsksAboutTarget(type) || squad.Fields.Word32 == Guard) {
+			if (AsksAboutTarget(type) || squad.Fields.Order == Guard) {
 				Add(MissionCheckKind.SquadNoTarget, MissionSchema.GroupRow, Squad,
-					$"header word 3 is {type} and the squad's Word32 {squad.Fields.Word32}, which ask about Ref4E, and it names nothing.", type);
+					$"header word 3 is {type} and the squad's Order {squad.Fields.Order}, which ask about TargetRef, and it names nothing.", type);
 			}
 		}
 
@@ -193,10 +193,10 @@ public static class Es1MissionCheck {
 		public void LaterTargets() {
 			for (int index = 0; index < file.Groups.Length; index++) {
 				var group = file.Groups[index];
-				if (group.GUID != -1 && !TargetInReach(file.Groups, index, group.Ref4ERow, group.Ref4E)
-						&& Has(MissionSchema.GroupRow, group.Ref4E)) {
+				if (group.GUID != -1 && !TargetInReach(file.Groups, index, group.TargetKind, group.TargetRef)
+						&& Has(MissionSchema.GroupRow, group.TargetRef)) {
 					Add(MissionCheckKind.TargetLater, MissionSchema.GroupRow, group.GUID,
-						$"record {index}'s Ref4E names group {group.Ref4E}, whose first record comes later.", group.Ref4E,
+						$"record {index}'s TargetRef names group {group.TargetRef}, whose first record comes later.", group.TargetRef,
 						some: group.ConditionRef != -1);
 				}
 			}
@@ -206,7 +206,7 @@ public static class Es1MissionCheck {
 		public void SquadHercTargets() {
 			foreach (var group in file.Groups.Where(group => group.GUID != -1 && TargetsSquadHerc(layout, group))) {
 				Add(MissionCheckKind.TargetSquadHerc, MissionSchema.GroupRow, group.GUID,
-					$"its Ref4E names mech {group.Ref4E}, which only the squad lists, so in play it is the first mech built.", group.Ref4E,
+					$"its TargetRef names mech {group.TargetRef}, which only the squad lists, so in play it is the first mech built.", group.TargetRef,
 					some: group.ConditionRef != -1);
 			}
 		}
@@ -254,7 +254,7 @@ public static class Es1MissionCheck {
 
 			foreach (var mech in file.Mechs) {
 				Type(MissionSchema.MechRow, mech.GUID, mech.Type, mech.ConditionRef);
-				foreach (short weapon in mech.Words32.Where(weapon => weapon >= Es1ExpansionContent.FirstWeapon).Distinct()) {
+				foreach (short weapon in mech.Weapons.Where(weapon => weapon >= Es1ExpansionContent.FirstWeapon).Distinct()) {
 					Add(MissionCheckKind.ExpansionWeapon, MissionSchema.MechRow, mech.GUID, $"weapon {weapon} is the Expansion Pack's.", weapon,
 						some: mech.ConditionRef != -1);
 				}

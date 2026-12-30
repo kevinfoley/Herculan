@@ -26,7 +26,7 @@ internal sealed class Es1Units(Es1UnitBuilder builder) {
 				new Es1PlacedMech(key, team, words, ShapeOf($"mech {record.Type}", mech.Type.Roots.Count > 0 ? mech.Type.Roots[0] : null), mech),
 			Es1FlyerRecord record when builder.BuildFlyer(record.Type) is { } flyer =>
 				new Es1PlacedFlyer(key, team, words, ShapeOf($"flyer {record.Type}", flyer.Type.Shape), flyer),
-			Es1BaseRecord record when builder.BuildStructure((short)team, new Es1ScriptBase { Type = record.Type, Word16 = record.Word16 }) is { } structure =>
+			Es1BaseRecord record when builder.BuildStructure((short)team, new Es1ScriptBase { Type = record.Type, StartingCondition = record.StartingCondition }) is { } structure =>
 				new Es1PlacedStructure(key, team, words,
 					structure.Shape is { } shape ? ShapeOf($"structure {shape.Key}", shape.Geometry) : null, structure),
 			_ => null,
@@ -48,21 +48,21 @@ internal sealed class Es1Units(Es1UnitBuilder builder) {
 	/// </summary>
 	/// <param name="planned">The record as placed.</param>
 	public static short[] WordsOf(Es1PlannedObject planned) => planned.Fields switch {
-		Es1MechRecord mech => [mech.Type, .. mech.Words08, .. mech.Words32, mech.Word4A, mech.Word4C, .. mech.Words4E, mech.Word62, mech.Word68],
+		Es1MechRecord mech => [mech.Type, .. mech.Words08, .. mech.Weapons, mech.OutOfActionFlag, mech.OutOfActionOperation, .. mech.Ammunition, mech.Word62, mech.StartingCondition],
 		Es1FlyerRecord flyer => [flyer.Type],
-		Es1BaseRecord structure => [(short)planned.Team, structure.Type, structure.Word16],
+		Es1BaseRecord structure => [(short)planned.Team, structure.Type, structure.StartingCondition],
 		_ => [],
 	};
 
 	private static Es1ScriptMech ScriptOf(Es1MechRecord record) => new() {
 		Type = record.Type,
 		Words08 = record.Words08,
-		Words32 = record.Words32,
-		Word4A = record.Word4A,
-		Word4C = record.Word4C,
-		Words4E = record.Words4E,
+		Weapons = record.Weapons,
+		OutOfActionFlag = record.OutOfActionFlag,
+		OutOfActionOperation = record.OutOfActionOperation,
+		Ammunition = record.Ammunition,
 		Word62 = record.Word62,
-		Word68 = record.Word68,
+		StartingCondition = record.StartingCondition,
 	};
 
 	private PlacedShape? ShapeOf(string key, TSObject? root) {

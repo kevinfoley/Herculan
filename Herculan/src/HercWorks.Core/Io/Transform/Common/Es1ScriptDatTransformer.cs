@@ -35,28 +35,28 @@ public class Es1ScriptDatTransformer : ByteTransformer<Es1ScriptDat> {
 			Shape = IndexShortLE(), PointRef = IndexShortLE(), Word0A = IndexShortLE(),
 		});
 		file.Actions = Block("actions", 24, () => new Es1ScriptAction {
-			Type = IndexShortLE(), Verb = IndexShortLE(), AreaRefs = IndexShortLEArray(8), Word1A = IndexShortLE(),
-			Word1C = IndexShortLE(),
+			Type = IndexShortLE(), Verb = IndexShortLE(), AreaRefs = IndexShortLEArray(8), Flag = IndexShortLE(),
+			Operation = IndexShortLE(),
 		});
 		file.Mechs = Block("mechs", 98, () => new Es1ScriptMech {
-			Words08 = IndexShortLEArray(20), Type = IndexShortLE(), Words32 = IndexShortLEArray(10), PointRef = IndexShortLE(),
-			HeadingRef = IndexShortLE(), Word4A = IndexShortLE(), Word4C = IndexShortLE(), Words4E = IndexShortLEArray(10),
-			Word62 = IndexShortLE(), ActionRef64 = IndexShortLE(), ActionRef66 = IndexShortLE(), Word68 = IndexShortLE(),
+			Words08 = IndexShortLEArray(20), Type = IndexShortLE(), Weapons = IndexShortLEArray(10), PointRef = IndexShortLE(),
+			HeadingRef = IndexShortLE(), OutOfActionFlag = IndexShortLE(), OutOfActionOperation = IndexShortLE(), Ammunition = IndexShortLEArray(10),
+			Word62 = IndexShortLE(), EngagedActionRef = IndexShortLE(), DefeatedActionRef = IndexShortLE(), StartingCondition = IndexShortLE(),
 		});
 		file.Flyers = Block("flyers", 56, () => new Es1ScriptFlyer {
 			Words08 = IndexShortLEArray(20), PointRef = IndexShortLE(), HeadingRef = IndexShortLE(), Type = IndexShortLE(),
-			Word36 = IndexShortLE(), Word38 = IndexShortLE(), ActionRef3A = IndexShortLE(), ActionRef3C = IndexShortLE(),
+			OutOfActionFlag = IndexShortLE(), OutOfActionOperation = IndexShortLE(), EngagedActionRef = IndexShortLE(), DefeatedActionRef = IndexShortLE(),
 			Word3E = IndexShortLE(),
 		});
 		file.Bases = Block("bases", 16, () => new Es1ScriptBase {
-			Type = IndexShortLE(), PointRef = IndexShortLE(), HeadingRef = IndexShortLE(), Word0E = IndexShortLE(),
-			Word10 = IndexShortLE(), ActionRef12 = IndexShortLE(), ActionRef14 = IndexShortLE(), Word16 = IndexShortLE(),
+			Type = IndexShortLE(), PointRef = IndexShortLE(), HeadingRef = IndexShortLE(), OutOfActionFlag = IndexShortLE(),
+			OutOfActionOperation = IndexShortLE(), EngagedActionRef = IndexShortLE(), DefeatedActionRef = IndexShortLE(), StartingCondition = IndexShortLE(),
 		});
 		file.Groups = Block("groups", 82, () => new Es1ScriptGroup {
-			Words06 = IndexShortLEArray(20), MemberKind = IndexShortLE(), Word30 = IndexShortLE(), Word32 = IndexShortLE(),
+			Words06 = IndexShortLEArray(20), MemberKind = IndexShortLE(), Formation = IndexShortLE(), Order = IndexShortLE(),
 			PointRef = IndexShortLE(), HeadingRef = IndexShortLE(), WaypointGroupRef = IndexShortLE(),
-			MemberRefs = IndexShortLEArray(8), Word4A = IndexShortLE(), Ref4ERow = IndexShortLE(), Ref4E = IndexShortLE(),
-			ActionRef = IndexShortLE(), Word52 = IndexShortLE(), Word54 = IndexShortLE(), Word56 = IndexShortLE(),
+			MemberRefs = IndexShortLEArray(8), Side = IndexShortLE(), TargetKind = IndexShortLE(), TargetRef = IndexShortLE(),
+			ActionRef = IndexShortLE(), Word52 = IndexShortLE(), OutOfActionFlag = IndexShortLE(), OutOfActionOperation = IndexShortLE(),
 		});
 		file.Tail = inputArray[Index..];
 		return file;
@@ -107,27 +107,27 @@ public class Es1ScriptDatTransformer : ByteTransformer<Es1ScriptDat> {
 		Block(w, data.Actions, (w, e) => {
 			Words(w, e.Type, e.Verb);
 			Words(w, e.AreaRefs);
-			Words(w, e.Word1A, e.Word1C);
+			Words(w, e.Flag, e.Operation);
 		});
 		Block(w, data.Mechs, (w, e) => {
 			Words(w, e.Words08);
 			w.Write(e.Type);
-			Words(w, e.Words32);
-			Words(w, e.PointRef, e.HeadingRef, e.Word4A, e.Word4C);
-			Words(w, e.Words4E);
-			Words(w, e.Word62, e.ActionRef64, e.ActionRef66, e.Word68);
+			Words(w, e.Weapons);
+			Words(w, e.PointRef, e.HeadingRef, e.OutOfActionFlag, e.OutOfActionOperation);
+			Words(w, e.Ammunition);
+			Words(w, e.Word62, e.EngagedActionRef, e.DefeatedActionRef, e.StartingCondition);
 		});
 		Block(w, data.Flyers, (w, e) => {
 			Words(w, e.Words08);
-			Words(w, e.PointRef, e.HeadingRef, e.Type, e.Word36, e.Word38, e.ActionRef3A, e.ActionRef3C, e.Word3E);
+			Words(w, e.PointRef, e.HeadingRef, e.Type, e.OutOfActionFlag, e.OutOfActionOperation, e.EngagedActionRef, e.DefeatedActionRef, e.Word3E);
 		});
-		Block(w, data.Bases, (w, e) => Words(w, e.Type, e.PointRef, e.HeadingRef, e.Word0E, e.Word10, e.ActionRef12,
-			e.ActionRef14, e.Word16));
+		Block(w, data.Bases, (w, e) => Words(w, e.Type, e.PointRef, e.HeadingRef, e.OutOfActionFlag, e.OutOfActionOperation, e.EngagedActionRef,
+			e.DefeatedActionRef, e.StartingCondition));
 		Block(w, data.Groups, (w, e) => {
 			Words(w, e.Words06);
-			Words(w, e.MemberKind, e.Word30, e.Word32, e.PointRef, e.HeadingRef, e.WaypointGroupRef);
+			Words(w, e.MemberKind, e.Formation, e.Order, e.PointRef, e.HeadingRef, e.WaypointGroupRef);
 			Words(w, e.MemberRefs);
-			Words(w, e.Word4A, e.Ref4ERow, e.Ref4E, e.ActionRef, e.Word52, e.Word54, e.Word56);
+			Words(w, e.Side, e.TargetKind, e.TargetRef, e.ActionRef, e.Word52, e.OutOfActionFlag, e.OutOfActionOperation);
 		});
 		w.Write(data.Tail);
 		w.Flush();

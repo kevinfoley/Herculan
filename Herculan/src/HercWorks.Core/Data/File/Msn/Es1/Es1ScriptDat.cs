@@ -98,11 +98,11 @@ public class Es1ScriptAction {
 	/// <inheritdoc cref="Es1Action.AreaRefs"/>
 	public short[] AreaRefs { get; set; } = new short[8];
 
-	/// <inheritdoc cref="Es1Action.Word1A"/>
-	public short Word1A { get; set; }
+	/// <inheritdoc cref="Es1Action.Flag"/>
+	public short Flag { get; set; }
 
-	/// <inheritdoc cref="Es1Action.Word1C"/>
-	public short Word1C { get; set; }
+	/// <inheritdoc cref="Es1Action.Operation"/>
+	public short Operation { get; set; }
 }
 
 /// <summary>A block-6 mech, 98 bytes: the <c>.MSN</c> record's <c>0x08</c>–<c>0x69</c>.</summary>
@@ -113,8 +113,8 @@ public class Es1ScriptMech {
 	/// <inheritdoc cref="Es1Mech.Type"/>
 	public short Type { get; set; }
 
-	/// <inheritdoc cref="Es1Mech.Words32"/>
-	public short[] Words32 { get; set; } = new short[10];
+	/// <inheritdoc cref="Es1Mech.Weapons"/>
+	public short[] Weapons { get; set; } = new short[10];
 
 	/// <inheritdoc cref="Es1Mech.PointRef"/>
 	public short PointRef { get; set; }
@@ -122,26 +122,26 @@ public class Es1ScriptMech {
 	/// <inheritdoc cref="Es1Mech.HeadingRef"/>
 	public short HeadingRef { get; set; }
 
-	/// <inheritdoc cref="Es1Mech.Word4A"/>
-	public short Word4A { get; set; }
+	/// <inheritdoc cref="Es1Mech.OutOfActionFlag"/>
+	public short OutOfActionFlag { get; set; }
 
-	/// <inheritdoc cref="Es1Mech.Word4C"/>
-	public short Word4C { get; set; }
+	/// <inheritdoc cref="Es1Mech.OutOfActionOperation"/>
+	public short OutOfActionOperation { get; set; }
 
-	/// <inheritdoc cref="Es1Mech.Words4E"/>
-	public short[] Words4E { get; set; } = new short[10];
+	/// <inheritdoc cref="Es1Mech.Ammunition"/>
+	public short[] Ammunition { get; set; } = new short[10];
 
 	/// <inheritdoc cref="Es1Mech.Word62"/>
 	public short Word62 { get; set; }
 
-	/// <inheritdoc cref="Es1Mech.ActionRef64"/>
-	public short ActionRef64 { get; set; }
+	/// <inheritdoc cref="Es1Mech.EngagedActionRef"/>
+	public short EngagedActionRef { get; set; }
 
-	/// <inheritdoc cref="Es1Mech.ActionRef66"/>
-	public short ActionRef66 { get; set; }
+	/// <inheritdoc cref="Es1Mech.DefeatedActionRef"/>
+	public short DefeatedActionRef { get; set; }
 
-	/// <inheritdoc cref="Es1Mech.Word68"/>
-	public short Word68 { get; set; }
+	/// <inheritdoc cref="Es1Mech.StartingCondition"/>
+	public short StartingCondition { get; set; }
 }
 
 /// <summary>A block-7 flyer, 56 bytes: the <c>.MSN</c> record's <c>0x08</c>–<c>0x3f</c>.</summary>
@@ -158,17 +158,17 @@ public class Es1ScriptFlyer {
 	/// <inheritdoc cref="Es1Flyer.Type"/>
 	public short Type { get; set; }
 
-	/// <inheritdoc cref="Es1Flyer.Word36"/>
-	public short Word36 { get; set; }
+	/// <inheritdoc cref="Es1Flyer.OutOfActionFlag"/>
+	public short OutOfActionFlag { get; set; }
 
-	/// <inheritdoc cref="Es1Flyer.Word38"/>
-	public short Word38 { get; set; }
+	/// <inheritdoc cref="Es1Flyer.OutOfActionOperation"/>
+	public short OutOfActionOperation { get; set; }
 
-	/// <inheritdoc cref="Es1Flyer.ActionRef3A"/>
-	public short ActionRef3A { get; set; }
+	/// <inheritdoc cref="Es1Flyer.EngagedActionRef"/>
+	public short EngagedActionRef { get; set; }
 
-	/// <inheritdoc cref="Es1Flyer.ActionRef3C"/>
-	public short ActionRef3C { get; set; }
+	/// <inheritdoc cref="Es1Flyer.DefeatedActionRef"/>
+	public short DefeatedActionRef { get; set; }
 
 	/// <inheritdoc cref="Es1Flyer.Word3E"/>
 	public short Word3E { get; set; }
@@ -185,20 +185,20 @@ public class Es1ScriptBase {
 	/// <inheritdoc cref="Es1Base.HeadingRef"/>
 	public short HeadingRef { get; set; }
 
-	/// <inheritdoc cref="Es1Base.Word0E"/>
-	public short Word0E { get; set; }
+	/// <inheritdoc cref="Es1Base.OutOfActionFlag"/>
+	public short OutOfActionFlag { get; set; }
 
-	/// <inheritdoc cref="Es1Base.Word10"/>
-	public short Word10 { get; set; }
+	/// <inheritdoc cref="Es1Base.OutOfActionOperation"/>
+	public short OutOfActionOperation { get; set; }
 
-	/// <inheritdoc cref="Es1Base.ActionRef12"/>
-	public short ActionRef12 { get; set; }
+	/// <inheritdoc cref="Es1Base.EngagedActionRef"/>
+	public short EngagedActionRef { get; set; }
 
-	/// <inheritdoc cref="Es1Base.ActionRef14"/>
-	public short ActionRef14 { get; set; }
+	/// <inheritdoc cref="Es1Base.DefeatedActionRef"/>
+	public short DefeatedActionRef { get; set; }
 
-	/// <inheritdoc cref="Es1Base.Word16"/>
-	public short Word16 { get; set; }
+	/// <inheritdoc cref="Es1Base.StartingCondition"/>
+	public short StartingCondition { get; set; }
 }
 
 /// <summary>A block-9 group, 82 bytes: the <c>.MSN</c> record's <c>0x06</c>–<c>0x57</c>.</summary>
@@ -209,11 +209,11 @@ public class Es1ScriptGroup {
 	/// <inheritdoc cref="Es1Group.MemberKind"/>
 	public short MemberKind { get; set; }
 
-	/// <inheritdoc cref="Es1Group.Word30"/>
-	public short Word30 { get; set; }
+	/// <inheritdoc cref="Es1Group.Formation"/>
+	public short Formation { get; set; }
 
-	/// <inheritdoc cref="Es1Group.Word32"/>
-	public short Word32 { get; set; }
+	/// <inheritdoc cref="Es1Group.Order"/>
+	public short Order { get; set; }
 
 	/// <inheritdoc cref="Es1Group.PointRef"/>
 	public short PointRef { get; set; }
@@ -227,14 +227,14 @@ public class Es1ScriptGroup {
 	/// <inheritdoc cref="Es1Group.MemberRefs"/>
 	public short[] MemberRefs { get; set; } = new short[8];
 
-	/// <inheritdoc cref="Es1Group.Word4A"/>
-	public short Word4A { get; set; }
+	/// <inheritdoc cref="Es1Group.Side"/>
+	public short Side { get; set; }
 
-	/// <inheritdoc cref="Es1Group.Ref4ERow"/>
-	public short Ref4ERow { get; set; }
+	/// <inheritdoc cref="Es1Group.TargetKind"/>
+	public short TargetKind { get; set; }
 
-	/// <inheritdoc cref="Es1Group.Ref4E"/>
-	public short Ref4E { get; set; }
+	/// <inheritdoc cref="Es1Group.TargetRef"/>
+	public short TargetRef { get; set; }
 
 	/// <inheritdoc cref="Es1Group.ActionRef"/>
 	public short ActionRef { get; set; }
@@ -242,9 +242,9 @@ public class Es1ScriptGroup {
 	/// <inheritdoc cref="Es1Group.Word52"/>
 	public short Word52 { get; set; }
 
-	/// <inheritdoc cref="Es1Group.Word54"/>
-	public short Word54 { get; set; }
+	/// <inheritdoc cref="Es1Group.OutOfActionFlag"/>
+	public short OutOfActionFlag { get; set; }
 
-	/// <inheritdoc cref="Es1Group.Word56"/>
-	public short Word56 { get; set; }
+	/// <inheritdoc cref="Es1Group.OutOfActionOperation"/>
+	public short OutOfActionOperation { get; set; }
 }

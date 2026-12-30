@@ -18,7 +18,7 @@ public static class Es1UnitGroups {
 	// and its counterpart for flyers.
 	private const short SearchDestroy = 1, Patrol = 8;
 
-	// A target's kind that names a group (Es1Group.Ref4ERow).
+	// A target's kind that names a group (Es1Group.TargetKind).
 	private const short GroupTarget = 0;
 
 	private const short CybridSide = 1;
@@ -76,18 +76,18 @@ public static class Es1UnitGroups {
 		// The radar on and the default cruise speed in words 0x08 (9949), 2 in 0x62 (every one), undamaged (12097).
 		MissionSchema.MechRow => new Es1Mech {
 			GUID = -1, ConditionRef = -1, RandomTableKey = -1, Word06 = -1, Words08 = Words(20, 1), Type = type,
-			Words32 = (short[])Fits[type].Weapons.Clone(), PointRef = -1, HeadingRef = -1, Word4A = -1, Word4C = -1,
-			Words4E = (short[])Fits[type].Ammunition.Clone(), Word62 = 2, ActionRef64 = -1, ActionRef66 = -1, Word68 = 100,
+			Weapons = (short[])Fits[type].Weapons.Clone(), PointRef = -1, HeadingRef = -1, OutOfActionFlag = -1, OutOfActionOperation = -1,
+			Ammunition = (short[])Fits[type].Ammunition.Clone(), Word62 = 2, EngagedActionRef = -1, DefeatedActionRef = -1, StartingCondition = 100,
 		},
 		// Words 0x08 all 0 (192, against 183 that start with 1), 100 in 0x3E (every one).
 		MissionSchema.FlyerRow => new Es1Flyer {
 			GUID = -1, ConditionRef = -1, RandomTableKey = -1, Word06 = -1, Words08 = new short[20], PointRef = -1, HeadingRef = -1,
-			Type = type, Word36 = -1, Word38 = -1, ActionRef3A = -1, ActionRef3C = -1, Word3E = 100,
+			Type = type, OutOfActionFlag = -1, OutOfActionOperation = -1, EngagedActionRef = -1, DefeatedActionRef = -1, Word3E = 100,
 		},
 		// Undamaged (738).
 		MissionSchema.StructureRow => new Es1Base {
 			GUID = -1, ConditionRef = -1, RandomTableKey = -1, Word06 = -1, Type = type, PointRef = -1, HeadingRef = -1,
-			Word0E = -1, Word10 = -1, ActionRef12 = -1, ActionRef14 = -1, Word16 = 100,
+			OutOfActionFlag = -1, OutOfActionOperation = -1, EngagedActionRef = -1, DefeatedActionRef = -1, StartingCondition = 100,
 		},
 		_ => throw new ArgumentOutOfRangeException(nameof(row), row, "Not a roster row."),
 	};
@@ -285,12 +285,12 @@ public static class Es1UnitGroups {
 			Words06 = Words(20, 1),
 			MemberKind = (short)(row - MissionSchema.MechRow),
 			// A line abreast for Cybrid HERCs (308 of 517), 0 for the rest (16 of 24 human HERC groups, 265 of 323 of flyers, 122 of 192 of structures).
-			Word30 = (short)(row == MissionSchema.MechRow && side == CybridSide ? 3 : 0),
-			Word32 = !moves ? (short)-1 : row == MissionSchema.MechRow && hunts ? SearchDestroy : Patrol,
-			PointRef = -1, HeadingRef = -1, WaypointGroupRef = -1, MemberRefs = members, Word4A = side,
-			Ref4ERow = hunts ? GroupTarget : (short)-1, Ref4E = hunts ? squad : (short)-1,
+			Formation = (short)(row == MissionSchema.MechRow && side == CybridSide ? 3 : 0),
+			Order = !moves ? (short)-1 : row == MissionSchema.MechRow && hunts ? SearchDestroy : Patrol,
+			PointRef = -1, HeadingRef = -1, WaypointGroupRef = -1, MemberRefs = members, Side = side,
+			TargetKind = hunts ? GroupTarget : (short)-1, TargetRef = hunts ? squad : (short)-1,
 			// It waits on nothing, writes no variable, and leaves 0x52 unset (1247 of 1292).
-			ActionRef = -1, Word52 = -1, Word54 = -1, Word56 = -1,
+			ActionRef = -1, Word52 = -1, OutOfActionFlag = -1, OutOfActionOperation = -1,
 		};
 	}
 
@@ -315,8 +315,8 @@ public static class Es1UnitGroups {
 		document.UnsetBaseField(Es1Field.GroupTarget, group);
 		document.Insert(MissionSchema.GroupRow, document.Mission.Groups.Length, new Es1Group {
 			GUID = group, ConditionRef = ((Es1Group)document.RecordAt(entry.Base[0])!).ConditionRef, Word04 = -1, MemberKind = -1,
-			Word30 = -1, Word32 = -1, PointRef = -1, HeadingRef = -1, WaypointGroupRef = -1, MemberRefs = Words(8, -1, unset: -1),
-			Word4A = -1, Ref4ERow = kind, Ref4E = target, ActionRef = -1, Word52 = -1, Word54 = -1, Word56 = -1,
+			Formation = -1, Order = -1, PointRef = -1, HeadingRef = -1, WaypointGroupRef = -1, MemberRefs = Words(8, -1, unset: -1),
+			Side = -1, TargetKind = kind, TargetRef = target, ActionRef = -1, Word52 = -1, OutOfActionFlag = -1, OutOfActionOperation = -1,
 		});
 	});
 
@@ -327,13 +327,13 @@ public static class Es1UnitGroups {
 	/// <param name="document">The mission document.</param>
 	/// <param name="group">The group's GUID.</param>
 	public static bool FindsTarget(Es1MissionDocument document, short group) {
-		if (document.Layout.Entry<Es1Group>(group) is not { } entry || entry.Fields.Ref4E == -1) {
+		if (document.Layout.Entry<Es1Group>(group) is not { } entry || entry.Fields.TargetRef == -1) {
 			return true;
 		}
 
 		var named = entry.Supplier(Es1Group.TargetRefWord).Record;
 		return named == entry.Supplier(Es1Group.TargetKindWord).Record
-			&& Es1MissionCheck.TargetInReach(document.Mission.Groups, named.Index, entry.Fields.Ref4ERow, entry.Fields.Ref4E);
+			&& Es1MissionCheck.TargetInReach(document.Mission.Groups, named.Index, entry.Fields.TargetKind, entry.Fields.TargetRef);
 	}
 
 	// A new point on the ground, which is flat at 0.

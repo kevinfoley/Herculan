@@ -46,16 +46,16 @@ public class Es1MissionLoadTests {
 
 		// The mechs with no GUID are not written; the repeat overlays the first mech's own record.
 		Assert.Equal(2, script.Mechs.Length);
-		Assert.Equal(9, script.Mechs[0].Words32[0]);
+		Assert.Equal(9, script.Mechs[0].Weapons[0]);
 		Assert.Equal(2, script.Mechs[0].PointRef);
 		Assert.Equal(0, script.Mechs[0].HeadingRef);
 
 		// The random table's roll of 60 picks the 50–99 option, whose template is the second source.
 		Assert.Equal(2, script.Mechs[1].Type);
-		Assert.Equal([6, 9, 17], script.Mechs[1].Words32[..3]);
+		Assert.Equal([6, 9, 17], script.Mechs[1].Weapons[..3]);
 
 		Assert.Equal([0, 1, -1], script.Groups[0].MemberRefs[..3]);
-		Assert.Equal(0, script.Groups[1].Ref4E);
+		Assert.Equal(0, script.Groups[1].TargetRef);
 		Assert.Equal([0, 99, 0, 2, 1, 2, 3], result.Flags[..7]);
 	}
 
@@ -140,9 +140,9 @@ public class Es1MissionLoadTests {
 		var words32 = Enumerable.Repeat((short)-1, 10).ToArray();
 		weapons.CopyTo(words32, 0);
 		return new Es1Mech {
-			GUID = guid, ConditionRef = condition, RandomTableKey = key, Type = type, Words32 = words32, PointRef = point,
-			HeadingRef = heading, Word4A = -1, Word4C = -1, Words4E = Enumerable.Repeat((short)5, 10).ToArray(), Word62 = 2,
-			ActionRef64 = -1, ActionRef66 = -1, Word68 = 100,
+			GUID = guid, ConditionRef = condition, RandomTableKey = key, Type = type, Weapons = words32, PointRef = point,
+			HeadingRef = heading, OutOfActionFlag = -1, OutOfActionOperation = -1, Ammunition = Enumerable.Repeat((short)5, 10).ToArray(), Word62 = 2,
+			EngagedActionRef = -1, DefeatedActionRef = -1, StartingCondition = 100,
 		};
 	}
 
@@ -150,9 +150,9 @@ public class Es1MissionLoadTests {
 		var refs = Enumerable.Repeat((short)-1, 8).ToArray();
 		members.CopyTo(refs, 0);
 		return new Es1Group {
-			GUID = guid, ConditionRef = -1, MemberKind = 0, Word30 = 0, Word32 = -1, PointRef = -1, HeadingRef = -1,
-			WaypointGroupRef = -1, MemberRefs = refs, Word4A = 0, Ref4ERow = (short)(targetGroup >= 0 ? 0 : -1), Ref4E = targetGroup,
-			ActionRef = -1, Word52 = -1, Word54 = -1, Word56 = -1,
+			GUID = guid, ConditionRef = -1, MemberKind = 0, Formation = 0, Order = -1, PointRef = -1, HeadingRef = -1,
+			WaypointGroupRef = -1, MemberRefs = refs, Side = 0, TargetKind = (short)(targetGroup >= 0 ? 0 : -1), TargetRef = targetGroup,
+			ActionRef = -1, Word52 = -1, OutOfActionFlag = -1, OutOfActionOperation = -1,
 		};
 	}
 

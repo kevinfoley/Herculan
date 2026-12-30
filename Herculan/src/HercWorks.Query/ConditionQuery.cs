@@ -74,9 +74,9 @@ internal static class ConditionQuery {
 		Add(8, file.Mechs, r => r.ConditionRef, (r, _) => r.GUID, "mech GUID", r => RosterDetail(RosterKind.Mech, r.Type, r.RandomTableKey));
 		Add(9, file.Flyers, r => r.ConditionRef, (r, _) => r.GUID, "flyer GUID", r => RosterDetail(RosterKind.Flyer, r.Type, r.RandomTableKey));
 		Add(10, file.Bases, r => r.ConditionRef, (r, _) => r.GUID, "base GUID",
-			r => RosterDetail(RosterKind.Base, r.Type, r.RandomTableKey) + (r.Word16 == UnsetStartingCondition ? "" : $" starting condition {r.Word16}"));
+			r => RosterDetail(RosterKind.Base, r.Type, r.RandomTableKey) + (r.StartingCondition == UnsetStartingCondition ? "" : $" starting condition {r.StartingCondition}"));
 		Add(11, file.Groups, r => r.ConditionRef, (r, _) => r.GUID, "group GUID",
-			r => $" ({r.MemberRefs.Count(m => m != -1)} {OrderQuery.MemberKind(r.MemberKind)} refs, side {FlagQuery.Side((sbyte)r.Word4A)})");
+			r => $" ({r.MemberRefs.Count(m => m != -1)} {OrderQuery.MemberKind(r.MemberKind)} refs, side {FlagQuery.Side((sbyte)r.Side)})");
 		return gates;
 	}
 

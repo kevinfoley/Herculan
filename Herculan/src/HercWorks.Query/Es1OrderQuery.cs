@@ -56,7 +56,7 @@ internal static class Es1OrderQuery {
 			.Where(m => missions.Count == 0 || missions.Contains(m.Name, StringComparer.OrdinalIgnoreCase))
 			.Select(m => new Es1OrderQueryMission(m.Name, m.OtherLayout, m.File.Groups.Select((g, i) => new Es1GroupOrder(
 				i, g.GUID, g.ConditionRef, Conditions.Describe(m.File, g.ConditionRef), g.MemberKind, g.MemberRefs.Count(r => r != -1),
-				Enumerable.Range(0, g.MemberRefs.Length).Where(slot => g.MemberRefs[slot] != -1).ToList(), g.Word32, g.Word30, g.Word4A, g.Ref4ERow, g.Ref4E, g.ActionRef, g.WaypointGroupRef,
+				Enumerable.Range(0, g.MemberRefs.Length).Where(slot => g.MemberRefs[slot] != -1).ToList(), g.Order, g.Formation, g.Side, g.TargetKind, g.TargetRef, g.ActionRef, g.WaypointGroupRef,
 					m.File.Actions.Where(a => g.ActionRef != -1 && a.GUID == g.ActionRef).Select(a => a.Verb).ToList())).ToList()))
 			.ToList();
 

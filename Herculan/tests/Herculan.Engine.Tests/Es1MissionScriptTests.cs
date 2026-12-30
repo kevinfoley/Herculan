@@ -73,9 +73,9 @@ public class Es1MissionScriptTests {
 			Headings = [45],
 			WaypointGroups = [[0, 0]],
 			TriggerAreas = [new() { Shape = 1, PointRef = 0, Word0A = 50 }],
-			Actions = [new() { Type = 1, Verb = 2, AreaRefs = [0, -1, -1, -1, -1, -1, -1, -1], Word1A = 37, Word1C = 6 }],
+			Actions = [new() { Type = 1, Verb = 2, AreaRefs = [0, -1, -1, -1, -1, -1, -1, -1], Flag = 37, Operation = 6 }],
 			Mechs = [Mech(type: 1), Mech(type: 2), Mech(type: 9)],
-			Bases = [new() { Type = 4, PointRef = 0, HeadingRef = -1, Word0E = -1, Word10 = -1, ActionRef12 = -1, ActionRef14 = -1, Word16 = 100 }],
+			Bases = [new() { Type = 4, PointRef = 0, HeadingRef = -1, OutOfActionFlag = -1, OutOfActionOperation = -1, EngagedActionRef = -1, DefeatedActionRef = -1, StartingCondition = 100 }],
 			Groups = [Group(0, [0]), Group(0, [2, -1, 1]), Group(2, [0])],
 			Tail = [1, 2, 3],
 		};
@@ -90,17 +90,17 @@ public class Es1MissionScriptTests {
 	}
 
 	private static Es1ScriptMech Mech(short type) => new() {
-		Type = type, Words32 = Enumerable.Repeat((short)-1, 10).ToArray(), PointRef = -1, HeadingRef = -1, Word4A = -1,
-		Word4C = -1, Words4E = Enumerable.Repeat((short)5, 10).ToArray(), Word62 = 2, ActionRef64 = -1, ActionRef66 = -1,
-		Word68 = 100,
+		Type = type, Weapons = Enumerable.Repeat((short)-1, 10).ToArray(), PointRef = -1, HeadingRef = -1, OutOfActionFlag = -1,
+		OutOfActionOperation = -1, Ammunition = Enumerable.Repeat((short)5, 10).ToArray(), Word62 = 2, EngagedActionRef = -1, DefeatedActionRef = -1,
+		StartingCondition = 100,
 	};
 
 	private static Es1ScriptGroup Group(short kind, short[] members) {
 		var refs = Enumerable.Repeat((short)-1, 8).ToArray();
 		members.CopyTo(refs, 0);
 		return new Es1ScriptGroup {
-			MemberKind = kind, Word30 = 0, Word32 = 1, PointRef = 0, HeadingRef = -1, WaypointGroupRef = -1, MemberRefs = refs,
-			Word4A = 1, Ref4ERow = -1, Ref4E = -1, ActionRef = -1, Word52 = -1, Word54 = -1, Word56 = -1,
+			MemberKind = kind, Formation = 0, Order = 1, PointRef = 0, HeadingRef = -1, WaypointGroupRef = -1, MemberRefs = refs,
+			Side = 1, TargetKind = -1, TargetRef = -1, ActionRef = -1, Word52 = -1, OutOfActionFlag = -1, OutOfActionOperation = -1,
 		};
 	}
 

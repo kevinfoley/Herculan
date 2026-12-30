@@ -30,7 +30,7 @@ public sealed class Es1MapBase {
 	/// <inheritdoc cref="Es1ScriptBase.PointRef"/>
 	public short PointRef { get; init; }
 
-	/// <summary>The side <c>+8</c>: the record's <see cref="Es1ScriptBase.Word10"/>, then the last group that refers to
+	/// <summary>The side <c>+8</c>: the record's <see cref="Es1ScriptBase.OutOfActionOperation"/>, then the last group that refers to
 	/// the base.</summary>
 	public short Side { get; set; }
 }
@@ -808,7 +808,7 @@ public sealed class Es1ShellMap {
 		Headings = script.Headings;
 		WaypointGroups = script.WaypointGroups;
 		Mechs = script.Mechs;
-		Bases = script.Bases.Select(record => new Es1MapBase { Type = record.Type, PointRef = record.PointRef, Side = record.Word10 }).ToArray();
+		Bases = script.Bases.Select(record => new Es1MapBase { Type = record.Type, PointRef = record.PointRef, Side = record.OutOfActionOperation }).ToArray();
 
 		// Each later group of bases writes its side into every base its member refs name; retail does not check a ref
 		// against the block's count, and here one past it is passed over, an engine guard.
@@ -816,7 +816,7 @@ public sealed class Es1ShellMap {
 		foreach (var group in script.Groups.Skip(1)) {
 			foreach (short member in group.MemberRefs) {
 				if (member >= 0 && group.MemberKind == 2 && member < Bases.Count) {
-					Bases[member].Side = group.Word4A;
+					Bases[member].Side = group.Side;
 				}
 			}
 		}
@@ -878,8 +878,8 @@ public sealed class Es1ShellMap {
 		}
 
 		var formations = content.Read("dat", "MFORMS.DAT") is { } forms ? new Es1MechFormationsTransformer().Parse(forms) : null;
-		var formation = squad.Word30 >= 0 && formations != null && squad.Word30 < formations.Formations.Length
-			? formations.Formations[squad.Word30]
+		var formation = squad.Formation >= 0 && formations != null && squad.Formation < formations.Formations.Length
+			? formations.Formations[squad.Formation]
 			: null;
 
 		short heading;

@@ -24,10 +24,10 @@ public class Es1Action : MapObject, IConditioned {
 	public const int AreaRefsWord = 0x0A / 2;
 
 	/// <summary>0x1A — the flag the action writes when it activates (docs/es1/formats/msn-mission-file.md#actions); exported, unset <c>-1</c>.</summary>
-	public short Word1A { get; set; }
+	public short Flag { get; set; }
 	public const int FlagWord = 0x1A / 2;
 
-	/// <summary>0x1C — the operation, with <see cref="Word1A"/>; exported, unset <c>-1</c>.</summary>
-	public short Word1C { get; set; }
+	/// <summary>0x1C — the operation, with <see cref="Flag"/>; exported, unset <c>-1</c>.</summary>
+	public short Operation { get; set; }
 	public const int OperationWord = 0x1C / 2;
 }

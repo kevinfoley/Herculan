@@ -160,8 +160,8 @@ public sealed class Es1MissionScript {
 			Verb = a.Verb,
 			Areas = a.AreaRefs.TakeWhile(area => area >= 0).Where(area => area < script.TriggerAreas.Length)
 				.Select(area => script.TriggerAreas[area]).ToArray(),
-			Flag = a.Word1A,
-			Operation = a.Word1C,
+			Flag = a.Flag,
+			Operation = a.Operation,
 		}).ToArray();
 
 		for (int i = 0; i < dat.Mechs.Length && i < MechSlots; i++) {
@@ -192,7 +192,7 @@ public sealed class Es1MissionScript {
 						break;
 					case 2:
 						script.Bases.MarkLive(member);
-						script.BaseGroupBytes[member] = unchecked((byte)group.Word4A);
+						script.BaseGroupBytes[member] = unchecked((byte)group.Side);
 						break;
 				}
 			}

@@ -65,13 +65,13 @@ public sealed class Es1MissionSchema : MissionSchema {
 	/// <inheritdoc/>
 	protected override IEnumerable<MsnReference> Named(object record) => record switch {
 		Es1Action action => action.AreaRefs.Select((area, slot) => new MsnReference(AreaRow, area, slot)),
-		Es1Mech mech => Unit(mech.PointRef, mech.HeadingRef, mech.ActionRef64, mech.ActionRef66),
-		Es1Flyer flyer => Unit(flyer.PointRef, flyer.HeadingRef, flyer.ActionRef3A, flyer.ActionRef3C),
-		Es1Base structure => Unit(structure.PointRef, structure.HeadingRef, structure.ActionRef12, structure.ActionRef14),
+		Es1Mech mech => Unit(mech.PointRef, mech.HeadingRef, mech.EngagedActionRef, mech.DefeatedActionRef),
+		Es1Flyer flyer => Unit(flyer.PointRef, flyer.HeadingRef, flyer.EngagedActionRef, flyer.DefeatedActionRef),
+		Es1Base structure => Unit(structure.PointRef, structure.HeadingRef, structure.EngagedActionRef, structure.DefeatedActionRef),
 		Es1Group group => [
 			new(PointRow, group.PointRef), new(HeadingRow, group.HeadingRef), new(RouteRow, group.WaypointGroupRef),
 			new(ActionRow, group.ActionRef),
-			.. SubjectRow(group.Ref4ERow) is { } target ? [new(target, group.Ref4E)] : (MsnReference[])[],
+			.. SubjectRow(group.TargetKind) is { } target ? [new(target, group.TargetRef)] : (MsnReference[])[],
 			.. MemberRow(group) is { } row ? group.MemberRefs.Select((member, slot) => new MsnReference(row, member, slot, Member: true)) : [],
 		],
 		_ => base.Named(record),
@@ -240,7 +240,7 @@ public sealed class Es1MissionSchema : MissionSchema {
 	/// common pair, and 533 write no flag. The Expansion Pack's missions have the same pair most often.
 	/// </remarks>
 	public override MapObject NewAction(short area) => new Es1Action {
-		ConditionRef = -1, Word04 = -1, Type = 1, Verb = 1, AreaRefs = [area, -1, -1, -1, -1, -1, -1, -1], Word1A = -1, Word1C = -1,
+		ConditionRef = -1, Word04 = -1, Type = 1, Verb = 1, AreaRefs = [area, -1, -1, -1, -1, -1, -1, -1], Flag = -1, Operation = -1,
 	};
 
 	/// <inheritdoc/>

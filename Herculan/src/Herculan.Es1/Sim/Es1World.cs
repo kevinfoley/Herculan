@@ -149,8 +149,8 @@ public sealed class Es1World {
 				? ((short)0, (short)0, Script.Headings[record.HeadingRef])
 				: RotationSentinel;
 			flyer.RotationWord = 0;
-			flyer.Actions = (ActionAt(record.ActionRef3A), ActionAt(record.ActionRef3C));
-			flyer.Word174 = (record.Word36, record.Word38);
+			flyer.Actions = (ActionAt(record.EngagedActionRef), ActionAt(record.DefeatedActionRef));
+			flyer.Word174 = (record.OutOfActionFlag, record.OutOfActionOperation);
 		}
 
 		// Block 8, the structures. Retail writes through Base_Construct's answer with no null test; one the pool or the
@@ -169,8 +169,8 @@ public sealed class Es1World {
 				? ((short)0, (short)0, Script.Headings[record.HeadingRef])
 				: RotationSentinel;
 			structure.RotationWord = 0;
-			structure.Actions = (ActionAt(record.ActionRef12), ActionAt(record.ActionRef14));
-			structure.Word174 = (record.Word0E, record.Word10);
+			structure.Actions = (ActionAt(record.EngagedActionRef), ActionAt(record.DefeatedActionRef));
+			structure.Word174 = (record.OutOfActionFlag, record.OutOfActionOperation);
 		}
 
 
@@ -182,11 +182,11 @@ public sealed class Es1World {
 
 		for (int i = 0; i < dat.Groups.Length; i++) {
 			var record = dat.Groups[i];
-			Groups[i].Target = record.Ref4ERow switch {
-				0 => record.Ref4E >= 0 && record.Ref4E < Groups.Count ? Groups[record.Ref4E] : null,
+			Groups[i].Target = record.TargetKind switch {
+				0 => record.TargetRef >= 0 && record.TargetRef < Groups.Count ? Groups[record.TargetRef] : null,
 				1 => MechTarget(Groups[i], record),
-				2 when record.Ref4E >= 0 => Globals.Flyers.Nth(MapEntry(Script.Flyers, record.Ref4E)),
-				3 when record.Ref4E >= 0 => Globals.Structures.Nth(MapEntry(Script.Bases, record.Ref4E)),
+				2 when record.TargetRef >= 0 => Globals.Flyers.Nth(MapEntry(Script.Flyers, record.TargetRef)),
+				3 when record.TargetRef >= 0 => Globals.Structures.Nth(MapEntry(Script.Bases, record.TargetRef)),
 				_ => null,
 			};
 		}
@@ -211,9 +211,9 @@ public sealed class Es1World {
 	/// <param name="group">The group, its members and every other group's attached.</param>
 	/// <param name="record">The group's block-9 record.</param>
 	private Es1Mech? MechTarget(Es1MissionGroup group, Es1ScriptGroup record) {
-		var target = PoolNth(MapEntry(Script.Mechs, record.Ref4E));
+		var target = PoolNth(MapEntry(Script.Mechs, record.TargetRef));
 		return FlyersFindSquadTargets && record.MemberKind == 1 && target?.Group?.Side == group.Side
-			? SquadTarget(record.Ref4E) ?? target
+			? SquadTarget(record.TargetRef) ?? target
 			: target;
 	}
 
@@ -249,7 +249,7 @@ public sealed class Es1World {
 			? ((short)0, (short)0, Script.Headings[record.HeadingRef])
 			: RotationSentinel;
 
-		mech.Actions = (ActionAt(record.ActionRef64), ActionAt(record.ActionRef66));
+		mech.Actions = (ActionAt(record.EngagedActionRef), ActionAt(record.DefeatedActionRef));
 		units.Fit(mech, record);
 	}
 
@@ -307,19 +307,19 @@ public sealed class Es1World {
 			? Script.Routes[record.WaypointGroupRef]
 			: null;
 		var route = routeRefs?.Select(PointAt).ToArray();
-		short order = index == 0 && record.Word32 == Es1MissionGroup.TravellingOrder ? Es1MissionGroup.SquadPatrolOrder : record.Word32;
+		short order = index == 0 && record.Order == Es1MissionGroup.TravellingOrder ? Es1MissionGroup.SquadPatrolOrder : record.Order;
 		var group = new Es1MissionGroup {
 			MemberKind = record.MemberKind,
-			Formation = record.Word30,
+			Formation = record.Formation,
 			Order = order,
 			Route = route,
 			RoutePointRefs = routeRefs,
 			Heading = Es1MissionGroup.HeadingFor(record, Script, route),
-			Side = unchecked((byte)record.Word4A),
+			Side = unchecked((byte)record.Side),
 			Action = ActionAt(record.ActionRef),
-			TargetKind = record.Ref4ERow,
+			TargetKind = record.TargetKind,
 			Point = record.PointRef >= 0 && record.PointRef < Script.Points.Length ? Script.Points[record.PointRef] : null,
-			OutOfAction = (record.Word54, record.Word56),
+			OutOfAction = (record.OutOfActionFlag, record.OutOfActionOperation),
 		};
 
 		// The member refs through the slot-to-pool map their kind selects; the first record's are the squad's machines.

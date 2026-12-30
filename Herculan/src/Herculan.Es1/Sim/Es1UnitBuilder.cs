@@ -155,13 +155,13 @@ public sealed class Es1UnitBuilder {
 		}
 
 		// The record's 49 words, which the loadout's slot index reads unchecked: the fit at 0x2a, the ammunition at 0x46.
-		short[] words = [.. record.Words08, record.Type, .. record.Words32, record.PointRef, record.HeadingRef, record.Word4A,
-			record.Word4C, .. record.Words4E, record.Word62, record.ActionRef64, record.ActionRef66, record.Word68];
+		short[] words = [.. record.Words08, record.Type, .. record.Weapons, record.PointRef, record.HeadingRef, record.OutOfActionFlag,
+			record.OutOfActionOperation, .. record.Ammunition, record.Word62, record.EngagedActionRef, record.DefeatedActionRef, record.StartingCondition];
 		ConfigureLoadout(mech, words, 21, 35);
 
-		mech.Word174 = (record.Word4A, record.Word4C);
+		mech.Word174 = (record.OutOfActionFlag, record.OutOfActionOperation);
 
-		Es1MechDamage.ApplyStartingCondition(mech, record.Word68, Globals);
+		Es1MechDamage.ApplyStartingCondition(mech, record.StartingCondition, Globals);
 	}
 
 	/// <summary>Builds a machine's loadout from a record's words, which its slot index reads unchecked.</summary>

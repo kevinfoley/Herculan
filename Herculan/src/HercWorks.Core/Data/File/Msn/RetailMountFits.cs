@@ -28,7 +28,7 @@ public sealed class RetailMountFits {
 	/// <summary>The fits of every HERC record of some of ES1's missions, by the same rules; its weapon 17 is no weapon.</summary>
 	/// <param name="missions">The missions to scan.</param>
 	public static RetailMountFits Scan(IReadOnlyCollection<Es1.Es1MissionFile> missions) => Scan(missions.Count,
-		missions.SelectMany(mission => mission.Mechs ?? []).Select(herc => (herc.Type, herc.Words32, herc.Words4E)));
+		missions.SelectMany(mission => mission.Mechs ?? []).Select(herc => (herc.Type, herc.Weapons, herc.Ammunition)));
 
 	private static RetailMountFits Scan(int missions, IEnumerable<(short Type, short[] Weapons, short[] Ammo)> hercs) {
 		var fits = new RetailMountFits(missions);

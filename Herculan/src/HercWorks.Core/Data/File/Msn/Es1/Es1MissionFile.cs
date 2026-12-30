@@ -11,7 +11,7 @@ namespace HercWorks.Core.Data.File.Msn.Es1;
 /// and repeated GUIDs the load applies (docs/es1/formats/msn-mission-file.md#filtering-random-tables-and-repeats).
 /// It also holds a file in the other layout (docs/es1/formats/msn-mission-file.md#a-file-in-another-layout):
 /// <see cref="HeaderWords"/> set, <see cref="HeaderPatches"/> empty, and one word in each mech's
-/// <see cref="Es1Mech.Words4E"/>.</para>
+/// <see cref="Es1Mech.Ammunition"/>.</para>
 /// </summary>
 public class Es1MissionFile : MissionRecords {
 	/// <summary>The revision word, 5 in every retail file; the load goes on whatever it holds.</summary>

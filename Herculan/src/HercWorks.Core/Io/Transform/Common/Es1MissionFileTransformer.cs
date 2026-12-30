@@ -183,8 +183,8 @@ public class Es1MissionFileTransformer : ByteTransformer<Es1MissionFile> {
 		Type = IndexShortLE(),
 		Verb = IndexShortLE(),
 		AreaRefs = IndexShortLEArray(8),
-		Word1A = IndexShortLE(),
-		Word1C = IndexShortLE(),
+		Flag = IndexShortLE(),
+		Operation = IndexShortLE(),
 	};
 
 	/// <param name="words4E">The words at 0x4E: ten, or one in the other layout.</param>
@@ -195,16 +195,16 @@ public class Es1MissionFileTransformer : ByteTransformer<Es1MissionFile> {
 		Word06 = IndexShortLE(),
 		Words08 = IndexShortLEArray(20),
 		Type = IndexShortLE(),
-		Words32 = IndexShortLEArray(10),
+		Weapons = IndexShortLEArray(10),
 		PointRef = IndexShortLE(),
 		HeadingRef = IndexShortLE(),
-		Word4A = IndexShortLE(),
-		Word4C = IndexShortLE(),
-		Words4E = IndexShortLEArray(words4E),
+		OutOfActionFlag = IndexShortLE(),
+		OutOfActionOperation = IndexShortLE(),
+		Ammunition = IndexShortLEArray(words4E),
 		Word62 = IndexShortLE(),
-		ActionRef64 = IndexShortLE(),
-		ActionRef66 = IndexShortLE(),
-		Word68 = IndexShortLE(),
+		EngagedActionRef = IndexShortLE(),
+		DefeatedActionRef = IndexShortLE(),
+		StartingCondition = IndexShortLE(),
 	};
 
 	private Es1Flyer ParseFlyer() => new() {
@@ -216,10 +216,10 @@ public class Es1MissionFileTransformer : ByteTransformer<Es1MissionFile> {
 		PointRef = IndexShortLE(),
 		HeadingRef = IndexShortLE(),
 		Type = IndexShortLE(),
-		Word36 = IndexShortLE(),
-		Word38 = IndexShortLE(),
-		ActionRef3A = IndexShortLE(),
-		ActionRef3C = IndexShortLE(),
+		OutOfActionFlag = IndexShortLE(),
+		OutOfActionOperation = IndexShortLE(),
+		EngagedActionRef = IndexShortLE(),
+		DefeatedActionRef = IndexShortLE(),
 		Word3E = IndexShortLE(),
 	};
 
@@ -231,11 +231,11 @@ public class Es1MissionFileTransformer : ByteTransformer<Es1MissionFile> {
 		Type = IndexShortLE(),
 		PointRef = IndexShortLE(),
 		HeadingRef = IndexShortLE(),
-		Word0E = IndexShortLE(),
-		Word10 = IndexShortLE(),
-		ActionRef12 = IndexShortLE(),
-		ActionRef14 = IndexShortLE(),
-		Word16 = IndexShortLE(),
+		OutOfActionFlag = IndexShortLE(),
+		OutOfActionOperation = IndexShortLE(),
+		EngagedActionRef = IndexShortLE(),
+		DefeatedActionRef = IndexShortLE(),
+		StartingCondition = IndexShortLE(),
 	};
 
 	private Es1Group ParseGroup() => new() {
@@ -244,19 +244,19 @@ public class Es1MissionFileTransformer : ByteTransformer<Es1MissionFile> {
 		Word04 = IndexShortLE(),
 		Words06 = IndexShortLEArray(20),
 		MemberKind = IndexShortLE(),
-		Word30 = IndexShortLE(),
-		Word32 = IndexShortLE(),
+		Formation = IndexShortLE(),
+		Order = IndexShortLE(),
 		PointRef = IndexShortLE(),
 		HeadingRef = IndexShortLE(),
 		WaypointGroupRef = IndexShortLE(),
 		MemberRefs = IndexShortLEArray(8),
-		Word4A = IndexShortLE(),
-		Ref4ERow = IndexShortLE(),
-		Ref4E = IndexShortLE(),
+		Side = IndexShortLE(),
+		TargetKind = IndexShortLE(),
+		TargetRef = IndexShortLE(),
 		ActionRef = IndexShortLE(),
 		Word52 = IndexShortLE(),
-		Word54 = IndexShortLE(),
-		Word56 = IndexShortLE(),
+		OutOfActionFlag = IndexShortLE(),
+		OutOfActionOperation = IndexShortLE(),
 	};
 
 	// ==========================================================================================
@@ -319,32 +319,32 @@ public class Es1MissionFileTransformer : ByteTransformer<Es1MissionFile> {
 			case Es1Action e:
 				Words(w, e.GUID, e.ConditionRef, e.Word04, e.Type, e.Verb);
 				Words(w, e.AreaRefs);
-				Words(w, e.Word1A, e.Word1C);
+				Words(w, e.Flag, e.Operation);
 				break;
 			case Es1Mech e:
 				Words(w, e.GUID, e.ConditionRef, e.RandomTableKey, e.Word06);
 				Words(w, e.Words08);
 				w.Write(e.Type);
-				Words(w, e.Words32);
-				Words(w, e.PointRef, e.HeadingRef, e.Word4A, e.Word4C);
-				Words(w, e.Words4E);
-				Words(w, e.Word62, e.ActionRef64, e.ActionRef66, e.Word68);
+				Words(w, e.Weapons);
+				Words(w, e.PointRef, e.HeadingRef, e.OutOfActionFlag, e.OutOfActionOperation);
+				Words(w, e.Ammunition);
+				Words(w, e.Word62, e.EngagedActionRef, e.DefeatedActionRef, e.StartingCondition);
 				break;
 			case Es1Flyer e:
 				Words(w, e.GUID, e.ConditionRef, e.RandomTableKey, e.Word06);
 				Words(w, e.Words08);
-				Words(w, e.PointRef, e.HeadingRef, e.Type, e.Word36, e.Word38, e.ActionRef3A, e.ActionRef3C, e.Word3E);
+				Words(w, e.PointRef, e.HeadingRef, e.Type, e.OutOfActionFlag, e.OutOfActionOperation, e.EngagedActionRef, e.DefeatedActionRef, e.Word3E);
 				break;
 			case Es1Base e:
-				Words(w, e.GUID, e.ConditionRef, e.RandomTableKey, e.Word06, e.Type, e.PointRef, e.HeadingRef, e.Word0E, e.Word10,
-					e.ActionRef12, e.ActionRef14, e.Word16);
+				Words(w, e.GUID, e.ConditionRef, e.RandomTableKey, e.Word06, e.Type, e.PointRef, e.HeadingRef, e.OutOfActionFlag, e.OutOfActionOperation,
+					e.EngagedActionRef, e.DefeatedActionRef, e.StartingCondition);
 				break;
 			case Es1Group e:
 				Words(w, e.GUID, e.ConditionRef, e.Word04);
 				Words(w, e.Words06);
-				Words(w, e.MemberKind, e.Word30, e.Word32, e.PointRef, e.HeadingRef, e.WaypointGroupRef);
+				Words(w, e.MemberKind, e.Formation, e.Order, e.PointRef, e.HeadingRef, e.WaypointGroupRef);
 				Words(w, e.MemberRefs);
-				Words(w, e.Word4A, e.Ref4ERow, e.Ref4E, e.ActionRef, e.Word52, e.Word54, e.Word56);
+				Words(w, e.Side, e.TargetKind, e.TargetRef, e.ActionRef, e.Word52, e.OutOfActionFlag, e.OutOfActionOperation);
 				break;
 			default:
 				throw new ArgumentException($"A {record.GetType().Name} is not a record of ES1's rows with a GUID.", nameof(record));
