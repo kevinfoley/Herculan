@@ -17,7 +17,7 @@ internal sealed class MissionSettingsWindow {
 	private const float StartHeight = 640f;
 
 	private readonly Func<string> _name;
-	private const string RetailLabel = "Retail and HERCULAN";
+	private const string VanillaLabel = "Vanilla and HERCULAN";
 	private const string HerculanOnlyLabel = "HERCULAN only";
 
 	private readonly TheaterChanger _theaters;
@@ -116,19 +116,19 @@ internal sealed class MissionSettingsWindow {
 		_debrief.Draw();
 	}
 
-	// Whether the mission is meant for retail too or for HERCULAN alone (PlayableInEditor).
+	// Whether the mission is meant for vanilla too or for HERCULAN alone (PlayableInEditor).
 	private void DrawPlayableIn() {
 		bool herculanOnly = _playableIn.HerculanOnly;
 		string? why = _playableIn.WhyFixed;
 		ImGui.AlignTextToFramePadding();
 		ImGui.Text("Playable in:");
-		EditorText.Tooltip("With \"HERCULAN only\" selected, the limits shown in the lower-left corner of the viewport" +
-			"are not enforced. Retail can still load the mission, but will crash if a limit is exceeded.");
+		EditorText.Tooltip("With \"HERCULAN only\" selected, the limits shown in the lower-left corner of the viewport " +
+			"are not enforced. Vanilla can still load the mission, but will crash if a limit is exceeded.");
 		ImGui.SameLine();
 		ImGui.BeginDisabled(why != null);
 		ImGui.SetNextItemWidth(-1f);
-		if (EditorText.BeginCombo("##playableIn", herculanOnly ? HerculanOnlyLabel : RetailLabel)) {
-			if (ImGui.Selectable(RetailLabel, !herculanOnly) && herculanOnly) {
+		if (EditorText.BeginCombo("##playableIn", herculanOnly ? HerculanOnlyLabel : VanillaLabel)) {
+			if (ImGui.Selectable(VanillaLabel, !herculanOnly) && herculanOnly) {
 				_playableIn.Request(false);
 			}
 

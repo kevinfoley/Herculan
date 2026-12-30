@@ -38,7 +38,7 @@ internal static class ProblemText {
 			MissionCheckKind.MissingRecord =>
 				$"{who} references a missing {Thing(found.RefersTo)}.",
 			MissionCheckKind.NoTarget =>
-				$"{who} has no target chosen under \"Fires when\", so it tests nothing in the mission: choose one there.",
+				$"{who} has no target chosen under \"Activates when\", so it tests nothing in the mission: choose one there.",
 			MissionCheckKind.MessageNeverPosted =>
 				$"{who} never sends its message: HQ sends it once for each campaign variable the trigger sets, and it sets none. "
 				+ "Add one with \"Add...\" > \"Set a campaign variable\", or remove the message.",
@@ -66,7 +66,7 @@ internal static class ProblemText {
 				+ "attacks, and it goes after no other enemy: choose an enemy under \"Target\", or \"Patrol\" under \"Does\".",
 			MissionCheckKind.EmptyInSomeStates =>
 				$"{who} has no members in the loads where they are absent, which the mission does not handle: a win or lose "
-				+ "condition, an order or a trigger that asks about the group can crash it or fire by mistake. Set \"Present "
+				+ "condition, an order or a trigger that asks about the group can crash it or activate by mistake. Set \"Present "
 				+ "when\" on the group instead of its members.",
 			MissionCheckKind.NeverWrittenOff when found.Value == ObjectiveEditing.StructureSubject =>
 				$"{who} can never come true: the structure it asks about can't be destroyed.",
@@ -79,16 +79,16 @@ internal static class ProblemText {
 				+ "\"Waits on\" set to the same trigger, or choose another arrival under \"Arrives\" in the trigger.",
 			MissionCheckKind.SkipArrayFull when found.Row == RouteRow =>
 				$"{who} is over maximum waypoint limit ({SkipArrayLimits.Cap(RouteRow)}) by "
-				+ $"{found.Value - SkipArrayLimits.Cap(RouteRow)}, so in retail the mission crashes as it loads: remove waypoints.",
+				+ $"{found.Value - SkipArrayLimits.Cap(RouteRow)}, so in vanilla the mission crashes as it loads: remove waypoints.",
 			MissionCheckKind.SkipArrayFull =>
 				$"Over maximum {Thing(found.Row)} limit ({SkipArrayLimits.Cap(found.Row)}) by "
-				+ $"{found.Value - SkipArrayLimits.Cap(found.Row)}, so in retail the mission crashes as it loads: {Fewer(found.Row)}.",
+				+ $"{found.Value - SkipArrayLimits.Cap(found.Row)}, so in vanilla the mission crashes as it loads: {Fewer(found.Row)}.",
 			MissionCheckKind.MapMarkersFull =>
-				$"Over maximum map marker limit ({MapMarkerLimits.Cap}) by {found.Value - MapMarkerLimits.Cap}, so in retail the "
+				$"Over maximum map marker limit ({MapMarkerLimits.Cap}) by {found.Value - MapMarkerLimits.Cap}, so in vanilla the "
 				+ "mission crashes as it starts: remove HERCs, flyers, structures or vehicles, or waypoints from the route of the "
 				+ "squad's first order.",
 			MissionCheckKind.ObjectsFull =>
-				$"Over maximum object limit ({ObjectLimits.Cap}) by {found.Value - ObjectLimits.Cap}, so in retail the mission can "
+				$"Over maximum object limit ({ObjectLimits.Cap}) by {found.Value - ObjectLimits.Cap}, so in vanilla the mission can "
 				+ "crash soon after it starts: remove HERCs, flyers, structures or vehicles.",
 			MissionCheckKind.DataLinkNoTarget =>
 				$"{who} has no order with a target, and \"Squad target handling\" is "
@@ -96,7 +96,7 @@ internal static class ProblemText {
 				+ "one of its orders a target under \"Target\", or choose another squad target handling.",
 			MissionCheckKind.ArmedVehicleInConvoy =>
 				$"{who} is led by a ground vehicle and has a {names.TypeName(new ObjectKey(BaseRow, (short)found.Value))} in it, so in "
-				+ "retail the mission crashes: move that vehicle into a group led by a building, or set \"Playable in\" to "
+				+ "vanilla the mission crashes: move that vehicle into a group led by a building, or set \"Playable in\" to "
 				+ "\"HERCULAN only\" in Mission Settings > General.",
 			_ => found.Message,
 		};

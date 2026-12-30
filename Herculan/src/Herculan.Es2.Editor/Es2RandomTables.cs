@@ -19,7 +19,7 @@ internal sealed class Es2RandomTables : RandomTables {
 		"No effect in play: the player pilots the Herc Type chosen on the practice screen.");
 
 	// A practice or demo mission's load leaves the last squadmate listed behind (a retail bug).
-	private static readonly RandomTableUnused LeftBehind = new("Not used: the last squadmate listed stays behind (a retail bug).");
+	private static readonly RandomTableUnused LeftBehind = new("Not used: the last squadmate listed stays behind (a vanilla bug).");
 
 	// A squadmate past a gap in group 0's member slots, which no squad build reads.
 	private static readonly RandomTableUnused AfterGap = new("Not used: it comes after a gap in the squad's list.");

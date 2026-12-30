@@ -159,9 +159,9 @@ internal sealed class TriggerThenCountdowns {
 		ImGui.TextUnformatted(MeasureText.Duration(seconds));
 		var fired = TimerEditing.Fired(Source, countdown).Where(trigger => trigger != -1).ToList();
 		ImGui.AlignTextToFramePadding();
-		ImGui.Text(fired.Count > 0 ? "then fires:" : "then fires nothing yet.");
+		ImGui.Text(fired.Count > 0 ? "then activates:" : "then activates nothing yet.");
 
-		// The first beside "then fires:", the rest one per line: a second on the same line would have no room left.
+		// The first beside "then activates:", the rest one per line: a second on the same line would have no room left.
 		for (int i = 0; i < fired.Count; i++) {
 			short trigger = fired[i];
 			if (i == 0) {
@@ -200,7 +200,7 @@ internal sealed class TriggerThenCountdowns {
 		ImGui.EndDisabled();
 		EditorText.Tooltip(own != -1 ? "Deletes the countdown and what happens when it runs out."
 			: TimerEditing.Fired(Source, countdown).Any(trigger => trigger != -1)
-				? "Deletes the countdown. The triggers it fires stay in the mission, but it no longer fires them."
+				? "Deletes the countdown. The triggers it activates stay in the mission, but it no longer activates them."
 				: "Deletes the countdown.");
 		DrawConfirm(guid, countdown);
 	}

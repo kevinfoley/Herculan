@@ -59,7 +59,7 @@ public sealed class EditorSettingsPanel {
 				_settings.CybridLoadouts = CybridLoadouts.Vanilla;
 			}
 
-			EditorText.Tooltip("Each Cybrid hardpoint offers the weapons retail missions fit on it.");
+			EditorText.Tooltip("Each Cybrid hardpoint offers the weapons vanilla missions fit on it.");
 			ImGui.SameLine();
 			if (ImGui.RadioButton("Unrestricted", _settings.CybridLoadouts == CybridLoadouts.Unrestricted)) {
 				_settings.CybridLoadouts = CybridLoadouts.Unrestricted;

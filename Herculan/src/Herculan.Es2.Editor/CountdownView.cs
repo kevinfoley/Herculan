@@ -85,7 +85,7 @@ internal sealed class CountdownView {
 	// of the mission's. A slot left empty between two filled ones is not shown: the countdown fires every filled slot.
 	private void DrawFired(short guid, bool locked) {
 		ImGui.Spacing();
-		ImGui.Text("When it runs out, fires:");
+		ImGui.Text("When it runs out, activates:");
 		ImGui.Indent();
 		var fired = TimerEditing.Fired(_editor.Source, guid);
 		bool any = false;
@@ -114,7 +114,7 @@ internal sealed class CountdownView {
 		}
 
 		if (!any) {
-			EditorText.Note("No trigger yet: it fires nothing.");
+			EditorText.Note("No trigger yet: it activates nothing.");
 		}
 
 		string? why = _editor.WhyNoAddFired(guid);
@@ -137,7 +137,7 @@ internal sealed class CountdownView {
 		ImGui.EndDisabled();
 		EditorText.Reason(why);
 		if (any) {
-			EditorText.Note("It fires every one of them at once.");
+			EditorText.Note("It activates every one of them at once.");
 		}
 
 		ImGui.Unindent();

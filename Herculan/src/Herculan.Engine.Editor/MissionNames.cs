@@ -252,7 +252,7 @@ public abstract class MissionNames {
 			return $"{Who(action)} enters area {Alternatives(numbers)}";
 		}
 
-		return CauseWithoutAreas(guid) ?? "nothing fires it";
+		return CauseWithoutAreas(guid) ?? "nothing activates it";
 	}
 
 	/// <summary>

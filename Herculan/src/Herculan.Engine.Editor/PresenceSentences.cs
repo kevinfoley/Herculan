@@ -103,7 +103,7 @@ public sealed class PresenceSentences(CampaignVariableLabels labels) {
 			MissionSchema.GroupRow => "campaign variables set when every member is destroyed or immobilized",
 			_ => "campaign variables set when destroyed",
 		}, true),
-		RecordAspect.FiredTriggers => ("triggers fired when engaged or defeated", true),
+		RecordAspect.FiredTriggers => ("triggers activated when engaged or defeated", true),
 		RecordAspect.Members => ("members", true),
 		RecordAspect.Orders => ("orders", true),
 		RecordAspect.Formation => ("formation", false),

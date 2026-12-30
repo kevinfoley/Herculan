@@ -104,8 +104,8 @@ internal sealed class Es2TriggerView(Es2MissionIndex index, Es2ActionEditor edit
 			if (start != -1) {
 				ImGui.TextUnformatted($"{delay} after");
 				ImGui.SameLine();
-				links.Trigger(start, EditorText.AfterRoom(" fires,"));
-				EditorText.After(" fires,");
+				links.Trigger(start, EditorText.AfterRoom(" activates,"));
+				EditorText.After(" activates,");
 			} else {
 				EditorText.Wrapped($"{delay} after the mission starts,");
 			}
@@ -121,7 +121,7 @@ internal sealed class Es2TriggerView(Es2MissionIndex index, Es2ActionEditor edit
 	}
 
 	/// <inheritdoc/>
-	protected override string NothingFires => "Nothing fires it. Add an area below, add it to a countdown's \"When it runs out, fires\", or pick it "
+	protected override string NothingFires => "Nothing activates it. Add an area below, add it to a countdown's \"When it runs out, activates\", or pick it "
 		+ "as an object's \"When engaged, activates\" or \"When defeated, activates\".";
 
 	/// <inheritdoc/>

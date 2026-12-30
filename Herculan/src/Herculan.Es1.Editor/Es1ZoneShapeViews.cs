@@ -138,7 +138,7 @@ internal sealed class Es1ZoneShapeView(Es1ZoneShapeEditor editor, Func<Es1ZoneSc
 
 		// The Delete key asks for a delete where the button cannot.
 		EditorText.Reason(editor.Failure, "Not changed: ");
-		EditorText.Note("The original game cannot play a mission that has its own zone.");
+		EditorText.Note("Vanilla cannot play a mission that has its own zone.");
 		return true;
 	}
 

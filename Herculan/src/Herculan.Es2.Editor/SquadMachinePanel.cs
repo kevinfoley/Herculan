@@ -122,7 +122,7 @@ internal sealed class SquadMachinePanel {
 			return null;
 		}
 
-		const string bug = "In a practice mission or \"INSTANT ACTION\", the last squadmate listed stays behind (a retail bug), so ";
+		const string bug = "In a practice mission or \"INSTANT ACTION\", the last squadmate listed stays behind (a vanilla bug), so ";
 		return squadmates switch {
 			1 => bug + "this squadmate does not appear in the mission and the player goes alone.",
 			2 => bug + "only the first of these appears in the mission.",
@@ -148,7 +148,7 @@ internal sealed class SquadMachinePanel {
 			ImGui.TextWrapped("Cannot be removed while these reference or need it:");
 			References?.Invoke(names);
 			if (ownActions) {
-				ImGui.TextWrapped("A trigger it fires when engaged or defeated");
+				ImGui.TextWrapped("A trigger it activates when engaged or defeated");
 			}
 		} else {
 			EditorText.Reason(reason, "Cannot be removed: ");

@@ -33,7 +33,7 @@ internal sealed class Es1TriggerView(MissionIndex index, ActionEditor editor, Se
 
 	/// <inheritdoc/>
 	protected override string NothingFires =>
-		"Nothing fires it. Add an area below, or pick it as an object's \"When engaged, activates\" or \"When defeated, activates\".";
+		"Nothing activates it. Add an area below, or pick it as an object's \"When engaged, activates\" or \"When defeated, activates\".";
 }
 
 /// <summary>

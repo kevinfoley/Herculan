@@ -141,7 +141,7 @@ public sealed class GroupSection(MissionIndex index, SelectionState selection, M
 	private void DrawGroup(PlannedGroup group) {
 		var members = _index.MembersOf(group.Guid);
 		string waiting = group.Waiting && _index.Action(group.DeploymentAction) is { } action
-			? $", arrives when trigger {action.Number} fires"
+			? $", arrives when trigger {action.Number} activates"
 			: string.Empty;
 
 		var flags = ImGuiTreeNodeFlags.OpenOnArrow | ImGuiTreeNodeFlags.SpanAvailWidth;

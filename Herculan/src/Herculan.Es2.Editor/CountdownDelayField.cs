@@ -41,5 +41,5 @@ internal sealed class CountdownDelayField {
 
 	/// <summary>The note under the field: the delay in hours, minutes and seconds, and the field's bounds.</summary>
 	public static string Note(short seconds) =>
-		$"{MeasureText.Duration(seconds)}. At most {TimerEditing.MaxDelay} s (about 9 hours); 0 fires at once.";
+		$"{MeasureText.Duration(seconds)}. At most {TimerEditing.MaxDelay} s (about 9 hours); 0 activates at once.";
 }

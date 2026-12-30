@@ -111,7 +111,7 @@ internal sealed class Es2MachineFitter(Es2MissionDocument source, EditHistory hi
 
 		return !HercGroups.IsCybrid(chassis) ? "The install has no arming layout for this chassis, so its weapons are not changed here."
 			: !_cybrid.HasMissions ? "The install's archives hold no mission to take this chassis's weapons from, so they are not changed here."
-			: "No retail mission fits a weapon on this hardpoint, so it is not changed here.";
+			: "No vanilla mission fits a weapon on this hardpoint, so it is not changed here.";
 	}
 
 	/// <inheritdoc cref="CybridWeapons.Unrestricted"/>

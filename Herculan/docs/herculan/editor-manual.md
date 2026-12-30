@@ -8,27 +8,27 @@ Every unit in a mission belongs to a group. A group holds one kind of unit: HERC
 
 ### Working through orders
 
-A group works through up to ten orders in turn. It moves on to the next order when the current one is done, or when that order's "Ends when" trigger fires, and it stays on its last order. The group walks only its first order's route, whatever routes its later orders name, and that is the route it can start on under "Starts at". [What each order attacks](#what-each-order-attacks) says what each order does.
+A group works through up to ten orders in turn. It moves on to the next order when the current one is done, or when that order's "Ends when" trigger activates, and it stays on its last order. The group only ever walks its first order's route; the routes of later orders are ignored. "Starts at" can place the group at the start of that route. [What each order attacks](#what-each-order-attacks) says what each order does.
 
 [Where members stand](editor-manual-shared.md#where-members-stand)
 
-### What only some formations and units do
+### Special cases
 
 - The player's squad's formation cannot be changed.
 - A structure group's formation has a fixed number of places. Members past that number stand on the group's position.
 - Some structure formations also turn the structure standing on a place, which the diagram shows as the direction of that place's line.
-- A ground vehicle does not stay at a position of its own: the first vehicle that is not destroyed or immobilized drives the group's route, and the others drive to their places in the formation around it.
+- Ground vehicles do not stay at positions of their own. The first vehicle that is not destroyed or immobilized drives the group's route, and the others drive to their places in the formation around it.
 - Flyers follow their leader in formation under "Travel" too.
 
-A structure group can also lay a **base pad**: a concrete pad painted over the ground tile under the group, with the ground under it levelled. Its structures then stand at a fixed spot in that tile. Only some structure formations have a base pad, and picking one without a pad stops the group laying one.
+A structure group can also lay a **base pad**: a concrete pad painted over the ground tile under the group, with the ground under it levelled. Its structures then stand at a fixed spot in that tile. Only some structure formations have a base pad, and choosing a formation without one removes the pad.
 
 ### How fast HERCs walk
 
-A HERC's "Cruise speed" sets how fast it walks when it is not fighting. "Default" is the speed almost every retail HERC uses, and it is well below top speed for the fast chassis: a MAVERICK walks at about two fifths of its top speed, and an OUTLAW or TOMAHAWK runs at about three fifths. The slider shows each setting as km/h on level ground for the HERC's chassis. A HERC walks rather than runs below a speed set by its chassis, and running covers about twice the ground, so the slider jumps where the HERC starts to run.
+A HERC's "Cruise speed" sets how fast it walks when it is not fighting. "Default" is the speed almost every vanilla HERC uses, and it is well below top speed for the fast chassis: a MAVERICK walks at about two fifths of its top speed, and an OUTLAW or TOMAHAWK runs at about three fifths. The slider shows each setting as km/h on level ground for the HERC's chassis. A HERC walks rather than runs below a speed set by its chassis, and running covers about twice the ground, so the slider jumps where the HERC starts to run.
 
 [Whose "Cruise speed" counts](editor-manual-shared.md#whose-cruise-speed-counts)
 
-"Follow" is another order that each member carries out by itself.
+Under "Follow", as under "Travel", each member walks at its own "Cruise speed".
 
 ## Drop pods
 
@@ -48,23 +48,23 @@ The pod aims 900 m from the player. At that distance, "straight ahead of the pla
 
 ### When the player is near the edge of the map
 
-Nothing stops a pod from aiming past the edge of the terrain. Past the east or west edge, the pod lands off the map, where no terrain is drawn, and its unit is stranded there: it can shoot but never move. Past the north or south edge, the original game freezes, while HERCULAN drops the pod off the map instead. Keep each drop pod trigger to places where the player is more than 900 m from every edge of the terrain.
+Nothing stops a pod from aiming past the edge of the terrain. Past the east or west edge, the pod lands off the map, where no terrain is drawn, and its unit is stranded there: it can shoot but never move. Past the north or south edge, vanilla freezes, while HERCULAN drops the pod off the map instead. Place drop pod triggers only where the player will be more than 900 m from every edge of the terrain.
 
 ## Budgets
 
-The bottom-left corner of the viewport shows vanilla limits and the current mission's usage of those limits. Note that objects which are only included in the mission conditionally (e.g. a group that only is included when a campaign variable has a certain value) are always counted towards the budget displayed in the Editor, but in retail they would only count against the budget when actually loaded in the mission. See [How missions are loaded](editor-manual-shared.md#how-missions-are-loaded).
+The bottom-left corner of the viewport shows vanilla's limits and how much of each the mission uses. Conditional objects always count here, but in vanilla they count only when they are loaded. See [How missions are loaded](editor-manual-shared.md#how-missions-are-loaded).
 
 - **HERCs, Flyers and Buildings & vehicles** count the units the mission places. The player and each squadmate take two HERC slots each. Structures and ground vehicles share one budget. The editor does not add a unit past its limit unless the mission is [playable in HERCULAN only](#playable-in-herculan-only).
-- **Objects** counts every HERC, flyer, structure and ground vehicle the mission places, the squad's included. In retail, past the limit the mission can crash soon after it starts. HERCULAN runs it.
+- **Objects** counts every HERC, flyer, structure and ground vehicle the mission places, the squad's included. In vanilla, past the limit the mission can crash soon after it starts. HERCULAN runs it.
 - **Positions** and **Map markers** are explained below.
 
-Every one of these limits is retail's alone: HERCULAN has none of them.
+These limits apply only to vanilla. HERCULAN has none.
 
 [Positions](editor-manual-shared.md#positions)
 
 ### The limit on positions
 
-A shared position counts once, and an [unused position](editor-manual-shared.md#unused-positions) counts until it is removed. In retail, a mission with more positions than the limit crashes on load. HERCULAN does not have a limit.
+A shared position counts once, and an [unused position](editor-manual-shared.md#unused-positions) counts until it is removed. In vanilla, a mission with more positions than the limit crashes on load.
 
 [Unused positions](editor-manual-shared.md#unused-positions)
 
@@ -76,15 +76,15 @@ The heads-down map shows a marker for each of these:
 - each waypoint of the player's route after the first, up to nine;
 - the nav marker.
 
-In retail, a mission that needs more markers than the limit crashes as it starts. HERCULAN runs it and shows every marker.
+In vanilla, a mission that needs more markers than the limit crashes as it starts. HERCULAN shows every marker.
 
 ### Playable in HERCULAN only
 
-Mission Settings > General > "Playable in" chooses between "Vanilla and HERCULAN", the default, and "HERCULAN only". A mission playable only in HERCULAN is held to none of the limits above, and Problems does not list a MOBILE MISSILE in a group led by a ground vehicle, which crashes retail alone. Retail ignores the setting and still loads the mission, but if any vanilla limits are exceeded, the game will crash.
+Mission Settings > General > "Playable in" chooses between "Vanilla and HERCULAN", the default, and "HERCULAN only". None of the limits above apply to a mission playable only in HERCULAN. Problems also stops listing a MOBILE MISSILE in a group led by a ground vehicle, which crashes only vanilla. Vanilla ignores the setting and still loads the mission, but if any of its limits are exceeded, the game will crash.
 
-Switching back to "Retail and HERCULAN" deletes nothing. Problems lists each limit the mission is over, and the editor adds no more units of a kind that is over its limit.
+Switching back to "Vanilla and HERCULAN" deletes nothing. Problems lists each limit the mission is over, and the editor adds no more units of a kind that is over its limit.
 
-The setting is saved in the `.MSN`, after the last of the records retail reads. A mission file that ends partway through its win and lose conditions, as retail's `DEMO2` does, cannot carry it.
+The setting is saved in the `.MSN`, after the last of the records vanilla reads. A mission file that ends partway through its win and lose conditions, as vanilla's `DEMO2` does, cannot carry it.
 
 ## The mission zone
 
@@ -94,7 +94,7 @@ The **mission zone** is the rectangle around all of the mission's [positions](ed
 |---|---|---|
 | White | The mission zone's edge | The heads-down map draws this edge as its red border. A player who crosses it is warned "Approaching mission zone boundary". |
 | Blue | 360 m outside the mission zone | The edge of the heads-down map. The map shows terrain up to here, and the player cannot pan it any further. |
-| Red | 660 m outside the mission zone | A player who crosses it has the mission aborted: "Rules of engagement violated. Mission aborted." |
+| Red | 660 m outside the mission zone | Crossing it aborts the mission: "Rules of engagement violated. Mission aborted." |
 
 [What changes the mission zone](editor-manual-shared.md#what-changes-the-mission-zone)
 
@@ -131,7 +131,7 @@ As soon as a Cybrid with its radar on comes within 840 m of the player and has a
 - **The player's squadmates** follow the player's radar commands.
 - **Other HERCs** follow their "Radar" setting while they carry out their order. "On" keeps the radar on. "Off outside a fight" keeps it off. Whatever the setting, a HERC's radar is on while it fights, and a HERC under "Travel" or "Follow" also switches it on while it is watching an enemy.
 - **Listening posts and radar towers** always have their radar on.
-- **Aircraft** have their radar off while they fly their route.
+- **Flyers** have their radar off while they fly their route.
 
 ## What each order attacks
 
@@ -153,7 +153,7 @@ A HERC looks only for enemies it is aware of, and looks again about every 5 seco
 
 - When a group's leader starts a fight, every other member joins it, each choosing its own target.
 - Under every order except "Sleep" and "Ram", a HERC that is shot fights back, usually against whoever shot it. A guard instead takes the enemy HERC nearest its post ([Guard](#guard)).
-- A fighting HERC chooses its target again about every 24 seconds, from the enemies it is aware of within 600 m. Under "Search and destroy", it switches to its "Target" if it is aware of it within 6,000 m. The fight ends when it finds nothing. Under "Travel" and "Follow" it ends at that point anyway ([Travel and Follow](#travel-and-follow)).
+- A fighting HERC chooses its target again about every 24 seconds, from the enemies it is aware of within 600 m. Under "Search and destroy", it switches to its "Target" if it is aware of it within 6,000 m. The fight ends when it finds nothing. Under "Travel" and "Follow", the fight ends at that point even if there are enemies left ([Travel and Follow](#travel-and-follow)).
 
 ### Patrol
 
@@ -170,11 +170,11 @@ Each member holds a **post**:
 - With a "Target", the post is the "Target"'s position. When the "Target" is a group, the post is the position of its first member.
 - With no "Target", the post is the first waypoint of the group's route.
 
-Guards stand between 60 m and 180 m from the post, facing outward, and walk back when they are further away. Each guard looks for the enemy HERC nearest the post, measuring along the ground from the post rather than from itself: within 540 m with a "Target", and within 5,880 m without one. It prefers HERCs that fewer others are already attacking. Guards do not go after structures, vehicles or aircraft by choice; they attack one only when it shoots them and no enemy HERC is within reach. A guard chases its target for about 24 seconds, then returns to guarding and looks again at once.
+Guards stand between 60 m and 180 m from the post, facing outward, and walk back when they are further away. Each guard looks for the enemy HERC nearest the post, measuring along the ground from the post rather than from itself: within 540 m with a "Target", and within 5,880 m without one. It prefers HERCs that fewer others are already attacking. Guards do not go after structures, vehicles or flyers by choice; they attack one only when it shoots them and no enemy HERC is within reach. A guard chases its target for about 24 seconds, then returns to guarding and looks again at once.
 
 > **A "Guard" with no "Target" covers the whole map.** Once an enemy HERC is on radar, every such guard leaves its post and goes after it, wherever it is. Give the order a "Target" to keep the guards close to their post.
 
-> **A "Guard" with a "Target" can end at the start of the mission.** The order ends once its "Target" is destroyed, or once no enemy group's current order names the same "Target". That enemy group must also still have a member that is not destroyed, immobilized or left with no working weapon. In most missions no enemy group names it, so the order ends the moment the mission starts and the group moves straight on to its next order. A "Guard" that is the group's last order is not affected: the group keeps guarding.
+> **A "Guard" with a "Target" can end at the start of the mission.** The order ends once its "Target" is destroyed, or once no enemy group is on an order with the same "Target". An enemy group counts only while it has a member that can still move and shoot. In most missions no enemy group has the same "Target", so the order ends the moment the mission starts and the group moves straight on to its next order. A "Guard" that is the group's last order is not affected: the group keeps guarding.
 
 ### Travel and Follow
 
@@ -188,17 +188,17 @@ Each member picks the most suitable enemy it is aware of within 600 m, picks aga
 
 The group stands still, attacks nothing and ignores being shot. Its radar follows its "Radar" setting, so a sleeping HERC with its radar "On" still puts nearby enemies on radar.
 
-### Aircraft
+### Flyers
 
-- **Patrol:** the flight's leader looks about every 2.4 seconds for any HERC, vehicle or structure it is aware of within 600 m. Aircraft do not attack other aircraft. The whole flight attacks the leader's target together.
+- **Patrol:** the flight's leader looks about every 2.4 seconds for any HERC, vehicle or structure it is aware of within 600 m. Flyers do not attack other flyers. The whole flight attacks the leader's target together.
 - **Search and destroy:** as for a patrol, but only the order's "Target", within 6,000 m.
 - **Travel:** the flight flies its route and attacks nothing.
 
-Being shot does not make an aircraft fight back.
+Being shot does not make a flyer fight back.
 
 ### Gun towers and missile towers
 
-A tower picks an enemy HERC, vehicle or aircraft it is aware of within 360 m, and picks again about every 5 seconds. It fires only at targets within 240 m, in bursts of about 5 seconds separated by pauses of about 5 seconds. Being shot does not make a tower change its target.
+A tower picks an enemy HERC, vehicle or flyer it is aware of within 360 m, and picks again about every 5 seconds. It fires only at targets within 240 m, in bursts of about 5 seconds separated by pauses of about 5 seconds. Being shot does not make a tower change its target.
 
 ["When engaged, activates" triggers](editor-manual-shared.md#when-engaged-activates-triggers)
 
@@ -208,27 +208,25 @@ While the player's ECM jams a unit, that unit's trigger cannot activate.
 
 [How missions are loaded](editor-manual-shared.md#how-missions-are-loaded)
 
-Objectives can be conditional too.
-
 ### Limits and conditional content
+
+Objectives can be conditional too.
 
 The simulator's limits, such as the maximum of 112 objects in the scene, do not apply when the MSN file is being parsed. This means that a MSN file which exceeds some of retail's simulator limits can technically still be valid with properly configured conditionals. For example, a MSN could have 130 objects, but 20 of them only load when a particular campaign variable is `1` and 25 of them only load when the same variable is `2`. This way, the total number of objects that reaches the simulator is never more than 112.
 
-The Mission Editor does *not* take conditionals into account when calculating whether limits have been exceeded. It is technically possible to build a mission which the Editor says exceeds the limits, but that will actually play correctly in retail. This requires great care and is not recommended. Most retail missions do not come anywhere close to the limits.
-
-Limits do not apply in HERCULAN Engine.
+The Mission Editor does *not* take conditionals into account when calculating whether limits have been exceeded. A mission can therefore play correctly in vanilla even though the editor says it is over a limit. This takes great care and is not recommended. Most vanilla missions do not come anywhere close to the limits.
 
 ## Terrain
 
-A mission is played on a terrain: one of the original game's "zones", or a custom terrain made using the Mission Editor. **File > New mission** offers both under "Terrain". **Mission Settings > Terrain** shows the zone the mission is played in, and can be used to import or export heightmap. The terrain's texture is determined by the selected theater (each Sector in the vanilla campaign has its own theater).
+A mission is played on a terrain: one of vanilla's "zones", or a custom terrain made using the Mission Editor. **File > New mission** offers both under "Terrain". **Mission Settings > Terrain** shows the zone the mission is played in, and can be used to import or export a heightmap. The terrain's texture is determined by the selected theater (each Sector in the vanilla campaign has its own theater).
 
 A **heightmap image** is a grayscale picture of the ground seen from above, north at the top: a PNG, or a raw 8-bit file (one byte per pixel, no header). It is 128×128 or 256×256 pixels, and each pixel is one patch of ground. Black is the lowest ground and white the highest. An image of another size, or with any colored pixel, is refused: resize or convert it in an image editor first.
 
 - **Cell size** is how wide the patch of ground under each pixel of the heightmap is, from 24.6 m to 196.6 m. A 256-pixel image with 49.2 m cells makes a terrain 12.6 km across.
-- **Highest point** is how far above black ground white ground stands. This depends on cell size.
+- **Highest point** is the height difference between black and white. Its maximum depends on the cell size.
 
-When the terrain is replaced by one of another size, everything in the mission moves with the terrain's center. Everything in the mission zone will be vertically aligned to the new terrain (with flyers keeping their relative height from the terrain). A custom mission's custom terrain is saved alongside the `.MSN` with two files, a `.DAT` and a `.DBA`.
+When the terrain is replaced by one of another size, everything in the mission moves with the terrain's center. Everything is then set on the new ground, and flyers keep their height above it. A custom mission's custom terrain is saved alongside the `.MSN` with two files, a `.DAT` and a `.DBA`.
 
-**Sculpting.** Terrain can be manually shaped in the Mission Editor using the Toolbox's "Sculpt Terrain" tab. While this tab is active, clicking and dragging in the 3D view manipulates ("sculpts") the terrain in a circle around the cursor (the "brush"). There are several sculpting modes. While sculpting, the terrain's original shape is shown, without the flattening that is applied by buildings in the mission zone.
+**Sculpting.** Terrain can be manually shaped in the Mission Editor using the Toolbox's "Sculpt Terrain" tab. While this tab is active, dragging in the 3D view reshapes the ground under the brush, a circle around the cursor. There are several sculpting modes. While sculpting, the terrain's original shape is shown, without the flattening that is applied by buildings in the mission zone.
 
 [Sharing a mission](editor-manual-shared.md#sharing-a-mission)

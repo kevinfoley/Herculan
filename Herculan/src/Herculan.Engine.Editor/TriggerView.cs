@@ -122,7 +122,7 @@ public abstract class TriggerView(MissionIndex index, ActionEditor editor, Selec
 		}
 
 		ImGui.Indent();
-		EditorText.Wrapped($"Fires when {Subject(type)} enters:");
+		EditorText.Wrapped($"Activates when {Subject(type)} enters:");
 		DrawTargetLink(guid, type);
 
 		foreach (short area in FilledAreas(guid)) {
@@ -141,10 +141,10 @@ public abstract class TriggerView(MissionIndex index, ActionEditor editor, Selec
 		? index.Layout.Schema.ActionType.Get(entry.Fields)
 		: null;
 
-	// "Fires when", whose position its areas test as one choice of the kinds, and for a kind that tests a particular record,
+	// "Activates when", whose position its areas test as one choice of the kinds, and for a kind that tests a particular record,
 	// which one, in a second choice under it.
 	private void DrawWho(short guid, short type, bool locked) {
-		ImGui.Text("Fires when:");
+		ImGui.Text("Activates when:");
 		ImGui.SetNextItemWidth(-1f);
 		ImGui.BeginDisabled(locked);
 		if (EditorText.BeginCombo("##who", Who(type))) {
@@ -217,11 +217,11 @@ public abstract class TriggerView(MissionIndex index, ActionEditor editor, Selec
 		EditorText.Reason(why);
 	}
 
-	// With no area, "Fires when" is what fires it, in place of whose position its areas test: the game's own kinds of record, and
+	// With no area, "Activates when" is what fires it, in place of whose position its areas test: the game's own kinds of record, and
 	// each object firing it when engaged or defeated, as links; with nothing, an emphasized note that nothing does. Then "Add an
 	// area", whose first area brings in the choice of whose position (DrawWho). The stored kind and target are left as they are.
 	private void DrawFiredWithoutArea(short guid, bool locked) {
-		ImGui.Text("Fires when:");
+		ImGui.Text("Activates when:");
 		ImGui.Indent();
 		var sources = index.Links(guid);
 		DrawOtherSources(guid, alone: true);
@@ -232,7 +232,7 @@ public abstract class TriggerView(MissionIndex index, ActionEditor editor, Selec
 
 		ImGui.Spacing();
 		DrawAddArea(guid, locked);
-		EditorText.Note("With an area, it also fires when someone enters it, and \"Fires when\" then chooses who.");
+		EditorText.Note("With an area, it also activates when someone enters it, and \"Activates when\" then chooses who.");
 		ImGui.Unindent();
 	}
 
@@ -276,7 +276,7 @@ public abstract class TriggerView(MissionIndex index, ActionEditor editor, Selec
 		}
 
 		ImGui.Spacing();
-		ImGui.Text("Also fired by:");
+		ImGui.Text("Also activated by:");
 		ImGui.Indent();
 		DrawOtherSources(guid, alone: false);
 		DrawFiringObjects(sources, ", when ");

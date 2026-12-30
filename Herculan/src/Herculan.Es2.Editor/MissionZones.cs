@@ -16,7 +16,7 @@ internal sealed record ZoneChoice(short Zone, int Width, int Height) {
 	/// <summary>The zone, its size and the retail missions played in it: "Zone 502 (12.6 by 12.6 km): used by C5_02, C5_04".</summary>
 	public string Label =>
 		$"Zone {Zone} ({Kilometres(Width)} by {Kilometres(Height)} km): "
-		+ (UsedBy.Count > 0 ? $"used by {string.Join(", ", UsedBy)}" : "used by no retail mission");
+		+ (UsedBy.Count > 0 ? $"used by {string.Join(", ", UsedBy)}" : "used by no vanilla mission");
 
 	/// <summary>A distance in kilometers, to one decimal place.</summary>
 	/// <param name="worldUnits">The distance in world units.</param>

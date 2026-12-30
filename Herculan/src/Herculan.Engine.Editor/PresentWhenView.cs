@@ -286,7 +286,7 @@ public class PresentWhenView {
 
 		ImGui.PushID("leftEmpty");
 		EditorText.Problem("Where it is absent, its group has no members, which the mission does not handle: a win or lose "
-			+ "condition, an order or a trigger that asks about the group can crash it or fire by mistake.");
+			+ "condition, an order or a trigger that asks about the group can crash it or activate by mistake.");
 		string? why = _editor.WhyNoMoveToGroup(target, group);
 		ImGui.BeginDisabled(why != null);
 		if (ImGui.Button("Move \"Present when\" to its group")) {

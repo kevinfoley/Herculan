@@ -91,7 +91,7 @@ internal sealed class Es1MachineFitter(Es1MissionDocument source, EditHistory hi
 
 	/// <inheritdoc/>
 	public override string? WhyNoWeapons(int chassis, int mount) =>
-		offers.Offered(chassis, mount).Any() ? null : "No retail mission fits a weapon on this hardpoint, so it is not changed here.";
+		offers.Offered(chassis, mount).Any() ? null : "No vanilla mission fits a weapon on this hardpoint, so it is not changed here.";
 
 	/// <inheritdoc/>
 	public override IEnumerable<int> UnrestrictedWeaponsFor(int chassis) => offers.All;

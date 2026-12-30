@@ -13,7 +13,7 @@ namespace Herculan.Es1.Editor;
 internal sealed record Es1ZoneChoice(short Zone, IReadOnlyList<(int X, int Y)> Shapes, IReadOnlyList<string> UsedBy) {
 	/// <summary>The zone, how many shapes stand on it and the missions set in it: "Zone 12 (31 shapes): used by B0_C0_1A".</summary>
 	public string Label => $"Zone {Zone} ({Shapes.Count} shapes): "
-		+ (UsedBy.Count > 0 ? $"used by {string.Join(", ", UsedBy)}" : "used by no retail mission");
+		+ (UsedBy.Count > 0 ? $"used by {string.Join(", ", UsedBy)}" : "used by no vanilla mission");
 }
 
 /// <summary>

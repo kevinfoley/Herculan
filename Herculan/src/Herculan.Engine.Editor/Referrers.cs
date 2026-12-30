@@ -53,7 +53,7 @@ public abstract class ReferrerReader(MissionDocument document) {
 		return new Referrers([
 			.. Own(records),
 			.. Guids(actions).Select(guid => new Referrer(new ActionSelection(guid))),
-			.. Guids(fired ?? []).Select(guid => new Referrer(new ActionSelection(guid), "fired by it")),
+			.. Guids(fired ?? []).Select(guid => new Referrer(new ActionSelection(guid), "activated by it")),
 			.. groups,
 		], [.. Counted(templates, "template of a random table", "templates of random tables"), .. OwnCounts(records)]);
 	}

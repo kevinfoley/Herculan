@@ -117,7 +117,7 @@ public sealed class StartingConditionField {
 		}
 
 		EditorText.Note(current switch {
-			0 => "It starts already collapsed, showing its wreck where its type has one. Starting that way fires none of its "
+			0 => "It starts already collapsed, showing its wreck where its type has one. Starting that way activates none of its "
 				+ "triggers and sets no campaign variables.",
 			_ => $"It starts {100 - current}% damaged.",
 		});

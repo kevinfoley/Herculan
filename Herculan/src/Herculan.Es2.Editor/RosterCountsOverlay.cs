@@ -27,8 +27,8 @@ internal static class RosterCountsOverlay {
 
 	// What passing a roster's slots does, retail's slot arrays against HERCULAN's loader, which has none
 	// (docs/retail/formats/script-dat.md#the-two-pass-read--and-what-it-means-for-dbsim-keeps).
-	private const string PastRosterLimit = "In retail, past the limit the mission's load overwrites other data. HERCULAN has "
-		+ "no limit, but the editor adds none past it, so the mission stays playable in retail, unless Mission Settings > General "
+	private const string PastRosterLimit = "In vanilla, past the limit the mission's load overwrites other data. HERCULAN has "
+		+ "no limit, but the editor adds none past it, so the mission stays playable in vanilla, unless Mission Settings > General "
 		+ "has it playable in HERCULAN only.";
 
 	// Where a tooltip's text wraps, in pixels at 100% scale.
@@ -59,15 +59,15 @@ internal static class RosterCountsOverlay {
 			+ PastRosterLimit);
 		Count(layout, "Positions", SkipArrayLimits.Count(layout, PointRow), SkipArrayLimits.Cap(PointRow));
 		Tooltip("Every position a group, object, waypoint or trigger area stands on, under any condition, a shared one "
-			+ "counted once, and every position left unused, which Edit > \"Remove unused positions\" removes. In retail, past "
+			+ "counted once, and every position left unused, which Edit > \"Remove unused positions\" removes. In vanilla, past "
 			+ "the limit the mission crashes as it loads; HERCULAN loads it.");
 		Count(layout, "Map markers", MapMarkerLimits.Count(layout), MapMarkerLimits.Cap);
 		Tooltip("The heads-down map gives every HERC, flyer, structure and vehicle a marker, the squad's machines included, "
 			+ "plus one per waypoint of the squad's first order's route after its start (up to nine) and one for the nav "
-			+ "marker. In retail, past the limit the mission crashes as it starts; HERCULAN runs it and draws every marker.");
+			+ "marker. In vanilla, past the limit the mission crashes as it starts; HERCULAN runs it and draws every marker.");
 		Count(layout, "Objects", ObjectLimits.Count(layout), ObjectLimits.Cap);
 		Tooltip("Every HERC, flyer, structure and vehicle the mission places, under any condition, the squad's machines "
-			+ "included. Each keeps track of which others it has spotted and can see, with room for this many. In retail, past "
+			+ "included. Each keeps track of which others it has spotted and can see, with room for this many. In vanilla, past "
 			+ "the limit those records spill into other objects' data, which can crash the mission soon after it starts; "
 			+ "HERCULAN runs it.");
 		ImGui.End();
@@ -100,7 +100,7 @@ internal static class RosterCountsOverlay {
 			ImGui.PushStyleColor(ImGuiCol.Text, layout.HerculanOnly ? OverInHerculanColor : OverInRetailColor);
 		}
 
-		ImGui.TextUnformatted(layout.HerculanOnly ? $"{label}: {count} (retail limit {cap})" : $"{label}: {count}/{cap}");
+		ImGui.TextUnformatted(layout.HerculanOnly ? $"{label}: {count} (vanilla limit {cap})" : $"{label}: {count}/{cap}");
 		if (over) {
 			ImGui.PopStyleColor();
 		}

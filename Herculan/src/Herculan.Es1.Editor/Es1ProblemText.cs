@@ -36,11 +36,11 @@ internal static class Es1ProblemText {
 				+ "\"Waits on\" set to the same trigger, or choose another arrival under \"Arrives\" in the trigger.",
 			MissionCheckKind.SkipArrayFull => OverLimit(found, who),
 			MissionCheckKind.ObjectsFull =>
-				$"Over maximum object limit ({Es1ObjectLimits.ObjectCap}) by {found.Value - Es1ObjectLimits.ObjectCap}, so in retail units can "
+				$"Over maximum object limit ({Es1ObjectLimits.ObjectCap}) by {found.Value - Es1ObjectLimits.ObjectCap}, so in vanilla, units can "
 				+ "lose track of each other and the mission can crash: remove HERCs, flyers or structures.",
 			MissionCheckKind.MapMarkersFull =>
 				$"Over maximum map marker limit ({Es1ObjectLimits.MarkerCap(expansion)}) by {found.Value - Es1ObjectLimits.MarkerCap(expansion)}, "
-				+ "so in retail the mission can crash when the command screen's map is first drawn: remove HERCs, flyers or structures, or waypoints from "
+				+ "so in vanilla the mission can crash when the command screen's map is first drawn: remove HERCs, flyers or structures, or waypoints from "
 				+ "the squad's route.",
 			MissionCheckKind.SquadNoTarget =>
 				$"{who} has no target, and the mission's type or the squad's order asks about it, so the mission has nothing to be won "
@@ -65,7 +65,7 @@ internal static class Es1ProblemText {
 	private static string OverLimit(MissionCheckFinding found, string who) {
 		int cap = found.Row == MissionSchema.ActionRow ? Es1MissionCheck.TriggerCap : SkipArrayLimits.Cap(found.Row);
 		if (found.Row == MissionSchema.RouteRow) {
-			return $"{who} is over maximum waypoint limit ({cap}) by {found.Value - cap}, so in retail the mission crashes as it loads: "
+			return $"{who} is over maximum waypoint limit ({cap}) by {found.Value - cap}, so in vanilla the mission crashes as it loads: "
 				+ "remove waypoints.";
 		}
 
@@ -76,7 +76,7 @@ internal static class Es1ProblemText {
 			MissionSchema.ActionRow => "remove triggers",
 			_ => "remove trigger areas",
 		};
-		return $"Over maximum {Thing(found.Row)} limit ({cap}) by {found.Value - cap}, so in retail the mission crashes as it loads: {fewer}.";
+		return $"Over maximum {Thing(found.Row)} limit ({cap}) by {found.Value - cap}, so in vanilla the mission crashes as it loads: {fewer}.";
 	}
 
 	// A condition no record carries drops the record that depends on it, as one that never holds would.

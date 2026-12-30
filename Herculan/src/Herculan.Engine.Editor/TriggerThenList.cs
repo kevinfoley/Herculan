@@ -59,7 +59,7 @@ public abstract class TriggerThenList(MissionIndex index, ActionEditor editor, P
 	/// <param name="guid">The trigger's row-10 GUID.</param>
 	/// <param name="locked">Whether every control is disabled.</param>
 	public void Draw(short guid, bool locked) =>
-		DrawList(guid, locked, "Then:", "Nothing happens when it fires yet: Add... lists what can.");
+		DrawList(guid, locked, "Then:", "Nothing happens when it activates yet: Add... lists what can.");
 
 	/// <summary>A row-10 trigger's Then list, read-only, each record a link, as a trigger area's view lists it.</summary>
 	/// <param name="guid">The trigger's row-10 GUID.</param>
@@ -67,7 +67,7 @@ public abstract class TriggerThenList(MissionIndex index, ActionEditor editor, P
 		ImGui.Text("Then:");
 		ImGui.Indent();
 		if (!DrawSummaryEntries(guid)) {
-			EditorText.Note("nothing happens when it fires");
+			EditorText.Note("nothing happens when it activates");
 		}
 
 		ImGui.Unindent();

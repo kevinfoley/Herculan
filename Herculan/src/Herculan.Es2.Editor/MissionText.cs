@@ -99,7 +99,7 @@ internal static class MissionText {
 	public static string OffScene(short verb, bool member) {
 		string away = $"{ArrivalDistance(verb)} from the player, wherever they are";
 		return member
-			? $"Not shown in the scene: its group arrives {away}, when the trigger it waits on fires ({Arrival(verb)})."
+			? $"Not shown in the scene: its group arrives {away}, when the trigger it waits on activates ({Arrival(verb)})."
 			: $"Not shown in the scene: it arrives {away}, when that trigger activates ({Arrival(verb)}).";
 	}
 
@@ -196,7 +196,7 @@ internal static class MissionText {
 					+ "for the target.",
 				MissionOrder.VerbGuard => "Sets where it stands and how far it reaches. With no target, it guards its route's first "
 					+ $"waypoint and attacks any hostile HERC it knows of within {MeasureText.Metres(Es2.Sim.Ai.AiTargeting.OpenDefenceRange)}, holding "
-					+ "until \"Ends when\" fires. With a target, it guards the target's position (a group's first member) and attacks "
+					+ "until \"Ends when\" activates. With a target, it guards the target's position (a group's first member) and attacks "
 					+ $"within {MeasureText.Metres(Es2.Sim.Ai.AiTargeting.DefenceRange)}; the order also ends once the target is destroyed, or once no "
 					+ "enemy group's order names the target.",
 				MissionOrder.VerbPatrol or MissionOrder.VerbTravel => "Doesn't change where it goes or whom it fights. A member "

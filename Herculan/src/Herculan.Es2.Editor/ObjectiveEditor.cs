@@ -58,7 +58,7 @@ internal sealed class ObjectiveEditor : IEditorTool {
 			case ObjectSelection { Row: BaseRow, Guid: var structure }:
 				return (ObjectiveEditing.StructureSubject, structure);
 			case ObjectSelection:
-				whyNot = "A flyer is not offered as a subject: no retail objective asks about one.";
+				whyNot = "A flyer is not offered as a subject: no vanilla objective asks about one.";
 				return null;
 			default:
 				whyNot = "Select a group, a HERC or a structure to be its subject.";
