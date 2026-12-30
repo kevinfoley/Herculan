@@ -1,6 +1,24 @@
 # Mission editor design
 
-The mission editor's (`Herculan.Es2.Editor`, over the shared library `Herculan.Engine.Editor`, with its `.MSN` editing in `HercWorks.Core`'s `Data/File/Msn/`) decisions that no single class owns. A rule one class implements is in that class's doc comment, and what the editor does for a mission designer is the manual of each game, [ES2's](editor-manual.md) and [ES1's](editor-manual-es1.md), over the sections [both share](editor-manual-shared.md). Here and in the comments, "the editor's choice" marks behavior this engine chose where retail gives no answer, and "the user's choice" one the user decided.
+The mission editor's decisions that no single class owns. Its code is a shared library, `Herculan.Engine.Editor`, with an editor for each game over it, `Herculan.Es2.Editor` and `Herculan.Es1.Editor`, and its `.MSN` editing is in `HercWorks.Core`'s `Data/File/Msn/`. A rule one class implements is in that class's doc comment, and what the editor does for a mission designer is the manual of each game, [ES2's](editor-manual.md) and [ES1's](editor-manual-es1.md), over the sections [both share](editor-manual-shared.md). Here and in the comments, "the editor's choice" marks behavior this engine chose where retail gives no answer, and "the user's choice" one the user decided.
+
+## One editor for two games
+
+Both games' editors are built from the same tools, views and document code, split by the rules of [how the two games share code](planning.md#how-the-two-games-share-code). These choices keep them one editor:
+
+- **Shared code states what it needs, not which game it serves.** Where the games differ by a number, a name or a rule, the game's schema or its derived class supplies it, and the answer may be "none". Where they differ in what the designer decides, such as ES2's list of orders and ES1's one order, each game has a section of its own. A shared view with a branch for each game should be two sections.
+- **ES1's rows have ES2's row numbers**, so a selection, a field and an undo step mean the same in both games. All eleven of ES1's rows are also ES2's, in the same order.
+- **The editor on its own is one program for both games**, as the game is (the user's choice). It holds a list of the games' editors and tests no game by name.
+- **What an ES1 mission needs the Expansion Pack for is found, not set.** The editor works it out from the records and says so in the "Mission" panel and on saving. On an install without the Expansion Pack, the editor does not offer what only the Expansion Pack has.
+
+Rejected alternatives:
+
+| Alternative | Why not |
+|---|---|
+| A separate ES1 editor, copied from ES2's | Every fix to a shared tool is made twice, and the two drift |
+| One editor assembly that references both games | The shared code could reach into either game, and nothing but review would stop it |
+| Convert an ES1 mission to ES2 records, edit that, and convert back | Orders, objectives, text and random draws do not map one to one, so a save would change what the user did not edit |
+| Make every type generic over the game's record types | The type parameters spread through every tool and view. The schema's fields already read and write any record by meaning |
 
 ## The `.MSN` is the document
 
@@ -8,13 +26,13 @@ The editor edits a mission as its `.MSN` and `.ENG`, the files the shell reads. 
 
 A selection and an undo step refer to `.MSN` records by row and GUID, to an objective by its index in row 17 and to a line of text by its `.ENG` id. Only an objective's index can come to mean another record, when an objective before it is deleted or put back, and a selected objective follows its record through an undo or redo.
 
-The editor generates a `script.dat` twice: when it opens a mission, to load the world (zone, theater, time of day, models, terrain) through the game's own load, and for File > Export. An exported `script.dat` does not change a campaign mission, which the shell builds from the `.MSN` again. It reaches only what reads the file as it is: DBSIM run directly over `data\`, and a save slot ([`../retail/formats/save-games.md`](../retail/formats/save-games.md#the-slot-handoff)).
+ES2's editor generates a `script.dat` twice: when it opens a mission, to load the world (zone, theater, time of day, models, terrain) through the game's own load, and for File > Export. An exported `script.dat` does not change a campaign mission, which the shell builds from the `.MSN` again. It reaches only what reads the file as it is: DBSIM run directly over `data\`, and a save slot ([`../retail/formats/save-games.md`](../retail/formats/save-games.md#the-slot-handoff)).
 
 Every list in a record that the editor edits stays filled from its first slot, since the game stops reading most of them at the first empty one. A remove therefore moves every later entry up.
 
 ### The layout
 
-Everything the editor draws, lists, selects and checks reads one view of the document, `MissionLayout`, built again after every edit, undo and redo. It merges a thing's records by the same table as the game's load, `MergeRules`, so the two cannot disagree. These choices hold across the scene, the views and the mission check:
+Everything the editor draws, lists, selects and checks reads one view of the document, `MissionLayout`, built again after every edit, undo and redo. It merges a thing's records by the tables in the game's schema (`MissionSchema`). ES2's load reads the same tables, so the two cannot disagree. ES1's load, `Es1MissionLoad`, does not read them: `Es1MissionSchema` restates its rules, so a change to one has to be made in the other too. These choices hold across the scene, the views and the mission check:
 
 - **Every record is shown**, the same on every open, with nothing to choose which campaign variables or options are shown (the user's choice). A unit some loads leave out still stands in the scene, marked as not always present, and its view opens with its Present when, so one taken out can be found and brought back.
 - **A thing is shown as its base**, the records of its GUID that carry the same condition as the first. A record under any other condition is a variation, which the scene does not show (the user's choice); the views say where one changes a field.
@@ -79,4 +97,5 @@ What the user has corrected in the editor's panels, which every new view follows
 - **Open:** a HERC's or flyer's own position has not been seen in retail play: no retail record names one, so DBSIM honoring it is read from the code ([`../retail/formats/script-dat.md`](../retail/formats/script-dat.md#placement--the-actual-rule), rule 2). Confirming it means running retail DBSIM over such a mission.
 - **Open:** whether VSHELL's `script.dat` reader for the briefing map (`ShellMap_LoadScriptDat`, VSHELL `004243d7`) has fixed arrays a long mission overruns.
 - **Open:** whether every retail random table has an option whose range holds a roll of 0. A table with none picks no option at the editor's all-zero open, and its users keep their own references, which point nowhere, in that generation, while the layout shows the table's first option.
+- **Open:** whether an input tape recorded on an ES1 mission with a zone of its own plays back. The tape holds the mission and not the zone, so playback reads the zone from `data\` or from an archive.
 

@@ -11,7 +11,8 @@ namespace Herculan.Es1.Editor;
 
 /// <summary>
 /// Builds the scene's units, each alone from its <c>.MSN</c> record (<see cref="Es1UnitBuilder"/>), with the shape a click is tested
-/// against: the finest root of its type's model as authored, one per type.
+/// against: the finest root of its type's model as authored, one per type. The damage of a HERC's starting condition is drawn at
+/// random, so a HERC built again can be missing other parts, weapons among them.
 /// </summary>
 /// <param name="builder">What the units are built from.</param>
 internal sealed class Es1Units(Es1UnitBuilder builder) {

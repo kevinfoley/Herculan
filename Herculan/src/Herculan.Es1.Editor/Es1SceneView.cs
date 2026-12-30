@@ -11,7 +11,8 @@ namespace Herculan.Es1.Editor;
 /// The 3D view of a mission in the editor: the simulator's own sky, skyline and ground (<see cref="Es1Backdrop"/>), what the
 /// editor paints on that ground, and the zone's shapes and units (<see cref="Es1MissionDrawables"/>), in the order of the
 /// simulator's frame (<c>Es1MissionHost</c>). ES1's ground is no mesh, so the grid, the selected trigger area's tint and the team
-/// circles are painted on a flat surface laid over it (<see cref="SceneRenderer.DrawGroundPaint"/>).
+/// circles are painted on a flat surface laid over it (<see cref="SceneRenderer.DrawGroundPaint"/>). A night mission is nearly
+/// black, as its palette is.
 /// </summary>
 internal sealed class Es1SceneView : IDisposable {
 	/// <summary>How far the painted surface reaches from the origin, in meters: past the far plane from anywhere in a zone.</summary>

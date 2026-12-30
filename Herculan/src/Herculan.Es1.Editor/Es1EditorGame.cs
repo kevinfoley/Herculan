@@ -267,7 +267,8 @@ internal sealed class Es1EditorGame : EditorGame {
 		}
 	}
 
-	// The world a mission's files set, as they are in the install, or null when the install has no such mission.
+	// The world a mission's files set, as they are in the install, or null when the install has no such mission. It is the world
+	// the editor shows, so a header patch under a condition does not change it in a mission that Play starts.
 	private Es1HeaderOverrides? SavedWorld(string mission) {
 		if (_content.Shell.Read(Es1MissionFiles.MissionFolder, mission + Es1SavedMissions.MissionExtension) is not { } msn) {
 			return null;

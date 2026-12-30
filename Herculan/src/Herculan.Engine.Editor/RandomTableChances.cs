@@ -65,7 +65,7 @@ public sealed class RandomTableChances {
 		EditorText.Wrapped(string.Create(CultureInfo.InvariantCulture, $"No option: {Math.Max(100m - percents.Sum(), 0m):0.#}%"));
 		if (table.Row is >= MissionSchema.MechRow and <= MissionSchema.StructureRow) {
 			// Its references stay the .MSN's own numbers, which the load reads as list positions (MissionGenerator.ReadHercs and
-			// its siblings).
+			// its siblings, and Es1MissionLoad's reads of the same rows).
 			EditorText.Note($"A load that lands here picks no option: the {noun} keeps its own details, but its "
 				+ "position, heading and triggers can come out wrong in play.");
 		}
