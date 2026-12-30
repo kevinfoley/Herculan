@@ -169,12 +169,18 @@ public sealed class Es1MechType {
 			? new DynamixBitmapArrayTransformer().Parse(bankBytes)
 			: null;
 
+		var paperDoll = content.Read("pdg", name + ".PDG") is { } dollBytes ? new PaperDiagramGraphTransformer().Parse(dollBytes) : null;
+		var damageTable = content.Read("dmg", name + ".DMG") is { } dmgBytes ? new HercDamageFileTransformer().Parse(dmgBytes) : null;
+		if (expansion) {
+			Es1MountCorrections.Apply(name, gunLayout, damageTable, paperDoll);
+		}
+
 		return new Es1MechType(type, slot, name, chassis, roots, gunLayout) {
 			IsExpansion = expansion,
 			TextureBank = bank,
 			PaperDollArt = content.Read("dba", name + ".DBA") is { } artBytes ? new DynamixBitmapArrayTransformer().Parse(artBytes)?.Images : null,
-			PaperDoll = content.Read("pdg", name + ".PDG") is { } dollBytes ? new PaperDiagramGraphTransformer().Parse(dollBytes) : null,
-			DamageTable = content.Read("dmg", name + ".DMG") is { } dmgBytes ? new HercDamageFileTransformer().Parse(dmgBytes) : null,
+			PaperDoll = paperDoll,
+			DamageTable = damageTable,
 			CollisionModel = Es1HitSpheres.ReadModel(content.Read("col", name + ".COL")),
 		};
 	}

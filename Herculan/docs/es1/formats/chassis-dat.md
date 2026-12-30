@@ -138,6 +138,21 @@ The expansion's simulator loads the 19 types as the base game loads its 16, with
 
 The expansion's chassis files carry new names at offset 86 for seven of the base game's chassis: `GUNSLING` is `Outlaw`, `PANTHER` `Rhino`, `HERCULES` `Samson`, `SCORPION` `Stingray`, `APOLLO` `Hyperion`, `BULLDOG` `Pitbull` and `SPIDER` `Arachnitron`; the new types are `Apocalypse`, `Diablo` and `Headhunter`. The expansion's cockpit takes its files' names from `MECHS.NAM` instead ([the expansion's cockpit name](../simulation/cockpit-views.md#the-expansions-cockpit-name)).
 
+### The new types' mounts
+
+**When an Apocalypse or a Diablo loses a shoulder it loses the wrong weapons, and an Apocalypse carries its weapons in a mission on the other side from the one the shell shows.** `SIMPATCH.VOL`'s `APOCA.DMG` and `APOCA.COL` are byte for byte `COLOSSUS.DMG` and `COLOSSUS.COL`, and `DIABLO.DMG` and `DIABLO.COL` are `APOLLO.DMG` and `APOLLO.COL`, but the two chassis' `.GL` files number their mounts in another order than those do. A mount's component is its `.GL` slot + 19, and [the loadout's join](dmg-damage-file.md#the-loadouts-join) keeps the parent the `.DMG` gives that component, so [a lost component](../simulation/component-damage.md#losing-a-component--component_destroyandcascade-00009cd4) takes the mounts of the borrowed numbering. The parents are 0, the front cockpit, 4, the left shoulder, and 5, the right:
+
+| Slot | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|---|
+| `APOCA.GL` side, by the sign of the offset's X | left | right | left | right | left | right | left | right | center |
+| `APOCA.DMG` parent | 5 | 4 | 5 | 4 | 0 | 5 | 4 | 5 | 4 |
+| `DIABLO.GL` side | left | right | left | right | left | right | left | right | — |
+| `DIABLO.DMG` parent | 5 | 4 | 5 | 0 | 4 | 5 | 4 | −1 | — |
+
+An Apocalypse that loses its left shoulder so keeps the weapons of slots 0, 2 and 4 on that side and loses those of slots 1 and 3 on the right. The hit spheres are no part of it: the `.COL` files keep every mount's cluster on the body's node, and the join puts the weapon's own spheres at the mount.
+
+The shell indexes the same slots by [the mount pictures](herc-diagrams.md#the-mount-pictures), and `cfg\APOC.DAT` places the Apocalypse's slots 0, 2, 4 and 6 on the picture's left and 1, 3, 5 and 7 on its right. The picture faces the player, the left leg's damage marks lying on its right, so those are the HERC's right and left: the reverse of `APOCA.GL`, with which the simulator's paper doll `APOCA.PDG` agrees. `cfg\COLO.DAT` and `COLOSSUS.GL` agree on every slot. The Diablo has no pictures in the shell.
+
 ## Rejected readings
 
 | Reading | Why it is wrong |

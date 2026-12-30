@@ -346,17 +346,33 @@ public static class Es1TweakSettingDefinitions {
 	/// <para>Offered only on an install that runs the expansion (<see cref="OfferedFor"/>).</para>
 	/// </summary>
 	public static readonly TweakSettingDefinition<bool> FixExpansionInternalDamage = new("tweak.es1_fix_expansion_internal_damage", TweakCategory.Functional, defaultValue: false, recommendedValue: true);
+
+	/// <summary>
+	/// In the expansion, a weapon of the APOCALYPSE or the DIABLO is lost with the part of the HERC it is mounted on. See
+	/// <see cref="Sim.Es1MountCorrections.AttachToOwnPart"/>.
+	/// <para>Defaults on, an exception to the retail-by-default rule, the user's choice. Read as a mission loads. Offered only
+	/// on an install that runs the expansion (<see cref="OfferedFor"/>).</para>
+	/// </summary>
+	public static readonly TweakSettingDefinition<bool> FixMountParts = new("tweak.es1_fix_mount_parts", TweakCategory.Functional, defaultValue: true, recommendedValue: true);
+
+	/// <summary>
+	/// In the expansion, the APOCALYPSE carries each weapon in a mission on the side the shell's screens show it. See
+	/// <see cref="Sim.Es1MountCorrections.SwapSides"/>.
+	/// <para>Defaults on, an exception to the retail-by-default rule, the user's choice. Read as a mission loads. Offered only
+	/// on an install that runs the expansion (<see cref="OfferedFor"/>).</para>
+	/// </summary>
+	public static readonly TweakSettingDefinition<bool> FixApocalypseMountSides = new("tweak.es1_fix_apocalypse_mount_sides", TweakCategory.Functional, defaultValue: true, recommendedValue: true);
 	#endregion
 
 	/// <summary>Every Metaltech: Earthsiege tweak setting, listed after the core's in its file.</summary>
 	public static readonly IReadOnlyList<TweakSettingDefinition<bool>> All = new[] {
 		PerspectiveTextureMapping, NearestOfferWins, Stereo, ExtendedDetailRange, WorldRateSkyline, FixCockpitEdgeFlicker, FixCrewCancelBay, SkipScreenPause,
 		FixHitShakeGlitches, FixRhinoTopMount, FixDamageMarkParts, RefreshWeaponArt, FixExpansionMountCondition, OriginalCampaignEnding, ShowRecoveredTechnology, FixCutOffText, FixScrambleLights, FixGlanceCursor, SquashBayHercs, MuteWhilePaused, ProceedKeepsLevels, Es2FlyerSpeed, DropDisabledOrderTarget, WingmanTakesLead, FixUnresponsiveSquadmates, FixCareerSaves, CareerOverStops, ShownChassisFollowsCareer,
-		FixExpansionInternalDamage,
+		FixExpansionInternalDamage, FixMountParts, FixApocalypseMountSides,
 	};
 
-	/// <summary>The tweaks for bugs of the expansion's simulator alone, which <see cref="OfferedFor"/> leaves out of the base game's Tweaks menu.</summary>
-	private static readonly TweakSettingDefinition<bool>[] ExpansionOnly = [FixExpansionInternalDamage];
+	/// <summary>The tweaks for bugs of the expansion's simulator and its chassis files alone, which <see cref="OfferedFor"/> leaves out of the base game's Tweaks menu.</summary>
+	private static readonly TweakSettingDefinition<bool>[] ExpansionOnly = [FixExpansionInternalDamage, FixMountParts, FixApocalypseMountSides];
 
 	/// <summary>
 	/// The tweaks the Tweaks menu offers on an install that runs <paramref name="build"/>: <see cref="Offered"/>, less
@@ -380,6 +396,6 @@ public static class Es1TweakSettingDefinitions {
 		TweakSettingDefinitions.FasterKeyboardAiming, TweakSettingDefinitions.MouseOutsideView,
 		TweakSettingDefinitions.VariableRefreshPacing, PerspectiveTextureMapping, NearestOfferWins, Stereo, ExtendedDetailRange, WorldRateSkyline, FixCockpitEdgeFlicker, FixCrewCancelBay, SkipScreenPause,
 		FixHitShakeGlitches, FixRhinoTopMount, FixDamageMarkParts, RefreshWeaponArt, FixExpansionMountCondition, OriginalCampaignEnding, ShowRecoveredTechnology, FixCutOffText, FixScrambleLights, FixGlanceCursor, SquashBayHercs, MuteWhilePaused, ProceedKeepsLevels, Es2FlyerSpeed, DropDisabledOrderTarget, WingmanTakesLead, FixUnresponsiveSquadmates, FixCareerSaves, CareerOverStops, ShownChassisFollowsCareer,
-		FixExpansionInternalDamage,
+		FixExpansionInternalDamage, FixMountParts, FixApocalypseMountSides,
 	};
 }

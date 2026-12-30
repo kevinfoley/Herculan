@@ -167,6 +167,10 @@ tweak.es1_fix_build_exploit.display_name  Corriger l'exploit de construction
 tweak.es1_fix_build_exploit.description  Corrige un bug qui permettait de construire un HERC auquel vous ne devriez pas avoir accès en passant d'une carrière à l'autre.
 tweak.es1_fix_expansion_internal_damage.display_name  Corriger les dégâts internes de l'extension
 tweak.es1_fix_expansion_internal_damage.description  Corrige un bug de l'extension où tout dégât qui perce le blindage détruit entièrement les systèmes internes de cette partie du corps. Ni le jeu de base ni ES2 n'ont ce bug.
+tweak.es1_fix_mount_parts.display_name  Corriger la perte d'armes de l'APOCALYPSE et du DIABLO
+tweak.es1_fix_mount_parts.description  Dans l'extension, quand un APOCALYPSE ou un DIABLO perd une épaule, il perd les armes montées sur cette épaule. Dans l'extension originale, il perd à la place des armes de l'autre côté, et certaines armes de l'épaule perdue restent suspendues en l'air. Prend effet à la mission suivante.
+tweak.es1_fix_apocalypse_mount_sides.display_name  Corriger le côté des armes de l'APOCALYPSE
+tweak.es1_fix_apocalypse_mount_sides.description  Dans l'extension, l'APOCALYPSE porte chaque arme en mission du côté où la baie des HERC et l'écran d'armement la montrent. Dans l'extension originale, une arme montée à droite se trouve à gauche en mission, et inversement. Prend effet à la mission suivante.
 tweaks.title                   Ajustements
 tweaks.description             Les ajustements modifient le comportement du jeu, en général pour corriger des bugs ou apporter des améliorations de confort. Pour l'expérience la plus proche de l'original (bugs compris), cliquez sur « Aucun » pour désactiver tous les ajustements.
 tweaks.note                    Certains bugs graphiques mineurs et plantages potentiels ne sont pas reproduits dans HERCULAN. La prise en charge des périphériques d'entrée modernes et des autres schémas de commande reste toujours disponible dans le menu Manette.

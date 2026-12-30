@@ -167,6 +167,10 @@ tweak.es1_fix_build_exploit.display_name  Bau-Exploit beheben
 tweak.es1_fix_build_exploit.description  Behebt einen Fehler, mit dem sich durch Hin- und Herwechseln zwischen Karrieren ein HERC bauen ließ, auf den man keinen Zugriff haben sollte.
 tweak.es1_fix_expansion_internal_damage.display_name  Interne Schäden der Erweiterung korrigieren
 tweak.es1_fix_expansion_internal_damage.description  Behebt einen Fehler der Erweiterung, durch den jeder Schaden, der die Panzerung durchschlägt, die internen Systeme des getroffenen Körperteils vollständig zerstört. Weder das Grundspiel noch ES2 hat diesen Fehler.
+tweak.es1_fix_mount_parts.display_name  Waffenverlust von APOCALYPSE und DIABLO korrigieren
+tweak.es1_fix_mount_parts.description  In der Erweiterung verliert ein APOCALYPSE oder DIABLO mit einer Schulter die Waffen, die an dieser Schulter montiert sind. In der Originalerweiterung verliert er stattdessen einige Waffen der anderen Seite, und einige an der verlorenen Schulter schweben weiter in der Luft. Wirkt ab der nächsten Mission.
+tweak.es1_fix_apocalypse_mount_sides.display_name  Waffenseiten des APOCALYPSE korrigieren
+tweak.es1_fix_apocalypse_mount_sides.description  In der Erweiterung trägt der APOCALYPSE jede Waffe in der Mission auf der Seite, auf der die HERC-Bucht und der Bildschirm zur Bewaffnung sie zeigen. In der Originalerweiterung sitzt eine rechts montierte Waffe in der Mission links und umgekehrt. Wirkt ab der nächsten Mission.
 tweaks.title                   Optimierungen
 tweaks.description             Optimierungen verändern das Spielverhalten, meist um Fehler zu beheben oder den Komfort zu verbessern. Für ein möglichst originalgetreues Spielerlebnis (Fehler inklusive) klicken Sie auf „Keine“, um alle Optimierungen abzuschalten.
 tweaks.note                    Einige kleinere optische Fehler und mögliche Abstürze werden in HERCULAN nicht nachgebildet. Moderne Eingabegeräte und alternative Steuerungsschemata werden über das Menü Controller immer unterstützt.

@@ -169,6 +169,10 @@ tweak.es1_fix_build_exploit.display_name  Fix build exploit
 tweak.es1_fix_build_exploit.description  Fix a bug which could be exploited to build a HERC you shouldn't have access to by switching back and forth between careers.
 tweak.es1_fix_expansion_internal_damage.display_name  Fix expansion internal damage
 tweak.es1_fix_expansion_internal_damage.description  Fixes a bug in the expansion where any damage that penetrates armor will completely destroy that body part's internal systems. Neither the base game nor ES2 has this bug.
+tweak.es1_fix_mount_parts.display_name  Fix APOCALYPSE and DIABLO weapon loss
+tweak.es1_fix_mount_parts.description  In the expansion, when an APOCALYPSE or DIABLO loses a shoulder, it loses the weapons mounted on that shoulder. In the original expansion it loses some weapons from the other side instead, and some on the lost shoulder are left floating in the air. Takes effect at the next mission.
+tweak.es1_fix_apocalypse_mount_sides.display_name  Fix APOCALYPSE weapon sides
+tweak.es1_fix_apocalypse_mount_sides.description  In the expansion, the APOCALYPSE carries each weapon in a mission on the same side as the HERC Bay and arming screens show it. In the original expansion a weapon fitted on the right is on the left in the mission, and the other way around. Takes effect at the next mission.
 tweaks.title                   Tweaks
 tweaks.description             Tweaks alter game behavior, generally either to fix bugs or provide quality-of-life enhancements. For the closest-to-vanilla experience (bugs included), click "None" to disable all tweaks.
 tweaks.note                    Some minor cosmetic bugs and potential crashes are not reproduced in HERCULAN. Support for modern input devices and alternate control schemes is always available via the Controller menu.
