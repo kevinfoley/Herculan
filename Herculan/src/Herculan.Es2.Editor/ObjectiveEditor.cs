@@ -12,7 +12,7 @@ namespace Herculan.Es2.Editor;
 ///
 /// <para>Objectives are taken by their index in row 17, as the selections name them, any record of the row, a conditional
 /// one included; subjects and routes by their GUIDs. The edits wait for the frame's ImGui to be rendered
-/// (<see cref="RunRequest"/>), since the rebuild changes what the panels list.</para>
+/// (<see cref="RecordEditTool.RunRequest"/>), since the rebuild changes what the panels list.</para>
 /// </summary>
 internal sealed class ObjectiveEditor : RecordEditTool {
 	private readonly Es2MissionDocument _source;

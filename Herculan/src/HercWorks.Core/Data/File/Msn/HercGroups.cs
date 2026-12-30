@@ -22,7 +22,7 @@ namespace HercWorks.Core.Data.File.Msn;
 /// (<see cref="NewGroups"/>).</para>
 ///
 /// <para>A HERC joining a group takes the group's first member slot no record of the group's GUID fills in any state
-/// (<see cref="Es2MissionDocument.FreeMemberSlot"/>), and its side; its record names no point, so it stands in its formation
+/// (<see cref="MissionDocument.FreeMemberSlot"/>), and its side; its record names no point, so it stands in its formation
 /// place. The player's squad is refused: <see cref="SquadRoster"/> adds squadmates.</para>
 ///
 /// <para>Block 7 holds DBSIM's <see cref="ScriptDatLint.MechSlotCap"/> mech slots, shared with the squad's
@@ -120,7 +120,7 @@ public static class HercGroups {
 
 	/// <summary>
 	/// A HERC of a type with weapons and ammunition in its ten slots, as
-	/// a GUID-only record (<see cref="Es2MissionDocument.Append"/> gives it one), unconditioned and picking from no random table: no point
+	/// a GUID-only record (<see cref="MissionDocument.Append"/> gives it one), unconditioned and picking from no random table: no point
 	/// or heading of its own, firing no action and writing no counter (no action in any of the 662 records, no counter
 	/// write in 425), and the AI settings, the starting condition and the constant <see cref="HercGroups"/> counts.
 	/// </summary>
@@ -141,7 +141,7 @@ public static class HercGroups {
 	/// <summary>
 	/// Adds a HERC in a new group on a side (0 human, 1 Cybrid), standing on a route of
 	/// one waypoint at a position and given its first order there
-	/// (<see cref="NewGroups.FirstOrder"/>), as one <see cref="Es2MissionDocument.Change"/>; answers the HERC's row-12 GUID and the
+	/// (<see cref="NewGroups.FirstOrder"/>), as one <see cref="MissionDocument.Change"/>; answers the HERC's row-12 GUID and the
 	/// group's row-16 GUID. Throws <see cref="InvalidOperationException"/> when <see cref="WhyNoAdd"/> refuses it, or a Cybrid
 	/// group's mission has no group 0.
 	/// </summary>
@@ -179,7 +179,7 @@ public static class HercGroups {
 
 	/// <summary>
 	/// Adds a HERC to a HERC group in its first free member slot, as one
-	/// <see cref="Es2MissionDocument.Change"/>; answers the HERC's row-12 GUID. Throws <see cref="InvalidOperationException"/>
+	/// <see cref="MissionDocument.Change"/>; answers the HERC's row-12 GUID. Throws <see cref="InvalidOperationException"/>
 	/// when <see cref="WhyNoAdd"/> or <see cref="WhyNoJoin"/> refuses it.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
@@ -212,7 +212,7 @@ public static class HercGroups {
 
 	/// <summary>
 	/// Adds a HERC to a HERC group in a member slot, as one
-	/// <see cref="Es2MissionDocument.Change"/>; answers the HERC's row-12 GUID. Throws <see cref="InvalidOperationException"/>
+	/// <see cref="MissionDocument.Change"/>; answers the HERC's row-12 GUID. Throws <see cref="InvalidOperationException"/>
 	/// when <see cref="WhyNoAdd"/> or <see cref="WhyNoJoinSlot"/> refuses it.
 	/// </summary>
 	/// <param name="document">The mission document.</param>

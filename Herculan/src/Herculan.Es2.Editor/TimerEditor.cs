@@ -9,7 +9,7 @@ namespace Herculan.Es2.Editor;
 /// and fires as it now stands.
 ///
 /// <para>Countdowns and triggers are taken by their GUIDs, as the selections and the views' choices name them, and any
-/// countdown the layout has is edited. The edits wait for the frame's ImGui to be rendered (<see cref="RunRequest"/>).</para>
+/// countdown the layout has is edited. The edits wait for the frame's ImGui to be rendered (<see cref="RecordEditTool.RunRequest"/>).</para>
 /// </summary>
 internal sealed class TimerEditor : RecordEditTool {
 	private readonly Es2MissionDocument _source;

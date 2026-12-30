@@ -7,7 +7,7 @@ namespace Herculan.Es2.Editor;
 /// (<see cref="Es2MissionDocument.SetHerculanOnly"/>), which frees it of the limits retail alone has, as one step of
 /// the <see cref="EditHistory">undo history</see>.
 ///
-/// <para>The edit runs when <see cref="RunRequest"/> is called, once the frame's ImGui is rendered.</para>
+/// <para>The edit runs when <see cref="RecordEditTool.RunRequest"/> is called, once the frame's ImGui is rendered.</para>
 /// </summary>
 internal sealed class PlayableInSettingEditor : RecordEditTool {
 	private readonly Es2MissionDocument _source;

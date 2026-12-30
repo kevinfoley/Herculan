@@ -9,7 +9,7 @@ namespace Herculan.Engine.Editor;
 /// they are. Each edit builds the editor's state again (<see cref="SceneSync"/>), which turns the object where it stands, or
 /// a group's formation and every member that faces with it.
 ///
-/// <para>The edits run when <see cref="RunRequest"/> is called, once the frame's ImGui is rendered.</para>
+/// <para>The edits run when <see cref="RecordEditTool.RunRequest"/> is called, once the frame's ImGui is rendered.</para>
 /// </summary>
 public sealed class HeadingEditor : RecordEditTool {
 	private const int GroupRow = MissionSchema.GroupRow;

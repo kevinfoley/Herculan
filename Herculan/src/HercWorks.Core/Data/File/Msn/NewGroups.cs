@@ -33,7 +33,7 @@ internal static class NewGroups {
 	/// <summary>
 	/// Adds a member to a roster row (12 or 13) in a new group of a kind (0 HERCs, 1 flyers) on a side, standing on a route of
 	/// one waypoint at (x, y, Z 0) and given <see cref="FirstOrder"/> on it, as one
-	/// <see cref="Es2MissionDocument.Change"/>; answers the member's and the group's GUIDs. Throws
+	/// <see cref="MissionDocument.Change"/>; answers the member's and the group's GUIDs. Throws
 	/// <see cref="InvalidOperationException"/> when the group would hunt the squad and the mission has no group 0.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
@@ -86,7 +86,7 @@ internal static class NewGroups {
 	/// <summary>
 	/// Adds a member to a roster row (12 to 14) in a new group of a kind on a side,
 	/// standing on a route of one waypoint at (x, y, Z 0) and given an order on it
-	/// (<see cref="HercGroups.Order"/>; subject kind <c>-1</c> for none), as one <see cref="Es2MissionDocument.Change"/>; answers the
+	/// (<see cref="HercGroups.Order"/>; subject kind <c>-1</c> for none), as one <see cref="MissionDocument.Change"/>; answers the
 	/// member's and the group's GUIDs.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
@@ -116,7 +116,7 @@ internal static class NewGroups {
 
 	/// <summary>
 	/// The record edits of a new group of one member the document already holds, standing on a route of one waypoint and given
-	/// an order on it, made inside the caller's <see cref="Es2MissionDocument.Change"/>. Answers the group's GUID.
+	/// an order on it, made inside the caller's <see cref="MissionDocument.Change"/>. Answers the group's GUID.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="member">The member's GUID.</param>
@@ -141,7 +141,7 @@ internal static class NewGroups {
 
 	/// <summary>
 	/// The record edits of a new group of one structure the document already holds, made inside the caller's
-	/// <see cref="Es2MissionDocument.Change"/>: on a point and a heading of its own, with no route and no orders and not painting
+	/// <see cref="MissionDocument.Change"/>: on a point and a heading of its own, with no route and no orders and not painting
 	/// its ground, the shape the editor's <c>StructurePlacer</c> gives a lone structure and counts in the retail files.
 	/// Answers the group's GUID.
 	/// </summary>
@@ -164,7 +164,7 @@ internal static class NewGroups {
 	/// Why a row-16 group cannot take another member of a kind, or null when it
 	/// can: it is not that kind unless its base is a group of that kind, and
 	/// it is full when no member slot up to the last is free in every record of it
-	/// (<see cref="Es2MissionDocument.FreeMemberSlot"/>).
+	/// (<see cref="MissionDocument.FreeMemberSlot"/>).
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="group">The group's GUID.</param>
@@ -186,7 +186,7 @@ internal static class NewGroups {
 	/// Why a row-16 group cannot take a member of a kind in a member slot,
 	/// or null when it can: it is not that kind unless its base is a group of that kind,
 	/// a slot after the last is past it, and a slot some record of it fills is taken
-	/// (<see cref="Es2MissionDocument.MemberSlotFree"/>).
+	/// (<see cref="MissionDocument.MemberSlotFree"/>).
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="group">The group's GUID.</param>
@@ -204,7 +204,7 @@ internal static class NewGroups {
 
 	/// <summary>
 	/// Appends a member to a roster row and names it in a group's
-	/// first free member slot, in the record supplying that slot, as one <see cref="Es2MissionDocument.Change"/>; answers the
+	/// first free member slot, in the record supplying that slot, as one <see cref="MissionDocument.Change"/>; answers the
 	/// member's GUID. The caller has checked the join.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
@@ -218,7 +218,7 @@ internal static class NewGroups {
 	/// <summary>
 	/// Appends a member to a roster row and names it in a member slot
 	/// of a group, in the record supplying that slot, as one
-	/// <see cref="Es2MissionDocument.Change"/>; answers the member's GUID. The caller has checked the join.
+	/// <see cref="MissionDocument.Change"/>; answers the member's GUID. The caller has checked the join.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="row">The roster row.</param>

@@ -13,7 +13,7 @@ namespace Herculan.Engine.Editor;
 ///
 /// <para>Areas are taken by their row-9 GUID, as the selections name them, from the layout, every area of the <c>.MSN</c>
 /// included, whatever its condition; one whose corner or center references a position the layout has none for can be deleted,
-/// and nothing else. The edits wait for the frame's ImGui to be rendered (<see cref="RunRequest"/>), since the rebuild
+/// and nothing else. The edits wait for the frame's ImGui to be rendered (<see cref="RecordEditTool.RunRequest"/>), since the rebuild
 /// changes what the panels list; <see cref="AreaPlacing"/> calls <see cref="CreateBox"/> and <see cref="CreateCircle"/> at
 /// the same point of the frame.</para>
 /// </summary>

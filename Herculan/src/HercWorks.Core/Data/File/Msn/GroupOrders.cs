@@ -12,8 +12,8 @@ namespace HercWorks.Core.Data.File.Msn;
 /// the 609 order GUIDs the retail groups name are named by two or three groups, each in the same slot of each
 /// (<c>HercWorks.Query records</c>, every row-16 record whatever its condition). Editing a slot whose order another slot
 /// also names first gives the slot its own copy, every record of the GUID copied under a new GUID
-/// (<see cref="Es2MissionDocument.AppendCopy"/>), so the other slots keep the order as it was.</item>
-/// <item>A field is written through the record that supplies it (<see cref="Es2MissionDocument.SetField"/>): 5 of the 637
+/// (<see cref="MissionDocument.AppendCopy"/>), so the other slots keep the order as it was.</item>
+/// <item>A field is written through the record that supplies it (<see cref="MissionDocument.SetField"/>): 5 of the 637
 /// retail orders carry a condition. A slot is written in the group's record that supplies it the same way. The slots and
 /// fields an edit starts from are the base's (<see cref="Es2MissionDocument.Layout"/>), whose records it writes.</item>
 /// <item>Removing an order removes its row-15 records only when no slot of any record of any group names it any more. The slot it
@@ -179,7 +179,7 @@ public static class GroupOrders {
 
 	/// <summary>
 	/// Appends an order under a new GUID, and names it in the slot after
-	/// a group's last order, as one <see cref="Es2MissionDocument.Change"/>. Throws
+	/// a group's last order, as one <see cref="MissionDocument.Change"/>. Throws
 	/// <see cref="InvalidOperationException"/> when <see cref="WhyNoAdd"/> refuses it.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
@@ -250,7 +250,7 @@ public static class GroupOrders {
 
 	/// <summary>
 	/// Removes the order in a group's slot, moving each later order up a slot, and
-	/// the records of each order the group named that no slot names any more, as one <see cref="Es2MissionDocument.Change"/>. Throws
+	/// the records of each order the group named that no slot names any more, as one <see cref="MissionDocument.Change"/>. Throws
 	/// <see cref="InvalidOperationException"/> when <see cref="WhyNoRemove"/> refuses it.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
@@ -315,7 +315,7 @@ public static class GroupOrders {
 
 	/// <summary>
 	/// Swaps the orders in two of a group's slots, as one
-	/// <see cref="Es2MissionDocument.Change"/>. Throws <see cref="InvalidOperationException"/> when <see cref="WhyNoMove"/>
+	/// <see cref="MissionDocument.Change"/>. Throws <see cref="InvalidOperationException"/> when <see cref="WhyNoMove"/>
 	/// refuses it.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
@@ -399,7 +399,7 @@ public static class GroupOrders {
 	/// <summary>
 	/// Writes a new route, a row-8 GUID or <c>-1</c>, into a group's own route field when
 	/// that field, as it was before the edit, named the old route, the route slot 0 ran before it; made
-	/// inside the caller's <see cref="Es2MissionDocument.Change"/>. A field naming another route, or none, is left as it is.
+	/// inside the caller's <see cref="MissionDocument.Change"/>. A field naming another route, or none, is left as it is.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="group">The group's row-16 GUID.</param>

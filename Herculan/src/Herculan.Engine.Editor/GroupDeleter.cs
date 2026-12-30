@@ -26,7 +26,7 @@ public sealed record GroupDeleteBlockers(string? Fixed, Referrers Group,
 /// the layout, as <see cref="ReferrerReader"/> lists it.
 ///
 /// <para>A delete asked for from the Properties panel or the Delete key waits for the frame's ImGui to be rendered
-/// (<see cref="Request"/>, <see cref="RunRequest"/>), since the rebuild changes what the panels list.</para>
+/// (<see cref="Request"/>, <see cref="RecordEditTool.RunRequest"/>), since the rebuild changes what the panels list.</para>
 /// </summary>
 public sealed class GroupDeleter : RecordEditTool {
 	private readonly MissionDocument _source;

@@ -8,7 +8,7 @@ namespace HercWorks.Core.Data.File.Msn;
 ///
 /// <para>Every record copies one in a retail practice mission, cited where it is built, with the chosen theater,
 /// zone and time of day put in. Each is unconditioned, picks from no random table, and takes the GUID
-/// <see cref="Es2MissionDocument.Append"/> would give it: its row's largest plus one, so 0 for the first record of each
+/// <see cref="MissionDocument.Append"/> would give it: its row's largest plus one, so 0 for the first record of each
 /// row.</para>
 /// </summary>
 public static class Es2NewMission {

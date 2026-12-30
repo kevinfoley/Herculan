@@ -7,7 +7,7 @@ namespace HercWorks.Core.Data.File.Msn;
 ///
 /// <list type="bullet">
 /// <item>A repeated row-11 GUID overlays field by field (<c>Msn_MergeRow11</c> (<c>00416768</c>)), the delay's unset value
-/// being 0, so a field is written through the record that supplies it (<see cref="Es2MissionDocument.SetField"/>), and an
+/// being 0, so a field is written through the record that supplies it (<see cref="MissionDocument.SetField"/>), and an
 /// unset value into every record of the GUID. The fields an edit starts from are the base's
 /// (<see cref="Es2MissionDocument.Layout"/>), whose records it writes. Row 11 picks from no random table.</item>
 /// <item>The delay is in seconds, 0 to <see cref="MaxDelay"/>: <c>ActionTimer_SetDelay</c> (<c>004679c0</c>) sign-extends the

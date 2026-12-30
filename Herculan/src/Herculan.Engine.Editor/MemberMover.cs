@@ -7,7 +7,7 @@ namespace Herculan.Engine.Editor;
 /// the <see cref="EditHistory">undo history</see>, through the game's <see cref="MemberMoves"/> on the mission's <c>.MSN</c>.
 /// A structure that needs a point of its own to stay put is
 /// given one where its object stands. The edit builds the editor's state again (<see cref="SceneSync"/>), as it changes
-/// which group places the object, and waits for the frame's ImGui to be rendered (<see cref="RunRequest"/>).
+/// which group places the object, and waits for the frame's ImGui to be rendered (<see cref="RecordEditTool.RunRequest"/>).
 /// </summary>
 public sealed class MemberMover : RecordEditTool {
 	private readonly MemberMoves _moves;

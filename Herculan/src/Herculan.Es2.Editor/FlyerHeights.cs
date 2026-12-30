@@ -14,7 +14,7 @@ internal readonly record struct FlyerPosition(short Point, int X, int Y, int Z);
 /// it. So every position a flyer stands on of its own, and every position a flyer group stands on, its own or its route
 /// start's, is raised or lowered by how much the ground under it rose or fell, a position at Z 0 counted at the
 /// <see cref="FlyerObject.DefaultHoverHeight"/> a flyer flies at there. This is the editor's own choice, not retail's: retail
-/// has no terrain to change. A position whose coordinates cannot be written (<see cref="Es2MissionDocument.SetPoint"/>) keeps
+/// has no terrain to change. A position whose coordinates cannot be written (<see cref="MissionDocument.SetPoint"/>) keeps
 /// its height.
 /// </summary>
 internal sealed class FlyerHeights {
@@ -35,7 +35,7 @@ internal sealed class FlyerHeights {
 
 	/// <summary>
 	/// Raises each of some positions by a share of it, in world units, moving it
-	/// east and north as it goes, inside a <see cref="Es2MissionDocument.Change"/>; one whose
+	/// east and north as it goes, inside a <see cref="MissionDocument.Change"/>; one whose
 	/// rise is 0 is left as it is. Z 0 is where a flyer flies at its default height, and a raised one that lands on 0 is
 	/// written 1 above it. Answers how many were written; each that could not be is left at its height, with the reason added
 	/// to the skipped list.

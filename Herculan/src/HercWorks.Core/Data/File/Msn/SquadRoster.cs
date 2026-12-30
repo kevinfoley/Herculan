@@ -89,7 +89,7 @@ public static class SquadRoster {
 
 	/// <summary>
 	/// Appends a record to row 12 under a new GUID and names it in group 0's
-	/// member slot just past the squadmates, as one <see cref="Es2MissionDocument.Change"/>. Throws
+	/// member slot just past the squadmates, as one <see cref="MissionDocument.Change"/>. Throws
 	/// <see cref="InvalidOperationException"/> when <see cref="WhyNoAdd"/> refuses it.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
@@ -137,7 +137,7 @@ public static class SquadRoster {
 	}
 
 	/// <summary>
-	/// Removes the squadmate in one of group 0's member slots as one <see cref="Es2MissionDocument.Change"/>:
+	/// Removes the squadmate in one of group 0's member slots as one <see cref="MissionDocument.Change"/>:
 	/// each later squadmate moves up a slot in the record supplying it, the last slot of the run is unset in every record
 	/// of the group, and the squadmate's records go as a roster delete's do. Throws <see cref="InvalidOperationException"/>
 	/// when <see cref="Check(Es2MissionDocument, int)"/> finds no squadmate there or the mission names or needs it.
@@ -168,7 +168,7 @@ public static class SquadRoster {
 	}
 
 	/// <summary>
-	/// A squad HERC as a GUID-only record (<see cref="Es2MissionDocument.Append"/> gives it one): <see cref="HercGroups.Machine"/>'s,
+	/// A squad HERC as a GUID-only record (<see cref="MissionDocument.Append"/> gives it one): <see cref="HercGroups.Machine"/>'s,
 	/// whose every other field is also <c>TRAIN1.MSN</c>'s player record's, mech 46 with the option it picks resolved.
 	/// </summary>
 	/// <param name="chassis">The HERC's chassis.</param>

@@ -11,7 +11,7 @@ namespace Herculan.Engine.Editor;
 /// the <see cref="EditHistory">undo history</see>. When removing those on the play area's edge would shrink it, a prompt first asks
 /// whether they go too, saying how far and what moves with it (<see cref="SceneRules.PlayAreaMarks"/>).
 ///
-/// <para>The edit runs when <see cref="RunRequest"/> is called, once the frame's ImGui is rendered.</para>
+/// <para>The edit runs when <see cref="RecordEditTool.RunRequest"/> is called, once the frame's ImGui is rendered.</para>
 /// </summary>
 public sealed class UnusedPointRemover : RecordEditTool {
 	private const string PromptTitle = "Remove unused positions###unused-positions";

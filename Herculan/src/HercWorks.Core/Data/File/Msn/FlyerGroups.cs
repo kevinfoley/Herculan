@@ -17,7 +17,7 @@ namespace HercWorks.Core.Data.File.Msn;
 /// (<c>values --row 13 --where TypeIndex!=-1</c>); each count is beside its constant.</para>
 ///
 /// <para>A flyer joining a group takes the group's first member slot no record of the group's GUID fills in any state
-/// (<see cref="Es2MissionDocument.FreeMemberSlot"/>), up to <see cref="LastJoinSlot"/>, and its side; its record names no
+/// (<see cref="MissionDocument.FreeMemberSlot"/>), up to <see cref="LastJoinSlot"/>, and its side; its record names no
 /// point, so it flies in its formation place.</para>
 ///
 /// <para>Block 8 holds DBSIM's <see cref="ScriptDatLint.FlyerSlotCap"/> flyer slots
@@ -42,7 +42,7 @@ public static class FlyerGroups {
 	private const short Constant100 = 100;
 
 	/// <summary>
-	/// A flyer of a <c>nam\FLYERS.NAM</c> type, as a GUID-only record (<see cref="Es2MissionDocument.Append"/>
+	/// A flyer of a <c>nam\FLYERS.NAM</c> type, as a GUID-only record (<see cref="MissionDocument.Append"/>
 	/// gives it one), unconditioned and picking from no random table: no point or heading of its own (84 of 84 name none), firing no
 	/// action (no engaged action in 84, no defeated action in 60) and writing no counter (84 of 84).
 	/// </summary>
@@ -64,7 +64,7 @@ public static class FlyerGroups {
 	/// <summary>
 	/// Adds a flyer in a new group on a side (0 human, 1 Cybrid), standing on a route of
 	/// one waypoint at a position and given its first order there
-	/// (<see cref="NewGroups.FirstOrder"/>), as one <see cref="Es2MissionDocument.Change"/>; answers the flyer's row-13 GUID and the
+	/// (<see cref="NewGroups.FirstOrder"/>), as one <see cref="MissionDocument.Change"/>; answers the flyer's row-13 GUID and the
 	/// group's row-16 GUID. Throws <see cref="InvalidOperationException"/> when <see cref="WhyNoAdd"/> refuses it, or a Cybrid
 	/// group's mission has no group 0.
 	/// </summary>
@@ -97,7 +97,7 @@ public static class FlyerGroups {
 
 	/// <summary>
 	/// Adds a flyer to a flyer group in its first free member slot, as one
-	/// <see cref="Es2MissionDocument.Change"/>; answers the flyer's row-13 GUID. Throws <see cref="InvalidOperationException"/>
+	/// <see cref="MissionDocument.Change"/>; answers the flyer's row-13 GUID. Throws <see cref="InvalidOperationException"/>
 	/// when <see cref="WhyNoAdd"/> or <see cref="WhyNoJoin"/> refuses it.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
@@ -125,7 +125,7 @@ public static class FlyerGroups {
 
 	/// <summary>
 	/// Adds a flyer to a flyer group in a member slot, as one
-	/// <see cref="Es2MissionDocument.Change"/>; answers the flyer's row-13 GUID. Throws <see cref="InvalidOperationException"/>
+	/// <see cref="MissionDocument.Change"/>; answers the flyer's row-13 GUID. Throws <see cref="InvalidOperationException"/>
 	/// when <see cref="WhyNoAdd"/> or <see cref="WhyNoJoinSlot"/> refuses it.
 	/// </summary>
 	/// <param name="document">The mission document.</param>

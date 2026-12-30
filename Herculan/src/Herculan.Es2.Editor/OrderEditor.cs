@@ -16,7 +16,7 @@ internal sealed record EditableOrder(int Slot, short Guid, MissionOrder22 Order)
 ///
 /// <para>Groups, routes, subjects and actions are taken by their GUIDs, as the selections and the views' choices name them,
 /// and any group the layout has is edited, a conditional one included. The edits wait for the frame's ImGui to be rendered
-/// (<see cref="RunRequest"/>), since the rebuild changes what the panels list.</para>
+/// (<see cref="RecordEditTool.RunRequest"/>), since the rebuild changes what the panels list.</para>
 /// </summary>
 internal sealed class OrderEditor : RecordEditTool {
 	private readonly Es2MissionDocument _source;

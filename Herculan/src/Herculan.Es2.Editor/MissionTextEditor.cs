@@ -8,7 +8,7 @@ namespace Herculan.Es2.Editor;
 /// <see cref="MissionMovieEditing"/>'s record edits on the mission's
 /// <c>.MSN</c> and <c>.ENG</c>. Every
 /// edit builds the editor's state again (<see cref="SceneSync"/>).
-/// The edits wait for the frame's ImGui to be rendered (<see cref="RunRequest"/>).
+/// The edits wait for the frame's ImGui to be rendered (<see cref="RecordEditTool.RunRequest"/>).
 /// </summary>
 internal sealed class MissionTextEditor : RecordEditTool {
 	public MissionTextEditor(Es2MissionDocument source, EditHistory history, SceneSync sync)

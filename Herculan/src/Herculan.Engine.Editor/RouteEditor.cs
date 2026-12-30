@@ -16,7 +16,7 @@ namespace Herculan.Engine.Editor;
 /// (<see cref="PlannedRoute.Entries"/>). A route none of whose waypoints names a point the layout has can be deleted, and
 /// nothing else.</para>
 ///
-/// <para>The view's edits wait for the frame's ImGui to be rendered (<see cref="RunRequest"/>), since the rebuild changes
+/// <para>The view's edits wait for the frame's ImGui to be rendered (<see cref="RecordEditTool.RunRequest"/>), since the rebuild changes
 /// what the panels list; <see cref="RoutePlacing"/> calls <see cref="Create"/> and <see cref="Extend"/> at the same
 /// point of the frame.</para>
 /// </summary>

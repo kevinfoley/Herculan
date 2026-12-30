@@ -11,7 +11,7 @@ namespace Herculan.Engine.Editor;
 /// The type stays within the record's kind. A herc's chassis is <see cref="MachineFitter"/>'s. Each edit builds the editor's state again
 /// (<see cref="SceneSync"/>), which builds a new object for the record, as its type differs.
 ///
-/// <para>The edits run when <see cref="RunRequest"/> is called, once the frame's ImGui is rendered.</para>
+/// <para>The edits run when <see cref="RecordEditTool.RunRequest"/> is called, once the frame's ImGui is rendered.</para>
 /// </summary>
 public sealed class RosterTypeEditor : RecordEditTool {
 	private readonly MissionDocument _source;

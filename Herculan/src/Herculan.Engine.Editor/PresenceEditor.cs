@@ -31,7 +31,7 @@ public sealed record PresenceLosers(Referrers Names, IReadOnlyList<short> Member
 /// <see cref="RosterDeletion.GroupNamers"/>, and what uses a record only groups refer to
 /// (<see cref="MissionSchema.GroupOwnedRow"/>). Nothing references a record without a GUID.</para>
 ///
-/// <para>The sets wait for the frame's ImGui to be rendered (<see cref="RunRequest"/>).</para>
+/// <para>The sets wait for the frame's ImGui to be rendered (<see cref="RecordEditTool.RunRequest"/>).</para>
 /// </summary>
 public sealed class PresenceEditor : RecordEditTool {
 	private readonly MissionDocument _source;

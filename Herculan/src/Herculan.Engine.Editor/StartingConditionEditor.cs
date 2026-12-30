@@ -9,7 +9,7 @@ namespace Herculan.Engine.Editor;
 /// it under other conditions are left as they are. Each edit builds the editor's state again (<see cref="SceneSync"/>), which
 /// builds a new object for the record, as a structure placed collapsed is built as its wreck.
 ///
-/// <para>The edits run when <see cref="RunRequest"/> is called, once the frame's ImGui is rendered.</para>
+/// <para>The edits run when <see cref="RecordEditTool.RunRequest"/> is called, once the frame's ImGui is rendered.</para>
 /// </summary>
 public sealed class StartingConditionEditor : RecordEditTool {
 	private readonly MissionDocument _source;

@@ -20,7 +20,7 @@ public sealed class Es2MissionDocument : MissionDocument {
 	private MissionProvenance _provenance = new();
 	private MissionGenerator _generator = null!;
 
-	/// <summary>The files the generation runs over, as the last <see cref="Rebuild"/> wrote them.</summary>
+	/// <summary>The files the generation runs over, as the last <see cref="Rebuilt"/> wrote them.</summary>
 	private byte[] _msn = [];
 	private byte[]? _eng;
 
@@ -136,7 +136,7 @@ public sealed class Es2MissionDocument : MissionDocument {
 	}
 
 	/// <summary>
-	/// When the records have changed since the last generation, generates from the files <see cref="Rebuild"/> wrote and
+	/// When the records have changed since the last generation, generates from the files <see cref="Rebuilt"/> wrote and
 	/// replaces <see cref="Script"/>'s blocks with what was generated; a generation that throws leaves it stale.
 	/// </summary>
 	private void Generate() {

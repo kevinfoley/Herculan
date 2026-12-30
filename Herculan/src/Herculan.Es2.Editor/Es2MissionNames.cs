@@ -94,7 +94,7 @@ internal sealed class Es2MissionNames : MissionNames {
 	}
 
 	/// <summary>
-	/// A row-11 countdown by its delay and what starts it (<see cref="Cause"/>), numbered by its place in row 11.
+	/// A row-11 countdown by its delay and what starts it (<see cref="MissionNames.Cause"/>), numbered by its place in row 11.
 	/// A start the layout has no trigger for is the mission's start, as the generation resolves it to none.
 	/// </summary>
 	/// <param name="guid">The countdown's row-11 GUID.</param>

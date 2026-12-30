@@ -19,7 +19,7 @@ public sealed record ConditionUses(IReadOnlyList<ConditionUse> Shown, int Templa
 /// history</see>, through <see cref="ConditionEditing"/>'s record edits on the mission's <c>.MSN</c>. Every edit builds the editor's
 /// state again (<see cref="SceneSync"/>), as a condition conditions records in and out of the generation.
 ///
-/// <para>The edits wait for the frame's ImGui to be rendered (<see cref="RunRequest"/>).</para>
+/// <para>The edits wait for the frame's ImGui to be rendered (<see cref="RecordEditTool.RunRequest"/>).</para>
 /// </summary>
 public class ConditionEditor : RecordEditTool {
 	private readonly MissionDocument _source;

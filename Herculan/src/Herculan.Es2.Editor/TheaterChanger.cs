@@ -12,7 +12,7 @@ namespace Herculan.Es2.Editor;
 ///
 /// <para>The theater and time of day shown, and dressed, are the launch's header words (<see cref="Es2MissionDocument.LaunchHeader"/>):
 /// row 2's base, with what the launch writes over it. Each change writes row 2 through
-/// <see cref="Es2MissionDocument.SetHeaderWord"/>, which picks the record that supplies the word; the scene is dressed in the new
+/// <see cref="MissionDocument.SetHeaderWord"/>, which picks the record that supplies the word; the scene is dressed in the new
 /// world and then synced with the document (<see cref="SceneSync"/>), as after any edit. A campaign mission's launch writes its
 /// stage's theater over the header, so its theater is shown and not changed; its time of day is its own
 /// (<see cref="MissionOpener"/>).</para>

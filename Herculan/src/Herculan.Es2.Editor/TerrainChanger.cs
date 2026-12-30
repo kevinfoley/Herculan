@@ -17,7 +17,7 @@ namespace Herculan.Es2.Editor;
 ///
 /// <para>A replacement plays as the zone the mission already has of its own, or else as the highest number no zone of the
 /// install has (<see cref="Es2ZoneCatalog.FreeZone"/>), which it writes as the mission's zone, header word 1
-/// (<see cref="Es2MissionDocument.SetHeaderWord"/>). The scene's terrain is swapped in place
+/// (<see cref="MissionDocument.SetHeaderWord"/>). The scene's terrain is swapped in place
 /// (<see cref="MissionScene.ReplaceTerrain"/>), painted and levelled for the structures and pads where they stand, and
 /// everything is stood on it again. <see cref="WorldChanged"/> then tells whatever has the scene uploaded to upload it
 /// again. Undo swaps the terrain the mission had back in.</para>

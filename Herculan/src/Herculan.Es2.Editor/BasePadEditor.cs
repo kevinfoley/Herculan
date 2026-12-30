@@ -7,13 +7,13 @@ namespace Herculan.Es2.Editor;
 /// <summary>
 /// Turns a structure group's base pad on or off, as one step of the <see cref="EditHistory">undo history</see>: row 16's
 /// <see cref="MissionGroup164.PaintsGround"/>, 1 or 0, written to the record of the group's GUID that supplies it
-/// (<see cref="Es2MissionDocument.SetField"/>), as <see cref="SideChanger"/> writes a group's side; 0 is the field's unset value,
+/// (<see cref="MissionDocument.SetField"/>), as <see cref="SideChanger"/> writes a group's side; 0 is the field's unset value,
 /// so turning it off clears it in every record of the GUID. The edit builds the editor's state again (<see cref="SceneSync"/>),
 /// which snaps the group's point into its tile, paints and levels the pad, or takes them away
 /// (docs/retail/formats/script-dat.md#base-formation-terrain). Only a structure group outside the player's squad whose
 /// formation has a pad layout (<see cref="BaseFormationTable.LayoutFor"/>) is offered it: a flag on any other changes nothing.
 ///
-/// <para>The edits run when <see cref="RunRequest"/> is called, once the frame's ImGui is rendered.</para>
+/// <para>The edits run when <see cref="RecordEditTool.RunRequest"/> is called, once the frame's ImGui is rendered.</para>
 /// </summary>
 internal sealed class BasePadEditor : RecordEditTool {
 	private readonly Es2MissionDocument _source;

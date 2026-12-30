@@ -9,7 +9,7 @@ namespace Herculan.Engine.Editor;
 /// (<see cref="SceneSync"/>), as it changes what the records picking from the table generate; the selection keeps a
 /// table by its row-1 GUID and an object as the rebuild keeps one.
 ///
-/// <para>The edits wait for the frame's ImGui to be rendered (<see cref="RunRequest"/>).</para>
+/// <para>The edits wait for the frame's ImGui to be rendered (<see cref="RecordEditTool.RunRequest"/>).</para>
 /// </summary>
 public sealed class RandomTableEditor : RecordEditTool {
 	private readonly MissionDocument _source;

@@ -7,7 +7,7 @@ namespace Herculan.Engine.Editor;
 /// step of the <see cref="EditHistory">undo history</see> each, whether one herc or a whole group; the records that set it
 /// under other conditions are left as they are.
 ///
-/// <para>The edits run when <see cref="RunRequest"/> is called, once the frame's ImGui is rendered.</para>
+/// <para>The edits run when <see cref="RecordEditTool.RunRequest"/> is called, once the frame's ImGui is rendered.</para>
 /// </summary>
 public sealed class CruiseSpeedEditor : RecordEditTool {
 	private readonly MissionDocument _source;

@@ -14,7 +14,7 @@ namespace Herculan.Engine.Editor;
 /// it, a field a template supplies that the edit would unset keeping the template's value, except a launcher's guidance,
 /// which is written SARH (0). The squad's edits are given no option. Each builds the editor's state again (<see cref="SceneSync"/>).</para>
 ///
-/// <para>The edits run when <see cref="RunRequest"/> is called, once the frame's ImGui is rendered, since the rebuild
+/// <para>The edits run when <see cref="RecordEditTool.RunRequest"/> is called, once the frame's ImGui is rendered, since the rebuild
 /// changes what the panels list.</para>
 /// </summary>
 /// <param name="source">The mission.</param>

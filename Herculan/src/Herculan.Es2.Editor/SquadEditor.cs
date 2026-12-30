@@ -14,7 +14,7 @@ namespace Herculan.Es2.Editor;
 /// which the squad's machines share with the roster, counted over every version of the mission
 /// (<see cref="RosterLimits.WhyNoRoom"/>), the add taking one more of each: a row-12 GUID and a squad position.</para>
 ///
-/// <para>The edits run when <see cref="RunRequest"/> is called, once the frame's ImGui is rendered, since the rebuild
+/// <para>The edits run when <see cref="RecordEditTool.RunRequest"/> is called, once the frame's ImGui is rendered, since the rebuild
 /// changes what the panels list.</para>
 /// </summary>
 internal sealed class SquadEditor : RecordEditTool {

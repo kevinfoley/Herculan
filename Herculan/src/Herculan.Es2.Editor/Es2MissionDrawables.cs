@@ -98,7 +98,7 @@ internal sealed class Es2MissionDrawables : ISceneDrawing, IDisposable {
 
 	/// <summary>
 	/// The items of the objects in the scene whose group waits on an action, which the settings may stop drawing. Those of
-	/// an object out of the scene (<see cref="Es2MissionIndex.InScene"/>) are not among them: they are never drawn.
+	/// an object out of the scene (<see cref="MissionIndex.InScene"/>) are not among them: they are never drawn.
 	/// </summary>
 	public List<SceneItem> WaitingItems { get; } = new();
 

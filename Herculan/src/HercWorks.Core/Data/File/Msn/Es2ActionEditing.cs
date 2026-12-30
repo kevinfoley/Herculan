@@ -21,7 +21,7 @@ public sealed record ActionNamers(IReadOnlyList<MsnRecordId> Timers, IReadOnlyLi
 ///
 /// <list type="bullet">
 /// <item>A repeated row-10 GUID overlays field by field (<c>Msn_MergeRow10</c> (<c>00416521</c>)), so a field is written
-/// through the record that supplies it (<see cref="Es2MissionDocument.SetField"/>), and an unset value into every record of
+/// through the record that supplies it (<see cref="MissionDocument.SetField"/>), and an unset value into every record of
 /// the GUID. The fields an edit starts from are the base's (<see cref="Es2MissionDocument.Layout"/>), whose records it writes.
 /// Row 10 picks from no random table.</item>
 /// <item>The counter writes are kept filled from the first pair, and each record's pair count <c>0x1A</c>, which the
@@ -309,7 +309,7 @@ public static class Es2ActionEditing {
 	/// <summary>
 	/// Deletes a row-10 GUID: every record of the GUID, whatever its condition, and the <c>.ENG</c>
 	/// records of each text id they referenced that no field references afterwards, as one
-	/// <see cref="Es2MissionDocument.Change"/>. Throws <see cref="InvalidOperationException"/> while <see cref="Namers"/> finds
+	/// <see cref="MissionDocument.Change"/>. Throws <see cref="InvalidOperationException"/> while <see cref="Namers"/> finds
 	/// anything.
 	/// </summary>
 	/// <param name="document">The mission document.</param>

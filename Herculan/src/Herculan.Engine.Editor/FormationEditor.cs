@@ -19,7 +19,7 @@ public readonly record struct FormationPlace(int X, int Y, short Turn);
 /// a game's editor supplies. The edit builds the editor's state again (<see cref="SceneSync"/>), which stands each member
 /// without a position of its own on its new place.
 ///
-/// <para>The edits run when <see cref="RunRequest"/> is called, once the frame's ImGui is rendered.</para>
+/// <para>The edits run when <see cref="RecordEditTool.RunRequest"/> is called, once the frame's ImGui is rendered.</para>
 /// </summary>
 /// <param name="source">The mission.</param>
 /// <param name="index">The mission's index.</param>

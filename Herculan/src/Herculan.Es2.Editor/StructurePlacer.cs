@@ -12,7 +12,7 @@ namespace Herculan.Es2.Editor;
 /// Adds a structure to the open mission, as one step of the <see cref="EditHistory">undo history</see>: a row-14 roster record,
 /// and a row-16 group of its own that places it, standing on a row-6 point appended for it and facing a row-7 heading of
 /// 0 degrees. Each record is appended to the <c>.MSN</c> unconditioned, with no random table key and a new GUID
-/// (<see cref="Es2MissionDocument.Append"/>), so every version of the mission has it; the scene is then synced
+/// (<see cref="MissionDocument.Append"/>), so every version of the mission has it; the scene is then synced
 /// with the document (<see cref="SceneSync"/>), which builds the structure's object for the record.
 ///
 /// <para>The records take the shape the retail missions give a lone structure most often — 148 of their 537 structure
@@ -23,18 +23,18 @@ namespace Herculan.Es2.Editor;
 /// action and writes no counter, every unused pair <c>-1</c> as in the retail files. A group naming a heading needs no
 /// first order (<see cref="MissionCheckKind.NoHeadingNoOrder"/>). The group does not paint its ground. Which side it is on is the
 /// caller's. A row-7 heading of 0 degrees that is its GUID's one record, unconditioned and picking from no random table, is shared
-/// rather than appended (<see cref="Es2MissionDocument.ShareableHeading"/>).</para>
+/// rather than appended (<see cref="MissionDocument.ShareableHeading"/>).</para>
 ///
 /// <para>A structure can instead join an existing structure group (<see cref="WhyNotJoin"/>): its record then names a
 /// point of its own where it was put, and it takes the group's first member slot that no record of the group's GUID
-/// fills in any state (<see cref="Es2MissionDocument.FreeMemberSlot"/>), with the group's side and heading.</para>
+/// fills in any state (<see cref="MissionDocument.FreeMemberSlot"/>), with the group's side and heading.</para>
 ///
 /// <para>A structure or ground vehicle can also be put in a chosen member slot of a structure group from the group's view
-/// (<see cref="RequestJoin"/>, <see cref="WhyNotJoinSlot"/>): a slot no record of the group's GUID fills in any state
-/// (<see cref="Es2MissionDocument.MemberSlotFree"/>), its record naming no point of its own, so it stands on that slot's
+/// (<see cref="MemberPlacer.RequestJoin"/>, <see cref="WhyNotJoinSlot"/>): a slot no record of the group's GUID fills in any state
+/// (<see cref="MissionDocument.MemberSlotFree"/>), its record naming no point of its own, so it stands on that slot's
 /// formation spot, or on the group's point past the formation's slots (rule 7). It is not selected, so the group's view
 /// stays. A ground vehicle joins a convoy only up to <see cref="VehicleGroups.LastJoinSlot"/>, as the Toolbox's join does.
-/// This edit runs when <see cref="RunRequest"/> is called, once the frame's ImGui is rendered.</para>
+/// This edit runs when <see cref="RecordEditTool.RunRequest"/> is called, once the frame's ImGui is rendered.</para>
 ///
 /// <para>A whole base can be added at once (<see cref="AddBase"/>): one structure group in a <see cref="BaseTemplate"/>'s
 /// formation, laying its pad, with one record per member slot that names no point or heading of its own, so each stands on

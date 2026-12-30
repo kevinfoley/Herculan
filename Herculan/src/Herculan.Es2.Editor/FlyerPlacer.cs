@@ -10,7 +10,7 @@ namespace Herculan.Es2.Editor;
 /// Adds a flyer to the open mission, as one step of the <see cref="EditHistory">undo history</see>, through
 /// <see cref="FlyerGroups"/>'s record edits: in a new group of its own, standing on a route of one waypoint where it was put
 /// with its side's first order, or joining the selected flyer group, or in a chosen member slot of a flyer group from the
-/// group's view (<see cref="RequestJoin"/>). The scene is then synced with the document
+/// group's view (<see cref="MemberPlacer.RequestJoin"/>). The scene is then synced with the document
 /// (<see cref="SceneSync"/>), which builds the flyer's object for the record, and the flyer is
 /// selected.
 /// </summary>

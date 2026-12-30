@@ -10,7 +10,7 @@ namespace Herculan.Es2.Editor;
 /// Adds a herc outside the player's squad to the open mission, as one step of the <see cref="EditHistory">undo history</see>,
 /// through <see cref="HercGroups"/>'s record edits: in a new group of its own, standing on a route of one waypoint where it
 /// was put with its side's first order (<see cref="HercGroups"/>), or joining the selected herc group, or in a chosen member slot of a herc group
-/// from the group's view (<see cref="RequestJoin"/>). The scene is then synced with the document
+/// from the group's view (<see cref="MemberPlacer.RequestJoin"/>). The scene is then synced with the document
 /// (<see cref="SceneSync"/>), which builds the herc's object for the record, and the herc is
 /// selected.
 ///

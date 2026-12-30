@@ -24,7 +24,7 @@ public record TriggerDeleteBlockers(string? Fixed, IReadOnlyList<short> Groups, 
 ///
 /// <para>Triggers, areas and groups are taken by their GUIDs, as the selections and the views' choices name them,
 /// and any trigger the layout has is edited, a conditional one included. The edits wait for the frame's ImGui to be rendered
-/// (<see cref="RunRequest"/>), since the rebuild changes what the panels list.</para>
+/// (<see cref="RecordEditTool.RunRequest"/>), since the rebuild changes what the panels list.</para>
 /// </summary>
 public abstract class ActionEditor : RecordEditTool {
 	private const int ActionRow = MissionSchema.ActionRow;

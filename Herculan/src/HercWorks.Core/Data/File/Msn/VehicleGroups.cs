@@ -23,7 +23,7 @@ namespace HercWorks.Core.Data.File.Msn;
 /// beside its constant.</para>
 ///
 /// <para>A vehicle joining a convoy takes the group's first member slot no record of the group's GUID fills in any state
-/// (<see cref="Es2MissionDocument.FreeMemberSlot"/>), up to <see cref="LastJoinSlot"/>, and its side; its record names no point,
+/// (<see cref="MissionDocument.FreeMemberSlot"/>), up to <see cref="LastJoinSlot"/>, and its side; its record names no point,
 /// so it takes its formation post, as 29 of the 30 retail convoy members past slot 0 do.</para>
 ///
 /// <para>An armed vehicle, the MOBILE MISSILE, crashes DBSIM in a convoy (<see cref="MissionCheckKind.ArmedVehicleInConvoy"/>).
@@ -58,7 +58,7 @@ public static class VehicleGroups {
 
 	/// <summary>
 	/// A ground vehicle of a <c>BASES.DAT</c> type, as a GUID-only record
-	/// (<see cref="Es2MissionDocument.Append"/> gives it one), unconditioned and picking from no random table (108 of 108): no point or
+	/// (<see cref="MissionDocument.Append"/> gives it one), unconditioned and picking from no random table (108 of 108): no point or
 	/// heading of its own (105 of 108 name neither), firing no action (no engaged or defeated action in 108) and writing no
 	/// counter (53 of 108; each of the other 55 writes a counter of its own mission's), its word at <c>0x06</c> <c>-1</c> (108).
 	/// </summary>
@@ -76,7 +76,7 @@ public static class VehicleGroups {
 	/// <summary>
 	/// Adds a vehicle in a new convoy on a side (0 human, 1 Cybrid), standing on a route of
 	/// one waypoint at (x, y) and travelling it, as one
-	/// <see cref="Es2MissionDocument.Change"/>; answers the vehicle's row-14 GUID and the group's row-16 GUID. Throws
+	/// <see cref="MissionDocument.Change"/>; answers the vehicle's row-14 GUID and the group's row-16 GUID. Throws
 	/// <see cref="InvalidOperationException"/> when <see cref="WhyNoAdd"/> refuses it.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
@@ -98,7 +98,7 @@ public static class VehicleGroups {
 
 	/// <summary>
 	/// The record edits of a new convoy of one vehicle the document already holds, as <see cref="Create"/> makes one, inside the
-	/// caller's <see cref="Es2MissionDocument.Change"/>. Answers the group's row-16 GUID.
+	/// caller's <see cref="MissionDocument.Change"/>. Answers the group's row-16 GUID.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="vehicle">The vehicle's row-14 GUID.</param>
@@ -146,7 +146,7 @@ public static class VehicleGroups {
 
 	/// <summary>
 	/// Adds a vehicle to a convoy in its first free member slot, as one
-	/// <see cref="Es2MissionDocument.Change"/>; answers the vehicle's row-14 GUID. Throws <see cref="InvalidOperationException"/>
+	/// <see cref="MissionDocument.Change"/>; answers the vehicle's row-14 GUID. Throws <see cref="InvalidOperationException"/>
 	/// when <see cref="WhyNoAdd"/> or <see cref="WhyNoJoin"/> refuses it.
 	/// </summary>
 	/// <param name="document">The mission document.</param>

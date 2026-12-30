@@ -66,7 +66,7 @@ public static class DelayedActions {
 
 	/// <summary>
 	/// Appends a new timer started by a row-10 action, or by none for <c>-1</c>, and a new action testing
-	/// no area in its fired slot 0, as one <see cref="Es2MissionDocument.Change"/>; answers their GUIDs.
+	/// no area in its fired slot 0, as one <see cref="MissionDocument.Change"/>; answers their GUIDs.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="start">The row-10 action that starts the timer.</param>
@@ -89,7 +89,7 @@ public static class DelayedActions {
 
 	/// <summary>
 	/// Appends a new action testing no area and adds it after a row-11 timer's last fired one, as one
-	/// <see cref="Es2MissionDocument.Change"/>, answering its GUID. Throws
+	/// <see cref="MissionDocument.Change"/>, answering its GUID. Throws
 	/// <see cref="InvalidOperationException"/> when <see cref="TimerEditing.WhyNoAddFired"/> refuses it.
 	/// </summary>
 	/// <param name="document">The mission document.</param>
@@ -160,7 +160,7 @@ public static class DelayedActions {
 
 	/// <summary>
 	/// Removes a row-11 timer and what <see cref="Removal"/> finds with it, as one
-	/// <see cref="Es2MissionDocument.Change"/>: every record of each timer and action, the actions' unreferenced text as
+	/// <see cref="MissionDocument.Change"/>: every record of each timer and action, the actions' unreferenced text as
 	/// <see cref="Es2ActionEditing.Delete"/> removes it, and the groups' and orders' references unset. Throws
 	/// <see cref="InvalidOperationException"/> with <see cref="TimerRemoval.Refusal"/>.
 	/// </summary>
