@@ -84,7 +84,6 @@ public sealed class RandomTableView {
 
 	// Each option with its chance, what it is and Remove; the share no option takes; Add option.
 	private void DrawOptions(RandomTable table, IReadOnlyList<RandomTableUser> users, string? why, short? highlight) {
-		var source = _editor.Source;
 		var percents = RandomTableEditing.Percents(table);
 		var inScene = users.Select(user => user.Shown).OfType<int>().ToHashSet();
 		ImGui.Text("Options:");
@@ -156,17 +155,11 @@ public sealed class RandomTableView {
 		}
 
 		if (why == null) {
-			string? noAdd = RandomTableEditing.WhyNoAdd(source, table.Guid);
-			ImGui.BeginDisabled(noAdd != null);
 			if (ImGui.Button("Add option")) {
 				_editor.RequestAdd(table.Guid, table.Options[inScene.Count > 0 ? inScene.Min() : 0].Range);
 			}
 
-			ImGui.EndDisabled();
-			EditorText.Tooltip(noAdd == null
-				? "Adds a copy of the option the scene shows. The chances are shared out again with it, the share no option takes kept as it is."
-				: null);
-			EditorText.Reason(noAdd);
+			EditorText.Tooltip("Adds a copy of the option the scene shows. The chances are shared out again with it, the share no option takes kept as it is.");
 		}
 	}
 
@@ -249,7 +242,7 @@ public sealed class RandomTableView {
 			return;
 		}
 
-		switch (RandomTableEditing.WhyNoDelete(_editor.Source, table.Guid)) {
+		switch (RandomTableEditing.WhyNoDelete(_editor.Source, table)) {
 			case RandomTableEditing.PickedFrom:
 				ImGui.TextWrapped("Cannot be deleted while those under \"Used by\" pick from it.");
 				return;

@@ -396,21 +396,17 @@ public static class RandomTableEditing {
 	/// <summary>Why a table cannot be deleted, or null when it can (<see cref="PickedFrom"/>, <see cref="Referenced"/>).</summary>
 	/// <param name="document">The mission document.</param>
 	/// <param name="table">The table's row-1 GUID.</param>
-	public static string? WhyNoDelete(MissionDocument document, short table) {
-		if (Table(document, table) is not { } read) {
-			return $"Condition {table} is not a random table.";
-		}
+	public static string? WhyNoDelete(MissionDocument document, short table) =>
+		Table(document, table) is not { } read ? $"Condition {table} is not a random table." : WhyNoDelete(document, read);
 
-		if (read.WhyFixed is { } reason) {
-			return reason;
-		}
-
-		if (Users(document, read.Key).Count > 0) {
-			return PickedFrom;
-		}
-
-		return Referencers(document, read).Any ? Referenced : null;
-	}
+	/// <summary>Why a table already read cannot be deleted, or null when it can (<see cref="PickedFrom"/>, <see cref="Referenced"/>).</summary>
+	/// <param name="document">The mission document.</param>
+	/// <param name="table">The table.</param>
+	public static string? WhyNoDelete(MissionDocument document, RandomTable table) =>
+		table.WhyFixed is { } reason ? reason
+		: Users(document, table.Key).Count > 0 ? PickedFrom
+		: Referencers(document, table).Any ? Referenced
+		: null;
 
 	/// <summary><see cref="WhyNoDelete"/>'s reason while a record picks by the table's key.</summary>
 	public const string PickedFrom = "Records pick from it.";
