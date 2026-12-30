@@ -17,7 +17,7 @@ The HERCULAN Engine is a cross-platform reimplementation of the engine used in _
 
 ### Features
 
-- Play _Earthsiege_ and _Earthsiege 2_, at any resolution, with support for widescreen/ultra-widescreen (menus render at 4:3). The ES1 Expansion Pack is also available, currently in alpha.
+- Play _Earthsiege_ and _Earthsiege 2_, at any resolution, with support for widescreen/ultra-widescreen (menus render at 4:3). The ES1 Expansion Pack is also available, currently in beta.
 - Supports modern joysticks and gamepads, with customizable bindings (the original keyboard bindings are not currently customizable).
 - Hardware-accelerated rendering that almost perfectly matches the original software renderers.
 - Runs on Windows and Linux, with potential macOS support in the future.
@@ -81,7 +81,7 @@ If you find that the above links are not working, there are mirrors and other we
 HERCULAN supports the following versions of the original games:
 
 - _Metaltech: Earthsiege_ version 1.0 (tested with the 1996 CD re-release; the original 1994 release should work as well).
-- The _Metaltech: Earthsiege Expansion Pack_ (support is currently in alpha).
+- The _Metaltech: Earthsiege Expansion Pack_ (support is currently in beta).
 - _Earthsiege 2_ version 1.0 (either the 1996 CD or the Hi-Rez ISO) and version 1.10 (the 1997 "Gold Games 2" release).
 
 HERCULAN can use an existing install already on your computer, an original CD, or a compatible disc image (`.iso`, `.bin`, `.cue`).

@@ -46,11 +46,11 @@ namespace Herculan.Es2.Scene;
 /// <param name="Cells">
 /// The same geometry as <paramref name="Mesh"/> split by the cell each piece stands on, for an
 /// object whose shape loses parts to damage but does not animate — see
-/// <see cref="DtsMeshBuilder.BuildCells"/> — or by <c>TSDetailPart</c> level alone, for a weapon, a
-/// missile or a piece of debris, whose levels are chosen per frame but whose flipbook cell is
+/// <see cref="DtsMeshBuilder.BuildCells"/> — or by <c>TSDetailPart</c> level, <c>TSBSPPart</c> child and paint layer, for a weapon, a
+/// round or a piece of debris, whose levels are chosen per frame but whose flipbook cell is
 /// already baked (<see cref="DtsMeshBuilder.BuildDetailLevels"/>). A caller draws either
 /// <paramref name="Mesh"/> or these, never both. Empty for every roster that does not ask for it, and
-/// for a leveled shape that has no detail part.
+/// for a leveled shape <see cref="DtsMeshBuilder.BuildDetailLevels"/> leaves whole.
 /// </param>
 /// <param name="PointVertexCount">How many vertices at the end of <paramref name="Mesh"/> are points.</param>
 /// <param name="ShapeRadius">
@@ -138,7 +138,7 @@ public sealed class SceneModelLibrary {
 
 		// The theater ships its colour ramp beside its palette, under the same base name, and a flat
 		// solid face is nothing without it — see DtsMeshBuilder's ResolveSolidColors.
-		_shading = ShadeRamp.Load(content, theater.PaletteName) is { } ramp
+		_shading = TheaterRamp.Load(content, theater.PaletteName) is { } ramp
 			? new SurfaceShading(ramp, _palette)
 			: null;
 
@@ -433,7 +433,7 @@ public sealed class SceneModelLibrary {
 	/// </summary>
 	/// <param name="modelId">The <c>BULLETS.DAT</c> record's first field, which <c>Bullet_Construct</c> uses as the index into that array.</param>
 	public SceneModel? Bullet(int modelId) =>
-		Build(BulletLibraryName, modelId, BulletBankName, transparentBank: true);
+		Build(BulletLibraryName, modelId, BulletBankName, transparentBank: true, leveled: true);
 
 	/// <summary>The shape file <c>Bullet_LoadResources</c> (<c>0040ade0</c>) opens, by the literal name <c>bullets</c>.</summary>
 	public const string BulletLibraryName = "BULLETS.DTS";

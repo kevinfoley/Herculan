@@ -51,27 +51,27 @@ public sealed class ShaderProgram : IDisposable {
 	/// </summary>
 	/// <param name="gl">The GL context.</param>
 	/// <param name="fileName">The shader file's name.</param>
-	/// <param name="variantDefines">
-	/// Preprocessor symbols to define, selecting which optional blocks of the file are compiled in.
-	/// Code left out this way is not in the program at all — no uniforms, no varyings, nothing to
+	/// <param name="defines">
+	/// Preprocessor symbols to define, each a <c>NAME</c> or a <c>NAME=VALUE</c>: array sizes, and which optional
+	/// blocks of the file are compiled in. Code left out this way is not in the program at all — no uniforms, no varyings, nothing to
 	/// branch on at runtime.
 	/// </param>
-	public static ShaderProgram Load(GL gl, string fileName, params string[] variantDefines) =>
-		Compile(gl, ShaderSource.Load(fileName), fileName, variantDefines);
+	public static ShaderProgram Load(GL gl, string fileName, params string[] defines) =>
+		Compile(gl, ShaderSource.Load(fileName), fileName, defines);
 
 	/// <summary>
 	/// Compiles a program embedded in another assembly, under its resource folder — see
 	/// <see cref="ShaderSource.Load(System.Reflection.Assembly, string, string)"/>.
 	/// </summary>
 	public static ShaderProgram Load(GL gl, System.Reflection.Assembly assembly, string resourceFolder, string fileName,
-			params string[] variantDefines) =>
-		Compile(gl, ShaderSource.Load(assembly, resourceFolder, fileName), fileName, variantDefines);
+			params string[] defines) =>
+		Compile(gl, ShaderSource.Load(assembly, resourceFolder, fileName), fileName, defines);
 
-	private static ShaderProgram Compile(GL gl, string source, string fileName, string[] variantDefines) {
+	private static ShaderProgram Compile(GL gl, string source, string fileName, string[] defines) {
 		try {
 			return new ShaderProgram(gl,
-				ShaderSource.ForStage(source, ShaderType.VertexShader, variantDefines),
-				ShaderSource.ForStage(source, ShaderType.FragmentShader, variantDefines));
+				ShaderSource.ForStage(source, ShaderType.VertexShader, defines),
+				ShaderSource.ForStage(source, ShaderType.FragmentShader, defines));
 		} catch (InvalidOperationException ex) {
 			// The driver's log counts lines within one stage and names no file, which is no help at
 			// all once more than one shader file exists.

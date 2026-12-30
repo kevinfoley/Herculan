@@ -184,6 +184,7 @@ public sealed class Es1World {
 			var record = dat.Groups[i];
 			Groups[i].Target = record.Ref4ERow switch {
 				0 => record.Ref4E >= 0 && record.Ref4E < Groups.Count ? Groups[record.Ref4E] : null,
+				1 when FlyersFindSquadTargets && record.MemberKind == 1 && SquadTarget(record.Ref4E) is { } machine => machine,
 				1 when record.Ref4E >= 0 => PoolNth(MapEntry(Script.Mechs, record.Ref4E)),
 				2 when record.Ref4E >= 0 => Globals.Flyers.Nth(MapEntry(Script.Flyers, record.Ref4E)),
 				3 when record.Ref4E >= 0 => Globals.Structures.Nth(MapEntry(Script.Bases, record.Ref4E)),
@@ -194,6 +195,35 @@ public sealed class Es1World {
 		// The spawn places no shadow: Mech_PlaceLegsOnGround's callers are the move and the ram's tick
 		// (docs/es1/simulation/mech-locomotion.md#shadows-and-footfalls--mech_placelegsonground-000144dc), so the shadows
 		// stay at their build depth until the machine's first move, as retail's do.
+	}
+
+	/// <summary>
+	/// Whether a flyer group whose target is one of the squad's own mech slots gets the squad's machine. Off, retail's:
+	/// those slots are never live, since the squad's machines take slots of their own, so their slot-to-pool entry stays 0
+	/// and the target is the first machine built (docs/es1/formats/script-dat.md#the-second-pass). Where that machine is on
+	/// the flyer's side, the flyer never attacks. HERC groups with such a target keep retail's. <b>This engine's own</b>,
+	/// from <see cref="Settings.Es1TweakSettingDefinitions.FixFlyerTargets"/>.
+	/// </summary>
+	public static bool FlyersFindSquadTargets =>
+		Engine.Settings.TweakSettings.Current.GetSettingValue(Settings.Es1TweakSettingDefinitions.FixFlyerTargets);
+
+	/// <summary>
+	/// The squad's machine for a mech slot the first group lists and no other group makes live, or null for any other
+	/// slot. A place the squad does not fill gives its first machine.
+	/// </summary>
+	/// <param name="slot">The mech slot.</param>
+	private Es1Mech? SquadTarget(short slot) {
+		if (slot < 0 || Script.Files.Script.Groups is not [var squad, ..] || slot >= Es1MissionScript.MechSlots || Script.Mechs.Live[slot]) {
+			return null;
+		}
+
+		int place = Array.IndexOf(squad.MemberRefs, slot);
+		if (place < 0) {
+			return null;
+		}
+
+		int entry = place < Script.Player.Entries.Length ? place : 0;
+		return PoolNth(MapEntry(Script.Mechs, Script.Files.Script.Mechs.Length + entry));
 	}
 
 	/// <summary>A block-6 record's machine: its point and heading, its two words, its loadout and its actions.</summary>

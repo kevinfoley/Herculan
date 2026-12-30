@@ -58,7 +58,7 @@ internal sealed class MfdPainter {
 			ClippedBlitWriter blitDeviceClipped,
 			Action<string, int, float, float, short> blitRotatedDevice,
 			MfdTextWriter drawText,
-			Action<float, float, float, float, Vector3> fillRect,
+			FillRect fillRect,
 			NavMapTerrainWriter? drawNavMapTerrain = null,
 			MissileViewWriter? drawMissileView = null) {
 		if (hud.Sprites is not { } sprites || MfdLayout.InsetOrigin(hud.Gau) is not { } inset) {
@@ -214,7 +214,7 @@ internal sealed class MfdPainter {
 	/// both is <see cref="AddMfd"/>'s. See <see cref="MfdNavMap"/>.
 	/// </summary>
 	private static void AddMfdNavMap(CockpitArt hud, MfdNavMapState navMap,
-			NavMapTerrainWriter? drawTerrain, Action<float, float, float, float, Vector3> fillRect,
+			NavMapTerrainWriter? drawTerrain, FillRect fillRect,
 			float insetX, float insetY, int width, int height, (int X, int Y) centre) {
 		float centreX = insetX + centre.X;
 		float centreY = insetY + centre.Y;
@@ -246,7 +246,7 @@ internal sealed class MfdPainter {
 	/// the view's own flood stops one column short of the inset rect's right edge in the original.</para>
 	/// </summary>
 	private static void AddMfdMissileCam(CockpitArt hud, MfdMissileCamState cam,
-			Action<float, float, float, float, Vector3> fillRect, MfdLabelWriter drawLabel,
+			FillRect fillRect, MfdLabelWriter drawLabel,
 			MissileViewWriter? drawView, float insetX, float insetY, Func<int, float> x, Func<int, float> y) {
 		if (hud.Sprites?.Sprite(MfdLayout.Bank, MfdLayout.ScreenFrame) is not { } screen) {
 			return;
@@ -395,7 +395,7 @@ internal sealed class MfdPainter {
 	/// <param name="y">Maps a display y to a device y.</param>
 	private static void AddMfdStatusScreen(CockpitArt hud, MfdStatusSubject subject,
 			Action<string, int, float, float> blitDevice, MfdLabelWriter drawLabel,
-			Action<float, float, float, float, Vector3> fillRect,
+			FillRect fillRect,
 			Func<int, float> x, Func<int, float> y) {
 		const float S = CockpitArt.GauToPixelScale;
 		var strings = hud.Strings;
@@ -605,7 +605,7 @@ internal sealed class MfdPainter {
 	/// </summary>
 	private static void AddMfdTransmission(CockpitArt hud, SquadTransmission transmission,
 			ClippedBlitWriter blitDeviceClipped, MfdLabelWriter drawLabel,
-			Action<float, float, float, float, Vector3> fillRect,
+			FillRect fillRect,
 			float insetX, float insetY, Func<int, float> x, Func<int, float> y) {
 		const float S = CockpitArt.GauToPixelScale;
 
@@ -659,7 +659,7 @@ internal sealed class MfdPainter {
 	private static void AddMfdScanner(CockpitArt hud, MfdScannerState scanner, short torsoTwist,
 			Action<string, int, float, float> blitDevice,
 			Action<string, int, float, float, short> blitRotatedDevice,
-			Action<float, float, float, float, Vector3> fillRect,
+			FillRect fillRect,
 			MfdLabelWriter drawLabel,
 			Func<int, float> x, Func<int, float> y) {
 		const float S = CockpitArt.GauToPixelScale;

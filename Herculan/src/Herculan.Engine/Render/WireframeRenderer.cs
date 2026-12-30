@@ -56,7 +56,7 @@ public sealed class WireframeRenderer : IDisposable {
 	/// <param name="throughGeometry">
 	/// Draw with depth testing off, so the lines show through solid geometry. On by default because
 	/// a skeleton sits inside the model it belongs to and would otherwise be invisible from outside
-	/// it. <see cref="SceneRenderer.Render"/> turns depth testing back on for the next thing drawn.
+	/// it. Depth testing is back on when this returns.
 	/// </param>
 	public void DrawLines(Camera camera, ReadOnlySpan<Vector3> segments, Vector3 color,
 			float aspectRatio, bool throughGeometry = true) {

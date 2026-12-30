@@ -10,7 +10,7 @@ namespace Herculan.Engine.Render;
 /// gets shade 0, not a floor (docs/retail/rendering/terrain-lighting.md#the-sun).</para>
 ///
 /// <para>There are two shade calculations with different curves: <see cref="ShadeFor"/> for terrain
-/// and <see cref="ShadeForFace"/> for shapes
+/// and, for shapes, <see cref="FaceShadeSlope"/>'s line, which Scene.glsl computes per corner
 /// (docs/retail/rendering/dts-texture-binding.md#two-shade-calculations--terrain-and-shapes-use-different-ones).</para>
 /// </summary>
 public static class MissionSun {
@@ -39,7 +39,8 @@ public static class MissionSun {
 	public static Vector3 Direction { get; } = DirectionFor(-6000, 21000);
 
 	/// <summary>
-	/// The slope of <see cref="ShadeForFace"/>'s line, the 256 in <c>128 + 256 * facing</c>: the sun's term with the
+	/// The slope of the line a shape's face is shaded along, the 256 in <c>128 + 256 * facing</c>
+	/// (<c>Light_ComputeShadeForFace</c>, <c>0048bedc</c>): the sun's term with the
 	/// bias taken out, <c>(Intensity * NormalLength * DirectionLength) &gt;&gt; 23</c>. The 128 is the bias alone and
 	/// holds for any sun.
 	/// </summary>
@@ -72,8 +73,7 @@ public static class MissionSun {
 
 	/// <summary>
 	/// The shade byte <c>Light_ComputeShadeForNormal</c> (<c>0048c060</c>) returns for a surface with this normal, 0-255 — the
-	/// <b>terrain</b> curve. See <see cref="ShadeForFace"/> for shape geometry, which is a different
-	/// one.
+	/// <b>terrain</b> curve. Shapes are shaded along a different one, <see cref="FaceShadeSlope"/>'s.
 	/// </summary>
 	/// <param name="renderNormal">The surface normal in render space; need not be unit length.</param>
 	public static int ShadeFor(Vector3 renderNormal) {
@@ -84,39 +84,6 @@ public static class MissionSun {
 		long dot = (long)(facing * NormalLength * DirectionLength);
 		return (int)Math.Min((Intensity * dot) >> 22, MaxShade);
 	}
-
-	/// <summary>
-	/// The shade byte <c>Light_ComputeShadeForFace</c> (<c>0048bedc</c>) returns for one face of a
-	/// shape, 0-255 — what <c>TSShadedPoly_Render</c> and <c>TSTexture4Poly_Render</c> light with.
-	/// Reduces to <c>clamp(128 + 256 * facing, 0, 255)</c>, half as steep as <see cref="ShadeFor"/>'s
-	/// curve with an edge-on face at 128 rather than 0.
-	/// </summary>
-	/// <param name="renderNormal">
-	/// The face normal in render space, already turned to meet the eye — the original runs
-	/// <c>TSPoly_FrontBackVisibilityTest</c> and negates the normal before it gets here.
-	/// </param>
-	public static int ShadeForFace(Vector3 renderNormal) {
-		if (Facing(renderNormal) is not { } facing) {
-			return 0;
-		}
-
-		// Kept in the original's integer form rather than folded to 128 + 256f, so the truncation
-		// lands where the original's does.
-		long dot = (long)(facing * NormalLength * DirectionLength);
-		long biased = (-dot - FaceShadeBias) >> 1;
-		if (biased >= 0) {
-			return 0;
-		}
-
-		return (int)Math.Clamp(-((Intensity * biased) >> 22), 0, MaxShade);
-	}
-
-	/// <summary>
-	/// The <c>0x400000</c> <c>Light_ComputeShadeForFace</c> subtracts from the dot product before
-	/// halving it — half the dot's own full-scale magnitude, which is what puts the zero crossing at
-	/// <c>facing -0.5</c> instead of at <c>0</c>.
-	/// </summary>
-	public const int FaceShadeBias = 0x400000;
 
 	/// <summary>
 	/// How far a surface is turned toward the light: <c>-cos</c> between the normal and the

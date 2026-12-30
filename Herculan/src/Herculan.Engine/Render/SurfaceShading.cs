@@ -13,8 +13,8 @@ namespace Herculan.Engine.Render;
 /// <list type="bullet">
 /// <item><b>Plain <see cref="HercWorks.Core.Data.File.Dts.Poly.TSSolidPoly"/></b> —
 /// <see cref="Ramp"/>'s row for the fixed unlit shade, indexed by the surface value as a
-/// <i>palette index</i>. No light term at all. <see cref="ShadeRamp.UnlitShade"/> and
-/// <see cref="ShadeRamp.Resolve"/>; traced in <see cref="DtsMeshBuilder"/>'s
+/// <i>palette index</i>. No light term at all. <see cref="TheaterRamp.UnlitShade"/> and
+/// <see cref="TheaterRamp.Resolve"/>; traced in <see cref="DtsMeshBuilder"/>'s
 /// <c>ResolveSolidColors</c>.</item>
 /// <item><b><see cref="HercWorks.Core.Data.File.Dts.Poly.TSShadedPoly"/></b> — the surface value is
 /// a <i>ramp number</i> into <see cref="DynamixPalette.ShadeRamps"/>; the face's light level picks
@@ -24,7 +24,7 @@ namespace Herculan.Engine.Render;
 /// number, the same per-vertex light, and <b>no <c>.RMP</c> step</b>. <see cref="GouraudColor"/>.</item>
 /// </list>
 /// </summary>
-public sealed record SurfaceShading(ShadeRamp Ramp, DynamixPalette? Palette) {
+public sealed record SurfaceShading(TheaterRamp Ramp, DynamixPalette? Palette) {
 	/// <summary>
 	/// How many texels in from its bitmap's edges a textured face is mapped, or 0 for the whole bitmap: with an inset of
 	/// <i>n</i> the corners' texture points run from <i>n</i> to columns − <i>n</i> and rows − <i>n</i>, with 0 from 0 to
@@ -40,7 +40,7 @@ public sealed record SurfaceShading(ShadeRamp Ramp, DynamixPalette? Palette) {
 	/// The colour a <c>TSShadedPoly</c> surface draws at one light level — the colour resolution of
 	/// <c>TSShadedPoly_Render</c> (<c>0047542c</c>): <see cref="RampedPaletteIndex"/> picks a step of
 	/// the surface's material ramp, and the theater <c>.RMP</c> at the fixed
-	/// <see cref="ShadeRamp.UnlitShade"/> turns it into a palette byte. See
+	/// <see cref="TheaterRamp.UnlitShade"/> turns it into a palette byte. See
 	/// docs/retail/rendering/dts-texture-binding.md#tsshadedpoly--shade-ramp-number-per-face-light-fixed-rmp-row.
 	///
 	/// <para>Returns null when the palette has no ramp table, when the surface names a ramp outside
@@ -48,15 +48,15 @@ public sealed record SurfaceShading(ShadeRamp Ramp, DynamixPalette? Palette) {
 	/// rather than to a made-up one.</para>
 	/// </summary>
 	/// <param name="rampNumber">The drawn side's surface value, masked to a byte as the original does.</param>
-	/// <param name="shade">The face's light level, 0-255 — see <see cref="MissionSun.ShadeForFace"/>.</param>
+	/// <param name="shade">The face's light level, 0-255 — see <see cref="MissionSun.FaceShadeSlope"/>.</param>
 	/// <param name="depthSlice">
 	/// Which of the <c>.RMP</c>'s depth slices the second lookup reads — the original's distance fog,
 	/// which <c>Raster_ShadeRampRow</c> spends by adding whole slices to the row offset it has just
-	/// computed. 0 is unfogged; <see cref="ShadeRamp.DepthSliceFor"/> works it out from a distance.
+	/// computed. 0 is unfogged; <see cref="TheaterRamp.DepthSliceFor"/> works it out from a distance.
 	/// </param>
 	public Vector3? ShadedColor(int rampNumber, int shade, int depthSlice = 0) =>
 		RampedPaletteIndex(rampNumber, shade) is { } index
-			? Ramp.Resolve(index, ShadeRamp.UnlitShade, Palette, depthSlice)
+			? Ramp.Resolve(index, TheaterRamp.UnlitShade, Palette, depthSlice)
 			: null;
 
 	/// <summary>
@@ -67,7 +67,7 @@ public sealed record SurfaceShading(ShadeRamp Ramp, DynamixPalette? Palette) {
 	/// <inheritdoc cref="ShadedColor" path="/param"/>
 	public byte? ShadedByte(int rampNumber, int shade, int depthSlice = 0) =>
 		RampedPaletteIndex(rampNumber, shade) is { } index
-			? Ramp.Lookup(index, ShadeRamp.UnlitShade, depthSlice)
+			? Ramp.Lookup(index, TheaterRamp.UnlitShade, depthSlice)
 			: null;
 
 	/// <summary>

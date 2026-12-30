@@ -38,10 +38,10 @@ internal sealed class Es1WorldPick : IDisposable {
 	/// <param name="viewport">The viewport.</param>
 	public object? ObjectAt(Camera camera, (int X, int Y, int Width, int Height) viewport) {
 		var drawn = new List<(object Object, uint Query)>();
-		_gl.GetInteger(GetPName.DepthFunc, out int depthFunc);
+		var depthTest = _renderer.DepthTest;
 		_gl.ColorMask(false, false, false, false);
 		_gl.DepthMask(false);
-		_gl.DepthFunc(DepthFunction.Equal);
+		_renderer.DepthTest = DepthFunction.Equal;
 		_renderer.Backdrop = null;
 		try {
 			foreach (var (frameObject, items) in _draw.FrameObjects) {
@@ -60,7 +60,7 @@ internal sealed class Es1WorldPick : IDisposable {
 				drawn.Add((frameObject, query));
 			}
 		} finally {
-			_gl.DepthFunc((DepthFunction)depthFunc);
+			_renderer.DepthTest = depthTest;
 			_gl.DepthMask(true);
 			_gl.ColorMask(true, true, true, true);
 		}

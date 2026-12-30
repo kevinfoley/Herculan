@@ -242,7 +242,7 @@ public sealed class EditorHost {
 	}
 
 	private void OnLoad(GL gl, IInputContext input) {
-		_renderer = new SceneRenderer(gl, editorGrid: true);
+		_renderer = new SceneRenderer(gl, editorGroundPaint: true);
 		_game.Load(gl, _renderer, _editorCamera);
 		_wireframe = new WireframeRenderer(gl);
 

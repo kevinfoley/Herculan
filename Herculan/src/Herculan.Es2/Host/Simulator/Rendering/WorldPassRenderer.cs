@@ -53,13 +53,13 @@ sealed class WorldPassRenderer : IDisposable {
 
 		// The theater's shaded-surface colours — what a TSShadedPoly is actually drawn through. See
 		// SurfaceRampTable.
-		Scene.SetShadeRamps(scene.Models.ShadeRamps);
+		Scene.SetSurfaceRamps(scene.Models.SurfaceRamps);
 		Scene.SetPaletteRamp(scene.Models.PaletteRamp);
 
 		// And the same two through the theater's damage-flash palette, which the cockpit shake swaps the
 		// scene to for a fraction of a second at a time — see Scene.ImpactFlash. After the two above,
 		// which this is measured against.
-		Scene.SetImpactRamps(scene.Models.ImpactFlash?.ShadeRamps, scene.Models.ImpactFlash?.PaletteRamp);
+		Scene.SetImpactRamps(scene.Models.ImpactFlash?.SurfaceRamps, scene.Models.ImpactFlash?.PaletteRamp);
 		Scene.DistanceBands = scene.Models.DistanceBands;
 
 		_wireframe = new WireframeRenderer(gl);

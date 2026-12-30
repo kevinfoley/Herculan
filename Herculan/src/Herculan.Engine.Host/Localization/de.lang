@@ -119,6 +119,10 @@ tweak.es1_fix_cut_off_text.display_name  Abgeschnittenen Text beheben
 tweak.es1_fix_cut_off_text.description  Einsatz- und Nachbesprechungen zeigen immer ihren ganzen Text. Im Originalspiel fehlen bei manchen die letzten Wörter.
 tweak.es1_fix_scramble_lights.display_name  Falschen Alarmstart-Alarm beheben
 tweak.es1_fix_scramble_lights.description  Die Alarmleuchten der HERC-Bucht leuchten nur, wenn der nächste Einsatz deiner Karriere ein Alarmstart ist. Im Originalspiel können sie an bleiben, nachdem du eine Karriere fortsetzt oder wiederherstellst, deren nächster Einsatz kein Alarmstart ist, weil sich das Spiel den zuletzt geladenen Einsatz merkt statt den der Karriere.
+tweak.es1_fix_arming_text.display_name  Text im Bewaffnungsbildschirm beheben
+tweak.es1_fix_arming_text.description  Beim Öffnen des Bewaffnungsbildschirms passt die Waffenbeschreibung zur gezeigten Waffe. Im Originalspiel beschreibt sie noch die zuletzt angesehene Waffe.
+tweak.es1_fix_shields_down_line.display_name  Hängende Schildwarnung beheben
+tweak.es1_fix_shields_down_line.description  Die Warnung des Statusbildschirms vor ausgefallenen Schilden ignoriert eine Seite, der du keine Schildenergie zuteilst. Im Originalspiel erlischt die Warnung nie, solange die gesamte Schildenergie nach vorn oder hinten geht.
 tweak.es1_fix_glance_cursor.display_name  Mauszeiger nach Seitenblick beheben
 tweak.es1_fix_glance_cursor.description  Behebt im Simulator, dass der Mauszeiger nach einem Blick nach links oder rechts als Fadenkreuz hängen bleibt.
 tweak.es1_herc_bay_aspect.display_name  Seitenverhältnis in der HERC-Bucht korrigieren
@@ -157,6 +161,8 @@ tweak.es1_drop_disabled_order_target.display_name  Staffel beschießt keine kamp
 tweak.es1_drop_disabled_order_target.description  Ihre Staffelkameraden und andere verbündete HERCs wenden sich ab, sobald ein HERC der feindlichen Gruppe, gegen die sie befehligt wurden, kampfunfähig ist, wie in Earthsiege 2. Im Originalspiel feuern sie auf einen kampfunfähigen HERC dieser Gruppe weiter, bis er zerstört ist.
 tweak.es1_wingman_takes_lead.display_name  Flügelmann übernimmt die Führung
 tweak.es1_wingman_takes_lead.description  Wird das Führungsflugzeug einer Rotte abgeschossen, übernimmt das nächste die Führung und setzt die Angriffsanflüge fort. Im Originalspiel versucht der Flügelmann weiter, seine Position am Wrack zu halten, und kreist eng auf der Stelle, bis sein Ziel zerstört ist.
+tweak.es1_fix_flyer_targets.display_name  Untätige Flieger beheben
+tweak.es1_fix_flyer_targets.description  Flieger, die einen HERC deiner Staffel zerstören sollen, greifen ihn an. Im Originalspiel erhalten einige davon, etwa der erste im Einsatz C0_6A von Battleset 2, das falsche Ziel und kreisen womöglich nur. Wirkt ab dem nächsten Einsatzbeginn.
 tweak.es1_fix_unresponsive_squadmates.display_name  Stumme Staffelkameraden beheben
 tweak.es1_fix_unresponsive_squadmates.description  Ihre Staffelkameraden beantworten Ihre Befehle die ganze Mission lang über Funk. Im Originalspiel ist keiner von ihnen für den Rest der Mission mehr zu hören oder zu sehen, sobald eine ihrer Antworten nicht abgespielt werden kann, was in einem heftigen Gefecht vorkommt, auch wenn sie Ihre Befehle weiter ausführen.
 tweak.es1_fix_career_saves.display_name  Fehler beim Speichern von Karrieren beheben
@@ -167,6 +173,10 @@ tweak.es1_fix_build_exploit.display_name  Bau-Exploit beheben
 tweak.es1_fix_build_exploit.description  Behebt einen Fehler, mit dem sich durch Hin- und Herwechseln zwischen Karrieren ein HERC bauen ließ, auf den man keinen Zugriff haben sollte.
 tweak.es1_fix_expansion_internal_damage.display_name  Interne Schäden der Erweiterung korrigieren
 tweak.es1_fix_expansion_internal_damage.description  Behebt einen Fehler der Erweiterung, durch den jeder Schaden, der die Panzerung durchschlägt, die internen Systeme des getroffenen Körperteils vollständig zerstört. Weder das Grundspiel noch ES2 hat diesen Fehler.
+tweak.es1_fix_mount_parts.display_name  Waffenverlust von APOCALYPSE und DIABLO korrigieren
+tweak.es1_fix_mount_parts.description  In der Erweiterung verliert ein APOCALYPSE oder DIABLO mit einer Schulter die Waffen, die an dieser Schulter montiert sind. In der Originalerweiterung verliert er stattdessen einige Waffen der anderen Seite, und einige an der verlorenen Schulter schweben weiter in der Luft. Wirkt ab der nächsten Mission.
+tweak.es1_fix_apocalypse_mount_sides.display_name  Waffenseiten des APOCALYPSE korrigieren
+tweak.es1_fix_apocalypse_mount_sides.description  In der Erweiterung trägt der APOCALYPSE jede Waffe in der Mission auf der Seite, auf der die HERC-Bucht und der Bildschirm zur Bewaffnung sie zeigen. In der Originalerweiterung sitzt eine rechts montierte Waffe in der Mission links und umgekehrt. Wirkt ab der nächsten Mission.
 tweaks.title                   Optimierungen
 tweaks.description             Optimierungen verändern das Spielverhalten, meist um Fehler zu beheben oder den Komfort zu verbessern. Für ein möglichst originalgetreues Spielerlebnis (Fehler inklusive) klicken Sie auf „Keine“, um alle Optimierungen abzuschalten.
 tweaks.note                    Einige kleinere optische Fehler und mögliche Abstürze werden in HERCULAN nicht nachgebildet. Moderne Eingabegeräte und alternative Steuerungsschemata werden über das Menü Controller immer unterstützt.

@@ -122,10 +122,14 @@ public readonly record struct MeshSegment(int TransformId, CellGate Gate, MeshVe
 /// piece of a layered slot outside every <c>TSBSPPart</c> carries a <paramref name="Leaf"/> of
 /// <see cref="BspTree.Whole"/>, so that it is painted through the same group machinery.
 /// </param>
+/// <param name="WalkFaces">
+/// Per triangle, the textured face it was fanned out of, as <see cref="MeshSegment.WalkFaces"/> gives it but placed; null
+/// when no triangle is.
+/// </param>
 /// <param name="StandaloneLineVertexCount">How many vertices at the end of the line range are line polys — see <see cref="MeshBuild"/>.</param>
 public readonly record struct MeshCell(CellGate Gate, MeshVertex[] Vertices, int TriangleVertexCount,
 	int PointVertexCount = 0, BspLeaf? Leaf = null, bool Ground = false, int Layer = 0,
-	int StandaloneLineVertexCount = 0) : IMeshRanges;
+	TextureWalkFace?[]? WalkFaces = null, int StandaloneLineVertexCount = 0) : IMeshRanges;
 
 /// <summary>
 /// A built mesh: filled triangles first, then the outline edges that are drawn over them as lines,
@@ -141,7 +145,7 @@ public readonly record struct MeshCell(CellGate Gate, MeshVertex[] Vertices, int
 /// <para>The line range holds the face outlines first and then the line polys, the two-vertex polys
 /// that fill nothing (<see cref="StandaloneLineVertexCount"/>). A line poly and a point are objects
 /// of their own rather than the edge of a face, so a renderer drawing the world at a multiple of the
-/// original's resolution can widen them apart from the outlines (<see cref="GpuMesh.Draw(int, Action{System.Numerics.Vector2})"/>).</para>
+/// original's resolution can widen them apart from the outlines (<see cref="GpuMesh.Draw(int, Action{System.Numerics.Vector2}, Silk.NET.OpenGL.DepthFunction)"/>).</para>
 /// </summary>
 /// <param name="Vertices">Triangle corners in <c>[0, TriangleVertexCount)</c>, line-segment
 /// endpoint pairs after it, and the last <paramref name="PointVertexCount"/> points.</param>
@@ -157,9 +161,6 @@ public readonly record struct MeshCell(CellGate Gate, MeshVertex[] Vertices, int
 public readonly record struct MeshBuild(MeshVertex[] Vertices, int TriangleVertexCount,
 		int PointVertexCount = 0, int StandaloneLineVertexCount = 0, TextureWalkFace?[]? WalkFaces = null) : IMeshRanges {
 	public static MeshBuild Empty { get; } = new(Array.Empty<MeshVertex>(), 0);
-
-	/// <summary>How many vertices belong to the outline pass.</summary>
-	public int OutlineVertexCount => Vertices.Length - TriangleVertexCount - PointVertexCount;
 }
 
 /// <summary>
@@ -240,8 +241,8 @@ public static partial class DtsMeshBuilder {
 		/// </summary>
 		public (float A, float B, float C) UvWeights { get; }
 
-		/// <summary>What this triangle's fill resolved to — see <see cref="Ranks"/>.</summary>
-		public int Rank { get; }
+		/// <summary>What this triangle's fill resolved to — see <see cref="FillKind"/>.</summary>
+		public FillKind Fill { get; }
 
 		/// <summary>
 		/// Which source poly this triangle was fanned out of, unique across the whole build. Only
@@ -287,7 +288,7 @@ public static partial class DtsMeshBuilder {
 		/// <summary>The textured face this triangle was fanned out of, or null — see <see cref="WalkRing"/>.</summary>
 		public WalkRing? Walk { get; init; }
 
-		public Triangle(Vector3 a, Vector3 b, Vector3 c, Vector3 color, int rank, int polyId,
+		public Triangle(Vector3 a, Vector3 b, Vector3 c, Vector3 color, FillKind fill, int polyId,
 				Vector3 localA, Vector3 localB, Vector3 localC, int transformId, CellGate gate,
 				PolyFace face, int side, bool litAsBack = false,
 				Vector2 uvA = default, Vector2 uvB = default, Vector2 uvC = default,
@@ -312,7 +313,7 @@ public static partial class DtsMeshBuilder {
 			TransformId = transformId;
 			Gate = gate;
 			Color = color;
-			Rank = rank;
+			Fill = fill;
 			UvA = uvA;
 			UvB = uvB;
 			UvC = uvC;
@@ -480,15 +481,15 @@ public static partial class DtsMeshBuilder {
 	/// What a triangle's fill resolved to: only <see cref="Textured"/> samples the atlas, and an
 	/// <see cref="UnresolvedTexture"/> draws a placeholder colour.
 	/// </summary>
-	private static class Ranks {
+	private enum FillKind {
 		/// <summary>A texture poly with no atlas frame behind it — a placeholder colour, worst option.</summary>
-		public const int UnresolvedTexture = 0;
+		UnresolvedTexture,
 
 		/// <summary>An ordinary flat-shaded poly, carrying a real surface colour.</summary>
-		public const int FlatShaded = 1;
+		FlatShaded,
 
 		/// <summary>A texture poly resolved to real atlas pixels — what the original draws.</summary>
-		public const int Textured = 2;
+		Textured,
 	}
 
 	/// <summary>
@@ -675,13 +676,14 @@ public static partial class DtsMeshBuilder {
 
 	/// <summary>
 	/// <see cref="BuildRoot"/>'s mesh at a given cell, split by <see cref="TSDetailPart"/>
-	/// level alone — for a shape whose cells are a flipbook built one mesh per cell, but whose detail
+	/// level, <see cref="TSBSPPart"/> child and paint layer — for a shape whose cells are a flipbook built one mesh per cell, but whose detail
 	/// levels are still chosen per object per frame: a weapon, a launcher round, a piece of debris.
 	///
 	/// <para>Every piece comes back ungated by cell, since the cell has already
 	/// picked the one cell each cell-animation part shows; no retail shape nests a detail part inside
 	/// a cell-animation part, so that pick cannot hide a level. Empty when the shape has no detail
-	/// part, which leaves <see cref="BuildRoot"/>'s single mesh as the whole of it.</para>
+	/// part and nothing painted in an order of its own, which leaves <see cref="BuildRoot"/>'s single mesh as the whole
+	/// of it.</para>
 	/// </summary>
 	/// <param name="root">The root to build.</param>
 	/// <param name="atlas">The texture atlas, if any.</param>
@@ -692,7 +694,7 @@ public static partial class DtsMeshBuilder {
 		var sink = new Collector { AllDetailLevels = true };
 		Collect(root, null, sink, atlas, shading, cellFrame);
 		var pieces = EmitCells(sink);
-		return pieces.Any(piece => piece.Gate.IsDetailGated) ? pieces : Array.Empty<MeshCell>();
+		return pieces.Any(piece => piece.Gate.IsDetailGated || piece.Leaf != null) ? pieces : Array.Empty<MeshCell>();
 	}
 
 	/// <summary>

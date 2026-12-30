@@ -198,7 +198,7 @@ internal sealed class Es1MissionDrawables : ISceneDrawing, IDisposable {
 		renderer.FogEnabled = false;
 		renderer.LightDirection = Es1Sun.Direction;
 		renderer.SunShadeSlope = Es1Sun.ShadeSlope;
-		renderer.SetShadeRamps(_scene.Shading.Table ?? SurfaceRampTable.Build(_scene.Shading.Surfaces));
+		renderer.SetSurfaceRamps(_scene.Shading.Table ?? SurfaceRampTable.Build(_scene.Shading.Surfaces));
 		renderer.SetPaletteRamp(_scene.TheaterPalette != null && _scene.Palette != null
 			? Es1TextureShades.RampTable(_scene.TheaterPalette, _scene.Palette)
 			: PaletteRampTable.Build(_scene.Shading.Surfaces));

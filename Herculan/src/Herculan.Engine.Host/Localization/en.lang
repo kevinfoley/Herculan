@@ -121,6 +121,10 @@ tweak.es1_fix_cut_off_text.display_name  Fix cut-off text
 tweak.es1_fix_cut_off_text.description  Briefings and debriefings always show their whole text. In the original game the last few words of some are missing.
 tweak.es1_fix_scramble_lights.display_name  Fix false scramble alarm
 tweak.es1_fix_scramble_lights.description  The HERC Bay's scramble alarm lights only show when your career's next mission is a scramble. In the original game they can stay on after you resume or restore a career whose next mission isn't a scramble, because the game remembers the last mission it loaded rather than the career's.
+tweak.es1_fix_arming_text.display_name  Fix arming screen text
+tweak.es1_fix_arming_text.description  When you open the arming screen, the weapon description matches the weapon shown. In the original game it still describes the last weapon you looked at.
+tweak.es1_fix_shields_down_line.display_name  Fix stuck SHIELDS DN
+tweak.es1_fix_shields_down_line.description  The status screen's SHIELDS DN warning ignores a side you have set to get no shield power. In the original game the warning never clears while all your shield power goes to the front or the rear.
 tweak.es1_fix_glance_cursor.display_name  Fix cursor after side view
 tweak.es1_fix_glance_cursor.description  In the simulator, fixes the cursor getting stuck as a crosshair after glancing left or right.
 tweak.es1_herc_bay_aspect.display_name  Correct HERC Bay aspect ratio
@@ -159,6 +163,8 @@ tweak.es1_drop_disabled_order_target.display_name  Squadmates stop shooting disa
 tweak.es1_drop_disabled_order_target.description  Your squadmates and other allied HERCs move on once a HERC from the enemy group they were ordered against is disabled, as in Earthsiege 2. In the original game they keep firing at a disabled HERC from that group until it is destroyed.
 tweak.es1_wingman_takes_lead.display_name  Wingman takes over a flight
 tweak.es1_wingman_takes_lead.description  When the lead aircraft of a flight is shot down, the next aircraft takes the lead and carries on its attack runs. In the original game the wingman keeps trying to hold station on the wreck and circles tightly in place until its target is destroyed.
+tweak.es1_fix_flyer_targets.display_name  Fix flyers not attacking
+tweak.es1_fix_flyer_targets.description  Flyers sent to destroy a HERC in your squad attack it. In the original game some of them, such as the first one in Battleset 2's mission C0_6A, get the wrong target and may only circle. Takes effect when a mission starts.
 tweak.es1_fix_unresponsive_squadmates.display_name  Fix unresponsive squadmates
 tweak.es1_fix_unresponsive_squadmates.description  Your squadmates keep answering your orders over the radio for the whole mission. In the original game, once one of their replies fails to play, as it can in a busy fight, none of them is heard or shown again for the rest of the mission, though they still carry out your orders.
 tweak.es1_fix_career_saves.display_name  Fix career save bugs
@@ -169,6 +175,10 @@ tweak.es1_fix_build_exploit.display_name  Fix build exploit
 tweak.es1_fix_build_exploit.description  Fix a bug which could be exploited to build a HERC you shouldn't have access to by switching back and forth between careers.
 tweak.es1_fix_expansion_internal_damage.display_name  Fix expansion internal damage
 tweak.es1_fix_expansion_internal_damage.description  Fixes a bug in the expansion where any damage that penetrates armor will completely destroy that body part's internal systems. Neither the base game nor ES2 has this bug.
+tweak.es1_fix_mount_parts.display_name  Fix APOCALYPSE and DIABLO weapon loss
+tweak.es1_fix_mount_parts.description  In the expansion, when an APOCALYPSE or DIABLO loses a shoulder, it loses the weapons mounted on that shoulder. In the original expansion it loses some weapons from the other side instead, and some on the lost shoulder are left floating in the air. Takes effect at the next mission.
+tweak.es1_fix_apocalypse_mount_sides.display_name  Fix APOCALYPSE weapon sides
+tweak.es1_fix_apocalypse_mount_sides.description  In the expansion, the APOCALYPSE carries each weapon in a mission on the same side as the HERC Bay and arming screens show it. In the original expansion a weapon fitted on the right is on the left in the mission, and the other way around. Takes effect at the next mission.
 tweaks.title                   Tweaks
 tweaks.description             Tweaks alter game behavior, generally either to fix bugs or provide quality-of-life enhancements. For the closest-to-vanilla experience (bugs included), click "None" to disable all tweaks.
 tweaks.note                    Some minor cosmetic bugs and potential crashes are not reproduced in HERCULAN. Support for modern input devices and alternate control schemes is always available via the Controller menu.
@@ -795,7 +805,7 @@ install.failed                 The install failed, and what it had copied was re
 install.done                   Earthsiege 2 is installed in {0}.
 install.use                    Use This Install
 es1_install.window_title       HERCULAN Engine — Install Metaltech: Earthsiege
-es1_install.message            Install Metaltech: Earthsiege from its CD into a new folder, in one of the three sizes the original installer offers, or the expansion pack from its CD over a Metaltech: Earthsiege install. The disc can be a CD drive, a copy of the disc, or a disc image (.iso, .bin or .cue). Nothing on the disc is run.
+es1_install.message            Install Metaltech: Earthsiege from its CD into a new folder, in one of the three sizes the original installer offers, or the Expansion Pack from its CD over a Metaltech: Earthsiege install. The disc can be a CD drive, a copy of the disc, or a disc image (.iso, .bin or .cue). Nothing on the disc is run.
 es1_install.picker_folder_title Choose the Metaltech: Earthsiege disc folder
 es1_install.picker_image_title Choose a Metaltech: Earthsiege disc image
 es1_install.not_es1            {0} is not a Metaltech: Earthsiege disc: it has no {1} or no {2}.
@@ -805,8 +815,8 @@ es1_install.size_note          The minimum and medium sizes leave the game's pro
 es1_install.note               HERCULAN sets the sound up as a Sound Blaster 16 with FM music, the choice the original SOUNDSET program offers. It plays the movies from this disc, so keep the disc or image where it is, or choose another in Settings. The full size copies the original game's programs too. To run an install in DOS, mount it as drive C: and the CD as drive D:.
 es1_install.done               Metaltech: Earthsiege is installed in {0}.
 es1_expansion_install.title    Install the Expansion
-es1_expansion_install.message  Add the expansion pack from its CD to this Metaltech: Earthsiege install. The disc can be a CD drive, a copy of the disc, or a disc image (.iso, .bin or .cue). Nothing on the disc is run. The expansion cannot be uninstalled: to keep the base game as well, copy its folder first. Your careers are kept and stay at BRUTAL, the base game's difficulty, but a career that has not finished its first mission will play at TRAINING from then on.
-es1_expansion_install.found    The Metaltech: Earthsiege expansion pack
+es1_expansion_install.message  Add the Expansion Pack from its CD to this Metaltech: Earthsiege install. The disc can be a CD drive, a copy of the disc, or a disc image (.iso, .bin or .cue). Nothing on the disc is run. The expansion cannot be uninstalled: to keep the base game as well, copy its folder first. Your careers are kept and stay at BRUTAL, the base game's difficulty, but a career that has not finished its first mission will play at TRAINING from then on.
+es1_expansion_install.found    The Metaltech: Earthsiege Expansion Pack
 es1_expansion_install.not_expansion {0} is not the Metaltech: Earthsiege expansion disc: it has no {1} or no {2}.
 es1_expansion_install.layout_note The expansion's installer takes its size from the install it goes over: minimum over a minimum install, medium over a medium one, and maximum over a full one.
 es1_expansion_install.layout_minimum Minimum ({0:N0} MB): the game runs the expansion's programs and reads its archives from this disc.

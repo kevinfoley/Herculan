@@ -11,9 +11,9 @@ namespace Herculan.Engine.Render;
 public readonly record struct GroundDisc(Vector2 Centre, float Radius, Vector4 Color);
 
 /// <summary>
-/// Filled discs painted onto any item whose <see cref="SceneItem.ShowHighlight"/> is set, as <see cref="GroundHighlight"/>'s
+/// Filled discs painted onto any item whose <see cref="SceneItem.ShowGroundMarks"/> is set, as <see cref="GroundHighlight"/>'s
 /// tint is: over render X and Z alone, so a disc lies on whatever the surface under it does, whatever stands above it.
-/// Later discs are blended over earlier ones. Ignored unless the renderer was built with the grid compiled in.
+/// Later discs are blended over earlier ones. Ignored unless the renderer was built with the editor's ground paint.
 ///
 /// <para>The discs reach the scene program as a float texture rather than a uniform array, whose size GL bounds well below
 /// the units a mission can place: row 0 holds each disc's centre and radius, row 1 its colour, one column per disc. At

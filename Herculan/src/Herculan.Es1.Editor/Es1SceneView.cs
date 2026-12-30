@@ -38,7 +38,7 @@ internal sealed class Es1SceneView : IDisposable {
 
 		renderer.Backdrop = _backdrop;
 		_paintMesh = new GpuMesh(gl, Square(PaintReach));
-		_paint = new SceneItem(_paintMesh, Matrix4x4.Identity) { ShowHighlight = true };
+		_paint = new SceneItem(_paintMesh, Matrix4x4.Identity) { ShowGroundMarks = true };
 	}
 
 	/// <summary>

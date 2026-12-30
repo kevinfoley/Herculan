@@ -27,14 +27,15 @@ public sealed class Es1ExplosionDraw : IDisposable {
 	private readonly Es1ExplosionPool _pool;
 	private readonly GL _gl;
 	private readonly List<IDisposable> _owned = new();
-	private readonly GpuMesh?[][] _cells;
+	private readonly (GpuMesh Mesh, BspLeaf? Leaf, int Layer)[][][] _cells;
 	private readonly SpriteQuad[][][] _sprites;
 	private readonly (TextureAtlas Atlas, uint Texture)?[] _banks;
 	private readonly PaletteTexture? _palette;
-	private readonly GpuMesh?[] _groundCells = [];
+	private readonly (GpuMesh Mesh, BspLeaf? Leaf, int Layer)[][] _groundCells = [];
 	private readonly uint? _groundTexture;
 	private readonly List<SceneItem> _items = new();
 	private readonly List<SceneItem> _groundItems = new();
+	private readonly Dictionary<BspTree, BspDrawGroup> _bspGroups = new();
 	private readonly List<SpriteBatch> _batches = new();
 
 	/// <summary>
@@ -67,7 +68,7 @@ public sealed class Es1ExplosionDraw : IDisposable {
 			}
 		}
 
-		_cells = new GpuMesh?[pool.Shapes.Count][];
+		_cells = new (GpuMesh, BspLeaf?, int)[pool.Shapes.Count][][];
 		_sprites = new SpriteQuad[pool.Shapes.Count][][];
 		for (int root = 0; root < pool.Shapes.Count; root++) {
 			_cells[root] = UploadCells(pool.Shapes[root], Bank(root)?.Atlas);
@@ -100,22 +101,52 @@ public sealed class Es1ExplosionDraw : IDisposable {
 	private (TextureAtlas Atlas, uint Texture)? Bank(int root) =>
 		root < _pool.RootBanks.Count && _pool.RootBanks[root] is { } bank && bank >= 0 && bank < _banks.Length ? _banks[bank] : null;
 
-	/// <summary>One mesh per cell frame of a root, as many as its longest sequence holds; null for a cell with no faces.</summary>
+	/// <summary>
+	/// The pieces of each cell frame of a root, as many frames as its longest sequence holds; a cell with no faces has none.
+	/// A cell is one mesh unless it is painted in an order of its own (<see cref="DtsMeshBuilder.BuildDetailLevels"/>), and
+	/// one with detail parts, whose level nothing here picks, is always one.
+	/// </summary>
 	/// <param name="root">The root.</param>
 	/// <param name="atlas">The texture atlas, or null.</param>
-	private GpuMesh?[] UploadCells(TSObject root, TextureAtlas? atlas) {
+	private (GpuMesh, BspLeaf?, int)[][] UploadCells(TSObject root, TextureAtlas? atlas) {
 		int frames = Math.Max(1, (root as TSShape)?.SequenceList?.Select(count => (int)(ushort)count).DefaultIfEmpty(1).Max() ?? 1);
-		var cells = new GpuMesh?[frames];
+		var cells = new (GpuMesh, BspLeaf?, int)[frames][];
 		for (int frame = 0; frame < frames; frame++) {
-			var build = DtsMeshBuilder.BuildRoot(root, atlas, _scene.Shading.Surfaces, frame);
-			if (build.Vertices.Length > 0) {
-				var mesh = new GpuMesh(_gl, build);
-				_owned.Add(mesh);
-				cells[frame] = mesh;
+			var pieces = DtsMeshBuilder.BuildDetailLevels(root, atlas, _scene.Shading.Surfaces, frame);
+			if (pieces.Length > 0 && !pieces.Any(piece => piece.Gate.IsDetailGated)) {
+				cells[frame] = pieces.Select(piece => (Upload(piece), piece.Leaf, piece.Layer)).ToArray();
+				continue;
 			}
+
+			var build = DtsMeshBuilder.BuildRoot(root, atlas, _scene.Shading.Surfaces, frame);
+			cells[frame] = build.Vertices.Length > 0 ? [(Upload(build), null, 0)] : [];
 		}
 
 		return cells;
+
+		GpuMesh Upload(IMeshRanges ranges) {
+			var mesh = new GpuMesh(_gl, ranges);
+			_owned.Add(mesh);
+			return mesh;
+		}
+	}
+
+	/// <summary>Adds an item for each piece of a cell, in the paint order the pieces carry.</summary>
+	/// <param name="into">The list the items go into.</param>
+	/// <param name="pieces">The cell's pieces.</param>
+	/// <param name="transform">The matrix that places the shape.</param>
+	/// <param name="make">Makes a piece's item from its mesh.</param>
+	private void AddPieces(List<SceneItem> into, (GpuMesh Mesh, BspLeaf? Leaf, int Layer)[] pieces, Matrix4x4 transform,
+			Func<GpuMesh, SceneItem> make) {
+		_bspGroups.Clear();
+		foreach (var (mesh, leaf, layer) in pieces) {
+			var item = make(mesh);
+			if (leaf is { } child) {
+				BspDrawGroup.JoinAtRest(item, child, layer, transform, _bspGroups);
+			}
+
+			into.Add(item);
+		}
 	}
 
 	/// <summary>
@@ -137,10 +168,12 @@ public sealed class Es1ExplosionDraw : IDisposable {
 				var groundFrame = ground.PlaceForDraw();
 				// Drawn outside the object list, it picks no lights; the retail sets' root holds solid faces alone, which
 				// no light changes.
-				if (ground.CellFrame < _groundCells.Length && _groundCells[ground.CellFrame] is { } groundMesh) {
-					_groundItems.Add(new SceneItem(groundMesh, WorldScale.ToRenderMatrix(groundFrame), _groundTexture) {
-						Fullbright = Es1WorldDraw.UnshadedTextures,
-					});
+				if (ground.CellFrame < _groundCells.Length) {
+					var groundTransform = WorldScale.ToRenderMatrix(groundFrame);
+					AddPieces(_groundItems, _groundCells[ground.CellFrame], groundTransform,
+						mesh => new SceneItem(mesh, groundTransform, _groundTexture) {
+							Fullbright = Es1WorldDraw.UnshadedTextures,
+						});
 				}
 			}
 
@@ -161,8 +194,8 @@ public sealed class Es1ExplosionDraw : IDisposable {
 			var transform = WorldScale.ToRenderMatrix(frame);
 			int cell = effect.DrawnCellFrame;
 			var bank = Bank(root);
-			if (cell >= 0 && cell < _cells[root].Length && _cells[root][cell] is { } mesh) {
-				_items.Add(new SceneItem(mesh, transform, bank?.Texture) {
+			if (cell >= 0 && cell < _cells[root].Length) {
+				AddPieces(_items, _cells[root][cell], transform, mesh => new SceneItem(mesh, transform, bank?.Texture) {
 					RepointedRamps = flatRamps ? shading.FlatRamps : shading.RampsFor(effect.Tag, distance),
 					LightAnchor = (effect.Position, (effect.Shape as TSBasePart)?.Radius ?? 0),
 				});

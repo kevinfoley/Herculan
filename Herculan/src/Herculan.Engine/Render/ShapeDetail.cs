@@ -47,13 +47,6 @@ public static class ShapeDetail {
 	/// </summary>
 	public static readonly int[] BiasForDetailSetting = { 4, 3, 2, 1, 0 };
 
-	/// <summary>
-	/// The HERC DETAIL setting to use when none can be read — the finest, matching
-	/// the TERRAIN DETAIL default's reasoning and the install the reference
-	/// captures were taken on.
-	/// </summary>
-	public const int DefaultDetailSetting = 4;
-
 	/// <summary>The bias one HERC DETAIL setting selects, clamped to the table.</summary>
 	public static int BiasFor(int detailSetting) =>
 		BiasForDetailSetting[Math.Clamp(detailSetting, 0, BiasForDetailSetting.Length - 1)];

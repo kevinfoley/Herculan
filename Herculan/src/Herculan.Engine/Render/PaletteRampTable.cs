@@ -22,7 +22,7 @@ namespace Herculan.Engine.Render;
 /// row offset (docs/retail/rendering/distance-fog-and-sky.md#the-fade--raster_setdepthfadefromdistance-00467fec),
 /// so the table carries every slice: rows run slice-major, slice <c>s</c> occupying rows
 /// <c>s * ShadeRows</c> through <c>s * ShadeRows + ShadeRows - 1</c>. The fragment shader picks
-/// <c>s</c> from its own distance with <see cref="ShadeRamp.DepthSliceFor"/>'s formula, so a fogged
+/// <c>s</c> from its own distance with <see cref="TheaterRamp.DepthSliceFor"/>'s formula, so a fogged
 /// pixel is still one sample and still the exact byte the original would have written, where a blend
 /// toward a flat fog color would not be (docs/retail/rendering/distance-fog-and-sky.md#rejected-readings).</para>
 /// </summary>
@@ -40,7 +40,7 @@ public sealed class PaletteRampTable {
 	public byte[] Pixels { get; }
 
 	/// <summary>
-	/// The row a <b>flat solid face</b> reads — <see cref="ShadeRamp.UnlitShade"/>'s row in slice 0,
+	/// The row a <b>flat solid face</b> reads — <see cref="TheaterRamp.UnlitShade"/>'s row in slice 0,
 	/// the fixed shade <c>TSSolidPoly_Render</c> passes. The shader adds the object's depth slice to
 	/// it, as <c>Raster_ShadeRampRow</c> adds the fade <c>ObjList_DrawEntryRender</c> installed.
 	/// Sampled unfogged at the surface's palette index it is byte-for-byte what
@@ -56,13 +56,13 @@ public sealed class PaletteRampTable {
 	public int GroundRow { get; private init; }
 
 	/// <summary>
-	/// The ramp's own rows — <see cref="ShadeRamp.ShadeLevels"/>, 32 in every retail theater. The
+	/// The ramp's own rows — <see cref="TheaterRamp.ShadeLevels"/>, 32 in every retail theater. The
 	/// shade byte selects among these; <see cref="FullbrightRow"/> sits past them.
 	/// </summary>
 	public int ShadeRows { get; }
 
 	/// <summary>
-	/// The ramp's depth slices — <see cref="ShadeRamp.DepthSlices"/>, 12 in every retail theater.
+	/// The ramp's depth slices — <see cref="TheaterRamp.DepthSlices"/>, 12 in every retail theater.
 	/// Slice <c>s</c>'s shade rows start at row <c>s * <see cref="ShadeRows"/></c>.
 	/// </summary>
 	public int DepthSlices { get; }
@@ -139,7 +139,7 @@ public sealed class PaletteRampTable {
 		}
 
 		return new PaletteRampTable(pixels, shadeRows, slices) {
-			UnlitRow = ramp.RowFor(ShadeRamp.UnlitShade),
+			UnlitRow = ramp.RowFor(TheaterRamp.UnlitShade),
 			GroundRow = groundFillShade is { } groundShade ? ramp.RowFor(groundShade) : 0,
 		};
 	}

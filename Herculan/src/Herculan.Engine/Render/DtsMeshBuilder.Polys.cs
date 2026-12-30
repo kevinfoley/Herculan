@@ -377,20 +377,20 @@ public static partial class DtsMeshBuilder {
 			? ResolveFrame(look.Frame, atlas)
 			: null;
 
-		int rank = poly is TSTexture4Poly
-			? (rect.HasValue ? Ranks.Textured : Ranks.UnresolvedTexture)
-			: Ranks.FlatShaded;
+		FillKind fill = poly is TSTexture4Poly
+			? (rect.HasValue ? FillKind.Textured : FillKind.UnresolvedTexture)
+			: FillKind.FlatShaded;
 
 		SolidColors? solid = look.Solid;
 		Vector3[]? vertexNormals = ResolveVertexNormals(polyObject, group);
 
 		// Every poly type that resolves at all has resolved by here: a textured one samples the
-		// atlas (rank Textured, which ignores this colour), a plain solid one carries its ramped
+		// atlas (fill Textured, which ignores this colour), a plain solid one carries its ramped
 		// fill, and a lit flat one gets its colour per fragment from its shade ramp. FallbackColor is
 		// what is left — a lit flat poly in a theater whose palette has no shade-ramp table, which
 		// no retail theater is. SceneModelLibrary warns when that happens.
 		Vector3 color = solid?.Fill
-			?? (rank == Ranks.UnresolvedTexture ? TextureFallbackColor : FallbackColor);
+			?? (fill == FillKind.UnresolvedTexture ? TextureFallbackColor : FallbackColor);
 		Vector3 first = points[firstIndex];
 		Vector3 localFirst = localPoints[firstIndex];
 		int polyId = sink.NextPolyId();
@@ -434,7 +434,7 @@ public static partial class DtsMeshBuilder {
 				// poly the swap instead moves in a corner left by an earlier poly, which the ring
 				// already carries (docs/retail/rendering/dts-texture-binding.md, "Three-vertex texture
 				// polys").
-				sink.Triangles.Add(new Triangle(first, points[i1], points[i2], color, rank, polyId,
+				sink.Triangles.Add(new Triangle(first, points[i1], points[i2], color, fill, polyId,
 					localFirst, localPoints[i1], localPoints[i2], group.Transform, sink.Gate,
 					face, side, look.LitAsBack,
 					UvAt(frame, frameCorner[0]) * weights.Item1,
@@ -452,7 +452,7 @@ public static partial class DtsMeshBuilder {
 					? ((Vector3, Vector3, Vector3)?)null
 					: (vertexNormals[0], vertexNormals[i + 1], vertexNormals[i + 2]);
 
-				sink.Triangles.Add(new Triangle(first, points[i1], points[i2], color, rank, polyId,
+				sink.Triangles.Add(new Triangle(first, points[i1], points[i2], color, fill, polyId,
 					localFirst, localPoints[i1], localPoints[i2], group.Transform, sink.Gate,
 					face, side, look.LitAsBack,
 					unlit: solid.HasValue, shadeRamp: look.ShadeRamp, vertexNormals: corners,
@@ -744,7 +744,7 @@ public static partial class DtsMeshBuilder {
 		// The two lit types spend the ramp differently — TSShadedPoly through the theater .RMP at a
 		// fixed row, TSGouraudPoly straight through the palette — so they address different halves of
 		// the lookup table. See SurfaceShading.GouraudColor.
-		return (ramp & 0xff) + (polyObject is TSGouraudPoly ? SurfaceRampTable.GouraudRowOffset : 0);
+		return (ramp & 0xff) + (polyObject is TSGouraudPoly ? SurfaceRampTable.GouraudRampBias : 0);
 	}
 
 	/// <summary>
@@ -761,7 +761,7 @@ public static partial class DtsMeshBuilder {
 	/// fill's index for the comparison. Its colour here is the unfogged one, the fallback for a theater
 	/// whose palette ramp did not load. <c>TSSolidPoly_Render</c> (<c>00474db4</c>) is
 	/// docs/retail/rendering/dts-texture-binding.md#tssolidpoly--palette-index-unlit-fill-plus-outline;
-	/// <see cref="Content.ShadeRamp"/> is the table. The lit types go through
+	/// <see cref="Content.TheaterRamp"/> is the table. The lit types go through
 	/// <see cref="ResolveShadeRamp"/> instead.</para>
 	///
 	/// <para>Returns null when there is no ramp loaded or when the fill entry carries a nonzero flag —
@@ -775,7 +775,7 @@ public static partial class DtsMeshBuilder {
 			return null;
 		}
 
-		if (shading.Ramp.Resolve(value, ShadeRamp.UnlitShade, shading.Palette) is not { } fill) {
+		if (shading.Ramp.Resolve(value, TheaterRamp.UnlitShade, shading.Palette) is not { } fill) {
 			return null;
 		}
 
@@ -786,7 +786,7 @@ public static partial class DtsMeshBuilder {
 		// which only the shader knows; an index equal to the fill's can never resolve apart from it.
 		Vector3? line = null;
 		if (lineFlag == 0 && lineValue >= 0 && lineValue != value) {
-			line = shading.Ramp.Resolve(lineValue, ShadeRamp.UnlitShade, shading.Palette);
+			line = shading.Ramp.Resolve(lineValue, TheaterRamp.UnlitShade, shading.Palette);
 			lineIndex = lineValue;
 		}
 

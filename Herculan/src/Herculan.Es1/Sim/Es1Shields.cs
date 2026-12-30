@@ -47,6 +47,16 @@ public sealed class Es1Shields {
 	public short Capacity { get; }
 
 	/// <summary>
+	/// Whether a side that the balance would charge above <paramref name="level"/> at full capacity holds no more than it.
+	/// This engine's own, for <see cref="Mfd.Es1MfdStatusScreen.IgnoreUnchargedSide"/>.
+	/// </summary>
+	/// <param name="level">The charge a side must hold above.</param>
+	public bool ChargedSideIsLow(short level) {
+		int frontShare = SimMath.Q10MultiplyRounded(Capacity, Balance);
+		return (frontShare > level && Front <= level) || (Capacity - frontShare > level && Rear <= level);
+	}
+
+	/// <summary>
 	/// <c>Shield_BalanceAdjust</c> (<c>0000fae4</c>)(block, direction): the balance moved <see cref="BalanceStep"/>
 	/// toward the front when asked to, toward the rear otherwise, held to [0, <see cref="FullBalance"/>].
 	/// </summary>

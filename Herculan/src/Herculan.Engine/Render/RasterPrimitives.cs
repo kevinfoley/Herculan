@@ -2,6 +2,14 @@
 
 namespace Herculan.Engine.Render;
 
+/// <summary>Fills one rectangle with a color, its right and bottom edges outside.</summary>
+/// <param name="left">The left edge.</param>
+/// <param name="top">The top edge.</param>
+/// <param name="right">The right edge, one past the last column filled.</param>
+/// <param name="bottom">The bottom edge, one past the last row filled.</param>
+/// <param name="color">The color.</param>
+public delegate void FillRect(float left, float top, float right, float bottom, Vector3 color);
+
 /// <summary>
 /// One-pixel primitives stamped a pixel or a span at a time through the caller's fill-rect callback,
 /// which reproduces the aliasing of the software rasterizer they stand in for rather than the
@@ -14,7 +22,7 @@ public static class RasterPrimitives {
 	/// alias differently.
 	/// </summary>
 	public static void AddLine(float x0, float y0, float x1, float y1, Vector3 color,
-			Action<float, float, float, float, Vector3> fillRect) {
+			FillRect fillRect) {
 		int px = (int)MathF.Round(x0), py = (int)MathF.Round(y0);
 		int qx = (int)MathF.Round(x1), qy = (int)MathF.Round(y1);
 		int dx = Math.Abs(qx - px), dy = -Math.Abs(qy - py);
@@ -53,9 +61,9 @@ public static class RasterPrimitives {
 	/// <param name="color">The outline's color.</param>
 	/// <param name="left">The origin's X.</param>
 	/// <param name="top">The origin's Y.</param>
-	/// <param name="fillRect">Fills a rect: left, top, width, height, color.</param>
+	/// <param name="fillRect">Fills one rectangle with a color.</param>
 	public static void AddRectOutline(int x0, int y0, int x1, int y1, Vector3 color, float left, float top,
-			Action<float, float, float, float, Vector3> fillRect) {
+			FillRect fillRect) {
 		(x0, x1) = (Math.Min(x0, x1), Math.Max(x0, x1));
 		(y0, y1) = (Math.Min(y0, y1), Math.Max(y0, y1));
 		fillRect(left + x0, top + y0, left + x1 + 1, top + y0 + 1, color);
@@ -80,7 +88,7 @@ public static class RasterPrimitives {
 	/// A zero half-extent draws the line <c>Raster_DrawLine</c> would instead.
 	/// </summary>
 	public static void AddFilledEllipse(float centerX, float centerY, int halfWidth, int halfHeight, Vector3 color,
-			Action<float, float, float, float, Vector3> fillRect) {
+			FillRect fillRect) {
 		if (halfWidth == 0 || halfHeight == 0) {
 			fillRect(centerX - halfWidth, centerY - halfHeight, centerX + halfWidth + 1, centerY + halfHeight + 1, color);
 			return;
@@ -102,7 +110,7 @@ public static class RasterPrimitives {
 	/// HUD scanner repeater's rim and the MISSILE CAM's sight ring are its uses.
 	/// </summary>
 	public static void AddEllipseOutline(float centerX, float centerY, int halfWidth, int halfHeight, Vector3 color,
-			Action<float, float, float, float, Vector3> fillRect) {
+			FillRect fillRect) {
 		if (halfWidth == 0 || halfHeight == 0) {
 			fillRect(centerX - halfWidth, centerY - halfHeight, centerX + halfWidth + 1, centerY + halfHeight + 1, color);
 			return;
@@ -192,7 +200,7 @@ public static class RasterPrimitives {
 	/// span included. A row whose span comes out reversed is skipped, as the span fill skips it.
 	/// </summary>
 	public static void AddFilledPolygon(IReadOnlyList<(int X, int Y)> points, Vector3 color,
-			Action<float, float, float, float, Vector3> fillRect) {
+			FillRect fillRect) {
 		var region = SpanRegion.ScanConvert(points);
 		for (int i = 0; i < region.Spans.Length; i++) {
 			var (x0, x1) = region.Spans[i];
@@ -217,9 +225,9 @@ public static class RasterPrimitives {
 	/// <param name="tint">The color filled with.</param>
 	/// <param name="left">The origin's X.</param>
 	/// <param name="top">The origin's Y.</param>
-	/// <param name="fillRect">Fills a rect: left, top, width, height, color.</param>
+	/// <param name="fillRect">Fills one rectangle with a color.</param>
 	public static void AddIndexedRecolor(int x0, int y0, int x1, int y1, Func<int, int, int> indexAt, int key,
-			Vector3 tint, float left, float top, Action<float, float, float, float, Vector3> fillRect) {
+			Vector3 tint, float left, float top, FillRect fillRect) {
 		for (int y = y0; y <= y1; y++) {
 			int run = int.MinValue;
 			for (int x = x0; x <= x1 + 1; x++) {

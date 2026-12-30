@@ -404,7 +404,7 @@ public class CockpitDamageShakeTests {
 				}
 
 				for (int index = 0; index < PaletteRampTable.Width; index++) {
-					if (shading.Ramp.Resolve(index, ShadeRamp.UnlitShade, shading.Palette) is not { } baked) {
+					if (shading.Ramp.Resolve(index, TheaterRamp.UnlitShade, shading.Palette) is not { } baked) {
 						continue;
 					}
 
@@ -639,7 +639,7 @@ public class CockpitDamageShakeTests {
 	/// own ramp is what the engine does, because retail ships no <c>IMPACT&lt;n&gt;.RMP</c>.
 	/// </summary>
 	private static SurfaceShading? Shading(GameContent content, string rampName, string paletteName) =>
-		ShadeRamp.Load(content, rampName) is { } ramp && Palette(content, paletteName) is { } palette
+		TheaterRamp.Load(content, rampName) is { } ramp && Palette(content, paletteName) is { } palette
 			? new SurfaceShading(ramp, palette)
 			: null;
 

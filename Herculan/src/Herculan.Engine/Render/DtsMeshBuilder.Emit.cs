@@ -149,9 +149,9 @@ public static partial class DtsMeshBuilder {
 	/// nothing poses. See <see cref="MeshCell"/>.
 	/// </summary>
 	private static MeshCell[] EmitCells(Collector sink) =>
-		Partition(sink, local: false, (key, vertices, triangleVertices, pointVertices, _, standaloneVertices) =>
+		Partition(sink, local: false, (key, vertices, triangleVertices, pointVertices, walkFaces, standaloneVertices) =>
 				new MeshCell(key.Gate, vertices, triangleVertices, pointVertices, key.Leaf, key.Ground, key.Layer,
-					standaloneVertices))
+					walkFaces, standaloneVertices))
 			.GroupBy(cell => (cell.Gate, cell.Leaf, cell.Ground, cell.Layer))
 			.Select(MergeCells)
 			.ToArray();
@@ -174,6 +174,7 @@ public static partial class DtsMeshBuilder {
 		int pointVertices = parts.Sum(part => part.PointVertexCount);
 		int standaloneVertices = parts.Sum(part => part.StandaloneLineVertexCount);
 		var vertices = new MeshVertex[parts.Sum(part => part.Vertices.Length)];
+		var walkFaces = parts.Any(part => part.WalkFaces != null) ? new TextureWalkFace?[triangleVertices / 3] : null;
 
 		// Triangles first, outlines after, then line polys and points last, across the whole merged
 		// piece, because each count is one boundary rather than one per part.
@@ -183,6 +184,7 @@ public static partial class DtsMeshBuilder {
 		int atStandalone = atPoint - standaloneVertices;
 		foreach (var part in parts) {
 			Array.Copy(part.Vertices, 0, vertices, atTriangle, part.TriangleVertexCount);
+			part.WalkFaces?.CopyTo(walkFaces!, atTriangle / 3);
 			atTriangle += part.TriangleVertexCount;
 
 			int lineStart = part.TriangleVertexCount;
@@ -199,7 +201,7 @@ public static partial class DtsMeshBuilder {
 		}
 
 		return new MeshCell(pieces.Key.Gate, vertices, triangleVertices, pointVertices, pieces.Key.Leaf,
-			pieces.Key.Ground, pieces.Key.Layer, standaloneVertices);
+			pieces.Key.Ground, pieces.Key.Layer, walkFaces, standaloneVertices);
 	}
 
 	/// <summary>
@@ -338,7 +340,7 @@ public static partial class DtsMeshBuilder {
 		// Only a triangle that actually resolved to an atlas frame samples the texture; the rest
 		// keep their colour, which is what makes the placeholder colour on an unresolved texture
 		// poly visible instead of it sampling whatever sits at the atlas origin.
-		bool textured = triangle.Rank == Ranks.Textured;
+		bool textured = triangle.Fill == FillKind.Textured;
 		Vector3 center = local ? triangle.Face.LocalCenter : triangle.Face.Center;
 
 		// The plane of the poly this copy's borrowed corner depends on, in the same space as the

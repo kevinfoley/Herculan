@@ -54,16 +54,17 @@ public sealed class SceneItem {
 	/// Whether the editor's measuring grid (<see cref="SceneRenderer.Grid"/>) is painted onto this
 	/// item's surface. Set on the terrain only — the grid is a reading of the ground, and running it
 	/// over the machines standing on it would just be stripes. Has no effect unless the renderer was
-	/// built with the grid compiled in.
+	/// built with the editor's ground paint.
 	/// </summary>
 	public bool ShowGrid { get; set; }
 
 	/// <summary>
-	/// Whether the editor's ground tint (<see cref="SceneRenderer.Highlight"/>) is painted onto this item's surface.
+	/// Whether the editor's ground tint (<see cref="SceneRenderer.Highlight"/>) and discs
+	/// (<see cref="SceneRenderer.Discs"/>) are painted onto this item's surface.
 	/// Set on the terrain only, as <see cref="ShowGrid"/> is, and like it has no effect unless the renderer was built
-	/// with the grid compiled in.
+	/// with the editor's ground paint.
 	/// </summary>
-	public bool ShowHighlight { get; set; }
+	public bool ShowGroundMarks { get; set; }
 
 	/// <summary>
 	/// Whether this item's <b>textured</b> surfaces skip the theater ramp entirely and draw the
@@ -196,9 +197,9 @@ public enum GroundHighlightShape {
 }
 
 /// <summary>
-/// A region of the ground tinted toward <see cref="Color"/>, for any item whose <see cref="SceneItem.ShowHighlight"/>
+/// A region of the ground tinted toward <see cref="Color"/>, for any item whose <see cref="SceneItem.ShowGroundMarks"/>
 /// is set. The region is over render X and Z, so height is not looked at. Ignored unless the renderer was built with
-/// the grid compiled in.
+/// the editor's ground paint.
 /// </summary>
 public sealed class GroundHighlight {
 	public GroundHighlightShape Shape { get; private set; }
@@ -239,9 +240,8 @@ public sealed class GroundHighlight {
 }
 
 /// <summary>
-/// Draws a list of <see cref="SceneItem"/>s from a <see cref="Camera"/> with one directional light
-/// plus ambient. Deliberately minimal — the first milestone's rendering goal is a correct,
-/// legible view of real game geometry, not a material system.
+/// Draws <see cref="SceneItem"/>s from a <see cref="Camera"/>: the world's opaque geometry, all through the one program
+/// in Scene.glsl, lit by the mission sun and the effect lights (<see cref="EffectLights"/>) and faded with distance.
 ///
 /// <para>A pass is <see cref="Render"/>, or a game's own sequence of the steps it is made of: <see cref="BeginPass"/>,
 /// then <see cref="DrawItem"/> and <see cref="DrawItems"/>, with <see cref="DrawUndepthed"/> and the paint-rank test
@@ -251,23 +251,32 @@ public sealed class GroundHighlight {
 public sealed class SceneRenderer : IDisposable {
 	private readonly GL _gl;
 	private readonly ShaderProgram _shader;
-	private readonly bool _hasGrid;
-	private GpuTexture? _shadeRampTexture;
+	private readonly bool _hasGroundPaint;
+	private GpuTexture? _surfaceRampTexture;
 	private GpuTexture? _paletteRampTexture;
-	private GpuTexture? _impactShadeRampTexture;
+	private GpuTexture? _impactSurfaceRampTexture;
 	private GpuTexture? _impactPaletteRampTexture;
 	private GpuTexture? _livePaletteTexture;
-	private bool _shadeRampsNameIndices;
+	private bool _surfaceRampsNameIndices;
 	private int _paletteRampRows;
 	private int _paletteRampShadeRows;
 	private int _paletteRampUnlitRow;
 	private int _paletteRampGroundRow;
 	private int _depthSlices;
-	private int _shadeRampRows;
-	private int _shadeRampGouraudRow;
-	private int _shadeRampPaletteRow;
+	private int _surfaceRampRows;
+	private int _surfaceRampGouraudRow;
+	private int _surfaceRampPaletteRow;
 	private readonly SelectedEffectLight[] _effectLights =
 		new SelectedEffectLight[EffectLightSelection.MaxPerObject];
+
+	// The sizes Scene.glsl's arrays and walk records share with the code that fills them.
+	private static readonly string[] ArraySizeDefines = {
+		$"MAX_EFFECT_LIGHTS={EffectLightSelection.MaxPerObject}",
+		$"MAX_BAND_RAMPS={BandRamp.MaxPerItem}",
+		$"MAX_REPOINTED_RAMPS={BandRamp.MaxPerItem}",
+		$"WALK_TEXELS={TextureWalkTable.TexelsPerTriangle}",
+		$"WALK_CORNERS={TextureWalkTable.MaxCorners}",
+	};
 
 	// Built once because these are set per drawn item: composing the subscript into a string each
 	// time would put a few thousand allocations a frame in front of the draw loop.
@@ -284,23 +293,22 @@ public sealed class SceneRenderer : IDisposable {
 		.Range(0, BandRamp.MaxPerItem)
 		.Select(i => $"uRepointedRamps[{i}]").ToArray();
 
-	/// <param name="editorGrid">
+	/// <param name="editorGroundPaint">
 	/// Compiles the measuring grid, the ground tint and the ground discs into the scene program, so
-	/// <see cref="SceneItem.ShowGrid"/>, <see cref="Grid"/>, <see cref="SceneItem.ShowHighlight"/>, <see cref="Highlight"/>
+	/// <see cref="SceneItem.ShowGrid"/>, <see cref="Grid"/>, <see cref="SceneItem.ShowGroundMarks"/>, <see cref="Highlight"/>
 	/// and <see cref="Discs"/> do something. Off by
-	/// default, and the simulator leaves it off: the grid is
-	/// a tool, and this way none of it — not a uniform, not a varying, not a branch — reaches the
+	/// default, and the simulator leaves it off: they are
+	/// tools, and this way none of it — not a uniform, not a varying, not a branch — reaches the
 	/// program the game is drawn with.
 	/// </param>
-	public SceneRenderer(GL gl, bool editorGrid = false) {
+	public SceneRenderer(GL gl, bool editorGroundPaint = false) {
 		_gl = gl;
-		_hasGrid = editorGrid;
-		_shader = editorGrid
-			? ShaderProgram.Load(gl, "Scene.glsl", "EDITOR_GRID")
-			: ShaderProgram.Load(gl, "Scene.glsl");
+		_hasGroundPaint = editorGroundPaint;
+		_shader = ShaderProgram.Load(gl, "Scene.glsl",
+			editorGroundPaint ? [.. ArraySizeDefines, "EDITOR_GROUND_PAINT"] : ArraySizeDefines);
 
 		_gl.Enable(EnableCap.DepthTest);
-		_gl.DepthFunc(DepthFunction.Less);
+		DepthTest = DepthFunction.Less;
 
 		// The default framebuffer's stencil, which BSP children are painted through — see
 		// DrawBspGroup. EngineWindow asks for eight bits.
@@ -316,9 +324,6 @@ public sealed class SceneRenderer : IDisposable {
 
 	/// <summary>How many stencil bits the framebuffer has; zero leaves BSP children painted without one.</summary>
 	private readonly int _stencilBits;
-
-	/// <summary>The last number DrawItems handed out, one per call.</summary>
-	private int _pass;
 
 	/// <summary>The top-level BSP groups a DrawItems call has touched, in the order it first touched them.</summary>
 	private readonly List<BspDrawGroup> _bspRoots = new();
@@ -361,9 +366,24 @@ public sealed class SceneRenderer : IDisposable {
 	/// How many pixels wide each line poly and point is drawn (<see cref="MeshBuild"/>), 1 and up; face outlines stay one
 	/// pixel wide. A game drawing its world at a whole multiple of the original's resolution sets the multiple, so a thin
 	/// object such as a gun round keeps the size on screen that one of the original's pixels gave it
-	/// (<see cref="GpuMesh.Draw(int, Action{Vector2})"/>).
+	/// (<see cref="GpuMesh.Draw(int, Action{Vector2}, DepthFunction)"/>).
 	/// </summary>
 	public int LinePolyPixels { get; set; } = 1;
+
+	/// <summary>
+	/// The depth function items are drawn under, <see cref="DepthFunction.Less"/> unless a caller redraws what a pass drew
+	/// to compare depths. Set it here, not on the GL: a mesh with lines or points changes the function as it draws and puts
+	/// this one back (<see cref="GpuMesh.Draw(int, Action{Vector2}, DepthFunction)"/>).
+	/// </summary>
+	public DepthFunction DepthTest {
+		get => _depthTest;
+		set {
+			_depthTest = value;
+			_gl.DepthFunc(value);
+		}
+	}
+
+	private DepthFunction _depthTest;
 
 	/// <summary>Sets the scene program's whole-pixel offset for the pass's viewport, the callback a wide line poly is drawn through.</summary>
 	private void SetPixelOffset(Vector2 pixels) =>
@@ -388,15 +408,15 @@ public sealed class SceneRenderer : IDisposable {
 	/// replaces the previous table. A table that <see cref="SurfaceRampTable.NamesIndices"/> is drawn through
 	/// <see cref="SetLivePalette"/>'s palette.</para>
 	/// </summary>
-	public void SetShadeRamps(SurfaceRampTable? table) {
-		_shadeRampTexture?.Dispose();
-		_shadeRampTexture = table == null
+	public void SetSurfaceRamps(SurfaceRampTable? table) {
+		_surfaceRampTexture?.Dispose();
+		_surfaceRampTexture = table == null
 			? null
 			: new GpuTexture(_gl, table.Pixels, SurfaceRampTable.Width, table.Height);
-		_shadeRampRows = table?.Height ?? 0;
-		_shadeRampGouraudRow = table?.GouraudBlockRow ?? 0;
-		_shadeRampPaletteRow = table?.PaletteRow ?? 0;
-		_shadeRampsNameIndices = table?.NamesIndices == true;
+		_surfaceRampRows = table?.Height ?? 0;
+		_surfaceRampGouraudRow = table?.GouraudBlockRow ?? 0;
+		_surfaceRampPaletteRow = table?.PaletteRow ?? 0;
+		_surfaceRampsNameIndices = table?.NamesIndices == true;
 		_depthSlices = table?.DepthSlices ?? _depthSlices;
 	}
 
@@ -405,7 +425,7 @@ public sealed class SceneRenderer : IDisposable {
 	/// the scene is drawn through — see <see cref="PaletteRampTable"/>. Passing null leaves those
 	/// surfaces sampling their expanded colour unlit.
 	///
-	/// <para>Call once per loaded mission alongside <see cref="SetShadeRamps"/>. A caller that
+	/// <para>Call once per loaded mission alongside <see cref="SetSurfaceRamps"/>. A caller that
 	/// installs this <b>must</b> bind atlases built from
 	/// <see cref="TextureAtlas.IndexPixels"/> rather than <see cref="TextureAtlas.Pixels"/>: the
 	/// shader reads the red channel as a palette index once this is set.</para>
@@ -466,7 +486,7 @@ public sealed class SceneRenderer : IDisposable {
 	/// palette, which <see cref="ImpactPaletteActive"/> then swaps to and from. Both stay resident:
 	/// the flash toggles several times a second and rebuilding a table at that rate would stutter.
 	///
-	/// <para>Call this <b>after</b> <see cref="SetShadeRamps"/> and <see cref="SetPaletteRamp"/>: it
+	/// <para>Call this <b>after</b> <see cref="SetSurfaceRamps"/> and <see cref="SetPaletteRamp"/>: it
 	/// measures each table against the one already installed.</para>
 	///
 	/// <para>A table whose dimensions do not match the one it stands in for is <b>dropped</b> rather
@@ -475,11 +495,11 @@ public sealed class SceneRenderer : IDisposable {
 	/// theater <c>.RMP</c> — so it would mean a hand-made palette, and a silently mis-rowed lookup
 	/// reads as corrupted geometry colour rather than as a bad file.</para>
 	/// </summary>
-	public void SetImpactRamps(SurfaceRampTable? shadeRamps, PaletteRampTable? paletteRamp) {
-		_impactShadeRampTexture?.Dispose();
-		_impactShadeRampTexture = shadeRamps != null && shadeRamps.Height == _shadeRampRows
-			&& shadeRamps.GouraudBlockRow == _shadeRampGouraudRow
-			? new GpuTexture(_gl, shadeRamps.Pixels, SurfaceRampTable.Width, shadeRamps.Height)
+	public void SetImpactRamps(SurfaceRampTable? surfaceRamps, PaletteRampTable? paletteRamp) {
+		_impactSurfaceRampTexture?.Dispose();
+		_impactSurfaceRampTexture = surfaceRamps != null && surfaceRamps.Height == _surfaceRampRows
+			&& surfaceRamps.GouraudBlockRow == _surfaceRampGouraudRow
+			? new GpuTexture(_gl, surfaceRamps.Pixels, SurfaceRampTable.Width, surfaceRamps.Height)
 			: null;
 
 		_impactPaletteRampTexture?.Dispose();
@@ -507,7 +527,7 @@ public sealed class SceneRenderer : IDisposable {
 
 	/// <summary>
 	/// What distant geometry fades into. The theater's own ramp knows this colour — see
-	/// <see cref="Content.ShadeRamp.FogColor"/> — and the game sets it from there.
+	/// <see cref="Content.TheaterRamp.FogColor"/> — and the game sets it from there.
 	/// The value here is only the fallback for a mission whose ramp did not load.
 	/// </summary>
 	public Vector3 FogColor { get; set; } = new(0.55f, 0.60f, 0.68f);
@@ -567,19 +587,19 @@ public sealed class SceneRenderer : IDisposable {
 
 	/// <summary>
 	/// Settings for the grid painted onto any item whose <see cref="SceneItem.ShowGrid"/> is set.
-	/// Ignored unless this renderer was built with the grid compiled in.
+	/// Ignored unless this renderer was built with the editor's ground paint.
 	/// </summary>
 	public TerrainGridOverlay Grid { get; } = new();
 
 	/// <summary>
-	/// The region tinted on any item whose <see cref="SceneItem.ShowHighlight"/> is set. Ignored unless this renderer
-	/// was built with the grid compiled in.
+	/// The region tinted on any item whose <see cref="SceneItem.ShowGroundMarks"/> is set. Ignored unless this renderer
+	/// was built with the editor's ground paint.
 	/// </summary>
 	public GroundHighlight Highlight { get; } = new();
 
 	/// <summary>
-	/// The discs painted on any item whose <see cref="SceneItem.ShowHighlight"/> is set. Ignored unless this renderer was
-	/// built with the grid compiled in.
+	/// The discs painted on any item whose <see cref="SceneItem.ShowGroundMarks"/> is set. Ignored unless this renderer was
+	/// built with the editor's ground paint.
 	/// </summary>
 	public GroundDiscs Discs { get; } = new();
 
@@ -660,12 +680,12 @@ public sealed class SceneRenderer : IDisposable {
 
 	/// <summary>
 	/// Draws only what is painted onto an item's surface, its <see cref="SceneItem.ShowGrid"/> and
-	/// <see cref="SceneItem.ShowHighlight"/>, over what the pass has drawn, with depth testing and writing off: the paint of a
-	/// ground that is not a mesh, such as a backdrop's. Draws nothing unless the renderer was built with the grid compiled in.
+	/// <see cref="SceneItem.ShowGroundMarks"/>, over what the pass has drawn, with depth testing and writing off: the paint of a
+	/// ground that is not a mesh, such as a backdrop's. Draws nothing unless the renderer was built with the editor's ground paint.
 	/// </summary>
 	/// <param name="item">The surface, whose own colours are not drawn.</param>
 	public void DrawGroundPaint(SceneItem item) {
-		if (!_hasGrid) {
+		if (!_hasGroundPaint) {
 			return;
 		}
 
@@ -712,7 +732,7 @@ public sealed class SceneRenderer : IDisposable {
 	/// <summary>This pass's eye in render space, which a BSP part's walk is ordered for.</summary>
 	private Vector3 _eyeWorld;
 
-	/// <summary>The number DrawItems gave its current call, which a <see cref="BspDrawGroup"/> forgets the last one by.</summary>
+	/// <summary>The number of the current DrawItems call, one more each call, which a <see cref="BspDrawGroup"/> forgets the last one by.</summary>
 	private int _itemsPass;
 
 	/// <summary>
@@ -758,7 +778,7 @@ public sealed class SceneRenderer : IDisposable {
 		_shader.SetFloat("uNearPlane", camera.NearPlane);
 		_walking = false;
 
-		if (_hasGrid) {
+		if (_hasGroundPaint) {
 			_shader.SetVector3("uGridColor", Grid.Color);
 			_shader.SetFloat("uGridSpacing", MathF.Max(Grid.SpacingMeters, 0.001f));
 			_shader.SetFloat("uGridMinorOpacity", Grid.Opacity);
@@ -779,22 +799,22 @@ public sealed class SceneRenderer : IDisposable {
 		}
 
 		// Which of each pair the flash is showing. Both are the same shape, so only the handle moves.
-		var shadeRampTexture = ImpactPaletteActive && _impactShadeRampTexture != null
-			? _impactShadeRampTexture
-			: _shadeRampTexture;
+		var surfaceRampTexture = ImpactPaletteActive && _impactSurfaceRampTexture != null
+			? _impactSurfaceRampTexture
+			: _surfaceRampTexture;
 		var paletteRampTexture = ImpactPaletteActive && _impactPaletteRampTexture != null
 			? _impactPaletteRampTexture
 			: _paletteRampTexture;
 
 		// Unit 1, so a per-item atlas can keep unit 0 without rebinding this every draw.
-		if (shadeRampTexture != null) {
-			_shader.SetSamplerTexture("uShadeRampTable", shadeRampTexture.Handle, 1);
-			_shader.SetInt("uShadeRampEnabled", 1);
-			_shader.SetFloat("uShadeRampRows", _shadeRampRows);
-			_shader.SetFloat("uShadeRampGouraudRow", _shadeRampGouraudRow);
-			_shader.SetFloat("uShadeRampPaletteRow", _shadeRampPaletteRow);
+		if (surfaceRampTexture != null) {
+			_shader.SetSamplerTexture("uSurfaceRampTable", surfaceRampTexture.Handle, 1);
+			_shader.SetInt("uSurfaceRampEnabled", 1);
+			_shader.SetFloat("uSurfaceRampRows", _surfaceRampRows);
+			_shader.SetFloat("uSurfaceRampGouraudRow", _surfaceRampGouraudRow);
+			_shader.SetFloat("uSurfaceRampPaletteRow", _surfaceRampPaletteRow);
 		} else {
-			_shader.SetInt("uShadeRampEnabled", 0);
+			_shader.SetInt("uSurfaceRampEnabled", 0);
 		}
 
 		if (paletteRampTexture != null) {
@@ -815,11 +835,11 @@ public sealed class SceneRenderer : IDisposable {
 			_shader.SetSamplerTexture("uLivePalette", _livePaletteTexture.Handle, LivePaletteUnit);
 		}
 
-		_shader.SetInt("uLiveShadeRamps", _livePaletteTexture != null && shadeRampTexture != null && _shadeRampsNameIndices ? 1 : 0);
+		_shader.SetInt("uLiveSurfaceRamps", _livePaletteTexture != null && surfaceRampTexture != null && _surfaceRampsNameIndices ? 1 : 0);
 		_shader.SetInt("uLivePaletteRamp", _livePaletteTexture != null && paletteRampTexture != null ? 1 : 0);
 
 		// The depth slice both ramps are read at, as the original derives it — see
-		// Content.ShadeRamp.DepthSliceFor. Zero slices disables the whole mechanism and leaves the
+		// Content.TheaterRamp.DepthSliceFor. Zero slices disables the whole mechanism and leaves the
 		// blend below as the only fade, which is what a theater with no ramp gets.
 		_shader.SetFloat("uDepthSlices", FogEnabled ? _depthSlices : 0f);
 
@@ -856,7 +876,7 @@ public sealed class SceneRenderer : IDisposable {
 	/// <param name="items">The items.</param>
 	/// <param name="skip">An item to leave out; null for none.</param>
 	public void DrawItems(IEnumerable<SceneItem> items, SceneItem? skip = null) {
-		_itemsPass = ++_pass;
+		_itemsPass++;
 		_bspRoots.Clear();
 
 		foreach (var item in items) {
@@ -1088,9 +1108,9 @@ public sealed class SceneRenderer : IDisposable {
 			_shader.SetInt("uEffectLightCount", lightCount);
 			_uploadedLightCount = lightCount;
 		}
-		if (_hasGrid) {
+		if (_hasGroundPaint) {
 			_shader.SetInt("uGridEnabled", item.ShowGrid ? 1 : 0);
-			_shader.SetInt("uHighlightEnabled", item.ShowHighlight ? 1 : 0);
+			_shader.SetInt("uGroundMarksEnabled", item.ShowGroundMarks ? 1 : 0);
 		}
 
 		// WorldShades_ApplyForObject (0042e8e8), run per drawn object as ObjList_DrawEntryRender runs it — see
@@ -1144,7 +1164,7 @@ public sealed class SceneRenderer : IDisposable {
 		if (triangles is { } run) {
 			item.Mesh.DrawTriangles(run.FirstVertex, run.VertexCount);
 		} else {
-			item.Mesh.Draw(LinePolyPixels, _setPixelOffset ??= SetPixelOffset);
+			item.Mesh.Draw(LinePolyPixels, _setPixelOffset ??= SetPixelOffset, _depthTest);
 		}
 	}
 
@@ -1183,9 +1203,9 @@ public sealed class SceneRenderer : IDisposable {
 
 	public void Dispose() {
 		_shader.Dispose();
-		_shadeRampTexture?.Dispose();
+		_surfaceRampTexture?.Dispose();
 		_paletteRampTexture?.Dispose();
-		_impactShadeRampTexture?.Dispose();
+		_impactSurfaceRampTexture?.Dispose();
 		_impactPaletteRampTexture?.Dispose();
 		_livePaletteTexture?.Dispose();
 		Discs.Free(_gl);

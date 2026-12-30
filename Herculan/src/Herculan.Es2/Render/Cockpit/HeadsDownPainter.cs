@@ -488,7 +488,7 @@ public sealed class HeadsDownPainter {
 	private static void AddHddDamageDetail(CockpitArt hud, HddLayout layout, HudSpriteSheet sprites,
 			StringFile? strings, HddDamageView view, CockpitHudState state,
 			Action<string, int, float, float> blit, Action<HddLayout.Rect, Vector3> fill,
-			HddLabelWriter drawLabel, Action<float, float, float, float, Vector3> fillRect) {
+			HddLabelWriter drawLabel, FillRect fillRect) {
 		const float S = CockpitArt.GauToPixelScale;
 
 		// Whose herc is being inspected, on its own plate at the screen's bottom-left.

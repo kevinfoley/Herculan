@@ -15,8 +15,8 @@ namespace Herculan.Es2.Scene;
 /// on, and the banded sky above it.
 ///
 /// <para>The range is <see cref="HeightGrid.VisibilityRange"/>, the fade runs over its outer half
-/// (<see cref="ShadeRamp.DepthSliceFor"/>), and the colour is the theater ramp's own far slice
-/// (<see cref="ShadeRamp.FogColor"/>) — docs/retail/rendering/distance-fog-and-sky.md#visibility-range.
+/// (<see cref="TheaterRamp.DepthSliceFor"/>), and the colour is the theater ramp's own far slice
+/// (<see cref="TheaterRamp.FogColor"/>) — docs/retail/rendering/distance-fog-and-sky.md#visibility-range.
 /// The renderer fogs by reading the theater ramp at one of its depth slices (see
 /// <see cref="Engine.Render.PaletteRampTable"/>); the two distances here are what the slice is chosen
 /// against, and what the blend fallback for a surface with no ramp row fades over.</para>
