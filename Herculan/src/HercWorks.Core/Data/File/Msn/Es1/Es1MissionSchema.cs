@@ -7,8 +7,11 @@ namespace HercWorks.Core.Data.File.Msn.Es1;
 /// copies a picked template (docs/es1/formats/msn-mission-file.md#filtering-random-tables-and-repeats), as tables of words (the
 /// model classes' <c>…Word</c> constants). They restate what <see cref="Es1MissionLoad"/> does, which does not read them.
 ///
-/// <para>One case is left out: the load puts a repeat of a point, heading, route, trigger area, action or group on an earlier
-/// record than its GUID's when a record without a GUID comes before it, where this lays it out on its own GUID's.</para>
+/// <para>Two cases are left out. The load puts a repeat of a point, heading, route, trigger area, action or group on an earlier
+/// record than its GUID's when a record without a GUID comes before it, where this lays it out on its own GUID's. And the load
+/// resolves a group record's member and target refs by that record's own kinds, before it merges the record, where this merges
+/// the refs as GUIDs, which the merged kinds then resolve: the two differ when a repeat sets a kind without its refs, or refs
+/// without their kind.</para>
 /// </summary>
 public sealed class Es1MissionSchema : MissionSchema {
 	private static readonly OverlaySpan[] Actions = [new(Es1Action.TypeWord, 12, -1)];
