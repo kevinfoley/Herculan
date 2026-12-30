@@ -27,18 +27,9 @@ internal sealed class Es1EditorGame : EditorGame {
 	private const string ManualResource = "editor-manual-es1.md";
 
 	private readonly string _installRoot;
-	private readonly Es1Build _build;
-	private readonly GameContent _shellContent;
-	private readonly GameContent _simulatorContent;
-	private readonly Es1UnitBuilder _builder;
-	private readonly Es1PlacementTables _tables;
+	private readonly Es1EditorContent _content;
 	private readonly Es1EditorSettings _settings = Es1EditorSettings.Load();
-
-	private readonly Es1UnitCatalog _catalog;
-	private readonly Es1WeaponOffers _offers;
-	private readonly LoadoutPresets _presets = LoadoutPresets.Load("es1-loadout-presets.json");
 	private readonly EditorToolbox _toolbox;
-	private readonly Es1ZoneCatalog _zones;
 
 	private Es1EditorMission? _mission;
 	private GL? _gl;
@@ -46,26 +37,21 @@ internal sealed class Es1EditorGame : EditorGame {
 	private Es1SceneView? _view;
 	private Es1MissionDrawables? _drawables;
 	private EditorCamera? _camera;
-	private DropPreview? _dropPreview;
-
-	// Takes the drawables off the events of the mission they were uploaded for.
-	private Action? _unhook;
 
 	/// <param name="installRoot">The install the missions come from.</param>
 	/// <param name="disc">The disc mounted with the install, or null for the install alone.</param>
 	public Es1EditorGame(string installRoot, GameDisc? disc) {
 		_installRoot = installRoot;
-		_build = Es1Build.Of(installRoot);
-		_shellContent = Es1SingleMission.MountShell(installRoot, _build, GameLanguage.English, disc);
-		_simulatorContent = GameContent.MountInstall(installRoot, disc, Voln.DbsimProgram, GameLanguage.English, _build.MaxArchives);
-		_builder = Es1UnitBuilder.Load(_simulatorContent, _build, new Es1SimGlobals());
-		_tables = Es1PlacementTables.Load(_simulatorContent, _builder);
-		_catalog = new Es1UnitCatalog(_simulatorContent, _builder);
-		_offers = new Es1WeaponOffers(_shellContent, _builder, _settings);
-		_toolbox = new EditorToolbox(ToolboxTabs(_catalog));
-		Saving = new Es1MissionSaving(installRoot, _shellContent, _build.IsExpansion);
-		_zones = new Es1ZoneCatalog(_shellContent, _simulatorContent);
-		NewMission = new Es1NewMissionDialog(Saving, _zones, _build.TheaterCount);
+		var build = Es1Build.Of(installRoot);
+		var shell = Es1SingleMission.MountShell(installRoot, build, GameLanguage.English, disc);
+		var simulator = GameContent.MountInstall(installRoot, disc, Voln.DbsimProgram, GameLanguage.English, build.MaxArchives);
+		var builder = Es1UnitBuilder.Load(simulator, build, new Es1SimGlobals());
+		_content = new Es1EditorContent(shell, simulator, build, builder, Es1PlacementTables.Load(simulator, builder),
+			new Es1UnitCatalog(simulator, builder), new Es1WeaponOffers(shell, builder, _settings),
+			LoadoutPresets.Load("es1-loadout-presets.json"), new Es1ZoneCatalog(shell, simulator));
+		_toolbox = new EditorToolbox(ToolboxTabs(_content.Catalog));
+		Saving = new Es1MissionSaving(installRoot, shell, build.IsExpansion);
+		NewMission = new Es1NewMissionDialog(Saving, _content.Zones, build.TheaterCount);
 		PadPointer = JoystickMapFile.LoadForPlayer(CaseInsensitivePath.Combine(installRoot, Es1MissionFiles.DataFolder)).Mouse;
 	}
 
@@ -103,11 +89,11 @@ internal sealed class Es1EditorGame : EditorGame {
 
 	/// <inheritdoc/>
 	public override IReadOnlyList<BrowsedMission> ListMissions() =>
-		MissionBrowser.Merge(Es1EditorMission.List(_shellContent), Es1SavedMissions.List(_installRoot));
+		MissionBrowser.Merge(Es1EditorMission.List(_content.Shell), Es1SavedMissions.List(_installRoot));
 
 	/// <inheritdoc/>
 	public override OpenMission? Open(string file, out string? failure) {
-		var opened = Es1EditorMission.Open(_shellContent, _simulatorContent, _builder, _tables, _catalog, _build, file, out failure, _offers, _presets, _zones);
+		var opened = Es1EditorMission.Open(_content, file, out failure);
 		opened?.About.Load(Es1SavedMissions.ReadAbout(_installRoot, opened.Name) ?? MissionAbout.Blank);
 		return opened;
 	}
@@ -118,15 +104,15 @@ internal sealed class Es1EditorGame : EditorGame {
 	public override OpenMission? Create(NewMissionRequest request, out string? failure) {
 		var asked = (Es1NewMissionRequest)request;
 		try {
-			var scene = Es1ZoneScene.Load(_simulatorContent, new Es1Theater(asked.Theater, asked.Time, asked.Visibility), asked.Zone,
-				expansion: _build.IsExpansion);
+			var scene = Es1ZoneScene.Load(_content.Simulator, new Es1Theater(asked.Theater, asked.Time, asked.Visibility), asked.Zone,
+				expansion: _content.Build.IsExpansion);
 			if (Es1ClearLeg.Find(scene.ZoneShapes.Objects, Es1NewMission.Leg) is not { } start) {
 				failure = $"Zone {asked.Zone} has no room for the player's HERC and a waypoint near its middle.";
 				return null;
 			}
 
-			return Es1EditorMission.Show(asked.Name, Es1NewMission.Build(asked.Theater, asked.Zone, asked.Time, asked.Visibility, start),
-				_shellContent, _simulatorContent, _builder, _tables, _catalog, _build, out failure, _offers, _presets, _zones);
+			return Es1EditorMission.Show(_content, asked.Name,
+				Es1NewMission.Build(asked.Theater, asked.Zone, asked.Time, asked.Visibility, start), out failure);
 		} catch (Exception ex) when (CustomMissionStore.IsLoadFailure(ex)) {
 			failure = ex.Message;
 			return null;
@@ -161,22 +147,12 @@ internal sealed class Es1EditorGame : EditorGame {
 	// Uploads a mission's scene and units in place of those shown, when it opens and when its zone or theater changes, and has
 	// what draws them follow the mission's edits.
 	private void Upload(GL gl, SceneRenderer renderer, Es1EditorMission mission) {
-		_unhook?.Invoke();
+		Unfollow();
 		_drawables?.Dispose();
 		_view?.Dispose();
-		_view = new Es1SceneView(gl, renderer, mission.Scene, _build.IsExpansion);
-		var drawables = _drawables = new Es1MissionDrawables(gl, renderer, _simulatorContent, mission.Scene, _builder, mission.Index, _settings);
-		mission.ShapesChanged += drawables.PlaceShapes;
-		mission.Sync.Moved += drawables.Move;
-		mission.Sync.Added += drawables.Add;
-		mission.Sync.Removed += drawables.Remove;
-		_unhook = () => {
-			mission.ShapesChanged -= drawables.PlaceShapes;
-			mission.Sync.Moved -= drawables.Move;
-			mission.Sync.Added -= drawables.Add;
-			mission.Sync.Removed -= drawables.Remove;
-		};
-		_dropPreview = new DropPreview(drawables);
+		_view = new Es1SceneView(gl, renderer, mission.Scene, _content.Build.IsExpansion);
+		var drawables = _drawables = new Es1MissionDrawables(gl, renderer, _content.Simulator, mission.Scene, _content.Builder, mission.Index, _settings);
+		Follow(mission.Sync, drawables, () => mission.ShapesChanged += drawables.PlaceShapes, () => mission.ShapesChanged -= drawables.PlaceShapes);
 	}
 
 	/// <inheritdoc/>
@@ -187,7 +163,7 @@ internal sealed class Es1EditorGame : EditorGame {
 
 		// Stands what a Toolbox drag would add under the pointer, but not over a panel, where letting go adds nothing.
 		var drag = _toolbox.Drag;
-		_dropPreview?.Update(drag, drag != null && !_toolbox.DragOverPanel ? input.Ground : null);
+		DropPreview?.Update(drag, drag != null && !_toolbox.DragOverPanel ? input.Ground : null);
 
 		var selection = mission.Selection;
 		mission.Overlay.Highlight(renderer.Highlight, selection);
@@ -253,22 +229,10 @@ internal sealed class Es1EditorGame : EditorGame {
 	public override IReadOnlyList<EditorMenuItem> ExportItems => [new("Export Mission Bundle...", Saving.ExportBundle)];
 
 	/// <inheritdoc/>
-	public override IReadOnlyList<EditorMenuItem> EditItems {
-		get {
-			if (_mission is not { } mission) {
-				return [];
-			}
+	protected override UnusedPointRemover? UnusedPoints => _mission?.UnusedPoints;
 
-			int unused = mission.UnusedPoints.Count;
-			return [
-				new($"Remove unused positions ({unused})", mission.UnusedPoints.Request) {
-					Enabled = unused > 0,
-					Tooltip = "Removes every position no group, object, waypoint or trigger area stands on. Positions picked by a random "
-						+ "table are not removed.",
-				},
-			];
-		}
-	}
+	/// <inheritdoc/>
+	protected override string PositionUsers => "group, object, waypoint or trigger area";
 
 	/// <summary>Every toggle but <see cref="ViewToggle.BasePads"/>, which ES1 has none of (docs/es1/formats/formations-dat.md).</summary>
 	public override IReadOnlyList<IReadOnlyList<ViewToggle>> ViewToggles { get; } = [
@@ -302,7 +266,7 @@ internal sealed class Es1EditorGame : EditorGame {
 
 	// The world a mission's files set, as they are in the install, or null when the install has no such mission.
 	private Es1HeaderOverrides? SavedWorld(string mission) {
-		if (_shellContent.Read(Es1MissionFiles.MissionFolder, mission + Es1SavedMissions.MissionExtension) is not { } msn) {
+		if (_content.Shell.Read(Es1MissionFiles.MissionFolder, mission + Es1SavedMissions.MissionExtension) is not { } msn) {
 			return null;
 		}
 
@@ -320,7 +284,7 @@ internal sealed class Es1EditorGame : EditorGame {
 	public override bool PreparePlay(string mission, out string? failure) {
 		try {
 			var random = Es1ShellRandom.AtStartup(DateTimeOffset.UtcNow.ToUnixTimeSeconds());
-			Play = Es1SingleMission.Start(_installRoot, _shellContent, mission, random, _build, out failure) != null && SavedWorld(mission) is { } world
+			Play = Es1SingleMission.Start(_installRoot, _content.Shell, mission, random, _content.Build, out failure) != null && SavedWorld(mission) is { } world
 				? new Es1EditorTurnEnd.Play(mission, world)
 				: null;
 		} catch (Exception ex) when (CustomMissionStore.IsLoadFailure(ex)) {

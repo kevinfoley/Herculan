@@ -13,15 +13,11 @@ namespace Herculan.Engine.Editor;
 ///
 /// <para>The edit runs when <see cref="RunRequest"/> is called, once the frame's ImGui is rendered.</para>
 /// </summary>
-public sealed class UnusedPointRemover : IEditorTool {
+public sealed class UnusedPointRemover : RecordEditTool {
 	private const string PromptTitle = "Remove unused positions###unused-positions";
 
 	private readonly MissionDocument _source;
 	private readonly SceneRules _rules;
-	private readonly EditHistory _history;
-	private readonly SceneSync _sync;
-	private bool _requested;
-	private bool _edges;
 
 	// The prompt is up, and whether ImGui has been asked to open it.
 	private bool _asking;
@@ -31,11 +27,10 @@ public sealed class UnusedPointRemover : IEditorTool {
 	/// <param name="rules">The game's rules, which say what the edge of the play area sets.</param>
 	/// <param name="history">The undo history the edit is a step of.</param>
 	/// <param name="sync">What syncs the scene with the edit.</param>
-	public UnusedPointRemover(MissionDocument source, SceneRules rules, EditHistory history, SceneSync sync) {
+	public UnusedPointRemover(MissionDocument source, SceneRules rules, EditHistory history, SceneSync sync)
+			: base(history, sync) {
 		_source = source;
 		_rules = rules;
-		_history = history;
-		_sync = sync;
 	}
 
 	/// <summary>How many positions the edit can remove now, those on the play area's edge included.</summary>
@@ -46,14 +41,13 @@ public sealed class UnusedPointRemover : IEditorTool {
 	/// the play area as it is; otherwise once the prompt (<see cref="Draw"/>) has asked whether those go too.
 	/// </summary>
 	public void Request() {
-		_edges = true;
 		if (PlayArea([]) != PlayArea(UnusedPoints.Find(_source, edges: true))) {
 			_asking = true;
 			_raised = false;
 			return;
 		}
 
-		_requested = true;
+		Remove(edges: true);
 	}
 
 	/// <summary>Draws the prompt, if <see cref="Request"/> put it up. Call once per frame, inside the ImGui frame, outside any menu.</summary>
@@ -106,8 +100,7 @@ public sealed class UnusedPointRemover : IEditorTool {
 		}
 
 		if (choice is 0 or 1) {
-			_edges = choice == 1;
-			_requested = true;
+			Remove(edges: choice == 1);
 		}
 
 		if (choice != -1) {
@@ -138,19 +131,8 @@ public sealed class UnusedPointRemover : IEditorTool {
 
 	private static string Size(MissionBox box) => $"{MeasureText.Metres(box.Width)} × {MeasureText.Metres(box.Height)}";
 
-	/// <summary>Removes the unused positions, if asked to since the last call and there are any.</summary>
-	public void RunRequest() {
-		if (!_requested) {
-			return;
-		}
-
-		_requested = false;
-		bool edges = _edges;
-		if (UnusedPoints.Find(_source, edges).Count == 0) {
-			return;
-		}
-
-		var source = _source;
-		_history.Record(new RecordsEdit(_sync, _sync.Run(() => UnusedPoints.Remove(source, edges))));
-	}
+	// Asks for the unused positions to be removed, if there are any.
+	private void Remove(bool edges) => Ask(() => UnusedPoints.Find(_source, edges).Count == 0
+		? null
+		: Commit(() => UnusedPoints.Remove(_source, edges)));
 }

@@ -94,7 +94,7 @@ public static class LooseMissionFiles {
 
 	/// <summary>
 	/// Writes a file (<see cref="Replace(string, byte[])"/>), after copying the one it replaces. The copy is made once the new
-	/// bytes are on the disk, so a write that fails leaves the file and its copy as they were.
+	/// bytes are on the disk, so it is always a copy of a whole file.
 	/// </summary>
 	/// <param name="path">The file's path.</param>
 	/// <param name="bytes">Its bytes.</param>

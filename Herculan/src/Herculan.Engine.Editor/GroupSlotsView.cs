@@ -127,6 +127,7 @@ public abstract class GroupSlotsView(MissionDocument source, MissionIndex index,
 
 		EditorText.Reason(TypeFailure(group), "Not changed: ");
 		EditorText.Reason(placer.Failure, "Not added: ");
+		EditorText.Reason(deleter.Failure, "Not deleted: ");
 	}
 
 	// A member this group slots: its type, a choice within its kind or Empty, which deletes it, and its link.

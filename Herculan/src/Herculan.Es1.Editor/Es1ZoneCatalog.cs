@@ -27,9 +27,6 @@ internal sealed record Es1ZoneChoice(short Zone, IReadOnlyList<(int X, int Y)> S
 internal sealed class Es1ZoneCatalog(GameContent shellContent, GameContent simulatorContent) {
 	private const string Folder = "dat", Prefix = "ZONE", Extension = ".DAT";
 
-	// The highest zone number of four digits, the most that any retail zone's name has.
-	private const short HighestNumber = 9999;
-
 	private IReadOnlyList<Es1ZoneChoice>? _zones;
 
 	/// <summary>Every zone the install holds that reads, in number order.</summary>
@@ -39,19 +36,8 @@ internal sealed class Es1ZoneCatalog(GameContent shellContent, GameContent simul
 	/// <param name="zone">The zone's number.</param>
 	public Es1ZoneChoice? Find(short zone) => Zones.FirstOrDefault(choice => choice.Zone == zone);
 
-	/// <summary>The highest number to 9999 that no zone file of the install has, one that does not read included; or null for none.</summary>
-	public short? FreeNumber {
-		get {
-			var taken = Files().Select(file => file.Zone).ToHashSet();
-			for (short number = HighestNumber; number >= 0; number--) {
-				if (!taken.Contains(number)) {
-					return number;
-				}
-			}
-
-			return null;
-		}
-	}
+	/// <summary>The number a mission's own zone takes (<see cref="OwnZoneNumber.Free"/>), past every zone file of the install, one that does not read included; or null for none.</summary>
+	public short? FreeNumber => OwnZoneNumber.Free(Files().Select(file => file.Zone));
 
 	private IEnumerable<(short Zone, string Name)> Files() {
 		foreach (string name in simulatorContent.ListFolder(Folder)) {

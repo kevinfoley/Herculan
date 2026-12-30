@@ -17,48 +17,21 @@ namespace Herculan.Es2.Editor;
 /// <param name="note">What a new one gets, or null for nothing to say.</param>
 /// <param name="leftOut">The types of the kind not offered, or null for none.</param>
 internal sealed class Es2UnitTab(string label, UnitKind kind, UnitTypeCatalog catalog, Func<EditorMission> mission,
-		Func<EditorMission, UnitPlacer> placer, string? note = null, string? leftOut = null) : UnitTab(label) {
-	private UnitPlacer Placer => placer(mission());
-
-	/// <inheritdoc/>
-	public override IReadOnlyList<UnitEntry> Entries { get; } =
-		catalog.Of(kind).Select(type => new UnitEntry(type, catalog.NameOf(kind, type))).ToList();
-
-	/// <inheritdoc/>
-	public override string? Note => note;
-
-	/// <inheritdoc/>
-	public override string? Footnote => leftOut;
-
-	/// <inheritdoc/>
-	public override string? WhyNoAdd => Placer.WhyNoAdd;
-
+		Func<EditorMission, UnitPlacer> placer, string? note = null, string? leftOut = null)
+		: PlacerTab(label, catalog.Of(kind).Select(type => new UnitEntry(type, catalog.NameOf(kind, type))), () => placer(mission()), note, leftOut) {
 	/// <inheritdoc/>
 	public override bool Offers(int typeIndex, Team team) => UnitTypeCatalog.OffersFor(kind, typeIndex, team);
-
-	/// <inheritdoc/>
-	public override string? WhyNotJoin(short group) => Placer.WhyNotJoin(group);
-
-	/// <inheritdoc/>
-	public override string? Add(int typeIndex, Team team, int x, int y, short? group) => Placer.Add(typeIndex, team, x, y, group);
-
-	/// <inheritdoc/>
-	public override IReadOnlyList<Ghost> BuildGhosts(int typeIndex, Team team) =>
-		Placer.Ghost(typeIndex, team) is { } built ? [new Ghost(built, 0)] : [];
 
 	/// <summary>
 	/// Stands the ghost where the add's object will stand on a point at Z 0 (<see cref="GroundStanding.Standing"/>,
 	/// <see cref="GroundStanding.Settled"/>): a herc at its ride height above the ground as it is, a flyer at 5,000 units, a
 	/// ground vehicle or a structure on the ground before the add levels it.
 	/// </summary>
-	/// <param name="typeIndex"><inheritdoc cref="UnitTab.StandGhosts" path="/param[@name='typeIndex']/node()"/></param>
-	/// <param name="ghosts"><inheritdoc cref="UnitTab.StandGhosts" path="/param[@name='ghosts']/node()"/></param>
-	/// <param name="at"><inheritdoc cref="UnitTab.StandGhosts" path="/param[@name='at']/node()"/></param>
-	public override void StandGhosts(int typeIndex, IReadOnlyList<Ghost> ghosts, Vec3i at) {
-		foreach (var ghost in ghosts) {
-			Stand(mission().Scene.World.Terrain, ghost.Object, at.X, at.Y, ghost.Object.Heading);
-		}
-	}
+	/// <param name="typeIndex"><inheritdoc cref="PlacerTab.StandGhost" path="/param[@name='typeIndex']/node()"/></param>
+	/// <param name="ghost"><inheritdoc cref="PlacerTab.StandGhost" path="/param[@name='ghost']/node()"/></param>
+	/// <param name="at"><inheritdoc cref="PlacerTab.StandGhost" path="/param[@name='at']/node()"/></param>
+	protected override void StandGhost(int typeIndex, PlacedObject ghost, Vec3i at) =>
+		Stand(mission().Scene.World.Terrain, ghost, at.X, at.Y, ghost.Heading);
 
 	/// <summary>Stands a ghost on the ground at a point.</summary>
 	/// <param name="terrain">The terrain.</param>

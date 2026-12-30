@@ -88,9 +88,7 @@ public class PresentWhenView {
 			DrawLosers(target);
 		}
 
-		if (_editor.FailureFor == target) {
-			EditorText.Reason(_editor.Failure);
-		}
+		EditorText.Reason(_editor.FailureOf(target));
 
 		DrawAdvanced(source, target, records);
 		ImGui.PopID();

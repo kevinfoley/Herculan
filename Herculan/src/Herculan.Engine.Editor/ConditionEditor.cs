@@ -21,23 +21,19 @@ public sealed record ConditionUses(IReadOnlyList<ConditionUse> Shown, int Templa
 ///
 /// <para>The edits wait for the frame's ImGui to be rendered (<see cref="RunRequest"/>).</para>
 /// </summary>
-public class ConditionEditor : IEditorTool {
+public class ConditionEditor : RecordEditTool {
 	private readonly MissionDocument _source;
 	private readonly MissionIndex _index;
 	private readonly MissionNames _names;
-	private readonly EditHistory _history;
-	private readonly SceneSync _sync;
 	private readonly SelectionState _selection;
-	private Func<string?>? _requested;
 
 	/// <param name="names">What the Used by list names the records it lists by.</param>
 	public ConditionEditor(MissionDocument source, MissionIndex index, MissionNames names, EditHistory history, SceneSync sync,
-			SelectionState selection) {
+			SelectionState selection)
+			: base(history, sync) {
 		_source = source;
 		_index = index;
 		_names = names;
-		_history = history;
-		_sync = sync;
 		_selection = selection;
 	}
 
@@ -46,9 +42,6 @@ public class ConditionEditor : IEditorTool {
 
 	/// <summary>Row 1's records in file order.</summary>
 	public IReadOnlyList<MissionCondition14> Listed => ConditionEditing.Records(_source);
-
-	/// <summary>Why the last edit run could not be made, or null.</summary>
-	public string? Failure { get; private set; }
 
 	/// <summary>Why a condition cannot be edited, or null when it can.</summary>
 	/// <param name="guid">The condition's GUID.</param>
@@ -97,21 +90,18 @@ public class ConditionEditor : IEditorTool {
 	public void RequestDelete(short guid) => Ask(guid, source => ConditionEditing.Delete(source, guid));
 
 	/// <inheritdoc/>
-	public bool DeleteSelection(EditorSelection selection) {
+	public override bool DeleteSelection(EditorSelection selection) {
 		if (selection is not ConditionSelection condition || RandomTableEditing.IsTable(_source, condition.Guid)) {
 			return false;
 		}
 
-		RequestDelete(condition.Guid);
-		return true;
-	}
-
-	/// <summary>Makes the edit asked for since the last call, if any; <see cref="Failure"/> says why one could not be made.</summary>
-	public void RunRequest() {
-		if (_requested is { } edit) {
-			_requested = null;
-			Failure = edit();
+		if (ConditionEditing.InRandomTable(_source, condition.Guid)) {
+			Ask(() => "The Delete key does not remove an option of a random table.");
+		} else {
+			RequestDelete(condition.Guid);
 		}
+
+		return true;
 	}
 
 	/// <summary>
@@ -197,29 +187,15 @@ public class ConditionEditor : IEditorTool {
 
 	private delegate MsnEdit Creating(MissionDocument source, out short guid);
 
-	private void Create(Creating create) {
-		_requested = () => {
-			short created = -1;
-			return Commit(() => create(_source, out created), () => created);
-		};
-	}
+	private void Create(Creating create) => Ask(() => {
+		short created = -1;
+		return Commit(() => create(_source, out created), () => Select(created));
+	});
 
 	private void Ask(short guid, Func<MissionDocument, MsnEdit> edit) =>
-		_requested = () => WhyFixed(guid) ?? Commit(() => edit(_source), () => guid);
+		Ask(() => WhyFixed(guid) ?? Commit(() => edit(_source), () => Select(guid)));
 
-	// Makes the change, rebuilding from it, records it as one step of the history, and selects the condition of row-1 GUID
-	// <selected> while row 1 still carries it.
-	private string? Commit(Func<MsnEdit> edit, Func<short> selected) {
-		MsnEdit change;
-		try {
-			change = _sync.Run(edit);
-		} catch (Exception ex) when (ex is InvalidOperationException or ArgumentOutOfRangeException) {
-			return ex.Message;
-		}
-
-		_history.Record(new RecordsEdit(_sync, change));
-		short guid = selected();
-		_selection.Current = guid != -1 && ConditionEditing.IndexOf(_source, guid) != null ? new ConditionSelection(guid) : null;
-		return null;
-	}
+	// Selects the condition of row-1 GUID <guid> while row 1 still carries it.
+	private void Select(short guid) =>
+		_selection.Current = ConditionEditing.IndexOf(_source, guid) != null ? new ConditionSelection(guid) : null;
 }

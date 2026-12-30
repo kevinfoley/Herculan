@@ -121,6 +121,9 @@ internal sealed class TerrainChanger : IEditorTool {
 		}
 	}
 
+	/// <inheritdoc/>
+	public void ForgetFailure() => Failure = null;
+
 	/// <summary>
 	/// The mission's heightmap as the zone loads it, before any structure levels it: its own terrain's heights, or the
 	/// archive zone's image, as rows of the width in image order, row 0 north. Throws <see cref="InvalidDataException"/> or
@@ -177,7 +180,7 @@ internal sealed class TerrainChanger : IEditorTool {
 				raised = _flyers.Raise(flyers, dx, dy,
 					flyer => after.HeightAtWorld(flyer.X + dx, flyer.Y + dy) - before.HeightAtWorld(flyer.X, flyer.Y), skipped);
 			});
-		} catch (InvalidOperationException ex) {
+		} catch (Exception ex) when (RecordEditTool.IsRefusal(ex)) {
 			Swap(before, previous);
 			_sync.Sync();
 			return ex.Message;
@@ -238,7 +241,7 @@ internal sealed class TerrainChanger : IEditorTool {
 		MsnEdit change;
 		try {
 			change = _sync.Run(() => _source.Change(() => _source.SetHeaderWord(ZoneCatalog.ZoneWord, number)));
-		} catch (InvalidOperationException ex) {
+		} catch (Exception ex) when (RecordEditTool.IsRefusal(ex)) {
 			return ex.Message;
 		}
 

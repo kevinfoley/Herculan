@@ -9,16 +9,12 @@ namespace Herculan.Es2.Editor;
 ///
 /// <para>The edit runs when <see cref="RunRequest"/> is called, once the frame's ImGui is rendered.</para>
 /// </summary>
-internal sealed class PlayableInEditor : IEditorTool {
+internal sealed class PlayableInEditor : RecordEditTool {
 	private readonly Es2MissionDocument _source;
-	private readonly EditHistory _history;
-	private readonly SceneSync _sync;
-	private bool? _requested;
 
-	public PlayableInEditor(Es2MissionDocument source, EditHistory history, SceneSync sync) {
+	public PlayableInEditor(Es2MissionDocument source, EditHistory history, SceneSync sync)
+			: base(history, sync) {
 		_source = source;
-		_history = history;
-		_sync = sync;
 	}
 
 	/// <inheritdoc cref="Es2MissionLayout.HerculanOnly"/>
@@ -27,32 +23,7 @@ internal sealed class PlayableInEditor : IEditorTool {
 	/// <inheritdoc cref="Es2MissionDocument.WhyNoHerculanOnly"/>
 	public string? WhyFixed => _source.WhyNoHerculanOnly;
 
-	/// <summary>Why the last edit run could not be made, or null.</summary>
-	public string? Failure { get; private set; }
-
 	/// <summary>Asks for the mission to be meant for HERCULAN alone, or for retail too.</summary>
-	public void Request(bool herculanOnly) => _requested = herculanOnly;
-
-	/// <summary>Makes the edit asked for since the last call, if any; <see cref="Failure"/> says why one could not be made.</summary>
-	public void RunRequest() {
-		if (_requested is not { } herculanOnly) {
-			return;
-		}
-
-		_requested = null;
-		Failure = null;
-		if (herculanOnly == HerculanOnly) {
-			return;
-		}
-
-		MsnEdit change;
-		try {
-			change = _sync.Run(() => _source.SetHerculanOnly(herculanOnly));
-		} catch (InvalidOperationException ex) {
-			Failure = ex.Message;
-			return;
-		}
-
-		_history.Record(new RecordsEdit(_sync, change));
-	}
+	public void Request(bool herculanOnly) =>
+		Ask(() => herculanOnly == HerculanOnly ? null : Commit(() => _source.SetHerculanOnly(herculanOnly)));
 }

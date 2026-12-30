@@ -36,7 +36,7 @@ namespace Herculan.Engine.Editor;
 ///
 /// <para>Each game's editor derives its own, which says how high its units stand and what cannot be moved.</para>
 /// </summary>
-public abstract class PointMover : IPointMover {
+public abstract class PointMover : RecordEditTool, IPointMover {
 	private const int PointRow = MissionSchema.PointRow;
 	private const int BaseRow = MissionSchema.StructureRow;
 	private const int GroupRow = MissionSchema.GroupRow;
@@ -52,20 +52,19 @@ public abstract class PointMover : IPointMover {
 	private readonly MissionIndex _index;
 	private readonly SceneSync _sync;
 	private readonly FeatureMoves _features;
-	private readonly EditHistory _history;
 
 	/// <param name="source">The mission as its <c>.MSN</c>.</param>
 	/// <param name="ground">The ground.</param>
 	/// <param name="index">The mission's index.</param>
 	/// <param name="sync">What syncs the scene with a move, and stands what a drag previews.</param>
 	/// <param name="history">The undo history a committed move is a step of.</param>
-	protected PointMover(MissionDocument source, EditorGround ground, MissionIndex index, SceneSync sync, EditHistory history) {
+	protected PointMover(MissionDocument source, EditorGround ground, MissionIndex index, SceneSync sync, EditHistory history)
+			: base(history, sync) {
 		_source = source;
 		_ground = ground;
 		_index = index;
 		_sync = sync;
 		_features = new FeatureMoves(source, index);
-		_history = history;
 		LoadedBox = index.Box;
 	}
 
@@ -125,19 +124,24 @@ public abstract class PointMover : IPointMover {
 	public IReadOnlyList<PointRef> SharersOf(WaypointTarget target) => _features.SharersOf(target);
 
 	/// <summary>
-	/// Sets the radius of a circle trigger area to a number of world
+	/// Asks for the radius of a circle trigger area to be a number of world
 	/// units, as one step of the undo history, as a drag of its radius handle does.
 	/// </summary>
 	/// <param name="area">The area's row-9 GUID.</param>
 	/// <param name="radius">The radius in world units.</param>
-	public void CommitRadius(short area, int radius) {
-		if (_index.Area(area)?.Area is not { } circle) {
-			return;
-		}
+	public void RequestRadius(short area, int radius) => Ask(() => _index.Area(area)?.Area is { } circle
+		? Move(new AreaRadiusTarget(area), circle.A.X + radius, circle.A.Y, 0)
+		: FeatureMoves.AreaGone);
 
-		var target = new AreaRadiusTarget(area);
-		Commit(target, PositionOf(target), circle.A.X + radius, circle.A.Y, 0);
-	}
+	/// <summary>
+	/// Asks for a target to move to a point, as one step of the undo history, as a drag of its handles moves it
+	/// (<see cref="Commit(MoveTarget, Vec3i, int, int, int)"/>).
+	/// </summary>
+	/// <param name="target">The target.</param>
+	/// <param name="x">The point's X.</param>
+	/// <param name="y">The point's Y.</param>
+	/// <param name="z">The point's Z.</param>
+	public void Request(MoveTarget target, int x, int y, int z) => Ask(() => Move(target, x, y, z));
 
 	/// <summary>Why an object cannot be given a point of its own, or null when it can.</summary>
 	/// <param name="placed">The object.</param>
@@ -276,9 +280,6 @@ public abstract class PointMover : IPointMover {
 	/// <param name="guid">The group's row-16 GUID.</param>
 	public bool OnRouteStart(short guid) => _index.Group(guid) is { OwnPoint: -1, StartPoints.Count: > 0 };
 
-	/// <summary>Why the last <see cref="Reattach"/> or <see cref="ReturnToRoute"/> could not be made, or null.</summary>
-	public string? Failure { get; private set; }
-
 	/// <summary>
 	/// Whether the object of a roster record can be given a point of its own and stands on one the layout has, which
 	/// <see cref="Reattach"/> drops.
@@ -304,39 +305,33 @@ public abstract class PointMover : IPointMover {
 	public bool CanReturnToRoute(short guid) => _index.Group(guid) is { OwnPoint: not -1, StartPoints.Count: > 0 };
 
 	/// <summary>
-	/// Drops the point of its own the object of a roster record stands on, as one step of the undo history, so it stands
+	/// Asks to drop the point of its own the object of a roster record stands on, as one step of the undo history, so it stands
 	/// on its place in its group's formation again.
 	/// </summary>
 	/// <param name="key">The roster record.</param>
-	public void Reattach(ObjectKey key) => DropOwnPoint(_source.Schema.RosterPosition(key.Row), key.Guid);
+	public void Reattach(ObjectKey key) => Ask(() => DropOwnPoint(_source.Schema.RosterPosition(key.Row), key.Guid));
 
 	/// <summary>
-	/// Drops a group's point of its own, as one step of the undo history, so it stands on the first
+	/// Asks to drop a group's point of its own, as one step of the undo history, so it stands on the first
 	/// waypoint of the route it walks again.
 	/// </summary>
 	/// <param name="guid">The group's row-16 GUID.</param>
-	public void ReturnToRoute(short guid) => DropOwnPoint(_source.Schema.GroupPosition, guid);
+	public void ReturnToRoute(short guid) => Ask(() => DropOwnPoint(_source.Schema.GroupPosition, guid));
 
 	// Unsets <field>, a point of the record's own, in its base records, leaving records under other conditions setting it, and
 	// removes the point it named once nothing uses it (UnusedPoints.Removable). A field a template supplies cannot be unset, and the edit fails.
-	private void DropOwnPoint(MsnField field, short guid) {
-		Failure = null;
+	private string? DropOwnPoint(MsnField field, short guid) {
 		if (_source.Layout.Entry(field.Row, guid)?.Fields is not { } fields) {
-			return;
+			return null;
 		}
 
 		short point = field.Get(fields);
-		try {
-			var change = _sync.Run(() => _source.Change(() => {
-				_source.UnsetBaseField(field, guid);
-				if (UnusedPoints.Removable(_source, point)) {
-					_source.Remove(PointRow, point);
-				}
-			}));
-			_history.Record(new RecordsEdit(_sync, change));
-		} catch (InvalidOperationException ex) {
-			Failure = ex.Message;
-		}
+		return Commit(() => _source.Change(() => {
+			_source.UnsetBaseField(field, guid);
+			if (UnusedPoints.Removable(_source, point)) {
+				_source.Remove(PointRow, point);
+			}
+		}));
 	}
 
 	/// <summary>
@@ -369,6 +364,14 @@ public abstract class PointMover : IPointMover {
 	/// <param name="y">The point's Y.</param>
 	/// <param name="z">The point's Z.</param>
 	public void Commit(MoveTarget target, Vec3i before, int x, int y, int z) {
+		if (Move(target, x, y, z) is { } reason) {
+			Console.Error.WriteLine($"Cannot move {Describe(target)}: {reason}");
+			Cancel(target, before);
+		}
+	}
+
+	// Moves <target> for good; answers why it could not, or null.
+	private string? Move(MoveTarget target, int x, int y, int z) {
 		string? fixedNow = target switch {
 			ObjectTarget { Key: var key } => WhyFixed(key),
 			GroupTarget { Guid: var guid } => WhyFixedGroup(guid),
@@ -376,27 +379,17 @@ public abstract class PointMover : IPointMover {
 		};
 
 		if (fixedNow != null) {
-			Cancel(target, before);
-			return;
+			return fixedNow;
 		}
 
 		var position = Standing(target, x, y, z);
 		if (target is AreaRadiusTarget radius && _features.Unchanged(radius, position)) {
-			// Within the stored radius's tens of units of where it was: nothing to write.
-			Cancel(target, before);
-			return;
+			// Within the stored radius's tens of units of where it was: nothing to write, and a drag's preview to put back.
+			_sync.Preview(null);
+			return null;
 		}
 
-		MsnEdit change;
-		try {
-			change = _sync.Run(() => _source.Change(() => Write(target, position)));
-		} catch (InvalidOperationException ex) {
-			Console.Error.WriteLine($"Cannot move {Describe(target)}: {ex.Message}");
-			Cancel(target, before);
-			return;
-		}
-
-		_history.Record(new RecordsEdit(_sync, change));
+		return Commit(() => _source.Change(() => Write(target, position)));
 	}
 
 	// Writes a move into the .MSN: a group's (WriteGroup); an object's own point (GiveObjectPoint); or a waypoint's, an area

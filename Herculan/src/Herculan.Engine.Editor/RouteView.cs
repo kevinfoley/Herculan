@@ -64,6 +64,7 @@ public abstract class RouteView {
 			EditorText.Note("None of its waypoints references a position the mission has, so it stands nowhere and no group "
 				+ "can walk it.");
 			DrawDelete(selected.Guid);
+			EditorText.Reason(_editor.Failure);
 			return;
 		}
 
@@ -80,6 +81,7 @@ public abstract class RouteView {
 		ImGui.Separator();
 		DrawWaypoints(placed, selected);
 		DrawEdits(placed, selected.Guid, selected.Waypoint);
+		EditorText.Reason(_editor.Failure);
 		DrawMove(placed, selected);
 		DrawDelete(selected.Guid);
 	}
@@ -176,7 +178,6 @@ public abstract class RouteView {
 		}
 
 		ImGui.EndDisabled();
-		EditorText.Reason(_editor.Failure);
 	}
 
 	// The selected waypoint's X and Y as fields, which move it when one lets go as a plain drag of its move handles does,
@@ -194,9 +195,10 @@ public abstract class RouteView {
 		var typed = _point.Draw((selected.Guid, selected.Waypoint), at, withZ: false, enabled: target != null && !_placing.Active);
 		ImGui.PopID();
 		if (typed is { } draft && target != null) {
-			_mover.Commit(target, at, draft.X, draft.Y, 0);
+			_mover.Request(target, draft.X, draft.Y, 0);
 		}
 
+		EditorText.Reason(_mover.Failure);
 		_point.BoxWarning(at);
 		if (target is not { } waypoint) {
 			return;

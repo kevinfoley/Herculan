@@ -43,7 +43,7 @@ public sealed class Es1MissionDocument : MissionDocument {
 			Parse(text), Parse(french), Parse(german));
 
 	private static Es1MissionText? Parse(byte[]? text) =>
-		text == null ? null : Parsed(() => new Es1MissionTextTransformer().Parse(text), "The mission's text file is damaged.");
+		text is not { Length: > 0 } ? null : Parsed(() => new Es1MissionTextTransformer().Parse(text), "The mission's text file is damaged.");
 
 	/// <inheritdoc cref="MissionDocument.Mission"/>
 	public new Es1MissionFile Mission => (Es1MissionFile)base.Mission;

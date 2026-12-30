@@ -21,22 +21,17 @@ internal sealed class Es1EditorMission : OpenMission {
 	/// <summary>How far behind the squad's first machine the view starts, and how high, in world units: about 70 m and 30 m.</summary>
 	private const int StartBack = 12000, StartUp = 5000;
 
-	private readonly Es1PlacementTables _tables;
-	private readonly Func<Es1MissionDocument, Es1ZoneScene> _loadScene;
-	private readonly Func<int, string> _weaponName;
+	private readonly Es1EditorContent _content;
 	private readonly Es1Ground _ground;
 
 	// The kinds of the theater whose library they were read from.
 	private (IReadOnlyList<MeshBuild?> Models, IReadOnlyList<Es1ZoneShapeKind> Kinds)? _kinds;
 
-	private Es1EditorMission(string name, Es1MissionDocument source, Func<Es1MissionDocument, Es1ZoneScene> loadScene, Es1Build build,
-			Es1UnitBuilder builder, Es1PlacementTables tables, Es1UnitCatalog catalog, Es1WeaponOffers offers, LoadoutPresets presets,
-			Es1ZoneCatalog zones, Func<short, Es1ZoneDat> readZone) : base(name) {
-		_tables = tables;
-		_loadScene = loadScene;
-		_weaponName = offers.WeaponName;
+	private Es1EditorMission(Es1EditorContent content, string name, Es1MissionDocument source) : base(name) {
+		_content = content;
+		var (_, simulator, build, builder, tables, catalog, offers, presets, zones) = content;
 		Source = source;
-		Scene = loadScene(source);
+		Scene = LoadScene();
 		var units = new Es1Units(builder);
 		var plan = Es1LayoutPlacement.Place(source.Layout, tables);
 		Index = new Es1MissionIndex(plan, plan.Objects.OfType<Es1PlannedObject>().Select(units.Build).OfType<Es1PlacedObject>());
@@ -88,7 +83,8 @@ internal sealed class Es1EditorMission : OpenMission {
 		var settings = new Es1SettingsEditor(source, History, Sync, ReloadScene);
 		Settings = new Es1SettingsWindow(() => Name, settings, zones, build.TheaterCount, () => IsCampaign(Name), build.IsExpansion, About);
 		var sentences = new PresenceSentences(labels);
-		ZoneShapes = new Es1ZoneShapeEditor(source, zones, readZone, History, Sync, Selection, ShowShapes);
+		ZoneShapes = new Es1ZoneShapeEditor(source, zones,
+			zone => zone < 0 ? new Es1ZoneDat() : Es1ZoneScene.ReadZone(simulator, zone), History, Sync, Selection, ShowShapes);
 		var shape = new Es1ZoneShapeView(ZoneShapes, () => Scene, () => ZoneShapeKinds, new PointFields(Rules, Mover.LoadedBox));
 		var links = new PanelLinks(Index, Names, Selection);
 		var tableView = new RandomTableView(tableEditor, randomTables, links, Mover, Rules);
@@ -145,7 +141,7 @@ internal sealed class Es1EditorMission : OpenMission {
 			new ConditionSection(Index, Selection, conditions),
 		]);
 		Tools = [
-			About, new ObjectDeleteTool(deleter, Index, Names), groupDeleter, members, orders, types, fitter, rosterTypes, radars, speeds, formations, startingConditions, headings,
+			About, Mover, sides, deleter, groupDeleter, members, orders, types, fitter, rosterTypes, radars, speeds, formations, startingConditions, headings,
 			actions, writeEditor, texts, settings, conditions, tableEditor, presence, .. Placers.Values, routes, areas, Placing, AreaPlacing,
 			UnusedPoints, ZoneShapes,
 		];
@@ -159,7 +155,7 @@ internal sealed class Es1EditorMission : OpenMission {
 	public Es1ZoneScene Scene { get; private set; }
 
 	/// <summary>What the mission check finds in the mission as it is.</summary>
-	private List<MissionCheckFinding> Check() => Es1MissionCheck.Run(Source.Layout, Source.Mission, _tables.PicksArrival);
+	private List<MissionCheckFinding> Check() => Es1MissionCheck.Run(Source.Layout, Source.Mission, _content.Tables.PicksArrival);
 
 	// What in the mission the base game does not have. On an install without the Expansion Pack these are problems too.
 	private List<MissionCheckFinding> Needs() => Es1MissionCheck.ExpansionNeeds(Source.Layout, Source.Mission);
@@ -171,7 +167,7 @@ internal sealed class Es1EditorMission : OpenMission {
 	public IReadOnlyList<string> Problems() =>
 		EditorFinding.List(Check(), Index).Select(Worded).ToList();
 
-	private string Worded(EditorFinding finding) => Es1ProblemText.Of(finding.Finding, Names, Source.Layout, _weaponName, _tables.PicksArrival);
+	private string Worded(EditorFinding finding) => Es1ProblemText.Of(finding, Names, Source.Layout, _content.Offers.WeaponName, _content.Tables.PicksArrival);
 
 	/// <summary>Raised once <see cref="Scene"/> is another, for whatever has it uploaded.</summary>
 	public event Action? SceneChanged;
@@ -283,7 +279,7 @@ internal sealed class Es1EditorMission : OpenMission {
 	/// <param name="row">The roster row.</param>
 	/// <param name="type">The type.</param>
 	public int StandingHeight(int row, int type) => row switch {
-		MissionSchema.MechRow => _tables.RideHeight((short)type),
+		MissionSchema.MechRow => _content.Tables.RideHeight((short)type),
 		MissionSchema.FlyerRow => Sim.Es1Flyer.DefaultAltitude,
 		_ => 0,
 	};
@@ -328,76 +324,58 @@ internal sealed class Es1EditorMission : OpenMission {
 			.ToList();
 
 	/// <summary>Opens a saved mission, or else one from the install's archives.</summary>
-	/// <param name="shellContent">The shell's volumes, which hold the missions and their text.</param>
-	/// <param name="simulatorContent">The simulator's volumes, which hold the zones and the units.</param>
-	/// <param name="builder">What the units are built from.</param>
-	/// <param name="tables">What places them.</param>
-	/// <param name="catalog">The types the install has.</param>
-	/// <param name="build">The build the install runs.</param>
+	/// <param name="content">What it is opened over.</param>
 	/// <param name="file">The <c>.MSN</c> file name, as <see cref="List"/> has it.</param>
 	/// <param name="failure">Receives why it did not open.</param>
-	/// <param name="offers">What the hardpoints offer, built once per editor run, or null to build it for this mission.</param>
-	/// <param name="presets">The saved loadout presets, or null for none.</param>
-	/// <param name="zones">The install's zones, read once per editor run, or null to read them for this mission.</param>
 	/// <returns>The mission, or null when it did not open.</returns>
-	public static Es1EditorMission? Open(GameContent shellContent, GameContent simulatorContent, Es1UnitBuilder builder,
-			Es1PlacementTables tables, Es1UnitCatalog catalog, Es1Build build, string file, out string? failure,
-			Es1WeaponOffers? offers = null, LoadoutPresets? presets = null, Es1ZoneCatalog? zones = null) {
+	public static Es1EditorMission? Open(Es1EditorContent content, string file, out string? failure) {
 		string name = Path.GetFileNameWithoutExtension(file);
 		try {
-			if (shellContent.Read(Es1MissionFiles.MissionFolder, name + Es1SavedMissions.MissionExtension) is not { } msn) {
+			if (content.Shell.Read(Es1MissionFiles.MissionFolder, name + Es1SavedMissions.MissionExtension) is not { } msn) {
 				failure = $"{file} is not in the install.";
 				return null;
 			}
 
-			var ownZone = Es1SavedMissions.ReadZone(shellContent, name, out failure);
+			var ownZone = Es1SavedMissions.ReadZone(content.Shell, name, out failure);
 			if (failure != null) {
 				return null;
 			}
 
 			var source = Es1MissionDocument.Read(msn, Text(Es1TextLanguage.English), Text(Es1TextLanguage.French), Text(Es1TextLanguage.German));
 			source.OwnZone = ownZone;
-			return Show(name, source, shellContent, simulatorContent, builder, tables, catalog, build, out failure, offers, presets, zones);
+			return Show(content, name, source, out failure);
 		} catch (Exception ex) when (CustomMissionStore.IsLoadFailure(ex)) {
 			failure = ex.Message;
 			return null;
 		}
 
 		byte[]? Text(Es1TextLanguage language) =>
-			shellContent.Read(Es1MissionFiles.MissionFolder, name + Es1SavedMissions.TextExtension(language));
+			content.Shell.Read(Es1MissionFiles.MissionFolder, name + Es1SavedMissions.TextExtension(language));
 	}
 
 	/// <summary>Opens a mission that is already read, or has just been made.</summary>
+	/// <param name="content"><inheritdoc cref="Open" path="/param[@name='content']/node()"/></param>
 	/// <param name="name">The mission's name.</param>
 	/// <param name="source">The mission.</param>
-	/// <param name="shellContent"><inheritdoc cref="Open" path="/param[@name='shellContent']/node()"/></param>
-	/// <param name="simulatorContent"><inheritdoc cref="Open" path="/param[@name='simulatorContent']/node()"/></param>
-	/// <param name="builder"><inheritdoc cref="Open" path="/param[@name='builder']/node()"/></param>
-	/// <param name="tables"><inheritdoc cref="Open" path="/param[@name='tables']/node()"/></param>
-	/// <param name="catalog"><inheritdoc cref="Open" path="/param[@name='catalog']/node()"/></param>
-	/// <param name="build"><inheritdoc cref="Open" path="/param[@name='build']/node()"/></param>
 	/// <param name="failure"><inheritdoc cref="Open" path="/param[@name='failure']/node()"/></param>
-	/// <param name="offers"><inheritdoc cref="Open" path="/param[@name='offers']/node()"/></param>
-	/// <param name="presets"><inheritdoc cref="Open" path="/param[@name='presets']/node()"/></param>
-	/// <param name="zones"><inheritdoc cref="Open" path="/param[@name='zones']/node()"/></param>
 	/// <returns>The mission, or null when the install does not have its theater.</returns>
 	/// <exception cref="IOException">The install does not have its zone.</exception>
 	/// <exception cref="InvalidDataException">Its zone does not read.</exception>
-	public static Es1EditorMission? Show(string name, Es1MissionDocument source, GameContent shellContent, GameContent simulatorContent,
-			Es1UnitBuilder builder, Es1PlacementTables tables, Es1UnitCatalog catalog, Es1Build build, out string? failure,
-			Es1WeaponOffers? offers = null, LoadoutPresets? presets = null, Es1ZoneCatalog? zones = null) {
-		if (!TheaterOf(source.Layout.HeaderWords).IsValidIn(build)) {
+	public static Es1EditorMission? Show(Es1EditorContent content, string name, Es1MissionDocument source, out string? failure) {
+		if (!TheaterOf(source.Layout.HeaderWords).IsValidIn(content.Build)) {
 			failure = $"{name} is set in a theater that this install does not have.";
 			return null;
 		}
 
 		failure = null;
-		return new Es1EditorMission(name, source,
-			document => Es1ZoneScene.Load(simulatorContent, TheaterOf(document.Layout.HeaderWords), document.Layout.HeaderWords[Es1HeaderWords.Zone],
-				expansion: build.IsExpansion, ownZone: document.OwnZone),
-			build, builder, tables, catalog, offers ?? new Es1WeaponOffers(shellContent, builder, new Es1EditorSettings()),
-			presets ?? new LoadoutPresets(), zones ?? new Es1ZoneCatalog(shellContent, simulatorContent),
-			zone => zone < 0 ? new Es1ZoneDat() : Es1ZoneScene.ReadZone(simulatorContent, zone));
+		return new Es1EditorMission(content, name, source);
+	}
+
+	// The scene the header and the mission's own zone make.
+	private Es1ZoneScene LoadScene() {
+		var header = Source.Layout.HeaderWords;
+		return Es1ZoneScene.Load(_content.Simulator, TheaterOf(header), header[Es1HeaderWords.Zone], expansion: _content.Build.IsExpansion,
+			ownZone: Source.OwnZone);
 	}
 
 	private static Es1Theater TheaterOf(IReadOnlyList<short> header) =>
@@ -406,7 +384,7 @@ internal sealed class Es1EditorMission : OpenMission {
 	// Loads the scene the header and the mission's own zone now make. A load that fails throws before anything is replaced.
 	private void ReloadScene() {
 		short before = Scene.Zone;
-		Scene = _loadScene(Source);
+		Scene = LoadScene();
 		if (Scene.Zone != before && Selection.Current is ZoneShapeSelection) {
 			Selection.Current = null;
 		}

@@ -12,7 +12,10 @@ namespace Herculan.Engine.Editor;
 public abstract class OpenMission {
 	/// <summary>The mission's <c>.MSN</c> name without its extension, which a Save writes and a Save As changes.</summary>
 	/// <param name="name">The name.</param>
-	protected OpenMission(string name) => Name = name;
+	protected OpenMission(string name) {
+		Name = name;
+		Selection.Changed += ForgetFailures;
+	}
 
 	/// <inheritdoc cref="OpenMission(string)" path="/summary/node()"/>
 	public string Name { get; set; }
@@ -33,6 +36,24 @@ public abstract class OpenMission {
 
 	/// <summary>Every tool that edits the mission, in the order their requests run.</summary>
 	public abstract IReadOnlyList<IEditorTool> Tools { get; }
+
+	/// <summary>Undoes the last step of <see cref="History"/>, if there is one.</summary>
+	public void Undo() {
+		History.Undo();
+		ForgetFailures();
+	}
+
+	/// <summary>Redoes the last step undone, if there is one.</summary>
+	public void Redo() {
+		History.Redo();
+		ForgetFailures();
+	}
+
+	private void ForgetFailures() {
+		foreach (var tool in Tools) {
+			tool.ForgetFailure();
+		}
+	}
 
 	/// <summary>What the view's left button can be doing, the move handles last.</summary>
 	public abstract IReadOnlyList<IViewportMode> Modes { get; }

@@ -72,39 +72,14 @@ internal sealed class Es1UnitPlacer(int row, Es1MissionDocument source, Es1Units
 /// <param name="mission">The open mission.</param>
 /// <param name="note">What a new one gets, or null for nothing to say.</param>
 internal sealed class Es1UnitTab(string label, int row, Es1UnitCatalog catalog, Func<Es1EditorMission> mission, string? note = null)
-		: UnitTab(label) {
-	private Es1UnitPlacer Placer => mission().Placers[row];
-
-	/// <inheritdoc/>
-	public override IReadOnlyList<UnitEntry> Entries { get; } =
-		catalog.Of(row).Select(entry => new UnitEntry(entry.Type, entry.Name)).ToList();
-
-	/// <inheritdoc/>
-	public override string? Note => note;
-
-	/// <inheritdoc/>
-	public override string? WhyNoAdd => Placer.WhyNoAdd;
-
+		: PlacerTab(label, catalog.Of(row).Select(entry => new UnitEntry(entry.Type, entry.Name)), () => mission().Placers[row], note) {
 	/// <inheritdoc/>
 	public override bool Offers(int typeIndex, Team team) => Es1UnitCatalog.Offers(row, typeIndex, team);
 
-	/// <inheritdoc/>
-	public override string? WhyNotJoin(short group) => Placer.WhyNotJoin(group);
-
-	/// <inheritdoc/>
-	public override string? Add(int typeIndex, Team team, int x, int y, short? group) => Placer.Add(typeIndex, team, x, y, group);
-
-	/// <inheritdoc/>
-	public override IReadOnlyList<Ghost> BuildGhosts(int typeIndex, Team team) =>
-		Placer.Ghost(typeIndex, team) is { } built ? [new Ghost(built, 0)] : [];
-
 	/// <summary>Stands the ghost as the add stands its unit: a HERC at its ride height, a flyer at the default altitude and a structure on the ground.</summary>
-	/// <param name="typeIndex"><inheritdoc cref="UnitTab.StandGhosts" path="/param[@name='typeIndex']/node()"/></param>
-	/// <param name="ghosts"><inheritdoc cref="UnitTab.StandGhosts" path="/param[@name='ghosts']/node()"/></param>
-	/// <param name="at"><inheritdoc cref="UnitTab.StandGhosts" path="/param[@name='at']/node()"/></param>
-	public override void StandGhosts(int typeIndex, IReadOnlyList<Ghost> ghosts, Vec3i at) {
-		foreach (var ghost in ghosts) {
-			ghost.Object.Stand(new Vec3i(at.X, at.Y, mission().StandingHeight(row, typeIndex)), 0);
-		}
-	}
+	/// <param name="typeIndex"><inheritdoc cref="PlacerTab.StandGhost" path="/param[@name='typeIndex']/node()"/></param>
+	/// <param name="ghost"><inheritdoc cref="PlacerTab.StandGhost" path="/param[@name='ghost']/node()"/></param>
+	/// <param name="at"><inheritdoc cref="PlacerTab.StandGhost" path="/param[@name='at']/node()"/></param>
+	protected override void StandGhost(int typeIndex, PlacedObject ghost, Vec3i at) =>
+		ghost.Stand(new Vec3i(at.X, at.Y, mission().StandingHeight(row, typeIndex)), 0);
 }

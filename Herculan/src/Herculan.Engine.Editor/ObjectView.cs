@@ -161,6 +161,7 @@ public abstract class ObjectView {
 
 		DrawConsequences(planned);
 		DeleteControls(sel);
+		EditorText.Reason(_deleter.Failure, "Not deleted: ");
 		if (ImGui.CollapsingHeader("Advanced")) {
 			DrawAdvanced(sel, planned);
 		}
@@ -237,9 +238,10 @@ public abstract class ObjectView {
 
 		EditorText.Note(Meters(pos));
 		if (typed is { } draft) {
-			_mover.Commit(new ObjectTarget(planned.Key), pos, draft.X, draft.Y, draft.Z);
+			_mover.Request(new ObjectTarget(planned.Key), draft.X, draft.Y, draft.Z);
 		}
 
+		EditorText.Reason(_mover.Failure);
 		_point.BoxWarning(sel.Position);
 		_tables.DrawPositionTable(new ObjectTarget(planned.Key));
 		if (_mover.StandsOnOwnPoint(planned.Key)) {
@@ -254,7 +256,7 @@ public abstract class ObjectView {
 
 			ImGui.EndDisabled();
 			EditorText.Tooltip("Drops its own position, so it stands on its place in its group's formation again.");
-			EditorText.Reason(noReattach ?? _mover.Failure);
+			EditorText.Reason(noReattach);
 		}
 
 		if (planned.Key.Row is MissionSchema.MechRow or MissionSchema.FlyerRow && group.Members.Count > 1 && group.Members[0] != planned.Key) {

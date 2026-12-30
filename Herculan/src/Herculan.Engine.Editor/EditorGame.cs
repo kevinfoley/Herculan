@@ -51,6 +51,9 @@ public sealed record ViewToggle(string Label, Func<EditorSettings, bool> IsOn, A
 /// that mission.
 /// </summary>
 public abstract class EditorGame : IDisposable {
+	// Takes the drawing off the events of the mission it follows.
+	private Action? _unfollow;
+
 	/// <summary>The game's settings, as the run holds them.</summary>
 	public abstract EditorSettings Settings { get; }
 
@@ -131,7 +134,27 @@ public abstract class EditorGame : IDisposable {
 	public abstract IReadOnlyList<EditorMenuItem> ExportItems { get; }
 
 	/// <summary>Edit's items under Undo and Redo, with a mission shown.</summary>
-	public abstract IReadOnlyList<EditorMenuItem> EditItems { get; }
+	public IReadOnlyList<EditorMenuItem> EditItems {
+		get {
+			if (UnusedPoints is not { } remover) {
+				return [];
+			}
+
+			int unused = remover.Count;
+			return [
+				new($"Remove unused positions ({unused})", remover.Request) {
+					Enabled = unused > 0,
+					Tooltip = $"Removes every position no {PositionUsers} stands on. Positions picked by a random table are not removed.",
+				},
+			];
+		}
+	}
+
+	/// <summary>What removes the shown mission's unused positions, or null with none shown.</summary>
+	protected abstract UnusedPointRemover? UnusedPoints { get; }
+
+	/// <summary>Everything that can stand on a position, as a list in a sentence: "group, object or waypoint".</summary>
+	protected abstract string PositionUsers { get; }
 
 	/// <summary>View's toggles under "Top-down", in the groups its separators make.</summary>
 	public abstract IReadOnlyList<IReadOnlyList<ViewToggle>> ViewToggles { get; }
@@ -157,6 +180,38 @@ public abstract class EditorGame : IDisposable {
 	/// <param name="failure">Receives why it cannot be played.</param>
 	/// <returns>Whether it can be played.</returns>
 	public abstract bool PreparePlay(string mission, out string? failure);
+
+	/// <summary>What stands a Toolbox drag's ghosts in the scene shown, or null before one is.</summary>
+	protected DropPreview? DropPreview { get; private set; }
+
+	/// <summary>
+	/// Has what draws a mission's scene follow its edits, in place of what did before (<see cref="Unfollow"/>), and draw a Toolbox
+	/// drag's ghosts.
+	/// </summary>
+	/// <param name="sync">The mission's sync.</param>
+	/// <param name="drawing">What draws the scene.</param>
+	/// <param name="follow">Hooks the drawing to the events only the game's mission has.</param>
+	/// <param name="unfollow">Unhooks what <paramref name="follow"/> hooked.</param>
+	protected void Follow(SceneSync sync, ISceneDrawing drawing, Action follow, Action unfollow) {
+		Unfollow();
+		sync.Moved += drawing.Move;
+		sync.Added += drawing.Add;
+		sync.Removed += drawing.Remove;
+		follow();
+		_unfollow = () => {
+			sync.Moved -= drawing.Move;
+			sync.Added -= drawing.Add;
+			sync.Removed -= drawing.Remove;
+			unfollow();
+		};
+		DropPreview = new DropPreview(drawing);
+	}
+
+	/// <summary>Unhooks what draws the scene from the mission it follows, for a drawing about to be freed.</summary>
+	protected void Unfollow() {
+		_unfollow?.Invoke();
+		_unfollow = null;
+	}
 
 	/// <summary>Frees the game's GPU resources, before the host frees its renderers.</summary>
 	public abstract void Dispose();

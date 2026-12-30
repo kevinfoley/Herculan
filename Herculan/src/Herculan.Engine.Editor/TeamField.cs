@@ -34,7 +34,7 @@ public sealed class TeamField {
 		foreach (var option in Enum.GetValues<Team>()) {
 			ImGui.SameLine();
 			if (ImGui.RadioButton(option + "##team", group.Team == option)) {
-				_sides.Set(guid, option);
+				_sides.Request(guid, option);
 			}
 		}
 
@@ -44,6 +44,10 @@ public sealed class TeamField {
 			EditorText.Tooltip("Team controlled by group.");
 		} else if (reason == null && group.Members.Count > 1) {
 			EditorText.Note($"All {group.Members.Count} members change with it.");
+		}
+
+		if (!ofMember) {
+			EditorText.Reason(_sides.Failure, "Not changed: ");
 		}
 	}
 }

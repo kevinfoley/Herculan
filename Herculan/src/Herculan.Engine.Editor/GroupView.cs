@@ -143,6 +143,7 @@ public abstract class GroupView {
 		DrawConsequences(group);
 		DrawOrders(group);
 		DeleteControls(group);
+		EditorText.Reason(_deleter.Failure, "Not deleted: ");
 		DrawAdvanced(group);
 	}
 
@@ -175,7 +176,6 @@ public abstract class GroupView {
 				}
 			}
 
-			EditorText.Reason(_deleter.Failure, "Not deleted: ");
 			ImGui.PopID();
 			return;
 		}
@@ -270,7 +270,6 @@ public abstract class GroupView {
 					}
 
 					EditorText.Tooltip("Drops its own position, so it starts at the beginning of its route again.");
-					EditorText.Reason(_mover.Failure);
 				}
 
 				break;
@@ -295,9 +294,10 @@ public abstract class GroupView {
 		var typed = _point.Draw(target, at, movable && _mover.HasOwnHeight(target), enabled: movable);
 		ImGui.PopID();
 		if (typed is { } draft) {
-			_mover.Commit(target, at, draft.X, draft.Y, draft.Z);
+			_mover.Request(target, draft.X, draft.Y, draft.Z);
 		}
 
+		EditorText.Reason(_mover.Failure);
 		if (_mover.StandsOnPoint(group.Guid)) {
 			_point.BoxWarning(_mover.PositionOf(target));
 		}

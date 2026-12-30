@@ -15,7 +15,7 @@ namespace Herculan.Es2.Editor;
 ///
 /// <para>The edit runs when <see cref="RunRequest"/> is called, once the frame's ImGui is rendered.</para>
 /// </summary>
-internal sealed class SquadTargetHandlingEditor : IEditorTool {
+internal sealed class SquadTargetHandlingEditor : RecordEditTool {
 	/// <summary>The header word that holds the squad target handling, <c>script.dat</c> offset 6.</summary>
 	public const int HandlingWord = 6 / 2;
 
@@ -28,14 +28,10 @@ internal sealed class SquadTargetHandlingEditor : IEditorTool {
 	];
 
 	private readonly Es2MissionDocument _source;
-	private readonly EditHistory _history;
-	private readonly SceneSync _sync;
-	private short? _requested;
 
-	public SquadTargetHandlingEditor(Es2MissionDocument source, EditHistory history, SceneSync sync) {
+	public SquadTargetHandlingEditor(Es2MissionDocument source, EditHistory history, SceneSync sync)
+			: base(history, sync) {
 		_source = source;
-		_history = history;
-		_sync = sync;
 	}
 
 	/// <summary>The squad target handling the launch plays, as one of <see cref="Choices"/>.</summary>
@@ -52,9 +48,6 @@ internal sealed class SquadTargetHandlingEditor : IEditorTool {
 
 	private static bool IsDataLink(short choice) =>
 		choice is MechObject.SquadTargetHandlingDataLink or MechObject.SquadTargetHandlingDataLinkAlt;
-
-	/// <summary>Why the last edit run could not be made, or null.</summary>
-	public string? Failure { get; private set; }
 
 	/// <summary>
 	/// Every row-2 record under another condition than the base's that sets the type, as its condition, that condition
@@ -74,30 +67,8 @@ internal sealed class SquadTargetHandlingEditor : IEditorTool {
 
 	/// <summary>Asks for the squad target handling to be one of <see cref="Choices"/>.</summary>
 	/// <param name="choice">The choice.</param>
-	public void Request(short choice) => _requested = choice;
-
-	/// <summary>Makes the edit asked for since the last call, if any; <see cref="Failure"/> says why one could not be made.</summary>
-	public void RunRequest() {
-		if (_requested is not { } choice) {
-			return;
-		}
-
-		_requested = null;
-		Failure = null;
-		if (choice == Current) {
-			return;
-		}
-
-		MsnEdit change;
-		try {
-			change = _sync.Run(() => _source.SetHeaderWord(HandlingWord, choice));
-		} catch (InvalidOperationException ex) {
-			Failure = ex.Message;
-			return;
-		}
-
-		_history.Record(new RecordsEdit(_sync, change));
-	}
+	public void Request(short choice) =>
+		Ask(() => choice == Current ? null : Commit(() => _source.SetHeaderWord(HandlingWord, choice)));
 
 	/// <summary>The choice a squad target handling type plays as.</summary>
 	/// <param name="type">The squad target handling type.</param>

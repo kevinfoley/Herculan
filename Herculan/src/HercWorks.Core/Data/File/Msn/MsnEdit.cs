@@ -12,8 +12,8 @@ public sealed class MsnEdit {
 		_parts = parts;
 	}
 
-	/// <summary>The rows the edit changed, in order.</summary>
-	public IEnumerable<int> Rows => _parts.Keys.OfType<RowPart>().Select(part => part.Row).Order();
+	/// <summary>Whether the edit wrote nothing.</summary>
+	public bool IsEmpty => _parts.Count == 0;
 
 	/// <summary>
 	/// Edits made one after another, as one: each part as the first edit to change it found it, and as the last left it.

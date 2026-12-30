@@ -33,22 +33,20 @@ public sealed record PresenceLosers(Referrers Names, IReadOnlyList<short> Member
 ///
 /// <para>The sets wait for the frame's ImGui to be rendered (<see cref="RunRequest"/>).</para>
 /// </summary>
-public sealed class PresenceEditor : IEditorTool {
+public sealed class PresenceEditor : RecordEditTool {
 	private readonly MissionDocument _source;
 	private readonly MissionIndex _scene;
-	private readonly EditHistory _history;
-	private readonly SceneSync _sync;
 	private readonly ReferrerReader _referrers;
-	private Func<string?>? _requested;
+
+	// What the last set asked for is of.
 	private PresenceTarget? _asked;
 
 	/// <param name="campaign">Whether the mission is played as a campaign mission, the one kind whose campaign variables vary.</param>
 	public PresenceEditor(MissionDocument source, MissionIndex scene, EditHistory history, SceneSync sync, ReferrerReader referrers,
-			Func<bool> campaign) {
+			Func<bool> campaign)
+			: base(history, sync) {
 		_source = source;
 		_scene = scene;
-		_history = history;
-		_sync = sync;
 		_referrers = referrers;
 		Campaign = campaign;
 	}
@@ -58,12 +56,6 @@ public sealed class PresenceEditor : IEditorTool {
 
 	/// <summary>Whether the mission is played as a campaign mission.</summary>
 	public Func<bool> Campaign { get; }
-
-	/// <summary>Why the last set run could not be made, or null.</summary>
-	public string? Failure { get; private set; }
-
-	/// <summary>The target the last set run was for.</summary>
-	public PresenceTarget? FailureFor { get; private set; }
 
 	/// <summary>Why a target's presence cannot be set at all, or null when it can.</summary>
 	/// <param name="target">The target.</param>
@@ -102,14 +94,9 @@ public sealed class PresenceEditor : IEditorTool {
 	public void RequestMoveToGroup(PresenceTarget member, short group) =>
 		Ask(member, () => RecordConditions.MoveToGroup(_source, member, group));
 
-	/// <summary>Makes the set asked for since the last call, if any; <see cref="Failure"/> says why one could not be made.</summary>
-	public void RunRequest() {
-		if (_requested is { } edit) {
-			_requested = null;
-			FailureFor = _asked;
-			Failure = edit();
-		}
-	}
+	/// <summary>Why the last set asked for could not be made, when it was of a target, or null: a view can draw several.</summary>
+	/// <param name="target">The target.</param>
+	public string? FailureOf(PresenceTarget target) => _asked == target ? Failure : null;
 
 	/// <summary>What loses its reference to a target where it is absent; null for one without a GUID, which nothing references.</summary>
 	/// <param name="target">The target.</param>
@@ -134,23 +121,8 @@ public sealed class PresenceEditor : IEditorTool {
 		}
 	}
 
-	// Asks for <set>, made once the frame is drawn: rebuilds and records one step of the history.
 	private void Ask(PresenceTarget target, Func<MsnEdit> set) {
 		_asked = target;
-		_requested = () => {
-			if (WhyFixed(target) is { } reason) {
-				return reason;
-			}
-
-			MsnEdit change;
-			try {
-				change = _sync.Run(set);
-			} catch (Exception ex) when (ex is InvalidOperationException or ArgumentOutOfRangeException) {
-				return ex.Message;
-			}
-
-			_history.Record(new RecordsEdit(_sync, change));
-			return null;
-		};
+		Ask(() => WhyFixed(target) ?? Commit(set));
 	}
 }

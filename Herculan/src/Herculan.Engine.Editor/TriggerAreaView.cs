@@ -12,8 +12,8 @@ namespace Herculan.Engine.Editor;
 /// triggers testing it, and the edits that make one (<see cref="AreaEditor"/>,
 /// <see cref="PointMover"/>): switch box and circle, move a corner, the centre or the radius, delete the area; and a trigger
 /// testing it, a new one or one of the mission's (<see cref="ActionEditor"/>). A field
-/// applies when it loses the focus, as one step of the undo history, through the same <see cref="PointMover.Commit"/> a
-/// drag of the move handles makes, so a point shared with anything else moves with it.
+/// applies when it loses the focus, as one step of the undo history, as a
+/// drag of the move handles makes it (<see cref="PointMover.Request"/>), so a point shared with anything else moves with it.
 /// </summary>
 public sealed class TriggerAreaView {
 	private readonly MissionIndex _index;
@@ -68,6 +68,7 @@ public sealed class TriggerAreaView {
 		if (_index.Area(guid)?.Area is not { } area) {
 			EditorText.Reason(_editor.WhyFixed(guid));
 			DrawDelete(guid);
+			EditorText.Reason(_editor.Failure);
 			return;
 		}
 
@@ -89,6 +90,7 @@ public sealed class TriggerAreaView {
 		ImGui.EndDisabled();
 		EditorText.Reason(reason);
 		EditorText.Reason(_editor.Failure);
+		EditorText.Reason(_mover.Failure);
 
 		bool tested = false;
 		foreach (short trigger in _index.Area(guid)?.TestedBy ?? []) {
@@ -160,7 +162,7 @@ public sealed class TriggerAreaView {
 		ImGui.PushID($"corner{corner}");
 		ImGui.Text($"{label}, in world units:");
 		if (_corners.Draw((guid, corner), point, withZ: false) is { } draft) {
-			_mover.Commit(new AreaCornerTarget(guid, corner), point, draft.X, draft.Y, 0);
+			_mover.Request(new AreaCornerTarget(guid, corner), draft.X, draft.Y, 0);
 		}
 
 		_corners.BoxWarning(point);
@@ -185,7 +187,7 @@ public sealed class TriggerAreaView {
 			: $"Kept to the nearest {TriggerAreaEditing.RadiusScale} units, at most {TriggerAreaEditing.Radius(short.MaxValue)}.");
 
 		if (draft is { } typed && TriggerAreaEditing.Radius(TriggerAreaEditing.StoredRadius(typed)) != radius) {
-			_mover.CommitRadius(guid, typed);
+			_mover.RequestRadius(guid, typed);
 		}
 
 		EditorText.Note(MeasureText.Distance(radius));

@@ -10,21 +10,13 @@ namespace Herculan.Es2.Editor;
 /// edit builds the editor's state again (<see cref="SceneSync"/>).
 /// The edits wait for the frame's ImGui to be rendered (<see cref="RunRequest"/>).
 /// </summary>
-internal sealed class MissionTextEditor : IEditorTool {
-	private readonly EditHistory _history;
-	private readonly SceneSync _sync;
-	private Func<string?>? _requested;
-
-	public MissionTextEditor(Es2MissionDocument source, EditHistory history, SceneSync sync) {
+internal sealed class MissionTextEditor : RecordEditTool {
+	public MissionTextEditor(Es2MissionDocument source, EditHistory history, SceneSync sync)
+			: base(history, sync) {
 		Source = source;
-		_history = history;
-		_sync = sync;
 	}
 
 	public Es2MissionDocument Source { get; }
-
-	/// <summary>Why the last edit run could not be made, or null.</summary>
-	public string? Failure { get; private set; }
 
 	/// <inheritdoc cref="MissionTextEditing.Lines"/>
 	public int LineCount => MissionTextEditing.Lines(Source);
@@ -72,27 +64,4 @@ internal sealed class MissionTextEditor : IEditorTool {
 	/// <param name="movie">The movie id, <see cref="MissionMovieEditing.None"/> for no movie.</param>
 	public void RequestBriefingMovie(short condition, short movie) =>
 		Ask(() => Commit(() => MissionMovieEditing.Set(Source, MissionMovie.Briefing, condition, movie)));
-
-	/// <summary>Makes the edit asked for since the last call, if any; <see cref="Failure"/> says why one could not be made.</summary>
-	public void RunRequest() {
-		if (_requested is { } edit) {
-			_requested = null;
-			Failure = edit();
-		}
-	}
-
-	private void Ask(Func<string?> edit) => _requested = edit;
-
-	// Makes the change, rebuilding from it, and records it as one step of the history.
-	private string? Commit(Func<MsnEdit> edit) {
-		MsnEdit change;
-		try {
-			change = _sync.Run(edit);
-		} catch (InvalidOperationException ex) {
-			return ex.Message;
-		}
-
-		_history.Record(new RecordsEdit(_sync, change));
-		return null;
-	}
 }

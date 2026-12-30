@@ -65,7 +65,22 @@ public static class SelectedRecord {
 /// viewport, the outliner and the links in the Properties panel.
 /// </summary>
 public sealed class SelectionState {
-	public EditorSelection? Current { get; set; }
+	public EditorSelection? Current {
+		get => _current;
+		set {
+			if (Equals(_current, value)) {
+				return;
+			}
+
+			_current = value;
+			Changed?.Invoke();
+		}
+	}
+
+	private EditorSelection? _current;
+
+	/// <summary>Raised once <see cref="Current"/> is another selection.</summary>
+	public event Action? Changed;
 
 	/// <summary>Raised by <see cref="Focus"/>, for the camera to frame the selection.</summary>
 	public event Action<EditorSelection>? FocusRequested;

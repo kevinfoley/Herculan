@@ -63,7 +63,7 @@ public abstract class UnitPlacer(MissionIndex index, EditHistory history, SceneS
 		MsnEdit change;
 		try {
 			change = sync.Run(add);
-		} catch (InvalidOperationException ex) {
+		} catch (Exception ex) when (RecordEditTool.IsRefusal(ex)) {
 			return ex.Message;
 		}
 
@@ -116,6 +116,9 @@ public abstract class MemberPlacer(MissionIndex index, EditHistory history, Scen
 			Failure = edit();
 		}
 	}
+
+	/// <inheritdoc/>
+	public void ForgetFailure() => Failure = null;
 
 	/// <summary>Adds a unit in a member slot of a group. Answers why it could not, or null when it did.</summary>
 	/// <param name="typeIndex">The unit's type.</param>

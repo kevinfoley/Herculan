@@ -42,22 +42,11 @@ internal sealed class ZoneCatalog {
 	}
 
 	/// <summary>
-	/// The zone number a mission's own terrain is played as: the highest up to <see cref="MaxOwnZone"/> that no zone of
+	/// The zone number a mission's own terrain is played as: the highest up to <see cref="OwnZoneNumber.Highest"/> that no zone of
 	/// the install has (docs/herculan/plan-zone-editing.md#decisions).
 	/// </summary>
-	public short FreeZone() {
-		var taken = Zones.Select(choice => choice.Zone).ToHashSet();
-		for (short zone = MaxOwnZone; zone >= 0; zone--) {
-			if (!taken.Contains(zone)) {
-				return zone;
-			}
-		}
-
-		throw new InvalidOperationException($"The install has a zone for every number up to {MaxOwnZone}.");
-	}
-
-	/// <summary>The highest number a mission's own terrain is played as: zone file names up to it keep to 8.3.</summary>
-	public const short MaxOwnZone = 9999;
+	public short FreeZone() => OwnZoneNumber.Free(Zones.Select(choice => choice.Zone))
+		?? throw new InvalidOperationException($"The install has a zone for every number up to {OwnZoneNumber.Highest}.");
 
 	private List<ZoneChoice> Build() {
 		var usedBy = new Dictionary<short, List<string>>();

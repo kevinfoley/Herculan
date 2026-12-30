@@ -25,12 +25,7 @@ public readonly record struct FormationPlace(int X, int Y, short Turn);
 /// <param name="index">The mission's index.</param>
 /// <param name="history">The undo history.</param>
 /// <param name="sync">What syncs the scene with the document.</param>
-public abstract class FormationEditor(MissionDocument source, MissionIndex index, EditHistory history, SceneSync sync) : IEditorTool {
-	private Func<string?>? _requested;
-
-	/// <summary>Why the last edit run could not be made, or null.</summary>
-	public string? Failure { get; private set; }
-
+public abstract class FormationEditor(MissionDocument source, MissionIndex index, EditHistory history, SceneSync sync) : RecordEditTool(history, sync) {
 	/// <summary>Why the formation of the player's squad cannot be set, or null when it can.</summary>
 	protected abstract string? WhySquadFixed { get; }
 
@@ -58,7 +53,7 @@ public abstract class FormationEditor(MissionDocument source, MissionIndex index
 	/// <summary>Asks for a group to stand in a formation.</summary>
 	/// <param name="group">The group's row-16 GUID.</param>
 	/// <param name="formation">The formation.</param>
-	public void Request(short group, short formation) => _requested = () => {
+	public void Request(short group, short formation) => Ask(() => {
 		if (WhyFixed(group) is { } reason) {
 			return reason;
 		}
@@ -68,31 +63,15 @@ public abstract class FormationEditor(MissionDocument source, MissionIndex index
 		}
 
 		var planned = index.Group(group)!;
-		MsnEdit change;
-		try {
-			change = sync.Run(() => source.Change(() => {
-				source.SetField(source.Schema.GroupFormation, group, formation);
-				WriteWith(planned, formation);
-			}));
-		} catch (InvalidOperationException ex) {
-			return ex.Message;
-		}
-
-		history.Record(new RecordsEdit(sync, change));
-		return null;
-	};
+		return Commit(() => source.Change(() => {
+			source.SetField(source.Schema.GroupFormation, group, formation);
+			WriteWith(planned, formation);
+		}));
+	});
 
 	/// <summary>Writes what else changes with a group's formation, in the same step.</summary>
 	/// <param name="group">The group, as placed before the edit.</param>
 	/// <param name="formation">The formation it moves to.</param>
 	protected virtual void WriteWith(PlannedGroup group, int formation) {
-	}
-
-	/// <summary>Makes the edit asked for since the last call, if any; <see cref="Failure"/> says why one could not be made.</summary>
-	public void RunRequest() {
-		if (_requested is { } edit) {
-			_requested = null;
-			Failure = edit();
-		}
 	}
 }

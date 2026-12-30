@@ -60,7 +60,6 @@ internal sealed class Es2EditorGame : EditorGame {
 	private SkyBackdrop? _sky;
 	private GroundLayerPass? _ground;
 	private MissionDrawables? _drawables;
-	private DropPreview? _dropPreview;
 
 	/// <param name="launch">What the editor run opens on.</param>
 	public Es2EditorGame(Es2EditorLaunch launch) {
@@ -201,6 +200,7 @@ internal sealed class Es2EditorGame : EditorGame {
 		}
 
 		var opened = (EditorMission)mission;
+		Unfollow();
 		_drawables?.Dispose();
 		_heightmaps?.ForgetPictures();
 		_mission = opened;
@@ -212,22 +212,14 @@ internal sealed class Es2EditorGame : EditorGame {
 	private MissionDrawables Upload(GL gl, SceneRenderer renderer, EditorMission mission) {
 		var sky = _sky ?? throw new InvalidOperationException("The window has not loaded.");
 		var drawables = new MissionDrawables(gl, renderer, sky, mission, _settings);
-		mission.Sync.Moved += drawables.Move;
-		mission.Leveller.Changed += drawables.UploadTerrain;
-		mission.Sync.Added += drawables.Add;
-		mission.Sync.Removed += drawables.Remove;
-		mission.Sync.Rebuilt += drawables.RefreshWaiting;
-		_dropPreview = new DropPreview(drawables);
+		Follow(mission.Sync, drawables, () => {
+			mission.Leveller.Changed += drawables.UploadTerrain;
+			mission.Sync.Rebuilt += drawables.RefreshWaiting;
+		}, () => {
+			mission.Leveller.Changed -= drawables.UploadTerrain;
+			mission.Sync.Rebuilt -= drawables.RefreshWaiting;
+		});
 		return drawables;
-	}
-
-	// What Upload hooked <drawables> to, unhooked, for drawables about to be replaced while the mission stays.
-	private static void Unhook(EditorMission mission, MissionDrawables drawables) {
-		mission.Sync.Moved -= drawables.Move;
-		mission.Leveller.Changed -= drawables.UploadTerrain;
-		mission.Sync.Added -= drawables.Add;
-		mission.Sync.Removed -= drawables.Remove;
-		mission.Sync.Rebuilt -= drawables.RefreshWaiting;
 	}
 
 	// Listens to <mission> for what the editor does for it: uploading its scene again when its world changes, and moving the
@@ -259,7 +251,7 @@ internal sealed class Es2EditorGame : EditorGame {
 			return;
 		}
 
-		Unhook(mission, _drawables);
+		Unfollow();
 		_drawables.Dispose();
 		_drawables = Upload(_gl, _renderer, mission);
 	}
@@ -281,7 +273,7 @@ internal sealed class Es2EditorGame : EditorGame {
 		// Stands what a Toolbox drag would add on the ground under the pointer, from the drag as the last frame's panels left
 		// it; not while the pointer is over a panel, where letting go adds nothing.
 		var drag = _toolbox.Drag;
-		_dropPreview?.Update(drag, drag != null && !_toolbox.DragOverPanel ? input.Ground : null);
+		DropPreview?.Update(drag, drag != null && !_toolbox.DragOverPanel ? input.Ground : null);
 
 		drawables.Items[0].ShowGrid = _settings.ShowGrid;
 		foreach (var item in drawables.WaitingItems) {
@@ -364,22 +356,10 @@ internal sealed class Es2EditorGame : EditorGame {
 	];
 
 	/// <inheritdoc/>
-	public override IReadOnlyList<EditorMenuItem> EditItems {
-		get {
-			if (_mission is not { } mission) {
-				return [];
-			}
+	protected override UnusedPointRemover? UnusedPoints => _mission?.UnusedPoints;
 
-			int unused = mission.UnusedPoints.Count;
-			return [
-				new($"Remove unused positions ({unused})", mission.UnusedPoints.Request) {
-					Enabled = unused > 0,
-					Tooltip = "Removes every position no group, object, waypoint, trigger area, order or win/lose condition "
-						+ "stands on. Positions picked by a random table are not removed.",
-				},
-			];
-		}
-	}
+	/// <inheritdoc/>
+	protected override string PositionUsers => "group, object, waypoint, trigger area, order or win/lose condition";
 
 	/// <inheritdoc/>
 	public override IReadOnlyList<IReadOnlyList<ViewToggle>> ViewToggles { get; } = [

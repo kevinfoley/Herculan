@@ -39,7 +39,12 @@ public sealed class ConditionView {
 	/// <param name="guid">The condition's row-1 GUID.</param>
 	public void Draw(short guid) {
 		var source = _editor.Source;
-		if (ConditionEditing.IndexOf(source, guid) == null || _tables.DrawTableOf(guid)) {
+		if (ConditionEditing.IndexOf(source, guid) == null) {
+			return;
+		}
+
+		if (_tables.DrawTableOf(guid)) {
+			EditorText.Reason(_editor.Failure);
 			return;
 		}
 

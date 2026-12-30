@@ -117,7 +117,7 @@ internal sealed class EditorMission : OpenMission {
 			StartingConditions, RadarSettings, CruiseSpeeds, Headings, randomTables, new TriggerMessages(content), Names, catalog, tables.Bases, Types, Fitter, Placer, Hercs, Flyers,
 			Pads, Formations, GroupDeleter, targetHandling));
 		Tools = [
-			new ObjectDeleteTool(Deleter, sceneIndex, Names), GroupDeleter, Members, Fitter, Types, StartingConditions,
+			Mover, Sides, Deleter, GroupDeleter, Members, Fitter, Types, StartingConditions,
 			RadarSettings, CruiseSpeeds, Headings, Pads, Formations, Placer, Hercs, Flyers, Squad, Theater, Terrain,
 			Sculptor, SquadTargetHandling, PlayableIn, About, Routes, Areas, Orders, Actions, Timers, Conditions,
 			TableEditor, Presence, Objectives, Texts, Debrief, Placing, AreaPlacing, UnusedPoints,
@@ -230,6 +230,7 @@ internal sealed class EditorMission : OpenMission {
 	/// <summary>Creates, edits and deletes random tables in <see cref="Source"/>, and sets which one an object picks from, as steps of <see cref="History"/>.</summary>
 	public RandomTableEditor TableEditor { get; }
 
+	/// <summary>Changes groups' teams in <see cref="Source"/>, as steps of <see cref="History"/>.</summary>
 	public SideChanger Sides { get; }
 
 	/// <summary>Deletes objects from <see cref="Source"/>, as steps of <see cref="History"/>.</summary>

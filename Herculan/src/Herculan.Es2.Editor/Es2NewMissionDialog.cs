@@ -25,7 +25,6 @@ internal sealed record Es2NewMissionRequest(string Name, ZoneChoice? Zone, ZoneF
 /// </summary>
 internal sealed class Es2NewMissionDialog : NewMissionDialog {
 	// In pixels on a 100% display (ScaledImGui.Scaled).
-	private const float ListHeight = 300f;
 	private const float TheaterWidth = 160f;
 
 	private readonly Func<IReadOnlyList<ZoneChoice>> _listZones;
@@ -96,16 +95,8 @@ internal sealed class Es2NewMissionDialog : NewMissionDialog {
 
 		if (_fromImage) {
 			_terrain.Draw(owner);
-		} else if (zones.Count == 0) {
-			ImGui.TextWrapped("The install has no terrain zones.");
-		} else if (ImGui.BeginListBox("##zones", new Vector2(-1f, ScaledImGui.Scaled(ListHeight)))) {
-			for (int i = 0; i < zones.Count; i++) {
-				if (EditorText.WrappedSelectable(zones[i].Label, $"zone{i}", i == _zone)) {
-					_zone = i;
-				}
-			}
-
-			ImGui.EndListBox();
+		} else {
+			DrawZoneList(zones.Count, i => zones[i].Label, "The install has no terrain zones.", ref _zone);
 		}
 
 		Spacer();

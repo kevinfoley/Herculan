@@ -6,7 +6,7 @@ namespace Herculan.Engine.Editor;
 
 /// <summary>
 /// A point's X and Y, and optionally Z, as typed fields in world units, which a view applies when one lets go, through
-/// <see cref="PointMover.Commit"/> as a drag of the move handles does, as one step of the undo history; and the warning
+/// <see cref="PointMover.Request"/> as a drag of the move handles does, as one step of the undo history; and the warning
 /// that a point stands outside the mission's play area as opened. The object, group, route and trigger-area views share it.
 /// </summary>
 public sealed class PointFields {

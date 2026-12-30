@@ -11,25 +11,18 @@ namespace Herculan.Es2.Editor;
 /// <para>Countdowns and triggers are taken by their GUIDs, as the selections and the views' choices name them, and any
 /// countdown the layout has is edited. The edits wait for the frame's ImGui to be rendered (<see cref="RunRequest"/>).</para>
 /// </summary>
-internal sealed class TimerEditor : IEditorTool {
+internal sealed class TimerEditor : RecordEditTool {
 	private readonly Es2MissionDocument _source;
-	private readonly EditHistory _history;
-	private readonly SceneSync _sync;
 	private readonly SelectionState _selection;
-	private Func<string?>? _requested;
 
-	public TimerEditor(Es2MissionDocument source, EditHistory history, SceneSync sync, SelectionState selection) {
+	public TimerEditor(Es2MissionDocument source, EditHistory history, SceneSync sync, SelectionState selection)
+			: base(history, sync) {
 		_source = source;
-		_history = history;
-		_sync = sync;
 		_selection = selection;
 	}
 
 	/// <summary>The mission as its <c>.MSN</c>, whose countdowns the countdown view reads.</summary>
 	public Es2MissionDocument Source => _source;
-
-	/// <summary>Why the last edit run could not be made, or null.</summary>
-	public string? Failure { get; private set; }
 
 	/// <summary>Why a row-11 countdown cannot be edited, or null when it can.</summary>
 	/// <param name="timer">The countdown's row-11 GUID.</param>
@@ -40,12 +33,10 @@ internal sealed class TimerEditor : IEditorTool {
 	public string? WhyNoAddFired(short timer) => WhyFixed(timer) ?? TimerEditing.WhyNoAddFired(_source, timer);
 
 	/// <summary>Asks for a new timer, which is then selected.</summary>
-	public void RequestCreate() {
-		_requested = () => {
-			short created = -1;
-			return Commit(() => TimerEditing.Create(_source, out created), () => created);
-		};
-	}
+	public void RequestCreate() => Ask(() => {
+		short created = -1;
+		return Commit(() => TimerEditing.Create(_source, out created), () => _selection.Current = new TimerSelection(created));
+	});
 
 	/// <summary>Asks for a countdown to be deleted.</summary>
 	/// <param name="timer">The countdown's row-11 GUID.</param>
@@ -83,7 +74,7 @@ internal sealed class TimerEditor : IEditorTool {
 	public void RequestRemoveFired(short timer, int slot) => Ask(timer, () => TimerEditing.RemoveFired(_source, timer, slot));
 
 	/// <inheritdoc/>
-	public bool DeleteSelection(EditorSelection selection) {
+	public override bool DeleteSelection(EditorSelection selection) {
 		if (selection is not TimerSelection timer) {
 			return false;
 		}
@@ -92,31 +83,5 @@ internal sealed class TimerEditor : IEditorTool {
 		return true;
 	}
 
-	/// <summary>Makes the edit asked for since the last call, if any; <see cref="Failure"/> says why one could not be made.</summary>
-	public void RunRequest() {
-		if (_requested is { } edit) {
-			_requested = null;
-			Failure = edit();
-		}
-	}
-
-	private void Ask(short timer, Func<MsnEdit> edit) => _requested = () => WhyFixed(timer) ?? Commit(edit);
-
-	// Makes the change, rebuilding from it, records it as one step of the history, and selects the timer of row-11 GUID
-	// <selected>, when one is given.
-	private string? Commit(Func<MsnEdit> edit, Func<short>? selected = null) {
-		MsnEdit change;
-		try {
-			change = _sync.Run(edit);
-		} catch (Exception ex) when (ex is InvalidOperationException or ArgumentOutOfRangeException) {
-			return ex.Message;
-		}
-
-		_history.Record(new RecordsEdit(_sync, change));
-		if (selected?.Invoke() is { } guid && guid != -1) {
-			_selection.Current = new TimerSelection(guid);
-		}
-
-		return null;
-	}
+	private void Ask(short timer, Func<MsnEdit> edit) => Ask(() => WhyFixed(timer) ?? Commit(edit));
 }

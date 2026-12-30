@@ -15,24 +15,17 @@ namespace Herculan.Es2.Editor;
 ///
 /// <para>The edits run when <see cref="RunRequest"/> is called, once the frame's ImGui is rendered.</para>
 /// </summary>
-internal sealed class BasePadEditor : IEditorTool {
+internal sealed class BasePadEditor : RecordEditTool {
 	private readonly Es2MissionDocument _source;
 	private readonly Es2MissionIndex _index;
 	private readonly BaseFormationTable _formations;
-	private readonly EditHistory _history;
-	private readonly SceneSync _sync;
-	private Func<string?>? _requested;
 
-	public BasePadEditor(Es2MissionDocument source, Es2MissionIndex index, BaseFormationTable formations, EditHistory history, SceneSync sync) {
+	public BasePadEditor(Es2MissionDocument source, Es2MissionIndex index, BaseFormationTable formations, EditHistory history, SceneSync sync)
+			: base(history, sync) {
 		_source = source;
 		_index = index;
 		_formations = formations;
-		_history = history;
-		_sync = sync;
 	}
-
-	/// <summary>Why the last edit run could not be made, or null.</summary>
-	public string? Failure { get; private set; }
 
 	/// <summary>Why a group's base pad cannot be turned on or off, or null when it can.</summary>
 	/// <param name="group">The row-16 GUID.</param>
@@ -45,7 +38,7 @@ internal sealed class BasePadEditor : IEditorTool {
 	/// <summary>Asks for a group to lay its base pad, or with false not to.</summary>
 	/// <param name="group">The row-16 GUID.</param>
 	/// <param name="lays">Whether it lays one.</param>
-	public void Request(short group, bool lays) => _requested = () => {
+	public void Request(short group, bool lays) => Ask(() => {
 		if (WhyFixed(group) is { } reason) {
 			return reason;
 		}
@@ -54,22 +47,6 @@ internal sealed class BasePadEditor : IEditorTool {
 			return null;
 		}
 
-		MsnEdit change;
-		try {
-			change = _sync.Run(() => _source.SetField(Es2Field.GroupPaintsGround, group, (short)(lays ? 1 : 0)));
-		} catch (InvalidOperationException ex) {
-			return ex.Message;
-		}
-
-		_history.Record(new RecordsEdit(_sync, change));
-		return null;
-	};
-
-	/// <summary>Makes the edit asked for since the last call, if any; <see cref="Failure"/> says why one could not be made.</summary>
-	public void RunRequest() {
-		if (_requested is { } edit) {
-			_requested = null;
-			Failure = edit();
-		}
-	}
+		return Commit(() => _source.SetField(Es2Field.GroupPaintsGround, group, (short)(lays ? 1 : 0)));
+	});
 }

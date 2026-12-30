@@ -14,25 +14,18 @@ namespace Herculan.Es2.Editor;
 /// one included; subjects and routes by their GUIDs. The edits wait for the frame's ImGui to be rendered
 /// (<see cref="RunRequest"/>), since the rebuild changes what the panels list.</para>
 /// </summary>
-internal sealed class ObjectiveEditor : IEditorTool {
+internal sealed class ObjectiveEditor : RecordEditTool {
 	private readonly Es2MissionDocument _source;
-	private readonly EditHistory _history;
-	private readonly SceneSync _sync;
 	private readonly SelectionState _selection;
-	private Func<string?>? _requested;
 
-	public ObjectiveEditor(Es2MissionDocument source, EditHistory history, SceneSync sync, SelectionState selection) {
+	public ObjectiveEditor(Es2MissionDocument source, EditHistory history, SceneSync sync, SelectionState selection)
+			: base(history, sync) {
 		_source = source;
-		_history = history;
-		_sync = sync;
 		_selection = selection;
 	}
 
 	/// <summary>The mission as its <c>.MSN</c>, whose campaign variable uses the views' variable choices list.</summary>
 	public Es2MissionDocument Source => _source;
-
-	/// <summary>Why the last edit run could not be made, or null.</summary>
-	public string? Failure { get; private set; }
 
 	/// <summary>Why a row-17 record cannot be edited, or null when it can.</summary>
 	/// <param name="record">The record's index in row 17.</param>
@@ -78,14 +71,11 @@ internal sealed class ObjectiveEditor : IEditorTool {
 			return;
 		}
 
-		_requested = () => {
-			if (WhyNoCreate(selection) is { } reason) {
-				return reason;
-			}
-
+		Ask(() => {
 			int record = -1;
-			return Commit(() => ObjectiveEditing.Create(_source, subject.Kind, subject.Guid, out record), () => record);
-		};
+			return WhyNoCreate(selection)
+				?? Commit(() => ObjectiveEditing.Create(_source, subject.Kind, subject.Guid, out record), () => Select(record));
+		});
 	}
 
 	/// <summary>Why a row-17 record cannot be deleted, or null when it can.</summary>
@@ -95,7 +85,12 @@ internal sealed class ObjectiveEditor : IEditorTool {
 	/// <summary>Asks for a row-17 record to be deleted; a selection of it is cleared.</summary>
 	/// <param name="record">The record's index in row 17.</param>
 	public void RequestDelete(int record) =>
-		_requested = () => WhyNoDelete(record) ?? Commit(() => ObjectiveEditing.Delete(_source, record), null, deleted: record);
+		Ask(() => WhyNoDelete(record) ?? Commit(() => ObjectiveEditing.Delete(_source, record), () => {
+			// The record after it now has its index.
+			if (_selection.Current is ObjectiveSelection { Record: var current } && current == record) {
+				_selection.Current = null;
+			}
+		}));
 
 	/// <summary>Asks for a record to be mandatory, or a failure condition.</summary>
 	/// <param name="record">The record's index in row 17.</param>
@@ -179,7 +174,7 @@ internal sealed class ObjectiveEditor : IEditorTool {
 	public void RequestGiveText(int record) => Ask(record, () => ObjectiveEditing.GiveText(_source, record));
 
 	/// <inheritdoc/>
-	public bool DeleteSelection(EditorSelection selection) {
+	public override bool DeleteSelection(EditorSelection selection) {
 		if (selection is not ObjectiveSelection objective) {
 			return false;
 		}
@@ -188,36 +183,9 @@ internal sealed class ObjectiveEditor : IEditorTool {
 		return true;
 	}
 
-	/// <summary>Makes the edit asked for since the last call, if any; <see cref="Failure"/> says why one could not be made.</summary>
-	public void RunRequest() {
-		if (_requested is { } edit) {
-			_requested = null;
-			Failure = edit();
-		}
-	}
-
 	// Asks for <edit> of row-17 record <record> once the frame is drawn; refused while it is fixed. The objective stays
 	// selected.
-	private void Ask(int record, Func<MsnEdit> edit) => _requested = () => WhyFixed(record) ?? Commit(edit, () => record);
+	private void Ask(int record, Func<MsnEdit> edit) => Ask(() => WhyFixed(record) ?? Commit(edit, () => Select(record)));
 
-	// Makes the change, rebuilding from it, records it as one step of the history, and selects the objective of row-17
-	// record <selected>, when one is given; a selection of the <deleted> record is cleared, as the record after it now has
-	// its index.
-	private string? Commit(Func<MsnEdit> edit, Func<int>? selected, int? deleted = null) {
-		MsnEdit change;
-		try {
-			change = _sync.Run(edit);
-		} catch (Exception ex) when (ex is InvalidOperationException or ArgumentOutOfRangeException) {
-			return ex.Message;
-		}
-
-		_history.Record(new RecordsEdit(_sync, change));
-		if (selected != null) {
-			_selection.Current = new ObjectiveSelection(selected());
-		} else if (deleted is { } record && _selection.Current is ObjectiveSelection { Record: var current } && current == record) {
-			_selection.Current = null;
-		}
-
-		return null;
-	}
+	private void Select(int record) => _selection.Current = new ObjectiveSelection(record);
 }

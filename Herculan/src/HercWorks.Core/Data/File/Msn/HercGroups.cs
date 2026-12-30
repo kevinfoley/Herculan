@@ -47,7 +47,7 @@ public static class HercGroups {
 	public const int LastJoinSlot = 7;
 
 	private const string SquadAddsItsOwn = "Squadmates are added with \"Add a squadmate\" in the Player's squad view: click "
-		+ "\"Player's squad\" under Groups in the Mission panel.";
+		+ "\"Player's squad\" under \"Groups\" in the \"Mission\" panel.";
 
 	private const int MechRow = MissionSchema.MechRow;
 	private const short MechRoster = 0;

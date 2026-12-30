@@ -171,10 +171,10 @@ public sealed class RandomTableView {
 		string? reason = RandomTableEditing.WhyNoPosition(_editor.Source, range);
 		var at = _mover.PositionOf(target);
 		if (_point.Draw(target, at, withZ: false, enabled: reason == null) is { } typed) {
-			_mover.Commit(target, at, typed.X, typed.Y, at.Z);
+			_mover.Request(target, typed.X, typed.Y, at.Z);
 		}
 
-		EditorText.Reason(reason);
+		EditorText.Reason(reason ?? _mover.Failure);
 		_point.BoxWarning(at);
 	}
 

@@ -33,6 +33,9 @@ internal sealed class TerrainImageForm {
 	private readonly string _pickerTitle;
 	private readonly TerrainPictures? _pictures;
 	private string _path = "";
+
+	// The typed path when an image was last read or refused.
+	private string _loadedPath = "";
 	private Task<string?>? _picking;
 	private byte[]? _heights;
 	private string? _problem;
@@ -109,8 +112,8 @@ internal sealed class TerrainImageForm {
 		bool entered = ImGui.InputText("##terrainImage", ref _path, 260, ImGuiInputTextFlags.EnterReturnsTrue);
 
 		// A press on a button takes the field's focus a frame or more before the button's click counts, so the image typed is
-		// read by then.
-		if (entered || ImGui.IsItemDeactivatedAfterEdit()) {
+		// read by then. Esc puts back the path already read, which is not read again.
+		if (entered || (ImGui.IsItemDeactivatedAfterEdit() && _path != _loadedPath)) {
 			Load();
 		}
 
@@ -186,6 +189,7 @@ internal sealed class TerrainImageForm {
 
 	// Reads the image at the typed path, keeping what was read before when it cannot.
 	private void Load() {
+		_loadedPath = _path;
 		string path = _path.Trim();
 		if (path.Length == 0) {
 			_problem = "Choose an image.";

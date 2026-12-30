@@ -68,6 +68,9 @@ internal sealed class Es1SettingsEditor(Es1MissionDocument source, EditHistory h
 		}
 	}
 
+	/// <inheritdoc/>
+	public void ForgetFailure() => Failure = null;
+
 	private string? Set((int Word, short Value)[] words) {
 		if (words.All(word => this[word.Word] == word.Value)) {
 			return null;

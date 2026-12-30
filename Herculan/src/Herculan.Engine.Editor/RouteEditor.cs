@@ -20,7 +20,7 @@ namespace Herculan.Engine.Editor;
 /// what the panels list; <see cref="RoutePlacing"/> calls <see cref="Create"/> and <see cref="Extend"/> at the same
 /// point of the frame.</para>
 /// </summary>
-public sealed class RouteEditor : IEditorTool {
+public sealed class RouteEditor : RecordEditTool {
 	private const int RouteRow = MissionSchema.RouteRow;
 
 	/// <summary>Why a route the selection names is not edited once the <c>.MSN</c> has no such route.</summary>
@@ -28,24 +28,17 @@ public sealed class RouteEditor : IEditorTool {
 
 	private readonly MissionDocument _source;
 	private readonly MissionIndex _index;
-	private readonly EditHistory _history;
-	private readonly SceneSync _sync;
 	private readonly SelectionState _selection;
 	private readonly ReferrerReader _referrers;
-	private Func<string?>? _requested;
 
 	public RouteEditor(MissionDocument source, MissionIndex index, EditHistory history, SceneSync sync,
-			SelectionState selection, ReferrerReader referrers) {
+			SelectionState selection, ReferrerReader referrers)
+			: base(history, sync) {
 		_source = source;
 		_index = index;
-		_history = history;
-		_sync = sync;
 		_selection = selection;
 		_referrers = referrers;
 	}
-
-	/// <summary>Why the last edit run could not be made, or null.</summary>
-	public string? Failure { get; private set; }
 
 	/// <summary>Why a row-8 route's waypoints cannot be edited, or null when they can.</summary>
 	/// <param name="route">The route's row-8 GUID.</param>
@@ -95,8 +88,8 @@ public sealed class RouteEditor : IEditorTool {
 	/// <param name="waypoint">The waypoint's index.</param>
 	public void RequestInsert(short route, int waypoint) {
 		int entry = Entry(route, waypoint);
-		_requested = () => WhyNoInsert(route, waypoint)
-			?? Commit(() => RouteEditing.InsertAfter(_source, route, entry), route, waypoint + 1);
+		Ask(() => WhyNoInsert(route, waypoint)
+			?? Commit(() => RouteEditing.InsertAfter(_source, route, entry), () => Select(route, waypoint + 1)));
 	}
 
 	/// <summary>Asks for a waypoint of a route to be removed.</summary>
@@ -104,31 +97,29 @@ public sealed class RouteEditor : IEditorTool {
 	/// <param name="waypoint">The waypoint's index.</param>
 	public void RequestRemove(short route, int waypoint) {
 		int entry = Entry(route, waypoint);
-		_requested = () => WhyNoRemove(route, waypoint)
-			?? Commit(() => RouteEditing.RemoveAt(_source, route, entry), route, -1);
+		Ask(() => WhyNoRemove(route, waypoint)
+			?? Commit(() => RouteEditing.RemoveAt(_source, route, entry), () => Select(route, -1)));
 	}
 
 	/// <summary>Asks for a route to be closed into a loop, or opened.</summary>
 	/// <param name="route">The route's row-8 GUID.</param>
 	/// <param name="closed">True to close it, false to open it.</param>
 	public void RequestClosed(short route, bool closed) =>
-		_requested = () => WhyNoClose(route, closed) ?? Commit(() => RouteEditing.SetClosed(_source, route, closed), route, -1);
+		Ask(() => WhyNoClose(route, closed) ?? Commit(() => RouteEditing.SetClosed(_source, route, closed), () => Select(route, -1)));
 
 	/// <summary>Asks for a route to be deleted.</summary>
 	/// <param name="route">The route's row-8 GUID.</param>
-	public void RequestDelete(short route) {
-		_requested = () => {
-			var blockers = BlockersOf(route);
-			if (!blockers.None) {
-				return blockers.Fixed ?? "The mission references it; its view says what.";
-			}
+	public void RequestDelete(short route) => Ask(() => {
+		var blockers = BlockersOf(route);
+		if (!blockers.None) {
+			return blockers.Fixed ?? "Not deleted: the mission references it.";
+		}
 
-			return Commit(() => RouteEditing.Delete(_source, route), -1, -1);
-		};
-	}
+		return Commit(() => RouteEditing.Delete(_source, route));
+	});
 
 	/// <inheritdoc/>
-	public bool DeleteSelection(EditorSelection selection) {
+	public override bool DeleteSelection(EditorSelection selection) {
 		if (selection is not RouteSelection route) {
 			return false;
 		}
@@ -139,14 +130,6 @@ public sealed class RouteEditor : IEditorTool {
 			RequestRemove(route.Guid, route.Waypoint);
 		}
 		return true;
-	}
-
-	/// <summary>Makes the edit asked for since the last call, if any; <see cref="Failure"/> says why one could not be made.</summary>
-	public void RunRequest() {
-		if (_requested is { } edit) {
-			_requested = null;
-			Failure = edit();
-		}
 	}
 
 	/// <summary>
@@ -162,7 +145,7 @@ public sealed class RouteEditor : IEditorTool {
 
 		var at = waypoints.Select(point => (point.X, point.Y)).ToList();
 		short route = -1;
-		return Commit(() => RouteEditing.Create(_source, at, closed, out route), () => route, -1);
+		return Commit(() => RouteEditing.Create(_source, at, closed, out route), () => Select(route, -1));
 	}
 
 	/// <summary>
@@ -183,7 +166,7 @@ public sealed class RouteEditor : IEditorTool {
 		}
 
 		var at = waypoints.Select(point => (point.X, point.Y)).ToList();
-		return Commit(() => RouteEditing.Extend(_source, route, at, close), route, -1);
+		return Commit(() => RouteEditing.Extend(_source, route, at, close), () => Select(route, -1));
 	}
 
 	// Whether the layout has row-8 GUID <route>.
@@ -193,24 +176,7 @@ public sealed class RouteEditor : IEditorTool {
 	private int Entry(short route, int waypoint) =>
 		_index.Route(route)?.Entries is { } entries && waypoint >= 0 && waypoint < entries.Count ? entries[waypoint] : -1;
 
-	private string? Commit(Func<MsnEdit> edit, short route, int waypoint) => Commit(edit, () => route, waypoint);
-
-	// Makes the change, rebuilding from it, records it as one step of the history and selects the route, at <waypoint>
-	// while the route view lists one there; a route that is gone (-1) leaves the selection to the rebuild.
-	private string? Commit(Func<MsnEdit> edit, Func<short> route, int waypoint) {
-		MsnEdit change;
-		try {
-			change = _sync.Run(edit);
-		} catch (InvalidOperationException ex) {
-			return ex.Message;
-		}
-
-		_history.Record(new RecordsEdit(_sync, change));
-		if (route() is not -1 and var guid) {
-			bool listed = waypoint < _index.Route(guid)?.Points.Count;
-			_selection.Current = new RouteSelection(guid, listed ? waypoint : -1);
-		}
-
-		return null;
-	}
+	// Selects row-8 GUID <route>, at <waypoint> while the route view lists one there.
+	private void Select(short route, int waypoint) =>
+		_selection.Current = new RouteSelection(route, waypoint < _index.Route(route)?.Points.Count ? waypoint : -1);
 }

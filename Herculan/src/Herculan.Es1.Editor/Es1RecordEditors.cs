@@ -11,12 +11,7 @@ namespace Herculan.Es1.Editor;
 /// <param name="source">The mission.</param>
 /// <param name="history">The undo history.</param>
 /// <param name="sync">What syncs the scene with the document.</param>
-internal sealed class Es1OrderEditor(Es1MissionDocument source, EditHistory history, SceneSync sync) : IEditorTool {
-	private Func<string?>? _requested;
-
-	/// <summary>Why the last edit run could not be made, or null.</summary>
-	public string? Failure { get; private set; }
-
+internal sealed class Es1OrderEditor(Es1MissionDocument source, EditHistory history, SceneSync sync) : RecordEditTool(history, sync) {
 	/// <summary>Asks for a group to have an order.</summary>
 	/// <param name="group">The group's row-16 GUID.</param>
 	/// <param name="order">The order's word.</param>
@@ -35,38 +30,25 @@ internal sealed class Es1OrderEditor(Es1MissionDocument source, EditHistory hist
 	/// <param name="kind">The target's kind, or <c>-1</c> for no target.</param>
 	/// <param name="target">The target's GUID, or <c>-1</c>.</param>
 	public void RequestTarget(short group, short kind, short target) =>
-		_requested = () => source.Layout.Entry<Es1Group>(group)?.Fields is not { } fields ? PointMover.GroupGone
+		Ask(() => source.Layout.Entry<Es1Group>(group)?.Fields is not { } fields ? PointMover.GroupGone
 			: fields.Ref4ERow == kind && fields.Ref4E == target && Es1UnitGroups.FindsTarget(source, group) ? null
-			: Es1Edits.Commit(history, sync, () => Es1UnitGroups.SetTarget(source, group, kind, target));
+			: Commit(() => Es1UnitGroups.SetTarget(source, group, kind, target)));
 
-	/// <summary>Makes the edit asked for since the last call, if any; <see cref="Failure"/> says why one could not be made.</summary>
-	public void RunRequest() {
-		if (_requested is { } edit) {
-			_requested = null;
-			Failure = edit();
-		}
-	}
-
-	private void Ask(short group, (MsnField Field, short Value) word) => _requested = () => {
+	private void Ask(short group, (MsnField Field, short Value) word) => Ask(() => {
 		if (source.Layout.Entry<Es1Group>(group)?.Fields is not { } fields) {
 			return PointMover.GroupGone;
 		}
 
 		return word.Field.Get(fields) == word.Value ? null
-			: Es1Edits.Commit(history, sync, () => source.SetField(word.Field, group, word.Value));
-	};
+			: Commit(() => source.SetField(word.Field, group, word.Value));
+	});
 }
 
 /// <summary>Changes the type of a HERC, flyer or structure (<see cref="Es1UnitGroups.SetType"/>), each edit one step of the undo history.</summary>
 /// <param name="source">The mission.</param>
 /// <param name="history">The undo history.</param>
 /// <param name="sync">What syncs the scene with the document.</param>
-internal sealed class Es1TypeEditor(Es1MissionDocument source, EditHistory history, SceneSync sync) : IEditorTool {
-	private Func<string?>? _requested;
-
-	/// <summary>Why the last edit run could not be made, or null.</summary>
-	public string? Failure { get; private set; }
-
+internal sealed class Es1TypeEditor(Es1MissionDocument source, EditHistory history, SceneSync sync) : RecordEditTool(history, sync) {
 	/// <summary>Whether a unit picks from a random table, whose option can supply its type.</summary>
 	/// <param name="key">The unit's record.</param>
 	public bool Drawn(ObjectKey key) => source.Layout.Entry(key.Row, key.Guid)?.Presence.Picks.Count > 0;
@@ -79,38 +61,11 @@ internal sealed class Es1TypeEditor(Es1MissionDocument source, EditHistory histo
 	/// <summary>Asks for a unit to become a type.</summary>
 	/// <param name="key">The unit's record.</param>
 	/// <param name="type">The type.</param>
-	public void Request(ObjectKey key, int type) => _requested = () =>
+	public void Request(ObjectKey key, int type) => Ask(() =>
 		source.Layout.Entry(key.Row, key.Guid) == null ? PointMover.ObjectGone
 			: Drawn(key) ? "A random table picks its type."
 			: Current(key) == type ? null
-			: Es1Edits.Commit(history, sync, () => Es1UnitGroups.SetType(source, key.Row, key.Guid, (short)type));
-
-	/// <summary>Makes the edit asked for since the last call, if any; <see cref="Failure"/> says why one could not be made.</summary>
-	public void RunRequest() {
-		if (_requested is { } edit) {
-			_requested = null;
-			Failure = edit();
-		}
-	}
-}
-
-/// <summary>Makes ES1's own edits.</summary>
-internal static class Es1Edits {
-	/// <summary>Makes a change, syncs the scene with it and records it as one step. Answers why it was refused, or null.</summary>
-	/// <param name="history">The undo history.</param>
-	/// <param name="sync">What syncs the scene with the document.</param>
-	/// <param name="change">Writes the records.</param>
-	public static string? Commit(EditHistory history, SceneSync sync, Func<MsnEdit> change) {
-		MsnEdit made;
-		try {
-			made = sync.Run(change);
-		} catch (InvalidOperationException ex) {
-			return ex.Message;
-		}
-
-		history.Record(new RecordsEdit(sync, made));
-		return null;
-	}
+			: Commit(() => Es1UnitGroups.SetType(source, key.Row, key.Guid, (short)type)));
 }
 
 /// <summary>ES1's formations, from its three tables (docs/es1/formats/formations-dat.md). None turns a structure or lays ground.</summary>

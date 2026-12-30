@@ -28,24 +28,17 @@ public sealed record GroupDeleteBlockers(string? Fixed, Referrers Group,
 /// <para>A delete asked for from the Properties panel or the Delete key waits for the frame's ImGui to be rendered
 /// (<see cref="Request"/>, <see cref="RunRequest"/>), since the rebuild changes what the panels list.</para>
 /// </summary>
-public sealed class GroupDeleter : IEditorTool {
+public sealed class GroupDeleter : RecordEditTool {
 	private readonly MissionDocument _source;
 	private readonly MissionIndex _index;
-	private readonly EditHistory _history;
-	private readonly SceneSync _sync;
 	private readonly ReferrerReader _referrers;
-	private short? _requested;
 
-	public GroupDeleter(MissionDocument source, MissionIndex index, EditHistory history, SceneSync sync, ReferrerReader referrers) {
+	public GroupDeleter(MissionDocument source, MissionIndex index, EditHistory history, SceneSync sync, ReferrerReader referrers)
+			: base(history, sync) {
 		_source = source;
 		_index = index;
-		_history = history;
-		_sync = sync;
 		_referrers = referrers;
 	}
-
-	/// <summary>Why the last delete run could not be made, or null.</summary>
-	public string? Failure { get; private set; }
 
 	/// <summary>What keeps a group from being deleted; <see cref="GroupDeleteBlockers.None"/> when nothing does.</summary>
 	/// <param name="group">The group's row-16 GUID.</param>
@@ -70,10 +63,10 @@ public sealed class GroupDeleter : IEditorTool {
 
 	/// <summary>Asks for a group to be deleted once the frame's ImGui is rendered.</summary>
 	/// <param name="group">The group's row-16 GUID.</param>
-	public void Request(short group) => _requested = group;
+	public void Request(short group) => Ask(() => Delete(group));
 
 	/// <inheritdoc/>
-	public bool DeleteSelection(EditorSelection selection) {
+	public override bool DeleteSelection(EditorSelection selection) {
 		if (selection is not GroupSelection group) {
 			return false;
 		}
@@ -82,29 +75,13 @@ public sealed class GroupDeleter : IEditorTool {
 		return true;
 	}
 
-	/// <summary>Makes the delete asked for since the last call, if any; <see cref="Failure"/> says why one could not be made.</summary>
-	public void RunRequest() {
-		if (_requested is { } group) {
-			_requested = null;
-			Failure = Delete(group);
-		}
-	}
-
 	// Deletes <group> and the members that go with it. Answers why it could not, or null when it did.
 	private string? Delete(short group) {
 		var blockers = BlockersOf(group);
 		if (!blockers.None) {
-			return blockers.Fixed ?? "the mission references or needs it or a member; its Properties view says what.";
+			return blockers.Fixed ?? "the mission references or needs it or a member.";
 		}
 
-		MsnEdit change;
-		try {
-			change = _sync.Run(() => RosterDeletion.DeleteGroup(_source, group));
-		} catch (InvalidOperationException ex) {
-			return ex.Message;
-		}
-
-		_history.Record(new RecordsEdit(_sync, change));
-		return null;
+		return Commit(() => RosterDeletion.DeleteGroup(_source, group));
 	}
 }

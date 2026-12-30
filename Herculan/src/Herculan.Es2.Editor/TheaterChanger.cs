@@ -76,6 +76,9 @@ internal sealed class TheaterChanger : IEditorTool {
 		}
 	}
 
+	/// <inheritdoc/>
+	public void ForgetFailure() => Failure = null;
+
 	private string? Set(int word, short value) {
 		if ((word == MissionOpener.TheaterWord ? WhyTheaterFixed : WhyTimeFixed) is { } reason) {
 			return reason;
@@ -89,7 +92,7 @@ internal sealed class TheaterChanger : IEditorTool {
 		MsnEdit change;
 		try {
 			change = source.SetHeaderWord(word, value);
-		} catch (InvalidOperationException ex) {
+		} catch (Exception ex) when (RecordEditTool.IsRefusal(ex)) {
 			return ex.Message;
 		}
 

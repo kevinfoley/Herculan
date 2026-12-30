@@ -24,7 +24,7 @@ internal sealed record Es1NewMissionRequest(string Name, short Zone, short Theat
 /// <param name="theaterCount">How many theaters the install's build has.</param>
 internal sealed class Es1NewMissionDialog(MissionSaving saving, Es1ZoneCatalog zones, int theaterCount) : NewMissionDialog(saving) {
 	// In pixels on a 100% display (ScaledImGui.Scaled).
-	private const float ListHeight = 300f, ChoiceWidth = 160f, DotRadius = 2.5f, PictureMargin = 8f;
+	private const float ChoiceWidth = 160f, DotRadius = 2.5f, PictureMargin = 8f;
 
 	private int _zone;
 	private short _theater, _time, _visibility;
@@ -52,18 +52,7 @@ internal sealed class Es1NewMissionDialog(MissionSaving saving, Es1ZoneCatalog z
 	/// <inheritdoc/>
 	protected override void DrawChoices(nint owner) {
 		ImGui.TextUnformatted("Zone:");
-		if (zones.Zones.Count == 0) {
-			ImGui.TextWrapped("The install has no zones.");
-		} else if (ImGui.BeginListBox("##zones", new Vector2(-1f, ScaledImGui.Scaled(ListHeight)))) {
-			for (int i = 0; i < zones.Zones.Count; i++) {
-				if (EditorText.WrappedSelectable(zones.Zones[i].Label, $"zone{i}", i == _zone)) {
-					_zone = i;
-				}
-			}
-
-			ImGui.EndListBox();
-		}
-
+		DrawZoneList(zones.Zones.Count, i => zones.Zones[i].Label, "The install has no zones.", ref _zone);
 		Spacer();
 		float width = ScaledImGui.Scaled(ChoiceWidth);
 		_theater = Es1SettingsWindow.Choose("Theater:", "##theater", Es1SettingsWindow.Theaters.Take(theaterCount).ToList(), _theater, width) ?? _theater;

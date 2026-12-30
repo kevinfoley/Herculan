@@ -98,6 +98,9 @@ internal sealed class Es1ZoneShapeEditor(Es1MissionDocument source, Es1ZoneCatal
 		}
 	}
 
+	/// <inheritdoc/>
+	public void ForgetFailure() => Failure = null;
+
 	/// <summary>Moves a shape. Answers why it could not, or null when it did.</summary>
 	/// <param name="index">The shape.</param>
 	/// <param name="x">Its X.</param>
@@ -139,7 +142,7 @@ internal sealed class Es1ZoneShapeEditor(Es1MissionDocument source, Es1ZoneCatal
 		try {
 			Record(Es1OwnZoneEditing.Give(source, number, Archived), renumbers: false);
 			return null;
-		} catch (InvalidOperationException ex) {
+		} catch (Exception ex) when (RecordEditTool.IsRefusal(ex)) {
 			return ex.Message;
 		}
 	}

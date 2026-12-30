@@ -20,21 +20,15 @@ namespace Herculan.Engine.Editor;
 /// <param name="source">The mission.</param>
 /// <param name="history">The undo history.</param>
 /// <param name="sync">What syncs the scene with the document.</param>
-public abstract class MachineFitter(MissionDocument source, EditHistory history, SceneSync sync) : IEditorTool {
+public abstract class MachineFitter(MissionDocument source, EditHistory history, SceneSync sync) : RecordEditTool(history, sync) {
 	/// <summary>The weapon slots a HERC's record carries.</summary>
 	public const int Slots = RosterFit.Slots;
 
 	private readonly MissionDocument _source = source;
-	private readonly EditHistory _history = history;
-	private readonly SceneSync _sync = sync;
-	private Func<string?>? _requested;
 
 	// PartlyFromTemplate's last answer, with the layout and the herc it is for: a view asks every frame, and an edit builds
 	// another layout.
 	private (MissionLayout Layout, short Guid, bool Partly)? _partly;
-
-	/// <summary>Why the last edit run could not be made, or null.</summary>
-	public string? Failure { get; private set; }
 
 	/// <summary>The weapon id that stands for an empty hardpoint, which a slot the record leaves unset holds too.</summary>
 	public abstract short NoWeapon { get; }
@@ -155,7 +149,7 @@ public abstract class MachineFitter(MissionDocument source, EditHistory history,
 	/// <param name="chassis">The chassis.</param>
 	/// <param name="option">The option being edited, or null.</param>
 	public void RequestChassis(short guid, int chassis, MsnRecordId? option = null) =>
-		_requested = () => SetChassis(guid, chassis, option);
+		Ask(() => SetChassis(guid, chassis, option));
 
 	/// <summary>
 	/// Asks for a weapon in a fit slot of a herc,
@@ -165,8 +159,8 @@ public abstract class MachineFitter(MissionDocument source, EditHistory history,
 	/// <param name="mount">The fit slot.</param>
 	/// <param name="weapon">The weapon id.</param>
 	/// <param name="option">The option being edited, or null.</param>
-	public void RequestWeapon(short guid, int mount, int weapon, MsnRecordId? option = null) => _requested = () => Write(guid,
-		[(_source.Schema.HercWeapon(mount), (short)weapon), (_source.Schema.HercAmmunition(mount), Ammunition(guid, mount, weapon, option))], option);
+	public void RequestWeapon(short guid, int mount, int weapon, MsnRecordId? option = null) => Ask(() => Write(guid,
+		[(_source.Schema.HercWeapon(mount), (short)weapon), (_source.Schema.HercAmmunition(mount), Ammunition(guid, mount, weapon, option))], option));
 
 	/// <summary>
 	/// Asks for a guidance kind in a fit slot of a herc,
@@ -176,8 +170,8 @@ public abstract class MachineFitter(MissionDocument source, EditHistory history,
 	/// <param name="mount">The fit slot.</param>
 	/// <param name="kind">The guidance kind.</param>
 	/// <param name="option">The option being edited, or null.</param>
-	public void RequestGuidance(short guid, int mount, int kind, MsnRecordId? option = null) => _requested = () => Write(guid,
-		[(_source.Schema.HercAmmunition(mount), (short)kind)], option);
+	public void RequestGuidance(short guid, int mount, int kind, MsnRecordId? option = null) => Ask(() => Write(guid,
+		[(_source.Schema.HercAmmunition(mount), (short)kind)], option));
 
 	/// <summary>
 	/// Asks for each of some slots' weapon and ammunition type in its fit slot of a herc,
@@ -189,19 +183,11 @@ public abstract class MachineFitter(MissionDocument source, EditHistory history,
 	/// <param name="slots">The slots, each a fit slot with its weapon and ammunition type.</param>
 	/// <param name="option">The option being edited, or null.</param>
 	public void RequestLoadout(short guid, IReadOnlyList<(int Mount, short Weapon, short Ammo)> slots, MsnRecordId? option = null) =>
-		_requested = () => Fit(guid, option) is { } herc
+		Ask(() => Fit(guid, option) is { } herc
 			? Write(guid, slots.Where(slot => WhyNoWeapons(herc.Type, slot.Mount) == null)
 				.SelectMany(slot => new[] { (_source.Schema.HercWeapon(slot.Mount), slot.Weapon), (_source.Schema.HercAmmunition(slot.Mount), slot.Ammo) })
 				.ToList(), option)
-			: WhyFixed(guid);
-
-	/// <summary>Makes the edit asked for since the last call, if any; <see cref="Failure"/> says why one could not be made.</summary>
-	public void RunRequest() {
-		if (_requested is { } edit) {
-			_requested = null;
-			Failure = edit();
-		}
-	}
+			: WhyFixed(guid));
 
 	private bool Has(short guid) => _source.Layout.Entry(MissionSchema.MechRow, guid) != null;
 
@@ -219,24 +205,9 @@ public abstract class MachineFitter(MissionDocument source, EditHistory history,
 			return reason;
 		}
 
-		var source = _source;
-		if (!RosterFit.Differs(source, guid, fields, option)) {
-			return null;
-		}
-
-		MsnEdit change;
-		try {
-			change = _sync.Run(() => RosterFit.Write(source, guid, fields, option, weapon => TakesGuidance(weapon)));
-		} catch (InvalidOperationException ex) {
-			return ex.Message;
-		}
-
-		// Nothing written, when every field that differs is one a template keeps.
-		if (change.Rows.Any()) {
-			_history.Record(new RecordsEdit(_sync, change));
-		}
-
-		return null;
+		return RosterFit.Differs(_source, guid, fields, option)
+			? Commit(() => RosterFit.Write(_source, guid, fields, option, weapon => TakesGuidance(weapon)))
+			: null;
 	}
 
 	// The fields the herc's view edits: its type, and each mount's weapon and ammunition type.

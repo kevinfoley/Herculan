@@ -17,24 +17,17 @@ namespace Herculan.Es2.Editor;
 /// <para>The edits run when <see cref="RunRequest"/> is called, once the frame's ImGui is rendered, since the rebuild
 /// changes what the panels list.</para>
 /// </summary>
-internal sealed class SquadEditor : IEditorTool {
+internal sealed class SquadEditor : RecordEditTool {
 	private readonly Es2MissionDocument _source;
-	private readonly EditHistory _history;
-	private readonly SceneSync _sync;
 	private readonly Es2MachineFitter _fitter;
 	private readonly ReferrerReader _referrers;
-	private Func<string?>? _requested;
 
-	public SquadEditor(Es2MissionDocument source, EditHistory history, SceneSync sync, Es2MachineFitter fitter, ReferrerReader referrers) {
+	public SquadEditor(Es2MissionDocument source, EditHistory history, SceneSync sync, Es2MachineFitter fitter, ReferrerReader referrers)
+			: base(history, sync) {
 		_source = source;
-		_history = history;
-		_sync = sync;
 		_fitter = fitter;
 		_referrers = referrers;
 	}
-
-	/// <summary>Why the last edit run could not be made, or null.</summary>
-	public string? Failure { get; private set; }
 
 	/// <summary>The row-12 GUID of the player's HERC, group 0's first member, or null when it names none.</summary>
 	public short? Player => SquadRoster.Member(_source.Layout, 0) is var guid and not -1 ? guid : null;
@@ -82,19 +75,11 @@ internal sealed class SquadEditor : IEditorTool {
 	}
 
 	/// <summary>Asks for a squadmate to be added after the last.</summary>
-	public void RequestAdd() => _requested = Add;
+	public void RequestAdd() => Ask(Add);
 
 	/// <summary>Asks for a squadmate to be removed.</summary>
 	/// <param name="number">The squadmate's number, from 1.</param>
-	public void RequestRemove(int number) => _requested = () => Remove(number);
-
-	/// <summary>Makes the edit asked for since the last call, if any; <see cref="Failure"/> says why one could not be made.</summary>
-	public void RunRequest() {
-		if (_requested is { } edit) {
-			_requested = null;
-			Failure = edit();
-		}
-	}
+	public void RequestRemove(int number) => Ask(() => Remove(number));
 
 	private string? Add() {
 		if (WhyNoAdd is { } reason) {
@@ -105,8 +90,7 @@ internal sealed class SquadEditor : IEditorTool {
 			return "The player's squad has no HERC for the player, whose chassis a new squadmate takes.";
 		}
 
-		var source = _source;
-		return Commit(() => SquadRoster.Add(source, SquadRoster.Machine(herc.TypeIndex, weapons, guidance), out _));
+		return Commit(() => SquadRoster.Add(_source, SquadRoster.Machine(herc.TypeIndex, weapons, guidance), out _));
 	}
 
 	private string? Remove(int number) {
@@ -119,20 +103,6 @@ internal sealed class SquadEditor : IEditorTool {
 			return "The mission references or needs it; its view says what.";
 		}
 
-		var source = _source;
-		return Commit(() => SquadRoster.Remove(source, number));
-	}
-
-	// Makes the change, rebuilding from it, and records it as one step of the history.
-	private string? Commit(Func<MsnEdit> edit) {
-		MsnEdit change;
-		try {
-			change = _sync.Run(edit);
-		} catch (InvalidOperationException ex) {
-			return ex.Message;
-		}
-
-		_history.Record(new RecordsEdit(_sync, change));
-		return null;
+		return Commit(() => SquadRoster.Remove(_source, number));
 	}
 }

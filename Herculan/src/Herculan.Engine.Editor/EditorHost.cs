@@ -463,9 +463,9 @@ public sealed class EditorHost {
 		if (key == Key.S && !shift) {
 			_saving.Save();
 		} else if (key == Key.Z && !shift && !placing) {
-			_mission.History.Undo();
+			_mission.Undo();
 		} else if ((key == Key.Y || (key == Key.Z && shift)) && !placing) {
-			_mission.History.Redo();
+			_mission.Redo();
 		}
 	}
 
@@ -728,9 +728,9 @@ public sealed class EditorHost {
 		}
 
 		if (step == true) {
-			mission.History.Undo();
+			mission.Undo();
 		} else if (step == false) {
-			mission.History.Redo();
+			mission.Redo();
 		}
 	}
 

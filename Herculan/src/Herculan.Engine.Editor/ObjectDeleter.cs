@@ -26,21 +26,17 @@ public sealed record ObjectDeleteBlockers(string? Fixed, Referrers Object, IRead
 /// (<see cref="ReferrerReader"/>), so any record shows, one the mission as opened leaves out included.</para>
 ///
 /// <para>A delete asked for from the Properties panel or the Delete key waits for the frame's ImGui to be rendered
-/// (<see cref="Request"/>, <see cref="TakeRequest"/>), since the rebuild changes what the panels list.</para>
+/// (<see cref="Request"/>), since the rebuild changes what the panels list.</para>
 /// </summary>
-public sealed class ObjectDeleter {
+public sealed class ObjectDeleter : RecordEditTool {
 	private readonly MissionDocument _source;
 	private readonly MissionIndex _index;
-	private readonly EditHistory _history;
-	private readonly SceneSync _sync;
 	private readonly ReferrerReader _referrers;
-	private PlacedObject? _requested;
 
-	public ObjectDeleter(MissionDocument source, MissionIndex index, EditHistory history, SceneSync sync, ReferrerReader referrers) {
+	public ObjectDeleter(MissionDocument source, MissionIndex index, EditHistory history, SceneSync sync, ReferrerReader referrers)
+			: base(history, sync) {
 		_source = source;
 		_index = index;
-		_history = history;
-		_sync = sync;
 		_referrers = referrers;
 	}
 
@@ -66,35 +62,29 @@ public sealed class ObjectDeleter {
 
 	/// <summary>Asks for an object to be deleted once the frame's ImGui is rendered.</summary>
 	/// <param name="placed">The object.</param>
-	public void Request(PlacedObject placed) => _requested = placed;
+	public void Request(PlacedObject placed) => Ask(() => Delete(placed));
 
-	/// <summary>The object a delete was asked for since the last call, or null.</summary>
-	public PlacedObject? TakeRequest() {
-		var requested = _requested;
-		_requested = null;
-		return requested;
+	/// <inheritdoc/>
+	public override bool DeleteSelection(EditorSelection selection) {
+		if (selection is not ObjectSelection selected) {
+			return false;
+		}
+
+		if (_index.ObjectOf(selected) is { } placed) {
+			Request(placed);
+		}
+
+		return true;
 	}
 
-	/// <summary>
-	/// Deletes an object, its group too when it is the last member. Answers why it could not, or null
-	/// when it did.
-	/// </summary>
-	/// <param name="placed">The object.</param>
-	public string? Delete(PlacedObject placed) {
+	// Deletes an object, its group too when it is the last member. Answers why it could not, or null when it did.
+	private string? Delete(PlacedObject placed) {
 		var blockers = BlockersOf(placed);
 		if (!blockers.None) {
-			return blockers.Fixed ?? "the mission references or needs it; its Properties view says what.";
+			return blockers.Fixed ?? "the mission references or needs it.";
 		}
 
 		var (row, guid) = _index.KeyOf(placed)!.Value;
-		MsnEdit change;
-		try {
-			change = _sync.Run(() => RosterDeletion.Delete(_source, row, guid));
-		} catch (InvalidOperationException ex) {
-			return ex.Message;
-		}
-
-		_history.Record(new RecordsEdit(_sync, change));
-		return null;
+		return Commit(() => RosterDeletion.Delete(_source, row, guid));
 	}
 }

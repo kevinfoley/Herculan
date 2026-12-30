@@ -18,24 +18,17 @@ internal sealed record EditableOrder(int Slot, short Guid, MissionOrder22 Order)
 /// and any group the layout has is edited, a conditional one included. The edits wait for the frame's ImGui to be rendered
 /// (<see cref="RunRequest"/>), since the rebuild changes what the panels list.</para>
 /// </summary>
-internal sealed class OrderEditor : IEditorTool {
+internal sealed class OrderEditor : RecordEditTool {
 	private readonly Es2MissionDocument _source;
-	private readonly EditHistory _history;
-	private readonly SceneSync _sync;
-	private Func<string?>? _requested;
 
 	/// <param name="source">The mission as its <c>.MSN</c>.</param>
-	public OrderEditor(Es2MissionDocument source, EditHistory history, SceneSync sync) {
+	public OrderEditor(Es2MissionDocument source, EditHistory history, SceneSync sync)
+			: base(history, sync) {
 		_source = source;
-		_history = history;
-		_sync = sync;
 	}
 
 	/// <summary>The mission as its <c>.MSN</c>.</summary>
 	public Es2MissionDocument Source => _source;
-
-	/// <summary>Why the last edit run could not be made, or null.</summary>
-	public string? Failure { get; private set; }
 
 	/// <summary>Why a row-16 group's orders cannot be edited, or null when they can.</summary>
 	/// <param name="group">The group's row-16 GUID.</param>
@@ -135,27 +128,6 @@ internal sealed class OrderEditor : IEditorTool {
 	public void RequestAction(short group, int slot, short action) =>
 		Ask(group, () => GroupOrders.SetAction(_source, group, slot, action));
 
-	/// <summary>Makes the edit asked for since the last call, if any; <see cref="Failure"/> says why one could not be made.</summary>
-	public void RunRequest() {
-		if (_requested is { } edit) {
-			_requested = null;
-			Failure = edit();
-		}
-	}
-
 	// Asks for <edit> of <group>'s orders once the frame is drawn; refused while the orders are fixed.
-	private void Ask(short group, Func<MsnEdit> edit) => _requested = () => WhyFixed(group) ?? Commit(edit);
-
-	// Makes the change, rebuilding from it, and records it as one step of the history.
-	private string? Commit(Func<MsnEdit> edit) {
-		MsnEdit change;
-		try {
-			change = _sync.Run(edit);
-		} catch (Exception ex) when (ex is InvalidOperationException or ArgumentOutOfRangeException) {
-			return ex.Message;
-		}
-
-		_history.Record(new RecordsEdit(_sync, change));
-		return null;
-	}
+	private void Ask(short group, Func<MsnEdit> edit) => Ask(() => WhyFixed(group) ?? Commit(edit));
 }

@@ -11,23 +11,10 @@ namespace Herculan.Es1.Editor;
 /// <param name="source">The mission.</param>
 /// <param name="history">The undo history.</param>
 /// <param name="sync">What syncs the scene with the document.</param>
-internal sealed class Es1TextEditor(Es1MissionDocument source, EditHistory history, SceneSync sync) : IEditorTool {
-	private Func<MsnEdit>? _requested;
-
-	/// <summary>Why the last edit run could not be made, or null.</summary>
-	public string? Failure { get; private set; }
-
+internal sealed class Es1TextEditor(Es1MissionDocument source, EditHistory history, SceneSync sync) : RecordEditTool(history, sync) {
 	/// <summary>Asks for an edit.</summary>
 	/// <param name="edit">Makes it, given the mission.</param>
-	public void Request(Func<Es1MissionDocument, MsnEdit> edit) => _requested = () => edit(source);
-
-	/// <summary>Makes the edit asked for since the last call, if any; <see cref="Failure"/> says why one could not be made.</summary>
-	public void RunRequest() {
-		if (_requested is { } edit) {
-			_requested = null;
-			Failure = Es1Edits.Commit(history, sync, edit);
-		}
-	}
+	public void Request(Func<Es1MissionDocument, MsnEdit> edit) => Ask(() => Commit(() => edit(source)));
 }
 
 /// <summary>
@@ -103,7 +90,7 @@ internal sealed class Es1TextWindow(Func<string> name, Es1MissionDocument source
 			return true;
 		}
 
-		EditorText.Note($"The mission has no {source.Language} text, so a player in {source.Language} sees none.");
+		EditorText.Note($"The mission has no {source.Language} text, so nobody playing in {source.Language} sees any.");
 		ImGui.BeginDisabled(source.TextIn(Es1TextLanguage.English) == null);
 		if (ImGui.Button("Start from the English text")) {
 			editor.Request(Es1TextEditing.CopyEnglish);

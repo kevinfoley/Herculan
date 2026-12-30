@@ -13,20 +13,13 @@ namespace Herculan.Engine.Editor;
 ///
 /// <para>The edits run when <see cref="RunRequest"/> is called, once the frame's ImGui is rendered.</para>
 /// </summary>
-public sealed class RosterTypeEditor : IEditorTool {
+public sealed class RosterTypeEditor : RecordEditTool {
 	private readonly MissionDocument _source;
-	private readonly EditHistory _history;
-	private readonly SceneSync _sync;
-	private Func<string?>? _requested;
 
-	public RosterTypeEditor(MissionDocument source, EditHistory history, SceneSync sync) {
+	public RosterTypeEditor(MissionDocument source, EditHistory history, SceneSync sync)
+			: base(history, sync) {
 		_source = source;
-		_history = history;
-		_sync = sync;
 	}
-
-	/// <summary>Why the last edit run could not be made, or null.</summary>
-	public string? Failure { get; private set; }
 
 	/// <summary>
 	/// Why a roster row's GUID's type cannot be changed, or null when it can: any
@@ -63,7 +56,7 @@ public sealed class RosterTypeEditor : IEditorTool {
 	/// <param name="guid">The GUID.</param>
 	/// <param name="type">The type.</param>
 	/// <param name="option">The option being edited, or null.</param>
-	public void RequestType(int row, short guid, int type, MsnRecordId? option = null) => _requested = () => {
+	public void RequestType(int row, short guid, int type, MsnRecordId? option = null) => Ask(() => {
 		if (WhyFixed(row, guid) is { } reason) {
 			return reason;
 		}
@@ -74,22 +67,6 @@ public sealed class RosterTypeEditor : IEditorTool {
 			return null;
 		}
 
-		MsnEdit change;
-		try {
-			change = _sync.Run(() => RosterFit.Write(source, guid, fields, option, _ => false));
-		} catch (InvalidOperationException ex) {
-			return ex.Message;
-		}
-
-		_history.Record(new RecordsEdit(_sync, change));
-		return null;
-	};
-
-	/// <summary>Makes the edit asked for since the last call, if any; <see cref="Failure"/> says why one could not be made.</summary>
-	public void RunRequest() {
-		if (_requested is { } edit) {
-			_requested = null;
-			Failure = edit();
-		}
-	}
+		return Commit(() => RosterFit.Write(source, guid, fields, option, _ => false));
+	});
 }

@@ -8,21 +8,13 @@ namespace Herculan.Es2.Editor;
 /// <see cref="MissionMovieEditing"/>'s on its <c>.MSN</c>. Every edit builds the editor's state again
 /// (<see cref="SceneSync"/>). The edits wait for the frame's ImGui to be rendered (<see cref="RunRequest"/>).
 /// </summary>
-internal sealed class DebriefEditor : IEditorTool {
-	private readonly EditHistory _history;
-	private readonly SceneSync _sync;
-	private Func<string?>? _requested;
-
-	public DebriefEditor(Es2MissionDocument source, EditHistory history, SceneSync sync) {
+internal sealed class DebriefEditor : RecordEditTool {
+	public DebriefEditor(Es2MissionDocument source, EditHistory history, SceneSync sync)
+			: base(history, sync) {
 		Source = source;
-		_history = history;
-		_sync = sync;
 	}
 
 	public Es2MissionDocument Source { get; }
-
-	/// <summary>Why the last edit run could not be made, or null.</summary>
-	public string? Failure { get; private set; }
 
 	/// <summary>
 	/// Asks for a debrief line to read a text where a condition holds, its record under that condition.
@@ -42,27 +34,4 @@ internal sealed class DebriefEditor : IEditorTool {
 		Ask(() => Commit(() => movie is { } id
 			? MissionMovieEditing.Set(Source, MissionMovie.Debrief, condition, id)
 			: MissionMovieEditing.Remove(Source, MissionMovie.Debrief, condition)));
-
-	/// <summary>Makes the edit asked for since the last call, if any; <see cref="Failure"/> says why one could not be made.</summary>
-	public void RunRequest() {
-		if (_requested is { } edit) {
-			_requested = null;
-			Failure = edit();
-		}
-	}
-
-	private void Ask(Func<string?> edit) => _requested = edit;
-
-	// Makes the change, rebuilding from it, and records it as one step of the history.
-	private string? Commit(Func<MsnEdit> edit) {
-		MsnEdit change;
-		try {
-			change = _sync.Run(edit);
-		} catch (InvalidOperationException ex) {
-			return ex.Message;
-		}
-
-		_history.Record(new RecordsEdit(_sync, change));
-		return null;
-	}
 }

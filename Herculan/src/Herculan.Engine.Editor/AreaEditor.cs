@@ -17,31 +17,24 @@ namespace Herculan.Engine.Editor;
 /// changes what the panels list; <see cref="AreaPlacing"/> calls <see cref="CreateBox"/> and <see cref="CreateCircle"/> at
 /// the same point of the frame.</para>
 /// </summary>
-public sealed class AreaEditor : IEditorTool {
+public sealed class AreaEditor : RecordEditTool {
 	private const int AreaRow = MissionSchema.AreaRow;
 
 	private readonly MissionDocument _source;
 	private readonly MissionIndex _index;
 	private readonly PointMover _mover;
-	private readonly EditHistory _history;
-	private readonly SceneSync _sync;
 	private readonly SelectionState _selection;
 	private readonly ReferrerReader _referrers;
-	private Func<string?>? _requested;
 
 	public AreaEditor(MissionDocument source, MissionIndex index, PointMover mover, EditHistory history, SceneSync sync,
-			SelectionState selection, ReferrerReader referrers) {
+			SelectionState selection, ReferrerReader referrers)
+			: base(history, sync) {
 		_source = source;
 		_index = index;
 		_mover = mover;
-		_history = history;
-		_sync = sync;
 		_selection = selection;
 		_referrers = referrers;
 	}
-
-	/// <summary>Why the last edit run could not be made, or null.</summary>
-	public string? Failure { get; private set; }
 
 	/// <summary>Why a row-9 area cannot be edited, or null when it can.</summary>
 	/// <param name="area">The row-9 GUID.</param>
@@ -61,38 +54,28 @@ public sealed class AreaEditor : IEditorTool {
 	/// <param name="area">The row-9 GUID.</param>
 	/// <param name="circle">True for a circle, false for a box.</param>
 	public void RequestShape(short area, bool circle) =>
-		_requested = () => WhyFixed(area)
-			?? Commit(() => TriggerAreaEditing.SetShape(_source, area, circle ? TriggerAreaEditing.Circle : TriggerAreaEditing.Box), area);
+		Ask(() => WhyFixed(area)
+			?? Commit(() => TriggerAreaEditing.SetShape(_source, area, circle ? TriggerAreaEditing.Circle : TriggerAreaEditing.Box), () => Select(area)));
 
 	/// <summary>Asks for an area to be deleted.</summary>
 	/// <param name="area">The row-9 GUID.</param>
-	public void RequestDelete(short area) {
-		_requested = () => {
-			var blockers = BlockersOf(area);
-			if (!blockers.None) {
-				return blockers.Fixed ?? "A trigger references it; its view says which.";
-			}
+	public void RequestDelete(short area) => Ask(() => {
+		var blockers = BlockersOf(area);
+		if (!blockers.None) {
+			return blockers.Fixed ?? "Not deleted: a trigger references it.";
+		}
 
-			return Commit(() => TriggerAreaEditing.Delete(_source, area), -1);
-		};
-	}
+		return Commit(() => TriggerAreaEditing.Delete(_source, area));
+	});
 
 	/// <inheritdoc/>
-	public bool DeleteSelection(EditorSelection selection) {
+	public override bool DeleteSelection(EditorSelection selection) {
 		if (selection is not AreaSelection area) {
 			return false;
 		}
 
 		RequestDelete(area.Guid);
 		return true;
-	}
-
-	/// <summary>Makes the edit asked for since the last call, if any; <see cref="Failure"/> says why one could not be made.</summary>
-	public void RunRequest() {
-		if (_requested is { } edit) {
-			_requested = null;
-			Failure = edit();
-		}
 	}
 
 	/// <summary>
@@ -107,7 +90,7 @@ public sealed class AreaEditor : IEditorTool {
 		}
 
 		short area = -1;
-		return Commit(() => TriggerAreaEditing.CreateBox(_source, (corner.X, corner.Y), (opposite.X, opposite.Y), out area), () => area);
+		return Commit(() => TriggerAreaEditing.CreateBox(_source, (corner.X, corner.Y), (opposite.X, opposite.Y), out area), () => Select(area));
 	}
 
 	/// <summary>
@@ -122,26 +105,8 @@ public sealed class AreaEditor : IEditorTool {
 		}
 
 		short area = -1;
-		return Commit(() => TriggerAreaEditing.CreateCircle(_source, (centre.X, centre.Y), radius, out area), () => area);
+		return Commit(() => TriggerAreaEditing.CreateCircle(_source, (centre.X, centre.Y), radius, out area), () => Select(area));
 	}
 
-	private string? Commit(Func<MsnEdit> edit, short area) => Commit(edit, () => area);
-
-	// Makes the change, rebuilding from it, records it as one step of the history and selects the area of row-9 GUID
-	// <area>; an area that is gone (-1) leaves the selection to the rebuild.
-	private string? Commit(Func<MsnEdit> edit, Func<short> area) {
-		MsnEdit change;
-		try {
-			change = _sync.Run(edit);
-		} catch (InvalidOperationException ex) {
-			return ex.Message;
-		}
-
-		_history.Record(new RecordsEdit(_sync, change));
-		if (area() is not -1 and var guid) {
-			_selection.Current = new AreaSelection(guid);
-		}
-
-		return null;
-	}
+	private void Select(short area) => _selection.Current = new AreaSelection(area);
 }

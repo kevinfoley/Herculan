@@ -19,6 +19,7 @@ public abstract class NewMissionDialog {
 	// In pixels on a 100% display (ScaledImGui.Scaled).
 	private const float PanelWidth = 640f;
 	private const float PictureWidth = 300f;
+	private const float ZoneListHeight = 300f;
 
 	private readonly MissionSaving _saving;
 	private bool _open;
@@ -192,6 +193,25 @@ public abstract class NewMissionDialog {
 	private static void Problem(string? problem) {
 		if (problem != null) {
 			EditorText.Problem(problem);
+		}
+	}
+
+	/// <summary>Draws the list of the install's zones to choose one from, or that it has none.</summary>
+	/// <param name="count">How many zones there are.</param>
+	/// <param name="label">Labels a zone by its place in the list.</param>
+	/// <param name="none">What is said when there are none.</param>
+	/// <param name="chosen">The place of the zone chosen.</param>
+	protected static void DrawZoneList(int count, Func<int, string> label, string none, ref int chosen) {
+		if (count == 0) {
+			ImGui.TextWrapped(none);
+		} else if (ImGui.BeginListBox("##zones", new Vector2(-1f, ScaledImGui.Scaled(ZoneListHeight)))) {
+			for (int i = 0; i < count; i++) {
+				if (EditorText.WrappedSelectable(label(i), $"zone{i}", i == chosen)) {
+					chosen = i;
+				}
+			}
+
+			ImGui.EndListBox();
 		}
 	}
 

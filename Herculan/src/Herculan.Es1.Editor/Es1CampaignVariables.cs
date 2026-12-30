@@ -106,16 +106,7 @@ internal sealed class Es1CampaignVariableLabels(Func<int, string> weaponName, bo
 /// <param name="source">The mission.</param>
 /// <param name="history">The undo history.</param>
 /// <param name="sync">What syncs the scene with the document.</param>
-internal sealed class Es1VariableWriteEditor(Es1MissionDocument source, EditHistory history, SceneSync sync) : IEditorTool {
-	private Func<string?>? _requested;
-	private (int Row, short Guid)? _asked;
-	private string? _failure;
-
-	/// <summary>Why the last edit run could not be made, when it was of this record; else null.</summary>
-	/// <param name="row">The record's row.</param>
-	/// <param name="guid">The record's GUID.</param>
-	public string? FailureOf(int row, short guid) => _asked == (row, guid) ? _failure : null;
-
+internal sealed class Es1VariableWriteEditor(Es1MissionDocument source, EditHistory history, SceneSync sync) : RecordEditTool(history, sync) {
 	/// <summary>Why a record's write cannot be changed, or null when it can.</summary>
 	/// <param name="row">The record's row.</param>
 	/// <param name="guid">The record's GUID.</param>
@@ -128,22 +119,12 @@ internal sealed class Es1VariableWriteEditor(Es1MissionDocument source, EditHist
 	/// <param name="guid">The record's GUID.</param>
 	/// <param name="variable">The campaign variable, or <c>-1</c> for no write.</param>
 	/// <param name="operation">The operation's code, or <c>-1</c>.</param>
-	public void Request(int row, short guid, short variable, short operation) {
-		_asked = (row, guid);
-		_requested = () => WhyFixed(row, guid) ?? Es1Edits.Commit(history, sync, () => source.Change(() => {
+	public void Request(int row, short guid, short variable, short operation) =>
+		Ask(() => WhyFixed(row, guid) ?? Commit(() => source.Change(() => {
 			var fields = Es1Field.VariableWrite(row);
 			source.SetField(fields.Variable, guid, variable);
 			source.SetField(fields.Operation, guid, operation);
-		}));
-	}
-
-	/// <summary>Makes the edit asked for since the last call, if any.</summary>
-	public void RunRequest() {
-		if (_requested is { } edit) {
-			_requested = null;
-			_failure = edit();
-		}
-	}
+		})));
 }
 
 /// <summary>Draws the campaign variable a trigger changes when it activates, or a unit or group when it goes out of the fight.</summary>
@@ -220,7 +201,7 @@ internal sealed class Es1VariableWriteView(Es1MissionDocument source, Es1Variabl
 				break;
 		}
 
-		EditorText.Reason(editor.FailureOf(row, guid), "Not changed: ");
+		EditorText.Reason(editor.Failure, "Not changed: ");
 		ImGui.PopID();
 	}
 

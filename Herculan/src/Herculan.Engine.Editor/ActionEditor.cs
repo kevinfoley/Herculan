@@ -26,23 +26,19 @@ public record TriggerDeleteBlockers(string? Fixed, IReadOnlyList<short> Groups, 
 /// and any trigger the layout has is edited, a conditional one included. The edits wait for the frame's ImGui to be rendered
 /// (<see cref="RunRequest"/>), since the rebuild changes what the panels list.</para>
 /// </summary>
-public abstract class ActionEditor : IEditorTool {
+public abstract class ActionEditor : RecordEditTool {
 	private const int ActionRow = MissionSchema.ActionRow;
 
 	private readonly MissionDocument _source;
-	private readonly EditHistory _history;
-	private readonly SceneSync _sync;
 	private readonly SelectionState _selection;
-	private Func<string?>? _requested;
 
 	/// <param name="source">The mission as its <c>.MSN</c>.</param>
 	/// <param name="history">The undo history an edit is a step of.</param>
 	/// <param name="sync">What syncs the scene with an edit.</param>
 	/// <param name="selection">The selection, which a new trigger becomes.</param>
-	protected ActionEditor(MissionDocument source, EditHistory history, SceneSync sync, SelectionState selection) {
+	protected ActionEditor(MissionDocument source, EditHistory history, SceneSync sync, SelectionState selection)
+			: base(history, sync) {
 		_source = source;
-		_history = history;
-		_sync = sync;
 		_selection = selection;
 	}
 
@@ -51,9 +47,6 @@ public abstract class ActionEditor : IEditorTool {
 
 	/// <summary>The last of a trigger's types, which run from 0.</summary>
 	public abstract short LastType { get; }
-
-	/// <summary>Why the last edit run could not be made, or null.</summary>
-	public string? Failure { get; private set; }
 
 	/// <summary>Why a trigger cannot be edited, or null when it can.</summary>
 	/// <param name="action">The row-10 GUID.</param>
@@ -88,13 +81,13 @@ public abstract class ActionEditor : IEditorTool {
 	/// <param name="area">The row-9 GUID it tests, or <c>-1</c> for none.</param>
 	public void RequestCreate(short area = -1) => Ask(() => {
 		short created = -1;
-		return Commit(() => ActionEditing.Create(_source, area, out created), () => created);
+		return Commit(() => ActionEditing.Create(_source, area, out created), () => _selection.Current = new ActionSelection(created));
 	});
 
 	/// <summary>Asks for a trigger to be deleted, which is refused while anything references it.</summary>
 	/// <param name="action">The row-10 GUID.</param>
 	public void RequestDelete(short action) => Ask(() => WhyFixed(action)
-		?? (_source.Namers(ActionRow, action).Count > 0 ? "Something references it; its view says what." : Commit(() => Delete(action))));
+		?? (_source.Namers(ActionRow, action).Count > 0 ? "Not deleted: something references it." : Commit(() => Delete(action))));
 
 	/// <summary>Asks for a row-9 area to be added after a trigger's last.</summary>
 	/// <param name="action">The row-10 GUID.</param>
@@ -159,21 +152,13 @@ public abstract class ActionEditor : IEditorTool {
 		Ask(() => WhyNoObjectAction(key) ?? Commit(() => ActionWiring.SetObjectAction(_source, key.Row, key.Guid, defeated, action)));
 
 	/// <inheritdoc/>
-	public bool DeleteSelection(EditorSelection selection) {
+	public override bool DeleteSelection(EditorSelection selection) {
 		if (selection is not ActionSelection action) {
 			return false;
 		}
 
 		RequestDelete(action.Guid);
 		return true;
-	}
-
-	/// <summary>Makes the edit asked for since the last call, if any; <see cref="Failure"/> says why one could not be made.</summary>
-	public void RunRequest() {
-		if (_requested is { } edit) {
-			_requested = null;
-			Failure = edit();
-		}
 	}
 
 	/// <summary>Deletes a trigger nothing references, with whatever goes with it in the game's mission.</summary>
@@ -190,10 +175,6 @@ public abstract class ActionEditor : IEditorTool {
 	/// <param name="type">The new type.</param>
 	protected abstract MsnEdit SetType(short action, short type);
 
-	/// <summary>Asks for an edit once the frame is drawn.</summary>
-	/// <param name="edit">Makes the edit, and answers why it could not be made, or null.</param>
-	protected void Ask(Func<string?> edit) => _requested = edit;
-
 	/// <summary>
 	/// Asks for an edit of a trigger's records, or of the records wired to it, once the frame is drawn; refused while the
 	/// trigger is fixed (<see cref="WhyFixed"/>).
@@ -202,25 +183,4 @@ public abstract class ActionEditor : IEditorTool {
 	/// <param name="edit">The edit.</param>
 	protected void Ask(short action, Func<MsnEdit> edit) => Ask(() => WhyFixed(action) ?? Commit(edit));
 
-	/// <summary>
-	/// Makes a change, builds the editor's state again from it and records it as one step of the history. Answers why it could
-	/// not be made, or null.
-	/// </summary>
-	/// <param name="edit">The edit.</param>
-	/// <param name="selected">The row-10 GUID of the trigger to select afterwards, or null to leave the selection.</param>
-	protected string? Commit(Func<MsnEdit> edit, Func<short>? selected = null) {
-		MsnEdit change;
-		try {
-			change = _sync.Run(edit);
-		} catch (Exception ex) when (ex is InvalidOperationException or ArgumentOutOfRangeException) {
-			return ex.Message;
-		}
-
-		_history.Record(new RecordsEdit(_sync, change));
-		if (selected?.Invoke() is { } guid && guid != -1) {
-			_selection.Current = new ActionSelection(guid);
-		}
-
-		return null;
-	}
 }

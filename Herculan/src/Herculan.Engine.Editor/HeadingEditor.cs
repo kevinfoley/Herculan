@@ -11,25 +11,18 @@ namespace Herculan.Engine.Editor;
 ///
 /// <para>The edits run when <see cref="RunRequest"/> is called, once the frame's ImGui is rendered.</para>
 /// </summary>
-public sealed class HeadingEditor : IEditorTool {
+public sealed class HeadingEditor : RecordEditTool {
 	private const int GroupRow = MissionSchema.GroupRow;
 
 	private readonly MissionDocument _source;
-	private readonly EditHistory _history;
-	private readonly SceneSync _sync;
-	private Func<string?>? _requested;
 
-	public HeadingEditor(MissionDocument source, EditHistory history, SceneSync sync) {
+	public HeadingEditor(MissionDocument source, EditHistory history, SceneSync sync)
+			: base(history, sync) {
 		_source = source;
-		_history = history;
-		_sync = sync;
 	}
 
 	/// <summary>The mission as its <c>.MSN</c>, whose conditions the views read the other records' headings under.</summary>
 	public MissionDocument Source => _source;
-
-	/// <summary>Why the last edit run could not be made, or null.</summary>
-	public string? Failure { get; private set; }
 
 	/// <summary>Why a row's GUID's heading cannot be set, or null when it can.</summary>
 	/// <param name="row">The row.</param>
@@ -50,7 +43,7 @@ public sealed class HeadingEditor : IEditorTool {
 	/// <param name="row">The row.</param>
 	/// <param name="guid">The GUID.</param>
 	/// <param name="degrees">The heading in degrees, or null for none of its own.</param>
-	public void Request(int row, short guid, short? degrees) => _requested = () => {
+	public void Request(int row, short guid, short? degrees) => Ask(() => {
 		if (WhyFixed(row, guid) is { } reason) {
 			return reason;
 		}
@@ -59,22 +52,6 @@ public sealed class HeadingEditor : IEditorTool {
 			return null;
 		}
 
-		MsnEdit change;
-		try {
-			change = _sync.Run(() => OwnHeadings.Set(_source, row, guid, degrees));
-		} catch (InvalidOperationException ex) {
-			return ex.Message;
-		}
-
-		_history.Record(new RecordsEdit(_sync, change));
-		return null;
-	};
-
-	/// <summary>Makes the edit asked for since the last call, if any; <see cref="Failure"/> says why one could not be made.</summary>
-	public void RunRequest() {
-		if (_requested is { } edit) {
-			_requested = null;
-			Failure = edit();
-		}
-	}
+		return Commit(() => OwnHeadings.Set(_source, row, guid, degrees));
+	});
 }

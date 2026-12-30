@@ -11,27 +11,20 @@ namespace Herculan.Engine.Editor;
 ///
 /// <para>The edits wait for the frame's ImGui to be rendered (<see cref="RunRequest"/>).</para>
 /// </summary>
-public sealed class RandomTableEditor : IEditorTool {
+public sealed class RandomTableEditor : RecordEditTool {
 	private readonly MissionDocument _source;
 	private readonly MissionIndex _index;
-	private readonly EditHistory _history;
-	private readonly SceneSync _sync;
 	private readonly SelectionState _selection;
-	private Func<string?>? _requested;
 
-	public RandomTableEditor(MissionDocument source, MissionIndex index, EditHistory history, SceneSync sync, SelectionState selection) {
+	public RandomTableEditor(MissionDocument source, MissionIndex index, EditHistory history, SceneSync sync, SelectionState selection)
+			: base(history, sync) {
 		_source = source;
 		_index = index;
-		_history = history;
-		_sync = sync;
 		_selection = selection;
 	}
 
 	/// <summary>The mission as its <c>.MSN</c>.</summary>
 	public MissionDocument Source => _source;
-
-	/// <summary>Why the last edit run could not be made, or null.</summary>
-	public string? Failure { get; private set; }
 
 	/// <summary>
 	/// The roster row and GUID of the record a placed object outside the squad stands for, from the layout; null for one of the
@@ -115,7 +108,7 @@ public sealed class RandomTableEditor : IEditorTool {
 			source => RandomTableEditing.DeleteTable(source, table), -1);
 
 	/// <inheritdoc/>
-	public bool DeleteSelection(EditorSelection selection) {
+	public override bool DeleteSelection(EditorSelection selection) {
 		if (selection is not ConditionSelection table || !RandomTableEditing.IsTable(_source, table.Guid)) {
 			return false;
 		}
@@ -124,36 +117,14 @@ public sealed class RandomTableEditor : IEditorTool {
 		return true;
 	}
 
-	/// <summary>Makes the edit asked for since the last call, if any; <see cref="Failure"/> says why one could not be made.</summary>
-	public void RunRequest() {
-		if (_requested is { } edit) {
-			_requested = null;
-			Failure = edit();
-		}
-	}
-
 	// Asks for <edit>, refused by <why>: made once the frame is drawn, rebuilding from it and recorded as one step of the
 	// history; <select> answers, once it is made, the table or the option to select, -1 for none, or null to keep the selection the rebuild keeps.
 	private void Ask(Func<string?> why, Func<MissionDocument, MsnEdit> edit, short? select) => AskThen(why, edit, () => select);
 
 	private void AskThen(Func<string?> why, Func<MissionDocument, MsnEdit> edit, Func<short?> select) =>
-		_requested = () => {
-			if (why() is { } reason) {
-				return reason;
-			}
-
-			MsnEdit change;
-			try {
-				change = _sync.Run(() => edit(_source));
-			} catch (Exception ex) when (ex is InvalidOperationException or ArgumentOutOfRangeException) {
-				return ex.Message;
-			}
-
-			_history.Record(new RecordsEdit(_sync, change));
+		Ask(() => why() ?? Commit(() => edit(_source), () => {
 			if (select() is { } table) {
 				_selection.Current = table != -1 && ConditionEditing.InRandomTable(_source, table) ? new ConditionSelection(table) : null;
 			}
-
-			return null;
-		};
+		}));
 }
