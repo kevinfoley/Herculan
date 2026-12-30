@@ -76,18 +76,11 @@ public sealed class ScenePicker {
 				continue;
 			}
 
-			// The ray in the model's own space: its direction is not renormalised, so a hit's distance along it
-			// is the render-space distance.
-			if (!Matrix4x4.Invert(pickable.Placed.Transform, out var toModel)) {
-				continue;
-			}
-
-			var localOrigin = Vector3.Transform(origin, toModel);
-			var localDirection = Vector3.TransformNormal(direction, toModel);
-			if (NearestTriangle(shape.Mesh, shape.TriangleVertexCount, localOrigin, localDirection) is { } t) {
+			var ray = new ViewRay(origin, direction);
+			if (Hit(ray, pickable.Placed.Transform, shape.Mesh, shape.TriangleVertexCount) is { } t) {
 				Keep(pickable, t, ref solid, ref solidDistance);
 			} else if (shape.Ground is { } groundMesh
-					&& NearestTriangle(groundMesh.Vertices, groundMesh.TriangleVertexCount, localOrigin, localDirection) is { } planeT) {
+					&& Hit(ray, pickable.Placed.Transform, groundMesh.Vertices, groundMesh.TriangleVertexCount) is { } planeT) {
 				Keep(pickable, planeT, ref plane, ref planeDistance);
 			}
 		}
@@ -100,6 +93,18 @@ public sealed class ScenePicker {
 			? _overlay.PickArea(ground, settings)
 			: null;
 	}
+
+	/// <summary>The render-space distance along a ray to the nearest triangle of a model it meets, front or back, or null for none.</summary>
+	/// <param name="ray">The ray.</param>
+	/// <param name="transform">What takes the model to render space.</param>
+	/// <param name="mesh">The model's vertices, the triangles' first.</param>
+	/// <param name="triangleVertexCount">How many of them are triangles'.</param>
+	public static float? Hit(ViewRay ray, Matrix4x4 transform, MeshVertex[] mesh, int triangleVertexCount) =>
+		// The ray in the model's own space: its direction is not renormalised, so a hit's distance along it is the render-space
+		// distance.
+		Matrix4x4.Invert(transform, out var toModel)
+			? NearestTriangle(mesh, triangleVertexCount, Vector3.Transform(ray.Origin, toModel), Vector3.TransformNormal(ray.Direction, toModel))
+			: null;
 
 	/// <summary>
 	/// The pick sphere of an object with a model, or null without one: the sphere about the box of its model's mesh, computed

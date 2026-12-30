@@ -88,9 +88,9 @@ internal sealed class Es1EditorGame : EditorGame {
 	public override string Controls =>
 		"RMB + mouse to look, WASD/arrows to move, Q/E down/up, Shift boosts, click to select, double-click to frame, V toggles top-down, where the mouse wheel zooms, "
 		+ "drag a selected object's, waypoint's, group's or trigger area's arrows to move it (Alt detaches a waypoint, group or area corner from what shares its point), "
-		+ "drag a HERC, a flyer or a structure from the Toolbox onto the ground to add it, "
+		+ "drag a HERC, a flyer or a structure from the Toolbox onto the ground to add it, or a shape once the mission has its own zone, "
 		+ "New route then clicks on the ground place a route (Enter finishes, Esc cancels), New box or New circle then a drag on the ground places a trigger area (Esc cancels), "
-		+ "Delete deletes the selected object, group, route or trigger area or removes the selected waypoint, Ctrl+Z/Ctrl+Y undo/redo, Ctrl+S saves";
+		+ "Delete deletes the selected object, group, route or trigger area or removes the selected waypoint or zone shape, Ctrl+Z/Ctrl+Y undo/redo, Ctrl+S saves";
 
 	/// <inheritdoc/>
 	public override Stream? OpenManual() => typeof(Es1EditorGame).Assembly.GetManifestResourceStream(ManualResource);
@@ -166,10 +166,12 @@ internal sealed class Es1EditorGame : EditorGame {
 		_view?.Dispose();
 		_view = new Es1SceneView(gl, renderer, mission.Scene, _build.IsExpansion);
 		var drawables = _drawables = new Es1MissionDrawables(gl, renderer, _simulatorContent, mission.Scene, _builder, mission.Index, _settings);
+		mission.ShapesChanged += drawables.PlaceShapes;
 		mission.Sync.Moved += drawables.Move;
 		mission.Sync.Added += drawables.Add;
 		mission.Sync.Removed += drawables.Remove;
 		_unhook = () => {
+			mission.ShapesChanged -= drawables.PlaceShapes;
 			mission.Sync.Moved -= drawables.Move;
 			mission.Sync.Added -= drawables.Add;
 			mission.Sync.Removed -= drawables.Remove;
@@ -195,6 +197,9 @@ internal sealed class Es1EditorGame : EditorGame {
 		mission.Overlay.Draw(wireframe, input.Camera, input.Aspect, _settings, selection);
 		mission.GroupOverlay.DrawObjects(wireframe, input.Camera, input.Aspect, _settings, selection);
 		mission.GroupOverlay.DrawSelectedGroup(wireframe, input.Camera, input.Aspect, selection);
+		if (selection.Current is ZoneShapeSelection shape && mission.SphereOf(shape) is { } sphere) {
+			wireframe.DrawBox(input.Camera, sphere.Centre, sphere.Radius, OverlayDrawing.SelectedColor, input.Aspect);
+		}
 	}
 
 	/// <inheritdoc/>
@@ -233,6 +238,7 @@ internal sealed class Es1EditorGame : EditorGame {
 		new Es1UnitTab("Hercs", MissionSchema.MechRow, catalog, () => Mission, "A new HERC starts in its own group with default orders."),
 		new Es1UnitTab("Flyers", MissionSchema.FlyerRow, catalog, () => Mission, "A new flyer starts in its own group with default orders."),
 		new Es1UnitTab("Structures", MissionSchema.StructureRow, catalog, () => Mission),
+		new Es1ZoneShapeTab(() => Mission),
 	];
 
 	/// <summary>Adds what the Toolbox asked for (<see cref="EditorToolbox.RunRequest"/>).</summary>

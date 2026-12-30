@@ -26,6 +26,9 @@ internal sealed record Es1ZoneChoice(short Zone, IReadOnlyList<(int X, int Y)> S
 internal sealed class Es1ZoneCatalog(GameContent shellContent, GameContent simulatorContent) {
 	private const string Folder = "dat", Prefix = "ZONE", Extension = ".DAT";
 
+	// The highest zone number of four digits, the most that any retail zone's name has.
+	private const short HighestNumber = 9999;
+
 	private IReadOnlyList<Es1ZoneChoice>? _zones;
 
 	/// <summary>Every zone the install holds that reads, in number order.</summary>
@@ -35,14 +38,35 @@ internal sealed class Es1ZoneCatalog(GameContent shellContent, GameContent simul
 	/// <param name="zone">The zone's number.</param>
 	public Es1ZoneChoice? Find(short zone) => Zones.FirstOrDefault(choice => choice.Zone == zone);
 
-	private List<Es1ZoneChoice> Build() {
-		var usedBy = UsedBy().ToLookup(use => use.Zone, use => use.Mission);
-		var zones = new List<Es1ZoneChoice>();
+	/// <summary>The highest number to 9999 that no zone file of the install has, one that does not read included; or null for none.</summary>
+	public short? FreeNumber {
+		get {
+			var taken = Files().Select(file => file.Zone).ToHashSet();
+			for (short number = HighestNumber; number >= 0; number--) {
+				if (!taken.Contains(number)) {
+					return number;
+				}
+			}
+
+			return null;
+		}
+	}
+
+	private IEnumerable<(short Zone, string Name)> Files() {
 		foreach (string name in simulatorContent.ListFolder(Folder)) {
 			if (name.StartsWith(Prefix, StringComparison.OrdinalIgnoreCase)
 					&& name.EndsWith(Extension, StringComparison.OrdinalIgnoreCase)
-					&& short.TryParse(name[Prefix.Length..^Extension.Length], out short zone)
-					&& simulatorContent.Read(Folder, name) is { } bytes
+					&& short.TryParse(name[Prefix.Length..^Extension.Length], out short zone)) {
+				yield return (zone, name);
+			}
+		}
+	}
+
+	private List<Es1ZoneChoice> Build() {
+		var usedBy = UsedBy().ToLookup(use => use.Zone, use => use.Mission);
+		var zones = new List<Es1ZoneChoice>();
+		foreach (var (zone, name) in Files()) {
+			if (simulatorContent.Read(Folder, name) is { } bytes
 					&& new Es1ZoneDatTransformer().Parse(bytes) is { } file) {
 				zones.Add(new Es1ZoneChoice(zone, file.Shapes.Select(shape => (shape.X, shape.Y)).ToList(),
 					usedBy[zone].Order(StringComparer.Ordinal).ToList()));

@@ -59,6 +59,13 @@ public abstract class UnitTab(string label) : ToolboxTab(label) {
 	/// <summary>Whether an add can join the selected group; false for one that always starts a group of its own.</summary>
 	public virtual bool Joins => true;
 
+	/// <summary>Whether what an entry adds is on a team, which the user then chooses; read only when <see cref="Joins"/> is false.</summary>
+	public virtual bool HasTeam => true;
+
+	/// <summary>Draws the tab's own controls, above those of the add. None unless a game's tab has some.</summary>
+	public virtual void DrawControls() {
+	}
+
 	/// <summary>What a new one gets, said above the entries, or null for nothing to say.</summary>
 	public virtual string? Note => null;
 

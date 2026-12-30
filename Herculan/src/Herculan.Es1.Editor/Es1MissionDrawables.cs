@@ -18,6 +18,11 @@ internal sealed class Es1MissionDrawables : ISceneDrawing, IDisposable {
 	private readonly Es1ZoneScene _scene;
 	private readonly Es1MissionIndex _index;
 	private readonly EditorSettings _settings;
+
+	// The zone's shapes as last shown, and the one a drag from the Toolbox would add, or null for none.
+	private Es1ZoneScene _shapes;
+	private Es1ZoneShapeGhost? _ghost;
+
 	private readonly List<IDisposable> _owned = new();
 	private readonly Es1MechModels _models;
 	private readonly Es1ZoneDraw _zone;
@@ -39,7 +44,7 @@ internal sealed class Es1MissionDrawables : ISceneDrawing, IDisposable {
 	public Es1MissionDrawables(GL gl, SceneRenderer renderer, GameContent content, Es1ZoneScene scene, Es1UnitBuilder builder,
 			Es1MissionIndex index, EditorSettings settings) {
 		_gl = gl;
-		_scene = scene;
+		_scene = _shapes = scene;
 		_index = index;
 		_settings = settings;
 		ColorIn(renderer);
@@ -71,8 +76,21 @@ internal sealed class Es1MissionDrawables : ISceneDrawing, IDisposable {
 	public bool IsShown(Es1PlacedObject placed) =>
 		_index.InScene(placed) && (_settings.WaitingGroups == WaitingGroupDisplay.Drawn || !_index.IsWaiting(placed));
 
+	/// <summary>Draws the zone's shapes where a scene has them.</summary>
+	/// <param name="scene">The scene, which shares all but its shapes with the one uploaded (<see cref="Es1ZoneScene.With"/>).</param>
+	public void PlaceShapes(Es1ZoneScene scene) {
+		_shapes = scene;
+		_zone.Place(_ghost == null ? scene : scene.With(scene.Zone, [.. scene.Shapes, _ghost.Placed]));
+	}
+
 	/// <inheritdoc/>
 	public void Add(PlacedObject placed) {
+		if (placed is Es1ZoneShapeGhost ghost) {
+			_ghost = ghost;
+			PlaceShapes(_shapes);
+			return;
+		}
+
 		if (!_drawn.TryAdd(UnitOf(placed), (Es1PlacedObject)placed)) {
 			return;
 		}
@@ -97,11 +115,19 @@ internal sealed class Es1MissionDrawables : ISceneDrawing, IDisposable {
 	public void Move(PlacedObject placed) {
 		if (placed is Es1PlacedMech { Mech: var mech }) {
 			Es1Footfalls.PlaceShadows(mech);
+		} else if (placed is Es1ZoneShapeGhost) {
+			PlaceShapes(_shapes);
 		}
 	}
 
 	/// <inheritdoc/>
 	public void Remove(PlacedObject placed) {
+		if (placed is Es1ZoneShapeGhost) {
+			_ghost = null;
+			PlaceShapes(_shapes);
+			return;
+		}
+
 		if (!_drawn.Remove(UnitOf(placed))) {
 			return;
 		}

@@ -78,12 +78,12 @@ public abstract class OpenMission {
 	/// <param name="at">The point, in the pointer's coordinates.</param>
 	/// <param name="viewport">The viewport's size, in the same coordinates.</param>
 	/// <param name="settings">The settings, whose View toggles decide what is there to click.</param>
-	public EditorSelection? Pick(Camera camera, Vector2 at, Vector2 viewport, EditorSettings settings) =>
+	public virtual EditorSelection? Pick(Camera camera, Vector2 at, Vector2 viewport, EditorSettings settings) =>
 		Picker.Pick(camera, at, viewport, settings);
 
 	/// <summary>The sphere a selection fills, in world units, or null when it stands nowhere.</summary>
 	/// <param name="selection">The selection.</param>
-	public (Vector3 Centre, float Radius)? BoundsOf(EditorSelection selection) => SelectionBounds.Of(Index, Rules, Picker, Ground, selection);
+	public virtual (Vector3 Centre, float Radius)? BoundsOf(EditorSelection selection) => SelectionBounds.Of(Index, Rules, Picker, Ground, selection);
 
 	/// <summary>The window title, the name marked <c>*</c> when changes are unsaved.</summary>
 	/// <param name="unsaved">Whether unsaved changes are held.</param>

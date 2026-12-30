@@ -97,11 +97,22 @@ The **mission zone** is the rectangle around all of the mission's positions and 
 
 ## Theaters and zones
 
-The ground is flat. A **zone** is the set of shapes that stand on it, and where each stands. They belong to no group, and the editor does not change them. The **theater** gives the ground, the sky and the shapes their look. Units and routes keep their places when either changes, so after a change of zone, check that nothing stands inside a shape.
+The ground is flat. A **zone** is the set of shapes that stand on it, and where each stands. They belong to no group. The **theater** gives the ground, the sky and the shapes their look. Units and routes keep their places when either changes, so after a change of zone, check that nothing stands inside a shape.
 
 "Time of day" and "Visibility" change the light and how far one can see. Under Low visibility, units also [sight each other](#awareness) from half as far away.
 
 The editor's Play uses the mission's own theater, time of day and visibility. The game does not always: its SINGLE MISSION menu picks a theater at random and takes the other two from MISSION PARAMS, and in a career the campaign sets the theater.
+
+### Changing a zone's shapes
+
+Missions share the game's zones, so the editor does not change those. To change the shapes, give the mission a zone of its own: click a shape, or open the "Zone Shapes" tab of the "Toolbox", and use "Give the mission its own zone". It starts as a copy of the zone the mission is played in, and only this mission uses it. Then you can:
+
+- drag a selected shape's arrows to move it
+- set its shape, position and heading in "Properties"
+- press Delete to delete it
+- drag a shape from the "Zone Shapes" tab onto the ground to add it
+
+A mission's own zone holds at most 256 shapes. Choosing another zone in Mission Settings > General removes it. The original game cannot play a mission that has its own zone; HERCULAN can.
 
 ## Winning the mission
 

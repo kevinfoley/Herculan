@@ -36,6 +36,9 @@ internal sealed class Es1SettingsEditor(Es1MissionDocument source, EditHistory h
 	/// <param name="word">The word, one of <see cref="Es1HeaderWords"/>.</param>
 	public short this[int word] => source.Layout.HeaderWords[word];
 
+	/// <summary>How many shapes the mission's own zone has, or null when it is played in one of the install's.</summary>
+	public int? OwnShapes => source.OwnZone?.Shapes.Length;
+
 	/// <summary>Whether a patch under a condition sets a header word.</summary>
 	/// <param name="word">The word, one of <see cref="Es1HeaderWords"/>.</param>
 	public bool Varies(int word) => source.Layout.Header?.Variations.Any(variation => variation.Words.Contains(word)) == true;
@@ -128,7 +131,7 @@ internal sealed class Es1SettingsEditor(Es1MissionDocument source, EditHistory h
 internal sealed class Es1SettingsWindow(Func<string> name, Es1SettingsEditor editor, Es1ZoneCatalog zones, int theaterCount, Func<bool> campaign, bool expansion,
 		MissionAboutEditor about) {
 	// Where it first opens and how big, in pixels on a 100% display (ScaledImGui.Scaled).
-	private const float StartWidth = 460f, StartHeight = 830f;
+	private const float StartWidth = 460f, StartHeight = 915f;
 
 	/// <summary>The times of day, in the order of <see cref="Es1HeaderWords.TimeOfDay"/>, as MISSION PARAMS has them (docs/es1/shell/single-mission.md#the-mission-params-menu).</summary>
 	public static IReadOnlyList<string> Times { get; } = ["Day", "Dusk", "Night"];
@@ -216,7 +219,7 @@ internal sealed class Es1SettingsWindow(Func<string> name, Es1SettingsEditor edi
 		ImGui.TextUnformatted("Zone:");
 		ImGui.SameLine();
 		ImGui.SetNextItemWidth(-1f);
-		if (EditorText.BeginCombo("##zone", $"{zone}")) {
+		if (EditorText.BeginCombo("##zone", editor.OwnShapes != null ? "The mission's own" : $"{zone}")) {
 			foreach (var choice in zones.Zones) {
 				if (EditorText.WrappedSelectable(choice.Label, $"zone{choice.Zone}", choice.Zone == zone) && choice.Zone != zone) {
 					editor.Request(Es1HeaderWords.Zone, choice.Zone);
@@ -227,7 +230,9 @@ internal sealed class Es1SettingsWindow(Func<string> name, Es1SettingsEditor edi
 			ImGui.EndCombo();
 		}
 
-		EditorText.Note(zones.Find(zone)?.Label ?? $"The install has no zone {zone}.");
+		EditorText.Note(editor.OwnShapes is { } shapes
+			? $"The mission's own zone ({shapes} shapes). Choosing another zone removes it."
+			: zones.Find(zone)?.Label ?? $"The install has no zone {zone}.");
 		EditorText.Note("The zone sets which shapes stand on the ground, and where. Units and routes keep their places when it changes.");
 		NoteVariation(Es1HeaderWords.Zone, null);
 	}

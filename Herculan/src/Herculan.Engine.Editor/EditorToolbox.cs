@@ -180,10 +180,11 @@ public sealed class EditorToolbox {
 	// A tab of units: the add controls, then what a new one gets, why none can be added, and the entries, which scroll under
 	// the controls.
 	private void DrawUnits(UnitTab tab, bool enabled, string? selectedGroup) {
+		tab.DrawControls();
 		ImGui.TextWrapped("Drag an entry onto the ground, or double-click it to add it in the middle of the view.");
 		if (tab.Joins) {
 			DrawJoin(tab, selectedGroup);
-		} else {
+		} else if (tab.HasTeam) {
 			DrawTeam();
 		}
 

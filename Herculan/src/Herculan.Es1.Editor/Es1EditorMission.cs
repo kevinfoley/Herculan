@@ -1,4 +1,5 @@
 using System.Numerics;
+using HercWorks.Core.Data.File.Dat.Sim;
 using HercWorks.Core.Data.File.Msn;
 using HercWorks.Core.Data.File.Msn.Es1;
 using Herculan.Engine.Content;
@@ -24,9 +25,12 @@ internal sealed class Es1EditorMission : OpenMission {
 	private readonly Func<Es1MissionDocument, Es1ZoneScene> _loadScene;
 	private readonly Es1Ground _ground;
 
+	// The kinds of the theater whose library they were read from.
+	private (IReadOnlyList<MeshBuild?> Models, IReadOnlyList<Es1ZoneShapeKind> Kinds)? _kinds;
+
 	private Es1EditorMission(string name, Es1MissionDocument source, Func<Es1MissionDocument, Es1ZoneScene> loadScene, Es1Build build,
 			Es1UnitBuilder builder, Es1PlacementTables tables, Es1UnitCatalog catalog, Es1WeaponOffers offers, LoadoutPresets presets,
-			Es1ZoneCatalog zones) : base(name) {
+			Es1ZoneCatalog zones, Func<short, Es1ZoneDat> readZone) : base(name) {
 		_tables = tables;
 		_loadScene = loadScene;
 		Source = source;
@@ -82,6 +86,8 @@ internal sealed class Es1EditorMission : OpenMission {
 		var settings = new Es1SettingsEditor(source, History, Sync, ReloadScene);
 		Settings = new Es1SettingsWindow(() => Name, settings, zones, build.TheaterCount, () => IsCampaign(Name), build.IsExpansion, About);
 		var sentences = new PresenceSentences(labels);
+		ZoneShapes = new Es1ZoneShapeEditor(source, zones, readZone, History, Sync, Selection, ShowShapes);
+		var shape = new Es1ZoneShapeView(ZoneShapes, () => Scene, () => ZoneShapeKinds, new PointFields(Rules, Mover.LoadedBox));
 		var links = new PanelLinks(Index, Names, Selection);
 		var tableView = new RandomTableView(tableEditor, randomTables, links, Mover, Rules);
 		var sharers = new PointSharers(source, Index, links, tableView);
@@ -115,6 +121,7 @@ internal sealed class Es1EditorMission : OpenMission {
 				selected => area.Draw(selected.Guid)),
 			new SelectionView<ActionSelection>("Trigger", selected => Index.Action(selected.Guid) != null, selected => trigger.Draw(selected.Guid)),
 			new SelectionView<RouteSelection>("Route", selected => source.Layout.Entry(MissionSchema.RouteRow, selected.Guid) != null, route.Draw),
+			new SelectionView<ZoneShapeSelection>("Zone shape", selected => selected.Index < Scene.Shapes.Count, selected => shape.Draw(selected.Index)),
 			new SelectionView<ConditionSelection>("Condition", _ => true, selected => condition.Draw(selected.Guid)),
 		]);
 		var problems = new ProblemSection(Index, Selection, () => EditorFinding.List(Check(), Index), Worded);
@@ -138,9 +145,9 @@ internal sealed class Es1EditorMission : OpenMission {
 		Tools = [
 			About, new ObjectDeleteTool(deleter, Index, Names), groupDeleter, members, orders, types, fitter, rosterTypes, radars, speeds, formations, startingConditions, headings,
 			actions, writeEditor, texts, settings, conditions, tableEditor, presence, .. Placers.Values, routes, areas, Placing, AreaPlacing,
-			UnusedPoints,
+			UnusedPoints, ZoneShapes,
 		];
-		Modes = [Placing, AreaPlacing, new MoveGizmo(Selection, Mover)];
+		Modes = [Placing, AreaPlacing, new MoveGizmo(Selection, new Es1GizmoMover(Mover, ZoneShapes, StandingOf))];
 	}
 
 	/// <summary>The mission as its <c>.MSN</c> and <c>.ENG</c>, which every edit writes.</summary>
@@ -167,8 +174,57 @@ internal sealed class Es1EditorMission : OpenMission {
 	/// <summary>Raised once <see cref="Scene"/> is another, for whatever has it uploaded.</summary>
 	public event Action? SceneChanged;
 
+	/// <summary>Raised once <see cref="Scene"/> has other shapes and is the same in all else, by an edit, its undo or a drag's preview.</summary>
+	public event Action<Es1ZoneScene>? ShapesChanged;
+
+	/// <summary>What gives the mission its own zone and changes its shapes.</summary>
+	public Es1ZoneShapeEditor ZoneShapes { get; }
+
+	/// <summary>The shapes of the mission's theater.</summary>
+	public IReadOnlyList<Es1ZoneShapeKind> ZoneShapeKinds {
+		get {
+			if (_kinds is not var (models, kinds) || !ReferenceEquals(models, Scene.Models)) {
+				_kinds = (Scene.Models, kinds = Es1ZoneShapeKind.Of(Scene.Models));
+			}
+
+			return kinds;
+		}
+	}
+
 	/// <inheritdoc/>
 	public override short Zone => Scene.Zone;
+
+	/// <summary>
+	/// What a click selects: a waypoint or an object, else one of the zone's shapes, else a trigger area. An object is
+	/// so picked through a shape in front of it.
+	/// </summary>
+	/// <param name="camera"><inheritdoc cref="OpenMission.Pick" path="/param[@name='camera']/node()"/></param>
+	/// <param name="at"><inheritdoc cref="OpenMission.Pick" path="/param[@name='at']/node()"/></param>
+	/// <param name="viewport"><inheritdoc cref="OpenMission.Pick" path="/param[@name='viewport']/node()"/></param>
+	/// <param name="settings"><inheritdoc cref="OpenMission.Pick" path="/param[@name='settings']/node()"/></param>
+	public override EditorSelection? Pick(Camera camera, Vector2 at, Vector2 viewport, EditorSettings settings) {
+		var picked = base.Pick(camera, at, viewport, settings);
+		return picked is null or AreaSelection ? PickShape(ViewRay.Through(camera, at, viewport)) ?? picked : picked;
+	}
+
+	/// <inheritdoc/>
+	public override (Vector3 Centre, float Radius)? BoundsOf(EditorSelection selection) {
+		if (selection is not ZoneShapeSelection shape) {
+			return base.BoundsOf(selection);
+		}
+
+		return SphereOf(shape) is var (centre, radius)
+			? (new Vector3(centre.X, -centre.Z, centre.Y) * WorldScale.WorldUnitsPerMeter, radius * WorldScale.WorldUnitsPerMeter)
+			: null;
+	}
+
+	/// <summary>The sphere about a zone shape, in render space, or null for one without a model.</summary>
+	/// <param name="selection">The shape.</param>
+	public (Vector3 Centre, float Radius)? SphereOf(ZoneShapeSelection selection) =>
+		selection.Index < Scene.Shapes.Count && Scene.Shapes[selection.Index] is var shape
+				&& ZoneShapeKinds.FirstOrDefault(kind => kind.Index == shape.ShapeIndex) is { } kind
+			? kind.SphereOf(shape)
+			: null;
 
 	/// <inheritdoc/>
 	public override Es1MissionIndex Index { get; }
@@ -338,7 +394,8 @@ internal sealed class Es1EditorMission : OpenMission {
 			document => Es1ZoneScene.Load(simulatorContent, TheaterOf(document.Layout.HeaderWords), document.Layout.HeaderWords[Es1HeaderWords.Zone],
 				expansion: build.IsExpansion, ownZone: document.OwnZone),
 			build, builder, tables, catalog, offers ?? new Es1WeaponOffers(shellContent, builder, new Es1EditorSettings()),
-			presets ?? new LoadoutPresets(), zones ?? new Es1ZoneCatalog(shellContent, simulatorContent));
+			presets ?? new LoadoutPresets(), zones ?? new Es1ZoneCatalog(shellContent, simulatorContent),
+			zone => zone < 0 ? new Es1ZoneDat() : Es1ZoneScene.ReadZone(simulatorContent, zone));
 	}
 
 	private static Es1Theater TheaterOf(IReadOnlyList<short> header) =>
@@ -346,10 +403,44 @@ internal sealed class Es1EditorMission : OpenMission {
 
 	// Loads the scene the header and the mission's own zone now make. A load that fails throws before anything is replaced.
 	private void ReloadScene() {
+		short before = Scene.Zone;
 		Scene = _loadScene(Source);
+		if (Scene.Zone != before && Selection.Current is ZoneShapeSelection) {
+			Selection.Current = null;
+		}
+
 		var (least, greatest) = Extent();
 		_ground.Fit(least, greatest);
 		SceneChanged?.Invoke();
+	}
+
+	// Shows shapes in the scene, and fits the ground to them unless they are a drag's preview.
+	private void ShowShapes(IReadOnlyList<Es1ZoneShape> shapes, bool preview) {
+		Scene = Scene.With(Source.Layout.HeaderWords[Es1HeaderWords.Zone], Es1ZoneScene.Place(shapes));
+		if (!preview) {
+			var (least, greatest) = Extent();
+			_ground.Fit(least, greatest);
+		}
+
+		ShapesChanged?.Invoke(Scene);
+	}
+
+	private Vec3i? StandingOf(int shape) =>
+		shape < Scene.Shapes.Count && Scene.Shapes[shape].Frame is var frame ? new Vec3i(frame.X, frame.Y, frame.Z) : null;
+
+	// The nearest of the zone's shapes a ray meets, or null.
+	private ZoneShapeSelection? PickShape(ViewRay ray) {
+		(int Index, float Distance)? nearest = null;
+		for (int i = 0; i < Scene.Shapes.Count; i++) {
+			var shape = Scene.Shapes[i];
+			if (shape.ShapeIndex >= 0 && shape.ShapeIndex < Scene.Models.Count && Scene.Models[shape.ShapeIndex] is { } model
+					&& ScenePicker.Hit(ray, WorldScale.ToRenderMatrix(shape.Frame), model.Vertices, model.TriangleVertexCount) is { } distance
+					&& (nearest == null || distance < nearest.Value.Distance)) {
+				nearest = (i, distance);
+			}
+		}
+
+		return nearest is var (index, _) ? new ZoneShapeSelection(index) : null;
 	}
 
 	// Whether a mission is one of the campaign's, whose names start with their Battleset and career (B0_C0_1A).

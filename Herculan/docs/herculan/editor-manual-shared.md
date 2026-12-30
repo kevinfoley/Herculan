@@ -103,7 +103,7 @@ Note that *conditional* content is different than content that arrives on a trig
 
 Mission metadata (author name, version, date and description) can be filled out in **Mission Settings > General > About**.
 
-Use File > "Export Mission Bundle..." to export the mission as one `.hcm` (**H**ERCULAN **C**ustom **M**ission) file. You can share the HCM file with other players.
+Use File > "Export Mission Bundle..." to export the mission as one `.hcm` (**H**ERCULAN **C**ustom **M**ission) file. A mission's own zone is part of the bundle. You can share the HCM file with other players.
 
 ### Importing and playing custom missions
 

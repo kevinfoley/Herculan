@@ -58,7 +58,7 @@ public sealed class Es1ZoneScene {
 	public Es1Theater Theater { get; }
 
 	/// <summary>The zone, header word 1; negative loads no shapes.</summary>
-	public short Zone { get; }
+	public short Zone { get; private set; }
 
 	/// <summary>
 	/// <c>dpl\</c><see cref="Es1Theater.PaletteName"/> as loaded, the first palette made active, which the texture colour
@@ -107,7 +107,7 @@ public sealed class Es1ZoneScene {
 	public IReadOnlyList<MeshBuild?> Models { get; }
 
 	/// <summary>The zone's records in file order.</summary>
-	public IReadOnlyList<Es1PlacedShape> Shapes { get; }
+	public IReadOnlyList<Es1PlacedShape> Shapes { get; private set; }
 
 	/// <summary>
 	/// The zone's records as the walk test reads them, in file order: each record's frame with its library shape's radius
@@ -115,7 +115,47 @@ public sealed class Es1ZoneScene {
 	/// (docs/es1/simulation/terrain.md#the-tests-against-the-shapes). A record past the library, whose shape retail reads
 	/// past the library's end, has no volume and a radius of 0 here, so it refuses nothing.
 	/// </summary>
-	public Es1ZoneShapes ZoneShapes { get; private init; } = Es1ZoneShapes.Empty;
+	public Es1ZoneShapes ZoneShapes { get; private set; } = Es1ZoneShapes.Empty;
+
+	// Each library shape's radius and collision volume, by its index.
+	private IReadOnlyList<(short Radius, Es1GridShape? Volume)> Library { get; init; } = [];
+
+	/// <summary>
+	/// This scene with other shapes on it, sharing all the rest. <b>This engine's own</b>, for the editor: retail loads a zone once.
+	/// </summary>
+	/// <param name="zone">The number of the zone that has them.</param>
+	/// <param name="shapes">The shapes.</param>
+	public Es1ZoneScene With(short zone, IReadOnlyList<Es1PlacedShape> shapes) {
+		var scene = (Es1ZoneScene)MemberwiseClone();
+		scene.Zone = zone;
+		scene.Shapes = shapes;
+		scene.ZoneShapes = Solid(shapes, Library);
+		return scene;
+	}
+
+	/// <summary>A zone's file.</summary>
+	/// <param name="content">The simulator's volumes.</param>
+	/// <param name="zone">The zone.</param>
+	/// <exception cref="FileNotFoundException">The zone file is missing.</exception>
+	/// <exception cref="InvalidDataException">It does not read.</exception>
+	public static Es1ZoneDat ReadZone(GameContent content, short zone) =>
+		new Es1ZoneDatTransformer().Parse(content.ReadRequired("dat", $"ZONE{zone}.DAT"))
+			?? throw new InvalidDataException($"dat\\ZONE{zone}.DAT does not read as an ES1 zone file.");
+
+	/// <summary>A zone's records as the simulator places them.</summary>
+	/// <param name="records">The records.</param>
+	public static IReadOnlyList<Es1PlacedShape> Place(IEnumerable<Es1ZoneShape> records) => records.Select(record => {
+		var frame = Transform3.FromEuler(record.Angles[0], record.Angles[1], record.Angles[2]);
+		frame.X = record.X;
+		frame.Y = record.Y;
+		frame.Z = record.Z;
+		return new Es1PlacedShape(record.ShapeIndex, frame);
+	}).ToList();
+
+	private static Es1ZoneShapes Solid(IEnumerable<Es1PlacedShape> shapes, IReadOnlyList<(short Radius, Es1GridShape? Volume)> library) =>
+		new(shapes.Select(shape => shape.ShapeIndex >= 0 && shape.ShapeIndex < library.Count
+			? new Es1ShapeObject(shape.Frame, library[shape.ShapeIndex].Radius, library[shape.ShapeIndex].Volume)
+			: new Es1ShapeObject(shape.Frame, 0, null)).ToArray());
 
 	/// <summary>
 	/// Loads the scene for the zone in the theater, with the scheme installed
@@ -169,33 +209,15 @@ public sealed class Es1ZoneScene {
 				: (MeshBuild?)null)
 			.ToArray();
 
-		var shapes = new List<Es1PlacedShape>();
-		if (zone >= 0) {
-			var file = ownZone ?? new Es1ZoneDatTransformer().Parse(content.ReadRequired("dat", $"ZONE{zone}.DAT"))
-				?? throw new InvalidDataException($"dat\\ZONE{zone}.DAT does not read as an ES1 zone file.");
-
-			foreach (var record in file.Shapes) {
-				var frame = Transform3.FromEuler(record.Angles[0], record.Angles[1], record.Angles[2]);
-				frame.X = record.X;
-				frame.Y = record.Y;
-				frame.Z = record.Z;
-				shapes.Add(new Es1PlacedShape(record.ShapeIndex, frame));
-			}
-		}
-
-		var libraryShapes = library?.Shapes ?? Array.Empty<GridShape>();
-		var volumes = libraryShapes
-			.Select(shape => shape.Collision.IsSolid ? new Es1GridShape(shape.Collision) : null)
-			.ToArray();
-		var zoneShapes = shapes
-			.Select(shape => shape.ShapeIndex >= 0 && shape.ShapeIndex < libraryShapes.Length
-				? new Es1ShapeObject(shape.Frame, libraryShapes[shape.ShapeIndex].BoundingRadius, volumes[shape.ShapeIndex])
-				: new Es1ShapeObject(shape.Frame, 0, null))
+		var shapes = zone < 0 ? [] : Place((ownZone ?? ReadZone(content, zone)).Shapes);
+		var solids = (library?.Shapes ?? Array.Empty<GridShape>())
+			.Select(shape => (shape.BoundingRadius, shape.Collision.IsSolid ? new Es1GridShape(shape.Collision) : null))
 			.ToArray();
 
 		return new Es1ZoneScene(theater, zone, theaterPalette, palette, shading, world, models, shapes) {
 			TerrainAtlas = terrainAtlas,
-			ZoneShapes = new Es1ZoneShapes(zoneShapes),
+			Library = solids,
+			ZoneShapes = Solid(shapes, solids),
 			Horizon = world != null ? Es1Horizon.From(world, palette) : null,
 			Ground = world != null ? LoadGround(content, world, expansion) : null,
 			Skyline = world is { SkyBank.Length: > 0 } ? Es1Skyline.Load(content, world.SkyBank) : null,
